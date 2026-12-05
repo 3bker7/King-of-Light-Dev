@@ -1,5 +1,10 @@
 # The kingdom economy layer: what was added and what does not fit yet
 
+> **Status, later:** this note describes the layer as a Python folder the game would have to reach from outside. It has
+> since been ported into the model in TypeScript (`src/ai/noor-brain/economy/`, see `docs/NOOR-BRAIN-ECONOMY-PORT.md`),
+> which settles item 1 below and item 2 (the layer's own release fixed the year-zero snapshot). Items 3 and 4 stand:
+> the economy still carries prices of its own, and the join to the model's silver and to its own people is not built.
+
 Added as NEW FILES only. No existing file touched, no existing behaviour changed.
 - `economy/kingdom_economy/` : the layer exactly as delivered (Python, its own INTERFACE.md, 12 + 10 tests). Both suites pass here (`python3 tests/test_api.py`, `python3 tests/test_engine.py` from inside the folder).
 - `src/ai/noor-brain/EconomyPort.ts` : the game-side mirror of the layer's contract (types, a reader that refuses malformed data, and the port a caller would hold). Imports nothing. STACK-ONLY: no live caller.
