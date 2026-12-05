@@ -1,0 +1,42 @@
+WHAT THE CROWN IS TOLD - THE POLITICS ADVICE SHEET, MEASURED
+The politics layer and the neighbours now speak in the same sheet the rest of the model uses: a headline, the
+pressures that are binding with the number that shows each one, and the options with what each would cost. The king
+is the player: every line is a reading or an option, never an instruction, and every number is one the model produced
+that year.
+
+A REAL SHEET FROM THE RUN (year 1 of the collapsing world, seed 20261205)
+  headline: The people are rioting: they are hungry and the crown has lost their belief.
+  pressures:
+    the crown's standing with its people = 0.468 (below the line where the people act on what they think)
+    the share of adults going hungry = 0.750 (above the level where a hungry year turns into a riot)
+    what the people still remember of past unrest = 0.750 (the riots of the last thirty years still weigh 75 per cent)
+  options:
+    open the crown's grain at a low price - hunger above three per cent turns a hard year into a riot [cost: the
+      treasury pays the difference between the low price and the market price]
+    lower the tax for a year - the people judge the crown by what it leaves them [cost: a smaller treasury next year,
+      and less to buy grain with in a bad harvest]
+    hold a public account of the bad years - the record outlives the harvest, so it has to be answered [cost: the
+      crown admits a failure, which costs standing now and may buy it back later]
+
+A SHEET FROM A YEAR WITH NEIGHBOURS (same run, a year with a demand)
+  pressures: a neighbour on the march = 2 (the hill people to the east, the desert raiders to the south are raiding:
+    the crown looks weak and there is grain to take); tribute demanded = 0.213 (the river kingdom upstream wants
+    paying to stay away); grain offered by neighbours = 1 (grain is dear here, so they bring theirs to sell)
+  options: pay the tribute [cost: five per cent of the treasury]; refuse it [cost: the raid it invites, which takes a
+    tenth of the treasury]; ride out against the raiders [cost: men and grain, and the game counts the dead, not the
+    model]
+
+WHAT THE SHEET SHOWS OVER 200 YEARS
+Six distinct headlines appeared, in this order: riots while hungry and unbelieved; the crown losing belief with
+nothing broken out; quiet with the crown believed; hunger with grumbling and no belief; the townsmen speaking; a
+neighbour on the march. Every one of them is a sentence built from the numbers in the same sheet, and no headline
+appears in a year its pressures do not support.
+
+DEFECTS FOUND WHILE MEASURING, BOTH FIXED OR STATED
+- The neighbours raided a kingdom of five people in year one. Fixed: below five hundred people a kingdom is a hamlet
+  and no neighbour sends men for it.
+- A sheet can still offer "pay the tribute" with a treasury of nothing, which reads as a cost of zero. That is honest
+  arithmetic and a bad sentence; it needs a floor on the treasury before the option appears.
+- The headline is chosen from the strongest fact, so a year can read "the kingdom is quiet" while a pressure line
+  says the crown is below the line where the people act. The pressures are the truth; the headline is the loudest
+  thing in them.

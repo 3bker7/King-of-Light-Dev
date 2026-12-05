@@ -34,6 +34,9 @@ export function newNeighbourMemory(): NeighbourMemory {
     lastRaided: NEIGHBOURS.map(() => -999), grievances: NEIGHBOURS.map(() => 0) };
 }
 
+/** Authored: below this many people a kingdom is a hamlet, and a hamlet is not worth an army's walk. */
+export const NEIGHBOUR_MIN_PEOPLE = 500;
+
 export interface NeighbourRead {
   year: number; price: number; people: number; standing: number; treasury: number; granary: number;
 }
@@ -55,6 +58,12 @@ const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
  */
 export function neighbourYear(read: NeighbourRead, mem: NeighbourMemory): NeighbourYear {
   const moves: NeighbourMove[] = [];
+  // a village of five is not worth the walk: nothing a neighbour would send men for exists yet
+  if (read.people < NEIGHBOUR_MIN_PEOPLE) {
+    return { moves: NEIGHBOURS.map((n) => ({ neighbour: n.name, act: 'nothing' as const, why: 'too small to be worth the walk', pressure: 0 })),
+      warCost: 0, tributeDemanded: 0, boldnessAfter: mem.boldness.slice(), lastRaidedAfter: mem.lastRaided.slice(),
+      lastPaidAfter: mem.lastPaid.slice() };
+  }
   // what invites trouble: a crown that has lost its people, and a kingdom with something worth taking. A hungry
   // kingdom is not a prize - the second version of this had it backwards, counting a thin granary as a reason to
   // raid, so nobody ever raided a rich, hated crown and everybody ignored a starving one.
