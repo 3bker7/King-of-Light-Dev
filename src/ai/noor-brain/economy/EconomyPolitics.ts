@@ -271,7 +271,7 @@ export function politicsYear(eco: Economy, state: PoliticsState, opts: { taxRate
 
 /** Run a kingdom for a number of years and hand back its political record, year by year. */
 export function runPolitics(years: number, seed: number, engine: Record<string, number> = {},
-  afterYear?: (eco: Economy) => void):
+  afterYear?: (eco: Economy) => void, crown: { taxRate?: number; favouritism?: number; warCost?: number } = {}):
 { rows: PoliticsYear[]; state: PoliticsState } {
   const eco = new Economy({ seed, limits_enabled: true, ...engine }, undefined, undefined, { kings: true, emergence: true });
   let state = newPoliticsState();
@@ -280,7 +280,7 @@ export function runPolitics(years: number, seed: number, engine: Record<string, 
     const before = (seam(eco).k.w as unknown as { p_food: number }).p_food;
     eco.advance(1);
     if (afterYear) afterYear(eco);
-    const out = politicsYear(eco, state, { warCost: 0 });
+    const out = politicsYear(eco, state, crown);
     state = out.state;
     rows.push(out.year);
   }

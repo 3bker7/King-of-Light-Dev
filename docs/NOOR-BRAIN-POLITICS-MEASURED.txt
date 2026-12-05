@@ -262,3 +262,23 @@ A 200-year run on the fixed world takes about 20 seconds. A 300-year run does no
 400-year run does not either. The cost is not the politics: it is the kingdom itself growing from a few hundred
 people to tens of thousands. So the long tables have to be built in chunks, and the chunk boundary costs about a
 hundred seconds at two hundred thousand people. That is why the thousand-year table is still unfinished.
+
+GIVING THE POWERFUL A REASON TO TURN - MEASURED
+The outside pass said loyalty without power cannot remove a crown and power without loyalty need not want to. Both are
+now read, so the missing piece was a reason for the powerful to stop being loyal. The crown's tax rate and its wars
+are the two reasons a pre-modern crown turns its own magnates against it.
+Fixed world, 200 years, seed 20261205, four crowns:
+  crown                                        elite loyalty        challenge years of 200
+  taxes 6 per cent, no war (the normal world)  0.77 to 0.95         0
+  taxes 12 per cent, no war                    0.68 to 0.76         0 (unwilling in 19 years, never 3 in a row)
+  taxes 20 per cent, no war                    0.09 to 0.11         128
+  taxes 35 per cent and losing a war           0.00 to 0.02         128
+What that says: there is a threshold between a twelve per cent tax and a twenty per cent tax, above which the
+powerful stop being loyal and, once they are also able, challenge the crown for most of the kingdom's life. Below
+it, they grumble in a few years and never move. That is a cause with a threshold rather than a number tuned to make
+an event happen.
+Two limits, stated: the challenge, once it starts, never resolves - a permanent conspiracy is not a history, and the
+crown needs an answer to it (buy them, break them, or lose the throne) before this is finished. And the loyalty at
+twenty per cent collapses almost to nothing within fifty years, which is a runaway on the same pattern as the first
+record: the tax is applied to the powerful's keep every year with no floor, so their loyalty has nothing to come
+back to while the tax stands.
