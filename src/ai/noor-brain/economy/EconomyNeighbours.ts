@@ -133,3 +133,25 @@ export function takeToll(eco: Economy, kind: 'raid' | 'tribute'): Toll {
   s.k.w.treasury -= goldTaken;
   return { year: s.k.year, grainTaken, goldTaken, kind };
 }
+
+/**
+ * A raid takes ground, not the year's grain. The year's food account is rebuilt from the harvest every year, so grain
+ * taken after the year closes is simply overwritten - measured: a six per cent grain take changed not one number.
+ * Ground is durable: what a raider takes is a share of each household's plot, and the kingdom is smaller for it in
+ * every year that follows. Authored: a raid takes this share of every plot.
+ */
+export const RAID_LAND = { share: 0.02 };
+
+export function takeLand(eco: Economy): number {
+  const s = eco as unknown as { k: { w: { land: Float64Array; n: number } } };
+  const land = s.k.w.land;
+  let taken = 0;
+  for (let i = 0; i < land.length; i++) {
+    const before = land[i];
+    if (!(before > 0)) continue;
+    const cut = before * RAID_LAND.share;
+    land[i] = before - cut;
+    taken += cut;
+  }
+  return taken;
+}

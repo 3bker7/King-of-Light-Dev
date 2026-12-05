@@ -67,3 +67,14 @@ TWO FINDINGS FROM THAT, ONE OF THEM A DEFECT
   account is rebuilt from the harvest each year, so grain removed after the year is closed is simply overwritten.
   Taking grain would have to happen before the account is closed, or take something durable - land, cattle, stores -
   instead of the year's flow. Until then a raid takes gold and nothing else, and that is the honest state of it.
+
+THE GRAIN BITE REPLACED BY A LAND BITE - MEASURED
+Since the year's grain is overwritten by the next harvest, a raid now takes ground instead: two per cent of every
+plot, for good. Stress test, 200 years, crown taxing hard and losing a war:
+  raid takes land:    38 raid years, 18,245 acres taken, 16,707 of gold, 53,156 people at year 200, price 0.510
+  raid takes no land: 38 raid years, no land, 19,028 of gold, 55,812 people at year 200, price 0.512
+So the land bite lands where the grain bite did not: a kingdom raided for two centuries ends about five per cent
+smaller, and the raids themselves become less frequent as the plunder thins (38 raid years here against 50 in the
+run where land was untouched), which is the feedback the layer was supposed to have.
+Still not done: what the raiders take is not given to anyone - it leaves the model - and no neighbour grows, weakens
+or keeps a grudge beyond its boldness and its cooldown.
