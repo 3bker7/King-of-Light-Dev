@@ -422,3 +422,23 @@ The honest conclusion is a limit on the re-measure itself: the corrected world i
 the fall, around year 520. Beyond it the numbers are arithmetically valid and economically meaningless. So the firm layer
 cannot be re-measured over a thousand years on this world until the ground is fixed; the figures above hold up to the fall,
 and the documents say where they stop.
+
+**The firm layer on the fixed world.** The world with the worked fallow and the ground limit - the first corrected world
+that holds its thousand years (section 10 above, and the supply file) - recorded as a tape and run with the layer's own
+keyed luck on four seeds:
+
+| seed | survival at 10 y | survival at 25 y | survival at 50 y | firm share | leader beyond | from nothing |
+|---|---|---|---|---|---|---|
+| 20261205 | 56.2% | 15.6% | 6.6% | 19.5% | 9.1% | 126 |
+| 1 | 56.4% | 15.8% | 6.0% | 19.4% | 8.4% | 126 |
+| 2 | 57.0% | 17.0% | 7.0% | 19.1% | 9.5% | 126 |
+| 3 | 55.2% | 16.4% | 6.0% | 21.4% | 6.0% | 126 |
+
+Against the world as it stands (10-year 51.8 to 53.0, 25-year 8.6 to 10.6, 50-year 1.0 to 1.8, firm share 27.2 to 37.8,
+leader 7.2 to 10.4), firms on the fixed world live markedly longer - 15.6 to 17.0 per cent reach twenty-five years against
+8.6 to 10.6 - while the firm's share of the spread falls to 19.1 to 21.4. Both movements are real and both are reported:
+a kingdom that grows steadily and swings rather than collapses keeps its houses alive longer, and a smaller economy leaves
+less for a house to explain. The traits' direction is unchanged on every seed.
+
+This is the world the firm layer should be measured in from now on: it is the only one of the three that neither lies in
+the price nor eats its ground.
