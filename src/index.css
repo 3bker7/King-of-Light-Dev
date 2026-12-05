@@ -287,12 +287,30 @@
   transition: width 650ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Scene panel entrance (phone panel system, 2026-12-05): panels rise
+   gently instead of popping — one panel at a time, smoothly. */
+@keyframes panel-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.panel-rise {
+  animation: panel-rise 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ticker-track,
   .toast-enter,
   .entry-cloud,
   .entry-caravan,
   .entry-caravan-inner,
+  .panel-rise,
   .entry-sun,
   .entry-banner,
   .entry-flag,

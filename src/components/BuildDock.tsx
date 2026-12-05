@@ -335,7 +335,7 @@ export function BuildDock({
       {openCategory && openUnlockedThemes.length > 0 && (
         <aside
           aria-label={STRINGS.categories[openCategory]}
-          className="hidden lg:flex flex-col absolute top-2 bottom-3 right-[64px] w-[260px] z-30 parchment-panel border border-[#C9962E] shadow-2xl overflow-hidden"
+          className="panel-rise hidden lg:flex flex-col absolute top-2 bottom-3 right-[64px] w-[260px] z-30 parchment-panel border border-[#C9962E] shadow-2xl overflow-hidden"
         >
           <div className="flex items-center justify-between px-3 py-2.5 bg-[#F4E7C8] border-b border-[#E3D3AC]">
             <div className="flex items-center gap-2 text-[#2B2118] min-w-0">
@@ -365,7 +365,7 @@ export function BuildDock({
       {/* Mobile Bottom Sheet for Open Build Category (max 45% height, above 56px bottom rail) */}
       {openCategory && openUnlockedThemes.length > 0 && (
         <div className="lg:hidden fixed inset-x-0 bottom-[56px] z-30 px-2 pb-1.5 pointer-events-none">
-          <div className="pointer-events-auto w-full max-h-[45dvh] bg-[#FBF3DF] border-2 border-[#C9962E] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+          <div className="panel-rise pointer-events-auto w-full max-h-[45dvh] bg-[#FBF3DF] border-2 border-[#C9962E] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between px-3 py-2 bg-[#F4E7C8] border-b border-[#E3D3AC]">
               <div className="flex items-center gap-1.5 text-[#2B2118]">
                 <CategoryIcon

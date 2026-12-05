@@ -1,9 +1,11 @@
 import {
   Award,
+  Check,
   CheckCircle2,
   Crown,
   History,
   LogOut,
+  PencilLine,
   Pin,
   RotateCcw,
   Settings,
@@ -15,13 +17,22 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import type { GoldenSaveMeta } from '../game/goldenSave';
 import { MONTH_DAYS } from '../game/constants';
 import { STRINGS } from '../game/strings';
 import type { GameState, TradedResourceKey } from '../game/types';
-import type { OnlineWorldUser, WorldNewsletter } from '../net/worldTypes';
+import {
+  MAX_KINGDOM_NAME_LENGTH,
+  MAX_RULER_NAME_LENGTH,
+  sanitizeDisplayText,
+  type OnlineWorldUser,
+  type WorldNewsletter,
+} from '../net/worldTypes';
+import { DEFAULT_KINGDOM_NAME_AR, DEFAULT_RULER_NAME_AR } from '../net/worldAuth';
+import { getFirebaseServices } from '../net/firebase';
 import { BoursePanel } from './BoursePanel';
+import { PerfSection } from './perf';
 
 interface BourseModalProps {
   state: GameState;
@@ -180,6 +191,153 @@ export function Level3ComingSoonModal({ onClose }: Level3SoonModalProps) {
   );
 }
 
+/**
+ * The developer's own account identity (owner, 2026-12-05). The
+ * server-status dot below is a DEVELOPER-ONLY diagnostic: it renders
+ * exclusively for this account and does not exist for any other
+ * player or for guests. The auth state exposes the account email
+ * (OnlineWorldUser.email), so the gate compares against it.
+ */
+const DEVELOPER_ACCOUNT_EMAIL = 'a7med3bker@gmail.com';
+
+const SERVER_CHECK_INTERVAL_MS = 3_600_000; // exactly one check per hour
+const SERVER_CHECK_TIMEOUT_MS = 8_000;
+const SERVER_CHECK_STORE_KEY = 'noor:server-status-check';
+
+interface ServerCheckRecord {
+  ok: boolean;
+  at: number;
+}
+
+function readServerCheckRecord(): ServerCheckRecord | null {
+  try {
+    const raw = localStorage.getItem(SERVER_CHECK_STORE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<ServerCheckRecord>;
+    if (typeof parsed.ok !== 'boolean' || typeof parsed.at !== 'number') {
+      return null;
+    }
+    return { ok: parsed.ok, at: parsed.at };
+  } catch {
+    return null;
+  }
+}
+
+function writeServerCheckRecord(record: ServerCheckRecord): void {
+  try {
+    localStorage.setItem(SERVER_CHECK_STORE_KEY, JSON.stringify(record));
+  } catch {
+    // Storage unavailable: the dot simply re-checks next open.
+  }
+}
+
+/**
+ * Server-status dot — DEVELOPER ONLY (owner correction, 2026-12-05).
+ * Cadence: exactly ONE server round-trip per hour while the developer
+ * is signed in, throttled by the stored last-check timestamp. Opening
+ * Settings shows the last hourly result and its time; it triggers a
+ * read ONLY when the hourly slot is due (a missing record — e.g. the
+ * first run after sign-in — counts as due). The check is one
+ * server-source read of the developer's own cloudKingdoms/{uid}
+ * (owner-read under the live rules; the doc need not exist — a server
+ * answer about a missing doc still proves the server replied).
+ * No listener, no polling, ZERO writes (~24 reads/day worst case).
+ * No alerting lives in the client — the red→Muse watch is بيرو's
+ * hourly job, outside the game.
+ */
+function ServerStatusRow({
+  user,
+}: {
+  user: OnlineWorldUser | null | undefined;
+}) {
+  const isDeveloper =
+    !!user &&
+    typeof user.email === 'string' &&
+    user.email.trim().toLowerCase() === DEVELOPER_ACCOUNT_EMAIL;
+  const [record, setRecord] = useState<ServerCheckRecord | null>(() =>
+    isDeveloper ? readServerCheckRecord() : null
+  );
+  // No stored record yet = the first hourly tick is due on mount, so
+  // the row starts in the checking state and never flashes red first.
+  const [checking, setChecking] = useState<boolean>(
+    () => isDeveloper && !readServerCheckRecord()
+  );
+
+  useEffect(() => {
+    if (!isDeveloper || !user) return;
+    const stored = readServerCheckRecord();
+    if (stored) setRecord(stored);
+    if (stored && Date.now() - stored.at < SERVER_CHECK_INTERVAL_MS) {
+      return; // hourly slot not due — opening Settings costs no read
+    }
+    let cancelled = false;
+    setChecking(true);
+    void (async () => {
+      let ok = false;
+      try {
+        const services = await getFirebaseServices();
+        if (services) {
+          const { doc, getDocFromServer } = await import(
+            'firebase/firestore'
+          );
+          const saveRef = doc(services.db, 'cloudKingdoms', user.uid);
+          ok = await Promise.race([
+            getDocFromServer(saveRef).then(() => true),
+            new Promise<boolean>((resolve) =>
+              window.setTimeout(
+                () => resolve(false),
+                SERVER_CHECK_TIMEOUT_MS
+              )
+            ),
+          ]);
+        }
+      } catch {
+        ok = false;
+      }
+      if (cancelled) return;
+      const next: ServerCheckRecord = { ok, at: Date.now() };
+      writeServerCheckRecord(next);
+      setRecord(next);
+      setChecking(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [isDeveloper, user]);
+
+  if (!isDeveloper) return null;
+
+  const timeLabel = record
+    ? new Date(record.at).toLocaleTimeString('ar-EG')
+    : null;
+
+  return (
+    <div className="flex items-center gap-2 p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC]">
+      <span
+        className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+          checking && !record
+            ? 'bg-[#9A8B6D] animate-pulse'
+            : record?.ok
+              ? 'bg-[#2D6E3B]'
+              : 'bg-[#C0392B]'
+        }`}
+      />
+      <span className="text-xs font-extrabold text-[#2B2118]">
+        {checking && !record
+          ? 'جارٍ التحقق من الخادم…'
+          : record?.ok
+            ? 'متصل بالخادم'
+            : 'لا رد من الخادم'}
+      </span>
+      {timeLabel && (
+        <span className="text-[10px] font-bold text-[#6F5C43]">
+          آخر فحص: {timeLabel}
+        </span>
+      )}
+    </div>
+  );
+}
+
 interface SettingsModalProps {
   muted: boolean;
   onToggleMute: () => void;
@@ -197,6 +355,19 @@ interface SettingsModalProps {
   accountBusy?: boolean;
   /** Existing world sign-out path: uploads the cloud save, then signs out. */
   onSignOut?: () => Promise<void>;
+  /** Current kingdom name (from live state) for the profile editor. */
+  currentKingdomName?: string;
+  /** Current ruler name (from live state) for the profile editor. */
+  currentRulerName?: string;
+  /**
+   * The EXISTING profile update path (App's handleUpdateWorldProfile —
+   * the same one the entry naming step and the Shared World panel use).
+   * The settings editor saves through it and nothing else.
+   */
+  onUpdateProfile?: (kingdomNameAr: string, rulerName: string) => void;
+  /** «الأداء» overlay toggle (all players; default OFF, App-owned). */
+  perfOverlayEnabled?: boolean;
+  onTogglePerfOverlay?: () => void;
 }
 
 export function SettingsModal({
@@ -211,12 +382,49 @@ export function SettingsModal({
   accountUser,
   accountBusy,
   onSignOut,
+  currentKingdomName,
+  currentRulerName,
+  onUpdateProfile,
+  perfOverlayEnabled,
+  onTogglePerfOverlay,
 }: SettingsModalProps) {
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [confirmingGoldenRestore, setConfirmingGoldenRestore] =
     useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [justSignedOut, setJustSignedOut] = useState(false);
+  const [kingdomInput, setKingdomInput] = useState(
+    currentKingdomName ?? DEFAULT_KINGDOM_NAME_AR
+  );
+  const [rulerInput, setRulerInput] = useState(
+    currentRulerName ?? DEFAULT_RULER_NAME_AR
+  );
+  const [profileSaved, setProfileSaved] = useState(false);
+
+  // تغيير البيانات: the same sanitize + save path as the entry naming
+  // step and the Shared World identity editor (sanitizeDisplayText with
+  // the shared length caps, then App's handleUpdateWorldProfile). No new
+  // storage, no new fields — the change flows into state, the world
+  // registry, and the normal save cycle from there.
+  const handleSaveProfile = (e: FormEvent) => {
+    e.preventDefault();
+    if (!onUpdateProfile) return;
+    const cleanKingdom = sanitizeDisplayText(
+      kingdomInput,
+      DEFAULT_KINGDOM_NAME_AR,
+      MAX_KINGDOM_NAME_LENGTH
+    );
+    const cleanRuler = sanitizeDisplayText(
+      rulerInput,
+      DEFAULT_RULER_NAME_AR,
+      MAX_RULER_NAME_LENGTH
+    );
+    setKingdomInput(cleanKingdom);
+    setRulerInput(cleanRuler);
+    onUpdateProfile(cleanKingdom, cleanRuler);
+    setProfileSaved(true);
+    window.setTimeout(() => setProfileSaved(false), 1800);
+  };
 
   const handleSignOutClick = async () => {
     if (!onSignOut || signingOut) return;
@@ -235,7 +443,7 @@ export function SettingsModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-sm parchment-panel border-2 border-[#C9962E] p-5 space-y-4"
+        className="w-full max-w-sm max-h-[92dvh] overflow-y-auto parchment-scroll parchment-panel border-2 border-[#C9962E] p-5 space-y-4"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[#E3D3AC] pb-3">
@@ -277,6 +485,76 @@ export function SettingsModal({
             {muted ? STRINGS.modals.soundOff : STRINGS.modals.soundOn}
           </button>
         </div>
+
+        {/* تغيير البيانات — kingdom & ruler name editor. Lives here in
+            Settings beside sign-out (owner, 2026-12-05) and saves
+            through the exact profile path the entry naming step uses,
+            so the names update everywhere and persist via the normal
+            save cycle. */}
+        {onUpdateProfile && (
+          <form
+            onSubmit={handleSaveProfile}
+            className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2"
+          >
+            <div className="flex items-center gap-2 text-xs font-extrabold text-[#2B2118]">
+              <PencilLine className="w-4 h-4 text-[#14524A]" />
+              <span>تغيير البيانات</span>
+            </div>
+            <div className="space-y-1.5">
+              <label className="block text-[10px] font-bold text-[#6F5C43]">
+                اسم المملكة (حد {MAX_KINGDOM_NAME_LENGTH} حرفاً)
+              </label>
+              <input
+                type="text"
+                maxLength={MAX_KINGDOM_NAME_LENGTH}
+                value={kingdomInput}
+                onChange={(e) => setKingdomInput(e.target.value)}
+                className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-[#D8C59B] text-xs text-[#2B2118] focus:outline-none focus:border-[#14524A]"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="block text-[10px] font-bold text-[#6F5C43]">
+                اسم الحاكم (حد {MAX_RULER_NAME_LENGTH} حرفاً)
+              </label>
+              <input
+                type="text"
+                maxLength={MAX_RULER_NAME_LENGTH}
+                value={rulerInput}
+                onChange={(e) => setRulerInput(e.target.value)}
+                className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-[#D8C59B] text-xs text-[#2B2118] focus:outline-none focus:border-[#14524A]"
+              />
+            </div>
+            <button
+              type="submit"
+              className="w-full py-1.5 px-3 rounded-lg bg-[#EFE2C2] hover:bg-[#E4D1A5] text-[#2B2118] text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors"
+            >
+              {profileSaved ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-[#2D6E3B]" />
+                  <span>تم الحفظ</span>
+                </>
+              ) : (
+                <span>حفظ الهوية</span>
+              )}
+            </button>
+          </form>
+        )}
+
+        {/* Server status (owner, 2026-12-05, DEVELOPER ONLY): beside
+            the account section. Renders nothing for other players and
+            guests; for the developer it shows the last hourly check. */}
+        <ServerStatusRow user={accountUser} />
+
+        {/* الأداء — FPS for ALL players (owner, 2026-12-05): a purely
+            local sampler (zero requests) + the optional in-play
+            overlay toggle. Ping was removed by the owner's decision —
+            it spent shared hosting/Firestore quota at player scale. */}
+        {onTogglePerfOverlay && (
+          <PerfSection
+            overlayEnabled={!!perfOverlayEnabled}
+            onToggleOverlay={onTogglePerfOverlay}
+          />
+        )}
 
         {/* Account — signed-in identity + sign-out (online layer).
             Guests see nothing here: the entry screen owns sign-in. The

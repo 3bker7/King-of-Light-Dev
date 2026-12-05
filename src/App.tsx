@@ -33,6 +33,8 @@ import {
 import { Ticker } from './components/Ticker';
 import { Toasts } from './components/Toasts';
 import { TopBar } from './components/TopBar';
+import { StockOverlay } from './components/StockOverlay';
+import { PerfOverlayChip } from './components/perf';
 import { WorldCanvas, type WorldCanvasHandle } from './components/WorldCanvas';
 import { WorldMapOverlay } from './components/WorldMapOverlay';
 import { playAudioCue } from './game/audio';
@@ -303,6 +305,26 @@ export default function App() {
   const [inspectorTab, setInspectorTab] = useState<'info' | 'bourse'>('info');
   const [bourseModalOpen, setBourseModalOpen] = useState(false);
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
+  // «الأداء» in-play overlay chip (owner, 2026-12-05): player-chosen,
+  // default OFF, persisted in localStorage only (presentation state —
+  // never in GameState). NOT a header element.
+  const [perfOverlay, setPerfOverlay] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('noor:perf-overlay') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const handleTogglePerfOverlay = () => {
+    setPerfOverlay((prev) => {
+      try {
+        localStorage.setItem('noor:perf-overlay', prev ? '0' : '1');
+      } catch {
+        // Storage unavailable: the toggle still works for the session.
+      }
+      return !prev;
+    });
+  };
   const [showLevel2Modal, setShowLevel2Modal] = useState(false);
   const [showLevel3Modal, setShowLevel3Modal] = useState(false);
   const [openOfficeTab, setOpenOfficeTab] = useState<PalaceOfficeTab | null>(
@@ -324,7 +346,85 @@ export default function App() {
   const [embassyOverlayOpen, setEmbassyOverlayOpen] = useState(false);
   const [embassyTargetHostUid, setEmbassyTargetHostUid] = useState<string | null>(null);
   const [worldMapOpen, setWorldMapOpen] = useState(false);
+  const [stockOpen, setStockOpen] = useState(false);
   const [resetSignal, setResetSignal] = useState(0);
+
+  // ── Phone panel system (owner, 2026-12-05): below the lg breakpoint
+  // the play screen holds ONE scene panel at a time. Opening a panel
+  // closes the others, and opening any full-screen overlay first puts
+  // the scene panels away, so nothing ever stacks, overlaps, or
+  // resurfaces stale when an overlay closes. Desktop keeps its
+  // multi-panel behaviour untouched — every rule here is gated on
+  // isNarrow.
+  const [isNarrow, setIsNarrow] = useState<boolean>(
+    () =>
+      typeof window !== 'undefined' &&
+      window.matchMedia('(max-width: 1023.5px)').matches
+  );
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 1023.5px)');
+    const onChange = (e: MediaQueryListEvent) => setIsNarrow(e.matches);
+    mq.addEventListener('change', onChange);
+    setIsNarrow(mq.matches);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  // Rotating/resizing into the phone layout collapses the scene to at
+  // most the inspector — the canvas chips and the build sheet go away.
+  useEffect(() => {
+    if (!isNarrow) return;
+    setObjectivesOpen(false);
+    setProvincesOpen(false);
+    setOpenBuildCategory(null);
+  }, [isNarrow]);
+
+  const closeScenePanels = () => {
+    setObjectivesOpen(false);
+    setProvincesOpen(false);
+    setOpenBuildCategory(null);
+    setSelectedCubeId(null);
+    setSelectedCitizenId(null);
+    setFollowCitizenId(null);
+    setCitizenInfo(null);
+    setKingdomCardOpen(false);
+  };
+  // Full-screen overlays replace the scene panels on phones.
+  const closeScenePanelsOnPhone = () => {
+    if (isNarrow) closeScenePanels();
+  };
+
+  const handleToggleObjectives = () => {
+    if (objectivesOpen) {
+      setObjectivesOpen(false);
+      return;
+    }
+    if (isNarrow) {
+      setOpenBuildCategory(null);
+      setSelectedCubeId(null);
+      setSelectedCitizenId(null);
+      setFollowCitizenId(null);
+      setCitizenInfo(null);
+      setKingdomCardOpen(false);
+    }
+    setProvincesOpen(false);
+    setObjectivesOpen(true);
+  };
+
+  const handleToggleProvinces = () => {
+    if (provincesOpen) {
+      setProvincesOpen(false);
+      return;
+    }
+    if (isNarrow) {
+      setOpenBuildCategory(null);
+      setSelectedCubeId(null);
+      setSelectedCitizenId(null);
+      setFollowCitizenId(null);
+      setCitizenInfo(null);
+      setKingdomCardOpen(false);
+    }
+    setObjectivesOpen(false);
+    setProvincesOpen(true);
+  };
 
   // Prompt 8 Shared World state (inert in local mode when firebaseConfig === null)
   const onlineConfigEnabled = isOnlineWorldEnabled();
@@ -1160,6 +1260,11 @@ export default function App() {
   };
 
   const handleCubeClick = (cubeId: number) => {
+    // Phone panel system: tapping the world puts the canvas panels away.
+    if (isNarrow) {
+      setObjectivesOpen(false);
+      setProvincesOpen(false);
+    }
     if (bulkBuyMode) {
       setBulkSelectedCubeIds((prev) => {
         if (prev.includes(cubeId)) {
@@ -1205,6 +1310,11 @@ export default function App() {
   };
 
   const handleCitizenClick = (agentId: number) => {
+    // Phone panel system: tapping the world puts the canvas panels away.
+    if (isNarrow) {
+      setObjectivesOpen(false);
+      setProvincesOpen(false);
+    }
     // Placement / bulk-buy mode cancels citizen selection and vice versa
     setBulkBuyMode(false);
     setBulkSelectedCubeIds([]);
@@ -1236,6 +1346,11 @@ export default function App() {
       setFollowCitizenId(null);
       setCitizenInfo(null);
       setKingdomCardOpen(false);
+      // Phone panel system: placing a building owns the whole scene.
+      if (isNarrow) {
+        setObjectivesOpen(false);
+        setProvincesOpen(false);
+      }
     }
     if (closePanel) {
       setOpenBuildCategory(null);
@@ -1243,6 +1358,17 @@ export default function App() {
   };
 
   const handleToggleCategory = (cat: ThemeCategory | null) => {
+    // Phone panel system: the build sheet replaces the inspector and
+    // the canvas panels instead of stacking on top of them.
+    if (cat !== null && isNarrow) {
+      setObjectivesOpen(false);
+      setProvincesOpen(false);
+      setSelectedCubeId(null);
+      setSelectedCitizenId(null);
+      setFollowCitizenId(null);
+      setCitizenInfo(null);
+      setKingdomCardOpen(false);
+    }
     setOpenBuildCategory(cat);
     setInspectedShortTheme(null);
     setPulsingTheme(null);
@@ -1261,6 +1387,7 @@ export default function App() {
       setPulsingTheme(null);
       setOpenBuildCategory(null);
       setObjectivesOpen(false);
+      if (isNarrow) setProvincesOpen(false);
       setInspectorTab('info');
       setKingdomCardOpen(true);
     }
@@ -1461,6 +1588,7 @@ export default function App() {
   };
 
   const handleOpenAdvisor = (tab?: AdvisorTab) => {
+    closeScenePanelsOnPhone();
     setAdvisorInitialTab(tab);
     setAdvisorOverlayOpen(true);
   };
@@ -2085,24 +2213,38 @@ export default function App() {
         cloudSyncStatus={cloudSyncStatus}
         isOnlineWorld={isOnlineSession}
         pendingEmbassyProposals={pendingIncomingEmbassyCount}
-        onOpenSharedWorld={() => setSharedWorldOpen(true)}
+        onOpenSharedWorld={() => {
+          closeScenePanelsOnPhone();
+          setSharedWorldOpen(true);
+        }}
+        onOpenStock={() => {
+          closeScenePanelsOnPhone();
+          setStockOpen(true);
+        }}
         onOpenMarket={() => {
+          closeScenePanelsOnPhone();
           setMarketFilterSellerUid(null);
           setMarketOverlayOpen(true);
           void refreshMarketState();
         }}
         onOpenEmbassies={() => {
+          closeScenePanelsOnPhone();
           setEmbassyTargetHostUid(null);
           setEmbassyOverlayOpen(true);
           void refreshEmbassyAndMapState();
         }}
         onOpenWorldMap={() => {
+          closeScenePanelsOnPhone();
           setWorldMapOpen(true);
           void refreshEmbassyAndMapState();
         }}
         onOpenAdvisor={() => handleOpenAdvisor()}
-        onOpenBourse={() => setBourseModalOpen(true)}
+        onOpenBourse={() => {
+          closeScenePanelsOnPhone();
+          setBourseModalOpen(true);
+        }}
         onOpenSettings={() => {
+          closeScenePanelsOnPhone();
           refreshGoldenMeta();
           setSettingsModalOpen(true);
         }}
@@ -2112,7 +2254,10 @@ export default function App() {
       <Ticker
         message={state.tickerMessage}
         level={state.level}
-        onOpenBourse={() => setBourseModalOpen(true)}
+        onOpenBourse={() => {
+          closeScenePanelsOnPhone();
+          setBourseModalOpen(true);
+        }}
       />
 
       {/* V5 Prompt 2 Element 5: Slim non-blocking Prayer Banner (auto-dismisses after 6s) */}
@@ -2228,26 +2373,20 @@ export default function App() {
                 <ObjectivesChip
                   state={state}
                   isOpen={objectivesOpen}
-                  onToggle={() => {
-                    setProvincesOpen(false);
-                    setObjectivesOpen((prev) => !prev);
-                  }}
+                  onToggle={handleToggleObjectives}
                 />
                 <ProvincePanelChip
                   provinceCount={state.provinces.length}
                   pendingArrivals={state.pendingArrivals}
                   isOpen={provincesOpen}
-                  onToggle={() => {
-                    setObjectivesOpen(false);
-                    setProvincesOpen((prev) => !prev);
-                  }}
+                  onToggle={handleToggleProvinces}
                 />
               </div>
 
               <Objectives
                 state={state}
                 isOpen={objectivesOpen}
-                onToggle={() => setObjectivesOpen((prev) => !prev)}
+                onToggle={handleToggleObjectives}
                 onSelectObjective={handleSelectObjective}
                 embedded
               />
@@ -2255,7 +2394,7 @@ export default function App() {
               <ProvincePanel
                 state={state}
                 isOpen={provincesOpen}
-                onToggle={() => setProvincesOpen((prev) => !prev)}
+                onToggle={handleToggleProvinces}
                 onFlyToProvince={(centerCubeId) => {
                   setFollowCitizenId(null);
                   worldRef.current?.highlightProvinceCenter(centerCubeId);
@@ -2341,8 +2480,14 @@ export default function App() {
         onFixHint={handleFixHint}
         onBuyMaterials={handleBuyMaterials}
         onBuildProducer={handleBuildProducer}
-        onOpenOffice={(tab) => setOpenOfficeTab(tab)}
-        onOpenBank={() => setBankOverlayOpen(true)}
+        onOpenOffice={(tab) => {
+          closeScenePanelsOnPhone();
+          setOpenOfficeTab(tab);
+        }}
+        onOpenBank={() => {
+          closeScenePanelsOnPhone();
+          setBankOverlayOpen(true);
+        }}
         onOpenAdvisor={handleOpenAdvisor}
         onSetTaxPolicy={(mode, percent) =>
           dispatch({ type: 'SET_TAX_POLICY', mode, percent })
@@ -2594,6 +2739,24 @@ export default function App() {
           accountUser={worldUser}
           accountBusy={authBusy}
           onSignOut={handleSignOutWorld}
+          currentKingdomName={state.kingdomNameAr ?? DEFAULT_KINGDOM_NAME_AR}
+          currentRulerName={state.rulerName ?? DEFAULT_RULER_NAME_AR}
+          onUpdateProfile={handleUpdateWorldProfile}
+          perfOverlayEnabled={perfOverlay}
+          onTogglePerfOverlay={handleTogglePerfOverlay}
+        />
+      )}
+
+      {/* «الأداء» overlay chip — only when the player enabled it in
+          Settings. Player-chosen overlay, never a header item. */}
+      {perfOverlay && <PerfOverlayChip />}
+
+      {/* Stock panel (2026-12-05): the one home of all warehouse
+          resources, opened from the header's «المخزون» button. */}
+      {stockOpen && (
+        <StockOverlay
+          warehouse={state.warehouse}
+          onClose={() => setStockOpen(false)}
         />
       )}
 
