@@ -1,0 +1,50 @@
+{
+  "seeds": [
+    20261205,
+    1
+  ],
+  "survival_10y": [
+    0.518,
+    0.53
+  ],
+  "survival_25y": [
+    0.09799999999999998,
+    0.10599999999999998
+  ],
+  "firm_share": [
+    0.27164241524671295,
+    0.37784513584364043
+  ],
+  "leader_beyond": [
+    0.09782739509028271,
+    0.10346316920312754
+  ],
+  "biggest_house": [
+    17213.105668476303,
+    32175.270803956315
+  ],
+  "last_founding": [
+    591,
+    591
+  ],
+  "closings_insolvent": [
+    9,
+    13
+  ],
+  "closings_patience": [
+    487,
+    491
+  ],
+  "ceiling_years": [
+    248,
+    279
+  ],
+  "ceiling_capital_moved": 339166.2410999995,
+  "price_plateau_year": 485,
+  "price_plateau_years": 516,
+  "population_peak_year": 585,
+  "population_decline_share": 0.3420264573339148,
+  "hungry_while_falling": 0.03870150867562152
+}
+
+computed in 32s
