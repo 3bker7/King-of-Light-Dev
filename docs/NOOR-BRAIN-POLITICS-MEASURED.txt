@@ -153,3 +153,11 @@ the second kind. So the tape does not carry what the politics layer reads, and r
 that never happened.
 Verdict: the coarse instrument is kept in the code but it is not used for any table, and years 615-1000 must come
 from the household path. The thousand-year table is therefore unfinished, and it stays marked unfinished.
+
+THE RESTART PATH, AS IT ACTUALLY BEHAVES (measured twice more)
+At 196,882 people a single restart does not finish loading inside the time one call allows: the run is killed while
+reading the saved kingdom back and no year is worked at all. The same runner that advanced 300 years to 606 earlier
+did so from a smaller kingdom (18,000 to 196,000 people); at the top of the curve the reload alone is the whole cost.
+So the restarts only work while the kingdom is small, and years 615-1000 cannot be produced by restarting at this
+size. What would produce them: a single process that runs the whole thousand years without stopping, or a leaner save
+that does not rebuild every person on load. Neither exists yet. The table stops at 614 and says so.
