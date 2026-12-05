@@ -11,6 +11,7 @@ import { Economy } from './Economy';
 import { yearRecord, worldIndex } from './EconomyWorldTape';
 import { Layer, type Tape, type TapeRow, type Candidate, type TapeEngine } from './EconomyFirms';
 import { closingAccounts, ceilingAccount, priceRegime, populationAccounting } from './EconomyFirmDiagnostics';
+import { foodBalance } from './EconomyFoodMarket';
 
 /** One pressure the kingdom is under, with the number that shows it and where the number came from. */
 export interface Pressure { what: string; value: number; reading: string; }
@@ -119,6 +120,17 @@ export function advise(eco: Economy, tape: Tape | null = null): Advice {
   if (price >= 9.0 - 1e-9) {
     options.push({ what: 'let the price of food rise', why: 'a stopped price hides the shortage and pays no one to fix it',
       cost: 'the poor eat worse this year, and the kingdom sees the truth' });
+  }
+  const bal = foodBalance(eco);
+  if (bal.ratio > 1.05) {
+    options.push({ what: 'the food account, in numbers',
+      why: `the kingdom wants ${bal.want.toFixed(0)} baskets and its fields sell ${bal.sold.toFixed(0)}: a gap of ${bal.gap.toFixed(0)}, `
+        + `${bal.ratio.toFixed(2)} times what it grows, with ${bal.people} people to feed`,
+      cost: 'nothing to read; it is the size of the problem a supply decision has to answer' });
+  }
+  if (bal.food_share_of_spending <= 0.0) {
+    pressures.push({ what: 'other goods', value: bal.food_share_of_spending,
+      reading: `at a food price of ${bal.price.toFixed(2)} the share of spending left for anything else is zero: the kingdom buys nothing but food` });
   }
   const firms = tape ? firmReading(tape) : {};
   if ((firms.years_the_ceiling_bound ?? 0) > 0) {

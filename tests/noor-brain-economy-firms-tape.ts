@@ -14,7 +14,11 @@
 import { readFileSync, writeFileSync, appendFileSync, existsSync } from 'node:fs';
 import { Economy } from '../src/ai/noor-brain/economy/Economy';
 import { yearRecord, worldIndex, B3_SOIL, type KingdomView } from '../src/ai/noor-brain/economy/EconomyWorldTape';
+import { clearFoodPrice } from '../src/ai/noor-brain/economy/EconomyFoodMarket';
 
+// FOOD MARKET=1 in the environment records the corrected world, where the price of food answers the shortage instead of
+// stopping at 9.0 (EconomyFoodMarket). The default records the world as it stands, so nothing already measured moves.
+const FOOD_MARKET = process.env.FOOD_MARKET === '1';
 const [, , targetArg, inPath, outPath, partsPath] = process.argv;
 const target = Number(targetArg);
 if (!Number.isFinite(target) || !outPath || !partsPath) {
@@ -42,7 +46,9 @@ const k = (eco as unknown as { k: KingdomView }).k;
 const widx = worldIndex(SEED, YEARS);
 const startedAt = Date.now();
 while (eco.year < target) {
+  const priceBefore = FOOD_MARKET ? (k as unknown as { w: { p_food: number } }).w.p_food : 0;
   eco.advance(1);
+  if (FOOD_MARKET) clearFoodPrice(eco, priceBefore);
   if (!recorded.has(eco.year)) {
     const { row, pool } = yearRecord(k, eco.year, widx, SEED);
     appendFileSync(partsPath, JSON.stringify({ row, pool }) + '\n');

@@ -75,3 +75,29 @@ export function runWithFoodMarket(years: number, seed: number, engine: Record<st
   const s = seam(eco);
   return { rows, priceAt: () => s.k.w.p_food, finalPop: s.k.w.n };
 }
+
+/** What the kingdom's food account actually says: how much it wants, how much its fields sell, and the gap. */
+export interface FoodBalance {
+  year: number; people: number; want: number; sold: number; gap: number; ratio: number;
+  price: number; hungry_share: number; food_share_of_spending: number;
+}
+
+/**
+ * Read the year's food account. Nothing is changed: this is the number a supply decision has to be made against, and the
+ * share of spending that goes to food is read from the same price the economy used, so the second dead effect (anything
+ * other than food going to zero above a price of about 1.05) is visible in the same reading.
+ */
+export function foodBalance(eco: Economy): FoodBalance {
+  const s = seam(eco);
+  const cur = s.k.cur;
+  const want = Number(cur.food_demand ?? 0);
+  const sold = Number(cur.food_supply ?? 0);
+  const price = s.k.w.p_food;
+  const last = (s.k.history[s.k.history.length - 1] ?? {}) as { hungry_share?: number };
+  return {
+    year: s.k.year, people: s.k.w.n, want, sold, gap: want - sold,
+    ratio: sold > 0 ? want / sold : 0, price,
+    hungry_share: Number(last.hungry_share ?? 0),
+    food_share_of_spending: Math.max(0, Math.min(1, 1.2 * (1.0 - price / 1.05))),
+  };
+}
