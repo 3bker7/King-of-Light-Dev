@@ -58,6 +58,7 @@ import {
   findPalaceCube,
   getManhattanDistanceToPalace,
   isPurchasableNeutralCube,
+  summarizeBulkSelection,
   validateBulkCubePurchase,
 } from './game/production';
 import {
@@ -1224,8 +1225,11 @@ export default function App() {
     citizenInfo || selectedCube || kingdomCardOpen
   );
 
-  const bulkValidation = useMemo(
-    () => validateBulkCubePurchase(state.cubes, bulkSelectedCubeIds),
+  // Multi-buy top bar summary: sequential, honest — prices only the
+  // plots the sequential buyer would actually buy at their turn, at
+  // their real single-buy prices (see summarizeBulkSelection).
+  const bulkSummary = useMemo(
+    () => summarizeBulkSelection(state.cubes, bulkSelectedCubeIds),
     [state.cubes, bulkSelectedCubeIds]
   );
 
@@ -1253,8 +1257,10 @@ export default function App() {
   };
 
   const handleConfirmBulkBuy = () => {
-    if (!bulkBuyMode || bulkSelectedCubeIds.length === 0) return;
-    dispatch({ type: 'BUY_CUBES_BULK', cubeIds: bulkSelectedCubeIds });
+    if (!bulkBuyMode || bulkSummary.buyableIds.length === 0) return;
+    // Sequential multi-buy: the reducer buys plot by plot through the
+    // single-buy path and reports any skip by name — never silent.
+    dispatch({ type: 'BUY_CUBES_MULTI', cubeIds: bulkSelectedCubeIds });
     setBulkBuyMode(false);
     setBulkSelectedCubeIds([]);
   };
@@ -2367,8 +2373,18 @@ export default function App() {
             }}
             onRecenter={() => setFollowCitizenId(null)}
           >
-            {/* Top-left Map Chips: Objectives + Provinces (both closed by default, open ONLY on user click) */}
-            <div className="absolute top-3 left-3 z-20 flex flex-col items-start max-w-[calc(100%-24px)]">
+            {/* Top-left Map Chips: Objectives + Provinces (both closed by default, open ONLY on user click).
+                While multi-buy mode is active the chips stack BELOW the top confirmation bar
+                (honest displacement — the bar never covers them). */}
+            <div
+              className={`absolute left-3 z-20 flex flex-col items-start max-w-[calc(100%-24px)] ${
+                !bulkBuyMode
+                  ? 'top-3'
+                  : bulkSummary.blockedIds.length > 0 || bulkSummary.totalPrice > state.gold
+                    ? 'top-[140px]'
+                    : 'top-[96px]'
+              }`}
+            >
               <div className="flex items-center gap-1.5 flex-wrap">
                 <ObjectivesChip
                   state={state}
@@ -2406,44 +2422,60 @@ export default function App() {
               />
             </div>
 
-            {/* Amendment B1(c): Floating bulk land-purchase bar (visible only while bulkBuyMode is active) */}
+            {/* Multi-buy confirmation — TOP of the screen (owner directive 2026-12-05 20:44:
+                «يظهر تأكيد الشراء فوق مش تحت»). A two-row strip pinned to the canvas top:
+                it never covers the bottom build dock or the header stats, the objectives/
+                wilaya chips stack below it while the mode is active (see their wrapper),
+                and it updates live while the player keeps tapping plots. */}
             {bulkBuyMode && (
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[#FBF3DF]/95 border-2 border-[#C9962E] shadow-xl text-[#2B2118] text-xs font-extrabold max-w-[calc(100%-24px)] flex-wrap justify-center">
-                <span className="text-[#14524A]">شراء متعدد</span>
-                <span className="tabular-nums-latin text-[#6F5C43]">
-                  {bulkSelectedCubeIds.length} / {BULK_BUY_MAX_CUBES} أرض
-                </span>
-                <span
-                  className={`tabular-nums-latin ${
-                    bulkValidation.totalPrice > state.gold
-                      ? 'text-[#A83629]'
-                      : 'text-[#8A5F12]'
-                  }`}
-                >
-                  الإجمالي: {bulkValidation.totalPrice} ذهب
-                </span>
-                <button
-                  type="button"
-                  disabled={
-                    bulkSelectedCubeIds.length === 0 ||
-                    !bulkValidation.valid ||
-                    bulkValidation.totalPrice > state.gold
-                  }
-                  onClick={handleConfirmBulkBuy}
-                  className="px-3 py-1 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-45 text-white font-extrabold transition-colors"
-                >
-                  تأكيد الشراء ({bulkSelectedCubeIds.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setBulkBuyMode(false);
-                    setBulkSelectedCubeIds([]);
-                  }}
-                  className="px-2.5 py-1 rounded-xl bg-[#EFE2C2] hover:bg-[#E3D1A7] text-[#4F3F2B] font-extrabold transition-colors"
-                >
-                  إلغاء
-                </button>
+              <div className="absolute top-2 left-2 right-2 z-30 rounded-2xl bg-[#FBF3DF]/95 border-2 border-[#C9962E] shadow-xl text-[#2B2118] text-xs font-extrabold px-3 py-2 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2 min-w-0">
+                    <span className="text-[#14524A]">شراء متعدد</span>
+                    <span className="tabular-nums-latin text-[#6F5C43]">
+                      {bulkSummary.selectedCount} / {BULK_BUY_MAX_CUBES} أرض
+                    </span>
+                  </span>
+                  <span
+                    className={`tabular-nums-latin whitespace-nowrap ${
+                      bulkSummary.totalPrice > state.gold
+                        ? 'text-[#A83629]'
+                        : 'text-[#8A5F12]'
+                    }`}
+                  >
+                    الإجمالي: {bulkSummary.totalPrice} ذهب
+                  </span>
+                </div>
+                {(bulkSummary.blockedIds.length > 0 || bulkSummary.totalPrice > state.gold) && (
+                  <p className="text-[11px] font-bold text-[#A83629] leading-snug">
+                    {bulkSummary.blockedIds.length > 0
+                      ? `منها ${bulkSummary.blockedIds.length} غير متاحة الآن ولن تُشترى. `
+                      : ''}
+                    {bulkSummary.totalPrice > state.gold && bulkSummary.buyableIds.length > 0
+                      ? 'قد لا يكفي مالك للكل — سيُشترى بالترتيب ما يمكن شراؤه وسيُعلن ما تعذّر.'
+                      : ''}
+                  </p>
+                )}
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={bulkSummary.buyableIds.length === 0}
+                    onClick={handleConfirmBulkBuy}
+                    className="flex-1 px-3 py-1.5 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-45 text-white font-extrabold transition-colors"
+                  >
+                    تأكيد الشراء ({bulkSummary.buyableIds.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setBulkBuyMode(false);
+                      setBulkSelectedCubeIds([]);
+                    }}
+                    className="px-3 py-1.5 rounded-xl bg-[#EFE2C2] hover:bg-[#E3D1A7] text-[#4F3F2B] font-extrabold transition-colors"
+                  >
+                    إلغاء
+                  </button>
+                </div>
               </div>
             )}
           </WorldCanvas>

@@ -220,6 +220,7 @@ import {
 } from './privateLand';
 import {
   advanceProductionTick,
+  BULK_BUY_MAX_CUBES,
   canPlaceThemeOnCube,
   checkMaterialCosts,
   getCubePurchasePrice,
@@ -1614,6 +1615,7 @@ export type GameAction =
   | { type: 'DEMOLISH_THEME'; cubeId: number; slot: SlotIndex }
   | { type: 'BUY_CUBE'; cubeId: number }
   | { type: 'BUY_CUBES_BULK'; cubeIds: number[] }
+  | { type: 'BUY_CUBES_MULTI'; cubeIds: number[] }
   | {
       type: 'TRADE_RESOURCE';
       resource: TradedResourceKey;
@@ -3204,6 +3206,134 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       };
 
       return evaluateObjectivesAndProgression(updated);
+    }
+
+    case 'BUY_CUBES_MULTI': {
+      // Multi-buy (owner directive 2026-12-05 20:44): the player's
+      // sequential batch. Unlike BUY_CUBES_BULK (the shadow personas'
+      // all-or-nothing path, untouched), each plot is bought through
+      // the EXACT single-buy machinery at its own turn — re-validated
+      // against the evolving map (chaining applies), priced by
+      // getCubePurchasePrice, funded by its own planConstructionFunding
+      // + applyConstructionFunding (land is never istisna'-financed).
+      // A plot that is no longer purchasable or no longer fundable at
+      // its turn is SKIPPED and reported by name with its reason —
+      // never a silent partial, never minted gold; every applied
+      // funding is a real ledgered transfer, so world gold is
+      // conserved exactly.
+      if (!Array.isArray(action.cubeIds) || action.cubeIds.length === 0) {
+        return state;
+      }
+
+      const seen = new Set<number>();
+      const uniqueIds: number[] = [];
+      const skipped: { cubeId: number; reasonAr: string }[] = [];
+      for (const rawId of action.cubeIds) {
+        if (
+          typeof rawId !== 'number' ||
+          !Number.isInteger(rawId) ||
+          rawId < 0 ||
+          rawId >= state.cubes.length
+        ) {
+          skipped.push({ cubeId: typeof rawId === 'number' ? rawId : -1, reasonAr: 'رقم أرض غير صالح' });
+          continue;
+        }
+        if (!seen.has(rawId)) {
+          seen.add(rawId);
+          uniqueIds.push(rawId);
+        }
+      }
+
+      // Structural cap (mirrors validateBulkCubePurchase): a malformed
+      // over-cap batch is refused whole — it is not a partial case.
+      if (uniqueIds.length > BULK_BUY_MAX_CUBES) {
+        return {
+          ...state,
+          toasts: appendToasts(state.toasts, [
+            createToast(
+              `الحد الأقصى للشراء المتعدد هو ${BULK_BUY_MAX_CUBES} أرضاً في المرة الواحدة.`,
+              'warning'
+            ),
+          ]),
+          pendingAudioCue: makeCue('error'),
+        };
+      }
+
+      let current: GameState = state;
+      const bought: { cubeId: number; price: number }[] = [];
+      const fundingNotes: string[] = [];
+
+      for (const cubeId of uniqueIds) {
+        const cube = current.cubes[cubeId];
+        const hasSea = cube
+          ? cube.themeId === 'sea' || cube.secondThemeId === 'sea'
+          : false;
+        if (!cube || hasSea || !isPurchasableNeutralCube(current.cubes, cube)) {
+          skipped.push({ cubeId, reasonAr: 'غير متاحة أو لم تعد مجاورة لأرضك' });
+          continue;
+        }
+        const price = getCubePurchasePrice(current.cubes, cube);
+        const plan = planConstructionFunding(current, price, null);
+        if (!plan.ok) {
+          skipped.push({ cubeId, reasonAr: 'ذهبك لا يكفي لشرائها' });
+          continue;
+        }
+        const applied = applyConstructionFunding(current, plan, 'land', 'شراء أرض');
+        if (!applied) {
+          skipped.push({ cubeId, reasonAr: 'ذهبك لا يكفي لشرائها' });
+          continue;
+        }
+        current = {
+          ...applied.state,
+          cubes: applied.state.cubes.map((c) =>
+            c.id === cubeId ? { ...c, owner: 'player' as const } : c
+          ),
+        };
+        bought.push({ cubeId, price });
+        const note = describeFundingSourcesAr(plan, applied.marginRate);
+        if (note && !fundingNotes.includes(note)) fundingNotes.push(note);
+      }
+
+      if (bought.length === 0 && skipped.length === 0) return state;
+
+      const toasts: ToastItem[] = [];
+      if (bought.length > 0) {
+        const totalSpent = bought.reduce((a, b) => a + b.price, 0);
+        toasts.push(
+          createToast(
+            bought.length === 1
+              ? `تم شراء أرض واحدة بمبلغ ${totalSpent} ذهب`
+              : `تم شراء ${bought.length} أراضٍ بمبلغ ${totalSpent} ذهب`,
+            'success'
+          )
+        );
+        if (fundingNotes.length > 0) {
+          toasts.push(createToast(fundingNotes.join(' · '), 'info'));
+        }
+      }
+      if (skipped.length > 0) {
+        const named = skipped.slice(0, 3).map((sk) => {
+          const c = state.cubes[sk.cubeId];
+          const where = c ? `(${c.row} ، ${c.col})` : `رقم ${sk.cubeId}`;
+          return `أرض ${where} — ${sk.reasonAr}`;
+        });
+        const rest = skipped.length - named.length;
+        toasts.push(
+          createToast(
+            `تعذّر شراء ${skipped.length} من الأراضي المحددة: ${named.join('؛ ')}${rest > 0 ? `؛ و${rest} أخرى` : ''}`,
+            'warning'
+          )
+        );
+      }
+
+      const updated: GameState = {
+        ...current,
+        toasts: appendToasts(current.toasts, toasts),
+        pendingAudioCue: makeCue(bought.length > 0 ? 'build' : 'error'),
+      };
+      return bought.length > 0
+        ? evaluateObjectivesAndProgression(updated)
+        : updated;
     }
 
     case 'TRADE_RESOURCE': {
