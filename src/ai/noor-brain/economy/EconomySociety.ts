@@ -8,7 +8,10 @@
  * what a kingdom believes or what its law allows.
  */
 
+import { neutralEducation, type Education } from './EconomyEducation';
+
 export type EconomyClassName = 'poor' | 'ordinary' | 'middle' | 'rich';
+export type { Education } from './EconomyEducation';
 
 export interface Culture {
   /** multiplier on every man's own thrift before his saving share */
@@ -48,7 +51,7 @@ export interface Freedom {
   forbidden_sectors: readonly number[];
 }
 
-export interface Society { culture: Culture; authority: Authority; freedom: Freedom }
+export interface Society { culture: Culture; authority: Authority; freedom: Freedom; education: Education }
 
 export function neutralCulture(): Culture {
   return {
@@ -77,7 +80,7 @@ export function neutralFreedom(): Freedom {
 
 /** Society.neutral(): the plain economy - no culture effect, the crown's own tax, all doors open. */
 export function neutralSociety(): Society {
-  return { culture: neutralCulture(), authority: neutralAuthority(), freedom: neutralFreedom() };
+  return { culture: neutralCulture(), authority: neutralAuthority(), freedom: neutralFreedom(), education: neutralEducation() };
 }
 
 /** Fills a partial society (what a game save or a caller may hand in) with neutral values. */
@@ -87,6 +90,7 @@ export function readSociety(raw: unknown): Society {
     culture: { ...neutralCulture(), ...(r.culture ?? {}) },
     authority: { ...neutralAuthority(), ...(r.authority ?? {}) },
     freedom: { ...neutralFreedom(), ...(r.freedom ?? {}) },
+    education: { ...neutralEducation(), ...(r.education ?? {}) },
   };
 }
 

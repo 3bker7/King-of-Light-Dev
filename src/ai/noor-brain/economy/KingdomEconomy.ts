@@ -26,6 +26,8 @@ import {
 } from './EconomySociety';
 import { GoldLedger } from './EconomyGold';
 import type { Settlement, StartingPerson } from './EconomyBridge';
+import { educationFees, educationGain, educationHome, educationThreshold } from './EconomyEducation';
+import type { RulerState, Ruled } from './EconomyRulers';
 
 export const SECTOR_CRAFT = 0, SECTOR_TRADE = 1, SECTOR_SERVICE = 2;
 
@@ -108,6 +110,8 @@ export class Kingdom {
    * each one as a removal with the man's purse settled through the transfer. One model, owned by the game.
    */
   mortality: 'layer' | 'game' = 'layer';
+  /** the line of rulers, when the kingdom is run with kings; null means one policy for the whole run */
+  ruler_state: RulerState | null = null;
 
   constructor(cfg?: EconomyConfig, initial?: Household[], live?: GoldLedger, people?: StartingPerson[]) {
     this.cfg = cfg ?? makeConfig();
@@ -393,7 +397,9 @@ export class Kingdom {
     for (let i = 0; i < n; i++) {
       const isUrban = w.urban[i] === 1;
       if (isUrban) urbanCount++;
-      if (w.age[i] >= c.adult_age && isUrban && w.cash[i] > c.entry_min_saving && w.skill[i] > 0.95) cand.push(i);
+      const needYears = this.society.education.workshop_requires_years;
+      if (w.age[i] >= c.adult_age && isUrban && w.cash[i] > c.entry_min_saving && w.skill[i] > 0.95
+        && (needYears <= 0 || w.school_years[i] >= needYears)) cand.push(i);
     }
     if (!free.may_open_workshop) cand.length = 0;
     if (cand.length) {
@@ -418,7 +424,7 @@ export class Kingdom {
           [SECTOR_SERVICE]: sectorPull(cul, 'service'),
         };
         let sec: number;
-        if (w.skill[i] > 1.15 && cash > 12.0) sec = SECTOR_TRADE;
+        if (w.skill[i] > 1.15 && cash > 12.0 && w.school_years[i] >= this.society.education.trade_requires_years) sec = SECTOR_TRADE;
         else if (w.skill[i] < 1.05) sec = SECTOR_SERVICE;
         else sec = SECTOR_CRAFT;
         if (anyNonNeutral(pulls)) {
@@ -970,28 +976,60 @@ export class Kingdom {
       this.cur.deaths = 0;
     }
     const head = h.head;
-    // ---- schooling: parents pay for learning while the child is young
+    // ---- schooling: what a child learns, who may learn, and who pays (the education seam, engine.py v3)
     const mm = h.m;
+    const edu = this.society.education;
     const incH = new Float64Array(mm), cashH = new Float64Array(mm);
     for (let i = 0; i < n; i++) { incH[h.inv[i]] += w.income[i]; cashH[h.inv[i]] += w.cash[i]; }
     const ratio2 = new Float64Array(mm);
     for (let i = 0; i < mm; i++) ratio2[i] = incH[i] / Math.max(h.ae[i] * basket, 1e-9);
-    const schoolMin = c.school_min_ratio / Math.max(this.society.culture.schooling_norm, 1e-6);
+    const schoolMin = educationThreshold(edu, c) / Math.max(this.society.culture.schooling_norm, 1e-6);
+    const fees = educationFees(edu, c, basket);
     const school = new Uint8Array(n);
-    let schooled = 0;
-    const feeH = new Float64Array(mm);
-    for (let i = 0; i < n; i++) {
-      const isChild = w.age[i] >= 6 && w.age[i] < c.adult_age;
-      const hi = h.inv[i];
-      if (isChild && ratio2[hi] > schoolMin && cashH[hi] > c.schooling_cost * basket) {
-        school[i] = 1; schooled++;
-        feeH[hi] += c.schooling_cost * basket;
+    const endAge = Math.min(edu.end_age, c.adult_age);
+    if (edu.enabled) {
+      for (let i = 0; i < n; i++) {
+        const a = w.age[i];
+        if (a < edu.start_age || a >= endAge) continue;
+        if (!edu.girls_allowed && w.sex[i] !== 0) continue;
+        const hi = h.inv[i];
+        if (ratio2[hi] <= schoolMin) continue;
+        if (fees.household > 0 && !(cashH[hi] > fees.household)) continue;
+        school[i] = 1;
       }
     }
-    for (let i = 0; i < n; i++) {
-      const gain = school[i] ? c.schooling_gain : c.home_learning;
-      w.skill[i] = clip(w.skill[i] + gain, 0.4, 4.0);
+    // a crown that pays can run out: the reference keeps the first children in index order and sends the rest home
+    if (fees.crown > 0) {
+      let nSchool = 0;
+      for (let i = 0; i < n; i++) if (school[i]) nSchool++;
+      const want = nSchool * fees.crown;
+      if (want > w.treasury) {
+        const keep = Math.min(1.0, w.treasury / Math.max(want, 1e-9));
+        const idx: number[] = [];
+        for (let i = 0; i < n; i++) if (school[i]) idx.push(i);
+        const nKeep = Math.trunc(Kingdom.pyRound(keep * idx.length));
+        school.fill(0);
+        for (let k = 0; k < nKeep; k++) school[idx[k]] = 1;
+      }
+      let paid = 0;
+      for (let i = 0; i < n; i++) if (school[i]) paid += fees.crown;
+      w.treasury -= paid;
     }
+    let schooled = 0;
+    const gainSchool = educationGain(edu, c), gainHome = educationHome(edu, c);
+    for (let i = 0; i < n; i++) {
+      if (school[i]) {
+        schooled++;
+        w.skill[i] = clip(w.skill[i] + gainSchool, 0.4, 4.0);
+        const yrs = w.school_years[i] + 1;
+        w.school_years[i] = yrs > 120 ? 120 : yrs;
+        if (edu.ability_gain > 0) w.ability[i] = clip(w.ability[i] + edu.ability_gain, 0.2, 3.0);
+      } else {
+        w.skill[i] = clip(w.skill[i] + gainHome, 0.4, 4.0);
+      }
+    }
+    const feeH = new Float64Array(mm);
+    for (let i = 0; i < n; i++) if (school[i]) feeH[h.inv[i]] += fees.household;
     for (let i = 0; i < mm; i++) {
       const fee = Math.min(feeH[i], Math.max(cashH[i], 0));
       w.pay(head[i], -fee, 'schooling', 'world');
@@ -1037,7 +1075,11 @@ export class Kingdom {
       for (const mo of mother) {
         const hi = h.inv[mo];
         const fa = seen.has(hi) ? (seen.get(hi) as number) : mo;
-        const ab = 0.5 * (w.ability[mo] + w.ability[fa]) * Math.exp(normal(this.rng, 0, c.sd_log_ability));
+        let ab = 0.5 * (w.ability[mo] + w.ability[fa]) * Math.exp(normal(this.rng, 0, c.sd_log_ability));
+        if (this.society.education.inherit_bonus > 0) {
+          const parentSchool = Math.min(1.0, (w.school_years[mo] + w.school_years[fa]) / 16.0);
+          ab *= 1.0 + this.society.education.inherit_bonus * parentSchool;
+        }
         const th = 0.5 * (w.thrift[mo] + w.thrift[fa]) * Math.exp(normal(this.rng, 0, c.sd_log_thrift));
         const rk = 0.5 * (w.risk[mo] + w.risk[fa]) * Math.exp(normal(this.rng, 0, c.sd_log_risk));
         const ind = Math.exp(normal(this.rng, 0, c.sd_log_industry));
@@ -1216,6 +1258,8 @@ export class Kingdom {
     this.year += 1;
     const n = w.n;
     w.income.fill(0, 0, n);
+    // the line of rulers acts before the households are read, so a new tax bites in the year it is set
+    if (this.ruler_state) this.ruler_state.advance(this as unknown as Ruled);
     let h = w.hhAgg();
     this.techGrowth();
     this.planConsumption(h);
@@ -1256,6 +1300,10 @@ export class Kingdom {
     if (employed) for (let i = 0; i < Math.min(n, employed.length); i++) emp += employed[i];
     let adults = 0;
     for (let i = 0; i < n; i++) if (w.age[i] >= c.adult_age) adults += 1;
+    let schoolSum = 0, withSchool = 0;
+    for (let i = 0; i < n; i++) if (w.age[i] >= c.adult_age) { schoolSum += w.school_years[i]; if (w.school_years[i] > 0) withSchool++; }
+    const meanSchoolYears = adults ? schoolSum / adults : 0;
+    const shareSchooled = adults ? withSchool / adults : 0;
     const sortedWealth = Array.from(wealthAe).sort((a, b) => a - b);
     const top10 = wealthAe.length
       ? pairwiseSum(sortedWealth.slice(Math.trunc(0.9 * sortedWealth.length))) / Math.max(pairwiseSum(wealthAe), 1e-9)
@@ -1269,7 +1317,11 @@ export class Kingdom {
       land_price: w.land_price, treasury: w.treasury, firms: w.fn,
       firm_capital: w.fn ? pairwiseSum(w.f_capital.subarray(0, w.fn)) : 0,
       urban_share: urban, employed: emp, unemployment: this.cur.unemp ?? 0,
-      schooled: this.cur.schooled ?? 0, illness: this.cur.illness ?? 0, hungry_hh: this.cur.hungry_hh ?? 0,
+      schooled: this.cur.schooled ?? 0,
+      mean_school_years: meanSchoolYears, share_schooled: shareSchooled,
+      ruler: this.ruler_state ? this.ruler_state.ruler.name : '',
+      ruler_kind: this.ruler_state ? this.ruler_state.ruler.kind : '',
+      illness: this.cur.illness ?? 0, hungry_hh: this.cur.hungry_hh ?? 0,
       distress_land: this.cur.distress_land ?? 0,
       land_owned: pairwiseSum(w.land.subarray(0, n)),
       mean_ratio: ratio.length ? mean(ratio) : 0,

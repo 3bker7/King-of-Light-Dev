@@ -21,7 +21,8 @@ import { Kingdom, type Citizen, type Household, type Snapshot } from './KingdomE
 import { type Society, neutralSociety, readSociety } from './EconomySociety';
 import { assign, gini, median, mean, CLASS_NAMES } from './EconomyMath';
 import type { Households } from './EconomyWorld';
-import type { Pcg64State } from './NumpyRandom';
+import { Pcg64, type Pcg64State } from './NumpyRandom';
+import { RulerState, type Reign, type Ruler } from './EconomyRulers';
 import { GoldLedger, type GoldMovement } from './EconomyGold';
 import { Ties, type StartingPerson, type UntiedPerson, type Settlement } from './EconomyBridge';
 import { noPrices, priceReport, type ModelPrices, type PriceJoin, type PriceReport } from './EconomyMarket';
@@ -30,6 +31,8 @@ export type { Citizen, Household, Snapshot, Prices } from './KingdomEconomy';
 export type { StartingPerson, UntiedPerson, Settlement } from './EconomyBridge';
 export type { ModelPrices, PriceJoin, PriceReport } from './EconomyMarket';
 export type { GoldMovement, GoldCause, GoldParty } from './EconomyGold';
+export type { Ruler, Reign, Metrics, RulerKind } from './EconomyRulers';
+export { KINDS as RULER_KINDS, NAMES as RULER_NAMES } from './EconomyRulers';
 
 /** The two declared modes. */
 export type EconomyMode = 'parity' | 'live';
@@ -47,6 +50,12 @@ export interface EconomyOptions {
    * the gold door and the ledger can be shown to move no number. Parity always kills by the layer.
    */
   mortality?: 'layer' | 'game';
+  /**
+   * Run the kingdom with a line of rulers: one man on the throne at a time, each with his own authored character, and a
+   * son or a usurper after him. The rulers draw from their own generator, seeded `seed + 7717` as the reference does,
+   * so a kingdom with kings and a kingdom without are otherwise the same run.
+   */
+  kings?: boolean;
 }
 export { AUTHORED, authoredReport, DEFAULT_CONFIG, makeConfig } from './EconomyConfig';
 export { neutralSociety, neutralCulture, neutralAuthority, neutralFreedom, readSociety } from './EconomySociety';
@@ -69,6 +78,7 @@ export class Economy {
     this.k = new Kingdom(config ? makeConfig(config) : undefined, initial, this.ledger ?? undefined, options?.people);
     this.soc = society ?? neutralSociety();
     this.k.society = this.soc;
+    if (options?.kings) this.k.ruler_state = new RulerState(new Pcg64(this.k.cfg.seed + 7717));
     if (this.mode_ === 'live') {
       this.k.mortality = options?.mortality ?? 'game'; // one death model, and the game owns it
       this.applyPrices();
@@ -97,6 +107,21 @@ export class Economy {
 
   /** What the price join did last year: which model prices were used, and which fell back to the layer's. */
   priceReport(): PriceReport { return this.lastPrices; }
+
+  /** The line of rulers: who sits on the throne now, and what each reign did. */
+  kings(close = false): { now: { name: string; kind: string; promise: string }; reigns: Reign[]; current: { start_year: number; metrics: unknown } } | null {
+    const st = this.k.ruler_state;
+    if (!st) return null;
+    if (close) st.close(this.k);
+    return {
+      now: { name: st.ruler.name, kind: st.ruler.kind, promise: st.ruler.promise },
+      reigns: st.log,
+      current: { start_year: st.current.start_year, metrics: st.current.metrics },
+    };
+  }
+
+  /** Who sits on the throne this year, or null when the kingdom runs with one policy. */
+  get ruler(): Ruler | null { return this.k.ruler_state ? this.k.ruler_state.ruler : null; }
 
   /** The id book: who is tied to a man, who is waiting for an id, who is doubled. */
   ties(): Ties { return new Ties(this.k.w); }
@@ -300,7 +325,7 @@ export class Economy {
         l_labor: arr(w.l_labor), l_cap: arr(w.l_cap), l_inh: arr(w.l_inh), l_shock: arr(w.l_shock),
         l_tax: arr(w.l_tax), l_cons: arr(w.l_cons), l_init: arr(w.l_init),
         // the bridge's ids travel with the people: a save that lost them would untie every man in the kingdom
-        man: arr(w.man),
+        man: arr(w.man), school_years: arr(w.school_years),
       },
       firms: {
         owner: farr(w.f_owner), sector: farr(w.f_sector), capital: farr(w.f_capital),
@@ -342,6 +367,7 @@ export class Economy {
     put(w.l_labor, p.l_labor); put(w.l_cap, p.l_cap); put(w.l_inh, p.l_inh); put(w.l_shock, p.l_shock);
     put(w.l_tax, p.l_tax); put(w.l_cons, p.l_cons); put(w.l_init, p.l_init);
     if (p.man) put(w.man, p.man);
+    if (p.school_years) put(w.school_years, p.school_years);
     const fn = state.firms.owner.length;
     for (let i = 0; i < fn; i++) w.addFirm(0, 0, 0);
     put(w.f_owner, state.firms.owner); put(w.f_sector, state.firms.sector); put(w.f_capital, state.firms.capital);

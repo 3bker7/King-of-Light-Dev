@@ -79,6 +79,8 @@ export class World {
   l_tax = new Float64Array(64);
   l_cons = new Float64Array(64);
   l_init = new Float64Array(64);
+  /** school years behind each person: the education seam's own record of him, int8 as the reference keeps it */
+  school_years = new Int8Array(64);
   /**
    * The model man each person is, or -1 when nobody has claimed him yet. Kept here, beside the person, so that the
    * same pass that compacts the people compacts the ids and an id can never slide onto another man. Not part of the
@@ -123,6 +125,7 @@ export class World {
     this.l_labor = copy(this.l_labor); this.l_cap = copy(this.l_cap); this.l_inh = copy(this.l_inh);
     this.l_shock = copy(this.l_shock); this.l_tax = copy(this.l_tax); this.l_cons = copy(this.l_cons);
     this.l_init = copy(this.l_init);
+    this.school_years = copy(this.school_years);
     this.man = copy(this.man);
     this.cap = size;
   }
@@ -144,7 +147,7 @@ export class World {
   addPerson(p: {
     age: number; sex: number; hh: number; ability: number; skill: number; health: number; thrift: number;
     risk: number; industry: number; cash: number; land: number; cap: number; bornClass: number;
-    originRatio: number; urban?: number; man?: number;
+    originRatio: number; urban?: number; man?: number; schoolYears?: number;
   }): number {
     this.grow(this.n + 1);
     const i = this.n;
@@ -172,6 +175,7 @@ export class World {
     this.birth_year[i] = this.year - Math.trunc(p.age);
     this.l_init[i] = p.cash + p.land * this.land_price + p.cap;
     this.man[i] = p.man ?? -1;
+    this.school_years[i] = p.schoolYears ?? 0;
     this.n += 1;
     return i;
   }
@@ -210,7 +214,7 @@ export class World {
     moveInto(this.income); moveInto(this.inc_ema); moveInto(this.cls); moveInto(this.cls_prev);
     moveInto(this.born_class); moveInto(this.origin_ratio); moveInto(this.birth_year);
     moveInto(this.l_labor); moveInto(this.l_cap); moveInto(this.l_inh); moveInto(this.l_shock);
-    moveInto(this.l_tax); moveInto(this.l_cons); moveInto(this.l_init);
+    moveInto(this.l_tax); moveInto(this.l_cons); moveInto(this.l_init); moveInto(this.school_years);
     // the ids travel in the same pass as the people, so they cannot drift apart; and in live mode the purse a dead man
     // still held is named in the ledger rather than dropped in silence
     moveInto(this.man);

@@ -9,6 +9,14 @@
  * Design choice, not a measured result: the values are the reference layer's. They were not re-derived here.
  */
 
+/**
+ * NOT PORTED, and named here so nobody assumes otherwise: the reference (v3) also carries the world's brakes behind
+ * `limits_enabled` (famine, crowding, tired land, a technology frontier; off by default so the validated run reproduces
+ * exactly) and a `population_ceiling` that damps births near a limit. Neither is in this file, because neither is in the
+ * port yet. When they are ported, `limits_enabled` must stay a switch that is off by default, and the emergence module's
+ * floors must be marked authored, not a finding - the same distinction the five kings carry.
+ */
+
 export interface EconomyConfig {
   // ---- run control
   seed: number;
