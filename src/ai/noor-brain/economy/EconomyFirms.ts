@@ -12,6 +12,7 @@ import {
   Origin, Traits, form, unit, selectionScore, perceivedAbility, managementEffect, type TraitScores,
 } from './EconomyTraits';
 import * as P from './EconomyFirmParams';
+import { compete } from './EconomyFirmCompetition';
 
 export const SECTORS: Record<number, string> = { 0: 'craft', 1: 'trade', 2: 'service' };
 export const KIND_NAME: Record<number, string> = { 0: 'workshop', 1: 'trading house', 2: 'service house' };
@@ -174,6 +175,9 @@ export interface LayerOptions {
   /** The share of the kingdom's firm capital the tracked firms may hold. 0 turns the ceiling off, which is the
    *  measurement the analysis asked for: what does competition do when a share restriction is not doing its work. */
   ceiling_share?: number;
+  /** Share the market out by efficiency (EconomyFirmCompetition) instead of holding the cohort to a share of the
+   *  kingdom's firm capital. Off by default: the ceiling is still what the measured runs use. */
+  competition?: boolean;
 }
 
 /** The firm layer: founding, the yearly books, decisions, succession, closing. */
@@ -193,6 +197,8 @@ export class Layer {
   used = new Set<string>();
   no_world_market: boolean;
   ceiling_share: number;
+  competition: boolean;
+  competition_years = 0;
   h_mean: number;
   h_sd: number;
   log_counts: Record<string, number> = {};
@@ -212,6 +218,7 @@ export class Layer {
     this.endow_scale = opts.endow_scale ?? 1.0;
     this.no_world_market = opts.no_world_market ?? false;
     this.ceiling_share = opts.ceiling_share ?? P.COHORT_SHARE;
+    this.competition = opts.competition ?? false;
     const hs = this.rows.map((r) => r.hungry_share);
     this.h_mean = hs.reduce((a, b) => a + b, 0) / hs.length;
     const v = hs.reduce((a, b) => a + (b - this.h_mean) ** 2, 0) / hs.length;
@@ -719,7 +726,9 @@ export class Layer {
       const W = this.row(y);
       this.found(y);
       for (const f of this.firms) if (f.alive) this.step(f, y, W);
-      this.crowd(y, W);
+      if (this.competition) {
+        if (compete(this.firms, y) > 0) this.competition_years += 1;
+      } else this.crowd(y, W);
     }
     // close the books for the living
     for (const f of this.firms) {
