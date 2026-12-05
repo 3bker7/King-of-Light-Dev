@@ -1,0 +1,66 @@
+{
+ "snapshot": {
+  "classes": {
+   "middle": 0.07142857142857142,
+   "ordinary": 0.7857142857142857,
+   "poor": 0.14285714285714285,
+   "rich": 0.0
+  },
+  "firms": 0,
+  "gini_income": 0.22765296353414977,
+  "gini_wealth": 0.2422793443118323,
+  "households": 14,
+  "mean_income_ratio": 1.3052993302629032,
+  "median_income_ratio": 1.4617624557354976,
+  "population": 42,
+  "prices": {
+   "basket": 0.9661907907818743,
+   "food": 0.9479858319721143,
+   "land": 8.764792629706683,
+   "wage_farm": 0.315,
+   "wage_town": 0.30753319801712675
+  },
+  "treasury": 1.0334377922473872,
+  "unemployment": 0.09090909090909094,
+  "urban_share": 0.23809523809523808,
+  "year": 12
+ },
+ "citizens": [
+  {
+   "index": 0,
+   "age": 39.0,
+   "sex": "female",
+   "class_name": "middle",
+   "income": 0.0,
+   "wealth": 29.490598323034547,
+   "urban": false,
+   "skill": 1.179999828338623,
+   "health": 1.0,
+   "household": 5
+  },
+  {
+   "index": 1,
+   "age": 40.0,
+   "sex": "male",
+   "class_name": "ordinary",
+   "income": 1.676395787853548,
+   "wealth": 32.45746590790139,
+   "urban": false,
+   "skill": 1.179999828338623,
+   "health": 1.0,
+   "household": 2
+  },
+  {
+   "index": 2,
+   "age": 36.0,
+   "sex": "male",
+   "class_name": "ordinary",
+   "income": 2.1561433034869673,
+   "wealth": 13.931212982592777,
+   "urban": true,
+   "skill": 0.8751917481422424,
+   "health": 0.8599998354911804,
+   "household": 8
+  }
+ ]
+}
