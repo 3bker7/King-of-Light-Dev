@@ -29,6 +29,11 @@ export const POLITICS = {
   riot_below: 0.62,
   voice_above: 0.62,
   hunger_riot: 0.03,
+  hunger_quiet: 0.02,
+  memory_halflife: 30,
+  legitimacy_memory: 0.06,
+  elite_memory: 0.08,
+  record_keep: 400,
   townsmen_voice: 0.02,
   landless_flight: 0.01,
   note: 'authored: every weight here is a design choice, and each names its measurement in the politics design document. '
@@ -63,6 +68,18 @@ const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
 export interface PoliticsState { legitimacy: number; elite: number; record: PoliticalEvent[] }
 
 export function newPoliticsState(): PoliticsState { return { legitimacy: 0.55, elite: 0.60, record: [] }; }
+
+/** What the kingdom still remembers of one kind of event: each entry fading by half every half-life years. */
+export function remember(record: PoliticalEvent[], year: number, kind: string, halfLife: number = POLITICS.memory_halflife): number {
+  let sum = 0;
+  for (const e of record) {
+    if (e.kind !== kind) continue;
+    const age = year - e.year;
+    if (age < 0) continue;
+    sum += e.weight * Math.pow(0.5, age / halfLife);
+  }
+  return sum;
+}
 
 /** One year of politics, read off the kingdom's own numbers. Nothing here changes the kingdom. */
 export function politicsYear(eco: Economy, state: PoliticsState, opts: { taxRate?: number; favouritism?: number; warCost?: number } = {}):
@@ -115,29 +132,50 @@ export function politicsYear(eco: Economy, state: PoliticsState, opts: { taxRate
     landed: share(support.landed), townsmen: share(support.townsmen),
     landless: share(support.landless), hungry: share(support.hungry),
   };
-  // legitimacy follows the people's opinion, corrected by whether the crown kept its own law and by what a war cost
+  // the record: what was done to whom, still remembered. A riot in living memory costs a crown standing even after
+  // the harvest comes back, which is the whole point of a record that outlives the year.
+  const riotMemory = Math.min(1, remember(state.record, s.k.year, 'riot'));
+  // legitimacy follows the people's opinion, corrected by whether the crown kept its own law, by what a war cost,
+  // and by what the people still remember
   const legitimacy = clamp01(state.legitimacy + POLITICS.legitimacy_pull * (opinion - state.legitimacy)
-    - POLITICS.legitimacy_favour * favour - POLITICS.legitimacy_war * war);
+    - POLITICS.legitimacy_favour * favour - POLITICS.legitimacy_war * war
+    - POLITICS.legitimacy_memory * riotMemory);
   // elite loyalty: the powerful like a crown that lets them keep what they earn, and dislike one that plays favourites
   // the powerful like a crown that lets them keep what they earn, dislike one that taxes them hard or plays
   // favourites, and will not back a crown that is losing the people. So loyalty can fall as well as rise.
   const mean = wealthCount ? wealthSum / wealthCount : 0;
   const keep = mean * (1 - 6 * taxRate);
   const eliteTarget = clamp01(0.5 + 0.45 * Math.tanh((keep - 1) * 0.5) + 0.25 * (legitimacy - 0.55)
-    - POLITICS.elite_favour_cost * favour);
+    - POLITICS.elite_favour_cost * favour - POLITICS.elite_memory * riotMemory);
   const elite = clamp01(state.elite + POLITICS.elite_pull * (eliteTarget - state.elite));
   // the channels: which one the people use this year, from the model's own numbers
   // the channels: which one the people use this year, from the model's own numbers. Every threshold sits inside
   // the range these worlds actually produce, so a channel can be reached and a year with no channel means no one moved.
+  // no action is the default: people grumble and get on with the year unless something is actually pressing
   let channel: Channel = 'none';
   if (legitimacy < POLITICS.riot_below) {
     if (hungryShare > POLITICS.hunger_riot) channel = 'riot';
     else if (currents.landless > POLITICS.landless_flight) channel = 'flight';
-    else channel = 'quiet';
+    else if (hungryShare > POLITICS.hunger_quiet) channel = 'quiet';
   } else if (currents.townsmen > POLITICS.townsmen_voice) channel = 'voice';
+  // write the year into the record when something actually happened, so later years can remember it.
+  // One entry per episode, not one per year: a ten-year riot is one event whose weight is how bad it got. Recording
+  // every year of an episode fed the memory that caused the episode, and the first run of that locked the kingdom
+  // into permanent unrest (legitimacy 0.14 by year 50, no quiet year for two centuries).
+  let record = state.record;
+  if (channel !== 'none') {
+    const weight = channel === 'voice' ? currents.townsmen : hungryShare;
+    const last = record[record.length - 1];
+    if (last && last.kind === channel) {
+      record = record.slice(0, -1).concat([{ year: last.year, kind: channel, target: 'crown', weight: Math.max(last.weight, weight) }]);
+    } else {
+      record = record.concat([{ year: s.k.year, kind: channel, target: 'crown', weight }]);
+      if (record.length > POLITICS.record_keep) record = record.slice(record.length - POLITICS.record_keep);
+    }
+  }
   const year: PoliticsYear = { year: s.k.year, people: s.k.w.n, opinion, legitimacy, elite, currents, channel,
     hunger: hungryShare, price: s.k.w.p_food };
-  return { year, state: { legitimacy, elite, record: state.record } };
+  return { year, state: { legitimacy, elite, record } };
 }
 
 /** Run a kingdom for a number of years and hand back its political record, year by year. */

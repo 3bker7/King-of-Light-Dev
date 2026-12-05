@@ -92,3 +92,40 @@ WHAT IS STILL MISSING (stated, not hidden)
 - The run stops at year 614. Years 615 to 1000 are not measured yet; the state is saved and the run continues.
 - The landless current is still 0.000 in every row, so the flight channel is still unreached.
 - The crown has never lost a war or taxed hard, so the powerful's loyalty has never fallen below 0.79 in this run.
+
+THE RECORD THAT REMEMBERS (the durable event record)
+What it is: every year the politics layer writes what happened into a record that outlives the year - one entry per
+episode of unrest, with the year it began and how bad it got. Later years read it back through a fading memory: each
+entry counts half as much every thirty years. A crown that rioted in living memory keeps losing standing even after
+the harvest comes back, and the powerful keep doubting it for the same reason.
+
+FIRST RUN OF IT - A RUNAWAY, KEPT HERE
+Recording every single year of an episode fed the memory that caused the episode. Collapsing world, 200 years: the
+crown's standing fell to 0.144 by year 50, the record filled with 200 entries, no year in two centuries was free of
+unrest, and the "people speak" channel could never fire again because standing never got back above its threshold.
+That is a loop, not a history. Fixed by recording one entry per episode rather than one per year.
+
+SECOND RUN - COLLAPSING WORLD, 200 YEARS, WITH THE RECORD
+  50  210 people  opinion 0.472  legit 0.433  elite 0.624  hunger 6.7%  riot
+ 100  954        opinion 0.711  legit 0.513  elite 0.829  hunger 3.6%  riot
+ 150 3728        opinion 0.788  legit 0.585  elite 0.909  hunger 2.6%  quiet
+ 200 6529        opinion 0.761  legit 0.648  elite 0.924  hunger 2.2%  none
+ channels: riot 88, none 76, quiet 35, voice 1. Record: 38 episodes. Riots still remembered at the end: 0.18.
+ Against the same world with no record: standing was 0.53 at year 50 and 0.73 at year 200. The record costs the crown
+ 0.10 of standing at its worst and 0.08 by year 200 - the past does not wash off in one good harvest.
+
+THIRD RUN - FIXED WORLD, 400 YEARS, WITH THE RECORD
+ 100   577 people  opinion 0.723  legit 0.545  elite 0.762  hunger 0.0%  none
+ 200  5074        opinion 0.721  legit 0.711  elite 0.932  hunger 3.3%  none
+ 300 26797        opinion 0.673  legit 0.707  elite 0.969  hunger 4.6%  none
+ 400 76569        opinion 0.690  legit 0.732  elite 0.961  hunger 3.8%  none
+ channels: none 138, riot 44, quiet 4, voice 14. Record: 7 episodes. Riots still remembered at the end: 0.00.
+ Against the same world with no record: 0.59 at year 100, 0.72 at 200, 0.73 at 400. So on the calm world the record
+ changes almost nothing, and on the hungry world it is the difference between a crown that recovers at once and one
+ that carries its past. That is the behaviour it was built for.
+
+CHANNEL RULE, AS IT NOW STANDS
+No action is the default. Riot needs hunger above 3 per cent AND standing below 0.62. Flight needs the landless
+above 1 per cent AND standing below 0.62. Quiet needs hunger above 2 per cent AND standing below 0.62. Voice needs
+the townsmen above 2 per cent AND standing at or above 0.62. Every threshold sits inside the range these worlds
+produce, so each channel can be reached; flight still never has been, because no world yet makes landless people.
