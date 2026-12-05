@@ -2524,6 +2524,9 @@ export default function App() {
           goldenTampered={goldenTampered}
           onPinGolden={handlePinGolden}
           onRestoreGolden={handleRestoreGolden}
+          accountUser={worldUser}
+          accountBusy={authBusy}
+          onSignOut={handleSignOutWorld}
         />
       )}
 

@@ -11,6 +11,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { getFirebaseServices, isOnlineWorldEnabled } from '../net/firebase';
 import {
+  completeGoogleRedirectSignIn,
   DEFAULT_KINGDOM_NAME_AR,
   DEFAULT_RULER_NAME_AR,
   playerAuthErrorAr,
@@ -60,7 +61,9 @@ import {
  *              dispatches 'noor:world-ready' after constructing the
  *              engine, whose startLoop renders frame one synchronously)
  *   4. auth  — the Firebase Auth session restore settled (first
- *              onAuthStateChanged callback). With no config this step is
+ *              onAuthStateChanged callback), with any pending Google
+ *              redirect result completed alongside it (mobile sign-in
+ *              returns through this step). With no config this step is
  *              complete by construction: no session exists to restore.
  *   5. page  — the document finished loading (window 'load').
  * There is no timer-driven progress anywhere: the only clocks in this file
@@ -197,6 +200,22 @@ export function EntryExperience() {
     }
     let unsub: (() => void) | null = null;
     let capTimer = 0;
+    let cancelled = false;
+    // Mobile-safe sign-in completion: when this load is the return from
+    // a Google redirect sign-in, resolve its result here. A user from the
+    // redirect is treated exactly like a popup sign-in through this
+    // screen — the naming classification below reads justSignedInRef —
+    // and a failed redirect surfaces as a plain-Arabic auth error.
+    void completeGoogleRedirectSignIn()
+      .then((u) => {
+        if (cancelled || !u) return;
+        justSignedInRef.current = true;
+        setUser(u);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setAuthError(playerAuthErrorAr(err, 'تعذر الدخول بحساب Google'));
+      });
     void subscribeAuthState((u) => {
       setUser(u);
       if (!authStepSettledRef.current) {
@@ -215,6 +234,7 @@ export function EntryExperience() {
       }
     }, AUTH_WAIT_CAP_MS);
     return () => {
+      cancelled = true;
       window.clearTimeout(capTimer);
       if (unsub) unsub();
     };
