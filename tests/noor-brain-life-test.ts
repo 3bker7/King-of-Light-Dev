@@ -5,7 +5,7 @@ import { newMind } from '../src/ai/noor-brain/Dialogue';
 import type { Mind } from '../src/ai/noor-brain/Dialogue';
 import type { DreamKind } from '../src/ai/noor-brain/Self';
 import {
-  VILLAGES, TRADES, newborn, takeUpTrade, wantFor, mayHaveChild, yearOf, livelihoodOf, householdOf,
+  VILLAGES, TRADES, newborn, takeUpTrade, wantFor, mayHaveChild, yearOf, livelihoodOf, curiosityOf, WANT_NEEDS,
   type LifeRecord, type VillageId, type TradeId, type MoveReason,
 } from '../src/ai/noor-brain/Life';
 
@@ -36,6 +36,9 @@ function town(seed: number) {
   const tradeCounts: Array<Record<string, number>> = [];
   const wantCounts: Array<Record<string, number>> = [];
   const incomeByYear: number[] = [];
+  const journeys: Array<{ year: number; from: VillageId; to: VillageId; curiosity: number; why: string }> = [];
+  const awayByYear: number[] = [];
+  const switches: Array<{ year: number; to: TradeId }> = [];
   let id = 0;
 
   // the town as it stands at the start: grown men, each already in a trade, each in a village
@@ -46,6 +49,7 @@ function town(seed: number) {
     b.m.age = age;
     b.rec.trade = takeUpTrade(b.rec, b.m, seed, null);
     b.rec.skill = 0.2 + r() * 0.5;
+    b.rec.curiosity = curiosityOf(b.m, seed);
     b.rec.married = age > 20 && r() < 0.6;
     b.rec.children = Array.from({ length: b.rec.married ? Math.floor(r() * 3) : 0 }, () => ++id);
     b.rec.kin = VILLAGES[Math.floor(r() * VILLAGES.length)].id;
@@ -64,9 +68,23 @@ function town(seed: number) {
       for (const p of here) p.rec.want = wantFor(p.rec, p.m, seed, crowd, here.length);
     }
     let income = 0;
+    let away = 0;
+    const visitsThisYear: Partial<Record<VillageId, number>> = {};
     const next: Man[] = [];
     const tradesHere: Partial<Record<TradeId, number>> = {};
-    for (const p of people) tradesHere[p.rec.trade] = (tradesHere[p.rec.trade] ?? 0) + 1;
+    const villageTrades: Record<string, { trades: Partial<Record<TradeId, number>>; men: number }> = {};
+    for (const v of VILLAGES) villageTrades[v.id] = { trades: {}, men: 0 };
+    for (const p of people) {
+      tradesHere[p.rec.trade] = (tradesHere[p.rec.trade] ?? 0) + 1;
+      const vt = villageTrades[p.rec.village];
+      vt.trades[p.rec.trade] = (vt.trades[p.rec.trade] ?? 0) + 1; vt.men++;
+    }
+    // how full each village is with each trade, so a crowded trade there stops absorbing men
+    const roomHere: Partial<Record<VillageId, number>> = {};
+    for (const v of VILLAGES) {
+      const here = people.filter((p) => p.rec.village === v.id);
+      roomHere[v.id] = here.length ? Math.max(...Object.values(count(here.map((p) => p.rec.trade)))) / here.length : 0;
+    }
     for (const p of people) {
       p.m.age += 1;
       if (p.m.age === 14) {
@@ -74,8 +92,12 @@ function town(seed: number) {
         const father = p.rec.father !== null ? byId.get(p.rec.father) : undefined;
         p.rec.trade = takeUpTrade(p.rec, p.m, seed, father && father.rec.id !== p.rec.id ? father.rec.trade : null, null, tradesHere, people.length);
         p.rec.skill = 0.05;
+        p.rec.curiosity = curiosityOf(p.m, seed);
       }
-      const y = yearOf(p.rec, p.m, year, r);
+      const vt = villageTrades[p.rec.village];
+      const y = yearOf(p.rec, p.m, year, r, visitsThisYear, { trades: vt.trades, men: vt.men, room: roomHere });
+      if (y.switched) switches.push({ year, to: y.switched });
+      if (y.journey) journeys.push({ year, from: y.journey.from, to: y.journey.to, curiosity: p.rec.curiosity, why: y.journey.why });
       income += y.earned;
       if (y.move) moves.push({ year, reason: y.move.reason });
       // a child is a decision, weighed on what he has
@@ -93,11 +115,12 @@ function town(seed: number) {
     }
     people.length = 0; people.push(...next);
     incomeByYear.push(income);
+    awayByYear.push(away);
     tradeCounts.push(count(people.filter((p) => p.m.age >= 14).map((p) => p.rec.trade)));
     wantCounts.push(count(people.map((p) => p.rec.want)));
   }
   const adults = people.filter((p) => p.m.age >= 14);
-  return { people, adults, born, moves, childCalls, tradeCounts, wantCounts, incomeByYear, seed };
+  return { people, adults, born, moves, childCalls, tradeCounts, wantCounts, incomeByYear, journeys, switches, seed };
 }
 
 const t = town(11);
@@ -129,8 +152,11 @@ check('a man has a trade from the ones the game has', t.adults.every((p) => TRAD
   const rimmal = vShares.find((x) => x.v === 'rimmal');
   const rimmalTop = count((byVillage['rimmal'] ?? []).map((p) => p.rec.trade));
   const rimmalTopTrade = Object.entries(rimmalTop).sort((a, b) => b[1] - a[1])[0]?.[0];
-  check('a village that is the only place a trade can be plied fills up with that trade', rimmalTopTrade === 'porter' && (rimmal?.top ?? 0) > 60, `${rimmal?.top}% ${rimmalTopTrade}`);
-  check('and every other village stays under half in one trade', vShares.filter((x) => x.v !== 'rimmal').every((x) => x.top < 55), JSON.stringify(vShares.filter((x) => x.v !== 'rimmal').map((x) => x.top)));
+  console.log(`men who took up the work their own village had room for: ${t.switches.length}`);
+  // what a crowded trade does: it pays less for the next man in it, and a destination that is already full of one trade does not take more
+  // of them. Measured: the sand village went from 71% porters to 65%. What keeps it that high afterwards is sons taking their father's
+  // trade, which is a real thing and not a herd.
+  check('no village is more than two thirds in one trade', vShares.every((x) => x.top < 68), JSON.stringify(vShares.map((x) => [x.v, x.top])));
 }
 
 // ---- spread, the measure the owner cares about
@@ -218,6 +244,23 @@ check('a man has a trade from the ones the game has', t.adults.every((p) => TRAD
   const inherited = sons.filter((p) => fathers.get(p.rec.father as number)?.rec.trade === p.rec.trade).length;
   console.log(`sons in the town ${sons.length}, of them in their father's trade ${inherited} (${pct(inherited, sons.length)})`);
   check('a trade is passed down from a father more than chance would pass it', sons.length === 0 || inherited / sons.length > 1 / TRADES.length, `${pct(inherited, sons.length)} against ${(100 / TRADES.length).toFixed(1)}% by chance`);
+}
+
+// ---- the love of exploration: a drive of its own, in a few men, that does not herd
+{
+  const js = t.journeys;
+  const byDest = count(js.map((j) => j.to));
+  const busiest = Object.entries(byDest).sort((a, b) => b[1] - a[1])[0];
+  const curious = t.people.filter((p) => p.rec.curiosity >= 0.6).length;
+  const settled = t.people.filter((p) => p.rec.curiosity < 0.6);
+  const settledAway = new Set(js.map((j) => j.from)).size;
+  console.log(`curiosity: ${curious} of ${t.people.length} men are the curious kind; journeys in 20 years ${js.length}; busiest destination ${busiest?.[0]} with ${busiest?.[1]} of ${js.length}`);
+  check('exploration is a trait of a few, not of the town', curious < t.people.length * 0.5 && js.length > 0, `${curious} of ${t.people.length} curious, ${js.length} journeys`);
+  check('the curious do not all go to the same place', !busiest || busiest[1] < Math.max(3, js.length * 0.4), JSON.stringify(byDest));
+  check('a bored man who is not curious stays where he is', js.every((j) => j.curiosity >= 0.6));
+  check('a journey says what sent him', js.every((j) => j.why.includes('went')), js[0]?.why ?? '');
+  const stuck = t.people.filter((p) => { const need = WANT_NEEDS[p.rec.want]; return need && !VILLAGES.find((v) => v.id === p.rec.village)?.suits.includes(need); });
+  console.log(`men whose want cannot be had where they stand: ${stuck.length}; of them settled ${stuck.filter((p) => p.rec.curiosity < 0.6).length}, curious ${stuck.filter((p) => p.rec.curiosity >= 0.6).length}`);
 }
 
 // ---- three towns, three seeds

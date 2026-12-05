@@ -21,6 +21,8 @@ man goes, but every man in it was born grown with a want drawn from his state al
   his village already chase the same thing.
 - **A move**, only when his own life gives a reason: work, family, trouble, or a want he cannot reach where he stands. A move costs him
   what he built, so five years must pass before he uproots again.
+- **A love of exploration**, of his own and in a few men only: when what he wants cannot be had where he stands, boredom builds in him, and
+  a curious man goes to look somewhere else. A journey is not a move: he goes, and he comes back.
 - **Years.** He learns his trade, his strength goes after fifty, he brings in less after sixty-five, and he dies.
 
 ## The two rules that answer the complaint
@@ -32,7 +34,7 @@ man goes, but every man in it was born grown with a want drawn from his state al
    of Nations", 1776, Book I ch. 9). Nothing says "be different": the second man to chase a thing in the same place simply finds less of
    it.
 
-## Measured: 200 men, 20 years, seed 11
+## Measured: 200 men, 20 years, seed 11 (355 people at the end)
 
 | | |
 | --- | --- |
@@ -40,28 +42,50 @@ man goes, but every man in it was born grown with a want drawn from his state al
 | different trades in the town | 15 of 15 |
 | different wants in the town | 7 of 7 |
 | largest trade's share of the town, year 1 → year 20 | 12% → 12% |
-| largest want's share of the town, year 1 → year 20 | 19% → 17% |
+| largest want's share of the town, year 1 → year 20 | 19% → 18% |
 | the commonest kind of life (trade, want, village) | 12 men, 3% of the town |
-| unequal lives: gini of what a life has earned | 0.428 (richest 2,067, poorest 38) |
-| moves in 20 years | 526: 335 for work, 169 for trouble, 14 for family, 8 for a want |
+| unequal lives: gini of what a life has earned | 0.428 (richest 1,321, poorest 21) |
+| moves in 20 years | 439: 224 for work, 174 for trouble, 30 for family, 11 for a want |
 | births | 159 |
-| sons who took their father's trade | 51.4% of 109, against 6.7% by chance |
+| sons who took their father's trade | 50.5% of 109, against 6.7% by chance |
+| men curious enough to go and look | 35 of 355 |
+| journeys in 20 years | 208 |
 
 **The town does not herd.** All fifteen trades and all seven wants are present, the largest of each holds about a tenth to a fifth of the
 town, and neither share rises over twenty years. The commonest kind of life in the town is twelve men out of 355.
 
-**And men do not copy the men they know.** Men who know each other share a trade 7.6% of the time against 9.3% for two strangers, a want
-16.0% against 15.5%, and a village 19.2% against 16.9%. Resemblance is at chance or below it. The one thing that is passed on is a trade
+**And men do not copy the men they know.** Men who know each other share a trade 8.1% of the time against 8.5% for two strangers, a want
+16.5% against 16.1%, and a village 20.1% against 19.4%. Resemblance is at chance or below it. The one thing that is passed on is a trade
 from a father, and that is passed on by half the sons against a chance of one in fifteen.
 
-**Three seeds, three towns.** 526 / 514 / 526 moves, 159 / 159 / 165 births, largest trade 12% / 15% / 14%. The same rules make a
+**Three seeds, three towns.** 439 / 432 / 414 moves, 159 / 159 / 165 births, largest trade 12% / 16% / 14%. The same rules make a
 different town each time.
+
+## The love of exploration
+
+A man whose want cannot be had where he stands builds boredom, and boredom is what sends him to look elsewhere. It is a drive of its own,
+not a decision to move for work or family.
+
+- **It is a trait, and it differs between men.** Curiosity is drawn once per man from what he is (a fearful man stays, a greedy or
+  ambitious one goes) and squared, so the settled majority really is a majority: 35 of 355 men are the curious kind.
+- **Boredom builds from his own life, not from a rate.** While his want is out of reach it rises 0.06 a month; while it is in reach it
+  falls 0.04. Of 111 men whose want cannot be had where they stand, 98 are settled and 13 are curious.
+- **A bored man who is not curious stays where he is.** Every journey in the run was taken by a curious man; no settled man left his
+  village once.
+- **The curious do not follow each other.** What a place is worth looking at is what he hopes to find there divided by how many men have
+  already gone to look. Measured before that division: 154 of 201 journeys went to the one village that carries a scribe and a jeweller.
+  After it: 80 of 208, and the rest spread across the other villages.
 
 ## Where it does converge, measured and kept
 
-In the sand village, 71% of the men are in one trade: porters. That is the honest shape of a real mechanism, not a bug to be tuned away.
-Porters can only work where there is a road, the sand village is the only place the model gives one, and a porter who lives anywhere else
-moves there. Every other village's largest trade stays between 38% and 47%.
+In the sand village, 65% of the men are in one trade: porters. That is the honest shape of a real mechanism, not a bug to be tuned away.
+Porters can only work where there is a road, the sand village is the only place the world gives one, and a porter living anywhere else
+moves there.
+
+What was done about it, with nothing added to the world: a trade already crowded where he stands now earns him less (the same crowding
+term, in his livelihood), and a village already full of one trade refuses to take more men of it. The sand village went from 71% porters
+to 65%. What keeps it high after that is sons taking their father's trade, which is a real thing and not a herd. Every other village's
+largest trade is between 35% and 56%.
 
 ## Failures measured on the way, kept
 
@@ -70,7 +94,10 @@ moves there. Every other village's largest trade stays between 38% and 47%.
    five years.
 2. **Nobody was born.** With a mouth costing 25 silver a month, no household could ever carry one and the town had zero births in twelve
    years. The cost of a mouth is now 8 silver, which is a design choice, and it is the number that decides who has children.
-3. **The first measurement of copying was the wrong question.** Asking whether every man's life is unique failed for a trivial reason: two
+3. **Letting a man change trade to escape a crowded one made it worse.** Handing each man the least crowded trade his village carried
+   instead of moving made men switch 1,679 times in twenty years and pushed every village harder into one trade (74% to 76%), because the
+   least crowded trade is the same trade for every man in the village at once. Removed; a man keeps his trade for life now.
+4. **The first measurement of copying was the wrong question.** Asking whether every man's life is unique failed for a trivial reason: two
    men can live the same shape of life honestly. The question that matters is whether men are clones, so the measurement is now the largest
    group of identical lives (3% of the town) and the resemblance of men who know each other against chance.
 
@@ -119,4 +146,7 @@ believes he can carry it (Ajzen, "The theory of planned behavior", 1991). Work i
 | `wantFor(rec, m, seed, crowd, townsmen)` | the want he carries | stack-only: no live caller |
 | `reasonToMove(rec, m)` | why he would leave, or nothing | stack-only: no live caller |
 | `mayHaveChild(rec, m, year)` | whether he takes the step of another child, and why | stack-only: no live caller |
+| `curiosityOf(m, seed)` | how far he will go to see what is over the next hill | stack-only: no live caller |
+| `boredomTick(rec, months)` | what builds in him while his want is out of reach | stack-only: no live caller |
+| `lookElsewhere(rec, visits)` | a journey to look, and where he goes | stack-only: no live caller |
 | `yearOf(rec, m, year, rnd)` | one year of his life | stack-only: no live caller |

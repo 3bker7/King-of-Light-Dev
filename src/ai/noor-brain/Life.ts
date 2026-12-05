@@ -151,6 +151,10 @@ export interface LifeRecord {
   earned: number;
   /** what he wants */
   want: DreamKind;
+  /** 0..1: how far a man will go to see what is over the next hill. A trait, and it differs between men */
+  curiosity: number;
+  /** 0..1: what builds in him when the thing he wants cannot be had where he stands */
+  boredom: number;
 }
 
 export interface Newborn { rec: LifeRecord; m: Mind }
@@ -175,8 +179,65 @@ export function newborn(id: number, seed: number, year: number, village: Village
   const rec: LifeRecord = {
     id, born: village, village, bornIn: year, father: father?.id ?? null, mother: mother?.id ?? null, kin: village,
     trade: 'farm', skill: 0, strength: 1, married: false, children: [], moves: [], lastMove: -99, earned: 0, want: 'household',
+    curiosity: 0, boredom: 0,
   };
   return { rec, m };
+}
+
+/**
+ * How far he will go to see what is over the next hill. A trait of his own, drawn once and not moved by what he wants: most men are
+ * settled, and a few are curious. Built from what he is (a fearful man stays, a greedy or ambitious one goes) plus his own residual, and
+ * then squared, so the settled majority really is a majority.
+ *
+ * Research: novelty seeking is one of the few temperament dimensions that is stable and differs widely between people (Cloninger, Przybeck,
+ * Svrakic and Wetzel, "The Temperament and Character Inventory", 1994), and when a place has nothing left to find, people spread out to
+ * unexplored ones rather than repeating the exhausted patch (Hills, Todd, Lazer, Redish and Couzin, "Exploration versus exploitation in
+ * space, mind, and society", Trends in Cognitive Sciences 19(1), 2015).
+ *
+ * Design choice, not measured: the squared curve, and the 0.6 line above which a man acts on it.
+ */
+export function curiosityOf(m: Mind, seed: number): number {
+  const d = dispositionsOf(m, seed);
+  const raw = 0.45 * d.greed + 0.35 * d.pride - 0.4 * d.fear + 0.2 * clamp01(m.traits.sociability) + (draw(m.id, seed, 71) - 0.5) * 0.5;
+  return clamp01(clamp01(raw + 0.25) ** 2);
+}
+
+/**
+ * What builds in him when the thing he wants cannot be had where he stands. Boredom is not a decision: it accumulates while his want is out
+ * of reach and fades when it is in reach, and only a curious man acts on it. A bored man who is not curious stays where he is, which is the
+ * owner's own condition.
+ */
+export function boredomTick(rec: LifeRecord, months: number): number {
+  const need = WANT_NEEDS[rec.want];
+  const outOfReach = need ? !villageOf(rec.village).suits.includes(need) : false;
+  const step = outOfReach ? 0.06 : -0.04;
+  rec.boredom = clamp01(rec.boredom + step * months);
+  return rec.boredom;
+}
+
+/** What a want needs a place to have. Design choice: a man who wants to learn needs a scribe's village, a trader a road, a man of standing a jewel. */
+export const WANT_NEEDS: Partial<Record<DreamKind, TradeId>> = { learning: 'scribe', trade: 'porter', standing: 'jewel' };
+
+export interface Journey { year: number; from: VillageId; to: VillageId; why: string }
+
+/**
+ * A journey, not a move: he goes to look, and comes back. Only a man whose boredom has built and whose curiosity is high takes one, and he
+ * goes where the fewest men have gone this year, because the point of looking is to find something nobody has found. `visits` counts how
+ * many journeys have already gone to each village this year, and it is what keeps the curious from following each other.
+ */
+export function lookElsewhere(rec: LifeRecord, visits: Partial<Record<VillageId, number>>): Journey | null {
+  if (rec.curiosity < 0.6 || rec.boredom < 0.6) return null;
+  const need = WANT_NEEDS[rec.want];
+  const open = VILLAGES.filter((v) => v.id !== rec.village);
+  // what a place is worth looking at is what he hopes to find there divided by how many men have already gone to look: a place everybody
+  // has just been to has nothing new left in it (Hills et al. 2015, on spreading out as a patch is exhausted). Measured before this
+  // division: 154 of 201 journeys went to the one village that carries a scribe and a jeweller, because a want narrowed the pool to it.
+  const worth = (v: (typeof VILLAGES)[number]) => ((need && v.suits.includes(need) ? 1 : 0.3) * (0.5 + v.room)) / (1 + (visits[v.id] ?? 0));
+  const to = [...open].sort((a, b) => worth(b) - worth(a))[0];
+  if (!to) return null;
+  rec.boredom = clamp01(rec.boredom - 0.5);
+  const carried = need && villageOf(to.id).suits.includes(need);
+  return { year: 0, from: rec.village, to: to.id, why: carried ? `what he wants is not in ${villageOf(rec.village).ar}, so he went to look in ${to.ar}` : `nothing where he stands is new to him, so he went to see ${to.ar}` };
 }
 
 /**
@@ -205,10 +266,13 @@ export function takeUpTrade(rec: LifeRecord, m: Mind, seed: number, fatherTrade:
 }
 
 /** What a man's trade can earn him in a month: skill against the village's fit, and less of it as his strength goes. A claim, not a payment. */
-export function livelihoodOf(rec: LifeRecord): number {
+export function livelihoodOf(rec: LifeRecord, crowdedHere = 0): number {
   const t = tradeOf(rec.trade);
   const fit = fitOfTrade(rec.village, rec.trade);
-  return Math.round(t.pay * (0.35 + 0.65 * rec.skill) * fit * (0.55 + 0.45 * rec.strength));
+  // a trade already full of men in his village earns less for the next one in it (Smith 1776, I.9). This is what stops a crowded trade
+  // absorbing new men: measured before it, the sand village was 71% porters because the road was the only one in the world.
+  const crowd = 1 / (1 + 2 * crowdedHere);
+  return Math.round(t.pay * (0.35 + 0.65 * rec.skill) * fit * (0.55 + 0.45 * rec.strength) * crowd);
 }
 
 /**
@@ -257,10 +321,10 @@ export function dreamFromWant(rec: LifeRecord, m: Mind): Dream {
  *   trouble - he has no face left where he lives, and he has not already left over it
  *   want    - what he wants cannot be had where he stands
  */
-export function reasonToMove(rec: LifeRecord, m: Mind): Move | null {
+export function reasonToMove(rec: LifeRecord, m: Mind, room: Partial<Record<VillageId, number>> = {}): Move | null {
   if (!villageOf(rec.village).suits.includes(rec.trade)) {
-    const best = VILLAGES.filter((v) => v.suits.includes(rec.trade)).sort((a, b) => b.room - a.room)[0];
-    if (best && best.id !== rec.village) {
+    const best = VILLAGES.filter((v) => v.suits.includes(rec.trade)).sort((a, b) => (room[a.id] ?? 0) - (room[b.id] ?? 0) || b.room - a.room)[0];
+    if (best && best.id !== rec.village && (room[best.id] ?? 0) < 0.4) {
       return { year: 0, from: rec.village, to: best.id, reason: 'work', why: `there is no work for ${tradeOf(rec.trade).ar} in ${villageOf(rec.village).ar}, and there is in ${best.ar}` };
     }
   }
@@ -282,25 +346,42 @@ export function reasonToMove(rec: LifeRecord, m: Mind): Move | null {
 }
 
 /** One year of one man's life: he works, he learns his trade, his strength goes, and he moves only if his life gives him a reason. */
-export function yearOf(rec: LifeRecord, m: Mind, year: number, rnd: () => number): { earned: number; move: Move | null; died: boolean } {
+export interface Hereabouts { trades: Partial<Record<TradeId, number>>; men: number; room: Partial<Record<VillageId, number>> }
+
+export function yearOf(rec: LifeRecord, m: Mind, year: number, rnd: () => number, visits: Partial<Record<VillageId, number>> = {}, here: Hereabouts = { trades: {}, men: 0, room: {} }): { earned: number; move: Move | null; died: boolean; journey: Journey | null; switched: TradeId | null } {
   const t = tradeOf(rec.trade);
   let earned = 0;
-  if (m.age >= 7 && m.age < 14) earned = Math.round(livelihoodOf(rec) * 0.25); // a boy in the trade
+  const shareHere = here.men > 0 ? (here.trades[rec.trade] ?? 0) / here.men : 0;
+  if (m.age >= 7 && m.age < 14) earned = Math.round(livelihoodOf(rec, shareHere) * 0.25); // a boy in the trade
   else if (m.age >= 14 && m.age < 65) {
-    earned = livelihoodOf(rec);
+    earned = livelihoodOf(rec, shareHere);
     rec.skill = clamp01(rec.skill + t.learns * (m.age < 45 ? 1 : 0.3));
-  } else if (m.age >= 65) earned = Math.round(livelihoodOf(rec) * 0.4); // an old man works less
+  } else if (m.age >= 65) earned = Math.round(livelihoodOf(rec, shareHere) * 0.4); // an old man works less
   rec.earned += earned;
   // strength: it grows up to thirty, holds, and goes after fifty, and a hard trade takes more of it
   const hard = t.pay < 50 ? 1.3 : 1.0;
   rec.strength = clamp01(rec.strength + (m.age < 30 ? 0.02 : m.age > 50 ? -0.03 * hard : -0.005));
-  let move = reasonToMove(rec, m);
+  // Measured and removed: letting a man take up the least crowded trade his village carries instead of moving made him switch 1,679 times
+  // in twenty years and pushed every village harder into one trade (74% to 76%), because the least crowded trade is the same trade for
+  // every man in the village at once. A crowded trade now stops absorbing men by paying less and by a destination refusing to take more of
+  // them, and no man changes his trade.
+  const switched: TradeId | null = null;
+  let move = reasonToMove(rec, m, here.room);
   // a move costs a man what he has built where he stands, so five years must pass before he uproots again
   if (move && year - rec.lastMove < 5) move = null;
   if (move) { move.year = year; rec.moves.push(move); rec.village = move.to; rec.lastMove = year; }
   // an old man dies, and the chance rises with the years past sixty (a design choice in the shape of a Gompertz curve, not a table)
+  // month by month: his want is out of reach or it is not, and boredom builds or fades. A journey is not a move: he goes to look, and the
+  // year he is away he is away from his trade as well
+  let journey: Journey | null = null;
+  for (let month = 0; month < 12 && !journey; month++) {
+    boredomTick(rec, 1);
+    const j = lookElsewhere(rec, visits);
+    if (j) { j.year = year; visits[j.to] = (visits[j.to] ?? 0) + 1; journey = j; }
+  }
+  if (journey) earned = Math.round(earned * 0.7); // a year partly away from his trade
   const died = m.age > 55 && rnd() < Math.pow((m.age - 50) / 40, 3) * 0.5;
-  return { earned, move, died };
+  return { earned, move, died, journey, switched };
 }
 
 /**
