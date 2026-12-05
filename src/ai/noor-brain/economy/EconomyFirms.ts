@@ -171,6 +171,9 @@ export interface LayerOptions {
   endow_scale?: number;
   no_world_market?: boolean;
   labour_choice?: boolean;
+  /** The share of the kingdom's firm capital the tracked firms may hold. 0 turns the ceiling off, which is the
+   *  measurement the analysis asked for: what does competition do when a share restriction is not doing its work. */
+  ceiling_share?: number;
 }
 
 /** The firm layer: founding, the yearly books, decisions, succession, closing. */
@@ -189,6 +192,7 @@ export class Layer {
   firms: Firm[] = [];
   used = new Set<string>();
   no_world_market: boolean;
+  ceiling_share: number;
   h_mean: number;
   h_sd: number;
   log_counts: Record<string, number> = {};
@@ -207,6 +211,7 @@ export class Layer {
     this.max_new = opts.max_new ?? P.MAX_NEW_PER_YEAR;
     this.endow_scale = opts.endow_scale ?? 1.0;
     this.no_world_market = opts.no_world_market ?? false;
+    this.ceiling_share = opts.ceiling_share ?? P.COHORT_SHARE;
     const hs = this.rows.map((r) => r.hungry_share);
     this.h_mean = hs.reduce((a, b) => a + b, 0) / hs.length;
     const v = hs.reduce((a, b) => a + (b - this.h_mean) ** 2, 0) / hs.length;
@@ -581,7 +586,8 @@ export class Layer {
   /** The tracked firms cannot hold more capital than a set share of all the kingdom's firms. What the market cannot
    *  absorb stays as cash in the firm; equity is unchanged. */
   crowd(y: number, W: TapeRow): void {
-    const cap = P.COHORT_SHARE * W.engine_firm_capital;
+    if (this.ceiling_share <= 0) return;
+    const cap = this.ceiling_share * W.engine_firm_capital;
     const live = this.firms.filter((f) => f.alive);
     const tot = live.reduce((a, f) => a + f.K, 0);
     if (tot > cap && tot > 0) {
