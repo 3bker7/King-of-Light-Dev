@@ -13,6 +13,7 @@
 
 import type { EconomyConfig } from './EconomyConfig';
 import { bincount, bincountCount, searchsorted, uniqueInt } from './EconomyMath';
+import type { GoldCause, GoldLedger, GoldParty } from './EconomyGold';
 
 /** One year's view of the households: what the engine's steps read. */
 export interface Households {
@@ -78,6 +79,14 @@ export class World {
   l_tax = new Float64Array(64);
   l_cons = new Float64Array(64);
   l_init = new Float64Array(64);
+  /**
+   * The model man each person is, or -1 when nobody has claimed him yet. Kept here, beside the person, so that the
+   * same pass that compacts the people compacts the ids and an id can never slide onto another man. Not part of the
+   * reference: the layer has no ids. It is written only by the bridge and read by Ties.
+   */
+  man = new Int32Array(64).fill(-1);
+  /** the gold door's ledger in live mode, null in parity mode: see EconomyGold.ts */
+  gold: GoldLedger | null = null;
 
   fn = 0;
   fcap = 16;
@@ -114,6 +123,7 @@ export class World {
     this.l_labor = copy(this.l_labor); this.l_cap = copy(this.l_cap); this.l_inh = copy(this.l_inh);
     this.l_shock = copy(this.l_shock); this.l_tax = copy(this.l_tax); this.l_cons = copy(this.l_cons);
     this.l_init = copy(this.l_init);
+    this.man = copy(this.man);
     this.cap = size;
   }
 
@@ -134,7 +144,7 @@ export class World {
   addPerson(p: {
     age: number; sex: number; hh: number; ability: number; skill: number; health: number; thrift: number;
     risk: number; industry: number; cash: number; land: number; cap: number; bornClass: number;
-    originRatio: number; urban?: number;
+    originRatio: number; urban?: number; man?: number;
   }): number {
     this.grow(this.n + 1);
     const i = this.n;
@@ -161,6 +171,7 @@ export class World {
     // birth_year = this.year - int(age), int() truncating toward zero as Python does
     this.birth_year[i] = this.year - Math.trunc(p.age);
     this.l_init[i] = p.cash + p.land * this.land_price + p.cap;
+    this.man[i] = p.man ?? -1;
     this.n += 1;
     return i;
   }
@@ -188,6 +199,11 @@ export class World {
       let w = 0;
       for (let i = 0; i < oldN; i++) if (keep[i]) a[w++] = a[i];
     };
+    // the purse a dead man still held leaves the economy's books with him. Read BEFORE the arrays are shifted down,
+    // because after that the slot holds somebody else's money.
+    if (this.gold !== null) {
+      for (let i = 0; i < oldN; i++) if (!keep[i] && this.cash[i] !== 0) this.gold.record(this.year, -1, this.man[i], -this.cash[i], 'died', 'world');
+    }
     moveInto(this.age); moveInto(this.sex); moveInto(this.hh); moveInto(this.urban);
     moveInto(this.ability); moveInto(this.skill); moveInto(this.health); moveInto(this.thrift); moveInto(this.risk);
     moveInto(this.industry); moveInto(this.cash); moveInto(this.land); moveInto(this.cap_); moveInto(this.debt);
@@ -195,6 +211,9 @@ export class World {
     moveInto(this.born_class); moveInto(this.origin_ratio); moveInto(this.birth_year);
     moveInto(this.l_labor); moveInto(this.l_cap); moveInto(this.l_inh); moveInto(this.l_shock);
     moveInto(this.l_tax); moveInto(this.l_cons); moveInto(this.l_init);
+    // the ids travel in the same pass as the people, so they cannot drift apart; and in live mode the purse a dead man
+    // still held is named in the ledger rather than dropped in silence
+    moveInto(this.man);
     this.n = kept;
     // firms whose owner is gone are wound up here, exactly as the reference does
     const oldOwners = Array.from(this.f_owner.subarray(0, this.fn));
@@ -221,6 +240,26 @@ export class World {
   resetAll(): void {
     this.n = 0;
     this.fn = 0;
+  }
+
+  /**
+   * THE ONE DOOR A COIN LEAVES A PURSE THROUGH. Every money write in the engine goes through here: in parity mode it
+   * writes the purse and records nothing, so the arithmetic is the layer's to the last bit; in live mode it also
+   * records who paid, how much, why and to whom, and the game applies each movement through its own transfer.
+   *
+   * `delta` is signed: negative leaves the man's purse. `to` names the other side only when the other side is a man.
+   */
+  pay(i: number, delta: number, cause: GoldCause, party: GoldParty, to?: number, sink?: string): void {
+    if (delta === 0) return;
+    this.cash[i] += delta;
+    if (this.gold !== null) this.gold.record(this.year, i, this.man[i], delta, cause, party, to, sink);
+  }
+
+  /** Every coin in every purse the economy holds, as one number. What the gold ledger is checked against. */
+  purseTotal(): number {
+    let s = 0;
+    for (let i = 0; i < this.n; i++) s += this.cash[i];
+    return s;
   }
 
   // ---------------- households ----------------

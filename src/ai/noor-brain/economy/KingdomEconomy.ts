@@ -24,6 +24,8 @@ import {
 import {
   type Society, neutralSociety, sectorPull, anyNonNeutral,
 } from './EconomySociety';
+import { GoldLedger } from './EconomyGold';
+import type { Settlement, StartingPerson } from './EconomyBridge';
 
 export const SECTOR_CRAFT = 0, SECTOR_TRADE = 1, SECTOR_SERVICE = 2;
 
@@ -55,6 +57,8 @@ export interface Citizen {
   skill: number;
   health: number;
   household: number;
+  /** a bridge extension, not the layer's field: the model man's id, or -1 when nobody has claimed him yet */
+  man?: number;
 }
 
 export interface Prices { food: number; land: number; wage_town: number; wage_farm: number; basket: number }
@@ -87,26 +91,41 @@ export class Kingdom {
   /** the year's working numbers, the reference's self.cur */
   cur: Record<string, any> = {};
   land_owned = 0;
+  /**
+   * Live mode: the basket is the model's, not the layer's. Null in parity mode, where the basket is computed from the
+   * config exactly as the layer computes it. Set by Economy before each year.
+   */
+  basketOverride: number | null = null;
+  /** Live mode: the ledger every purse movement is written to. Null in parity mode, where nothing is recorded. */
+  ledger: GoldLedger | null = null;
+  /** Live mode: the coins settlers bring in from outside the kingdom this year. The one place money enters the world. */
+  cash_from_outside = 0;
+  /** what settlePeople made of the people it was handed, when the kingdom started from them */
+  settlement: Settlement | null = null;
 
-  constructor(cfg?: EconomyConfig, initial?: Household[]) {
+  constructor(cfg?: EconomyConfig, initial?: Household[], live?: GoldLedger, people?: StartingPerson[]) {
     this.cfg = cfg ?? makeConfig();
     this.society = neutralSociety();
     this.rng = new Pcg64(this.cfg.seed);
     this.w = new World(this.cfg);
-    if (initial && initial.length) this.settle(initial);
+    if (live) { this.ledger = live; this.w.gold = live; }
+    if (people && people.length) this.settlement = this.settlePeople(people);
+    else if (initial && initial.length) this.settle(initial);
     else this.found();
     this.prime();
   }
 
   /**
-   * engine.py _prime: a valid view at year zero, before a single year is worked. No income has been earned yet, so
+   * engine.py _prime: a valid view at year zero, before a single year is worked. Public because live mode re-reads it
+   * once the model's prices are in: the year-zero class reading is priced, so a price change must re-price it.
+   * No income has been earned yet, so
    * class is read from what each household's holdings could produce at today's prices. That year-zero reading is an
    * authored estimate (the reference's INTERFACE.md says so), not a measured one.
    */
-  private prime(): void {
+  prime(): void {
     const c = this.cfg, w = this.w;
     const h = w.hhAgg();
-    const basket = c.basket_food_share * w.p_food + c.basket_other_share;
+    const basket = this.basketNow();
     const m = h.m;
     const labor = new Float64Array(m);
     const crop = new Float64Array(m);
@@ -142,6 +161,65 @@ export class Kingdom {
       avail: Float64Array.from(h.cash), spend_other: zeros(m), shortfall: zeros(m), save_prop: zeros(m),
       ratio_last: ratio,
     };
+  }
+
+  /**
+   * What a family's essentials cost this year. Parity: exactly the layer's expression, `basket_food_share * p_food +
+   * basket_other_share`. Live: the model's own basket, because a man must not be judged poor by one basket and fed by
+   * another. Set from Economy before each year in live mode.
+   */
+  basketNow(): number {
+    return this.basketOverride ?? (this.cfg.basket_food_share * this.w.p_food + this.cfg.basket_other_share);
+  }
+
+  /** Every coin in every purse. Compared with the gold ledger after each live year. */
+  purseTotal(): number { return this.w.purseTotal(); }
+
+  /**
+   * The gap between the coins that actually moved and the coins the ledger says moved, for the year just worked.
+   * Zero means no write escaped the door. In live mode the coins settlers bring from outside are added back, because
+   * the layer creates them out of nothing; that is the one leak and it is named here rather than hidden.
+   */
+  goldBalance(): number {
+    if (!this.ledger) return 0;
+    return (this.cur.purse_after as number) - (this.cur.purse_before as number)
+      - (this.ledger.recorded - (this.cur.ledger_before as number)) - this.cash_from_outside;
+  }
+
+  /**
+   * THE BRIDGE'S STARTING PATH: a kingdom that already exists, one record per person, each with the game's own id.
+   * The layer's _settle takes household counts, which cannot carry an id; this takes the people themselves. Holdings
+   * stay where the game has them: the game's own household head keeps the cash, the land and the capital, and the
+   * other adults bring their labour, which is the same rule the layer applies to a household record.
+   */
+  settlePeople(people: StartingPerson[]): { people: number; households: number; land: number; householdMap: Map<number, number>; refused: number[] } {
+    const c = this.cfg, w = this.w;
+    let totalLand = 0;
+    for (const p of people) totalLand += p.land ?? 0;
+    if (totalLand > c.arable_total + 1e-6) {
+      throw new Error(`the holdings ask for ${totalLand.toFixed(1)} ha but the kingdom has ${c.arable_total.toFixed(1)}`);
+    }
+    const householdMap = new Map<number, number>();
+    const seen = new Set<number>();
+    const refused: number[] = [];
+    for (const p of people) {
+      if (!Number.isInteger(p.manId) || p.manId < 0) throw new Error(`a man needs a whole, non-negative id: got ${p.manId}`);
+      if (seen.has(p.manId)) { refused.push(p.manId); continue; }
+      seen.add(p.manId);
+      let hh = householdMap.get(p.household);
+      if (hh === undefined) { hh = householdMap.size; householdMap.set(p.household, hh); }
+      w.addPerson({
+        age: p.age, sex: p.sex === 'female' ? 1 : 0, hh,
+        ability: p.ability ?? c.founder_ability, skill: p.skill ?? 1.0, health: p.health ?? 1.0,
+        thrift: p.thrift ?? c.founder_thrift, risk: p.risk ?? c.founder_risk,
+        industry: p.industry ?? c.founder_industry,
+        cash: p.cash ?? 0, land: p.land ?? 0, cap: p.capital ?? 0,
+        bornClass: -1, originRatio: 0, urban: p.urban ? 1 : 0, man: p.manId,
+      });
+    }
+    if (w.n === 0) throw new Error('a kingdom needs at least one person');
+    this.land_owned = pairwiseSum(w.land.subarray(0, w.n));
+    return { people: w.n, households: householdMap.size, land: this.land_owned, householdMap, refused };
   }
 
   /**
@@ -222,7 +300,7 @@ export class Kingdom {
   /** engine.py _plan_consumption: households decide what they will spend, from their own purse. */
   private planConsumption(h: Households): void {
     const c = this.cfg, w = this.w;
-    const basket = c.basket_food_share * w.p_food + c.basket_other_share;
+    const basket = this.basketNow();
     const m = h.m, n = w.n;
     const needFood = new Float64Array(m), essentials = new Float64Array(m);
     const ratioLast = new Float64Array(m), avail = new Float64Array(m);
@@ -276,7 +354,7 @@ export class Kingdom {
       const owner = w.f_owner[fi];
       if (owner >= 0 && owner < n) {
         const salvage = w.f_capital[fi] * c.firm_salvage;
-        w.cash[owner] += salvage;
+        w.pay(owner, salvage, 'firm_windup', 'world');
         w.income[owner] += salvage - w.f_capital[fi];
         w.l_cap[owner] += salvage - w.f_capital[fi];
       }
@@ -299,7 +377,7 @@ export class Kingdom {
       const prof = w.f_profit[fi];
       if (prof > 0) {
         const add = Math.min(prof * c.reinvest_share, Math.max(w.cash[owner], 0));
-        if (add > 0) { w.f_capital[fi] += add; w.cash[owner] -= add; }
+        if (add > 0) { w.f_capital[fi] += add; w.pay(owner, -add, 'reinvest', 'own_firm'); }
       }
     }
     // --- entry: a man with savings, skill and appetite tries his own trade
@@ -354,11 +432,11 @@ export class Kingdom {
         const permit = free.permit_cost * (this.cur.basket ?? 1.0);
         if (permit > 0) {
           if (cash - permit < 0.5) continue;
-          w.cash[i] -= permit;
+          w.pay(i, -permit, 'permit', 'crown');
           w.treasury += permit;
         }
         w.addFirm(i, sec, invest);
-        w.cash[i] -= invest;
+        w.pay(i, -invest, 'firm_entry', 'own_firm');
         w.cap_[i] += invest;
       }
     }
@@ -385,7 +463,7 @@ export class Kingdom {
       if (adult[i] && urban[i]) supplyT++;
     }
     const demandT = this.cur.labor_demand_firms;
-    const floorWage = c.wage_floor_baskets * (c.basket_food_share * w.p_food + c.basket_other_share) * 0.9;
+    const floorWage = c.wage_floor_baskets * this.basketNow() * 0.9;
     if (supplyT > 0) {
       const ratio = demandT / supplyT;
       w.wage_town = clip(w.wage_town * Math.pow(ratio, c.wage_adjust), floorWage, 6.0);
@@ -574,21 +652,21 @@ export class Kingdom {
     }
     for (let i = 0; i < m; i++) {
       const hp = head[i];
-      w.cash[hp] += cashFarm[i];
+      w.pay(hp, cashFarm[i], 'farm_sale', 'market');
       w.income[hp] += farmIncome[i];
       w.l_labor[hp] += farmIncome[i] * c.farm_labor_elast;
       w.l_cap[hp] += farmIncome[i] * c.farm_land_elast;
     }
     const wage = this.cur.wage_paid as Float64Array;
-    for (let i = 0; i < n; i++) { w.cash[i] += wage[i]; w.income[i] += wage[i]; w.l_labor[i] += wage[i]; }
+    for (let i = 0; i < n; i++) { w.pay(i, wage[i], 'wage', 'employers'); w.income[i] += wage[i]; w.l_labor[i] += wage[i]; }
     for (let fi = 0; fi < w.fn; fi++) {
       const o = w.f_owner[fi];
       if (o >= 0 && o < n) {
         const pr = w.f_profit[fi];
-        w.cash[o] += pr; w.income[o] += pr; w.l_cap[o] += pr;
+        w.pay(o, pr, 'profit', 'own_firm'); w.income[o] += pr; w.l_cap[o] += pr;
       }
     }
-    const basket = c.basket_food_share * pf + c.basket_other_share;
+    const basket = this.basketNow();
     const incH = new Float64Array(m);
     for (let i = 0; i < n; i++) incH[h.inv[i]] += w.income[i];
     const auth = this.society.authority;
@@ -606,7 +684,7 @@ export class Kingdom {
       const taxable = Math.max(incH[i] - threshold * basket * h.ae[i], 0);
       const tax = Math.min(rateH[i] * taxable, Math.max(cashH[i], 0));
       const hp = head[i];
-      w.cash[hp] -= tax;
+      w.pay(hp, -tax, 'tax', 'crown');
       w.income[hp] -= tax;
       w.l_tax[hp] -= tax;
       taxSum += tax;
@@ -644,7 +722,7 @@ export class Kingdom {
         for (let i = 0; i < m; i++) {
           const give = want[i] * scale;
           const hp = head[i];
-          w.cash[hp] += give;
+          w.pay(hp, give, 'relief', 'crown');
           w.income[hp] += give;
           w.l_tax[hp] += give;
           giveSum += give;
@@ -679,7 +757,7 @@ export class Kingdom {
     for (let i = 0; i < m; i++) {
       canSell[i] = Math.min(h.land[i], Math.max(short0[i], 0) / landPrice());
       w.land[head[i]] -= canSell[i];
-      w.cash[head[i]] += canSell[i] * w.land_price;
+      w.pay(head[i], canSell[i] * w.land_price, 'distress_land', 'market');
     }
     this.cur.distress_land = pairwiseSum(canSell);
     // frontier: a family with no ground claims a homestead from the crown
@@ -723,7 +801,7 @@ export class Kingdom {
       for (let i = 0; i < m; i++) {
         buy[i] = want[i] * scale;
         w.land[head[i]] += buy[i];
-        w.cash[head[i]] -= buy[i] * w.land_price;
+        w.pay(head[i], -buy[i] * w.land_price, 'buy_land', 'crown');
       }
     }
     this.cur.land_bought = pairwiseSum(buy);
@@ -747,11 +825,11 @@ export class Kingdom {
     const spend = new Float64Array(m), buyFood = new Float64Array(m), inkind = new Float64Array(m);
     for (let i = 0; i < m; i++) {
       spend[i] = Math.min(spendOther[i], Math.max(cash1[i], 0));
-      w.cash[head[i]] -= spend[i];
+      w.pay(head[i], -spend[i], 'spend', 'market');
       w.l_cons[head[i]] -= spend[i];
       buyFood[i] = (h.land[i] > 0 ? 0 : need[i]) * pf;
       buyFood[i] = Math.min(buyFood[i], Math.max(cash1[i] - spend[i], 0));
-      w.cash[head[i]] -= buyFood[i];
+      w.pay(head[i], -buyFood[i], 'food', 'farmers');
       w.l_cons[head[i]] -= buyFood[i];
       inkind[i] = (this.cur.farm_keep as Float64Array)[i] * pf;
       w.l_cons[head[i]] -= inkind[i];
@@ -791,7 +869,7 @@ export class Kingdom {
     for (let i = 0; i < n; i++) {
       const cost = sick[i] ? c.illness_cost * basket : 0;
       const pay = Math.min(cost, Math.max(w.cash[i], 0));
-      w.cash[i] -= pay;
+      w.pay(i, -pay, 'illness', 'world');
       w.l_shock[i] -= pay;
       paidSum += pay;
       w.health[i] = clip(w.health[i] - (sick[i] ? c.illness_health_loss : 0) - (cost > pay ? 0.08 : 0), 0.05, 1.0);
@@ -858,7 +936,7 @@ export class Kingdom {
         w.treasury += estate * c.crown_share;
         for (let i = 0; i < n; i++) {
           if (h.inv[i] !== hi) continue;
-          w.cash[i] = 0; w.land[i] = 0; w.cap_[i] = 0;
+          w.pay(i, -w.cash[i], 'estate', 'crown'); w.land[i] = 0; w.cap_[i] = 0;
         }
       }
       for (let fi = 0; fi < w.fn; fi++) {
@@ -903,7 +981,7 @@ export class Kingdom {
     }
     for (let i = 0; i < mm; i++) {
       const fee = Math.min(feeH[i], Math.max(cashH[i], 0));
-      w.cash[head[i]] -= fee;
+      w.pay(head[i], -fee, 'schooling', 'world');
       w.l_cons[head[i]] -= fee;
     }
     this.cur.schooled = schooled;
@@ -1006,9 +1084,9 @@ export class Kingdom {
           let est = 0;
           for (const i of mem) est += w.cash[i] + w.land[i] * w.land_price + w.cap_[i];
           const share = 0.25 * est;
-          w.cash[who] += share * 0.5;
+          w.pay(who, share * 0.5, 'inheritance', 'other_man', mem[0]);
           w.land[who] += share * 0.5 / Math.max(w.land_price, 1e-6);
-          w.cash[mem[0]] -= share * 0.5;
+          w.pay(mem[0], -share * 0.5, 'inheritance', 'other_man', who);
           w.land[mem[0]] -= share * 0.5 / Math.max(w.land_price, 1e-6);
           w.l_inh[who] += share;
           w.l_inh[mem[0]] -= share;
@@ -1044,6 +1122,7 @@ export class Kingdom {
         age, sex, hh: nxt + j, ability: ab, skill, health: 1.0, thrift: th, risk: rk, industry: ind,
         cash, land: 0, cap: 0, bornClass: -1, originRatio: 0, urban,
       });
+      this.cash_from_outside += cash;
     }
     this.cur.settlers = k;
   }
@@ -1080,6 +1159,7 @@ export class Kingdom {
   /** engine.py step: one year, in the reference's order. */
   step(): Record<string, any> {
     const w = this.w;
+    if (this.ledger) { this.cur.purse_before = w.purseTotal(); this.cur.ledger_before = this.ledger.recorded; this.cash_from_outside = 0; }
     this.year += 1;
     const n = w.n;
     w.income.fill(0, 0, n);
@@ -1098,6 +1178,7 @@ export class Kingdom {
     this.immigration();
     this.classify();
     this.record();
+    if (this.ledger) this.cur.purse_after = w.purseTotal();
     return this.history[this.history.length - 1];
   }
 

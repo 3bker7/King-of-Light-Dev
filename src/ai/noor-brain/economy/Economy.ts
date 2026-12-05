@@ -4,6 +4,16 @@
  * A faithful port of economy/kingdom_economy/api.py. This is the only door the game should use: it hands out plain
  * data, never an array or an internal object. One Economy per kingdom, one advance(1) per game year, and the game keeps
  * the clock. Nothing here imports the game.
+ *
+ * TWO DECLARED MODES, from the owner:
+ *
+ *   parity  the layer's prices, the layer's direct purse writes, nothing recorded. This is what the port is checked
+ *           against, seed by seed and year by year, and it must stay byte for byte the layer's arithmetic.
+ *   live    the model's prices (EconomyMarket.ts), the gold door with a ledger (EconomyGold.ts), and ids on every man
+ *           (EconomyBridge.ts). This is what the game runs.
+ *
+ * The mode is a constructor option, declared once, never inferred. A run is one or the other from its first year to
+ * its last: switching mid-run would mix two arithmetic histories and produce numbers that belong to neither.
  */
 
 import { makeConfig, type EconomyConfig } from './EconomyConfig';
@@ -12,8 +22,26 @@ import { type Society, neutralSociety, readSociety } from './EconomySociety';
 import { assign, gini, median, mean, CLASS_NAMES } from './EconomyMath';
 import type { Households } from './EconomyWorld';
 import type { Pcg64State } from './NumpyRandom';
+import { GoldLedger, type GoldMovement } from './EconomyGold';
+import { Ties, type StartingPerson, type UntiedPerson, type Settlement } from './EconomyBridge';
+import { noPrices, priceReport, type ModelPrices, type PriceJoin, type PriceReport } from './EconomyMarket';
 
 export type { Citizen, Household, Snapshot, Prices } from './KingdomEconomy';
+export type { StartingPerson, UntiedPerson, Settlement } from './EconomyBridge';
+export type { ModelPrices, PriceJoin, PriceReport } from './EconomyMarket';
+export type { GoldMovement, GoldCause, GoldParty } from './EconomyGold';
+
+/** The two declared modes. */
+export type EconomyMode = 'parity' | 'live';
+
+/** How a kingdom is set up: which mode, where its prices come from, and the people it already has. */
+export interface EconomyOptions {
+  mode?: EconomyMode;
+  /** live only: asked for the model's prices each year. Absent means the model has none, which the report names. */
+  prices?: PriceJoin;
+  /** the kingdom's own people, with the game's ids. Present means the economy starts from them, not from founders. */
+  people?: StartingPerson[];
+}
 export { AUTHORED, authoredReport, DEFAULT_CONFIG, makeConfig } from './EconomyConfig';
 export { neutralSociety, neutralCulture, neutralAuthority, neutralFreedom, readSociety } from './EconomySociety';
 export type { Society, Culture, Authority, Freedom } from './EconomySociety';
@@ -22,11 +50,94 @@ export type { Society, Culture, Authority, Freedom } from './EconomySociety';
 export class Economy {
   private k: Kingdom;
   private soc: Society;
+  private mode_: EconomyMode;
+  private ledger: GoldLedger | null;
+  private prices: PriceJoin;
+  private lastPrices: PriceReport;
 
-  constructor(config?: Partial<EconomyConfig>, society?: Society, initial?: Household[]) {
-    this.k = new Kingdom(config ? makeConfig(config) : undefined, initial);
+  constructor(config?: Partial<EconomyConfig>, society?: Society, initial?: Household[], options?: EconomyOptions) {
+    this.mode_ = options?.mode ?? 'parity';
+    this.ledger = this.mode_ === 'live' ? new GoldLedger() : null;
+    this.prices = options?.prices ?? noPrices;
+    this.lastPrices = priceReport({});
+    this.k = new Kingdom(config ? makeConfig(config) : undefined, initial, this.ledger ?? undefined, options?.people);
     this.soc = society ?? neutralSociety();
     this.k.society = this.soc;
+    if (this.mode_ === 'live') {
+      this.applyPrices();
+      this.k.prime(); // the year-zero class reading is priced, so it is re-read once the model's prices are in
+    }
+  }
+
+  /** Which mode this kingdom was declared in. */
+  get mode(): EconomyMode { return this.mode_; }
+
+  /**
+   * Live mode: take the model's prices, and leave the layer's own for whatever the model does not have. Parity mode:
+   * nothing, so the layer's arithmetic stands.
+   */
+  private applyPrices(): void {
+    const p: ModelPrices = this.prices(this.k.year);
+    this.lastPrices = priceReport(p);
+    const w = this.k.w;
+    const ok = (x: number | undefined): x is number => typeof x === 'number' && Number.isFinite(x) && x > 0;
+    if (ok(p.food)) w.p_food = p.food;
+    if (ok(p.land)) w.land_price = p.land;
+    if (ok(p.wageTown)) w.wage_town = p.wageTown;
+    if (ok(p.wageFarm)) w.wage_farm = p.wageFarm;
+    this.k.basketOverride = ok(p.essentials) ? p.essentials : null;
+  }
+
+  /** What the price join did last year: which model prices were used, and which fell back to the layer's. */
+  priceReport(): PriceReport { return this.lastPrices; }
+
+  /** The id book: who is tied to a man, who is waiting for an id, who is doubled. */
+  ties(): Ties { return new Ties(this.k.w); }
+
+  /** The people the economy made that the game has not named yet. The game owes each of them an id. */
+  untied(): UntiedPerson[] { return this.ties().untied(); }
+
+  /** Give one person the game's id for him. Refuses an id another man already holds, rather than merging two men. */
+  adopt(index: number, manId: number): void {
+    if (!Number.isInteger(manId) || manId < 0) throw new Error(`a man needs a whole, non-negative id: got ${manId}`);
+    const held = this.ties().indexOf(manId);
+    if (held >= 0 && held !== index) throw new Error(`man ${manId} is already held at position ${held}`);
+    if (index < 0 || index >= this.k.w.n) throw new Error(`no person at position ${index}`);
+    this.k.w.man[index] = manId;
+  }
+
+  /** Adopt every untied person at once, letting the game name them. Returns how many were named. */
+  adoptAll(name: (p: UntiedPerson) => number): number {
+    let n = 0;
+    for (const p of this.untied()) {
+      const id = name(p);
+      if (Number.isInteger(id) && id >= 0) { this.adopt(p.index, id); n++; }
+    }
+    return n;
+  }
+
+  /** Live mode: the movements since the game last settled them, as the game applies them through its one transfer. */
+  movements(): readonly GoldMovement[] { return this.ledger ? this.ledger.peek() : []; }
+
+  /** Live mode: hand each movement to the game's transfer, once, and empty the ledger. Returns how many moved. */
+  settleMovements(apply: (m: GoldMovement) => void): number {
+    if (!this.ledger) return 0;
+    const out = this.ledger.take();
+    for (const m of out) apply(m);
+    return out.length;
+  }
+
+  /** One line for a report: mode, ids, gold, prices. */
+  status(): {
+    mode: EconomyMode; year: number; people: number; tied: number; untied: number; doubled: number;
+    movements: number; goldBalance: number; prices: PriceReport;
+  } {
+    const t = this.ties().report();
+    return {
+      mode: this.mode_, year: this.k.year, people: t.people, tied: t.tied, untied: t.untied, doubled: t.doubled,
+      movements: this.ledger ? this.ledger.peek().length : 0,
+      goldBalance: this.k.goldBalance(), prices: this.lastPrices,
+    };
   }
 
   get year(): number { return this.k.year; }
@@ -39,9 +150,16 @@ export class Economy {
     this.k.society = this.soc;
   }
 
-  /** advance(years): one year per call; the game keeps the clock. */
+  /**
+   * advance(years): one year per call; the game keeps the clock. In live mode the model's prices are taken for the year
+   * about to be worked, and again after it so the view shows the year just ended rather than the layer's own guess.
+   */
   advance(years = 1): Snapshot {
-    for (let i = 0; i < Math.trunc(years); i++) this.k.step();
+    for (let i = 0; i < Math.trunc(years); i++) {
+      if (this.mode_ === 'live') this.applyPrices();
+      this.k.step();
+      if (this.mode_ === 'live') this.applyPrices();
+    }
     return this.snapshot();
   }
 
@@ -119,6 +237,7 @@ export class Economy {
         skill: w.skill[i],
         health: w.health[i],
         household: w.hh[i],
+        man: w.man[i], // a bridge extension, not the layer's field: -1 when nobody has claimed him yet
       });
     }
     return out;
@@ -144,6 +263,7 @@ export class Economy {
     const farr = (a: ArrayLike<number>) => Array.from({ length: fn }, (_, i) => a[i]);
     return {
       config: { ...k.cfg },
+      mode: this.mode_,
       society: this.soc,
       year: k.year,
       tech: w.tech, food_price: w.p_food, wage_town: w.wage_town, wage_farm: w.wage_farm,
@@ -156,6 +276,8 @@ export class Economy {
         born_class: arr(w.born_class), origin_ratio: arr(w.origin_ratio), birth_year: arr(w.birth_year),
         l_labor: arr(w.l_labor), l_cap: arr(w.l_cap), l_inh: arr(w.l_inh), l_shock: arr(w.l_shock),
         l_tax: arr(w.l_tax), l_cons: arr(w.l_cons), l_init: arr(w.l_init),
+        // the bridge's ids travel with the people: a save that lost them would untie every man in the kingdom
+        man: arr(w.man),
       },
       firms: {
         owner: farr(w.f_owner), sector: farr(w.f_sector), capital: farr(w.f_capital),
@@ -171,8 +293,10 @@ export class Economy {
   }
 
   /** Continues from exportState(): the same year, the same people, the same random state. */
-  static fromState(state: Record<string, any>): Economy {
-    const eco = new Economy(state.config, readSociety(state.society));
+  static fromState(state: Record<string, any>, options: Omit<EconomyOptions, 'people'> = {}): Economy {
+    const eco = new Economy(state.config, readSociety(state.society), undefined, {
+      ...options, mode: options.mode ?? (state.mode as EconomyMode | undefined) ?? 'parity',
+    });
     const k = eco.k, w = k.w;
     w.resetAll(); // the save carries every person, so the founders the constructor made are cleared
     k.year = state.year;
@@ -194,6 +318,7 @@ export class Economy {
     put(w.born_class, p.born_class); put(w.origin_ratio, p.origin_ratio); put(w.birth_year, p.birth_year);
     put(w.l_labor, p.l_labor); put(w.l_cap, p.l_cap); put(w.l_inh, p.l_inh); put(w.l_shock, p.l_shock);
     put(w.l_tax, p.l_tax); put(w.l_cons, p.l_cons); put(w.l_init, p.l_init);
+    if (p.man) put(w.man, p.man);
     const fn = state.firms.owner.length;
     for (let i = 0; i < fn; i++) w.addFirm(0, 0, 0);
     put(w.f_owner, state.firms.owner); put(w.f_sector, state.firms.sector); put(w.f_capital, state.firms.capital);
@@ -229,4 +354,16 @@ export function simulate(years = 50, seed = 20261205, overrides: Partial<Economy
 /** from_households(): start from a kingdom that already has people and holdings, not from three founders. */
 export function fromHouseholds(households: Household[], seed = 20261205, society?: Society, overrides: Partial<EconomyConfig> = {}): Economy {
   return new Economy({ ...overrides, seed }, society, households);
+}
+
+/**
+ * from_men(): start from the kingdom's own people, one record per man, each carrying the game's id. This is the path
+ * the game uses in live mode: the layer's household counts cannot carry an id, so a kingdom that already exists is
+ * handed in as the people themselves.
+ */
+export function fromMen(
+  people: StartingPerson[], seed = 20261205, society?: Society,
+  overrides: Partial<EconomyConfig> = {}, options: Omit<EconomyOptions, 'people'> = {},
+): Economy {
+  return new Economy({ ...overrides, seed }, society, undefined, { ...options, people });
 }
