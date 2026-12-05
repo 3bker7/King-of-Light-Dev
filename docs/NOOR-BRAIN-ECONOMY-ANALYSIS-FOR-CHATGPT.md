@@ -9,6 +9,50 @@ Nothing here is tuned to look good. Where a result is weak, it says so. Where a 
 
 ---
 
+## 0. How to read this: the runs behind every number
+
+Every figure below comes from a run, and every run is listed here so that no two results can be confused with each other.
+A run is identified by the commit it landed in, its seed, the flags it was run with, its horizon, and where its
+year-by-year recording lives. Where a recording is not committed to the repository, this file says so and carries its
+tables instead.
+
+| run | commit | seed | flags | horizon | where the recording lives |
+|---|---|---|---|---|---|
+| the outside reference, reproduced | e1b8585 | the reference's own | the reference's own settings | 714 years | checked against the reference's printed output; not recorded by us |
+| the thousand-year tape, world as it stands | e1b8585 | 20261205 | brakes on, culture and schooling emerging, kings on, soil depletion 0.03 and recovery 0.005 | 1,000 years | the tape the firm layer reads (fixture `kingdom-tape-b3.json.gz`); the full thousand years were recorded in sittings outside the repository, and section 3b carries them at ten-year intervals |
+| the five hundred firms | e1b8585, 8ea6fef | none of its own - it reads the tape | layer defaults, then one option at a time | the tape's years | the firm index and the report tables; section 4 |
+| four seeds | 83bb9ad | four different kingdoms | the same settings as the tape | the tape's years each | section 4b and the seeds table |
+| the capital ceiling made an option | 534ce2b | 20261205 | ceiling on, off, and the sweep | 1,000 years | section 9 of the firms document |
+| competition by efficiency | 92ea6d3 | 20261205 | competition in place of the ceiling | 1,000 years | section 9 of the firms document |
+| the food price answers the shortage | 5445e54 | 20261205 | price stop removed, nothing else changed | 520 years | the parity check and the price table |
+| the corrected thousand-year recording | 31962aa added the switch; recorded after it | 20261205 | `FOOD_MARKET=1`, meaning the price stop removed, everything else as the tape | 1,000 years | recorded in sittings outside the repository; the firms document section 10 and the supply measurement file carry its tables |
+| the three answers to a shortage (new ground, imports, know-how) | a309370, 2be2c9c | 20261205 | price stop removed, one rule at a time, strengths authored and named | 520, then 600 years | the supply measurement file, year by year |
+| the tenancy rule (a diagnosis that was rejected) | 22ffb82 | 20261205 | price stop removed, ground let to households with hands | 600 years | the supply measurement file; result: no change at all |
+| holding fertility where it stood (a diagnostic) | 236a864 | 20261205 | price stop removed, fertility reset to its year-480 level every year | 600 years | the supply measurement file |
+| resting the ground while it is weak | d51c99f, 98d2ea5 | 20261205 | price stop removed, fallow rule on | 600 years | the supply measurement file; result: worse than doing nothing |
+
+**Two endpoints that are one run, not two.** The corrected world is reported twice: 48,488 people at year 1000, and 127
+people at year 600. Those are the same run, the same trajectory, read at two horizons - the recording gives 127 at year
+600 and 48,488 at year 1000 on the way. They are not two worlds and not two results, and neither figure is a typo for the
+other.
+
+**The older bundle is historical.** The three files delivered on 5 December for the study session - the verdict document,
+its scorecard and the earlier compiled analysis - are superseded wherever this file differs from them. They were written
+before the corrected world was measured and before the cause of the collapse was found. They are kept as the record of
+what was believed at that time, not as the current reading.
+
+**Labels that must survive into any summary.**
+- Short farm labour is a **rejected explanation**. It was reported, then measured: a rule that lets unworked ground out to
+  households with hands changed nothing at all, because the farms were staffed (89,274 adults against 76,567 hands used).
+  The real cause is worn-out ground.
+- Holding fertility constant is a **diagnostic, not a shipped fix**. Nothing in the kingdom holds fertility; the test
+  exists only to say which constraint binds.
+- Resting the ground is a **rule that was built and measured, and it made the kingdom worse**. It is not a fix either.
+- The four seeds, the sweeps over the firm layer's authored numbers, and the firm diagnostics have **not yet been run on
+  the corrected world**. Until they are, the corrected-world firm figures are one history, and the documents say so.
+
+---
+
 ## 1. What the model is
 
 The game is a kingdom simulation. Its economy layer produces people, households, land, food, prices, wages, workshops,
