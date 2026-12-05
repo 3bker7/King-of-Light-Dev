@@ -1,0 +1,49 @@
+The three answers to a food shortage, measured through the collapse.
+
+Recorded from the same kingdom (seed 20261205, B3 soil, brakes on, culture and schooling emerging, kings on) with the
+food price stop removed, one rule at a time, on the same history. Every strength of every rule is an authored number
+(EconomyFoodSupply): the shortage is answered when demand exceeds supply by 1.05; new ground is cleared at 4 per cent
+of the fields a year after a two-year lag; imports buy 60 per cent of the gap at 1.5 times the price; know-how adds
+10 per cent of the fields' output for each point of learning above the year the rule started. This is a comparison of
+mechanisms at equal authored strength, not a tuned result.
+
+Columns: year, price of food, demand over supply, extra food the rule brought, treasure spent that year, treasure, people.
+
+== rule: none
+
+== rule: land
+500 price 0.82 ratio 1.07 extra 0 spent 0 treasury 8936 people 146770
+505 price 0.90 ratio 1.07 extra 0 spent 0 treasury 6483 people 157009
+510 price 0.96 ratio 1.23 extra 3257 spent 0 treasury 4817 people 171102
+515 price 1.14 ratio 1.63 extra 5877 spent 0 treasury 3865 people 187360
+520 price 4.04 ratio 3.73 extra 3633 spent 0 treasury 13006 people 211075
+525 price 17.11 ratio 3.81 extra 4987 spent 0 treasury 45296 people 241344
+
+== rule: imports
+500 price 0.82 ratio 1.04 extra 0 spent 0 treasury 8440 people 150302
+505 price 0.87 ratio 1.10 extra 1237 spent 1592 treasury 3906 people 157578
+510 price 0.97 ratio 1.25 extra 2827 spent 4006 treasury 128 people 162935
+515 price 1.41 ratio 1.76 extra 2488 spent 4569 treasury 0 people 179446
+520 price 6.00 ratio 3.75 extra 3160 spent 20664 treasury 0 people 207545
+525 price 31.18 ratio 3.44 extra 1873 spent 62196 treasury 0 people 234264
+530 price 166.55 ratio 2.94 extra 714 spent 126772 treasury 0 people 224097
+
+== rule: yield
+500 price 0.64 ratio 1.87 extra 9475 spent 0 treasury 8365 people 141149
+505 price 0.70 ratio 1.91 extra 9953 spent 0 treasury 8625 people 153469
+510 price 0.76 ratio 2.04 extra 9615 spent 0 treasury 7271 people 161384
+515 price 0.89 ratio 2.03 extra 9837 spent 0 treasury 3954 people 167214
+520 price 1.35 ratio 3.05 extra 6809 spent 0 treasury 4137 people 184555
+525 price 4.76 ratio 3.70 extra 5554 spent 0 treasury 18713 people 212403
+530 price 16.93 ratio 3.87 extra 5473 spent 0 treasury 48772 people 241069
+535 price 56.21 ratio 3.49 extra 5979 spent 0 treasury 113319 people 248983
+
+== what the years before the collapse looked like (recorded earlier, all four rules, at 500, 510 and 520)
+none    500 price 0.820 ratio 1.02 people 151853 | 510 price 1.007 ratio 1.11 people 162950 | 520 price 9.515 ratio 3.50 people 205931
+land    500 price 0.824 ratio 1.07 people 146770 | 510 price 0.956 ratio 1.23 people 171102 | 520 price 4.040 ratio 3.73 people 211075
+imports 500 price 0.825 ratio 1.04 people 150302 | 510 price 0.972 ratio 1.25 people 162935 | 520 price 6.004 ratio 3.75 people 207545
+yield   500 price 0.645 ratio 1.87 people 141149 | 510 price 0.755 ratio 2.04 people 161384 | 520 price 1.348 ratio 3.05 people 184555
+
+== the corrected world with no rule at all, year by year from the thousand-year recording
+520 price 9.52 people 205931; 531 price 768.89 people 180604; 1000 price 0.48 people 48488.
+The stopped-price world reached 515925 at its peak in year 585 and stood 34.2 per cent below that peak at the end.

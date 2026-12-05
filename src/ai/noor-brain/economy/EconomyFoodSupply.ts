@@ -40,7 +40,8 @@ interface Seam {
 const seam = (eco: Economy): Seam => eco as unknown as Seam;
 
 /** Run a kingdom with the price answering the shortage and one supply rule in place. */
-export function runWithSupply(years: number, seed: number, rule: SupplyRule, engine: Record<string, number> = {}):
+export function runWithSupply(years: number, seed: number, rule: SupplyRule, engine: Record<string, number> = {},
+  onYear?: (row: SupplyYear) => void):
 { rows: SupplyYear[] } {
   const eco = new Economy({ seed, limits_enabled: true, ...engine }, undefined, undefined, { kings: true, emergence: true });
   const s = seam(eco);
@@ -70,7 +71,9 @@ export function runWithSupply(years: number, seed: number, rule: SupplyRule, eng
     const effective = sold + extra;
     const price = Math.max(FOOD_PRICE_FLOOR, priceBefore * Math.pow(want / effective, s.k.cfg.price_adjust));
     s.k.w.p_food = price;
-    rows.push({ year: s.k.year, rule, ratio, extra, price, treasury: s.k.w.treasury, people: s.k.w.n, spent });
+    const row: SupplyYear = { year: s.k.year, rule, ratio, extra, price, treasury: s.k.w.treasury, people: s.k.w.n, spent };
+    rows.push(row);
+    if (onYear) onYear(row);
   }
   return { rows };
 }
