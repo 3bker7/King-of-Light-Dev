@@ -1,0 +1,6 @@
+BATTERY GREEDY cap=15 rev=0.1 months=60 broke=no surplus=0% coverOut=0(benign 0) basket=[97,104] avg12=101.3 vol=6 pin=0mo arrears=0 goldDrift=5 silverDrift=0 vacRun=60(restaurant) unmet=1151 (274s)
+BATTERY HONEST cap=15 rev=0.1 months=60 broke=no surplus=33.3% coverOut=0(benign 0) basket=[96,107] avg12=100.5 vol=8 pin=0mo arrears=0 goldDrift=7 silverDrift=0 vacRun=60(bakery) unmet=1229 (356s)
+BATTERY DECEITFUL cap=15 rev=0.1 months=60 broke=no surplus=75% coverOut=0(benign 0) basket=[96,104] avg12=100 vol=6 pin=0mo arrears=0 goldDrift=12 silverDrift=0 vacRun=57(restaurant) unmet=563 (361s)
+BATTERY KIND cap=15 rev=0.1 months=60 broke=no surplus=75% coverOut=0(benign 0) basket=[97,104] avg12=100.2 vol=6 pin=0mo arrears=0 goldDrift=9 silverDrift=0 vacRun=60(restaurant) unmet=1340 (275s)
+BATTERY FIRM cap=15 rev=0.1 months=60 broke=no surplus=16.7% coverOut=4(benign 0) basket=[97,104] avg12=100.1 vol=5 pin=0mo arrears=0 goldDrift=7 silverDrift=0 vacRun=60(restaurant) unmet=1501 (225s)
+BATTERY DONE personas cap 15 rev 0.1

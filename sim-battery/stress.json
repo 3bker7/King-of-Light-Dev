@@ -1,0 +1,52 @@
+{
+ "capPct": 15,
+ "reversion": 0.1,
+ "months": 60,
+ "set": "stress",
+ "kingdoms": [
+  {
+   "id": "GRANT_FLOOD",
+   "broke": null,
+   "monthsRun": 60,
+   "finalPop": 5,
+   "finalGold": 1,
+   "surplusMedianPct": 116.7,
+   "surplusMaxOutsideRun": 42,
+   "coverOutOfBand": 49,
+   "coverOutBenignUpward": 0,
+   "basketMin": 100,
+   "basketMax": 100,
+   "basket12Avg": 100,
+   "basketMaxMonthlyVolatility": 0,
+   "pinnedBasicMaxMonths": 0,
+   "arrearsMaxSilver": 57446,
+   "goldDriftMaxAbs": 2,
+   "silverDriftMaxAbs": 0,
+   "vacancyMaxRun": 34,
+   "vacancyTheme": "restaurant",
+   "unmetFoodTotal": 23
+  },
+  {
+   "id": "FREEZE",
+   "broke": null,
+   "monthsRun": 60,
+   "finalPop": 29,
+   "finalGold": 1,
+   "surplusMedianPct": 0,
+   "surplusMaxOutsideRun": 58,
+   "coverOutOfBand": 16,
+   "coverOutBenignUpward": 0,
+   "basketMin": 100,
+   "basketMax": 100,
+   "basket12Avg": 100,
+   "basketMaxMonthlyVolatility": 0,
+   "pinnedBasicMaxMonths": 0,
+   "arrearsMaxSilver": 0,
+   "goldDriftMaxAbs": 1,
+   "silverDriftMaxAbs": 0,
+   "vacancyMaxRun": 60,
+   "vacancyTheme": "clinic",
+   "unmetFoodTotal": 1060
+  }
+ ]
+}

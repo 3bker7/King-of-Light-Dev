@@ -23,6 +23,13 @@ import { PrayerBanner } from './components/PrayerBanner';
 import { ProvincePanel, ProvincePanelChip } from './components/ProvincePanel';
 import { EntryExperience } from './components/EntryExperience';
 import { SharedWorldOverlay } from './components/SharedWorldOverlay';
+import EntryScreen from './components/EntryScreen';
+import {
+  deriveEntryScene,
+  storeEntryMode,
+  type BootProgress,
+  type EntryMode,
+} from './game/entryScreen';
 import { Ticker } from './components/Ticker';
 import { Toasts } from './components/Toasts';
 import { TopBar } from './components/TopBar';
@@ -164,6 +171,9 @@ import {
 function initializeGame(): {
   initialState: GameState;
   initialAwayReport: AwayReportData | null;
+  /** B71: the entry screen needs to know whether a kingdom already
+   * existed on this device (drives «لقد عدت» and the returning scene). */
+  hadSave: boolean;
 } {
   const { save: saved, tampered } = loadPersistedSaveWithStatus();
   if (!saved) {
@@ -176,12 +186,14 @@ function initializeGame(): {
       // plain-language notice explaining why it restarted.
       initialState: tampered ? appendSaveTamperNotice(fresh) : fresh,
       initialAwayReport: null,
+      hadSave: false,
     };
   }
   const { restored, awayReport } = simulateOfflineProgress(saved, Date.now());
   return {
     initialState: hydrateGameState(restored),
     initialAwayReport: awayReport,
+    hadSave: true,
   };
 }
 
@@ -207,6 +219,7 @@ export default function App() {
   const initRef = useRef<{
     initialState: GameState;
     initialAwayReport: AwayReportData | null;
+    hadSave: boolean;
   } | null>(null);
   if (!initRef.current) {
     initRef.current = initializeGame();
@@ -222,6 +235,51 @@ export default function App() {
     initRef.current.initialAwayReport
   );
 
+  // B71 — dynamic entry / loading screen (فريق التصميم). The game boots
+  // underneath exactly as before; the entry screen reports the real boot
+  // milestones and dismisses only on the king's explicit choice. The
+  // scene is derived ONCE from the boot state, so its numbers are the
+  // kingdom as it was at the door — they never tick under the reader.
+  const [entered, setEntered] = useState(false);
+  const [worldReady, setWorldReady] = useState(false);
+  useEffect(() => {
+    // "World ready" = the world beneath the entry screen has actually
+    // painted its first frames (double rAF after mount), not a timer.
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => setWorldReady(true));
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+    };
+  }, []);
+  const entrySceneRef = useRef(
+    deriveEntryScene(
+      initRef.current.initialState,
+      initRef.current.initialAwayReport,
+      initRef.current.hadSave
+    )
+  );
+  const entryProgress: BootProgress = {
+    saveDone: true, // initializeGame has run by construction
+    absenceDone: true, // offline simulation is part of initializeGame
+    worldReady,
+  };
+  const handleEnter = (mode: EntryMode) => {
+    // The chosen mode persists via entryScreen's storage helpers (any
+    // surface can read it back with loadEntryMode); guest locks are
+    // evaluated from it with isGuestLocked.
+    storeEntryMode(mode);
+    setEntered(true);
+    if (mode === 'new') {
+      // «ملك جديد» is an explicit player click: open the existing
+      // registration surface (SharedWorldOverlay hosts sign-up). This
+      // is a player action, not an auto-open.
+      setSharedWorldOpen(true);
+    }
+  };
+
   // Single coherent UI overlay state — ALL panels closed by default on load
   const [selectedCubeId, setSelectedCubeId] = useState<number | null>(null);
   const [selectedCitizenId, setSelectedCitizenId] = useState<number | null>(null);
@@ -234,6 +292,8 @@ export default function App() {
   const [activeBuildTheme, setActiveBuildTheme] = useState<ThemeId | null>(null);
   // Chain Step 3, element 9: herd choice for the pasture being placed.
   const [pastureAnimalChoice, setPastureAnimalChoice] = useState<'sheep' | 'cattle'>('sheep');
+  // S1 — King's Currency: pay part of the next placement in coins.
+  const [payWithCoins, setPayWithCoins] = useState(false);
   const [inspectedShortTheme, setInspectedShortTheme] =
     useState<ThemeId | null>(null);
   const [pulsingTheme, setPulsingTheme] = useState<ThemeId | null>(null);
@@ -1128,7 +1188,9 @@ export default function App() {
         ...(activeBuildTheme === 'pasture'
           ? { pastureAnimal: pastureAnimalChoice }
           : {}),
+        ...(payWithCoins ? { payWithCoins: true } : {}),
       });
+      setPayWithCoins(false);
       setPulsingTheme(null);
       setOpenBuildCategory(null);
       return;
@@ -2106,6 +2168,9 @@ export default function App() {
             onToggleKingdom={handleToggleKingdom}
             pastureAnimal={pastureAnimalChoice}
             onSetPastureAnimal={setPastureAnimalChoice}
+            kingsCoinCents={state.kingsCoin.unlocked ? state.kingsCoin.coinCents : 0}
+            payWithCoins={payWithCoins}
+            onSetPayWithCoins={setPayWithCoins}
           />
         </div>
 

@@ -93,6 +93,106 @@
   border-radius: 9999px;
 }
 
+/* B71 — entry / loading screen scene (فريق التصميم). Pure CSS motion:
+   transforms and opacity only, no JS animation loop, no image assets.
+   The palette class is chosen from the kingdom's real clock
+   (entryScreen.paletteOfClock), so the sky the king returns to is the
+   sky his kingdom is actually under. */
+.entry-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.entry-palette-dawn {
+  background: linear-gradient(180deg, #2e4a7a 0%, #b06a4f 55%, #f0b269 100%);
+}
+.entry-palette-day {
+  background: linear-gradient(180deg, #6fb9dd 0%, #bfe6f2 55%, #f7e8c3 100%);
+}
+.entry-palette-dusk {
+  background: linear-gradient(180deg, #3b2f5e 0%, #a44a3a 55%, #f2a65a 100%);
+}
+.entry-palette-night {
+  background: linear-gradient(180deg, #070d21 0%, #16263f 60%, #2c3e5e 100%);
+}
+
+.entry-stars {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, #ffffff 50%, transparent 51%),
+    radial-gradient(1px 1px at 32% 8%, #ffffff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 54% 22%, #ffffff 50%, transparent 51%),
+    radial-gradient(1px 1px at 71% 12%, #ffffff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 86% 26%, #ffffff 50%, transparent 51%),
+    radial-gradient(1px 1px at 44% 30%, #ffffff 50%, transparent 51%),
+    radial-gradient(1px 1px at 64% 34%, #ffffff 50%, transparent 51%);
+  transition: opacity 900ms ease;
+}
+.entry-palette-night .entry-stars {
+  opacity: 0.9;
+}
+
+.entry-orb {
+  position: absolute;
+  width: 92px;
+  height: 92px;
+  border-radius: 9999px;
+  transition: all 900ms ease;
+}
+.entry-palette-dawn .entry-orb {
+  right: 16%;
+  top: 46%;
+  background: radial-gradient(circle, #ffe9b0 0%, #ffb84d 70%, rgba(255, 184, 77, 0) 100%);
+  box-shadow: 0 0 90px 34px rgba(255, 176, 77, 0.45);
+}
+.entry-palette-day .entry-orb {
+  right: 20%;
+  top: 10%;
+  background: radial-gradient(circle, #fff6c9 0%, #ffd94d 70%, rgba(255, 217, 77, 0) 100%);
+  box-shadow: 0 0 110px 44px rgba(255, 214, 90, 0.5);
+}
+.entry-palette-dusk .entry-orb {
+  left: 14%;
+  top: 48%;
+  background: radial-gradient(circle, #ffd9a0 0%, #ff7a3c 70%, rgba(255, 122, 60, 0) 100%);
+  box-shadow: 0 0 90px 34px rgba(255, 122, 60, 0.45);
+}
+.entry-palette-night .entry-orb {
+  left: 18%;
+  top: 12%;
+  width: 58px;
+  height: 58px;
+  background: radial-gradient(circle, #fdfdf5 0%, #cfd8e6 75%, rgba(207, 216, 230, 0) 100%);
+  box-shadow: 0 0 60px 20px rgba(210, 222, 245, 0.35);
+}
+
+@keyframes entry-drift {
+  0% {
+    transform: translateX(12vw);
+  }
+  100% {
+    transform: translateX(-112vw);
+  }
+}
+
+.entry-cloud {
+  position: absolute;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.75);
+  filter: blur(14px);
+  animation: entry-drift linear infinite;
+}
+.entry-palette-night .entry-cloud {
+  opacity: 0.14;
+}
+.entry-palette-dusk .entry-cloud,
+.entry-palette-dawn .entry-cloud {
+  background: rgba(255, 214, 170, 0.65);
+}
+
 /* Entry experience: desert dawn intro (EntryExperience.tsx) */
 @keyframes entry-sun-rise {
   0% {
@@ -125,6 +225,33 @@
   transform-origin: 50% 100%;
 }
 
+@keyframes entry-caravan-move {
+  0% {
+    transform: translateX(-14vw);
+  }
+  100% {
+    transform: translateX(114vw);
+  }
+}
+
+@keyframes entry-caravan-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+.entry-caravan {
+  position: absolute;
+  animation: entry-caravan-move 30s linear infinite;
+}
+.entry-caravan-inner {
+  animation: entry-caravan-bob 0.9s ease-in-out infinite;
+}
+
 @keyframes entry-flag-wave {
   0%,
   100% {
@@ -152,16 +279,27 @@
 }
 
 .entry-fade-up {
+  opacity: 0;
   animation: entry-fade-up 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.entry-progress-fill {
+  transition: width 650ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ticker-track,
   .toast-enter,
+  .entry-cloud,
+  .entry-caravan,
+  .entry-caravan-inner,
   .entry-sun,
   .entry-banner,
   .entry-flag,
   .entry-fade-up {
     animation: none !important;
+  }
+  .entry-fade-up {
+    opacity: 1;
   }
 }

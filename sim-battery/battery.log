@@ -1,0 +1,25 @@
+BATTERY GREEDY cap=15 rev=0.1 months=60 broke=no surplus=0% coverOut=0(benign 0) basket=[97,103] avg12=100.5 vol=6 pin=0mo arrears=0 goldDrift=4 silverDrift=100 vacRun=60(restaurant) unmet=1264 (168s)
+BATTERY HONEST cap=15 rev=0.1 months=60 broke=no surplus=33.3% coverOut=0(benign 0) basket=[97,106] avg12=99.8 vol=6 pin=0mo arrears=0 goldDrift=16 silverDrift=100 vacRun=60(restaurant) unmet=1023 (161s)
+BATTERY DECEITFUL cap=15 rev=0.1 months=60 broke=no surplus=79.2% coverOut=0(benign 0) basket=[97,106] avg12=101.3 vol=8 pin=0mo arrears=0 goldDrift=13 silverDrift=100 vacRun=57(clinic) unmet=636 (171s)
+BATTERY KIND cap=15 rev=0.1 months=60 broke=no surplus=75% coverOut=0(benign 0) basket=[96,104] avg12=100.9 vol=7 pin=0mo arrears=0 goldDrift=1 silverDrift=75 vacRun=60(quarry) unmet=1474 (191s)
+BATTERY FIRM cap=15 rev=0.1 months=60 broke=no surplus=20.8% coverOut=4(benign 0) basket=[97,104] avg12=100.4 vol=7 pin=0mo arrears=0 goldDrift=4 silverDrift=0 vacRun=60(bakery) unmet=1616 (263s)
+BATTERY DONE personas cap 15 rev 0.1
+BATTERY GREEDY cap=10 rev=0.1 months=60 broke=no surplus=0% coverOut=0(benign 0) basket=[97,105] avg12=100.4 vol=6 pin=0mo arrears=0 goldDrift=2 silverDrift=50 vacRun=60(clinic) unmet=1228 (240s)
+BATTERY HONEST cap=10 rev=0.1 months=60 broke=no surplus=33.3% coverOut=0(benign 0) basket=[97,104] avg12=100.3 vol=5 pin=0mo arrears=0 goldDrift=11 silverDrift=0 vacRun=60(restaurant) unmet=1100 (130s)
+BATTERY DECEITFUL cap=10 rev=0.1 months=60 broke=no surplus=33.3% coverOut=6(benign 0) basket=[97,104] avg12=100 vol=5 pin=0mo arrears=0 goldDrift=8 silverDrift=0 vacRun=57(restaurant) unmet=583 (107s)
+BATTERY KIND cap=10 rev=0.1 months=60 broke=no surplus=75% coverOut=0(benign 0) basket=[96,104] avg12=100.1 vol=6 pin=0mo arrears=0 goldDrift=2 silverDrift=0 vacRun=60(restaurant) unmet=1475 (104s)
+BATTERY FIRM cap=10 rev=0.1 months=60 broke=no surplus=16.7% coverOut=4(benign 0) basket=[96,103] avg12=100.3 vol=5 pin=0mo arrears=0 goldDrift=7 silverDrift=0 vacRun=60(restaurant) unmet=1523 (107s)
+BATTERY DONE personas cap 10 rev 0.1
+BATTERY GREEDY cap=20 rev=0.1 months=60 broke=no surplus=0% coverOut=0(benign 0) basket=[98,104] avg12=100.5 vol=5 pin=0mo arrears=0 goldDrift=4 silverDrift=0 vacRun=60(clinic) unmet=1174 (100s)
+BATTERY HONEST cap=20 rev=0.1 months=60 broke=no surplus=33.3% coverOut=0(benign 0) basket=[96,104] avg12=100.4 vol=7 pin=0mo arrears=0 goldDrift=14 silverDrift=0 vacRun=60(clinic) unmet=1027 (111s)
+BATTERY DECEITFUL cap=20 rev=0.1 months=60 broke=no surplus=75% coverOut=0(benign 0) basket=[97,105] avg12=100.6 vol=8 pin=0mo arrears=0 goldDrift=8 silverDrift=0 vacRun=57(clinic) unmet=519 (105s)
+BATTERY KIND cap=20 rev=0.1 months=60 broke=no surplus=75% coverOut=0(benign 0) basket=[97,108] avg12=100.4 vol=10 pin=0mo arrears=0 goldDrift=12 silverDrift=0 vacRun=60(restaurant) unmet=1126 (113s)
+BATTERY FIRM cap=20 rev=0.1 months=60 broke=no surplus=20.8% coverOut=4(benign 0) basket=[96,103] avg12=99.3 vol=5 pin=0mo arrears=0 goldDrift=8 silverDrift=0 vacRun=60(quarry) unmet=1581 (112s)
+BATTERY DONE personas cap 20 rev 0.1
+BATTERY GREEDY cap=15 rev=0.05 months=60 broke=no surplus=0% coverOut=0(benign 0) basket=[97,108] avg12=100.9 vol=9 pin=0mo arrears=0 goldDrift=4 silverDrift=0 vacRun=60(restaurant) unmet=1201 (109s)
+BATTERY HONEST cap=15 rev=0.05 months=60 broke=no surplus=33.3% coverOut=0(benign 0) basket=[96,109] avg12=98.9 vol=10 pin=0mo arrears=0 goldDrift=11 silverDrift=0 vacRun=60(quarry) unmet=1102 (105s)
+BATTERY DECEITFUL cap=15 rev=0.05 months=60 broke=no surplus=70.8% coverOut=0(benign 0) basket=[97,105] avg12=100.4 vol=6 pin=1mo arrears=0 goldDrift=9 silverDrift=0 vacRun=57(clinic) unmet=645 (112s)
+BATTERY KIND cap=15 rev=0.05 months=60 broke=no surplus=75% coverOut=3(benign 0) basket=[97,109] avg12=100.1 vol=9 pin=0mo arrears=8481 goldDrift=12 silverDrift=0 vacRun=60(quarry) unmet=1307 (187s)
+BATTERY GRANT_FLOOD cap=15 rev=0.1 months=60 broke=no surplus=116.7% coverOut=49(benign 0) basket=[100,100] avg12=100 vol=0 pin=0mo arrears=57446 goldDrift=2 silverDrift=0 vacRun=34(restaurant) unmet=23 (193s)
+BATTERY FREEZE cap=15 rev=0.1 months=60 broke=no surplus=0% coverOut=16(benign 0) basket=[100,100] avg12=100 vol=0 pin=0mo arrears=0 goldDrift=1 silverDrift=0 vacRun=60(clinic) unmet=1060 (299s)
+BATTERY DONE stress cap 15 rev 0.1
