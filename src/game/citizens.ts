@@ -261,13 +261,199 @@ function distributeWealth(citizens: Citizen[], totalWealth: number): void {
   }
 }
 
+/** One founding citizen in a household template (see generateInitialCitizens). */
+export interface FoundingSpec {
+  gender: 'm' | 'f';
+  age: number;
+  householdIdx: number;
+  spouseSeedIdx?: number;
+  parentSeedIdxs?: [number, number];
+  wantsOwnHouse?: boolean;
+  /** Seeded founding only: pickFamilyName seed shared by the household. */
+  familyNameSeed?: number;
+}
+
+/**
+ * Citizen-life fix (owner, 2026-12-05): «ليه كل بيت دايما بيكون فيه خمسه؟
+ * مش ينفع مثلا واحد او تلاته؟» — the classic genesis hard-coded exactly
+ * 2 households x 5 members for EVERY kingdom, so every reign opened with
+ * the same two families (a P-02 similarity contributor: identical people,
+ * not just identical luck). A SEEDED kingdom now rolls its founding
+ * households from its genesis seed: 2-4 households of 1-6 members —
+ * couples with 0-3 children, a single worker, an elder alone, an elder
+ * with an adult child, adult siblings — with the total varying 6-10.
+ *
+ * Anchor safety is BY CONSTRUCTION, mirroring rollGenesisEndowment:
+ * the total never exceeds 10, the genesis housing capacity (2 house
+ * units x HOUSE_CAPACITY 5), so housing/water/food coverage at genesis
+ * is never worse than the classic worst case and a fresh kingdom's
+ * satisfaction stays exactly 85 for every seed. Viability is enforced
+ * by rejection sampling on the deterministic stream: >= 5 worker-age
+ * adults (18-55), >= 6 CV-filed citizens (age >= 14), >= 2 households
+ * holding a worker, and household 1 is ALWAYS a couple whose wife is
+ * 24-34 — a childbearing couple in every seeded kingdom, so first
+ * births never depend on luck. Households 3+ start homeless (only two
+ * house units exist at genesis) with a housing request filed, exactly
+ * like the legacy-migration fill below has always treated extra
+ * households; the housing office flow houses them.
+ */
+export function buildSeededFoundingSpecs(seed: number): FoundingSpec[] {
+  let a = (Math.floor(Math.abs(seed)) ^ 0x85ebca6b) >>> 0;
+  const next = (): number => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const int = (min: number, max: number): number =>
+    min + Math.floor(next() * (max - min + 1));
+  const gender = (): 'm' | 'f' => (next() < 0.5 ? 'm' : 'f');
+
+  const buildAttempt = (): FoundingSpec[] => {
+    const specs: FoundingSpec[] = [];
+    const push = (
+      g: 'm' | 'f',
+      age: number,
+      householdIdx: number,
+      familyNameSeed: number,
+      extra?: Partial<FoundingSpec>
+    ): number => {
+      specs.push({ gender: g, age, householdIdx, familyNameSeed, ...extra });
+      return specs.length - 1;
+    };
+    const addCouple = (
+      householdIdx: number,
+      familyNameSeed: number,
+      wifeAge: number,
+      husbandAge: number,
+      kidCount: number,
+      withElder: boolean
+    ): void => {
+      const husbandIdx = push('m', husbandAge, householdIdx, familyNameSeed);
+      const wifeIdx = push('f', wifeAge, householdIdx, familyNameSeed, {
+        spouseSeedIdx: husbandIdx,
+      });
+      specs[husbandIdx].spouseSeedIdx = wifeIdx;
+      // Children: oldest at least 16 years younger than the mother,
+      // spaced 2-4 years apart, never more than the rolled count.
+      let childAge = Math.min(int(2, 13), wifeAge - 16);
+      for (let k = 0; k < kidCount && childAge >= 1; k++) {
+        push(gender(), childAge, householdIdx, familyNameSeed, {
+          parentSeedIdxs: [husbandIdx, wifeIdx],
+        });
+        childAge -= int(2, 4);
+      }
+      if (withElder) {
+        // A grandparent in the household (no parent link — the data
+        // model links minors to two parents only, exactly like the
+        // classic template's elder).
+        push(gender(), int(61, 76), householdIdx, familyNameSeed);
+      }
+    };
+
+    // Household 1: ALWAYS a couple, wife 24-34 (childbearing guaranteed).
+    const wife1 = int(24, 34);
+    addCouple(1, int(1, 100000), wife1, wife1 + int(0, 8), int(0, 3), next() < 0.25);
+
+    const targetHouseholds = int(2, 4);
+    for (let hh = 2; hh <= targetHouseholds; hh++) {
+      const fam = int(1, 100000);
+      const roll = next();
+      if (roll < 0.3) {
+        // Couple with 1-3 children
+        const wife = int(23, 36);
+        addCouple(hh, fam, wife, wife + int(0, 9), int(1, 3), false);
+      } else if (roll < 0.45) {
+        // Couple without children (yet)
+        const wife = int(20, 38);
+        addCouple(hh, fam, wife, wife + int(0, 10), 0, false);
+      } else if (roll < 0.6) {
+        // Single worker
+        push(gender(), int(19, 45), hh, fam);
+      } else if (roll < 0.72) {
+        // Elder alone
+        push(gender(), int(61, 75), hh, fam);
+      } else if (roll < 0.86) {
+        // Elder with an adult child
+        const elderAge = int(62, 76);
+        push(gender(), elderAge, hh, fam);
+        push(gender(), elderAge - int(24, 34), hh, fam);
+      } else {
+        // Adult siblings
+        const sibs = int(2, 3);
+        for (let s = 0; s < sibs; s++) {
+          push(gender(), int(18, 35), hh, fam);
+        }
+      }
+    }
+    return specs;
+  };
+
+  const isViable = (specs: FoundingSpec[]): boolean => {
+    if (specs.length < 6 || specs.length > 10) return false;
+    const households = new Set(specs.map((s) => s.householdIdx));
+    if (households.size < 2 || households.size > 4) return false;
+    let workers = 0;
+    let cvFiled = 0;
+    let children = 0;
+    let elders = 0;
+    const householdsWithWorker = new Set<number>();
+    for (const s of specs) {
+      if (s.age >= 18 && s.age <= 55) {
+        workers++;
+        householdsWithWorker.add(s.householdIdx);
+      }
+      if (s.age >= 14) cvFiled++;
+      if (s.age < 14) children++;
+      if (s.age >= 61) elders++;
+    }
+    const sizeByHousehold = new Map<number, number>();
+    for (const s of specs) {
+      sizeByHousehold.set(
+        s.householdIdx,
+        (sizeByHousehold.get(s.householdIdx) ?? 0) + 1
+      );
+    }
+    for (const size of sizeByHousehold.values()) {
+      if (size < 1 || size > 6) return false;
+    }
+    return (
+      workers >= 5 &&
+      cvFiled >= 6 &&
+      householdsWithWorker.size >= 2 &&
+      children <= 4 &&
+      elders <= 2
+    );
+  };
+
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const specs = buildAttempt();
+    if (isViable(specs)) return specs;
+  }
+  // Deterministic fallback (never reached in measured seeds 1..2000):
+  // a varied template that satisfies every viability rule by hand.
+  return [
+    { gender: 'm', age: 31, householdIdx: 1, spouseSeedIdx: 1, familyNameSeed: 913 },
+    { gender: 'f', age: 29, householdIdx: 1, spouseSeedIdx: 0, familyNameSeed: 913 },
+    { gender: 'm', age: 15, householdIdx: 1, parentSeedIdxs: [0, 1], familyNameSeed: 913 },
+    { gender: 'f', age: 9, householdIdx: 1, parentSeedIdxs: [0, 1], familyNameSeed: 913 },
+    { gender: 'm', age: 5, householdIdx: 1, parentSeedIdxs: [0, 1], familyNameSeed: 913 },
+    { gender: 'f', age: 23, householdIdx: 2, familyNameSeed: 517 },
+    { gender: 'm', age: 26, householdIdx: 2, familyNameSeed: 517 },
+    { gender: 'm', age: 67, householdIdx: 3, familyNameSeed: 289 },
+    { gender: 'm', age: 38, householdIdx: 3, familyNameSeed: 289 },
+  ];
+}
+
 // Element 1.4: Generate initial citizens for a fresh game or legacy save migration
 export function generateInitialCitizens(
   cubes: Cube[],
   population: number,
   totalMonths: number,
   initialCitizenWealth = 0,
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  foundingSpecs?: FoundingSpec[]
 ): { citizens: Citizen[]; nextCitizenId: number } {
   const target = Math.max(0, Math.floor(population));
   if (target === 0) {
@@ -278,17 +464,10 @@ export function generateInitialCitizens(
   const home1 = houseUnits[0]?.cubeId ?? null;
   const home2 = houseUnits[1]?.cubeId ?? home1;
 
-  interface SeedSpec {
-    gender: 'm' | 'f';
-    age: number;
-    householdIdx: number;
-    spouseSeedIdx?: number;
-    parentSeedIdxs?: [number, number];
-    wantsOwnHouse?: boolean;
-  }
+  type SeedSpec = FoundingSpec;
 
   // First 10 citizens form 2 realistic households with couples, kids 10-13, teen, worker adults & elder
-  const baseSpecs: SeedSpec[] = [
+  const classicSpecs: SeedSpec[] = [
     // Household 1 (home1)
     { gender: 'm', age: 32, householdIdx: 1, spouseSeedIdx: 1 }, // 0: Father 1
     { gender: 'f', age: 29, householdIdx: 1, spouseSeedIdx: 0 }, // 1: Mother 1
@@ -303,22 +482,51 @@ export function generateInitialCitizens(
     { gender: 'f', age: 24, householdIdx: 2 }, // 9: Single worker-age adult in household 2
   ];
 
+  // Citizen-life fix: a seeded kingdom passes its rolled founding
+  // households (buildSeededFoundingSpecs); everyone else — unseeded
+  // genesis, test fixtures, legacy migration — keeps the classic
+  // template below, byte for byte.
+  const useSeededFounding =
+    Array.isArray(foundingSpecs) && foundingSpecs.length > 0;
+  const baseSpecs: SeedSpec[] = useSeededFounding
+    ? (foundingSpecs as SeedSpec[])
+    : classicSpecs;
+  // Households 1-2 take the two genesis house units; any further
+  // founding household starts homeless and files a housing request,
+  // exactly like the fill loop's extra households below.
+  const homeForHousehold = (householdIdx: number): number | null =>
+    householdIdx === 1 ? home1 : householdIdx === 2 ? home2 : null;
+
   const citizens: Citizen[] = [];
   let nextId = 1;
 
   // Mega-audit Tier 2 (S1): each founding household carries ONE family
   // name, shared by its members from birth (children inherit it through
   // the household, exactly like later births inherit the father's).
-  const foundingFamilyByHousehold: Record<number, string> = {
-    1: pickFamilyName(11),
-    2: pickFamilyName(47),
-  };
+  const foundingFamilyByHousehold: Record<number, string> = {};
+  if (useSeededFounding) {
+    for (const spec of baseSpecs) {
+      if (foundingFamilyByHousehold[spec.householdIdx] === undefined) {
+        foundingFamilyByHousehold[spec.householdIdx] =
+          spec.familyNameSeed !== undefined
+            ? pickFamilyName(spec.familyNameSeed)
+            : pickFamilyName(spec.householdIdx * 131 + 17);
+      }
+    }
+  } else {
+    foundingFamilyByHousehold[1] = pickFamilyName(11);
+    foundingFamilyByHousehold[2] = pickFamilyName(47);
+  }
 
   const baseCount = Math.min(target, baseSpecs.length);
   for (let i = 0; i < baseCount; i++) {
     const spec = baseSpecs[i];
     const id = nextId++;
-    const homeCubeId = spec.householdIdx === 1 ? home1 : home2;
+    const homeCubeId = useSeededFounding
+      ? homeForHousehold(spec.householdIdx)
+      : spec.householdIdx === 1
+        ? home1
+        : home2;
     const isAdultCv = spec.age >= 14;
     const birthMonth = totalMonths - spec.age;
     citizens.push({
@@ -345,7 +553,8 @@ export function generateInitialCitizens(
       preferredVenueCubeId: null,
       cvFiled: isAdultCv,
       cvFiledMonth: isAdultCv ? totalMonths : null,
-      housingRequestMonth: null,
+      housingRequestMonth:
+        useSeededFounding && homeCubeId === null ? totalMonths : null,
       marriedMonth: null,
     });
   }
@@ -376,6 +585,11 @@ export function generateInitialCitizens(
 
   // If migrating an older save with population > 10, fill remaining households cleanly
   let nextHouseholdId = 3;
+  for (const spec of baseSpecs) {
+    if (spec.householdIdx >= nextHouseholdId) {
+      nextHouseholdId = spec.householdIdx + 1;
+    }
+  }
   let houseCursor = 2;
   while (citizens.length < target) {
     const rem = target - citizens.length;

@@ -2203,6 +2203,8 @@ export default function App() {
             cemetery={state.cemetery}
             decrees={state.decrees}
             estates={state.estates}
+            warehouse={state.warehouse}
+            eternalRecord={state.eternalRecord}
             lastJoinedVillageCubeId={state.lastJoinedVillageCubeId}
             lastJoinedVillageSeq={state.lastJoinedVillageSeq}
             lastDefectedCubeId={state.lastDefectedCubeId}

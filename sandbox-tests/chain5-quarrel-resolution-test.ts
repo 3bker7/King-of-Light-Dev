@@ -70,9 +70,19 @@ check('first settle settles', first.resolution.settled === true);
 check('conservation exact after resolution',
   totalWorldSilver(first.state) === silverBefore,
   `${silverBefore} -> ${totalWorldSilver(first.state)}`);
+// AMENDED 2026-12-05 (بيرو's ruling, citizen-life adoption): the
+// expectation is derived from the ACTUAL founding citizens, not the
+// classic template. The old form hard-coded min(4, 1), assuming the
+// loser is the 1-gold party; who loses is decided by the actual
+// founders' contest (seeded founding, citizen-life round 1), so the
+// loser's purse is read from the actual state — the same purse the
+// resolver reads (quarrelResolution.ts: the loser pays what he has,
+// up to floor(worth/100)).
+const loserId = first.resolution.winner === 'a' ? b.id : a.id;
+const loserPurse = state0.citizens.find((c) => c.id === loserId)?.wealth ?? 0;
 check('stake gold is min(floor(worth/100), loser purse) when a winner is paid',
-  first.resolution.winner === 'none' || first.resolution.movedGold === Math.min(4, 1),
-  `winner=${first.resolution.winner} moved=${first.resolution.movedGold}`);
+  first.resolution.winner === 'none' || first.resolution.movedGold === Math.min(Math.floor(situation.stake.worth / 100), Math.max(0, loserPurse)),
+  `winner=${first.resolution.winner} moved=${first.resolution.movedGold} loserPurse=${loserPurse}`);
 
 // settle-once: same id, no second change of anything
 const second = resolveQuarrel({

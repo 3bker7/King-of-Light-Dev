@@ -358,7 +358,18 @@ for (const seed of [4242, 777]) {
       }
       liveConvs.push({
         lines: conv.output.lines.map((l) => l.textAr),
-        topic: conv.topic,
+        // AMENDED 2026-12-05 (بيرو's ruling, on the AI team's verdict
+        // ai-meaning-gate-verdict-2026-12-05.md): feed the gate the
+        // GENERATOR kind (conv.output.topicKind), exactly as every
+        // production caller does. The harness previously stored
+        // conv.topic — the RECORD kind ('health'/'work', already
+        // translated by modelTopicToRecordTopic) — and fed it back
+        // into meaningGateVerdict, whose topicLexiconFor speaks the
+        // generator vocabulary ('illness'/'job'/…): an unknown kind
+        // returned an empty lexicon, so every illness line scored 0
+        // hits and failed meaning:topic regardless of content. The
+        // generator and the gate's four rules are unchanged.
+        topic: conv.output.topicKind,
         speaker: snapSp,
         placeLabelAr: place.placeLabelAr,
         input: { allowedNameTokens: [...allowed], forbiddenNameTokens: [...forbidden] },

@@ -48,6 +48,9 @@ import {
   sanitizeArrivalCampOnHydrate,
   syncArrivalCamp,
 } from './arrivalCamp';
+import { WALKABLE_FIELD_THEMES } from '../world3d/anchors';
+import { validatePlacementClearance } from '../world3d/streetPathing';
+import { cellToWorldCenter } from '../world3d/worldMath';
 import {
   BANK_START_GOLD,
   PALACE_START_GOLD,
@@ -92,6 +95,7 @@ import {
 } from './clock';
 import {
   ageYears,
+  buildSeededFoundingSpecs,
   generateInitialCitizens,
   reconcileCitizens,
   sanitizeCitizensOnHydrate,
@@ -583,17 +587,32 @@ export function createFreshGameState(
   // optional seeded rng now threads through for TEST FIXTURES that
   // need a reproducible kingdom; production callers pass nothing and
   // keep the Math.random default, unchanged.
+  // Citizen-life fix (owner, 2026-12-05): a SEEDED kingdom also rolls
+  // its founding households from the seed (buildSeededFoundingSpecs) —
+  // 2-4 households of 1-6, total 6-10, never the same two families of
+  // five twice. The total stays <= the genesis housing capacity (10),
+  // so the fresh satisfaction anchor remains exactly 85 for every
+  // seed, and the state's population IS the rolled citizen count.
+  // Unseeded genesis keeps the classic template and population 10.
+  const foundingSpecs =
+    typeof genesisSeed === 'number' && Number.isFinite(genesisSeed)
+      ? buildSeededFoundingSpecs(genesisSeed)
+      : undefined;
   const initialPop = generateInitialCitizens(
     cubes,
-    STARTING_POPULATION,
+    // A seeded founding IS the population: the rolled household total
+    // (6-10) is authoritative, not topped up to the classic 10.
+    foundingSpecs ? foundingSpecs.length : STARTING_POPULATION,
     0,
     endowment.citizenWealth,
-    rng
+    rng,
+    foundingSpecs
   );
+  const foundingPopulation = initialPop.citizens.length;
   const evalNeeds = computeNeedsAndSatisfaction(
     cubes,
     warehouse,
-    STARTING_POPULATION,
+    foundingPopulation,
     false,
     0,
     initialPop.citizens,
@@ -604,7 +623,7 @@ export function createFreshGameState(
     cubes,
     warehouse,
     gold: endowment.treasuryGold,
-    population: STARTING_POPULATION,
+    population: foundingPopulation,
     satisfaction: evalNeeds.satisfaction,
     reputation: endowment.reputation,
     hungerFlag: false,
@@ -645,7 +664,7 @@ export function createFreshGameState(
         STRINGS.toasts.foundingMission(
           Math.floor(
             endowment.crops /
-              (STARTING_POPULATION * FOOD_PER_PERSON_PER_DAY)
+              (foundingPopulation * FOOD_PER_PERSON_PER_DAY)
           )
         ),
         'info'
@@ -2806,6 +2825,47 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           toasts: appendToasts(state.toasts, [createToast(msg, 'warning')]),
           pendingAudioCue: makeCue('error'),
         };
+      }
+
+      // Citizen-life round 2, Part 3 (owner, 2026-12-05): clearance
+      // validation — «بين كل مبني وكل ارض مساحه فراغ مجانا اي حد
+      // يعدي منها». A placement that BLOCKS TRANSIT (slot 0, full
+      // footprint, non-field — the movement layer's own blocking
+      // law in streetPathing.isCellBlockedForTransit; sea included)
+      // must not seal a passage or strand a building's door: the
+      // validator BFS-audits door reachability before/after the
+      // trial placement and refuses when any currently-reachable
+      // door (or the new building's own door) would be cut off.
+      // Existing layouts are never re-judged — only this placement.
+      if (
+        check.targetSlot === 0 &&
+        (action.themeId === 'sea' ||
+          (theme.footprint === 'full' &&
+            !WALKABLE_FIELD_THEMES.has(action.themeId)))
+      ) {
+        const seaCoords = state.cubes
+          .filter((c) => c.themeId === 'sea' || c.secondThemeId === 'sea')
+          .map((c) => cellToWorldCenter(c.row, c.col));
+        const clearance = validatePlacementClearance(
+          state.cubes,
+          seaCoords,
+          cube.row,
+          cube.col,
+          action.themeId,
+          0
+        );
+        if (!clearance.ok) {
+          return {
+            ...state,
+            toasts: appendToasts(state.toasts, [
+              createToast(
+                'لا يمكن البناء هنا — سيغلق ممرًا أو باب مبنى مجاور',
+                'warning'
+              ),
+            ]),
+            pendingAudioCue: makeCue('error'),
+          };
+        }
       }
 
       const nextWarehouse = { ...state.warehouse };

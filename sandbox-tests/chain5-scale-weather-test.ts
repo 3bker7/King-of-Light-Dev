@@ -1,12 +1,18 @@
-// Noor Al-Shaab — Chain Step 5, NB-056 (E19): the 300-citizen /
+// Noor Al-Shaab — Chain Step 5, NB-056 (E19): the seeded-founding /
 // three-weathers scale simulation method (NoorBrain
 // tests/noor-brain-self-town.ts + noor-brain-self-weather.ts,
 // commits 0014550, ed44bd4).
 // ADOPTED the METHOD, not their table or their direction pins:
 // the same town under contrasting event mixes, fixed seeds,
 // drift measured + reported, never hidden.
-//   - The town: 30 kingdoms x 10 genesis citizens = 300, fixed
-//     genesis seeds (2000..2029), 12 months each.
+//   - The town: 30 kingdoms, fixed genesis seeds (2000..2029),
+//     12 months each. AMENDED 2026-12-05 (بيرو's ruling, citizen-life
+//     adoption): the original check hard-coded the classic genesis
+//     template (30 x 10 = 300 citizens). Citizen-life round 1
+//     deliberately replaced that template with SEEDED founding
+//     (2–4 households of 1–6, total 6–10 per kingdom), so the town
+//     total is now asserted as the sum of the actual founders,
+//     each kingdom's founding total inside 6–10.
 //   - The weathers: three EVENT MIXES. The fold's only live
 //     input in monthly driving is the citizens' monthly memories
 //     (mood_opinion records come from computeCitizenMood over
@@ -91,6 +97,7 @@ function sd(xs: number[]): number {
 
 interface TownResult {
   stream: number;
+  foundingCounts: number[];
   startCitizens: number;
   endCitizens: number;
   records: number;
@@ -121,6 +128,7 @@ function driveTown(stream: number, learning: boolean, seeds: number[]): TownResu
   let records = 0;
   let month12Records = 0;
   let evidence = 0;
+  const foundingCounts: number[] = [];
   let startCitizens = 0;
   let endCitizens = 0;
   let wStart = 0;
@@ -158,6 +166,7 @@ function driveTown(stream: number, learning: boolean, seeds: number[]): TownResu
       opStart += c.opinionOfKing ?? 0;
       wealthStart += c.wealth ?? 0;
     }
+    foundingCounts.push(s.citizens.length);
     startCitizens += s.citizens.length;
     goldStart += s.gold + s.citizens.reduce((a: number, c: any) => a + (c.wealth ?? 0), 0);
     for (let m = 1; m <= MONTHS; m++) {
@@ -244,7 +253,7 @@ function driveTown(stream: number, learning: boolean, seeds: number[]): TownResu
   }
   const top = [...perCtxAbs.entries()].sort((a, b) => b[1] - a[1])[0];
   return {
-    stream, startCitizens, endCitizens, records, month12Records, evidence,
+    stream, foundingCounts, startCitizens, endCitizens, records, month12Records, evidence,
     meanWStart: nStart ? wStart / nStart : 0,
     meanWEnd: nEnd ? wEnd / nEnd : 0,
     meanAbsWEnd: nEnd ? absWEnd / nEnd : 0,
@@ -264,9 +273,16 @@ function driveTown(stream: number, learning: boolean, seeds: number[]): TownResu
 
 const t0 = Date.now();
 const towns = STREAMS.map((stream) => driveTown(stream, true, KINGDOM_SEEDS));
-console.log(`\nNB-056 scale town: ${KINGDOM_SEEDS.length} kingdoms x 10 citizens, ${MONTHS} months, ${STREAMS.length} weathers (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
+console.log(`\nNB-056 scale town: ${KINGDOM_SEEDS.length} kingdoms, seeded founding (${towns[0].foundingCounts.join('+')} = ${towns[0].startCitizens} citizens), ${MONTHS} months, ${STREAMS.length} weathers (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
 
-check('NB-056: the town is 300 citizens (30 kingdoms x 10)', towns.every((t) => t.startCitizens === 300), `starts: ${towns.map((t) => t.startCitizens).join('/')}`);
+// AMENDED 2026-12-05 (بيرو's ruling): was «the town is 300 citizens
+// (30 kingdoms x 10)» — the classic-template expectation citizen-life
+// round 1 replaced. The seeded-founding law: every kingdom is founded
+// on 6–10 citizens (2–4 households of 1–6) and the town total is the
+// sum of the actual founders.
+check('NB-056: every kingdom is founded on 6–10 citizens and the town is the sum of the actual founders (seeded-founding law)',
+  towns.every((t) => t.foundingCounts.length === KINGDOM_SEEDS.length && t.foundingCounts.every((n) => n >= 6 && n <= 10) && t.startCitizens === t.foundingCounts.reduce((a, b) => a + b, 0)),
+  `founding: ${towns.map((t) => t.foundingCounts.join(',')).join(' | ')}`);
 for (const t of towns) {
   console.log(
     `  weather stream ${t.stream}: citizens ${t.startCitizens} -> ${t.endCitizens} | records ${t.records} (month 12: ${t.month12Records}) | evidence ${t.evidence} | ` +

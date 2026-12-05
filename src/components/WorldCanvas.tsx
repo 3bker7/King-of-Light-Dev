@@ -17,11 +17,13 @@ import type {
   Cube,
   ChainState,
   Decree,
+  DeceasedRecord,
   EmbassyPlotMarker,
   EstateRecord,
   Province,
   ThemeId,
   TransportJob,
+  Warehouse,
 } from '../game/types';
 import type { CitizenInfo } from './CitizenCard';
 import { WorldEngine } from '../world3d/WorldEngine';
@@ -66,6 +68,10 @@ interface WorldCanvasProps {
   // Mega-audit Tier 1 (V5/V7): decree + estate feeds for world visibility
   decrees?: Decree[];
   estates?: EstateRecord[];
+  // Citizen-life round 2: live warehouse + eternal record for the AI
+  // decision layer's drive computation (leisure destination choice).
+  warehouse?: Warehouse;
+  eternalRecord?: DeceasedRecord[];
   resetSignal: number;
   onCubeClick: (cubeId: number) => void;
   onCitizenClick: (agentId: number) => void;
@@ -107,6 +113,8 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
       cemetery,
       decrees,
       estates,
+      warehouse,
+      eternalRecord,
       resetSignal,
       onCubeClick,
       onCitizenClick,
@@ -154,6 +162,8 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
       cemetery,
       decrees,
       estates,
+      warehouse,
+      eternalRecord,
       visualSelection,
     });
 
@@ -244,6 +254,8 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
         cemetery,
         decrees,
         estates,
+        warehouse,
+        eternalRecord,
       });
     }, [
       cubes,
@@ -275,6 +287,8 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
       cemetery,
       decrees,
       estates,
+      warehouse,
+      eternalRecord,
     ]);
 
     // Amendment B1(a): Camera stays completely still on land purchases (BUY_CUBE / BUY_CUBES_BULK).
