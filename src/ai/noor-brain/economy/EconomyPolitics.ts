@@ -195,3 +195,57 @@ export function runPolitics(years: number, seed: number, engine: Record<string, 
   }
   return { rows, state };
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// The coarse instrument: the same politics read from a year's totals instead of from each household.
+// It exists because a kingdom of two hundred thousand people takes about a hundred seconds to reload, so the years
+// past the point where reloading is affordable are read from the yearly tape the full run already recorded.
+// It uses the same constants and the same channel rule as the household path, but it cannot see who holds ground,
+// so the currents are an estimate from the urban and hungry shares. Every number it produces is an approximation and
+// must be labelled as one wherever it is used. It never writes to the kingdom.
+export interface TapeYear {
+  year: number; people: number; price: number; hungryShare: number; ratio: number;
+  urbanShare: number; taxRate: number; war: number; favour: number;
+}
+
+export function politicsFromTape(row: TapeYear, state: PoliticsState):
+{ year: PoliticsYear; state: PoliticsState } {
+  const hungry = clamp01(row.hungryShare);
+  const urban = clamp01(row.urbanShare);
+  const score = clamp01(0.5 + POLITICS.opinion_income * Math.tanh((row.ratio > 0 ? row.ratio : 1) - 1)
+    - POLITICS.opinion_hunger * hungry - POLITICS.opinion_tax * row.taxRate * 6
+    - POLITICS.opinion_favour * row.favour * (row.ratio > 1.2 ? 1 : 0) - POLITICS.opinion_war * row.war);
+  const opinion = score;
+  // the currents, as far as a yearly total can say: the hungry first, then town dwellers, then the rest on the land
+  const townsmen = Math.max(0, Math.min(urban, 1 - hungry));
+  const landed = Math.max(0, 1 - hungry - townsmen);
+  const currents: Record<Current, number> = { landed, townsmen, landless: 0, hungry };
+  const riotMemory = Math.min(1, remember(state.record, row.year, 'riot'));
+  const legitimacy = clamp01(state.legitimacy + POLITICS.legitimacy_pull * (opinion - state.legitimacy)
+    - POLITICS.legitimacy_favour * row.favour - POLITICS.legitimacy_war * row.war
+    - POLITICS.legitimacy_memory * riotMemory);
+  const keep = (row.ratio > 0 ? row.ratio : 1) * (1 - 6 * row.taxRate);
+  const eliteTarget = clamp01(0.5 + 0.45 * Math.tanh((keep - 1) * 0.5) + 0.25 * (legitimacy - 0.55)
+    - POLITICS.elite_favour_cost * row.favour - POLITICS.elite_memory * riotMemory);
+  const elite = clamp01(state.elite + POLITICS.elite_pull * (eliteTarget - state.elite));
+  let channel: Channel = 'none';
+  if (legitimacy < POLITICS.riot_below) {
+    if (hungry > POLITICS.hunger_riot) channel = 'riot';
+    else if (currents.landless > POLITICS.landless_flight) channel = 'flight';
+    else if (hungry > POLITICS.hunger_quiet) channel = 'quiet';
+  } else if (townsmen > POLITICS.townsmen_voice) channel = 'voice';
+  let record = state.record;
+  if (channel !== 'none') {
+    const weight = channel === 'voice' ? townsmen : hungry;
+    const last = record[record.length - 1];
+    if (last && last.kind === channel) {
+      record = record.slice(0, -1).concat([{ year: last.year, kind: channel, target: 'crown', weight: Math.max(last.weight, weight) }]);
+    } else {
+      record = record.concat([{ year: row.year, kind: channel, target: 'crown', weight }]);
+      if (record.length > POLITICS.record_keep) record = record.slice(record.length - POLITICS.record_keep);
+    }
+  }
+  const year: PoliticsYear = { year: row.year, people: row.people, opinion, legitimacy, elite, currents, channel,
+    hunger: hungry, price: row.price };
+  return { year, state: { legitimacy, elite, record } };
+}

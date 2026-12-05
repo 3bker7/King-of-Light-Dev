@@ -140,3 +140,16 @@ Two ways out, both honest, neither done yet:
 (b) produce years 615-1000 from the yearly tape the full run already recorded, with a coarser politics that reads
     only the yearly aggregates. Cheaper, but a weaker instrument, and it must be labelled as such wherever it is used.
 Until one of those is done, everything in this document beyond year 614 is unmeasured.
+
+THE CHEAP WAY OUT, TRIED AND REJECTED
+Years 615-1000 read from the yearly tape instead of from each household, with the same constants and the same
+channel rule. It runs in five seconds and it is wrong: 479 riot years out of a thousand, the crown's standing at
+0.000 for long stretches (years 250-550, and again from 700), and the people's opinion swinging between 0.14 and
+0.87 from one fifty-year mark to the next. The household path on the same world gave 153 riot years in 614 and a
+standing that never fell below 0.45.
+Why it disagrees: the tape carries the middle household's income against its need, not the average of every
+household's, and it carries a hungry share measured across households rather than adults. The politics layer needs
+the second kind. So the tape does not carry what the politics layer reads, and reading it anyway produces a history
+that never happened.
+Verdict: the coarse instrument is kept in the code but it is not used for any table, and years 615-1000 must come
+from the household path. The thousand-year table is therefore unfinished, and it stays marked unfinished.
