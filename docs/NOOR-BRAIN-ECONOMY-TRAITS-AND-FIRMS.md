@@ -208,3 +208,40 @@ them.
   that the traits move decisions, not that this is how a man's character really forms.
 - The thousand-year recording of our own kingdom stands at 575 years. It resumes from its own snapshot and will be
   finished; until then the numbers in section 4 are a 575-year run and are labelled as one.
+
+## 8. Making the run answerable
+
+An outside analysis of this work asked for one thing above all: not more behaviour, but observability. For any firm the
+model should be able to say why it survived, why it grew, why it failed, how much came from the leader, how much from the
+starting position, and which constraint changed the answer. The diagnostics module does that on a finished run, and its
+eleven checks are green. On the reference's thousand-year world:
+
+- **Why firms die.** Of 500 closings, 9 ran out of capital and **491 ran out of patience**. The insolvency rule is
+  almost never the thing that closes a firm; the losing-year tolerance, which the leader's own patience, locus and
+  neuroticism set between one and five years, is what closes nearly all of them. That was not visible before, and it
+  changes what the traits are doing: they are not mainly deciding how well a firm trades, they are deciding how long a
+  man keeps a losing house open.
+- **What the capital ceiling costs.** It bound in 248 of the thousand years, cut 2,582 firm-years, and moved **339,166
+  of capital out of the tracked firms: 25.9% of all the firm capital the run ever recorded.** The worst single year was
+  503, with 5,797.6 moved out of the firms in one year. A quarter of the tracked capital never reached the firm that
+  earned it.
+- **What the food price did.** It has not moved since year 485: 516 years at exactly 9.000, after a single jump of
+  +3.413 in year 484. A market that clears does not sit on one number for five centuries to three decimals. This is a
+  price being stopped at a maximum, and it is the first thing to fix in the kingdom layer.
+- **What the people did.** The population peaked at 515,925 in year 585 and ended 34.2% lower, with 149 falling years,
+  the worst a loss of 289,796 in a single year. While it was falling the food price sat at its maximum and only 3.9% were
+  hungry. A kingdom losing a third of its people while nobody is hungry is not a famine; something else is going on, and
+  the accounting now names it instead of guessing.
+- **What a leader was worth, in the seat itself.** The same firm, the same world, an average man in the chair: the
+  biggest house (Bintanath, firm 352) ended with 9,603 against 22.5, and 23 of its 24 recorded decisions were ones an
+  average man would not have taken. A middle house ended with 3.3 against 27.4 for the average man - in that seat the
+  average man did better. The smallest ended 1.7 against 1.8. So the leader is not worth a fixed amount: in one house he
+  is the whole story, in another he is nothing, and in a third he is worse than nobody in particular. That is the honest
+  answer to "how much came from the leader", and it is why the population-wide sweep looked flat while the placebo did
+  not: the effect is in the tail, not in the average.
+
+What this section changes in the document above: nothing is withdrawn, but two readings are corrected. The sweep's
+flatness is not evidence that character does not matter; it is evidence that raising one coefficient across a whole
+population moves the average little while moving the extremes enormously. And the capital ceiling is not a safety rail:
+it is one of the most active economic rules in the model, and it is the first candidate for replacement by competition
+that arises from prices and demand rather than from a share restriction.
