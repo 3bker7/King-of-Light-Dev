@@ -1,15 +1,38 @@
-The three answers to a food shortage, measured through the collapse.
+The three answers to a food shortage, measured through the collapse and past it, to year 600.
 
 Recorded from the same kingdom (seed 20261205, B3 soil, brakes on, culture and schooling emerging, kings on) with the
 food price stop removed, one rule at a time, on the same history. Every strength of every rule is an authored number
 (EconomyFoodSupply): the shortage is answered when demand exceeds supply by 1.05; new ground is cleared at 4 per cent
-of the fields a year after a two-year lag; imports buy 60 per cent of the gap at 1.5 times the price; know-how adds
-10 per cent of the fields' output for each point of learning above the year the rule started. This is a comparison of
-mechanisms at equal authored strength, not a tuned result.
+of the fields a year once the shortage has lasted two years; imports buy 60 per cent of the gap at 1.5 times the price;
+know-how adds 10 per cent of the fields' output for each point of learning above the year the rule started. This is a
+comparison of mechanisms at equal authored strength, not a tuned result.
 
-Columns: year, price of food, demand over supply, extra food the rule brought, treasure spent that year, treasure, people.
+Columns: year, price of food, demand over supply, extra food the rule brought that year, treasure spent that year,
+treasure, people. One line every five years. The years before 500 are in the thousand-year recording described at the
+bottom of this file; the four rules agree with it exactly up to 500.
 
-== rule: none - the thousand-year recording at the end of this file is that rule, year by year
+== rule: none
+500 price 0.82 ratio 1.02 extra 0 spent 0 treasury 11231 people 151853
+505 price 0.90 ratio 1.06 extra 0 spent 0 treasury 6330 people 156675
+510 price 1.01 ratio 1.11 extra 0 spent 0 treasury 4254 people 162950
+515 price 1.51 ratio 1.58 extra 0 spent 0 treasury 4718 people 178837
+520 price 9.52 ratio 3.50 extra 0 spent 0 treasury 25518 people 205931
+525 price 75.96 ratio 3.17 extra 0 spent 0 treasury 98769 people 218375
+530 price 515.10 ratio 3.09 extra 0 spent 0 treasury 158841 people 186784
+535 price 15679.76 ratio 37.53 extra 0 spent 0 treasury 501909 people 129227
+540 price 153007.41 ratio 3.08 extra 0 spent 0 treasury 4108299 people 13198
+545 price 817839.35 ratio 4.24 extra 0 spent 0 treasury 6250577 people 4010
+550 price 342498.33 ratio 0.15 extra 0 spent 0 treasury 7753633 people 671
+555 price 16802.64 ratio 0.16 extra 0 spent 0 treasury 3091075 people 321
+560 price 815.64 ratio 0.19 extra 0 spent 0 treasury 1967400 people 198
+565 price 48.94 ratio 0.20 extra 0 spent 0 treasury 474243 people 129
+570 price 3.14 ratio 0.20 extra 0 spent 0 treasury 61212 people 137
+575 price 0.50 ratio 0.86 extra 0 spent 0 treasury -104252 people 135
+580 price 0.50 ratio 1.01 extra 0 spent 0 treasury -97696 people 133
+585 price 0.49 ratio 1.07 extra 0 spent 0 treasury -127313 people 121
+590 price 0.55 ratio 1.50 extra 0 spent 0 treasury -51413 people 121
+595 price 0.55 ratio 0.77 extra 0 spent 0 treasury -51348 people 121
+600 price 0.60 ratio 0.93 extra 0 spent 0 treasury -40125 people 127
 
 == rule: land
 500 price 0.82 ratio 1.07 extra 0 spent 0 treasury 8936 people 146770
@@ -18,6 +41,21 @@ Columns: year, price of food, demand over supply, extra food the rule brought, t
 515 price 1.14 ratio 1.63 extra 5877 spent 0 treasury 3865 people 187360
 520 price 4.04 ratio 3.73 extra 3633 spent 0 treasury 13006 people 211075
 525 price 17.11 ratio 3.81 extra 4987 spent 0 treasury 45296 people 241344
+530 price 58.59 ratio 3.68 extra 6422 spent 0 treasury 103243 people 250030
+535 price 159.69 ratio 3.59 extra 7509 spent 0 treasury 157945 people 217444
+540 price 366.39 ratio 3.74 extra 7992 spent 0 treasury 208930 people 185592
+545 price 758.17 ratio 4.21 extra 5610 spent 0 treasury 216177 people 121195
+550 price 2792.08 ratio 8.88 extra 2612 spent 0 treasury 195298 people 114687
+555 price 20325.35 ratio 2.26 extra 1708 spent 0 treasury 1594818 people 22117
+560 price 11906.03 ratio 0.69 extra 0 spent 0 treasury 894682 people 7571
+565 price 5516.57 ratio 0.68 extra 0 spent 0 treasury 470007 people 2787
+570 price 3324.91 ratio 0.79 extra 0 spent 0 treasury 211403 people 1733
+575 price 1984.32 ratio 0.70 extra 0 spent 0 treasury 105336 people 1450
+580 price 1064.89 ratio 0.68 extra 0 spent 0 treasury 59142 people 1162
+585 price 529.44 ratio 0.66 extra 0 spent 0 treasury 29053 people 992
+590 price 236.98 ratio 0.63 extra 0 spent 0 treasury 22862 people 893
+595 price 115.53 ratio 0.66 extra 0 spent 0 treasury 22117 people 863
+600 price 57.42 ratio 0.65 extra 0 spent 0 treasury 11481 people 861
 
 == rule: imports
 500 price 0.82 ratio 1.04 extra 0 spent 0 treasury 8440 people 150302
@@ -27,6 +65,20 @@ Columns: year, price of food, demand over supply, extra food the rule brought, t
 520 price 6.00 ratio 3.75 extra 3160 spent 20664 treasury 0 people 207545
 525 price 31.18 ratio 3.44 extra 1873 spent 62196 treasury 0 people 234264
 530 price 166.55 ratio 2.94 extra 714 spent 126772 treasury 0 people 224097
+535 price 1182.04 ratio 3.66 extra 90 spent 102014 treasury 0 people 184621
+540 price 59223.88 ratio 5.33 extra 17 spent 835193 treasury 0 people 44930
+545 price 251833.89 ratio 1.14 extra 9 spent 3269429 treasury 0 people 9268
+550 price 549122.53 ratio 3.82 extra 11 spent 5857964 treasury 0 people 2077
+555 price 45824.78 ratio 0.20 extra 0 spent 0 treasury 2765674 people 516
+560 price 2534.53 ratio 0.20 extra 0 spent 0 treasury 1722595 people 250
+565 price 195.67 ratio 0.26 extra 0 spent 0 treasury 533146 people 156
+570 price 16.10 ratio 0.22 extra 0 spent 0 treasury 119357 people 116
+575 price 1.38 ratio 0.25 extra 0 spent 0 treasury 22389 people 116
+580 price 0.49 ratio 0.85 extra 0 spent 0 treasury 34546 people 88
+585 price 0.49 ratio 1.08 extra 0 spent 0 treasury -3122 people 79
+590 price 0.50 ratio 1.16 extra 0 spent 0 treasury -637 people 85
+595 price 0.47 ratio 1.06 extra 1 spent 1 treasury 2259 people 86
+600 price 0.51 ratio 1.04 extra 0 spent 0 treasury 473 people 98
 
 == rule: yield
 500 price 0.64 ratio 1.87 extra 9475 spent 0 treasury 8365 people 141149
@@ -37,13 +89,37 @@ Columns: year, price of food, demand over supply, extra food the rule brought, t
 525 price 4.76 ratio 3.70 extra 5554 spent 0 treasury 18713 people 212403
 530 price 16.93 ratio 3.87 extra 5473 spent 0 treasury 48772 people 241069
 535 price 56.21 ratio 3.49 extra 5979 spent 0 treasury 113319 people 248983
+540 price 172.11 ratio 3.42 extra 5779 spent 0 treasury 184038 people 220550
+545 price 508.93 ratio 3.42 extra 5223 spent 0 treasury 233478 people 189180
+550 price 1887.95 ratio 4.70 extra 3106 spent 0 treasury 255915 people 160170
+555 price 38543.64 ratio 4.59 extra 645 spent 0 treasury 2080506 people 38197
+560 price 49409.47 ratio 1.24 extra 634 spent 0 treasury 2576084 people 9217
+565 price 12237.58 ratio 0.36 extra 0 spent 0 treasury 1436863 people 2655
+570 price 3815.73 ratio 0.60 extra 0 spent 0 treasury 507123 people 1228
+575 price 1592.03 ratio 0.62 extra 0 spent 0 treasury 228148 people 993
+580 price 698.25 ratio 0.61 extra 0 spent 0 treasury 117514 people 877
+585 price 303.35 ratio 0.62 extra 0 spent 0 treasury 67857 people 816
+590 price 135.63 ratio 0.63 extra 0 spent 0 treasury 26245 people 808
+595 price 58.55 ratio 0.61 extra 0 spent 0 treasury 24023 people 841
+600 price 25.42 ratio 0.61 extra 0 spent 0 treasury 17975 people 736
 
-== what the years before the collapse looked like (recorded earlier, all four rules, at 500, 510 and 520)
-none    500 price 0.820 ratio 1.02 people 151853 | 510 price 1.007 ratio 1.11 people 162950 | 520 price 9.515 ratio 3.50 people 205931
-land    500 price 0.824 ratio 1.07 people 146770 | 510 price 0.956 ratio 1.23 people 171102 | 520 price 4.040 ratio 3.73 people 211075
-imports 500 price 0.825 ratio 1.04 people 150302 | 510 price 0.972 ratio 1.25 people 162935 | 520 price 6.004 ratio 3.75 people 207545
-yield   500 price 0.645 ratio 1.87 people 141149 | 510 price 0.755 ratio 2.04 people 161384 | 520 price 1.348 ratio 3.05 people 184555
+== the peak and the end of each rule, as recorded
+none    peak 218375 people (year 525), 127 people at year 600, treasure -51413
+land    peak 250030 people, 861 people at year 600, treasure 11481
+imports peak 234264 people (year 525), 98 people at year 600, treasure 473 after being emptied twice
+yield   peak 248983 people (year 535), 736 people at year 600, treasure 17975
 
-== the corrected world with no rule at all, year by year from the thousand-year recording
+== the corrected world with no rule at all, from the thousand-year recording
 520 price 9.52 people 205931; 531 price 768.89 people 180604; 1000 price 0.48 people 48488.
 The stopped-price world reached 515925 at its peak in year 585 and stood 34.2 per cent below that peak at the end.
+
+== what this says, plainly
+Every answer ends in the same place: the kingdom falls from a quarter of a million people to a few hundred, and the
+price of food ends cheap because almost nobody is left to want it. The three rules move when the fall starts and who
+survives longest - new ground holds the most people at the end, know-how is best while the kingdom is still growing,
+buying abroad is worst because it spends the treasure it would need later - but none of them prevents the fall.
+So the shortage is not a supply-channel problem at the strength measured here. Demand outgrows every channel, and the
+next question is why, which is a question about the mechanism and not about these numbers.
+
+The strengths above are authored, so a stronger version of any rule would last longer. That is exactly why they are
+written down here: so that the reader can see what was assumed rather than take the ranking on trust.
