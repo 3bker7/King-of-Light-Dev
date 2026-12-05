@@ -79,6 +79,33 @@ export function newPoliticsState(): PoliticsState { return { legitimacy: 0.55, e
  * the outside pass was right that a calendar half-life assumes a memory that outlives its witnesses. This is the
  * generational half of the record: the living are counted from their ages, and the dead do not carry a grudge.
  */
+/**
+ * The same reading, done once a year from an age histogram so a year with many remembered events does not walk every
+ * person once per event. Reading the ages per event made a 400-year run take longer than the call allowed.
+ */
+export function ageHistogram(eco: Economy): Float64Array {
+  const s = seam(eco);
+  const age = s.k.w.age;
+  const hist = new Float64Array(121);
+  if (!age) return hist;
+  for (let i = 0; i < age.length; i++) {
+    const a = age[i];
+    if (!(a > 0)) continue;
+    hist[Math.min(120, Math.floor(a))] += 1;
+  }
+  return hist;
+}
+
+/** The share of the people in an age histogram who were alive `span` years ago. */
+export function aliveShareFrom(hist: Float64Array, span: number): number {
+  let total = 0, alive = 0;
+  for (let a = 0; a < hist.length; a++) {
+    total += hist[a];
+    if (a >= span) alive += hist[a];
+  }
+  return total > 0 ? alive / total : 0;
+}
+
 export function livingShare(eco: Economy, eventYear: number): number {
   const s = seam(eco);
   const age = s.k.w.age;
@@ -160,12 +187,13 @@ export function politicsYear(eco: Economy, state: PoliticsState, opts: { taxRate
   };
   // the record: what was done to whom, still remembered. A riot in living memory costs a crown standing even after
   // the harvest comes back, which is the whole point of a record that outlives the year.
+  const ageHist = ageHistogram(eco);
   let riotMemory = 0;
   for (const e of state.record) {
     if (e.kind !== 'riot') continue;
     const age = s.k.year - e.year;
     if (age < 0) continue;
-    riotMemory += e.weight * Math.pow(0.5, age / POLITICS.memory_halflife) * livingShare(eco, e.year);
+    riotMemory += e.weight * Math.pow(0.5, age / POLITICS.memory_halflife) * aliveShareFrom(ageHist, age);
   }
   riotMemory = Math.min(1, riotMemory);
   // legitimacy follows the people's opinion, corrected by whether the crown kept its own law, by what a war cost,

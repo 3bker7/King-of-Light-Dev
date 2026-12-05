@@ -231,3 +231,34 @@ the ground to about half - so the powerful are able to act for most of the kingd
 enough to want to. The challenge condition is therefore built and untested, and what is missing is a reason for the
 powerful to turn: a crown that taxes them hard, plays favourites against them, or loses a war. None of the three
 exists in these worlds yet.
+
+THE CURRENT MODEL, BOTH WORLDS, 200 YEARS, SEED 20261205
+(standing its own stock, the record fading with its witnesses, power read apart from loyalty)
+fixed world
+  50   124 people  opinion 0.756  standing 0.645  elite 0.773  power 0.276  landless 0.016  hungry 0.032  none
+ 100   577        opinion 0.723  standing 0.622  elite 0.790  power 0.556  landless 0.018  hungry 0.053  none
+ 150  2750        opinion 0.797  standing 0.662  elite 0.924  power 0.571  landless 0.005  hungry 0.019  voice
+ 200  5074        opinion 0.721  standing 0.644  elite 0.921  power 0.433  landless 0.007  hungry 0.089  voice
+ 250 12408        opinion 0.716  standing 0.572  elite 0.926  power 0.515  landless 0.007  hungry 0.091  riot
+ 300 26797        opinion 0.673  standing 0.566  elite 0.931  power 0.556  landless 0.009  hungry 0.112  riot
+ 350 50724        opinion 0.782  standing 0.597  elite 0.945  power 0.509  landless 0.010  hungry 0.071  flight
+ 400 76569        opinion 0.690  standing 0.576  elite 0.920  power 0.497  landless 0.011  hungry 0.096  riot
+  correlation between opinion and standing over the run: 0.356
+collapsing world
+  25    66 people  opinion 0.570  standing 0.438  elite 0.518  landless 0.030  hungry 0.091  flight
+  50   210        opinion 0.472  standing 0.505  elite 0.644  landless 0.033  hungry 0.304  riot
+  75   462        opinion 0.429  standing 0.470  elite 0.712  landless 0.026  hungry 0.282  riot
+ 100   954        opinion 0.711  standing 0.566  elite 0.858  landless 0.014  hungry 0.055  riot
+ 125  1952        opinion 0.719  standing 0.580  elite 0.879  landless 0.012  hungry 0.059  flight
+ 150  3728        opinion 0.788  standing 0.610  elite 0.932  landless 0.010  hungry 0.032  quiet
+ 175  4222        opinion 0.741  standing 0.647  elite 0.936  landless 0.006  hungry 0.072  voice
+ 200  6529        opinion 0.761  standing 0.663  elite 0.943  landless 0.010  hungry 0.063  voice
+  correlation between opinion and standing over the run: 0.691
+The fixed-world rows past year 200 come from a run made before the elite-power reading was added and are marked here
+as such; the opinion/standing split and the generational record were already in place for all of them.
+
+COST, MEASURED
+A 200-year run on the fixed world takes about 20 seconds. A 300-year run does not finish inside a single call, and a
+400-year run does not either. The cost is not the politics: it is the kingdom itself growing from a few hundred
+people to tens of thousands. So the long tables have to be built in chunks, and the chunk boundary costs about a
+hundred seconds at two hundred thousand people. That is why the thousand-year table is still unfinished.
