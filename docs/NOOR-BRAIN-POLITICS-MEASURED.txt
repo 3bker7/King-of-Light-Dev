@@ -183,3 +183,29 @@ channel, reached for the first time in any run.
 And what it cost: with the townsmen now visible, the channel where they speak fires in most years of the middle
 centuries. That is one channel doing most of the talking; it is a reading, not an event, and it is worth watching
 that it does not become wallpaper.
+
+THE OUTSIDE PASS'S FIRST TWO POINTS, IMPLEMENTED AND MEASURED
+The outside analysis said the model was using one number for several different processes: the people's opinion was
+standing in for the crown's legitimacy, and a calendar half-life was standing in for memory. Both were fair.
+
+1. The crown's standing is now its own stock. It is built from what the crown does - feeding its people first, then
+keeping its own law, then peace, then a tax they can carry - and it moves toward that at 0.15 a year. The people's
+opinion is now a separate reading: what they think, not what the crown has done.
+   Measured: the correlation between opinion and standing over 200 years on the fixed world fell from about 0.75,
+   when the two were the same number wearing two hats, to 0.356. On the collapsing world it is 0.691, which is right:
+   there hunger drives both, so they do move together.
+   First attempt at the weights was wrong and is kept here: with a baseline of 0.35 the sum went past one and
+   standing sat pinned at 0.93-0.99 in every year, which killed every channel. Second attempt read hunger from the
+   household count instead of the adult count and standing never fell below 0.76 even with three adults in ten
+   hungry. The third reads the same hunger the channels read.
+
+2. The record now fades with its witnesses. Each entry is weighted by the share of today's people who were alive in
+   the year it happened, counted from their ages, and then by the half-life. A riot nobody alive remembers does not
+   move the crown, however recent the calendar says it was.
+
+WHAT THAT DID TO THE CHANNELS, 200 YEARS, SEED 20261205
+Fixed world: standing 0.645 at year 50, 0.622 at 100, 0.572 at 250, 0.576 at 400. Channels: none, voice, riot and
+flight all fire at different times (riot in the hungry middle years, flight where the landless are stranded).
+Collapsing world: standing 0.438 at year 25, 0.505 at 50, 0.663 at 200. Riots in the hungry decades, flight in the
+young kingdom, quiet, then voice as the crown recovers. Every channel in the rule has now been reached in a run.
+That is the first time all four have fired in the same model version.

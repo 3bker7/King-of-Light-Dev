@@ -57,7 +57,7 @@ interface Hh {
 }
 interface Seam {
   k: {
-    year: number; w: { n: number; p_food: number; treasury: number };
+    year: number; w: { n: number; p_food: number; treasury: number; age?: Float64Array };
     cur: Record<string, unknown>; cfg: { adult_age: number };
   };
 }
@@ -68,6 +68,25 @@ const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
 export interface PoliticsState { legitimacy: number; elite: number; record: PoliticalEvent[] }
 
 export function newPoliticsState(): PoliticsState { return { legitimacy: 0.55, elite: 0.60, record: [] }; }
+
+/**
+ * The share of today's people who were alive in a given year. An event only moves the people who lived through it;
+ * the outside pass was right that a calendar half-life assumes a memory that outlives its witnesses. This is the
+ * generational half of the record: the living are counted from their ages, and the dead do not carry a grudge.
+ */
+export function livingShare(eco: Economy, eventYear: number): number {
+  const s = seam(eco);
+  const age = s.k.w.age;
+  if (!age || !age.length) return 1;
+  const span = Math.max(0, s.k.year - eventYear);
+  let alive = 0, total = 0;
+  for (let i = 0; i < age.length; i++) {
+    if (!(age[i] > 0)) continue;
+    total++;
+    if (age[i] >= span) alive++;
+  }
+  return total > 0 ? alive / total : 0;
+}
 
 /** What the kingdom still remembers of one kind of event: each entry fading by half every half-life years. */
 export function remember(record: PoliticalEvent[], year: number, kind: string, halfLife: number = POLITICS.memory_halflife): number {
@@ -136,11 +155,32 @@ export function politicsYear(eco: Economy, state: PoliticsState, opts: { taxRate
   };
   // the record: what was done to whom, still remembered. A riot in living memory costs a crown standing even after
   // the harvest comes back, which is the whole point of a record that outlives the year.
-  const riotMemory = Math.min(1, remember(state.record, s.k.year, 'riot'));
+  let riotMemory = 0;
+  for (const e of state.record) {
+    if (e.kind !== 'riot') continue;
+    const age = s.k.year - e.year;
+    if (age < 0) continue;
+    riotMemory += e.weight * Math.pow(0.5, age / POLITICS.memory_halflife) * livingShare(eco, e.year);
+  }
+  riotMemory = Math.min(1, riotMemory);
   // legitimacy follows the people's opinion, corrected by whether the crown kept its own law, by what a war cost,
   // and by what the people still remember
-  const legitimacy = clamp01(state.legitimacy + POLITICS.legitimacy_pull * (opinion - state.legitimacy)
-    - POLITICS.legitimacy_favour * favour - POLITICS.legitimacy_war * war
+  // The crown's standing is its own stock, built from what the crown does rather than from how the people feel this
+  // year. The outside pass named this: opinion and legitimacy were the same number wearing two hats. They are now two
+  // readings - what the people think, and what the crown has done - and the standing moves toward the second slowly.
+  // fed is read from the same hunger the channels read - the share of ADULTS below their need - not from the
+  // household count, which is a different measure and read far lower: with the household count the crown's standing
+  // never fell below 0.76 even in a year when three adults in ten went hungry.
+  const fed = 1 - Math.min(1, share(hungryAdults) / 0.10);
+  const lawful = 1 - Math.min(1, favour);
+  const peaceful = 1 - Math.min(1, war);
+  const lightTax = 1 - Math.min(1, taxRate / 0.30);
+  // what a crown is judged on, weighted by what a pre-modern crown is actually for: feeding its people first, then
+  // keeping its own law, then peace, then a tax they can carry. Authored weights, and the first set of them was wrong:
+  // with a baseline of 0.35 the sum went past one and standing sat pinned near 1.00 in every year, which killed the
+  // channels. Without the baseline the same world reads 0.96 when fed and 0.51 when a quarter of adults are hungry.
+  const conduct = clamp01(0.45 * fed + 0.20 * lawful + 0.15 * peaceful + 0.20 * lightTax);
+  const legitimacy = clamp01(state.legitimacy + POLITICS.legitimacy_pull * (conduct - state.legitimacy)
     - POLITICS.legitimacy_memory * riotMemory);
   // elite loyalty: the powerful like a crown that lets them keep what they earn, and dislike one that plays favourites
   // the powerful like a crown that lets them keep what they earn, dislike one that taxes them hard or plays
