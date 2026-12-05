@@ -218,9 +218,10 @@ export function politicsFromTape(row: TapeYear, state: PoliticsState):
     - POLITICS.opinion_hunger * hungry - POLITICS.opinion_tax * row.taxRate * 6
     - POLITICS.opinion_favour * row.favour * (row.ratio > 1.2 ? 1 : 0) - POLITICS.opinion_war * row.war);
   const opinion = score;
-  // the currents, as far as a yearly total can say: the hungry first, then town dwellers, then the rest on the land
-  const townsmen = Math.max(0, Math.min(urban, 1 - hungry));
-  const landed = Math.max(0, 1 - hungry - townsmen);
+  // the currents, as far as a yearly total can say: town dwellers, then the rest on the land, and hunger counted on
+  // its own because it is a state and not a position (the household path was corrected the same way)
+  const townsmen = clamp01(urban);
+  const landed = clamp01(1 - townsmen);
   const currents: Record<Current, number> = { landed, townsmen, landless: 0, hungry };
   const riotMemory = Math.min(1, remember(state.record, row.year, 'riot'));
   const legitimacy = clamp01(state.legitimacy + POLITICS.legitimacy_pull * (opinion - state.legitimacy)
