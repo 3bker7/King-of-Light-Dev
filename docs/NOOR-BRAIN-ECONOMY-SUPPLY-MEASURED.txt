@@ -256,3 +256,19 @@ Three worlds at year 1000, for comparison, all the same seed and the same settin
 
 That is the trade in one line: the fixed world holds about a third of the people the stopped world did, and it holds them
 without a lie in the price and without eating its ground.
+
+== the fixed world wired into the model the game runs
+The two rules are now a seam the model itself uses: a live kingdom advances one year at a time with the price answering the
+shortage, the worked fallow putting strength back, and the ground not broken past what it can carry. The tape the firms
+read and the advice sheet the king gets come out of that same run, unchanged in shape, so nothing else had to be rewritten.
+
+A proof run, end to end, on a fresh kingdom for a hundred and fifty years:
+- 2,422 people at year 150, the kingdom fed, food price 0.58 and free to move, nobody under a basket;
+- the ground reading the sheet now carries: fertility 1.000, a cropped share of 0.012 against the 0.40 the practice can
+  carry, so 1,673 acres farmed of the 56,000 the ground can hold;
+- the firms: 36 founded, 3 alive at the end, 33 closed out of patience and none insolvent, the capital ceiling binding in
+  113 of 150 years and taking 8,817.
+
+What that shows: on the fixed world a young kingdom is fed, its ground is untouched because it has barely begun to farm,
+and the one pressure the sheet still names is the capital ceiling - which is the next rule to replace, and the competition
+rule that replaces it is already built and measured.
