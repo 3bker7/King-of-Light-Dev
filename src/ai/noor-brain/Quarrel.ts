@@ -57,6 +57,8 @@ export interface QuarrelResult {
   /** how hard each of them held out, 0..1, for the record */
   holdA: number;
   holdB: number;
+  /** whether there were witnesses, which is what lets anyone else ever hear of it */
+  public: boolean;
 }
 
 /**
@@ -133,7 +135,7 @@ export function quarrel(A: Claimant, B: Claimant, stake: Stake, book: Book, mont
   };
   if (winner === 'a') lose('b');
   else if (winner === 'b') lose('a');
-  return { a, b, winner, why, eventsA, eventsB, holdA, holdB };
+  return { a, b, winner, why, eventsA, eventsB, holdA, holdB, public: stake.public };
 }
 
 /**
