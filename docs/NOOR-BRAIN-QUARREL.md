@@ -36,6 +36,16 @@ stake, two claims, one outcome, and what each carries away from it.
 - No gold moves anywhere: the model says who holds the right to the stake, and the game moves the money through its own transfer, which is
   the owner's law.
 
+## What a quarrel leaves behind
+
+`settle(book, A, B, result)` applies each man's events to his dispositions and writes every change into the book of what moved him, so
+the quarrel is read off what the men are, and what it costs them changes what they are, which is what the next quarrel is read off.
+
+Measured: a man of standing 0.05 and 20 gold loses twelve public quarrels in a row to a man of standing 0.95 and 900 gold. His anger
+goes from 0.313 to 0.553, and every one of the twelve changes is written down with its cause. His pride does not move, because he never
+begged for mercy in those twelve, so nothing in the table touched it. That is the loop working, and also its limit: only what the table
+names has an effect.
+
 ## Two mistakes measured on the way, kept as warnings
 
 1. **The strong man gave the field away.** With the stake's own value used as the gain of agreeing, the man with standing and means
@@ -68,3 +78,4 @@ stake, two claims, one outcome, and what each carries away from it.
 | `claimantOf(m, seed, month)` | one man as a claimant | stack-only: no live caller |
 | `holdOf(claimant, other, worth)` | how hard he holds out | stack-only: no live caller |
 | `quarrel(A, B, stake, book, month, seed)` | the whole exchange and what each carries away | stack-only: no live caller |
+| `settle(book, A, B, result)` | applies what it cost them and writes every change down | stack-only: no live caller |

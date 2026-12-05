@@ -16,7 +16,7 @@
  *  - every cause has an effect: every outcome writes down what each man carries away from it, even when that is nothing.
  */
 import type { Mind, Topic } from './Dialogue';
-import { dispositionsOf, decideWithSelf, fitOf, agendaOf, dreamOf, hopesOf, pullFromHopes, type Dispositions, type SelfAct, type Situation, type TraitEvent } from './Self';
+import { dispositionsOf, decideWithSelf, agendaOf, dreamOf, hopesOf, pullFromHopes, throughEventsInto, type Dispositions, type SelfAct, type Situation, type TraitEvent, type TraitBook } from './Self';
 import type { Book, Episode } from './Memory';
 
 /** The thing both of them want. `public` means there are witnesses, which is what turns a loss into a humiliation. */
@@ -134,4 +134,18 @@ export function quarrel(A: Claimant, B: Claimant, stake: Stake, book: Book, mont
   if (winner === 'a') lose('b');
   else if (winner === 'b') lose('a');
   return { a, b, winner, why, eventsA, eventsB, holdA, holdB };
+}
+
+/**
+ * What the quarrel leaves behind in the two men. The events each of them carries away are applied to his dispositions and written into
+ * the book of what moved him, so a man who is humiliated in public is not the same man at the next quarrel. The caller settles once: the
+ * same result settled twice would double a man's change.
+ *
+ * This is where the loop closes: the quarrel is read off what the men are, and what it costs them changes what they are, which is what
+ * the next quarrel is read off.
+ */
+export function settle(book: TraitBook, A: Claimant, B: Claimant, result: QuarrelResult): { A: Claimant; B: Claimant; changes: number } {
+  const a = throughEventsInto(book, A.d, result.eventsA);
+  const b = throughEventsInto(book, B.d, result.eventsB);
+  return { A: { ...A, d: a.d }, B: { ...B, d: b.d }, changes: a.changes.length + b.changes.length };
 }

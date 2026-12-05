@@ -2,7 +2,8 @@
 // Run: npx tsx tests/noor-brain-quarrel-test.ts
 import { newMind, type Mind } from '../src/ai/noor-brain/Dialogue';
 import { newBook, recordDeed } from '../src/ai/noor-brain/Memory';
-import { claimantOf, quarrel, holdOf, MEANING, type Stake } from '../src/ai/noor-brain/Quarrel';
+import { claimantOf, quarrel, holdOf, settle, MEANING, type Stake } from '../src/ai/noor-brain/Quarrel';
+import { newTraitBook, changesOf } from '../src/ai/noor-brain/Self';
 
 let pass = 0, fail = 0;
 const check = (name: string, ok: boolean, detail = '') => { ok ? pass++ : fail++; console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ' [' + detail + ']' : ''}`); };
@@ -82,6 +83,25 @@ check('no gold moves in a quarrel: this layer says who holds the right, the game
   check('holding, delaying and yielding all turn up in a thousand quarrels', ['refuse', 'ask', 'plead'].every((k) => (acts[k] ?? 0) > 0), Object.keys(acts).join(','));
   check('giving the thing away freely almost never happens in a quarrel, which is what a quarrel is', (acts.agree ?? 0) / 2000 < 0.02, `${acts.agree ?? 0} of 2000 decisions`);
   check('and the thing is sometimes left open rather than always taken', (outcomes.none ?? 0) > 0, JSON.stringify(outcomes));
+}
+
+// what a quarrel leaves behind, and whether it changes the next one
+{
+  const book2 = newTraitBook();
+  const deeds = newBook();
+  let A = claimantOf({ ...newMind(41, SEED), standing: 0.05, wealth: 20 }, SEED, MONTH);
+  const B = claimantOf({ ...newMind(42, SEED), standing: 0.95, wealth: 900 }, SEED, MONTH);
+  const before = { ...A.d };
+  let totalChanges = 0, humiliations = 0;
+  for (let i = 0; i < 12; i++) {
+    const out = quarrel(A, B, { what: 'land', worth: 400, public: true }, deeds, MONTH + i, SEED + i);
+    humiliations += out.eventsA.filter((e) => e.kind === 'humiliated').length;
+    const s2 = settle(book2, A, B, out);
+    A = s2.A; totalChanges += s2.changes;
+  }
+  console.log(`after 12 public quarrels lost: pride ${before.pride.toFixed(3)} -> ${A.d.pride.toFixed(3)}, anger ${before.anger.toFixed(3)} -> ${A.d.anger.toFixed(3)}, ${humiliations} humiliations, ${totalChanges} written changes, ${changesOf(book2, 'pride').length} of them pride`);
+  check('a man who keeps losing in public is not the same man afterwards', JSON.stringify(A.d) !== JSON.stringify(before), `pride ${before.pride.toFixed(3)} -> ${A.d.pride.toFixed(3)}`);
+  check('and every change is written into the book with its cause', book2.entries.length === totalChanges && book2.entries.every((c) => c.reason.length > 0));
 }
 
 console.log(`\nRESULT: ${pass} passed, ${fail} failed`);
