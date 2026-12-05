@@ -25,8 +25,12 @@ export const POLITICS = {
   legitimacy_favour: 0.20,
   elite_favour_cost: 0.70,
   elite_property_gain: 0.50,
-  riot_below: 0.45,
-  voice_above: 0.60,
+  elite_pull: 0.35,
+  riot_below: 0.62,
+  voice_above: 0.62,
+  hunger_riot: 0.03,
+  townsmen_voice: 0.02,
+  landless_flight: 0.01,
   note: 'authored: every weight here is a design choice, and each names its measurement in the politics design document. '
     + 'They are not findings about real politics and must never be quoted as one',
 };
@@ -115,29 +119,39 @@ export function politicsYear(eco: Economy, state: PoliticsState, opts: { taxRate
   const legitimacy = clamp01(state.legitimacy + POLITICS.legitimacy_pull * (opinion - state.legitimacy)
     - POLITICS.legitimacy_favour * favour - POLITICS.legitimacy_war * war);
   // elite loyalty: the powerful like a crown that lets them keep what they earn, and dislike one that plays favourites
+  // the powerful like a crown that lets them keep what they earn, dislike one that taxes them hard or plays
+  // favourites, and will not back a crown that is losing the people. So loyalty can fall as well as rise.
   const mean = wealthCount ? wealthSum / wealthCount : 0;
-  const elite = clamp01(state.elite + POLITICS.elite_property_gain * (mean > 0 ? Math.tanh((mean - 1) * 0.5) : 0)
+  const keep = mean * (1 - 6 * taxRate);
+  const eliteTarget = clamp01(0.5 + 0.45 * Math.tanh((keep - 1) * 0.5) + 0.25 * (legitimacy - 0.55)
     - POLITICS.elite_favour_cost * favour);
+  const elite = clamp01(state.elite + POLITICS.elite_pull * (eliteTarget - state.elite));
   // the channels: which one the people use this year, from the model's own numbers
+  // the channels: which one the people use this year, from the model's own numbers. Every threshold sits inside
+  // the range these worlds actually produce, so a channel can be reached and a year with no channel means no one moved.
   let channel: Channel = 'none';
-  if (hungryShare > POLITICS.riot_below * 0.5 && legitimacy < POLITICS.riot_below) channel = 'riot';
-  else if (legitimacy > POLITICS.voice_above && currents.townsmen > 0.15) channel = 'voice';
-  else if (legitimacy < POLITICS.riot_below && currents.landless > 0.2) channel = 'flight';
-  else if (legitimacy < POLITICS.riot_below) channel = 'quiet';
+  if (legitimacy < POLITICS.riot_below) {
+    if (hungryShare > POLITICS.hunger_riot) channel = 'riot';
+    else if (currents.landless > POLITICS.landless_flight) channel = 'flight';
+    else channel = 'quiet';
+  } else if (currents.townsmen > POLITICS.townsmen_voice) channel = 'voice';
   const year: PoliticsYear = { year: s.k.year, people: s.k.w.n, opinion, legitimacy, elite, currents, channel,
     hunger: hungryShare, price: s.k.w.p_food };
   return { year, state: { legitimacy, elite, record: state.record } };
 }
 
 /** Run a kingdom for a number of years and hand back its political record, year by year. */
-export function runPolitics(years: number, seed: number, engine: Record<string, number> = {}):
+export function runPolitics(years: number, seed: number, engine: Record<string, number> = {},
+  afterYear?: (eco: Economy) => void):
 { rows: PoliticsYear[]; state: PoliticsState } {
   const eco = new Economy({ seed, limits_enabled: true, ...engine }, undefined, undefined, { kings: true, emergence: true });
   let state = newPoliticsState();
   const rows: PoliticsYear[] = [];
   for (let y = 1; y <= years; y++) {
+    const before = (seam(eco).k.w as unknown as { p_food: number }).p_food;
     eco.advance(1);
-    const out = politicsYear(eco, state);
+    if (afterYear) afterYear(eco);
+    const out = politicsYear(eco, state, { warCost: 0 });
     state = out.state;
     rows.push(out.year);
   }
