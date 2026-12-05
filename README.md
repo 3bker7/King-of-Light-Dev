@@ -1,7 +1,7 @@
 # King of Light - the model
 
 This repository holds the AI model for King of Light and nothing else: the model itself, the documents that explain it, the tests that
-check it, and the tables it reads. The game, the corpora and everything else stay in the main repository.
+check it, and the tables it reads.
 
 ## What is here
 
@@ -11,6 +11,8 @@ check it, and the tables it reads. The game, the corpora and everything else sta
 - `src/ai/noor-brain/parked/` - work that was built and measured and did not beat what is shipped. Kept for later, wired to nothing.
 - `docs/NOOR-BRAIN-*.md` - one document per layer: what it does, what was measured, what is a design choice and not a measured result.
 - `tests/noor-brain-*.ts` - the checks. Each one prints pass or fail per claim; run any of them with `npx tsx <file>`.
+- `tmp/` - the one-off measurement scripts that produced the numbers in the documents. Not part of the model; kept so a number can be
+  checked by running the thing that made it.
 
 ## How the work is done
 
