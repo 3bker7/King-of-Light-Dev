@@ -178,3 +178,34 @@ impossible at any population the kingdom reaches - 20,000 acres of 140,000 is th
 either a ground that recovers faster under a named practice (manure, rotation, a second field let to animals) or a
 kingdom that stops growing at 20,000 acres' worth of people. Both are mechanism changes with a number in them, and the
 number has to be named and measured rather than tuned until the curve looks right.
+
+== a named practice that puts strength back into rested ground, and what it costs
+The ground as it stands recovers 0.005 for every share left alone. A worked fallow - ground rested and manured or put to
+animals rather than left to itself - is modelled as recovering more, and the amount is the whole question. The rule rests
+ground while it is weak (EconomyFallow) and credits the practice's recovery to exactly the share that was rested
+(EconomySoilPractice). Nothing is created; the rested ground simply comes back stronger because someone worked at it.
+
+Three strengths of the practice, same kingdom, same price rule, measured to year 600:
+recovery per rested share, year, people, fertility, share of the arable cropped, price of food, food sold
+0.010 500 105336 0.962 0.39 0.51 18471
+0.010 550 149210 0.616 0.55 0.59 24589
+0.010 600 261408 0.052 0.82 13.93 11609
+0.015 500 102967 1.000 0.39 0.51 18123
+0.015 550 141973 0.788 0.56 0.54 24330
+0.015 600 185225 0.292 0.64 0.80 28375
+0.020 500 114270 1.000 0.45 0.50 19347
+0.020 550 141981 0.882 0.57 0.52 24232
+0.020 600 172598 0.459 0.69 0.64 28084
+
+Read plainly: every strength of the practice delays or prevents the fall, and the stronger the practice the fewer people
+the kingdom holds, because rested ground feeds fewer this year. At 0.010 the kingdom reaches 261,408 people and then heads
+straight back into the same fall - fertility at its floor, price 13.93 and rising, the amount sold halving. At 0.015 it
+stands at 185,225 with fertility draining. At 0.020 it stands at 172,598 with fertility draining more slowly.
+
+The arithmetic that decides it, and it is not a matter of taste: ground holds its strength at a cropped share only if the
+recovery reaches 0.03 times the share cropped divided by the share left alone. At the 39 per cent the kingdom crops in
+year 500 that is 0.019; at 56 per cent it is 0.038; at 64 per cent it is 0.053; at 82 per cent it is 0.137. The kingdom
+keeps expanding its fields, so the recovery it needs keeps rising, and no fixed practice can catch a share that never
+stops growing. The practice is necessary and it is not sufficient: the second half of the fix has to be that the kingdom
+stops expanding its fields past what the ground can carry, which means the ground's limit has to reach the household's
+decision, not just the harvest.
