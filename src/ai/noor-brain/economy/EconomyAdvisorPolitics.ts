@@ -67,7 +67,21 @@ export function politicsAdvice(eco: Economy, polit: PoliticsYear, state: Politic
       cost: 'men and grain, and the game counts the dead, not the model' });
   }
 
-  const headline = raiders.length ? 'A neighbour is on the march and the crown must answer.'
+  if (polit.challenge) {
+    pressures.push({ what: 'the powerful against the crown', value: polit.elitePower,
+      reading: `the largest tenth of households hold ${(polit.elitePower * 100).toFixed(0)} per cent of the ground and their loyalty is ${polit.elite.toFixed(2)}, which is a conspiracy and not a mood` });
+    const gold = Math.max(0, s.k.w.treasury) * 0.25;
+    options.push({ what: 'buy the powerful back', why: 'their loyalty fell because the crown taxed them; gold and a share of the ground are what they want',
+      cost: `a quarter of the treasury, ${gold.toFixed(0)} of ${s.k.w.treasury.toFixed(0)}, and the crown is weaker for it` });
+    options.push({ what: 'break them', why: 'a conspiracy answered by force ends, and the ground it held comes back to the crown',
+      cost: 'men, and the game counts the dead; a failed answer leaves them stronger and angrier' });
+    options.push({ what: 'set one against the others', why: 'powerful men who distrust each other do not act together',
+      cost: 'favour shown to one house is a grievance to the rest, and favour is what lowered their loyalty to begin with' });
+    options.push({ what: 'concede and rule through them', why: 'a crown that cannot beat its magnates can still reign over them',
+      cost: 'the crown keeps its name and loses the power to tax them' });
+  }
+  const headline = polit.challenge ? 'The powerful have turned against the crown and are strong enough to act.'
+    : raiders.length ? 'A neighbour is on the march and the crown must answer.'
     : polit.channel === 'riot' ? 'The people are rioting: they are hungry and the crown has lost their belief.'
       : polit.channel === 'quiet' ? 'The people are hungry and grumbling, and the crown is not believed enough to be asked.'
         : polit.channel === 'voice' ? 'The townsmen are speaking to the crown rather than acting against it.'

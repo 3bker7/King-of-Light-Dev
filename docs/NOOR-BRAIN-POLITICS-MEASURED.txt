@@ -282,3 +282,20 @@ crown needs an answer to it (buy them, break them, or lose the throne) before th
 twenty per cent collapses almost to nothing within fifty years, which is a runaway on the same pattern as the first
 record: the tax is applied to the powerful's keep every year with no floor, so their loyalty has nothing to come
 back to while the tax stands.
+
+THE CROWN'S ANSWER TO A CHALLENGE - IN THE SHEET, NOT IN THE MODEL
+When the powerful have turned, the sheet says so and offers the four answers a crown actually has. A real sheet, from
+a crown taxing twenty per cent, year 74 of the fixed world:
+  headline: The powerful have turned against the crown and are strong enough to act.
+  pressure: the powerful against the crown = 0.512 - the largest tenth of households hold 51 per cent of the ground
+            and their loyalty is 0.19, which is a conspiracy and not a mood
+  options: buy the powerful back [a quarter of the treasury]; break them [men, and the game counts the dead];
+           set one against the others [favour shown to one house is a grievance to the rest]; concede and rule
+           through them [the crown keeps its name and loses the power to tax them]
+Nothing here decides anything: the model reports that a conspiracy exists and what each answer would cost, and the
+king is the player.
+Defect found while reading it: with a treasury of three gold, "a quarter of the treasury" reads as "1 of 3", which is
+honest arithmetic and a silly sentence. An option whose cost is trivial should not be offered as if it were a choice;
+the same defect appears in the tribute option and both need a floor.
+Not done: no answer actually resolves the challenge. Buy, break, divide and concede are words in a sheet until
+something in the model changes when the player picks one.
