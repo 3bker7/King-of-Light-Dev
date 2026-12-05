@@ -1,7 +1,8 @@
 > **STATUS, later in the same day: three of the six owner decisions recorded below have since been built.** The port
 > now has two declared modes. *Parity* is what this document measures - the layer's prices, the layer's direct purse
 > writes, the layer's own killing - and every number here still stands. *Live* is what the game runs: the model's
-> prices, one door for every coin with a ledger, the game's own id on every man, and the game's deaths. So decisions 3
+> prices, one door for every coin with a ledger, the game's own id on every man, and the game's deaths (live mode never
+> kills; the layer's mortality stays here, in parity, where the comparison needs it). So decisions 3
 > (one price system), 4 (one man, one id) and 5 (all money through the game's one transfer) are no longer open: see
 > `NOOR-BRAIN-ECONOMY-MODES.md`. The port's agreement window with the layer (about ninety years, then last-bit drift in
 > `exp` and `pow`) is unchanged.

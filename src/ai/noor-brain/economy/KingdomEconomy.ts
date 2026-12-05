@@ -102,6 +102,12 @@ export class Kingdom {
   cash_from_outside = 0;
   /** what settlePeople made of the people it was handed, when the kingdom started from them */
   settlement: Settlement | null = null;
+  /**
+   * Who kills. `layer` is the reference's own mortality, and parity runs it because the comparison against the layer
+   * needs it. `game` is live mode: nobody dies inside the economy, the game reports its deaths and the economy takes
+   * each one as a removal with the man's purse settled through the transfer. One model, owned by the game.
+   */
+  mortality: 'layer' | 'game' = 'layer';
 
   constructor(cfg?: EconomyConfig, initial?: Household[], live?: GoldLedger, people?: StartingPerson[]) {
     this.cfg = cfg ?? makeConfig();
@@ -869,7 +875,7 @@ export class Kingdom {
     for (let i = 0; i < n; i++) {
       const cost = sick[i] ? c.illness_cost * basket : 0;
       const pay = Math.min(cost, Math.max(w.cash[i], 0));
-      w.pay(i, -pay, 'illness', 'world');
+      w.pay(i, -pay, 'illness', 'world', undefined, 'healers');
       w.l_shock[i] -= pay;
       paidSum += pay;
       w.health[i] = clip(w.health[i] - (sick[i] ? c.illness_health_loss : 0) - (cost > pay ? 0.08 : 0), 0.05, 1.0);
@@ -920,8 +926,15 @@ export class Kingdom {
     }
     const dead = new Uint8Array(n);
     let deadCount = 0;
-    for (let i = 0; i < n; i++) {
-      if (this.rng.nextDouble() < clip(q[i], 0, 0.9)) { dead[i] = 1; deadCount++; }
+    if (this.mortality === 'layer') {
+      for (let i = 0; i < n; i++) {
+        if (this.rng.nextDouble() < clip(q[i], 0, 0.9)) { dead[i] = 1; deadCount++; }
+      }
+    } else {
+      // live: the game owns death. Nobody dies here, and no draw is made, so a live run's random stream is NOT the
+      // layer's: one draw per person per year is missing on purpose. That is the price of one death model, and it is
+      // paid only in live mode. Parity stays exact.
+      this.cur.deaths_from_layer = 0;
     }
     if (deadCount) {
       const aliveAfter = new Float64Array(m);
@@ -1040,6 +1053,46 @@ export class Kingdom {
       w.age[i] = w.age[i] + 1.0;
       w.health[i] = clip(w.health[i] + 0.02 * (w.health[i] < 1 ? 1 : 0), 0.05, 1.0);
     }
+  }
+
+  /**
+   * THE GAME'S DEATH, TAKEN AS FACT. The game says this man is gone; the economy removes him and settles his purse
+   * through the same door every other coin goes through: to an heir if his household still has an adult, otherwise to
+   * the crown. His workshop passes to that heir, or is wound up if there is nobody.
+   *
+   * Called between years, never inside one: removing a man mid-year would change arithmetic the game has already been
+   * told about. Returns what was settled, so the game can show it.
+   */
+  kill(manId: number): { removed: boolean; manId: number; purse: number; to: 'heirs' | 'crown' | 'none'; heir: number } {
+    const c = this.cfg, w = this.w, n = w.n;
+    let i = -1;
+    for (let k = 0; k < n; k++) if (w.man[k] === manId) { i = k; break; }
+    if (i < 0) return { removed: false, manId, purse: 0, to: 'none', heir: -1 };
+    let heir = -1, bestAge = -1;
+    for (let k = 0; k < n; k++) {
+      if (k === i || w.hh[k] !== w.hh[i] || w.age[k] < c.adult_age) continue;
+      if (w.age[k] > bestAge) { bestAge = w.age[k]; heir = k; }
+    }
+    const purse = w.cash[i];
+    let to: 'heirs' | 'crown' | 'none' = 'none';
+    if (purse !== 0) {
+      if (heir >= 0) {
+        // both sides through the door: the dead man's purse leaves him and arrives with his heir, and the two entries
+        // net to nothing, which is what the yearly balance check wants to see
+        w.pay(i, -purse, 'inheritance', 'other_man', heir);
+        w.pay(heir, purse, 'inheritance', 'other_man', i);
+        to = 'heirs';
+      } else {
+        w.pay(i, -purse, 'estate', 'crown');
+        w.treasury += purse; // the crown's purse is one account, not a man's, exactly as the layer's estate rule has it
+        to = 'crown';
+      }
+    }
+    for (let fi = 0; fi < w.fn; fi++) if (w.f_owner[fi] === i) w.f_owner[fi] = heir >= 0 ? heir : -1;
+    const keep = new Uint8Array(n).fill(1);
+    keep[i] = 0;
+    w.compact(keep);
+    return { removed: true, manId, purse, to, heir };
   }
 
   /**

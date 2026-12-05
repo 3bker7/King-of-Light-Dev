@@ -22,9 +22,11 @@ const hist = (e: Economy) => JSON.stringify(e.fullHistory());
   check('parity mode still reproduces the layer for forty years, after every purse write moved to one door', popOk, `${parity.population} people`);
   check('parity mode declares itself, and keeps no ledger and no movements', parity.mode === 'parity' && parity.movements().length === 0 && parity.status().movements === 0);
 
-  const live = new Economy({ seed: 7 }, undefined, undefined, { mode: 'live' });
+  // mortality held equal to the layer's on purpose: the one thing under test here is whether the door and the ledger
+  // move a number. Live mode's own mortality is the game's and is tested in section 6.
+  const live = new Economy({ seed: 7 }, undefined, undefined, { mode: 'live', mortality: 'layer' });
   live.advance(40);
-  check('live mode with no model prices produces the layer history exactly, so the door and the ledger change no arithmetic', hist(live) === hist(parity), `${live.movements().length} movements waiting to be applied`);
+  check('live mode with no model prices and the same mortality produces the layer history exactly, so the door and the ledger change no arithmetic', hist(live) === hist(parity), `${live.movements().length} movements waiting to be applied`);
   const r = live.priceReport();
   check('and the price report names every field the model did not give, rather than inventing one', r.missing.length === 5 && r.mapped.length === 0, `missing: ${r.missing.join(', ')}`);
 }
@@ -121,4 +123,57 @@ const hist = (e: Economy) => JSON.stringify(e.fullHistory());
   const pr = priceReport({ food: 1, land: 2, wageTown: 3, wageFarm: 4, essentials: 5 });
   check('a full set of model prices is reported as fully mapped', pr.mapped.length === 5 && pr.missing.length === 0);
 }
+
+// ---- 6. death belongs to the game, and money that leaves goes towards a name
+{
+  const live = new Economy({ seed: 7 }, undefined, undefined, { mode: 'live' });
+  let fell = false, prev = live.population;
+  for (let y = 0; y < 30; y++) { live.advance(1); if (live.population < prev) fell = true; prev = live.population; }
+  check('live mode never kills: the population does not fall unless the game says a man died', !fell, `${live.population} people after 30 years`);
+
+  const parity = new Economy({ seed: 7 });
+  parity.advance(5);
+  let threw = false;
+  try { parity.kill(0); } catch { threw = true; }
+  check('parity mode refuses a removal: the layer kills there, and a second death model is what was ruled out', threw);
+
+  const men: StartingPerson[] = [
+    { manId: 1, age: 61, sex: 'male', household: 0, cash: 20, land: 2 },
+    { manId: 2, age: 34, sex: 'female', household: 0, cash: 1 },
+    { manId: 3, age: 40, sex: 'male', household: 1, cash: 15 },
+    { manId: 4, age: 12, sex: 'male', household: 1, cash: 0 },
+  ];
+  const k1 = fromMen(men, 11, undefined, {}, { mode: 'live' });
+  const heirBefore = k1.citizens().find((c) => c.man === 2)!.wealth;
+  const r1 = k1.kill(1);
+  const heirAfter = k1.citizens().find((c) => c.man === 2)!.wealth;
+  check('a dead man with an heir has his purse settled to that heir', r1.removed && r1.to === 'heirs' && Math.abs(heirAfter - heirBefore - 20) < 1e-9, `${r1.purse.toFixed(2)} to the heir`);
+  check('and the man is gone from the economy and from the id book', k1.ties().indexOf(1) === -1 && k1.status().people === 3 && k1.status().doubled === 0);
+  const mv = k1.movements().filter((m) => m.cause === 'inheritance');
+  const net = mv.reduce((x, m) => x + m.delta, 0);
+  check('the settlement is recorded on both sides, not written silently', mv.length === 2 && mv.every((m) => m.party === 'other_man') && Math.abs(net) < 1e-9 && Math.abs(mv[0].delta + 20) < 1e-9);
+
+  const k2 = fromMen(men, 11, undefined, {}, { mode: 'live' });
+  const r2 = k2.kill(3);
+  const crownMoves = k2.movements().filter((m) => m.party === 'crown' && m.cause === 'estate');
+  check('a dead man with nobody left has his purse taken by the crown, recorded as such', r2.to === 'crown' && crownMoves.length === 1 && Math.abs(crownMoves[0].delta + 15) < 1e-9, `${r2.purse.toFixed(2)} to the crown`);
+
+  const sick = new Economy({ seed: 20261205 }, undefined, undefined, { mode: 'live', prices: fixedPrices({ food: 1.0, essentials: 1.2 }) });
+  sick.advance(25);
+  const left = sick.leftTheKingdom();
+  check('money paid to somebody the kingdom does not model leaves towards a named sink', Object.keys(left.bySink).includes('healers') && left.total < 0, `${left.total.toFixed(2)} left, sinks: ${Object.keys(left.bySink).join(', ')}`);
+  check('and the status line carries the total that left, so a year can report it', sick.status().leftTheKingdom < 0);
+
+  const mixed = new Economy({ seed: 42 }, undefined, undefined, { mode: 'live', prices: fixedPrices({ food: 1.0, essentials: 1.2 }) });
+  let worst = 0;
+  for (let y = 0; y < 30; y++) {
+    mixed.advance(1);
+    const old = mixed.citizens().filter((c) => c.age > 62).slice(0, 2);
+    for (const c of old) mixed.kill(c.man);
+    worst = Math.max(worst, Math.abs(mixed.status().goldBalance));
+    mixed.settleMovements(() => {});
+  }
+  check('the ledger stays exact with the game killing men between years', worst < 1e-9, `worst gap ${worst.toExponential(2)}`);
+}
+
 console.log(`\nRESULT: ${pass} passed, ${fail} failed`);

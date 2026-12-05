@@ -20,12 +20,19 @@ two arithmetic histories and produce numbers that belong to neither.
 | prices | the layer's own, computed by the layer | the model's, taken before each year (section 3) |
 | purse writes | direct, exactly as the layer writes them | one door, recorded as movements (section 5) |
 | people | the layer's three founders, or household counts | the kingdom's own people, each with the game's id (section 4) |
+| death | the layer's own mortality | the game's own: the economy never kills, it takes a removal (section 4) |
 | what it is for | checking the port against the layer | running the game |
 
 Declaration, in code:
 
     new Economy({ seed }, undefined, undefined, { mode: 'live', prices, people })
     new Economy({ seed })                                  // parity, the default
+
+**One consequence, stated where the modes are declared.** Live mode makes **one fewer random draw per person per year**
+than the layer, because it does not draw for death: the game owns death there. So a live run's random stream is not the
+layer's stream and its history will not match the layer's year for year. That is expected and allowed; parity is the
+thing that must stay exact, and it does. `{ mode: 'live', mortality: 'layer' }` exists only so a test can hold that one
+difference still and prove the gold door and the ledger move no number (section 2).
 
 ## 2. Parity is intact
 
@@ -104,11 +111,23 @@ is compacted by the same pass, in the same order, as the people, so an id cannot
 - Forty years of live running with every death and 293 newcomers named: **no id ever held by two men**.
 - A save carries the ids, and a loaded kingdom continues with the same men in the same places.
 
-**What is not done, and is a decision for the owner: the game's own deaths.** The layer kills by its own rules (age,
-health, the household's living standard, an epidemic year) and the game kills by its own. Two death models on one
-population will disagree about who is alive. The bridge does not pretend otherwise: `ties().retire(manId)` records a
-man the game says is gone, and `ties().disagreements()` counts the men the game has retired that the economy still
-holds. Closing it properly means **one** death model, which is the owner's decision, not a line of code here.
+**Death: one model, and the game owns it.** Live mode never kills. Nobody dies inside the economy, no mortality draw
+is made, and the population never falls on its own: thirty live years, the population only ever rose. The game reports a
+death between years and the economy takes it as a removal:
+
+    eco.kill(manId)  ->  { removed, manId, purse, to: 'heirs' | 'crown' | 'none', heir }
+
+- his purse is settled **through the transfer**, on both sides: to the eldest adult of his household if there is one,
+  otherwise to the crown (whose purse is one account, not a man's);
+- his workshop passes to that heir, or is wound up if there is nobody;
+- he leaves the id book with the people, so his id is free and no other man can inherit it.
+
+Parity mode refuses `kill` outright: the layer's own mortality runs there, and a removal on top would be exactly the
+second death model that was ruled out. The earlier version of this bridge counted men the game had retired that the
+economy still held; that counter is gone, because the disagreement it measured can no longer happen.
+
+The measured cost, again: a live run's random stream differs from the layer's by one draw per person per year. Parity
+is unaffected.
 
 ## 5. Gold: every coin through one door (decision 5, done inside the economy)
 
@@ -135,15 +154,21 @@ the ledger says moved:
 Forty live years, seed 20261205: **worst gap 7.1e-14**, i.e. zero at double precision. A write that escaped the door
 would show up as a gap. That is the point of the check: it caught two of my own mistakes (section 7).
 
-**Where live mode still cannot avoid a one-sided move.** The layer leaves the payer implicit everywhere, so the ledger
-names the nearest party the layer implies - the crown, the market, the employers, the man's own workshop, the farmers,
-or one named man. Two causes have **no** payee at all in the layer, and live mode marks both as leaving the economy's
-books (`party: 'world'`):
+**Where a coin leaves, it leaves towards a name.** The layer leaves the payer implicit everywhere, so the ledger names
+the nearest party the layer implies - the crown, the market, the employers, the man's own workshop, the farmers, or one
+named man. One cause has **no** payee at all in the layer: the illness payment, which the layer gives to a healer it
+never modelled. That movement is recorded as leaving the economy's books with `party: 'world'` and a named sink:
 
-- `illness` - the coin goes to a healer the layer does not model;
-- `died` - the purse a dead man still held leaves the books with him.
+    sink: 'healers'
 
-The game must name a sink for those two, or refuse them. They are named, counted and visible per year, not hidden.
+The game maps that name to a person or a place if it has one, and to its own "the money left the kingdom" account
+otherwise. It is never left blank. The yearly report answers "how much went out, and where to", as a running total that
+survives the game taking the movements away to apply them:
+
+    eco.leftTheKingdom()  ->  { total, bySink: { healers: -30.45 } }     // 25 live years, seed 20261205
+
+A dead man's purse is no longer one of these: with death owned by the game, it is settled to an heir or to the crown
+before he leaves the books.
 
 **One thing that is not verified here:** whether the game's single transfer can move silver between a citizen and the
 crown, or to a sink. The game's transfer is not in this working copy, so the ledger names the party and the game has to
@@ -155,10 +180,11 @@ the layer makes them.
     const eco = fromMen(kingdomPeople, seed, society, {}, { mode: 'live', prices: (year) => game.pricesAt(year) });
     // one game year
     eco.advance(1);
-    eco.settleMovements((m) => game.transferGold(m));   // the one gold transfer
+    for (const manId of game.deathsThisYear()) eco.kill(manId); // the game owns death; the purse is settled here
+    eco.settleMovements((m) => game.transferGold(m));   // the one gold transfer, including the death settlements
     for (const p of eco.untied()) game.createCitizen(p); // the game names every newcomer
     const s = eco.snapshot();
-    const st = eco.status();   // mode, tied, untied, doubled, movements, gold gap, price report
+    const st = eco.status();   // mode, tied, untied, doubled, movements, gold gap, money that left, price report
 
 ## 7. My own mistakes, kept
 
@@ -166,20 +192,28 @@ the layer makes them.
    year's coins and reported a gap of 4.5 in year 24 of 40. Fixed by comparing against the movement total at the start
    of the year.
 2. The record of a dead man's purse was written **after** the population had been shifted down, so it read whatever
-   money had moved into that slot - the wrong man's coins. Fixed by recording before the shift. Both were found by the
-   check in section 5, which is why the check exists.
+   money had moved into that slot - the wrong man's coins. Fixed by recording before the shift.
+3. The first version of a death settlement took the coin out of the dead man's purse and told the ledger it went to the
+   heir, without putting it in the heir's purse: the money vanished and the ledger said it had arrived. The test caught
+   it. It is now written on both sides, and the two entries net to nothing.
+
+All three were found by the checks, which is why the checks exist.
 
 ## 8. Checks, and how to run them
 
     npx tsx tests/noor-brain-economy-parity-test.ts   # 23 checks, the port against the layer
-    npx tsx tests/noor-brain-economy-modes-test.ts    # 20 checks, the two modes
+    npx tsx tests/noor-brain-economy-modes-test.ts    # 29 checks, the two modes
 
 Both pass. `npx tsc --noEmit` shows no errors in the economy files.
 
 ## 9. Still open
 
 - The game's prices are not handed to the economy yet: the price report names all five as missing.
-- One death model for the game and the economy is the owner's decision; until then the disagreement is counted.
-- Whether the game's transfer can pay the crown or a sink is a game-side check, not done here.
+- Whether the game's single transfer can pay the crown, or a sink, is **not checked**: the game's sources are not in
+  this working copy (the private repo's only branch carries the model stack, and the game folder the adapter imports
+  from has no files in it). The ledger keeps naming the crown so the question stays visible. It is the owner's side to
+  settle, and no second path to the crown's purse has been invented.
+- The sink name `healers` is proposed by the economy; mapping it to a person or a place in the game is the game's side.
+- Death is the game's now, but the game must actually report its deaths; until it does, a live kingdom does not age out.
 - The economy's own price formation still runs inside each live year and is discarded. Removing it outright would mean
   rewriting the engine, which is a different job from porting it.

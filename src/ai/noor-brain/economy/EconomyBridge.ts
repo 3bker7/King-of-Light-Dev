@@ -18,11 +18,11 @@
  * compacted in exactly the same order silently gives one man another man's money. The id array is compacted by the
  * same function that compacts the people, in the same pass, so it cannot drift. `Ties` reads it; it never guesses.
  *
- * WHAT IS NOT CARRIED, and this is the honest gap: the game's own deaths. The layer kills by its own rules and the
- * game kills by its own; two death models on one population will disagree about who is alive. The bridge does not
- * pretend otherwise. `retire(manId)` is how the game says a man it knows is gone; the economy keeps him until its own
- * mortality removes him, and `disagreements` counts how many men the game has retired that the economy still holds.
- * Closing that properly means one death model, which is a decision for the owner, not a line of code here.
+ * DEATH. The owner's decision: one model, and the game owns it. Live mode never kills, so there are no two death
+ * models to disagree and nothing here to count. The game reports a death and the economy takes it as a removal
+ * (`Economy.kill`), settling that man's purse through the transfer. Parity mode keeps the layer's own killing, because
+ * the comparison against the layer needs it. An earlier version of this file counted men the game had retired that the
+ * economy still held; that counter is gone, because the disagreement it measured can no longer happen.
  *
  * Research: engine.py's _settle and World.compact (release 93b32bad), as ported in KingdomEconomy.ts and
  * EconomyWorld.ts. The household remapping and the untied convention are design choices, not measured results.
@@ -73,7 +73,6 @@ export interface UntiedPerson {
 /** The id book: read the engine's ids, report the untied and the doubled, and hand the work back to the game. */
 export class Ties {
   private w: World;
-  private retired = new Set<number>();
 
   constructor(w: World) { this.w = w; }
 
@@ -117,18 +116,8 @@ export class Ties {
     return twice;
   }
 
-  /** A man the game says is gone. The economy keeps him until its own mortality removes him; this only remembers. */
-  retire(manId: number): void { this.retired.add(manId); }
-
-  /** Men the game has retired that the economy still holds: the two death models disagreeing, counted. */
-  disagreements(): number {
-    let n = 0;
-    for (let i = 0; i < this.w.n; i++) if (this.w.man[i] >= 0 && this.retired.has(this.w.man[i])) n++;
-    return n;
-  }
-
   /** One line for a report: how many men are tied, how many are waiting for an id, how many are doubled. */
-  report(): { people: number; tied: number; untied: number; doubled: number; disagreements: number } {
+  report(): { people: number; tied: number; untied: number; doubled: number } {
     let tied = 0;
     for (let i = 0; i < this.w.n; i++) if (this.w.man[i] >= 0) tied++;
     return {
@@ -136,7 +125,6 @@ export class Ties {
       tied,
       untied: this.w.n - tied,
       doubled: this.duplicates().length,
-      disagreements: this.disagreements(),
     };
   }
 }

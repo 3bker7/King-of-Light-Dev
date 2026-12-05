@@ -41,6 +41,12 @@ export interface EconomyOptions {
   prices?: PriceJoin;
   /** the kingdom's own people, with the game's ids. Present means the economy starts from them, not from founders. */
   people?: StartingPerson[];
+  /**
+   * Who kills. Live defaults to `game` (the owner's rule: one death model, and the game owns it). `layer` is the
+   * reference's own mortality and exists so that a test can isolate one change at a time: with mortality held equal,
+   * the gold door and the ledger can be shown to move no number. Parity always kills by the layer.
+   */
+  mortality?: 'layer' | 'game';
 }
 export { AUTHORED, authoredReport, DEFAULT_CONFIG, makeConfig } from './EconomyConfig';
 export { neutralSociety, neutralCulture, neutralAuthority, neutralFreedom, readSociety } from './EconomySociety';
@@ -64,6 +70,7 @@ export class Economy {
     this.soc = society ?? neutralSociety();
     this.k.society = this.soc;
     if (this.mode_ === 'live') {
+      this.k.mortality = options?.mortality ?? 'game'; // one death model, and the game owns it
       this.applyPrices();
       this.k.prime(); // the year-zero class reading is priced, so it is re-read once the model's prices are in
     }
@@ -116,6 +123,21 @@ export class Economy {
     return n;
   }
 
+  /**
+   * Live mode: a man the game says has died. The economy removes him and settles his purse through the transfer, to an
+   * heir if his household still has an adult and otherwise to the crown. Parity mode refuses this: the layer's own
+   * mortality runs there, and a removal on top would be the second death model that was ruled out.
+   */
+  kill(manId: number): { removed: boolean; manId: number; purse: number; to: 'heirs' | 'crown' | 'none'; heir: number } {
+    if (this.mode_ !== 'live') throw new Error("parity mode kills by the layer's own mortality; a removal here would be a second death model");
+    return this.k.kill(manId);
+  }
+
+  /** Live mode: how much money has left the kingdom's own books, and towards which named sink. */
+  leftTheKingdom(): { total: number; bySink: Record<string, number> } {
+    return this.ledger ? this.ledger.leftTheKingdom() : { total: 0, bySink: {} };
+  }
+
   /** Live mode: the movements since the game last settled them, as the game applies them through its one transfer. */
   movements(): readonly GoldMovement[] { return this.ledger ? this.ledger.peek() : []; }
 
@@ -130,13 +152,14 @@ export class Economy {
   /** One line for a report: mode, ids, gold, prices. */
   status(): {
     mode: EconomyMode; year: number; people: number; tied: number; untied: number; doubled: number;
-    movements: number; goldBalance: number; prices: PriceReport;
+    movements: number; goldBalance: number; leftTheKingdom: number; prices: PriceReport;
   } {
     const t = this.ties().report();
     return {
       mode: this.mode_, year: this.k.year, people: t.people, tied: t.tied, untied: t.untied, doubled: t.doubled,
       movements: this.ledger ? this.ledger.peek().length : 0,
-      goldBalance: this.k.goldBalance(), prices: this.lastPrices,
+      goldBalance: this.k.goldBalance(), leftTheKingdom: this.ledger ? this.ledger.leftTheKingdom().total : 0,
+      prices: this.lastPrices,
     };
   }
 
