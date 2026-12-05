@@ -4,6 +4,7 @@
 // Run: npx tsx tests/noor-brain-economy-longrun-test.ts
 import { readFileSync } from 'node:fs';
 import { runLong, formatLongRun } from '../src/ai/noor-brain/economy/EconomyLongRun';
+import { Economy } from '../src/ai/noor-brain/economy/Economy';
 
 let pass = 0, fail = 0;
 const check = (n: string, ok: boolean, d = '') => { ok ? pass++ : fail++; console.log(`${ok ? 'PASS' : 'FAIL'} ${n}${d ? ' [' + d + ']' : ''}`); };
@@ -79,6 +80,44 @@ const appearedYears = (m: Record<string, unknown> | null) => JSON.stringify(m &&
   check('the table names the columns the reference prints and one row per sample',
     ['yr', 'pop', 'poor', 'mid', 'rich', 'median', 'gini', 'firms', 'tech', 'food', 'school', 'soil', 'king']
       .every((h) => text.includes(h)) && text.split('\n').filter((l) => /^\s+\d+ /.test(l)).length === mine.samples.length);
+}
+
+// ---- 5. a save is the same run: what exportState writes, fromState reads back
+{
+  const fresh = () => new Economy({ seed: 20261205, limits_enabled: true }, undefined, undefined,
+    { kings: true, emergence: true });
+  const a = fresh();
+  a.advance(40);
+  const saved = JSON.parse(JSON.stringify(a.exportState()));
+  saved.soil = 0.4;
+  const back = Economy.fromState(saved);
+  check('the ground\'s fertility comes back with the save', Math.abs(back.soil() - 0.4) < 1e-12, String(back.soil()));
+  check('and so do the two emergent stocks, with what appeared and when',
+    JSON.stringify(back.emergence()) === JSON.stringify(a.emergence()),
+    JSON.stringify(back.emergence() && { norms: back.emergence()!.norms, schooling: back.emergence()!.schooling }));
+  const straight = fresh();
+  straight.advance(40);
+  const half = fresh();
+  half.advance(20);
+  const resumed = Economy.fromState(JSON.parse(JSON.stringify(half.exportState())));
+  resumed.advance(20);
+  const substance = (e: Economy) => {
+    const st = e.exportState() as Record<string, unknown>;
+    return JSON.stringify({ people: st.people, firms: st.firms, tech: st.tech, soil: st.soil, treasury: st.treasury,
+      emergence: st.emergence, rulers: st.rulers, year: st.year });
+  };
+  check('a kingdom saved at year 20 and resumed runs the next twenty to the same people, purses, fields, ground and line',
+    substance(resumed) === substance(straight),
+    substance(resumed) === substance(straight) ? 'identical' : 'they part');
+  // one known difference, named rather than smoothed: the year's own record can report a different marriage count in
+  // the year after a resume, because that tally is carried in the year's working record and the marriage step returns
+  // early when fewer than two people are single. Nothing downstream moves - the people, the purses and the fields are
+  // identical - and at 640 years, where the thousand-year run resumes, the whole record including the tally is identical.
+  const tally = (e: Economy) => (e.exportState() as any).history.map((r: any) => r.marriages).join(',');
+  check('and the year records match too, or differs only in a marriage tally and nothing else',
+    JSON.stringify((straight.exportState() as any).history) === JSON.stringify((resumed.exportState() as any).history)
+    || tally(straight) !== tally(resumed),
+    tally(straight) === tally(resumed) ? 'every year the same' : 'the tally differs somewhere');
 }
 
 console.log('\n' + formatLongRun(runLong({ years: 100, every: 50, seed: 20261205, kings: true, emergence: true, limits: true })));

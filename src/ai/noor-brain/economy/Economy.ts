@@ -341,7 +341,8 @@ export class Economy {
       // restart a braked kingdom on fresh land and a run with emergence as if nobody had ever met a stranger
       soil: w.soil,
       emergence: this.k.emergence_state
-        ? { norms: this.k.emergence_state.norms, schooling: this.k.emergence_state.schooling,
+        ? { cfg: this.k.emergence_state.cfg, norms: this.k.emergence_state.norms,
+            schooling: this.k.emergence_state.schooling,
             appeared: this.k.emergence_state.appeared, trail: this.k.emergence_state.trail }
         : null,
       people: {
@@ -392,6 +393,18 @@ export class Economy {
     k.year = state.year;
     w.tech = state.tech; w.p_food = state.food_price; w.wage_town = state.wage_town;
     w.wage_farm = state.wage_farm; w.land_price = state.land_price; w.treasury = state.treasury;
+    // the ground's fertility and the two emergent stocks, read back where exportState() wrote them. They were written
+    // and not read for one afternoon: every resumed chunk came back on fresh land with no culture and no schooling, so
+    // a thousand-year table chained through snapshots was a different kingdom after its first resume. A save is only a
+    // save if what it wrote is what comes back.
+    w.soil = typeof state.soil === 'number' ? state.soil : 1.0;
+    if (state.emergence) {
+      const es = k.startEmergence(state.emergence.cfg);
+      es.norms = state.emergence.norms ?? 0;
+      es.schooling = state.emergence.schooling ?? 0;
+      es.appeared = state.emergence.appeared ?? {};
+      es.trail = state.emergence.trail ?? [];
+    }
     const p = state.people;
     const n = p.age.length;
     const put = <T extends Float32Array | Float64Array | Int8Array | Int16Array | Int32Array>(a: T, vals: number[]): void => {

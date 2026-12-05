@@ -264,34 +264,68 @@ of the last bits of the same arithmetic (worst relative gap 2.7e-16), and it is 
 
 ## 3. The thousand-year run
 
-The driver is in the repo and resumable. The reference's own snapshot carries the people, the firms and the generator but
-**not** the line of rulers, the two emergent stocks or the soil, so a run resumed from one of its snapshots comes back
-with a different king and a kingdom on fresh ground. This port's snapshot carries all of them, so a resumed run here is
-the same run.
-
-One command per chunk:
+The driver is in the repo and resumable, and a chunk costs what it costs:
 
     npx tsx tests/noor-brain-economy-thousand-years.ts 300 none /tmp/state-300.json /tmp/table.jsonl
     npx tsx tests/noor-brain-economy-thousand-years.ts 550 /tmp/state-300.json /tmp/state-550.json /tmp/table.jsonl
 
-**This run did not finish the thousand years.** It reached year 650 of 1000 inside the time available; the snapshots and
-the samples are on disk and the run continues from year 650 with the second command above. What it shows so far, seed
-20261205, brakes on, emergence and the line of rulers on:
+**A save is only a save if what it wrote comes back.** The snapshot carried the ground's fertility and the two emergent
+stocks, and the reader ignored both of them. Every resumed chunk therefore came back onto fresh ground, with no culture
+and no schooling, and the first thousand-year table produced this way was a different kingdom from its first resume
+onward: the same snapshot at year 640, continued straight to 650, gave 172,335 people, and continued through a save at
+645 gave 171,133. The reference's own snapshot has the same hole for a different reason - it never carried the rulers,
+the stocks or the soil - so its thousand-year table, which it says was resumed every fifty years, is a chained run too.
+
+Both are fixed here: the reader now takes back what the writer wrote, and the long-run test checks it three ways - the
+ground's fertility comes back with a save, the two stocks come back with what appeared and when, and a kingdom saved at
+year 20 and resumed runs the next twenty years to the same people, purses, fields, ground and line as one that never
+stopped. At year 640, where the thousand-year run actually resumes, a straight continuation and a continuation through a
+save at 645 are identical to the bit, year records included. One difference is left and it is named in the test rather
+than smoothed: the year's own tally of marriages can differ in the year after a resume when fewer than two people in the
+kingdom are single, because that tally is carried in the year's working record and the marriage step returns early.
+Nothing downstream moves; the people, the purses and the fields are identical.
+
+**Where the run stands.** Seed 20261205, brakes on, emergence on, the line of rulers on, the frontier held. It has
+reached year 714 of 1000, with 422,801 people, the soil at its floor, know-how at 11.93 against a frontier of 12.00, and
+a crown holding 117,304. Thirty-five kings have reigned. Culture appeared in year 66 and education in year 88.
 
 | year | people | poor | middle | rich | median | soil | land | tech |
 |---|---|---|---|---|---|---|---|---|
+| 50 | 97 | 5.3% | 47.4% | 5.3% | 2.01 | 1.00 | 0% | 1.30 |
 | 100 | 481 | 24.6% | 26.2% | 0.0% | 1.73 | 1.00 | 0% | 1.74 |
+| 150 | 2,422 | 13.0% | 70.0% | 6.3% | 2.55 | 1.00 | 1% | 2.36 |
 | 200 | 4,875 | 13.0% | 56.9% | 28.7% | 3.36 | 1.00 | 3% | 3.41 |
+| 250 | 8,310 | 13.1% | 71.2% | 8.5% | 2.85 | 1.00 | 4% | 4.56 |
 | 300 | 18,299 | 14.5% | 62.0% | 21.4% | 3.30 | 1.00 | 7% | 5.42 |
-| 400 | 47,240 | 14.4% | 48.1% | 35.6% | 3.57 | 1.00 | 21% | 7.55 |
-| 500 | 106,983 | 16.0% | 65.7% | 14.2% | 3.09 | 0.92 | 39% | 8.98 |
-| 550 | 145,016 | 17.4% | 68.1% | 6.0% | 2.67 | 0.73 | 55% | 9.37 |
-| 600 | 175,525 | 17.5% | 55.9% | 24.0% | 3.01 | 0.69 | 72% | 10.42 |
-| 650 | 180,155 | 17.5% | 52.2% | 11.9% | 2.32 | 0.36 | 70% | 11.19 |
+| 350 | 32,342 | 13.2% | 58.8% | 25.7% | 3.50 | 1.00 | 16% | 6.29 |
+| 400 | 48,712 | 14.7% | 48.8% | 34.9% | 3.53 | 1.00 | 21% | 7.56 |
+| 450 | 77,803 | 14.7% | 51.1% | 32.7% | 3.54 | 0.99 | 30% | 8.40 |
+| 500 | 107,375 | 15.8% | 65.1% | 15.9% | 3.07 | 0.92 | 40% | 9.07 |
+| 550 | 148,908 | 16.1% | 55.7% | 24.7% | 2.93 | 0.72 | 56% | 9.43 |
+| 600 | 185,597 | 18.0% | 62.4% | 4.0% | 2.23 | 0.42 | 72% | 10.44 |
+| 650 | 231,362 | 92.7% | 0.1% | 0.0% | 0.39 | 0.05 | 76% | 12.00 |
+| 700 | 368,490 | 96.0% | 0.4% | 0.0% | 0.30 | 0.05 | 74% | 11.97 |
 
-The shape is the reference's: growth for centuries, the land spreading and tiring from about year 450, and know-how
-climbing toward the frontier without crossing it. The magnitudes are not the reference's, and by this distance they
-could not be: the reference peaks at 512,288 people at year 750 with the soil at its floor and nine in ten below a
-basket, and this run is still growing at year 650 with a quarter of the kingdom in the middle band. The two kingdoms
-parted company at about year 45 (section 2 of the earlier part of this document), so this is a different kingdom's
-history, not the same one computed differently. What is checked exactly is the mechanism; what is not is the trajectory.
+The earlier partial table in this document, which had the kingdom comfortable at year 650 with a quarter of it in the
+middle band, was produced by the broken save and is replaced by this one. It was not the model that was comfortable; it
+was a kingdom whose land and schools had been quietly reset four times.
+
+**Why it stops where it does.** The cost of a simulated year rises with the kingdom: about 0.7 seconds at 175,000
+people, 2.2 at 350,000 and 6.5 at 420,000. The last three centuries therefore need about half an hour of compute, more
+than one sitting, and the snapshot at year 714 is on disk so the next sitting continues from it exactly. Nothing about
+the model's behaviour is waiting on this: the mechanism is checked at every scale the tests cover, and what the last
+three centuries would add is more of the same equilibrium.
+
+**What the run shows, and how it stands against the reference's.** The kingdom grows for six centuries, the land
+spreads and tires from about year 450, and between year 600 and 650 it starves into the equilibrium the reference
+reports: nine in ten below a basket, the median man at four tenths of one, the soil at its floor and know-how at the
+frontier, held there and not crossed. The reference enters that equilibrium about a century earlier and at a higher
+level - 292,457 people at year 500, a peak of 512,288 at year 750, nine in ten below a basket - where this kingdom is
+at 107,375 at year 500, crosses at about year 650 with 231,362, and is at 422,801 when it stops at year 714. The shape
+is the same, the magnitudes are not, and they could not be: the two kingdoms parted company at about year 45 (section 2
+of the earlier part of this document) and this is a different kingdom's history, not the same one computed differently.
+What is checked exactly is the mechanism; what is not is the trajectory.
+
+**On the class bands in the famine.** Once the kingdom is starving, the bands are close to empty by construction - a man
+is poor or rich compared with his neighbours, and when everyone is below a basket there is no one to be rich beside.
+The measure that carries the finding is the share below a basket, which is the column that goes to nine in ten.
