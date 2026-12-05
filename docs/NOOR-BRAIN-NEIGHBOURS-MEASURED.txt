@@ -78,3 +78,16 @@ smaller, and the raids themselves become less frequent as the plunder thins (38 
 run where land was untouched), which is the feedback the layer was supposed to have.
 Still not done: what the raiders take is not given to anyone - it leaves the model - and no neighbour grows, weakens
 or keeps a grudge beyond its boldness and its cooldown.
+
+CORRECTION: THE "DRAINED TREASURY MAKES THE KINGDOM LARGER" CLAIM WAS WRONG
+Earlier in this document I wrote that taking gold out of the treasury made the kingdom larger (60,787 people against
+49,515 with no neighbours) and that I could not explain it. That comparison was bad: the two runs differed in more
+than the treasury - the neighbour formula and the raid cooldown had changed between them - so the difference was not
+the treasury's doing.
+Clean control, same code, same seed, 200 years, land still taken in both:
+  gold take normal: 53,156 people, 16,707 of gold taken, price 0.510
+  gold take zero:   59,307 people, no gold taken, price 0.512
+So the treasury bite makes the kingdom SMALLER, by about six thousand people over two centuries, which is what a
+drained treasury should do: the crown has less to give in relief when the harvest is short. The earlier claim is
+withdrawn here rather than left standing, and the lesson is kept: two runs that differ in more than one thing cannot
+show which of them caused the difference.
