@@ -237,3 +237,22 @@ arithmetic.
 
 Not yet done: the same run to the full thousand years, and the firm layer on this world - which is the world the firms
 should be measured in, because it is the first corrected world that is worth measuring anything in.
+
+== the fixed world through the full thousand years
+The same two rules (worked fallow at 0.015, ground not broken past what it can carry) run to year 1000. People every
+twenty-five years: 59 at 25, 241 at 75, 1,151 at 125, 2,922 at 175, 5,694 at 225, 12,084 at 275, 24,009 at 325, 42,312 at
+375, 56,676 at 425, 88,777 at 475, 140,048 at 525, 190,087 at 575, 196,882 at 600, then 142,011 at 625, 88,913 at 675,
+109,726 at 725, 183,733 at 775, 117,848 at 825, 88,441 at 875, 107,217 at 925, 106,112 at 975 and 106,278 at 1000.
+
+Read plainly: the kingdom grows for six hundred years to just under two hundred thousand people, and then it stops growing
+and starts to swing - up to 183,733, down to 88,441, back up - without ever falling over. Fertility ends at 1.000 and the
+price of food at 0.53, and the food sold is still rising. That is a kingdom living on its ground rather than eating it: the
+cycles are the ground and the people answering each other, which is what a kingdom with thin ground does.
+
+Three worlds at year 1000, for comparison, all the same seed and the same settings except the rules:
+- price stop still on: 337,773 people, food pinned at 9.000 for the last five hundred years;
+- stop removed, nothing else: 48,488 people, fertility at its floor, food 0.482 - the world that collapses;
+- stop removed and both ground rules in: 106,278 people, fertility 1.000, food 0.53, and no collapse.
+
+That is the trade in one line: the fixed world holds about a third of the people the stopped world did, and it holds them
+without a lie in the price and without eating its ground.
