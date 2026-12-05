@@ -28,6 +28,7 @@ import { GoldLedger } from './EconomyGold';
 import type { Settlement, StartingPerson } from './EconomyBridge';
 import { educationFees, educationGain, educationHome, educationThreshold } from './EconomyEducation';
 import type { RulerState, Ruled } from './EconomyRulers';
+import { EmergenceState, type Emergence, type Emerging } from './EconomyEmergence';
 
 export const SECTOR_CRAFT = 0, SECTOR_TRADE = 1, SECTOR_SERVICE = 2;
 
@@ -112,6 +113,8 @@ export class Kingdom {
   mortality: 'layer' | 'game' = 'layer';
   /** the line of rulers, when the kingdom is run with kings; null means one policy for the whole run */
   ruler_state: RulerState | null = null;
+  /** culture and schooling, when the kingdom is run with them appearing on their own; null means both stay at zero */
+  emergence_state: EmergenceState | null = null;
 
   constructor(cfg?: EconomyConfig, initial?: Household[], live?: GoldLedger, people?: StartingPerson[]) {
     this.cfg = cfg ?? makeConfig();
@@ -147,7 +150,7 @@ export class Kingdom {
     const cls = new Int8Array(m);
     for (let i = 0; i < m; i++) {
       labor[i] = Math.min(h.n_adults[i], h.land[i] * c.farm_labor_per_land);
-      crop[i] = c.farm_scale * Math.pow(w.tech, 0.25) * Math.pow(Math.max(h.land[i], 0), c.farm_land_elast)
+      crop[i] = c.farm_scale * this.soilFactor() * Math.pow(w.tech, 0.25) * Math.pow(Math.max(h.land[i], 0), c.farm_land_elast)
         * Math.pow(Math.max(labor[i], 1e-6), c.farm_labor_elast);
       farmValue[i] = crop[i] * w.p_food;
       wage[i] = h.land[i] > 0 ? 0 : h.n_adults[i] * w.wage_farm;
@@ -287,6 +290,26 @@ export class Kingdom {
     this.land_owned = pairwiseSum(w.land.subarray(0, w.n));
   }
 
+  /** engine.py _soil_factor: land gives less under continuous use, and resting it brings it back. Off unless switched on. */
+  private soilFactor(): number {
+    if (!this.cfg.limits_enabled) return 1.0;
+    return Math.pow(this.w.soil, 0.5);
+  }
+
+  /** engine.py _till_soil: how much of the ground was cropped this year, and what that did to its fertility. */
+  private tillSoil(h: Households): void {
+    if (!this.cfg.limits_enabled) return;
+    const c = this.cfg, w = this.w;
+    const used = Math.min(1.0, pairwiseSum(w.land.subarray(0, w.n)) / Math.max(c.arable_total, 1.0));
+    w.soil = clip(w.soil + c.soil_recovery * (1.0 - used) - c.soil_depletion * used, 0.05, 1.0);
+  }
+
+  /** Turn culture and schooling on. Every floor in the rules is authored; EconomyEmergence.ts says so at each use. */
+  startEmergence(cfg?: Partial<Emergence>): EmergenceState {
+    this.emergence_state = new EmergenceState(cfg);
+    return this.emergence_state;
+  }
+
   /** engine.py _tech_growth: know-how grows from living close together, from a learned people and from capital. */
   private techGrowth(): void {
     const c = this.cfg, w = this.w;
@@ -300,9 +323,13 @@ export class Kingdom {
     const skill = pop ? skillSum / pop : 1.0;
     let capSum = 0;
     for (let i = 0; i < pop; i++) capSum += w.cap_[i];
-    const g = c.tech_base_growth + c.tech_urban_effect * urban
+    let g = c.tech_base_growth + c.tech_urban_effect * urban
       + c.tech_skill_effect * Math.max(0, skill - 1.0)
       + c.tech_capital_effect * Math.log1p(capSum / pop);
+    if (c.limits_enabled) {
+      // the frontier: growth slows as know-how approaches what this world can do, and stops at it
+      g *= Math.max(0.0, 1.0 - w.tech / Math.max(c.tech_frontier, 1e-9));
+    }
     w.tech *= 1.0 + g;
     this.cur.tech_growth = g;
   }
@@ -566,7 +593,7 @@ export class Kingdom {
     const y = new Float64Array(m);
     for (let i = 0; i < m; i++) {
       const abilityH = Math.max(h.ability[i], 0.6);
-      y[i] = c.farm_scale * Math.pow(w.tech, 0.25) * Math.pow(Math.max(h.land[i], 0), c.farm_land_elast)
+      y[i] = c.farm_scale * this.soilFactor() * Math.pow(w.tech, 0.25) * Math.pow(Math.max(h.land[i], 0), c.farm_land_elast)
         * Math.pow(Math.max(laborH[i], 1e-6), c.farm_labor_elast) * (0.75 + 0.25 * abilityH);
       if (h.land[i] <= 0) y[i] = 0;
     }
@@ -852,11 +879,16 @@ export class Kingdom {
     this.cur.cons_food = foodSum;
     const cashAfter = cashH();
     const hungry = new Uint8Array(m);
+    // how far short of a basket each household ended the year, as a share of what it needed: this is what the famine
+    // reads. Stored every year, so a year nobody went short stores zeros rather than a stale figure.
+    const shortfall = new Float64Array(m);
     let hungryCount = 0;
     for (let i = 0; i < m; i++) {
       const gap = Math.max(essentials[i] - (cashAfter[i] + buyFood[i] + inkind[i]), 0);
+      shortfall[i] = clip(gap / Math.max(essentials[i], 1e-9), 0, 1);
       if (gap > 0.05 * basket * h.ae[i]) { hungry[i] = 1; hungryCount++; }
     }
+    this.cur.shortfall = shortfall;
     if (hungryCount) {
       for (let i = 0; i < n; i++) if (hungry[h.inv[i]]) w.health[i] = w.health[i] * 0.97;
     }
@@ -910,6 +942,31 @@ export class Kingdom {
   }
 
   /**
+   * The hunger response, in one function on purpose: who starves, and how likely.
+   *
+   * A household that cannot buy a basket loses people, and the chance rises with the square of how far short it fell,
+   * weighted three times for the under-fives and two and a half for the over-sixties. The draw is separate from the
+   * ordinary death draw and sits outside its 0.9 clip, which is the whole point: hunger can kill people the age and
+   * health curve would have spared.
+   *
+   * This replaces the rule this port first carried, and the history matters because it is why the shape is what it is.
+   * The old rule multiplied the death rate by a factor rising with the share of hungry households. The reference's own
+   * author ran it: with the brakes on, the kingdom collapsed into hunger - soil at 0.05, food at its ceiling, nine in
+   * ten people below a basket by year 400 - and the population went on growing, because a multiplier on a rate already
+   * clipped at 0.9 has nowhere left to go. A famine that leaves the population rising is not a famine. The replacement
+   * is the reference's (release v5), ported here unchanged: the shortfall is squared, the old and the young are
+   * weighted, and the clip no longer applies.
+   *
+   * The authored number is `famine_kill` (0.55). It is a person's choice, not a measured result, and it is the only
+   * number that sets how hard a famine bites. `famine_mortality` is still in the config because the reference keeps it;
+   * nothing reads it any more.
+   */
+  private starvationRate(shortfall: number, age: number): number {
+    const weight = age < 5 ? 3.0 : age > 60 ? 2.5 : 1.0;
+    return clip(this.cfg.famine_kill * shortfall * shortfall * weight, 0.0, 0.95);
+  }
+
+  /**
    * engine.py _demography: who dies, what happens to an estate with nobody left, who goes to school, who is born, and
    * then a year older for everyone. Death is a chance per person from age, health and the household's living standard.
    */
@@ -927,7 +984,16 @@ export class Kingdom {
       let v = c.base_mortality * (1.0 + Math.exp((age - 68.0) / 9.0)) * (1.6 - 0.6 * w.health[i]);
       if (age < 1) v *= 1.0 + c.infant_mortality * 8.0;
       v *= clip(1.35 - 0.35 * Math.min(ratioH[h.inv[i]], 2.0), 0.7, 1.35);
-      if (this.cur.epidemic) v = v * (1.0 + c.epidemic_mortality * 10.0);
+      if (c.limits_enabled) {
+        // crowding: the same water, the same air, the same market
+        v = v * (1.0 + c.crowding_mortality * (n / Math.max(c.arable_total, 1.0)));
+      }
+      if (this.cur.epidemic) {
+        let epi = c.epidemic_mortality * 10.0;
+        // an epidemic spreads faster through a crowded kingdom
+        if (c.limits_enabled) epi *= 1.0 + 4.0 * (n / Math.max(c.arable_total, 1.0));
+        v = v * (1.0 + epi);
+      }
       q[i] = v;
     }
     const dead = new Uint8Array(n);
@@ -935,6 +1001,20 @@ export class Kingdom {
     if (this.mortality === 'layer') {
       for (let i = 0; i < n; i++) {
         if (this.rng.nextDouble() < clip(q[i], 0, 0.9)) { dead[i] = 1; deadCount++; }
+      }
+      if (c.limits_enabled) {
+        // famine acts where it actually acts: a household that could not buy a basket loses people. The draw is made
+        // for everybody, in order, whether or not the ordinary death draw already took them: that is the reference's
+        // own stream and skipping a man would move every later draw.
+        const sf = this.cur.shortfall as Float64Array | undefined;
+        if (sf && sf.length) {
+          const draw = new Float64Array(n);
+          for (let i = 0; i < n; i++) draw[i] = this.rng.nextDouble();
+          for (let i = 0; i < n; i++) {
+            if (dead[i]) continue;
+            if (draw[i] < this.starvationRate(sf[h.inv[i]], w.age[i])) { dead[i] = 1; deadCount++; }
+          }
+        }
       }
     } else {
       // live: the game owns death. Nobody dies here, and no draw is made, so a live run's random stream is NOT the
@@ -975,6 +1055,7 @@ export class Kingdom {
     } else {
       this.cur.deaths = 0;
     }
+    this.tillSoil(h);
     const head = h.head;
     // ---- schooling: what a child learns, who may learn, and who pays (the education seam, engine.py v3)
     const mm = h.m;
@@ -1051,6 +1132,12 @@ export class Kingdom {
         * Math.exp(c.fertility_income_elasticity * Math.log(clip(ratio2[hi], 0.2, 8.0)))
         * Math.exp(c.fertility_skill_elasticity * Math.log(clip(w.skill[i], 0.5, 3.0)))
         * w.health[i] * (w.urban[i] === 1 ? 0.8 : 1.0);
+      if (c.population_ceiling) {
+        // a stand-in for the famine and epidemic this model does not carry: as the kingdom nears the ceiling, fewer
+        // children are born. Off by default (0), and only ever on when somebody asks for it.
+        const near = Math.pow(n / c.population_ceiling, 6);
+        v = v * Math.max(0.0, 1.0 - near);
+      }
       lam[i] = eligible ? clip(v, 0, 1.2) : 0;
     }
     let tot = 0;
@@ -1260,6 +1347,8 @@ export class Kingdom {
     w.income.fill(0, 0, n);
     // the line of rulers acts before the households are read, so a new tax bites in the year it is set
     if (this.ruler_state) this.ruler_state.advance(this as unknown as Ruled);
+    // culture and schooling read last year's households, so they move before this year's are read
+    if (this.emergence_state) this.emergence_state.advance(this as unknown as Emerging);
     let h = w.hhAgg();
     this.techGrowth();
     this.planConsumption(h);
@@ -1321,6 +1410,8 @@ export class Kingdom {
       mean_school_years: meanSchoolYears, share_schooled: shareSchooled,
       ruler: this.ruler_state ? this.ruler_state.ruler.name : '',
       ruler_kind: this.ruler_state ? this.ruler_state.ruler.kind : '',
+      norms: this.emergence_state ? this.emergence_state.norms : 0,
+      schooling: this.emergence_state ? this.emergence_state.schooling : 0,
       illness: this.cur.illness ?? 0, hungry_hh: this.cur.hungry_hh ?? 0,
       distress_land: this.cur.distress_land ?? 0,
       land_owned: pairwiseSum(w.land.subarray(0, n)),

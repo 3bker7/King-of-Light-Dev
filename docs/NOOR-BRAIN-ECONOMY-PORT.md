@@ -6,6 +6,10 @@
 > (one price system), 4 (one man, one id) and 5 (all money through the game's one transfer) are no longer open: see
 > `NOOR-BRAIN-ECONOMY-MODES.md`. The port's agreement window with the layer (about ninety years, then last-bit drift in
 > `exp` and `pow`) is unchanged.
+>
+> **And later again: the world's brakes, emergence, the long-run driver and the claim check are now ported too** (reference
+> release v5). The brakes are behind a switch that is off by default and the run with it off is byte for byte the run this
+> document measured. See `NOOR-BRAIN-ECONOMY-BRAKES-EMERGENCE-CONFIRM.md`.
 
 # The economy, ported into the model
 

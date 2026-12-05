@@ -26,6 +26,7 @@ import { RulerState, type Reign, type Ruler } from './EconomyRulers';
 import { GoldLedger, type GoldMovement } from './EconomyGold';
 import { Ties, type StartingPerson, type UntiedPerson, type Settlement } from './EconomyBridge';
 import { noPrices, priceReport, type ModelPrices, type PriceJoin, type PriceReport } from './EconomyMarket';
+import { EmergenceState, type Emergence, type Appearance } from './EconomyEmergence';
 
 export type { Citizen, Household, Snapshot, Prices } from './KingdomEconomy';
 export type { StartingPerson, UntiedPerson, Settlement } from './EconomyBridge';
@@ -56,6 +57,12 @@ export interface EconomyOptions {
    * so a kingdom with kings and a kingdom without are otherwise the same run.
    */
   kings?: boolean;
+  /**
+   * Run the kingdom with culture and schooling appearing on their own, out of the state of the world: a market culture
+   * where strangers meet, and a habit of schooling where a town can keep a teacher and a family can spare a child.
+   * Every floor and rate behind it is authored (EconomyEmergence.ts says so at each one). Absent means both stay at zero.
+   */
+  emergence?: boolean | Partial<Emergence>;
 }
 export { AUTHORED, authoredReport, DEFAULT_CONFIG, makeConfig } from './EconomyConfig';
 export { neutralSociety, neutralCulture, neutralAuthority, neutralFreedom, readSociety } from './EconomySociety';
@@ -79,6 +86,7 @@ export class Economy {
     this.soc = society ?? neutralSociety();
     this.k.society = this.soc;
     if (options?.kings) this.k.ruler_state = new RulerState(new Pcg64(this.k.cfg.seed + 7717));
+    if (options?.emergence) this.k.startEmergence(options.emergence === true ? undefined : options.emergence);
     if (this.mode_ === 'live') {
       this.k.mortality = options?.mortality ?? 'game'; // one death model, and the game owns it
       this.applyPrices();
@@ -119,6 +127,19 @@ export class Economy {
       current: { start_year: st.current.start_year, metrics: st.current.metrics },
     };
   }
+
+  /** The culture and schooling stocks, and the year each appeared; null when the kingdom runs without them. */
+  emergence(): { norms: number; schooling: number; appeared: Record<string, Appearance> } | null {
+    const st = this.k.emergence_state;
+    if (!st) return null;
+    return { norms: st.norms, schooling: st.schooling, appeared: st.appeared };
+  }
+
+  /** Fertility of the ground: 1.0 unless the world's brakes are on and the land has been worked hard. */
+  soil(): number { return this.k.w.soil; }
+
+  /** The kingdom's total ground, the denominator a land share is read against. */
+  arableTotal(): number { return this.k.cfg.arable_total; }
 
   /** Who sits on the throne this year, or null when the kingdom runs with one policy. */
   get ruler(): Ruler | null { return this.k.ruler_state ? this.k.ruler_state.ruler : null; }
@@ -316,6 +337,13 @@ export class Economy {
       year: k.year,
       tech: w.tech, food_price: w.p_food, wage_town: w.wage_town, wage_farm: w.wage_farm,
       land_price: w.land_price, treasury: w.treasury,
+      // the ground's fertility and the two emergent stocks travel too: a save that dropped them would silently
+      // restart a braked kingdom on fresh land and a run with emergence as if nobody had ever met a stranger
+      soil: w.soil,
+      emergence: this.k.emergence_state
+        ? { norms: this.k.emergence_state.norms, schooling: this.k.emergence_state.schooling,
+            appeared: this.k.emergence_state.appeared, trail: this.k.emergence_state.trail }
+        : null,
       people: {
         age: arr(w.age), sex: arr(w.sex), hh: arr(w.hh), urban: arr(w.urban), ability: arr(w.ability),
         skill: arr(w.skill), health: arr(w.health), thrift: arr(w.thrift), risk: arr(w.risk),

@@ -42,6 +42,8 @@ export class World {
   cfg: EconomyConfig;
   year = 0;
   tech = 1.0;
+  /** fertility of the ground, 1.0 at the start; only moves when the world's brakes are on */
+  soil = 1.0;
   p_food: number;
   wage_town = 0.9;
   wage_farm = 0.7;

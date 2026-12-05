@@ -10,11 +10,15 @@
  */
 
 /**
- * NOT PORTED, and named here so nobody assumes otherwise: the reference (v3) also carries the world's brakes behind
- * `limits_enabled` (famine, crowding, tired land, a technology frontier; off by default so the validated run reproduces
- * exactly) and a `population_ceiling` that damps births near a limit. Neither is in this file, because neither is in the
- * port yet. When they are ported, `limits_enabled` must stay a switch that is off by default, and the emergence module's
- * floors must be marked authored, not a finding - the same distinction the five kings carry.
+ * The world's brakes are here, and they are OFF by default. `limits_enabled: false` and `population_ceiling: 0` are the
+ * reference's own defaults, and with them the engine does exactly what it did before they existed: the validated run
+ * reproduces to the last digit (tests/noor-brain-economy-brakes-test.ts proves it against a stored run). Switch them on
+ * and the world pushes back: hunger kills, crowding kills, continuously cropped land tires and rested land recovers, and
+ * know-how slows as it approaches what this world can do. Every one of those numbers is authored - chosen by hand, not
+ * measured - and the notes below say so.
+ *
+ * The emergence module's floors are authored the same way. See EconomyEmergence.ts, where they are marked again at the
+ * point of use, because a floor that reads like a finding is the easiest kind of number to mistake for one.
  */
 
 export interface EconomyConfig {
@@ -105,6 +109,15 @@ export interface EconomyConfig {
   trade_loss_share: number;
   epidemic_prob: number;
   epidemic_mortality: number;
+  // ---- the world's own brakes, behind limits_enabled (off by default)
+  limits_enabled: boolean;
+  tech_frontier: number;
+  soil_depletion: number;
+  soil_recovery: number;
+  famine_mortality: number;
+  famine_kill: number;
+  crowding_mortality: number;
+  population_ceiling: number;
   // ---- behaviour
   save_share_low: number;
   save_share_high: number;
@@ -210,6 +223,15 @@ export const DEFAULT_CONFIG: Readonly<EconomyConfig> = Object.freeze({
   epidemic_prob: 0.004,
   epidemic_mortality: 0.06,
 
+  limits_enabled: false,
+  tech_frontier: 12.0,
+  soil_depletion: 0.012,
+  soil_recovery: 0.004,
+  famine_mortality: 2.0,
+  famine_kill: 0.55,
+  crowding_mortality: 0.60,
+  population_ceiling: 0,
+
   save_share_low: 0.04,
   save_share_high: 0.42,
   save_income_scale: 4.0,
@@ -266,6 +288,14 @@ export const CONFIG_NOTES: Readonly<Record<string, string>> = Object.freeze({
   tech_urban_effect: 'authored: extra know-how from living close together',
   tech_skill_effect: 'authored: extra know-how from a learned population',
   tech_capital_effect: 'authored: extra know-how from capital per head',
+  population_ceiling: 'authored: a stand-in for the famine and epidemic the model does not model',
+  limits_enabled: 'switch: off keeps the validated 100,000-person run reproducible',
+  tech_frontier: 'authored: the frontier of what this world can do',
+  soil_depletion: 'authored: how fast continuous cropping tires land',
+  soil_recovery: 'authored: how fast rested land recovers',
+  famine_mortality: 'authored: what hunger did to the death rate before the reference changed the rule; kept, not read',
+  famine_kill: 'authored: starvation deaths when a household cannot buy a basket at all',
+  crowding_mortality: 'authored: what crowding does to the death rate',
 });
 
 export interface AuthoredNumber { value: number | boolean; source: 'declared' | 'authored'; note: string }

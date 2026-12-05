@@ -1,0 +1,420 @@
+[
+ {
+  "id": 1,
+  "seam": "culture.thrift_norm",
+  "claim": "a thriftier culture leaves the kingdom richer",
+  "expect": "up",
+  "low": [
+   9.294745223459454,
+   10.641768489252497
+  ],
+  "high": [
+   9.115231708385313,
+   12.52119318143357
+  ],
+  "effects": [
+   -0.019313441171153224,
+   0.1766083047267164
+  ],
+  "mean_effect": 0.07864743177778159,
+  "seeds_agreeing": 1,
+  "seeds": 2,
+  "verdict": "contradicted"
+ },
+ {
+  "id": 2,
+  "seam": "culture.trust_strangers",
+  "claim": "men who do not trust strangers open fewer workshops",
+  "expect": "down",
+  "low": [
+   25.029797377830754,
+   42.32283464566929
+  ],
+  "high": [
+   9.174311926605505,
+   22.32606438213915
+  ],
+  "effects": [
+   -0.6334643949322849,
+   -0.47248182762201446
+  ],
+  "mean_effect": -0.5529731112771497,
+  "seeds_agreeing": 2,
+  "seeds": 2,
+  "verdict": "confirmed"
+ },
+ {
+  "id": 3,
+  "seam": "culture.trade_respect(trade)",
+  "claim": "a trade held in low regard attracts fewer men",
+  "expect": "down",
+  "low": [
+   0.6666666666666666,
+   0.627906976744186
+  ],
+  "high": [
+   0.0,
+   0.0
+  ],
+  "effects": [
+   -1.0,
+   -1.0
+  ],
+  "mean_effect": -1.0,
+  "seeds_agreeing": 2,
+  "seeds": 2,
+  "verdict": "confirmed"
+ },
+ {
+  "id": 4,
+  "seam": "culture.schooling_norm",
+  "claim": "a culture that values learning schools more children",
+  "expect": "up",
+  "low": [
+   0.7872467222884386,
+   0.7057086614173228
+  ],
+  "high": [
+   0.7810133954571927,
+   0.7862823061630219
+  ],
+  "effects": [
+   -0.00791788222772945,
+   0.11417409074146478
+  ],
+  "mean_effect": 0.05312810425686767,
+  "seeds_agreeing": 1,
+  "seeds": 2,
+  "verdict": "contradicted"
+ },
+ {
+  "id": 5,
+  "seam": "authority.tax_rate",
+  "claim": "a heavier tax narrows the income spread",
+  "expect": "down",
+  "low": [
+   0.3206312984156303,
+   0.3710782728467854
+  ],
+  "high": [
+   0.4522318225171922,
+   0.4987999038616573
+  ],
+  "effects": [
+   0.4104419149092855,
+   0.3441905397344751
+  ],
+  "mean_effect": 0.3773162273218803,
+  "seeds_agreeing": 0,
+  "seeds": 2,
+  "verdict": "contradicted"
+ },
+ {
+  "id": 6,
+  "seam": "authority.relief_share",
+  "claim": "more relief means fewer poor",
+  "expect": "down",
+  "low": [
+   0.10335195530726257,
+   0.09422492401215805
+  ],
+  "high": [
+   0.11827956989247312,
+   0.09570957095709572
+  ],
+  "effects": [
+   0.14443475733798317,
+   0.015756414351112608
+  ],
+  "mean_effect": 0.08009558584454789,
+  "seeds_agreeing": 0,
+  "seeds": 2,
+  "verdict": "contradicted"
+ },
+ {
+  "id": 7,
+  "seam": "authority.protected(poor)",
+  "claim": "a law that protects the poor keeps more of them out of want",
+  "expect": "down",
+  "low": [
+   0.10979228486646884,
+   0.1511627906976744
+  ],
+  "high": [
+   0.10682492581602374,
+   0.09178743961352658
+  ],
+  "effects": [
+   -0.027027027027027074,
+   -0.39279078409513185
+  ],
+  "mean_effect": -0.20990890556107947,
+  "seeds_agreeing": 2,
+  "seeds": 2,
+  "verdict": "confirmed"
+ },
+ {
+  "id": 8,
+  "seam": "authority.favouritism",
+  "claim": "favouritism concentrates wealth at the top",
+  "expect": "up",
+  "low": [
+   0.3088414679773824,
+   0.3084790224851504
+  ],
+  "high": [
+   0.3088414679773824,
+   0.3084790224851504
+  ],
+  "effects": [
+   0.0,
+   0.0
+  ],
+  "mean_effect": 0.0,
+  "seeds_agreeing": 0,
+  "seeds": 2,
+  "verdict": "contradicted"
+ },
+ {
+  "id": 9,
+  "seam": "authority.property_rights",
+  "claim": "weak tenure makes the kingdom poorer",
+  "expect": "down",
+  "low": [
+   9.294745223459454,
+   10.641768489252497
+  ],
+  "high": [
+   5.674724013694447,
+   8.214683839935534
+  ],
+  "effects": [
+   -0.38946965438366854,
+   -0.22807155143133992
+  ],
+  "mean_effect": -0.30877060290750424,
+  "seeds_agreeing": 2,
+  "seeds": 2,
+  "verdict": "confirmed"
+ },
+ {
+  "id": 10,
+  "seam": "freedom.may_move",
+  "claim": "the freedom to move fills the towns",
+  "expect": "up",
+  "low": [
+   0.11226041983571645,
+   0.1469038208168643
+  ],
+  "high": [
+   0.11226041983571645,
+   0.13615023474178403
+  ],
+  "effects": [
+   0.0,
+   -0.07320154108507547
+  ],
+  "mean_effect": -0.036600770542537735,
+  "seeds_agreeing": 0,
+  "seeds": 2,
+  "verdict": "contradicted"
+ },
+ {
+  "id": 11,
+  "seam": "freedom.may_own_land",
+  "claim": "the right to hold ground leaves fewer landless",
+  "expect": "down",
+  "low": [
+   1.0,
+   1.0
+  ],
+  "high": [
+   0.10089020771513353,
+   0.14728682170542637
+  ],
+  "effects": [
+   -0.8991097922848664,
+   -0.8527131782945736
+  ],
+  "mean_effect": -0.8759114852897201,
+  "seeds_agreeing": 2,
+  "seeds": 2,
+  "verdict": "confirmed"
+ },
+ {
+  "id": 12,
+  "seam": "freedom.permit_cost",
+  "claim": "a permit dear enough keeps workshops from opening",
+  "expect": "down",
+  "low": [
+   25.029797377830754,
+   42.32283464566929
+  ],
+  "high": [
+   25.950512975256487,
+   19.230769230769234
+  ],
+  "effects": [
+   0.03678478029715191,
+   -0.5456171735241502
+  ],
+  "mean_effect": -0.2544161966134991,
+  "seeds_agreeing": 1,
+  "seeds": 2,
+  "verdict": "contradicted"
+ },
+ {
+  "id": 13,
+  "seam": "freedom.forbidden_sectors",
+  "claim": "forbidding a trade empties it",
+  "expect": "down",
+  "low": [
+   0.6666666666666666,
+   0.627906976744186
+  ],
+  "high": [
+   0.0,
+   0.0
+  ],
+  "effects": [
+   -1.0,
+   -1.0
+  ],
+  "mean_effect": -1.0,
+  "seeds_agreeing": 2,
+  "seeds": 2,
+  "verdict": "confirmed"
+ },
+ {
+  "id": 14,
+  "seam": "education.paid_by",
+  "claim": "a crown that pays schools more children",
+  "expect": "up",
+  "low": [
+   0.7872467222884386,
+   0.7057086614173228
+  ],
+  "high": [
+   0.7806873977086743,
+   0.7338065661047027
+  ],
+  "effects": [
+   -0.008331980806089663,
+   0.03981516201168482
+  ],
+  "mean_effect": 0.01574159060279758,
+  "seeds_agreeing": 1,
+  "seeds": 2,
+  "verdict": "contradicted"
+ },
+ {
+  "id": 15,
+  "seam": "education.girls_allowed",
+  "claim": "letting girls learn raises the schooled share",
+  "expect": "up",
+  "low": [
+   0.4064299424184261,
+   0.3935969868173258
+  ],
+  "high": [
+   0.7872467222884386,
+   0.7057086614173228
+  ],
+  "effects": [
+   0.9369801289835963,
+   0.7929727235052555
+  ],
+  "mean_effect": 0.8649764262444259,
+  "seeds_agreeing": 2,
+  "seeds": 2,
+  "verdict": "confirmed"
+ },
+ {
+  "id": 16,
+  "seam": "education.skill_gain_schooled",
+  "claim": "more learned in a school year leaves a more skilled people",
+  "expect": "up",
+  "low": [
+   1.713631510734558,
+   1.6612765789031982
+  ],
+  "high": [
+   2.0927631855010986,
+   2.1584417819976807
+  ],
+  "effects": [
+   0.22124457468923617,
+   0.2992669669867488
+  ],
+  "mean_effect": 0.2602557708379925,
+  "seeds_agreeing": 2,
+  "seeds": 2,
+  "verdict": "confirmed"
+ },
+ {
+  "id": 17,
+  "seam": "education.trade_requires_years",
+  "claim": "requiring school years to trade shrinks the trading class",
+  "expect": "down",
+  "low": [
+   0.6666666666666666,
+   0.627906976744186
+  ],
+  "high": [
+   0.47619047619047616,
+   0.5740740740740741
+  ],
+  "effects": [
+   -0.2857142857142857,
+   -0.08573388203017834
+  ],
+  "mean_effect": -0.18572408387223202,
+  "seeds_agreeing": 2,
+  "seeds": 2,
+  "verdict": "confirmed"
+ },
+ {
+  "id": 18,
+  "seam": "education.inherit_bonus",
+  "claim": "schooled parents pass an advantage that keeps a family in its class",
+  "expect": "up",
+  "low": [
+   0.015110414378951319,
+   0.06934852734663738
+  ],
+  "high": [
+   0.11945286586379841,
+   0.042417847628539784
+  ],
+  "effects": [
+   6.905333557906609,
+   -0.3883381630223389
+  ],
+  "mean_effect": 3.258497697442135,
+  "seeds_agreeing": 1,
+  "seeds": 2,
+  "verdict": "contradicted"
+ },
+ {
+  "id": 19,
+  "seam": "education.cost_per_child_year",
+  "claim": "a dearer school year means fewer children schooled",
+  "expect": "down",
+  "low": [
+   0.7872467222884386,
+   0.7057086614173228
+  ],
+  "high": [
+   0.7830045523520486,
+   0.747887323943662
+  ],
+  "effects": [
+   -0.005388615558866378,
+   0.0597678118922742
+  ],
+  "mean_effect": 0.027189598166703913,
+  "seeds_agreeing": 1,
+  "seeds": 2,
+  "verdict": "contradicted"
+ }
+]
