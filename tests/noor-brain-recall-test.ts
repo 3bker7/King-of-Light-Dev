@@ -1,0 +1,28 @@
+// Self-check for what a character can bring up. Run: npx tsx tests/noor-brain-recall-test.ts
+import { newBook, recordLine, tell, retention } from '../src/ai/noor-brain/Memory';
+import { recallAbout, canRaise, openSubjects } from '../src/ai/noor-brain/Recall';
+import type { Meaning } from '../src/ai/noor-brain/Dialogue';
+let pass = 0, fail = 0;
+const check = (n: string, ok: boolean, d = '') => { ok ? pass++ : fail++; console.log(`${ok ? 'PASS' : 'FAIL'} ${n}${d ? ' [' + d + ']' : ''}`); };
+const said = (act: Meaning['act'], topic: Meaning['topic'], stance = 0): Meaning => ({ act, topic, stance, amount: 0.6, sincere: true, why: ['self-check'] });
+const b = newBook(), seed = 42;
+recordLine(b, said('promise', 'tax', -0.5), 1, 2, [], 3, 'agreed');
+recordLine(b, said('ask', 'food'), 1, 2, [], 6, 'left_open');
+recordLine(b, said('inform', 'trade'), 3, 4, [], 8);
+recordLine(b, said('inform', 'safety'), 3, 4, [6], 8);
+const r = recallAbout(b, 1, 2, 'tax', 9, seed);
+check('he raises what he said to this man', !!r && r.ep.topic === 'tax', r ? `${r.ep.act} ${r.monthsAgo} months ago` : 'none');
+check('it carries how it ended', r?.ended === 'agreed', String(r?.ended));
+check('it says who said it', r?.byListener === false);
+check('he cannot raise a subject he never discussed with him', !canRaise(b, 1, 2, 'justice', 9, seed));
+check('a subject discussed with someone else and not witnessed is not raised', !canRaise(b, 1, 2, 'trade', 9, seed));
+const witness = recallAbout(b, 6, 1, 'safety', 9, seed);
+check('a witness can raise what he saw', !!witness && witness.party === false, witness ? `seen, strength ${witness.strength.toFixed(2)}` : 'none');
+const toldOk = tell(b, 1, 1, 5, 9, seed);
+check('being told lets him raise it', toldOk && canRaise(b, 5, 2, 'tax', 9, seed), toldOk ? 'can raise' : 'cannot');
+const far = recallAbout(b, 1, 2, 'tax', 3 + 24 * 6, seed);
+check('very old small talk fades before a promise does', far === null || far.ep.kind === 'promised', far ? `${far.ep.kind} still held` : 'nothing held');
+const subs = openSubjects(b, 1, 2, 9, seed);
+check('he can list what is open with this man, strongest first', subs.length >= 2 && subs[0].strength >= subs[subs.length - 1].strength, subs.map((s) => s.ep.topic).join(','));
+check('the promise is held more firmly than the small talk', retention(b, b.eps[0], 1, 9, seed) > retention(b, b.eps[1], 1, 9, seed), retention(b, b.eps[0], 1, 9, seed).toFixed(2));
+console.log(`RESULT: ${pass} passed, ${fail} failed`);

@@ -1,0 +1,34 @@
+// Self-check for closeness as its own axis. Run: npx tsx tests/noor-brain-closeness-test.ts
+import { newMind, type Mind } from '../src/ai/noor-brain/Dialogue';
+import { closenessOf, meet, passMonth, registerFor, distanceOf } from '../src/ai/noor-brain/Closeness';
+import { voiceOf } from '../src/ai/noor-brain/Speech';
+let pass = 0, fail = 0;
+const check = (n: string, ok: boolean, d = '') => { ok ? pass++ : fail++; console.log(`${ok ? 'PASS' : 'FAIL'} ${n}${d ? ' [' + d + ']' : ''}`); };
+const a = newMind(1, 7), b = newMind(2, 7);
+const steps: number[] = []; let prev = closenessOf(a, 2);
+for (let i = 0; i < 100; i++) { meet(a, 2, 'talk'); steps.push(closenessOf(a, 2) - prev); prev = closenessOf(a, 2); }
+check('a hundred conversations make a friend', closenessOf(a, 2) > 0.6, closenessOf(a, 2).toFixed(2));
+check('each conversation adds less than the one before', steps[0] > steps[99], `${steps[0].toFixed(4)} then ${steps[99].toFixed(4)}`);
+const before = closenessOf(a, 2);
+for (let i = 0; i < 24; i++) passMonth(a, 2);
+check('two years apart undoes most of it', closenessOf(a, 2) < before * 0.7, `${before.toFixed(2)} -> ${closenessOf(a, 2).toFixed(2)}`);
+check('a stranger stays a stranger', closenessOf(b, 99) === 0);
+const c = newMind(3, 7), d = newMind(4, 7);
+c.trustIn[2] = 0.8; d.trustIn[2] = 0.8;
+for (let i = 0; i < 40; i++) meet(c, 2, 'talk');
+check('same trust and different history are not equally close', closenessOf(c, 2) > closenessOf(d, 2) + 0.3, `${closenessOf(c, 2).toFixed(2)} vs ${closenessOf(d, 2).toFixed(2)}`);
+const king = newMind(9, 3);
+king.trustIn[0] = 0.9;
+check('a trusted king is still spoken to formally', registerFor(king, 0, 0.95) === 'formal', registerFor(king, 0, 0.95));
+for (let i = 0; i < 40; i++) meet(king, 5, 'talk');
+check('a close friend of no higher rank gets everyday speech', registerFor(king, 5, 0.5) === 'colloquial', registerFor(king, 5, 0.5));
+check('a high-standing listener stays formal however close', registerFor(king, 5, 0.9) === 'formal', registerFor(king, 5, 0.9));
+const e = newMind(6, 7); for (let i = 0; i < 60; i++) meet(e, 2, 'talk'); const peak = closenessOf(e, 2); meet(e, 2, 'quarrel');
+check('a quarrel pulls closeness back without erasing it', closenessOf(e, 2) < peak && closenessOf(e, 2) > peak * 0.7, `${peak.toFixed(2)} -> ${closenessOf(e, 2).toFixed(2)}`);
+const m1: Mind = newMind(10, 7), m2: Mind = newMind(11, 7);
+for (let i = 0; i < 60; i++) meet(m2, 2, 'talk');
+const meaning = { act: 'ask' as const, topic: 'tax' as const, stance: 0, amount: 0.5, sincere: true, why: ['self-check'] };
+const v1 = voiceOf(m1, 2, 0.5, meaning), v2 = voiceOf(m2, 2, 0.5, meaning);
+check('a close listener lowers the politeness weight', v2.distance < v1.distance && v2.weight < v1.weight, `distance ${v1.distance.toFixed(2)} -> ${v2.distance.toFixed(2)}, weight ${v1.weight.toFixed(2)} -> ${v2.weight.toFixed(2)}`);
+check('distance is one minus closeness', Math.abs(distanceOf(m2, 2) - (1 - closenessOf(m2, 2))) < 1e-9);
+console.log(`RESULT: ${pass} passed, ${fail} failed`);
