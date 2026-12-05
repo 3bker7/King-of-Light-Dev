@@ -137,3 +137,18 @@ harvest falls from 0.684 to 0.224. Food grown falls by more than half while land
 cent. It is not a labour shortage: 89,274 adults against 76,567 hands used, and a tenancy rule that moves unworked ground
 to households with hands changed the outcome by nothing at all, year for year. The fault is cropping the ground faster
 than it recovers, which is a mechanism, not a number.
+
+== diagnostic: hold fertility where it stood in year 480, and the kingdom does not fall
+This is a diagnostic and not a fix: it says which constraint binds, and nothing else. The price rule is the corrected one,
+no supply rule is on, and the only change is that fertility is put back to its year-480 level (0.468) every year, which is
+not something any rule in the kingdom does.
+year, people, fertility, price of food, food sold
+510 150061 0.468 0.67 23615
+530 179265 0.468 0.67 28734
+550 201329 0.468 0.67 31041
+570 219949 0.468 0.68 34990
+580 216136 0.468 0.69 34443
+With the ground held, the corrected world grows to 216,136 people by year 580, food stays at about two thirds of a basket
+and the amount sold keeps rising. With the ground wearing out, the same world is down to 127 people by year 600. So the
+binding constraint is fertility, and the fix has to be a rule that rests the ground - fallow, rotation, manure - not a
+bigger recovery number.
