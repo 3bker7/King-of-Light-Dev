@@ -405,5 +405,20 @@ shares: the firm explains 19.0 to 25.5 per cent of the spread instead of 27.2 to
 house to explain - so the shares fall with it. That is a real movement and it is reported as one, not smoothed: the firm
 layer's arithmetic is the same, the world it is measured in is smaller.
 
-**What is still not re-measured on the corrected world**: the firm diagnostics. Everything else in this section is
-measured, and the diagnostics are next.
+**The firm diagnostics on the corrected world, and where they stop being readable.** The diagnostics were run on the
+corrected recording, and the first result is real: of the five hundred houses, 87 close insolvent and 413 out of patience,
+against 9 and 491 on the world as it stands. In a kingdom whose food price runs, a house dies of money nine times more
+often.
+
+Past the fall, the same diagnostics stop meaning anything, and that is reported rather than printed as a finding:
+- the price of food reaches 931,914 and its largest single move is a drop of 394,915, because the price is unbounded and
+  the kingdom is down to a few hundred people;
+- the ceiling binds in 303 years and moves 957,567 of capital against a gross of -13,726,107,945, so the share moved
+  comes out as 0.0 per cent - an artefact of money that has lost its meaning, not a result;
+- the biggest house ends at 43,555 against 28,864 for the same house with an average man, which is not the same comparison
+  as section 8 and must not be read as one.
+
+The honest conclusion is a limit on the re-measure itself: the corrected world is a usable measurement world only until
+the fall, around year 520. Beyond it the numbers are arithmetically valid and economically meaningless. So the firm layer
+cannot be re-measured over a thousand years on this world until the ground is fixed; the figures above hold up to the fall,
+and the documents say where they stop.
