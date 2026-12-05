@@ -121,30 +121,28 @@ exactly.
 
 The recorder runs this repository's own kingdom - brakes on, culture and schooling emerging, the line of rulers on, the
 B3 soil settings - and records, year by year, the world a firm meets plus a trait-blind sample of forty townsmen who
-could have opened a workshop. It is resumable: a snapshot every twenty years means a recording cut short by the
-machine's time limit costs twenty years, and years already in the file are not recorded twice.
-
-**Where it stands: 575 years of the thousand, and the recorder resumes.** That is a limit of the machine, not of the
-model: this kingdom is far larger than the reference's (458,291 people at year 575 against the reference's 70,872 at
-year 400), so one year now costs seconds and a thousand years does not fit in one sitting. The recording picks up from
-its own snapshot; the numbers below are the firms' run on the years recorded so far.
+could have opened a workshop. It is resumable: a snapshot every five years means a recording cut short by the machine's
+time limit costs five years, and years already in the file are never recorded twice. **The thousand years are recorded
+in full**, and the numbers below are the firms' run on that whole world.
 
 That world is not the reference's. The two kingdoms part company at about year 45 (see the brakes document), so the
-firms founded on our tape are not the reference's five hundred. On our 575 years:
+firms founded on our tape are not the reference's five hundred. On our thousand years:
 
-| | our tape, 575 years |
+| | our tape, 1,000 years |
 |---|---|
-| firms founded, last founding year | 460, year 575 (the cap of 500 was never reached, so founding was still going) |
-| survival at 1, 5, 10, 25, 50 years | 98.0, 77.4, 53.6, 12.4, 2.0% |
-| successions, to a son | 223, 63 |
-| years the capital ceiling bound | 272 |
-| alive at the end | 10 |
-| founders from nothing | 155 |
-| firm-years measured | 6,320 |
-| the man's share of the spread | 30.2% firm, 8.2% leader beyond it |
+| firms founded, last founding year | 500, year 615 |
+| survival at 1, 5, 10, 25, 50, 100 years | 98.0, 75.4, 50.4, 11.4, 2.4, 0.0% |
+| successions, of which to a son | 242, 70 |
+| years the capital ceiling bound | 275 |
+| alive at the end | 0 |
+| founders from nothing | 195 |
+| firm-years measured | 6,822 |
+| the man's share of the spread | 31.1% firm, 9.6% leader beyond it |
 
-The shape is the reference's: firms die young, the few that live grow large, and most of the spread is the firm rather
-than the man. The levels differ because the world differs, and they are reported as they came out.
+The shape is the reference's: firms die young, the few that live grow large, most of the spread is the firm rather than
+the man, and the men still add about a tenth beyond it. The levels differ because the world differs. One difference
+worth naming: this kingdom's people rise to 458,291 by year 575 and fall back to 337,773 by year 1,000, so the last
+firms found their markets in a shrinking country, and the firms that survived the end of the run are none.
 
 ## 5. Sweeping the authored numbers
 

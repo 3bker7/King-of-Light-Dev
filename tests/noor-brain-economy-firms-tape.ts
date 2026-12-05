@@ -47,7 +47,7 @@ while (eco.year < target) {
     const { row, pool } = yearRecord(k, eco.year, widx, SEED);
     appendFileSync(partsPath, JSON.stringify({ row, pool }) + '\n');
   }
-  if (eco.year % 20 === 0) writeFileSync(progressPath, JSON.stringify(eco.exportState()));
+  if (eco.year % 5 === 0) writeFileSync(progressPath, JSON.stringify(eco.exportState()));
 }
 writeFileSync(outPath, JSON.stringify(eco.exportState()));
 console.log(`recorded to year ${eco.year}, ${eco.population} people, in ${((Date.now() - startedAt) / 1000).toFixed(0)}s`);
