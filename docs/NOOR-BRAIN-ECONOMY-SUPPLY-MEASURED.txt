@@ -152,3 +152,29 @@ With the ground held, the corrected world grows to 216,136 people by year 580, f
 and the amount sold keeps rising. With the ground wearing out, the same world is down to 127 people by year 600. So the
 binding constraint is fertility, and the fix has to be a rule that rests the ground - fallow, rotation, manure - not a
 bigger recovery number.
+
+== the arithmetic of the ground, and the rule that rests it
+The ground recovers 0.005 of fertility for every share of the 140,000 acres left alone and loses 0.03 for every share
+cropped. It therefore only holds its strength while the share cropped stays under 0.005 / (0.005 + 0.03) = 14.3 per cent,
+which is 20,000 acres. The kingdom crops 40 per cent by year 480 and 56 per cent by 522, three to four times what the
+ground can carry. No rule about where the ground goes can change that arithmetic; only resting it, or a ground that
+recovers faster, can.
+
+The rule that rests it was built and measured (EconomyFallow: resting starts below 0.40 fertility and reaches half the
+holding at the weakest, with the rested ground given back as the ground recovers). It made the kingdom worse, not better:
+year, people, fertility, share rested, price of food, food sold
+510 182511 0.135 0.33 1.05 23496
+520 235122 0.050 0.44 17.51 8907
+530 270177 0.050 0.44 454.38 9818
+540 33262 0.054 0.43 60724.52 836
+550 834 0.095 0.38 765625570688.16 0
+600 17 0.050 0.44 1.739844474578928e+21 129
+The reason is plain once seen: resting ground takes food out of this year's harvest to protect next decade's, and a kingdom
+that is already short of food dies of the cure. Even at 44 per cent rested the share cropped stays above 14.3 per cent, so
+fertility never recovers, and the kingdom pays the cost of resting without ever collecting the benefit.
+
+What this means for the fix, stated as the measurement leaves it: the ground's own numbers make sustainable farming
+impossible at any population the kingdom reaches - 20,000 acres of 140,000 is the whole sustainable farm. So the fix is
+either a ground that recovers faster under a named practice (manure, rotation, a second field let to animals) or a
+kingdom that stops growing at 20,000 acres' worth of people. Both are mechanism changes with a number in them, and the
+number has to be named and measured rather than tuned until the curve looks right.
