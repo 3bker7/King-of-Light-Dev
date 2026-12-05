@@ -49,11 +49,21 @@ and never writes back into it. The king is the player; the model advises and nev
    stop of 9.0 for 516 years and, at that price, the share of spending that goes to anything other than food is zero: the
    kingdom buys nothing but food for five centuries. Both are the same kind of mistake: a number where a mechanism should
    be.
-5. **The food system saturates.** With the stop removed the price climbs to 9.5 and beyond while demand stays 3.5 times
-   supply: the kingdom has grown past what its land can feed, and no price can fix that. It needs land, yield or imports.
+5. **The food system saturates, and taking the stop off does not fix it: the kingdom collapses.** With the stop removed
+   the price climbs to 9.5 by year 520 while demand stays 3.5 times supply. Between 520 and 531 it goes to 768.89 and the
+   population falls from 205,931 to 180,604; by year 1000 the kingdom is 48,488 people, against a peak of 515,925 in the
+   stopped world. I then built the three answers it seemed to need - new ground, buying abroad, better yields - and
+   measured each on the same history: all three push the fall back and change who is left at year 600 (new ground 861
+   people, know-how 736, no answer 127, buying abroad 98), and none of them prevents it. The cause is not the price and
+   not the supply channel. The kingdom's fields grow faster than its adult labour, so each farm is worked short; farms
+   keep a nearly constant share of what they grow for themselves, and the share they sell collapses from 21,917 to 6,264
+   while production falls from 44,544 to 29,871. A price cannot hire a hand. This is the single most important thing I
+   found, and it is the one I would fix first in the game: tie the land a household may work to the hands it has.
 6. **The late population decline is unexplained.** Population peaks at 515,925 in year 585 and ends 34.2 per cent lower,
    with only 3.9 in a hundred hungry while it falls. A kingdom losing a third of its people while nobody is hungry is not
-   a famine, and I do not yet know what it is.
+   a famine, and I do not yet know what it is. The corrected world does offer one candidate mechanism - fields outgrowing
+   the hands that work them - but that is a lead and not a finding: nothing yet shows it is what happens in the stopped
+   world, and it would have to be measured there before it is written down as the answer.
 7. **Performance.** A year costs about 0.7 seconds at 175,000 people and 6.5 at 500,000. A thousand years is twenty
    sittings. That is why the tape is recorded in pieces.
 8. **No empirical validation.** None of this is checked against real history. It is checked against itself, against its

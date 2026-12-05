@@ -290,3 +290,74 @@ spending that goes to anything other than food is computed as 1.2 times (1 minus
 zero and 0.85, which is negative at a price of 9 and therefore zero - so the kingdom stops buying anything but food for
 five hundred years. Two effects, one cap. Fixing it means letting supply respond instead of stopping the price, and every
 number measured on that world would then need re-measuring, which is why it is recorded here and not changed.
+
+## 10. The corrected world: what happens when the price is allowed to speak
+
+Everything above was measured on the world as it stands, with the price of food stopped at 9.0. This section re-measures
+the same things on the world the stop removed, so that the food fix is not a change nobody checked.
+
+**The corrected thousand-year recording.** The kingdom is seed 20261205 with the brakes on, culture and schooling
+emerging, the line of rulers on, and the B3 soil settings - the same world as section 4, with the price rule of section 9
+in place of the stop. It agrees with the earlier 520-year run exactly, year for year, up to year 520: price 9.515, people
+205,931. Then it does not settle at a dearer price, it collapses.
+
+| year | price of food | people |
+|---|---|---|
+| 500 | 0.820 | 151,853 |
+| 510 | 1.007 | 162,950 |
+| 520 | 9.515 | 205,931 |
+| 531 | 768.89 | 180,604 |
+| 600 | 0.603 | 127 |
+| 1000 | 0.482 | 48,488 |
+
+The stopped world reached 515,925 people at its peak in year 585. The corrected world never gets there, falls to a few
+hundred by 600, and ends at 48,488 - a tenth of the peak, with food cheap because almost nobody is left to want it.
+
+**Why it falls, year by year.** The food account says it plainly, and it is not a price effect:
+
+| year | land | hands the farms need | landless hands available | food grown | kept by the farms | sold |
+|---|---|---|---|---|---|---|
+| 501 | 65,455 | 8,890 | 5,912 | 43,658 | 21,741 | 21,917 |
+| 510 | 70,640 | 11,149 | 5,641 | 44,544 | 23,009 | 21,534 |
+| 519 | 77,514 | 12,185 | 6,683 | 29,871 | 23,446 | 6,425 |
+| 525 | 76,079 | 11,784 | 8,443 | 30,182 | 23,918 | 6,264 |
+
+Land grows from 65,455 to 77,514 while the landless hands who could work it stay between 5,600 and 8,400: the farms need
+about twice the labour that exists for hire. Production per field falls, the farms keep a nearly constant share for
+themselves, and the share they sell collapses from 21,917 to 6,264. The price then does what an unbounded price does, and
+the deaths follow. A price cannot hire a hand, and nothing in the kingdom shrinks a farm to the hands it has.
+
+**The three answers, measured.** Three rules were built and measured on that same history, each an authored strength and
+each marked so (EconomyFoodSupply): new ground cleared while food is dear, imports bought at half again the price out of
+the treasury, and know-how raising what the same ground grows.
+
+| rule | peak people | people at year 600 | treasure at 600 |
+|---|---|---|---|
+| new ground | 250,030 | 861 | 11,481 |
+| know-how | 248,983 | 736 | 17,975 |
+| no answer | 218,375 | 127 | -51,413 |
+| buying abroad | 234,264 | 98 | 473 |
+
+Every one of them ends in the same place: a quarter of a million people turned into a few hundred. What they change is
+when the fall starts and who is left at the end. At year 520 the order was know-how first by a wide margin (price 1.35
+against 9.52); at year 600 it is new ground first, because fields keep paying after the crash and know-how does not. Both
+readings are in the file, because the ranking flips and a reader should see it flip rather than be told one number.
+
+**The firm layer on the corrected world.** Five hundred firms founded on the corrected recording:
+
+| | corrected world | the four seeds, world as it stands |
+|---|---|---|
+| survival at 10 years | 45.0% | 51.8 - 53.0% |
+| survival at 25 years | 9.0% | 8.6 - 10.6% |
+| firm share of the spread | 30.5% (24.6 adjusted) | 27.2 - 37.8% |
+| leader beyond the firm | 8.7% (7.6 adjusted) | 7.2 - 10.4% |
+| firms still trading at the end | 0 | not measured |
+
+The shares land inside the old ranges. The one figure outside them is ten-year survival, down to 45.0 from a floor of
+51.8. In plain words: fixing the food price changes how many people there are and when they die, and it does not change
+what a house is worth or how much of a man's fate his own house explains. That is a good sign for the firm layer - it is
+not leaning on the broken world.
+
+**What is not yet re-measured on the corrected world**, stated rather than implied: the four seeds, the sweeps over the
+layer's authored numbers, and the firm diagnostics. Until those are run, the firm figures above are one history against
+four, and the document says so.
