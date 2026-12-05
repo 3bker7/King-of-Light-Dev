@@ -28,10 +28,21 @@ something beyond the thing itself.
 - A private quarrel moves nobody and no story of it carries.
 - A thing left open moves nobody: there is nothing to have an opinion about.
 
+## How far a story travels
+
+`spreadStory(...)` walks the chain of tellings: a man tells the men he is close to (closeness above 0.3), each hop carries a third of the
+last one, and it stops when a telling is worth less than 0.005 or after six hops.
+
+Measured in a town of 300 men, each close to four drawn others: three men saw the quarrel, **65 more heard of it over 2 hops**, and it died
+there. It reached a fifth of the town and stopped, and a quarrel nobody saw reached nobody. Every man who only heard it carries it in his
+own words, naming who told him.
+
 ## What is authored and what is measured
 
 - Measured: every number above.
-- Authored, not measured: the weight of seeing something (0.12) against hearing of it (0.05), and the share closeness takes off it (0.6).
+- Authored, not measured: the weight of seeing something (0.12) against hearing of it (0.05), the share closeness takes off it (0.6), and
+  the three numbers that decide how far a story goes (tell only to a man at closeness 0.3 or above, a third of the weight per hop, stop
+  below 0.005).
   The design material has no numbers for this, and the two sources describe the shape of the effect, not its size.
 
 ## What it does not do yet
@@ -40,7 +51,8 @@ something beyond the thing itself.
   not this layer's.
 - A witness does not weigh what he saw against a settled opinion beyond a fixed closeness term: a man with a good opinion of someone is
   not modelled as harder to move than a man with none.
-- Nothing spreads a story more than one step: a man who is not told by a witness is not reached.
+- A story spreads through closeness only. A market, a well or a street where men who are not close meet is not modelled, and those are
+  where most news actually travels.
 
 ## Wiring
 
@@ -49,3 +61,4 @@ something beyond the thing itself.
 | `witnessed(result, A, B, witnesses)` | what the men who saw it now think | stack-only: no live caller |
 | `heardOf(result, A, B, listeners, teller)` | what a story does to a man who was not there | stack-only: no live caller |
 | `standingAfter(changes)` | the town's view, added up per pair | stack-only: no live caller |
+| `spreadStory(...)` | the chain of tellings, hop by hop | stack-only: no live caller |

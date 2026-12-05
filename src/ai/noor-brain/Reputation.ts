@@ -86,3 +86,43 @@ export function standingAfter(changes: StandingChange[]): Map<string, number> {
   }
   return m;
 }
+
+/**
+ * A story does not stop at the man who was told it. He tells the men he is close to, and they tell the men they are close to, and it gets
+ * weaker at every step until it is worth nothing. `spreadStory` walks that chain: each hop only reaches men the teller is close to
+ * (closeness above TELL_AT), each hop carries a third of the last one, and it stops when a telling is worth less than WORTH_TELLING.
+ *
+ * Design choice, not a measured result: those three numbers. The sources describe a story weakening with each telling; they do not say by
+ * how much, and the town measurement says what these do.
+ */
+export const TELL_AT = 0.3;
+export const HOP_SHARE = 1 / 3;
+export const WORTH_TELLING = 0.005;
+
+export function spreadStory(result: QuarrelResult, A: Claimant, B: Claimant, tellers: Claimant[], townsfolk: Claimant[], firstHand: StandingChange[]): { changes: StandingChange[]; reached: number[]; hops: number } {
+  const out: StandingChange[] = [...firstHand];
+  if (result.winner === 'none' || !result.public) return { changes: out, reached: [], hops: 0 };
+  const win = result.winner === 'a' ? A : B, lose = result.winner === 'a' ? B : A;
+  let frontier = tellers.filter((t) => t.m.id !== A.m.id && t.m.id !== B.m.id);
+  const reached = new Set<number>(frontier.map((t) => t.m.id));
+  let hops = 0;
+  let weight = (frontier[0] ? weightFor(frontier[0], win.m.id, false) : 0) * HOP_SHARE;
+  while (frontier.length && weight >= WORTH_TELLING && hops < 6) {
+    hops++;
+    const next: Claimant[] = [];
+    for (const teller of frontier) {
+      for (const l of townsfolk) {
+        if (reached.has(l.m.id) || l.m.id === A.m.id || l.m.id === B.m.id) continue;
+        const close = Math.max(0, Math.min(1, l.m.closeness?.[teller.m.id] ?? 0));
+        if (close < TELL_AT) continue;
+        out.push({ viewer: l.m.id, subject: win.m.id, delta: weight * close, why: `he heard from ${teller.m.id} that he held to it`, saw: false });
+        out.push({ viewer: l.m.id, subject: lose.m.id, delta: -weight * close, why: `he heard from ${teller.m.id} that he lost it`, saw: false });
+        reached.add(l.m.id);
+        next.push(l);
+      }
+    }
+    frontier = next;
+    weight *= HOP_SHARE;
+  }
+  return { changes: out, reached: [...reached], hops };
+}

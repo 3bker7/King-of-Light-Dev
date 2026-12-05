@@ -61,3 +61,27 @@ check('and every change says what the man saw', seen.every((c) => c.saw && c.why
 }
 
 console.log(`\nRESULT: ${pass} passed, ${fail} failed`);
+
+// how far a story travels through a town, and whether it dies out
+{
+  const { spreadStory } = await import('../src/ai/noor-brain/Reputation');
+  const r = (() => { let x = 7; return () => { x ^= x << 13; x >>>= 0; x ^= x >> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; })();
+  // a town of 300 where every man is close to a few others, drawn from the same generator
+  const town = Array.from({ length: 300 }, (_, i) => {
+    const m = newMind(1000 + i, SEED);
+    const closeness: Record<number, number> = {};
+    for (let k = 0; k < 4; k++) closeness[1000 + Math.floor(r() * 300)] = 0.4 + r() * 0.6;
+    return claimantOf({ ...m, closeness }, SEED, MONTH);
+  });
+  const start = [town[0], town[1], town[2]];
+  const first = witnessed(result, strong, weak, start);
+  const spread = spreadStory(result, strong, weak, start, town, first);
+  const seenFirst = new Set(first.map((c) => c.viewer));
+  const heardOnly = spread.reached.filter((id) => !seenFirst.has(id));
+  console.log(`a story of the quarrel: ${start.length} saw it, ${heardOnly.length} more heard of it, ${spread.hops} hops, ${spread.changes.length} changes of view`);
+  check('a story reaches men who were not there', heardOnly.length > 0, `${heardOnly.length} heard`);
+  check('and it dies out instead of reaching the whole town', heardOnly.length < town.length - 10, `${heardOnly.length} of ${town.length}`);
+  check('the men who were told carry the story in their own words', spread.changes.filter((c) => !c.saw).every((c) => c.why.includes('heard from')));
+  const privateQuarrel2 = quarrel(strong, weak, { what: 'land', worth: 400, public: false }, book, MONTH, SEED);
+  check('a quarrel nobody saw does not spread at all', spreadStory(privateQuarrel2, strong, weak, start, town, []).reached.length === 0);
+}
