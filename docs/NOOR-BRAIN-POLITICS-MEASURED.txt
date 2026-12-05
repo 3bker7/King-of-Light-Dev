@@ -161,3 +161,25 @@ did so from a smaller kingdom (18,000 to 196,000 people); at the top of the curv
 So the restarts only work while the kingdom is small, and years 615-1000 cannot be produced by restarting at this
 size. What would produce them: a single process that runs the whole thousand years without stopping, or a leaner save
 that does not rebuild every person on load. Neither exists yet. The table stops at 614 and says so.
+
+THE LANDLESS CLASS FOUND - AND THE FLIGHT CHANNEL FIRES FOR THE FIRST TIME
+Hunger was being counted as a current, and a landless household is nearly always hungry, so the hungry current
+swallowed the landless one: the landless share was 0.000 in every world ever measured, and the "people leave the
+land" channel could never fire. That was a counting fault, not a fact about the world.
+Fixed: the currents are now positions only - on the land, town-dwelling, landless - and they still add to one.
+Hunger is counted on its own, because it is a state a household can be in whatever its position.
+Fixed world, 200 years, seed 20261205, after the fix:
+   year  people  landed towns landless hungry  channel
+     50     124   0.968  0.016  0.016   0.032  flight
+    100     577   0.972  0.011  0.018   0.053  flight
+    150    2750   0.891  0.104  0.005   0.019  none
+    200    5074   0.934  0.060  0.007   0.089  voice
+    300   26797   0.913  0.077  0.009   0.112  voice
+    400   76569   0.914  0.075  0.010   0.071  voice
+The currents add to 1.000 in every row.
+What this says: about one adult in a hundred stands on no ground at all in the fixed world, and in the young kingdom
+- when the crown's standing is still low and there is no land to spare - some of them leave. That is the flight
+channel, reached for the first time in any run.
+And what it cost: with the townsmen now visible, the channel where they speak fires in most years of the middle
+centuries. That is one channel doing most of the talking; it is a reading, not an event, and it is worth watching
+that it does not become wallpaper.

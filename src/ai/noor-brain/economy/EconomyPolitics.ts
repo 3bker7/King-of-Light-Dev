@@ -100,7 +100,7 @@ export function politicsYear(eco: Economy, state: PoliticsState, opts: { taxRate
   const favour = opts.favouritism ?? 0;
   const war = opts.warCost ?? 0;
   const schooled = Number(s.k.cur.schooled instanceof Uint8Array ? 0 : (s.k.cur.schooled ?? 0));
-  let adults = 0, opinionSum = 0, weightSum = 0;
+  let adults = 0, opinionSum = 0, weightSum = 0, hungryAdults = 0;
   const support: Record<Current, number> = { landed: 0, townsmen: 0, landless: 0, hungry: 0 };
   let wealthSum = 0, wealthCount = 0;
   for (let i = 0; i < h.m; i++) {
@@ -117,20 +117,22 @@ export function politicsYear(eco: Economy, state: PoliticsState, opts: { taxRate
       - POLITICS.opinion_favour * favour * (ratio > 1.2 ? 1 : 0) - POLITICS.opinion_war * war);
     const weight = a * (1 + POLITICS.schooled_weight * school);
     opinionSum += score * weight; weightSum += weight;
-    // currents: a household leans where its own position points
-    // exactly one current per adult, so the shares add up to one: the hungry first, then those with ground,
-    // then the schooled landless (the townsmen), then the rest of the landless
-    if (ratio < 1) support.hungry += a;
-    else if (land > 0) support.landed += a;
+    // currents: where a household stands, exactly one per adult so the shares add up to one.
+    // Hunger is NOT a current: it is a state a household can be in whatever its position, so it is counted on its own
+    // and reported separately. The first version put the hungry first among the currents, and because a landless
+    // household is nearly always hungry, the landless current was empty in every world ever measured - which hid the
+    // one class the "people leave the land" channel depends on.
+    if (land > 0) support.landed += a;
     else if (school > 0.2) support.townsmen += a;
     else support.landless += a;
+    if (ratio < 1) hungryAdults += a;
     wealthSum += h.income[i]; wealthCount += 1;
   }
   const opinion = weightSum > 0 ? opinionSum / weightSum : 0;
   const share = (v: number) => (adults > 0 ? v / adults : 0);
   const currents: Record<Current, number> = {
     landed: share(support.landed), townsmen: share(support.townsmen),
-    landless: share(support.landless), hungry: share(support.hungry),
+    landless: share(support.landless), hungry: share(hungryAdults),
   };
   // the record: what was done to whom, still remembered. A riot in living memory costs a crown standing even after
   // the harvest comes back, which is the whole point of a record that outlives the year.
