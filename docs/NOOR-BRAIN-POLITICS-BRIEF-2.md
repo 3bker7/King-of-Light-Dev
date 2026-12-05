@@ -1,5 +1,12 @@
 # Politics in a thousand-year kingdom - second analysis brief
 
+**Note added after this brief was sent:** the model changed in response to the answer. The crown's standing is now
+its own stock built from the crown's conduct rather than from the people's opinion, the record fades with the people
+who are still alive to remember it, and the powerful have a power separate from their loyalty. The numbers in
+sections 3.1 to 3.4 were measured before those changes and no longer describe the current model; they are kept
+because they are what the outside pass was answering. The 614-year table is the one most affected and has to be
+re-measured.
+
 This is a compiled analysis file, not source. Every number in it was printed by a run and every run is identified by
 its seed, its length and the world it ran on. Where a number is an authored design choice rather than a measured
 result, it says so.

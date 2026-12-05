@@ -184,6 +184,12 @@ And what it cost: with the townsmen now visible, the channel where they speak fi
 centuries. That is one channel doing most of the talking; it is a reading, not an event, and it is worth watching
 that it does not become wallpaper.
 
+NOTE ON WHAT IS STALE IN THIS DOCUMENT
+Everything measured before "the outside pass's first two points" describes the politics layer as it was: standing
+taken from opinion, memory fading by calendar time, the powerful without a separate power. The 614-year table at the
+top of this document is the one most affected and must be re-measured before it is quoted again. It is kept because
+it is the record of what was measured then, not because it still describes the model.
+
 THE OUTSIDE PASS'S FIRST TWO POINTS, IMPLEMENTED AND MEASURED
 The outside analysis said the model was using one number for several different processes: the people's opinion was
 standing in for the crown's legitimacy, and a calendar half-life was standing in for memory. Both were fair.
