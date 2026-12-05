@@ -299,3 +299,25 @@ honest arithmetic and a silly sentence. An option whose cost is trivial should n
 the same defect appears in the tribute option and both need a floor.
 Not done: no answer actually resolves the challenge. Buy, break, divide and concede are words in a sheet until
 something in the model changes when the player picks one.
+
+THE CROWN'S ANSWERS, MEASURED - AND THE REASON A CONSPIRACY CANNOT ARISE YET
+All four answers were given at the first challenge of a crown taxing twenty per cent, and all four changed the
+numbers for a moment and nothing more:
+  buy:      loyalty 0.193 -> 0.493 for 0.7 of gold; by year 100 it was back to 0.180. Challenge years 139 of 200.
+  break:    loyalty 0.193 -> 0.343, standing 0.569 -> 0.469, 29 acres taken from the great houses; challenge years
+            143. The kingdom ends slightly larger (51,187 people against 49,515) because the ground taken returns to
+            the crown's pool and is granted out again.
+  divide:   loyalty 0.193 -> 0.293, standing 0.569 -> 0.519; challenge years 139.
+  concede:  loyalty 0.193 -> 0.543, standing 0.569 -> 0.449; challenge years 139.
+What that says: an answer given once while the cause still stands is spent and lost. The cause is the tax, and buying,
+breaking, dividing or conceding does not change it.
+
+AND THEN THE FINDING THAT MATTERS MORE
+The tax in this model is not a number the politics layer chooses: the king's own kind sets it every year, as the
+kingdom's base rate multiplied by that kind's greed. The four kinds multiply by 1.00, 1.65, 0.70 and 1.40, so the
+hardest-taxing king the model can produce taxes about 0.10 - just under the twelve per cent where the powerful begin
+to grumble and well under the twenty per cent where they turn. So the conspiracy cannot arise from the model's own
+rulers at all. It is the same pattern as the unreachable channels: the mechanism was built and measured against a
+pressure the world does not produce.
+That is the next thing to fix, and it is not a number in the politics layer: either a king kind that taxes hard for a
+war exists, or the crown's answers have to include lowering the tax, which is the one lever that reaches the cause.
