@@ -91,11 +91,13 @@ import {
   sanitizeClockOnHydrate,
 } from './clock';
 import {
+  ageYears,
   generateInitialCitizens,
   reconcileCitizens,
   sanitizeCitizensOnHydrate,
   sumCitizenWealth,
 } from './citizens';
+import { recordRoyalAct } from './royalMemory';
 import {
   addCitizenMemory,
   computeKingdomCulturePressure,
@@ -283,6 +285,7 @@ import type {
   SalarySystemMode,
   SalarySystemState,
   SlotIndex,
+  TaxPolicy,
   TaxPolicyMode,
   ThemeId,
   ToastItem,
@@ -559,7 +562,8 @@ export function createFreshGameState(
   genesisSeed?: number,
   rng?: () => number,
   citizenLearningEnabled?: boolean,
-  movementLayerEnabled?: boolean
+  movementLayerEnabled?: boolean,
+  options?: { politicsEnabled?: boolean }
 ): GameState {
   const endowment =
     typeof genesisSeed === 'number' && Number.isFinite(genesisSeed)
@@ -708,6 +712,9 @@ export function createFreshGameState(
     lastBankNetWorthWarnMonth: 0,
     advisorBriefing: null,
     taxPolicy: { ...DEFAULT_TAX_POLICY },
+    // Politics substrate: present ONLY when the caller opted in —
+    // absent keeps genesis (and every save of it) byte-identical.
+    ...(options?.politicsEnabled === true ? { politicsEnabled: true as const } : {}),
     decrees: [],
     provinces: [],
     camp: { cubeId: null, residentIds: [] },
@@ -1359,6 +1366,8 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
         : 0,
     advisorBriefing,
     taxPolicy,
+    // Politics substrate: only a literal true in the save revives it.
+    ...(saved.politicsEnabled === true ? { politicsEnabled: true as const } : {}),
     decrees,
     provinces: hydratedProvinces,
     camp: hydratedCamp.camp,
@@ -2331,6 +2340,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             dailySold: nextDailySold,
             lastBankNetWorthWarnMonth: nextLastBankNetWorthWarnMonth,
             taxPolicy: state.taxPolicy,
+            politicsEnabled: state.politicsEnabled === true,
             decrees: nextDecrees,
             advisorBriefing: nextAdvisorBriefing,
             provinces: nextProvinces,
@@ -3310,6 +3320,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         requestId: action.requestId,
         approve: action.approve,
         rejectReason: action.rejectReason,
+        politicsEnabled: state.politicsEnabled === true,
       });
 
       if (!res.resolved) {
@@ -3721,6 +3732,32 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         taxMode: nextPolicy.mode,
       });
 
+      // Politics substrate (§0): a change in the fiscal burden is a
+      // royal act every working-age citizen experiences the day it is
+      // decreed. The burden is signed (take +%, grant -%): a positive
+      // delta is remembered as a raise, a negative one as an easing —
+      // with the real delta as the amount. Only under the flag; the
+      // decree itself (and its mood math) is untouched either way.
+      const burdenOf = (p: TaxPolicy): number =>
+        p.mode === 'take' ? p.percent : p.mode === 'grant' ? -p.percent : 0;
+      const burdenDelta = burdenOf(nextPolicy) - burdenOf(state.taxPolicy);
+      const nextCitizens =
+        state.politicsEnabled === true && burdenDelta !== 0
+          ? state.citizens.map((c) =>
+              ageYears(c, state.totalMonths) >= 14
+                ? {
+                    ...c,
+                    royalMemory: recordRoyalAct(
+                      c.royalMemory,
+                      state.totalMonths,
+                      burdenDelta > 0 ? 'rate_raised' : 'rate_eased',
+                      Math.abs(burdenDelta)
+                    ),
+                  }
+                : c
+            )
+          : state.citizens;
+
       const evalNeeds = computeNeedsAndSatisfaction(
         state.cubes,
         state.warehouse,
@@ -3733,6 +3770,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
 
       const updated: GameState = {
         ...state,
+        citizens: nextCitizens,
         taxPolicy: nextPolicy,
         decrees: nextDecrees,
         satisfaction: applyArrearsCap(evalNeeds.satisfaction, arrearsWithIstisna(state.arrears, state.constructionIstisna), state.population),

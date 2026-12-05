@@ -237,6 +237,11 @@ export interface MonthlyProcessorInput {
   dailySold?: Record<string, number>;
   lastBankNetWorthWarnMonth?: number;
   taxPolicy?: TaxPolicy;
+  /** Politics substrate (note §0): threads GameState.politicsEnabled
+   * into the private payroll (recording + collection gap) and the
+   * land-request funnel (security gate). Absent/false = both run
+   * their legacy behavior, exactly. */
+  politicsEnabled?: boolean;
   decrees?: Decree[];
   advisorBriefing?: AdvisorBriefing | null;
   provinces?: Province[];
@@ -1225,6 +1230,7 @@ export function runMonthlyProcessor(
     totalMonths: nextTotalMonths,
     taxPolicy,
     availableGrantGold: gold,
+    politicsEnabled: input.politicsEnabled === true,
   });
   citizens = privPayRes.citizens;
   privateAds = privPayRes.privateAds;
@@ -1589,6 +1595,7 @@ export function runMonthlyProcessor(
     warehouse,
     lastMonthStats: input.lastMonthStats ?? createZeroLastMonthStats(),
     staffedSlots: staffingForLandRequests.staffedSlots,
+    politicsEnabled: input.politicsEnabled === true,
   });
   const nextLandRequests = landReqRes.landRequests;
 

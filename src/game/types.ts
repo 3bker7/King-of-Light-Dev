@@ -787,6 +787,37 @@ export interface CitizenMemory {
   amount: number | null;
 }
 
+// ── Politics substrate (political-economy note 2026-12-05, §0) ───────
+// A ROYAL ACT the citizen personally experienced (or that touched his
+// household), remembered with its month and its real magnitude. This
+// is the ONLY channel through which the king's governing style enters
+// citizen decisions: there is no global policy-stance number anywhere
+// in the state, and no aggregate is ever written back into a decision
+// (م5: gauges are descriptive only). Entries are recorded ONLY when
+// GameState.politicsEnabled is on; absent (undefined) otherwise, so
+// pre-substrate saves hydrate unchanged. Kinds whose decrees do not
+// exist yet (covenant, inspection, elite grants) are part of the
+// vocabulary now so the memory format never has to migrate when those
+// decrees land; nothing records them yet.
+export type RoyalActKind =
+  | 'grant_received'
+  | 'take_suffered'
+  | 'rate_raised'
+  | 'rate_eased'
+  | 'land_approved'
+  | 'covenant_kept'
+  | 'covenant_broken'
+  | 'inspection_suffered'
+  | 'elite_grant_witnessed';
+
+export interface RoyalMemoryEntry {
+  month: number;
+  kind: RoyalActKind;
+  /** Real magnitude of the act: gold for grants/takes, percent-point
+   * burden delta for rate changes, land price for approvals. */
+  amount: number;
+}
+
 // ── V5 Prompt 8: Citizen wardrobe (خزانة مواطن) ──────────────────────────
 // An outfit exists ONLY because a clothing-shop sale created it (the
 // citizen paid real money and the shop's real stock fell by one). Wear
@@ -985,6 +1016,13 @@ export interface Citizen {
   // Read/written ONLY through the priors.ts interface; evidence
   // count is confidence. Hydrate default undefined (nothing learned).
   priors?: CitizenPriors;
+  // Politics substrate (§0): this citizen's memory of ROYAL ACTS he
+  // experienced — grants received, takes suffered, rate shocks,
+  // approvals. Read ONLY through the royalMemory.ts interface
+  // (perceived security / justice balance are derived at read time,
+  // never stored). Recorded only when GameState.politicsEnabled is
+  // on. Hydrate default undefined (no royal acts experienced).
+  royalMemory?: RoyalMemoryEntry[];
   // Board repair V1: the citizen's held silver (0-99) — the
   // fractional part of wages received under silver-exact settlement
   // (daily pays and pro-rated advances land partly in silver; the
@@ -2050,6 +2088,12 @@ export interface GameState {
   advisorBriefing: AdvisorBriefing | null;
   taxPolicy: TaxPolicy;
   decrees: Decree[];
+  // Politics substrate master flag (political-economy note §0):
+  // absent/false = the substrate is fully inert — no royal acts are
+  // recorded, the founding security gate and the private collection
+  // gap stay at their legacy behavior, and saves stay byte-identical
+  // to pre-substrate saves (the key is serialized only when true).
+  politicsEnabled?: boolean;
   // Prompt 7 Provinces, Arrival Camp & Province Events
   provinces: Province[];
   camp: ArrivalCamp;
@@ -2181,6 +2225,9 @@ export interface PersistedSaveData {
   // S1 — King's Currency (optional for pre-S1 saves).
   kingsCoin?: KingsCoinState;
   minimumWageGold?: number;
+  // Politics substrate flag (optional; written only when true, so
+  // pre-substrate saves and OFF saves carry no trace of it).
+  politicsEnabled?: boolean;
   // Board repair V1: treasury silver purse (optional for pre-V1 saves).
   treasurySilver?: number;
   dailyShopGold?: number;

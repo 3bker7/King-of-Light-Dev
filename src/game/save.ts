@@ -244,6 +244,9 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     lastBankNetWorthWarnMonth: state.lastBankNetWorthWarnMonth,
     advisorBriefing: state.advisorBriefing,
     taxPolicy: state.taxPolicy,
+    // Politics substrate: serialized ONLY when on — an OFF save is
+    // byte-identical to a pre-substrate save.
+    ...(state.politicsEnabled === true ? { politicsEnabled: true } : {}),
     decrees: state.decrees,
     camp: state.camp,
     pendingArrivals: state.pendingArrivals,
@@ -763,6 +766,9 @@ export function simulateOfflineProgress(
       ? saved.lastBankNetWorthWarnMonth
       : 0;
   const nextTaxPolicy: TaxPolicy = sanitizeTaxPolicyOnHydrate(saved.taxPolicy);
+  // Politics substrate: the offline months run under the same flag
+  // the save carries (absent = off, exactly as the live rollover).
+  const nextPoliticsEnabled = saved.politicsEnabled === true;
   // Board repair V1: the wage system threads the offline months —
   // sanitized once here (a pending switch resolves inside the
   // processor at its boundary), the floor at its migrated live
@@ -1493,6 +1499,7 @@ export function simulateOfflineProgress(
       dailySold: nextDailySold,
       lastBankNetWorthWarnMonth: nextLastBankNetWorthWarnMonth,
       taxPolicy: nextTaxPolicy,
+      politicsEnabled: nextPoliticsEnabled,
       decrees: nextDecrees,
       advisorBriefing: nextAdvisorBriefing,
       provinces: currentProvinces,

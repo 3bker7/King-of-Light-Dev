@@ -59,6 +59,7 @@ import {
 } from './personality';
 import { sanitizeConversationLogOnHydrate } from './conversations';
 import { sanitizePriorsOnHydrate } from './priors';
+import { sanitizeRoyalMemoryOnHydrate } from './royalMemory';
 import { sanitizeSkillsOnHydrate } from './skills';
 import type { KingdomCulturePressure } from './personality';
 import type {
@@ -1628,6 +1629,7 @@ export function sanitizeCitizensOnHydrate(
       // Chain Step 3 (Step-5 hook 2): learned priors hydrate through
       // the whitelist cleaner — bounded contexts, clamped weights.
       priors: sanitizePriorsOnHydrate(raw.priors),
+      royalMemory: sanitizeRoyalMemoryOnHydrate(raw.royalMemory),
       // Board repair V1: held silver is a bounded fraction (0-99) —
       // a forged fortune in "silver" collapses to at most 99 coins;
       // the arrival day is a bounded positive day or absent (a
