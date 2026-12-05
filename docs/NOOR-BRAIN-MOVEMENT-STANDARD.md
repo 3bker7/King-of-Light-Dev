@@ -108,7 +108,8 @@ These thresholds are CHOICES, set before the run and not moved after it.
    a year.
 
 ## 11. What the standard does not cover yet
-- The old systems in the model (Life, Courtship, Town) were built before this standard. Life's village and exploration rules agree with it;
-  Courtship's gates are a different path into a household and are counted here only as the household move.
+- Life's village and exploration rules agree with the standard. Courtship used to be a path of its own; it no longer is: `enterHousehold`
+  first asks the standard's household rule whether he moves (reason, cost, three-year lock), and only then runs the ask and the papers.
+  Town (where men meet) was built before the standard and makes no moves, so it is outside it.
 - Place moves are driven by a change of want and nothing else; the five town places have no cost beyond a day's work.
 - Wealth and standing drift by a simple rule here; the full economy is the game's.

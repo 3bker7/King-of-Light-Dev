@@ -33,6 +33,7 @@
  */
 import type { Mind } from './Dialogue';
 import { eraHash, eraRng } from './Era';
+import { decideMove, type MoveDecision, type OwnLife } from './Movement';
 import { fitOfTrade, livelihoodOf, tradeOf, villageOf, VILLAGES, type LifeRecord, type VillageId } from './Life';
 
 const clamp01 = (n: number) => (Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 0);
@@ -149,4 +150,22 @@ export function homeAfterWedding(suitor: LifeRecord, bride: LifeRecord): { home:
   const herFitHere = fitOfTrade(bride.village, suitor.trade);
   if (herFitHere > hisFit + 0.1) return { home: bride.village, why: `they stayed in ${villageOf(bride.village).ar} because there is more work for ${tradeOf(suitor.trade).ar} there` };
   return { home: suitor.village, why: `she came to ${villageOf(suitor.village).ar}, where his trade is` };
+}
+
+export type EntryStage = 'no reason' | 'refused at the ask' | 'refused at the papers' | 'entered';
+export interface Entry { stage: EntryStage; decision: MoveDecision; ask?: Ask; papers?: Papers }
+
+/**
+ * Entering a household as a MOVE under the Movement Standard, not a path of its own. The standard's household rule has to say he moves
+ * (a reason in his own life, a recorded cost, the three-year lock) before he may go to the house at all; only then do the ask and the papers
+ * run, and they are the means by which that move is made or refused. A refusal still costs him the visit, and the lock starts either way.
+ */
+export function enterHousehold(L: OwnLife, suitor: LifeRecord, sm: Mind, father: Mind | null, mother: Mind | null, bride: LifeRecord, bm: Mind, closeness: number, seed: number): Entry {
+  const decision = decideMove('household', L);
+  if (!decision.moves) return { stage: 'no reason', decision };
+  const ask = askForHer(suitor, sm, father, mother, bride, bm, closeness, seed);
+  if (!ask.accepted) return { stage: 'refused at the ask', decision, ask };
+  const papers = papersFor(suitor, sm);
+  if (!papers.granted) return { stage: 'refused at the papers', decision, ask, papers };
+  return { stage: 'entered', decision, ask, papers };
 }
