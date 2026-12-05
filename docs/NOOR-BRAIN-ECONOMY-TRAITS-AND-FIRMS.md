@@ -388,5 +388,22 @@ concentrates the spread on the firm itself (42.7 against 24.6), and letting a ma
 everything (66.0 against 9.0, with 1,729 successions against 192). Nothing here was tuned; the corrected world simply
 gives the same answers about the layer as the old one did.
 
-**What is not yet re-measured on the corrected world**, stated rather than implied: the four seeds and the firm
-diagnostics. Until those are run, the corrected-world firm figures are one history, and the document says so.
+**The four seeds, on the corrected world.** The layer's own keyed luck run on four seeds over the corrected recording
+(the same four seeds as section 4b):
+
+| seed | survival at 10 y | survival at 25 y | survival at 50 y | firm share | leader beyond | alive at the end | from nothing |
+|---|---|---|---|---|---|---|---|
+| 20261205 | 45.0% | 9.0% | 1.6% | 24.6% | 7.6% | 0 | 161 |
+| 1 | 45.0% | 8.6% | 1.6% | 25.5% | 7.9% | 0 | 161 |
+| 2 | 45.4% | 9.2% | 2.0% | 22.6% | 4.6% | 0 | 161 |
+| 3 | 44.4% | 8.6% | 2.4% | 19.0% | 7.0% | 0 | 161 |
+
+Against the world as it stands (10-year survival 51.8 to 53.0, 25-year 8.6 to 10.6, firm share 27.2 to 37.8, leader 7.2 to
+10.4), the corrected world is tight on survival (44.4 to 45.4 at ten years, 8.6 to 9.2 at twenty-five) and lower on both
+shares: the firm explains 19.0 to 25.5 per cent of the spread instead of 27.2 to 37.8, and the leader 4.6 to 7.9 instead of
+7.2 to 10.4. The honest reading is that in a kingdom that falls to a few hundred people, there is less of an economy for a
+house to explain - so the shares fall with it. That is a real movement and it is reported as one, not smoothed: the firm
+layer's arithmetic is the same, the world it is measured in is smaller.
+
+**What is still not re-measured on the corrected world**: the firm diagnostics. Everything else in this section is
+measured, and the diagnostics are next.
