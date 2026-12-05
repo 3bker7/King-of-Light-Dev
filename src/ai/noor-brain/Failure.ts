@@ -15,7 +15,7 @@
  * failures; a man avoids a thing once its remembered weight reaches 0.9, and three fresh failures of the same thing (three thirds, a few days apart) reach it. The suggestion
  * to change approach after three failures is where the 1.0 comes from.
  */
-export type FailureKind = 'place' | 'trade' | 'road';
+export type FailureKind = 'place' | 'trade' | 'road' | 'person';
 export interface Failure { kind: FailureKind; key: string; day: number; weight: number }
 export interface FailureMemory { items: Failure[] }
 
