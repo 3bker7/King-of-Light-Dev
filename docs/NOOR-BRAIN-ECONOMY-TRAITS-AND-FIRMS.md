@@ -313,19 +313,30 @@ in place of the stop. It agrees with the earlier 520-year run exactly, year for 
 The stopped world reached 515,925 people at its peak in year 585. The corrected world never gets there, falls to a few
 hundred by 600, and ends at 48,488 - a tenth of the peak, with food cheap because almost nobody is left to want it.
 
-**Why it falls, year by year.** The food account says it plainly, and it is not a price effect:
+**Why it falls, year by year.** The food account and the ground say it plainly, and it is not a price effect and not a
+labour shortage:
 
-| year | land | hands the farms need | landless hands available | food grown | kept by the farms | sold |
-|---|---|---|---|---|---|---|
-| 501 | 65,455 | 8,890 | 5,912 | 43,658 | 21,741 | 21,917 |
-| 510 | 70,640 | 11,149 | 5,641 | 44,544 | 23,009 | 21,534 |
-| 519 | 77,514 | 12,185 | 6,683 | 29,871 | 23,446 | 6,425 |
-| 525 | 76,079 | 11,784 | 8,443 | 30,182 | 23,918 | 6,264 |
+| year | people | cropped land | soil | soil multiplier | hands working the land | food grown | sold |
+|---|---|---|---|---|---|---|---|
+| 480 | 121,970 | 55,951 | 0.468 | 0.684 | 54,488 | 66,143 | 37,289 |
+| 492 | 135,387 | 58,756 | 0.356 | 0.597 | 58,595 | 62,101 | 40,025 |
+| 504 | 155,777 | 65,515 | 0.225 | 0.474 | 65,980 | 56,311 | 44,238 |
+| 516 | 182,938 | 75,753 | 0.070 | 0.265 | 72,102 | 37,214 | 13,204 |
+| 522 | 216,137 | 78,497 | 0.050 | 0.224 | 76,567 | 30,576 | 6,512 |
 
-Land grows from 65,455 to 77,514 while the landless hands who could work it stay between 5,600 and 8,400: the farms need
-about twice the labour that exists for hire. Production per field falls, the farms keep a nearly constant share for
-themselves, and the share they sell collapses from 21,917 to 6,264. The price then does what an unbounded price does, and
-the deaths follow. A price cannot hire a hand, and nothing in the kingdom shrinks a farm to the hands it has.
+The ground has 140,000 of arable and the kingdom crops 56 per cent of it by year 522. Fertility falls 0.03 for every
+share of ground cropped and recovers only 0.005 for every share left alone, so it slides from 0.468 to its floor of 0.050
+and the multiplier on every harvest goes from 0.684 to 0.224. Food grown falls by more than half while cropped land rises
+by 40 per cent and the hands working it rise by 40 per cent. The kingdom starves with more people, more fields and more
+hands than it had when it was fed, because the fields are worn out.
+
+**A reading I got wrong, and the measurement that corrected it.** I first read this as farms starved of labour - the
+farms' stated need for hands ran at about twice the landless hands available - and I reported it that way. A rule that
+lets ground a household cannot work out to households with hands was then built (EconomyLandTenancy) and measured on the
+same history: the kingdom ended at exactly the same place, 127 people at year 600 with the same prices, year for year.
+The reason is in the same table: 89,274 adults were available against 76,567 hands actually used, so the farms were
+staffed and the landless-hands figure was measuring the wrong pool. The negative result stays here because it is the only
+thing that settled the question.
 
 **The three answers, measured.** Three rules were built and measured on that same history, each an authored strength and
 each marked so (EconomyFoodSupply): new ground cleared while food is dear, imports bought at half again the price out of

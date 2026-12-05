@@ -55,15 +55,20 @@ and never writes back into it. The king is the player; the model advises and nev
    stopped world. I then built the three answers it seemed to need - new ground, buying abroad, better yields - and
    measured each on the same history: all three push the fall back and change who is left at year 600 (new ground 861
    people, know-how 736, no answer 127, buying abroad 98), and none of them prevents it. The cause is not the price and
-   not the supply channel. The kingdom's fields grow faster than its adult labour, so each farm is worked short; farms
-   keep a nearly constant share of what they grow for themselves, and the share they sell collapses from 21,917 to 6,264
-   while production falls from 44,544 to 29,871. A price cannot hire a hand. This is the single most important thing I
-   found, and it is the one I would fix first in the game: tie the land a household may work to the hands it has.
+   not the supply channel: the kingdom crops its ground faster than the ground recovers. Cropped land rises from 55,951 in
+   year 480 to 78,497 in 522 against 140,000 of arable; fertility falls from 0.468 to the floor of 0.050 and the soil
+   multiplier from 0.684 to 0.224; food grown falls from 66,143 to 30,576 while the hands working the land rise from
+   54,488 to 76,567. The kingdom starves with more hands and more fields than it started with, because the fields are
+   worn out. I first read this as a labour shortage and said so; a rule that lets unworked ground out to households with
+   hands was built and measured, and it changed nothing at all - the farms were staffed all along, 89,274 adults against
+   76,567 hands used - which is how I found out my first reading was wrong. This is the single most important thing I
+   found, and it is the one I would fix first in the game: a rule that rests the ground when its fertility falls, instead
+   of a number that lets it be cropped to dust.
 6. **The late population decline is unexplained.** Population peaks at 515,925 in year 585 and ends 34.2 per cent lower,
    with only 3.9 in a hundred hungry while it falls. A kingdom losing a third of its people while nobody is hungry is not
-   a famine, and I do not yet know what it is. The corrected world does offer one candidate mechanism - fields outgrowing
-   the hands that work them - but that is a lead and not a finding: nothing yet shows it is what happens in the stopped
-   world, and it would have to be measured there before it is written down as the answer.
+   a famine, and I do not yet know what it is. The corrected world does offer one candidate mechanism - soil worn out by
+   cropping - but that is a lead and not a finding: nothing yet shows it is what happens in the stopped world, and it
+   would have to be measured there before it is written down as the answer.
 7. **Performance.** A year costs about 0.7 seconds at 175,000 people and 6.5 at 500,000. A thousand years is twenty
    sittings. That is why the tape is recorded in pieces.
 8. **No empirical validation.** None of this is checked against real history. It is checked against itself, against its

@@ -124,13 +124,16 @@ next question is why, which is a question about the mechanism and not about thes
 The strengths above are authored, so a stronger version of any rule would last longer. That is exactly why they are
 written down here: so that the reader can see what was assumed rather than take the ranking on trust.
 
-== why the fall happens, from the food account itself (no rule in place)
-year, land, hands the farms need, landless hands available, food grown, kept by the farms, sold
-501 65455 8890 5912 43658 21741 21917
-510 70640 11149 5641 44544 23009 21534
-519 77514 12185 6683 29871 23446 6425
-525 76079 11784 8443 30182 23918 6264
-Land grows from 65,455 to 77,514 while the hands available for hire stay between 5,600 and 8,400, so the farms are worked
-at about half the labour they need. Production per field falls, the farms keep a nearly constant share for themselves, and
-the share they sell collapses. The price then runs, and the deaths follow. A price cannot hire a hand, and nothing in the
-kingdom shrinks a farm to the hands it has. That is the cause, and it is a mechanism, not a number.
+== why the fall happens, from the ground itself (no rule in place)
+year, people, cropped land, soil, soil multiplier, hands working the land, food grown, sold
+480 121970 55951 0.468 0.684 54488 66143 37289
+492 135387 58756 0.356 0.597 58595 62101 40025
+504 155777 65515 0.225 0.474 65980 56311 44238
+516 182938 75753 0.070 0.265 72102 37214 13204
+522 216137 78497 0.050 0.224 76567 30576 6512
+The ground has 140,000 of arable and the kingdom crops 56 per cent of it by year 522. Fertility falls 0.03 for every share
+cropped and recovers 0.005 for every share left alone, so it slides to its floor of 0.050 and the multiplier on every
+harvest falls from 0.684 to 0.224. Food grown falls by more than half while land rises 40 per cent and hands rise 40 per
+cent. It is not a labour shortage: 89,274 adults against 76,567 hands used, and a tenancy rule that moves unworked ground
+to households with hands changed the outcome by nothing at all, year for year. The fault is cropping the ground faster
+than it recovers, which is a mechanism, not a number.
