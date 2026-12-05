@@ -209,3 +209,31 @@ keeps expanding its fields, so the recovery it needs keeps rising, and no fixed 
 stops growing. The practice is necessary and it is not sufficient: the second half of the fix has to be that the kingdom
 stops expanding its fields past what the ground can carry, which means the ground's limit has to reach the household's
 decision, not just the harvest.
+
+== both halves together: a worked fallow, and ground not broken past what it can carry
+The practice alone could not catch a cropped share that keeps growing. The second half is a rule that the ground is not
+broken past what it can carry: the share that holds its strength is recovery over recovery plus depletion, and ground
+beyond it is left as waste and common rather than ploughed. Nothing is created and nothing is taken for the crown - the
+excess is simply not farmed.
+
+With the practice at 0.015 and that limit in force, on the same kingdom and the same price rule:
+year, people, fertility, share of the arable cropped, acres carried, price of food, food sold, food grown
+500 106372 1.000 0.33 46667 0.54 17922 84887
+525 140048 0.998 0.33 46667 0.60 21299 86993
+550 150407 0.979 0.33 46667 0.61 17457 85857
+575 190087 0.959 0.33 46667 0.68 25584 85661
+600 196882 0.932 0.33 46667 0.71 29120 86460
+
+This is the first configuration measured that does both things at once: the kingdom grows to 196,882 people by year 600
+and does not fall, food sits at about seven tenths of a basket and the amount sold is still rising, and fertility holds at
+0.932 instead of collapsing to 0.050. Against the corrected world with nothing fixed - 127 people at year 600 - the
+difference is the whole question.
+
+What it costs, stated plainly: the kingdom holds a third of the ground it used to farm and about half the people it
+reached in the run that then died. It is a smaller kingdom that lasts, against a bigger one that does not. That is the
+trade the mechanism makes, and it is the trade a real kingdom makes when its ground is thin. The numbers of the practice
+and the limit are authored and named; what is not authored is the shape of the result, which follows the ground's own
+arithmetic.
+
+Not yet done: the same run to the full thousand years, and the firm layer on this world - which is the world the firms
+should be measured in, because it is the first corrected world that is worth measuring anything in.
