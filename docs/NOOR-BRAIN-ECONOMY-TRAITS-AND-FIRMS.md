@@ -104,10 +104,20 @@ match matches:
 | firm-years measured | 6,604 | 6,604 |
 | the man's share of the spread | 37.8% firm, 9.8% leader beyond it | the same |
 
+**What "the share of the spread" means**, since the number is quoted in several places and was not defined before now.
+For every leader-year, take the return on equity, clip it to plus or minus one, and subtract the benchmark for that
+firm's sector and that year: what is left is the leader's excess return. The spread is the variance of that excess. It is
+then split two ways - between firms, and between leaders - and each share is corrected for the number of groups it is
+estimated from, because a group with few members explains more variance by accident than it deserves. "Firm" is the
+corrected share of the spread that firm identity explains. "Leader beyond it" is the corrected leader share minus the firm
+share: the extra a particular man explains over his own firm's average. Both are shares of one variance, so they need not
+sum to one, and a negative number would mean the grouping explains less than chance.
+
 The checks behind that table, 23 of them, all green: the same man in the same seat meets the same history, trait for
 trait; two opposite men in that seat part (sixteen recorded decisions against fifteen); eleven of the thirteen traits
-move something in that seat over a hundred and twenty years, and the two that do not - trust and locus - are named
-rather than left out; no firm's know-how ever passes the kingdom's tech, on all 6,604 firm-years; every firm's books
+the check varies move something in that seat over a hundred and twenty years, and the two that do not - trust and locus -
+are named rather than left out. The fourteenth trait, ability, is not varied there because it is the seat's own skill
+rather than a character trait: the check that varies character holds ability fixed on purpose. no firm's know-how ever passes the kingdom's tech, on all 6,604 firm-years; every firm's books
 close to a part in ten billion; every firm's file runs from its founding to its closing or the end; every recorded act
 names who, why and what; the run is deterministic; the placebo, with every leader the average man, is checked beside
 the real one; and the index matches the reference's own file cell for cell.
@@ -245,3 +255,38 @@ flatness is not evidence that character does not matter; it is evidence that rai
 population moves the average little while moving the extremes enormously. And the capital ceiling is not a safety rail:
 it is one of the most active economic rules in the model, and it is the first candidate for replacement by competition
 that arises from prices and demand rather than from a share restriction.
+
+## 9. Competition in place of the capital ceiling, and the price that stopped
+
+An outside analysis of this work said the capital ceiling was too active to be a safety rail and that, if it stood for
+competition, competition should come from the market. Both parts are now measured.
+
+**Three rules, one world, the same founders.** The ceiling (the default) holds the tracked firms to half the kingdom's
+firm capital. Competition by efficiency shares the tracked market out by each firm's know-how against the best firm's,
+and a firm holding more custom than its efficiency earns has the excess turned into cash it cannot reinvest; nothing caps
+the firms as a group, so a better firm may grow without limit. Neither rule does neither.
+
+| | biggest house | top five share of peak capital | survival at 25 y | leader's return at the top tenth | years the rule bound | capital moved |
+|---|---|---|---|---|---|---|
+| the ceiling | 17,213 | 40.3% | 10.6% | 30.30% | 248 | 339,166 |
+| competition by efficiency | 30,166 | 46.2% | 11.0% | 36.33% | 537 | 1,049,606 |
+| neither rule | 15,691,523 | 98.6% | 9.8% | 39.46% | 0 | 0 |
+
+Competition lets the good firm grow and pays the good leader more, and still stops the runaway that happens when no rule
+is there at all. It is a more active rule than the one it replaces - it binds in 537 years against 248 - and that is
+reported rather than smoothed: it intervenes more often, but on a reason that comes from the firms' own efficiency rather
+than from a fixed share of the kingdom's capital. Its one authored number is the elasticity of a firm's share to its
+relative know-how, and its note says so.
+
+**The traits with the ceiling out of the way.** The ten-year survival spread between weak and strong character is 2.80
+points with the ceiling and 3.20 points without it. The ceiling does flatten the traits, but it is not the whole
+explanation; the effect stays small even with no ceiling at all, and the per-firm counterfactual in section 8 says why:
+the average is the wrong place to look for character.
+
+**The food price, and its exact cause.** The price is updated as the current price times (demand over supply) raised to a
+price adjustment, and then clipped between 0.3 and 9.0. Demand stays above supply, so the price rides up and sits on the
+9.0 clip from year 485 to the end of the run. There is a second consequence in the same place: the share of a household's
+spending that goes to anything other than food is computed as 1.2 times (1 minus price over 1.05), clipped to between
+zero and 0.85, which is negative at a price of 9 and therefore zero - so the kingdom stops buying anything but food for
+five hundred years. Two effects, one cap. Fixing it means letting supply respond instead of stopping the price, and every
+number measured on that world would then need re-measuring, which is why it is recorded here and not changed.
