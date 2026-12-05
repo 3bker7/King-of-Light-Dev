@@ -60,21 +60,15 @@ export function worldIndex(seed: number, years: number): number[] {
   return out;
 }
 
-/** Record a run of the kingdom as a tape. Engine overrides are passed straight to the economy, e.g. the B3 soil
- *  settings (soil_depletion 0.03, soil_recovery 0.005) that the thousand-year table was produced on. */
-export function record(years = 1000, seed = 20261205, engine: Record<string, number> = {}): Tape {
-  const eco = new Economy({ seed, limits_enabled: true, ...engine }, undefined, undefined,
-    { kings: true, emergence: true });
-  const k = (eco as unknown as { k: KingdomView }).k;
-  const cfg = k.cfg;
-  const widx = worldIndex(seed, years);
-  const rows: TapeRow[] = [];
-  const pools: Candidate[][] = [];
-  for (let y = 1; y <= years; y++) {
-    eco.advance(1);
+/**
+ * One year of the tape: what a firm meets this year, and the townsmen who could have opened a workshop. Called by
+ * record(), and by the chunked recorder a long run needs (a thousand years does not fit in one sitting).
+ */
+export function yearRecord(k: KingdomView, y: number, widx: number[], seed: number): { row: TapeRow; pool: Candidate[] } {
     const w = k.w, cur = k.cur;
     const n = w.n;
     const s = k.society;
+    const cfg = k.cfg;
     const rs = k.ruler_state!.ruler;
     const outArr = cur.firm_out as Float64Array | undefined;
     const outTot = outArr && outArr.length ? outArr.reduce((a, b) => a + b, 0) : 0;
@@ -84,7 +78,7 @@ export function record(years = 1000, seed = 20261205, engine: Record<string, num
     const last = k.history[k.history.length - 1];
     let urbanCount = 0;
     for (let i = 0; i < n; i++) if (w.urban[i] === 1) urbanCount += 1;
-    rows.push({
+    const row: TapeRow = {
       year: y, pop: n, tech: w.tech, frontier: cfg.tech_frontier,
       wage_town: w.wage_town, food_price: w.p_food, basket: cur.basket as number,
       sold_frac: Math.min(1.0, Math.max(0.0, soldFrac)), epidemic: Boolean(cur.epidemic),
@@ -104,7 +98,7 @@ export function record(years = 1000, seed = 20261205, engine: Record<string, num
       treasury: w.treasury, world_index: widx[y - 1],
       urban_share: n ? urbanCount / n : 0.0,
       employed: cur.employed ? (cur.employed as Uint8Array).subarray(0, n).reduce((a, b) => a + b, 0) : 0.0,
-    });
+    };
     // trait-blind sample of townsmen who could open a workshop
     const cand: number[] = [];
     if (s.freedom.may_open_workshop) {
@@ -123,6 +117,23 @@ export function record(years = 1000, seed = 20261205, engine: Record<string, num
       skill: w.skill[i], cash: w.cash[i],
       wealth: w.cash[i] + w.land[i] * w.land_price + w.cap_[i], inherited: w.l_inh[i],
     }));
+    return { row, pool };
+}
+
+/** Record a run of the kingdom as a tape. Engine overrides are passed straight to the economy, e.g. the B3 soil
+ *  settings (soil_depletion 0.03, soil_recovery 0.005) that the thousand-year table was produced on. */
+export function record(years = 1000, seed = 20261205, engine: Record<string, number> = {}): Tape {
+  const eco = new Economy({ seed, limits_enabled: true, ...engine }, undefined, undefined,
+    { kings: true, emergence: true });
+  const k = (eco as unknown as { k: KingdomView }).k;
+  const cfg = k.cfg;
+  const widx = worldIndex(seed, years);
+  const rows: TapeRow[] = [];
+  const pools: Candidate[][] = [];
+  for (let y = 1; y <= years; y++) {
+    eco.advance(1);
+    const { row, pool } = yearRecord(k, y, widx, seed);
+    rows.push(row);
     pools.push(pool);
   }
   const engineOut: TapeEngine = {
