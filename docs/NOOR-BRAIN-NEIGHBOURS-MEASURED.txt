@@ -36,3 +36,34 @@ NOT DONE YET, STATED PLAINLY
   war cost and the demand are produced.
 - No neighbour has a history of its own, and none of them grows or weakens over time.
 - The player's answer to a demand (pay, refuse, fight) does not exist yet.
+
+SECOND AND THIRD FORMULAS - BOTH WRONG, KEPT HERE
+Second formula (weighted sum, but every factor still multiplied by the crown's defence and by boldness): in a
+200-year stress test where the crown taxes hard and loses a war, the crown's standing hit zero in the first years and
+the neighbours STILL never raided - only asked for tribute in 40 of 200 years. A crown with no standing at all was
+never worth attacking, which is absurd. Two faults: multiplying defence into everything kept the pressure under its
+own threshold, and the formula counted a thin granary as a reason to raid. That is backwards: a neighbour raids for
+plunder, so a full granary is the attraction and a starving kingdom is not worth the walk.
+Third formula (weakness and wealth weighed, defence subtracted, no cooldown): a raid every single year in the stress
+test, and 272 neighbour-years of raiding in 200 years on the calm world. A kingdom raided every year is not a
+kingdom. A raid takes what it came for, so the same neighbour is now quiet for eight years afterwards, and a demand
+is not repeated for five.
+
+FOURTH FORMULA - THE ONE THAT STANDS, MEASURED
+Normal world (the one that holds), 200 years: raid years 13, tribute years 33, trade years 29, nothing 511 of 600
+neighbour-years. Raids come in waves about every fifteen years, not every year.
+Stress test (a crown that taxes hard and loses a war, so its standing goes to zero), 200 years:
+  neighbours on:  raid years 50 of 200, tribute years 5, grain taken 16,394, gold taken 18,492, people at year 200
+                 60,787, price 0.512
+  neighbours off: raid years 50 (their decisions are the same), grain 0, gold 0, people 49,515, price 0.505
+So the neighbours' decisions do not depend on whether the crown answers them - only their cost does.
+
+TWO FINDINGS FROM THAT, ONE OF THEM A DEFECT
+- The gold bite lands: 18,492 out of the treasury over 200 years, and it changes the kingdom's size (60,787 people
+  against 49,515 with no neighbours). I cannot yet explain why draining the treasury makes the kingdom larger; it is
+  measured and unexplained, and it is written here rather than smoothed over.
+- The grain bite does nothing at all. Run with the grain share set to zero and every number is identical to the run
+  with it at six per cent: the same people, the same price, the same treasury. The reason is that the year's food
+  account is rebuilt from the harvest each year, so grain removed after the year is closed is simply overwritten.
+  Taking grain would have to happen before the account is closed, or take something durable - land, cattle, stores -
+  instead of the year's flow. Until then a raid takes gold and nothing else, and that is the honest state of it.

@@ -23,12 +23,15 @@ export interface NeighbourMemory {
   boldness: number[];
   /** the last year each neighbour was paid, so tribute buys quiet for a while and then stops buying it */
   lastPaid: number[];
+  /** the last year each neighbour raided: a raid takes what it came for, so it is in no hurry to come back */
+  lastRaided: number[];
   /** what the home kingdom has done to them, so they remember it the way the people remember their crown */
   grievances: number[];
 }
 
 export function newNeighbourMemory(): NeighbourMemory {
-  return { boldness: NEIGHBOURS.map(() => 0.3), lastPaid: NEIGHBOURS.map(() => -999), grievances: NEIGHBOURS.map(() => 0) };
+  return { boldness: NEIGHBOURS.map(() => 0.3), lastPaid: NEIGHBOURS.map(() => -999),
+    lastRaided: NEIGHBOURS.map(() => -999), grievances: NEIGHBOURS.map(() => 0) };
 }
 
 export interface NeighbourRead {
@@ -40,7 +43,8 @@ export interface NeighbourMove {
 }
 
 export interface NeighbourYear {
-  moves: NeighbourMove[]; warCost: number; tributeDemanded: number; boldnessAfter: number[];
+  moves: NeighbourMove[]; warCost: number; tributeDemanded: number; boldnessAfter: number[]; lastRaidedAfter: number[];
+  lastPaidAfter: number[];
 }
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -51,36 +55,72 @@ const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
  */
 export function neighbourYear(read: NeighbourRead, mem: NeighbourMemory): NeighbourYear {
   const moves: NeighbourMove[] = [];
-  // how weak the crown looks: dear grain, a thin granary, and low standing all invite trouble
+  // what invites trouble: a crown that has lost its people, and a kingdom with something worth taking. A hungry
+  // kingdom is not a prize - the second version of this had it backwards, counting a thin granary as a reason to
+  // raid, so nobody ever raided a rich, hated crown and everybody ignored a starving one.
   const scarcity = clamp01((read.price - 0.5) / 0.5);
-  const thin = clamp01(1 - read.granary / Math.max(1, read.people * 0.2));
+  const wealth = clamp01(read.granary / Math.max(1, read.people * 0.2));
   const weak = clamp01(1 - read.standing);
   const army = clamp01(read.people / 40000); // authored: forty thousand people is what a crown can field and still farm
   const defence = clamp01(0.5 * army + 0.5 * read.standing);
   let warCost = 0, tributeDemanded = 0;
   const boldnessAfter = mem.boldness.slice();
+  const lastRaidedAfter = mem.lastRaided.slice();
+  const lastPaidAfter = mem.lastPaid.slice();
   NEIGHBOURS.forEach((n, i) => {
     const paidRecently = read.year - mem.lastPaid[i] < 15 ? 0.5 : 1; // authored: tribute buys about fifteen years
-    // One strong cause is enough. The first version multiplied four small factors together and the product was
-    // almost always near zero: in 300 years on both worlds no neighbour ever raided or demanded tribute, because
-    // dear grain and a thin granary never happened at the same time as a weak crown. A weighted sum lets any one of
-    // them carry the decision on its own, which is how a real neighbour behaves: one good reason is enough.
-    const cause = clamp01(0.45 * weak + 0.30 * scarcity + 0.25 * thin);
-    const pressure = clamp01(n.greed * cause * (1 - 0.4 * defence) * (0.5 + 0.5 * mem.boldness[i]) * paidRecently);
+    // a raid takes what it came for: the same neighbour is in no hurry to come back for eight years
+    const sated = read.year - mem.lastRaided[i] < 8;
+    // one demand is not repeated every year: a neighbour that has just asked waits five years before asking again
+    const askedRecently = read.year - mem.lastPaid[i] < 5;
+    // One strong cause is enough, and defence subtracts rather than multiplying everything down. The first version
+    // multiplied four small factors and never reached its own threshold in 300 years; the second still multiplied,
+    // and a crown with no standing at all was still never raided. A neighbour weighs what it wants against what it
+    // would meet, and either side can carry the decision.
+    const cause = 0.50 * weak + 0.50 * wealth;
+    const pressure = clamp01(n.greed * cause - 0.40 * defence + 0.20 * mem.boldness[i] - 0.30 * (1 - paidRecently));
     let act: NeighbourMove['act'] = 'nothing';
     let why = 'nothing worth the walk';
-    if (pressure > 0.45) { act = 'raid'; why = 'the kingdom looks weak and the grain is dear'; }
-    else if (pressure > 0.30) { act = 'tribute'; why = 'it wants paying to stay away'; }
+    if (sated) { act = 'nothing'; why = 'it came recently and has what it took'; }
+    else if (pressure > 0.45) { act = 'raid'; why = 'the crown looks weak and there is grain to take'; }
+    else if (pressure > 0.30 && !askedRecently) { act = 'tribute'; why = 'it wants paying to stay away'; }
     else if (scarcity > 0.4) { act = 'trade'; why = 'grain is dear here, so it brings grain to sell'; }
     if (act === 'raid') {
       // an unpunished raid makes the next one likelier, and the raid costs the crown standing and men
       boldnessAfter[i] = clamp01(mem.boldness[i] + 0.15);
+      lastRaidedAfter[i] = read.year;
       warCost = Math.max(warCost, 0.5 * pressure);
     } else {
       boldnessAfter[i] = clamp01(mem.boldness[i] - 0.05);
     }
-    if (act === 'tribute') tributeDemanded += 0.5 * pressure;
+    if (act === 'tribute') { tributeDemanded += 0.5 * pressure; lastPaidAfter[i] = read.year; }
     moves.push({ neighbour: n.name, act, why, pressure });
   });
-  return { moves, warCost, tributeDemanded, boldnessAfter };
+  return { moves, warCost, tributeDemanded, boldnessAfter, lastRaidedAfter, lastPaidAfter };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// What a raid actually costs. The model does not kill anyone: the game owns death, and one death model is the rule.
+// So a raid takes the year's grain and the crown's gold, and the men it costs are counted by the game when the player
+// answers it. Tribute is gold out of the treasury, and it buys quiet for the years the neighbour remembers.
+import { Economy } from './Economy';
+
+interface Seam { k: { year: number; w: { n: number; treasury: number }; cur: Record<string, unknown> } }
+const seam = (eco: Economy): Seam => eco as unknown as Seam;
+
+/** Authored: a raid takes this share of the year's grain, and this share of what the treasury holds. */
+export const RAID = { grain_share: 0.06, gold_share: 0.10, tribute_share: 0.05 };
+
+export interface Toll { year: number; grainTaken: number; goldTaken: number; kind: 'raid' | 'tribute' }
+
+/** Take what a raid or a tribute takes, out of the year's food account and out of the treasury. */
+export function takeToll(eco: Economy, kind: 'raid' | 'tribute'): Toll {
+  const s = seam(eco);
+  const supply = Number(s.k.cur.food_supply ?? 0);
+  const grainTaken = kind === 'raid' && supply > 0 ? supply * RAID.grain_share : 0;
+  if (grainTaken > 0) s.k.cur.food_supply = supply - grainTaken;
+  const share = kind === 'raid' ? RAID.gold_share : RAID.tribute_share;
+  const goldTaken = Math.min(Math.max(0, s.k.w.treasury) * share, Math.max(0, s.k.w.treasury));
+  s.k.w.treasury -= goldTaken;
+  return { year: s.k.year, grainTaken, goldTaken, kind };
 }
