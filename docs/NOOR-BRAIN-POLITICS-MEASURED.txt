@@ -129,3 +129,14 @@ No action is the default. Riot needs hunger above 3 per cent AND standing below 
 above 1 per cent AND standing below 0.62. Quiet needs hunger above 2 per cent AND standing below 0.62. Voice needs
 the townsmen above 2 per cent AND standing at or above 0.62. Every threshold sits inside the range these worlds
 produce, so each channel can be reached; flight still never has been, because no world yet makes landless people.
+
+WHY THE THOUSAND-YEAR TABLE IS SLOW, MEASURED
+At 196,882 people one year costs about 0.3 seconds. Reloading a saved kingdom costs about 100 seconds: reading back
+every person, every plot and every stock. A chunked run therefore spends almost all of its time loading and only a
+few seconds a year working, and the thousand-year table advances about ten years per chunk. That is not a limit of
+the model, it is the price of stopping and starting a kingdom of two hundred thousand people.
+Two ways out, both honest, neither done yet:
+(a) keep chunking until year 1000 is reached (about twenty-five more chunks);
+(b) produce years 615-1000 from the yearly tape the full run already recorded, with a coarser politics that reads
+    only the yearly aggregates. Cheaper, but a weaker instrument, and it must be labelled as such wherever it is used.
+Until one of those is done, everything in this document beyond year 614 is unmeasured.
