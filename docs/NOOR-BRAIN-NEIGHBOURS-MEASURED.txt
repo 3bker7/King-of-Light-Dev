@@ -1,0 +1,38 @@
+THE KINGDOMS NEXT DOOR - FIRST MEASUREMENT
+Three neighbours, each with a strength, a distance and a greed. Every number in this layer is an authored design
+choice, not a finding about real kingdoms.
+
+WHAT THEY DO
+Each year a neighbour reads the home kingdom: how dear grain is, how thin the granary is, how many people the crown
+could put in the field, and whether its crown still commands respect. From that it decides one of four things:
+trade (bring grain to sell when grain is dear here), demand tribute (when the crown looks weak enough to pay),
+raid (when it thinks it can get away with it), or nothing.
+They remember: an unpunished raid makes the next one likelier (boldness up 0.15), tribute buys about fifteen years
+of quiet, and a raid the crown answers takes boldness down 0.05 a year.
+They never touch the kingdom. What they do is returned as a war cost and a tribute demand for the politics layer and
+for the player to answer.
+
+FIRST RUN - FAILED, KEPT HERE
+The first formula multiplied four small factors together: greed, scarcity, thin granary, weakness. In 300 years on
+both worlds no neighbour ever raided or demanded tribute, because the product of four modest numbers is almost
+always near zero. That is the mechanism never having a chance: dear grain and a thin granary never happened in the
+same year as a weak crown.
+Fixed by making one strong cause enough: the pressure is a weighted sum (weakness 0.45, scarcity of grain 0.30, a
+thin granary 0.25), reduced by the crown's defence (its field army and its standing) and raised by boldness.
+
+SECOND RUN - 300 YEARS, SEED 20261205
+Collapsing world: neighbours traded in 184 neighbour-years, demanded tribute in 8, raided in none.
+Fixed world, 450 years: neighbours traded, demanded tribute in a handful of years, and never raided.
+Their boldness falls to zero in both worlds because nothing ever went unpunished.
+
+WHAT THAT SAYS
+A kingdom that is fed and respected is not raided. The neighbours bring grain to sell when grain is dear, and one of
+them asks for tribute in the few years the crown looks weak. The raid threshold (pressure above 0.45) has not been
+reached in either world, so raids are unmeasured: they need a crown that has lost the people badly, or a famine, and
+neither world produces one for the neighbours to notice yet.
+
+NOT DONE YET, STATED PLAINLY
+- A raid's material effect is not wired: no grain is taken, no men are lost, no tribute leaves the treasury. Only the
+  war cost and the demand are produced.
+- No neighbour has a history of its own, and none of them grows or weakens over time.
+- The player's answer to a demand (pay, refuse, fight) does not exist yet.
