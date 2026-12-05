@@ -158,6 +158,72 @@ Three things in this table are worth an outside look and are not explained by th
 3. **Population peaks at 508,372 in year 752 and falls to 337,773 by year 1,000**, a third of the kingdom lost, while
    know-how sits at its frontier and hunger is low. Nothing in the model was designed to produce a late decline.
 
+### 3c. The corrected world, year by year (an extract, so this brief stands alone)
+
+The same kingdom with the price of food allowed to answer the shortage instead of stopping at 9.0. Seed 20261205, brakes on,
+culture and schooling emerging, kings on, soil depletion 0.03 and recovery 0.005 - the same world as 3b with the price rule
+of the firms document's section 9 in place of the stop. It agrees with the stopped world exactly to year 520 and then falls.
+The full recording is a thousand years; this is every twenty-fifth year, plus the years the fall happens in.
+
+| year | people | food price | hungry share | know-how | town wage | the engine's own firms | ruler |
+|---|---|---|---|---|---|---|---|
+| 1 | 5 | 0.897 | 75.0% | 1.00 | 0.900 | 0 | Horemheb |
+| 10 | 30 | 0.935 | 15.4% | 1.03 | 0.301 | 0 | Horemheb |
+| 25 | 59 | 0.911 | 5.3% | 1.11 | 0.303 | 0 | Iufaa |
+| 50 | 97 | 0.711 | 5.3% | 1.30 | 0.283 | 1 | Rahotep |
+| 75 | 241 | 0.649 | 11.8% | 1.54 | 0.240 | 4 | Intef |
+| 100 | 481 | 0.694 | 6.6% | 1.74 | 0.240 | 0 | Ptahshepses |
+| 125 | 1,151 | 0.658 | 10.3% | 1.98 | 0.242 | 4 | Rahotep |
+| 150 | 2,422 | 0.583 | 3.6% | 2.36 | 1.578 | 12 | Mentuhotep |
+| 175 | 2,922 | 0.632 | 2.4% | 2.89 | 0.224 | 10 | Bakenrenef |
+| 200 | 4,875 | 0.536 | 3.7% | 3.41 | 2.890 | 17 | Nakhtmin |
+| 225 | 5,694 | 0.509 | 3.4% | 4.02 | 0.711 | 29 | Khaemwaset |
+| 250 | 8,310 | 0.529 | 2.4% | 4.56 | 1.068 | 36 | Rahotep |
+| 275 | 12,084 | 0.527 | 1.1% | 5.00 | 2.404 | 61 | Senusret |
+| 300 | 18,299 | 0.503 | 3.8% | 5.42 | 2.277 | 34 | Ptahshepses |
+| 325 | 24,009 | 0.515 | 3.5% | 5.82 | 0.459 | 76 | Nakhtmin |
+| 350 | 32,341 | 0.489 | 2.9% | 6.29 | 1.201 | 590 | Bakenrenef |
+| 375 | 43,542 | 0.494 | 3.7% | 6.90 | 2.581 | 251 | Nebiryraw |
+| 400 | 52,265 | 0.522 | 1.2% | 7.46 | 3.069 | 600 | Rahotep |
+| 425 | 66,919 | 0.535 | 2.2% | 7.87 | 1.381 | 275 | Ptahshepses |
+| 450 | 86,438 | 0.582 | 2.5% | 8.22 | 0.924 | 416 | Neferhotep |
+| 475 | 113,648 | 0.655 | 1.2% | 8.56 | 2.025 | 643 | Bakenrenef |
+| 500 | 151,853 | 0.820 | 3.3% | 8.86 | 4.727 | 358 | Ptahshepses |
+| 520 | 205,931 | 9.515 | 2.0% | 9.01 | 2.410 | 1,379 | Intef |
+| 525 | 218,375 | 75.958 | 9.5% | 9.04 | 10.494 | 321 | Intef |
+| 531 | 180,604 | 768.888 | 9.7% | 9.08 | 105.577 | 193 | Intef |
+| 550 | 671 | 342498.335 | 87.1% | 10.03 | 6.000 | 19 | Intef |
+| 575 | 135 | 0.505 | 7.0% | 11.41 | 6.000 | 25 | Intef |
+| 600 | 127 | 0.603 | 2.4% | 11.76 | 1.011 | 3 | Intef |
+| 625 | 210 | 0.610 | 0.0% | 11.81 | 1.748 | 8 | Rahotep |
+| 650 | 440 | 0.689 | 5.8% | 11.84 | 0.338 | 3 | Nakhtmin |
+| 675 | 1,018 | 0.631 | 1.8% | 11.87 | 4.039 | 13 | Nakhtmin |
+| 700 | 2,230 | 0.564 | 6.1% | 11.88 | 0.626 | 10 | Sobekhotep |
+| 725 | 3,942 | 0.502 | 0.3% | 11.90 | 2.240 | 26 | Nakhtmin |
+| 750 | 5,127 | 0.485 | 2.9% | 11.91 | 1.982 | 12 | Nakhtmin |
+| 775 | 6,341 | 0.450 | 1.6% | 11.92 | 1.386 | 109 | Siptah |
+| 800 | 8,037 | 0.431 | 3.7% | 11.94 | 2.995 | 88 | Rahotep |
+| 825 | 10,221 | 0.420 | 2.3% | 12.00 | 2.903 | 214 | Rahotep |
+| 850 | 12,240 | 0.445 | 1.5% | 12.00 | 3.801 | 158 | Iufaa |
+| 875 | 14,963 | 0.477 | 2.1% | 11.98 | 2.185 | 124 | Iufaa |
+| 900 | 20,434 | 0.468 | 2.9% | 11.98 | 1.613 | 112 | Nebiryraw |
+| 925 | 27,466 | 0.464 | 5.2% | 11.97 | 4.371 | 152 | Bakenrenef |
+| 950 | 34,016 | 0.463 | 2.4% | 11.97 | 6.000 | 829 | Intef |
+| 975 | 41,252 | 0.475 | 2.0% | 11.97 | 5.565 | 1,594 | Intef |
+| 1000 | 48,488 | 0.482 | 3.8% | 11.97 | 4.824 | 432 | Sobekhotep |
+
+What the table shows, in order: a kingdom that grows to a quarter of a million people by year 520 with food at about two
+thirds of a basket, then a price that runs from 9.5 to hundreds between 520 and 531 while the people fall, and a kingdom of
+a few hundred by 600 that ends at 48,488 in year 1000 with food cheap because almost nobody is left to want it. The
+engine's own firm count collapses with the people.
+
+The cause, measured and not inferred: the ground wears out. Fertility falls from 0.468 in year 480 to its floor of 0.050 by
+522, the multiplier on every harvest from 0.684 to 0.224, and food grown from 66,143 to 30,576 while cropped land rises from
+55,951 to 78,497 and the hands working it from 54,488 to 76,567. The ground holds its strength only while less than 14.3 per
+cent of its 140,000 acres is cropped. Holding fertility constant makes the same world grow to 216,136 people by 580; resting
+the ground made it worse. All three of those are measured, and the labels in section 0 say which is a diagnostic and which
+is a rejected explanation.
+
 ---
 
 ## 4. The five hundred firms

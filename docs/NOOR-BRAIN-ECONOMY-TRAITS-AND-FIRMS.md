@@ -369,6 +369,24 @@ The shares land inside the old ranges. The one figure outside them is ten-year s
 what a house is worth or how much of a man's fate his own house explains. That is a good sign for the firm layer - it is
 not leaning on the broken world.
 
-**What is not yet re-measured on the corrected world**, stated rather than implied: the four seeds, the sweeps over the
-layer's authored numbers, and the firm diagnostics. Until those are run, the firm figures above are one history against
-four, and the document says so.
+**The sweeps, on the corrected world.** The same eight variants as section 5, on the corrected recording:
+
+| variant | firms | alive at the end | survival at 10 y | survival at 25 y | years at the ceiling | from nothing | successions | firm share | leader beyond |
+|---|---|---|---|---|---|---|---|---|---|
+| base, every authored number as registered | 500 | 0 | 45.0% | 9.0% | 303 | 161 | 192 | 24.6% | 7.6% |
+| trait pull 0.15 (weak character) | 500 | 0 | 42.8% | 5.6% | 291 | 160 | 183 | 27.2% | 5.7% |
+| trait pull 0.70 (strong character) | 500 | 0 | 43.8% | 9.0% | 326 | 152 | 191 | 26.0% | 7.7% |
+| founders endowed at a quarter | 500 | 0 | 43.8% | 8.0% | 315 | 129 | 183 | 19.3% | 4.2% |
+| no world market | 500 | 0 | 40.6% | 4.6% | 238 | 161 | 168 | 42.7% | 5.4% |
+| labour choice on | 500 | 3 | 78.4% | 66.0% | 900 | 161 | 1,729 | 2.1% | 5.7% |
+| placebo: every leader the average man | 500 | 0 | 37.0% | 4.0% | 171 | 427 | 160 | 11.1% | 3.0% |
+| cohort capped at 250 firms | 250 | 0 | 56.4% | 12.0% | 246 | 79 | 128 | 23.3% | 6.3% |
+
+The directions are the same as on the world as it stands, which is the useful part: weak character still shortens a
+house's life (25-year survival 5.6 against 9.0), the placebo still fails hardest (4.0), taking the world market away still
+concentrates the spread on the firm itself (42.7 against 24.6), and letting a man choose his labour still changes
+everything (66.0 against 9.0, with 1,729 successions against 192). Nothing here was tuned; the corrected world simply
+gives the same answers about the layer as the old one did.
+
+**What is not yet re-measured on the corrected world**, stated rather than implied: the four seeds and the firm
+diagnostics. Until those are run, the corrected-world firm figures are one history, and the document says so.
