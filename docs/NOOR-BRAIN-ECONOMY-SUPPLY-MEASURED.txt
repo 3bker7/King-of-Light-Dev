@@ -9,7 +9,7 @@ mechanisms at equal authored strength, not a tuned result.
 
 Columns: year, price of food, demand over supply, extra food the rule brought, treasure spent that year, treasure, people.
 
-== rule: none
+== rule: none - the thousand-year recording at the end of this file is that rule, year by year
 
 == rule: land
 500 price 0.82 ratio 1.07 extra 0 spent 0 treasury 8936 people 146770
