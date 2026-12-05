@@ -2,7 +2,7 @@
 // does break without it and stop breaking with it, over 30 seeds. Then the anti-fooling checks on the whole town, with controls.
 // Every criterion below was written BEFORE the first run and is not moved after it. A failing gate is reported as failing.
 // Run: npx tsx tests/noor-brain-kingdom-gate-test.ts
-import { runKingdom, dealing, householdRuin, tradeCrowding, classLock, giniOf, type Kingdom } from '../src/ai/noor-brain/Kingdom';
+import { runKingdom, guaranteedRevisit, guaranteedAid, dealing, householdRuin, tradeCrowding, classLock, giniOf, type Kingdom } from '../src/ai/noor-brain/Kingdom';
 import { spreadOf, differs, entropyOf } from '../src/ai/noor-brain/Diagnostics';
 import { TRADES } from '../src/ai/noor-brain/Life';
 
@@ -95,5 +95,23 @@ check('control: with memory switched off nothing is blocked by it', vNoMem === 0
   check('information is private, partial and remembered: nobody knows all cheaters, and some know some', mean(dealK) > 0.01 && mean(dealK) < 0.9, `${(mean(dealK) * 100).toFixed(0)}%`);
   check('different seeds make different towns', sd(base.map((k) => k.endPop)) > 0 && sd(base.map((k) => k.houses.length)) > 0);
 }
+// ---------------------------------------------------------------- the exposure audit: chances, then actions, then outcomes
+console.log('\n=== EXPOSURE AUDIT (same seeds and shocks, mechanism on and off): chances, then actions, then outcomes');
+const sum = (ks: Kingdom[], f: (a: Kingdom['audit']) => number) => mean(ks.map((k) => f(k.audit)));
+for (const [label, ks] of [['memory ON, kin help ON', base], ['memory ON, kin help OFF', noAid], ['memory OFF, kin help ON', noMem]] as Array<[string, Kingdom[]]>) {
+  console.log(`${label}: men whose own rule said move ${f2(sum(ks, (a) => a.moveDecisions))}; of them with a remembered failed place among the options ${f2(sum(ks, (a) => a.chancesRevisit))} (memory still above the avoid line ${f2(sum(ks, (a) => a.chancesRevisitLive))}); blocked ${f2(sum(ks, (a) => a.blocked))}; went anyway ${f2(sum(ks, (a) => a.wentAnyway))} | household-years ${f2(sum(ks, (a) => a.householdYears))}; below essentials ${f2(sum(ks, (a) => a.belowEssentials))}; of those with kin who could help ${f2(sum(ks, (a) => a.withKinWhoCould))}; aid given ${f2(sum(ks, (a) => a.aidGiven))}; ruined ${f2(sum(ks, (a) => a.ruinedAfter))}`);
+}
+const chances = sum(base, (a) => a.chancesRevisitLive), kinChances = sum(base, (a) => a.withKinWhoCould);
+console.log(`READ: live revisit chances in the whole town ${f2(chances)} => ${chances === 0 ? 'UNTESTED, not failed' : 'tested'}; households below essentials with kin who could help ${f2(kinChances)} => ${kinChances === 0 ? 'UNTESTED, not failed' : 'tested'}`);
+check('audit: the whole-town runs report their chances before their outcomes', sum(base, (a) => a.moveDecisions) > 0);
+// guaranteed-chance scenarios: the mechanism seen working at all
+const rv = SEEDS.map((s) => guaranteedRevisit(s)); const ga = SEEDS.map((s) => guaranteedAid(s));
+console.log(`GUARANTEED REVISIT (200 men a seed, 30 seeds): he has just failed three times in the one village his rule sends him to. Memory off: goes at once (${mean(rv.map((x) => x.wouldGoOff))}). Memory on: blocked on the day ${f2(mean(rv.map((x) => x.blockedDay0)))}, after one year ${f2(mean(rv.map((x) => x.blockedAfter1y)))}, after three years ${f2(mean(rv.map((x) => x.blockedAfter3y)))}; man who failed elsewhere wrongly blocked ${f2(mean(rv.map((x) => x.falseBlocks)))}`);
+check('scenario: with the chance guaranteed the memory blocks the revisit while it is fresh (above 90% of men on the day)', mean(rv.map((x) => x.blockedDay0)) >= 0.9 * 200);
+check('scenario: and lets most men try again once it has faded (under 25% still blocked after three years)', mean(rv.map((x) => x.blockedAfter3y)) < 0.25 * 200, f2(mean(rv.map((x) => x.blockedAfter3y))));
+check('scenario: a man who failed in a different place is never blocked from this one', mean(rv.map((x) => x.falseBlocks)) === 0);
+console.log(`GUARANTEED AID (50 kin groups a seed, 30 seeds): one household struck to minus eight months of keep, four sound kin. Without aid ruined ${f2(mean(ga.map((x) => x.ruinedWithout)))} of 50; with aid saved ${f2(mean(ga.map((x) => x.savedWithAid)))} of 50; transfers ${f2(mean(ga.map((x) => x.transfers)))}; sum of the pairs ${f2(mean(ga.map((x) => x.sumOfLines)))}`);
+check('scenario: with the chance guaranteed kin help saves every struck household that would be ruined without it', mean(ga.map((x) => x.savedWithAid)) === 50 && mean(ga.map((x) => x.ruinedWithout)) === 50);
+check('scenario: every aid is a pair of lines that sum to zero', ga.every((x) => x.sumOfLines === 0));
 console.log(`\nGATES: ${results.filter((r) => r.ok).length} of ${results.length} bands pass`);
 console.log(`RESULT: ${pass} passed, ${fail} failed`);

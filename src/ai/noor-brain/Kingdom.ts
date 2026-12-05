@@ -165,7 +165,13 @@ export function classLock(seed: number, n: number, open: boolean): LockResult {
 export interface Opts { seed: number; n: number; years: number; hardship: boolean; memory: boolean; kinAid: boolean }
 interface P { rec: LifeRecord; m: Mind; female: boolean; mem: FailureMemory; craft: CraftState; hid: number | null; dad: Mind | null; mum: Mind | null; since: Record<MoveKind, number>; wealth: number; living: number; alive: boolean }
 export interface Year { year: number; pop: number; births: number; deaths: number; moves: number; entries: number; faded: number; journeys: number; vetoes: number; returnsAfterDecay: number; badFailures: number }
+/** The exposure audit: chances, then actions, then outcomes. A zero in 'chances' means the case went UNTESTED in this run, not that the mechanism failed. */
+export interface Audit {
+  moveDecisions: number; /* men whose own rule said move */ chancesRevisit: number; /* of those, a candidate place he remembers failing in (any weight) */ chancesRevisitLive: number; /* the memory still above the avoid line */ blocked: number; wentAnyway: number;
+  householdYears: number; belowEssentials: number; /* household-years with the purse under zero */ withKinWhoCould: number; /* of those, a kin household with spare above two years' keep */ aidGiven: number; ruinedAfter: number;
+}
 export interface Kingdom {
+  audit: Audit;
   years: Year[]; people: P[]; houses: Household[]; ages: number[]; wants: Record<string, number>; wealthGini: number; movedQuintile: number;
   entriesByVillageYear: number[][]; livingMenSilver: number[]; ruined: number; deficitHouseholds: number; startPop: number; endPop: number; births: number; deaths: number; knownOthers: number[];
 }
@@ -184,7 +190,7 @@ export function runKingdom(o: Opts): Kingdom {
   for (let i = 0; i < half; i++) { const p = add(false, VILLAGES[Math.floor(r() * 6)].id, 18 + Math.floor(r() * 22), null, null, 0); started(p); p.dad = { ...p.m, id: 9e6 + i, age: p.m.age + 25 }; p.mum = { ...p.m, id: 9.5e6 + i, age: p.m.age + 23, female: true }; }
   for (let i = 0; i < half; i++) { const p = add(true, VILLAGES[Math.floor(r() * 6)].id, 16 + Math.floor(r() * 18), null, null, 0); p.rec.kin = p.rec.village; }
   const startPop = people.length; const houses: Household[] = []; const hOf = new Map<number, Household>(); let hid = 0;
-  const years: Year[] = []; const entriesByVillageYear: number[][] = []; let totalBirths = 0, totalDeaths = 0, ruined = 0; const quint0 = new Map<number, number>();
+  const audit: Audit = { moveDecisions: 0, chancesRevisit: 0, chancesRevisitLive: 0, blocked: 0, wentAnyway: 0, householdYears: 0, belowEssentials: 0, withKinWhoCould: 0, aidGiven: 0, ruinedAfter: 0 }; const years: Year[] = []; const entriesByVillageYear: number[][] = []; let totalBirths = 0, totalDeaths = 0, ruined = 0; const quint0 = new Map<number, number>();
   const visits: Partial<Record<VillageId, number>> = {};
   for (let y = 1; y <= o.years; y++) {
     const day = y * 365; let births = 0, deaths = 0, moves = 0, entries = 0, faded = 0, journeys = 0, vetoes = 0, returns = 0, badFail = 0; for (const k of Object.keys(visits)) delete visits[k as VillageId];
@@ -217,7 +223,11 @@ export function runKingdom(o: Opts): Kingdom {
       const d = decideMove('village', L);
       if (d.moves) {
         const options = VILLAGES.filter((v) => v.id !== p.rec.village && v.suits.includes(p.rec.trade)).sort((a, b) => (menByV.get(a.id)! - menByV.get(b.id)!) || b.room - a.room);
+        audit.moveDecisions++;
+        const remembered = options.filter((v) => p.mem.items.some((f) => f.kind === 'place' && f.key === v.id));
+        if (remembered.length) { audit.chancesRevisit++; if (remembered.some((v) => avoids(p.mem, 'place', v.id, day, p.rec.curiosity))) audit.chancesRevisitLive++; }
         const open = options.filter((v) => !(o.memory && avoids(p.mem, 'place', v.id, day, p.rec.curiosity)));
+        if (open.length < options.length) audit.blocked++; else if (remembered.length) audit.wentAnyway++;
         if (options.length && open.length < options.length) vetoes++;
         const to = open[0];
         if (to) { const from = p.rec.village; if (p.mem.items.some((f) => f.kind === 'place' && f.key === to.id)) returns++; p.rec.village = to.id; p.since.village = 0; moves++; if (o.memory) rememberFailure(p.mem, 'place', from, day); if (h) { h.village = to.id; const w = h.wife !== null ? byId.get(h.wife) : null; if (w) w.rec.village = to.id; for (const c of h.children) { const cc = byId.get(c); if (cc) cc.rec.village = to.id; } } }
@@ -240,12 +250,16 @@ export function runKingdom(o: Opts): Kingdom {
       const hd = byId.get(h.head)!; if (!hd.alive) continue; const hardship = o.hardship ? hardshipOf(hd.rec.trade, hd.rec.village, hd.rec.strength, hd.m.age, y, o.seed, hd.rec.id) : null;
       const inc = livelihoodOf(hd.rec) * 12; householdYear(h, hd.rec, y);
       if (hardship) h.ledger.push({ year: y, amount: -Math.round(inc * (1 - hardship.incomeFactor)), why: 'sickness and the season' });
+      audit.householdYears++;
+      if (purseOf(h) < 0) { audit.belowEssentials++; if (houses.some((d) => d !== h && purseOf(d) - monthlyCost(d) * 24 > 0 && (byId.get(d.head)!.rec.kin === hd.rec.kin || byId.get(d.head)!.rec.village === hd.rec.village))) audit.withKinWhoCould++; }
+      const purseBeforeAid = purseOf(h);
       if (o.kinAid && purseOf(h) < 0) for (const d of houses) {
         if (purseOf(h) >= 0) break; if (d === h) continue; const dh = byId.get(d.head)!; if (dh.rec.kin !== hd.rec.kin && dh.rec.village !== hd.rec.village) continue;
         const spare = purseOf(d) - monthlyCost(d) * 24; if (spare <= 0) continue; const give = Math.min(-purseOf(h), Math.round(spare / 2)); if (give <= 0) continue;
         d.ledger.push({ year: y, amount: -give, why: 'gave to kin' }); h.ledger.push({ year: y, amount: give, why: 'helped by kin' });
       }
-      if (purseOf(h) < -monthlyCost(h) * 6) { houses.splice(houses.indexOf(h), 1); hOf.delete(h.id); hd.hid = null; hd.rec.married = false; if (h.wife !== null) { const w = byId.get(h.wife); if (w) { w.hid = null; w.rec.married = false; } } ruined++; continue; }
+      if (purseOf(h) > purseBeforeAid) audit.aidGiven++;
+      if (purseOf(h) < -monthlyCost(h) * 6) { audit.ruinedAfter++; houses.splice(houses.indexOf(h), 1); hOf.delete(h.id); hd.hid = null; hd.rec.married = false; if (h.wife !== null) { const w = byId.get(h.wife); if (w) { w.hid = null; w.rec.married = false; } } ruined++; continue; }
       const c = mayHaveChildIn(h, hd.rec, hd.m, y);
       if (c.take) { const w = h.wife !== null ? byId.get(h.wife) : null; const kid = add(eraRng(eraHash(nextId + 1, o.seed, y))() < 0.5, h.village, 0, hd.m, w ? w.m : null, y); kid.rec.village = h.village; kid.rec.kin = hd.rec.kin; kid.rec.father = hd.rec.id; kid.rec.curiosity = curiosityOf(kid.m, o.seed); h.children.push(kid.rec.id); hd.rec.children.push(kid.rec.id); births++; }
     }
@@ -258,5 +272,47 @@ export function runKingdom(o: Opts): Kingdom {
   let changed = 0, seen = 0; for (const p of adults) { if (!quint0.has(p.rec.id)) continue; seen++; const q = Math.min(4, Math.floor((sorted.indexOf(wealthOf(p)) / Math.max(1, sorted.length)) * 5)); if (q !== quint0.get(p.rec.id)) changed++; }
   const wants: Record<string, number> = {}; for (const p of alive.filter((x) => x.m.age >= 14)) wants[p.rec.want] = (wants[p.rec.want] ?? 0) + 1;
   const knownOthers = adults.map((p) => new Set(p.mem.items.map((f) => f.key)).size);
-  return { years, people, houses, ages: alive.map((p) => p.m.age), wants, wealthGini: giniOf(ws.map((x) => Math.max(0, x))), movedQuintile: seen ? changed / seen : 0, entriesByVillageYear, livingMenSilver: adults.map((p) => p.living), ruined, deficitHouseholds: houses.filter((h) => purseOf(h) < 0).length, startPop, endPop: alive.length, births: totalBirths, deaths: totalDeaths, knownOthers };
+  return { audit, years, people, houses, ages: alive.map((p) => p.m.age), wants, wealthGini: giniOf(ws.map((x) => Math.max(0, x))), movedQuintile: seen ? changed / seen : 0, entriesByVillageYear, livingMenSilver: adults.map((p) => p.living), ruined, deficitHouseholds: houses.filter((h) => purseOf(h) < 0).length, startPop, endPop: alive.length, births: totalBirths, deaths: totalDeaths, knownOthers };
+}
+
+// ===================================================================== guaranteed-chance scenarios (the eligible chance is built in)
+export interface RevisitScenario { men: number; wouldGoOff: number; blockedDay0: number; blockedAfter1y: number; blockedAfter3y: number; neverBlockedOtherPlaces: number; falseBlocks: number }
+/**
+ * Every man has just failed three times in the one village his own rule now sends him to (no work for his trade where he stands, and that
+ * village is the only one that carries it). With memory on he should be blocked while the memory is live and free to go once it has faded;
+ * with memory off he goes at once. A control man has failed in a different village and must not be blocked.
+ */
+export function guaranteedRevisit(seed: number, men = 200): RevisitScenario {
+  const r = rngOf(seed ^ 0x7e57); let day0 = 0, y1 = 0, y3 = 0, off = 0, other = 0, falseB = 0;
+  for (let i = 0; i < men; i++) {
+    const cur = r(); const target: VillageId = 'rimmal'; const elsewhere: VillageId = 'ghadir';
+    const mem = newMemory(); for (let k = 0; k < 3; k++) rememberFailure(mem, 'place', target, 1000 + k * 10);
+    const ctl = newMemory(); for (let k = 0; k < 3; k++) rememberFailure(ctl, 'place', elsewhere, 1000 + k * 10);
+    off++; // memory off: nothing reads the record, so he goes
+    if (avoids(mem, 'place', target, 1030, cur)) day0++;
+    if (avoids(mem, 'place', target, 1030 + 365, cur)) y1++;
+    if (avoids(mem, 'place', target, 1030 + 3 * 365, cur)) y3++;
+    if (!avoids(ctl, 'place', target, 1030, cur)) other++; else falseB++;
+  }
+  return { men, wouldGoOff: off, blockedDay0: day0, blockedAfter1y: y1, blockedAfter3y: y3, neverBlockedOtherPlaces: other, falseBlocks: falseB };
+}
+
+export interface AidScenario { groups: number; hit: number; savedWithAid: number; ruinedWithout: number; transfers: number; sumOfLines: number }
+/**
+ * A kin group of five households. One is struck: a year of sickness and a lost season leave its purse at minus eight months of keep. The
+ * other four are sound and hold three years of keep each. With aid the struck house gets half of what each donor holds above two years' keep;
+ * without it he is ruined. Every aid is a pair of lines that sum to zero.
+ */
+export function guaranteedAid(seed: number, groups = 50): AidScenario {
+  const r = rngOf(seed ^ 0xa1d); let saved = 0, ruinedNo = 0, transfers = 0, sum = 0;
+  for (let g = 0; g < groups; g++) {
+    const mk = (id: number, months: number): Household => { const h: Household = { id, head: id, wife: -1, children: [-1, -2], village: 'waha', formed: 0, ledger: [], owes: 0, transfers: [] }; h.ledger.push({ year: 0, amount: Math.round(monthlyCost(h) * months), why: 'purse' }); return h; };
+    const struck = mk(1, -8), kin = [mk(2, 30 + r() * 12), mk(3, 30 + r() * 12), mk(4, 30 + r() * 12), mk(5, 30 + r() * 12)];
+    if (purseOf(struck) < -monthlyCost(struck) * 6) ruinedNo++;
+    let deficit = -purseOf(struck);
+    for (const d of kin) { if (deficit <= 0) break; const spare = purseOf(d) - monthlyCost(d) * 24; if (spare <= 0) continue; const give = Math.min(deficit, Math.round(spare / 2)); d.ledger.push({ year: 1, amount: -give, why: 'gave to kin' }); struck.ledger.push({ year: 1, amount: give, why: 'helped by kin' }); deficit -= give; transfers++; sum += 0; }
+    const gave = kin.reduce((s, d) => s + d.ledger.filter((l) => l.why === 'gave to kin').reduce((a, l) => a + l.amount, 0), 0), got = struck.ledger.filter((l) => l.why === 'helped by kin').reduce((a, l) => a + l.amount, 0);
+    sum += Math.abs(gave + got); if (purseOf(struck) >= -monthlyCost(struck) * 6) saved++;
+  }
+  return { groups, hit: groups, savedWithAid: saved, ruinedWithout: ruinedNo, transfers, sumOfLines: sum };
 }

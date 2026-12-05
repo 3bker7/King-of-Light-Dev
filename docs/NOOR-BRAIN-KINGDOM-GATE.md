@@ -1,12 +1,12 @@
 # The staged gate: bad years, the kingdom research in the model, and what broke
 
 New files: `Hardship.ts`, `Kingdom.ts`, `tests/noor-brain-kingdom-gate-test.ts`. One revision of my own file (`Failure.ts` gained a kind, "person"). No existing repo file touched.
-Run: `npx tsx tests/noor-brain-kingdom-gate-test.ts` (about 30 seconds). Result of the final run: **0 of 6 band gates pass; 37 checks pass, 12 fail.** That is the result; nothing was tuned to move it.
+Run: `npx tsx tests/noor-brain-kingdom-gate-test.ts` (about 30 seconds). Result of the final run: **0 of 6 band gates pass; 43 checks pass, 12 fail** (the 6 added checks are the guaranteed-chance scenarios in section 7). That is the result; nothing was tuned to move it.
 
 ## 1. Bad years (`Hardship.ts`)
 Two causes, both from a man's own life or his village's ground: sickness (likelier for the weak, the old and the hard trades; idles him 1 to 6 months) and the season (a bad year on land and water for the trades that work them: 12% of village-years, 30% to 55% of income; 3% of years hit every village). The season is the one shared cause and it is declared as such; villages draw it independently. Every figure is a CHOICE. Sources: Grossman 1972 (health wears with age), Scott 1976 (subsistence risk).
 What it did in the town: skill now falls (207 man-years at 500 men over 20 years, 830 at 2,000, 4,233 at 10,000), because idle months fade it (Craft.ts). The missing source for skill fading is fixed.
-What it did NOT do: **failure memory still blocks no move at any size (0 blocked)**, though men are poorer than subsistence for 2,141 man-years at 500 men. The memory is written (a poor year is remembered against his place and trade) and read only when he picks a place to move to. Nobody picks a place he failed in, because the movement rules give a man a reason to leave a place and never a reason to return to one. So the memory has nothing to block. It stays shown only on single men (the earlier test), not in the town.
+What it did NOT do: **failure memory still blocks no move at any size (0 blocked)**, though men are poorer than subsistence for 2,141 man-years at 500 men. The memory is written (a poor year is remembered against his place and trade) and read only when he picks a place to move to. **Correction after the exposure audit (section 7):** my first reading, that nobody ever picks a place he failed in, was wrong. At 500 men, 86 men a run did pick a place they remembered failing in; the memory just never reached the avoid line, because one poor year weighs a third and a man avoids at 0.9. So the mechanism had chances and did not act on them, and that is a property of the authored weights, not an untested case. In the guaranteed-chance scenario it does act.
 
 ## 2. The kingdom research in the model (`Kingdom.ts`)
 Borrowed ideas and where they are (idea numbers from `docs/research/KINGDOM-GROWTH-IDEAS-TO-BORROW.md`):
@@ -44,7 +44,7 @@ What the failures say, plainly:
 
 ## 4. The anti-fooling checks on the whole town, 20 years (30 seeds to 500; 15 at 2,000; 5 at 10,000)
 Pass at every size from 30 to 10,000: growth arithmetic closes exactly (end = start + births - deaths) on every seed; age structure (under 15: 14% to 24%, 50 and over: 23% to 28%); choice diversity (wants entropy 0.93 to 0.98, the biggest want 20% to 26%); trades stay varied (entropy 0.78 at 30, 0.96 to 0.99 above); wealth gini about 0.31 to 0.36 and 31% to 34% of men change wealth fifth in ten years; growth 0.4% a year at 30 men, about 1.3% to 1.5% above; different seeds give different towns; information is partial (an honest man remembers 10% of the cheaters at 500 men).
-Fail: the raw marriage dispersion at 2,000 and 10,000 (above); failure memory blocks no move (above); the kin-help control is empty: **no household was ruined or in deficit at the end of 20 years with kin help on or off** (0.00 and 0.00), because the child gate keeps households inside their means and bad years are partial. So in the whole town the kin aid and the ruin it should prevent are not shown. Only in the stripped-down experiments (bands 5 and 2000) are they.
+Fail: the raw marriage dispersion at 2,000 and 10,000 (above); failure memory blocks no move (above); the kin-help control is empty: **almost no household was ever below essentials**: 0.10 household-years out of 1,098 per 20-year run at 500 men, so the kin help control is UNTESTED in the whole town (not failed): the aid was given 0.10 times and ruin was 0.00 with it, 0.03 without. I had guessed the child gate keeps houses inside their means; the audit shows the rarity but does not show why. The aid and the ruin it should prevent are shown only in the stripped-down experiments (bands 5 and 2000) and the guaranteed scenario.
 Control passes: with memory switched off nothing is blocked by it; with no bad years nobody is ruined.
 
 ## 5. Everything already built, inside the same run
@@ -56,3 +56,16 @@ Movement (every village move goes through `decideMove` and carries its reason an
 - The whole town uses a made-up father and mother for each starting man, as the courtship test did. Women do not work. The household bridewealth instalment is figured on the full year's income before the bad-year deduction.
 - Band 10,000 experiments run on 10 seeds and the whole town on 5, to keep the run short; band 2000 whole-town on 15. Fewer seeds than the 30 asked for.
 - Nothing here is wired into the game: all hooks are stack-only.
+
+## 7. The exposure audit: did the mechanism have a chance to act, or did it fail?
+Added on main's instruction, before any behaviour was changed. In the same seeds and shocks, with each mechanism on and off, the run counts in order: the eligible chances, the actions taken, then the outcomes. A zero in chances means untested, not failed. The staged gate stays marked failed either way.
+Whole town, 500 men, 20 years, 30 seeds (mean per run):
+| | chances | actions | outcome |
+| --- | --- | --- | --- |
+| a man whose rule said move: 1,254 | 86 had a remembered failed place among the options; **0** with that memory still above the avoid line | blocked 0; went anyway 86 | the memory-off run has no remembered places counted, so it cannot block (0 by construction) |
+| household-years: 1,098 | **0.10** below essentials, all 0.10 with kin who could help | aid given 0.10 (kin help on), 0 (off) | ruined 0.00 with aid, 0.03 without |
+Reading: failure memory is TESTED but did not act, because a single poor year weighs 1/3 and the avoid line is 0.9 (my authored weights; I did not move them). Kin help is effectively UNTESTED in the whole town: it had 0.10 chances per run.
+Guaranteed-chance scenarios (the chance is built in, 30 seeds):
+- Revisit: 200 men a seed have just failed three times in the one village their own rule sends them to. Memory off: all 200 go at once. Memory on: 200 of 200 are blocked on the day, 0 after one year, 0 after three years. A man who failed in a different village is never wrongly blocked (0). So the mechanism works when it has a chance, and it forgives within a year (a betrayal-sized failure of three fresh ones is held for only about 4 months by the same arithmetic as the cheating diagnosis; the half-life only matters past that).
+- Aid: 50 kin groups a seed, one household struck to minus eight months of keep, four sound kin holding three years of keep. Without aid all 50 are ruined; with aid all 50 are saved (93.7 transfers on average); every pair of lines sums to zero.
+What this does not show: that either mechanism matters at the frequency the town would meet it. The scenarios prove the mechanism works; the whole-town audit says how seldom it is called on.
