@@ -209,3 +209,19 @@ flight all fire at different times (riot in the hungry middle years, flight wher
 Collapsing world: standing 0.438 at year 25, 0.505 at 50, 0.663 at 200. Riots in the hungry decades, flight in the
 young kingdom, quiet, then voice as the crown recovers. Every channel in the rule has now been reached in a run.
 That is the first time all four have fired in the same model version.
+
+THE OUTSIDE PASS'S THIRD POINT: THE POWERFUL HAVE POWER, NOT ONLY LOYALTY
+Power is now read separately from loyalty, as the share of the kingdom's ground held by the largest tenth of
+households. A challenge to the crown needs both: the powerful able (power above 0.45) and unwilling (loyalty below
+0.45) for three years running, because a bad year is not a conspiracy.
+
+Measured, 200 years, seed 20261205:
+  fixed world: power 0.276 at year 50, 0.556 at 100, 0.515 at 250, 0.497 at 400. Able in 140 years of 200.
+               Unwilling in none. Challenge years: 0.
+  collapsing world: power 0.374 at 25, 0.554 at 100, 0.460 at 200. Able in 120 years. Unwilling in 11 years, never
+               three in a row. Challenge years: 0.
+What that says: the kingdom concentrates its ground steadily - the largest tenth of households go from a quarter of
+the ground to about half - so the powerful are able to act for most of the kingdom's life. They are never unwilling
+enough to want to. The challenge condition is therefore built and untested, and what is missing is a reason for the
+powerful to turn: a crown that taxes them hard, plays favourites against them, or loses a war. None of the three
+exists in these worlds yet.

@@ -45,6 +45,7 @@ export type Channel = 'voice' | 'riot' | 'flight' | 'quiet' | 'none';
 
 export interface PoliticsYear {
   year: number; people: number; opinion: number; legitimacy: number; elite: number;
+  elitePower: number; challenge: boolean;
   currents: Record<Current, number>; channel: Channel; hunger: number; price: number;
 }
 
@@ -65,7 +66,11 @@ const seam = (eco: Economy): Seam => eco as unknown as Seam;
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
 
 /** The political state that survives from year to year: legitimacy, elite loyalty, and what was done to whom. */
-export interface PoliticsState { legitimacy: number; elite: number; record: PoliticalEvent[] }
+export interface PoliticsState {
+  legitimacy: number; elite: number; record: PoliticalEvent[];
+  /** how many years running the powerful have been both able and unwilling to keep the crown */
+  challengeYears?: number;
+}
 
 export function newPoliticsState(): PoliticsState { return { legitimacy: 0.55, elite: 0.60, record: [] }; }
 
@@ -108,7 +113,7 @@ export function politicsYear(eco: Economy, state: PoliticsState, opts: { taxRate
   if (!h || !h.m) {
     const empty = { year: s.k.year, people: s.k.w.n, opinion: 0, legitimacy: state.legitimacy, elite: state.elite,
       currents: { landed: 0, townsmen: 0, landless: 0, hungry: 0 } as Record<Current, number>, channel: 'none' as Channel,
-      hunger: 0, price: s.k.w.p_food };
+      hunger: 0, price: s.k.w.p_food, elitePower: 0, challenge: false };
     return { year: empty, state };
   }
   const last = (s.k as unknown as { history: Record<string, unknown>[] }).history;
@@ -215,9 +220,25 @@ export function politicsYear(eco: Economy, state: PoliticsState, opts: { taxRate
       if (record.length > POLITICS.record_keep) record = record.slice(record.length - POLITICS.record_keep);
     }
   }
-  const year: PoliticsYear = { year: s.k.year, people: s.k.w.n, opinion, legitimacy, elite, currents, channel,
-    hunger: hungryShare, price: s.k.w.p_food };
-  return { year, state: { legitimacy, elite, record } };
+  // The powerful are not only loyal or disloyal: they have power, which is a different thing. Power is read as how much
+  // of the kingdom's ground the largest tenth of households holds. The outside pass was right that loyalty without
+  // power cannot remove a crown, and power without loyalty need not want to.
+  const lands: number[] = [];
+  for (let i = 0; i < h.m; i++) if (h.n_adults[i] > 0) lands.push(h.land[i]);
+  lands.sort((a, b) => b - a);
+  let landTotal = 0;
+  for (const v of lands) landTotal += v;
+  const topN = Math.max(1, Math.round(lands.length * 0.10));
+  let landTop = 0;
+  for (let i = 0; i < topN && i < lands.length; i++) landTop += lands[i];
+  const elitePower = landTotal > 0 ? landTop / landTotal : 0;
+  // a challenge needs both: the powerful must be able to act and unwilling to keep the crown, and it must hold for
+  // three years running - a bad year is not a conspiracy
+  const streak = elite < 0.45 && elitePower > 0.45 ? (state.challengeYears ?? 0) + 1 : 0;
+  const challenge = streak >= 3;
+  const year: PoliticsYear = { year: s.k.year, people: s.k.w.n, opinion, legitimacy, elite, elitePower, challenge,
+    currents, channel, hunger: hungryShare, price: s.k.w.p_food };
+  return { year, state: { legitimacy, elite, record, challengeYears: streak } };
 }
 
 /** Run a kingdom for a number of years and hand back its political record, year by year. */
@@ -288,7 +309,7 @@ export function politicsFromTape(row: TapeYear, state: PoliticsState):
       if (record.length > POLITICS.record_keep) record = record.slice(record.length - POLITICS.record_keep);
     }
   }
-  const year: PoliticsYear = { year: row.year, people: row.people, opinion, legitimacy, elite, currents, channel,
-    hunger: hungry, price: row.price };
+  const year: PoliticsYear = { year: row.year, people: row.people, opinion, legitimacy, elite, elitePower: 0,
+    challenge: false, currents, channel, hunger: hungry, price: row.price };
   return { year, state: { legitimacy, elite, record } };
 }
