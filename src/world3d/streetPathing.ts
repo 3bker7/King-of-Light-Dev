@@ -2,12 +2,14 @@ import { GRID_SIZE, THEMES } from '../game/constants';
 import type { Cube, ThemeId } from '../game/types';
 import {
   type AnchorPoint,
+  type FootprintRect,
   getBuildingAnchors,
+  getBuildingFootprintRect,
   isPointInsideAnyBuildingFootprint,
   isPointOverWater,
   WALKABLE_FIELD_THEMES,
 } from './anchors';
-import { cellToWorldCenter, worldToCell } from './worldMath';
+import { CELL_SIZE, cellToWorldCenter, worldToCell } from './worldMath';
 
 export interface GridCoord {
   row: number;
@@ -19,6 +21,101 @@ export interface StreetGrid {
   blocked: Uint8Array;
   cubes: Cube[];
   seaCoords: AnchorPoint[];
+  /**
+   * Door-jam/corridor fix (owner rule, 2026-12-05): pinchCells[idx] === 1
+   * means the cell's centre is NOT a lawful passage — the free span
+   * there fits less than two citizens side by side (see
+   * MIN_CORRIDOR_FREE_WIDTH), so corridor-respecting routing treats
+   * the cell like a building and goes around. Purely additive: the
+   * blocked map (and every game-logic caller) is unchanged.
+   */
+  pinchCells: Uint8Array;
+  /** Solid obstacle rectangles (building footprints + sea cells), each expanded by CITIZEN_BODY_RADIUS — spans are measured for a citizen's centre against these. */
+  obstacleRects: FootprintRect[];
+}
+
+/**
+ * THE FREE WALKING SPACE RULE (owner, 2026-12-05): «مساحه مجانية
+ * للمشي بتتسع لدخول شخصين بجانب بعض» — a walkable corridor must fit
+ * TWO citizens side by side plus a passing margin; anything narrower
+ * is not a passage. Derived from the live citizen rig in
+ * peopleAgents.ts: the widest body part is the dress cone, bottom
+ * radius 0.46 (diameter 0.92), and two citizens pass with their
+ * centres at the separation personal radius 1.05 — so the raw
+ * wall-to-wall width a two-abreast passage needs is
+ * 1.05 + 2 x 0.46 = 1.97, stated as 2.0.
+ *
+ * Measurement is body-aware: spans are computed for a citizen's
+ * CENTRE against footprints EXPANDED by the body radius, so the
+ * centre-span a passage must offer is exactly the passing centre
+ * distance (1.05). Expansion is what closes the diagonal slits a
+ * zero-width ray would thread — at the duplex house cell the two
+ * half houses leave 0.3/0.5-unit gaps whose expanded footprints
+ * overlap, sealing the centre completely.
+ */
+export const CITIZEN_BODY_RADIUS = 0.46;
+export const CITIZEN_PASSING_CENTRE_DISTANCE = 1.05;
+export const MIN_CORRIDOR_FREE_WIDTH = 2.0;
+
+/**
+ * Free centre-span through (x, z) along one axis: the length of the
+ * interval a citizen's centre can occupy on the line through the
+ * point, bounded by the expanded obstacle rects crossing that line.
+ * 0 when the point itself sits inside an expanded rect. Each side
+ * is capped at the passing centre distance — enough to decide the
+ * corridor rule exactly.
+ */
+function axisCentreSpan(
+  rects: FootprintRect[],
+  x: number,
+  z: number,
+  axis: 'x' | 'z'
+): number {
+  const pos = axis === 'x' ? x : z;
+  const fixed = axis === 'x' ? z : x;
+  let lo = -Infinity;
+  let hi = Infinity;
+  for (const r of rects) {
+    const crossMin = axis === 'x' ? r.minZ : r.minX;
+    const crossMax = axis === 'x' ? r.maxZ : r.maxX;
+    if (fixed < crossMin || fixed > crossMax) continue;
+    const aMin = axis === 'x' ? r.minX : r.minZ;
+    const aMax = axis === 'x' ? r.maxX : r.maxZ;
+    if (aMin < pos && pos < aMax) return 0;
+    if (aMax <= pos && aMax > lo) lo = aMax;
+    if (aMin >= pos && aMin < hi) hi = aMin;
+  }
+  const cap = CITIZEN_PASSING_CENTRE_DISTANCE;
+  const west = lo === -Infinity ? cap : Math.min(cap, pos - lo);
+  const east = hi === Infinity ? cap : Math.min(cap, hi - pos);
+  return west + east;
+}
+
+/**
+ * Free centre-spans through a point along both axes. A point is a
+ * lawful standing/transit point when at least one axis offers the
+ * two-abreast centre span (CITIZEN_PASSING_CENTRE_DISTANCE).
+ */
+export function freeSpansAt(
+  grid: StreetGrid,
+  x: number,
+  z: number
+): { x: number; z: number; max: number } {
+  const spanX = axisCentreSpan(grid.obstacleRects, x, z, 'x');
+  const spanZ = axisCentreSpan(grid.obstacleRects, x, z, 'z');
+  return { x: spanX, z: spanZ, max: Math.max(spanX, spanZ) };
+}
+
+/**
+ * True when a point is inside a corridor pinch: NEITHER axis offers
+ * a two-abreast centre span, so no citizen may stand or pass there.
+ */
+export function isCorridorPinchPoint(
+  grid: StreetGrid,
+  x: number,
+  z: number
+): boolean {
+  return freeSpansAt(grid, x, z).max < CITIZEN_PASSING_CENTRE_DISTANCE;
 }
 
 export interface StreetPathResult {
@@ -66,7 +163,76 @@ export function buildStreetGrid(
       blocked[c.row * GRID_SIZE + c.col] = 1;
     }
   }
-  return { blocked, cubes, seaCoords };
+  // Corridor measurement: solid obstacles are building footprints
+  // (walkable fields are open ground, never obstacles) and sea
+  // cells (a full cell of water). A walkable cell whose centre has
+  // no two-abreast span on either axis is a pinch cell — e.g. the
+  // duplex house cell, where two half houses leave a ~0.3-unit slit
+  // at the centre that street paths used to thread, jamming citizens
+  // between the houses (owner screenshot, 2026-12-05).
+  const pad = CITIZEN_BODY_RADIUS;
+  const obstacleRects: FootprintRect[] = [];
+  for (const c of cubes) {
+    const cc = cellToWorldCenter(c.row, c.col);
+    if (c.themeId === 'sea' || c.secondThemeId === 'sea') {
+      obstacleRects.push({
+        minX: cc.x - CELL_SIZE / 2 - pad,
+        maxX: cc.x + CELL_SIZE / 2 + pad,
+        minZ: cc.z - CELL_SIZE / 2 - pad,
+        maxZ: cc.z + CELL_SIZE / 2 + pad,
+      });
+      continue;
+    }
+    if (c.themeId !== null && !WALKABLE_FIELD_THEMES.has(c.themeId)) {
+      const r = getBuildingFootprintRect(
+        c.themeId,
+        THEMES[c.themeId].footprint,
+        0,
+        cc
+      );
+      obstacleRects.push({
+        minX: r.minX - pad,
+        maxX: r.maxX + pad,
+        minZ: r.minZ - pad,
+        maxZ: r.maxZ + pad,
+      });
+    }
+    if (
+      c.secondThemeId !== null &&
+      c.secondThemeId !== undefined &&
+      !WALKABLE_FIELD_THEMES.has(c.secondThemeId)
+    ) {
+      const r = getBuildingFootprintRect(
+        c.secondThemeId,
+        THEMES[c.secondThemeId].footprint,
+        1,
+        cc
+      );
+      obstacleRects.push({
+        minX: r.minX - pad,
+        maxX: r.maxX + pad,
+        minZ: r.minZ - pad,
+        maxZ: r.maxZ + pad,
+      });
+    }
+  }
+  const grid: StreetGrid = {
+    blocked,
+    cubes,
+    seaCoords,
+    pinchCells: new Uint8Array(GRID_SIZE * GRID_SIZE),
+    obstacleRects,
+  };
+  for (let i = 0; i < cubes.length; i++) {
+    const c = cubes[i];
+    const idx = c.row * GRID_SIZE + c.col;
+    if (blocked[idx] === 1) continue;
+    const cc = cellToWorldCenter(c.row, c.col);
+    if (isCorridorPinchPoint(grid, cc.x, cc.z)) {
+      grid.pinchCells[idx] = 1;
+    }
+  }
+  return grid;
 }
 
 export function isCellWalkable(
@@ -191,8 +357,20 @@ export function computeStreetPath(
     destThemeId?: ThemeId | null;
     destApproachOffset?: { dRow: number; dCol: number };
     originApproachOffset?: { dRow: number; dCol: number };
+    /**
+     * Door-jam/corridor fix (owner rule, 2026-12-05): when true, the
+     * A* may not transit pinch cells (free span under two citizens
+     * abreast) and their centres never become waypoints — routing
+     * goes around, exactly as it goes around water and buildings.
+     * The start and goal cells are exempt as endpoints (a citizen may
+     * stand at his own door inside such a cell). OPT-IN: only the
+     * visual movement layer passes it, so game-logic callers
+     * (arrivalCamp reachability) keep byte-identical behaviour.
+     */
+    respectCorridors?: boolean;
   }
 ): StreetPathResult {
+  const respectCorridors = options?.respectCorridors === true;
   const startCell = findWalkableCellForPoint(
     grid,
     fromX,
@@ -230,73 +408,106 @@ export function computeStreetPath(
   const closed = new Uint8Array(total);
   const inOpen = new Uint8Array(total);
 
-  gScore.fill(Infinity);
-  fScore.fill(Infinity);
-  cameFrom.fill(-1);
-
   const heuristic = (r: number, c: number) =>
     destCell ? Math.abs(r - destCell.row) + Math.abs(c - destCell.col) : 0;
 
-  gScore[startIdx] = 0;
-  fScore[startIdx] = heuristic(startCell.row, startCell.col);
-  const openList: number[] = [startIdx];
-  inOpen[startIdx] = 1;
+  // One A* pass. banPinch = the corridor rule is enforced on this
+  // pass (pinch cells are not passages). Returns whether the goal
+  // was reached and the closest popped cell (the fallback anchor).
+  const runSearch = (
+    banPinch: boolean
+  ): { reachedGoal: boolean; bestFallbackIdx: number } => {
+    gScore.fill(Infinity);
+    fScore.fill(Infinity);
+    cameFrom.fill(-1);
+    closed.fill(0);
+    inOpen.fill(0);
 
-  let reachedGoal = false;
-  let bestFallbackIdx = startIdx;
-  let bestFallbackDist = Infinity;
+    gScore[startIdx] = 0;
+    fScore[startIdx] = heuristic(startCell.row, startCell.col);
+    const openList: number[] = [startIdx];
+    inOpen[startIdx] = 1;
 
-  while (openList.length > 0) {
-    // Find lowest fScore in openList (12x12 -> max 144 nodes, linear scan is < 1 microsecond)
-    let bestPos = 0;
-    let bestF = fScore[openList[0]];
-    for (let i = 1; i < openList.length; i++) {
-      const f = fScore[openList[i]];
-      if (f < bestF) {
-        bestF = f;
-        bestPos = i;
+    let reachedGoal = false;
+    let bestFallbackIdx = startIdx;
+    let bestFallbackDist = Infinity;
+
+    while (openList.length > 0) {
+      // Find lowest fScore in openList (12x12 -> max 144 nodes, linear scan is < 1 microsecond)
+      let bestPos = 0;
+      let bestF = fScore[openList[0]];
+      for (let i = 1; i < openList.length; i++) {
+        const f = fScore[openList[i]];
+        if (f < bestF) {
+          bestF = f;
+          bestPos = i;
+        }
       }
-    }
 
-    const current = openList[bestPos];
-    openList[bestPos] = openList[openList.length - 1];
-    openList.pop();
-    inOpen[current] = 0;
-    closed[current] = 1;
+      const current = openList[bestPos];
+      openList[bestPos] = openList[openList.length - 1];
+      openList.pop();
+      inOpen[current] = 0;
+      closed[current] = 1;
 
-    const cr = Math.floor(current / GRID_SIZE);
-    const cc = current % GRID_SIZE;
-    const cWorld = cellToWorldCenter(cr, cc);
-    const dToDest = Math.hypot(cWorld.x - destAnchor.x, cWorld.z - destAnchor.z);
-    if (dToDest < bestFallbackDist) {
-      bestFallbackDist = dToDest;
-      bestFallbackIdx = current;
-    }
+      const cr = Math.floor(current / GRID_SIZE);
+      const cc = current % GRID_SIZE;
+      const cWorld = cellToWorldCenter(cr, cc);
+      const dToDest = Math.hypot(cWorld.x - destAnchor.x, cWorld.z - destAnchor.z);
+      if (dToDest < bestFallbackDist) {
+        bestFallbackDist = dToDest;
+        bestFallbackIdx = current;
+      }
 
-    if (current === goalIdx) {
-      reachedGoal = true;
-      break;
-    }
+      if (current === goalIdx) {
+        reachedGoal = true;
+        break;
+      }
 
-    for (let d = 0; d < CARDINAL_DIRS.length; d++) {
-      const nr = cr + CARDINAL_DIRS[d][0];
-      const nc = cc + CARDINAL_DIRS[d][1];
-      if (!isCellWalkable(grid, nr, nc)) continue;
-      const nIdx = nr * GRID_SIZE + nc;
-      if (closed[nIdx]) continue;
+      for (let d = 0; d < CARDINAL_DIRS.length; d++) {
+        const nr = cr + CARDINAL_DIRS[d][0];
+        const nc = cc + CARDINAL_DIRS[d][1];
+        if (!isCellWalkable(grid, nr, nc)) continue;
+        const nIdx = nr * GRID_SIZE + nc;
+        if (closed[nIdx]) continue;
+        // Corridor rule: a pinch cell is not a passage — never expand
+        // into one (the goal cell is exempt: a destination door may
+        // stand inside one, reached from its lawful side).
+        if (
+          banPinch &&
+          nIdx !== goalIdx &&
+          grid.pinchCells[nIdx] === 1
+        ) {
+          continue;
+        }
 
-      const tentativeG = gScore[current] + 1;
-      if (tentativeG < gScore[nIdx]) {
-        cameFrom[nIdx] = current;
-        gScore[nIdx] = tentativeG;
-        fScore[nIdx] = tentativeG + heuristic(nr, nc);
-        if (!inOpen[nIdx]) {
-          openList.push(nIdx);
-          inOpen[nIdx] = 1;
+        const tentativeG = gScore[current] + 1;
+        if (tentativeG < gScore[nIdx]) {
+          cameFrom[nIdx] = current;
+          gScore[nIdx] = tentativeG;
+          fScore[nIdx] = tentativeG + heuristic(nr, nc);
+          if (!inOpen[nIdx]) {
+            openList.push(nIdx);
+            inOpen[nIdx] = 1;
+          }
         }
       }
     }
+    return { reachedGoal, bestFallbackIdx };
+  };
+
+  // Two-pass law: the corridor rule governs whenever a lawful route
+  // exists; when none does, the no-disappear law outranks it — a
+  // citizen squeezes through a narrow gap rather than never arriving
+  // (the pre-fix behaviour, kept as the last resort only).
+  let activeBan = respectCorridors;
+  let search = runSearch(activeBan);
+  if (respectCorridors && !search.reachedGoal) {
+    activeBan = false;
+    search = runSearch(false);
   }
+  const reachedGoal = search.reachedGoal;
+  const bestFallbackIdx = search.bestFallbackIdx;
 
   const reconstructCells = (endIdx: number): GridCoord[] => {
     const cells: GridCoord[] = [];
@@ -353,13 +564,25 @@ export function computeStreetPath(
     const waypoints: AnchorPoint[] = [];
     let curX = fromX;
     let curZ = fromZ;
+    let firstKept = true;
     for (let i = 0; i < fallbackCells.length; i++) {
       const c = fallbackCells[i];
-      const center = cellToWorldCenter(c.row, c.col);
-      if (i === 0 && Math.hypot(center.x - curX, center.z - curZ) < 0.7) {
+      // Corridor rule: the no-disappear fallback waits at the
+      // nearest lawful point OUTSIDE a corridor — a pinch centre
+      // (possibly the citizen's own start cell) is skipped, never
+      // parked on.
+      if (
+        activeBan &&
+        grid.pinchCells[c.row * GRID_SIZE + c.col] === 1
+      ) {
         continue;
       }
-      if (i === 0) {
+      const center = cellToWorldCenter(c.row, c.col);
+      if (firstKept) {
+        firstKept = false;
+        if (Math.hypot(center.x - curX, center.z - curZ) < 0.7) {
+          continue;
+        }
         appendSafeTransition(waypoints, curX, curZ, center.x, center.z);
       } else {
         waypoints.push(center);
@@ -378,7 +601,21 @@ export function computeStreetPath(
 
   // Element 2.2: If origin and destination are in the same or adjacent cells AND the direct segment
   // is strictly clear of water and building footprints, go straight to the anchor.
-  if (cellPath.length <= 2) {
+  // Corridor rule: never take the straight shortcut across a pinch
+  // cell — a segment can be footprint-clear yet thread a sub-two-
+  // abreast slit (the duplex centre), so the bridged path below
+  // decides instead. A citizen already standing AT his anchor
+  // (distance under the arrival radius) traverses no corridor at
+  // all — the shortcut is his arrival, and skipping it would leave
+  // him with an empty path and no resolution.
+  if (
+    cellPath.length <= 2 &&
+    !(
+      activeBan &&
+      Math.hypot(destAnchor.x - fromX, destAnchor.z - fromZ) > 0.35 &&
+      (grid.pinchCells[startIdx] === 1 || grid.pinchCells[goalIdx] === 1)
+    )
+  ) {
     const startCellNow = worldToCell(fromX, fromZ);
     const sameOrAdj =
       startCellNow !== null &&
@@ -414,13 +651,26 @@ export function computeStreetPath(
   const originCellNow = worldToCell(fromX, fromZ);
   const originCubeId = originCellNow ? originCellNow.id : undefined;
 
+  let firstKept = true;
   for (let i = 0; i < cellPath.length; i++) {
     const c = cellPath[i];
-    const center = cellToWorldCenter(c.row, c.col);
-    if (i === 0 && Math.hypot(center.x - curX, center.z - curZ) < 0.35) {
+    // Corridor rule: a pinch cell's centre is never a waypoint —
+    // the neighbouring kept centres bridge around it through
+    // appendSafeTransition / the final approach instead. Only the
+    // start or goal cell of a path can be a pinch cell (the A* never
+    // transits one), so kept centres stay mutually adjacent.
+    if (
+      activeBan &&
+      grid.pinchCells[c.row * GRID_SIZE + c.col] === 1
+    ) {
       continue;
     }
-    if (i === 0) {
+    const center = cellToWorldCenter(c.row, c.col);
+    if (firstKept) {
+      firstKept = false;
+      if (Math.hypot(center.x - curX, center.z - curZ) < 0.35) {
+        continue;
+      }
       appendSafeTransition(waypoints, curX, curZ, center.x, center.z, originCubeId, originCubeId);
     } else {
       waypoints.push(center);

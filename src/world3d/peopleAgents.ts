@@ -58,6 +58,7 @@ import {
   buildStreetGrid,
   computeStreetPath,
   isCellWalkable,
+  isCorridorPinchPoint,
   isSegmentClear,
   offsetStreetWaypoints,
   type StreetGrid,
@@ -241,6 +242,13 @@ interface LivingAgent {
   // Mega-audit Tier 1 (V4): 'venue' = a child who joined his parents at
   // their evening break venue (activeBreakSpot carries the venue).
   playKind: 'house' | 'school' | 'garden' | 'venue';
+  // Door-jam fix (owner, 2026-12-05): consecutive doorstep-play bouts
+  // since the child last went indoors (bounded — see assignNextRoutine)
+  // and his own cached dwell points (per-citizen offsets from shared
+  // anchors — his home doorstep, a venue doorstep, a stroll point —
+  // never the shared anchor itself), keyed by anchor identity.
+  doorstepBouts: number;
+  dwellPoints: Map<string, AnchorPoint>;
   patrolStep: number;
   patrolAtPalace: boolean;
   // V5 Prompt 2 Element 2: Prayer mosque flow state
@@ -1868,7 +1876,23 @@ export class PeopleAgentsManager {
         ];
         let chosenX = a.sepX;
         let chosenZ = a.sepZ;
+        // Corridor rule (owner, 2026-12-05): separation may never
+        // push a body INTO a corridor pinch — a fan-out that parks
+        // citizens inside a sub-two-abreast slit is the door jam
+        // wearing a different coat. A body already inside one may
+        // still move (escaping is always lawful).
+        const currentIsPinch = isCorridorPinchPoint(
+          this.streetGrid,
+          a.x + a.sepX,
+          a.z + a.sepZ
+        );
         for (const [cx, cz] of candidates) {
+          if (
+            !currentIsPinch &&
+            isCorridorPinchPoint(this.streetGrid, a.x + cx, a.z + cz)
+          ) {
+            continue;
+          }
           if (
             isSegmentClear(
               this.streetGrid,
@@ -2027,13 +2051,35 @@ export class PeopleAgentsManager {
     const dest = this.pickLeisureDestination(agent);
     if (dest.kind === 'street') {
       agent.activeBreakSpot = null;
-      this.routeAgentTo(agent, dest.point, null, null);
+      // Door-jam fix: even a street-stroll point is a shared anchor
+      // when two citizens pick it — he strolls to his own point
+      // beside it.
+      this.routeAgentTo(
+        agent,
+        this.dwellPointAround(
+          agent,
+          dest.point,
+          `street:${Math.round(dest.point.x)},${Math.round(dest.point.z)}`,
+          -1,
+          1.6,
+          1.05
+        ),
+        null,
+        null
+      );
       return;
     }
     agent.activeBreakSpot = dest.spot;
+    // Door-jam fix: at an OUTDOOR venue he walks to HIS OWN
+    // standing point, not the one doorstep point the whole town
+    // shares. Indoor venues still route to the doorstep itself —
+    // he enters through it (the arrival branch reads
+    // activeBreakSpot either way).
     this.routeAgentTo(
       agent,
-      dest.spot.doorstep,
+      INDOOR_SERVICE_THEMES.has(dest.spot.themeId)
+        ? dest.spot.doorstep
+        : this.venueDwellPoint(agent, dest.spot),
       dest.spot.themeId,
       dest.spot.faceTarget,
       dest.spot.cubeId,
@@ -2076,6 +2122,162 @@ export class PeopleAgentsManager {
       8 +
       deterministicUnit(agent.id * 19 + this.outingsUsedToday(agent) * 5) * 10;
     return minutes * CLOCK_CONSTANTS.REAL_SECONDS_PER_GAME_MINUTE;
+  }
+
+  /**
+   * Door-jam fix (owner, 2026-12-05): «واقفين قدام الباب بيخبطوا في
+   * بعض ومش بيتحركوا خالص» — citizens who dwell at a shared anchor
+   * (a family's doorstep, a venue's doorstep, a stroll point) all
+   * held the ONE logical point, and separation jittered their
+   * rendered bodies around it for the whole dwell (measured at a
+   * house door: ~2,400 continuous seconds; the same crowding fired
+   * at the town garden's doorstep in the evening). A citizen now
+   * dwells at HIS OWN point — a deterministic offset around the
+   * anchor, validated as a lawful standing point under the free
+   * walking space rule (two-abreast span, never over water, never
+   * inside a footprint, one clear step from the anchor). Citizens
+   * fan out to different slots; nobody's logical position is the
+   * shared anchor any more.
+   */
+  private dwellPointAround(
+    agent: LivingAgent,
+    anchor: AnchorPoint,
+    key: string,
+    cubeId: number,
+    radius: number,
+    minSeparation = 0.85
+  ): AnchorPoint {
+    const cached = agent.dwellPoints.get(key);
+    if (cached) return cached;
+    let chosen: AnchorPoint = anchor;
+    if (this.streetGrid) {
+      const baseAngle = deterministicUnit(agent.id * 197 + 31) * Math.PI * 2;
+      for (let k = 0; k < 12; k++) {
+        const ang = baseAngle + (k * Math.PI) / 6;
+        const cx = anchor.x + Math.cos(ang) * radius;
+        const cz = anchor.z + Math.sin(ang) * radius;
+        if (isPointOverWater(cx, cz, this.seaCoords)) continue;
+        if (isCorridorPinchPoint(this.streetGrid, cx, cz)) continue;
+        if (
+          !isSegmentClear(this.streetGrid, anchor.x, anchor.z, cx, cz, cubeId)
+        ) {
+          continue;
+        }
+        if (
+          this.dwellSlotClaimed(agent, key, cx, cz, minSeparation)
+        ) {
+          continue;
+        }
+        chosen = { x: cx, z: cz };
+        break;
+      }
+    }
+    agent.dwellPoints.set(key, chosen);
+    return chosen;
+  }
+
+  /**
+   * Occupancy for dwell slots: a slot another citizen already
+   * claimed at this anchor — or is standing in — is not his to
+   * take; two dwell points a hand's breadth apart recreate the
+   * crowd this fix exists to dissolve.
+   */
+  private dwellSlotClaimed(
+    agent: LivingAgent,
+    key: string,
+    cx: number,
+    cz: number,
+    minSeparation: number
+  ): boolean {
+    for (const other of this.agents) {
+      if (other === agent || !other.group.visible || other.insideBuilding) {
+        continue;
+      }
+      const od = other.dwellPoints.get(key);
+      if (od && Math.hypot(od.x - cx, od.z - cz) < minSeparation) {
+        return true;
+      }
+      const otherWalking = other.waypointIdx < other.waypoints.length;
+      if (!otherWalking && Math.hypot(other.x - cx, other.z - cz) < minSeparation) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** A child's own play point at his family's doorstep. */
+  private doorstepDwellPoint(agent: LivingAgent): AnchorPoint {
+    const home = agent.homeSpot;
+    return this.dwellPointAround(
+      agent,
+      home.doorstep,
+      `home:${home.cubeId}`,
+      home.cubeId,
+      0.95
+    );
+  }
+
+  /** A citizen's own standing point at a leisure venue's doorstep. */
+  private venueDwellPoint(
+    agent: LivingAgent,
+    spot: BreakAnchorSpot
+  ): AnchorPoint {
+    // A venue draws the whole town, not one family: claimed
+    // points keep a full personal-radius separation so the
+    // separation solver never has to squeeze a crowd into one
+    // escape pocket (measured at the garden doorstep).
+    const key = `venue:${spot.cubeId}`;
+    const cached = agent.dwellPoints.get(key);
+    if (cached) return cached;
+    const doorstepPoint = this.dwellPointAround(
+      agent,
+      spot.doorstep,
+      key,
+      spot.cubeId,
+      1.15,
+      1.05
+    );
+    if (
+      Math.hypot(doorstepPoint.x - spot.doorstep.x, doorstepPoint.z - spot.doorstep.z) >
+      0.01
+    ) {
+      return doorstepPoint;
+    }
+    // The doorstep ring had no lawful free slot for him (a small
+    // plot on the kingdom's edge: the building's own body on one
+    // side, unowned land on the other — measured at the half-
+    // footprint garden). A venue's visitors stand IN the venue:
+    // try a ring around its face target (the plot centre), each
+    // candidate proven reachable by a real street path from where
+    // he stands, so the no-disappear law is never traded away.
+    if (this.streetGrid) {
+      const baseAngle = deterministicUnit(agent.id * 197 + 31) * Math.PI * 2;
+      for (let k = 0; k < 12; k++) {
+        const ang = baseAngle + (k * Math.PI) / 6;
+        const cx = spot.faceTarget.x + Math.cos(ang) * 2.3;
+        const cz = spot.faceTarget.z + Math.sin(ang) * 2.3;
+        if (isPointOverWater(cx, cz, this.seaCoords)) continue;
+        if (isCorridorPinchPoint(this.streetGrid, cx, cz)) continue;
+        if (this.dwellSlotClaimed(agent, key, cx, cz, 1.05)) continue;
+        const probe = computeStreetPath(
+          this.streetGrid,
+          agent.x,
+          agent.z,
+          { x: cx, z: cz },
+          {
+            destCubeId: spot.cubeId,
+            destThemeId: spot.themeId,
+            destApproachOffset: spot.approachOffset,
+            respectCorridors: true,
+          }
+        );
+        if (!probe.reachable) continue;
+        const chosen = { x: cx, z: cz };
+        agent.dwellPoints.set(key, chosen);
+        return chosen;
+      }
+    }
+    return doorstepPoint;
   }
 
   private routeAgentTo(
@@ -2130,6 +2332,9 @@ export class PeopleAgentsManager {
         destCubeId,
         destThemeId: targetThemeId,
         destApproachOffset,
+        // Door-jam/corridor fix: citizens walk the corridor rule —
+        // sub-two-abreast gaps are not passages for a body.
+        respectCorridors: true,
       }
     );
 
@@ -2181,11 +2386,14 @@ export class PeopleAgentsManager {
           this.streetGrid,
           agent.x,
           agent.z,
-          sub.doorstep,
+          INDOOR_SERVICE_THEMES.has(sub.themeId)
+            ? sub.doorstep
+            : this.venueDwellPoint(agent, sub),
           {
             destCubeId: sub.cubeId,
             destThemeId: sub.themeId,
             destApproachOffset: sub.approachOffset,
+            respectCorridors: true,
           }
         );
         if (subResult.reachable) {
@@ -2383,6 +2591,7 @@ export class PeopleAgentsManager {
   }
 
   private tuckAgentIndoors(agent: LivingAgent): void {
+    agent.doorstepBouts = 0;
     const anchor =
       agent.role === 'police' ? this.palaceSpot : agent.homeSpot;
     agent.x = anchor.doorstep.x;
@@ -2612,6 +2821,7 @@ export class PeopleAgentsManager {
             destCubeId: mosqueSpot.cubeId,
             destThemeId: 'mosque',
             destApproachOffset: mosqueSpot.approachOffset,
+            respectCorridors: true,
           }
         );
         if (!path.reachable) continue;
@@ -2912,11 +3122,14 @@ export class PeopleAgentsManager {
               p.activeBreakSpot
             ) {
               agent.playKind = 'venue';
+              agent.doorstepBouts = 0;
               agent.activeBreakSpot = p.activeBreakSpot;
               this.beginOuting(agent);
               this.routeAgentTo(
                 agent,
-                p.activeBreakSpot.doorstep,
+                INDOOR_SERVICE_THEMES.has(p.activeBreakSpot.themeId)
+                  ? p.activeBreakSpot.doorstep
+                  : this.venueDwellPoint(agent, p.activeBreakSpot),
                 p.activeBreakSpot.themeId,
                 p.activeBreakSpot.faceTarget,
                 p.activeBreakSpot.cubeId,
@@ -2938,6 +3151,7 @@ export class PeopleAgentsManager {
       ) {
         const g = this.gardenSpots[agent.id % this.gardenSpots.length];
         agent.playKind = 'garden';
+        agent.doorstepBouts = 0;
         this.beginOuting(agent);
         this.routeAgentTo(
           agent,
@@ -2950,11 +3164,24 @@ export class PeopleAgentsManager {
       } else {
         // Mega-audit Tier 1 (V4): a child plays at HIS OWN family's
         // doorstep — never at a stranger's randomly chosen house.
+        //
+        // Door-jam fix (owner, 2026-12-05): two changes. (1) BOUNDED
+        // bouts: after one doorstep-play bout the child goes INDOORS
+        // for a rest instead of re-rolling the same doorstep all day
+        // (the pre-fix behaviour pinned children at the door for
+        // ~2,400 continuous seconds, measured). (2) HIS OWN point:
+        // he plays at his per-citizen doorstep dwell offset, not the
+        // shared anchor his siblings all target too.
+        if (agent.doorstepBouts >= 1) {
+          this.routeAgentHome(agent);
+          return;
+        }
+        agent.doorstepBouts++;
         agent.playKind = 'house';
         const h = agent.homeSpot;
         this.routeAgentTo(
           agent,
-          h.doorstep,
+          this.doorstepDwellPoint(agent),
           'house',
           h.faceTarget,
           h.cubeId,
@@ -3763,6 +3990,8 @@ export class PeopleAgentsManager {
             targetThemeId: 'house',
             activeFaceTarget: home.faceTarget,
             playKind: 'house',
+            doorstepBouts: 0,
+            dwellPoints: new Map(),
             patrolStep: id,
             patrolAtPalace: true,
             prayerSessionId: null,
@@ -4138,6 +4367,8 @@ export class PeopleAgentsManager {
       targetThemeId: 'palace',
       activeFaceTarget: spot.faceTarget,
       playKind: 'house',
+      doorstepBouts: 0,
+      dwellPoints: new Map(),
       patrolStep: 0,
       patrolAtPalace: true,
       prayerSessionId: null,
@@ -4818,6 +5049,14 @@ export class PeopleAgentsManager {
         if (this.stepDoorEntryAnimation(a, doorAnchor, dt, 0.85)) {
           a.state = 'AT_HOME';
           a.stateTimer = 2.4 + Math.random() * 2.0;
+          // Door-jam fix: a child who came in from a doorstep-play
+          // bout rests indoors for a play-length stay (not the
+          // generic 2.4-4.4s), and his bout counter resets — the
+          // doorstep is a place he visits, not a place he lives.
+          if (a.role === 'child' && a.doorstepBouts > 0) {
+            a.stateTimer = Math.max(a.stateTimer, this.playStaySeconds(a));
+            a.doorstepBouts = 0;
+          }
         }
       } else if (a.state === 'ENTERING_MOSQUE') {
         // V5 Prompt 2 Element 2: 200ms step-forward shrink into mosque front door -> invisible inside during prayer

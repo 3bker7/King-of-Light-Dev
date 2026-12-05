@@ -13,12 +13,12 @@
 //  B. a SEEDED genesis rolls varied founding households (sizes 1-6,
 //     total 6-10) while the unseeded classic template stays byte-equal
 //     and the fresh satisfaction anchor stays exactly 85 for every seed.
-import { createFreshGameState, gameReducer } from '../repo/src/game/gameState';
+import { createFreshGameState, gameReducer } from '../src/game/gameState';
 import {
   buildSeededFoundingSpecs,
   generateInitialCitizens,
-} from '../repo/src/game/citizens';
-import { computeStaffing } from '../repo/src/game/production';
+} from '../src/game/citizens';
+import { computeStaffing } from '../src/game/production';
 import {
   auditDoorReachability,
   buildStreetGrid,
@@ -26,15 +26,32 @@ import {
   isSegmentClear,
   offsetStreetWaypoints,
   validatePlacementClearance,
-} from '../repo/src/world3d/streetPathing';
+} from '../src/world3d/streetPathing';
+import * as streetPathingNs from '../src/world3d/streetPathing';
+
+// Door-jam/corridor fix symbols (section D) — accessed defensively so
+// the pre-fix tree fails these as checks instead of crashing the suite.
+const freeSpansAt = (
+  streetPathingNs as Record<string, unknown>
+).freeSpansAt as (
+  grid: ReturnType<typeof buildStreetGrid>,
+  x: number,
+  z: number
+) => { x: number; z: number; max: number };
+const MIN_CORRIDOR_FREE_WIDTH =
+  ((streetPathingNs as Record<string, unknown>)
+    .MIN_CORRIDOR_FREE_WIDTH as number) ?? 2.0;
+const CITIZEN_PASSING_CENTRE_DISTANCE =
+  ((streetPathingNs as Record<string, unknown>)
+    .CITIZEN_PASSING_CENTRE_DISTANCE as number) ?? 1.05;
 import {
   isPointInsideAnyBuildingFootprint,
   isPointOverWater,
   type AnchorPoint,
-} from '../repo/src/world3d/anchors';
-import { cellToWorldCenter } from '../repo/src/world3d/worldMath';
-import { PeopleAgentsManager } from '../repo/src/world3d/peopleAgents';
-import type { Cube } from '../repo/src/game/types';
+} from '../src/world3d/anchors';
+import { cellToWorldCenter } from '../src/world3d/worldMath';
+import { PeopleAgentsManager } from '../src/world3d/peopleAgents';
+import type { Cube } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;
@@ -413,7 +430,15 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
           nowStacks.add(key);
           const n = (stackStreak.get(key) ?? 0) + 1;
           stackStreak.set(key, n);
-          if (n === 5) exactStackEvents++;
+          if (n === 5) {
+            exactStackEvents++;
+            const priv = (mgr as unknown as { agents: Array<Record<string, unknown>> }).agents;
+            const dig = (id: number) => {
+              const ag = priv.find((a) => a.id === id);
+              if (!ag) return '?';
+              return `x=${(ag.x as number).toFixed(2)},z=${(ag.z as number).toFixed(2)} theme=${String(ag.targetThemeId)} play=${String(ag.playKind)} wps=${(ag.waypoints as unknown[]).length} idx=${String(ag.waypointIdx)} reach=${String(ag.pathReachable)}`;
+            };
+          }
         }
         if (d < BODY) {
           pairSeconds += dt;
@@ -421,6 +446,19 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
           const n = (streak.get(key) ?? 0) + 1;
           streak.set(key, n);
           if (n > worstStreakSteps) worstStreakSteps = n;
+          if (n === 30) {
+            const posTmp = { x: 0, y: 0, z: 0, set(x: number, y: number, z: number) { this.x = x; this.y = y; this.z = z; } };
+            mgr.getAgentPosition(pts[i].id, posTmp as never);
+            const li = `${posTmp.x.toFixed(1)},${posTmp.z.toFixed(1)}`;
+            mgr.getAgentPosition(pts[j].id, posTmp as never);
+            const priv = (mgr as unknown as { agents: Array<Record<string, unknown>> }).agents;
+            const dig = (id: number) => {
+              const ag = priv.find((a) => a.id === id);
+              if (!ag) return '?';
+              const bs = ag.activeBreakSpot as { themeId?: string; cubeId?: number } | null;
+              return `theme=${String(ag.targetThemeId)} play=${String(ag.playKind)} break=${bs ? `${bs.themeId}@${bs.cubeId}` : 'null'} timer=${(ag.stateTimer as number).toFixed(1)} sep=${(ag.sepX as number).toFixed(2)},${(ag.sepZ as number).toFixed(2)}`;
+            };
+          }
         }
       }
     }
@@ -819,6 +857,191 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
         a.state === 'WAITING'
     ),
     `states=${endSnaps.map((a) => a.state).join(',')}`
+  );
+  mgr.dispose();
+}
+
+// ===========================================================================
+// D. Door-jam + corridor fix (owner, 2026-12-05 20:44/20:48): «واقفين
+//     قدام الباب بيخبطوا في بعض ومش بيتحركوا خالص» — a family clump
+//     stood at one house door bumping forever, and citizens squeeze
+//     through gaps too narrow for two abreast. Measured root causes
+//     on the pre-fix tree (probe, seed 99, full day, live-like
+//     re-sync): children dwelling at their home doorstep share ONE
+//     logical point (the doorstep anchor) and re-roll the same
+//     doorstep play all day — 3 children sat on the identical point
+//     for ~2,400s while separation jittered their rendered bodies
+//     around it; and the duplex house cell's centre is a physical
+//     pinch (~0.3 units between the two half-house footprints) that
+//     street paths routed straight through.
+//     D1 pins the dwell fix (per-citizen doorstep offsets + bounded
+//     doorstep bouts), D2/D3 pin the corridor rule (a gap narrower
+//     than two citizens abreast — MIN_CORRIDOR_FREE_WIDTH — is not
+//     a passage for routing, and nobody dwells inside one).
+// ===========================================================================
+{
+  // ---- D3. Corridor classification on the genesis grid ----------
+  const s = createFreshGameState(99);
+  const sea = seaCoordsOf(s.cubes);
+  const grid = buildStreetGrid(s.cubes, sea);
+  const pinchAt = (id: number) =>
+    (grid as unknown as { pinchCells?: Uint8Array }).pinchCells?.[id] ?? 0;
+  check(
+    'D3 corridor: the duplex house cell (two half houses, ~0.3-unit slit) is a pinch cell',
+    pinchAt(131) === 1,
+    `pinch131=${pinchAt(131)}`
+  );
+  const streetNeighbour = s.cubes.find(
+    (c) =>
+      c.owner === 'player' &&
+      c.themeId === null &&
+      c.secondThemeId === null &&
+      !c.isRocky &&
+      Math.abs(c.row - 10) + Math.abs(c.col - 11) === 1
+  )!;
+  check(
+    'D3 corridor: an open street cell beside the duplex is NOT a pinch',
+    pinchAt(streetNeighbour.id) === 0,
+    `cell=${streetNeighbour.id} pinch=${pinchAt(streetNeighbour.id)}`
+  );
+  const spans = (x: number, z: number) =>
+    freeSpansAt ? freeSpansAt(grid, x, z) : { x: 0, z: 0, max: 0 };
+  check(
+    'D3 corridor: centre-span at the duplex centre is below the two-abreast passing distance, at the doorstep it is lawful',
+    spans(55, 45).max < CITIZEN_PASSING_CENTRE_DISTANCE &&
+      spans(52.9, 49.4).max >= CITIZEN_PASSING_CENTRE_DISTANCE &&
+      MIN_CORRIDOR_FREE_WIDTH === 2.0,
+    `centre=${JSON.stringify(spans(55, 45))} door=${JSON.stringify(spans(52.9, 49.4))}`
+  );
+
+  // ---- D2. Corridor routing: door-to-door across the duplex cell --
+  const doorA = { x: 57.1, z: 45.6 }; // slot-1 doorstep of cube 131
+  const doorB = { x: 52.9, z: 49.4 }; // slot-0 doorstep of cube 131
+  const legacy = computeStreetPath(grid, doorA.x, doorA.z, doorB, {
+    destCubeId: 131,
+    destThemeId: 'house',
+  });
+  check(
+    'D2 corridor: legacy routing (game-logic callers, no opt-in) still threads the duplex centre — opt-in isolation',
+    legacy.waypoints.some((w) => Math.hypot(w.x - 55, w.z - 45) < 0.6),
+    `wps=${legacy.waypoints.map((w) => `${w.x},${w.z}`).join(' ')}`
+  );
+  const routed = computeStreetPath(grid, doorA.x, doorA.z, doorB, {
+    destCubeId: 131,
+    destThemeId: 'house',
+    respectCorridors: true,
+  });
+  check(
+    'D2 corridor: with corridors respected, the same trip is reachable and never enters the pinch',
+    routed.reachable &&
+      routed.waypoints.every((w) => Math.hypot(w.x - 55, w.z - 45) >= 1.0),
+    `reachable=${routed.reachable} wps=${routed.waypoints.map((w) => `${w.x},${w.z}`).join(' ')}`
+  );
+}
+{
+  // ---- D1. The doorstep dwell jam, live-faithful full day --------
+  const s = createFreshGameState(99);
+  const mgr = new PeopleAgentsManager(null);
+  const sea = seaCoordsOf(s.cubes);
+  const doSync = (clock: number) => {
+    mgr.sync(
+      s.cubes,
+      s.population,
+      s.satisfaction,
+      computeStaffing(s.cubes, s.population, s.citizens).staffedSlots,
+      sea,
+      undefined,
+      s.citizens,
+      clock,
+      0,
+      null,
+      1
+    );
+    mgr.setDriveStateView({
+      citizens: s.citizens,
+      cubes: s.cubes,
+      warehouse: s.warehouse,
+      population: s.population,
+      totalMonths: s.totalMonths,
+      eternalRecord: s.eternalRecord,
+    });
+  };
+  let clock = 6 * 3600;
+  doSync(clock);
+  const doorsteps = mgr.getDebugAnchors().houseSpots.map((h) => h.doorstep);
+  const pos = {
+    x: 0, y: 0, z: 0,
+    set(x: number, y: number, z: number) { this.x = x; this.y = y; this.z = z; },
+  };
+  const dwellRun = new Map<number, number>();
+  let worstDwellSec = 0;
+  let worstDwellId = -1;
+  const shareRun = new Map<string, number>();
+  let worstShareSec = 0;
+  const dt = 0.1;
+  const steps = Math.floor((16.25 * 3600) / 24 / dt); // 06:00 -> 22:15
+  for (let step = 0; step < steps; step++) {
+    clock += dt * 24;
+    mgr.setClockSeconds(clock);
+    if (step % 10 === 0) doSync(clock);
+    mgr.update(dt);
+    const snaps = mgr.getAgentSnapshots().filter((a) => a.visible);
+    const logical = new Map<number, { x: number; z: number }>();
+    for (const snap of snaps) {
+      if (mgr.getAgentPosition(snap.id, pos as never)) {
+        logical.set(snap.id, { x: pos.x, z: pos.z });
+      }
+    }
+    // (b) continuous doorstep dwell in PLAYING
+    for (const snap of snaps) {
+      const p = logical.get(snap.id);
+      const nearDoor =
+        p !== undefined &&
+        doorsteps.some((d) => Math.hypot(p.x - d.x, p.z - d.z) < 1.7);
+      if (snap.state === 'PLAYING' && nearDoor) {
+        const n = (dwellRun.get(snap.id) ?? 0) + 1;
+        dwellRun.set(snap.id, n);
+        if (n * dt > worstDwellSec) {
+          worstDwellSec = n * dt;
+          worstDwellId = snap.id;
+        }
+      } else {
+        dwellRun.set(snap.id, 0);
+      }
+    }
+    // (a) two PLAYING citizens sharing one logical point
+    const playing = snaps.filter((a) => a.state === 'PLAYING');
+    const nowShare = new Set<string>();
+    for (let i = 0; i < playing.length; i++) {
+      for (let j = i + 1; j < playing.length; j++) {
+        const pi = logical.get(playing[i].id);
+        const pj = logical.get(playing[j].id);
+        if (!pi || !pj) continue;
+        if (Math.hypot(pi.x - pj.x, pi.z - pj.z) < 0.05) {
+          const key = `${playing[i].id}:${playing[j].id}`;
+          nowShare.add(key);
+          const n = (shareRun.get(key) ?? 0) + 1;
+          shareRun.set(key, n);
+          if (n * dt > worstShareSec) worstShareSec = n * dt;
+        }
+      }
+    }
+    for (const key of [...shareRun.keys()]) {
+      if (!nowShare.has(key)) shareRun.delete(key);
+    }
+  }
+  console.log(
+    `  [D1 numbers] worstDoorstepDwell=${worstDwellSec.toFixed(0)}s (agent ${worstDwellId}) worstSharedPoint=${worstShareSec.toFixed(1)}s (pre-fix probe: ~2,400s on one shared point)`
+  );
+  check(
+    'D1 doorstep: no citizen dwells at a house doorstep in PLAYING for more than 90s continuously (was ~2,400s)',
+    worstDwellSec <= 90,
+    `worst=${worstDwellSec.toFixed(0)}s agent=${worstDwellId}`
+  );
+  check(
+    'D1 doorstep: no two PLAYING citizens share one logical point for more than 5s',
+    worstShareSec <= 5,
+    `worstShare=${worstShareSec.toFixed(1)}s`
   );
   mgr.dispose();
 }
