@@ -72,7 +72,9 @@ export function politicsYear(eco: Economy, state: PoliticsState, opts: { taxRate
     return { year: empty, state };
   }
   const last = (s.k as unknown as { history: Record<string, unknown>[] }).history;
-  const hungryShare = Number((last[last.length - 1] ?? {}).hungry_share ?? 0);
+  const hungryFromHistory = Number((last[last.length - 1] ?? {}).hungry_share ?? 0);
+  const hungryCount = Number(s.k.cur.hungry_hh ?? NaN);
+  const hungryShare = Number.isFinite(hungryCount) && h.m > 0 ? hungryCount / h.m : hungryFromHistory;
   const taxRate = opts.taxRate ?? 0.06;
   const favour = opts.favouritism ?? 0;
   const war = opts.warCost ?? 0;
@@ -95,11 +97,12 @@ export function politicsYear(eco: Economy, state: PoliticsState, opts: { taxRate
     const weight = a * (1 + POLITICS.schooled_weight * school);
     opinionSum += score * weight; weightSum += weight;
     // currents: a household leans where its own position points
-    const hungry = ratio < 1 ? 1 : 0;
-    if (hungry) support.hungry += a * (1 + POLITICS.hungry_weight * (1 - ratio));
-    else if (land > 0) support.landed += a * (1 + school * POLITICS.schooled_weight);
-    else support.townsmen += a * (1 + school * POLITICS.schooled_weight);
-    if (land <= 0 && !hungry) support.landless += a;
+    // exactly one current per adult, so the shares add up to one: the hungry first, then those with ground,
+    // then the schooled landless (the townsmen), then the rest of the landless
+    if (ratio < 1) support.hungry += a;
+    else if (land > 0) support.landed += a;
+    else if (school > 0.2) support.townsmen += a;
+    else support.landless += a;
     wealthSum += h.income[i]; wealthCount += 1;
   }
   const opinion = weightSum > 0 ? opinionSum / weightSum : 0;
