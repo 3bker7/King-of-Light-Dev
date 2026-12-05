@@ -290,6 +290,19 @@ export class Kingdom {
     this.land_owned = pairwiseSum(w.land.subarray(0, w.n));
   }
 
+  /**
+   * engine.py _hold_tech: the frontier is a limit on what this world can do, whoever pays.
+   *
+   * No route to technology may cross it: not the slow growth of ideas, not a king's building programme, not anything
+   * added later. A king who builds pushes toward the frontier faster, never through it. This is the one place the limit
+   * is enforced for the engine's own growth; the rulers hold it themselves as well, because a building programme writes
+   * to technology between two turns of this function.
+   */
+  private holdTech(): void {
+    const c = this.cfg, w = this.w;
+    if (c.limits_enabled && w.tech > c.tech_frontier) w.tech = c.tech_frontier;
+  }
+
   /** engine.py _soil_factor: land gives less under continuous use, and resting it brings it back. Off unless switched on. */
   private soilFactor(): number {
     if (!this.cfg.limits_enabled) return 1.0;
@@ -331,6 +344,7 @@ export class Kingdom {
       g *= Math.max(0.0, 1.0 - w.tech / Math.max(c.tech_frontier, 1e-9));
     }
     w.tech *= 1.0 + g;
+    this.holdTech();
     this.cur.tech_growth = g;
   }
 
@@ -1025,18 +1039,18 @@ export class Kingdom {
     if (deadCount) {
       const aliveAfter = new Float64Array(m);
       for (let i = 0; i < n; i++) if (!dead[i]) aliveAfter[h.inv[i]] += 1;
-      for (let hi = 0; hi < m; hi++) {
-        if (aliveAfter[hi] !== 0) continue;
-        let estate = 0;
-        for (let i = 0; i < n; i++) {
-          if (h.inv[i] !== hi) continue;
-          estate += w.cash[i] + w.land[i] * w.land_price + w.cap_[i];
-        }
-        w.treasury += estate * c.crown_share;
-        for (let i = 0; i < n; i++) {
-          if (h.inv[i] !== hi) continue;
-          w.pay(i, -w.cash[i], 'estate', 'crown'); w.land[i] = 0; w.cap_[i] = 0;
-        }
+      // every member of a household that did not survive, in one pass: the reference rewrote this in v7 because the
+      // per-household search was the whole cost of a famine year. A famine that kills hundreds a year made it the
+      // slowest thing in the model, and the arithmetic is the same arithmetic, only accumulated once.
+      const gone: number[] = [];
+      for (let hi = 0; hi < m; hi++) if (aliveAfter[hi] === 0) gone.push(hi);
+      if (gone.length) {
+        const byHh = new Float64Array(m);
+        for (let i = 0; i < n; i++) byHh[h.inv[i]] += w.cash[i] + w.land[i] * w.land_price + w.cap_[i];
+        w.treasury += pairwiseSum(gone.map((g) => byHh[g])) * c.crown_share;
+        const isGone = new Uint8Array(m);
+        for (const g of gone) isGone[g] = 1;
+        for (let i = 0; i < n; i++) if (isGone[h.inv[i]]) { w.cash[i] = 0; w.land[i] = 0; w.cap_[i] = 0; }
       }
       for (let fi = 0; fi < w.fn; fi++) {
         const o = w.f_owner[fi];

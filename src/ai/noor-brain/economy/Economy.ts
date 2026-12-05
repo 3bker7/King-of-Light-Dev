@@ -360,6 +360,20 @@ export class Economy {
         loss_streak: farr(w.f_loss_streak), age: farr(w.f_age), profit: farr(w.f_profit),
       },
       history: k.history,
+      // the line of rulers travels too, with its own generator: a save that dropped it would resume the kingdom with a
+      // different king and a different succession, and a thousand-year run is resumed from snapshots
+      rulers: this.k.ruler_state ? {
+        ruler: this.k.ruler_state.ruler,
+        reign_started: this.k.ruler_state.reign_started,
+        reign_length: this.k.ruler_state.reign_length,
+        start_metrics: this.k.ruler_state.start_metrics,
+        current: this.k.ruler_state.current,
+        log: this.k.ruler_state.log,
+        rng: {
+          state: this.k.ruler_state.rng.getState().state.toString(), inc: this.k.ruler_state.rng.getState().inc.toString(),
+          hasUint32: this.k.ruler_state.rng.getState().hasUint32, uinteger: this.k.ruler_state.rng.getState().uinteger,
+        },
+      } : null,
       // the random state is 128-bit, so it travels as decimal text: a JSON number would lose the low bits
       rng: {
         state: k.rng.getState().state.toString(), inc: k.rng.getState().inc.toString(),
@@ -405,6 +419,20 @@ export class Economy {
     k.rng.setState({
       state: BigInt(rng.state), inc: BigInt(rng.inc), hasUint32: rng.hasUint32, uinteger: rng.uinteger,
     } as Pcg64State);
+    if (state.rulers) {
+      const rs = state.rulers;
+      const st = new RulerState(new Pcg64(0));
+      st.ruler = rs.ruler;
+      st.reign_started = rs.reign_started;
+      st.reign_length = rs.reign_length;
+      st.start_metrics = rs.start_metrics;
+      st.current = rs.current;
+      st.log = rs.log ?? [];
+      st.rng.setState({
+        state: BigInt(rs.rng.state), inc: BigInt(rs.rng.inc), hasUint32: rs.rng.hasUint32, uinteger: rs.rng.uinteger,
+      } as Pcg64State);
+      k.ruler_state = st;
+    }
     const h = w.hhAgg();
     const basket = k.cfg.basket_food_share * w.p_food + k.cfg.basket_other_share;
     const ratio = new Float64Array(h.m);

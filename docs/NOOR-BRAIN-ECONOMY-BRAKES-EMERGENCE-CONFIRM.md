@@ -213,3 +213,85 @@ what the rule's author expected, in both implementations. That is a finding abou
 
 The brakes themselves are not a file of their own: they are factors in the engine where the engine already computed
 those quantities, behind one switch, and the config carries their six numbers with a note on each.
+
+---
+
+# Later: the reference's release v7
+
+Status: ported and checked. Two things changed, and one of them is a rule of the world rather than a number.
+
+## 1. The technology frontier is now held in one place
+
+Before v7 the frontier slowed the growth of ideas and nothing else. A king's building programme wrote to technology
+directly, outside that growth, so it could carry the kingdom past the frontier. In v7 the reference added one function
+that holds the limit, called after every route the engine itself has to technology, and put the same cap in the king's
+spending. This port has both, with the same words at each: a king may reach the frontier sooner, never pass it.
+
+The proof, and it is three separate checks rather than one:
+
+| what | result |
+|---|---|
+| five seeds, 120 years, frontier 1.05, with and without kings (1,200 simulated years) | know-how never above 1.05 in a single year, on any route |
+| a king who builds against the same kingdom with no kings | reached in 94, 102 and 108 years on the seeds where a builder ruled; never reached at all without kings, on any of the five |
+| the building programme on its own, one call | pushes know-how up, and at 1.049 with a frontier of 1.05 it stops at exactly 1.05; with the switch off it goes through |
+
+The third one is the one to keep: it shows the limit is the switch's, not arithmetic that happens to work out. With
+`limits_enabled` off, the same call takes know-how to 1.0532.
+
+Without kings the run is the reference's to within 3e-9 over sixty years. With kings the two part at year 5, and the
+reason is worth naming rather than smoothing: the crown spends only when its purse is above zero, and in the early
+kingdom the purse sits at a few parts in 1e17 either side of zero (5.6e-17 at year 4, exactly zero at year 5, -3.5e-18 at
+year 11). A last-bit difference decides whether the king builds that year, and one year of a builder's programme is half
+a part in a thousand of know-how. That gate is the reference's own; the difference is the port's arithmetic landing on
+the other side of a comparison with zero.
+
+## 2. The famine, re-matched where it acts
+
+The rule itself did not change from v5: the shortfall is stored, the starvation draw kills on its square, weighted three
+times for the under-fives and two and a half for the over-sixties, outside the clipped death rate. What changed in v7 is
+how a household that did not survive is settled: one pass over the people instead of a search per household, which is
+what made a famine year the slowest thing in the model.
+
+Re-checked after the change, at three starvation strengths over seventy years on seed 7: the same births, the same
+deaths, the same people, every year, on all three. The brakes themselves are still the reference's to the man for the
+first 71 years of a 120-year run, then the port's drift decides one birth.
+
+**The switch off is unchanged, with one honest exception.** Every column of every year of the pre-brakes run is
+reproduced - 5,152 of 5,160 cells, the eight that differ being the crown's purse and, in the last year, the workshop
+capital its relief pays for. The cause is v7's one-pass settlement: the estates of a year's extinct households are now
+summed once and multiplied by the crown's share, where they used to be added one household at a time. That is a rounding
+of the last bits of the same arithmetic (worst relative gap 2.7e-16), and it is the reference's change, not a brake's.
+
+## 3. The thousand-year run
+
+The driver is in the repo and resumable. The reference's own snapshot carries the people, the firms and the generator but
+**not** the line of rulers, the two emergent stocks or the soil, so a run resumed from one of its snapshots comes back
+with a different king and a kingdom on fresh ground. This port's snapshot carries all of them, so a resumed run here is
+the same run.
+
+One command per chunk:
+
+    npx tsx tests/noor-brain-economy-thousand-years.ts 300 none /tmp/state-300.json /tmp/table.jsonl
+    npx tsx tests/noor-brain-economy-thousand-years.ts 550 /tmp/state-300.json /tmp/state-550.json /tmp/table.jsonl
+
+**This run did not finish the thousand years.** It reached year 650 of 1000 inside the time available; the snapshots and
+the samples are on disk and the run continues from year 650 with the second command above. What it shows so far, seed
+20261205, brakes on, emergence and the line of rulers on:
+
+| year | people | poor | middle | rich | median | soil | land | tech |
+|---|---|---|---|---|---|---|---|---|
+| 100 | 481 | 24.6% | 26.2% | 0.0% | 1.73 | 1.00 | 0% | 1.74 |
+| 200 | 4,875 | 13.0% | 56.9% | 28.7% | 3.36 | 1.00 | 3% | 3.41 |
+| 300 | 18,299 | 14.5% | 62.0% | 21.4% | 3.30 | 1.00 | 7% | 5.42 |
+| 400 | 47,240 | 14.4% | 48.1% | 35.6% | 3.57 | 1.00 | 21% | 7.55 |
+| 500 | 106,983 | 16.0% | 65.7% | 14.2% | 3.09 | 0.92 | 39% | 8.98 |
+| 550 | 145,016 | 17.4% | 68.1% | 6.0% | 2.67 | 0.73 | 55% | 9.37 |
+| 600 | 175,525 | 17.5% | 55.9% | 24.0% | 3.01 | 0.69 | 72% | 10.42 |
+| 650 | 180,155 | 17.5% | 52.2% | 11.9% | 2.32 | 0.36 | 70% | 11.19 |
+
+The shape is the reference's: growth for centuries, the land spreading and tiring from about year 450, and know-how
+climbing toward the frontier without crossing it. The magnitudes are not the reference's, and by this distance they
+could not be: the reference peaks at 512,288 people at year 750 with the soil at its floor and nine in ten below a
+basket, and this run is still growing at year 650 with a quarter of the kingdom in the middle band. The two kingdoms
+parted company at about year 45 (section 2 of the earlier part of this document), so this is a different kingdom's
+history, not the same one computed differently. What is checked exactly is the mechanism; what is not is the trajectory.

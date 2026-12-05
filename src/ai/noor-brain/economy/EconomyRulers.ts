@@ -113,7 +113,7 @@ export interface Reign {
 /** The narrow view of a kingdom the rulers need. Nothing else is reached for. */
 export interface Ruled {
   year: number;
-  cfg: { tax_rate: number };
+  cfg: { tax_rate: number; limits_enabled?: boolean; tech_frontier?: number };
   society: Society;
   w: { treasury: number; tech: number; fn: number; f_capital: Float64Array };
   history: Array<Record<string, any>>;
@@ -210,6 +210,9 @@ export class RulerState {
       w.treasury -= out;
       w.tech *= 1.0 + 0.010 * k.build;
     }
+    // a king may reach the frontier sooner, never pass it: the building programme is the one route to technology that
+    // does not go through the engine's own growth, so the limit is held here as well as there
+    if (kingdom.cfg.limits_enabled) w.tech = Math.min(w.tech, kingdom.cfg.tech_frontier ?? w.tech);
     if (k.court > 0) w.treasury -= Math.min(w.treasury, k.court * w.treasury);
   }
 

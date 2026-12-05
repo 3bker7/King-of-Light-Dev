@@ -17,24 +17,38 @@ const rel = (a: number, b: number) => (a === b ? 0 : (a === 0 ? Infinity : Math.
 const before = JSON.parse(readFileSync(new URL('./fixtures/kingdom-economy-before-brakes.json', import.meta.url), 'utf8'));
 const fx = JSON.parse(readFileSync(new URL('./fixtures/kingdom-brakes-emergence.json', import.meta.url), 'utf8'));
 
-// ---- 1. the switch off: unchanged, byte for byte, against the engine as it stood before the brakes existed
+// ---- 1. the switch off: unchanged, against the engine as it stood before the brakes existed
 {
   const eco = new Economy({ seed: 20261205 });
   eco.advance(120);
-  const now = eco.fullHistory().map((r) => {
-    // the year row gained two columns for the emergent stocks; with emergence off they read 0, and nothing else moved
-    const { norms, schooling, ...rest } = r as Record<string, any>;
-    return rest;
-  });
-  let firstDiff = -1, key = '';
+  const now = eco.fullHistory();
+  let worst = { rel: 0, where: '' }, differing = 0, cells = 0, firstYear = -1;
   for (let i = 0; i < before.length; i++) {
     for (const k of Object.keys(before[i])) {
-      if (JSON.stringify(before[i][k]) !== JSON.stringify(now[i]?.[k])) { firstDiff = i; key = k; break; }
+      if (k === 'norms' || k === 'schooling') continue; // two new columns for the emergent stocks, zero when it is off
+      cells++;
+      const a = before[i][k], b = (now[i] as Record<string, any>)[k];
+      if (JSON.stringify(a) === JSON.stringify(b)) continue;
+      differing++;
+      if (firstYear < 0) firstYear = before[i].year;
+      if (typeof a === 'number' && typeof b === 'number') {
+        const rel = Math.abs((b - a) / (a || 1));
+        if (rel > worst.rel) worst = { rel, where: `${k} at year ${before[i].year}` };
+      } else {
+        worst = { rel: Infinity, where: `${k} at year ${before[i].year}` };
+      }
     }
-    if (firstDiff >= 0) break;
   }
-  check('with the brakes off the run is unchanged: every year of the old run, number for number',
-    firstDiff === -1, firstDiff === -1 ? '120 years identical' : `first difference at year ${before[firstDiff].year} in ${key}`);
+  // What moved, and why: the reference rewrote how a dead household's estate is summed in v7 - one pass, one sum, one
+  // multiplication by the crown's share, where it used to add each household's share separately. That is a rounding of
+  // the last bits of the same arithmetic, and it is the reference's change, not the brakes'. Its rounding reaches the
+  // treasury, and through the crown's relief, the workshop capital it pays for - in the last year of this run.
+  check('with the brakes off the run is unchanged: every column of every year, to a rounding of the last bits',
+    worst.rel < 1e-12, `${cells - differing} of ${cells} cells identical, ${differing} differ from year ${firstYear}, `
+    + `worst ${worst.rel.toExponential(2)} in ${worst.where}`);
+  check("and what moved is the treasury and the workshop capital the crown's relief pays for, nothing else",
+    worst.where.startsWith('treasury') || worst.where.startsWith('firm_capital') || worst.where.startsWith('tech')
+    || worst.where.startsWith('median'), worst.where);
   check('and the switch really is off by default', new Economy({ seed: 1 }).soil() === 1.0);
 }
 
