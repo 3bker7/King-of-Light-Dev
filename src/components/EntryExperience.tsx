@@ -1,0 +1,649 @@
+import {
+  Castle,
+  Check,
+  LogIn,
+  LogOut,
+  Play,
+  Save,
+  UserRound,
+  Users,
+} from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { getFirebaseServices, isOnlineWorldEnabled } from '../net/firebase';
+import {
+  DEFAULT_KINGDOM_NAME_AR,
+  DEFAULT_RULER_NAME_AR,
+  playerAuthErrorAr,
+  signInWithGoogle,
+  signOutWorld,
+  subscribeAuthState,
+} from '../net/worldAuth';
+import {
+  MAX_KINGDOM_NAME_LENGTH,
+  MAX_RULER_NAME_LENGTH,
+  sanitizeDisplayText,
+  type OnlineWorldUser,
+} from '../net/worldTypes';
+
+/**
+ * Entry experience (owner order, 2026-12-05): the game's front door —
+ * animated loading → welcome → account → kingdom naming → the kingdom.
+ *
+ * EVERY ENTRY (owner addition, 2026-12-05 13:12): this overlay mounts on
+ * every page load and plays the full animated intro + real loading
+ * sequence at the start of EVERY session — first run, returning player,
+ * and guest alike. There is deliberately no "intro seen" persistence
+ * anywhere: the component's dismissal state is per-mount React state
+ * only, so a reload always replays the entry experience.
+ *
+ * FIRST RUN (new account): the welcome offers «إنشاء حساب جديد» — Google
+ * sign-in IS the account creation (Firebase creates the account on first
+ * sign-in, and the UI says so plainly). A player whose Google sign-in is
+ * their first ever (auth metadata creationTime == lastSignInTime, and the
+ * sign-in happened through this screen) then names their kingdom and
+ * ruler — the same identity the Shared World panel carries — before
+ * entering. The names are handed to App through localStorage
+ * 'noor:pending-identity' + a 'noor:identity-chosen' event, and App applies
+ * them through its existing profile path (SET_WORLD_PROFILE + registry).
+ *
+ * RETURNING PLAYER: one Google tap (or a restored session) → the welcome-
+ * back card → «دخول المملكة». Their cloud save loads through App's normal
+ * sign-in bootstrap.
+ *
+ * REAL PROGRESS ONLY (golden rule: every shown number has real logic):
+ * the loading bar counts five boot milestones that are genuinely awaited —
+ *   1. fonts — the Cairo webfont finished loading (document.fonts.ready)
+ *   2. save  — App computed its initial state: the local save was read,
+ *              integrity-checked, hydrated and offline progress simulated
+ *              (App dispatches 'noor:state-ready' from its mount effect)
+ *   3. world — the Three.js engine rendered its first frame (WorldCanvas
+ *              dispatches 'noor:world-ready' after constructing the
+ *              engine, whose startLoop renders frame one synchronously)
+ *   4. auth  — the Firebase Auth session restore settled (first
+ *              onAuthStateChanged callback). With no config this step is
+ *              complete by construction: no session exists to restore.
+ *   5. page  — the document finished loading (window 'load').
+ * There is no timer-driven progress anywhere: the only clocks in this file
+ * are a 7s CAP on waiting for the auth callback (a stalled network must
+ * not bar the gate) and the 0.5s fade-out after the player chooses to enter.
+ *
+ * GUEST MODE IS SACRED: this overlay never touches GameState, the reducer,
+ * or any save. A guest who taps "اللعب كضيف" plays exactly the game that
+ * existed before this component — saves byte-identical.
+ */
+
+type StepId = 'fonts' | 'save' | 'world' | 'auth' | 'page';
+
+const STEP_LABELS: Record<StepId, string> = {
+  fonts: 'تحميل خطوط اللعبة',
+  save: 'قراءة مملكتك المحفوظة',
+  world: 'بناء مشهد العالم',
+  auth: 'استعادة جلسة الدخول',
+  page: 'اكتمال تحميل الصفحة',
+};
+
+const STEP_ORDER: StepId[] = ['fonts', 'save', 'world', 'auth', 'page'];
+const AUTH_WAIT_CAP_MS = 7000;
+const PENDING_IDENTITY_KEY = 'noor:pending-identity';
+
+type AccountKind = 'unknown' | 'new' | 'returning';
+
+declare global {
+  interface Window {
+    __noorStateReady?: boolean;
+    __noorWorldReady?: boolean;
+  }
+}
+
+function GoogleMark() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+      <path
+        fill="#FFC107"
+        d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.2-.1-2.3-.4-3.9z"
+      />
+      <path
+        fill="#FF3D00"
+        d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"
+      />
+      <path
+        fill="#4CAF50"
+        d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"
+      />
+      <path
+        fill="#1976D2"
+        d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"
+      />
+    </svg>
+  );
+}
+
+export function EntryExperience() {
+  const onlineEnabled = isOnlineWorldEnabled();
+  const [done, setDone] = useState<Record<StepId, boolean>>({
+    fonts: false,
+    save: false,
+    world: false,
+    auth: false,
+    page: false,
+  });
+  const [user, setUser] = useState<OnlineWorldUser | null>(null);
+  const [accountKind, setAccountKind] = useState<AccountKind>('unknown');
+  const [authTimedOut, setAuthTimedOut] = useState(false);
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [kingdomName, setKingdomName] = useState('');
+  const [rulerName, setRulerName] = useState('');
+  const [leaving, setLeaving] = useState(false);
+  const [gone, setGone] = useState(false);
+  const authStepSettledRef = useRef(false);
+  const justSignedInRef = useRef(false);
+  const identityInitForUidRef = useRef<string | null>(null);
+
+  const markDone = (id: StepId) =>
+    setDone((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
+
+  // Boot milestones — each is genuinely awaited, none is simulated.
+  useEffect(() => {
+    let cancelled = false;
+
+    // 1. Fonts
+    if (typeof document !== 'undefined' && document.fonts) {
+      void document.fonts.ready.then(() => {
+        if (!cancelled) markDone('fonts');
+      });
+    } else {
+      markDone('fonts');
+    }
+
+    // 5. Page load
+    if (document.readyState === 'complete') {
+      markDone('page');
+    } else {
+      const onLoad = () => markDone('page');
+      window.addEventListener('load', onLoad, { once: true });
+    }
+
+    // 2. Initial game state computed by App (local save read + hydrate)
+    if (window.__noorStateReady) {
+      markDone('save');
+    } else {
+      window.addEventListener('noor:state-ready', () => markDone('save'), {
+        once: true,
+      });
+    }
+
+    // 3. World engine's first frame
+    if (window.__noorWorldReady) {
+      markDone('world');
+    } else {
+      window.addEventListener('noor:world-ready', () => markDone('world'), {
+        once: true,
+      });
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // 4. Auth session restore — the subscription stays alive for the gate's
+  // whole lifetime so the panel reflects sign-in/sign-out live; only the
+  // STEP settles on the first callback (with an honest wait cap).
+  useEffect(() => {
+    if (!onlineEnabled) {
+      markDone('auth');
+      return;
+    }
+    let unsub: (() => void) | null = null;
+    let capTimer = 0;
+    void subscribeAuthState((u) => {
+      setUser(u);
+      if (!authStepSettledRef.current) {
+        authStepSettledRef.current = true;
+        window.clearTimeout(capTimer);
+        markDone('auth');
+      }
+    }).then((fn) => {
+      unsub = fn;
+    });
+    capTimer = window.setTimeout(() => {
+      if (!authStepSettledRef.current) {
+        authStepSettledRef.current = true;
+        setAuthTimedOut(true);
+        markDone('auth');
+      }
+    }, AUTH_WAIT_CAP_MS);
+    return () => {
+      window.clearTimeout(capTimer);
+      if (unsub) unsub();
+    };
+  }, [onlineEnabled]);
+
+  // Classify the signed-in account: 'new' ONLY when the player signed in
+  // through THIS screen and Firebase's own metadata says this sign-in
+  // created the account (creationTime == lastSignInTime). A session
+  // restored on reload is always 'returning', even in the account's first
+  // session — otherwise the naming step would nag on every reload.
+  useEffect(() => {
+    if (!user) {
+      setAccountKind('unknown');
+      return;
+    }
+    if (!justSignedInRef.current) {
+      setAccountKind('returning');
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      const services = await getFirebaseServices();
+      const meta = services?.auth.currentUser?.metadata;
+      if (cancelled) return;
+      const isFirstEver =
+        !!meta?.creationTime &&
+        !!meta?.lastSignInTime &&
+        meta.creationTime === meta.lastSignInTime;
+      setAccountKind(isFirstEver ? 'new' : 'returning');
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
+  // Prefill the naming form once per new account (defaults + Google name).
+  useEffect(() => {
+    if (accountKind !== 'new' || !user) return;
+    if (identityInitForUidRef.current === user.uid) return;
+    identityInitForUidRef.current = user.uid;
+    setKingdomName(DEFAULT_KINGDOM_NAME_AR);
+    setRulerName(user.displayName ?? DEFAULT_RULER_NAME_AR);
+  }, [accountKind, user]);
+
+  const doneCount = STEP_ORDER.filter((id) => done[id]).length;
+  const progress = Math.round((doneCount / STEP_ORDER.length) * 100);
+  const loaded = doneCount === STEP_ORDER.length;
+
+  const enterKingdom = () => {
+    if (!loaded || leaving) return;
+    setLeaving(true);
+    window.setTimeout(() => setGone(true), 520);
+  };
+
+  const handleGoogle = async () => {
+    setAuthBusy(true);
+    setAuthError(null);
+    justSignedInRef.current = true;
+    try {
+      await signInWithGoogle();
+      // The auth subscription flips `user`; App's own subscription
+      // bootstraps the cloud session (download/register) in parallel.
+    } catch (err) {
+      justSignedInRef.current = false;
+      setAuthError(playerAuthErrorAr(err, 'تعذر الدخول بحساب Google'));
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    setAuthBusy(true);
+    setAuthError(null);
+    try {
+      await signOutWorld();
+      justSignedInRef.current = false;
+      setAccountKind('unknown');
+    } catch (err) {
+      setAuthError(playerAuthErrorAr(err, 'تعذر تسجيل الخروج'));
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const submitIdentity = () => {
+    const cleanKingdom = sanitizeDisplayText(
+      kingdomName,
+      DEFAULT_KINGDOM_NAME_AR,
+      MAX_KINGDOM_NAME_LENGTH
+    );
+    const cleanRuler = sanitizeDisplayText(
+      rulerName,
+      DEFAULT_RULER_NAME_AR,
+      MAX_RULER_NAME_LENGTH
+    );
+    try {
+      localStorage.setItem(
+        PENDING_IDENTITY_KEY,
+        JSON.stringify({ kingdomNameAr: cleanKingdom, rulerName: cleanRuler })
+      );
+    } catch {
+      // Storage unavailable: the names can still be set later from the
+      // Shared World panel — never block the player's entry over this.
+    }
+    window.dispatchEvent(new Event('noor:identity-chosen'));
+    enterKingdom();
+  };
+
+  if (gone) return null;
+
+  const inputClass =
+    'w-full rounded-xl border border-[#C9962E]/35 bg-black/30 px-4 py-3 text-base font-bold text-[#FBF3DF] outline-none transition placeholder:text-[#FBF3DF]/35 focus:border-[#F5C04E] focus:bg-black/40';
+
+  return (
+    <div
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden transition-opacity duration-500 ${
+        leaving ? 'pointer-events-none opacity-0' : 'opacity-100'
+      }`}
+      style={{
+        background:
+          'linear-gradient(180deg, #08231F 0%, #0E3A34 34%, #7A4E1D 72%, #C9962E 100%)',
+      }}
+      role="dialog"
+      aria-label="شاشة دخول نور الشعب"
+    >
+      {/* Dawn scene: rising sun, dunes, palace silhouette, banners */}
+      <svg
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[46%] w-full"
+        viewBox="0 0 1440 420"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <defs>
+          <radialGradient id="entry-sun-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#FFE9A8" stopOpacity="0.95" />
+            <stop offset="55%" stopColor="#F5C04E" stopOpacity="0.55" />
+            <stop offset="100%" stopColor="#F5C04E" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <g className="entry-sun">
+          <circle cx="720" cy="330" r="190" fill="url(#entry-sun-glow)" />
+          <circle cx="720" cy="330" r="74" fill="#FFDF8A" />
+        </g>
+        <path
+          d="M0 250 Q 240 190 520 235 T 1040 225 T 1440 245 V420 H0 Z"
+          fill="#8A6420"
+          opacity="0.75"
+        />
+        <path
+          d="M0 305 Q 300 255 640 295 T 1440 300 V420 H0 Z"
+          fill="#5E4515"
+          opacity="0.9"
+        />
+        {/* Palace silhouette on the near dune */}
+        <g fill="#0A2A25">
+          <rect x="596" y="252" width="248" height="66" rx="4" />
+          <rect x="584" y="238" width="26" height="80" rx="3" />
+          <rect x="830" y="238" width="26" height="80" rx="3" />
+          <rect x="700" y="216" width="40" height="44" rx="3" />
+          <path d="M720 186 a30 30 0 0 1 30 30 h-60 a30 30 0 0 1 30 -30z" />
+          <rect x="717" y="160" width="6" height="28" />
+          <circle cx="720" cy="156" r="5" fill="#C9962E" />
+        </g>
+        <path d="M0 348 Q 360 312 760 340 T 1440 344 V420 H0 Z" fill="#0A2A25" />
+      </svg>
+      {/* Banners */}
+      <div className="entry-banner pointer-events-none absolute bottom-[31%] right-[16%] hidden sm:block" aria-hidden="true">
+        <div className="h-28 w-1.5 rounded bg-[#0A2A25]" />
+        <div className="entry-flag absolute right-1.5 top-1 h-8 w-12 bg-[#C9962E]" style={{ clipPath: 'polygon(0 0, 100% 18%, 82% 50%, 100% 82%, 0 100%)' }} />
+      </div>
+      <div className="entry-banner pointer-events-none absolute bottom-[31%] left-[16%] hidden sm:block" aria-hidden="true" style={{ animationDelay: '0.7s' }}>
+        <div className="h-28 w-1.5 rounded bg-[#0A2A25]" />
+        <div className="entry-flag absolute left-1.5 top-1 h-8 w-12 bg-[#C9962E]" style={{ clipPath: 'polygon(100% 0, 0 18%, 18% 50%, 0 82%, 100% 100%)', animationDelay: '0.7s' }} />
+      </div>
+
+      <div className="entry-fade-up relative z-10 flex max-h-full w-full max-w-md flex-col items-center overflow-y-auto px-5 py-6">
+        <div className="text-center">
+          <div className="mb-2 text-sm font-bold tracking-wide text-[#FFE9A8]/90">
+            لعبة بناء وإدارة مملكة اقتصادية
+          </div>
+          <h1
+            className="bg-gradient-to-b from-[#FFE9A8] via-[#F5C04E] to-[#C9962E] bg-clip-text text-6xl font-extrabold leading-tight text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)] sm:text-7xl"
+          >
+            نور الشعب
+          </h1>
+          <div className="mt-3 flex items-center justify-center gap-3" aria-hidden="true">
+            <span className="h-px w-16 bg-gradient-to-l from-transparent to-[#C9962E]" />
+            <span className="block h-2 w-2 rotate-45 bg-[#C9962E]" />
+            <span className="h-px w-16 bg-gradient-to-r from-transparent to-[#C9962E]" />
+          </div>
+          <p className="mt-3 text-base font-semibold text-[#FBF3DF]/90">
+            مملكة تُبنى بالعدل والعمل — وشعبٌ يختار حاكمه
+          </p>
+        </div>
+
+        <div className="mt-7 w-full rounded-2xl border border-[#C9962E]/40 bg-[#0A2A25]/85 p-5 shadow-[0_18px_50px_rgba(0,0,0,0.5)] backdrop-blur-sm">
+          {!loaded ? (
+            <>
+              <div className="flex items-end justify-between">
+                <div className="text-sm font-bold text-[#FBF3DF]">
+                  جارٍ تجهيز المملكة…
+                </div>
+                <div className="tabular-nums-latin text-2xl font-extrabold text-[#F5C04E]">
+                  {progress}%
+                </div>
+              </div>
+              <div
+                className="mt-3 h-3 overflow-hidden rounded-full bg-black/40"
+                role="progressbar"
+                aria-valuenow={progress}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label="تقدم التحميل"
+              >
+                <div
+                  className="h-full rounded-full bg-gradient-to-l from-[#C9962E] to-[#F5C04E] transition-[width] duration-500 ease-out"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+              <ul className="mt-4 space-y-2">
+                {STEP_ORDER.map((id) => (
+                  <li
+                    key={id}
+                    className={`flex items-center gap-2 text-sm font-semibold ${
+                      done[id] ? 'text-[#FBF3DF]' : 'text-[#FBF3DF]/45'
+                    }`}
+                  >
+                    {done[id] ? (
+                      <Check className="h-4 w-4 shrink-0 text-[#F5C04E]" />
+                    ) : (
+                      <span className="h-4 w-4 shrink-0 animate-pulse rounded-full border-2 border-[#C9962E]/50" />
+                    )}
+                    {STEP_LABELS[id]}
+                    {id === 'auth' && done[id] && !onlineEnabled && (
+                      <span className="text-xs text-[#FBF3DF]/50">
+                        (لا حساب في هذه النسخة)
+                      </span>
+                    )}
+                    {id === 'auth' && authTimedOut && !user && (
+                      <span className="text-xs text-[#F5C04E]">
+                        (تعذر الاتصال — المتابعة محلياً متاحة)
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : user && accountKind === 'unknown' ? (
+            <div className="py-4 text-center text-base font-bold text-[#FBF3DF]">
+              جارٍ فتح حسابك…
+            </div>
+          ) : user && accountKind === 'new' ? (
+            <div>
+              <div className="flex items-center justify-center gap-2 text-center text-lg font-extrabold text-[#FBF3DF]">
+                <Castle className="h-5 w-5 shrink-0 text-[#F5C04E]" />
+                حسابك جاهز — سمِّ مملكتك
+              </div>
+              <p className="mt-2 text-center text-sm font-semibold leading-relaxed text-[#FBF3DF]/75">
+                الاسمان دول هيشوفهم جيرانك في العالم المشترك، وتقدر تغيّرهم
+                بعدين من لوحة «العالم المشترك» داخل اللعبة.
+              </p>
+              <label className="mt-4 block text-right">
+                <span className="mb-1.5 flex items-baseline justify-between text-sm font-bold text-[#FBF3DF]">
+                  اسم المملكة
+                  <span className="tabular-nums-latin text-xs text-[#FBF3DF]/50">
+                    {kingdomName.length}/{MAX_KINGDOM_NAME_LENGTH}
+                  </span>
+                </span>
+                <input
+                  className={inputClass}
+                  value={kingdomName}
+                  maxLength={MAX_KINGDOM_NAME_LENGTH}
+                  onChange={(e) => setKingdomName(e.target.value)}
+                  placeholder={DEFAULT_KINGDOM_NAME_AR}
+                  autoComplete="off"
+                />
+              </label>
+              <label className="mt-3 block text-right">
+                <span className="mb-1.5 flex items-baseline justify-between text-sm font-bold text-[#FBF3DF]">
+                  اسم الحاكم
+                  <span className="tabular-nums-latin text-xs text-[#FBF3DF]/50">
+                    {rulerName.length}/{MAX_RULER_NAME_LENGTH}
+                  </span>
+                </span>
+                <input
+                  className={inputClass}
+                  value={rulerName}
+                  maxLength={MAX_RULER_NAME_LENGTH}
+                  onChange={(e) => setRulerName(e.target.value)}
+                  placeholder={DEFAULT_RULER_NAME_AR}
+                  autoComplete="off"
+                />
+              </label>
+              <button
+                type="button"
+                onClick={submitIdentity}
+                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F5C04E] to-[#C9962E] px-4 py-3 text-base font-extrabold text-[#2B2118] shadow-lg transition hover:brightness-110"
+              >
+                <Castle className="h-5 w-5" />
+                تأسيس المملكة — دخول
+              </button>
+              <button
+                type="button"
+                onClick={enterKingdom}
+                className="mt-2 w-full px-4 py-2 text-center text-sm font-bold text-[#FBF3DF]/65 underline decoration-[#FBF3DF]/30 underline-offset-4 transition hover:text-[#FBF3DF]"
+              >
+                تخطَّ — بالأسماء الافتراضية
+              </button>
+              {authError && (
+                <div className="mt-3 text-center text-sm font-bold text-red-300">{authError}</div>
+              )}
+            </div>
+          ) : user ? (
+            <div className="text-center">
+              <div className="flex items-center justify-center gap-2 text-lg font-extrabold text-[#FBF3DF]">
+                <UserRound className="h-5 w-5 text-[#F5C04E]" />
+                أهلاً بعودتك{user.displayName ? `، ${user.displayName}` : ''}
+              </div>
+              {user.email && (
+                <div className="mt-1 text-sm font-semibold text-[#FBF3DF]/60" dir="ltr">
+                  {user.email}
+                </div>
+              )}
+              <p className="mt-2 text-sm font-semibold text-[#FBF3DF]/75">
+                مملكتك محفوظة في حسابك — تُفتح على أي جهاز تدخل منه.
+              </p>
+              <button
+                type="button"
+                onClick={enterKingdom}
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F5C04E] to-[#C9962E] px-4 py-3 text-base font-extrabold text-[#2B2118] shadow-lg transition hover:brightness-110"
+              >
+                <Play className="h-5 w-5" />
+                دخول المملكة
+              </button>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                disabled={authBusy}
+                className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-[#FBF3DF]/25 px-4 py-2.5 text-sm font-bold text-[#FBF3DF]/85 transition hover:bg-white/5 disabled:opacity-50"
+              >
+                <LogOut className="h-4 w-4" />
+                تسجيل الخروج
+              </button>
+              {authError && (
+                <div className="mt-3 text-sm font-bold text-red-300">{authError}</div>
+              )}
+            </div>
+          ) : (
+            <div>
+              <div className="text-center text-xl font-extrabold text-[#FBF3DF]">
+                أهلاً بك في نور الشعب
+              </div>
+              <p className="mt-2 text-center text-sm font-semibold leading-relaxed text-[#FBF3DF]/80">
+                هنا تبني مملكة حقيقية: شعبٌ يعمل ويأكل ويرضى ويغضب — وكل قرار
+                تاخده يغيّر مصيرها.
+              </p>
+              <ul className="mt-4 space-y-2.5">
+                <li className="flex items-center gap-2.5 text-sm font-bold text-[#FBF3DF]/90">
+                  <Castle className="h-5 w-5 shrink-0 text-[#F5C04E]" />
+                  مملكة تبنيها بيتاً بيتاً ومزرعةً مزرعة
+                </li>
+                <li className="flex items-center gap-2.5 text-sm font-bold text-[#FBF3DF]/90">
+                  <Users className="h-5 w-5 shrink-0 text-[#F5C04E]" />
+                  عالم مشترك — جيرانك ملوك حقيقيون
+                </li>
+                <li className="flex items-center gap-2.5 text-sm font-bold text-[#FBF3DF]/90">
+                  <Save className="h-5 w-5 shrink-0 text-[#F5C04E]" />
+                  حفظ تلقائي في حسابك — العب من أي جهاز
+                </li>
+              </ul>
+              {onlineEnabled ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleGoogle}
+                    disabled={authBusy}
+                    className="mt-5 flex w-full items-center justify-center gap-3 rounded-xl bg-white px-4 py-3 text-base font-extrabold text-[#2B2118] shadow-lg transition hover:bg-[#FBF3DF] disabled:opacity-60"
+                  >
+                    <GoogleMark />
+                    {authBusy ? 'جارٍ فتح نافذة Google…' : 'إنشاء حساب جديد'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleGoogle}
+                    disabled={authBusy}
+                    className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-[#C9962E]/60 px-4 py-3 text-base font-extrabold text-[#F5C04E] transition hover:bg-[#C9962E]/10 disabled:opacity-60"
+                  >
+                    <LogIn className="h-5 w-5" />
+                    عندي حساب — تسجيل الدخول
+                  </button>
+                  <p className="mt-2.5 text-center text-xs font-semibold leading-relaxed text-[#FBF3DF]/55">
+                    الدخول بـ Google يُنشئ حسابك تلقائياً من أول مرة — بلا كلمة
+                    مرور جديدة.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={enterKingdom}
+                    className="mt-2 w-full px-4 py-2 text-center text-sm font-bold text-[#FBF3DF]/65 underline decoration-[#FBF3DF]/30 underline-offset-4 transition hover:text-[#FBF3DF]"
+                  >
+                    اللعب كضيف — الحفظ على هذا الجهاز فقط
+                  </button>
+                  {authError && (
+                    <div className="mt-3 text-center text-sm font-bold text-red-300">{authError}</div>
+                  )}
+                </>
+              ) : (
+                <>
+                  <p className="mt-3 text-center text-sm font-semibold leading-relaxed text-[#FBF3DF]/75">
+                    هذه النسخة تعمل محلياً بالكامل — مملكتك محفوظة على هذا
+                    الجهاز.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={enterKingdom}
+                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F5C04E] to-[#C9962E] px-4 py-3 text-base font-extrabold text-[#2B2118] shadow-lg transition hover:brightness-110"
+                  >
+                    <Play className="h-5 w-5" />
+                    ابدأ اللعب
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="mt-4 text-center text-xs font-semibold text-[#FBF3DF]/55">
+          التقدم الحقيقي فقط: كل خطوة في الشريط حدثت فعلاً على جهازك.
+        </div>
+      </div>
+    </div>
+  );
+}

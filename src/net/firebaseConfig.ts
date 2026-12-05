@@ -1,0 +1,36 @@
+export interface FirebaseWebConfig {
+  apiKey: string;
+  authDomain: string;
+  projectId: string;
+  appId: string;
+  storageBucket?: string;
+  messagingSenderId?: string;
+  measurementId?: string;
+}
+
+/**
+ * Firebase configuration for the Shared World + per-user cloud saves.
+ *
+ * WIRED 2026-12-05 (owner order: entry experience — Google login + per-user
+ * saves). Project "King of Light" (king-of-light-5f457), Spark (free) plan,
+ * Google sign-in provider enabled. The web apiKey is public by design and
+ * is safe to ship ONLY because it is domain-restricted in Google Cloud
+ * Console (HTTP referrers: https://3bker7.github.io/* and http://localhost/*).
+ *
+ * GUEST MODE IS SACRED: a player who never signs in plays 100% locally,
+ * exactly as before — the config only makes sign-in AVAILABLE. All online
+ * behaviour stays behind `isOnlineWorldEnabled()` + an actual signed-in
+ * user, and cloud saves live strictly under the owner's uid
+ * (`cloudKingdoms/{uid}`, see FIRESTORE_RULES.md).
+ *
+ * To return to a pure-local build, set `firebaseConfig = null` below:
+ * zero Firebase modules are then loaded and zero network requests made.
+ */
+export const firebaseConfig: FirebaseWebConfig | null = {
+  apiKey: 'AIzaSyC2_obYdqIt3bvAD7RQgOEjFhtSxx4GaoY',
+  authDomain: 'king-of-light-5f457.firebaseapp.com',
+  projectId: 'king-of-light-5f457',
+  storageBucket: 'king-of-light-5f457.firebasestorage.app',
+  messagingSenderId: '772948303038',
+  appId: '1:772948303038:web:85a944ef157374850352ef',
+};
