@@ -14,8 +14,15 @@ export interface FirebaseWebConfig {
  * WIRED 2026-12-05 (owner order: entry experience — Google login + per-user
  * saves). Project "King of Light" (king-of-light-5f457), Spark (free) plan,
  * Google sign-in provider enabled. The web apiKey is public by design and
- * is safe to ship ONLY because it is domain-restricted in Google Cloud
- * Console (HTTP referrers: https://3bker7.github.io/* and http://localhost/*).
+ * is safe to ship ONLY because it is domain-restricted in the Google Cloud
+ * Console by HTTP referrer to five entries (verified in the console on
+ * 2026-12-05, and re-verified live by API probes the same evening —
+ * files/signin-loop-fix-2026-12-05.md): http://localhost/*,
+ * http://localhost:3000/*, https://3bker7.github.io/*,
+ * https://king-of-light-5f457.firebaseapp.com/* and
+ * https://nourelsh3b.pages.dev/*. nourelsh3b.pages.dev is likewise in
+ * Firebase Auth's authorized domains. The authDomain below is Firebase's
+ * standard handler domain for THIS project — not a site of ours.
  *
  * GUEST MODE IS SACRED: a player who never signs in plays 100% locally,
  * exactly as before — the config only makes sign-in AVAILABLE. All online

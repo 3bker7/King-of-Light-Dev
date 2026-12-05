@@ -9,9 +9,11 @@ import {
   Users,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { awaitMilestone } from './bootMilestone';
 import { getFirebaseServices, isOnlineWorldEnabled } from '../net/firebase';
 import {
   completeGoogleRedirectSignIn,
+  consumeRedirectSignInPending,
   DEFAULT_KINGDOM_NAME_AR,
   DEFAULT_RULER_NAME_AR,
   playerAuthErrorAr,
@@ -67,8 +69,12 @@ import {
  *              complete by construction: no session exists to restore.
  *   5. page  — the document finished loading (window 'load').
  * There is no timer-driven progress anywhere: the only clocks in this file
- * are a 7s CAP on waiting for the auth callback (a stalled network must
- * not bar the gate) and the 0.5s fade-out after the player chooses to enter.
+ * are a 7s CAP on EVERY awaited milestone (auth restore included — a
+ * stalled network or a ready event that never fires must not bar the
+ * gate; on timeout the step completes with its local fallback and the
+ * step list shows the player an honest note), a matching cap on the
+ * account classification after sign-in, and the 0.5s fade-out after the
+ * player chooses to enter.
  *
  * GUEST MODE IS SACRED: this overlay never touches GameState, the reducer,
  * or any save. A guest who taps "اللعب كضيف" plays exactly the game that
@@ -86,8 +92,18 @@ const STEP_LABELS: Record<StepId, string> = {
 };
 
 const STEP_ORDER: StepId[] = ['fonts', 'save', 'world', 'auth', 'page'];
-const AUTH_WAIT_CAP_MS = 7000;
+const STEP_WAIT_CAP_MS = 7000;
 const PENDING_IDENTITY_KEY = 'noor:pending-identity';
+
+/** Player-visible note shown next to a step that completed by cap instead
+ *  of by its real event (fast-fix finding 4 / beta D2). Auth has its own
+ *  longer-standing note below. */
+const STEP_TIMEOUT_NOTES: Partial<Record<StepId, string>> = {
+  fonts: 'تأخر الخط — المتابعة بخط الجهاز',
+  save: 'تأخرت قراءة الحفظ — المتابعة محلياً متاحة',
+  world: 'تأخر بناء المشهد — المتابعة متاحة',
+  page: 'تأخر اكتمال الصفحة — المتابعة متاحة',
+};
 
 type AccountKind = 'unknown' | 'new' | 'returning';
 
@@ -132,6 +148,11 @@ export function EntryExperience() {
   });
   const [user, setUser] = useState<OnlineWorldUser | null>(null);
   const [accountKind, setAccountKind] = useState<AccountKind>('unknown');
+  const [timedOutSteps, setTimedOutSteps] = useState<
+    Partial<Record<StepId, boolean>>
+  >({});
+  const [classifyStuck, setClassifyStuck] = useState(false);
+  const [redirectLost, setRedirectLost] = useState(false);
   const [authTimedOut, setAuthTimedOut] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -147,43 +168,57 @@ export function EntryExperience() {
     setDone((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
 
   // Boot milestones — each is genuinely awaited, none is simulated.
+  // Every one goes through the SAME honest cap (fast-fix finding 4 /
+  // beta D2): if its real event never fires, the cap completes the step
+  // with the local fallback and flags it so the step list can show the
+  // player a note — the bar can never freeze mid-way again.
   useEffect(() => {
     let cancelled = false;
+    const settle = (id: StepId, ready: Promise<unknown>) => {
+      void awaitMilestone(ready, STEP_WAIT_CAP_MS).then((result) => {
+        if (cancelled) return;
+        if (result === 'timeout') {
+          setTimedOutSteps((prev) => ({ ...prev, [id]: true }));
+        }
+        markDone(id);
+      });
+    };
+    const eventPromise = (event: string) =>
+      new Promise<void>((resolve) => {
+        window.addEventListener(event, () => resolve(), { once: true });
+      });
 
     // 1. Fonts
-    if (typeof document !== 'undefined' && document.fonts) {
-      void document.fonts.ready.then(() => {
-        if (!cancelled) markDone('fonts');
-      });
-    } else {
-      markDone('fonts');
-    }
+    settle(
+      'fonts',
+      typeof document !== 'undefined' && document.fonts
+        ? document.fonts.ready
+        : Promise.resolve(),
+    );
 
     // 5. Page load
-    if (document.readyState === 'complete') {
-      markDone('page');
-    } else {
-      const onLoad = () => markDone('page');
-      window.addEventListener('load', onLoad, { once: true });
-    }
+    settle(
+      'page',
+      document.readyState === 'complete'
+        ? Promise.resolve()
+        : eventPromise('load'),
+    );
 
     // 2. Initial game state computed by App (local save read + hydrate)
-    if (window.__noorStateReady) {
-      markDone('save');
-    } else {
-      window.addEventListener('noor:state-ready', () => markDone('save'), {
-        once: true,
-      });
-    }
+    settle(
+      'save',
+      window.__noorStateReady
+        ? Promise.resolve()
+        : eventPromise('noor:state-ready'),
+    );
 
     // 3. World engine's first frame
-    if (window.__noorWorldReady) {
-      markDone('world');
-    } else {
-      window.addEventListener('noor:world-ready', () => markDone('world'), {
-        once: true,
-      });
-    }
+    settle(
+      'world',
+      window.__noorWorldReady
+        ? Promise.resolve()
+        : eventPromise('noor:world-ready'),
+    );
 
     return () => {
       cancelled = true;
@@ -232,7 +267,7 @@ export function EntryExperience() {
         setAuthTimedOut(true);
         markDone('auth');
       }
-    }, AUTH_WAIT_CAP_MS);
+    }, STEP_WAIT_CAP_MS);
     return () => {
       cancelled = true;
       window.clearTimeout(capTimer);
@@ -256,7 +291,18 @@ export function EntryExperience() {
     }
     let cancelled = false;
     void (async () => {
-      const services = await getFirebaseServices();
+      // The services promise races the same honest cap as every other
+      // wait in this file (fast-fix finding 5 / beta D3): if Firebase
+      // services never settle, classification must not trap the panel —
+      // it falls back to 'returning' (the player enters normally; a
+      // first-ever naming can still be done later from the Shared World
+      // panel, exactly like a restored session).
+      const services = await Promise.race([
+        getFirebaseServices(),
+        new Promise<null>((resolve) => {
+          window.setTimeout(() => resolve(null), STEP_WAIT_CAP_MS);
+        }),
+      ]);
       const meta = services?.auth.currentUser?.metadata;
       if (cancelled) return;
       const isFirstEver =
@@ -270,6 +316,22 @@ export function EntryExperience() {
     };
   }, [user]);
 
+  // Escape hatch for the classification panel (fast-fix finding 5 /
+  // beta D3): if the account kind stays 'unknown' past the cap, the
+  // «جارٍ فتح حسابك…» panel gains an enter-now button and a sign-out
+  // back to guest/local play — it can never be a trap.
+  useEffect(() => {
+    if (!user || accountKind !== 'unknown') {
+      setClassifyStuck(false);
+      return;
+    }
+    const t = window.setTimeout(
+      () => setClassifyStuck(true),
+      STEP_WAIT_CAP_MS,
+    );
+    return () => window.clearTimeout(t);
+  }, [user, accountKind]);
+
   // Prefill the naming form once per new account (defaults + Google name).
   useEffect(() => {
     if (accountKind !== 'new' || !user) return;
@@ -282,6 +344,28 @@ export function EntryExperience() {
   const doneCount = STEP_ORDER.filter((id) => done[id]).length;
   const progress = Math.round((doneCount / STEP_ORDER.length) * 100);
   const loaded = doneCount === STEP_ORDER.length;
+
+  // Lost-redirect detection (2026-12-05): once boot has fully settled
+  // (the auth step included) and there is STILL no user, consume the
+  // first-party redirect marker. A fresh marker here means the player
+  // really did complete Google sign-in but the browser lost the result
+  // on the way back (the SDK keeps its pending flag in per-tab session
+  // storage — Android's redirect chain switches tabs) — say so honestly
+  // and point at the popup retry instead of silently re-presenting the
+  // sign-in panel as if nothing happened (the reported infinite loop).
+  const redirectCheckedRef = useRef(false);
+  useEffect(() => {
+    if (!loaded || user || redirectCheckedRef.current) return;
+    redirectCheckedRef.current = true;
+    if (consumeRedirectSignInPending(10 * 60 * 1000)) {
+      setRedirectLost(true);
+    }
+  }, [loaded, user]);
+
+  // A user arriving by any path retires the notice.
+  useEffect(() => {
+    if (user) setRedirectLost(false);
+  }, [user]);
 
   const enterKingdom = () => {
     if (!loaded || leaving) return;
@@ -478,13 +562,50 @@ export function EntryExperience() {
                         (تعذر الاتصال — المتابعة محلياً متاحة)
                       </span>
                     )}
+                    {id !== 'auth' && timedOutSteps[id] && (
+                      <span className="text-xs text-[#F5C04E]">
+                        ({STEP_TIMEOUT_NOTES[id]})
+                      </span>
+                    )}
                   </li>
                 ))}
               </ul>
             </>
           ) : user && accountKind === 'unknown' ? (
-            <div className="py-4 text-center text-base font-bold text-[#FBF3DF]">
-              جارٍ فتح حسابك…
+            <div className="py-4 text-center">
+              <div className="text-base font-bold text-[#FBF3DF]">
+                جارٍ فتح حسابك…
+              </div>
+              {classifyStuck && (
+                <>
+                  <p className="mt-2 text-sm font-semibold leading-relaxed text-[#F5C04E]">
+                    طال الانتظار أكثر من اللازم — الاتصال بخدمات الحساب
+                    بطيء. تقدر تدخل دلوقتي وتكمل إعداد حسابك بعدين.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={enterKingdom}
+                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F5C04E] to-[#C9962E] px-4 py-3 text-base font-extrabold text-[#2B2118] shadow-lg transition hover:brightness-110"
+                  >
+                    <Play className="h-5 w-5" />
+                    دخول المملكة الآن
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    disabled={authBusy}
+                    className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-[#FBF3DF]/25 px-4 py-2.5 text-sm font-bold text-[#FBF3DF]/85 transition hover:bg-white/5 disabled:opacity-50"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    تسجيل الخروج والمتابعة كضيف
+                  </button>
+                  {authError && (
+                    <div className="mt-3 text-sm font-bold text-red-300">
+                      {authError}
+                    </div>
+                  )}
+                </>
+              )}
             </div>
           ) : user && accountKind === 'new' ? (
             <div>
@@ -607,6 +728,14 @@ export function EntryExperience() {
               </ul>
               {onlineEnabled ? (
                 <>
+                  {redirectLost && (
+                    <div className="mt-4 rounded-xl border border-[#F5C04E]/50 bg-[#F5C04E]/10 px-4 py-3 text-center text-sm font-bold leading-relaxed text-[#FFE9A8]">
+                      رجعت من Google، بس متصفحك فصَل صفحة الرجوع عن الصفحة
+                      اللي بدأت منها فتسجيل الدخول ما كمّلش. اضغط «تسجيل
+                      الدخول» مرة كمان — المرة دي هيفتح في نافذة من غير ما
+                      يسيب الصفحة.
+                    </div>
+                  )}
                   <button
                     type="button"
                     onClick={handleGoogle}

@@ -134,23 +134,26 @@ export async function signUpWithEmail(
 }
 
 /**
- * Popup sign-in is fragile on mobile browsers (owner report, 2026-12-05:
- * sign-in impossible on his Brave phone) — shields/popups and partitioned
- * storage break it. Mobile/touch environments therefore skip the popup
- * entirely and go straight to the redirect flow; desktop keeps the popup
- * first and falls back to redirect on popup-specific failures only.
+ * Sign-in channel order (CORRECTED 2026-12-05 evening, measured on the
+ * owner's phone — Brave AND Chrome on Android looped identically):
+ * the REDIRECT flow is the fragile one on mobile, not the popup. The
+ * Firebase SDK stores the redirect's pending flag and redirect user in
+ * SESSION STORAGE (BrowserPopupRedirectResolver._redirectPersistence =
+ * browserSessionPersistence, verified in the installed SDK source) —
+ * and sessionStorage is scoped to ONE tab. On Android the Google
+ * redirect chain routinely leaves the starting tab (intent / Custom
+ * Tab / Google-app hand-off), so the return lands in a tab whose
+ * sessionStorage has no flag: getRedirectResult resolves null with no
+ * error, no session is established, and the player is bounced back to
+ * the sign-in panel forever. The POPUP channel delivers its result by
+ * window postMessage between the handler window and the opener — no
+ * per-tab session flag, no handler storage — and is the leg verified
+ * working live. Popup is therefore FIRST on every platform; the
+ * redirect remains only as a fallback for popup-specific failures,
+ * and every redirect attempt is preceded by a first-party localStorage
+ * marker (see below) so a lost redirect is DETECTED on return instead
+ * of silently looping.
  */
-function prefersRedirectSignIn(): boolean {
-  if (typeof navigator === 'undefined') return false;
-  const ua = navigator.userAgent || '';
-  if (/Android|iPhone|iPod|iPad|Mobile/i.test(ua)) return true;
-  // iPadOS 13+ masquerades as macOS in the UA; touch points give it away.
-  return (
-    /Macintosh/.test(ua) &&
-    typeof navigator.maxTouchPoints === 'number' &&
-    navigator.maxTouchPoints > 1
-  );
-}
 
 const POPUP_FALLBACK_CODES = [
   'auth/popup-blocked',
@@ -164,6 +167,53 @@ function isPopupFallbackError(err: unknown): boolean {
   return POPUP_FALLBACK_CODES.some((code) => raw.includes(code));
 }
 
+/**
+ * Lost-redirect marker (2026-12-05): written to FIRST-PARTY localStorage
+ * (shared by every tab of this origin, unlike the SDK's per-tab
+ * sessionStorage flag) immediately before a redirect sign-in navigates
+ * away. On the return load the entry gate consumes it: a fresh marker
+ * with no signed-in user and no redirect result means the browser lost
+ * the redirect (tab switch) — the gate then says so honestly and offers
+ * the popup channel, instead of silently presenting the sign-in panel
+ * as if nothing happened. All helpers are storage-failure inert.
+ */
+const REDIRECT_PENDING_KEY = 'noor:signin-redirect-pending';
+
+export function markRedirectSignInPending(): void {
+  try {
+    localStorage.setItem(
+      REDIRECT_PENDING_KEY,
+      JSON.stringify({ t: Date.now() }),
+    );
+  } catch {
+    // Storage unavailable: detection simply stays off; sign-in itself
+    // is unaffected.
+  }
+}
+
+export function clearRedirectSignInPending(): void {
+  try {
+    localStorage.removeItem(REDIRECT_PENDING_KEY);
+  } catch {
+    // Inert on storage failure, as above.
+  }
+}
+
+/** Reads AND clears the marker; true only when a marker exists and is
+ *  no older than maxAgeMs. */
+export function consumeRedirectSignInPending(maxAgeMs: number): boolean {
+  try {
+    const raw = localStorage.getItem(REDIRECT_PENDING_KEY);
+    if (!raw) return false;
+    localStorage.removeItem(REDIRECT_PENDING_KEY);
+    const parsed = JSON.parse(raw) as { t?: unknown };
+    const t = typeof parsed?.t === 'number' ? parsed.t : NaN;
+    return Number.isFinite(t) && Date.now() - t <= maxAgeMs;
+  } catch {
+    return false;
+  }
+}
+
 export async function signInWithGoogle(): Promise<OnlineWorldUser | null> {
   const services = await getFirebaseServices();
   if (!services) {
@@ -172,22 +222,24 @@ export async function signInWithGoogle(): Promise<OnlineWorldUser | null> {
   const { GoogleAuthProvider, signInWithPopup, signInWithRedirect } =
     await import('firebase/auth');
   const provider = new GoogleAuthProvider();
-  if (!prefersRedirectSignIn()) {
-    try {
-      const cred = await signInWithPopup(services.auth, provider);
-      return {
-        uid: cred.user.uid,
-        email: cred.user.email ?? null,
-        displayName: cred.user.displayName ?? null,
-      };
-    } catch (err) {
-      if (!isPopupFallbackError(err)) throw err;
-      // The popup path is unusable in this browser — fall through to the
-      // redirect flow instead of failing the player's sign-in.
-    }
+  try {
+    const cred = await signInWithPopup(services.auth, provider);
+    clearRedirectSignInPending();
+    return {
+      uid: cred.user.uid,
+      email: cred.user.email ?? null,
+      displayName: cred.user.displayName ?? null,
+    };
+  } catch (err) {
+    if (!isPopupFallbackError(err)) throw err;
+    // The popup path is unusable in this browser — fall through to the
+    // redirect flow instead of failing the player's sign-in.
   }
-  // Redirect flow: the page navigates to Google and back; the result is
-  // completed on the next load by completeGoogleRedirectSignIn().
+  // Redirect flow (fallback only): the page navigates to Google and
+  // back; the result is completed on the next load by
+  // completeGoogleRedirectSignIn(). The marker goes first so a return
+  // the browser loses is detected, not silently looped.
+  markRedirectSignInPending();
   await signInWithRedirect(services.auth, provider);
   return null;
 }
@@ -206,6 +258,7 @@ export async function completeGoogleRedirectSignIn(): Promise<OnlineWorldUser | 
   const { getRedirectResult } = await import('firebase/auth');
   const cred = await getRedirectResult(services.auth);
   if (!cred) return null;
+  clearRedirectSignInPending();
   return {
     uid: cred.user.uid,
     email: cred.user.email ?? null,
