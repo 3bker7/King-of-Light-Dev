@@ -5,6 +5,7 @@ import {
   Frown,
   Globe,
   Handshake,
+  Lock,
   Medal,
   Meh,
   Pause,
@@ -26,9 +27,13 @@ import {
   minuteOfDayOf,
 } from '../game/clock';
 import {
+  FREE_MAX_TIME_SPEED,
+  PRO_TIME_SPEED_RUNGS,
   TIME_SPEED_NAME_AR,
   TIME_SPEED_OPTIONS,
   TIME_SPEED_TRUTH_AR,
+  isProTier,
+  proTimeSpeedNameAr,
   type TimeSpeed,
 } from '../game/timeSpeed';
 import { getNextPrayer } from '../game/prayer';
@@ -91,6 +96,7 @@ export function TopBar({
 }: TopBarProps) {
   const [clockTipOpen, setClockTipOpen] = useState(false);
   const [speedMenuOpen, setSpeedMenuOpen] = useState(false);
+  const [proStubOpen, setProStubOpen] = useState(false);
   const unreadFaxes = countUnreadFaxes(state.officeFaxes);
   const hasCriticalBrief = Boolean(
     state.advisorBriefing?.lines.some((l) => l.severity === 'critical')
@@ -123,6 +129,7 @@ export function TopBar({
     'flex items-center gap-1 px-1 sm:px-2 py-0.5 rounded-lg shrink-0';
 
   return (
+    <>
     <header className="h-12 w-full bg-[#14524A] text-white border-b border-[#0D3C36] px-1.5 sm:px-3.5 flex items-center gap-1 sm:gap-2 shrink-0 shadow-sm">
       {/* Start group (RTL right): brand + the four vitals + stock + rating slot */}
       <div className="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -300,7 +307,11 @@ export function TopBar({
             vertical list of the four options; picking one applies it
             through the same onTimeSpeedChange handler and closes the
             list; focus leaving the control (a tap anywhere else)
-            closes it. A control-cluster item, not a header stat. */}
+            closes it. A control-cluster item, not a header stat.
+            Owner amendment (2026-12-05 21:52): the ladder is TIERED —
+            free picks pause / 1x / 2x; the PRO rungs (4x, 10x) render
+            below the divider, locked and badged PRO, and open the PRO
+            page rather than applying a speed (see the list body). */}
         <div
           className="relative shrink-0"
           onBlur={(e) => {
@@ -337,7 +348,7 @@ export function TopBar({
               aria-label="سرعة الزمن"
               className="absolute left-1/2 -translate-x-1/2 top-full mt-1.5 z-40 min-w-[148px] flex flex-col gap-0.5 p-1 rounded-xl bg-[#0E3A34] border border-[#2C7268] shadow-xl"
             >
-              {TIME_SPEED_OPTIONS.map((speed) => {
+              {TIME_SPEED_OPTIONS.filter((s) => s <= FREE_MAX_TIME_SPEED).map((speed) => {
                 const isActive = timeSpeed === speed;
                 return (
                   <button
@@ -363,6 +374,53 @@ export function TopBar({
                       )}
                     </span>
                     <span>{TIME_SPEED_NAME_AR[speed]}</span>
+                  </button>
+                );
+              })}
+              {/* Tiered ladder (owner, 2026-12-05 21:52): the PRO rungs
+                  (4x, 10x) stay VISIBLE in this same list but locked for
+                  the free tier — tapping one closes the list and opens
+                  the PRO page (today: the placeholder panel below; the
+                  preparations line's stub page replaces it at the seam
+                  marked in timeSpeed.ts). The tier itself is decided
+                  ONLY by isProTier() — until the pro-status field lands,
+                  everyone is free and the free cap is 2x. */}
+              <div className="my-0.5 h-px bg-[#2C7268]/60" aria-hidden="true" />
+              {PRO_TIME_SPEED_RUNGS.map((speed) => {
+                const locked = !isProTier();
+                const isActive = timeSpeed === speed;
+                return (
+                  <button
+                    key={`pro-${speed}`}
+                    type="button"
+                    role="option"
+                    aria-selected={isActive}
+                    aria-disabled={locked}
+                    onClick={() => {
+                      if (locked) {
+                        setSpeedMenuOpen(false);
+                        setProStubOpen(true);
+                      } else {
+                        onTimeSpeedChange(speed as TimeSpeed);
+                        setSpeedMenuOpen(false);
+                      }
+                    }}
+                    className={`flex items-center gap-2 px-2 py-1.5 rounded-lg text-[11px] font-extrabold whitespace-nowrap transition-colors ${
+                      isActive && !locked
+                        ? 'bg-[#C9962E] text-[#2B2118]'
+                        : 'text-[#A7D8CE]/70 hover:bg-[#0B2E29] hover:text-[#FBF3DF]'
+                    }`}
+                  >
+                    <span className="flex items-center justify-center w-6 tabular-nums-latin">
+                      {`${speed}×`}
+                    </span>
+                    <span>{proTimeSpeedNameAr(speed)}</span>
+                    {locked && (
+                      <span className="ms-auto flex items-center gap-1 rounded-md border border-[#C9962E]/50 bg-[#C9962E]/15 px-1.5 py-0.5 text-[9px] font-extrabold text-[#F2CA6B]">
+                        <Lock className="w-2.5 h-2.5" aria-hidden="true" />
+                        PRO
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -476,5 +534,42 @@ export function TopBar({
         <Settings className="w-4 h-4" />
       </button>
     </header>
+
+    {/* PRO placeholder panel — SEAM (owner, 2026-12-05 21:52): a
+        locked PRO rung in the speed dropdown opens this panel today.
+        The preparations (world line) is building the real PRO stub
+        page; when it lands, the locked-rung tap routes there instead
+        and this panel is deleted. The text promises nothing beyond
+        what the owner has declared: the high speed rungs themselves. */}
+    {proStubOpen && (
+      <div
+        className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4"
+        role="dialog"
+        aria-modal="true"
+        aria-label="PRO"
+        onClick={() => setProStubOpen(false)}
+      >
+        <div
+          className="panel-rise w-full max-w-xs rounded-2xl border border-[#C9962E]/60 bg-[#0E3A34] p-5 text-center shadow-2xl"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#C9962E]/50 bg-[#C9962E]/15 px-2.5 py-1 text-xs font-extrabold text-[#F2CA6B]">
+            <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+            PRO
+          </span>
+          <p className="mt-3 text-sm font-bold leading-relaxed text-[#FBF3DF]">
+            صفحة PRO قيد التجهيز — ومن مزاياها سرعات الزمن العالية حتى 10×.
+          </p>
+          <button
+            type="button"
+            onClick={() => setProStubOpen(false)}
+            className="mt-4 rounded-lg bg-[#C9962E] px-4 py-1.5 text-xs font-extrabold text-[#2B2118] transition-colors hover:bg-[#B5851F]"
+          >
+            إغلاق
+          </button>
+        </div>
+      </div>
+    )}
+    </>
   );
 }
