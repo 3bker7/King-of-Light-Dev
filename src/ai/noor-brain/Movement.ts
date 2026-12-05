@@ -54,6 +54,11 @@ export interface OwnLife {
   yearsSince: Record<MoveKind, number>;
   /** his own seeded draw for this kind and year, 0..1 */
   draw: number;
+  /**
+   * OPTIONAL, added after the Kingdom gate: his own memory (Failure.ts) says he has failed where he stands year after year, past the line at
+   * which a man steers clear of a thing. It is read from HIS record only; it carries nothing about any other man. Absent means false.
+   */
+  failedHereAgain?: boolean;
 }
 
 export interface MoveDecision {
@@ -85,6 +90,7 @@ export function decideMove(kind: MoveKind, L: OwnLife): MoveDecision {
       const cost = 40 + 25 * roots + L.skill * 60; // what he built where he stands: roots and a name for his work
       if (!L.tradeCarriedHere) return go(kind, 'there is no work for his trade where he stands', cost, 'roots and a name for his work');
       if (L.standing < 0.12) return go(kind, 'he has no face left where he lives', cost, 'roots and a name for his work');
+      if (L.failedHereAgain) return go(kind, 'he has failed here year after year and remembers it', cost, 'roots and a name for his work');
       if (L.kinElsewhere && !L.married && L.draw < 0.5) return go(kind, 'his people are elsewhere and nothing holds him', cost, 'roots');
       if (!L.wantReachable && L.curiosity >= 0.6 && L.boredom >= 0.6) return go(kind, 'what he wants cannot be had here and he is a man who goes to look', cost, 'roots', true);
       return stay(kind);

@@ -162,12 +162,12 @@ export function classLock(seed: number, n: number, open: boolean): LockResult {
 }
 
 // ===================================================================== the whole town
-export interface Opts { seed: number; n: number; years: number; hardship: boolean; memory: boolean; kinAid: boolean }
+export interface Opts { seed: number; n: number; years: number; hardship: boolean; memory: boolean; kinAid: boolean; /** a man's own repeated failures may give him a reason to leave (default on) */ steer?: boolean }
 interface P { rec: LifeRecord; m: Mind; female: boolean; mem: FailureMemory; craft: CraftState; hid: number | null; dad: Mind | null; mum: Mind | null; since: Record<MoveKind, number>; wealth: number; living: number; alive: boolean }
 export interface Year { year: number; pop: number; births: number; deaths: number; moves: number; entries: number; faded: number; journeys: number; vetoes: number; returnsAfterDecay: number; badFailures: number }
 /** The exposure audit: chances, then actions, then outcomes. A zero in 'chances' means the case went UNTESTED in this run, not that the mechanism failed. */
 export interface Audit {
-  moveDecisions: number; /* men whose own rule said move */ chancesRevisit: number; /* of those, a candidate place he remembers failing in (any weight) */ chancesRevisitLive: number; /* the memory still above the avoid line */ blocked: number; wentAnyway: number;
+  moveDecisions: number; steerMoves: number; /* moves whose reason was his own repeated failure here */ /* men whose own rule said move */ chancesRevisit: number; /* of those, a candidate place he remembers failing in (any weight) */ chancesRevisitLive: number; /* the memory still above the avoid line */ blocked: number; wentAnyway: number;
   householdYears: number; belowEssentials: number; /* household-years with the purse under zero */ withKinWhoCould: number; /* of those, a kin household with spare above two years' keep */ aidGiven: number; ruinedAfter: number;
 }
 export interface Kingdom {
@@ -190,7 +190,7 @@ export function runKingdom(o: Opts): Kingdom {
   for (let i = 0; i < half; i++) { const p = add(false, VILLAGES[Math.floor(r() * 6)].id, 18 + Math.floor(r() * 22), null, null, 0); started(p); p.dad = { ...p.m, id: 9e6 + i, age: p.m.age + 25 }; p.mum = { ...p.m, id: 9.5e6 + i, age: p.m.age + 23, female: true }; }
   for (let i = 0; i < half; i++) { const p = add(true, VILLAGES[Math.floor(r() * 6)].id, 16 + Math.floor(r() * 18), null, null, 0); p.rec.kin = p.rec.village; }
   const startPop = people.length; const houses: Household[] = []; const hOf = new Map<number, Household>(); let hid = 0;
-  const audit: Audit = { moveDecisions: 0, chancesRevisit: 0, chancesRevisitLive: 0, blocked: 0, wentAnyway: 0, householdYears: 0, belowEssentials: 0, withKinWhoCould: 0, aidGiven: 0, ruinedAfter: 0 }; const years: Year[] = []; const entriesByVillageYear: number[][] = []; let totalBirths = 0, totalDeaths = 0, ruined = 0; const quint0 = new Map<number, number>();
+  const audit: Audit = { moveDecisions: 0, steerMoves: 0, chancesRevisit: 0, chancesRevisitLive: 0, blocked: 0, wentAnyway: 0, householdYears: 0, belowEssentials: 0, withKinWhoCould: 0, aidGiven: 0, ruinedAfter: 0 }; const years: Year[] = []; const entriesByVillageYear: number[][] = []; let totalBirths = 0, totalDeaths = 0, ruined = 0; const quint0 = new Map<number, number>();
   const visits: Partial<Record<VillageId, number>> = {};
   for (let y = 1; y <= o.years; y++) {
     const day = y * 365; let births = 0, deaths = 0, moves = 0, entries = 0, faded = 0, journeys = 0, vetoes = 0, returns = 0, badFail = 0; for (const k of Object.keys(visits)) delete visits[k as VillageId];
@@ -219,11 +219,11 @@ export function runKingdom(o: Opts): Kingdom {
       const j = lookElsewhere(p.rec, visits); if (j) { visits[j.to] = (visits[j.to] ?? 0) + 1; journeys++; }
       if (o.memory && monthly < SUBSISTENCE) { rememberFailure(p.mem, 'place', p.rec.village, day); rememberFailure(p.mem, 'trade', p.rec.trade, day); badFail++; }
       const h = p.hid !== null ? hOf.get(p.hid) : undefined; const need = ({ learning: 'scribe', trade: 'porter', standing: 'jewel' } as Record<string, TradeId>)[p.rec.want];
-      const L: OwnLife = { age: p.m.age, tradeCarriedHere: villageOf(p.rec.village).suits.includes(p.rec.trade), fitHere: fitOfTrade(p.rec.village, p.rec.trade), crowdShareHere: share, strength: p.rec.strength, skill: p.rec.skill, income: monthly, expenses: h ? monthlyCost(h) : 8, wealth: h ? purseOf(h) : p.wealth, standing: p.m.standing, married: !!h && h.wife !== null, inFathersHouse: p.m.age < 22 && !h, hasWork: true, wantReachable: need ? villageOf(p.rec.village).suits.includes(need) : true, wantPlaceChanged: false, kinElsewhere: p.rec.kin !== p.rec.village, spouseDies: false, curiosity: p.rec.curiosity, boredom: p.rec.boredom, yearsSince: p.since, draw: eraRng(eraHash(p.rec.id, o.seed, 5000 + y))() };
+      const L: OwnLife = { age: p.m.age, tradeCarriedHere: villageOf(p.rec.village).suits.includes(p.rec.trade), fitHere: fitOfTrade(p.rec.village, p.rec.trade), crowdShareHere: share, strength: p.rec.strength, skill: p.rec.skill, income: monthly, expenses: h ? monthlyCost(h) : 8, wealth: h ? purseOf(h) : p.wealth, standing: p.m.standing, married: !!h && h.wife !== null, inFathersHouse: p.m.age < 22 && !h, hasWork: true, wantReachable: need ? villageOf(p.rec.village).suits.includes(need) : true, wantPlaceChanged: false, kinElsewhere: p.rec.kin !== p.rec.village, spouseDies: false, curiosity: p.rec.curiosity, boredom: p.rec.boredom, yearsSince: p.since, draw: eraRng(eraHash(p.rec.id, o.seed, 5000 + y))(), failedHereAgain: o.memory && o.steer !== false && avoids(p.mem, 'place', p.rec.village, day, p.rec.curiosity) };
       const d = decideMove('village', L);
       if (d.moves) {
         const options = VILLAGES.filter((v) => v.id !== p.rec.village && v.suits.includes(p.rec.trade)).sort((a, b) => (menByV.get(a.id)! - menByV.get(b.id)!) || b.room - a.room);
-        audit.moveDecisions++;
+        audit.moveDecisions++; if (L.failedHereAgain && d.reason?.startsWith('he has failed here')) audit.steerMoves++;
         const remembered = options.filter((v) => p.mem.items.some((f) => f.kind === 'place' && f.key === v.id));
         if (remembered.length) { audit.chancesRevisit++; if (remembered.some((v) => avoids(p.mem, 'place', v.id, day, p.rec.curiosity))) audit.chancesRevisitLive++; }
         const open = options.filter((v) => !(o.memory && avoids(p.mem, 'place', v.id, day, p.rec.curiosity)));

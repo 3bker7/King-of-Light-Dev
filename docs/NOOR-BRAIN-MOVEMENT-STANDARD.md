@@ -113,3 +113,6 @@ These thresholds are CHOICES, set before the run and not moved after it.
   Town (where men meet) was built before the standard and makes no moves, so it is outside it.
 - Place moves are driven by a change of want and nothing else; the five town places have no cost beyond a day's work.
 - Wealth and standing drift by a simple rule here; the full economy is the game's.
+
+## Addendum: one optional reason added after the Kingdom gate
+`OwnLife.failedHereAgain` (optional, absent means false): his own failure memory has crossed the avoid line for the village where he stands. It is read from his record only and can carry nothing about any other man, so law 5 holds. It gives the village move a reason ('he has failed here year after year and remembers it') and the same cost as any village move. Measured effect on a town of 500 men over 20 years: 416 moves a run decided for this reason, only about 33 more moves actually made, because the poor often have no village that carries their trade. See docs/NOOR-BRAIN-KINGDOM-GATE.md section 8.

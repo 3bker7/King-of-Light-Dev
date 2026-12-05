@@ -3,6 +3,7 @@
 // Every criterion below was written BEFORE the first run and is not moved after it. A failing gate is reported as failing.
 // Run: npx tsx tests/noor-brain-kingdom-gate-test.ts
 import { runKingdom, guaranteedRevisit, guaranteedAid, dealing, householdRuin, tradeCrowding, classLock, giniOf, type Kingdom } from '../src/ai/noor-brain/Kingdom';
+import { monthlyCost } from '../src/ai/noor-brain/Household';
 import { spreadOf, differs, entropyOf } from '../src/ai/noor-brain/Diagnostics';
 import { TRADES } from '../src/ai/noor-brain/Life';
 
@@ -103,6 +104,21 @@ for (const [label, ks] of [['memory ON, kin help ON', base], ['memory ON, kin he
 }
 const chances = sum(base, (a) => a.chancesRevisitLive), kinChances = sum(base, (a) => a.withKinWhoCould);
 console.log(`READ: live revisit chances in the whole town ${f2(chances)} => ${chances === 0 ? 'UNTESTED, not failed' : 'tested'}; households below essentials with kin who could help ${f2(kinChances)} => ${kinChances === 0 ? 'UNTESTED, not failed' : 'tested'}`);
+const noSteer = run(500, { steer: false });
+console.log(`STEERING (a man's own repeated failure here gives him a reason to leave): moves decided for that reason ${f2(sum(base, (a) => a.steerMoves))} a run; moves actually made ${f2(mean(base.map((k) => k.years.reduce((s, y) => s + y.moves, 0))))} with it, ${f2(mean(noSteer.map((k) => k.years.reduce((s, y) => s + y.moves, 0))))} without; men who went back to a place they remembered failing in after it had faded ${f2(sum(base, (a) => a.wentAnyway))}`);
+check('steering: some men decide to leave from their own repeated failures, and only with their own memory on', sum(base, (a) => a.steerMoves) > 0 && sum(noSteer, (a) => a.steerMoves) === 0 && sum(noMem, (a) => a.steerMoves) === 0);
+const lock = 5 * 365, held = 730 * Math.log2(1 / 0.9);
+console.log(`WHY THE MEMORY CANNOT BLOCK A VILLAGE MOVE IN THE TOWN: a man cannot move again for ${lock} days (the standard's lock) but a memory of repeated failure is above the avoid line for about ${held.toFixed(0)} days after its last failure at the very most (and the line is crossed only after about five poor years in a row). The lock outlasts the memory ${(lock / held).toFixed(0)} times, so by the time he may move again it has faded: the memory can steer his coming back, not his steering clear.`);
+check('diagnosis: the lock is longer than the time a memory stays above the line', lock > held);
+// household margin: why almost no household goes under in the whole town
+{
+  let hy = 0, neg = 0, hard = 0, inc = 0, cost = 0; const lows: number[] = [];
+  // year-end purses only: a line-by-line low would dip mid-year, which is bookkeeping order, not a state the household was in
+  for (const k of base) for (const h of k.houses) { const by = new Map<number, number>(); let p = 0, mn = 1e9; let lastY = h.ledger.length ? h.ledger[0].year : 0; for (const l of h.ledger) { if (l.year !== lastY) { mn = Math.min(mn, p); lastY = l.year; } by.set(l.year, (by.get(l.year) ?? 0) + l.amount); p += l.amount; } mn = Math.min(mn, p); lows.push(mn / monthlyCost(h)); for (const v of by.values()) { hy++; if (v < 0) neg++; } hard += h.ledger.filter((l) => l.why === 'sickness and the season').reduce((a, l) => a + l.amount, 0); inc += h.ledger.filter((l) => l.why === "the head's trade").reduce((a, l) => a + l.amount, 0); cost += h.ledger.filter((l) => l.why.includes('mouths')).reduce((a, l) => a + l.amount, 0); }
+  lows.sort((a, b) => a - b);
+  console.log(`WHY NO HOUSEHOLD GOES UNDER (surviving households, ${base.length} towns): keep takes ${((-cost / inc) * 100).toFixed(0)}% of the head's income (income is ${(inc / -cost).toFixed(2)} times the keep); sickness and bad seasons take ${((-hard / inc) * 100).toFixed(1)}% of it; ${neg} of ${hy} household-years ran at a loss (${((neg / hy) * 100).toFixed(1)}%); the lowest the purse ever fell was ${lows[0].toFixed(1)} months of keep, the median household's low point ${lows[Math.floor(lows.length / 2)].toFixed(1)} months; ruin needs minus 6. Survivors only: a household ended by the head's death is not counted.`);
+  check('diagnosis: bad years take a small share of household income in the town (under 10%), and income is well above the keep', -hard / inc < 0.1 && inc / -cost > 1.3, `${((-hard / inc) * 100).toFixed(1)}%, ${(inc / -cost).toFixed(2)}x`);
+}
 check('audit: the whole-town runs report their chances before their outcomes', sum(base, (a) => a.moveDecisions) > 0);
 // guaranteed-chance scenarios: the mechanism seen working at all
 const rv = SEEDS.map((s) => guaranteedRevisit(s)); const ga = SEEDS.map((s) => guaranteedAid(s));
