@@ -321,3 +321,20 @@ rulers at all. It is the same pattern as the unreachable channels: the mechanism
 pressure the world does not produce.
 That is the next thing to fix, and it is not a number in the politics layer: either a king kind that taxes hard for a
 war exists, or the crown's answers have to include lowering the tax, which is the one lever that reaches the cause.
+
+THE ANSWER THAT REACHES THE CAUSE - MEASURED
+The four answers above do not touch the cause, which is the tax. So the sheet gained a fifth: lower the kingdom's base
+tax rate, which is what a crown actually changes when it decides to tax less (the king's own greed still multiplies
+it, as it always does). Authored: the answer halves the base rate.
+Run: the kingdom starts with a hard-tax policy (base rate 0.15, so the crown taxes about 0.15 in the early years).
+  year  50: tax 0.150, the powerful's loyalty 0.382
+  year 100: tax 0.105, loyalty 0.553
+  year 148: a challenge - the powerful are able and unwilling
+  the crown halves the base rate to 0.075; the crown now taxes 0.09 to 0.105
+  year 200: loyalty 0.856. No further challenge in the remaining years.
+So the loop closes: a cause the model produces (a hard tax), a conspiracy that follows from it, an answer that
+reaches the cause rather than the symptom, and loyalty recovering on its own afterwards. That is the first time a
+challenge in this model has been resolved rather than merely described.
+Still true and stated: buying, breaking, dividing and conceding do not resolve anything while the tax stands, and the
+model's own ruler kinds top out near a ten per cent tax, so a conspiracy needs either a hard-taxing policy the player
+chooses or a king kind that taxes for a war.

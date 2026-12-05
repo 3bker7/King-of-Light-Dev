@@ -9,7 +9,10 @@
 import { Economy } from './Economy';
 import type { PoliticsState } from './EconomyPolitics';
 
-export type Answer = 'buy' | 'break' | 'divide' | 'concede';
+// 'lowertax' is not a way of buying the powerful off: it is the only answer that reaches the cause. The king's kind
+// sets the tax every year from the kingdom's base rate, so the base rate is what a crown actually changes when it
+// decides to tax less. Authored: an answer halves the base rate.
+export type Answer = 'buy' | 'break' | 'divide' | 'concede' | 'lowertax';
 
 /** Authored: what each answer costs and what it does. */
 export const ANSWER = {
@@ -17,6 +20,7 @@ export const ANSWER = {
   break_ground_share: 0.30, break_plot_threshold: 5.0, break_loyalty: 0.15, break_standing: 0.10,
   divide_loyalty: 0.10, divide_standing: 0.05,
   concede_loyalty: 0.35, concede_standing: 0.12,
+  lowertax_share: 0.50, lowertax_floor: 0.02,
   challenge_reset: 0,
 };
 
@@ -66,6 +70,11 @@ export function answerChallenge(eco: Economy, state: PoliticsState, choice: Answ
     elite = clamp01(elite + ANSWER.divide_loyalty);
     legitimacy = clamp01(legitimacy - ANSWER.divide_standing);
     note = 'one house was raised above the others; favour is a grievance to the rest';
+  } else if (choice === 'lowertax') {
+    const cfg = (s.k as unknown as { cfg: { tax_rate: number } }).cfg;
+    const before = cfg.tax_rate;
+    cfg.tax_rate = Math.max(ANSWER.lowertax_floor, cfg.tax_rate * ANSWER.lowertax_share);
+    note = `the kingdom's base tax rate halved from ${before.toFixed(3)} to ${cfg.tax_rate.toFixed(3)}; the king's own greed still multiplies it`;
   } else {
     elite = clamp01(elite + ANSWER.concede_loyalty);
     legitimacy = clamp01(legitimacy - ANSWER.concede_standing);
