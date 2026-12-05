@@ -1,0 +1,121 @@
+{
+ "note": "written by the reference itself (kingdom_economy v8 traits.py, python 3.10): unit() values, endowment(), and formed traits for three origins",
+ "unit": {
+  "temperament|A|greed": 0.28738540808062507,
+  "temperament|20261205-1.00000-0.35-0.12|openness": 0.6074781702047019,
+  "luck|20261205|F1|60|death": 0.018198436410354017,
+  "world-market|20261205|7": 0.2537984048852308,
+  "name|A": 0.11827430322412312
+ },
+ "endowment": {
+  "openness": -0.5688503314323524,
+  "conscientiousness": 0.535161255803265,
+  "extraversion": -0.07446371717232911,
+  "agreeableness": -0.13235870838445016,
+  "neuroticism": -0.5163980734581348,
+  "risk": 0.6667975898771461,
+  "patience": 1.1288206188952097,
+  "trust": -0.36081881627470613,
+  "greed": -0.5610391981446082,
+  "piety": 3.12926079095945,
+  "power": -1.656308342818399,
+  "achievement": 0.2520581449986785,
+  "locus": -0.6639091202779133,
+  "ability": -0.3564524883301668
+ },
+ "norm_ppf": {
+  "0.001": -3.090232304709404,
+  "0.02425": -1.9729610490848712,
+  "0.3": -0.5244005132792953,
+  "0.5": 0.0,
+  "0.7": 0.5244005132792952,
+  "0.97575": 1.9729610490848712,
+  "0.9999": 3.719016482125131
+ },
+ "origins": [
+  {
+   "origin": {
+    "key": "A",
+    "birth_year": 0,
+    "urban": true,
+    "school_years": 3.0,
+    "born_class": 2,
+    "family_wealth_ratio": 1.6,
+    "hardship": 0.4,
+    "norms": 0.2,
+    "ability": 1.1,
+    "thrift": 0.2,
+    "risk": 0.5,
+    "industry": 1.05
+   },
+   "z": {
+    "openness": 0.03803470171088286,
+    "conscientiousness": 0.7379786253683949,
+    "extraversion": 0.07553628282767089,
+    "agreeableness": -0.13235870838445016,
+    "neuroticism": -0.09057816978522804,
+    "risk": 1.208833958119813,
+    "patience": 1.684986824307868,
+    "trust": -0.17661125416366003,
+    "greed": -0.5610391981446082,
+    "piety": 3.0,
+    "power": -1.538807435506965,
+    "achievement": 0.3433076913429616,
+    "locus": -0.5464082129664793,
+    "ability": 0.3046309390196258
+   }
+  },
+  {
+   "origin": {
+    "key": "B",
+    "birth_year": 0,
+    "urban": false,
+    "school_years": 0.0,
+    "born_class": 0,
+    "family_wealth_ratio": 0.4,
+    "hardship": -0.3
+   },
+   "z": {
+    "openness": -0.9488747453711457,
+    "conscientiousness": -0.7787656640106857,
+    "extraversion": 1.431853598254285,
+    "agreeableness": -2.070008407267526,
+    "neuroticism": -0.34083350494883996,
+    "risk": 0.43400493228135106,
+    "patience": -0.1211544915359517,
+    "trust": 1.3345849845721856,
+    "greed": -0.7200829311164709,
+    "piety": -0.5008173724828875,
+    "power": -0.17167112196290138,
+    "achievement": 0.8957636126464776,
+    "locus": 0.9503485603111679,
+    "ability": 0.369303885693021
+   }
+  },
+  {
+   "origin": {
+    "key": "S1",
+    "birth_year": 25,
+    "urban": true,
+    "school_years": 2.0,
+    "father": "A"
+   },
+   "z": {
+    "openness": 0.13071281190537923,
+    "conscientiousness": 0.8980480522601245,
+    "extraversion": -1.5421783272206364,
+    "agreeableness": 0.05149369534922667,
+    "neuroticism": 0.42804373155267056,
+    "risk": 0.39853654726022175,
+    "patience": 0.5548643756730179,
+    "trust": 0.04048245635092125,
+    "greed": 1.0005725469072937,
+    "piety": 1.1333205739785588,
+    "power": -0.6819164155279599,
+    "achievement": 1.4247839287127775,
+    "locus": -1.050688852775761,
+    "ability": 0.31043174606310053
+   }
+  }
+ ]
+}

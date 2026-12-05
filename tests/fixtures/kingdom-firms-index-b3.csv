@@ -1,0 +1,501 @@
+id,name,kind,sector,founded,closed,started,born_class,outcome,outcome_detail,peak_capital,leaders,best_leader,best_leader_ranked,best_leader_excess_pts
+1,House of Ahmose 27b,workshop,craft,24,83,from nothing,settler (no class at birth),surpassed itself,a later leader took capital to 178.5 against 2.6 under the first; closed in year 83 after 60 years,178.54,7,Ptahshepses 032,True,0.9
+2,House of Nebiryraw d2e,workshop,craft,52,83,from nothing,ordinary,surpassed itself,a later leader took capital to 17.8 against 13.5 under the first; closed in year 83 after 32 years,17.79,2,Nebiryraw d2e,True,1.03
+3,House of Khenemetneferhedjet 09c,workshop,craft,54,80,from nothing,poor,surpassed itself,a later leader took capital to 13.0 against 7.4 under the first; closed in year 80 after 27 years,13.05,2,Khenemetneferhedjet 09c,True,0.51
+4,House of Ahhotep f40,trading house,trade,57,83,from nothing,ordinary,grew,peak capital 2.6x the founding stake; closed in year 83 after 27 years,4.74,3,Senusret 350,True,1.17
+5,House of Horemheb 48b,trading house,trade,59,82,from nothing,poor,surpassed itself,a later leader took capital to 4.8 against 2.8 under the first; closed in year 82 after 24 years,4.83,2,Horemheb 48b,True,0.26
+6,House of Meritamun 8be,trading house,trade,60,81,from nothing,poor,grew,peak capital 3.1x the founding stake; closed in year 81 after 22 years,5.9,2,Meritamun 8be,True,1.71
+7,House of Wahankh 143,workshop,craft,63,80,from nothing,settler (no class at birth),surpassed itself,a later leader took capital to 7.0 against 4.7 under the first; closed in year 80 after 18 years,6.99,2,Amenemhat 0cf,True,-3.32
+8,House of Isetnofret 24c,workshop,craft,65,115,family money,middle,surpassed itself,a later leader took capital to 8.0 against 5.6 under the first; closed in year 115 after 51 years,7.96,2,Isetnofret 24c,True,1.95
+9,House of Tiye d1b,service house,service,72,80,from nothing,settler (no class at birth),lost,never grew past 1.20x its stake; closed in year 80 after 9 years,2.59,1,Tiye d1b,True,0.18
+10,House of Senusret a70,workshop,craft,73,81,family money,middle,lost,never grew past 1.28x its stake; closed in year 81 after 9 years,2.6,1,Senusret a70,True,0.87
+11,House of Ahhotep a18,trading house,trade,74,81,from nothing,settler (no class at birth),lost,never grew past 1.28x its stake; closed in year 81 after 8 years,3.51,1,Ahhotep a18,True,2.55
+12,House of Henutmire 4f5,workshop,craft,75,115,family money,middle,grew,peak capital 7.6x the founding stake; closed in year 115 after 41 years,17.91,2,Henutmire 4f5,True,4.4
+13,House of Nakhtmin 92e,workshop,craft,76,80,family money,rich,lost,never grew past 1.35x its stake; closed in year 80 after 5 years,4.16,1,Nakhtmin 92e,True,3.57
+14,House of Sobekhotep b16,trading house,trade,77,81,family money,rich,lost,never grew past 1.21x its stake; closed in year 81 after 5 years,2.82,1,Sobekhotep b16,True,2.29
+15,House of Horemheb 78a,workshop,craft,78,82,from nothing,ordinary,lost,never grew past 1.12x its stake; closed in year 82 after 5 years,3.6,1,Horemheb 78a,True,3.76
+16,House of Intef 5de,service house,service,79,82,from nothing,ordinary,lost,never grew past 1.00x its stake; closed in year 82 after 4 years,3.81,1,Intef 5de,True,-0.4
+17,House of Baketaten c93,trading house,trade,80,82,from nothing,settler (no class at birth),lost,never grew past 1.00x its stake; closed in year 82 after 3 years,2.24,1,Baketaten c93,True,-8.72
+18,House of Iufaa fbf,workshop,craft,81,81,from nothing,settler (no class at birth),lost,never grew past 1.00x its stake; closed in year 81 after 1 years,7.54,1,Iufaa fbf,False,-7.16
+19,House of Amenemhat 694,workshop,craft,82,82,from nothing,settler (no class at birth),lost,never grew past 1.00x its stake; closed in year 82 after 1 years,7.06,1,Amenemhat 694,False,-18.09
+20,House of Neferhotep f3f,trading house,trade,83,85,family money,middle,lost,never grew past 1.00x its stake; closed in year 85 after 3 years,8.7,1,Neferhotep f3f,True,-7.73
+21,House of Ahhotep 3fa,workshop,craft,84,85,from nothing,settler (no class at birth),lost,never grew past 1.00x its stake; closed in year 85 after 2 years,3.01,1,Ahhotep 3fa,False,-11.2
+22,House of Baketaten 578,workshop,craft,88,92,family money,middle,lost,never grew past 1.00x its stake; closed in year 92 after 5 years,2.38,1,Baketaten 578,True,-7.37
+23,House of Siptah 68f,trading house,trade,90,91,family money,middle,lost,never grew past 1.00x its stake; closed in year 91 after 2 years,2.61,1,Siptah 68f,False,0.0
+24,House of Pashed fb7,trading house,trade,92,93,family money,middle,lost,never grew past 1.00x its stake; closed in year 93 after 2 years,8.24,1,Pashed fb7,False,0.73
+25,House of Henutmire 0ca,trading house,trade,93,94,family money,middle,lost,never grew past 1.00x its stake; closed in year 94 after 2 years,7.51,1,Henutmire 0ca,False,-0.73
+26,House of Nakhtmin 1ca,workshop,craft,94,95,family money,middle,lost,never grew past 1.00x its stake; closed in year 95 after 2 years,2.46,1,Nakhtmin 1ca,False,-4.6
+27,House of Bintanath 2bf,service house,service,95,112,from nothing,settler (no class at birth),lost,never grew past 1.61x its stake; closed in year 112 after 18 years,9.32,1,Bintanath 2bf,True,0.0
+28,House of Tiye 9d6,trading house,trade,99,114,from nothing,settler (no class at birth),surpassed itself,a later leader took capital to 5.9 against 3.8 under the first; closed in year 114 after 16 years,5.87,3,Sarenput 15d,True,0.36
+29,House of Mentuhotep 5d2,workshop,craft,103,114,from nothing,settler (no class at birth),grew,peak capital 3.5x the founding stake; closed in year 114 after 12 years,7.34,1,Mentuhotep 5d2,True,-0.07
+30,House of Amenemhat 8e3,workshop,craft,105,116,from nothing,ordinary,lost,never grew past 1.72x its stake; closed in year 116 after 12 years,3.82,1,Amenemhat 8e3,True,1.55
+31,House of Ahhotep 48c,trading house,trade,108,114,from nothing,settler (no class at birth),lost,never grew past 1.34x its stake; closed in year 114 after 7 years,2.88,1,Ahhotep 48c,True,-0.41
+32,House of Senusret 1a3,workshop,craft,109,160,from nothing,settler (no class at birth),surpassed itself,a later leader took capital to 15.8 against 6.4 under the first; closed in year 160 after 52 years,15.82,3,Senusret 1a3,True,0.15
+33,House of Wahankh 830,workshop,craft,110,114,family money,rich,lost,never grew past 1.05x its stake; closed in year 114 after 5 years,3.76,1,Wahankh 830,True,-4.39
+34,House of Isetnofret 95c,workshop,craft,111,113,from nothing,settler (no class at birth),lost,never grew past 1.04x its stake; closed in year 113 after 3 years,6.55,1,Isetnofret 95c,True,-3.66
+35,House of Meritamun 7c6,workshop,craft,113,114,from nothing,settler (no class at birth),lost,never grew past 1.00x its stake; closed in year 114 after 2 years,1.82,1,Meritamun 7c6,False,-1.9
+36,House of Siptah 3d7,workshop,craft,114,114,from nothing,settler (no class at birth),lost,never grew past 1.00x its stake; closed in year 114 after 1 years,2.83,1,Siptah 3d7,False,-7.36
+37,House of Sarenput 986,workshop,craft,115,116,family money,middle,lost,never grew past 1.00x its stake; closed in year 116 after 2 years,2.31,1,Sarenput 986,False,-4.06
+38,House of Sobekhotep e78,trading house,trade,116,116,from nothing,settler (no class at birth),lost,never grew past 1.00x its stake; closed in year 116 after 1 years,2.08,1,Sobekhotep e78,False,0.0
+39,House of Satiah d86,trading house,trade,117,143,from nothing,settler (no class at birth),surpassed itself,a later leader took capital to 361.5 against 148.5 under the first; closed in year 143 after 27 years,361.5,2,Satiah d86,True,1.4
+40,House of Baketaten a1e,trading house,trade,118,144,from nothing,settler (no class at birth),grew,peak capital 21.9x the founding stake; closed in year 144 after 27 years,116.71,1,Baketaten a1e,True,-3.61
+41,House of Rahotep 7a6,workshop,craft,124,151,family money,middle,grew,peak capital 7.8x the founding stake; closed in year 151 after 28 years,15.09,2,Rahotep 5e9,True,-0.9
+42,House of Tiye 436,trading house,trade,130,160,family money,rich,surpassed itself,a later leader took capital to 31.1 against 9.3 under the first; closed in year 160 after 31 years,31.13,3,Tiye 436,True,4.21
+43,House of Bakenrenef b53,trading house,trade,134,162,from nothing,ordinary,lost,never grew past 1.20x its stake; closed in year 162 after 29 years,2.4,2,Bakenrenef b53,True,3.98
+44,House of Iufaa 778,trading house,trade,135,161,family money,middle,surpassed itself,a later leader took capital to 3.6 against 2.2 under the first; closed in year 161 after 27 years,3.57,2,Hori 294,True,-3.89
+45,House of Satiah a52,workshop,craft,136,161,family money,middle,lost,never grew past 1.70x its stake; closed in year 161 after 26 years,3.47,1,Satiah a52,True,3.43
+46,House of Baketaten 747,service house,service,137,158,from nothing,settler (no class at birth),lost,never grew past 1.42x its stake; closed in year 158 after 22 years,2.64,3,Baketaten 747,True,0.0
+47,House of Khaemwaset d05,trading house,trade,138,162,family money,middle,lost,never grew past 1.33x its stake; closed in year 162 after 25 years,2.59,1,Khaemwaset d05,True,-2.17
+48,House of Iufaa 232,trading house,trade,139,161,from nothing,settler (no class at birth),surpassed itself,a later leader took capital to 4.1 against 2.5 under the first; closed in year 161 after 23 years,4.14,4,Djehuty f59,True,2.93
+49,House of Djehuty 626,workshop,craft,140,160,from nothing,settler (no class at birth),lost,never grew past 1.78x its stake; closed in year 160 after 21 years,9.43,2,Djehuty 626,True,-0.4
+50,House of Hori 816,trading house,trade,141,160,family money,middle,lost,never grew past 1.01x its stake; closed in year 160 after 20 years,2.34,1,Hori 816,True,1.01
+51,House of Rahotep a95,trading house,trade,142,159,family money,middle,lost,never grew past 1.02x its stake; closed in year 159 after 18 years,1.84,2,Rahotep a95,True,-0.33
+52,House of Nakhtmin 5de,trading house,trade,143,175,family money,middle,lost,never grew past 1.10x its stake; closed in year 175 after 33 years,2.82,2,Nakhtmin 5de,True,-4.12
+53,House of Hori 680,trading house,trade,144,173,family money,middle,grew,peak capital 3.1x the founding stake; closed in year 173 after 30 years,7.61,4,Hori 680,True,2.05
+54,House of Tiye b4f,workshop,craft,145,152,from nothing,ordinary,lost,never grew past 1.08x its stake; closed in year 152 after 8 years,4.26,1,Tiye b4f,True,-1.7
+55,House of Horemheb 585,trading house,trade,146,188,family money,middle,lost,never grew past 1.81x its stake; closed in year 188 after 43 years,4.9,2,Horemheb 585,True,-0.04
+56,House of Ahhotep 289,workshop,craft,147,161,from nothing,ordinary,lost,never grew past 1.50x its stake; closed in year 161 after 15 years,9.27,1,Ahhotep 289,True,-1.03
+57,House of Satiah 361,trading house,trade,148,152,family money,middle,lost,never grew past 1.10x its stake; closed in year 152 after 5 years,11.16,1,Satiah 361,True,-3.1
+58,House of Baketaten 1df,trading house,trade,149,162,from nothing,ordinary,grew,peak capital 2.2x the founding stake; closed in year 162 after 14 years,18.07,1,Baketaten 1df,True,3.68
+59,House of Neferu d08,trading house,trade,150,188,family money,middle,grew,peak capital 26.0x the founding stake; closed in year 188 after 39 years,69.51,1,Neferu d08,True,6.06
+60,House of Ahhotep dfb,trading house,trade,151,189,family money,middle,surpassed itself,a later leader took capital to 49.3 against 31.6 under the first; closed in year 189 after 39 years,49.3,2,Ahhotep dfb,True,-0.22
+61,House of Tiye 4e6,workshop,craft,152,162,family money,middle,lost,never grew past 1.62x its stake; closed in year 162 after 11 years,11.18,1,Tiye 4e6,True,-0.94
+62,House of Henutmire 0b0,workshop,craft,153,158,family money,middle,lost,never grew past 1.53x its stake; closed in year 158 after 6 years,6.81,2,Henutmire 0b0,True,7.93
+63,House of Bintanath 083,trading house,trade,154,161,from nothing,ordinary,lost,never grew past 1.08x its stake; closed in year 161 after 8 years,12.89,1,Bintanath 083,True,-13.01
+64,House of Baketaten 6e6,trading house,trade,155,162,from nothing,ordinary,lost,never grew past 1.53x its stake; closed in year 162 after 8 years,16.08,1,Baketaten 6e6,True,-4.38
+65,House of Bintanath c0a,trading house,trade,156,161,family money,middle,lost,never grew past 1.22x its stake; closed in year 161 after 6 years,3.81,1,Bintanath c0a,True,7.14
+66,House of Ptahshepses 404,trading house,trade,157,162,family money,middle,lost,never grew past 1.25x its stake; closed in year 162 after 6 years,11.18,1,Ptahshepses 404,True,-0.18
+67,House of Amenemhat c4e,workshop,craft,158,186,family money,middle,surpassed itself,a later leader took capital to 25.9 against 13.1 under the first; closed in year 186 after 29 years,25.87,2,Amenemhat c4e,True,5.01
+68,House of Nebiryraw 770,trading house,trade,159,188,family money,middle,grew,peak capital 4.9x the founding stake; closed in year 188 after 30 years,56.32,2,Nebiryraw 770,True,-0.47
+69,House of Isetnofret 04c,trading house,trade,160,187,family money,middle,lost,never grew past 1.40x its stake; closed in year 187 after 28 years,13.22,1,Isetnofret 04c,True,1.42
+70,House of Hori c68,trading house,trade,161,187,family money,middle,grew,peak capital 3.7x the founding stake; closed in year 187 after 27 years,21.42,1,Hori c68,True,0.69
+71,House of Meritamun 97e,trading house,trade,162,186,family money,middle,grew,peak capital 2.1x the founding stake; closed in year 186 after 25 years,31.96,1,Meritamun 97e,True,-0.21
+72,House of Senusret e07,trading house,trade,163,174,family money,middle,grew,peak capital 2.4x the founding stake; closed in year 174 after 12 years,59.46,2,Senusret e07,True,3.85
+73,House of Isetnofret 209,trading house,trade,164,188,family money,middle,grew,peak capital 2.5x the founding stake; closed in year 188 after 25 years,22.65,1,Isetnofret 209,True,0.44
+74,House of Ahmose f54,trading house,trade,165,186,from nothing,ordinary,grew,peak capital 2.4x the founding stake; closed in year 186 after 22 years,28.84,3,Ahmose f54,True,0.93
+75,House of Mutnodjmet c31,trading house,trade,166,174,family money,middle,lost,never grew past 1.25x its stake; closed in year 174 after 9 years,22.38,3,Mutnodjmet c31,True,6.44
+76,House of Intef 6c2,trading house,trade,167,186,family money,middle,surpassed itself,a later leader took capital to 31.3 against 11.6 under the first; closed in year 186 after 20 years,31.27,2,Intef 6c2,True,-2.24
+77,House of Sitamun f54,trading house,trade,168,189,family money,rich,grew,peak capital 8.4x the founding stake; closed in year 189 after 22 years,15.7,1,Sitamun f54,True,2.13
+78,House of Nakhtmin c3d,trading house,trade,169,221,family money,middle,surpassed itself,a later leader took capital to 458.1 against 104.6 under the first; closed in year 221 after 53 years,458.13,2,Nakhtmin c3d,True,12.59
+79,House of Senusret ed8,trading house,trade,170,185,family money,middle,lost,never grew past 1.07x its stake; closed in year 185 after 16 years,3.9,1,Senusret ed8,True,-3.55
+80,House of Meritamun c18,trading house,trade,171,174,family money,middle,lost,never grew past 1.03x its stake; closed in year 174 after 4 years,9.98,1,Meritamun c18,True,-7.14
+81,House of Senusret 503,workshop,craft,172,186,family money,rich,grew,peak capital 2.4x the founding stake; closed in year 186 after 15 years,10.4,2,Senusret 503,True,0.51
+82,House of Pashed 08d,trading house,trade,173,185,family money,middle,lost,never grew past 1.52x its stake; closed in year 185 after 13 years,11.66,1,Pashed 08d,True,2.2
+83,House of Mutnodjmet 890,trading house,trade,174,188,family money,rich,surpassed itself,a later leader took capital to 5.9 against 3.5 under the first; closed in year 188 after 15 years,5.89,2,Mutnodjmet 890,True,4.73
+84,House of Hori dd9,trading house,trade,175,188,family money,middle,lost,never grew past 1.43x its stake; closed in year 188 after 14 years,13.28,1,Hori dd9,True,-3.95
+85,House of Ahhotep d3b,trading house,trade,176,188,family money,middle,grew,peak capital 2.4x the founding stake; closed in year 188 after 13 years,20.73,1,Ahhotep d3b,True,-3.07
+86,House of Sobekhotep c4c,trading house,trade,177,186,family money,rich,lost,never grew past 1.55x its stake; closed in year 186 after 10 years,15.91,1,Sobekhotep c4c,True,-3.33
+87,House of Tiye d0f,trading house,trade,178,188,family money,rich,lost,never grew past 1.22x its stake; closed in year 188 after 11 years,10.24,1,Tiye d0f,True,-1.06
+88,House of Horemheb 084,workshop,craft,179,187,from nothing,ordinary,lost,never grew past 1.93x its stake; closed in year 187 after 9 years,12.62,1,Horemheb 084,True,0.24
+89,House of Satiah 85e,trading house,trade,180,186,family money,middle,lost,never grew past 1.00x its stake; closed in year 186 after 7 years,9.36,1,Satiah 85e,True,-3.82
+90,House of Wahankh aea,trading house,trade,181,186,family money,rich,lost,never grew past 1.77x its stake; closed in year 186 after 6 years,16.18,1,Wahankh aea,True,3.49
+91,House of Sobekhotep 9aa,trading house,trade,182,186,family money,middle,lost,never grew past 1.16x its stake; closed in year 186 after 5 years,9.87,1,Sobekhotep 9aa,True,1.38
+92,House of Siptah c09,trading house,trade,183,187,family money,middle,lost,never grew past 1.10x its stake; closed in year 187 after 5 years,5.71,1,Siptah c09,True,-2.14
+93,House of Iufaa 4bb,trading house,trade,184,187,from nothing,ordinary,lost,never grew past 1.04x its stake; closed in year 187 after 4 years,20.27,1,Iufaa 4bb,True,-0.66
+94,House of Meritamun 496,workshop,craft,185,187,family money,middle,lost,never grew past 1.00x its stake; closed in year 187 after 3 years,6.41,1,Meritamun 496,True,3.23
+95,House of Nefertari 696,trading house,trade,186,189,family money,rich,lost,never grew past 1.00x its stake; closed in year 189 after 4 years,10.19,1,Nefertari 696,True,7.21
+96,House of Nakhtmin 4f7,trading house,trade,187,189,family money,middle,lost,never grew past 1.00x its stake; closed in year 189 after 3 years,7.28,1,Nakhtmin 4f7,True,-4.95
+97,House of Nakhtmin ba5,trading house,trade,188,189,family money,rich,lost,never grew past 1.00x its stake; closed in year 189 after 2 years,19.27,1,Nakhtmin ba5,False,-1.04
+98,House of Iufaa 1ad,trading house,trade,189,200,family money,middle,lost,never grew past 1.45x its stake; closed in year 200 after 12 years,15.79,1,Iufaa 1ad,True,-7.71
+99,House of Henutmire 192,trading house,trade,190,202,from nothing,ordinary,grew,peak capital 4.2x the founding stake; closed in year 202 after 13 years,64.83,1,Henutmire 192,True,1.32
+100,House of Isetnofret 677,workshop,craft,191,199,family money,middle,grew,peak capital 2.0x the founding stake; closed in year 199 after 9 years,10.91,1,Isetnofret 677,True,-1.43
+101,House of Baketaten 2ca,trading house,trade,192,202,family money,middle,grew,peak capital 3.4x the founding stake; closed in year 202 after 11 years,38.11,1,Baketaten 2ca,True,-0.85
+102,House of Ankhtifi 79d,trading house,trade,193,201,family money,middle,lost,never grew past 1.84x its stake; closed in year 201 after 9 years,20.9,1,Ankhtifi 79d,True,-7.83
+103,House of Satiah 636,trading house,trade,194,201,family money,rich,lost,never grew past 1.45x its stake; closed in year 201 after 8 years,13.95,1,Satiah 636,True,0.16
+104,House of Djehuty b68,trading house,trade,195,200,family money,rich,lost,never grew past 1.58x its stake; closed in year 200 after 6 years,47.27,2,Djehuty b68,True,5.07
+105,House of Intef a47,trading house,trade,196,240,family money,rich,surpassed itself,a later leader took capital to 147.6 against 43.9 under the first; closed in year 240 after 45 years,147.56,2,Intef a47,True,4.48
+106,House of Bintanath 1aa,trading house,trade,197,201,family money,rich,lost,never grew past 1.21x its stake; closed in year 201 after 5 years,15.09,2,Bakenrenef 0ad,True,-4.6
+107,House of Baketaten f0c,workshop,craft,198,201,from nothing,ordinary,lost,never grew past 1.00x its stake; closed in year 201 after 4 years,6.1,1,Baketaten f0c,True,2.31
+108,House of Ptahshepses 3b0,workshop,craft,199,202,family money,middle,lost,never grew past 1.00x its stake; closed in year 202 after 4 years,5.91,1,Ptahshepses 3b0,True,4.12
+109,House of Iufaa 03a,trading house,trade,200,201,from nothing,settler (no class at birth),lost,never grew past 1.00x its stake; closed in year 201 after 2 years,7.48,1,Iufaa 03a,False,1.16
+110,House of Khaemwaset 90f,workshop,craft,201,220,from nothing,settler (no class at birth),lost,never grew past 1.00x its stake; closed in year 220 after 20 years,5.8,2,Siptah 6b5,True,-1.23
+111,House of Pashed 9ef,trading house,trade,202,219,from nothing,settler (no class at birth),surpassed itself,a later leader took capital to 23.5 against 10.6 under the first; closed in year 219 after 18 years,23.53,2,Mentuhotep 0c6,True,-3.46
+112,House of Nakhtmin 7ea,trading house,trade,203,221,family money,rich,grew,peak capital 5.8x the founding stake; closed in year 221 after 19 years,41.78,1,Nakhtmin 7ea,True,-0.59
+113,House of Senusret 7cf,trading house,trade,204,220,family money,rich,grew,peak capital 9.0x the founding stake; closed in year 220 after 17 years,84.9,1,Senusret 7cf,True,3.25
+114,House of Sitamun d05,trading house,trade,205,219,family money,rich,grew,peak capital 3.1x the founding stake; closed in year 219 after 15 years,31.48,1,Sitamun d05,True,0.32
+115,House of Sarenput 0b1,workshop,craft,206,217,family money,rich,grew,peak capital 5.5x the founding stake; closed in year 217 after 12 years,38.85,2,Sarenput 0b1,True,2.25
+116,House of Nefertari d70,trading house,trade,207,218,family money,middle,surpassed itself,a later leader took capital to 60.6 against 22.8 under the first; closed in year 218 after 12 years,60.6,3,Horemheb 4e8,True,-1.75
+117,House of Sarenput 866,trading house,trade,208,221,family money,rich,surpassed itself,a later leader took capital to 50.4 against 34.1 under the first; closed in year 221 after 14 years,50.42,2,Neferhotep f03,True,0.77
+118,House of Neferu fc4,trading house,trade,209,220,from nothing,ordinary,grew,peak capital 3.1x the founding stake; closed in year 220 after 12 years,32.77,3,Wahankh 020,True,-1.6
+119,House of Ahhotep 6da,trading house,trade,210,220,family money,rich,grew,peak capital 2.4x the founding stake; closed in year 220 after 11 years,26.57,1,Ahhotep 6da,True,-1.93
+120,House of Wahankh 525,workshop,craft,211,220,family money,middle,lost,never grew past 1.92x its stake; closed in year 220 after 10 years,11.08,1,Wahankh 525,True,1.02
+121,House of Wahankh cd2,workshop,craft,212,220,family money,rich,lost,never grew past 1.70x its stake; closed in year 220 after 9 years,10.12,1,Wahankh cd2,True,4.82
+122,House of Nefertari 356,trading house,trade,213,218,family money,rich,lost,never grew past 1.18x its stake; closed in year 218 after 6 years,22.51,1,Nefertari 356,True,-2.52
+123,House of Sarenput cd0,trading house,trade,214,218,family money,rich,lost,never grew past 1.18x its stake; closed in year 218 after 5 years,9.4,1,Sarenput cd0,True,-3.08
+124,House of Intef 250,workshop,craft,215,219,family money,middle,lost,never grew past 1.11x its stake; closed in year 219 after 5 years,5.58,1,Intef 250,True,2.08
+125,House of Bakenrenef ef4,trading house,trade,216,220,family money,middle,lost,never grew past 1.08x its stake; closed in year 220 after 5 years,5.62,2,Bakenrenef ef4,True,-1.39
+126,House of Bintanath fa7,trading house,trade,217,219,from nothing,settler (no class at birth),lost,never grew past 1.05x its stake; closed in year 219 after 3 years,6.34,1,Bintanath fa7,True,1.17
+127,House of Isetnofret d8e,workshop,craft,218,220,family money,middle,lost,never grew past 1.00x its stake; closed in year 220 after 3 years,7.13,1,Isetnofret d8e,True,-7.63
+128,House of Ptahshepses ad2,workshop,craft,219,222,family money,rich,lost,never grew past 1.00x its stake; closed in year 222 after 4 years,5.07,2,Hori ce5,True,0.61
+129,House of Khenemetneferhedjet 4ff,trading house,trade,220,220,family money,rich,lost,never grew past 1.00x its stake; closed in year 220 after 1 years,12.27,2,Pashed 6a8,False,-5.85
+130,House of Nakhtmin 80e,trading house,trade,221,221,family money,rich,lost,never grew past 1.00x its stake; closed in year 221 after 1 years,11.48,1,Nakhtmin 80e,False,-5.22
+131,House of Nakhtmin 889,trading house,trade,222,238,family money,rich,lost,never grew past 1.81x its stake; closed in year 238 after 17 years,16.75,1,Nakhtmin 889,True,-11.8
+132,House of Khenemetneferhedjet 71c,trading house,trade,223,262,family money,middle,surpassed itself,a later leader took capital to 2067.5 against 1524.2 under the first; closed in year 262 after 40 years,2067.47,2,Khenemetneferhedjet 71c,True,-0.32
+133,House of Hori d84,trading house,trade,224,240,family money,middle,grew,peak capital 11.4x the founding stake; closed in year 240 after 17 years,155.9,1,Hori d84,True,-3.73
+134,House of Ptahshepses bdc,trading house,trade,225,241,family money,middle,grew,peak capital 10.1x the founding stake; closed in year 241 after 17 years,136.07,1,Ptahshepses bdc,True,-0.06
+135,House of Khaemwaset 877,service house,service,226,237,from nothing,settler (no class at birth),grew,peak capital 4.7x the founding stake; closed in year 237 after 12 years,57.91,1,Khaemwaset 877,True,0.0
+136,House of Ankhtifi 2eb,trading house,trade,227,239,family money,middle,grew,peak capital 5.3x the founding stake; closed in year 239 after 13 years,141.76,1,Ankhtifi 2eb,True,0.21
+137,House of Mentuhotep 3eb,workshop,craft,228,241,family money,middle,grew,peak capital 6.9x the founding stake; closed in year 241 after 14 years,23.67,1,Mentuhotep 3eb,True,1.57
+138,House of Henutmire d81,workshop,craft,229,241,family money,rich,grew,peak capital 5.0x the founding stake; closed in year 241 after 13 years,15.32,1,Henutmire d81,True,1.84
+139,House of Bintanath 579,trading house,trade,230,240,family money,rich,grew,peak capital 3.6x the founding stake; closed in year 240 after 11 years,11.66,1,Bintanath 579,True,7.24
+140,House of Nakhtmin 5cf,trading house,trade,231,239,family money,middle,grew,peak capital 3.1x the founding stake; closed in year 239 after 9 years,68.13,1,Nakhtmin 5cf,True,-0.04
+141,House of Sitamun 10f,trading house,trade,232,240,family money,middle,grew,peak capital 3.1x the founding stake; closed in year 240 after 9 years,18.48,1,Sitamun 10f,True,4.91
+142,House of Henutmire 3c4,trading house,trade,233,239,family money,rich,lost,never grew past 1.54x its stake; closed in year 239 after 7 years,21.93,1,Henutmire 3c4,True,-4.84
+143,House of Ahmose 94f,workshop,craft,234,238,family money,middle,lost,never grew past 1.29x its stake; closed in year 238 after 5 years,5.45,1,Ahmose 94f,True,-1.98
+144,House of Nakhtmin 34d,workshop,craft,235,239,from nothing,settler (no class at birth),lost,never grew past 1.12x its stake; closed in year 239 after 5 years,8.48,1,Nakhtmin 34d,True,0.84
+145,House of Nefertari 1dd,workshop,craft,236,240,from nothing,settler (no class at birth),lost,never grew past 1.02x its stake; closed in year 240 after 5 years,6.09,1,Nefertari 1dd,True,-4.46
+146,House of Khenemetneferhedjet dbb,workshop,craft,237,241,from nothing,settler (no class at birth),lost,never grew past 1.00x its stake; closed in year 241 after 5 years,3.9,1,Khenemetneferhedjet dbb,True,-2.79
+147,House of Tiye 816,trading house,trade,238,305,family money,rich,surpassed itself,a later leader took capital to 8093.6 against 3911.9 under the first; closed in year 305 after 68 years,8093.57,4,Tiye 816,True,3.11
+148,House of Isetnofret 9c2,trading house,trade,239,239,from nothing,ordinary,lost,never grew past 1.00x its stake; closed in year 239 after 1 years,14.92,1,Isetnofret 9c2,False,-0.75
+149,House of Pashed 330,workshop,craft,240,241,family money,middle,lost,never grew past 1.00x its stake; closed in year 241 after 2 years,5.33,1,Pashed 330,False,-2.01
+150,House of Henutmire f1b,trading house,trade,241,283,family money,rich,surpassed itself,a later leader took capital to 482.6 against 73.2 under the first; closed in year 283 after 43 years,482.64,2,Rahotep 13f,True,-3.54
+151,House of Bintanath 5f1,workshop,craft,242,284,family money,rich,surpassed itself,a later leader took capital to 488.7 against 162.6 under the first; closed in year 284 after 43 years,488.66,3,Bintanath 5f1,True,-0.52
+152,House of Meritamun ff4,trading house,trade,243,262,family money,middle,grew,peak capital 4.3x the founding stake; closed in year 262 after 20 years,71.92,2,Meritamun ff4,True,-2.27
+153,House of Bintanath ce5,service house,service,244,263,from nothing,settler (no class at birth),grew,peak capital 8.9x the founding stake; closed in year 263 after 20 years,89.69,1,Bintanath ce5,True,0.13
+154,House of Djehuty d9a,trading house,trade,245,262,from nothing,settler (no class at birth),surpassed itself,a later leader took capital to 71.6 against 51.8 under the first; closed in year 262 after 18 years,71.57,4,Sarenput dfe,True,-0.73
+155,House of Neferhotep 3c9,trading house,trade,246,262,from nothing,ordinary,surpassed itself,a later leader took capital to 156.2 against 48.1 under the first; closed in year 262 after 17 years,156.25,2,Neferhotep 3c9,True,7.73
+156,House of Neferu 74d,service house,service,247,262,from nothing,settler (no class at birth),grew,peak capital 4.4x the founding stake; closed in year 262 after 16 years,68.78,1,Neferu 74d,True,-0.16
+157,House of Mutnodjmet 585,trading house,trade,248,263,family money,middle,grew,peak capital 3.7x the founding stake; closed in year 263 after 16 years,54.49,1,Mutnodjmet 585,True,2.27
+158,House of Ahmose 700,trading house,trade,249,262,family money,middle,grew,peak capital 3.5x the founding stake; closed in year 262 after 14 years,59.16,1,Ahmose 700,True,0.6
+159,House of Bakenrenef d0e,trading house,trade,250,261,family money,rich,grew,peak capital 3.6x the founding stake; closed in year 261 after 12 years,106.07,1,Bakenrenef d0e,True,0.98
+160,House of Iufaa db0,trading house,trade,251,262,from nothing,settler (no class at birth),surpassed itself,a later leader took capital to 36.3 against 28.7 under the first; closed in year 262 after 12 years,36.35,2,Nakhtmin 5b5,True,-1.05
+161,House of Meritamun 7c3,trading house,trade,252,263,from nothing,settler (no class at birth),surpassed itself,a later leader took capital to 37.1 against 22.0 under the first; closed in year 263 after 12 years,37.1,3,Neferhotep 8f7,True,8.11
+162,House of Ahhotep b35,trading house,trade,253,263,family money,middle,lost,never grew past 1.95x its stake; closed in year 263 after 11 years,23.4,1,Ahhotep b35,True,2.71
+163,House of Bintanath b9f,trading house,trade,254,263,from nothing,settler (no class at birth),grew,peak capital 2.0x the founding stake; closed in year 263 after 10 years,30.66,1,Bintanath b9f,True,5.74
+164,House of Bintanath c51,trading house,trade,255,262,family money,rich,lost,never grew past 1.43x its stake; closed in year 262 after 8 years,2.71,2,Bintanath c51,True,8.26
+165,House of Sarenput 4f2,trading house,trade,256,261,from nothing,settler (no class at birth),lost,never grew past 1.51x its stake; closed in year 261 after 6 years,21.46,1,Sarenput 4f2,True,0.93
+166,House of Nakhtmin a5f,workshop,craft,257,262,family money,middle,lost,never grew past 1.38x its stake; closed in year 262 after 6 years,4.69,1,Nakhtmin a5f,True,-2.46
+167,House of Meritamun 718,workshop,craft,258,262,from nothing,settler (no class at birth),lost,never grew past 1.18x its stake; closed in year 262 after 5 years,4.16,1,Meritamun 718,True,2.67
+168,House of Hori 91d,workshop,craft,259,262,family money,middle,lost,never grew past 1.19x its stake; closed in year 262 after 4 years,6.84,1,Hori 91d,True,5.76
+169,House of Bakenrenef f23,workshop,craft,260,262,family money,rich,lost,never grew past 1.02x its stake; closed in year 262 after 3 years,6.6,1,Bakenrenef f23,True,-1.86
+170,House of Sobekhotep 35f,trading house,trade,261,262,family money,rich,lost,never grew past 1.00x its stake; closed in year 262 after 2 years,7.72,1,Sobekhotep 35f,False,-13.53
+171,House of Djehuty 150,trading house,trade,262,264,family money,rich,lost,never grew past 1.00x its stake; closed in year 264 after 3 years,7.58,1,Djehuty 150,True,-27.37
+172,House of Ahhotep a9e,trading house,trade,263,307,family money,middle,surpassed itself,a later leader took capital to 290.7 against 119.9 under the first; closed in year 307 after 45 years,290.67,2,Horemheb ae5,True,0.31
+173,House of Baketaten 56b,trading house,trade,264,284,family money,rich,grew,peak capital 5.5x the founding stake; closed in year 284 after 21 years,69.41,1,Baketaten 56b,True,-3.73
+174,House of Sobekhotep 6d5,trading house,trade,265,285,family money,middle,surpassed itself,a later leader took capital to 33.8 against 13.0 under the first; closed in year 285 after 21 years,33.84,2,Wahankh 95d,True,0.76
+175,House of Satiah d88,trading house,trade,266,284,from nothing,settler (no class at birth),grew,peak capital 6.1x the founding stake; closed in year 284 after 19 years,71.02,2,Satiah d88,True,-0.51
+176,House of Bintanath 3f1,trading house,trade,267,285,family money,rich,grew,peak capital 5.7x the founding stake; closed in year 285 after 19 years,72.11,1,Bintanath 3f1,True,0.85
+177,House of Pashed 739,trading house,trade,268,285,family money,middle,grew,peak capital 11.6x the founding stake; closed in year 285 after 18 years,197.68,1,Pashed 739,True,2.47
+178,House of Senusret 1ca,trading house,trade,269,284,family money,middle,grew,peak capital 12.6x the founding stake; closed in year 284 after 16 years,143.47,1,Senusret 1ca,True,4.08
+179,House of Nakhtmin 8e8,trading house,trade,270,283,from nothing,settler (no class at birth),grew,peak capital 6.3x the founding stake; closed in year 283 after 14 years,77.45,1,Nakhtmin 8e8,True,-0.66
+180,House of Bintanath a77,trading house,trade,271,283,family money,rich,surpassed itself,a later leader took capital to 57.9 against 40.1 under the first; closed in year 283 after 13 years,57.86,2,Hori 2fe,True,-1.15
+181,House of Khenemetneferhedjet be8,trading house,trade,272,284,from nothing,ordinary,grew,peak capital 4.4x the founding stake; closed in year 284 after 13 years,50.88,1,Khenemetneferhedjet be8,True,-5.49
+182,House of Neferu 5af,trading house,trade,273,284,family money,middle,surpassed itself,a later leader took capital to 33.0 against 15.5 under the first; closed in year 284 after 12 years,33.03,2,Sarenput f02,True,-0.08
+183,House of Horemheb 814,trading house,trade,274,284,from nothing,settler (no class at birth),grew,peak capital 3.2x the founding stake; closed in year 284 after 11 years,91.58,1,Horemheb 814,True,1.41
+184,House of Neferu f08,trading house,trade,275,284,family money,rich,grew,peak capital 2.5x the founding stake; closed in year 284 after 10 years,21.01,2,Neferu f08,True,1.71
+185,House of Ankhtifi 14f,trading house,trade,276,284,from nothing,settler (no class at birth),grew,peak capital 2.1x the founding stake; closed in year 284 after 9 years,26.16,1,Ankhtifi 14f,True,1.46
+186,House of Nebiryraw 2e2,workshop,craft,277,286,family money,middle,grew,peak capital 2.2x the founding stake; closed in year 286 after 10 years,4.41,1,Nebiryraw 2e2,True,0.52
+187,House of Neferhotep 1a2,trading house,trade,278,283,family money,rich,lost,never grew past 1.57x its stake; closed in year 283 after 6 years,3.18,1,Neferhotep 1a2,True,3.33
+188,House of Mutnodjmet 225,trading house,trade,279,285,family money,middle,lost,never grew past 1.65x its stake; closed in year 285 after 7 years,4.12,1,Mutnodjmet 225,True,5.42
+189,House of Sitamun 9da,workshop,craft,280,285,family money,middle,lost,never grew past 1.21x its stake; closed in year 285 after 6 years,4.81,1,Sitamun 9da,True,1.36
+190,House of Siptah 35f,workshop,craft,281,284,from nothing,ordinary,lost,never grew past 1.00x its stake; closed in year 284 after 4 years,6.55,1,Siptah 35f,True,5.21
+191,House of Intef c46,workshop,craft,282,284,family money,rich,lost,never grew past 1.04x its stake; closed in year 284 after 3 years,5.39,1,Intef c46,True,-0.78
+192,House of Djehuty 182,trading house,trade,283,285,from nothing,settler (no class at birth),lost,never grew past 1.00x its stake; closed in year 285 after 3 years,15.11,1,Djehuty 182,True,-0.74
+193,House of Rahotep 1ae,trading house,trade,284,284,family money,middle,lost,never grew past 1.00x its stake; closed in year 284 after 1 years,9.53,1,Rahotep 1ae,False,-15.21
+194,House of Siptah 3a0,trading house,trade,285,306,from nothing,ordinary,lost,never grew past 1.00x its stake; closed in year 306 after 22 years,16.05,3,Siptah 694,True,-6.36
+195,House of Horemheb c0c,trading house,trade,286,305,family money,rich,grew,peak capital 3.3x the founding stake; closed in year 305 after 20 years,37.37,2,Horemheb c0c,True,-1.75
+196,House of Sarenput 23f,trading house,trade,287,306,family money,rich,lost,never grew past 1.75x its stake; closed in year 306 after 20 years,28.25,1,Sarenput 23f,True,-0.15
+197,House of Nebiryraw b55,trading house,trade,288,306,from nothing,settler (no class at birth),surpassed itself,a later leader took capital to 52.7 against 20.0 under the first; closed in year 306 after 19 years,52.67,2,Nebiryraw b55,True,6.94
+198,House of Horemheb c08,trading house,trade,289,306,from nothing,ordinary,lost,never grew past 1.26x its stake; closed in year 306 after 18 years,21.0,1,Horemheb c08,True,-0.96
+199,House of Sarenput eaa,trading house,trade,290,305,family money,middle,surpassed itself,a later leader took capital to 49.2 against 30.9 under the first; closed in year 305 after 16 years,49.25,2,Sarenput eaa,True,6.94
+200,House of Siptah a1a,trading house,trade,291,307,family money,middle,grew,peak capital 2.2x the founding stake; closed in year 307 after 17 years,37.16,1,Siptah a1a,True,2.16
+201,House of Nakhtmin cae,trading house,trade,292,327,family money,rich,grew,peak capital 225.7x the founding stake; closed in year 327 after 36 years,3280.88,2,Nebiryraw bd5,True,5.89
+202,House of Nefertari 33a,trading house,trade,293,305,family money,middle,lost,never grew past 1.48x its stake; closed in year 305 after 13 years,34.54,1,Nefertari 33a,True,0.27
+203,House of Senusret e06,service house,service,294,306,from nothing,settler (no class at birth),lost,never grew past 1.52x its stake; closed in year 306 after 13 years,16.32,2,Senusret e06,True,0.0
+204,House of Neferhotep 637,workshop,craft,295,306,from nothing,ordinary,grew,peak capital 2.9x the founding stake; closed in year 306 after 12 years,11.51,1,Neferhotep 637,True,-1.09
+205,House of Nakhtmin 99c,trading house,trade,296,305,family money,middle,grew,peak capital 2.1x the founding stake; closed in year 305 after 10 years,17.77,1,Nakhtmin 99c,True,1.54
+206,House of Mentuhotep c2e,workshop,craft,297,306,family money,middle,lost,never grew past 1.95x its stake; closed in year 306 after 10 years,10.54,1,Mentuhotep c2e,True,1.9
+207,House of Nefertari 1d5,trading house,trade,298,305,family money,middle,lost,never grew past 1.61x its stake; closed in year 305 after 8 years,29.53,1,Nefertari 1d5,True,1.19
+208,House of Ptahshepses 23f,trading house,trade,299,327,family money,middle,grew,peak capital 45.8x the founding stake; closed in year 327 after 29 years,1429.15,2,Ptahshepses 23f,True,-0.74
+209,House of Djehuty 69e,trading house,trade,300,306,from nothing,settler (no class at birth),lost,never grew past 1.46x its stake; closed in year 306 after 7 years,86.63,1,Djehuty 69e,True,5.18
+210,House of Hori a95,trading house,trade,301,307,family money,middle,lost,never grew past 1.18x its stake; closed in year 307 after 7 years,8.64,1,Hori a95,True,8.02
+211,House of Ahhotep cfe,trading house,trade,302,304,family money,middle,lost,never grew past 1.00x its stake; closed in year 304 after 3 years,31.88,1,Ahhotep cfe,True,2.33
+212,House of Baketaten 2dd,workshop,craft,303,305,family money,middle,lost,never grew past 1.00x its stake; closed in year 305 after 3 years,6.14,1,Baketaten 2dd,True,-1.97
+213,House of Ahmose e82,trading house,trade,304,305,family money,middle,lost,never grew past 1.00x its stake; closed in year 305 after 2 years,23.14,1,Ahmose e82,False,-2.62
+214,House of Hori aaa,trading house,trade,305,306,family money,rich,lost,never grew past 1.00x its stake; closed in year 306 after 2 years,13.42,1,Hori aaa,False,-29.23
+215,House of Bakenrenef d0d,trading house,trade,306,307,family money,middle,lost,never grew past 1.00x its stake; closed in year 307 after 2 years,7.7,1,Bakenrenef d0d,False,-25.12
+216,House of Siptah 23f,trading house,trade,307,325,family money,middle,grew,peak capital 30.0x the founding stake; closed in year 325 after 19 years,578.14,1,Siptah 23f,True,-6.35
+217,House of Pashed 617,trading house,trade,308,368,family money,rich,surpassed itself,a later leader took capital to 7929.1 against 5851.5 under the first; closed in year 368 after 61 years,7929.09,2,Pashed 617,True,7.36
+218,House of Mentuhotep 256,trading house,trade,309,324,family money,middle,lost,never grew past 1.18x its stake; closed in year 324 after 16 years,12.25,1,Mentuhotep 256,True,-12.26
+219,House of Sarenput 8c1,trading house,trade,310,325,family money,rich,grew,peak capital 7.9x the founding stake; closed in year 325 after 16 years,107.68,1,Sarenput 8c1,True,-0.88
+220,House of Neferu 77b,trading house,trade,311,325,family money,rich,surpassed itself,a later leader took capital to 208.5 against 62.2 under the first; closed in year 325 after 15 years,208.5,2,Neferu 77b,True,9.07
+221,House of Mutnodjmet d08,workshop,craft,312,325,from nothing,settler (no class at birth),surpassed itself,a later leader took capital to 197.0 against 76.3 under the first; closed in year 325 after 14 years,196.98,3,Mutnodjmet d08,True,0.0
+222,House of Horemheb 563,trading house,trade,313,327,family money,middle,grew,peak capital 6.8x the founding stake; closed in year 327 after 15 years,78.38,1,Horemheb 563,True,0.2
+223,House of Neferu a39,trading house,trade,314,325,family money,rich,grew,peak capital 10.2x the founding stake; closed in year 325 after 12 years,176.87,1,Neferu a39,True,-1.03
+224,House of Nefertari 948,trading house,trade,315,326,family money,rich,grew,peak capital 2.8x the founding stake; closed in year 326 after 12 years,29.47,1,Nefertari 948,True,-1.44
+225,House of Meritamun 66a,trading house,trade,316,326,from nothing,ordinary,grew,peak capital 3.3x the founding stake; closed in year 326 after 11 years,249.23,1,Meritamun 66a,True,5.26
+226,House of Sarenput af1,trading house,trade,317,325,family money,middle,grew,peak capital 3.0x the founding stake; closed in year 325 after 9 years,46.98,2,Sarenput af1,True,7.29
+227,House of Neferu 439,trading house,trade,318,327,from nothing,settler (no class at birth),grew,peak capital 2.3x the founding stake; closed in year 327 after 10 years,40.15,2,Neferu 439,True,1.79
+228,House of Henutmire 7a6,workshop,craft,319,327,family money,middle,grew,peak capital 2.1x the founding stake; closed in year 327 after 9 years,14.28,1,Henutmire 7a6,True,1.29
+229,House of Rahotep 335,trading house,trade,320,326,from nothing,settler (no class at birth),lost,never grew past 1.12x its stake; closed in year 326 after 7 years,66.14,2,Amenemhat d30,True,-6.09
+230,House of Ankhtifi 885,trading house,trade,321,326,family money,middle,lost,never grew past 1.43x its stake; closed in year 326 after 6 years,13.4,1,Ankhtifi 885,True,2.45
+231,House of Pashed 220,trading house,trade,322,326,from nothing,settler (no class at birth),lost,never grew past 1.19x its stake; closed in year 326 after 5 years,141.85,1,Pashed 220,True,-2.23
+232,House of Neferhotep 0a6,trading house,trade,323,348,from nothing,ordinary,grew,peak capital 17.6x the founding stake; closed in year 348 after 26 years,198.88,2,Neferhotep 0a6,True,0.79
+233,House of Amenemhat 2bf,trading house,trade,324,325,family money,rich,lost,never grew past 1.00x its stake; closed in year 325 after 2 years,8.05,1,Amenemhat 2bf,False,-8.32
+234,House of Khaemwaset 9c4,trading house,trade,325,326,from nothing,settler (no class at birth),lost,never grew past 1.00x its stake; closed in year 326 after 2 years,8.96,1,Khaemwaset 9c4,False,-12.49
+235,House of Neferu 9a0,trading house,trade,326,348,family money,rich,surpassed itself,a later leader took capital to 29.8 against 9.5 under the first; closed in year 348 after 23 years,29.75,2,Nebiryraw 337,True,3.61
+236,House of Amenemhat eab,trading house,trade,327,350,family money,rich,surpassed itself,a later leader took capital to 721.1 against 247.7 under the first; closed in year 350 after 24 years,721.06,2,Mentuhotep d12,True,2.03
+237,House of Henutmire 804,trading house,trade,328,347,family money,middle,surpassed itself,a later leader took capital to 110.5 against 49.7 under the first; closed in year 347 after 20 years,110.47,3,Henutmire 804,True,-6.39
+238,House of Pashed 685,trading house,trade,329,348,family money,middle,surpassed itself,a later leader took capital to 2919.8 against 1964.1 under the first; closed in year 348 after 20 years,2919.75,3,Pashed 685,True,0.64
+239,House of Ahhotep e0b,trading house,trade,330,348,family money,middle,grew,peak capital 38.0x the founding stake; closed in year 348 after 19 years,392.26,1,Ahhotep e0b,True,2.86
+240,House of Ahmose d6d,workshop,craft,331,347,from nothing,settler (no class at birth),grew,peak capital 11.8x the founding stake; closed in year 347 after 17 years,191.55,1,Ahmose d6d,True,-0.68
+241,House of Intef a03,service house,service,332,349,from nothing,settler (no class at birth),grew,peak capital 47.7x the founding stake; closed in year 349 after 18 years,558.9,1,Intef a03,True,0.0
+242,House of Amenemhat 0cd,trading house,trade,333,347,family money,middle,grew,peak capital 11.7x the founding stake; closed in year 347 after 15 years,154.33,3,Amenemhat 0cd,True,-3.08
+243,House of Isetnofret 670,trading house,trade,334,348,from nothing,poor,grew,peak capital 5.4x the founding stake; closed in year 348 after 15 years,123.83,1,Isetnofret 670,True,-6.31
+244,House of Ahhotep 5a1,trading house,trade,335,347,family money,middle,grew,peak capital 2.6x the founding stake; closed in year 347 after 13 years,22.92,2,Ahhotep 5a1,True,2.07
+245,House of Sitamun 891,trading house,trade,336,348,family money,rich,surpassed itself,a later leader took capital to 51.6 against 22.9 under the first; closed in year 348 after 13 years,51.64,2,Ahmose 80f,True,0.4
+246,House of Henutmire c39,trading house,trade,337,347,family money,middle,surpassed itself,a later leader took capital to 47.9 against 29.7 under the first; closed in year 347 after 11 years,47.87,3,Neferhotep 384,True,-1.87
+247,House of Khenemetneferhedjet 167,trading house,trade,338,349,from nothing,settler (no class at birth),grew,peak capital 5.3x the founding stake; closed in year 349 after 12 years,12.06,1,Khenemetneferhedjet 167,True,0.87
+248,House of Ankhtifi b11,trading house,trade,339,349,family money,middle,grew,peak capital 2.6x the founding stake; closed in year 349 after 11 years,26.99,1,Ankhtifi b11,True,3.22
+249,House of Khenemetneferhedjet 117,trading house,trade,340,349,family money,rich,grew,peak capital 4.3x the founding stake; closed in year 349 after 10 years,8.18,1,Khenemetneferhedjet 117,True,5.52
+250,House of Bintanath 3fe,trading house,trade,341,349,family money,rich,lost,never grew past 1.85x its stake; closed in year 349 after 9 years,14.83,1,Bintanath 3fe,True,1.95
+251,House of Sobekhotep 309,trading house,trade,342,349,family money,rich,lost,never grew past 1.67x its stake; closed in year 349 after 8 years,4.47,1,Sobekhotep 309,True,2.06
+252,House of Djehuty 8fa,workshop,craft,343,347,family money,middle,lost,never grew past 1.40x its stake; closed in year 347 after 5 years,8.64,1,Djehuty 8fa,True,0.16
+253,House of Henutmire 8c4,trading house,trade,344,348,family money,middle,lost,never grew past 1.21x its stake; closed in year 348 after 5 years,4.08,1,Henutmire 8c4,True,4.8
+254,House of Tiye 96b,trading house,trade,345,349,family money,middle,lost,never grew past 1.09x its stake; closed in year 349 after 5 years,5.43,1,Tiye 96b,True,12.1
+255,House of Khenemetneferhedjet 0d2,workshop,craft,346,348,family money,middle,lost,never grew past 1.12x its stake; closed in year 348 after 3 years,5.75,1,Khenemetneferhedjet 0d2,True,3.62
+256,House of Meritamun 372,trading house,trade,347,350,family money,rich,lost,never grew past 1.00x its stake; closed in year 350 after 4 years,9.91,1,Meritamun 372,True,-11.11
+257,House of Meritamun bbd,trading house,trade,348,350,family money,middle,lost,never grew past 1.00x its stake; closed in year 350 after 3 years,14.68,1,Meritamun bbd,True,-24.33
+258,House of Isetnofret d04,trading house,trade,349,366,from nothing,ordinary,grew,peak capital 2.3x the founding stake; closed in year 366 after 18 years,27.44,1,Isetnofret d04,True,-1.89
+259,House of Tiye 208,trading house,trade,350,365,family money,rich,grew,peak capital 2.5x the founding stake; closed in year 365 after 16 years,24.48,1,Tiye 208,True,-8.21
+260,House of Khaemwaset 6ea,trading house,trade,351,366,from nothing,settler (no class at birth),grew,peak capital 14.8x the founding stake; closed in year 366 after 16 years,171.05,1,Khaemwaset 6ea,True,3.3
+261,House of Henutmire 1fc,trading house,trade,352,364,family money,middle,grew,peak capital 6.2x the founding stake; closed in year 364 after 13 years,57.04,1,Henutmire 1fc,True,-1.7
+262,House of Amenemhat ba9,trading house,trade,353,366,family money,middle,surpassed itself,a later leader took capital to 60.6 against 24.9 under the first; closed in year 366 after 14 years,60.64,2,Amenemhat ba9,True,5.33
+263,House of Isetnofret c1b,trading house,trade,354,366,family money,middle,surpassed itself,a later leader took capital to 198.3 against 24.6 under the first; closed in year 366 after 13 years,198.32,3,Ankhtifi 797,True,0.77
+264,House of Djehuty e6d,trading house,trade,355,367,family money,middle,grew,peak capital 5.1x the founding stake; closed in year 367 after 13 years,81.81,1,Djehuty e6d,True,0.21
+265,House of Meritamun 8a9,trading house,trade,356,366,family money,middle,lost,never grew past 1.79x its stake; closed in year 366 after 11 years,20.98,1,Meritamun 8a9,True,-0.59
+266,House of Nefertari 219,service house,service,357,366,from nothing,settler (no class at birth),grew,peak capital 4.0x the founding stake; closed in year 366 after 10 years,57.19,1,Nefertari 219,True,0.0
+267,House of Amenemhat d9e,trading house,trade,358,366,family money,middle,grew,peak capital 2.7x the founding stake; closed in year 366 after 9 years,44.6,1,Amenemhat d9e,True,-2.35
+268,House of Sitamun cac,trading house,trade,359,365,family money,rich,lost,never grew past 1.99x its stake; closed in year 365 after 7 years,67.95,1,Sitamun cac,True,3.39
+269,House of Ankhtifi c86,trading house,trade,360,367,family money,middle,lost,never grew past 1.52x its stake; closed in year 367 after 8 years,66.7,1,Ankhtifi c86,True,-1.3
+270,House of Mutnodjmet 399,trading house,trade,361,367,family money,rich,lost,never grew past 1.28x its stake; closed in year 367 after 7 years,2.76,1,Mutnodjmet 399,True,7.43
+271,House of Ankhtifi c85,trading house,trade,362,367,family money,rich,lost,never grew past 1.13x its stake; closed in year 367 after 6 years,7.1,1,Ankhtifi c85,True,-5.38
+272,House of Iufaa 923,workshop,craft,363,367,family money,rich,lost,never grew past 1.13x its stake; closed in year 367 after 5 years,3.52,1,Iufaa 923,True,4.58
+273,House of Sitamun 9c3,trading house,trade,364,364,family money,middle,lost,never grew past 1.00x its stake; closed in year 364 after 1 years,32.86,1,Sitamun 9c3,False,-1.65
+274,House of Khaemwaset 942,workshop,craft,365,367,family money,middle,lost,never grew past 1.00x its stake; closed in year 367 after 3 years,7.1,2,Khaemwaset 942,False,-7.77
+275,House of Wahankh 3a4,trading house,trade,366,367,family money,middle,lost,never grew past 1.00x its stake; closed in year 367 after 2 years,13.96,1,Wahankh 3a4,False,-6.91
+276,House of Henutmire 1ca,trading house,trade,367,384,from nothing,settler (no class at birth),lost,never grew past 1.00x its stake; closed in year 384 after 18 years,32.06,2,Wahankh 249,True,-1.04
+277,House of Henutmire b5e,workshop,craft,368,384,family money,rich,surpassed itself,a later leader took capital to 43.4 against 15.9 under the first; closed in year 384 after 17 years,43.38,2,Ahmose 7b8,True,0.0
+278,House of Intef af7,trading house,trade,369,385,family money,rich,grew,peak capital 3.6x the founding stake; closed in year 385 after 17 years,53.24,2,Intef af7,True,-1.43
+279,House of Sitamun 6a7,trading house,trade,370,383,family money,rich,grew,peak capital 17.5x the founding stake; closed in year 383 after 14 years,162.67,1,Sitamun 6a7,True,1.46
+280,House of Baketaten fe1,trading house,trade,371,383,family money,rich,grew,peak capital 12.6x the founding stake; closed in year 383 after 13 years,137.82,1,Baketaten fe1,True,-0.49
+281,House of Meritamun 49c,trading house,trade,372,384,family money,rich,grew,peak capital 7.3x the founding stake; closed in year 384 after 13 years,61.88,1,Meritamun 49c,True,-2.66
+282,House of Mutnodjmet 721,trading house,trade,373,384,family money,middle,grew,peak capital 10.5x the founding stake; closed in year 384 after 12 years,185.26,1,Mutnodjmet 721,True,8.79
+283,House of Isetnofret 6e6,trading house,trade,374,384,family money,middle,grew,peak capital 3.8x the founding stake; closed in year 384 after 11 years,69.99,1,Isetnofret 6e6,True,-4.35
+284,House of Siptah 98f,trading house,trade,375,382,from nothing,settler (no class at birth),grew,peak capital 4.4x the founding stake; closed in year 382 after 8 years,76.65,1,Siptah 98f,True,-2.44
+285,House of Neferhotep 7b0,trading house,trade,376,384,family money,rich,grew,peak capital 3.1x the founding stake; closed in year 384 after 9 years,72.67,1,Neferhotep 7b0,True,1.0
+286,House of Khaemwaset c9f,trading house,trade,377,385,family money,rich,grew,peak capital 2.3x the founding stake; closed in year 385 after 9 years,39.95,1,Khaemwaset c9f,True,-6.18
+287,House of Sitamun 678,trading house,trade,378,386,family money,rich,grew,peak capital 2.4x the founding stake; closed in year 386 after 9 years,39.48,1,Sitamun 678,True,3.27
+288,House of Meritamun 92d,trading house,trade,379,384,family money,middle,grew,peak capital 2.1x the founding stake; closed in year 384 after 6 years,8.63,1,Meritamun 92d,True,2.7
+289,House of Mutnodjmet 72e,trading house,trade,380,382,family money,middle,lost,never grew past 1.23x its stake; closed in year 382 after 3 years,15.54,1,Mutnodjmet 72e,True,2.49
+290,House of Sarenput e3d,trading house,trade,381,382,family money,middle,lost,never grew past 1.06x its stake; closed in year 382 after 2 years,28.9,1,Sarenput e3d,False,-1.88
+291,House of Henutmire c7c,trading house,trade,382,385,family money,rich,lost,never grew past 1.06x its stake; closed in year 385 after 4 years,7.1,1,Henutmire c7c,True,8.74
+292,House of Meritamun 1d8,trading house,trade,383,385,family money,rich,lost,never grew past 1.00x its stake; closed in year 385 after 3 years,17.61,2,Meritamun 1d8,False,-4.44
+293,House of Meritamun e5b,service house,service,384,385,from nothing,settler (no class at birth),lost,never grew past 1.00x its stake; closed in year 385 after 2 years,14.33,2,Meritamun e5b,False,0.0
+294,House of Sobekhotep ed9,trading house,trade,385,386,family money,middle,lost,never grew past 1.00x its stake; closed in year 386 after 2 years,22.97,1,Sobekhotep ed9,False,-0.6
+295,House of Rahotep d64,trading house,trade,386,404,from nothing,ordinary,grew,peak capital 56.9x the founding stake; closed in year 404 after 19 years,957.95,1,Rahotep d64,True,1.6
+296,House of Henutmire a9a,trading house,trade,387,404,family money,rich,grew,peak capital 21.4x the founding stake; closed in year 404 after 18 years,175.71,1,Henutmire a9a,True,-4.22
+297,House of Meritamun a0d,trading house,trade,388,406,family money,middle,grew,peak capital 62.7x the founding stake; closed in year 406 after 19 years,1048.07,1,Meritamun a0d,True,-2.58
+298,House of Rahotep 53b,trading house,trade,389,403,from nothing,settler (no class at birth),grew,peak capital 3.1x the founding stake; closed in year 403 after 15 years,30.2,1,Rahotep 53b,True,-5.14
+299,House of Sobekhotep dd5,trading house,trade,390,403,family money,rich,grew,peak capital 126.2x the founding stake; closed in year 403 after 14 years,1826.02,1,Sobekhotep dd5,True,9.64
+300,House of Sobekhotep 201,trading house,trade,391,405,family money,middle,grew,peak capital 26.9x the founding stake; closed in year 405 after 15 years,626.15,2,Sobekhotep 201,True,2.06
+301,House of Nefertari 916,trading house,trade,392,404,family money,middle,grew,peak capital 11.0x the founding stake; closed in year 404 after 13 years,191.93,1,Nefertari 916,True,-6.73
+302,House of Ahmose f2b,trading house,trade,393,406,family money,rich,grew,peak capital 14.8x the founding stake; closed in year 406 after 14 years,879.43,1,Ahmose f2b,True,7.19
+303,House of Satiah 5c0,trading house,trade,394,430,family money,rich,grew,peak capital 9.4x the founding stake; closed in year 430 after 37 years,92.45,2,Satiah 5c0,True,7.53
+304,House of Sitamun 5d3,trading house,trade,395,406,from nothing,settler (no class at birth),grew,peak capital 5.5x the founding stake; closed in year 406 after 12 years,78.82,1,Sitamun 5d3,True,-1.47
+305,House of Nefertari 1e6,trading house,trade,396,402,family money,middle,grew,peak capital 5.0x the founding stake; closed in year 402 after 7 years,92.67,2,Nefertari 1e6,True,2.05
+306,House of Senusret d0e,trading house,trade,397,405,family money,rich,grew,peak capital 2.7x the founding stake; closed in year 405 after 9 years,33.94,1,Senusret d0e,True,-6.62
+307,House of Wahankh b98,trading house,trade,398,404,family money,middle,lost,never grew past 1.78x its stake; closed in year 404 after 7 years,29.37,1,Wahankh b98,True,0.87
+308,House of Senusret 7d4,trading house,trade,399,403,family money,middle,lost,never grew past 1.62x its stake; closed in year 403 after 5 years,21.07,2,Senusret 7d4,True,3.18
+309,House of Intef 965,trading house,trade,400,404,family money,rich,lost,never grew past 1.13x its stake; closed in year 404 after 5 years,15.26,1,Intef 965,True,-5.95
+310,House of Intef 223,workshop,craft,401,402,from nothing,settler (no class at birth),lost,never grew past 1.03x its stake; closed in year 402 after 2 years,9.07,1,Intef 223,False,0.0
+311,House of Neferu 28d,trading house,trade,402,405,family money,rich,lost,never grew past 1.00x its stake; closed in year 405 after 4 years,60.25,1,Neferu 28d,True,5.64
+312,House of Mutnodjmet d3f,trading house,trade,403,428,family money,rich,lost,never grew past 1.00x its stake; closed in year 428 after 26 years,13.07,3,Ankhtifi f5e,True,0.94
+313,House of Sobekhotep 43b,trading house,trade,404,405,family money,middle,lost,never grew past 1.00x its stake; closed in year 405 after 2 years,11.62,1,Sobekhotep 43b,False,-6.56
+314,House of Nefertari d66,trading house,trade,405,428,family money,rich,grew,peak capital 12.6x the founding stake; closed in year 428 after 24 years,162.6,1,Nefertari d66,True,-2.78
+315,House of Baketaten 8d8,trading house,trade,406,430,family money,rich,surpassed itself,a later leader took capital to 182.4 against 58.9 under the first; closed in year 430 after 25 years,182.36,4,Senusret 072,True,3.45
+316,House of Iufaa 43e,trading house,trade,407,428,family money,rich,grew,peak capital 6.8x the founding stake; closed in year 428 after 22 years,93.48,1,Iufaa 43e,True,-2.64
+317,House of Satiah f26,trading house,trade,408,429,from nothing,ordinary,grew,peak capital 55.6x the founding stake; closed in year 429 after 22 years,1369.42,2,Satiah f26,True,0.9
+318,House of Horemheb 818,trading house,trade,409,428,family money,rich,grew,peak capital 27.4x the founding stake; closed in year 428 after 20 years,455.94,1,Horemheb 818,True,4.74
+319,House of Bintanath 0fd,trading house,trade,410,430,family money,rich,grew,peak capital 25.8x the founding stake; closed in year 430 after 21 years,335.6,1,Bintanath 0fd,True,1.94
+320,House of Ankhtifi af2,trading house,trade,411,428,family money,middle,grew,peak capital 16.3x the founding stake; closed in year 428 after 18 years,562.25,1,Ankhtifi af2,True,-5.45
+321,House of Tiye 03d,trading house,trade,412,430,family money,rich,grew,peak capital 13.7x the founding stake; closed in year 430 after 19 years,792.26,1,Tiye 03d,True,-1.85
+322,House of Khenemetneferhedjet 240,trading house,trade,413,427,family money,middle,grew,peak capital 5.2x the founding stake; closed in year 427 after 15 years,80.84,1,Khenemetneferhedjet 240,True,-3.86
+323,House of Amenemhat 635,trading house,trade,414,427,family money,middle,grew,peak capital 3.7x the founding stake; closed in year 427 after 14 years,32.33,1,Amenemhat 635,True,-7.06
+324,House of Khenemetneferhedjet ab3,trading house,trade,415,448,from nothing,settler (no class at birth),surpassed itself,a later leader took capital to 9445.4 against 251.0 under the first; closed in year 448 after 34 years,9445.44,3,Khenemetneferhedjet ab3,True,8.08
+325,House of Horemheb c30,trading house,trade,416,429,family money,middle,grew,peak capital 3.8x the founding stake; closed in year 429 after 14 years,68.09,1,Horemheb c30,True,-3.69
+326,House of Nefertari fcf,trading house,trade,417,429,family money,middle,surpassed itself,a later leader took capital to 98.7 against 30.0 under the first; closed in year 429 after 13 years,98.69,2,Senusret fff,True,0.93
+327,House of Neferu 1f5,workshop,craft,418,429,from nothing,settler (no class at birth),grew,peak capital 2.4x the founding stake; closed in year 429 after 12 years,194.94,2,Neferu 1f5,True,0.0
+328,House of Sarenput 18d,service house,service,419,428,from nothing,settler (no class at birth),lost,never grew past 1.72x its stake; closed in year 428 after 10 years,30.42,1,Sarenput 18d,True,0.0
+329,House of Bintanath 8d9,trading house,trade,420,427,from nothing,settler (no class at birth),lost,never grew past 1.46x its stake; closed in year 427 after 8 years,82.2,2,Khaemwaset 414,True,2.03
+330,House of Sarenput 0a9,trading house,trade,421,428,family money,middle,lost,never grew past 1.53x its stake; closed in year 428 after 8 years,31.44,1,Sarenput 0a9,True,3.31
+331,House of Nefertari 6ee,trading house,trade,422,428,family money,middle,lost,never grew past 1.05x its stake; closed in year 428 after 7 years,9.58,2,Djehuty 821,True,0.49
+332,House of Satiah 362,trading house,trade,423,428,family money,middle,lost,never grew past 1.04x its stake; closed in year 428 after 6 years,10.96,2,Satiah 362,True,-3.74
+333,House of Khenemetneferhedjet d10,trading house,trade,424,448,family money,middle,grew,peak capital 16.2x the founding stake; closed in year 448 after 25 years,186.19,1,Khenemetneferhedjet d10,True,5.51
+334,House of Neferu 2e7,trading house,trade,425,427,from nothing,settler (no class at birth),lost,never grew past 1.00x its stake; closed in year 427 after 3 years,7.19,1,Neferu 2e7,True,-7.31
+335,House of Horemheb 864,trading house,trade,426,426,family money,middle,lost,never grew past 1.00x its stake; closed in year 426 after 1 years,15.09,1,Horemheb 864,False,-3.46
+336,House of Horemheb 307,trading house,trade,427,429,family money,middle,lost,never grew past 1.00x its stake; closed in year 429 after 3 years,12.28,1,Horemheb 307,True,-9.3
+337,House of Intef aed,trading house,trade,428,430,from nothing,settler (no class at birth),lost,never grew past 1.00x its stake; closed in year 430 after 3 years,44.18,1,Intef aed,True,-5.82
+338,House of Tiye 864,trading house,trade,429,430,family money,middle,lost,never grew past 1.00x its stake; closed in year 430 after 2 years,10.9,1,Tiye 864,False,-3.16
+339,House of Bintanath f54,trading house,trade,430,448,family money,middle,grew,peak capital 66.2x the founding stake; closed in year 448 after 19 years,762.17,1,Bintanath f54,True,10.83
+340,House of Baketaten 24c,trading house,trade,431,448,family money,middle,grew,peak capital 4.6x the founding stake; closed in year 448 after 18 years,60.62,1,Baketaten 24c,True,-7.26
+341,House of Henutmire 051,trading house,trade,432,447,family money,middle,grew,peak capital 12.0x the founding stake; closed in year 447 after 16 years,327.51,1,Henutmire 051,True,-2.79
+342,House of Tiye 0f3,trading house,trade,433,449,family money,middle,grew,peak capital 11.5x the founding stake; closed in year 449 after 17 years,129.06,1,Tiye 0f3,True,0.28
+343,House of Mutnodjmet 2ed,trading house,trade,434,450,family money,rich,grew,peak capital 34.8x the founding stake; closed in year 450 after 17 years,739.4,1,Mutnodjmet 2ed,True,-1.3
+344,House of Baketaten 811,trading house,trade,435,449,family money,middle,grew,peak capital 11.6x the founding stake; closed in year 449 after 15 years,114.79,1,Baketaten 811,True,1.41
+345,House of Sitamun e5c,trading house,trade,436,447,family money,middle,surpassed itself,a later leader took capital to 177.7 against 136.6 under the first; closed in year 447 after 12 years,177.74,2,Hori dcd,True,-4.03
+346,House of Nefertari 70d,trading house,trade,437,449,family money,middle,grew,peak capital 16.4x the founding stake; closed in year 449 after 13 years,814.55,1,Nefertari 70d,True,-3.38
+347,House of Mutnodjmet b71,trading house,trade,438,448,from nothing,settler (no class at birth),grew,peak capital 5.3x the founding stake; closed in year 448 after 11 years,102.36,1,Mutnodjmet b71,True,-1.14
+348,House of Henutmire fc5,trading house,trade,439,449,family money,middle,grew,peak capital 6.8x the founding stake; closed in year 449 after 11 years,50.88,1,Henutmire fc5,True,3.23
+349,House of Sarenput 6e0,trading house,trade,440,447,family money,middle,grew,peak capital 6.0x the founding stake; closed in year 447 after 8 years,379.8,2,Sarenput 6e0,True,8.57
+350,House of Pashed 1c0,trading house,trade,441,469,family money,rich,surpassed itself,a later leader took capital to 1622.5 against 43.2 under the first; closed in year 469 after 29 years,1622.47,4,Pashed 1c0,True,13.4
+351,House of Wahankh 0c8,trading house,trade,442,449,family money,middle,lost,never grew past 1.86x its stake; closed in year 449 after 8 years,42.05,2,Wahankh 0c8,True,-12.27
+352,House of Bintanath d82,trading house,trade,443,507,from nothing,settler (no class at birth),surpassed itself,a later leader took capital to 17213.1 against 124.4 under the first; closed in year 507 after 65 years,17213.11,4,Intef 1fb,True,4.97
+353,House of Ptahshepses a37,trading house,trade,444,446,from nothing,ordinary,lost,never grew past 1.00x its stake; closed in year 446 after 3 years,12.79,1,Ptahshepses a37,True,-7.28
+354,House of Hori 427,workshop,craft,445,450,family money,middle,lost,never grew past 1.12x its stake; closed in year 450 after 6 years,6.13,1,Hori 427,True,0.0
+355,House of Sitamun 59a,trading house,trade,446,450,family money,middle,lost,never grew past 1.00x its stake; closed in year 450 after 5 years,10.74,1,Sitamun 59a,True,0.12
+356,House of Tiye f5f,trading house,trade,447,448,from nothing,settler (no class at birth),lost,never grew past 1.00x its stake; closed in year 448 after 2 years,28.78,1,Tiye f5f,False,-4.88
+357,House of Mutnodjmet 127,trading house,trade,448,449,family money,rich,lost,never grew past 1.00x its stake; closed in year 449 after 2 years,12.64,1,Mutnodjmet 127,False,7.05
+358,House of Pashed 78a,trading house,trade,449,450,family money,rich,lost,never grew past 1.00x its stake; closed in year 450 after 2 years,12.53,1,Pashed 78a,False,-10.55
+359,House of Bakenrenef 22a,trading house,trade,450,470,family money,middle,surpassed itself,a later leader took capital to 963.7 against 19.5 under the first; closed in year 470 after 21 years,963.72,3,Sarenput 5da,True,-5.63
+360,House of Senusret c32,workshop,craft,451,470,from nothing,settler (no class at birth),surpassed itself,a later leader took capital to 286.0 against 86.8 under the first; closed in year 470 after 20 years,285.99,3,Sobekhotep c54,True,3.31
+361,House of Baketaten 39b,trading house,trade,452,471,family money,rich,surpassed itself,a later leader took capital to 1838.7 against 713.8 under the first; closed in year 471 after 20 years,1838.74,2,Ankhtifi 927,True,2.98
+362,House of Khaemwaset 165,trading house,trade,453,468,family money,middle,surpassed itself,a later leader took capital to 6211.1 against 2754.1 under the first; closed in year 468 after 16 years,6211.13,2,Khaemwaset 165,True,15.33
+363,House of Djehuty 476,trading house,trade,454,470,from nothing,settler (no class at birth),surpassed itself,a later leader took capital to 369.8 against 227.8 under the first; closed in year 470 after 17 years,369.82,2,Neferhotep 790,True,-2.08
+364,House of Bintanath cda,trading house,trade,455,470,family money,rich,grew,peak capital 207.0x the founding stake; closed in year 470 after 16 years,9910.69,2,Bintanath cda,True,8.34
+365,House of Ahhotep 4a6,workshop,craft,456,470,from nothing,settler (no class at birth),grew,peak capital 34.5x the founding stake; closed in year 470 after 15 years,442.35,1,Ahhotep 4a6,True,0.25
+366,House of Meritamun 655,trading house,trade,457,470,from nothing,ordinary,grew,peak capital 13.0x the founding stake; closed in year 470 after 14 years,156.23,1,Meritamun 655,True,-2.15
+367,House of Djehuty a0e,trading house,trade,458,472,family money,middle,grew,peak capital 12.5x the founding stake; closed in year 472 after 15 years,180.29,1,Djehuty a0e,True,-4.76
+368,House of Rahotep e60,trading house,trade,459,471,family money,middle,grew,peak capital 16.0x the founding stake; closed in year 471 after 13 years,1135.31,1,Rahotep e60,True,6.91
+369,House of Horemheb b79,trading house,trade,460,468,family money,middle,surpassed itself,a later leader took capital to 96.0 against 72.1 under the first; closed in year 468 after 9 years,95.97,2,Horemheb b79,True,-2.36
+370,House of Meritamun b76,trading house,trade,461,470,family money,middle,grew,peak capital 5.1x the founding stake; closed in year 470 after 10 years,104.89,1,Meritamun b76,True,4.21
+371,House of Djehuty ce8,trading house,trade,462,469,from nothing,settler (no class at birth),grew,peak capital 2.2x the founding stake; closed in year 469 after 8 years,43.72,2,Amenemhat 57f,True,-3.37
+372,House of Siptah f17,trading house,trade,463,470,family money,middle,lost,never grew past 1.53x its stake; closed in year 470 after 8 years,24.07,1,Siptah f17,True,1.22
+373,House of Neferu b58,trading house,trade,464,470,from nothing,settler (no class at birth),lost,never grew past 1.40x its stake; closed in year 470 after 7 years,24.4,1,Neferu b58,True,-0.23
+374,House of Henutmire e44,workshop,craft,465,469,family money,middle,lost,never grew past 1.23x its stake; closed in year 469 after 5 years,3.15,1,Henutmire e44,True,-6.81
+375,House of Baketaten 96b,trading house,trade,466,469,family money,middle,lost,never grew past 1.27x its stake; closed in year 469 after 4 years,66.82,1,Baketaten 96b,True,4.81
+376,House of Neferu a45,trading house,trade,467,469,family money,middle,lost,never grew past 1.12x its stake; closed in year 469 after 3 years,7.76,1,Neferu a45,True,-2.08
+377,House of Hori 95e,trading house,trade,468,470,family money,middle,lost,never grew past 1.05x its stake; closed in year 470 after 3 years,23.63,1,Hori 95e,True,0.13
+378,House of Henutmire 9c6,trading house,trade,469,470,family money,middle,lost,never grew past 1.00x its stake; closed in year 470 after 2 years,7.6,1,Henutmire 9c6,False,-14.28
+379,House of Nefertari 025,trading house,trade,470,470,from nothing,settler (no class at birth),lost,never grew past 1.00x its stake; closed in year 470 after 1 years,13.23,1,Nefertari 025,False,-6.34
+380,House of Amenemhat 0e0,trading house,trade,471,490,family money,rich,grew,peak capital 35.3x the founding stake; closed in year 490 after 20 years,675.13,1,Amenemhat 0e0,True,6.81
+381,House of Nefertari 3a4,trading house,trade,472,472,family money,rich,lost,never grew past 1.00x its stake; closed in year 472 after 1 years,10.86,2,Amenemhat c2c,False,-6.08
+382,House of Meritamun 000,trading house,trade,473,491,from nothing,ordinary,grew,peak capital 146.4x the founding stake; closed in year 491 after 19 years,2181.16,1,Meritamun 000,True,5.99
+383,House of Ptahshepses 142,trading house,trade,474,490,family money,middle,grew,peak capital 217.8x the founding stake; closed in year 490 after 17 years,2682.12,1,Ptahshepses 142,True,1.79
+384,House of Nefertari b1c,trading house,trade,475,507,from nothing,settler (no class at birth),grew,peak capital 353.6x the founding stake; closed in year 507 after 33 years,5810.86,4,Senusret 451,True,5.06
+385,House of Meritamun cc9,trading house,trade,476,489,from nothing,settler (no class at birth),grew,peak capital 137.7x the founding stake; closed in year 489 after 14 years,3921.1,1,Meritamun cc9,True,-3.19
+386,House of Ptahshepses 3d9,trading house,trade,477,491,family money,rich,grew,peak capital 87.0x the founding stake; closed in year 491 after 15 years,1333.48,1,Ptahshepses 3d9,True,-3.33
+387,House of Nebiryraw e7f,trading house,trade,478,490,family money,middle,grew,peak capital 39.0x the founding stake; closed in year 490 after 13 years,555.06,1,Nebiryraw e7f,True,-2.04
+388,House of Khenemetneferhedjet 223,trading house,trade,479,491,family money,middle,grew,peak capital 10.2x the founding stake; closed in year 491 after 13 years,243.62,1,Khenemetneferhedjet 223,True,-3.44
+389,House of Khenemetneferhedjet b5e,workshop,craft,480,491,from nothing,settler (no class at birth),surpassed itself,a later leader took capital to 367.1 against 287.2 under the first; closed in year 491 after 12 years,367.1,2,Khenemetneferhedjet b5e,True,0.0
+390,House of Nakhtmin 36e,trading house,trade,481,490,from nothing,settler (no class at birth),grew,peak capital 4.9x the founding stake; closed in year 490 after 10 years,385.73,1,Nakhtmin 36e,True,5.8
+391,House of Ahhotep eab,trading house,trade,482,490,family money,rich,grew,peak capital 3.2x the founding stake; closed in year 490 after 9 years,21.59,2,Intef 51f,True,0.61
+392,House of Meritamun 73e,trading house,trade,483,489,from nothing,ordinary,grew,peak capital 2.4x the founding stake; closed in year 489 after 7 years,46.11,2,Meritamun 73e,True,-8.8
+393,House of Tiye 495,trading house,trade,484,488,from nothing,settler (no class at birth),lost,never grew past 1.58x its stake; closed in year 488 after 5 years,46.91,1,Tiye 495,True,-4.46
+394,House of Nebiryraw 421,trading house,trade,485,490,from nothing,settler (no class at birth),lost,never grew past 1.00x its stake; closed in year 490 after 6 years,18.27,2,Ankhtifi 45f,True,-7.77
+395,House of Khenemetneferhedjet 295,trading house,trade,486,490,family money,rich,lost,never grew past 1.00x its stake; closed in year 490 after 5 years,15.78,1,Khenemetneferhedjet 295,True,2.66
+396,House of Sarenput b86,trading house,trade,487,490,from nothing,settler (no class at birth),lost,never grew past 1.00x its stake; closed in year 490 after 4 years,14.97,1,Sarenput b86,True,-6.22
+397,House of Nakhtmin 00d,trading house,trade,488,490,from nothing,ordinary,lost,never grew past 1.00x its stake; closed in year 490 after 3 years,20.38,1,Nakhtmin 00d,True,-1.91
+398,House of Djehuty 307,trading house,trade,489,509,family money,middle,lost,never grew past 1.00x its stake; closed in year 509 after 21 years,11.76,1,Djehuty 307,True,-6.49
+399,House of Meritamun 6fe,trading house,trade,490,491,from nothing,settler (no class at birth),lost,never grew past 1.00x its stake; closed in year 491 after 2 years,11.68,1,Meritamun 6fe,False,-2.95
+400,House of Bintanath 5f8,trading house,trade,491,508,from nothing,ordinary,surpassed itself,a later leader took capital to 28.0 against 17.7 under the first; closed in year 508 after 18 years,27.96,4,Sobekhotep 4e7,True,1.14
+401,House of Henutmire eb9,trading house,trade,492,508,from nothing,ordinary,surpassed itself,a later leader took capital to 36.9 against 18.3 under the first; closed in year 508 after 17 years,36.93,2,Henutmire eb9,True,1.25
+402,House of Henutmire d8e,service house,service,493,506,from nothing,settler (no class at birth),lost,never grew past 1.37x its stake; closed in year 506 after 14 years,21.69,1,Henutmire d8e,True,0.0
+403,House of Tiye 34e,trading house,trade,494,508,family money,middle,lost,never grew past 1.81x its stake; closed in year 508 after 15 years,36.46,1,Tiye 34e,True,-0.94
+404,House of Isetnofret 299,trading house,trade,495,508,family money,middle,lost,never grew past 1.66x its stake; closed in year 508 after 14 years,19.16,2,Siptah 0de,True,0.95
+405,House of Neferu 273,trading house,trade,496,527,family money,rich,grew,peak capital 2.4x the founding stake; closed in year 527 after 32 years,41.17,2,Neferu 273,True,0.45
+406,House of Neferu a86,trading house,trade,497,526,family money,middle,grew,peak capital 22.2x the founding stake; closed in year 526 after 30 years,324.66,2,Neferu a86,True,8.86
+407,House of Sitamun 231,trading house,trade,498,508,family money,middle,lost,never grew past 1.23x its stake; closed in year 508 after 11 years,59.79,1,Sitamun 231,True,-6.83
+408,House of Bakenrenef 2a2,trading house,trade,499,508,from nothing,poor,lost,never grew past 1.64x its stake; closed in year 508 after 10 years,25.42,1,Bakenrenef 2a2,True,3.27
+409,House of Bakenrenef 32a,workshop,craft,500,543,from nothing,settler (no class at birth),surpassed itself,a later leader took capital to 72.2 against 30.3 under the first; closed in year 543 after 44 years,72.16,3,Amenemhat cf0,True,3.05
+410,House of Wahankh 512,trading house,trade,501,508,family money,rich,lost,never grew past 1.46x its stake; closed in year 508 after 8 years,32.53,1,Wahankh 512,True,2.9
+411,House of Senusret 993,trading house,trade,502,525,from nothing,settler (no class at birth),surpassed itself,a later leader took capital to 21.1 against 13.6 under the first; closed in year 525 after 24 years,21.07,4,Horemheb 6cf,True,4.62
+412,House of Amenemhat ab3,trading house,trade,503,577,from nothing,poor,surpassed itself,a later leader took capital to 246.9 against 135.3 under the first; closed in year 577 after 75 years,246.93,3,Amenemhat ab3,True,5.06
+413,House of Amenemhat 3dc,trading house,trade,504,525,family money,middle,lost,never grew past 1.00x its stake; closed in year 525 after 22 years,30.13,2,Amenemhat 3dc,True,1.3
+414,House of Mutnodjmet 99f,trading house,trade,505,526,from nothing,settler (no class at birth),surpassed itself,a later leader took capital to 35.2 against 11.5 under the first; closed in year 526 after 22 years,35.18,2,Mutnodjmet 99f,True,4.12
+415,House of Mentuhotep 4b6,trading house,trade,506,508,from nothing,settler (no class at birth),lost,never grew past 1.00x its stake; closed in year 508 after 3 years,15.64,1,Mentuhotep 4b6,True,-12.54
+416,House of Henutmire d7f,trading house,trade,507,507,from nothing,poor,lost,never grew past 1.00x its stake; closed in year 507 after 1 years,9.28,1,Henutmire d7f,False,-6.18
+417,House of Intef a0d,trading house,trade,508,527,from nothing,poor,grew,peak capital 2.5x the founding stake; closed in year 527 after 20 years,46.29,1,Intef a0d,True,2.85
+418,House of Nakhtmin 097,trading house,trade,509,525,from nothing,poor,lost,never grew past 1.00x its stake; closed in year 525 after 17 years,9.73,1,Nakhtmin 097,True,-7.41
+419,House of Amenemhat 3fb,trading house,trade,510,524,from nothing,settler (no class at birth),lost,never grew past 1.26x its stake; closed in year 524 after 15 years,15.73,2,Djehuty 16d,True,-7.11
+420,House of Nakhtmin bc9,trading house,trade,511,527,from nothing,ordinary,lost,never grew past 1.00x its stake; closed in year 527 after 17 years,17.91,2,Nakhtmin bc9,True,1.29
+421,House of Baketaten 4d6,trading house,trade,512,526,from nothing,ordinary,grew,peak capital 4.7x the founding stake; closed in year 526 after 15 years,45.37,2,Baketaten 4d6,True,2.81
+422,House of Sitamun fb5,trading house,trade,513,525,from nothing,poor,lost,never grew past 1.05x its stake; closed in year 525 after 13 years,15.38,1,Sitamun fb5,True,-4.93
+423,House of Sitamun 841,workshop,craft,514,526,from nothing,settler (no class at birth),grew,peak capital 2.9x the founding stake; closed in year 526 after 13 years,20.42,1,Sitamun 841,True,4.93
+424,House of Henutmire bbb,workshop,craft,515,525,from nothing,poor,lost,never grew past 1.21x its stake; closed in year 525 after 11 years,8.69,3,Sobekhotep a41,True,-0.74
+425,House of Ahhotep f3c,workshop,craft,516,525,from nothing,poor,lost,never grew past 1.31x its stake; closed in year 525 after 10 years,31.8,1,Ahhotep f3c,True,0.04
+426,House of Sarenput 1b4,workshop,craft,517,525,family money,middle,lost,never grew past 1.24x its stake; closed in year 525 after 9 years,7.28,1,Sarenput 1b4,True,-1.95
+427,House of Meritamun 103,workshop,craft,518,526,from nothing,ordinary,lost,never grew past 1.00x its stake; closed in year 526 after 9 years,21.91,1,Meritamun 103,True,-4.64
+428,House of Horemheb 65a,trading house,trade,519,525,from nothing,poor,lost,never grew past 1.08x its stake; closed in year 525 after 7 years,10.9,1,Horemheb 65a,True,-7.61
+429,House of Ptahshepses 913,trading house,trade,520,524,family money,rich,lost,never grew past 1.19x its stake; closed in year 524 after 5 years,55.88,2,Ptahshepses 913,True,1.83
+430,House of Meritamun 075,workshop,craft,521,523,from nothing,poor,lost,never grew past 1.00x its stake; closed in year 523 after 3 years,13.74,1,Meritamun 075,True,-7.75
+431,House of Pashed 189,trading house,trade,522,526,from nothing,poor,lost,never grew past 1.07x its stake; closed in year 526 after 5 years,22.8,1,Pashed 189,True,1.99
+432,House of Wahankh 8bd,trading house,trade,523,524,from nothing,poor,lost,never grew past 1.00x its stake; closed in year 524 after 2 years,11.17,1,Wahankh 8bd,False,-4.29
+433,House of Siptah 83c,trading house,trade,524,524,from nothing,settler (no class at birth),lost,never grew past 1.00x its stake; closed in year 524 after 1 years,16.77,1,Siptah 83c,False,-5.08
+434,House of Mentuhotep 1b2,trading house,trade,525,527,from nothing,settler (no class at birth),lost,never grew past 1.00x its stake; closed in year 527 after 3 years,9.84,1,Mentuhotep 1b2,True,-2.93
+435,House of Isetnofret 3b3,workshop,craft,526,527,from nothing,settler (no class at birth),lost,never grew past 1.00x its stake; closed in year 527 after 2 years,10.99,1,Isetnofret 3b3,False,-4.1
+436,House of Khenemetneferhedjet 3e3,trading house,trade,527,593,from nothing,poor,surpassed itself,a later leader took capital to 2456.6 against 614.3 under the first; closed in year 593 after 67 years,2456.58,3,Khenemetneferhedjet 3e3,True,11.88
+437,House of Tiye e2c,trading house,trade,528,543,from nothing,poor,lost,never grew past 1.49x its stake; closed in year 543 after 16 years,11.89,1,Tiye e2c,True,-4.19
+438,House of Rahotep 0f8,workshop,craft,529,542,from nothing,poor,lost,never grew past 1.00x its stake; closed in year 542 after 14 years,5.82,3,Nakhtmin 248,True,-1.47
+439,House of Sobekhotep 2b4,trading house,trade,530,542,from nothing,settler (no class at birth),lost,never grew past 1.21x its stake; closed in year 542 after 13 years,11.4,2,Sobekhotep 2b4,True,-2.5
+440,House of Sitamun f75,trading house,trade,531,543,from nothing,ordinary,lost,never grew past 1.71x its stake; closed in year 543 after 13 years,8.97,1,Sitamun f75,True,-4.51
+441,House of Satiah 47b,workshop,craft,532,542,from nothing,ordinary,surpassed itself,a later leader took capital to 8.9 against 6.8 under the first; closed in year 542 after 11 years,8.92,2,Sarenput 6df,True,-1.2
+442,House of Henutmire a75,trading house,trade,533,542,from nothing,poor,lost,never grew past 1.23x its stake; closed in year 542 after 10 years,10.84,1,Henutmire a75,True,-5.06
+443,House of Khaemwaset a06,trading house,trade,534,560,from nothing,poor,surpassed itself,a later leader took capital to 75.0 against 56.2 under the first; closed in year 560 after 27 years,75.02,3,Sobekhotep 5d9,True,3.34
+444,House of Mutnodjmet cef,trading house,trade,535,543,from nothing,poor,lost,never grew past 1.66x its stake; closed in year 543 after 9 years,21.03,1,Mutnodjmet cef,True,3.39
+445,House of Baketaten 3ba,trading house,trade,536,544,from nothing,settler (no class at birth),lost,never grew past 1.26x its stake; closed in year 544 after 9 years,12.46,1,Baketaten 3ba,True,-2.64
+446,House of Ankhtifi 6ca,trading house,trade,537,541,from nothing,poor,lost,never grew past 1.01x its stake; closed in year 541 after 5 years,10.58,2,Ankhtifi 121,True,-10.34
+447,House of Bintanath 202,workshop,craft,538,542,from nothing,poor,lost,never grew past 1.14x its stake; closed in year 542 after 5 years,7.35,3,Intef 98c,True,5.44
+448,House of Henutmire 7aa,trading house,trade,539,542,from nothing,settler (no class at birth),lost,never grew past 1.22x its stake; closed in year 542 after 4 years,37.95,1,Henutmire 7aa,True,6.08
+449,House of Intef 37e,trading house,trade,540,543,from nothing,ordinary,lost,never grew past 1.04x its stake; closed in year 543 after 4 years,10.94,1,Intef 37e,True,3.29
+450,House of Hori 599,workshop,craft,541,542,from nothing,poor,lost,never grew past 1.00x its stake; closed in year 542 after 2 years,6.7,1,Hori 599,False,-4.07
+451,House of Khenemetneferhedjet 33f,workshop,craft,542,542,from nothing,settler (no class at birth),lost,never grew past 1.00x its stake; closed in year 542 after 1 years,7.16,2,Bakenrenef 9d2,False,-2.59
+452,House of Siptah 397,trading house,trade,543,578,from nothing,settler (no class at birth),surpassed itself,a later leader took capital to 75.7 against 27.1 under the first; closed in year 578 after 36 years,75.73,3,Wahankh a3d,True,1.65
+453,House of Bintanath 8dc,trading house,trade,544,544,from nothing,settler (no class at birth),lost,never grew past 1.00x its stake; closed in year 544 after 1 years,9.18,1,Bintanath 8dc,False,-5.42
+454,House of Djehuty 6d7,trading house,trade,545,559,from nothing,poor,lost,never grew past 1.65x its stake; closed in year 559 after 15 years,42.02,2,Djehuty 6d7,True,1.56
+455,House of Tiye 8ce,trading house,trade,546,560,from nothing,ordinary,grew,peak capital 4.3x the founding stake; closed in year 560 after 15 years,80.96,1,Tiye 8ce,True,3.1
+456,House of Ahhotep cf1,workshop,craft,547,595,from nothing,settler (no class at birth),surpassed itself,a later leader took capital to 284.0 against 127.7 under the first; closed in year 595 after 49 years,284.05,2,Ahhotep cf1,True,-2.62
+457,House of Nefertari 4bf,trading house,trade,548,561,from nothing,settler (no class at birth),lost,never grew past 1.55x its stake; closed in year 561 after 14 years,27.14,1,Nefertari 4bf,True,3.01
+458,House of Nebiryraw a6c,trading house,trade,549,576,from nothing,poor,lost,never grew past 1.20x its stake; closed in year 576 after 28 years,19.28,5,Amenemhat 9cc,True,-2.83
+459,House of Mentuhotep 29c,trading house,trade,550,561,from nothing,poor,lost,never grew past 1.02x its stake; closed in year 561 after 12 years,7.35,2,Mentuhotep 1b6,True,-9.62
+460,House of Ahhotep 49b,trading house,trade,551,561,from nothing,settler (no class at birth),lost,never grew past 1.85x its stake; closed in year 561 after 11 years,14.86,2,Ahhotep 49b,True,1.34
+461,House of Nebiryraw 9c1,trading house,trade,552,578,from nothing,poor,grew,peak capital 14.7x the founding stake; closed in year 578 after 27 years,91.78,3,Nebiryraw 9c1,True,9.17
+462,House of Pashed 860,trading house,trade,553,560,from nothing,poor,lost,never grew past 1.35x its stake; closed in year 560 after 8 years,17.22,2,Pashed 860,True,-3.72
+463,House of Siptah 27a,trading house,trade,554,560,from nothing,poor,lost,never grew past 1.54x its stake; closed in year 560 after 7 years,17.25,1,Siptah 27a,True,5.35
+464,House of Henutmire b14,workshop,craft,555,579,from nothing,poor,surpassed itself,a later leader took capital to 30.9 against 20.3 under the first; closed in year 579 after 25 years,30.94,2,Henutmire b14,True,7.4
+465,House of Nebiryraw 143,trading house,trade,556,560,from nothing,poor,lost,never grew past 1.52x its stake; closed in year 560 after 5 years,13.74,1,Nebiryraw 143,True,2.86
+466,House of Neferu 3bc,trading house,trade,557,561,from nothing,settler (no class at birth),lost,never grew past 1.28x its stake; closed in year 561 after 5 years,41.09,1,Neferu 3bc,True,2.05
+467,House of Hori 6c4,trading house,trade,558,560,from nothing,ordinary,lost,never grew past 1.02x its stake; closed in year 560 after 3 years,4.13,1,Hori 6c4,True,-8.43
+468,House of Meritamun 122,workshop,craft,559,561,from nothing,settler (no class at birth),lost,never grew past 1.00x its stake; closed in year 561 after 3 years,7.03,1,Meritamun 122,True,-3.95
+469,House of Mutnodjmet 52d,workshop,craft,560,561,from nothing,settler (no class at birth),lost,never grew past 1.00x its stake; closed in year 561 after 2 years,9.8,1,Mutnodjmet 52d,False,-2.85
+470,House of Wahankh 4c3,trading house,trade,561,592,from nothing,poor,surpassed itself,a later leader took capital to 125.1 against 60.6 under the first; closed in year 592 after 32 years,125.15,4,Wahankh 4c3,True,1.65
+471,House of Iufaa 473,trading house,trade,562,562,from nothing,poor,lost,never grew past 1.00x its stake; closed in year 562 after 1 years,9.72,1,Iufaa 473,False,-8.33
+472,House of Mentuhotep 33b,workshop,craft,563,578,from nothing,poor,grew,peak capital 2.2x the founding stake; closed in year 578 after 16 years,15.09,1,Mentuhotep 33b,True,-1.42
+473,House of Hori cf0,trading house,trade,564,576,from nothing,poor,lost,never grew past 1.49x its stake; closed in year 576 after 13 years,72.85,3,Hori cf0,True,0.44
+474,House of Neferu fd6,trading house,trade,565,578,from nothing,settler (no class at birth),surpassed itself,a later leader took capital to 43.3 against 25.9 under the first; closed in year 578 after 14 years,43.32,2,Neferu fd6,True,5.89
+475,House of Rahotep 381,trading house,trade,566,579,from nothing,settler (no class at birth),lost,never grew past 1.24x its stake; closed in year 579 after 14 years,22.88,1,Rahotep 381,True,-0.64
+476,House of Satiah 1e8,trading house,trade,567,579,from nothing,settler (no class at birth),lost,never grew past 1.77x its stake; closed in year 579 after 13 years,9.3,1,Satiah 1e8,True,-1.34
+477,House of Sarenput bb4,service house,service,568,577,from nothing,settler (no class at birth),lost,never grew past 1.06x its stake; closed in year 577 after 10 years,6.43,2,Wahankh 88a,True,2.64
+478,House of Nefertari 385,workshop,craft,569,594,from nothing,poor,grew,peak capital 6.0x the founding stake; closed in year 594 after 26 years,33.55,1,Nefertari 385,True,3.85
+479,House of Ankhtifi 096,trading house,trade,570,593,from nothing,poor,surpassed itself,a later leader took capital to 19.2 against 14.8 under the first; closed in year 593 after 24 years,19.23,3,Ankhtifi 096,True,10.86
+480,House of Sobekhotep 936,trading house,trade,571,578,from nothing,ordinary,lost,never grew past 1.15x its stake; closed in year 578 after 8 years,17.1,1,Sobekhotep 936,True,5.27
+481,House of Bintanath eef,service house,service,572,574,from nothing,poor,lost,never grew past 1.00x its stake; closed in year 574 after 3 years,10.54,1,Bintanath eef,True,-7.91
+482,House of Tiye 3ca,trading house,trade,573,604,from nothing,settler (no class at birth),grew,peak capital 169.7x the founding stake; closed in year 604 after 32 years,1450.79,2,Tiye 3ca,True,10.64
+483,House of Bintanath 3d3,trading house,trade,574,578,from nothing,poor,lost,never grew past 1.00x its stake; closed in year 578 after 5 years,9.97,1,Bintanath 3d3,True,-10.88
+484,House of Neferu 7ae,workshop,craft,575,578,from nothing,poor,lost,never grew past 1.00x its stake; closed in year 578 after 4 years,5.88,1,Neferu 7ae,True,-8.61
+485,House of Ankhtifi fcb,trading house,trade,576,577,from nothing,poor,lost,never grew past 1.00x its stake; closed in year 577 after 2 years,7.7,1,Ankhtifi fcb,False,-6.21
+486,House of Wahankh 01b,trading house,trade,577,593,from nothing,settler (no class at birth),lost,never grew past 1.12x its stake; closed in year 593 after 17 years,17.71,1,Wahankh 01b,True,-3.56
+487,House of Henutmire bdf,trading house,trade,578,579,from nothing,settler (no class at birth),lost,never grew past 1.00x its stake; closed in year 579 after 2 years,17.54,1,Henutmire bdf,False,1.01
+488,House of Meritamun 413,trading house,trade,579,579,from nothing,poor,lost,never grew past 1.00x its stake; closed in year 579 after 1 years,8.44,1,Meritamun 413,False,-4.22
+489,House of Mutnodjmet a91,trading house,trade,580,593,from nothing,poor,grew,peak capital 5.8x the founding stake; closed in year 593 after 14 years,55.16,1,Mutnodjmet a91,True,-1.19
+490,House of Meritamun b69,trading house,trade,581,594,from nothing,settler (no class at birth),grew,peak capital 8.8x the founding stake; closed in year 594 after 14 years,133.88,1,Meritamun b69,True,2.81
+491,House of Ptahshepses 9e1,trading house,trade,582,595,from nothing,poor,grew,peak capital 4.0x the founding stake; closed in year 595 after 14 years,29.41,1,Ptahshepses 9e1,True,4.05
+492,House of Mutnodjmet 00d,trading house,trade,583,594,from nothing,poor,grew,peak capital 2.8x the founding stake; closed in year 594 after 12 years,38.73,1,Mutnodjmet 00d,True,-10.5
+493,House of Neferhotep cde,workshop,craft,584,592,from nothing,settler (no class at birth),grew,peak capital 4.2x the founding stake; closed in year 592 after 9 years,40.07,1,Neferhotep cde,True,1.18
+494,House of Sarenput 666,trading house,trade,585,593,from nothing,settler (no class at birth),grew,peak capital 2.3x the founding stake; closed in year 593 after 9 years,19.26,1,Sarenput 666,True,0.01
+495,House of Tiye e00,trading house,trade,586,592,from nothing,poor,lost,never grew past 1.45x its stake; closed in year 592 after 7 years,15.8,3,Tiye e00,True,4.76
+496,House of Baketaten 2c4,trading house,trade,587,592,from nothing,settler (no class at birth),lost,never grew past 1.21x its stake; closed in year 592 after 6 years,19.94,2,Baketaten 2c4,True,-5.32
+497,House of Djehuty 3ec,workshop,craft,588,593,from nothing,ordinary,lost,never grew past 1.36x its stake; closed in year 593 after 6 years,8.34,1,Djehuty 3ec,True,-7.36
+498,House of Mutnodjmet cf8,trading house,trade,589,593,from nothing,poor,lost,never grew past 1.45x its stake; closed in year 593 after 5 years,38.1,1,Mutnodjmet cf8,True,2.37
+499,House of Bakenrenef 4b5,workshop,craft,590,595,from nothing,settler (no class at birth),lost,never grew past 1.44x its stake; closed in year 595 after 6 years,18.92,1,Bakenrenef 4b5,True,9.25
+500,House of Khaemwaset 455,trading house,trade,591,593,from nothing,settler (no class at birth),lost,never grew past 1.05x its stake; closed in year 593 after 3 years,12.64,2,Mentuhotep dcf,False,0.84
