@@ -403,6 +403,10 @@ Still not enough to turn the powerful: their loyalty's lowest point in the run i
 this kingdom costs men and money, and it does not make magnates into rebels. That remains a job for a structural tax,
 which is measured and works.
 
+CORRECTION TO THE THOUSAND-YEAR SECTION ABOVE (second seed, measured). The section above says the kingdom's first half
+is politically silent "by its own success". A second seed shows that is one seed's luck, not a law of the model. The
+claim stands for seed 20261205 and does not generalise; the corrected reading is below.
+
 === THE THOUSAND-YEAR TABLE, MEASURED TO THE END (seed 20261205, limits on, fallow worked at 0.015, ground limited) ===
 
 This replaces the earlier table that stopped at year 614. The run was carried to year 1000 in chunks from a saved
@@ -445,3 +449,42 @@ What the table says, in plain terms:
      and 7.9 per cent after year 200. The kingdom that survives a thousand years is still loud, and its loudness is
      about who holds the ground (the largest tenth of households sit at 0.85 to 0.97 loyalty with the crown's standing
      below 0.70), not about whether there is grain.
+
+
+=== TWO SEEDS OVER THE SAME SIX HUNDRED AND TEN YEARS ===
+
+Same world, same soil, same rules, same politics code; the only difference is the seed. Seed 7 was carried to year 610
+(not yet 1000). Compared over the years both runs have (1 to 610):
+
+  channels        seed 20261205      seed 7
+  nothing         403                22
+  riot            149                263
+  flight          0                  222
+  voice           31                 100
+  quiet           27                 3
+
+  population peak 205,621 at 593     136,968 at 452
+  standing low    0.325              0.320
+
+By century, seed 7:
+  1-100    5 -> 456        standing 0.32-0.69  elite 0.34-0.91  hunger 0.0-60.0%  riot 30, voice 27, flight 26, none 14, quiet 3
+  101-200  469 -> 5,658    standing 0.48-0.70  elite 0.80-0.92  hunger 0.0-8.5%   riot 47, flight 31, voice 16, none 6
+  201-300  5,835 -> 28,776 standing 0.52-0.64  elite 0.91-0.95  hunger 0.4-6.0%   flight 53, riot 44, none 2, voice 1
+  301-400  29,209 -> 84,292 standing 0.55-0.63 elite 0.92-0.95  hunger 0.9-5.6%   flight 55, riot 43, voice 2
+  401-500  85,717 -> 101,641 standing 0.50-0.62 elite 0.88-0.95 hunger 1.2-8.2%  riot 75, flight 25
+  501-600  101,556 -> 108,689 standing 0.52-0.67 elite 0.89-0.97 hunger 1.4-5.5% voice 54, riot 24, flight 22
+  601-610  109,087 -> 119,061 standing 0.58-0.61 elite 0.90-0.91 hunger 1.8-2.3% flight 10
+
+What this means, said plainly:
+  1. The long quiet middle of seed 20261205 (403 years of nothing out of 610) is not what the model does. On seed 7
+     the same 610 years are loud almost every year: 263 riots, 222 years of people leaving the land, only 22 of nothing.
+  2. The landless route is what seed 7 lives on. Its landless share reaches 0.163, where seed 20261205 never passes
+     0.085, and that is why 222 of its years are people leaving rather than rioting.
+  3. What both seeds share: the crown's standing never gets back above 0.70 once the kingdom passes about a hundred
+     thousand people, and the quiet years do not come back at scale. The loudness after size is common to both; the
+     silence before it is not.
+  4. So a single thousand-year story is not a law. Any claim about this kingdom's politics has to name its seed, or be
+     measured over several. That is a correction to what the thousand-year section says above.
+
+Still open: seed 7 is at year 610 of 1000; the neighbour counts over the full thousand years are written only when a run
+finishes, so the thousand-year neighbour line is still the 200-year one.
