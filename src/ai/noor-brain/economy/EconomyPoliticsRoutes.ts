@@ -15,9 +15,13 @@ import type { PoliticsYear } from './EconomyPolitics';
 
 export type CrisisRoute = 'magnates' | 'townsmen';
 
-export interface RouteStreaks { magnates: number; townsmen: number }
+export interface RouteStreaks {
+  magnates: number; townsmen: number;
+  /** a route that has just been settled stays quiet until its grievance has actually cleared for a year */
+  barredMagnates?: boolean; barredTownsmen?: boolean;
+}
 
-export const newRouteStreaks = (): RouteStreaks => ({ magnates: 0, townsmen: 0 });
+export const newRouteStreaks = (): RouteStreaks => ({ magnates: 0, townsmen: 0, barredMagnates: false, barredTownsmen: false });
 
 /** A crisis needs the condition to hold, not to flicker: three years running. */
 export const CRISIS_YEARS = 3;
@@ -41,13 +45,19 @@ export interface RouteResult { route: CrisisRoute | null; streaks: RouteStreaks 
  * both are ready: a house with land and men acts first.
  */
 export function crisisRoute(year: PoliticsYear, streaks: RouteStreaks): RouteResult {
-  const magnates = year.people >= MAGNATES_MIN_PEOPLE && year.elite < MAGNATES_LOYALTY;
-  const townsmen = year.currents.townsmen > TOWNSMEN_SHARE && year.legitimacy < TOWNSMEN_STANDING;
+  const magnatesGrievance = year.people >= MAGNATES_MIN_PEOPLE && year.elite < MAGNATES_LOYALTY;
+  const townsmenGrievance = year.currents.townsmen > TOWNSMEN_SHARE && year.legitimacy < TOWNSMEN_STANDING;
+  // a settlement holds while the grievance lasts: once answered, that route is barred until its grievance has cleared
+  const barredMagnates = magnatesGrievance ? (streaks.barredMagnates ?? false) : false;
+  const barredTownsmen = townsmenGrievance ? (streaks.barredTownsmen ?? false) : false;
+  const magnates = magnatesGrievance && !barredMagnates;
+  const townsmen = townsmenGrievance && !barredTownsmen;
   const next: RouteStreaks = {
     magnates: magnates ? streaks.magnates + 1 : 0,
     townsmen: townsmen ? streaks.townsmen + 1 : 0,
+    barredMagnates, barredTownsmen,
   };
-  if (next.magnates >= CRISIS_YEARS) return { route: 'magnates', streaks: { magnates: 0, townsmen: 0 } };
-  if (next.townsmen >= CRISIS_YEARS) return { route: 'townsmen', streaks: { magnates: 0, townsmen: 0 } };
+  if (next.magnates >= CRISIS_YEARS) return { route: 'magnates', streaks: { ...next, magnates: 0, townsmen: 0, barredMagnates: true, barredTownsmen: next.barredTownsmen } };
+  if (next.townsmen >= CRISIS_YEARS) return { route: 'townsmen', streaks: { ...next, magnates: 0, townsmen: 0, barredTownsmen: true } };
   return { route: null, streaks: next };
 }

@@ -1217,3 +1217,52 @@ What the counts say:
 Recorded as the evidence for the next change, not as the change itself: the choice between D (fix the existing rule by
 removing a gate that cannot discriminate) and A (add the townsmen as a second, different route to a crisis) is a design
 decision, and both are measured here so it can be made on numbers rather than taste.
+
+=== BOTH ROUTES LIVE FOR A THOUSAND YEARS: THE TOWNSMEN COME, THE MAGNATES STILL DO NOT ===
+
+Seed 7 was run to a thousand years with the two routes live: the magnates' crisis without the land gate, needing a
+kingdom of 500 people or more, and the townsmen's crisis separately. The crown answers the magnates by buying them off
+and the townsmen by halving what it takes.
+
+  year 476  townsmen   answered by halving the tax
+  year 487  townsmen   answered by halving the tax
+  year 653  townsmen   answered by halving the tax
+  year 871  townsmen   answered by halving the tax
+  magnates' crises: none, in a thousand years.
+
+So the townsmen's route works and the magnates' route still does not, even with the land gate gone. The reason is in the
+loyalty term itself, and it is the real finding here:
+
+  seed        years with magnates' loyalty below 0.45   of those, years in a kingdom of 500 people or more
+  20261205    42                                        0
+  7           38                                        0
+  8           94                                        0
+  11          83                                        0
+  13          120                                       0
+  17          152                                       0
+  5           266                                       0
+
+Every single year in which the great houses are disloyal, in every kingdom, happens while the kingdom is still a village
+of fewer than five hundred people. Once a kingdom has grown, the great houses' loyalty never falls below 0.45 again. The
+land gate was not the only thing keeping the crisis away; the loyalty term itself is pinned high in any grown kingdom, so
+removing the gate changed nothing.
+
+Two more things this run shows.
+
+Answering the townsmen by halving the tax does nothing in the year it is promised - loyalty and standing are identical
+before and after - and yet it changes the kingdom's whole course. Against the plain run at year 1000: 88,783 people
+against 92,478, standing 0.598 against 0.684, the townsmen 3.6% of the kingdom against 12.1%, and the great houses'
+loyalty 0.550 against 0.968. Four promises of relief across a thousand years left the kingdom smaller, less believed,
+with its towns withered and its great houses half-alienated. A promise that does nothing when it is made is still the
+most consequential thing a crown can do.
+
+And a settlement has to hold while the grievance lasts. The first version of the townsmen's route fired at years 476 and
+479 - three years apart, because the answer leaves the grievance in place and the three-year count simply ran again. The
+route now bars itself until the grievance has actually cleared for a year, which turned those two into 476 and 487 and
+gave four crises in the thousand years instead of a drumbeat. That is a mechanism (a settlement holds while the
+grievance lasts), not a tuning number.
+
+What the magnates' route needs next is a cause, not a gate: something that makes great houses disloyal in a grown
+kingdom. The lever prices already name the candidates - the crown taking above about 0.15, the crown breaking them, or
+the crown favouring their rivals at their expense. None of these is measured as a route yet, and none is being wired
+anywhere until it is.
