@@ -172,6 +172,7 @@ function advanceMonth(state: GameState, m: number, rng: () => number): GameState
     health: mp.health,
     chains: mp.chains,
     populationLedger: mp.populationLedger,
+    lastPayroll: mp.lastPayroll,
   };
   return state;
 }

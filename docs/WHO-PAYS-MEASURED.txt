@@ -72,3 +72,21 @@ The payroll still shows no workers, which places the fault in the join between a
 in it: the crew list comes back empty even where the slot is staffed. That is one function to trace next, not a
 kingdom to grow. Until it is traced, no payroll figure in this harness means anything, and no three-sided run
 can be made.
+
+=== THE PAYROLL LINE, SHOWN (2026-12-06, end of run)
+
+The crew join works: on the frozen kingdom, a staffed crown cafe holds one seated worker and the crew list counts
+him. The payroll then reads, month after month, on the monthly salary system:
+
+  month 1: due 15, paid 15, workers 1, the worker's purse 46
+  month 6: due 15, paid 15, workers 1, the worker's purse 76
+
+So the crown does employ and does pay on time in this harness. The zero I reported twice was mine: the harness read
+the month's payroll record and never stored it, so every figure came back empty. That is the third bookkeeping gap
+tonight that looked like an absence - the shop's ledger reading zero while the shelf emptied, my probe asking for a
+crew that had never been seated, and now a payroll record thrown away after it was read. The lesson is the same
+each time and it is worth keeping: an empty book is not an empty world, and the first question about a zero is
+whether anything was written down.
+
+The harness now stores the payroll record, so the three-sided run can be made: no duty, duty alone, duty plus
+wages, all on this kingdom, with its before labelled as new.
