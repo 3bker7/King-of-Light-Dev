@@ -173,17 +173,26 @@ export function politicsYear(eco: Economy, state: PoliticsState, opts: { taxRate
     // and reported separately. The first version put the hungry first among the currents, and because a landless
     // household is nearly always hungry, the landless current was empty in every world ever measured - which hid the
     // one class the "people leave the land" channel depends on.
+    // The town class is whoever works for a wage in town, which the economy already tracks. Before this, a townsman
+    // was only a schooled landless person, so the class the "voice" channel needs was an artefact of schooling rather
+    // than a real trade - the outside pass was right that the classes have to exist before the channels can be tested.
     if (land > 0) support.landed += a;
-    else if (school > 0.2) support.townsmen += a;
     else support.landless += a;
     if (ratio < 1) hungryAdults += a;
     wealthSum += h.income[i]; wealthCount += 1;
   }
   const opinion = weightSum > 0 ? opinionSum / weightSum : 0;
   const share = (v: number) => (adults > 0 ? v / adults : 0);
+  // the wage-earners, counted from the economy's own employment, and the rest of the adults split by whether they
+  // stand on ground. The three positions add to one; hunger is counted on its own.
+  const employedArr = s.k.cur.employed as Uint8Array | undefined;
+  let employedAdults = 0;
+  if (employedArr) for (let i = 0; i < employedArr.length; i++) if (employedArr[i]) employedAdults += 1;
+  const townShare = adults > 0 ? Math.min(1, employedAdults / adults) : 0;
+  const rest = 1 - townShare;
   const currents: Record<Current, number> = {
-    landed: share(support.landed), townsmen: share(support.townsmen),
-    landless: share(support.landless), hungry: share(hungryAdults),
+    landed: share(support.landed) * rest, townsmen: townShare,
+    landless: share(support.landless) * rest, hungry: share(hungryAdults),
   };
   // the record: what was done to whom, still remembered. A riot in living memory costs a crown standing even after
   // the harvest comes back, which is the whole point of a record that outlives the year.

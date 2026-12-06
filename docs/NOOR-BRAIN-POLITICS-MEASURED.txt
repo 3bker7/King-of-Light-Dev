@@ -359,3 +359,19 @@ per cent, under the twelve per cent where the powerful start to grumble).
 What varies: the mix. One seed spends 54 years with the townsmen speaking, another 18; riots run from 45 to 81 years
 in three centuries; the kingdom's size at year 300 ranges from 18,299 to 30,347. That is the model being a model:
 the same rules, different histories.
+
+A WAR THE CROWN HAS TO PAY FOR - FIRST MEASUREMENT
+The model's own rulers never tax past about ten per cent, so a conspiracy could only come from a policy the player
+picks. A war is the other way it should come: a crown that is raided raises the tax to pay for men, and a war is not
+over when the fighting stops, so the tax stays up while the debt is paid. Built: three war years at three times the
+king's own rate, then a debt that keeps the tax at 1.8 times the king's rate until it is paid off one year at a time.
+Measured, fixed world, seed 20261205, neighbours active, about three hundred years:
+  wars 2 (years 106 and 118). In those years the crown taxed 0.126 against 0.042 in peace.
+  The powerful's loyalty fell to 0.729 and 0.693 in the two war years, and to 0.476 at its lowest in the whole run.
+  No conspiracy. The debt was paid off by the end of the run.
+What that says: a short war, even at triple the peacetime tax, moves the powerful's loyalty but does not turn them,
+because loyalty moves toward its target slowly and the war ends before it arrives. To turn them the crown has to be at
+war for a generation, or tax high in peace, or fight more often than this world makes it fight. That is a finding
+about the world, not about the war rule: two wars in three centuries is a peaceful kingdom.
+Untested: a long war. The harness only ever ran the three-year war; nothing yet makes a war last longer, and that is
+the next thing to build if the crown is to be turned by war rather than by its own tax policy.
