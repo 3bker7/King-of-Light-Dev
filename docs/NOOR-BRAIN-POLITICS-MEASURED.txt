@@ -872,3 +872,16 @@ correction, while one with a warlike or greedy king is changed a great deal. Tha
 correction is real: it bites exactly where the king was doing something the old inputs hid.
 
 Two of the seven tables are now re-run with the real inputs (seeds 20261205 and 7). Five remain: 8, 11, 5, 13, 17.
+
+=== SEED 11 RE-RUN WITH THE REAL INPUTS ===
+
+  channels over 1000 years    none   riot   voice   quiet   flight
+  base rate, no favouritism   48     331    464     3       154
+  real rate and favouritism   27     389    291     3       290
+
+  standing range 0.301-0.707 both times; final standing 0.510 -> 0.394
+  population unchanged, as it must be.
+
+Same pattern as the other two: the townsmen's voice loses years to riots and to people leaving the land, and the crown
+ends less believed. Three of seven tables are now re-run with the real inputs (20261205, 7, 11). Four remain: 8, 5, 13,
+17.
