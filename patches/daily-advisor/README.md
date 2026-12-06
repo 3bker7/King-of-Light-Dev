@@ -22,3 +22,13 @@ deserves to hear.
 
 The limit, stated: the after was measured by computing the note at every day, not by reading it back off the saved
 state, because the wiring is not done. The note's content is measured; its delivery to the screen is not.
+
+## Second attempt at the wiring, and what it showed
+
+I tried a second insertion point in the reducer's returned state (there are two returns that carry the monthly briefing).
+The note is computed at every day wrap - verified by a print inside the block, once per day, with the function present -
+and still did not appear on the returned state. So the state the tick hands back is assembled from a path my two
+insertion points do not cover.
+
+That is a job for someone who owns the tick path, or for Biro's side, and it is one call. What is proven here is the
+note's content: 90 of 90 days, none empty, 81 with a real event line, every line carrying its own number.
