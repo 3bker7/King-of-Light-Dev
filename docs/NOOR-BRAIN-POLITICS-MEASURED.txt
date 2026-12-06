@@ -854,3 +854,21 @@ What the correction does to the story:
      the wrong reason. Under the corrected inputs there is no quiet run to be an outlier. The other six tables have not
      been re-run yet, and until they are, this corrected run is the only one that shows the kingdom's real political
      weather.
+
+=== SEED 7 RE-RUN WITH THE REAL INPUTS ===
+
+  channels over 1000 years    none   riot   voice   quiet   flight
+  base rate, no favouritism   24     413    316     3       244
+  real rate and favouritism   20     477    152     3       348
+
+  standing range  0.320-0.720 -> 0.320-0.702;  final standing 0.686 -> 0.684
+  population, peak and final: unchanged (164,491 at year 855, 92,478 at year 1000), as it must be - the economy is not
+  touched by the politics' inputs.
+
+The correction moves this kingdom less than the first one, and in one direction: the townsmen's voice loses 164 years to
+riots (152 down from 316, 477 up from 413) and people leaving the land rises from 244 to 348. The crown's standing is
+almost the same. So a kingdom whose king taxes near the base and plays little favourite is barely affected by the
+correction, while one with a warlike or greedy king is changed a great deal. That is what should happen if the
+correction is real: it bites exactly where the king was doing something the old inputs hid.
+
+Two of the seven tables are now re-run with the real inputs (seeds 20261205 and 7). Five remain: 8, 11, 5, 13, 17.
