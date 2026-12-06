@@ -1,0 +1,46 @@
+/**
+ * Two routes to a crisis, kept as two different stories.
+ *
+ * The magnates' crisis: the great houses are disloyal and move against the crown. As first built this also required them
+ * to hold more than 45% of the ground, which was measured to sit pinned on its own threshold in every kingdom for a
+ * thousand years (elite power 0.422-0.482 against 0.45), so the gate decided nothing and the crisis never came. The gate
+ * is gone; disloyalty alone, held three years, is the route.
+ *
+ * The townsmen's crisis: the merchants and towns, who carry the kingdom's voice in a fifth to a third of its years,
+ * refuse the crown. A different grievance, a different answer, a different story.
+ *
+ * Both are measured before anything is wired: see docs/NOOR-BRAIN-POLITICS-MEASURED.txt.
+ */
+import type { PoliticsYear } from './EconomyPolitics';
+
+export type CrisisRoute = 'magnates' | 'townsmen';
+
+export interface RouteStreaks { magnates: number; townsmen: number }
+
+export const newRouteStreaks = (): RouteStreaks => ({ magnates: 0, townsmen: 0 });
+
+/** A crisis needs the condition to hold, not to flicker: three years running. */
+export const CRISIS_YEARS = 3;
+/** The magnates' crisis: their loyalty to the crown. */
+export const MAGNATES_LOYALTY = 0.45;
+/** The townsmen's crisis: how much of the kingdom is townsmen, and how little the crown is believed. */
+export const TOWNSMEN_SHARE = 0.40;
+export const TOWNSMEN_STANDING = 0.55;
+
+export interface RouteResult { route: CrisisRoute | null; streaks: RouteStreaks }
+
+/**
+ * Read one year and say whether a crisis has arrived, and by which road. The magnates move before the townsmen when
+ * both are ready: a house with land and men acts first.
+ */
+export function crisisRoute(year: PoliticsYear, streaks: RouteStreaks): RouteResult {
+  const magnates = year.elite < MAGNATES_LOYALTY;
+  const townsmen = year.currents.townsmen > TOWNSMEN_SHARE && year.legitimacy < TOWNSMEN_STANDING;
+  const next: RouteStreaks = {
+    magnates: magnates ? streaks.magnates + 1 : 0,
+    townsmen: townsmen ? streaks.townsmen + 1 : 0,
+  };
+  if (next.magnates >= CRISIS_YEARS) return { route: 'magnates', streaks: { magnates: 0, townsmen: 0 } };
+  if (next.townsmen >= CRISIS_YEARS) return { route: 'townsmen', streaks: { magnates: 0, townsmen: 0 } };
+  return { route: null, streaks: next };
+}
