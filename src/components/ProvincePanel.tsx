@@ -9,6 +9,7 @@ import {
   ScrollText,
   Tent,
   Users,
+  X,
 } from 'lucide-react';
 import { findPalaceCube } from '../game/production';
 import {
@@ -97,6 +98,7 @@ export function ProvincePanelChip({
 export function ProvincePanel({
   state,
   isOpen,
+  onToggle,
   onFlyToProvince,
   onFlyToCube,
 }: ProvincePanelProps) {
@@ -111,20 +113,32 @@ export function ProvincePanel({
   return (
     <section
       dir="rtl"
-      className="panel-rise mt-1.5 w-[332px] max-w-[calc(100vw-104px)] sm:max-w-[calc(100vw-24px)] max-h-[calc(100dvh-160px)] overflow-y-auto parchment-panel border border-[#C9962E] shadow-2xl p-3 space-y-2.5"
+      className="panel-rise mt-1.5 w-[332px] max-w-[calc(100vw-104px)] sm:max-w-[calc(100vw-24px)] max-h-[calc(100dvh-160px)] parchment-panel border border-[#C9962E] shadow-2xl flex flex-col overflow-hidden"
     >
       {/* Header */}
-      <div className="flex items-center justify-between pb-1.5 border-b border-[#E3D3AC]">
+      <div className="flex items-center justify-between px-3 pt-3 pb-1.5 border-b border-[#E3D3AC] panel-pinned-header">
         <div className="flex items-center gap-1.5">
           <Flag className="w-4 h-4 text-[#14524A]" />
           <h2 className="text-xs font-extrabold text-[#2B2118]">
             الولايات والقرى
           </h2>
         </div>
-        <span className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
-          {sortedProvinces.length} ولاية
-        </span>
+        <div className="flex items-center gap-1.5">
+          <span className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
+            {sortedProvinces.length} ولاية
+          </span>
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-label="إغلاق"
+            className="w-6 h-6 rounded-md hover:bg-[#EFE2C2] text-[#4F3F2B] flex items-center justify-center transition-colors"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
       </div>
+
+      <div className="flex-1 overflow-y-auto parchment-scroll px-3 py-2.5 space-y-2.5">
 
       {/* Arrival Camp status strip when active */}
       {hasCampActivity && (
@@ -324,6 +338,7 @@ export function ProvincePanel({
             })}
           </ul>
         )}
+      </div>
       </div>
     </section>
   );

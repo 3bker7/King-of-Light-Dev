@@ -1,4 +1,4 @@
-import { CheckCircle2, ChevronDown, Circle, Coins, Target } from 'lucide-react';
+import { CheckCircle2, ChevronDown, Circle, Coins, Target, X } from 'lucide-react';
 import {
   LEVEL_1_FOOD_TARGET,
   LEVEL_1_SATISFACTION_TARGET,
@@ -86,16 +86,27 @@ export function Objectives({
   const completedCount = currentObjectives.filter((o) => o.completed).length;
 
   const card = isOpen ? (
-    <section className="panel-rise mt-1.5 w-[275px] max-w-[calc(100vw-24px)] max-h-[calc(100dvh-160px)] overflow-y-auto parchment-scroll parchment-panel border border-[#C9962E] shadow-2xl p-3 space-y-2">
-      <div className="flex items-center justify-between pb-1.5 border-b border-[#E3D3AC]">
+    <section className="panel-rise mt-1.5 w-[275px] max-w-[calc(100vw-24px)] max-h-[calc(100dvh-160px)] parchment-panel border border-[#C9962E] shadow-2xl flex flex-col overflow-hidden">
+      <div className="flex items-center justify-between px-3 pt-3 pb-1.5 border-b border-[#E3D3AC] panel-pinned-header">
         <span className="text-xs font-extrabold text-[#2B2118]">
           {STRINGS.levelTitles[state.level]}
         </span>
-        <span className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
-          {completedCount} / {currentObjectives.length}
-        </span>
+        <div className="flex items-center gap-1.5">
+          <span className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
+            {completedCount} / {currentObjectives.length}
+          </span>
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-label={STRINGS.modals.close}
+            className="w-6 h-6 rounded-md hover:bg-[#EFE2C2] text-[#4F3F2B] flex items-center justify-center transition-colors"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
       </div>
 
+      <div className="flex-1 overflow-y-auto parchment-scroll px-3 py-2">
       <ul className="space-y-1.5">
         {currentObjectives.map((obj) => {
           const label = nameOrFallbackAr(STRINGS.objectives.items[obj.id], 'objective');
@@ -149,6 +160,7 @@ export function Objectives({
           );
         })}
       </ul>
+      </div>
     </section>
   ) : null;
 

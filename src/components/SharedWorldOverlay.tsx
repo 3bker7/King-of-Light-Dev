@@ -154,7 +154,7 @@ export function SharedWorldOverlay({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#E3D3AC] pb-3">
+        <div className="flex items-center justify-between border-b border-[#E3D3AC] pb-3 panel-pinned-header">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-[#14524A] text-[#F2CA6B] flex items-center justify-center shrink-0">
               <Globe className="w-5 h-5" />

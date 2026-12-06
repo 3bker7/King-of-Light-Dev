@@ -32,7 +32,7 @@ export function StockOverlay({ warehouse, onClose }: StockOverlayProps) {
         role="dialog"
         aria-label="المخزون"
       >
-        <div className="flex items-center justify-between px-4 py-3 border-b border-[#E3D3AC] shrink-0">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-[#E3D3AC] shrink-0 panel-pinned-header">
           <div className="flex items-center gap-2">
             <WarehouseIcon className="w-5 h-5 text-[#14524A]" />
             <h2 className="text-base font-extrabold text-[#2B2118]">المخزون</h2>

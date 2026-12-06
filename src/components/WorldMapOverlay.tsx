@@ -396,7 +396,7 @@ export function WorldMapOverlay({
         className="w-full max-w-[700px] max-h-[88dvh] parchment-panel border-2 border-[#C9962E] shadow-2xl flex flex-col overflow-hidden"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 bg-[#F4E7C8] border-b border-[#E3D3AC] shrink-0">
+        <div className="flex items-center justify-between px-4 py-3 bg-[#F4E7C8] border-b border-[#E3D3AC] shrink-0 panel-pinned-header">
           <div className="flex items-center gap-2 text-[#2B2118]">
             <Compass className="w-5 h-5 text-[#14524A]" />
             <div>

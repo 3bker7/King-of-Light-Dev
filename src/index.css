@@ -93,6 +93,34 @@
   border-radius: 9999px;
 }
 
+/* Sticky panel headers (owner defect, 2026-12-06): a panel's title +
+   close bar must never scroll away with its content. One shared pattern,
+   two sanctioned forms:
+   - .panel-pinned-header — the header is a NON-scrolling flex sibling
+     above the panel's own scroll body (flex-column panels). The pin is
+     flex-shrink: 0; the soft shadow separates the bar from whatever
+     scrolls beneath it.
+   - .panel-sticky-header — the header lives INSIDE the scroll region
+     (the Inspector's swappable bodies) and sticks to the region's top.
+     The solid parchment background (the .parchment-panel colour) keeps
+     scrolled text from ever showing through; pair it with negative
+     margins over the scroll body's padding so content passes fully
+     underneath the bar, never beside it. */
+.panel-pinned-header {
+  flex-shrink: 0;
+  position: relative;
+  z-index: 20;
+  box-shadow: 0 8px 10px -8px rgba(90, 70, 30, 0.35);
+}
+
+.panel-sticky-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background-color: #FBF3DF;
+  box-shadow: 0 8px 10px -8px rgba(90, 70, 30, 0.35);
+}
+
 /* B71 — entry / loading screen scene (فريق التصميم). Pure CSS motion:
    transforms and opacity only, no JS animation loop, no image assets.
    The palette class is chosen from the kingdom's real clock

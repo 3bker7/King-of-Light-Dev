@@ -166,7 +166,7 @@ export function BankOverlay({
         dir="rtl"
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-[#E2BA64] bg-[#F7EED8]/80">
+        <div className="flex items-center justify-between p-4 border-b border-[#E2BA64] bg-[#F7EED8]/80 panel-pinned-header">
           <div className="flex items-center gap-2.5">
             <div className="w-10 h-10 rounded-xl bg-[#14524A] text-[#F2CA6B] flex items-center justify-center shadow-xs">
               <Landmark className="w-5 h-5" />

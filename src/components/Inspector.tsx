@@ -2159,7 +2159,7 @@ export function Inspector({
 
   const renderKingdomSummary = () => (
     <div className="space-y-3">
-      <div className="flex items-center justify-between pb-2 border-b border-[#E3D3AC]">
+      <div className="flex items-center justify-between pb-2 border-b border-[#E3D3AC] panel-sticky-header -mx-3 px-3 -mt-3 pt-3">
         <div className="flex items-center gap-1.5 text-[#2B2118]">
           <Users className="w-4 h-4 text-[#14524A]" />
           <h3 className="text-sm font-extrabold">
@@ -2358,7 +2358,7 @@ export function Inspector({
     if (selectedCube) {
       return (
         <div className="space-y-3">
-          <div className="flex items-center justify-between pb-2 border-b border-[#E3D3AC]">
+          <div className="flex items-center justify-between pb-2 border-b border-[#E3D3AC] panel-sticky-header -mx-3 px-3 -mt-3 pt-3">
             <div className="flex items-center gap-1.5 text-[#2B2118]">
               <MapPin className="w-4 h-4 text-[#14524A]" />
               <h3 className="text-sm font-extrabold">

@@ -419,7 +419,7 @@ export function CitizenCard({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between pb-2 border-b border-[#E3D3AC]">
+      <div className="flex items-center justify-between pb-2 border-b border-[#E3D3AC] panel-sticky-header -mx-3 px-3 -mt-3 pt-3">
         <div className="flex items-center gap-2 min-w-0">
           <div className="w-8 h-8 rounded-lg bg-[#14524A]/12 text-[#14524A] flex items-center justify-center shrink-0">
             <User className="w-4 h-4" />

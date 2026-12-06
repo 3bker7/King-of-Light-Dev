@@ -73,7 +73,7 @@ export function BourseModal({
         className="w-full max-w-xl max-h-[86vh] parchment-panel border-2 border-[#C9962E] p-5 flex flex-col gap-3"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-[#E3D3AC] pb-3">
+        <div className="flex items-center justify-between border-b border-[#E3D3AC] pb-3 panel-pinned-header">
           <div className="flex items-center gap-2">
             <div className="w-9 h-9 rounded-xl bg-[#14524A] text-[#F2CA6B] flex items-center justify-center">
               <Store className="w-5 h-5" />
@@ -460,10 +460,10 @@ export function SettingsModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-sm max-h-[92dvh] overflow-y-auto parchment-scroll parchment-panel border-2 border-[#C9962E] p-5 space-y-4"
+        className="w-full max-w-sm max-h-[92dvh] parchment-panel border-2 border-[#C9962E] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-[#E3D3AC] pb-3">
+        <div className="flex items-center justify-between border-b border-[#E3D3AC] px-5 pt-5 pb-3 panel-pinned-header">
           <div className="flex items-center gap-2">
             <Settings className="w-5 h-5 text-[#14524A]" />
             <h2 className="text-base font-extrabold text-[#2B2118]">
@@ -480,6 +480,7 @@ export function SettingsModal({
           </button>
         </div>
 
+        <div className="flex-1 overflow-y-auto parchment-scroll px-5 py-4 space-y-4">
         {/* Sound Mute Toggle */}
         <div className="flex items-center justify-between p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC]">
           <div className="flex items-center gap-2 text-xs font-extrabold text-[#2B2118]">
@@ -758,6 +759,7 @@ export function SettingsModal({
               </div>
             </div>
           )}
+        </div>
         </div>
       </div>
     </div>

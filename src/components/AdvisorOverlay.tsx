@@ -478,7 +478,7 @@ export function AdvisorOverlay({
         className="w-full max-w-[580px] max-h-[86dvh] parchment-panel border-2 border-[#C9962E] shadow-2xl rounded-2xl flex flex-col overflow-hidden"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 bg-[#F4E7C8] border-b border-[#E3D3AC] shrink-0">
+        <div className="flex items-center justify-between px-4 py-3 bg-[#F4E7C8] border-b border-[#E3D3AC] shrink-0 panel-pinned-header">
           <div className="flex items-center gap-2.5 text-[#2B2118]">
             <div className="w-9 h-9 rounded-xl bg-[#14524A] text-[#F2CA6B] flex items-center justify-center shadow-xs">
               <Sparkles className="w-5 h-5" />

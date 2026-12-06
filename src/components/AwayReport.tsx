@@ -1,4 +1,4 @@
-import { AlertTriangle, BookOpen, Clock, Coins, Flag, Globe, Heart, Landmark, ScrollText, TrendingUp, Users, Wallet } from 'lucide-react';
+import { AlertTriangle, BookOpen, Clock, Coins, Flag, Globe, Heart, Landmark, ScrollText, TrendingUp, Users, Wallet, X } from 'lucide-react';
 import { TRADED_RESOURCES } from '../game/constants';
 import { formatPopulationCausesAr } from '../game/family';
 import {
@@ -27,8 +27,8 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-      <div className="w-full max-w-md max-h-[85dvh] overflow-y-auto parchment-scroll parchment-panel border-2 border-[#C9962E] p-5 space-y-4">
-        <div className="flex items-center gap-2.5 border-b border-[#E3D3AC] pb-3">
+      <div className="w-full max-w-md max-h-[85dvh] parchment-panel border-2 border-[#C9962E] flex flex-col overflow-hidden">
+        <div className="flex items-center gap-2.5 border-b border-[#E3D3AC] px-5 pt-5 pb-3 panel-pinned-header">
           <div className="w-10 h-10 rounded-xl bg-[#14524A] text-[#F2CA6B] flex items-center justify-center shrink-0">
             <Clock className="w-5 h-5" />
           </div>
@@ -50,8 +50,17 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
               </p>
             )}
           </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={STRINGS.modals.close}
+            className="w-8 h-8 rounded-xl bg-[#EFE2C2] hover:bg-[#E4D1A5] text-[#2B2118] flex items-center justify-center transition-colors shrink-0 mr-auto"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
 
+        <div className="flex-1 overflow-y-auto parchment-scroll px-5 py-4 space-y-4">
         <div className="space-y-3 text-xs">
           {/* Legacy shop gold row (only shown if non-zero) */}
           {report.goldEarnedByShops > 0 && (
@@ -345,6 +354,7 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
         >
           {STRINGS.modals.continuePlay}
         </button>
+        </div>
       </div>
     </div>
   );
