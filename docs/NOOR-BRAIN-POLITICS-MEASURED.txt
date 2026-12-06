@@ -1209,8 +1209,8 @@ What the counts say:
 2. Route D - the magnates alone, without the power gate - gives 2 to 6 crises per kingdom and is the smallest change to
    the rule that already exists: it removes the gate that cannot discriminate rather than adding a new condition.
 3. Route A is the only one that is a different kind of crisis: not the great houses but the townsmen, who have been
-   carrying the kingdom's voice in 219 to 321 years of every thousand. It fires in six of the seven kingdoms (0 in the
-   eighth) and its episodes are short, 5 to 21 years, which suits a demand that is answered or refused.
+   carrying the kingdom's voice in 219 to 321 years of every thousand. It fires in six of the seven kingdoms (none in
+   the kingdom of seed 8) and its episodes are short, 5 to 21 years, which suits a demand that is answered or refused.
 4. Routes B and C are hunger routes, and their episodes run for a century or more. A crisis that lasts 136 years is not
    a crisis; it is a condition. Hunger belongs in the channel the kingdom already has for it, not as a second trigger.
 
