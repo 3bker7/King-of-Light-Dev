@@ -338,3 +338,12 @@ challenge in this model has been resolved rather than merely described.
 Still true and stated: buying, breaking, dividing and conceding do not resolve anything while the tax stands, and the
 model's own ruler kinds top out near a ten per cent tax, so a conspiracy needs either a hard-taxing policy the player
 chooses or a king kind that taxes for a war.
+
+THE SHEET AFTER THE FLOOR AND THE FIFTH ANSWER
+With three gold in the treasury the sheet no longer offers to buy the powerful back: below fifty gold a cost is not a
+choice and the option is not offered. In its place, and in every year a conspiracy stands, the sheet now carries the
+answer that reaches the cause:
+  option: lower the kingdom's tax rate - the tax is the cause, not the mood: the powerful turned because the crown
+          takes too much of what they earn [cost: less in the treasury every year that follows, and the king's own
+          greed still multiplies whatever rate the crown sets]
+That is six options in a challenge year: three for the people, three for the powerful.

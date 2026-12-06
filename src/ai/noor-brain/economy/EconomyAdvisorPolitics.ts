@@ -11,6 +11,9 @@ import type { NeighbourYear } from './EconomyNeighbours';
 interface Seam { k: { year: number; w: { n: number; treasury: number; p_food: number } } }
 const seam = (eco: Economy): Seam => eco as unknown as Seam;
 
+/** Authored: below this much gold a cost is not a choice, and the option is not offered. */
+export const MIN_TREASURY_TO_OFFER = 50;
+
 /** One advice sheet from the politics layer and the neighbours. */
 export function politicsAdvice(eco: Economy, polit: PoliticsYear, state: PoliticsState, neigh: NeighbourYear | null): Advice {
   const s = seam(eco);
@@ -39,7 +42,7 @@ export function politicsAdvice(eco: Economy, polit: PoliticsYear, state: Politic
   if (traders.length) pressures.push({ what: 'grain offered by neighbours', value: traders.length,
     reading: 'grain is dear here, so the neighbours are bringing theirs to sell' });
 
-  if (askers.length) {
+  if (askers.length && s.k.w.treasury >= MIN_TREASURY_TO_OFFER) {
     const gold = Math.max(0, s.k.w.treasury) * 0.05;
     options.push({ what: 'pay the tribute', why: 'it buys about fifteen years of quiet from that neighbour',
       cost: `${gold.toFixed(0)} out of a treasury of ${s.k.w.treasury.toFixed(0)}` });
@@ -71,12 +74,14 @@ export function politicsAdvice(eco: Economy, polit: PoliticsYear, state: Politic
     pressures.push({ what: 'the powerful against the crown', value: polit.elitePower,
       reading: `the largest tenth of households hold ${(polit.elitePower * 100).toFixed(0)} per cent of the ground and their loyalty is ${polit.elite.toFixed(2)}, which is a conspiracy and not a mood` });
     const gold = Math.max(0, s.k.w.treasury) * 0.25;
-    options.push({ what: 'buy the powerful back', why: 'their loyalty fell because the crown taxed them; gold and a share of the ground are what they want',
+    if (s.k.w.treasury >= MIN_TREASURY_TO_OFFER) options.push({ what: 'buy the powerful back', why: 'their loyalty fell because the crown taxed them; gold and a share of the ground are what they want',
       cost: `a quarter of the treasury, ${gold.toFixed(0)} of ${s.k.w.treasury.toFixed(0)}, and the crown is weaker for it` });
     options.push({ what: 'break them', why: 'a conspiracy answered by force ends, and the ground it held comes back to the crown',
       cost: 'men, and the game counts the dead; a failed answer leaves them stronger and angrier' });
     options.push({ what: 'set one against the others', why: 'powerful men who distrust each other do not act together',
       cost: 'favour shown to one house is a grievance to the rest, and favour is what lowered their loyalty to begin with' });
+    options.push({ what: "lower the kingdom's tax rate", why: 'the tax is the cause, not the mood: the powerful turned because the crown takes too much of what they earn',
+      cost: "less in the treasury every year that follows, and the king's own greed still multiplies whatever rate the crown sets" });
     options.push({ what: 'concede and rule through them', why: 'a crown that cannot beat its magnates can still reign over them',
       cost: 'the crown keeps its name and loses the power to tax them' });
   }
