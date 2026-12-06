@@ -3594,7 +3594,15 @@ export class PeopleAgentsManager {
       desiredSpecs.push({ role: 'police', workSpot: null, citizen: null });
     }
 
-    // Staffed workers — bound to real registry citizens employed at each exact cube + theme
+    // Staffed workers — bound to real registry citizens employed at each exact cube + theme.
+    // A slot whose job is held by NO registry citizen spawns NO figure:
+    // the visual layer must never invent a person. An unbound staffed
+    // figure used to appear at the workplace wearing a plausible name
+    // from the citizens' own name pool, and clicking it opened a
+    // nameless reduced card whose "mood" was the kingdom-wide
+    // satisfaction fallback — a fake citizen indistinguishable from a
+    // real employed one (owner report 2026-12-05: "كده تحسه بج").
+    // A workplace with 1 of 2 jobs filled now truthfully shows 1 worker.
     for (let i = 0; i < staffedWorkSlots.length; i++) {
       const ws = staffedWorkSlots[i];
       for (let k = 0; k < ws.count; k++) {
@@ -3605,7 +3613,9 @@ export class PeopleAgentsManager {
             c.jobThemeId === ws.spot.themeId &&
             ageYears(c, this.totalMonths) >= 14
         );
-        desiredSpecs.push({ role: ws.role, workSpot: ws.spot, citizen: bound });
+        if (bound) {
+          desiredSpecs.push({ role: ws.role, workSpot: ws.spot, citizen: bound });
+        }
       }
       if (desiredSpecs.length >= targetCount) break;
     }
@@ -3680,6 +3690,13 @@ export class PeopleAgentsManager {
         }
       }
 
+      // Every visible townsfolk figure is a real registry citizen. When
+      // every available citizen is already claimed (e.g. the remaining
+      // registry members are arrival-camp residents, who get their own
+      // camp figures), STOP — never pad the street with an invented
+      // person carrying a borrowed name and a fake profile.
+      if (!bound) break;
+
       desiredSpecs.push({
         role: resolvedRole,
         workSpot: resolvedWorkSpot,
@@ -3687,6 +3704,12 @@ export class PeopleAgentsManager {
       });
       cycleIdx += 1;
     }
+
+    // The number of figures this sync actually wants: police + every
+    // spec bound to a real citizen. It can be BELOW targetCount now
+    // that unfilled jobs and exhausted registries no longer spawn
+    // invented figures — the matching pass below runs on specCount.
+    const specCount = desiredSpecs.length;
 
     const roleSig = desiredSpecs
       .map(
@@ -3721,7 +3744,7 @@ export class PeopleAgentsManager {
     if (
       droppedDeceased ||
       fullSig !== this.lastRoleSignature ||
-      this.agents.length !== targetCount
+      this.agents.length !== specCount
     ) {
       this.lastRoleSignature = fullSig;
 
@@ -3740,7 +3763,7 @@ export class PeopleAgentsManager {
       const nextAgents: LivingAgent[] = [];
       const consumedAgentIds = new Set<number>();
 
-      for (let i = 0; i < targetCount; i++) {
+      for (let i = 0; i < specCount; i++) {
         const spec = desiredSpecs[i];
         const homeByCube =
           spec.citizen && spec.citizen.homeCubeId !== null

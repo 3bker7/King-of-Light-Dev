@@ -241,6 +241,7 @@ interface SlotCardProps {
   onDemolish: () => void;
   onSetPastureAnimal?: (cubeId: number, animal: PastureAnimalType) => void;
   onFixHint?: (themeId: ThemeId) => void;
+  onSelectCitizen?: (citizenId: number) => void;
 }
 
 function SlotCard({
@@ -256,6 +257,7 @@ function SlotCard({
   onDemolish,
   onSetPastureAnimal,
   onFixHint,
+  onSelectCitizen,
 }: SlotCardProps) {
   const def = THEMES[themeId];
   const produces = def.cycleSeconds !== null;
@@ -412,6 +414,21 @@ function SlotCard({
       : null;
 
   const seaStats = themeId === 'sea' ? getSeaFishOutput(allCubes, cube) : null;
+  // Citizen-profile fix (2026-12-05, sim finding S6c): the REAL workers
+  // of this exact slot, read from the registry records the labor engine
+  // writes (jobCubeId + jobSlot + jobThemeId — the same triple the
+  // visual layer binds figures by). A working citizen's figure is
+  // hidden while she is indoors, so she cannot be clicked in the
+  // street; her name here opens her full profile at any hour.
+  const slotWorkers =
+    gameState && def.workers > 0
+      ? gameState.citizens.filter(
+          (c) =>
+            c.jobCubeId === cube.id &&
+            (c.jobSlot ?? 0) === slot &&
+            c.jobThemeId === themeId
+        )
+      : [];
   const isCommercialVenue =
     themeId === 'shop' ||
     themeId === 'restaurant' ||
@@ -446,6 +463,32 @@ function SlotCard({
           {STRINGS.footprint[def.footprint]}
         </span>
       </div>
+
+      {/* The slot's real workers — each name opens the citizen's full
+          profile (reachable even while she works indoors). */}
+      {slotWorkers.length > 0 && (
+        <div className="p-2 rounded-lg bg-[#14524A]/5 border border-[#14524A]/15 space-y-1">
+          <div className="text-[10px] font-bold text-[#14524A]">العاملون هنا</div>
+          {slotWorkers.map((w) => (
+            <div key={w.id} className="flex items-center justify-between gap-2 text-xs">
+              {onSelectCitizen ? (
+                <button
+                  type="button"
+                  onClick={() => onSelectCitizen(w.id)}
+                  className="font-extrabold text-[#14524A] underline decoration-dotted underline-offset-4 hover:text-[#1B685E] transition-colors"
+                >
+                  {w.name}
+                </button>
+              ) : (
+                <span className="font-extrabold text-[#2B2118]">{w.name}</span>
+              )}
+              <span className="text-[11px] font-bold text-[#6F5C43]">
+                {ageYears(w, gameState!.totalMonths)} سنة
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Production summary */}
       <div className="text-xs text-[#4F3F2B] leading-relaxed">
@@ -2390,6 +2433,7 @@ export function Inspector({
                         onDemolish={() => onDemolishTheme(selectedCube.id, 0)}
                         onSetPastureAnimal={onSetPastureAnimal}
                         onFixHint={onFixHint}
+                        onSelectCitizen={onSelectCitizen}
                       />
                       {/* Chain Step 3, element 2 (M4/M5): the business's
                           profit books — the equation, audited: net =
@@ -2542,6 +2586,7 @@ export function Inspector({
               onDemolish={() => onDemolishTheme(selectedCube.id, 0)}
               onSetPastureAnimal={onSetPastureAnimal}
               onFixHint={onFixHint}
+              onSelectCitizen={onSelectCitizen}
             />
           ) : (
             <div className="space-y-2.5">
@@ -2560,6 +2605,7 @@ export function Inspector({
                 onDemolish={() => onDemolishTheme(selectedCube.id, 0)}
                 onSetPastureAnimal={onSetPastureAnimal}
                 onFixHint={onFixHint}
+                onSelectCitizen={onSelectCitizen}
               />
               {selectedCube.secondThemeId ? (
                 <SlotCard
@@ -2577,6 +2623,7 @@ export function Inspector({
                   onDemolish={() => onDemolishTheme(selectedCube.id, 1)}
                   onSetPastureAnimal={onSetPastureAnimal}
                   onFixHint={onFixHint}
+                  onSelectCitizen={onSelectCitizen}
                 />
               ) : (
                 <div className="p-2.5 rounded-xl bg-[#F5EAD0] border border-dashed border-[#D3BE8F] space-y-2 text-[11px] font-bold text-[#6F5C43]">
