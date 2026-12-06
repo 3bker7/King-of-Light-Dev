@@ -1,0 +1,45 @@
+--- src/game/gameState.ts	2026-12-06 15:27:09.367613921 +0200
++++ src/game/gameState.ts	2026-12-06 18:03:57.421255128 +0200
+@@ -251,6 +251,7 @@
+ } from './chains';
+ import { sellClosedBusinessStock } from './closureSale';
+ import { addToPrivateBooks } from './privateBooks';
++import { computeDailyNote } from './dailyAdvisor';
+ import {
+   computeProvinces,
+   createProvinceEvent,
+@@ -2078,6 +2079,7 @@
+       let nextConstructionIstisna = state.constructionIstisna;
+       let nextLastBankNetWorthWarnMonth = state.lastBankNetWorthWarnMonth;
+       let nextAdvisorBriefing = state.advisorBriefing;
++      let nextDailyNote: any = (state as any).dailyNote ?? null;
+       let nextDecrees = state.decrees;
+       let nextProvinces = state.provinces;
+       let nextCamp = state.camp;
+@@ -2210,6 +2212,18 @@
+       }
+ 
+       if (dayWrapped) {
++        // The daily advisor: a note for the day that just ended, from the
++        // day's own records (dailyAdvisor.ts). Derived, never saved.
++        nextDailyNote = computeDailyNote({
++          day: nextDay,
++          ledger: nextLedger,
++          gold: nextGold,
++          arrears: nextArrears,
++          population: nextPopulation,
++          hungerFlag: nextHungerFlag,
++          pendingArrivals: nextPendingArrivals,
++          lastMonthStats: state.lastMonthStats as any,
++        });
+         nextDailyShopGold = 0;
+         nextDay += 1;
+ 
+@@ -2598,6 +2612,7 @@
+             politicsEnabled: state.politicsEnabled === true,
+             decrees: nextDecrees,
+             advisorBriefing: nextAdvisorBriefing,
++            dailyNote: nextDailyNote,
+             provinces: nextProvinces,
+             camp: nextCamp,
+             provinceEvents: nextProvinceEvents,
