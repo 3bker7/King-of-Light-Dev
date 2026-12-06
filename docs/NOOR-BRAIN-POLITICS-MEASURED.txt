@@ -885,3 +885,16 @@ Two of the seven tables are now re-run with the real inputs (seeds 20261205 and 
 Same pattern as the other two: the townsmen's voice loses years to riots and to people leaving the land, and the crown
 ends less believed. Three of seven tables are now re-run with the real inputs (20261205, 7, 11). Four remain: 8, 5, 13,
 17.
+
+=== SEED 13 RE-RUN WITH THE REAL INPUTS ===
+
+  channels over 1000 years    none   riot   voice   quiet   flight
+  base rate, no favouritism   37     296    514     1       152
+  real rate and favouritism   29     406    219     2       344
+
+  standing 0.175-0.725 -> 0.175-0.698;  final standing 0.622 -> 0.566
+  neighbours over the thousand years: 15 raid years, 68 tribute years, 29 trade years (actions 2,827 nothing, 70
+  tribute, 17 raid, 86 trade) - the most raided of the runs so far.
+
+Four of seven tables are re-run with the real inputs (20261205, 7, 11, 13). Three remain: 8, 5, 17.
+Every re-run so far has moved the same way: voice down, riots and flight up, final standing down.
