@@ -1,25 +1,24 @@
 # The kingdom's politics, in plain words
 
-This is the short version, written to be read out loud. Every number in it came from a run; the technical record with
-every line is in the other documents.
+The short version, written to be read out loud. Every number here came from a run; the full record with every line is
+in the other documents.
 
 ## What the kingdom now does by itself
 
 The kingdom has people, ground, a harvest and a grain price. On top of that it now has a political life of its own.
 
-Each adult stands somewhere. Most stand on ground of their own. Some work for a wage in a town - and that is counted
-from real wage work in the economy, not guessed from schooling. A few stand on nothing. Separately, some go hungry,
+Each adult stands somewhere. Most stand on ground of their own. Some work for a wage in a town, and that is counted from
+real wage work in the economy rather than guessed from schooling. A few stand on nothing. Separately, some go hungry,
 which is a state a person can be in whatever their position.
 
 Each household has an opinion of the year, from its own income against its own need. The crown has a standing of its
 own, built from what it actually does: whether the people are fed, whether it keeps its own law, whether there is
-peace, and how heavy the tax is. The people's opinion and the crown's standing are now two different things: over two
-hundred years on the well-run world they move together only loosely (0.36 on a scale where 1 is identical, where
-before they were the same number wearing two hats).
+peace, and how heavy the tax is. The two are no longer the same number wearing two hats, but they are not strangers
+either: on a badly run world they still move together about seven tenths of the way over two hundred years.
 
 The powerful have two separate things: loyalty, and power. Power is how much of the kingdom's ground the largest tenth
-of households holds. In the well-run world that share goes from a quarter to about half over the first century, so the
-powerful become able to act whether or not they want to.
+of households holds. On the well-run world that share goes from about a quarter of the ground at year fifty to over
+half by year a hundred, and stays there. So the powerful become able to act whether or not they want to.
 
 ## What the people do about it
 
@@ -28,18 +27,18 @@ Four things, and which one happens comes from the numbers, not from a die:
 - the townsmen speak to the crown, when there are enough of them and the crown is still believed;
 - people riot, when they are hungry and the crown is not believed;
 - people leave the land, when they have no ground and the crown is not believed;
-- or they grumble quietly, and most years nothing happens at all.
+- or they grumble quietly, and many years nothing happens at all.
 
-In four different runs of three hundred years each, all four happened in every run. The mix varied a lot - one kingdom
-spent 54 years with the townsmen speaking, another 18; riots ran from 45 to 81 years in three centuries - which is what
-a living world looks like.
+In four different runs of a hundred and fifty years each, all four happened in every run, and the mix varied a great
+deal: riots in 45 to 81 of the 150 years, the townsmen speaking in 15 to 54, people leaving the land in 11 to 34,
+quiet grumbling in 2 to 16, and nothing at all in 18 to 42. That spread is what a living world looks like.
 
 ## What the kingdom remembers
 
 The crown's past is remembered, and it fades with the people who lived through it: an event counts half as much every
-thirty years, and only among those still alive to remember it. On the hungry world that memory costs a crown about a
-tenth of its standing at its worst, and still costs it at the end - the past does not wash off in one good harvest. On
-the calm world it changes almost nothing, which is right.
+thirty years, and only among those still alive to remember it. On the badly run world the riots of the first years
+still weighed three quarters of what they did when they happened, and had faded to a fifth of it by year fifty-nine.
+The record fades. It does not wash off.
 
 ## What the king is told, and what he can do
 
@@ -47,43 +46,57 @@ Each year the crown gets a sheet: a headline, the pressures that are binding wit
 options with what each would cost. Nothing on it decides anything.
 
 A real line from a bad year: "The people are rioting: they are hungry and the crown has lost their belief." The
-pressures behind it: standing 0.468, three adults in four going hungry, and the riots of the last thirty years still
-weighing three quarters of what they did when they happened.
+pressures behind it: standing 0.468, three adults in four going hungry, and what the people still remember of past
+unrest at 0.750.
 
 And a real line from a year the powerful turned: "The powerful have turned against the crown and are strong enough to
-act" - with the largest tenth of households holding half the ground and their loyalty at 0.19, "which is a conspiracy
-and not a mood". The crown's answers, each with its cost: buy them back, break them, set one against the others,
-concede and rule through them, or lower the tax.
+act" - with the largest tenth of households holding 51 per cent of the ground and their loyalty at 0.19, "which is a
+conspiracy and not a mood". The crown's answers, each with its cost: buy them back, break them, set one against the
+others, concede and rule through them, or lower the tax.
 
-## The one thing that actually works
+## What each answer actually did
 
-Taxing past about a fifth of what the powerful earn above their own need turns them, and they turn at a threshold: at a
-twelfth of the kingdom's base rate they stay loyal and only grumble in a few years; at a fifth they turn and stay
-turned. Buying them off does not work - loyalty jumps and is back where it was within twenty-five years, with the gold
-gone. Breaking them costs standing. Conceding costs standing. The only answer that ends a conspiracy is to tax less:
-measured, the base rate halved, loyalty climbed back from 0.22 to 0.86, and no further conspiracy in the run.
+One kingdom was carried to the year the powerful turned, then answered five ways, each from the same starting point.
 
-War does not do it. Even twelve war years at three times the king's tax, with men taken and a debt to pay, leave the
-powerful at 0.54 - above the line where they act. War costs the kingdom a quarter of its growth in men, and it does
-not make rebels of its magnates. That is a finding, not a failure to tune.
+- Buying them back: loyalty jumped from 0.193 to 0.493 and was back to 0.180 within twenty-six years, with the gold
+  spent. The kingdom spent 139 of the next 400 years in conspiracy.
+- Breaking them: loyalty rose to 0.343, the crown's standing fell from 0.569 to 0.469, and 29 plots of ground came
+  back to the crown. 143 years in conspiracy.
+- Setting one against the others: loyalty rose to 0.293, standing fell to 0.519. 139 years in conspiracy.
+- Conceding: loyalty rose to 0.543, standing fell to 0.449. 139 years in conspiracy.
+- Lowering the tax: the base rate was halved from 0.150 to 0.075, loyalty stood at 0.216 at the moment of the answer,
+  and there was no further challenge year in the remaining two and a half centuries.
+
+So the answers are not a menu of equal tricks. Every answer but one buys time at a price and leaves the cause standing.
+
+## Where the cause starts
+
+Taxing hard is the cause, and it has a threshold rather than a slope. A crown taking 0.12 leaves the powerful loyal
+through four hundred years - loyalty between 0.50 and 0.76, only nineteen years of grumbling, not one challenge year.
+A crown taking 0.20 has them at 0.10 to 0.17 and 128 challenge years out of 400. A crown taking 0.35 has them at
+almost nothing and the same 128 years. The model's own kings never get there: the greediest of them sets about a
+tenth, just under the point where the powerful turn. The conspiracy needs a player who chooses to squeeze.
+
+War does not do it either. Four war years at 0.126 tax, with 74 men taken and a debt left behind, pulled the powerful
+down from 0.729 to 0.546 and no lower, and their loyalty never fell under 0.476 - above the line where they act. The
+kingdom ended the run with a quarter fewer people than the same kingdom at peace. War costs the kingdom its men and
+does not make rebels of its magnates. That is a finding, not a failure to tune.
 
 ## The neighbours
 
 Three kingdoms next door, each with a strength, a distance and a greed. They trade when grain is dear here, demand
 tribute when the crown looks weak, raid when they think they can get away with it, and remember what was done to them.
-They never touch the kingdom themselves: a raid takes gold, ground and men, and the king answers it.
+They never act on the kingdom themselves: a raid takes gold, ground and men, and the king answers it.
 
-Measured over two hundred years of a calm kingdom: 13 years with a raid, 33 with a tribute demand, 29 with grain
-offered for sale, and 511 of 600 neighbour-years with nothing at all. A kingdom that is fed and respected is not
-raided.
+Measured over two hundred years of a calm kingdom, across all three neighbours: 13 years with a raid, 33 with a tribute
+demand, 29 with grain offered for sale, and 511 of 600 neighbour-years with nothing at all. A kingdom that is fed and
+respected is not raided.
 
 ## What is not there yet, said plainly
 
 - The thousand-year table stops at year 614. Reloading a kingdom of two hundred thousand people costs more than one
   run allows, so the rest is unfinished rather than estimated.
-- The conspiracy cannot arise from the model's own kings: the greediest of them taxes about a tenth, under the twelfth
-  where the powerful begin to grumble. It takes a crown that chooses to tax hard.
-- No answer yet changes anything but the tax: buying, breaking, dividing and conceding are real costs, and none of
-  them resolves the conspiracy while the cause stands.
-- A raid's ground now goes to the great houses rather than vanishing, but raids are so rare in this kingdom that the
+- No answer but the tax changes the course of a conspiracy. The others are real costs and real consequences, and the
+  cause outlives them.
+- A raid's ground now goes to the great houses instead of vanishing, but raids are so rare in this kingdom that the
   difference cannot be measured yet.
