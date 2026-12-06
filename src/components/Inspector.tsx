@@ -165,6 +165,10 @@ interface InspectorProps {
   isWorldBourse?: boolean;
   worldBourseDay?: number | null;
   worldBourseUsedToday?: Partial<Record<TradedResourceKey, number>>;
+  /** Developer mode (owner ruling 2026-12-05 22:01): the level-2
+      bourse tab and material-requirements panels read as unlocked
+      for the developer's account at any level. */
+  isDeveloper?: boolean;
   onTrade: (
     resource: TradedResourceKey,
     side: 'buy' | 'sell',
@@ -1097,6 +1101,7 @@ export function Inspector({
   isWorldBourse,
   worldBourseDay,
   worldBourseUsedToday,
+  isDeveloper = false,
   onTrade,
 }: InspectorProps) {
   const [upkeepHelpOpen, setUpkeepHelpOpen] = useState(false);
@@ -2171,7 +2176,9 @@ export function Inspector({
         </button>
       </div>
 
-      {state.level >= 2 && (
+      {/* Bourse tab — level 2 for players, open at any level for the
+          developer (developer mode: every unlock gate reads open). */}
+      {(state.level >= 2 || isDeveloper) && (
         <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#EFE2C2] border border-[#E3D3AC]">
           <button
             type="button"
@@ -2199,7 +2206,7 @@ export function Inspector({
         </div>
       )}
 
-      {state.level >= 2 && activeTab === 'bourse' ? (
+      {(state.level >= 2 || isDeveloper) && activeTab === 'bourse' ? (
         <BoursePanel
           state={state}
           compact
@@ -2588,7 +2595,7 @@ export function Inspector({
               <p className="text-xs text-[#6F5C43] leading-relaxed">
                 {STRINGS.inspector.ownedSandHint}
               </p>
-              {state.level >= 2 && (activeBuildTheme || inspectedShortTheme) && (
+              {(state.level >= 2 || isDeveloper) && (activeBuildTheme || inspectedShortTheme) && (
                 <div className="pt-2 border-t border-[#EFE3C5] space-y-1.5">
                   <div className="text-[11px] font-extrabold text-[#2B2118]">
                     متطلبات بناء{' '}
@@ -2705,7 +2712,7 @@ export function Inspector({
               ) : (
                 <div className="p-2.5 rounded-xl bg-[#F5EAD0] border border-dashed border-[#D3BE8F] space-y-2 text-[11px] font-bold text-[#6F5C43]">
                   <div>{STRINGS.inspector.emptyHalf}</div>
-                  {state.level >= 2 &&
+                  {(state.level >= 2 || isDeveloper) &&
                     (activeBuildTheme || inspectedShortTheme) && (
                       <MaterialRequirementsCard
                         themeId={

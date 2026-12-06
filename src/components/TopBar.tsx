@@ -37,11 +37,12 @@ import {
   proTimeSpeedNameAr,
   type TimeSpeed,
 } from '../game/timeSpeed';
+import { isDeveloperAccount } from '../game/developerMode';
 import { getNextPrayer } from '../game/prayer';
 import type { QualityMode, QualityTier } from '../game/qualityGovernor';
 import { STRINGS } from '../game/strings';
 import type { GameState } from '../game/types';
-import type { CloudSyncStatus } from '../net/worldTypes';
+import type { CloudSyncStatus, OnlineWorldUser } from '../net/worldTypes';
 import { FpsChip } from './perf';
 import { ResourceIcon } from './ResourceIcon';
 
@@ -71,6 +72,9 @@ interface TopBarProps {
   qualityMode?: QualityMode;
   qualityTier?: QualityTier;
   onQualityModeChange?: (mode: QualityMode) => void;
+  /** Signed-in account (null = guest). Developer mode — every unlock
+      gate open + PRO tier — is decided from this identity alone. */
+  accountUser?: OnlineWorldUser | null;
 }
 
 /**
@@ -113,11 +117,17 @@ export function TopBar({
   qualityMode,
   qualityTier,
   onQualityModeChange,
+  accountUser = null,
 }: TopBarProps) {
   const [clockTipOpen, setClockTipOpen] = useState(false);
   const [speedMenuOpen, setSpeedMenuOpen] = useState(false);
   const [proStubOpen, setProStubOpen] = useState(false);
   const [fpsMenuOpen, setFpsMenuOpen] = useState(false);
+  // Developer mode (owner ruling 2026-12-05 22:01): the developer's
+  // own signed-in account — and only that account — tests with every
+  // gate open. The badge below is the visible marker, so he always
+  // knows he is in developer mode.
+  const isDeveloper = isDeveloperAccount(accountUser);
   const unreadFaxes = countUnreadFaxes(state.officeFaxes);
   const hasCriticalBrief = Boolean(
     state.advisorBriefing?.lines.some((l) => l.severity === 'critical')
@@ -438,7 +448,7 @@ export function TopBar({
                   everyone is free and the free cap is 2x. */}
               <div className="my-0.5 h-px bg-[#2C7268]/60" aria-hidden="true" />
               {PRO_TIME_SPEED_RUNGS.map((speed) => {
-                const locked = !isProTier();
+                const locked = !isProTier(accountUser);
                 const isActive = timeSpeed === speed;
                 return (
                   <button
@@ -586,8 +596,9 @@ export function TopBar({
           </button>
         )}
 
-        {/* Level 2 Bourse Modal Trigger */}
-        {state.level >= 2 && (
+        {/* Level 2 Bourse Modal Trigger — open for the developer at
+            any level (developer mode: every unlock gate reads open). */}
+        {(state.level >= 2 || isDeveloper) && (
           <button
             type="button"
             onClick={onOpenBourse}
@@ -598,6 +609,20 @@ export function TopBar({
           </button>
         )}
       </div>
+
+      {/* Developer badge — visible ONLY for the developer's own
+          signed-in account, so he always knows developer mode is
+          active (all gates open, PRO tier on). No other player or
+          guest ever sees it, because there is no path to it. */}
+      {isDeveloper && (
+        <span
+          className="flex items-center gap-1 px-2 py-0.5 rounded-lg border border-[#C9962E] bg-[#C9962E]/20 text-[#F2CA6B] text-[10px] font-extrabold whitespace-nowrap shrink-0"
+          title="وضع المطوّر مفعّل — كل البوابات مفتوحة وسرعات PRO متاحة"
+        >
+          <span className="w-1.5 h-1.5 rounded-full bg-[#F2CA6B]" aria-hidden="true" />
+          المطوّر
+        </span>
+      )}
 
       {/* Settings Trigger — the settings entry: sound, profile editing
           (تغيير البيانات), account + sign-out, golden save, new game. */}

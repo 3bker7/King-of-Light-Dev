@@ -527,3 +527,49 @@ service cloud.firestore {
   }
 }
 ```
+
+---
+
+## DEVELOPER MODE amendment — STAGED, NOT DEPLOYED (owner ruling 2026-12-05 22:01, decision 109)
+
+**Status: the live rules in the Firebase Console still enforce the 500/day bourse cap for EVERYONE, developer included.** The client lift in `src/net/worldBourse.ts` (`applyCappedVolumeDeltas(..., isDeveloper)`) and `src/App.tsx` (`handleTradeResource`) is inert on the live rules until this amendment is pasted into **Firebase Console → Firestore Database → Rules** and published by the owner (or by بيرو on his word at adoption). Do NOT treat the client change as the enforcement: the server side is the enforcement, and it is verified here, not trusted from the client.
+
+**Rule:** the daily bourse volume cap (500 units per resource per world day) is lifted ONLY for the developer's own signed-in Google account, `a7med3bker@gmail.com`, verified server-side from the Firebase Auth token — `request.auth.token.email` is issued by Firebase Auth after Google sign-in; the client never asserts it. Every other account keeps the 500 cap exactly as before. The lift is a higher bound (100,000), not an unbounded write: monotonicity (`next >= prev`) and all other shape checks still apply.
+
+**Apply — three edits to the rules block above:**
+
+1. Add the identity helper next to `isOwner(uid)`:
+
+```javascript
+    function isDeveloper() {
+      // Server-side identity gate: the Auth token email, never a
+      // client-asserted value. Only the developer's own account.
+      return isSignedIn()
+        && request.auth.token.email == 'a7med3bker@gmail.com';
+    }
+```
+
+2. In `volumeDeltaBounded`, lift the per-transaction delta bound for the developer (this is what Shape A of `worldBourse/current` consults):
+
+```javascript
+    function volumeDeltaBounded(prevVols, nextVols, r) {
+      let prevV = (r in prevVols && prevVols[r] is int) ? prevVols[r] : 0;
+      let nextV = (r in nextVols && nextVols[r] is int) ? nextVols[r] : 0;
+      return nextV >= prevV
+        && (nextV - prevV) <= (isDeveloper() ? 100000 : 500);
+    }
+```
+
+3. In `match /worldBourseVolumes/{dayUid}` (section 5), replace each per-resource `isIntInRange(request.resource.data.counts.<r>, 0, 500)` with the developer-aware bound:
+
+```javascript
+        && (!('<r>' in request.resource.data.counts) || (isDeveloper()
+          ? isIntInRange(request.resource.data.counts.<r>, 0, 100000)
+          : isIntInRange(request.resource.data.counts.<r>, 0, 500)))
+```
+
+for all 16 resources (`fish`, `crops`, `wheat`, `fruit`, `meat`, `bread`, `wood`, `water`, `stone`, `iron`, `copper`, `goldOre`, `gem`, `tools`, `jewelry`, `oil`).
+
+**Matrix updates once deployed:** `worldBourse/current` Shape A — "each resource's `dailyBought`/`dailySold` increases by `0..500` (`0..100000` for the developer account)"; `worldBourseVolumes/{dayUid}` — "per-kingdom daily volume cap of **500 units per resource** per world day (**100,000 for the developer account**, verified by Auth token email)".
+
+**Out of scope for this amendment:** no other collection changes. Market listings (20), embassies (4), visas (3/month) keep their caps for everyone including the developer — they are per-kingdom counts, not daily caps, and the brief's daily-cap lift does not cover them. The diamond shop, world-market L3, and daily message/contract/Diamond-transfer caps named in the brief have no implemented gate in this tree, so there is no rule to amend for them; when they are built they must consult `isDeveloperAccount` client-side AND this same `isDeveloper()` token check server-side.

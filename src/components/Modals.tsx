@@ -19,9 +19,9 @@ import {
 } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import type { GoldenSaveMeta } from '../game/goldenSave';
-import { isDeveloperAccount } from '../game/developer';
 import type { QualityMode, QualityTier } from '../game/qualityGovernor';
 import { MONTH_DAYS } from '../game/constants';
+import { isDeveloperAccount } from '../game/developerMode';
 import { STRINGS } from '../game/strings';
 import type { AdvisorAction, GameState, TradedResourceKey } from '../game/types';
 import {
@@ -198,13 +198,15 @@ export function Level3ComingSoonModal({ onClose }: Level3SoonModalProps) {
 }
 
 /**
- * The developer's own account identity (owner, 2026-12-05). The
- * server-status dot below is a DEVELOPER-ONLY diagnostic: it renders
- * exclusively for this account and does not exist for any other
- * player or for guests. The auth state exposes the account email
- * (OnlineWorldUser.email), so the gate compares against it. The email
- * constant + predicate live in game/developer.ts (shared with
- * developer-news publishing) so the two gates can never drift apart.
+ * The developer's own account identity (owner, 2026-12-05) lives in
+ * one place — the email constant in src/game/developer.ts, shared by
+ * developer-news publishing and (through src/game/developerMode.ts,
+ * which this file reuses) developer mode — so the gates can never
+ * drift apart. The server-status dot below is a DEVELOPER-ONLY
+ * diagnostic: it renders exclusively for this account and does not
+ * exist for any other player or for guests. The auth state exposes
+ * the account email (OnlineWorldUser.email), so the gate compares
+ * against it.
  */
 
 const SERVER_CHECK_INTERVAL_MS = 3_600_000; // exactly one check per hour
@@ -257,7 +259,7 @@ function ServerStatusRow({
 }: {
   user: OnlineWorldUser | null | undefined;
 }) {
-  const isDeveloper = isDeveloperAccount(user?.email);
+  const isDeveloper = isDeveloperAccount(user);
   const [record, setRecord] = useState<ServerCheckRecord | null>(() =>
     isDeveloper ? readServerCheckRecord() : null
   );

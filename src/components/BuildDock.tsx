@@ -53,6 +53,9 @@ interface BuildDockProps {
   kingsCoinCents?: number;
   payWithCoins?: boolean;
   onSetPayWithCoins?: (v: boolean) => void;
+  /** Developer mode (owner ruling 2026-12-05 22:01): every building
+      unlock level reads as satisfied for the developer's account. */
+  isDeveloper?: boolean;
 }
 
 function CategoryIcon({
@@ -99,9 +102,15 @@ export function BuildDock({
   kingsCoinCents = 0,
   payWithCoins = false,
   onSetPayWithCoins,
+  isDeveloper = false,
 }: BuildDockProps) {
+  // Developer mode: every building unlock level reads as satisfied —
+  // the gate below is the same isLevelGateOpen predicate, with the
+  // identity already resolved to a boolean by App.
   const getUnlockedThemes = (cat: ThemeCategory): ThemeId[] =>
-    CATEGORY_THEMES[cat].filter((id) => THEMES[id].unlockLevel <= level);
+    CATEGORY_THEMES[cat].filter(
+      (id) => THEMES[id].unlockLevel <= level || isDeveloper
+    );
 
   const handlePickTheme = (id: ThemeId, isShortMaterials: boolean) => {
     if (isShortMaterials) {
@@ -126,12 +135,12 @@ export function BuildDock({
         const buildCost = derivedBuildCost(id, prices);
         const hasGold = gold >= buildCost;
         const affordable = hasGold && matCheck.ok;
-        const isShortMaterials = level >= 2 && !matCheck.ok;
+        const isShortMaterials = (level >= 2 || isDeveloper) && !matCheck.ok;
         const isSelected = activeBuildTheme === id;
         const isInspectedShort = inspectedShortTheme === id && isShortMaterials;
         const isPulsing = pulsingTheme === id;
         const hasMaterialEntries =
-          level >= 2 &&
+          (level >= 2 || isDeveloper) &&
           Boolean(
             def.materialCosts &&
               Object.values(def.materialCosts).some((v) => (v ?? 0) > 0)

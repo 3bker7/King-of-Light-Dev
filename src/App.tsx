@@ -574,6 +574,11 @@ export default function App() {
   const [bulkSelectedCubeIds, setBulkSelectedCubeIds] = useState<number[]>([]);
 
   const isOnlineSession = Boolean(onlineConfigEnabled && worldUser);
+  // Developer mode (owner ruling 2026-12-05 22:01): resolved ONCE
+  // here, from the signed-in account alone, and threaded down as a
+  // plain boolean. No component re-decides it, and no storage key,
+  // URL parameter, or menu can set it.
+  const isDeveloperModeActive = isDeveloperAccount(worldUser?.email);
   const isWorldBourseActive = Boolean(
     onlineConfigEnabled && worldUser && worldBourse
   );
@@ -1109,10 +1114,14 @@ export default function App() {
         Object.values(finalSnap.dailyBought).some((v) => v > 0) ||
         Object.values(finalSnap.dailySold).some((v) => v > 0);
       if (hasBankVol) {
-        const nextCounts = await pushWorldBourseVolumeDeltas(worldUser.uid, {
-          bought: finalSnap.dailyBought,
-          sold: finalSnap.dailySold,
-        });
+        const nextCounts = await pushWorldBourseVolumeDeltas(
+          worldUser.uid,
+          {
+            bought: finalSnap.dailyBought,
+            sold: finalSnap.dailySold,
+          },
+          isDeveloperModeActive
+        );
         if (!cancelled && nextCounts) {
           setWorldBourseUsedToday(nextCounts);
         }
@@ -1919,7 +1928,8 @@ export default function App() {
         handleFixHint(action.themeId);
       }
     } else if (action.type === 'open_bourse') {
-      if (state.level >= 2) {
+      // Developer mode: the bourse opens at any level.
+      if (state.level >= 2 || isDeveloperModeActive) {
         setBourseModalOpen(true);
       } else {
         setSelectedCubeId(null);
@@ -1997,7 +2007,14 @@ export default function App() {
       0,
       Math.floor(worldBourseUsedToday[resource] ?? 0)
     );
-    const remainingCap = Math.max(0, ONLINE_BOURSE_DAILY_KINGDOM_CAP - usedToday);
+    // Developer mode: the 500/day cap is lifted — remainingCap is
+    // unbounded, the optimistic count is not clamped, and the push
+    // carries the identity through. Everyone else keeps the cap
+    // exactly as before. (The live Firestore rules still enforce the
+    // cap until the DEVELOPER MODE amendment is deployed.)
+    const remainingCap = isDeveloperModeActive
+      ? Number.POSITIVE_INFINITY
+      : Math.max(0, ONLINE_BOURSE_DAILY_KINGDOM_CAP - usedToday);
     if (remainingCap <= 0) return;
 
     // Mirror exact traded quantity so local optimistic count matches Firestore transaction
@@ -2026,17 +2043,20 @@ export default function App() {
     if (expectedQty > 0) {
       setWorldBourseUsedToday((prev) => ({
         ...prev,
-        [resource]: Math.min(
-          ONLINE_BOURSE_DAILY_KINGDOM_CAP,
-          (prev[resource] ?? 0) + expectedQty
-        ),
+        [resource]: isDeveloperModeActive
+          ? (prev[resource] ?? 0) + expectedQty
+          : Math.min(
+              ONLINE_BOURSE_DAILY_KINGDOM_CAP,
+              (prev[resource] ?? 0) + expectedQty
+            ),
       }));
       void ensureAndRollWorldBourse(Date.now()).then(() =>
         pushWorldBourseVolumeDeltas(
           worldUser.uid,
           side === 'buy'
             ? { bought: { [resource]: expectedQty } }
-            : { sold: { [resource]: expectedQty } }
+            : { sold: { [resource]: expectedQty } },
+          isDeveloperModeActive
         ).then((serverCounts) => {
           if (serverCounts) setWorldBourseUsedToday(serverCounts);
         })
@@ -2592,6 +2612,7 @@ export default function App() {
         qualityTier={qualityTier}
         onQualityModeChange={handleQualityModeChange}
         cloudSyncStatus={cloudSyncStatus}
+        accountUser={worldUser}
         isOnlineWorld={isOnlineSession}
         pendingEmbassyProposals={pendingIncomingEmbassyCount}
         onOpenSharedWorld={() => {
@@ -2637,6 +2658,7 @@ export default function App() {
       <Ticker
         message={state.tickerMessage}
         level={state.level}
+        isDeveloper={isDeveloperModeActive}
         onOpenBourse={() => {
           closeScenePanelsOnPhone();
           setBourseModalOpen(true);
@@ -2699,6 +2721,7 @@ export default function App() {
             kingsCoinCents={state.kingsCoin.unlocked ? state.kingsCoin.coinCents : 0}
             payWithCoins={payWithCoins}
             onSetPayWithCoins={setPayWithCoins}
+            isDeveloper={isDeveloperModeActive}
           />
         </div>
 
@@ -2919,6 +2942,7 @@ export default function App() {
         isWorldBourse={isWorldBourseActive}
         worldBourseDay={worldBourse?.day ?? null}
         worldBourseUsedToday={worldBourseUsedToday}
+        isDeveloper={isDeveloperModeActive}
         onTrade={handleTradeResource}
       />
 
@@ -3138,7 +3162,7 @@ export default function App() {
         <AwayReport report={awayReport} onClose={() => setAwayReport(null)} />
       )}
 
-      {bourseModalOpen && state.level >= 2 && (
+      {bourseModalOpen && (state.level >= 2 || isDeveloperModeActive) && (
         <BourseModal
           state={state}
           isWorldBourse={isWorldBourseActive}
