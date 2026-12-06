@@ -520,8 +520,12 @@ What three seeds settle, and what they do not:
   5. NOT SETTLED, and flagged rather than explained: the landless share stops at exactly 0.400 in both seeds 7 and 8
      and never goes past it. Two seeds landing on the same four-decimal number is the shape of a cap in the code, not
      of a natural limit. If there is a clamp, it is absorbing a cause, which this project does not allow. It has to be
-     checked in the currents code before any conclusion is drawn from the flight numbers. This is a question, not a
-     finding.
+     checked in the currents code before any conclusion is drawn from the flight numbers. Checked so far: there is no
+     clamp at 0.400 in the currents code. A person's current is decided by one test, whether the household holds any
+     ground at all, and the landless share is that group's share of all adults multiplied by the part of the kingdom
+     that does not work for a wage. So 0.400 in two seeds is either a structural resting point of the land market or a
+     coincidence of rounding, and the way to tell them apart is to log the share unrounded. This is a question, not a
+     finding, and nothing in this document leans on it.
 
 The neighbours over a thousand years (they watch, they do not touch):
   seed 7: 3 years with a raid, 74 with a tribute demand, 0 with grain offered for sale. Actions: 2,921 nothing, 76
