@@ -36,6 +36,7 @@ import {
   type GoldStateSlice,
 } from './goldLedger';
 import { getTotalFood } from './people';
+import { closenessOf } from './personality';
 import { evaluateVenueChoice } from './modelWiring';
 import { computeStaffing, makeSlotKey } from './production';
 import type {
@@ -509,6 +510,68 @@ export function runCitizenSpending(
   const distOf = (a: Cube | undefined, b: Cube | undefined): number =>
     a && b ? Math.abs(a.row - b.row) + Math.abs(a.col - b.col) : 0;
 
+  // R4/R14 (smart shopping): the ONE destination comparator for every
+  // purchase — nearest first, then the owner's standing, then the
+  // buyer's trust in the owner, then cheaper, then (cubeId, slot)
+  // for total determinism. ownerId itself is NEVER compared: a crown
+  // place and a citizen's place meet on the same reads (crown =
+  // reputation 0, trust 0.5 neutral), so there is no owner
+  // favouritism by construction.
+  interface ShoppingPlace {
+    cubeId: number;
+    slot: SlotIndex;
+    ownerId: number | null;
+  }
+  // Reputation: the town's regard for the owner = mean PeerAffinity
+  // score held toward him by the other citizens (absent entry = 0
+  // neutral). The only per-person standing read in live state.
+  const ownerReputation = (ownerId: number | null): number => {
+    if (ownerId === null) return 0;
+    const others = getCitizens().filter((c) => c.id !== ownerId);
+    if (others.length === 0) return 0;
+    let sum = 0;
+    for (const other of others) {
+      const entry = other.affinities?.find((p) => p.citizenId === ownerId);
+      sum +=
+        typeof entry?.score === 'number' && Number.isFinite(entry.score)
+          ? entry.score
+          : 0;
+    }
+    return sum / others.length;
+  };
+  // Trust: buyer -> owner closeness (the codebase's own trust read);
+  // a crown place has no owner to trust, so absent = 0.5 neutral.
+  const ownerTrust = (buyer: Citizen, ownerId: number | null): number =>
+    ownerId === null ? 0.5 : closenessOf(buyer, ownerId);
+  const compareShoppingPlaces =
+    (
+      buyer: Citizen,
+      homeCube: Cube | undefined,
+      priceOf: (place: ShoppingPlace) => number
+    ) =>
+    (a: ShoppingPlace, b: ShoppingPlace): number => {
+      const dA = distOf(homeCube, cubeByIdForFood.get(a.cubeId));
+      const dB = distOf(homeCube, cubeByIdForFood.get(b.cubeId));
+      if (dA !== dB) return dA - dB;
+      const rA = ownerReputation(a.ownerId);
+      const rB = ownerReputation(b.ownerId);
+      if (rA !== rB) return rB - rA;
+      const tA = ownerTrust(buyer, a.ownerId);
+      const tB = ownerTrust(buyer, b.ownerId);
+      if (tA !== tB) return tB - tA;
+      const pA = priceOf(a);
+      const pB = priceOf(b);
+      if (pA !== pB) return pA - pB;
+      if (a.cubeId !== b.cubeId) return a.cubeId - b.cubeId;
+      return a.slot - b.slot;
+    };
+
+  // R4: households that went unmet on food this month — recorded
+  // here, in the food section (both paths), and read by the leisure
+  // and wardrobe sections below. Function-local only: nothing is
+  // persisted and no result/stat field is added.
+  const householdUnmet = new Set<number>();
+
   let usedImports = false;
   // Causes-UI sandbox (defect ع-3): causes are collected as records —
   // the sentence plus the root theme explainFoodShortage computed for
@@ -651,6 +714,11 @@ export function runCitizenSpending(
           importedFoodUnits += boughtUnits;
         }
         stats.unmetFood += Math.max(0, householdSize - boughtUnits);
+        // R4: a partially fed (or unfed) household is hungry — no
+        // non-food spend for its members this month.
+        if (householdSize - boughtUnits > 0) {
+          householdUnmet.add(members[0].householdId);
+        }
         if (householdSize - boughtUnits > 0) {
           foodCauses.push({
             sentenceAr:
@@ -685,10 +753,15 @@ export function runCitizenSpending(
         .filter(
           (p) => posGoods(p).includes(good) && shelfStockOf(nextChains, p, good) > 0
         )
+        // R14: nearest stocked place first; equidistant sellers break
+        // by the owner's standing, then the buyer's trust, then price.
+        // The buyer at sort time is the household head (payers[0]) —
+        // the buyer is only chosen once the venue is known, and the
+        // head is the buyer on a tied path.
         .sort(
-          (a, b) =>
-            distOf(homeCube, cubeByIdForFood.get(a.cubeId)) -
-            distOf(homeCube, cubeByIdForFood.get(b.cubeId))
+          compareShoppingPlaces(payers[0] ?? members[0], homeCube, () =>
+            retailPrice(good)
+          )
         );
       const legs: Array<{ pos: FoodPointOfSale; units: number }> = [];
       for (const pos of sellers) {
@@ -716,6 +789,8 @@ export function runCitizenSpending(
 
     if (boughtUnits <= 0 || totalDue <= 0) {
       stats.unmetFood += householdSize;
+      // R4: nothing bought = the household is hungry this month.
+      householdUnmet.add(members[0].householdId);
       // The cause: money or stock? If ANY shelf in the kingdom holds
       // food, this household's failure is financial; else walk the
       // cheapest good's chain to its root link.
@@ -785,6 +860,8 @@ export function runCitizenSpending(
     const { shares, total } = buildSequentialShares(payers, totalDue);
     if (total <= 0 || !buyer) {
       stats.unmetFood += householdSize;
+      // R4: no able buyer / no money = the household is hungry.
+      householdUnmet.add(members[0].householdId);
       foodCauses.push({
         sentenceAr:
           'أسرة بلا بالغ قادر على الشراء أو بلا مال — لا رحلة شراء هذا الشهر.',
@@ -870,6 +947,8 @@ export function runCitizenSpending(
     totalCitizenSpent += paidTotal;
     const unmet = householdSize - soldUnits;
     stats.unmetFood += Math.max(0, unmet);
+    // R4: a partially fed household is hungry this month.
+    if (unmet > 0) householdUnmet.add(members[0].householdId);
     foodTrips.push({
       householdId: members[0].householdId,
       buyerId: buyer.id,
@@ -924,16 +1003,27 @@ export function runCitizenSpending(
   // =========================================================================
   // 2.3 & 2.4 LEISURE SPENDING (aged 15+, max 1 spend/month, venue cap 20/month)
   // =========================================================================
+  // R14: the venue is the NEAREST stocked place for the need — the
+  // same destination comparator as the food shelf (distance, then
+  // owner standing, then buyer trust, then price, then cube/slot).
+  // A far venue never wins over a near one on cube order alone.
+  const LEISURE_PRICES: Record<
+    'restaurant' | 'cafe' | 'theater' | 'hotel',
+    number
+  > = { restaurant: 6, cafe: 4, theater: 3, hotel: 15 };
   const pickAvailableVenue = (
-    theme: 'restaurant' | 'cafe' | 'theater' | 'hotel'
+    theme: 'restaurant' | 'cafe' | 'theater' | 'hotel',
+    buyer: Citizen,
+    homeCube: Cube | undefined
   ): StaffedVenueSlot | null => {
-    const list = venuesByTheme[theme];
-    for (const v of list) {
-      // V5 Prompt 8: a restaurant/cafe with an empty kitchen store cannot
-      // serve — the venue is honestly unavailable, never "open but fake".
-      if (v.remainingCap > 0 && venueStock(v) > 0) return v;
-    }
-    return null;
+    // V5 Prompt 8: a restaurant/cafe with an empty kitchen store cannot
+    // serve — the venue is honestly unavailable, never "open but fake".
+    const ranked = venuesByTheme[theme]
+      .filter((v) => v.remainingCap > 0 && venueStock(v) > 0)
+      .sort(
+        compareShoppingPlaces(buyer, homeCube, () => LEISURE_PRICES[theme])
+      );
+    return ranked[0] ?? null;
   };
 
   const applyLeisureSpend = (
@@ -1060,6 +1150,8 @@ export function runCitizenSpending(
     const citizen = getCitizens().find((c) => c.id === cid);
     if (!citizen) continue;
     if (ageYears(citizen, currentMonth) < 15) continue;
+    // R14: the citizen's home cube anchors every destination choice.
+    const homeCube = cubeByIdForFood.get(citizen.homeCubeId ?? -1);
 
     // V5 Prompt 10 (E5, B12 foundation): mood colours leisure — it is a
     // pure function of the citizen's real memories, so this is fully
@@ -1091,6 +1183,10 @@ export function runCitizenSpending(
       });
     }
 
+    // R4: a household that went unmet on food this month spends on
+    // NOTHING but food — no theater, no hotel, no clothes, no shoes.
+    // Restaurant/cafe serve a real meal, so they stay open to him.
+    const householdHungry = householdUnmet.has(citizen.householdId);
     // Element 2.4: intelligence >= 65 skips luxury (theater/hotel) while saving toward land
     const isSmartSaver =
       citizen.attrs.intelligence >= 65 && !privateOwnerSet.has(citizen.id);
@@ -1123,26 +1219,46 @@ export function runCitizenSpending(
       (shouldVisitPreferredVenue(citizen.id, currentMonth) || isCelebrating)
     ) {
       const prefCubeId = citizen.preferredVenueCubeId;
-      const prefRest = venuesByTheme.restaurant.find(
-        (v) => v.cubeId === prefCubeId && v.remainingCap > 0 && venueStock(v) > 0
-      );
-      const prefCafe = venuesByTheme.cafe.find(
-        (v) => v.cubeId === prefCubeId && v.remainingCap > 0 && venueStock(v) > 0
-      );
-      const prefTheater = venuesByTheme.theater.find(
-        (v) => v.cubeId === prefCubeId && v.remainingCap > 0
-      );
-      const prefHotel = venuesByTheme.hotel.find(
-        (v) => v.cubeId === prefCubeId && v.remainingCap > 0
-      );
+      // R14: among the preferred cube's venues, the nearest-ranked
+      // one serves (same cube => the standing/trust tiebreaks
+      // decide); the habit itself is kept, only the which-venue
+      // part becomes nearest.
+      const pickPreferredVenue = (
+        theme: 'restaurant' | 'cafe' | 'theater' | 'hotel'
+      ): StaffedVenueSlot | null => {
+        const ranked = venuesByTheme[theme]
+          .filter(
+            (v) => v.cubeId === prefCubeId && v.remainingCap > 0 && venueStock(v) > 0
+          )
+          .sort(
+            compareShoppingPlaces(citizen, homeCube, () => LEISURE_PRICES[theme])
+          );
+        return ranked[0] ?? null;
+      };
+      const prefRest = pickPreferredVenue('restaurant');
+      const prefCafe = pickPreferredVenue('cafe');
+      const prefTheater = pickPreferredVenue('theater');
+      const prefHotel = pickPreferredVenue('hotel');
 
       if (prefRest && citizen.wealth >= 30) {
         spent = applyLeisureSpend(citizen.id, prefRest, 6);
       } else if (prefCafe && citizen.wealth >= 30) {
         spent = applyLeisureSpend(citizen.id, prefCafe, 4);
-      } else if (prefTheater && !isSmartSaver && !isStingy && citizen.wealth >= 20) {
+      } else if (
+        prefTheater &&
+        !householdHungry &&
+        !isSmartSaver &&
+        !isStingy &&
+        citizen.wealth >= 20
+      ) {
         spent = applyLeisureSpend(citizen.id, prefTheater, 3);
-      } else if (prefHotel && !isSmartSaver && !isStingy && citizen.wealth >= hotelMinWealth) {
+      } else if (
+        prefHotel &&
+        !householdHungry &&
+        !isSmartSaver &&
+        !isStingy &&
+        citizen.wealth >= hotelMinWealth
+      ) {
         triedHotel = true;
         for (let attempt = 0; attempt < leisureAttempts; attempt++) {
           if (rng() < 0.05) {
@@ -1178,8 +1294,8 @@ export function runCitizenSpending(
         alternative = 'cafe';
       }
       if (legacyFirst && alternative) {
-        const firstVenue = pickAvailableVenue(legacyFirst);
-        const altVenue = pickAvailableVenue(alternative);
+        const firstVenue = pickAvailableVenue(legacyFirst, citizen, homeCube);
+        const altVenue = pickAvailableVenue(alternative, citizen, homeCube);
         if (firstVenue && altVenue) {
           const evaluation = evaluateVenueChoice(
             citizen,
@@ -1212,37 +1328,37 @@ export function runCitizenSpending(
     // middle class keeps the social-based choice it always had.
     if (!spent && citizen.wealth >= 30) {
       if (cls === 'rich' || cls === 'investor') {
-        const rest = pickAvailableVenue('restaurant');
+        const rest = pickAvailableVenue('restaurant', citizen, homeCube);
         if (rest) {
           spent = applyLeisureSpend(citizen.id, rest, 6);
         } else {
-          const cafe = pickAvailableVenue('cafe');
+          const cafe = pickAvailableVenue('cafe', citizen, homeCube);
           if (cafe) {
             spent = applyLeisureSpend(citizen.id, cafe, 4);
           }
         }
       } else if (cls === 'working' || cls === 'unemployed') {
-        const cafe = pickAvailableVenue('cafe');
+        const cafe = pickAvailableVenue('cafe', citizen, homeCube);
         if (cafe) {
           spent = applyLeisureSpend(citizen.id, cafe, 4);
         } else if (citizen.wealth >= 60) {
-          const rest = pickAvailableVenue('restaurant');
+          const rest = pickAvailableVenue('restaurant', citizen, homeCube);
           if (rest) {
             spent = applyLeisureSpend(citizen.id, rest, 6);
           }
         }
       } else if (citizen.attrs.social >= 40) {
-        const rest = pickAvailableVenue('restaurant');
+        const rest = pickAvailableVenue('restaurant', citizen, homeCube);
         if (rest) {
           spent = applyLeisureSpend(citizen.id, rest, 6);
         } else {
-          const cafe = pickAvailableVenue('cafe');
+          const cafe = pickAvailableVenue('cafe', citizen, homeCube);
           if (cafe) {
             spent = applyLeisureSpend(citizen.id, cafe, 4);
           }
         }
       } else {
-        const cafe = pickAvailableVenue('cafe');
+        const cafe = pickAvailableVenue('cafe', citizen, homeCube);
         if (cafe) {
           spent = applyLeisureSpend(citizen.id, cafe, 4);
         }
@@ -1251,18 +1367,33 @@ export function runCitizenSpending(
 
     // 2. Theater: spend 3 (not smart-saver, not stingy). V5 Prompt 9:
     // working & unemployed only go when comfortably above essentials.
+    // R4: a hungry household never spends on theater.
     const theaterMinWealth =
       cls === 'working' || cls === 'unemployed' ? 35 : 20;
-    if (!spent && !isSmartSaver && !isStingy && citizen.wealth >= theaterMinWealth) {
-      const theater = pickAvailableVenue('theater');
+    if (
+      !spent &&
+      !householdHungry &&
+      !isSmartSaver &&
+      !isStingy &&
+      citizen.wealth >= theaterMinWealth
+    ) {
+      const theater = pickAvailableVenue('theater', citizen, homeCube);
       if (theater) {
         spent = applyLeisureSpend(citizen.id, theater, 3);
       }
     }
 
     // 3. Hotel stay: class-scaled wealth gate -> 5% monthly chance, spend 15 (not smart-saver/stingy; 2 rolls if intel < 35)
-    if (!spent && !triedHotel && !isSmartSaver && !isStingy && citizen.wealth >= hotelMinWealth) {
-      const hotel = pickAvailableVenue('hotel');
+    // R4: a hungry household never spends on a hotel.
+    if (
+      !spent &&
+      !triedHotel &&
+      !householdHungry &&
+      !isSmartSaver &&
+      !isStingy &&
+      citizen.wealth >= hotelMinWealth
+    ) {
+      const hotel = pickAvailableVenue('hotel', citizen, homeCube);
       if (hotel) {
         for (let attempt = 0; attempt < leisureAttempts; attempt++) {
           if (rng() < 0.05) {
@@ -1328,13 +1459,21 @@ export function runCitizenSpending(
         // Buys only when he has nothing wearable on his back — clothes are
         // a need renewed by wear, not a monthly luxury drain.
         if (currentOutfit(citizen)) continue;
+        // R4: a hungry household buys food, never clothes — the
+        // driving need this month is food, not the wardrobe.
+        if (householdUnmet.has(citizen.householdId)) continue;
         // B22: the outfit costs the LIVE bourse price of clothes at
         // purchase time — never the abolished fixed 15.
         const clothingPrice = derivedClothingPrice(input.prices);
         if (citizen.wealth < clothingPrice + CLOTHING_BUY_RESERVE) continue;
-        const shop = clothingShops.find(
-          (s) => (chainStoreOf(s.key)?.clothes ?? 0) > 0
-        );
+        // R14: the NEAREST stocked clothing shop serves him — same
+        // destination comparator as food and leisure.
+        const outfitHomeCube = cubeByIdForFood.get(citizen.homeCubeId ?? -1);
+        const shop = clothingShops
+          .filter((s) => (chainStoreOf(s.key)?.clothes ?? 0) > 0)
+          .sort(
+            compareShoppingPlaces(citizen, outfitHomeCube, () => clothingPrice)
+          )[0];
         if (!shop) break;
 
         // Money movement mirrors applyLeisureSpend exactly: 30% sink to
@@ -1449,11 +1588,17 @@ export function runCitizenSpending(
         if (!citizen) continue;
         if (ageYears(citizen, currentMonth) < 15) continue;
         if (currentShoes(citizen)) continue;
+        // R4: a hungry household buys food, never shoes.
+        if (householdUnmet.has(citizen.householdId)) continue;
         const shoesPrice = derivedShoesPrice(input.prices);
         if (citizen.wealth < shoesPrice + CLOTHING_BUY_RESERVE) continue;
-        const shop = clothingShops.find(
-          (s) => (chainStoreOf(s.key)?.shoes ?? 0) > 0
-        );
+        // R14: the NEAREST stocked clothing shop serves him.
+        const shoesHomeCube = cubeByIdForFood.get(citizen.homeCubeId ?? -1);
+        const shop = clothingShops
+          .filter((s) => (chainStoreOf(s.key)?.shoes ?? 0) > 0)
+          .sort(
+            compareShoppingPlaces(citizen, shoesHomeCube, () => shoesPrice)
+          )[0];
         if (!shop) break;
 
         const spend = shoesPrice;
