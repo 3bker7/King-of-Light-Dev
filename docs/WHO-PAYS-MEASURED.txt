@@ -1,0 +1,34 @@
+WHO ACTUALLY PAYS - MEASURED ON THE FROZEN KINGDOM (2026-12-06)
+
+Ahmed's claim, in his words: the taxes fall on the unemployed, children and pensioners. Counted, not argued.
+
+METHOD: the frozen trading kingdom, six seeds, thirty-six months, with the duty and the shop's books fixed. Every
+charge that takes money out of a household is recorded against the person who paid it: the thirty per cent palace
+fee on every purchase, and the crown's duty. The business tax is a dead field and charges nothing. At the end of
+each run the payers are grouped: children, pensioners (65 and over), unemployed adults, people with a wage, and
+people with a business. The count is over the people ALIVE AT THE END of each run - those who died before the end
+are not in it, so it under-counts the dead and their payments.
+
+THE COUNT (six runs together):
+
+  group                    people   palace fee   duty   per person
+  with income (wage)           12          139      9        12.33
+  unemployed adult             12          126     11        11.42
+  pensioner                    14          442     64        36.14
+  with income (business)        3          125      0        41.67
+  children                      0            0      0         0.00
+
+WHAT IT SAYS
+- The unemployed pay almost exactly what wage earners pay per head: 11.42 against 12.33. A man with no income pays
+  the same palace fee on a loaf as a man with a wage, because the fee is charged on the purchase and not on the
+  income. Ahmed's claim is confirmed for the unemployed.
+- Pensioners carry the heaviest burden per head, nearly three times the wage earner: 36.14. They are not more
+  numerous, they simply hold money and buy, and every purchase is charged.
+- Children pay nothing directly. They are fed through the household, so the charge lands on whichever adult buys.
+  The claim is not true of children as payers; it is true of the households children live in.
+- The duty is small next to the palace fee everywhere (84 gold against 832 across the six runs), so the poverty
+  rise the duty caused is a fraction of what the palace fee already does to a household with no income.
+
+THE DEFECT, STATED: a purchase tax is charged to whoever holds the coin at the counter, and in a kingdom with no
+wage economy that is the unemployed and the pensioner as readily as the earner. The direction Ahmed gave - a tax
+must fall on those who can pay it - is not what this mechanism does. Nothing is proposed or built yet.
