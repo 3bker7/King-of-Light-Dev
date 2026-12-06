@@ -1,0 +1,6 @@
+--- a/src/game/types.ts
++++ b/src/game/types.ts
+@@ -2113,0 +2113,0 @@ (anchored at `export interface GameState`, line 2113 of src/game/types.ts)
+ export interface GameState {
++  /** The day's advisor note (dailyAdvisor.ts), recomputed at each day wrap. Not saved: it is derived. */
++  dailyNote?: any;

@@ -32,3 +32,30 @@ insertion points do not cover.
 
 That is a job for someone who owns the tick path, or for Biro's side, and it is one call. What is proven here is the
 note's content: 90 of 90 days, none empty, 81 with a real event line, every line carrying its own number.
+
+## The wiring that works (third attempt, proven)
+
+Two earlier insertion points inside the day-wrap code of `gameReducerInner` computed the
+note but the note never came back on the returned state: that function has several
+returns and the tick path does not go through the ones that were patched.
+
+The wiring that works is outside `gameReducerInner`, in `gameReducer` itself, the wrapper
+that every action already passes through. It already post-processes the result for
+kings coin accrual. The note is attached there, on the same condition the game uses to
+know a day was drawn (the day number changed):
+
+    src/game/gameState.ts, function `gameReducer`, line 1937 -> day-wrap.patch
+    src/game/types.ts, `export interface GameState`, line 2111 -> state-type.patch
+    src/game/gameState.ts, import line 319 -> import.patch
+    src/game/dailyAdvisor.ts (new file) -> dailyAdvisor.ts
+
+Proof, run on this machine with the real day path (`sandbox-tests/daily-advisor-proof.ts`:
+a fresh kingdom ticked a minute at a time, the state read back from the reducer's own
+return value): 34 consecutive days, a note present on all 34, none empty. Real lines from
+the state, not from the code: day 11 read "لا حركة مال اليوم. الخزينة عند 1674 ذهب." plus
+"الجوع قائم في المملكة اليوم — الرفوف لا تكفي." plus "1 في الطريق إلى المملكة."; day 12
+and 13 the same hunger line. A separate 90-day run of the function alone gave 90/90 days
+with a note, 81 carrying a real event line, none empty.
+
+No screenshot of the note on screen: the game was not rendered in a browser here. The
+proof above is the reducer's returned state, which is what the screen reads.

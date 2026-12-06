@@ -1,45 +1,34 @@
---- src/game/gameState.ts	2026-12-06 15:27:09.367613921 +0200
-+++ src/game/gameState.ts	2026-12-06 18:03:57.421255128 +0200
-@@ -251,6 +251,7 @@
- } from './chains';
- import { sellClosedBusinessStock } from './closureSale';
- import { addToPrivateBooks } from './privateBooks';
-+import { computeDailyNote } from './dailyAdvisor';
- import {
-   computeProvinces,
-   createProvinceEvent,
-@@ -2078,6 +2079,7 @@
-       let nextConstructionIstisna = state.constructionIstisna;
-       let nextLastBankNetWorthWarnMonth = state.lastBankNetWorthWarnMonth;
-       let nextAdvisorBriefing = state.advisorBriefing;
-+      let nextDailyNote: any = (state as any).dailyNote ?? null;
-       let nextDecrees = state.decrees;
-       let nextProvinces = state.provinces;
-       let nextCamp = state.camp;
-@@ -2210,6 +2212,18 @@
-       }
- 
-       if (dayWrapped) {
-+        // The daily advisor: a note for the day that just ended, from the
-+        // day's own records (dailyAdvisor.ts). Derived, never saved.
-+        nextDailyNote = computeDailyNote({
-+          day: nextDay,
-+          ledger: nextLedger,
-+          gold: nextGold,
-+          arrears: nextArrears,
-+          population: nextPopulation,
-+          hungerFlag: nextHungerFlag,
-+          pendingArrivals: nextPendingArrivals,
-+          lastMonthStats: state.lastMonthStats as any,
-+        });
-         nextDailyShopGold = 0;
-         nextDay += 1;
- 
-@@ -2598,6 +2612,7 @@
-             politicsEnabled: state.politicsEnabled === true,
-             decrees: nextDecrees,
-             advisorBriefing: nextAdvisorBriefing,
-+            dailyNote: nextDailyNote,
-             provinces: nextProvinces,
-             camp: nextCamp,
-             provinceEvents: nextProvinceEvents,
+--- a/src/game/gameState.ts
++++ b/src/game/gameState.ts
+@@ -1937,0 +1937,0 @@ (anchored at `export function gameReducer`, line 1937 of src/game/gameState.ts)
+ export function gameReducer(state: GameState, action: GameAction): GameState {
+   const next = gameReducerInner(state, action);
+   const now = Date.now();
+   if (action.type === 'TICK') {
++    // The daily advisor: when a day has just been drawn, the state handed back
++    // carries that day's note, computed from the state's own records
++    // (dailyAdvisor.ts). Derived, never saved; no migration.
++    const dayDrawn = next !== state && next.day !== state.day;
++    const withNote = (s: GameState): GameState =>
++      dayDrawn
++        ? {
++            ...s,
++            dailyNote: computeDailyNote({
++              day: s.day,
++              ledger: s.ledger,
++              gold: s.gold,
++              arrears: s.arrears,
++              population: s.population,
++              hungerFlag: s.hungerFlag,
++              pendingArrivals: s.pendingArrivals,
++              lastMonthStats: s.lastMonthStats as any,
++            }),
++          }
++        : s;
+     const accrued = accruePlayTick(next.kingsCoin, now);
+-    return accrued === next.kingsCoin ? next : { ...next, kingsCoin: accrued };
++    return accrued === next.kingsCoin ? withNote(next) : withNote({ ...next, kingsCoin: accrued });
+   }
+   if (next === state) return next;
+   const signed = signPlayAction(next.kingsCoin, action.type, now);
+   return signed === next.kingsCoin ? next : { ...next, kingsCoin: signed };
