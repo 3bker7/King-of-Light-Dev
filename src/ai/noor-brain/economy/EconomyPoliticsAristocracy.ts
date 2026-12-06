@@ -9,7 +9,14 @@
  * demanded of them beyond custom, and whether the crown can pay what it promises. A comfortable house can be disloyal;
  * wealth is what gives it the means.
  *
- * Six terms, each read from something the kingdom actually produces, so that no two of them are the same number
+ * Autonomy - whether the houses still govern their own lands - is NOT one of the terms, because this kingdom cannot
+ * measure it yet. The obvious proxy, the share of adults who are schooled, was measured over six hundred years: it
+ * reads 0.45 in a village of 232 adults, holds 0.21 to 0.24 for a century, then falls to zero and stays there. That is
+ * not the crown's reach; it is the schooling of a young kingdom appearing and then being lost. A term built on it would
+ * sit at its floor and drag political loyalty down by a constant, which is the disease of a gate pinned on its own
+ * threshold. It waits until the economy can produce something that actually means officials.
+ *
+ * The terms, each read from something the kingdom actually produces, so that no two of them are the same number
  * wearing two hats. Each is between -1 (the worst it can be) and +1 (the best). The weights below are authored design
  * choices, not measured results; the terms themselves are measured, and every crisis records which term was worst.
  */
@@ -40,8 +47,6 @@ export interface AristocracyTerms {
   security: number;
   /** the crown keeps to custom: it takes no more than the base rate */
   privileges: number;
-  /** the houses still govern their own lands: the crown's officials have not moved in */
-  autonomy: number;
   /** the houses are consulted: the crown is not governing through favourites */
   influence: number;
   /** what is demanded of them is no more than custom: no war levies, no tax above the base */
@@ -54,8 +59,6 @@ export type AristocracyCause = keyof AristocracyTerms;
 
 const clamp = (v: number, lo = -1, hi = 1): number => Math.min(hi, Math.max(lo, v));
 
-/** The share of adults who are officials beyond which the houses have lost their own government. */
-export const OFFICIALS_SHARE = 0.15;
 /** Years of the crown's ordinary spending held in the treasury that counts as fully solvent. */
 export const SOLVENT_YEARS = 0.05;
 
@@ -67,8 +70,6 @@ export function aristocracyTerms(i: AristocracyInputs): AristocracyTerms {
     security: clamp(1 - Math.min(1, i.confiscations) - Math.min(1, i.riotsRemembered)),
     // custom is the base rate; anything above it is the crown taking what was not its to take
     privileges: clamp(-taxOverBase * 2),
-    // the crown's clerks in the villages: intrusion, however well meant
-    autonomy: clamp(1 - 2 * Math.min(1, officials / OFFICIALS_SHARE)),
     // governing through favourites is the same thing as not consulting the established houses
     influence: clamp(-i.favouritism * 2),
     // war levies and taxes above custom are demands on the houses' own people and money
@@ -77,9 +78,9 @@ export function aristocracyTerms(i: AristocracyInputs): AristocracyTerms {
   };
 }
 
-/** Authored weights: property first, then being consulted, then custom and obligation, then autonomy and payment. */
+/** Authored weights: property first, then being consulted, then custom and obligation, then payment. */
 export const ARISTOCRACY_WEIGHTS: Record<AristocracyCause, number> = {
-  security: 0.25, influence: 0.20, privileges: 0.15, obligations: 0.15, autonomy: 0.15, payment: 0.10,
+  security: 0.30, influence: 0.25, privileges: 0.15, obligations: 0.15, payment: 0.15,
 };
 
 /** Political loyalty: 0.5 is a house that neither trusts nor distrusts the crown. */
