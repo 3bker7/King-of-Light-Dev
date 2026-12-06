@@ -823,3 +823,34 @@ favouritism, and until they are, no number in this document should be quoted as 
 The maximum the model can produce on its own: base 0.060 times the greedy king's 1.65 is 0.099, which sits just below the
 knee measured earlier at 0.10 to 0.15. So the conclusion that the model's own kings never quite turn the magnates
 survives the correction, but by a much narrower margin than the tables suggested.
+
+=== THE FIRST TABLE RE-RUN WITH THE KINGDOM'S REAL TAX AND FAVOURITISM ===
+
+Seed 20261205, same economy, same soil, same seed, same thousand years - the only change is that the politics is now fed
+the rate the kingdom actually pays (base times the king's multiplier) and the favouritism the king actually sets.
+
+  channels over 1000 years    none   riot   voice   quiet   flight
+  base rate, no favouritism   405    298    251     27      19
+  real rate and favouritism   35     538    100     0       327
+
+  standing range             0.325-0.787        0.335-0.726
+  standing at year 1000      0.606              0.485
+
+By two centuries:
+  1-200    old 0.33-0.76, none 106 / riot 61 / quiet 26 / voice 7   new 0.34-0.73, riot 80 / flight 57 / none 32 / voice 31
+  201-400  old 0.70-0.79, none 178 / voice 22                        new 0.42-0.67, riot 93 / flight 70 / voice 34 / none 3
+  401-600  old 0.43-0.78, none 119 / riot 78 / voice 2 / quiet 1    new 0.44-0.59, riot 116 / flight 84
+  601-800  old 0.50-0.71, riot 108 / voice 78 / flight 12 / none 2   new 0.45-0.69, riot 132 / flight 50 / voice 18
+  801-1000 old 0.51-0.71, voice 142 / riot 51 / flight 7             new 0.45-0.69, riot 117 / flight 66 / voice 17
+
+What the correction does to the story:
+  1. The quiet middle disappears entirely. The old table's 178 quiet years between 201 and 400 were an artefact of telling
+     the politics the crown was taxing 0.060 and playing no favourites while the kingdom was really paying up to 0.084
+     and the king was favouring whom he liked.
+  2. With the real inputs this kingdom is loud from its first century and never has a quiet one: 538 riot years, 327
+     flight years, 100 of the townsmen speaking, 35 of nothing at all.
+  3. The crown's standing is lower throughout and ends at 0.485 instead of 0.606.
+  4. So the earlier reading - "the loud kingdom is the rule, and the first run's silence is the outlier" - was right for
+     the wrong reason. Under the corrected inputs there is no quiet run to be an outlier. The other six tables have not
+     been re-run yet, and until they are, this corrected run is the only one that shows the kingdom's real political
+     weather.
