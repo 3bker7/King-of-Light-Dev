@@ -20,6 +20,10 @@ The powerful have two separate things: loyalty, and power. Power is how much of 
 of households holds. On the well-run world that share goes from about a quarter of the ground at year fifty to over
 half by year a hundred, and stays there. So the powerful become able to act whether or not they want to.
 
+(Measured again later, over seven kingdoms carried a thousand years each, that share settles at 0.422 to
+0.482 - the same figure in every kingdom. It does not tell one kingdom from another, which is why it was
+later taken out of the crisis condition; see "The crisis that never came" below.)
+
 ## What the people do about it
 
 Four things, and which one happens comes from the numbers, not from a die:
