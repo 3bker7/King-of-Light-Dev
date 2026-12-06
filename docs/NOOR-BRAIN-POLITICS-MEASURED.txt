@@ -1121,3 +1121,36 @@ Four things the numbers say.
 4. War is paid for in standing alone. At a war cost of 0.50 the crown loses 0.011 of standing a year and the elite
    notice almost nothing (-0.001). A king can fight for a long time before his magnates care; what he spends is his
    people's belief in him.
+
+=== THE CROWN IS NEVER CHALLENGED IN A THOUSAND YEARS OF NATURAL PLAY ===
+
+Seed 7's corrected thousand-year run was repeated with the crown set to answer every challenge by buying the magnates
+off. It finished the thousand years with no challenge ever arriving - not one - so the answer code never ran and the
+log is identical to the plain corrected run: 92,478 people, standing 0.684, elite 0.968 at year 1000, line for line.
+
+That is not because the kingdom is calm. The challenge needs both halves of its condition for three years running: the
+elite's loyalty below 0.45 and the top tenth of landholders holding more than 0.45 of the land. Across the seven
+corrected kingdoms the loyalty half is met often:
+
+  seed        years with elite loyalty below 0.45 (of 1000)   lowest loyalty
+  20261205    42                                             0.333
+  7           38                                             0.339
+  8           94                                             0.332
+  11          83                                             0.381
+  13          120                                            0.239
+  17          152                                            0.307
+  5           266                                            0.076
+
+So the half that fails is land concentration. The top tenth of landholders never holds more than 45% of the land in
+these kingdoms after their early years. In the forced tests the challenge arrives at year 66 (seed 7) and year 74
+(seed 20261205), when the crown is taxing 0.20 or 0.099 from the first year and the kingdom is young, with the land in
+a handful of families' hands.
+
+What this means for the game, stated plainly: the magnates' challenge, as built, is an event of a kingdom's first
+century, and only for a crown that taxes hard from the start. A king who taxes anywhere near his own judgement never
+meets it. The five answers are not wrong - they do what they say when the crisis is forced - but in a thousand years of
+natural play the crisis does not come. This is a mechanism finding, not a number to nudge: either the challenge needs a
+route that does not depend on land concentration (the townsmen's grievance, the hungry, a rival house), or the elite
+power term needs to read something that stays high - their share of the record, of offices, of the treasury - rather
+than only their share of the ground. That decision belongs to the design, so it is recorded here and left open rather
+than tuned.
