@@ -21,15 +21,26 @@ belongs to the crown itself: the takings of a crown-owned venue are split, with 
 treasury, while a privately owned venue pays its owner instead. So there is a mechanism for a shop share, but it
 covers only crown property, not trade as a whole, and nothing about it recurs independently of who owns what.
 
-On the measurement: as far as I can find in the repository, there is no six-seed, thirty-six-month run with wages
-paid only and a poverty band as its result. The economy work that exists is measured over thousand-year kingdom
-runs on seven seeds, and the game-level checks are probe suites, not a poverty curve.
+On the measurement: as far as I can find in the repository, there is no six-seed, thirty-six-month run whose result
+is a poverty band. The economy work that exists is measured over thousand-year kingdom runs on seven seeds, and the
+game-level checks are probe suites, not a poverty curve.
+
+**What "wages paid only" means, in his words.** It is a rule of the counter, not of income sources. A citizen's
+income still comes from every source it normally does - a private job's wage, his own business's profit, and so on -
+and all of it counts in the measurement. The rule is about the crown's wages specifically: when household income is
+measured for the poverty rate, a crown wage counts only at the amount actually paid. A citizen whose wage is 100, of
+which the treasury paid 35 and the rest is arrears, has a measured income of 35; the 65 counts as zero, because
+arrears are promises on paper, not money in his hand. His reason: the old nominal counter counted the whole wage as
+though it had been paid and produced 46.7 per cent poverty, a number flattered by arrears. The honest counter showed
+the truth at about 94 per cent, and since then nothing is approved except on that counter. So round eight's target -
+poverty settling in the 66 to 72 per cent band - is a target on that same honest counter, and no other counter's
+number counts.
 
 **What done would look like.** A stated rule for the crown's share of trade that pays every month on its own, wired
 into the game's own yearly and monthly turn, with its size named as a design choice and its effect measured. And a
-written result: six seeds, thirty-six months each, wages paid only, showing the share of the kingdom in poverty
-settling inside the 66 to 72 per cent band - with the numbers, the seeds and what each seed did, not a single
-figure.
+written result: six seeds, thirty-six months each, measured on the honest counter described above - a crown wage
+counting only at the amount actually paid - showing the share of the kingdom in poverty settling inside the 66 to 72
+per cent band, with the numbers, the seeds and what each seed did, not a single figure.
 
 ---
 
