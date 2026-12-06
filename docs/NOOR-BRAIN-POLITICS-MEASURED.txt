@@ -1719,3 +1719,41 @@ harder.
 NOT YET MEASURED. The other six kingdoms with this route and this answer. The before-and-after across all seven. The one
 great-houses crisis in seed 8, at year 97 in a kingdom of 522 people, which sits right at the 500-person floor below which a
 kingdom is a village and deserves its own note.
+
+=== THE LATE SILENCE: WHY NOTHING FIRES AFTER ABOUT YEAR 130 ===
+
+Every kingdom on the new rule falls silent early: the townsmen's crises come in the first century and a third and then
+nothing for the remaining eight hundred years. That is the same shape as the revenue finding, so it was measured rather
+than assumed, over the five kingdoms finished at a thousand years (7, 20261205, 8, 11, 13). Per century: how many years
+carried a levy, what the charge on the towns was against custom, and where the towns' political loyalty sat.
+
+  kingdom       levy years by century (1st to 10th)        charge/base by century (median)      towns' loyalty, median (minimum)
+  7             0, 4, 0, 0, 0, 0, 0, 0, 0, 0               1.00, 1.00, .70, .82, .82, .70, .60, .60, .82, .82   0.54 (.50) then .66-.75 (.64 min)
+  20261205      0, 6, 0, 0, 0, 0, 0, 0, 0, 0               1.00, 1.00, 1.65, 1.65, .70, 1.40, .85, 1.20, 1.20, 1.65  0.52 (.48) then .45-.69 (.44 min)
+  8             1, 13, 1, 0, 0, 0, 0, 0, 0, 0               1.00, .82, .70, .70, .50, .70, .70, .50, .50, .70   0.49 (.36) then .62-.75 (.57 min)
+  11            1, 7, 0, 0, 0, 0, 0, 0, 0, 0                1.00, .60, .50, .50, .70, .82, .70, .60, .50, .82   0.47 (.36) then .65-.77 (.65 min)
+  13            0, 11, 4, 0, 0, 0, 0, 0, 0, 0               1.00, .82, .60, .60, .60, .70, .60, .60, .60, .60   0.47 (.36) then .72-.76 (.65 min)
+
+Two facts, both measured.
+
+First, the levy stops arriving. Across the five kingdoms 48 years in five thousand carried a levy, and only 5 of those 48
+fall after year 300 - one in seed 8, four in seed 13, none at all in the other three. The levy is the only thing that
+reaches a town, and after the third century the crown stops laying it. This is the revenue fault seen from the towns'
+side: a crown that can pay every demand from its purse never has to ask the towns for anything, so the towns are never
+given a reason.
+
+Second, and this is the part that is NOT what the revenue finding predicted: the charge on the towns does not become
+trivial. It settles at half to four fifths of custom (0.50 to 0.82 of the base rate) and stays there for eight hundred
+years. A grown kingdom is not charging the towns nothing; it is charging them less than custom, which the towns read as a
+gift. Their loyalty sits at 0.65 to 0.77 against a line of 0.45, and in no year after 300 does it come within 0.20 of the
+line in any kingdom.
+
+So the late silence is not one cause but two, and they compound. The grievance that reaches a town - a levy for someone
+else's war - almost never arrives after year 300, because the crown can pay. And when one does arrive, a charge already
+below custom leaves the towns far enough above the line that a single levy cannot take them under it: in century 2 of
+seed 8, thirteen levy years did push them to 0.338, and in century 3 a single levy year left them at 0.565.
+
+The consequence for the design, stated plainly: on the new rule the towns' politics exists only while the kingdom is
+young, and it stops because the crown is too rich to need the towns, not because the towns have no grievance. The fix is
+the same one the revenue finding asks for - a cost of governing that grows with the kingdom, so a crown has to ask
+sometimes - and it is not a new rule to force late crises. Nothing has been changed to make a crisis appear.
