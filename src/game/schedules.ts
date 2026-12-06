@@ -2,6 +2,7 @@ import { ageYears } from './citizens';
 import { CLOCK_CONSTANTS, formatClock, minuteOfDayOf } from './clock';
 import { computeStaffing, makeSlotKey } from './production';
 import { STRINGS } from './strings';
+import { formatWorkplaceNameAr } from './workplaceNaming';
 import type { Citizen, Cube, GameClock, ThemeId } from './types';
 
 export type ShiftTemplate = 'DAY' | 'EARLY' | 'NIGHT' | 'SCHOOL';
@@ -332,7 +333,17 @@ export function formatCitizenScheduleLineAr(
     return phase === 'sleep' ? 'بلا عمل حالياً — نائم في بيته' : 'بلا عمل حالياً';
   }
 
-  const placeName = STRINGS.themes[citizen.jobThemeId].name;
+  // Workplace naming law (owner ruling 2026-12-06): the schedule line
+  // names the workplace owner-aware — his own project takes the
+  // possessive, every other workplace is owner + type + serial
+  // («مزرعة قمح الملك رقم (1)»), never a bare owner-blind theme name.
+  const jobCube =
+    citizen.jobCubeId !== null && citizen.jobCubeId !== undefined
+      ? state.cubes.find((c) => c.id === citizen.jobCubeId)
+      : undefined;
+  const placeName = jobCube
+    ? formatWorkplaceNameAr(citizen, jobCube, state.cubes, state.citizens ?? [])
+    : STRINGS.themes[citizen.jobThemeId].name;
   const range = `${formatClock(shift.startMinute)}–${formatClock(shift.endMinute)}`;
 
   switch (phase) {

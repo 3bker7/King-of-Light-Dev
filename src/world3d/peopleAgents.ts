@@ -31,6 +31,10 @@ import {
 } from '../game/wardrobe';
 import { findPalaceCube, makeSlotKey } from '../game/production';
 import {
+  formatWorkplaceNameAr,
+  isOwnWorkplace,
+} from '../game/workplaceNaming';
+import {
   getCitizenShift,
   getSchedulePhase,
   type SchedulePhase,
@@ -340,7 +344,7 @@ export const THEME_GOING_TEXT: Record<ThemeId, string> = {
   palace: 'في طريقه إلى ساحة قصر الحاكم',
   diamond_shop: 'في طريقه إلى متجر الماس',
   wheat_farm: 'في طريقه إلى مزرعة القمح',
-  farm: 'في طريقه إلى مزرعته',
+  farm: 'في طريقه إلى مزرعة الخضروات',
   orchard: 'في طريقه إلى بستان الفواكه',
   pasture: 'في طريقه إلى المرعى',
   sea: 'في طريقه إلى شاطئ البحر',
@@ -387,7 +391,7 @@ export const THEME_ARRIVED_TEXT: Record<ThemeId, string> = {
   palace: 'في ساحة قصر الحاكم',
   diamond_shop: 'يتفرّج على التصاميم في متجر الماس',
   wheat_farm: 'يحصد سنابل القمح في الحقل',
-  farm: 'يحرث أرض مزرعته',
+  farm: 'يحرث أرض مزرعة الخضروات',
   orchard: 'يقطف الثمار في بستان الفواكه',
   pasture: 'يرعى المواشي داخل المرعى',
   sea: 'يصيد على شاطئ البحر',
@@ -401,7 +405,7 @@ export const THEME_ARRIVED_TEXT: Record<ThemeId, string> = {
   weaver: 'ينسج القماش على النول',
   clothing_factory: 'يخيط الملابس عند ماكينة الخياطة',
   tannery: 'يدبغ الجلود في أحواض الدباغة',
-  shoe_workshop: 'يصنع الأحذية في ورشته',
+  shoe_workshop: 'يصنع الأحذية في ورشة الأحذية',
   blacksmith: 'يطرق الحديد على السندان',
   carpenter: 'ينشر الخشب ويصنع الأدوات',
   clothing_shop: 'يبيع الملابس عند واجهة محل الملابس',
@@ -440,7 +444,7 @@ export const THEME_ARRIVED_TEXT_2: Record<ThemeId, string> = {
   palace: 'يدير شؤون القصر من ساحته',
   diamond_shop: 'يعاين حزم المظهر في متجر الماس',
   wheat_farm: 'يعتني بسنابل القمح في الحقل',
-  farm: 'يسقي الخضروات في مزرعته',
+  farm: 'يسقي الخضروات في مزرعة الخضروات',
   orchard: 'يعتني بأشجار الفواكه في البستان',
   pasture: 'يطعم المواشي داخل المرعى',
   sea: 'يرمي شباكه في البحر',
@@ -4930,6 +4934,33 @@ export class PeopleAgentsManager {
     return null;
   }
 
+  /**
+   * Workplace naming law (owner ruling 2026-12-06): the owner-aware
+   * live work line for an agent whose workplace is NOT his own private
+   * project — «في طريقه إلى مزرعة قمح الملك رقم (1)» / «يعمل في مزرعة
+   * قمح الملك رقم (1)». Returns null when the possessive speech
+   * variants are the truthful ones (his own project) or when the
+   * workplace cannot be resolved from the registry.
+   */
+  private ownerAwareWorkLine(
+    a: LivingAgent,
+    kind: 'to_work' | 'working'
+  ): string | null {
+    if (a.citizenId === null || !a.workSpot) return null;
+    const citizen = this.citizenById.get(a.citizenId);
+    if (!citizen) return null;
+    const cube = this.lastCubes.find((c) => c.id === a.workSpot!.cubeId);
+    if (!cube) return null;
+    if (isOwnWorkplace(citizen, cube)) return null;
+    const name = formatWorkplaceNameAr(
+      citizen,
+      cube,
+      this.lastCubes,
+      [...this.citizenById.values()]
+    );
+    return kind === 'to_work' ? `في طريقه إلى ${name}` : `يعمل في ${name}`;
+  }
+
   public getAgentInfo(agentId: number): CitizenInfo | null {
     // Mega-audit Tier 1 (V7): the advisor's figure has its own card —
     // he is court staff, not a citizen (citizenId stays null).
@@ -5009,22 +5040,33 @@ export class PeopleAgentsManager {
         }
         case 'TO_WORK': {
           const workTheme: ThemeId = a.targetThemeId ?? a.workSpot?.themeId ?? 'palace';
-          destinationAr = formatAgentSpeechVariant(
-            'to_work',
-            a.citizenId ?? a.id,
-            this.gameDay,
-            workTheme
-          );
+          // Workplace naming law (owner ruling 2026-12-06): when the
+          // workplace is NOT the citizen's own project, the live line
+          // names it owner-aware (owner + type + registry serial);
+          // the possessive speech variants remain only for his own
+          // project, where they are true.
+          const named = this.ownerAwareWorkLine(a, 'to_work');
+          destinationAr =
+            named ??
+            formatAgentSpeechVariant(
+              'to_work',
+              a.citizenId ?? a.id,
+              this.gameDay,
+              workTheme
+            );
           break;
         }
         case 'WORKING': {
           const workTheme: ThemeId = a.targetThemeId ?? a.workSpot?.themeId ?? 'palace';
-          destinationAr = formatAgentSpeechVariant(
-            'working',
-            a.citizenId ?? a.id,
-            this.gameDay,
-            workTheme
-          );
+          const named = this.ownerAwareWorkLine(a, 'working');
+          destinationAr =
+            named ??
+            formatAgentSpeechVariant(
+              'working',
+              a.citizenId ?? a.id,
+              this.gameDay,
+              workTheme
+            );
           break;
         }
         case 'TO_BREAK': {

@@ -23,6 +23,7 @@ import { formatRelationshipCircle } from '../game/personality';
 import { formatCitizenCardSkills } from '../game/skills';
 import { getInheritanceReceivedBy } from '../game/inheritance';
 import { citizenSatisfactionView, formatCitizenCardNeeds } from '../game/needs';
+import { formatWorkplaceNameAr } from '../game/workplaceNaming';
 import {
   formatCitizenCardPersonality,
   generateTraits,
@@ -137,8 +138,14 @@ export function CitizenCard({
               : null;
           return {
             professionAr: STRINGS.themes[registryCitizen.jobThemeId]?.name ?? registryCitizen.jobThemeId,
+            // Workplace naming law (owner ruling 2026-12-06): the
+            // reference is owner-aware — his OWN private project takes
+            // the possessive («مزرعته»); every other workplace is named
+            // by its real owner + type + registry serial («مزرعة قمح
+            // الملك رقم (4)»). Never a bare theme name, never a
+            // possessive that belongs to someone else.
             workplaceAr: cube
-              ? (STRINGS.themes[registryCitizen.jobThemeId]?.name ?? '')
+              ? formatWorkplaceNameAr(registryCitizen, cube, state.cubes, state.citizens)
               : 'مكان العمل لم يعد موجودًا',
             employerAr:
               registryCitizen.employerId === null || registryCitizen.employerId === undefined
@@ -148,6 +155,31 @@ export function CitizenCard({
                   : 'مشروع خاص',
           };
         })()
+      : null;
+
+  // Owner amendment 2026-12-06 (08:03): the FULL long profile for EVERY
+  // tappable figure — palace guards and the advisor included. Court
+  // staff hold no registry record, so their card renders the same
+  // section layout with the truthful staff content each section can
+  // honestly carry (kingdom-labelled measures where his mood is derived
+  // from the kingdom, explicit "no registry record" lines where a
+  // citizen's section would read personal data). Nothing is invented:
+  // no fake family, no fake money, no fake personal satisfaction.
+  const staffView =
+    state && !registryCitizen && (citizen.citizenId === null || citizen.citizenId === undefined)
+      ? {
+          isAdvisor: citizen.role === 'manager',
+          professionAr: citizen.roleLabelAr,
+          workplaceAr:
+            citizen.workThemeId === 'palace' || citizen.workThemeId === null
+              ? (STRINGS.themes.palace?.name ?? 'قصر الحاكم')
+              : (STRINGS.themes[citizen.workThemeId]?.name ?? ''),
+          employerAr: 'الملك (قصر الحاكم)',
+          kingdomSatisfaction: Math.round(state.satisfaction),
+          waterScore: Math.round(state.needs.water),
+          housingScore: Math.round(state.needs.housing),
+          entertainmentScore: Math.round(state.needs.entertainment),
+        }
       : null;
 
   // V5 Prompt 8: the wardrobe section tells the truth about what this
@@ -502,6 +534,104 @@ export function CitizenCard({
               </div>
             </div>
           )}
+        </div>
+      )}
+
+      {/* Court staff (guard / advisor): the same long profile, section
+          for section — with truthful staff content, never a thin
+          name+mood card (owner amendment 2026-12-06 08:03). */}
+      {staffView && (
+        <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1.5 text-xs font-bold text-[#4F3F2B]">
+          <div className="flex items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5 text-[#6F5C43]">
+              <Heart className="w-3.5 h-3.5 text-[#A83A5C] shrink-0" />
+              <span>رضاه الشخصي</span>
+            </span>
+            <span className="text-sm font-extrabold text-[#2B2118]">
+              {citizen.moodAr}
+            </span>
+          </div>
+          <div className="space-y-0.5 text-[11px]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[#6F5C43]">رضا المملكة (مقياس مزاج طاقم القصر)</span>
+              <span className="tabular-nums-latin">{staffView.kingdomSatisfaction} / 100</span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[#6F5C43]">الماء (على مستوى المملكة)</span>
+              <span className="tabular-nums-latin">{staffView.waterScore}</span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[#6F5C43]">السكن (على مستوى المملكة)</span>
+              <span className="tabular-nums-latin">{staffView.housingScore}</span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[#6F5C43]">الترفيه (على مستوى المملكة)</span>
+              <span className="tabular-nums-latin">{staffView.entertainmentScore}</span>
+            </div>
+            <div className="pt-1 border-t border-[#EFE3C5] text-[#6F5C43]">
+              من طاقم القصر — لا سجل احتياجات شخصيًا له في سجل المواطنين، فمزاجه يُقاس على رضا المملكة كما هو مبيّن.
+            </div>
+          </div>
+          <div className="pt-1.5 border-t border-[#EFE3C5] space-y-0.5 text-[11px]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[#6F5C43]">مهنته</span>
+              <span className="font-extrabold text-[#2B2118]">{staffView.professionAr}</span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[#6F5C43]">مكان عمله</span>
+              <span className="font-extrabold text-[#2B2118]">{staffView.workplaceAr}</span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[#6F5C43]">يعمل لدى</span>
+              <span className="font-extrabold text-[#2B2118]">{staffView.employerAr}</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {staffView && (
+        <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2 text-xs font-bold text-[#4F3F2B]">
+          <div className="flex items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5 text-[#6F5C43]">
+              <Sparkles className="w-3.5 h-3.5 text-[#8A5F12] shrink-0" />
+              <span>الشخصية</span>
+            </span>
+            <span className="text-[11px] text-[#6F5C43]">من طاقم القصر</span>
+          </div>
+          <div className="flex items-start gap-2 pt-1.5 border-t border-[#EFE3C5]">
+            <BookOpen className="w-3.5 h-3.5 text-[#6F5C43] shrink-0 mt-0.5" />
+            <span className="leading-snug">
+              <span className="text-[#6F5C43]">آخر ذكرى: </span>
+              <span>لا ذكريات مسجلة — ليس مواطنًا في سجل المواطنين</span>
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#EFE3C5]">
+            <span className="flex items-center gap-1.5 text-[#6F5C43]">
+              <Crown className="w-3.5 h-3.5 text-[#B58119] shrink-0" />
+              <span>رأيه في الملك</span>
+            </span>
+            <span className="font-extrabold text-[#2B2118]">
+              {staffView.isAdvisor ? 'يقدّم المشورة للملك في قصره' : 'يخدم الملك في قصره'}
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#EFE3C5]">
+            <span className="flex items-center gap-1.5 text-[#6F5C43]">
+              <Heart className="w-3.5 h-3.5 text-[#A83A5C] shrink-0" />
+              <span>الأسرة</span>
+            </span>
+            <span className="font-extrabold text-[#2B2118]">
+              لا أسرة مسجلة له في سجل المواطنين
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#EFE3C5]">
+            <span className="flex items-center gap-1.5 text-[#6F5C43]">
+              <Coins className="w-3.5 h-3.5 text-[#8A6414] shrink-0" />
+              <span>ماله</span>
+            </span>
+            <span className="font-extrabold text-[#2B2118]">
+              لا مال مسجلًا باسمه في سجل المواطنين
+            </span>
+          </div>
         </div>
       )}
 
