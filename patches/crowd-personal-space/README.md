@@ -102,3 +102,21 @@ walking layer, and both sides were run at the same frame rate).
   separation offset), because those are what the player sees and the logical point is not
   exposed. A read-only getter for the logical position would let a later run separate the
   two; it is not in this patch.
+
+## Status: safe to review, not yet safe to wire
+
+19/19 was the condition for wiring. It reads 18/19: Q7 (movement, 30fps vs
+60fps) = 0.88 against a 0.90 gate. The test was not tuned and the threshold was
+not moved.
+
+Q7 sums per-frame rendered displacement, so the separation pass's shove is
+counted as walking. On the unpatched mirror the same ratio is 1.018 mean over
+12 same-seed runs, min 0.916, max 1.188: the gate's 0.90 edge sits inside the
+mirror's own seed noise. This patch first made it worse by leaving two standing
+bodies inside the 1.05 walking radius, where they pushed each other every
+frame; the patch now separates standing bodies at 0.9 and walking ones at 1.05,
+which cut the 60fps morning distance from 268.9u to 142.2u. The 127u removed
+was never travel.
+
+Numbers and the full argument: `docs/CROWDING-REPORT.md`, section "Q7". The
+wiring decision is Biro's.

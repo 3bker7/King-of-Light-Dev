@@ -1,5 +1,5 @@
 diff --git a/src/world3d/peopleAgents.ts b/src/world3d/peopleAgents.ts
-index 9d8333e..475ef61 100644
+index 9d8333e..fd77992 100644
 --- a/src/world3d/peopleAgents.ts
 +++ b/src/world3d/peopleAgents.ts
 @@ -248,6 +248,12 @@ interface LivingAgent {
@@ -15,7 +15,31 @@ index 9d8333e..475ef61 100644
    dwellPoints: Map<string, AnchorPoint>;
    patrolStep: number;
    patrolAtPalace: boolean;
-@@ -2155,24 +2161,35 @@ export class PeopleAgentsManager {
+@@ -1665,7 +1671,14 @@ export class PeopleAgentsManager {
+    */
+   private applySeparation(dt: number): void {
+     if (!this.streetGrid) return;
+-    const R = 1.05;
++    // Crowd fix (owner, 2026-12-06): a man who is WALKING needs 1.05 units to
++    // pass another; two men standing still need less, and at 1.05 two bodies
++    // on their own slots push each other every frame — a limit cycle that
++    // vibrates in place at up to 1.9 units a second (measured) and that
++    // frame-rate probes read as travel. 0.9 still keeps bodies from
++    // overlapping (a body is about 0.5 wide).
++    const R_WALKING = 1.05;
++    const R_STANDING = 0.9;
+     const CELL = 3;
+     interface Body {
+       a: LivingAgent | null;
+@@ -1735,6 +1748,7 @@ export class PeopleAgentsManager {
+         const a = me.a;
+         const mx = a.x + a.sepX;
+         const mz = a.z + a.sepZ;
++        const R = me.moving ? R_WALKING : R_STANDING;
+         let px = 0;
+         let pz = 0;
+         let blocked = false;
+@@ -2155,24 +2169,49 @@ export class PeopleAgentsManager {
      let chosen: AnchorPoint = anchor;
      if (this.streetGrid) {
        const baseAngle = deterministicUnit(agent.id * 197 + 31) * Math.PI * 2;
@@ -42,6 +66,14 @@ index 9d8333e..475ef61 100644
 +      // gives up: three rings, twelve angles each, still every candidate
 +      // proven lawful (no water, no pinch, clear step, unclaimed).
 +      const rings = [radius, radius * 1.6, radius * 2.3];
++      // If no lawful slot is fully free, take the FREEST lawful one rather
++      // than the shared anchor. Two bodies on the anchor push each other
++      // every frame and the pair shakes in place (measured: 3.9 units per
++      // second of rendered movement from a man who was standing at his own
++      // door). The anchor stays only when every candidate is unlawful.
++      let freestX = 0;
++      let freestZ = 0;
++      let freestGap = -1;
 +      for (const r of rings) {
 +        for (let k = 0; k < 12; k++) {
 +          const ang = baseAngle + (k * Math.PI) / 6;
@@ -54,24 +86,65 @@ index 9d8333e..475ef61 100644
 +          ) {
 +            continue;
 +          }
-+          if (
-+            this.dwellSlotClaimed(agent, key, cx, cz, minSeparation)
-+          ) {
-+            continue;
++          const gap = this.dwellSlotGap(agent, key, cx, cz);
++          if (gap >= minSeparation) {
++            chosen = { x: cx, z: cz };
++            break;
 +          }
-+          chosen = { x: cx, z: cz };
-+          break;
++          if (gap > freestGap) {
++            freestGap = gap;
++            freestX = cx;
++            freestZ = cz;
++          }
          }
 -        chosen = { x: cx, z: cz };
 -        break;
 +        if (chosen !== anchor) break;
++      }
++      if (chosen === anchor && freestGap >= 0) {
++        chosen = { x: freestX, z: freestZ };
        }
      }
      agent.dwellPoints.set(key, chosen);
-@@ -2208,15 +2225,46 @@ export class PeopleAgentsManager {
-     return false;
-   }
- 
+@@ -2192,31 +2231,75 @@ export class PeopleAgentsManager {
+     cz: number,
+     minSeparation: number
+   ): boolean {
++    return this.dwellSlotGap(agent, key, cx, cz) < minSeparation;
++  }
++
++  /**
++   * How much room a candidate dwell point has: the distance to the nearest
++   * other citizen's claimed slot at this anchor, or to the nearest citizen
++   * standing still. Infinity when he would stand alone.
++   */
++  private dwellSlotGap(
++    agent: LivingAgent,
++    key: string,
++    cx: number,
++    cz: number
++  ): number {
++    let gap = Infinity;
+     for (const other of this.agents) {
+       if (other === agent || !other.group.visible || other.insideBuilding) {
+         continue;
+       }
+       const od = other.dwellPoints.get(key);
+-      if (od && Math.hypot(od.x - cx, od.z - cz) < minSeparation) {
+-        return true;
+-      }
++      if (od) gap = Math.min(gap, Math.hypot(od.x - cx, od.z - cz));
+       const otherWalking = other.waypointIdx < other.waypoints.length;
+-      if (!otherWalking && Math.hypot(other.x - cx, other.z - cz) < minSeparation) {
+-        return true;
++      if (!otherWalking) {
++        gap = Math.min(gap, Math.hypot(other.x - cx, other.z - cz));
+       }
+     }
+-    return false;
++    return gap;
++  }
++
 +  /**
 +   * Crowd fix (owner, 2026-12-06): «واقفين في الحفر بين البيوت بالساعات».
 +   * A man who has come home and has nowhere else to go stands at his own
@@ -95,8 +168,8 @@ index 9d8333e..475ef61 100644
 +    agent.homeStandBouts++;
 +    agent.stateTimer =
 +      12 + deterministicUnit(agent.id * 23 + this.gameDay) * 12;
-+  }
-+
+   }
+ 
    /** A child's own play point at his family's doorstep. */
    private doorstepDwellPoint(agent: LivingAgent): AnchorPoint {
      const home = agent.homeSpot;
@@ -116,7 +189,7 @@ index 9d8333e..475ef61 100644
      );
    }
  
-@@ -2296,6 +2344,10 @@ export class PeopleAgentsManager {
+@@ -2296,6 +2379,10 @@ export class PeopleAgentsManager {
      agent.waypointIdx = 0;
      // Citizen-life round 2: every new trip eases in from a standstill.
      agent.speedBlend = 0;
@@ -127,7 +200,7 @@ index 9d8333e..475ef61 100644
  
      if (!this.streetGrid) {
        agent.waypoints = [];
-@@ -2624,7 +2676,22 @@ export class PeopleAgentsManager {
+@@ -2624,7 +2711,22 @@ export class PeopleAgentsManager {
      if (agent.state === 'ENTERING_HOME' || agent.state === 'TO_HOME') {
        return;
      }
@@ -151,7 +224,7 @@ index 9d8333e..475ef61 100644
      const anchor =
        agent.role === 'police' ? this.palaceSpot : agent.homeSpot;
      agent.activeBreakSpot = null;
-@@ -2632,7 +2699,16 @@ export class PeopleAgentsManager {
+@@ -2632,7 +2734,16 @@ export class PeopleAgentsManager {
      agent.stateTimer = 0;
      this.routeAgentTo(
        agent,
@@ -169,7 +242,7 @@ index 9d8333e..475ef61 100644
        agent.role === 'police' ? 'palace' : 'house',
        anchor.faceTarget,
        anchor.cubeId,
-@@ -3077,7 +3153,10 @@ export class PeopleAgentsManager {
+@@ -3077,7 +3188,10 @@ export class PeopleAgentsManager {
        return;
      }
  
@@ -181,7 +254,7 @@ index 9d8333e..475ef61 100644
      agent.activeBreakSpot = null;
  
      if (agent.role === 'police') {
-@@ -3176,7 +3255,12 @@ export class PeopleAgentsManager {
+@@ -3176,7 +3290,12 @@ export class PeopleAgentsManager {
          // he plays at his per-citizen doorstep dwell offset, not the
          // shared anchor his siblings all target too.
          if (agent.doorstepBouts >= 1) {
@@ -195,7 +268,7 @@ index 9d8333e..475ef61 100644
            return;
          }
          agent.doorstepBouts++;
-@@ -3199,8 +3283,7 @@ export class PeopleAgentsManager {
+@@ -3199,8 +3318,7 @@ export class PeopleAgentsManager {
          // Citizen-life fix: at most two leisure outings a day — after
          // that an elder stays home instead of pacing home<->venue.
          if (this.outingsUsedToday(agent) >= 2) {
@@ -205,7 +278,7 @@ index 9d8333e..475ef61 100644
            return;
          }
          this.beginOuting(agent);
-@@ -3210,7 +3293,7 @@ export class PeopleAgentsManager {
+@@ -3210,7 +3328,7 @@ export class PeopleAgentsManager {
          agent.state = 'TO_HOME';
          this.routeAgentTo(
            agent,
@@ -214,7 +287,7 @@ index 9d8333e..475ef61 100644
            'house',
            agent.homeSpot.faceTarget,
            agent.homeSpot.cubeId,
-@@ -3227,8 +3310,7 @@ export class PeopleAgentsManager {
+@@ -3227,8 +3345,7 @@ export class PeopleAgentsManager {
          // home for the night, not an endless home<->venue shuttle.
          if (this.outingsUsedToday(agent) >= 1) {
            if (agent.state === 'AT_HOME') {
@@ -224,7 +297,7 @@ index 9d8333e..475ef61 100644
            } else {
              this.routeAgentHome(agent);
            }
-@@ -3242,7 +3324,7 @@ export class PeopleAgentsManager {
+@@ -3242,7 +3359,7 @@ export class PeopleAgentsManager {
        agent.state = 'TO_HOME';
        this.routeAgentTo(
          agent,
@@ -233,7 +306,7 @@ index 9d8333e..475ef61 100644
          'house',
          agent.homeSpot.faceTarget,
          agent.homeSpot.cubeId,
-@@ -3256,8 +3338,7 @@ export class PeopleAgentsManager {
+@@ -3256,8 +3373,7 @@ export class PeopleAgentsManager {
        // Citizen-life fix: at most two leisure outings a day, then
        // home — a townsman has a day, not a shuttle route.
        if (this.outingsUsedToday(agent) >= 2) {
@@ -243,7 +316,7 @@ index 9d8333e..475ef61 100644
          return;
        }
        this.beginOuting(agent);
-@@ -3267,7 +3348,7 @@ export class PeopleAgentsManager {
+@@ -3267,7 +3383,7 @@ export class PeopleAgentsManager {
        agent.state = 'TO_HOME';
        this.routeAgentTo(
          agent,
@@ -252,7 +325,7 @@ index 9d8333e..475ef61 100644
          'house',
          agent.homeSpot.faceTarget,
          agent.homeSpot.cubeId,
-@@ -4017,6 +4098,7 @@ export class PeopleAgentsManager {
+@@ -4017,6 +4133,7 @@ export class PeopleAgentsManager {
              activeFaceTarget: home.faceTarget,
              playKind: 'house',
              doorstepBouts: 0,
@@ -260,7 +333,7 @@ index 9d8333e..475ef61 100644
              dwellPoints: new Map(),
              patrolStep: id,
              patrolAtPalace: true,
-@@ -4394,6 +4476,7 @@ export class PeopleAgentsManager {
+@@ -4394,6 +4511,7 @@ export class PeopleAgentsManager {
        activeFaceTarget: spot.faceTarget,
        playKind: 'house',
        doorstepBouts: 0,
@@ -268,7 +341,7 @@ index 9d8333e..475ef61 100644
        dwellPoints: new Map(),
        patrolStep: 0,
        patrolAtPalace: true,
-@@ -5075,6 +5158,8 @@ export class PeopleAgentsManager {
+@@ -5075,6 +5193,8 @@ export class PeopleAgentsManager {
          if (this.stepDoorEntryAnimation(a, doorAnchor, dt, 0.85)) {
            a.state = 'AT_HOME';
            a.stateTimer = 2.4 + Math.random() * 2.0;
@@ -277,7 +350,7 @@ index 9d8333e..475ef61 100644
            // Door-jam fix: a child who came in from a doorstep-play
            // bout rests indoors for a play-length stay (not the
            // generic 2.4-4.4s), and his bout counter resets — the
-@@ -5363,11 +5448,18 @@ export class PeopleAgentsManager {
+@@ -5363,11 +5483,18 @@ export class PeopleAgentsManager {
                    a.enterStartZ = a.z;
                  }
                } else if (a.state === 'TO_HOME') {

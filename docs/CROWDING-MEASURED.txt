@@ -262,3 +262,16 @@ WHERE THE JAMS ARE (by citizen-game-minutes):
 
 LONGEST EPISODES:
   day 2 05:16     16.7 game min  5 bodies  r=1.27  same house door  {"ON_BREAK":738}  palace courtyard door (1.8u) + palace door (1.8u); water Infinityu
+
+=== AFTER, second pass: standing radius 0.9 (walking keeps 1.05) ===
+K1 --seed=4242 --months=0 --days=2: 3 jam episodes (1.5/day), 3.22 cgh (2.8%),
+  longest 19.2 game min; 639 dwell runs, median 8.6 min, p90 14.5, longest 42
+  game min; jostle 0.4 u/game-min.
+K2 --seed=4242 --months=0 --buildSea=1 --buildHouses=4 --days=2: 2 episodes
+  (1/day), 1.15 cgh (0.9%), longest 11.6 min; 738 runs, longest 41 min; jostle
+  0.44.
+K3 --seed=13 --months=0 --buildHouses=4 --days=2: 2 episodes (1/day), 2.9 cgh
+  (2.6%), longest 22.1 min; 668 runs, longest 41 min; jostle 0.42.
+K4 --seed=4242 --months=12 --buildHouses=4 --days=1: 1 episode, 2.11 cgh
+  (7.5%), longest 21.7 min; 203 runs, longest 42 min; jostle 1.22.
+Q7 morning distance: 60fps 142.2u, 30fps 125.2u, ratio30 0.88 (mirror 1.01).

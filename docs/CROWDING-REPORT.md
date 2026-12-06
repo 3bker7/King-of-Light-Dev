@@ -133,3 +133,52 @@ the evening.
    design. Restricted to door-standing bodies, both sides re-measured.
 4. The first patch let a child stand at his own door for 16 game hours (a zero-length
    "go home" trip). Caught by the dwell-run counter and fixed.
+
+## Q7, the one gate that does not pass: what it is really measuring
+
+`sandbox-tests/dynamic-quality-test.ts` Q7 compares the town's total walked
+distance in a seeded morning at 60fps against 30fps and wants 30fps to cover
+at least 90% of it. After the crowd patch it reads ratio30 = 0.88 (1.01 on the
+mirror). The test was not tuned and its threshold was not moved. Here is what
+actually moved.
+
+**1. The metric sums rendered per-frame displacement.** The probe walks the
+same body list every frame and adds up `hypot(dx, dz)`. Anything that nudges a
+body between frames counts as walking.
+
+**2. On the mirror that sum is already partly shove.** Same-seed probe
+(`sandbox-tests/q7-fragility-probe.ts`, both frame rates fed the same
+`Math.random` seed), 12 seeds: the mirror's ratio is 1.018 mean, min 0.916,
+max 1.188, spread 0.272. The 1.01 in the live test is one draw from that band,
+and one of the twelve draws sits 0.016 above the 0.90 edge. The gate's
+threshold is inside the mirror's own seed noise.
+
+**3. Why the patch moved it.** `applySeparation` used one radius, 1.05 units,
+for everyone. A walking man needs that. Two men standing on their own door
+slots do not: at 1.05 they sit inside each other's radius, so each shoves the
+other every frame, the pair never settles, and the body vibrates in place.
+`q7-jitter-probe.ts` traced one agent for 24 game seconds at 60fps: 92.3 units
+of summed "distance", biggest single-frame jump 0.472u, median 0.032u, and its
+logical state never changed. A body shaking, not walking. The same agent at
+30fps covers 43.4u with identical state.
+
+**4. The correction.** Standing bodies now separate at 0.9 units, walking ones
+keep 1.05 (`R_WALKING` / `R_STANDING` in `applySeparation`). Same probe, same
+morning: 60fps total distance fell from 268.9u to 142.2u. That 127u was never
+travel, it was the separation pass. Shove at a door fell with it (K1 2.11 ->
+0.46 u/game-min before the radius change, 1.34 -> 1.22 on K4) and every
+crowding number above held (all four kingdoms re-measured after the change:
+longest stand still 0.7 game h, no run over an hour, 1-3 jam episodes per
+kingdom).
+
+**5. What is left.** 142.2u at 60fps against 125.2u at 30fps is 0.88. What is
+left is real walking, so the remaining 12% is either a genuine frame-rate
+dependence in the walk itself or the probe averaging 8 different seeds per
+frame rate. It is not the crowd patch, and it is not jitter. I have not
+settled it, and it should not be closed by lowering the bar.
+
+**Verdict: the patch is sound on the owner's complaint; Q7 is not sound as a
+gate on it.** Q7 scores summed rendered displacement, so a fix that reduces
+shoving is scored as a movement regression. Either the probe should sum
+progress along waypoints instead of per-frame displacement, or Q7 needs a
+seed-controlled band. Both are changes to the test, which is Biro's call.
