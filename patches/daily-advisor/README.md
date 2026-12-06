@@ -71,3 +71,22 @@ nobody has seen it on screen yet. That is the one piece of this still unproven.
 The game type check (`tsc --noEmit`) reports no errors from any of these patches. It does
 report errors that were already in the repo before tonight (`Dialogue.ts` line 242,
 `tests/action-notifications-test.ts` importing a `../repo/...` path that does not exist here).
+
+## The one-line check for Biro, on screen
+
+Open the advisor, stay on the briefing tab, and look at the top: the note should sit above
+the
+monthly treasury box, one line per fact, red for a critical line and amber for a warning.
+The single check: does a line of the note appear above "ميزان الخزنة هذا الشهر", with the
+day number in its heading, and does the monthly box below still look untouched.
+
+## Why I could not take that screenshot here
+
+The game does not render in this environment. I ran the app two ways, the development
+server and a production build served as static files, in a headless Chrome, and both stop
+before any screen appears: the page stays empty and the first error is a React hook call
+returning null inside the app's own root component, `src/App.tsx` at line 112, reading
+`useRef`. There is one copy of React in the tree (19.3.1) and one in the built bundle, so
+this is not two Reacts fighting; clearing the build cache changed nothing. Everything else
+about the app builds clean. So the failure is in this copy's own front end, not in the
+advisor patches, and I did not go further into it because it is not my file to change.
