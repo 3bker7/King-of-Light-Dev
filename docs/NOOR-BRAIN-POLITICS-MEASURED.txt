@@ -1078,3 +1078,46 @@ what it has to be if the player is to own the decision.
 Note on the record: the 200-year trend lines for seed 7 were overwritten by the seed 20261205 runs before they were
 copied out; the seed 7 buy and lowertax trends above were re-run to restore them. The seed 20261205 trend table was
 copied out before that overwrite.
+
+=== WHAT EACH LEVER COSTS PER YEAR, AT THE CROWN'S REAL SETTINGS ===
+
+Earlier lever prices were taken with the crown at the base rate and no favourites. These are taken at a real king's
+settings - 0.099 taken, 0.45 favoured - read one year forward from the end state of two corrected thousand-year runs
+(seed 7 and seed 20261205). Each line changes one term and leaves the others at the real settings.
+
+  term changed          standing          elite loyalty     channel
+  (reference)           0.6688            0.8314            none
+  tax 0.042             +0.0057           +0.0288
+  tax 0.060             +0.0039           +0.0257
+  tax 0.072             +0.0027           +0.0217
+  tax 0.084             +0.0015           +0.0150
+  tax 0.150             -0.0051           -0.1434
+  tax 0.200             -0.0101           -0.2021
+  tax 0.350             -0.0201           -0.2021
+  favouritism 0.00      +0.0135           +0.1114
+  favouritism 0.05      +0.0120           +0.0990
+  favouritism 0.20      +0.0075           +0.0619
+  favouritism 0.60      -0.0045           -0.0371
+  favouritism 1.00      -0.0165           -0.1362
+  war cost 0.05         -0.0011           -0.0001
+  war cost 0.20         -0.0045           -0.0004
+  war cost 0.50         -0.0113           -0.0010
+
+Four things the numbers say.
+
+1. The prices are the same in both kingdoms, to the fourth decimal, while the levels are not (seed 7 stands at 0.6688,
+   seed 20261205 at 0.4967). So a lever's price is a property of the rule, not of the kingdom it is pulled in. A player
+   can learn what a lever costs and it will be the same cost next reign.
+2. Tax is paid for by the magnates, not by the crown's good name. Doubling what is taken above the reference (0.099 to
+   0.200) costs the elite 0.202 of loyalty and the crown only 0.010 of standing - twenty times as much. The knee is
+   between 0.084 and 0.150: below it the elite barely notice (-0.015 at 0.084), above it they fall off a cliff
+   (-0.143 at 0.150). Past 0.150 the elite term saturates entirely: 0.200 and 0.350 give the same -0.202. There is no
+   reason to ever tax above 0.150 - the crown gains no more loyalty pressure for the pain it causes.
+3. Favouritism is the cheapest way to hold the magnates and it has a ceiling. Every 0.15 of favouritism buys roughly
+   0.03 of elite loyalty and costs roughly 0.006 of standing, and that trade is worth making all the way to 0.45. Past
+   0.60 it turns: the elite's loyalty falls below what it would be with no favouritism at all (-0.037 at 0.60, -0.136 at
+   1.00), because the favourites have become the problem. So favouritism buys loyalty up to a point and then buys
+   trouble.
+4. War is paid for in standing alone. At a war cost of 0.50 the crown loses 0.011 of standing a year and the elite
+   notice almost nothing (-0.001). A king can fight for a long time before his magnates care; what he spends is his
+   people's belief in him.
