@@ -47,3 +47,17 @@ The third side - the crown employing and paying on time - cannot be measured yet
 
 So the third side needs two changes to the harness, both of them honest ones: a kingdom large enough that a crown
 workplace is staffed, and the monthly salary system chosen the way a player may choose it. Neither is done.
+
+=== THE THIRD SIDE, ATTEMPTED AND STILL BLOCKED (2026-12-06)
+
+Attempted: a kingdom grown to twenty and then to sixty-five people, three crown workplaces placed high in the
+staffing order, the monthly salary system chosen, and every new adult given no money at all so the kingdom cannot be
+flattered by a handout. The payroll line still reads due nought, paid nought, workers nought, every month.
+
+What that shows: seating a citizen by writing his workplace and slot does not survive the month. Six people stay
+employed across every run and the crown never counts one of them, which points at the labor office - the pass that
+actually hires, and that reassigns work each month - rather than at the payroll. Direct seating is overwritten.
+
+So the third side is not reachable by building a bigger kingdom alone. The next attempt has to hire the way the game
+hires: a citizen files his paper at the office, the office places him, and the crown's workplaces are filled by that
+path. That is the thing to build next, and the payroll line must show due and paid before any three-sided run.
