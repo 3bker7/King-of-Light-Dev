@@ -1460,3 +1460,54 @@ few thousand either way.
 
 That is the shape the game needs: a crisis the player answers, which does not settle the reign but leaves the kingdom a
 different place, and which is neither rare enough to be scenery nor common enough to be weather.
+
+=== MATERIAL SATISFACTION AND POLITICAL LOYALTY, KEPT APART (FIRST PASS) ===
+
+The outside pass said the deepest problem was that aristocratic loyalty was derived from household economic satisfaction:
+a house that earns far more than it needs has little reason to be disloyal, and yet a comfortable house can want the
+crown gone. The two are now separate calculations.
+
+Material satisfaction is what it was: whether a household earns more than it needs, read from the kingdom's incomes.
+
+Political loyalty is its own reading, built from grievances, each from something the kingdom produces:
+
+  security      has the crown been taking houses' ground, and is the country in disorder
+  privileges    does the crown keep to custom - taking no more than the base rate
+  influence     is the crown governing through favourites instead of the established houses
+  obligations   war levies and taxes above custom
+  payment       can the crown pay what it promises
+
+Autonomy - whether the houses still govern their own lands - is deliberately NOT a term, because this kingdom cannot
+measure it. The obvious proxy, the share of adults who are schooled, was measured over six hundred years: 0.45 in a
+village of 232 adults, 0.21 to 0.24 for a century, then zero from year 300 onwards. That is the schooling of a young
+kingdom appearing and then being lost, not the crown's reach. A term built on it would sit at its floor and drag
+political loyalty down by a constant - the disease of a gate pinned on its own threshold. It waits for something that
+actually means officials.
+
+The weights between the terms are authored design choices and are marked as such in the file; the terms themselves are
+measured, and every crisis now records which grievance was worst.
+
+What the first runs showed, including two faults of my own.
+
+1. The two measures do come apart, which was the point. At year 552 of one kingdom the houses' material satisfaction was
+   0.850 - they were comfortable - while their political loyalty was 0.433, a house that does not trust the government.
+2. A clamped term lies flat and always wins the tally. With the first version every crisis in a thousand years recorded
+   "privileges" as its cause, because a tax at 1.4 times the base pinned that term at -1 and nothing else could be
+   worse. The terms now use a curve rather than a clamp, so a term approaches its floor without lying on it, and the
+   causes can be told apart.
+3. The step-and-fall rule for the magnates was wrong on the evidence. Measured around the years the crown raised a
+   favourite: political loyalty fell 0.544 to 0.431 in one year at year 118, fell 0.513 to 0.421 at 277, and ROSE 0.533
+   to 0.623 at 434 when the crown's other conduct outweighed the insult. So it moves the year of the decision, not over
+   five years after it, and it can move either way. The route is now armed by the step and confirmed by the level: a
+   house the crown has just passed over whose political loyalty is below 0.45 acts.
+4. A settled crisis did not stay settled: the settlement bar was tested against the grievance instead of against the
+   route that fired, so the great houses came back six years running (277 to 282). Fixed; they now fire once.
+
+Seed 7 carried a thousand years with the split in place and the clamped terms: five crises - the houses at 118 and 277,
+the townsmen at 478, 655 and 876 - ending with 101,760 people, standing 0.583, the houses' material satisfaction 0.540
+and the townsmen 6.0% of the kingdom, against 92,969 people, standing 0.717, satisfaction 0.990 and towns 20.0% in the
+run without the split.
+
+With the curve in place the political reading sits higher (0.50 to 0.70 in the first five hundred years) and the
+houses' route has not fired yet in that version; the townsmen's has, at 476 and 487. The seven-kingdom sweep with the
+curve is the next measurement, and until it is done this section describes one kingdom, not a law.
