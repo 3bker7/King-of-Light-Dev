@@ -1584,3 +1584,30 @@ Seven seeds are seven kingdoms, not a law; the direction that held in all four c
 crown, fewer townsmen, the houses quiet) is the closest thing to a pattern here, and it rests on four pairs, one of them
 incomplete. The townsmen's thirteen crises are thirteen chances to see the answer fail, not thirteen kingdoms' worth of
 proof, because seven of them come from two kingdoms.
+
+=== THE TOWNSMEN ROUTE: WHAT IT SHOULD READ (DESIGN CHOICE, NOT YET MEASURED) ===
+
+The measurement above says the townsmen's route is the wrong shape: it fires on a level, and at all thirteen of its crises the
+crown's answer moved political loyalty and standing by exactly zero. The great houses' route fires on a decision the crown
+takes and the answer moves their loyalty. The fix is to give the townsmen's route a decision too, and not to move its line.
+
+What the kingdom already produces that a town decides: the towns' firms. Every year each firm computes what it owes the crown
+and then decides, on its own reading of the risk, whether to pay it or hide half of it, and the record keeps the decision and
+the amount saved (EconomyFirms, the yearly "hide tax" decision, with the firm's tax due, the hidden share and the sum actually
+paid). The crown's side of the same exchange is also in the model: fines, extortion, connection, permits, and the favour a
+connected firm pays for its advantage. So the town's refusal to pay is not a level read off a share of the population; it is a
+decision the town makes, recorded, with an amount attached.
+
+The route should therefore read the towns' own withholding: what the firms of the kingdom actually paid against what they owed.
+When the towns have decided, year after year, not to pay what custom says they owe, that is the crisis - not a share of the
+population sitting just above a line.
+
+The answer has something to act on there. The crown's response changes what the firms are charged and what they risk - fines
+and extortion on one side, permits and connection on the other - so the withheld share should move after the answer, and the
+townsmen's own political loyalty with it. That is the test the magnates' route passes and this one has never been given.
+
+The townsmen need their own political reading for that, built from the same five grievances but with the towns' own inputs -
+what they are charged, what they actually pay, what a permit costs them, what the crown's favourites take from their trade -
+rather than borrowing the great houses' reading, which is about ground, favouritism at court and the crown's promises to
+houses. Whether the towns' reading moves with the answer is the measurement that decides whether this route can go into the
+game; it has not been built or run yet, and this section is a design choice, not a result.
