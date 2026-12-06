@@ -95,7 +95,7 @@ export function crisisRoute(year: PoliticsYear, streaks: RouteStreaks, opts: { f
     barredMagnates, barredTownsmen,
     lastFavouritism: fav, eliteAtStep, armedUntil, clearMagnates: clearM, clearTownsmen: clearT,
   };
-  if (magnatesGrievance) return { route: 'magnates', streaks: { ...next, magnates: 0, townsmen: 0, barredMagnates: true, clearMagnates: 0 } };
+  if (magnates) return { route: 'magnates', streaks: { ...next, magnates: 0, townsmen: 0, barredMagnates: true, clearMagnates: 0 } };
   if (next.townsmen >= CRISIS_YEARS) return { route: 'townsmen', streaks: { ...next, magnates: 0, townsmen: 0, barredTownsmen: true, clearTownsmen: 0 } };
   return { route: null, streaks: next };
 }
