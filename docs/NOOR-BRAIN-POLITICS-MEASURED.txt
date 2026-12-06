@@ -389,3 +389,16 @@ wants its magnates to move has to tax above roughly a fifth, not a tenth.
 That closes the war line for now with a plain answer: in this kingdom, war does not turn the powerful - only a
 structural tax does. If that is wrong for real history, the reason will be that real wars were longer, cost more, and
 came with demands for men that this model does not yet make.
+
+A WAR NOW TAKES MEN AS WELL AS MONEY - MEASURED
+A war year takes one adult man in ten and leaves him weakened (a tenth of his health, and a weakened man works less).
+The model still kills nobody: the game owns death, so what a war does to the kingdom is that its men come home worse
+than they left.
+Same run as above (fixed world, seed 20261205, neighbours active, about three hundred years):
+  without the men taken: 18,299 people at year 300
+  with the men taken:    13,753 people at year 300, 74 men taken across four war years
+So the men are the pressure money never was: a war now costs the kingdom a quarter of its growth, and it does so
+without a single death being decided by the model.
+Still not enough to turn the powerful: their loyalty's lowest point in the run is 0.476, above the 0.45 line. War in
+this kingdom costs men and money, and it does not make magnates into rebels. That remains a job for a structural tax,
+which is measured and works.

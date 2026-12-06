@@ -39,3 +39,25 @@ export function warTax(eco: Economy, yearsAtWar: number, state: WarState): { rat
   if (rate !== base) auth.tax_rate = rate;
   return { rate, state: { debt } };
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// What a war takes besides money: men. The model does not kill anyone - the game owns death - so a war takes men the
+// way it can: the men who march come back weakened, and a weakened man works less. Authored: this share of adult men
+// is taken by a war year, and each of them loses this much health.
+export const WAR_MEN = { share: 0.10, health_loss: 0.15 };
+
+export function warTakesMen(eco: Economy): number {
+  const s = eco as unknown as { k: { w: { n: number; age: Float64Array; sex: Int8Array | Uint8Array; health: Float64Array } } };
+  const w = s.k.w;
+  if (!w.age || !w.sex || !w.health) return 0;
+  const step = Math.max(1, Math.round(1 / WAR_MEN.share));
+  let taken = 0;
+  for (let i = 0; i < w.n; i += step) {
+    if (w.sex[i] !== 0) continue;          // the men who march
+    if (!(w.age[i] >= 16)) continue;        // grown men
+    if (!(w.health[i] > 0)) continue;
+    w.health[i] = Math.max(0.05, w.health[i] * (1 - WAR_MEN.health_loss));
+    taken += 1;
+  }
+  return taken;
+}
