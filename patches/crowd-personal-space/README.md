@@ -120,3 +120,10 @@ was never travel.
 
 Numbers and the full argument: `docs/CROWDING-REPORT.md`, section "Q7". The
 wiring decision is Biro's.
+
+Measured after that note, with an instrumented build (`sandbox-tests/walk-probe.ts`,
+same town and same dice at both frame rates): the walking layer moves bodies
+within 0.4% between 60 and 30fps, on the mirror and on this patch. Q7's ratio
+moves because it sums rendered positions, and rendered position includes the
+separation offset. See `docs/CROWDING-REPORT.md`, section "Is the walk itself
+frame-dependent? No."

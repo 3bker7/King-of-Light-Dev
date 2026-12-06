@@ -182,3 +182,48 @@ gate on it.** Q7 scores summed rendered displacement, so a fix that reduces
 shoving is scored as a movement regression. Either the probe should sum
 progress along waypoints instead of per-frame displacement, or Q7 needs a
 seed-controlled band. Both are changes to the test, which is Biro's call.
+
+## Is the walk itself frame-dependent? No. (instrumented, same town, same dice)
+
+Probe: `sandbox-tests/walk-probe.ts`. It adds a two-line read-only hook to the
+walking layer so every step a body takes is reported as it is taken (the
+logical advance, before the separation offset), then runs the Q7 morning
+(08:00 -> 08:06, 24 real seconds, live dt clamp) at 60 and 30fps **with the
+same Math.random seed for both rates**, and again Q7's own way (different seeds
+per rate). Two builds: the unpatched mirror and the patched tree.
+
+| | logical travel 60 | logical 30 | ratio | waypoints reached | rendered 60 | rendered 30 | ratio |
+|---|---|---|---|---|---|---|---|
+| mirror, same seed, mean of 8 | 186.6u | 187.4u | **1.002** | 21 / 21 | 239.2u | 240.8u | 1.028 (0.916-1.188) |
+| patched, same seed, mean of 8 | 84.0u | 84.3u | **0.996** | 7 / 6 | 142.2u | 125.2u | **0.874** (0.873-0.875) |
+
+1. **The walk is time-based, to 0.4%.** Same seed, same town: the distance the
+   walking layer actually moves bodies is within 0.4% between 60 and 30fps, on
+   both builds, and the number of waypoints completed matches (mirror 21/21;
+   patched 7 against 6, with no distance consequence). Nothing in the walk is
+   counting frames.
+2. **Every wobble in Q7's rendered number is the separation offset.** On the
+   mirror, logical travel is flat at 1.002 while the rendered sum swings
+   0.916-1.188: the spread is bodies being pushed around their slots, not men
+   walking.
+3. **What is left after the patch is also the offset.** Rendered 142.2u at
+   60fps against 84.0u of walking leaves 58.2u of offset motion at 60fps, and
+   41.0u at 30fps. The offset is eased with `k = min(1, dt * 7)` per frame
+   toward a target re-chosen every frame, so at 60fps it follows twice as many
+   target changes and covers more ground. That is a real, if small,
+   frame-rate dependence, and it lives in the visual offset, not in the walk.
+   It is ours to report, not something to hide: the patch halved total rendered
+   distance (239.2 -> 142.2) but the offset's share of what remains went up
+   (22% -> 41%).
+4. **The patch changed how much a man walks in a morning, and that is real.**
+   Mirror citizens cover 186.6u of walking in the window; patched citizens
+   cover 84.0u, spread over more bodies (6 movers -> 8, 31u each -> 10.5u
+   each). The reading that fits the rest of the measurements: on the mirror a
+   man reaches the doorstep and keeps shuffling for the whole window, while
+   with the patch he reaches his own slot and stands. That is the jam the owner
+   asked us to remove, and the walking it used to cost is gone with it.
+
+**The one line for Biro:** Q7 should add up the distance the walking layer
+moves a body, not the rendered position. Rendered position includes the
+separation offset, which is eased per frame and is what makes the ratio move;
+the walk itself is frame-independent to 0.4% on both the mirror and the patch.
