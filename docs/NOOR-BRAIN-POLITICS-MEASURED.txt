@@ -631,3 +631,15 @@ What five seeds now agree on, and this is the part that has not moved:
   - the ground is never worn out: lowest 0.839, 0.936, 0.916, 0.924, 0.847.
   - the neighbours almost never raid a kingdom that grows: 0 to 7 raid years per thousand in all four runs that
     carried them, against tribute demands in the dozens.
+
+=== A SIXTH SEED (13) ===
+
+  seed   peak people (year)   lowest after the peak   final people   standing range   soil low   channels (none / riot / voice / quiet / flight)
+  13     221,854 (735)        88,186                  111,726        0.175-0.725      0.884      37 / 296 / 514 / 1 / 152
+  neighbours: 3 raid years, 55 tribute years, 29 trade years (actions 2,851 nothing, 58 tribute, 5 raid, 86 trade).
+
+Six seeds, and the picture holds: seed 13 falls from its peak to 88,186 and ends at 111,726. Quiet years
+37 of a thousand, riots 296, the townsmen speaking 514, people leaving the land
+152. Across six thousand-year runs the quiet years are 405, 24, 16, 48, 10 and 37: the loud
+kingdom holds at six seeds, the standing ceiling holds (never above 0.787, ending between 0.50 and 0.69), the ground is
+never worn out, and the neighbours' raids stay in single figures per thousand years.
