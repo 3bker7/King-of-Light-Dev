@@ -911,3 +911,29 @@ Every re-run so far has moved the same way: voice down, riots and flight up, fin
 Five of seven tables are re-run with the real inputs (20261205, 7, 11, 13, 17). Two remain: 8 and 5.
 Five for five, the correction moves the same way: the townsmen's voice falls, riots and flight rise, and the crown ends
 less believed. The size of the shift varies with how hard the king was really taxing and how much he favoured.
+
+=== SEED 5 RE-RUN WITH THE REAL INPUTS ===
+
+  channels over 1000 years    none   riot   voice   quiet   flight
+  base rate, no favouritism   10     449    361     3       177
+  real rate and favouritism   8      463    321     3       205
+
+  standing 0.281-0.705 -> 0.246-0.705;  final standing 0.500 -> 0.445
+  neighbours: 12 raid years, 85 tribute years, 44 trade years (actions 2,770 nothing, 87 tribute, 14 raid, 129 trade)
+  against 5 raid years, 58 tribute years, 44 trade years under the old inputs. The neighbours turn more hostile when the
+  crown is really taxing its people, because a taxed kingdom has less to spare and its standing with its own people is
+  lower, so the tolls it can lean on fall and the raids it suffers rise. This is the first table where the neighbour
+  behaviour itself moves, not just the internal channels.
+  population, peak and final: unchanged (201,421 at year 1000), as it must be.
+
+This is the smallest shift of the six so far (voice 361 -> 321, riots 449 -> 463, flight 177 -> 205, standing 0.500 ->
+0.445), and it is the kingdom that was least quiet to begin with: 449 riot years under the old inputs, so there was
+little hidden trouble left to reveal. Six of seven tables are now re-run with the real inputs (20261205, 7, 11, 13, 17,
+5). One remains: seed 8, the largest kingdom, still running.
+
+=== SEED 8, PARTIAL RE-RUN WITH THE REAL INPUTS (year 642 of 1000) ===
+
+Not a conclusion - the run is not finished. Recorded so the numbers are not lost and so the shape is visible:
+by year 642 the townsmen have had 0 voice years, against 268 voice years over the whole thousand under the old inputs.
+Channels to 642: riot 373, flight 254, none 13, quiet 2, voice 0. Population 304,676 at year 642. If the run finishes
+the way the other six did, seed 8 will be the loudest kingdom of the seven.
