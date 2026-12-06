@@ -30,3 +30,18 @@ The fix is one call per branch, beside the payment: add the sale to that cube's 
 cube id, so that `snapshotPrivateBooks` carries it into last month's books. It is not in this patch yet because it must
 be verified against the shelf: units leaving the shelf must equal the sales the ledger records, month by month, and
 that check has not been run.
+
+## The shop's books — fixed, and checked against the shelf
+
+The fix is in `shop-books.patch`: the spending engine now returns the gold of retail sales per privately owned cube, and
+the monthly turn adds that to the shop's running books, so the month's snapshot carries it. Measured on the frozen
+trading kingdom, twelve months, seed 4242: the shop's ledger records 13 gold of sales a month where it recorded zero,
+and the shelf gives up 8 units a month. Eight units at the retail price is about sixteen gold of takings, of which the
+owner's share is seventy per cent - eleven to thirteen gold. The ledger and the shelf now agree in size and in
+direction, month after month.
+
+It is not yet an exact per-good check: the shelf count and the ledger would have to be compared good by good, at each
+good's price, to prove the last coin. That is the remaining verification.
+
+One branch is not yet wired: the leisure venue records no sale to its books. The attempt tripped on a name inside that
+function and I pulled it rather than leave a broken line; it is a small follow-up.

@@ -1,0 +1,18 @@
+--- src/game/monthlyProcessor.ts	2026-12-06 15:27:09.371301703 +0200
++++ src/game/monthlyProcessor.ts	2026-12-06 16:11:43.720255748 +0200
+@@ -1396,6 +1396,15 @@
+     movementLayerEnabled: input.movementLayerEnabled,
+   });
+   if (spendRes.chains) chains = spendRes.chains;
++  // A private shop's own books record what its counter sold this month: the
++  // retail branches pay the owner directly, so without this the ledger of a
++  // shop that sells every day reads zero (measured 2026-12-06).
++  if (spendRes.privateSalesByCube) {
++    const sold = spendRes.privateSalesByCube;
++    cubes = cubes.map((c) =>
++      sold[c.id] > 0 ? addToPrivateBooks(c, { sales: sold[c.id] }) : c
++    );
++  }
+   warehouse = spendRes.warehouse;
+   gold = spendRes.gold;
+   citizens = spendRes.citizens;

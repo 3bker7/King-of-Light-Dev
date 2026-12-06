@@ -1,11 +1,20 @@
 --- src/game/spending.ts	2026-12-06 15:27:09.375203089 +0200
-+++ src/game/spending.ts	2026-12-06 16:10:24.382910057 +0200
++++ src/game/spending.ts	2026-12-06 16:11:56.513676098 +0200
 @@ -1,3 +1,4 @@
 +import { crownDutyOf } from './crownMarketDuty';
  import { normalizeStore } from './chains';
  import { deriveCitizenClasses } from './classes';
  import {
-@@ -279,6 +280,8 @@
+@@ -146,6 +147,8 @@
+ }
+ 
+ export interface CitizenSpendingResult {
++  /** Gold of retail sales per privately owned cube, for that shop's own books. */
++  privateSalesByCube?: Record<number, number>;
+   warehouse: Warehouse;
+   gold: number;
+   citizens: Citizen[];
+@@ -279,10 +282,17 @@
  
  // Element 2: Monthly citizen spending engine (runs AFTER payroll inside monthlyProcessor).
  // Strict conservation: totalCitizenSpent === treasuryGains + importSink + leisureSink + privateOwnerGains.
@@ -14,7 +23,16 @@
  export function runCitizenSpending(
    input: CitizenSpendingInput
  ): CitizenSpendingResult {
-@@ -907,9 +910,34 @@
+   const rng = input.rng ?? Math.random;
++  const privateSalesByCube: Record<number, number> = {};
++  const recordPrivateSale = (cubeId: number, gold: number): void => {
++    if (gold <= 0) return;
++    privateSalesByCube[cubeId] = (privateSalesByCube[cubeId] ?? 0) + gold;
++  };
+   const currentMonth = Math.max(0, Math.trunc(input.totalMonths));
+ 
+   const currentPalaceGold = Math.max(0, Math.floor(input.palaceOfPeople?.gold ?? 0));
+@@ -907,9 +917,35 @@
            else goldSlice = txSink.state;
          }
          if (ok && ownerShare > 0) {
@@ -47,11 +65,12 @@
 +            if (ok) {
 +              moveCitizenWealth(buyer.id, leg.pos.ownerId, ownerShare - duty);
 +              privateOwnerGains += ownerShare - duty;
++              recordPrivateSale(leg.pos.cubeId, ownerShare);
 +            }
            } else if (leg.pos.ownerId === buyer.id) {
              // The family buys from its OWN member's shop: full price is
              // paid (kinship discount forbidden — plan §7 hardening);
-@@ -1060,18 +1088,36 @@
+@@ -1060,18 +1096,36 @@
      // 2. Transfer 70% venue revenue: intra-citizens (private owner) or citizens -> treasury (royal)
      if (ownerShare > 0) {
        if (ownerExists && venue.ownerId !== null) {
@@ -91,7 +110,7 @@
        } else {
          const txRev = transferGold(nextSlice, {
            from: 'citizens',
-@@ -1501,17 +1547,37 @@
+@@ -1501,17 +1555,37 @@
            const ownerExists =
              shop.ownerId !== null && getCitizens().some((c) => c.id === shop.ownerId);
            if (ownerExists && shop.ownerId !== null) {
@@ -139,7 +158,7 @@
            } else {
              const txRev = transferGold(nextSlice, {
                from: 'citizens',
-@@ -1623,17 +1689,37 @@
+@@ -1623,17 +1697,37 @@
            const ownerExists =
              shop.ownerId !== null && getCitizens().some((c) => c.id === shop.ownerId);
            if (ownerExists && shop.ownerId !== null) {
@@ -187,3 +206,11 @@
            } else {
              const txRev = transferGold(nextSlice, {
                from: 'citizens',
+@@ -1736,6 +1830,7 @@
+     chains: nextChains ?? undefined,
+     decisionRecords,
+     foodTrips,
++    privateSalesByCube,
+   };
+ }
+ 
