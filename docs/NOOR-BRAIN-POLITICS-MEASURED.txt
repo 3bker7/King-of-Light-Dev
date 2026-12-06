@@ -478,8 +478,9 @@ By century, seed 7:
 What this means, said plainly:
   1. The long quiet middle of seed 20261205 (403 years of nothing out of 610) is not what the model does. On seed 7
      the same 610 years are loud almost every year: 263 riots, 222 years of people leaving the land, only 22 of nothing.
-  2. The landless route is what seed 7 lives on. Its landless share reaches 0.163, where seed 20261205 never passes
-     0.085, and that is why 222 of its years are people leaving rather than rioting.
+  2. The landless route is what seed 7 lives on. Its landless share reaches 0.280 over the full run (0.163 at year
+     558), where seed 20261205 never passes 0.094, and that is why so many of its years are people leaving rather than
+     rioting.
   3. What both seeds share: the crown's standing never gets back above 0.70 once the kingdom passes about a hundred
      thousand people, and the quiet years do not come back at scale. The loudness after size is common to both; the
      silence before it is not.
@@ -505,7 +506,7 @@ touching it, so these tables stay comparable with seed 20261205.
   seed 7                      24     413    316     3       244
   seed 8                      16     467    268     2       247
 
-  landless share, highest reached: 0.094 (20261205), 0.400 (7), 0.400 (8).
+  landless share, highest reached after the founding year: 0.094 (20261205), 0.280 (7), 0.306 (8).
 
 What three seeds settle, and what they do not:
   1. SETTLED: the loud kingdom is the rule, not the exception. Two of three seeds have almost no quiet years at all
@@ -517,15 +518,13 @@ What three seeds settle, and what they do not:
      gets above 0.79 in any of them. A thousand years of growth does not buy the crown belief.
   4. SETTLED: riots are the dominant channel in two of three seeds (413 and 467 years), while the first seed's most
      common loud year is the townsmen speaking (251). Both are the same model; the mix is path-dependent.
-  5. NOT SETTLED, and flagged rather than explained: the landless share stops at exactly 0.400 in both seeds 7 and 8
-     and never goes past it. Two seeds landing on the same four-decimal number is the shape of a cap in the code, not
-     of a natural limit. If there is a clamp, it is absorbing a cause, which this project does not allow. It has to be
-     checked in the currents code before any conclusion is drawn from the flight numbers. Checked so far: there is no
-     clamp at 0.400 in the currents code. A person's current is decided by one test, whether the household holds any
-     ground at all, and the landless share is that group's share of all adults multiplied by the part of the kingdom
-     that does not work for a wage. So 0.400 in two seeds is either a structural resting point of the land market or a
-     coincidence of rounding, and the way to tell them apart is to log the share unrounded. This is a question, not a
-     finding, and nothing in this document leans on it.
+  5. RESOLVED, after first being flagged as a suspected cap: the landless share appeared to stop at exactly 0.400 in
+     seeds 7 and 8. Checked year by year, 0.400 occurs in exactly one year of each run - year 1, when the kingdom has
+     five people and two of them stand on no ground. It is the founding year, not a cap. The real maxima after the
+     founding year are 0.094 (seed 20261205), 0.280 (seed 7) and 0.306 (seed 8), so the seeds differ by three times in
+     how landless their kingdoms become, and that difference is what the flight channel lives on. The currents code has
+     no clamp at 0.400; nothing in it was absorbing the cause. The earlier note in the two-seed section that seed 7
+     reaches 0.163 is also short of the mark: 0.163 was its value at year 558, and it goes on to 0.280.
 
 The neighbours over a thousand years (they watch, they do not touch):
   seed 7: 3 years with a raid, 74 with a tribute demand, 0 with grain offered for sale. Actions: 2,921 nothing, 76
