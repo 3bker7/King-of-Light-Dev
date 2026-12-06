@@ -38,6 +38,7 @@ import { StockOverlay } from './components/StockOverlay';
 import { DevNewsPanel } from './components/DevNewsPanel';
 import { PerfOverlayChip } from './components/perf';
 import { createFpsSampler } from './game/fpsSampler';
+import { installUpdateGuard, setUpdateGuardBusy } from './game/updateGuard';
 import {
   createQualityGovernor,
   QUALITY_SAMPLE_WINDOW_MS,
@@ -298,6 +299,12 @@ export default function App() {
   // kingdom as it was at the door — they never tick under the reader.
   const [entered, setEntered] = useState(false);
   const [worldReady, setWorldReady] = useState(false);
+  // In-app update guard (2026-12-06): installed exactly once at boot.
+  // Reloads the page only when a NEW build is confirmed live and the
+  // king is not mid-placement/modal — fixes the stale suspended tab.
+  useEffect(() => {
+    installUpdateGuard();
+  }, []);
   useEffect(() => {
     // "World ready" = the world beneath the entry screen has actually
     // painted its first frames (double rAF after mount), not a timer.
@@ -572,6 +579,34 @@ export default function App() {
   const [pendingEmbassyPaymentGold, setPendingEmbassyPaymentGold] = useState(0);
   const [worldNewsletter, setWorldNewsletter] = useState<WorldNewsletter | null>(null);
   const [worldPanelBusy, setWorldPanelBusy] = useState(false);
+  // Update-guard busy mirror: while the king is placing a building or
+  // has any modal/overlay open, a confirmed update waits instead of
+  // reloading under his hands; it fires on the next clear check.
+  useEffect(() => {
+    setUpdateGuardBusy(
+      activeBuildTheme !== null ||
+        bourseModalOpen ||
+        settingsModalOpen ||
+        showLevel2Modal ||
+        showLevel3Modal ||
+        bankOverlayOpen ||
+        advisorOverlayOpen ||
+        marketOverlayOpen ||
+        embassyOverlayOpen ||
+        worldPanelBusy,
+    );
+  }, [
+    activeBuildTheme,
+    bourseModalOpen,
+    settingsModalOpen,
+    showLevel2Modal,
+    showLevel3Modal,
+    bankOverlayOpen,
+    advisorOverlayOpen,
+    marketOverlayOpen,
+    embassyOverlayOpen,
+    worldPanelBusy,
+  ]);
   const [worldPanelError, setWorldPanelError] = useState<string | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);

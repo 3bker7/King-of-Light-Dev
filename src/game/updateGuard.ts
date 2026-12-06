@@ -1,0 +1,234 @@
+// Noor Al-Shaab — IN-APP UPDATE GUARD.
+//
+// Defect (owner, 2026-12-06): leave the game >1h, return, and the OLD
+// build is on screen; a manual refresh fixes it. The server half is
+// already correct — the entry HTML is served `Cache-Control: public,
+// max-age=0, must-revalidate` and every asset is content-hashed. The
+// stale copy lives in the suspended TAB: Brave Android restores the
+// tab snapshot and the running old JS never revalidates, because no
+// navigation ever happens. This module is the in-app half: it compares
+// the RUNNING build's stamp against the LIVE entry HTML's stamp and
+// reloads the page only on a confirmed change.
+//
+// BUILD STAMP: the hashed entry filename IS the stamp (e.g.
+// `index-KE-EgUhB.js`). The running app reads its own stamp from
+// `import.meta.url` of this module — Vite bundles this module into the
+// entry chunk, so that URL is the entry chunk's own URL. The live
+// stamp is extracted from a `cache: 'no-store'` fetch of the entry
+// HTML (`/`). No new server endpoint, no Firestore, no build-config
+// change. In dev (unhashed `/src/...` entry) extraction yields null
+// and the guard is inert.
+//
+// SAVE SAFETY: a reload cannot lose the kingdom. App state persists to
+// localStorage (saveGameToStorage, throttled to at most one write per
+// 2s on every state change) and is flushed on `visibilitychange`
+// (hidden) and `beforeunload` — so by the time this guard can fire
+// (tab visible again, or a periodic tick), the save on disk is at most
+// ~2s of simulation behind, and the hidden-flush already ran before
+// any visibility-return check. Nothing game-critical is memory-only.
+//
+// COST: one no-store fetch of the entry HTML per check. The built
+// entry HTML is ~1 KB (see the deliverable for the measured figure).
+// Hashed assets are immutable-cached, so the reload itself downloads
+// only files whose hash changed.
+//
+// LOOP SAFETY: after a reload the new build's stamp equals the live
+// stamp, so no second reload fires. Belt-and-braces: the installer
+// records the stamp it reloaded for in sessionStorage and never
+// reloads for that same target stamp twice in one tab session.
+
+/** Hidden longer than this before a visibility-return check runs. */
+export const UPDATE_GUARD_HIDDEN_THRESHOLD_MS = 5 * 60_000;
+/** Periodic check cadence while the tab stays open. */
+export const UPDATE_GUARD_INTERVAL_MS = 15 * 60_000;
+
+const ENTRY_ASSET_RE = /\/assets\/([A-Za-z0-9._-]+-[A-Za-z0-9_-]{6,}\.js)/;
+
+/**
+ * Extract the hashed entry-asset filename (the build stamp) from
+ * entry HTML text or from a module/script URL. Returns null when no
+ * hashed asset is present (dev mode, garbage, unparseable).
+ */
+export function extractEntryStamp(text: string): string | null {
+  if (!text) return null;
+  const m = ENTRY_ASSET_RE.exec(text);
+  return m ? m[1] : null;
+}
+
+export interface UpdateGuardDeps {
+  /** Stamp of the build currently running; null disables the guard. */
+  runningStamp: string | null;
+  /** Fetch the live entry stamp; null on any failure/unparseable. */
+  fetchLiveStamp: () => Promise<string | null>;
+  /** Perform the page reload. */
+  reload: () => void;
+  /** True while a placement/modal action is in progress. */
+  isBusy: () => boolean;
+  /** Clock, injected for the headless probe. */
+  now: () => number;
+  /** Optional cross-reload loop guard (sessionStorage in the app). */
+  hasReloadedFor?: (stamp: string) => boolean;
+  markReloadedFor?: (stamp: string) => void;
+}
+
+export type UpdateGuardCheckResult =
+  | 'same'
+  | 'reloaded'
+  | 'deferred'
+  | 'failed'
+  | 'disabled';
+
+export interface UpdateGuard {
+  check: () => Promise<UpdateGuardCheckResult>;
+  onHidden: () => void;
+  onVisible: () => Promise<UpdateGuardCheckResult | null>;
+  hasPendingUpdate: () => boolean;
+}
+
+export function createUpdateGuard(deps: UpdateGuardDeps): UpdateGuard {
+  let inFlight = false;
+  let reloaded = false;
+  let pendingStamp: string | null = null;
+  let hiddenAt: number | null = null;
+
+  async function check(): Promise<UpdateGuardCheckResult> {
+    if (reloaded) return 'reloaded';
+    if (!deps.runningStamp) return 'disabled';
+    if (inFlight) return 'failed';
+    inFlight = true;
+    try {
+      let live: string | null;
+      try {
+        live = await deps.fetchLiveStamp();
+      } catch {
+        return 'failed'; // offline etc. — do nothing, retry next cycle
+      }
+      if (!live) return 'failed';
+      if (live === deps.runningStamp) {
+        pendingStamp = null;
+        return 'same';
+      }
+      // Confirmed build change.
+      pendingStamp = live;
+      if (deps.hasReloadedFor?.(live)) {
+        // Already reloaded for this exact target once in this tab
+        // session and the running stamp STILL differs — reloading
+        // again would loop. Stay put; the next real deploy (a new
+        // stamp) will clear this.
+        return 'deferred';
+      }
+      if (deps.isBusy()) return 'deferred';
+      pendingStamp = null;
+      reloaded = true;
+      deps.markReloadedFor?.(live);
+      deps.reload();
+      return 'reloaded';
+    } finally {
+      inFlight = false;
+    }
+  }
+
+  return {
+    check,
+    onHidden() {
+      hiddenAt = deps.now();
+    },
+    async onVisible() {
+      const wasHiddenAt = hiddenAt;
+      hiddenAt = null;
+      if (wasHiddenAt === null) {
+        // No recorded hidden period (e.g. installed while visible):
+        // pending deferred update justifies a check.
+        return pendingStamp ? check() : null;
+      }
+      const hiddenFor = deps.now() - wasHiddenAt;
+      if (hiddenFor >= UPDATE_GUARD_HIDDEN_THRESHOLD_MS || pendingStamp) {
+        return check();
+      }
+      return null;
+    },
+    hasPendingUpdate() {
+      return pendingStamp !== null;
+    },
+  };
+}
+
+// ---------- App-wide busy flag (placement / modal in progress) ----------
+
+let appBusy = false;
+
+/** Called by App whenever placement or a modal opens/closes. */
+export function setUpdateGuardBusy(busy: boolean): void {
+  appBusy = busy;
+}
+
+export function isUpdateGuardBusy(): boolean {
+  return appBusy;
+}
+
+// ---------- Browser installer (wired once at App boot) ----------
+
+let installed = false;
+
+function runningBuildStamp(): string | null {
+  // This module is bundled into the entry chunk, so import.meta.url
+  // is the entry chunk's own hashed URL in production builds.
+  const fromModule = extractEntryStamp(import.meta.url);
+  if (fromModule) return fromModule;
+  if (typeof document !== 'undefined') {
+    const script = document.querySelector<HTMLScriptElement>(
+      'script[type="module"][src]',
+    );
+    if (script) return extractEntryStamp(script.src);
+  }
+  return null;
+}
+
+async function fetchLiveEntryStamp(): Promise<string | null> {
+  try {
+    const res = await fetch('/', { cache: 'no-store' });
+    if (!res.ok) return null;
+    return extractEntryStamp(await res.text());
+  } catch {
+    return null;
+  }
+}
+
+const RELOADED_FOR_KEY = 'kol-update-guard-reloaded-for';
+
+export function installUpdateGuard(): void {
+  if (installed || typeof window === 'undefined') return;
+  installed = true;
+  const guard = createUpdateGuard({
+    runningStamp: runningBuildStamp(),
+    fetchLiveStamp: fetchLiveEntryStamp,
+    reload: () => window.location.reload(),
+    isBusy: isUpdateGuardBusy,
+    now: () => Date.now(),
+    hasReloadedFor: (stamp) => {
+      try {
+        return window.sessionStorage.getItem(RELOADED_FOR_KEY) === stamp;
+      } catch {
+        return false;
+      }
+    },
+    markReloadedFor: (stamp) => {
+      try {
+        window.sessionStorage.setItem(RELOADED_FOR_KEY, stamp);
+      } catch {
+        // sessionStorage unavailable — in-page `reloaded` flag still
+        // prevents a same-page loop.
+      }
+    },
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      guard.onHidden();
+    } else if (document.visibilityState === 'visible') {
+      void guard.onVisible();
+    }
+  });
+  window.setInterval(() => {
+    void guard.check();
+  }, UPDATE_GUARD_INTERVAL_MS);
+}
