@@ -777,3 +777,13 @@ What this prices, and what it exposes:
   Design choice, not measured: the tax's grip on the powerful comes from the line keep = mean income x (1 - 6 x tax),
   so a tax of one sixth of income takes their whole surplus. That is why 0.15 is the knee. It is a choice in the code,
   and naming it here is the point of pricing terms one at a time.
+
+=== A SEVENTH SEED (17) ===
+
+  seed   peak people (year)   lowest after the peak   final people   standing range   soil low   channels (none / riot / voice / quiet / flight)
+  17     236,801 (876)        87,182                  101,026        0.212-0.743      0.878      34 / 397 / 408 / 2 / 159
+
+Seven thousand-year runs now. Quiet years: 405, 24, 16, 48, 10, 37, 34. Six of seven are loud almost every
+year, and the one quiet run remains the first. The standing ceiling (never above 0.787), the unworn ground and the
+single-figure raid years hold at seven seeds. Final sizes range from 92,478 to 201,421, which keeps the earlier
+correction: the model makes a deep fall common and does not settle at a size.
