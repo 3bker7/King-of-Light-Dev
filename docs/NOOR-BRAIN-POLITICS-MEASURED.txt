@@ -643,3 +643,40 @@ Six seeds, and the picture holds: seed 13 falls from its peak to 88,186 and ends
 152. Across six thousand-year runs the quiet years are 405, 24, 16, 48, 10 and 37: the loud
 kingdom holds at six seeds, the standing ceiling holds (never above 0.787, ending between 0.50 and 0.69), the ground is
 never worn out, and the neighbours' raids stay in single figures per thousand years.
+
+=== THE FIVE ANSWERS ON A SECOND KINGDOM (seed 7), AND A FLAW FOUND IN MY OWN TEST ===
+
+The five answers were measured on one kingdom (seed 20261205, the answer at year 74). This repeats the experiment on a
+second kingdom (seed 7), same design: the crown's tax held at 0.20 to bring the powerful to the point of acting, and the
+first year they act, one answer is given. On seed 7 the conspiracy arrives at year 66 with loyalty at 0.139 and standing
+at 0.488.
+
+  answer      loyalty 0.139 ->   standing 0.488 ->   gold spent   ground back   years in conspiracy after (of ~334)
+  buy         0.439             0.488 (no change)    4.5          0             124
+  break       0.289             0.388                0            42            145
+  divide      0.239             0.438                0            0             135
+  concede     0.489             0.368                0            0             135
+  lowertax    0.139 (no change) 0.488 (no change)    0            0             134
+
+What replicates from the first kingdom, and what does not:
+  1. REPLICATES: buying them back raises loyalty and changes nothing else - no standing cost, gold gone, and the
+     conspiracy goes on. On seed 20261205 it ran 139 years after the answer; here 124.
+  2. REPLICATES: breaking them costs the crown standing (0.488 to 0.388 here, 0.569 to 0.469 there) and puts ground
+     back in the crown's hands (42 plots here, 29 there), and the conspiracy goes on longer than with any other answer
+     (145 years here, 143 there).
+  3. REPLICATES: setting one against the others costs less standing than breaking (0.438 against 0.388) and buys
+     nothing.
+  4. REPLICATES: conceding raises loyalty the most (0.489) and costs the most standing (0.368) of any answer that keeps
+     the crown's name.
+  5. DOES NOT REPLICATE, and the reason is my own test: lowering the tax ended the conspiracy on the first kingdom and
+     did nothing here (134 years, the same as buying). The flaw: the test holds the crown's tax at 0.20 for the whole
+     run so that the conspiracy can exist at all, and a test that holds the tax fixed cannot measure an answer whose
+     whole content is changing the tax. When I let the harness stop forcing the rate after the answer, the conspiracy
+     ended for every answer at once, which is the same flaw from the other side: the tax reverting to the crown's own
+     low rate is itself the cure, so nothing can be attributed to the answer.
+
+  So the honest state of this: the four answers that do not touch the tax are measured twice and agree. The tax answer
+  is measured once (seed 20261205, where it ended the conspiracy and loyalty climbed back from 0.22) and once in a test
+  that cannot measure it. It needs its own design: a run where the crown really does set a high rate, the answer lowers
+  the rate it actually sets, and nothing else is held fixed. That design is not written yet, and no claim about the tax
+  answer on a second kingdom is made here.
