@@ -1266,3 +1266,44 @@ What the magnates' route needs next is a cause, not a gate: something that makes
 kingdom. The lever prices already name the candidates - the crown taking above about 0.15, the crown breaking them, or
 the crown favouring their rivals at their expense. None of these is measured as a route yet, and none is being wired
 anywhere until it is.
+
+=== WHY THE GREAT HOUSES ARE ALWAYS LOYAL IN A GROWN KINGDOM, AND WHAT READS BETTER ===
+
+The loyalty term is built from how well a crown lets the powerful keep what they earn: keep = mean household income
+x (1 - 6 x tax), and the term is 0.5 + 0.45 x tanh((keep - 1) / 2). In a grown kingdom the mean household earns many
+times its need, so keep is far above 1 and the term sits at its ceiling:
+
+  seed        mean household income (need = 1)   tax     keep    the tanh term
+  20261205    8.3                                0.099   3.4     0.826
+  7           8.0                                0.060   5.1     0.967
+  8           7.3                                0.072   4.1     0.916
+  11          8.0                                0.099   3.3     0.809
+  13          6.9                                0.084   3.4     0.839
+  17          6.2                                0.072   3.5     0.848
+  5           5.5                                0.084   2.7     0.696
+
+With that term at 0.70-0.97 the loyalty target starts at 0.81-0.94 before the penalties for favouritism and for a
+remembered riot, so it takes a penalty of 0.4 or more to bring the great houses below 0.45. That is why a grown kingdom
+never has a disloyal elite: not because the crown is loved, but because the measure of "keeping what they earn" is
+against need, and in a mature kingdom every household earns five to eight times its need.
+
+The measure that does tell kingdoms apart is their share of the kingdom's income, not its absolute level:
+
+  seed        the top tenth's share of income    their mean income against the kingdom mean
+  20261205    49.4%                              4.94
+  7           38.5%                              3.85
+  8           45.5%                              4.55
+  11          55.8%                              5.58
+  13          40.6%                              4.06
+  17          45.9%                              4.59
+  5           43.7%                              4.36
+
+That is a spread of 17 points between kingdoms, against 6 points for the ground (0.422-0.482). So a great house's
+standing in a kingdom is better read from what it takes of the kingdom's income than from what it holds of its ground -
+which also explains the earlier finding that the land gate could not discriminate: ground settles at the same share
+everywhere, income does not.
+
+Recorded as the evidence for the next change, not the change itself: the loyalty term should read the great houses'
+share of the kingdom's income, and its movement year to year, rather than an absolute surplus that saturates the moment
+a kingdom grows. The candidate the record now points at is a house whose share is falling - to the towns, to the crown's
+favourites, to a rival house - and that is a cause a grown kingdom can actually produce.
