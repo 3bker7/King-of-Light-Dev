@@ -1,0 +1,264 @@
+Crowding measured before and after the crowd-personal-space patch.
+Harness: sandbox-tests/crowd-jam-measure.ts (frozen before the first of these runs).
+Each kingdom is built from its seed by the game's own monthly turn and the player's own build actions;
+the walk layer runs at the live rate (1 real second = 24 game seconds), dt 0.05, sync every second.
+
+================ K1 genesis seed 4242: one house beside the palace (the place the owner reported). 2 game days.
+
+---- BEFORE (mirror, unpatched) ----
+kingdom: seed 4242, 0 months grown, population 8, citizens 8, houses 1, visible agents 8, 2 game day(s) from 6:00, walk seed 55151
+visible citizen-time 238.26 game hours over 48 game hours of clock
+
+JAMS: 3 episodes (1.5/day), 32.23 citizen-game-hours jammed (13.5% of all visible citizen-time), longest 15.6 game min, median 15.4 game min, biggest crowd 4
+STACKS: 1.15 citizen-pair-game-hours inside 0.35u, peak 2 pairs, longest pair 29.6 game min (2-7)
+STANDING: 44.3% of all visible citizen-time is spent not moving; 44.3% is spent standing within 3u of a door (house 41.3%, palace 3.0%, venue 0.0%) = 105.61 citizen-game-hours
+DWELL RUNS: 498 uninterrupted stretches standing at a door, median 2.4 game min, p90 14.5, longest 950.8 game min (15.8 game hours); 69.7% of that standing time is inside a run longer than one game hour, 64.9% longer than two
+JOSTLE: a body standing at a door is shoved 0.2105u per 0.25s sample = 2.11 units per game minute while it stands (124036 samples)
+PINCH: 5.05 citizen-game-hours standing in a corridor pinch, 10.44 passing through one
+states (share of visible citizen-time): {"AT_HOME":0.644,"PLAYING":0.143,"PATROL":0.143,"ON_BREAK":0.046,"TO_HOME":0.012,"TO_BREAK":0.011,"ENTERING_HOME":0.001}
+states inside jams: {"AT_HOME":0.782,"PLAYING":0.137,"ON_BREAK":0.082}
+  pinch cell 54,48: 303 citizen-game-min, nearest door 1.2u, {"PLAYING":3032}
+  pinch cell 54,51: 0 citizen-game-min, nearest door 1.5u, {"PLAYING":1}
+LONGEST DWELL RUNS:
+  950.8 game min at house door 131 agent 8 at (57.8,45.6) state AT_HOME
+  937.0 game min at house door 131 agent 5 at (53.0,49.9) state AT_HOME
+  927.2 game min at house door 131 agent 4 at (51.5,50.4) state AT_HOME
+  927.1 game min at house door 131 agent 8 at (57.2,45.0) state AT_HOME
+  919.0 game min at house door 131 agent 5 at (53.2,50.9) state AT_HOME
+  915.5 game min at house door 131 agent 7 at (53.0,50.7) state AT_HOME
+
+WHERE THE JAMS ARE (by citizen-game-minutes):
+  45,51        3 eps     159 cgm  max 4 bodies  max 15.6 game min  palace courtyard door (1.6u) + palace door (1.6u); water Infinityu
+
+LONGEST EPISODES:
+  day 3 05:16     15.6 game min  4 bodies  r=1.02  same house door  {"ON_BREAK":624}  palace courtyard door (1.6u) + palace door (1.6u); water Infinityu
+  day 2 05:16     15.4 game min  4 bodies  r=0.99  same house door  {"ON_BREAK":575}  palace courtyard door (1.3u) + palace door (1.3u); water Infinityu
+  day 1 06:16      8.7 game min  4 bodies  r=0.98  same house door  {"ON_BREAK":346}  palace courtyard door (1.7u) + palace door (1.7u); water Infinityu
+
+---- AFTER (same kingdom, patch applied) ----
+kingdom: seed 4242, 0 months grown, population 8, citizens 8, houses 1, visible agents 8, 2 game day(s) from 6:00, walk seed 55151
+visible citizen-time 113.86 game hours over 48 game hours of clock
+
+JAMS: 2 episodes (1/day), 2.23 citizen-game-hours jammed (2.0% of all visible citizen-time), longest 15.1 game min, median 15.1 game min, biggest crowd 4
+STACKS: 0.06 citizen-pair-game-hours inside 0.35u, peak 1 pairs, longest pair 2.6 game min (5-7)
+STANDING: 60.2% of all visible citizen-time is spent not moving; 60.2% is spent standing within 3u of a door (house 54.1%, palace 6.1%, venue 0.0%) = 68.55 citizen-game-hours
+DWELL RUNS: 650 uninterrupted stretches standing at a door, median 7.9 game min, p90 14.5, longest 42 game min (0.7 game hours); 0.0% of that standing time is inside a run longer than one game hour, 0.0% longer than two
+JOSTLE: a body standing at a door is shoved 0.0457u per 0.25s sample = 0.46 units per game minute while it stands (51014 samples)
+PINCH: 0.78 citizen-game-hours standing in a corridor pinch, 0.78 passing through one
+states (share of visible citizen-time): {"PLAYING":0.546,"PATROL":0.298,"ON_BREAK":0.095,"AT_HOME":0.032,"TO_BREAK":0.016,"TO_HOME":0.012}
+states inside jams: {"ON_BREAK":0.998,"PLAYING":0.001,"AT_HOME":0.001}
+  pinch cell 54,48: 46 citizen-game-min, nearest door 1.1u, {"PLAYING":464}
+  pinch cell 51,51: 0 citizen-game-min, nearest door 0.5u, {"PLAYING":3}
+  pinch cell 54,51: 0 citizen-game-min, nearest door 1u, {"PLAYING":1}
+LONGEST DWELL RUNS:
+  42.0 game min at palace door -1 agent 7 at (46.5,50.8) state ON_BREAK
+  41.9 game min at palace door -1 agent 7 at (45.6,50.3) state ON_BREAK
+  41.0 game min at palace door -1 agent 2 at (45.6,50.2) state ON_BREAK
+  41.0 game min at palace door -1 agent 2 at (45.8,50.2) state ON_BREAK
+  36.4 game min at palace door -1 agent 2 at (46.1,50.4) state ON_BREAK
+  36.3 game min at palace door -1 agent 2 at (46.7,50.3) state ON_BREAK
+
+WHERE THE JAMS ARE (by citizen-game-minutes):
+  48,51        2 eps     109 cgm  max 4 bodies  max 15.1 game min  palace courtyard door (1.8u) + palace door (1.8u); water Infinityu
+
+LONGEST EPISODES:
+  day 1 06:20     15.1 game min  4 bodies  r=0.85  same house door  {"ON_BREAK":556}  palace courtyard door (1.7u) + palace door (1.7u); water Infinityu
+  day 2 05:19     12.1 game min  4 bodies  r=1  same house door  {"ON_BREAK":461}  palace courtyard door (1.8u) + palace door (1.8u); water Infinityu
+
+================ K2 seed 4242 + one sea cell + four houses: houses in the gaps around the water. 2 game days.
+
+---- BEFORE (mirror, unpatched) ----
+kingdom: seed 4242, 0 months grown, population 8, citizens 8, houses 5, visible agents 8, 2 game day(s) from 6:00, walk seed 55151
+visible citizen-time 237.99 game hours over 48 game hours of clock
+
+JAMS: 34 episodes (17/day), 52.37 citizen-game-hours jammed (22.0% of all visible citizen-time), longest 24.7 game min, median 12 game min, biggest crowd 5
+STACKS: 0.03 citizen-pair-game-hours inside 0.35u, peak 2 pairs, longest pair 0.6 game min (2-7)
+STANDING: 75.7% of all visible citizen-time is spent not moving; 67.1% is spent standing within 3u of a door (house 64.9%, palace 2.2%, venue 0.0%) = 159.76 citizen-game-hours
+DWELL RUNS: 574 uninterrupted stretches standing at a door, median 2.2 game min, p90 12.4, longest 948.9 game min (15.8 game hours); 67.5% of that standing time is inside a run longer than one game hour, 62.0% longer than two
+JOSTLE: a body standing at a door is shoved 0.0304u per 0.25s sample = 0.3 units per game minute while it stands (109731 samples)
+PINCH: 9.63 citizen-game-hours standing in a corridor pinch, 2.53 passing through one
+states (share of visible citizen-time): {"AT_HOME":0.558,"PATROL":0.143,"PLAYING":0.143,"WORKING":0.087,"ON_BREAK":0.035,"TO_HOME":0.017,"TO_BREAK":0.015,"ENTERING_HOME":0.001,"TO_WORK":0.001}
+states inside jams: {"AT_HOME":0.778,"PLAYING":0.193,"ON_BREAK":0.029}
+  pinch cell 54,27: 578 citizen-game-min, nearest door 4.4u, {"WORKING":5778}
+LONGEST DWELL RUNS:
+  948.9 game min at house door 131 agent 3 at (51.8,49.9) state AT_HOME
+  937.3 game min at house door 131 agent 5 at (52.5,50.7) state AT_HOME
+  919.8 game min at house door 131 agent 3 at (51.7,49.8) state AT_HOME
+  919.0 game min at house door 131 agent 5 at (52.7,50.8) state AT_HOME
+  909.6 game min at house door 93 agent 6 at (32.1,19.7) state AT_HOME
+  909.2 game min at house door 93 agent 8 at (33.0,19.9) state AT_HOME
+
+WHERE THE JAMS ARE (by citizen-game-minutes):
+  51,51       24 eps    1402 cgm  max 5 bodies  max 24.7 game min  house door #131 (0.3u); water 26.3u
+  54,51        8 eps     275 cgm  max 4 bodies  max 12.1 game min  house door #131 (0.4u); water 26.3u
+  45,51        2 eps      69 cgm  max 3 bodies  max 11.6 game min  palace courtyard door (1.5u) + palace door (1.5u); water 25.4u
+
+LONGEST EPISODES:
+  day 1 19:53     24.7 game min  4 bodies  r=1.21  same house door  {"AT_HOME":744,"PLAYING":24}  house door #131 (0.2u); water 26.2u
+  day 2 19:57     24.5 game min  5 bodies  r=1.39  same house door  {"AT_HOME":737,"PLAYING":173}  house door #131 (0.5u); water 26.4u
+  day 2 17:27     21.1 game min  4 bodies  r=1.07  same house door  {"AT_HOME":636,"PLAYING":2}  house door #131 (0.3u); water 26.3u
+  day 1 21:07       21 game min  5 bodies  r=1.18  same house door  {"AT_HOME":631,"PLAYING":131}  house door #131 (0.2u); water 26.2u
+  day 1 18:38     20.3 game min  4 bodies  r=1.19  same house door  {"AT_HOME":612,"PLAYING":44}  house door #131 (0.2u); water 26.2u
+  day 1 19:28     17.2 game min  4 bodies  r=1.13  same house door  {"AT_HOME":519,"PLAYING":40}  house door #131 (0.4u); water 26.4u
+  day 2 19:14     17.1 game min  4 bodies  r=1.08  same house door  {"AT_HOME":515,"PLAYING":103}  house door #131 (0.2u); water 26.2u
+  day 2 19:39     16.8 game min  4 bodies  r=1.07  same house door  {"AT_HOME":507,"PLAYING":41}  house door #131 (0.2u); water 26.2u
+  day 1 19:03     16.7 game min  4 bodies  r=1.07  same house door  {"AT_HOME":503,"PLAYING":61}  house door #131 (0.2u); water 26.2u
+  day 2 21:19     16.4 game min  4 bodies  r=1.08  same house door  {"AT_HOME":493,"PLAYING":130}  house door #131 (0.3u); water 26.3u
+  day 1 18:21     15.8 game min  4 bodies  r=1.08  same house door  {"AT_HOME":477,"PLAYING":49}  house door #131 (0.2u); water 26.2u
+  day 1 20:51     15.7 game min  4 bodies  r=1.09  same house door  {"AT_HOME":474,"PLAYING":45}  house door #131 (0.2u); water 26.2u
+
+---- AFTER (same kingdom, patch applied) ----
+kingdom: seed 4242, 0 months grown, population 8, citizens 8, houses 5, visible agents 8, 2 game day(s) from 6:00, walk seed 55151
+visible citizen-time 133.53 game hours over 48 game hours of clock
+
+JAMS: 2 episodes (1/day), 1.15 citizen-game-hours jammed (0.9% of all visible citizen-time), longest 11.5 game min, median 11.5 game min, biggest crowd 3
+STACKS: 0.2 citizen-pair-game-hours inside 0.35u, peak 2 pairs, longest pair 11.2 game min (5-6)
+STANDING: 65.0% of all visible citizen-time is spent not moving; 49.8% is spent standing within 3u of a door (house 45.4%, palace 4.4%, venue 0.0%) = 66.45 citizen-game-hours
+DWELL RUNS: 733 uninterrupted stretches standing at a door, median 4.7 game min, p90 12.4, longest 41 game min (0.7 game hours); 0.0% of that standing time is inside a run longer than one game hour, 0.0% longer than two
+JOSTLE: a body standing at a door is shoved 0.0446u per 0.25s sample = 0.45 units per game minute while it stands (48293 samples)
+PINCH: 9.8 citizen-game-hours standing in a corridor pinch, 2.32 passing through one
+states (share of visible citizen-time): {"PLAYING":0.46,"PATROL":0.255,"WORKING":0.155,"ON_BREAK":0.063,"TO_BREAK":0.023,"AT_HOME":0.022,"TO_HOME":0.02,"TO_WORK":0.002}
+states inside jams: {"ON_BREAK":1}
+  pinch cell 54,24: 578 citizen-game-min, nearest door 4.6u, {"WORKING":5778}
+  pinch cell 45,48: 11 citizen-game-min, nearest door 0.8u, {"ON_BREAK":105}
+LONGEST DWELL RUNS:
+  41.0 game min at palace door -1 agent 2 at (47.0,50.0) state ON_BREAK
+  41.0 game min at palace door -1 agent 2 at (46.5,49.5) state ON_BREAK
+  39.7 game min at palace door -1 agent 6 at (45.7,49.7) state ON_BREAK
+  39.7 game min at palace door -1 agent 6 at (45.8,49.8) state ON_BREAK
+  27.9 game min at palace door -1 agent 5 at (46.5,51.0) state ON_BREAK
+  27.9 game min at palace door -1 agent 5 at (45.2,50.5) state ON_BREAK
+
+WHERE THE JAMS ARE (by citizen-game-minutes):
+  45,51        2 eps      68 cgm  max 3 bodies  max 11.5 game min  palace courtyard door (1.4u) + palace door (1.4u); water 25.3u
+
+LONGEST EPISODES:
+  day 2 05:24     11.5 game min  3 bodies  r=0.78  same house door  {"ON_BREAK":348}  palace courtyard door (1.4u) + palace door (1.4u); water 25.2u
+  day 3 05:24     11.2 game min  3 bodies  r=0.72  same house door  {"ON_BREAK":339}  palace courtyard door (1.4u) + palace door (1.4u); water 25.3u
+
+================ K3 fresh kingdom seed 13 + four houses. 2 game days.
+
+---- BEFORE (mirror, unpatched) ----
+kingdom: seed 13, 0 months grown, population 8, citizens 8, houses 5, visible agents 8, 2 game day(s) from 6:00, walk seed 174
+visible citizen-time 238.49 game hours over 48 game hours of clock
+
+JAMS: 10 episodes (5/day), 132.7 citizen-game-hours jammed (55.6% of all visible citizen-time), longest 898.3 game min, median 11.3 game min, biggest crowd 5
+STACKS: 0.38 citizen-pair-game-hours inside 0.35u, peak 2 pairs, longest pair 16.8 game min (3-7)
+STANDING: 77.5% of all visible citizen-time is spent not moving; 77.5% is spent standing within 3u of a door (house 74.8%, palace 2.8%, venue 0.0%) = 184.92 citizen-game-hours
+DWELL RUNS: 562 uninterrupted stretches standing at a door, median 2.4 game min, p90 12.4, longest 937 game min (15.6 game hours); 70.0% of that standing time is inside a run longer than one game hour, 65.1% longer than two
+JOSTLE: a body standing at a door is shoved 0.0215u per 0.25s sample = 0.22 units per game minute while it stands (123631 samples)
+PINCH: 3.43 citizen-game-hours standing in a corridor pinch, 4.42 passing through one
+states (share of visible citizen-time): {"AT_HOME":0.644,"PLAYING":0.143,"PATROL":0.143,"ON_BREAK":0.042,"TO_HOME":0.015,"TO_BREAK":0.013,"ENTERING_HOME":0.001}
+states inside jams: {"AT_HOME":0.924,"PLAYING":0.052,"ON_BREAK":0.023}
+  pinch cell 42,30: 188 citizen-game-min, nearest door 0.8u, {"PLAYING":1876}
+  pinch cell 45,48: 10 citizen-game-min, nearest door 1.2u, {"ON_BREAK":100}
+  pinch cell 39,30: 8 citizen-game-min, nearest door 1.9u, {"PLAYING":82}
+LONGEST DWELL RUNS:
+  937.0 game min at house door 131 agent 5 at (52.6,50.9) state AT_HOME
+  934.3 game min at house door 131 agent 6 at (52.8,49.7) state AT_HOME
+  928.7 game min at house door 131 agent 4 at (51.5,50.6) state AT_HOME
+  926.9 game min at house door 131 agent 6 at (52.8,49.7) state AT_HOME
+  924.1 game min at house door 106 agent 8 at (42.7,30.3) state AT_HOME
+  919.9 game min at house door 131 agent 5 at (51.9,50.9) state AT_HOME
+
+WHERE THE JAMS ARE (by citizen-game-minutes):
+  51,51        3 eps    7111 cgm  max 4 bodies  max 898.3 game min  house door #131 (0.3u); water Infinityu
+  42,30        5 eps     161 cgm  max 3 bodies  max 11.3 game min  house door #106 (0.4u); water Infinityu
+  45,51        2 eps     140 cgm  max 5 bodies  max 17.5 game min  palace courtyard door (1.2u) + palace door (1.2u); water Infinityu
+
+LONGEST EPISODES:
+  day 1 07:01    898.3 game min  4 bodies  r=0.78  same house door  {"AT_HOME":35932}  house door #131 (0.3u); water Infinityu
+  day 2 07:28    871.4 game min  4 bodies  r=0.81  same house door  {"AT_HOME":34860}  house door #131 (0.3u); water Infinityu
+  day 3 05:20     17.5 game min  5 bodies  r=1.6  same house door  {"ON_BREAK":701}  palace courtyard door (1.2u) + palace door (1.2u); water Infinityu
+  day 2 05:24     13.2 game min  4 bodies  r=0.79  same house door  {"ON_BREAK":497}  palace courtyard door (1.1u) + palace door (1.1u); water Infinityu
+  day 1 19:28     11.3 game min  3 bodies  r=0.99  same house door  {"PLAYING":228,"AT_HOME":114}  house door #106 (0.6u); water Infinityu
+  day 2 17:30     11.3 game min  3 bodies  r=0.83  same house door  {"PLAYING":228,"AT_HOME":114}  house door #106 (0.4u); water Infinityu
+  day 1 12:50     10.9 game min  3 bodies  r=1.11  same house door  {"PLAYING":220,"AT_HOME":110}  house door #106 (0.5u); water Infinityu
+  day 1 12:27     10.8 game min  3 bodies  r=0.82  same house door  {"PLAYING":218,"AT_HOME":109}  house door #106 (0.2u); water Infinityu
+  day 2 06:38     10.6 game min  3 bodies  r=1.01  same house door  {"AT_HOME":321}  house door #131 (0.3u); water Infinityu
+  day 2 11:40      9.5 game min  3 bodies  r=0.83  same house door  {"PLAYING":192,"AT_HOME":96}  house door #106 (0.4u); water Infinityu
+
+---- AFTER (same kingdom, patch applied) ----
+kingdom: seed 13, 0 months grown, population 8, citizens 8, houses 5, visible agents 8, 2 game day(s) from 6:00, walk seed 174
+visible citizen-time 113.58 game hours over 48 game hours of clock
+
+JAMS: 2 episodes (1/day), 2.51 citizen-game-hours jammed (2.2% of all visible citizen-time), longest 17.1 game min, median 17.1 game min, biggest crowd 4
+STACKS: 0.01 citizen-pair-game-hours inside 0.35u, peak 2 pairs, longest pair 0.1 game min (3-8)
+STANDING: 58.6% of all visible citizen-time is spent not moving; 58.6% is spent standing within 3u of a door (house 52.8%, palace 5.8%, venue 0.0%) = 66.54 citizen-game-hours
+DWELL RUNS: 692 uninterrupted stretches standing at a door, median 6.8 game min, p90 12.4, longest 41 game min (0.7 game hours); 0.0% of that standing time is inside a run longer than one game hour, 0.0% longer than two
+JOSTLE: a body standing at a door is shoved 0.0461u per 0.25s sample = 0.46 units per game minute while it stands (50019 samples)
+PINCH: 0 citizen-game-hours standing in a corridor pinch, 1.32 passing through one
+states (share of visible citizen-time): {"PLAYING":0.544,"PATROL":0.299,"ON_BREAK":0.09,"AT_HOME":0.031,"TO_BREAK":0.02,"TO_HOME":0.017}
+states inside jams: {"ON_BREAK":1}
+  pinch cell 42,30: 0 citizen-game-min, nearest door 0.5u, {"PLAYING":1}
+LONGEST DWELL RUNS:
+  41.0 game min at palace door -1 agent 2 at (46.0,50.1) state ON_BREAK
+  41.0 game min at palace door -1 agent 2 at (46.8,49.5) state ON_BREAK
+  39.6 game min at palace door -1 agent 6 at (45.7,49.5) state ON_BREAK
+  39.6 game min at palace door -1 agent 6 at (46.0,49.8) state ON_BREAK
+  36.3 game min at palace door -1 agent 2 at (46.9,50.1) state ON_BREAK
+  36.3 game min at palace door -1 agent 2 at (45.8,50.1) state ON_BREAK
+
+WHERE THE JAMS ARE (by citizen-game-minutes):
+  45,51        2 eps     128 cgm  max 4 bodies  max 17.1 game min  palace courtyard door (1.7u) + palace door (1.7u); water Infinityu
+
+LONGEST EPISODES:
+  day 2 05:20     17.1 game min  4 bodies  r=0.88  same house door  {"ON_BREAK":669}  palace courtyard door (1.4u) + palace door (1.4u); water Infinityu
+  day 3 05:20       15 game min  4 bodies  r=0.88  same house door  {"ON_BREAK":599}  palace courtyard door (1.7u) + palace door (1.7u); water Infinityu
+
+================ K4 seed 4242 grown twelve months by the game's own monthly turn + four houses (a kingdom that already exists). 1 game day.
+
+---- BEFORE (mirror, unpatched) ----
+kingdom: seed 4242, 12 months grown, population 8, citizens 8, houses 5, visible agents 8, 1 game day(s) from 6:00, walk seed 55151
+visible citizen-time 118.57 game hours over 24 game hours of clock
+
+JAMS: 1 episodes (1/day), 1.28 citizen-game-hours jammed (1.1% of all visible citizen-time), longest 10 game min, median 10 game min, biggest crowd 5
+STACKS: 6.55 citizen-pair-game-hours inside 0.35u, peak 3 pairs, longest pair 157.2 game min (6-8)
+STANDING: 5.5% of all visible citizen-time is spent not moving; 5.5% is spent standing within 3u of a door (house 3.0%, palace 2.6%, venue 0.0%) = 6.58 citizen-game-hours
+DWELL RUNS: 190 uninterrupted stretches standing at a door, median 1.7 game min, p90 17.7, longest 925.3 game min (15.4 game hours); 84.1% of that standing time is inside a run longer than one game hour, 78.2% longer than two
+JOSTLE: a body standing at a door is shoved 0.5893u per 0.25s sample = 5.89 units per game minute while it stands (61158 samples)
+PINCH: 0.27 citizen-game-hours standing in a corridor pinch, 1.59 passing through one
+states (share of visible citizen-time): {"AT_HOME":0.771,"PATROL":0.143,"ON_BREAK":0.055,"TO_BREAK":0.018,"TO_HOME":0.013,"ENTERING_HOME":0}
+states inside jams: {"ON_BREAK":1}
+  pinch cell 42,48: 13 citizen-game-min, nearest door 1.7u, {"ON_BREAK":132}
+  pinch cell 51,48: 2 citizen-game-min, nearest door 1u, {"AT_HOME":21}
+  pinch cell 51,51: 1 citizen-game-min, nearest door 1.1u, {"AT_HOME":6}
+LONGEST DWELL RUNS:
+  925.3 game min at house door 131 agent 8 at (54.0,50.3) state AT_HOME
+  920.2 game min at house door 131 agent 3 at (51.5,49.9) state AT_HOME
+  920.1 game min at house door 131 agent 5 at (52.2,51.2) state AT_HOME
+  916.9 game min at house door 131 agent 6 at (53.6,50.1) state AT_HOME
+  905.8 game min at house door 131 agent 2 at (52.0,50.1) state AT_HOME
+  897.4 game min at house door 131 agent 7 at (52.8,50.5) state AT_HOME
+
+WHERE THE JAMS ARE (by citizen-game-minutes):
+  45,51        1 eps      50 cgm  max 5 bodies  max 10 game min  palace courtyard door (1.5u) + palace door (1.5u); water Infinityu
+
+LONGEST EPISODES:
+  day 2 05:22       10 game min  5 bodies  r=1.35  same house door  {"ON_BREAK":502}  palace courtyard door (1.5u) + palace door (1.5u); water Infinityu
+
+---- AFTER (same kingdom, patch applied) ----
+kingdom: seed 4242, 12 months grown, population 8, citizens 8, houses 5, visible agents 8, 1 game day(s) from 6:00, walk seed 55151
+visible citizen-time 28.07 game hours over 24 game hours of clock
+
+JAMS: 1 episodes (1/day), 1.53 citizen-game-hours jammed (5.5% of all visible citizen-time), longest 16.7 game min, median 16.7 game min, biggest crowd 5
+STACKS: 0.06 citizen-pair-game-hours inside 0.35u, peak 2 pairs, longest pair 1.7 game min (5-7)
+STANDING: 11.8% of all visible citizen-time is spent not moving; 11.8% is spent standing within 3u of a door (house 0.7%, palace 11.2%, venue 0.0%) = 3.32 citizen-game-hours
+DWELL RUNS: 202 uninterrupted stretches standing at a door, median 2.1 game min, p90 7, longest 41.9 game min (0.7 game hours); 0.0% of that standing time is inside a run longer than one game hour, 0.0% longer than two
+JOSTLE: a body standing at a door is shoved 0.1336u per 0.25s sample = 1.34 units per game minute while it stands (7470 samples)
+PINCH: 0 citizen-game-hours standing in a corridor pinch, 0.75 passing through one
+states (share of visible citizen-time): {"PATROL":0.606,"ON_BREAK":0.228,"AT_HOME":0.068,"TO_BREAK":0.056,"TO_HOME":0.043}
+states inside jams: {"ON_BREAK":1}
+LONGEST DWELL RUNS:
+  41.9 game min at palace door -1 agent 7 at (46.8,50.2) state ON_BREAK
+  41.0 game min at palace door -1 agent 2 at (46.3,50.1) state ON_BREAK
+  39.7 game min at palace door -1 agent 6 at (45.7,50.1) state ON_BREAK
+  36.3 game min at palace door -1 agent 2 at (45.5,50.1) state ON_BREAK
+  31.7 game min at palace door -1 agent 7 at (46.5,50.3) state ON_BREAK
+  27.9 game min at palace door -1 agent 5 at (46.2,50.9) state ON_BREAK
+
+WHERE THE JAMS ARE (by citizen-game-minutes):
+  48,51        1 eps      84 cgm  max 5 bodies  max 16.7 game min  palace courtyard door (1.8u) + palace door (1.8u); water Infinityu
+
+LONGEST EPISODES:
+  day 2 05:16     16.7 game min  5 bodies  r=1.27  same house door  {"ON_BREAK":738}  palace courtyard door (1.8u) + palace door (1.8u); water Infinityu
