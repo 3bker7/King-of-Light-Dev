@@ -45,9 +45,9 @@ kings coin accrual. The note is attached there, on the same condition the game u
 know a day was drawn (the day number changed):
 
     src/game/gameState.ts, function `gameReducer`, line 1937 -> day-wrap.patch
-    src/game/types.ts, `export interface GameState`, line 2111 -> state-type.patch
-    src/game/gameState.ts, import line 319 -> import.patch
-    src/game/dailyAdvisor.ts (new file) -> dailyAdvisor.ts
+    src/game/types.ts, `export interface GameState`, line 2113 -> state-type.patch
+    src/game/gameState.ts, import line 319 -> the same day-wrap.patch file
+    src/game/dailyAdvisor.ts (new file) -> dailyAdvisor.ts.txt (rename to dailyAdvisor.ts when copying into src/game/; the .txt keeps the game type-check from reading the patch copy)
 
 Proof, run on this machine with the real day path (`sandbox-tests/daily-advisor-proof.ts`:
 a fresh kingdom ticked a minute at a time, the state read back from the reducer's own
@@ -59,3 +59,15 @@ with a note, 81 carrying a real event line, none empty.
 
 No screenshot of the note on screen: the game was not rendered in a browser here. The
 proof above is the reducer's returned state, which is what the screen reads.
+
+## Showing it on screen
+
+`advisor-overlay.patch` adds the note to the top of the advisor's briefing tab
+(`src/components/AdvisorOverlay.tsx`), one line per fact, colour by severity. Without it the
+state carries the note but nothing draws it. This patch was checked by the type checker and
+by applying it to a clean copy of the repo; it was NOT looked at in a browser here, so
+nobody has seen it on screen yet. That is the one piece of this still unproven.
+
+The game type check (`tsc --noEmit`) reports no errors from any of these patches. It does
+report errors that were already in the repo before tonight (`Dialogue.ts` line 242,
+`tests/action-notifications-test.ts` importing a `../repo/...` path that does not exist here).

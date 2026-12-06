@@ -1,7 +1,14 @@
 --- a/src/game/gameState.ts
 +++ b/src/game/gameState.ts
-@@ -1937,0 +1937,0 @@ (anchored at `export function gameReducer`, line 1937 of src/game/gameState.ts)
- export function gameReducer(state: GameState, action: GameAction): GameState {
+@@ -317,6 +317,7 @@
+   applyVisaDepartureLocally,
+ } from './visas';
+ import { sanitizeEmbassyPlotsOnHydrate } from '../net/worldEmbassies';
++import { computeDailyNote } from './dailyAdvisor';
+ import type { CitizenSnapshot } from '../net/worldTypes';
+ 
+ let toastCounter = 1;
+@@ -1938,8 +1939,28 @@
    const next = gameReducerInner(state, action);
    const now = Date.now();
    if (action.type === 'TICK') {
@@ -31,4 +38,3 @@
    }
    if (next === state) return next;
    const signed = signPlayAction(next.kingsCoin, action.type, now);
-   return signed === next.kingsCoin ? next : { ...next, kingsCoin: signed };

@@ -1,0 +1,35 @@
+--- a/src/components/AdvisorOverlay.tsx
++++ b/src/components/AdvisorOverlay.tsx
+@@ -363,6 +363,32 @@
+         <div className="flex-1 overflow-y-auto parchment-scroll p-3.5 space-y-3 text-xs">
+           {activeTab === 'briefing' && (
+             <>
++              {/* Daily advisor: the note the reducer attaches to the state every
++                  time a day is drawn (dailyAdvisor.ts). Derived, never saved. */}
++              {state.dailyNote && state.dailyNote.lines.length > 0 && (
++                <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1.5">
++                  <div className="flex items-center gap-1.5 font-extrabold text-[#2B2118] border-b border-[#EFE3C5] pb-1.5">
++                    <ScrollText className="w-4 h-4 text-[#14524A]" />
++                    <span>موجز المستشار — يوم {state.dailyNote.day}</span>
++                  </div>
++                  {state.dailyNote.lines.map(
++                    (line: { severity: string; textAr: string }, i: number) => (
++                      <div
++                        key={i}
++                        className={
++                          line.severity === 'critical'
++                            ? 'font-bold text-[#A83629]'
++                            : line.severity === 'warning'
++                              ? 'font-bold text-[#8A5A12]'
++                              : 'text-[#2B2118]'
++                        }
++                      >
++                        {line.textAr}
++                      </div>
++                    )
++                  )}
++                </div>
++              )}
+               {/* Shared Monthly Treasury Summary (H4 single source of truth with Inspector) */}
+               <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2.5">
+                 <div className="flex items-center justify-between border-b border-[#EFE3C5] pb-1.5">

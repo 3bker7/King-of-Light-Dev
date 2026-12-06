@@ -1,5 +1,0 @@
---- a/src/game/gameState.ts
-+++ b/src/game/gameState.ts
-@@ -319,0 +319,0 @@ (anchored at the `sanitizeEmbassyPlotsOnHydrate` import, line 319 of src/game/gameState.ts)
- import { sanitizeEmbassyPlotsOnHydrate } from '../net/worldEmbassies';
-+import { computeDailyNote } from './dailyAdvisor';
