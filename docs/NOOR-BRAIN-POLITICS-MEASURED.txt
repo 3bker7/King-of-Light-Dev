@@ -735,3 +735,42 @@ What this settles:
      standing a decade later, 0.0044 after thirty years, and 0.0003 after sixty.
   3. The earlier "about a tenth of standing" figure is withdrawn. It was never a run, and the measurement gives a
      ceiling six times smaller for a single riot.
+
+=== WHAT EACH TERM IS WORTH, PRICED ONE AT A TIME ===
+
+Same kingdom (seed 7 at year 1000, standing 0.6881 and the powerful's loyalty 0.9692 with the tax at 0.06 and no war or
+favour). Each term moved on its own, everything else held, record emptied so the memory term does not blur the reading.
+
+  tax rate        standing            the powerful's loyalty
+  0.06 (base)     0.6881              0.9692
+  0.10            0.6841 (-0.0040)    0.9422 (-0.0270)
+  0.15            0.6791 (-0.0090)    0.8001 (-0.1691)
+  0.20            0.6741 (-0.0140)    0.6801 (-0.2891)
+  0.35            0.6641 (-0.0240)    0.6573 (-0.3119)
+
+  war cost        standing            the powerful's loyalty
+  0.05            0.6870 (-0.0011)    0.9691 (-0.0001)
+  0.20            0.6836 (-0.0045)    0.9688 (-0.0004)
+  0.50            0.6768 (-0.0113)    0.9682 (-0.0010)
+
+  favouritism     standing            the powerful's loyalty
+  0.20            0.6821 (-0.0060)    0.9197 (-0.0495)
+  0.50            0.6731 (-0.0150)    0.8454 (-0.1238)
+  1.00            0.6581 (-0.0300)    0.7216 (-0.2476)
+
+What this prices, and what it exposes:
+  1. The tax is a weapon aimed at the powerful, not at the people. Going from 0.06 to 0.20 costs the crown's standing
+     0.014 and the powerful's loyalty 0.289 - twenty times more on the loyalty. That is the mechanism behind the
+     threshold found earlier, now with numbers on it.
+  2. The tax has a knee, not a slope: 0.06 to 0.10 costs the powerful 0.027, while 0.10 to 0.15 costs them 0.142. The
+     knee sits between 0.10 and 0.15 at this kingdom, which matches the earlier finding that 0.12 leaves them loyal and
+     0.20 turns them.
+  3. War is nearly inert in the politics. A war cost of 0.5 - a heavy war - moves the crown's standing by 0.011 and the
+     powerful's loyalty by 0.001. Whatever war does to this kingdom, it does it through men and the treasury, not
+     through the politics; this is the same finding as "war does not turn the magnates", now priced.
+  4. Playing favourites hurts the powerful more than the tax does per unit: favouritism of 1.0 costs them 0.248 loyalty,
+     close to a tax of 0.20, for 0.030 of standing instead of 0.014.
+
+  Design choice, not measured: the tax's grip on the powerful comes from the line keep = mean income x (1 - 6 x tax),
+  so a tax of one sixth of income takes their whole surplus. That is why 0.15 is the knee. It is a choice in the code,
+  and naming it here is the point of pricing terms one at a time.
