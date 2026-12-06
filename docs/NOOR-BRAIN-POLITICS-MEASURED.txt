@@ -1407,4 +1407,5 @@ Against the same kingdom with no crises at all, the thousand years end different
 standing 0.717 against 0.684, the great houses' loyalty 0.990 against 0.968, and the townsmen 20.0% of the kingdom
 against 12.1%. Riots 493 years against 477, flight 313 against 348, the townsmen's voice 171 against 152. Six crises
 answered left this kingdom larger in its towns, better believed, with its great houses more loyal - and its peak
-population 189,245 at year 851, against a plain run whose peak is not reached at all.
+population 189,245 at year 851, against the plain run's 164,491 at year 855 - a peak a seventh larger, reached in the
+same generation.
