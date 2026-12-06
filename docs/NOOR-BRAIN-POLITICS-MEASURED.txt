@@ -898,3 +898,16 @@ ends less believed. Three of seven tables are now re-run with the real inputs (2
 
 Four of seven tables are re-run with the real inputs (20261205, 7, 11, 13). Three remain: 8, 5, 17.
 Every re-run so far has moved the same way: voice down, riots and flight up, final standing down.
+
+=== SEED 17 RE-RUN WITH THE REAL INPUTS ===
+
+  channels over 1000 years    none   riot   voice   quiet   flight
+  base rate, no favouritism   34     397    408     2       159
+  real rate and favouritism   17     459    253     2       269
+
+  standing 0.212-0.743 -> 0.212-0.706;  final standing 0.653 -> 0.609
+  neighbours: 13 raid years, 83 tribute years, 30 trade years (actions 2,806 nothing, 90 tribute, 17 raid, 87 trade).
+
+Five of seven tables are re-run with the real inputs (20261205, 7, 11, 13, 17). Two remain: 8 and 5.
+Five for five, the correction moves the same way: the townsmen's voice falls, riots and flight rise, and the crown ends
+less believed. The size of the shift varies with how hard the king was really taxing and how much he favoured.
