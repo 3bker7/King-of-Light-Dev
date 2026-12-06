@@ -2427,7 +2427,7 @@ export default function App() {
         existingPlots: latestStateRef.current.embassyPlots,
       });
       if (!res.ok) {
-        setWorldPanelError(res.errorAr ?? 'تعذر قبول السفارة');
+        setWorldPanelError(res.errorAr ?? 'تعذر قبول اقتراح السفارة — لم يصل سبب محدد من العالم؛ حدّث اللوحة وحاول مجددًا');
       } else {
         await refreshEmbassyAndMapState();
       }

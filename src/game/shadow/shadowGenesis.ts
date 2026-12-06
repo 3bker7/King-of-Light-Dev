@@ -101,10 +101,54 @@ export function jitterParams(base: PersonaParams, rng: () => number): PersonaPar
   };
 }
 
-function pickKingdomName(rng: () => number, used: ReadonlySet<string>): string {
-  const free = SHADOW_KINGDOM_NAMES_AR.filter((n) => !used.has(n));
-  const pool = free.length > 0 ? free : [...SHADOW_KINGDOM_NAMES_AR];
-  return pool[Math.floor(rng() * pool.length)];
+/** Ordinal rounds for derived names, used ONLY when the base pool is
+ *  exhausted: «مملكة الواحة الثانية» is derived from the existing pool
+ *  name, never invented from a parallel naming system. */
+const SHADOW_NAME_ROUND_SUFFIXES_AR: readonly string[] = [
+  '',
+  ' الثانية',
+  ' الثالثة',
+  ' الرابعة',
+  ' الخامسة',
+  ' السادسة',
+  ' السابعة',
+  ' الثامنة',
+  ' التاسعة',
+  ' العاشرة',
+];
+
+/**
+ * Pick a shadow kingdom name that is DISTINCT by construction
+ * (owner law, 2026-12-05 23:28 — a shadow carried the player's own
+ * kingdom name «مملكة نور الشعب» in his embassy panel):
+ * - never a name in `used` (other kingdoms, alive or retired);
+ * - never a name in `excludedNames` (the player's own kingdom name);
+ * - never a duplicate of another shadow: when every base pool name is
+ *   taken, a distinct derived name (pool name + ordinal round) is
+ *   minted instead of the old fallback, which re-picked from the FULL
+ *   pool and so guaranteed a duplicate.
+ * Determinism: with a non-exhausted pool this consumes exactly one
+ * rng() call and picks from the same free list as before, so existing
+ * seeds keep their names bit-for-bit.
+ */
+export function pickKingdomName(
+  rng: () => number,
+  used: ReadonlySet<string>,
+  excludedNames: readonly string[] = []
+): string {
+  const blocked = new Set<string>([...used, ...excludedNames]);
+  for (const suffix of SHADOW_NAME_ROUND_SUFFIXES_AR) {
+    const free = SHADOW_KINGDOM_NAMES_AR.map((n) => n + suffix).filter(
+      (n) => !blocked.has(n)
+    );
+    if (free.length > 0) return free[Math.floor(rng() * free.length)];
+  }
+  // Unreachable in any real ring (cap 5, pool 12 × 10 rounds); the
+  // numbered derivation still honours the never-duplicate law.
+  for (let i = 2; ; i++) {
+    const candidate = `${SHADOW_KINGDOM_NAMES_AR[0]} ${i}`;
+    if (!blocked.has(candidate)) return candidate;
+  }
 }
 
 /** Pin the founders' bell attrs to a seeded stream.
@@ -138,7 +182,8 @@ export function createShadowRecord(
   personaId: PersonaId,
   pos: { wx: number; wy: number },
   usedNames: ReadonlySet<string>,
-  genesisMonth: number
+  genesisMonth: number,
+  excludedNames: readonly string[] = []
 ): ShadowKingdomRecord {
   const rng = createSeededRng(hashSeedString(`shadow-genesis:${worldSeed}:${index}`));
   const nowMs = SHADOW_TIME_BASE_MS + index * 30 * 3600 * 1000;
@@ -149,7 +194,7 @@ export function createShadowRecord(
     createFreshGameState(nowMs),
     `shadow-genesis-attrs:${worldSeed}:${index}`
   );
-  const nameAr = pickKingdomName(rng, usedNames);
+  const nameAr = pickKingdomName(rng, usedNames, excludedNames);
   const rulerName = MALE_NAMES[Math.floor(rng() * MALE_NAMES.length)];
   return {
     uid: shadowUid(index),
@@ -249,12 +294,23 @@ export function createEmptyShadowWorld(worldSeed: number): ShadowWorldState {
 /** Place the genesis ring of shadows by BFS around whatever already
  *  occupies the world (the player's origin cell in the real game).
  *  Occupancy is a set: a shadow NEVER lands on an occupied cell. */
-export function addGenesisShadows(world: ShadowWorldState): void {
+export function addGenesisShadows(
+  world: ShadowWorldState,
+  excludedNames: readonly string[] = []
+): void {
   const personas = assignPersonas(world.worldSeed, SHADOW_RING_AT_GENESIS);
-  const usedNames = new Set(world.kingdoms.map((k) => k.nameAr));
+  // Retired names join the used set here too (growShadowRing already
+  // did): DESIGN §1.6.5 — a retired kingdom's name is NEVER reused.
+  // Genesis used to omit them, so a re-genesis could reissue one.
+  const usedNames = new Set([
+    ...world.kingdoms.map((k) => k.nameAr),
+    ...world.retiredNames,
+  ]);
   for (let i = 0; i < SHADOW_RING_AT_GENESIS; i++) {
     const pos = pickSpawnCellBFS(occupiedCells(world));
-    const rec = createShadowRecord(world.worldSeed, i, personas[i], pos, usedNames, 0);
+    const rec = createShadowRecord(
+      world.worldSeed, i, personas[i], pos, usedNames, 0, excludedNames
+    );
     usedNames.add(rec.nameAr);
     world.kingdoms.push(rec);
     world.events.push({ kind: 'genesis', month: 0, uid: rec.uid });
@@ -263,9 +319,12 @@ export function addGenesisShadows(world: ShadowWorldState): void {
 
 /** Create a world with its genesis ring of shadows. With no player
  *  record, the first shadow takes the origin by the BFS rule itself. */
-export function createShadowWorld(worldSeed: number): ShadowWorldState {
+export function createShadowWorld(
+  worldSeed: number,
+  excludedNames: readonly string[] = []
+): ShadowWorldState {
   const world = createEmptyShadowWorld(worldSeed);
-  addGenesisShadows(world);
+  addGenesisShadows(world, excludedNames);
   return world;
 }
 

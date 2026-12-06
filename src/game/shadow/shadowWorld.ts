@@ -119,7 +119,8 @@ export function kingdomFingerprint(rec: ShadowKingdomRecord): string {
  *  exactly as it will place them beside a real player. */
 export function createWorldWithPlayer(
   worldSeed: number,
-  playerPersona: PersonaId = 'steward'
+  playerPersona: PersonaId = 'steward',
+  playerNameAr: string = 'مملكة اللاعب'
 ): ShadowWorldState {
   registerPersonaPolicies();
   const world = createEmptyShadowWorld(worldSeed);
@@ -132,7 +133,7 @@ export function createWorldWithPlayer(
     uid: PLAYER_UID,
     kind: 'player',
     status: 'active',
-    nameAr: 'مملكة اللاعب',
+    nameAr: playerNameAr,
     rulerName: 'الملك',
     pos: { wx: 0, wy: 0 },
     personaId: playerPersona,
@@ -156,7 +157,9 @@ export function createWorldWithPlayer(
   // placed by BFS around him — the identical rule that will place
   // shadows beside a real player, and never on his cell.
   world.kingdoms.push(player);
-  addGenesisShadows(world);
+  // The player's own kingdom name is an explicit exclusion, not just
+  // a set member: no shadow may ever twin it (owner law 2026-12-05).
+  addGenesisShadows(world, [playerNameAr]);
   return world;
 }
 
