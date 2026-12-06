@@ -1441,8 +1441,8 @@ Two kingdoms, twelve crises, none of them a drumbeat, and every one of them trac
 
 Four crises in a thousand years - fewer than the first two kingdoms, and all but one of them the great houses. Against
 this kingdom with no crises: 105,104 people against 111,726, standing 0.554 against 0.566, the great houses' loyalty
-0.622 against 0.743, and the townsmen 30.2% of the kingdom against 6.1%. The riots fall from 406 years to 428? No -
-they rise, 406 to 428, and flight falls from 344 to 332.
+0.622 against 0.743, and the townsmen 30.2% of the kingdom against 6.1%. Riots rise from 406 years to 428 and flight
+falls from 344 to 332, so this kingdom's trouble moved from people leaving the land to people rioting.
 
 Three kingdoms, three thousand years, sixteen crises:
 
