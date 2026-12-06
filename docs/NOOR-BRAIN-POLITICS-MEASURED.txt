@@ -1682,3 +1682,40 @@ loyalty sat at 0.41 to 0.44, just under the line, so every levy in that stretch 
 levy ever again coincided with a town that distrusted the crown: the last 745 years of that kingdom had no crisis at all.
 So the cluster is two things, both measured - a neighbour raiding every eight years, and a stretch where the towns sat just
 under the line - and not the bar, which was the first suspicion and was wrong.
+
+THE CONCESSION THAT REACHES THE CHARGE (ONE KINGDOM, FULL THOUSAND YEARS)
+
+The answer was rebuilt so that it reaches the number a town actually pays. It no longer halves the base rate - the base rate
+is what custom means to the people paying it, so halving it moved the target as well as the charge, and the towns read the
+result as a heavier hand. It is now a standing share of the king's own take, given up for good: the charge is base times the
+king's take, the crown gives up part of its own take, the towns pay less, the crown collects less, and it stays given up.
+Authored limits: a quarter of the take per answer, three quarters at most.
+
+Seed 7, a thousand years, the split in place, the levy route the only crisis route running, the crown answering every
+townsmen crisis with the concession:
+
+  year 112, a levy laid: the charge fell 0.060 to 0.045 and the towns' loyalty rose 0.427 to 0.507.
+  year 165, a levy laid: the charge fell 0.063 to 0.042 and the towns' loyalty rose 0.440 to 0.551.
+  and then nothing for the remaining 835 years.
+
+So the answer reaches them, and it settles them: the same first five hundred years that produced seven crises under the old
+level-reading route - six of them inside forty years - produced two, and the concession is what stopped the drum. Standing
+did not move at either crisis, which is honest: this is a concession about money, not about being believed.
+
+The kingdom at the thousandth year: 95,261 people, standing 0.701, the houses' satisfaction 0.982, townsmen 14.8% of the
+kingdom, one voice, the towns' own loyalty 0.764, and the charge still at half the base rate because the concession was
+never taken back. For comparison, the same kingdom with the old level-reading route: 4 crises, 88,783 people, standing
+0.599, satisfaction 0.550, towns 3.6%, factions.
+
+THE TREASURY DOES NOT BITE, WHICH IS THE FINDING AGAINST THE CONCESSION.
+
+A crown that can give away half its tax take and still grow rich has no reason not to concede every time, and a concession
+that costs nothing is not a trade. The treasury in this kingdom: 8,297 at year 700, 30,316 at year 900, a peak near 35,203,
+and 5,199 at the thousandth year after the crown spent. It never came near empty. The concession cost the crown revenue and
+the crown did not feel it, so the answer remains free at the scale this kingdom reaches - which is a result about the
+kingdom's revenue, not about the answer's design, and it is the thing to look at next rather than capping the concession
+harder.
+
+NOT YET MEASURED. The other six kingdoms with this route and this answer. The before-and-after across all seven. The one
+great-houses crisis in seed 8, at year 97 in a kingdom of 522 people, which sits right at the 500-person floor below which a
+kingdom is a village and deserves its own note.
