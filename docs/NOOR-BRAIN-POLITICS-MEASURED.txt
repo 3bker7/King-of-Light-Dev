@@ -402,3 +402,46 @@ without a single death being decided by the model.
 Still not enough to turn the powerful: their loyalty's lowest point in the run is 0.476, above the 0.45 line. War in
 this kingdom costs men and money, and it does not make magnates into rebels. That remains a job for a structural tax,
 which is measured and works.
+
+=== THE THOUSAND-YEAR TABLE, MEASURED TO THE END (seed 20261205, limits on, fallow worked at 0.015, ground limited) ===
+
+This replaces the earlier table that stopped at year 614. The run was carried to year 1000 in chunks from a saved
+snapshot; the snapshot is 45 MB and one year at 180,000 people costs about five seconds, of which the snapshot itself
+is 1.7 seconds, so the snapshot is now written every third year. Rows 1 to 1000, one row per year, no duplicated year
+(the resume trims any row past the saved year before it continues).
+
+Headline:
+  population   5 at year 1, peak 205,621 at year 593, low 83,772 at year 857, 106,278 at year 1000.
+  the kingdom does not collapse in a thousand years: the thinnest the ground gets is 0.839 of its starting fertility.
+  standing     0.325 to 0.787 over the thousand years; 0.606 at the end.
+  elite loyalty 0.421 to 1.000; 0.947 at the end.
+  channels over 1000 years: none 405, riot 298, voice 251, quiet 27, flight 19.
+
+By century (people at the start and end of the century, standing and elite loyalty range, hunger range, and the
+channel of each year counted):
+
+  1-100    5 -> 481        standing 0.33-0.70  elite 0.42-0.88  hunger 0.0-75.0%   none 50, riot 27, quiet 21, voice 2
+  101-200  486 -> 4,875    standing 0.48-0.76  elite 0.74-0.98  hunger 0.0-12.5%   none 56, riot 34, quiet 5, voice 5
+  201-300  4,920 -> 18,299 standing 0.70-0.76  elite 0.96-0.99  hunger 0.7-6.3%    none 89, voice 11
+  301-400  18,562 -> 48,712 standing 0.70-0.79 elite 0.96-1.00  hunger 0.7-6.8%    none 89, voice 11
+  401-500  49,526 -> 106,372 standing 0.74-0.78 elite 0.96-0.99 hunger 0.8-4.5%    none 98, voice 2
+  501-600  107,471 -> 196,882 standing 0.43-0.74 elite 0.82-0.96 hunger 1.7-7.9%  riot 78, none 21, quiet 1
+  601-700  195,212 -> 99,475 standing 0.50-0.71 elite 0.87-0.97 hunger 1.9-7.7%   voice 61, riot 39
+  701-800  98,978 -> 161,713 standing 0.51-0.67 elite 0.85-0.95 hunger 1.2-7.6%   riot 69, voice 17, flight 12, none 2
+  801-900  160,092 -> 100,037 standing 0.51-0.71 elite 0.88-0.97 hunger 1.3-6.6%  voice 66, riot 34
+  901-1000 100,855 -> 106,278 standing 0.57-0.66 elite 0.93-0.97 hunger 1.8-6.0%  voice 76, riot 17, flight 7
+
+What the table says, in plain terms:
+  1. The kingdom's first half is politically silent by its own success. From year 200 to 500 the crown's standing sits
+     between 0.70 and 0.79 and there is no riot, no flight and no unrest worth the name: 89 to 98 of every hundred
+     years are quiet. Growth itself is the peace.
+  2. The turn comes with size, not with a bad harvest. From year 501 the standing drops to 0.43 and 78 of that
+     century's years are riots, while the population is still climbing to its peak at 593. The kingdom is loudest
+     exactly when it is largest.
+  3. After the peak the kingdom loses more than half its people (205,621 to 83,772 by year 857) and never returns to
+     silence: the remaining four centuries are voice 61 and riot 39, riot 69, voice 66, voice 76. Once the crown has
+     been disbelieved at scale, the quiet centuries do not come back, even when the harvest does.
+  4. This is not the worn-out ground of the earlier collapse. Soil never falls below 0.839 and hunger stays between 1.2
+     and 7.9 per cent after year 200. The kingdom that survives a thousand years is still loud, and its loudness is
+     about who holds the ground (the largest tenth of households sit at 0.85 to 0.97 loyalty with the crown's standing
+     below 0.70), not about whether there is grain.
