@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { awaitMilestone } from './bootMilestone';
+import { installFirstTapFullscreen } from './firstTapFullscreen';
 import { getFirebaseServices, isOnlineWorldEnabled } from '../net/firebase';
 import {
   completeGoogleRedirectSignIn,
@@ -166,6 +167,12 @@ export function EntryExperience() {
 
   const markDone = (id: StepId) =>
     setDone((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
+
+  // Fullscreen on first tap anywhere (owner ruling 2026-12-06): the first
+  // pointer interaction requests fullscreen once; the trigger is one-shot
+  // and never re-arms after a manual exit (no-fight law — see
+  // firstTapFullscreen.ts). Installed once for the entry gate's lifetime.
+  useEffect(() => installFirstTapFullscreen(), []);
 
   // Boot milestones — each is genuinely awaited, none is simulated.
   // Every one goes through the SAME honest cap (fast-fix finding 4 /
