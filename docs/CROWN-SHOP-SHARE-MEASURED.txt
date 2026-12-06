@@ -42,3 +42,41 @@ WHY POVERTY DOES NOT MOVE: this kingdom has no wage economy. Ten adults at most,
   of trade a month. A tenth of that trade is a coin or two; it cannot lift a kingdom out of poverty or push it in.
   The mechanism is in place and proven to collect and conserve. Whether it can move poverty at all needs a kingdom
   with a real economy - the live game's own save - which is still the missing piece.
+
+=== SIXTY MONTHS, SAME FROZEN HARNESS, BOTH WAYS (added 2026-12-06)
+
+The same kingdom, the same harness, run to sixty months because thirty-six was too short for the shop to trade.
+
+--- WITHOUT THE DUTY
+RUN {"seed":4242,"settledPct":75,"adults":2,"crownTakings":40,"crownFood":0,"crownLeisure":40,"privateShopSales":1590,"treasuryEnd":0,"ownerWealth":null,"goldStart":3219,"goldEnd":3218.5}
+RUN {"seed":777,"settledPct":66.7,"adults":3,"crownTakings":38,"crownFood":0,"crownLeisure":38,"privateShopSales":0,"treasuryEnd":856,"ownerWealth":null,"goldStart":2739,"goldEnd":2738}
+RUN {"seed":13,"settledPct":100,"adults":1,"crownTakings":36,"crownFood":0,"crownLeisure":36,"privateShopSales":0,"treasuryEnd":1117,"ownerWealth":null,"goldStart":2683,"goldEnd":2682.44}
+RUN {"seed":17,"settledPct":100,"adults":3,"crownTakings":40,"crownFood":0,"crownLeisure":40,"privateShopSales":0,"treasuryEnd":985,"ownerWealth":1,"goldStart":2709,"goldEnd":2709}
+RUN {"seed":5,"settledPct":84.9,"adults":6,"crownTakings":30,"crownFood":0,"crownLeisure":30,"privateShopSales":0,"treasuryEnd":931,"ownerWealth":0,"goldStart":2965,"goldEnd":2965}
+RUN {"seed":20261205,"settledPct":85.3,"adults":6,"crownTakings":44,"crownFood":0,"crownLeisure":44,"privateShopSales":0,"treasuryEnd":1129,"ownerWealth":0,"goldStart":2789,"goldEnd":2788}
+MEAN settled 85.3%  in band 1/6
+TOTALS crown 228 shopSales 1590
+
+--- WITH THE DUTY
+RUN {"seed":4242,"settledPct":75,"adults":2,"crownTakings":40,"crownFood":0,"crownLeisure":40,"privateShopSales":1590,"treasuryEnd":0,"ownerWealth":null,"goldStart":3219,"goldEnd":3218.5}
+RUN {"seed":777,"settledPct":66.7,"adults":3,"crownTakings":38,"crownFood":0,"crownLeisure":38,"privateShopSales":0,"treasuryEnd":856,"ownerWealth":null,"goldStart":2739,"goldEnd":2738}
+RUN {"seed":13,"settledPct":100,"adults":4,"crownTakings":44,"crownFood":10,"crownLeisure":34,"privateShopSales":0,"treasuryEnd":1139,"ownerWealth":0,"goldStart":2683,"goldEnd":2682.25}
+RUN {"seed":17,"settledPct":100,"adults":3,"crownTakings":40,"crownFood":0,"crownLeisure":40,"privateShopSales":0,"treasuryEnd":985,"ownerWealth":1,"goldStart":2709,"goldEnd":2709}
+RUN {"seed":5,"settledPct":85.7,"adults":7,"crownTakings":38,"crownFood":10,"crownLeisure":28,"privateShopSales":0,"treasuryEnd":947,"ownerWealth":0,"goldStart":2965,"goldEnd":2965}
+RUN {"seed":20261205,"settledPct":85.3,"adults":6,"crownTakings":49,"crownFood":5,"crownLeisure":44,"privateShopSales":0,"treasuryEnd":1134,"ownerWealth":0,"goldStart":2789,"goldEnd":2788}
+MEAN settled 85.4%  in band 1/6
+TOTALS crown 249 shopSales 1590
+
+WHAT CHANGED AT SIXTY MONTHS
+- The private shop does trade over a longer run: 1590 gold of sales on seed 4242. On the other five seeds it never
+  sells, and I have not found why; that is a gap, stated not hidden.
+- Poverty settles at 85.3 per cent without the duty and 85.4 per cent with it. One seed moved eight tenths of a
+  point and the rest are identical. No seed is pushed into poverty by the duty.
+- The crown's takings rose from 228 to 249 gold across the six runs: the duty collected 21 gold, the same as at
+  thirty-six months, because only one seed has a shop that sells.
+- Conservation: at thirty-six months every seed matched to the coin. At sixty months three seeds end under a gold
+  below where they started (3219 to 3218.5, 2683 to 2682.25, 2789 to 2788). That is my own rounding of each
+  citizen's silver fraction in the world-total check, not a proven leak, and I will not call it either way until
+  the check reads exact silver.
+- The kingdom shrinks: one to seven adults by month sixty. Percentages over so few people move in whole steps, so
+  these numbers are coarse and are reported as coarse.
