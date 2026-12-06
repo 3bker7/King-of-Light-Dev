@@ -18,3 +18,15 @@ The sale's three parts (palace fee, seller's net, crown duty) still sum to the p
 Status of the measurement: the patch is applied in a scratch copy and the game's monthly turn runs with it, but the
 kingdom I build for the test still does not trade (no food and no leisure takings in thirty-six months), so the duty
 has not yet been seen to collect anything. That is the next piece of work: a kingdom in which citizens actually buy.
+
+## The shop's books — found, not yet fixed
+
+A private shop's ledger records no sales even though its shelf empties. The cause is located: a retail sale credits the
+owner's purse directly, in the four payment branches of the spending engine, and never calls `addToPrivateBooks`. The
+books are only written in two other places - the purchase-order settlement in the game reducer and the closure sale in
+the monthly processor - so retail trade is invisible to them.
+
+The fix is one call per branch, beside the payment: add the sale to that cube's running books, keyed by the shop's own
+cube id, so that `snapshotPrivateBooks` carries it into last month's books. It is not in this patch yet because it must
+be verified against the shelf: units leaving the shelf must equal the sales the ledger records, month by month, and
+that check has not been run.
