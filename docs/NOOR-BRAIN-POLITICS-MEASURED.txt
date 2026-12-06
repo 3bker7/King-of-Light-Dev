@@ -542,3 +542,35 @@ Mechanical note on the runs, so the numbers can be reproduced: the chunked resum
 snapshot once per log line while trimming years past the saved point, which made a resume cost minutes and looked like
 a hang. The saved year is now read once. After the fix a single piece of about a hundred seconds carried 58 to 84
 years, where before it managed four.
+
+=== A FOURTH SEED (11), AND WHAT FOUR SEEDS TOGETHER SAY ===
+
+  seed          peak people (year)      low after peak      final people   standing range   soil low   landless high (after year 1)
+  20261205      205,621 (593)           83,772 (857)        106,278        0.325-0.787      0.839      0.094
+  7             164,491 (855)           87,194 (931)        92,478         0.320-0.720      0.936      0.280
+  8             402,613 (690)           81,405 (782)        100,722        0.347-0.732      0.916      0.306
+  11            179,081 (978)           -                   161,746        0.301-0.707      0.924      0.293
+
+  channels over 1000 years    none   riot   voice   quiet   flight
+  20261205                    405    298    251     27      19
+  7                           24     413    316     3       244
+  8                           16     467    268     2       247
+  11                          48     331    464     3       154
+
+  neighbours, thousand years: seed 11 had 7 raid years, 68 tribute years, 0 trade years (actions 2,923 nothing,
+  70 tribute, 7 raid).
+
+  Seed 11 does not fall back the way the other three do: it peaks at 179,081 in year 978 and ends at 161,746, still
+  near its peak. Three of four seeds end between 92,000 and 106,000 after a fall of half or more; this one is still
+  high. So the "same end size in every seed" reading from the three-seed section is now wrong as stated, and is
+  corrected here: the model does not guarantee a fall to about a hundred thousand, it only makes a fall likely.
+
+  What four seeds do support:
+    - the loud kingdom: none of the four is quiet. Quiet years across a thousand: 405, 24, 16, 48. Three of four are
+      loud almost every year.
+    - the crown's standing never passes 0.787 in any seed and ends between 0.51 and 0.69 in all four.
+    - the ground is never worn out: lowest 0.839, 0.936, 0.916, 0.924.
+    - the mix of loud channels is path-dependent and can be led by any of the three: riots in seeds 7 and 8, the
+      townsmen speaking in seed 11 (464 years), and in seed 20261205 riots first with the townsmen close behind.
+    - neighbours almost never raid a kingdom that grows: 3, 0 and 7 raid years per thousand in the three seeds that
+      carried them.
