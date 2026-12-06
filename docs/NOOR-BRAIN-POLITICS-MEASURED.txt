@@ -784,6 +784,8 @@ What this prices, and what it exposes:
   17     236,801 (876)        87,182                  101,026        0.212-0.743      0.878      34 / 397 / 408 / 2 / 159
 
 Seven thousand-year runs now. Quiet years: 405, 24, 16, 48, 10, 37, 34. Six of seven are loud almost every
-year, and the one quiet run remains the first. The standing ceiling (never above 0.787), the unworn ground and the
-single-figure raid years hold at seven seeds. Final sizes range from 92,478 to 201,421, which keeps the earlier
+year, and the one quiet run remains the first. The standing ceiling (never above 0.787) and the unworn ground hold at
+seven seeds. The neighbours' raids are rare but not single-figure everywhere: seed 17 was raided in 12 of its thousand
+years (actions 2,838 nothing, 58 tribute, 15 raid, 89 trade), so the honest range across the five runs that carried the
+neighbours is 0 to 12 raid years per thousand, against tribute demands of 13 to 74. Final sizes range from 92,478 to 201,421, which keeps the earlier
 correction: the model makes a deep fall common and does not settle at a size.
