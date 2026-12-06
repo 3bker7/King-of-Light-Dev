@@ -32,3 +32,18 @@ WHAT IT SAYS
 THE DEFECT, STATED: a purchase tax is charged to whoever holds the coin at the counter, and in a kingdom with no
 wage economy that is the unemployed and the pensioner as readily as the earner. The direction Ahmed gave - a tax
 must fall on those who can pay it - is not what this mechanism does. Nothing is proposed or built yet.
+
+=== WHY THE PAYROLL LINE READS ZERO IN THE HARNESS (found 2026-12-06, not yet fixed)
+
+The third side - the crown employing and paying on time - cannot be measured yet, and the reasons are now known.
+
+1. No crown workplace is ever staffed in a kingdom of eight people. Crown staffing fills workplaces in a fixed
+   priority order, and the founding buildings take the whole population before any new one is reached. I placed a
+   wheat farm, which sits near the top of that order, and it was still never staffed: due nought, paid nought,
+   workers nought, every month.
+2. Even with a crew seated, this harness would pay nothing, because the default salary system is daily and the
+   daily wages are paid by the day-by-day rollover, which the monthly harness never runs. Switching the system to
+   monthly is a legal player choice and would settle at each month boundary - that is the switch to use.
+
+So the third side needs two changes to the harness, both of them honest ones: a kingdom large enough that a crown
+workplace is staffed, and the monthly salary system chosen the way a player may choose it. Neither is done.
