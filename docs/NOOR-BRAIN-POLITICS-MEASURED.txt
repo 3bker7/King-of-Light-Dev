@@ -1409,3 +1409,25 @@ against 12.1%. Riots 493 years against 477, flight 313 against 348, the townsmen
 answered left this kingdom larger in its towns, better believed, with its great houses more loyal - and its peak
 population 189,245 at year 851, against the plain run's 164,491 at year 855 - a peak a seventh larger, reached in the
 same generation.
+
+=== THE SAME TWO ROUTES ON A SECOND KINGDOM (SEED 20261205) ===
+
+  year 234  magnates   loyalty 0.581 -> 0.881
+  year 374  magnates   loyalty 0.635 -> 0.935
+  year 443  magnates   loyalty 0.534 -> 0.834
+  year 615  townsmen
+  year 655  magnates   loyalty 0.601 -> 0.901
+  year 852  magnates   loyalty 0.592 -> 0.892
+
+Six crises again, the same pace as the first kingdom, but a different mix: five of the great houses to one townsmen,
+where seed 7 gave three and three. Which route a kingdom meets most is its own history - this crown raised favourites
+more often and its towns were never as strong.
+
+The outcome is mixed, and worth keeping as it is rather than smoothing: against this kingdom with no crises, the
+thousand years end with 99,732 people against 106,278 and the townsmen 19.4% of the kingdom against 33.7% - the crises
+cost this kingdom people and towns - but its standing is higher, 0.523 against 0.485, and its great houses' loyalty
+0.620 against 0.536. So on seed 7 six answered crises left the kingdom bigger and better believed; on seed 20261205 they
+left it smaller and better believed. Answering a crisis buys the crown belief and costs it people, and which way the
+scales tip depends on the kingdom.
+
+Two kingdoms, twelve crises, none of them a drumbeat, and every one of them traceable to a decision the crown took.
