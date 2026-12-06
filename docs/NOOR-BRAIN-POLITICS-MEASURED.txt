@@ -488,3 +488,54 @@ What this means, said plainly:
 
 Still open: seed 7 is at year 610 of 1000; the neighbour counts over the full thousand years are written only when a run
 finishes, so the thousand-year neighbour line is still the 200-year one.
+
+=== THREE SEEDS TO YEAR 1000 (the corrected reading) ===
+
+Same world, same soil, same rules, same code; only the seed differs. All three runs reach year 1000 with 1,000 rows,
+no gaps and no duplicated year. Seeds 7 and 8 also carry the neighbours, who watch the kingdom each year without
+touching it, so these tables stay comparable with seed 20261205.
+
+  seed          peak people (year)      low after peak      final people   standing range   soil low
+  20261205      205,621 (593)           83,772 (857)        106,278        0.325-0.787      0.839
+  7             164,491 (855)           87,194 (931)        92,478         0.320-0.720      0.936
+  8             402,613 (690)           81,405 (782)        100,722        0.347-0.732      0.916
+
+  channels over 1000 years    none   riot   voice   quiet   flight
+  seed 20261205               405    298    251     27      19
+  seed 7                      24     413    316     3       244
+  seed 8                      16     467    268     2       247
+
+  landless share, highest reached: 0.094 (20261205), 0.400 (7), 0.400 (8).
+
+What three seeds settle, and what they do not:
+  1. SETTLED: the loud kingdom is the rule, not the exception. Two of three seeds have almost no quiet years at all
+     (24 and 16 of a thousand), and the third's quiet middle is the outlier. A claim that the kingdom's first half is
+     silent must not be made again without naming its seed.
+  2. SETTLED: every seed ends up in the same place in size, whatever its peak - 92,000 to 106,000 people at year 1000
+     after peaks between 165,000 and 403,000. The overshoot and the fall are the model's, not a seed's luck.
+  3. SETTLED: the ground is never worn out in any seed (lowest 0.839, 0.936, 0.916), and the crown's standing never
+     gets above 0.79 in any of them. A thousand years of growth does not buy the crown belief.
+  4. SETTLED: riots are the dominant channel in two of three seeds (413 and 467 years), while the first seed's most
+     common loud year is the townsmen speaking (251). Both are the same model; the mix is path-dependent.
+  5. NOT SETTLED, and flagged rather than explained: the landless share stops at exactly 0.400 in both seeds 7 and 8
+     and never goes past it. Two seeds landing on the same four-decimal number is the shape of a cap in the code, not
+     of a natural limit. If there is a clamp, it is absorbing a cause, which this project does not allow. It has to be
+     checked in the currents code before any conclusion is drawn from the flight numbers. This is a question, not a
+     finding.
+
+The neighbours over a thousand years (they watch, they do not touch):
+  seed 7: 3 years with a raid, 74 with a tribute demand, 0 with grain offered for sale. Actions: 2,921 nothing, 76
+          tribute, 3 raid.
+  seed 8: 0 years with a raid, 13 with a tribute demand, 135 with grain offered for sale. Actions: 1,051 nothing, 13
+          tribute, 403 trade. The action counts are below three per year because the neighbours do not read a kingdom
+          of fewer than five hundred people, which covers the first century and a half of both runs.
+  the 200-year fixed-world measurement from earlier (13 raid years, 33 tribute years, 29 trade years) stays as it was.
+
+  What the thousand-year neighbour line says: a kingdom that grows large is demanded from but almost never raided -
+  three raids in a thousand years in one seed, none in the other. Raiding is what neighbours do to a small or a
+  disbelieved crown, and neither of these kingdoms stays either for long.
+
+Mechanical note on the runs, so the numbers can be reproduced: the chunked resume used to re-read the whole 30 to 45 MB
+snapshot once per log line while trimming years past the saved point, which made a resume cost minutes and looked like
+a hang. The saved year is now read once. After the fix a single piece of about a hundred seconds carried 58 to 84
+years, where before it managed four.
