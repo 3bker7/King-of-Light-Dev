@@ -2155,28 +2155,106 @@ export class PeopleAgentsManager {
     let chosen: AnchorPoint = anchor;
     if (this.streetGrid) {
       const baseAngle = deterministicUnit(agent.id * 197 + 31) * Math.PI * 2;
-      for (let k = 0; k < 12; k++) {
-        const ang = baseAngle + (k * Math.PI) / 6;
-        const cx = anchor.x + Math.cos(ang) * radius;
-        const cz = anchor.z + Math.sin(ang) * radius;
-        if (isPointOverWater(cx, cz, this.seaCoords)) continue;
-        if (isCorridorPinchPoint(this.streetGrid, cx, cz)) continue;
-        if (
-          !isSegmentClear(this.streetGrid, anchor.x, anchor.z, cx, cz, cubeId)
-        ) {
-          continue;
+      // Bunching fix (owner, 2026-12-06): the single ring at the
+      // caller's radius fits only ~4 citizens once the pinch / water /
+      // footprint filters and the claim separation have spoken
+      // (measured at a genesis doorstep: citizens 5 and 6 of 6 fell
+      // back) — and the old fallback was the SHARED ANCHOR itself, so
+      // every overflow citizen stacked on one identical point (the
+      // owner's motionless knot between two houses). The search now
+      // widens ring by ring; the first ring is tried exactly as
+      // before, so every citizen who used to win a slot keeps it.
+      const radii = [radius, radius + 0.65, radius + 1.3, radius + 2.05, radius + 2.9];
+      let bestEffort: AnchorPoint | null = null;
+      let bestEffortClearance = -1;
+      let found = false;
+      for (const r of radii) {
+        if (found) break;
+        for (let k = 0; k < 12; k++) {
+          const ang = baseAngle + (k * Math.PI) / 6;
+          const cx = anchor.x + Math.cos(ang) * r;
+          const cz = anchor.z + Math.sin(ang) * r;
+          if (isPointOverWater(cx, cz, this.seaCoords)) continue;
+          if (isCorridorPinchPoint(this.streetGrid, cx, cz)) continue;
+          if (
+            !isSegmentClear(this.streetGrid, anchor.x, anchor.z, cx, cz, cubeId)
+          ) {
+            continue;
+          }
+          const clearance = this.dwellNearestOccupantDistance(agent, key, cx, cz);
+          if (clearance >= minSeparation) {
+            chosen = { x: cx, z: cz };
+            found = true;
+            break;
+          }
+          if (clearance > bestEffortClearance) {
+            bestEffortClearance = clearance;
+            bestEffort = { x: cx, z: cz };
+          }
         }
+      }
+      if (!found) {
+        // No fully-separated lawful slot exists. The shared anchor is
+        // a lawful last resort ONLY when it is not itself a corridor
+        // pinch (a passage is for passing — nobody stands in it) and
+        // nobody already holds or occupies it. Otherwise take the
+        // lawful candidate with the most clearance from every other
+        // citizen: spacing degrades gracefully, an exact stack never
+        // forms.
+        const anchorClearance = this.dwellNearestOccupantDistance(
+          agent,
+          key,
+          anchor.x,
+          anchor.z
+        );
+        const anchorIsPinch = isCorridorPinchPoint(
+          this.streetGrid,
+          anchor.x,
+          anchor.z
+        );
         if (
-          this.dwellSlotClaimed(agent, key, cx, cz, minSeparation)
+          bestEffort &&
+          (anchorIsPinch || bestEffortClearance > anchorClearance)
         ) {
-          continue;
+          chosen = bestEffort;
         }
-        chosen = { x: cx, z: cz };
-        break;
       }
     }
     agent.dwellPoints.set(key, chosen);
     return chosen;
+  }
+
+  /**
+   * Bunching fix: distance from a candidate dwell point to the
+   * nearest other citizen who holds a claim at this anchor or is
+   * standing near the candidate. A claim counts even while its
+   * holder is indoors or invisible — his point is still his when he
+   * steps back out (the old visibility skip let two citizens book
+   * the same slot, one of them unseen inside his house).
+   */
+  private dwellNearestOccupantDistance(
+    agent: LivingAgent,
+    key: string,
+    cx: number,
+    cz: number
+  ): number {
+    let nearest = Infinity;
+    for (const other of this.agents) {
+      if (other === agent) continue;
+      const od = other.dwellPoints.get(key);
+      if (od) {
+        const d = Math.hypot(od.x - cx, od.z - cz);
+        if (d < nearest) nearest = d;
+      }
+      if (other.group.visible && !other.insideBuilding) {
+        const otherWalking = other.waypointIdx < other.waypoints.length;
+        if (!otherWalking) {
+          const d = Math.hypot(other.x - cx, other.z - cz);
+          if (d < nearest) nearest = d;
+        }
+      }
+    }
+    return nearest;
   }
 
   /**
@@ -2192,20 +2270,12 @@ export class PeopleAgentsManager {
     cz: number,
     minSeparation: number
   ): boolean {
-    for (const other of this.agents) {
-      if (other === agent || !other.group.visible || other.insideBuilding) {
-        continue;
-      }
-      const od = other.dwellPoints.get(key);
-      if (od && Math.hypot(od.x - cx, od.z - cz) < minSeparation) {
-        return true;
-      }
-      const otherWalking = other.waypointIdx < other.waypoints.length;
-      if (!otherWalking && Math.hypot(other.x - cx, other.z - cz) < minSeparation) {
-        return true;
-      }
-    }
-    return false;
+    // Bunching fix: claims are honoured even while the holder is
+    // indoors/invisible (see dwellNearestOccupantDistance) — the old
+    // visibility skip let an unseen holder's slot be re-booked.
+    return (
+      this.dwellNearestOccupantDistance(agent, key, cx, cz) < minSeparation
+    );
   }
 
   /** A child's own play point at his family's doorstep. */
@@ -2444,8 +2514,19 @@ export class PeopleAgentsManager {
           : agent.role === 'police'
             ? this.palaceSpot.doorstep
             : agent.homeSpot.doorstep);
-      agent.x = exitDoorstep.x;
-      agent.z = exitDoorstep.z;
+      // Bunching fix (owner, 2026-12-06): a citizen stepping out of
+      // his OWN home emerges onto his own doorstep dwell point, not
+      // the shared doorstep anchor his whole household exits through
+      // — otherwise a family leaving home one after another re-forms
+      // the knot on the anchor before anyone walks away.
+      const homeDoor = agent.homeSpot.doorstep;
+      const exitPoint =
+        Math.hypot(exitDoorstep.x - homeDoor.x, exitDoorstep.z - homeDoor.z) <
+        0.01
+          ? this.doorstepDwellPoint(agent)
+          : exitDoorstep;
+      agent.x = exitPoint.x;
+      agent.z = exitPoint.z;
       const y = this.getLandHeight(agent.x, agent.z);
       agent.group.position.set(agent.x, y, agent.z);
       agent.group.scale.setScalar(1);
@@ -4058,6 +4139,32 @@ export class PeopleAgentsManager {
       this.agents.length = 0;
       for (let i = 0; i < nextAgents.length; i++) {
         this.agents.push(nextAgents[i]);
+      }
+      // Bunching fix (owner, 2026-12-06): citizens spawn standing ON
+      // their home doorstep anchor — the whole household on one
+      // identical point (in genesis both founding households share
+      // one house cube, so up to ten citizens held the same logical
+      // position, and separation's visual fan-out could not open the
+      // stack at a hemmed-in doorstep: the owner's knot). A citizen
+      // who stands at home now stands at HIS OWN doorstep dwell
+      // point. This runs on every roster rebuild — including the
+      // first sync of an EXISTING kingdom — so old saves are fixed
+      // by behaviour, never by moving a building.
+      for (const a of this.agents) {
+        if (a.state !== 'AT_HOME' || !a.group.visible || a.insideBuilding) {
+          continue;
+        }
+        if (a.waypoints.length > 0 && a.waypointIdx < a.waypoints.length) {
+          continue;
+        }
+        const door = a.homeSpot.doorstep;
+        if (Math.hypot(a.x - door.x, a.z - door.z) > 0.35) continue;
+        const p = this.doorstepDwellPoint(a);
+        if (Math.hypot(p.x - door.x, p.z - door.z) > 0.01) {
+          a.x = p.x;
+          a.z = p.z;
+          a.group.position.set(a.x, this.getLandHeight(a.x, a.z), a.z);
+        }
       }
     } else {
       // Even when roster signature is unchanged, ensure schedule phases stay aligned with latest clock
