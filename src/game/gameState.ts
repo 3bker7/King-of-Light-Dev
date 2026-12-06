@@ -228,7 +228,7 @@ import {
 import {
   advanceProductionTick,
   BULK_BUY_MAX_CUBES,
-  canPlaceThemeOnCube,
+  canPlaceThemeOnCubeChecked,
   checkMaterialCosts,
   getCubePurchasePrice,
   isAdjacentToOwned,
@@ -2849,12 +2849,23 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         };
       }
 
-      const check = canPlaceThemeOnCube(cube, action.themeId, state.level);
+      // Free-space law (owner, 2026-12-05): the placement must leave
+      // a two-abreast corridor around its footprint and keep every
+      // doorstep/entrance lawful — refused with the reason named,
+      // never silently moved (canPlaceThemeOnCubeChecked).
+      const check = canPlaceThemeOnCubeChecked(
+        state.cubes,
+        cube,
+        action.themeId,
+        state.level
+      );
       if (!check.valid || check.targetSlot === null) {
         const msg =
           check.reason === 'rocky_required'
             ? STRINGS.toasts.rockyRequired
-            : STRINGS.toasts.invalidPlacement;
+            : check.reason === 'free_space'
+              ? 'لا يمكن البناء هنا — اترك مساحة فراغ للمشي بعرض شخصين بجانب بعض'
+              : STRINGS.toasts.invalidPlacement;
         return {
           ...state,
           toasts: appendToasts(state.toasts, [createToast(msg, 'warning')]),

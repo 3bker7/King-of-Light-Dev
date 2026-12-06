@@ -24,6 +24,7 @@ import { skillLevelFor } from './skills';
 import { addCitizenMemory } from './personality';
 import { founderDefers, recordRoyalAct } from './royalMemory';
 import { findPalaceCube, getCubePurchasePrice } from './production';
+import { validateFreeSpaceForCandidate } from '../world3d/freeSpace';
 import type {
   BusinessSignalKind,
   BusinessSignalSource,
@@ -210,6 +211,23 @@ export function processPrivateConstruction(input: {
 
     const themeId: ThemeId = cube.privateIntendedTheme ?? 'shop';
     const def = THEMES[themeId];
+    // Free-space law (owner, 2026-12-05): a citizen's build may not
+    // kill a two-abreast corridor or pinch a doorstep either. The
+    // guard runs BEFORE any gold moves: a blocked plot retries (and
+    // reverts at the retry cap, like an unaffordable one) instead of
+    // paying for a building that can never stand lawfully.
+    if (!validateFreeSpaceForCandidate(nextCubes, cube, themeId, 0).ok) {
+      const retries = (cube.privateBuildRetries ?? 0) + 1;
+      if (retries >= PRIVATE_BUILD_MAX_RETRIES) {
+        cube.privateOwnerId = null;
+        cube.privateIntendedTheme = null;
+        cube.privateBuildRetries = 0;
+        revertedCount += 1;
+      } else {
+        cube.privateBuildRetries = retries;
+      }
+      continue;
+    }
     // B22: the citizen's own build is charged its derived cost too —
     // the king's price and the citizen's price are one law.
     const goldCost = derivedBuildCost(themeId, input.prices);
@@ -579,7 +597,9 @@ export function runMonthlyLandRequests(input: {
         }
         return a.id - b.id;
       });
-      const targetCube = sortedTargets[0];
+      const targetCube = sortedTargets.find(
+        (t) => validateFreeSpaceForCandidate(input.cubes, t, theme, 0).ok
+      );
       if (!targetCube) continue;
 
       const price =
@@ -755,7 +775,12 @@ export function resolveLandRequest(input: {
     !cube.isRocky &&
     (!palace || cube.id !== palace.id) &&
     (input.campCubeId == null || cube.id !== input.campCubeId) &&
-    !capReached;
+    !capReached &&
+    // Free-space law (owner, 2026-12-05): re-validated at approval,
+    // like the R13 spacing rule — the king may have built next door
+    // since the request was filed. A lapse here is silent, exactly
+    // like every other Hardening-3 invalidation above.
+    validateFreeSpaceForCandidate(input.cubes, cube, req.businessThemeId, 0).ok;
 
   if (!isValid || !citizen || !cube) {
     // Request lapses silently

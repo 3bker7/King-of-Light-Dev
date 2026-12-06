@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { THEMES } from '../game/constants';
 import {
-  canPlaceThemeOnCube,
+  canPlaceThemeOnCubeChecked,
   getCubePurchasePrice,
   isPurchasableNeutralCube,
   makeSlotKey,
@@ -2638,7 +2638,14 @@ export class WorldEngine {
     }
 
     if (state.activeBuildTheme) {
-      const check = canPlaceThemeOnCube(cube, state.activeBuildTheme, state.level);
+      // Free-space law: the ghost is red when the corridor rule
+      // refuses the spot, not only when the cube is occupied.
+      const check = canPlaceThemeOnCubeChecked(
+        state.cubes,
+        cube,
+        state.activeBuildTheme,
+        state.level
+      );
       const def = THEMES[state.activeBuildTheme];
       const targetSlot: SlotIndex = check.targetSlot ?? 0;
       const pos =

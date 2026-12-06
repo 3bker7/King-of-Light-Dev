@@ -181,6 +181,7 @@ import type {
   ThemeId,
   TradedResourceKey,
 } from './types';
+import { validateFreeSpaceForCandidate } from '../world3d/freeSpace';
 
 // Anti-cheat (Mega-audit Tier 3): every serialized save carries an
 // HMAC integrity stamp (saveIntegrity.ts) verified before any load
@@ -370,10 +371,20 @@ function migrateSaveToV2(raw: PersistedSaveData): PersistedSaveData {
         .filter((c) => c.themeId === null && c.secondThemeId === null)
         .sort((a, b) => distSq(a) - distSq(b));
 
+      // Free-space law (owner, 2026-12-05): prefer the nearest empty
+      // owned cube where the restored palace keeps a two-abreast
+      // corridor. Fallback is the old choice (a palace-less save is
+      // worse than a tight palace — this path repairs corrupt saves,
+      // it does not govern a player's choice).
+      const lawfulEmpty = emptyOwned.filter((c) =>
+        validateFreeSpaceForCandidate(cubes, c, 'palace', 0).ok
+      );
       const target =
-        emptyOwned.length > 0
-          ? emptyOwned[0]
-          : [...owned].sort((a, b) => distSq(a) - distSq(b))[0];
+        lawfulEmpty.length > 0
+          ? lawfulEmpty[0]
+          : emptyOwned.length > 0
+            ? emptyOwned[0]
+            : [...owned].sort((a, b) => distSq(a) - distSq(b))[0];
 
       // Refund any themes at full gold cost if we had to occupy the centroid cell
       if (target.themeId && THEMES[target.themeId]) {

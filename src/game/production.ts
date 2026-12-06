@@ -31,6 +31,10 @@ import type {
   TradedResourceKey,
   Warehouse,
 } from './types';
+import {
+  validateFreeSpaceForCandidate,
+  type FreeSpaceViolation,
+} from '../world3d/freeSpace';
 
 export function makeSlotKey(cubeId: number, slot: SlotIndex): string {
   return `${cubeId}:${slot}`;
@@ -356,6 +360,47 @@ export function canPlaceThemeOnCube(
     return { valid: true, targetSlot: 1 };
   }
   return { valid: false, targetSlot: null, reason: 'invalid' };
+}
+
+export type FreeSpacePlacementReason = 'free_space';
+
+/**
+ * Placement check WITH the free-space law (owner, 2026-12-05):
+ * the classic slot/occupancy check above, plus the corridor validator
+ * in freeSpace.ts — the trial building must leave a two-abreast
+ * corridor to every neighbour and keep every doorstep/entrance lawful.
+ * The plain canPlaceThemeOnCube stays untouched for callers that only
+ * need occupancy (ghost preview geometry, eligibility scans); every
+ * placement that actually WRITES a building goes through this one.
+ */
+export function canPlaceThemeOnCubeChecked(
+  cubes: Cube[],
+  cube: Cube,
+  themeId: ThemeId,
+  level: 1 | 2
+): {
+  valid: boolean;
+  targetSlot: SlotIndex | null;
+  reason?: 'rocky_required' | 'invalid' | FreeSpacePlacementReason;
+  freeSpaceViolations?: FreeSpaceViolation[];
+} {
+  const base = canPlaceThemeOnCube(cube, themeId, level);
+  if (!base.valid || base.targetSlot === null) return base;
+  const freeSpace = validateFreeSpaceForCandidate(
+    cubes,
+    cube,
+    themeId,
+    base.targetSlot
+  );
+  if (!freeSpace.ok) {
+    return {
+      valid: false,
+      targetSlot: null,
+      reason: 'free_space',
+      freeSpaceViolations: freeSpace.violations,
+    };
+  }
+  return base;
 }
 
 interface WorkerCandidate {

@@ -871,13 +871,24 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
 //     logical point (the doorstep anchor) and re-roll the same
 //     doorstep play all day — 3 children sat on the identical point
 //     for ~2,400s while separation jittered their rendered bodies
-//     around it; and the duplex house cell's centre is a physical
+//     around it; and the duplex house cell's centre was a physical
 //     pinch (~0.3 units between the two half-house footprints) that
-//     street paths routed straight through.
+//     street paths routed straight through. The free-space layout
+//     fix (2026-12-05 22:38) repaired the layout itself: the slot
+//     offset is now 2.44, the two houses stand 2.10 apart, and the
+//     pinch is gone — D2/D3 pin the repaired layout, and the pinch
+//     classification + routing-ban pins moved to
+//     tests/free-space-layout-test.ts (synthetic pocket).
 //     D1 pins the dwell fix (per-citizen doorstep offsets + bounded
 //     doorstep bouts), D2/D3 pin the corridor rule (a gap narrower
 //     than two citizens abreast — MIN_CORRIDOR_FREE_WIDTH — is not
 //     a passage for routing, and nobody dwells inside one).
+//     Free-space layout (owner, 2026-12-05 22:38): the genesis
+//     duplex no longer HAS a pinch — the half-slot offset (2.44)
+//     spreads the two founding houses to a 2.13-unit seam, so D3
+//     now pins the REPAIRED genesis (zero pinch cells, lawful centre
+//     span) and the pinch-classification + routing-ban pins live in
+//     tests/free-space-layout-test.ts on a synthetic pocket grid.
 // ===========================================================================
 {
   // ---- D3. Corridor classification on the genesis grid ----------
@@ -887,8 +898,8 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
   const pinchAt = (id: number) =>
     (grid as unknown as { pinchCells?: Uint8Array }).pinchCells?.[id] ?? 0;
   check(
-    'D3 corridor: the duplex house cell (two half houses, ~0.3-unit slit) is a pinch cell',
-    pinchAt(131) === 1,
+    'D3 corridor: the duplex house cell has NO pinch after the free-space layout repair (was 1)',
+    pinchAt(131) === 0,
     `pinch131=${pinchAt(131)}`
   );
   const streetNeighbour = s.cubes.find(
@@ -907,23 +918,24 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
   const spans = (x: number, z: number) =>
     freeSpansAt ? freeSpansAt(grid, x, z) : { x: 0, z: 0, max: 0 };
   check(
-    'D3 corridor: centre-span at the duplex centre is below the two-abreast passing distance, at the doorstep it is lawful',
-    spans(55, 45).max < CITIZEN_PASSING_CENTRE_DISTANCE &&
-      spans(52.9, 49.4).max >= CITIZEN_PASSING_CENTRE_DISTANCE &&
+    'D3 corridor: centre-span at the old duplex centre is lawful now, at both new doorsteps it is lawful',
+    spans(55, 45).max >= CITIZEN_PASSING_CENTRE_DISTANCE &&
+      spans(52.31, 49.99).max >= CITIZEN_PASSING_CENTRE_DISTANCE &&
+      spans(57.69, 45.11).max >= CITIZEN_PASSING_CENTRE_DISTANCE &&
       MIN_CORRIDOR_FREE_WIDTH === 2.0,
-    `centre=${JSON.stringify(spans(55, 45))} door=${JSON.stringify(spans(52.9, 49.4))}`
+    `centre=${JSON.stringify(spans(55, 45))} door0=${JSON.stringify(spans(52.31, 49.99))} door1=${JSON.stringify(spans(57.69, 45.11))}`
   );
 
   // ---- D2. Corridor routing: door-to-door across the duplex cell --
-  const doorA = { x: 57.1, z: 45.6 }; // slot-1 doorstep of cube 131
-  const doorB = { x: 52.9, z: 49.4 }; // slot-0 doorstep of cube 131
+  const doorA = { x: 57.69, z: 45.11 }; // slot-1 doorstep of cube 131
+  const doorB = { x: 52.31, z: 49.99 }; // slot-0 doorstep of cube 131
   const legacy = computeStreetPath(grid, doorA.x, doorA.z, doorB, {
     destCubeId: 131,
     destThemeId: 'house',
   });
   check(
-    'D2 corridor: legacy routing (game-logic callers, no opt-in) still threads the duplex centre — opt-in isolation',
-    legacy.waypoints.some((w) => Math.hypot(w.x - 55, w.z - 45) < 0.6),
+    'D2 corridor: legacy routing (game-logic callers, no opt-in) still reaches door-to-door',
+    legacy.reachable,
     `wps=${legacy.waypoints.map((w) => `${w.x},${w.z}`).join(' ')}`
   );
   const routed = computeStreetPath(grid, doorA.x, doorA.z, doorB, {
@@ -932,9 +944,11 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
     respectCorridors: true,
   });
   check(
-    'D2 corridor: with corridors respected, the same trip is reachable and never enters the pinch',
+    'D2 corridor: with corridors respected, the same trip is reachable and every waypoint is a lawful standing point',
     routed.reachable &&
-      routed.waypoints.every((w) => Math.hypot(w.x - 55, w.z - 45) >= 1.0),
+      routed.waypoints.every(
+        (w) => freeSpansAt(grid, w.x, w.z).max >= CITIZEN_PASSING_CENTRE_DISTANCE
+      ),
     `reachable=${routed.reachable} wps=${routed.waypoints.map((w) => `${w.x},${w.z}`).join(' ')}`
   );
 }
