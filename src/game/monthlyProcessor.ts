@@ -1979,6 +1979,7 @@ export function runMonthlyProcessor(
     cubes,
     citizens,
     population,
+    totalMonths: nextTotalMonths,
   });
   const campResult = syncArrivalCamp(
     citizens,

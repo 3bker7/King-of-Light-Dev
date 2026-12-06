@@ -170,12 +170,12 @@ export function ProvincePanel({
             state.cubes,
             state.citizens
           );
+          // FIX 1 (complaints bundle): no invented 100% — a province
+          // with no citizens shows "—", not a fake full house.
           const housedPct =
             housedShare.total > 0
               ? Math.round(housedShare.ratio * 100)
-              : prov.houseCount > 0
-                ? 100
-                : 0;
+              : null;
           const dotClass = PROVINCE_DOT_CLASS[prov.color] ?? 'bg-[#14524A]';
 
           return (
@@ -233,15 +233,24 @@ export function ProvincePanel({
                   <div className="flex items-center gap-1">
                     <span className="text-[10px] text-[#6F5C43]">السكن</span>
                     <span className="tabular-nums-latin font-bold text-[#14524A]">
-                      {housedPct}%
+                      {housedPct === null ? '—' : `${housedPct}%`}
                     </span>
                   </div>
                   <div className="flex items-center gap-1">
                     <Briefcase className="w-3 h-3 text-[#6F5C43] shrink-0" />
                     <span className="tabular-nums-latin font-bold">
-                      {prov.staffedWorkplaces}
+                      {prov.employedCitizens}
                     </span>
-                    <span className="text-[10px] text-[#6F5C43]">عمل</span>
+                    <span className="text-[10px] text-[#6F5C43]">
+                      موظفون · {prov.vacantSeats} شاغر
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Tent className="w-3 h-3 text-[#8E2A1F] shrink-0" />
+                    <span className="tabular-nums-latin font-bold">
+                      {prov.homelessCount}
+                    </span>
+                    <span className="text-[10px] text-[#6F5C43]">بلا سكن</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <span className="text-[10px] text-[#6F5C43]">خاص</span>
@@ -250,6 +259,16 @@ export function ProvincePanel({
                     </span>
                   </div>
                 </div>
+
+                {prov.waitingHouseholds > 0 && (
+                  <div className="flex items-center gap-1 text-[11px] font-bold text-[#8E2A1F]">
+                    <Tent className="w-3 h-3 shrink-0" />
+                    <span>
+                      أسر منتظرة للسكن: {prov.waitingHouseholds}، منها{' '}
+                      {state.camp?.residentIds.length ?? 0} في المخيم
+                    </span>
+                  </div>
+                )}
               </button>
             </li>
           );

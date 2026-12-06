@@ -548,8 +548,48 @@ export interface ConversationBookEntry {
   month: number;
   otherName: string;
   topicAr: string;
+  // FIX 3 (complaints bundle): the record's real topic kind, and whether
+  // the complaint it carries is resolved against the book OWNER's live
+  // state right now. Display-only — the stored conversationLog is
+  // never rewritten.
+  topic: ConversationTopicKind;
+  resolved: boolean;
   lines: Array<{ speakerName: string; textAr: string }>;
   affinityDelta: number;
+}
+
+/**
+ * FIX 3: is this complaint resolved for the book's owner, here and now?
+ * - work / vacancy_job: resolved once the owner is employed.
+ * - vacancy_home: resolved once the owner is housed.
+ * - need (the model generator's open topic): the lines name the need in
+ *   words — work words (عمل/شغل/وظيف) and/or home words (سكن/بيت/مسكن);
+ *   every named condition must hold now. A 'need' entry naming neither
+ *   is not a checkable complaint and never badges.
+ * - prices / health / king / memory / prior / smalltalk: not conditional
+ *   complaints — never badged.
+ */
+function isComplaintResolved(
+  topic: ConversationTopicKind,
+  owner: Citizen,
+  lines: Array<{ speakerName: string; textAr: string }>
+): boolean {
+  const employed = owner.jobCubeId !== null || owner.employerId != null;
+  const housed = owner.homeCubeId !== null;
+  if (topic === 'work' || topic === 'vacancy_job') return employed;
+  if (topic === 'vacancy_home') return housed;
+  if (topic === 'need') {
+    const text = lines.map((l) => l.textAr).join(' ');
+    const namesWork =
+      text.includes('شغل') || text.includes('عمل') || text.includes('وظيف');
+    const namesHome =
+      text.includes('سكن') || text.includes('بيت') || text.includes('مسكن');
+    if (!namesWork && !namesHome) return false;
+    if (namesWork && namesHome) return employed && housed;
+    if (namesWork) return employed;
+    return housed;
+  }
+  return false;
 }
 
 /** CitizenCard open book: this citizen's conversations, newest first. */
@@ -569,15 +609,18 @@ export function formatConversationBook(
         ? record.participantIds[1]
         : record.participantIds[0];
     const other = byId.get(otherId);
+    const recordLines = record.lines.map((line) => ({
+      speakerName: byId.get(line.speakerId)?.name ?? 'مواطن',
+      textAr: line.textAr,
+    }));
     entries.push({
       id: record.id,
       month: record.month,
       otherName: other ? other.name : 'مواطن غادر المملكة',
       topicAr: STRINGS.conversations.topicLabels[record.topic] ?? record.topic,
-      lines: record.lines.map((line) => ({
-        speakerName: byId.get(line.speakerId)?.name ?? 'مواطن',
-        textAr: line.textAr,
-      })),
+      topic: record.topic,
+      resolved: isComplaintResolved(record.topic, citizen, recordLines),
+      lines: recordLines,
       affinityDelta: record.affinityDelta,
     });
   }

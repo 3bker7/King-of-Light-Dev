@@ -81,6 +81,8 @@ function fixtureMap(seed: number): { cubes: Cube[]; provinces: Province[] } {
       cubeIds: ids, landCubeIds: ids.slice(0, 7), seaCubeIds: [],
       houseCount: 40, population: 50, staffedWorkplaces: 5,
       privatePlots: 0, color: '#888',
+      homelessCount: 0, waitingHouseholds: 0, employedCitizens: 0,
+      vacantSeats: 0,
     });
   }
   return { cubes, provinces };

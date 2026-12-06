@@ -86,6 +86,7 @@ import { runDailySolvencyPass } from './insolvency';
 import { createSeededRng, hashSeedString } from './rng';
 import { reseedGoldLedgerCounter, transferGold } from './goldLedger';
 import { runMonthlyProcessor } from './monthlyProcessor';
+import { runDailyLaborMatching } from './dailyMatching';
 import {
   migrateMinimumWageGold,
   sanitizeSalarySystemOnHydrate,
@@ -895,6 +896,7 @@ export function simulateOfflineProgress(
     cubes: nextCubes,
     citizens: nextCitizens,
     population: nextPopulation,
+    totalMonths: nextTotalMonths,
   });
   const savedEmbassyCubeIds = new Set<number>(
     Array.isArray(saved.embassyPlots)
@@ -1325,6 +1327,7 @@ export function simulateOfflineProgress(
             cubes: nextCubes,
             citizens: nextCitizens,
             population: nextPopulation,
+            totalMonths: nextTotalMonths,
           });
           const joinedProv = findProvinceForCube(currentProvinces, c.id);
           const provTitle = formatProvinceTitle(
@@ -1443,6 +1446,23 @@ export function simulateOfflineProgress(
         nextMarketStory = appendMarketStory(nextMarketStory, solvency.story);
       }
     }
+
+    // Complaints FIX 5: the offline day runs the same daily matching
+    // as the live path, so an offline month behaves like a live one —
+    // a bakery built while the king is away still gets its baker
+    // within a day, and a 14th birthday files its CV on the day.
+    // Payroll/wages stay monthly (the monthly processor below).
+    const dailyMatch = runDailyLaborMatching({
+      citizens: nextCitizens,
+      cubes: nextCubes,
+      population: nextPopulation,
+      totalMonths: nextTotalMonths,
+      privateAds: nextPrivateAds,
+      minimumWageGold: nextMinimumWageGold,
+      wagePressure: nextWagePressure.factors,
+    });
+    nextCitizens = dailyMatch.citizens;
+    nextPrivateAds = dailyMatch.privateAds;
   }
 
   // Clamp offline population before running monthly processor so all offices see final population
@@ -1773,6 +1793,7 @@ export function simulateOfflineProgress(
     cubes: nextCubes,
     citizens: nextCitizens,
     population: nextPopulation,
+    totalMonths: nextTotalMonths,
   });
   const finalCampSync = syncArrivalCamp(
     nextCitizens,

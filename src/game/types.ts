@@ -1778,6 +1778,20 @@ export interface Province {
   staffedWorkplaces: number;
   privatePlots: number;
   color: string;
+  // Complaints bundle (2026-12-05, FIX 1): registry-truth counts.
+  // population counts EVERY registry citizen (the homeless are
+  // attributed to the palace province, where the arrival camp sits);
+  // homelessCount = citizens with homeCubeId === null in this province
+  // (non-zero only for the palace province); waitingHouseholds =
+  // distinct households in the housing queue (palace province only);
+  // employedCitizens = citizens with a job, attributed to their work
+  // cube's province; vacantSeats = real empty crew seats on
+  // worker-needing staffed slots. staffedWorkplaces stays for
+  // compatibility but is no longer displayed as "work".
+  homelessCount: number;
+  waitingHouseholds: number;
+  employedCitizens: number;
+  vacantSeats: number;
 }
 
 export type ProvinceEventKind =

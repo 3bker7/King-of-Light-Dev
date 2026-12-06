@@ -217,7 +217,13 @@ function initializeGame(): {
   if (!saved) {
     // S7: first launch is a real new game — roll the genesis endowment.
     const freshNow = Date.now();
-    const fresh = createFreshGameState(freshNow, freshNow);
+    // Complaints FIX 4: the learning flag is ON for live kingdoms — the
+    // chain-5 adoption (ADOPT-WITH-CONDITIONS, S1–S12) approved the
+    // model as the live conversation layer, and both live fresh-kingdom
+    // paths used to drop the flag (absent = OFF), so the approved model
+    // never reached the player. Saved kingdoms keep their stored flag;
+    // shadow/test geneses stay OFF deliberately (untouched).
+    const fresh = createFreshGameState(freshNow, freshNow, undefined, true);
     return {
       // Mega-audit Tier 3 anti-cheat: a hand-edited save was rejected
       // and quarantined by the loader — the fresh kingdom carries the
@@ -714,7 +720,9 @@ export default function App() {
           saveGameToStorage(hydrated);
         } else {
           const freshNow = Date.now();
-          const fresh = createFreshGameState(freshNow, freshNow);
+          // Complaints FIX 4: same as the first-launch path — a cloud
+          // account with no kingdom starts with the learning flag ON.
+          const fresh = createFreshGameState(freshNow, freshNow, undefined, true);
           workingState = fresh;
           lastSyncedMonthRef.current = fresh.totalMonths;
           dispatch({

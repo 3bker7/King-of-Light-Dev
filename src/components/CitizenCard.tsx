@@ -961,8 +961,13 @@ export function CitizenCard({
                       <span className="font-extrabold text-[#5B4A8A]">
                         {record.topicAr} — مع {record.otherName}
                       </span>
-                      <span className="text-[#6F5C43] shrink-0">
-                        شهر {record.month}
+                      <span className="flex items-center gap-1.5 shrink-0">
+                        {record.resolved && (
+                          <span className="rounded-full bg-[#E9F3E4] border border-[#C6DFBC] text-[#285E33] px-1.5 py-0.5 text-[10px] font-extrabold">
+                            ✅ تم حلها
+                          </span>
+                        )}
+                        <span className="text-[#6F5C43]">شهر {record.month}</span>
                       </span>
                     </div>
                     {record.lines.map((line, i) => (

@@ -255,48 +255,70 @@ export function runPrivateLaborMatching(input: {
 
   let filledCount = 0;
 
-  // Fill open ads in deterministic cubeId/id order
+  // R11 (owner ruling 2026-12-05, staffing distribution law): SPREAD
+  // first — one hire per workplace per round across the ad groups (each
+  // group's ads share one cube), so an empty private plot is served
+  // before a staffed one gets a second hand. Same candidate rule per
+  // ad as before (best score, never the owner or his spouse, never a
+  // poach); only the order across workplaces changes.
+  const adsByCube: PrivateAd[][] = [];
+  const groupByCube = new Map<number, PrivateAd[]>();
   for (const ad of nextAds) {
-    if (ad.filledBy !== null) continue;
-    const owner = citizenById.get(ad.ownerId);
-    if (!owner) continue;
-
-    let bestCandidate: Citizen | null = null;
-    let bestScore = -Infinity;
-
-    for (const c of nextCitizens) {
-      // Only unemployed citizens with active CVs (no poaching from crown or other private jobs)
-      if (c.jobCubeId !== null) continue;
-      if (!c.cvFiled || ageYears(c, currentMonth) < 14) continue;
-      // Hardening 4: Owner cannot employ himself or his spouse
-      if (
-        c.id === ad.ownerId ||
-        c.spouseId === ad.ownerId ||
-        owner.spouseId === c.id
-      ) {
-        continue;
-      }
-
-      const score = scoreCitizenForTheme(c, ad.themeId, currentMonth);
-      if (
-        bestCandidate === null ||
-        score > bestScore ||
-        (score === bestScore && c.id < bestCandidate.id)
-      ) {
-        bestCandidate = c;
-        bestScore = score;
-      }
+    let group = groupByCube.get(ad.cubeId);
+    if (!group) {
+      group = [];
+      groupByCube.set(ad.cubeId, group);
+      adsByCube.push(group);
     }
+    group.push(ad);
+  }
+  let hiredThisRound = true;
+  while (hiredThisRound) {
+    hiredThisRound = false;
+    for (const group of adsByCube) {
+      const ad = group.find((a) => a.filledBy === null);
+      if (!ad) continue;
+      const owner = citizenById.get(ad.ownerId);
+      if (!owner) continue;
 
-    if (bestCandidate) {
-      bestCandidate.jobCubeId = ad.cubeId;
-      bestCandidate.jobSlot = 0;
-      bestCandidate.jobThemeId = ad.themeId;
-      bestCandidate.employerId = ad.ownerId;
-      bestCandidate.jobSinceMonth = currentMonth;
-      bestCandidate.cvFiledMonth = null;
-      ad.filledBy = bestCandidate.id;
-      filledCount += 1;
+      let bestCandidate: Citizen | null = null;
+      let bestScore = -Infinity;
+
+      for (const c of nextCitizens) {
+        // Only unemployed citizens with active CVs (no poaching from crown or other private jobs)
+        if (c.jobCubeId !== null) continue;
+        if (!c.cvFiled || ageYears(c, currentMonth) < 14) continue;
+        // Hardening 4: Owner cannot employ himself or his spouse
+        if (
+          c.id === ad.ownerId ||
+          c.spouseId === ad.ownerId ||
+          owner.spouseId === c.id
+        ) {
+          continue;
+        }
+
+        const score = scoreCitizenForTheme(c, ad.themeId, currentMonth);
+        if (
+          bestCandidate === null ||
+          score > bestScore ||
+          (score === bestScore && c.id < bestCandidate.id)
+        ) {
+          bestCandidate = c;
+          bestScore = score;
+        }
+      }
+
+      if (bestCandidate) {
+        bestCandidate.jobCubeId = ad.cubeId;
+        bestCandidate.jobSlot = 0;
+        bestCandidate.jobThemeId = ad.themeId;
+        bestCandidate.employerId = ad.ownerId;
+        bestCandidate.jobSinceMonth = currentMonth;
+        bestCandidate.cvFiledMonth = null;
+        ad.filledBy = bestCandidate.id;
+        filledCount += 1;
+        hiredThisRound = true;
+      }
     }
   }
 

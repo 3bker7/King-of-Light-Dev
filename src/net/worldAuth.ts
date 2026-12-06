@@ -28,7 +28,14 @@ export function buildWorldKingdomPayload(
   uid: string,
   state: Pick<
     GameState,
-    'cubes' | 'citizens' | 'population' | 'reputation' | 'gold' | 'kingdomNameAr' | 'rulerName'
+    | 'cubes'
+    | 'citizens'
+    | 'population'
+    | 'reputation'
+    | 'gold'
+    | 'kingdomNameAr'
+    | 'rulerName'
+    | 'totalMonths'
   >,
   pos: WorldPos,
   now: number,
@@ -38,6 +45,7 @@ export function buildWorldKingdomPayload(
     cubes: state.cubes,
     citizens: state.citizens,
     population: state.population,
+    totalMonths: state.totalMonths,
   }).length;
 
   const nameAr = sanitizeDisplayText(

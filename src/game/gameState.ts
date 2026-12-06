@@ -138,6 +138,7 @@ import {
   transferGold,
 } from './goldLedger';
 import { runMonthlyProcessor } from './monthlyProcessor';
+import { runDailyLaborMatching } from './dailyMatching';
 import {
   creditLevel2Grant,
   ensureLevel2Grant,
@@ -404,6 +405,10 @@ function provincesEqual(a: Province[], b: Province[]): boolean {
       pa.population !== pb.population ||
       pa.staffedWorkplaces !== pb.staffedWorkplaces ||
       pa.privatePlots !== pb.privatePlots ||
+      pa.homelessCount !== pb.homelessCount ||
+      pa.waitingHouseholds !== pb.waitingHouseholds ||
+      pa.employedCitizens !== pb.employedCitizens ||
+      pa.vacantSeats !== pb.vacantSeats ||
       !numArraysEqual(pa.cubeIds, pb.cubeIds) ||
       !numArraysEqual(pa.landCubeIds, pb.landCubeIds) ||
       !numArraysEqual(pa.seaCubeIds, pb.seaCubeIds)
@@ -1297,6 +1302,7 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     cubes: finalCubes,
     citizens: hydratedCamp.citizens,
     population: safePop,
+    totalMonths,
   });
   const hydratedProvinceEvents = sanitizeProvinceEventsOnHydrate(
     saved.provinceEvents,
@@ -2306,6 +2312,24 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           nextPoliceRecords = emig.policeRecords;
         }
 
+        // Complaints FIX 5: event-driven daily matching — a workplace
+        // built, a worker arrived, a job lost, or a 14th birthday
+        // during the day is matched TODAY, not at month-end. Same
+        // rules as the monthly processor; payroll/wages stay monthly.
+        // Runs whether or not the reconcile above fired: the normal
+        // day has citizens.length === population.
+        const dailyMatch = runDailyLaborMatching({
+          citizens: nextCitizens,
+          cubes: nextCubes,
+          population: nextPopulation,
+          totalMonths: nextTotalMonths,
+          privateAds: nextPrivateAds,
+          minimumWageGold: state.minimumWageGold,
+          wagePressure: state.wagePressure.factors,
+        });
+        nextCitizens = dailyMatch.citizens;
+        nextPrivateAds = dailyMatch.privateAds;
+
         // Board repair V1 (mint rule): citizens who left at this
         // rollover settle their held silver fractions back into the
         // treasury purse — value moved, never destroyed.
@@ -2810,6 +2834,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         cubes: nextCubes,
         citizens: nextCitizens,
         population: nextPopulation,
+        totalMonths: nextTotalMonths,
       });
       if (
         !provincesEqual(nextProvinces, recomputedProvinces) ||
@@ -3354,7 +3379,12 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       }
 
       const nextCubes = applied.state.cubes.map((c) =>
-        c.id === action.cubeId ? { ...c, owner: 'player' as const } : c
+        c.id === action.cubeId
+          ? {
+              ...c,
+              owner: 'player' as const,
+            }
+          : c
       );
 
       const fundingNote = describeFundingSourcesAr(plan, applied.marginRate);
