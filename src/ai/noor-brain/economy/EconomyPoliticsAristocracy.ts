@@ -58,6 +58,13 @@ export interface AristocracyTerms {
 export type AristocracyCause = keyof AristocracyTerms;
 
 const clamp = (v: number, lo = -1, hi = 1): number => Math.min(hi, Math.max(lo, v));
+/**
+ * A term that is clamped sits at its floor the moment it passes it, and then it always wins the grievance tally: with
+ * the first version, "privileges" was the recorded cause of every crisis in a thousand years because a tax at 1.4 times
+ * the base pinned it at -1. A curve instead of a clamp keeps a term near its floor without ever lying flat, so terms
+ * stay comparable and the tally can tell them apart.
+ */
+const soft = (v: number): number => Math.tanh(v);
 
 /** Years of the crown's ordinary spending held in the treasury that counts as fully solvent. */
 export const SOLVENT_YEARS = 0.05;
@@ -69,12 +76,12 @@ export function aristocracyTerms(i: AristocracyInputs): AristocracyTerms {
     // a house that has been broken, or lives through disorder, cannot feel its property safe
     security: clamp(1 - Math.min(1, i.confiscations) - Math.min(1, i.riotsRemembered)),
     // custom is the base rate; anything above it is the crown taking what was not its to take
-    privileges: clamp(-taxOverBase * 2),
+    privileges: soft(-taxOverBase * 2),
     // governing through favourites is the same thing as not consulting the established houses
-    influence: clamp(-i.favouritism * 2),
+    influence: soft(-i.favouritism * 2),
     // war levies and taxes above custom are demands on the houses' own people and money
-    obligations: clamp(-(i.warCost * 2 + Math.max(0, taxOverBase) * 2)),
-    payment: clamp(Number.isFinite(i.treasury) && i.adults > 0 ? i.treasury / (i.adults * SOLVENT_YEARS) - 1 : 0),
+    obligations: soft(-(i.warCost * 2 + Math.max(0, taxOverBase) * 2)),
+    payment: soft(Number.isFinite(i.treasury) && i.adults > 0 ? i.treasury / (i.adults * SOLVENT_YEARS) - 1 : 0),
   };
 }
 
