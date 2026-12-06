@@ -1,0 +1,68 @@
+/**
+ * Duty remainder across a save — proof, run as separate processes.
+ *
+ * The crown's market duty accrues in silver and pays out whole gold. This
+ * script sells a fixed series of 2-gold seller shares (each owing 20 silver)
+ * and adds up the coins the crown receives. A tenth of a 2-gold share is
+ * 0.2 gold, so five sales make one coin and any save taken between them used
+ * to drop the fraction.
+ *
+ *   node --import tsx sandbox-tests/duty-remainder-proof.ts uninterrupted
+ *   node --import tsx sandbox-tests/duty-remainder-proof.ts part1
+ *   node --import tsx sandbox-tests/duty-remainder-proof.ts part2          (after part1)
+ *   node --import tsx sandbox-tests/duty-remainder-proof.ts part2-before   (pre-fix save)
+ */
+import fs from 'node:fs';
+import { createFreshGameState } from '../src/game/gameState';
+import { serializeGameState, simulateOfflineProgress } from '../src/game/save';
+import {
+  crownDutyOf,
+  dutyRemainderSilver,
+  exportDutyRemainders,
+  importDutyRemainders,
+} from '../src/game/crownMarketDuty';
+
+const NOW = 1_700_000_000_000;
+const KEY = 'proof-store';
+const SHARE = 2; // gold, the seller's share of one sale
+const SALES_BEFORE_SAVE = 7;
+const SALES_AFTER_SAVE = 3;
+const SAVE_PATH = '/tmp/duty-save.json';
+const mode = process.argv[2];
+
+function sell(n: number): number {
+  let gold = 0;
+  for (let i = 0; i < n; i++) gold += crownDutyOf(SHARE, KEY);
+  return gold;
+}
+
+if (mode === 'uninterrupted') {
+  const gold = sell(SALES_BEFORE_SAVE + SALES_AFTER_SAVE);
+  console.log(JSON.stringify({ mode, sales: SALES_BEFORE_SAVE + SALES_AFTER_SAVE, gold, remainderSilver: dutyRemainderSilver(KEY) }));
+} else if (mode === 'part1') {
+  const state = createFreshGameState(NOW, 4242, () => 0.5);
+  const gold = sell(SALES_BEFORE_SAVE);
+  const saved: any = serializeGameState(state as any, NOW);
+  const inSave = saved.marketDutySilver?.[KEY] ?? null;
+  fs.writeFileSync(SAVE_PATH, JSON.stringify(saved));
+  fs.writeFileSync(SAVE_PATH + '.gold', String(gold));
+  console.log(JSON.stringify({ mode, sales: SALES_BEFORE_SAVE, gold, remainderSilver: dutyRemainderSilver(KEY), inSave }));
+} else if (mode === 'part2' || mode === 'part2-before') {
+  const saved: any = JSON.parse(fs.readFileSync(SAVE_PATH, 'utf8'));
+  const preFix = mode === 'part2-before';
+  if (preFix) delete saved.marketDutySilver; // what a save written before the fix looked like
+  // A fresh process, holding no memory of the accrual, loads the save.
+  importDutyRemainders({});
+  const loaded = simulateOfflineProgress(saved, NOW + 60_000);
+  const afterLoad = dutyRemainderSilver(KEY);
+  const goldAfter = sell(SALES_AFTER_SAVE);
+  const goldBefore = Number(fs.readFileSync(SAVE_PATH + '.gold', 'utf8'));
+  console.log(JSON.stringify({
+    mode, sales: SALES_BEFORE_SAVE + SALES_AFTER_SAVE,
+    goldBefore, goldAfter, totalGold: goldBefore + goldAfter,
+    remainderAfterLoad: afterLoad,
+    restoredField: (loaded.restored as any).marketDutySilver?.[KEY] ?? null,
+  }));
+} else {
+  console.log('modes: uninterrupted | part1 | part2 | part2-before');
+}

@@ -1,0 +1,345 @@
+// Noor Al-Shaab — the honest poverty counter, six seeds, N months.
+// Run: npx tsx sandbox-tests/chain5-poverty-honest.ts [months] [seed,seed,...]
+//
+// WHAT THIS MEASURES, and why each piece is the game's own number:
+//  - WHO: every adult citizen (18+), the same adult test the brain adapter uses.
+//  - MONEY IN HAND: his gold plus his held silver fraction (Citizen.wealth,
+//    Citizen.wageSilver). A crown wage that was never paid appears here as
+//    nothing, so the "wages paid only" rule is applied where it is exact,
+//    by construction, not by a convention in the counter.
+//  - A MONTH OF LIVING: the game's own living-cost index, computeFoodUnitCost
+//    (spending.ts) — about 2 gold a person a month at index 100.
+//  - THE LINE: the game's own poverty line, povertyLine (kingdomAdvisory.ts):
+//    the larger of one month of living and 60% of the kingdom's median
+//    monthly income, the at-risk-of-poverty convention.
+//  - MEDIAN INCOME: the median over adults of money that actually ARRIVED in
+//    his purse during the month (purse value after minus before, floored at
+//    zero). That is money in hand, not money promised; it is net of what he
+//    spent inside the month, which is stated as a limit, not hidden.
+//
+// The month path is the project's own gate harness path (chain5-soak-driver):
+// a seeded genesis, one monthly processor per month, the result threaded back
+// exactly as the live reducer does. No player acts; the kingdom is whatever
+// its own mechanisms make of it.
+//
+// Nothing is tuned. Every number printed is what the run produced, including
+// a village too small to carry a percentage.
+import { createFreshGameState } from '../src/game/gameState';
+import { settleDailyWageDay } from '../src/game/wageSettlement';
+import { MONTH_DAYS } from '../src/game/constants';
+import { runMonthlyProcessor } from '../src/game/monthlyProcessor';
+import { computeFoodUnitCost } from '../src/game/spending';
+import { povertyLine } from '../src/game/kingdomAdvisory';
+import { makeSlotKey } from '../src/game/production';
+import { ageYears } from '../src/game/citizens';
+
+import type { GameState } from '../src/game/types';
+
+const NOW = 1_700_000_000_000;
+const ADULT_YEARS = 18;
+
+function lcg(seed: number): () => number {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+function fnv(str: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16).padStart(8, '0');
+}
+
+/** Purse value in silver: gold x 100 + held silver fraction. */
+/** Every coin in the world, in gold: treasury + palace + every citizen's purse. */
+const worldGold = (s: GameState): number =>
+  Math.round((Math.max(0, s.gold) + Math.max(0, s.palaceOfPeople?.gold ?? 0) + s.citizens.reduce((a, c) => a + purseSilver(c) / 100, 0)) * 100) / 100;
+
+const purseSilver = (c: { wealth: number; wageSilver?: number }): number =>
+  Math.max(0, Math.round(c.wealth * 100)) + Math.max(0, Math.min(99, Math.round(c.wageSilver ?? 0)));
+
+const median = (xs: number[]): number => {
+  if (xs.length === 0) return 0;
+  const s = [...xs].sort((a, b) => a - b);
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+};
+
+function advanceMonth(state: GameState, m: number, rng: () => number): GameState {
+  const mp = runMonthlyProcessor({
+    cubes: state.cubes,
+    warehouse: state.warehouse,
+    prices: state.prices,
+    inflationIndex: state.inflationIndex,
+    population: state.population,
+    gold: state.gold,
+    arrears: state.arrears,
+    citizenWealth: state.citizenWealth,
+    citizens: state.citizens,
+    nextCitizenId: state.nextCitizenId,
+    totalMonths: state.totalMonths,
+    officeFaxes: state.officeFaxes,
+    policeRecords: state.policeRecords,
+    monthlyBusinessTax: state.monthlyBusinessTax,
+    landRequests: state.landRequests,
+    privateAds: state.privateAds,
+    lastSpentMonth: state.lastSpentMonth,
+    palaceOfPeople: state.palaceOfPeople,
+    bankTrust: state.bankTrust,
+    bankLoans: state.bankLoans,
+    peoplesBank: state.peoplesBank,
+    constructionIstisna: state.constructionIstisna,
+    salarySystem: state.salarySystem,
+    treasurySilver: state.treasurySilver,
+    dailyBought: state.dailyBought as Record<string, number>,
+    dailySold: state.dailySold as Record<string, number>,
+    lastBankNetWorthWarnMonth: state.lastBankNetWorthWarnMonth,
+    taxPolicy: state.taxPolicy,
+    decrees: state.decrees,
+    advisorBriefing: state.advisorBriefing,
+    provinces: state.provinces,
+    camp: state.camp,
+    provinceEvents: state.provinceEvents,
+    hungerFlag: state.hungerFlag,
+    isOffline: false,
+    eternalRecord: state.eternalRecord,
+    lastDeathMonth: state.lastDeathMonth,
+    estates: state.estates,
+    cemetery: state.cemetery,
+    inheritanceTrusts: state.inheritanceTrusts,
+    inheritanceTrustsSilver: state.inheritanceTrustsSilver,
+    assetShares: state.assetShares,
+    shareOffers: state.shareOffers,
+    decisionLog: state.decisionLog,
+    citizenLearningEnabled: state.citizenLearningEnabled,
+    cultureVector: state.cultureVector,
+    cultureLedger: state.cultureLedger,
+    mizanSnapshots: state.mizanSnapshots,
+    wagePressure: state.wagePressure,
+    health: state.health,
+    chains: state.chains,
+    populationLedger: state.populationLedger,
+    day: m * 30 + 1,
+    now: NOW + m * 3_600_000,
+    rng,
+  });
+  state = {
+    ...state,
+    totalMonths: mp.totalMonths,
+    population: mp.population,
+    cubes: mp.cubes,
+    warehouse: mp.warehouse,
+    gold: mp.gold,
+    arrears: mp.arrears,
+    citizenWealth: mp.citizenWealth,
+    citizens: mp.citizens,
+    nextCitizenId: mp.nextCitizenId,
+    officeFaxes: mp.officeFaxes,
+    policeRecords: mp.policeRecords,
+    lastMonthStats: mp.lastMonthStats,
+    monthlyBusinessTax: mp.monthlyBusinessTax,
+    landRequests: mp.landRequests,
+    privateAds: mp.privateAds,
+    lastSpentMonth: mp.lastSpentMonth,
+    palaceOfPeople: mp.palaceOfPeople,
+    bankTrust: mp.bankTrust,
+    bankLoans: mp.bankLoans,
+    peoplesBank: mp.peoplesBank,
+    constructionIstisna: mp.constructionIstisna,
+    salarySystem: mp.salarySystem,
+    treasurySilver: mp.treasurySilver,
+    advisorBriefing: mp.advisorBriefing,
+    decrees: mp.decrees,
+    provinces: mp.provinces,
+    camp: mp.camp,
+    provinceEvents: mp.provinceEvents,
+    eternalRecord: mp.eternalRecord,
+    lastDeathMonth: mp.lastDeathMonth,
+    estates: mp.estates,
+    cemetery: mp.cemetery,
+    inheritanceTrusts: mp.inheritanceTrusts,
+    inheritanceTrustsSilver: mp.inheritanceTrustsSilver,
+    assetShares: mp.assetShares,
+    shareOffers: mp.shareOffers,
+    decisionLog: mp.decisionLog,
+    cultureVector: mp.cultureVector,
+    cultureLedger: mp.cultureLedger,
+    mizanSnapshots: mp.mizanSnapshots,
+    wagePressure: mp.wagePressure,
+    health: mp.health,
+    chains: mp.chains,
+    populationLedger: mp.populationLedger,
+    lastPayroll: mp.lastPayroll,
+  };
+  return state;
+}
+
+
+// ---------------------------------------------------- a kingdom that trades
+//
+// MY CONSTRUCTION, NOT A PLAYER'S: the harness buys no land and answers no
+// prompt. It places one privately owned food shop and one crown cafe on empty
+// ground, stocks their shelves from nothing, seats three adults in them and
+// gives five households money to spend. Everything after that is the game's
+// own monthly turn. The point is not that this kingdom is realistic; it is
+// that trade exists, so a duty on trade can be seen to collect or not.
+
+function stockStore(): any {
+  return {
+    wheat: 0, flour: 0, bread: 0, cotton: 0, flax: 0, cloth: 0,
+    clothes: 0, hide: 0, leather: 0, shoes: 0, tools: 0, meal: 0,
+    drink: 0, fish: 0, crops: 0, fruit: 0, lamb: 0, beef: 0,
+  };
+}
+
+function buildTradingKingdom(state: GameState): { privateShop: number | null; crownCafe: number | null } {
+  const empty = state.cubes.filter(
+    (c) => c.owner === 'player' && c.themeId === null && c.secondThemeId === null
+  );
+  const adults = state.citizens.filter((c) => ageYears(c, state) >= ADULT_YEARS);
+  if (empty.length < 2 || adults.length < 2) return { privateShop: null, crownCafe: null };
+  const shopCube = empty[0];
+  const cafeCube = empty[1];
+  shopCube.themeId = 'shop';
+  shopCube.builtAt = 1;
+  cafeCube.themeId = 'cafe';
+  cafeCube.builtAt = 1;
+
+  const owner = adults[0];
+  shopCube.privateOwnerId = owner.id;
+
+  const shopKey = makeSlotKey(shopCube.id, 0);
+  const cafeKey = makeSlotKey(cafeCube.id, 0);
+  const chains: any = state.chains as any;
+  chains.stores = { ...(chains.stores ?? {}) };
+  chains.stores[shopKey] = { ...stockStore(), crops: 60, fish: 60, fruit: 60, lamb: 60, beef: 60 };
+  chains.stores[cafeKey] = { ...stockStore(), meal: 60, drink: 60 };
+
+  // Seat two adults: one in the private shop, one in the crown cafe.
+  const worker = adults[1];
+  worker.jobCubeId = shopCube.id;
+  worker.jobSlot = 0;
+  worker.jobThemeId = 'shop';
+  worker.employerId = owner.id;
+  const worker2 = adults[2] ?? adults[1];
+  worker2.jobCubeId = cafeCube.id;
+  worker2.jobSlot = 0;
+  worker2.jobThemeId = 'cafe';
+  worker2.employerId = null;
+
+  for (const c of adults) c.wealth = Math.max(c.wealth, 40);
+
+  return {
+    privateShop: shopKey ? shopCube.id : null,
+    crownCafe: cafeCube.id,
+  };
+}
+
+
+const argMonths = Math.max(1, Math.trunc(Number(process.argv[2] ?? 36)) || 36);
+const dailyWages = process.argv[3] === 'daily';
+const seedArg = (process.argv[3] === 'wages' || process.argv[3] === 'daily') ? process.argv[4] : process.argv[3];
+const seeds = (seedArg ?? '4242,777,13,17,5,20261205')
+  .split(',')
+  .map((x) => Math.trunc(Number(x)))
+  .filter((x) => Number.isFinite(x) && x > 0);
+
+const results: any[] = [];
+for (const seed of seeds) {
+  let state: GameState = createFreshGameState(NOW, seed, lcg(seed * 7 + 1));
+  const rng = lcg(seed);
+  // The third side: the crown pays monthly at each boundary, a legal player
+  // choice, instead of the daily rollover this monthly harness never runs.
+  if (process.argv[3] === 'wages') {
+    state = { ...state, salarySystem: { ...state.salarySystem, mode: 'monthly' as any } };
+  }
+  const built = buildTradingKingdom(state);
+  const goldAtStart = worldGold(state);
+  let shopSales = 0;
+  let crownFood = 0;
+  let crownLeisure = 0;
+  const shares: number[] = [];
+  for (let m = 1; m <= argMonths; m++) {
+    const before = new Map<number, number>();
+    for (const c of state.citizens) before.set(c.id, purseSilver(c));
+    // THE DEFAULT PATH: the crown pays its wages day by day, through the
+    // game's own settlement engine, before the month's books close.
+    if (dailyWages) {
+      for (let d = 1; d <= MONTH_DAYS; d++) {
+        const res = settleDailyWageDay({
+          citizens: state.citizens,
+          cubes: state.cubes,
+          population: state.population ?? state.citizens.length,
+          minimumWageGold: state.minimumWageGold ?? 0,
+          taxPolicy: state.taxPolicy,
+          wagePressure: state.wagePressure?.factors,
+          treasury: { gold: state.gold, silver: state.treasurySilver ?? 0 },
+          palaceGold: state.palaceOfPeople?.gold ?? 0,
+          arrears: { gold: state.arrears ?? 0, silver: state.salarySystem?.unpaidSilver ?? 0 },
+          dayOfMonth: d,
+        });
+        state = {
+          ...state,
+          citizens: res.citizens,
+          gold: res.treasury.gold,
+          treasurySilver: res.treasury.silver,
+          palaceOfPeople: { ...(state.palaceOfPeople as any), gold: res.palaceGold },
+          arrears: res.arrears.gold,
+          salarySystem: {
+            ...(state.salarySystem as any),
+            unpaidSilver: res.arrears.silver,
+            monthDueSilver: ((state.salarySystem as any)?.monthDueSilver ?? 0) + res.dueSilver,
+            monthPaidSilver: ((state.salarySystem as any)?.monthPaidSilver ?? 0) + res.paidSilver,
+          },
+        };
+      }
+    }
+    state = advanceMonth(state, m, rng);
+    const incomes: number[] = [];
+    const hands: number[] = [];
+    for (const c of state.citizens) {
+      if (ageYears(c, state) < ADULT_YEARS) continue;
+      const prev = before.get(c.id);
+      const now = purseSilver(c);
+      incomes.push((prev === undefined ? 0 : Math.max(0, now - prev)) / 100);
+      hands.push(now / 100);
+    }
+    const line = povertyLine(computeFoodUnitCost(state.inflationIndex), median(incomes));
+    shares.push(hands.length ? (hands.filter((h) => h < line).length / hands.length) * 100 : 0);
+    const st: any = state.lastMonthStats ?? {};
+    crownFood += st.foodRevenue ?? 0;
+    crownLeisure += st.leisureRevenue ?? 0;
+    const shop = state.cubes.find((c) => c.id === built.privateShop);
+    const books: any = (shop as any)?.privateBooksLastMonth;
+    if (books && typeof books.sales === 'number') shopSales += books.sales;
+  }
+  const tail = shares.slice(-6);
+  const settled = tail.reduce((a, b) => a + b, 0) / Math.max(1, tail.length);
+  const goldEnd = worldGold(state);
+  const owner = state.citizens.find((c) => c.id === 1);
+  const last = state.citizens.filter((c) => ageYears(c, state) >= ADULT_YEARS).length;
+  const r = {
+    seed,
+    settledPct: Math.round(settled * 10) / 10,
+    adults: last,
+    crownTakings: crownFood + crownLeisure,
+    crownFood,
+    crownLeisure,
+    privateShopSales: shopSales,
+    treasuryEnd: Math.round(state.gold * 10) / 10,
+    ownerWealth: owner ? Math.round(owner.wealth * 10) / 10 : null,
+    goldStart: Math.round(goldAtStart * 100) / 100,
+    goldEnd: Math.round(goldEnd * 100) / 100,
+  };
+  results.push(r);
+  console.log('RUN ' + JSON.stringify(r));
+}
+const mean = results.reduce((a, r) => a + r.settledPct, 0) / Math.max(1, results.length);
+const inBand = results.filter((r) => r.settledPct >= 66 && r.settledPct <= 72).length;
+console.log('MEAN settled ' + Math.round(mean * 10) / 10 + '%  in band ' + inBand + '/' + results.length);
+console.log('TOTALS crown ' + results.reduce((a, r) => a + r.crownTakings, 0) + ' shopSales ' + results.reduce((a, r) => a + r.privateShopSales, 0));

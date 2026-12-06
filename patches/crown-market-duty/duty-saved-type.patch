@@ -1,0 +1,13 @@
+--- a/src/game/types.ts
++++ b/src/game/types.ts
+@@ -2403,8 +2403,10 @@
+   valveConstructionReleased?: number;
+   lastBankNetWorthWarnMonth?: number;
+   // Prompt 6 optional persisted fields
+   advisorBriefing?: AdvisorBriefing | null;
++  /** The crown market duty's silver remainder, in hundredths of a gold. */
++  marketDutySilver?: Record<string, number>;
+   taxPolicy?: TaxPolicy;
+   decrees?: Decree[];
+   // Prompt 7 optional persisted fields (provinces themselves are NEVER persisted; always recomputed on load)
+   camp?: ArrivalCamp;

@@ -11,9 +11,11 @@
  * silver and is paid into the treasury in gold only when the silver fills a
  * coin. A tenth stays a tenth; the coin stops swallowing it.
  *
- * KNOWN LIMITATION OF THIS PATCH: the silver remainder lives in memory,
- * keyed by the shop. It is not yet in the save, so a save mid-accrual loses
- * the unpaid fraction. Wiring it into the saved state is the next step.
+ * THE REMAINDER TRAVELS IN THE SAVE (duty-save.patch): the map below is
+ * still memory while the game runs, but every save writes it out and every
+ * load reads it back, so a save taken mid-accrual loses nothing. Proven by
+ * sandbox-tests/duty-remainder-proof.ts: an interrupted run and an
+ * uninterrupted one collect the same coins to the last silver.
  */
 export const CROWN_MARKET_DUTY_PCT = 10;
 
@@ -42,4 +44,30 @@ export function crownDutyOf(sellerShareGold: number, key: string): number {
 /** For measurement and for a save that carries the remainder later. */
 export function dutyRemainderSilver(key: string): number {
   return owedSilver.get(key) ?? 0;
+}
+
+/**
+ * The whole remainder map, for the save. Plain numbers so it survives JSON.
+ */
+export function exportDutyRemainders(): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [key, silver] of owedSilver) {
+    if (silver > 0) out[key] = silver;
+  }
+  return out;
+}
+
+/**
+ * Read the remainder map back on load. Clears first, so a load is never
+ * mixed with whatever the running process happened to hold. Anything that
+ * is not a sane silver fraction is dropped rather than trusted.
+ */
+export function importDutyRemainders(saved: Record<string, number> | undefined | null): void {
+  owedSilver.clear();
+  if (!saved) return;
+  for (const [key, silver] of Object.entries(saved)) {
+    if (typeof silver === 'number' && Number.isFinite(silver) && silver > 0) {
+      owedSilver.set(key, Math.min(99, Math.floor(silver)));
+    }
+  }
 }

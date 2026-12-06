@@ -45,3 +45,22 @@ good's price, to prove the last coin. That is the remaining verification.
 
 One branch is not yet wired: the leisure venue records no sale to its books. The attempt tripped on a name inside that
 function and I pulled it rather than leave a broken line; it is a small follow-up.
+
+
+## The silver remainder now travels in the save
+
+The remainder used to live in memory only, so a save taken between two sales dropped the
+fraction of a coin the crown was owed. Two patches close it: `duty-saved-type.patch` adds
+`marketDutySilver` to the persisted save shape, `duty-save.patch` writes it out on save and
+reads it back on load, and `crownMarketDuty.ts.txt` gains `exportDutyRemainders` /
+`importDutyRemainders`.
+
+Proof, run as separate processes so the reload is real (`duty-remainder-proof.ts.txt`):
+ten 2-gold seller shares, each owing 20 silver, so five shares make one coin.
+
+    uninterrupted, ten shares                 2 gold, remainder 0
+    seven shares, save, reload, three shares   2 gold (1 + 1), remainder after load 40 silver
+    the same split, save WITHOUT the field     1 gold (1 + 0) - one whole coin lost
+
+So an interrupted run now collects exactly what an uninterrupted one collects, to the
+silver, and the old path visibly loses a coin on the same series.

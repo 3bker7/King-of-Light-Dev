@@ -1,0 +1,34 @@
+--- a/src/game/save.ts
++++ b/src/game/save.ts
+@@ -93,8 +93,9 @@
+ } from './payroll';
+ import { sanitizeConstructionIstisnaOnHydrate } from './construction';
+ import { sanitizeKingsCoinOnHydrate } from './kingsCoin';
+ import { sweepExitedCitizenSilver } from './wageSettlement';
++import { exportDutyRemainders, importDutyRemainders } from './crownMarketDuty';
+ import { purseAdd, SILVER_PER_GOLD } from './silver';
+ import {
+   appendDepartureRecords,
+   buildDepartureRecord,
+@@ -255,8 +256,10 @@
+     valveConstructionMonth: state.valveConstructionMonth,
+     valveConstructionReleased: state.valveConstructionReleased,
+     lastBankNetWorthWarnMonth: state.lastBankNetWorthWarnMonth,
+     advisorBriefing: state.advisorBriefing,
++    // The market duty's silver remainder travels with the save.
++    marketDutySilver: exportDutyRemainders(),
+     taxPolicy: state.taxPolicy,
+     // Politics substrate: serialized ONLY when on — an OFF save is
+     // byte-identical to a pre-substrate save.
+     ...(state.politicsEnabled === true ? { politicsEnabled: true } : {}),
+@@ -885,8 +888,10 @@
+       : 0;
+   const nextMinimumWageGold = migrateMinimumWageGold(saved.minimumWageGold);
+   let nextDecrees: Decree[] = sanitizeDecreesOnHydrate(saved.decrees);
+   let nextAdvisorBriefing: AdvisorBriefing | null = saved.advisorBriefing ?? null;
++  // Read the duty remainder back before anything can accrue on top of it.
++  importDutyRemainders(saved.marketDutySilver);
+ 
+   // Prompt 7 Element 5: Sanitize provinceEvents & arrival camp before offline loops (provinces always derived fresh)
+   let nextProvinceEvents: ProvinceEvent[] = sanitizeProvinceEventsOnHydrate(
+     saved.provinceEvents,
