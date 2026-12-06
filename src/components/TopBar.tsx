@@ -34,6 +34,7 @@ import {
   TIME_SPEED_OPTIONS,
   TIME_SPEED_TRUTH_AR,
   isProTier,
+  isTimeSpeedRungLocked,
   proTimeSpeedNameAr,
   type TimeSpeed,
 } from '../game/timeSpeed';
@@ -430,7 +431,7 @@ export function TopBar({
             list; focus leaving the control (a tap anywhere else)
             closes it. A control-cluster item, not a header stat.
             Owner amendment (2026-12-05 21:52): the ladder is TIERED —
-            free picks pause / 1x / 2x; the PRO rungs (4x, 10x) render
+            free picks pause / 1x / 2x; the PRO rungs (3x–10x) render
             below the divider, locked and badged PRO, and open the PRO
             page rather than applying a speed (see the list body). */}
         <div
@@ -466,6 +467,15 @@ export function TopBar({
               aria-hidden="true"
             />
           </button>
+          {/* Phone overflow (owner live defect, 2026-12-05 23:17):
+              below sm the control cluster is fixed at the viewport's
+              right edge (max-sm:right-2), so a menu centered on the
+              button slides past the edge and its labels clip (the
+              owner saw «رعة عادية»). On phones the menu pins its
+              right edge to the button (max-sm:right-0, centering off)
+              and never exceeds the viewport (max-w cap) — the same
+              max-sm: override pattern the clock tooltip next to it
+              already uses. Desktop centering is unchanged. */}
           {speedMenuOpen && (
             <div
               role="listbox"
@@ -502,16 +512,20 @@ export function TopBar({
                 );
               })}
               {/* Tiered ladder (owner, 2026-12-05 21:52): the PRO rungs
-                  (4x, 10x) stay VISIBLE in this same list but locked for
+                  (3x–10x) stay VISIBLE in this same list but locked for
                   the free tier — tapping one closes the list and opens
                   the PRO page (today: the placeholder panel below; the
                   preparations line's stub page replaces it at the seam
                   marked in timeSpeed.ts). The tier itself is decided
                   ONLY by isProTier() — until the pro-status field lands,
-                  everyone is free and the free cap is 2x. */}
+                  everyone is free and the free cap is 2x. R6 (owner
+                  ruling 2026-12-05 22:17, decision 112): every integer
+                  rung 1–10 is listed — 3x, 5x–9x joined the PRO rungs;
+                  the PRO badge style is unchanged (the official red PRO
+                  badge restyle follows the design team's mark). */}
               <div className="my-0.5 h-px bg-[#2C7268]/60" aria-hidden="true" />
               {PRO_TIME_SPEED_RUNGS.map((speed) => {
-                const locked = !isProTier(proTierUser, developerModePref);
+                const locked = isTimeSpeedRungLocked(speed, isProTier(proTierUser, developerModePref));
                 const isActive = timeSpeed === speed;
                 return (
                   <button

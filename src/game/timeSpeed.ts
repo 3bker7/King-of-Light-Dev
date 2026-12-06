@@ -74,7 +74,7 @@ export const TIME_SPEED_TRUTH_AR =
   'سرعة الزمن تسري على جلستك الحاضرة فقط — غيابك يُحسب بالزمن الحقيقي دائمًا، وبوابات الحضور والعملة بالساعة الحقيقية لا تتسارع أبدًا.';
 
 // ── Tiered ladder (owner amendment, 2026-12-05 21:52) ──────────────
-// Free players may pick pause / 1x / 2x. The PRO rungs (4x, 10x) stay
+// Free players may pick pause / 1x / 2x. The PRO rungs (3x–10x) stay
 // VISIBLE in the same dropdown but locked; tapping one opens the PRO
 // page instead of changing the speed. Neutrality law: a rung only
 // changes how many ordinary TICKs a real second dispatches — the
@@ -83,18 +83,37 @@ export const TIME_SPEED_TRUTH_AR =
 // TIME_SPEED_OPTIONS stays exactly as it is (the free list never
 // offers 10x); sanitizeTimeSpeed widened only to admit the declared
 // 10x rung, which the control offers solely through the PRO rungs.
+// R6 (owner ruling 2026-12-05 22:17, decision 112): every integer
+// rung 1–10 is listed — 3x, 5x–9x joined the PRO rungs; the free cap
+// stays 2x and the PRO badge style is unchanged (the official red PRO
+// badge restyle follows the design team's mark). 3x and 5x–9x are
+// display rungs only until the PRO work widens the TimeSpeed type
+// to include them.
 
 /** Highest speed a free player may pick from the control. */
 export const FREE_MAX_TIME_SPEED = 2;
 
-/** Speeds the dropdown shows as PRO-locked rungs, ascending. */
-export const PRO_TIME_SPEED_RUNGS: readonly number[] = [4, 10];
+/** Speeds the dropdown shows as PRO-locked rungs, ascending. R6
+    (owner ruling 2026-12-05 22:17, decision 112): every integer rung
+    1–10 is listed — the PRO rungs are now 3x–10x (3, 5, 6, 7, 8, 9
+    added); free stays capped at 2x. */
+export const PRO_TIME_SPEED_RUNGS: readonly number[] = [3, 4, 5, 6, 7, 8, 9, 10];
 
-/** Arabic name of a PRO rung (4x reuses the engine's own name). */
+/** Arabic names of the PRO rungs (4x reuses the engine's own name). */
+const PRO_TIME_SPEED_NAME_AR: Record<number, string> = {
+  3: 'سرعة ثلاثة أضعاف',
+  4: TIME_SPEED_NAME_AR[4],
+  5: 'سرعة خمسة أضعاف',
+  6: 'سرعة ستة أضعاف',
+  7: 'سرعة سبعة أضعاف',
+  8: 'سرعة ثمانية أضعاف',
+  9: 'سرعة تسعة أضعاف',
+  10: 'سرعة عشرة أضعاف',
+};
+
+/** Arabic name of a PRO rung; unknown speeds fall back to `N×`. */
 export function proTimeSpeedNameAr(speed: number): string {
-  if (speed === 4) return TIME_SPEED_NAME_AR[4];
-  if (speed === 10) return 'سرعة عشرة أضعاف';
-  return `${speed}×`;
+  return PRO_TIME_SPEED_NAME_AR[speed] ?? `${speed}×`;
 }
 
 /**
@@ -122,4 +141,15 @@ export function isProTier(
   if (isDeveloperActive(user, mode)) return true;
   if (user?.proActive === true) return true;
   return false;
+}
+
+/**
+ * Whether a rung is locked for the current tier. Free players are
+ * capped at FREE_MAX_TIME_SPEED; PRO opens every rung. The `isPro`
+ * parameter defaults to the isProTier() seam — the only place the
+ * tier is decided — and exists so tests can prove the PRO-open arm
+ * while the pro-status field has not landed yet.
+ */
+export function isTimeSpeedRungLocked(speed: number, isPro: boolean = isProTier()): boolean {
+  return !isPro && speed > FREE_MAX_TIME_SPEED;
 }
