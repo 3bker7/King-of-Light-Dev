@@ -25,7 +25,7 @@ import { GRID_SIZE } from '../game/constants';
 import { STRINGS, nameOrFallbackAr } from '../game/strings';
 import { OFFICE_TAB_LABELS, briefingLineRemedies } from '../game/remedies';
 import { RemedyText } from './RemedyText';
-import { computeSalaryChoiceFigures } from '../game/payroll';
+import { computeSalaryChoiceFigures, validateWageFloorDecree } from '../game/payroll';
 import { computeTaxMoodDelta } from '../game/taxPolicy';
 import type {
   AdvisorAction,
@@ -245,6 +245,28 @@ export function AdvisorOverlay({
   );
   const salarySystem = state.salarySystem;
   const salaryLocked = state.totalMonths < (salarySystem?.lockedUntilMonth ?? 0);
+
+  // R7 — wage-floor field (owner ruling 2026-12-05 22:17, decision
+  // 113): the «write your own number» option beside the two presets.
+  // Local only; the floor itself lives in state.minimumWageGold and
+  // changes solely through onSetMinimumWage after validation — an
+  // invalid value shows its honest message and dispatches nothing.
+  const [customWageText, setCustomWageText] = useState('');
+  const [customWageError, setCustomWageError] = useState<string | null>(null);
+  const [customWageApplied, setCustomWageApplied] = useState<number | null>(null);
+  const submitCustomWage = () => {
+    if (!onSetMinimumWage) return;
+    const result = validateWageFloorDecree(customWageText, state.minimumWageGold);
+    if (!result.ok) {
+      setCustomWageError(result.errorAr);
+      setCustomWageApplied(null);
+      return;
+    }
+    onSetMinimumWage(result.value);
+    setCustomWageText('');
+    setCustomWageError(null);
+    setCustomWageApplied(result.value);
+  };
 
   const tabs: Array<{
     id: AdvisorTab;
@@ -518,19 +540,57 @@ export function AdvisorOverlay({
                     الحالي حتى لا يفلس أول راتبٍ المملكة.
                   </p>
                   {onSetMinimumWage && (
-                    <div className="flex gap-1.5">
-                      {[1, 5, 25].map((step) => (
+                    <div className="space-y-1.5">
+                      <div className="flex gap-1.5">
+                        {[5, 25].map((step) => (
+                          <button
+                            key={step}
+                            type="button"
+                            onClick={() =>
+                              onSetMinimumWage(state.minimumWageGold + step)
+                            }
+                            className="flex-1 py-1.5 px-2 rounded-lg bg-[#F7EED8] hover:bg-[#EFE3C5] border border-[#E7D8B4] text-[#4F3F2B] text-[11px] font-extrabold transition-colors"
+                          >
+                            رفع الحد +{step} ذهب
+                          </button>
+                        ))}
+                      </div>
+                      <div className="flex gap-1.5">
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          dir="ltr"
+                          value={customWageText}
+                          onChange={(e) => {
+                            setCustomWageText(e.target.value);
+                            setCustomWageError(null);
+                            setCustomWageApplied(null);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') submitCustomWage();
+                          }}
+                          placeholder="اكتب رقمك بنفسك"
+                          aria-label="اكتب الحد الأدنى للأجور بنفسك"
+                          className="flex-1 min-w-0 py-1.5 px-2 rounded-lg bg-white border border-[#E7D8B4] text-[#2B2118] text-[11px] font-extrabold tabular-nums-latin placeholder:text-[#8A7759] focus:outline-none focus:border-[#C9962E]"
+                        />
                         <button
-                          key={step}
                           type="button"
-                          onClick={() =>
-                            onSetMinimumWage(state.minimumWageGold + step)
-                          }
-                          className="flex-1 py-1.5 px-2 rounded-lg bg-[#F7EED8] hover:bg-[#EFE3C5] border border-[#E7D8B4] text-[#4F3F2B] text-[11px] font-extrabold transition-colors"
+                          onClick={submitCustomWage}
+                          className="py-1.5 px-3 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold transition-colors"
                         >
-                          رفع الحد +{step} ذهب
+                          تثبيت الحد
                         </button>
-                      ))}
+                      </div>
+                      {customWageError && (
+                        <p className="text-[11px] font-bold text-[#A83629] leading-relaxed">
+                          {customWageError}
+                        </p>
+                      )}
+                      {customWageApplied !== null && (
+                        <p className="text-[11px] font-bold text-[#2D6E3B] leading-relaxed">
+                          تم تثبيت الحد على {customWageApplied} ذهباً شهرياً.
+                        </p>
+                      )}
                     </div>
                   )}
                 </div>
