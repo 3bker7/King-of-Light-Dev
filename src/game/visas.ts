@@ -1,6 +1,10 @@
 import { MAX_VISA_CARRIED_WEALTH } from './constants';
 import { syncArrivalCamp } from './arrivalCamp';
 import { ageYears, reconcileCitizens } from './citizens';
+import {
+  appendDepartureRecords,
+  buildDepartureRecord,
+} from './mortality';
 import { recordPopulationCauses } from './family';
 import { purseAdd } from './silver';
 import type { Citizen, CitizenAttrs, GameState } from './types';
@@ -308,6 +312,15 @@ export function applyVisaDepartureLocally(
     populationLedger: recordPopulationCauses(state.populationLedger, totalMonths, {
       emigrated: reconciled.emigratedCount,
     }),
+    // First-session fix S3: and a RECORDED one — the departing citizen
+    // is frozen into the permanent departure record with the 'visa'
+    // why-band, built from the pre-departure citizen list.
+    departureRecord: appendDepartureRecords(
+      state.departureRecord,
+      reconciled.departedCitizens.map((c) =>
+        buildDepartureRecord(c, state.citizens, totalMonths, 'visa')
+      )
+    ),
   };
 
   return {

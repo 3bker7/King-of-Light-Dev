@@ -181,6 +181,9 @@ import {
   sanitizeWagePressureOnHydrate,
 } from './wagePressure';
 import {
+  appendDepartureRecords,
+  buildDepartureRecord,
+  sanitizeDepartureRecordOnHydrate,
   sanitizeEternalRecordOnHydrate,
   sanitizePalaceOfPeopleOnHydrate,
 } from './mortality';
@@ -204,6 +207,7 @@ import {
 import {
   applyArrearsPenalty,
   computeNeedsAndSatisfaction,
+  computeWaterDaysOfSupply,
   getTotalFood,
   processDayRolloverPeople,
 } from './people';
@@ -331,6 +335,17 @@ function createToast(
 function appendToasts(existing: ToastItem[], additions: ToastItem[]): ToastItem[] {
   if (additions.length === 0) return existing;
   return [...existing, ...additions].slice(-3);
+}
+
+// First-session fix S7: a repeated placement refusal must keep surfacing.
+// appendToasts caps the list at 3, so three identical refusals used to
+// evict every unrelated toast and then stack duplicates of themselves.
+// A refusal re-issue replaces its own previous copy instead: the fresh
+// toast is always newest (fresh id, fresh auto-dismiss), unrelated
+// toasts are never evicted by a repeat, and no duplicates stack.
+function appendRefusalToast(existing: ToastItem[], message: string): ToastItem[] {
+  const kept = existing.filter((t) => t.message !== message);
+  return appendToasts(kept, [createToast(message, 'warning')]);
 }
 
 function appendLedger(
@@ -681,17 +696,32 @@ export function createFreshGameState(
     // in his stores, how many days it lasts, and food production as
     // mission one. The advisor repeats the guidance monthly (with a
     // deep-link to the farm) until a food building stands.
+    // First-session fix S1: the toast names WATER too — the playtest
+    // kingdom hit water 0 on day 2 with no warning anywhere, and the
+    // recommended wheat farm itself drinks from the water stock. Both
+    // buffers are computed from the real endowment, and the well is a
+    // founding mission beside the food source.
     toasts: [
       createToast(
-        STRINGS.toasts.foundingMission(
+        STRINGS.toasts.foundingMissionWithWater(
           Math.floor(
             endowment.crops /
               (foundingPopulation * FOOD_PER_PERSON_PER_DAY)
+          ),
+          Math.floor(
+            computeWaterDaysOfSupply(warehouse, cubes, foundingPopulation)
           )
         ),
         'info'
       ),
     ],
+    // First-session fix S8: the food-guide baseline the founding toast
+    // printed. The day rollover re-issues the guidance when population
+    // growth halves the real figure (see the rollover block).
+    lastFoodGuideDays: Math.floor(
+      endowment.crops / (foundingPopulation * FOOD_PER_PERSON_PER_DAY)
+    ),
+    lastFoodGuidePopulation: foundingPopulation,
     pendingAudioCue: null,
     citizenWealth: sumCitizenWealth(initialPop.citizens),
     arrears: 0,
@@ -773,6 +803,9 @@ export function createFreshGameState(
     activePrayer: null,
     prayerBanner: null,
     eternalRecord: [],
+    // First-session fix S3: emigrants get a permanent record of their
+    // own (a sibling of eternalRecord — never inside it; see mortality.ts).
+    departureRecord: [],
     lastDeathMonth: -1,
     visualSelection: {
       packageId: DEFAULT_VISUAL_SELECTION.packageId,
@@ -916,6 +949,30 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
   const hydratedEternalRecord = sanitizeEternalRecordOnHydrate(
     saved.eternalRecord
   );
+  // First-session fix S3: the departure record hydrates with the same
+  // entry-by-entry discipline (pre-fix saves simply have none).
+  const hydratedDepartureRecord = sanitizeDepartureRecordOnHydrate(
+    saved.departureRecord
+  );
+  // First-session fix S8: the food-guide baseline hydrates from the
+  // save; a pre-fix save has none, so it starts from TODAY's real
+  // figure — the player is never re-warned about a drop that happened
+  // before the tracker existed.
+  const hydratedFoodGuideDays =
+    typeof saved.lastFoodGuideDays === 'number' &&
+    Number.isFinite(saved.lastFoodGuideDays) &&
+    saved.lastFoodGuideDays >= 0
+      ? Math.floor(saved.lastFoodGuideDays)
+      : Math.floor(
+          getTotalFood(saved.warehouse) /
+            Math.max(1, safePop * FOOD_PER_PERSON_PER_DAY)
+        );
+  const hydratedFoodGuidePopulation =
+    typeof saved.lastFoodGuidePopulation === 'number' &&
+    Number.isFinite(saved.lastFoodGuidePopulation) &&
+    saved.lastFoodGuidePopulation >= 0
+      ? Math.floor(saved.lastFoodGuidePopulation)
+      : safePop;
   const hydratedPalaceForTrusts = sanitizePalaceOfPeopleOnHydrate(
     saved.palaceOfPeople,
     PALACE_START_GOLD
@@ -1453,6 +1510,9 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     activePrayer: null,
     prayerBanner: null,
     eternalRecord: hydratedEternalRecord,
+    departureRecord: hydratedDepartureRecord,
+    lastFoodGuideDays: hydratedFoodGuideDays,
+    lastFoodGuidePopulation: hydratedFoodGuidePopulation,
     visualSelection: sanitizeVisualSelectionOnHydrate(saved.visualSelection),
     lastDeathMonth:
       typeof saved.lastDeathMonth === 'number' &&
@@ -1547,19 +1607,45 @@ function evaluateObjectivesAndProgression(state: GameState): GameState {
   let pendingAudioCue = state.pendingAudioCue;
   const newToasts: ToastItem[] = [];
 
-  let prevLevel1Completed = true;
+  // First-session fix S2: the objective chain lied exactly ONCE, and
+  // the fix is exactly that wide. The founding guidance offers a free
+  // choice — "build a food source (farm OR sea)" — but the old code
+  // chained level-1 objectives in list order, so a beginner who built
+  // the farm first earned ZERO objectives for doing what he was told.
+  // The two BUILD objectives are now independent of each other (the
+  // free choice the guidance promises); the rest of the level-1 list
+  // keeps its listed order — hold_30_food follows BOTH builds,
+  // reach_60_satisfaction follows hold_30_food — which is how the
+  // objectives panel presents them and nothing anywhere promises
+  // otherwise. (A full ungate was tried first: it also paid
+  // reach_60_satisfaction's reward at the very first evaluation —
+  // genesis satisfaction is already 85 — changing reward timing the
+  // guidance never promised. The pair-gate is the smaller truthful
+  // change; total level-1 rewards are identical either way.)
+  const LEVEL_1_PREREQS: Record<string, string[]> = {
+    build_sea: [],
+    build_farm: [],
+    hold_30_food: ['build_sea', 'build_farm'],
+    reach_60_satisfaction: ['hold_30_food'],
+  };
+  const completedIds = new Set(
+    state.objectives.filter((o) => o.completed).map((o) => o.id)
+  );
   const nextObjectives = state.objectives.map((obj) => {
     if (obj.completed) {
       return obj;
     }
     if (obj.level > level) return obj;
-    if (obj.level === 1 && !prevLevel1Completed) {
-      return obj;
+    if (obj.level === 1) {
+      const prereqs = LEVEL_1_PREREQS[obj.id] ?? [];
+      if (prereqs.some((id) => !completedIds.has(id))) {
+        return obj;
+      }
     }
     if (!isObjectiveSatisfied(workingState, obj.id)) {
-      if (obj.level === 1) prevLevel1Completed = false;
       return obj;
     }
+    completedIds.add(obj.id);
 
     const label = nameOrFallbackAr(STRINGS.objectives.items[obj.id], 'objective');
     let grantPaid = 0;
@@ -1998,6 +2084,11 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       let nextActivePrayer = state.activePrayer;
       let nextPrayerBanner = state.prayerBanner;
       let nextEternalRecord = state.eternalRecord;
+      // First-session fix S3/S8: departure record + food-guide baseline,
+      // threaded through the tick exactly like the eternal record.
+      let nextDepartureRecord = state.departureRecord;
+      let nextLastFoodGuideDays = state.lastFoodGuideDays;
+      let nextLastFoodGuidePopulation = state.lastFoodGuidePopulation;
       let nextLastDeathMonth = state.lastDeathMonth ?? -1;
       // V5 Prompt 10 (E3): named population causes accumulate here.
       let nextPopulationLedger = state.populationLedger;
@@ -2231,8 +2322,80 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           nextTreasurySilver = swept.silver;
         }
 
+        // First-session fix S3: every citizen who left at this
+        // rollover is frozen into the permanent departure record —
+        // the diff against the pre-rollover list is the complete set
+        // of exits (reconcile is the only removal funnel; deaths are
+        // a monthly-processor event and never happen on this path).
+        {
+          const presentIds = new Set(nextCitizens.map((c) => c.id));
+          const exitedToday = citizensBeforeRollover.filter(
+            (c) => !presentIds.has(c.id)
+          );
+          if (exitedToday.length > 0) {
+            nextDepartureRecord = appendDepartureRecords(
+              nextDepartureRecord,
+              exitedToday.map((c) =>
+                buildDepartureRecord(
+                  c,
+                  citizensBeforeRollover,
+                  nextTotalMonths,
+                  'conditions'
+                )
+              )
+            );
+          }
+        }
+
         if (peopleRes.hungerFlag) {
           newToasts.push(createToast(STRINGS.toasts.hungerOccurred, 'warning'));
+        }
+
+        // First-session fix S1: the water-shortage warning — the
+        // mirror of the hunger warning above. It fires whenever the
+        // stored water falls below ~2 days of REAL consumption
+        // (drinking + the farms' own draw, net of well production),
+        // computed fresh at every rollover, so it re-fires while the
+        // kingdom stays in the zone and never fires on a script.
+        {
+          const waterDays = computeWaterDaysOfSupply(
+            nextWarehouse,
+            nextCubes,
+            nextPopulation
+          );
+          if (waterDays < 2) {
+            newToasts.push(
+              createToast(
+                STRINGS.toasts.waterShortageWarning(Math.floor(waterDays)),
+                'warning'
+              )
+            );
+          }
+        }
+
+        // First-session fix S8: the founding toast promised "food for
+        // ~10 days" — computed for the founding mouths. When growth
+        // halves the real figure, the guidance is re-issued with the
+        // NEW figure and the baseline moves with it (a recovery
+        // silently ratchets the baseline up; no toast spam).
+        {
+          const foodDaysNow = Math.floor(
+            getTotalFood(nextWarehouse) /
+              Math.max(1, nextPopulation * FOOD_PER_PERSON_PER_DAY)
+          );
+          if (foodDaysNow >= nextLastFoodGuideDays) {
+            nextLastFoodGuideDays = foodDaysNow;
+            nextLastFoodGuidePopulation = nextPopulation;
+          } else if (foodDaysNow * 2 <= nextLastFoodGuideDays) {
+            newToasts.push(
+              createToast(
+                STRINGS.toasts.foodGuideUpdate(foodDaysNow),
+                'warning'
+              )
+            );
+            nextLastFoodGuideDays = foodDaysNow;
+            nextLastFoodGuidePopulation = nextPopulation;
+          }
         }
         if (peopleRes.popEvent === 'grow') {
           newToasts.push(createToast(STRINGS.toasts.newFamilies, 'success'));
@@ -2418,6 +2581,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             hungerFlag: nextHungerFlag,
             isOffline: false,
             eternalRecord: nextEternalRecord,
+            departureRecord: nextDepartureRecord,
             lastDeathMonth: nextLastDeathMonth,
             estates: nextEstates,
             cemetery: nextCemetery,
@@ -2473,6 +2637,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           nextPendingArrivals = mp.pendingArrivals;
           nextProvinceEvents = mp.provinceEvents;
           nextEternalRecord = mp.eternalRecord;
+          nextDepartureRecord = mp.departureRecord;
           nextLastDeathMonth = mp.lastDeathMonth;
           nextPopulationLedger = mp.populationLedger;
           nextEstates = mp.estates;
@@ -2793,6 +2958,9 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         activePrayer: nextActivePrayer,
         prayerBanner: nextPrayerBanner,
         eternalRecord: nextEternalRecord,
+        departureRecord: nextDepartureRecord,
+        lastFoodGuideDays: nextLastFoodGuideDays,
+        lastFoodGuidePopulation: nextLastFoodGuidePopulation,
         lastDeathMonth: nextLastDeathMonth,
         chains: nextChains,
         populationLedger: nextPopulationLedger,
@@ -2874,15 +3042,25 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         state.level
       );
       if (!check.valid || check.targetSlot === null) {
+        // First-session fix S7: the toast names the true refusal reason,
+        // and a repeated refusal re-surfaces instead of silently stacking.
         const msg =
           check.reason === 'rocky_required'
             ? STRINGS.toasts.rockyRequired
             : check.reason === 'free_space'
               ? 'لا يمكن البناء هنا — اترك مساحة فراغ للمشي بعرض شخصين بجانب بعض'
-              : STRINGS.toasts.invalidPlacement;
+              : check.reason === 'level_locked'
+                ? STRINGS.toasts.placementLevelLocked(theme.unlockLevel)
+                : check.reason === 'occupied'
+                  ? STRINGS.toasts.placementOccupied
+                  : check.reason === 'not_owned'
+                    ? STRINGS.toasts.placementNotOwned
+                    : check.reason === 'private_owned'
+                      ? STRINGS.toasts.placementPrivateOwned
+                      : STRINGS.toasts.invalidPlacement;
         return {
           ...state,
-          toasts: appendToasts(state.toasts, [createToast(msg, 'warning')]),
+          toasts: appendRefusalToast(state.toasts, msg),
           pendingAudioCue: makeCue('error'),
         };
       }

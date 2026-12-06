@@ -5,6 +5,7 @@ import {
   TRADED_RESOURCES,
 } from './constants';
 import { computePeoplesBankNetWorth, getBankCubeAskPrice } from './bank';
+import { computeWaterDaysOfSupply } from './people';
 import {
   computeClassDistribution,
   computeUpkeepDue,
@@ -970,13 +971,36 @@ export function computeAdvisorBriefing(
             : `لا مصدر طعام بعد — المخزون يكفي ${daysLeft} أيام. ابنِ مزرعة أو بحراً قبل أن ينفد`,
         action: { type: 'arm_theme', themeId: 'farm' },
       });
-    } else {
-      const hasWell = input.cubes.some(
-        (c) =>
-          c.owner === 'player' &&
-          (c.themeId === 'well' || c.secondThemeId === 'well')
+    }
+    // First-session fix S1: the water lesson is a founding lesson in
+    // its OWN right — the old code only mentioned the well in the
+    // else-branch (after a food source existed), so a kingdom could
+    // hit water 0 on day 2 while the advisor talked only about food.
+    // Days of water are computed from the real flows (drinking +
+    // farm draw − well production). Urgent line when supply < 5 days
+    // (critical < 2); the gentle "next lesson" line remains for the
+    // plentiful case. Never both at once.
+    const hasWell = input.cubes.some(
+      (c) =>
+        c.owner === 'player' &&
+        (c.themeId === 'well' || c.secondThemeId === 'well')
+    );
+    if (!hasWell) {
+      const waterDays = computeWaterDaysOfSupply(
+        input.warehouse,
+        input.cubes,
+        input.population
       );
-      if (!hasWell) {
+      if (waterDays < 5) {
+        lines.push({
+          severity: waterDays < 2 ? 'critical' : 'high',
+          textAr:
+            waterDays < 1
+              ? 'الماء يكفي أقل من يوم! ابنِ بئراً الآن حتى لا يعطش الشعب — والمزرعة نفسها تشرب من المخزون'
+              : `الماء يكفي ${Math.floor(waterDays)} أيام فقط — ابنِ بئراً قبل أن يعطش الشعب`,
+          action: { type: 'arm_theme', themeId: 'well' },
+        });
+      } else if (hasFoodSource) {
         lines.push({
           severity: 'medium',
           textAr: 'الطعام بدأ يتدفق — الدرس التالي: ابنِ بئراً حتى لا يعطش الشعب',

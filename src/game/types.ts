@@ -1228,6 +1228,39 @@ export interface PoliceRecord {
 
 export type DeceasedCause = 'old_age' | 'health' | 'disease';
 
+/**
+ * First-session fix S3: WHY a citizen left the kingdom — the why-band
+ * the departure record carries. 'conditions' = the kingdom's living
+ * conditions pushed him out (the reconcile shrink path); 'visa' = he
+ * left through the visa/departure machinery to another kingdom.
+ */
+export type DepartureReason = 'conditions' | 'visa';
+
+/**
+ * First-session fix S3: the permanent record of a citizen who EMIGRATED.
+ * A sibling of DeceasedRecord — deliberately NOT a DeceasedRecord:
+ * eternalRecord is load-bearing for faraid (kinship derivation and
+ * estate sanitization treat every entry as a death), so an emigrant
+ * written there would corrupt inheritance and lie in the UI. The
+ * departed are recorded here instead, with the same permanence and
+ * the same dedupe/cap discipline (mortality.ts).
+ */
+export interface DepartureRecord {
+  readonly citizenId: number;
+  readonly name: string;
+  readonly gender: 'm' | 'f';
+  readonly birthMonth: number;
+  readonly departureMonth: number;
+  readonly ageAtDeparture: number;
+  readonly reason: DepartureReason;
+  readonly lastJobThemeId: string | null;
+  readonly homeCubeId: number | null;
+  readonly spouseId: number | null;
+  readonly parentIds: readonly number[];
+  readonly childrenCount: number;
+  readonly wasMarried: boolean;
+}
+
 export interface DeceasedRecord {
   readonly citizenId: number;
   readonly name: string;
@@ -1673,6 +1706,10 @@ export interface AwayReportData {
   worldSummary?: WorldAwaySummary;
   // V5 Prompt 4 Mortality offline deaths
   deaths?: DeceasedRecord[];
+  // First-session fix S3b: citizens who emigrated during the away
+  // window, NAMED with their why-band — the same honesty standard as
+  // deaths above, never a bare aggregate count.
+  emigrated?: DepartureRecord[];
   // V5 Prompt 10 (E3): total named population causes over the away window —
   // births + arrivals - deaths - emigrated === populationDelta, always.
   populationCauses?: {
@@ -2205,6 +2242,14 @@ export interface GameState {
   prayerBanner: PrayerBannerEvent | null;
   // V5 Prompt 4 Mortality & Eternal Record (hydrate default [], cap 1000)
   eternalRecord: DeceasedRecord[];
+  // First-session fix S3: permanent record of citizens who emigrated
+  // (hydrate default [], cap 1000 — same discipline as eternalRecord).
+  departureRecord: DepartureRecord[];
+  // First-session fix S8: the food-days figure the guidance last
+  // printed, and the population it was computed for. The day rollover
+  // re-issues the guidance when growth halves the real figure.
+  lastFoodGuideDays: number;
+  lastFoodGuidePopulation: number;
   lastDeathMonth?: number;
   // Graphics Round 2: named theme-package selection (presentation ONLY —
   // never read by game logic; hydrate default = base package, no overrides)
@@ -2366,6 +2411,10 @@ export interface PersistedSaveData {
   prayerBonusPool?: Record<number, number>;
   // V5 Prompt 4 optional persisted eternal record
   eternalRecord?: DeceasedRecord[];
+  // First-session fix S3/S8 optional persisted fields
+  departureRecord?: DepartureRecord[];
+  lastFoodGuideDays?: number;
+  lastFoodGuidePopulation?: number;
   lastDeathMonth?: number;
   // Graphics Round 2 optional persisted theme-package selection
   visualSelection?: import('./themePackages').VisualSelection;

@@ -95,6 +95,9 @@ import { sanitizeKingsCoinOnHydrate } from './kingsCoin';
 import { sweepExitedCitizenSilver } from './wageSettlement';
 import { purseAdd, SILVER_PER_GOLD } from './silver';
 import {
+  appendDepartureRecords,
+  buildDepartureRecord,
+  sanitizeDepartureRecordOnHydrate,
   sanitizeEternalRecordOnHydrate,
   sanitizePalaceOfPeopleOnHydrate,
 } from './mortality';
@@ -272,6 +275,11 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     lastPrayerTriggerKey: state.lastPrayerTriggerKey,
     prayerBonusPool: state.prayerBonusPool,
     eternalRecord: state.eternalRecord,
+    // First-session fix S3/S8: the departure record and the food-guide
+    // baseline persist with the kingdom.
+    departureRecord: state.departureRecord,
+    lastFoodGuideDays: state.lastFoodGuideDays,
+    lastFoodGuidePopulation: state.lastFoodGuidePopulation,
     lastDeathMonth: state.lastDeathMonth,
     visualSelection: state.visualSelection,
     chains: state.chains,
@@ -777,6 +785,15 @@ export function simulateOfflineProgress(
     PALACE_START_GOLD
   );
   let nextEternalRecord = sanitizeEternalRecordOnHydrate(saved.eternalRecord);
+  // First-session fix S3: the departure record enters the offline
+  // window sanitized; the window's own departures are collected for
+  // the away report (S3b) by diffing against this starting book.
+  let nextDepartureRecord = sanitizeDepartureRecordOnHydrate(
+    saved.departureRecord
+  );
+  const departureIdsAtWindowStart = new Set(
+    nextDepartureRecord.map((r) => r.citizenId)
+  );
   let nextLastDeathMonth =
     typeof saved.lastDeathMonth === 'number' &&
     Number.isFinite(saved.lastDeathMonth)
@@ -1469,6 +1486,16 @@ export function simulateOfflineProgress(
     nextCitizenId = rec.nextCitizenId;
     nextCitizenWealth = rec.citizenWealth;
     nextPoliceRecords = rec.policeRecords;
+    // First-session fix S3: offline emigrants are recorded too —
+    // nobody vanishes while the king is away either.
+    if (rec.departedCitizens.length > 0) {
+      nextDepartureRecord = appendDepartureRecords(
+        nextDepartureRecord,
+        rec.departedCitizens.map((c) =>
+          buildDepartureRecord(c, prevBeforeRec, nextTotalMonths, 'conditions')
+        )
+      );
+    }
     if (rec.localEmigratedWealth > 0) {
       const emigTx = transferGold(
         {
@@ -1589,6 +1616,7 @@ export function simulateOfflineProgress(
       skipBriefing: m < monthsToRun - 1,
       isOffline: true,
       eternalRecord: nextEternalRecord,
+      departureRecord: nextDepartureRecord,
       lastDeathMonth: nextLastDeathMonth,
       estates: nextEstates,
       cemetery: nextCemetery,
@@ -1673,6 +1701,7 @@ export function simulateOfflineProgress(
     nextPendingArrivals = mp.pendingArrivals;
     nextProvinceEvents = mp.provinceEvents;
     nextEternalRecord = mp.eternalRecord;
+    nextDepartureRecord = mp.departureRecord;
     nextLastDeathMonth = mp.lastDeathMonth;
     if (mp.deaths.length > 0) {
       offlineDeaths.push(...mp.deaths);
@@ -1930,6 +1959,7 @@ export function simulateOfflineProgress(
     pendingArrivals: nextPendingArrivals,
     provinceEvents: nextProvinceEvents,
     eternalRecord: nextEternalRecord,
+    departureRecord: nextDepartureRecord,
     lastDeathMonth: nextLastDeathMonth,
     chains: nextChains,
     populationLedger: nextPopulationLedger,
@@ -1956,6 +1986,12 @@ export function simulateOfflineProgress(
   // verifies the system-produced content, not the pre-away original.
   stampSaveIntegrity(restored);
 
+  // First-session fix S3b: the departures written during this window —
+  // the final departure book minus the book the window started with.
+  const offlineDepartures = nextDepartureRecord.filter(
+    (r) => !departureIdsAtWindowStart.has(r.citizenId)
+  );
+
   const awayReport: AwayReportData | null =
     rawElapsedSeconds >= AWAY_MODAL_MIN_SECONDS
       ? {
@@ -1980,6 +2016,12 @@ export function simulateOfflineProgress(
           bankTradesCount,
           provinceEvents: offlineProvinceEvents,
           ...(offlineDeaths.length > 0 ? { deaths: offlineDeaths } : {}),
+          // First-session fix S3b: the away window's emigrants, NAMED
+          // with their why-band — every departure record written since
+          // the window opened, at the same standard as deaths above.
+          ...(offlineDepartures.length > 0
+            ? { emigrated: offlineDepartures }
+            : {}),
           // V5 Prompt 10 (E3): the away window's population movement,
           // fully named — net of these causes === populationDelta above.
           populationCauses: { ...offlineCauses },

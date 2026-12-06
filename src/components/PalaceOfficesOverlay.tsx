@@ -30,9 +30,11 @@ import { wageMarketLines } from '../game/wagePressure';
 import { countMarriageEligibleSingles } from '../game/marriageOffice';
 import {
   DEATH_CAUSE_LABELS_AR,
+  DEPARTURE_REASON_LABELS_AR,
   ETERNAL_RECORD_EMPTY_AR,
   formatEstateHeldLineAr,
   formatGameMonthAr,
+  getVisibleDepartureRecord,
   getVisibleEternalRecord,
   MAX_ETERNAL_DISPLAY_ROWS,
   resolveDeceasedFamilyForCitizen,
@@ -438,8 +440,14 @@ export function PalaceOfficesOverlay({
   onCancelShareOffer,
   onOpenDesignsStore,
 }: PalaceOfficesOverlayProps) {
-  const { citizens, totalMonths, policeRecords, officeFaxes, eternalRecord } =
-    state;
+  const {
+    citizens,
+    totalMonths,
+    policeRecords,
+    officeFaxes,
+    eternalRecord,
+    departureRecord,
+  } = state;
 
   const citizenById = useMemo(() => {
     const map = new Map<number, (typeof citizens)[number]>();
@@ -488,6 +496,16 @@ export function PalaceOfficesOverlay({
   const remainingEternalCount = Math.max(
     0,
     eternalRecord.length - MAX_ETERNAL_DISPLAY_ROWS
+  );
+  // First-session fix S3: the departed get their visible book too —
+  // same display discipline as the eternal record above.
+  const visibleDepartures = useMemo(
+    () => getVisibleDepartureRecord(departureRecord, MAX_ETERNAL_DISPLAY_ROWS),
+    [departureRecord]
+  );
+  const remainingDepartureCount = Math.max(
+    0,
+    departureRecord.length - MAX_ETERNAL_DISPLAY_ROWS
   );
 
   const activeCvs = useMemo(
@@ -1525,6 +1543,66 @@ export function PalaceOfficesOverlay({
                     و {remainingEternalCount} آخرون في السجل
                   </p>
                 )}
+
+                {/* First-session fix S3: سجل المغادرين — citizens who
+                    emigrated are named here permanently, with the
+                    why-band. They are NOT in the eternal record above:
+                    they did not die, and that book is the dead's. */}
+                <div className="pt-2 border-t border-[#E3D3AC] space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="font-extrabold text-[#2B2118]">
+                      سجل المغادرين
+                    </span>
+                    <span className="text-[11px] font-extrabold text-[#5E5142] tabular-nums-latin">
+                      {departureRecord.length} قيد
+                    </span>
+                  </div>
+
+                  {visibleDepartures.length === 0 ? (
+                    <p className="py-4 text-center text-xs font-bold text-[#7A6B58]">
+                      لم يغادر أحد المملكة بعد
+                    </p>
+                  ) : (
+                    <div className="space-y-1.5">
+                      {visibleDepartures.map((rec) => {
+                        const lastJobLabel =
+                          rec.lastJobThemeId &&
+                          STRINGS.themes[rec.lastJobThemeId as ThemeId]
+                            ? STRINGS.themes[rec.lastJobThemeId as ThemeId].name
+                            : null;
+                        return (
+                          <div
+                            key={`${rec.citizenId}-${rec.departureMonth}`}
+                            className="p-2.5 rounded-lg bg-[#F5EFE2] border border-[#DBD0BC] space-y-1 text-[11px]"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="font-extrabold text-[#2B2118] truncate">
+                                {rec.name}{' '}
+                                <span className="font-bold text-[#6F5C43] tabular-nums-latin">
+                                  ({rec.ageAtDeparture} سنة)
+                                </span>
+                              </div>
+                              <span className="px-2 py-0.5 rounded border bg-[#ECE7DD] border-[#B9AE9A] text-[#4F4336] text-[10px] font-extrabold shrink-0">
+                                {DEPARTURE_REASON_LABELS_AR[rec.reason]}
+                              </span>
+                            </div>
+                            <div className="text-[10px] font-bold text-[#6F5C43] tabular-nums-latin">
+                              الولادة: {formatGameMonthAr(rec.birthMonth)} · المغادرة:{' '}
+                              {formatGameMonthAr(rec.departureMonth)}
+                              {lastJobLabel ? ` · آخر عمل: ${lastJobLabel}` : ''}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {remainingDepartureCount > 0 && (
+                    <p className="pt-1 text-center text-[11px] font-extrabold text-[#6F5C43] tabular-nums-latin">
+                      و {remainingDepartureCount} آخرون في سجل المغادرين
+                    </p>
+                  )}
+                </div>
               </div>
             </div>
           )}

@@ -777,6 +777,11 @@ export interface ReconcileResult {
   // removed here (emigration priorities + forced visa departures).
   arrivalsCount: number;
   emigratedCount: number;
+  // First-session fix S3: the citizens THIS call removed, by identity —
+  // the removal funnel's own copies, captured before removal. Callers
+  // freeze them into the permanent departure record; before this field
+  // existed, emigrants vanished from every list in the game.
+  departedCitizens: Citizen[];
 }
 
 interface BirthCoupleCandidate {
@@ -970,9 +975,13 @@ export function reconcileCitizens(input: ReconcileInput): ReconcileResult {
   // input.currentDay as arrivedDay at the end of the call.
   const newArrivalIds = new Set<number>();
   let emigratedCount = 0;
+  // First-session fix S3: every removal through the single funnel is
+  // captured by identity for the caller's departure record.
+  const departedCitizens: Citizen[] = [];
 
   const removeCitizensById = (idsToRemove: Set<number>, isExternalVisa = false): number => {
     const leaving = list.filter((c) => idsToRemove.has(c.id));
+    departedCitizens.push(...leaving);
     for (const remCitizen of leaving) {
       const remWealth = Math.max(0, Math.floor(remCitizen.wealth));
       nextCitizenWealth = Math.max(0, nextCitizenWealth - remWealth);
@@ -1475,6 +1484,7 @@ export function reconcileCitizens(input: ReconcileInput): ReconcileResult {
     localEmigratedWealth,
     arrivalsCount,
     emigratedCount,
+    departedCitizens,
   };
 }
 

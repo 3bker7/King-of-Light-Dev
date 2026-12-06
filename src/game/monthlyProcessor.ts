@@ -68,7 +68,11 @@ import {
 import { applyMonthlyInstitutions } from './institutions';
 import { runLaborMatching } from './laborOffice';
 import { runMarriageOffice } from './marriageOffice';
-import { processDeaths } from './mortality';
+import {
+  appendDepartureRecords,
+  buildDepartureRecord,
+  processDeaths,
+} from './mortality';
 import {
   settleArrearsPool,
   settleDailyWageDay,
@@ -132,6 +136,7 @@ import type {
   CultureVector,
   DecisionRecord,
   DeceasedRecord,
+  DepartureRecord,
   Decree,
   EstateRecord,
   HealthState,
@@ -252,6 +257,10 @@ export interface MonthlyProcessorInput {
   skipBriefing?: boolean;
   isOffline?: boolean;
   eternalRecord?: DeceasedRecord[];
+  /** First-session fix S3: the departure record threaded through the
+   * month (absent = starts empty, the pre-fix behaviour for direct
+   * callers; both live call sites pass the threaded state). */
+  departureRecord?: DepartureRecord[];
   lastDeathMonth?: number;
   /** V5 Prompt 11: inheritance & cemetery state threaded through the month. */
   estates?: EstateRecord[];
@@ -332,6 +341,8 @@ export interface MonthlyProcessorResult {
   provinceEvents: ProvinceEvent[];
   addedProvinceEvents: ProvinceEvent[];
   eternalRecord: DeceasedRecord[];
+  /** First-session fix S3: the departure record after this month. */
+  departureRecord: DepartureRecord[];
   lastDeathMonth: number;
   /** V5 Prompt 11: inheritance & cemetery state after this month. */
   estates: EstateRecord[];
@@ -562,6 +573,11 @@ export function runMonthlyProcessor(
     sanitizePopulationLedgerOnHydrate(input.populationLedger);
   let eternalRecord: DeceasedRecord[] = Array.isArray(input.eternalRecord)
     ? input.eternalRecord
+    : [];
+  let departureRecord: DepartureRecord[] = Array.isArray(
+    input.departureRecord
+  )
+    ? input.departureRecord
     : [];
   let lastDeathMonth =
     typeof input.lastDeathMonth === 'number' &&
@@ -884,6 +900,7 @@ export function runMonthlyProcessor(
   // the kingdom they are born into (institutions + lived sentiment,
   // computed from the citizens/cubes as they stand this month).
   const culturePressure = computeKingdomCulturePressure(citizens, cubes);
+  const citizensBeforeReconcile = citizens;
   const recRes = reconcileCitizens({
     citizens,
     nextCitizenId,
@@ -898,6 +915,23 @@ export function runMonthlyProcessor(
   nextCitizenId = recRes.nextCitizenId;
   citizenWealth = recRes.citizenWealth;
   policeRecords = recRes.policeRecords;
+  // First-session fix S3: this month's emigrants are frozen into the
+  // permanent departure record before their living objects are gone —
+  // who, when, and the why-band ('conditions': the reconcile shrink
+  // path; visa departures record themselves in visas.ts).
+  if (recRes.departedCitizens.length > 0) {
+    departureRecord = appendDepartureRecords(
+      departureRecord,
+      recRes.departedCitizens.map((c) =>
+        buildDepartureRecord(
+          c,
+          citizensBeforeReconcile,
+          nextTotalMonths,
+          'conditions'
+        )
+      )
+    );
+  }
   if (recRes.localEmigratedWealth > 0) {
     const emigTx = transferGold(
       {
@@ -2341,6 +2375,7 @@ export function runMonthlyProcessor(
     provinceEvents: nextProvinceEvents,
     addedProvinceEvents,
     eternalRecord,
+    departureRecord,
     lastDeathMonth,
     estates,
     cemetery,

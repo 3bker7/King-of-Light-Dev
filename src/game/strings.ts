@@ -615,6 +615,23 @@ export const STRINGS = {
     notEnoughMaterials: 'المواد المطلوبة للبناء غير كافية في مخزن المملكة',
     rockyRequired: 'هذا المنجم يُبنى على الأرض الصخرية فقط',
     invalidPlacement: 'لا يمكن وضع هذا المبنى في هذا الموقع',
+    // First-session fix S7: every placement refusal names its true reason.
+    placementLevelLocked: (level: number) =>
+      `هذا المبنى مقفل حتى المستوى ${level}`,
+    placementOccupied: 'هذا الموقع مشغول بمبنى آخر',
+    placementNotOwned: 'هذه الأرض ليست من أرضك بعد',
+    placementPrivateOwned: 'هذه الأرض مملوكة لأحد المواطنين',
+    // First-session fix S1: water is a founding necessity, not a surprise.
+    foundingMissionWithWater: (foodDays: number, waterDays: number) =>
+      `بدأت مملكتك بمخزون طعام يكفي نحو ${foodDays} أيام وماء يكفي نحو ${waterDays} أيام — مهمتاك الأوليان: ابنِ مصدر طعام (مزرعة أو بحر) وبئراً للماء قبل أن ينفدا. تنبيه: المزرعة نفسها تشرب من مخزون الماء.`,
+    waterShortageWarning: (days: number) =>
+      days < 1
+        ? 'الماء المتبقي يكفي أقل من يوم! ابنِ بئراً الآن حتى لا يعطش الشعب.'
+        : `الماء المتبقي يكفي نحو ${days === 1 ? 'يوم واحد' : `${days} أيام`} فقط — ابنِ بئراً قبل أن يعطش الشعب.`,
+    // First-session fix S8: the food-days guidance is re-issued, with the
+    // new figure, when population growth materially shrinks it.
+    foodGuideUpdate: (days: number) =>
+      `كبر شعبك وتغيّر الحساب: مخزون الطعام الحالي يكفي نحو ${days} أيام فقط بالمعدل الجديد — ابنِ مصدر طعام إضافياً.`,
   },
 
   modals: {

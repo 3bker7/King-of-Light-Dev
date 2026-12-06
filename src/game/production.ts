@@ -329,17 +329,37 @@ export function checkMaterialCosts(
   return { ok: missing.length === 0, missing };
 }
 
+// First-session fix S7: a refusal carries its TRUE reason so the player
+// hears "locked until level 2" / "wrong terrain" / "site occupied" —
+// never one generic sentence for all three.
+export type PlacementRefusalReason =
+  | 'level_locked'
+  | 'rocky_required'
+  | 'occupied'
+  | 'not_owned'
+  | 'private_owned'
+  | 'invalid';
+
 export function canPlaceThemeOnCube(
   cube: Cube,
   themeId: ThemeId,
   level: 1 | 2
-): { valid: boolean; targetSlot: SlotIndex | null; reason?: 'rocky_required' | 'invalid' } {
-  if (cube.owner !== 'player' || cube.privateOwnerId != null || cube.collateralLoanId != null) {
+): { valid: boolean; targetSlot: SlotIndex | null; reason?: PlacementRefusalReason } {
+  if (cube.owner !== 'player') {
+    return { valid: false, targetSlot: null, reason: 'not_owned' };
+  }
+  if (cube.privateOwnerId != null) {
+    return { valid: false, targetSlot: null, reason: 'private_owned' };
+  }
+  if (cube.collateralLoanId != null) {
     return { valid: false, targetSlot: null, reason: 'invalid' };
   }
   const theme = THEMES[themeId];
-  if (theme.unlockLevel > level || themeId === 'palace' || themeId === 'diamond_shop') {
+  if (themeId === 'palace' || themeId === 'diamond_shop') {
     return { valid: false, targetSlot: null, reason: 'invalid' };
+  }
+  if (theme.unlockLevel > level) {
+    return { valid: false, targetSlot: null, reason: 'level_locked' };
   }
   if (theme.rockyOnly && !cube.isRocky) {
     return { valid: false, targetSlot: null, reason: 'rocky_required' };
@@ -349,7 +369,7 @@ export function canPlaceThemeOnCube(
     if (cube.themeId === null && cube.secondThemeId === null) {
       return { valid: true, targetSlot: 0 };
     }
-    return { valid: false, targetSlot: null, reason: 'invalid' };
+    return { valid: false, targetSlot: null, reason: 'occupied' };
   }
 
   // Half-size theme
@@ -359,7 +379,7 @@ export function canPlaceThemeOnCube(
   if (THEMES[cube.themeId].footprint === 'half' && cube.secondThemeId === null) {
     return { valid: true, targetSlot: 1 };
   }
-  return { valid: false, targetSlot: null, reason: 'invalid' };
+  return { valid: false, targetSlot: null, reason: 'occupied' };
 }
 
 export type FreeSpacePlacementReason = 'free_space';
@@ -381,7 +401,7 @@ export function canPlaceThemeOnCubeChecked(
 ): {
   valid: boolean;
   targetSlot: SlotIndex | null;
-  reason?: 'rocky_required' | 'invalid' | FreeSpacePlacementReason;
+  reason?: PlacementRefusalReason | FreeSpacePlacementReason;
   freeSpaceViolations?: FreeSpaceViolation[];
 } {
   const base = canPlaceThemeOnCube(cube, themeId, level);
