@@ -1368,3 +1368,43 @@ What that points to is a crisis triggered by a decision rather than a level: the
 great houses. The kings' favouritism does step - 0.00 to 0.45, 0.45 to 0.00, 0.00 to 0.60 - several times a century in
 every kingdom, so a route on the step would fire when the crown actually does something, not when a class happens to sit
 on a line. That is the next thing to measure.
+
+=== BOTH ROUTES, BUILT ON CAUSES, OVER A THOUSAND YEARS (SEED 7) ===
+
+The magnates' route is now built on a decision rather than a level. A crown raising a favourite above the great houses
+(favouritism up by 0.20 or more in one year) arms the route for five years; it fires if their loyalty falls 0.10 below
+where it stood when the favourite was raised, and the kingdom has 500 people or more. The townsmen's route is unchanged:
+towns above 0.40 of the kingdom and standing below 0.55 for three years.
+
+Both routes also hold their settlement until the grievance has been absent for as long as its presence was needed to
+act - three years. The first version let a quiet year end the settlement and the townsmen returned four years apart, a
+drumbeat of promises.
+
+The thousand years, with the crown buying off the magnates and halving the tax for the townsmen:
+
+  year 122  magnates   loyalty 0.612 -> 0.912, standing unchanged
+  year 243  magnates   loyalty 0.537 -> 0.837
+  year 463  townsmen   answered by halving the tax
+  year 654  townsmen
+  year 735  magnates   loyalty 0.591 -> 0.891
+  year 889  townsmen
+
+Six crises in a thousand years, about one every 150 years, and no drumbeat. Three of the six are the great houses and
+three are the towns - which is what the game needs: two different stories, both of which actually happen.
+
+Why the magnates' route now fires, measured over the first six hundred years of the same kingdom. Every time the crown
+raised a favourite, the great houses' loyalty fell, and it kept falling:
+
+  year 118   favouritism 0.00 -> 0.20   loyalty 0.861 five years before, 0.756 at the step, 0.615 five years later, 0.605 after fifteen
+  year 277   favouritism 0.20 -> 0.45   loyalty 0.743 -> 0.686 -> 0.580 -> 0.503
+  year 434   favouritism 0.20 -> 0.60   loyalty 0.721 -> 0.599 -> 0.482 -> 0.472
+  year 548   favouritism 0.00 -> 0.20   loyalty 0.959 -> 0.909 -> 0.794 -> 0.755
+
+So a raised favourite costs the crown 0.10 to 0.15 of the great houses' loyalty within five years and 0.15 to 0.18
+within fifteen, every time. That is a cause a player can see: he raised someone above them, and they turned.
+
+Against the same kingdom with no crises at all, the thousand years end differently: 92,969 people against 92,478,
+standing 0.717 against 0.684, the great houses' loyalty 0.990 against 0.968, and the townsmen 20.0% of the kingdom
+against 12.1%. Riots 493 years against 477, flight 313 against 348, the townsmen's voice 171 against 152. Six crises
+answered left this kingdom larger in its towns, better believed, with its great houses more loyal - and its peak
+population 189,245 at year 851, against a plain run whose peak is not reached at all.

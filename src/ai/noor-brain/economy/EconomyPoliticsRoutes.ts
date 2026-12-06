@@ -19,9 +19,24 @@ export interface RouteStreaks {
   magnates: number; townsmen: number;
   /** a route that has just been settled stays quiet until its grievance has actually cleared for a year */
   barredMagnates?: boolean; barredTownsmen?: boolean;
+  /** the crown's favouritism last year, so a step up can be seen */
+  lastFavouritism?: number;
+  /** the magnates' loyalty in the year the favourite was raised */
+  eliteAtStep?: number;
+  /** the last year in which a favourite raised this year still counts */
+  armedUntil?: number;
+  /** years the grievance has been absent since a settlement, per route */
+  clearMagnates?: number; clearTownsmen?: number;
 }
 
-export const newRouteStreaks = (): RouteStreaks => ({ magnates: 0, townsmen: 0, barredMagnates: false, barredTownsmen: false });
+export const newRouteStreaks = (): RouteStreaks => ({ magnates: 0, townsmen: 0, barredMagnates: false, barredTownsmen: false, lastFavouritism: 0, eliteAtStep: 0, armedUntil: 0 });
+
+/** A favourite raised above the great houses: a step of this much favouritism in one year. */
+export const FAVOUR_STEP = 0.20;
+/** How far their loyalty has to fall below where it stood when the favourite was raised. */
+export const MAGNATES_FALL = 0.10;
+/** And how long after the raising it still counts. */
+export const ARM_YEARS = 5;
 
 /** A crisis needs the condition to hold, not to flicker: three years running. */
 export const CRISIS_YEARS = 3;
@@ -44,20 +59,33 @@ export interface RouteResult { route: CrisisRoute | null; streaks: RouteStreaks 
  * Read one year and say whether a crisis has arrived, and by which road. The magnates move before the townsmen when
  * both are ready: a house with land and men acts first.
  */
-export function crisisRoute(year: PoliticsYear, streaks: RouteStreaks): RouteResult {
-  const magnatesGrievance = year.people >= MAGNATES_MIN_PEOPLE && year.elite < MAGNATES_LOYALTY;
+export function crisisRoute(year: PoliticsYear, streaks: RouteStreaks, opts: { favouritism?: number } = {}): RouteResult {
+  // The magnates' grievance is a decision, not a level: the crown raised a new favourite above them, and their standing
+  // fell as a result. A class that merely sits below a line is a class pinned on the line; a house that was passed over
+  // has a reason. So the route is armed by the step and fires on the fall.
+  const fav = opts.favouritism ?? streaks.lastFavouritism ?? 0;
+  const stepped = fav - (streaks.lastFavouritism ?? 0) >= FAVOUR_STEP;
+  const armedUntil = stepped ? year.year + ARM_YEARS : (streaks.armedUntil ?? 0);
+  const eliteAtStep = stepped ? year.elite : (streaks.eliteAtStep ?? year.elite);
+  const armed = year.year <= armedUntil && year.people >= MAGNATES_MIN_PEOPLE;
+  const magnatesGrievance = armed && year.elite <= eliteAtStep - MAGNATES_FALL;
   const townsmenGrievance = year.currents.townsmen > TOWNSMEN_SHARE && year.legitimacy < TOWNSMEN_STANDING;
   // a settlement holds while the grievance lasts: once answered, that route is barred until its grievance has cleared
-  const barredMagnates = magnatesGrievance ? (streaks.barredMagnates ?? false) : false;
-  const barredTownsmen = townsmenGrievance ? (streaks.barredTownsmen ?? false) : false;
+  // A settlement holds until the grievance has been absent for as long as its presence was needed to act: three years.
+  // One quiet year is not a peace - the first version let the townsmen return four years apart, a drumbeat of promises.
+  const clearM = magnatesGrievance ? 0 : (streaks.clearMagnates ?? 0) + 1;
+  const clearT = townsmenGrievance ? 0 : (streaks.clearTownsmen ?? 0) + 1;
+  const barredMagnates = (streaks.barredMagnates ?? false) && clearM < CRISIS_YEARS;
+  const barredTownsmen = (streaks.barredTownsmen ?? false) && clearT < CRISIS_YEARS;
   const magnates = magnatesGrievance && !barredMagnates;
   const townsmen = townsmenGrievance && !barredTownsmen;
   const next: RouteStreaks = {
     magnates: magnates ? streaks.magnates + 1 : 0,
     townsmen: townsmen ? streaks.townsmen + 1 : 0,
     barredMagnates, barredTownsmen,
+    lastFavouritism: fav, eliteAtStep, armedUntil, clearMagnates: clearM, clearTownsmen: clearT,
   };
-  if (next.magnates >= CRISIS_YEARS) return { route: 'magnates', streaks: { ...next, magnates: 0, townsmen: 0, barredMagnates: true, barredTownsmen: next.barredTownsmen } };
-  if (next.townsmen >= CRISIS_YEARS) return { route: 'townsmen', streaks: { ...next, magnates: 0, townsmen: 0, barredTownsmen: true } };
+  if (next.magnates >= CRISIS_YEARS) return { route: 'magnates', streaks: { ...next, magnates: 0, townsmen: 0, barredMagnates: true, clearMagnates: 0 } };
+  if (next.townsmen >= CRISIS_YEARS) return { route: 'townsmen', streaks: { ...next, magnates: 0, townsmen: 0, barredTownsmen: true, clearTownsmen: 0 } };
   return { route: null, streaks: next };
 }
