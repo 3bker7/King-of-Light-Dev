@@ -611,3 +611,23 @@ years.
 
 That closes the outside pass's last point. What remains open on the politics line is the wiring into the game's yearly
 turn, which needs a file another worker owns.
+
+=== A FIFTH SEED (5): THE FALL IS NOT EVEN THE USUAL OUTCOME ===
+
+  seed   peak people (year)   lowest after the peak   final people   standing range   soil low   channels (none / riot / voice / quiet / flight)
+  5      211,146 (657)        82,741                  201,421        0.281-0.705      0.847      10 / 449 / 361 / 3 / 177
+  neighbours: 5 raid years, 58 tribute years, 44 trade years (actions 2,800 nothing, 62 tribute, 7 raid, 131 trade).
+
+Seed 5 falls hard - 211,146 down to 82,741 - and then climbs all the way back to 201,421 by year 1000. So of five
+thousand-year runs, three end between 92,000 and 106,000 and two end near or above 160,000: one that never falls
+(seed 11, 161,746) and one that falls and recovers (seed 5, 201,421). The corrected reading, replacing both earlier
+versions of this claim:
+  - the model makes a deep fall common (four of five runs drop by half or more at some point), and
+  - the model does not settle at a size: what a kingdom looks like at year 1000 depends on whether it was falling or
+    recovering at that moment, not on a resting point.
+What five seeds now agree on, and this is the part that has not moved:
+  - no run is quiet: quiet years 405, 24, 16, 48, 10 out of a thousand. Four of five are loud almost every year.
+  - the crown's standing never passes 0.787 and ends between 0.50 and 0.69 in every run.
+  - the ground is never worn out: lowest 0.839, 0.936, 0.916, 0.924, 0.847.
+  - the neighbours almost never raid a kingdom that grows: 0 to 7 raid years per thousand in all four runs that
+    carried them, against tribute demands in the dozens.
