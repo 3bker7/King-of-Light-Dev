@@ -1668,3 +1668,17 @@ what a crown concedes. That is a design decision and it is not made yet.
 Two things to check before this goes anywhere: the seven crises cluster - six of them inside forty years, one every eight
 years - which is the settlement bar releasing and a new levy arriving, and that rhythm looks mechanical enough to be
 examined rather than accepted. And this is one kingdom: the other six have not been run with the new route.
+
+THE RHYTHM, CHECKED RATHER THAN ACCEPTED.
+
+Six crises inside forty years looked like a drum, so it was traced. The levy years in that kingdom are 104, 112, 120, 128,
+136, 144 and 152 - exactly every eight years - and that cadence belongs to the neighbours' own raid schedule, not to this
+route: the settlement bar played no part in it. The route fired at six of those seven levy years; it did not fire at 104
+because the towns' loyalty that year was 0.499, above the line.
+
+The confirming level does discriminate over the long run but not everywhere: across the thousand years only 19.7% of years
+sit below the line (median 0.486), and after year 300 only 10.4% of levy-free years do. But between 118 and 170 the towns'
+loyalty sat at 0.41 to 0.44, just under the line, so every levy in that stretch produced a crisis, and after year 255 no
+levy ever again coincided with a town that distrusted the crown: the last 745 years of that kingdom had no crisis at all.
+So the cluster is two things, both measured - a neighbour raiding every eight years, and a stretch where the towns sat just
+under the line - and not the bar, which was the first suspicion and was wrong.
