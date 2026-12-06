@@ -937,3 +937,56 @@ Not a conclusion - the run is not finished. Recorded so the numbers are not lost
 by year 642 the townsmen have had 0 voice years, against 268 voice years over the whole thousand under the old inputs.
 Channels to 642: riot 373, flight 254, none 13, quiet 2, voice 0. Population 304,676 at year 642. If the run finishes
 the way the other six did, seed 8 will be the loudest kingdom of the seven.
+
+=== SEED 8 RE-RUN WITH THE REAL INPUTS ===
+
+  channels over 1000 years    none   riot   voice   quiet   flight
+  base rate, no favouritism   16     467    268     2       247
+  real rate and favouritism   13     502    196     2       287
+
+  standing 0.347-0.732 both times;  final standing 0.668 -> 0.629
+  population, peak and final: unchanged (402,613 at year 690, 100,722 at year 1000), as it must be.
+  neighbours: 19 raid years, 61 tribute years, 135 trade years (actions 2,512 nothing, 62 tribute, 23 raid, 403 trade)
+  against 0 raid years, 13 tribute years, 135 trade years under the old inputs. This kingdom was never raided at all in
+  the old table; under the real inputs its neighbours raid it in 19 of the thousand years and it pays tribute in 61
+  instead of 13.
+  The townsmen's voice appears only in the last four hundred years: 0 voice years to year 600, 56 in 601-800, 140 in
+  801-1000. The first six hundred years are riots and people leaving the land.
+
+Seven of seven tables are now re-run with the real inputs. This was the largest and slowest kingdom (402,613 people at
+its peak, 14 years per hundred-second chunk at that size).
+
+=== SEVEN KINGDOMS, CORRECTED: WHAT THE RECORD NOW SAYS ===
+
+All seven thousand-year tables have been re-run with the tax rate the crown really sets (base x the king's multiplier)
+and the favouritism the king really sets. The older tables are wrong-input and are kept only as a record of the error.
+
+  seed        voice  old -> new    riot  old -> new    flight old -> new    final standing old -> new
+  20261205     251 -> 100          298 -> 538           19 -> 327            0.606 -> 0.485
+  7            316 -> 152          413 -> 477          244 -> 348            0.686 -> 0.684
+  11           464 -> 291          331 -> 389          154 -> 290            0.510 -> 0.394
+  13           514 -> 219          296 -> 406          152 -> 344            0.622 -> 0.566
+  17           408 -> 253          397 -> 459          159 -> 269            0.653 -> 0.609
+  5            361 -> 321          449 -> 463          177 -> 205            0.500 -> 0.445
+  8            268 -> 196          467 -> 502          247 -> 287            0.668 -> 0.629
+  ------------------------------------------------------------------------------------------------------
+  total       2582 -> 1532        2651 -> 3234        1152 -> 2070     mean 0.606 -> 0.545
+
+  quiet years, all seven kingdoms: 41 -> 15.  years with no channel at all: 574 -> 149.
+
+1. Seven for seven: the townsmen's voice falls, riots rise, people leaving the land rise, and the crown ends less
+   believed. Nothing about the direction depends on the seed.
+2. The size of the shift follows what the king was really doing. Seed 7 barely moves (voice 316 -> 152 but riots only
+   413 -> 477 and standing 0.686 -> 0.684); it is the kingdom whose king taxed nearest the base and favoured least.
+   Seed 8 and seed 5, the two largest kingdoms, move least in voice; the middle-sized kingdoms move most.
+3. There is no quiet century anywhere. Before the correction the seven tables held 41 quiet years and 574 years with
+   nothing happening; now 15 and 149, and the kingdom that was 405 years silent in the old table is silent 35 years.
+   The quiet middle of the first run was made by telling the politics the crown was taxing 0.060 and playing no
+   favourites while it was really taxing more and favouring whom it liked.
+4. The neighbours react to the real burden, not only the kingdom's own mood. Tribute years rise in all six kingdoms
+   where both tables were kept (74->97, 13->61, 68->77, 55->68, 57->83, 58->85) and raid years rise in five of them
+   (3->4, 0->19, 7->12, 3->15, 5->12; 12->13 in the sixth). Trade years are identical in every seed, as they must be:
+   trade does not read the tax rate.
+5. The economy is untouched by all of this - every population, peak and final is identical old and new - because the
+   politics reads the kingdom and nothing yet feeds back. That is the next piece of work, and it is blocked on the
+   yearly turn being opened by the worker who owns it.
