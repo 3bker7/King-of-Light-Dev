@@ -124,6 +124,8 @@ a riot costs 0.030. It fades exactly as it should: half a riot is worth 0.0165 o
 thirty, 0.0003 after sixty.
 
 And there is a ceiling: however many riots a kingdom has lived through, the remembered unrest is counted as at most one
-riot's worth before it is applied. So the past can never cost the crown more than 0.06 of standing. That is a choice in
-the code, and it is the reason the record never dominates these kingdoms. Whether it should be that way is a question
-for the design, not something to change quietly.
+riot's worth before it is applied, so the past can never cost the crown more than 0.06 of standing. I checked whether
+that ceiling is what keeps the past light, and it is not: at year 1000 the uncapped sum reaches only 0.019 against a
+ceiling of 1.0, so the ceiling never comes into play. What keeps the past light is that its events are old and the
+people who lived them are dead. If the record should weigh more in a long kingdom, the lever is how long the dead keep
+their grudge, not the ceiling.

@@ -729,8 +729,11 @@ lived it are dead.
 
 What this settles:
   1. The record's heaviest possible cost is 0.06 of standing and 0.033 of the powerful's loyalty, because the term is
-     capped at one riot's worth no matter how many riots are remembered. That is a design choice in the code, not a
-     measured outcome, and it is the reason memory never dominated the long runs.
+     capped at one riot's worth no matter how many riots are remembered. That is a design choice in the code. It is NOT,
+     however, what limits memory in practice: the cap was checked against every long run's record at year 1000 and the
+     uncapped sum reaches only 0.0191 at its highest (seed 5, 64 remembered riots) against a cap of 1.0, so the cap
+     never binds. What makes memory small in these kingdoms is that its events are old and the witnesses dead, not the
+     ceiling. Removing the cap would change nothing measurable in any run measured here.
   2. The fading is exact: half every thirty years, and only among the living. A riot of weight 0.5 is worth 0.0165 of
      standing a decade later, 0.0044 after thirty years, and 0.0003 after sixty.
   3. The earlier "about a tenth of standing" figure is withdrawn. It was never a run, and the measurement gives a
