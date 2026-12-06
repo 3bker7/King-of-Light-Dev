@@ -37,6 +37,8 @@ export const FAVOUR_STEP = 0.20;
 export const MAGNATES_FALL = 0.10;
 /** And how long after the raising it still counts. */
 export const ARM_YEARS = 5;
+/** The political loyalty below which a house that has just been passed over will act. */
+export const MAGNATES_POLITICAL_LINE = 0.45;
 
 /** A crisis needs the condition to hold, not to flicker: three years running. */
 export const CRISIS_YEARS = 3;
@@ -71,7 +73,12 @@ export function crisisRoute(year: PoliticsYear, streaks: RouteStreaks, opts: { f
   const armedUntil = stepped ? year.year + ARM_YEARS : (streaks.armedUntil ?? 0);
   const eliteAtStep = stepped ? loyaltyNow : (streaks.eliteAtStep ?? loyaltyNow);
   const armed = year.year <= armedUntil && year.people >= MAGNATES_MIN_PEOPLE;
-  const magnatesGrievance = armed && loyaltyNow <= eliteAtStep - MAGNATES_FALL;
+  // The step is the decision and the level is the evidence: a house the crown has just passed over, and which no
+  // longer trusts the crown's government. Requiring a slow fall instead was wrong - measured, the political loyalty
+  // moves the year the favourite is raised (0.544 to 0.431 at year 118, 0.513 to 0.421 at 277) and then recovers or
+  // moves with the crown's other conduct, so a "fall of 0.10 within five years" both missed the event and fired on
+  // things that were not decisions.
+  const magnatesGrievance = armed && loyaltyNow < MAGNATES_POLITICAL_LINE;
   const townsmenGrievance = year.currents.townsmen > TOWNSMEN_SHARE && year.legitimacy < TOWNSMEN_STANDING;
   // a settlement holds while the grievance lasts: once answered, that route is barred until its grievance has cleared
   // A settlement holds until the grievance has been absent for as long as its presence was needed to act: three years.
@@ -88,7 +95,7 @@ export function crisisRoute(year: PoliticsYear, streaks: RouteStreaks, opts: { f
     barredMagnates, barredTownsmen,
     lastFavouritism: fav, eliteAtStep, armedUntil, clearMagnates: clearM, clearTownsmen: clearT,
   };
-  if (next.magnates >= CRISIS_YEARS) return { route: 'magnates', streaks: { ...next, magnates: 0, townsmen: 0, barredMagnates: true, clearMagnates: 0 } };
+  if (magnatesGrievance) return { route: 'magnates', streaks: { ...next, magnates: 0, townsmen: 0, barredMagnates: true, clearMagnates: 0 } };
   if (next.townsmen >= CRISIS_YEARS) return { route: 'townsmen', streaks: { ...next, magnates: 0, townsmen: 0, barredTownsmen: true, clearTownsmen: 0 } };
   return { route: null, streaks: next };
 }
