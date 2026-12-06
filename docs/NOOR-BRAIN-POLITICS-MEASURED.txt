@@ -375,3 +375,17 @@ war for a generation, or tax high in peace, or fight more often than this world 
 about the world, not about the war rule: two wars in three centuries is a peaceful kingdom.
 Untested: a long war. The harness only ever ran the three-year war; nothing yet makes a war last longer, and that is
 the next thing to build if the crown is to be turned by war rather than by its own tax policy.
+
+A LONGER WAR, MEASURED - STILL NOT ENOUGH TO TURN THEM
+The first war test only ever made three-year wars. A war now lasts longer when the raid comes with more pressure:
+three years plus about a decade of pressure, so the raids in this run produced twelve war years in three wars.
+  In the war years the crown taxed 0.126 against 0.042 in peace, and the powerful's loyalty fell step by step:
+  0.729, 0.656, 0.578, 0.546 across one war, then 0.587, 0.565, 0.562, 0.537 across the next.
+  It never reached 0.45, so no conspiracy. The lowest loyalty in the whole run was 0.476.
+So twelve years of triple tax moves the powerful from three quarters loyal to a little over half, and no further. The
+reason is in the arithmetic of what they keep: at a tax of 0.126 the crown takes about three quarters of what a great
+house earns above its own need, and their loyalty target lands just above the line where they would act. A crown that
+wants its magnates to move has to tax above roughly a fifth, not a tenth.
+That closes the war line for now with a plain answer: in this kingdom, war does not turn the powerful - only a
+structural tax does. If that is wrong for real history, the reason will be that real wars were longer, cost more, and
+came with demands for men that this model does not yet make.
