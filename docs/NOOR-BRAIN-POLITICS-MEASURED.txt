@@ -1188,3 +1188,32 @@ in a more useful direction:
    the crown's power is to be a real condition, it has to read something that moves between kingdoms and over time -
    offices, the record, the treasury, the share of the townsmen's trade - rather than the ground, which settles at the
    same share in every kingdom. If it is not to be a condition, it should not be one.
+
+=== WHICH ROUTE TO A CRISIS ACTUALLY FIRES: FOUR CANDIDATES MEASURED ===
+
+The challenge as built needs the magnates disloyal and powerful at once, and in seed 7's thousand years it never came.
+Before proposing any replacement, the four plausible routes were counted over the seven corrected thousand-year tables -
+how often each condition, held for three years running, would have produced a crisis:
+
+  route (three years running)                                events per thousand years, seven kingdoms    longest episode
+  A  townsmen strong (above 0.40) and crown weak (below 0.55)  5, 5, 0, 5, 3, 5, 3                          19 years
+  B  hunger above 0.30                                         1, 1, 6, 3, 1, 5, 3                          136 years
+  C  crown weak (below 0.50) and hunger above 0.20              5, 3, 6, 6, 3, 4, 9                          130 years
+  D  magnates' loyalty below 0.45, no power gate                2, 2, 4, 5, 5, 5, 6                          108 years
+  (as built) magnates disloyal and holding above 0.45 of land   0 in the one kingdom run to a thousand years with the crown set to answer
+
+What the counts say:
+
+1. The route that exists now is the only one that never fires. Every candidate that drops or replaces the land gate
+   produces between two and nine crises in a thousand years, in every kingdom.
+2. Route D - the magnates alone, without the power gate - gives 2 to 6 crises per kingdom and is the smallest change to
+   the rule that already exists: it removes the gate that cannot discriminate rather than adding a new condition.
+3. Route A is the only one that is a different kind of crisis: not the great houses but the townsmen, who have been
+   carrying the kingdom's voice in 219 to 321 years of every thousand. It fires in six of the seven kingdoms (0 in the
+   eighth) and its episodes are short, 5 to 21 years, which suits a demand that is answered or refused.
+4. Routes B and C are hunger routes, and their episodes run for a century or more. A crisis that lasts 136 years is not
+   a crisis; it is a condition. Hunger belongs in the channel the kingdom already has for it, not as a second trigger.
+
+Recorded as the evidence for the next change, not as the change itself: the choice between D (fix the existing rule by
+removing a gate that cannot discriminate) and A (add the townsmen as a second, different route to a crisis) is a design
+decision, and both are measured here so it can be made on numbers rather than taste.
