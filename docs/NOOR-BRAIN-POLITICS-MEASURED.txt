@@ -1307,3 +1307,40 @@ Recorded as the evidence for the next change, not the change itself: the loyalty
 share of the kingdom's income, and its movement year to year, rather than an absolute surplus that saturates the moment
 a kingdom grows. The candidate the record now points at is a house whose share is falling - to the towns, to the crown's
 favourites, to a rival house - and that is a cause a grown kingdom can actually produce.
+
+=== HOW FAR AND HOW OFTEN THE GREAT HOUSES' SHARE OF INCOME FALLS (SEED 7, 1000 YEARS) ===
+
+A thousand years were logged with the top tenth's share of the kingdom's income recorded every year. It swings between
+0.142 and 0.940 across the run, and in a grown kingdom (500 people or more) it falls often enough that a route built on
+direction alone would be a drumbeat:
+
+  25-year window, fall of at least    share of grown-kingdom years
+  0.02                                35.8%
+  0.05                                15.5%
+  0.08                                 5.2%
+  0.11                                 2.2%
+  0.14                                 0.9%
+
+  10-year window, fall of at least
+  0.02                                26.3%
+  0.05                                 8.0%
+  0.08                                 2.7%
+  0.11                                 0.7%
+
+So a serious fall - 0.08 over twenty-five years - happens in about one year in twenty, which is the right order for a
+crisis once the three-year rule and the settlement bar are applied. That is the depth the record supports.
+
+But the cause is not what I expected. The years with a deep fall are the years the towns are shrinking, not growing:
+
+  years with a deep fall (0.08 or more over 25 years)   45 years   townsmen change -0.063 on average
+  all other grown-kingdom years                        827 years   townsmen change +0.009 on average
+
+A great house's share of income collapses when the kingdom itself is contracting - riots, people leaving the land, the
+towns emptying - not when the towns are rising against it. Which means a route built on a falling share would mostly
+echo the hardship channels the kingdom already has, and would not be the distinct magnates' story it was meant to be.
+
+So the record's answer to "give the magnates' route a cause" is: not this one. The share does move, and it moves far,
+but it moves with the kingdom's fortunes rather than independently of them. The next candidate to measure is the one the
+lever prices already point at from the other side - the crown favouring a rival house at the great houses' expense -
+because favouritism is the one lever that lowers the magnates' loyalty directly (0.03 of loyalty per 0.15 of favour, and
+it turns negative past 0.60) without needing the kingdom to be in trouble first.
