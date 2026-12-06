@@ -59,16 +59,19 @@ export interface RouteResult { route: CrisisRoute | null; streaks: RouteStreaks 
  * Read one year and say whether a crisis has arrived, and by which road. The magnates move before the townsmen when
  * both are ready: a house with land and men acts first.
  */
-export function crisisRoute(year: PoliticsYear, streaks: RouteStreaks, opts: { favouritism?: number } = {}): RouteResult {
+export function crisisRoute(year: PoliticsYear, streaks: RouteStreaks, opts: { favouritism?: number; political?: number } = {}): RouteResult {
+  // The houses' loyalty here is their political loyalty when the caller has it (see EconomyPoliticsAristocracy): a
+  // judgement about the crown's government, not about how well they live. Without it, the material reading is used.
+  const loyaltyNow = opts.political ?? year.elite;
   // The magnates' grievance is a decision, not a level: the crown raised a new favourite above them, and their standing
   // fell as a result. A class that merely sits below a line is a class pinned on the line; a house that was passed over
   // has a reason. So the route is armed by the step and fires on the fall.
   const fav = opts.favouritism ?? streaks.lastFavouritism ?? 0;
   const stepped = fav - (streaks.lastFavouritism ?? 0) >= FAVOUR_STEP;
   const armedUntil = stepped ? year.year + ARM_YEARS : (streaks.armedUntil ?? 0);
-  const eliteAtStep = stepped ? year.elite : (streaks.eliteAtStep ?? year.elite);
+  const eliteAtStep = stepped ? loyaltyNow : (streaks.eliteAtStep ?? loyaltyNow);
   const armed = year.year <= armedUntil && year.people >= MAGNATES_MIN_PEOPLE;
-  const magnatesGrievance = armed && year.elite <= eliteAtStep - MAGNATES_FALL;
+  const magnatesGrievance = armed && loyaltyNow <= eliteAtStep - MAGNATES_FALL;
   const townsmenGrievance = year.currents.townsmen > TOWNSMEN_SHARE && year.legitimacy < TOWNSMEN_STANDING;
   // a settlement holds while the grievance lasts: once answered, that route is barred until its grievance has cleared
   // A settlement holds until the grievance has been absent for as long as its presence was needed to act: three years.

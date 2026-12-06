@@ -60,19 +60,20 @@ export const OFFICIALS_SHARE = 0.15;
 export const SOLVENT_YEARS = 0.05;
 
 export function aristocracyTerms(i: AristocracyInputs): AristocracyTerms {
-  const taxOverBase = i.baseTax > 0 ? i.taxRate / i.baseTax - 1 : 0;
+  const taxOverBase = i.baseTax > 0 && Number.isFinite(i.taxRate) ? i.taxRate / i.baseTax - 1 : 0;
+  const officials = Number.isFinite(i.schooledShare) ? i.schooledShare : 0;
   return {
     // a house that has been broken, or lives through disorder, cannot feel its property safe
     security: clamp(1 - Math.min(1, i.confiscations) - Math.min(1, i.riotsRemembered)),
     // custom is the base rate; anything above it is the crown taking what was not its to take
     privileges: clamp(-taxOverBase * 2),
     // the crown's clerks in the villages: intrusion, however well meant
-    autonomy: clamp(1 - 2 * Math.min(1, i.schooledShare / OFFICIALS_SHARE)),
+    autonomy: clamp(1 - 2 * Math.min(1, officials / OFFICIALS_SHARE)),
     // governing through favourites is the same thing as not consulting the established houses
     influence: clamp(-i.favouritism * 2),
     // war levies and taxes above custom are demands on the houses' own people and money
     obligations: clamp(-(i.warCost * 2 + Math.max(0, taxOverBase) * 2)),
-    payment: clamp((i.adults > 0 ? i.treasury / (i.adults * SOLVENT_YEARS) : 0) - 1),
+    payment: clamp(Number.isFinite(i.treasury) && i.adults > 0 ? i.treasury / (i.adults * SOLVENT_YEARS) - 1 : 0),
   };
 }
 
