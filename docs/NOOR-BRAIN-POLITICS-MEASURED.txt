@@ -990,3 +990,49 @@ and the favouritism the king really sets. The older tables are wrong-input and a
 5. The economy is untouched by all of this - every population, peak and final is identical old and new - because the
    politics reads the kingdom and nothing yet feeds back. That is the next piece of work, and it is blocked on the
    yearly turn being opened by the worker who owns it.
+
+=== IS THE CORRECTION REAL, OR NOISE? A DETERMINISM CHECK ===
+
+The two runners differ by one line: the old one calls the politics with no inputs (base tax, no favouritism), the new one
+reads the kingdom's own authority each year. Before crediting the correction, the same corrected runner was run twice on
+the same seed for 200 years: the two logs are byte-identical. The run is deterministic, so a difference between the old
+and new logs is caused by the code difference, not by chance.
+
+Comparing the two runners year by year on seed 20261205, the logs are identical up to year 93 and diverge at year 94. That
+is exactly the year the king first changes what he takes and whom he favours. So the correction bites at the moment the
+king acts, and nowhere earlier. That is the strongest evidence the correction is the thing doing the work.
+
+What the kings actually do (first 250 years, seed by seed; the base rate is 0.060 throughout):
+
+  20261205  y94  0.042 / favour 0.60 (weak)     y142 0.072 / 0.05 (builder)   y160 0.060 / 0.00 (just)   y230 0.099 / 0.45 (greedy)
+  7         y118 0.084 / 0.20 (warlike) - one change only in 250 years
+  8         y97  0.099 / 0.45 (greedy)          y185 0.084 / 0.20 (warlike)
+  11        y107 0.072 / 0.05 (builder)         y168 0.060 / 0.00 (just)     y245 0.042 / 0.60 (weak)
+  13        y59  0.099 / 0.45 (greedy)          y67 0.072 / 0.05              y91 0.084 / 0.20   y104 0.099 / 0.45   y208 0.084 / 0.20   y231 0.060 / 0.00
+  17        y57  0.042 / 0.60 (weak)            y72 0.084 / 0.20              y115 0.060 / 0.00   y134 0.042 / 0.60   y181 0.099 / 0.45   y190 0.042 / 0.60   y200 0.072 / 0.05
+  5         y31  0.099 / 0.45 (greedy)          y138 0.084 / 0.20             y152 0.042 / 0.60   y230 0.099 / 0.45
+
+Correction to an earlier reading in this record: seed 7 was described as "the kingdom whose king taxed nearest the base
+and favoured least". That is true only for its first 117 years. Its king does change, at year 118, to a warlike king
+taking 0.084 and favouring 0.20 - but it is the mildest career of the seven (one change in 250 years, and the smallest
+step above the base), which is why its thousand-year table moves least. The reason is the size of the king's excursions,
+not the absence of them.
+
+=== THE FIVE ANSWERS UNDER THE REAL INPUTS: WHERE THE TEST LANDS ===
+
+The five answers were tested on two kingdoms with the crown explicitly taking 0.20 and the king's own favouritism read
+each year. Both challenges arrived before the king had changed anything: seed 7 is challenged at year 66 and answers
+then, seed 20261205 at year 74, while their kings first change at years 118 and 94. So at the moment of answering the
+crown was taking the base 0.060 and playing no favourites, which is exactly the old test's condition. Re-running the
+answers on the real inputs therefore reproduced the old numbers, and that is not a failed test - it is the honest
+statement that the answer mechanism is not touched by the correction at these two kingdoms, because no king had acted
+yet.
+
+  buy       loyalty 0.139 -> 0.439 (seed 7), 0.193 -> 0.493 (20261205); standing unchanged; gold 4.5 and 0.7
+  break     loyalty 0.139 -> 0.289; standing 0.488 -> 0.388; 42 plots of ground taken
+  divide    loyalty 0.139 -> 0.239; standing 0.488 -> 0.438
+  lowertax  loyalty unchanged at the moment of answering (the relief reaches the people over the following years, not
+            in the year of the promise)
+
+To test the answers where the correction actually bites, the challenge must be forced after a king has changed - the
+next experiment is a crown set to a real king's settings (0.099 taking, 0.45 favouring) and the same five answers.
