@@ -404,7 +404,7 @@ export function BuildDock({
       {/* Mobile Bottom Icon Bar (56px tall) */}
       <nav
         aria-label={STRINGS.buildDock.title}
-        className="lg:hidden h-[56px] w-full bg-[#0E3A34] border-t border-[#1C5B52] px-2 flex items-center justify-around gap-1 shrink-0 z-30"
+        className="lg:hidden h-[56px] w-full bg-[#0E3A34] border-t border-[#1C5B52] px-2 flex items-center justify-around min-[560px]:justify-center gap-1 min-[560px]:gap-4 shrink-0 z-30"
       >
         <button
           type="button"

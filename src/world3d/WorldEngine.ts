@@ -103,6 +103,14 @@ import {
   panWorldDelta,
   smoothPanVelocity,
 } from './placementCamera';
+// Orientation-aware framing (owner refinement, 2026-12-06 15:31):
+// each orientation gets its own composed camera framing — see
+// framingCamera.ts for the rule and its measured proof.
+import {
+  framedFrustumHeight,
+  isWideAspect,
+  minFrustumForAspect,
+} from './framingCamera';
 
 export interface WorldSyncPayload {
   cubes: Cube[];
@@ -243,7 +251,7 @@ const CAM_DIR = new THREE.Vector3(
 const CAM_RIGHT = new THREE.Vector3(1, 0, -1).normalize();
 const CAM_FORWARD = new THREE.Vector3(-1, 0, -1).normalize();
 
-const MIN_FRUSTUM_HEIGHT = 40; // ~5 cells across (Round-1 graphics: closer default)
+const MIN_FRUSTUM_HEIGHT = 40; // ~5 cells across (Round-1 graphics: closer default) — the TALL-viewport zoom floor; the wide-viewport floor (26) and both framing rules live in framingCamera.ts (FRAMING_MIN_TALL mirrors this value).
 const MAX_FRUSTUM_HEIGHT = 136; // full island view
 const PAN_LIMIT = PLAYABLE_HALF + 8;
 
@@ -608,6 +616,12 @@ export class WorldEngine {
   private desiredFrustumHeight = 48;
   private viewportWidth = 1;
   private viewportHeight = 1;
+  // Orientation framing: the last framed territory span and the
+  // current aspect class — when a resize crosses the tall/wide line
+  // (a device rotation), the desired frustum re-frames to the new
+  // orientation's composed value and the damper glides there.
+  private framedSpan = 45;
+  private wideAspect: boolean | null = null;
   private followAgentId: number | null = null;
   private readonly scratchFollowPos = new THREE.Vector3();
 
@@ -975,15 +989,18 @@ export class WorldEngine {
     this.panVelocityX = 0;
     this.panVelocityY = 0;
     const bounds = getOwnedTerritoryBounds(cubes);
+    this.framedSpan = bounds.span;
     this.desiredTarget.set(bounds.centerX, 0, bounds.centerZ);
     // Round-1 graphics (E5): frame noticeably closer so the world reads large,
     // not miniature — span x1.35 instead of x1.95, cap 84 instead of 92. This
     // runs on load / explicit framing only; land purchases never call it, so
     // the "camera stays put on purchase" rule is untouched.
-    const desiredFrustum = THREE.MathUtils.clamp(
-      bounds.span * 1.35,
-      MIN_FRUSTUM_HEIGHT,
-      84
+    // Orientation refinement (2026-12-06): the span rule above is the
+    // TALL-viewport composition; in a wide viewport the pure framing
+    // module composes by projected height instead (see framingCamera).
+    const desiredFrustum = framedFrustumHeight(
+      bounds.span,
+      this.viewportWidth / this.viewportHeight
     );
     this.desiredFrustumHeight = desiredFrustum;
     if (immediate) {
@@ -1265,7 +1282,7 @@ export class WorldEngine {
   public zoomBy(factor: number): void {
     this.desiredFrustumHeight = THREE.MathUtils.clamp(
       this.desiredFrustumHeight * factor,
-      MIN_FRUSTUM_HEIGHT,
+      minFrustumForAspect(this.viewportWidth / this.viewportHeight),
       MAX_FRUSTUM_HEIGHT
     );
   }
@@ -2839,6 +2856,29 @@ export class WorldEngine {
       Math.max(1, Math.floor(this.viewportHeight * this.qualityViewportScale)),
       false
     );
+    // Orientation framing (2026-12-06): crossing the tall/wide line —
+    // a device rotation — re-frames the DESIRED frustum to the new
+    // orientation's composed value for the last framed territory;
+    // the render loop's damper glides the live frustum there, so
+    // rotation lands on a view designed for that orientation without
+    // a reload (decision 134). Resizes inside one orientation class
+    // never touch the player's zoom.
+    const aspect = this.viewportWidth / this.viewportHeight;
+    const wide = isWideAspect(aspect);
+    if (this.wideAspect === null) {
+      // First sizing: frameOwnedTerritory ran before the real
+      // viewport was known (aspect 1×1 → tall rule). If the game
+      // actually loads in a wide viewport, adopt the wide framing
+      // immediately — no glide needed, nothing is on screen yet.
+      if (wide) {
+        const framed = framedFrustumHeight(this.framedSpan, aspect);
+        this.desiredFrustumHeight = framed;
+        this.currentFrustumHeight = framed;
+      }
+    } else if (wide !== this.wideAspect) {
+      this.desiredFrustumHeight = framedFrustumHeight(this.framedSpan, aspect);
+    }
+    this.wideAspect = wide;
     this.updateCameraProjection();
   }
 
@@ -2994,7 +3034,7 @@ export class WorldEngine {
         const ratio = this.pinchStartDist / dist;
         this.desiredFrustumHeight = THREE.MathUtils.clamp(
           this.pinchStartFrustum * ratio,
-          MIN_FRUSTUM_HEIGHT,
+          minFrustumForAspect(this.viewportWidth / this.viewportHeight),
           MAX_FRUSTUM_HEIGHT
         );
       }

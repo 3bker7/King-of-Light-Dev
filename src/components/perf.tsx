@@ -209,14 +209,14 @@ export function FpsChip({
         aria-expanded={menuOpen}
         aria-label={`معدل الإطارات: ${fps === null ? 'جارٍ القياس' : fps} — جودة الرسوم: ${QUALITY_MODE_NAMES_AR[qualityMode]}`}
         title="معدل الإطارات (FPS) — اضغط لاختيار جودة الرسوم"
-        className="flex items-center justify-center gap-1 min-w-8 h-8 px-1.5 rounded-lg bg-[#0E3A34]/65 hover:bg-[#0B2E29] border border-[#2C7268]/70 text-[#FBF3DF] transition-colors"
+        className="flex items-center justify-center gap-0.5 sm:gap-1 min-w-8 h-8 px-0.5 min-[400px]:px-1 sm:px-1.5 rounded-lg bg-[#0E3A34]/65 hover:bg-[#0B2E29] border border-[#2C7268]/70 text-[#FBF3DF] transition-colors"
       >
-        <Gauge className="w-3.5 h-3.5 text-[#A7D8CE]" aria-hidden="true" />
+        <Gauge className="w-3.5 h-3.5 max-[359px]:hidden text-[#A7D8CE]" aria-hidden="true" />
         <span className="text-xs font-extrabold tabular-nums-latin">
           {fps === null ? '…' : fps}
         </span>
         <ChevronDown
-          className={`w-3 h-3 text-[#A7D8CE] transition-transform ${menuOpen ? 'rotate-180' : ''}`}
+          className={`max-sm:hidden w-3 h-3 text-[#A7D8CE] transition-transform ${menuOpen ? 'rotate-180' : ''}`}
           aria-hidden="true"
         />
       </button>
@@ -224,7 +224,7 @@ export function FpsChip({
         <div
           role="listbox"
           aria-label="جودة الرسوم"
-          className="absolute left-1/2 -translate-x-1/2 top-full mt-1.5 z-40 min-w-[148px] flex flex-col gap-0.5 p-1 rounded-xl bg-[#0E3A34] border border-[#2C7268] shadow-xl"
+          className="absolute left-1/2 -translate-x-1/2 max-sm:left-0 max-sm:translate-x-0 top-full mt-1.5 z-40 min-w-[148px] max-w-[calc(100vw-1rem)] flex flex-col gap-0.5 p-1 rounded-xl bg-[#0E3A34] border border-[#2C7268] shadow-xl"
         >
           <div className="px-2 pt-1 pb-0.5 text-[10px] font-bold text-[#A7D8CE] whitespace-nowrap">
             جودة الرسوم — الآن: {QUALITY_TIER_NAMES_AR[effectiveTier]}
