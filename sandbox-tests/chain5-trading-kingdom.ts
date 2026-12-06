@@ -30,6 +30,7 @@ import { computeFoodUnitCost } from '../src/game/spending';
 import { povertyLine } from '../src/game/kingdomAdvisory';
 import { makeSlotKey } from '../src/game/production';
 import { ageYears } from '../src/game/citizens';
+
 import type { GameState } from '../src/game/types';
 
 const NOW = 1_700_000_000_000;
@@ -53,6 +54,10 @@ function fnv(str: string): string {
 }
 
 /** Purse value in silver: gold x 100 + held silver fraction. */
+/** Every coin in the world, in gold: treasury + palace + every citizen's purse. */
+const worldGold = (s: GameState): number =>
+  Math.round((Math.max(0, s.gold) + Math.max(0, s.palaceOfPeople?.gold ?? 0) + s.citizens.reduce((a, c) => a + purseSilver(c) / 100, 0)) * 100) / 100;
+
 const purseSilver = (c: { wealth: number; wageSilver?: number }): number =>
   Math.max(0, Math.round(c.wealth * 100)) + Math.max(0, Math.min(99, Math.round(c.wageSilver ?? 0)));
 
@@ -207,7 +212,7 @@ function buildTradingKingdom(state: GameState): { privateShop: number | null; cr
 
   const shopKey = makeSlotKey(shopCube.id, 0);
   const cafeKey = makeSlotKey(cafeCube.id, 0);
-  const chains: any = { ...(state.chains as any) };
+  const chains: any = state.chains as any;
   chains.stores = { ...(chains.stores ?? {}) };
   chains.stores[shopKey] = { ...stockStore(), crops: 60, fish: 60, fruit: 60, lamb: 60, beef: 60 };
   chains.stores[cafeKey] = { ...stockStore(), meal: 60, drink: 60 };
@@ -239,11 +244,16 @@ const seeds = (process.argv[3] ?? '4242,777,13,17,5,20261205')
   .map((x) => Math.trunc(Number(x)))
   .filter((x) => Number.isFinite(x) && x > 0);
 
+const results: any[] = [];
 for (const seed of seeds) {
   let state: GameState = createFreshGameState(NOW, seed, lcg(seed * 7 + 1));
   const rng = lcg(seed);
   const built = buildTradingKingdom(state);
-  const rows: any[] = [];
+  const goldAtStart = worldGold(state);
+  let shopSales = 0;
+  let crownFood = 0;
+  let crownLeisure = 0;
+  const shares: number[] = [];
   for (let m = 1; m <= argMonths; m++) {
     const before = new Map<number, number>();
     for (const c of state.citizens) before.set(c.id, purseSilver(c));
@@ -257,19 +267,37 @@ for (const seed of seeds) {
       incomes.push((prev === undefined ? 0 : Math.max(0, now - prev)) / 100);
       hands.push(now / 100);
     }
-    const medIncome = median(incomes);
-    const living = computeFoodUnitCost(state.inflationIndex);
-    const line = povertyLine(living, medIncome);
-    const poor = hands.filter((h) => h < line).length;
+    const line = povertyLine(computeFoodUnitCost(state.inflationIndex), median(incomes));
+    shares.push(hands.length ? (hands.filter((h) => h < line).length / hands.length) * 100 : 0);
     const st: any = state.lastMonthStats ?? {};
-    rows.push({ m, adults: hands.length, poor, share: hands.length ? Math.round((poor / hands.length) * 1000) / 10 : 0,
-      food: st.foodRevenue ?? 0, leisure: st.leisureRevenue ?? 0, treasury: Math.round(state.gold), pop: state.population, ads: state.privateAds?.length ?? 0 });
+    crownFood += st.foodRevenue ?? 0;
+    crownLeisure += st.leisureRevenue ?? 0;
+    const shop = state.cubes.find((c) => c.id === built.privateShop);
+    const books: any = (shop as any)?.privateBooksLastMonth;
+    if (books && typeof books.sales === 'number') shopSales += books.sales;
   }
-  const last = rows[rows.length - 1];
-  const tail = rows.slice(-6);
-  const settled = Math.round((tail.reduce((a, r) => a + r.share, 0) / Math.max(1, tail.length)) * 10) / 10;
-  const crownFood = rows.reduce((a, r) => a + r.food, 0);
-  const crownLeisure = rows.reduce((a, r) => a + r.leisure, 0);
-  console.log(`seed ${seed} shop ${built.privateShop} cafe ${built.crownCafe} adults ${last.adults} settled ${settled}% pop ${last.pop} crownFood ${crownFood} crownLeisure ${crownLeisure} treasuryEnd ${last.treasury} ads ${last.ads}`);
-  for (const r of rows.slice(0, 6)) console.log(`  m${r.m} adults ${r.adults} poor ${r.poor} share ${r.share}% food ${r.food} leisure ${r.leisure} treasury ${r.treasury}`);
+  const tail = shares.slice(-6);
+  const settled = tail.reduce((a, b) => a + b, 0) / Math.max(1, tail.length);
+  const goldEnd = worldGold(state);
+  const owner = state.citizens.find((c) => c.id === 1);
+  const last = state.citizens.filter((c) => ageYears(c, state) >= ADULT_YEARS).length;
+  const r = {
+    seed,
+    settledPct: Math.round(settled * 10) / 10,
+    adults: last,
+    crownTakings: crownFood + crownLeisure,
+    crownFood,
+    crownLeisure,
+    privateShopSales: shopSales,
+    treasuryEnd: Math.round(state.gold * 10) / 10,
+    ownerWealth: owner ? Math.round(owner.wealth * 10) / 10 : null,
+    goldStart: Math.round(goldAtStart * 100) / 100,
+    goldEnd: Math.round(goldEnd * 100) / 100,
+  };
+  results.push(r);
+  console.log('RUN ' + JSON.stringify(r));
 }
+const mean = results.reduce((a, r) => a + r.settledPct, 0) / Math.max(1, results.length);
+const inBand = results.filter((r) => r.settledPct >= 66 && r.settledPct <= 72).length;
+console.log('MEAN settled ' + Math.round(mean * 10) / 10 + '%  in band ' + inBand + '/' + results.length);
+console.log('TOTALS crown ' + results.reduce((a, r) => a + r.crownTakings, 0) + ' shopSales ' + results.reduce((a, r) => a + r.privateShopSales, 0));

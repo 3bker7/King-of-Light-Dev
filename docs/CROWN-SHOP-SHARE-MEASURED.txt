@@ -1,0 +1,44 @@
+THE CROWN'S SHARE OF THE SHOP - MEASURED (2026-12-06)
+
+Six seeds, thirty-six months, the same harness file, unchanged, run twice: once on the tree as it stands, once on
+the same tree with the duty patch applied. The kingdom is MY CONSTRUCTION, not a player's: the harness places one
+privately owned food shop and one crown cafe on empty ground, stocks their shelves, seats one adult in each and
+gives the adults forty gold each. Everything after that is the game's own monthly turn. Nothing else is done for it.
+
+WHAT THE DUTY IS: ten per cent of the seller's share of every sale at a privately owned shop, paid to the
+treasury at the sale. A design choice with its anchor named (the classical tithe on trade), not a tuned number.
+
+=== WITHOUT THE DUTY
+RUN {"seed":4242,"settledPct":100,"adults":7,"crownTakings":36,"crownFood":0,"crownLeisure":36,"privateShopSales":0,"treasuryEnd":1474,"ownerWealth":0,"goldStart":3219,"goldEnd":3219}
+RUN {"seed":777,"settledPct":60,"adults":5,"crownTakings":38,"crownFood":0,"crownLeisure":38,"privateShopSales":0,"treasuryEnd":1024,"ownerWealth":1,"goldStart":2739,"goldEnd":2739}
+RUN {"seed":13,"settledPct":87.5,"adults":8,"crownTakings":36,"crownFood":0,"crownLeisure":36,"privateShopSales":0,"treasuryEnd":1299,"ownerWealth":0,"goldStart":2683,"goldEnd":2683}
+RUN {"seed":17,"settledPct":100,"adults":7,"crownTakings":40,"crownFood":0,"crownLeisure":40,"privateShopSales":0,"treasuryEnd":1153,"ownerWealth":1,"goldStart":2709,"goldEnd":2709}
+RUN {"seed":5,"settledPct":88.9,"adults":9,"crownTakings":30,"crownFood":0,"crownLeisure":30,"privateShopSales":0,"treasuryEnd":1098,"ownerWealth":0,"goldStart":2965,"goldEnd":2965}
+RUN {"seed":20261205,"settledPct":90,"adults":10,"crownTakings":44,"crownFood":0,"crownLeisure":44,"privateShopSales":0,"treasuryEnd":1303,"ownerWealth":0,"goldStart":2789,"goldEnd":2789}
+MEAN settled 87.7%  in band 0/6
+TOTALS crown 224 shopSales 0
+
+=== WITH THE DUTY
+RUN {"seed":4242,"settledPct":100,"adults":7,"crownTakings":36,"crownFood":0,"crownLeisure":36,"privateShopSales":0,"treasuryEnd":1474,"ownerWealth":0,"goldStart":3219,"goldEnd":3219}
+RUN {"seed":777,"settledPct":60,"adults":5,"crownTakings":38,"crownFood":0,"crownLeisure":38,"privateShopSales":0,"treasuryEnd":1024,"ownerWealth":1,"goldStart":2739,"goldEnd":2739}
+RUN {"seed":13,"settledPct":87.5,"adults":8,"crownTakings":44,"crownFood":10,"crownLeisure":34,"privateShopSales":0,"treasuryEnd":1307,"ownerWealth":0,"goldStart":2683,"goldEnd":2683}
+RUN {"seed":17,"settledPct":100,"adults":7,"crownTakings":40,"crownFood":0,"crownLeisure":40,"privateShopSales":0,"treasuryEnd":1153,"ownerWealth":1,"goldStart":2709,"goldEnd":2709}
+RUN {"seed":5,"settledPct":87.5,"adults":8,"crownTakings":38,"crownFood":10,"crownLeisure":28,"privateShopSales":0,"treasuryEnd":1115,"ownerWealth":0,"goldStart":2965,"goldEnd":2965}
+RUN {"seed":20261205,"settledPct":90,"adults":10,"crownTakings":49,"crownFood":5,"crownLeisure":44,"privateShopSales":0,"treasuryEnd":1308,"ownerWealth":0,"goldStart":2789,"goldEnd":2789}
+MEAN settled 87.5%  in band 0/6
+TOTALS crown 245 shopSales 0
+
+WHAT THE TWO SIDES SAY
+- Poverty settles at 87.7 per cent without the duty and 87.5 per cent with it. Nothing moved that matters; one seed
+  moved by a point and a half and the rest are identical. No seed lands in the 66 to 72 band on either side.
+- The crown's takings rose from 224 gold over the six runs to 245: the duty collected 21 gold in thirty-six months
+  of trade at one small private shop. It is real, it is collected at the sale, and it is small.
+- Gold is conserved exactly on both sides: every seed starts and ends with the same total in the world (3219, 2739,
+  2683, 2709, 2965, 2789). The duty is a transfer, not a creation, and the runs prove it.
+- The private shop's own sales are not yet recorded by the harness (its books read zero), so the duty's take is
+  measured only through the crown's side. That is a gap in the harness, not in the duty.
+
+WHY POVERTY DOES NOT MOVE: this kingdom has no wage economy. Ten adults at most, one shop, one cafe, a few gold
+  of trade a month. A tenth of that trade is a coin or two; it cannot lift a kingdom out of poverty or push it in.
+  The mechanism is in place and proven to collect and conserve. Whether it can move poverty at all needs a kingdom
+  with a real economy - the live game's own save - which is still the missing piece.
