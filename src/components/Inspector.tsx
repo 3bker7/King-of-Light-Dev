@@ -99,6 +99,7 @@ import {
   TAX_POLICY_STEP,
 } from '../game/taxPolicy';
 import type {
+  AdvisorAction,
   ChainResourceKey,
   Cube,
   GameState,
@@ -112,6 +113,7 @@ import type {
 } from '../game/types';
 import type { AdvisorTab } from './AdvisorOverlay';
 import { BoursePanel } from './BoursePanel';
+import { RemedyText } from './RemedyText';
 import { CitizenCard, type CitizenInfo } from './CitizenCard';
 import { MaterialRequirementsCard } from './MaterialRequirementsCard';
 import type { PalaceOfficeTab } from './PalaceOfficesOverlay';
@@ -143,6 +145,9 @@ interface InspectorProps {
    * unpaid wages paid first, remainder to the owner). */
   onClosePrivateProject?: (cubeId: number) => void;
   onFixHint?: (themeId: ThemeId) => void;
+  /** Actionable deep-links: execute any remedy action (placement, bourse,
+   * bank, office, kingdom card) from an in-text remedy link. */
+  onExecuteRemedy?: (action: AdvisorAction) => void;
   onBuyMaterials?: (items: Partial<Record<TradedResourceKey, number>>) => void;
   onBuildProducer?: (resource: TradedResourceKey) => void;
   onOpenOffice?: (tab: PalaceOfficeTab) => void;
@@ -243,6 +248,7 @@ interface SlotCardProps {
   onSetPastureAnimal?: (cubeId: number, animal: PastureAnimalType) => void;
   onFixHint?: (themeId: ThemeId) => void;
   onSelectCitizen?: (citizenId: number) => void;
+  onExecuteRemedy?: (action: AdvisorAction) => void;
 }
 
 function SlotCard({
@@ -259,6 +265,7 @@ function SlotCard({
   onSetPastureAnimal,
   onFixHint,
   onSelectCitizen,
+  onExecuteRemedy,
 }: SlotCardProps) {
   const def = THEMES[themeId];
   const produces = def.cycleSeconds !== null;
@@ -317,7 +324,8 @@ function SlotCard({
           gameState.warehouse,
           cube.id,
           slot,
-          new Set(isStaffed ? [makeSlotKey(cube.id, slot)] : [])
+          new Set(isStaffed ? [makeSlotKey(cube.id, slot)] : []),
+          gameState.prices
         )
       : null;
   const chainProgress = chainStatus
@@ -837,7 +845,15 @@ function SlotCard({
           {chainStatus.blockerAr && (
             <div className="flex items-start gap-1.5 text-[#8E2A1F]">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-              <span>{chainStatus.blockerAr}</span>
+              {onExecuteRemedy && chainStatus.remedies.length > 0 ? (
+                <RemedyText
+                  textAr={chainStatus.blockerAr}
+                  remedies={chainStatus.remedies}
+                  onExecute={onExecuteRemedy}
+                />
+              ) : (
+                <span>{chainStatus.blockerAr}</span>
+              )}
             </div>
           )}
           {chainHelpOpen && introCard && (
@@ -1066,6 +1082,7 @@ export function Inspector({
   onSetPastureAnimal,
   onClosePrivateProject,
   onFixHint,
+  onExecuteRemedy,
   onBuyMaterials,
   onBuildProducer,
   onOpenOffice,
@@ -2193,6 +2210,7 @@ export function Inspector({
           worldBourseDay={worldBourseDay}
           worldBourseUsedToday={worldBourseUsedToday}
           onTrade={onTrade}
+          onExecuteRemedy={onExecuteRemedy}
         />
       ) : (
         <section className="space-y-2.5">
@@ -2463,6 +2481,7 @@ export function Inspector({
                         onSetPastureAnimal={onSetPastureAnimal}
                         onFixHint={onFixHint}
                         onSelectCitizen={onSelectCitizen}
+                        onExecuteRemedy={onExecuteRemedy}
                       />
                       {/* Chain Step 3, element 2 (M4/M5): the business's
                           profit books — the equation, audited: net =
@@ -2616,6 +2635,7 @@ export function Inspector({
               onSetPastureAnimal={onSetPastureAnimal}
               onFixHint={onFixHint}
               onSelectCitizen={onSelectCitizen}
+              onExecuteRemedy={onExecuteRemedy}
             />
           ) : (
             <div className="space-y-2.5">
@@ -2635,6 +2655,7 @@ export function Inspector({
                 onSetPastureAnimal={onSetPastureAnimal}
                 onFixHint={onFixHint}
                 onSelectCitizen={onSelectCitizen}
+                onExecuteRemedy={onExecuteRemedy}
               />
               {selectedCube.secondThemeId ? (
                 <SlotCard
@@ -2653,6 +2674,7 @@ export function Inspector({
                   onSetPastureAnimal={onSetPastureAnimal}
                   onFixHint={onFixHint}
                   onSelectCitizen={onSelectCitizen}
+                  onExecuteRemedy={onExecuteRemedy}
                 />
               ) : (
                 <div className="p-2.5 rounded-xl bg-[#F5EAD0] border border-dashed border-[#D3BE8F] space-y-2 text-[11px] font-bold text-[#6F5C43]">

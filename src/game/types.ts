@@ -7,6 +7,20 @@ export type ThemeCategory =
   | 'trade'
   | 'welfare';
 
+/** Palace office tabs (مكاتب القصر). Owned here so the game layer
+ * (AdvisorAction) can name an office tab without importing a component. */
+export type PalaceOfficeTab =
+  | 'labor'
+  | 'housing'
+  | 'marriage'
+  | 'police'
+  | 'travel'
+  | 'citizens'
+  | 'eternal'
+  | 'store'
+  | 'shares'
+  | 'possessions';
+
 export type ThemeId =
   | 'palace'
   // Category A: Food & Farming
@@ -1151,13 +1165,30 @@ export type AdvisorAction =
   | { type: 'open_bourse' }
   | { type: 'open_bank' }
   | { type: 'focus_cube'; cubeId: number }
+  // Actionable deep-links (owner rulings 22:23 + 22:26): non-building
+  // remedies jump to their own surface instead of a build.
+  | { type: 'open_build_dock'; category?: ThemeCategory }
+  | { type: 'open_office'; tab: PalaceOfficeTab }
+  | { type: 'open_kingdom' }
   | { type: 'none' };
+
+/** One remedy mention inside a warning/panel/advisor line: the exact
+ * span of text that renders as a distinctive link, and the action its
+ * tap jumps into. The label MUST occur verbatim in the line's text —
+ * the renderer only links spans it finds (see splitTextByRemedies),
+ * so a stale label can never produce a lying link. */
+export interface Remedy {
+  labelAr: string;
+  action: AdvisorAction;
+}
 
 export interface FaxAdvice {
   dataAr: string;
   recommendationAr: string;
   action: AdvisorAction;
   resolved: boolean;
+  /** Inline remedies named inside recommendationAr (subset of it). */
+  remedies?: Remedy[];
 }
 
 export type BriefSeverity = 'critical' | 'high' | 'medium' | 'positive' | 'info';

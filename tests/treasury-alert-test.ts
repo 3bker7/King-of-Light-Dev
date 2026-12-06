@@ -273,7 +273,14 @@ function processorInput(s: GameState, over: Partial<MonthlyProcessorInput> = {})
   check('F: no decision system reads the alert fields', readers.length === 0, readers.join(','));
 
   const panel = readFileSync(join(process.cwd(), 'repo/src/components/BoursePanel.tsx'), 'utf8');
-  check('F: the alert renders inside the Mizan panel surface with its guidance line', panel.includes("d.id === 'treasury_stress'") && panel.includes('مالية القصر'), '');
+  // Actionable deep-links (owner rulings 22:23 + 22:26): the six «وجهتك»
+  // lines moved from per-detector inline conditionals
+  // (`{d.id === 'treasury_stress' && '…'}`) into the DETECTOR_DESTINATION
+  // record, so the line and its remedies travel together to the link
+  // renderer. The probe follows the shape: the treasury_stress KEY with
+  // its «مالية القصر» guidance line, rendered from the record for the
+  // detector at hand. Removing the entry or the render still fails it.
+  check('F: the alert renders inside the Mizan panel surface with its guidance line', panel.includes('treasury_stress:') && panel.includes('مالية القصر') && panel.includes('DETECTOR_DESTINATION[d.id]'), '');
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

@@ -1,6 +1,11 @@
 import { BASE_BUY_PRICES, getStorageHeadroom, GRID_SIZE, THEMES } from './constants';
 import { transferGold } from './goldLedger';
 import type { GoldStateSlice } from './goldLedger';
+import {
+  buildThemeRemedy,
+  freeWorkerRemedies,
+  POPULATION_REMEDY,
+} from './remedies';
 import { wholesalePrice } from './pricing';
 import { mergePrivateBooks } from './privateBooks';
 import {
@@ -24,6 +29,7 @@ import type {
   PriceMap,
   PrivateBooks,
   PurchaseOwner,
+  Remedy,
   ResourceKey,
   ShortageReason,
   SlotIndex,
@@ -1180,13 +1186,18 @@ export interface ChainBuildingStatus {
    * (empty while the building runs). The panel lists these under
    * «يجب تحقيق شروط التشغيل» — the same list the tick gate reads. */
   conditionsAr: string[];
+  /** Actionable deep-links: the remedies the blocker sentence NAMES,
+   * each with the action its tap jumps into. Empty when the sentence
+   * names no player action (an explanation, not a remedy). Every label
+   * is a verbatim substring of blockerAr (enforced by the test). */
+  remedies: Remedy[];
   store: BuildingStore;
   progressPct: number;
   inbound: BuildingStore;
   outbound: BuildingStore;
 }
 
-const BLOCKER_SENTENCES: Record<string, string> = {
+export const BLOCKER_SENTENCES: Record<string, string> = {
   degraded:
     'المبنى متدهور: صيانته الشهرية غير مدفوعة من خزينة المملكة — حين تُدفع الصيانة يعود للعمل من جديد.',
   mill_no_input:
@@ -1287,17 +1298,126 @@ const BLOCKER_SENTENCES: Record<string, string> = {
     'النقل واقف: لا يوجد طريق سالك بين المباني — وصّل أراضي المملكة ببعضها.',
 };
 
+// ── Actionable deep-links: the remedy each blocker sentence names ────────
+// A blocker sentence is a WARNING line, so the remedy it names is a link:
+// the span renders distinctively coloured and its tap jumps into the
+// action (placement with the building preselected, the bourse, the labor
+// office, the kingdom card). Sentences that name no player action offer
+// no remedy and honestly stay plain text:
+//   - storage-full (bakery / smith / carpenter / cafe / restaurant):
+//     the porters drain the store; there is nothing to build.
+//   - tannery_no_hide: slaughter is automatic per pasture cycle.
+//   - farm_no_workers: the sentence names no remedy at all.
+//   - degraded: upkeep pays itself from the treasury when gold exists.
+//   - no_route: dead sentence, never emitted by getChainBuildingStatus.
+// remediesForBlocker filters every candidate by verbatim inclusion in its
+// sentence, so a label that drifts from its sentence can never render as
+// a lying link.
+function cheaperFiberFarm(prices?: PriceMap): ThemeId {
+  // Same rule as stallThemeFor (businessSignals.ts): the weaver needs
+  // the CHEAPER fiber's farm by live bourse price; ties fall to flax,
+  // the cheaper anchor. Missing prices fall back to the anchors.
+  return (prices?.flax ?? BASE_BUY_PRICES.flax) <=
+    (prices?.cotton ?? BASE_BUY_PRICES.cotton)
+    ? 'flax_farm'
+    : 'cotton_farm';
+}
+
+type BlockerRemedyFn = (prices?: PriceMap) => Remedy[];
+
+const BLOCKER_REMEDY_CANDIDATES: Record<string, BlockerRemedyFn> = {
+  mill_no_input: () => [buildThemeRemedy('wheat_farm')],
+  mill_no_workers: () => [POPULATION_REMEDY, ...freeWorkerRemedies()],
+  mill_storage_full: () => [buildThemeRemedy('bakery')],
+  bakery_no_input: () => [buildThemeRemedy('mill')],
+  bakery_no_water: () => [buildThemeRemedy('well')],
+  bakery_no_workers: () => [POPULATION_REMEDY, ...freeWorkerRemedies()],
+  farm_no_water: () => [buildThemeRemedy('well')],
+  farm_storage_full: () => [buildThemeRemedy('mill')],
+  cotton_no_water: () => [buildThemeRemedy('well')],
+  cotton_storage_full: () => [buildThemeRemedy('weaver')],
+  flax_no_water: () => [buildThemeRemedy('well')],
+  flax_storage_full: () => [buildThemeRemedy('weaver')],
+  // The weaver's sentence writes «ازرع القطن أو الكتان» — no «ابنِ» at
+  // all — so the link is the cheaper fiber's NAME, jumping to its farm.
+  weaver_no_input: (prices) => {
+    const farm = cheaperFiberFarm(prices);
+    return [
+      {
+        labelAr: farm === 'flax_farm' ? 'الكتان' : 'القطن',
+        action: { type: 'arm_theme', themeId: farm },
+      },
+    ];
+  },
+  weaver_storage_full: () => [buildThemeRemedy('clothing_factory')],
+  weaver_no_workers: () => [POPULATION_REMEDY, ...freeWorkerRemedies()],
+  factory_no_input: () => [buildThemeRemedy('weaver')],
+  factory_storage_full: () => [buildThemeRemedy('clothing_shop')],
+  factory_no_workers: () => [POPULATION_REMEDY, ...freeWorkerRemedies()],
+  tannery_no_water: () => [buildThemeRemedy('well')],
+  tannery_storage_full: () => [buildThemeRemedy('shoe_workshop')],
+  tannery_no_workers: () => [POPULATION_REMEDY, ...freeWorkerRemedies()],
+  shoemaker_no_leather: () => [buildThemeRemedy('tannery')],
+  shoemaker_storage_full: () => [buildThemeRemedy('clothing_shop')],
+  shoemaker_no_workers: () => [POPULATION_REMEDY, ...freeWorkerRemedies()],
+  smith_no_iron: () => [
+    buildThemeRemedy('iron_mine'),
+    { labelAr: 'اشترِ الحديد من البورصة', action: { type: 'open_bourse' } },
+  ],
+  smith_no_workers: () => [POPULATION_REMEDY, ...freeWorkerRemedies()],
+  carpenter_no_wood: () => [
+    buildThemeRemedy('forest'),
+    { labelAr: 'اشترِ الخشب من البورصة', action: { type: 'open_bourse' } },
+  ],
+  carpenter_no_workers: () => [POPULATION_REMEDY, ...freeWorkerRemedies()],
+  cafe_no_crops: () => [
+    { labelAr: 'مخزن المملكة', action: { type: 'open_kingdom' } },
+  ],
+  cafe_no_water: () => [buildThemeRemedy('well')],
+  cafe_no_workers: () => [POPULATION_REMEDY, ...freeWorkerRemedies()],
+  restaurant_no_water: () => [buildThemeRemedy('well')],
+  restaurant_no_workers: () => [POPULATION_REMEDY, ...freeWorkerRemedies()],
+};
+
+/** The remedies a blocker sentence names, each with its jump action.
+ * Only labels that occur verbatim in the sentence are returned. */
+export function remediesForBlocker(
+  blockerKey: string,
+  prices?: PriceMap
+): Remedy[] {
+  const sentence = BLOCKER_SENTENCES[blockerKey];
+  if (!sentence) return [];
+  const candidates = BLOCKER_REMEDY_CANDIDATES[blockerKey];
+  if (!candidates) return [];
+  return candidates(prices).filter((r) => sentence.includes(r.labelAr));
+}
+
+// The blocker KEY behind each no-workers sentence (the theme->key mapping
+// is not uniform: clothing_factory -> factory, shoe_workshop -> shoemaker,
+// blacksmith -> smith). The wheat farm has no entry: it falls back to
+// farm_no_workers, whose sentence names no remedy.
+// MERGE RECONCILIATION (linker, deep-links adoption): the values here are
+// KEYS, not sentences — both consumers use them as blockerKeys
+// (getChainOperatingConditions, and the old ladder's remediesForBlocker
+// call). Main's map of the same name was sentence-valued (a leftover from
+// the pre-truth code, where it was read as the sentence itself); the
+// production-cycle rewrite kept the name but started reading it as a key,
+// so on main an unstaffed cotton/flax/weaver/factory/tannery/shoemaker/
+// smith/carpenter/cafe/restaurant carried its whole sentence as the
+// blockerKey and the status came back blockerAr: null (proven on the
+// 9fc405c baseline probe). The key-valued map repairs that: the status
+// now names its sentence, and the no-workers remedies can fire.
 const NO_WORKERS_SENTENCE: Partial<Record<ThemeId, string>> = {
-  cotton_farm: BLOCKER_SENTENCES.cotton_no_workers,
-  flax_farm: BLOCKER_SENTENCES.flax_no_workers,
-  weaver: BLOCKER_SENTENCES.weaver_no_workers,
-  clothing_factory: BLOCKER_SENTENCES.factory_no_workers,
-  tannery: BLOCKER_SENTENCES.tannery_no_workers,
-  shoe_workshop: BLOCKER_SENTENCES.shoemaker_no_workers,
-  blacksmith: BLOCKER_SENTENCES.smith_no_workers,
-  carpenter: BLOCKER_SENTENCES.carpenter_no_workers,
-  cafe: BLOCKER_SENTENCES.cafe_no_workers,
-  restaurant: BLOCKER_SENTENCES.restaurant_no_workers,
+  cotton_farm: 'cotton_no_workers',
+  flax_farm: 'flax_no_workers',
+  weaver: 'weaver_no_workers',
+  clothing_factory: 'factory_no_workers',
+  tannery: 'tannery_no_workers',
+  shoe_workshop: 'shoemaker_no_workers',
+  blacksmith: 'smith_no_workers',
+  carpenter: 'carpenter_no_workers',
+  cafe: 'cafe_no_workers',
+  restaurant: 'restaurant_no_workers',
 };
 
 export interface ChainOperatingCondition {
@@ -1500,7 +1620,10 @@ export function getChainBuildingStatus(
   warehouse: Warehouse,
   cubeId: number,
   slot: SlotIndex,
-  staffedSlots: Set<string>
+  staffedSlots: Set<string>,
+  // Live bourse prices, for the weaver's cheaper-fiber remedy. Absent
+  // prices fall back to the anchors (flax, the cheaper one).
+  prices?: PriceMap
 ): ChainBuildingStatus | null {
   const cube = cubes.find((c) => c.id === cubeId);
   if (!cube) return null;
@@ -1542,7 +1665,13 @@ export function getChainBuildingStatus(
   const conditionsAr: string[] = conditions.map((c) => c.labelAr);
 
 
-  return { themeId, state, blockerAr, conditionsAr, store, progressPct, inbound, outbound };
+  // Deep-link remedies come from the FIRST unmet condition's blockerKey
+  // — the same key space remediesForBlocker consumes, and the same
+  // sentence the panel shows. Keys with no named remedy (degraded,
+  // farm_no_workers, restaurant_no_inputs, storage-full drains) yield []
+  // and honestly stay plain text.
+  const blockerKey: string | null = first ? first.blockerKey : null;
+  return { themeId, state, blockerAr, conditionsAr, remedies: blockerKey ? remediesForBlocker(blockerKey, prices) : [], store, progressPct, inbound, outbound };
 }
 
 export interface ClothingShopStatus {

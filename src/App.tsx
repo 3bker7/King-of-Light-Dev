@@ -62,11 +62,13 @@ import {
   getOnlineActionStore,
 } from './net/actionNotifications';
 import {
+  CATEGORY_ORDER,
   MATERIAL_PRODUCER_THEME,
   SAVE_THROTTLE_MS,
   THEMES,
   TICK_MS,
 } from './game/constants';
+import { OBJECTIVE_BUILD_THEME } from './game/remedies';
 import { derivedBuildCost } from './game/pricing';
 import {
   appendSaveTamperNotice,
@@ -1474,18 +1476,21 @@ export default function App() {
     }
   };
 
-  // Element 5.2: Objectives smart navigation
+  // Element 5.2: Objectives smart navigation — every build_* objective
+  // jumps into placement with its building preselected (the objectives
+  // list is a first-class deep-link source; no objective is a dead label).
   const handleSelectObjective = (objectiveId: string) => {
     setObjectivesOpen(false);
 
-    if (objectiveId === 'build_sea' || objectiveId === 'build_farm') {
-      const targetTheme: ThemeId = objectiveId === 'build_sea' ? 'sea' : 'farm';
+    const buildTheme = OBJECTIVE_BUILD_THEME[objectiveId];
+    if (buildTheme) {
+      const targetTheme: ThemeId = buildTheme;
       setSelectedCubeId(null);
       setSelectedCitizenId(null);
       setFollowCitizenId(null);
       setCitizenInfo(null);
       setKingdomCardOpen(false);
-      setOpenBuildCategory('food');
+      setOpenBuildCategory(THEMES[targetTheme].category ?? 'food');
       setActiveBuildTheme(targetTheme);
       setPulsingTheme(targetTheme);
 
@@ -1813,18 +1818,14 @@ export default function App() {
     }
   };
 
-  const handleExecuteAdvisorAction = (
-    action: AdvisorAction,
-    meta: { labelAr: string; projectedAr: string; faxId?: string }
-  ) => {
-    setAdvisorOverlayOpen(false);
-    dispatch({
-      type: 'LOG_ADVISOR_ACTION',
-      labelAr: meta.labelAr,
-      projectedAr: meta.projectedAr,
-      faxId: meta.faxId,
-    });
-
+  // Actionable deep-links (owner rulings 22:23 + 22:26): ONE router for
+  // every remedy action, wherever the link lives (advisor briefing/fax,
+  // chain blocker, bourse «وجهتك», objective). A building jumps into the
+  // EXISTING placement entry (handleFixHint / handleBuildHouseFromFax —
+  // shared territory with the placement-camera and dynamic-land builds;
+  // no second placement entry is forked); anything else opens its own
+  // panel. The advisor wrapper below adds only the decree log.
+  const handleExecuteRemedy = (action: AdvisorAction) => {
     if (action.type === 'arm_theme') {
       if (action.themeId === 'house') {
         handleBuildHouseFromFax();
@@ -1851,7 +1852,48 @@ export default function App() {
       setKingdomCardOpen(false);
       setSelectedCubeId(action.cubeId);
       worldRef.current?.focusOnCube(action.cubeId);
+    } else if (action.type === 'open_build_dock') {
+      // Phone panel system: the build sheet replaces the canvas panels.
+      if (isNarrow) {
+        setObjectivesOpen(false);
+        setProvincesOpen(false);
+        setSelectedCubeId(null);
+        setSelectedCitizenId(null);
+        setFollowCitizenId(null);
+        setCitizenInfo(null);
+        setKingdomCardOpen(false);
+      }
+      setInspectedShortTheme(null);
+      setPulsingTheme(null);
+      setOpenBuildCategory(action.category ?? CATEGORY_ORDER[0]);
+    } else if (action.type === 'open_office') {
+      setOpenOfficeTab(action.tab);
+    } else if (action.type === 'open_kingdom') {
+      setSelectedCubeId(null);
+      setSelectedCitizenId(null);
+      setFollowCitizenId(null);
+      setCitizenInfo(null);
+      setActiveBuildTheme(null);
+      setPulsingTheme(null);
+      setOpenBuildCategory(null);
+      setInspectorTab('info');
+      setKingdomCardOpen(true);
     }
+  };
+
+  const handleExecuteAdvisorAction = (
+    action: AdvisorAction,
+    meta: { labelAr: string; projectedAr: string; faxId?: string }
+  ) => {
+    setAdvisorOverlayOpen(false);
+    dispatch({
+      type: 'LOG_ADVISOR_ACTION',
+      labelAr: meta.labelAr,
+      projectedAr: meta.projectedAr,
+      faxId: meta.faxId,
+    });
+
+    handleExecuteRemedy(action);
   };
 
   // Prompt 8 Element 3.3 & Harden 3: Trade handler enforces 500/day cap when online and pushes volume delta to worldBourse/current
@@ -2755,6 +2797,7 @@ export default function App() {
           dispatch({ type: 'CLOSE_PRIVATE_PROJECT', cubeId })
         }
         onFixHint={handleFixHint}
+        onExecuteRemedy={handleExecuteRemedy}
         onBuyMaterials={handleBuyMaterials}
         onBuildProducer={handleBuildProducer}
         onOpenOffice={(tab) => {
@@ -2992,6 +3035,7 @@ export default function App() {
           worldFromLocalLines={worldFromLocalLines}
           onTrade={handleTradeResource}
           onClose={() => setBourseModalOpen(false)}
+          onExecuteRemedy={handleExecuteRemedy}
         />
       )}
 

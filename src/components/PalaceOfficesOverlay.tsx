@@ -67,23 +67,16 @@ import type {
   CitizenAttrKey,
   DeceasedRecord,
   GameState,
+  PalaceOfficeTab,
   PoliceRecordKind,
   ThemeId,
 } from '../game/types';
 import { pickVisaApplicants, VISA_FEE_GOLD } from '../game/visas';
 import type { WorldKingdom, WorldPos } from '../net/worldTypes';
 
-export type PalaceOfficeTab =
-  | 'labor'
-  | 'housing'
-  | 'marriage'
-  | 'police'
-  | 'travel'
-  | 'citizens'
-  | 'eternal'
-  | 'store'
-  | 'shares'
-  | 'possessions';
+// The tab union lives in ../game/types (the game layer names office tabs
+// in AdvisorAction); re-exported here so existing import sites keep working.
+export type { PalaceOfficeTab } from '../game/types';
 
 interface PalaceOfficesOverlayProps {
   state: GameState;

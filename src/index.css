@@ -304,6 +304,32 @@
   animation: panel-rise 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Actionable deep-links (owner rulings 22:23 + 22:26): EVERY remedy named
+ * in a warning/panel/advisor line renders as a DISTINCTIVELY COLOURED
+ * LINK — link-blue, underlined, extrabold — so the player can tell at a
+ * glance that the words themselves are tappable and jump into the action.
+ * One shared class: no surface invents its own link colour. */
+.remedy-link {
+  color: #1d4ed8;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-weight: 800;
+  padding: 0 1px;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.remedy-link:hover {
+  color: #1e40af;
+  background: rgba(29, 78, 216, 0.08);
+}
+
+.remedy-link:focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 1px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ticker-track,
   .toast-enter,

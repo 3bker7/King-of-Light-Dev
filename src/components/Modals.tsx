@@ -22,7 +22,7 @@ import type { GoldenSaveMeta } from '../game/goldenSave';
 import { isDeveloperAccount } from '../game/developer';
 import { MONTH_DAYS } from '../game/constants';
 import { STRINGS } from '../game/strings';
-import type { GameState, TradedResourceKey } from '../game/types';
+import type { AdvisorAction, GameState, TradedResourceKey } from '../game/types';
 import {
   MAX_KINGDOM_NAME_LENGTH,
   MAX_RULER_NAME_LENGTH,
@@ -48,6 +48,8 @@ interface BourseModalProps {
     quantity: number | 'max'
   ) => void;
   onClose: () => void;
+  /** Actionable deep-links: execute a «وجهتك» remedy from the panel. */
+  onExecuteRemedy?: (action: AdvisorAction) => void;
 }
 
 export function BourseModal({
@@ -59,6 +61,7 @@ export function BourseModal({
   worldFromLocalLines,
   onTrade,
   onClose,
+  onExecuteRemedy,
 }: BourseModalProps) {
   return (
     <div
@@ -104,6 +107,7 @@ export function BourseModal({
             worldNewsletter={worldNewsletter}
             worldFromLocalLines={worldFromLocalLines}
             onTrade={onTrade}
+            onExecuteRemedy={onExecuteRemedy}
           />
         </div>
       </div>
