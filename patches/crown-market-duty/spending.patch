@@ -1,0 +1,176 @@
+--- src/game/spending.ts	2026-12-06 15:27:09.375203089 +0200
++++ src/game/spending.ts	2026-12-06 16:03:12.680745367 +0200
+@@ -1,3 +1,4 @@
++import { crownDutyOf } from './crownMarketDuty';
+ import { normalizeStore } from './chains';
+ import { deriveCitizenClasses } from './classes';
+ import {
+@@ -908,8 +909,30 @@
+         }
+         if (ok && ownerShare > 0) {
+           if (leg.pos.ownerId !== null && leg.pos.ownerId !== buyer.id) {
+-            moveCitizenWealth(buyer.id, leg.pos.ownerId, ownerShare);
+-            privateOwnerGains += ownerShare;
++            // The crown's share of the shop: a duty on the seller's share,
++            // paid to the treasury at the sale (crownMarketDuty.ts).
++            const duty = crownDutyOf(ownerShare);
++            if (duty > 0) {
++              const txDuty = transferGold(goldSlice, {
++                from: 'citizens',
++                to: 'treasury',
++                citizenId: buyer.id,
++                amount: duty,
++                kind: 'shop',
++                labelAr: 'حصة التاج من المتجر',
++                exact: true,
++              });
++              if (!txDuty.ok) ok = false;
++              else {
++                goldSlice = txDuty.state;
++                treasuryFoodGain += duty;
++                stats.foodRevenue += duty;
++              }
++            }
++            if (ok) {
++              moveCitizenWealth(buyer.id, leg.pos.ownerId, ownerShare - duty);
++              privateOwnerGains += ownerShare - duty;
++            }
+           } else if (leg.pos.ownerId === buyer.id) {
+             // The family buys from its OWN member's shop: full price is
+             // paid (kinship discount forbidden — plan §7 hardening);
+@@ -1060,18 +1083,36 @@
+     // 2. Transfer 70% venue revenue: intra-citizens (private owner) or citizens -> treasury (royal)
+     if (ownerShare > 0) {
+       if (ownerExists && venue.ownerId !== null) {
++        // The crown's share of the shop (crownMarketDuty.ts): a duty on the
++        // seller's share, paid to the treasury at the sale.
++        const duty = crownDutyOf(ownerShare);
++        if (duty > 0) {
++          const txDuty = transferGold(nextSlice, {
++            from: 'citizens',
++            to: 'treasury',
++            citizenId,
++            amount: duty,
++            kind: 'shop',
++            labelAr: 'حصة التاج من المتجر',
++            exact: true,
++          });
++          if (!txDuty.ok) return false;
++          nextSlice = txDuty.state;
++          treasuryLeisureGain += duty;
++          stats.leisureRevenue += duty;
++        }
+         if (venue.ownerId !== citizenId) {
+           // Intra-account transfer within 'citizens' (total citizenWealth unchanged)
+           nextSlice = {
+             ...nextSlice,
+             citizens: (nextSlice.citizens ?? []).map((c) => {
+-              if (c.id === citizenId) return { ...c, wealth: Math.max(0, c.wealth - ownerShare) };
+-              if (c.id === venue.ownerId) return { ...c, wealth: c.wealth + ownerShare };
++              if (c.id === citizenId) return { ...c, wealth: Math.max(0, c.wealth - (ownerShare - duty)) };
++              if (c.id === venue.ownerId) return { ...c, wealth: c.wealth + (ownerShare - duty) };
+               return c;
+             }),
+           };
+         }
+-        privateOwnerGains += ownerShare;
++        privateOwnerGains += ownerShare - duty;
+       } else {
+         const txRev = transferGold(nextSlice, {
+           from: 'citizens',
+@@ -1501,17 +1542,37 @@
+           const ownerExists =
+             shop.ownerId !== null && getCitizens().some((c) => c.id === shop.ownerId);
+           if (ownerExists && shop.ownerId !== null) {
+-            if (shop.ownerId !== cid) {
+-              nextSlice = {
+-                ...nextSlice,
+-                citizens: (nextSlice.citizens ?? []).map((c) => {
+-                  if (c.id === cid) return { ...c, wealth: Math.max(0, c.wealth - ownerShare) };
+-                  if (c.id === shop.ownerId) return { ...c, wealth: c.wealth + ownerShare };
+-                  return c;
+-                }),
+-              };
++            // The crown's share of the shop (crownMarketDuty.ts).
++            const duty = crownDutyOf(ownerShare);
++            if (duty > 0) {
++              const txDuty = transferGold(nextSlice, {
++                from: 'citizens',
++                to: 'treasury',
++                citizenId: cid,
++                amount: duty,
++                kind: 'shop',
++                labelAr: 'حصة التاج من المتجر',
++                exact: true,
++              });
++              if (!txDuty.ok) ok = false;
++              else {
++                nextSlice = txDuty.state;
++                treasuryClothingGain += duty;
++              }
++            }
++            if (ok) {
++              if (shop.ownerId !== cid) {
++                nextSlice = {
++                  ...nextSlice,
++                  citizens: (nextSlice.citizens ?? []).map((c) => {
++                    if (c.id === cid) return { ...c, wealth: Math.max(0, c.wealth - (ownerShare - duty)) };
++                    if (c.id === shop.ownerId) return { ...c, wealth: c.wealth + (ownerShare - duty) };
++                    return c;
++                  }),
++                };
++              }
++              privateOwnerGains += ownerShare - duty;
+             }
+-            privateOwnerGains += ownerShare;
+           } else {
+             const txRev = transferGold(nextSlice, {
+               from: 'citizens',
+@@ -1623,17 +1684,37 @@
+           const ownerExists =
+             shop.ownerId !== null && getCitizens().some((c) => c.id === shop.ownerId);
+           if (ownerExists && shop.ownerId !== null) {
+-            if (shop.ownerId !== cid) {
+-              nextSlice = {
+-                ...nextSlice,
+-                citizens: (nextSlice.citizens ?? []).map((c) => {
+-                  if (c.id === cid) return { ...c, wealth: Math.max(0, c.wealth - ownerShare) };
+-                  if (c.id === shop.ownerId) return { ...c, wealth: c.wealth + ownerShare };
+-                  return c;
+-                }),
+-              };
++            // The crown's share of the shop (crownMarketDuty.ts).
++            const duty = crownDutyOf(ownerShare);
++            if (duty > 0) {
++              const txDuty = transferGold(nextSlice, {
++                from: 'citizens',
++                to: 'treasury',
++                citizenId: cid,
++                amount: duty,
++                kind: 'shop',
++                labelAr: 'حصة التاج من المتجر',
++                exact: true,
++              });
++              if (!txDuty.ok) ok = false;
++              else {
++                nextSlice = txDuty.state;
++                treasuryShoesGain += duty;
++              }
++            }
++            if (ok) {
++              if (shop.ownerId !== cid) {
++                nextSlice = {
++                  ...nextSlice,
++                  citizens: (nextSlice.citizens ?? []).map((c) => {
++                    if (c.id === cid) return { ...c, wealth: Math.max(0, c.wealth - (ownerShare - duty)) };
++                    if (c.id === shop.ownerId) return { ...c, wealth: c.wealth + (ownerShare - duty) };
++                    return c;
++                  }),
++                };
++              }
++              privateOwnerGains += ownerShare - duty;
+             }
+-            privateOwnerGains += ownerShare;
+           } else {
+             const txRev = transferGold(nextSlice, {
+               from: 'citizens',
