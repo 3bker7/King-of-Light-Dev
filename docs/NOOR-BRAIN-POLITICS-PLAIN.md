@@ -74,8 +74,9 @@ So the answers are not a menu of equal tricks. Every answer but one buys time at
 Taxing hard is the cause, and it has a threshold rather than a slope. A crown taking 0.12 leaves the powerful loyal
 through four hundred years - loyalty between 0.50 and 0.76, only nineteen years of grumbling, not one challenge year.
 A crown taking 0.20 has them at 0.10 to 0.17 and 128 challenge years out of 400. A crown taking 0.35 has them at
-almost nothing and the same 128 years. The model's own kings never get there: the greediest of them sets about a
-tenth, just under the point where the powerful turn. The conspiracy needs a player who chooses to squeeze.
+almost nothing and the same 128 years. The model's own kings set between 0.06 and 0.15, so the top of their own range
+sits right at the edge of the threshold; every turn measured needed 0.20 or more. The conspiracy needs a player who
+chooses to squeeze.
 
 War does not do it either. Four war years at 0.126 tax, with 74 men taken and a debt left behind, pulled the powerful
 down from 0.729 to 0.546 and no lower, and their loyalty never fell under 0.476 - above the line where they act. The
