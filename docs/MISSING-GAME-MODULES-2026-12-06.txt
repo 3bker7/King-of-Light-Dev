@@ -1,0 +1,69 @@
+MISSING GAME MODULES - what this repository does not contain (2026-12-06)
+
+The source tree here is not the whole game. These are the modules that files present in this repo import and
+that are absent from the tree, from the git history and from every branch. Nothing that runs the game's
+monthly turn - the poverty counter, the advisor card, the citizens' walking - can be executed until they are here.
+
+59 modules:
+
+  src/components/EmbassyOverlay
+  src/components/MarketOverlay
+  src/components/MaterialRequirementsCard
+  src/components/PrayerBanner
+  src/components/ResourceIcon
+  src/components/SharedWorldOverlay
+  src/components/SharesPanel
+  src/components/Toasts
+  src/components/WorldMapOverlay
+  src/game/arrivalCamp
+  src/game/assetShares
+  src/game/audio
+  src/game/businessSignals
+  src/game/cleanAmounts
+  src/game/clock
+  src/game/closureSale
+  src/game/construction
+  src/game/decisions
+  src/game/decrees
+  src/game/economy
+  src/game/family
+  src/game/faraid
+  src/game/foodChannel
+  src/game/goldenSave
+  src/game/health
+  src/game/insolvency
+  src/game/institutions
+  src/game/livingAllowance
+  src/game/marketStory
+  src/game/marriageOffice
+  src/game/mizanGauges
+  src/game/names
+  src/game/prayer
+  src/game/pricing
+  src/game/privateBooks
+  src/game/rng
+  src/game/saveIntegrity
+  src/game/schedules
+  src/game/silver
+  src/game/skills
+  src/game/taxPolicy
+  src/game/toolService
+  src/game/wagePressure
+  src/game/wageSettlement
+  src/game/wardrobe
+  src/net/worldMap
+  src/net/worldMarket
+  src/net/worldNewsletter
+  src/net/worldSpawn
+  src/net/worldTypes
+  src/net/worldVisas
+  src/world3d/cemeteryVisuals
+  src/world3d/provinceVisuals
+  src/world3d/skyCycle
+  src/world3d/streetLamps
+  src/world3d/textures
+  src/world3d/transportVisuals
+  src/world3d/weather
+  src/world3d/wilderness
+
+Found by resolving every relative import in the 209 TypeScript files present here.
