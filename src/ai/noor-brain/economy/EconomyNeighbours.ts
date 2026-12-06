@@ -155,3 +155,34 @@ export function takeLand(eco: Economy): number {
   }
   return taken;
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Where the ground a raider takes actually goes. The first version simply removed it from the kingdom, which is the
+// outside pass's complaint: aggression should transfer, not vanish. So a raid now takes from the small plots and puts
+// what it takes into the largest ones - the great houses that can deal with a raider keep their ground and gain their
+// neighbours'. Authored: this share of every small plot moves to the great houses.
+export const RAID_TRANSFER = { share_of_small_plots: 0.05, great_plot: 20.0 };
+
+export function takeLandToGreatHouses(eco: Economy): { taken: number; given: number } {
+  const s = eco as unknown as { k: { w: { n: number; land: Float64Array } } };
+  const land = s.k.w.land;
+  const plots: number[] = [];
+  for (let i = 0; i < s.k.w.n; i++) if (land[i] > 0) plots.push(land[i]);
+  if (!plots.length) return { taken: 0, given: 0 };
+  plots.sort((a, b) => a - b);
+  const median = plots[Math.floor(plots.length / 2)];
+  let taken = 0;
+  const smallIdx: number[] = [], bigIdx: number[] = [];
+  for (let i = 0; i < s.k.w.n; i++) {
+    if (!(land[i] > 0)) continue;
+    if (land[i] < median) { const cut = land[i] * RAID_TRANSFER.share_of_small_plots; land[i] -= cut; taken += cut; smallIdx.push(i); }
+    else if (land[i] >= RAID_TRANSFER.great_plot) bigIdx.push(i);
+  }
+  let given = 0;
+  if (bigIdx.length && taken > 0) {
+    let bigTotal = 0;
+    for (const i of bigIdx) bigTotal += land[i];
+    for (const i of bigIdx) { const add = taken * (land[i] / bigTotal); land[i] += add; given += add; }
+  }
+  return { taken, given };
+}
