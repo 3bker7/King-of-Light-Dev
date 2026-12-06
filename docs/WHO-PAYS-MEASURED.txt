@@ -61,3 +61,14 @@ actually hires, and that reassigns work each month - rather than at the payroll.
 So the third side is not reachable by building a bigger kingdom alone. The next attempt has to hire the way the game
 hires: a citizen files his paper at the office, the office places him, and the crown's workplaces are filled by that
 path. That is the thing to build next, and the payroll line must show due and paid before any three-sided run.
+
+=== NARROWED: STAFFING WORKS, THE CREW JOIN DOES NOT (2026-12-06, end of run)
+
+Placing three crown workplaces and asking the staffing pass directly: at eight people and again at sixty-five,
+the workplaces ARE staffed - they appear in the staffed list - with eight workplaces needed and seven to eight
+filled. So the staffing order is not what starves the crown.
+
+The payroll still shows no workers, which places the fault in the join between a staffed slot and the citizen seated
+in it: the crew list comes back empty even where the slot is staffed. That is one function to trace next, not a
+kingdom to grow. Until it is traced, no payroll figure in this harness means anything, and no three-sided run
+can be made.
