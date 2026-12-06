@@ -2,7 +2,7 @@
 // Run: bun tests/world-test.ts
 import { pickSpawnCellBFS } from '../repo/src/net/worldSpawn';
 import {
-  applyCappedVolumeDeltas,
+  applyVolumeDeltas,
   computeWorldBourseRoll,
   createInitialWorldBourse,
 } from '../repo/src/net/worldBourse';
@@ -56,14 +56,24 @@ check('firebaseConfig ships as null (local mode default)', firebaseConfig === nu
   check('price never leaves the Level 2 band', rolled2.bourse.prices.fish >= floorPrice && rolled2.bourse.prices.fish <= Math.ceil(base * 1.6));
 }
 
-// 3. Per-kingdom daily volume cap (500 per resource)
+// 3. OPEN BOURSE (owner ruling 2026-12-06 15:06): NO per-kingdom daily
+// volume cap. The three checks below previously pinned the abolished
+// 500/day cap ("a 1000-unit buy contributes exactly the 500 cap",
+// "kingdom count tracks the cap", "further same-day volume from that
+// kingdom is refused") — rewritten to the new open behaviour.
 {
   const doc = createInitialWorldBourse(0);
-  const r1 = applyCappedVolumeDeltas(doc, {}, { bought: { fish: 1000 } } as any);
-  check('a 1000-unit buy contributes exactly the 500 cap', r1.nextBought.fish === 500, `got ${r1.nextBought.fish}`);
-  check('kingdom count tracks the cap', (r1.nextKingdomCounts.fish ?? 0) === 500);
-  const r2 = applyCappedVolumeDeltas(doc, r1.nextKingdomCounts, { bought: { fish: 100 } } as any);
-  check('further same-day volume from that kingdom is refused', r2.appliedAny === false && (r2.nextBought.fish ?? 0) === 0);
+  const r1 = applyVolumeDeltas(doc, {}, { bought: { fish: 1000 } } as any);
+  check('open bourse: a 1000-unit buy applies in full (no cap)', r1.nextBought.fish === 1000, `got ${r1.nextBought.fish}`);
+  check('open bourse: kingdom count tracks the full volume', (r1.nextKingdomCounts.fish ?? 0) === 1000);
+  const r2 = applyVolumeDeltas(doc, r1.nextKingdomCounts, { bought: { fish: 100 } } as any);
+  check('open bourse: further same-day volume still applies in full', r2.appliedAny === true && (r2.nextKingdomCounts.fish ?? 0) === 1100, `got ${r2.nextKingdomCounts.fish}`);
+  const r3 = applyVolumeDeltas(doc, {}, { bought: { fish: 5_000_000 }, sold: { fish: 2_000_000 } } as any);
+  check('open bourse: a very large legitimate trade applies in full', r3.nextBought.fish === 5_000_000 && r3.nextSold.fish === 2_000_000 && (r3.nextKingdomCounts.fish ?? 0) === 7_000_000, `got bought=${r3.nextBought.fish} sold=${r3.nextSold.fish} count=${r3.nextKingdomCounts.fish}`);
+  // Shaping (not a cap) survives: negative / fractional deltas are
+  // floored to whole non-negative units, never applied raw.
+  const r4 = applyVolumeDeltas(doc, {}, { bought: { fish: -50 }, sold: { fish: 10.9 } } as any);
+  check('shaping kept: negative delta dropped, fractional delta floored', (r4.nextBought.fish ?? 0) === 0 && r4.nextSold.fish === 10, `got bought=${r4.nextBought.fish} sold=${r4.nextSold.fish}`);
 }
 
 console.log(`\n==== WORLD RESULT: ${pass} passed, ${fail} failed ====`);

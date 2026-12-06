@@ -86,12 +86,11 @@ export function isLevelGateOpen(
 }
 
 /**
- * Daily caps (the shared bourse 500 units/resource/day; any future
- * daily message / contract / Diamond-transfer cap consults this same
- * predicate): lifted for the developer, enforced for everyone else.
- * The client lift is inert without the matching server-side rules
- * amendment — Firestore still enforces the cap until it lands.
+ * Daily caps: the shared bourse daily volume cap was ABOLISHED for
+ * everyone by the OPEN BOURSE ruling (owner, 2026-12-06 15:06) —
+ * there is no cap left to lift, so the old isDailyCapLifted
+ * predicate is removed with it. Developer mode keeps its other
+ * effects only (level gates, PRO tier, badge). Any FUTURE daily
+ * cap (message / contract / Diamond-transfer) must introduce its
+ * own predicate here rather than reviving a bourse cap.
  */
-export function isDailyCapLifted(user: DeveloperIdentity): boolean {
-  return isDeveloperAccount(user);
-}

@@ -10,7 +10,13 @@ export const MAX_LISTINGS_PER_KINGDOM = 20;
 export const MAX_VISA_APPLICATIONS_PER_MONTH = 3;
 export const MAX_EMBASSY_AGREEMENTS_PER_KINGDOM = 4;
 export const MAX_WORLD_MAP_KINGDOMS = 200;
-export const ONLINE_BOURSE_DAILY_KINGDOM_CAP = 500;
+// OPEN BOURSE (owner ruling 2026-12-06 15:06): there is NO daily
+// per-kingdom bourse volume cap for anyone — the old
+// ONLINE_BOURSE_DAILY_KINGDOM_CAP = 500 constant is abolished, not
+// renamed. Greed, cornering and market manipulation are the game.
+// The only bound left anywhere is the server-side anti-forgery
+// sanity bound in FIRESTORE_RULES.md (10^9), which no honest
+// client can reach.
 export const MAX_RULER_NAME_LENGTH = 32;
 export const MAX_KINGDOM_NAME_LENGTH = 40;
 

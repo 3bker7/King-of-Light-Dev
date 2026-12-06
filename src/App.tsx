@@ -197,7 +197,6 @@ import {
   receiveGrantedVisas,
 } from './net/worldVisas';
 import {
-  ONLINE_BOURSE_DAILY_KINGDOM_CAP,
   type CloudSyncStatus,
   type EmbassyAgreement,
   type MarketListing,
@@ -1162,8 +1161,7 @@ export default function App() {
           {
             bought: finalSnap.dailyBought,
             sold: finalSnap.dailySold,
-          },
-          isDeveloperModeActive
+          }
         );
         if (!cancelled && nextCounts) {
           setWorldBourseUsedToday(nextCounts);
@@ -2035,7 +2033,12 @@ export default function App() {
     handleExecuteRemedy(action);
   };
 
-  // Prompt 8 Element 3.3 & Harden 3: Trade handler enforces 500/day cap when online and pushes volume delta to worldBourse/current
+  // Prompt 8 Element 3.3 & Harden 3 (OPEN BOURSE, owner ruling
+  // 2026-12-06 15:06): Trade handler pushes the volume delta to
+  // worldBourse/current. There is NO daily volume cap for anyone —
+  // the old 500/day cap (and its developer-only lift) is abolished;
+  // the only limits on a trade are the real ones: the king's gold
+  // when buying and the warehouse stock when selling.
   const handleTradeResource = (
     resource: TradedResourceKey,
     side: 'buy' | 'sell',
@@ -2046,33 +2049,18 @@ export default function App() {
       return;
     }
 
-    const usedToday = Math.max(
-      0,
-      Math.floor(worldBourseUsedToday[resource] ?? 0)
-    );
-    // Developer mode: the 500/day cap is lifted — remainingCap is
-    // unbounded, the optimistic count is not clamped, and the push
-    // carries the identity through. Everyone else keeps the cap
-    // exactly as before. (The live Firestore rules still enforce the
-    // cap until the DEVELOPER MODE amendment is deployed.)
-    const remainingCap = isDeveloperModeActive
-      ? Number.POSITIVE_INFINITY
-      : Math.max(0, ONLINE_BOURSE_DAILY_KINGDOM_CAP - usedToday);
-    if (remainingCap <= 0) return;
-
     // Mirror exact traded quantity so local optimistic count matches Firestore transaction
     const curState = latestStateRef.current;
     let expectedQty = 0;
     if (side === 'buy') {
       const unitBuy = getEffectiveBuyPrice(curState.prices[resource], curState.cubes);
       const maxAff = unitBuy > 0 ? Math.floor(curState.gold / unitBuy) : 0;
-      const raw = quantity === 'max' ? maxAff : Math.max(0, Math.min(quantity, maxAff));
-      expectedQty = Math.min(raw, remainingCap);
+      expectedQty = quantity === 'max' ? maxAff : Math.max(0, Math.min(quantity, maxAff));
     } else {
       const unitSell = getSellPrice(curState.prices[resource], curState.cubes);
       const inStock = Math.max(0, curState.warehouse[resource] ?? 0);
       const raw = quantity === 'max' ? inStock : Math.max(0, Math.min(quantity, inStock));
-      expectedQty = unitSell > 0 ? Math.min(raw, remainingCap) : 0;
+      expectedQty = unitSell > 0 ? raw : 0;
     }
 
     dispatch({
@@ -2080,26 +2068,19 @@ export default function App() {
       resource,
       side,
       quantity,
-      maxQuantityCap: remainingCap,
     });
 
     if (expectedQty > 0) {
       setWorldBourseUsedToday((prev) => ({
         ...prev,
-        [resource]: isDeveloperModeActive
-          ? (prev[resource] ?? 0) + expectedQty
-          : Math.min(
-              ONLINE_BOURSE_DAILY_KINGDOM_CAP,
-              (prev[resource] ?? 0) + expectedQty
-            ),
+        [resource]: (prev[resource] ?? 0) + expectedQty,
       }));
       void ensureAndRollWorldBourse(Date.now()).then(() =>
         pushWorldBourseVolumeDeltas(
           worldUser.uid,
           side === 'buy'
             ? { bought: { [resource]: expectedQty } }
-            : { sold: { [resource]: expectedQty } },
-          isDeveloperModeActive
+            : { sold: { [resource]: expectedQty } }
         ).then((serverCounts) => {
           if (serverCounts) setWorldBourseUsedToday(serverCounts);
         })

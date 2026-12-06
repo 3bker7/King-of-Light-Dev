@@ -11,8 +11,8 @@ Copy and paste the rules block below into **Firebase Console → Firestore Datab
 | `worldKingdoms/{uid}` | Any signed-in user | Owner `uid` only (`create`, `update`; no `delete`) | Exact gold is **forbidden** (`!('gold' in data)`). Only `goldBand in ['poor','mid','rich']`. `wx`/`wy` immutable after create. Bounded `nameAr` (<=40), `rulerName` (<=32), `reputation` (0..100), `population` (0..100000), `provincesCount` (0..6). |
 | `worldCells/{cellKey}` | Any signed-in user | Authenticated user (`create` only; no `update`/`delete`) | Prevents position squatting: `cellKey == wx + '_' + wy`, `uid == request.auth.uid`, document must not already exist. |
 | `cloudKingdoms/{uid}` | Owner `uid` only | Owner `uid` only (`create`, `update`, `delete`) | Self-regarding backup only; `saveJson` string <= 900,000 bytes; `totalMonths >= 0`; `updatedAt` number. |
-| `worldBourse/current` | Any signed-in user | Signed-in user via **two** transaction shapes only | **(A) Volume increment:** `day`, `prices`, `inflationIndex` unchanged; each resource's `dailyBought`/`dailySold` increases by `0..500`. **(B) Day roll:** `day == prev.day + 1`, all volumes reset to `0`, all 16 prices within Prompt 2 Level 2 bands `[max(1, floor(base*0.6)), ceil(base*1.6)]`. |
-| `worldBourseVolumes/{dayUid}` | Owner `uid` only | Owner `uid` only (`create`, `update`) | Enforces per-kingdom daily volume cap of **500 units per resource** per world day (`dayUid == day + '_' + uid`). |
+| `worldBourse/current` | Any signed-in user | Signed-in user via **two** transaction shapes only | **(A) Volume increment:** `day`, `prices`, `inflationIndex` unchanged; each resource's `dailyBought`/`dailySold` increases monotonically (`next >= prev`), bounded ONLY by the anti-forgery sanity bound of 1,000,000,000 (10^9) per transaction — **no gameplay cap** (OPEN BOURSE, owner ruling 2026-12-06). **(B) Day roll:** `day == prev.day + 1`, all volumes reset to `0`, all 16 prices within Prompt 2 Level 2 bands `[max(1, floor(base*0.6)), ceil(base*1.6)]`. |
+| `worldBourseVolumes/{dayUid}` | Owner `uid` only | Owner `uid` only (`create`, `update`) | Records each kingdom's daily traded volume per resource (`dayUid == day + '_' + uid`). Counts are bounded ONLY by the anti-forgery sanity bound of 1,000,000,000 (10^9) — the old **500 units per resource** daily cap is **abolished for everyone** (OPEN BOURSE, owner ruling 2026-12-06). |
 | `worldPalace/current` | Any signed-in user | Signed-in user (`create`, `update` monotonic add only) | World fees (5% market fees, monthly embassy fees, 20g visa fees) flow IN only: `gold >= prev.gold` and delta `<= 100000`. Clients cannot withdraw or burn World Palace gold. |
 | `marketListings/{listingId}` | Any signed-in user | Seller (`create`/`update`/`delete`) OR Buyer claim (`update` qty decrease only) | `qty` in `1..10000`, `unitPrice` in `[1, basePrice * 10]`. Buyer claim may ONLY reduce `qty` (never change `sellerUid`, `resource`, `unitPrice`, `createdDay`, `expiresDay`, `embassyOnly`). |
 | `marketClaims/{uid}` | Owner `uid` only (or buyer tx read) | Signed-in buyer (`create`/`update` monotonic increase `<= 1000000`) OR Owner `uid` (`update` to `pendingGold == 0` on collect) | Prevents stealing or reducing another seller's pending proceeds; only `uid` may zero `pendingGold` inside `collectClaims`. |
@@ -135,10 +135,18 @@ service cloud.firestore {
         && vols.oil == 0;
     }
 
+    // OPEN BOURSE (owner ruling 2026-12-06 15:06): NO gameplay volume
+    // cap — any kingdom may trade any volume; greed and cornering are
+    // intended play. The 1,000,000,000 (10^9) bound below is an
+    // ANTI-FORGERY sanity bound ONLY: it keeps forged writes inside
+    // int64-safe, economically unreachable territory (no honest
+    // client can hold or afford 10^9 units of anything in one
+    // transaction). The real integrity checks are monotonicity
+    // (nextV >= prevV), the price bands, and the document shapes.
     function volumeDeltaBounded(prevVols, nextVols, r) {
       let prevV = (r in prevVols && prevVols[r] is int) ? prevVols[r] : 0;
       let nextV = (r in nextVols && nextVols[r] is int) ? nextVols[r] : 0;
-      return nextV >= prevV && (nextV - prevV) <= 500;
+      return nextV >= prevV && (nextV - prevV) <= 1000000000;
     }
 
     function allVolumeDeltasBounded(prevVols, nextVols) {
@@ -258,7 +266,10 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // 5. Per-Kingdom Daily Bourse Volume Guard (<= 500 units per resource per world day)
+    // 5. Per-Kingdom Daily Bourse Volume Record (OPEN BOURSE: no cap —
+    // counts bounded only by the 10^9 anti-forgery sanity bound; see
+    // volumeDeltaBounded. This doc is the honest daily record, and its
+    // shape/ownership/monotonic-day checks are the integrity checks.)
     match /worldBourseVolumes/{dayUid} {
       allow read: if isSignedIn() && (
         (resource != null && resource.data.uid == request.auth.uid)
@@ -270,22 +281,22 @@ service cloud.firestore {
         && request.resource.data.day is int && request.resource.data.day >= 1
         && dayUid == (string(request.resource.data.day) + '_' + request.auth.uid)
         && request.resource.data.counts is map
-        && (!('fish' in request.resource.data.counts)    || isIntInRange(request.resource.data.counts.fish, 0, 500))
-        && (!('crops' in request.resource.data.counts)   || isIntInRange(request.resource.data.counts.crops, 0, 500))
-        && (!('wheat' in request.resource.data.counts)   || isIntInRange(request.resource.data.counts.wheat, 0, 500))
-        && (!('fruit' in request.resource.data.counts)   || isIntInRange(request.resource.data.counts.fruit, 0, 500))
-        && (!('meat' in request.resource.data.counts)    || isIntInRange(request.resource.data.counts.meat, 0, 500))
-        && (!('bread' in request.resource.data.counts)   || isIntInRange(request.resource.data.counts.bread, 0, 500))
-        && (!('wood' in request.resource.data.counts)    || isIntInRange(request.resource.data.counts.wood, 0, 500))
-        && (!('water' in request.resource.data.counts)   || isIntInRange(request.resource.data.counts.water, 0, 500))
-        && (!('stone' in request.resource.data.counts)   || isIntInRange(request.resource.data.counts.stone, 0, 500))
-        && (!('iron' in request.resource.data.counts)    || isIntInRange(request.resource.data.counts.iron, 0, 500))
-        && (!('copper' in request.resource.data.counts)  || isIntInRange(request.resource.data.counts.copper, 0, 500))
-        && (!('goldOre' in request.resource.data.counts) || isIntInRange(request.resource.data.counts.goldOre, 0, 500))
-        && (!('gem' in request.resource.data.counts)     || isIntInRange(request.resource.data.counts.gem, 0, 500))
-        && (!('tools' in request.resource.data.counts)   || isIntInRange(request.resource.data.counts.tools, 0, 500))
-        && (!('jewelry' in request.resource.data.counts) || isIntInRange(request.resource.data.counts.jewelry, 0, 500))
-        && (!('oil' in request.resource.data.counts)     || isIntInRange(request.resource.data.counts.oil, 0, 500));
+        && (!('fish' in request.resource.data.counts)    || isIntInRange(request.resource.data.counts.fish, 0, 1000000000))
+        && (!('crops' in request.resource.data.counts)   || isIntInRange(request.resource.data.counts.crops, 0, 1000000000))
+        && (!('wheat' in request.resource.data.counts)   || isIntInRange(request.resource.data.counts.wheat, 0, 1000000000))
+        && (!('fruit' in request.resource.data.counts)   || isIntInRange(request.resource.data.counts.fruit, 0, 1000000000))
+        && (!('meat' in request.resource.data.counts)    || isIntInRange(request.resource.data.counts.meat, 0, 1000000000))
+        && (!('bread' in request.resource.data.counts)   || isIntInRange(request.resource.data.counts.bread, 0, 1000000000))
+        && (!('wood' in request.resource.data.counts)    || isIntInRange(request.resource.data.counts.wood, 0, 1000000000))
+        && (!('water' in request.resource.data.counts)   || isIntInRange(request.resource.data.counts.water, 0, 1000000000))
+        && (!('stone' in request.resource.data.counts)   || isIntInRange(request.resource.data.counts.stone, 0, 1000000000))
+        && (!('iron' in request.resource.data.counts)    || isIntInRange(request.resource.data.counts.iron, 0, 1000000000))
+        && (!('copper' in request.resource.data.counts)  || isIntInRange(request.resource.data.counts.copper, 0, 1000000000))
+        && (!('goldOre' in request.resource.data.counts) || isIntInRange(request.resource.data.counts.goldOre, 0, 1000000000))
+        && (!('gem' in request.resource.data.counts)     || isIntInRange(request.resource.data.counts.gem, 0, 1000000000))
+        && (!('tools' in request.resource.data.counts)   || isIntInRange(request.resource.data.counts.tools, 0, 1000000000))
+        && (!('jewelry' in request.resource.data.counts) || isIntInRange(request.resource.data.counts.jewelry, 0, 1000000000))
+        && (!('oil' in request.resource.data.counts)     || isIntInRange(request.resource.data.counts.oil, 0, 1000000000));
       allow delete: if false;
     }
 
@@ -530,46 +541,18 @@ service cloud.firestore {
 
 ---
 
-## DEVELOPER MODE amendment — STAGED, NOT DEPLOYED (owner ruling 2026-12-05 22:01, decision 109)
+## OPEN BOURSE amendment — STAGED, NOT DEPLOYED (owner ruling 2026-12-06 15:06: «خلي البورصه مفتوحه انا عايز يكون فيه تلاعب وجشع من ملوك»)
 
-**Status: the live rules in the Firebase Console still enforce the 500/day bourse cap for EVERYONE, developer included.** The client lift in `src/net/worldBourse.ts` (`applyCappedVolumeDeltas(..., isDeveloper)`) and `src/App.tsx` (`handleTradeResource`) is inert on the live rules until this amendment is pasted into **Firebase Console → Firestore Database → Rules** and published by the owner (or by بيرو on his word at adoption). Do NOT treat the client change as the enforcement: the server side is the enforcement, and it is verified here, not trusted from the client.
+**This amendment SUPERSEDES the DEVELOPER MODE amendment (owner ruling 2026-12-05 22:01, decision 109), which is withdrawn in full.** That amendment would have lifted the daily bourse cap only for the developer account (`a7med3bker@gmail.com`, bound 100,000, everyone else 500). The owner has now abolished the cap for EVERYONE: there is no developer distinction in bourse volume any more, and no `isDeveloper()` helper is added to the rules.
 
-**Rule:** the daily bourse volume cap (500 units per resource per world day) is lifted ONLY for the developer's own signed-in Google account, `a7med3bker@gmail.com`, verified server-side from the Firebase Auth token — `request.auth.token.email` is issued by Firebase Auth after Google sign-in; the client never asserts it. Every other account keeps the 500 cap exactly as before. The lift is a higher bound (100,000), not an unbounded write: monotonicity (`next >= prev`) and all other shape checks still apply.
+**Status: the live rules in the Firebase Console still enforce the old bounds until the owner re-publishes.** The rules block above ALREADY carries this amendment in full — to deploy it, paste the ENTIRE `firestore.rules` block above into **Firebase Console → Firestore Database → Rules** and publish. Do NOT treat the client change as the enforcement: the server side is the enforcement, and it is verified here, not trusted from the client.
 
-**Apply — three edits to the rules block above:**
+**Rule:** the daily bourse volume cap (the old per-resource daily bound, and the developer-only higher bound staged before it) is ABOLISHED for every account. What remains is anti-forgery integrity, which no honest player can hit:
 
-1. Add the identity helper next to `isOwner(uid)`:
+- `volumeDeltaBounded` (Shape A of `worldBourse/current`): monotonicity `next >= prev` is kept exactly; the per-transaction delta bound is now the sanity bound **1,000,000,000 (10^9)** for everyone — chosen astronomically so it can never bind real play (no kingdom can hold or afford 10^9 units in one transaction), while forged writes stay inside int64-safe territory.
+- `worldBourseVolumes/{dayUid}` (section 5): each per-resource count range is now `0..1000000000` for everyone; the document shape checks (exact keys `uid`/`day`/`counts`/`updatedAt`, `uid == request.auth.uid`, `dayUid == day + '_' + uid`, `day >= 1`) are unchanged.
+- Everything else is untouched: the Prompt 2 Level 2 price bands (`allBoursePricesValid` / `isValidPriceForResource`), the day-roll shape (day +1, volumes reset to 0, inflation index 20..400), market listing price bands, monotonic `marketClaims` / `embassyPayments` / `worldPalace` counters, and every other collection's rules.
 
-```javascript
-    function isDeveloper() {
-      // Server-side identity gate: the Auth token email, never a
-      // client-asserted value. Only the developer's own account.
-      return isSignedIn()
-        && request.auth.token.email == 'a7med3bker@gmail.com';
-    }
-```
+**Matrix rows already updated above:** `worldBourse/current` Shape A — "each resource's `dailyBought`/`dailySold` increases monotonically, bounded only by the 10^9 anti-forgery sanity bound — no gameplay cap"; `worldBourseVolumes/{dayUid}` — "records daily volumes; counts bounded only by the 10^9 sanity bound — the old daily cap is abolished for everyone".
 
-2. In `volumeDeltaBounded`, lift the per-transaction delta bound for the developer (this is what Shape A of `worldBourse/current` consults):
-
-```javascript
-    function volumeDeltaBounded(prevVols, nextVols, r) {
-      let prevV = (r in prevVols && prevVols[r] is int) ? prevVols[r] : 0;
-      let nextV = (r in nextVols && nextVols[r] is int) ? nextVols[r] : 0;
-      return nextV >= prevV
-        && (nextV - prevV) <= (isDeveloper() ? 100000 : 500);
-    }
-```
-
-3. In `match /worldBourseVolumes/{dayUid}` (section 5), replace each per-resource `isIntInRange(request.resource.data.counts.<r>, 0, 500)` with the developer-aware bound:
-
-```javascript
-        && (!('<r>' in request.resource.data.counts) || (isDeveloper()
-          ? isIntInRange(request.resource.data.counts.<r>, 0, 100000)
-          : isIntInRange(request.resource.data.counts.<r>, 0, 500)))
-```
-
-for all 16 resources (`fish`, `crops`, `wheat`, `fruit`, `meat`, `bread`, `wood`, `water`, `stone`, `iron`, `copper`, `goldOre`, `gem`, `tools`, `jewelry`, `oil`).
-
-**Matrix updates once deployed:** `worldBourse/current` Shape A — "each resource's `dailyBought`/`dailySold` increases by `0..500` (`0..100000` for the developer account)"; `worldBourseVolumes/{dayUid}` — "per-kingdom daily volume cap of **500 units per resource** per world day (**100,000 for the developer account**, verified by Auth token email)".
-
-**Out of scope for this amendment:** no other collection changes. Market listings (20), embassies (4), visas (3/month) keep their caps for everyone including the developer — they are per-kingdom counts, not daily caps, and the brief's daily-cap lift does not cover them. The diamond shop, world-market L3, and daily message/contract/Diamond-transfer caps named in the brief have no implemented gate in this tree, so there is no rule to amend for them; when they are built they must consult `isDeveloperAccount` client-side AND this same `isDeveloper()` token check server-side.
+**Out of scope for this amendment:** no other collection changes. Market listings (20 per kingdom), embassies (4), visas (3/month) keep their caps for everyone including the developer — they are per-kingdom counts, not the bourse daily volume cap, and the owner's ruling does not cover them.

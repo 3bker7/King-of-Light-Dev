@@ -17,17 +17,15 @@ import { readFileSync } from 'node:fs';
 import { createFreshGameState } from '../repo/src/game/gameState';
 import {
   DEVELOPER_ACCOUNT_EMAIL,
-  isDailyCapLifted,
   isDeveloperAccount,
   isDeveloperMode,
   isLevelGateOpen,
 } from '../repo/src/game/developerMode';
 import { isProTier, planIntervalTicks, sanitizeTimeSpeed, TIME_SPEED_NAME_AR, TIME_SPEED_OPTIONS } from '../repo/src/game/timeSpeed';
 import {
-  applyCappedVolumeDeltas,
+  applyVolumeDeltas,
   createInitialWorldBourse,
 } from '../repo/src/net/worldBourse';
-import { ONLINE_BOURSE_DAILY_KINGDOM_CAP } from '../repo/src/net/worldTypes';
 
 let pass = 0;
 let fail = 0;
@@ -114,35 +112,53 @@ const OTHER = { uid: 'other-uid', email: 'player@gmail.com', displayName: null }
   check('level: unlockLevel 3 theme open at level 1 for the developer', isLevelGateOpen(3, 1, DEV));
 }
 
-// 4. Daily caps lifted for the developer only — the one real daily
-// cap in this tree is the shared bourse 500 units/resource/day.
-// The client cap function takes the identity; the server side is
-// the Firestore rules amendment (see section 6).
+// 4. OPEN BOURSE (owner ruling 2026-12-06 15:06): the shared bourse
+// daily volume cap is ABOLISHED for everyone — there is no cap left
+// for developer mode to lift, so isDailyCapLifted and the identity
+// parameter are gone. The six checks below replace the old section
+// ("daily cap lifted for the developer / NOT lifted for a player /
+// NOT lifted for a guest", "developer trade above 500 applies in
+// full", "player trade above 500 still caps at 500", "default (no
+// identity) still caps at 500"): the applier now takes no identity
+// at all and applies every legitimate trade in full.
 {
-  check('cap: daily cap lifted for the developer', isDailyCapLifted(DEV));
-  check('cap: daily cap NOT lifted for a player', !isDailyCapLifted(OTHER));
-  check('cap: daily cap NOT lifted for a guest', !isDailyCapLifted(null));
-
   const bourse = createInitialWorldBourse(1_700_000_000_000);
-  const overCap = { bought: { wheat: 600 }, sold: {} };
-  const devApplied = applyCappedVolumeDeltas(bourse, {}, overCap, true);
+  const overOldCap = { bought: { wheat: 600 }, sold: {} };
+  const applied = applyVolumeDeltas(bourse, {}, overOldCap);
   check(
-    'cap: developer trade above 500 applies in full',
-    devApplied.appliedAny && devApplied.nextKingdomCounts.wheat === 600,
-    `got ${devApplied.nextKingdomCounts.wheat}`
+    'cap: a 600-wheat trade applies in full (open bourse, no identity)',
+    applied.appliedAny && applied.nextKingdomCounts.wheat === 600,
+    `got ${applied.nextKingdomCounts.wheat}`
   );
-  const playerApplied = applyCappedVolumeDeltas(bourse, {}, overCap, false);
+  const more = applyVolumeDeltas(bourse, applied.nextKingdomCounts, overOldCap);
   check(
-    'cap: player trade above 500 still caps at 500',
-    playerApplied.appliedAny &&
-      playerApplied.nextKingdomCounts.wheat === ONLINE_BOURSE_DAILY_KINGDOM_CAP,
-    `got ${playerApplied.nextKingdomCounts.wheat}`
+    'cap: same-day volume accumulates past the old cap across calls',
+    more.appliedAny && more.nextKingdomCounts.wheat === 1200,
+    `got ${more.nextKingdomCounts.wheat}`
   );
-  const defaultApplied = applyCappedVolumeDeltas(bourse, {}, overCap);
+  const both = applyVolumeDeltas(bourse, {}, { bought: { wheat: 700 }, sold: { wheat: 800 } });
   check(
-    'cap: default (no identity) still caps at 500',
-    defaultApplied.nextKingdomCounts.wheat === ONLINE_BOURSE_DAILY_KINGDOM_CAP,
-    `got ${defaultApplied.nextKingdomCounts.wheat}`
+    'cap: buy and sell in one batch both apply in full',
+    both.nextBought.wheat === 700 && both.nextSold.wheat === 800 && both.nextKingdomCounts.wheat === 1500,
+    `got bought=${both.nextBought.wheat} sold=${both.nextSold.wheat} count=${both.nextKingdomCounts.wheat}`
+  );
+  const huge = applyVolumeDeltas(bourse, {}, { bought: { wheat: 2_000_000 }, sold: {} });
+  check(
+    'cap: a very large legitimate trade applies in full',
+    huge.appliedAny && huge.nextKingdomCounts.wheat === 2_000_000,
+    `got ${huge.nextKingdomCounts.wheat}`
+  );
+  check(
+    'cap: no cap constant remains in worldTypes',
+    !readFileSync(new URL('../repo/src/net/worldTypes.ts', import.meta.url), 'utf8').includes(
+      'export const ONLINE_BOURSE_DAILY_KINGDOM_CAP'
+    )
+  );
+  check(
+    'cap: the volume applier takes no identity parameter',
+    !readFileSync(new URL('../repo/src/net/worldBourse.ts', import.meta.url), 'utf8').includes(
+      'isDeveloper'
+    )
   );
 }
 
@@ -190,19 +206,36 @@ const OTHER = { uid: 'other-uid', email: 'player@gmail.com', displayName: null }
   );
 }
 
-// 6. Server side: the Firestore rules amendment for the shared-world
-// cap is recorded in the rules doc (deploy step at adoption — the
-// live rules still cap until then; the client lift alone is inert).
+// 6. Server side: the Firestore rules amendment for the OPEN BOURSE
+// is recorded in the rules doc (deploy step at adoption — the live
+// rules still carry the old bounds until the owner re-publishes;
+// the client change alone is not the enforcement). This replaces
+// the old check ("doc records the developer exemption for
+// worldBourseVolumes"), whose premise the 2026-12-06 ruling
+// abolished: there is no developer exemption because there is no
+// cap. The anti-forgery checks (price bands, monotonicity, shape)
+// must still be present in the doc.
 {
   const rulesDoc = readFileSync(
     new URL('../repo/FIRESTORE_RULES.md', import.meta.url),
     'utf8'
   );
   check(
-    'rules: doc records the developer exemption for worldBourseVolumes',
-    rulesDoc.includes('DEVELOPER MODE') &&
+    'rules: doc records the OPEN BOURSE amendment for worldBourseVolumes',
+    rulesDoc.includes('OPEN BOURSE') &&
       rulesDoc.includes('worldBourseVolumes') &&
-      rulesDoc.includes('a7med3bker@gmail.com')
+      rulesDoc.includes('1000000000')
+  );
+  check(
+    'rules: no volume bound of the old cap remains in the rules block',
+    !rulesDoc.includes('(nextV - prevV) <= 500') &&
+      !rulesDoc.includes('counts.fish, 0, 500)') &&
+      !rulesDoc.includes('counts.fish, 0, 100000)')
+  );
+  check(
+    'rules: anti-forgery price bands still recorded in the doc',
+    rulesDoc.includes('isValidPriceForResource') &&
+      rulesDoc.includes('allBoursePricesValid')
   );
 }
 

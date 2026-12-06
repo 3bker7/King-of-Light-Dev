@@ -17,7 +17,6 @@ import type {
 } from '../game/types';
 import { getFirebaseServices, isOnlineWorldEnabled } from './firebase';
 import {
-  ONLINE_BOURSE_DAILY_KINGDOM_CAP,
   type WorldBourse,
   type WorldBourseKingdomVolume,
 } from './worldTypes';
@@ -152,23 +151,26 @@ export interface VolumeDeltaBatch {
 }
 
 /**
- * Harden 3 pure transaction delta applier:
- * Enforces per-kingdom daily volume cap (500 units per resource per world day)
- * and NEVER modifies day, prices, or inflationIndex.
+ * Harden 3 pure transaction delta applier (OPEN BOURSE):
+ * Applies a kingdom's trade volume deltas IN FULL and NEVER modifies
+ * day, prices, or inflationIndex.
  *
- * Developer mode (owner ruling 2026-12-05 22:01): when isDeveloper
- * is true, the 500 cap is lifted for THIS transaction — the developer
- * tests the bourse without a daily ceiling. The lift is a pure
- * parameter, never a stored flag; the caller passes it from the
- * signed-in account only. The server side still enforces the cap
- * until the FIRESTORE_RULES.md DEVELOPER MODE amendment is deployed,
- * so the lift is inert on the live rules until then.
+ * Owner ruling 2026-12-06 15:06 («خلي البورصه مفتوحه»): the old
+ * per-kingdom daily volume cap (500 units per resource per world
+ * day — and the developer-only lift of it to 100,000) is ABOLISHED
+ * for every account. Greed, cornering and market manipulation are
+ * intended play. What remains here is shaping only, not a cap:
+ * deltas are floored to whole units and clamped at >= 0, and the
+ * per-kingdom daily counts accumulate as the honest record the
+ * worldBourseVolumes doc stores. Forgery defence lives server-side
+ * in FIRESTORE_RULES.md (price bands, monotonic counters, document
+ * shape, and a 10^9 anti-forgery sanity bound no honest client can
+ * reach) — not in a gameplay ceiling here.
  */
-export function applyCappedVolumeDeltas(
+export function applyVolumeDeltas(
   currentBourse: WorldBourse,
   kingdomCounts: Partial<Record<TradedResourceKey, number>>,
-  batch: VolumeDeltaBatch,
-  isDeveloper = false
+  batch: VolumeDeltaBatch
 ): {
   nextBought: TradeVolumeMap;
   nextSold: TradeVolumeMap;
@@ -193,20 +195,13 @@ export function applyCappedVolumeDeltas(
     const rawSell = Math.max(0, Math.floor(batch.sold?.[res] ?? 0));
     if (rawBuy === 0 && rawSell === 0) continue;
 
+    // OPEN BOURSE: no daily ceiling for anyone — the full shaped
+    // delta applies, and the kingdom count accumulates the total.
     let used = Math.max(0, Math.floor(nextKingdomCounts[res] ?? 0));
-    // Developer mode: no daily ceiling (see the header comment).
-    // Everyone else keeps the 500 units/resource/day cap, unchanged.
-    let remaining = isDeveloper
-      ? Number.POSITIVE_INFINITY
-      : Math.max(0, ONLINE_BOURSE_DAILY_KINGDOM_CAP - used);
-    if (remaining <= 0) continue;
-
-    const addBuy = Math.min(rawBuy, remaining);
-    remaining -= addBuy;
+    const addBuy = rawBuy;
     used += addBuy;
 
-    const addSell = Math.min(rawSell, remaining);
-    remaining -= addSell;
+    const addSell = rawSell;
     used += addSell;
 
     if (addBuy > 0) {
@@ -325,16 +320,18 @@ export async function ensureAndRollWorldBourse(
 }
 
 /**
- * Element 3.3 & Harden 3:
+ * Element 3.3 & Harden 3 (OPEN BOURSE):
  * Pushes trade volume deltas (player or People's Bank bot) into `worldBourse/current`
- * inside a Firestore transaction paired with `worldBourseVolumes/{day}_{uid}` so a single
- * kingdom can NEVER contribute more than 500 units per resource per world day.
+ * inside a Firestore transaction paired with `worldBourseVolumes/{day}_{uid}`, which
+ * records the kingdom's full daily volume per resource. There is NO daily cap
+ * (owner ruling 2026-12-06 15:06); the paired doc is the honest record, and the
+ * rules-side integrity checks (monotonic counters, price bands, shape) are the
+ * forgery defence.
  * Security: NEVER writes prices, day, or inflationIndex.
  */
 export async function pushWorldBourseVolumeDeltas(
   uid: string,
-  batch: VolumeDeltaBatch,
-  isDeveloper = false
+  batch: VolumeDeltaBatch
 ): Promise<Partial<Record<TradedResourceKey, number>> | null> {
   if (!isOnlineWorldEnabled() || !uid) return null;
   try {
@@ -364,7 +361,7 @@ export async function pushWorldBourseVolumeDeltas(
           ? ((volSnap.data() as Partial<WorldBourseKingdomVolume>).counts ?? {})
           : {};
 
-      const applied = applyCappedVolumeDeltas(current, prevCounts, batch, isDeveloper);
+      const applied = applyVolumeDeltas(current, prevCounts, batch);
       if (!applied.appliedAny) {
         return prevCounts;
       }

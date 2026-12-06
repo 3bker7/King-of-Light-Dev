@@ -25,10 +25,7 @@ import { computeMizanGauges } from '../game/mizanGauges';
 import { runMizanDetectors, type MizanDetectorId } from '../game/mizanDetectors';
 import { detectorRemedies } from '../game/remedies';
 import type { AdvisorAction, GameState, TradedResourceKey } from '../game/types';
-import {
-  ONLINE_BOURSE_DAILY_KINGDOM_CAP,
-  type WorldNewsletter,
-} from '../net/worldTypes';
+import { type WorldNewsletter } from '../net/worldTypes';
 import { ResourceIcon } from './ResourceIcon';
 import { RemedyText } from './RemedyText';
 
@@ -130,7 +127,7 @@ export function BoursePanel({
           </p>
           {isWorldBourse && (
             <p className="text-[10px] font-bold text-[#14524A] tabular-nums-latin">
-              حد التداول اليومي لكل مورد: {ONLINE_BOURSE_DAILY_KINGDOM_CAP} وحدة في اليوم الحقيقي
+              بورصة مفتوحة: لا يوجد حد يومي للتداول — اشترِ وبِع بلا سقف
             </p>
           )}
         </div>
@@ -317,9 +314,9 @@ export function BoursePanel({
           const diff = state.prices[resource] - prevPrice;
           const pct = prevPrice > 0 ? Math.round((diff / prevPrice) * 100) : 0;
 
-          const usedToday = isWorldBourse
-            ? Math.max(0, Math.floor(worldBourseUsedToday?.[resource] ?? 0))
-            : 0;
+          // OPEN BOURSE (owner ruling 2026-12-06 15:06): no daily
+          // volume cap remains — max buy is the king's gold, max
+          // sell is the warehouse stock, nothing else.
           // Mega-audit Tier 6 (F5): the local bourse now shows its
           // memory — today's real trade volumes (the day's counters)
           // and the 7-day price change from the recorded closes.
@@ -333,13 +330,8 @@ export function BoursePanel({
                     100
                 )
               : null;
-          const remainingCap = isWorldBourse
-            ? Math.max(0, ONLINE_BOURSE_DAILY_KINGDOM_CAP - usedToday)
-            : Infinity;
-
-          const rawMaxBuy = buyPrice > 0 ? Math.floor(state.gold / buyPrice) : 0;
-          const maxBuy = Math.min(rawMaxBuy, remainingCap);
-          const maxSell = Math.min(stock, remainingCap);
+          const maxBuy = buyPrice > 0 ? Math.floor(state.gold / buyPrice) : 0;
+          const maxSell = stock;
           const canSellAny = maxSell > 0 && sellPrice > 0;
           const palaceMaxSell =
             sellPrice > 0
