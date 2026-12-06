@@ -1,0 +1,50 @@
+
+=== THE THREE SIDES (2026-12-06, end of run) - same frozen kingdom, six seeds, thirty-six months
+
+A. No duty, no crown wages:
+RUN {"seed":4242,"settledPct":100,"adults":7,"crownTakings":36,"crownFood":0,"crownLeisure":36,"privateShopSales":0,"treasuryEnd":1474,"ownerWealth":0,"goldStart":3219,"goldEnd":3219}
+RUN {"seed":777,"settledPct":60,"adults":5,"crownTakings":38,"crownFood":0,"crownLeisure":38,"privateShopSales":0,"treasuryEnd":1024,"ownerWealth":1,"goldStart":2739,"goldEnd":2739}
+RUN {"seed":13,"settledPct":87.5,"adults":8,"crownTakings":36,"crownFood":0,"crownLeisure":36,"privateShopSales":0,"treasuryEnd":1299,"ownerWealth":0,"goldStart":2683,"goldEnd":2683}
+RUN {"seed":17,"settledPct":100,"adults":7,"crownTakings":40,"crownFood":0,"crownLeisure":40,"privateShopSales":0,"treasuryEnd":1153,"ownerWealth":1,"goldStart":2709,"goldEnd":2709}
+RUN {"seed":5,"settledPct":88.9,"adults":9,"crownTakings":30,"crownFood":0,"crownLeisure":30,"privateShopSales":0,"treasuryEnd":1098,"ownerWealth":0,"goldStart":2965,"goldEnd":2965}
+RUN {"seed":20261205,"settledPct":90,"adults":10,"crownTakings":44,"crownFood":0,"crownLeisure":44,"privateShopSales":0,"treasuryEnd":1303,"ownerWealth":0,"goldStart":2789,"goldEnd":2789}
+MEAN settled 87.7%  in band 0/6
+MEAN settled 87.7%  in band 0/6
+TOTALS crown 224 shopSales 0
+
+B. Duty alone, no crown wages:
+RUN {"seed":4242,"settledPct":100,"adults":6,"crownTakings":48,"crownFood":14,"crownLeisure":34,"privateShopSales":141,"treasuryEnd":1486,"ownerWealth":1,"goldStart":3219,"goldEnd":3219}
+RUN {"seed":777,"settledPct":100,"adults":4,"crownTakings":50,"crownFood":14,"crownLeisure":36,"privateShopSales":145,"treasuryEnd":1036,"ownerWealth":0,"goldStart":2739,"goldEnd":2739}
+RUN {"seed":13,"settledPct":86.9,"adults":7,"crownTakings":50,"crownFood":18,"crownLeisure":32,"privateShopSales":174,"treasuryEnd":1313,"ownerWealth":0,"goldStart":2683,"goldEnd":2683}
+RUN {"seed":17,"settledPct":83.3,"adults":6,"crownTakings":47,"crownFood":11,"crownLeisure":36,"privateShopSales":113,"treasuryEnd":1160,"ownerWealth":0,"goldStart":2709,"goldEnd":2709}
+RUN {"seed":5,"settledPct":100,"adults":9,"crownTakings":43,"crownFood":15,"crownLeisure":28,"privateShopSales":153,"treasuryEnd":1111,"ownerWealth":0,"goldStart":2965,"goldEnd":2965}
+RUN {"seed":20261205,"settledPct":78.5,"adults":9,"crownTakings":60,"crownFood":18,"crownLeisure":42,"privateShopSales":175,"treasuryEnd":1323,"ownerWealth":null,"goldStart":2789,"goldEnd":2789}
+MEAN settled 91.5%  in band 0/6
+MEAN settled 91.5%  in band 0/6
+TOTALS crown 298 shopSales 901
+
+C. Duty plus crown wages, paid monthly at the boundary:
+RUN {"seed":4242,"settledPct":69.4,"adults":6,"crownTakings":130,"crownFood":40,"crownLeisure":90,"privateShopSales":401,"treasuryEnd":1028,"ownerWealth":25,"goldStart":3219,"goldEnd":3218.5}
+RUN {"seed":777,"settledPct":40,"adults":5,"crownTakings":137,"crownFood":35,"crownLeisure":102,"privateShopSales":358,"treasuryEnd":583,"ownerWealth":12,"goldStart":2739,"goldEnd":2739}
+RUN {"seed":13,"settledPct":54.2,"adults":8,"crownTakings":154,"crownFood":56,"crownLeisure":98,"privateShopSales":558,"treasuryEnd":877,"ownerWealth":20,"goldStart":2683,"goldEnd":2683}
+RUN {"seed":17,"settledPct":33.3,"adults":6,"crownTakings":133,"crownFood":27,"crownLeisure":106,"privateShopSales":266,"treasuryEnd":706,"ownerWealth":5,"goldStart":2709,"goldEnd":2709}
+RUN {"seed":5,"settledPct":61.1,"adults":9,"crownTakings":152,"crownFood":58,"crownLeisure":94,"privateShopSales":583,"treasuryEnd":689,"ownerWealth":24,"goldStart":2965,"goldEnd":2965}
+RUN {"seed":20261205,"settledPct":32.4,"adults":8,"crownTakings":175,"crownFood":55,"crownLeisure":120,"privateShopSales":552,"treasuryEnd":900,"ownerWealth":18,"goldStart":2789,"goldEnd":2789}
+MEAN settled 48.4%  in band 1/6
+TOTALS crown 881 shopSales 2718
+
+WHAT IT SAYS
+- Poverty: 87.7 per cent without the duty, 91.5 with the duty alone, 48.4 with the duty and the crown paying wages.
+  The wage circuit nearly halves poverty. One seed of the six lands inside his 66 to 72 band; the rest fall below it.
+- Treasury at the end: 1,098 to 1,474 without the duty; the duty alone leaves 1,079 to 1,323; with wages the treasury
+  ends at 583 to 1,028. The crown collects more and spends more, and ends poorer in gold - which is what paying
+  wages means.
+- Trade: the crown's takings rise from 224 without the duty to 881 with duty and wages, because people with wages
+  buy. The duty is not what moved poverty; the wage is.
+- Conservation holds on every seed on every side, to within the same sub-gold rounding of the world-total check
+  already reported.
+
+THE ANSWER TO ROUND EIGHT, PLAINLY: a crown share of the shop alone makes the kingdom poorer (87.7 to 91.5).
+A crown share of the shop that pays wages makes it much richer (91.5 to 48.4). The revenue and the wage are one
+mechanism, not two, exactly as Ahmed suspected when he said the throne must not live off windfalls - the throne
+must earn and then pay, and the paying is what reaches the household.

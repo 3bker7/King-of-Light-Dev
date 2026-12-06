@@ -240,7 +240,8 @@ function buildTradingKingdom(state: GameState): { privateShop: number | null; cr
 
 
 const argMonths = Math.max(1, Math.trunc(Number(process.argv[2] ?? 36)) || 36);
-const seeds = (process.argv[3] ?? '4242,777,13,17,5,20261205')
+const seedArg = process.argv[3] === 'wages' ? process.argv[4] : process.argv[3];
+const seeds = (seedArg ?? '4242,777,13,17,5,20261205')
   .split(',')
   .map((x) => Math.trunc(Number(x)))
   .filter((x) => Number.isFinite(x) && x > 0);
@@ -249,6 +250,11 @@ const results: any[] = [];
 for (const seed of seeds) {
   let state: GameState = createFreshGameState(NOW, seed, lcg(seed * 7 + 1));
   const rng = lcg(seed);
+  // The third side: the crown pays monthly at each boundary, a legal player
+  // choice, instead of the daily rollover this monthly harness never runs.
+  if (process.argv[3] === 'wages') {
+    state = { ...state, salarySystem: { ...state.salarySystem, mode: 'monthly' as any } };
+  }
   const built = buildTradingKingdom(state);
   const goldAtStart = worldGold(state);
   let shopSales = 0;
