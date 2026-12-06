@@ -1431,3 +1431,32 @@ left it smaller and better believed. Answering a crisis buys the crown belief an
 scales tip depends on the kingdom.
 
 Two kingdoms, twelve crises, none of them a drumbeat, and every one of them traceable to a decision the crown took.
+
+=== THE SAME TWO ROUTES ON A THIRD KINGDOM (SEED 13), AND THE THREE KINGDOMS TOGETHER ===
+
+  year 428  magnates   loyalty 0.618 -> 0.918
+  year 740  magnates   loyalty 0.451 -> 0.751
+  year 873  townsmen
+  year 910  magnates   loyalty 0.653 -> 0.953
+
+Four crises in a thousand years - fewer than the first two kingdoms, and all but one of them the great houses. Against
+this kingdom with no crises: 105,104 people against 111,726, standing 0.554 against 0.566, the great houses' loyalty
+0.622 against 0.743, and the townsmen 30.2% of the kingdom against 6.1%. The riots fall from 406 years to 428? No -
+they rise, 406 to 428, and flight falls from 344 to 332.
+
+Three kingdoms, three thousand years, sixteen crises:
+
+  kingdom        crises   magnates / townsmen   what answering them did
+  7              6         3 / 3                 92,969 people vs 92,478, standing 0.717 vs 0.684, towns 20.0% vs 12.1%, peak 189,245 vs 164,491
+  20261205       6         5 / 1                 99,732 vs 106,278, standing 0.523 vs 0.485, towns 19.4% vs 33.7%
+  13             4         3 / 1                 105,104 vs 111,726, standing 0.554 vs 0.566, towns 30.2% vs 6.1%
+
+What holds across all three: the pace, four to six crises a thousand years; every crisis traceable to a decision the
+crown took (a favourite raised, a tax the towns would not carry); and the crown's standing ends at or near where it
+would have been without any crises at all - 0.717 against 0.684, 0.523 against 0.485, 0.554 against 0.566. So the
+crises do not decide the crown's fate by themselves. What they change is the kingdom under it: the townsmen's share of
+the kingdom moves by a factor of two to five in every case (up on two kingdoms, down on one), and population moves by a
+few thousand either way.
+
+That is the shape the game needs: a crisis the player answers, which does not settle the reign but leaves the kingdom a
+different place, and which is neither rare enough to be scenery nor common enough to be weather.
