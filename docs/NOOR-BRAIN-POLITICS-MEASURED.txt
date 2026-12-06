@@ -1154,3 +1154,37 @@ route that does not depend on land concentration (the townsmen's grievance, the 
 power term needs to read something that stays high - their share of the record, of offices, of the treasury - rather
 than only their share of the ground. That decision belongs to the design, so it is recorded here and left open rather
 than tuned.
+
+=== CORRECTION: THE POWER HALF SITS ON THE THRESHOLD, IT DOES NOT FAIL ===
+
+The note above inferred that land concentration never reaches 0.45 after a kingdom's early years, and that this is why
+the challenge never comes. That inference was wrong, and the numbers that show it wrong are worth keeping.
+
+First measurement mistake: I read the wrong array - the plot-level ground (k.w.land) - and got a top-tenth share of
+45.8% to 52.0% at year 1000, which contradicted the "never happens" reading. The politics does not read that array. It
+reads household ground (h.land for households with adults), which is a different measure.
+
+Measured the way the politics measures it, from the seven corrected end states:
+
+  seed        elite power at year 1000   (threshold 0.45)
+  20261205    0.450
+  7           0.428
+  8           0.447
+  11          0.482
+  13          0.446
+  17          0.422
+  5           0.450
+
+So the power half does not fail. It sits on the threshold, within 0.06 of it in every kingdom. That changes the finding
+in a more useful direction:
+
+1. The power term barely moves - 0.422 to 0.482 across seven kingdoms and a thousand years each. A term that nearly
+   constant cannot tell kingdoms apart. It is not a second dimension of the crisis; it is a fixed veto that shifts the
+   effective loyalty threshold by a hair.
+2. The challenge therefore turns almost entirely on loyalty, and needs the two to coincide for three consecutive years.
+   In seed 7 loyalty was below 0.45 in 38 of a thousand years and power stood at 0.428 at the end; they never coincided
+   for three years running. So the crisis is a near-miss, not an impossibility.
+3. The design consequence is sharper than the first reading: a gate that is always at the threshold is not a gate. If
+   the crown's power is to be a real condition, it has to read something that moves between kingdoms and over time -
+   offices, the record, the treasury, the share of the townsmen's trade - rather than the ground, which settles at the
+   same share in every kingdom. If it is not to be a condition, it should not be one.
