@@ -428,7 +428,7 @@ export function computeMonthlyEmbassyFeeStep(
   };
 }
 
-function normalizeEmbassyDoc(
+export function normalizeEmbassyDoc(
   id: string,
   raw: Partial<EmbassyAgreement>
 ): EmbassyAgreement | null {
@@ -450,10 +450,21 @@ function normalizeEmbassyDoc(
     priceAgreed: Math.max(0, Math.floor(raw.priceAgreed ?? 0)),
     feeArrearsMonths: Math.max(0, Math.floor(raw.feeArrearsMonths ?? 0)),
     createdMonth: Math.max(0, Math.trunc(raw.createdMonth ?? 0)),
-    lastFeeMonth:
-      typeof raw.lastFeeMonth === 'number'
-        ? Math.trunc(raw.lastFeeMonth)
-        : undefined,
+    // EMBASSY SAVE FIX (owner live defect 2026-12-06 18:08): an ABSENT
+    // optional field must stay ABSENT — never materialise it as an
+    // explicit `undefined` value. Every embassy write spreads this
+    // normalised doc into tx.set(...), and the Firestore JS SDK
+    // (getFirestore with no settings: ignoreUndefinedProperties is
+    // false) rejects ANY document carrying an undefined field value
+    // client-side ("Unsupported field value: undefined … lastFeeMonth")
+    // BEFORE the request reaches the server or its rules. A pending
+    // proposal never has lastFeeMonth (proposeEmbassy does not write
+    // it), so acceptance — and reject/dissolve/settle spread-writes
+    // from the same doc — failed deterministically at the save step
+    // while every game-side gate passed. See tests/embassy-save-test.ts.
+    ...(typeof raw.lastFeeMonth === 'number'
+      ? { lastFeeMonth: Math.trunc(raw.lastFeeMonth) }
+      : {}),
     priceSettled: Boolean(raw.priceSettled),
     dissolveEffectiveMonth:
       typeof raw.dissolveEffectiveMonth === 'number'
@@ -475,8 +486,11 @@ function normalizeEmbassyDoc(
       'المملكة الضيفة',
       MAX_KINGDOM_NAME_LENGTH
     ),
-    updatedAt:
-      typeof raw.updatedAt === 'number' ? Math.trunc(raw.updatedAt) : undefined,
+    // Same law as lastFeeMonth above: omit the key when absent, never
+    // emit `updatedAt: undefined` into an object that may be re-written.
+    ...(typeof raw.updatedAt === 'number'
+      ? { updatedAt: Math.trunc(raw.updatedAt) }
+      : {}),
   };
 }
 
