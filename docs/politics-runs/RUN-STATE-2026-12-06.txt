@@ -1,0 +1,9 @@
+POLITICS RUN STATE, written 2026-12-06 15:40 EET, sweep stopped on Ahmed's order until tomorrow.
+
+Side: OLD RULE (townsmen crisis fires on a level; the crown's answer halves the base tax rate).
+Kingdom: seed 13. Stopped at year 900 of 1000, crises so far: none.
+Resume with the runner copied here as runner-old-rule.ts.txt: `npx tsx runner-old-rule.ts 13 1000 lowertax`, which reads /tmp/pol-state-old13.json and /tmp/pol-old13.txt and continues from the last saved year.
+
+The other old-rule kingdoms (7, 20261205, 8, 11) were finished before the machine was wiped at 14:15 and their logs are gone with it; they have to be re-run. Seeds 17 and 5 on the old side were never finished. The seven new-rule kingdoms also have to be re-run for the same reason. No number from the lost runs goes into any table; only numbers from runs on the current machine do.
+
+Log in this folder is the state of the run at the moment of stopping.
