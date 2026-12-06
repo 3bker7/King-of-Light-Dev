@@ -23,6 +23,13 @@ export const newRouteStreaks = (): RouteStreaks => ({ magnates: 0, townsmen: 0 }
 export const CRISIS_YEARS = 3;
 /** The magnates' crisis: their loyalty to the crown. */
 export const MAGNATES_LOYALTY = 0.45;
+/**
+ * A crisis of great houses needs great houses. Below this many people the kingdom is a village, the largest household is
+ * one family, and its loyalty is noise - dropping the land gate alone produced "magnates' crises" at years 5 and 10 in a
+ * kingdom of five people. The floor is a mechanism, not a tuning number: it is the same size at which the neighbours
+ * begin to treat a kingdom as a kingdom (NEIGHBOUR_MIN_PEOPLE).
+ */
+export const MAGNATES_MIN_PEOPLE = 500;
 /** The townsmen's crisis: how much of the kingdom is townsmen, and how little the crown is believed. */
 export const TOWNSMEN_SHARE = 0.40;
 export const TOWNSMEN_STANDING = 0.55;
@@ -34,7 +41,7 @@ export interface RouteResult { route: CrisisRoute | null; streaks: RouteStreaks 
  * both are ready: a house with land and men acts first.
  */
 export function crisisRoute(year: PoliticsYear, streaks: RouteStreaks): RouteResult {
-  const magnates = year.elite < MAGNATES_LOYALTY;
+  const magnates = year.people >= MAGNATES_MIN_PEOPLE && year.elite < MAGNATES_LOYALTY;
   const townsmen = year.currents.townsmen > TOWNSMEN_SHARE && year.legitimacy < TOWNSMEN_STANDING;
   const next: RouteStreaks = {
     magnates: magnates ? streaks.magnates + 1 : 0,
