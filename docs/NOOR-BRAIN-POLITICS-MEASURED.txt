@@ -1344,3 +1344,27 @@ but it moves with the kingdom's fortunes rather than independently of them. The 
 lever prices already point at from the other side - the crown favouring a rival house at the great houses' expense -
 because favouritism is the one lever that lowers the magnates' loyalty directly (0.03 of loyalty per 0.15 of favour, and
 it turns negative past 0.60) without needing the kingdom to be in trouble first.
+
+=== FAVOURITISM AS THE MAGNATES' CAUSE: A CLIFF, NOT A SLOPE (SEED 7, 400 YEARS) ===
+
+Seed 7 was run 400 years with the crown's favouritism forced, the rest left as the kingdom really is:
+
+  favouritism forced   grown-kingdom years   years with magnates' loyalty below 0.45   3-year crises
+  0.45 (a greedy king) 297                    22 (7%)                                    1
+  0.60 (a weak king)   297                    264 (89%)                                  7
+  none (the king's own, as measured) 897       24 (3%)                                    1
+
+So favouritism is a cause, and a sharp one: at the weak king's level of 0.60 the great houses are disloyal in nine
+years out of ten, at the greedy king's 0.45 in one year in fourteen, and with the kings as they really are in one year
+in forty.
+
+But it is the wrong shape to build a crisis on, for the same reason the land gate was wrong. At 0.60 the loyalty sits
+just under the threshold - the final year of that run reads 0.443 against a gate of 0.45 - so the class is pinned on
+the line rather than crossing it. A route that fires on a level would either drum (7 crises in 400 years at 0.60) or
+never fire (1 in 400 at 0.45), and the difference between the two kings is a step of 0.15, not a gradual thing a player
+could see coming.
+
+What that points to is a crisis triggered by a decision rather than a level: the crown raising a new favourite above the
+great houses. The kings' favouritism does step - 0.00 to 0.45, 0.45 to 0.00, 0.00 to 0.60 - several times a century in
+every kingdom, so a route on the step would fire when the crown actually does something, not when a class happens to sit
+on a line. That is the next thing to measure.
