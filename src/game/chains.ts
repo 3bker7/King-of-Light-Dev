@@ -12,6 +12,7 @@ import {
   computeStaffing,
   findPalaceCube,
   makeSlotKey,
+  OPERATING_GOOD_AR,
 } from './production';
 import type {
   BuildingStore,
@@ -1167,6 +1168,10 @@ export interface ChainBuildingStatus {
   state: ChainBuildingStateKind;
   /** The blocker sentence — why this building stands idle, or null. */
   blockerAr: string | null;
+  /** Production-cycle truth: the unmet operating conditions, named
+   * (empty while the building runs). The panel lists these under
+   * «يجب تحقيق شروط التشغيل» — the same list the tick gate reads. */
+  conditionsAr: string[];
   store: BuildingStore;
   progressPct: number;
   inbound: BuildingStore;
@@ -1287,6 +1292,200 @@ const NO_WORKERS_SENTENCE: Partial<Record<ThemeId, string>> = {
   restaurant: BLOCKER_SENTENCES.restaurant_no_workers,
 };
 
+export interface ChainOperatingCondition {
+  /** Short Arabic name of the missing requirement, e.g. 'دقيق في مخزن المبنى'. */
+  labelAr: string;
+  /** The BLOCKER_SENTENCES key for the status sentence. */
+  blockerKey: string;
+  /** The status kind this condition maps to. */
+  state: ChainBuildingStateKind;
+}
+
+/**
+ * Production-cycle truth (owner play 2026-12-05 22:23, universal law
+ * 22:25): the SINGLE source of truth for whether a chain building may
+ * run its cycle. The tick gate AND the panel read this one function, so
+ * the displayed cycle and the building's real state cannot disagree
+ * again: a cycle exists only while every condition holds — upkeep paid,
+ * staffed, output room, inputs in the building store, warehouse inputs,
+ * water — and halts the moment one breaks. Order matches the status
+ * precedence (degraded → workers → storage → inputs → water), so the
+ * first unmet condition is exactly the status + blocker sentence.
+ */
+export function getChainOperatingConditions(args: {
+  themeId: ThemeId;
+  store: BuildingStore;
+  warehouse: Warehouse;
+  staffed: boolean;
+  degraded: boolean;
+}): ChainOperatingCondition[] {
+  const { themeId, store, warehouse, staffed, degraded } = args;
+  const recipe = CHAIN_RECIPES[themeId];
+  if (!recipe) return [];
+  const conditions: ChainOperatingCondition[] = [];
+
+  if (degraded) {
+    conditions.push({
+      labelAr: 'صيانة مدفوعة',
+      blockerKey: 'degraded',
+      state: 'degraded',
+    });
+  }
+  if (!staffed) {
+    conditions.push({
+      labelAr: 'عمّال يعملون في المبنى',
+      blockerKey:
+        themeId === 'mill'
+          ? 'mill_no_workers'
+          : themeId === 'bakery'
+            ? 'bakery_no_workers'
+            : (NO_WORKERS_SENTENCE[themeId] ?? 'farm_no_workers'),
+      state: 'no_workers',
+    });
+  }
+  // Output room first (as the status always checked it): a full store
+  // stalls the cycle before inputs are even considered.
+  if (
+    store[recipe.outputResource] + recipe.outputAmount >
+    STORE_CAPACITY_PER_GOOD
+  ) {
+    conditions.push({
+      labelAr: `مخزن ${OPERATING_GOOD_AR[recipe.outputResource]} ممتلئ`,
+      blockerKey: CHAIN_STORAGE_BLOCKER[themeId],
+      state: 'storage_full',
+    });
+  }
+  // The building store's own input (weaver: either fiber; restaurant:
+  // bread AND a meat kind — each named separately).
+  if (themeId === 'weaver' && recipe.altInputResource) {
+    if (
+      store.cotton < recipe.inputAmount &&
+      store.flax < (recipe.altInputAmount ?? recipe.inputAmount)
+    ) {
+      conditions.push({
+        labelAr: 'قطن أو كتان في مخزن المبنى',
+        blockerKey: 'weaver_no_input',
+        state: 'no_input',
+      });
+    }
+  } else if (themeId === 'restaurant') {
+    if (store.bread < 1) {
+      conditions.push({
+        labelAr: 'خبز في مخزن المطعم',
+        blockerKey: 'restaurant_no_inputs',
+        state: 'no_input',
+      });
+    }
+    if (store.lamb + store.beef < 1) {
+      conditions.push({
+        labelAr: 'لحم (غنم أو بقر) في مخزن المطعم',
+        blockerKey: 'restaurant_no_inputs',
+        state: 'no_input',
+      });
+    }
+  } else if (
+    recipe.inputResource &&
+    store[recipe.inputResource] < recipe.inputAmount
+  ) {
+    conditions.push({
+      labelAr: `${OPERATING_GOOD_AR[recipe.inputResource]} في مخزن المبنى`,
+      blockerKey: CHAIN_INPUT_BLOCKER[themeId],
+      state: 'no_input',
+    });
+  }
+  // Warehouse inputs (tannery hide, smith iron, carpenter wood).
+  for (const inp of recipe.warehouseInputs ?? []) {
+    if ((warehouse[inp.resource] ?? 0) < inp.amount) {
+      conditions.push({
+        labelAr: `${OPERATING_GOOD_AR[inp.resource] ?? inp.resource} في مخزن المملكة`,
+        blockerKey: CHAIN_WAREHOUSE_INPUT_BLOCKER[themeId],
+        state: 'no_input',
+      });
+    }
+  }
+  // Water from the central warehouse.
+  if (
+    recipe.usesWarehouseWater > 0 &&
+    (warehouse.water ?? 0) < recipe.usesWarehouseWater
+  ) {
+    conditions.push({
+      labelAr: 'مياه في مخزن المملكة',
+      blockerKey: CHAIN_WATER_BLOCKER[themeId],
+      state: 'no_input',
+    });
+  }
+  return conditions;
+}
+
+/** The cube.shortage stamp for a no_input blocker (the field the old
+ * completion branches used to stamp after a fake run to completion).
+ * Kept truthful on the blocked path so any reader of the field — and
+ * the smith test that pins it — still sees the real missing good, now
+ * stamped the moment the stall starts instead of after a cycle that
+ * never should have run. */
+const CHAIN_BLOCKER_SHORTAGE: Record<string, ShortageReason> = {
+  mill_no_input: 'no_wheat',
+  bakery_no_input: 'no_flour',
+  bakery_no_water: 'no_water',
+  farm_no_water: 'no_water',
+  cotton_no_water: 'no_water',
+  flax_no_water: 'no_water',
+  weaver_no_input: 'no_cotton',
+  factory_no_input: 'no_cloth',
+  tannery_no_hide: 'no_hide',
+  tannery_no_water: 'no_water',
+  shoemaker_no_leather: 'no_leather',
+  smith_no_iron: 'no_iron',
+  carpenter_no_wood: 'no_wood',
+  cafe_no_crops: 'no_crops',
+  cafe_no_water: 'no_water',
+  restaurant_no_inputs: 'no_bread_protein',
+  restaurant_no_water: 'no_water',
+};
+
+/** BLOCKER_SENTENCES keys per theme — storage, store input, water,
+ * warehouse input. Each map is exhaustive for the themes that can reach
+ * its branch (verified against the recipes); a missing key would be a
+ * data bug, not a silent pass. */
+const CHAIN_STORAGE_BLOCKER: Record<string, string> = {
+  wheat_farm: 'farm_storage_full',
+  mill: 'mill_storage_full',
+  bakery: 'bakery_storage_full',
+  cotton_farm: 'cotton_storage_full',
+  flax_farm: 'flax_storage_full',
+  weaver: 'weaver_storage_full',
+  clothing_factory: 'factory_storage_full',
+  tannery: 'tannery_storage_full',
+  shoe_workshop: 'shoemaker_storage_full',
+  blacksmith: 'smith_storage_full',
+  carpenter: 'carpenter_storage_full',
+  cafe: 'cafe_storage_full',
+  restaurant: 'restaurant_storage_full',
+};
+const CHAIN_INPUT_BLOCKER: Record<string, string> = {
+  mill: 'mill_no_input',
+  bakery: 'bakery_no_input',
+  weaver: 'weaver_no_input',
+  clothing_factory: 'factory_no_input',
+  shoe_workshop: 'shoemaker_no_leather',
+  cafe: 'cafe_no_crops',
+  restaurant: 'restaurant_no_inputs',
+};
+const CHAIN_WATER_BLOCKER: Record<string, string> = {
+  wheat_farm: 'farm_no_water',
+  bakery: 'bakery_no_water',
+  cotton_farm: 'cotton_no_water',
+  flax_farm: 'flax_no_water',
+  tannery: 'tannery_no_water',
+  cafe: 'cafe_no_water',
+  restaurant: 'restaurant_no_water',
+};
+const CHAIN_WAREHOUSE_INPUT_BLOCKER: Record<string, string> = {
+  tannery: 'tannery_no_hide',
+  blacksmith: 'smith_no_iron',
+  carpenter: 'carpenter_no_wood',
+};
+
 export function getChainBuildingStatus(
   cubes: Cube[],
   chains: ChainState,
@@ -1316,153 +1515,26 @@ export function getChainBuildingStatus(
     if (job.fromKey === key) outbound[job.resource] += job.amount;
   }
 
-  let state: ChainBuildingStateKind = 'working';
-  let blockerAr: string | null = null;
+  // Production-cycle truth: state + blocker + named conditions all come
+  // from getChainOperatingConditions — the SAME check the tick gate
+  // reads — so the panel can never again show a running cycle on a
+  // building this function calls stopped.
+  const conditions = getChainOperatingConditions({
+    themeId,
+    store,
+    warehouse,
+    staffed: staffedSlots.has(key),
+    degraded: cube.degraded ?? false,
+  });
+  const first = conditions[0];
+  const state: ChainBuildingStateKind = first ? first.state : 'working';
+  const blockerAr: string | null = first
+    ? (BLOCKER_SENTENCES[first.blockerKey] ?? null)
+    : null;
+  const conditionsAr: string[] = conditions.map((c) => c.labelAr);
 
-  if (cube.degraded) {
-    // V5 Prompt 9 (A2): unpaid upkeep — the building is honestly down.
-    state = 'degraded';
-    blockerAr = BLOCKER_SENTENCES.degraded;
-  } else if (!staffedSlots.has(key)) {
-    state = 'no_workers';
-    blockerAr =
-      themeId === 'mill'
-        ? BLOCKER_SENTENCES.mill_no_workers
-        : themeId === 'bakery'
-          ? BLOCKER_SENTENCES.bakery_no_workers
-          : (NO_WORKERS_SENTENCE[themeId] ?? BLOCKER_SENTENCES.farm_no_workers);
-  } else if (themeId === 'mill') {
-    if (store.flour + recipe.outputAmount > STORE_CAPACITY_PER_GOOD) {
-      state = 'storage_full';
-      blockerAr = BLOCKER_SENTENCES.mill_storage_full;
-    } else if (store.wheat < recipe.inputAmount) {
-      state = 'no_input';
-      blockerAr = BLOCKER_SENTENCES.mill_no_input;
-    }
-  } else if (themeId === 'bakery') {
-    if (store.bread + recipe.outputAmount > STORE_CAPACITY_PER_GOOD) {
-      state = 'storage_full';
-      blockerAr = BLOCKER_SENTENCES.bakery_storage_full;
-    } else if (store.flour < recipe.inputAmount) {
-      state = 'no_input';
-      blockerAr = BLOCKER_SENTENCES.bakery_no_input;
-    } else if ((warehouse.water ?? 0) < recipe.usesWarehouseWater) {
-      state = 'no_input';
-      blockerAr = BLOCKER_SENTENCES.bakery_no_water;
-    }
-  } else if (themeId === 'wheat_farm') {
-    if (store.wheat + recipe.outputAmount > STORE_CAPACITY_PER_GOOD) {
-      state = 'storage_full';
-      blockerAr = BLOCKER_SENTENCES.farm_storage_full;
-    } else if ((warehouse.water ?? 0) < recipe.usesWarehouseWater) {
-      state = 'no_input';
-      blockerAr = BLOCKER_SENTENCES.farm_no_water;
-    }
-  } else if (themeId === 'cotton_farm') {
-    if (store.cotton + recipe.outputAmount > STORE_CAPACITY_PER_GOOD) {
-      state = 'storage_full';
-      blockerAr = BLOCKER_SENTENCES.cotton_storage_full;
-    } else if ((warehouse.water ?? 0) < recipe.usesWarehouseWater) {
-      state = 'no_input';
-      blockerAr = BLOCKER_SENTENCES.cotton_no_water;
-    }
-  } else if (themeId === 'flax_farm') {
-    // Chain-plan element 4: the same honest stalls as the cotton farm.
-    if (store.flax + recipe.outputAmount > STORE_CAPACITY_PER_GOOD) {
-      state = 'storage_full';
-      blockerAr = BLOCKER_SENTENCES.flax_storage_full;
-    } else if ((warehouse.water ?? 0) < recipe.usesWarehouseWater) {
-      state = 'no_input';
-      blockerAr = BLOCKER_SENTENCES.flax_no_water;
-    }
-  } else if (themeId === 'weaver') {
-    if (store.cloth + recipe.outputAmount > STORE_CAPACITY_PER_GOOD) {
-      state = 'storage_full';
-      blockerAr = BLOCKER_SENTENCES.weaver_storage_full;
-    } else if (
-      // Chain-plan element 4: the weaver is starved of fiber only when
-      // BOTH fibers are short — one stocked fiber keeps it working.
-      store.cotton < recipe.inputAmount &&
-      store.flax < (recipe.altInputAmount ?? recipe.inputAmount)
-    ) {
-      state = 'no_input';
-      blockerAr = BLOCKER_SENTENCES.weaver_no_input;
-    }
-  } else if (themeId === 'clothing_factory') {
-    if (store.clothes + recipe.outputAmount > STORE_CAPACITY_PER_GOOD) {
-      state = 'storage_full';
-      blockerAr = BLOCKER_SENTENCES.factory_storage_full;
-    } else if (store.cloth < recipe.inputAmount) {
-      state = 'no_input';
-      blockerAr = BLOCKER_SENTENCES.factory_no_input;
-    }
-  } else if (themeId === 'tannery') {
-    // Chain-plan element 5: the tannery draws its hide from the
-    // WAREHOUSE (the pasture's byproduct stock), like the cafe draws
-    // crops — its store holds only its leather output.
-    if (store.leather + recipe.outputAmount > STORE_CAPACITY_PER_GOOD) {
-      state = 'storage_full';
-      blockerAr = BLOCKER_SENTENCES.tannery_storage_full;
-    } else if ((warehouse.hide ?? 0) < 2) {
-      state = 'no_input';
-      blockerAr = BLOCKER_SENTENCES.tannery_no_hide;
-    } else if ((warehouse.water ?? 0) < recipe.usesWarehouseWater) {
-      state = 'no_input';
-      blockerAr = BLOCKER_SENTENCES.tannery_no_water;
-    }
-  } else if (themeId === 'shoe_workshop') {
-    if (store.shoes + recipe.outputAmount > STORE_CAPACITY_PER_GOOD) {
-      state = 'storage_full';
-      blockerAr = BLOCKER_SENTENCES.shoemaker_storage_full;
-    } else if (store.leather < recipe.inputAmount) {
-      state = 'no_input';
-      blockerAr = BLOCKER_SENTENCES.shoemaker_no_leather;
-    }
-  } else if (themeId === 'blacksmith') {
-    // Chain-plan element 6: the smith draws iron from the WAREHOUSE
-    // (the mine delivers there), like the tannery draws hide.
-    if (store.tools + recipe.outputAmount > STORE_CAPACITY_PER_GOOD) {
-      state = 'storage_full';
-      blockerAr = BLOCKER_SENTENCES.smith_storage_full;
-    } else if ((warehouse.iron ?? 0) < 1) {
-      state = 'no_input';
-      blockerAr = BLOCKER_SENTENCES.smith_no_iron;
-    }
-  } else if (themeId === 'carpenter') {
-    if (store.tools + recipe.outputAmount > STORE_CAPACITY_PER_GOOD) {
-      state = 'storage_full';
-      blockerAr = BLOCKER_SENTENCES.carpenter_storage_full;
-    } else if ((warehouse.wood ?? 0) < 2) {
-      state = 'no_input';
-      blockerAr = BLOCKER_SENTENCES.carpenter_no_wood;
-    }
-  } else if (themeId === 'cafe') {
-    if (store.drink + recipe.outputAmount > STORE_CAPACITY_PER_GOOD) {
-      state = 'storage_full';
-      blockerAr = BLOCKER_SENTENCES.cafe_storage_full;
-    } else if (store.crops < 1) {
-      // Element 7 (B23): the kitchen store is the truth now — the
-      // warehouse only restocks it (for pay), it no longer feeds it.
-      state = 'no_input';
-      blockerAr = BLOCKER_SENTENCES.cafe_no_crops;
-    } else if ((warehouse.water ?? 0) < recipe.usesWarehouseWater) {
-      state = 'no_input';
-      blockerAr = BLOCKER_SENTENCES.cafe_no_water;
-    }
-  } else if (themeId === 'restaurant') {
-    if (store.meal + recipe.outputAmount > STORE_CAPACITY_PER_GOOD) {
-      state = 'storage_full';
-      blockerAr = BLOCKER_SENTENCES.restaurant_storage_full;
-    } else if (store.bread < 1 || store.lamb + store.beef < 1) {
-      state = 'no_input';
-      blockerAr = BLOCKER_SENTENCES.restaurant_no_inputs;
-    } else if ((warehouse.water ?? 0) < recipe.usesWarehouseWater) {
-      state = 'no_input';
-      blockerAr = BLOCKER_SENTENCES.restaurant_no_water;
-    }
-  }
 
-  return { themeId, state, blockerAr, store, progressPct, inbound, outbound };
+  return { themeId, state, blockerAr, conditionsAr, store, progressPct, inbound, outbound };
 }
 
 export interface ClothingShopStatus {
@@ -1977,10 +2049,39 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         else nextCube.secondProgress = value;
       };
 
-      if (!staffing.staffedSlots.has(key)) continue; // no workers: honestly idle
-      // V5 Prompt 9 (A2): a degraded building's cycle is frozen solid.
-      if (cube.degraded) continue;
       const store = storeOf(key);
+      // Production-cycle truth (owner play 2026-12-05 22:23, universal
+      // law 22:25): a cycle advances ONLY while every operating
+      // condition holds — the SAME check the panel reads. A starved
+      // building's progress FREEZES where it stands (no advancing bar,
+      // no countdown toward a completion that can never happen) and
+      // resumes the moment the conditions return; it never burns a
+      // cycle that silently fails at the end.
+      const conditions = getChainOperatingConditions({
+        themeId,
+        store,
+        warehouse,
+        staffed: staffing.staffedSlots.has(key),
+        degraded: cube.degraded ?? false,
+      });
+      if (conditions.length > 0) {
+        // Keep the cube's shortage stamp truthful while starved: the
+        // first unmet INPUT condition names the missing good (the
+        // stamp the old code set only after a fake run to completion).
+        const inputBlock = conditions.find((c) => c.state === 'no_input');
+        if (inputBlock) {
+          const stamp = CHAIN_BLOCKER_SHORTAGE[inputBlock.blockerKey];
+          if (stamp) setShortage(stamp);
+        }
+        // Legacy held progress (pre-fix saves let it grow past the
+        // cycle while starved): pull it back to the cycle so the
+        // frozen bar reads at most full, never beyond it.
+        if ((progress[key] ?? 0) > cycle) {
+          progress[key] = cycle;
+          setProgressMirror(cycle);
+        }
+        continue; // honestly idle: progress frozen, nothing consumed
+      }
       // V5 Prompt 9 (plan §3): the crew's recent living standard bends
       // the pace — exactly +1 when no worker has a recorded history.
       // V5 Prompt 12: the same combined factor also carries the crew's
@@ -1999,7 +2100,10 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
           pace = combinedPaceFactorForWorkers(workers, paceMonths, themeId);
         }
       }
-      const current = (progress[key] ?? 0) + pace;
+      // A cycle never runs past its own length: progress clamps at the
+      // cycle (a held cycle completes the moment its inputs return,
+      // and pre-fix saves can no longer push it past completion).
+      const current = Math.min((progress[key] ?? 0) + pace, cycle);
       progress[key] = current;
       setProgressMirror(current);
       if (current < cycle) continue;

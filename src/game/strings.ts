@@ -360,6 +360,11 @@ export const STRINGS = {
     emptyHalf: 'مساحة فارغة — يمكن إضافة مبنى نصف مكعب آخر بجانبه.',
     cycleLabel: 'دورة الإنتاج',
     secondsRemaining: (s: number) => `${s} ثانية متبقية`,
+    // Production-cycle truth (owner play 2026-12-05 22:23): a stopped
+    // cycle says so — no live countdown on a building whose operating
+    // conditions are unmet.
+    cycleStopped: 'متوقف',
+    operatingConditions: 'يجب تحقيق شروط التشغيل',
     outputPerCycle: (amount: number, resourceName: string) =>
       `ينتج ${amount} ${resourceName} في كل دورة`,
     houseCapacityLabel: (cap: number) => `يؤوي ${cap} من السكان`,

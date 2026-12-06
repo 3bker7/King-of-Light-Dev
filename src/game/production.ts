@@ -525,6 +525,111 @@ function hasInputsForTheme(
   return inputs.every((inp) => (warehouse[inp.resource] ?? 0) >= inp.amount);
 }
 
+/** Arabic nouns for the goods a production cycle can be short of (the
+ * panel's named operating conditions). Shared with the chain engine. */
+export const OPERATING_GOOD_AR: Record<string, string> = {
+  wheat: 'قمح',
+  flour: 'دقيق',
+  bread: 'خبز',
+  cotton: 'قطن',
+  flax: 'كتان',
+  cloth: 'قماش',
+  clothes: 'ملابس',
+  hide: 'جلد خام',
+  leather: 'جلد مدبوغ',
+  shoes: 'أحذية',
+  tools: 'أدوات',
+  meal: 'وجبة',
+  drink: 'مشروب',
+  fish: 'سمك',
+  crops: 'خضروات',
+  fruit: 'فاكهة',
+  lamb: 'لحم ضأن',
+  beef: 'لحم بقر',
+  iron: 'حديد',
+  wood: 'خشب',
+  water: 'مياه',
+  goldOre: 'خام ذهب',
+  gem: 'أحجار كريمة',
+  jewelry: 'مجوهرات',
+};
+
+/**
+ * Production-cycle truth (owner play 2026-12-05 22:23, universal law
+ * 22:25) for NON-chain buildings: the unmet operating conditions, named
+ * (empty while the building may run). The tick gate AND the panel read
+ * this one function, so the displayed cycle and the real state cannot
+ * disagree: upkeep paid, staffed, every input present in the warehouse,
+ * and room for the whole output batch (plus the pasture's hide batch).
+ * Mirrors resolveCycleOutput's own pre-checks exactly — a run the gate
+ * lets through is a run that will actually produce.
+ */
+export function getProductionOperatingConditions(
+  themeId: ThemeId,
+  cube: Cube,
+  allCubes: Cube[],
+  warehouse: Warehouse,
+  staffed: boolean
+): string[] {
+  const def = THEMES[themeId];
+  const conditions: string[] = [];
+  if (cube.degraded) conditions.push('صيانة مدفوعة');
+  if (!staffed && def.workers > 0) conditions.push('عمّال يعملون في المبنى');
+  if (!hasInputsForTheme(themeId, warehouse, cube)) {
+    if (themeId === 'pasture') {
+      conditions.push('خضروات في مخزن المملكة');
+    } else {
+      for (const inp of def.inputs ?? []) {
+        if ((warehouse[inp.resource] ?? 0) < inp.amount) {
+          conditions.push(
+            `${OPERATING_GOOD_AR[inp.resource] ?? inp.resource} في مخزن المملكة`
+          );
+        }
+      }
+    }
+  }
+  // Output room: the whole batch must fit (all-or-nothing, as
+  // resolveCycleOutput enforces). The sea's real catch varies with
+  // adjacency, so it is measured, not taken from the theme default;
+  // the pasture's hide batch must fit beside the meat.
+  const effOutputResource =
+    themeId === 'pasture'
+      ? pastureSpecFor(cube).outputResource
+      : def.outputResource;
+  const effOutputAmount =
+    themeId === 'pasture'
+      ? pastureSpecFor(cube).outputAmount
+      : def.outputAmount;
+  if (effOutputResource && effOutputAmount) {
+    if (themeId === 'sea') {
+      const amount = getSeaFishOutput(allCubes, cube).amount;
+      if (
+        amount > 0 &&
+        getStorageHeadroom(allCubes, warehouse, 'fish') < amount
+      ) {
+        conditions.push('مساحة في مخزن السمك — المخزن ممتلئ');
+      }
+    } else if (
+      getStorageHeadroom(allCubes, warehouse, effOutputResource) <
+      effOutputAmount
+    ) {
+      conditions.push(
+        `مخزن ${OPERATING_GOOD_AR[effOutputResource] ?? effOutputResource} ممتلئ`
+      );
+    }
+    if (themeId === 'pasture') {
+      const hidePerCycle = pastureSpecFor(cube).hidePerCycle;
+      if (
+        hidePerCycle > 0 &&
+        getStorageHeadroom(allCubes, warehouse, 'hide') < hidePerCycle
+      ) {
+        conditions.push('مساحة في مخزن الجلد الخام — المخزن ممتلئ');
+      }
+    }
+  }
+  return conditions;
+}
+
 export function resolveCycleOutput(
   themeId: ThemeId,
   cube: Cube,
@@ -846,25 +951,53 @@ export function advanceProductionTick(
       if (cycleSeconds !== null) {
         const isStaffed = staffing.staffedSlots.has(makeSlotKey(cube.id, 0));
         if (isStaffed) {
-          mutated = true;
-          progress +=
-            livingFactor(cube.id, 0) *
-            (cube.themeId === 'sea' ? seaCrewPaceFactor(cube.id, 0) : 1);
-          if (progress >= cycleSeconds) {
-            progress = 0;
-            const res = resolveCycleOutput(
+          // Production-cycle truth (owner play 2026-12-05 22:23,
+          // universal law 22:25): the bar advances ONLY while the run
+          // can actually produce — the same check the panel reads. A
+          // starved building's cycle freezes instead of advancing
+          // toward a completion that silently fails.
+          if (
+            getProductionOperatingConditions(
               cube.themeId,
               cube,
               cubes,
               nextWarehouse,
-              0,
-              population
-            );
-            if (res.pastureCycle) pastureCycles[res.pastureCycle] += 1;
-            applyPrayerResourceBonus(cube.id, 0, res.resourceProduced);
-            shortage = res.shortage;
-          } else if (shortage && hasInputsForTheme(cube.themeId, nextWarehouse, cube)) {
-            shortage = null;
+              true
+            ).length === 0
+          ) {
+            mutated = true;
+            progress +=
+              livingFactor(cube.id, 0) *
+              (cube.themeId === 'sea' ? seaCrewPaceFactor(cube.id, 0) : 1);
+            if (progress >= cycleSeconds) {
+              const res = resolveCycleOutput(
+                cube.themeId,
+                cube,
+                cubes,
+                nextWarehouse,
+                0,
+                population
+              );
+              if (res.pastureCycle) pastureCycles[res.pastureCycle] += 1;
+              applyPrayerResourceBonus(cube.id, 0, res.resourceProduced);
+              // A completion that produced nothing because its inputs
+              // or its output room vanished mid-tick is NOT a spent
+              // cycle — hold at completion (chain semantics) so it
+              // finishes the moment the condition returns.
+              if (
+                res.shortage !== null ||
+                (def.outputResource &&
+                  def.outputAmount &&
+                  !res.resourceProduced)
+              ) {
+                progress = cycleSeconds;
+              } else {
+                progress = 0;
+              }
+              shortage = res.shortage;
+            } else if (shortage && hasInputsForTheme(cube.themeId, nextWarehouse, cube)) {
+              shortage = null;
+            }
           }
         }
       }
@@ -879,28 +1012,50 @@ export function advanceProductionTick(
       if (cycleSeconds2 !== null) {
         const isStaffed = staffing.staffedSlots.has(makeSlotKey(cube.id, 1));
         if (isStaffed) {
-          mutated = true;
-          secondProgress +=
-            livingFactor(cube.id, 1) *
-            (cube.secondThemeId === 'sea' ? seaCrewPaceFactor(cube.id, 1) : 1);
-          if (secondProgress >= cycleSeconds2) {
-            secondProgress = 0;
-            const res = resolveCycleOutput(
+          // Production-cycle truth: same gate as slot 0 (see above).
+          if (
+            getProductionOperatingConditions(
               cube.secondThemeId,
               cube,
               cubes,
               nextWarehouse,
-              0,
-              population
-            );
-            if (res.pastureCycle) pastureCycles[res.pastureCycle] += 1;
-            applyPrayerResourceBonus(cube.id, 1, res.resourceProduced);
-            secondShortage = res.shortage;
-          } else if (
-            secondShortage &&
-            hasInputsForTheme(cube.secondThemeId, nextWarehouse, cube)
+              true
+            ).length === 0
           ) {
-            secondShortage = null;
+            mutated = true;
+            secondProgress +=
+              livingFactor(cube.id, 1) *
+              (cube.secondThemeId === 'sea' ? seaCrewPaceFactor(cube.id, 1) : 1);
+            if (secondProgress >= cycleSeconds2) {
+              const res = resolveCycleOutput(
+                cube.secondThemeId,
+                cube,
+                cubes,
+                nextWarehouse,
+                0,
+                population
+              );
+              if (res.pastureCycle) pastureCycles[res.pastureCycle] += 1;
+              applyPrayerResourceBonus(cube.id, 1, res.resourceProduced);
+              // A completion that produced nothing holds at completion
+              // (chain semantics) instead of silently burning a cycle.
+              if (
+                res.shortage !== null ||
+                (def.outputResource &&
+                  def.outputAmount &&
+                  !res.resourceProduced)
+              ) {
+                secondProgress = cycleSeconds2;
+              } else {
+                secondProgress = 0;
+              }
+              secondShortage = res.shortage;
+            } else if (
+              secondShortage &&
+              hasInputsForTheme(cube.secondThemeId, nextWarehouse, cube)
+            ) {
+              secondShortage = null;
+            }
           }
         }
       }

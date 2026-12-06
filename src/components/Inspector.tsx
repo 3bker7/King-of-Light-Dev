@@ -60,6 +60,7 @@ import {
 import {
   getCubePurchasePrice,
   getManhattanDistanceToPalace,
+  getProductionOperatingConditions,
   getSeaFishOutput,
   isAdjacentToOwned,
   isPurchasableNeutralCube,
@@ -334,6 +335,23 @@ function SlotCard({
       ? Math.max(0, def.cycleSeconds - progress)
       : 0;
   const unstaffed = def.workers > 0 && !isStaffed;
+  // Production-cycle truth (owner play 2026-12-05 22:23, universal law
+  // 22:25): the cycle row and the building's real state read the SAME
+  // operating-conditions check the tick gate reads. While any condition
+  // is unmet the cycle is honestly stopped — a frozen grey bar, no live
+  // countdown — and the panel names what must be achieved.
+  const operatingConditions: string[] = chainStatus
+    ? chainStatus.conditionsAr
+    : produces && gameState
+      ? getProductionOperatingConditions(
+          themeId,
+          cube,
+          allCubes,
+          gameState.warehouse,
+          isStaffed
+        )
+      : [];
+  const cycleBlocked = operatingConditions.length > 0;
   // V5 Prompt 8: every chain family carries its own intro card (B9).
   const CHAIN_INTRO_BY_THEME: Partial<Record<ThemeId, string>> = {
     mill: 'mill',
@@ -727,23 +745,34 @@ function SlotCard({
         </div>
       )}
 
-      {/* Live cycle progress bar */}
+      {/* Live cycle progress bar — honestly stopped while any
+          operating condition is unmet: the bar freezes grey, the
+          countdown is replaced by «متوقف», and the unmet conditions
+          are named below it. */}
       {produces && (
         <div className="space-y-1">
           <div className="flex items-center justify-between text-[11px] font-bold text-[#6F5C43]">
             <span>{STRINGS.inspector.cycleLabel}</span>
             <span className="tabular-nums-latin">
-              {STRINGS.inspector.secondsRemaining(remaining)}
+              {cycleBlocked
+                ? STRINGS.inspector.cycleStopped
+                : STRINGS.inspector.secondsRemaining(remaining)}
             </span>
           </div>
           <div className="w-full h-2 rounded-full bg-[#E5D5B2] overflow-hidden">
             <div
               className={`h-full rounded-full transition-[width] duration-300 ${
-                unstaffed ? 'bg-[#A69B86]' : 'bg-[#C9962E]'
+                cycleBlocked || unstaffed ? 'bg-[#A69B86]' : 'bg-[#C9962E]'
               }`}
               style={{ width: `${pct}%` }}
             />
           </div>
+          {cycleBlocked && (
+            <div className="text-[11px] font-bold text-[#8E2A1F]">
+              {STRINGS.inspector.operatingConditions}:{' '}
+              {operatingConditions.join('، ')}
+            </div>
+          )}
         </div>
       )}
 

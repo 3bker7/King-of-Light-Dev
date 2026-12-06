@@ -268,15 +268,18 @@ function storeOf(state: GameState, cube: Cube): BuildingStore {
 }
 {
   // End to end: flax farm -> weaver -> warehouse cloth, no factory.
-  // By tick 200 the weaver has woven TWICE (its held cycle fires the
-  // moment the second flax batch arrives): 4 cloth, 4 flax eaten.
+  // Production-cycle truth (2026-12-05): a starved cycle no longer
+  // pre-runs while its fiber is missing — the weaver's second cycle
+  // runs its full 75s AFTER the second flax batch arrives. By tick
+  // 230 the weaver has woven twice: 4 cloth, 4 flax eaten (at tick
+  // 200 the second cycle is honestly still mid-flight).
   const state = createFreshGameState(99);
   state.totalMonths = TM;
   placeBuildings(state, ['flax_farm', 'weaver']);
-  const after = runTicks(state, 200);
+  const after = runTicks(state, 230);
   check('e2e: the flax becomes cloth (warehouse cloth 4)', after.warehouse.cloth === 4, `got ${after.warehouse.cloth}`);
   check('e2e: the weaver ate flax, not cotton', after.chains.totals.flaxConsumedByWeaver === 4 && after.chains.totals.cottonConsumedByWeaver === 0, `flax=${after.chains.totals.flaxConsumedByWeaver} cotton=${after.chains.totals.cottonConsumedByWeaver}`);
-  check('e2e: two farm cycles harvested by tick 200', after.chains.totals.flaxHarvested === 6, `got ${after.chains.totals.flaxHarvested}`);
+  check('e2e: three farm cycles harvested by tick 230', after.chains.totals.flaxHarvested === 9, `got ${after.chains.totals.flaxHarvested}`);
   check('e2e: the cloth is the same cloth the factory eats', after.chains.totals.clothProduced === 4, `got ${after.chains.totals.clothProduced}`);
 }
 
