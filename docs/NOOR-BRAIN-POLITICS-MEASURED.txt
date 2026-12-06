@@ -705,3 +705,33 @@ What this settles, on a second kingdom and with nothing held fixed:
 
 This closes the last gap in the politics line except the wiring into the game's yearly turn, which needs a file another
 worker owns.
+
+=== WHAT THE RECORD IS WORTH, MEASURED ONE EVENT AT A TIME ===
+
+Earlier documents said the crown's memory of past unrest "costs about a tenth of its standing at its worst". That was
+never measured, and it is not true. Measured now, directly, by reading the same kingdom's standing twice - once with the
+record it carries, once with the record emptied - and then by adding one riot of a known weight.
+
+The mechanism's own numbers: legitimacy_memory 0.06, elite_memory 0.08, half-life 30 years, and the remembered unrest
+is capped at one riot's worth before it is applied.
+
+  one riot, weight   cost to standing   cost to the powerful's loyalty
+  0.10               0.0060             0.0033
+  0.25               0.0150             0.0083
+  0.50               0.0300             0.0166
+  1.00               0.0600             0.0333
+
+  one riot of weight 0.50, remembered: costs 0.0165 standing at 10 years, 0.0044 at 30 years, 0.0003 at 60 years.
+
+And the records the long runs actually carry, at year 1000, cost almost nothing: 0.0011 of standing on seed 5 (143
+entries), 0.0000 on seeds 7 and 8 (144 and 171 entries), because what they remember is centuries old and the people who
+lived it are dead.
+
+What this settles:
+  1. The record's heaviest possible cost is 0.06 of standing and 0.033 of the powerful's loyalty, because the term is
+     capped at one riot's worth no matter how many riots are remembered. That is a design choice in the code, not a
+     measured outcome, and it is the reason memory never dominated the long runs.
+  2. The fading is exact: half every thirty years, and only among the living. A riot of weight 0.5 is worth 0.0165 of
+     standing a decade later, 0.0044 after thirty years, and 0.0003 after sixty.
+  3. The earlier "about a tenth of standing" figure is withdrawn. It was never a run, and the measurement gives a
+     ceiling six times smaller for a single riot.
