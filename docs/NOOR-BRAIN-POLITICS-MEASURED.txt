@@ -789,3 +789,37 @@ seven seeds. The neighbours' raids are rare but not single-figure everywhere: se
 years (actions 2,838 nothing, 58 tribute, 15 raid, 89 trade), so the honest range across the five runs that carried the
 neighbours is 0 to 12 raid years per thousand, against tribute demands of 13 to 74. Final sizes range from 92,478 to 201,421, which keeps the earlier
 correction: the model makes a deep fall common and does not settle at a size.
+
+=== THE POLITICS WAS FED THE WRONG TAX, AND NO FAVOURITISM: A CORRECTION TO EVERY TABLE ABOVE ===
+
+Found while measuring whether the model's own kings ever turn the magnates. The economy applies a king's own multiplier
+to the base tax: just 1.00, builder 1.20, warlike 1.40, greedy 1.65, weak 0.70, and the rate the kingdom actually pays
+is the base times that multiplier. The kings also set their own favouritism: 0.00 for a just king, 0.45 for a greedy
+one, 0.60 for a weak one.
+
+Every measurement in this document fed the politics the BASE tax rate and a favouritism of zero. Measured at year 1000,
+the kingdom's real values were:
+
+  seed 5:  base 0.060, effective tax 0.084, favouritism 0.20
+  seed 7:  base 0.060, effective tax 0.060, favouritism 0.00
+  seed 17: base 0.060, effective tax 0.072, favouritism 0.05
+
+And the difference is not small. Seed 5, twenty years from its year-1000 state, same kingdom and same years, only the
+inputs to the politics changed:
+
+  fed the base tax and no favouritism    standing 0.5074   the powerful's loyalty 0.859
+  fed the real tax and real favouritism  standing 0.4536   the powerful's loyalty 0.632
+
+So the crown's standing reads 0.054 lower and the powerful's loyalty 0.227 lower when the politics is told what the
+kingdom is actually doing. The direction of the error is always the same: feeding the base rate and no favouritism makes
+the crown look better and the magnates more loyal than the kingdom's own numbers say.
+
+What this means for everything above: the six thousand-year tables, the five answers, the tax threshold and the lever
+pricing were all measured with the base rate and no favouritism. They are internally consistent and they are not wrong
+about the mechanisms, but they understate how much trouble a crown is in, because the real rate is up to 1.65 times the
+base and the real favouritism up to 0.60. The tables need re-running with the kingdom's own effective rate and
+favouritism, and until they are, no number in this document should be quoted as the kingdom's actual political weather.
+
+The maximum the model can produce on its own: base 0.060 times the greedy king's 1.65 is 0.099, which sits just below the
+knee measured earlier at 0.10 to 0.15. So the conclusion that the model's own kings never quite turn the magnates
+survives the correction, but by a much narrower margin than the tables suggested.
