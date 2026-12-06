@@ -80,7 +80,11 @@ export function aristocracyTerms(i: AristocracyInputs): AristocracyTerms {
     // governing through favourites is the same thing as not consulting the established houses
     influence: soft(-i.favouritism * 2),
     // war levies and taxes above custom are demands on the houses' own people and money
-    obligations: soft(-(i.warCost * 2 + Math.max(0, taxOverBase) * 2)),
+    // the levy and nothing else: adding tax above custom here made this term the same number as privileges whenever
+    // no war was on (measured: identical values at every crisis in seven kingdoms, and this term never won a year),
+    // so the tax grievance was counted twice with 0.30 of the weight. A year with no war now asks nothing of the
+    // houses and the term says so, instead of restating the tax.
+    obligations: soft(-i.warCost * 2),
     payment: soft(Number.isFinite(i.treasury) && i.adults > 0 ? i.treasury / (i.adults * SOLVENT_YEARS) - 1 : 0),
   };
 }

@@ -1611,3 +1611,60 @@ what they are charged, what they actually pay, what a permit costs them, what th
 rather than borrowing the great houses' reading, which is about ground, favouritism at court and the crown's promises to
 houses. Whether the towns' reading moves with the answer is the measurement that decides whether this route can go into the
 game; it has not been built or run yet, and this section is a design choice, not a result.
+
+=== THE TOWNSMEN'S ROUTE REBUILT ON A DECISION: FIRST MEASUREMENT (ONE KINGDOM) ===
+
+What changed. The route no longer reads a level. It reads the levy: when a neighbour demands tribute or raids, the crown
+either pays from its own treasury or lays the demand on the towns in money and men, and that second choice is the crown's,
+with a date, and the towns feel it as the year they were charged for someone else's war. The route is armed by the levy and
+confirmed by the towns' own political loyalty (EconomyPoliticsTownsmen, weights authored and named: custom 0.35, obligations
+0.25, security 0.20, influence 0.10, payment 0.10). It is settled only when the levy has been off the towns for as long as
+it lasted. In the measurement the crown's choice is a plain authored rule, because in the game the player makes it: pay a
+tribute demand from the treasury when the treasury covers it, muster for a raid.
+
+A first attempt at a decision was thrown out on measurement. The idea was a step up in the charge on the towns, the way the
+great houses read a step up in favouritism. Over one kingdom's first 120 years the charge moved in a single year, by 0.024,
+and never again: the charge is the king's own greed multiplied by the base rate, so it changes when a king changes, not when
+a crown decides. The mechanism had no chance, which is a result, and the levy replaced it.
+
+Seed 7, a thousand years, the split in place, the new route the only crisis route running:
+
+  - 15 years in the thousand carried a levy; 7 of them produced a crisis: years 112, 120, 128, 136, 144, 152 and 255.
+  - Every one recorded the levy as the worst grievance - obligations, the term that could never win a year before.
+  - Final kingdom: 96,191 people, standing 0.695, the houses' satisfaction 0.982, townsmen 10.7% of the kingdom, one voice,
+    the towns' own loyalty 0.607.
+  - For comparison, the same kingdom with the old level-reading route: 4 crises, 88,783 people, standing 0.599, satisfaction
+    0.550, towns 3.6%, factions.
+
+THE ANSWER, MEASURED, AND IT STILL DOES NOT WORK - FOR A REASON THAT IS NOW VISIBLE.
+
+The crown answered every one of the seven with the only answer that reaches a tax grievance: halve the base rate. What the
+towns' own reading did afterwards:
+
+  year 112: charge 0.060 -> 0.060, towns' loyalty 0.427 -> 0.258 (fell)
+  year 120: charge 0.042 -> 0.042, towns' loyalty 0.340 -> 0.285 (fell)
+  years 128, 136, 144, 152, 255: charge unchanged, towns' loyalty unchanged.
+
+So the reading does move after the answer - twice, and downward. The cause is arithmetic and it is the finding: the answer
+halves the base rate, but the charge a town actually pays is the base rate times the king's own greed, and the king's greed
+is not touched. Halving the base while the multiplier stays doubles the charge measured against custom, so the towns read
+the concession as a heavier hand and their loyalty falls. Once the base reaches its floor of 0.02 there is nothing left to
+halve and the answer becomes a formality again - five of the seven.
+
+Standing did not move at any of the seven (0.669, 0.574, 0.555, 0.541, 0.586, 0.586, 0.566 before and after).
+
+The duplicate grievance is fixed and measured. Obligations now reads the levy alone, so a year with no war asks nothing of
+the houses or the towns instead of restating the tax: over the thousand years obligations was the recorded worst grievance
+in 23 years, where before it won none in any of the seven kingdoms.
+
+WHAT THIS MEANS FOR THE GAME, AND WHAT IS STILL OPEN.
+
+The route now fires on a decision, which is the shape Ahmed's rule asks for, and the answer measurably reaches the towns'
+reading. It still does not help them, because the crown's concession stops at the base rate while the king's greed keeps
+taking the same money. The next question is therefore not the route's line but the answer's reach: either the answer has to
+change what the towns are actually charged (the charge, not only the base), or the king's own multiplier has to be part of
+what a crown concedes. That is a design decision and it is not made yet.
+
+Two things to check before this goes anywhere: the seven crises cluster - six of them inside forty years, one every eight
+years - which is the settlement bar releasing and a new levy arriving, and that rhythm looks mechanical enough to be
+examined rather than accepted. And this is one kingdom: the other six have not been run with the new route.
