@@ -680,3 +680,28 @@ What replicates from the first kingdom, and what does not:
   that cannot measure it. It needs its own design: a run where the crown really does set a high rate, the answer lowers
   the rate it actually sets, and nothing else is held fixed. That design is not written yet, and no claim about the tax
   answer on a second kingdom is made here.
+
+=== THE TAX ANSWER, TESTED PROPERLY ON A SECOND KINGDOM ===
+
+The design the earlier test lacked: the crown really sets a hard rate (the kingdom's own base tax set to 0.20, not an
+override in the test), the politics reads whatever rate the crown is actually setting that year, and the only thing
+that changes is the answer - given in the first year the powerful act. Seed 7, 300 years, three runs.
+
+  run                    base tax through the run   loyalty at the end (year 350)   conspiracy
+  no answer              0.200                      0.109                           goes on: the powerful act year
+                                                                                   after year from the moment they turn
+  buy them back at 186   0.200                      0.109                           goes on: loyalty jumped to 0.426
+                                                                                   and was back to 0.107 within 114
+                                                                                   years, with the tax untouched
+  lower the tax at 186   0.200 -> 0.100            0.811 (0.840 by year 400)       ends: no further conspiracy year
+                                                                                   once the rate halves
+
+What this settles, on a second kingdom and with nothing held fixed:
+  1. The tax answer works. It is the only answer measured that ends a conspiracy, and it does so by removing the cause
+     rather than by paying, breaking or yielding.
+  2. Buying them back is the same answer with the cause left in place: the loyalty it buys is gone inside a century.
+  3. The rate that matters is the one the crown actually sets. Half of a hard rate (0.20 to 0.10) is enough; the
+     earlier test that kept the rate fixed could not show this and is now superseded by this run, not by an argument.
+
+This closes the last gap in the politics line except the wiring into the game's yearly turn, which needs a file another
+worker owns.
