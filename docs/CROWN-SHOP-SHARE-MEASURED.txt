@@ -80,3 +80,40 @@ WHAT CHANGED AT SIXTY MONTHS
   the check reads exact silver.
 - The kingdom shrinks: one to seven adults by month sixty. Percentages over so few people move in whole steps, so
   these numbers are coarse and are reported as coarse.
+
+=== THIRTY-SIX MONTHS, DUTY COUNTED IN SILVER (added 2026-12-06, later the same evening)
+
+Why: measured in whole gold, a tenth of a two-gold sale is a fifth of a gold and rounds to nothing. On the seeds
+where the crown collected nothing there were 27 to 29 sales a year at the private shop to buyers who were not the
+owner, every one of them owing a duty that came to zero. The duty now accrues in silver per shop and is paid in gold
+when the silver fills a coin. The rate did not change: it is still a tenth.
+
+--- WITHOUT THE DUTY
+RUN {"seed":4242,"settledPct":100,"adults":7,"crownTakings":36,"crownFood":0,"crownLeisure":36,"privateShopSales":0,"treasuryEnd":1474,"ownerWealth":0,"goldStart":3219,"goldEnd":3219}
+RUN {"seed":777,"settledPct":60,"adults":5,"crownTakings":38,"crownFood":0,"crownLeisure":38,"privateShopSales":0,"treasuryEnd":1024,"ownerWealth":1,"goldStart":2739,"goldEnd":2739}
+RUN {"seed":13,"settledPct":87.5,"adults":8,"crownTakings":36,"crownFood":0,"crownLeisure":36,"privateShopSales":0,"treasuryEnd":1299,"ownerWealth":0,"goldStart":2683,"goldEnd":2683}
+RUN {"seed":17,"settledPct":100,"adults":7,"crownTakings":40,"crownFood":0,"crownLeisure":40,"privateShopSales":0,"treasuryEnd":1153,"ownerWealth":1,"goldStart":2709,"goldEnd":2709}
+RUN {"seed":5,"settledPct":88.9,"adults":9,"crownTakings":30,"crownFood":0,"crownLeisure":30,"privateShopSales":0,"treasuryEnd":1098,"ownerWealth":0,"goldStart":2965,"goldEnd":2965}
+RUN {"seed":20261205,"settledPct":90,"adults":10,"crownTakings":44,"crownFood":0,"crownLeisure":44,"privateShopSales":0,"treasuryEnd":1303,"ownerWealth":0,"goldStart":2789,"goldEnd":2789}
+MEAN settled 87.7%  in band 0/6
+TOTALS crown 224 shopSales 0
+
+--- WITH THE DUTY, COUNTED IN SILVER
+RUN {"seed":4242,"settledPct":100,"adults":6,"crownTakings":48,"crownFood":14,"crownLeisure":34,"privateShopSales":0,"treasuryEnd":1486,"ownerWealth":1,"goldStart":3219,"goldEnd":3219}
+RUN {"seed":777,"settledPct":100,"adults":4,"crownTakings":50,"crownFood":14,"crownLeisure":36,"privateShopSales":0,"treasuryEnd":1036,"ownerWealth":0,"goldStart":2739,"goldEnd":2739}
+RUN {"seed":13,"settledPct":86.9,"adults":7,"crownTakings":50,"crownFood":18,"crownLeisure":32,"privateShopSales":0,"treasuryEnd":1313,"ownerWealth":0,"goldStart":2683,"goldEnd":2683}
+RUN {"seed":17,"settledPct":83.3,"adults":6,"crownTakings":47,"crownFood":11,"crownLeisure":36,"privateShopSales":0,"treasuryEnd":1160,"ownerWealth":0,"goldStart":2709,"goldEnd":2709}
+RUN {"seed":5,"settledPct":100,"adults":9,"crownTakings":43,"crownFood":15,"crownLeisure":28,"privateShopSales":0,"treasuryEnd":1111,"ownerWealth":0,"goldStart":2965,"goldEnd":2965}
+RUN {"seed":20261205,"settledPct":78.5,"adults":9,"crownTakings":60,"crownFood":18,"crownLeisure":42,"privateShopSales":0,"treasuryEnd":1323,"ownerWealth":null,"goldStart":2789,"goldEnd":2789}
+MEAN settled 91.5%  in band 0/6
+TOTALS crown 298 shopSales 0
+
+WHAT THE SILVER CHANGE DID
+- The crown's takings rose from 224 gold across the six runs to 298. The duty now collects about 74 gold in
+  thirty-six months where it collected 21 before, at the same tenth.
+- Poverty rose with it, from 87.7 per cent to 91.5 per cent. The duty takes money out of private households and
+  in this kingdom nothing brings it back as wages, because there is no wage economy. That is a finding about the
+  duty's power, not a number to tune away: a crown that taxes trade without employing anyone makes its people poorer.
+- Gold is conserved exactly on every seed on both sides.
+- Still open: the shop's own books record no sales even though the shelf empties, so the takings are confirmed only
+  from the crown's side; and the silver remainder lives in memory, not in the save.
