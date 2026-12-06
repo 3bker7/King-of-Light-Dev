@@ -1036,3 +1036,45 @@ yet.
 
 To test the answers where the correction actually bites, the challenge must be forced after a king has changed - the
 next experiment is a crown set to a real king's settings (0.099 taking, 0.45 favouring) and the same five answers.
+
+=== THE FIVE ANSWERS UNDER A GREEDY KING (tax 0.099, favouritism 0.45, forced) ===
+
+The earlier answer test landed before any king had acted, so the crown was forced to a real greedy king's settings
+throughout and the same five answers run on two kingdoms (7 and 20261205), 200 years each.
+
+  what the crown does                  seed 7                              seed 20261205
+  buy (gold for loyalty)               loyalty 0.339 -> 0.639, gold 4.5     loyalty 0.286 -> 0.586, gold 0.7
+  break (take their ground)            loyalty 0.339 -> 0.489, standing     loyalty 0.286 -> 0.436, standing
+                                       0.466 -> 0.366, 42 plots             0.536 -> 0.436, 29 plots
+  divide (give ground away)            loyalty 0.339 -> 0.439, standing     loyalty 0.286 -> 0.386, standing
+                                       0.466 -> 0.416                       0.536 -> 0.486
+  concede (give up power)              loyalty 0.339 -> 0.689, standing     loyalty 0.286 -> 0.636, standing
+                                       0.466 -> 0.346                       0.536 -> 0.416
+  lowertax (halve what is taken)       nothing in the year of the promise   nothing in the year of the promise
+
+The size of every effect is the same on both kingdoms: buy +0.30 loyalty and no standing cost, break +0.15 loyalty and
+-0.10 standing, divide +0.10 and -0.05, concede +0.35 and -0.12, lowertax nothing yet. Only the ground taken by breaking
+them differs, because it is a share of what they hold (42 plots against 29). A favouring king also arrives at the
+challenge with the elite already half-won - loyalty 0.339 and 0.286 against 0.139 and 0.193 when he played no
+favourites - which is the favouritism lever doing exactly what it is for.
+
+One challenge, one answer: in all ten runs the crown was challenged once, at year 66 or 74, and never again in the
+remaining years. Answering at all ends the crisis; the choice decides what the crown pays for it.
+
+What the choice is worth two hundred years later (final year of each run):
+
+  seed 20261205   buy / divide / concede   people 4,875, standing 0.656, elite 0.945, treasury 78
+                  break                    people 4,977, standing 0.643, elite 0.936, treasury 48
+                  lowertax                 people 4,699, standing 0.602, elite 0.947, treasury 3, still losing people at year 200
+  seed 7          buy                      people 4,406, standing 0.626, elite 0.939, treasury 319
+                  lowertax                 people 6,248, standing 0.636, elite 0.963, treasury 366
+
+So the immediate effect does not settle the outcome. On the first kingdom halving the tax was the worst of the five -
+it empties the treasury and the crown is still losing people at year 200 - and on the second it was the best, ending
+with 1,800 more people and a fuller treasury than buying the elite. The same promise, the same size of immediate effect,
+opposite results depending on the kingdom. That is the answer being a real choice rather than a correct option, which is
+what it has to be if the player is to own the decision.
+
+Note on the record: the 200-year trend lines for seed 7 were overwritten by the seed 20261205 runs before they were
+copied out; the seed 7 buy and lowertax trends above were re-run to restore them. The seed 20261205 trend table was
+copied out before that overwrite.
