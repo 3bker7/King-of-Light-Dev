@@ -137,6 +137,13 @@ import {
 } from './goldLedger';
 import { runMonthlyProcessor } from './monthlyProcessor';
 import {
+  creditLevel2Grant,
+  ensureLevel2Grant,
+  LEVEL2_GRANT_AMOUNT,
+  sanitizeLevel2GrantOnHydrate,
+  sanitizeSystemNoticesOnHydrate,
+} from './level2Grant';
+import {
   migrateMinimumWageGold,
   sanitizeSalarySystemOnHydrate,
 } from './payroll';
@@ -1105,11 +1112,17 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
   // needs the stores and the in-flight legs too, so an honest kingdom
   // never loses a hide it earned).
   const hydratedChains = sanitizeChainStateOnHydrate(saved.chains, cleanPrivate.cubes);
+  // Decision 136: the level-2 grant record hydrates by its own strict
+  // sanitizer; a credited grant is a documented hide source for the
+  // slaughter-cycle cap below (its 500 hides are never confiscated).
+  const hydratedLevel2Grant = sanitizeLevel2GrantOnHydrate(saved.level2Grant);
+  const hydratedSystemNotices = sanitizeSystemNoticesOnHydrate(saved.systemNotices);
   const cappedHide = capHideToDocumentedCycles(
     cleanedWarehouse,
     hydratedChains.totals,
     hydratedChains.stores,
-    hydratedChains.jobs
+    hydratedChains.jobs,
+    hydratedLevel2Grant ? LEVEL2_GRANT_AMOUNT : 0
   );
   const cappedWarehouse = cappedHide.warehouse;
   hydratedChains.stores = cappedHide.stores;
@@ -1257,7 +1270,7 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
       : c
   );
 
-  return {
+  const hydratedState: GameState = {
     cubes: reconciledCubes,
     warehouse: cappedWarehouse,
     gold: cleanAmount(saved.gold) + bankMigrationRefund,
@@ -1296,6 +1309,10 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     level2UnlockedNotice: false,
     level2CompletedNotice: false,
     level2CompletedShown: Boolean(saved.level2CompletedShown),
+    // Decision 136: present ONLY when the save truly carries them —
+    // an uncredited kingdom stays byte-identical to a pre-grant save.
+    ...(hydratedLevel2Grant ? { level2Grant: hydratedLevel2Grant } : {}),
+    ...(hydratedSystemNotices ? { systemNotices: hydratedSystemNotices } : {}),
     muted: Boolean(saved.muted),
     lastSavedAt: saved.lastSavedAt,
     toasts: [],
@@ -1448,6 +1465,11 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     health: hydratedHealth,
     reservedByResource: sanitizeReservedOnHydrate(saved.reservedByResource),
   };
+  // Decision 136 — RETROACTIVE migration on load: a kingdom already
+  // at level 2 whose real record lacks the grant is credited here,
+  // silently and exactly once (the record the credit writes is what
+  // every later load reads). Level-1 kingdoms are untouched.
+  return ensureLevel2Grant(hydratedState);
 }
 
 function isObjectiveSatisfied(state: GameState, objectiveId: string): boolean {
@@ -1582,7 +1604,7 @@ function evaluateObjectivesAndProgression(state: GameState): GameState {
     }
   }
 
-  return {
+  const progressed: GameState = {
     ...workingState,
     warehouse,
     level,
@@ -1593,6 +1615,16 @@ function evaluateObjectivesAndProgression(state: GameState): GameState {
     toasts: appendToasts(workingState.toasts, newToasts),
     pendingAudioCue,
   };
+  // Decision 136: reaching level 2 fires the grant in the same step
+  // — ONLY on the actual 1 -> 2 transition in this call. The
+  // retroactive path for kingdoms already at level 2 is the hydrate
+  // migration (every load), and the «فحص» claim-check covers any
+  // in-session miss; firing on every evaluation of a pre-existing
+  // level-2 state would surprise systems that craft such states.
+  if (state.level === 1 && progressed.level === 2) {
+    return ensureLevel2Grant(progressed);
+  }
+  return progressed;
 }
 
 export type GameAction =
@@ -1779,6 +1811,7 @@ export type GameAction =
   | { type: 'PRAYER_CITIZEN_COMPLETED'; sessionId: number; citizenId: number }
   | { type: 'CLEAR_PRAYER_BANNER' }
   | { type: 'CLEAR_LEVEL2_NOTICE' }
+  | { type: 'CHECK_LEVEL2_GRANT' }
   | { type: 'CLEAR_LEVEL2_COMPLETED_NOTICE' }
   | { type: 'TOGGLE_MUTE' }
   | { type: 'NEW_GAME' };
@@ -4672,6 +4705,17 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
 
     case 'CLEAR_LEVEL2_NOTICE': {
       return { ...state, level2UnlockedNotice: false };
+    }
+
+    // Decision 136 «فحص»: the claim-check beside the «إشعارات» grant
+    // notice. Verifies entitlement against the REAL record: grants
+    // immediately if the automatic path missed the player, reports
+    // 'already_received' («تم الاستلام») if credited, 'not_entitled'
+    // at level 1. The outcome rides the transient check-result field
+    // for the panel to display; balances move only on 'granted'.
+    case 'CHECK_LEVEL2_GRANT': {
+      const { state: next, result } = creditLevel2Grant(state, 'check');
+      return { ...next, level2GrantCheckResult: result };
     }
 
     case 'CLEAR_LEVEL2_COMPLETED_NOTICE': {

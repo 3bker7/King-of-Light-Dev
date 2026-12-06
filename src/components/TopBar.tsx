@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  Bell,
   ChevronDown,
   Compass,
   Frown,
@@ -57,6 +58,10 @@ interface TopBarProps {
   onOpenAdvisor: () => void;
   onOpenBourse: () => void;
   onOpenSettings: () => void;
+  /** Combined unread count (dev-news unread + actionable items) from the
+      last fetch / live local state — never triggers a fetch itself. */
+  notificationsUnread?: number;
+  onOpenNotifications?: () => void;
 }
 
 /**
@@ -93,6 +98,8 @@ export function TopBar({
   onOpenAdvisor,
   onOpenBourse,
   onOpenSettings,
+  notificationsUnread = 0,
+  onOpenNotifications,
 }: TopBarProps) {
   const [clockTipOpen, setClockTipOpen] = useState(false);
   const [speedMenuOpen, setSpeedMenuOpen] = useState(false);
@@ -508,6 +515,32 @@ export function TopBar({
             <span className="w-2 h-2 rounded-full bg-[#F27A6E] shrink-0" />
           )}
         </button>
+
+        {/* Notifications («إشعارات», decision 125 + owner addition 23:28) —
+            the entry to the two-stream panel: developer news + what awaits
+            the king. Visible to EVERY player (reading is for all); only
+            the publish form inside is developer-gated. The badge is the
+            combined count (unread dev news + actionable items), computed
+            from the last fetch and live local state — it never triggers a
+            fetch itself. Sits in the secondary cluster, so on phones it
+            joins the same floating vertical toolbar as the advisor and
+            the bourse. */}
+        {onOpenNotifications && (
+          <button
+            type="button"
+            onClick={onOpenNotifications}
+            title="إشعارات — أخبار المطوّر وما بانتظار ردّك"
+            className="relative flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0"
+          >
+            <Bell className="w-3.5 h-3.5 text-[#F2CA6B]" />
+            <span className="hidden xl:inline">إشعارات</span>
+            {notificationsUnread > 0 && (
+              <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-[10px] font-black tabular-nums-latin leading-tight">
+                {notificationsUnread}
+              </span>
+            )}
+          </button>
+        )}
 
         {/* Level 2 Bourse Modal Trigger */}
         {state.level >= 2 && (

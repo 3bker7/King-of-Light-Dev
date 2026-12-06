@@ -505,6 +505,11 @@ function signalInput(
       'world3d/peopleAgents.ts',
       'world3d/textures.ts',
       'world3d/transportVisuals.ts',
+      // game/level2Grant.ts (decision 136, 2026-12-05): the level-2
+      // milestone grant enumerates EVERY raw material from the game's
+      // real resource definitions — flax is one of them, named in the
+      // grant set only (no flax stock logic lives there).
+      'game/level2Grant.ts',
     ]);
     const out = execSync(`grep -rln "flax" "${repoRoot}"`, { encoding: 'utf8' }) as string;
     const found = out.split('\n').filter(Boolean).map((p: string) => p.replace(repoRoot + '/', ''));

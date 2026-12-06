@@ -34,10 +34,33 @@ import { Ticker } from './components/Ticker';
 import { Toasts } from './components/Toasts';
 import { TopBar } from './components/TopBar';
 import { StockOverlay } from './components/StockOverlay';
+import { DevNewsPanel } from './components/DevNewsPanel';
 import { PerfOverlayChip } from './components/perf';
 import { WorldCanvas, type WorldCanvasHandle } from './components/WorldCanvas';
 import { WorldMapOverlay } from './components/WorldMapOverlay';
 import { playAudioCue } from './game/audio';
+import { isDeveloperAccount } from './game/developer';
+import {
+  computeUnreadCount,
+  readDevNewsSnapshot,
+  writeDevNewsSnapshot,
+  type DevNewsItem,
+} from './game/devNews';
+import {
+  fetchDevNewsItems,
+  getDevNewsStore,
+  publishDevNews,
+} from './net/devNews';
+import {
+  buildActionNotifications,
+  totalNotificationCount,
+  type ActionNotificationItem,
+  type ActionTarget,
+} from './game/actionNotifications';
+import {
+  fetchOnlineActionState,
+  getOnlineActionStore,
+} from './net/actionNotifications';
 import {
   MATERIAL_PRODUCER_THEME,
   SAVE_THROTTLE_MS,
@@ -306,6 +329,29 @@ export default function App() {
   const [inspectorTab, setInspectorTab] = useState<'info' | 'bourse'>('info');
   const [bourseModalOpen, setBourseModalOpen] = useState(false);
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
+  // Notifications («إشعارات», decision 125 + owner additions 23:28 and
+  // 23:45) — presentation state only, never in GameState. The unread badge
+  // renders from the persisted snapshot + live local state; the fetches run
+  // exactly once per panel open (see handleOpenNotifications) and never
+  // while the panel is closed.
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [devNewsItems, setDevNewsItems] = useState<DevNewsItem[]>([]);
+  const [devNewsLoading, setDevNewsLoading] = useState(false);
+  const [devNewsError, setDevNewsError] = useState(false);
+  const [devNewsLastRead, setDevNewsLastRead] = useState(0);
+  const [devNewsUnread, setDevNewsUnread] = useState<number>(
+    () => readDevNewsSnapshot()?.unreadCount ?? 0
+  );
+  const [devNewsPublishing, setDevNewsPublishing] = useState(false);
+  const [devNewsPublishMsg, setDevNewsPublishMsg] = useState<string | null>(
+    null
+  );
+  const devNewsFetchToken = useRef(0);
+  // Personal actionable notifications (23:28): the online half of the
+  // list is refreshed by the panel-open light fetch (below); the badge
+  // itself is live App state — zero extra reads.
+  const [actionLoading, setActionLoading] = useState(false);
+  const actionFetchToken = useRef(0);
   // «الأداء» in-play overlay chip (owner, 2026-12-05): player-chosen,
   // default OFF, persisted in localStorage only (presentation state —
   // never in GameState). NOT a header element.
@@ -1172,6 +1218,8 @@ export default function App() {
         setBourseModalOpen(false);
       } else if (settingsModalOpen) {
         setSettingsModalOpen(false);
+      } else if (notificationsOpen) {
+        setNotificationsOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -1197,6 +1245,7 @@ export default function App() {
     showLevel3Modal,
     bourseModalOpen,
     settingsModalOpen,
+    notificationsOpen,
   ]);
 
   // Cancel active build theme if gold or materials (Level 2+) drop below its cost
@@ -1599,6 +1648,171 @@ export default function App() {
     setAdvisorOverlayOpen(true);
   };
 
+  /**
+   * Developer News fetch (decision 125, quota discipline): exactly ONE
+   * getDocs query per panel open, capped at DEV_NEWS_LIMIT. The token
+   * drops stale responses (open → close → open in quick succession).
+   * A null store (local mode) means zero reads; the panel explains why.
+   */
+  const refreshDevNewsList = async (watermark: number) => {
+    const token = ++devNewsFetchToken.current;
+    setDevNewsLoading(true);
+    setDevNewsError(false);
+    try {
+      const store = await getDevNewsStore();
+      const { items } = await fetchDevNewsItems(store);
+      if (token !== devNewsFetchToken.current) return;
+      const newest = items.length > 0 ? items[0].createdAt : watermark;
+      const unread = computeUnreadCount(items, watermark);
+      writeDevNewsSnapshot({
+        newestCreatedAt: newest,
+        unreadCount: unread,
+        fetchedAt: Date.now(),
+      });
+      setDevNewsItems(items);
+      setDevNewsUnread(unread);
+    } catch {
+      if (token !== devNewsFetchToken.current) return;
+      setDevNewsError(true);
+    } finally {
+      if (token === devNewsFetchToken.current) setDevNewsLoading(false);
+    }
+  };
+
+  /**
+   * Personal actionable notifications — the online half (owner addition
+   * 23:28, same quota law as dev news): ONE light round per panel open —
+   * agreements + embassy payment + market claim, at most ~10 docs. The
+   * token drops stale responses. The results land in the SAME App state
+   * the embassies/market surfaces read, so the badge, the panel and the
+   * surfaces can never disagree. Guests / local mode: never called.
+   */
+  const refreshOnlineActionState = async () => {
+    const token = ++actionFetchToken.current;
+    setActionLoading(true);
+    try {
+      const store = await getOnlineActionStore();
+      const round = await fetchOnlineActionState(store, worldUser?.uid ?? '');
+      if (token !== actionFetchToken.current) return;
+      setEmbassyAgreements(round.agreements);
+      setPendingEmbassyPaymentGold(round.embassyPaymentGold);
+      setPendingMarketClaimGold(round.marketClaimGold);
+    } catch {
+      // The panel keeps the last-known list; the next open retries.
+      // No error surface: a stale actionable list is better than a
+      // blocking error for a notification panel.
+    } finally {
+      if (token === actionFetchToken.current) setActionLoading(false);
+    }
+  };
+
+  const handleOpenNotifications = () => {
+    closeScenePanelsOnPhone();
+    // Opening marks the PREVIOUSLY fetched batch read (the entry badge
+    // clears on open): the watermark advances to the newest item the
+    // last open fetched. The fresh fetch below then discovers anything
+    // newer, which becomes the new unread count.
+    const watermark = readDevNewsSnapshot()?.newestCreatedAt ?? 0;
+    setDevNewsLastRead(watermark);
+    setNotificationsOpen(true);
+    setDevNewsPublishMsg(null);
+    if (!isOnlineSession) {
+      // Guest or local mode: no fetch at all — the panel explains why.
+      // The actionable list still shows local faxes (zero reads).
+      setDevNewsItems([]);
+      setDevNewsLoading(false);
+      setDevNewsError(false);
+      setActionLoading(false);
+      return;
+    }
+    void refreshDevNewsList(watermark);
+    void refreshOnlineActionState();
+  };
+
+  /**
+   * A notification row lands the king on the EXACT surface where he acts
+   * (owner addition 23:28): a fax opens the advisor, a proposal opens
+   * the embassies to accept/reject, a claim opens the market/embassies
+   * to collect. The notifications panel closes first so the target
+   * surface is what he sees.
+   */
+  const handleNavigateAction = (target: ActionTarget) => {
+    setNotificationsOpen(false);
+    if (target === 'advisor') {
+      handleOpenAdvisor();
+      return;
+    }
+    closeScenePanelsOnPhone();
+    if (target === 'embassies') {
+      setEmbassyTargetHostUid(null);
+      setEmbassyOverlayOpen(true);
+      void refreshEmbassyAndMapState();
+      return;
+    }
+    setMarketFilterSellerUid(null);
+    setMarketOverlayOpen(true);
+    void refreshMarketState();
+  };
+
+  /**
+   * System-notice actions (23:45, decision 136) — the single call site.
+   * The panel renders records from state.systemNotices; a CHECKABLE
+   * record's «فحص» button lands here and dispatches CHECK_LEVEL2_GRANT
+   * to the reducer, which verifies entitlement against the REAL record
+   * (grants immediately if the automatic path missed the player,
+   * 'already_received' / «تم الاستلام» if credited, 'not_entitled' at
+   * level 1) and stores the outcome in the transient
+   * state.level2GrantCheckResult for the panel to display.
+   *
+   * SEAM (adoption): the CHECK_LEVEL2_GRANT reducer case, the notice
+   * emission and the grant itself live on the grant branch
+   * (sandbox/level2-grant @ 6fe1fa8, src/game/level2Grant.ts); the type
+   * contract (SystemNoticeRecord, Level2GrantCheckResult, the GameState
+   * fields, the GameAction variant) is mirrored verbatim on this branch
+   * so the adoption merge takes it once with no conflict. Pre-adoption
+   * this dispatch is a verified no-op — the reducer's default returns
+   * state unchanged — and no notice exists to press it from anyway.
+   */
+  const handleSystemNoticeAction = (id: string) => {
+    const notice = (state.systemNotices ?? []).find((n) => n.id === id);
+    if (!notice || notice.checkable !== true) return;
+    if (notice.kind !== 'level2_grant') return;
+    dispatch({ type: 'CHECK_LEVEL2_GRANT' });
+  };
+
+  const handlePublishDevNews = async (title: string, body: string) => {
+    if (!isDeveloperAccount(worldUser?.email)) {
+      setDevNewsPublishMsg('النشر للمطوّر فقط.');
+      return;
+    }
+    setDevNewsPublishing(true);
+    setDevNewsPublishMsg(null);
+    try {
+      const store = await getDevNewsStore();
+      const res = await publishDevNews(store, {
+        email: worldUser?.email ?? null,
+        title,
+        body,
+      });
+      if (res.ok) {
+        setDevNewsPublishMsg('تم النشر — وصل الخبر لكل اللاعبين.');
+        // One refresh so the new broadcast appears at once (the panel
+        // is open: still the open's fetch budget, +1 query).
+        await refreshDevNewsList(devNewsLastRead);
+      } else if (res.reason === 'offline') {
+        setDevNewsPublishMsg('النشر يتطلب الاتصال بالعالم المشترك.');
+      } else if (res.reason === 'invalid') {
+        setDevNewsPublishMsg('العنوان والنص مطلوبان.');
+      } else {
+        setDevNewsPublishMsg('النشر للمطوّر فقط.');
+      }
+    } catch {
+      setDevNewsPublishMsg('تعذّر النشر — أعد المحاولة.');
+    } finally {
+      setDevNewsPublishing(false);
+    }
+  };
+
   const handleExecuteAdvisorAction = (
     action: AdvisorAction,
     meta: { labelAr: string; projectedAr: string; faxId?: string }
@@ -1854,6 +2068,35 @@ export default function App() {
       (a) => a.hostUid === worldUser.uid && a.status === 'pending'
     ).length;
   }, [embassyAgreements, worldUser]);
+
+  /**
+   * Personal actionable notifications (owner addition 23:28): the entry
+   * badge's second half. LIVE — recomputed from state that already exists:
+   * office faxes are local GameState (zero reads, always current), and
+   * the online sources are the App state refreshed at sign-in hydration,
+   * by the embassies/market refreshes for their own surfaces, and by the
+   * panel-open light fetch. The badge itself performs zero reads. A
+   * notification clears when the king ACTS (fax acted/dismissed, proposal
+   * accepted/rejected, gold collected) — merely opening a surface does
+   * not clear it.
+   */
+  const actionItems: ActionNotificationItem[] = useMemo(
+    () =>
+      buildActionNotifications({
+        faxes: state.officeFaxes ?? [],
+        embassyAgreements,
+        pendingMarketClaimGold,
+        pendingEmbassyPaymentGold,
+        myUid: worldUser?.uid ?? null,
+      }),
+    [
+      state.officeFaxes,
+      embassyAgreements,
+      pendingMarketClaimGold,
+      pendingEmbassyPaymentGold,
+      worldUser,
+    ]
+  );
 
   const worldFromLocalLines = useMemo(() => {
     if (!isWorldBourseActive || !worldBourse) return [];
@@ -2249,6 +2492,8 @@ export default function App() {
           closeScenePanelsOnPhone();
           setBourseModalOpen(true);
         }}
+        notificationsUnread={totalNotificationCount(devNewsUnread, actionItems)}
+        onOpenNotifications={() => handleOpenNotifications()}
         onOpenSettings={() => {
           closeScenePanelsOnPhone();
           refreshGoldenMeta();
@@ -2776,6 +3021,33 @@ export default function App() {
           onUpdateProfile={handleUpdateWorldProfile}
           perfOverlayEnabled={perfOverlay}
           onTogglePerfOverlay={handleTogglePerfOverlay}
+        />
+      )}
+
+      {/* Notifications («إشعارات», decision 125 + 23:28 + 23:45): the panel
+          fetches exactly once per open (handleOpenNotifications) — never
+          while closed. */}
+      {notificationsOpen && (
+        <DevNewsPanel
+          items={devNewsItems}
+          loading={devNewsLoading}
+          error={devNewsError}
+          isOnline={isOnlineSession}
+          isLocalMode={!onlineConfigEnabled}
+          isDeveloper={isDeveloperAccount(worldUser?.email)}
+          lastReadCreatedAt={devNewsLastRead}
+          publishing={devNewsPublishing}
+          publishMsg={devNewsPublishMsg}
+          onPublish={(title, body) => {
+            void handlePublishDevNews(title, body);
+          }}
+          actionItems={actionItems}
+          actionLoading={actionLoading}
+          onNavigateAction={(target) => handleNavigateAction(target)}
+          systemNotices={state.systemNotices ?? []}
+          level2GrantCheckResult={state.level2GrantCheckResult}
+          onSystemNoticeAction={(id) => handleSystemNoticeAction(id)}
+          onClose={() => setNotificationsOpen(false)}
         />
       )}
 

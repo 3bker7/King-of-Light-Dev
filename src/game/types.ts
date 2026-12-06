@@ -1957,6 +1957,46 @@ export interface ConstructionIstisna {
   pledgedCubeId: number | null;
 }
 
+/**
+ * Level-2 materials grant record (owner ruling 2026-12-05 23:45,
+ * decision 136; level2Grant.ts). The REAL entitlement record: its
+ * presence with credited=true is the only proof the +500-per-raw-
+ * material milestone grant was paid. Absent = not credited (the
+ * absent-when-default law: a genesis kingdom carries no trace).
+ */
+export interface Level2GrantRecord {
+  credited: true;
+  /** Game day the credit landed. */
+  day: number;
+  /** 'auto' = the retroactive migration on load / on reaching level 2;
+   *  'check' = the player's «فحص» claim-check paid it. */
+  via: 'auto' | 'check';
+  /** Per-material amount credited (500). */
+  amountPerMaterial: number;
+}
+
+export type Level2GrantCheckResult =
+  | 'granted'
+  | 'already_received'
+  | 'not_entitled'
+  | 'entitled_uncredited';
+
+/**
+ * A system notice stored as DATA in the kingdom's own record, for the
+ * «إشعارات» panel to display (the panel itself is built on the
+ * dev-notifications line; it renders these records beside the
+ * developer broadcasts). `checkable` marks a notice that carries the
+ * «فحص» claim-check button.
+ */
+export interface SystemNoticeRecord {
+  id: string;
+  kind: 'level2_grant';
+  titleAr: string;
+  bodyAr: string;
+  day: number;
+  checkable: boolean;
+}
+
 export interface PeoplesBank {
   gold: number;
   portfolio: Partial<Record<TradedResourceKey, number>>;
@@ -2024,6 +2064,14 @@ export interface GameState {
   level2UnlockedNotice: boolean;
   level2CompletedNotice: boolean;
   level2CompletedShown: boolean;
+  // Decision 136: the level-2 materials grant record + its «إشعارات»
+  // system notice. BOTH absent until the grant is credited, so an
+  // untouched (genesis / level-1) kingdom stays byte-identical.
+  level2Grant?: Level2GrantRecord;
+  systemNotices?: SystemNoticeRecord[];
+  // Transient (never persisted): the last «فحص» claim-check outcome,
+  // for the notice's button to report («تم الاستلام» etc.).
+  level2GrantCheckResult?: Level2GrantCheckResult;
   muted: boolean;
   lastSavedAt: number;
   toasts: ToastItem[];
@@ -2214,6 +2262,9 @@ export interface PersistedSaveData {
   objectives: ObjectiveState[];
   villagesJoined?: number;
   level2CompletedShown: boolean;
+  // Decision 136 (optional; written only once the grant is credited).
+  level2Grant?: Level2GrantRecord;
+  systemNotices?: SystemNoticeRecord[];
   muted: boolean;
   lastSavedAt: number;
   // Prompt 2 optional persisted fields (backward-compatible with v1/v2 saves)

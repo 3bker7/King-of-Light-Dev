@@ -211,6 +211,12 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     objectives: state.objectives,
     villagesJoined: state.villagesJoined,
     level2CompletedShown: state.level2CompletedShown,
+    // Decision 136: serialized ONLY once credited / once a notice
+    // exists — an uncredited save stays byte-identical to pre-grant.
+    ...(state.level2Grant ? { level2Grant: state.level2Grant } : {}),
+    ...(state.systemNotices && state.systemNotices.length > 0
+      ? { systemNotices: state.systemNotices }
+      : {}),
     muted: state.muted,
     lastSavedAt: now,
     citizenWealth: state.citizenWealth,

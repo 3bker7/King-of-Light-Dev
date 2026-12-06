@@ -821,6 +821,12 @@ function monthlyInput(s: GameState, gold: number) {
     // lamb/beef are leather-chain neighbours (the slaughter's other
     // half) and the channel's cause builder names them.
     'game/foodChannel.ts',
+    // game/level2Grant.ts (decision 136, 2026-12-05): the level-2
+    // milestone grant enumerates EVERY raw material from the game's
+    // real resource definitions — the raw hide is one of them, named
+    // in the grant set only; its slaughter-cycle cap takes the grant
+    // as a documented source (chains.ts), no hide logic lives there.
+    'game/level2Grant.ts',
   ]);
   // Exemption (ruling, 2026-12-05, main unification): src/ai/noor-brain/
   // is Instinct's independent, read-only advisory module — it never

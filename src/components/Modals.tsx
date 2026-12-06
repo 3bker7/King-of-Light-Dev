@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import type { GoldenSaveMeta } from '../game/goldenSave';
+import { isDeveloperAccount } from '../game/developer';
 import { MONTH_DAYS } from '../game/constants';
 import { STRINGS } from '../game/strings';
 import type { GameState, TradedResourceKey } from '../game/types';
@@ -196,9 +197,10 @@ export function Level3ComingSoonModal({ onClose }: Level3SoonModalProps) {
  * server-status dot below is a DEVELOPER-ONLY diagnostic: it renders
  * exclusively for this account and does not exist for any other
  * player or for guests. The auth state exposes the account email
- * (OnlineWorldUser.email), so the gate compares against it.
+ * (OnlineWorldUser.email), so the gate compares against it. The email
+ * constant + predicate live in game/developer.ts (shared with
+ * developer-news publishing) so the two gates can never drift apart.
  */
-const DEVELOPER_ACCOUNT_EMAIL = 'a7med3bker@gmail.com';
 
 const SERVER_CHECK_INTERVAL_MS = 3_600_000; // exactly one check per hour
 const SERVER_CHECK_TIMEOUT_MS = 8_000;
@@ -250,10 +252,7 @@ function ServerStatusRow({
 }: {
   user: OnlineWorldUser | null | undefined;
 }) {
-  const isDeveloper =
-    !!user &&
-    typeof user.email === 'string' &&
-    user.email.trim().toLowerCase() === DEVELOPER_ACCOUNT_EMAIL;
+  const isDeveloper = isDeveloperAccount(user?.email);
   const [record, setRecord] = useState<ServerCheckRecord | null>(() =>
     isDeveloper ? readServerCheckRecord() : null
   );

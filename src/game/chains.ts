@@ -951,7 +951,12 @@ export function capHideToDocumentedCycles(
   warehouse: Warehouse,
   totals: ChainTotals,
   stores: Record<string, BuildingStore>,
-  jobs: TransportJob[]
+  jobs: TransportJob[],
+  // Decision 136: hide credited by the level-2 materials grant is a
+  // DOCUMENTED source beside the slaughter cycles — the caller passes
+  // the credited amount (500) so a granted hide is never confiscated
+  // on reload; forged hide beyond cycles + grant is still cut.
+  documentedGrantHide = 0
 ): {
   warehouse: Warehouse;
   stores: Record<string, BuildingStore>;
@@ -959,7 +964,10 @@ export function capHideToDocumentedCycles(
   cut: number;
 } {
   const produced = totals.pastureCyclesSheep * 1 + totals.pastureCyclesCattle * 2;
-  const allowed = Math.max(0, produced - totals.hideConsumedByTannery);
+  const allowed = Math.max(
+    0,
+    produced - totals.hideConsumedByTannery + Math.max(0, Math.floor(documentedGrantHide))
+  );
   let held =
     (warehouse.hide ?? 0) +
     jobs.reduce((a, j) => a + (j.resource === 'hide' ? j.amount : 0), 0) +
