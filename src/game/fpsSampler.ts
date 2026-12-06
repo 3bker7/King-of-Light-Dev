@@ -1,0 +1,100 @@
+// Noor Al-Shaab — framework-free FPS sampler.
+//
+// Extracted from useFpsSampler (src/components/perf.tsx) for dynamic
+// quality scaling (owner ruling 2026-12-05 23:09): the Settings meter
+// and the quality governor must read the SAME number by construction,
+// so both run on this one sampler instead of two rAF loops that could
+// disagree. Zero Three.js / React imports — headless-testable with an
+// injected clock and rAF.
+//
+// Cost: one rAF callback per frame that only increments a counter; the
+// sample callback fires once per window (default 500ms). Purely local:
+// ZERO network requests.
+export interface FpsSample {
+  /** Rolling FPS over the window that just closed. */
+  fps: number;
+  /** The window length this sample covers (ms). */
+  windowMs: number;
+  /** Timestamp (same clock as the rAF callbacks) the window closed at. */
+  atMs: number;
+}
+
+export interface FpsSamplerOptions {
+  /** Sampling window in ms. 500 for the governor, 1000 for display. */
+  windowMs?: number;
+  /** Called once per closed window. */
+  onSample?: (sample: FpsSample) => void;
+  /** Clock for the window start. Defaults to performance.now. */
+  now?: () => number;
+  /** Frame scheduler. Defaults to requestAnimationFrame (browser). */
+  requestFrame?: (cb: (timestamp: number) => void) => number;
+  /** Frame canceller. Defaults to cancelAnimationFrame (browser). */
+  cancelFrame?: (id: number) => void;
+}
+
+export interface FpsSampler {
+  start: () => void;
+  stop: () => void;
+  readonly running: boolean;
+  /** Latest sampled FPS, or null before the first window closes. */
+  latestFps: number | null;
+}
+
+export function createFpsSampler(options: FpsSamplerOptions = {}): FpsSampler {
+  const windowMs =
+    typeof options.windowMs === 'number' && options.windowMs > 0
+      ? options.windowMs
+      : 500;
+  const onSample = options.onSample;
+  const nowFn =
+    options.now ??
+    (() =>
+      typeof performance !== 'undefined' ? performance.now() : Date.now());
+  const requestFrame =
+    options.requestFrame ??
+    ((cb: (timestamp: number) => void) => requestAnimationFrame(cb));
+  const cancelFrame =
+    options.cancelFrame ??
+    ((id: number) => cancelAnimationFrame(id));
+
+  let running = false;
+  let rafId = 0;
+  let frames = 0;
+  let windowStart = 0;
+  let latestFps: number | null = null;
+
+  const tick = (t: number) => {
+    if (!running) return;
+    frames += 1;
+    const elapsed = t - windowStart;
+    if (elapsed >= windowMs) {
+      const fps = Math.round((frames * 1000) / elapsed);
+      latestFps = fps;
+      if (onSample) onSample({ fps, windowMs, atMs: t });
+      frames = 0;
+      windowStart = t;
+    }
+    rafId = requestFrame(tick);
+  };
+
+  return {
+    start() {
+      if (running) return;
+      running = true;
+      frames = 0;
+      windowStart = nowFn();
+      rafId = requestFrame(tick);
+    },
+    stop() {
+      if (!running) return;
+      running = false;
+      cancelFrame(rafId);
+    },
+    get running() {
+      return running;
+    },
+    get latestFps() {
+      return latestFps;
+    },
+  };
+}

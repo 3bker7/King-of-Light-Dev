@@ -20,6 +20,7 @@ import {
 import { useEffect, useState, type FormEvent } from 'react';
 import type { GoldenSaveMeta } from '../game/goldenSave';
 import { isDeveloperAccount } from '../game/developer';
+import type { QualityMode, QualityTier } from '../game/qualityGovernor';
 import { MONTH_DAYS } from '../game/constants';
 import { STRINGS } from '../game/strings';
 import type { AdvisorAction, GameState, TradedResourceKey } from '../game/types';
@@ -371,6 +372,13 @@ interface SettingsModalProps {
   /** «الأداء» overlay toggle (all players; default OFF, App-owned). */
   perfOverlayEnabled?: boolean;
   onTogglePerfOverlay?: () => void;
+  /** Dynamic quality scaling (owner ruling 2026-12-05 23:09): the
+   * manual override + the effective tier + the shared FPS number,
+   * all App-owned. */
+  qualityMode?: QualityMode;
+  onQualityModeChange?: (mode: QualityMode) => void;
+  qualityTier?: QualityTier;
+  qualityFps?: number | null;
 }
 
 export function SettingsModal({
@@ -390,6 +398,10 @@ export function SettingsModal({
   onUpdateProfile,
   perfOverlayEnabled,
   onTogglePerfOverlay,
+  qualityMode,
+  onQualityModeChange,
+  qualityTier,
+  qualityFps,
 }: SettingsModalProps) {
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [confirmingGoldenRestore, setConfirmingGoldenRestore] =
@@ -556,6 +568,10 @@ export function SettingsModal({
           <PerfSection
             overlayEnabled={!!perfOverlayEnabled}
             onToggleOverlay={onTogglePerfOverlay}
+            fps={qualityFps}
+            qualityMode={qualityMode}
+            onQualityModeChange={onQualityModeChange}
+            effectiveTier={qualityTier}
           />
         )}
 

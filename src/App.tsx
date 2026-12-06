@@ -37,6 +37,15 @@ import { TopBar } from './components/TopBar';
 import { StockOverlay } from './components/StockOverlay';
 import { DevNewsPanel } from './components/DevNewsPanel';
 import { PerfOverlayChip } from './components/perf';
+import { createFpsSampler } from './game/fpsSampler';
+import {
+  createQualityGovernor,
+  QUALITY_SAMPLE_WINDOW_MS,
+  tierForMode,
+  type QualityGovernor,
+  type QualityMode,
+  type QualityTier,
+} from './game/qualityGovernor';
 import { WorldCanvas, type WorldCanvasHandle } from './components/WorldCanvas';
 import { WorldMapOverlay } from './components/WorldMapOverlay';
 import { playAudioCue } from './game/audio';
@@ -244,6 +253,18 @@ function findNearestCube(
   return best;
 }
 
+/** Dynamic quality scaling: the persisted manual override (تلقائي by default). */
+function readQualityMode(): QualityMode {
+  try {
+    const saved = localStorage.getItem('noor:quality-mode');
+    if (saved === 'high' || saved === 'medium' || saved === 'low')
+      return saved;
+  } catch {
+    // Storage unavailable: auto for the session.
+  }
+  return 'auto';
+}
+
 export default function App() {
   const initRef = useRef<{
     initialState: GameState;
@@ -374,6 +395,54 @@ export default function App() {
       }
       return !prev;
     });
+  };
+  // Dynamic quality scaling (owner ruling 2026-12-05 23:09): the
+  // governor watches the FPS sampler and steps the RENDERING tier
+  // down/up; gameplay and logic are never touched. One sampler feeds
+  // both the governor and the Settings meter, so the number the
+  // player sees is the number the governor acts on. The sampler is
+  // one rAF callback that only counts frames — purely local, ZERO
+  // network requests (the Ping lesson: nothing here may spend shared
+  // quota). Manual override: تلقائي by default, persisted like the
+  // overlay toggle (presentation state — never in GameState).
+  const [qualityMode, setQualityMode] = useState<QualityMode>(
+    () => readQualityMode()
+  );
+  const [qualityTier, setQualityTier] = useState<QualityTier>(
+    () => tierForMode(readQualityMode()) ?? 0
+  );
+  const [qualityFps, setQualityFps] = useState<number | null>(null);
+  const qualityGovernorRef = useRef<QualityGovernor | null>(null);
+  useEffect(() => {
+    const governor = createQualityGovernor({
+      mode: qualityMode,
+      onTierChange: (tier) => setQualityTier(tier),
+    });
+    qualityGovernorRef.current = governor;
+    const sampler = createFpsSampler({
+      windowMs: QUALITY_SAMPLE_WINDOW_MS,
+      onSample: (sample) => {
+        governor.feed(sample.fps, sample.atMs);
+        setQualityFps(sample.fps);
+      },
+    });
+    sampler.start();
+    return () => {
+      sampler.stop();
+      qualityGovernorRef.current = null;
+    };
+    // Mount-once: the mode is read at creation; later mode changes
+    // go through handleQualityModeChange -> governor.setMode.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const handleQualityModeChange = (mode: QualityMode) => {
+    setQualityMode(mode);
+    try {
+      localStorage.setItem('noor:quality-mode', mode);
+    } catch {
+      // Storage unavailable: the mode still applies for the session.
+    }
+    qualityGovernorRef.current?.setMode(mode);
   };
   const [showLevel2Modal, setShowLevel2Modal] = useState(false);
   const [showLevel3Modal, setShowLevel3Modal] = useState(false);
@@ -2518,6 +2587,10 @@ export default function App() {
         state={state}
         timeSpeed={timeSpeed}
         onTimeSpeedChange={setTimeSpeed}
+        fps={qualityFps}
+        qualityMode={qualityMode}
+        qualityTier={qualityTier}
+        onQualityModeChange={handleQualityModeChange}
         cloudSyncStatus={cloudSyncStatus}
         isOnlineWorld={isOnlineSession}
         pendingEmbassyProposals={pendingIncomingEmbassyCount}
@@ -2665,6 +2738,7 @@ export default function App() {
             lastDefectedCubeId={state.lastDefectedCubeId}
             lastDefectedSeq={state.lastDefectedSeq}
             resetSignal={resetSignal}
+            qualityTier={qualityTier}
             onCubeClick={handleCubeClick}
             onCitizenClick={handleCitizenClick}
             onPrayerCitizenCompleted={(sessionId, citizenId) =>
@@ -3104,6 +3178,10 @@ export default function App() {
           onUpdateProfile={handleUpdateWorldProfile}
           perfOverlayEnabled={perfOverlay}
           onTogglePerfOverlay={handleTogglePerfOverlay}
+          qualityMode={qualityMode}
+          onQualityModeChange={handleQualityModeChange}
+          qualityTier={qualityTier}
+          qualityFps={qualityFps}
         />
       )}
 
@@ -3136,7 +3214,7 @@ export default function App() {
 
       {/* «الأداء» overlay chip — only when the player enabled it in
           Settings. Player-chosen overlay, never a header item. */}
-      {perfOverlay && <PerfOverlayChip />}
+      {perfOverlay && <PerfOverlayChip fps={qualityFps} />}
 
       {/* Stock panel (2026-12-05): the one home of all warehouse
           resources, opened from the header's «المخزون» button. */}

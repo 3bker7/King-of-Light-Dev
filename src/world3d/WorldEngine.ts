@@ -26,6 +26,11 @@ import type {
 } from '../game/types';
 import { CLOCK_CONSTANTS } from '../game/clock';
 import {
+  pixelRatioForTier,
+  qualityTierSettings,
+  type QualityTier,
+} from '../game/qualityGovernor';
+import {
   DEFAULT_VISUAL_SELECTION,
   resolveBuildingPackage,
   resolveGroundSkinId,
@@ -477,6 +482,22 @@ export class WorldEngine {
   private sunTargetZ = 45;
   private targetClockSeconds: number = CLOCK_CONSTANTS.DEFAULT_START_SECONDS_OF_DAY;
   private renderedClockSeconds: number = CLOCK_CONSTANTS.DEFAULT_START_SECONDS_OF_DAY;
+  // Dynamic quality scaling (owner ruling 2026-12-05 23:09): the
+  // governor (App) decides the tier; the engine only applies rendering
+  // flags. Nothing here can observe or change GameState, citizens, or
+  // economy — every shed ornament keeps its state so stepping back up
+  // restores it exactly (no re-creation, no leaks).
+  private qualityTier: QualityTier = 0;
+  private qualityGodRays = true;
+  private qualityClothWaves = true;
+  private qualityParticles = true;
+  private qualityPennantSway = true;
+  private qualitySkyThrottleFrames = 1;
+  private qualityViewportScale = 1;
+  private qualityFrameCount = 0;
+  private readonly devicePixelRatio: number;
+  private readonly coarsePointer: boolean;
+
   // Chain Step 2 (element 4): weather rig — atmosphere only, never logic.
   // The schedule is a pure function of (gameDay, secondsOfDay); the rig is
   // created once and updated per frame after the sky cycle.
@@ -646,8 +667,16 @@ export class WorldEngine {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.12;
+    // Dynamic quality: the pixel ratio starts at the T0 cap (touch 1.5x,
+    // desktop 2x) and applyQualityTier owns it from here on.
+    this.devicePixelRatio = window.devicePixelRatio || 1;
+    this.coarsePointer =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(pointer: coarse)').matches;
     this.renderer.setPixelRatio(
-      this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2)
+      this.isSoftwareGl
+        ? 1
+        : pixelRatioForTier(0, this.devicePixelRatio, this.coarsePointer)
     );
     this.renderer.shadowMap.enabled = !this.isSoftwareGl;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -990,9 +1019,16 @@ export class WorldEngine {
     shadowCam.far = 260;
     shadowCam.updateProjectionMatrix();
 
-    const desiredMapSize = frustumWidth < 70 ? 4096 : 2048;
-    if (this.sunLight.shadow.mapSize.width !== desiredMapSize) {
-      this.sunLight.shadow.mapSize.set(desiredMapSize, desiredMapSize);
+    // Dynamic quality: the shadow-map size is the TIER's size, not the
+    // frustum's. The legacy rule (frustum < 70 ? 4096 : 2048) gave the
+    // SMALLEST kingdom the LARGEST map — 4096x4096 at genesis, the
+    // dominant baseline cost on a phone. T0 caps it at 2048; refit only
+    // ever tightens the frustum, never the resolution.
+    const tierShadowSize = qualityTierSettings(this.qualityTier).shadowMapSize;
+    if (tierShadowSize === 0) {
+      this.sunLight.castShadow = false;
+    } else if (this.sunLight.shadow.mapSize.width !== tierShadowSize) {
+      this.sunLight.shadow.mapSize.set(tierShadowSize, tierShadowSize);
       if (this.sunLight.shadow.map) {
         this.sunLight.shadow.map.dispose();
         this.sunLight.shadow.map = null;
@@ -1100,6 +1136,86 @@ export class WorldEngine {
       this.scene.fog.near = this.baseFogNear;
       this.scene.fog.far = this.baseFogFar;
     }
+  }
+
+  /**
+   * Dynamic quality scaling: apply one tier (rendering flags only).
+   * Called by the governor (App -> WorldCanvas) when the tier changes.
+   * Safe to call repeatedly with the same tier; every shed ornament
+   * keeps its state so stepping back up restores it exactly:
+   *  - shadows: castShadow toggles the light (no material recompile —
+   *    a non-casting light contributes no shadow factor); a size
+   *    change disposes the old shadow map exactly like the refit does.
+   *  - god-rays: hidden once here; the per-frame block recomputes
+   *    visibility every frame when re-enabled.
+   *  - cloth: vertex writes resume from base positions when re-enabled.
+   *  - particles: dust is disposed on the way down (no frozen puffs
+   *    mid-air); sea sparkles are hidden and re-shown, their loop
+   *    repositions them every frame when re-enabled.
+   *  - weather: the existing setWeatherEnabled hook (restores base fog).
+   *  - viewport: updateSize() re-applies the drawing-buffer scale.
+   */
+  public applyQualityTier(tier: QualityTier): void {
+    const s = qualityTierSettings(tier);
+    this.qualityTier = tier;
+
+    if (s.shadowMapSize === 0) {
+      this.sunLight.castShadow = false;
+    } else {
+      this.sunLight.castShadow = !this.isSoftwareGl;
+      if (this.sunLight.shadow.mapSize.width !== s.shadowMapSize) {
+        this.sunLight.shadow.mapSize.set(s.shadowMapSize, s.shadowMapSize);
+        if (this.sunLight.shadow.map) {
+          this.sunLight.shadow.map.dispose();
+          this.sunLight.shadow.map = null;
+        }
+        this.sunLight.shadow.needsUpdate = true;
+      }
+    }
+
+    this.renderer.setPixelRatio(
+      this.isSoftwareGl
+        ? 1
+        : pixelRatioForTier(tier, this.devicePixelRatio, this.coarsePointer)
+    );
+
+    this.qualityGodRays = s.godRays;
+    this.qualityClothWaves = s.clothWaves;
+    this.qualityParticles = s.particles;
+    this.qualityPennantSway = s.pennantSway;
+    this.qualitySkyThrottleFrames = s.skyThrottleFrames;
+
+    if (!s.godRays) {
+      for (const handle of this.buildingsMap.values()) {
+        if (handle.lightRayFx) handle.lightRayFx.beamsGroup.visible = false;
+      }
+    }
+    if (!s.particles) {
+      this.clearDustAndSparkles();
+    } else {
+      for (const sp of this.seaSparkles) sp.sprite.visible = true;
+    }
+
+    this.setWeatherEnabled(s.weather);
+
+    if (s.viewportScale !== this.qualityViewportScale) {
+      this.qualityViewportScale = s.viewportScale;
+      this.updateSize();
+    }
+  }
+
+  /** Current effective quality tier (for the Settings readout). */
+  public getQualityTier(): QualityTier {
+    return this.qualityTier;
+  }
+
+  private clearDustAndSparkles(): void {
+    for (const p of this.dustParticles) {
+      this.fxGroup.remove(p.sprite);
+      p.sprite.material.dispose();
+    }
+    this.dustParticles.length = 0;
+    for (const sp of this.seaSparkles) sp.sprite.visible = false;
   }
 
   public focusOnCube(cubeId: number): void {
@@ -1502,6 +1618,8 @@ export class WorldEngine {
   }
 
   private spawnVillageJoinGoldBurst(x: number, y: number, z: number): void {
+    // Dynamic quality: celebration dust is an ornament — off at T1+.
+    if (!this.qualityParticles) return;
     // Element 2.2: Capped single celebration burst at joined village center (never per-cube)
     const count = 14;
     for (let i = 0; i < count; i++) {
@@ -2578,6 +2696,8 @@ export class WorldEngine {
   }
 
   private spawnDustPuff(x: number, y: number, z: number, scaleMult: number): void {
+    // Dynamic quality: ambient dust is an ornament — off at T1+.
+    if (!this.qualityParticles) return;
     for (let i = 0; i < 7; i++) {
       const angle = (i / 7) * Math.PI * 2 + Math.random() * 0.4;
       const speed = (1.6 + Math.random() * 1.4) * scaleMult;
@@ -2711,7 +2831,14 @@ export class WorldEngine {
     const rect = this.container.getBoundingClientRect();
     this.viewportWidth = Math.max(1, Math.floor(rect.width));
     this.viewportHeight = Math.max(1, Math.floor(rect.height));
-    this.renderer.setSize(this.viewportWidth, this.viewportHeight, false);
+    // Dynamic quality: at T3 the drawing buffer shrinks to 0.75x and
+    // the browser upscales the canvas (CSS stays 100%); the camera
+    // aspect still uses the CSS size, so framing never changes.
+    this.renderer.setSize(
+      Math.max(1, Math.floor(this.viewportWidth * this.qualityViewportScale)),
+      Math.max(1, Math.floor(this.viewportHeight * this.qualityViewportScale)),
+      false
+    );
     this.updateCameraProjection();
   }
 
@@ -3072,6 +3199,8 @@ export class WorldEngine {
 
   private stepSimulation(dt: number): void {
     this.elapsedTime += dt;
+    // Dynamic quality: frame counter for the sky-cycle throttle (T2+).
+    this.qualityFrameCount += 1;
 
     // Element 2.1: Update living people agents on delta time
     this.peopleAgents.update(dt);
@@ -3213,7 +3342,12 @@ export class WorldEngine {
     } else {
       this.renderedClockSeconds = this.targetClockSeconds;
     }
-    this.applySkyCycle(this.renderedClockSeconds);
+    // Dynamic quality: the sky moves slowly, so at T2+ the cycle is
+    // applied every 4th frame. The clock itself still advances every
+    // frame, and peopleAgents.setClockSeconds stays unthrottled.
+    if (this.qualityFrameCount % this.qualitySkyThrottleFrames === 0) {
+      this.applySkyCycle(this.renderedClockSeconds);
+    }
     this.peopleAgents.setClockSeconds(this.renderedClockSeconds);
     this.updateWeather();
 
@@ -3222,19 +3356,21 @@ export class WorldEngine {
     this.waterTexture.offset.y = (this.elapsedTime * 0.012) % 1;
     this.foamMaterial.opacity = 0.22 + Math.sin(this.elapsedTime * 1.9) * 0.06;
 
-    // Subtle rising sparkles over sea bodies
-    for (let i = 0; i < this.seaSparkles.length; i++) {
-      const sp = this.seaSparkles[i];
-      const cycle = ((this.elapsedTime * sp.speed + sp.phase) % 2.4) / 2.4;
-      sp.sprite.position.set(
-        sp.baseX + Math.sin(this.elapsedTime + sp.phase) * 0.45,
-        WATER_SURFACE_Y + 0.15 + cycle * 1.65,
-        sp.baseZ + Math.cos(this.elapsedTime + sp.phase) * 0.45
-      );
-      const alpha = Math.sin(cycle * Math.PI) * 0.65;
-      sp.sprite.material.opacity = alpha;
-      const sc = 0.55 + Math.sin(cycle * Math.PI) * 0.6;
-      sp.sprite.scale.set(sc, sc, 1);
+    // Subtle rising sparkles over sea bodies (dynamic quality: off at T1+)
+    if (this.qualityParticles) {
+      for (let i = 0; i < this.seaSparkles.length; i++) {
+        const sp = this.seaSparkles[i];
+        const cycle = ((this.elapsedTime * sp.speed + sp.phase) % 2.4) / 2.4;
+        sp.sprite.position.set(
+          sp.baseX + Math.sin(this.elapsedTime + sp.phase) * 0.45,
+          WATER_SURFACE_Y + 0.15 + cycle * 1.65,
+          sp.baseZ + Math.cos(this.elapsedTime + sp.phase) * 0.45
+        );
+        const alpha = Math.sin(cycle * Math.PI) * 0.65;
+        sp.sprite.material.opacity = alpha;
+        const sc = 0.55 + Math.sin(cycle * Math.PI) * 0.6;
+        sp.sprite.scale.set(sc, sc, 1);
+      }
     }
 
     // Building animations: rise bounce (350ms), unstaffed badge bob, wandering pasture livestock
@@ -3284,7 +3420,12 @@ export class WorldEngine {
       // Round-1 LEGENDARY FX: waving cloth (vertex wave, top edge pinned),
       // night-glow windows (emissive follows the lamp-glow curve) and the
       // animated god-ray crown (golden-hour driven, slowly rotating).
-      if (handle.clothWaves.length > 0) {
+      // Dynamic quality: cloth vertex writes and god-ray updates are
+      // skipped at T1+ (the cloth freezes at its last pose and resumes
+      // from base positions when re-enabled; the beams are hidden once
+      // in applyQualityTier and their visibility is recomputed here
+      // every frame when re-enabled). Night-glow stays at all tiers.
+      if (this.qualityClothWaves && handle.clothWaves.length > 0) {
         for (let w = 0; w < handle.clothWaves.length; w++) {
           const wave = handle.clothWaves[w];
           const posAttr = wave.mesh.geometry.attributes
@@ -3313,7 +3454,7 @@ export class WorldEngine {
         }
       }
 
-      if (handle.lightRayFx) {
+      if (this.qualityGodRays && handle.lightRayFx) {
         const fx = handle.lightRayFx;
         fx.beamsGroup.rotation.y = this.elapsedTime * 0.25;
         const pulse = 0.82 + Math.sin(this.elapsedTime * 2.3) * 0.18;
@@ -3327,23 +3468,25 @@ export class WorldEngine {
       }
     }
 
-    // Dust puff particles
-    for (let i = this.dustParticles.length - 1; i >= 0; i--) {
-      const p = this.dustParticles[i];
-      p.age += dt;
-      if (p.age >= p.life) {
-        this.fxGroup.remove(p.sprite);
-        p.sprite.material.dispose();
-        this.dustParticles.splice(i, 1);
-        continue;
+    // Dust puff particles (dynamic quality: off at T1+)
+    if (this.qualityParticles) {
+      for (let i = this.dustParticles.length - 1; i >= 0; i--) {
+        const p = this.dustParticles[i];
+        p.age += dt;
+        if (p.age >= p.life) {
+          this.fxGroup.remove(p.sprite);
+          p.sprite.material.dispose();
+          this.dustParticles.splice(i, 1);
+          continue;
+        }
+        const progress = p.age / p.life;
+        p.sprite.position.x += p.vx * dt;
+        p.sprite.position.y += p.vy * dt * (1 - progress * 0.5);
+        p.sprite.position.z += p.vz * dt;
+        const sc = p.baseScale * (1 + progress * 0.9);
+        p.sprite.scale.set(sc, sc, 1);
+        p.sprite.material.opacity = (1 - progress) * 0.72;
       }
-      const progress = p.age / p.life;
-      p.sprite.position.x += p.vx * dt;
-      p.sprite.position.y += p.vy * dt * (1 - progress * 0.5);
-      p.sprite.position.z += p.vz * dt;
-      const sc = p.baseScale * (1 + progress * 0.9);
-      p.sprite.scale.set(sc, sc, 1);
-      p.sprite.material.opacity = (1 - progress) * 0.72;
     }
 
     // Element 3.1: Gentle shimmer pulse + subtle float on purchasable land markers
@@ -3358,7 +3501,8 @@ export class WorldEngine {
     }
 
     // Element 5.2: Subtle breeze flutter on built private-business golden pennants
-    if (this.privatePennants.length > 0) {
+    // (dynamic quality: sway off at T2+; the pennants themselves stay)
+    if (this.qualityPennantSway && this.privatePennants.length > 0) {
       for (let i = 0; i < this.privatePennants.length; i++) {
         const item = this.privatePennants[i];
         item.sprite.position.y =
@@ -3367,7 +3511,7 @@ export class WorldEngine {
     }
 
     // Prompt 5 B4: Subtle breeze flutter on bank silver pennants
-    if (this.bankPennants.length > 0) {
+    if (this.qualityPennantSway && this.bankPennants.length > 0) {
       for (let i = 0; i < this.bankPennants.length; i++) {
         const item = this.bankPennants[i];
         item.sprite.position.y =
@@ -3378,7 +3522,9 @@ export class WorldEngine {
     // Prompt 7 Element 2: Province center flagpole breeze wave & 2s join color transition
     for (let i = 0; i < this.provinceFlags.length; i++) {
       const f = this.provinceFlags[i];
-      f.pennantMesh.rotation.y = Math.sin(this.elapsedTime * 2.8 + f.phase) * 0.22;
+      if (this.qualityPennantSway) {
+        f.pennantMesh.rotation.y = Math.sin(this.elapsedTime * 2.8 + f.phase) * 0.22;
+      }
       if (f.startColor && f.colorLerpAge < 2.0) {
         f.colorLerpAge = Math.min(2.0, f.colorLerpAge + dt);
         const t = f.colorLerpAge / 2.0;
@@ -3387,7 +3533,7 @@ export class WorldEngine {
     }
 
     // Mega-audit Tier 1 (V7): the decree pennant stirs in the wind.
-    if (this.decreeBannerPennant) {
+    if (this.qualityPennantSway && this.decreeBannerPennant) {
       this.decreeBannerPennant.rotation.y =
         Math.sin(this.elapsedTime * 1.8) * 0.18;
     }
@@ -3395,7 +3541,9 @@ export class WorldEngine {
     // Prompt 7 Element 2: House banner gentle sway & 2s join color transition
     for (let i = 0; i < this.houseBanners.length; i++) {
       const b = this.houseBanners[i];
-      b.mesh.rotation.z = Math.sin(this.elapsedTime * 2.2 + b.phase) * 0.08;
+      if (this.qualityPennantSway) {
+        b.mesh.rotation.z = Math.sin(this.elapsedTime * 2.2 + b.phase) * 0.08;
+      }
       if (b.startColor && b.colorLerpAge < 2.0) {
         b.colorLerpAge = Math.min(2.0, b.colorLerpAge + dt);
         const t = b.colorLerpAge / 2.0;

@@ -38,9 +38,11 @@ import {
   type TimeSpeed,
 } from '../game/timeSpeed';
 import { getNextPrayer } from '../game/prayer';
+import type { QualityMode, QualityTier } from '../game/qualityGovernor';
 import { STRINGS } from '../game/strings';
 import type { GameState } from '../game/types';
 import type { CloudSyncStatus } from '../net/worldTypes';
+import { FpsChip } from './perf';
 import { ResourceIcon } from './ResourceIcon';
 
 interface TopBarProps {
@@ -62,6 +64,13 @@ interface TopBarProps {
       last fetch / live local state — never triggers a fetch itself. */
   notificationsUnread?: number;
   onOpenNotifications?: () => void;
+  /** Header FPS chip (owner addition, 2026-12-06 11:37): the live FPS
+      from App's shared sampler + the quality override — the SAME mode
+      state and change handler the Settings «الأداء» control uses. */
+  fps?: number | null;
+  qualityMode?: QualityMode;
+  qualityTier?: QualityTier;
+  onQualityModeChange?: (mode: QualityMode) => void;
 }
 
 /**
@@ -100,10 +109,15 @@ export function TopBar({
   onOpenSettings,
   notificationsUnread = 0,
   onOpenNotifications,
+  fps,
+  qualityMode,
+  qualityTier,
+  onQualityModeChange,
 }: TopBarProps) {
   const [clockTipOpen, setClockTipOpen] = useState(false);
   const [speedMenuOpen, setSpeedMenuOpen] = useState(false);
   const [proStubOpen, setProStubOpen] = useState(false);
+  const [fpsMenuOpen, setFpsMenuOpen] = useState(false);
   const unreadFaxes = countUnreadFaxes(state.officeFaxes);
   const hasCriticalBrief = Boolean(
     state.advisorBriefing?.lines.some((l) => l.severity === 'critical')
@@ -236,6 +250,30 @@ export function TopBar({
           </span>
           <span className="text-xs font-bold tabular-nums-latin">—</span>
         </div>
+
+        {/* FPS chip (owner addition, 2026-12-06 11:37 — his explicit
+            exception to the 4-stats header rule): the live FPS number
+            from App's shared sampler; tapping opens the quality
+            choices wired to the governor's manual override — the same
+            handler + persisted mode as the Settings control. Panel
+            exclusivity: opening its menu closes the clock tip and the
+            speed menu, and opening either of those closes this menu. */}
+        {qualityMode && qualityTier !== undefined && onQualityModeChange && (
+          <FpsChip
+            fps={fps ?? null}
+            qualityMode={qualityMode}
+            effectiveTier={qualityTier}
+            onQualityModeChange={onQualityModeChange}
+            menuOpen={fpsMenuOpen}
+            onMenuToggle={() => {
+              setFpsMenuOpen((prev) => !prev);
+              setClockTipOpen(false);
+              setSpeedMenuOpen(false);
+              setProStubOpen(false);
+            }}
+            onMenuClose={() => setFpsMenuOpen(false)}
+          />
+        )}
       </div>
 
       <div className="flex-1" />
@@ -250,7 +288,10 @@ export function TopBar({
         <div className="relative shrink-0">
           <button
             type="button"
-            onClick={() => setClockTipOpen((prev) => !prev)}
+            onClick={() => {
+              setClockTipOpen((prev) => !prev);
+              setFpsMenuOpen(false);
+            }}
             onBlur={() => setClockTipOpen(false)}
             title={clockTooltipAr}
             aria-label={`${STRINGS.dayLabel(state.day)} — ${clockText} — ${clockTooltipAr}`}
@@ -329,7 +370,10 @@ export function TopBar({
         >
           <button
             type="button"
-            onClick={() => setSpeedMenuOpen((prev) => !prev)}
+            onClick={() => {
+              setSpeedMenuOpen((prev) => !prev);
+              setFpsMenuOpen(false);
+            }}
             aria-haspopup="listbox"
             aria-expanded={speedMenuOpen}
             aria-label={`سرعة الزمن: ${TIME_SPEED_NAME_AR[timeSpeed]}`}

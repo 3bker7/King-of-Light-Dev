@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Activity, Gauge } from 'lucide-react';
+import { Activity, ChevronDown, Gauge } from 'lucide-react';
+import { createFpsSampler } from '../game/fpsSampler';
+import {
+  QUALITY_MODE_NAMES_AR,
+  QUALITY_TIER_NAMES_AR,
+  type QualityMode,
+  type QualityTier,
+} from '../game/qualityGovernor';
 
 /**
  * Performance tools (owner, 2026-12-05) — FPS readout for ALL players.
@@ -22,32 +29,26 @@ import { Activity, Gauge } from 'lucide-react';
 
 export function useFpsSampler(active: boolean): number | null {
   const [fps, setFps] = useState<number | null>(null);
-  const stateRef = useRef({ frames: 0, windowStart: 0, raf: 0 });
+  const samplerRef = useRef<ReturnType<typeof createFpsSampler> | null>(null);
 
   useEffect(() => {
     if (!active) {
       setFps(null);
       return;
     }
-    const s = stateRef.current;
-    s.frames = 0;
-    s.windowStart = performance.now();
-    let stopped = false;
-    const tick = (now: number) => {
-      if (stopped) return;
-      s.frames += 1;
-      const elapsed = now - s.windowStart;
-      if (elapsed >= 1000) {
-        setFps(Math.round((s.frames * 1000) / elapsed));
-        s.frames = 0;
-        s.windowStart = now;
-      }
-      s.raf = requestAnimationFrame(tick);
-    };
-    s.raf = requestAnimationFrame(tick);
+    // One sampler, one number: the same createFpsSampler the quality
+    // governor runs on (500ms window there, 1000ms display window
+    // here), so the meter the player sees and the governor's input
+    // are the same cadence by construction.
+    const sampler = createFpsSampler({
+      windowMs: 1000,
+      onSample: (sample) => setFps(sample.fps),
+    });
+    samplerRef.current = sampler;
+    sampler.start();
     return () => {
-      stopped = true;
-      cancelAnimationFrame(s.raf);
+      sampler.stop();
+      samplerRef.current = null;
     };
   }, [active]);
 
@@ -64,15 +65,29 @@ export function fpsBandLabel(fps: number | null): string {
 /**
  * The «الأداء» section inside Settings — visible to every player.
  * FPS only (zero requests); sampling runs only while mounted.
+ * The quality control lives here next to the FPS readout, so the
+ * player sees the number and the control that governs it together.
+ * `fps` comes from App's shared sampler — the same number the
+ * governor acts on; when omitted the section samples for itself.
  */
 export function PerfSection({
   overlayEnabled,
   onToggleOverlay,
+  fps: fpsProp,
+  qualityMode,
+  onQualityModeChange,
+  effectiveTier,
 }: {
   overlayEnabled: boolean;
   onToggleOverlay: () => void;
+  fps?: number | null;
+  qualityMode?: QualityMode;
+  onQualityModeChange?: (mode: QualityMode) => void;
+  effectiveTier?: QualityTier;
 }) {
-  const fps = useFpsSampler(true);
+  const ownFps = useFpsSampler(fpsProp === undefined);
+  const fps = fpsProp !== undefined ? fpsProp : ownFps;
+  const modes: QualityMode[] = ['auto', 'high', 'medium', 'low'];
 
   return (
     <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2.5">
@@ -90,6 +105,38 @@ export function PerfSection({
           {fps === null ? '…' : fps} · {fpsBandLabel(fps)}
         </span>
       </div>
+
+      {qualityMode && onQualityModeChange && effectiveTier !== undefined && (
+        <div className="pt-1 border-t border-[#E3D3AC] space-y-1.5">
+          <div className="flex items-center justify-between text-[11px] font-bold text-[#2B2118]">
+            <span>جودة الرسوم</span>
+            <span>
+              {QUALITY_TIER_NAMES_AR[effectiveTier]}
+              {qualityMode === 'auto' ? ' (تلقائي)' : ' (يدوي)'}
+            </span>
+          </div>
+          <div className="flex rounded-xl overflow-hidden border border-[#E3D3AC]">
+            {modes.map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => onQualityModeChange(mode)}
+                className={`flex-1 py-1.5 text-[11px] font-extrabold transition-colors ${
+                  qualityMode === mode
+                    ? 'bg-[#14524A] text-white'
+                    : 'bg-[#EFE2C2] text-[#5D4C34] hover:bg-[#E4D1A5]'
+                }`}
+              >
+                {QUALITY_MODE_NAMES_AR[mode]}
+              </button>
+            ))}
+          </div>
+          <p className="text-[10px] leading-relaxed font-bold text-[#8A7759]">
+            تلقائي: تخفّف اللعبة الزخارف والظلال وحدها إذا بطأ الهاتف،
+            وتعيدها إذا تحسّن الأداء. اللعب والاقتصاد لا يتأثران أبدًا.
+          </p>
+        </div>
+      )}
 
       <div className="flex items-center justify-between pt-1 border-t border-[#E3D3AC]">
         <span className="text-[11px] font-bold text-[#2B2118]">
@@ -112,13 +159,116 @@ export function PerfSection({
 }
 
 /**
+ * The header FPS chip (owner addition, 2026-12-06 11:37 — his own
+ * explicit exception to the 4-stats header rule). A small square chip
+ * in the header showing the LIVE FPS number from App's shared sampler
+ * (the same rAF sampler the governor reads, by construction). The
+ * number updates on the sampler's cadence (~1 sample/sec at the
+ * display window — never per frame) and measuring it is purely local:
+ * ZERO network / Firestore cost.
+ *
+ * Tapping the chip opens the quality choices (تلقائي / عالي / متوسط /
+ * منخفض) wired to the SAME override the Settings «الأداء» control
+ * sets — App's one `handleQualityModeChange`, persisted as
+ * `noor:quality-mode` — so the two controls can never disagree (one
+ * source of truth: App's `qualityMode` state). Menu open state is
+ * controlled by TopBar so the panel-exclusivity law holds: opening
+ * this menu closes the header's other menus and vice versa.
+ */
+export function FpsChip({
+  fps,
+  qualityMode,
+  effectiveTier,
+  onQualityModeChange,
+  menuOpen,
+  onMenuToggle,
+  onMenuClose,
+}: {
+  fps: number | null;
+  qualityMode: QualityMode;
+  effectiveTier: QualityTier;
+  onQualityModeChange: (mode: QualityMode) => void;
+  menuOpen: boolean;
+  onMenuToggle: () => void;
+  onMenuClose: () => void;
+}) {
+  const modes: QualityMode[] = ['auto', 'high', 'medium', 'low'];
+  return (
+    <div
+      className="relative shrink-0"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) {
+          onMenuClose();
+        }
+      }}
+    >
+      <button
+        type="button"
+        onClick={onMenuToggle}
+        aria-haspopup="listbox"
+        aria-expanded={menuOpen}
+        aria-label={`معدل الإطارات: ${fps === null ? 'جارٍ القياس' : fps} — جودة الرسوم: ${QUALITY_MODE_NAMES_AR[qualityMode]}`}
+        title="معدل الإطارات (FPS) — اضغط لاختيار جودة الرسوم"
+        className="flex items-center justify-center gap-1 min-w-8 h-8 px-1.5 rounded-lg bg-[#0E3A34]/65 hover:bg-[#0B2E29] border border-[#2C7268]/70 text-[#FBF3DF] transition-colors"
+      >
+        <Gauge className="w-3.5 h-3.5 text-[#A7D8CE]" aria-hidden="true" />
+        <span className="text-xs font-extrabold tabular-nums-latin">
+          {fps === null ? '…' : fps}
+        </span>
+        <ChevronDown
+          className={`w-3 h-3 text-[#A7D8CE] transition-transform ${menuOpen ? 'rotate-180' : ''}`}
+          aria-hidden="true"
+        />
+      </button>
+      {menuOpen && (
+        <div
+          role="listbox"
+          aria-label="جودة الرسوم"
+          className="absolute left-1/2 -translate-x-1/2 top-full mt-1.5 z-40 min-w-[148px] flex flex-col gap-0.5 p-1 rounded-xl bg-[#0E3A34] border border-[#2C7268] shadow-xl"
+        >
+          <div className="px-2 pt-1 pb-0.5 text-[10px] font-bold text-[#A7D8CE] whitespace-nowrap">
+            جودة الرسوم — الآن: {QUALITY_TIER_NAMES_AR[effectiveTier]}
+            {qualityMode === 'auto' ? ' (تلقائي)' : ' (يدوي)'}
+          </div>
+          {modes.map((mode) => {
+            const isActive = qualityMode === mode;
+            return (
+              <button
+                key={mode}
+                type="button"
+                role="option"
+                aria-selected={isActive}
+                onClick={() => {
+                  onQualityModeChange(mode);
+                  onMenuClose();
+                }}
+                className={`flex items-center gap-2 px-2 py-1.5 rounded-lg text-[11px] font-extrabold whitespace-nowrap transition-colors ${
+                  isActive
+                    ? 'bg-[#C9962E] text-[#2B2118]'
+                    : 'text-[#A7D8CE] hover:bg-[#0B2E29] hover:text-[#FBF3DF]'
+                }`}
+              >
+                {QUALITY_MODE_NAMES_AR[mode]}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
  * The optional in-play overlay chip (player-chosen, default OFF; NOT
  * part of the header). FPS only, sampled locally while ON. Sits in
  * the bottom-right corner — clear of the header, the canvas chips,
  * the floating toolbar lane and the bottom dock.
+ * `fps` comes from App's shared sampler when provided; otherwise the
+ * chip samples for itself.
  */
-export function PerfOverlayChip() {
-  const fps = useFpsSampler(true);
+export function PerfOverlayChip({ fps: fpsProp }: { fps?: number | null }) {
+  const ownFps = useFpsSampler(fpsProp === undefined);
+  const fps = fpsProp !== undefined ? fpsProp : ownFps;
 
   return (
     <div className="fixed right-2 bottom-[70px] sm:bottom-3 z-30 px-2 py-1 rounded-lg bg-black/55 text-white text-[10px] font-bold flex items-center gap-1.5 pointer-events-none">

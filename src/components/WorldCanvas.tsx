@@ -8,6 +8,7 @@ import {
   useState,
 } from 'react';
 import { STRINGS } from '../game/strings';
+import type { QualityTier } from '../game/qualityGovernor';
 import type { VisualSelection } from '../game/themePackages';
 import type {
   ActivePrayerSession,
@@ -73,6 +74,10 @@ interface WorldCanvasProps {
   warehouse?: Warehouse;
   eternalRecord?: DeceasedRecord[];
   resetSignal: number;
+  /** Dynamic quality scaling (owner ruling 2026-12-05 23:09): the
+   * effective rendering tier decided by the governor in App. The
+   * engine applies it; this component only forwards it. */
+  qualityTier?: QualityTier;
   onCubeClick: (cubeId: number) => void;
   onCitizenClick: (agentId: number) => void;
   onPrayerCitizenCompleted?: (sessionId: number, citizenId: number) => void;
@@ -116,6 +121,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
       warehouse,
       eternalRecord,
       resetSignal,
+      qualityTier = 0,
       onCubeClick,
       onCitizenClick,
       onPrayerCitizenCompleted,
@@ -221,6 +227,12 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
         }
       };
     }, []);
+
+    // Dynamic quality scaling: forward the governor's tier to the
+    // engine. Rendering flags only — the engine never touches logic.
+    useEffect(() => {
+      engineRef.current?.applyQualityTier(qualityTier);
+    }, [qualityTier]);
 
     // Push game state changes into the Three.js scene without re-mounting
     useEffect(() => {
