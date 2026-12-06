@@ -101,3 +101,29 @@ respected is not raided.
   cause outlives them.
 - A raid's ground now goes to the great houses instead of vanishing, but raids are so rare in this kingdom that the
   difference cannot be measured yet.
+
+## What the levers are actually worth
+
+I priced the levers one at a time on a real kingdom, everything else held still. These are the numbers a designer needs,
+because they show which lever moves what.
+
+Tax is a weapon aimed at the powerful, not at the people. Going from a tax of 0.06 to 0.20 costs the crown's standing
+0.014 and the powerful's loyalty 0.289 - twenty times more on them than on the crown. And it is not a smooth slope: from
+0.06 to 0.10 costs them 0.027, and from 0.10 to 0.15 costs them 0.142. The knee is between those two.
+
+War barely touches the politics. A heavy war moves the crown's standing by 0.011 and the powerful's loyalty by 0.001.
+Whatever a war does to this kingdom, it does it through men and the treasury.
+
+Playing favourites is the cheap way to break the magnates: at full favouritism they lose 0.248 loyalty, close to a 0.20
+tax, while the crown's standing only pays 0.030.
+
+## What the kingdom's memory is worth
+
+Less than it sounds. One full riot, this year, costs the crown 0.06 of standing and the powerful 0.033 of loyalty. Half
+a riot costs 0.030. It fades exactly as it should: half a riot is worth 0.0165 of standing ten years later, 0.0044 after
+thirty, 0.0003 after sixty.
+
+And there is a ceiling: however many riots a kingdom has lived through, the remembered unrest is counted as at most one
+riot's worth before it is applied. So the past can never cost the crown more than 0.06 of standing. That is a choice in
+the code, and it is the reason the record never dominates these kingdoms. Whether it should be that way is a question
+for the design, not something to change quietly.
