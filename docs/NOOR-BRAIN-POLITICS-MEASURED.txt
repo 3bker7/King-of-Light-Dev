@@ -347,3 +347,15 @@ answer that reaches the cause:
           takes too much of what they earn [cost: less in the treasury every year that follows, and the king's own
           greed still multiplies whatever rate the crown sets]
 That is six options in a challenge year: three for the people, three for the powerful.
+
+FOUR SEEDS, 300 YEARS EACH, CURRENT MODEL, FIXED WORLD
+  seed 20261205: people 18,299  standing 0.497-0.754  challenges 0  channels riot 45, none 42, flight 11, voice 49, quiet 3
+  seed 7:        people 28,776  standing 0.440-0.669  challenges 0  channels riot 54, flight 34, none 28, quiet 16, voice 18
+  seed 11:       people 18,569  standing 0.450-0.706  challenges 0  channels riot 48, flight 19, none 27, quiet 2, voice 54
+  seed 4242:     people 30,347  standing 0.472-0.677  challenges 0  channels riot 81, flight 28, none 18, quiet 8, voice 15
+What holds across seeds: every one of the four channels appears in every seed, standing stays inside 0.44-0.75 in a
+normally governed kingdom, and no challenge fires under the model's own rulers (the hardest of them taxes about ten
+per cent, under the twelve per cent where the powerful start to grumble).
+What varies: the mix. One seed spends 54 years with the townsmen speaking, another 18; riots run from 45 to 81 years
+in three centuries; the kingdom's size at year 300 ranges from 18,299 to 30,347. That is the model being a model:
+the same rules, different histories.
