@@ -2,10 +2,15 @@ import {
   BASE_BUY_PRICES,
   FOOD_PER_PERSON_PER_DAY,
   MONTH_DAYS,
+  THEMES,
   TRADED_RESOURCES,
 } from './constants';
 import { computePeoplesBankNetWorth, getBankCubeAskPrice } from './bank';
 import { computeWaterDaysOfSupply } from './people';
+import { computeNeedsAndSatisfaction } from './people';
+import { computeStaffing, makeSlotKey } from './production';
+import { getChainBuildingStatus, isChainTheme, slotTheme } from './chains';
+import { computeTaxMoodDelta } from './taxPolicy';
 import {
   computeClassDistribution,
   computeUpkeepDue,
@@ -27,22 +32,27 @@ import {
   istisnaOutstanding,
   istisnaTierCap,
 } from './construction';
-import { buildThemeRemedy } from './remedies';
+import { buildThemeRemedy, remedyLabelForAction } from './remedies';
 import { STRINGS } from './strings';
 import type {
   AdvisorAction,
   AdvisorBriefing,
+  AdvisorDaySnapshot,
   BankLoan,
-  ConstructionIstisna,
   BourseHistoryMap,
   BriefLine,
   BriefSeverity,
+  ChainState,
   Citizen,
+  ConstructionIstisna,
   Cube,
+  DailyBriefing,
   FaxAdvice,
   GameState,
   LastMonthStats,
   LedgerEntry,
+  LedgerKind,
+  MarketStoryEntry,
   OfficeFax,
   OfficeFaxStatus,
   PeoplesBank,
@@ -50,6 +60,7 @@ import type {
   Province,
   ProvinceEvent,
   SalarySystemMode,
+  TaxPolicy,
   ThemeId,
   TradedResourceKey,
   Warehouse,
@@ -1148,5 +1159,922 @@ export function computeMonthLedgerSummary(ledger: LedgerEntry[], day: number): {
     monthIn,
     monthOut,
     monthNet: monthIn - monthOut,
+  };
+}
+
+// =====================================================================
+// DAILY SECRETARY (owner ruling 2026-12-06 15:25): the Advisor as a
+// daily secretary — every game day it briefs the king on (a) what
+// happened since yesterday, (b) what he doesn't know / is missing,
+// (c) guidance. TRUTH LAW: every line is derived from real game
+// state — the day's ledger, the market story, the rollover's own
+// counts, a start-of-day snapshot diff, and live-state checks. No
+// line is ever invented: a day with no sourced event reports none.
+//
+// The briefing is a pure observer like the monthly one: it reads the
+// finished day and writes nothing back into the simulation except its
+// own list + the next snapshot. The monthly processor is untouched
+// (its briefing and every other duty stay exactly as they are).
+// =====================================================================
+
+/** Player-owned occupied building slots per theme (themeId + secondThemeId). */
+export function countBuiltThemes(
+  cubes: Cube[]
+): Partial<Record<ThemeId, number>> {
+  const out: Partial<Record<ThemeId, number>> = {};
+  for (const cube of cubes) {
+    if (cube.owner !== 'player') continue;
+    for (const themeId of [cube.themeId, cube.secondThemeId]) {
+      if (!themeId) continue;
+      out[themeId] = (out[themeId] ?? 0) + 1;
+    }
+  }
+  return out;
+}
+
+/** The start-of-day baseline the next rollover diffs against. */
+export function takeAdvisorDaySnapshot(
+  day: number,
+  gold: number,
+  population: number,
+  cubes: Cube[]
+): AdvisorDaySnapshot {
+  return {
+    day,
+    gold: Math.max(0, Math.floor(gold)),
+    population: Math.max(0, Math.floor(population)),
+    built: countBuiltThemes(cubes),
+  };
+}
+
+/** The day-of-month a daily-wage ledger label names («رواتب يومية — يوم X من الشهر»). */
+export function parseDailyWageDayOfMonth(labelAr: string): number | null {
+  const m = /^رواتب يومية — يوم (\d+) من الشهر$/.exec(labelAr);
+  if (!m) return null;
+  const n = Math.trunc(Number(m[1]));
+  return n >= 1 && n <= MONTH_DAYS ? n : null;
+}
+
+/**
+ * The ledger entries that belong to one game day — the attribution
+ * rule, stated once so the live briefing and the missed-day
+ * derivation agree. Grounded in how the engine actually stamps wages
+ * (wageSettlement.ts + gameState.ts rollover + monthlyProcessor.ts):
+ * - ordinary entries: the engine's own day stamp (entry.day === day);
+ * - payroll, LIVE daily rollover: the settlement is written at the
+ *   rollover INTO the new day and names that new day's day-of-month
+ *   (stamped 6, naming 6) — it settles the day that just ended, so it
+ *   belongs to day stamp − 1. The live briefing reports this same
+ *   settlement from the rollover results, so the two must agree;
+ * - payroll, COMPRESSED monthly replay (offline): the monthly
+ *   processor replays a whole month's wages in one batch, every entry
+ *   stamped the boundary day (31/61/91…), each naming its own
+ *   day-of-month — an entry naming 5 stamped 31 belongs to absolute
+ *   day 5 (stamp − 30 + named − 1). The batch is detected by its
+ *   siblings (see below); a lone boundary-stamped entry naming day 1
+ *   is the live rollover into the new month, not a replay;
+ * - payroll, UNNAMED (the palace valve transfer): no day of its own —
+ *   it belongs to its stamp day.
+ * Entries the ledger has already trimmed (cap 80) are simply absent —
+ * the briefing reports what survives, never reconstructs it.
+ */
+export function ledgerEntriesForDay(
+  ledger: LedgerEntry[],
+  day: number
+): LedgerEntry[] {
+  // Which stamps hold a COMPRESSED monthly replay? The monthly
+  // processor (offline) replays a whole month's wages in one batch:
+  // every entry stamped the boundary day (31/61/91…), each naming its
+  // own day-of-month. A batch is detected by its siblings — an entry
+  // stamped a boundary day that names a day OTHER than the boundary's
+  // own day-of-month can only be a replay entry, and it proves the
+  // whole stamp is a batch (including the sibling that names day 1).
+  // A lone entry stamped a boundary day naming day 1 is NOT a batch:
+  // it is the live rollover into the new month, settling the day that
+  // just ended (see below).
+  const batchStamps = new Set<number>();
+  for (const e of ledger) {
+    if (e.kind !== 'payroll') continue;
+    const named = parseDailyWageDayOfMonth(e.labelAr);
+    if (named === null) continue;
+    const stampDom = ((e.day - 1) % MONTH_DAYS) + 1;
+    if (e.day > 1 && (e.day - 1) % MONTH_DAYS === 0 && named !== stampDom) {
+      batchStamps.add(e.day);
+    }
+  }
+  const out: LedgerEntry[] = [];
+  for (const e of ledger) {
+    if (e.kind === 'payroll') {
+      const named = parseDailyWageDayOfMonth(e.labelAr);
+      if (named === null) {
+        // Unnamed payroll (e.g. the palace valve) carries no day of
+        // its own — it belongs to the day it was stamped on.
+        if (e.day === day) out.push(e);
+        continue;
+      }
+      if (batchStamps.has(e.day)) {
+        // Compressed replay: the entry names its own day in the month
+        // that just ended (stamp 31 naming 5 → absolute day 5;
+        // stamp 61 naming 5 → absolute day 35).
+        if (e.day - MONTH_DAYS + named - 1 === day) out.push(e);
+        continue;
+      }
+      // Live daily rollover: the settlement is written at the rollover
+      // INTO e.day and names e.day's own day-of-month — it settles
+      // the day that just ended (stamp 6 naming 6 → day 5; the live
+      // briefing for day 5 reports this same settlement from the
+      // rollover results, so the derived briefing must agree).
+      if (e.day === day + 1) out.push(e);
+      continue;
+    }
+    if (e.day === day) out.push(e);
+  }
+  return out;
+}
+
+/** Arabic labels for the ledger kinds (the briefing groups flows by their real label). */
+const LEDGER_KIND_LABELS: Record<LedgerKind, string> = {
+  land: 'شراء أراضٍ',
+  build: 'بناء',
+  trade: 'تجارة البورصة',
+  shop: 'مبيعات المحلات',
+  objective: 'مكافآت الأهداف',
+  payroll: 'رواتب',
+  private_purchase: 'شراء خاص',
+  private_sale: 'بيع خاص',
+  private_wage: 'أجور خاصة',
+  materials: 'مواد بناء',
+  gift: 'هبات',
+  fine: 'غرامات',
+};
+
+function ledgerKindAction(kind: LedgerKind): AdvisorAction {
+  return kind === 'trade' ? { type: 'open_bourse' } : { type: 'none' };
+}
+
+const DAILY_BRIEFING_CAP = 7;
+
+export function countUnreadDailyBriefings(
+  briefings: DailyBriefing[] | null | undefined
+): number {
+  if (!briefings) return 0;
+  let n = 0;
+  for (const b of briefings) if (!b.read) n += 1;
+  return n;
+}
+
+export interface DailyBriefingInput {
+  /** The day just ended (state.day at the rollover tick). */
+  day: number;
+  /** Start-of-day baseline; null on pre-secretary saves / the first day. */
+  snapshot: AdvisorDaySnapshot | null;
+  cubes: Cube[];
+  citizens: Citizen[];
+  warehouse: Warehouse;
+  prices: PriceMap;
+  gold: number;
+  population: number;
+  satisfaction: number;
+  hungerFlag: boolean;
+  taxPolicy: TaxPolicy;
+  citizenWealth: number;
+  ledger: LedgerEntry[];
+  marketStory: MarketStoryEntry[];
+  /** The rollover's own population counts (reconcileCitizens). */
+  births: number;
+  arrivals: number;
+  emigrated: number;
+  villagesJoined: Array<{ id: number; name: string }>;
+  /** Daily-system wages settled for this day (whole gold; 0 when monthly). */
+  wagePaidGold: number;
+  wageDueGold: number;
+  wageWorkers: number;
+  /** Month-boundary payroll total (whole gold; 0 on ordinary days). */
+  monthPayrollPaid: number;
+  monthPayrollWorkers: number;
+  arrears: number;
+  bankLoans: BankLoan[];
+  inflationIndex: number;
+  pendingArrivals: number;
+  totalMonths: number;
+  chains: ChainState;
+  peoplesBank: PeoplesBank;
+  palaceGold: number;
+  lastMonthStats: LastMonthStats;
+  salaryMode?: SalarySystemMode;
+  minimumWageGold?: number;
+  wagePressure?: Partial<Record<ThemeId, number>>;
+  constructionIstisna?: ConstructionIstisna;
+}
+
+const FOOD_SOURCE_THEMES: ThemeId[] = [
+  'farm',
+  'wheat_farm',
+  'sea',
+  'orchard',
+  'pasture',
+];
+
+function hasFoodSource(cubes: Cube[]): boolean {
+  return cubes.some(
+    (c) =>
+      c.owner === 'player' &&
+      ((c.themeId !== null && FOOD_SOURCE_THEMES.includes(c.themeId)) ||
+        (c.secondThemeId !== null &&
+          FOOD_SOURCE_THEMES.includes(c.secondThemeId)))
+  );
+}
+
+function foodDaysLeft(warehouse: Warehouse, population: number): number {
+  const w = warehouse;
+  const foodTotal =
+    (w.fish ?? 0) +
+    (w.crops ?? 0) +
+    (w.wheat ?? 0) +
+    (w.fruit ?? 0) +
+    (w.lamb ?? 0) +
+    (w.beef ?? 0) +
+    (w.bread ?? 0) +
+    (w.flour ?? 0);
+  return Math.floor(
+    foodTotal / Math.max(1, population * FOOD_PER_PERSON_PER_DAY)
+  );
+}
+
+function themeName(themeId: ThemeId): string {
+  return STRINGS.themes[themeId]?.name ?? themeId;
+}
+
+function signed(n: number): string {
+  return n > 0 ? `+${n}` : `${n}`;
+}
+
+/**
+ * Pure, deterministic daily briefing for the day just ended. Every
+ * section is built from the inputs only — no Date.now, no randomness,
+ * no stored prose. Sections are severity-sorted (critical first).
+ */
+export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
+  const events: BriefLine[] = [];
+  const missing: BriefLine[] = [];
+  const guidance: BriefLine[] = [];
+  const day = Math.max(1, Math.trunc(input.day));
+
+  // ---- (a) What happened since yesterday -------------------------
+  const snap = input.snapshot;
+  // Snapshot diff: completions / demolitions of the king's own
+  // buildings. The baseline counts ONLY when it is this day's own
+  // start (snap.day === day) — after an offline jump the stored
+  // baseline is stale and the diff lines are skipped, never
+  // attributed to the wrong day. A joined village becomes a house by
+  // the engine, so its house is subtracted from the diff (it is
+  // reported by name below).
+  if (snap && snap.day === day) {
+    const nowBuilt = countBuiltThemes(input.cubes);
+    const themes = new Set<ThemeId>([
+      ...Object.keys(snap.built),
+      ...Object.keys(nowBuilt),
+    ] as ThemeId[]);
+    const joinedHouses = input.villagesJoined.length;
+    for (const themeId of themes) {
+      let delta = (nowBuilt[themeId] ?? 0) - (snap.built[themeId] ?? 0);
+      // A joined village becomes a house by the engine: subtract its
+      // houses from a POSITIVE house delta only, so the join is not
+      // also reported as a build. A demolition (negative delta) is
+      // never clamped — it is a real loss and must be reported.
+      if (themeId === 'house' && delta > 0) {
+        delta = Math.max(0, delta - joinedHouses);
+      }
+      if (delta > 0) {
+        events.push({
+          severity: 'positive',
+          textAr:
+            delta === 1
+              ? `أضفت ${themeName(themeId)} إلى المملكة`
+              : `أضفت ${themeName(themeId)} إلى المملكة ×${delta}`,
+          action: { type: 'none' },
+        });
+      } else if (delta < 0) {
+        events.push({
+          severity: 'medium',
+          textAr:
+            delta === -1
+              ? `أُزيل ${themeName(themeId)} من المملكة`
+              : `أُزيل ${themeName(themeId)} من المملكة ×${-delta}`,
+          action: { type: 'none' },
+        });
+      }
+    }
+    const goldDelta = Math.floor(input.gold) - snap.gold;
+    if (goldDelta !== 0) {
+      events.push({
+        severity: 'info',
+        textAr: `الخزينة: ${Math.floor(input.gold)} ذهب (${signed(goldDelta)} عن أمس)`,
+        action: { type: 'none' },
+      });
+    }
+    const popDelta = Math.floor(input.population) - snap.population;
+    if (popDelta !== 0) {
+      events.push({
+        severity: 'info',
+        textAr: `السكان: ${Math.floor(input.population)} (${signed(popDelta)} عن أمس)`,
+        action: { type: 'none' },
+      });
+    }
+  }
+
+  // Rollover population counts (the reconcile's own numbers).
+  if (input.births > 0) {
+    events.push({
+      severity: 'positive',
+      textAr:
+        input.births === 1 ? 'وُلد طفل جديد في المملكة' : `وُلد ${input.births} أطفال جدد في المملكة`,
+      action: { type: 'none' },
+    });
+  }
+  if (input.arrivals > 0) {
+    events.push({
+      severity: 'positive',
+      textAr:
+        input.arrivals === 1
+          ? 'وصل قادم جديد وانضم إلى المملكة'
+          : `وصل ${input.arrivals} قادمين جدد وانضموا إلى المملكة`,
+      action: { type: 'none' },
+    });
+  }
+  if (input.emigrated > 0) {
+    events.push({
+      severity: 'high',
+      textAr:
+        input.emigrated === 1
+          ? 'غادر مواطن واحد المملكة'
+          : `غادر ${input.emigrated} مواطنين المملكة`,
+      action: { type: 'open_kingdom' },
+    });
+  }
+  for (const jv of input.villagesJoined) {
+    events.push({
+      severity: 'positive',
+      textAr: `انضمت قرية ${jv.name} إلى مملكتك`,
+      action: { type: 'none' },
+    });
+  }
+
+  // Wages settled for this day (the settlement's own figures).
+  if (input.wageWorkers > 0) {
+    const unpaid = Math.max(0, input.wageDueGold - input.wagePaidGold);
+    events.push({
+      severity: unpaid > 0 ? 'high' : 'info',
+      textAr:
+        unpaid > 0
+          ? `رواتب اليوم: دُفع ${input.wagePaidGold} ذهب لـ${input.wageWorkers} عاملاً — وبقي ${unpaid} ذهب متأخرات جديدة`
+          : `رواتب اليوم: دُفع ${input.wagePaidGold} ذهب لـ${input.wageWorkers} عاملاً`,
+      action: { type: 'none' },
+    });
+  } else if (input.monthPayrollWorkers > 0) {
+    events.push({
+      severity: 'info',
+      textAr: `رواتب الشهر: دُفع ${input.monthPayrollPaid} ذهب لـ${input.monthPayrollWorkers} عاملاً`,
+      action: { type: 'none' },
+    });
+  }
+
+  // Ledger flows recorded for this day (payroll excluded — wages are
+  // reported from the settlement above, never double-counted).
+  {
+    const dayEntries = ledgerEntriesForDay(input.ledger, day).filter(
+      (e) => e.kind !== 'payroll'
+    );
+    const byLabel = new Map<string, { kind: LedgerKind; total: number; count: number }>();
+    for (const e of dayEntries) {
+      const key = e.labelAr;
+      const slot = byLabel.get(key) ?? {
+        kind: e.kind,
+        total: 0,
+        count: 0,
+      };
+      slot.total += e.amount;
+      slot.count += 1;
+      byLabel.set(key, slot);
+    }
+    const groups = [...byLabel.entries()].sort(
+      (a, b) =>
+        Math.abs(b[1].total) - Math.abs(a[1].total) ||
+        (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)
+    );
+    for (const [label, g] of groups.slice(0, 3)) {
+      events.push({
+        severity: 'info',
+        textAr:
+          g.count === 1
+            ? `${label}: ${signed(g.total)} ذهب`
+            : `${label}: ${signed(g.total)} ذهب (${g.count} حركات)`,
+        action: ledgerKindAction(g.kind),
+      });
+    }
+    if (groups.length > 3) {
+      const rest = groups.slice(3);
+      const restTotal = rest.reduce((s, [, g]) => s + g.total, 0);
+      const restCount = rest.reduce((s, [, g]) => s + g.count, 0);
+      events.push({
+        severity: 'info',
+        textAr: `حركات أخرى: ${signed(restTotal)} ذهب (${restCount} حركات)`,
+        action: { type: 'none' },
+      });
+    }
+  }
+
+  // Price moves + scarcity: this rollover's own market-story entries
+  // (stamped with the new day — they are the close of the day just
+  // ended), quoted verbatim with their real numbers.
+  {
+    const moves = input.marketStory.filter(
+      (e) =>
+        e.day === day + 1 && (e.kind === 'price_move' || e.kind === 'scarcity')
+    );
+    for (const e of moves.slice(0, 2)) {
+      events.push({
+        severity: e.kind === 'scarcity' ? 'medium' : 'info',
+        textAr: `${e.textAr} — راجع البورصة`,
+        action: { type: 'open_bourse' },
+      });
+    }
+  }
+
+  // ---- (b) What he doesn't know / is missing (live state) --------
+  const housingQueue = getHousingQueue(input.citizens, input.totalMonths);
+  if (housingQueue.length >= 1) {
+    const oldestWaiting = housingQueue.reduce(
+      (m, q) => Math.max(m, q.waitingMonths),
+      0
+    );
+    missing.push({
+      severity: housingQueue.length >= 5 ? 'high' : 'medium',
+      textAr:
+        oldestWaiting > 0
+          ? `طابور الإسكان: ${housingQueue.length} أسرة تنتظر بيتاً — أقدم انتظار ${oldestWaiting} شهر — ابنِ بيتاً لكل أسرة`
+          : `طابور الإسكان: ${housingQueue.length} أسرة تنتظر بيتاً — ابنِ بيتاً لكل أسرة`,
+      action: { type: 'arm_theme', themeId: 'house' },
+    });
+  }
+
+  // Idle / blocked workplaces: chain buildings read the same status
+  // the tick gate and the panels read (getChainBuildingStatus);
+  // ordinary workplaces read the shared staffing truth
+  // (computeStaffing). At most 3 named, then an overflow line.
+  {
+    const staffing = computeStaffing(
+      input.cubes,
+      input.population,
+      input.citizens
+    );
+    const idle: BriefLine[] = [];
+    for (const cube of input.cubes) {
+      if (cube.owner !== 'player') continue;
+      for (const slot of [0, 1] as const) {
+        const themeId = slotTheme(cube, slot);
+        if (!themeId) continue;
+        // NOTE: isChainTheme is declared as `themeId is ThemeId`, so
+        // its else-branch narrows themeId to never — keep a plain
+        // ThemeId alias for the non-chain branch below.
+        const tid: ThemeId = themeId;
+        if (isChainTheme(themeId)) {
+          const status = getChainBuildingStatus(
+            input.cubes,
+            input.chains,
+            input.warehouse,
+            cube.id,
+            slot,
+            staffing.staffedSlots,
+            input.prices
+          );
+          if (!status || status.state === 'working') continue;
+          const blocker = status.blockerAr ?? status.conditionsAr.join('، ');
+          const remedy = status.remedies[0];
+          idle.push({
+            severity:
+              THEMES[themeId]?.category === 'food' ? 'high' : 'medium',
+            // The line IS the engine's own blocker sentence (it names
+            // the building and the cause); the remedy is the sentence's
+            // own link, or a focus on the building when it names none.
+            textAr: blocker,
+            action: remedy
+              ? remedy.action
+              : { type: 'focus_cube', cubeId: cube.id },
+          });
+        } else {
+          const workers = THEMES[tid]?.workers ?? 0;
+          if (workers <= 0) continue;
+          if (staffing.staffedSlots.has(makeSlotKey(cube.id, slot))) continue;
+          const name = themeName(tid);
+          idle.push({
+            severity:
+              THEMES[tid]?.category === 'food' ? 'high' : 'medium',
+            textAr: `${name} بلا عمال — لا أحد يعمل فيها اليوم`,
+            action: { type: 'focus_cube', cubeId: cube.id },
+          });
+        }
+      }
+    }
+    for (const line of idle.slice(0, 3)) missing.push(line);
+    if (idle.length > 3) {
+      missing.push({
+        severity: 'medium',
+        textAr: `و ${idle.length - 3} أماكن عمل أخرى متوقفة — راجع خريطة المملكة`,
+        action: { type: 'open_kingdom' },
+      });
+    }
+  }
+
+  // Food & water — the founding lessons, day-true from the warehouse.
+  const foodSource = hasFoodSource(input.cubes);
+  const daysLeft = foodDaysLeft(input.warehouse, input.population);
+  if (!foodSource) {
+    missing.push({
+      severity: daysLeft <= 3 ? 'critical' : 'high',
+      textAr:
+        daysLeft <= 3
+          ? `لا مصدر طعام بعد — المخزون يكفي ${daysLeft} أيام فقط — ابنِ مزرعة أو بحراً`
+          : `لا مصدر طعام بعد — المخزون يكفي ${daysLeft} أيام — ابنِ مزرعة أو بحراً`,
+      action: { type: 'arm_theme', themeId: 'farm' },
+    });
+  } else if (daysLeft <= 3) {
+    missing.push({
+      severity: 'high',
+      textAr: `مخزون الطعام يكفي ${daysLeft} أيام فقط — ابنِ مزرعة قبل أن ينفد`,
+      action: { type: 'arm_theme', themeId: 'farm' },
+    });
+  }
+  const hasWell = input.cubes.some(
+    (c) =>
+      c.owner === 'player' &&
+      (c.themeId === 'well' || c.secondThemeId === 'well')
+  );
+  if (!hasWell) {
+    const waterDays = computeWaterDaysOfSupply(
+      input.warehouse,
+      input.cubes,
+      input.population
+    );
+    if (waterDays < 5) {
+      missing.push({
+        severity: waterDays < 2 ? 'critical' : 'high',
+        textAr:
+          waterDays < 1
+            ? 'الماء يكفي أقل من يوم! ابنِ بئراً الآن حتى لا يعطش الشعب'
+            : `الماء يكفي ${Math.floor(waterDays)} أيام فقط — ابنِ بئراً قبل أن يعطش الشعب`,
+        action: { type: 'arm_theme', themeId: 'well' },
+      });
+    }
+  }
+
+  if (input.pendingArrivals > 0) {
+    missing.push({
+      severity: 'medium',
+      textAr: `مخيم الوصول ممتلئ — ${input.pendingArrivals} قادم ينتظر بيتاً — ابنِ بيتاً لكل أسرة`,
+      action: { type: 'arm_theme', themeId: 'house' },
+    });
+  }
+
+  const cvs = getActiveCVs(input.citizens, input.totalMonths);
+  if (cvs.length > 0) {
+    missing.push({
+      severity: 'medium',
+      textAr: `${cvs.length} سيرة ذاتية تنتظر عملاً — راجع مكتب العمل`,
+      action: { type: 'open_office', tab: 'labor' },
+    });
+  }
+
+  if (input.hungerFlag) {
+    missing.push({
+      severity: 'critical',
+      textAr: 'الشعب جائع اليوم — المخزون لم يكفِ الجميع — ابنِ مزرعة',
+      action: { type: 'arm_theme', themeId: 'farm' },
+    });
+  }
+
+  // Needs scores (current-state, computed here from the finished day
+  // so the briefing never reads yesterday's scores).
+  {
+    const mood = computeTaxMoodDelta(
+      input.taxPolicy,
+      input.citizenWealth,
+      input.population
+    );
+    const needs = computeNeedsAndSatisfaction(
+      input.cubes,
+      input.warehouse,
+      input.population,
+      input.hungerFlag,
+      mood,
+      input.citizens,
+      input.totalMonths
+    ).needs;
+    if (foodSource && needs.food < 50) {
+      missing.push({
+        severity: 'high',
+        textAr: `الغذاء لا يكفي الشعب حالياً (درجة الغذاء ${needs.food}/100) — ابنِ مزرعة`,
+        action: { type: 'arm_theme', themeId: 'farm' },
+      });
+    }
+    if (hasWell && needs.water < 50) {
+      missing.push({
+        severity: 'high',
+        textAr: `الماء شحيح حالياً (درجة الماء ${needs.water}/100) — ابنِ بئراً`,
+        action: { type: 'arm_theme', themeId: 'well' },
+      });
+    }
+  }
+
+  // Unburied dead (the standing count — no cemetery, no dignity).
+  {
+    const unburied = input.lastMonthStats.unburiedGraves ?? 0;
+    if (unburied > 10) {
+      const hasCemetery = input.cubes.some(
+        (c) =>
+          c.owner === 'player' &&
+          (c.themeId === 'cemetery' || c.secondThemeId === 'cemetery')
+      );
+      if (!hasCemetery) {
+        missing.push({
+          severity: 'high',
+          textAr:
+            unburied > 30
+              ? `الموتى يتراكمون بلا دفن حالياً: ${unburied} قبراً — ابنِ مقبرة تليق بموتى المملكة`
+              : `${unburied} قبراً بلا دفن حالياً — ابنِ مقبرة تليق بموتى المملكة`,
+          action: { type: 'arm_theme', themeId: 'cemetery' },
+        });
+      }
+    }
+  }
+
+  // ---- (c) Guidance — top priority + standing warnings -----------
+  // Top priority: the most severe missing item, named as an action.
+  const sortedMissing = [...missing].sort(
+    (a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]
+  );
+  const topMissing = sortedMissing[0];
+  if (topMissing && topMissing.action.type !== 'none') {
+    const label = remedyLabelForAction(topMissing.action);
+    if (label.length > 0) {
+      guidance.push({
+        severity: topMissing.severity,
+        textAr: `أولويتك اليوم: ${label}`,
+        action: topMissing.action,
+      });
+    }
+  }
+
+  const activeLoan = input.bankLoans.find((l) => l.status === 'active') ?? null;
+  if (input.arrears > 0) {
+    guidance.push({
+      severity: 'critical',
+      textAr: `متأخرات رواتب ${input.arrears} ذهب — تخفض رضا الشعب حتى تُسدَّد`,
+      action: { type: 'none' },
+    });
+  }
+  if (activeLoan && activeLoan.missedCount >= 2) {
+    guidance.push({
+      severity: 'critical',
+      textAr: 'قسطان متعثران — الحجز بعد شهر واحد',
+      action: { type: 'open_bank' },
+    });
+  }
+  if (input.salaryMode) {
+    const projected = computeMonthlyPayroll(
+      input.cubes,
+      input.population,
+      input.salaryMode,
+      input.minimumWageGold ?? 0,
+      input.wagePressure
+    );
+    const available = Math.max(0, input.gold) + Math.max(0, input.palaceGold);
+    if (projected.workers > 0 && projected.due > available / 4) {
+      guidance.push({
+        severity: 'high',
+        textAr: `رواتب الشهر القادم المتوقعة ${projected.due} ذهب لطاقم من ${projected.workers} عاملاً — تتجاوز ربع مواردك المتاحة (الخزينة ${input.gold} + قصر الشعب ${input.palaceGold})`,
+        action: { type: 'none' },
+      });
+    }
+  }
+  const istisna = input.constructionIstisna;
+  if (istisna) {
+    if (istisna.status === 'frozen') {
+      guidance.push({
+        severity: 'critical',
+        textAr: `استصناع البناء مجمّد: ثمن مؤجل متبقٍّ ${istisnaOutstanding(istisna)} ذهب وأقساط مؤجلة ${istisna.deferredDue} ذهب — سداد الأقساط يعيد الاستصناع`,
+        action: { type: 'open_bank' },
+      });
+    } else if (istisna.status === 'active' && istisna.deferredDue > 0) {
+      guidance.push({
+        severity: 'high',
+        textAr: `أقساط استصناع مؤجلة ${istisna.deferredDue} ذهب من ثمن ${istisna.repayable} ذهب — الثمن لا ينمو بالتأجيل`,
+        action: { type: 'open_bank' },
+      });
+    }
+  }
+  if (input.inflationIndex > 130) {
+    guidance.push({
+      severity: 'high',
+      textAr: `مؤشر الغلاء ${input.inflationIndex} — الأسعار تلتهم المرتبات — راجع البورصة`,
+      action: { type: 'open_bourse' },
+    });
+  }
+  const bankNetWorth = computePeoplesBankNetWorth(
+    input.peoplesBank,
+    input.cubes,
+    input.prices,
+    input.totalMonths
+  );
+  if (bankNetWorth > 2 * input.gold) {
+    guidance.push({
+      severity: 'medium',
+      textAr: `ثروة بنك الشعب ${bankNetWorth} تتضخم مقابل خزنتك — راجع بنك الشعب`,
+      action: { type: 'open_bank' },
+    });
+  }
+  {
+    const upkeep = computeUpkeepDue(
+      input.cubes,
+      input.population,
+      input.totalMonths
+    );
+    if (upkeep.total > input.gold) {
+      guidance.push({
+        severity: 'high',
+        textAr: `صيانة الشهر القادم ${upkeep.total} ذهب تتجاوز خزينة المملكة (${input.gold}) — مبانٍ ستتدهور إن لم يتوفر الذهب`,
+        action: { type: 'none' },
+      });
+    }
+  }
+  if (input.gold > 3000 && !activeLoan) {
+    guidance.push({
+      severity: 'positive',
+      textAr: `الخزينة ممتلئة (${input.gold}) — التوسع أو سداد المستقبل أرخص الآن`,
+      action: { type: 'none' },
+    });
+  }
+  if (input.satisfaction >= 75) {
+    guidance.push({
+      severity: 'positive',
+      textAr: `الشعب راضٍ (${input.satisfaction}) — ظروف مثالية للنمو والتوسع`,
+      action: { type: 'none' },
+    });
+  }
+
+  const sortLines = (lines: BriefLine[]) =>
+    lines.sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
+  return {
+    day,
+    read: false,
+    events: sortLines(events),
+    missing: sortLines(missing),
+    guidance: sortLines(guidance),
+  };
+}
+
+/**
+ * A missed day's briefing — derived at READ time from the persisted
+ * records only (ledger + market story). It never invents: the
+ * sections it cannot source (missing / guidance need live state from
+ * that day, which no record keeps) stay empty, and a day with no
+ * recorded event at all reports honestly that nothing was sourced.
+ * The result is never stored — it is recomputed from the same records
+ * every time, so it can never drift from them.
+ */
+export function deriveDailyBriefingFromRecords(input: {
+  day: number;
+  ledger: LedgerEntry[];
+  marketStory: MarketStoryEntry[];
+}): DailyBriefing {
+  const day = Math.max(1, Math.trunc(input.day));
+  const events: BriefLine[] = [];
+
+  const dayEntries = ledgerEntriesForDay(input.ledger, day);
+  const byLabel = new Map<string, { kind: LedgerKind; total: number; count: number }>();
+  for (const e of dayEntries) {
+    // A daily-wage label names the SETTLEMENT day (the new day the
+    // rollover wrote it on), not the day being reported — printing it
+    // verbatim under a missed day's report would mislead the king
+    // about which day the wages belong to. Group those under the plain
+    // «رواتب يومية»; every other label (including the palace valve's
+    // own) is quoted verbatim.
+    const label =
+      e.kind === 'payroll' && parseDailyWageDayOfMonth(e.labelAr) !== null
+        ? 'رواتب يومية'
+        : e.labelAr;
+    const slot = byLabel.get(label) ?? { kind: e.kind, total: 0, count: 0 };
+    slot.total += e.amount;
+    slot.count += 1;
+    byLabel.set(label, slot);
+  }
+  const groups = [...byLabel.entries()].sort(
+    (a, b) =>
+      Math.abs(b[1].total) - Math.abs(a[1].total) ||
+      (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)
+  );
+  for (const [label, g] of groups.slice(0, 3)) {
+    events.push({
+      severity: 'info',
+      textAr:
+        g.count === 1
+          ? `${label}: ${signed(g.total)} ذهب`
+          : `${label}: ${signed(g.total)} ذهب (${g.count} حركات)`,
+      action: ledgerKindAction(g.kind),
+    });
+  }
+  if (groups.length > 3) {
+    const rest = groups.slice(3);
+    events.push({
+      severity: 'info',
+      textAr: `حركات أخرى: ${signed(rest.reduce((s, [, g]) => s + g.total, 0))} ذهب (${rest.reduce((s, [, g]) => s + g.count, 0)} حركات)`,
+      action: { type: 'none' },
+    });
+  }
+
+  const moves = input.marketStory.filter(
+    (e) =>
+      e.day === day + 1 && (e.kind === 'price_move' || e.kind === 'scarcity')
+  );
+  for (const e of moves.slice(0, 2)) {
+    events.push({
+      severity: e.kind === 'scarcity' ? 'medium' : 'info',
+      textAr: `${e.textAr} — راجع البورصة`,
+      action: { type: 'open_bourse' },
+    });
+  }
+
+  events.sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
+  return { day, read: true, events, missing: [], guidance: [] };
+}
+
+// ---- Hydrate sanitizers (pre-secretary saves have none of this) ----
+
+function isBriefLine(raw: unknown): raw is BriefLine {
+  if (typeof raw !== 'object' || raw === null) return false;
+  const r = raw as Record<string, unknown>;
+  if (!['critical', 'high', 'medium', 'positive', 'info'].includes(r.severity as string)) return false;
+  if (typeof r.textAr !== 'string' || r.textAr.length === 0) return false;
+  if (typeof r.action !== 'object' || r.action === null) return false;
+  const a = r.action as Record<string, unknown>;
+  if (typeof a.type !== 'string') return false;
+  // The stored line keeps exactly {severity, textAr, action} — the
+  // same soak-guard shape as the monthly briefing.
+  const keys = Object.keys(r).sort();
+  return keys.length === 3 && keys[0] === 'action' && keys[1] === 'severity' && keys[2] === 'textAr';
+}
+
+function sanitizeBriefLines(raw: unknown): BriefLine[] {
+  if (!Array.isArray(raw)) return [];
+  const out: BriefLine[] = [];
+  for (const l of raw) {
+    if (isBriefLine(l)) out.push({ severity: l.severity, textAr: l.textAr, action: l.action });
+    if (out.length >= 40) break;
+  }
+  return out;
+}
+
+export function sanitizeDailyBriefingsOnHydrate(
+  raw: DailyBriefing[] | undefined
+): DailyBriefing[] {
+  if (!Array.isArray(raw)) return [];
+  const out: DailyBriefing[] = [];
+  for (const b of raw) {
+    if (typeof b !== 'object' || b === null) continue;
+    const day = Math.trunc((b as DailyBriefing).day);
+    if (!Number.isFinite(day) || day < 1) continue;
+    out.push({
+      day,
+      read: (b as DailyBriefing).read === true,
+      events: sanitizeBriefLines((b as DailyBriefing).events),
+      missing: sanitizeBriefLines((b as DailyBriefing).missing),
+      guidance: sanitizeBriefLines((b as DailyBriefing).guidance),
+    });
+    if (out.length >= DAILY_BRIEFING_CAP) break;
+  }
+  // Oldest first (the tick appends in day order and caps the same way).
+  out.sort((a, b) => a.day - b.day);
+  return out;
+}
+
+export function sanitizeAdvisorDaySnapshotOnHydrate(
+  raw: AdvisorDaySnapshot | undefined
+): AdvisorDaySnapshot | undefined {
+  if (typeof raw !== 'object' || raw === null) return undefined;
+  const r = raw as AdvisorDaySnapshot;
+  if (!Number.isFinite(r.day) || r.day < 1) return undefined;
+  if (!Number.isFinite(r.gold) || !Number.isFinite(r.population)) return undefined;
+  if (typeof r.built !== 'object' || r.built === null) return undefined;
+  const built: Partial<Record<ThemeId, number>> = {};
+  for (const [k, v] of Object.entries(r.built)) {
+    if (typeof v === 'number' && Number.isFinite(v) && v >= 0) {
+      built[k as ThemeId] = Math.floor(v);
+    }
+  }
+  return {
+    day: Math.trunc(r.day),
+    gold: Math.max(0, Math.floor(r.gold)),
+    population: Math.max(0, Math.floor(r.population)),
+    built,
   };
 }

@@ -180,7 +180,7 @@ export function detectorRemedies(
  */
 export function briefingLineRemedies(
   line: BriefLine,
-  opts?: { hasClinic?: boolean }
+  opts?: { hasClinic?: boolean; focusLabelAr?: string }
 ): Remedy[] {
   const text = line.textAr;
   const out: Remedy[] = [];
@@ -228,6 +228,12 @@ export function briefingLineRemedies(
     push({ labelAr: 'البنك', action: a });
   } else if (a.type === 'focus_cube') {
     push({ labelAr: 'الأراضي المحجوزة', action: a });
+    // Daily secretary: an idle workplace's own name is the link —
+    // the overlay resolves it from the cube the line focuses.
+    if (opts?.focusLabelAr) push({ labelAr: opts.focusLabelAr, action: a });
+  } else if (a.type === 'open_office') {
+    // Daily secretary: a named office is its own link.
+    push({ labelAr: OFFICE_TAB_LABELS[a.tab], action: a });
   } else if (a.type === 'none') {
     // Lines whose stored action is none can still NAME a remedy — the
     // jump is derived from the words themselves.

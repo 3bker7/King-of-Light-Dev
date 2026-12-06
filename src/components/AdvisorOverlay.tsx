@@ -15,11 +15,13 @@ import {
   Store,
   X,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   adviseFax,
   computeMonthLedgerSummary,
+  countUnreadDailyBriefings,
   countUnreadFaxes,
+  deriveDailyBriefingFromRecords,
 } from '../game/advisor';
 import { GRID_SIZE } from '../game/constants';
 import { STRINGS, nameOrFallbackAr } from '../game/strings';
@@ -29,7 +31,9 @@ import { computeSalaryChoiceFigures, validateWageFloorDecree } from '../game/pay
 import { computeTaxMoodDelta } from '../game/taxPolicy';
 import type {
   AdvisorAction,
+  BriefLine,
   BriefSeverity,
+  DailyBriefing,
   DecreeKind,
   GameState,
   OfficeFax,
@@ -37,7 +41,7 @@ import type {
   SalarySystemMode,
 } from '../game/types';
 
-export type AdvisorTab = 'briefing' | 'faxes' | 'decrees';
+export type AdvisorTab = 'daily' | 'briefing' | 'faxes' | 'decrees';
 
 interface AdvisorOverlayProps {
   state: GameState;
@@ -49,6 +53,10 @@ interface AdvisorOverlayProps {
   onSetFaxStatus: (faxId: string, status: OfficeFaxStatus) => void;
   onMarkAllFaxesRead: () => void;
   onClose: () => void;
+  // Daily secretary: marks the stored daily briefings read when the
+  // king opens the daily report (drives the header badge). Optional
+  // so other hosts of this overlay keep working read-only.
+  onMarkDailyBriefingsRead?: () => void;
   // Board repair V1: the wage-system choice + minimum-wage decree,
   // dispatched to the game reducer (optional so other hosts of this
   // overlay keep working read-only).
@@ -168,6 +176,123 @@ function getActionButtonLabel(action: AdvisorAction): string {
   }
 }
 
+/** The link label for a focus_cube line: the focused building's own
+ * name, when the line itself names it (daily secretary idle-workplace
+ * lines). Resolved from live state at render time, never stored. */
+function focusLabelForLine(
+  line: BriefLine,
+  state: GameState
+): string | undefined {
+  if (line.action.type !== 'focus_cube') return undefined;
+  // Capture the narrowed action before the closure: narrowing on a
+  // parameter's property does not survive into the find callback.
+  const cubeId = line.action.cubeId;
+  const cube = state.cubes.find((c) => c.id === cubeId);
+  if (!cube) return undefined;
+  for (const themeId of [cube.themeId, cube.secondThemeId]) {
+    if (!themeId) continue;
+    const name = STRINGS.themes[themeId]?.name;
+    if (name && line.textAr.includes(name)) return name;
+  }
+  return undefined;
+}
+
+/**
+ * One briefing's lines, rendered the monthly way: severity badge +
+ * text where every named remedy is a distinctively coloured link
+ * (RemedyText), plus the action button when the line names no inline
+ * remedy. Shared by the monthly briefing and the daily report, so a
+ * remedy behaves the same in both.
+ */
+function BriefingLineList({
+  lines,
+  state,
+  hasClinic,
+  onExecuteAction,
+}: {
+  lines: BriefLine[];
+  state: GameState;
+  hasClinic: boolean;
+  onExecuteAction: (
+    action: AdvisorAction,
+    meta: { labelAr: string; projectedAr: string; faxId?: string }
+  ) => void;
+}) {
+  return (
+    <div className="space-y-2">
+      {lines.map((line, idx) => {
+        const meta = SEVERITY_META[line.severity];
+        const Icon = meta.icon;
+        const actionLabel = getActionButtonLabel(line.action);
+        // Actionable deep-links: remedies are derived at render time
+        // from the line's own words (the stored briefing stays
+        // byte-identical — the OFF soak hashes it). When the line NAMES
+        // its remedy, the mention itself is the link and the separate
+        // button is not shown.
+        const lineRemedies = briefingLineRemedies(line, {
+          hasClinic,
+          focusLabelAr: focusLabelForLine(line, state),
+        });
+        const hasInlineRemedies = lineRemedies.length > 0;
+        return (
+          <div
+            key={`${line.severity}-${idx}`}
+            className={`p-2.5 rounded-xl border space-y-2 ${meta.cardCls}`}
+          >
+            <div className="flex items-start gap-2">
+              <Icon className="w-4 h-4 shrink-0 mt-0.5 text-[#2B2118]" />
+              <div className="flex-1 min-w-0 space-y-1">
+                <span
+                  className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-extrabold ${meta.badgeCls}`}
+                >
+                  {meta.label}
+                </span>
+                <p className="text-xs font-extrabold text-[#2B2118] leading-relaxed">
+                  {hasInlineRemedies ? (
+                    <RemedyText
+                      textAr={line.textAr}
+                      remedies={lineRemedies}
+                      onExecute={(a) =>
+                        onExecuteAction(a, {
+                          labelAr: `تنفيذ توصية الموجز: ${getActionButtonLabel(a)}`,
+                          projectedAr: line.textAr,
+                        })
+                      }
+                    />
+                  ) : (
+                    line.textAr
+                  )}
+                </p>
+              </div>
+            </div>
+            {!hasInlineRemedies &&
+              line.action.type !== 'none' &&
+              actionLabel && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onExecuteAction(line.action, {
+                      labelAr: `تنفيذ توصية الموجز: ${actionLabel}`,
+                      projectedAr: line.textAr,
+                    })
+                  }
+                  className="w-full py-1.5 px-3 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  {line.action.type === 'open_bourse' ? (
+                    <Store className="w-3.5 h-3.5 text-[#F2CA6B]" />
+                  ) : (
+                    <ArrowUpLeft className="w-3.5 h-3.5 text-[#F2CA6B]" />
+                  )}
+                  <span>{actionLabel}</span>
+                </button>
+              )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export function AdvisorOverlay({
   state,
   initialTab,
@@ -177,15 +302,59 @@ export function AdvisorOverlay({
   onClose,
   onSetSalarySystem,
   onSetMinimumWage,
+  onMarkDailyBriefingsRead,
 }: AdvisorOverlayProps) {
   const unreadCount = useMemo(
     () => countUnreadFaxes(state.officeFaxes),
     [state.officeFaxes]
   );
+  const unreadDailyCount = useMemo(
+    () => countUnreadDailyBriefings(state.advisorDailyBriefings),
+    [state.advisorDailyBriefings]
+  );
 
   const [activeTab, setActiveTab] = useState<AdvisorTab>(
-    initialTab ?? (unreadCount > 0 ? 'faxes' : 'briefing')
+    initialTab ??
+      (unreadDailyCount > 0
+        ? 'daily'
+        : unreadCount > 0
+          ? 'faxes'
+          : 'briefing')
   );
+
+  // Daily secretary: opening the daily report marks its briefings
+  // read (the badge clears because the king has seen them).
+  useEffect(() => {
+    if (activeTab === 'daily') onMarkDailyBriefingsRead?.();
+  }, [activeTab, onMarkDailyBriefingsRead]);
+
+  // Daily report day navigation — the last 7 days, newest first.
+  const latestDailyDay = Math.max(0, state.day - 1);
+  const earliestDailyDay = Math.max(1, state.day - 7);
+  const [dailyDay, setDailyDay] = useState<number | null>(null);
+  const effectiveDailyDay = Math.min(
+    Math.max(dailyDay ?? latestDailyDay, earliestDailyDay),
+    Math.max(latestDailyDay, earliestDailyDay)
+  );
+  const dailyReport = useMemo((): { briefing: DailyBriefing; derived: boolean } => {
+    const stored = state.advisorDailyBriefings?.find(
+      (b) => b.day === effectiveDailyDay
+    );
+    if (stored) return { briefing: stored, derived: false };
+    return {
+      briefing: deriveDailyBriefingFromRecords({
+        day: effectiveDailyDay,
+        ledger: state.ledger,
+        marketStory: state.marketStory,
+      }),
+      derived: true,
+    };
+  }, [
+    state.advisorDailyBriefings,
+    state.ledger,
+    state.marketStory,
+    effectiveDailyDay,
+  ]);
 
   // H4 Shared selector: identical month window summary to Inspector's خزينة المملكة
   const monthSummary = useMemo(
@@ -274,6 +443,12 @@ export function AdvisorOverlay({
     icon: typeof Compass;
     badge?: number;
   }> = [
+    {
+      id: 'daily',
+      label: 'تقرير اليوم',
+      icon: FileText,
+      badge: unreadDailyCount > 0 ? unreadDailyCount : undefined,
+    },
     { id: 'briefing', label: 'موجز المملكة', icon: Compass },
     {
       id: 'faxes',
@@ -361,6 +536,112 @@ export function AdvisorOverlay({
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto parchment-scroll p-3.5 space-y-3 text-xs">
+          {activeTab === 'daily' && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-extrabold text-[#2B2118]">
+                  تقرير المستشار اليومي
+                </span>
+                {latestDailyDay >= 1 && (
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      disabled={effectiveDailyDay <= earliestDailyDay}
+                      onClick={() => setDailyDay(effectiveDailyDay - 1)}
+                      className="px-2 py-1 rounded-lg bg-[#EFE2C2] hover:bg-[#E5D3A8] disabled:opacity-40 text-[#2B2118] text-[11px] font-extrabold transition-colors"
+                    >
+                      السابق
+                    </button>
+                    <span className="px-1.5 text-[11px] font-extrabold text-[#8A5F12] tabular-nums-latin">
+                      يوم {effectiveDailyDay}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={effectiveDailyDay >= latestDailyDay}
+                      onClick={() => setDailyDay(effectiveDailyDay + 1)}
+                      className="px-2 py-1 rounded-lg bg-[#EFE2C2] hover:bg-[#E5D3A8] disabled:opacity-40 text-[#2B2118] text-[11px] font-extrabold transition-colors"
+                    >
+                      التالي
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {latestDailyDay < 1 ? (
+                <div className="p-3 rounded-lg bg-[#F7EED8] border border-[#E7D8B4] text-[#4F3F2B] font-bold leading-relaxed">
+                  يصل أول تقرير يومي مع نهاية اليوم الأول — يخبرك فيه
+                  المستشار بما حدث، وما ينقص المملكة، وما عليك فعله غداً.
+                </div>
+              ) : (
+                <>
+                  {dailyReport.derived && (
+                    <div className="p-2.5 rounded-lg bg-[#F7EED8] border border-[#E7D8B4] text-[#4F3F2B] font-bold leading-relaxed">
+                      هذا اليوم لم يكن المستشار حاضراً فيه — التقرير مبني
+                      على السجلات المحفوظة لذلك اليوم فقط، وما لم تسجله
+                      السجلات لا يظهر هنا.
+                    </div>
+                  )}
+
+                  <div className="space-y-2">
+                    <span className="font-extrabold text-[#2B2118]">
+                      ما حدث أمس
+                    </span>
+                    {dailyReport.briefing.events.length === 0 ? (
+                      <div className="p-3 rounded-lg bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] font-extrabold">
+                        لا أحداث مسجلة لهذا اليوم في سجلات المملكة.
+                      </div>
+                    ) : (
+                      <BriefingLineList
+                        lines={dailyReport.briefing.events}
+                        state={state}
+                        hasClinic={hasClinic}
+                        onExecuteAction={onExecuteAction}
+                      />
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <span className="font-extrabold text-[#2B2118]">
+                      ما ينقصك
+                    </span>
+                    {dailyReport.briefing.missing.length === 0 ? (
+                      <div className="p-3 rounded-lg bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] font-extrabold">
+                        لا نواقص ظاهرة اليوم — كل ما تحتاجه المملكة متوفر
+                        أو قيد العمل.
+                      </div>
+                    ) : (
+                      <BriefingLineList
+                        lines={dailyReport.briefing.missing}
+                        state={state}
+                        hasClinic={hasClinic}
+                        onExecuteAction={onExecuteAction}
+                      />
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <span className="font-extrabold text-[#2B2118]">
+                      توجيه المستشار
+                    </span>
+                    {dailyReport.briefing.guidance.length === 0 ? (
+                      <div className="p-3 rounded-lg bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] font-extrabold">
+                        لا توجيهات عاجلة — المملكة مستقرة، تابع البناء
+                        والتوسع.
+                      </div>
+                    ) : (
+                      <BriefingLineList
+                        lines={dailyReport.briefing.guidance}
+                        state={state}
+                        hasClinic={hasClinic}
+                        onExecuteAction={onExecuteAction}
+                      />
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
           {activeTab === 'briefing' && (
             <>
               {/* Shared Monthly Treasury Summary (H4 single source of truth with Inspector) */}
@@ -620,75 +901,12 @@ export function AdvisorOverlay({
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    {state.advisorBriefing.lines.map((line, idx) => {
-                      const meta = SEVERITY_META[line.severity];
-                      const Icon = meta.icon;
-                      const actionLabel = getActionButtonLabel(line.action);
-                      // Actionable deep-links: remedies are derived at
-                      // render time from the line's own words (the stored
-                      // briefing stays byte-identical — the OFF soak hashes
-                      // it). When the line NAMES its remedy, the mention
-                      // itself is the link and the separate button is not
-                      // shown.
-                      const lineRemedies = briefingLineRemedies(line, {
-                        hasClinic,
-                      });
-                      const hasInlineRemedies = lineRemedies.length > 0;
-                      return (
-                        <div
-                          key={`${line.severity}-${idx}`}
-                          className={`p-2.5 rounded-xl border space-y-2 ${meta.cardCls}`}
-                        >
-                          <div className="flex items-start gap-2">
-                            <Icon className="w-4 h-4 shrink-0 mt-0.5 text-[#2B2118]" />
-                            <div className="flex-1 min-w-0 space-y-1">
-                              <span
-                                className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-extrabold ${meta.badgeCls}`}
-                              >
-                                {meta.label}
-                              </span>
-                              <p className="text-xs font-extrabold text-[#2B2118] leading-relaxed">
-                                {hasInlineRemedies ? (
-                                  <RemedyText
-                                    textAr={line.textAr}
-                                    remedies={lineRemedies}
-                                    onExecute={(a) =>
-                                      onExecuteAction(a, {
-                                        labelAr: `تنفيذ توصية الموجز: ${getActionButtonLabel(a)}`,
-                                        projectedAr: line.textAr,
-                                      })
-                                    }
-                                  />
-                                ) : (
-                                  line.textAr
-                                )}
-                              </p>
-                            </div>
-                          </div>
-                          {!hasInlineRemedies &&
-                            line.action.type !== 'none' &&
-                            actionLabel && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  onExecuteAction(line.action, {
-                                    labelAr: `تنفيذ توصية الموجز: ${actionLabel}`,
-                                    projectedAr: line.textAr,
-                                  })
-                                }
-                                className="w-full py-1.5 px-3 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold flex items-center justify-center gap-1.5 transition-colors"
-                              >
-                                {line.action.type === 'open_bourse' ? (
-                                  <Store className="w-3.5 h-3.5 text-[#F2CA6B]" />
-                                ) : (
-                                  <ArrowUpLeft className="w-3.5 h-3.5 text-[#F2CA6B]" />
-                                )}
-                                <span>{actionLabel}</span>
-                              </button>
-                            )}
-                        </div>
-                      );
-                    })}
+                    <BriefingLineList
+                      lines={state.advisorBriefing.lines}
+                      state={state}
+                      hasClinic={hasClinic}
+                      onExecuteAction={onExecuteAction}
+                    />
                   </div>
                 )}
               </div>

@@ -256,6 +256,15 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     valveConstructionReleased: state.valveConstructionReleased,
     lastBankNetWorthWarnMonth: state.lastBankNetWorthWarnMonth,
     advisorBriefing: state.advisorBriefing,
+    // Daily secretary: serialized ONLY once a briefing exists — a
+    // kingdom with no daily briefing yet stays byte-identical to a
+    // pre-secretary save (the flag law, same as politicsEnabled).
+    ...(state.advisorDailyBriefings && state.advisorDailyBriefings.length > 0
+      ? { advisorDailyBriefings: state.advisorDailyBriefings }
+      : {}),
+    ...(state.advisorDailySnapshot
+      ? { advisorDailySnapshot: state.advisorDailySnapshot }
+      : {}),
     taxPolicy: state.taxPolicy,
     // Politics substrate: serialized ONLY when on — an OFF save is
     // byte-identical to a pre-substrate save.

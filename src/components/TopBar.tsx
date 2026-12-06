@@ -20,7 +20,7 @@ import {
   Users,
   Warehouse,
 } from 'lucide-react';
-import { countUnreadFaxes } from '../game/advisor';
+import { countUnreadDailyBriefings, countUnreadFaxes } from '../game/advisor';
 import {
   CLOCK_CONSTANTS,
   formatClock,
@@ -168,8 +168,17 @@ export function TopBar({
     ? { ...accountUser, proActive: accountProActive }
     : accountUser;
   const unreadFaxes = countUnreadFaxes(state.officeFaxes);
+  // Daily secretary: unread daily briefings join the same badge, so
+  // the king sees the new report without hunting for it.
+  const unreadDaily = countUnreadDailyBriefings(state.advisorDailyBriefings);
+  const advisorBadge = unreadFaxes + unreadDaily;
   const hasCriticalBrief = Boolean(
-    state.advisorBriefing?.lines.some((l) => l.severity === 'critical')
+    state.advisorBriefing?.lines.some((l) => l.severity === 'critical') ||
+      state.advisorDailyBriefings?.some((b) =>
+        [...b.events, ...b.missing, ...b.guidance].some(
+          (l) => l.severity === 'critical'
+        )
+      )
   );
   const minuteOfDay = minuteOfDayOf(state);
   const clockText = formatClock(minuteOfDay);
@@ -637,12 +646,12 @@ export function TopBar({
         >
           <Sparkles className="w-3.5 h-3.5 text-[#F2CA6B]" />
           <span className="hidden xl:inline">المستشار</span>
-          {unreadFaxes > 0 && (
+          {advisorBadge > 0 && (
             <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-[10px] font-black tabular-nums-latin leading-tight">
-              {unreadFaxes}
+              {advisorBadge}
             </span>
           )}
-          {hasCriticalBrief && unreadFaxes === 0 && (
+          {hasCriticalBrief && advisorBadge === 0 && (
             <span className="w-2 h-2 rounded-full bg-[#F27A6E] shrink-0" />
           )}
         </button>

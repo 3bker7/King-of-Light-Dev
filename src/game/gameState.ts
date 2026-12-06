@@ -45,7 +45,14 @@ import {
   VILLAGE_JOIN_REQUIRED_DAYS,
   VILLAGE_NAMES,
 } from './constants';
-import { appendOrMergeFaxes, sanitizeOfficeFaxesOnHydrate } from './advisor';
+import {
+  appendOrMergeFaxes,
+  computeDailyBriefing,
+  sanitizeAdvisorDaySnapshotOnHydrate,
+  sanitizeDailyBriefingsOnHydrate,
+  sanitizeOfficeFaxesOnHydrate,
+  takeAdvisorDaySnapshot,
+} from './advisor';
 import {
   sanitizeArrivalCampOnHydrate,
   syncArrivalCamp,
@@ -909,6 +916,15 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
   const taxPolicy = sanitizeTaxPolicyOnHydrate(saved.taxPolicy);
   const decrees = sanitizeDecreesOnHydrate(saved.decrees);
   const advisorBriefing = saved.advisorBriefing ?? null;
+  // Daily secretary: sanitized, kept only when the save actually
+  // carries briefings / a snapshot — a pre-secretary save hydrates
+  // with both absent, exactly as a fresh kingdom has them.
+  const advisorDailyBriefings = sanitizeDailyBriefingsOnHydrate(
+    saved.advisorDailyBriefings
+  );
+  const advisorDailySnapshot = sanitizeAdvisorDaySnapshotOnHydrate(
+    saved.advisorDailySnapshot
+  );
 
   const sanitizedRaw = sanitizeCitizensOnHydrate(
     saved.citizens,
@@ -1483,6 +1499,12 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
         ? saved.lastBankNetWorthWarnMonth
         : 0,
     advisorBriefing,
+    // Daily secretary: serialized only when present (see save.ts) —
+    // an empty list hydrates back to absent, never to a stored [].
+    ...(advisorDailyBriefings.length > 0
+      ? { advisorDailyBriefings }
+      : {}),
+    ...(advisorDailySnapshot ? { advisorDailySnapshot } : {}),
     taxPolicy,
     // Politics substrate: only a literal true in the save revives it.
     ...(saved.politicsEnabled === true ? { politicsEnabled: true as const } : {}),
@@ -1807,6 +1829,9 @@ export type GameAction =
   | { type: 'SET_MINIMUM_WAGE'; amount: number }
   | { type: 'SET_FAX_STATUS'; faxId: string; status: OfficeFaxStatus }
   | { type: 'MARK_ALL_FAXES_READ' }
+  // Daily secretary: opening the daily report marks its briefings
+  // read (drives the header badge). No sim number moves.
+  | { type: 'MARK_DAILY_BRIEFINGS_READ' }
   | {
       type: 'LOG_ADVISOR_ACTION';
       labelAr: string;
@@ -2084,6 +2109,23 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       let nextConstructionIstisna = state.constructionIstisna;
       let nextLastBankNetWorthWarnMonth = state.lastBankNetWorthWarnMonth;
       let nextAdvisorBriefing = state.advisorBriefing;
+      // Daily secretary: the day's briefing list + the start-of-day
+      // baseline ride the tick like the monthly briefing (optional
+      // fields — absent on fresh state, so the OFF soak's serialized
+      // hash never sees them until a briefing exists).
+      let nextAdvisorDailyBriefings = state.advisorDailyBriefings;
+      let nextAdvisorDaySnapshot = state.advisorDailySnapshot;
+      // Daily secretary: rollover outputs captured for the briefing —
+      // rec / dailyRes / mp each live in an inner block, so their
+      // counts ride out here (all zero when the block never runs).
+      let dayRolloverBirths = 0;
+      let dayRolloverArrivals = 0;
+      let dayRolloverEmigrated = 0;
+      let dayWagePaidGold = 0;
+      let dayWageDueGold = 0;
+      let dayWageWorkers = 0;
+      let dayMonthPayrollPaid = 0;
+      let dayMonthPayrollWorkers = 0;
       let nextDecrees = state.decrees;
       let nextProvinces = state.provinces;
       let nextCamp = state.camp;
@@ -2215,6 +2257,22 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         nextActivePrayer = null;
       }
 
+      // Daily secretary: a state with no baseline yet (fresh genesis,
+      // or a pre-secretary save) seeds it from the state at the first
+      // tick it is seen in — the diff then covers everything built
+      // after that tick, and nothing before it is claimed. (A session
+      // that starts exactly on a rollover tick still skips that one
+      // day's diff rather than inventing it: the seed below lands
+      // after the briefing for the day just ended is computed.)
+      if (!nextAdvisorDaySnapshot) {
+        nextAdvisorDaySnapshot = takeAdvisorDaySnapshot(
+          state.day,
+          state.gold,
+          state.population,
+          state.cubes
+        );
+      }
+
       if (dayWrapped) {
         nextDailyShopGold = 0;
         nextDay += 1;
@@ -2280,6 +2338,12 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
               emigrated: rec.emigratedCount,
             }
           );
+          // Daily secretary: the rollover's own population counts ride
+          // out to the briefing computed at the end of this tick (rec
+          // lives in this inner block; the briefing does not).
+          dayRolloverBirths = rec.birthsCount;
+          dayRolloverArrivals = rec.arrivalsCount;
+          dayRolloverEmigrated = rec.emigratedCount;
           if (rec.localEmigratedWealth > 0) {
             const emigTx = transferGold(
               {
@@ -2643,6 +2707,10 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           nextTreasurySilver = mp.treasurySilver;
           nextCitizenWealth = mp.citizenWealth;
           nextLastPayroll = mp.lastPayroll;
+          // Daily secretary: the month's payroll total rides out to
+          // the briefing (mp lives in this inner block).
+          dayMonthPayrollPaid = mp.paid;
+          dayMonthPayrollWorkers = mp.lastPayroll.workers;
           nextCitizens = mp.citizens;
           nextCitizenId = mp.nextCitizenId;
           nextOfficeFaxes = mp.officeFaxes;
@@ -2763,6 +2831,12 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             monthPaidSilver:
               (nextSalarySystem.monthPaidSilver ?? 0) + dailyRes.paidSilver,
           };
+          // Daily secretary: today's settled wages ride out to the
+          // briefing (dailyRes lives in this inner block; silver-exact
+          // figures are quoted in whole gold, the ledger's unit).
+          dayWagePaidGold = Math.floor(dailyRes.paidSilver / SILVER_PER_GOLD);
+          dayWageDueGold = Math.floor(dailyRes.dueSilver / SILVER_PER_GOLD);
+          dayWageWorkers = dailyRes.workers;
           // S1 — the King's Currency levy rides on the wages
           // ACTUALLY PAID today (post-settlement before/after diff,
           // exact silver; pre-unlock this is the identity).
@@ -2891,6 +2965,70 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         nextPendingArrivals = campSync.pendingArrivals;
       }
 
+      // Daily secretary (owner ruling 2026-12-06 15:25): the day just
+      // ended (state.day) gets its briefing, built ONLY from real
+      // records — the day's ledger, the market story, the rollover's
+      // own counts, the start-of-day snapshot diff, and live-state
+      // checks. Pure observer: it writes nothing back into the
+      // simulation except its own list + the next snapshot, and the
+      // monthly processor is untouched. A briefing for a day that
+      // already has one is replaced, never duplicated.
+      if (dayWrapped) {
+        const dayBriefing = computeDailyBriefing({
+          day: state.day,
+          snapshot: nextAdvisorDaySnapshot ?? null,
+          cubes: nextCubes,
+          citizens: nextCitizens,
+          warehouse: nextWarehouse,
+          prices: nextPrices,
+          gold: nextGold,
+          population: nextPopulation,
+          // The satisfaction as last evaluated (one tick ago) — the
+          // tick recomputes it from this same state just below.
+          satisfaction: state.satisfaction,
+          hungerFlag: nextHungerFlag,
+          taxPolicy: state.taxPolicy,
+          citizenWealth: nextCitizenWealth,
+          ledger: nextLedger,
+          marketStory: nextMarketStory,
+          births: dayRolloverBirths,
+          arrivals: dayRolloverArrivals,
+          emigrated: dayRolloverEmigrated,
+          villagesJoined: joinedVillagesThisTick,
+          wagePaidGold: dayWagePaidGold,
+          wageDueGold: dayWageDueGold,
+          wageWorkers: dayWageWorkers,
+          monthPayrollPaid: dayMonthPayrollPaid,
+          monthPayrollWorkers: dayMonthPayrollWorkers,
+          arrears: nextArrears,
+          bankLoans: nextBankLoans,
+          inflationIndex: nextInflationIndex,
+          pendingArrivals: nextPendingArrivals,
+          totalMonths: nextTotalMonths,
+          chains: nextChains,
+          peoplesBank: nextPeoplesBank,
+          palaceGold: nextPalaceOfPeople.gold,
+          lastMonthStats: nextLastMonthStats,
+          salaryMode: nextSalarySystem?.mode,
+          minimumWageGold: state.minimumWageGold,
+          wagePressure: nextWagePressure.factors,
+          constructionIstisna: nextConstructionIstisna,
+        });
+        const prevBriefings = (nextAdvisorDailyBriefings ?? []).filter(
+          (b) => b.day !== dayBriefing.day
+        );
+        nextAdvisorDailyBriefings = [...prevBriefings, dayBriefing].slice(-7);
+        nextAdvisorDaySnapshot = takeAdvisorDaySnapshot(
+          nextDay,
+          nextGold,
+          nextPopulation,
+          nextCubes
+        );
+        newToasts.push(
+          createToast('وصل تقرير المستشار اليومي — افتح المستشار لقراءته', 'info')
+        );
+      }
+
       if (dayWrapped) {
         // V5 Prompt 6 Element 3: Append each living citizen's daily food score into needHistory7 (cap 7)
         const dayFoodAgg = aggregateDailyFood({
@@ -2977,6 +3115,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         constructionIstisna: nextConstructionIstisna,
         lastBankNetWorthWarnMonth: nextLastBankNetWorthWarnMonth,
         advisorBriefing: nextAdvisorBriefing,
+        advisorDailyBriefings: nextAdvisorDailyBriefings,
+        advisorDailySnapshot: nextAdvisorDaySnapshot,
         decrees: nextDecrees,
         provinces: nextProvinces,
         camp: nextCamp,
@@ -4274,6 +4414,15 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         return { ...f, status: 'read' as const };
       });
       return changed ? { ...state, officeFaxes: nextFaxes } : state;
+    }
+
+    case 'MARK_DAILY_BRIEFINGS_READ': {
+      const briefings = state.advisorDailyBriefings;
+      if (!briefings || briefings.every((b) => b.read)) return state;
+      return {
+        ...state,
+        advisorDailyBriefings: briefings.map((b) => ({ ...b, read: true })),
+      };
     }
 
     case 'LOG_ADVISOR_ACTION': {

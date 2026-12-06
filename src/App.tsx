@@ -3282,6 +3282,9 @@ export default function App() {
             dispatch({ type: 'SET_MINIMUM_WAGE', amount })
           }
           onMarkAllFaxesRead={() => dispatch({ type: 'MARK_ALL_FAXES_READ' })}
+          onMarkDailyBriefingsRead={() =>
+            dispatch({ type: 'MARK_DAILY_BRIEFINGS_READ' })
+          }
           onClose={() => setAdvisorOverlayOpen(false)}
         />
       )}

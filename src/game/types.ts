@@ -1210,6 +1210,43 @@ export interface AdvisorBriefing {
   topAction: AdvisorAction;
 }
 
+/**
+ * Daily secretary (owner ruling 2026-12-06 15:25): the Advisor's
+ * briefing for ONE game day — the day just ended. Three sections, each
+ * a list of plain BriefLines (exactly {severity, textAr, action}, the
+ * same stored shape as the monthly briefing, so no presentation
+ * metadata ever rides the serialized state). `read` tracks whether
+ * the king has opened it (drives the header badge); a briefing
+ * derived from the records (a missed day) is never stored, so it
+ * carries no read flag of its own.
+ */
+export interface DailyBriefing {
+  day: number;
+  read: boolean;
+  /** (a) What happened since yesterday — real events only. */
+  events: BriefLine[];
+  /** (b) What he doesn't know / is missing — unmet needs, idle workplaces, blocked chains. */
+  missing: BriefLine[];
+  /** (c) Guidance — next best actions and warnings. */
+  guidance: BriefLine[];
+}
+
+/**
+ * The daily secretary's start-of-day baseline: the numbers the next
+ * rollover diffs against to name what happened during the day
+ * (completions, demolitions, treasury/population drift). One small
+ * object, rewritten every rollover; absent on pre-secretary saves
+ * (their first briefing simply skips the diff lines — nothing is
+ * invented for the missing baseline).
+ */
+export interface AdvisorDaySnapshot {
+  day: number;
+  gold: number;
+  population: number;
+  /** Player-owned occupied building slots per theme (themeId + secondThemeId). */
+  built: Partial<Record<ThemeId, number>>;
+}
+
 export type PoliceRecordKind =
   | 'birth'
   | 'marriage'
@@ -2221,6 +2258,13 @@ export interface GameState {
   lastBankNetWorthWarnMonth?: number;
   // Prompt 6 Advisor, Tax Policy & Decree Log fields
   advisorBriefing: AdvisorBriefing | null;
+  // Daily secretary (owner ruling 2026-12-06 15:25): the last 7 daily
+  // briefings + the start-of-day baseline. OPTIONAL and absent on
+  // fresh state — the OFF soak hashes the whole serialized state, so
+  // a fresh kingdom must stay byte-identical to pre-secretary saves
+  // (the flag law: serialized only once a briefing exists).
+  advisorDailyBriefings?: DailyBriefing[];
+  advisorDailySnapshot?: AdvisorDaySnapshot;
   taxPolicy: TaxPolicy;
   decrees: Decree[];
   // Politics substrate master flag (political-economy note §0):
@@ -2419,6 +2463,10 @@ export interface PersistedSaveData {
   lastBankNetWorthWarnMonth?: number;
   // Prompt 6 optional persisted fields
   advisorBriefing?: AdvisorBriefing | null;
+  // Daily secretary: optional on old saves (their first briefing
+  // skips the diff lines; nothing is invented for the missing days).
+  advisorDailyBriefings?: DailyBriefing[];
+  advisorDailySnapshot?: AdvisorDaySnapshot;
   taxPolicy?: TaxPolicy;
   decrees?: Decree[];
   // Prompt 7 optional persisted fields (provinces themselves are NEVER persisted; always recomputed on load)
