@@ -17,12 +17,17 @@ export type PalaceOfficeTab =
   | 'travel'
   | 'citizens'
   | 'eternal'
-  | 'store'
   | 'shares'
   | 'possessions';
 
 export type ThemeId =
   | 'palace'
+  // World-placement fix (2026-12-05): the Diamond & Designs Store — a
+  // standalone genesis building beside the palace (owner's law: every
+  // system gets its own independent, easy-to-reach home). Like the
+  // palace it is crown-placed at genesis, never player-built and never
+  // demolishable; it produces nothing and employs nobody.
+  | 'diamond_shop'
   // Category A: Food & Farming
   | 'wheat_farm'
   | 'farm'

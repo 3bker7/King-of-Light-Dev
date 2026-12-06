@@ -510,8 +510,13 @@ function settleOnce(
 {
   let s: GameState = createFreshGameState(13, undefined, createSeededRng(5));
   const cubeAt2 = (st: GameState, row: number, col: number) => st.cubes[row * 12 + col];
-  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: cubeAt2(s, 9, 10).id, themeId: 'sea' });
-  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: cubeAt2(s, 9, 11).id, themeId: 'shop' });
+  // Genesis fixture repair (world-placement fix round 2, 2026-12-06):
+  // (9,10) is the genesis Diamond & Designs Store's own cube now — the
+  // sea and the shop take the first two lawful owned plots by scan.
+  const firstEmptyOwned2 = (st: GameState) =>
+    st.cubes.find((c) => c.owner === 'player' && c.themeId === null && !c.isRocky)!;
+  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: firstEmptyOwned2(s).id, themeId: 'sea' });
+  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: firstEmptyOwned2(s).id, themeId: 'shop' });
   s = { ...s, citizens: runLaborMatching(s.citizens, s.cubes, s.population, s.totalMonths).citizens };
   const purses = (x: GameState) =>
     (x.treasurySilver ?? 0) +

@@ -13,6 +13,7 @@ import {
 } from './components/Modals';
 import { Objectives, ObjectivesChip } from './components/Objectives';
 import { BankOverlay } from './components/BankOverlay';
+import { DesignsStoreOverlay } from './components/DesignsStoreOverlay';
 import { EmbassyOverlay } from './components/EmbassyOverlay';
 import { MarketOverlay } from './components/MarketOverlay';
 import {
@@ -384,6 +385,9 @@ export default function App() {
   // clearing it restores the exact persisted look.
   const [visualPreview, setVisualPreview] =
     useState<import('./game/themePackages').VisualSelection | null>(null);
+  // World-placement fix (2026-12-05): the designs store's own overlay,
+  // opened from its own building beside the palace (or from «ممتلكاتي»).
+  const [designsStoreOpen, setDesignsStoreOpen] = useState(false);
   const [bankOverlayOpen, setBankOverlayOpen] = useState(false);
   const [advisorOverlayOpen, setAdvisorOverlayOpen] = useState(false);
   const [advisorInitialTab, setAdvisorInitialTab] = useState<
@@ -1183,6 +1187,10 @@ export default function App() {
         setSharedWorldOpen(false);
       } else if (advisorOverlayOpen) {
         setAdvisorOverlayOpen(false);
+      } else if (designsStoreOpen) {
+        // Leaving the store ends any preview (it lives only there).
+        setVisualPreview(null);
+        setDesignsStoreOpen(false);
       } else if (bankOverlayOpen) {
         setBankOverlayOpen(false);
       } else if (openOfficeTab !== null) {
@@ -1232,6 +1240,7 @@ export default function App() {
     marketOverlayOpen,
     sharedWorldOpen,
     advisorOverlayOpen,
+    designsStoreOpen,
     bankOverlayOpen,
     openOfficeTab,
     bulkBuyMode,
@@ -1363,6 +1372,14 @@ export default function App() {
     setKingdomCardOpen(false);
     setOpenBuildCategory(null);
     setPulsingTheme(null);
+    // World-placement fix (2026-12-05): the Diamond & Designs Store is
+    // entered by tapping its own building — one tap opens its overlay
+    // directly (its system home), never a palace panel.
+    if (state.cubes[cubeId]?.themeId === 'diamond_shop') {
+      setSelectedCubeId(null);
+      setDesignsStoreOpen(true);
+      return;
+    }
     setSelectedCubeId(cubeId);
   };
 
@@ -2804,6 +2821,10 @@ export default function App() {
           closeScenePanelsOnPhone();
           setOpenOfficeTab(tab);
         }}
+        onOpenDesignsStore={() => {
+          closeScenePanelsOnPhone();
+          setDesignsStoreOpen(true);
+        }}
         onOpenBank={() => {
           closeScenePanelsOnPhone();
           setBankOverlayOpen(true);
@@ -2832,15 +2853,12 @@ export default function App() {
         <PalaceOfficesOverlay
           state={state}
           activeTab={openOfficeTab}
-          onChangeTab={(tab) => {
-            // Leaving the store ends any preview (it lives only there).
-            if (tab !== 'store') setVisualPreview(null);
-            setOpenOfficeTab(tab);
-          }}
+          onChangeTab={(tab) => setOpenOfficeTab(tab)}
           onBuildHouseFromFax={handleBuildHouseFromFax}
-          onClose={() => {
-            setVisualPreview(null);
+          onClose={() => setOpenOfficeTab(null)}
+          onOpenDesignsStore={() => {
             setOpenOfficeTab(null);
+            setDesignsStoreOpen(true);
           }}
           isOnlineWorld={isOnlineSession}
           myUid={worldUser?.uid ?? null}
@@ -2875,6 +2893,27 @@ export default function App() {
           }
           onCancelShareOffer={(offerId, byCitizenId) =>
             dispatch({ type: 'CANCEL_SHARE_OFFER', offerId, byCitizenId })
+          }
+        />
+      )}
+
+      {/* World-placement fix (2026-12-05): the Diamond & Designs Store —
+          its own overlay for its own building beside the palace. */}
+      {designsStoreOpen && (
+        <DesignsStoreOverlay
+          state={state}
+          onClose={() => {
+            setVisualPreview(null);
+            setDesignsStoreOpen(false);
+          }}
+          onApplyPackage={(packageId) =>
+            dispatch({ type: 'SET_VISUAL_PACKAGE', packageId })
+          }
+          onSetBuildingVariant={(themeId, packageId) =>
+            dispatch({ type: 'SET_BUILDING_VARIANT', themeId, packageId })
+          }
+          onClaimPackage={(packageId) =>
+            dispatch({ type: 'CLAIM_THEME_PACKAGE', packageId })
           }
           previewSelection={visualPreview}
           onSetPreview={setVisualPreview}

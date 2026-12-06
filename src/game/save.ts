@@ -18,6 +18,8 @@ import {
   SEEDED_ROCKY_COORDS,
   SEEDED_VILLAGE_COORDS,
   STARTING_REPUTATION,
+  STARTING_SHOP_COL,
+  STARTING_SHOP_ROW,
   THEMES,
   TOTAL_CUBES,
   TRADED_RESOURCES,
@@ -411,6 +413,66 @@ function migrateSaveToV2(raw: PersistedSaveData): PersistedSaveData {
         privateOwnerId: null,
         privateIntendedTheme: null,
         privateBuildRetries: 0,
+      };
+    }
+  }
+
+  // World-placement fix (2026-12-05): guarantee the Diamond & Designs
+  // Store exists in kingdoms founded before the designs system got its
+  // own building. Prefer its genesis cube beside the palace; if that
+  // cube is taken, use the empty owned cube nearest the palace.
+  // Nothing is ever evicted or refunded here: a kingdom with no empty
+  // owned cube keeps its exact layout (the store simply has no plot
+  // yet), and private/collateral/embassy cubes are never touched.
+  const hasShop = cubes.some(
+    (c) => c.owner === 'player' && c.themeId === 'diamond_shop'
+  );
+  if (!hasShop) {
+    const embassyCubeIds = new Set(
+      (Array.isArray(raw.embassyPlots) ? raw.embassyPlots : []).map(
+        (p) => p?.cubeId
+      )
+    );
+    const isEmptyOwned = (c: Cube) =>
+      c.owner === 'player' &&
+      c.themeId === null &&
+      c.secondThemeId === null &&
+      c.privateOwnerId == null &&
+      c.collateralLoanId == null &&
+      !embassyCubeIds.has(c.id);
+    const genesisIdx = STARTING_SHOP_ROW * GRID_SIZE + STARTING_SHOP_COL;
+    const genesisCube = cubes[genesisIdx];
+    let target: Cube | undefined;
+    if (genesisCube && isEmptyOwned(genesisCube)) {
+      target = genesisCube;
+    } else {
+      const palaceCube = cubes.find(
+        (c) => c.owner === 'player' && c.themeId === 'palace'
+      );
+      if (palaceCube) {
+        const distSq = (c: Cube) =>
+          (c.row - palaceCube.row) * (c.row - palaceCube.row) +
+          (c.col - palaceCube.col) * (c.col - palaceCube.col);
+        target = cubes
+          .filter(isEmptyOwned)
+          .sort((a, b) => distSq(a) - distSq(b))[0];
+      }
+    }
+    if (target) {
+      const idx = target.row * GRID_SIZE + target.col;
+      cubes[idx] = {
+        ...target,
+        themeId: 'diamond_shop',
+        secondThemeId: null,
+        builtAt: Date.now(),
+        secondBuiltAt: null,
+        progress: 0,
+        secondProgress: 0,
+        shortage: null,
+        secondShortage: null,
+        isVillage: false,
+        villageName: null,
+        villageLoyaltyDays: 0,
       };
     }
   }

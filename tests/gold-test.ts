@@ -32,6 +32,19 @@ function check(name: string, cond: boolean, detail = '') {
 function cubeAt(s: GameState, row: number, col: number) {
   return s.cubes[row * 12 + col];
 }
+
+/** First lawful owned build plot, by property.
+ * Genesis fixture repair (world-placement fix round 2, 2026-12-06):
+ * the suites' canonical first build plot (9,10) is the genesis Diamond
+ * & Designs Store's own cube now, so a hard-coded build there is
+ * refused as occupied. The intent is "the first lawful owned plot" —
+ * scan owned empty non-rocky cubes instead of naming one cube.
+ */
+function firstEmptyOwned(s: GameState) {
+  return s.cubes.find(
+    (c) => c.owner === 'player' && c.themeId === null && !c.isRocky
+  )!;
+}
 function ticks(s: GameState, n: number): GameState {
   let cur = s;
   for (let i = 0; i < n; i++) cur = gameReducer(cur, { type: 'TICK' });
@@ -131,8 +144,8 @@ function ticks(s: GameState, n: number): GameState {
 // ---------- 5. Zero-mint: live ticks with a staffed shop + sea ----------
 {
   let s = createFreshGameState(13);
-  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: cubeAt(s, 9, 10).id, themeId: 'sea' });
-  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: cubeAt(s, 9, 11).id, themeId: 'shop' });
+  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: firstEmptyOwned(s).id, themeId: 'sea' });
+  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: firstEmptyOwned(s).id, themeId: 'shop' });
   // Tier 2-C: this scenario's own title says "staffed shop + sea" — the
   // sea now needs its crew actually seated (labor matching, as in play).
   s = { ...s, citizens: runLaborMatching(s.citizens, s.cubes, s.population, s.totalMonths).citizens };
@@ -158,8 +171,8 @@ function ticks(s: GameState, n: number): GameState {
 // ---------- 6. Offline: conservation across a full month boundary ----------
 {
   let s = createFreshGameState(15);
-  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: cubeAt(s, 9, 10).id, themeId: 'sea' });
-  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: cubeAt(s, 9, 11).id, themeId: 'shop' });
+  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: firstEmptyOwned(s).id, themeId: 'sea' });
+  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: firstEmptyOwned(s).id, themeId: 'shop' });
   const total0 = totalWorldSilver(s);
   const savedAt = Date.now();
   const persisted = serializeGameState(s, savedAt);

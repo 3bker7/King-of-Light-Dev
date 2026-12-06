@@ -63,13 +63,23 @@ const cubeAt = (s: GameState, row: number, col: number): Cube =>
 
 function placeSeaState(): GameState {
   let s = createFreshGameState(1_000_000);
+  // Genesis fixture repair (world-placement fix round 2, 2026-12-06):
+  // (9,10) is the genesis Diamond & Designs Store's own cube now, so
+  // the sea takes the first lawful owned plot by scan, and readers
+  // find it by its theme, not by its old cube.
+  const seaCube = s.cubes.find(
+    (c) => c.owner === 'player' && c.themeId === null && !c.isRocky
+  )!;
   s = gameReducer(s, {
     type: 'PLACE_THEME',
-    cubeId: cubeAt(s, 9, 10).id,
+    cubeId: seaCube.id,
     themeId: 'sea',
   });
   return s;
 }
+
+const seaCubeOf = (s: GameState): Cube =>
+  s.cubes.find((c) => c.themeId === 'sea')!;
 
 function crewUp(s: GameState): GameState {
   return {
@@ -94,7 +104,7 @@ const seaCrewOf = (s: GameState, cubeId: number): Citizen[] =>
   );
 
   const s = placeSeaState();
-  const seaCube = cubeAt(s, 9, 10);
+  const seaCube = seaCubeOf(s);
   const key = makeSlotKey(seaCube.id, 0);
   check(
     'A1: sea slot is NOT abstractly staffed when population < crew',
@@ -132,7 +142,7 @@ const seaCrewOf = (s: GameState, cubeId: number): Citizen[] =>
 // ---------- A2. Fish production consumes the seated crew (live path) ----------
 {
   const s = placeSeaState();
-  const seaCube = cubeAt(s, 9, 10);
+  const seaCube = seaCubeOf(s);
 
   const runTicks = (st: GameState, n: number): number => {
     let cubes = st.cubes;
@@ -285,7 +295,7 @@ const seaCrewOf = (s: GameState, cubeId: number): Citizen[] =>
 // ---------- A4. Sea crews survive serialize -> hydrate ----------
 {
   const crewed = crewUp(placeSeaState());
-  const seaCube = cubeAt(crewed, 9, 10);
+  const seaCube = seaCubeOf(crewed);
   const restored = hydrateGameState(serializeGameState(crewed, Date.now()));
   check(
     'A4: both fishermen keep their sea jobs after hydrate',

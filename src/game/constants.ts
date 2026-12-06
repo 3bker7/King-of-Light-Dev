@@ -20,6 +20,51 @@ export const STARTING_PALACE_ROW = 10;
 export const STARTING_PALACE_COL = 10;
 export const STARTING_HOUSES_ROW = 10;
 export const STARTING_HOUSES_COL = 11;
+// World-placement fix (2026-12-05), RELOCATED by the coordinator's
+// ruling (owner decision 124, 2026-12-05 22:44): ready buildings are
+// placed BY SUITABILITY, never hard-coded to one fixed cube. The store
+// originally stood at (11,11) / cube 143 — the founding house's southern
+// neighbour, the cube its doorstep approach and its children's dwell
+// ring live on. Measured on the adopted tree (fix round 1), the shop
+// there collapsed the house slot-0 dwell ring from 7/12 lawful points
+// to 2/12 (children stacked at the door again) and strangled the house
+// door's route network (a sea/full building was refused on 5 of the 6
+// remaining owned genesis cubes). Fix round 2 audited EVERY owned
+// genesis cube against the properties below (probe evidence:
+// linker-world-placement-2026-12-06/fix). Cube 142 — the round-1
+// report's candidate — FAILED its own doorstep audit: it is the
+// PALACE's doorstep-approach cube, so the shop there displaced the
+// palace doorstep to the palace's east side, degraded the house→palace
+// walking lanes (one lane could no longer offset, the other crossed a
+// building footprint) and broke the C2 layout's baseline behaviour.
+// Cubes 119/129/141 each stranded a door in a baseline-tolerated
+// layout; 143 is the original defect.
+//
+// Cube 118 — (9,10), directly north of the palace — is the site that
+// passes every property:
+//   · owned at genesis, empty, non-rocky;
+//   · lawful for a full building under the free-space clearance law
+//     (validatePlacementClearance: ok — its own door reachable, no
+//     existing door sealed);
+//   · outside every doorstep-approach and dwell ring: the palace and
+//     founding-house doorsteps keep their exact baseline anchors, and
+//     the house dwell ring stays at the baseline 7/12 lawful
+//     candidates on BOTH slots with the shop standing here;
+//   · door-network reachability preserved: auditDoorReachability names
+//     zero unreachable doors at genesis, the C2/A6 citizen-life layouts
+//     behave exactly as on the shop-less baseline, and the house→palace
+//     street route keeps its baseline geometry (5 waypoints, both
+//     lanes offsetting cleanly).
+// Its one honest cost, recorded rather than hidden: with the shop
+// consuming the owned block's north bridge cell, cube 143 becomes the
+// last walking bridge to the house/shop doors — so the clearance law
+// refuses a sea or a full building there (farms, being transit-legal
+// fields, stay lawful). Every other remaining owned cube (119/129/
+// 141/142) accepts sea and full buildings exactly as on baseline.
+// The world-placement suite pins these properties, so the choice stays
+// auditable: if genesis ever changes, the suite re-audits the site.
+export const STARTING_SHOP_ROW = 9;
+export const STARTING_SHOP_COL = 10;
 
 // Expansion & Distance Pricing (WP3)
 export const CUBE_PURCHASE_BASE_COST = 30;
@@ -422,6 +467,21 @@ export const CATEGORY_ORDER: ThemeCategory[] = [
 export const THEMES: Record<ThemeId, ThemeDefinition> = {
   palace: {
     id: 'palace',
+    category: null,
+    footprint: 'full',
+    cost: 0,
+    cycleSeconds: null,
+    workers: 0,
+    unlockLevel: 1,
+    nonDemolishable: true,
+  },
+  // World-placement fix (2026-12-05): the Diamond & Designs Store's own
+  // building beside the palace. Category null keeps it out of the build
+  // dock (it is crown-placed at genesis like the palace); it runs no
+  // production cycle, employs nobody and shelters nobody, so it is
+  // inert for needs, staffing and the satisfaction anchor.
+  diamond_shop: {
+    id: 'diamond_shop',
     category: null,
     footprint: 'full',
     cost: 0,

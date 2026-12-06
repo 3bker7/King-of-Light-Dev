@@ -312,7 +312,21 @@ if (sDef && defaultedCubes.length > 0) {
   }
   let st: GameState = { ...cur, cubes: out.cubes, bankLoans: out.bankLoans, peoplesBank: out.peoplesBank, palaceOfPeople: out.palaceOfPeople, bankTrust: out.bankTrust, gold: out.gold + 100000, totalMonths: 3 } as GameState;
   const wBefore = world(st);
-  for (const cid of collIds.filter((id) => st.cubes[id].owner === 'bank')) {
+  // Genesis note (world-placement adoption, 2026-12-06): cube 118 is no
+  // longer empty collateral land — the Diamond & Designs Store stands on
+  // it at genesis (relocated there by fix round 2's property audit), and
+  // isEligibleCollateralCube rightly requires an
+  // empty cube (the crown landmark must never be pledgeable). collIds
+  // therefore holds 5 cubes, not 6, and the buyback loop below runs one
+  // fewer iteration; the count check pins that the loop still covered
+  // EVERY defaulted cube.
+  const bankOwnedIds = collIds.filter((id) => st.cubes[id].owner === 'bank');
+  check(
+    'cycle: every collateral cube defaulted to the bank',
+    bankOwnedIds.length === collIds.length,
+    `bankOwned=${bankOwnedIds.length} collIds=${collIds.length}`
+  );
+  for (const cid of bankOwnedIds) {
     const bb = executeBuybackCube(st, cid);
     check('cycle: buyback succeeds', bb.success, bb.errorAr ?? '');
     st = bb.state;

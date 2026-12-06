@@ -7,12 +7,12 @@ import {
   Crown,
   Gauge,
   Hammer,
+  Gem,
   Heart,
   Home,
   Landmark,
   MapPin,
   Mountain,
-  Palette,
   Scale,
   Shield,
   Sparkles,
@@ -89,7 +89,6 @@ import { STRINGS } from '../game/strings';
 import {
   getVariantDisplayName,
   PACKAGE_COVERED_THEMES,
-  THEME_PACKAGES,
 } from '../game/themePackages';
 import {
   computeTaxMoodDelta,
@@ -152,6 +151,9 @@ interface InspectorProps {
   onBuildProducer?: (resource: TradedResourceKey) => void;
   onOpenOffice?: (tab: PalaceOfficeTab) => void;
   onOpenBank?: () => void;
+  /** World-placement fix (2026-12-05): opens «متجر الماس» — the designs
+   * store's own overlay, homed in its own building beside the palace. */
+  onOpenDesignsStore?: () => void;
   onOpenAdvisor?: (tab?: AdvisorTab) => void;
   onSetTaxPolicy?: (mode: TaxPolicyMode, percent: number) => void;
   onBuybackCube?: (cubeId: number) => void;
@@ -1087,6 +1089,7 @@ export function Inspector({
   onBuildProducer,
   onOpenOffice,
   onOpenBank,
+  onOpenDesignsStore,
   onOpenAdvisor,
   onSetTaxPolicy,
   onBuybackCube,
@@ -1632,19 +1635,6 @@ export function Inspector({
                     {officeCounts.policeTotal}
                   </span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenOffice('store')}
-                  className="col-span-2 flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[11px] font-extrabold text-[#2B2118] transition-colors"
-                >
-                  <span className="flex items-center gap-1 min-w-0 truncate">
-                    <Palette className="w-3.5 h-3.5 text-[#14524A] shrink-0" />
-                    <span>متجر حزم المظهر</span>
-                  </span>
-                  <span className="text-[#14524A] text-[10px] font-extrabold">
-                    {THEME_PACKAGES[state.visualSelection.packageId].nameAr}
-                  </span>
-                </button>
                 {onOpenBank && (
                   <button
                     type="button"
@@ -1676,6 +1666,13 @@ export function Inspector({
                   </button>
                 )}
               </div>
+              {/* World-placement fix (2026-12-05): the designs store is
+                  not a palace office any more — signpost its real home
+                  so nobody hunts for it inside the palace. */}
+              <p className="text-[10px] font-bold text-[#6F5C43] leading-relaxed">
+                متجر الماس وحزم المظهر له مبناه المستقل بجانب القصر —
+                اضغط عليه في العالم لتفتح المتجر.
+              </p>
             </div>
           )}
         </div>
@@ -2616,6 +2613,35 @@ export function Inspector({
                   />
                 </div>
               )}
+            </div>
+          ) : selectedCube.themeId === 'diamond_shop' ? (
+            // World-placement fix (2026-12-05): the Diamond & Designs
+            // Store's own card — its overlay is the system home, this
+            // card is the door (also reachable by tapping the building,
+            // which opens the store directly).
+            <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#C9962E] space-y-2.5">
+              <div className="flex items-center gap-2 text-[#2B2118]">
+                <div className="w-8 h-8 rounded-lg bg-[#14524A]/15 text-[#14524A] flex items-center justify-center shrink-0">
+                  <Gem className="w-4 h-4" />
+                </div>
+                <div className="text-sm font-extrabold">
+                  {STRINGS.themes.diamond_shop.name}
+                </div>
+              </div>
+              <p className="text-xs text-[#6F5C43] leading-relaxed">
+                {STRINGS.themes.diamond_shop.summary}
+              </p>
+              <button
+                type="button"
+                disabled={!onOpenDesignsStore}
+                onClick={onOpenDesignsStore}
+                className="w-full px-2.5 py-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold transition-colors"
+              >
+                فتح متجر الماس — حزم المظهر والتصاميم
+              </button>
+              <p className="text-[11px] font-bold text-[#8A5F12]">
+                {STRINGS.inspector.palaceNonDemolishable}
+              </p>
             </div>
           ) : selectedCube.themeId === 'palace' ? (
             renderPalacePanel()

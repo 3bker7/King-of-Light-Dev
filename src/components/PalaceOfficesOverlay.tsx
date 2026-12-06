@@ -2,7 +2,6 @@ import {
   Backpack,
   BookOpen,
   Briefcase,
-  Eye,
   FileText,
   Hammer,
   Heart,
@@ -12,7 +11,6 @@ import {
   Scale,
   ScrollText,
   Shield,
-  ShoppingBag,
   Users,
   X,
 } from 'lucide-react';
@@ -43,25 +41,17 @@ import { CLASS_LABELS_AR } from '../game/classes';
 import { opinionBandAr, TRAIT_LABELS_AR } from '../game/personality';
 import { STRINGS } from '../game/strings';
 import {
-  buildPackagePreviewSelection,
-  buildPiecePreviewSelection,
   getPackagePriceLabelAr,
-  getPackageVariantDisplayName,
   getVariantDisplayName,
   GROUND_SKIN_NAMES_AR,
-  isCompletePackageApplied,
   isPackageOwned,
   PACKAGE_COVERED_THEMES,
   PACKAGE_IDS,
   POSSESSIONS_INTRO_CARD,
   resolveBuildingPackage,
-  resolveGroundSkinId,
-  resolveOutfitPaletteId,
-  SKINS_STORE_INTRO_CARD,
   THEME_PACKAGES,
   type AdvisorIntroCard,
   type PackageId,
-  type VisualSelection,
 } from '../game/themePackages';
 import type {
   CitizenAttrKey,
@@ -103,9 +93,13 @@ interface PalaceOfficesOverlayProps {
   ) => void;
   onAcceptShareOffer?: (offerId: number, buyerId: number) => void;
   onCancelShareOffer?: (offerId: number, byCitizenId: number) => void;
-  /** Round 3 preview: a throwaway selection shown in the world, never saved. */
-  previewSelection?: VisualSelection | null;
-  onSetPreview?: (selection: VisualSelection | null) => void;
+  /**
+   * World-placement fix (2026-12-05): «ممتلكاتي» still points at the
+   * store for unowned packages — but the store now opens as its own
+   * overlay from its own building, so this callback leaves the palace
+   * offices and opens DesignsStoreOverlay instead of switching tabs.
+   */
+  onOpenDesignsStore?: () => void;
 }
 
 const ATTR_LABELS_AR: Record<CitizenAttrKey, string> = {
@@ -145,14 +139,13 @@ const POLICE_KIND_LABELS: Record<PoliceRecordKind, { label: string; cls: string 
 
 const MAX_CITIZEN_ROWS = 50;
 
-const STORE_INTRO_SEEN_KEY = 'noor-skins-store-intro-seen-v1';
 const POSSESSIONS_INTRO_SEEN_KEY = 'noor-possessions-intro-seen-v1';
 
 /**
  * B9 advisor intro block (Round 2 pattern): opens on first visit, «فهمت»
  * records it in localStorage, and the ؟ button replays it on demand.
  */
-function IntroCardBlock({
+export function IntroCardBlock({
   card,
   seenKey,
   replayLabel,
@@ -213,231 +206,12 @@ function IntroCardBlock({
 }
 
 /**
- * Graphics Round 3 — «متجر حزم المظهر» (Appearance Packages Store). The ONE store surface
- * (it replaces the Round 2 «الحزم والمظهر» tab): browse packages and their
- * pieces by their full «building — package» names, PREVIEW any of them in
- * the world (temporary, visibly marked, never persisted), and claim a
- * package — free throughout testing, with ownership recorded per player.
- * Activation lives in «ممتلكاتي», not here.
+ * World-placement fix (2026-12-05): the Skins Store no longer lives
+ * here. «متجر الماس» — the designs system — moved to its own building
+ * beside the palace and its own overlay (DesignsStoreOverlay.tsx),
+ * opened by tapping that building. The palace offices keep the royal
+ * diwans and «ممتلكاتي»; the store is not a palace office any more.
  */
-function SkinsStorePanel({
-  state,
-  onApplyPackage,
-  onClaimPackage,
-  previewSelection,
-  onSetPreview,
-}: {
-  state: GameState;
-  onApplyPackage?: (packageId: PackageId) => void;
-  onClaimPackage?: (packageId: PackageId) => void;
-  previewSelection?: VisualSelection | null;
-  onSetPreview?: (selection: VisualSelection | null) => void;
-}) {
-  const selection = state.visualSelection;
-  const previewing = previewSelection != null;
-
-  const endPreview = () => onSetPreview?.(null);
-
-  return (
-    <>
-      <div className="flex items-center justify-between">
-        <span className="font-extrabold text-[#2B2118]">متجر حزم المظهر</span>
-        <IntroCardBlock
-          card={SKINS_STORE_INTRO_CARD}
-          seenKey={STORE_INTRO_SEEN_KEY}
-          replayLabel="ما هو متجر حزم المظهر؟"
-        />
-      </div>
-
-      {previewing && (
-        <div className="p-2.5 rounded-xl bg-[#FBF0D2] border-2 border-[#C9962E] space-y-1.5">
-          <div className="flex items-center gap-1.5 font-extrabold text-[#7D530D]">
-            <Eye className="w-4 h-4" />
-            وضع المعاينة
-          </div>
-          <p className="text-[11px] font-bold text-[#7D530D] leading-relaxed">
-            الشكل الذي تراه في المملكة الآن معاينة مؤقتة — لم يُحفظ ولم يُشترَ
-            شيء. إنهاء المعاينة يرجع مملكتك لشكلها المحفوظ كما كان بالضبط.
-          </p>
-          <button
-            type="button"
-            onClick={endPreview}
-            className="px-2.5 py-1.5 rounded-lg bg-[#C9962E] hover:bg-[#B5851F] text-white text-[11px] font-extrabold transition-colors"
-          >
-            إنهاء المعاينة
-          </button>
-        </div>
-      )}
-
-      {PACKAGE_IDS.map((pkgId) => {
-        const pkg = THEME_PACKAGES[pkgId];
-        const owned = isPackageOwned(selection, pkgId);
-        const isKingdomPackage = selection.packageId === pkgId;
-        const fullyApplied =
-          isKingdomPackage && Object.keys(selection.overrides).length === 0;
-        const isPackagePreviewed =
-          previewing &&
-          previewSelection.packageId === pkgId &&
-          Object.keys(previewSelection.overrides).length === 0;
-        const priceLabel = getPackagePriceLabelAr(pkg);
-        return (
-          <div
-            key={pkgId}
-            className={`p-2.5 rounded-xl border space-y-2 ${
-              isKingdomPackage
-                ? 'bg-[#FDF8EC] border-[#C9962E]'
-                : 'bg-[#FDF8EC] border-[#E3D3AC]'
-            }`}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-extrabold text-[#2B2118]">{pkg.nameAr}</span>
-              <span
-                className={`px-1.5 py-0.5 rounded-md border text-[10px] font-extrabold ${
-                  owned
-                    ? 'bg-[#E0EFEF] border-[#8EC5C0] text-[#14524A]'
-                    : 'bg-[#E3F3E6] border-[#9CD0A7] text-[#2D6E3B]'
-                }`}
-              >
-                {owned ? 'في ممتلكاتك' : priceLabel}
-              </span>
-            </div>
-            <p className="text-[11px] text-[#4F3F2B] leading-relaxed">
-              {pkg.taglineAr}
-            </p>
-
-            {/* The package's pieces — every one named «building — package» */}
-            <div className="space-y-1">
-              {PACKAGE_COVERED_THEMES.filter(
-                (themeId) => pkg.variants[themeId]
-              ).map((themeId) => {
-                const isPiecePreviewed =
-                  previewing &&
-                  previewSelection.packageId === selection.packageId &&
-                  previewSelection.overrides[themeId] === pkgId;
-                return (
-                  <div
-                    key={themeId}
-                    className="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-[#F8EED6] border border-[#E3D3AC]"
-                  >
-                    <span className="text-[11px] font-bold text-[#2B2118]">
-                      {getPackageVariantDisplayName(pkgId, themeId)}
-                      {isPiecePreviewed && (
-                        <span className="text-[#8A5F12]"> · معاينة</span>
-                      )}
-                    </span>
-                    <button
-                      type="button"
-                      disabled={!onSetPreview}
-                      onClick={() =>
-                        isPiecePreviewed
-                          ? endPreview()
-                          : onSetPreview?.(
-                              buildPiecePreviewSelection(selection, themeId, pkgId)
-                            )
-                      }
-                      className="px-2 py-1 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[10px] font-extrabold transition-colors shrink-0"
-                    >
-                      {isPiecePreviewed ? 'إنهاء' : 'معاينة'}
-                    </button>
-                  </div>
-                );
-              })}
-              <div className="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-[#F8EED6] border border-[#E3D3AC]">
-                <span className="text-[11px] font-bold text-[#2B2118]">
-                  أرضية: {GROUND_SKIN_NAMES_AR[pkg.groundSkinId]} — {pkg.nameAr}
-                </span>
-                <button
-                  type="button"
-                  disabled={!onSetPreview}
-                  onClick={() =>
-                    isPackagePreviewed
-                      ? endPreview()
-                      : onSetPreview?.(
-                          buildPackagePreviewSelection(selection, pkgId)
-                        )
-                  }
-                  className="px-2 py-1 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[10px] font-extrabold transition-colors shrink-0"
-                >
-                  {isPackagePreviewed ? 'إنهاء' : 'معاينة'}
-                </button>
-              </div>
-              <p className="text-[10px] font-bold text-[#6F5C43] leading-relaxed px-1">
-                ملابس الشعب من {pkg.nameAr} لا تظهر إلا عند تطبيق الحزمة كاملة
-                على المملكة.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-1.5 flex-wrap">
-              {!owned ? (
-                <button
-                  type="button"
-                  disabled={!onClaimPackage}
-                  onClick={() => onClaimPackage?.(pkgId)}
-                  className="px-2.5 py-1.5 rounded-lg bg-[#C9962E] hover:bg-[#B5851F] text-white text-[11px] font-extrabold transition-colors"
-                >
-                  شراء الحزمة — {priceLabel}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  disabled={fullyApplied || !onApplyPackage}
-                  onClick={() => onApplyPackage?.(pkgId)}
-                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition-colors ${
-                    fullyApplied
-                      ? 'bg-[#EFE2C2] text-[#8A5F12] cursor-default'
-                      : 'bg-[#14524A] hover:bg-[#1B685E] text-white'
-                  }`}
-                >
-                  {fullyApplied
-                    ? 'مُطبّقة على المملكة كلها الآن'
-                    : isKingdomPackage
-                      ? 'إعادة تطبيقها على كل المباني'
-                      : 'تفعيل على المملكة'}
-                </button>
-              )}
-              <button
-                type="button"
-                disabled={!onSetPreview}
-                onClick={() =>
-                  isPackagePreviewed
-                    ? endPreview()
-                    : onSetPreview?.(
-                        buildPackagePreviewSelection(selection, pkgId)
-                      )
-                }
-                className="px-2.5 py-1.5 rounded-lg bg-[#EFE2C2] hover:bg-[#E5D3A8] border border-[#DFC996] text-[#7D530D] text-[11px] font-extrabold transition-colors"
-              >
-                {isPackagePreviewed ? 'إنهاء المعاينة' : 'معاينة الحزمة كاملة'}
-              </button>
-            </div>
-            {owned && !fullyApplied && (
-              <p className="text-[10px] font-bold text-[#6F5C43]">
-                التفعيل والتبديل بين ممتلكاتك متاح أيضًا من «ممتلكاتي».
-              </p>
-            )}
-          </div>
-        );
-      })}
-
-      {/* Truthful kingdom status (persisted selection, never the preview) */}
-      <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1">
-        <div className="text-[11px] font-bold text-[#4F3F2B]">
-          أرضية المملكة المحفوظة: {GROUND_SKIN_NAMES_AR[resolveGroundSkinId(selection)]}{' '}
-          — {THEME_PACKAGES[selection.packageId].nameAr}
-        </div>
-        <div className="text-[11px] font-bold text-[#4F3F2B]">
-          ملابس الشعب الحالية:{' '}
-          {resolveOutfitPaletteId(selection) === 'pharaonic_linen'
-            ? 'فرعونية — كتان أبيض وياقة ذهبية (الحزمة كاملة)'
-            : selection.packageId === 'pharaonic' &&
-                !isCompletePackageApplied(selection, 'pharaonic')
-              ? 'أساسية — الملابس الفرعونية تحتاج تطبيق الحزمة على كل المباني'
-              : 'أساسية'}
-        </div>
-      </div>
-    </>
-  );
-}
 
 /**
  * Graphics Round 3 — «ممتلكاتي» (My Possessions). The player's categorized
@@ -635,7 +409,7 @@ function PossessionsPanel({
               onClick={onGoToStore}
               className="px-2.5 py-1.5 rounded-lg bg-[#C9962E] hover:bg-[#B5851F] text-white text-[11px] font-extrabold transition-colors"
             >
-              الحصول عليها من متجر حزم المظهر —{' '}
+              الحصول عليها من متجر الماس بجانب القصر —{' '}
               {getPackagePriceLabelAr(THEME_PACKAGES[pkgId])}
             </button>
           </div>
@@ -662,8 +436,7 @@ export function PalaceOfficesOverlay({
   onCreateShareOffer,
   onAcceptShareOffer,
   onCancelShareOffer,
-  previewSelection = null,
-  onSetPreview,
+  onOpenDesignsStore,
 }: PalaceOfficesOverlayProps) {
   const { citizens, totalMonths, policeRecords, officeFaxes, eternalRecord } =
     state;
@@ -809,7 +582,6 @@ export function PalaceOfficesOverlay({
     { id: 'travel', label: 'مكتب السفر', icon: Plane },
     { id: 'citizens', label: 'سجل المواطنين', icon: Users },
     { id: 'eternal', label: 'السجل الأبدي', icon: BookOpen },
-    { id: 'store', label: 'متجر حزم المظهر', icon: ShoppingBag },
     { id: 'shares', label: 'سجل الأنصبة', icon: Scale },
     { id: 'possessions', label: 'ممتلكاتي', icon: Backpack },
   ];
@@ -1498,16 +1270,6 @@ export function PalaceOfficesOverlay({
             </div>
           )}
 
-          {activeTab === 'store' && (
-            <SkinsStorePanel
-              state={state}
-              onApplyPackage={onApplyPackage}
-              onClaimPackage={onClaimPackage}
-              previewSelection={previewSelection}
-              onSetPreview={onSetPreview}
-            />
-          )}
-
           {activeTab === 'shares' && (
             <SharesPanel
               state={state}
@@ -1528,7 +1290,7 @@ export function PalaceOfficesOverlay({
               state={state}
               onApplyPackage={onApplyPackage}
               onSetBuildingVariant={onSetBuildingVariant}
-              onGoToStore={() => onChangeTab('store')}
+              onGoToStore={onOpenDesignsStore}
             />
           )}
 

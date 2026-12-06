@@ -50,11 +50,28 @@ function cubeAt(s: GameState, col: number, row: number) {
   return s.cubes[row * 12 + col];
 }
 
+/** Genesis fixture repair (world-placement adoption, 2026-12-06): the
+ * Diamond & Designs Store stands on an owned genesis cube (143 in
+ * round 1; relocated to 118 by fix round 2's property audit), and under
+ * the clearance law (a placement may never seal a building's door) a
+ * hard-coded sea cube is a fragile assumption — with the shop at 143
+ * the old sea cube (129) was outright unlawful. The fixture's intent is
+ * "a sea, somewhere lawful": place it on the first owned empty cube
+ * where the placement actually lands. */
+function placeSea(s: GameState): GameState {
+  for (const c of s.cubes) {
+    if (c.owner !== 'player' || c.themeId !== null || c.secondThemeId !== null) continue;
+    const next = gameReducer(s, { type: 'PLACE_THEME', cubeId: c.id, themeId: 'sea' });
+    if (next.cubes[c.id].themeId === 'sea') return next;
+  }
+  return s;
+}
+
 /** Genesis + a staffed farm and a staffed sea (the reasonable
  * player's first workplaces), crews seated by labor matching. */
 function farmSeaState(seed = 13): GameState {
   let s = createFreshGameState(seed);
-  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: cubeAt(s, 9, 10).id, themeId: 'sea' });
+  s = placeSea(s);
   s = gameReducer(s, { type: 'PLACE_THEME', cubeId: cubeAt(s, 9, 11).id, themeId: 'farm' });
   const matched = runLaborMatching(s.citizens, s.cubes, s.population, s.totalMonths);
   return { ...s, citizens: matched.citizens };
@@ -229,7 +246,7 @@ function processorInput(
   // Mid-month arrival + death with the mint-rule sweep (a lone
   // sea: crew of 2 at wage 12, the floor's twin).
   let s3 = createFreshGameState(13);
-  s3 = gameReducer(s3, { type: 'PLACE_THEME', cubeId: cubeAt(s3, 9, 10).id, themeId: 'sea' });
+  s3 = placeSea(s3);
   const matched3 = runLaborMatching(s3.citizens, s3.cubes, s3.population, s3.totalMonths);
   s3 = { ...s3, citizens: matched3.citizens };
   const shopCube = s3.cubes.find((c) => c.themeId === 'sea')!;

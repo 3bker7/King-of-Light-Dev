@@ -52,6 +52,27 @@ function check(name: string, cond: boolean, detail = '') {
 function cubeAt(s: GameState, row: number, col: number) {
   return s.cubes[row * 12 + col];
 }
+
+/** First lawful owned build plot, by property (see placeSea below). */
+function firstEmptyOwned(s: GameState) {
+  return s.cubes.find(
+    (c) => c.owner === 'player' && c.themeId === null && !c.isRocky
+  )!;
+}
+
+/** * Genesis fixture repair (world-placement fix round 2, 2026-12-06):
+ * the suites' canonical first build plot (9,10) is the genesis Diamond
+ * & Designs Store's own cube now, so a hard-coded build there is
+ * refused as occupied. The intent is "the first lawful owned plot" —
+ * scan owned empty non-rocky cubes instead of naming one cube.
+ */
+function placeSea(s: GameState): GameState {
+  return gameReducer(s, {
+    type: 'PLACE_THEME',
+    cubeId: firstEmptyOwned(s).id,
+    themeId: 'sea',
+  });
+}
 function ticks(s: GameState, n: number): GameState {
   let cur = s;
   for (let i = 0; i < n; i++) cur = gameReducer(cur, { type: 'TICK' });
@@ -102,7 +123,7 @@ function ticks(s: GameState, n: number): GameState {
 {
   const s = createFreshGameState(1_000_000);
   const rockyOwned = cubeAt(s, 9, 9); // rocky + owned + empty
-  const plainOwned = cubeAt(s, 9, 10); // owned + empty, not rocky
+  const plainOwned = firstEmptyOwned(s); // owned + empty, not rocky (by property — (9,10) is the genesis shop's cube now)
   check('mine on plain cell -> rocky_required',
     canPlaceThemeOnCube(plainOwned, 'iron_mine', 2).reason === 'rocky_required');
   check('mine on rocky in L1 -> invalid (locked)',
@@ -121,8 +142,9 @@ function ticks(s: GameState, n: number): GameState {
 {
   let s = createFreshGameState(1_000_000);
   const goldBefore = s.gold;
-  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: cubeAt(s, 9, 10).id, themeId: 'sea' });
-  check('sea placed', cubeAt(s, 9, 10).themeId === 'sea');
+  const seaCube = firstEmptyOwned(s);
+  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: seaCube.id, themeId: 'sea' });
+  check('sea placed', s.cubes[seaCube.id].themeId === 'sea');
   check('sea cost 40 deducted, objective +20 paid', s.gold === goldBefore - 40 + 20,
     `gold=${s.gold}`);
   check('build_sea objective completed',
@@ -132,8 +154,8 @@ function ticks(s: GameState, n: number): GameState {
 // ---------- 6. Production over time ----------
 {
   let s = createFreshGameState(1_000_000);
-  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: cubeAt(s, 9, 10).id, themeId: 'sea' });
-  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: cubeAt(s, 9, 11).id, themeId: 'well' });
+  s = placeSea(s);
+  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: firstEmptyOwned(s).id, themeId: 'well' });
   s = gameReducer(s, { type: 'PLACE_THEME', cubeId: cubeAt(s, 11, 9).id, themeId: 'farm' });
   s = crewTheFleet(s); // Tier 2-C: fishermen must be seated before the sea yields fish
   const fish0 = s.warehouse.fish;
@@ -252,8 +274,8 @@ function ticks(s: GameState, n: number): GameState {
 // ---------- 14. Offline simulation ----------
 {
   let s = createFreshGameState(1_000_000);
-  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: cubeAt(s, 9, 10).id, themeId: 'sea' });
-  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: cubeAt(s, 9, 11).id, themeId: 'well' });
+  s = placeSea(s);
+  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: firstEmptyOwned(s).id, themeId: 'well' });
   s = crewTheFleet(s); // Tier 2-C: offline fish also requires the crew seated at save time
   const savedAt = Date.now();
   const persisted = serializeGameState(s, savedAt);

@@ -20,6 +20,7 @@ import {
   hydrateGameState,
 } from '../repo/src/game/gameState';
 import { computeStaffing, makeSlotKey } from '../repo/src/game/production';
+import { validatePlacementClearance } from '../repo/src/world3d/streetPathing';
 import { serializeGameState } from '../repo/src/game/save';
 import { runCitizenSpending } from '../repo/src/game/spending';
 import {
@@ -136,7 +137,36 @@ function sumJobGood(chains: ChainState, good: string): number {
 // ---------- Clothing chain: conservation over a long run ----------
 {
   const state = createFreshGameState(7);
-  placeBuildings(state, ['cotton_farm', 'weaver', 'clothing_factory', 'clothing_shop']);
+  // Genesis fixture repair (world-placement fix round 2, 2026-12-06):
+  // placeBuildings' scan-order packing (farm@117, weaver@118,
+  // factory@119, shop@129) cannot exist on the real genesis board any
+  // more — cube 118 is the Diamond & Designs Store's own cube, and the
+  // shifted packing (weaver@119, factory@129) is one the game's own
+  // placement law REFUSES: factory@129 seals the farm's door
+  // (validatePlacementClearance: seals-existing-door, sealedCubeId
+  // 117), stranding the cotton at the farm. The scenario's intent is
+  // the chain ENGINE on a lawful board, so the four buildings are
+  // placed by a lawful-arrangement search: scan order, backtracking,
+  // every step judged by the game's own clearance validator. If no
+  // lawful arrangement existed, this check would fail loudly.
+  const chainThemes: ThemeId[] = ['cotton_farm', 'weaver', 'clothing_factory', 'clothing_shop'];
+  const plots = state.cubes.filter(
+    (c) => c.owner === 'player' && c.themeId === null && c.secondThemeId === null
+  );
+  const placeLawful = (i: number): boolean => {
+    if (i === chainThemes.length) return true;
+    for (const cube of plots) {
+      if (cube.themeId !== null) continue;
+      if (!validatePlacementClearance(state.cubes, [], cube.row, cube.col, chainThemes[i], 0).ok) continue;
+      cube.themeId = chainThemes[i];
+      cube.builtAt = 1;
+      if (placeLawful(i + 1)) return true;
+      cube.themeId = null;
+      cube.builtAt = null;
+    }
+    return false;
+  };
+  check('clothing: a lawful genesis arrangement for the chain exists', placeLawful(0));
   state.warehouse.water = 500;
   state.population = 60;
   const after = runTicks(state, 6000);

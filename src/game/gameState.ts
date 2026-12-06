@@ -31,6 +31,8 @@ import {
   STARTING_PALACE_ROW,
   STARTING_POPULATION,
   STARTING_REPUTATION,
+  STARTING_SHOP_COL,
+  STARTING_SHOP_ROW,
   GENESIS_MINIMUM_WAGE_GOLD,
   ISTISNA_COLLATERAL_ID,
   MINIMUM_WAGE_DECREE_MAX,
@@ -470,6 +472,12 @@ export function createInitialCubes(now: number): Cube[] {
         row === STARTING_PALACE_ROW && col === STARTING_PALACE_COL;
       const isStartingHouses =
         row === STARTING_HOUSES_ROW && col === STARTING_HOUSES_COL;
+      // World-placement fix (2026-12-05): the Diamond & Designs Store
+      // stands at genesis on its own cube beside the palace, so the
+      // designs/diamond system has an independent home from day one
+      // instead of living inside the palace's offices.
+      const isDiamondShop =
+        row === STARTING_SHOP_ROW && col === STARTING_SHOP_COL;
       const villageName = !isOwned ? villageMap.get(key) ?? null : null;
 
       cubes.push({
@@ -477,9 +485,15 @@ export function createInitialCubes(now: number): Cube[] {
         row,
         col,
         owner: isOwned ? 'player' : 'neutral',
-        themeId: isPalace ? 'palace' : isStartingHouses ? 'house' : null,
+        themeId: isPalace
+          ? 'palace'
+          : isStartingHouses
+            ? 'house'
+            : isDiamondShop
+              ? 'diamond_shop'
+              : null,
         secondThemeId: isStartingHouses ? 'house' : null,
-        builtAt: isPalace || isStartingHouses ? now : null,
+        builtAt: isPalace || isStartingHouses || isDiamondShop ? now : null,
         secondBuiltAt: isStartingHouses ? now : null,
         progress: 0,
         secondProgress: 0,

@@ -1,0 +1,522 @@
+// World-placement fix (2026-12-05) — «متجر الماس» (Diamond & Designs
+// Store). The designs system finally has its own home: this overlay is
+// opened by tapping the store's own building beside the palace (one
+// tap from the play screen), NOT from inside the palace offices where
+// it used to sit as one more tab over a single stacked pile of rows.
+//
+// Presentation law (owner, 2026-12-05): a real skins showcase like the
+// big games — organized on TWO axes, never one pile:
+//   • «حسب الحضارة» — pick a civilization package, then its designs as
+//     visual cards in a grid;
+//   • «حسب المبنى» — pick a building, then every design that exists
+//     for it across the packages, side by side.
+// Every card reads its truth from the registry and the persisted
+// selection: the «building — package» name, the design tier derived in
+// themePackages.getDesignTier, the owned / locked / equipped state,
+// the real price label, and the game's own live-world preview (a
+// throwaway selection, never saved). Nothing here invents a skin, a
+// price or a mechanic: packages and variants come from PACKAGE_IDS /
+// THEME_PACKAGES, so a future Greek / Roman / Islamic / Ice / Fire
+// package appears here automatically the day its data lands.
+
+import { useState } from 'react';
+import { Check, Eye, Gem, X } from 'lucide-react';
+import type { GameState } from '../game/types';
+import { STRINGS } from '../game/strings';
+import {
+  DESIGN_TIER_LABELS_AR,
+  GROUND_SKIN_NAMES_AR,
+  PACKAGE_COVERED_THEMES,
+  PACKAGE_IDS,
+  SKINS_STORE_INTRO_CARD,
+  THEME_PACKAGES,
+  buildPackagePreviewSelection,
+  buildPiecePreviewSelection,
+  getDesignTier,
+  getPackagePriceLabelAr,
+  getPackageVariantDisplayName,
+  isCompletePackageApplied,
+  isPackageOwned,
+  resolveBuildingPackage,
+  resolveGroundSkinId,
+  resolveOutfitPaletteId,
+  type DesignTier,
+  type PackageId,
+  type VisualSelection,
+} from '../game/themePackages';
+import type { ThemeId } from '../game/types';
+import { IntroCardBlock } from './PalaceOfficesOverlay';
+
+// Same seen-key the store used inside the palace, so a player who
+// already dismissed the intro there is not lectured again here.
+const STORE_INTRO_SEEN_KEY = 'noor-skins-store-intro-seen-v1';
+
+const TIER_CHIP_CLASSES: Record<DesignTier, string> = {
+  legendary:
+    'bg-[#F8E7C1] border-[#C9962E] text-[#7D530D]',
+  epic: 'bg-[#E4E0F5] border-[#9A8FD0] text-[#463C8F]',
+  original: 'bg-[#EFE9DC] border-[#C9BEA9] text-[#6F5C43]',
+};
+
+interface DesignsStoreOverlayProps {
+  state: GameState;
+  onClose: () => void;
+  onApplyPackage?: (packageId: PackageId) => void;
+  onSetBuildingVariant?: (themeId: ThemeId, packageId: PackageId) => void;
+  onClaimPackage?: (packageId: PackageId) => void;
+  /** Round 3 preview: a throwaway selection shown in the world, never saved. */
+  previewSelection?: VisualSelection | null;
+  onSetPreview?: (selection: VisualSelection | null) => void;
+}
+
+function DesignCard({
+  state,
+  packageId,
+  themeId,
+  previewSelection,
+  onSetPreview,
+  onSetBuildingVariant,
+}: {
+  state: GameState;
+  packageId: PackageId;
+  themeId: ThemeId;
+  previewSelection?: VisualSelection | null;
+  onSetPreview?: (selection: VisualSelection | null) => void;
+  onSetBuildingVariant?: (themeId: ThemeId, packageId: PackageId) => void;
+}) {
+  const selection = state.visualSelection;
+  const tier = getDesignTier(packageId, themeId);
+  if (tier === null) return null;
+  const owned = isPackageOwned(selection, packageId);
+  const equippedHere = resolveBuildingPackage(selection, themeId) === packageId;
+  const previewing = previewSelection != null;
+  const isPiecePreviewed =
+    previewing &&
+    previewSelection.packageId === selection.packageId &&
+    previewSelection.overrides[themeId] === packageId;
+
+  return (
+    <div
+      className={`p-2.5 rounded-xl border space-y-2 ${
+        equippedHere
+          ? 'bg-[#FDF8EC] border-[#C9962E]'
+          : 'bg-[#FDF8EC] border-[#E3D3AC]'
+      }`}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <span className="text-[11px] font-extrabold text-[#2B2118] leading-snug">
+          {getPackageVariantDisplayName(packageId, themeId)}
+        </span>
+        <span
+          className={`px-1.5 py-0.5 rounded-md border text-[9px] font-extrabold whitespace-nowrap ${TIER_CHIP_CLASSES[tier]}`}
+        >
+          {DESIGN_TIER_LABELS_AR[tier]}
+        </span>
+      </div>
+
+      <div>
+        <span
+          className={`px-1.5 py-0.5 rounded-md border text-[10px] font-extrabold ${
+            equippedHere
+              ? 'bg-[#E0EFEF] border-[#8EC5C0] text-[#14524A]'
+              : owned
+                ? 'bg-[#F1E8CF] border-[#DFC996] text-[#7D530D]'
+                : 'bg-[#EFE9DC] border-[#C9BEA9] text-[#6F5C43]'
+          }`}
+        >
+          {equippedHere
+            ? 'مُفعّل على هذا المبنى الآن'
+            : owned
+              ? 'في ممتلكاتك — غير مُفعّل هنا'
+              : `غير مملوك — ${getPackagePriceLabelAr(THEME_PACKAGES[packageId])}`}
+        </span>
+      </div>
+
+      <div className="flex items-center gap-1.5 flex-wrap">
+        <button
+          type="button"
+          disabled={!onSetPreview}
+          onClick={() =>
+            isPiecePreviewed
+              ? onSetPreview?.(null)
+              : onSetPreview?.(
+                  buildPiecePreviewSelection(selection, themeId, packageId)
+                )
+          }
+          className="px-2 py-1 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[10px] font-extrabold transition-colors"
+        >
+          {isPiecePreviewed ? 'إنهاء المعاينة' : 'معاينة في المملكة'}
+        </button>
+        {owned && !equippedHere && (
+          <button
+            type="button"
+            disabled={!onSetBuildingVariant}
+            onClick={() => onSetBuildingVariant?.(themeId, packageId)}
+            className="px-2 py-1 rounded-lg bg-[#C9962E] hover:bg-[#B5851F] text-white text-[10px] font-extrabold transition-colors"
+          >
+            تفعيل على هذا المبنى
+          </button>
+        )}
+        {equippedHere && (
+          <span className="flex items-center gap-1 text-[10px] font-extrabold text-[#14524A]">
+            <Check className="w-3.5 h-3.5" />
+            يظهر الآن في مملكتك
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function DesignsStoreOverlay({
+  state,
+  onClose,
+  onApplyPackage,
+  onSetBuildingVariant,
+  onClaimPackage,
+  previewSelection,
+  onSetPreview,
+}: DesignsStoreOverlayProps) {
+  const selection = state.visualSelection;
+  const previewing = previewSelection != null;
+  const [axis, setAxis] = useState<'package' | 'building'>('package');
+  const [selectedPackageId, setSelectedPackageId] = useState<PackageId>(
+    selection.packageId
+  );
+  const [selectedThemeId, setSelectedThemeId] = useState<ThemeId>('palace');
+
+  const endPreview = () => onSetPreview?.(null);
+
+  const selectedPkg = THEME_PACKAGES[selectedPackageId];
+  const selectedOwned = isPackageOwned(selection, selectedPackageId);
+  const selectedIsKingdom = selection.packageId === selectedPackageId;
+  const selectedFullyApplied =
+    selectedIsKingdom && Object.keys(selection.overrides).length === 0;
+  const selectedPreviewed =
+    previewing &&
+    previewSelection.packageId === selectedPackageId &&
+    Object.keys(previewSelection.overrides).length === 0;
+
+  // Buildings that carry at least one design anywhere (the base package
+  // covers every covered theme, so this is the covered list itself,
+  // kept data-driven rather than hard-coded).
+  const buildingsWithDesigns = PACKAGE_COVERED_THEMES.filter((themeId) =>
+    PACKAGE_IDS.some((pid) => THEME_PACKAGES[pid].variants[themeId])
+  );
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/50"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="متجر الماس — حزم المظهر"
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-[560px] max-h-[86dvh] parchment-panel border-2 border-[#C9962E] shadow-2xl flex flex-col overflow-hidden"
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between px-4 py-3 bg-[#F4E7C8] border-b border-[#E3D3AC] shrink-0">
+          <div className="flex items-center gap-2 text-[#2B2118]">
+            <Gem className="w-5 h-5 text-[#14524A]" />
+            <div>
+              <h2 className="text-sm font-extrabold">متجر الماس</h2>
+              <p className="text-[11px] font-bold text-[#6F5C43]">
+                بيت حزم المظهر المستقل — بجانب قصر الحاكم
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <IntroCardBlock
+              card={SKINS_STORE_INTRO_CARD}
+              seenKey={STORE_INTRO_SEEN_KEY}
+              replayLabel="ما هو متجر الماس؟"
+            />
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={STRINGS.modals.close}
+              className="w-8 h-8 rounded-lg hover:bg-[#E7D5AE] text-[#4F3F2B] flex items-center justify-center transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Scrollable body */}
+        <div className="flex-1 overflow-y-auto parchment-scroll p-3.5 space-y-3 text-xs">
+          {previewing && (
+            <div className="p-2.5 rounded-xl bg-[#FBF0D2] border-2 border-[#C9962E] space-y-1.5">
+              <div className="flex items-center gap-1.5 font-extrabold text-[#7D530D]">
+                <Eye className="w-4 h-4" />
+                وضع المعاينة
+              </div>
+              <p className="text-[11px] font-bold text-[#7D530D] leading-relaxed">
+                الشكل الذي تراه في المملكة الآن معاينة مؤقتة — لم يُحفظ ولم
+                يُشترَ شيء. إنهاء المعاينة يرجع مملكتك لشكلها المحفوظ كما
+                كان بالضبط.
+              </p>
+              <button
+                type="button"
+                onClick={endPreview}
+                className="px-2.5 py-1.5 rounded-lg bg-[#C9962E] hover:bg-[#B5851F] text-white text-[11px] font-extrabold transition-colors"
+              >
+                إنهاء المعاينة
+              </button>
+            </div>
+          )}
+
+          {/* The two showcase axes */}
+          <div className="grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              onClick={() => setAxis('package')}
+              className={`px-2.5 py-2 rounded-lg text-[11px] font-extrabold transition-colors ${
+                axis === 'package'
+                  ? 'bg-[#14524A] text-white shadow-sm'
+                  : 'bg-[#EFE2C2] text-[#4F3F2B] hover:bg-[#E5D3A8]'
+              }`}
+            >
+              حسب الحضارة
+            </button>
+            <button
+              type="button"
+              onClick={() => setAxis('building')}
+              className={`px-2.5 py-2 rounded-lg text-[11px] font-extrabold transition-colors ${
+                axis === 'building'
+                  ? 'bg-[#14524A] text-white shadow-sm'
+                  : 'bg-[#EFE2C2] text-[#4F3F2B] hover:bg-[#E5D3A8]'
+              }`}
+            >
+              حسب المبنى
+            </button>
+          </div>
+
+          {axis === 'package' && (
+            <>
+              {/* Civilization packages — the branch rail */}
+              <div className="space-y-1.5">
+                {PACKAGE_IDS.map((pkgId) => {
+                  const pkg = THEME_PACKAGES[pkgId];
+                  const owned = isPackageOwned(selection, pkgId);
+                  const isKingdom = selection.packageId === pkgId;
+                  const isSelected = selectedPackageId === pkgId;
+                  return (
+                    <button
+                      key={pkgId}
+                      type="button"
+                      onClick={() => setSelectedPackageId(pkgId)}
+                      className={`w-full text-right p-2.5 rounded-xl border space-y-1 transition-colors ${
+                        isSelected
+                          ? 'bg-[#FDF8EC] border-[#C9962E] shadow-sm'
+                          : 'bg-[#F8EED6] border-[#E3D3AC] hover:bg-[#F3E7C6]'
+                      }`}
+                    >
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="font-extrabold text-[#2B2118]">
+                          {pkg.nameAr}
+                        </span>
+                        <span
+                          className={`px-1.5 py-0.5 rounded-md border text-[10px] font-extrabold ${
+                            owned
+                              ? 'bg-[#E0EFEF] border-[#8EC5C0] text-[#14524A]'
+                              : 'bg-[#E3F3E6] border-[#9CD0A7] text-[#2D6E3B]'
+                          }`}
+                        >
+                          {owned
+                            ? isKingdom
+                              ? 'مُطبّقة على المملكة'
+                              : 'في ممتلكاتك'
+                            : getPackagePriceLabelAr(pkg)}
+                        </span>
+                      </span>
+                      <span className="block text-[11px] text-[#4F3F2B] leading-relaxed">
+                        {pkg.taglineAr}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Package actions */}
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {!selectedOwned ? (
+                  <button
+                    type="button"
+                    disabled={!onClaimPackage}
+                    onClick={() => onClaimPackage?.(selectedPackageId)}
+                    className="px-2.5 py-1.5 rounded-lg bg-[#C9962E] hover:bg-[#B5851F] text-white text-[11px] font-extrabold transition-colors"
+                  >
+                    شراء الحزمة — {getPackagePriceLabelAr(selectedPkg)}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={selectedFullyApplied || !onApplyPackage}
+                    onClick={() => onApplyPackage?.(selectedPackageId)}
+                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition-colors ${
+                      selectedFullyApplied
+                        ? 'bg-[#EFE2C2] text-[#8A5F12] cursor-default'
+                        : 'bg-[#14524A] hover:bg-[#1B685E] text-white'
+                    }`}
+                  >
+                    {selectedFullyApplied
+                      ? 'مُطبّقة على المملكة كلها الآن'
+                      : selectedIsKingdom
+                        ? 'إعادة تطبيقها على كل المباني'
+                        : 'تفعيل على المملكة'}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={!onSetPreview}
+                  onClick={() =>
+                    selectedPreviewed
+                      ? endPreview()
+                      : onSetPreview?.(
+                          buildPackagePreviewSelection(
+                            selection,
+                            selectedPackageId
+                          )
+                        )
+                  }
+                  className="px-2.5 py-1.5 rounded-lg bg-[#EFE2C2] hover:bg-[#E5D3A8] border border-[#DFC996] text-[#7D530D] text-[11px] font-extrabold transition-colors"
+                >
+                  {selectedPreviewed
+                    ? 'إنهاء المعاينة'
+                    : 'معاينة الحزمة كاملة'}
+                </button>
+              </div>
+
+              {/* The package's designs as cards, not rows */}
+              <div className="grid grid-cols-2 gap-1.5">
+                {PACKAGE_COVERED_THEMES.filter(
+                  (themeId) => selectedPkg.variants[themeId]
+                ).map((themeId) => (
+                  <DesignCard
+                    key={themeId}
+                    state={state}
+                    packageId={selectedPackageId}
+                    themeId={themeId}
+                    previewSelection={previewSelection}
+                    onSetPreview={onSetPreview}
+                    onSetBuildingVariant={onSetBuildingVariant}
+                  />
+                ))}
+                {/* The ground skin belongs to the package as a whole */}
+                <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="text-[11px] font-extrabold text-[#2B2118] leading-snug">
+                      أرضية المملكة — {selectedPkg.nameAr}
+                    </span>
+                    <span
+                      className={`px-1.5 py-0.5 rounded-md border text-[9px] font-extrabold whitespace-nowrap ${TIER_CHIP_CLASSES.original}`}
+                    >
+                      أرضية الحزمة
+                    </span>
+                  </div>
+                  <div className="text-[11px] font-bold text-[#4F3F2B]">
+                    {GROUND_SKIN_NAMES_AR[selectedPkg.groundSkinId]}
+                    {resolveGroundSkinId(selection) ===
+                      selectedPkg.groundSkinId &&
+                      selection.packageId === selectedPackageId &&
+                      ' — تظهر الآن في مملكتك'}
+                  </div>
+                  <button
+                    type="button"
+                    disabled={!onSetPreview}
+                    onClick={() =>
+                      selectedPreviewed
+                        ? endPreview()
+                        : onSetPreview?.(
+                            buildPackagePreviewSelection(
+                              selection,
+                              selectedPackageId
+                            )
+                          )
+                    }
+                    className="px-2 py-1 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[10px] font-extrabold transition-colors"
+                  >
+                    {selectedPreviewed ? 'إنهاء المعاينة' : 'معاينة في المملكة'}
+                  </button>
+                </div>
+              </div>
+
+              <p className="text-[10px] font-bold text-[#6F5C43] leading-relaxed px-1">
+                ملابس الشعب من {selectedPkg.nameAr} لا تظهر إلا عند تطبيق
+                الحزمة كاملة على المملكة.
+              </p>
+              {selectedOwned && !selectedFullyApplied && (
+                <p className="text-[10px] font-bold text-[#6F5C43]">
+                  التفعيل والتبديل بين ممتلكاتك متاح أيضًا من «ممتلكاتي»
+                  بدواوين القصر.
+                </p>
+              )}
+            </>
+          )}
+
+          {axis === 'building' && (
+            <>
+              {/* Building rail — pick a building, see all its designs */}
+              <div className="flex items-center gap-1 flex-wrap">
+                {buildingsWithDesigns.map((themeId) => (
+                  <button
+                    key={themeId}
+                    type="button"
+                    onClick={() => setSelectedThemeId(themeId)}
+                    className={`px-2 py-1.5 rounded-lg text-[10px] font-extrabold transition-colors ${
+                      selectedThemeId === themeId
+                        ? 'bg-[#14524A] text-white shadow-sm'
+                        : 'bg-[#EFE2C2] text-[#4F3F2B] hover:bg-[#E5D3A8]'
+                    }`}
+                  >
+                    {STRINGS.themes[themeId].name}
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-2 gap-1.5">
+                {PACKAGE_IDS.filter(
+                  (pid) => THEME_PACKAGES[pid].variants[selectedThemeId]
+                ).map((pid) => (
+                  <DesignCard
+                    key={pid}
+                    state={state}
+                    packageId={pid}
+                    themeId={selectedThemeId}
+                    previewSelection={previewSelection}
+                    onSetPreview={onSetPreview}
+                    onSetBuildingVariant={onSetBuildingVariant}
+                  />
+                ))}
+              </div>
+              <p className="text-[10px] font-bold text-[#6F5C43] leading-relaxed px-1">
+                كل تصميم موجود فعلًا لهذا المبنى في بيانات اللعبة يظهر هنا
+                — وما لا يظهر غير موجود بعد، لا مخفي.
+              </p>
+            </>
+          )}
+
+          {/* Truthful kingdom status (persisted selection, never the preview) */}
+          <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1">
+            <div className="text-[11px] font-bold text-[#4F3F2B]">
+              أرضية المملكة المحفوظة:{' '}
+              {GROUND_SKIN_NAMES_AR[resolveGroundSkinId(selection)]} —{' '}
+              {THEME_PACKAGES[selection.packageId].nameAr}
+            </div>
+            <div className="text-[11px] font-bold text-[#4F3F2B]">
+              ملابس الشعب الحالية:{' '}
+              {resolveOutfitPaletteId(selection) === 'pharaonic_linen'
+                ? 'فرعونية — كتان أبيض وياقة ذهبية (الحزمة كاملة)'
+                : selection.packageId === 'pharaonic' &&
+                    !isCompletePackageApplied(selection, 'pharaonic')
+                  ? 'أساسية — الملابس الفرعونية تحتاج تطبيق الحزمة على كل المباني'
+                  : 'أساسية'}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

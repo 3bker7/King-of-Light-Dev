@@ -338,7 +338,7 @@ export function canPlaceThemeOnCube(
     return { valid: false, targetSlot: null, reason: 'invalid' };
   }
   const theme = THEMES[themeId];
-  if (theme.unlockLevel > level || themeId === 'palace') {
+  if (theme.unlockLevel > level || themeId === 'palace' || themeId === 'diamond_shop') {
     return { valid: false, targetSlot: null, reason: 'invalid' };
   }
   if (theme.rockyOnly && !cube.isRocky) {
@@ -1150,6 +1150,7 @@ export function sanitizeCubesOnHydrate(rawCubes: unknown, now: number): Cube[] {
   const list = Array.isArray(rawCubes) ? rawCubes : [];
   const out: Cube[] = [];
   let palaceClaimed = false;
+  let shopClaimed = false;
 
   for (let i = 0; i < TOTAL_CUBES; i++) {
     const raw =
@@ -1177,6 +1178,23 @@ export function sanitizeCubesOnHydrate(rawCubes: unknown, now: number): Cube[] {
         if (secondThemeId === 'palace') secondThemeId = null;
       } else {
         palaceClaimed = true;
+      }
+    }
+
+    // World-placement fix (2026-12-05): the same crown-building rule
+    // for the Diamond & Designs Store — at most ONE, on a player cube,
+    // in slot 0 only (it is a full-footprint genesis building; a forged
+    // second slot or duplicate is stripped like a forged palace).
+    const carriesShop =
+      themeId === 'diamond_shop' || secondThemeId === 'diamond_shop';
+    if (carriesShop) {
+      if (secondThemeId === 'diamond_shop') secondThemeId = null;
+      if (themeId === 'diamond_shop') {
+        if (owner !== 'player' || shopClaimed) {
+          themeId = null;
+        } else {
+          shopClaimed = true;
+        }
       }
     }
 

@@ -263,10 +263,16 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
     (c) => c.owner === 'player' && c.themeId === null && c.secondThemeId === null && !c.isRocky
   );
   type MutableCube = { themeId: unknown; builtAt: unknown };
+  // Genesis fixture repair (world-placement adoption, 2026-12-06): the
+  // Diamond & Designs Store occupies an owned genesis cube (143 in
+  // round 1 — the old emptyOwned[5]; relocated to 118 by fix round 2's
+  // property audit), leaving 5 empty owned cubes. The intent is two
+  // gardens on two distinct empty owned cubes: take the middle one and
+  // the last.
   (emptyOwned[2] as MutableCube).themeId = 'garden';
   (emptyOwned[2] as MutableCube).builtAt = 1;
-  (emptyOwned[5] as MutableCube).themeId = 'garden';
-  (emptyOwned[5] as MutableCube).builtAt = 1;
+  (emptyOwned[0] as MutableCube).themeId = 'garden';
+  (emptyOwned[0] as MutableCube).builtAt = 1;
 
   const seaCoords = seaCoordsOf(s.cubes);
   const mgr = new PeopleAgentsManager(null);
@@ -371,10 +377,16 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
     (c) => c.owner === 'player' && c.themeId === null && c.secondThemeId === null && !c.isRocky
   );
   type MutableCube = { themeId: unknown; builtAt: unknown };
+  // Genesis fixture repair (world-placement adoption, 2026-12-06): the
+  // Diamond & Designs Store occupies an owned genesis cube (143 in
+  // round 1 — the old emptyOwned[5]; relocated to 118 by fix round 2's
+  // property audit), leaving 5 empty owned cubes. The intent is two
+  // gardens on two distinct empty owned cubes: take the middle one and
+  // the last.
   (emptyOwned[2] as MutableCube).themeId = 'garden';
   (emptyOwned[2] as MutableCube).builtAt = 1;
-  (emptyOwned[5] as MutableCube).themeId = 'garden';
-  (emptyOwned[5] as MutableCube).builtAt = 1;
+  (emptyOwned[0] as MutableCube).themeId = 'garden';
+  (emptyOwned[0] as MutableCube).builtAt = 1;
 
   const mgr = new PeopleAgentsManager(null);
   const startSeconds = 18.5 * 3600;
@@ -739,14 +751,26 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
     `toasts=${refused.toasts.map((t) => t.message).join(' | ')}`
   );
   const s2 = createFreshGameState(99);
+  // Fix round 2 (2026-12-06): the old legal cell (9,10) is the genesis
+  // Diamond & Designs Store's own cube now, so it can never be a build
+  // cell again. The section's intent is "a legal cell still builds" —
+  // pick it BY PROPERTY: the first owned empty cube the clearance
+  // validator itself allows a cemetery on.
+  const legalCube = s2.cubes.find(
+    (c) =>
+      c.owner === 'player' &&
+      c.themeId === null &&
+      !c.isRocky &&
+      validatePlacementClearance(s2.cubes, [], c.row, c.col, 'cemetery', 0).ok
+  )!;
   const allowed = gameReducer(s2, {
     type: 'PLACE_THEME',
-    cubeId: at(9, 10).id,
+    cubeId: legalCube.id,
     themeId: 'cemetery',
   });
   check(
     'C3 clearance: PLACE_THEME on a legal cell still builds',
-    allowed.cubes[at(9, 10).id].themeId === 'cemetery'
+    allowed.cubes[legalCube.id].themeId === 'cemetery'
   );
 }
 
@@ -766,8 +790,24 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
   (at(11, 9) as MutableCube).builtAt = 1;
   (at(10, 9) as MutableCube).themeId = 'garden'; // the sealed garden
   (at(10, 9) as MutableCube).builtAt = 1;
-  (at(9, 10) as MutableCube).themeId = 'garden'; // the open garden
-  (at(9, 10) as MutableCube).builtAt = 1;
+  // Fix round 2 (2026-12-06): the open garden's old cube (9,10) is the
+  // genesis Diamond & Designs Store's own cube now — the shop must keep
+  // standing in this layout, or the layout stops auditing the real
+  // genesis board. The intent is an OPEN garden (a reachable substitute
+  // venue of the same Place): choose it BY PROPERTY — the first owned
+  // empty cube whose door the reachability audit still reaches with
+  // the cemeteries and the sealed garden already standing.
+  const openGardenCube = s.cubes.find((c) => {
+    if (c.owner !== 'player' || c.themeId !== null || c.isRocky) return false;
+    const trial = s.cubes.map((x) =>
+      x.id === c.id ? { ...x, themeId: 'garden' as never, builtAt: 1 } : x
+    );
+    return !auditDoorReachability(trial, seaCoordsOf(trial)).unreachable.some(
+      (d) => d.cubeId === c.id
+    );
+  })!;
+  (openGardenCube as MutableCube).themeId = 'garden'; // the open garden
+  (openGardenCube as MutableCube).builtAt = 1;
   const sealedGardenId = at(10, 9).id;
   // The decision layer's recorded preference points five adults at
   // the sealed garden (in the real game spending.ts writes this).

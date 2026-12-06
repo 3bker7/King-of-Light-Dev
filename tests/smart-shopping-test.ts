@@ -51,8 +51,10 @@ const BALANCED: CitizenTraits = {
   piety: 'balanced',
 };
 // Fresh-game house cube (the citizens' home): id 131, row 10, col 11.
-// Empty player cubes around it: 117 (9,9) 118 (9,10) 119 (9,11)
-// 129 (10,9) 141 (11,9) 142 (11,10) 143 (11,11).
+// Empty player cubes around it: 117 (9,9) 119 (9,11)
+// 129 (10,9) 141 (11,9) 142 (11,10) 143 (11,11). (Cube 118 (9,10)
+// holds the genesis Diamond & Designs Store since fix round 2,
+// 2026-12-06, so it no longer appears in this empty-cube list.)
 const HOME_CUBE_ID = 131;
 
 function storeWith(over: Partial<BuildingStore>): BuildingStore {

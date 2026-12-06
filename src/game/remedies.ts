@@ -60,7 +60,6 @@ export const OFFICE_TAB_LABELS: Record<PalaceOfficeTab, string> = {
   travel: 'مكتب السفر',
   citizens: 'سجل المواطنين',
   eternal: 'السجل الأبدي',
-  store: 'متجر القصر',
   shares: 'الأسهم',
   possessions: 'الممتلكات',
 };
