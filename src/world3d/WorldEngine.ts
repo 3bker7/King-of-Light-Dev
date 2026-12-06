@@ -87,6 +87,17 @@ import {
   WATER_SURFACE_Y,
   worldToCell,
 } from './worldMath';
+// Placement-camera freedom (owner live defect 21:01, 2026-12-05): the
+// drag / edge-pan / inertia decision math lives in this pure module so
+// the headless test measures the shipped numbers; the engine below
+// applies them to its damped camera target.
+import {
+  decayPanVelocity,
+  dragPans,
+  edgePanScreenDeltaPerSec,
+  panWorldDelta,
+  smoothPanVelocity,
+} from './placementCamera';
 
 export interface WorldSyncPayload {
   cubes: Cube[];
@@ -599,6 +610,17 @@ export class WorldEngine {
   private pinchStartFrustum = 64;
   private readonly pressedKeys = new Set<string>();
 
+  // Placement-camera freedom (owner live defect 21:01): flick inertia
+  // (screen px/s, smoothed per pan move, decayed per frame) and the last
+  // known pointer position for edge auto-pan + live ghost re-raycast
+  // while the world slides under a still pointer.
+  private panVelocityX = 0;
+  private panVelocityY = 0;
+  private lastPanMoveTimeMs = 0;
+  private lastPointerClientX = 0;
+  private lastPointerClientY = 0;
+  private pointerOnCanvas = false;
+
   private frameId = 0;
   private lastFrameTime = performance.now();
   private elapsedTime = 0;
@@ -920,6 +942,9 @@ export class WorldEngine {
 
   public frameOwnedTerritory(cubes: Cube[], immediate = false): void {
     this.followAgentId = null;
+    // A programmatic reframe replaces any flick inertia in flight.
+    this.panVelocityX = 0;
+    this.panVelocityY = 0;
     const bounds = getOwnedTerritoryBounds(cubes);
     this.desiredTarget.set(bounds.centerX, 0, bounds.centerZ);
     // Round-1 graphics (E5): frame noticeably closer so the world reads large,
@@ -1081,6 +1106,9 @@ export class WorldEngine {
     const cube = this.latestState?.cubes[cubeId];
     if (!cube) return;
     this.followAgentId = null;
+    // A programmatic jump replaces any flick inertia in flight.
+    this.panVelocityX = 0;
+    this.panVelocityY = 0;
     const pos = cellToWorldCenter(cube.row, cube.col);
     this.desiredTarget.set(
       THREE.MathUtils.clamp(pos.x, -PAN_LIMIT, PAN_LIMIT),
@@ -2768,22 +2796,21 @@ export class WorldEngine {
 
   private panByScreenDelta(dxPx: number, dyPx: number): void {
     if (this.viewportHeight <= 0) return;
-    const worldUnitsPerPx = this.currentFrustumHeight / this.viewportHeight;
-    // Compensate vertical screen drag for isometric 32 deg pitch
-    const pitchScale = 1 / Math.sin(ISO_ELEVATION);
-
-    this.desiredTarget.addScaledVector(CAM_RIGHT, -dxPx * worldUnitsPerPx);
-    this.desiredTarget.addScaledVector(
-      CAM_FORWARD,
-      dyPx * worldUnitsPerPx * pitchScale
+    // Screen->world conversion lives in placementCamera (pure, tested);
+    // this keeps the single source of truth for the measured numbers.
+    const d = panWorldDelta(
+      dxPx,
+      dyPx,
+      this.currentFrustumHeight,
+      this.viewportHeight
     );
     this.desiredTarget.x = THREE.MathUtils.clamp(
-      this.desiredTarget.x,
+      this.desiredTarget.x + d.dx,
       -PAN_LIMIT,
       PAN_LIMIT
     );
     this.desiredTarget.z = THREE.MathUtils.clamp(
-      this.desiredTarget.z,
+      this.desiredTarget.z + d.dz,
       -PAN_LIMIT,
       PAN_LIMIT
     );
@@ -2793,6 +2820,13 @@ export class WorldEngine {
     const canvas = this.renderer.domElement;
     canvas.setPointerCapture(e.pointerId);
     this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    // A new gesture replaces any flick inertia in flight.
+    this.panVelocityX = 0;
+    this.panVelocityY = 0;
+    this.lastPanMoveTimeMs = 0;
+    this.lastPointerClientX = e.clientX;
+    this.lastPointerClientY = e.clientY;
+    this.pointerOnCanvas = true;
 
     if (this.activePointers.size === 2) {
       const pts = Array.from(this.activePointers.values());
@@ -2819,6 +2853,11 @@ export class WorldEngine {
     if (this.activePointers.has(e.pointerId)) {
       this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     }
+    // Last known pointer position, drag or hover — edge auto-pan and the
+    // live ghost re-raycast read this while the world slides underneath.
+    this.lastPointerClientX = e.clientX;
+    this.lastPointerClientY = e.clientY;
+    this.pointerOnCanvas = true;
 
     // Two-finger pinch zoom
     if (this.activePointers.size === 2) {
@@ -2840,15 +2879,33 @@ export class WorldEngine {
         e.clientX - this.dragStartX,
         e.clientY - this.dragStartY
       );
-      const allowLeftPan =
-        this.dragButton === 2 ||
-        this.dragButton === 1 ||
-        !this.latestState?.activeBuildTheme;
-
-      if (totalDist > 6 && allowLeftPan) {
+      // Placement-camera freedom (owner live defect 21:01): a drag on
+      // empty ground ALWAYS pans — placing or not, left button, middle,
+      // right, or touch. The old left-button gate swallowed every
+      // left/touch drag while a build theme was active, so the screen
+      // went stiff exactly when the player most needed to look around;
+      // it also left dragMoved false, so releasing the drag was misread
+      // as a tap and placed the building at the drag's end. The 6px
+      // threshold is kept, so a genuine tap still places.
+      if (dragPans(totalDist)) {
         this.dragMoved = true;
         const dx = e.clientX - this.lastPointerX;
         const dy = e.clientY - this.lastPointerY;
+        const nowMs = performance.now();
+        if (this.lastPanMoveTimeMs > 0) {
+          const dtMs = nowMs - this.lastPanMoveTimeMs;
+          this.panVelocityX = smoothPanVelocity(
+            this.panVelocityX,
+            dx,
+            dtMs
+          );
+          this.panVelocityY = smoothPanVelocity(
+            this.panVelocityY,
+            dy,
+            dtMs
+          );
+        }
+        this.lastPanMoveTimeMs = nowMs;
         this.panByScreenDelta(dx, dy);
       }
       this.lastPointerX = e.clientX;
@@ -2875,7 +2932,37 @@ export class WorldEngine {
     this.activePointers.delete(e.pointerId);
 
     const wasClick = this.isDragging && !this.dragMoved && this.dragButton === 0;
+    // A tap carries no flick: a leftover velocity would drift the camera
+    // after a placement. A real drag keeps its smoothed velocity — the
+    // per-frame inertia in stepSimulation spends it, then stops itself.
+    if (!this.dragMoved) {
+      this.panVelocityX = 0;
+      this.panVelocityY = 0;
+    }
     this.isDragging = false;
+
+    // Pinch ended with one finger still down: that finger now drags the
+    // camera (placing or not), instead of staying dead until re-press.
+    // dragMoved starts true: this finger was already down through a
+    // pinch, so lifting it without moving must NOT count as a tap
+    // (a pinch-zoom-then-lift must never place a building by accident).
+    if (this.activePointers.size === 1) {
+      const remaining = Array.from(this.activePointers.values())[0];
+      this.isDragging = true;
+      this.dragMoved = true;
+      this.dragButton = 0;
+      this.dragStartX = remaining.x;
+      this.dragStartY = remaining.y;
+      this.lastPointerX = remaining.x;
+      this.lastPointerY = remaining.y;
+      this.lastPanMoveTimeMs = 0;
+    }
+
+    // Touch has no hover: once the finger lifts, the pointer is gone, so
+    // edge auto-pan must stop (a mouse keeps hovering and may keep it).
+    if (e.pointerType === 'touch') {
+      this.pointerOnCanvas = false;
+    }
 
     if (wasClick) {
       // If not placing a building, test citizens first, then floating price tags, then ground cells
@@ -2903,6 +2990,8 @@ export class WorldEngine {
   private handlePointerLeave = () => {
     this.hoveredCubeId = null;
     this.hoverDecalMesh.visible = false;
+    // The pointer left the canvas: edge auto-pan must stop with it.
+    this.pointerOnCanvas = false;
   };
 
   private handleWheel = (e: WheelEvent) => {
@@ -2942,6 +3031,9 @@ export class WorldEngine {
     this.pressedKeys.clear();
     this.isDragging = false;
     this.activePointers.clear();
+    this.panVelocityX = 0;
+    this.panVelocityY = 0;
+    this.pointerOnCanvas = false;
   };
 
   private handleContextLost = (e: Event) => {
@@ -3029,6 +3121,58 @@ export class WorldEngine {
         -PAN_LIMIT,
         PAN_LIMIT
       );
+    }
+
+    // Placement-camera freedom (owner live defect 21:01): flick inertia
+    // and edge auto-pan, applied to the damped target BEFORE damping so
+    // both ride the same silky exponential smoothing as a drag.
+    let cameraSliding = false;
+    // Inertia never fights a citizen-follow: the follow target owns the
+    // camera while it is active, so a leftover flick is dropped, not
+    // applied for a frame and overwritten the next.
+    if (this.followAgentId !== null) {
+      this.panVelocityX = 0;
+      this.panVelocityY = 0;
+    } else if (this.panVelocityX !== 0 || this.panVelocityY !== 0) {
+      this.panByScreenDelta(
+        this.panVelocityX * dt,
+        this.panVelocityY * dt
+      );
+      this.panVelocityX = decayPanVelocity(this.panVelocityX, dt);
+      this.panVelocityY = decayPanVelocity(this.panVelocityY, dt);
+      cameraSliding = true;
+    }
+    const placing = this.latestState?.activeBuildTheme != null;
+    if (
+      placing &&
+      this.pointerOnCanvas &&
+      this.activePointers.size !== 2 &&
+      this.followAgentId === null
+    ) {
+      const edge = edgePanScreenDeltaPerSec(
+        this.lastPointerClientX,
+        this.lastPointerClientY,
+        this.viewportWidth,
+        this.viewportHeight,
+        true
+      );
+      if (edge.dx !== 0 || edge.dy !== 0) {
+        this.panByScreenDelta(edge.dx * dt, edge.dy * dt);
+        cameraSliding = true;
+      }
+    }
+    // While the world slides under a still pointer (edge-pan or inertia),
+    // the ghost's cell changes without any pointer move — re-raycast it
+    // every frame so its position and validity tint stay live.
+    if (placing && cameraSliding) {
+      const cellId = this.raycastCellAtClient(
+        this.lastPointerClientX,
+        this.lastPointerClientY
+      );
+      if (cellId !== this.hoveredCubeId) {
+        this.hoveredCubeId = cellId;
+        this.updateHoverDecal();
+      }
     }
 
     // Exponential damping for silky pan & zoom

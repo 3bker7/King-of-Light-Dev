@@ -1,0 +1,8 @@
+# Hashed assets: content hash in the filename, so a new deploy gets a new
+# name and the old file can never be stale. Cache for a year, no revalidation.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Entry page: always revalidate so a new deploy lands immediately.
+/
+  Cache-Control: public, max-age=0, must-revalidate
