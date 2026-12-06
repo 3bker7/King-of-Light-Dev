@@ -1511,3 +1511,76 @@ run without the split.
 With the curve in place the political reading sits higher (0.50 to 0.70 in the first five hundred years) and the
 houses' route has not fired yet in that version; the townsmen's has, at 476 and 487. The seven-kingdom sweep with the
 curve is the next measurement, and until it is done this section describes one kingdom, not a law.
+
+=== THE SEVEN KINGDOMS, BEFORE AND AFTER THE SPLIT ===
+
+Same seed, same starting world, same thousand years. "Before" is the old reading: aristocratic loyalty was a by-product of
+material satisfaction, and the two crisis routes were live. "After" is the split: material satisfaction read from the
+kingdom's incomes, political loyalty read separately from security, custom, influence, obligations and payment, with the
+curve rather than the clamp.
+
+  seed      before: crises           people  standing  houses  towns | after: crises           people  standing  houses  towns
+  7         6 (3 houses, 3 towns)    92,969   0.717    0.990   20.0% | 4 (4 towns)             88,783   0.599    0.550   3.6%
+  20261205  6 (5 houses, 1 town)     99,732   0.523    0.620   19.4% | 1 (1 town)             112,946   0.476    0.600  12.2%
+  13        4 (3 houses, 1 town)    105,104   0.554    0.622   30.2% | 1 (1 town)             127,268   0.478    0.758   5.3%
+  11        5 houses, run to year 825 99,178  0.613    0.762    8.9% | 2 (2 towns)            103,135   0.529    0.614   7.6%
+  8         not measured                  -       -        -       - | 4 (1 house, 3 towns)    98,878   0.677    0.942  14.1%
+  17        not measured                  -       -        -       - | 1 (1 town)              92,541   0.717    0.987  15.4%
+  5         not measured                  -       -        -       - | 1 (1 town)             201,351   0.476    0.755   5.5%
+
+Three kingdoms have a before and an after at a full thousand years, a fourth has a before that stopped at year 825, and three
+have no before at all because those runs were never made. The three complete pairs are the evidence; the fourth is a partial
+comparison; the last three are after only, and are marked that way rather than filled in from a different run.
+
+WHAT MOVED.
+
+The great houses stop rising. Across the four kingdoms that have a before, they came for the crown sixteen times in the old
+reading and once in the new one: seed 7 three times (122, 243, 735), seed 20261205 five times (234, 374, 443, 655, 852),
+seed 13 three times (428, 740, 910), seed 11 five times in its 825 years (249, 336, 433, 507, 599). After the split the
+only great-houses crisis in seven kingdoms is seed 8 at year 97, in a kingdom of 522 people - barely above the 500-person
+floor below which a kingdom is a village - with their political loyalty at 0.365. That is the marginal case, not a strong
+one, and it is the single case the split failed to prevent.
+
+The townsmen come more often. Five townsmen crises before (seed 7 three, seed 20261205 one, seed 13 one), thirteen after:
+seed 7 four (476, 487, 653, 871), seed 8 three (134, 513, 839), seed 11 two (539, 707), and one each in 20261205 (618),
+13 (770), 17 (677) and 5 (680). At every one of them the towns stood between 0.40 and 0.47 of the kingdom, just over the
+route's 0.40 line, and the crown's standing was between 0.39 and 0.55 - the route is firing on the edge of both of its
+readings, which is a fact about the route and not a reason to move either number.
+
+The crown is less believed everywhere. Standing at the thousandth year fell in all four kingdoms with a before: 0.717 to
+0.599, 0.523 to 0.476, 0.554 to 0.478, and 0.613 to 0.529 (the last against year 825). Population rose in three of the four
+and fell in one. The townsmen's share of the kingdom fell in all four: 20.0 to 3.6, 19.4 to 12.2, 30.2 to 5.3, 8.9 to 7.6.
+The country's last-year voice changed with it - seed 7 went from one voice to people leaving the land, seed 13 and seed 5
+end in hunger riots, seed 17 and seed 8 end with one voice.
+
+WHAT DID NOT MOVE, AND IS THE FINDING I WOULD FLAG HARDEST.
+
+The crown's answer to a townsmen crisis still changes nothing. At all thirteen townsmen crises the record shows political
+loyalty and standing identical before and after the answer - not close, identical. The one great-houses crisis in the new
+reading did respond: loyalty 0.717 to 1.000. So the split did not fix the shape of the townsmen route; it made the contrast
+visible. The houses' route fires on a decision the crown takes (a favourite raised above them) and the answer moves their
+loyalty. The townsmen's route fires on a level (towns above 0.40 and standing below 0.55 for three years), and a level has
+nothing to answer, so the crown's answer is a formality. By Ahmed's own rule that is the wrong shape, and the fix is to make
+the townsmen's route read a decision, not to move its line.
+
+THE CAUSE RECORD, AND A DUPLICATE FOUND IN IT.
+
+The cause record is no longer pinned to one term by a clamp, but it is not evenly spread either. Over each thousand years the
+worst grievance was recorded as: seed 7 custom 810, influence 110, payment 80; seed 20261205 custom 681, influence 204,
+payment 115; seed 8 custom 797, payment 126, influence 77; seed 11 custom 748, payment 191, influence 58, security 3;
+seed 13 custom 869, influence 79, payment 45, security 7; seed 17 custom 754, influence 163, payment 81, security 2;
+seed 5 custom 726, influence 211, payment 63. Obligations never wins a year in any kingdom.
+
+That last line is a fault, not a finding about kingdoms. Obligations is built from the war cost plus tax above custom, and
+the war cost is never fed - the analysis passes zero - so obligations is arithmetically the same number as custom. The
+measured terms confirm it: at every crisis the two carry the identical value (-0.86 and -0.86, or -0.38 and -0.38). Two of
+the five grievances are one grievance counted twice, with the weights adding 0.30 to the tax reading and obligations
+carrying nothing of its own. The tax grievance therefore wins most years partly because it is entered twice. Fixing it means
+feeding a real war cost or removing the duplicate - a mechanism fix, not a number moved - and it is next.
+
+LIMITS.
+
+Seven seeds are seven kingdoms, not a law; the direction that held in all four comparable kingdoms (less belief in the
+crown, fewer townsmen, the houses quiet) is the closest thing to a pattern here, and it rests on four pairs, one of them
+incomplete. The townsmen's thirteen crises are thirteen chances to see the answer fail, not thirteen kingdoms' worth of
+proof, because seven of them come from two kingdoms.
