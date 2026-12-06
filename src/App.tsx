@@ -52,6 +52,34 @@ import { WorldMapOverlay } from './components/WorldMapOverlay';
 import { playAudioCue } from './game/audio';
 import { isDeveloperAccount } from './game/developer';
 import {
+  DEV_MARKET_BLOCK_REASON_AR,
+  isDeveloperMarketBlocked,
+  readDeveloperModePreference,
+  writeDeveloperModePreference,
+  type DeveloperModePreference,
+} from './game/developerMode';
+import { PROMO_REFUSAL_AR, isSubscriptionProLive, type AdminAuditEntry, type AdminKingdomRow, type AdminSubscription, type PricingConfig, type PromoCode } from './game/adminConsole';
+import {
+  claimMyGrants,
+  createAdminGrant,
+  createPromoCode,
+  deactivatePromoCode,
+  fetchPinnedBroadcast,
+  fetchPricingConfig,
+  listAdminAudit,
+  listAdminKingdoms,
+  listPromoCodes,
+  publishAdminBroadcast,
+  readOwnSubscription,
+  redeemPromoCode,
+  savePricingConfig,
+  setKingdomPro,
+  setKingdomRoles,
+  setKingdomSuspended,
+  setPinnedBroadcast,
+} from './net/adminConsole';
+import { AdminConsolePanel } from './components/AdminConsolePanel';
+import {
   computeUnreadCount,
   readDevNewsSnapshot,
   writeDevNewsSnapshot,
@@ -614,11 +642,77 @@ export default function App() {
   const [bulkSelectedCubeIds, setBulkSelectedCubeIds] = useState<number[]>([]);
 
   const isOnlineSession = Boolean(onlineConfigEnabled && worldUser);
-  // Developer mode (owner ruling 2026-12-05 22:01): resolved ONCE
-  // here, from the signed-in account alone, and threaded down as a
-  // plain boolean. No component re-decides it, and no storage key,
-  // URL parameter, or menu can set it.
-  const isDeveloperModeActive = isDeveloperAccount(worldUser?.email);
+  // Developer mode (owner ruling 2026-12-05 22:01 + two-mode toggle
+  // 2026-12-06 14:51): IDENTITY is the signed-in account alone; the
+  // MODE is his persisted preference on that account only. Gates read
+  // isDeveloperModeActive (identity AND mode == 'developer'); in
+  // «لاعب عادي» every client path treats him exactly as a normal
+  // player. The market block (14:54) reads IDENTITY ONLY — it applies
+  // in both modes.
+  const [devModePref, setDevModePref] = useState<DeveloperModePreference>(() =>
+    readDeveloperModePreference()
+  );
+  const isDevIdentity = isDeveloperAccount(worldUser?.email);
+  const isDeveloperModeActive = isDevIdentity && devModePref === 'developer';
+  const devMarketBlocked = isDeveloperMarketBlocked(worldUser);
+  const handleDevModeChange = (mode: DeveloperModePreference) => {
+    setDevModePref(mode);
+    writeDeveloperModePreference(mode);
+  };
+  // Admin console + own subscription + pricing config (fetch-on-open /
+  // once per sign-in; no listeners anywhere).
+  const [adminConsoleOpen, setAdminConsoleOpen] = useState(false);
+  const [adminKingdoms, setAdminKingdoms] = useState<AdminKingdomRow[]>([]);
+  const [adminAudit, setAdminAudit] = useState<AdminAuditEntry[]>([]);
+  const [adminCodes, setAdminCodes] = useState<PromoCode[]>([]);
+  const [adminBusy, setAdminBusy] = useState(false);
+  const [adminMessage, setAdminMessage] = useState<string | null>(null);
+  const [ownSubscription, setOwnSubscription] = useState<AdminSubscription | null>(null);
+  const [pricingConfig, setPricingConfig] = useState<PricingConfig | null>(null);
+  const [pinnedBroadcast, setPinnedBroadcastState] = useState<{ title: string; body: string } | null>(null);
+  const [promoMessage, setPromoMessage] = useState<string | null>(null);
+  const adminClaimToken = useRef(0);
+  const ownProActive =
+    isSubscriptionProLive(ownSubscription, Date.now()) ||
+    (state.promoProExpiresAt != null && Date.now() < state.promoProExpiresAt);
+  const ownSuspended = ownSubscription?.suspended === true;
+
+  // Once per sign-in (never a listener): own subscription, the public
+  // pricing config + pinned broadcast (read at load — an admin price
+  // change reaches everyone on their NEXT load), temp-grant expiry,
+  // and the recorded-grant claim: each unclaimed grant doc is claimed
+  // transactionally in the net layer, then applied here as an explicit
+  // ledger event via APPLY_RECORDED_GRANT.
+  useEffect(() => {
+    if (!worldUser) {
+      setOwnSubscription(null);
+      return;
+    }
+    const token = ++adminClaimToken.current;
+    const uid = worldUser.uid;
+    void (async () => {
+      try {
+        const [sub, pricing, pinned] = await Promise.all([
+          readOwnSubscription(uid),
+          fetchPricingConfig(),
+          fetchPinnedBroadcast(),
+        ]);
+        if (token !== adminClaimToken.current) return;
+        setOwnSubscription(sub);
+        setPricingConfig(pricing);
+        setPinnedBroadcastState(pinned);
+        dispatch({ type: 'EXPIRE_TEMP_GRANTS', now: Date.now() });
+        const grants = await claimMyGrants(uid, Date.now());
+        if (token !== adminClaimToken.current) return;
+        for (const grant of grants) {
+          dispatch({ type: 'APPLY_RECORDED_GRANT', grant, now: Date.now() });
+        }
+      } catch {
+        // Offline/local mode: everything above is a no-op by design.
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [worldUser?.uid]);
   const isWorldBourseActive = Boolean(
     onlineConfigEnabled && worldUser && worldBourse
   );
@@ -1921,8 +2015,67 @@ export default function App() {
     dispatch({ type: 'CHECK_LEVEL2_GRANT' });
   };
 
+  // ── Admin console (katib 9b): fetch-on-open, capped, developer-only.
+  const refreshAdminConsole = async () => {
+    if (!worldUser || !isDeveloperModeActive) return;
+    setAdminBusy(true);
+    try {
+      const actor = { uid: worldUser.uid, email: worldUser.email };
+      const [kingdoms, audit, codes, pricing] = await Promise.all([
+        listAdminKingdoms(actor),
+        listAdminAudit(actor),
+        listPromoCodes(actor),
+        fetchPricingConfig(),
+      ]);
+      setAdminKingdoms(kingdoms);
+      setAdminAudit(audit);
+      setAdminCodes(codes);
+      setPricingConfig(pricing);
+    } catch {
+      setAdminMessage('تعذّر تحميل بيانات لوحة المطوّر.');
+    } finally {
+      setAdminBusy(false);
+    }
+  };
+  const handleOpenAdminConsole = () => {
+    if (!isDeveloperModeActive) return;
+    setAdminMessage(null);
+    setAdminConsoleOpen(true);
+    void refreshAdminConsole();
+  };
+  const adminAct = async (fn: () => Promise<boolean>, okMsg: string) => {
+    setAdminBusy(true);
+    try {
+      const ok = await fn();
+      setAdminMessage(ok ? okMsg : 'تعذّر تنفيذ الإجراء — تحقق من الاتصال والصلاحيات.');
+      if (ok) await refreshAdminConsole();
+    } finally {
+      setAdminBusy(false);
+    }
+  };
+  const handleRedeemPromo = async (code: string) => {
+    if (!worldUser) return;
+    setPromoMessage('جارٍ التحقق من الكود…');
+    try {
+      const res = await redeemPromoCode(
+        { uid: worldUser.uid, email: worldUser.email },
+        code,
+        Date.now()
+      );
+      if (res.ok) {
+        dispatch({ type: 'APPLY_RECORDED_GRANT', grant: res.grant, now: Date.now() });
+        setPromoMessage('تم استخدام الكود — سُجّلت المكافأة في دفتر مملكتك.');
+      } else {
+        const reason = (PROMO_REFUSAL_AR as Record<string, string>)[res.reason];
+        setPromoMessage(reason ?? 'تعذّر استخدام الكود.');
+      }
+    } catch {
+      setPromoMessage('تعذّر استخدام الكود — أعد المحاولة.');
+    }
+  };
+
   const handlePublishDevNews = async (title: string, body: string) => {
-    if (!isDeveloperAccount(worldUser?.email)) {
+    if (!isDeveloperModeActive) {
       setDevNewsPublishMsg('النشر للمطوّر فقط.');
       return;
     }
@@ -2046,6 +2199,18 @@ export default function App() {
   ) => {
     if (!isWorldBourseActive || !worldUser) {
       dispatch({ type: 'TRADE_RESOURCE', resource, side, quantity });
+      return;
+    }
+    // Administration-only law (2026-12-06 14:54): the DEVELOPER ACCOUNT
+    // never trades on the world bourse, in BOTH modes — an account
+    // block, not a cap. He plays/trades on his normal account, which
+    // this identity check never matches.
+    if (devMarketBlocked) {
+      setWorldPanelError(DEV_MARKET_BLOCK_REASON_AR);
+      return;
+    }
+    if (ownSuspended) {
+      setWorldPanelError('هذه المملكة مُعلّقة من الإدارة.');
       return;
     }
 
@@ -2334,6 +2499,16 @@ export default function App() {
     embassyOnly: boolean
   ) => {
     if (!onlineConfigEnabled || !worldUser) return;
+    // Administration-only law (14:54): no world-market listings from
+    // the developer account, in either mode.
+    if (devMarketBlocked) {
+      setWorldPanelError(DEV_MARKET_BLOCK_REASON_AR);
+      return;
+    }
+    if (ownSuspended) {
+      setWorldPanelError('هذه المملكة مُعلّقة من الإدارة.');
+      return;
+    }
     setWorldPanelBusy(true);
     setWorldPanelError(null);
     try {
@@ -2385,6 +2560,16 @@ export default function App() {
 
   const handleBuyMarketListing = async (listingId: string, qty: number) => {
     if (!onlineConfigEnabled || !worldUser) return;
+    // Administration-only law (14:54): no player-market purchases from
+    // the developer account, in either mode.
+    if (devMarketBlocked) {
+      setWorldPanelError(DEV_MARKET_BLOCK_REASON_AR);
+      return;
+    }
+    if (ownSuspended) {
+      setWorldPanelError('هذه المملكة مُعلّقة من الإدارة.');
+      return;
+    }
     setWorldPanelBusy(true);
     setWorldPanelError(null);
     try {
@@ -2637,6 +2822,10 @@ export default function App() {
         onQualityModeChange={handleQualityModeChange}
         cloudSyncStatus={cloudSyncStatus}
         accountUser={worldUser}
+        developerModePref={devModePref}
+        onDeveloperModeChange={handleDevModeChange}
+        onOpenAdminConsole={handleOpenAdminConsole}
+        accountProActive={ownProActive}
         isOnlineWorld={isOnlineSession}
         pendingEmbassyProposals={pendingIncomingEmbassyCount}
         onOpenSharedWorld={() => {
@@ -2691,6 +2880,26 @@ export default function App() {
 
       {/* V5 Prompt 2 Element 5: Slim non-blocking Prayer Banner (auto-dismisses after 6s) */}
       <PrayerBanner banner={state.prayerBanner} />
+
+      {/* Administration-only / suspension notices (katib 9b): the honest
+          in-UI reason when a market path refuses the developer account
+          (both modes) or a suspended kingdom. */}
+      {(devMarketBlocked || ownSuspended) && worldPanelError && (
+        <div dir="rtl" style={{ position: 'fixed', top: 64, left: '50%', transform: 'translateX(-50%)', zIndex: 80, background: '#7f1d1d', color: '#fff', padding: '8px 14px', borderRadius: 10, fontWeight: 700 }}>
+          {worldPanelError}
+          <button onClick={() => setWorldPanelError(null)} style={{ marginInlineStart: 10 }}>✕</button>
+        </div>
+      )}
+      {ownSuspended && (
+        <div dir="rtl" style={{ position: 'fixed', bottom: 12, left: '50%', transform: 'translateX(-50%)', zIndex: 80, background: '#7f1d1d', color: '#fff', padding: '8px 14px', borderRadius: 10, fontWeight: 700 }}>
+          هذه المملكة مُعلّقة من الإدارة — التداول عبر العالم المشترك متوقف حتى إعادة التفعيل.
+        </div>
+      )}
+      {pinnedBroadcast && (
+        <div dir="rtl" style={{ position: 'fixed', top: 110, left: '50%', transform: 'translateX(-50%)', zIndex: 70, background: '#14524A', color: '#fff', padding: '8px 14px', borderRadius: 10, maxWidth: '90vw' }}>
+          📌 {pinnedBroadcast.title} — {pinnedBroadcast.body}
+        </div>
+      )}
 
       {/* Explicit Clickable Milestone Notice Banners (never auto-opening modals) */}
       {(state.level2UnlockedNotice || state.level2CompletedNotice) && (
@@ -3039,6 +3248,7 @@ export default function App() {
           }
           previewSelection={visualPreview}
           onSetPreview={setVisualPreview}
+          pricingConfig={pricingConfig}
         />
       )}
 
@@ -3093,6 +3303,8 @@ export default function App() {
           onSignOut={handleSignOutWorld}
           onUpdateProfile={handleUpdateWorldProfile}
           onSyncNow={handleSyncCloudNow}
+          onRedeemPromo={(code) => void handleRedeemPromo(code)}
+          promoMessage={promoMessage}
           onClose={() => setSharedWorldOpen(false)}
         />
       )}
@@ -3243,7 +3455,7 @@ export default function App() {
           error={devNewsError}
           isOnline={isOnlineSession}
           isLocalMode={!onlineConfigEnabled}
-          isDeveloper={isDeveloperAccount(worldUser?.email)}
+          isDeveloper={isDeveloperModeActive}
           lastReadCreatedAt={devNewsLastRead}
           publishing={devNewsPublishing}
           publishMsg={devNewsPublishMsg}
@@ -3257,6 +3469,67 @@ export default function App() {
           level2GrantCheckResult={state.level2GrantCheckResult}
           onSystemNoticeAction={(id) => handleSystemNoticeAction(id)}
           onClose={() => setNotificationsOpen(false)}
+        />
+      )}
+
+      {/* Admin console (katib 9b): developer identity AND developer
+          mode only — no other account can render or open it. */}
+      {adminConsoleOpen && isDeveloperModeActive && worldUser && (
+        <AdminConsolePanel
+          kingdoms={adminKingdoms}
+          audit={adminAudit}
+          codes={adminCodes}
+          pricing={pricingConfig ?? { skinPricesDiamonds: {}, diamondPrices: {}, updatedAt: 0 }}
+          busy={adminBusy}
+          message={adminMessage}
+          handlers={{
+            onClose: () => setAdminConsoleOpen(false),
+            onSetPro: (uid, pro) =>
+              void adminAct(
+                () => setKingdomPro({ uid: worldUser.uid, email: worldUser.email }, uid, pro, null, Date.now()),
+                pro ? 'تم تفعيل PRO.' : 'تم إيقاف PRO.'
+              ),
+            onSetSuspended: (uid, suspended) =>
+              void adminAct(
+                () => setKingdomSuspended({ uid: worldUser.uid, email: worldUser.email }, uid, suspended, Date.now()),
+                suspended ? 'تم تعليق المملكة.' : 'تمت إعادة تفعيل المملكة.'
+              ),
+            onSetRoles: (uid, roles) =>
+              void adminAct(
+                () => setKingdomRoles({ uid: worldUser.uid, email: worldUser.email }, uid, roles, Date.now()),
+                'تم حفظ الأدوار.'
+              ),
+            onSavePricing: (config) =>
+              void adminAct(
+                () => savePricingConfig({ uid: worldUser.uid, email: worldUser.email }, config, Date.now()),
+                'تم حفظ الأسعار — تصل الجميع عند تحميلهم التالي.'
+              ),
+            onBroadcast: (title, body, pinned) =>
+              void adminAct(
+                async () => {
+                  const actor = { uid: worldUser.uid, email: worldUser.email };
+                  const ok = await publishAdminBroadcast(actor, title, body, Date.now());
+                  if (ok && pinned) return setPinnedBroadcast(actor, title, body, Date.now());
+                  return ok;
+                },
+                'تم النشر.'
+              ),
+            onGrant: (uid, reward, labelAr) =>
+              void adminAct(
+                () => createAdminGrant({ uid: worldUser.uid, email: worldUser.email }, uid, reward, labelAr, Date.now()),
+                'تم إنشاء المنحة المسجّلة — يستلمها صاحبها عند دخوله.'
+              ),
+            onCreatePromo: (promo) =>
+              void adminAct(
+                () => createPromoCode({ uid: worldUser.uid, email: worldUser.email }, promo, Date.now()),
+                'تم إنشاء الكود الترويجي.'
+              ),
+            onDeactivatePromo: (code) =>
+              void adminAct(
+                () => deactivatePromoCode({ uid: worldUser.uid, email: worldUser.email }, code, Date.now()),
+                'تم إيقاف الكود.'
+              ),
+          }}
         />
       )}
 

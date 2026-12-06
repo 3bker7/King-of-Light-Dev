@@ -46,6 +46,9 @@ interface SharedWorldOverlayProps {
   onUpdateProfile: (kingdomNameAr: string, rulerName: string) => void;
   onSyncNow: () => void;
   onClose: () => void;
+  /** Promo codes (katib 9b item 10): players redeem in their PROFILE here. */
+  onRedeemPromo?: (code: string) => void;
+  promoMessage?: string | null;
 }
 
 const GOLD_BAND_LABELS: Record<GoldBand, { labelAr: string; cls: string }> = {
@@ -88,6 +91,8 @@ export function SharedWorldOverlay({
   onUpdateProfile,
   onSyncNow,
   onClose,
+  onRedeemPromo,
+  promoMessage,
 }: SharedWorldOverlayProps) {
   const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
@@ -100,6 +105,7 @@ export function SharedWorldOverlay({
     state.rulerName ?? myKingdom?.rulerName ?? user?.displayName ?? DEFAULT_RULER_NAME_AR
   );
   const [profileSaved, setProfileSaved] = useState(false);
+  const [promoInput, setPromoInput] = useState('');
 
   const goldBand = myKingdom?.goldBand ?? computeGoldBand(state.gold);
   const goldBandMeta = GOLD_BAND_LABELS[goldBand];
@@ -451,6 +457,38 @@ export function SharedWorldOverlay({
               )}
             </button>
           </form>
+
+          {/* Promo code redemption (katib 9b item 10): one redemption
+              per account per code, enforced in Firestore by the claim
+              doc — this field only collects the code. */}
+          {user && onRedeemPromo && (
+            <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2">
+              <div className="font-extrabold text-[#2B2118]">الكود الترويجي</div>
+              <div className="flex gap-1.5">
+                <input
+                  type="text"
+                  value={promoInput}
+                  onChange={(e) => setPromoInput(e.target.value)}
+                  placeholder="أدخل الكود هنا"
+                  className="flex-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#D8C59B] text-xs text-[#2B2118] focus:outline-none focus:border-[#14524A]"
+                />
+                <button
+                  type="button"
+                  disabled={!promoInput.trim()}
+                  onClick={() => onRedeemPromo(promoInput)}
+                  className="py-1.5 px-3 rounded-lg bg-[#14524A] text-white font-extrabold text-xs disabled:opacity-50"
+                >
+                  استخدام الكود
+                </button>
+              </div>
+              {promoMessage && (
+                <p className="text-[11px] font-bold text-[#6F5C43]">{promoMessage}</p>
+              )}
+              <p className="text-[10px] text-[#6F5C43]">
+                كل كود يُستخدم مرة واحدة فقط لكل حساب، وتُسجَّل مكافأته في دفتر المملكة.
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </div>

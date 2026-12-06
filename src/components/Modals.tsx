@@ -21,7 +21,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import type { GoldenSaveMeta } from '../game/goldenSave';
 import type { QualityMode, QualityTier } from '../game/qualityGovernor';
 import { MONTH_DAYS } from '../game/constants';
-import { isDeveloperAccount } from '../game/developerMode';
+import { isDeveloperActive as isDeveloperAccount } from '../game/developerMode';
 import { STRINGS } from '../game/strings';
 import type { AdvisorAction, GameState, TradedResourceKey } from '../game/types';
 import {

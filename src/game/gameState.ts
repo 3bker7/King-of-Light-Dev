@@ -278,6 +278,10 @@ import {
   type VisualSelection,
 } from './themePackages';
 import {
+  applyRecordedGrant,
+  type AdminGrant,
+} from './adminConsole';
+import {
   computeTaxMoodDelta,
   DEFAULT_TAX_POLICY,
   normalizeTaxPolicy,
@@ -1918,6 +1922,8 @@ export type GameAction =
   | { type: 'CLEAR_PRAYER_BANNER' }
   | { type: 'CLEAR_LEVEL2_NOTICE' }
   | { type: 'CHECK_LEVEL2_GRANT' }
+  | { type: 'APPLY_RECORDED_GRANT'; grant: AdminGrant; now: number }
+  | { type: 'EXPIRE_TEMP_GRANTS'; now: number }
   | { type: 'CLEAR_LEVEL2_COMPLETED_NOTICE' }
   | { type: 'TOGGLE_MUTE' }
   | { type: 'NEW_GAME' };
@@ -4949,6 +4955,104 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
     case 'CHECK_LEVEL2_GRANT': {
       const { state: next, result } = creditLevel2Grant(state, 'check');
       return { ...next, level2GrantCheckResult: result };
+    }
+
+    // Admin console / promo (2026-12-06, katib 9b): a RECORDED grant
+    // claimed from its Firestore doc. Replay-guarded by claimedGrantIds:
+    // the same grant id can never apply twice. Gold/resources/skin land
+    // through applyRecordedGrant (explicit 'gift' ledger entry); a PRO
+    // reward records its lapse instant in promoProExpiresAt (the App
+    // layer folds it into the isProTier seam's proActive flag).
+    case 'APPLY_RECORDED_GRANT': {
+      const grant = action.grant;
+      if (!grant || typeof grant.id !== 'string' || !grant.id) return state;
+      if ((state.claimedGrantIds ?? []).includes(grant.id)) return state;
+      const now =
+        typeof action.now === 'number' && Number.isFinite(action.now)
+          ? action.now
+          : 0;
+      const applied = applyRecordedGrant(
+        {
+          gold: state.gold,
+          warehouse: state.warehouse,
+          ledger: state.ledger,
+          day: state.day,
+          ownedPackages: state.visualSelection.ownedPackages,
+          diamondCredit: state.adminDiamondCredit ?? 0,
+        },
+        grant,
+        now
+      );
+      const nextSkinGrants = [...(state.promoSkinGrants ?? [])];
+      if (
+        (grant.reward.kind === 'skin' || grant.reward.kind === 'skin_bundle') &&
+        grant.reward.packageId
+      ) {
+        nextSkinGrants.push({
+          packageId: grant.reward.packageId,
+          expiresAt: applied.expiresAt,
+        });
+      }
+      return {
+        ...state,
+        gold: applied.slice.gold,
+        warehouse: applied.slice.warehouse as typeof state.warehouse,
+        ledger: applied.slice.ledger,
+        visualSelection: {
+          ...state.visualSelection,
+          ownedPackages: applied.slice.ownedPackages,
+        },
+        claimedGrantIds: [...(state.claimedGrantIds ?? []), grant.id],
+        adminDiamondCredit: applied.slice.diamondCredit,
+        promoProExpiresAt:
+          grant.reward.kind === 'pro'
+            ? applied.expiresAt
+            : state.promoProExpiresAt,
+        promoSkinGrants: nextSkinGrants,
+        toasts: appendToasts(state.toasts, [
+          createToast(applied.labelAr, 'success'),
+        ]),
+      };
+    }
+
+    // Temporary promo grants lapse honestly: an expired temp skin loses
+    // ownership (falling back to base if it was the applied package) and
+    // an expired promo PRO clears its lapse field. Permanent grants
+    // (expiresAt null) never lapse.
+    case 'EXPIRE_TEMP_GRANTS': {
+      const now = action.now;
+      if (typeof now !== 'number' || !Number.isFinite(now)) return state;
+      const grants = state.promoSkinGrants ?? [];
+      const expired = grants.filter(
+        (g) => g.expiresAt !== null && now >= g.expiresAt
+      );
+      const proExpired =
+        state.promoProExpiresAt !== undefined &&
+        state.promoProExpiresAt !== null &&
+        now >= state.promoProExpiresAt;
+      if (expired.length === 0 && !proExpired) return state;
+      const expiredIds = new Set(expired.map((g) => g.packageId));
+      const kept = grants.filter(
+        (g) => g.expiresAt === null || now < g.expiresAt
+      );
+      // A package stays owned if any non-expired grant (or a permanent
+      // record) still covers it.
+      const stillOwned = new Set(kept.map((g) => g.packageId));
+      const ownedPackages = state.visualSelection.ownedPackages.filter(
+        (p) => p === 'base' || !expiredIds.has(p) || stillOwned.has(p)
+      );
+      return {
+        ...state,
+        visualSelection: {
+          ...state.visualSelection,
+          ownedPackages,
+          packageId: ownedPackages.includes(state.visualSelection.packageId)
+            ? state.visualSelection.packageId
+            : 'base',
+        },
+        promoSkinGrants: kept,
+        promoProExpiresAt: proExpired ? null : state.promoProExpiresAt,
+      };
     }
 
     case 'CLEAR_LEVEL2_COMPLETED_NOTICE': {

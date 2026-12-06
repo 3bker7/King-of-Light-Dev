@@ -2268,6 +2268,21 @@ export interface GameState {
   // Graphics Round 2: named theme-package selection (presentation ONLY —
   // never read by game logic; hydrate default = base package, no overrides)
   visualSelection: import('./themePackages').VisualSelection;
+  // Admin console / promo codes (2026-12-06, katib 9b): recorded-grant
+  // bookkeeping. ALL optional and ABSENT until a grant is actually
+  // claimed, so an untouched kingdom stays byte-identical (level2Grant
+  // precedent). claimedGrantIds is the reducer-side replay guard: a
+  // grant id applies at most once, ever.
+  claimedGrantIds?: string[];
+  /** Recorded Diamond credit from claimed Diamond grants (no Diamond wallet exists in this tree). */
+  adminDiamondCredit?: number;
+  /** Epoch ms at which a promo-granted PRO lapses; absent = no promo PRO. */
+  promoProExpiresAt?: number | null;
+  /** Temporary skin grants: package + lapse instant (null = permanent record kept for audit). */
+  promoSkinGrants?: Array<{
+    packageId: import('./themePackages').PackageId;
+    expiresAt: number | null;
+  }>;
   // V5 Prompt 7 Production Chains 1: per-building stores + physical transport
   chains: ChainState;
   // V5 Prompt 10 (E3): named population causes per month, newest last,

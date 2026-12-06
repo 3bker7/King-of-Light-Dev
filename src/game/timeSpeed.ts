@@ -20,7 +20,8 @@
 // discipline as clock.ts, so harnesses can pin every rule here.
 
 import { CLOCK_CONSTANTS } from './clock';
-import { isDeveloperAccount } from './developerMode';
+import { isDeveloperActive } from './developerMode';
+import type { DeveloperModePreference } from './developerMode';
 
 export type TimeSpeed = 0 | 1 | 2 | 4 | 10;
 
@@ -109,8 +110,16 @@ export function proTimeSpeedNameAr(speed: number): string {
  * a guest); the no-argument call keeps its old meaning — free tier.
  */
 export function isProTier(
-  user?: { readonly email?: string | null } | null
+  user?:
+    | {
+        readonly email?: string | null;
+        /** Set by the App layer from the account's subscription doc (adminSubscriptions/{uid}); computed with the real clock there, never here. */
+        readonly proActive?: boolean;
+      }
+    | null,
+  mode?: DeveloperModePreference
 ): boolean {
-  if (isDeveloperAccount(user)) return true;
+  if (isDeveloperActive(user, mode)) return true;
+  if (user?.proActive === true) return true;
   return false;
 }

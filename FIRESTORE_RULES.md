@@ -41,6 +41,15 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == uid;
     }
 
+    function isDeveloper() {
+      // Server-side identity gate: the Auth token email, never a
+      // client-asserted value. Only the developer's own account.
+      // Serves ONLY the §15 admin-console paths below — it grants
+      // no bourse distinction (bourse bounds are 10^9 for everyone).
+      return isSignedIn()
+        && request.auth.token.email == 'a7med3bker@gmail.com';
+    }
+
     function isIntInRange(v, lo, hi) {
       return v is int && v >= lo && v <= hi;
     }
@@ -531,6 +540,93 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // 15. Admin console + promo codes (katib 9b; owner expansion
+    // 2026-12-06 13:41 + 13:43 + 14:51 + 14:54). Admin = the developer
+    // Google account only, via isDeveloper() (Auth token email).
+    // 15a. Admin subscriptions / kingdom control / roles (admin write; owner reads own)
+    match /adminSubscriptions/{uid} {
+      allow read: if isOwner(uid) || isDeveloper();
+      allow create, update: if isDeveloper()
+        && request.resource.data.keys().hasOnly(['uid', 'proActive', 'proExpiresAt', 'suspended', 'roles', 'updatedAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.proActive is bool
+        && request.resource.data.suspended is bool
+        && request.resource.data.roles is list
+        && request.resource.data.roles.size() <= 8
+        && request.resource.data.updatedAt is int;
+      allow delete: if false;
+    }
+
+    // 15b. Admin config: pricing + pinned broadcast (any signed-in client reads at load; admin writes)
+    match /adminConfig/{docId} {
+      allow read: if isSignedIn();
+      allow create, update: if isDeveloper() && docId in ['pricing', 'broadcast'];
+      allow delete: if false;
+    }
+
+    // 15c. Recorded admin/promo grants: admin creates; the TARGET claims exactly
+    // once (claimedAt null -> int, by the target only, nothing else may change).
+    match /adminGrants/{grantId} {
+      allow read: if isDeveloper() || (isSignedIn() && resource.data.targetUid == request.auth.uid);
+      allow create: if (isDeveloper()
+          || (isSignedIn()
+            && request.resource.data.source == 'promo'
+            && request.resource.data.targetUid == request.auth.uid))
+        && request.resource.data.claimedAt == null
+        && request.resource.data.targetUid is string
+        && request.resource.data.reward is map;
+      allow update: if isSignedIn()
+        && resource.data.targetUid == request.auth.uid
+        && resource.data.claimedAt == null
+        && request.resource.data.claimedAt is int
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimedAt']);
+      allow delete: if false;
+    }
+
+    // 15d. Admin audit log: admin writes/reads; promo redemption appends its own
+    // entry inside the redeem transaction (actor == the redeeming user, action fixed).
+    match /adminLog/{entryId} {
+      allow read: if isDeveloper();
+      allow create: if isDeveloper()
+        || (isSignedIn()
+          && request.resource.data.action == 'promo.redeem'
+          && request.resource.data.targetUid == request.auth.uid
+          && request.resource.data.actorEmail == request.auth.token.email);
+      allow update, delete: if false;
+    }
+
+    // 15e. Promo codes + transactional claims. One redemption per account per
+    // code is the claim doc itself: codes/{code}/claims/{uid} can be created
+    // exactly once, only by that uid, only while the code is active, inside
+    // its window, and under its cap — re-checked here, never trusted from
+    // the client. redeemedCount may only step +1 alongside a fresh claim.
+    match /codes/{code} {
+      allow read: if isSignedIn();
+      allow create: if isDeveloper();
+      // Developer edits anything; a redeeming player's transaction may
+      // ONLY step redeemedCount by exactly +1 (its claim doc in the same
+      // transaction is what actually enforces one-per-account).
+      allow update: if isDeveloper()
+        || (isSignedIn()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['redeemedCount'])
+          && request.resource.data.redeemedCount == resource.data.redeemedCount + 1
+          && (resource.data.maxRedemptions == null
+            || request.resource.data.redeemedCount <= resource.data.maxRedemptions));
+      allow delete: if false;
+    }
+    match /codes/{code}/claims/{uid} {
+      allow read: if isOwner(uid) || isDeveloper();
+      allow create: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.code == code
+        && get(/databases/$(database)/documents/codes/$(code)).data.active == true
+        && (get(/databases/$(database)/documents/codes/$(code)).data.expiresAt == null
+          || request.resource.data.claimedAt < get(/databases/$(database)/documents/codes/$(code)).data.expiresAt)
+        && (get(/databases/$(database)/documents/codes/$(code)).data.startsAt == null
+          || request.resource.data.claimedAt >= get(/databases/$(database)/documents/codes/$(code)).data.startsAt);
+      allow update, delete: if false;
+    }
+
     // Default deny for any undeclared collection
     match /{document=**} {
       allow read, write: if false;
@@ -543,7 +639,7 @@ service cloud.firestore {
 
 ## OPEN BOURSE amendment — STAGED, NOT DEPLOYED (owner ruling 2026-12-06 15:06: «خلي البورصه مفتوحه انا عايز يكون فيه تلاعب وجشع من ملوك»)
 
-**This amendment SUPERSEDES the DEVELOPER MODE amendment (owner ruling 2026-12-05 22:01, decision 109), which is withdrawn in full.** That amendment would have lifted the daily bourse cap only for the developer account (`a7med3bker@gmail.com`, bound 100,000, everyone else 500). The owner has now abolished the cap for EVERYONE: there is no developer distinction in bourse volume any more, and no `isDeveloper()` helper is added to the rules.
+**This amendment SUPERSEDES the DEVELOPER MODE amendment (owner ruling 2026-12-05 22:01, decision 109), which is withdrawn in full.** That amendment would have lifted the daily bourse cap only for the developer account (`a7med3bker@gmail.com`, bound 100,000, everyone else 500). The owner has now abolished the cap for EVERYONE: there is no developer distinction in bourse volume any more. (The `isDeveloper()` helper now present in the main rules block above was added for the §15 admin-console paths below — it grants no bourse distinction and touches no bourse bound.)
 
 **Status: the live rules in the Firebase Console still enforce the old bounds until the owner re-publishes.** The rules block above ALREADY carries this amendment in full — to deploy it, paste the ENTIRE `firestore.rules` block above into **Firebase Console → Firestore Database → Rules** and publish. Do NOT treat the client change as the enforcement: the server side is the enforcement, and it is verified here, not trusted from the client.
 
@@ -556,3 +652,25 @@ service cloud.firestore {
 **Matrix rows already updated above:** `worldBourse/current` Shape A — "each resource's `dailyBought`/`dailySold` increases monotonically, bounded only by the 10^9 anti-forgery sanity bound — no gameplay cap"; `worldBourseVolumes/{dayUid}` — "records daily volumes; counts bounded only by the 10^9 sanity bound — the old daily cap is abolished for everyone".
 
 **Out of scope for this amendment:** no other collection changes. Market listings (20 per kingdom), embassies (4), visas (3/month) keep their caps for everyone including the developer — they are per-kingdom counts, not the bourse daily volume cap, and the owner's ruling does not cover them.
+
+---
+
+## §15. ADMIN CONSOLE + PROMO CODES amendment — STAGED, NOT DEPLOYED (owner expansion 2026-12-06 13:41 + 13:43 + 14:51 + 14:54, katib entry 9b)
+
+**Status: STAGED — the owner pastes the ENTIRE `firestore.rules` block above into Firebase Console → Firestore Database → Rules and publishes; that single publish carries BOTH this §15 AND the OPEN BOURSE amendment above.** Until published, the client console is inert server-side: every admin write below is refused by the live default-deny.
+
+**The rules block above ALREADY carries §15 in full** — the five `match` blocks (15a–15e) sit inside `match /databases/{database}/documents { … }`, BEFORE the default-deny, and the `isDeveloper()` helper is defined next to `isOwner(uid)` at the top of the same block. **Note on the withdrawn DEVELOPER MODE amendment (owner ruling 2026-12-05 22:01, decision 109): it stays withdrawn in full** — its 100,000/500 bourse bounds are NOT in this file anywhere, and `isDeveloper()` here serves ONLY the §15 admin paths below; it grants no bourse distinction (bourse bounds are 10^9 for everyone, see the OPEN BOURSE section). Admin = the developer Google account ONLY, verified server-side from the Auth token email — never a client-asserted value. Security is by these rules, not by UI hiding.
+
+**Owner console step (exact):** in Firebase Console → Firestore Database → Rules, paste the ENTIRE `firestore.rules` block above and publish — ONE publish (it carries the OPEN BOURSE amendment AND §15 AND the §14 devNews payload). Until then the live rules still enforce the old 500/day bourse bounds for everyone AND refuse every admin write.
+
+**What §15 allows (blocks 15a–15e in the main block above):**
+- 15a `adminSubscriptions/{uid}` — admin write; owner reads own. Kingdom control (activate/suspend), roles, PRO flags.
+- 15b `adminConfig/{docId}` — any signed-in client reads pricing/broadcast at load; admin writes `pricing`/`broadcast` only.
+- 15c `adminGrants/{grantId}` — admin creates; the TARGET claims exactly once (claimedAt null → int, by the target only, nothing else may change). A promo redemption creates the grant as source 'promo'.
+- 15d `adminLog/{entryId}` — admin writes/reads; a promo redemption appends its own entry inside the redeem transaction (actor == the redeeming user, action fixed `promo.redeem`).
+- 15e `codes/{code}` + `codes/{code}/claims/{uid}` — one redemption per account per code is the claim doc itself; the counter may only step +1 alongside a fresh claim, re-checked server-side (active, window, cap).
+
+**Notes for the owner:**
+- The `codes/{code}` counter step (+1 per redemption) rides the same transaction as the claim creation; the update rule lets a player's transaction touch ONLY `redeemedCount` with an exact +1 step under the cap, while create/deactivate stay developer-only. The claim-doc uniqueness (the anti-abuse core) does not depend on the counter.
+- Suspension semantics in this build: `adminSubscriptions/{uid}.suspended == true` — the suspended client shows the suspension notice and its online trade/market handlers refuse; other clients' world layer is unaffected (worldKingdoms summaries carry no suspension field in this build). It is an account-state flag, not a save deletion.
+- Spark budget: see the build deliverable — fetch-on-open only, capped windows, zero listeners.

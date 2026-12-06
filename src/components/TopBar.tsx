@@ -37,7 +37,11 @@ import {
   proTimeSpeedNameAr,
   type TimeSpeed,
 } from '../game/timeSpeed';
-import { isDeveloperAccount } from '../game/developerMode';
+import {
+  DEVELOPER_MODE_LABELS_AR,
+  isDeveloperAccount,
+  type DeveloperModePreference,
+} from '../game/developerMode';
 import { getNextPrayer } from '../game/prayer';
 import type { QualityMode, QualityTier } from '../game/qualityGovernor';
 import { STRINGS } from '../game/strings';
@@ -75,6 +79,12 @@ interface TopBarProps {
   /** Signed-in account (null = guest). Developer mode — every unlock
       gate open + PRO tier — is decided from this identity alone. */
   accountUser?: OnlineWorldUser | null;
+  /** Two-mode toggle (2026-12-06 14:51): the developer account's persisted mode. Shown ONLY to that account. */
+  developerModePref?: DeveloperModePreference;
+  onDeveloperModeChange?: (mode: DeveloperModePreference) => void;
+  onOpenAdminConsole?: () => void;
+  /** PRO from the account's subscription doc / promo PRO (App computes it with the real clock). */
+  accountProActive?: boolean;
 }
 
 /**
@@ -135,6 +145,10 @@ export function TopBar({
   qualityTier,
   onQualityModeChange,
   accountUser = null,
+  developerModePref = 'developer',
+  onDeveloperModeChange,
+  onOpenAdminConsole,
+  accountProActive = false,
 }: TopBarProps) {
   const [clockTipOpen, setClockTipOpen] = useState(false);
   const [speedMenuOpen, setSpeedMenuOpen] = useState(false);
@@ -144,7 +158,14 @@ export function TopBar({
   // own signed-in account — and only that account — tests with every
   // gate open. The badge below is the visible marker, so he always
   // knows he is in developer mode.
-  const isDeveloper = isDeveloperAccount(accountUser);
+  const isDevIdentity = isDeveloperAccount(accountUser);
+  // Mode-aware (14:51): in «لاعب عادي» every gate here reads exactly as
+  // for a normal player; the identity alone only drives the toggle's
+  // own visibility.
+  const isDeveloper = isDevIdentity && developerModePref === 'developer';
+  const proTierUser = accountUser
+    ? { ...accountUser, proActive: accountProActive }
+    : accountUser;
   const unreadFaxes = countUnreadFaxes(state.officeFaxes);
   const hasCriticalBrief = Boolean(
     state.advisorBriefing?.lines.some((l) => l.severity === 'critical')
@@ -490,7 +511,7 @@ export function TopBar({
                   everyone is free and the free cap is 2x. */}
               <div className="my-0.5 h-px bg-[#2C7268]/60" aria-hidden="true" />
               {PRO_TIME_SPEED_RUNGS.map((speed) => {
-                const locked = !isProTier(accountUser);
+                const locked = !isProTier(proTierUser, developerModePref);
                 const isActive = timeSpeed === speed;
                 return (
                   <button
@@ -666,6 +687,38 @@ export function TopBar({
               marker only — the word returns on sm-and-up — so the
               developer's own header fits his phone too. */}
           <span className="max-sm:hidden">المطوّر</span>
+        </span>
+      )}
+
+      {/* Two-mode toggle + console entry (2026-12-06 14:51): visible
+          ONLY on the developer account (identity), in both modes — the
+          indicator always names the current mode honestly. In «لاعب
+          عادي» no other developer affordance renders anywhere. */}
+      {isDevIdentity && (
+        <span className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={() => onDeveloperModeChange?.('developer')}
+            className={`px-2 py-0.5 rounded-lg border text-[10px] font-extrabold whitespace-nowrap ${developerModePref === 'developer' ? 'border-[#C9962E] bg-[#C9962E]/30 text-[#F2CA6B]' : 'border-white/20 text-white/60'}`}
+          >
+            {DEVELOPER_MODE_LABELS_AR.developer}
+          </button>
+          <button
+            type="button"
+            onClick={() => onDeveloperModeChange?.('player')}
+            className={`px-2 py-0.5 rounded-lg border text-[10px] font-extrabold whitespace-nowrap ${developerModePref === 'player' ? 'border-[#C9962E] bg-[#C9962E]/30 text-[#F2CA6B]' : 'border-white/20 text-white/60'}`}
+          >
+            {DEVELOPER_MODE_LABELS_AR.player}
+          </button>
+          {developerModePref === 'developer' && onOpenAdminConsole && (
+            <button
+              type="button"
+              onClick={onOpenAdminConsole}
+              className="px-2 py-0.5 rounded-lg border border-[#C9962E] text-[#F2CA6B] text-[10px] font-extrabold whitespace-nowrap"
+            >
+              لوحة المطوّر
+            </button>
+          )}
         </span>
       )}
 

@@ -68,6 +68,91 @@ export function isDeveloperMode(user: DeveloperIdentity): boolean {
   return isDeveloperAccount(user);
 }
 
+// ── Two-mode toggle (owner addition 2026-12-06 14:51) ──────────────
+// The developer ACCOUNT is an identity; the MODE is his persisted
+// preference on that account only. «وضع المطوّر» = gates open.
+// «لاعب عادي» = every client path treats him exactly as a normal
+// player (caps incl. 500/day, gates, PRO locks, prices) and zero
+// developer affordances are visible. The toggle is visible ONLY on
+// the developer account — the helpers below refuse to resolve a mode
+// for anyone else, and the persisted key is read only after the
+// identity check passes, so a player flipping the key by hand gains
+// nothing: identity is checked first, always.
+//
+// Storage discipline: this module stays pure for explicit-mode
+// callers (every predicate takes an optional mode). The two storage
+// helpers are the ONLY impure functions here, guarded exactly like
+// devNews.ts (try/catch, undefined-storage safe), and they are used
+// by the App layer only.
+
+export type DeveloperModePreference = 'developer' | 'player';
+
+export const DEVELOPER_MODE_STORAGE_KEY = 'noor:developer-mode';
+
+export const DEVELOPER_MODE_LABELS_AR: Record<DeveloperModePreference, string> = {
+  developer: 'وضع المطوّر',
+  player: 'لاعب عادي',
+};
+
+/** Sanitizes any raw value into a mode; unknown → 'developer' (the pre-toggle behaviour). */
+export function sanitizeDeveloperMode(raw: unknown): DeveloperModePreference {
+  return raw === 'player' ? 'player' : 'developer';
+}
+
+export function readDeveloperModePreference(): DeveloperModePreference {
+  try {
+    if (typeof localStorage === 'undefined') return 'developer';
+    return sanitizeDeveloperMode(localStorage.getItem(DEVELOPER_MODE_STORAGE_KEY));
+  } catch {
+    return 'developer';
+  }
+}
+
+export function writeDeveloperModePreference(mode: DeveloperModePreference): void {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.setItem(DEVELOPER_MODE_STORAGE_KEY, mode);
+  } catch {
+    // Storage unavailable: the session simply stays in developer mode.
+  }
+}
+
+/**
+ * Mode-aware developer activity: TRUE only for the developer account
+ * AND mode == 'developer'. With no explicit mode, the persisted
+ * preference is read. This is the predicate every gate must consult;
+ * `isDeveloperAccount` remains the raw identity check (used by the
+ * administration-only market block, which applies in BOTH modes).
+ */
+export function isDeveloperActive(
+  user: DeveloperIdentity,
+  mode?: DeveloperModePreference
+): boolean {
+  if (!isDeveloperAccount(user)) return false;
+  const resolved = mode ?? readDeveloperModePreference();
+  return resolved === 'developer';
+}
+
+/** Back-compat mode-aware alias used by gate call sites. */
+export function isDeveloperModeWithMode(
+  user: DeveloperIdentity,
+  mode?: DeveloperModePreference
+): boolean {
+  return isDeveloperActive(user, mode);
+}
+
+// ── Administration-only market block (owner ruling 2026-12-06 14:54) ──
+// On the DEVELOPER ACCOUNT, trading on the world bourse and the player
+// market is BLOCKED by design in BOTH modes: the admin account must
+// never move the shared bourse/market. This predicate reads IDENTITY
+// ONLY — never the mode — so «لاعب عادي» does not reopen the market.
+
+export const DEV_MARKET_BLOCK_REASON_AR = 'حساب المطوّر — الإدارة فقط';
+
+export function isDeveloperMarketBlocked(user: DeveloperIdentity): boolean {
+  return isDeveloperAccount(user);
+}
+
 /**
  * One predicate for every level gate in the game (bank L2, diamond
  * shop L2, world market L3, building unlock levels, the L2 bourse
@@ -79,9 +164,10 @@ export function isDeveloperMode(user: DeveloperIdentity): boolean {
 export function isLevelGateOpen(
   requiredLevel: number,
   level: number,
-  user: DeveloperIdentity
+  user: DeveloperIdentity,
+  mode?: DeveloperModePreference
 ): boolean {
-  if (isDeveloperAccount(user)) return true;
+  if (isDeveloperActive(user, mode)) return true;
   return level >= requiredLevel;
 }
 

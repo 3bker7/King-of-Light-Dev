@@ -44,6 +44,7 @@ import {
   type PackageId,
   type VisualSelection,
 } from '../game/themePackages';
+import { resolveSkinPriceDiamonds, type PricingConfig } from '../game/adminConsole';
 import type { ThemeId } from '../game/types';
 import { IntroCardBlock } from './PalaceOfficesOverlay';
 
@@ -67,6 +68,8 @@ interface DesignsStoreOverlayProps {
   /** Round 3 preview: a throwaway selection shown in the world, never saved. */
   previewSelection?: VisualSelection | null;
   onSetPreview?: (selection: VisualSelection | null) => void;
+  /** Admin pricing config (adminConfig/pricing, read at load): overrides win over built-in package prices. */
+  pricingConfig?: PricingConfig | null;
 }
 
 function DesignCard({
@@ -176,6 +179,7 @@ export function DesignsStoreOverlay({
   onClaimPackage,
   previewSelection,
   onSetPreview,
+  pricingConfig = null,
 }: DesignsStoreOverlayProps) {
   const selection = state.visualSelection;
   const previewing = previewSelection != null;
@@ -328,7 +332,9 @@ export function DesignsStoreOverlay({
                             ? isKingdom
                               ? 'مُطبّقة على المملكة'
                               : 'في ممتلكاتك'
-                            : getPackagePriceLabelAr(pkg)}
+                            : pricingConfig?.skinPricesDiamonds[pkg.id] !== undefined
+                              ? `${resolveSkinPriceDiamonds(pricingConfig, pkg.id)} ماسة — سعر الإدارة`
+                              : getPackagePriceLabelAr(pkg)}
                         </span>
                       </span>
                       <span className="block text-[11px] text-[#4F3F2B] leading-relaxed">

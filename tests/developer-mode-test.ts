@@ -177,7 +177,22 @@ const OTHER = { uid: 'other-uid', email: 'player@gmail.com', displayName: null }
     ['developerMode.ts', devSrc],
     ['timeSpeed.ts', speedSrc],
   ] as const) {
-    check(`${label}: no localStorage switch`, !src.includes('localStorage'));
+    // UPDATED 2026-12-06 (owner two-mode toggle, 14:51): developerMode.ts
+    // may touch localStorage ONLY for the mode-preference key
+    // (noor:developer-mode) — a preference that is read strictly AFTER
+    // the identity check, so it can never ENABLE developer mode for a
+    // non-developer account. Identity still comes from the signed-in
+    // account email alone. timeSpeed.ts keeps the original ban in full.
+    if (label === 'timeSpeed.ts') {
+      check(`${label}: no localStorage switch`, !src.includes('localStorage'));
+    } else {
+      check(
+        `${label}: localStorage holds only the mode-preference key`,
+        src.includes("DEVELOPER_MODE_STORAGE_KEY = 'noor:developer-mode'") &&
+          (src.match(/localStorage\.setItem\(/g) ?? []).length === 1 &&
+          (src.match(/localStorage\.getItem\(/g) ?? []).length === 1
+      );
+    }
     check(`${label}: no sessionStorage switch`, !src.includes('sessionStorage'));
     check(`${label}: no URL parameter switch`, !src.includes('URLSearchParams'));
     check(`${label}: no location switch`, !src.includes('window.location'));
