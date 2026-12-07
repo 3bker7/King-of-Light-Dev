@@ -18,7 +18,7 @@ while :; do
   entry=$(echo $list | tr ' ' '\n' | sort -t: -k1,1n | head -1)
   y=${entry%%:*}; rest=${entry#*:}; side=${rest%%:*}; seed=${rest#*:}
   NOW=$(date +%s); LEFT=$(( BUDGET - (NOW - START) )); [ $LEFT -le 3 ] && { echo "budget spent"; exit 0; }
-  PER=30; [ $LEFT -lt $PER ] && PER=$LEFT
+  PER=${SLICE:-30}; [ $LEFT -lt $PER ] && PER=$LEFT
   timeout $PER /tmp/devrepo/node_modules/.bin/tsx /tmp/pol${side}.ts $seed 1000 lowertax >/dev/null 2>&1
   ny=0; [ -f "/tmp/pol-${side}${seed}.txt" ] && ny=$(tail -1 "/tmp/pol-${side}${seed}.txt" | cut -d' ' -f1)
   echo "$side seed $seed: $y -> ${ny:-0}"
