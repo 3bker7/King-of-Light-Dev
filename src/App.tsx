@@ -60,27 +60,27 @@ import {
   writeDeveloperModePreference,
   type DeveloperModePreference,
 } from './game/developerMode';
-import { PROMO_REFUSAL_AR, isSubscriptionProLive, type AdminAuditEntry, type AdminKingdomRow, type AdminSubscription, type PricingConfig, type PromoCode } from './game/adminConsole';
+import { isPromoProLive, isSubscriptionProLive, type AdminAuditEntry, type AdminGrant, type AdminKingdomRow, type AdminSubscription, type PricingConfig, type PromoCode } from './game/adminConsole';
 import {
-  claimMyGrants,
+  clearPinnedBroadcast,
   createAdminGrant,
   createPromoCode,
-  deactivatePromoCode,
-  fetchPinnedBroadcast,
-  fetchPricingConfig,
-  listAdminAudit,
+  fetchKingdomByUid,
   listAdminKingdoms,
-  listPromoCodes,
   publishAdminBroadcast,
-  readOwnSubscription,
   redeemPromoCode,
+  revokePromoPro,
   savePricingConfig,
   setKingdomPro,
   setKingdomRoles,
   setKingdomSuspended,
   setPinnedBroadcast,
+  setPromoCodeActive,
+  subscribeAdminDashboard,
+  subscribeOwnAdminState,
+  type AdminActionResult,
 } from './net/adminConsole';
-import { AdminConsolePanel } from './components/AdminConsolePanel';
+import { AdminConsolePanel, type AdminMessage } from './components/AdminConsolePanel';
 import {
   computeUnreadCount,
   readDevNewsSnapshot,
@@ -695,52 +695,58 @@ export default function App() {
   const [adminKingdoms, setAdminKingdoms] = useState<AdminKingdomRow[]>([]);
   const [adminAudit, setAdminAudit] = useState<AdminAuditEntry[]>([]);
   const [adminCodes, setAdminCodes] = useState<PromoCode[]>([]);
+  const [adminGrants, setAdminGrants] = useState<AdminGrant[]>([]);
   const [adminBusy, setAdminBusy] = useState(false);
-  const [adminMessage, setAdminMessage] = useState<string | null>(null);
+  const [adminMessage, setAdminMessage] = useState<AdminMessage | null>(null);
+  const [adminLoadError, setAdminLoadError] = useState<string | null>(null);
+  const [adminLastRefreshAt, setAdminLastRefreshAt] = useState<number | null>(null);
   const [ownSubscription, setOwnSubscription] = useState<AdminSubscription | null>(null);
   const [pricingConfig, setPricingConfig] = useState<PricingConfig | null>(null);
   const [pinnedBroadcast, setPinnedBroadcastState] = useState<{ title: string; body: string } | null>(null);
   const [promoMessage, setPromoMessage] = useState<string | null>(null);
-  const adminClaimToken = useRef(0);
   const ownProActive =
     isSubscriptionProLive(ownSubscription, Date.now()) ||
-    (state.promoProExpiresAt != null && Date.now() < state.promoProExpiresAt);
+    isPromoProLive(state, Date.now());
   const ownSuspended = ownSubscription?.suspended === true;
 
-  // Once per sign-in (never a listener): own subscription, the public
-  // pricing config + pinned broadcast (read at load — an admin price
-  // change reaches everyone on their NEXT load), temp-grant expiry,
-  // and the recorded-grant claim: each unclaimed grant doc is claimed
-  // transactionally in the net layer, then applied here as an explicit
-  // ledger event via APPLY_RECORDED_GRANT.
+  // Player-side LIVE admin state (item 2 rebuild): own subscription
+  // (a PRO activation/suspension reflects the moment it is written),
+  // pricing, pinned broadcast, and unclaimed grants claimed
+  // transactionally then applied as recorded ledger events. Bounded
+  // listeners, all cleaned up on sign-out/unmount.
   useEffect(() => {
     if (!worldUser) {
       setOwnSubscription(null);
       return;
     }
-    const token = ++adminClaimToken.current;
     const uid = worldUser.uid;
-    void (async () => {
-      try {
-        const [sub, pricing, pinned] = await Promise.all([
-          readOwnSubscription(uid),
-          fetchPricingConfig(),
-          fetchPinnedBroadcast(),
-        ]);
-        if (token !== adminClaimToken.current) return;
+    dispatch({ type: 'EXPIRE_TEMP_GRANTS', now: Date.now() });
+    let cancelled = false;
+    let unsub: (() => void) | null = null;
+    void subscribeOwnAdminState(uid, {
+      onSubscription: (sub) => {
+        if (cancelled) return;
         setOwnSubscription(sub);
-        setPricingConfig(pricing);
-        setPinnedBroadcastState(pinned);
-        dispatch({ type: 'EXPIRE_TEMP_GRANTS', now: Date.now() });
-        const grants = await claimMyGrants(uid, Date.now());
-        if (token !== adminClaimToken.current) return;
-        for (const grant of grants) {
-          dispatch({ type: 'APPLY_RECORDED_GRANT', grant, now: Date.now() });
+        // Developer revocation of grant/code PRO (permanent included):
+        // applied once per timestamp by the reducer.
+        if (sub?.promoProRevokedAt) {
+          dispatch({ type: 'REVOKE_PROMO_PRO', revokedAt: sub.promoProRevokedAt });
         }
-      } catch {
-        // Offline/local mode: everything above is a no-op by design.
-      }
-    })();
+      },
+      onPricing: (pricing) => { if (!cancelled) setPricingConfig(pricing); },
+      onPinned: (pinned) => { if (!cancelled) setPinnedBroadcastState(pinned); },
+      onGrant: (grant) => {
+        if (!cancelled) dispatch({ type: 'APPLY_RECORDED_GRANT', grant, now: Date.now() });
+      },
+      onError: () => { /* keep last real state; never fabricate */ },
+    }).then((u) => {
+      if (cancelled) u();
+      else unsub = u;
+    });
+    return () => {
+      cancelled = true;
+      unsub?.();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [worldUser?.uid]);
   const isWorldBourseActive = Boolean(
@@ -2188,40 +2194,131 @@ export default function App() {
     dispatch({ type: 'CHECK_LEVEL2_GRANT' });
   };
 
-  // ── Admin console (katib 9b): fetch-on-open, capped, developer-only.
+  // ── Developer dashboard (item 2 rebuild): kingdoms fetch-on-open +
+  // explicit refresh; subscriptions/codes/grants/audit/pricing/pinned
+  // are LISTENED while the panel is open. Success messages only after
+  // the net layer's write + read-back verification.
+  const adminSubsRef = useRef<Map<string, AdminSubscription>>(new Map());
+  const mergeVerifiedSubscription = (sub: AdminSubscription) => {
+    adminSubsRef.current.set(sub.uid, sub);
+    setAdminKingdoms((rows) =>
+      rows.map((row) => (row.uid === sub.uid ? { ...row, subscription: sub } : row))
+    );
+  };
   const refreshAdminConsole = async () => {
     if (!worldUser || !isDeveloperModeActive) return;
     setAdminBusy(true);
     try {
-      const actor = { uid: worldUser.uid, email: worldUser.email };
-      const [kingdoms, audit, codes, pricing] = await Promise.all([
-        listAdminKingdoms(actor),
-        listAdminAudit(actor),
-        listPromoCodes(actor),
-        fetchPricingConfig(),
-      ]);
-      setAdminKingdoms(kingdoms);
-      setAdminAudit(audit);
-      setAdminCodes(codes);
-      setPricingConfig(pricing);
+      const res = await listAdminKingdoms({ uid: worldUser.uid, email: worldUser.email });
+      if (res.ok) {
+        // Kingdoms fetch carries no subscriptions (duplicate fetch
+        // dropped); merge the listener's latest ordered subs, keeping
+        // any verified/lookup subscription for rows outside that cap.
+        setAdminKingdoms((prev) => {
+          const prevByUid = new Map(prev.map((r) => [r.uid, r]));
+          return res.value.map((row) => ({
+            ...row,
+            subscription:
+              adminSubsRef.current.get(row.uid) ??
+              prevByUid.get(row.uid)?.subscription ??
+              null,
+          }));
+        });
+        setAdminLoadError(null);
+        setAdminLastRefreshAt(Date.now());
+      } else {
+        setAdminLoadError(res.reasonAr);
+      }
     } catch {
-      setAdminMessage('تعذّر تحميل بيانات لوحة المطوّر.');
+      setAdminLoadError('تعذّر تحميل الممالك من قاعدة البيانات.');
     } finally {
       setAdminBusy(false);
     }
   };
+  useEffect(() => {
+    if (!adminConsoleOpen || !isDeveloperModeActive || !worldUser) return;
+    let cancelled = false;
+    let unsub: (() => void) | null = null;
+    void subscribeAdminDashboard(
+      { uid: worldUser.uid, email: worldUser.email },
+      {
+        onSubscriptions: (subs) => {
+          if (cancelled) return;
+          adminSubsRef.current = subs;
+          setAdminLoadError(null);
+          setAdminKingdoms((rows) =>
+            rows.map((row) => ({ ...row, subscription: subs.get(row.uid) ?? row.subscription }))
+          );
+        },
+        onCodes: (codes) => { if (!cancelled) { setAdminCodes(codes); setAdminLoadError(null); } },
+        onGrants: (grants) => { if (!cancelled) { setAdminGrants(grants); setAdminLoadError(null); } },
+        onAudit: (audit) => { if (!cancelled) { setAdminAudit(audit); setAdminLoadError(null); } },
+        onPricing: (pricing) => { if (!cancelled) setPricingConfig(pricing); },
+        onPinned: (pinned) => { if (!cancelled) setPinnedBroadcastState(pinned); },
+        onError: (reasonAr) => { if (!cancelled) setAdminLoadError(reasonAr); },
+      }
+    ).then((u) => {
+      if (cancelled) u();
+      else unsub = u;
+    });
+    return () => {
+      cancelled = true;
+      unsub?.();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [adminConsoleOpen, isDeveloperModeActive, worldUser?.uid]);
   const handleOpenAdminConsole = () => {
     if (!isDeveloperModeActive) return;
     setAdminMessage(null);
+    setAdminLoadError(null);
     setAdminConsoleOpen(true);
     void refreshAdminConsole();
   };
-  const adminAct = async (fn: () => Promise<boolean>, okMsg: string) => {
+  const adminAct = async <T,>(
+    fn: () => Promise<AdminActionResult<T>>,
+    okMsg: string,
+    onValue?: (value: T) => void
+  ) => {
+    setAdminMessage(null);
     setAdminBusy(true);
     try {
-      const ok = await fn();
-      setAdminMessage(ok ? okMsg : 'تعذّر تنفيذ الإجراء — تحقق من الاتصال والصلاحيات.');
-      if (ok) await refreshAdminConsole();
+      const res = await fn();
+      if (res.ok) {
+        // Merge the VERIFIED return into the view at once: a kingdom
+        // outside the listener's ordered 50 must not show a stale chip
+        // under a success message (blocker 6).
+        onValue?.(res.value);
+        setAdminMessage(
+          res.warningAr
+            ? { kind: 'warning', text: `${okMsg} ${res.warningAr}` }
+            : { kind: 'success', text: okMsg }
+        );
+      } else {
+        setAdminMessage({ kind: 'error', text: res.reasonAr });
+      }
+    } catch {
+      setAdminMessage({ kind: 'error', text: 'حدث خطأ غير متوقع — لم يُنفّذ الإجراء. حاول من جديد.' });
+    } finally {
+      setAdminBusy(false);
+    }
+  };
+  const handleLookupKingdomUid = async (uid: string) => {
+    if (!worldUser) return;
+    setAdminMessage(null);
+    setAdminBusy(true);
+    try {
+      const res = await fetchKingdomByUid({ uid: worldUser.uid, email: worldUser.email }, uid);
+      if (!res.ok) {
+        setAdminMessage({ kind: 'error', text: res.reasonAr });
+      } else if (!res.value) {
+        setAdminMessage({ kind: 'error', text: 'لا توجد مملكة بهذا المعرّف في قاعدة البيانات.' });
+      } else {
+        const row = res.value;
+        setAdminKingdoms((rows) => [row, ...rows.filter((r) => r.uid !== row.uid)]);
+        setAdminMessage({ kind: 'success', text: 'وُجدت المملكة وأُضيفت إلى القائمة.' });
+      }
+    } catch {
+      setAdminMessage({ kind: 'error', text: 'تعذّر البحث في قاعدة البيانات.' });
     } finally {
       setAdminBusy(false);
     }
@@ -2235,12 +2332,16 @@ export default function App() {
         code,
         Date.now()
       );
+      // Dispatch EVERY grant the redeem flipped in the DB — on
+      // success AND on reward-pending (fix round 2): flipped grants
+      // carried on a pending result must arrive, never be lost.
+      for (const grant of res.grants) {
+        dispatch({ type: 'APPLY_RECORDED_GRANT', grant, now: Date.now() });
+      }
       if (res.ok) {
-        dispatch({ type: 'APPLY_RECORDED_GRANT', grant: res.grant, now: Date.now() });
         setPromoMessage('تم استخدام الكود — سُجّلت المكافأة في دفتر مملكتك.');
       } else {
-        const reason = (PROMO_REFUSAL_AR as Record<string, string>)[res.reason];
-        setPromoMessage(reason ?? 'تعذّر استخدام الكود.');
+        setPromoMessage(res.reasonAr);
       }
     } catch {
       setPromoMessage('تعذّر استخدام الكود — أعد المحاولة.');
@@ -3712,55 +3813,75 @@ export default function App() {
           kingdoms={adminKingdoms}
           audit={adminAudit}
           codes={adminCodes}
+          grants={adminGrants}
           pricing={pricingConfig ?? { skinPricesDiamonds: {}, diamondPrices: {}, updatedAt: 0 }}
+          pinned={pinnedBroadcast}
           busy={adminBusy}
           message={adminMessage}
+          loadError={adminLoadError}
+          lastRefreshAt={adminLastRefreshAt}
           handlers={{
             onClose: () => setAdminConsoleOpen(false),
-            onSetPro: (uid, pro) =>
+            onRefresh: () => void refreshAdminConsole(),
+            onLookupUid: (uid) => void handleLookupKingdomUid(uid),
+            onSetPro: (uid, pro, expiresAt) =>
               void adminAct(
-                () => setKingdomPro({ uid: worldUser.uid, email: worldUser.email }, uid, pro, null, Date.now()),
-                pro ? 'تم تفعيل PRO.' : 'تم إيقاف PRO.'
+                () => setKingdomPro({ uid: worldUser.uid, email: worldUser.email }, uid, pro, expiresAt, Date.now()),
+                pro ? 'تم تفعيل PRO وتأكد في قاعدة البيانات — يظهر لصاحبه فورًا.' : 'تم إيقاف PRO الاشتراك وتأكد في قاعدة البيانات.',
+                mergeVerifiedSubscription
+              ),
+            onRevokePromoPro: (uid) =>
+              void adminAct(
+                () => revokePromoPro({ uid: worldUser.uid, email: worldUser.email }, uid, Date.now()),
+                'تم إلغاء PRO المنح والأكواد وتأكد في قاعدة البيانات — يصل لصاحبه فورًا إن كان داخل اللعبة.',
+                mergeVerifiedSubscription
               ),
             onSetSuspended: (uid, suspended) =>
               void adminAct(
                 () => setKingdomSuspended({ uid: worldUser.uid, email: worldUser.email }, uid, suspended, Date.now()),
-                suspended ? 'تم تعليق المملكة.' : 'تمت إعادة تفعيل المملكة.'
+                suspended ? 'تم تعليق المملكة وتأكد في قاعدة البيانات.' : 'تمت إعادة تفعيل المملكة وتأكدت في قاعدة البيانات.',
+                mergeVerifiedSubscription
               ),
             onSetRoles: (uid, roles) =>
               void adminAct(
                 () => setKingdomRoles({ uid: worldUser.uid, email: worldUser.email }, uid, roles, Date.now()),
-                'تم حفظ الأدوار.'
+                'تم حفظ الأدوار وتأكدت في قاعدة البيانات.',
+                mergeVerifiedSubscription
               ),
             onSavePricing: (config) =>
               void adminAct(
                 () => savePricingConfig({ uid: worldUser.uid, email: worldUser.email }, config, Date.now()),
-                'تم حفظ الأسعار — تصل الجميع عند تحميلهم التالي.'
+                'تم حفظ الأسعار وتأكدت في قاعدة البيانات — وصلت اللاعبين.'
               ),
-            onBroadcast: (title, body, pinned) =>
+            onBroadcast: (title, body) =>
               void adminAct(
-                async () => {
-                  const actor = { uid: worldUser.uid, email: worldUser.email };
-                  const ok = await publishAdminBroadcast(actor, title, body, Date.now());
-                  if (ok && pinned) return setPinnedBroadcast(actor, title, body, Date.now());
-                  return ok;
-                },
-                'تم النشر.'
+                () => publishAdminBroadcast({ uid: worldUser.uid, email: worldUser.email }, title, body, Date.now()),
+                'تم نشر البث وتأكد في قاعدة البيانات.'
+              ),
+            onPin: (title, body) =>
+              void adminAct(
+                () => setPinnedBroadcast({ uid: worldUser.uid, email: worldUser.email }, title, body, Date.now()),
+                'تم تثبيت الرسالة وتأكدت في قاعدة البيانات — تظهر للجميع.'
+              ),
+            onUnpin: () =>
+              void adminAct(
+                () => clearPinnedBroadcast({ uid: worldUser.uid, email: worldUser.email }, Date.now()),
+                'تم إلغاء تثبيت الرسالة وتأكد في قاعدة البيانات.'
               ),
             onGrant: (uid, reward, labelAr) =>
               void adminAct(
                 () => createAdminGrant({ uid: worldUser.uid, email: worldUser.email }, uid, reward, labelAr, Date.now()),
-                'تم إنشاء المنحة المسجّلة — يستلمها صاحبها عند دخوله.'
+                'تم إنشاء المنحة المسجّلة وتأكدت في قاعدة البيانات.'
               ),
             onCreatePromo: (promo) =>
               void adminAct(
                 () => createPromoCode({ uid: worldUser.uid, email: worldUser.email }, promo, Date.now()),
-                'تم إنشاء الكود الترويجي.'
+                'تم إنشاء الكود الترويجي وتأكد في قاعدة البيانات.'
               ),
-            onDeactivatePromo: (code) =>
+            onSetPromoActive: (code, active) =>
               void adminAct(
-                () => deactivatePromoCode({ uid: worldUser.uid, email: worldUser.email }, code, Date.now()),
-                'تم إيقاف الكود.'
+                () => setPromoCodeActive({ uid: worldUser.uid, email: worldUser.email }, code, active, Date.now()),
+                active ? 'تمت إعادة تفعيل الكود وتأكدت في قاعدة البيانات.' : 'تم إيقاف الكود وتأكد في قاعدة البيانات.'
               ),
           }}
         />

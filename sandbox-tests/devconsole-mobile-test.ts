@@ -85,16 +85,53 @@ check('D2 dev menu width capped by viewport class (2nd such cap in file, after s
   (topBar.match(/max-w-\[calc\(100vw-1rem\)\]/g) ?? []).length >= 2);
 
 // ---------- E. Panel fits / scrolls / closes at phone widths ----------
-check('E1 panel width viewport-capped', panel.includes("maxWidth: 'min(860px, calc(100vw - 16px))'"));
-check('E2 panel outer scrolls', panel.includes("overflowY: 'auto'"));
-check('E3 close header sticky (close reachable from any scroll position)',
-  panel.includes("position: 'sticky'") && panel.includes('handlers.onClose'));
+// Gate-fix adaptation (2026-12-08, item 2 dev dashboard): the panel was
+// redesigned from inline styles to Tailwind, so E1-E6 now assert the
+// Tailwind equivalents of the same layout intents, at equal or stronger
+// strength (exact class strings tied to the specific elements, not bare
+// class-name presence). No src change: the redesigned panel satisfies
+// every intent below.
+// E1: was maxWidth min(860px, 100vw-16px). Now the outer layer is
+// fixed inset-0 (exactly viewport-sized) and the inner column is
+// w-full capped by max-w-6xl with phone padding — at phone widths the
+// column can never exceed the viewport; the wider desktop cap is the
+// intended dashboard redesign.
+check('E1 panel width viewport-capped',
+  panel.includes('<div dir="rtl" className="fixed inset-0 z-[90] overflow-y-auto bg-stone-950/95 text-stone-100">') &&
+  panel.includes('<div className="mx-auto w-full max-w-6xl px-3 pb-10 sm:px-5">'));
+// E2: was overflowY:'auto' on the outer layer; now overflow-y-auto on
+// that same fixed inset-0 outer layer (asserted as one exact string).
+check('E2 panel outer scrolls',
+  panel.includes('className="fixed inset-0 z-[90] overflow-y-auto'));
+// E3: was position:'sticky' + handlers.onClose anywhere. Now stronger:
+// the close button must sit INSIDE the sticky top-0 header element.
+{
+  const headerStart = panel.indexOf('<header className="sticky top-0 z-10');
+  const closeBtn = panel.indexOf('onClick={handlers.onClose}>إغلاق ✕</button>');
+  const headerEnd = panel.indexOf('</header>', headerStart);
+  check('E3 close header sticky (close reachable from any scroll position)',
+    headerStart >= 0 && closeBtn > headerStart && headerEnd > closeBtn);
+}
+// E4: was a flexWrap:'wrap' kingdom row. Now the kingdom card is w-full
+// and its title row is flex flex-wrap with a min-w-0 break-words name,
+// so name + status chip wrap instead of overflowing at 360px.
 check('E4 kingdom rows wrap (no horizontal overflow at 360px)',
-  panel.includes("display: 'flex', gap: 8, padding: 6, flexWrap: 'wrap'"));
+  panel.includes('className={`${cardCls} w-full text-right') &&
+  panel.includes('<div className="flex flex-wrap items-center justify-between gap-2">\n        <span className="min-w-0 break-words font-bold">{row.nameAr'));
+// E5: was flexWrap:'wrap' pricing rows + minWidth:0 input. Pricing is
+// now a grid that is single-column on phones (sm:grid-cols-2 only from
+// sm up), and the price input uses inputCls (w-full min-w-0), so it
+// shrinks to the card instead of forcing horizontal overflow.
 check('E5 pricing rows wrap with shrinkable input',
-  panel.includes("flexWrap: 'wrap'") && panel.includes("minWidth: 0"));
+  panel.includes('<div className="grid gap-2 sm:grid-cols-2">') &&
+  panel.includes("'w-full min-w-0 rounded-lg border border-stone-700") &&
+  panel.includes('<input className={inputCls} inputMode="numeric" value={skinPrices[id]'));
+// E6: was wordBreak:'break-word'. Now unbroken uids use the stronger
+// break-all (kingdom card + audit target), audit detail break-words.
 check('E6 long uid/audit text breaks instead of clipping',
-  panel.includes("wordBreak: 'break-word'"));
+  panel.includes('<div className="mt-1 break-all text-xs text-stone-500" dir="ltr">{row.uid}</div>') &&
+  panel.includes('<p className="mb-0 mt-1 break-words text-sm">{a.detailAr}</p>') &&
+  panel.includes('<p className="mb-0 break-all text-xs text-stone-500" dir="ltr">{a.targetUid}</p>'));
 
 // ---------- F. Preservation ----------
 check('F1 console still renders only dev identity + dev mode in App',

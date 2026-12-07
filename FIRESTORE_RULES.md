@@ -50,6 +50,45 @@ service cloud.firestore {
         && request.auth.token.email == 'a7med3bker@gmail.com';
     }
 
+    // §15 hardening (fix round 2026-12-08): a promo grant / count step /
+    // redeem audit entry is only valid inside the SAME transaction that
+    // creates a FRESH claim doc for that code+uid, and the grant reward
+    // must equal the code's stored reward exactly. Helper functions so
+    // the code id can be a path variable.
+    function promoCodeData(code) {
+      return get(/databases/$(database)/documents/codes/$(code)).data;
+    }
+    function freshPromoClaim(code, uid) {
+      return !exists(/databases/$(database)/documents/codes/$(code)/claims/$(uid))
+        && existsAfter(/databases/$(database)/documents/codes/$(code)/claims/$(uid));
+    }
+    // Window + cap are judged at SERVER time (request.time), never at
+    // the client-supplied claimedAt: backdating claimedAt must not
+    // redeem an expired code, future-dating must not redeem a
+    // not-yet-started one (fix round 2, 2026-12-08). claimedAt stays
+    // a recorded client timestamp only; it authorizes nothing.
+    function promoCodeRedeemable(code) {
+      let d = promoCodeData(code);
+      let nowMs = request.time.toMillis();
+      return d.active == true
+        && (d.expiresAt == null || nowMs < d.expiresAt)
+        && (d.startsAt == null || nowMs >= d.startsAt)
+        && (d.maxRedemptions == null || d.redeemedCount < d.maxRedemptions);
+    }
+    // The count step is MANDATORY in the redeem transaction, not
+    // optional: claim create (and player promo-grant create) require
+    // the code doc AFTER the transaction to carry exactly +1. A
+    // transaction that creates claim+grant but omits the codes update
+    // has getAfter == get, fails this equality, and is denied — so
+    // redeemedCount always moves and the cap cannot be skipped past
+    // (fix round 2, 2026-12-08). Touching the code doc in every
+    // redemption also serializes concurrent redemptions on it, so
+    // the cap holds under races.
+    function promoCountStepped(code) {
+      return getAfter(/databases/$(database)/documents/codes/$(code)).data.redeemedCount
+        == get(/databases/$(database)/documents/codes/$(code)).data.redeemedCount + 1;
+    }
+
     function isIntInRange(v, lo, hi) {
       return v is int && v >= lo && v <= hi;
     }
@@ -547,7 +586,7 @@ service cloud.firestore {
     match /adminSubscriptions/{uid} {
       allow read: if isOwner(uid) || isDeveloper();
       allow create, update: if isDeveloper()
-        && request.resource.data.keys().hasOnly(['uid', 'proActive', 'proExpiresAt', 'suspended', 'roles', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['uid', 'proActive', 'proExpiresAt', 'suspended', 'roles', 'updatedAt', 'promoProRevokedAt'])
         && request.resource.data.uid == uid
         && request.resource.data.proActive is bool
         && request.resource.data.suspended is bool
@@ -566,15 +605,34 @@ service cloud.firestore {
 
     // 15c. Recorded admin/promo grants: admin creates; the TARGET claims exactly
     // once (claimedAt null -> int, by the target only, nothing else may change).
+    // A PLAYER-created promo grant is bound to a real redemption: same
+    // transaction as a FRESH claim doc for that code, the mandatory
+    // redeemedCount +1 step in that same transaction
+    // (promoCountStepped), reward EXACTLY the
+    // code's stored reward, and the deterministic doc id
+    // promo_{code}_{uid} — so one claim can never mint a second grant,
+    // and no grant exists without redeeming a real code (fix round
+    // 2026-12-08; before this any signed-in player could mint arbitrary
+    // source:'promo' grants).
     match /adminGrants/{grantId} {
       allow read: if isDeveloper() || (isSignedIn() && resource.data.targetUid == request.auth.uid);
-      allow create: if (isDeveloper()
+      allow create: if request.resource.data.claimedAt == null
+        && request.resource.data.targetUid is string
+        && request.resource.data.reward is map
+        && request.resource.data.labelAr is string
+        && request.resource.data.labelAr.size() <= 300
+        && request.resource.data.createdAt is int
+        && request.resource.data.createdByEmail is string
+        && request.resource.data.keys().hasOnly(['targetUid', 'source', 'reward', 'labelAr', 'createdAt', 'createdByEmail', 'claimedAt', 'promoCode'])
+        && (isDeveloper()
           || (isSignedIn()
             && request.resource.data.source == 'promo'
-            && request.resource.data.targetUid == request.auth.uid))
-        && request.resource.data.claimedAt == null
-        && request.resource.data.targetUid is string
-        && request.resource.data.reward is map;
+            && request.resource.data.targetUid == request.auth.uid
+            && request.resource.data.promoCode is string
+            && grantId == 'promo_' + request.resource.data.promoCode + '_' + request.auth.uid
+            && freshPromoClaim(request.resource.data.promoCode, request.auth.uid)
+            && promoCountStepped(request.resource.data.promoCode)
+            && request.resource.data.reward == promoCodeData(request.resource.data.promoCode).reward));
       allow update: if isSignedIn()
         && resource.data.targetUid == request.auth.uid
         && resource.data.claimedAt == null
@@ -591,27 +649,42 @@ service cloud.firestore {
         || (isSignedIn()
           && request.resource.data.action == 'promo.redeem'
           && request.resource.data.targetUid == request.auth.uid
-          && request.resource.data.actorEmail == request.auth.token.email);
+          && request.resource.data.actorEmail == request.auth.token.email
+          && request.resource.data.promoCode is string
+          && request.resource.data.detailAr is string
+          && request.resource.data.detailAr.size() <= 300
+          && request.resource.data.createdAt is int
+          && request.resource.data.keys().hasOnly(['actorEmail', 'action', 'promoCode', 'targetUid', 'detailAr', 'createdAt'])
+          && freshPromoClaim(request.resource.data.promoCode, request.auth.uid));
       allow update, delete: if false;
     }
 
     // 15e. Promo codes + transactional claims. One redemption per account per
     // code is the claim doc itself: codes/{code}/claims/{uid} can be created
     // exactly once, only by that uid, only while the code is active, inside
-    // its window, and under its cap — re-checked here, never trusted from
-    // the client. redeemedCount may only step +1 alongside a fresh claim.
+    // its window at SERVER time (request.time, never the client claimedAt),
+    // and under its cap — re-checked here, never trusted from
+    // the client. redeemedCount may only step +1 alongside a fresh claim,
+    // and that step is mandatory: claim create requires
+    // getAfter(codes).redeemedCount == get(codes).redeemedCount + 1.
     match /codes/{code} {
-      allow read: if isSignedIn();
+      // Players may GET one code they already know; only the developer
+      // may LIST codes (before: read=get+list let any player enumerate
+      // every active promo code).
+      allow get: if isSignedIn();
+      allow list: if isDeveloper();
       allow create: if isDeveloper();
       // Developer edits anything; a redeeming player's transaction may
-      // ONLY step redeemedCount by exactly +1 (its claim doc in the same
-      // transaction is what actually enforces one-per-account).
+      // ONLY step redeemedCount by exactly +1, and only alongside a
+      // FRESH claim doc in the same transaction (before: anyone could
+      // grief a code to its cap with bare +1 updates, no claim needed).
       allow update: if isDeveloper()
         || (isSignedIn()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['redeemedCount'])
           && request.resource.data.redeemedCount == resource.data.redeemedCount + 1
           && (resource.data.maxRedemptions == null
-            || request.resource.data.redeemedCount <= resource.data.maxRedemptions));
+            || request.resource.data.redeemedCount <= resource.data.maxRedemptions)
+          && freshPromoClaim(code, request.auth.uid));
       allow delete: if false;
     }
     match /codes/{code}/claims/{uid} {
@@ -619,11 +692,10 @@ service cloud.firestore {
       allow create: if isOwner(uid)
         && request.resource.data.uid == uid
         && request.resource.data.code == code
-        && get(/databases/$(database)/documents/codes/$(code)).data.active == true
-        && (get(/databases/$(database)/documents/codes/$(code)).data.expiresAt == null
-          || request.resource.data.claimedAt < get(/databases/$(database)/documents/codes/$(code)).data.expiresAt)
-        && (get(/databases/$(database)/documents/codes/$(code)).data.startsAt == null
-          || request.resource.data.claimedAt >= get(/databases/$(database)/documents/codes/$(code)).data.startsAt);
+        && request.resource.data.claimedAt is int
+        && request.resource.data.keys().hasOnly(['uid', 'code', 'claimedAt'])
+        && promoCodeRedeemable(code)
+        && promoCountStepped(code);
       allow update, delete: if false;
     }
 
@@ -655,22 +727,69 @@ service cloud.firestore {
 
 ---
 
-## §15. ADMIN CONSOLE + PROMO CODES amendment — STAGED, NOT DEPLOYED (owner expansion 2026-12-06 13:41 + 13:43 + 14:51 + 14:54, katib entry 9b)
+## §15. ADMIN CONSOLE + PROMO CODES amendment — HARDENED TEXT STAGED, **NOT YET PUBLISHED** (fix round 2026-12-08)
 
-**Status: STAGED — the owner pastes the ENTIRE `firestore.rules` block above into Firebase Console → Firestore Database → Rules and publishes; that single publish carries BOTH this §15 AND the OPEN BOURSE amendment above.** Until published, the client console is inert server-side: every admin write below is refused by the live default-deny.
+> **⚠️ PUBLISH REQUIRED — LIVE EXPLOIT UNTIL THEN.** The §15 text published
+> 2026-12-06 20:54 is LIVE and exploitable by any signed-in player: mint
+> arbitrary `source:'promo'` grants for themselves (no code redeemed, any
+> reward), enumerate every promo code (`allow read` = get+list), and grief a
+> code's `redeemedCount` to its cap with bare +1 updates (no claim needed).
+> The rules block above now carries the hardened §15 that closes all three,
+> but **editing this file closes nothing live**. The exploit closes only
+> when the hardened block is published in the Firebase Console and verified
+> live. Do not issue real promo codes before that publish + live test.
 
-**The rules block above ALREADY carries §15 in full** — the five `match` blocks (15a–15e) sit inside `match /databases/{database}/documents { … }`, BEFORE the default-deny, and the `isDeveloper()` helper is defined next to `isOwner(uid)` at the top of the same block. **Note on the withdrawn DEVELOPER MODE amendment (owner ruling 2026-12-05 22:01, decision 109): it stays withdrawn in full** — its 100,000/500 bourse bounds are NOT in this file anywhere, and `isDeveloper()` here serves ONLY the §15 admin paths below; it grants no bourse distinction (bourse bounds are 10^9 for everyone, see the OPEN BOURSE section). Admin = the developer Google account ONLY, verified server-side from the Auth token email — never a client-asserted value. Security is by these rules, not by UI hiding.
+**Exact publish step (parent/browser stage — NOT done by the builder):**
+1. Deploy/adopt the matching client first or together (deterministic promo
+   grant id `promo_{code}_{uid}` + `promoCode` on the redeem audit entry).
+   New client + old rules still redeems; old client + new rules fails
+   redemption honestly (permission-denied), so publish rules only once the
+   new client is the live one.
+2. Firebase Console → project `king-of-light-5f457` → Firestore Database →
+   Rules: replace the ENTIRE rules text with the `firestore.rules` block
+   above (from `rules_version = '2';` to the final closing brace) and click
+   **Publish**. One publish carries §15 hardening + OPEN BOURSE + §14.
+3. Live-verify after publish: create a clearly-marked test code → redeem on
+   a normal (non-developer) account → reward arrives once, repeat blocked,
+   `redeemedCount` +1 → deactivate the test code. Denial cases (all must be
+   permission-denied for a normal account, via direct Firestore writes, not
+   the game UI): (a) arbitrary `source:'promo'` grant mint with no claim;
+   (b) `codes` list/enumeration; (c) count-skipping transaction — claim +
+   grant (+audit) created while omitting the `codes` `redeemedCount` +1
+   update; (d) backdated `claimedAt` against an expired code; (e)
+   future-dated `claimedAt` against a not-yet-started code. Only after the
+   redeem sequence AND all five denials pass live may real codes be issued.
 
-**Owner console step (exact):** in Firebase Console → Firestore Database → Rules, paste the ENTIRE `firestore.rules` block above and publish — ONE publish (it carries the OPEN BOURSE amendment AND §15 AND the §14 devNews payload). Until then the live rules still enforce the old 500/day bourse bounds for everyone AND refuse every admin write.
+**What the hardening changes (blocks 15a–15e + helpers in the block above):**
+- 15a `adminSubscriptions/{uid}` — developer write; owner reads own. Keys now
+  also allow `promoProRevokedAt` (developer revocation of grant/code PRO).
+- 15b `adminConfig/{docId}` — unchanged: signed-in read, developer writes
+  `pricing`/`broadcast` only.
+- 15c `adminGrants/{grantId}` — developer creates freely (powers kept);
+  a PLAYER promo grant must be in the same transaction as a FRESH claim doc
+  (`!exists` before + `existsAfter`), include the mandatory
+  `redeemedCount` +1 step (`promoCountStepped`), carry `reward` EXACTLY equal to
+  `codes/{promoCode}.reward`, target self, and use the deterministic id
+  `promo_{code}_{uid}` (one claim can never mint a second grant doc).
+  Target claims exactly once (claimedAt null → int, nothing else changes).
+- 15d `adminLog/{entryId}` — developer writes/reads; a player redeem entry
+  must ride the same fresh-claim transaction and name its `promoCode`.
+- 15e `codes/{code}` — `allow get` for signed-in players (redeem a code you
+  know), `allow list` developer-only (no enumeration). The `redeemedCount`
+  +1 step requires a fresh claim in the same transaction, and claim
+  creation requires that step (`getAfter(codes/{code}).redeemedCount ==
+  get(codes/{code}).redeemedCount + 1`), so a count-skipping transaction
+  is denied and the cap cannot be bypassed by omitting the update.
+  (Correction, fix round 2: the earlier text here claimed that from the
+  cap re-check alone — that was false, because nothing forced the count
+  to move.) Claim creation also re-checks active + cap
+  (`redeemedCount < maxRedemptions`) and the window against SERVER time
+  (`request.time.toMillis()`), never the client-supplied `claimedAt`, so
+  backdating/future-dating `claimedAt` cannot move the window.
 
-**What §15 allows (blocks 15a–15e in the main block above):**
-- 15a `adminSubscriptions/{uid}` — admin write; owner reads own. Kingdom control (activate/suspend), roles, PRO flags.
-- 15b `adminConfig/{docId}` — any signed-in client reads pricing/broadcast at load; admin writes `pricing`/`broadcast` only.
-- 15c `adminGrants/{grantId}` — admin creates; the TARGET claims exactly once (claimedAt null → int, by the target only, nothing else may change). A promo redemption creates the grant as source 'promo'.
-- 15d `adminLog/{entryId}` — admin writes/reads; a promo redemption appends its own entry inside the redeem transaction (actor == the redeeming user, action fixed `promo.redeem`).
-- 15e `codes/{code}` + `codes/{code}/claims/{uid}` — one redemption per account per code is the claim doc itself; the counter may only step +1 alongside a fresh claim, re-checked server-side (active, window, cap).
-
-**Notes for the owner:**
-- The `codes/{code}` counter step (+1 per redemption) rides the same transaction as the claim creation; the update rule lets a player's transaction touch ONLY `redeemedCount` with an exact +1 step under the cap, while create/deactivate stay developer-only. The claim-doc uniqueness (the anti-abuse core) does not depend on the counter.
-- Suspension semantics in this build: `adminSubscriptions/{uid}.suspended == true` — the suspended client shows the suspension notice and its online trade/market handlers refuse; other clients' world layer is unaffected (worldKingdoms summaries carry no suspension field in this build). It is an account-state flag, not a save deletion.
-- Spark budget: see the build deliverable — fetch-on-open only, capped windows, zero listeners.
+**Notes:**
+- Suspension semantics: `adminSubscriptions/{uid}.suspended == true` — the
+  suspended client shows the notice and its online trade/market handlers
+  refuse; it is an account-state flag, not a save deletion.
+- Spark budget: bounded listeners (player 4, dashboard 6 while open),
+  capped windows; kingdoms fetch-on-open/refresh only.

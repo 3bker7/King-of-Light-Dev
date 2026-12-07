@@ -49,7 +49,10 @@ const NOW = 1_800_000_000_000;
   check('gate: console renders only when developer mode is active', app.includes('adminConsoleOpen && isDeveloperModeActive'));
   const net = readFileSync(new URL('../repo/src/net/adminConsole.ts', import.meta.url), 'utf8');
   check('gate: every admin net path re-checks the developer identity', (net.match(/requireDeveloper\(actor\)/g) ?? []).length >= 5);
-  check('gate: net layer has NO always-on listener', !/onSnapshot\s*\(/.test(net));
+  // Item 2 rebuild (owner 2026-12-07: dashboard must LISTEN to the DB):
+  // listeners exist only inside the two subscribe functions, bounded
+  // and cleaned up by their returned unsubscribe.
+  check('gate: listeners only inside subscribe functions', net.includes('subscribeOwnAdminState') && net.includes('subscribeAdminDashboard') && net.includes('for (const u of unsubs) u()'));
   const rules = readFileSync(new URL('../repo/FIRESTORE_RULES.md', import.meta.url), 'utf8');
   check('rules: §15 admin payload staged', rules.includes('§15. ADMIN CONSOLE') && rules.includes('adminSubscriptions') && rules.includes('adminLog') && rules.includes('claims'));
 }

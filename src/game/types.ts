@@ -2403,6 +2403,11 @@ export interface GameState {
   adminDiamondCredit?: number;
   /** Epoch ms at which a promo-granted PRO lapses; absent = no promo PRO. */
   promoProExpiresAt?: number | null;
+  /** Permanent grant-delivered PRO (no lapse). Distinct from absent:
+      promoProExpiresAt=null alone must never mean permanent. */
+  promoProPermanent?: boolean;
+  /** Last developer promo-PRO revocation timestamp applied locally (once per timestamp). */
+  promoProRevokedAppliedAt?: number;
   /** Temporary skin grants: package + lapse instant (null = permanent record kept for audit). */
   promoSkinGrants?: Array<{
     packageId: import('./themePackages').PackageId;

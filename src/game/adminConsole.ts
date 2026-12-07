@@ -45,6 +45,11 @@ export interface AdminSubscription {
   suspended: boolean;
   roles: string[];
   updatedAt: number;
+  /** Epoch ms of the developer's last revocation of grant/code-delivered
+   * PRO (permanent included). Absent/null = never revoked. The player
+   * client applies a revocation once per timestamp, so a LATER grant
+   * re-activates PRO honestly. */
+  promoProRevokedAt?: number | null;
 }
 
 export function sanitizeSubscription(raw: unknown, uidFallback = ''): AdminSubscription | null {
@@ -63,6 +68,10 @@ export function sanitizeSubscription(raw: unknown, uidFallback = ''): AdminSubsc
         ? Math.floor(r.proExpiresAt)
         : null,
     suspended: r.suspended === true,
+    promoProRevokedAt:
+      typeof r.promoProRevokedAt === 'number' && Number.isFinite(r.promoProRevokedAt)
+        ? Math.floor(r.promoProRevokedAt)
+        : null,
     roles,
     updatedAt:
       typeof r.updatedAt === 'number' && Number.isFinite(r.updatedAt)
@@ -120,7 +129,7 @@ export function sanitizePricingConfig(raw: unknown): PricingConfig {
       typeof r.updatedAt === 'number' && Number.isFinite(r.updatedAt)
         ? Math.floor(r.updatedAt)
         : 0,
-    updatedByEmail: typeof r.updatedByEmail === 'string' ? r.updatedByEmail : undefined,
+    ...(typeof r.updatedByEmail === 'string' ? { updatedByEmail: r.updatedByEmail } : {}),
   };
 }
 
@@ -134,13 +143,10 @@ export function resolveSkinPriceDiamonds(
   return THEME_PACKAGES[packageId].priceDiamonds;
 }
 
-export function resolveDiamondPrice(
-  config: PricingConfig | null,
-  field: string
-): number | null {
-  const v = config?.diamondPrices?.[field];
-  return typeof v === 'number' ? v : null;
-}
+// NOTE: there is deliberately NO diamond-pack price resolver/control:
+// no purchase/spend path exists in this tree, so presenting a pack
+// price would be a dead control (senior review blocker 4). Stored
+// diamondPrices values are preserved untouched on pricing saves.
 
 // ── Recorded grants (admin grants + promo rewards share this path) ──
 export type GrantSource = 'admin' | 'promo';
@@ -187,18 +193,25 @@ export function sanitizeGrantReward(raw: unknown): GrantReward | null {
       if (n) resources[k as ResourceKey] = n;
     }
   }
-  return {
-    kind: r.kind as GrantRewardKind,
-    gold: pos(r.gold),
-    resources: Object.keys(resources).length ? resources : undefined,
-    diamonds: pos(r.diamonds),
-    packageId:
-      r.packageId === 'base' || r.packageId === 'pharaonic'
-        ? (r.packageId as PackageId)
-        : undefined,
-    proDays: typeof r.proDays === 'number' && r.proDays > 0 ? Math.floor(r.proDays) : null,
-    skinDays: typeof r.skinDays === 'number' && r.skinDays > 0 ? Math.floor(r.skinDays) : null,
-  };
+  // NEVER emit undefined-valued keys: Firestore hard-rejects any write
+  // carrying one (that rejection, swallowed as 'not-found', is what
+  // made every promo redemption fail). Absent means absent.
+  const out: GrantReward = { kind: r.kind as GrantRewardKind };
+  const gold = pos(r.gold);
+  if (gold) out.gold = gold;
+  if (Object.keys(resources).length) out.resources = resources;
+  const diamonds = pos(r.diamonds);
+  if (diamonds) out.diamonds = diamonds;
+  if (r.packageId === 'base' || r.packageId === 'pharaonic') {
+    out.packageId = r.packageId as PackageId;
+  }
+  if (out.kind === 'pro') {
+    out.proDays = typeof r.proDays === 'number' && r.proDays > 0 ? Math.floor(r.proDays) : null;
+  }
+  if (out.kind === 'skin' || out.kind === 'skin_bundle') {
+    out.skinDays = typeof r.skinDays === 'number' && r.skinDays > 0 ? Math.floor(r.skinDays) : null;
+  }
+  return out;
 }
 
 export function sanitizeAdminGrant(raw: unknown): AdminGrant | null {
@@ -225,7 +238,7 @@ export function sanitizeAdminGrant(raw: unknown): AdminGrant | null {
       typeof r.expiresAt === 'number' && Number.isFinite(r.expiresAt)
         ? Math.floor(r.expiresAt)
         : null,
-    promoCode: typeof r.promoCode === 'string' ? r.promoCode : undefined,
+    ...(typeof r.promoCode === 'string' ? { promoCode: r.promoCode } : {}),
   };
 }
 
@@ -410,7 +423,16 @@ export function buildAuditEntry(
   input: Omit<AdminAuditEntry, 'id' | 'createdAt'>,
   now: number
 ): Omit<AdminAuditEntry, 'id'> {
-  return { ...input, detailAr: input.detailAr.slice(0, 300), createdAt: Math.floor(now) };
+  const out: Omit<AdminAuditEntry, 'id'> = {
+    actorEmail: input.actorEmail,
+    action: input.action,
+    detailAr: input.detailAr.slice(0, 300),
+    createdAt: Math.floor(now),
+  };
+  if (input.targetUid) out.targetUid = input.targetUid;
+  if (input.oldValue !== undefined) out.oldValue = input.oldValue;
+  if (input.newValue !== undefined) out.newValue = input.newValue;
+  return out;
 }
 
 export function sanitizeAuditEntry(raw: unknown): AdminAuditEntry | null {
@@ -422,10 +444,10 @@ export function sanitizeAuditEntry(raw: unknown): AdminAuditEntry | null {
     id: r.id,
     actorEmail: typeof r.actorEmail === 'string' ? r.actorEmail : '',
     action: r.action,
-    targetUid: typeof r.targetUid === 'string' ? r.targetUid : undefined,
+    ...(typeof r.targetUid === 'string' ? { targetUid: r.targetUid } : {}),
     detailAr: typeof r.detailAr === 'string' ? r.detailAr : '',
-    oldValue: typeof r.oldValue === 'string' ? r.oldValue : undefined,
-    newValue: typeof r.newValue === 'string' ? r.newValue : undefined,
+    ...(typeof r.oldValue === 'string' ? { oldValue: r.oldValue } : {}),
+    ...(typeof r.newValue === 'string' ? { newValue: r.newValue } : {}),
     createdAt:
       typeof r.createdAt === 'number' && Number.isFinite(r.createdAt) ? Math.floor(r.createdAt) : 0,
   };
@@ -454,4 +476,124 @@ export function searchKingdomRows(
       r.rulerName.toLowerCase().includes(q) ||
       r.uid.toLowerCase().includes(q)
   );
+}
+
+// ── Dashboard truth helpers (item 2, 2026-12-08) ────────────────────
+/** A reward must actually give something; zero/empty rewards are refused before any write. */
+export function validateGrantReward(reward: GrantReward): string | null {
+  const posInt = (v: number | undefined) =>
+    typeof v === 'number' && Number.isInteger(v) && v > 0;
+  const daysOk = (v: number | null | undefined) =>
+    v === null || v === undefined || (posInt(v) && (v as number) <= 3650);
+  switch (reward.kind) {
+    case 'gold':
+      return posInt(reward.gold) ? null : 'أدخل كمية ذهب صحيحة أكبر من صفر.';
+    case 'diamonds':
+      return posInt(reward.diamonds) ? null : 'أدخل عدد ماس صحيحًا أكبر من صفر.';
+    case 'resources': {
+      const values = Object.values(reward.resources ?? {});
+      return values.length > 0 && values.every((v) => posInt(v))
+        ? null
+        : 'أدخل كمية موارد صحيحة أكبر من صفر.';
+    }
+    case 'skin':
+    case 'skin_bundle':
+      if (!reward.packageId) return 'اختر المظهر أولًا.';
+      return daysOk(reward.skinDays)
+        ? null
+        : 'مدة المظهر يجب أن تكون عدد أيام صحيحًا موجبًا — السالب أو الصفر لا يعني دائمًا.';
+    case 'pro':
+      return daysOk(reward.proDays)
+        ? null
+        : 'مدة PRO يجب أن تكون عدد أيام صحيحًا موجبًا — السالب أو الصفر لا يعني دائمًا.';
+    default:
+      return 'نوع مكافأة غير معروف.';
+  }
+}
+
+/**
+ * Parse an OPTIONAL positive-integer form field. Empty is the ONLY
+ * spelling of "unlimited/permanent" here, and callers pair it with an
+ * explicit permanent/unlimited choice in the UI; a negative, zero,
+ * fractional or non-numeric entry is an ERROR, never a silent
+ * escalation to permanent/unlimited (senior review blocker 5).
+ */
+export type OptionalPositiveInt =
+  | { ok: true; value: number | null }
+  | { ok: false; errorAr: string };
+export function parseOptionalPositiveInt(raw: string, labelAr: string, max = 100000): OptionalPositiveInt {
+  const t = raw.trim();
+  if (t === '') return { ok: true, value: null };
+  if (!/^\d+$/.test(t)) {
+    return { ok: false, errorAr: `${labelAr}: أدخل عددًا صحيحًا موجبًا فقط — القيم السالبة أو غير الرقمية مرفوضة ولا تعني دائمًا أو بلا حد.` };
+  }
+  const n = Number(t);
+  if (!Number.isSafeInteger(n) || n <= 0 || n > max) {
+    return { ok: false, errorAr: `${labelAr}: القيمة يجب أن تكون بين 1 و${max}.` };
+  }
+  return { ok: true, value: n };
+}
+
+const RESOURCE_LABEL_AR: Record<string, string> = {
+  wheat: 'قمح', fish: 'سمك', wood: 'خشب', stone: 'حجر', iron: 'حديد',
+  gold: 'ذهب', silver: 'فضة', meat: 'لحم', cotton: 'قطن', oil: 'نفط',
+};
+
+/** Plain-Arabic one-line description of a reward, for dashboard + audit. */
+export function rewardLabelAr(reward: GrantReward): string {
+  switch (reward.kind) {
+    case 'gold': return `${reward.gold ?? 0} ذهب`;
+    case 'diamonds': return `${reward.diamonds ?? 0} ماسة`;
+    case 'resources': {
+      const parts = Object.entries(reward.resources ?? {})
+        .filter(([, v]) => (v ?? 0) > 0)
+        .map(([k, v]) => `${v} ${RESOURCE_LABEL_AR[k] ?? k}`);
+      return parts.length ? parts.join(' + ') : 'موارد';
+    }
+    case 'skin':
+    case 'skin_bundle': {
+      const name = reward.packageId ? THEME_PACKAGES[reward.packageId].nameAr : 'مظهر';
+      return reward.skinDays ? `${name} لمدة ${reward.skinDays} يوم` : `${name} (دائم)`;
+    }
+    case 'pro':
+      return reward.proDays ? `PRO لمدة ${reward.proDays} يوم` : 'PRO دائم';
+    default:
+      return 'مكافأة';
+  }
+}
+
+const ADMIN_ACTION_LABELS_AR: Record<string, string> = {
+  'subscription.pro.activate': 'تفعيل PRO',
+  'subscription.pro.deactivate': 'إيقاف PRO',
+  'kingdom.suspend': 'تعليق مملكة',
+  'kingdom.activate': 'إعادة تفعيل مملكة',
+  'roles.set': 'تعديل الأدوار',
+  'pricing.update': 'تعديل الأسعار',
+  'broadcast.publish': 'نشر بث',
+  'broadcast.pin': 'تثبيت رسالة',
+  'broadcast.unpin': 'إلغاء تثبيت الرسالة',
+  'grant.create': 'إنشاء منحة',
+  'promo.create': 'إنشاء كود ترويجي',
+  'promo.deactivate': 'إيقاف كود ترويجي',
+  'promo.activate': 'إعادة تفعيل كود ترويجي',
+  'promo.redeem': 'استخدام كود ترويجي',
+  'subscription.promoPro.revoke': 'إلغاء PRO المنح والأكواد',
+};
+
+export function adminActionLabelAr(action: string): string {
+  return ADMIN_ACTION_LABELS_AR[action] ?? action;
+}
+
+/**
+ * Is a grant-delivered PRO live? Permanent grants set
+ * promoProPermanent (promoProExpiresAt stays null — null alone used to
+ * read as "no PRO", the false-activation defect); temporary grants
+ * carry their lapse instant.
+ */
+export function isPromoProLive(
+  state: { promoProExpiresAt?: number | null; promoProPermanent?: boolean },
+  now: number
+): boolean {
+  if (state.promoProPermanent === true) return true;
+  return state.promoProExpiresAt != null && now < state.promoProExpiresAt;
 }

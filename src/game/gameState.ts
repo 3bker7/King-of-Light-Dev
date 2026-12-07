@@ -2259,6 +2259,7 @@ export type GameAction =
   | { type: 'CHECK_LEVEL2_GRANT' }
   | { type: 'APPLY_RECORDED_GRANT'; grant: AdminGrant; now: number }
   | { type: 'EXPIRE_TEMP_GRANTS'; now: number }
+  | { type: 'REVOKE_PROMO_PRO'; revokedAt: number }
   | { type: 'CLEAR_LEVEL2_COMPLETED_NOTICE' }
   | { type: 'TOGGLE_MUTE' }
   | { type: 'NEW_GAME' };
@@ -6217,12 +6218,39 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         adminDiamondCredit: applied.slice.diamondCredit,
         promoProExpiresAt:
           grant.reward.kind === 'pro'
-            ? applied.expiresAt
+            ? applied.expiresAt === null
+              ? state.promoProExpiresAt
+              : Math.max(applied.expiresAt, state.promoProExpiresAt ?? 0)
             : state.promoProExpiresAt,
+        // Permanent PRO is its own flag: expiresAt=null alone read as
+        // "no PRO" on the player side (false-activation defect).
+        promoProPermanent:
+          grant.reward.kind === 'pro'
+            ? applied.expiresAt === null
+              ? true
+              : state.promoProPermanent
+            : state.promoProPermanent,
         promoSkinGrants: nextSkinGrants,
         toasts: appendToasts(state.toasts, [
           createToast(applied.labelAr, 'success'),
         ]),
+      };
+    }
+
+    // Developer revocation of grant/code-delivered PRO (permanent
+    // included), driven by adminSubscriptions.promoProRevokedAt via
+    // the own-subscription listener. Each revocation timestamp applies
+    // ONCE: a grant claimed after it re-activates PRO and the same
+    // stale timestamp must never revoke that later grant.
+    case 'REVOKE_PROMO_PRO': {
+      const revokedAt = action.revokedAt;
+      if (typeof revokedAt !== 'number' || !Number.isFinite(revokedAt) || revokedAt <= 0) return state;
+      if (revokedAt <= (state.promoProRevokedAppliedAt ?? 0)) return state;
+      return {
+        ...state,
+        promoProPermanent: false,
+        promoProExpiresAt: null,
+        promoProRevokedAppliedAt: revokedAt,
       };
     }
 

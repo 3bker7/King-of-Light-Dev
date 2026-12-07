@@ -34,6 +34,7 @@ import {
   buildPiecePreviewSelection,
   getDesignTier,
   getPackagePriceLabelAr,
+  TESTING_FREE,
   getPackageVariantDisplayName,
   isCompletePackageApplied,
   isPackageOwned,
@@ -229,6 +230,11 @@ export function DesignsStoreOverlay({
               <p className="text-[11px] font-bold text-[#6F5C43]">
                 بيت حزم المظهر المستقل — بجانب قصر الحاكم
               </p>
+              {(state.adminDiamondCredit ?? 0) > 0 && (
+                <p className="text-[11px] font-extrabold text-[#14524A]">
+                  رصيد ماس المنح المسجّلة: {state.adminDiamondCredit} ماسة
+                </p>
+              )}
             </div>
           </div>
           <div className="flex items-center gap-1.5">
@@ -332,9 +338,11 @@ export function DesignsStoreOverlay({
                             ? isKingdom
                               ? 'مُطبّقة على المملكة'
                               : 'في ممتلكاتك'
-                            : pricingConfig?.skinPricesDiamonds[pkg.id] !== undefined
-                              ? `${resolveSkinPriceDiamonds(pricingConfig, pkg.id)} ماسة — سعر الإدارة`
-                              : getPackagePriceLabelAr(pkg)}
+                            : TESTING_FREE
+                              ? getPackagePriceLabelAr(pkg)
+                              : pricingConfig?.skinPricesDiamonds[pkg.id] !== undefined
+                                ? `${resolveSkinPriceDiamonds(pricingConfig, pkg.id)} ماسة — سعر الإدارة`
+                                : getPackagePriceLabelAr(pkg)}
                         </span>
                       </span>
                       <span className="block text-[11px] text-[#4F3F2B] leading-relaxed">
