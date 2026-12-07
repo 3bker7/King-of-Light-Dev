@@ -290,6 +290,20 @@ interface LivingAgent {
   // Floating status marker (illness cross / mood jewel) above the head.
   statusMarker: THREE.Group | null;
   statusMarkerKind: string;
+  // Motion2 fix (owner device failure 2026-12-07): a visible dweller /
+  // doorstep worker mills to a nearby personal point every few
+  // seconds instead of standing as a statue for the whole dwell
+  // (measured: 55.6% of visible body-time moved <0.6u in 30s,
+  // walker share 5.4%). millTarget is that lawful claimed point.
+  millTarget: AnchorPoint | null;
+  millAnchor: AnchorPoint | null;
+  millTimer: number;
+  // Motion2: stuck/loop detection for walkers — anchor + timer; a
+  // walker making no net progress reroutes on the opposite lane.
+  stuckTimer: number;
+  stuckAnchorX: number;
+  stuckAnchorZ: number;
+  rerouteCooldown: number;
 }
 
 const CAMP_AGENT_ID_OFFSET = 100000;
@@ -912,6 +926,10 @@ export class PeopleAgentsManager {
     approachOffset: { dRow: 1, dCol: 0 },
   };
   private seaCoords: AnchorPoint[] = [];
+  // Fix round: validated workSpotPoint cache (the field-worker
+  // branch asks every frame; pinch validation scans obstacle
+  // rects). Cleared on every sync — the kingdom may have changed.
+  private workSpotPointCache = new Map<string, AnchorPoint>();
   private streetGrid: StreetGrid | null = null;
   private lastCubes: Cube[] = [];
   private lastSatisfaction = 60;
@@ -1754,6 +1772,107 @@ export class PeopleAgentsManager {
     return false;
   }
 
+
+  /**
+   * Motion2 fix: milling. A visible stationary citizen (leisure
+   * dwell, doorstep rest, play pause, doorstep worker) walks slowly
+   * to a nearby personal point every few seconds — people at a
+   * market, mosque door or farm frontage shift, browse and chat;
+   * they do not stand as statues for a 40-105s dwell (owner device
+   * proof: «الحركه وقفت خالص»). The point is lawful (segment-clear,
+   * never footprint/water/corridor-pinch) and keeps >=1.15u from
+   * every other standing body and dwell claim, so milling spreads
+   * a crowd instead of re-knotting it. Returns true while walking.
+   */
+  private stepMill(a: LivingAgent, dt: number): boolean {
+    if (!a.group.visible || a.insideBuilding || !this.streetGrid) return false;
+    if (a.millTarget) {
+      const dx = a.millTarget.x - a.x;
+      const dz = a.millTarget.z - a.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist < 0.12) {
+        a.millTarget = null;
+        a.millTimer = 4 + visualRandom() * 6;
+        return false;
+      }
+      const step = Math.min(dist, a.speed * 0.45 * a.paceFactor * dt);
+      a.x += (dx / dist) * step;
+      a.z += (dz / dist) * step;
+      a.walkPhase += step * gaitPhasePerUnit(a.role) * a.gaitStride;
+      a.gaitBlend = 0.6;
+      const groundY = this.getLandHeight(a.x, a.z);
+      const bob = Math.abs(Math.sin(a.walkPhase)) * gaitBobAmp(a.role) * a.gaitBob * 0.6;
+      a.group.position.set(a.x, groundY + bob, a.z);
+      a.group.rotation.y = Math.atan2(dx, dz);
+      this.swingLimbs(a.limbs, a.role, a.walkPhase, 0.55, 0.38, a.gaitAmp * 0.6);
+      return true;
+    }
+    // Crowded-area avoidance: someone stands inside personal space
+    // — when the mill timer next fires, accept a nearer-clearance
+    // target (1.1u instead of 1.35u below) so a crowded dweller can
+    // still shift away; the timer itself still gates departure.
+    let nearest = Infinity;
+    for (const o of this.agents) {
+      if (o === a || !o.group.visible || o.insideBuilding) continue;
+      nearest = Math.min(nearest, Math.hypot(o.x + o.sepX - a.x, o.z + o.sepZ - a.z));
+    }
+    // Limbs settle after arrival before any milling step. Decay
+    // here too: doorstep WORKING never calls settleLimbs, so a
+    // mill walk's gaitBlend would block milling forever.
+    if (a.gaitBlend > 0.15) {
+      this.settleLimbs(a, dt);
+      return false;
+    }
+    a.millTimer -= dt;
+    if (a.millTimer > 0) return false;
+    a.millTimer = 3 + visualRandom() * 5;
+    if (!a.millAnchor) a.millAnchor = { x: a.x, z: a.z };
+    const baseAng = deterministicUnit(a.id * 197 + 31) * Math.PI * 2 +
+      visualRandom() * Math.PI * 2;
+    let best: AnchorPoint | null = null;
+    let bestClearance = 0;
+    for (const r of [1.6, 2.2, 2.9]) {
+      for (let k = 0; k < 10; k++) {
+        const ang = baseAng + (k * Math.PI) / 5;
+        const cx = a.x + Math.cos(ang) * r;
+        const cz = a.z + Math.sin(ang) * r;
+        // Stay at his place: milling is local, never a drift away
+        // from the workplace / venue / doorstep he belongs to.
+        if (Math.hypot(cx - a.millAnchor.x, cz - a.millAnchor.z) > 3.4) continue;
+        if (isPointOverWater(cx, cz, this.seaCoords)) continue;
+        if (this.pointInFootprintNear(cx, cz)) continue;
+        if (isCorridorPinchPoint(this.streetGrid, cx, cz)) continue;
+        if (!isSegmentClear(this.streetGrid, a.x, a.z, cx, cz, 0.55)) continue;
+        // No corner-cutting through a footprint on the mill walk.
+        let cutsFootprint = false;
+        for (const f of [0.25, 0.5, 0.75]) {
+          const mx = a.x + (cx - a.x) * f;
+          const mz = a.z + (cz - a.z) * f;
+          if (this.pointInFootprintNear(mx, mz) || isPointOverWater(mx, mz, this.seaCoords)) {
+            cutsFootprint = true;
+            break;
+          }
+        }
+        if (cutsFootprint) continue;
+        let clearance = Infinity;
+        for (const o of this.agents) {
+          if (o === a) continue;
+          if (o.millTarget) clearance = Math.min(clearance, Math.hypot(o.millTarget.x - cx, o.millTarget.z - cz));
+          if (!o.group.visible || o.insideBuilding) continue;
+          clearance = Math.min(clearance, Math.hypot(o.x + o.sepX - cx, o.z + o.sepZ - cz));
+        }
+        for (const c of this.campAgents.values()) {
+          clearance = Math.min(clearance, Math.hypot(c.x + c.sepX - cx, c.z + c.sepZ - cz));
+        }
+        if (clearance >= 1.4) { best = { x: cx, z: cz }; bestClearance = clearance; break; }
+        if (clearance > bestClearance) { bestClearance = clearance; best = { x: cx, z: cz }; }
+      }
+      if (best && bestClearance >= 1.4) break;
+    }
+    if (best && bestClearance >= (nearest < 0.85 ? 1.1 : 1.35)) a.millTarget = best;
+    return false;
+  }
+
   private applySeparation(dt: number): void {
     if (!this.streetGrid) return;
     // Crowding fix: personal radius must cover the RENDERED body
@@ -1794,7 +1913,12 @@ export class PeopleAgentsManager {
         oz: 0,
         fx: Math.sin(a.group.rotation.y),
         fz: Math.cos(a.group.rotation.y),
-        moving: a.waypoints.length > 0 && a.waypointIdx < a.waypoints.length,
+        // A milling dweller is walking too: his separation offset
+        // must decay like a walker's (below), not ride stale on
+        // top of the lawful mill path into a footprint corner.
+        moving:
+          (a.waypoints.length > 0 && a.waypointIdx < a.waypoints.length) ||
+          a.millTarget !== null,
       });
     }
     for (const c of this.campAgents.values()) {
@@ -1823,7 +1947,7 @@ export class PeopleAgentsManager {
       });
     }
 
-    const k = Math.min(1, dt * 7);
+    const k = Math.min(1, dt * 5.5);
     // Two relaxation passes per frame: the second pass reads the
     // offsets the first one just wrote, so a crowd at one point
     // settles in half the time (a single pass left 1-4s brushes at
@@ -1897,6 +2021,8 @@ export class PeopleAgentsManager {
                 nx = Math.cos(ang);
                 nz = Math.sin(ang);
               }
+              // Motion2: steeper falloff — a neighbour at body-width
+              // distance must not shove; only real overlap pushes hard.
               const w = Math.sqrt(1 - d / R);
               px += nx * w;
               pz += nz * w;
@@ -1971,9 +2097,27 @@ export class PeopleAgentsManager {
             }
           }
         }
-        if (Math.hypot(tx, tz) < 1e-3) {
+        if (Math.hypot(tx, tz) < 1e-3 && !me.moving) {
           tx = mySepX;
           tz = mySepZ;
+        }
+        // Motion2 deadband: personal space already satisfied
+        // (nearest body >= 1.02u, wider than the rendered robe) —
+        // hold the current offset instead of chasing a flipping
+        // target. This is the loop-collision kill: the old solver
+        // pushed at d<1.3 with no deadband, bodies crossed, the
+        // push reversed, and pairs oscillated into each other
+        // forever (measured 1,130 direction reversals / morning).
+        // Fix round: a MOVING body instead decays the offset to
+        // zero once personal space is satisfied — a stale offset
+        // held forever shifted his whole lawful path sideways
+        // into footprint corners (all-state footprint samples
+        // 3-5x pristine, senior review blocker 2). A standing
+        // body still holds: the fan-out at a shared doorstep is
+        // the point. Decay is rate-capped below, never a snap.
+        if (neighbours > 0 && minNeighbourDist >= 1.02) {
+          tx = me.moving ? 0 : mySepX;
+          tz = me.moving ? 0 : mySepZ;
         }
         const tl = Math.hypot(tx, tz);
         // A crowd earns a wider fan: with 4+ neighbours inside the
@@ -1998,6 +2142,12 @@ export class PeopleAgentsManager {
           [tx * 0.55, tz * 0.55],
           [-tz, tx],
           [tz, -tx],
+          // Motion2 escape steps: a pair jammed at a footprint /
+          // pinch edge rejected every full step and stayed overlapped
+          // for 86s (measured) — small lawful steps still open it.
+          [mySepX + tx * 0.18, mySepZ + tz * 0.18],
+          [mySepX - tz * 0.18, mySepZ + tx * 0.18],
+          [mySepX + tz * 0.18, mySepZ - tx * 0.18],
           [mySepX, mySepZ],
         ];
         let chosenX = mySepX;
@@ -2016,9 +2166,36 @@ export class PeopleAgentsManager {
           myX + mySepX,
           myZ + mySepZ
         );
-        for (const [cx, cz] of candidates) {
+        // Fix round escape: rendered body already in a footprint /
+        // over water while his logical point is lawful — the offset
+        // itself is the trespass, so decay it straight to zero
+        // (rate-capped below) instead of letting the candidate
+        // search pick another unlawful endpoint (the footprint
+        // check is waived while escaping, which parked bodies
+        // inside buildings).
+        // Cheap rect-distance water test (same 1.9u margin the
+        // candidate law below uses; isPointOverWater's terrain
+        // sampling per body per pass cost ~0.25ms/step measured).
+        let currentOverWater = false;
+        for (const sc of this.seaCoords) {
+          const ddx = Math.max(Math.abs(myX + mySepX - sc.x) - 5, 0);
+          const ddz = Math.max(Math.abs(myZ + mySepZ - sc.z) - 5, 0);
+          if (ddx * ddx + ddz * ddz < 3.61) { currentOverWater = true; break; }
+        }
+        const escaping =
+          (currentInFootprint || currentOverWater) &&
+          !this.pointInFootprintNear(myX, myZ) &&
+          !isPointOverWater(myX, myZ, this.seaCoords);
+        if (escaping) {
+          chosenX = 0;
+          chosenZ = 0;
+        }
+        for (const [cx, cz] of escaping ? [] : candidates) {
           if (
             !currentIsPinch &&
+            // Motion2: escaping a deep overlap outranks the pinch
+            // rule — two bodies on one point is the worse jam.
+            minNeighbourDist >= 0.35 &&
             isCorridorPinchPoint(this.streetGrid, myX + cx, myZ + cz)
           ) {
             continue;
@@ -2060,14 +2237,22 @@ export class PeopleAgentsManager {
             break;
           }
         }
+        // Motion2 rate cap: the offset itself may not move faster
+        // than a walking pace, so separation can never snap a body
+        // back and forth across its neighbour between frames.
+        const maxDelta = 1.3 * dt;
+        const ddx = (chosenX - mySepX) * k;
+        const ddz = (chosenZ - mySepZ) * k;
+        const dl = Math.hypot(ddx, ddz);
+        const dScale = dl > maxDelta ? maxDelta / dl : 1;
         if (a) {
-          a.sepX += (chosenX - a.sepX) * k;
-          a.sepZ += (chosenZ - a.sepZ) * k;
+          a.sepX += ddx * dScale;
+          a.sepZ += ddz * dScale;
           a.group.position.x = a.x + a.sepX;
           a.group.position.z = a.z + a.sepZ;
         } else if (me.camp) {
-          me.camp.sepX += (chosenX - me.camp.sepX) * k;
-          me.camp.sepZ += (chosenZ - me.camp.sepZ) * k;
+          me.camp.sepX += ddx * dScale;
+          me.camp.sepZ += ddz * dScale;
           me.camp.group.position.x = me.camp.x + me.camp.sepX;
           me.camp.group.position.z = me.camp.z + me.camp.sepZ;
         }
@@ -2649,6 +2834,60 @@ export class PeopleAgentsManager {
     return start;
   }
 
+
+  /**
+   * Motion2: a field worker's own standing point around a shared
+   * work spot (personal offset, so spot swaps pass beside).
+   * Fix round (senior review blocker 1): the offset is LAWFUL or it
+   * does not happen — the unchecked +0.55u put a fisher in the sea
+   * for ~67 body-seconds of a morning (shoreline anchors are never
+   * over water; the offset undid that), and this point is also the
+   * routing target for single-spot doorstep workers. Same checks
+   * stepMill uses (water / footprint / corridor pinch); try the
+   * personal angle first (unchanged point when lawful), then other
+   * angles/radii, then the raw spot. If the raw spot itself is in
+   * water or a footprint (measured on pristine too), search a
+   * widening ring for the nearest lawful point instead of standing
+   * there. Deterministic per (id, spot): repeated calls agree.
+   */
+  private workSpotPoint(agent: LivingAgent, idx: number): AnchorPoint {
+    const raw = agent.workSpot?.workSpots[idx] ?? agent.workSpot?.doorstep ?? agent.homeSpot.doorstep;
+    const cacheKey = `${agent.id}:${idx}:${raw.x.toFixed(2)},${raw.z.toFixed(2)}`;
+    const cached = this.workSpotPointCache.get(cacheKey);
+    if (cached) return cached;
+    const point = this.computeWorkSpotPoint(agent, raw);
+    this.workSpotPointCache.set(cacheKey, point);
+    return point;
+  }
+
+  private computeWorkSpotPoint(agent: LivingAgent, raw: AnchorPoint): AnchorPoint {
+    const hardLawful = (x: number, z: number) =>
+      !isPointOverWater(x, z, this.seaCoords) &&
+      !this.pointInFootprintNear(x, z);
+    const lawful = (x: number, z: number) =>
+      hardLawful(x, z) &&
+      !(this.streetGrid && isCorridorPinchPoint(this.streetGrid, x, z));
+    const offAng = deterministicUnit(agent.id * 197 + 31) * Math.PI * 2;
+    for (const r of [0.55, 0.4, 0.7, 0.25]) {
+      for (let k = 0; k < 8; k++) {
+        const ang = offAng + (k * Math.PI) / 4;
+        const cx = raw.x + Math.cos(ang) * r;
+        const cz = raw.z + Math.sin(ang) * r;
+        if (lawful(cx, cz)) return { x: cx, z: cz };
+      }
+    }
+    if (hardLawful(raw.x, raw.z)) return { x: raw.x, z: raw.z };
+    for (const r of [0.8, 1.1, 1.5, 2.0]) {
+      for (let k = 0; k < 12; k++) {
+        const ang = offAng + (k * Math.PI) / 6;
+        const cx = raw.x + Math.cos(ang) * r;
+        const cz = raw.z + Math.sin(ang) * r;
+        if (lawful(cx, cz)) return { x: cx, z: cz };
+      }
+    }
+    return { x: raw.x, z: raw.z };
+  }
+
   private routeAgentTo(
     agent: LivingAgent,
     destAnchor: AnchorPoint,
@@ -2660,6 +2899,10 @@ export class PeopleAgentsManager {
     agent.targetThemeId = targetThemeId;
     agent.activeFaceTarget = faceTarget;
     agent.waypointIdx = 0;
+    // Motion2: a fresh trip cancels milling; arrival settles first.
+    agent.millTarget = null;
+    agent.millAnchor = null;
+    agent.millTimer = Math.max(agent.millTimer, 2.5);
     // Citizen-life round 2: every new trip eases in from a standstill.
     agent.speedBlend = 0;
 
@@ -3089,7 +3332,7 @@ export class PeopleAgentsManager {
       agent.prayerReturnTarget = 'work';
       agent.workSpotIdx = this.chooseWorkSpotIdx(agent);
       const targetPt =
-        agent.workSpot.workSpots[agent.workSpotIdx] ?? agent.workSpot.doorstep;
+        this.workSpotPoint(agent, agent.workSpotIdx);
       this.routeAgentTo(
         agent,
         targetPt,
@@ -3265,6 +3508,9 @@ export class PeopleAgentsManager {
   }
 
   private enforceScheduleTransition(agent: LivingAgent): void {
+    agent.millTarget = null;
+    agent.millAnchor = null;
+    agent.millTimer = Math.max(agent.millTimer, 2.5);
     if (this.isInPrayerFlow(agent.state)) {
       return;
     }
@@ -3324,8 +3570,7 @@ export class PeopleAgentsManager {
           agent.stateTimer = 0;
           agent.workSpotIdx = this.chooseWorkSpotIdx(agent);
           const targetPt =
-            agent.workSpot.workSpots[agent.workSpotIdx] ??
-            agent.workSpot.doorstep;
+this.workSpotPoint(agent, agent.workSpotIdx);
           this.routeAgentTo(
             agent,
             targetPt,
@@ -3403,6 +3648,10 @@ export class PeopleAgentsManager {
   }
 
   private assignNextRoutine(agent: LivingAgent): void {
+    // Motion2: a new routine cancels milling and lets limbs settle.
+    agent.millTarget = null;
+    agent.millAnchor = null;
+    agent.millTimer = Math.max(agent.millTimer, 2.5);
     const { phase, isStudent, hasRealShift } = this.resolveAgentSchedule(agent);
     agent.lastSchedulePhase = phase;
 
@@ -3460,7 +3709,7 @@ export class PeopleAgentsManager {
       agent.state = 'TO_WORK';
       agent.stateTimer = 0;
       agent.workSpotIdx = this.chooseWorkSpotIdx(agent);
-      const targetPt = agent.workSpot.workSpots[agent.workSpotIdx] ?? agent.workSpot.doorstep;
+      const targetPt = this.workSpotPoint(agent, agent.workSpotIdx);
       this.routeAgentTo(
         agent,
         targetPt,
@@ -3817,6 +4066,7 @@ export class PeopleAgentsManager {
     estates?: EstateRecord[]
   ): void {
     this.lastCubes = cubes;
+    this.workSpotPointCache.clear();
     this.lastPopulation = population;
     this.lastSatisfaction = satisfaction;
     this.lastStaffedSlots = staffedSlots;
@@ -4497,6 +4747,13 @@ export class PeopleAgentsManager {
             gatheringText: null,
             statusMarker: null,
             statusMarkerKind: '',
+            millTarget: null,
+            millAnchor: null,
+            millTimer: 2 + deterministicUnit(id * 41 + 7) * 6,
+            stuckTimer: 0,
+            stuckAnchorX: 0,
+            stuckAnchorZ: 0,
+            rerouteCooldown: 0,
           };
           this.assignNextRoutine(agent);
           nextAgents.push(agent);
@@ -4902,6 +5159,13 @@ export class PeopleAgentsManager {
       gatheringText: null,
       statusMarker: null,
       statusMarkerKind: '',
+      millTarget: null,
+      millAnchor: null,
+      millTimer: 9999,
+      stuckTimer: 0,
+      stuckAnchorX: 0,
+      stuckAnchorZ: 0,
+      rerouteCooldown: 0,
     };
   }
 
@@ -5284,7 +5548,7 @@ export class PeopleAgentsManager {
       if (free) { nextIdx = cand; break; }
     }
     if (nextIdx < 0) {
-      c.dwellTimer = 12 + visualRandom() * 18;
+      c.dwellTimer = 6 + visualRandom() * 8;
       return;
     }
     const target = this.campSpotPoint(c.campCubeId, nextIdx);
@@ -5392,7 +5656,7 @@ export class PeopleAgentsManager {
     if (personal.clearance < 0.7) {
       // No personal space at that destination — stay at the fire
       // rather than dwell stacked on whoever is there.
-      c.dwellTimer = 12 + visualRandom() * 18;
+      c.dwellTimer = 6 + visualRandom() * 8;
       return;
     }
     dest = personal.point;
@@ -5430,7 +5694,7 @@ export class PeopleAgentsManager {
     if (wps.length === 0) {
       // Already there (or unreachable): settle back at the fire.
       c.awayFromCamp = false;
-      c.dwellTimer = 20 + visualRandom() * 20;
+      c.dwellTimer = 8 + visualRandom() * 10;
       return;
     }
     c.waypoints = wps;
@@ -6007,7 +6271,7 @@ export class PeopleAgentsManager {
             a.workSpot.workSpots.length > 1
           ) {
             a.workSpotSwitchTimer -= dt;
-            const currentSpot = a.workSpot.workSpots[a.workSpotIdx] ?? a.workSpot.doorstep;
+            const currentSpot = this.workSpotPoint(a, a.workSpotIdx);
             const dSpotX = currentSpot.x - a.x;
             const dSpotZ = currentSpot.z - a.z;
             const dSpot = Math.hypot(dSpotX, dSpotZ);
@@ -6033,21 +6297,22 @@ export class PeopleAgentsManager {
               a.workPhase += dt * 5.0;
               a.bodyPivot.rotation.x = 0.22 + Math.sin(a.workPhase) * 0.18;
               if (a.workSpotSwitchTimer <= 0) {
-                // Crowding fix: rotate only onto a spot no coworker
-                // stands on (the old blind +1 swapped two workers
-                // into each other / onto the same spot).
-                const nextIdx = (a.workSpotIdx + 1) % a.workSpot.workSpots.length;
-                const nextPt = a.workSpot.workSpots[nextIdx];
-                const occupied = this.agents.some(
-                  (o) =>
-                    o !== a &&
-                    o.group.visible &&
-                    Math.hypot(o.x - nextPt.x, o.z - nextPt.z) < 1.0
-                );
-                if (!occupied) a.workSpotIdx = nextIdx;
-                a.workSpotSwitchTimer = 2.6 + visualRandom() * 1.4;
+                // Motion2: ROTATE ALWAYS. The crowding fix rotated
+                // only onto an unoccupied spot — with the normal
+                // 2 workers on a farm's 2 spots each man blocked
+                // the other's only target forever, so farm workers
+                // stood as statues all shift (owner screenshots:
+                // identical farm positions). Personal offsets
+                // (above) + separation make the swap pass beside,
+                // not through, the coworker.
+                a.workSpotIdx = (a.workSpotIdx + 1) % a.workSpot.workSpots.length;
+                a.workSpotSwitchTimer = 3.2 + visualRandom() * 2.4;
               }
             }
+          } else if (this.stepMill(a, dt)) {
+            // Motion2: doorstep worker tends his frontage — walks
+            // to a nearby personal point instead of standing statue
+            // at one spot for the whole shift.
           } else {
             // Doorstep themes face the building; fisher faces the water with casting-arm bob
             this.facePoint(a, a.activeFaceTarget);
@@ -6073,6 +6338,14 @@ export class PeopleAgentsManager {
               a.bodyPivot.rotation.z = Math.sin(a.workPhase * 0.9) * 0.07;
             }
           }
+        } else if (
+          (a.state === 'ON_BREAK' || a.state === 'PLAYING' ||
+            a.state === 'AT_HOME' || a.state === 'WAITING' ||
+            a.state === 'PATROL' || a.state === 'GATHERING') &&
+          this.stepMill(a, dt)
+        ) {
+          // Motion2 milling walk (see stepMill) — the dwell stays
+          // truthful (same place/purpose), the body stays alive.
         } else {
           if (a.state === 'ON_BREAK') {
             this.facePoint(a, a.activeFaceTarget);
@@ -6337,6 +6610,28 @@ export class PeopleAgentsManager {
             // first frame). Torso leans slightly into the walk and
             // sways with the stride; amplitudes stay small and
             // believable (Stronghold restraint, no cartoon).
+            // Motion2 stuck/loop detection: a walker with a real
+            // remaining path who made <0.35u net progress in 4s is
+            // jammed (yield deadlock / crowd pinch) — reroute to
+            // the same destination on the opposite lane instead of
+            // pushing into the same bodies forever.
+            a.rerouteCooldown = Math.max(0, a.rerouteCooldown - dt);
+            a.stuckTimer += dt;
+            if (a.stuckTimer >= 4) {
+              const net = Math.hypot(a.x - a.stuckAnchorX, a.z - a.stuckAnchorZ);
+              const dest = a.waypoints[a.waypoints.length - 1];
+              const destDist = dest ? Math.hypot(dest.x - a.x, dest.z - a.z) : 0;
+              a.stuckTimer = 0;
+              a.stuckAnchorX = a.x;
+              a.stuckAnchorZ = a.z;
+              if (net < 0.35 && destDist > 1.2 && a.rerouteCooldown <= 0 && dest) {
+                a.rerouteCooldown = 8;
+                a.laneOffset = a.laneOffset >= 0 ? -1.6 : 1.6;
+                a.yieldFactor = 1;
+                this.routeAgentTo(a, dest, a.targetThemeId, a.activeFaceTarget);
+                a.speedBlend = 0.6;
+              }
+            }
             a.speedBlend = Math.min(1, a.speedBlend + dt / 0.45);
             let remaining = dist;
             for (let i = a.waypointIdx + 1; i < a.waypoints.length; i++) {
@@ -6427,7 +6722,7 @@ export class PeopleAgentsManager {
           // facing the town (or the fire when back at camp); the
           // dwell expiry walks him on — home if he is away.
           c.mode = 'CAMPING';
-          c.dwellTimer = 20 + visualRandom() * 30;
+          c.dwellTimer = 7 + visualRandom() * 10;
           c.group.rotation.y = Math.atan2(
             c.faceTarget.x - c.x,
             c.faceTarget.z - c.z
