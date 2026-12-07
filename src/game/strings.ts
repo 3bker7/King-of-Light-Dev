@@ -626,6 +626,19 @@ export const STRINGS = {
     notEnoughMaterials: 'المواد المطلوبة للبناء غير كافية في مخزن المملكة',
     rockyRequired: 'هذا المنجم يُبنى على الأرض الصخرية فقط',
     invalidPlacement: 'لا يمكن وضع هذا المبنى في هذا الموقع',
+    // Dynamic land+build: finer refusal names than S7's set — a
+    // village, a far plot, bank land and a second palace are four
+    // different facts, and the toast must say which one.
+    levelLocked: (level: number) => `هذا المبنى يفتح في المستوى ${level}`,
+    palaceExists: 'القصر موجود بالفعل — لا يُبنى قصر ثانٍ',
+    occupiedPlacement: 'هذا الموقع مشغول بمبنى آخر',
+    notOwnedPlacement: 'هذه الأرض ليست ملكك بعد — اشترِها ثم ابنِ عليها',
+    notOwnedVillage: 'هذه قرية مستقلة تنضم طوعاً — لا تُشترى ولا يُبنى عليها',
+    notOwnedFar: 'هذه الأرض بعيدة عن حدود مملكتك — اشترِ الأراضي المجاورة أولاً',
+    bankOwnedPlacement: 'هذه الأرض ملك للبنك — لا يمكن البناء عليها',
+    privateOwnedPlacement: 'هذه الأرض ملك خاص لأحد المواطنين — لا يمكن البناء عليها',
+    landAndBuildPurchased: (themeName: string, total: number) =>
+      `تم شراء الأرض وبناء ${themeName} بمبلغ ${total} ذهب`,
     // First-session fix S7: every placement refusal names its true reason.
     placementLevelLocked: (level: number) =>
       `هذا المبنى مقفل حتى المستوى ${level}`,

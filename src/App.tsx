@@ -111,6 +111,10 @@ import {
 import { OBJECTIVE_BUILD_THEME } from './game/remedies';
 import { derivedBuildCost } from './game/pricing';
 import {
+  applyConstructionFunding,
+  planConstructionFunding,
+} from './game/construction';
+import {
   appendSaveTamperNotice,
   createFreshGameState,
   gameReducer,
@@ -118,9 +122,11 @@ import {
 } from './game/gameState';
 import {
   BULK_BUY_MAX_CUBES,
+  canPlaceThemeOnCubeChecked,
   checkMaterialCosts,
   computeStaffing,
   findPalaceCube,
+  getCubePurchasePrice,
   getManhattanDistanceToPalace,
   isPurchasableNeutralCube,
   summarizeBulkSelection,
@@ -392,6 +398,21 @@ export default function App() {
   const [pastureAnimalChoice, setPastureAnimalChoice] = useState<'sheep' | 'cattle'>('sheep');
   // S1 — King's Currency: pay part of the next placement in coins.
   const [payWithCoins, setPayWithCoins] = useState(false);
+  // Dynamic land+build: the pending combined «شراء وبناء» offer —
+  // set when the king taps an unowned-but-purchasable plot while
+  // placing. Render-guarded by activeBuildTheme (it vanishes the
+  // moment placement mode ends), so no stale offer can survive.
+  const [pendingLandBuild, setPendingLandBuild] = useState<{
+    cubeId: number;
+    themeId: ThemeId;
+  } | null>(null);
+
+  // Declared up here (before the Escape effect below, which closes
+  // the offer first) so no use-before-declaration can arise.
+  const landBuildOffer =
+    pendingLandBuild !== null && pendingLandBuild.themeId === activeBuildTheme
+      ? pendingLandBuild
+      : null;
   const [inspectedShortTheme, setInspectedShortTheme] =
     useState<ThemeId | null>(null);
   const [pulsingTheme, setPulsingTheme] = useState<ThemeId | null>(null);
@@ -1426,6 +1447,10 @@ export default function App() {
       } else if (selectedCubeId !== null || kingdomCardOpen) {
         setSelectedCubeId(null);
         setKingdomCardOpen(false);
+      } else if (landBuildOffer) {
+        // Dynamic land+build: Escape closes the combined offer first,
+        // placement mode itself only on the next Escape.
+        setPendingLandBuild(null);
       } else if (
         activeBuildTheme !== null ||
         openBuildCategory !== null ||
@@ -1469,6 +1494,7 @@ export default function App() {
     selectedCubeId,
     kingdomCardOpen,
     activeBuildTheme,
+    landBuildOffer,
     inspectedShortTheme,
     openBuildCategory,
     provincesOpen,
@@ -1514,6 +1540,69 @@ export default function App() {
     [state.cubes, bulkSelectedCubeIds]
   );
 
+  // Dynamic land+build: the offer's honest numbers, recomputed from
+  // live state — land price, derived build cost, one total — plus
+  // whether the two funding legs REALLY complete (land plan, then
+  // build plan on the land-funded state, exactly as the reducer does
+  // it). Null when the offer no longer holds (plot bought/occupied,
+  // materials missing, placement invalid) so the bar vanishes on its
+  // own. With coins toggled the purse grows first, so funding is left
+  // to the reducer and the button stays enabled.
+  const landBuildOfferDetails = useMemo(() => {
+    if (!landBuildOffer || !activeBuildTheme) return null;
+    const cube = state.cubes[landBuildOffer.cubeId];
+    if (!cube || !isPurchasableNeutralCube(state.cubes, cube)) return null;
+    // Embassy-reserved / pledged plots refuse in the reducer with
+    // their own reason — the offer must never promise them.
+    if (cube.collateralLoanId != null) return null;
+    if (state.embassyPlots.some((p) => p.cubeId === cube.id)) return null;
+    if (!checkMaterialCosts(state.warehouse, activeBuildTheme, state.level).ok)
+      return null;
+    const ownedCopy = { ...cube, owner: 'player' as const };
+    // Free-space law (live in main): the offer must not promise a
+    // build the corridor rule would refuse — checked variant, with
+    // the owned copy substituted into the cube set it validates.
+    const placeCheck = canPlaceThemeOnCubeChecked(
+      state.cubes.map((c) => (c.id === cube.id ? ownedCopy : c)),
+      ownedCopy,
+      activeBuildTheme,
+      state.level
+    );
+    if (!placeCheck.valid || placeCheck.targetSlot === null) return null;
+    const landPrice = getCubePurchasePrice(state.cubes, cube);
+    const buildCost = derivedBuildCost(activeBuildTheme, state.prices);
+    let affordable = true;
+    if (!payWithCoins) {
+      const landPlan = planConstructionFunding(state, landPrice, null);
+      affordable = landPlan.ok;
+      if (affordable) {
+        const landApplied = applyConstructionFunding(state, landPlan, 'land', 'شراء أرض');
+        if (!landApplied) {
+          affordable = false;
+        } else {
+          const ownedCubes = landApplied.state.cubes.map((c) =>
+            c.id === cube.id ? { ...c, owner: 'player' as const } : c
+          );
+          const buildPlan = planConstructionFunding(
+            { ...landApplied.state, cubes: ownedCubes },
+            buildCost,
+            activeBuildTheme
+          );
+          affordable = buildPlan.ok;
+        }
+      }
+    }
+    return {
+      cubeId: cube.id,
+      themeId: activeBuildTheme,
+      themeName: STRINGS.themes[activeBuildTheme].name,
+      landPrice,
+      buildCost,
+      total: landPrice + buildCost,
+      affordable,
+    };
+  }, [landBuildOffer, activeBuildTheme, state, payWithCoins]);
+
   const handleToggleBulkBuyMode = (seedCubeId?: number) => {
     if (bulkBuyMode) {
       setBulkBuyMode(false);
@@ -1546,6 +1635,32 @@ export default function App() {
     setBulkSelectedCubeIds([]);
   };
 
+  // Dynamic land+build: one confirm buys the land AND builds on it.
+  const handleConfirmLandBuild = () => {
+    if (!landBuildOffer || !activeBuildTheme) return;
+    dispatch({
+      type: 'PLACE_THEME_WITH_LAND',
+      cubeId: landBuildOffer.cubeId,
+      themeId: landBuildOffer.themeId,
+      ...(landBuildOffer.themeId === 'pasture'
+        ? { pastureAnimal: pastureAnimalChoice }
+        : {}),
+      ...(payWithCoins ? { payWithCoins: true } : {}),
+    });
+    // Placement mode stays live after the build (same as a plain
+    // placement) — only the offer closes.
+    setPendingLandBuild(null);
+    setPayWithCoins(false);
+    setPulsingTheme(null);
+    setOpenBuildCategory(null);
+  };
+
+  const handleCancelLandBuild = () => {
+    // Cancel keeps the king in placement mode — no X-out, no
+    // re-picking the building (the exact complaint this fixes).
+    setPendingLandBuild(null);
+  };
+
   const handleCubeClick = (cubeId: number) => {
     // Phone panel system: tapping the world puts the canvas panels away.
     if (isNarrow) {
@@ -1573,6 +1688,31 @@ export default function App() {
       return;
     }
     if (activeBuildTheme) {
+      // Dynamic land+build: tapping an unowned-but-purchasable plot
+      // while placing does NOT refuse — it opens the combined
+      // «شراء وبناء» offer (land + building, one total, one confirm).
+      // Anything else falls through to the plain placement, whose
+      // refusal now names its real reason.
+      const tappedCube = state.cubes[cubeId];
+      if (
+        tappedCube &&
+        tappedCube.owner !== 'player' &&
+        isPurchasableNeutralCube(state.cubes, tappedCube) &&
+        checkMaterialCosts(state.warehouse, activeBuildTheme, state.level).ok
+      ) {
+        const ownedCopy = { ...tappedCube, owner: 'player' as const };
+        const placeCheck = canPlaceThemeOnCubeChecked(
+          state.cubes.map((c) => (c.id === tappedCube.id ? ownedCopy : c)),
+          ownedCopy,
+          activeBuildTheme,
+          state.level
+        );
+        if (placeCheck.valid && placeCheck.targetSlot !== null) {
+          setPendingLandBuild({ cubeId, themeId: activeBuildTheme });
+          return;
+        }
+      }
+      setPendingLandBuild(null);
       dispatch({
         type: 'PLACE_THEME',
         cubeId,
@@ -1634,6 +1774,9 @@ export default function App() {
       setBulkSelectedCubeIds([]);
     }
     setActiveBuildTheme(themeId);
+    // A new building pick drops any pending land+build offer (the
+    // render guard would drop it anyway; this keeps no stale offer).
+    setPendingLandBuild(null);
     setPulsingTheme(null);
     if (themeId !== null) {
       setSelectedCubeId(null);
@@ -3144,6 +3287,47 @@ export default function App() {
                     إلغاء
                   </button>
                 </div>
+              </div>
+            )}
+
+            {/* Dynamic land+build: combined «شراء وبناء» offer — land price
+                + building cost + one honest total, one confirm. The bar
+                only renders while the offer still holds (details null
+                when the plot was bought, occupied, or priced out). */}
+            {landBuildOfferDetails && (
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[#FBF3DF]/95 border-2 border-[#C9962E] shadow-xl text-[#2B2118] text-xs font-extrabold max-w-[calc(100%-24px)] flex-wrap justify-center">
+                <span className="text-[#14524A]">شراء وبناء</span>
+                <span>{landBuildOfferDetails.themeName}</span>
+                <span className="tabular-nums-latin text-[#6F5C43]">
+                  الأرض: {landBuildOfferDetails.landPrice} ذهب
+                </span>
+                <span className="tabular-nums-latin text-[#6F5C43]">
+                  البناء: {landBuildOfferDetails.buildCost} ذهب
+                </span>
+                <span
+                  className={`tabular-nums-latin ${
+                    landBuildOfferDetails.affordable
+                      ? 'text-[#8A5F12]'
+                      : 'text-[#A83629]'
+                  }`}
+                >
+                  الإجمالي: {landBuildOfferDetails.total} ذهب
+                </span>
+                <button
+                  type="button"
+                  disabled={!landBuildOfferDetails.affordable}
+                  onClick={handleConfirmLandBuild}
+                  className="px-3 py-1 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-45 text-white font-extrabold transition-colors"
+                >
+                  شراء وبناء
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCancelLandBuild}
+                  className="px-2.5 py-1 rounded-xl bg-[#EFE2C2] hover:bg-[#E3D1A7] text-[#4F3F2B] font-extrabold transition-colors"
+                >
+                  إلغاء
+                </button>
               </div>
             )}
           </WorldCanvas>

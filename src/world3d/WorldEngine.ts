@@ -2812,6 +2812,21 @@ export class WorldEngine {
         state.activeBuildTheme,
         state.level
       );
+      // Dynamic land+build: an unowned-but-purchasable plot the
+      // building WOULD fit on glows gold (buyable), not red — red
+      // now means truly unplaceable, so the king can see the
+      // «شراء وبناء» offer coming. Checked variant: a free-space
+      // refusal stays red.
+      const ownedCopy = { ...cube, owner: 'player' as const };
+      const buyable =
+        !check.valid &&
+        isPurchasableNeutralCube(state.cubes, cube) &&
+        canPlaceThemeOnCubeChecked(
+          state.cubes.map((c) => (c.id === cube.id ? ownedCopy : c)),
+          ownedCopy,
+          state.activeBuildTheme,
+          state.level
+        ).valid;
       const def = THEMES[state.activeBuildTheme];
       const targetSlot: SlotIndex = check.targetSlot ?? 0;
       const pos =
@@ -2826,7 +2841,9 @@ export class WorldEngine {
       );
       this.hoverDecalMesh.position.set(pos.x, groundY, pos.z);
       this.hoverDecalMesh.scale.setScalar(scale);
-      this.hoverDecalMat.color.setHex(check.valid ? 0xfff0b8 : 0xe05848);
+      this.hoverDecalMat.color.setHex(
+        check.valid ? 0xfff0b8 : buyable ? 0xc9962e : 0xe05848
+      );
       this.hoverDecalMesh.visible = true;
       return;
     }

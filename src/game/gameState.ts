@@ -255,6 +255,7 @@ import {
   isPurchasableNeutralCube,
   sanitizeCubesOnHydrate,
   validateBulkCubePurchase,
+  type PlacementRefusalReason,
 } from './production';
 import {
   advanceChainTick,
@@ -352,19 +353,27 @@ function createToast(
 
 function appendToasts(existing: ToastItem[], additions: ToastItem[]): ToastItem[] {
   if (additions.length === 0) return existing;
-  return [...existing, ...additions].slice(-3);
+  // Dynamic land+build (owner play 2026-12-05 22:18): the same refusal
+  // tapped three times stacked three identical toasts. An identical
+  // CONSECUTIVE toast (same message + tone) never stacks — the new
+  // one replaces it, one toast, refreshed (its fresh id restarts the
+  // auto-dismiss timer). A different toast in between breaks the run.
+  let next = existing;
+  for (const addition of additions) {
+    const last = next[next.length - 1];
+    if (last && last.message === addition.message && last.tone === addition.tone) {
+      next = [...next.slice(0, -1), addition];
+    } else {
+      next = [...next, addition];
+    }
+  }
+  return next.slice(-3);
 }
 
-// First-session fix S7: a repeated placement refusal must keep surfacing.
-// appendToasts caps the list at 3, so three identical refusals used to
-// evict every unrelated toast and then stack duplicates of themselves.
-// A refusal re-issue replaces its own previous copy instead: the fresh
-// toast is always newest (fresh id, fresh auto-dismiss), unrelated
-// toasts are never evicted by a repeat, and no duplicates stack.
-function appendRefusalToast(existing: ToastItem[], message: string): ToastItem[] {
-  const kept = existing.filter((t) => t.message !== message);
-  return appendToasts(kept, [createToast(message, 'warning')]);
-}
+// (First-session S7's appendRefusalToast is superseded by the
+// dynamic land+build dedupe inside appendToasts itself: identical
+// consecutive toasts replace instead of stacking, for every toast,
+// while a different toast in between breaks the run.)
 
 function appendLedger(
   existing: LedgerEntry[],
@@ -2067,6 +2076,17 @@ export type GameAction =
       // the classic gold-only funding plan, bit-identical.
       payWithCoins?: boolean;
     }
+  | {
+      type: 'PLACE_THEME_WITH_LAND';
+      cubeId: number;
+      themeId: ThemeId;
+      // Dynamic land+build (owner play 2026-12-05 22:18): the same
+      // build-time options as PLACE_THEME (herd choice, coin
+      // payment); the land leg is implied — buy this plot, then build
+      // on it, atomically, in one confirm.
+      pastureAnimal?: PastureAnimalType;
+      payWithCoins?: boolean;
+    }
   | { type: 'DEMOLISH_THEME'; cubeId: number; slot: SlotIndex }
   | { type: 'BUY_CUBE'; cubeId: number }
   | { type: 'BUY_CUBES_BULK'; cubeIds: number[] }
@@ -2247,6 +2267,42 @@ export type GameAction =
 function makeCue(cue: AudioCue) {
   audioCounter += 1;
   return { id: audioCounter, cue };
+}
+
+// Dynamic land+build: translate a placement refusal reason into the
+// exact Arabic the king sees. 'not_owned' splits further — a village,
+// a far plot and a buyable plot are three different facts, and the
+// message must say which one.
+function placementRefusalMessage(
+  reason: PlacementRefusalReason,
+  cube: Cube,
+  themeId: ThemeId,
+  cubes: Cube[]
+): string {
+  switch (reason) {
+    case 'rocky_required':
+      return STRINGS.toasts.rockyRequired;
+    case 'level_locked':
+      return themeId === 'palace'
+        ? STRINGS.toasts.palaceExists
+        : STRINGS.toasts.levelLocked(THEMES[themeId].unlockLevel);
+    case 'occupied':
+      return STRINGS.toasts.occupiedPlacement;
+    case 'private_owned':
+      return STRINGS.toasts.privateOwnedPlacement;
+    case 'not_owned':
+      if (cube.owner === 'bank') return STRINGS.toasts.bankOwnedPlacement;
+      if (cube.isVillage) return STRINGS.toasts.notOwnedVillage;
+      if (!isAdjacentToOwned(cubes, cube)) return STRINGS.toasts.notOwnedFar;
+      return STRINGS.toasts.notOwnedPlacement;
+    case 'invalid':
+      // Main's production superset: palace/diamond_shop (crown-placed
+      // only) and pledged land land here; pledge is refused earlier
+      // with its own message, so name the palace/store fact.
+      return themeId === 'palace'
+        ? STRINGS.toasts.palaceExists
+        : STRINGS.toasts.occupiedPlacement;
+  }
 }
 
 /**
@@ -3573,22 +3629,17 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         // First-session fix S7: the toast names the true refusal reason,
         // and a repeated refusal re-surfaces instead of silently stacking.
         const msg =
-          check.reason === 'rocky_required'
-            ? STRINGS.toasts.rockyRequired
-            : check.reason === 'free_space'
-              ? 'لا يمكن البناء هنا — اترك مساحة فراغ للمشي بعرض شخصين بجانب بعض'
-              : check.reason === 'level_locked'
-                ? STRINGS.toasts.placementLevelLocked(theme.unlockLevel)
-                : check.reason === 'occupied'
-                  ? STRINGS.toasts.placementOccupied
-                  : check.reason === 'not_owned'
-                    ? STRINGS.toasts.placementNotOwned
-                    : check.reason === 'private_owned'
-                      ? STRINGS.toasts.placementPrivateOwned
-                      : STRINGS.toasts.invalidPlacement;
+          check.reason === 'free_space'
+            ? 'لا يمكن البناء هنا — اترك مساحة فراغ للمشي بعرض شخصين بجانب بعض'
+            : placementRefusalMessage(
+                check.reason ?? 'occupied',
+                cube,
+                action.themeId,
+                state.cubes
+              );
         return {
           ...state,
-          toasts: appendRefusalToast(state.toasts, msg),
+          toasts: appendToasts(state.toasts, [createToast(msg, 'warning')]),
           pendingAudioCue: makeCue('error'),
         };
       }
@@ -3770,6 +3821,346 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         toasts: fundingNote
           ? appendToasts(baseState.toasts, [createToast(fundingNote, 'info')])
           : baseState.toasts,
+        pendingAudioCue: makeCue('build'),
+      };
+
+      return evaluateObjectivesAndProgression(updated);
+    }
+
+    case 'PLACE_THEME_WITH_LAND': {
+      const cube = state.cubes[action.cubeId];
+      if (!cube) return state;
+
+      const theme = THEMES[action.themeId];
+
+      // Dynamic land+build (owner play 2026-12-05 22:18): «لما بضغط ع
+      // ارض مش بيظهر زر شراء» — one confirm buys the land AND builds
+      // on it. The two legs run through the SAME machinery as the
+      // single-buy land path and the plain build path
+      // (planConstructionFunding / applyConstructionFunding, land never
+      // istisna'-financed), planned in order on working copies.
+      // ATOMICITY: every failure below returns the ORIGINAL state —
+      // the land payment lives only on the discarded working copy, so
+      // a failed build leg leaves the treasury (and the land) exactly
+      // as it was. Validity is checked BEFORE any money moves, so a
+      // locked/rocky/occupied plot refuses with its real reason even
+      // when the king is also broke.
+
+      // Same material gate as PLACE_THEME.
+      const matCheck = checkMaterialCosts(
+        state.warehouse,
+        action.themeId,
+        state.level
+      );
+      if (!matCheck.ok) {
+        return {
+          ...state,
+          toasts: appendToasts(state.toasts, [
+            createToast(STRINGS.toasts.notEnoughMaterials, 'warning'),
+          ]),
+          pendingAudioCue: makeCue('error'),
+        };
+      }
+
+      if (cube.collateralLoanId != null) {
+        return {
+          ...state,
+          toasts: appendToasts(state.toasts, [
+            createToast('لا يمكن البناء على أرض مرهونة لقرض حسن قائم', 'warning'),
+          ]),
+          pendingAudioCue: makeCue('error'),
+        };
+      }
+
+      if (state.embassyPlots.some((p) => p.cubeId === cube.id)) {
+        return {
+          ...state,
+          toasts: appendToasts(state.toasts, [
+            createToast('هذه الأرض مخصصة لمقر سفارة دبلوماسية', 'warning'),
+          ]),
+          pendingAudioCue: makeCue('error'),
+        };
+      }
+
+      // ── Land leg: the plot must be purchasable neutral land, or
+      // already the king's (landPrice 0 — a plain build, kept for
+      // stale dispatches). Anything else names its real reason.
+      let landPrice = 0;
+      if (cube.owner !== 'player') {
+        if (!isPurchasableNeutralCube(state.cubes, cube)) {
+          return {
+            ...state,
+            toasts: appendToasts(state.toasts, [
+              createToast(
+                placementRefusalMessage('not_owned', cube, action.themeId, state.cubes),
+                'warning'
+              ),
+            ]),
+            pendingAudioCue: makeCue('error'),
+          };
+        }
+        landPrice = getCubePurchasePrice(state.cubes, cube);
+      }
+
+      // Validity BEFORE money: placement + clearance on an owned copy
+      // of the cube, so a locked/rocky/blocked plot refuses with its
+      // real reason and no funding plan is ever attempted for it.
+      const ownedCopy = { ...cube, owner: 'player' as const };
+      // Free-space law (live in main): the combined path must not
+      // bypass the corridor rule the plain path obeys — checked
+      // variant with the owned copy substituted into the cube set.
+      const check = canPlaceThemeOnCubeChecked(
+        state.cubes.map((c) => (c.id === cube.id ? ownedCopy : c)),
+        ownedCopy,
+        action.themeId,
+        state.level
+      );
+      if (!check.valid || check.targetSlot === null) {
+        return {
+          ...state,
+          toasts: appendToasts(state.toasts, [
+            createToast(
+              check.reason === 'free_space'
+                ? 'لا يمكن البناء هنا — اترك مساحة فراغ للمشي بعرض شخصين بجانب بعض'
+                : placementRefusalMessage(
+                    check.reason ?? 'occupied',
+                    ownedCopy,
+                    action.themeId,
+                    state.cubes
+                  ),
+              'warning'
+            ),
+          ]),
+          pendingAudioCue: makeCue('error'),
+        };
+      }
+
+      if (
+        check.targetSlot === 0 &&
+        (action.themeId === 'sea' ||
+          (theme.footprint === 'full' &&
+            !WALKABLE_FIELD_THEMES.has(action.themeId)))
+      ) {
+        const seaCoords = state.cubes
+          .filter((c) => c.themeId === 'sea' || c.secondThemeId === 'sea')
+          .map((c) => cellToWorldCenter(c.row, c.col));
+        const clearance = validatePlacementClearance(
+          state.cubes,
+          seaCoords,
+          cube.row,
+          cube.col,
+          action.themeId,
+          0
+        );
+        if (!clearance.ok) {
+          return {
+            ...state,
+            toasts: appendToasts(state.toasts, [
+              createToast(
+                'لا يمكن البناء هنا — سيغلق ممرًا أو باب مبنى مجاور',
+                'warning'
+              ),
+            ]),
+            pendingAudioCue: makeCue('error'),
+          };
+        }
+      }
+
+      // S1 coin leg (same as PLACE_THEME, capped at the COMBINED
+      // total): coins burn against the reserve and credit the purse
+      // FIRST, so both funding plans below draw from the enlarged
+      // purse. Applied on the working copy only — unspent on failure.
+      const buildCost = derivedBuildCost(action.themeId, state.prices);
+      let fundingBase: GameState = state;
+      let coinNote: string | null = null;
+      if (action.payWithCoins && state.kingsCoin.unlocked) {
+        const spend = spendCoins(
+          state.kingsCoin,
+          'construction',
+          (landPrice + buildCost) * 100
+        );
+        if (spend.coinsUsedCents > 0) {
+          const purse = purseAdd(
+            { gold: state.gold, silver: state.treasurySilver },
+            spend.goldOutSilver
+          );
+          fundingBase = {
+            ...state,
+            gold: purse.gold,
+            treasurySilver: purse.silver,
+            kingsCoin: spend.coin,
+          };
+          coinNote = `دُفع ${(spend.coinsUsedCents / 100).toFixed(2)} من عملات الملك (${(spend.goldOutSilver / 100).toFixed(2)} ذهب من الاحتياطي)`;
+        }
+      }
+
+      // Land funding (themeId null: land is NEVER istisna'-financed).
+      // Planned and applied on the working copy only.
+      let workState: GameState = fundingBase;
+      let landNote: string | null = null;
+      if (landPrice > 0) {
+        const landPlan = planConstructionFunding(fundingBase, landPrice, null);
+        if (!landPlan.ok) {
+          return {
+            ...state,
+            toasts: appendToasts(state.toasts, [
+              createToast(STRINGS.toasts.notEnoughGold, 'warning'),
+            ]),
+            pendingAudioCue: makeCue('error'),
+          };
+        }
+        const landApplied = applyConstructionFunding(
+          fundingBase,
+          landPlan,
+          'land',
+          'شراء أرض'
+        );
+        if (!landApplied) {
+          return {
+            ...state,
+            toasts: appendToasts(state.toasts, [
+              createToast(STRINGS.toasts.notEnoughGold, 'warning'),
+            ]),
+            pendingAudioCue: makeCue('error'),
+          };
+        }
+        workState = {
+          ...landApplied.state,
+          cubes: landApplied.state.cubes.map((c) =>
+            c.id === action.cubeId ? { ...c, owner: 'player' as const } : c
+          ),
+        };
+        landNote = describeFundingSourcesAr(landPlan, landApplied.marginRate);
+      }
+
+      // Build funding on the LAND-FUNDED state: the valve room and
+      // the treasury the build sees are AFTER the land payment, so
+      // the two legs can never double-spend the same gold. A failure
+      // here returns the original state — the land payment above is
+      // discarded with the working copy.
+      let baseState: GameState = workState;
+      let buildNote: string | null = null;
+      if (buildCost > 0) {
+        const plan = planConstructionFunding(workState, buildCost, action.themeId);
+        if (!plan.ok) {
+          return {
+            ...state,
+            toasts: appendToasts(state.toasts, [
+              createToast(
+                plan.istisnaBlock
+                  ? `تعذّر البناء — ${plan.istisnaBlock.detailAr}`
+                  : STRINGS.toasts.notEnoughGold,
+                'warning'
+              ),
+            ]),
+            pendingAudioCue: makeCue('error'),
+          };
+        }
+        const applied = applyConstructionFunding(
+          workState,
+          plan,
+          'build',
+          `بناء ${STRINGS.themes[action.themeId].name}`
+        );
+        if (!applied) {
+          return {
+            ...state,
+            toasts: appendToasts(state.toasts, [
+              createToast(STRINGS.toasts.notEnoughGold, 'warning'),
+            ]),
+            pendingAudioCue: makeCue('error'),
+          };
+        }
+        baseState = applied.state;
+        buildNote = describeFundingSourcesAr(plan, applied.marginRate);
+      }
+
+      const nextWarehouse = { ...workState.warehouse };
+      // Element 2.1: Material costs apply ONLY in Level 2+; waived completely in Level 1
+      if (workState.level >= 2 && theme.materialCosts) {
+        for (const [res, amt] of Object.entries(theme.materialCosts) as Array<
+          [TradedResourceKey, number]
+        >) {
+          if (amt > 0) {
+            nextWarehouse[res] = Math.max(0, (nextWarehouse[res] ?? 0) - amt);
+          }
+        }
+      }
+
+      const now = Date.now();
+      const nextCubes = baseState.cubes.map((c) => {
+        if (c.id !== action.cubeId) return c;
+        // Build-time herd choice: stamped only on a pasture placement,
+        // validated against the two real kinds — anything else keeps
+        // the sheep default rather than inventing a third herd.
+        const herdStamp =
+          action.themeId === 'pasture' &&
+          (action.pastureAnimal === 'cattle' || action.pastureAnimal === 'sheep')
+            ? { pastureAnimal: action.pastureAnimal }
+            : {};
+        if (check.targetSlot === 0) {
+          return {
+            ...c,
+            themeId: action.themeId,
+            builtAt: now,
+            progress: 0,
+            shortage: null,
+            ...herdStamp,
+          };
+        }
+        return {
+          ...c,
+          secondThemeId: action.themeId,
+          secondBuiltAt: now,
+          secondProgress: 0,
+          secondShortage: null,
+          ...herdStamp,
+        };
+      });
+
+      const evalNeeds = computeNeedsAndSatisfaction(
+        nextCubes,
+        nextWarehouse,
+        state.population,
+        state.hungerFlag,
+        computeTaxMoodDelta(state.taxPolicy, state.citizenWealth, state.population),
+        state.citizens,
+        state.totalMonths
+      );
+
+      // One honest total in the success toast; funding sources named
+      // (coin / valve / istisna') exactly as the plain paths do.
+      const fundingParts = [coinNote, landNote, buildNote].filter(
+        (p): p is string => p !== null
+      );
+      const fundingNote =
+        fundingParts.length > 0 ? fundingParts.join(' · ') : null;
+      const successToasts: ToastItem[] = [];
+      if (landPrice > 0) {
+        successToasts.push(
+          createToast(
+            STRINGS.toasts.landAndBuildPurchased(
+              STRINGS.themes[action.themeId].name,
+              landPrice + buildCost
+            ),
+            'success'
+          )
+        );
+      }
+      if (fundingNote) {
+        successToasts.push(createToast(fundingNote, 'info'));
+      }
+
+      const updated: GameState = {
+        ...baseState,
+        cubes: nextCubes,
+        warehouse: nextWarehouse,
+        satisfaction: applyArrearsCap(evalNeeds.satisfaction, arrearsWithIstisna(state.arrears, baseState.constructionIstisna), state.population),
+        needs: evalNeeds.needs,
+        toasts:
+          successToasts.length > 0
+            ? appendToasts(baseState.toasts, successToasts)
+            : baseState.toasts,
         pendingAudioCue: makeCue('build'),
       };
 
