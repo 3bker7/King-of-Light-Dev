@@ -147,11 +147,46 @@ kingdoms are different places: their populations differ by up to 21,000 people i
 direction and 17,000 in the other. That is divergence, not a price.
 
 So the honest state of it: the two histories separate at the crisis and then amplify
-differently, the new side more often ends up holding more money, and I have not found the
-mechanism. What would settle it is a per-year account of what the crown takes in and what it
-pays out, which the log does not carry and which needs a run that records those two numbers
-separately rather than only the purse they leave behind. That is the next step, and until it
-is done this stays open rather than explained.
+differently, and the new side more often ends up holding more money.
+
+### The account, and what it names
+
+The log only carries the purse, so I built an account that records every money movement the
+world makes, by cause, year by year (it wraps the world's own payment call from outside; no
+game file is touched). Run for seed 7 on both sides to year 600, the account says this.
+
+Cumulative to year 600, in gold:
+
+    side    tax collected   relief paid   land permits   net into the crown
+    old         861,836       160,299        39,619          741,157
+    new       1,124,319       256,097        51,107          919,329
+
+    purse at year 600: old 7,373, new 11,308
+
+Two things follow. First, the term that carries the difference is tax: the new side collects
+262,483 more over six centuries. It also pays 95,798 more relief, so the net is +178,172.
+Second, the purse does not grow by that much because relief is a share of the purse itself,
+taken every year, so the purse settles at a level set by the yearly surplus rather than by
+the total: a surplus of roughly 890 a year more settles about 2,500 to 3,500 higher, which
+is the size of the gap actually seen.
+
+Why does the new side collect more tax? Not because its rate is lower. At year 400 the old
+side charges double (0.084 against 0.042) and still collects more (3,159 against 2,739), so
+there is no simple "charge less, collect more" rule here. The difference is the taxable base.
+At year 500 the two sides charge the same rate, 0.049, and the new side collects 6,819
+against the old side's 2,461, nearly three times as much. By then the two kingdoms are not
+the same place: the new side's landless share is 46 per cent against the old side's 16.
+
+So the account rules out both explanations and names the term, and it also shows that the
+term itself differs because the kingdoms diverged. The concession is what starts the
+divergence, and the divergence is what makes the tax base different eight hundred years
+later. I am not going to dress that up as a mechanism for the concession making the crown
+richer; what is established is that the difference is in tax collected, that it comes from a
+different tax base, and that the tax base differs because the two histories are different
+places by then.
+
+One seed only. The same account on a second seed is the next check, and until it is run this
+finding should be read as one kingdom's account, not as a rule.
 
 ## What is not measured here
 
