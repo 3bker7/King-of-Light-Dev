@@ -101,7 +101,12 @@ check('F1 console still renders only dev identity + dev mode in App',
   app.includes('adminConsoleOpen && isDeveloperModeActive'));
 check('F2 settings gear still in header (reachable again once dev group leaves flow)',
   topBar.includes('onOpenSettings'));
-check('F3 developer badge dot still on phones', topBar.includes('<span className="max-sm:hidden">المطوّر</span>'));
+// Header-menu2 (owner 2026-12-07 17:57): the dot-only badge was an
+// unexplained yellow slot on phones; badge is sm+ (dot+word), and the
+// labelled floating dev chip carries developer identity below lg.
+check('F3 developer badge hidden below sm (no dot-only slot); labelled dev chip below lg',
+  topBar.includes('hidden sm:flex items-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-0.5 rounded-lg border border-[#C9962E]') &&
+  topBar.includes('DEVELOPER_MODE_LABELS_AR[developerModePref]'));
 
 console.log(`\ndevconsole-mobile: ${passed} passed, ${failed} failed`);
 process.exit(failed > 0 ? 1 : 0);

@@ -121,12 +121,12 @@ check('A8 BEFORE bottom bar at 844px: ~94px of scatter space per button', bottom
 check('B1 chips use compact phone spacing', topBar.includes("gap-0.5 sm:gap-1 px-0.5 min-[400px]:px-1 sm:px-2"));
 check('B2 header padding safe-area aware, portrait two-row (defect 2 supersedes compact single row)', topBar.includes('env(safe-area-inset-left)') && topBar.includes('max-sm:portrait:flex-wrap') && topBar.includes('gap-0.5 sm:gap-2'));
 check('B3 compact number formatting for gold/population on phones', topBar.includes("notation: 'compact'") && topBar.includes('max-sm:hidden') && topBar.includes('sm:hidden'));
-check('B4 rating medal always shown (portrait row 2 has room; defect 2)', !topBar.includes('max-[379px]:hidden') && topBar.includes('<Medal'));
-check('B5 developer badge is dot-only on phones (word returns at sm+)', topBar.includes('<span className="max-sm:hidden">المطوّر</span>'));
+check('B4 rating slot hidden below xl, labelled where shown (header-menu2: no empty medal on phones)', topBar.includes('hidden xl:flex') && topBar.includes('<Medal'));
+check('B5 developer badge hidden below sm, dot+word together at sm+ (header-menu2: no yellow-dot mystery slot)', topBar.includes('hidden sm:flex items-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-0.5 rounded-lg border border-[#C9962E]'));
 check('B6 FPS chip compact on phones, chevron steps aside, gauge always shown (defect 2)', perf.includes('px-0.5 min-[400px]:px-1 sm:px-1.5') && perf.includes('max-sm:hidden w-3 h-3') && !perf.includes('max-[359px]:hidden'));
 check('B7 FPS menu anchored to the chip left edge on phones', perf.includes('max-sm:left-0 max-sm:translate-x-0'));
 check('B8 speed menu anchored inside the viewport on phones', topBar.includes('max-sm:left-auto max-sm:right-0 max-sm:translate-x-0'));
-check('B9 cluster floats as side column for all 640-1023 widths (landscape + 768 portrait; defect 2)', topBar.includes('[@media(min-width:640px)_and_(max-width:1023px)]:fixed') && topBar.includes('[@media(min-width:640px)_and_(max-width:1023px)]:top-[52px]'));
+check('B9 cluster floats below lg anchored below stack (72 landscape/tablet82/phone138, header-menu2 fix round), folded by default', topBar.includes('max-lg:fixed') && topBar.includes('max-lg:top-[72px]') && topBar.includes('orientation:portrait)]:top-[82px]') && !topBar.includes('top-[52px]') && topBar.includes('useState(false)'));
 check('B10 spacer capped below xl (groups anchored, not scattered)', topBar.includes('flex-1 sm:max-w-24 xl:max-w-none'));
 check('B11 bottom bar groups centred on wide phones', dock.includes('min-[560px]:justify-center') && dock.includes('min-[560px]:gap-4'));
 
@@ -157,7 +157,8 @@ function afterPortraitRow1(dev: boolean): number {
     (12 + 4 + 16 + 3 * DIGIT) + // satisfaction 100
     (12 + 4 + 16 + 3 * DIGIT) + // reputation 100
     3 * 6;
-  return 16 + vitals + 6 + (dev ? 22 + 6 : 0) + 40;
+  void dev; // header-menu2 fix round: badge gone below sm, gear in row 2
+  return 16 + vitals;
 }
 for (const [label, dev] of [['developer', true], ['normal', false]] as const) {
   for (const w of [360, 390, 430]) {
@@ -166,10 +167,11 @@ for (const [label, dev] of [['developer', true], ['normal', false]] as const) {
   }
 }
 const row2Content =
-  (24 + 6 + 16 + STOCK_LABEL + 2) + (20 + 4 + 14 + 4 + DASH + 2) +
-  (20 + 4 + 14 + 4 + 3 * DIGIT + 2);
+  (24 + 6 + 16 + STOCK_LABEL + 2) +
+  6 + (20 + 4 + 14 + 4 + 3 * DIGIT + 2) + // FPS (rating slot xl+ only)
+  6 + 36; // header gap + gear visual (header-menu2 fix round)
 for (const w of [360, 390, 430]) {
-  check(`B12 AFTER portrait row2 content fits ${w}px spread justify-between`,
+  check(`B12 AFTER portrait row2 content (stock+FPS+gear) fits ${w}px`,
     16 + row2Content <= w - 16, `content ${(16 + row2Content).toFixed(1)}`);
 }
 check('B12b AFTER sub-640 landscape single row fits 568px at extremes',
@@ -198,8 +200,8 @@ function afterLandscapeHeader(gold: number, pop: number, dev: boolean): number {
 for (const w of [844, 932]) {
   check(`B14 AFTER landscape ${w}px: header row fits with the cluster floated`, afterLandscapeHeader(1234567, 98765, true) <= w, `dev-growth ${afterLandscapeHeader(1234567, 98765, true).toFixed(1)}`);
 }
-const columnHeight = 52 + (29 + 32 + 6 * 26 + 7 * 6 + 16 + 2);
-check('B15 AFTER side column (8 items max) fits the short height (360px)', columnHeight <= 360, `ends ${columnHeight}`);
+const columnHeight = 72 + 44 + 6 + (360 - 190); // pill below 66px stack + scroll-capped column (header-menu2 fix round)
+check('B15 AFTER side menu folded by default; expanded column scroll-capped ending 12px above dock at 360px height', columnHeight <= 360 - 56 - 12 && topBar.includes('max-lg:max-h-[calc(100dvh-190px)]'), `ends ${columnHeight}`);
 const bottomGrouped = 16 + 6 * 44 + 5 * 16;
 check('B16 AFTER bottom bar is a 360px centred group at 844px (16px gaps, not 94px scatter)', bottomGrouped === 360 && bottomGrouped <= 844);
 

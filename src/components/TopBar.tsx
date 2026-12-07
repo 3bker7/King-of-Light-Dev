@@ -8,6 +8,7 @@ import {
   Handshake,
   Lock,
   Medal,
+  Menu,
   Meh,
   Pause,
   Settings,
@@ -137,6 +138,41 @@ interface TopBarProps {
  * 640-1023px widths, so 768px tablet portrait fits too. Nothing is
  * removed or hidden at any width. Proven by
  * sandbox-tests/header-mobile-test.ts.
+ *
+ * Header-menu2 (owner device-proof FAILURE 2026-12-07 17:57, Brave
+ * portrait pop 60: «الهيد ارتفاعه لسه كبير وقائمه جانبيه لسه كبيره
+ * مش بتختفي حرفيا ux ui =0»): the 99px two-row header + 28px ticker
+ * and the always-open side column failed acceptance. Portrait rows
+ * are now 30px visual (44px hit height via pseudo-element inset
+ * expansion on gear/stock/FPS), header 70px + ticker 20px = 90px
+ * stack (was 127). The two mystery slots are gone from phones: the
+ * developer badge (the yellow dot — dot-only below sm, redundant
+ * with the labelled floating dev chip) renders only at sm+ where its
+ * word shows, and the empty prepared rating slot (dashed medal,
+ * label hidden below 2xl) renders only at xl+ labelled. The side
+ * cluster below lg folds by default to a labelled pill and expands
+ * to labelled 44px rows with an explicit «إخفاء القائمة» fold.
+ * Landscape below lg: header 44px + ticker 22px = 66px (was 76).
+ * Proven by sandbox-tests/header-menu2-test.ts.
+ *
+ * Header-menu2 fix round (senior review REQUEST CHANGES): the first
+ * cut's symmetric pseudo-expansion made gear (row 1, physical left)
+ * steal 11px of the FPS chip's hit band directly below it (FPS owned
+ * 33px, not 44) and stock/FPS stole the ticker band; the folded pill
+ * anchored top-52 at 640-1023, covering the ticker (stack 66/76).
+ * Portrait is now partitioned honestly: row 1 is the non-interactive
+ * vitals only (22px visual, y4-26), row 2 holds ALL portrait
+ * interactive controls (stock + FPS at the RTL start, gear pushed to
+ * the physical left) at 30px visual (y34-64) with ONE shared hit
+ * band y26-70 (after:-top-[8px]/-bottom-[6px]) that touches neither
+ * the vitals band above nor the ticker below (y70-90, fully owned
+ * by the ticker), and the three hit rectangles are x-disjoint at
+ * 360px extremes — each owns >=44px in both dimensions. Header
+ * stays 70px, stack 90px. The pill anchors below the stack at every
+ * width: 72 landscape <lg (66+6, incl. sub-640), 82 tablet portrait
+ * (76+6), 138 phone portrait (90 + chips 42 + 6); the expanded
+ * scroll cap is recalibrated per anchor (100dvh-190/-200/-256) so
+ * the expanded menu always ends 12px above the 56px dock.
  */
 export function TopBar({
   state,
@@ -170,6 +206,12 @@ export function TopBar({
   const [proStubOpen, setProStubOpen] = useState(false);
   const [fpsMenuOpen, setFpsMenuOpen] = useState(false);
   const [devMenuOpen, setDevMenuOpen] = useState(false);
+  // Header-menu2 (owner device-proof failure 2026-12-07 17:57): the
+  // floating side menu below lg starts FOLDED to one labelled pill
+  // («القائمة» + live clock + speed); tapping expands the labelled
+  // column, tapping again («إخفاء القائمة») returns the scene. At lg+
+  // the cluster is in the header row as always (toggle hidden).
+  const [sideMenuOpen, setSideMenuOpen] = useState(false);
   // Developer mode (owner ruling 2026-12-05 22:01): the developer's
   // own signed-in account — and only that account — tests with every
   // gate open. The badge below is the visible marker, so he always
@@ -187,6 +229,11 @@ export function TopBar({
   // the king sees the new report without hunting for it.
   const unreadDaily = countUnreadDailyBriefings(state.advisorDailyBriefings);
   const advisorBadge = unreadFaxes + unreadDaily;
+  // Honest sum shown on the folded side-menu pill so folding never
+  // masks the fact that something awaits the king (each count keeps its own
+  // badge inside the expanded menu too).
+  const sideMenuBadge =
+    advisorBadge + notificationsUnread + pendingEmbassyProposals;
   const hasCriticalBrief = Boolean(
     state.advisorBriefing?.lines.some((l) => l.severity === 'critical') ||
       state.advisorDailyBriefings?.some((b) =>
@@ -220,7 +267,7 @@ export function TopBar({
         : 'text-[#F27A6E]';
 
   const chipCls =
-    'flex items-center gap-0.5 sm:gap-1 px-0.5 min-[400px]:px-1 sm:px-2 py-0.5 rounded-lg shrink-0 max-sm:portrait:gap-1 max-sm:portrait:px-1.5 max-sm:portrait:min-h-10';
+    'flex items-center gap-0.5 sm:gap-1 px-0.5 min-[400px]:px-1 sm:px-2 py-0.5 rounded-lg shrink-0 max-sm:portrait:gap-1 max-sm:portrait:px-1.5 max-sm:portrait:min-h-[22px]';
 
   // Header-fit (2026-12-06): on phone widths the gold / population
   // numbers render in compact form (1.2M / 99K) once they reach five
@@ -238,7 +285,7 @@ export function TopBar({
 
   return (
     <>
-    <header className="h-[calc(3rem+env(safe-area-inset-top))] max-sm:portrait:h-auto w-full bg-[#14524A] text-white border-b border-[#0D3C36] px-[max(0.5rem,env(safe-area-inset-left),env(safe-area-inset-right))] sm:px-[max(0.875rem,env(safe-area-inset-left),env(safe-area-inset-right))] pt-[env(safe-area-inset-top)] max-sm:portrait:pt-[max(0.375rem,env(safe-area-inset-top))] max-sm:portrait:pb-1.5 flex items-center gap-0.5 sm:gap-2 max-sm:portrait:flex-wrap max-sm:portrait:gap-x-1.5 max-sm:portrait:gap-y-1.5 shrink-0 shadow-sm">
+    <header className="h-[calc(3rem+env(safe-area-inset-top))] [@media(max-width:1023px)_and_(orientation:landscape)]:h-11 max-sm:portrait:h-auto w-full bg-[#14524A] text-white border-b border-[#0D3C36] px-[max(0.5rem,env(safe-area-inset-left),env(safe-area-inset-right))] sm:px-[max(0.875rem,env(safe-area-inset-left),env(safe-area-inset-right))] pt-[env(safe-area-inset-top)] max-sm:portrait:pt-[max(0.25rem,env(safe-area-inset-top))] max-sm:portrait:pb-[5px] flex items-center gap-0.5 sm:gap-2 max-sm:portrait:flex-wrap max-sm:portrait:gap-x-1.5 max-sm:portrait:gap-y-1 shrink-0 shadow-sm">
       {/* Vitals group (RTL right): brand + the four vitals. Portrait
           phones: header row 1 (with badge + gear); actions below form
           row 2 — defect 2 native portrait composition, see header
@@ -317,9 +364,11 @@ export function TopBar({
       </div>
 
       {/* Actions group: stock + rating slot + FPS chip. Portrait
-          phones: header row 2, full width, spread justify-between so
-          nothing is crammed; wide screens: inline after the vitals. */}
-      <div className="flex items-center gap-0.5 max-[359px]:gap-px sm:gap-2 max-sm:portrait:gap-1.5 max-sm:portrait:order-4 max-sm:portrait:w-full max-sm:portrait:justify-between shrink-0">
+          phones: header row 2 at the RTL start, with the settings
+          gear joining the same row at the physical left (fix round:
+          one shared 44px hit band for every portrait control, see
+          header comment); wide screens: inline after the vitals. */}
+      <div className="flex items-center gap-0.5 max-[359px]:gap-px sm:gap-2 max-sm:portrait:gap-1.5 max-sm:portrait:order-3 shrink-0">
         {/* Stock button — the ONE home of every warehouse resource.
             Opens the stock panel (StockOverlay) listing all resources
             with their real quantities from state.warehouse. */}
@@ -327,7 +376,7 @@ export function TopBar({
           type="button"
           onClick={onOpenStock}
           title="المخزون — كل الموارد وكمياتها"
-          className="flex items-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-sm:portrait:gap-1.5 max-sm:portrait:px-3 max-sm:portrait:min-h-10"
+          className="flex items-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-sm:portrait:gap-1.5 max-sm:portrait:px-3 max-sm:portrait:min-h-[30px] max-sm:portrait:min-w-11 relative max-sm:portrait:after:absolute max-sm:portrait:after:inset-x-0 max-sm:portrait:after:-top-[8px] max-sm:portrait:after:-bottom-[6px]"
         >
           <Warehouse className="w-4 h-4 text-[#F2CA6B]" />
           <span>المخزون</span>
@@ -339,11 +388,11 @@ export function TopBar({
             no stars, nothing invented. When the system is built it
             fills this exact slot without re-laying-out the header. */}
         <div
-          className="flex items-center gap-0.5 sm:gap-1 px-0.5 min-[400px]:px-1 sm:px-2 py-0.5 rounded-lg border border-dashed border-[#2C7268]/90 text-[#A7D8CE] shrink-0 max-sm:portrait:gap-1 max-sm:portrait:px-2.5 max-sm:portrait:min-h-10"
+          className="hidden xl:flex items-center gap-0.5 sm:gap-1 px-0.5 min-[400px]:px-1 sm:px-2 py-0.5 rounded-lg border border-dashed border-[#2C7268]/90 text-[#A7D8CE] shrink-0"
           title="تقييم المملكة — نظام قيد الإعداد، لا توجد قيمة بعد"
         >
           <Medal className="w-3.5 h-3.5" />
-          <span className="hidden 2xl:inline text-[11px] font-bold">
+          <span className="hidden xl:inline text-[11px] font-bold">
             تقييم المملكة
           </span>
           <span className="text-xs font-bold tabular-nums-latin">—</span>
@@ -377,8 +426,10 @@ export function TopBar({
       {/* Spacer — capped below xl so the header groups stay anchored
           together on phone/tablet widths instead of scattering
           edge-to-edge (owner landscape defect, 2026-12-06 15:24);
-          desktop xl keeps the full spread. */}
-      <div className="flex-1 sm:max-w-24 xl:max-w-none max-sm:portrait:order-2" />
+          desktop xl keeps the full spread. Portrait phones: a
+          zero-height full-width break line between the vitals row
+          and the controls row (deterministic two-row composition). */}
+      <div className="flex-1 sm:max-w-24 xl:max-w-none max-sm:portrait:order-2 max-sm:portrait:flex-none max-sm:portrait:basis-full max-sm:portrait:h-0" />
 
       {/* Secondary controls cluster. In the header flow on sm+; on
           phones the SAME cluster becomes a vertical floating toolbar
@@ -391,7 +442,48 @@ export function TopBar({
           orientations (decision 134), the column anchored under the
           header instead of stretching the header row past the
           viewport (768px portrait overflowed with it in-flow). */}
-      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 max-sm:fixed max-sm:top-[124px] max-sm:portrait:top-[133px] max-sm:right-[max(0.5rem,env(safe-area-inset-right))] max-sm:z-30 max-sm:flex-col max-sm:gap-1.5 max-sm:bg-[#14524A]/95 max-sm:border max-sm:border-[#0D3C36] max-sm:rounded-2xl max-sm:px-1.5 max-sm:py-2 max-sm:shadow-xl [@media(min-width:640px)_and_(max-width:1023px)]:fixed [@media(min-width:640px)_and_(max-width:1023px)]:top-[52px] [@media(min-width:640px)_and_(max-width:1023px)]:right-[max(0.5rem,env(safe-area-inset-right))] [@media(min-width:640px)_and_(max-width:1023px)]:z-30 [@media(min-width:640px)_and_(max-width:1023px)]:flex-col [@media(min-width:640px)_and_(max-width:1023px)]:gap-1.5 [@media(min-width:640px)_and_(max-width:1023px)]:bg-[#14524A]/95 [@media(min-width:640px)_and_(max-width:1023px)]:border [@media(min-width:640px)_and_(max-width:1023px)]:border-[#0D3C36] [@media(min-width:640px)_and_(max-width:1023px)]:rounded-2xl [@media(min-width:640px)_and_(max-width:1023px)]:px-1.5 [@media(min-width:640px)_and_(max-width:1023px)]:py-2 [@media(min-width:640px)_and_(max-width:1023px)]:shadow-xl">
+      {/* Header-menu2 fold wrapper: below lg the cluster floats and
+          starts folded to the labelled pill; at lg+ the wrapper is
+          display:contents so the header row is exactly as before.
+          Pill anchors below the header+ticker stack at every width
+          (fix round): 72 landscape <lg (stack 66+6, incl. sub-640),
+          82 tablet portrait (76+6), 138 phone portrait (90 + canvas
+          chips top-3+30 + 6, below goals/provinces). */}
+      <div className="shrink-0 max-lg:fixed max-lg:top-[72px] max-sm:portrait:top-[138px] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:top-[82px] max-lg:right-[max(0.5rem,env(safe-area-inset-right))] max-lg:z-30 max-lg:flex max-lg:flex-col max-lg:items-end max-lg:gap-1.5 lg:contents">
+        <button
+          type="button"
+          onClick={() => setSideMenuOpen((prev) => !prev)}
+          aria-expanded={sideMenuOpen}
+          aria-label={
+            sideMenuOpen
+              ? 'إخفاء القائمة'
+              : `القائمة — الوقت ${clockText}، ${TIME_SPEED_NAME_AR[timeSpeed]}${sideMenuBadge > 0 ? `، بانتظارك ${sideMenuBadge}` : ''}`
+          }
+          className="lg:hidden flex items-center gap-1.5 min-h-11 px-3 rounded-full bg-[#14524A]/95 hover:bg-[#0E3A34] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap shadow-xl"
+        >
+          <Menu className="w-4 h-4 text-[#F2CA6B]" aria-hidden="true" />
+          {sideMenuOpen ? (
+            <span>إخفاء القائمة</span>
+          ) : (
+            <>
+              <span>القائمة</span>
+              <span className="tabular-nums-latin text-[#A7D8CE]">{clockText}</span>
+              <span className="tabular-nums-latin text-[#F2CA6B]">
+                {timeSpeed === 0 ? 'متوقف' : `${timeSpeed}×`}
+              </span>
+              {sideMenuBadge > 0 && (
+                <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-[10px] font-black tabular-nums-latin leading-tight">
+                  {sideMenuBadge}
+                </span>
+              )}
+            </>
+          )}
+          <ChevronDown
+            className={`w-3.5 h-3.5 text-[#A7D8CE] transition-transform ${sideMenuOpen ? 'rotate-180' : ''}`}
+            aria-hidden="true"
+          />
+        </button>
+      <div className={`flex items-center gap-1.5 sm:gap-2 shrink-0 max-lg:flex-col max-lg:items-stretch max-lg:gap-1.5 max-lg:bg-[#14524A]/95 max-lg:border max-lg:border-[#0D3C36] max-lg:rounded-2xl max-lg:px-1.5 max-lg:py-2 max-lg:shadow-xl max-lg:max-h-[calc(100dvh-190px)] max-sm:portrait:max-h-[calc(100dvh-256px)] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:max-h-[calc(100dvh-200px)] max-lg:overflow-y-auto ${sideMenuOpen ? '' : 'max-lg:hidden'}`}>
         {/* Day Counter + Living Clock Readout (single source of truth: state.clock) */}
         <div className="relative shrink-0">
           <button
@@ -403,7 +495,7 @@ export function TopBar({
             onBlur={() => setClockTipOpen(false)}
             title={clockTooltipAr}
             aria-label={`${STRINGS.dayLabel(state.day)} — ${clockText} — ${clockTooltipAr}`}
-            className="flex flex-col items-center px-2 py-1 rounded-lg bg-[#0E3A34]/75 hover:bg-[#0B2E29] border border-[#2C7268]/70 transition-colors shrink-0"
+            className="flex flex-col items-center px-2 py-1 rounded-lg bg-[#0E3A34]/75 hover:bg-[#0B2E29] border border-[#2C7268]/70 transition-colors shrink-0 max-lg:w-full max-lg:min-h-11 max-lg:justify-center"
           >
             <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#FBF3DF] whitespace-nowrap leading-none">
               {isNight ? (
@@ -486,7 +578,7 @@ export function TopBar({
             aria-expanded={speedMenuOpen}
             aria-label={`سرعة الزمن: ${TIME_SPEED_NAME_AR[timeSpeed]}`}
             title={`${TIME_SPEED_NAME_AR[timeSpeed]} — ${TIME_SPEED_TRUTH_AR}`}
-            className="flex items-center justify-center gap-1 min-w-6 h-8 px-2 rounded-lg bg-[#0E3A34]/75 hover:bg-[#0B2E29] border border-[#2C7268]/70 text-[11px] font-extrabold tabular-nums-latin text-[#FBF3DF] transition-colors"
+            className="flex items-center justify-center gap-1 min-w-6 h-8 px-2 rounded-lg bg-[#0E3A34]/75 hover:bg-[#0B2E29] border border-[#2C7268]/70 text-[11px] font-extrabold tabular-nums-latin text-[#FBF3DF] transition-colors max-lg:w-full max-lg:min-h-11"
           >
             {timeSpeed === 0 ? (
               <>
@@ -605,9 +697,10 @@ export function TopBar({
           type="button"
           onClick={onOpenSharedWorld}
           title="العالم المشترك"
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0"
+          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-lg:min-h-11 max-lg:justify-start"
         >
           <Globe className="w-3.5 h-3.5 text-[#A7D8CE]" />
+          <span className="lg:hidden">العالم المشترك</span>
           <span className="hidden xl:inline">العالم المشترك</span>
           <span
             className={`w-2 h-2 rounded-full shrink-0 ${
@@ -626,10 +719,11 @@ export function TopBar({
             type="button"
             onClick={onOpenMarket}
             title="السوق العالمي"
-            className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0"
+            className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-lg:min-h-11 max-lg:justify-start"
           >
             <ShoppingBag className="w-3.5 h-3.5 text-[#F2CA6B]" />
-            <span className="hidden 2xl:inline">السوق</span>
+            <span className="lg:hidden">السوق العالمي</span>
+          <span className="hidden 2xl:inline">السوق</span>
           </button>
         )}
 
@@ -638,10 +732,11 @@ export function TopBar({
             type="button"
             onClick={onOpenEmbassies}
             title="السفارات"
-            className="relative flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0"
+            className="relative flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-lg:min-h-11 max-lg:justify-start"
           >
             <Handshake className="w-3.5 h-3.5 text-[#A7D8CE]" />
-            <span className="hidden 2xl:inline">السفارات</span>
+            <span className="lg:hidden">السفارات</span>
+          <span className="hidden 2xl:inline">السفارات</span>
             {pendingEmbassyProposals > 0 && (
               <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-[10px] font-black tabular-nums-latin leading-tight">
                 {pendingEmbassyProposals}
@@ -655,10 +750,11 @@ export function TopBar({
             type="button"
             onClick={onOpenWorldMap}
             title="خريطة العالم"
-            className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0"
+            className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-lg:min-h-11 max-lg:justify-start"
           >
             <Compass className="w-3.5 h-3.5 text-[#F2CA6B]" />
-            <span className="hidden 2xl:inline">الخريطة</span>
+            <span className="lg:hidden">خريطة العالم</span>
+          <span className="hidden 2xl:inline">الخريطة</span>
           </button>
         )}
 
@@ -667,9 +763,10 @@ export function TopBar({
           type="button"
           onClick={onOpenAdvisor}
           title="المستشار الملكي"
-          className="relative flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0"
+          className="relative flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-lg:min-h-11 max-lg:justify-start"
         >
           <Sparkles className="w-3.5 h-3.5 text-[#F2CA6B]" />
+          <span className="lg:hidden">المستشار الملكي</span>
           <span className="hidden xl:inline">المستشار</span>
           {advisorBadge > 0 && (
             <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-[10px] font-black tabular-nums-latin leading-tight">
@@ -695,10 +792,11 @@ export function TopBar({
             type="button"
             onClick={onOpenNotifications}
             title="إشعارات — أخبار المطوّر وما بانتظار ردّك"
-            className="relative flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0"
+            className="relative flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-lg:min-h-11 max-lg:justify-start"
           >
             <Bell className="w-3.5 h-3.5 text-[#F2CA6B]" />
-            <span className="hidden xl:inline">إشعارات</span>
+            <span className="lg:hidden">إشعارات</span>
+          <span className="hidden xl:inline">إشعارات</span>
             {notificationsUnread > 0 && (
               <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-[10px] font-black tabular-nums-latin leading-tight">
                 {notificationsUnread}
@@ -720,6 +818,7 @@ export function TopBar({
           </button>
         )}
       </div>
+      </div>
 
       {/* Developer badge — visible ONLY for the developer's own
           signed-in account, so he always knows developer mode is
@@ -727,14 +826,14 @@ export function TopBar({
           guest ever sees it, because there is no path to it. */}
       {isDeveloper && (
         <span
-          className="flex items-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-0.5 rounded-lg border border-[#C9962E] bg-[#C9962E]/20 text-[#F2CA6B] text-[10px] font-extrabold whitespace-nowrap shrink-0 max-sm:portrait:order-3 max-sm:portrait:px-2 max-sm:portrait:min-h-10"
+          className="hidden sm:flex items-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-0.5 rounded-lg border border-[#C9962E] bg-[#C9962E]/20 text-[#F2CA6B] text-[10px] font-extrabold whitespace-nowrap shrink-0"
           title="وضع المطوّر مفعّل — كل البوابات مفتوحة وسرعات PRO متاحة"
         >
           <span className="w-1.5 h-1.5 rounded-full bg-[#F2CA6B]" aria-hidden="true" />
-          {/* Header-fit: on phone widths the badge keeps its gold dot
-              marker only — the word returns on sm-and-up — so the
-              developer's own header fits his phone too. */}
-          <span className="max-sm:hidden">المطوّر</span>
+          {/* Header-menu2: no dot-only badge on phones (owner saw an
+              unexplained yellow slot); below sm the labelled floating
+              dev chip carries this, here dot+word always together. */}
+          <span>المطوّر</span>
         </span>
       )}
 
@@ -785,7 +884,7 @@ export function TopBar({
         onClick={onOpenSettings}
         aria-label={STRINGS.settingsButton}
         title={STRINGS.settingsButton}
-        className="w-8 h-8 max-sm:portrait:w-10 max-sm:portrait:h-10 max-sm:portrait:order-3 rounded-lg bg-[#0E3A34]/75 hover:bg-[#0B2E29] text-[#FBF3DF] flex items-center justify-center transition-colors shrink-0"
+        className="w-8 h-8 max-sm:portrait:w-9 max-sm:portrait:h-[30px] max-sm:portrait:order-4 max-sm:portrait:ms-auto relative max-sm:portrait:after:absolute max-sm:portrait:after:-top-[8px] max-sm:portrait:after:-bottom-[6px] max-sm:portrait:after:-inset-x-1 rounded-lg bg-[#0E3A34]/75 hover:bg-[#0B2E29] text-[#FBF3DF] flex items-center justify-center transition-colors shrink-0"
       >
         <Settings className="w-4 h-4" />
       </button>

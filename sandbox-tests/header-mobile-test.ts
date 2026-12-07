@@ -32,6 +32,12 @@
 // 999,999 (same cap), satisfaction 100, reputation 100, FPS 120,
 // level 2 (bourse is lg+ only, cluster item), storage = stock button
 // (no number in header; quantities live in the stock panel).
+// Header-menu2 (owner device-proof FAILURE 2026-12-07 17:57): the
+// two-row header above was still too tall and the side column never
+// hid. AFTER model below updated to the slim contract (30px rows,
+// header 70 + ticker 20 = 90, no badge/rating mystery slots on
+// phones, side menu folded by default); BEFORE section untouched.
+// Full contract: sandbox-tests/header-menu2-test.ts.
 // Fix round 1 (senior review REQUEST CHANGES on d8942c1): portrait
 // header is 99px incl. border + 28px ticker = 127px before canvas;
 // fixed overlays anchored to the old 48px header (Toasts top-14,
@@ -105,33 +111,34 @@ function afterRow1(dev: boolean, goldTxt: number, popTxt: number, sat: number, r
     (12 + 4 + 16 + sat * DIGIT) +
     (12 + 4 + 14 + rep * DIGIT) +
     3 * 6;
-  return 16 + vitals + (dev ? 3 : 2) * 6 + (dev ? 24 : 0) + 40;
+  void dev; // header-menu2 fix round: badge gone below sm, gear in row 2
+  return 16 + vitals;
 }
-// Row 2 content (justify-between spreads the slack): stock px-3,
-// rating px-2.5 medal+dasp, FPS px-2.5 gauge+number.
+// Row 2 content (fix round: stock+FPS at RTL start, gear 36 at
+// physical left, ms-auto spreads the slack): stock px-3, FPS px-2.5.
 const row2Content =
   (24 + 6 + 16 + STOCK_LABEL + 2) + // stock px-3/gap-1.5/icon16/border
-  (20 + 4 + 14 + DASH + 2) + // rating px-2.5/gap-1/medal14/border (label hidden)
-  (20 + 4 + 14 + FPS120 + 2); // FPS px-2.5/gap-1/gauge14/border (chevron hidden)
+  6 + (20 + 4 + 14 + FPS120 + 2) + // gap + FPS px-2.5/gap-1/gauge14/border
+  6 + 36; // header gap + gear visual (rating slot xl+ only)
 for (const w of [360, 390]) {
   for (const [label, dev] of [['developer', true], ['normal', false]] as const) {
     const r1 = afterRow1(dev, COMPACT_MAX, COMPACT_MAX, 3, 3);
     check(`B1 AFTER portrait ${label} extremes row1 fits ${w} with >=16px slack`,
       r1 <= w - 16, `row1 ${r1.toFixed(1)} slack ${(w - r1).toFixed(1)}`);
-    check(`B2 AFTER portrait ${label} extremes row2 content fits ${w} (spread, not crammed)`,
+    check(`B2 AFTER portrait ${label} extremes row2 content (stock+FPS+gear) fits ${w} (spread, not crammed)`,
       16 + row2Content <= w - 16, `row2 content ${(16 + row2Content).toFixed(1)}`);
   }
 }
 // Header height derived from the shipped classes: pt max(0.375rem)=6,
 // two min-h-10 rows, gap-y-1.5=6, pb-1.5=6, border-b=1 => 99px.
-const PORTRAIT_HEADER_H = 6 + 40 + 6 + 40 + 6 + 1;
-check('B3 AFTER portrait header height = 99px from classes (pt6+row40+gap6+row40+pb6+border1); canvas @740x740 after header+ticker28+dock56 = 557px',
-  PORTRAIT_HEADER_H === 99 &&
-  topBar.includes('max-sm:portrait:pt-[max(0.375rem,env(safe-area-inset-top))]') &&
-  topBar.includes('max-sm:portrait:pb-1.5') &&
-  topBar.includes('max-sm:portrait:gap-y-1.5') &&
+const PORTRAIT_HEADER_H = 4 + 22 + 4 + 0 + 4 + 30 + 5 + 1;
+check('B3 AFTER portrait header height = 70px from classes (pt4+vitals22+gap4+break0+gap4+controls30+pb5+border1, header-menu2 fix round); canvas @740 after header+ticker20+dock56 = 594px',
+  PORTRAIT_HEADER_H === 70 &&
+  topBar.includes('max-sm:portrait:pt-[max(0.25rem,env(safe-area-inset-top))]') &&
+  topBar.includes('max-sm:portrait:pb-[5px]') &&
+  topBar.includes('max-sm:portrait:gap-y-1') &&
   topBar.includes('border-b border-[#0D3C36]') &&
-  740 - PORTRAIT_HEADER_H - 28 - 56 === 557);
+  740 - PORTRAIT_HEADER_H - 20 - 56 === 594);
 
 // ---------- C. AFTER landscape one row (740x360, 844x390, 768 portrait) ----------
 // sm sizing: logo 28, chips px-2/gap-1, full gold/pop numbers,
@@ -158,35 +165,52 @@ for (const w of [740, 768, 844]) {
 }
 // Floating cluster column (640-1023): 8 items max (clock, speed,
 // globe, market, embassies, map, advisor, bell; bourse is lg+).
-const columnH = 29 + 32 + 6 * 26 + 7 * 6 + 16 + 2;
-check('C2 AFTER cluster column ends inside 360px landscape height',
-  52 + columnH <= 360, `ends ${52 + columnH}`);
+// Header-menu2: folded pill by default; expanded column is
+// anchored below the 66px stack at top-72 (fix round), scroll-capped
+// at calc(100dvh-190px) below the 44px pill => ends 12 above dock.
+const expandedEnds = 72 + 44 + 6 + (360 - 190);
+check('C2 AFTER expanded cluster (pill top-72 below stack + scroll-capped column) ends inside 360px landscape height',
+  expandedEnds <= 360 - 56 - 12 && topBar.includes('max-lg:max-h-[calc(100dvh-190px)]'),
+  `ends ${expandedEnds}`);
 
 // ---------- D. Source: the shipped classes implement the model ----------
 check('D1 portrait phone header wraps to two rows, height auto',
   topBar.includes('max-sm:portrait:flex-wrap') && topBar.includes('max-sm:portrait:h-auto'));
-check('D2 vitals group row 1, actions group row 2 full-width spread',
+check('D2 vitals group row 1, actions group row 2 at RTL start (fix round: one controls row)',
   topBar.includes('max-sm:portrait:order-1') &&
+  topBar.includes('max-sm:portrait:order-3'));
+check('D3 spacer is the zero-height full-width break line between portrait rows',
+  topBar.includes('max-sm:portrait:order-2') &&
+  topBar.includes('max-sm:portrait:basis-full') &&
+  topBar.includes('max-sm:portrait:h-0'));
+check('D4 settings gear in row 2 at physical left (order-4 + ms-auto, fix round), 36x30 visual, shared hit band after:-top-[8px]/-bottom-[6px] + -inset-x-1 = 44x44 owned',
   topBar.includes('max-sm:portrait:order-4') &&
-  topBar.includes('max-sm:portrait:w-full') &&
-  topBar.includes('max-sm:portrait:justify-between'));
-check('D3 spacer takes row-1 slack in portrait (badge+gear anchored at end)',
-  topBar.includes('max-sm:portrait:order-2'));
-check('D4 badge + settings gear on row 1, gear 40px touch target in portrait',
-  (topBar.match(/max-sm:portrait:order-3/g) ?? []).length >= 2 &&
-  topBar.includes('max-sm:portrait:w-10') && topBar.includes('max-sm:portrait:h-10'));
-check('D5 portrait chips roomier: px-1.5, gap-1, min-h-10 (not shrunk)',
+  topBar.includes('max-sm:portrait:ms-auto') &&
+  topBar.includes('max-sm:portrait:w-9') && topBar.includes('max-sm:portrait:h-[30px]') &&
+  topBar.includes('max-sm:portrait:after:-top-[8px]') &&
+  topBar.includes('max-sm:portrait:after:-bottom-[6px]') &&
+  topBar.includes('max-sm:portrait:after:-inset-x-1') &&
+  !topBar.includes('after:-inset-y'));
+check('D5 portrait vitals chips: px-1.5, gap-1, min-h-[22px] non-interactive row (header-menu2 fix round)',
   topBar.includes('max-sm:portrait:px-1.5') &&
   topBar.includes('max-sm:portrait:gap-1') &&
-  topBar.includes('max-sm:portrait:min-h-10'));
-check('D6 stock button 40px target in portrait',
-  topBar.includes('max-sm:portrait:min-h-10') && topBar.includes('max-sm:portrait:px-3'));
-check('D7 FPS chip 40px target in portrait, gauge never hidden',
-  perf.includes('max-sm:portrait:min-h-10') && !perf.includes('max-[359px]:hidden'));
-check('D8 rating medal no longer steps aside (row 2 has room)',
-  !topBar.includes('max-[379px]:hidden'));
-check('D9 cluster floats for all 640-1023 widths (768 portrait fixed, landscape unchanged)',
-  topBar.includes('[@media(min-width:640px)_and_(max-width:1023px)]:fixed') &&
+  topBar.includes('max-sm:portrait:min-h-[22px]'));
+check('D6 stock button 30px visual, min-w-11, shared 44px owned hit band (after:-top-[8px]/-bottom-[6px]) in portrait',
+  topBar.includes('max-sm:portrait:min-h-[30px]') &&
+  topBar.includes('max-sm:portrait:min-w-11') &&
+  topBar.includes('max-sm:portrait:px-3') &&
+  (topBar.match(/max-sm:portrait:after:-top-\[8px\]/g) ?? []).length === 2);
+check('D7 FPS chip 30px visual (h-[30px] overrides h-8), min-w-11, shared 44px owned hit band, gauge never hidden',
+  perf.includes('max-sm:portrait:h-[30px]') &&
+  perf.includes('max-sm:portrait:min-w-11') &&
+  perf.includes('max-sm:portrait:after:-top-[8px]') &&
+  perf.includes('max-sm:portrait:after:-bottom-[6px]') &&
+  !perf.includes('after:-inset-y') && !perf.includes('max-[359px]:hidden'));
+check('D8 rating slot hidden below xl and labelled where shown (no empty medal on phones, header-menu2)',
+  topBar.includes('hidden xl:flex') && !topBar.includes('max-[379px]:hidden'));
+check('D9 cluster floats below lg (768 portrait + landscape phones), folded by default (header-menu2)',
+  topBar.includes('max-lg:fixed') &&
+  topBar.includes('const [sideMenuOpen, setSideMenuOpen] = useState(false)') &&
   !topBar.includes('max-height:480px'));
 check('D10 safe-area env() present but INERT: index.html has no viewport-fit=cover, so insets are 0 (documented, not claimed as protection; adding cover needs its own audit)',
   topBar.includes('env(safe-area-inset-top)') &&
@@ -218,23 +242,24 @@ for (const [name, needle] of [
 // under TopBar) = 127. Every fixed overlay that used to anchor to the
 // old 48px header must start at >=127+6=133 in max-sm portrait, with
 // its landscape/desktop offset byte-unchanged.
-const TICKER_H = 28;
-const PORTRAIT_CLEAR = PORTRAIT_HEADER_H + TICKER_H + 6; // 133
+const TICKER_H = 20;
+const PORTRAIT_CLEAR = PORTRAIT_HEADER_H + TICKER_H + 6; // 96 (header-menu2)
 const portraitTop = (text: string): number[] =>
   [...text.matchAll(/max-sm:portrait:top-\[(\d+)px\]/g)].map((m) => Number(m[1]));
-check('F0 ticker is h-7 (28px) in-flow under the header, so portrait clear line is 99+28+6=133',
-  ticker.includes('w-full h-7') && PORTRAIT_CLEAR === 133);
-check('F1 Toasts portrait offset >=133 (was top-14=56 over row 2, blocking stock/FPS); base top-14 unchanged for landscape/desktop',
+check('F0 ticker is h-7 base, h-5 portrait phone (20px) in-flow under the header, so portrait clear line is 70+20+6=96',
+  ticker.includes('w-full h-7') && ticker.includes('max-sm:portrait:h-5') && PORTRAIT_CLEAR === 96);
+check('F1 Toasts portrait offset >=96 (was top-14=56 over row 2, blocking stock/FPS); base top-14 unchanged for landscape/desktop',
   portraitTop(toasts).length === 1 && portraitTop(toasts)[0] >= PORTRAIT_CLEAR &&
   toasts.includes('fixed top-14'));
-check('F2 PrayerBanner portrait offset >=133 (was top-[82px] over row 2/ticker); base top-[82px] unchanged',
+check('F2 PrayerBanner portrait offset >=96 (was top-[82px] over row 2/ticker); base top-[82px] unchanged',
   portraitTop(prayerBanner).length === 1 && portraitTop(prayerBanner)[0] >= PORTRAIT_CLEAR &&
   prayerBanner.includes('fixed top-[82px]'));
-check('F3 side cluster portrait offset >=133 (was max-sm:top-[124px], 3px into ticker); sub-640 landscape keeps 124, 640-1023 keeps 52',
-  portraitTop(topBar).length === 1 && portraitTop(topBar)[0] >= PORTRAIT_CLEAR &&
-  topBar.includes('max-sm:top-[124px]') &&
-  topBar.includes('[@media(min-width:640px)_and_(max-width:1023px)]:top-[52px]'));
-check('F4 App admin toast + pinned broadcast portrait offsets >=133 with 46px stagger preserved (were inline top 64/110 over portrait header); base offsets unchanged',
+check('F3 side-menu pill anchors below stack at all widths (fix round): phone portrait 138, landscape <lg 72 (stack66+6), tablet portrait 82 (76+6); stale 124/52 gone',
+  portraitTop(topBar).length === 1 && portraitTop(topBar)[0] === 138 &&
+  topBar.includes('max-lg:top-[72px]') &&
+  topBar.includes('[@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:top-[82px]') &&
+  !topBar.includes('top-[124px]') && !topBar.includes('top-[52px]'));
+check('F4 App admin toast + pinned broadcast portrait offsets >=96 with 46px stagger preserved (were inline top 64/110 over portrait header); base offsets unchanged',
   portraitTop(app).length === 2 &&
   portraitTop(app)[0] >= PORTRAIT_CLEAR &&
   portraitTop(app)[1] === portraitTop(app)[0] + 46 &&

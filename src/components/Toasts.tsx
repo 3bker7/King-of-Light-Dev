@@ -16,13 +16,13 @@ export function Toasts({
   if (toasts.length === 0) return null;
 
   // Amendment B1(b): Top-center stack, at most 3 visible, newest first.
-  // Portrait phones: header 99px + ticker 28px = 127px before canvas,
-  // so toasts start at 133px there instead of covering header row 2
-  // (defect 2 fix round 1); landscape/desktop keep top-14.
+  // Portrait phones: header 70px + ticker 20px = 90px before canvas
+  // (header-menu2), so toasts start at 96px there instead of covering
+  // header row 2; landscape/desktop keep top-14.
   const visibleToasts = toasts.slice(-3).reverse();
 
   return (
-    <div className="fixed top-14 max-sm:portrait:top-[133px] left-1/2 -translate-x-1/2 z-40 flex flex-col gap-2 max-w-sm w-[calc(100vw-1.5rem)] pointer-events-none">
+    <div className="fixed top-14 max-sm:portrait:top-[96px] left-1/2 -translate-x-1/2 z-40 flex flex-col gap-2 max-w-sm w-[calc(100vw-1.5rem)] pointer-events-none">
       {visibleToasts.map((toast) => {
         const Icon =
           toast.tone === 'success'
