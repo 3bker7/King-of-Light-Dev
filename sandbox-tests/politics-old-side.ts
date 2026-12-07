@@ -120,6 +120,9 @@ while (k.year < to) {
   savedSince++;
   if (savedSince >= 10) { savedSince = 0; writeFileSync(statePath, JSON.stringify({ state: JSON.stringify(eco.exportState()), rest: Array.from(rest), pol, mem, counts, raidYears, tributeYears, tradeYears, streaks, crises, concession, demandYears, paidYears, leviedYears, hstreaks })); }
   if (k.year % 100 === 0) console.log(`${y.year} people ${y.people} legit ${y.legitimacy.toFixed(2)} townspol ${tw.political.toFixed(2)} charge ${charge.toFixed(3)} (${((Date.now()-t0)/1000).toFixed(0)}s)`);
+  // Clean stop: save and exit before the external timeout can kill the
+  // process, so no years are thrown away on a resume.
+  if (Date.now() - t0 > 92000) break;
 }
 writeFileSync(statePath, JSON.stringify({ state: JSON.stringify(eco.exportState()), rest: Array.from(rest), pol, mem, counts, raidYears, tributeYears, tradeYears, streaks, crises, concession, demandYears, paidYears, leviedYears, hstreaks }));
 console.log('saved at year', k.year, 'crises', JSON.stringify(crises), 'demands', demandYears, 'paid', paidYears, 'levied', leviedYears);
