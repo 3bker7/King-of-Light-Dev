@@ -161,13 +161,27 @@ import type {
   ProvinceEvent,
   ShareOffer,
   KingsCoinState,
+  ScenarioState,
   TaxPolicy,
   Warehouse,
 } from './types';
 import {
   applyWageLevy,
+  creditFeesToMissionFund,
   kingsCoinMonthlyBoundary,
 } from './kingsCoin';
+import {
+  recordFeeLine,
+  recordLevyLine,
+  recordPayoutLines,
+  recordSurplusLine,
+} from './scenarioFund';
+import {
+  createScenarioState,
+  markMissionsPaid,
+  missionIdByPaymentId,
+  observeScenarioMonth,
+} from './scenarioMissions';
 
 const MAX_STORED_FAXES = 30;
 
@@ -282,6 +296,16 @@ export interface MonthlyProcessorInput {
    *  threaded the same way (absent = OFF). No consumer yet — S2+
    *  gate their movement reads on it. */
   movementLayerEnabled?: boolean;
+  /** Scenario S2: the mission-engine wiring switch, threaded the
+   *  same way (absent = OFF = the pre-S2 month bit-for-bit). */
+  scenarioEnabled?: boolean;
+  /** Scenario S2: the fund book + mission progress threaded in. */
+  scenario?: ScenarioState;
+  /** Scenario S2: market/bourse transaction fees actually
+   *  collected this month, in silver. No transaction fee exists in
+   *  the game yet, so callers pass nothing and the fee stream is
+   *  honestly zero (the S1 fee hook's own note). */
+  scenarioFeesCollectedSilver?: number;
   cultureVector?: CultureVector;
   cultureLedger?: CultureEvidenceLedger;
   /** V5 Prompt 12: clinic medicine stock threaded through the month. */
@@ -312,6 +336,9 @@ export interface MonthlyProcessorResult {
   /** S1: King's Currency state after this boundary — present only
    * when the caller threaded one in (the م4 pattern). */
   kingsCoin?: KingsCoinState;
+  /** Scenario S2: the fund book + mission progress after this
+   * month — present only when the caller threaded the flag on. */
+  scenario?: ScenarioState;
   /** Board repair V1: the treasury's silver purse after this month. */
   treasurySilver: number;
   citizenWealth: number;
@@ -1143,6 +1170,14 @@ export function runMonthlyProcessor(
   const citizensBeforeWages = citizens;
   const levyApplies =
     salaryMode === 'monthly' || dailySettlement === 'compressed';
+  // Scenario S2 — the fund book + mission progress for this month.
+  // Present only when the caller threaded the flag on; when absent
+  // every S2 step below is skipped and the month is bit-for-bit
+  // the pre-S2 month.
+  let scenarioState: ScenarioState | undefined =
+    input.scenarioEnabled === true
+      ? (input.scenario ?? createScenarioState())
+      : undefined;
   let wageRes: WageSettlementResult;
   if (salaryMode === 'monthly') {
     wageRes = settleMonthlyAdvance({
@@ -1223,6 +1258,12 @@ export function runMonthlyProcessor(
     if (lev.leviedSilver > 0) {
       citizens = lev.citizens;
       kingsCoinState = lev.coin;
+      // Scenario S2: the levy that just moved real silver into the
+      // mission purse gets its book line (the 25% share, derived by
+      // splitLevy inside the recorder).
+      if (scenarioState) {
+        scenarioState = recordLevyLine(scenarioState, nextTotalMonths, input.day, lev.leviedSilver);
+      }
     }
   }
   gold = wageRes.treasury.gold;
@@ -2254,6 +2295,56 @@ export function runMonthlyProcessor(
       spendRes.totalCitizenSpent > 0
         ? Math.round((Math.max(0, citizenWealth) / spendRes.totalCitizenSpent) * 10) / 10
         : null;
+    // Scenario S2 — the month's mission observation runs BEFORE
+    // the coin boundary: a mission completed this month enqueues
+    // its reward into the queue the boundary is about to convert,
+    // and a fee credit lands in the purse the boundary is about
+    // to read. Facts are this month's own records: the food
+    // channel's stats, the labor-office count over the final
+    // citizens, and the payroll record (paid, never paper-due).
+    if (scenarioState && kingsCoinState) {
+      let coin = kingsCoinState;
+      const fees = Math.max(0, Math.floor(input.scenarioFeesCollectedSilver ?? 0));
+      if (fees > 0) {
+        const feeRes = creditFeesToMissionFund(coin, fees);
+        coin = feeRes.coin;
+        scenarioState = recordFeeLine(
+          scenarioState,
+          nextTotalMonths,
+          input.day,
+          feeRes.creditedSilver
+        );
+      }
+      const foodClean =
+        (spendRes.lastMonthStats.unmetFood ?? 0) === 0 &&
+        (spendRes.lastMonthStats.foodShortageCauses ?? []).length === 0;
+      let ableUnemployed = 0;
+      for (const c of citizens) {
+        const ageYears = (nextTotalMonths - c.birthMonth) / 12;
+        if (
+          ageYears >= 18 &&
+          ageYears < 56 &&
+          c.cvFiled === true &&
+          c.jobCubeId == null &&
+          c.employerId == null
+        ) {
+          ableUnemployed++;
+        }
+      }
+      const wagesFullyPaid =
+        paid + 1e-9 >= payroll.due &&
+        wageRes.arrears.gold === 0 &&
+        wageRes.arrears.silver === 0;
+      const obs = observeScenarioMonth(scenarioState, coin, {
+        totalMonths: nextTotalMonths,
+        level: input.level ?? 1,
+        foodClean,
+        ableUnemployed,
+        wagesFullyPaid,
+      });
+      scenarioState = obs.scenario;
+      kingsCoinState = obs.coin;
+    }
     // S1 — King's Currency boundary step (design §1.3/§1.4): rank
     // and rate recompute, the conditional treasury-surplus transfer
     // (coverage > 9 months only, 2% of the excess — debited from
@@ -2285,6 +2376,25 @@ export function runMonthlyProcessor(
         );
         gold = purse.gold;
         treasurySilver = purse.silver;
+      }
+      // Scenario S2: book the boundary's own flows — the surplus
+      // transfer in, every mission payout out (from the
+      // conversion's per-payment records), then mark paid.
+      if (scenarioState) {
+        scenarioState = recordSurplusLine(
+          scenarioState,
+          nextTotalMonths,
+          input.day,
+          kb.surplusTransferSilver
+        );
+        scenarioState = recordPayoutLines(
+          scenarioState,
+          nextTotalMonths,
+          input.day,
+          kb.summary.missionPayments,
+          missionIdByPaymentId(scenarioState)
+        );
+        scenarioState = markMissionsPaid(scenarioState, kingsCoinState);
       }
     }
     return {
@@ -2397,6 +2507,7 @@ export function runMonthlyProcessor(
     paid,
     salarySystem,
     kingsCoin: kingsCoinState,
+    scenario: scenarioState,
     treasurySilver,
     unheldSlots: wageRes.unheldSlots,
     citizenSpentTotal: spendRes.totalCitizenSpent,

@@ -482,11 +482,25 @@ function convertFromFund(
   return { paidCents: cents, transferSilver: transfer };
 }
 
+/** One mission payment actually made by a conversion, with the
+ * exact silver that moved fund -> reserve (S2's fund book records
+ * its payout lines from these — never from a re-derivation). */
+export interface KingsCoinMissionPaymentRecord {
+  id: string;
+  coinsCents: number;
+  transferSilver: number;
+  milestone: boolean;
+  /** The part of the transfer that drew the milestone earmark. */
+  milestoneSilver: number;
+}
+
 export interface ConversionSummary {
   salaryPaidCents: number;
   bonusPaidCents: number;
   missionPaidCents: number;
   issuedCents: number;
+  /** Per-payment detail for the mission queue, in payment order. */
+  missionPayments: KingsCoinMissionPaymentRecord[];
 }
 
 /**
@@ -507,6 +521,7 @@ export function convertOwed(coin: KingsCoinState): { coin: KingsCoinState; summa
     bonusPaidCents: 0,
     missionPaidCents: 0,
     issuedCents: 0,
+    missionPayments: [],
   };
   if (!coin.unlocked) return { coin, summary };
   let next: KingsCoinState = { ...coin, missionQueue: [...coin.missionQueue] };
@@ -563,12 +578,21 @@ export function convertOwed(coin: KingsCoinState): { coin: KingsCoinState; summa
     const paid = out.paidCents;
     if (paid <= 0) break;
     summary.missionPaidCents += paid;
+    let milestoneSilverDrawn = 0;
     if (head.milestone) {
       // Milestone payments consume the earmark first, by the exact
       // silver that actually moved.
       const fromReserve = Math.min(next.milestoneSilver, out.transferSilver);
+      milestoneSilverDrawn = fromReserve;
       next = { ...next, milestoneSilver: next.milestoneSilver - fromReserve };
     }
+    summary.missionPayments.push({
+      id: head.id,
+      coinsCents: paid,
+      transferSilver: out.transferSilver,
+      milestone: head.milestone,
+      milestoneSilver: milestoneSilverDrawn,
+    });
     const rest = head.coinsCents - paid;
     next = {
       ...next,
@@ -583,19 +607,26 @@ export function convertOwed(coin: KingsCoinState): { coin: KingsCoinState; summa
 }
 
 /** S2's entry point (built here because the queue is fund law):
- * accept a mission payment at TODAY's price, locked forever. */
+ * accept a mission payment at TODAY's price, locked forever. S2's
+ * engine passes `lockedPriceSilver` when the price was locked
+ * earlier (at the mission's activation) — the entry then carries
+ * THAT price, clamped to the published band like hydrate does. */
 export function enqueueMissionPayment(
   coin: KingsCoinState,
   coinsCents: number,
   labelAr: string,
-  milestone: boolean
+  milestone: boolean,
+  lockedPriceSilver?: number
 ): KingsCoinState {
   const cents = Math.max(0, Math.floor(coinsCents));
   if (cents <= 0 || coin.missionQueue.length >= MISSION_QUEUE_CAP) return coin;
   const entry: KingsCoinMissionPayment = {
     id: `kc-pay-${coin.nextPaymentSeq}`,
     coinsCents: cents,
-    lockedPriceSilver: coin.priceSilver,
+    lockedPriceSilver:
+      typeof lockedPriceSilver === 'number' && Number.isFinite(lockedPriceSilver) && lockedPriceSilver > 0
+        ? Math.min(PRICE_MAX_SILVER, Math.max(PRICE_MIN_SILVER, Math.floor(lockedPriceSilver)))
+        : coin.priceSilver,
     milestone,
     labelAr: labelAr.slice(0, 80),
   };
@@ -726,6 +757,7 @@ export function kingsCoinMonthlyBoundary(
     bonusPaidCents: 0,
     missionPaidCents: 0,
     issuedCents: 0,
+    missionPayments: [],
   };
   if (!next.unlocked) {
     return { coin: next, surplusTransferSilver: 0, summary: summary0 };

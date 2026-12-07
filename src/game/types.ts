@@ -744,6 +744,70 @@ export interface KingsCoinState {
   nextPaymentSeq: number;
 }
 
+/**
+ * S2 — the Scenario system (scenarioFund.ts + scenarioMissions.ts):
+ * the Mission Fund's ledger BOOK and the mission engine for chapter
+ * one's five missions. The fund's money itself lives in KingsCoinState
+ * (missionFundSilver, S1); this state is its line-by-line book plus
+ * the missions' progress. Present on GameState ONLY when the
+ * scenarioEnabled flag is on (the flag law: absent = off, and OFF
+ * saves stay byte-identical to pre-S2 saves).
+ */
+export type ScenarioFundLineKind = 'levy' | 'fees' | 'surplus' | 'payout';
+
+export interface ScenarioFundLine {
+  /** Book sequence, from 1, strictly increasing. */
+  seq: number;
+  /** totalMonths when the flow was recorded. */
+  month: number;
+  /** Absolute game day when the flow was recorded. */
+  day: number;
+  kind: ScenarioFundLineKind;
+  /** Signed silver: inflows positive, payouts negative. The running
+   * sum over the whole book always equals the mission purse. */
+  amountSilver: number;
+  /** Payout lines only: the kingsCoin queue payment id (kc-pay-N). */
+  paymentId?: string;
+  /** Payout lines only: the mission that earned the payment. */
+  missionId?: ScenarioMissionId;
+  /** Payout lines only: coins issued by this payment (hundredths). */
+  coinsCents?: number;
+  /** Payout lines only: the part of the transfer that drew the
+   * milestone earmark (milestone payments only). */
+  milestoneSilver?: number;
+}
+
+export type ScenarioMissionId = 'founding' | 'roofs' | 'fed' | 'work' | 'market';
+
+export type ScenarioMissionStatus = 'locked' | 'active' | 'completed' | 'paid';
+
+export interface ScenarioMissionProgress {
+  status: ScenarioMissionStatus;
+  /** Consecutive clean days in the current measurement window. Any
+   * dirty observation resets it to 0 — failure is a reset, never a
+   * penalty (the catalogue's locked rule). */
+  windowDays: number;
+  /** Silver-per-coin price locked at activation (0 while locked). */
+  lockedPriceSilver: number;
+  /** The kingsCoin queue payment id once the reward is enqueued. */
+  paymentId?: string;
+  /** totalMonths at completion. */
+  completedMonth?: number;
+}
+
+export interface ScenarioState {
+  /** The Mission Fund's book: one line per real flow, in order. */
+  fundLines: ScenarioFundLine[];
+  nextLineSeq: number;
+  missions: Record<ScenarioMissionId, ScenarioMissionProgress>;
+  /** The first licensed private business cube the market mission
+   * currently tracks (null = none tracked right now). */
+  marketCubeId: number | null;
+  /** Last absolute day a daily observation was applied — the daily
+   * observer is idempotent per day, like the solvency pass. */
+  lastObservedDay: number;
+}
+
 export type CitizenAttrKey =
   | 'physical'
   | 'professional'
@@ -2388,6 +2452,15 @@ export interface GameState {
   // never false). When true, live systems may consume the
   // movementView seam (S2+). Hydrate default: absent.
   movementLayerEnabled?: boolean;
+  // Scenario S2: the mission-engine wiring switch. ABSENT = OFF
+  // (the flag law). When true, the Mission Fund book is kept and
+  // the five chapter-one missions are observed from real state
+  // (scenarioMissions.ts). Hydrate default: absent.
+  scenarioEnabled?: boolean;
+  // Scenario S2: the fund book + mission progress. Present only
+  // when scenarioEnabled is on; absent otherwise, so OFF saves
+  // stay byte-identical. Hydrate default: absent.
+  scenario?: ScenarioState;
   // Chain Step 3, element 7 (Mizan م7): the last monthly balance
   // snapshots (bounded ring, newest last) the read-only failure
   // detectors read. DESCRIPTIVE ONLY — no decision system may read
@@ -2534,6 +2607,10 @@ export interface PersistedSaveData {
   citizenLearningEnabled?: boolean;
   // NoorBrain link study S1: the movement-layer wiring switch (absent = off).
   movementLayerEnabled?: boolean;
+  // Scenario S2: the mission-engine wiring switch (absent = off).
+  scenarioEnabled?: boolean;
+  // Scenario S2: the fund book + mission progress (absent = off).
+  scenario?: ScenarioState;
   // Chain Step 3, element 7 (Mizan م7) optional persisted snapshots
   mizanSnapshots?: MizanMonthSnapshot[];
   // Mizan م4 optional persisted wage-pressure state (absent on

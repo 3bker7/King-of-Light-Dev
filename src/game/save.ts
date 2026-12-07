@@ -125,6 +125,10 @@ import {
   sanitizeDecisionLogOnHydrate,
 } from './priors';
 import { sanitizeMizanSnapshotsOnHydrate } from './mizanDetectors';
+import {
+  observeScenarioDay,
+  sanitizeScenarioStateOnHydrate,
+} from './scenarioMissions';
 import { sanitizeWagePressureOnHydrate } from './wagePressure';
 import {
   applyArrearsPenalty,
@@ -314,6 +318,10 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     // NoorBrain link study S1: same flag law for the movement layer.
     ...(state.movementLayerEnabled === true
       ? { movementLayerEnabled: true as const }
+      : {}),
+    // Scenario S2: same flag law — flag + book persist only when on.
+    ...(state.scenarioEnabled === true
+      ? { scenarioEnabled: true as const, scenario: state.scenario }
       : {}),
     cultureVector: state.cultureVector,
     cultureLedger: state.cultureLedger,
@@ -892,6 +900,13 @@ export function simulateOfflineProgress(
   // levy and convert through the processor, but NEVER accrue play
   // (offline is survival, not growth — DECISIONS.md).
   let nextKingsCoin = sanitizeKingsCoinOnHydrate(saved.kingsCoin);
+  // Scenario S2 — the fund book + mission progress, sanitized once
+  // here when the save carries the flag on; offline days and
+  // months observe through the same engine as live play.
+  let nextScenario =
+    saved.scenarioEnabled === true
+      ? sanitizeScenarioStateOnHydrate(saved.scenario)
+      : undefined;
   let nextTreasurySilver =
     typeof saved.treasurySilver === 'number' &&
     Number.isFinite(saved.treasurySilver)
@@ -1477,6 +1492,42 @@ export function simulateOfflineProgress(
     });
     nextCitizens = dailyMatch.citizens;
     nextPrivateAds = dailyMatch.privateAds;
+
+    // Scenario S2 — the offline day observes the same nightly
+    // facts as live play (offline is survival: windows can reset
+    // while the king is away, exactly as the records say).
+    if (nextScenario) {
+      let homelessResidents = 0;
+      for (const c of nextCitizens) {
+        if (c.homeCubeId == null && !c.inCamp) homelessResidents++;
+      }
+      let business: { cubeId: number; solvent: boolean } | null = null;
+      for (const cube of nextCubes) {
+        if (
+          cube.owner === 'player' &&
+          typeof cube.privateOwnerId === 'number' &&
+          cube.themeId &&
+          cube.themeId !== 'house'
+        ) {
+          business = {
+            cubeId: cube.id,
+            solvent: cube.privateSolvency?.state !== 'illiquid' &&
+              cube.privateSolvency?.state !== 'insolvent',
+          };
+          break;
+        }
+      }
+      const obs = observeScenarioDay(nextScenario, nextKingsCoin, {
+        day: startDay + d + 1,
+        totalMonths: nextTotalMonths,
+        level: saved.level,
+        homelessResidents,
+        business,
+        kingTransferToBusinessSilver: 0,
+      });
+      nextScenario = obs.scenario;
+      nextKingsCoin = obs.coin;
+    }
   }
 
   // Clamp offline population before running monthly processor so all offices see final population
@@ -1661,6 +1712,8 @@ export function simulateOfflineProgress(
       decisionLog: nextDecisionLog,
       citizenLearningEnabled: saved.citizenLearningEnabled === true,
       movementLayerEnabled: saved.movementLayerEnabled === true,
+      scenarioEnabled: saved.scenarioEnabled === true,
+      scenario: nextScenario,
       cultureVector: nextCultureVector,
       cultureLedger: nextCultureLedger,
       mizanSnapshots: nextMizanSnapshots,
@@ -1708,6 +1761,7 @@ export function simulateOfflineProgress(
     nextArrears = mp.arrears;
     nextSalarySystem = mp.salarySystem;
     if (mp.kingsCoin) nextKingsCoin = mp.kingsCoin;
+    if (mp.scenario) nextScenario = mp.scenario;
     nextTreasurySilver = mp.treasurySilver;
     nextCitizenWealth = mp.citizenWealth;
     nextLastPayroll = mp.lastPayroll;
@@ -2007,6 +2061,8 @@ export function simulateOfflineProgress(
     decisionLog: nextDecisionLog,
     citizenLearningEnabled: saved.citizenLearningEnabled === true ? true : undefined,
     movementLayerEnabled: saved.movementLayerEnabled === true ? true : undefined,
+    scenarioEnabled: saved.scenarioEnabled === true ? true : undefined,
+    scenario: nextScenario,
     cultureVector: nextCultureVector,
     cultureLedger: nextCultureLedger,
     mizanSnapshots: nextMizanSnapshots,

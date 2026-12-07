@@ -170,6 +170,12 @@ import {
   signPlayAction,
   spendCoins,
 } from './kingsCoin';
+import { recordLevyLine } from './scenarioFund';
+import {
+  createScenarioState,
+  observeScenarioDay,
+  sanitizeScenarioStateOnHydrate,
+} from './scenarioMissions';
 import {
   acceptShareOffer,
   cancelShareOffer,
@@ -620,8 +626,15 @@ export function createFreshGameState(
   rng?: () => number,
   citizenLearningEnabled?: boolean,
   movementLayerEnabled?: boolean,
-  options?: { politicsEnabled?: boolean }
+  // Adoption reconciliation (2026-12-07): main's politics substrate
+  // and the scenario branch both claimed this sixth slot — politics
+  // as an options object, scenario as a bare boolean. The union
+  // preserves both call forms exactly; neither flag is set by any
+  // production caller (both absent = OFF).
+  options?: { politicsEnabled?: boolean } | boolean
 ): GameState {
+  const scenarioEnabled = options === true;
+  const politicsOptions = typeof options === 'object' ? options : undefined;
   const endowment =
     typeof genesisSeed === 'number' && Number.isFinite(genesisSeed)
       ? rollGenesisEndowment(genesisSeed)
@@ -801,7 +814,7 @@ export function createFreshGameState(
     taxPolicy: { ...DEFAULT_TAX_POLICY },
     // Politics substrate: present ONLY when the caller opted in —
     // absent keeps genesis (and every save of it) byte-identical.
-    ...(options?.politicsEnabled === true ? { politicsEnabled: true as const } : {}),
+    ...(politicsOptions?.politicsEnabled === true ? { politicsEnabled: true as const } : {}),
     decrees: [],
     provinces: [],
     camp: { cubeId: null, residentIds: [] },
@@ -843,6 +856,11 @@ export function createFreshGameState(
     // the creator opts in — the flag law (absent = off, never false).
     ...(citizenLearningEnabled === true ? { citizenLearningEnabled: true } : {}),
     ...(movementLayerEnabled === true ? { movementLayerEnabled: true } : {}),
+    // Scenario S2: the mission engine starts OFF (absent) unless
+    // the creator opts in — the flag law (absent = off, never false).
+    ...(scenarioEnabled === true
+      ? { scenarioEnabled: true, scenario: createScenarioState() }
+      : {}),
     mizanSnapshots: [],
     wagePressure: genesisWagePressure(),
     health: createEmptyHealthState(),
@@ -1569,6 +1587,13 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     // truly carries it on (absent stays absent — the flag law).
     citizenLearningEnabled: saved.citizenLearningEnabled === true ? true : undefined,
     movementLayerEnabled: saved.movementLayerEnabled === true ? true : undefined,
+    // Scenario S2: flag + book restore only when the save truly
+    // carries the flag on (absent stays absent — the flag law).
+    scenarioEnabled: saved.scenarioEnabled === true ? true : undefined,
+    scenario:
+      saved.scenarioEnabled === true
+        ? sanitizeScenarioStateOnHydrate(saved.scenario)
+        : undefined,
     cultureVector: hydratedCulture.vector,
     cultureLedger: hydratedCulture.ledger,
     mizanSnapshots: sanitizeMizanSnapshotsOnHydrate(saved.mizanSnapshots),
@@ -2347,6 +2372,9 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // silver purse ride the tick (daily settlement + boundaries).
       let nextSalarySystem = state.salarySystem;
       let nextKingsCoin = state.kingsCoin;
+      // Scenario S2: the fund book + mission progress ride the tick
+      // only when the flag is on (absent = the pre-S2 tick exactly).
+      let nextScenario = state.scenarioEnabled === true ? state.scenario : undefined;
       let nextTreasurySilver = state.treasurySilver ?? 0;
       let nextLastPayroll = state.lastPayroll;
       let nextInflationIndex = state.inflationIndex;
@@ -2959,6 +2987,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             decisionLog: nextDecisionLog,
             citizenLearningEnabled: state.citizenLearningEnabled,
             movementLayerEnabled: state.movementLayerEnabled,
+            scenarioEnabled: state.scenarioEnabled,
+            scenario: nextScenario,
             cultureVector: nextCultureVector,
             cultureLedger: nextCultureLedger,
             mizanSnapshots: nextMizanSnapshots,
@@ -2977,6 +3007,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           nextArrears = mp.arrears;
           nextSalarySystem = mp.salarySystem;
           if (mp.kingsCoin) nextKingsCoin = mp.kingsCoin;
+          if (mp.scenario) nextScenario = mp.scenario;
           nextTreasurySilver = mp.treasurySilver;
           nextCitizenWealth = mp.citizenWealth;
           nextLastPayroll = mp.lastPayroll;
@@ -3124,6 +3155,15 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
               nextCitizens = lev.citizens;
               nextKingsCoin = lev.coin;
               nextCitizenWealth = sumCitizenWealth(nextCitizens);
+              // Scenario S2: today's levy gets its book line.
+              if (nextScenario) {
+                nextScenario = recordLevyLine(
+                  nextScenario,
+                  nextTotalMonths,
+                  nextDay,
+                  lev.leviedSilver
+                );
+              }
             }
           }
           for (const item of dailyRes.ledgerItems) {
@@ -3135,6 +3175,48 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
               item.labelAr
             );
           }
+        }
+
+        // Scenario S2 — the nightly mission observation, from
+        // tonight's real facts: the residence count over the final
+        // citizens and the first licensed business's solvency
+        // record over the final cubes (the daily solvency pass ran
+        // earlier in this same tick). Idempotent per day inside
+        // the engine; skipped entirely when the flag is off.
+        if (nextScenario) {
+          let homelessResidents = 0;
+          for (const c of nextCitizens) {
+            if (c.homeCubeId == null && !c.inCamp) homelessResidents++;
+          }
+          let business: { cubeId: number; solvent: boolean } | null = null;
+          for (const cube of nextCubes) {
+            if (
+              cube.owner === 'player' &&
+              typeof cube.privateOwnerId === 'number' &&
+              cube.themeId &&
+              cube.themeId !== 'house'
+            ) {
+              business = {
+                cubeId: cube.id,
+                solvent: cube.privateSolvency?.state !== 'illiquid' &&
+                  cube.privateSolvency?.state !== 'insolvent',
+              };
+              break;
+            }
+          }
+          const obs = observeScenarioDay(nextScenario, nextKingsCoin, {
+            day: nextDay,
+            totalMonths: nextTotalMonths,
+            level: state.level,
+            homelessResidents,
+            business,
+            // No per-business crown-transfer record exists in the
+            // game yet, so this fact is honestly 0 in live play;
+            // the engine's guard is armed and suite-proven.
+            kingTransferToBusinessSilver: 0,
+          });
+          nextScenario = obs.scenario;
+          nextKingsCoin = obs.coin;
         }
 
         // WP3 Independent Village Loyalty Check at Day Rollover
@@ -3417,6 +3499,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         decisionLog: nextDecisionLog,
         citizenLearningEnabled: state.citizenLearningEnabled,
         movementLayerEnabled: state.movementLayerEnabled,
+        scenarioEnabled: state.scenarioEnabled,
+        scenario: nextScenario,
         cultureVector: nextCultureVector,
         cultureLedger: nextCultureLedger,
         mizanSnapshots: nextMizanSnapshots,
