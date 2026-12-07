@@ -59,10 +59,29 @@ collection is the one set at the end of the previous year, so a concession grant
 tax is already in. That has to be checked against the order the politics layer and the economy run in before it is
 called a finding.
 
+## The pin, seed 7: the difference closes
+
+The pin is the old side with the crown's take moved each year onto the concession side's own path, the move taken from
+the households in proportion to the cash they hold and given back the same way, so no coin is created or destroyed.
+Over the run it moved 371,340 in all. The treasury at year 600, three sides:
+
+| year | old side | concession side | pinned old side |
+| --- | --- | --- | --- |
+| 400 | 8,605.41 | 9,833.84 | 9,808.83 |
+| 500 | 16,513.44 | 29,391.25 | 18,301.23 |
+| 600 | 7,372.57 | 11,308.13 | 11,928.17 |
+
+With the crown's take unable to follow the old side's own base, the treasury difference does not survive: the pinned
+side ends at 11,928 against the concession side's 11,308, where the unpinned old side ends at 7,373. Nothing else in
+the account - relief, permits, the payments a raid or a demand costs - carries the separation; it is the tax
+collection.
+
+It does not close exactly. The pinned side ends about five percent above the concession side, and the run passes
+through years where it sits below (year 300: 4,328 against 4,510). The pin holds the crown's take equal but not the
+households' cash, and the households' cash is what the concession changes first, so a five percent residue is what the
+pin leaves rather than a sign of a second cause. That reading is mine and it is not measured.
+
 ## Still to run
 
-The pin arm itself is written and running: the old side, with the crown's take moved each year onto the concession
-side's own path (the move is taken from households in proportion to the cash they hold and given back the same way, so
-no coin is created). It has not reached year 600 yet on either seed, so there is no result from it here. When it does,
-the question it answers is narrow and worth having: with the crown's take unable to follow the base, does the treasury
-difference close, or does something else in the account still separate the two sides.
+Seed 4242's pin. Seed 7's is finished and reported above; 4242's had not started at the end of this run, so the same
+test on the second seed is the next thing to run, and the two seeds have to agree before this is called settled.
