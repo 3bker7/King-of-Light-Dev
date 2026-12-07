@@ -119,14 +119,14 @@ check('A8 BEFORE bottom bar at 844px: ~94px of scatter space per button', bottom
 // ---------- B. AFTER (this tree) ----------
 // Source-level: the fit classes are actually shipped.
 check('B1 chips use compact phone spacing', topBar.includes("gap-0.5 sm:gap-1 px-0.5 min-[400px]:px-1 sm:px-2"));
-check('B2 header uses compact phone padding/gaps', topBar.includes('px-1 max-[359px]:px-0.5 sm:px-3.5') && topBar.includes('gap-0.5 sm:gap-2'));
+check('B2 header padding safe-area aware, portrait two-row (defect 2 supersedes compact single row)', topBar.includes('env(safe-area-inset-left)') && topBar.includes('max-sm:portrait:flex-wrap') && topBar.includes('gap-0.5 sm:gap-2'));
 check('B3 compact number formatting for gold/population on phones', topBar.includes("notation: 'compact'") && topBar.includes('max-sm:hidden') && topBar.includes('sm:hidden'));
-check('B4 rating medal steps aside under 380px (slot + dash stay)', topBar.includes('max-[379px]:hidden'));
+check('B4 rating medal always shown (portrait row 2 has room; defect 2)', !topBar.includes('max-[379px]:hidden') && topBar.includes('<Medal'));
 check('B5 developer badge is dot-only on phones (word returns at sm+)', topBar.includes('<span className="max-sm:hidden">المطوّر</span>'));
-check('B6 FPS chip compact on phones, chevron steps aside, gauge under 360px', perf.includes('px-0.5 min-[400px]:px-1 sm:px-1.5') && perf.includes('max-sm:hidden w-3 h-3') && perf.includes('max-[359px]:hidden'));
+check('B6 FPS chip compact on phones, chevron steps aside, gauge always shown (defect 2)', perf.includes('px-0.5 min-[400px]:px-1 sm:px-1.5') && perf.includes('max-sm:hidden w-3 h-3') && !perf.includes('max-[359px]:hidden'));
 check('B7 FPS menu anchored to the chip left edge on phones', perf.includes('max-sm:left-0 max-sm:translate-x-0'));
 check('B8 speed menu anchored inside the viewport on phones', topBar.includes('max-sm:left-auto max-sm:right-0 max-sm:translate-x-0'));
-check('B9 landscape-phone cluster reuses the floating side column (media variant shipped)', topBar.includes('[@media(min-width:640px)_and_(max-width:1023px)_and_(max-height:480px)]:fixed') && topBar.includes('[@media(min-width:640px)_and_(max-width:1023px)_and_(max-height:480px)]:top-[56px]'));
+check('B9 cluster floats as side column for all 640-1023 widths (landscape + 768 portrait; defect 2)', topBar.includes('[@media(min-width:640px)_and_(max-width:1023px)]:fixed') && topBar.includes('[@media(min-width:640px)_and_(max-width:1023px)]:top-[52px]'));
 check('B10 spacer capped below xl (groups anchored, not scattered)', topBar.includes('flex-1 sm:max-w-24 xl:max-w-none'));
 check('B11 bottom bar groups centred on wide phones', dock.includes('min-[560px]:justify-center') && dock.includes('min-[560px]:gap-4'));
 
@@ -147,17 +147,33 @@ function afterPortrait(gold: number, pop: number, dev: boolean, w: number): numb
     6 * 2;
   return 8 + start + 2 + 2 + 32 + (dev ? 18 + 2 : 0);
 }
-for (const [label, g, p, dev] of [
-  ['genesis', 1500, 12, false],
-  ['growth', 1234567, 98765, false],
-  ['developer genesis', 1500, 12, true],
-  ['developer growth', 1234567, 98765, true],
-] as const) {
+// Defect 2 (2026-12-07): portrait phones are TWO rows; the single-row
+// afterPortrait model above now describes only sub-640 landscape.
+// Row 1 = vitals (roomier portrait chips) + badge dot + 40px gear.
+function afterPortraitRow1(dev: boolean): number {
+  const vitals =
+    (12 + 4 + 16 + 32) + // gold compact-max text cap
+    (12 + 4 + 16 + 32) + // population compact-max
+    (12 + 4 + 16 + 3 * DIGIT) + // satisfaction 100
+    (12 + 4 + 16 + 3 * DIGIT) + // reputation 100
+    3 * 6;
+  return 16 + vitals + 6 + (dev ? 22 + 6 : 0) + 40;
+}
+for (const [label, dev] of [['developer', true], ['normal', false]] as const) {
   for (const w of [360, 390, 430]) {
-    const t = afterPortrait(g, p, dev, w);
-    check(`B12 AFTER portrait ${label} fits ${w}px`, t <= w, `total ${t.toFixed(1)}`);
+    const t = afterPortraitRow1(dev);
+    check(`B12 AFTER portrait row1 ${label} extremes fits ${w}px`, t <= w - 16, `total ${t.toFixed(1)}`);
   }
 }
+const row2Content =
+  (24 + 6 + 16 + STOCK_LABEL + 2) + (20 + 4 + 14 + 4 + DASH + 2) +
+  (20 + 4 + 14 + 4 + 3 * DIGIT + 2);
+for (const w of [360, 390, 430]) {
+  check(`B12 AFTER portrait row2 content fits ${w}px spread justify-between`,
+    16 + row2Content <= w - 16, `content ${(16 + row2Content).toFixed(1)}`);
+}
+check('B12b AFTER sub-640 landscape single row fits 568px at extremes',
+  beforePortrait(1234567, 98765, true) <= 568);
 // Readable minimums: every element keeps icon + full-height text at
 // text-xs (12px) — no element is shrunk below its phone model width,
 // and no label is clipped (labels are single-line nowrap whose full
@@ -182,8 +198,8 @@ function afterLandscapeHeader(gold: number, pop: number, dev: boolean): number {
 for (const w of [844, 932]) {
   check(`B14 AFTER landscape ${w}px: header row fits with the cluster floated`, afterLandscapeHeader(1234567, 98765, true) <= w, `dev-growth ${afterLandscapeHeader(1234567, 98765, true).toFixed(1)}`);
 }
-const columnHeight = 56 + (40 + 32 + 24 + 24 + 24 + 4 * 6 + 16);
-check('B15 AFTER landscape side column fits the short height (390px)', columnHeight <= 390, `ends ${columnHeight}`);
+const columnHeight = 52 + (29 + 32 + 6 * 26 + 7 * 6 + 16 + 2);
+check('B15 AFTER side column (8 items max) fits the short height (360px)', columnHeight <= 360, `ends ${columnHeight}`);
 const bottomGrouped = 16 + 6 * 44 + 5 * 16;
 check('B16 AFTER bottom bar is a 360px centred group at 844px (16px gaps, not 94px scatter)', bottomGrouped === 360 && bottomGrouped <= 844);
 

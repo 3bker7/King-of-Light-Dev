@@ -10,11 +10,13 @@ export function PrayerBanner({ banner }: PrayerBannerProps) {
   const showAttendanceLine =
     banner.hasStaffedMosque && banner.selectedCount > 0;
 
+  // Portrait phones: start below the 99px header + 28px ticker
+  // (133px) instead of covering header row 2 (defect 2 fix round 1).
   return (
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed top-[82px] inset-x-0 z-30 flex justify-center px-3"
+      className="pointer-events-none fixed top-[82px] max-sm:portrait:top-[133px] inset-x-0 z-30 flex justify-center px-3"
     >
       <div className="pointer-events-none max-w-full sm:max-w-md px-3.5 py-2 rounded-xl bg-[#FBF3DF] border border-[#C9962E] text-[#2B2118] shadow-md flex items-center gap-2.5">
         {/* Inline SVG soft bell glyph (no emoji) */}

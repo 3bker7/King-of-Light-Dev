@@ -3061,7 +3061,7 @@ export default function App() {
           in-UI reason when a market path refuses the developer account
           (both modes) or a suspended kingdom. */}
       {(devMarketBlocked || ownSuspended) && worldPanelError && (
-        <div dir="rtl" style={{ position: 'fixed', top: 64, left: '50%', transform: 'translateX(-50%)', zIndex: 80, background: '#7f1d1d', color: '#fff', padding: '8px 14px', borderRadius: 10, fontWeight: 700 }}>
+        <div dir="rtl" className="fixed top-16 max-sm:portrait:top-[133px] left-1/2 -translate-x-1/2 z-[80] bg-[#7f1d1d] text-white px-[14px] py-2 rounded-[10px] font-bold">
           {worldPanelError}
           <button onClick={() => setWorldPanelError(null)} style={{ marginInlineStart: 10 }}>✕</button>
         </div>
@@ -3072,7 +3072,7 @@ export default function App() {
         </div>
       )}
       {pinnedBroadcast && (
-        <div dir="rtl" style={{ position: 'fixed', top: 110, left: '50%', transform: 'translateX(-50%)', zIndex: 70, background: '#14524A', color: '#fff', padding: '8px 14px', borderRadius: 10, maxWidth: '90vw' }}>
+        <div dir="rtl" className="fixed top-[110px] max-sm:portrait:top-[179px] left-1/2 -translate-x-1/2 z-[70] bg-[#14524A] text-white px-[14px] py-2 rounded-[10px] max-w-[90vw]">
           📌 {pinnedBroadcast.title} — {pinnedBroadcast.body}
         </div>
       )}
