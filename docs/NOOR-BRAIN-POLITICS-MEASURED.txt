@@ -1757,3 +1757,30 @@ The consequence for the design, stated plainly: on the new rule the towns' polit
 young, and it stops because the crown is too rich to need the towns, not because the towns have no grievance. The fix is
 the same one the revenue finding asks for - a cost of governing that grows with the kingdom, so a crown has to ask
 sometimes - and it is not a new rule to force late crises. Nothing has been changed to make a crisis appear.
+
+CORRECTIONS AFTER THE THOUSAND-YEAR SWEEP (2026-12-07)
+
+Two things in this document read as stronger than the runs support. Both are corrected here, with the
+evidence, and both are written up in full in NOOR-BRAIN-POLITICS-SWEEP-1000.md.
+
+1. "Halving the tax does nothing in the year it is promised" is exact, and "does nothing" is not.
+The answer leaves the elite's loyalty and the crown's standing exactly as they were in the year it is
+given, and that is what the sentence above measures. It does act: it halves the kingdom's base rate,
+and the rate the kingdom actually charges - the base times the ruler's own take, which he sets at the
+start of the following year - halves with it and stays halved. Measured in the thousand-year sweep,
+seed 7, year 474: the charge is 0.099 in the crisis year and 0.049 in the year after, and still 0.049
+ten years on; the same at seed 17 year 675, seed 4242 year 462 and every other crisis the sweep ran.
+So the answer is a year late, not a no-op. The sweep's own log line printed the rate in the crisis
+year, before and after, and reading that as "the answer changed nothing" was a mistake in the log,
+since corrected.
+
+2. A tax that is capped by cash is a property of the kingdom's own tax rule, not of this layer.
+The kingdom takes the smaller of the rate's share of taxable income and the cash the household
+actually holds. While households are poor the rate is not the number that binds, so any change to a
+rate - this layer's halving or a standing concession - shows nothing at all. Measured on the
+thousand-year sweep, seed 4242: at year 200 the two sides charged 0.099 and 0.049 and collected the
+same tax to a tenth of a gold, 267.1 both, with the same people to the man and the same land share;
+at year 400 they charged 0.084 and 0.042 and again collected the same, 2,872.7 both. Halving the rate
+changed nothing for four centuries, and the two histories only part company once the kingdom is rich
+enough for the rate to start binding. Any reading of a rate change in this document that assumes an
+immediate effect is wrong for the first several centuries of a kingdom's life.
