@@ -1,0 +1,150 @@
+PRE-LAUNCH AUDIT — RAW MEASUREMENTS — 2026-12-07
+Read-only audit of King-of-Light-Dev @ 2cab32c. Nothing in the mirror was edited.
+
+Machine: sandbox, node v22.23.5, npm, vite 8.4.1, Google Chrome (headless, SwiftShader).
+Setup used for every number below, on a scratch copy of the mirror outside the repo tree:
+    npm install --legacy-peer-deps      (plain npm install FAILS — see 2)
+    npx vite build
+    npx tsx <file>
+
+------------------------------------------------------------------
+1. THE GAME RENDERS AND PLAYS (the earlier "blank page" is not reproducible)
+------------------------------------------------------------------
+Build:
+    vite v8.4.1 building client environment for production...
+    ✓ 1841 modules transformed.
+    dist/index.html                        1.29 kB │ gzip:   0.63 kB
+    dist/assets/index-DOgGnt9-.css        75.14 kB │ gzip:  15.01 kB
+    dist/assets/index.esm-CkzsajQC.js      0.72 kB │ gzip:   0.41 kB
+    dist/assets/index.esm-D_pJi8p8.js     32.94 kB │ gzip:  10.84 kB
+    dist/assets/index.esm-vmdjLP6H.js    128.17 kB │ gzip:  36.52 kB
+    dist/assets/index.esm-VH9Ppg5q.js    583.75 kB │ gzip: 173.56 kB
+    dist/assets/index-Bd0glNlv.js      2,335.69 kB │ gzip: 632.92 kB
+    ✓ built in 2.02s
+
+Play (five sessions, desktop 1280x800 and phone 390x844, dist served over http, driven over CDP):
+  - entry screen paints: title, three sign-in paths, guest path. No page errors.
+  - "اللعب كضيف" enters a fresh kingdom: 3D world, palace, houses, shop, citizens, gold coins on plots.
+  - top bar at genesis (three sessions): 1432/1587/1371 gold, 7-9 population, satisfaction 85,
+    reputation 43-58.
+  - build rail: palace, food & farming, construction & industry, welfare & society open;
+    mines ("تُفتح في المستوى 2") and trade ("تُفتح في المستوى 2") locked.
+  - build dock, food & farming, as shown to the player:
+        مزرعة قمح     1 مكعب · 2 عمال  30
+        مزرعة خضروات  1 مكعب · 2 عمال  30
+        بحر صيد       1 مكعب · 2 عمال  40
+        بئر ماء       نصف مكعب · بدون عمال 20
+  - selecting a farm shows «انقر على أرضك لوضع: مزرعة قمح» and an «إلغاء البناء» cancel.
+  - warehouse panel: real per-resource counts (vegetables 93, water 41, everything else 0).
+  - advisor panel: «الشهر 0 · يوم 1 · الخزنة 1587 ذهب» + a real arrival-camp report naming
+    مريم الحلاق، ناصر الحلاق، زينب النقاش.
+  - clock rate measured against the design (REAL_SECONDS_PER_GAME_HOUR = 150 => 0.4 game-min/real-sec):
+        0.37, 0.50, 0.37, 0.37 game-min/real-sec over 8s windows, desktop and phone.
+  - page errors across all sessions: none.
+  - failed requests across all sessions: /favicon.ico 404 only.
+
+Frame rate: 1-4 fps under headless SwiftShader. Not evidence about a phone GPU; recorded so it is not
+mistaken for a performance measurement.
+
+------------------------------------------------------------------
+2. npm install FAILS ON A CLEAN CLONE
+------------------------------------------------------------------
+    npm error Conflicting peer dependency: esbuild@0.28.2
+    npm error   peerOptional esbuild@"^0.27.0 || ^0.28.0" from vite@8.4.1
+    npm error     vite@"^8.3.0" from the root project
+    npm error     node_modules/vite
+    npm error   devDependencies: esbuild ^0.25.0
+    npm error Fix the upstream dependency conflict, or retry with --force or --legacy-peer-deps
+Only `npm install --legacy-peer-deps` completes (306 packages, 22s).
+
+------------------------------------------------------------------
+3. THE TYPE GATE IS NOT USABLE
+------------------------------------------------------------------
+    npx tsc --noEmit   => 1,842 errors
+      of which src/ : 1
+        src/ai/noor-brain/Dialogue.ts(242,77): error TS2554: Expected 5 arguments, but got 6.
+      of which tests/ : 1,841, almost all "Cannot find module '../repo/src/...'"
+      of which tmp/ + sandbox-tests/ : the remainder
+Morals.ts:263  export function taboo(w, act, topic, listenerStanding, ownStanding)
+Dialogue.ts:242  taboo(m.moral, act, topic, ctx.listenerStanding, m.standing, listenerId === KING)
+=> the sixth argument (is the listener the king) is silently dropped.
+
+------------------------------------------------------------------
+4. THE LEVEL-1 GATE CONTRADICTS THE GUIDANCE
+------------------------------------------------------------------
+Guidance the player is given:
+  strings.ts:615  «بدأت مملكتك بمخزون طعام يكفي نحو N أيام — مهمتك الأولى: ابنِ مصدر طعام (مزرعة أو بحر) قبل أن ينفد.»
+  strings.ts:650  «... مهمتاك الأوليان: ابنِ مصدر طعام (مزرعة أو بحر) وبئراً للماء قبل أن ينفدا.»
+  advisor.ts:981-982, 1697-1698  «ابنِ مزرعة أو بحراً»
+Gate in code:
+  gameState.ts:1708-1713
+      const LEVEL_1_PREREQS = {
+        build_sea: [],
+        build_farm: [],
+        hold_30_food: ['build_sea', 'build_farm'],
+        reach_60_satisfaction: ['hold_30_food'],
+      };
+
+Run (audit/sim-objectives.ts, the game's own monthly turn, genesis seed 4242 pinned):
+
+  farm + well only  (the guidance's "or")
+    m1 level=1 food=252 sat=85 | build_farm:DONE build_sea:open hold_30_food:open reach_60_satisfaction:open
+    m2 level=1 food=171 sat=85 | build_farm:DONE build_sea:open hold_30_food:open reach_60_satisfaction:open
+    m3 level=1 food=129 sat=85 | build_farm:DONE build_sea:open hold_30_food:open reach_60_satisfaction:open
+    m4 level=1 food=105 sat=85 | build_farm:DONE build_sea:open hold_30_food:open reach_60_satisfaction:open
+    m5 level=1 food= 99 sat=85 | build_farm:DONE build_sea:open hold_30_food:open reach_60_satisfaction:open
+    m6 level=1 food= 99 sat=85 | build_farm:DONE build_sea:open hold_30_food:open reach_60_satisfaction:open
+
+  sea + well only
+    m1..m6 level=1, food 367 -> 99, sat 85 | build_sea:DONE build_farm:open hold_30_food:open
+
+  six months, satisfaction never below 85, nobody starved, level 1 still unfinished.
+
+Panel contradiction (screenshot: AUDIT-PRELAUNCH-2026-12-07-objectives.png):
+  chip: «الأهداف 0/4»
+  rows: «ابنِ بحراً +20» open, «ابنِ مزرعة +20» open, «اجمع 150 وحدة طعام 93/150 +30» open,
+        «ارفع الرضا إلى 60 — 60 / 60 +50» open, with satisfaction reading 85 in the top bar.
+  cause: Objectives.tsx:62 clamps with Math.min(state.satisfaction, 60) while completion is gated in gameState.ts.
+
+------------------------------------------------------------------
+5. MONEY IS CONSERVED (positive result)
+------------------------------------------------------------------
+audit/sim-idle.ts, the game's own save + offline path, one month per step (30 game hours), read every
+month on totalWorldGold and totalWorldSilver:
+
+  seed 4242, idle (no build):
+    m1  pop=5  sat=20 lvl=1 gold=7835 dG=0 dS=0 food=0 debt=0
+    m3  pop=5  sat=20 lvl=1 gold=7835 dG=0 dS=0 food=0 debt=7
+    m12 pop=5  sat=20 lvl=1 gold=7835 dG=0 dS=0 food=0 debt=13
+    m24 pop=5  sat=20 lvl=1 gold=7835 dG=0 dS=0 food=0 debt=13
+
+  seed 4242, sea + farm + well from genesis:
+    m1  pop=14 sat=87 lvl=2 gold=7835 dG=0    dS=0 food=2252 homeless=0  debt=0
+    m3  pop=26 sat=87 lvl=2 gold=7774 dG=-61  dS=0 food=1705 homeless=6  debt=11
+    m6  pop=30 sat=87 lvl=2 gold=7714 dG=-121 dS=0 food=1098 homeless=10 debt=22
+    m12 pop=31 sat=87 lvl=2 gold=7645 dG=-190 dS=0 food=1068 homeless=7  debt=22
+    m24 pop=31 sat=87 lvl=2 gold=7624 dG=-211 dS=0 food=1068 homeless=4  debt=22
+
+  dS = 0 on every month on both paths: value conserved exactly. The gold drift is the documented
+  phantom (gold counters down, the same value in silver purses), not a leak — the silver meter is 0.
+  The idle kingdom freezes at satisfaction 20 / population 5 / food 0 for 24 months. Recorded as
+  behaviour, not reported as a fault: the player who builds nothing gets a starving kingdom, and the
+  simulation is honest about it.
+
+------------------------------------------------------------------
+6. THE PROJECT'S OWN SUITES, SAMPLED
+------------------------------------------------------------------
+40 suites run in one batch with tsx (12-way parallel, 60s cap):
+  32 pass
+  2 fail, both on the harness rather than the game:
+     tests/business-signals-test.ts:770  ReferenceError: __dirname is not defined in ES module scope
+     tests/flax-test.ts:146              TypeError: The "path" argument must be of type string. Received undefined
+  6 timed out under parallel load only; clock-test was re-run alone and passes.
+The suites are written for bun (their headers say `bun tests/x.ts`); bun is not in package.json.
+
+------------------------------------------------------------------
+7. WHAT WAS NOT MEASURED
+------------------------------------------------------------------
+Level 2 and beyond (blocked by 4), the online world (Firebase/embassies/market), real-device frame
+rate, noor-brain dialogue quality, six-seed balance batteries, and any live save from the owner's
+device.
