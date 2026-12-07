@@ -55,6 +55,8 @@ import {
   type AnchorPoint,
   type BuildingAnchors,
   getBuildingAnchors,
+  getBuildingFootprintRect,
+  isPointInRect,
   isPointInsideAnyBuildingFootprint,
   isPointOverWater,
   WALKABLE_FIELD_THEMES,
@@ -296,13 +298,16 @@ const CAMP_AGENT_ID_OFFSET = 100000;
 // spots around the campfire & tent entrances, strictly inside the
 // land cube. Shared by sync (spawn/placement) and update (routines)
 // so a strolling resident always comes home to his own spot.
+// Crowding fix (2026-12-07): pairwise spot distance >= 1.35 — the
+// rendered adult robe is ~0.99 wide (dress cone 1.47, straw hat 1.25),
+// so the old ~1.14 spacing read as bodies touching around the fire.
 const CAMP_SPOT_OFFSETS: ReadonlyArray<{ dx: number; dz: number }> = [
-  { dx: -1.45, dz: 0.45 },
-  { dx: 1.45, dz: 0.55 },
-  { dx: -1.1, dz: 2.25 },
-  { dx: 1.15, dz: 2.25 },
-  { dx: -2.4, dz: -0.2 },
-  { dx: 2.4, dz: -0.1 },
+  { dx: -1.55, dz: 0.55 },
+  { dx: 1.55, dz: 0.65 },
+  { dx: -1.2, dz: 2.45 },
+  { dx: 1.25, dz: 2.45 },
+  { dx: -2.75, dz: -0.35 },
+  { dx: 2.75, dz: -0.25 },
 ];
 
 // Mega-audit Tier 1 (V7): reserved agent id for the advisor's figure —
@@ -343,6 +348,12 @@ interface CampAgent {
   enterStartX: number;
   enterStartZ: number;
   speed: number;
+  // Crowding fix: visual-only separation offset, as LivingAgent.sepX/Z.
+  sepX: number;
+  sepZ: number;
+  // Crowding fix: claimed stroll dwell point (honoured while walking
+  // there, like town dwell claims honoured while indoors).
+  claimPoint: AnchorPoint | null;
 }
 
 const ROLE_LABELS_AR: Record<CitizenRoleId, string> = {
@@ -1709,12 +1720,52 @@ export class PeopleAgentsManager {
    * clipping through a wall or a neighbour. The offset eases in/out
    * (dt*7 smoothing), so nobody teleports or jitters.
    */
+  /**
+   * Crowding fix: footprint test against only the 3x3 cells around
+   * the point (phone-cheap; the full-map scan per separation
+   * candidate would cost more than the separation itself).
+   */
+  private pointInFootprintNear(x: number, z: number): boolean {
+    const cell = worldToCell(x, z);
+    if (!cell) return false;
+    for (let r = cell.row - 1; r <= cell.row + 1; r++) {
+      for (let c = cell.col - 1; c <= cell.col + 1; c++) {
+        if (r < 0 || r >= 12 || c < 0 || c >= 12) continue;
+        const cube = this.lastCubes[r * 12 + c];
+        if (!cube || cube.owner !== 'player') continue;
+        const center = cellToWorldCenter(cube.row, cube.col);
+        const themes: Array<[0 | 1, ThemeId | null]> = [
+          [0, cube.themeId],
+          [1, cube.secondThemeId],
+        ];
+        for (const [slot, themeId] of themes) {
+          if (!themeId || themeId === 'sea') continue;
+          if (WALKABLE_FIELD_THEMES.has(themeId)) continue;
+          const rect = getBuildingFootprintRect(
+            themeId,
+            THEMES[themeId].footprint,
+            slot,
+            center
+          );
+          if (isPointInRect(x, z, rect, -0.02)) return true;
+        }
+      }
+    }
+    return false;
+  }
+
   private applySeparation(dt: number): void {
     if (!this.streetGrid) return;
-    const R = 1.05;
+    // Crowding fix: personal radius must cover the RENDERED body
+    // (robe diameter ~0.99, dress 1.47, hat 1.25 at ADULT_MESH_SCALE
+    // 1.6) — at R=1.05 bodies that never "overlapped" (d<0.7) still
+    // stood visually glued (measured contact d<1.0: ~2,600-3,000
+    // pair-seconds/day in a 44-citizen kingdom).
+    const R = 1.3;
     const CELL = 3;
     interface Body {
       a: LivingAgent | null;
+      camp: CampAgent | null;
       ox: number;
       oz: number;
       fx: number;
@@ -1738,6 +1789,7 @@ export class PeopleAgentsManager {
       }
       bodies.push({
         a,
+        camp: null,
         ox: 0,
         oz: 0,
         fx: Math.sin(a.group.rotation.y),
@@ -1746,11 +1798,23 @@ export class PeopleAgentsManager {
       });
     }
     for (const c of this.campAgents.values()) {
-      bodies.push({ a: null, ox: c.x, oz: c.z, fx: 0, fz: 0, moving: false });
+      // Crowding fix: camp residents are bodies too — they earn a
+      // visual separation offset like town citizens instead of being
+      // immovable obstacles camp-mates stack onto.
+      bodies.push({
+        a: null,
+        camp: c,
+        ox: c.x + c.sepX,
+        oz: c.z + c.sepZ,
+        fx: Math.sin(c.group.rotation.y),
+        fz: Math.cos(c.group.rotation.y),
+        moving: c.mode === 'STROLLING' || c.mode === 'WALKING_TO_HOUSE',
+      });
     }
     if (this.advisorAgent) {
       bodies.push({
         a: null,
+        camp: null,
         ox: this.advisorAgent.x,
         oz: this.advisorAgent.z,
         fx: 0,
@@ -1768,8 +1832,8 @@ export class PeopleAgentsManager {
       const buckets = new Map<string, number[]>();
       for (let idx = 0; idx < bodies.length; idx++) {
         const b = bodies[idx];
-        const bx = b.a ? b.a.x + b.a.sepX : b.ox;
-        const bz = b.a ? b.a.z + b.a.sepZ : b.oz;
+        const bx = b.a ? b.a.x + b.a.sepX : b.camp ? b.camp.x + b.camp.sepX : b.ox;
+        const bz = b.a ? b.a.z + b.a.sepZ : b.camp ? b.camp.z + b.camp.sepZ : b.oz;
         const key = `${Math.floor(bx / CELL)},${Math.floor(bz / CELL)}`;
         const arr = buckets.get(key);
         if (arr) arr.push(idx);
@@ -1777,10 +1841,15 @@ export class PeopleAgentsManager {
       }
       for (let i = 0; i < bodies.length; i++) {
         const me = bodies[i];
-        if (!me.a) continue;
+        if (!me.a && !me.camp) continue;
         const a = me.a;
-        const mx = a.x + a.sepX;
-        const mz = a.z + a.sepZ;
+        const myId = a ? a.id : me.camp!.agentId;
+        const mySepX = a ? a.sepX : me.camp!.sepX;
+        const mySepZ = a ? a.sepZ : me.camp!.sepZ;
+        const myX = a ? a.x : me.camp!.x;
+        const myZ = a ? a.z : me.camp!.z;
+        const mx = myX + mySepX;
+        const mz = myZ + mySepZ;
         let px = 0;
         let pz = 0;
         let blocked = false;
@@ -1795,8 +1864,16 @@ export class PeopleAgentsManager {
             for (const j of arr) {
               if (j === i) continue;
               const o = bodies[j];
-              const ox = o.a ? o.a.x + o.a.sepX : o.ox;
-              const oz = o.a ? o.a.z + o.a.sepZ : o.oz;
+              const ox = o.a
+                ? o.a.x + o.a.sepX
+                : o.camp
+                  ? o.camp.x + o.camp.sepX
+                  : o.ox;
+              const oz = o.a
+                ? o.a.z + o.a.sepZ
+                : o.camp
+                  ? o.camp.z + o.camp.sepZ
+                  : o.oz;
               const dx = mx - ox;
               const dz = mz - oz;
               const d2 = dx * dx + dz * dz;
@@ -1814,7 +1891,7 @@ export class PeopleAgentsManager {
                 // a deterministic per-pair direction so the stack
                 // opens.
                 const ang =
-                  deterministicUnit(a.id * 131 + (o.a ? o.a.id : 977)) *
+                  deterministicUnit(myId * 131 + (o.a ? o.a.id : o.camp ? o.camp.agentId : 977)) *
                   Math.PI *
                   2;
                 nx = Math.cos(ang);
@@ -1832,7 +1909,7 @@ export class PeopleAgentsManager {
                 // OWN deterministic compass point, so a stack fans
                 // into distinct slots instead.
                 const personalAng =
-                  deterministicUnit(a.id * 197 + 31) * Math.PI * 2;
+                  deterministicUnit(myId * 197 + 31) * Math.PI * 2;
                 px += Math.cos(personalAng) * (0.35 - d) * 1.4;
                 pz += Math.sin(personalAng) * (0.35 - d) * 1.4;
               }
@@ -1847,7 +1924,7 @@ export class PeopleAgentsManager {
             }
           }
         }
-        if (iter === 0) {
+        if (iter === 0 && a) {
           a.yieldFactor = blocked
             ? Math.max(0.25, a.yieldFactor - dt * 4)
             : Math.min(1, a.yieldFactor + dt * 1.5);
@@ -1872,7 +1949,7 @@ export class PeopleAgentsManager {
           // crowd fans AROUND the point, each man to his own side.
           const pushLen = Math.hypot(px, pz);
           const personalAng =
-            deterministicUnit(a.id * 197 + 31) * Math.PI * 2;
+            deterministicUnit(myId * 197 + 31) * Math.PI * 2;
           const ux = px / pushLen + Math.cos(personalAng) * 0.9;
           const uz = pz / pushLen + Math.sin(personalAng) * 0.9;
           const ul = Math.hypot(ux, uz) || 1;
@@ -1895,8 +1972,8 @@ export class PeopleAgentsManager {
           }
         }
         if (Math.hypot(tx, tz) < 1e-3) {
-          tx = a.sepX;
-          tz = a.sepZ;
+          tx = mySepX;
+          tz = mySepZ;
         }
         const tl = Math.hypot(tx, tz);
         // A crowd earns a wider fan: with 4+ neighbours inside the
@@ -1921,10 +1998,10 @@ export class PeopleAgentsManager {
           [tx * 0.55, tz * 0.55],
           [-tz, tx],
           [tz, -tx],
-          [a.sepX, a.sepZ],
+          [mySepX, mySepZ],
         ];
-        let chosenX = a.sepX;
-        let chosenZ = a.sepZ;
+        let chosenX = mySepX;
+        let chosenZ = mySepZ;
         // Corridor rule (owner, 2026-12-05): separation may never
         // push a body INTO a corridor pinch — a fan-out that parks
         // citizens inside a sub-two-abreast slit is the door jam
@@ -1932,23 +2009,43 @@ export class PeopleAgentsManager {
         // still move (escaping is always lawful).
         const currentIsPinch = isCorridorPinchPoint(
           this.streetGrid,
-          a.x + a.sepX,
-          a.z + a.sepZ
+          myX + mySepX,
+          myZ + mySepZ
+        );
+        const currentInFootprint = this.pointInFootprintNear(
+          myX + mySepX,
+          myZ + mySepZ
         );
         for (const [cx, cz] of candidates) {
           if (
             !currentIsPinch &&
-            isCorridorPinchPoint(this.streetGrid, a.x + cx, a.z + cz)
+            isCorridorPinchPoint(this.streetGrid, myX + cx, myZ + cz)
           ) {
             continue;
           }
+          // Crowding fix: endpoint law — separation may not push a
+          // body into a footprint or over water (segment sampling
+          // never checked the endpoint). Escaping stays lawful.
+          if (
+            !currentInFootprint &&
+            this.pointInFootprintNear(myX + cx, myZ + cz)
+          ) {
+            continue;
+          }
+          let overWater = false;
+          for (const sc of this.seaCoords) {
+            const ddx = Math.max(Math.abs(myX + cx - sc.x) - 5, 0);
+            const ddz = Math.max(Math.abs(myZ + cz - sc.z) - 5, 0);
+            if (Math.hypot(ddx, ddz) < 1.9) { overWater = true; break; }
+          }
+          if (overWater) continue;
           if (
             isSegmentClear(
               this.streetGrid,
-              a.x + a.sepX,
-              a.z + a.sepZ,
-              a.x + cx,
-              a.z + cz,
+              myX + mySepX,
+              myZ + mySepZ,
+              myX + cx,
+              myZ + cz,
               // A doorstep stands within the default 0.55 margin of
               // its own building — with that margin every step away
               // from a shared doorstep would be refused and the
@@ -1963,10 +2060,17 @@ export class PeopleAgentsManager {
             break;
           }
         }
-        a.sepX += (chosenX - a.sepX) * k;
-        a.sepZ += (chosenZ - a.sepZ) * k;
-        a.group.position.x = a.x + a.sepX;
-        a.group.position.z = a.z + a.sepZ;
+        if (a) {
+          a.sepX += (chosenX - a.sepX) * k;
+          a.sepZ += (chosenZ - a.sepZ) * k;
+          a.group.position.x = a.x + a.sepX;
+          a.group.position.z = a.z + a.sepZ;
+        } else if (me.camp) {
+          me.camp.sepX += (chosenX - me.camp.sepX) * k;
+          me.camp.sepZ += (chosenZ - me.camp.sepZ) * k;
+          me.camp.group.position.x = me.camp.x + me.camp.sepX;
+          me.camp.group.position.z = me.camp.z + me.camp.sepZ;
+        }
       }
     }
   }
@@ -2111,7 +2215,7 @@ export class PeopleAgentsManager {
           `street:${Math.round(dest.point.x)},${Math.round(dest.point.z)}`,
           -1,
           1.6,
-          1.05
+          1.25
         ),
         null,
         null
@@ -2194,7 +2298,7 @@ export class PeopleAgentsManager {
     key: string,
     cubeId: number,
     radius: number,
-    minSeparation = 0.85
+    minSeparation = 1.15
   ): AnchorPoint {
     const cached = agent.dwellPoints.get(key);
     if (cached) return cached;
@@ -2210,18 +2314,28 @@ export class PeopleAgentsManager {
       // owner's motionless knot between two houses). The search now
       // widens ring by ring; the first ring is tried exactly as
       // before, so every citizen who used to win a slot keeps it.
-      const radii = [radius, radius + 0.65, radius + 1.3, radius + 2.05, radius + 2.9];
+      // Crowding fix: wider/finer search + endpoint footprint law
+      // (isSegmentClear samples the segment interior only, so a
+      // candidate could land inside a wall; measured AT_HOME bodies
+      // inside footprints). Spacing degrades by distance, never by
+      // stacking or clipping.
+      const radii = [radius, radius + 0.65, radius + 1.3, radius + 2.05, radius + 2.9, radius + 3.8, radius + 4.8];
       let bestEffort: AnchorPoint | null = null;
       let bestEffortClearance = -1;
       let found = false;
       for (const r of radii) {
         if (found) break;
-        for (let k = 0; k < 12; k++) {
-          const ang = baseAngle + (k * Math.PI) / 6;
+        for (let k = 0; k < 16; k++) {
+          const ang = baseAngle + (k * Math.PI) / 8;
           const cx = anchor.x + Math.cos(ang) * r;
           const cz = anchor.z + Math.sin(ang) * r;
           if (isPointOverWater(cx, cz, this.seaCoords)) continue;
           if (isCorridorPinchPoint(this.streetGrid, cx, cz)) continue;
+          if (
+            this.pointInFootprintNear(cx, cz)
+          ) {
+            continue;
+          }
           if (
             !isSegmentClear(this.streetGrid, anchor.x, anchor.z, cx, cz, cubeId)
           ) {
@@ -2276,12 +2390,17 @@ export class PeopleAgentsManager {
       // face-target fallback still engages when even that fails
       // (chosen stays the anchor only in that case).
       if (chosen === anchor) {
-        for (let k = 0; k < 12; k++) {
-          const ang = baseAngle + (k * Math.PI) / 6;
+        for (let k = 0; k < 16; k++) {
+          const ang = baseAngle + (k * Math.PI) / 8;
           const cx = anchor.x + Math.cos(ang) * radius * 1.8;
           const cz = anchor.z + Math.sin(ang) * radius * 1.8;
           if (isPointOverWater(cx, cz, this.seaCoords)) continue;
           if (isCorridorPinchPoint(this.streetGrid, cx, cz)) continue;
+          if (
+            this.pointInFootprintNear(cx, cz)
+          ) {
+            continue;
+          }
           if (
             !isSegmentClear(this.streetGrid, anchor.x, anchor.z, cx, cz, cubeId)
           ) {
@@ -2323,10 +2442,20 @@ export class PeopleAgentsManager {
       : this.agents;
     for (const other of roster) {
       if (other === agent) continue;
-      const od = other.dwellPoints.get(key);
-      if (od) {
+      // Crowding fix: claims are honoured across ALL anchors, not
+      // just this key — a home dwell point and an exit/patrol point
+      // beside the same door are the same physical ground, and
+      // key-scoped claims let two citizens book it twice.
+      void key;
+      for (const od of other.dwellPoints.values()) {
         const d = Math.hypot(od.x - cx, od.z - cz);
         if (d < nearest) nearest = d;
+      }
+      if (other.workSpot) {
+        for (const ws of other.workSpot.workSpots) {
+          const d = Math.hypot(ws.x - cx, ws.z - cz);
+          if (d < nearest) nearest = d;
+        }
       }
       if (other.group.visible && !other.insideBuilding) {
         const otherWalking = other.waypointIdx < other.waypoints.length;
@@ -2335,6 +2464,21 @@ export class PeopleAgentsManager {
           if (d < nearest) nearest = d;
         }
       }
+    }
+    // Crowding fix: camp residents and the advisor are standing
+    // bodies a dwell point must not be booked on top of.
+    for (const c of this.campAgents.values()) {
+      if (c.claimPoint) {
+        const d = Math.hypot(c.claimPoint.x - cx, c.claimPoint.z - cz);
+        if (d < nearest) nearest = d;
+      }
+      if (c.mode === 'STROLLING' || c.mode === 'WALKING_TO_HOUSE') continue;
+      const d = Math.hypot(c.x - cx, c.z - cz);
+      if (d < nearest) nearest = d;
+    }
+    if (this.advisorAgent) {
+      const d = Math.hypot(this.advisorAgent.x - cx, this.advisorAgent.z - cz);
+      if (d < nearest) nearest = d;
     }
     return nearest;
   }
@@ -2372,6 +2516,22 @@ export class PeopleAgentsManager {
     );
   }
 
+  /**
+   * Crowding fix: a citizen's own point beside ANY shared anchor
+   * (patrol post, garden door, building exit) — the remaining
+   * shared-anchor standing destinations the bunching fix did not
+   * cover, where guards/children/exiting crowds stacked on one point.
+   */
+  private personalPointAround(
+    agent: LivingAgent,
+    anchor: AnchorPoint,
+    key: string,
+    cubeId: number,
+    radius = 1.3
+  ): AnchorPoint {
+    return this.dwellPointAround(agent, anchor, key, cubeId, radius, 1.15);
+  }
+
   /** A citizen's own standing point at a leisure venue's doorstep. */
   private venueDwellPoint(
     agent: LivingAgent,
@@ -2390,14 +2550,24 @@ export class PeopleAgentsManager {
       key,
       spot.cubeId,
       1.15,
-      1.05
+      1.25
+    );
+    const doorstepClearance = this.dwellNearestOccupantDistance(
+      agent,
+      key,
+      doorstepPoint.x,
+      doorstepPoint.z
     );
     if (
       Math.hypot(doorstepPoint.x - spot.doorstep.x, doorstepPoint.z - spot.doorstep.z) >
-      0.01
+        0.01 &&
+      doorstepClearance >= 0.85
     ) {
       return doorstepPoint;
     }
+    // Crowding fix: a best-effort doorstep point with no personal
+    // space is not accepted while the venue plot itself has room —
+    // that fallback stacked whole leisure crowds on one point.
     // The doorstep ring had no lawful free slot for him (a small
     // plot on the kingdom's edge: the building's own body on one
     // side, unowned land on the other — measured at the half-
@@ -2407,13 +2577,17 @@ export class PeopleAgentsManager {
     // he stands, so the no-disappear law is never traded away.
     if (this.streetGrid) {
       const baseAngle = deterministicUnit(agent.id * 197 + 31) * Math.PI * 2;
-      for (let k = 0; k < 12; k++) {
-        const ang = baseAngle + (k * Math.PI) / 6;
-        const cx = spot.faceTarget.x + Math.cos(ang) * 2.3;
-        const cz = spot.faceTarget.z + Math.sin(ang) * 2.3;
+      let bestFace: AnchorPoint | null = null;
+      let bestFaceClearance = doorstepClearance;
+      for (const ringR of [2.3, 3.2, 4.1]) {
+      for (let k = 0; k < 16; k++) {
+        const ang = baseAngle + (k * Math.PI) / 8;
+        const cx = spot.faceTarget.x + Math.cos(ang) * ringR;
+        const cz = spot.faceTarget.z + Math.sin(ang) * ringR;
         if (isPointOverWater(cx, cz, this.seaCoords)) continue;
         if (isCorridorPinchPoint(this.streetGrid, cx, cz)) continue;
-        if (this.dwellSlotClaimed(agent, key, cx, cz, 1.05)) continue;
+        const clearance = this.dwellNearestOccupantDistance(agent, key, cx, cz);
+        if (clearance <= bestFaceClearance) continue;
         const probe = computeStreetPath(
           this.streetGrid,
           agent.x,
@@ -2427,12 +2601,52 @@ export class PeopleAgentsManager {
           }
         );
         if (!probe.reachable) continue;
-        const chosen = { x: cx, z: cz };
-        agent.dwellPoints.set(key, chosen);
-        return chosen;
+        if (clearance >= 1.25) {
+          const chosen = { x: cx, z: cz };
+          agent.dwellPoints.set(key, chosen);
+          return chosen;
+        }
+        bestFace = { x: cx, z: cz };
+        bestFaceClearance = clearance;
+      }
+      }
+      if (bestFace) {
+        agent.dwellPoints.set(key, bestFace);
+        return bestFace;
       }
     }
     return doorstepPoint;
+  }
+
+  /**
+   * Crowding fix: a work spot is a claim — two workers whose ids
+   * share parity used to be assigned the identical spot all shift
+   * (measured: one pair overlapped 1,022s). Pick a spot no
+   * coworker at the same workplace claims or stands on.
+   */
+  private chooseWorkSpotIdx(agent: LivingAgent): number {
+    const spots = agent.workSpot?.workSpots ?? [];
+    if (spots.length === 0) return 0;
+    const start = agent.id % spots.length;
+    for (let k = 0; k < spots.length; k++) {
+      const idx = (start + k) % spots.length;
+      const pt = spots[idx];
+      let free = true;
+      for (const other of this.agents) {
+        if (other === agent || !other.workSpot || !agent.workSpot) continue;
+        if (
+          other.workSpot.cubeId !== agent.workSpot.cubeId ||
+          other.workSpot.themeId !== agent.workSpot.themeId
+        ) continue;
+        if (other.workSpotIdx === idx) { free = false; break; }
+        if (
+          other.group.visible &&
+          Math.hypot(other.x - pt.x, other.z - pt.z) < 1.0
+        ) { free = false; break; }
+      }
+      if (free) return idx;
+    }
+    return start;
   }
 
   private routeAgentTo(
@@ -2601,12 +2815,29 @@ export class PeopleAgentsManager {
       // the shared doorstep anchor his whole household exits through
       // — otherwise a family leaving home one after another re-forms
       // the knot on the anchor before anyone walks away.
+      // Crowding fix (2026-12-07): EVERY exit is personal — mosque,
+      // workplace and venue crowds all emerged on the one shared
+      // doorstep point and re-formed the knot there.
       const homeDoor = agent.homeSpot.doorstep;
+      const exitCubeId =
+        agent.activeDoorAnchor?.cubeId ??
+        ((agent.state === 'PRAYING' || agent.state === 'ENTERING_MOSQUE') &&
+        agent.prayerMosqueSpot
+          ? agent.prayerMosqueSpot.cubeId
+          : this.guardLivesAtPalace(agent)
+            ? this.palaceSpot.cubeId
+            : agent.homeSpot.cubeId);
       const exitPoint =
         Math.hypot(exitDoorstep.x - homeDoor.x, exitDoorstep.z - homeDoor.z) <
         0.01
           ? this.doorstepDwellPoint(agent)
-          : exitDoorstep;
+          : this.personalPointAround(
+              agent,
+              exitDoorstep,
+              `exit:${exitCubeId}`,
+              exitCubeId,
+              1.15
+            );
       agent.x = exitPoint.x;
       agent.z = exitPoint.z;
       const y = this.getLandHeight(agent.x, agent.z);
@@ -2806,9 +3037,20 @@ export class PeopleAgentsManager {
     agent.activeBreakSpot = null;
     agent.state = 'TO_HOME';
     agent.stateTimer = 0;
+    // Crowding fix: he walks to HIS OWN doorstep point — a household
+    // arriving together no longer converges on the one shared anchor
+    // and queues inside each other's bodies at the door.
     this.routeAgentTo(
       agent,
-      anchor.doorstep,
+      this.guardLivesAtPalace(agent)
+        ? this.personalPointAround(
+            agent,
+            anchor.doorstep,
+            `exit:${anchor.cubeId}`,
+            anchor.cubeId,
+            1.15
+          )
+        : this.doorstepDwellPoint(agent),
       this.guardLivesAtPalace(agent) ? 'palace' : 'house',
       anchor.faceTarget,
       anchor.cubeId,
@@ -2845,7 +3087,7 @@ export class PeopleAgentsManager {
       !isStudent
     ) {
       agent.prayerReturnTarget = 'work';
-      agent.workSpotIdx = agent.id % agent.workSpot.workSpots.length;
+      agent.workSpotIdx = this.chooseWorkSpotIdx(agent);
       const targetPt =
         agent.workSpot.workSpots[agent.workSpotIdx] ?? agent.workSpot.doorstep;
       this.routeAgentTo(
@@ -3080,7 +3322,7 @@ export class PeopleAgentsManager {
           agent.activeBreakSpot = null;
           agent.state = 'TO_WORK';
           agent.stateTimer = 0;
-          agent.workSpotIdx = agent.id % agent.workSpot.workSpots.length;
+          agent.workSpotIdx = this.chooseWorkSpotIdx(agent);
           const targetPt =
             agent.workSpot.workSpots[agent.workSpotIdx] ??
             agent.workSpot.doorstep;
@@ -3217,7 +3459,7 @@ export class PeopleAgentsManager {
       agent.activeBreakSpot = null;
       agent.state = 'TO_WORK';
       agent.stateTimer = 0;
-      agent.workSpotIdx = agent.id % agent.workSpot.workSpots.length;
+      agent.workSpotIdx = this.chooseWorkSpotIdx(agent);
       const targetPt = agent.workSpot.workSpots[agent.workSpotIdx] ?? agent.workSpot.doorstep;
       this.routeAgentTo(
         agent,
@@ -3261,9 +3503,18 @@ export class PeopleAgentsManager {
       agent.patrolStep += 1;
       if (agent.patrolStep % 2 === 0 || this.freeStreetCenters.length === 0) {
         agent.patrolAtPalace = true;
+        // Crowding fix: each guard pauses at his OWN palace post
+        // point, not the one doorstep both guards (and the advisor
+        // beside it) converged on.
         this.routeAgentTo(
           agent,
-          this.palaceSpot.doorstep,
+          this.personalPointAround(
+            agent,
+            this.palaceSpot.doorstep,
+            `patrol:${this.palaceSpot.cubeId}`,
+            this.palaceSpot.cubeId,
+            1.5
+          ),
           'palace',
           this.palaceSpot.faceTarget,
           this.palaceSpot.cubeId,
@@ -3275,7 +3526,18 @@ export class PeopleAgentsManager {
           this.freeStreetCenters[
             (agent.patrolStep * 3 + agent.id) % this.freeStreetCenters.length
           ];
-        this.routeAgentTo(agent, streetPt, null, null);
+        this.routeAgentTo(
+          agent,
+          this.personalPointAround(
+            agent,
+            streetPt,
+            `patrol-street:${Math.round(streetPt.x)},${Math.round(streetPt.z)}`,
+            -1,
+            1.5
+          ),
+          null,
+          null
+        );
       }
       return;
     }
@@ -3334,7 +3596,9 @@ export class PeopleAgentsManager {
         this.beginOuting(agent);
         this.routeAgentTo(
           agent,
-          g.doorstep,
+          // Crowding fix: children play at personal points in the
+          // garden, not stacked on its one doorstep.
+          this.personalPointAround(agent, g.doorstep, `venue:${g.cubeId}`, g.cubeId, 1.4),
           'garden',
           g.faceTarget,
           g.cubeId,
@@ -3375,7 +3639,11 @@ export class PeopleAgentsManager {
         // Citizen-life fix: at most two leisure outings a day — after
         // that an elder stays home instead of pacing home<->venue.
         if (this.outingsUsedToday(agent) >= 2) {
-          agent.stateTimer =
+          // Crowding fix: outings done = rest INDOORS (truthful
+          // AT_HOME), not standing visible at the shared doorstep
+          // for 25-50s with the whole household.
+          if (agent.state === 'AT_HOME') this.tuckAgentIndoors(agent);
+          else agent.stateTimer =
             25 + deterministicUnit(agent.id * 23 + this.gameDay) * 25;
           return;
         }
@@ -3386,7 +3654,7 @@ export class PeopleAgentsManager {
         agent.state = 'TO_HOME';
         this.routeAgentTo(
           agent,
-          agent.homeSpot.doorstep,
+          this.doorstepDwellPoint(agent),
           'house',
           agent.homeSpot.faceTarget,
           agent.homeSpot.cubeId,
@@ -3403,8 +3671,7 @@ export class PeopleAgentsManager {
         // home for the night, not an endless home<->venue shuttle.
         if (this.outingsUsedToday(agent) >= 1) {
           if (agent.state === 'AT_HOME') {
-            agent.stateTimer =
-              25 + deterministicUnit(agent.id * 23 + this.gameDay) * 25;
+            this.tuckAgentIndoors(agent);
           } else {
             this.routeAgentHome(agent);
           }
@@ -3418,7 +3685,7 @@ export class PeopleAgentsManager {
       agent.state = 'TO_HOME';
       this.routeAgentTo(
         agent,
-        agent.homeSpot.doorstep,
+        this.doorstepDwellPoint(agent),
         'house',
         agent.homeSpot.faceTarget,
         agent.homeSpot.cubeId,
@@ -3432,7 +3699,8 @@ export class PeopleAgentsManager {
       // Citizen-life fix: at most two leisure outings a day, then
       // home — a townsman has a day, not a shuttle route.
       if (this.outingsUsedToday(agent) >= 2) {
-        agent.stateTimer =
+        if (agent.state === 'AT_HOME') this.tuckAgentIndoors(agent);
+        else agent.stateTimer =
           25 + deterministicUnit(agent.id * 23 + this.gameDay) * 25;
         return;
       }
@@ -3443,7 +3711,7 @@ export class PeopleAgentsManager {
       agent.state = 'TO_HOME';
       this.routeAgentTo(
         agent,
-        agent.homeSpot.doorstep,
+        this.doorstepDwellPoint(agent),
         'house',
         agent.homeSpot.faceTarget,
         agent.homeSpot.cubeId,
@@ -3619,7 +3887,15 @@ export class PeopleAgentsManager {
       if (c.owner !== 'player') continue;
       const cellCenter = cellToWorldCenter(c.row, c.col);
 
-      if (isCellWalkable(this.streetGrid, c.row, c.col)) {
+      // Crowding fix: a "street centre" must be building-free land.
+      // The old test (walkable cell) included house/market cubes, so
+      // strollers and patrols dwelled at the centre of someone's
+      // house plot, stacked with its residents.
+      if (
+        isCellWalkable(this.streetGrid, c.row, c.col) &&
+        c.themeId === null &&
+        c.secondThemeId === null
+      ) {
         this.freeStreetCenters.push(cellCenter);
       }
 
@@ -4808,7 +5084,26 @@ export class PeopleAgentsManager {
           const citId = residentIds[idx];
           const cit = citizenById.get(citId);
           if (citizens !== undefined && !cit) continue;
-          const spotIdx = idx % CAMP_SPOT_OFFSETS.length;
+          // Crowding fix: a camp spot is a CLAIM. The old code
+          // re-derived spotIdx from resident order on every sync and
+          // spot-shifts picked a random spot with no claim check, so
+          // several residents dwelled on the identical spot for a
+          // whole dwell (measured: 4 camp bodies on one point,
+          // ~2,100 exact-stack pair-seconds/day). Existing residents
+          // keep their claimed spot; a newcomer/conflict takes a
+          // spot nobody claims.
+          const existingClaim = this.campAgents.get(citId);
+          const claimedByOthers = new Set<number>();
+          for (const [otherId, other] of this.campAgents.entries()) {
+            if (otherId !== citId && residentSet.has(otherId)) {
+              claimedByOthers.add(other.campSpotIdx);
+            }
+          }
+          let spotIdx = existingClaim ? existingClaim.campSpotIdx : idx % CAMP_SPOT_OFFSETS.length;
+          if (claimedByOthers.has(spotIdx)) {
+            const free = CAMP_SPOT_OFFSETS.findIndex((_, k) => !claimedByOthers.has(k));
+            if (free >= 0) spotIdx = free;
+          }
           const spot = CAMP_SPOT_OFFSETS[spotIdx];
           const wx = center.x + spot.dx;
           const wz = center.z + spot.dz;
@@ -4888,6 +5183,9 @@ export class PeopleAgentsManager {
               enterStartX: wx,
               enterStartZ: wz,
               speed: 2.25,
+              sepX: 0,
+              sepZ: 0,
+              claimPoint: null,
               dwellTimer: 8 + deterministicUnit(citId * 13 + 1) * 22,
               awayFromCamp: false,
               campSpotIdx: spotIdx,
@@ -4941,7 +5239,7 @@ export class PeopleAgentsManager {
       c.x = wp.x;
       c.z = wp.z;
       const gy = this.getLandHeight(c.x, c.z);
-      c.group.position.set(c.x, gy, c.z);
+      c.group.position.set(c.x + c.sepX, gy, c.z + c.sepZ);
       c.waypointIdx += 1;
       return c.waypointIdx >= c.waypoints.length;
     }
@@ -4954,7 +5252,7 @@ export class PeopleAgentsManager {
     c.walkPhase += step * (7.4 / 2.0) * c.gaitStride;
     const gy = this.getLandHeight(c.x, c.z);
     const bob = Math.abs(Math.sin(c.walkPhase)) * 0.12 * c.gaitBob;
-    c.group.position.set(c.x, gy + bob, c.z);
+    c.group.position.set(c.x + c.sepX, gy + bob, c.z + c.sepZ);
     c.group.rotation.y = Math.atan2(dx, dz);
     this.swingLimbs(c.limbs, c.role, c.walkPhase, 0.55, 0.38, c.gaitAmp);
     return false;
@@ -4962,11 +5260,33 @@ export class PeopleAgentsManager {
 
   /** A short move to another spot around the same campfire. */
   private startCampSpotShift(c: CampAgent): void {
-    const nextIdx =
+    c.claimPoint = null;
+    // Crowding fix: shift only to a spot nobody claims and nobody
+    // stands on; if the fire is full he stays at his own spot
+    // instead of stacking onto a camp-mate.
+    const start =
       (c.campSpotIdx +
         1 +
         Math.floor(visualRandom() * (CAMP_SPOT_OFFSETS.length - 1))) %
       CAMP_SPOT_OFFSETS.length;
+    let nextIdx = -1;
+    for (let k = 0; k < CAMP_SPOT_OFFSETS.length; k++) {
+      const cand = (start + k) % CAMP_SPOT_OFFSETS.length;
+      if (cand === c.campSpotIdx) continue;
+      const pt = this.campSpotPoint(c.campCubeId, cand);
+      if (!pt) continue;
+      let free = true;
+      for (const other of this.campAgents.values()) {
+        if (other === c) continue;
+        if (other.campSpotIdx === cand) { free = false; break; }
+        if (Math.hypot(other.x - pt.x, other.z - pt.z) < 1.15) { free = false; break; }
+      }
+      if (free) { nextIdx = cand; break; }
+    }
+    if (nextIdx < 0) {
+      c.dwellTimer = 12 + visualRandom() * 18;
+      return;
+    }
     const target = this.campSpotPoint(c.campCubeId, nextIdx);
     if (!target) {
       c.dwellTimer = 10;
@@ -4980,6 +5300,59 @@ export class PeopleAgentsManager {
     c.waypointIdx = 0;
     c.faceTarget = this.campFireTarget(c.campCubeId) ?? target;
     c.mode = 'STROLLING';
+  }
+
+  /** A camp resident's own lawful point beside a shared destination. */
+  private campPersonalPoint(c: CampAgent, anchor: AnchorPoint): { point: AnchorPoint; clearance: number } {
+    const baseAngle = deterministicUnit(c.citizenId * 197 + 31) * Math.PI * 2;
+    let best: AnchorPoint | null = null;
+    let bestClearance = -1;
+    for (const r of [1.35, 2.0, 2.7, 3.5]) {
+      for (let k = 0; k < 12; k++) {
+        const ang = baseAngle + (k * Math.PI) / 6;
+        const cx = anchor.x + Math.cos(ang) * r;
+        const cz = anchor.z + Math.sin(ang) * r;
+        if (isPointOverWater(cx, cz, this.seaCoords)) continue;
+        if (this.pointInFootprintNear(cx, cz)) continue;
+        if (this.streetGrid && isCorridorPinchPoint(this.streetGrid, cx, cz)) continue;
+        if (
+          this.streetGrid &&
+          !isSegmentClear(this.streetGrid, anchor.x, anchor.z, cx, cz)
+        ) {
+          continue;
+        }
+        let clearance = Infinity;
+        for (const other of this.campAgents.values()) {
+          if (other === c) continue;
+          clearance = Math.min(clearance, Math.hypot(other.x - cx, other.z - cz));
+          if (other.claimPoint) {
+            clearance = Math.min(
+              clearance,
+              Math.hypot(other.claimPoint.x - cx, other.claimPoint.z - cz)
+            );
+          }
+        }
+        for (const other of this.agents) {
+          if (other.workSpot) {
+            for (const ws of other.workSpot.workSpots) {
+              clearance = Math.min(clearance, Math.hypot(ws.x - cx, ws.z - cz));
+            }
+          }
+          for (const claim of other.dwellPoints.values()) {
+            clearance = Math.min(clearance, Math.hypot(claim.x - cx, claim.z - cz));
+          }
+          if (!other.group.visible || other.insideBuilding) continue;
+          if (other.waypointIdx < other.waypoints.length) continue;
+          clearance = Math.min(clearance, Math.hypot(other.x - cx, other.z - cz));
+        }
+        if (clearance >= 1.15) return { point: { x: cx, z: cz }, clearance };
+        if (clearance > bestClearance) {
+          bestClearance = clearance;
+          best = { x: cx, z: cz };
+        }
+      }
+    }
+    return { point: best ?? anchor, clearance: bestClearance };
   }
 
   /** A stroll out to the town: the palace courtyard doorstep, or a
@@ -5011,6 +5384,19 @@ export class PeopleAgentsManager {
       c.dwellTimer = 10;
       return;
     }
+    // Crowding fix: he dwells at HIS OWN point beside the shared
+    // destination (palace doorstep / street centre), claimed against
+    // every other standing body — camp-mates used to stroll to the
+    // identical point and dwell stacked there for 20-50s.
+    const personal = this.campPersonalPoint(c, dest);
+    if (personal.clearance < 0.7) {
+      // No personal space at that destination — stay at the fire
+      // rather than dwell stacked on whoever is there.
+      c.dwellTimer = 12 + visualRandom() * 18;
+      return;
+    }
+    dest = personal.point;
+    c.claimPoint = dest;
     const wps = this.streetGrid
       ? computeStreetPath(this.streetGrid, c.x, c.z, dest, {
           respectCorridors: true,
@@ -5029,6 +5415,7 @@ export class PeopleAgentsManager {
 
   /** Walk back to his own camp spot (street A* when a grid exists). */
   private startCampReturn(c: CampAgent): void {
+    c.claimPoint = null;
     const target = this.campSpotPoint(c.campCubeId, c.campSpotIdx);
     if (!target) {
       c.dwellTimer = 10;
@@ -5585,8 +5972,17 @@ export class PeopleAgentsManager {
         a.group.visible = false;
         if (a.prayerTimer <= 0) {
           const mosqueAnchor = a.prayerMosqueSpot ?? this.palaceSpot;
-          a.x = mosqueAnchor.doorstep.x;
-          a.z = mosqueAnchor.doorstep.z;
+          // Crowding fix: the congregation emerges onto personal
+          // points beside the mosque door, not one shared point.
+          const exitPt = this.personalPointAround(
+            a,
+            mosqueAnchor.doorstep,
+            `exit:${mosqueAnchor.cubeId}`,
+            mosqueAnchor.cubeId,
+            1.15
+          );
+          a.x = exitPt.x;
+          a.z = exitPt.z;
           const groundY = this.getLandHeight(a.x, a.z);
           a.group.position.set(a.x, groundY, a.z);
           a.group.scale.setScalar(1);
@@ -5637,7 +6033,18 @@ export class PeopleAgentsManager {
               a.workPhase += dt * 5.0;
               a.bodyPivot.rotation.x = 0.22 + Math.sin(a.workPhase) * 0.18;
               if (a.workSpotSwitchTimer <= 0) {
-                a.workSpotIdx = (a.workSpotIdx + 1) % a.workSpot.workSpots.length;
+                // Crowding fix: rotate only onto a spot no coworker
+                // stands on (the old blind +1 swapped two workers
+                // into each other / onto the same spot).
+                const nextIdx = (a.workSpotIdx + 1) % a.workSpot.workSpots.length;
+                const nextPt = a.workSpot.workSpots[nextIdx];
+                const occupied = this.agents.some(
+                  (o) =>
+                    o !== a &&
+                    o.group.visible &&
+                    Math.hypot(o.x - nextPt.x, o.z - nextPt.z) < 1.0
+                );
+                if (!occupied) a.workSpotIdx = nextIdx;
                 a.workSpotSwitchTimer = 2.6 + visualRandom() * 1.4;
               }
             }

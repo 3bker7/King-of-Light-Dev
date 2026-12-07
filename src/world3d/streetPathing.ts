@@ -746,7 +746,13 @@ export function offsetStreetWaypoints(
       z: wp.z + (dx / len) * laneOffset,
     };
     const isFinalLeg = i === waypoints.length - 2;
-    const okIn = isSegmentClear(grid, prev.x, prev.z, cand.x, cand.z);
+    // Crowding fix: endpoint law — segment sampling never checked
+    // the lane-offset waypoint itself, so a walking line could be
+    // routed through a building footprint / over water.
+    const endpointLawful =
+      !isPointOverWater(cand.x, cand.z, grid.seaCoords) &&
+      !isPointInsideAnyBuildingFootprint(cand.x, cand.z, grid.cubes, undefined, true);
+    const okIn = endpointLawful && isSegmentClear(grid, prev.x, prev.z, cand.x, cand.z);
     const okOut = isSegmentClear(
       grid,
       cand.x,
