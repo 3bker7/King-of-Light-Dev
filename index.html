@@ -3,6 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Fullscreen/home-screen route (defect 4): manifest display
+         fullscreen (standalone fallback), Apple standalone meta. The
+         viewport meta is unchanged: the header safe-area audit
+         deliberately kept it as-is. -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#0E3A34" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-title" content="نور الشعب" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <title>نور الشعب — Noor Al-Shaab</title>
     <meta name="description" content="لعبة إدارة وبناء مملكة اقتصادية مستمرة على خريطة مكعبات صحراوية." />
     <meta property="og:title" content="نور الشعب — Noor Al-Shaab" />

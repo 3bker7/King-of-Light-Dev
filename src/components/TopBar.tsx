@@ -751,6 +751,7 @@ export function TopBar({
         <span className="hidden lg:flex items-center gap-1 shrink-0">
           <button
             type="button"
+            data-no-fullscreen="true"
             onClick={() => onDeveloperModeChange?.('developer')}
             className={`px-2 py-0.5 rounded-lg border text-[10px] font-extrabold whitespace-nowrap ${developerModePref === 'developer' ? 'border-[#C9962E] bg-[#C9962E]/30 text-[#F2CA6B]' : 'border-white/20 text-white/60'}`}
           >
@@ -758,6 +759,7 @@ export function TopBar({
           </button>
           <button
             type="button"
+            data-no-fullscreen="true"
             onClick={() => onDeveloperModeChange?.('player')}
             className={`px-2 py-0.5 rounded-lg border text-[10px] font-extrabold whitespace-nowrap ${developerModePref === 'player' ? 'border-[#C9962E] bg-[#C9962E]/30 text-[#F2CA6B]' : 'border-white/20 text-white/60'}`}
           >
@@ -766,6 +768,7 @@ export function TopBar({
           {developerModePref === 'developer' && onOpenAdminConsole && (
             <button
               type="button"
+              data-no-fullscreen="true"
               onClick={onOpenAdminConsole}
               className="px-2 py-0.5 rounded-lg border border-[#C9962E] text-[#F2CA6B] text-[10px] font-extrabold whitespace-nowrap"
             >
@@ -808,6 +811,7 @@ export function TopBar({
           <div className="absolute bottom-full left-0 mb-2 w-44 max-w-[calc(100vw-1rem)] flex flex-col gap-1 p-1.5 rounded-xl bg-[#0E3A34] border border-[#C9962E]/60 shadow-xl">
             <button
               type="button"
+              data-no-fullscreen="true"
               onClick={() => {
                 onDeveloperModeChange?.('developer');
                 setDevMenuOpen(false);
@@ -818,6 +822,7 @@ export function TopBar({
             </button>
             <button
               type="button"
+              data-no-fullscreen="true"
               onClick={() => {
                 onDeveloperModeChange?.('player');
                 setDevMenuOpen(false);
@@ -829,6 +834,7 @@ export function TopBar({
             {developerModePref === 'developer' && onOpenAdminConsole && (
               <button
                 type="button"
+                data-no-fullscreen="true"
                 onClick={() => {
                   setDevMenuOpen(false);
                   onOpenAdminConsole();
@@ -842,6 +848,7 @@ export function TopBar({
         )}
         <button
           type="button"
+          data-no-fullscreen="true"
           onClick={() => setDevMenuOpen((prev) => !prev)}
           aria-haspopup="menu"
           aria-expanded={devMenuOpen}

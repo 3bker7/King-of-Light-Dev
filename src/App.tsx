@@ -34,6 +34,7 @@ import {
 } from './game/entryScreen';
 import { Ticker } from './components/Ticker';
 import { Toasts } from './components/Toasts';
+import { FullscreenRetryChip } from './components/FullscreenControls';
 import { TopBar } from './components/TopBar';
 import { StockOverlay } from './components/StockOverlay';
 import { DevNewsPanel } from './components/DevNewsPanel';
@@ -3622,6 +3623,8 @@ export default function App() {
         onDismiss={(id) => dispatch({ type: 'DISMISS_TOAST', id })}
         onFocusToast={handleFocusToast}
       />
+
+      <FullscreenRetryChip />
 
       {/* Non-pausing Parchment Modals */}
       {awayReport && (

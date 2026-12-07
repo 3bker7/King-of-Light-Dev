@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { awaitMilestone } from './bootMilestone';
-import { installFirstTapFullscreen } from './firstTapFullscreen';
+import { installFirstTapFullscreen } from './fullscreen';
 import { getFirebaseServices, isOnlineWorldEnabled } from '../net/firebase';
 import {
   completeGoogleRedirectSignIn,
@@ -168,10 +168,10 @@ export function EntryExperience() {
   const markDone = (id: StepId) =>
     setDone((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
 
-  // Fullscreen on first tap anywhere (owner ruling 2026-12-06): the first
-  // pointer interaction requests fullscreen once; the trigger is one-shot
-  // and never re-arms after a manual exit (no-fight law — see
-  // firstTapFullscreen.ts). Installed once for the entry gate's lifetime.
+  // Fullscreen state machine (defect 4, 2026-12-07): a qualifying click
+  // requests fullscreen; sign-in taps are excluded so Google cannot spend
+  // the gesture; refusals stay visible and retryable (Settings / chip);
+  // a manual exit is never fought. See fullscreen.ts.
   useEffect(() => installFirstTapFullscreen(), []);
 
   // Boot milestones — each is genuinely awaited, none is simulated.
@@ -599,6 +599,7 @@ export function EntryExperience() {
                   </button>
                   <button
                     type="button"
+                    data-no-fullscreen="true"
                     onClick={handleSignOut}
                     disabled={authBusy}
                     className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-[#FBF3DF]/25 px-4 py-2.5 text-sm font-bold text-[#FBF3DF]/85 transition hover:bg-white/5 disabled:opacity-50"
@@ -699,6 +700,7 @@ export function EntryExperience() {
               </button>
               <button
                 type="button"
+                data-no-fullscreen="true"
                 onClick={handleSignOut}
                 disabled={authBusy}
                 className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-[#FBF3DF]/25 px-4 py-2.5 text-sm font-bold text-[#FBF3DF]/85 transition hover:bg-white/5 disabled:opacity-50"
@@ -745,6 +747,7 @@ export function EntryExperience() {
                   )}
                   <button
                     type="button"
+                    data-no-fullscreen="true"
                     onClick={handleGoogle}
                     disabled={authBusy}
                     className="mt-5 flex w-full items-center justify-center gap-3 rounded-xl bg-white px-4 py-3 text-base font-extrabold text-[#2B2118] shadow-lg transition hover:bg-[#FBF3DF] disabled:opacity-60"
@@ -754,6 +757,7 @@ export function EntryExperience() {
                   </button>
                   <button
                     type="button"
+                    data-no-fullscreen="true"
                     onClick={handleGoogle}
                     disabled={authBusy}
                     className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-[#C9962E]/60 px-4 py-3 text-base font-extrabold text-[#F5C04E] transition hover:bg-[#C9962E]/10 disabled:opacity-60"

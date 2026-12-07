@@ -210,6 +210,7 @@ export function SharedWorldOverlay({
                 </span>
                 <button
                   type="button"
+                  data-no-fullscreen="true"
                   onClick={() =>
                     setAuthMode((m) => (m === 'signin' ? 'signup' : 'signin'))
                   }
@@ -219,7 +220,7 @@ export function SharedWorldOverlay({
                 </button>
               </div>
 
-              <form onSubmit={handleAuthSubmit} className="space-y-2">
+              <form data-no-fullscreen="true" onSubmit={handleAuthSubmit} className="space-y-2">
                 <input
                   type="email"
                   required
@@ -241,6 +242,7 @@ export function SharedWorldOverlay({
                 />
                 <button
                   type="submit"
+                  data-no-fullscreen="true"
                   disabled={authBusy}
                   className="w-full py-2 px-3 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-50 text-white font-extrabold flex items-center justify-center gap-1.5 transition-colors"
                 >
@@ -263,6 +265,7 @@ export function SharedWorldOverlay({
 
               <button
                 type="button"
+                data-no-fullscreen="true"
                 disabled={authBusy}
                 onClick={() => void onSignInGoogle()}
                 className="w-full py-2 px-3 rounded-xl bg-[#F3E6C6] hover:bg-[#E7D4A6] disabled:opacity-50 border border-[#D8C59B] text-[#2B2118] font-extrabold transition-colors"
@@ -325,6 +328,7 @@ export function SharedWorldOverlay({
                   </button>
                   <button
                     type="button"
+                    data-no-fullscreen="true"
                     disabled={authBusy}
                     onClick={() => void onSignOut()}
                     className="px-2.5 py-1.5 rounded-lg bg-[#FBE2DF] hover:bg-[#F5D0CB] text-[#A83629] text-[11px] font-extrabold flex items-center gap-1 transition-colors"

@@ -38,6 +38,7 @@ import {
 } from '../net/worldAuth';
 import { getFirebaseServices } from '../net/firebase';
 import { BoursePanel } from './BoursePanel';
+import { FullscreenSettingsRow } from './FullscreenControls';
 import { PerfSection } from './perf';
 
 interface BourseModalProps {
@@ -491,6 +492,9 @@ export function SettingsModal({
         </div>
 
         <div className="flex-1 overflow-y-auto parchment-scroll px-5 py-4 space-y-4">
+        {/* Fullscreen: true state + deliberate re-entry (defect 4) */}
+        <FullscreenSettingsRow />
+
         {/* Sound Mute Toggle */}
         <div className="flex items-center justify-between p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC]">
           <div className="flex items-center gap-2 text-xs font-extrabold text-[#2B2118]">
@@ -616,6 +620,7 @@ export function SettingsModal({
             </div>
             <button
               type="button"
+              data-no-fullscreen="true"
               onClick={() => void handleSignOutClick()}
               disabled={signingOut || accountBusy}
               className="w-full py-2 px-3 rounded-xl bg-[#FBE2DF] hover:bg-[#F5D0CB] disabled:opacity-60 text-[#A83629] text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors"
@@ -709,6 +714,7 @@ export function SettingsModal({
               <div className="flex items-center gap-2">
                 <button
                   type="button"
+                  data-no-fullscreen="true"
                   onClick={() => {
                     onRestoreGolden();
                     setConfirmingGoldenRestore(false);
@@ -755,6 +761,7 @@ export function SettingsModal({
               <div className="flex items-center gap-2">
                 <button
                   type="button"
+                  data-no-fullscreen="true"
                   onClick={() => {
                     onNewGame();
                     setConfirmingReset(false);
