@@ -17,6 +17,7 @@ with it.
 | `docs/AUDIT-PRELAUNCH-MEASURED-2026-12-07.txt` | The raw output behind the audit above. | Build log, the npm peer-dependency failure, the 1,842-error type check, the level-1 gate run, 24-month conservation tables, the sampled suite tally, and the play-session observations. |
 | `docs/AUDIT-PRELAUNCH-2026-12-07-objectives.png` | The screenshot that proves the objectives panel contradicts itself. | The panel showing «0/4» above a row reading «ارفع الرضا إلى 60 — 60 / 60» unticked. |
 | `docs/تقرير-كلاود.md` | Claude's report, forwarded by Ahmed at 13:34 on 2026-12-07, reproduced verbatim. | An independent audit: shared-world gold minting through Firestore rules, the level-1 gate, the builder freezing at level 2, the idle kingdom, smaller defects, 134 test suites run, and its own retractions. Archived as received; not ours and not verified by us. |
+| `docs/تقرير-جيمني.md` | Gemini's report, forwarded by Ahmed at 13:36 on 2026-12-07, reproduced verbatim. | A Python script that opens the King-of-Light-Dev zip and prints named files, its full output (README, AI-LOG workboard and decisions, our audit and its measured companion, the missing-modules list, the mega-audit report), then a short written summary. Script and output both kept unabridged; output rather than prose, archived as received. |
 | `docs/MISSING-GAME-MODULES-2026-12-06.txt` | What this repository did not contain on 2026-12-06: 59 modules. | The gap between the archive and a runnable game, module by module, before the mirror was completed. |
 | `docs/PROBLEM SSLOV WITH ONSTINCT.md` | Ahmed's three problems, in his own words, with what exists today and what "done" would look like. | The working list for the three jobs he set on 2026-12-06: the crown's revenue, and the two others. |
 | `docs/NOOR-BRAIN-ECONOMY-VERDICT.md` | One builder's honest verdict on the economy simulation, good and bad. | What the simulation is, what it gets right, what it does not, and what he would keep. Its numbers come from the scorecard beside it. |
@@ -124,6 +125,8 @@ game tells the player «مزرعة أو بحر» and the gate demands both. The 
 different seeds, without either reading the other. Claude reports a patient player stuck in level 1 for 18 months
 on two seeds; we measured farm-and-well only for six months at satisfaction 85, still level 1. Two independent
 findings of the same defect is strong evidence it is real, and it should be treated as the first thing to fix.
+
+**1b. And a third time.** Gemini's report (`docs/تقرير-جيمني.md`) reaches the same level-1 gate fault in its summary of proposed fixes («خلّي شرط المهمة يطابق النص المكتوب (مزرعة أو بحر، مش الاتنين إجباري)») and the same install/`taboo` faults as ours. Three reports, three different methods, no contact between them, one defect. It is the first thing to fix.
 
 **2. Claude reports a hole we did not examine.** He reads `FIRESTORE_RULES.md` as allowing any signed-in user to
 write `marketClaims/{uid}.pendingGold` and `embassyPayments` directly from the client — a million gold in one
