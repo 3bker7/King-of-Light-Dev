@@ -67,19 +67,28 @@ function placeSeaState(): GameState {
   // (9,10) is the genesis Diamond & Designs Store's own cube now, so
   // the sea takes the first lawful owned plot by scan, and readers
   // find it by its theme, not by its old cube.
-  const seaCube = s.cubes.find(
-    (c) => c.owner === 'player' && c.themeId === null && !c.isRocky
-  )!;
-  s = gameReducer(s, {
-    type: 'PLACE_THEME',
-    cubeId: seaCube.id,
-    themeId: 'sea',
-  });
+  // Farm-spacing gate-fix (2026-12-07): the first empty owned plot
+  // (119) is a genesis pair-trap for a first sea — refused, since
+  // it strands the farm. Scan owned empties through the real
+  // reducer until one accepts (117 does, leaving farm@141).
+  for (const c of s.cubes) {
+    if (c.owner !== 'player' || c.themeId !== null) continue;
+    const next = gameReducer(s, {
+      type: 'PLACE_THEME',
+      cubeId: c.id,
+      themeId: 'sea',
+    });
+    if (next.cubes[c.id].themeId === 'sea') return next;
+  }
   return s;
 }
 
+// Graceful, never a crash: if no sea was placed the checks below
+// fail on the palace cube instead of throwing on undefined.
 const seaCubeOf = (s: GameState): Cube =>
-  s.cubes.find((c) => c.themeId === 'sea')!;
+  s.cubes.find((c) => c.themeId === 'sea') ??
+  s.cubes.find((c) => c.themeId === 'palace') ??
+  s.cubes[0];
 
 function crewUp(s: GameState): GameState {
   return {
@@ -244,9 +253,12 @@ const seaCrewOf = (s: GameState, cubeId: number): Citizen[] =>
 // ---------- A3. Offline fish also requires the crew ----------
 {
   const base = placeSeaState();
+  // Farm-spacing gate-fix: well@(9,11)=119 breaks the 2.6 seam
+  // after sea@117; the well lawfully stands at 143 (11,11),
+  // leaving farm@(11,9) open below.
   const withWell = gameReducer(base, {
     type: 'PLACE_THEME',
-    cubeId: cubeAt(base, 9, 11).id,
+    cubeId: cubeAt(base, 11, 11).id,
     themeId: 'well',
   });
   // Gold-meter fix (B64 spec C): pinned hermetic base — this fixture

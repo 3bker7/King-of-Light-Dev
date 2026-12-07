@@ -99,6 +99,25 @@ function firstEmptyOwned(s: GameState) {
   )!;
 }
 
+/** Farm-spacing gate-fix (2026-12-07): the first empty owned plot
+ * (119) breaks the widened 2.6 seam for a bakery, and 117/129
+ * would trap the farm+sea pair. The intent is "the king built a
+ * bakery", so scan owned empties through the real reducer until
+ * one accepts (141 does). Returns state + cube so callers can
+ * assert on the actual plot. */
+function placeLawfulBakery(s: GameState): { s: GameState; cubeId: number } {
+  for (const c of s.cubes) {
+    if (c.owner !== 'player' || c.themeId !== null || c.isRocky) continue;
+    const next = gameReducer(s, {
+      type: 'PLACE_THEME',
+      cubeId: c.id,
+      themeId: 'bakery',
+    });
+    if (next.cubes[c.id].themeId === 'bakery') return { s: next, cubeId: c.id };
+  }
+  return { s, cubeId: firstEmptyOwned(s).id };
+}
+
 function crossMidnight(s: GameState): GameState {
   const x = {
     ...s,
@@ -555,8 +574,9 @@ function crossMidnight(s: GameState): GameState {
   check('no briefing before the first rollover', (s.advisorDailyBriefings ?? []).length === 0);
   // Build a bakery on day 1 (level 2 + funds, as the king would).
   s = { ...s, level: 2, gold: 5000, warehouse: { ...s.warehouse, wood: 50, stone: 50 } };
-  const cubeId = firstEmptyOwned(s).id;
-  s = gameReducer(s, { type: 'PLACE_THEME', cubeId, themeId: 'bakery' });
+  const placedBakery = placeLawfulBakery(s);
+  s = placedBakery.s;
+  const cubeId = placedBakery.cubeId;
   check('bakery placement succeeds', s.cubes[cubeId].themeId === 'bakery', `theme=${s.cubes[cubeId].themeId}`);
   const toastsBefore = s.toasts.length;
   s = crossMidnight(s);
@@ -605,7 +625,7 @@ function crossMidnight(s: GameState): GameState {
   let s: any = createFreshGameState(NOW, 4242, lcg(777));
   s = gameReducer(s, { type: 'TICK' });
   s = { ...s, level: 2, gold: 5000, warehouse: { ...s.warehouse, wood: 50, stone: 50 } };
-  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: firstEmptyOwned(s).id, themeId: 'bakery' });
+  s = placeLawfulBakery(s).s;
   s = crossMidnight(s);
   const before: DailyBriefing[] = s.advisorDailyBriefings ?? [];
   check('precondition: one briefing before the roundtrip', before.length === 1);

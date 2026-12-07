@@ -1,6 +1,8 @@
 import * as THREE from 'three';
-import { findChainPathCellList } from '../game/chains';
+import { THEMES } from '../game/constants';
 import type { Cube, TransportJob } from '../game/types';
+import { cubeFieldTheme, getBuildingAnchors } from './anchors';
+import { buildStreetGrid, computeStreetPath } from './streetPathing';
 import { cellToWorldCenter, getTerrainHeightAt } from './worldMath';
 
 /**
@@ -74,15 +76,39 @@ export class TransportVisualsManager {
     const from = cubes.find((c) => c.id === job.fromCubeId);
     const to = cubes.find((c) => c.id === job.toCubeId);
     if (!from || !to) return null;
-    const cells = findChainPathCellList(cubes, from, to);
-    if (!cells || cells.length === 0) return null;
     const seaCoords = cubes
       .filter((c) => c.themeId === 'sea' || c.secondThemeId === 'sea')
       .map((c) => cellToWorldCenter(c.row, c.col));
-    return cells.map((cell) => {
-      const { x, z } = cellToWorldCenter(cell.row, cell.col);
-      const y = getTerrainHeightAt(x, z, seaCoords) + 0.55;
-      return new THREE.Vector3(x, y, z);
+    // Farm law: the carried sack is walked by a person — the visual
+    // route goes around cultivated land. It may EXIT the source
+    // field (either slot) by the nearest edge — the harvest
+    // leaving — and ends at the destination doorstep, never
+    // crossing anyone's crops, its own included. (Chain travel
+    // TIME is economy and is unchanged; only the walked line is
+    // lawful — open case in the build record.)
+    const fromCentre = cellToWorldCenter(from.row, from.col);
+    const toCentre = cellToWorldCenter(to.row, to.col);
+    const toAnchors = to.themeId
+      ? getBuildingAnchors(to.themeId, THEMES[to.themeId].footprint, 0, toCentre, {
+          cubes, seaCoords, row: to.row, col: to.col,
+        })
+      : null;
+    const dest = toAnchors ? toAnchors.doorstep : toCentre;
+    const grid = buildStreetGrid(cubes, seaCoords);
+    const path = computeStreetPath(grid, fromCentre.x, fromCentre.z, dest, {
+      destCubeId: to.id,
+      destThemeId: to.themeId,
+      destApproachOffset: toAnchors?.approachOffset,
+      respectCorridors: true,
+      respectFields: true,
+      exitOnlyFieldCubeId:
+        cubeFieldTheme(from) !== null ? from.id : undefined,
+    });
+    if (!path.reachable || path.waypoints.length === 0) return null;
+    const pts = [fromCentre, ...path.waypoints];
+    return pts.map((pt) => {
+      const y = getTerrainHeightAt(pt.x, pt.z, seaCoords) + 0.55;
+      return new THREE.Vector3(pt.x, y, pt.z);
     });
   }
 

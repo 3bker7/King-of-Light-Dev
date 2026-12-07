@@ -181,6 +181,15 @@ check('anchor: fresh satisfaction EXACTLY 85', createFreshGameState().satisfacti
     ...s,
     level: 2 as const,
     warehouse: { ...s.warehouse, wood: 20, stone: 20 },
+    // Farm-spacing gate-fix (2026-12-07): a first pasture on genesis
+    // land traps the farm+sea pair; this case tests the herd
+    // picker in a progressed kingdom, so the pair objectives are
+    // complete here (citizen-life precedent).
+    objectives: s.objectives.map((o) =>
+      o.id === 'build_farm' || o.id === 'build_sea'
+        ? { ...o, completed: true }
+        : o
+    ),
   };
   const { canPlaceThemeOnCube } = await import('../repo/src/game/production');
   const target = s.cubes.find(

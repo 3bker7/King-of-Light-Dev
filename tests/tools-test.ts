@@ -592,6 +592,15 @@ function serviceFixture() {
   const state = createFreshGameState(99);
   state.level = 2; // the pasture unlocks at level 2
   state.warehouse.wood = 10;
+  // Farm-spacing gate-fix (2026-12-07): a first pasture anywhere on
+  // genesis land traps the farm+sea pair and is refused; this case
+  // tests herd stamping in a progressed kingdom, so the pair
+  // objectives are complete here (citizen-life precedent).
+  state.objectives = state.objectives.map((o) =>
+    o.id === 'build_farm' || o.id === 'build_sea'
+      ? { ...o, completed: true }
+      : o
+  );
   const empty = state.cubes.find(
     (c) => canPlaceThemeOnCube(c, 'pasture', 2).valid
   )!;
@@ -605,6 +614,11 @@ function serviceFixture() {
   const state2 = createFreshGameState(99);
   state2.level = 2;
   state2.warehouse.wood = 10;
+  state2.objectives = state2.objectives.map((o) =>
+    o.id === 'build_farm' || o.id === 'build_sea'
+      ? { ...o, completed: true }
+      : o
+  );
   const empty2 = state2.cubes.find(
     (c) => canPlaceThemeOnCube(c, 'pasture', 2).valid
   )!;

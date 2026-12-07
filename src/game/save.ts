@@ -484,9 +484,17 @@ function migrateSaveToV2(raw: PersistedSaveData): PersistedSaveData {
         const distSq = (c: Cube) =>
           (c.row - palaceCube.row) * (c.row - palaceCube.row) +
           (c.col - palaceCube.col) * (c.col - palaceCube.col);
-        target = cubes
+        // Widened spacing: a ready building restored by the system
+        // prefers the nearest plot that keeps the walking corridor
+        // law; only when none does does it take the nearest empty
+        // plot (a missing store is worse than a tight one).
+        const candidates = cubes
           .filter(isEmptyOwned)
-          .sort((a, b) => distSq(a) - distSq(b))[0];
+          .sort((a, b) => distSq(a) - distSq(b));
+        target =
+          candidates.find(
+            (c) => validateFreeSpaceForCandidate(cubes, c, 'diamond_shop', 0).ok
+          ) ?? candidates[0];
       }
     }
     if (target) {

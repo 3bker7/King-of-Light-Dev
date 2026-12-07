@@ -325,8 +325,12 @@ function toastTexts(s: GameState): string[] {
 // ── 10. Combined action on already-owned land: build only, land free ──
 {
   const s = base();
+  // Farm-spacing law: the first owned empty (117) is a genesis
+  // trap plot for a farm (no lawful sea would remain), so the
+  // combined build uses cube 129, a lawful farm+sea combination.
+  // The case tests owned-land charging, not placement law.
   const ownedEmpty = s.cubes.find(
-    (c) => c.owner === 'player' && !c.themeId && !c.secondThemeId
+    (c) => c.id === 129 && c.owner === 'player' && !c.themeId && !c.secondThemeId
   )!;
   const buildCost = derivedBuildCost('farm', s.prices);
   const goldBefore = s.gold;

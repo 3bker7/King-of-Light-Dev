@@ -376,7 +376,16 @@ function forgedBoard(): { state: GameState; target: Cube } {
     `toasts=${refused.toasts.map((t) => t.message).join(' | ')}`
   );
   // ...while a lawful build on a clean state still lands.
+  // Farm-spacing fix round 2: cemetery@142 as a FIRST build is
+  // now refused by the genesis pair-trap guard (it strands
+  // farm+sea), so this free-space case runs with the pair
+  // objectives complete — intent (lawful build lands) preserved.
   const s2 = freshKingdom();
+  s2.objectives = s2.objectives.map((o) =>
+    o.id === 'build_farm' || o.id === 'build_sea'
+      ? { ...o, completed: true }
+      : o
+  );
   const cemCube = s2.cubes.find((x) => x.row === 11 && x.col === 10)!;
   const built = gameReducer(s2, {
     type: 'PLACE_THEME',
@@ -545,6 +554,14 @@ function forgedBoard(): { state: GameState; target: Cube } {
     builtAt: 1,
   });
   state5.cubes.push(extra5);
+  // Widened spacing (2026-12-07): on the genesis block alone every
+  // non-pinched mill plot now sits inside the wide seam of a house
+  // or the forged shop, so generation would honestly offer nothing.
+  // The section's intent (skip the pinched cube, offer a lawful
+  // one) needs one lawful plot: the kingdom owns the next row.
+  for (const c of state5.cubes) {
+    if (c.row === 8 && c.col >= 9) c.owner = 'player';
+  }
   const applicant5 = mkCitizen(state5, {
     wealth: 50000,
     traits: { ...BALANCED, ambition: 'ambitious' },

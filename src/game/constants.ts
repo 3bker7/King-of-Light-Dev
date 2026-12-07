@@ -58,8 +58,9 @@ export const STARTING_HOUSES_COL = 11;
 // Its one honest cost, recorded rather than hidden: with the shop
 // consuming the owned block's north bridge cell, cube 143 becomes the
 // last walking bridge to the house/shop doors — so the clearance law
-// refuses a sea or a full building there (farms, being transit-legal
-// fields, stay lawful). Every other remaining owned cube (119/129/
+// refuses a sea or a full building there (since the 2026-12-07 farm
+// law, a farm there is refused too: fields are not transit). Every
+// other remaining owned cube (119/129/
 // 141/142) accepts sea and full buildings exactly as on baseline.
 // The world-placement suite pins these properties, so the choice stays
 // auditable: if genesis ever changes, the suite re-audits the site.

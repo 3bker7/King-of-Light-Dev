@@ -46,19 +46,73 @@ export interface AnchorWorldContext {
   col?: number;
 }
 
-// Field/open-plot full themes where workers legitimately stand inside the plot
+// Worked-land full themes (owner law, 2026-12-07 21:27): «محدش يدوس
+// على الاراضي الزراعيه ويمشي عليها غير المزارعين» — NOBODY steps on
+// or crosses agricultural land except the farmer actually working
+// THAT specific field. The set keeps its historic name (many
+// consumers) but its meaning is now the opposite of "walkable for
+// everyone": these are the protected plots whose interior only
+// their own workers may enter (farm/wheat/cotton/flax/orchard =
+// crops, pasture = grazing land, forest = worked woodland — the
+// same trampling logic, documented in the build record). Every
+// movement consumer must treat a field as a wall unless it can name
+// the specific field cube its agent works. The chains goods mirror
+// (game/chains.ts) is a separate economy-timing law and is NOT
+// changed here (no-economy constraint; open case in the record).
 export const WALKABLE_FIELD_THEMES = new Set<ThemeId>([
   'farm',
   'wheat_farm',
   'cotton_farm',
-  // Chain Step 3, chain-plan element 4 (flax): the flax field is a
-  // walkable field like the cotton field — carriers cross it, workers
-  // stand in it. Its 3D model is a blue-flowered field.
   'flax_farm',
   'orchard',
   'pasture',
   'forest',
 ]);
+
+/** The field theme on a cube, in EITHER slot (legacy/forged saves can
+ * carry a field in secondThemeId — the farm law must still see it). */
+export function cubeFieldTheme(cube: Cube): ThemeId | null {
+  if (cube.themeId !== null && WALKABLE_FIELD_THEMES.has(cube.themeId)) {
+    return cube.themeId;
+  }
+  if (
+    cube.secondThemeId !== null &&
+    cube.secondThemeId !== undefined &&
+    WALKABLE_FIELD_THEMES.has(cube.secondThemeId)
+  ) {
+    return cube.secondThemeId;
+  }
+  return null;
+}
+
+export function isFieldCube(cube: Cube): boolean {
+  return cube.owner === 'player' && cubeFieldTheme(cube) !== null;
+}
+
+/** True when (x,z) lies inside the cultivated rect of a field cube. */
+export function fieldCubeAtPoint(
+  x: number,
+  z: number,
+  cubes: Cube[]
+): Cube | null {
+  const cell = cubes.find(
+    (c) =>
+      isFieldCube(c) &&
+      Math.abs(x - cellToWorldCenter(c.row, c.col).x) <= CELL_SIZE / 2 &&
+      Math.abs(z - cellToWorldCenter(c.row, c.col).z) <= CELL_SIZE / 2
+  );
+  if (!cell) return null;
+  const themeId = cubeFieldTheme(cell);
+  if (!themeId) return null;
+  const slot: SlotIndex = cell.themeId === themeId ? 0 : 1;
+  const rect = getBuildingFootprintRect(
+    themeId,
+    THEMES[themeId].footprint,
+    slot,
+    cellToWorldCenter(cell.row, cell.col)
+  );
+  return isPointInRect(x, z, rect, -0.02) ? cell : null;
+}
 
 // Fixed deterministic lateral jitter per slot (no runtime randomness)
 const SLOT_LATERAL_JITTER: Record<SlotIndex, number> = {
@@ -130,6 +184,8 @@ export function getBuildingFootprintHalfExtents(
       return { halfW: CELL_SIZE * 0.5, halfD: CELL_SIZE * 0.5 };
     case 'farm':
     case 'wheat_farm':
+    case 'cotton_farm':
+    case 'flax_farm':
     case 'orchard':
     case 'pasture':
     case 'forest':
@@ -338,7 +394,7 @@ function resolveSeaShorelineAnchors(
         const nc = col + cand.dCol;
         if (nr < 0 || nr >= GRID_SIZE || nc < 0 || nc >= GRID_SIZE) continue;
         const neighbor = cubes[nr * GRID_SIZE + nc];
-        if (!neighbor || neighbor.owner !== 'player' || neighbor.themeId === 'sea') {
+        if (!neighbor || neighbor.owner !== 'player' || neighbor.themeId === 'sea' || neighbor.secondThemeId === 'sea') {
           continue;
         }
       }
@@ -468,10 +524,13 @@ export function getBuildingAnchors(
       const neighbor = cubes[nr * GRID_SIZE + nc];
       if (!neighbor || neighbor.owner !== 'player') return false;
       if (neighbor.themeId === 'sea' || neighbor.secondThemeId === 'sea') return false;
+      // Farm law: a field neighbour is NOT a walkable street — a
+      // door may not open onto someone else's crops.
       if (
-        neighbor.themeId &&
-        THEMES[neighbor.themeId].footprint === 'full' &&
-        !WALKABLE_FIELD_THEMES.has(neighbor.themeId)
+        (neighbor.themeId &&
+          THEMES[neighbor.themeId].footprint === 'full') ||
+        (neighbor.secondThemeId &&
+          THEMES[neighbor.secondThemeId].footprint === 'full')
       ) {
         return false;
       }
@@ -506,6 +565,8 @@ export function getBuildingAnchors(
   switch (themeId) {
     case 'farm':
     case 'wheat_farm':
+    case 'cotton_farm':
+    case 'flax_farm':
     case 'orchard':
       // Explicitly allowed inside the field plot: field rows offset (±1.8, ±1.2) from center
       workSpots = [

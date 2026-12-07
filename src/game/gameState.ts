@@ -57,7 +57,6 @@ import {
   sanitizeArrivalCampOnHydrate,
   syncArrivalCamp,
 } from './arrivalCamp';
-import { WALKABLE_FIELD_THEMES } from '../world3d/anchors';
 import { validatePlacementClearance } from '../world3d/streetPathing';
 import { cellToWorldCenter } from '../world3d/worldMath';
 import {
@@ -2306,6 +2305,267 @@ function placementRefusalMessage(
 }
 
 /**
+ * Genesis pair-trap guard (senior review blocker 5 + re-review
+ * blocker B): the first objectives ask for BOTH a farm and a sea,
+ * but under the farm/spacing laws some first placements strand
+ * the pair — farm@117 leaves sea lawful nowhere in the genesis
+ * block, sea@119 / sea@142 leave farm lawful nowhere, and so do
+ * other first buildings (house@117/129, well@129,
+ * cemetery@117/129/141/142). The trap is refused BEFORE it is
+ * set, with the way out named truthfully:
+ *
+ * - The guard stays on while EITHER pair objective is still
+ *   incomplete AND that theme is absent AND it is currently
+ *   achievable on current land (checked with the same
+ *   free-space + door-clearance validators a real placement
+ *   must pass): placing farm/wheat/sea must not strand the
+ *   missing counterpart, and placing ANY other building must
+ *   not strand the missing farm, the missing sea, or — while
+ *   both are missing — the pair. This covers the sea-first
+ *   second placement (sea@117 completes build_sea, then
+ *   house@129 would strand the farm) and its farm-first mirror.
+ *   No false refusals once both objectives are complete (or
+ *   both themes present), and none when the needed theme is
+ *   already stranded — unrelated building stays open then.
+ * - Already trapped (legacy state, e.g. house@117 from before
+ *   this guard, or sea@117+house@129): attempting farm/sea
+ *   names the real ways out — demolish the blocking building
+ *   or buy new land — never "build the counterpart first /
+ *   choose another plot" when the needed theme is lawful
+ *   nowhere. That guidance is reachable even when the attempted
+ *   plot itself fails the spacing/clearance validators, which
+ *   otherwise mask it with their own toast.
+ *
+ * No spacing/farm rule is weakened to make the pair fit.
+ */
+function lawfulFullThemePlots(
+  state: GameState,
+  cubes: Cube[],
+  themeId: ThemeId
+): Cube[] {
+  const seaCoords = cubes
+    .filter((c) => c.themeId === 'sea' || c.secondThemeId === 'sea')
+    .map((c) => cellToWorldCenter(c.row, c.col));
+  const out: Cube[] = [];
+  for (const cand of cubes) {
+    if (cand.owner !== 'player') continue;
+    if (cand.themeId !== null || cand.secondThemeId !== null) continue;
+    if (cand.privateOwnerId != null || cand.collateralLoanId != null) continue;
+    if (state.embassyPlots.some((plot) => plot.cubeId === cand.id)) continue;
+    const check = canPlaceThemeOnCubeChecked(cubes, cand, themeId, state.level);
+    if (!check.valid) continue;
+    const clearance = validatePlacementClearance(
+      cubes,
+      seaCoords,
+      cand.row,
+      cand.col,
+      themeId,
+      0
+    );
+    if (clearance.ok) out.push(cand);
+  }
+  return out;
+}
+
+function cubeHasTheme(cubes: Cube[], themes: ThemeId[]): boolean {
+  return cubes.some(
+    (c) =>
+      c.owner === 'player' &&
+      themes.some((t) => c.themeId === t || c.secondThemeId === t)
+  );
+}
+
+function withPlacement(
+  cubes: Cube[],
+  cubeId: number,
+  themeId: ThemeId,
+  slot: SlotIndex
+): Cube[] {
+  return cubes.map((c) =>
+    c.id === cubeId
+      ? slot === 0
+        ? { ...c, owner: 'player' as const, themeId }
+        : { ...c, owner: 'player' as const, secondThemeId: themeId }
+      : c
+  );
+}
+
+/**
+ * True when a lawful farm+sea completion still exists on this
+ * land: both already present, or the missing one has a lawful
+ * plot, or some placement sequence (farm-then-sea or
+ * sea-then-farm; wheat counts as the farm) completes the pair.
+ * Early-exits on the first completion found, so the common
+ * achievable case costs one scan; exhaustive search only happens
+ * in the constrained trap geometry.
+ */
+function genesisPairAchievable(state: GameState, cubes: Cube[]): boolean {
+  const farmExists = cubeHasTheme(cubes, ['farm', 'wheat_farm']);
+  const seaExists = cubeHasTheme(cubes, ['sea']);
+  if (farmExists && seaExists) return true;
+  if (farmExists) return lawfulFullThemePlots(state, cubes, 'sea').length > 0;
+  if (seaExists) {
+    return (
+      lawfulFullThemePlots(state, cubes, 'farm').length > 0 ||
+      lawfulFullThemePlots(state, cubes, 'wheat_farm').length > 0
+    );
+  }
+  for (const first of ['farm', 'wheat_farm', 'sea'] as ThemeId[]) {
+    const secondThemes: ThemeId[] =
+      first === 'sea' ? ['farm', 'wheat_farm'] : ['sea'];
+    for (const plot of lawfulFullThemePlots(state, cubes, first)) {
+      const trial = withPlacement(cubes, plot.id, first, 0);
+      for (const second of secondThemes) {
+        if (lawfulFullThemePlots(state, trial, second).length > 0) {
+          return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * Which pair themes are still NEEDED: objective incomplete AND
+ * theme absent. A completed objective needs nothing even if the
+ * building was later demolished; a present theme needs nothing
+ * even if its objective has not registered yet.
+ */
+function pairThemesNeeded(
+  state: GameState,
+  cubes: Cube[]
+): { farmNeeded: boolean; seaNeeded: boolean } {
+  const farmDone = state.objectives.some(
+    (o) => o.id === 'build_farm' && o.completed
+  );
+  const seaDone = state.objectives.some(
+    (o) => o.id === 'build_sea' && o.completed
+  );
+  return {
+    farmNeeded: !farmDone && !cubeHasTheme(cubes, ['farm', 'wheat_farm']),
+    seaNeeded: !seaDone && !cubeHasTheme(cubes, ['sea']),
+  };
+}
+
+/** True when every needed pair theme is still achievable here. */
+function neededPairAchievable(
+  state: GameState,
+  cubes: Cube[],
+  farmNeeded: boolean,
+  seaNeeded: boolean
+): boolean {
+  if (farmNeeded && seaNeeded) return genesisPairAchievable(state, cubes);
+  if (farmNeeded) {
+    return (
+      lawfulFullThemePlots(state, cubes, 'farm').length > 0 ||
+      lawfulFullThemePlots(state, cubes, 'wheat_farm').length > 0
+    );
+  }
+  if (seaNeeded) return lawfulFullThemePlots(state, cubes, 'sea').length > 0;
+  return true;
+}
+
+/**
+ * Guidance for a farm/sea attempt in an already-trapped state
+ * (needed theme unachievable BEFORE this placement): name only
+ * what is actually lawful nowhere, and the real ways out —
+ * demolish the blocking building or buy new land. Never
+ * "another plot / counterpart first", which would be a lie.
+ * Caller proves unachievability; this only words it.
+ */
+function trappedPairGuidanceMessage(
+  state: GameState,
+  cubes: Cube[],
+  themeId: ThemeId,
+  farmNeeded: boolean,
+  seaNeeded: boolean
+): string {
+  const isFarm = themeId === 'farm' || themeId === 'wheat_farm';
+  const farmLawful =
+    !farmNeeded ||
+    lawfulFullThemePlots(state, cubes, 'farm').length > 0 ||
+    lawfulFullThemePlots(state, cubes, 'wheat_farm').length > 0;
+  const seaLawful =
+    !seaNeeded || lawfulFullThemePlots(state, cubes, 'sea').length > 0;
+  let body: string;
+  if (farmNeeded && seaNeeded && !farmLawful && !seaLawful) {
+    body = 'المزرعة والبحر لا مكان صالح لهما في أرضك الحالية';
+  } else if (farmNeeded && !farmLawful) {
+    body = 'المزرعة لا مكان صالح لها في أرضك الحالية';
+  } else if (seaNeeded && !seaLawful) {
+    body = 'البحر لا مكان صالح له في أرضك الحالية';
+  } else {
+    // Each has a lawful plot alone, but no sequence fits both.
+    body = 'لا مكان صالح للمزرعة والبحر معًا في أرضك الحالية';
+  }
+  const prefix = isFarm
+    ? 'لا يمكن وضع المزرعة هنا — '
+    : 'لا يمكن وضع البحر هنا — ';
+  return `${prefix}${body}. اهدم المبنى الذي يغلق المكان أو اشترِ أرضًا جديدة أولًا`;
+}
+
+/**
+ * Already-trapped guidance for a farm/sea attempt, or null when
+ * the attempt is not farm/sea, nothing is needed, or the needed
+ * theme is still achievable (the spacing/clearance toast is the
+ * truthful one then). Consulted BEFORE those validators refuse,
+ * so their toast cannot mask the demolish/buy-land way out.
+ */
+function alreadyTrappedPairGuidance(
+  state: GameState,
+  cubes: Cube[],
+  themeId: ThemeId
+): string | null {
+  const isFarm = themeId === 'farm' || themeId === 'wheat_farm';
+  if (!isFarm && themeId !== 'sea') return null;
+  const { farmNeeded, seaNeeded } = pairThemesNeeded(state, cubes);
+  if (!farmNeeded && !seaNeeded) return null;
+  if (neededPairAchievable(state, cubes, farmNeeded, seaNeeded)) return null;
+  return trappedPairGuidanceMessage(state, cubes, themeId, farmNeeded, seaNeeded);
+}
+
+function genesisPairTrapMessage(
+  state: GameState,
+  cubes: Cube[],
+  cube: Cube,
+  themeId: ThemeId,
+  targetSlot: SlotIndex
+): string | null {
+  const isFarm = themeId === 'farm' || themeId === 'wheat_farm';
+  const { farmNeeded, seaNeeded } = pairThemesNeeded(state, cubes);
+  // Both objectives complete (or both themes present): guard off.
+  if (!farmNeeded && !seaNeeded) return null;
+  if (!neededPairAchievable(state, cubes, farmNeeded, seaNeeded)) {
+    // Already stranded before this placement: unrelated building
+    // stays open (no false refusal); a farm/sea attempt gets the
+    // truthful demolish/buy-land guidance.
+    return isFarm || themeId === 'sea'
+      ? trappedPairGuidanceMessage(state, cubes, themeId, farmNeeded, seaNeeded)
+      : null;
+  }
+  const trial = withPlacement(cubes, cube.id, themeId, targetSlot);
+  const after = pairThemesNeeded(state, trial);
+  if (!after.farmNeeded && !after.seaNeeded) return null;
+  if (neededPairAchievable(state, trial, after.farmNeeded, after.seaNeeded)) {
+    return null;
+  }
+  // This placement would strand a still-needed, currently
+  // achievable theme: refuse before the trap is set, naming
+  // what would be lost and the ways around it.
+  if (after.farmNeeded && after.seaNeeded) {
+    return 'لا يمكن البناء هنا الآن — لن يتبقى مكان صالح للمزرعة والبحر في أرضك الحالية، وهما أول ما تحتاجه المملكة. ابنِ المزرعة والبحر أولًا، أو اختر أرضًا أخرى تترك لهما مكانًا، أو اشترِ أرضًا جديدة';
+  }
+  if (after.farmNeeded) {
+    return themeId === 'sea'
+      ? 'لا يمكن وضع البحر هنا — لن يتبقى مكان صالح للمزرعة في أرضك الحالية. اختر أرضًا أخرى تترك مكانًا للمزرعة، أو اشترِ أرضًا جديدة'
+      : 'لا يمكن البناء هنا الآن — لن يتبقى مكان صالح للمزرعة في أرضك الحالية، وهي أول ما تحتاجه المملكة. ابنِ المزرعة أولًا، أو اختر أرضًا أخرى تترك لها مكانًا، أو اشترِ أرضًا جديدة';
+  }
+  return isFarm
+    ? 'لا يمكن وضع المزرعة هنا — لن يتبقى مكان صالح للبحر في أرضك الحالية. اختر أرضًا أخرى تترك مكانًا للبحر، أو اشترِ أرضًا جديدة'
+    : 'لا يمكن البناء هنا الآن — لن يتبقى مكان صالح للبحر في أرضك الحالية، وهو أول ما تحتاجه المملكة. ابنِ البحر أولًا، أو اختر أرضًا أخرى تترك له مكانًا، أو اشترِ أرضًا جديدة';
+}
+
+/**
  * S1 — King's Currency play-evidence wrapper: the LIVE path signs
  * every state-changing player action into the current real play day
  * and accrues real elapsed time on TICKs (kingsCoin.ts). Offline
@@ -3628,9 +3888,12 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       if (!check.valid || check.targetSlot === null) {
         // First-session fix S7: the toast names the true refusal reason,
         // and a repeated refusal re-surfaces instead of silently stacking.
+        // Already-trapped farm/sea guidance outranks the spacing
+        // toast: spacing is not the way out of that state.
         const msg =
           check.reason === 'free_space'
-            ? 'لا يمكن البناء هنا — اترك مساحة فراغ للمشي بعرض شخصين بجانب بعض'
+            ? (alreadyTrappedPairGuidance(state, state.cubes, action.themeId) ??
+              'لا يمكن البناء هنا — اترك مساحة فراغ أوسع وممرًا مريحًا للمشي بين المباني والأراضي الزراعية')
             : placementRefusalMessage(
                 check.reason ?? 'occupied',
                 cube,
@@ -3656,10 +3919,11 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // Existing layouts are never re-judged — only this placement.
       if (
         check.targetSlot === 0 &&
-        (action.themeId === 'sea' ||
-          (theme.footprint === 'full' &&
-            !WALKABLE_FIELD_THEMES.has(action.themeId)))
+        (action.themeId === 'sea' || theme.footprint === 'full')
       ) {
+        // Farm law: a field blocks town transit like a building
+        // (only its farmer enters), so placing one must also prove
+        // it seals no door or passage.
         const seaCoords = state.cubes
           .filter((c) => c.themeId === 'sea' || c.secondThemeId === 'sea')
           .map((c) => cellToWorldCenter(c.row, c.col));
@@ -3676,13 +3940,33 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             ...state,
             toasts: appendToasts(state.toasts, [
               createToast(
-                'لا يمكن البناء هنا — سيغلق ممرًا أو باب مبنى مجاور',
+                // Already-trapped guidance outranks the clearance
+                // toast for the same reason as spacing above.
+                alreadyTrappedPairGuidance(state, state.cubes, action.themeId) ??
+                  'لا يمكن البناء هنا — سيغلق ممرًا أو باب مبنى مجاور',
                 'warning'
               ),
             ]),
             pendingAudioCue: makeCue('error'),
           };
         }
+      }
+
+      const trapMessage = genesisPairTrapMessage(
+        state,
+        state.cubes,
+        cube,
+        action.themeId,
+        check.targetSlot ?? 0
+      );
+      if (trapMessage) {
+        return {
+          ...state,
+          toasts: appendToasts(state.toasts, [
+            createToast(trapMessage, 'warning'),
+          ]),
+          pendingAudioCue: makeCue('error'),
+        };
       }
 
       const nextWarehouse = { ...state.warehouse };
@@ -3906,11 +4190,14 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // of the cube, so a locked/rocky/blocked plot refuses with its
       // real reason and no funding plan is ever attempted for it.
       const ownedCopy = { ...cube, owner: 'player' as const };
+      const expandedCubes = state.cubes.map((c) =>
+        c.id === cube.id ? ownedCopy : c
+      );
       // Free-space law (live in main): the combined path must not
       // bypass the corridor rule the plain path obeys — checked
       // variant with the owned copy substituted into the cube set.
       const check = canPlaceThemeOnCubeChecked(
-        state.cubes.map((c) => (c.id === cube.id ? ownedCopy : c)),
+        expandedCubes,
         ownedCopy,
         action.themeId,
         state.level
@@ -3921,7 +4208,12 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           toasts: appendToasts(state.toasts, [
             createToast(
               check.reason === 'free_space'
-                ? 'لا يمكن البناء هنا — اترك مساحة فراغ للمشي بعرض شخصين بجانب بعض'
+                ? (alreadyTrappedPairGuidance(
+                    state,
+                    expandedCubes,
+                    action.themeId
+                  ) ??
+                  'لا يمكن البناء هنا — اترك مساحة فراغ أوسع وممرًا مريحًا للمشي بين المباني والأراضي الزراعية')
                 : placementRefusalMessage(
                     check.reason ?? 'occupied',
                     ownedCopy,
@@ -3937,10 +4229,11 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
 
       if (
         check.targetSlot === 0 &&
-        (action.themeId === 'sea' ||
-          (theme.footprint === 'full' &&
-            !WALKABLE_FIELD_THEMES.has(action.themeId)))
+        (action.themeId === 'sea' || theme.footprint === 'full')
       ) {
+        // Farm law: a field blocks town transit like a building
+        // (only its farmer enters), so placing one must also prove
+        // it seals no door or passage.
         const seaCoords = state.cubes
           .filter((c) => c.themeId === 'sea' || c.secondThemeId === 'sea')
           .map((c) => cellToWorldCenter(c.row, c.col));
@@ -3957,13 +4250,34 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             ...state,
             toasts: appendToasts(state.toasts, [
               createToast(
-                'لا يمكن البناء هنا — سيغلق ممرًا أو باب مبنى مجاور',
+                alreadyTrappedPairGuidance(
+                  state,
+                  expandedCubes,
+                  action.themeId
+                ) ?? 'لا يمكن البناء هنا — سيغلق ممرًا أو باب مبنى مجاور',
                 'warning'
               ),
             ]),
             pendingAudioCue: makeCue('error'),
           };
         }
+      }
+
+      const trapMessage = genesisPairTrapMessage(
+        state,
+        expandedCubes,
+        ownedCopy,
+        action.themeId,
+        check.targetSlot ?? 0
+      );
+      if (trapMessage) {
+        return {
+          ...state,
+          toasts: appendToasts(state.toasts, [
+            createToast(trapMessage, 'warning'),
+          ]),
+          pendingAudioCue: makeCue('error'),
+        };
       }
 
       // S1 coin leg (same as PLACE_THEME, capped at the COMBINED

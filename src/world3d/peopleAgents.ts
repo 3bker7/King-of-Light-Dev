@@ -64,11 +64,15 @@ import {
 import {
   buildStreetGrid,
   computeStreetPath,
+  computeVisionSteer,
+  CONVERSATION_SPEAKING_DISTANCE,
   isCellWalkable,
   isCorridorPinchPoint,
   isSegmentClear,
   offsetStreetWaypoints,
+  PERSONAL_SPACE_RADIUS,
   type StreetGrid,
+  type VisionBody,
 } from './streetPathing';
 import {
   cellToWorldCenter,
@@ -304,6 +308,13 @@ interface LivingAgent {
   stuckAnchorX: number;
   stuckAnchorZ: number;
   rerouteCooldown: number;
+  // Farm-spacing-vision (owner, 2026-12-07): genuine visual
+  // conversation state — the ONLY exception to permanent personal
+  // spacing. Null unless this agent is in a real paired meeting
+  // (see updateConversations); never set for random proximity.
+  conversationPartnerId: number | null;
+  conversationTimer: number;
+  conversationCooldown: number;
 }
 
 const CAMP_AGENT_ID_OFFSET = 100000;
@@ -1012,6 +1023,14 @@ export class PeopleAgentsManager {
   // (citizen-life D1). sync() publishes the in-progress roster here so
   // dwellSlotClaimed can see it; it is null outside roster building.
   private rosterInProgress: LivingAgent[] | null = null;
+  // Farm-spacing-vision: conversation accounting (probe surface).
+  private conversationCheckTimer = 0;
+  private conversationsStarted = 0;
+  private conversationsEnded = 0;
+  // 3-cube vision: body snapshot rebuilt once per update() (town +
+  // camp + advisor, with headings) — every walker steers against
+  // the same sensed picture, no per-walker allocation.
+  private visionBodies: VisionBody[] = [];
 
   constructor(blobShadowTexture: THREE.CanvasTexture | null) {
     // Round-1 (E6): the robe is now a torso tunic (0.52..1.18) over separate
@@ -1743,7 +1762,26 @@ export class PeopleAgentsManager {
    * the point (phone-cheap; the full-map scan per separation
    * candidate would cost more than the separation itself).
    */
-  private pointInFootprintNear(x: number, z: number): boolean {
+  /**
+   * The one field cube this agent may enter right now: his own
+   * workplace field, and only while actually working it or walking
+   * to/from that work (TO_WORK / WORKING). On break, at home, on
+   * patrol — even his own field is closed to him (owner law:
+   * «غير المزارعين» working that land, not owning a job title).
+   */
+  private ownFieldCubeId(a: LivingAgent): number | undefined {
+    if (!a.workSpot || !WALKABLE_FIELD_THEMES.has(a.workSpot.themeId)) {
+      return undefined;
+    }
+    if (a.state !== 'WORKING' && a.state !== 'TO_WORK') return undefined;
+    return a.workSpot.cubeId;
+  }
+
+  private pointInFootprintNear(
+    x: number,
+    z: number,
+    allowedFieldCubeId?: number
+  ): boolean {
     const cell = worldToCell(x, z);
     if (!cell) return false;
     for (let r = cell.row - 1; r <= cell.row + 1; r++) {
@@ -1758,7 +1796,14 @@ export class PeopleAgentsManager {
         ];
         for (const [slot, themeId] of themes) {
           if (!themeId || themeId === 'sea') continue;
-          if (WALKABLE_FIELD_THEMES.has(themeId)) continue;
+          // Farm law: field rects are footprints for everyone
+          // except that field's own working farmer.
+          if (
+            WALKABLE_FIELD_THEMES.has(themeId) &&
+            cube.id === allowedFieldCubeId
+          ) {
+            continue;
+          }
           const rect = getBuildingFootprintRect(
             themeId,
             THEMES[themeId].footprint,
@@ -1840,15 +1885,22 @@ export class PeopleAgentsManager {
         // from the workplace / venue / doorstep he belongs to.
         if (Math.hypot(cx - a.millAnchor.x, cz - a.millAnchor.z) > 3.4) continue;
         if (isPointOverWater(cx, cz, this.seaCoords)) continue;
-        if (this.pointInFootprintNear(cx, cz)) continue;
+        if (this.pointInFootprintNear(cx, cz, this.ownFieldCubeId(a))) continue;
         if (isCorridorPinchPoint(this.streetGrid, cx, cz)) continue;
-        if (!isSegmentClear(this.streetGrid, a.x, a.z, cx, cz, 0.55)) continue;
+        if (
+          !isSegmentClear(
+            this.streetGrid, a.x, a.z, cx, cz, undefined, this.ownFieldCubeId(a)
+          )
+        ) continue;
         // No corner-cutting through a footprint on the mill walk.
         let cutsFootprint = false;
         for (const f of [0.25, 0.5, 0.75]) {
           const mx = a.x + (cx - a.x) * f;
           const mz = a.z + (cz - a.z) * f;
-          if (this.pointInFootprintNear(mx, mz) || isPointOverWater(mx, mz, this.seaCoords)) {
+          if (
+            this.pointInFootprintNear(mx, mz, this.ownFieldCubeId(a)) ||
+            isPointOverWater(mx, mz, this.seaCoords)
+          ) {
             cutsFootprint = true;
             break;
           }
@@ -1864,13 +1916,118 @@ export class PeopleAgentsManager {
         for (const c of this.campAgents.values()) {
           clearance = Math.min(clearance, Math.hypot(c.x + c.sepX - cx, c.z + c.sepZ - cz));
         }
-        if (clearance >= 1.4) { best = { x: cx, z: cz }; bestClearance = clearance; break; }
+        if (clearance >= 1.55) { best = { x: cx, z: cz }; bestClearance = clearance; break; }
         if (clearance > bestClearance) { bestClearance = clearance; best = { x: cx, z: cz }; }
       }
-      if (best && bestClearance >= 1.4) break;
+      if (best && bestClearance >= 1.55) break;
     }
-    if (best && bestClearance >= (nearest < 0.85 ? 1.1 : 1.35)) a.millTarget = best;
+    if (best && bestClearance >= (nearest < 0.85 ? 1.2 : 1.45)) a.millTarget = best;
     return false;
+  }
+
+  /**
+   * Genuine visual conversation (owner, 2026-12-07): the monthly
+   * conversation engine (game/conversations.ts) has NO visual pair
+   * state, so this is the narrowest honest version — a real paired
+   * meeting state in the visual layer. Two adults already dwelling
+   * near each other (leisure/home, never working/patrolling/
+   * walking) may stop and talk: they approach to speaking
+   * distance, face each other for a few seconds, then part and
+   * personal spacing resumes. Random proximity is never relabelled
+   * a conversation: the pair, the approach, the facing and the
+   * ending are all explicit state, counted for the probe.
+   */
+  private updateConversations(dt: number): void {
+    for (const a of this.agents) {
+      a.conversationCooldown = Math.max(0, a.conversationCooldown - dt);
+      if (a.conversationPartnerId === null) continue;
+      const partner = this.agents.find((o) => o.id === a.conversationPartnerId);
+      const valid =
+        partner !== undefined &&
+        partner.conversationPartnerId === a.id &&
+        a.group.visible && partner.group.visible &&
+        !a.insideBuilding && !partner.insideBuilding &&
+        (a.state === 'ON_BREAK' || a.state === 'AT_HOME') &&
+        (partner.state === 'ON_BREAK' || partner.state === 'AT_HOME');
+      a.conversationTimer -= dt;
+      if (!valid || a.conversationTimer <= 0) {
+        if (partner && partner.conversationPartnerId === a.id) {
+          partner.conversationPartnerId = null;
+          partner.conversationCooldown = 30;
+          if (a.id < partner.id) this.conversationsEnded++;
+        }
+        a.conversationPartnerId = null;
+        a.conversationCooldown = 30;
+      }
+    }
+    this.conversationCheckTimer -= dt;
+    if (this.conversationCheckTimer > 0 || !this.streetGrid) return;
+    this.conversationCheckTimer = 1;
+    const eligible = this.agents.filter(
+      (a) =>
+        a.group.visible && !a.insideBuilding &&
+        (a.state === 'ON_BREAK' || a.state === 'AT_HOME') &&
+        a.role !== 'child' && a.role !== 'police' &&
+        a.conversationPartnerId === null &&
+        a.conversationCooldown <= 0 &&
+        a.stateTimer > 10 &&
+        a.millTarget === null
+    );
+    for (let i = 0; i < eligible.length; i++) {
+      for (let j = i + 1; j < eligible.length; j++) {
+        const a = eligible[i];
+        const b = eligible[j];
+        if (a.conversationPartnerId !== null || b.conversationPartnerId !== null) continue;
+        const d = Math.hypot(b.x - a.x, b.z - a.z);
+        if (d < 1.3 || d > 7) continue;
+        if (!isSegmentClear(this.streetGrid, a.x, a.z, b.x, b.z)) continue;
+        if (visualRandom() > 0.35) continue;
+        a.conversationPartnerId = b.id;
+        b.conversationPartnerId = a.id;
+        a.conversationTimer = 7;
+        b.conversationTimer = 7;
+        a.millTarget = null;
+        b.millTarget = null;
+        this.conversationsStarted++;
+      }
+    }
+  }
+
+  /** Approach/stand at speaking distance with the partner. */
+  private stepConversation(a: LivingAgent, dt: number): boolean {
+    if (a.conversationPartnerId === null) return false;
+    const partner = this.agents.find((o) => o.id === a.conversationPartnerId);
+    if (!partner) return false;
+    const dx = partner.x - a.x;
+    const dz = partner.z - a.z;
+    const dist = Math.hypot(dx, dz);
+    if (dist > CONVERSATION_SPEAKING_DISTANCE + 0.08) {
+      const step = Math.min(
+        dist - CONVERSATION_SPEAKING_DISTANCE,
+        a.speed * 0.4 * a.paceFactor * dt
+      );
+      const nx = a.x + (dx / dist) * step;
+      const nz = a.z + (dz / dist) * step;
+      if (
+        !this.pointInFootprintNear(nx, nz) &&
+        !isPointOverWater(nx, nz, this.seaCoords)
+      ) {
+        a.x = nx;
+        a.z = nz;
+        a.walkPhase += step * gaitPhasePerUnit(a.role) * a.gaitStride;
+        a.gaitBlend = 0.6;
+        const groundY = this.getLandHeight(a.x, a.z);
+        a.group.position.set(a.x, groundY, a.z);
+        this.swingLimbs(a.limbs, a.role, a.walkPhase, 0.55, 0.38, a.gaitAmp * 0.6);
+      }
+    }
+    a.group.rotation.y = Math.atan2(dx, dz);
+    return true;
+  }
+
+  /** Conversation accounting for probes (started/ended pairs). */
+  public getConversationStats(): { started: number; ended: number } {
+    return { started: this.conversationsStarted, ended: this.conversationsEnded };
   }
 
   private applySeparation(dt: number): void {
@@ -1880,7 +2037,10 @@ export class PeopleAgentsManager {
     // 1.6) — at R=1.05 bodies that never "overlapped" (d<0.7) still
     // stood visually glued (measured contact d<1.0: ~2,600-3,000
     // pair-seconds/day in a 44-citizen kingdom).
-    const R = 1.3;
+    // Farm-spacing-vision: permanent personal space, sensed early
+    // (vision field) and held in walking/standing/work/milling —
+    // R widened 1.3 -> 1.6 with the deadband at PERSONAL_SPACE.
+    const R = 1.6;
     const CELL = 3;
     interface Body {
       a: LivingAgent | null;
@@ -1988,6 +2148,16 @@ export class PeopleAgentsManager {
             for (const j of arr) {
               if (j === i) continue;
               const o = bodies[j];
+              // Conversation exception: a genuine paired meeting
+              // stands at speaking distance — separation does not
+              // push the partners apart (everyone else still does).
+              if (
+                a && o.a &&
+                a.conversationPartnerId === o.a.id &&
+                o.a.conversationPartnerId === a.id
+              ) {
+                continue;
+              }
               const ox = o.a
                 ? o.a.x + o.a.sepX
                 : o.camp
@@ -2115,7 +2285,7 @@ export class PeopleAgentsManager {
         // 3-5x pristine, senior review blocker 2). A standing
         // body still holds: the fan-out at a shared doorstep is
         // the point. Decay is rate-capped below, never a snap.
-        if (neighbours > 0 && minNeighbourDist >= 1.02) {
+        if (neighbours > 0 && minNeighbourDist >= PERSONAL_SPACE_RADIUS) {
           tx = me.moving ? 0 : mySepX;
           tz = me.moving ? 0 : mySepZ;
         }
@@ -2162,9 +2332,11 @@ export class PeopleAgentsManager {
           myX + mySepX,
           myZ + mySepZ
         );
+        const myField = a ? this.ownFieldCubeId(a) : undefined;
         const currentInFootprint = this.pointInFootprintNear(
           myX + mySepX,
-          myZ + mySepZ
+          myZ + mySepZ,
+          myField
         );
         // Fix round escape: rendered body already in a footprint /
         // over water while his logical point is lawful — the offset
@@ -2184,7 +2356,7 @@ export class PeopleAgentsManager {
         }
         const escaping =
           (currentInFootprint || currentOverWater) &&
-          !this.pointInFootprintNear(myX, myZ) &&
+          !this.pointInFootprintNear(myX, myZ, myField) &&
           !isPointOverWater(myX, myZ, this.seaCoords);
         if (escaping) {
           chosenX = 0;
@@ -2205,7 +2377,7 @@ export class PeopleAgentsManager {
           // never checked the endpoint). Escaping stays lawful.
           if (
             !currentInFootprint &&
-            this.pointInFootprintNear(myX + cx, myZ + cz)
+            this.pointInFootprintNear(myX + cx, myZ + cz, myField)
           ) {
             continue;
           }
@@ -2223,13 +2395,10 @@ export class PeopleAgentsManager {
               myZ + mySepZ,
               myX + cx,
               myZ + cz,
-              // A doorstep stands within the default 0.55 margin of
-              // its own building — with that margin every step away
-              // from a shared doorstep would be refused and the
-              // crowd could never fan out. 0.25 still keeps bodies
-              // off walls and out of water (cell walkability is
-              // margin-independent).
-              0.25
+              undefined,
+              // Farm law: an escape step may enter only his own
+              // working field, never a neighbour's crops.
+              myField
             )
           ) {
             chosenX = cx;
@@ -2483,10 +2652,21 @@ export class PeopleAgentsManager {
     key: string,
     cubeId: number,
     radius: number,
-    minSeparation = 1.15
+    minSeparation = 1.35
   ): AnchorPoint {
     const cached = agent.dwellPoints.get(key);
-    if (cached) return cached;
+    if (cached) {
+      // Farm law: a cached dwell point is re-proven against the
+      // current kingdom — a field built where he used to stand
+      // evicts the claim instead of letting him dwell in crops.
+      if (
+        !this.pointInFootprintNear(cached.x, cached.z) &&
+        !isPointOverWater(cached.x, cached.z, this.seaCoords)
+      ) {
+        return cached;
+      }
+      agent.dwellPoints.delete(key);
+    }
     let chosen: AnchorPoint = anchor;
     if (this.streetGrid) {
       const baseAngle = deterministicUnit(agent.id * 197 + 31) * Math.PI * 2;
@@ -2714,7 +2894,7 @@ export class PeopleAgentsManager {
     cubeId: number,
     radius = 1.3
   ): AnchorPoint {
-    return this.dwellPointAround(agent, anchor, key, cubeId, radius, 1.15);
+    return this.dwellPointAround(agent, anchor, key, cubeId, radius, 1.35);
   }
 
   /** A citizen's own standing point at a leisure venue's doorstep. */
@@ -2728,14 +2908,26 @@ export class PeopleAgentsManager {
     // escape pocket (measured at the garden doorstep).
     const key = `venue:${spot.cubeId}`;
     const cached = agent.dwellPoints.get(key);
-    if (cached) return cached;
+    if (cached) {
+      // Re-proven like every dwell claim (senior review note): a
+      // field/building placed where he used to dwell evicts the
+      // claim instead of letting him stand in crops.
+      if (
+        !this.pointInFootprintNear(cached.x, cached.z) &&
+        !isPointOverWater(cached.x, cached.z, this.seaCoords) &&
+        !(this.streetGrid && isCorridorPinchPoint(this.streetGrid, cached.x, cached.z))
+      ) {
+        return cached;
+      }
+      agent.dwellPoints.delete(key);
+    }
     const doorstepPoint = this.dwellPointAround(
       agent,
       spot.doorstep,
       key,
       spot.cubeId,
       1.15,
-      1.25
+      1.45
     );
     const doorstepClearance = this.dwellNearestOccupantDistance(
       agent,
@@ -2770,6 +2962,7 @@ export class PeopleAgentsManager {
         const cx = spot.faceTarget.x + Math.cos(ang) * ringR;
         const cz = spot.faceTarget.z + Math.sin(ang) * ringR;
         if (isPointOverWater(cx, cz, this.seaCoords)) continue;
+        if (this.pointInFootprintNear(cx, cz)) continue;
         if (isCorridorPinchPoint(this.streetGrid, cx, cz)) continue;
         const clearance = this.dwellNearestOccupantDistance(agent, key, cx, cz);
         if (clearance <= bestFaceClearance) continue;
@@ -2783,10 +2976,11 @@ export class PeopleAgentsManager {
             destThemeId: spot.themeId,
             destApproachOffset: spot.approachOffset,
             respectCorridors: true,
+            respectFields: true,
           }
         );
         if (!probe.reachable) continue;
-        if (clearance >= 1.25) {
+        if (clearance >= 1.45) {
           const chosen = { x: cx, z: cz };
           agent.dwellPoints.set(key, chosen);
           return chosen;
@@ -2863,7 +3057,13 @@ export class PeopleAgentsManager {
   private computeWorkSpotPoint(agent: LivingAgent, raw: AnchorPoint): AnchorPoint {
     const hardLawful = (x: number, z: number) =>
       !isPointOverWater(x, z, this.seaCoords) &&
-      !this.pointInFootprintNear(x, z);
+      !this.pointInFootprintNear(
+        x,
+        z,
+        agent.workSpot && WALKABLE_FIELD_THEMES.has(agent.workSpot.themeId)
+          ? agent.workSpot.cubeId
+          : undefined
+      );
     const lawful = (x: number, z: number) =>
       hardLawful(x, z) &&
       !(this.streetGrid && isCorridorPinchPoint(this.streetGrid, x, z));
@@ -2935,6 +3135,59 @@ export class PeopleAgentsManager {
       return;
     }
 
+    // Farm law, exact exception (senior review blocker 1): the
+    // full allowance is granted ONLY to the worker of that exact
+    // field on a trip whose purpose AND endpoint are that field —
+    // walking TO his work (TO_WORK, prayer-return-to-work, a
+    // WORKING reroute). Origin grants nothing: a farmer dwelling
+    // in his field's margin on leisure, or leaving work for home,
+    // gets no whole-trip allowance — computeStreetPath gives him
+    // an exit-only leg to the nearest lawful edge and routes him
+    // AROUND the crops like everyone else.
+    const workPurpose =
+      agent.state === 'TO_WORK' ||
+      agent.state === 'WORKING' ||
+      (agent.state === 'RETURNING_FROM_PRAYER' &&
+        agent.prayerReturnTarget === 'work');
+    const destInOwnField =
+      workPurpose &&
+      agent.workSpot !== null &&
+      WALKABLE_FIELD_THEMES.has(agent.workSpot.themeId) &&
+      targetThemeId === agent.workSpot.themeId &&
+      (destCubeId === agent.workSpot.cubeId ||
+        (destCubeId === undefined &&
+          this.lastCubes[agent.workSpot.cubeId] !== undefined &&
+          Math.abs(
+            destAnchor.x -
+              cellToWorldCenter(
+                this.lastCubes[agent.workSpot.cubeId].row,
+                this.lastCubes[agent.workSpot.cubeId].col
+              ).x
+          ) <= 5 &&
+          Math.abs(
+            destAnchor.z -
+              cellToWorldCenter(
+                this.lastCubes[agent.workSpot.cubeId].row,
+                this.lastCubes[agent.workSpot.cubeId].col
+              ).z
+          ) <= 5));
+    const allowedFieldCubeId = destInOwnField
+      ? agent.workSpot!.cubeId
+      : undefined;
+    const originCell = worldToCell(agent.x, agent.z);
+    // Exit-only names HIS OWN field only (re-review blocker A):
+    // a worker leaving his own rect may cross it, but a citizen
+    // stranded in a foreign field gets no such allowance — he
+    // leaves by the margin corridor or waits, never transits.
+    const exitOnlyFieldCubeId =
+      allowedFieldCubeId === undefined &&
+      originCell &&
+      this.streetGrid.fieldCells?.[originCell.id] === 1 &&
+      agent.workSpot !== null &&
+      WALKABLE_FIELD_THEMES.has(agent.workSpot.themeId) &&
+      agent.workSpot.cubeId === originCell.id
+        ? originCell.id
+        : undefined;
     const result = computeStreetPath(
       this.streetGrid,
       agent.x,
@@ -2947,6 +3200,13 @@ export class PeopleAgentsManager {
         // Door-jam/corridor fix: citizens walk the corridor rule —
         // sub-two-abreast gaps are not passages for a body.
         respectCorridors: true,
+        respectFields: true,
+        allowedFieldCubeId,
+        exitOnlyFieldCubeId,
+        // Vision/crowding: prefer streets without bodies in them.
+        avoidPoints: this.agents
+          .filter((o) => o !== agent && o.group.visible && !o.insideBuilding)
+          .map((o) => ({ x: o.x, z: o.z })),
       }
     );
 
@@ -2961,7 +3221,8 @@ export class PeopleAgentsManager {
         result.waypoints,
         agent.laneOffset,
         { x: agent.x, z: agent.z },
-        destCubeId
+        destCubeId,
+        allowedFieldCubeId
       );
       agent.pathReachable = true;
       return;
@@ -2969,13 +3230,20 @@ export class PeopleAgentsManager {
 
     // ---- The destination does not resolve: count it, remember it,
     // and fall back — NEVER despawn, hide, or teleport the citizen.
+    // Exception (blocker A): waiting for a field exit is not a
+    // failed destination — no failure memory, no substitute venue
+    // (every route out is equally blocked), and a short wait so he
+    // recovers promptly when a corridor opens.
+    const waitingForFieldExit = result.waitingForFieldExit === true;
     this.routeFallbackCount++;
     this.routeFallbacksByAgent.set(
       agent.id,
       (this.routeFallbacksByAgent.get(agent.id) ?? 0) + 1
     );
-    agent.failedDestKey = destKey;
-    agent.failedDestDay = this.gameDay;
+    if (!waitingForFieldExit) {
+      agent.failedDestKey = destKey;
+      agent.failedDestDay = this.gameDay;
+    }
 
     // Part 3 + the AI-routing rule: when a leisure venue is
     // unreachable, the substitute is chosen by PURPOSE through the
@@ -2985,7 +3253,7 @@ export class PeopleAgentsManager {
     const place = targetThemeId
       ? PLACE_OF_BREAK_THEME[targetThemeId]
       : undefined;
-    if (place && agent.state === 'TO_BREAK') {
+    if (place && agent.state === 'TO_BREAK' && !waitingForFieldExit) {
       const substitutes = this.breakSpotsForPlace(place)
         .filter((s) => s.cubeId !== destCubeId)
         .sort(
@@ -3006,6 +3274,7 @@ export class PeopleAgentsManager {
             destThemeId: sub.themeId,
             destApproachOffset: sub.approachOffset,
             respectCorridors: true,
+            respectFields: true,
           }
         );
         if (subResult.reachable) {
@@ -3034,7 +3303,9 @@ export class PeopleAgentsManager {
     agent.pathReachable = false;
     if (result.waypoints.length === 0) {
       agent.state = 'WAITING';
-      agent.stateTimer = 25 + deterministicUnit(agent.id * 29 + this.gameDay) * 20;
+      agent.stateTimer = waitingForFieldExit
+        ? 6 + deterministicUnit(agent.id * 29 + this.gameDay) * 6
+        : 25 + deterministicUnit(agent.id * 29 + this.gameDay) * 20;
     }
   }
 
@@ -3486,6 +3757,7 @@ export class PeopleAgentsManager {
             destThemeId: 'mosque',
             destApproachOffset: mosqueSpot.approachOffset,
             respectCorridors: true,
+            respectFields: true,
           }
         );
         if (!path.reachable) continue;
@@ -4248,6 +4520,25 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       }
     }
 
+    // Farm law: with no real palace, the default palace spot must
+    // not send leisure/camp walkers into whatever now stands on the
+    // genesis cube (a field included) — the open street is the
+    // lawful public ground instead.
+    if (
+      (!palaceCube || palaceCube.themeId !== 'palace') &&
+      this.freeStreetCenters.length > 0
+    ) {
+      const centre = this.freeStreetCenters[0];
+      const cell = worldToCell(centre.x, centre.z);
+      this.palaceSpot = {
+        cubeId: cell ? cell.id : this.palaceSpot.cubeId,
+        themeId: 'palace',
+        doorstep: centre,
+        faceTarget: centre,
+        approachOffset: { dRow: 1, dCol: 0 },
+      };
+    }
+
     // Palace courtyard is always a valid open-air break destination
     this.breakSpots.push(this.palaceSpot);
 
@@ -4754,6 +5045,9 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             stuckAnchorX: 0,
             stuckAnchorZ: 0,
             rerouteCooldown: 0,
+            conversationPartnerId: null,
+            conversationTimer: 0,
+            conversationCooldown: 0,
           };
           this.assignNextRoutine(agent);
           nextAgents.push(agent);
@@ -5057,7 +5351,11 @@ this.workSpotPoint(agent, agent.workSpotIdx);
    */
   private ensureAdvisorFigure(): void {
     const palaceCube = findPalaceCube(this.lastCubes);
-    if (!palaceCube) {
+    // Farm law: the advisor stands in a real palace courtyard only.
+    // findPalaceCube falls back to the genesis cube when no palace
+    // exists — if that cube is now a field, the advisor must not
+    // materialise standing in someone's crops.
+    if (!palaceCube || palaceCube.themeId !== 'palace') {
       if (this.advisorAgent) {
         this.group.remove(this.advisorAgent.group);
         this.advisorAgent = null;
@@ -5074,8 +5372,57 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     const dx = spot.faceTarget.x - spot.doorstep.x;
     const dz = spot.faceTarget.z - spot.doorstep.z;
     const len = Math.hypot(dx, dz) || 1;
-    const px = spot.doorstep.x + (dx / len) * 1.1 + (dz / len) * 0.9;
-    const pz = spot.doorstep.z + (dz / len) * 1.1 - (dx / len) * 0.9;
+    // Beside the doorstep, OUTSIDE the palace footprint rect: the
+    // old courtyard point (1.1u toward the face target) stood the
+    // advisor inside the building footprint every sample. Among
+    // lawful side points he takes the one furthest from every
+    // body/claim/work spot — a fixed side point stacked him on a
+    // palace guard's work point in the compact kingdom.
+    let px = spot.doorstep.x;
+    let pz = spot.doorstep.z;
+    let bestScore = -1;
+    for (const sideSign of [1, -1]) {
+      for (const sideDist of [1.1, 1.9, 2.7]) {
+        for (const outward of [0.3, 1.0]) {
+          const cx =
+            spot.doorstep.x - (dx / len) * outward +
+            (dz / len) * sideDist * sideSign;
+          const cz =
+            spot.doorstep.z - (dz / len) * outward -
+            (dx / len) * sideDist * sideSign;
+          if (this.pointInFootprintNear(cx, cz)) continue;
+          if (isPointOverWater(cx, cz, this.seaCoords)) continue;
+          if (
+            this.streetGrid &&
+            isCorridorPinchPoint(this.streetGrid, cx, cz)
+          ) {
+            continue;
+          }
+          let score = Math.hypot(cx - spot.doorstep.x, cz - spot.doorstep.z);
+          for (const a of this.agents) {
+            if (a.group.visible && !a.insideBuilding) {
+              score = Math.min(score, Math.hypot(a.x - cx, a.z - cz));
+            }
+            if (a.workSpot && a.workSpot.cubeId === palaceCube.id) {
+              for (const ws of a.workSpot.workSpots) {
+                score = Math.min(score, Math.hypot(ws.x - cx, ws.z - cz));
+              }
+            }
+            for (const claim of a.dwellPoints.values()) {
+              score = Math.min(score, Math.hypot(claim.x - cx, claim.z - cz));
+            }
+          }
+          for (const c of this.campAgents.values()) {
+            score = Math.min(score, Math.hypot(c.x - cx, c.z - cz));
+          }
+          if (score > bestScore) {
+            bestScore = score;
+            px = cx;
+            pz = cz;
+          }
+        }
+      }
+    }
     const built = this.createAgentMesh(
       ADVISOR_AGENT_ID,
       'manager',
@@ -5166,6 +5513,9 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       stuckAnchorX: 0,
       stuckAnchorZ: 0,
       rerouteCooldown: 0,
+      conversationPartnerId: null,
+      conversationTimer: 0,
+      conversationCooldown: 0,
     };
   }
 
@@ -5316,7 +5666,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
                     agent.x,
                     agent.z,
                     walk.waypoints[0],
-                    { respectCorridors: true }
+                    { respectCorridors: true, respectFields: true }
                   ).waypoints,
                   ...walk.waypoints,
                 ]
@@ -5508,8 +5858,28 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       return c.waypointIdx >= c.waypoints.length;
     }
     const step = Math.min(dist, c.speed * dt);
-    c.x += (dx / dist) * step;
-    c.z += (dz / dist) * step;
+    // 3-cube vision: camp walkers sense and bend early like town
+    // walkers (senior review blocker 4) — lawful step or straight.
+    let moveX = dx / dist;
+    let moveZ = dz / dist;
+    const steer = computeVisionSteer(
+      c.x, c.z, moveX, moveZ, this.visionBodies, c.agentId,
+      c.citizenId % 2 === 0 ? 1 : -1
+    );
+    if (Math.abs(steer.steer) > 0.02) {
+      const nx = c.x + steer.x * step;
+      const nz = c.z + steer.z * step;
+      if (
+        !this.pointInFootprintNear(nx, nz) &&
+        !this.pointInFootprintNear((c.x + nx) / 2, (c.z + nz) / 2) &&
+        !isPointOverWater(nx, nz, this.seaCoords)
+      ) {
+        moveX = steer.x;
+        moveZ = steer.z;
+      }
+    }
+    c.x += moveX * step;
+    c.z += moveZ * step;
     // Citizen-life round 2: same distance-tied gait as the town
     // walk (camp speed 2.25 -> phase per unit 7.4/2.0, the adult
     // calibration) with his own gait character.
@@ -5596,6 +5966,12 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             );
           }
         }
+        if (this.advisorAgent) {
+          clearance = Math.min(
+            clearance,
+            Math.hypot(this.advisorAgent.x - cx, this.advisorAgent.z - cz)
+          );
+        }
         for (const other of this.agents) {
           if (other.workSpot) {
             for (const ws of other.workSpot.workSpots) {
@@ -5664,6 +6040,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     const wps = this.streetGrid
       ? computeStreetPath(this.streetGrid, c.x, c.z, dest, {
           respectCorridors: true,
+          respectFields: true,
         }).waypoints
       : [dest];
     if (wps.length === 0) {
@@ -5689,6 +6066,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     const wps = this.streetGrid
       ? computeStreetPath(this.streetGrid, c.x, c.z, target, {
           respectCorridors: true,
+          respectFields: true,
         }).waypoints
       : [target];
     if (wps.length === 0) {
@@ -6182,8 +6560,51 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     }
   }
 
+  /** Sense picture for 3-cube vision steering, rebuilt once per
+   * update: every visible body (town, camp, advisor) with its
+   * walk heading (0,0 standing). */
+  private buildVisionBodies(): void {
+    const bodies: VisionBody[] = [];
+    for (const a of this.agents) {
+      if (!a.group.visible || a.insideBuilding) continue;
+      let hx = 0;
+      let hz = 0;
+      const wp = a.waypoints[a.waypointIdx];
+      if (wp && a.stateTimer <= 0) {
+        const d = Math.hypot(wp.x - a.x, wp.z - a.z);
+        if (d > 0.01) { hx = (wp.x - a.x) / d; hz = (wp.z - a.z) / d; }
+      } else if (a.millTarget) {
+        const d = Math.hypot(a.millTarget.x - a.x, a.millTarget.z - a.z);
+        if (d > 0.01) { hx = (a.millTarget.x - a.x) / d; hz = (a.millTarget.z - a.z) / d; }
+      }
+      bodies.push({ id: a.id, x: a.x + a.sepX, z: a.z + a.sepZ, headingX: hx, headingZ: hz });
+    }
+    for (const c of this.campAgents.values()) {
+      let hx = 0;
+      let hz = 0;
+      const wp = c.waypoints[c.waypointIdx];
+      if (wp && (c.mode === 'STROLLING' || c.mode === 'WALKING_TO_HOUSE')) {
+        const d = Math.hypot(wp.x - c.x, wp.z - c.z);
+        if (d > 0.01) { hx = (wp.x - c.x) / d; hz = (wp.z - c.z) / d; }
+      }
+      bodies.push({ id: c.agentId, x: c.x + c.sepX, z: c.z + c.sepZ, headingX: hx, headingZ: hz });
+    }
+    if (this.advisorAgent) {
+      bodies.push({
+        id: ADVISOR_AGENT_ID,
+        x: this.advisorAgent.x,
+        z: this.advisorAgent.z,
+        headingX: 0,
+        headingZ: 0,
+      });
+    }
+    this.visionBodies = bodies;
+  }
+
   public update(dt: number): void {
     let selectedFound = false;
+    this.buildVisionBodies();
+    this.updateConversations(dt);
 
     for (let i = 0; i < this.agents.length; i++) {
       const a = this.agents[i];
@@ -6263,6 +6684,9 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         if (a.insideBuilding) {
           // Citizen is inside a closed-interior service building — remain hidden until session ends
           a.group.visible = false;
+        } else if (this.stepConversation(a, dt)) {
+          // Genuine meeting: approach/stand at speaking distance,
+          // facing the partner (spacing exception, explicit state).
         } else if (a.state === 'WORKING') {
           // Element 3.3: Field themes rotate slowly among their workSpots during the shift
           if (
@@ -6643,9 +7067,70 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             const easeOut = 0.45 + 0.55 * Math.min(1, Math.max(0, (remaining - 0.35) / 0.9));
             const moveFactor = a.speedBlend * easeOut;
             const step = Math.min(dist, a.speed * a.paceFactor * moveFactor * a.yieldFactor * dt);
-            a.x += (dx / dist) * step;
-            a.z += (dz / dist) * step;
-            a.walkPhase += step * gaitPhasePerUnit(a.role) * a.gaitStride;
+            // Vision steering (owner: 3-cube vision field): sense
+            // bodies ahead inside 30u and bend EARLY, distance-
+            // scaled (computeVisionSteer) — a crowd 20u ahead
+            // earns a gentle lane choice now, not a swerve at 5u.
+            // The bent step is proven lawful (never into a field/
+            // building/water) or the straight step stands.
+            let moveX = dx / dist;
+            let moveZ = dz / dist;
+            {
+              const steer = computeVisionSteer(
+                a.x, a.z, moveX, moveZ, this.visionBodies, a.id,
+                a.laneOffset >= 0 ? 1 : -1
+              );
+              if (Math.abs(steer.steer) > 0.02) {
+                const nx = a.x + steer.x * step;
+                const nz = a.z + steer.z * step;
+                if (
+                  !this.pointInFootprintNear(nx, nz, this.ownFieldCubeId(a)) &&
+                  !this.pointInFootprintNear(
+                    (a.x + nx) / 2, (a.z + nz) / 2, this.ownFieldCubeId(a)
+                  ) &&
+                  !isPointOverWater(nx, nz, this.seaCoords)
+                ) {
+                  moveX = steer.x;
+                  moveZ = steer.z;
+                }
+              }
+            }
+            // Step law: a walking step may not land inside a
+            // footprint (field included, own working field
+            // excepted) or water — vision bends and lane offsets
+            // can aim the logical line at a corner the validated
+            // route never touched. Slide around the corner; if
+            // no slide is lawful the straight step stands (a
+            // brief corner brush beats a frozen walker — the
+            // stuck reroute above is the recovery, not a hold).
+            const effStep = step;
+            {
+              const ownField = this.ownFieldCubeId(a);
+              const lawfulStep = (mx: number, mz: number) => {
+                const nx = a.x + mx * step;
+                const nz = a.z + mz * step;
+                return (
+                  !this.pointInFootprintNear(nx, nz, ownField) &&
+                  !isPointOverWater(nx, nz, this.seaCoords)
+                );
+              };
+              if (!lawfulStep(moveX, moveZ)) {
+                for (const ang of [0.45, -0.45, 0.9, -0.9]) {
+                  const cos = Math.cos(ang);
+                  const sin = Math.sin(ang);
+                  const mx = moveX * cos - moveZ * sin;
+                  const mz = moveX * sin + moveZ * cos;
+                  if (lawfulStep(mx, mz)) {
+                    moveX = mx;
+                    moveZ = mz;
+                    break;
+                  }
+                }
+              }
+            }
+            a.x += moveX * effStep;
+            a.z += moveZ * effStep;
+            a.walkPhase += effStep * gaitPhasePerUnit(a.role) * a.gaitStride;
             a.gaitBlend = moveFactor;
             a.bodyPivot.rotation.x =
               (a.role === 'elder' ? 0.14 : 0) + a.stoop + 0.055 * moveFactor;

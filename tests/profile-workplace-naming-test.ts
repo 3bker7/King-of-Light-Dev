@@ -116,24 +116,52 @@ function infoFor(citizen: GameState['citizens'][number]): CitizenInfo {
 // employed at his OWN farm.
 function buildScenario(): GameState {
   let s = createFreshGameState(99);
-  const emptyCubes = s.cubes
-    .filter((c) => c.owner === 'player' && !c.themeId && !c.secondThemeId)
-    .sort((a, b) => a.id - b.id);
-  const spots = emptyCubes.slice(0, 8);
+  // Farm-spacing gate-fix (2026-12-07): six farms cannot stand on
+  // the six genesis plots under the farm law + 2.6 seam (the old
+  // scan-order packing is refused plot by plot, and the suite then
+  // crashed on the missing private cube). In play this kingdom has
+  // bought land: grant the adjacent western block (rows 7-11,
+  // cols 5-8, villages excluded), then place each farm through the
+  // real reducer on the first plot that lawfully accepts it, in
+  // ascending cube-id order so registry serials stay 1..4.
+  s = {
+    ...s,
+    cubes: s.cubes.map((c) =>
+      c.row >= 7 && c.col >= 5 && c.col <= 8 && !c.isVillage && c.themeId === null
+        ? { ...c, owner: 'player' as const }
+        : c
+    ),
+  };
   const themes = [
     'wheat_farm',
     'wheat_farm',
     'wheat_farm',
     'wheat_farm',
     'farm',
+    'farm', // the private farm, stamped private below
   ] as const;
-  themes.forEach((t, i) => {
-    s = gameReducer(s, { type: 'PLACE_THEME', cubeId: spots[i].id, themeId: t });
-  });
-  const wheatCubes = themes.map((_, i) => s.cubes.find((c) => c.id === spots[i].id)!);
+  const placedIds: number[] = [];
+  for (const t of themes) {
+    const empties = s.cubes
+      .filter((c) => c.owner === 'player' && !c.themeId && !c.secondThemeId)
+      .sort((a, b) => a.id - b.id);
+    for (const c of empties) {
+      const next = gameReducer(s, { type: 'PLACE_THEME', cubeId: c.id, themeId: t });
+      if (next.cubes[c.id].themeId === t) {
+        s = next;
+        placedIds.push(c.id);
+        break;
+      }
+    }
+  }
+  // Graceful, never a crash: a farm that could not be placed falls
+  // back to the palace cube, so the naming checks FAIL as checks.
+  const fallback = s.cubes.find((c) => c.themeId === 'palace') ?? s.cubes[0];
+  const wheatCubes = themes
+    .slice(0, 5)
+    .map((_, i) => s.cubes.find((c) => c.id === placedIds[i]) ?? fallback);
   // private farm: a cube owned by citizen 6 (privateOwnerId), theme farm.
-  const privCubeId = spots[5].id;
-  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: privCubeId, themeId: 'farm' });
+  const privCubeId = placedIds[5] ?? fallback.id;
   s = {
     ...s,
     cubes: s.cubes.map((c) =>

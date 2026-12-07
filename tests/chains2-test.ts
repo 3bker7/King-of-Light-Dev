@@ -21,6 +21,7 @@ import {
 } from '../repo/src/game/gameState';
 import { computeStaffing, makeSlotKey } from '../repo/src/game/production';
 import { validatePlacementClearance } from '../repo/src/world3d/streetPathing';
+import { validateFreeSpaceForCandidate } from '../repo/src/world3d/freeSpace';
 import { serializeGameState } from '../repo/src/game/save';
 import { runCitizenSpending } from '../repo/src/game/spending';
 import {
@@ -150,6 +151,18 @@ function sumJobGood(chains: ChainState, good: string): number {
   // every step judged by the game's own clearance validator. If no
   // lawful arrangement existed, this check would fail loudly.
   const chainThemes: ThemeId[] = ['cotton_farm', 'weaver', 'clothing_factory', 'clothing_shop'];
+  // Farm-spacing gate-fix (2026-12-07): under the farm law + widened
+  // 2.6 seam, NO arrangement of the four chain buildings fits the
+  // six genesis plots (verified: clearance+free-space search over
+  // genesis empties finds none) — in play the chain is built after
+  // buying land. Grant the adjacent western block (rows 7-11,
+  // cols 5-8, villages excluded) as bought land and judge every
+  // step by BOTH placement validators, spacing included.
+  state.cubes = state.cubes.map((c) =>
+    c.row >= 7 && c.col >= 5 && c.col <= 8 && !c.isVillage && c.themeId === null
+      ? { ...c, owner: 'player' as const }
+      : c
+  );
   const plots = state.cubes.filter(
     (c) => c.owner === 'player' && c.themeId === null && c.secondThemeId === null
   );
@@ -158,6 +171,7 @@ function sumJobGood(chains: ChainState, good: string): number {
     for (const cube of plots) {
       if (cube.themeId !== null) continue;
       if (!validatePlacementClearance(state.cubes, [], cube.row, cube.col, chainThemes[i], 0).ok) continue;
+      if (!validateFreeSpaceForCandidate(state.cubes, cube, chainThemes[i], 0).ok) continue;
       cube.themeId = chainThemes[i];
       cube.builtAt = 1;
       if (placeLawful(i + 1)) return true;

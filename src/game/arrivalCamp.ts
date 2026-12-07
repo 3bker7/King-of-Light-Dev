@@ -238,5 +238,9 @@ export function computeCampToHouseWalk(
     destCubeId: houseCube.id,
     destThemeId: themeId,
     destApproachOffset: anchors.approachOffset,
+    respectCorridors: true,
+    // Farm law: a camp resident walks to his house on streets and
+    // open ground, never across someone's crops.
+    respectFields: true,
   });
 }

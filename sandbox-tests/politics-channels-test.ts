@@ -22,6 +22,7 @@
 import { createFreshGameState } from '../src/game/gameState';
 import { runMonthlyLandRequests, resolveLandRequest } from '../src/game/privateLand';
 import { runPrivatePayroll } from '../src/game/privateJobs';
+import { validateFreeSpaceForCandidate } from '../src/world3d/freeSpace';
 import { createZeroLastMonthStats } from '../src/game/spending';
 import { taxCompliance } from '../src/game/royalMemory';
 import type {
@@ -179,7 +180,18 @@ function founderArm(past: RoyalMemoryEntry[] | undefined, politics: boolean, tim
 {
   const s = createFreshGameState(13, undefined, () => 0.5);
   const buyer: Citizen = { ...genesisCitizen(3), wealth: 5000, royalMemory: undefined };
-  const cube = s.cubes.find((c) => c.owner === 'player' && c.themeId === null && c.privateOwnerId == null && !c.isRocky)!;
+  // Farm-spacing gate-fix (2026-12-07): the first empty plot (119)
+  // breaks the widened 2.6 seam for a shop, so approval would lapse
+  // on spacing, not politics. Pick the first plot the game's own
+  // free-space law accepts for the requested shop (141).
+  const cube = s.cubes.find(
+    (c) =>
+      c.owner === 'player' &&
+      c.themeId === null &&
+      c.privateOwnerId == null &&
+      !c.isRocky &&
+      validateFreeSpaceForCandidate(s.cubes, c, 'shop', 0).ok
+  )!;
   const req: LandRequest = {
     id: 'lreq-test-1', citizenId: buyer.id, cubeId: cube.id, price: 30, month: M,
     businessThemeId: 'shop', signal: 'work', source: 'unmet_demand',

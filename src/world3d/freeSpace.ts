@@ -27,10 +27,20 @@
 //      clearance in validatePlacementClearance).
 //
 // Scope notes:
-//   - Walkable fields (farm / wheat / cotton / flax / orchard /
-//     pasture / forest) are open ground, not walls: their rects are
-//     never obstacles, and a field candidate is exempt from the seam
-//     check (its doorstep/entrance check still applies).
+//   - Worked fields ARE walls to everyone except their own farmer (owner
+//     farm law, 2026-12-07): their rects are obstacles, a field
+//     candidate obeys the seam check, and a building beside a field
+//     must leave the same walking corridor as beside a building.
+//   - Widened spacing (owner, 2026-12-07 «وسع كمان تباعد اكتر بين
+//     المباني تلقائي عشان ناس تمشي براحتها»): a NEW placement must
+//     leave WIDE_BUILDING_SEAM (2.6u, was 2.0) against every other
+//     building/field, with ONE exception: the two halves of the
+//     SAME plot (duplex pair on one cube, seam 2.098) keep the 2.0
+//     corridor law — that gap is one plot's diagonal corner, not a
+//     street. A half building on the NEXT cube facing a duplex is
+//     a street seam and obeys 2.6 like everything else (senior
+//     review blocker 3). Existing layouts are never moved or
+//     re-judged.
 //   - Sea is water, not a building: a sea candidate is exempt here —
 //     sea placement is governed by the door-reachability clearance.
 //     A land building's doorstep/entrance is still checked against
@@ -44,7 +54,6 @@ import {
   getBuildingAnchors,
   getBuildingFootprintRect,
   isPointOverWater,
-  WALKABLE_FIELD_THEMES,
   type AnchorPoint,
   type FootprintRect,
 } from './anchors';
@@ -53,6 +62,7 @@ import {
   CITIZEN_PASSING_CENTRE_DISTANCE,
   freeSpansAt,
   MIN_CORRIDOR_FREE_WIDTH,
+  WIDE_BUILDING_SEAM,
   type StreetGrid,
 } from './streetPathing';
 import { cellToWorldCenter, PLAYABLE_HALF } from './worldMath';
@@ -73,8 +83,9 @@ function buildingKey(cubeId: number, slot: SlotIndex): string {
 }
 
 /**
- * Every solid player-owned building on the board (both slots).
- * Sea and walkable fields are not walls and are not listed.
+ * Every solid player-owned building on the board (both slots),
+ * fields included (farm law: a field edge is a wall to the town).
+ * Sea is water, not a building, and is not listed.
  */
 export function listSolidBuildingRects(cubes: Cube[]): PlacedBuilding[] {
   const out: PlacedBuilding[] = [];
@@ -88,7 +99,6 @@ export function listSolidBuildingRects(cubes: Cube[]): PlacedBuilding[] {
     for (const entry of slots) {
       const themeId = entry.themeId;
       if (!themeId || themeId === 'sea') continue;
-      if (WALKABLE_FIELD_THEMES.has(themeId)) continue;
       out.push({
         key: buildingKey(cube.id, entry.slot),
         cubeId: cube.id,
@@ -117,6 +127,21 @@ export function rectSeamWidth(a: FootprintRect, b: FootprintRect): number {
   const gapX = Math.max(b.minX - a.maxX, a.minX - b.maxX);
   const gapZ = Math.max(b.minZ - a.maxZ, a.minZ - b.maxZ);
   return Math.hypot(Math.max(gapX, 0), Math.max(gapZ, 0));
+}
+
+/**
+ * The seam a NEW placement must leave against this pair: wide
+ * (2.6) for every pair except the two halves of the same cube
+ * (the within-plot duplex pair), which keeps the classic
+ * two-abreast corridor (2.0). Cross-plot half/half seams are
+ * streets and obey the widened law.
+ */
+export function requiredSeamWidth(a: PlacedBuilding, b: PlacedBuilding): number {
+  const samePlotDuplex =
+    a.cubeId === b.cubeId &&
+    THEMES[a.themeId].footprint === 'half' &&
+    THEMES[b.themeId].footprint === 'half';
+  return samePlotDuplex ? MIN_CORRIDOR_FREE_WIDTH : WIDE_BUILDING_SEAM;
 }
 
 export interface SeamMeasurement {
@@ -214,7 +239,6 @@ export function auditDoorsteps(
     for (const entry of slots) {
       const themeId = entry.themeId;
       if (!themeId || themeId === 'sea') continue;
-      if (WALKABLE_FIELD_THEMES.has(themeId)) continue;
       const anchors = getBuildingAnchors(
         themeId,
         THEMES[themeId].footprint,
@@ -344,19 +368,22 @@ export function validateFreeSpaceForCandidate(
       : c
   );
 
-  // (1) Footprint seams — skipped for walkable fields (open ground).
-  if (!WALKABLE_FIELD_THEMES.has(themeId)) {
+  // (1) Footprint seams — fields included (farm law + widened
+  // spacing): the candidate must leave the required seam against
+  // every existing solid building/field.
+  {
     const candidateKey = buildingKey(targetCube.id, slot);
     for (const seam of measureSeams(trial)) {
       if (seam.a.key !== candidateKey && seam.b.key !== candidateKey) continue;
-      if (seam.passes) continue;
+      const required = requiredSeamWidth(seam.a, seam.b);
+      if (seam.width >= required - EPS) continue;
       const other = seam.a.key === candidateKey ? seam.b : seam.a;
       violations.push({
         kind: 'seam',
         detail:
           `seam ${themeId}@${targetCube.id}s${slot} ↔ ` +
           `${other.themeId}@${other.cubeId}s${other.slot} is ` +
-          `${seam.width.toFixed(2)} (< ${MIN_CORRIDOR_FREE_WIDTH.toFixed(1)})`,
+          `${seam.width.toFixed(2)} (< ${required.toFixed(1)})`,
       });
     }
   }

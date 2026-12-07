@@ -28,6 +28,7 @@ import {
   validatePlacementClearance,
 } from '../src/world3d/streetPathing';
 import * as streetPathingNs from '../src/world3d/streetPathing';
+import { validateFreeSpaceForCandidate } from '../src/world3d/freeSpace';
 
 // Door-jam/corridor fix symbols (section D) — accessed defensively so
 // the pre-fix tree fails these as checks instead of crashing the suite.
@@ -751,6 +752,15 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
     `toasts=${refused.toasts.map((t) => t.message).join(' | ')}`
   );
   const s2 = createFreshGameState(99);
+  // Farm-spacing fix round 2: a first cemetery anywhere on
+  // genesis land strands farm+sea and is refused by the pair
+  // guard; this case tests clearance, so the pair objectives
+  // are complete here.
+  s2.objectives = s2.objectives.map((o) =>
+    o.id === 'build_farm' || o.id === 'build_sea'
+      ? { ...o, completed: true }
+      : o
+  );
   // Fix round 2 (2026-12-06): the old legal cell (9,10) is the genesis
   // Diamond & Designs Store's own cube now, so it can never be a build
   // cell again. The section's intent is "a legal cell still builds" —
@@ -761,7 +771,10 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
       c.owner === 'player' &&
       c.themeId === null &&
       !c.isRocky &&
-      validatePlacementClearance(s2.cubes, [], c.row, c.col, 'cemetery', 0).ok
+      validatePlacementClearance(s2.cubes, [], c.row, c.col, 'cemetery', 0).ok &&
+      // Widened spacing (2026-12-07): a legal cell must also keep
+      // the wide walking seam, not only door clearance.
+      validateFreeSpaceForCandidate(s2.cubes, c, 'cemetery', 0).ok
   )!;
   const allowed = gameReducer(s2, {
     type: 'PLACE_THEME',

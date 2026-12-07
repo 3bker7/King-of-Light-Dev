@@ -70,10 +70,11 @@ check('sunrise 06:00 / sunset 18:00', CLOCK_CONSTANTS.SUNRISE_MINUTE === 360 && 
   // Genesis fixture repair (world-placement fix round 2, 2026-12-06):
   // (9,10) is the genesis Diamond & Designs Store's own cube now — the
   // sea and the well take the first two lawful owned plots by scan.
-  const firstEmptyOwned = (st: any) =>
-    st.cubes.find((c: any) => c.owner === 'player' && c.themeId === null && !c.isRocky);
-  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: firstEmptyOwned(s).id, themeId: 'sea' });
-  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: firstEmptyOwned(s).id, themeId: 'well' });
+  // Farm-spacing gate-fix (2026-12-07): first-empty 119 is a
+  // pair-trap sea plot and a seam-breaking well plot. Lawful
+  // genesis plots: sea@117 (leaves the farm achievable), well@143.
+  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: 117, themeId: 'sea' });
+  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: 143, themeId: 'well' });
   // Tier 2-C: the sea is crewed now — seat fishermen via the game's own
   // labor matching (as the monthly processor does) before going offline.
   s = { ...s, citizens: runLaborMatching(s.citizens, s.cubes, s.population, s.totalMonths).citizens };

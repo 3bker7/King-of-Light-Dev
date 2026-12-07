@@ -45,6 +45,20 @@ function firstEmptyOwned(s: GameState) {
     (c) => c.owner === 'player' && c.themeId === null && !c.isRocky
   )!;
 }
+
+/** Farm-spacing gate-fix (2026-12-07): the first empty owned plot
+ * (119) is a genesis pair-trap for a first sea (strands the farm)
+ * and breaks the 2.6 seam for a shop. The intent is a lawful
+ * sea+shop, so scan owned empties through the real reducer until
+ * the placement is accepted (sea@117, then shop@141). */
+function placeLawful(s: GameState, themeId: 'sea' | 'shop'): GameState {
+  for (const c of s.cubes) {
+    if (c.owner !== 'player' || c.themeId !== null) continue;
+    const next = gameReducer(s, { type: 'PLACE_THEME', cubeId: c.id, themeId });
+    if (next.cubes[c.id].themeId === themeId) return next;
+  }
+  return s;
+}
 function ticks(s: GameState, n: number): GameState {
   let cur = s;
   for (let i = 0; i < n; i++) cur = gameReducer(cur, { type: 'TICK' });
@@ -144,8 +158,8 @@ function ticks(s: GameState, n: number): GameState {
 // ---------- 5. Zero-mint: live ticks with a staffed shop + sea ----------
 {
   let s = createFreshGameState(13);
-  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: firstEmptyOwned(s).id, themeId: 'sea' });
-  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: firstEmptyOwned(s).id, themeId: 'shop' });
+  s = placeLawful(s, 'sea');
+  s = placeLawful(s, 'shop');
   // Tier 2-C: this scenario's own title says "staffed shop + sea" — the
   // sea now needs its crew actually seated (labor matching, as in play).
   s = { ...s, citizens: runLaborMatching(s.citizens, s.cubes, s.population, s.totalMonths).citizens };
@@ -171,8 +185,8 @@ function ticks(s: GameState, n: number): GameState {
 // ---------- 6. Offline: conservation across a full month boundary ----------
 {
   let s = createFreshGameState(15);
-  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: firstEmptyOwned(s).id, themeId: 'sea' });
-  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: firstEmptyOwned(s).id, themeId: 'shop' });
+  s = placeLawful(s, 'sea');
+  s = placeLawful(s, 'shop');
   const total0 = totalWorldSilver(s);
   const savedAt = Date.now();
   const persisted = serializeGameState(s, savedAt);

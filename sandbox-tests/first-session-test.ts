@@ -152,7 +152,11 @@ function objectiveDone(s: GameState, id: string): boolean {
 // the sea objective must also complete whenever the sea is actually built.
 {
   let s = createFreshGameState(1_000_000);
-  s = placeFirst(s, 'wheat_farm');
+  // Farm law (2026-12-07): a corner farm (cube 117, placeFirst's
+  // pick) leaves no lawful sea plot inside the genesis block —
+  // every sea would seal a door. Cube 129 is a lawful farm+sea
+  // combination; the objective logic under test is unchanged.
+  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: 129, themeId: 'wheat_farm' });
   check(
     'S2 farm-first completes build_farm (guidance offers farm OR sea)',
     objectiveDone(s, 'build_farm'),
@@ -343,9 +347,12 @@ function objectiveDone(s: GameState, id: string): boolean {
 }
 
 // S7c: an occupied site refusal says the site is occupied.
+// Farm-spacing fix round 2: the first owned cube (117) is a
+// genesis pair-trap plot for a first house, so the occupied
+// case uses cube 141, where the houses lawfully stand.
 {
   let s = createFreshGameState(1_000_000);
-  const cube = s.cubes.find((c) => c.owner === 'player')!;
+  const cube = s.cubes.find((c) => c.id === 141)!;
   s = gameReducer(s, { type: 'PLACE_THEME', cubeId: cube.id, themeId: 'house' });
   s = gameReducer(s, { type: 'PLACE_THEME', cubeId: cube.id, themeId: 'house' });
   const before = s.toasts.length;

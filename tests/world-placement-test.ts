@@ -156,7 +156,9 @@ check(
     siteAudit.dwell0 === siteAudit.dwell0Base &&
     siteAudit.dwell1 === siteAudit.dwell1Base &&
     siteAudit.unreachable === 0 &&
-    siteAudit.farmRefused.length === 0 &&
+    // Farm law (2026-12-07): a farm on the bridge cube 143 seals
+    // the shop door like a sea/full building — exactly that cube.
+    JSON.stringify(siteAudit.farmRefused) === JSON.stringify([143]) &&
     siteAudit.seaRefusalReasons.every((r) => r === 'seals-existing-door'),
   JSON.stringify(siteAudit)
 );

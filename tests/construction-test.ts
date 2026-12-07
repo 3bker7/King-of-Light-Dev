@@ -64,9 +64,14 @@ function readyIstisna(over: Partial<ConstructionIstisna> = {}): ConstructionIsti
 
 function emptyOwnedCube(s: GameState) {
   const palaceId = s.cubes.find((c) => c.themeId === 'palace')?.id;
-  return s.cubes.find(
+  const empty = s.cubes.filter(
     (c) => c.owner === 'player' && !c.themeId && !c.secondThemeId && c.id !== palaceId
-  )!;
+  );
+  // Farm-spacing fix round 2: the first empty cube (117) is a
+  // genesis pair-trap plot for a first house/market, refused
+  // before funding is reached; these cases test FUNDING, so
+  // they build on cube 141, which leaves farm+sea achievable.
+  return empty.find((c: { id: number }) => c.id === 141) ?? empty[0];
 }
 
 // ── 1. Funding plan math ──────────────────────────────────────────
@@ -125,7 +130,11 @@ function emptyOwnedCube(s: GameState) {
 // ── 2. Reducer integration: valve-funded build ────────────────────
 {
   let s = base({ gold: 0, palaceOfPeople: { gold: 2000, heldEstates: 0 } });
-  const cube = emptyOwnedCube(s);
+  // Genesis pair law: farm on the first empty cube (117) would
+  // strand the sea objective and is refused with guidance; this
+  // case tests valve FUNDING, so it builds on a lawful farm plot
+  // (129 leaves sea@117 lawful).
+  const cube = s.cubes[129];
   const before = worldGold(s);
   s = gameReducer(s, { type: 'PLACE_THEME', cubeId: cube.id, themeId: 'farm' });
   const placed = s.cubes[cube.id].themeId === 'farm' || s.cubes[cube.id].secondThemeId === 'farm';
@@ -268,6 +277,15 @@ function emptyOwnedCube(s: GameState) {
   // fires is the FUNDING refusal (not level/materials/placement).
   const rich: GameState = {
     ...s,
+    // Farm-spacing fix round 2: a first grand_market on genesis
+    // land strands farm+sea and is refused before funding; this
+    // case tests the FUNDING ceiling, so the pair objectives
+    // are complete here.
+    objectives: s.objectives.map((o: GameState['objectives'][number]) =>
+      o.id === 'build_farm' || o.id === 'build_sea'
+        ? { ...o, completed: true }
+        : o
+    ),
     level: 3,
     warehouse: Object.fromEntries(
       Object.entries(s.warehouse).map(([k, v]) => [k, typeof v === 'number' ? 9999 : v])

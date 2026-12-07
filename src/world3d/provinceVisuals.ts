@@ -171,6 +171,8 @@ export function computeProvinceRoads(
     const path = computeStreetPath(grid, palacePos.x, palacePos.z, centerPos, {
       destCubeId: centerCube.id,
       destThemeId: centerCube.themeId,
+      // Farm law: a dirt road is not laid across cultivated land.
+      respectFields: true,
     });
 
     if (!path.reachable || path.cellPath.length < 2) {

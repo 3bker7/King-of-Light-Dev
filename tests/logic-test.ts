@@ -67,11 +67,21 @@ function firstEmptyOwned(s: GameState) {
  * scan owned empty non-rocky cubes instead of naming one cube.
  */
 function placeSea(s: GameState): GameState {
-  return gameReducer(s, {
-    type: 'PLACE_THEME',
-    cubeId: firstEmptyOwned(s).id,
-    themeId: 'sea',
-  });
+  // Farm-spacing gate-fix (2026-12-07): the first empty owned plot
+  // (119) is now a genesis pair-trap for a first sea — it would
+  // strand the farm objective and is refused with guidance. The
+  // intent is "a lawful sea", so scan owned empties through the
+  // real reducer until one accepts (117 does, leaving farm@141).
+  for (const c of s.cubes) {
+    if (c.owner !== 'player' || c.themeId !== null) continue;
+    const next = gameReducer(s, {
+      type: 'PLACE_THEME',
+      cubeId: c.id,
+      themeId: 'sea',
+    });
+    if (next.cubes[c.id].themeId === 'sea') return next;
+  }
+  return s;
 }
 function ticks(s: GameState, n: number): GameState {
   let cur = s;
@@ -142,8 +152,10 @@ function ticks(s: GameState, n: number): GameState {
 {
   let s = createFreshGameState(1_000_000);
   const goldBefore = s.gold;
-  const seaCube = firstEmptyOwned(s);
-  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: seaCube.id, themeId: 'sea' });
+  // Farm-spacing gate-fix: first-empty 119 is a pair-trap sea plot;
+  // placeSea finds the lawful plot, found back by theme.
+  s = placeSea(s);
+  const seaCube = s.cubes.find((c) => c.themeId === 'sea')!;
   check('sea placed', s.cubes[seaCube.id].themeId === 'sea');
   check('sea cost 40 deducted, objective +20 paid', s.gold === goldBefore - 40 + 20,
     `gold=${s.gold}`);
@@ -155,7 +167,10 @@ function ticks(s: GameState, n: number): GameState {
 {
   let s = createFreshGameState(1_000_000);
   s = placeSea(s);
-  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: firstEmptyOwned(s).id, themeId: 'well' });
+  // Farm-spacing gate-fix: after sea@117 the first-empty well plot
+  // (119) breaks the 2.6 seam and 129 would strand the farm; the
+  // well lawfully stands at 143, leaving farm@141 open.
+  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: 143, themeId: 'well' });
   s = gameReducer(s, { type: 'PLACE_THEME', cubeId: cubeAt(s, 11, 9).id, themeId: 'farm' });
   s = crewTheFleet(s); // Tier 2-C: fishermen must be seated before the sea yields fish
   const fish0 = s.warehouse.fish;
@@ -247,7 +262,20 @@ function ticks(s: GameState, n: number): GameState {
 // ---------- 12. Material costs gate (Level 2) ----------
 {
   let s = createFreshGameState(1_000_000);
-  s = { ...s, level: 2, gold: 5000 };
+  // Farm-spacing gate-fix: a first workshop on genesis land traps
+  // the farm+sea pair and is refused before materials are judged;
+  // this case tests MATERIAL costs in a progressed kingdom, so
+  // the pair objectives are complete here (citizen-life precedent).
+  s = {
+    ...s,
+    level: 2,
+    gold: 5000,
+    objectives: s.objectives.map((o) =>
+      o.id === 'build_farm' || o.id === 'build_sea'
+        ? { ...o, completed: true }
+        : o
+    ),
+  };
   const chk = checkMaterialCosts(s.warehouse, 'workshop');
   check('workshop missing wood4+stone2 detected', !chk.ok && chk.missing.length === 2);
   const goldBefore = s.gold;
@@ -275,7 +303,10 @@ function ticks(s: GameState, n: number): GameState {
 {
   let s = createFreshGameState(1_000_000);
   s = placeSea(s);
-  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: firstEmptyOwned(s).id, themeId: 'well' });
+  // Farm-spacing gate-fix: after sea@117 the first-empty well plot
+  // (119) breaks the 2.6 seam and 129 would strand the farm; the
+  // well lawfully stands at 143, leaving farm@141 open.
+  s = gameReducer(s, { type: 'PLACE_THEME', cubeId: 143, themeId: 'well' });
   s = crewTheFleet(s); // Tier 2-C: offline fish also requires the crew seated at save time
   const savedAt = Date.now();
   const persisted = serializeGameState(s, savedAt);
