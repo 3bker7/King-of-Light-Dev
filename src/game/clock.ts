@@ -110,6 +110,16 @@ export function minuteOfDayOf(
   return Math.floor(clampSecondsOfDay(secondsOfDay) / 60);
 }
 
+/**
+ * The ONE shared game-time formatter (R8, owner ruling 2026-12-05 22:17):
+ * 12-hour clock with Latin am/pm markers. Every surface that renders a
+ * game time of day (header clock, prayer times, inspector timing line,
+ * citizen schedule lines, guard range) goes through this function so no
+ * surface can drift back to 24-hour. Midnight is 12:00 am, noon 12:00 pm.
+ * NOTE: src/game/strings.ts has a same-named formatClock that formats a
+ * COUNTDOWN DURATION (mm:ss, e.g. "نهاية اليوم بعد 12:34") — that is not
+ * a time of day and must stay a duration.
+ */
 export function formatClock(minuteOfDay: number): string {
   const safeMin =
     typeof minuteOfDay === 'number' && Number.isFinite(minuteOfDay)
@@ -117,9 +127,11 @@ export function formatClock(minuteOfDay: number): string {
           CLOCK_CONSTANTS.GAME_MINUTES_PER_DAY) %
         CLOCK_CONSTANTS.GAME_MINUTES_PER_DAY
       : Math.floor(CLOCK_CONSTANTS.DEFAULT_START_SECONDS_OF_DAY / 60);
-  const hours = Math.floor(safeMin / 60);
+  const hours24 = Math.floor(safeMin / 60);
   const mins = safeMin % 60;
-  return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+  const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
+  const marker = hours24 < 12 ? 'am' : 'pm';
+  return `${hours12}:${String(mins).padStart(2, '0')} ${marker}`;
 }
 
 export function isNightMinute(minuteOfDay: number): boolean {

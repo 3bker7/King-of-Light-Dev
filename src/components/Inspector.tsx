@@ -28,7 +28,7 @@ import {
   computeMonthLedgerSummary,
   countUnreadFaxes,
 } from '../game/advisor';
-import { formatClock, minuteOfDayOf } from '../game/clock';
+import { CLOCK_CONSTANTS, formatClock, minuteOfDayOf } from '../game/clock';
 import {
   MATERIAL_PRODUCER_THEME,
   pastureSpecFor,
@@ -1539,7 +1539,7 @@ export function Inspector({
             <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#EFE3C5]">
               <span className="text-[#6F5C43] font-bold shrink-0">التوقيت</span>
               <span className="font-extrabold text-[#14524A] tabular-nums-latin text-left">
-                {formatClock(minuteOfDayOf(state))} — الشروق 06:00 — الغروب 18:00
+                {formatClock(minuteOfDayOf(state))} — الشروق {formatClock(CLOCK_CONSTANTS.SUNRISE_MINUTE)} — الغروب {formatClock(CLOCK_CONSTANTS.SUNSET_MINUTE)}
               </span>
             </div>
           </div>

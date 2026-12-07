@@ -102,8 +102,8 @@ check('sunrise 06:00 / sunset 18:00', CLOCK_CONSTANTS.SUNRISE_MINUTE === 360 && 
 }
 
 // 7. Display helpers
-check('formatClock(0) = 00:00', formatClock(0) === '00:00');
-check('formatClock(875) = 14:35', formatClock(875) === '14:35');
+check('formatClock(0) = 12:00 am', formatClock(0) === '12:00 am');
+check('formatClock(875) = 2:35 pm', formatClock(875) === '2:35 pm');
 check('noon is not night, 01:00 is night', !isNightMinute(720) && isNightMinute(60));
 check('sunProgress: 0 at 06:00, 0.5 at 12:00, 1 at 18:00', sunProgressOf(360) === 0 && sunProgressOf(720) === 0.5 && sunProgressOf(1080) === 1);
 check('minuteOfDayOf reads the state clock', minuteOfDayOf(createFreshGameState(1_000_000) as any) === 480);

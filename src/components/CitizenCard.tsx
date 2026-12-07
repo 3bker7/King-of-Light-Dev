@@ -3,7 +3,7 @@ import { BookOpen, Clock, Coins, Compass, Crown, Frown, Heart, Lightbulb, MapPin
 import { CHAIN_INTRO_CARDS } from '../game/chains';
 import { explainClassAr } from '../game/classes';
 import { ageYears, LAND_REJECTION_REASONS } from '../game/citizens';
-import { minuteOfDayOf } from '../game/clock';
+import { formatClock, minuteOfDayOf } from '../game/clock';
 import { STRINGS } from '../game/strings';
 import { computeCitizenMood, explainCitizenDrive, moodBandAr } from '../game/decisions';
 import {
@@ -351,8 +351,8 @@ export function CitizenCard({
         minute >= SCHEDULE_CONSTANTS.SLEEP_START_MINUTE ||
         minute < SCHEDULE_CONSTANTS.SLEEP_END_MINUTE;
       scheduleLineAr = sleeping
-        ? 'نائم في القصر — الحراسة 05:00–22:00'
-        : 'حراسة يومية 05:00–22:00';
+        ? `نائم في القصر — الحراسة ${formatClock(SCHEDULE_CONSTANTS.SLEEP_END_MINUTE)}–${formatClock(SCHEDULE_CONSTANTS.SLEEP_START_MINUTE)}`
+        : `حراسة يومية ${formatClock(SCHEDULE_CONSTANTS.SLEEP_END_MINUTE)}–${formatClock(SCHEDULE_CONSTANTS.SLEEP_START_MINUTE)}`;
     } else {
       const synthAge =
         citizen.role === 'child' ? 9 : citizen.role === 'elder' ? 62 : 28;
