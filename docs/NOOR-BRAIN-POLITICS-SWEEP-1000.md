@@ -185,8 +185,37 @@ richer; what is established is that the difference is in tax collected, that it 
 different tax base, and that the tax base differs because the two histories are different
 places by then.
 
-One seed only. The same account on a second seed is the next check, and until it is run this
-finding should be read as one kingdom's account, not as a rule.
+### The second seed, and why the effect is latent
+
+The same account on seed 4242, to year 600, gives the same answer with bigger numbers:
+
+    side    tax collected   relief paid   land permits   net into the crown   purse at 600
+    old         869,584       306,703        43,099          605,980              20,688
+    new       1,223,682       510,518        43,257          756,421              28,880
+
+Tax again carries it, +354,098 over six centuries, with relief +203,815 the other way.
+
+And this seed shows something the first could not, because its crisis came at year 82 and the
+kingdom still behaved exactly as the old side for three hundred years afterwards. At year 200
+the two sides charge 0.099 and 0.049 and collect the same tax, to a tenth of a gold: 267.1
+both. At year 400 they charge 0.084 and 0.042 and again collect the same, 2,872.7 both, with
+the same people to the man and the same land share. Halving the rate changed nothing at all
+for four centuries.
+
+That is the shape of a tax that is capped by what households hold rather than by the rate.
+The kingdom's own rule takes the smaller of the rate's share of taxable income and the cash
+the household actually has, so while households are poor the rate is not the binding number
+and a concession on it is a no-op. The two histories only part company when the kingdom is
+rich enough for the rate to start binding: by year 500 the new side collects 6,644 against
+the old side's 2,018, holds 110,589 people against 94,083, and is 27 per cent landless
+against 13.
+
+So the concession does not buy the crown anything early, and it does not cost it anything
+early either. It sits latent for centuries and then, once the tax stops being cash-capped,
+it is the difference in the base, not the rate, that decides who collects more. That is what
+the two accounts show, on two seeds, and it is as far as the evidence goes: nothing here
+says the crown is richer *because* of the concession, only that the two histories diverge
+once the cap stops binding, and that the divergence lands in tax first.
 
 ## What is not measured here
 
