@@ -594,6 +594,17 @@ export interface ObjectiveState {
   rewardGold: number;
 }
 
+/** One emergent accomplishment in the kingdom chronicle (السجل):
+ * a real milestone that was never a listed objective, recorded by the
+ * action that achieved it. `id` is the milestone's stable key (dedup —
+ * a milestone is recorded exactly once per kingdom). */
+export interface ChronicleEntry {
+  id: string;
+  day: number;
+  month: number;
+  labelAr: string;
+}
+
 export interface PriceMoveSummary {
   resource: TradedResourceKey;
   previousPrice: number;
@@ -2181,6 +2192,12 @@ export interface GameState {
   tickerMessage: string;
   level: 1 | 2;
   objectives: ObjectiveState[];
+  // Event-driven registration (owner, 2026-12-05 21:05): the chronicle
+  // of EMERGENT accomplishments — real milestones that are not listed
+  // objectives, written into the record (السجل) by the very action that
+  // achieves them. OPTIONAL and absent until the first milestone, so a
+  // kingdom that has earned none stays byte-identical (soak law).
+  chronicle?: ChronicleEntry[];
   villagesJoined: number;
   lastJoinedVillageCubeId: number | null;
   lastJoinedVillageSeq: number;
@@ -2414,6 +2431,8 @@ export interface PersistedSaveData {
   tickerMessage: string;
   level: 1 | 2;
   objectives: ObjectiveState[];
+  // Event-driven registration: persisted only once a milestone exists.
+  chronicle?: ChronicleEntry[];
   villagesJoined?: number;
   level2CompletedShown: boolean;
   // Decision 136 (optional; written only once the grant is credited).

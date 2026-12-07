@@ -160,6 +160,27 @@ export function Objectives({
           );
         })}
       </ul>
+
+      {state.chronicle && state.chronicle.length > 0 && (
+        <div className="pt-1.5 border-t border-[#E3D3AC]">
+          <div className="text-xs font-extrabold text-[#2B2118] pb-1.5">
+            سجل الإنجازات
+          </div>
+          <ul className="space-y-1">
+            {[...state.chronicle].reverse().map((entry) => (
+              <li
+                key={entry.id}
+                className="flex items-start justify-between gap-2 text-[11px] py-1.5 px-2.5 rounded-lg bg-[#FDF8EC] border border-[#E8D9B5] text-[#2B2118]"
+              >
+                <span className="font-bold leading-snug">{entry.labelAr}</span>
+                <span className="text-[#6F5C43] tabular-nums-latin shrink-0">
+                  يوم {entry.day}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       </div>
     </section>
   ) : null;

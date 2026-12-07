@@ -1400,6 +1400,11 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     tickerMessage: saved.tickerMessage || STRINGS.bourse.defaultTicker,
     level: safeLevel,
     objectives: mergedObjectives,
+    // Event-driven registration: the chronicle revives only when the
+    // save truly carries valid milestone entries (absent stays absent).
+    ...(sanitizeChronicleOnHydrate(saved.chronicle)
+      ? { chronicle: sanitizeChronicleOnHydrate(saved.chronicle) }
+      : {}),
     villagesJoined: cleanVillagesJoined(saved.villagesJoined),
     lastJoinedVillageCubeId: null,
     lastJoinedVillageSeq: 0,
@@ -1575,7 +1580,19 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
   // at level 2 whose real record lacks the grant is credited here,
   // silently and exactly once (the record the credit writes is what
   // every later load reads). Level-1 kingdoms are untouched.
-  return ensureLevel2Grant(hydratedState);
+  const grantedState = ensureLevel2Grant(hydratedState);
+  // Event-driven registration at the session boundary (owner defect
+  // 2026-12-05 21:05): a save whose world already satisfies an
+  // objective — built last session, grown offline, or arrived from the
+  // cloud — registers it AT LOAD, in this same step: completion, the
+  // achievement toast and the ledger record are written before the
+  // first frame, not whenever a later action happens to evaluate.
+  // Emergent milestones the world already shows are recorded too.
+  // When nothing is newly satisfied, evaluation completes nothing and
+  // the hydrated values pass through unchanged.
+  return recordEmergentMilestones(
+    evaluateObjectivesAndProgression(grantedState)
+  );
 }
 
 function isObjectiveSatisfied(state: GameState, objectiveId: string): boolean {
@@ -1663,6 +1680,7 @@ function evaluateObjectivesAndProgression(state: GameState): GameState {
   const completedIds = new Set(
     state.objectives.filter((o) => o.completed).map((o) => o.id)
   );
+  const newlyCompletedIds: string[] = [];
   const nextObjectives = state.objectives.map((obj) => {
     if (obj.completed) {
       return obj;
@@ -1697,6 +1715,7 @@ function evaluateObjectivesAndProgression(state: GameState): GameState {
     );
     audioCounter += 1;
     pendingAudioCue = { id: audioCounter, cue: 'reward' };
+    newlyCompletedIds.push(obj.id);
     return { ...obj, completed: true };
   });
 
@@ -1736,11 +1755,38 @@ function evaluateObjectivesAndProgression(state: GameState): GameState {
     }
   }
 
+  // The record (السجل): EVERY completion is written to the chronicle in
+  // this same evaluation — including the zero-reward level-2
+  // objectives, which pay no gold and so leave no ledger trace. The
+  // field is only set when a completion actually lands (soak law).
+  const chronicleAfterCompletion =
+    newlyCompletedIds.length > 0
+      ? [
+          ...(workingState.chronicle ?? []),
+          ...newlyCompletedIds
+            .filter(
+              (id) =>
+                !(workingState.chronicle ?? []).some(
+                  (e) => e.id === `obj_${id}`
+                )
+            )
+            .map((id) => ({
+              id: `obj_${id}`,
+              day: workingState.day,
+              month: workingState.totalMonths,
+              labelAr: objectiveChronicleLabel(id),
+            })),
+        ].slice(-MAX_CHRONICLE_ENTRIES)
+      : workingState.chronicle;
+
   const progressed: GameState = {
     ...workingState,
     warehouse,
     level,
     objectives: nextObjectives,
+    ...(chronicleAfterCompletion
+      ? { chronicle: chronicleAfterCompletion }
+      : {}),
     level2UnlockedNotice,
     level2CompletedNotice,
     level2CompletedShown,
@@ -1757,6 +1803,226 @@ function evaluateObjectivesAndProgression(state: GameState): GameState {
     return ensureLevel2Grant(progressed);
   }
   return progressed;
+}
+
+// ---------------------------------------------------------------------------
+// Event-driven registration (owner defect, 2026-12-05 21:05): «نظام
+// الاهداف بيسمع الانجاز متاخر… ومش بيسمع تلقائي في الاهداف والانجازات
+// والسجل». TRACE of the pre-fix tree: evaluateObjectivesAndProgression
+// was wired by hand into only SOME reducer cases (TICK, PLACE_THEME,
+// BUY_CUBE, trades, loans…). Every other path that changed an objective
+// input — APPLY_VISA_ARRIVALS (population), CLOSE_PRIVATE_PROJECT
+// (gold), RETURN_MARKET_STOCK (food), share offers — and EVERY session
+// boundary (hydrateGameState, simulateOfflineProgress, APPLY_CLOUD_SAVE,
+// APPLY_GOLDEN_SAVE, none of which evaluated at all) left a satisfied
+// objective unregistered until some later evaluating action or TICK
+// happened to run; at pause speed no TICK ever runs, so the player
+// "heard it the next day". The fix makes registration a property of the
+// reducer itself, not of individual cases:
+//
+//   withEventRegistration(prev, next) runs after EVERY action. If the
+//   objective inputs changed, objectives are evaluated in the same
+//   tick — completion, achievement toast and the ledger record
+//   (kind 'objective', stamped with the current day) are all written
+//   by that same action. If evaluation completes nothing, the original
+//   state reference is returned untouched (no-op actions stay no-ops).
+//
+// Emergent accomplishments: real milestones that are NOT listed
+// objectives are written to the chronicle (السجل) by the same pass,
+// derived only from the real state the action produced — each exactly
+// once per kingdom (dedup by milestone id). Every milestone is false
+// at genesis (classic gold 1500 / seeded band ≤1800 < 2000, founding
+// population ≤10 < 50, 9 owned cubes < 25, no shop/mosque/school/well
+// or private business standing), so a fresh kingdom records nothing.
+// ---------------------------------------------------------------------------
+
+/** Everything isObjectiveSatisfied reads, as one comparable signature. */
+function objectiveInputsSignature(state: GameState): string {
+  let owned = 0;
+  let sea = 0;
+  let farm = 0;
+  let cemetery = 0;
+  for (const c of state.cubes) {
+    if (c.owner !== 'player') continue;
+    owned += 1;
+    if (c.themeId === 'sea') sea = 1;
+    if (c.themeId === 'farm' || c.themeId === 'wheat_farm') farm = 1;
+    if (c.themeId === 'cemetery' || c.secondThemeId === 'cemetery') cemetery = 1;
+  }
+  return [
+    owned,
+    sea,
+    farm,
+    cemetery,
+    getTotalFood(state.warehouse),
+    state.satisfaction,
+    state.population,
+    state.gold,
+    state.level,
+  ].join('|');
+}
+
+interface EmergentMilestone {
+  id: string;
+  labelAr: string;
+  reached: (state: GameState) => boolean;
+}
+
+const EMERGENT_MILESTONES: readonly EmergentMilestone[] = [
+  {
+    id: 'first_well',
+    labelAr: 'حُفر أول بئر في المملكة',
+    reached: (s) =>
+      s.cubes.some(
+        (c) => c.owner === 'player' && (c.themeId === 'well' || c.secondThemeId === 'well')
+      ),
+  },
+  {
+    id: 'first_shop',
+    labelAr: 'افتُتح أول متجر في المملكة',
+    reached: (s) =>
+      s.cubes.some(
+        (c) => c.owner === 'player' && (c.themeId === 'shop' || c.secondThemeId === 'shop')
+      ),
+  },
+  {
+    id: 'first_mosque',
+    labelAr: 'بُني أول مسجد في المملكة',
+    reached: (s) =>
+      s.cubes.some(
+        (c) => c.owner === 'player' && (c.themeId === 'mosque' || c.secondThemeId === 'mosque')
+      ),
+  },
+  {
+    id: 'first_school',
+    labelAr: 'افتُتحت أول مدرسة في المملكة',
+    reached: (s) =>
+      s.cubes.some(
+        (c) => c.owner === 'player' && (c.themeId === 'school' || c.secondThemeId === 'school')
+      ),
+  },
+  {
+    id: 'first_private_business',
+    labelAr: 'أسّس مواطن أول مشروع خاص في المملكة',
+    reached: (s) => s.cubes.some((c) => typeof c.privateOwnerId === 'number'),
+  },
+  {
+    id: 'cubes_25',
+    labelAr: 'اتسعت المملكة إلى 25 أرضًا',
+    reached: (s) => s.cubes.filter((c) => c.owner === 'player').length >= 25,
+  },
+  {
+    id: 'pop_50',
+    labelAr: 'بلغ عدد سكان المملكة 50 نسمة',
+    reached: (s) => s.population >= 50,
+  },
+  {
+    id: 'pop_100',
+    labelAr: 'بلغ عدد سكان المملكة 100 نسمة',
+    reached: (s) => s.population >= 100,
+  },
+  {
+    id: 'gold_2000',
+    labelAr: 'تجاوزت خزينة المملكة 2000 ذهب',
+    reached: (s) => s.gold >= 2000,
+  },
+];
+
+const MAX_CHRONICLE_ENTRIES = 50;
+
+/** Canonical chronicle text for a listed objective's completion. */
+function objectiveChronicleLabel(objectiveId: string): string {
+  const label = nameOrFallbackAr(
+    STRINGS.objectives.items[objectiveId as keyof typeof STRINGS.objectives.items],
+    'objective'
+  );
+  return `إنجاز هدف: ${label}`;
+}
+
+/** Records every reached-but-unrecorded emergent milestone into the
+ * chronicle, stamped with the state's own day/month. Returns the SAME
+ * reference when nothing new was reached (the common case). */
+function recordEmergentMilestones(state: GameState): GameState {
+  const existing = state.chronicle ?? [];
+  const seen = new Set(existing.map((e) => e.id));
+  const additions: GameState['chronicle'] = [];
+  for (const m of EMERGENT_MILESTONES) {
+    if (seen.has(m.id)) continue;
+    if (!m.reached(state)) continue;
+    additions!.push({
+      id: m.id,
+      day: state.day,
+      month: state.totalMonths,
+      labelAr: m.labelAr,
+    });
+  }
+  if (additions!.length === 0) return state;
+  return {
+    ...state,
+    chronicle: [...existing, ...additions!].slice(-MAX_CHRONICLE_ENTRIES),
+  };
+}
+
+/** The event-driven registration pass: objectives + emergent record,
+ * applied to the result of an action (or a load) in the same step. */
+function withEventRegistration(prev: GameState, next: GameState): GameState {
+  if (next === prev) return next;
+  let out = next;
+  if (objectiveInputsSignature(prev) !== objectiveInputsSignature(next)) {
+    const evaluated = evaluateObjectivesAndProgression(next);
+    const completedSomething =
+      evaluated.level !== next.level ||
+      evaluated.objectives.some(
+        (o, i) => o.completed !== next.objectives[i]?.completed
+      );
+    if (completedSomething) out = evaluated;
+  }
+  return recordEmergentMilestones(out);
+}
+
+/** Hydrate sanitizer for the chronicle: only well-formed entries whose
+ * id names a real milestone survive, deduped, capped — a forged save
+ * cannot invent accomplishments. Absent/empty stays absent. */
+function sanitizeChronicleOnHydrate(
+  raw: unknown
+): GameState['chronicle'] {
+  if (!Array.isArray(raw) || raw.length === 0) return undefined;
+  const known = new Set(EMERGENT_MILESTONES.map((m) => m.id));
+  const labels = new Map(EMERGENT_MILESTONES.map((m) => [m.id, m.labelAr]));
+  const objectiveIds = new Set(createInitialObjectives().map((o) => o.id));
+  const seen = new Set<string>();
+  const out: NonNullable<GameState['chronicle']> = [];
+  for (const e of raw as Array<Record<string, unknown>>) {
+    if (!e || typeof e !== 'object') continue;
+    if (typeof e.id !== 'string' || seen.has(e.id)) continue;
+    // Two entry families: emergent milestones, and `obj_<id>` records
+    // of listed-objective completions. Anything else is forged.
+    let canonicalLabel: string | undefined;
+    if (known.has(e.id)) {
+      canonicalLabel = labels.get(e.id);
+    } else if (
+      e.id.startsWith('obj_') &&
+      objectiveIds.has(e.id.slice(4))
+    ) {
+      canonicalLabel = objectiveChronicleLabel(e.id.slice(4));
+    }
+    if (!canonicalLabel) continue;
+    seen.add(e.id);
+    out.push({
+      id: e.id,
+      day:
+        typeof e.day === 'number' && Number.isFinite(e.day)
+          ? Math.max(0, Math.trunc(e.day))
+          : 0,
+      month:
+        typeof e.month === 'number' && Number.isFinite(e.month)
+          ? Math.max(0, Math.trunc(e.month))
+          : 0,
+      // The label is the entry's own canonical text, never the save's.
+      labelAr: canonicalLabel,
+    });
+  }
+  return out.length > 0 ? out.slice(-MAX_CHRONICLE_ENTRIES) : undefined;
 }
 
 export type GameAction =
@@ -1966,7 +2232,14 @@ function makeCue(cue: AudioCue) {
  * A rejected/no-op action (same state reference back) signs nothing.
  */
 export function gameReducer(state: GameState, action: GameAction): GameState {
-  const next = gameReducerInner(state, action);
+  // Event-driven registration (owner, 2026-12-05 21:05): EVERY action
+  // passes through the registration pass — the completing action
+  // itself registers its objective completions, achievement toast,
+  // ledger record and emergent chronicle entries in the same tick,
+  // whichever case handled it. Cases that already evaluate keep their
+  // behaviour (the pass then completes nothing new and returns the
+  // state untouched).
+  const next = withEventRegistration(state, gameReducerInner(state, action));
   const now = Date.now();
   if (action.type === 'TICK') {
     const accrued = accruePlayTick(next.kingsCoin, now);

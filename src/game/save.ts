@@ -216,6 +216,11 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     tickerMessage: state.tickerMessage,
     level: state.level,
     objectives: state.objectives,
+    // Event-driven registration: the chronicle is serialized only once
+    // a milestone exists — a milestone-free save stays byte-identical.
+    ...(state.chronicle && state.chronicle.length > 0
+      ? { chronicle: state.chronicle }
+      : {}),
     villagesJoined: state.villagesJoined,
     level2CompletedShown: state.level2CompletedShown,
     // Decision 136: serialized ONLY once credited / once a notice
