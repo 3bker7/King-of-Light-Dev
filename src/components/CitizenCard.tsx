@@ -466,7 +466,9 @@ export function CitizenCard({
             <span className={moodClass}>{citizen.moodAr}</span>
           </div>
         ) : (
-          // Not a registry citizen (palace guard / the advisor): court
+          // Not a registry citizen (the advisor — palace guards are
+          // registry citizens since 2026-12-06 and take the full
+          // profile path above): court
           // staff, with no personal record to show. The card says so
           // plainly instead of dressing the kingdom-wide satisfaction
           // fallback up as this person's own mood.

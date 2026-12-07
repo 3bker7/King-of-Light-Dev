@@ -471,7 +471,15 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
     footprint: 'full',
     cost: 0,
     cycleSeconds: null,
-    workers: 0,
+    // Guards-as-citizens (owner law, 2026-12-06): the palace guard is a
+    // REAL post — two crew seats at the palace, filled by the labor
+    // office from the registry's unemployed like every crown job, and
+    // paid the palace wage (WAGE_BY_THEME.palace). Before this, the
+    // palace declared workers: 0 and the visual layer invented 1-2
+    // synthetic 'police' bodies with no registry citizen behind them —
+    // the fake («وهمية») guard card the owner rejected. An unfilled
+    // guard post now simply stands empty: no body is spawned for it.
+    workers: 2,
     unlockLevel: 1,
     nonDemolishable: true,
   },
@@ -1073,6 +1081,10 @@ export const MINIMUM_WAGE_DECREE_MAX = 1_000_000;
 
 // Monthly gold wage per staffed worker, by workplace theme (themes with workers === 0 pay nothing)
 export const WAGE_BY_THEME: Partial<Record<ThemeId, number>> = {
+  // Guards-as-citizens (2026-12-06): a palace guard earns the sea /
+  // bakery hand's wage (12) — a standing watch is skilled, physical
+  // work, paid from the treasury like every crown post.
+  palace: 12,
   well: 8,
   farm: 10,
   wheat_farm: 10,

@@ -611,6 +611,11 @@ const BREAK_ARRIVED_TEXT: Record<BreakThemeId, string> = {
 
 export function themeToWorkerRole(themeId: ThemeId): CitizenRoleId | null {
   switch (themeId) {
+    // Guards-as-citizens (2026-12-06): a citizen employed at the palace
+    // IS the palace guard — he renders in the police uniform, bound to
+    // his registry record like every other worker.
+    case 'palace':
+      return 'police';
     case 'farm':
     case 'wheat_farm':
     case 'cotton_farm':
@@ -941,6 +946,14 @@ export class PeopleAgentsManager {
     { sessionId: number; mosqueCubeId: number; remaining: number }
   >();
   private offscreenPrayerDispatchedKey: string | null = null;
+  // Guards-as-citizens fallout (2026-12-06): while sync() builds the
+  // new roster, agents created so far live in a local nextAgents list,
+  // NOT in this.agents — dwell-claim checks that scan only this.agents
+  // are blind to siblings created moments earlier in the same pass, so
+  // two children of one house could claim dwell points 0.02 apart
+  // (citizen-life D1). sync() publishes the in-progress roster here so
+  // dwellSlotClaimed can see it; it is null outside roster building.
+  private rosterInProgress: LivingAgent[] | null = null;
 
   constructor(blobShadowTexture: THREE.CanvasTexture | null) {
     // Round-1 (E6): the robe is now a torso tunic (0.52..1.18) over separate
@@ -2223,6 +2236,35 @@ export class PeopleAgentsManager {
           chosen = bestEffort;
         }
       }
+      // Guards-as-citizens fallout (2026-12-06): at the palace
+      // doorstep the first ring collapses — most angles step into
+      // the palace footprint, so nearly every courtyard visitor was
+      // handed the bare doorstep anchor and bodies stacked on one
+      // point for a whole leisure stay (citizen-life A3, worst
+      // streak ~31s, measured on this build's reshuffled roster).
+      // When the ring yields nothing, scan ONE wider ring before
+      // surrendering to the shared anchor; venueDwellPoint's own
+      // face-target fallback still engages when even that fails
+      // (chosen stays the anchor only in that case).
+      if (chosen === anchor) {
+        for (let k = 0; k < 12; k++) {
+          const ang = baseAngle + (k * Math.PI) / 6;
+          const cx = anchor.x + Math.cos(ang) * radius * 1.8;
+          const cz = anchor.z + Math.sin(ang) * radius * 1.8;
+          if (isPointOverWater(cx, cz, this.seaCoords)) continue;
+          if (isCorridorPinchPoint(this.streetGrid, cx, cz)) continue;
+          if (
+            !isSegmentClear(this.streetGrid, anchor.x, anchor.z, cx, cz, cubeId)
+          ) {
+            continue;
+          }
+          if (this.dwellSlotClaimed(agent, key, cx, cz, minSeparation)) {
+            continue;
+          }
+          chosen = { x: cx, z: cz };
+          break;
+        }
+      }
     }
     agent.dwellPoints.set(key, chosen);
     return chosen;
@@ -2243,7 +2285,14 @@ export class PeopleAgentsManager {
     cz: number
   ): number {
     let nearest = Infinity;
-    for (const other of this.agents) {
+    // Guards-as-citizens reconciliation (adoption, 2026-12-06): during a
+    // roster rebuild the incoming citizens live in rosterInProgress, not
+    // yet in this.agents — their dwell claims must count too, or two
+    // citizens are handed points ~0.02 apart (citizen-life D1).
+    const roster = this.rosterInProgress
+      ? [...this.agents, ...this.rosterInProgress]
+      : this.agents;
+    for (const other of roster) {
       if (other === agent) continue;
       const od = other.dwellPoints.get(key);
       if (od) {
@@ -2515,7 +2564,7 @@ export class PeopleAgentsManager {
         ((agent.state === 'PRAYING' || agent.state === 'ENTERING_MOSQUE') &&
         agent.prayerMosqueSpot
           ? agent.prayerMosqueSpot.doorstep
-          : agent.role === 'police'
+          : this.guardLivesAtPalace(agent)
             ? this.palaceSpot.doorstep
             : agent.homeSpot.doorstep);
       // Bunching fix (owner, 2026-12-06): a citizen stepping out of
@@ -2618,6 +2667,17 @@ export class PeopleAgentsManager {
     };
   }
 
+  /**
+   * Guards-as-citizens (2026-12-06): a guard bound to a registry citizen
+   * LIVES at his real home like every citizen — the palace is his
+   * workplace, not his house. Only a citizen-less police figure (none
+   * exist after this build; the advisor is a separate figure) would
+   * bunk at the palace, as the old synthetic guards did.
+   */
+  private guardLivesAtPalace(agent: LivingAgent): boolean {
+    return agent.role === 'police' && agent.citizenId === null;
+  }
+
   private resolveAgentSchedule(agent: LivingAgent): {
     phase: SchedulePhase;
     isStudent: boolean;
@@ -2630,7 +2690,9 @@ export class PeopleAgentsManager {
         : null;
 
     if (!citizen) {
-      // Visual-only fallback for palace guards (no police_post slot in build) or shoreline fishers
+      // Visual-only fallback for citizen-less figures (the advisor's
+      // kind) or shoreline fishers. Guards are registry citizens since
+      // 2026-12-06 and never take this path — they resolve above.
       const synthAge =
         agent.role === 'child' ? 9 : agent.role === 'elder' ? 62 : 28;
       const synthBirthMonth = this.totalMonths - synthAge;
@@ -2681,7 +2743,7 @@ export class PeopleAgentsManager {
   private tuckAgentIndoors(agent: LivingAgent): void {
     agent.doorstepBouts = 0;
     const anchor =
-      agent.role === 'police' ? this.palaceSpot : agent.homeSpot;
+      this.guardLivesAtPalace(agent) ? this.palaceSpot : agent.homeSpot;
     agent.x = anchor.doorstep.x;
     agent.z = anchor.doorstep.z;
     const y = this.getLandHeight(agent.x, agent.z);
@@ -2711,14 +2773,14 @@ export class PeopleAgentsManager {
     }
     this.exitIndoorAtDoorstep(agent);
     const anchor =
-      agent.role === 'police' ? this.palaceSpot : agent.homeSpot;
+      this.guardLivesAtPalace(agent) ? this.palaceSpot : agent.homeSpot;
     agent.activeBreakSpot = null;
     agent.state = 'TO_HOME';
     agent.stateTimer = 0;
     this.routeAgentTo(
       agent,
       anchor.doorstep,
-      agent.role === 'police' ? 'palace' : 'house',
+      this.guardLivesAtPalace(agent) ? 'palace' : 'house',
       anchor.faceTarget,
       anchor.cubeId,
       anchor.approachOffset
@@ -2797,11 +2859,11 @@ export class PeopleAgentsManager {
 
     // sleep or home_morning -> walk home cleanly
     agent.prayerReturnTarget = 'home';
-    const anchor = agent.role === 'police' ? this.palaceSpot : agent.homeSpot;
+    const anchor = this.guardLivesAtPalace(agent) ? this.palaceSpot : agent.homeSpot;
     this.routeAgentTo(
       agent,
       anchor.doorstep,
-      agent.role === 'police' ? 'palace' : 'house',
+      this.guardLivesAtPalace(agent) ? 'palace' : 'house',
       anchor.faceTarget,
       anchor.cubeId,
       anchor.approachOffset
@@ -3674,13 +3736,16 @@ export class PeopleAgentsManager {
       citizen: Citizen | null;
     }> = [];
 
-    // Internal security police officers (1-2 depending on population)
-    if (targetCount >= 6) {
-      desiredSpecs.push({ role: 'police', workSpot: null, citizen: null });
-    }
-    if (targetCount >= 22) {
-      desiredSpecs.push({ role: 'police', workSpot: null, citizen: null });
-    }
+    // Guards-as-citizens (owner law, 2026-12-06): there are NO synthetic
+    // police specs anymore. The palace guard posts are real crown crew
+    // seats (THEMES.palace.workers) at the palace cube, filled by the
+    // labor office from the registry; a seated guard flows through the
+    // staffed-workers pass below (themeToWorkerRole('palace') ===
+    // 'police') bound to his real citizen record, and his card is the
+    // full citizen profile. A post the labor office could not fill
+    // stands EMPTY — this layer never invents a guard body. (The old
+    // code pushed 1-2 citizen:null 'police' specs by population size;
+    // the owner called that card «وهمية» — fake.)
 
     // Staffed workers — bound to real registry citizens employed at each exact cube + theme.
     // A slot whose job is held by NO registry citizen spawns NO figure:
@@ -3849,6 +3914,7 @@ export class PeopleAgentsManager {
         }
       }
       const nextAgents: LivingAgent[] = [];
+      this.rosterInProgress = nextAgents;
       const consumedAgentIds = new Set<number>();
 
       for (let i = 0; i < specCount; i++) {
@@ -4043,7 +4109,9 @@ export class PeopleAgentsManager {
 
           // Spawn cleanly on valid doorstep / palace courtyard anchor (never inside walls or water)
           const startAnchor =
-            spec.role === 'police' ? this.palaceSpot.doorstep : home.doorstep;
+            spec.role === 'police' && !spec.citizen
+              ? this.palaceSpot.doorstep
+              : home.doorstep;
           const built = this.createAgentMesh(
             id,
             spec.role,
@@ -4144,6 +4212,7 @@ export class PeopleAgentsManager {
       for (let i = 0; i < nextAgents.length; i++) {
         this.agents.push(nextAgents[i]);
       }
+      this.rosterInProgress = null;
       // Bunching fix (owner, 2026-12-06): citizens spawn standing ON
       // their home doorstep anchor — the whole household on one
       // identical point (in genesis both founding households share
@@ -4237,8 +4306,8 @@ export class PeopleAgentsManager {
    * Mega-audit Tier 1 (V1/V2): refresh one agent's world-visible truth
    * from his bound citizen — illness mode/stage from the pure health
    * function, his OWN mood band from his own memories, and the walk
-   * pace + posture those two imply. Synthetic agents (guards, the
-   * advisor) have no citizen: they stay neutral, full pace, upright.
+   * pace + posture those two imply. A citizen-less agent (only the
+   * advisor's kind remains) stays neutral, full pace, upright.
    */
   private refreshAgentWorldStatus(agent: LivingAgent): void {
     const citizen =
@@ -4594,8 +4663,9 @@ export class PeopleAgentsManager {
   /**
    * Mega-audit Tier 1 (V2): a citizen's mood is HIS OWN — computed from
    * his own memories — never the kingdom's satisfaction wearing a
-   * personal label. Only synthetic figures (guards, the advisor), who
-   * have no memories to read, fall back to the kingdom mood.
+   * personal label. Only a citizen-less figure (the advisor), who has
+   * no memories to read, falls back to the kingdom mood. A guard is a
+   * registry citizen since 2026-12-06: his mood is his own.
    */
   private moodForCitizen(citizenId: number | null): {
     moodAr: string;
@@ -5007,7 +5077,7 @@ export class PeopleAgentsManager {
         case 'ENTERING_HOME':
         case 'TO_HOME':
           destinationAr =
-            a.role === 'police'
+            a.role === 'police' && a.citizenId === null
               ? THEME_GOING_TEXT.palace
               : a.illnessMode === 'clinic' || a.illnessMode === 'rest'
                 ? 'في طريقه إلى بيته للراحة — مريض'
@@ -5219,7 +5289,7 @@ export class PeopleAgentsManager {
       // Shared 200ms step-forward shrink into front door (houses, mosques, and indoor service buildings)
       if (a.state === 'ENTERING_HOME') {
         const doorAnchor =
-          a.role === 'police' ? this.palaceSpot : a.homeSpot;
+          this.guardLivesAtPalace(a) ? this.palaceSpot : a.homeSpot;
         // V8: house (and palace) doors fit an adult — a slight duck only.
         if (this.stepDoorEntryAnimation(a, doorAnchor, dt, 0.85)) {
           a.state = 'AT_HOME';

@@ -125,10 +125,17 @@ check('R11/setup: farm crew size is 2', THEMES.farm.workers === 2, `workers=${TH
     on118.length === 2 && on119.length === 2,
     `plot118=[${on118.join(',')}] plot119=[${on119.join(',')}]`
   );
+  // Guards-as-citizens migration (fix round 2026-12-07): the palace's
+  // two guard posts are crown seats in the same matching, so of the
+  // five candidates four fill the farm crews and the fifth seats as a
+  // palace guard (was: seated === 4 when the palace had no posts).
+  // The no-two-jobs intent is asserted directly: seated ids unique.
+  const seatedIds = res.citizens.filter((c) => c.jobCubeId !== null).map((c) => c.id);
+  const palaceSeated = res.citizens.filter((c) => c.jobThemeId === 'palace').length;
   check(
-    'R11/crown: no citizen holds two jobs',
-    res.citizens.filter((c) => c.jobCubeId !== null).length === 4,
-    `seated=${res.citizens.filter((c) => c.jobCubeId !== null).length}`
+    'R11/crown: no citizen holds two jobs (5 seated: 4 farm crew + 1 palace guard)',
+    seatedIds.length === 5 && new Set(seatedIds).size === 5 && palaceSeated === 1,
+    `seated=${seatedIds.length} palace=${palaceSeated}`
   );
 }
 

@@ -87,7 +87,11 @@ function synth(template: Citizen, over: Partial<Citizen>): Citizen {
   check('FIX1: palace province reports homelessCount 2', palace.homelessCount === 2, `got=${(palace as any).homelessCount}`);
   check('FIX1: palace province reports waitingHouseholds 1', palace.waitingHouseholds === 1, `got=${(palace as any).waitingHouseholds}`);
   check('FIX1: employedCitizens is a real registry count (0, no jobs yet)', palace.employedCitizens === 0, `got=${(palace as any).employedCitizens}`);
-  check('FIX1: vacantSeats is 0 (no worker-needing building yet)', palace.vacantSeats === 0, `got=${(palace as any).vacantSeats}`);
+  // Guards-as-citizens migration (fix round 2026-12-07): genesis now
+  // carries the palace's two real guard posts, unfilled until the
+  // first labor matching — vacantSeats counts them honestly (was 0
+  // when the palace declared workers: 0).
+  check('FIX1: vacantSeats is 2 (the two unfilled palace guard posts)', palace.vacantSeats === 2, `got=${(palace as any).vacantSeats}`);
   const share = getProvinceHousedShare(palace, s.cubes, s.citizens);
   check('FIX1: housed share counts the homeless in the denominator', share.total === 8 && share.housed === 6, `housed=${share.housed} total=${share.total}`);
   check('FIX1: housed ratio is 0.75, not the old 100%', Math.abs(share.ratio - 0.75) < 1e-9, `ratio=${share.ratio}`);

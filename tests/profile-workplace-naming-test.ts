@@ -168,6 +168,15 @@ function buildScenario(): GameState {
   s = employ(s, 7, privCube, 'farm', 6);
   // citizen 6 -> his OWN private farm (employer = himself)
   s = employ(s, 6, privCube, 'farm', 6);
+  // Guards-as-citizens migration (fix round 2026-12-07): the palace
+  // guard is a REAL registry citizen seated at a palace post (the
+  // labor office fills both posts at the first matching; this
+  // scenario seats citizen 5 by hand like its other employments).
+  // The old premise — a synthetic citizen-less 'police' figure with a
+  // «طاقم القصر» staff card — is superseded by that design: an
+  // unfilled post spawns no figure at all.
+  const palaceCube = s.cubes.find((c) => c.themeId === 'palace')!;
+  s = employ(s, 5, palaceCube, 'palace', null);
   return s;
 }
 
@@ -261,8 +270,9 @@ const byId = (id: number) => s.citizens.find((c) => c.id === id)!;
       `missing: ${missing.join(', ')} htmlLen=${html.length}`
     );
     check(
-      'D1 staff: guard card honestly states he is palace staff, not a registry citizen',
-      html.includes('طاقم القصر')
+      'D1 staff: guard figure is bound to his registry record (citizenId=5), no «طاقم القصر» staff card',
+      info.citizenId === 5 && !html.includes('طاقم القصر'),
+      `citizenId=${info.citizenId}`
     );
   }
   // The employed farmer through the same live tap path (agent -> info).

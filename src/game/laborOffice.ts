@@ -15,6 +15,9 @@ export type MatchWeightRow = Partial<Record<CitizenAttrKey, number>>;
 
 // Element 3.2: Exact competence weights (every row sums to 1.0)
 export const MATCH_WEIGHTS: Partial<Record<ThemeId, MatchWeightRow>> = {
+  // Guards-as-citizens (2026-12-06): the palace guard is matched like
+  // any crown post — a watchman is picked for body and health first.
+  palace: { physical: 0.55, health: 0.3, professional: 0.15 },
   // Mines & extraction
   iron_mine: { physical: 0.55, professional: 0.3, health: 0.15 },
   copper_mine: { physical: 0.55, professional: 0.3, health: 0.15 },

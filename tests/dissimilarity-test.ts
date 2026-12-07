@@ -272,7 +272,31 @@ function monthlyInput(s: GameState, palaceGold: number) {
     cvFiled: true,
     cvFiledMonth: 0, // waiting since month 0 — the old code evicted on this timer
   });
-  const after24 = runLaborMatching([incumbent, waiter], cubes, 10, 24);
+  // Guards-as-citizens migration (2026-12-06): the palace's two guard
+  // posts exist in this kingdom — left vacant, an unemployed
+  // challenger would (correctly) be seated there instead of
+  // contesting the farm. Two strong incumbents hold the posts so the
+  // stability contest below is purely over the farm job.
+  const palaceCube = cubes.find((c) => c.themeId === 'palace')!;
+  const guardA = mkWorker(adults[3], 80, {
+    jobCubeId: palaceCube.id,
+    jobSlot: 0,
+    jobThemeId: 'palace',
+    employerId: null,
+    jobSinceMonth: 0,
+    cvFiled: true,
+    cvFiledMonth: null,
+  });
+  const guardB = mkWorker(adults[4], 80, {
+    jobCubeId: palaceCube.id,
+    jobSlot: 0,
+    jobThemeId: 'palace',
+    employerId: null,
+    jobSinceMonth: 0,
+    cvFiled: true,
+    cvFiledMonth: null,
+  });
+  const after24 = runLaborMatching([incumbent, waiter, guardA, guardB], cubes, 10, 24);
   const incAfter = after24.citizens.find((c) => c.id === incumbent.id)!;
   check(
     'S5: a merely-waiting challenger never evicts the incumbent (24 months)',

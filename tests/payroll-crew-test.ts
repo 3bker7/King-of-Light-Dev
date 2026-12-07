@@ -47,6 +47,12 @@ function check(name: string, cond: boolean, detail = '') {
 
 const FARM_WAGE = WAGE_BY_THEME.farm ?? 0;
 const FARM_CREW = THEMES.farm.workers;
+// Guards-as-citizens (2026-12-06): every genesis fixture also carries
+// the palace's two real guard posts — the migrations below count them
+// as the crown crew they now are instead of pretending the palace
+// employs nobody.
+const PALACE_WAGE = WAGE_BY_THEME.palace ?? 0;
+const PALACE_CREW = THEMES.palace.workers;
 
 function emptyCubeOf(cubes: Cube[]): Cube {
   return cubes.find(
@@ -128,9 +134,9 @@ function baseState(): { s: GameState; cubes: Cube[]; farmCube: Cube } {
   );
   const due = computeMonthlyPayroll(cubes, 10).due;
   check(
-    'payroll due is wage x crew size (treasury obligation unchanged)',
-    due === FARM_WAGE * FARM_CREW,
-    `due=${due} expected=${FARM_WAGE * FARM_CREW}`
+    'payroll due is wage x crew size, farm + palace crews (treasury obligation unchanged)',
+    due === FARM_WAGE * FARM_CREW + PALACE_WAGE * PALACE_CREW,
+    `due=${due} expected=${FARM_WAGE * FARM_CREW + PALACE_WAGE * PALACE_CREW}`
   );
   const dist = distributePayrollToCitizens(matched, cubes, 10, due);
   check(
@@ -143,14 +149,18 @@ function baseState(): { s: GameState; cubes: Cube[]; farmCube: Cube } {
   for (const c of dist.citizens) {
     const before = matched.find((m) => m.id === c.id)!.wealth;
     const delta = c.wealth - before;
+    // Every seated crown worker (farm hand or palace guard) gains
+    // exactly his own theme's wage; everyone else gains nothing.
+    const seated = matched.find((m) => m.id === c.id)!;
+    const ownWage =
+      seated.jobThemeId !== null ? (WAGE_BY_THEME[seated.jobThemeId] ?? 0) : 0;
     if (crewIds.has(c.id)) {
       if (delta !== FARM_WAGE) eachOwnWage = false;
-    } else if (delta !== 0) {
-      outsidersZero = false;
     }
+    if (delta !== ownWage) outsidersZero = false;
   }
   check(
-    `every crew member gains exactly his own wage (${FARM_WAGE}), nobody gains wage x crew`,
+    `every farm crew member gains exactly his own wage (${FARM_WAGE}), nobody gains wage x crew`,
     eachOwnWage
   );
   check('non-workers gain nothing from crown payroll', outsidersZero);
@@ -225,9 +235,31 @@ function baseState(): { s: GameState; cubes: Cube[]; farmCube: Cube } {
   const mid = mkCitizen(adults[2], 55, {
     cvFiledMonth: 24,
   });
+  // Guards-as-citizens migration (2026-12-06): the palace's two guard
+  // posts exist in this kingdom too — left vacant, Pass 1 would seat
+  // the challenger there (correct new-world behaviour, but not what
+  // this section measures). Two strong incumbents hold the posts, so
+  // the contest below is purely over the farm crew: a challenger must
+  // also fail against them (80+15 tenure = 95; 55 and even the star's
+  // 95 cannot clear 95+15).
+  const palaceCube = cubes.find((c) => c.themeId === 'palace')!;
+  const guardA = mkCitizen(adults[4], 80, {
+    jobCubeId: palaceCube.id,
+    jobSlot: 0,
+    jobThemeId: 'palace',
+    jobSinceMonth: 0,
+    cvFiledMonth: null,
+  });
+  const guardB = mkCitizen(adults[5], 80, {
+    jobCubeId: palaceCube.id,
+    jobSlot: 0,
+    jobThemeId: 'palace',
+    jobSinceMonth: 0,
+    cvFiledMonth: null,
+  });
   // Month 24: strong scores 80+15(tenure cap)=95, weak 30+15=45.
   // mid competence 55 < 45+15=60 -> cannot displace anyone.
-  const r1 = runLaborMatching([strong, weak, mid], cubes, 10, 24);
+  const r1 = runLaborMatching([strong, weak, mid, guardA, guardB], cubes, 10, 24);
   check(
     'a mid challenger who cannot clear the weakest member stays unemployed',
     r1.citizens.find((c) => c.id === mid.id)!.jobCubeId === null &&
@@ -240,6 +272,7 @@ function baseState(): { s: GameState; cubes: Cube[]; farmCube: Cube } {
     10,
     24
   );
+  // (r1.citizens carries the two palace guards forward, posts held.)
   const weakAfter = r2.citizens.find((c) => c.id === weak.id)!;
   const strongAfter = r2.citizens.find((c) => c.id === strong.id)!;
   const starAfter = r2.citizens.find((c) => c.id === star.id)!;

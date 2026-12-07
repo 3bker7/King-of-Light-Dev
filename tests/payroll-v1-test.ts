@@ -68,7 +68,11 @@ function placeSea(s: GameState): GameState {
 }
 
 /** Genesis + a staffed farm and a staffed sea (the reasonable
- * player's first workplaces), crews seated by labor matching. */
+ * player's first workplaces), crews seated by labor matching.
+ * Guards-as-citizens migration (2026-12-06): the same matching also
+ * seats the palace's two real guards in every fixture below — the
+ * expected totals count all three crews (farm 2 + sea 2 + palace 2
+ * = 6 crown workers), which is the new world truth, not a fudge. */
 function farmSeaState(seed = 13): GameState {
   let s = createFreshGameState(seed);
   s = placeSea(s);
@@ -115,14 +119,14 @@ function processorInput(
 {
   let s = farmSeaState();
   const crew = getCrownCrewAssignments(s.citizens, s.cubes, s.population);
-  check('A fixture: farm + sea fully crewed (4 workers)', crew.workers === 4, `workers=${crew.workers}`);
+  check('A fixture: farm + sea + palace fully crewed (6 workers)', crew.workers === 6, `workers=${crew.workers}`);
   // The king picks monthly at the first choice moment (queued at
   // genesis, effective at the month-1 boundary).
   s = gameReducer(s, { type: 'SET_SALARY_SYSTEM', mode: 'monthly' });
   check('A: the monthly choice queues for the boundary', s.salarySystem.mode === 'daily' && s.salarySystem.pendingMode === 'monthly');
   const mp = runMonthlyProcessor(processorInput(s, { isOffline: true }));
   check('A: the switch took effect AT the boundary and locked from it', mp.salarySystem.mode === 'monthly' && mp.salarySystem.lockedUntilMonth === 4, JSON.stringify(mp.salarySystem));
-  check('A: month-1 advance at the live floor of 12 is exactly 60 (panel prediction)', mp.lastPayroll.due === 60 && mp.lastPayroll.paid === 60, JSON.stringify(mp.lastPayroll));
+  check('A: month-1 advance at the live floor of 12 is exactly 90 (60 farm+sea panel prediction + 30 for the two palace guards)', mp.lastPayroll.due === 90 && mp.lastPayroll.paid === 90, JSON.stringify(mp.lastPayroll));
   check('A: the advance is ledgered under the new honest name', mp.ledgerItems.some((e) => e.labelAr.includes('علاوة النظام الشهري')), mp.ledgerItems.map((e) => e.labelAr).join(' | '));
   check('A: no ledger line anywhere carries the retired name', !mp.ledgerItems.some((e) => e.labelAr.includes('بدل تأخير')));
   check('A: the treasury stayed solvent through the advance', mp.gold >= 0, `gold=${mp.gold}`);
@@ -146,6 +150,7 @@ function processorInput(
   const { crew } = getCrownCrewAssignments(s.citizens, s.cubes, s.population);
   const farmCrew = crew.filter((m) => m.themeId === 'farm');
   const seaCrew = crew.filter((m) => m.themeId === 'sea');
+  const palaceCrew = crew.filter((m) => m.themeId === 'palace');
   check('B: each farm worker gains exactly 1,250 silver (wage 10 x 125%)',
     farmCrew.every((m) => gain(m.citizen.id) === 1250),
     farmCrew.map((m) => gain(m.citizen.id)).join(','));
@@ -154,9 +159,12 @@ function processorInput(
   check('B: each sea worker gains exactly 1,500 silver (wage 12 x 125%)',
     seaCrew.every((m) => gain(m.citizen.id) === 1500),
     seaCrew.map((m) => gain(m.citizen.id)).join(','));
-  check('B: settlement due == paid == 5,500 silver, treasury lost exactly that',
-    res.dueSilver === 5500 && res.paidSilver === 5500 &&
-      res.treasury.gold === 945 && res.treasury.silver === 0,
+  check('B: each palace guard gains exactly 1,500 silver (wage 12 x 125%) — guards are paid like every crown hand',
+    palaceCrew.length === 2 && palaceCrew.every((m) => gain(m.citizen.id) === 1500),
+    palaceCrew.map((m) => gain(m.citizen.id)).join(','));
+  check('B: settlement due == paid == 8,500 silver (5,500 farm+sea + 3,000 palace), treasury lost exactly that',
+    res.dueSilver === 8500 && res.paidSilver === 8500 &&
+      res.treasury.gold === 915 && res.treasury.silver === 0,
     `due=${res.dueSilver} paid=${res.paidSilver} treasury=${res.treasury.gold}/${res.treasury.silver}`);
 }
 
@@ -222,7 +230,7 @@ function processorInput(
     crew.map((m) => gains.get(m.citizen.id)).join(','));
   check('D: world silver value conserved on every one of the 30 days', conservedEveryDay);
   check('D: after a full month the treasury purse is back to whole gold (carries returned)',
-    treasury.silver === 0 && treasury.gold === 500 - 48,
+    treasury.silver === 0 && treasury.gold === 500 - 72,
     `treasury=${treasury.gold}/${treasury.silver}`);
   check('D: after a full month every citizen\'s silver fraction is back to 0',
     crew.every((m) => (citizens.find((c) => c.id === m.citizen.id)?.wageSilver ?? 0) === 0));
@@ -360,7 +368,7 @@ function processorInput(
     `payroll=${JSON.stringify(mp.lastPayroll)}`);
 
   // daily -> monthly: at the effective boundary the advance is paid
-  // exactly once (farm + sea at the floor: 60), and nothing else.
+  // exactly once (farm + sea + palace at the floor: 90), and nothing else.
   let s2 = farmSeaState();
   s2 = {
     ...s2,
@@ -371,8 +379,8 @@ function processorInput(
     },
   };
   const mp2 = runMonthlyProcessor(processorInput(s2, { isOffline: true }));
-  check('F: daily->monthly pays the advance exactly once at the boundary (60)',
-    mp2.salarySystem.mode === 'monthly' && mp2.lastPayroll.due === 60 && mp2.lastPayroll.paid === 60,
+  check('F: daily->monthly pays the advance exactly once at the boundary (90)',
+    mp2.salarySystem.mode === 'monthly' && mp2.lastPayroll.due === 90 && mp2.lastPayroll.paid === 90,
     `payroll=${JSON.stringify(mp2.lastPayroll)} mode=${mp2.salarySystem.mode}`);
   check('F: the choice card is raised at a boundary while no choice was made',
     (() => {
@@ -392,8 +400,8 @@ function processorInput(
   s = gameReducer(s, { type: 'SET_MINIMUM_WAGE', amount: 1000 });
   const briefing = advisorBriefing(s);
   const warning = briefing.lines.find((l) => l.textAr.includes('رواتب الشهر القادم المتوقعة'));
-  check('G: the advisor warns with the real projection (4 workers x 1,000 floor = 4,000)',
-    Boolean(warning) && warning!.textAr.includes('4000'),
+  check('G: the advisor warns with the real projection (6 workers x 1,000 floor = 6,000)',
+    Boolean(warning) && warning!.textAr.includes('6000'),
     warning?.textAr ?? 'no warning line');
   const calm = advisorBriefing(farmSeaState());
   check('G: no warning when the payroll is well inside the quarter',

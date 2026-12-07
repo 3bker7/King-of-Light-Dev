@@ -128,13 +128,28 @@ const MONTH_MS = 30 * 3600 * 1000; // 30 game days at 1 real hour each
   }
   const d = (n: number) => byDay.get(n) ?? { sat: -1, food: -1, pop: -1 };
   check('D1 curve: day 1 starts at 85 with the full buffer', d(1).sat === 85 && d(1).food === 100 && d(1).pop === 10, JSON.stringify(d(1)));
-  check('D1 curve: day 3 still 85 (BEFORE: crashed to 20)', d(3).sat === 85 && d(3).food === 80, JSON.stringify(d(3)));
+  // Guards-as-citizens migration, fix round 2026-12-07 (re-pin with
+  // cause): on the guards branch's own base there was no daily
+  // matching, so the guard posts stood unfilled through this window
+  // and the unfilled-staffing dent read 84/83/83. On current main the
+  // complaints daily matching seats both guards at the first day
+  // rollover, so the curve is back on the pristine nobody-works
+  // satisfaction line: 85/85/85 (food/pop unchanged). The anti-cliff
+  // intent is unchanged: BEFORE the original fix this probe read 20
+  // on day 3.
+  check('D1 curve: day 3 still 85 (guards seated by daily matching; BEFORE: crashed to 20)', d(3).sat === 85 && d(3).food === 80, JSON.stringify(d(3)));
   check('D1 curve: day 5 still 85 and GROWING (pop 12)', d(5).sat === 85 && d(5).pop === 12, JSON.stringify(d(5)));
   check('D1 curve: day 7 still 85 — a full forgiving week', d(7).sat === 85 && d(7).food === 34, JSON.stringify(d(7)));
   check('D1 curve: day 8 warns before it bites (sat 60-84, food left)', d(8).sat >= 60 && d(8).sat < 85 && d(8).food > 0, JSON.stringify(d(8)));
   check('D1 curve: pressure is real — food runs out by day 9-10 if the king never builds', d(9).food === 0 || d(10).food === 0, `d9 ${JSON.stringify(d(9))} d10 ${JSON.stringify(d(10))}`);
   check('D1 curve: a ruined careless kingdom floors at 5 citizens, never 0', d(16).pop === 5, JSON.stringify(d(16)));
-  check('D1 curve: the careless king keeps his 1,500 gold to recover with', s.gold === 1500, `got ${s.gold}`);
+  // Guards-as-citizens migration, fix round 2026-12-07: the two seated
+  // guards draw daily palace wages through the careless window, so
+  // the king keeps ~1,491-1,493 of his 1,500 (measured across runs;
+  // the exact gold varies with which citizens hold the posts and when
+  // they leave during the famine — classic genesis attributes are
+  // drawn per run). Band, not a point pin, for that stated reason.
+  check('D1 curve: the careless king keeps ~1,49x gold to recover with (guard daily wages only)', s.gold >= 1485 && s.gold <= 1495, `got ${s.gold}`);
 }
 
 // ---------- D1 guidance: advisor food/water lessons (B8 deep-links) ----------
@@ -187,10 +202,13 @@ const MONTH_MS = 30 * 3600 * 1000; // 30 game days at 1 real hour each
   const farmCubes = s.cubes.map((c) => (c.id === 9 * 12 + 9 ? { ...c, themeId: 'farm' as const } : c));
   const daily = computeMonthlyPayroll(farmCubes, 10, 'daily');
   const monthly = computeMonthlyPayroll(farmCubes, 10, 'monthly');
-  check('WAGE: a staffed farm crew of 2 owes 20 daily / 25 monthly (crew-total premium)', daily.due === 20 && monthly.due === 25, `daily ${daily.due} monthly ${monthly.due}`);
+  // Guards-as-citizens migration (2026-12-06): genesis cubes also
+  // carry the palace's two real guard posts (wage 12, crew 2), so the
+  // payroll totals are farm (20/25) + palace (24/30) at table wages.
+  check('WAGE: staffed farm + palace crews owe 44 daily / 55 monthly (crew-total premium)', daily.due === 44 && monthly.due === 55, `daily ${daily.due} monthly ${monthly.due}`);
   const dailyF = computeMonthlyPayroll(farmCubes, 10, 'daily', 12);
   const monthlyF = computeMonthlyPayroll(farmCubes, 10, 'monthly', 12);
-  check('WAGE: with the live floor of 12 the same crew owes 24 daily / 30 monthly', dailyF.due === 24 && monthlyF.due === 30, `daily ${dailyF.due} monthly ${monthlyF.due}`);
+  check('WAGE: with the live floor of 12 the same crews owe 48 daily / 60 monthly', dailyF.due === 48 && monthlyF.due === 60, `daily ${dailyF.due} monthly ${monthlyF.due}`);
 
   // First choice: confirming the running default locks from now.
   const confirmed = gameReducer(s, { type: 'SET_SALARY_SYSTEM', mode: 'daily' });
@@ -244,9 +262,14 @@ const MONTH_MS = 30 * 3600 * 1000; // 30 game days at 1 real hour each
   const { restored } = simulateOfflineProgress(saved, T0 + MONTH_MS);
   const back = hydrateGameState(restored);
   check('D4 integration: month-1 upkeep due is 0 through the real monthly path', back.lastMonthStats.upkeepDue === 0, `got ${back.lastMonthStats.upkeepDue}`);
+  // Guards-as-citizens migration (2026-12-06): the day-31 payroll
+  // record now covers the farm crew (24 at the live floor of 12) plus
+  // ONE seated palace guard at 13 (wage 12 x the palace wage-pressure
+  // factor) — the second guard post stands honestly empty in this
+  // offline path (measured stable: workers 3, due 37 = paid 37).
   check(
-    'WAGE integration: month-1 payroll on the daily default is the crew\'s thirty daily pays (24 at the live floor of 12)',
-    back.lastPayroll?.due === 24 && back.lastPayroll?.paid === 24,
+    'WAGE integration: month-1 payroll on the daily default is the crews\' thirty daily pays (farm 24 at the live floor of 12 + one seated guard 13)',
+    back.lastPayroll?.due === 37 && back.lastPayroll?.paid === 37,
     JSON.stringify(back.lastPayroll)
   );
   check(
@@ -445,9 +468,9 @@ const MONTH_MS = 30 * 3600 * 1000; // 30 game days at 1 real hour each
   check('FLOOR: the floor can only be RAISED once set', lowered.minimumWageGold === 1000 && raised.minimumWageGold === 1600);
   const farmCubes = s.cubes.map((c) => (c.id === 9 * 12 + 9 ? { ...c, themeId: 'farm' as const } : c));
   check(
-    'FLOOR: a decreed floor binds every paid worker (farm crew at floor 1,000: daily 2,000 / monthly advance 2,500)',
-    computeMonthlyPayroll(farmCubes, 10, 'daily', 1000).due === 2000 &&
-      computeMonthlyPayroll(farmCubes, 10, 'monthly', 1000).due === 2500,
+    'FLOOR: a decreed floor binds every paid worker (farm + palace crews at floor 1,000: daily 4,000 / monthly advance 5,000)',
+    computeMonthlyPayroll(farmCubes, 10, 'daily', 1000).due === 4000 &&
+      computeMonthlyPayroll(farmCubes, 10, 'monthly', 1000).due === 5000,
     `daily ${computeMonthlyPayroll(farmCubes, 10, 'daily', 1000).due} monthly ${computeMonthlyPayroll(farmCubes, 10, 'monthly', 1000).due}`
   );
   const forgedFloor = stampSaveIntegrity({
