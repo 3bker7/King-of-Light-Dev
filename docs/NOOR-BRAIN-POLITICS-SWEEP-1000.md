@@ -3,11 +3,10 @@
 Every number here is printed by a run on this machine. Nothing is tuned, and nothing is
 estimated.
 
-The single line: answering a townsmen crisis with a permanent share of the crown's take
-instead of a tax cut that did nothing raises the highest standing the crown reaches and
-cuts flight and war, and the crown ends richer rather than poorer. It does not raise the
-standing the crown ends on, and it does not reduce riots. Both of those are said plainly
-below rather than smoothed over.
+The single line: answering a townsmen crisis with a permanent share of the crown's own take
+raises the highest standing the crown reaches and cuts flight and war. It does not raise the
+standing the crown ends on, it does not reduce riots, and the crown holding more money at
+the end is not explained yet and is chased, and left open, at the end of this document.
 
 ## What was run
 
@@ -75,30 +74,84 @@ Means over the seven seeds:
 
 ## What the run found, in plain words
 
-**The old answer was doing nothing at all.** In every one of the nine old-side townsmen
-crises, the tax rate before the answer and the tax rate after it are the same number, to
-three decimals: 0.099 to 0.099, 0.036 to 0.036, 0.072 to 0.072, and so on. The only thing
-that moved was the townsmen's own standing, and it moved down. So for a thousand years the
-crown was "answering" a crisis by making the complainants angrier and changing no policy.
-That is a defect in the existing layer, found by running it, not a design choice.
+**The old answer takes effect a year late, and my first reading of it was wrong.** The
+crisis line in the log prints the tax rate the kingdom actually charges, before the answer
+and after it, and in all nine old-side crises those two numbers are identical (0.099 to
+0.099, 0.036 to 0.036, 0.072 to 0.072). I first read that as the answer doing nothing. It is
+not. The answer writes the kingdom's base rate, and the rate the kingdom actually charges is
+that base times the ruler's own take, which is set at the start of the next year. Read one
+year later, the charge has halved and stays halved: seed 7, year 474, 0.099 in the crisis
+year and 0.049 in the year after, still 0.049 ten years on; the same at seed 17 year 675,
+seed 4242 year 462, and every other old-side crisis.
 
-**Because of that, the old crisis keeps coming back and the new one stops.** The nine
-old-side townsmen crises land at years 474, 668, 938, 675, 900, 713, 462, 849 and 612: a
-mean of year 699, spread across the whole millennium. The twelve new-side crises all land
-before year 166: years 82 to 165, mean 113. After the second concession the townsmen's
-standing stays above the line for the remaining eight centuries, and the crisis never
-returns.
+So the defect is in my log line, not in the game's answer: the log should read the charge
+one year on, and this document's earlier claim that the answer changed nothing was wrong.
+What is true is narrower, and it is why the crisis comes back: the relief arrives a year
+after the townsmen have already been counted as aggrieved, and the ruler's own take keeps
+growing afterwards, so the charge climbs again. The old-side crises therefore recur across
+the whole millennium while the new-side ones do not.
 
-**A permanent concession costs the crown less than the war it prevents.** The crown ends
-richer on the new side, by 6,919 on the mean, and carries two fewer war years on the mean.
-I did not predict this and I cannot yet explain it from the numbers in front of me: the
-concession cuts the crown's rate on its own take from, for example, 0.060 to 0.045 (seed 7, year 112), and the
-treasury still ends higher in four of the seven seeds and lower in three. It is measured, it is consistent, and it
-is not yet accounted for. It is the first thing to chase.
+**The old crisis keeps coming back and the new one stops.** The nine old-side townsmen
+crises land at years 474, 668, 938, 675, 900, 713, 462, 849 and 612: a mean of year 699,
+spread across the whole millennium. The twelve new-side crises all land before year 166:
+years 82 to 165, mean 113. After the second concession no further townsmen crisis fires in
+the remaining eight centuries, and the townsmen's political standing never returns to the
+level it was at when they rose: its lowest value after year 200 is 0.44 to 0.65 across the
+seven kingdoms, against 0.26 to 0.45 at the crises.
+
+**The crown holding more money is real but not explained, and it is not the crisis.** Chased
+below; the short version is that the difference does not appear when the crisis is answered
+and does not appear for a century or two afterwards, so it is not a price the crown avoids
+paying. It emerges late.
 
 **The change does not buy what it was hoped to buy.** Final standing moves by less than two
 points on the mean and is actually lower in three of seven seeds. Riots are flat. What it
 buys is the ceiling, the flight years and the war years.
+
+## Chasing the crown's money
+
+The difference is real enough to need an answer: over the years 501 to 1000 the new side's
+treasury is higher than the old side's in 2,338 of 3,500 paired years (67 per cent), and the
+mean gap is positive in all seven kingdoms, +3,298 gold.
+
+Two explanations were put up and both fail on the evidence.
+
+**That the concession changes what the crisis costs the crown, so it never pays the old
+price.** It does not, because neither answer costs gold. The old answer spends nothing and
+halves a rate; the concession spends nothing and gives up a share of a rate. And the money
+in the treasury is not what the crisis touches: at the old side's crises the treasury holds
+between 4,078 and 35,795, and at the new side's between 0 and 189, so if the crisis were
+spending money the two sides would part company in the crisis year. They do not.
+
+**That a kingdom which avoids its later crises keeps the years it would have spent
+recovering.** The new side has no later crises to recover from, so those years do not exist
+to be kept, but the size is wrong by an order of magnitude: the new side spends 17 fewer
+years below the 0.45 line on the mean, and 3,298 gold does not fall out of 17 years.
+
+What the logs actually show is when the gap opens. Measured from the first crisis year, the
+gap between the two treasuries, in gold:
+
+    seed  crisis   at crisis  +10   +50   +100   +200    +400
+    7     112          0        0     0     +133   +503  +19,473
+    13    118          0        0     0      0      0      0
+    17    114          0        0     0      0      0      0
+    5     101          0        0     0      0      0     +794
+    777   91           0        0     0      0      0      0
+    4242  82           0        0     0      0      0    +8,389
+    20261205 613   +1,403   +57  +5,874 +7,262 +4,256   (no new-side crisis at all; the old
+                                                        side had one the new side never had)
+
+For six kingdoms out of seven the two treasuries are the same to the gold for the first
+century and more after the crisis. The gap opens in the late centuries, and by then the two
+kingdoms are different places: their populations differ by up to 21,000 people in one
+direction and 17,000 in the other. That is divergence, not a price.
+
+So the honest state of it: the two histories separate at the crisis and then amplify
+differently, the new side more often ends up holding more money, and I have not found the
+mechanism. What would settle it is a per-year account of what the crown takes in and what it
+pays out, which the log does not carry and which needs a run that records those two numbers
+separately rather than only the purse they leave behind. That is the next step, and until it
+is done this stays open rather than explained.
 
 ## What is not measured here
 
