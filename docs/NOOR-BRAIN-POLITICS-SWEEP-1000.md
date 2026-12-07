@@ -92,8 +92,8 @@ returns.
 **A permanent concession costs the crown less than the war it prevents.** The crown ends
 richer on the new side, by 6,919 on the mean, and carries two fewer war years on the mean.
 I did not predict this and I cannot yet explain it from the numbers in front of me: the
-concession cuts the crown's rate on its own take from, for example, 0.099 to 0.045, and the
-treasury still ends higher in five of seven seeds. It is measured, it is consistent, and it
+concession cuts the crown's rate on its own take from, for example, 0.060 to 0.045 (seed 7, year 112), and the
+treasury still ends higher in four of the seven seeds and lower in three. It is measured, it is consistent, and it
 is not yet accounted for. It is the first thing to chase.
 
 **The change does not buy what it was hoped to buy.** Final standing moves by less than two
