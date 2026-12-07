@@ -237,6 +237,12 @@ interface LivingAgent {
   enterStartZ: number;
   walkPhase: number;
   workPhase: number;
+  // Genesis-frozen fix (owner, 2026-12-05): idle breathing phase for
+  // stationary dwellers (ON_BREAK / PLAYING / AT_HOME-visible). A
+  // dweller used to stand as a literal statue — rotation.z exactly
+  // 0 — which read as frozen on a slow phone. The sway is tiny
+  // (0.02 rad torso) and visual-only; it never moves the body.
+  idlePhase: number;
   workSpotIdx: number;
   workSpotSwitchTimer: number;
   homeSpot: HomeAnchorSpot;
@@ -286,6 +292,19 @@ interface LivingAgent {
 
 const CAMP_AGENT_ID_OFFSET = 100000;
 
+// Genesis-camp fix (owner, 2026-12-05): the six lawful standing
+// spots around the campfire & tent entrances, strictly inside the
+// land cube. Shared by sync (spawn/placement) and update (routines)
+// so a strolling resident always comes home to his own spot.
+const CAMP_SPOT_OFFSETS: ReadonlyArray<{ dx: number; dz: number }> = [
+  { dx: -1.45, dz: 0.45 },
+  { dx: 1.45, dz: 0.55 },
+  { dx: -1.1, dz: 2.25 },
+  { dx: 1.15, dz: 2.25 },
+  { dx: -2.4, dz: -0.2 },
+  { dx: 2.4, dz: -0.1 },
+];
+
 // Mega-audit Tier 1 (V7): reserved agent id for the advisor's figure —
 // far above any citizen id and distinct from camp agent ids.
 const ADVISOR_AGENT_ID = 999999;
@@ -300,12 +319,21 @@ interface CampAgent {
   limbs: AgentLimbs;
   x: number;
   z: number;
-  mode: 'CAMPING' | 'WALKING_TO_HOUSE' | 'ENTERING_NEW_HOUSE';
+  mode: 'CAMPING' | 'STROLLING' | 'WALKING_TO_HOUSE' | 'ENTERING_NEW_HOUSE';
   campCubeId: number;
   houseCubeId: number | null;
   waypoints: AnchorPoint[];
   waypointIdx: number;
   faceTarget: AnchorPoint;
+  // Genesis-camp fix (owner, 2026-12-05): camp residents live a
+  // citizen-life routine instead of standing as statues — they
+  // dwell at their camp spot, shift spots, stroll out to the town
+  // (palace courtyard / a free street centre) and walk back.
+  // dwellTimer counts the current dwell down in update(); a stroll
+  // away sets awayFromCamp so the next expiry walks him home.
+  dwellTimer: number;
+  awayFromCamp: boolean;
+  campSpotIdx: number;
   walkPhase: number;
   // Citizen-life round 2: per-citizen gait character (as LivingAgent).
   gaitAmp: number;
@@ -4161,6 +4189,7 @@ export class PeopleAgentsManager {
             enterStartX: startAnchor.x,
             enterStartZ: startAnchor.z,
             walkPhase: gaitCharacterFor(id).phaseSeed,
+            idlePhase: deterministicUnit(id * 29 + 5) * Math.PI * 2,
             workPhase: id * 0.7,
             workSpotIdx: 0,
             workSpotSwitchTimer: 0,
@@ -4565,6 +4594,7 @@ export class PeopleAgentsManager {
       enterStartX: px,
       enterStartZ: pz,
       walkPhase: 0,
+      idlePhase: 0,
       workPhase: 0,
       workSpotIdx: 0,
       workSpotSwitchTimer: 0,
@@ -4731,9 +4761,26 @@ export class PeopleAgentsManager {
         const houseCube = cubes[cit.homeCubeId];
         const houseCenter = cellToWorldCenter(houseCube.row, houseCube.col);
         if (walk.reachable && walk.waypoints.length > 0) {
+          const wasAway = agent.mode === 'STROLLING' || agent.awayFromCamp;
           agent.mode = 'WALKING_TO_HOUSE';
           agent.houseCubeId = cit.homeCubeId;
-          agent.waypoints = walk.waypoints;
+          // Hardening (linker 2026-12-07): a resident granted a house
+          // while strolling/dwelling away from camp walks from where
+          // he IS — street A* to the camp-walk's first waypoint —
+          // never a straight line through buildings to rejoin it.
+          agent.waypoints =
+            wasAway && this.streetGrid
+              ? [
+                  ...computeStreetPath(
+                    this.streetGrid,
+                    agent.x,
+                    agent.z,
+                    walk.waypoints[0],
+                    { respectCorridors: true }
+                  ).waypoints,
+                  ...walk.waypoints,
+                ]
+              : walk.waypoints;
           agent.waypointIdx = 0;
           agent.faceTarget = houseCenter;
           continue;
@@ -4755,29 +4802,33 @@ export class PeopleAgentsManager {
       if (campCube && campCube.owner === 'player') {
         const center = cellToWorldCenter(campCube.row, campCube.col);
         const firePos: AnchorPoint = { x: center.x, z: center.z + 1.15 };
-        // Six clean spots around campfire & tent entrances, strictly inside the land cube
-        const spotOffsets: ReadonlyArray<{ dx: number; dz: number }> = [
-          { dx: -1.45, dz: 0.45 },
-          { dx: 1.45, dz: 0.55 },
-          { dx: -1.1, dz: 2.25 },
-          { dx: 1.15, dz: 2.25 },
-          { dx: -2.4, dz: -0.2 },
-          { dx: 2.4, dz: -0.1 },
-        ];
+        const campMoved = this.prevCampCubeId !== campCubeId;
 
         for (let idx = 0; idx < residentIds.length; idx++) {
           const citId = residentIds[idx];
           const cit = citizenById.get(citId);
           if (citizens !== undefined && !cit) continue;
-          const spot = spotOffsets[idx % spotOffsets.length];
+          const spotIdx = idx % CAMP_SPOT_OFFSETS.length;
+          const spot = CAMP_SPOT_OFFSETS[spotIdx];
           const wx = center.x + spot.dx;
           const wz = center.z + spot.dz;
           const wy = this.getLandHeight(wx, wz);
 
           const existing = this.campAgents.get(citId);
           if (existing) {
-            if (existing.mode === 'CAMPING') {
-              existing.campCubeId = campCubeId;
+            // Genesis-camp fix (owner, 2026-12-05): NEVER teleport a
+            // resident who is living his routine. The old code
+            // re-pinned every CAMPING agent to his fixed spot on
+            // EVERY sync — and the world syncs every second — so a
+            // resident was snapped back before he had taken a step,
+            // which is why the camp read as statues («ثابت، مش
+            // ليهم لازمة، وجماد»). Only a camp that MOVED (new
+            // cube) re-pins its dwellers, to the new ground.
+            existing.campCubeId = campCubeId;
+            existing.campSpotIdx = spotIdx;
+            // Hardening (linker 2026-12-07): a resident dwelling AWAY
+            // (stroll destination) must not be teleported back either.
+            if (campMoved && existing.mode === 'CAMPING' && !existing.awayFromCamp) {
               existing.x = wx;
               existing.z = wz;
               existing.faceTarget = firePos;
@@ -4837,6 +4888,9 @@ export class PeopleAgentsManager {
               enterStartX: wx,
               enterStartZ: wz,
               speed: 2.25,
+              dwellTimer: 8 + deterministicUnit(citId * 13 + 1) * 22,
+              awayFromCamp: false,
+              campSpotIdx: spotIdx,
             });
           }
         }
@@ -4846,6 +4900,183 @@ export class PeopleAgentsManager {
     this.prevCampResidentIds = residentSet;
     this.prevCampCubeId = campCubeId;
     this.initialCampSyncDone = true;
+  }
+
+  // ── Genesis-camp routines (owner, 2026-12-05) ──────────────────
+  // Camp residents live a citizen-life routine: dwell at their own
+  // camp spot, shift spots, stroll out to the town and walk back.
+  // Every destination is lawful by construction (own camp spot
+  // inside the land cube; palace doorstep / free street centres the
+  // town layer itself uses), and every trip out uses the
+  // corridor-respecting street A* — never across water or through
+  // a building, never a teleport (sync no longer re-pins them).
+
+  /** His own camp spot (lawful by construction: inside the land cube). */
+  private campSpotPoint(
+    campCubeId: number,
+    spotIdx: number
+  ): AnchorPoint | null {
+    const cube = this.lastCubes[campCubeId];
+    if (!cube) return null;
+    const center = cellToWorldCenter(cube.row, cube.col);
+    const spot = CAMP_SPOT_OFFSETS[spotIdx % CAMP_SPOT_OFFSETS.length];
+    return { x: center.x + spot.dx, z: center.z + spot.dz };
+  }
+
+  private campFireTarget(campCubeId: number): AnchorPoint | null {
+    const cube = this.lastCubes[campCubeId];
+    if (!cube) return null;
+    const center = cellToWorldCenter(cube.row, cube.col);
+    return { x: center.x, z: center.z + 1.15 };
+  }
+
+  /** Walk one camp agent along his waypoints; true when he arrived. */
+  private stepCampWalk(c: CampAgent, dt: number): boolean {
+    const wp = c.waypoints[c.waypointIdx];
+    if (!wp) return true;
+    const dx = wp.x - c.x;
+    const dz = wp.z - c.z;
+    const dist = Math.hypot(dx, dz);
+    if (dist < 0.35) {
+      c.x = wp.x;
+      c.z = wp.z;
+      const gy = this.getLandHeight(c.x, c.z);
+      c.group.position.set(c.x, gy, c.z);
+      c.waypointIdx += 1;
+      return c.waypointIdx >= c.waypoints.length;
+    }
+    const step = Math.min(dist, c.speed * dt);
+    c.x += (dx / dist) * step;
+    c.z += (dz / dist) * step;
+    // Citizen-life round 2: same distance-tied gait as the town
+    // walk (camp speed 2.25 -> phase per unit 7.4/2.0, the adult
+    // calibration) with his own gait character.
+    c.walkPhase += step * (7.4 / 2.0) * c.gaitStride;
+    const gy = this.getLandHeight(c.x, c.z);
+    const bob = Math.abs(Math.sin(c.walkPhase)) * 0.12 * c.gaitBob;
+    c.group.position.set(c.x, gy + bob, c.z);
+    c.group.rotation.y = Math.atan2(dx, dz);
+    this.swingLimbs(c.limbs, c.role, c.walkPhase, 0.55, 0.38, c.gaitAmp);
+    return false;
+  }
+
+  /** A short move to another spot around the same campfire. */
+  private startCampSpotShift(c: CampAgent): void {
+    const nextIdx =
+      (c.campSpotIdx +
+        1 +
+        Math.floor(visualRandom() * (CAMP_SPOT_OFFSETS.length - 1))) %
+      CAMP_SPOT_OFFSETS.length;
+    const target = this.campSpotPoint(c.campCubeId, nextIdx);
+    if (!target) {
+      c.dwellTimer = 10;
+      return;
+    }
+    c.campSpotIdx = nextIdx;
+    c.awayFromCamp = false;
+    // Inside one open land cube a direct walk is lawful (no
+    // footprints, no water — the camp cube is king-owned land).
+    c.waypoints = [target];
+    c.waypointIdx = 0;
+    c.faceTarget = this.campFireTarget(c.campCubeId) ?? target;
+    c.mode = 'STROLLING';
+  }
+
+  /** A stroll out to the town: the palace courtyard doorstep, or a
+   *  free street centre near the camp. */
+  private startCampStroll(c: CampAgent): void {
+    let dest: AnchorPoint | null = null;
+    let face: AnchorPoint | null = null;
+    if (
+      visualRandom() < 0.5 &&
+      this.palaceSpot &&
+      this.palaceSpot.doorstep
+    ) {
+      dest = {
+        x: this.palaceSpot.doorstep.x,
+        z: this.palaceSpot.doorstep.z,
+      };
+      face = this.palaceSpot.faceTarget;
+    } else if (this.freeStreetCenters.length > 0) {
+      const pick =
+        this.freeStreetCenters[
+          (c.citizenId * 3 +
+            Math.floor(visualRandom() * this.freeStreetCenters.length)) %
+            this.freeStreetCenters.length
+        ];
+      dest = { x: pick.x, z: pick.z };
+      face = dest;
+    }
+    if (!dest) {
+      c.dwellTimer = 10;
+      return;
+    }
+    const wps = this.streetGrid
+      ? computeStreetPath(this.streetGrid, c.x, c.z, dest, {
+          respectCorridors: true,
+        }).waypoints
+      : [dest];
+    if (wps.length === 0) {
+      c.dwellTimer = 10;
+      return;
+    }
+    c.waypoints = wps;
+    c.waypointIdx = 0;
+    c.faceTarget = face ?? dest;
+    c.awayFromCamp = true;
+    c.mode = 'STROLLING';
+  }
+
+  /** Walk back to his own camp spot (street A* when a grid exists). */
+  private startCampReturn(c: CampAgent): void {
+    const target = this.campSpotPoint(c.campCubeId, c.campSpotIdx);
+    if (!target) {
+      c.dwellTimer = 10;
+      c.awayFromCamp = false;
+      return;
+    }
+    const wps = this.streetGrid
+      ? computeStreetPath(this.streetGrid, c.x, c.z, target, {
+          respectCorridors: true,
+        }).waypoints
+      : [target];
+    if (wps.length === 0) {
+      // Already there (or unreachable): settle back at the fire.
+      c.awayFromCamp = false;
+      c.dwellTimer = 20 + visualRandom() * 20;
+      return;
+    }
+    c.waypoints = wps;
+    c.waypointIdx = 0;
+    c.faceTarget = this.campFireTarget(c.campCubeId) ?? target;
+    // Homeward-bound: the arrival dwell is at camp, so the next
+    // expiry picks a fresh outing instead of returning again.
+    c.awayFromCamp = false;
+    c.mode = 'STROLLING';
+  }
+
+  /** Genesis-camp probe: live positions + modes of camp residents. */
+  public getCampAgentPositions(): Array<{
+    citizenId: number;
+    x: number;
+    z: number;
+    mode: CampAgent['mode'];
+  }> {
+    const out: Array<{
+      citizenId: number;
+      x: number;
+      z: number;
+      mode: CampAgent['mode'];
+    }> = [];
+    for (const c of this.campAgents.values()) {
+      out.push({
+        citizenId: c.citizenId,
+        x: c.x,
+        z: c.z,
+        mode: c.mode,
+      });
+    }
+    return out;
   }
 
   public setSelectedAgent(agentId: number | null): void {
@@ -4909,6 +5140,25 @@ export class PeopleAgentsManager {
           speedBlend: a.speedBlend,
           gaitBlend: a.gaitBlend,
           legSwing: a.limbs.legL.rotation.x,
+        };
+      }
+    }
+    return null;
+  }
+
+  /** Genesis-frozen probe: the visible truth of one town agent —
+   *  routine state, idle (breathing) torso sway and visibility. */
+  public getAgentVisualState(agentId: number): {
+    state: RoutineState;
+    idleSway: number;
+    visible: boolean;
+  } | null {
+    for (const a of this.agents) {
+      if (a.id === agentId) {
+        return {
+          state: a.state,
+          idleSway: a.bodyPivot.rotation.z,
+          visible: a.group.visible,
         };
       }
     }
@@ -5420,9 +5670,19 @@ export class PeopleAgentsManager {
           if (a.state === 'ON_BREAK') {
             this.facePoint(a, a.activeFaceTarget);
           }
+          // Genesis-frozen fix (owner, 2026-12-05): a dweller breathes.
+          // The old branch set rotation.z to exactly 0, so a citizen
+          // in a 40-105s ON_BREAK / PLAYING / AT_HOME dwell stood as
+          // a literal statue — which is what "standing frozen" looks
+          // like even at 60fps. A 0.02 rad torso sway, visual-only.
+          if (a.group.visible && !a.insideBuilding) {
+            a.idlePhase += dt * 1.1;
+            a.bodyPivot.rotation.z = Math.sin(a.idlePhase) * 0.02;
+          } else {
+            a.bodyPivot.rotation.z = 0;
+          }
           a.bodyPivot.rotation.x =
             (a.role === 'elder' ? 0.14 : 0) + a.stoop;
-          a.bodyPivot.rotation.z = 0;
           if (a.castingPivot) {
             a.castingPivot.rotation.x = 0;
           }
@@ -5735,50 +5995,43 @@ export class PeopleAgentsManager {
     // بعض يخبطوا» — local separation, after every body has moved.
     this.applySeparation(dt);
 
-    // Element 3.2: Update Arrival Camp residents (campfire idle + walk via street A* to granted house)
+    // Element 3.2 + genesis-camp fix: Update Arrival Camp residents —
+    // campfire idle, small visible routines (shift spots, stroll to
+    // the palace courtyard / a free street centre and back), and the
+    // walk via street A* to a granted house.
     const finishedCampIds: number[] = [];
     for (const [citId, c] of this.campAgents.entries()) {
       if (c.mode === 'CAMPING') {
         c.walkPhase += dt * 1.8;
         c.bodyPivot.rotation.z = Math.sin(c.walkPhase) * 0.035;
+        c.dwellTimer -= dt;
+        if (c.dwellTimer <= 0) {
+          if (c.awayFromCamp) {
+            this.startCampReturn(c);
+          } else if (visualRandom() < 0.45) {
+            this.startCampStroll(c);
+          } else {
+            this.startCampSpotShift(c);
+          }
+        }
+      } else if (c.mode === 'STROLLING') {
+        if (this.stepCampWalk(c, dt)) {
+          // Arrived at a stroll destination: dwell there a while,
+          // facing the town (or the fire when back at camp); the
+          // dwell expiry walks him on — home if he is away.
+          c.mode = 'CAMPING';
+          c.dwellTimer = 20 + visualRandom() * 30;
+          c.group.rotation.y = Math.atan2(
+            c.faceTarget.x - c.x,
+            c.faceTarget.z - c.z
+          );
+        }
       } else if (c.mode === 'WALKING_TO_HOUSE') {
-        const wp = c.waypoints[c.waypointIdx];
-        if (!wp) {
+        if (this.stepCampWalk(c, dt)) {
           c.mode = 'ENTERING_NEW_HOUSE';
           c.enterDoorTimer = ENTER_DOOR_DURATION;
           c.enterStartX = c.x;
           c.enterStartZ = c.z;
-        } else {
-          const dx = wp.x - c.x;
-          const dz = wp.z - c.z;
-          const dist = Math.hypot(dx, dz);
-          if (dist < 0.35) {
-            c.x = wp.x;
-            c.z = wp.z;
-            const gy = this.getLandHeight(c.x, c.z);
-            c.group.position.set(c.x, gy, c.z);
-            c.waypointIdx += 1;
-            if (c.waypointIdx >= c.waypoints.length) {
-              c.mode = 'ENTERING_NEW_HOUSE';
-              c.enterDoorTimer = ENTER_DOOR_DURATION;
-              c.enterStartX = c.x;
-              c.enterStartZ = c.z;
-            }
-          } else {
-            const step = Math.min(dist, c.speed * dt);
-            c.x += (dx / dist) * step;
-            c.z += (dz / dist) * step;
-            // Citizen-life round 2: same distance-tied gait as the
-            // town walk (camp speed 2.25 -> phase per unit 7.4/2.0,
-            // the adult calibration) with his own gait character.
-            c.walkPhase += step * (7.4 / 2.0) * c.gaitStride;
-            const gy = this.getLandHeight(c.x, c.z);
-            const bob =
-              Math.abs(Math.sin(c.walkPhase)) * 0.12 * c.gaitBob;
-            c.group.position.set(c.x, gy + bob, c.z);
-            c.group.rotation.y = Math.atan2(dx, dz);
-            this.swingLimbs(c.limbs, c.role, c.walkPhase, 0.55, 0.38, c.gaitAmp);
-          }
         }
       } else if (c.mode === 'ENTERING_NEW_HOUSE') {
         c.enterDoorTimer -= dt;

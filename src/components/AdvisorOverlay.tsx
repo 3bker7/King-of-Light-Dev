@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Compass,
   FileText,
+  HelpCircle,
   Info,
   Landmark,
   Mail,
@@ -23,6 +24,7 @@ import {
   countUnreadFaxes,
   deriveDailyBriefingFromRecords,
 } from '../game/advisor';
+import { CHAIN_INTRO_CARDS, type AdvisorIntroCard } from '../game/chains';
 import { GRID_SIZE } from '../game/constants';
 import { STRINGS, nameOrFallbackAr } from '../game/strings';
 import { OFFICE_TAB_LABELS, briefingLineRemedies } from '../game/remedies';
@@ -290,6 +292,76 @@ function BriefingLineList({
         );
       })}
     </div>
+  );
+}
+
+const ARRIVAL_CAMP_INTRO_SEEN_KEY = 'noor-arrival-camp-intro-seen-v1';
+
+/**
+ * B9 advisor intro block (Round 2 pattern, same as
+ * PalaceOfficesOverlay's IntroCardBlock): opens on first visit,
+ * «فهمت» records it in localStorage, and the ؟ button replays it
+ * on demand. Used for the arrival camp: the camp has no building
+ * inspector of its own, so the advisor's briefing is its B9 home —
+ * the card appears there whenever the camp holds residents.
+ */
+function IntroCardBlock({
+  card,
+  seenKey,
+  replayLabel,
+}: {
+  card: AdvisorIntroCard;
+  seenKey: string;
+  replayLabel: string;
+}) {
+  const [introOpen, setIntroOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (!window.localStorage.getItem(seenKey)) {
+        setIntroOpen(true);
+      }
+    } catch {
+      setIntroOpen(true);
+    }
+  }, [seenKey]);
+
+  const dismissIntro = () => {
+    setIntroOpen(false);
+    try {
+      window.localStorage.setItem(seenKey, '1');
+    } catch {
+      // Storage unavailable — the card simply replays next visit.
+    }
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setIntroOpen(true)}
+        aria-label={replayLabel}
+        className="w-6 h-6 rounded-full bg-[#EFE2C2] hover:bg-[#E5D3A8] border border-[#DFC996] text-[#8A5F12] flex items-center justify-center transition-colors shrink-0"
+      >
+        <HelpCircle className="w-3.5 h-3.5" />
+      </button>
+      {introOpen && (
+        <div className="p-3 rounded-xl bg-[#14524A] text-white space-y-1.5 w-full">
+          <div className="text-[12px] font-extrabold">
+            المستشار: {card.titleAr}
+          </div>
+          <p className="leading-relaxed">{card.benefitAr}</p>
+          <p className="leading-relaxed text-white/85">{card.helpAr}</p>
+          <button
+            type="button"
+            onClick={dismissIntro}
+            className="px-3 py-1.5 rounded-lg bg-[#C9962E] hover:bg-[#B5851F] text-white text-[11px] font-extrabold transition-colors"
+          >
+            فهمت
+          </button>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -644,6 +716,50 @@ export function AdvisorOverlay({
 
           {activeTab === 'briefing' && (
             <>
+              {/* Genesis-camp fix (owner, 2026-12-05, B9): the arrival
+                  camp used to appear with no introduction — tents and
+                  people with no reason on screen. While the camp
+                  holds residents the advisor introduces it here, on
+                  first appearance, with «فهمت» + ؟ replay. */}
+              {state.camp.residentIds.length > 0 &&
+                (() => {
+                  const campCard = CHAIN_INTRO_CARDS.find(
+                    (c) => c.id === 'arrival_camp'
+                  );
+                  if (!campCard) return null;
+                  const residentNames = state.camp.residentIds
+                    .map(
+                      (id) =>
+                        state.citizens.find((c) => c.id === id)?.name
+                    )
+                    .filter((n): n is string => !!n);
+                  return (
+                    <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-1.5 font-extrabold text-[#2B2118]">
+                          <span>
+                            مخيم الوصول
+                            {residentNames.length > 0
+                              ? ` — ${residentNames.join('، ')}`
+                              : ''}
+                          </span>
+                        </div>
+                        <IntroCardBlock
+                          card={campCard}
+                          seenKey={ARRIVAL_CAMP_INTRO_SEEN_KEY}
+                          replayLabel="ما هو مخيم الوصول؟"
+                        />
+                      </div>
+                      <p className="leading-relaxed text-[#4F3F2B]">
+                        {state.camp.residentIds.length === 1
+                          ? 'أسرة واحدة بلا بيت تنتظر في المخيم.'
+                          : `${state.camp.residentIds.length} من شعبك بلا بيت ينتظرون في المخيم.`}{' '}
+                        ابنِ بيتًا من قائمة البناء وسيُمنح لأقدم أسرة
+                        منتظرة، وسترى ساكن المخيم يمشي إلى بيته الجديد.
+                      </p>
+                    </div>
+                  );
+                })()}
               {/* Shared Monthly Treasury Summary (H4 single source of truth with Inspector) */}
               <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2.5">
                 <div className="flex items-center justify-between border-b border-[#EFE3C5] pb-1.5">
