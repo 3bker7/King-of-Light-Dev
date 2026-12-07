@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { visualRandom, CHILD_GARDEN_PLAY_CHANCE } from './visualRng';
 import type { CitizenInfo, CitizenRoleId } from '../components/CitizenCard';
 import {
   CAMP_CAPACITY,
@@ -3177,11 +3178,11 @@ export class PeopleAgentsManager {
               faceTarget: agent.workSpot.faceTarget,
             },
             'WORKING',
-            5.2 + Math.random() * 3.5
+            5.2 + visualRandom() * 3.5
           );
           return;
         }
-        agent.stateTimer = 5.2 + Math.random() * 3.5;
+        agent.stateTimer = 5.2 + visualRandom() * 3.5;
         return;
       }
       this.exitIndoorAtDoorstep(agent);
@@ -3204,7 +3205,7 @@ export class PeopleAgentsManager {
     // Student commute / active school hours when a staffed school exists
     if ((phase === 'school' || (phase === 'commute' && isStudent)) && this.schoolSpots.length > 0) {
       if (agent.state === 'PLAYING' && agent.playKind === 'school' && agent.insideBuilding) {
-        agent.stateTimer = 4.0 + Math.random() * 2.5;
+        agent.stateTimer = 4.0 + visualRandom() * 2.5;
         return;
       }
       this.exitIndoorAtDoorstep(agent);
@@ -3290,13 +3291,13 @@ export class PeopleAgentsManager {
           }
         }
       }
-      const roll = Math.random();
+      const roll = visualRandom();
       // Citizen-life fix: at most three garden trips a day — after
       // that a child plays at his own doorstep instead of bouncing
       // house<->garden every few seconds.
       if (
         this.gardenSpots.length > 0 &&
-        roll < 0.55 &&
+        roll < CHILD_GARDEN_PLAY_CHANCE &&
         this.outingsUsedToday(agent) < 3
       ) {
         const g = this.gardenSpots[agent.id % this.gardenSpots.length];
@@ -5293,7 +5294,7 @@ export class PeopleAgentsManager {
         // V8: house (and palace) doors fit an adult — a slight duck only.
         if (this.stepDoorEntryAnimation(a, doorAnchor, dt, 0.85)) {
           a.state = 'AT_HOME';
-          a.stateTimer = 2.4 + Math.random() * 2.0;
+          a.stateTimer = 2.4 + visualRandom() * 2.0;
           // Door-jam fix: a child who came in from a doorstep-play
           // bout rests indoors for a play-length stay (not the
           // generic 2.4-4.4s), and his bout counter resets — the
@@ -5387,7 +5388,7 @@ export class PeopleAgentsManager {
               a.bodyPivot.rotation.x = 0.22 + Math.sin(a.workPhase) * 0.18;
               if (a.workSpotSwitchTimer <= 0) {
                 a.workSpotIdx = (a.workSpotIdx + 1) % a.workSpot.workSpots.length;
-                a.workSpotSwitchTimer = 2.6 + Math.random() * 1.4;
+                a.workSpotSwitchTimer = 2.6 + visualRandom() * 1.4;
               }
             }
           } else {
@@ -5444,7 +5445,7 @@ export class PeopleAgentsManager {
         if (!wp) {
           if (!a.pathReachable) {
             a.state = 'WAITING';
-            a.stateTimer = 4.0 + Math.random() * 2.5;
+            a.stateTimer = 4.0 + visualRandom() * 2.5;
           } else {
             this.assignNextRoutine(a);
           }
@@ -5464,7 +5465,7 @@ export class PeopleAgentsManager {
               if (!a.pathReachable) {
                 // Element 2.5: Reached nearest free cell to isolated target -> wait cleanly
                 a.state = 'WAITING';
-                a.stateTimer = 4.0 + Math.random() * 2.5;
+                a.stateTimer = 4.0 + visualRandom() * 2.5;
               } else if (a.state === 'TO_WORK') {
                 if (a.workSpot && INDOOR_SERVICE_THEMES.has(a.workSpot.themeId)) {
                   this.beginEnteringBuilding(
@@ -5476,12 +5477,12 @@ export class PeopleAgentsManager {
                       faceTarget: a.workSpot.faceTarget,
                     },
                     'WORKING',
-                    5.2 + Math.random() * 3.5
+                    5.2 + visualRandom() * 3.5
                   );
                 } else {
                   a.state = 'WORKING';
-                  a.stateTimer = 5.2 + Math.random() * 3.5;
-                  a.workSpotSwitchTimer = 2.4 + Math.random() * 1.2;
+                  a.stateTimer = 5.2 + visualRandom() * 3.5;
+                  a.workSpotSwitchTimer = 2.4 + visualRandom() * 1.2;
                   this.facePoint(a, a.activeFaceTarget);
                 }
               } else if (a.state === 'TO_BREAK') {
@@ -5526,12 +5527,12 @@ export class PeopleAgentsManager {
                         faceTarget: a.workSpot.faceTarget,
                       },
                       'WORKING',
-                      5.2 + Math.random() * 3.5
+                      5.2 + visualRandom() * 3.5
                     );
                   } else {
                     a.state = 'WORKING';
-                    a.stateTimer = 5.2 + Math.random() * 3.5;
-                    a.workSpotSwitchTimer = 2.4 + Math.random() * 1.2;
+                    a.stateTimer = 5.2 + visualRandom() * 3.5;
+                    a.workSpotSwitchTimer = 2.4 + visualRandom() * 1.2;
                     this.facePoint(a, a.activeFaceTarget);
                   }
                 } else if (returnTarget === 'break') {
@@ -5568,11 +5569,11 @@ export class PeopleAgentsManager {
                         faceTarget: s.faceTarget,
                       },
                       'PLAYING',
-                      3.0 + Math.random() * 2.0
+                      3.0 + visualRandom() * 2.0
                     );
                   } else {
                     a.state = 'PLAYING';
-                    a.stateTimer = 3.0 + Math.random() * 2.0;
+                    a.stateTimer = 3.0 + visualRandom() * 2.0;
                     this.facePoint(a, a.activeFaceTarget);
                   }
                 } else {
@@ -5599,7 +5600,7 @@ export class PeopleAgentsManager {
                       faceTarget: s.faceTarget,
                     },
                     'PLAYING',
-                    4.0 + Math.random() * 2.5
+                    4.0 + visualRandom() * 2.5
                   );
                 } else if (
                   // Mega-audit Tier 1 (V4): a child who joined his
@@ -5625,7 +5626,7 @@ export class PeopleAgentsManager {
                   this.facePoint(a, a.activeFaceTarget);
                 }
               } else if (a.state === 'PATROL') {
-                a.stateTimer = 1.4 + Math.random() * 1.5;
+                a.stateTimer = 1.4 + visualRandom() * 1.5;
                 if (a.patrolAtPalace) {
                   this.facePoint(a, this.palaceSpot.faceTarget);
                 }
@@ -5639,7 +5640,7 @@ export class PeopleAgentsManager {
                     a,
                     spot,
                     'AT_CLINIC',
-                    6 + Math.random() * 4
+                    6 + visualRandom() * 4
                   );
                 } else {
                   this.assignNextRoutine(a);
@@ -5647,7 +5648,7 @@ export class PeopleAgentsManager {
               } else if (a.state === 'GATHERING') {
                 // Mega-audit Tier 1 (V5): stand with the family at the
                 // doorstep while the settlement moment plays out.
-                a.stateTimer = 16 + Math.random() * 6;
+                a.stateTimer = 16 + visualRandom() * 6;
                 this.facePoint(a, a.activeFaceTarget);
               } else {
                 this.assignNextRoutine(a);

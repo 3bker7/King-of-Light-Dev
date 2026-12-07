@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { visualRandom } from './visualRng';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { THEMES } from '../game/constants';
 import {
@@ -2716,8 +2717,8 @@ export class WorldEngine {
     // Dynamic quality: ambient dust is an ornament — off at T1+.
     if (!this.qualityParticles) return;
     for (let i = 0; i < 7; i++) {
-      const angle = (i / 7) * Math.PI * 2 + Math.random() * 0.4;
-      const speed = (1.6 + Math.random() * 1.4) * scaleMult;
+      const angle = (i / 7) * Math.PI * 2 + visualRandom() * 0.4;
+      const speed = (1.6 + visualRandom() * 1.4) * scaleMult;
       const mat = new THREE.SpriteMaterial({
         map: this.dustTexture,
         color: 0xf4dfaf,
@@ -2727,7 +2728,7 @@ export class WorldEngine {
       });
       const sprite = new THREE.Sprite(mat);
       sprite.position.set(x, y, z);
-      const baseScale = (1.4 + Math.random() * 1.0) * scaleMult;
+      const baseScale = (1.4 + visualRandom() * 1.0) * scaleMult;
       sprite.scale.set(baseScale, baseScale, 1);
       sprite.renderOrder = 15;
       this.fxGroup.add(sprite);
@@ -2735,10 +2736,10 @@ export class WorldEngine {
       this.dustParticles.push({
         sprite,
         vx: Math.cos(angle) * speed,
-        vy: 1.4 + Math.random() * 1.2,
+        vy: 1.4 + visualRandom() * 1.2,
         vz: Math.sin(angle) * speed,
         age: 0,
-        life: 0.48 + Math.random() * 0.22,
+        life: 0.48 + visualRandom() * 0.22,
         baseScale,
       });
     }
@@ -3444,9 +3445,9 @@ export class WorldEngine {
           const dz = a.targetZ - a.z;
           const dist = Math.hypot(dx, dz);
           if (dist < 0.25) {
-            a.pauseTimer = 1.2 + Math.random() * 2.4;
-            a.targetX = (Math.random() - 0.5) * 5.2;
-            a.targetZ = (Math.random() - 0.5) * 5.2;
+            a.pauseTimer = 1.2 + visualRandom() * 2.4;
+            a.targetX = (visualRandom() - 0.5) * 5.2;
+            a.targetZ = (visualRandom() - 0.5) * 5.2;
           } else {
             const step = Math.min(dist, a.speed * dt);
             a.x += (dx / dist) * step;
