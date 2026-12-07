@@ -18,6 +18,7 @@ with it.
 | `docs/AUDIT-PRELAUNCH-2026-12-07-objectives.png` | The screenshot that proves the objectives panel contradicts itself. | The panel showing «0/4» above a row reading «ارفع الرضا إلى 60 — 60 / 60» unticked. |
 | `docs/تقرير-كلاود.md` | Claude's report, forwarded by Ahmed at 13:34 on 2026-12-07, reproduced verbatim. | An independent audit: shared-world gold minting through Firestore rules, the level-1 gate, the builder freezing at level 2, the idle kingdom, smaller defects, 134 test suites run, and its own retractions. Archived as received; not ours and not verified by us. |
 | `docs/تقرير-جيمني.md` | Gemini's report, forwarded by Ahmed at 13:36 on 2026-12-07, reproduced verbatim. | A Python script that opens the King-of-Light-Dev zip and prints named files, its full output (README, AI-LOG workboard and decisions, our audit and its measured companion, the missing-modules list, the mega-audit report), then a short written summary. Script and output both kept unabridged; output rather than prose, archived as received. |
+| `docs/تقرير-شات-جي-بي-تي.md` | ChatGPT's report, forwarded by Ahmed at 13:37 on 2026-12-07, reproduced verbatim in two halves. | His message (verdict, **6.2/10**, five findings, and the note that he could not install or play) plus the full downloaded report he attached: feature inventory, each defect with its file and line, the delivery process, the limits of his testing, and his fixes ordered by player impact. Both halves kept whole; archived as received, not ours and not verified by us. |
 | `docs/MISSING-GAME-MODULES-2026-12-06.txt` | What this repository did not contain on 2026-12-06: 59 modules. | The gap between the archive and a runnable game, module by module, before the mirror was completed. |
 | `docs/PROBLEM SSLOV WITH ONSTINCT.md` | Ahmed's three problems, in his own words, with what exists today and what "done" would look like. | The working list for the three jobs he set on 2026-12-06: the crown's revenue, and the two others. |
 | `docs/NOOR-BRAIN-ECONOMY-VERDICT.md` | One builder's honest verdict on the economy simulation, good and bad. | What the simulation is, what it gets right, what it does not, and what he would keep. Its numbers come from the scorecard beside it. |
@@ -126,7 +127,7 @@ different seeds, without either reading the other. Claude reports a patient play
 on two seeds; we measured farm-and-well only for six months at satisfaction 85, still level 1. Two independent
 findings of the same defect is strong evidence it is real, and it should be treated as the first thing to fix.
 
-**1b. And a third time.** Gemini's report (`docs/تقرير-جيمني.md`) reaches the same level-1 gate fault in its summary of proposed fixes («خلّي شرط المهمة يطابق النص المكتوب (مزرعة أو بحر، مش الاتنين إجباري)») and the same install/`taboo` faults as ours. Three reports, three different methods, no contact between them, one defect. It is the first thing to fix.
+**1b. And a third and fourth time.** Gemini's report (`docs/تقرير-جيمني.md`) reaches the same level-1 gate fault in its summary of proposed fixes («خلّي شرط المهمة يطابق النص المكتوب (مزرعة أو بحر، مش الاتنين إجباري)») and the same install/`taboo` faults as ours. ChatGPT's report (`docs/تقرير-شات-جي-بي-تي.md`) names it as its first confirmed defect, with the same file and line numbers we cite, and adds the same display fault we found: the locked objective reading `60 / 60` at satisfaction 85 while staying incomplete. Four reports, four different methods, no contact between them, one defect. It is the first thing to fix.
 
 **2. Claude reports a hole we did not examine.** He reads `FIRESTORE_RULES.md` as allowing any signed-in user to
 write `marketClaims/{uid}.pendingGold` and `embassyPayments` directly from the client — a million gold in one
@@ -134,6 +135,8 @@ write, and a hundred thousand for the embassy — which `COLLECT_MARKET_CLAIMS` 
 the law that gold is conserved. **We have not verified this.** We did not read the deployed Firebase rules, we did
 not test a write, and his own note says the same (he read the file, not the deployed rules). It is listed here as
 an unverified claim until someone checks the rules that are actually deployed — not as a finding of this
-repository.
+repository. ChatGPT's report adds a related second-hand note, also unverified: it reads the Firestore rule changes as
+*prepared but not deployed*, which would mean the rules file in this repo is not the rules the live game runs under.
+Until someone reads the deployed rules, treat both as open questions, not findings.
 
 Everything above the note is a pointer to someone else's work. The note is the only part written for this index.
