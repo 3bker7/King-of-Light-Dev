@@ -31,7 +31,11 @@ import {
   type OnlineWorldUser,
   type WorldNewsletter,
 } from '../net/worldTypes';
-import { DEFAULT_KINGDOM_NAME_AR, DEFAULT_RULER_NAME_AR } from '../net/worldAuth';
+import {
+  DEFAULT_KINGDOM_NAME_AR,
+  DEFAULT_RULER_NAME_AR,
+  playerAuthErrorAr,
+} from '../net/worldAuth';
 import { getFirebaseServices } from '../net/firebase';
 import { BoursePanel } from './BoursePanel';
 import { PerfSection } from './perf';
@@ -410,6 +414,7 @@ export function SettingsModal({
     useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [justSignedOut, setJustSignedOut] = useState(false);
+  const [signOutError, setSignOutError] = useState<string | null>(null);
   const [kingdomInput, setKingdomInput] = useState(
     currentKingdomName ?? DEFAULT_KINGDOM_NAME_AR
   );
@@ -446,9 +451,14 @@ export function SettingsModal({
   const handleSignOutClick = async () => {
     if (!onSignOut || signingOut) return;
     setSigningOut(true);
+    setSignOutError(null);
     try {
       await onSignOut();
       setJustSignedOut(true);
+    } catch (err) {
+      // A failed sign-out must never fail silently (fast-audit LOW):
+      // surface the plain-Arabic mapping, never raw Firebase text.
+      setSignOutError(playerAuthErrorAr(err, 'تعذر تسجيل الخروج'));
     } finally {
       setSigningOut(false);
     }
@@ -617,6 +627,11 @@ export function SettingsModal({
                   : 'تسجيل الخروج'}
               </span>
             </button>
+            {signOutError && (
+              <p className="p-2 rounded-lg bg-[#FBE2DF] text-[11px] font-bold leading-relaxed text-[#A83629]">
+                {signOutError}
+              </p>
+            )}
           </div>
         ) : justSignedOut ? (
           <div className="flex items-start gap-2 p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC]">
