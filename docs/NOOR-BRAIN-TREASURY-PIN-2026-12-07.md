@@ -83,5 +83,7 @@ pin leaves rather than a sign of a second cause. That reading is mine and it is 
 
 ## Still to run
 
-Seed 4242's pin. Seed 7's is finished and reported above; 4242's had not started at the end of this run, so the same
-test on the second seed is the next thing to run, and the two seeds have to agree before this is called settled.
+Seed 4242's pin. Seed 7's is finished and reported above. Seed 4242's reached year 530 of 600 by the end of this run,
+so it has no result yet: at 530 the pinned side sits between the two others (old 2,709, pinned 3,852, concession
+7,886), which is mid-run and says nothing on its own. Finishing it to 600 is the first thing next run, and the two
+seeds have to agree before this is called settled.
