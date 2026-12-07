@@ -3,6 +3,7 @@ import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdvisorOverlay, type AdvisorTab } from './components/AdvisorOverlay';
 import { AwayReport } from './components/AwayReport';
 import { BuildDock } from './components/BuildDock';
+import { BuildingInfoCard } from './components/BuildingInfoCard';
 import type { CitizenInfo } from './components/CitizenCard';
 import { Inspector } from './components/Inspector';
 import {
@@ -378,6 +379,13 @@ export default function App() {
   const [kingdomCardOpen, setKingdomCardOpen] = useState(false);
 
   const [openBuildCategory, setOpenBuildCategory] =
+    useState<ThemeCategory | null>(null);
+  // Building info cards (owner 2026-12-05): the «؟» card beside a
+  // building, open BEFORE purchase. One panel at a time: opening the
+  // card puts the build sheet away (remembered here) and closes any
+  // scene panel; closing the card restores the build sheet.
+  const [infoTheme, setInfoTheme] = useState<ThemeId | null>(null);
+  const [infoReturnCategory, setInfoReturnCategory] =
     useState<ThemeCategory | null>(null);
   const [activeBuildTheme, setActiveBuildTheme] = useState<ThemeId | null>(null);
   // Chain Step 3, element 9: herd choice for the pasture being placed.
@@ -1661,6 +1669,27 @@ export default function App() {
     setPulsingTheme(null);
   };
 
+  // Building info card: open replaces the build sheet (never starts
+  // placement — activeBuildTheme is untouched, nothing is dispatched,
+  // nothing is spent); close restores the sheet it came from.
+  const handleOpenBuildingInfo = (themeId: ThemeId) => {
+    setInfoReturnCategory(openBuildCategory);
+    setOpenBuildCategory(null);
+    setObjectivesOpen(false);
+    setProvincesOpen(false);
+    setKingdomCardOpen(false);
+    setSelectedCubeId(null);
+    setSelectedCitizenId(null);
+    setFollowCitizenId(null);
+    setCitizenInfo(null);
+    setInfoTheme(themeId);
+  };
+  const handleCloseBuildingInfo = () => {
+    setInfoTheme(null);
+    if (infoReturnCategory) setOpenBuildCategory(infoReturnCategory);
+    setInfoReturnCategory(null);
+  };
+
   const handleToggleKingdom = () => {
     if (kingdomCardOpen) {
       setKingdomCardOpen(false);
@@ -2745,6 +2774,8 @@ export default function App() {
     setMarketOverlayOpen(false);
     setEmbassyOverlayOpen(false);
     setWorldMapOpen(false);
+    setInfoTheme(null);
+    setInfoReturnCategory(null);
     setAwayReport(null);
     dispatch({ type: 'NEW_GAME' });
     setResetSignal((n) => n + 1);
@@ -2782,6 +2813,8 @@ export default function App() {
       setMarketOverlayOpen(false);
       setEmbassyOverlayOpen(false);
       setWorldMapOpen(false);
+      setInfoTheme(null);
+      setInfoReturnCategory(null);
       setAwayReport(null);
       dispatch({
         type: 'APPLY_GOLDEN_SAVE',
@@ -2945,6 +2978,7 @@ export default function App() {
             pendingLandRequests={state.landRequests.length}
             onToggleCategory={handleToggleCategory}
             onSelectTheme={handleSelectBuildTheme}
+            onOpenInfo={handleOpenBuildingInfo}
             onInspectShortTheme={setInspectedShortTheme}
             onBuyMaterials={handleBuyMaterials}
             onBuildProducer={handleBuildProducer}
@@ -3309,6 +3343,15 @@ export default function App() {
           onRedeemPromo={(code) => void handleRedeemPromo(code)}
           promoMessage={promoMessage}
           onClose={() => setSharedWorldOpen(false)}
+        />
+      )}
+
+      {/* Building info card — read-only, one panel at a time */}
+      {infoTheme && (
+        <BuildingInfoCard
+          themeId={infoTheme}
+          prices={state.prices}
+          onClose={handleCloseBuildingInfo}
         />
       )}
 

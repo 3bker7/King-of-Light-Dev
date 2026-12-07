@@ -138,7 +138,7 @@ export function MarketOverlay({
             <div>
               <h2 className="text-sm font-extrabold">السوق العالمي</h2>
               <p className="text-[11px] font-bold text-[#6F5C43]">
-                عروض حقيقية بين الممالك · 5% رسم قصر العالم (0% وخصم 20% لحلفاء السفارات)
+                {STRINGS.worldMarketExplainer}
               </p>
             </div>
           </div>

@@ -95,6 +95,17 @@ export const STRINGS = {
     >,
   },
 
+  // Owner amendment 2026-12-05 21:26 — the World Market panel header:
+  // one plain sentence saying what it is and how it differs from the
+  // city-market BUILDING and from the bourse. Verified against the
+  // real code: listings are cross-kingdom (net/worldMarket.ts — seller
+  // kingdoms, 5% world-palace fee, 0% + 20% buyer discount for embassy
+  // allies), while grand_market is a building that sells the five raw
+  // foods to your own citizens (foodChannel.ts) and the bourse trades
+  // your warehouse stock at the day's prices (BoursePanel).
+  worldMarketExplainer:
+    'سوق بين ممالك لاعبين حقيقيين: تشتري من عروضهم وتبيع لهم — ليس مبنى تبنيه في مدينتك مثل سوق المدينة، وليس البورصة التي تبيع فيها من مخزنك بأسعار اليوم. رسم قصر العالم 5% (0% وخصم 20% لحلفاء السفارات).',
+
   categories: {
     food: 'الغذاء والزراعة',
     mines: 'المناجم والموارد',

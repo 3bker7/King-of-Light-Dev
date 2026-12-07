@@ -392,7 +392,11 @@ const scaledBasket = (factor: number): PriceMap => {
       }
       // Build-cost anchor: read only by the price law (pricing.ts) and
       // the one-time v1->v2 save-migration refund (save.ts, not a live price).
-      if (/THEMES\[[^\]]+\]\.cost|theme\.cost|def\.cost/.test(line) && ![join('game', 'pricing.ts'), join('game', 'save.ts')].includes(r)) {
+      // game/buildingInfo.ts (building info cards, owner 2026-12-05)
+      // DISPLAYS the anchor on the pre-purchase card — it never charges
+      // anything (the card has no spend path; the real charge goes
+      // through pricing.ts's derivedBuildCost, shown beside the anchor).
+      if (/THEMES\[[^\]]+\]\.cost|theme\.cost|def\.cost/.test(line) && ![join('game', 'pricing.ts'), join('game', 'save.ts'), join('game', 'buildingInfo.ts')].includes(r)) {
         anchorCostReads.push(`${r}:${i + 1}`);
       }
     }

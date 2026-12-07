@@ -827,6 +827,13 @@ function monthlyInput(s: GameState, gold: number) {
     // in the grant set only; its slaughter-cycle cap takes the grant
     // as a documented source (chains.ts), no hide logic lives there.
     'game/level2Grant.ts',
+    // game/buildingInfo.ts (building info cards, owner 2026-12-05)
+    // reads the real tannery/shoe-workshop recipes to DISPLAY them on
+    // the pre-purchase card — a read-only display surface like
+    // Inspector/CitizenCard, it writes no leather state and invents no
+    // recipe. The card literally cannot describe the tannery without
+    // naming leather.
+    'game/buildingInfo.ts',
   ]);
   // Exemption (ruling, 2026-12-05, main unification): src/ai/noor-brain/
   // is Instinct's independent, read-only advisory module — it never

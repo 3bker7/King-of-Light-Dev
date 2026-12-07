@@ -40,6 +40,9 @@ interface BuildDockProps {
   onToggleCategory: (cat: ThemeCategory | null) => void;
   onSelectTheme: (themeId: ThemeId | null, closePanel?: boolean) => void;
   onInspectShortTheme: (themeId: ThemeId | null) => void;
+  // Building info cards (owner 2026-12-05): the «؟» button opens a
+  // read-only card BEFORE purchase. It never selects a theme.
+  onOpenInfo: (themeId: ThemeId) => void;
   onBuyMaterials: (items: Partial<Record<TradedResourceKey, number>>) => void;
   onBuildProducer: (resource: TradedResourceKey) => void;
   onToggleKingdom: () => void;
@@ -103,6 +106,7 @@ export function BuildDock({
   payWithCoins = false,
   onSetPayWithCoins,
   isDeveloper = false,
+  onOpenInfo,
 }: BuildDockProps) {
   // Developer mode: every building unlock level reads as satisfied —
   // the gate below is the same isLevelGateOpen predicate, with the
@@ -158,43 +162,62 @@ export function BuildDock({
                     ? 'bg-[#FDF8EC] border-[#E3D3AC] hover:border-[#C9962E] hover:bg-[#F7EBD0]'
                     : isShortMaterials
                       ? 'bg-[#F9F0DD] border-[#DEC699] hover:border-[#C9962E]'
-                      : 'bg-[#EFE6D2] border-[#DFD2B6] opacity-55 grayscale'
+                      : 'bg-[#EFE6D2] border-[#DFD2B6]'
             }`}
           >
-            <button
-              type="button"
-              disabled={!affordable && !isShortMaterials}
-              onClick={() => handlePickTheme(id, isShortMaterials)}
-              className="w-full text-right p-2.5 space-y-1.5"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-8 h-8 rounded-lg bg-[#14524A]/10 text-[#14524A] flex items-center justify-center shrink-0">
-                    <ThemeIcon themeId={id} className="w-4 h-4" />
+            <div className="flex items-stretch">
+              <button
+                type="button"
+                disabled={!affordable && !isShortMaterials}
+                onClick={() => handlePickTheme(id, isShortMaterials)}
+                className={`flex-1 min-w-0 text-right p-2.5 space-y-1.5 ${
+                  !affordable && !isShortMaterials ? 'opacity-55 grayscale' : ''
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="w-8 h-8 rounded-lg bg-[#14524A]/10 text-[#14524A] flex items-center justify-center shrink-0">
+                      <ThemeIcon themeId={id} className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs font-extrabold text-[#2B2118] truncate">
+                        {STRINGS.themes[id].name}
+                      </div>
+                      <div className="text-[10px] font-semibold text-[#6F5C43]">
+                        {STRINGS.footprint[def.footprint]} ·{' '}
+                        {STRINGS.buildDock.workersNeeded(def.workers)}
+                      </div>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <div className="text-xs font-extrabold text-[#2B2118] truncate">
-                      {STRINGS.themes[id].name}
-                    </div>
-                    <div className="text-[10px] font-semibold text-[#6F5C43]">
-                      {STRINGS.footprint[def.footprint]} ·{' '}
-                      {STRINGS.buildDock.workersNeeded(def.workers)}
-                    </div>
+                  <div className="flex items-center gap-0.5 text-xs font-extrabold text-[#8A5F12] shrink-0">
+                    <Coins className="w-3.5 h-3.5 text-[#C9962E]" />
+                    <span className="tabular-nums-latin">{buildCost}</span>
                   </div>
                 </div>
-                <div className="flex items-center gap-0.5 text-xs font-extrabold text-[#8A5F12] shrink-0">
-                  <Coins className="w-3.5 h-3.5 text-[#C9962E]" />
-                  <span className="tabular-nums-latin">{buildCost}</span>
-                </div>
-              </div>
 
-              {def.rockyOnly && (
-                <div className="flex items-center gap-1 text-[10px] font-bold text-[#6F5C43]">
-                  <Mountain className="w-3 h-3 shrink-0" />
-                  <span>{STRINGS.buildDock.rockyOnlyTag}</span>
-                </div>
-              )}
-            </button>
+                {def.rockyOnly && (
+                  <div className="flex items-center gap-1 text-[10px] font-bold text-[#6F5C43]">
+                    <Mountain className="w-3 h-3 shrink-0" />
+                    <span>{STRINGS.buildDock.rockyOnlyTag}</span>
+                  </div>
+                )}
+              </button>
+
+              {/* Info «؟» — beside the building, BEFORE purchase. A
+                sibling of the (sometimes disabled) select button, so it
+                always works — even when the king cannot afford the
+                building yet. It only opens the card: no placement, no
+                spending (see handlePickTheme vs onOpenInfo). */}
+              <button
+                type="button"
+                onClick={() => onOpenInfo(id)}
+                aria-label={`معلومات عن ${STRINGS.themes[id].name}`}
+                title={`معلومات عن ${STRINGS.themes[id].name}`}
+                className="w-10 shrink-0 my-1.5 ml-1.5 rounded-xl border border-[#C9962E] bg-[#FBF3DF] text-[#8A5F12] text-lg font-extrabold flex items-center justify-center hover:bg-[#F4E7C8] active:bg-[#EEDFAF] transition-colors"
+              >
+                ؟
+              </button>
+            </div>
 
             {hasMaterialEntries && (
               <div className="px-2.5 pb-2.5 pt-1.5 border-t border-[#EFE3C5]">

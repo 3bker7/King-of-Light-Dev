@@ -1,0 +1,247 @@
+// Noor Al-Shaab — Building info card (owner 2026-12-05 21:25).
+// A read-only «؟» card shown BEFORE purchase. It NEVER starts placement
+// and NEVER spends anything: it renders from getBuildingInfo (real
+// definitions) + the live derived price, and its only action is close.
+// One panel at a time: App closes the build sheet (and any scene panel)
+// when the card opens, and restores the build sheet when it closes.
+import { useEffect } from 'react';
+import { Coins, HelpCircle, X } from 'lucide-react';
+import { getBuildingInfo } from '../game/buildingInfo';
+import { derivedBuildCost, PRICE_LAW_BAND } from '../game/pricing';
+import { STRINGS } from '../game/strings';
+import type { ChainResourceKey, PriceMap, ResourceKey, ThemeId } from '../game/types';
+import { ThemeIcon } from './ResourceIcon';
+
+// meal/drink have no STRINGS.resources entry (they are chain goods, not
+// bourse goods) — their names come from the game's own summaries
+// («2 وجبة»، «2 مشروب» in STRINGS.themes.restaurant/cafe).
+const CHAIN_GOOD_NAMES: Partial<Record<ResourceKey | ChainResourceKey, string>> = {
+  meal: 'وجبة',
+  drink: 'مشروب',
+};
+
+function resourceName(r: ResourceKey | ChainResourceKey): string {
+  return (
+    (STRINGS.resources as Partial<Record<string, string>>)[r] ??
+    CHAIN_GOOD_NAMES[r] ??
+    r
+  );
+}
+
+function splitDifference(difference: string): string[] {
+  const parts = difference.split(/(?=الفرق بينه وبين)/);
+  return parts.map((p) => p.trim()).filter((p) => p.length > 0);
+}
+
+export function BuildingInfoCard({
+  themeId,
+  prices,
+  onClose,
+}: {
+  themeId: ThemeId;
+  prices: PriceMap;
+  onClose: () => void;
+}) {
+  const info = getBuildingInfo(themeId);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  if (!info) return null;
+  const currentPrice = derivedBuildCost(themeId, prices);
+  const materials = Object.entries(info.materialCosts).filter(
+    ([, amount]) => (amount ?? 0) > 0,
+  );
+  const differenceParts = info.difference ? splitDifference(info.difference) : [];
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/50"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={`معلومات عن ${info.name}`}
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-[340px] max-h-[85dvh] parchment-panel border-2 border-[#C9962E] rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between px-3 py-2.5 bg-[#F4E7C8] border-b border-[#E3D3AC] shrink-0">
+          <div className="flex items-center gap-2 text-[#2B2118] min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-[#14524A]/10 text-[#14524A] flex items-center justify-center shrink-0">
+              <ThemeIcon themeId={themeId} className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-sm font-extrabold truncate">{info.name}</h2>
+              <p className="text-[10px] font-bold text-[#6F5C43]">
+                {STRINGS.footprint[info.footprint]} ·{' '}
+                {info.unlockLevel === 1 ? 'المستوى 1' : 'المستوى 2'}
+                {info.rockyOnly ? ' · أرض صخرية فقط' : ''}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={STRINGS.modals.close}
+            className="w-8 h-8 rounded-lg hover:bg-[#E7D5AE] text-[#4F3F2B] flex items-center justify-center transition-colors shrink-0"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="flex-1 overflow-y-auto parchment-scroll px-3 py-2.5 space-y-2.5 text-right">
+          <p className="text-xs font-bold leading-6 text-[#2B2118]">{info.summary}</p>
+
+          {/* Full cost */}
+          <section className="rounded-xl bg-[#F8EED8] border border-[#E3D3AC] p-2.5 space-y-1">
+            <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#2B2118]">
+              <Coins className="w-3.5 h-3.5 text-[#C9962E] shrink-0" />
+              <span>التكلفة الكاملة</span>
+            </div>
+            <p className="text-xs font-bold leading-5 text-[#4F3F2B]">
+              <span className="tabular-nums-latin">{info.cost}</span> ذهب أساس
+              {materials.length > 0 && (
+                <>
+                  {' + '}
+                  {materials
+                    .map(([res, amount]) => `${resourceName(res as ResourceKey)} ×${amount}`)
+                    .join('، ')}
+                </>
+              )}
+              {materials.length === 0 && ' — لا يحتاج مواد بناء'}
+            </p>
+            <p className="text-[11px] font-bold leading-5 text-[#6F5C43]">
+              السعر الآن في القائمة:{' '}
+              <span className="tabular-nums-latin">{currentPrice}</span> ذهب
+              {currentPrice !== info.cost
+                ? ` — يتحرك مع أسعار مواد البناء بين ${Math.round(PRICE_LAW_BAND.lo * 100)}% و${Math.round(PRICE_LAW_BAND.hi * 100)}% من الأساس`
+                : ' — يساوي الأساس الآن'}
+            </p>
+          </section>
+
+          {/* Workers + wage */}
+          <section className="rounded-xl bg-[#F8EED8] border border-[#E3D3AC] p-2.5">
+            <p className="text-xs font-bold leading-5 text-[#4F3F2B]">
+              العمال:{' '}
+              {info.workers === 0
+                ? 'بدون عمال — لا أجور شهرية'
+                : `${info.workers} ${info.workers === 1 ? 'عامل' : info.workers === 2 ? 'عاملان' : 'عمال'} — أجر شهري ${info.wagePerWorker} ذهب لكل عامل = ${info.monthlyWage} ذهب كل شهر`}
+            </p>
+          </section>
+
+          {/* Production flow */}
+          {info.output ? (
+            <section className="rounded-xl bg-[#F8EED8] border border-[#E3D3AC] p-2.5 space-y-1">
+              <p className="text-xs font-extrabold text-[#2B2118]">الإنتاج</p>
+              <p className="text-xs font-bold leading-5 text-[#4F3F2B]">
+                يدخل:{' '}
+                {info.inputs.length > 0
+                  ? info.inputs
+                      .map((i) => `${i.amount} ${resourceName(i.resource)}`)
+                      .join(' + ')
+                  : 'لا يحتاج مدخلات'}
+              </p>
+              <p className="text-xs font-bold leading-5 text-[#4F3F2B]">
+                يخرج: {info.output.amount} {resourceName(info.output.resource)}
+                {info.cycleSeconds !== null && ` كل ${info.cycleSeconds} ثانية`}
+              </p>
+              {info.flowNote && (
+                <p className="text-[11px] font-bold leading-5 text-[#6F5C43]">{info.flowNote}</p>
+              )}
+            </section>
+          ) : (
+            <section className="rounded-xl bg-[#F8EED8] border border-[#E3D3AC] p-2.5 space-y-1">
+              <p className="text-xs font-extrabold text-[#2B2118]">ماذا يقدّم</p>
+              {info.sells && (
+                <p className="text-xs font-bold leading-5 text-[#4F3F2B]">
+                  يبيع للمواطنين: {info.sells.map((r) => resourceName(r)).join('، ')}
+                </p>
+              )}
+              {info.plainNote && (
+                <p className="text-xs font-bold leading-5 text-[#4F3F2B]">{info.plainNote}</p>
+              )}
+              {!info.sells && !info.plainNote && (
+                <p className="text-xs font-bold leading-5 text-[#4F3F2B]">
+                  لا ينتج سلعة — أثره في الأسطر التالية.
+                </p>
+              )}
+              {info.flowNote && (
+                <p className="text-[11px] font-bold leading-5 text-[#6F5C43]">{info.flowNote}</p>
+              )}
+            </section>
+          )}
+
+          {/* Capacity rows */}
+          {info.shelters !== null && (
+            <p className="text-xs font-bold leading-5 text-[#4F3F2B]">
+              يؤوي: {info.shelters === 0 ? 'لا يؤوي أحداً' : `${info.shelters} من السكان`}
+            </p>
+          )}
+          {info.storageBonus !== null && (
+            <p className="text-xs font-bold leading-5 text-[#4F3F2B]">
+              يوسّع مخزن المملكة: +{info.storageBonus} لكل سلعة
+            </p>
+          )}
+          {info.graves !== null && (
+            <p className="text-xs font-bold leading-5 text-[#4F3F2B]">
+              قبور: {info.graves} قبراً في القطعة الواحدة
+            </p>
+          )}
+          {info.entertainment !== null && (
+            <p className="text-xs font-bold leading-5 text-[#4F3F2B]">
+              ترفيه: +{info.entertainment} لرضا المملكة
+              {info.entertainmentNote ? ` — ${info.entertainmentNote}` : ''}
+            </p>
+          )}
+          {info.kingdomEffects.length > 0 && (
+            <section className="rounded-xl bg-[#F8EED8] border border-[#E3D3AC] p-2.5 space-y-1">
+              <p className="text-xs font-extrabold text-[#2B2118]">أثر على المملكة كلها</p>
+              {info.kingdomEffects.map((effect, i) => (
+                <p key={i} className="text-xs font-bold leading-5 text-[#4F3F2B]">
+                  • {effect}
+                </p>
+              ))}
+            </section>
+          )}
+
+          {/* Difference line */}
+          {differenceParts.length > 0 && (
+            <section className="rounded-xl bg-[#EAF3EE] border border-[#9DBFA8] p-2.5 space-y-1.5">
+              <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#14524A]">
+                <HelpCircle className="w-3.5 h-3.5 shrink-0" />
+                <span>الفرق بينه وبين غيره</span>
+              </div>
+              {differenceParts.map((part, i) => (
+                <p key={i} className="text-xs font-bold leading-6 text-[#2B2118]">
+                  {part}
+                </p>
+              ))}
+            </section>
+          )}
+        </div>
+
+        {/* Footer — read-only: close only, never placement, never spend */}
+        <div className="shrink-0 px-3 py-2.5 bg-[#F4E7C8] border-t border-[#E3D3AC] space-y-1.5">
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-full py-2 rounded-xl bg-[#14524A] text-white text-xs font-extrabold hover:bg-[#1B685E] transition-colors"
+          >
+            فهمت — إغلاق
+          </button>
+          <p className="text-[10px] font-bold text-center text-[#6F5C43]">
+            فتح هذه البطاقة لا يبدأ البناء ولا يخصم شيئاً
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
