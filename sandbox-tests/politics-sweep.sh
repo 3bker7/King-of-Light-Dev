@@ -21,8 +21,8 @@ while :; do
   # A runner saves itself at 92 seconds. Starting one with less time than that
   # leaves it killed mid-run, and the years since its last ten-year save are
   # thrown away. So only start a kingdom with room to finish cleanly.
-  [ $LEFT -lt 98 ] && { echo "budget spent"; exit 0; }
-  PER=96
+  [ $LEFT -lt 116 ] && { echo "budget spent"; exit 0; }
+  PER=112
   timeout $PER /tmp/devrepo/node_modules/.bin/tsx /tmp/pol${side}.ts $seed 1000 lowertax >/dev/null 2>&1
   ny=0; [ -f "/tmp/pol-${side}${seed}.txt" ] && ny=$(tail -1 "/tmp/pol-${side}${seed}.txt" | cut -d' ' -f1)
   echo "$side seed $seed: $y -> ${ny:-0}"
