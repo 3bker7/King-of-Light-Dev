@@ -155,6 +155,7 @@ export function TopBar({
   const [speedMenuOpen, setSpeedMenuOpen] = useState(false);
   const [proStubOpen, setProStubOpen] = useState(false);
   const [fpsMenuOpen, setFpsMenuOpen] = useState(false);
+  const [devMenuOpen, setDevMenuOpen] = useState(false);
   // Developer mode (owner ruling 2026-12-05 22:01): the developer's
   // own signed-in account — and only that account — tests with every
   // gate open. The badge below is the visible marker, so he always
@@ -716,9 +717,14 @@ export function TopBar({
       {/* Two-mode toggle + console entry (2026-12-06 14:51): visible
           ONLY on the developer account (identity), in both modes — the
           indicator always names the current mode honestly. In «لاعب
-          عادي» no other developer affordance renders anywhere. */}
+          عادي» no other developer affordance renders anywhere.
+          Inline in the header on lg+ only: below lg the three labelled
+          buttons (~205px, shrink-0) overflow the RTL row off the left
+          edge (owner screenshot 2026-12-06 20:58 — «لوحة المطوّر» and
+          the settings gear off-screen at 360px), so phones/tablets get
+          the floating entry below instead. Same handlers, same gates. */}
       {isDevIdentity && (
-        <span className="flex items-center gap-1 shrink-0">
+        <span className="hidden lg:flex items-center gap-1 shrink-0">
           <button
             type="button"
             onClick={() => onDeveloperModeChange?.('developer')}
@@ -757,6 +763,75 @@ export function TopBar({
         <Settings className="w-4 h-4" />
       </button>
     </header>
+
+
+    {/* Developer entry below lg (owner defect 2026-12-07): the inline
+        toggle/console group cannot fit the phone header row (see above),
+        so the developer account gets ONE floating chip above the bottom
+        dock, naming the current mode, opening a small menu with the two
+        modes + «لوحة المطوّر» (developer mode only). Identity-gated
+        exactly like the inline group; normal players never see it. */}
+    {isDevIdentity && (
+      <div
+        className="lg:hidden fixed left-2 bottom-[92px] z-30"
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) {
+            setDevMenuOpen(false);
+          }
+        }}
+      >
+        {devMenuOpen && (
+          <div className="absolute bottom-full left-0 mb-2 w-44 max-w-[calc(100vw-1rem)] flex flex-col gap-1 p-1.5 rounded-xl bg-[#0E3A34] border border-[#C9962E]/60 shadow-xl">
+            <button
+              type="button"
+              onClick={() => {
+                onDeveloperModeChange?.('developer');
+                setDevMenuOpen(false);
+              }}
+              className={`px-2 py-2 rounded-lg border text-xs font-extrabold whitespace-nowrap ${developerModePref === 'developer' ? 'border-[#C9962E] bg-[#C9962E]/30 text-[#F2CA6B]' : 'border-white/20 text-white/60'}`}
+            >
+              {DEVELOPER_MODE_LABELS_AR.developer}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onDeveloperModeChange?.('player');
+                setDevMenuOpen(false);
+              }}
+              className={`px-2 py-2 rounded-lg border text-xs font-extrabold whitespace-nowrap ${developerModePref === 'player' ? 'border-[#C9962E] bg-[#C9962E]/30 text-[#F2CA6B]' : 'border-white/20 text-white/60'}`}
+            >
+              {DEVELOPER_MODE_LABELS_AR.player}
+            </button>
+            {developerModePref === 'developer' && onOpenAdminConsole && (
+              <button
+                type="button"
+                onClick={() => {
+                  setDevMenuOpen(false);
+                  onOpenAdminConsole();
+                }}
+                className="px-2 py-2 rounded-lg border border-[#C9962E] text-[#F2CA6B] text-xs font-extrabold whitespace-nowrap"
+              >
+                لوحة المطوّر
+              </button>
+            )}
+          </div>
+        )}
+        <button
+          type="button"
+          onClick={() => setDevMenuOpen((prev) => !prev)}
+          aria-haspopup="menu"
+          aria-expanded={devMenuOpen}
+          className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#C9962E] bg-[#14524A]/95 text-[#F2CA6B] text-xs font-extrabold whitespace-nowrap shadow-xl"
+        >
+          <span className="w-1.5 h-1.5 rounded-full bg-[#F2CA6B]" aria-hidden="true" />
+          {DEVELOPER_MODE_LABELS_AR[developerModePref]}
+          <ChevronDown
+            className={`w-3 h-3 transition-transform ${devMenuOpen ? 'rotate-180' : ''}`}
+            aria-hidden="true"
+          />
+        </button>
+      </div>
+    )}
 
     {/* PRO placeholder panel — SEAM (owner, 2026-12-05 21:52): a
         locked PRO rung in the speed dropdown opens this panel today.

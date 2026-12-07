@@ -70,8 +70,8 @@ export function AdminConsolePanel({ kingdoms, audit, codes, pricing, busy, messa
 
   return (
     <div dir="rtl" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', zIndex: 90, overflowY: 'auto' }}>
-      <div style={{ maxWidth: 860, margin: '24px auto', background: '#1c1917', color: '#f5f0e8', borderRadius: 12, padding: 20 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div style={{ maxWidth: 'min(860px, calc(100vw - 16px))', margin: '12px auto', background: '#1c1917', color: '#f5f0e8', borderRadius: 12, padding: 'clamp(12px, 4vw, 20px)', boxSizing: 'border-box', wordBreak: 'break-word' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', position: 'sticky', top: 0, background: '#1c1917', paddingBottom: 8, zIndex: 1 }}>
           <h2 style={{ margin: 0 }}>لوحة تحكّم المطوّر — الإدارة فقط</h2>
           <button onClick={handlers.onClose}>إغلاق ✕</button>
         </div>
@@ -79,10 +79,10 @@ export function AdminConsolePanel({ kingdoms, audit, codes, pricing, busy, messa
         {busy && <p>جارٍ التحميل…</p>}
 
         <h3>الممالك والمستخدمون</h3>
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ابحث بالاسم أو المعرّف…" style={{ width: '100%', padding: 8 }} />
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ابحث بالاسم أو المعرّف…" style={{ width: '100%', padding: 8, boxSizing: 'border-box' }} />
         <div style={{ maxHeight: 220, overflowY: 'auto', marginTop: 8 }}>
           {rows.map((r) => (
-            <div key={r.uid} style={{ display: 'flex', gap: 8, padding: 6, borderBottom: '1px solid #444', cursor: 'pointer' }} onClick={() => { setSelectedUid(r.uid); setRolesText((r.subscription?.roles ?? []).join(',')); }}>
+            <div key={r.uid} style={{ display: 'flex', gap: 8, padding: 6, flexWrap: 'wrap', borderBottom: '1px solid #444', cursor: 'pointer' }} onClick={() => { setSelectedUid(r.uid); setRolesText((r.subscription?.roles ?? []).join(',')); }}>
               <span>{r.nameAr || r.uid}</span><span>· {r.rulerName}</span>
               <span>· سكان {r.population}</span>
               <span>· المستوى {r.level ?? '—'}</span>
@@ -100,8 +100,8 @@ export function AdminConsolePanel({ kingdoms, audit, codes, pricing, busy, messa
               <button disabled={busy} onClick={() => handlers.onSetPro(selected.uid, !(selected.subscription?.proActive ?? false))}>{selected.subscription?.proActive ? 'إيقاف PRO' : 'تفعيل PRO'}</button>
               <button disabled={busy} onClick={() => handlers.onSetSuspended(selected.uid, !(selected.subscription?.suspended ?? false))}>{selected.subscription?.suspended ? 'إعادة تفعيل المملكة' : 'تعليق (إغلاق) المملكة'}</button>
             </div>
-            <div style={{ marginTop: 8, display: 'flex', gap: 8 }}>
-              <input value={rolesText} onChange={(e) => setRolesText(e.target.value)} placeholder="أدوار مفصولة بفواصل: moderator, tester" style={{ flex: 1, padding: 6 }} />
+            <div style={{ marginTop: 8, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <input value={rolesText} onChange={(e) => setRolesText(e.target.value)} placeholder="أدوار مفصولة بفواصل: moderator, tester" style={{ flex: 1, minWidth: 0, padding: 6 }} />
               <button disabled={busy} onClick={() => handlers.onSetRoles(selected.uid, rolesText.split(',').map((s) => s.trim()).filter(Boolean))}>حفظ الأدوار</button>
             </div>
             <h4>منحة إدارية مسجّلة لهذه المملكة</h4>
@@ -123,13 +123,13 @@ export function AdminConsolePanel({ kingdoms, audit, codes, pricing, busy, messa
 
         <h3>الأسعار (تُقرأ عند تحميل اللعبة عند الجميع)</h3>
         {(Object.keys(THEME_PACKAGES) as PackageId[]).map((id) => (
-          <div key={id} style={{ display: 'flex', gap: 8, marginBottom: 6 }}>
-            <span style={{ minWidth: 140 }}>{THEME_PACKAGES[id].nameAr} — السعر الحالي {resolveSkinPriceDiamonds(pricing, id)} ماسة</span>
-            <input value={skinPrices[id] ?? ''} onChange={(e) => setSkinPrices({ ...skinPrices, [id]: e.target.value })} placeholder="سعر جديد بالماس" style={{ padding: 6 }} />
+          <div key={id} style={{ display: 'flex', gap: 8, marginBottom: 6, flexWrap: 'wrap' }}>
+            <span style={{ flex: '1 1 140px', minWidth: 0 }}>{THEME_PACKAGES[id].nameAr} — السعر الحالي {resolveSkinPriceDiamonds(pricing, id)} ماسة</span>
+            <input value={skinPrices[id] ?? ''} onChange={(e) => setSkinPrices({ ...skinPrices, [id]: e.target.value })} placeholder="سعر جديد بالماس" style={{ flex: '1 1 120px', minWidth: 0, padding: 6 }} />
           </div>
         ))}
-        <div style={{ display: 'flex', gap: 8 }}>
-          <input value={diamondPrices['pack'] ?? ''} onChange={(e) => setDiamondPrices({ ...diamondPrices, pack: e.target.value })} placeholder="حقل سعر ماس قابل للضبط (اسم الحقل: pack)" style={{ flex: 1, padding: 6 }} />
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <input value={diamondPrices['pack'] ?? ''} onChange={(e) => setDiamondPrices({ ...diamondPrices, pack: e.target.value })} placeholder="حقل سعر ماس قابل للضبط (اسم الحقل: pack)" style={{ flex: 1, minWidth: 0, padding: 6 }} />
         </div>
         <p style={{ fontSize: 12, opacity: 0.8 }}>لا يوجد سعر ماس أو PRO مدمج في الكود — هذه حقول يضبطها المطوّر فقط، والأسعار المدمجة للحزم هي الاحتياطي عند غياب الضبط.</p>
         <button disabled={busy} onClick={() => {
@@ -140,8 +140,8 @@ export function AdminConsolePanel({ kingdoms, audit, codes, pricing, busy, messa
         }}>حفظ الأسعار</button>
 
         <h3>البث والرسالة المثبّتة (عبر بث أخبار المطوّر القائم)</h3>
-        <input value={bTitle} onChange={(e) => setBTitle(e.target.value)} placeholder="العنوان" style={{ width: '100%', padding: 6, marginBottom: 6 }} />
-        <textarea value={bBody} onChange={(e) => setBBody(e.target.value)} placeholder="النص" style={{ width: '100%', padding: 6 }} />
+        <input value={bTitle} onChange={(e) => setBTitle(e.target.value)} placeholder="العنوان" style={{ width: '100%', padding: 6, marginBottom: 6, boxSizing: 'border-box' }} />
+        <textarea value={bBody} onChange={(e) => setBBody(e.target.value)} placeholder="النص" style={{ width: '100%', padding: 6, boxSizing: 'border-box' }} />
         <label style={{ display: 'block', margin: '6px 0' }}><input type="checkbox" checked={pinned} onChange={(e) => setPinned(e.target.checked)} /> رسالة مثبّتة للجميع</label>
         <button disabled={busy || !bTitle || !bBody} onClick={() => handlers.onBroadcast(bTitle, bBody, pinned)}>نشر</button>
 
@@ -172,7 +172,7 @@ export function AdminConsolePanel({ kingdoms, audit, codes, pricing, busy, messa
         </div>
         <div style={{ marginTop: 8 }}>
           {codes.map((c) => (
-            <div key={c.code} style={{ display: 'flex', gap: 8, padding: 4, borderBottom: '1px solid #444' }}>
+            <div key={c.code} style={{ display: 'flex', gap: 8, padding: 4, flexWrap: 'wrap', borderBottom: '1px solid #444' }}>
               <b>{c.code}</b><span>{c.reward.kind}</span>
               <span>استُخدم {c.redeemedCount}{c.maxRedemptions ? ` / ${c.maxRedemptions}` : ''}</span>
               <span>{c.active ? 'نشط' : 'موقوف'}</span>
@@ -186,7 +186,7 @@ export function AdminConsolePanel({ kingdoms, audit, codes, pricing, busy, messa
         <h3>سجل تدقيق الإدارة</h3>
         <div style={{ maxHeight: 200, overflowY: 'auto' }}>
           {audit.map((a) => (
-            <div key={a.id} style={{ padding: 4, borderBottom: '1px solid #444', fontSize: 13 }}>
+            <div key={a.id} style={{ padding: 4, borderBottom: '1px solid #444', fontSize: 13, wordBreak: 'break-word' }}>
               {new Date(a.createdAt).toLocaleString('ar-EG')} · {a.actorEmail} · {a.action} · {a.detailAr}
               {a.oldValue || a.newValue ? ` · ${a.oldValue ?? ''} ← ${a.newValue ?? ''}` : ''}
               {a.targetUid ? ` · الهدف ${a.targetUid}` : ''}
