@@ -375,3 +375,295 @@
     opacity: 1;
   }
 }
+
+/* Entry landscape composition (owner live defect 2026-12-07): a short
+   landscape phone is not a wide portrait phone. The portrait stack made
+   sm:text-7xl taller exactly when height collapsed, so the shared entry
+   shell recomposes as brand | state card and each state puts paired
+   actions/fields in rows. Portrait and tall landscape keep the original
+   composition. env() safe-area values are inert until viewport-fit is
+   deliberately audited; they are not claimed as device proof. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .entry-banner {
+    display: none;
+  }
+
+  .entry-shell {
+    width: min(920px, 100%);
+    max-width: 920px;
+    height: 100%;
+    max-height: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 16px;
+    padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    overflow: hidden;
+  }
+
+  .entry-brand {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    min-width: 0;
+  }
+
+  .entry-kicker {
+    margin-bottom: 4px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .entry-title {
+    font-size: clamp(2.25rem, 11vh, 3.5rem);
+    line-height: 1.05;
+  }
+
+  .entry-divider {
+    margin-top: 8px;
+  }
+
+  .entry-divider > span:first-child,
+  .entry-divider > span:last-child {
+    width: 40px;
+  }
+
+  .entry-tagline {
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 19px;
+  }
+
+  .entry-card {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    width: 100%;
+    min-width: 0;
+    max-height: 100%;
+    margin-top: 0;
+    padding: 14px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .entry-footer {
+    grid-column: 1;
+    grid-row: 2;
+    margin-top: 0;
+    font-size: 11px;
+    line-height: 16px;
+  }
+
+  .entry-card p {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 19px;
+  }
+
+  .entry-state-welcome > div:first-child,
+  .entry-state-naming > div:first-child,
+  .entry-state-returning > div:first-child {
+    font-size: 18px;
+    line-height: 24px;
+  }
+
+  .entry-state-classifying {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .entry-state-classifying > div:first-child {
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .entry-state-loading ul {
+    margin-top: 10px;
+  }
+
+  .entry-state-loading li {
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .entry-state-loading li + li {
+    margin-top: 4px;
+  }
+
+  .entry-feature-list {
+    margin-top: 10px;
+    display: grid;
+    gap: 6px;
+  }
+
+  .entry-feature-list li,
+  .entry-state-loading li {
+    margin-block: 0;
+  }
+
+  .entry-feature-list svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .entry-feature-list li {
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .entry-action-row,
+  .entry-welcome-actions {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .entry-name-fields {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .entry-name-fields label {
+    margin-top: 0;
+    min-width: 0;
+  }
+
+  .entry-name-fields label > span {
+    margin-bottom: 4px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .entry-card button,
+  .entry-card input {
+    min-height: 44px;
+  }
+
+  .entry-card button {
+    margin-top: 0;
+    padding: 8px 10px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .entry-card input {
+    padding: 10px 12px;
+  }
+
+  .entry-welcome-actions p {
+    margin-top: 0;
+    align-self: center;
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .entry-redirect-warning {
+    margin-top: 10px;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  .entry-auth-error {
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .entry-state-welcome:has(.entry-redirect-warning) .entry-feature-list,
+  .entry-state-welcome:has(.entry-auth-error) .entry-feature-list {
+    display: none;
+  }
+
+  .entry-state-welcome:has(.entry-redirect-warning) .entry-welcome-copy {
+    display: none;
+  }
+
+  .entry-state-welcome:has(.entry-redirect-warning) .entry-google-note {
+    display: none;
+  }
+
+  .entry-state-welcome:has(.entry-redirect-warning) .entry-welcome-actions button:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .entry-state-returning {
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-height: 340px) {
+    .entry-shell {
+      padding: max(8px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    }
+
+    .entry-card {
+      padding: 12px;
+    }
+
+    .entry-card p {
+      margin-top: 4px;
+      font-size: 12px;
+      line-height: 17px;
+    }
+
+    .entry-state-welcome > div:first-child,
+    .entry-state-naming > div:first-child,
+    .entry-state-returning > div:first-child,
+    .entry-state-classifying > div:first-child {
+      font-size: 17px;
+      line-height: 22px;
+    }
+
+    .entry-feature-list {
+      margin-top: 8px;
+      gap: 4px;
+    }
+
+    .entry-feature-list li,
+    .entry-state-loading li {
+      font-size: 12px;
+      line-height: 16px;
+    }
+
+    .entry-feature-list svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .entry-action-row,
+    .entry-welcome-actions,
+    .entry-name-fields {
+      margin-top: 8px;
+      gap: 6px;
+    }
+
+    .entry-card button {
+      padding: 6px 8px;
+      line-height: 18px;
+    }
+
+    .entry-welcome-actions p {
+      font-size: 11px;
+      line-height: 15px;
+    }
+
+    .entry-redirect-warning {
+      margin-top: 8px;
+      padding: 6px 8px;
+      font-size: 11px;
+      line-height: 16px;
+    }
+
+    .entry-auth-error {
+      margin-top: 6px;
+      font-size: 12px;
+      line-height: 16px;
+    }
+  }
+}

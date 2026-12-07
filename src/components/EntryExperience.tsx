@@ -501,29 +501,29 @@ export function EntryExperience() {
         <div className="entry-flag absolute left-1.5 top-1 h-8 w-12 bg-[#C9962E]" style={{ clipPath: 'polygon(100% 0, 0 18%, 18% 50%, 0 82%, 100% 100%)', animationDelay: '0.7s' }} />
       </div>
 
-      <div className="entry-fade-up relative z-10 flex max-h-full w-full max-w-md flex-col items-center overflow-y-auto px-5 py-6">
-        <div className="text-center">
-          <div className="mb-2 text-sm font-bold tracking-wide text-[#FFE9A8]/90">
+      <div className="entry-shell entry-fade-up relative z-10 flex max-h-full w-full max-w-md flex-col items-center overflow-y-auto px-5 py-6">
+        <div className="entry-brand text-center">
+          <div className="entry-kicker mb-2 text-sm font-bold tracking-wide text-[#FFE9A8]/90">
             لعبة بناء وإدارة مملكة اقتصادية
           </div>
           <h1
-            className="bg-gradient-to-b from-[#FFE9A8] via-[#F5C04E] to-[#C9962E] bg-clip-text text-6xl font-extrabold leading-tight text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)] sm:text-7xl"
+            className="entry-title bg-gradient-to-b from-[#FFE9A8] via-[#F5C04E] to-[#C9962E] bg-clip-text text-6xl font-extrabold leading-tight text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)] sm:text-7xl"
           >
             نور الشعب
           </h1>
-          <div className="mt-3 flex items-center justify-center gap-3" aria-hidden="true">
+          <div className="entry-divider mt-3 flex items-center justify-center gap-3" aria-hidden="true">
             <span className="h-px w-16 bg-gradient-to-l from-transparent to-[#C9962E]" />
             <span className="block h-2 w-2 rotate-45 bg-[#C9962E]" />
             <span className="h-px w-16 bg-gradient-to-r from-transparent to-[#C9962E]" />
           </div>
-          <p className="mt-3 text-base font-semibold text-[#FBF3DF]/90">
+          <p className="entry-tagline mt-3 text-base font-semibold text-[#FBF3DF]/90">
             مملكة تُبنى بالعدل والعمل — وشعبٌ يختار حاكمه
           </p>
         </div>
 
-        <div className="mt-7 w-full rounded-2xl border border-[#C9962E]/40 bg-[#0A2A25]/85 p-5 shadow-[0_18px_50px_rgba(0,0,0,0.5)] backdrop-blur-sm">
+        <div className="entry-card mt-7 w-full rounded-2xl border border-[#C9962E]/40 bg-[#0A2A25]/85 p-5 shadow-[0_18px_50px_rgba(0,0,0,0.5)] backdrop-blur-sm">
           {!loaded ? (
-            <>
+            <div className="entry-state-loading">
               <div className="flex items-end justify-between">
                 <div className="text-sm font-bold text-[#FBF3DF]">
                   جارٍ تجهيز المملكة…
@@ -577,9 +577,9 @@ export function EntryExperience() {
                   </li>
                 ))}
               </ul>
-            </>
+            </div>
           ) : user && accountKind === 'unknown' ? (
-            <div className="py-4 text-center">
+            <div className="entry-state-classifying py-4 text-center">
               <div className="text-base font-bold text-[#FBF3DF]">
                 جارٍ فتح حسابك…
               </div>
@@ -589,6 +589,7 @@ export function EntryExperience() {
                     طال الانتظار أكثر من اللازم — الاتصال بخدمات الحساب
                     بطيء. تقدر تدخل دلوقتي وتكمل إعداد حسابك بعدين.
                   </p>
+                  <div className="entry-action-row">
                   <button
                     type="button"
                     onClick={enterKingdom}
@@ -607,8 +608,9 @@ export function EntryExperience() {
                     <LogOut className="h-4 w-4" />
                     تسجيل الخروج والمتابعة كضيف
                   </button>
+                  </div>
                   {authError && (
-                    <div className="mt-3 text-sm font-bold text-red-300">
+                    <div className="entry-auth-error mt-3 text-sm font-bold text-red-300">
                       {authError}
                     </div>
                   )}
@@ -616,7 +618,7 @@ export function EntryExperience() {
               )}
             </div>
           ) : user && accountKind === 'new' ? (
-            <div>
+            <div className="entry-state-naming">
               <div className="flex items-center justify-center gap-2 text-center text-lg font-extrabold text-[#FBF3DF]">
                 <Castle className="h-5 w-5 shrink-0 text-[#F5C04E]" />
                 حسابك جاهز — سمِّ مملكتك
@@ -625,6 +627,7 @@ export function EntryExperience() {
                 الاسمان دول هيشوفهم جيرانك في العالم المشترك، وتقدر تغيّرهم
                 بعدين من لوحة «العالم المشترك» داخل اللعبة.
               </p>
+              <div className="entry-name-fields">
               <label className="mt-4 block text-right">
                 <span className="mb-1.5 flex items-baseline justify-between text-sm font-bold text-[#FBF3DF]">
                   اسم المملكة
@@ -657,6 +660,8 @@ export function EntryExperience() {
                   autoComplete="off"
                 />
               </label>
+              </div>
+              <div className="entry-action-row">
               <button
                 type="button"
                 onClick={submitIdentity}
@@ -672,12 +677,13 @@ export function EntryExperience() {
               >
                 تخطَّ — بالأسماء الافتراضية
               </button>
+              </div>
               {authError && (
-                <div className="mt-3 text-center text-sm font-bold text-red-300">{authError}</div>
+                <div className="entry-auth-error mt-3 text-center text-sm font-bold text-red-300">{authError}</div>
               )}
             </div>
           ) : user ? (
-            <div className="text-center">
+            <div className="entry-state-returning text-center">
               <div className="flex items-center justify-center gap-2 text-lg font-extrabold text-[#FBF3DF]">
                 <UserRound className="h-5 w-5 text-[#F5C04E]" />
                 أهلاً بعودتك{user.displayName ? `، ${user.displayName}` : ''}
@@ -690,6 +696,7 @@ export function EntryExperience() {
               <p className="mt-2 text-sm font-semibold text-[#FBF3DF]/75">
                 مملكتك محفوظة في حسابك — تُفتح على أي جهاز تدخل منه.
               </p>
+              <div className="entry-action-row">
               <button
                 type="button"
                 onClick={enterKingdom}
@@ -708,20 +715,21 @@ export function EntryExperience() {
                 <LogOut className="h-4 w-4" />
                 تسجيل الخروج
               </button>
+              </div>
               {authError && (
-                <div className="mt-3 text-sm font-bold text-red-300">{authError}</div>
+                <div className="entry-auth-error mt-3 text-sm font-bold text-red-300">{authError}</div>
               )}
             </div>
           ) : (
-            <div>
+            <div className="entry-state-welcome">
               <div className="text-center text-xl font-extrabold text-[#FBF3DF]">
                 أهلاً بك في نور الشعب
               </div>
-              <p className="mt-2 text-center text-sm font-semibold leading-relaxed text-[#FBF3DF]/80">
+              <p className="entry-welcome-copy mt-2 text-center text-sm font-semibold leading-relaxed text-[#FBF3DF]/80">
                 هنا تبني مملكة حقيقية: شعبٌ يعمل ويأكل ويرضى ويغضب — وكل قرار
                 تاخده يغيّر مصيرها.
               </p>
-              <ul className="mt-4 space-y-2.5">
+              <ul className="entry-feature-list mt-4 space-y-2.5">
                 <li className="flex items-center gap-2.5 text-sm font-bold text-[#FBF3DF]/90">
                   <Castle className="h-5 w-5 shrink-0 text-[#F5C04E]" />
                   مملكة تبنيها بيتاً بيتاً ومزرعةً مزرعة
@@ -738,13 +746,14 @@ export function EntryExperience() {
               {onlineEnabled ? (
                 <>
                   {redirectLost && (
-                    <div className="mt-4 rounded-xl border border-[#F5C04E]/50 bg-[#F5C04E]/10 px-4 py-3 text-center text-sm font-bold leading-relaxed text-[#FFE9A8]">
+                    <div className="entry-redirect-warning mt-4 rounded-xl border border-[#F5C04E]/50 bg-[#F5C04E]/10 px-4 py-3 text-center text-sm font-bold leading-relaxed text-[#FFE9A8]">
                       رجعت من Google، بس متصفحك فصَل صفحة الرجوع عن الصفحة
                       اللي بدأت منها فتسجيل الدخول ما كمّلش. اضغط «تسجيل
                       الدخول» مرة كمان — المرة دي هيفتح في نافذة من غير ما
                       يسيب الصفحة.
                     </div>
                   )}
+                  <div className="entry-welcome-actions">
                   <button
                     type="button"
                     data-no-fullscreen="true"
@@ -765,7 +774,7 @@ export function EntryExperience() {
                     <LogIn className="h-5 w-5" />
                     عندي حساب — تسجيل الدخول
                   </button>
-                  <p className="mt-2.5 text-center text-xs font-semibold leading-relaxed text-[#FBF3DF]/55">
+                  <p className="entry-google-note mt-2.5 text-center text-xs font-semibold leading-relaxed text-[#FBF3DF]/55">
                     الدخول بـ Google يُنشئ حسابك تلقائياً من أول مرة — بلا كلمة
                     مرور جديدة.
                   </p>
@@ -776,8 +785,9 @@ export function EntryExperience() {
                   >
                     اللعب كضيف — الحفظ على هذا الجهاز فقط
                   </button>
+                  </div>
                   {authError && (
-                    <div className="mt-3 text-center text-sm font-bold text-red-300">{authError}</div>
+                    <div className="entry-auth-error mt-3 text-center text-sm font-bold text-red-300">{authError}</div>
                   )}
                 </>
               ) : (
@@ -800,7 +810,7 @@ export function EntryExperience() {
           )}
         </div>
 
-        <div className="mt-4 text-center text-xs font-semibold text-[#FBF3DF]/55">
+        <div className="entry-footer mt-4 text-center text-xs font-semibold text-[#FBF3DF]/55">
           التقدم الحقيقي فقط: كل خطوة في الشريط حدثت فعلاً على جهازك.
         </div>
       </div>
