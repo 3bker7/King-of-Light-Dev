@@ -513,8 +513,8 @@ export class WorldEngine {
   private readonly weatherFx: WeatherFx;
   private weatherEnabled = true;
   private gameDay = 0;
-  private readonly baseFogNear = 148;
-  private readonly baseFogFar = 295;
+  private readonly baseFogNear = 178;
+  private readonly baseFogFar = 330;
   private currentLampGlow = 0;
 
   private readonly sandTexture: THREE.CanvasTexture;
@@ -706,7 +706,11 @@ export class WorldEngine {
     this.scene = new THREE.Scene();
     this.skyTexture = createSkyTexture();
     this.scene.background = this.skyBgColor;
-    this.scene.fog = new THREE.Fog(HORIZON_COLOR, 148, 295);
+    // Perf68 dull fix: fog near (148) sat INSIDE the camera distance
+    // (155), so even the kingdom centre was pre-washed toward fog colour
+    // and the far edge ~1/3 fogged — the flat/dull lowest-tier look.
+    // Near now clears the camera; far still melts the wilderness edge.
+    this.scene.fog = new THREE.Fog(HORIZON_COLOR, 178, 330);
 
     // Round-1 graphics (E1): gradient sky dome. The generated sky gradient
     // texture existed but was never used — the background was one flat colour,
@@ -1072,7 +1076,10 @@ export class WorldEngine {
     this.hemiLight.groundColor.setHex(sky.hemiGroundHex);
     this.hemiLight.intensity = sky.hemiIntensity;
 
-    this.renderer.toneMappingExposure = sky.exposure;
+    // Perf68: shadowless tiers (T2/T3, manual low) lose shadow depth;
+    // a small exposure lift keeps colours readable instead of dull.
+    this.renderer.toneMappingExposure =
+      sky.exposure * (this.qualityTier >= 2 ? 1.07 : 1);
     this.scene.environmentIntensity = sky.envIntensity;
 
     this.skyBgColor.setHex(sky.skyColorHex);

@@ -20,6 +20,7 @@ import {
   createWoodPlanksTexture,
 } from './textures';
 import { hash2D } from './worldMath';
+import { mergeStaticMeshes, freezeStaticMatrices } from './mergeStatic';
 export {
   type AnchorPoint,
   type AnchorWorldContext,
@@ -5213,6 +5214,19 @@ export function createBuildingVisual(
     progressArcMesh.position.y = 0.1;
     root.add(progressArcMesh);
   }
+
+  // Perf68: merge static same-material parts (draw-call bound frame).
+  // Animated/toggled subtrees stay untouched: cloth waves (vertex
+  // writes), shelf tiers (visibility), pasture animals (wander),
+  // god-ray beams (rotate/fade), farm crops (instanced growth).
+  const mergeExclude = new Set<THREE.Object3D>();
+  if (shelfGroup) mergeExclude.add(shelfGroup);
+  for (const w of clothWaves) mergeExclude.add(w.mesh);
+  for (const a of animals) mergeExclude.add(a.mesh);
+  if (lightRayFx) mergeExclude.add(lightRayFx.beamsGroup);
+  if (farmCropsMesh) mergeExclude.add(farmCropsMesh);
+  mergeStaticMeshes(bodyGroup, { exclude: mergeExclude });
+  freezeStaticMatrices(root, mergeExclude);
 
   return {
     key,

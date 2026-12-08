@@ -1,0 +1,311 @@
+import * as THREE from 'three';
+
+// Perf68 (owner 2026-12-07 21:37: pop 68, FPS 13-15 at lowest graphics):
+// a mature kingdom issued ~1,226 visible draw objects/frame for buildings
+// + citizens alone (measured headless, tests/perf68-test.ts) while total
+// triangles were only ~38k — the frame is DRAW-CALL bound, not geometry
+// bound, and the lowest tier had already shed shadows/DPR/particles, so
+// nothing in the tier table could help. This merges STATIC meshes that
+// share one material (and shadow/render flags) into a single mesh per
+// material, baking each part's transform relative to the merge root.
+// Appearance is unchanged: same material, same vertices, same triangles.
+// Animated/toggled subtrees are excluded by the caller (cloth waves,
+// shelf tiers, pasture animals, god-ray beams, pharaonic collar).
+
+export interface MergeStaticOptions {
+  /** Subtrees never merged (animated, visibility-toggled, instanced). */
+  exclude?: ReadonlySet<THREE.Object3D>;
+  /** Only merge meshes that are direct children of root. */
+  directChildrenOnly?: boolean;
+}
+
+function isExcluded(
+  obj: THREE.Object3D,
+  exclude: ReadonlySet<THREE.Object3D> | undefined
+): boolean {
+  let o: THREE.Object3D | null = obj;
+  while (o) {
+    if (exclude?.has(o)) return true;
+    o = o.parent;
+  }
+  return false;
+}
+
+/**
+ * Merge static same-material meshes under `root` in place.
+ * Returns the number of draw objects removed.
+ * Merged meshes (and untouched singletons) get matrixAutoUpdate=false:
+ * their local transform never changes again; ancestors still animate.
+ */
+export function mergeStaticMeshes(
+  root: THREE.Object3D,
+  options: MergeStaticOptions = {}
+): number {
+  root.updateMatrixWorld(true);
+  const invRoot = new THREE.Matrix4().copy(root.matrixWorld).invert();
+
+  const candidates: THREE.Mesh[] = [];
+  const collect = (o: THREE.Object3D) => {
+    for (const child of o.children) {
+      if (isExcluded(child, options.exclude)) continue;
+      const mesh = child as THREE.Mesh;
+      if (
+        mesh.isMesh &&
+        !(mesh as THREE.InstancedMesh).isInstancedMesh &&
+        !Array.isArray(mesh.material) &&
+        child.visible
+      ) {
+        candidates.push(mesh);
+      }
+      if (!options.directChildrenOnly) collect(child);
+    }
+  };
+  collect(root);
+  if (candidates.length < 2) return 0;
+
+  const groups = new Map<string, THREE.Mesh[]>();
+  for (const mesh of candidates) {
+    const mat = mesh.material as THREE.Material;
+    const key = `${mat.uuid}|${mesh.castShadow ? 1 : 0}|${
+      mesh.receiveShadow ? 1 : 0
+    }|${mesh.renderOrder}`;
+    const g = groups.get(key);
+    if (g) g.push(mesh);
+    else groups.set(key, [mesh]);
+  }
+
+  let removed = 0;
+  for (const meshes of groups.values()) {
+    if (meshes.length < 2) continue;
+    // Concatenate position/normal/uv with an offset index. Geometries
+    // without uv get zeros (untextured materials ignore uv); without
+    // normal get computed normals after the merge.
+    let vertTotal = 0;
+    let indexTotal = 0;
+    const parts: Array<{
+      geo: THREE.BufferGeometry;
+      verts: number;
+      index: ArrayLike<number> | null;
+    }> = [];
+    let ok = true;
+    for (const mesh of meshes) {
+      const rel = new THREE.Matrix4().multiplyMatrices(
+        invRoot,
+        mesh.matrixWorld
+      );
+      const geo = mesh.geometry.clone().applyMatrix4(rel);
+      const pos = geo.attributes.position;
+      if (!pos) { ok = false; break; }
+      const verts = pos.count;
+      const index = geo.index ? geo.index.array : null;
+      parts.push({ geo, verts, index });
+      vertTotal += verts;
+      indexTotal += index ? index.length : verts;
+    }
+    if (!ok) {
+      for (const p of parts) p.geo.dispose();
+      continue;
+    }
+    const position = new Float32Array(vertTotal * 3);
+    const normal = new Float32Array(vertTotal * 3);
+    const uv = new Float32Array(vertTotal * 2);
+    const indexArr =
+      vertTotal > 65535
+        ? new Uint32Array(indexTotal)
+        : new Uint16Array(indexTotal);
+    let vOff = 0;
+    let iOff = 0;
+    for (const part of parts) {
+      const pos = part.geo.attributes.position;
+      position.set(pos.array as Float32Array, vOff * 3);
+      const nor = part.geo.attributes.normal;
+      if (nor) normal.set(nor.array as Float32Array, vOff * 3);
+      const uvAttr = part.geo.attributes.uv;
+      if (uvAttr) uv.set(uvAttr.array as Float32Array, vOff * 2);
+      if (part.index) {
+        for (let i = 0; i < part.index.length; i++) {
+          indexArr[iOff + i] = part.index[i] + vOff;
+        }
+        iOff += part.index.length;
+      } else {
+        for (let i = 0; i < part.verts; i++) indexArr[iOff + i] = vOff + i;
+        iOff += part.verts;
+      }
+      vOff += part.verts;
+      part.geo.dispose();
+    }
+    const mergedGeo = new THREE.BufferGeometry();
+    mergedGeo.setAttribute('position', new THREE.BufferAttribute(position, 3));
+    mergedGeo.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
+    mergedGeo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    mergedGeo.setIndex(new THREE.BufferAttribute(indexArr, 1));
+    mergedGeo.computeBoundingSphere();
+
+    const first = meshes[0];
+    const merged = new THREE.Mesh(mergedGeo, first.material);
+    merged.castShadow = first.castShadow;
+    merged.receiveShadow = first.receiveShadow;
+    merged.renderOrder = first.renderOrder;
+    merged.name = 'mergedStatic';
+    // Preserve raycast identity (citizen agentId) when uniform.
+    if (first.userData.agentId !== undefined) {
+      merged.userData.agentId = first.userData.agentId;
+    }
+    merged.matrixAutoUpdate = false;
+    merged.updateMatrix();
+    root.add(merged);
+    for (const mesh of meshes) {
+      mesh.parent?.remove(mesh);
+      removed++;
+    }
+    removed -= 1; // the merged mesh replaces the group
+  }
+  return removed;
+}
+
+/**
+ * Freeze local matrices of every mesh under root except excluded
+ * subtrees. Only for parts whose local transform is set once at build
+ * time (building parts, citizen body parts inside their pivots).
+ */
+export function freezeStaticMatrices(
+  root: THREE.Object3D,
+  exclude?: ReadonlySet<THREE.Object3D>
+): void {
+  root.traverse((o) => {
+    if (isExcluded(o, exclude)) return;
+    if ((o as THREE.Mesh).isMesh) {
+      o.updateMatrix();
+      o.matrixAutoUpdate = false;
+    }
+  });
+}
+
+// One shared program for all vertex-coloured citizen parts.
+const vertexColorMat = new THREE.MeshStandardMaterial({
+  vertexColors: true,
+  roughness: 0.87,
+  metalness: 0,
+});
+
+/**
+ * Merge static direct-child meshes with DIFFERENT flat colours into one
+ * vertex-coloured mesh (citizen torso/limbs: ~14 draws/body -> ~7).
+ * Only plain MeshStandardMaterial without map/emissive/metalness joins;
+ * anything special (lantern glow, gold trim, collar) stays separate.
+ * Colours are baked at build time — palette toggles rebuild every
+ * existing body in setPharaonicOutfits and wardrobe changes rebuild
+ * through sync, so they stay truthful.
+ */
+export function mergeVertexColored(
+  root: THREE.Object3D,
+  exclude?: ReadonlySet<THREE.Object3D>
+): number {
+  root.updateMatrixWorld(true);
+  const invRoot = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  const meshes: THREE.Mesh[] = [];
+  for (const child of root.children) {
+    if (exclude?.has(child) || !child.visible) continue;
+    const mesh = child as THREE.Mesh;
+    if (!mesh.isMesh || Array.isArray(mesh.material)) continue;
+    const mat = mesh.material as THREE.MeshStandardMaterial;
+    if (
+      !mat.isMeshStandardMaterial ||
+      mat.map ||
+      mat.metalness > 0.1 ||
+      (mat.emissiveIntensity > 0 && mat.emissive.getHex() !== 0)
+    ) {
+      continue;
+    }
+    meshes.push(mesh);
+  }
+  if (meshes.length < 2) return 0;
+  // Shadow flags must be uniform to merge honestly.
+  const cast = meshes[0].castShadow;
+  const recv = meshes[0].receiveShadow;
+  const group = meshes.filter(
+    (m) => m.castShadow === cast && m.receiveShadow === recv
+  );
+  if (group.length < 2) return 0;
+
+  let vertTotal = 0;
+  let indexTotal = 0;
+  const parts: Array<{
+    geo: THREE.BufferGeometry;
+    verts: number;
+    index: ArrayLike<number> | null;
+    color: THREE.Color;
+  }> = [];
+  for (const mesh of group) {
+    const rel = new THREE.Matrix4().multiplyMatrices(invRoot, mesh.matrixWorld);
+    const geo = mesh.geometry.clone().applyMatrix4(rel);
+    const verts = geo.attributes.position.count;
+    const index = geo.index ? geo.index.array : null;
+    parts.push({
+      geo,
+      verts,
+      index,
+      color: (mesh.material as THREE.MeshStandardMaterial).color,
+    });
+    vertTotal += verts;
+    indexTotal += index ? index.length : verts;
+  }
+  const position = new Float32Array(vertTotal * 3);
+  const normal = new Float32Array(vertTotal * 3);
+  const color = new Float32Array(vertTotal * 3);
+  const indexArr =
+    vertTotal > 65535 ? new Uint32Array(indexTotal) : new Uint16Array(indexTotal);
+  let vOff = 0;
+  let iOff = 0;
+  for (const part of parts) {
+    position.set(part.geo.attributes.position.array as Float32Array, vOff * 3);
+    const nor = part.geo.attributes.normal;
+    if (nor) normal.set(nor.array as Float32Array, vOff * 3);
+    for (let i = 0; i < part.verts; i++) {
+      color[(vOff + i) * 3] = part.color.r;
+      color[(vOff + i) * 3 + 1] = part.color.g;
+      color[(vOff + i) * 3 + 2] = part.color.b;
+    }
+    if (part.index) {
+      for (let i = 0; i < part.index.length; i++) {
+        indexArr[iOff + i] = part.index[i] + vOff;
+      }
+      iOff += part.index.length;
+    } else {
+      for (let i = 0; i < part.verts; i++) indexArr[iOff + i] = vOff + i;
+      iOff += part.verts;
+    }
+    vOff += part.verts;
+    part.geo.dispose();
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(position, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(color, 3));
+  geo.setIndex(new THREE.BufferAttribute(indexArr, 1));
+  geo.computeBoundingSphere();
+  const merged = new THREE.Mesh(geo, vertexColorMat);
+  merged.castShadow = cast;
+  merged.receiveShadow = recv;
+  merged.name = 'mergedVertexColored';
+  if (group[0].userData.agentId !== undefined) {
+    merged.userData.agentId = group[0].userData.agentId;
+  }
+  merged.matrixAutoUpdate = false;
+  merged.updateMatrix();
+  root.add(merged);
+  for (const mesh of group) mesh.parent?.remove(mesh);
+  return group.length - 1;
+}
+
+/** Dispose only merged (per-instance) geometries under root. */
+export function disposeMergedGeometries(root: THREE.Object3D): void {
+  root.traverse((o) => {
+    if (
+      (o as THREE.Mesh).isMesh &&
+      (o.name === 'mergedStatic' || o.name === 'mergedVertexColored')
+    ) {
+      (o as THREE.Mesh).geometry.dispose();
+    }
+  });
+}

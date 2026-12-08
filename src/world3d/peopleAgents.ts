@@ -1,4 +1,9 @@
 import * as THREE from 'three';
+import {
+  mergeVertexColored,
+  freezeStaticMatrices,
+  disposeMergedGeometries,
+} from './mergeStatic';
 import { visualRandom, CHILD_GARDEN_PLAY_CHANCE } from './visualRng';
 import type { CitizenInfo, CitizenRoleId } from '../components/CitizenCard';
 import {
@@ -957,8 +962,8 @@ export class PeopleAgentsManager {
   private lastStaffedSlots: Set<string> = new Set();
   // Graphics Round 2 (E5): Pharaonic outfit palette state. The engine feeds
   // this from a PURE function of the theme-package selection (complete
-  // package only); here it only recolours shared garment materials in place
-  // and toggles the gold collar band — no agent is rebuilt, nothing leaks.
+  // package only); setPharaonicOutfits recolours the shared garment
+  // materials and rebuilds every existing body (perf68 baked colours).
   private pharaonicOutfits = false;
   private paletteBackup: Map<THREE.Material, number> | null = null;
   private lastCitizens: Citizen[] = [];
@@ -1283,6 +1288,10 @@ export class PeopleAgentsManager {
       opacity: 0,
       depthWrite: false,
     });
+    // Perf68: opacity-0 still costs a draw call per body. material.visible
+    // =false skips rendering entirely; Mesh.raycast ignores it, so citizen
+    // tapping is unchanged.
+    this.hitMat.visible = false;
 
     this.selectRingMat = new THREE.MeshBasicMaterial({
       color: 0xf2c95e,
@@ -1390,6 +1399,12 @@ export class PeopleAgentsManager {
     return this.wardrobeMaterial(render.robeColor);
   }
 
+  /** Perf68: merged per-body geometries must be freed on removal. */
+  private removeAgentGroup(group: THREE.Group): void {
+    disposeMergedGeometries(group);
+    this.group.remove(group);
+  }
+
   private createAgentMesh(
     agentId: number,
     role: CitizenRoleId,
@@ -1462,8 +1477,9 @@ export class PeopleAgentsManager {
     // only — see wardrobeRobeMaterial). (2) Graphics Round 2 theme-package
     // palette: while the COMPLETE Pharaonic package is applied, the
     // package scheme is the base for EVERY citizen — the shared garment
-    // materials are recoloured in place by setPharaonicOutfits, so the
-    // per-citizen override is suppressed and the body wears the shared
+    // materials are recoloured by setPharaonicOutfits (which rebuilds
+    // every existing body), so the per-citizen override is suppressed
+    // and the body wears the shared
     // (linen) material. When no complete package is active, the override
     // differentiates citizens exactly as Prompt 8 built it.
     const effectiveRobeOverride = this.pharaonicOutfits ? null : robeOverride;
@@ -1680,6 +1696,20 @@ export class PeopleAgentsManager {
         break;
     }
 
+    // Perf68: merge static torso/limb parts into vertex-coloured meshes
+    // (one draw per pivot instead of one per part) and freeze part
+    // matrices inside their pivots.
+    // Limbs/tools live in pivot groups (not direct children) and the
+    // pharaonic collar toggles visibility, so both stay unmerged.
+    const collarMesh = bodyPivot.getObjectByName('pharaonicCollar');
+    mergeVertexColored(
+      bodyPivot,
+      collarMesh ? new Set([collarMesh]) : undefined
+    );
+    for (const pivot of [limbs.armL, limbs.armR, limbs.legL, limbs.legR]) {
+      mergeVertexColored(pivot);
+    }
+    freezeStaticMatrices(root);
     return { root, bodyPivot, castingPivot, limbs };
   }
 
@@ -4245,8 +4275,12 @@ this.workSpotPoint(agent, agent.workSpotIdx);
    * Graphics Round 2 (E5): switch the citizen outfit palette. Pharaonic
    * mode = white/cream linen garments, one lapis accent dress, turquoise
    * apron accent, dark kohl hair, gold collar bands on. Base mode restores
-   * the exact captured colours. Shared materials are recoloured in place,
-   * so the switch is instant, allocation-free and leak-free.
+   * the exact captured colours. Perf68: citizen colours are baked
+   * vertex-colours at build time, so recolouring the shared materials
+   * alone cannot move an existing body — every existing body (town incl.
+   * anonymous, camp, advisor) is rebuilt here, both ways, preserving
+   * transform/visibility/pose; createAgentMesh builds the pharaonic
+   * collar with the new palette's visibility. One-time cost on toggle.
    */
   public setPharaonicOutfits(active: boolean): void {
     if (active === this.pharaonicOutfits) return;
@@ -4306,18 +4340,88 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       setAll(this.legMats, [0xe8dcc0, 0xdfcfa8, 0xefe3c2]);
     }
 
+    // Perf68 B1 (senior review): rebuild EVERY existing body now.
+    // The old path only invalidated town agents' wardrobeKey, but the
+    // sync matching pass is signature-gated (palette is not in the
+    // signature), camp/advisor bodies have no such path at all, and
+    // anonymous town bodies fail the spec.citizen rebuild condition —
+    // all of them kept stale baked colours (and stale collars).
+    // createAgentMesh applies the composition rule (package palette
+    // suppresses the per-citizen wardrobe override while active; the
+    // override returns when the package is switched off).
+    const swapBody = (
+      holder: {
+        group: THREE.Group;
+        bodyPivot: THREE.Group;
+        limbs: AgentLimbs;
+        castingPivot?: THREE.Group | null;
+      },
+      built: ReturnType<PeopleAgentsManager['createAgentMesh']>
+    ): void => {
+      const old = holder.group;
+      built.root.position.copy(old.position);
+      built.root.rotation.copy(old.rotation);
+      built.root.scale.copy(old.scale);
+      built.root.visible = old.visible;
+      built.bodyPivot.rotation.copy(holder.bodyPivot.rotation);
+      built.limbs.armL.rotation.copy(holder.limbs.armL.rotation);
+      built.limbs.armR.rotation.copy(holder.limbs.armR.rotation);
+      built.limbs.legL.rotation.copy(holder.limbs.legL.rotation);
+      built.limbs.legR.rotation.copy(holder.limbs.legR.rotation);
+      if (built.castingPivot && holder.castingPivot) {
+        built.castingPivot.rotation.copy(holder.castingPivot.rotation);
+      }
+      this.removeAgentGroup(old);
+      this.group.add(built.root);
+      holder.group = built.root;
+      holder.bodyPivot = built.bodyPivot;
+      holder.limbs = built.limbs;
+      if ('castingPivot' in holder) holder.castingPivot = built.castingPivot;
+    };
+
     for (const agent of this.agents) {
-      const collar = agent.group.getObjectByName('pharaonicCollar');
-      if (collar) collar.visible = active;
-      // MERGE COMPOSITION: agents whose robe uses a per-citizen wardrobe
-      // material (Prompt 8) are NOT recoloured by the shared-material pass
-      // above. Invalidate their wardrobe key so the next sync rebuilds the
-      // body through the existing Prompt 8 rebuild path, where
-      // createAgentMesh applies the composition rule (package palette
-      // suppresses the override while active; the override returns when
-      // the package is switched off). '#palette#' can never equal a real
-      // wardrobeRenderKey (`tier:color:accent:variant:flag`).
-      agent.wardrobeKey = '#palette#';
+      const citizen =
+        agent.citizenId !== null
+          ? this.citizenById.get(agent.citizenId)
+          : undefined;
+      const built = this.createAgentMesh(
+        agent.id,
+        agent.role,
+        agent.id,
+        this.wardrobeRobeMaterial(citizen, agent.role),
+        citizen ? getCitizenRenderWardrobe(citizen).shoesColor : undefined
+      );
+      // The status marker is a child of the old root; carry it over
+      // (its geometries are shared and must not be disposed).
+      const marker =
+        agent.statusMarker && agent.statusMarker.parent === agent.group
+          ? agent.statusMarker
+          : null;
+      if (marker) agent.group.remove(marker);
+      swapBody(agent, built);
+      if (marker) agent.group.add(marker);
+      agent.wardrobeKey = citizen ? wardrobeRenderKey(citizen) : '';
+    }
+    for (const campAgent of this.campAgents.values()) {
+      const citizen = this.citizenById.get(campAgent.citizenId);
+      const built = this.createAgentMesh(
+        campAgent.agentId,
+        campAgent.role,
+        campAgent.citizenId,
+        this.wardrobeRobeMaterial(citizen, campAgent.role),
+        citizen ? getCitizenRenderWardrobe(citizen).shoesColor : undefined
+      );
+      swapBody(campAgent, built);
+    }
+    if (this.advisorAgent) {
+      const built = this.createAgentMesh(
+        ADVISOR_AGENT_ID,
+        'manager',
+        ADVISOR_AGENT_ID,
+        this.wardrobeMaterial(0x14524a)
+      );
+      swapBody(this.advisorAgent, built);
+      this.advisorAgent.wardrobeKey = '';
     }
   }
 
@@ -4729,7 +4833,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       for (let i = this.agents.length - 1; i >= 0; i--) {
         const a = this.agents[i];
         if (a.citizenId !== null && !this.citizenById.has(a.citizenId)) {
-          this.group.remove(a.group);
+          this.removeAgentGroup(a.group);
           if (this.selectedAgentId === a.id) {
             this.selectedAgentId = null;
             this.selectedRingMesh.visible = false;
@@ -4833,7 +4937,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
           }
 
           if (existing.role !== spec.role) {
-            this.group.remove(existing.group);
+            this.removeAgentGroup(existing.group);
             existing.role = spec.role;
             existing.isFemale = spec.citizen
               ? spec.citizen.gender === 'f'
@@ -4893,7 +4997,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             built.root.rotation.y = existing.group.rotation.y;
             built.root.visible = existing.group.visible;
             built.root.scale.copy(existing.group.scale);
-            this.group.remove(existing.group);
+            this.removeAgentGroup(existing.group);
             this.group.add(built.root);
             existing.group = built.root;
             existing.bodyPivot = built.bodyPivot;
@@ -5058,7 +5162,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       for (let i = 0; i < this.agents.length; i++) {
         const old = this.agents[i];
         if (!consumedAgentIds.has(old.id)) {
-          this.group.remove(old.group);
+          this.removeAgentGroup(old.group);
           if (this.selectedAgentId === old.id) {
             this.selectedAgentId = null;
             this.selectedRingMesh.visible = false;
@@ -5357,7 +5461,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     // materialise standing in someone's crops.
     if (!palaceCube || palaceCube.themeId !== 'palace') {
       if (this.advisorAgent) {
-        this.group.remove(this.advisorAgent.group);
+        this.removeAgentGroup(this.advisorAgent.group);
         this.advisorAgent = null;
         this.advisorCubeId = null;
       }
@@ -5365,7 +5469,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     }
     if (this.advisorAgent && this.advisorCubeId === palaceCube.id) return;
     if (this.advisorAgent) {
-      this.group.remove(this.advisorAgent.group);
+      this.removeAgentGroup(this.advisorAgent.group);
       this.advisorAgent = null;
     }
     const spot = this.palaceSpot;
@@ -5622,7 +5726,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     for (const [citId, agent] of this.campAgents.entries()) {
       const stillAlive = citizens === undefined || citizenById.has(citId);
       if (!stillAlive) {
-        this.group.remove(agent.group);
+        this.removeAgentGroup(agent.group);
         if (this.selectedAgentId === agent.agentId) {
           this.selectedAgentId = null;
           this.selectedRingMesh.visible = false;
@@ -5678,7 +5782,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       }
 
       // Otherwise remove cleanly
-      this.group.remove(agent.group);
+      this.removeAgentGroup(agent.group);
       if (this.selectedAgentId === agent.agentId) {
         this.selectedAgentId = null;
         this.selectedRingMesh.visible = false;
@@ -7255,7 +7359,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       const citId = finishedCampIds[i];
       const c = this.campAgents.get(citId);
       if (c) {
-        this.group.remove(c.group);
+        this.removeAgentGroup(c.group);
         this.campAgents.delete(citId);
       }
     }
@@ -7290,11 +7394,11 @@ this.workSpotPoint(agent, agent.workSpotIdx);
 
   public dispose(): void {
     for (const a of this.agents) {
-      this.group.remove(a.group);
+      this.removeAgentGroup(a.group);
     }
     this.agents.length = 0;
     if (this.advisorAgent) {
-      this.group.remove(this.advisorAgent.group);
+      this.removeAgentGroup(this.advisorAgent.group);
       this.advisorAgent = null;
     }
     this.markerCrossBarGeoH.dispose();
@@ -7305,7 +7409,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     this.markerMoodGoodMat.dispose();
     this.markerMoodLowMat.dispose();
     for (const c of this.campAgents.values()) {
-      this.group.remove(c.group);
+      this.removeAgentGroup(c.group);
     }
     this.campAgents.clear();
     this.group.remove(this.selectedRingMesh);
