@@ -1,5 +1,9 @@
 # The fourteen-kingdom political result, read seed by seed
 
+**Which arms these are.** These are the sweep runner's two sides, from the thousand-year sweep logs. The money table in
+NOOR-BRAIN-MANY-SEEDS is the account runner's two sides, which share the old side but not the concession side (seed 13
+stands at 0.597 here and 0.486 there). The two tables are separate sets of runs and must not be merged.
+
 The sweep result was relayed as a finding: answering a townsmen crisis with a standing concession raises standing, cuts
 flight, leaves riot flat, and moves the treasury. The many-seed money comparison then showed a mean carried by one
 kingdom out of six, so the same question had to be asked of the political result before anything is built on it. These

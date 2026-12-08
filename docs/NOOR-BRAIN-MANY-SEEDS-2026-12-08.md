@@ -1,5 +1,11 @@
 # Many seeds, first pass: on four of six kingdoms the concession changes nothing for four hundred years
 
+**Which arms these are, so nobody merges the tables by accident.** These are the account runner's two sides. The
+seed-by-seed political table (NOOR-BRAIN-POLITICS-SEEDS-BY-SEED) is the sweep runner's two sides. The old side is the
+same kingdom in both, the concession side is not: seed 13 stands at 0.486 in these runs and 0.597 in the sweep's. The
+two tables are separate sets of runs and must stay labelled as such until the same four seeds are run in the sweep
+runner.
+
 The outside pass's twelfth answer was that seven seeds cannot carry a causal claim, and asked for several dozen, measured
 at intervals, with the spread reported and not only the mean. This is the first pass at that: six seeds, the same paired
 design as before (both sides identical until the crisis), measured at year 400. It is not several dozen and it is not
