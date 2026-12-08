@@ -485,7 +485,7 @@ export function SettingsModal({
             type="button"
             onClick={onClose}
             aria-label={STRINGS.modals.close}
-            className="w-8 h-8 rounded-xl bg-[#EFE2C2] hover:bg-[#E4D1A5] text-[#2B2118] flex items-center justify-center"
+            className="relative after:absolute after:-inset-1.5 w-8 h-8 rounded-xl bg-[#EFE2C2] hover:bg-[#E4D1A5] text-[#2B2118] flex items-center justify-center"
           >
             <X className="w-4 h-4" />
           </button>

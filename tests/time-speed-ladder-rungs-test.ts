@@ -9,7 +9,10 @@
 // Folded in (owner live defect, 2026-12-05 23:17): the phone overflow
 // fix — on phones the open menu must render fully inside the
 // viewport (section 6); the fix moves the menu box only, never the
-// `N×` rung labels.
+// `N×` rung labels. Section 6's anchoring checks were adapted in the
+// header-menus3 gate-fix (2026-12-08): that item superseded the
+// absolute phone anchoring with an in-flow below-lg list, so the
+// checks now pin the in-flow equivalents at the same strength.
 // Run: bun tests/time-speed-ladder-rungs-test.ts
 //
 // The suite imports the module as a namespace so that a missing new
@@ -165,14 +168,25 @@ check('planIntervalTicks(10) -> 10 ticks (engine-legal PRO rung)', planIntervalT
 
 // 6. Phone overflow (owner live defect, 2026-12-05 23:17, folded
 // into this build): on phones the control cluster is fixed at the
-// viewport's right edge (max-sm:right-2), so a menu CENTERED on the
-// button slides past the edge and its labels clip — the owner saw
-// «رعة عادية», the start-of-word س (the rightmost letter) cut. On
-// phones the menu must pin its edge to the button instead, and never
-// exceed the viewport width. At 390px the open menu must be 100%
-// visible with no clipped label. R6's numeric rung labels stay
-// exactly as written (`N×`) — this fix moves the menu, never the
-// labels.
+// viewport's right edge, so a menu CENTERED on the button slides
+// past the edge and its labels clip — the owner saw «رعة عادية»,
+// the start-of-word س (the rightmost letter) cut. The original fix
+// pinned the menu's edge to the button on phones
+// (max-sm:right-0/left-auto/translate-x-0). SUPERSEDED by
+// header-menus3 (owner device-proof failure 2026-12-07 21:37–21:42,
+// speed list cut at the side-menu edge): below lg the list is now
+// IN-FLOW inside the width-capped side-menu column
+// (max-lg:static + translate-x-0 + w-full, own capped scroll), so
+// it structurally cannot slide past the viewport edge at any
+// below-lg width — a stronger form of the same intent. The four
+// checks that pinned the old absolute anchoring (and modelled an
+// unanchored menu as centred) are adapted below to the in-flow
+// equivalents, same intent and strength; the cluster-inset check
+// is likewise re-pinned to the shipped class (it previously passed
+// only via a stale comment). Desktop centering is unchanged. At
+// 390px the open menu must be 100% visible with no clipped label.
+// R6's numeric rung labels stay exactly as written (`N×`) — this
+// fix moves the menu, never the labels.
 {
   const topBar = readFileSync(
     new URL('../repo/src/components/TopBar.tsx', import.meta.url), 'utf8');
@@ -183,12 +197,18 @@ check('planIntervalTicks(10) -> 10 ticks (engine-legal PRO rung)', planIntervalT
   const listboxCls = classAt >= 0 && classEnd > classAt
     ? topBar.slice(classAt, classEnd)
     : '';
-  check('phone: menu pins its right edge to the button (max-sm:right-0)',
-    listboxCls.includes('max-sm:right-0'));
-  check('phone: desktop centering is switched off (max-sm:left-auto)',
-    listboxCls.includes('max-sm:left-auto'));
-  check('phone: desktop centering is switched off (max-sm:translate-x-0)',
-    listboxCls.includes('max-sm:translate-x-0'));
+  // In-flow equivalents of the old max-sm:right-0/left-auto/
+  // translate-x-0 anchoring trio: static positioning removes the
+  // absolute box that could slide past the edge, translate-x-0
+  // switches the desktop centering transform off, and w-full makes
+  // the menu exactly the capped column's content width.
+  check('below lg: menu is in-flow, not absolute-anchored (max-lg:static)',
+    listboxCls.includes('max-lg:static'));
+  check('below lg: desktop centering is switched off (max-lg:translate-x-0)',
+    listboxCls.includes('max-lg:translate-x-0'));
+  check('below lg: menu fills the width-capped side-menu column (max-lg:w-full in min(240px,100vw-1rem))',
+    listboxCls.includes('max-lg:w-full') &&
+      topBar.includes('max-lg:w-[min(240px,calc(100vw-1rem))]'));
   check('desktop: centering is kept (left-1/2 -translate-x-1/2)',
     listboxCls.includes('left-1/2') && listboxCls.includes('-translate-x-1/2'));
   check('menu never exceeds the viewport (max-w cap)',
@@ -196,34 +216,43 @@ check('planIntervalTicks(10) -> 10 ticks (engine-legal PRO rung)', planIntervalT
   check('menu keeps its 148px minimum width',
     listboxCls.includes('min-w-[148px]'));
   // Geometry at 390px, derived from the classes actually present.
-  // The fixed cluster sits 8px (right-2) from the viewport's right
-  // edge, so the button's right edge is at most 390 − 8 = 382, and
-  // its center at most 382 − 12 = 370 (the button is at least
-  // min-w-6 = 24px wide). The menu is 148px wide.
-  //   - anchored (max-sm:right-0): the menu's right edge IS the
-  //     button's right edge (≤ 382), so the 148px menu ends inside
-  //     the viewport; its left edge is right − 148 — with the button
-  //     sitting in the right-anchored column (right edge ≈ 345px by
-  //     layout) the menu sits around [197, 345], fully inside.
-  //   - centered (the bug): the menu spans [center−74, center+74]
-  //     and its right edge can reach 370 + 74 = 444 — past the edge,
-  //     which is exactly the owner's clipped «رعة عادية».
+  // Below lg the fixed cluster sits max(8px, safe-area) from the
+  // viewport's right edge (8px is the worst case for the right
+  // edge; a larger safe-area only moves the column further in).
+  //   - in-flow (header-menus3): the side-menu column is
+  //     min(240px, 100vw−16px) = 240px wide at 390px, with 1px
+  //     border + 6px padding (px-1.5) each side, so the w-full
+  //     menu is 240 − 14 = 226px wide (≥ its 148px minimum, ≤ its
+  //     100vw−16px cap) and its right edge is
+  //     390 − 8 (inset) − 7 (border+padding) = 375, left edge
+  //     375 − 226 = 149 — fully inside, labels unclipped.
+  //   - centered absolute (the original bug, modelled if the
+  //     in-flow classes are absent): the button's right edge is at
+  //     most 390 − 8 = 382 and its center at most 382 − 12 = 370
+  //     (min-w-6 = 24px), so the 148px menu spans
+  //     [center−74, center+74] and its right edge can reach
+  //     370 + 74 = 444 — past the edge, exactly the owner's
+  //     clipped «رعة عادية». The geometry checks therefore still
+  //     FAIL if the in-flow structure regresses to centred absolute.
   const VIEWPORT = 390;
   const MENU_W = 148;
-  const CLUSTER_INSET = 8; // right-2 = 0.5rem
+  const CLUSTER_INSET = 8; // max(0.5rem, safe-area-inset-right)
   const buttonRightMax = VIEWPORT - CLUSTER_INSET;
   const buttonCenterMax = buttonRightMax - 12; // min-w-6 = 24px
-  const anchored = listboxCls.includes('max-sm:right-0') &&
-    listboxCls.includes('max-sm:left-auto') &&
-    listboxCls.includes('max-sm:translate-x-0');
-  const menuRightWorst = anchored
-    ? buttonRightMax
+  const inFlow = listboxCls.includes('max-lg:static') &&
+    listboxCls.includes('max-lg:translate-x-0') &&
+    listboxCls.includes('max-lg:w-full') &&
+    topBar.includes('max-lg:w-[min(240px,calc(100vw-1rem))]');
+  const columnW = Math.min(240, VIEWPORT - 16);
+  const inFlowMenuW = columnW - 14; // border 2×1 + px-1.5 2×6
+  const menuRightWorst = inFlow
+    ? VIEWPORT - CLUSTER_INSET - 7
     : buttonCenterMax + MENU_W / 2;
-  const menuLeftBest = anchored
-    ? buttonRightMax - MENU_W
+  const menuLeftBest = inFlow
+    ? menuRightWorst - inFlowMenuW
     : buttonCenterMax - MENU_W / 2;
-  check('phone cluster is fixed 8px from the right edge (max-sm:right-2)',
-    topBar.includes('max-sm:right-2'));
+  check('below lg cluster is fixed 8px+safe-area from the right edge (max-lg:right-[max(0.5rem,env(safe-area-inset-right))])',
+    topBar.includes('max-lg:right-[max(0.5rem,env(safe-area-inset-right))]'));
   check('390px: menu right edge stays inside the viewport',
     menuRightWorst <= VIEWPORT,
     `worst right edge ${menuRightWorst} > ${VIEWPORT}`);

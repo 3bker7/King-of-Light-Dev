@@ -14,7 +14,8 @@
 //
 // Contract asserted here (geometry from shipped classes, measured-font
 // metrics inherited from header-fit/header-mobile: digit@12=6.66,
-// 'المخزون'@12/800=44.2, compact cap 32):
+// 'المخزون'@12/800=44.2, compact cap 29.8 — header-menus3 fix round B2:
+// shipped formatter caps at '999K'-class, Intl '999.9K' was ~37.4):
 //  A. Portrait phone header+ticker <= 90px (was 127). Fix round
 //     (senior review): row 1 = non-interactive vitals only (22px),
 //     row 2 = ALL interactive controls (stock/FPS/gear, 30px visual)
@@ -58,7 +59,7 @@ const prayer = src('../src/components/PrayerBanner.tsx');
 const app = src('../src/App.tsx');
 
 const DIGIT = 6.66;
-const COMPACT_MAX = 32;
+const COMPACT_MAX = 29.8; // '999M' worst case, swept in header-menus3 probe
 
 // ---------- BEFORE geometry (163a23e, the failed acceptance) ----------
 const BEFORE_PORTRAIT_STACK = 99 + 28; // header incl border + ticker
@@ -80,99 +81,79 @@ for (const [w, h] of [[844, 390], [800, 360]] as const) {
     pct > 19);
 }
 
-// ---------- A. Portrait slim header ----------
-check('A1 portrait rows: vitals chips 22px visual (non-interactive), controls 30px visual (stock min-h, FPS h, gear h), no min-h-10',
-  topBar.includes('max-sm:portrait:min-h-[22px]') &&
-  topBar.includes('max-sm:portrait:min-h-[30px]') &&
-  !topBar.includes('max-sm:portrait:min-h-10') &&
-  perf.includes('max-sm:portrait:h-[30px]'));
-check('A2 portrait header partition: pt4 + vitals22 + gap4 + break0 + gap4 + controls30 + pb5 + border1 = 70px',
+// ---------- A. Portrait slim header (header-menus3 supersedes the
+// two-row 90px model: owner 2026-12-07 21:37 failure, FPS merged
+// into the side-menu pill, portrait back to ONE row) ----------
+check('A1 portrait one row: vitals chips 28px visual (non-interactive), stock/gear 36px visual, FPS chip hidden portrait-only',
+  topBar.includes('max-sm:portrait:min-h-[28px]') &&
+  topBar.includes('max-sm:portrait:min-h-[36px]') &&
+  !topBar.includes('max-sm:portrait:flex-wrap') &&
+  perf.includes('max-sm:portrait:hidden'));
+check('A2 portrait header partition: pt4 + controls36 + pb3 + border1 = 44px',
   topBar.includes('max-sm:portrait:pt-[max(0.25rem,env(safe-area-inset-top))]') &&
-  topBar.includes('max-sm:portrait:gap-y-1') &&
-  topBar.includes('max-sm:portrait:basis-full') &&
-  topBar.includes('max-sm:portrait:pb-[5px]'));
-check('A3 ticker slim on portrait phone: h-5 (20px) => portrait stack 70+20 = 90px (was 127, -37px)',
-  ticker.includes('max-sm:portrait:h-5'));
-const AFTER_PORTRAIT_STACK = 70 + 20;
-check('A4 portrait stack <=90px at 390x844 (10.7%) and 360x800 (11.3%)',
-  AFTER_PORTRAIT_STACK <= 90 &&
-  AFTER_PORTRAIT_STACK / 844 < 0.11 && AFTER_PORTRAIT_STACK / 800 < 0.12);
-// Row 1 extremes: header px 16, vitals px-1.5/gap-1 icons 14/14/16/14,
-// gaps 3x6, header gap 6, gear 36 visual. No badge, no rating.
-const row1 =
+  topBar.includes('max-sm:portrait:pb-[3px]'));
+check('A3 ticker slim on portrait phone: h-[18px] => portrait stack 44+18 = 62px (was 90, then 127)',
+  ticker.includes('max-sm:portrait:h-[18px]'));
+const AFTER_PORTRAIT_STACK = 44 + 18;
+check('A4 portrait stack 62px at 390x844 (7.3%) and 360x800 (7.8%)',
+  AFTER_PORTRAIT_STACK === 62 &&
+  AFTER_PORTRAIT_STACK / 844 < 0.075 && AFTER_PORTRAIT_STACK / 800 < 0.08);
+// One-row extremes: padding 16, vitals px-[2px]/gap-[3px] icons
+// 14/14/16/14, gaps 3x4, header gaps 3x4, stock labelled, gear 36.
+const STOCK_W = 12 + 4 + 16 + 44.2 + 2; // px-1.5/gap/icon/label/border
+const rowW =
   16 +
-  (12 + 4 + 14 + COMPACT_MAX) + (12 + 4 + 14 + COMPACT_MAX) +
-  (12 + 4 + 16 + 3 * DIGIT) + (12 + 4 + 14 + 3 * DIGIT) +
-  3 * 6;
-check('A5 portrait row1 extremes (vitals only, compact-max gold/pop, sat/rep 100; gear moved to row2) fits 360 with >=40px slack',
-  row1 <= 320, `row1 ${row1.toFixed(1)} slack@360 ${(360 - row1).toFixed(1)}`);
-// Row 2: stock labelled + FPS at RTL start, gear at physical left.
-const STOCK_W = 24 + 6 + 16 + 44.2 + 2; // px-3/gap/icon/label/border = 92.2
-const FPS_W = 20 + 4 + 14 + 3 * DIGIT + 2; // px-2.5/gap/gauge/120/border = 60
-const row2 = 16 + STOCK_W + 6 + FPS_W + 6 + 36;
-check('A6 portrait row2 (stock labelled + FPS 120 + gear 36) fits 360, no rating slot',
-  row2 <= 360 - 40, `row2 content ${row2.toFixed(1)}`);
+  (4 + 3 + 14 + COMPACT_MAX) + (4 + 3 + 14 + COMPACT_MAX) +
+  (4 + 3 + 16 + 3 * DIGIT) + (4 + 3 + 14 + 3 * DIGIT) +
+  3 * 4 + 3 * 4 + STOCK_W + 36;
+check('A5 portrait one-row extremes (compact-max gold/pop, sat/rep 100, stock label, gear) fits 360 with >=12px slack',
+  rowW <= 348, `row ${rowW.toFixed(1)} slack@360 ${(360 - rowW).toFixed(1)}`);
+check('A6 FPS merged, not removed: pill gauge+number, labelled quality row in expanded menu, chip remains landscape/desktop',
+  topBar.includes('Gauge') && topBar.includes('جودة الرسوم') &&
+  topBar.includes('<FpsChip'));
 
-// ---------- A7+. Hit-band OWNERSHIP geometry (fix round blocker 1) ----------
-// Numbers are EXTRACTED from the shipped classes, then rectangles are
-// modelled and asserted pairwise — class presence alone proves nothing
-// (the first cut passed class checks while gear stole 11px of FPS).
+// ---------- A7+. Hit-band OWNERSHIP geometry ----------
 const num = (re: RegExp, text: string): number => {
   const m = text.match(re);
   return m ? Number(m[1]) : NaN;
 };
 const ptPx = num(/max-sm:portrait:pt-\[max\(([\d.]+)rem/, topBar) * 16;
 const pbPx = num(/max-sm:portrait:pb-\[(\d+)px\]/, topBar);
-const gapYPx = topBar.includes('max-sm:portrait:gap-y-1') ? 4 : NaN;
-const vitalsH = num(/max-sm:portrait:min-h-\[(\d+)px\]/, topBar); // chipCls, first hit
-const controlH = 30; // asserted as shipped classes in A1 (stock min-h/FPS h/gear h)
+const controlH = topBar.includes('max-sm:portrait:min-h-[36px]') ? 36 : NaN;
 const afterTop = num(/max-sm:portrait:after:-top-\[(\d+)px\]/, topBar);
 const afterBottom = num(/max-sm:portrait:after:-bottom-\[(\d+)px\]/, topBar);
 const afterTopCount =
-  (topBar.match(/max-sm:portrait:after:-top-\[8px\]/g) ?? []).length +
-  (perf.match(/max-sm:portrait:after:-top-\[8px\]/g) ?? []).length;
-const afterBottomCount =
-  (topBar.match(/max-sm:portrait:after:-bottom-\[6px\]/g) ?? []).length +
-  (perf.match(/max-sm:portrait:after:-bottom-\[6px\]/g) ?? []).length;
-const headerH = ptPx + vitalsH + gapYPx + 0 + gapYPx + controlH + pbPx + 1;
-const vitalsBand = { y0: ptPx, y1: ptPx + vitalsH };
-const row2Y0 = ptPx + vitalsH + gapYPx + gapYPx;
-const hitBand = { y0: row2Y0 - afterTop, y1: row2Y0 + controlH + afterBottom };
-const tickerBand = { y0: headerH, y1: headerH + 20 };
+  (topBar.match(/max-sm:portrait:after:-top-\[4px\]/g) ?? []).length;
+const headerH = ptPx + controlH + pbPx + 1;
+const hitBand = { y0: ptPx - afterTop, y1: ptPx + controlH + afterBottom };
+const tickerBand = { y0: headerH, y1: headerH + 18 };
 type Rect = { x0: number; x1: number; y0: number; y1: number };
 const overlaps = (a: Rect, b: Rect) =>
   a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
-// x-rectangles at 360px extremes: padding 8, stock right, FPS left of
-// stock (gap 6), gear visual 36 at left with -inset-x-1 => hit 44.
-const stockRect: Rect = { x0: 360 - 8 - STOCK_W, x1: 352, ...hitBand };
-const fpsRect: Rect = { x0: stockRect.x0 - 6 - FPS_W, x1: stockRect.x0 - 6, ...hitBand };
+const stockRect: Rect = { x0: 360 - 8 - 36 - 4 - STOCK_W, x1: 360 - 8 - 36 - 4, ...hitBand };
 const gearRect: Rect = { x0: 8 - 4, x1: 8 + 36 + 4, ...hitBand };
-const finite = [ptPx, pbPx, gapYPx, vitalsH, afterTop, afterBottom].every(Number.isFinite);
-check('A7 hit-band numbers extracted from shipped classes: pt4 vitals22 gap4 controls30 pb5, after -top8/-bottom6 on all 3 controls, no symmetric -inset-y steal left',
-  finite && headerH === 70 && afterTop === 8 && afterBottom === 6 &&
-  afterTopCount === 3 && afterBottomCount === 3 &&
+const finite = [ptPx, pbPx, controlH, afterTop, afterBottom].every(Number.isFinite);
+check('A7 hit-band numbers extracted: pt4 controls36 pb3 header44, after -top4/-bottom4 on stock+gear, no symmetric -inset-y steal',
+  finite && headerH === 44 && afterTop === 4 && afterBottom === 4 &&
+  afterTopCount === 2 &&
   !topBar.includes('after:-inset-y') && !perf.includes('after:-inset-y'),
   `headerH ${headerH} hit ${hitBand.y0}-${hitBand.y1}`);
-check('A8 owned hit rectangles pairwise DISJOINT at 360 extremes (gear/FPS/stock x-bands never overlap)',
-  finite && !overlaps(gearRect, fpsRect) && !overlaps(fpsRect, stockRect) && !overlaps(gearRect, stockRect),
-  `gear ${gearRect.x0}-${gearRect.x1} fps ${fpsRect.x0.toFixed(0)}-${fpsRect.x1.toFixed(0)} stock ${stockRect.x0.toFixed(0)}-${stockRect.x1}`);
-check('A9 every portrait control owns >=44px BOTH dimensions (hit height 44; widths gear44/FPS>=44 min-w-11/stock label)',
+check('A8 owned hit rectangles DISJOINT at 360 extremes (gear/stock)',
+  finite && !overlaps(gearRect, stockRect),
+  `gear ${gearRect.x0}-${gearRect.x1} stock ${stockRect.x0.toFixed(0)}-${stockRect.x1.toFixed(0)}`);
+check('A9 portrait controls own >=44px BOTH dimensions (hit height 44; gear 44 wide, stock label width)',
   finite && hitBand.y1 - hitBand.y0 >= 44 &&
-  gearRect.x1 - gearRect.x0 >= 44 && fpsRect.x1 - fpsRect.x0 >= 44 &&
-  stockRect.x1 - stockRect.x0 >= 44 &&
-  perf.includes('max-sm:portrait:min-w-11') &&
-  topBar.includes('max-sm:portrait:min-w-11'),
+  gearRect.x1 - gearRect.x0 >= 44 && stockRect.x1 - stockRect.x0 >= 44,
   `hitH ${hitBand.y1 - hitBand.y0}`);
-check('A10 hit band steals NOTHING: top touches vitals band bottom (26), bottom touches ticker top (70); ticker band 70-90 fully its own',
-  finite && hitBand.y0 >= vitalsBand.y1 && hitBand.y1 <= tickerBand.y0 &&
-  tickerBand.y1 - tickerBand.y0 === 20,
-  `vitals ${vitalsBand.y0}-${vitalsBand.y1} hit ${hitBand.y0}-${hitBand.y1} ticker ${tickerBand.y0}-${tickerBand.y1}`);
-check('A11 gear is in row 2 at physical left (order-4 + ms-auto), actions cluster order-3 at RTL start; FPS dropdown (148px from chip left) stays inside 360',
-  topBar.includes('max-sm:portrait:order-4') &&
-  topBar.includes('max-sm:portrait:ms-auto') &&
-  topBar.includes('max-sm:portrait:order-3') &&
-  fpsRect.x0 + 148 <= 360,
-  `fps dropdown right ${(fpsRect.x0 + 148).toFixed(0)}`);
+check('A10 hit band steals NOTHING: inside header 0-44, ticker band 44-62 fully its own',
+  finite && hitBand.y0 >= 0 && hitBand.y1 <= headerH &&
+  tickerBand.y1 - tickerBand.y0 === 18,
+  `hit ${hitBand.y0}-${hitBand.y1} ticker ${tickerBand.y0}-${tickerBand.y1}`);
+check('A11 quality menu measured+clamped inside viewport (header-menus3 fix round B1: right-0 clipped left at 480/640 extremes), width capped',
+  perf.includes('qualityMenuViewportLeft') &&
+  perf.includes('getBoundingClientRect') &&
+  !perf.includes('max-lg:right-0') &&
+  perf.includes('w-[min(224px,calc(100vw-1rem))]'));
 
 // ---------- B. No mystery slots ----------
 check('B1 developer badge hidden below sm (no dot-only slot); word+dot together at sm+; floating labelled dev chip remains below lg',
@@ -211,8 +192,8 @@ const PILL_H = 44;
 check('C7 collapsed pill area <=30% of old always-open column (scene returned)',
   PILL_W * PILL_H <= 0.3 * BEFORE_MENU_W * BEFORE_MENU_H,
   `${PILL_W * PILL_H} vs ${BEFORE_MENU_W * BEFORE_MENU_H}`);
-check('C8 portrait pill sits below goals/provinces chips (top >=138: stack90 + chips top12+30 + 6), not over header',
-  topBar.includes('max-sm:portrait:top-[138px]'));
+check('C8 portrait pill sits below goals/provinces chips (top 110: stack62 + chips top12+30 + 6), not over header',
+  topBar.includes('max-sm:portrait:top-[110px]'));
 // ---------- G. Pill anchor ownership (fix round blocker 2) ----------
 // Anchors extracted from shipped classes; stacks from D/A geometry.
 // Pill worst-case width 204 (badge + متوقف/10x, senior-review model),
@@ -225,18 +206,18 @@ const pillTopTablet = num(/orientation:portrait\)\]:top-\[(\d+)px\]/, topBar);
 const capLandscape = num(/max-lg:max-h-\[calc\(100dvh-(\d+)px\)\]/, topBar);
 const capPhone = num(/max-sm:portrait:max-h-\[calc\(100dvh-(\d+)px\)\]/, topBar);
 const capTablet = num(/orientation:portrait\)\]:max-h-\[calc\(100dvh-(\d+)px\)\]/, topBar);
-check('G1 no stale pill anchors: top-52/top-124 gone; anchors extracted landscape72/tablet-portrait82/phone-portrait138',
+check('G1 no stale pill anchors: top-52/top-124 gone; anchors extracted landscape68/tablet-portrait82/phone-portrait110 (header-menus3)',
   !topBar.includes('top-[52px]') && !topBar.includes('top-[124px]') &&
-  pillTopLandscape === 72 && pillTopTablet === 82 && pillTopPhone === 138,
+  pillTopLandscape === 68 && pillTopTablet === 82 && pillTopPhone === 110,
   `${pillTopLandscape}/${pillTopTablet}/${pillTopPhone}`);
 const pillModes = [
   // label, w, h, stack, tickerH, pillTop, capOffset
-  ['390x844 portrait', 390, 844, 90, 20, pillTopPhone, capPhone],
-  ['360x800 portrait', 360, 800, 90, 20, pillTopPhone, capPhone],
-  ['844x390 landscape', 844, 390, 66, 22, pillTopLandscape, capLandscape],
-  ['800x360 landscape', 800, 360, 66, 22, pillTopLandscape, capLandscape],
+  ['390x844 portrait', 390, 844, 62, 18, pillTopPhone, capPhone],
+  ['360x800 portrait', 360, 800, 62, 18, pillTopPhone, capPhone],
+  ['844x390 landscape', 844, 390, 62, 18, pillTopLandscape, capLandscape],
+  ['800x360 landscape', 800, 360, 62, 18, pillTopLandscape, capLandscape],
   ['768x1024 tablet portrait', 768, 1024, 76, 28, pillTopTablet, capTablet],
-  ['600x360 sub-640 landscape', 600, 360, 66, 22, pillTopLandscape, capLandscape],
+  ['600x360 sub-640 landscape', 600, 360, 62, 18, pillTopLandscape, capLandscape],
 ] as const;
 for (const [label, w, h, stack, tickerH, pillTop, capOffset] of pillModes) {
   const pill: Rect = { x0: w - 8 - 204, x1: w - 8, y0: pillTop, y1: pillTop + 44 };
@@ -254,18 +235,18 @@ check('C9 unread badge on collapsed pill (advisor+notifications+embassy counts, 
   topBar.includes('sideMenuBadge'));
 
 // ---------- D. Landscape slim ----------
-check('D1 landscape <lg header h-11 (44px) and ticker h-[22px] => stack 66px (was 76)',
+check('D1 landscape <lg header h-11 (44px) and ticker h-[18px] => stack 62px (was 66, header-menus3)',
   topBar.includes('[@media(max-width:1023px)_and_(orientation:landscape)]:h-11') &&
-  ticker.includes('max-lg:landscape:h-[22px]'));
+  ticker.includes('max-lg:landscape:h-[18px]'));
 
-// ---------- E. Overlays re-anchored to 90+6=96 ----------
+// ---------- E. Overlays re-anchored to 62+6=68 (header-menus3) ----------
 const portraitTops = (t: string) => [...t.matchAll(/max-sm:portrait:top-\[(\d+)px\]/g)].map((m) => Number(m[1]));
-check('E1 Toasts portrait top = 96 (new clear line), base top-14 unchanged',
-  portraitTops(toasts).join() === '96' && toasts.includes('fixed top-14'));
-check('E2 PrayerBanner portrait top = 96, base top-[82px] unchanged',
-  portraitTops(prayer).join() === '96' && prayer.includes('fixed top-[82px]'));
-check('E3 App admin/broadcast portrait tops 96/142 (46px stagger), bases unchanged',
-  portraitTops(app).join() === '96,142' && app.includes('top-16') && app.includes('top-[110px]'));
+check('E1 Toasts portrait top = 68 (new clear line), base top-14 unchanged',
+  portraitTops(toasts).join() === '68' && toasts.includes('fixed top-14'));
+check('E2 PrayerBanner portrait top = 68, base top-[82px] unchanged',
+  portraitTops(prayer).join() === '68' && prayer.includes('fixed top-[82px]'));
+check('E3 App admin/broadcast portrait tops 68/114 (46px stagger), bases unchanged',
+  portraitTops(app).join() === '68,114' && app.includes('top-16') && app.includes('top-[110px]'));
 
 // ---------- F. Nothing functional removed ----------
 for (const [name, needle] of [

@@ -15,7 +15,7 @@ export function Ticker({ message, level, onOpenBourse, isDeveloper = false }: Ti
 
   return (
     <div
-      className={`w-full h-7 max-sm:portrait:h-5 max-lg:landscape:h-[22px] bg-[#C9962E] text-[#2B2118] border-b border-[#A6781E] flex items-center overflow-hidden shrink-0 ${
+      className={`w-full h-7 max-sm:portrait:h-[18px] max-lg:landscape:h-[18px] bg-[#C9962E] text-[#2B2118] border-b border-[#A6781E] flex items-center overflow-hidden shrink-0 ${
         interactive ? 'cursor-pointer hover:bg-[#D4A138] transition-colors' : ''
       }`}
       onClick={interactive ? onOpenBourse : undefined}
@@ -40,7 +40,7 @@ export function Ticker({ message, level, onOpenBourse, isDeveloper = false }: Ti
         </span>
       </div>
       <div className="flex-1 overflow-hidden relative h-full flex items-center">
-        <div className="ticker-track text-xs font-bold px-4">
+        <div className="ticker-track text-xs max-sm:portrait:text-[11px] max-lg:landscape:text-[11px] font-bold px-4">
           {message}
         </div>
       </div>

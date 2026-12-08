@@ -4,6 +4,7 @@ import {
   ChevronDown,
   Compass,
   Frown,
+  Gauge,
   Globe,
   Handshake,
   Lock,
@@ -45,10 +46,16 @@ import {
   type DeveloperModePreference,
 } from '../game/developerMode';
 import { getNextPrayer } from '../game/prayer';
-import type { QualityMode, QualityTier } from '../game/qualityGovernor';
+import {
+  QUALITY_MODE_NAMES_AR,
+  QUALITY_TIER_NAMES_AR,
+  type QualityMode,
+  type QualityTier,
+} from '../game/qualityGovernor';
 import { STRINGS } from '../game/strings';
 import type { GameState } from '../game/types';
 import type { CloudSyncStatus, OnlineWorldUser } from '../net/worldTypes';
+import { compactHeaderNumber } from './headerLayout';
 import { FpsChip } from './perf';
 import { ResourceIcon } from './ResourceIcon';
 
@@ -173,6 +180,26 @@ interface TopBarProps {
  * (76+6), 138 phone portrait (90 + chips 42 + 6); the expanded
  * scroll cap is recalibrated per anchor (100dvh-190/-200/-256) so
  * the expanded menu always ends 12px above the 56px dock.
+ *
+ * Header-menus3 (owner device-proof FAILURE 2026-12-07 21:37-21:42,
+ * Brave portrait pop 68 FPS 13-15: header still far too tall, opened
+ * menu text clipped at the side): portrait is ONE row again, made
+ * possible by lightening the one non-essential — the FPS chip left
+ * the portrait row, merged into the folded side-menu pill (gauge +
+ * live number) with its labelled quality choices inside the expanded
+ * menu (same handler/mode); the chip itself remains at landscape /
+ * tablet / desktop. Portrait header 44px (pt4 + 36px controls + pb3
+ * + border) + ticker 18 = 62px stack (was 90); landscape 44 + 18 =
+ * 62 (was 66). Stock (label kept) + gear own 44x44 hit rectangles
+ * inside the header; vitals stay readable at value extremes @360.
+ * Menus: quality menu measured from the chip's real rect and
+ * clamped inside the viewport (fix round: right-0 still clipped
+ * left at 480/640px extremes, where vitals+stock precede the chip),
+ * speed list in-flow below lg with capped own scroll, clock tooltip
+ * capped/wrapping, side
+ * menu width capped. Pill anchors 68/110/82, caps 186/228/200,
+ * overlay clear line 68. Browser UI/fullscreen NOT claimed closed.
+ * Proven by tests/header-menus3-test.ts.
  */
 export function TopBar({
   state,
@@ -267,30 +294,28 @@ export function TopBar({
         : 'text-[#F27A6E]';
 
   const chipCls =
-    'flex items-center gap-0.5 sm:gap-1 px-0.5 min-[400px]:px-1 sm:px-2 py-0.5 rounded-lg shrink-0 max-sm:portrait:gap-1 max-sm:portrait:px-1.5 max-sm:portrait:min-h-[22px]';
+    'flex items-center gap-0.5 sm:gap-1 px-0.5 min-[400px]:px-1 sm:px-2 py-0.5 rounded-lg shrink-0 max-sm:portrait:gap-[3px] max-sm:portrait:px-[2px] max-sm:portrait:min-h-[28px]';
 
   // Header-fit (2026-12-06): on phone widths the gold / population
   // numbers render in compact form (1.2M / 99K) once they reach five
   // digits, so a rich late-game treasury can never push the header
-  // row off the screen. The full number stays on sm-and-up (and in
-  // the chip's title tooltip at every width). Pure display format —
-  // the underlying state value is untouched.
-  const compactNum = (v: number): string =>
-    v >= 10000
-      ? new Intl.NumberFormat('en', {
-          notation: 'compact',
-          maximumFractionDigits: 1,
-        }).format(v)
-      : String(v);
+  // row off the screen. The full number stays on sm-and-up. Pure
+  // display format — the underlying state value is untouched.
+  // Header-menus3 fix round (senior review B2): Intl compact rendered
+  // 999949 as "999.9K" (~37.4px), leaving only ~5px slack at 360px
+  // extremes; compactHeaderNumber caps the text at "999K"-class
+  // (~29.8px worst case, truncating, negatives by magnitude), which
+  // restores >=12px real margin with no spacing/readability loss.
+  const compactNum = compactHeaderNumber;
 
   return (
     <>
-    <header className="h-[calc(3rem+env(safe-area-inset-top))] [@media(max-width:1023px)_and_(orientation:landscape)]:h-11 max-sm:portrait:h-auto w-full bg-[#14524A] text-white border-b border-[#0D3C36] px-[max(0.5rem,env(safe-area-inset-left),env(safe-area-inset-right))] sm:px-[max(0.875rem,env(safe-area-inset-left),env(safe-area-inset-right))] pt-[env(safe-area-inset-top)] max-sm:portrait:pt-[max(0.25rem,env(safe-area-inset-top))] max-sm:portrait:pb-[5px] flex items-center gap-0.5 sm:gap-2 max-sm:portrait:flex-wrap max-sm:portrait:gap-x-1.5 max-sm:portrait:gap-y-1 shrink-0 shadow-sm">
+    <header className="h-[calc(3rem+env(safe-area-inset-top))] [@media(max-width:1023px)_and_(orientation:landscape)]:h-11 max-sm:portrait:h-auto w-full bg-[#14524A] text-white border-b border-[#0D3C36] px-[max(0.5rem,env(safe-area-inset-left),env(safe-area-inset-right))] sm:px-[max(0.875rem,env(safe-area-inset-left),env(safe-area-inset-right))] pt-[env(safe-area-inset-top)] max-sm:portrait:pt-[max(0.25rem,env(safe-area-inset-top))] max-sm:portrait:pb-[3px] flex items-center gap-0.5 sm:gap-2 max-sm:portrait:gap-1 shrink-0 shadow-sm">
       {/* Vitals group (RTL right): brand + the four vitals. Portrait
           phones: header row 1 (with badge + gear); actions below form
           row 2 — defect 2 native portrait composition, see header
           comment. Wide screens: one row, groups in DOM order. */}
-      <div className="flex items-center gap-0.5 max-[359px]:gap-px sm:gap-2 max-sm:portrait:gap-1.5 max-sm:portrait:order-1 shrink-0">
+      <div className="flex items-center gap-0.5 max-[359px]:gap-px sm:gap-2 max-sm:portrait:gap-1 shrink-0">
         {/* Compact Game Logo (the name lives on the entry screen; on
             phones the mark steps aside so every vital fits the line) */}
         <div className="hidden sm:flex items-center gap-2 shrink-0">
@@ -368,7 +393,7 @@ export function TopBar({
           gear joining the same row at the physical left (fix round:
           one shared 44px hit band for every portrait control, see
           header comment); wide screens: inline after the vitals. */}
-      <div className="flex items-center gap-0.5 max-[359px]:gap-px sm:gap-2 max-sm:portrait:gap-1.5 max-sm:portrait:order-3 shrink-0">
+      <div className="flex items-center gap-0.5 max-[359px]:gap-px sm:gap-2 max-sm:portrait:gap-1 shrink-0">
         {/* Stock button — the ONE home of every warehouse resource.
             Opens the stock panel (StockOverlay) listing all resources
             with their real quantities from state.warehouse. */}
@@ -376,7 +401,7 @@ export function TopBar({
           type="button"
           onClick={onOpenStock}
           title="المخزون — كل الموارد وكمياتها"
-          className="flex items-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-sm:portrait:gap-1.5 max-sm:portrait:px-3 max-sm:portrait:min-h-[30px] max-sm:portrait:min-w-11 relative max-sm:portrait:after:absolute max-sm:portrait:after:inset-x-0 max-sm:portrait:after:-top-[8px] max-sm:portrait:after:-bottom-[6px]"
+          className="flex items-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-sm:portrait:gap-1 max-sm:portrait:px-1.5 max-sm:portrait:min-h-[36px] max-sm:portrait:min-w-11 max-lg:landscape:min-h-[36px] relative after:absolute after:inset-x-0 max-sm:portrait:after:-top-[4px] max-sm:portrait:after:-bottom-[4px] max-lg:landscape:after:-top-[4px] max-lg:landscape:after:-bottom-[4px]"
         >
           <Warehouse className="w-4 h-4 text-[#F2CA6B]" />
           <span>المخزون</span>
@@ -429,7 +454,7 @@ export function TopBar({
           desktop xl keeps the full spread. Portrait phones: a
           zero-height full-width break line between the vitals row
           and the controls row (deterministic two-row composition). */}
-      <div className="flex-1 sm:max-w-24 xl:max-w-none max-sm:portrait:order-2 max-sm:portrait:flex-none max-sm:portrait:basis-full max-sm:portrait:h-0" />
+      <div className="flex-1 sm:max-w-24 xl:max-w-none" />
 
       {/* Secondary controls cluster. In the header flow on sm+; on
           phones the SAME cluster becomes a vertical floating toolbar
@@ -449,7 +474,7 @@ export function TopBar({
           (fix round): 72 landscape <lg (stack 66+6, incl. sub-640),
           82 tablet portrait (76+6), 138 phone portrait (90 + canvas
           chips top-3+30 + 6, below goals/provinces). */}
-      <div className="shrink-0 max-lg:fixed max-lg:top-[72px] max-sm:portrait:top-[138px] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:top-[82px] max-lg:right-[max(0.5rem,env(safe-area-inset-right))] max-lg:z-30 max-lg:flex max-lg:flex-col max-lg:items-end max-lg:gap-1.5 lg:contents">
+      <div className="shrink-0 max-lg:fixed max-lg:top-[68px] max-sm:portrait:top-[110px] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:top-[82px] max-lg:right-[max(0.5rem,env(safe-area-inset-right))] max-lg:z-30 max-lg:flex max-lg:flex-col max-lg:items-end max-lg:gap-1.5 lg:contents">
         <button
           type="button"
           onClick={() => setSideMenuOpen((prev) => !prev)}
@@ -471,6 +496,12 @@ export function TopBar({
               <span className="tabular-nums-latin text-[#F2CA6B]">
                 {timeSpeed === 0 ? 'متوقف' : `${timeSpeed}×`}
               </span>
+              {qualityMode && (
+                <span className="flex items-center gap-0.5 tabular-nums-latin text-[#A7D8CE]">
+                  <Gauge className="w-3.5 h-3.5" aria-hidden="true" />
+                  {fps == null ? '…' : fps}
+                </span>
+              )}
               {sideMenuBadge > 0 && (
                 <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-[10px] font-black tabular-nums-latin leading-tight">
                   {sideMenuBadge}
@@ -483,7 +514,7 @@ export function TopBar({
             aria-hidden="true"
           />
         </button>
-      <div className={`flex items-center gap-1.5 sm:gap-2 shrink-0 max-lg:flex-col max-lg:items-stretch max-lg:gap-1.5 max-lg:bg-[#14524A]/95 max-lg:border max-lg:border-[#0D3C36] max-lg:rounded-2xl max-lg:px-1.5 max-lg:py-2 max-lg:shadow-xl max-lg:max-h-[calc(100dvh-190px)] max-sm:portrait:max-h-[calc(100dvh-256px)] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:max-h-[calc(100dvh-200px)] max-lg:overflow-y-auto ${sideMenuOpen ? '' : 'max-lg:hidden'}`}>
+      <div className={`flex items-center gap-1.5 sm:gap-2 shrink-0 max-lg:flex-col max-lg:items-stretch max-lg:gap-1.5 max-lg:bg-[#14524A]/95 max-lg:border max-lg:border-[#0D3C36] max-lg:rounded-2xl max-lg:px-1.5 max-lg:py-2 max-lg:shadow-xl max-lg:w-[min(240px,calc(100vw-1rem))] max-lg:max-h-[calc(100dvh-186px)] max-sm:portrait:max-h-[calc(100dvh-228px)] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:max-h-[calc(100dvh-200px)] max-lg:overflow-y-auto ${sideMenuOpen ? '' : 'max-lg:hidden'}`}>
         {/* Day Counter + Living Clock Readout (single source of truth: state.clock) */}
         <div className="relative shrink-0">
           <button
@@ -536,7 +567,7 @@ export function TopBar({
           {clockTipOpen && (
             <div
               role="tooltip"
-              className="absolute left-0 max-sm:left-auto max-sm:right-0 [@media(min-width:640px)_and_(max-width:1023px)]:left-auto [@media(min-width:640px)_and_(max-width:1023px)]:right-0 top-full mt-1.5 z-40 px-2.5 py-1.5 rounded-lg bg-[#FBF3DF] border border-[#C9962E] text-[#2B2118] text-[11px] font-bold whitespace-nowrap shadow-md space-y-0.5"
+              className="absolute left-0 max-lg:left-auto max-lg:right-0 top-full mt-1.5 z-40 px-2.5 py-1.5 rounded-lg bg-[#FBF3DF] border border-[#C9962E] text-[#2B2118] text-[11px] font-bold whitespace-nowrap max-lg:whitespace-normal max-lg:max-w-[calc(100vw-2rem)] shadow-md space-y-0.5"
             >
               <div>اليوم في المملكة = ساعة حقيقية واحدة</div>
               <div className="text-[#8A5F12] tabular-nums-latin">
@@ -606,7 +637,7 @@ export function TopBar({
             <div
               role="listbox"
               aria-label="سرعة الزمن"
-              className="absolute left-1/2 -translate-x-1/2 max-sm:left-auto max-sm:right-0 max-sm:translate-x-0 [@media(min-width:640px)_and_(max-width:1023px)]:left-auto [@media(min-width:640px)_and_(max-width:1023px)]:right-0 [@media(min-width:640px)_and_(max-width:1023px)]:translate-x-0 top-full mt-1.5 z-40 min-w-[148px] max-w-[calc(100vw-1rem)] flex flex-col gap-0.5 p-1 rounded-xl bg-[#0E3A34] border border-[#2C7268] shadow-xl"
+              className="absolute left-1/2 -translate-x-1/2 max-lg:static max-lg:translate-x-0 max-lg:w-full max-lg:max-h-[min(352px,52dvh)] max-lg:overflow-y-auto max-lg:overscroll-contain parchment-scroll top-full mt-1.5 z-40 min-w-[148px] max-w-[calc(100vw-1rem)] flex flex-col gap-0.5 p-1 rounded-xl bg-[#0E3A34] border border-[#2C7268] shadow-xl"
             >
               {TIME_SPEED_OPTIONS.filter((s) => s <= FREE_MAX_TIME_SPEED).map((speed) => {
                 const isActive = timeSpeed === speed;
@@ -620,7 +651,7 @@ export function TopBar({
                       onTimeSpeedChange(speed);
                       setSpeedMenuOpen(false);
                     }}
-                    className={`flex items-center gap-2 px-2 py-1.5 rounded-lg text-[11px] font-extrabold whitespace-nowrap transition-colors ${
+                    className={`flex items-center gap-2 px-2 py-1.5 max-lg:min-h-11 rounded-lg text-[11px] font-extrabold whitespace-nowrap max-lg:whitespace-normal text-right transition-colors ${
                       isActive
                         ? 'bg-[#C9962E] text-[#2B2118]'
                         : 'text-[#A7D8CE] hover:bg-[#0B2E29] hover:text-[#FBF3DF]'
@@ -669,7 +700,7 @@ export function TopBar({
                         setSpeedMenuOpen(false);
                       }
                     }}
-                    className={`flex items-center gap-2 px-2 py-1.5 rounded-lg text-[11px] font-extrabold whitespace-nowrap transition-colors ${
+                    className={`flex items-center gap-2 px-2 py-1.5 max-lg:min-h-11 rounded-lg text-[11px] font-extrabold whitespace-nowrap max-lg:whitespace-normal text-right transition-colors ${
                       isActive && !locked
                         ? 'bg-[#C9962E] text-[#2B2118]'
                         : 'text-[#A7D8CE]/70 hover:bg-[#0B2E29] hover:text-[#FBF3DF]'
@@ -691,6 +722,40 @@ export function TopBar({
             </div>
           )}
         </div>
+
+        {/* Graphics quality below lg (header-menus3): the FPS chip
+            left the portrait header row (merged into the pill above);
+            its quality choices live here, labelled, wired to the
+            SAME handler/mode as the chip and Settings. */}
+        {qualityMode && qualityTier !== undefined && onQualityModeChange && (
+          <div className="lg:hidden rounded-lg bg-[#0E3A34]/75 border border-[#2C7268]/70 px-2 py-1.5">
+            <div className="text-[11px] font-extrabold text-[#FBF3DF] leading-snug">
+              جودة الرسوم — الآن: {QUALITY_TIER_NAMES_AR[qualityTier]}
+              {qualityMode === 'auto' ? ' (تلقائي)' : ' (يدوي)'}
+              {' · '}
+              <span className="tabular-nums-latin">
+                {fps == null ? '…' : fps} FPS
+              </span>
+            </div>
+            <div className="mt-1 grid grid-cols-2 gap-1">
+              {(['auto', 'high', 'medium', 'low'] as QualityMode[]).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  aria-pressed={qualityMode === mode}
+                  onClick={() => onQualityModeChange(mode)}
+                  className={`min-h-11 rounded-lg text-[11px] font-extrabold transition-colors ${
+                    qualityMode === mode
+                      ? 'bg-[#C9962E] text-[#2B2118]'
+                      : 'bg-[#0B2E29] text-[#A7D8CE] hover:text-[#FBF3DF]'
+                  }`}
+                >
+                  {QUALITY_MODE_NAMES_AR[mode]}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Shared World Auth & Sync Chip — the account/sign-in entry */}
         <button
@@ -884,7 +949,7 @@ export function TopBar({
         onClick={onOpenSettings}
         aria-label={STRINGS.settingsButton}
         title={STRINGS.settingsButton}
-        className="w-8 h-8 max-sm:portrait:w-9 max-sm:portrait:h-[30px] max-sm:portrait:order-4 max-sm:portrait:ms-auto relative max-sm:portrait:after:absolute max-sm:portrait:after:-top-[8px] max-sm:portrait:after:-bottom-[6px] max-sm:portrait:after:-inset-x-1 rounded-lg bg-[#0E3A34]/75 hover:bg-[#0B2E29] text-[#FBF3DF] flex items-center justify-center transition-colors shrink-0"
+        className="w-8 h-8 max-sm:portrait:w-9 max-sm:portrait:h-9 max-lg:landscape:w-9 max-lg:landscape:h-9 relative after:absolute after:-inset-x-1 max-sm:portrait:after:-top-[4px] max-sm:portrait:after:-bottom-[4px] max-lg:landscape:after:-top-[4px] max-lg:landscape:after:-bottom-[4px] rounded-lg bg-[#0E3A34]/75 hover:bg-[#0B2E29] text-[#FBF3DF] flex items-center justify-center transition-colors shrink-0"
       >
         <Settings className="w-4 h-4" />
       </button>
@@ -915,7 +980,7 @@ export function TopBar({
                 onDeveloperModeChange?.('developer');
                 setDevMenuOpen(false);
               }}
-              className={`px-2 py-2 rounded-lg border text-xs font-extrabold whitespace-nowrap ${developerModePref === 'developer' ? 'border-[#C9962E] bg-[#C9962E]/30 text-[#F2CA6B]' : 'border-white/20 text-white/60'}`}
+              className={`px-2 py-2 min-h-11 rounded-lg border text-xs font-extrabold whitespace-nowrap ${developerModePref === 'developer' ? 'border-[#C9962E] bg-[#C9962E]/30 text-[#F2CA6B]' : 'border-white/20 text-white/60'}`}
             >
               {DEVELOPER_MODE_LABELS_AR.developer}
             </button>
@@ -926,7 +991,7 @@ export function TopBar({
                 onDeveloperModeChange?.('player');
                 setDevMenuOpen(false);
               }}
-              className={`px-2 py-2 rounded-lg border text-xs font-extrabold whitespace-nowrap ${developerModePref === 'player' ? 'border-[#C9962E] bg-[#C9962E]/30 text-[#F2CA6B]' : 'border-white/20 text-white/60'}`}
+              className={`px-2 py-2 min-h-11 rounded-lg border text-xs font-extrabold whitespace-nowrap ${developerModePref === 'player' ? 'border-[#C9962E] bg-[#C9962E]/30 text-[#F2CA6B]' : 'border-white/20 text-white/60'}`}
             >
               {DEVELOPER_MODE_LABELS_AR.player}
             </button>
@@ -938,7 +1003,7 @@ export function TopBar({
                   setDevMenuOpen(false);
                   onOpenAdminConsole();
                 }}
-                className="px-2 py-2 rounded-lg border border-[#C9962E] text-[#F2CA6B] text-xs font-extrabold whitespace-nowrap"
+                className="px-2 py-2 min-h-11 rounded-lg border border-[#C9962E] text-[#F2CA6B] text-xs font-extrabold whitespace-nowrap"
               >
                 لوحة المطوّر
               </button>
@@ -951,7 +1016,7 @@ export function TopBar({
           onClick={() => setDevMenuOpen((prev) => !prev)}
           aria-haspopup="menu"
           aria-expanded={devMenuOpen}
-          className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#C9962E] bg-[#14524A]/95 text-[#F2CA6B] text-xs font-extrabold whitespace-nowrap shadow-xl"
+          className="flex items-center gap-1.5 px-3 py-2 min-h-11 rounded-xl border border-[#C9962E] bg-[#14524A]/95 text-[#F2CA6B] text-xs font-extrabold whitespace-nowrap shadow-xl"
         >
           <span className="w-1.5 h-1.5 rounded-full bg-[#F2CA6B]" aria-hidden="true" />
           {DEVELOPER_MODE_LABELS_AR[developerModePref]}
@@ -991,7 +1056,7 @@ export function TopBar({
           <button
             type="button"
             onClick={() => setProStubOpen(false)}
-            className="mt-4 rounded-lg bg-[#C9962E] px-4 py-1.5 text-xs font-extrabold text-[#2B2118] transition-colors hover:bg-[#B5851F]"
+            className="mt-4 min-h-11 rounded-lg bg-[#C9962E] px-4 py-1.5 text-xs font-extrabold text-[#2B2118] transition-colors hover:bg-[#B5851F]"
           >
             إغلاق
           </button>

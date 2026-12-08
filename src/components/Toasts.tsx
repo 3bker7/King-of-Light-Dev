@@ -22,7 +22,7 @@ export function Toasts({
   const visibleToasts = toasts.slice(-3).reverse();
 
   return (
-    <div className="fixed top-14 max-sm:portrait:top-[96px] left-1/2 -translate-x-1/2 z-40 flex flex-col gap-2 max-w-sm w-[calc(100vw-1.5rem)] pointer-events-none">
+    <div className="fixed top-14 max-sm:portrait:top-[68px] left-1/2 -translate-x-1/2 z-40 flex flex-col gap-2 max-w-sm w-[calc(100vw-1.5rem)] pointer-events-none">
       {visibleToasts.map((toast) => {
         const Icon =
           toast.tone === 'success'

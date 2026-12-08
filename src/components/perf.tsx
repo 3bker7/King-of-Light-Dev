@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Activity, ChevronDown, Gauge } from 'lucide-react';
 import { createFpsSampler } from '../game/fpsSampler';
 import {
@@ -7,6 +7,7 @@ import {
   type QualityMode,
   type QualityTier,
 } from '../game/qualityGovernor';
+import { qualityMenuViewportLeft } from './headerLayout';
 
 /**
  * Performance tools (owner, 2026-12-05) — FPS readout for ALL players.
@@ -193,9 +194,43 @@ export function FpsChip({
   onMenuClose: () => void;
 }) {
   const modes: QualityMode[] = ['auto', 'high', 'medium', 'low'];
+  // Header-menus3 fix round (senior review B1): the chip is NOT at
+  // the viewport's right edge where it remains visible (landscape /
+  // tablet / desktop) — vitals + stock precede it in the RTL row —
+  // so no fixed left-0/right-0/centred anchor can keep the 224px
+  // menu on screen at 480/640px extremes or with the developer
+  // badge. Measure the chip's real rect and clamp the menu inside
+  // the viewport (8px margin) instead; re-measured on every render
+  // while open (value/FPS changes can shift the chip) and on
+  // resize/orientation change. Layout effect: placed before paint.
+  const chipRef = useRef<HTMLDivElement>(null);
+  const [menuLeft, setMenuLeft] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    if (!menuOpen) return;
+    const place = () => {
+      const el = chipRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const menuWidth = Math.min(224, window.innerWidth - 16);
+      const left =
+        qualityMenuViewportLeft(rect.right, window.innerWidth, menuWidth) -
+        rect.left;
+      setMenuLeft((prev) =>
+        prev !== null && Math.abs(prev - left) < 0.5 ? prev : left
+      );
+    };
+    place();
+    window.addEventListener('resize', place);
+    window.addEventListener('orientationchange', place);
+    return () => {
+      window.removeEventListener('resize', place);
+      window.removeEventListener('orientationchange', place);
+    };
+  });
   return (
     <div
-      className="relative shrink-0"
+      ref={chipRef}
+      className="relative shrink-0 max-sm:portrait:hidden"
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) {
           onMenuClose();
@@ -209,7 +244,7 @@ export function FpsChip({
         aria-expanded={menuOpen}
         aria-label={`معدل الإطارات: ${fps === null ? 'جارٍ القياس' : fps} — جودة الرسوم: ${QUALITY_MODE_NAMES_AR[qualityMode]}`}
         title="معدل الإطارات (FPS) — اضغط لاختيار جودة الرسوم"
-        className="flex items-center justify-center gap-0.5 sm:gap-1 min-w-8 h-8 px-0.5 min-[400px]:px-1 sm:px-1.5 max-sm:portrait:gap-1 max-sm:portrait:px-2.5 max-sm:portrait:h-[30px] max-sm:portrait:min-w-11 relative max-sm:portrait:after:absolute max-sm:portrait:after:inset-x-0 max-sm:portrait:after:-top-[8px] max-sm:portrait:after:-bottom-[6px] rounded-lg bg-[#0E3A34]/65 hover:bg-[#0B2E29] border border-[#2C7268]/70 text-[#FBF3DF] transition-colors"
+        className="flex items-center justify-center gap-0.5 sm:gap-1 min-w-8 h-8 px-0.5 min-[400px]:px-1 sm:px-1.5 max-lg:landscape:h-[36px] max-lg:landscape:min-w-11 relative after:absolute after:inset-x-0 max-lg:landscape:after:-top-[4px] max-lg:landscape:after:-bottom-[4px] rounded-lg bg-[#0E3A34]/65 hover:bg-[#0B2E29] border border-[#2C7268]/70 text-[#FBF3DF] transition-colors"
       >
         <Gauge className="w-3.5 h-3.5 text-[#A7D8CE]" aria-hidden="true" />
         <span className="text-xs font-extrabold tabular-nums-latin">
@@ -224,9 +259,10 @@ export function FpsChip({
         <div
           role="listbox"
           aria-label="جودة الرسوم"
-          className="absolute left-1/2 -translate-x-1/2 max-sm:left-0 max-sm:translate-x-0 top-full mt-1.5 z-40 min-w-[148px] max-w-[calc(100vw-1rem)] flex flex-col gap-0.5 p-1 rounded-xl bg-[#0E3A34] border border-[#2C7268] shadow-xl"
+          style={{ left: menuLeft ?? 0 }}
+          className="absolute top-full mt-1.5 z-40 w-[min(224px,calc(100vw-1rem))] flex flex-col gap-0.5 p-1 rounded-xl bg-[#0E3A34] border border-[#2C7268] shadow-xl"
         >
-          <div className="px-2 pt-1 pb-0.5 text-[10px] font-bold text-[#A7D8CE] whitespace-nowrap">
+          <div className="px-2 pt-1 pb-0.5 text-[11px] font-bold text-[#A7D8CE] leading-snug">
             جودة الرسوم — الآن: {QUALITY_TIER_NAMES_AR[effectiveTier]}
             {qualityMode === 'auto' ? ' (تلقائي)' : ' (يدوي)'}
           </div>
@@ -242,7 +278,7 @@ export function FpsChip({
                   onQualityModeChange(mode);
                   onMenuClose();
                 }}
-                className={`flex items-center gap-2 px-2 py-1.5 rounded-lg text-[11px] font-extrabold whitespace-nowrap transition-colors ${
+                className={`flex items-center gap-2 px-2 py-1.5 max-lg:min-h-11 rounded-lg text-[11px] font-extrabold whitespace-nowrap transition-colors ${
                   isActive
                     ? 'bg-[#C9962E] text-[#2B2118]'
                     : 'text-[#A7D8CE] hover:bg-[#0B2E29] hover:text-[#FBF3DF]'

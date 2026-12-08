@@ -44,7 +44,7 @@ export function StockOverlay({ warehouse, onClose }: StockOverlayProps) {
             type="button"
             onClick={onClose}
             aria-label={STRINGS.modals.close}
-            className="w-8 h-8 rounded-xl bg-[#EFE2C2] hover:bg-[#E4D1A5] text-[#2B2118] flex items-center justify-center shrink-0"
+            className="relative after:absolute after:-inset-1.5 w-8 h-8 rounded-xl bg-[#EFE2C2] hover:bg-[#E4D1A5] text-[#2B2118] flex items-center justify-center shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -61,10 +61,10 @@ export function StockOverlay({ warehouse, onClose }: StockOverlayProps) {
                   resource={key}
                   className="w-5 h-5 text-[#14524A] shrink-0"
                 />
-                <span className="flex-1 min-w-0 text-xs font-extrabold text-[#2B2118] truncate">
+                <span className="flex-1 min-w-0 text-xs font-extrabold text-[#2B2118] break-words leading-tight">
                   {STRINGS.resources[key]}
                 </span>
-                <span className="text-sm font-extrabold tabular-nums-latin text-[#14524A]">
+                <span className="text-sm font-extrabold tabular-nums-latin text-[#14524A] shrink-0">
                   {warehouse[key]}
                 </span>
               </div>

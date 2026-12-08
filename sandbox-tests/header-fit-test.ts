@@ -119,14 +119,14 @@ check('A8 BEFORE bottom bar at 844px: ~94px of scatter space per button', bottom
 // ---------- B. AFTER (this tree) ----------
 // Source-level: the fit classes are actually shipped.
 check('B1 chips use compact phone spacing', topBar.includes("gap-0.5 sm:gap-1 px-0.5 min-[400px]:px-1 sm:px-2"));
-check('B2 header padding safe-area aware, portrait two-row (defect 2 supersedes compact single row)', topBar.includes('env(safe-area-inset-left)') && topBar.includes('max-sm:portrait:flex-wrap') && topBar.includes('gap-0.5 sm:gap-2'));
-check('B3 compact number formatting for gold/population on phones', topBar.includes("notation: 'compact'") && topBar.includes('max-sm:hidden') && topBar.includes('sm:hidden'));
+check('B2 header padding safe-area aware, portrait one-row (header-menus3 supersedes two-row: FPS merged to pill)', topBar.includes('env(safe-area-inset-left)') && !topBar.includes('max-sm:portrait:flex-wrap') && topBar.includes('gap-0.5 sm:gap-2'));
+check('B3 compact number formatting for gold/population on phones (header-menus3 fix round B2: capped formatter, Intl 999.9K overstated slack)', topBar.includes('compactHeaderNumber') && !topBar.includes("notation: 'compact'") && topBar.includes('max-sm:hidden') && topBar.includes('sm:hidden'));
 check('B4 rating slot hidden below xl, labelled where shown (header-menu2: no empty medal on phones)', topBar.includes('hidden xl:flex') && topBar.includes('<Medal'));
 check('B5 developer badge hidden below sm, dot+word together at sm+ (header-menu2: no yellow-dot mystery slot)', topBar.includes('hidden sm:flex items-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-0.5 rounded-lg border border-[#C9962E]'));
 check('B6 FPS chip compact on phones, chevron steps aside, gauge always shown (defect 2)', perf.includes('px-0.5 min-[400px]:px-1 sm:px-1.5') && perf.includes('max-sm:hidden w-3 h-3') && !perf.includes('max-[359px]:hidden'));
-check('B7 FPS menu anchored to the chip left edge on phones', perf.includes('max-sm:left-0 max-sm:translate-x-0'));
-check('B8 speed menu anchored inside the viewport on phones', topBar.includes('max-sm:left-auto max-sm:right-0 max-sm:translate-x-0'));
-check('B9 cluster floats below lg anchored below stack (72 landscape/tablet82/phone138, header-menu2 fix round), folded by default', topBar.includes('max-lg:fixed') && topBar.includes('max-lg:top-[72px]') && topBar.includes('orientation:portrait)]:top-[82px]') && !topBar.includes('top-[52px]') && topBar.includes('useState(false)'));
+check('B7 FPS menu measured+clamped inside viewport (header-menus3 fix round B1: left-0 clipped right, right-0 clipped left at 480/640 extremes)', perf.includes('qualityMenuViewportLeft') && perf.includes('getBoundingClientRect') && !perf.includes('max-lg:right-0') && !perf.includes('max-sm:left-0'));
+check('B8 speed menu in-flow below lg with capped scroll (header-menus3: absolute list bottom-clipped)', topBar.includes('max-lg:static') && topBar.includes('max-lg:max-h-[min(352px,52dvh)]'));
+check('B9 cluster floats below lg anchored below stack (68 landscape/tablet82/phone110, header-menus3 62px stack), folded by default', topBar.includes('max-lg:fixed') && topBar.includes('max-lg:top-[68px]') && topBar.includes('orientation:portrait)]:top-[82px]') && !topBar.includes('top-[52px]') && topBar.includes('useState(false)'));
 check('B10 spacer capped below xl (groups anchored, not scattered)', topBar.includes('flex-1 sm:max-w-24 xl:max-w-none'));
 check('B11 bottom bar groups centred on wide phones', dock.includes('min-[560px]:justify-center') && dock.includes('min-[560px]:gap-4'));
 
@@ -152,8 +152,8 @@ function afterPortrait(gold: number, pop: number, dev: boolean, w: number): numb
 // Row 1 = vitals (roomier portrait chips) + badge dot + 40px gear.
 function afterPortraitRow1(dev: boolean): number {
   const vitals =
-    (12 + 4 + 16 + 32) + // gold compact-max text cap
-    (12 + 4 + 16 + 32) + // population compact-max
+    (12 + 4 + 16 + 29.8) + // gold compact-max text cap (999M-class, fix round B2)
+    (12 + 4 + 16 + 29.8) + // population compact-max
     (12 + 4 + 16 + 3 * DIGIT) + // satisfaction 100
     (12 + 4 + 16 + 3 * DIGIT) + // reputation 100
     3 * 6;
@@ -200,8 +200,8 @@ function afterLandscapeHeader(gold: number, pop: number, dev: boolean): number {
 for (const w of [844, 932]) {
   check(`B14 AFTER landscape ${w}px: header row fits with the cluster floated`, afterLandscapeHeader(1234567, 98765, true) <= w, `dev-growth ${afterLandscapeHeader(1234567, 98765, true).toFixed(1)}`);
 }
-const columnHeight = 72 + 44 + 6 + (360 - 190); // pill below 66px stack + scroll-capped column (header-menu2 fix round)
-check('B15 AFTER side menu folded by default; expanded column scroll-capped ending 12px above dock at 360px height', columnHeight <= 360 - 56 - 12 && topBar.includes('max-lg:max-h-[calc(100dvh-190px)]'), `ends ${columnHeight}`);
+const columnHeight = 68 + 44 + 6 + (360 - 186); // pill below 62px stack + scroll-capped column (header-menus3)
+check('B15 AFTER side menu folded by default; expanded column scroll-capped ending 12px above dock at 360px height', columnHeight <= 360 - 56 - 12 && topBar.includes('max-lg:max-h-[calc(100dvh-186px)]'), `ends ${columnHeight}`);
 const bottomGrouped = 16 + 6 * 44 + 5 * 16;
 check('B16 AFTER bottom bar is a 360px centred group at 844px (16px gaps, not 94px scatter)', bottomGrouped === 360 && bottomGrouped <= 844);
 

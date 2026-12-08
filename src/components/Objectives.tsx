@@ -36,7 +36,7 @@ export function ObjectivesChip({
     <button
       type="button"
       onClick={onToggle}
-      className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FBF3DF] hover:bg-[#F3E4BE] border border-[#C9962E] text-[#2B2118] text-xs font-extrabold shadow-md transition-colors whitespace-nowrap"
+      className="relative after:absolute after:inset-x-0 after:-inset-y-[7px] flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FBF3DF] hover:bg-[#F3E4BE] border border-[#C9962E] text-[#2B2118] text-xs font-extrabold shadow-md transition-colors whitespace-nowrap"
     >
       <Target className="w-3.5 h-3.5 text-[#14524A] shrink-0" />
       <span>{STRINGS.objectives.title}</span>
@@ -86,7 +86,7 @@ export function Objectives({
   const completedCount = currentObjectives.filter((o) => o.completed).length;
 
   const card = isOpen ? (
-    <section className="panel-rise mt-1.5 w-[275px] max-w-[calc(100vw-24px)] max-h-[calc(100dvh-160px)] parchment-panel border border-[#C9962E] shadow-2xl flex flex-col overflow-hidden">
+    <section className="panel-rise mt-1.5 w-[275px] max-w-[calc(100vw-24px)] max-h-[calc(100dvh-176px)] parchment-panel border border-[#C9962E] shadow-2xl flex flex-col overflow-hidden">
       <div className="flex items-center justify-between px-3 pt-3 pb-1.5 border-b border-[#E3D3AC] panel-pinned-header">
         <span className="text-xs font-extrabold text-[#2B2118]">
           {STRINGS.levelTitles[state.level]}
@@ -99,7 +99,7 @@ export function Objectives({
             type="button"
             onClick={onToggle}
             aria-label={STRINGS.modals.close}
-            className="w-6 h-6 rounded-md hover:bg-[#EFE2C2] text-[#4F3F2B] flex items-center justify-center transition-colors"
+            className="relative after:absolute after:-inset-2.5 w-6 h-6 rounded-md hover:bg-[#EFE2C2] text-[#4F3F2B] flex items-center justify-center transition-colors"
           >
             <X className="w-3.5 h-3.5" />
           </button>
