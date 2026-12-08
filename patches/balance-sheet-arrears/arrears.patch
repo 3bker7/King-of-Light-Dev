@@ -1,0 +1,18 @@
+--- a/src/ai/noor-brain/economy/KingdomEconomy.ts	2026-12-06 15:27:09.362334238 +0200
++++ b/src/ai/noor-brain/economy/KingdomEconomy.ts	2026-12-08 09:38:14.575449398 +0200
+@@ -735,8 +735,14 @@
+     let taxSum = 0;
+     for (let i = 0; i < m; i++) {
+       const taxable = Math.max(incH[i] - threshold * basket * h.ae[i], 0);
+-      const tax = Math.min(rateH[i] * taxable, Math.max(cashH[i], 0));
++      // PATCH (balance-sheet arrears): a household owes this year's tax plus whatever it could not pay before, pays
++      // what its cash allows, and the rest is carried against it as debt rather than forgiven. The debt is already a
++      // per-person field the engine keeps, exports and counts against household wealth, so nothing new is stored.
+       const hp = head[i];
++      const owedThisYear = rateH[i] * taxable;
++      const due = owedThisYear + Math.max(w.debt[hp], 0);
++      const tax = Math.min(due, Math.max(cashH[i], 0));
++      w.debt[hp] = due - tax;
+       w.pay(hp, -tax, 'tax', 'crown');
+       w.income[hp] -= tax;
+       w.l_tax[hp] -= tax;
