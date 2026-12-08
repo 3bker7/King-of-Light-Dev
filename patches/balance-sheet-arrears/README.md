@@ -49,6 +49,30 @@ less on seed 4242, and its treasury ends higher on one seed and a third as high 
 rises on both. As with the cash-split test, two seeds with a sign that flips cannot tell a rule from a path that is
 sensitive to where it starts; the many-seed comparison comes before any judgement of this patch.
 
-The arrears outstanding are not yet measured. The instrument was meant to carry a column for the debt the households
-hold and it did not appear in the log of the run that produced the table above, so the size of the carried debt is
-unknown and is the next thing to add before this patch is judged on anything but its totals.
+## The arrears, now measured
+
+The column is in and seed 7's run re-measured with it. The debt the households carry is tiny:
+
+| year | tax before | tax after | arrears outstanding | household cash | treasury before | treasury after |
+| --- | --- | --- | --- | --- | --- | --- |
+| 100 | 7.2 | 7.2 | 0.00 | 396.8 | 1.9 | 2.0 |
+| 200 | 180.8 | 270.4 | 5.07 | 6,676.7 | 412.5 | 870.3 |
+| 300 | 1,440.9 | 1,447.8 | 0.95 | 31,086.4 | 4,652.5 | 4,384.4 |
+| 400 | 3,159.4 | 2,789.4 | 11.01 | 75,199.6 | 8,605.4 | 8,009.4 |
+| 500 | 2,461.3 | 3,620.6 | 70.59 | 147,368.9 | 16,513.4 | 18,795.9 |
+| 600 | 1,739.9 | 1,591.6 | 27.06 | 118,565.1 | 7,372.6 | 8,214.4 |
+
+The peak over the run is 358 at year 489, against household cash of the order of a hundred thousand. So the mechanism
+almost never binds in size: the liability is carried for a moment and paid the next year, and the whole of the before
+and after above comes from perturbations of a few gold pieces.
+
+That changes what the before and after mean. The kingdom is not moved because households are carrying real debt; it is
+moved because a tiny difference in a few purses, at the years when cash is short, is amplified by the model into a
+twenty percent different kingdom by year 600. The patch is therefore not shown to improve anything. It is shown to be a
+lever small enough to test the model's own path-sensitivity, and what it exposes is that the model is sensitive enough
+that a perturbation of a few gold pieces over six hundred years changes the population by a fifth.
+
+The next honest step for this candidate is not a bigger patch. It is a stability measurement: run the same kingdom
+twice with a perturbation far below the size of any real rule - a hundredth of a coin in one purse - and see how far the
+two runs drift apart. If that drift is as large as the effects we are trying to measure, no candidate can be judged by
+its outcomes until the model is made less path-sensitive.
