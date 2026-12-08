@@ -20,7 +20,7 @@ const townChoice = (process.argv[4] || 'lowertax') as Answer;
 // cash, split three ways at the start. 'base' leaves the opening purse as the game deals it, 'equal' gives every
 // person the same, 'conc' gives the richest tenth eight tenths of it. If the three behave the same, then a household
 // balance sheet that tells cash from assets would have nothing in the present model to act on.
-const arm = (process.argv[5] || 'base') as 'base' | 'equal' | 'conc';
+const arm = (process.argv[5] || 'base') as 'base' | 'equal' | 'conc' | 'tiny';
 const rec = 0.015;
 let splitDone = false;
 const statePath = `/tmp/split-state-${arm}${seed}.json`;
@@ -87,7 +87,13 @@ while (k.year < to) {
   {
     const w0 = (eco as unknown as { k: { year: number; w: { n: number; cash: Float64Array } } }).k.w;
     const n0 = w0.n;
-    if (arm !== 'base' && !splitDone && k.year >= 100) {
+    if (arm === 'tiny' && !splitDone && k.year >= 100) {
+      // a perturbation far below any real rule: one hundredth of a coin in one purse, and nothing else
+      w0.cash[0] += 0.01;
+      splitDone = true;
+      appendFileSync(out, `${k.year} TINY one hundredth of a coin added to one purse of ${n0}, total now ${(w0.cash[0]).toFixed(2)}\n`);
+    }
+    if (arm !== 'base' && arm !== 'tiny' && !splitDone && k.year >= 100) {
       let total = 0;
       for (let i2 = 0; i2 < n0; i2++) total += w0.cash[i2];
       if (arm === 'equal') {

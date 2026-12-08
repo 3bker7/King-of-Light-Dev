@@ -66,13 +66,18 @@ The peak over the run is 358 at year 489, against household cash of the order of
 almost never binds in size: the liability is carried for a moment and paid the next year, and the whole of the before
 and after above comes from perturbations of a few gold pieces.
 
-That changes what the before and after mean. The kingdom is not moved because households are carrying real debt; it is
-moved because a tiny difference in a few purses, at the years when cash is short, is amplified by the model into a
-twenty percent different kingdom by year 600. The patch is therefore not shown to improve anything. It is shown to be a
-lever small enough to test the model's own path-sensitivity, and what it exposes is that the model is sensitive enough
-that a perturbation of a few gold pieces over six hundred years changes the population by a fifth.
+That changes what the before and after mean, and the first reading of it was wrong. The guess was that the kingdom is
+moved only because a tiny difference in a few purses is amplified by the model into a different kingdom. That was
+tested: the same kingdom run twice, once untouched and once with one hundredth of a coin added to a single purse at
+year 100, and the two runs are identical to the last logged decimal at every year checked through 400 (population
+75,273 both, household cash 34,901.4 both, treasury 8,605.4 both).
 
-The next honest step for this candidate is not a bigger patch. It is a stability measurement: run the same kingdom
-twice with a perturbation far below the size of any real rule - a hundredth of a coin in one purse - and see how far the
-two runs drift apart. If that drift is as large as the effects we are trying to measure, no candidate can be judged by
-its outcomes until the model is made less path-sensitive.
+So the model does not amplify noise. A perturbation far below any rule does nothing at all. The patch moves the kingdom
+by twenty percent because it changes the rule systematically, not because it nudges a purse: it changes which
+households pay in the years when cash is short, and the debt it writes is a field the engine counts against household
+wealth, so the households that carried a payment are read as poorer from then on. That is a real channel, and it is the
+one worth measuring next: how much of the twenty percent comes through the tax timing and how much through debt
+entering the wealth measure that the rest of the model reads.
+
+The patch is still not shown to improve anything. It is shown to change the kingdom in a systematic way, and to have a
+second effect - debt against wealth - that was not the reason it was written.
