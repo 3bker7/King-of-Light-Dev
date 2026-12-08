@@ -81,9 +81,19 @@ through years where it sits below (year 300: 4,328 against 4,510). The pin holds
 households' cash, and the households' cash is what the concession changes first, so a five percent residue is what the
 pin leaves rather than a sign of a second cause. That reading is mine and it is not measured.
 
-## Still to run
+## Both seeds: the difference closes
 
-Seed 4242's pin. Seed 7's is finished and reported above. Seed 4242's reached year 530 of 600 by the end of this run,
-so it has no result yet: at 530 the pinned side sits between the two others (old 2,709, pinned 3,852, concession
-7,886), which is mid-run and says nothing on its own. Finishing it to 600 is the first thing next run, and the two
-seeds have to agree before this is called settled.
+Seed 4242's pin ran to year 600. Treasury at 600, three sides:
+
+| seed | old side | concession side | pinned old side | moved by the pin |
+| --- | --- | --- | --- | --- |
+| 7 | 7,372.57 | 11,308.13 | 11,928.17 | 371,340 |
+| 4242 | 20,687.55 | 28,880.11 | 27,268.74 | 468,487 |
+
+Both seeds agree. Pinning the crown's take to the concession side's own path puts the treasury with the concession
+side, five percent above it on seed 7 and six percent below it on seed 4242, and nowhere near the old side. The
+treasury divergence of the concession is the tax collection and nothing else in the account. That question is closed.
+
+The residue in both directions is the same caveat as before: the pin equalises what the crown takes, not what the
+households hold, and it is the households' cash the concession changes first. Two seeds agreeing on the direction and
+disagreeing on the sign of a five percent residue is what that caveat looks like in numbers.
