@@ -1,0 +1,79 @@
+diff --git a/src/ai/noor-brain/economy/EconomyPoliticsConcession.ts b/src/ai/noor-brain/economy/EconomyPoliticsConcession.ts
+index 9682087..0ccff95 100644
+--- a/src/ai/noor-brain/economy/EconomyPoliticsConcession.ts
++++ b/src/ai/noor-brain/economy/EconomyPoliticsConcession.ts
+@@ -11,6 +11,12 @@
+  * year until the crown takes it back, and it costs the crown revenue, because the charge is what the kingdom pays. That
+  * is the trade the answer was missing.
+  *
++ * Where it lands matters, and this is what was wrong: a reduction written onto the live rate after the year has advanced
++ * is read by the towns and never by the tax office, and the crown writes his take again from the base at the start of the
++ * next year, so the tax office never sees it at all. The share is therefore written into the crown's own book
++ * (authority.concession_share), and the crown applies it himself when he writes his take (EconomyRulers.apply). The year
++ * of the grant is reduced here as well, by the step just given up, so that year is not free either.
++ *
+  * Nothing here decides anything. It is a number the crown holds, and a function that puts it on the kingdom.
+  */
+ import type { Economy } from './Economy';
+@@ -31,17 +37,26 @@ export function concede(state: ConcessionState, step = CONCESSION_STEP): Concess
+   return { share: Math.min(CONCESSION_MAX, state.share + step) };
+ }
+ 
+-interface Seam { k: { society?: { authority?: { tax_rate?: number } } } }
++interface Seam { k: { society?: { authority?: { tax_rate?: number; concession_share?: number } } } }
+ 
+ /**
+- * Put the concession on the kingdom for this year. The ruler writes his own take at the start of every year, so this has
+- * to be called after him and before the year's readings; it scales what he takes without changing the base rate, which is
++ * Give the concession standing, and put it on this year as well. The share is recorded where the crown writes his take,
++ * so every year from his next write is net of it and the tax office collects the same number the towns read. The year the
++ * grant is made in has already been written and read, so it is reduced here too. The base rate is never touched, which is
+  * what custom means to the people who pay.
+  */
+ export function applyConcession(eco: Economy, state: ConcessionState): number {
+   const s = eco as unknown as Seam;
+   const a = s.k.society?.authority;
+   if (!a || typeof a.tax_rate !== 'number') return 0;
+-  a.tax_rate = a.tax_rate * (1 - state.share);
++  // Standing: the share goes into the crown's own book, so from his next write
++  // the take is reduced from the base and the tax office collects the same
++  // number the towns read.
++  const already = a.concession_share ?? 0;
++  a.concession_share = state.share;
++  // The year of the grant: the crown has already written this year's take, so
++  // reduce the rest of it by the step just given up - by the ratio, so calling
++  // this twice in one year cannot compound the concession.
++  if (state.share > already) a.tax_rate = a.tax_rate * ((1 - state.share) / (1 - already));
+   return a.tax_rate;
+ }
+diff --git a/src/ai/noor-brain/economy/EconomyRulers.ts b/src/ai/noor-brain/economy/EconomyRulers.ts
+index 8df1db8..86ff6c8 100644
+--- a/src/ai/noor-brain/economy/EconomyRulers.ts
++++ b/src/ai/noor-brain/economy/EconomyRulers.ts
+@@ -180,7 +180,10 @@ export class RulerState {
+     const s = kingdom.society;
+     if (!s || !s.authority || !s.freedom || !s.education) return;
+     const base = kingdom.cfg.tax_rate;
+-    s.authority.tax_rate = base * k.tax;
++    // A standing concession is given up out of the crown's own take, here,
++    // where he writes it. The rate the tax office collects at and the rate the
++    // towns read are then the same reduced number, every year, from the base.
++    s.authority.tax_rate = base * k.tax * (1 - (s.authority.concession_share ?? 0));
+     s.authority.relief_share = k.relief;
+     s.authority.property_rights = k.property;
+     s.authority.favouritism = k.favour;
+diff --git a/src/ai/noor-brain/economy/EconomySociety.ts b/src/ai/noor-brain/economy/EconomySociety.ts
+index 80afde0..cb76c21 100644
+--- a/src/ai/noor-brain/economy/EconomySociety.ts
++++ b/src/ai/noor-brain/economy/EconomySociety.ts
+@@ -30,6 +30,10 @@ export interface Authority {
+   /** null: take the plain economy's rate */
+   tax_rate: number | null;
+   tax_threshold: number | null;
++  /** the share of the crown's own take it has given up, standing: it is written
++   *  where the crown writes his take, so every year's take is net of it
++   *  (absent: no concession has been given) */
++  concession_share?: number;
+   /** multiplies the relief a class receives: who the law protects */
+   protected: Record<string, number>;
+   /** of the crown purse spent on the poor; null: the config's share */
