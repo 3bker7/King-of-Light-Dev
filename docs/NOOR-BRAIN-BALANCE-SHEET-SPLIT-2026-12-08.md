@@ -50,7 +50,9 @@ nothing about which distribution is better.
 
 One measure in the runner is broken and is not used: the share of the purse held by the richest tenth came out above
 one (1.16 to 1.76 in the tables the run printed), which a share of a total cannot do unless some purses are negative.
-I have left the column out of the record rather than report a number I cannot stand behind.
+I have left the column out of the record rather than report a number I cannot stand behind. It is a known gap in the
+runner, not a dropped result: the measure is to be fixed (a share taken over positive purses only, and purses that go
+negative reported separately) before this test is run at scale.
 
 ## Where this leaves the candidate
 
