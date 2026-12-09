@@ -455,3 +455,23 @@ action small enough that it never slows delivery.
   (canPlaceThemeOnCube / Checked alone). Any new placement law goes
   inside evaluatePlacement so preview, highlight, offer and
   execution inherit it together.
+
+## FPS hallucination / lag triple agreement (2026-12-09)
+- Defect: header/settings FPS came from a separate rAF sampler
+  counting callbacks even while world render was throttled or
+  suspended — a high number over a heavy screen (احمد: «هلوسة FPS»).
+  The quality governor fed on the same hallucinated number.
+- Fix: ONE FPS source — the engine's presented-frame pacing
+  (frameTime between presented frames, no smoothing hiding jank):
+  display hooks and the governor both read `noor:frame-pacing`
+  stats (presentedFps, p50/p95/p99/Worst, 1% low, sim/render/wait,
+  real renderer draw calls, long-task count/worst). Building flat-
+  colour parts also merge across colours (vertex colours, exact
+  shading params incl. map) — perf68 draws 663 -> 656, same look.
+  Quality/DPR/details and simulation behaviour untouched.
+- Preventive test tests/frame-pacing-test.ts: draw/long-task
+  evidence + source checks that App/perf contain no createFpsSampler
+  and the governor feeds from presentedFps.
+- Rule: never add a second FPS counter. Any FPS surface reads the
+  presented-frame pacing stats only. Do not ask احمد to test until
+  بيرو+Gemini+ChatGPT agree on before/after evidence.

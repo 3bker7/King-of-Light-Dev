@@ -11,6 +11,11 @@ export interface FramePacingStats {
   restAvgMs: number;
   presentedFps: number;
   onePercentLowFps: number;
+  /** Real renderer.info.render.calls of the last presented frame. */
+  drawCalls: number;
+  /** Long tasks (>50ms main-thread blocks) seen by the observer. */
+  longTaskCount: number;
+  longTaskWorstMs: number;
 }
 const CAP = 240;
 export class FramePacingRecorder {
@@ -18,7 +23,16 @@ export class FramePacingRecorder {
   private sim = new Float64Array(CAP);
   private render = new Float64Array(CAP);
   private n = 0; private head = 0;
-  record(frameMs: number, simMs: number, renderMs: number): void {
+  private drawCalls = 0;
+  private longTaskCount = 0;
+  private longTaskWorstMs = 0;
+  recordLongTask(ms: number): void {
+    if (!Number.isFinite(ms) || ms <= 0) return;
+    this.longTaskCount += 1;
+    if (ms > this.longTaskWorstMs) this.longTaskWorstMs = ms;
+  }
+  record(frameMs: number, simMs: number, renderMs: number, drawCalls = 0): void {
+    if (Number.isFinite(drawCalls) && drawCalls > 0) this.drawCalls = Math.round(drawCalls);
     if (!Number.isFinite(frameMs) || frameMs <= 0 || frameMs > 1000) return;
     const i = this.head;
     this.frame[i] = frameMs;
@@ -58,6 +72,9 @@ export class FramePacingRecorder {
       // 1% low: fps of the slowest 1% frames (p99 frame time).
       onePercentLowFps: this.pct(this.frame, 0.99) > 0
         ? Math.round(1000 / this.pct(this.frame, 0.99)) : 0,
+      drawCalls: this.drawCalls,
+      longTaskCount: this.longTaskCount,
+      longTaskWorstMs: r2(this.longTaskWorstMs),
     };
   }
 }
@@ -80,5 +97,6 @@ export function framePacingDisplayEqual(
     a.p50Ms === b.p50Ms && a.p95Ms === b.p95Ms && a.p99Ms === b.p99Ms &&
     a.worstMs === b.worstMs && a.over167 === b.over167 &&
     a.over333 === b.over333 && a.over50 === b.over50 &&
-    a.simAvgMs === b.simAvgMs && a.renderAvgMs === b.renderAvgMs;
+    a.simAvgMs === b.simAvgMs && a.renderAvgMs === b.renderAvgMs &&
+    a.drawCalls === b.drawCalls && a.longTaskCount === b.longTaskCount;
 }

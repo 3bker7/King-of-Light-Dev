@@ -20,3 +20,19 @@ import { framePacingDisplayEqual } from '../src/game/framePacing';
 check('unchanged pacing display equal (no UI rewrite)', framePacingDisplayEqual(s, { ...s }));
 check('changed p95 not equal', !framePacingDisplayEqual(s, { ...s, p95Ms: s.p95Ms + 1 }));
 console.log(fail ? `${fail} FAILURES` : 'ALL PASS'); if (fail) process.exit(1);
+// Triple-agreement lag gate: draw calls + long tasks in evidence,
+// and ONE FPS source (engine presented frames) in display+governor.
+const r2 = new FramePacingRecorder();
+r2.record(33, 10, 15, 656); r2.record(16, 5, 8, 640);
+r2.recordLongTask(120); r2.recordLongTask(60); r2.recordLongTask(Number.NaN);
+const s2 = r2.stats();
+check('draw calls from last presented frame', s2.drawCalls === 640);
+check('long tasks counted with worst', s2.longTaskCount === 2 && s2.longTaskWorstMs === 120);
+import { readFileSync } from 'node:fs';
+const appSrc = readFileSync('src/App.tsx', 'utf8');
+const perfSrc = readFileSync('src/components/perf.tsx', 'utf8');
+check('no separate rAF FPS sampler in App governor', !appSrc.includes('createFpsSampler'));
+check('no separate rAF FPS sampler in perf display', !perfSrc.includes('createFpsSampler'));
+check('governor feeds from presented-frame pacing', appSrc.includes("governor.feed(stats.presentedFps"));
+console.log(fail ? `${fail} FAILURES (triple)` : 'TRIPLE ALL PASS');
+if (fail) process.exit(1);

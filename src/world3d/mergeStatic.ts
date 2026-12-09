@@ -309,3 +309,149 @@ export function disposeMergedGeometries(root: THREE.Object3D): void {
     }
   });
 }
+
+/**
+ * Deep vertex-colour merge (triple-agreement lag fix, 2026-12-09):
+ * buildings still issued 433 draws/52 buildings after same-material
+ * merging because each flat colour is its own material instance.
+ * Plain MeshStandardMaterial parts (no map/emissive/metalness) merge
+ * across colours into vertex-coloured meshes, grouped by EXACT
+ * shading params (roughness/flatShading/transparent/opacity/side)
+ * and shadow/render flags — same vertices, same colours, same
+ * shading, fewer draw calls. Quality/DPR/details untouched.
+ * Materials mutated later (night glow) are excluded by the caller.
+ */
+export function mergeVertexColoredDeep(
+  root: THREE.Object3D,
+  options: MergeStaticOptions & {
+    excludeMaterials?: ReadonlySet<THREE.Material>;
+  } = {}
+): number {
+  root.updateMatrixWorld(true);
+  const invRoot = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  const groups = new Map<string, THREE.Mesh[]>();
+  const collect = (o: THREE.Object3D) => {
+    for (const child of o.children) {
+      if (isExcluded(child, options.exclude)) continue;
+      const mesh = child as THREE.Mesh;
+      if (
+        mesh.isMesh &&
+        !(mesh as THREE.InstancedMesh).isInstancedMesh &&
+        !Array.isArray(mesh.material) &&
+        child.visible &&
+        !options.excludeMaterials?.has(mesh.material as THREE.Material)
+      ) {
+        const mat = mesh.material as THREE.MeshStandardMaterial;
+        if (
+          mat.isMeshStandardMaterial &&
+          !mat.emissiveMap && !mat.normalMap && !mat.aoMap &&
+          !mat.alphaMap && !mat.bumpMap && !mat.displacementMap &&
+          !(mat.emissiveIntensity > 0 && mat.emissive.getHex() !== 0) &&
+          !mat.vertexColors
+        ) {
+          const key = [
+            mat.map?.uuid ?? '', mat.roughnessMap?.uuid ?? '',
+            mat.roughness, mat.metalness, mat.flatShading ? 1 : 0,
+            mat.transparent ? 1 : 0, mat.opacity, mat.side,
+            mesh.castShadow ? 1 : 0, mesh.receiveShadow ? 1 : 0,
+            mesh.renderOrder,
+          ].join('|');
+          const g = groups.get(key);
+          if (g) g.push(mesh);
+          else groups.set(key, [mesh]);
+        }
+      }
+      collect(child);
+    }
+  };
+  collect(root);
+  let removed = 0;
+  for (const meshes of groups.values()) {
+    if (meshes.length < 2) continue;
+    let vertTotal = 0;
+    let indexTotal = 0;
+    const parts: Array<{
+      geo: THREE.BufferGeometry; verts: number;
+      index: ArrayLike<number> | null; color: THREE.Color;
+    }> = [];
+    let ok = true;
+    for (const mesh of meshes) {
+      const rel = new THREE.Matrix4().multiplyMatrices(invRoot, mesh.matrixWorld);
+      const geo = mesh.geometry.clone().applyMatrix4(rel);
+      if (!geo.attributes.position) { ok = false; geo.dispose(); break; }
+      const verts = geo.attributes.position.count;
+      const index = geo.index ? geo.index.array : null;
+      parts.push({
+        geo, verts, index,
+        color: (mesh.material as THREE.MeshStandardMaterial).color,
+      });
+      vertTotal += verts;
+      indexTotal += index ? index.length : verts;
+    }
+    if (!ok) { for (const p of parts) p.geo.dispose(); continue; }
+    const position = new Float32Array(vertTotal * 3);
+    const normal = new Float32Array(vertTotal * 3);
+    const uv = new Float32Array(vertTotal * 2);
+    const color = new Float32Array(vertTotal * 3);
+    const indexArr = vertTotal > 65535
+      ? new Uint32Array(indexTotal) : new Uint16Array(indexTotal);
+    let vOff = 0; let iOff = 0;
+    for (const part of parts) {
+      position.set(part.geo.attributes.position.array as Float32Array, vOff * 3);
+      const nor = part.geo.attributes.normal;
+      if (nor) normal.set(nor.array as Float32Array, vOff * 3);
+      const uvAttr = part.geo.attributes.uv;
+      if (uvAttr) uv.set(uvAttr.array as Float32Array, vOff * 2);
+      for (let i = 0; i < part.verts; i++) {
+        color[(vOff + i) * 3] = part.color.r;
+        color[(vOff + i) * 3 + 1] = part.color.g;
+        color[(vOff + i) * 3 + 2] = part.color.b;
+      }
+      if (part.index) {
+        for (let i = 0; i < part.index.length; i++) {
+          indexArr[iOff + i] = part.index[i] + vOff;
+        }
+        iOff += part.index.length;
+      } else {
+        for (let i = 0; i < part.verts; i++) indexArr[iOff + i] = vOff + i;
+        iOff += part.verts;
+      }
+      vOff += part.verts;
+      part.geo.dispose();
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(position, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
+    geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    geo.setAttribute('color', new THREE.BufferAttribute(color, 3));
+    geo.setIndex(new THREE.BufferAttribute(indexArr, 1));
+    geo.computeBoundingSphere();
+    const src = meshes[0].material as THREE.MeshStandardMaterial;
+    const mat = new THREE.MeshStandardMaterial({
+      // map * vertexColour == map * old material colour, exactly.
+      map: src.map ?? undefined,
+      roughnessMap: src.roughnessMap ?? undefined,
+      vertexColors: true,
+      roughness: src.roughness,
+      metalness: src.metalness,
+      flatShading: src.flatShading,
+      transparent: src.transparent,
+      opacity: src.opacity,
+      side: src.side,
+    });
+    const merged = new THREE.Mesh(geo, mat);
+    merged.castShadow = meshes[0].castShadow;
+    merged.receiveShadow = meshes[0].receiveShadow;
+    merged.renderOrder = meshes[0].renderOrder;
+    merged.name = 'mergedVertexColored';
+    if (meshes[0].userData.agentId !== undefined) {
+      merged.userData.agentId = meshes[0].userData.agentId;
+    }
+    merged.matrixAutoUpdate = false;
+    merged.updateMatrix();
+    root.add(merged);
+    for (const mesh of meshes) mesh.parent?.remove(mesh);
+    removed += meshes.length - 1;
+  }
+  return removed;
+}

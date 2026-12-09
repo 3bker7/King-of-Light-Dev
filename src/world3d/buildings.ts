@@ -20,7 +20,7 @@ import {
   createWoodPlanksTexture,
 } from './textures';
 import { hash2D } from './worldMath';
-import { mergeStaticMeshes, freezeStaticMatrices } from './mergeStatic';
+import { mergeStaticMeshes, mergeVertexColoredDeep, freezeStaticMatrices } from './mergeStatic';
 export {
   type AnchorPoint,
   type AnchorWorldContext,
@@ -5310,6 +5310,13 @@ export function createBuildingVisual(
   const beaconMesh = bodyGroup.getObjectByName('signalLight');
   if (beaconMesh) mergeExclude.add(beaconMesh);
   mergeStaticMeshes(bodyGroup, { exclude: mergeExclude });
+  // Triple-agreement lag fix: flat-colour parts merge across colours
+  // (vertex colours, exact shading params) — fewer draws, same look.
+  // Night-glow materials mutate later, so they never merge.
+  mergeVertexColoredDeep(bodyGroup, {
+    exclude: mergeExclude,
+    excludeMaterials: new Set<THREE.Material>(nightGlowMaterials),
+  });
   freezeStaticMatrices(root, mergeExclude);
 
   return {

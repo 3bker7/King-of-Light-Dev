@@ -687,6 +687,7 @@ export class WorldEngine {
   private renderSuspended = false;
   private lastRenderAtMs = 0;
   private framePacing = new FramePacingRecorder();
+  private longTaskObserver: PerformanceObserver | null = null;
   private lastPacingPublishAt = 0;
   private elapsedTime = 0;
   private disposed = false;
@@ -3940,7 +3941,10 @@ export class WorldEngine {
     const renderEnd = performance.now();
     // Presented-frame truth: interval + sim/render split, published
     // at 2Hz. Quality/DPR unchanged (owner: quality is good).
-    this.framePacing.record(frameMs, renderStart - simStart, renderEnd - renderStart);
+    this.framePacing.record(
+      frameMs, renderStart - simStart, renderEnd - renderStart,
+      this.renderer.info.render.calls
+    );
     if (now - this.lastPacingPublishAt >= 500) {
       this.lastPacingPublishAt = now;
       window.dispatchEvent(new CustomEvent('noor:frame-pacing', {
@@ -3956,12 +3960,27 @@ export class WorldEngine {
   };
 
   private startLoop(): void {
+    // Long-task evidence for the triple-agreement lag gate: main-
+    // thread blocks >50ms, counted beside frame time. Guarded —
+    // unsupported browsers simply report zero.
+    try {
+      if (typeof PerformanceObserver !== 'undefined') {
+        this.longTaskObserver = new PerformanceObserver((list) => {
+          for (const e of list.getEntries()) {
+            this.framePacing.recordLongTask(e.duration);
+          }
+        });
+        this.longTaskObserver.observe({ entryTypes: ['longtask'] });
+      }
+    } catch { this.longTaskObserver = null; }
     this.lastFrameTime = performance.now();
     this.tick();
   }
 
   public dispose(): void {
     this.disposed = true;
+    this.longTaskObserver?.disconnect();
+    this.longTaskObserver = null;
     cancelAnimationFrame(this.frameId);
     clearTimeout(this.frameId);
     this.resizeObserver.disconnect();

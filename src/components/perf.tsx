@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Activity, ChevronDown, Gauge } from 'lucide-react';
-import { createFpsSampler } from '../game/fpsSampler';
 import {
   QUALITY_MODE_NAMES_AR,
   QUALITY_TIER_NAMES_AR,
@@ -29,31 +28,13 @@ import { qualityMenuViewportLeft } from './headerLayout';
  */
 
 export function useFpsSampler(active: boolean): number | null {
-  const [fps, setFps] = useState<number | null>(null);
-  const samplerRef = useRef<ReturnType<typeof createFpsSampler> | null>(null);
-
-  useEffect(() => {
-    if (!active) {
-      setFps(null);
-      return;
-    }
-    // One sampler, one number: the same createFpsSampler the quality
-    // governor runs on (500ms window there, 1000ms display window
-    // here), so the meter the player sees and the governor's input
-    // are the same cadence by construction.
-    const sampler = createFpsSampler({
-      windowMs: 1000,
-      onSample: (sample) => setFps(sample.fps),
-    });
-    samplerRef.current = sampler;
-    sampler.start();
-    return () => {
-      sampler.stop();
-      samplerRef.current = null;
-    };
-  }, [active]);
-
-  return fps;
+  // ONE FPS source (triple agreement, 2026-12-09): the engine's
+  // presented-frame pacing. The old separate rAF sampler counted
+  // callbacks even while the world render was throttled/suspended,
+  // so the chip hallucinated a high FPS over a heavy screen.
+  const pacing = useFramePacing();
+  if (!active) return null;
+  return pacing ? pacing.presentedFps : null;
 }
 
 export function useFramePacing(): import('../game/framePacing').FramePacingStats | null {
@@ -328,7 +309,7 @@ export function PerfOverlayChip({ fps: fpsProp, pacing: pacingProp }: {
       <span>{pacing ? `${pacing.presentedFps} FPS` : fps === null ? '… FPS' : `${fps} FPS`}</span>
       {pacing ? (
         <span className="opacity-90" dir="ltr">
-          {`avg ${pacing.avgMs} p50 ${pacing.p50Ms} p95 ${pacing.p95Ms} p99 ${pacing.p99Ms} worst ${pacing.worstMs}ms 1%low ${pacing.onePercentLowFps}fps · >16.7:${pacing.over167} >33.3:${pacing.over333} >50:${pacing.over50} · sim ${pacing.simAvgMs}/${pacing.simP95Ms} render ${pacing.renderAvgMs}/${pacing.renderP95Ms} wait ${pacing.restAvgMs}`}
+          {`avg ${pacing.avgMs} p50 ${pacing.p50Ms} p95 ${pacing.p95Ms} p99 ${pacing.p99Ms} worst ${pacing.worstMs}ms 1%low ${pacing.onePercentLowFps}fps · >16.7:${pacing.over167} >33.3:${pacing.over333} >50:${pacing.over50} · sim ${pacing.simAvgMs}/${pacing.simP95Ms} render ${pacing.renderAvgMs}/${pacing.renderP95Ms} wait ${pacing.restAvgMs} draws ${pacing.drawCalls} long ${pacing.longTaskCount}/${pacing.longTaskWorstMs}ms`}
         </span>
       ) : (
         <span className="opacity-70">{fpsBandLabel(fps)}</span>

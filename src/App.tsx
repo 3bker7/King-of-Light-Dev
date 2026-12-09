@@ -39,12 +39,10 @@ import { TopBar } from './components/TopBar';
 import { StockOverlay } from './components/StockOverlay';
 import { DevNewsPanel } from './components/DevNewsPanel';
 import { PerfOverlayChip } from './components/perf';
-import { createFpsSampler } from './game/fpsSampler';
 import { installUpdateGuard, setUpdateGuardBusy } from './game/updateGuard';
 import {
   createQualityGovernor,
   initialTierForDevice,
-  QUALITY_SAMPLE_WINDOW_MS,
   tierForMode,
   type QualityGovernor,
   type QualityMode,
@@ -568,15 +566,15 @@ export default function App() {
       onTierChange: (tier) => setQualityTier(tier),
     });
     qualityGovernorRef.current = governor;
-    const sampler = createFpsSampler({
-      windowMs: QUALITY_SAMPLE_WINDOW_MS,
-      onSample: (sample) => {
-        governor.feed(sample.fps, sample.atMs, sample.frameTimeP95Ms);
-      },
-    });
-    sampler.start();
+    // ONE FPS source: the engine's presented-frame pacing (the old
+    // separate rAF sampler hallucinated FPS while render throttled).
+    const onPacing = (e: Event) => {
+      const stats = (e as CustomEvent).detail;
+      if (stats) governor.feed(stats.presentedFps, performance.now(), stats.p95Ms);
+    };
+    window.addEventListener('noor:frame-pacing', onPacing);
     return () => {
-      sampler.stop();
+      window.removeEventListener('noor:frame-pacing', onPacing);
       qualityGovernorRef.current = null;
     };
     // Mount-once: the mode is read at creation; later mode changes
