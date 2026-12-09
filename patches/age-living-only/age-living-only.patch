@@ -1,0 +1,23 @@
+--- a/src/ai/noor-brain/economy/EconomyPolitics.ts	2026-12-09 17:53:00.838853499 +0200
++++ b/src/ai/noor-brain/economy/EconomyPolitics.ts	2026-12-09 17:53:00.844697982 +0200
+@@ -88,7 +88,9 @@
+   const age = s.k.w.age;
+   const hist = new Float64Array(121);
+   if (!age) return hist;
+-  for (let i = 0; i < age.length; i++) {
++  // only the first n slots are living people; slots beyond n keep the ages of the dead
++  const living = Math.min(age.length, s.k.w.n);
++  for (let i = 0; i < living; i++) {
+     const a = age[i];
+     if (!(a > 0)) continue;
+     hist[Math.min(120, Math.floor(a))] += 1;
+@@ -112,7 +114,8 @@
+   if (!age || !age.length) return 1;
+   const span = Math.max(0, s.k.year - eventYear);
+   let alive = 0, total = 0;
+-  for (let i = 0; i < age.length; i++) {
++  const living = Math.min(age.length, s.k.w.n);
++  for (let i = 0; i < living; i++) {
+     if (!(age[i] > 0)) continue;
+     total++;
+     if (age[i] >= span) alive++;
