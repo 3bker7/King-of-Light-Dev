@@ -1,0 +1,90 @@
+// Owner night defect 2026-12-09 20:44/20:50: after refresh the kingdom
+// was blue with foundation discs only — no readable buildings/terrain.
+// Decisive checks: (1) restored building bodies are attached, visible,
+// full-height geometry (not missing from save/hydration, not crushed by
+// the rise animation, merged bounds sane); (2) night palette/light
+// floors cannot camouflage lit buildings into saturated blue fog;
+// (3) weather dimming is absolute, never per-frame multiplicative decay.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const grad = { addColorStop() {} };
+const ctx: any = new Proxy(
+  {},
+  {
+    get: (_t, p) =>
+      p === 'createLinearGradient' || p === 'createRadialGradient'
+        ? () => grad
+        : p === 'measureText'
+          ? () => ({ width: 10 })
+          : () => {},
+    set: () => true,
+  }
+);
+(globalThis as any).document = {
+  createElement: () => ({ width: 0, height: 0, getContext: () => ctx, style: {} }),
+};
+
+const THREE = await import('three');
+const { createBuildingLibrary, createBuildingVisual } = await import(
+  '../src/world3d/buildings'
+);
+const { evaluateSkyState } = await import('../src/world3d/skyCycle');
+
+const tex = new THREE.CanvasTexture({ width: 4, height: 4 } as any);
+const lib = createBuildingLibrary(tex, tex);
+let checks = 0;
+for (const theme of ['palace', 'house', 'forest', 'signal_tower'] as const) {
+  const h = createBuildingVisual(lib, 'k', 1, 0, theme, false);
+  h.root.position.set(10, 0, 20);
+  h.root.updateMatrixWorld(true);
+  assert.equal(h.bodyGroup.parent, h.root, `${theme} body attached to root`);
+  assert.equal(h.bodyGroup.visible, true, `${theme} body visible`);
+  assert.deepEqual(h.bodyGroup.scale.toArray(), [1, 1, 1], `${theme} full height`);
+  assert.equal(h.riseAge, 1, `${theme} no pending rise crush`);
+  let maxY = 0;
+  let visibleMeshes = 0;
+  h.bodyGroup.traverse((o: any) => {
+    if (!o.isMesh || !o.visible) return;
+    visibleMeshes += 1;
+    o.geometry.computeBoundingBox();
+    const b = o.geometry.boundingBox;
+    assert.ok(Number.isFinite(b.min.y) && Number.isFinite(b.max.y), `${theme} finite bounds`);
+    maxY = Math.max(maxY, b.max.y + o.position.y);
+    if (o.name === 'mergedStatic' || o.name === 'mergedVertexColored') {
+      assert.ok(o.geometry.boundingSphere.radius > 0.5, `${theme} merged sphere sane`);
+      assert.ok(o.geometry.boundingSphere.radius < 20, `${theme} merged sphere not culled`);
+    }
+  });
+  assert.ok(visibleMeshes >= 3, `${theme} visible body meshes`);
+  assert.ok(maxY > 2, `${theme} body height readable (${maxY.toFixed(2)})`);
+  checks += 6;
+}
+
+const night = evaluateSkyState(2.5 * 3600);
+assert.ok(night.sunIntensity >= 1.3, 'moonlight floor readable');
+assert.ok(night.hemiIntensity >= 1.0, 'hemisphere floor readable');
+assert.ok(night.exposure >= 1.24, 'night exposure readable');
+assert.ok(night.envIntensity >= 0.82, 'night environment readable');
+const blueDominance = (hex: number) => (hex & 0xff) - ((hex >> 16) & 0xff);
+assert.ok(blueDominance(night.fogColorHex) <= 40, 'night fog not saturated blue');
+assert.ok(blueDominance(night.skyColorHex) <= 45, 'night sky not saturated blue');
+assert.ok(blueDominance(night.sunColorHex) <= 75, 'moonlight not saturated blue');
+assert.ok(blueDominance(night.hemiSkyHex) <= 65, 'hemisphere sky not saturated blue');
+checks += 8;
+
+const engine = readFileSync(
+  new URL('../src/world3d/WorldEngine.ts', import.meta.url),
+  'utf8'
+);
+assert.ok(!engine.includes('bodyGroup.scale.set(1, 0.01, 1)'), 'no rise crush on restore');
+assert.ok(engine.includes('handle.bodyGroup.scale.set(1, 1, 1)'), 'restored full height');
+assert.ok(
+  engine.includes('this.sunLight.intensity = this.baseSunIntensity * dim'),
+  'weather dim absolute'
+);
+assert.ok(!engine.includes('this.sunLight.intensity *= dim'), 'no multiplicative decay');
+assert.ok(!engine.includes('this.hemiLight.intensity *= '), 'no hemi decay');
+checks += 5;
+
+console.log(`night-building-visibility ${checks}/${checks}`);

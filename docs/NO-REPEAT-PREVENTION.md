@@ -617,3 +617,4 @@ action small enough that it never slows delivery.
 - Rule: no temporal proof, no GPU evidence — ever.
 
 - Night visibility (owner 2026-12-09 20:44): unlit foundation decals must be tinted by darkness and night sky/fog/light floors stay readable; building-design test guards both so buildings never vanish into glowing empty circles.
+- Night building disappearance (owner 2026-12-09 20:50, after the 20:44 fix): restored buildings must stand full-height immediately (never bodyGroup.scale.y=0.01 waiting on rise animation), weather cloud dimming is absolute from sky-cycle base intensities (never per-frame multiplication, which decays lights between throttled sky applications), and night fog/sky/moonlight blue dominance is capped so lit buildings/terrain cannot camouflage into blue. Guard: tests/night-building-visibility-test.ts (attached visible full-height bodies, merged bounds, palette/light floors, no crush/decay in engine).

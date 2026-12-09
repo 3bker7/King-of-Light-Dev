@@ -531,6 +531,13 @@ export class WorldEngine {
   private gameDay = 0;
   private readonly baseFogNear = 178;
   private readonly baseFogFar = 330;
+  // Sky-cycle base intensities: weather dimming is ABSOLUTE from these,
+  // never multiplicative per frame (owner night defect 2026-12-09 20:50:
+  // with the sky cycle throttled at low quality, per-frame multiplication
+  // decayed moonlight/hemisphere toward zero between sky applications,
+  // leaving blue fog, foundation discs and no readable buildings).
+  private baseSunIntensity = 1.35;
+  private baseHemiIntensity = 1.05;
   private currentLampGlow = 0;
 
   private readonly sandTexture: THREE.CanvasTexture;
@@ -1158,6 +1165,7 @@ export class WorldEngine {
     this.currentLampGlow = sky.lampGlow;
 
     this.sunLight.color.setHex(sky.sunColorHex);
+    this.baseSunIntensity = sky.sunIntensity;
     this.sunLight.intensity = sky.sunIntensity;
     this.sunLight.position.set(
       this.sunTargetX + sky.sunOffset.x,
@@ -1167,6 +1175,7 @@ export class WorldEngine {
 
     this.hemiLight.color.setHex(sky.hemiSkyHex);
     this.hemiLight.groundColor.setHex(sky.hemiGroundHex);
+    this.baseHemiIntensity = sky.hemiIntensity;
     this.hemiLight.intensity = sky.hemiIntensity;
     // Owner night defect 2026-12-09 20:44: foundation decals use an
     // unlit basic material, so at night they stayed bright while lit
@@ -1244,8 +1253,8 @@ export class WorldEngine {
     const state = evaluateWeather(this.gameDay, this.renderedClockSeconds);
     this.weatherFx.update(this.elapsedTime, state);
     const dim = 1 - 0.32 * state.cloudCover;
-    this.sunLight.intensity *= dim;
-    this.hemiLight.intensity *= 1 - 0.15 * state.cloudCover;
+    this.sunLight.intensity = this.baseSunIntensity * dim;
+    this.hemiLight.intensity = this.baseHemiIntensity * (1 - 0.15 * state.cloudCover);
     if (this.scene.fog instanceof THREE.Fog) {
       const k = state.stormIntensity;
       this.scene.fog.near = this.baseFogNear + (55 - this.baseFogNear) * k;
@@ -2775,7 +2784,13 @@ export class WorldEngine {
         const groundY = getTerrainHeightAt(pos.x, pos.z, this.seaCoords);
 
         if (!handle) {
-          const animateRise = this.initialSyncDone;
+          // Owner night defect 2026-12-09 20:50: a building restored
+          // after refresh / cloud hydration must NEVER start crushed
+          // (bodyGroup.scale.y = 0.01) waiting on the rise animation —
+          // if that animation stalls, only foundation discs remain.
+          // Restored buildings stand at full height immediately; the
+          // rise bounce is not worth a vanished kingdom.
+          const animateRise = false;
           handle = createBuildingVisual(
             this.buildingLib,
             key,
@@ -2789,10 +2804,7 @@ export class WorldEngine {
               : undefined
           );
           handle.root.position.set(pos.x, groundY, pos.z);
-          if (animateRise) {
-            handle.bodyGroup.scale.set(1, 0.01, 1);
-            this.spawnDustPuff(pos.x, groundY + 0.3, pos.z, def.footprint === 'full' ? 1.35 : 0.9);
-          }
+          handle.bodyGroup.scale.set(1, 1, 1);
           this.buildingsGroup.add(handle.root);
           this.buildingsMap.set(key, handle);
         } else {
