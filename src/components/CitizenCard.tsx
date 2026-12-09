@@ -19,6 +19,7 @@ import {
 } from '../game/wardrobe';
 import { formatCitizenCardHealth } from '../game/health';
 import { formatConversationBook } from '../game/conversations';
+import { latestDecisionEvidence } from '../game/decisionEvidence';
 import { formatRelationshipCircle } from '../game/personality';
 import { formatCitizenCardSkills } from '../game/skills';
 import { getInheritanceReceivedBy } from '../game/inheritance';
@@ -297,6 +298,13 @@ export function CitizenCard({
 
   // V5 Prompt 10 (E6, B12): the why-line — generated from the actual
   // drive weights (decisions.ts), the same numbers the harness audits.
+  // Close-readiness (2026-12-09): one visible monthly AI decision
+  // with its recorded evidence (decisionLog read side; null hides).
+  const decisionView =
+    registryCitizen && state
+      ? latestDecisionEvidence(state.decisionLog, registryCitizen.id)
+      : null;
+
   const driveCard = CHAIN_INTRO_CARDS.find((c) => c.id === 'citizen_drive');
   const driveView =
     registryCitizen && state
@@ -1072,6 +1080,24 @@ export function CitizenCard({
                     </span>
                   </button>
                 ))}
+              </div>
+            </div>
+          )}
+
+          {/* Close-readiness: latest monthly decision + evidence */}
+          {decisionView && (
+            <div className="pt-1.5 border-t border-[#EFE3C5] font-bold text-[#4F3F2B] space-y-1">
+              <div className="flex items-center gap-1.5 text-[#6F5C43]">
+                <Lightbulb className="w-3.5 h-3.5 text-[#8A6D1F] shrink-0" />
+                <span>قراره الشهري — لماذا؟</span>
+                <span className="mr-auto text-[11px]">شهر {decisionView.month}</span>
+              </div>
+              <div className="text-[11px] leading-snug text-[#6F5C43] space-y-0.5">
+                <div className="font-extrabold text-[#2B2118]">{decisionView.actionAr}</div>
+                {decisionView.factorsAr.length > 0 && (
+                  <div>الأدلة: {decisionView.factorsAr.join(' · ')}</div>
+                )}
+                <div>{decisionView.outcomeAr}</div>
               </div>
             </div>
           )}

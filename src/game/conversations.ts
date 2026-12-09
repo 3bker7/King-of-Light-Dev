@@ -13,6 +13,7 @@ import {
   traitFrictionDistance,
   traitStepIndexOf,
 } from './personality';
+import { checkGrammar } from './grammarGate';
 import { hashSeedString } from './rng';
 import { skillLevelFor } from './skills';
 import { STRINGS } from './strings';
@@ -380,6 +381,11 @@ export function generateMonthlyConversations(
       { speakerId: listener.id, textAr: replyAr },
       { speakerId: holder.id, textAr: closerAr },
     ];
+    // Grammar gate BEFORE the record exists (close-readiness
+    // 2026-12-09): the seed path previously bypassed NB-043 entirely
+    // (only the model path was gated). A failing line means no
+    // record, no affinity move, nothing to display later.
+    if (lines.some((line) => !checkGrammar(line.textAr).pass)) continue;
     const placeThemeId: ThemeId | null =
       a.jobCubeId !== null && a.jobCubeId === b.jobCubeId
         ? a.jobThemeId
@@ -554,7 +560,7 @@ export interface ConversationBookEntry {
   // never rewritten.
   topic: ConversationTopicKind;
   resolved: boolean;
-  lines: Array<{ speakerName: string; textAr: string }>;
+  lines: Array<{ speakerName: string; textAr: string; grammarRules?: string[] }>;
   affinityDelta: number;
 }
 
@@ -609,10 +615,18 @@ export function formatConversationBook(
         ? record.participantIds[1]
         : record.participantIds[0];
     const other = byId.get(otherId);
-    const recordLines = record.lines.map((line) => ({
-      speakerName: byId.get(line.speakerId)?.name ?? 'مواطن',
-      textAr: line.textAr,
-    }));
+    // Grammar gate BEFORE display (close-readiness 2026-12-09):
+    // saved/legacy lines never reach the player as-is when they fail
+    // NB-043; the placeholder is honest and the rule ids stay in the
+    // view model for audit. Stored log is never rewritten.
+    const recordLines = record.lines.map((line) => {
+      const verdict = checkGrammar(line.textAr);
+      return {
+        speakerName: byId.get(line.speakerId)?.name ?? 'مواطن',
+        textAr: verdict.pass ? line.textAr : 'حديث لم يجتز فحص اللغة',
+        ...(verdict.pass ? {} : { grammarRules: verdict.rules }),
+      };
+    });
     entries.push({
       id: record.id,
       month: record.month,

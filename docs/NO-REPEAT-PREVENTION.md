@@ -253,6 +253,41 @@ action small enough that it never slows delivery.
   do not close Redmi 13 FPS/quality/collision; owner phone proof
   (40 FPS baseline, DPR 1.2 fragment cost) remains required.
 
+## Incident: close-readiness remainder of the 2026-12-07 audit (2026-12-09)
+
+- Problems: Firestore rules existed only as a copy-paste block in
+  `FIRESTORE_RULES.md` (no `firebase.json` / `firestore.rules` /
+  `.firebaserc`, so nothing was deployable or emulator-testable from
+  the repo); the monthly decision log was written but shown nowhere;
+  the NB-043 grammar gate covered only the model conversation path,
+  while seed-path generation and the conversation-book display
+  shipped lines ungated; movement/FPS evidence had no fixed
+  waypoint method, so frame-rate effects were argued, not measured.
+- Fix: `firestore.rules` extracted byte-identical from the reviewed
+  block + `firebase.json` (auth/firestore emulators) +
+  `firestore.indexes.json` + `.firebaserc` (project matches
+  `firebaseConfig.ts`); grammar checks extracted verbatim to
+  `src/game/grammarGate.ts` (modelWiring re-exports, one source) and
+  applied before seed-path recording and before book display
+  (failing saved lines show an honest placeholder, rule ids kept in
+  the view model, stored log untouched); `src/game/decisionEvidence.ts`
+  + CitizenCard section show one latest monthly decision with its
+  recorded factors/outcome (null hides, nothing invented).
+- Preventive action (automated): `tests/close-readiness-test.ts`
+  (28 checks) fails on rules/MD drift, project mismatch, allow-if-true,
+  missing catch-all deny, ungated display/generation, invisible or
+  fabricated decision evidence, and waypoint arrival/length changing
+  with frame rate (60/30/15 FPS) or FPS-sampler p95 drift. Run it
+  before pushing any Firebase, dialogue, decision-log, or movement
+  change. Emulator compile still requires firebase-tools + Java
+  (absent here — reported, not faked); desktop waypoint numbers are
+  not phone FPS proof. No live deploy, no PRO change.
+- Gemini measurement tool: no Gemini artifact was present in the
+  workspace to merge; the waypoint + fpsSampler method above was
+  built and verified locally instead of taking external code as-is.
+  Any future Gemini tool must pass this gate plus lint/build before
+  adoption.
+
 ## Template for the next problem
 
 1. Name the problem and its proven cause.

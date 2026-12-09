@@ -1,0 +1,69 @@
+// Close-readiness (2026-12-09): ONE visible monthly AI decision.
+//
+// The decision log (priors.appendDecisionLog, the single write point)
+// has recorded real monthly citizen decisions for a long time —
+// mood->opinion pulls, leisure visits/skips — but no surface ever
+// showed one, so the "AI decides" claim was invisible to the player
+// and unauditable in play. This module is the read side only: it
+// picks a citizen's LATEST recorded decision and renders it with its
+// recorded evidence (factors + outcome + month). It invents nothing:
+// unknown actions/factors fall back to their raw recorded key, and a
+// citizen with no record yields null (the card hides the section).
+
+import type { DecisionRecord } from './types';
+
+export interface DecisionEvidenceView {
+  month: number;
+  action: string;
+  actionAr: string;
+  /** Recorded evidence, Arabic-labelled, in recorded order. */
+  factorsAr: string[];
+  outcomeAr: string;
+}
+
+const ACTION_AR: Record<string, string> = {
+  mood_opinion: 'حرّك رأيه في الملك بحسب مزاجه',
+  leisure_visit: 'زار مكان ترفيه',
+  leisure_skipped_mourning: 'ترك الترفيه هذا الشهر لحداده',
+  leisure_guaranteed_celebration: 'خرج للترفيه احتفالًا',
+};
+
+const FACTOR_AR: Record<string, string> = {
+  mood: 'المزاج',
+};
+
+function factorAr(factor: { key: string; weight: number }): string {
+  const label = FACTOR_AR[factor.key] ?? factor.key;
+  const sign = factor.weight > 0 ? '+' : '';
+  return `${label}: ${sign}${factor.weight}`;
+}
+
+function outcomeAr(record: DecisionRecord): string {
+  if (record.action === 'mood_opinion') {
+    const sign = record.outcome > 0 ? '+' : '';
+    return `تغيّر رأيه في الملك ${sign}${record.outcome}`;
+  }
+  if (record.outcome === 1) return 'تمّ القرار';
+  if (record.outcome === 0) return 'لم يتمّ القرار';
+  return `النتيجة المسجلة: ${record.outcome}`;
+}
+
+/** Latest recorded decision for one citizen, or null when none. */
+export function latestDecisionEvidence(
+  decisionLog: readonly DecisionRecord[] | undefined,
+  citizenId: number
+): DecisionEvidenceView | null {
+  if (!decisionLog || decisionLog.length === 0) return null;
+  for (let i = decisionLog.length - 1; i >= 0; i--) {
+    const record = decisionLog[i];
+    if (record.citizenId !== citizenId) continue;
+    return {
+      month: record.month,
+      action: record.action,
+      actionAr: ACTION_AR[record.action] ?? record.action,
+      factorsAr: record.factors.map(factorAr),
+      outcomeAr: outcomeAr(record),
+    };
+  }
+  return null;
+}
