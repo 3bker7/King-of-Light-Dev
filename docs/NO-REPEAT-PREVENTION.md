@@ -645,3 +645,17 @@ unmerged). Vertex-colour deep merge and matrix freezing stay
 banned in building bodies. Measured after: total draws 558,
 casters 506 (perf68). Guarded by
 tests/night-building-visibility-test.ts + tests/perf68-test.ts.
+
+## FPS 3 artificial caps (2026-12-09)
+Simulation FPS stayed 3 even over empty desert after draw-call
+reduction. Two artificial caps could produce it: the software-GL
+path added a fixed 80/90ms setTimeout after GPU fence completion,
+and a failed WebGL probe (no context / exception) classified a
+real GPU as software, disabling shadows/antialias, pinning DPR 1
+and forcing that delay. Rules: software classification requires a
+positively identified software renderer name only
+(src/world3d/softwareGl.ts); after fence completion the next
+frame schedules on rAF immediately with no artificial delay;
+frame-pacing stats and the perf overlay always publish
+renderSuspended + isSoftwareGl so a throttled/software rate is
+never mistaken for CPU. Guard: tests/perf-fps3-throttle-test.ts.

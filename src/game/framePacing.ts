@@ -77,6 +77,10 @@ export interface FramePacingStats {
   /** Long tasks (>50ms main-thread blocks) seen by the observer. */
   longTaskCount: number;
   longTaskWorstMs: number;
+  /** Heavy-window heartbeat throttle active (250ms render cap). */
+  renderSuspended: boolean;
+  /** Positively identified software WebGL renderer. */
+  isSoftwareGl: boolean;
 }
 
 /**
@@ -187,6 +191,15 @@ export class FramePacingRecorder {
   private transitionFirstRenderMs = 0;
   private longTaskCount = 0;
   private longTaskWorstMs = 0;
+  private renderSuspended = false;
+  private isSoftwareGl = false;
+
+  /** Engine runtime flags, published with every stats snapshot so
+   *  a throttled/software frame rate is never mistaken for CPU. */
+  setRuntimeState(renderSuspended: boolean, isSoftwareGl: boolean): void {
+    this.renderSuspended = renderSuspended === true;
+    this.isSoftwareGl = isSoftwareGl === true;
+  }
 
   /** Regroup from zero (after a quality transition): the 120-sample
    *  gate must be earned again on post-transition evidence. */
@@ -373,6 +386,8 @@ export class FramePacingRecorder {
       qualityTransitionFirstRenderMs: r2(this.transitionFirstRenderMs),
       longTaskCount: this.longTaskCount,
       longTaskWorstMs: r2(this.longTaskWorstMs),
+      renderSuspended: this.renderSuspended,
+      isSoftwareGl: this.isSoftwareGl,
     };
   }
 }
@@ -397,5 +412,6 @@ export function framePacingDisplayEqual(
     a.over333 === b.over333 && a.over50 === b.over50 &&
     a.simAvgMs === b.simAvgMs && a.renderAvgMs === b.renderAvgMs &&
     a.bottleneck === b.bottleneck &&
-    a.drawCalls === b.drawCalls && a.longTaskCount === b.longTaskCount;
+    a.drawCalls === b.drawCalls && a.longTaskCount === b.longTaskCount &&
+    a.renderSuspended === b.renderSuspended && a.isSoftwareGl === b.isSoftwareGl;
 }

@@ -1,0 +1,50 @@
+// FPS 3 fix (2026-12-09): FPS stayed 3 even over empty desert.
+// Two artificial caps could produce it: (1) software-GL path added
+// a fixed 80/90ms setTimeout AFTER GPU completion, (2) a failed
+// WebGL probe classified a real GPU as software (shadows off,
+// DPR 1, artificial delay). Guards: positive-evidence-only
+// classification, no post-completion delay, runtime flags visible.
+import { readFileSync } from 'node:fs';
+import { FramePacingRecorder, framePacingDisplayEqual } from '../src/game/framePacing';
+import { isSoftwareRendererName } from '../src/world3d/softwareGl';
+
+let pass = 0, fail = 0;
+const check = (n: string, ok: boolean, d = '') => {
+  if (ok) { pass++; console.log(`PASS  ${n}`); }
+  else { fail++; console.log(`FAIL  ${n} ${d}`); }
+};
+
+// Positive evidence only.
+check('SwiftShader is software', isSoftwareRendererName('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device))'));
+check('llvmpipe is software', isSoftwareRendererName('llvmpipe (LLVM 17)'));
+check('real GPU is not software', !isSoftwareRendererName('ANGLE (ARM, Mali-G57 MC2)'));
+check('missing name is not software', !isSoftwareRendererName(''));
+check('null name is not software', !isSoftwareRendererName(null));
+check('undefined name is not software', !isSoftwareRendererName(undefined));
+
+const engine = readFileSync('src/world3d/WorldEngine.ts', 'utf8');
+check('probe failure returns false (no context)', engine.includes('if (!gl) return false;'));
+check('probe exception returns false', /catch \{\s*return false;\s*\}/.test(engine));
+check('no artificial 80ms post-draw delay', !engine.includes('setTimeout(cb, 80)'));
+check('no artificial 90ms post-draw delay', !engine.includes('setTimeout(cb, 90)'));
+check('software path reschedules on rAF', engine.includes('this.frameId = requestAnimationFrame(cb);'));
+check('engine publishes runtime flags', engine.includes('framePacing.setRuntimeState(this.renderSuspended, this.isSoftwareGl)'));
+
+const perf = readFileSync('src/components/perf.tsx', 'utf8');
+check('overlay shows suspended flag', perf.includes('suspended ${pacing.renderSuspended}'));
+check('overlay shows softwareGl flag', perf.includes('softwareGl ${pacing.isSoftwareGl}'));
+
+const r = new FramePacingRecorder();
+r.record(333, 2, 1, 558);
+let s = r.stats();
+check('flags default false', s.renderSuspended === false && s.isSoftwareGl === false);
+r.setRuntimeState(true, true);
+s = r.stats();
+check('flags published true', s.renderSuspended === true && s.isSoftwareGl === true);
+check('display equality sees flag change', !framePacingDisplayEqual(s, { ...s, renderSuspended: false }));
+r.setRuntimeState(false, false);
+s = r.stats();
+check('flags clear', s.renderSuspended === false && s.isSoftwareGl === false);
+
+console.log(`\nperf-fps3-throttle: ${pass}/${pass + fail}`);
+if (fail) process.exit(1);

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { visualRandom } from './visualRng';
 import { shouldRenderFrame } from './renderThrottle';
+import { isSoftwareRendererName } from './softwareGl';
 import { mergeGroundDecals } from './mergeStatic';
 import { FramePacingRecorder, planSimulationSteps } from '../game/framePacing';
 import { SecondaryWorkScheduler } from '../game/secondaryWork';
@@ -274,14 +275,16 @@ function detectSoftwareWebGL(): boolean {
   try {
     const probe = document.createElement('canvas');
     const gl = probe.getContext('webgl2') || probe.getContext('webgl');
-    if (!gl) return true;
+    // Probe failure is NOT software evidence (FPS 3 fix): only a
+    // positively identified software renderer name classifies.
+    if (!gl) return false;
     const ext = gl.getExtension('WEBGL_debug_renderer_info');
     const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
     const gpu = String(gl.getParameter(param) ?? '');
     gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+    return isSoftwareRendererName(gpu);
   } catch {
-    return true;
+    return false;
   }
 }
 
@@ -748,6 +751,7 @@ export class WorldEngine {
     this.onCubeClick = onCubeClick;
     this.onCitizenClick = onCitizenClick;
     this.isSoftwareGl = detectSoftwareWebGL();
+    this.framePacing.setRuntimeState(this.renderSuspended, this.isSoftwareGl);
 
     this.renderer = new THREE.WebGLRenderer({
       antialias: !this.isSoftwareGl,
@@ -3965,6 +3969,10 @@ export class WorldEngine {
   }
 
   private afterSoftwareDraw(cb: () => void): void {
+    // FPS 3 fix: wait only for real GPU completion (fence), then
+    // schedule the next frame on rAF immediately. The old fixed
+    // 80/90ms setTimeout after completion was an artificial delay
+    // stacked on top of rasterization, capping FPS by design.
     const gl = this.renderer.getContext() as WebGL2RenderingContext;
     if (gl && typeof gl.fenceSync === 'function') {
       const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
@@ -3976,15 +3984,15 @@ export class WorldEngine {
         }
         const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
         if (state === gl.UNSIGNALED) {
-          this.frameId = window.setTimeout(poll, 5);
+          this.frameId = requestAnimationFrame(poll);
         } else {
           if (sync) gl.deleteSync(sync);
-          this.frameId = window.setTimeout(cb, 80);
+          this.frameId = requestAnimationFrame(cb);
         }
       };
-      this.frameId = window.setTimeout(poll, 5);
+      this.frameId = requestAnimationFrame(poll);
     } else {
-      this.frameId = window.setTimeout(cb, 90);
+      this.frameId = requestAnimationFrame(cb);
     }
   }
 
@@ -3994,6 +4002,7 @@ export class WorldEngine {
   public setRenderSuspended(suspended: boolean): void {
     if (this.renderSuspended === suspended) return;
     this.renderSuspended = suspended;
+    this.framePacing.setRuntimeState(this.renderSuspended, this.isSoftwareGl);
     if (!suspended) { this.lastTickNowMs = performance.now(); this.lastFrameStampMs = 0; }
   }
 
