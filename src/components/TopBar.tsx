@@ -484,7 +484,7 @@ export function TopBar({
               ? 'إخفاء القائمة'
               : `القائمة — الوقت ${clockText}، ${TIME_SPEED_NAME_AR[timeSpeed]}${sideMenuBadge > 0 ? `، بانتظارك ${sideMenuBadge}` : ''}`
           }
-          className="lg:hidden flex items-center gap-1.5 min-h-11 px-3 rounded-full bg-[#14524A]/95 hover:bg-[#0E3A34] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap shadow-xl"
+          className="lg:hidden flex items-center gap-1 min-h-10 px-2.5 rounded-full bg-[#14524A]/95 hover:bg-[#0E3A34] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap shadow-xl"
         >
           <Menu className="w-4 h-4 text-[#F2CA6B]" aria-hidden="true" />
           {sideMenuOpen ? (
@@ -514,7 +514,7 @@ export function TopBar({
             aria-hidden="true"
           />
         </button>
-      <div className={`flex items-center gap-1.5 sm:gap-2 shrink-0 max-lg:flex-col max-lg:items-stretch max-lg:gap-1.5 max-lg:bg-[#14524A]/95 max-lg:border max-lg:border-[#0D3C36] max-lg:rounded-2xl max-lg:px-1.5 max-lg:py-2 max-lg:shadow-xl max-lg:w-[min(240px,calc(100vw-1rem))] max-lg:max-h-[calc(100dvh-186px)] max-sm:portrait:max-h-[calc(100dvh-228px)] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:max-h-[calc(100dvh-200px)] max-lg:overflow-y-auto ${sideMenuOpen ? '' : 'max-lg:hidden'}`}>
+      <div className={`flex items-center gap-1.5 sm:gap-2 shrink-0 max-lg:flex-col max-lg:items-stretch max-lg:gap-1.5 max-lg:bg-[#14524A]/95 max-lg:border max-lg:border-[#0D3C36] max-lg:rounded-2xl max-lg:px-1.5 max-lg:py-2 max-lg:shadow-xl max-lg:w-[min(200px,72vw)] max-lg:max-h-[62dvh] max-sm:portrait:max-h-[62dvh] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:max-h-[calc(100dvh-200px)] max-lg:overflow-y-auto ${sideMenuOpen ? '' : 'max-lg:hidden'}`}>
         {/* Day Counter + Living Clock Readout (single source of truth: state.clock) */}
         <div className="relative shrink-0">
           <button

@@ -1234,12 +1234,25 @@ export class WorldEngine {
       for (const sp of this.seaSparkles) sp.sprite.visible = true;
     }
 
+    this.applyCitizenShadowTier();
     this.setWeatherEnabled(s.weather);
 
     if (s.viewportScale !== this.qualityViewportScale) {
       this.qualityViewportScale = s.viewportScale;
       this.updateSize();
     }
+  }
+
+  private applyCitizenShadowTier(): void {
+    const enabled = this.qualityTier === 0 && !this.isSoftwareGl;
+    this.peopleAgents.group.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      if (mesh.userData.baseCastShadow === undefined) {
+        mesh.userData.baseCastShadow = mesh.castShadow;
+      }
+      mesh.castShadow = enabled && mesh.userData.baseCastShadow === true;
+    });
   }
 
   /** Current effective quality tier (for the Settings readout). */
@@ -1450,6 +1463,7 @@ export class WorldEngine {
       payload.gameDay,
       payload.estates
     );
+    this.applyCitizenShadowTier();
     // Citizen-life round 2: hand the AI decision layer its live
     // input (the drive computation's state slice) — real GameState
     // fields only, assembled here where the payload is whole.
@@ -3285,7 +3299,7 @@ export class WorldEngine {
     // accumulated dt, preserving speed and visibility while cutting
     // CPU work; camera/rendering still run every frame.
     this.peopleUpdateAccumulator += dt;
-    const peopleUpdateEvery = this.qualityTier >= 3 ? 3 : this.qualityTier >= 2 ? 2 : 1;
+    const peopleUpdateEvery = this.qualityTier >= 3 ? 4 : this.qualityTier >= 2 ? 3 : this.qualityTier >= 1 ? 2 : 1;
     if (this.qualityFrameCount % peopleUpdateEvery === 0) {
       this.peopleAgents.update(this.peopleUpdateAccumulator);
       this.peopleUpdateAccumulator = 0;

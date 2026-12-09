@@ -18,8 +18,8 @@
 //  - peopleAgents.sync avg <= 4ms desktop (runs ~1/s in app)
 //  - scene updateMatrixWorld avg <= 1.5ms desktop
 //  - sim TICK avg <= 8ms desktop (1/s at 1x; hitch source, not per-frame)
-//  - quality tiers: shadow 2048/1024/0/0, manual low = tier2 (no shadow,
-//    DPR 1), auto floor tier3 viewport 0.75 — lowest must keep citizens/
+//  - quality tiers: shadow 2048/512/0/0, manual low = tier2 (no shadow,
+//    DPR 1), auto floor tier3 viewport 0.7 — lowest must keep citizens/
 //    buildings visible (no tier hides bodies or buildings: source check)
 //  - dull check: fog near must clear the camera distance (155) so the
 //    kingdom centre is not pre-washed toward fog colour at any tier.
@@ -322,11 +322,11 @@ check('sim TICK avg <= 8ms desktop', avg(tickMs) <= 8, `got ${avg(tickMs).toFixe
 }
 
 // ---- quality tiers / dull ----
-check('shadow sizes 2048/1024/0/0',
-  [0,1,2,3].map((t) => qualityTierSettings(t as any).shadowMapSize).join('/') === '2048/1024/0/0');
+check('shadow sizes 2048/512/0/0',
+  [0,1,2,3].map((t) => qualityTierSettings(t as any).shadowMapSize).join('/') === '2048/512/0/0');
 check('manual low = tier2, DPR 1 on phone',
   tierForMode('low') === 2 && pixelRatioForTier(2, 2.75, true) === 1);
-check('auto floor tier3 viewport 0.75', qualityTierSettings(3).viewportScale === 0.75);
+check('auto floor tier3 viewport 0.7', qualityTierSettings(3).viewportScale === 0.7);
 const engineSrc = readFileSync(new URL('../src/world3d/WorldEngine.ts', import.meta.url), 'utf8');
 const fogM = engineSrc.match(/new THREE\.Fog\(HORIZON_COLOR,\s*(\d+),\s*(\d+)\)/);
 const camM = engineSrc.match(/CAM_DISTANCE = (\d+)/);

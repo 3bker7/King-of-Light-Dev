@@ -45,15 +45,18 @@ export const QUALITY_TIER_COUNT = 4;
 /** Step down when the FPS EMA stays below this for QUALITY_DOWN_DWELL_MS. */
 export const QUALITY_DOWN_THRESHOLD = 26;
 /** Step up only when the FPS EMA stays above this for QUALITY_UP_DWELL_MS. */
-export const QUALITY_UP_THRESHOLD = 48;
+export const QUALITY_UP_THRESHOLD = 52;
 /** Down dwell: fast relief for a struggling device. */
-export const QUALITY_DOWN_DWELL_MS = 3000;
+export const QUALITY_DOWN_DWELL_MS = 1500;
+/** Emergency shed: sustained FPS at/below this jumps straight to the floor. */
+export const QUALITY_EMERGENCY_FPS = 20;
+export const QUALITY_EMERGENCY_DWELL_MS = 1000;
 /** Up dwell: slow climb, so the governor never oscillates. */
-export const QUALITY_UP_DWELL_MS = 10000;
+export const QUALITY_UP_DWELL_MS = 12000;
 /** Governor sampling window (ms) — matches the sampler's window. */
 export const QUALITY_SAMPLE_WINDOW_MS = 500;
 /** EMA smoothing per 500ms sample (time constant ~2s). */
-export const QUALITY_EMA_ALPHA = 0.25;
+export const QUALITY_EMA_ALPHA = 0.45;
 
 export const QUALITY_TIER_NAMES_AR: Record<QualityTier, string> = {
   0: 'عالي',
@@ -107,7 +110,7 @@ const TIER_TABLE: Record<QualityTier, QualityTierSettings> = {
   },
   1: {
     tier: 1,
-    shadowMapSize: 1024,
+    shadowMapSize: 512,
     godRays: false,
     clothWaves: false,
     weather: false,
@@ -125,7 +128,7 @@ const TIER_TABLE: Record<QualityTier, QualityTierSettings> = {
     particles: false,
     skyThrottleFrames: 4,
     pennantSway: false,
-    viewportScale: 1,
+    viewportScale: 0.9,
   },
   3: {
     tier: 3,
@@ -136,7 +139,7 @@ const TIER_TABLE: Record<QualityTier, QualityTierSettings> = {
     particles: false,
     skyThrottleFrames: 4,
     pennantSway: false,
-    viewportScale: 0.75,
+    viewportScale: 0.7,
   },
 };
 
@@ -159,7 +162,8 @@ export function pixelRatioForTier(
       ? Math.max(1, devicePixelRatio)
       : 1;
   if (tier >= 2) return 1;
-  return coarsePointer ? Math.min(dpr, 1.5) : Math.min(dpr, 2);
+  if (coarsePointer) return Math.min(dpr, tier === 1 ? 1.25 : 1.5);
+  return Math.min(dpr, 2);
 }
 
 /** Manual mode -> pinned tier. 'auto' has no pinned tier (null). */
@@ -192,11 +196,10 @@ export interface DeviceCapabilityHints {
  */
 export function initialTierForDevice(hints: DeviceCapabilityHints = {}): QualityTier {
   if (!hints.coarsePointer) return 0;
-  const cores = hints.hardwareConcurrency;
-  const memory = hints.deviceMemoryGb;
-  if ((typeof cores === 'number' && cores > 0 && cores <= 4) ||
-      (typeof memory === 'number' && memory > 0 && memory <= 3)) return 2;
-  return 1;
+  // Owner Redmi 13 proof: medium auto still ran at 16 FPS. Every touch
+  // phone starts low (DPR 1, no shadow map) and earns quality back only
+  // after sustained headroom; capability hints no longer guess upward.
+  return 2;
 }
 
 export interface QualityGovernorOptions {
@@ -257,11 +260,19 @@ export function createQualityGovernor(
           belowSince = t;
         } else if (
           ema < QUALITY_DOWN_THRESHOLD &&
-          t - belowSince >= QUALITY_DOWN_DWELL_MS
+          t - belowSince >= (fps <= QUALITY_EMERGENCY_FPS ? QUALITY_EMERGENCY_DWELL_MS : QUALITY_DOWN_DWELL_MS)
         ) {
-          // One tier per decision; the next tier needs another full dwell.
           belowSince = t;
-          setTier(Math.min(3, tier + 1) as QualityTier, 'auto-down');
+          // Emergency: a phone at <=20 FPS needs the floor now, not
+          // another dwell at each intermediate tier.
+          const emergency =
+            fps <= QUALITY_EMERGENCY_FPS &&
+            t - (belowSince ?? t) >= 0 &&
+            ema <= QUALITY_EMERGENCY_FPS + 4;
+          setTier(
+            (emergency ? 3 : Math.min(3, tier + 1)) as QualityTier,
+            'auto-down'
+          );
         }
       } else if (fps > QUALITY_UP_THRESHOLD) {
         belowSince = null;

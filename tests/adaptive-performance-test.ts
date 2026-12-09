@@ -20,25 +20,25 @@ function check(name: string, ok: boolean, detail = '') {
 }
 
 check('desktop starts high', initialTierForDevice({ coarsePointer: false }) === 0);
-check('ordinary touch phone starts light (medium)', initialTierForDevice({
+check('ordinary touch phone starts low after Redmi 13 proof', initialTierForDevice({
   coarsePointer: true, hardwareConcurrency: 8, deviceMemoryGb: 6,
-}) === 1);
+}) === 2);
 check('weak phone starts low', initialTierForDevice({
   coarsePointer: true, hardwareConcurrency: 4, deviceMemoryGb: 6,
 }) === 2);
 check('low-memory phone starts low', initialTierForDevice({
   coarsePointer: true, hardwareConcurrency: 8, deviceMemoryGb: 2,
 }) === 2);
-check('medium touch keeps 1.5x resolution', pixelRatioForTier(1, 2.75, true) === 1.5);
+check('medium touch caps resolution at 1.25x', pixelRatioForTier(1, 2.75, true) === 1.25);
 check('low tier uses 1x resolution', pixelRatioForTier(2, 2.75, true) === 1);
 
 {
   const gov = createQualityGovernor({ mode: 'auto', initialTier: 2 });
   check('governor honours light initial tier', gov.getTier() === 2);
-  for (let t = 0; t <= 11000; t += 500) gov.feed(60, t);
+  for (let t = 0; t <= 13000; t += 500) gov.feed(60, t);
   check('governor earns quality back with headroom', gov.getTier() === 1, `tier=${gov.getTier()}`);
-  for (let t = 12000; t <= 16000; t += 500) gov.feed(12, t);
-  check('governor sheds quality again under load', gov.getTier() === 2, `tier=${gov.getTier()}`);
+  for (let t = 14000; t <= 18000; t += 500) gov.feed(12, t);
+  check('governor emergency-sheds to floor under load', gov.getTier() === 3, `tier=${gov.getTier()}`);
 }
 
 {
@@ -78,5 +78,13 @@ check('adaptive tiers do not hide people or buildings',
   !engine.includes('peopleAgents.group.visible = false') &&
   !engine.includes('buildingsGroup.visible = false'));
 
+{
+  const gov = createQualityGovernor({ mode: 'auto', initialTier: 1 });
+  gov.feed(16, 0); gov.feed(16, 500); gov.feed(16, 1000);
+  check('16 FPS emergency reaches floor within 1s', gov.getTier() === 3, `tier=${gov.getTier()}`);
+}
+const topBar = readFileSync(new URL('../src/components/TopBar.tsx', import.meta.url), 'utf8');
+check('phone menu is compact', topBar.includes('max-lg:w-[min(200px,72vw)]') && topBar.includes('max-lg:max-h-[62dvh]'));
+check('citizen shadows shed below high tier', engine.includes('applyCitizenShadowTier'));
 console.log(`adaptive-performance: ${pass}/${pass + fail}`);
 if (fail) process.exit(1);
