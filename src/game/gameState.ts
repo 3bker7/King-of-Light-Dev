@@ -148,6 +148,7 @@ import { runMonthlyProcessor } from './monthlyProcessor';
 import { createWorldDemandState, sanitizeWorldDemandState } from './worldDemand';
 import { createWageIndexState, sanitizeWageIndexState } from './wageIndex';
 import { createKingdomPathState, recordKingdomPathDecision, sanitizeKingdomPathState } from './pathMemory';
+import { LEVEL_1_PREREQS } from './objectiveDisplay';
 import {
   createPersonalGoalState,
   personalGoalChoices,
@@ -1754,13 +1755,8 @@ function evaluateObjectivesAndProgression(state: GameState): GameState {
   // was tried first: it also paid reach_60_satisfaction's reward at
   // the very first evaluation — genesis satisfaction is already 85 —
   // changing reward timing the guidance never promised.)
-  // Each inner list is an OR group: one completed id satisfies it.
-  const LEVEL_1_PREREQS: Record<string, string[][]> = {
-    build_sea: [],
-    build_farm: [],
-    hold_30_food: [['build_sea', 'build_farm']],
-    reach_60_satisfaction: [['hold_30_food']],
-  };
+  // LEVEL_1_PREREQS (shared with objective display): each inner
+  // list is an OR group: one completed id satisfies it.
   const completedIds = new Set(
     state.objectives.filter((o) => o.completed).map((o) => o.id)
   );

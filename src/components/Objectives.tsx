@@ -1,12 +1,5 @@
-import { CheckCircle2, ChevronDown, Circle, Coins, Target, X } from 'lucide-react';
-import {
-  LEVEL_1_FOOD_TARGET,
-  LEVEL_1_SATISFACTION_TARGET,
-  LEVEL_2_CUBES_TARGET,
-  LEVEL_2_GOLD_TARGET,
-  LEVEL_2_POPULATION_TARGET,
-} from '../game/constants';
-import { getTotalFood } from '../game/people';
+import { CheckCircle2, ChevronDown, Circle, Coins, Lock, Target, X } from 'lucide-react';
+import { objectiveDisplay } from '../game/objectiveDisplay';
 import { STRINGS, nameOrFallbackAr } from '../game/strings';
 import type { GameState } from '../game/types';
 import { personalGoalChoices, personalGoalMetric } from '../game/personalGoals';
@@ -55,27 +48,6 @@ export function ObjectivesChip({
   );
 }
 
-function getObjectiveProgressText(state: GameState, id: string): string | null {
-  switch (id) {
-    case 'hold_30_food': {
-      const food = getTotalFood(state.warehouse);
-      return `${Math.min(food, LEVEL_1_FOOD_TARGET)} / ${LEVEL_1_FOOD_TARGET}`;
-    }
-    case 'reach_60_satisfaction':
-      return `${Math.min(state.satisfaction, LEVEL_1_SATISFACTION_TARGET)} / ${LEVEL_1_SATISFACTION_TARGET}`;
-    case 'reach_25_pop':
-      return `${Math.min(state.population, LEVEL_2_POPULATION_TARGET)} / ${LEVEL_2_POPULATION_TARGET}`;
-    case 'own_15_cubes': {
-      const owned = state.cubes.filter((c) => c.owner === 'player').length;
-      return `${Math.min(owned, LEVEL_2_CUBES_TARGET)} / ${LEVEL_2_CUBES_TARGET}`;
-    }
-    case 'hold_200_gold':
-      return `${Math.min(state.gold, LEVEL_2_GOLD_TARGET)} / ${LEVEL_2_GOLD_TARGET}`;
-    default:
-      return null;
-  }
-}
-
 export function Objectives({
   state,
   isOpen,
@@ -115,9 +87,8 @@ export function Objectives({
       <ul className="space-y-1.5">
         {currentObjectives.map((obj) => {
           const label = nameOrFallbackAr(STRINGS.objectives.items[obj.id], 'objective');
-          const progressText = obj.completed
-            ? null
-            : getObjectiveProgressText(state, obj.id);
+          const display = objectiveDisplay(state, obj);
+          const locked = display.status === 'locked';
 
           return (
             <li key={obj.id}>
@@ -127,26 +98,44 @@ export function Objectives({
                 className={`w-full text-right flex items-start justify-between gap-2 text-xs py-2 px-2.5 rounded-xl border transition-colors ${
                   obj.completed
                     ? 'bg-[#E9F3E4] border-[#C6DFBC] text-[#285E33] hover:bg-[#DFEDD8]'
-                    : 'bg-[#FDF8EC] border-[#E8D9B5] text-[#2B2118] hover:border-[#C9962E] hover:bg-[#F7EBD0]'
+                    : locked
+                      ? 'bg-[#F1EAD8] border-[#E0D2AE] text-[#6F5C43] hover:border-[#C9962E]'
+                      : 'bg-[#FDF8EC] border-[#E8D9B5] text-[#2B2118] hover:border-[#C9962E] hover:bg-[#F7EBD0]'
                 }`}
               >
-                <div className="flex items-start gap-1.5 min-w-0">
+                <div className="flex items-start gap-1.5 min-w-0 flex-1">
                   {obj.completed ? (
                     <CheckCircle2 className="w-4 h-4 text-[#3E9B4F] shrink-0 mt-0.5" />
+                  ) : locked ? (
+                    <Lock className="w-4 h-4 text-[#A68B5B] shrink-0 mt-0.5" />
                   ) : (
                     <Circle className="w-4 h-4 text-[#B89F72] shrink-0 mt-0.5" />
                   )}
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <div
                       className={`font-bold leading-snug ${
                         obj.completed ? 'line-through opacity-80' : ''
                       }`}
                     >
                       {label}
+                      <span className="font-extrabold text-[#8A5F12]"> — {display.statusAr}</span>
                     </div>
-                    {progressText && (
-                      <div className="text-[11px] text-[#6F5C43] tabular-nums-latin mt-0.5">
-                        {progressText}
+                    {display.progressText && (
+                      <>
+                        <div className="text-[11px] text-[#6F5C43] tabular-nums-latin mt-0.5">
+                          {display.progressText}
+                        </div>
+                        <div className="h-1.5 mt-1 rounded-full bg-[#E8D9B5] overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${locked ? 'bg-[#C9B586]' : 'bg-[#3E9B4F]'}`}
+                            style={{ width: `${display.progressFraction * 100}%` }}
+                          />
+                        </div>
+                      </>
+                    )}
+                    {display.prerequisiteAr && (
+                      <div className="text-[11px] text-[#8A5F12] leading-snug mt-0.5">
+                        {display.prerequisiteAr}
                       </div>
                     )}
                   </div>
