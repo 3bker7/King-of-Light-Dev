@@ -25,13 +25,22 @@ The Dec 7 sweep log of seed 5 old is the one that does not reproduce under two i
 ## Result for seed 13 concession side (added)
 A fresh scratch run of the sweep runner reached year 820. Its people count matches the money-runner log in every year to 820 and differs from the Dec 7 sweep log from year 774 on. So the sweep log of seed 13 concession is the one that does not reproduce, same as seed 5 old. Cause still unknown. The seed 5 both-side scratch re-run (at year ~507 of 1000) is unfinished, so the sweep set's seed 5 both-side row is still unchecked.
 
-## Result for seed 5 concession side (added), and a bigger problem
-Three runs of the same arm (seed 5, concession side), same code, different stop and resume points:
-- Dec 7 sweep log: year-1000 people 101,991.
-- Money-runner log: year-1000 people 116,245. It splits from the sweep log at year 756.
-- Fresh scratch run (D, stopped by the clock about seven times): at year 998 people 190,872. It splits from the sweep log at 756 and from the money log at 803.
+## Result for seed 5 concession side (added; this replaces an earlier, overstated version of this section)
+Correction of my own earlier wording: I first wrote that three runs gave three histories and that resume was therefore broken on the concession side. Part of that was wrong. The money runner and the sweep runner are different programs and their concession sides are not the same (recorded on Dec 8), so a fresh sweep-runner run differing from the money log is expected and shows nothing about resume.
 
-Three different histories. So on the concession side a save and resume is NOT exact, or the run depends on something that is not saved. The old-side tests (seed 5, to year 663) were exact; that stays as measured, but it does not cover the concession side. Candidate, not tested: the concession changes the crown's tax rate inside the year from the rate in force, and a resumed run restores a rate that already carries last year's concession, so the next year's concession compounds. I have not checked this against the code or run it.
+What the same-program tests show (seed 5, concession side, sweep runner, my scratch copies):
+- Straight run to year 160 against a run stopped at 60, 105 and 112 (concessions fire at 101 and 109): identical, every line.
+- From the year-998 state, 14 years straight against stops at 1003 and 1007: identical.
+- Saved economy state loads and re-saves to the identical string.
+- Hypothesis "resume restores a rate already carrying last year's concession, so it compounds": not supported in those windows.
+- BUT two fresh runs of the same program to year 956 and 998, with different stop points, agree to year 695 and then differ: legitimacy 0.425 against 0.426 at year 696, and the people count differs from year 773. One of them was stopped at year 687, the other had no stop between 650 and 751. So resume (or something not saved) is not exact on the concession side at some stage. Cause not found. Short windows do not show it.
+- The Dec 7 sweep logs for seed 5 old (splits from fresh runs at year 615), seed 5 concession (756) and seed 13 concession (774) are unreproduced; their cause is also open.
 
 ## What this does to numbers (correction)
-Any concession-side number that came from a run with a resume in it is unreliable past the first resume that mattered. That includes the money-runner concession rows for seeds 5 and 13, 17 and 777 at the stated years, which agreed between runners only because both were resumed in a similar way (they were not tested against a run with no resume). The one result that does not depend on resume is the first stretch of years before the first stop. What stands: the old-side figures that reproduced. What is on hold: every concession-side year-1000 comparison, including the towns' weight line that "repeats in all four", until the concession side is shown exact with one uninterrupted run or a fixed resume.
+No long run done in pieces can be trusted past the first stop until the cause is found, and the old-side tests (exact to year 663 only) do not cover later years. Held, with this reason: every year-1000 figure and every cross-runner comparison in the four-seed money table, the sweep-arms money table, and the political seed-by-seed counts (6 of 7 flight, 5 of 7 voice). Not claimed wrong; unconfirmed.
+
+## Rule from here
+A figure is kept only if it comes from an uninterrupted run, or comes with a same-program equality proof over its whole range.
+
+## Next
+Find the cause: keep the saved state from the stop at 687 and test whether re-running from it differs from the continuous run over 687 to 700. An uninterrupted 1000-year run does not fit in one 2-minute call here, so the stop-and-resume route must be proven or fixed.
