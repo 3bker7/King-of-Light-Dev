@@ -383,3 +383,28 @@ action small enough that it never slows delivery.
 - Preventive test: `bun tests/perf-hidden-cost-test.ts` ALL PASS.
   Rule: never put per-500ms display state in App; pool per-frame
   body arrays; measure frame time, never FPS alone.
+
+## Automatic Cloudflare check after every push (owner ruling 2026-12-09)
+- Owner: «عملت ايه فحص كلاودفير بدل ما تقول تحديث ما اتعمل عاوزها
+  تلقائي» — the live check must run by itself after every push, not
+  depend on anyone remembering or claiming.
+- Mechanism: the push helper (custom.github-pat github_api.py) is the
+  single choke point for our pushes; a GitHub Actions workflow cannot
+  be pushed with the current PAT (no workflows permission), so the
+  automation lives in the helper. Before a King-of-Light main push it
+  captures the live entry bundle; after the ref is verified it polls
+  nourelsh3b.pages.dev (cache-busted, 10s interval, 300s timeout)
+  until the live bundle CHANGES from the pre-push baseline, then
+  prints PASS with old -> new bundle. On timeout it exits nonzero
+  loudly: push landed but NOT live; do not claim live, do not ask the
+  owner to retest, check the Cloudflare build log.
+- Docs/tests/scripts-only pushes cannot change the bundle: the helper
+  runs a live HTTP+bundle-presence check instead of waiting.
+  King-of-Light-Dev does not deploy Cloudflare (live deploys from
+  King-of-Light main): its push runs the live fetch/report check.
+  Emergency opt-out NOOR_SKIP_LIVE_CHECK=1 is logged loudly.
+- Repo side: `node scripts/check-live-bundle.mjs --changed-from
+  assets/index-XXXX.js` is the same changed-bundle gate for manual
+  proof. Preventive test: `bun tests/live-bundle-gate-test.ts`
+  ALL PASS (unchanged bundle rejected, changed bundle accepted).
+  Game quality/DPR untouched. PRO untouched.

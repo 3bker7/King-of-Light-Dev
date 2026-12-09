@@ -44,6 +44,17 @@ export function bundlesMatch(expected, liveHtml) {
   return Boolean(expected) && extractBundles(liveHtml).includes(expected);
 }
 
+// Automatic post-push mode (owner ruling 2026-12-09: the Cloudflare
+// check must run by itself after every push, not by manual claim).
+// The push helper captures the live entry bundle BEFORE pushing, then
+// polls until the live entry bundle CHANGES from that baseline. A
+// changed bundle proves Cloudflare deployed the push even though the
+// exact hash is installer-dependent (see note above).
+export function bundleChanged(baseline, liveHtml) {
+  const live = entryBundle(liveHtml);
+  return Boolean(baseline) && Boolean(live) && live !== baseline;
+}
+
 function arg(name, fallback) {
   const i = process.argv.indexOf(name);
   return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
@@ -55,8 +66,9 @@ async function main() {
   const intervalMs = Number(arg('--interval', '10')) * 1000;
   const once = process.argv.includes('--once');
 
+  const changedFrom = arg('--changed-from', null);
   let expected = arg('--expected', null);
-  if (!expected) {
+  if (!expected && !changedFrom) {
     const distIndex = join(root, 'dist', 'index.html');
     if (!existsSync(distIndex)) {
       console.error('FAIL check:live — dist/index.html missing. Run `npm run build` first, then check:live.');
@@ -64,7 +76,7 @@ async function main() {
     }
     expected = entryBundle(readFileSync(distIndex, 'utf8'));
   }
-  if (!expected) {
+  if (!expected && !changedFrom) {
     console.error('FAIL check:live — no entry bundle (assets/index-*.js) found in dist/index.html.');
     process.exit(1);
   }
@@ -78,7 +90,11 @@ async function main() {
       const res = await fetch(bust, { headers: { 'cache-control': 'no-cache' }, redirect: 'follow' });
       const html = await res.text();
       lastLive = extractBundles(html);
-      if (res.ok && bundlesMatch(expected, html)) {
+      if (res.ok && changedFrom && bundleChanged(changedFrom, html)) {
+        console.log(`PASS check:live — Cloudflare deployed: live bundle changed ${changedFrom} -> ${entryBundle(html)}`);
+        return;
+      }
+      if (res.ok && !changedFrom && bundlesMatch(expected, html)) {
         console.log(`PASS check:live — live page serves expected bundle ${expected}`);
         return;
       }
@@ -87,13 +103,13 @@ async function main() {
       lastError = String(e?.message || e);
     }
     if (once || Date.now() >= deadline) break;
-    console.log(`… live still ${lastLive.join(', ') || '(none)'}; waiting for ${expected}`);
+    console.log(`… live still ${lastLive.join(', ') || '(none)'}; waiting for ${changedFrom ? `a bundle different from ${changedFrom}` : expected}`);
     await new Promise((r) => setTimeout(r, intervalMs));
   }
 
   console.error(
     `FAIL check:live — Cloudflare bundle mismatch.\n` +
-    `  expected (built from pushed head): ${expected}\n` +
+    `  expected (built from pushed head): ${changedFrom ? `any bundle != pre-push baseline ${changedFrom}` : expected}\n` +
     `  live page references:              ${lastLive.join(', ') || '(no bundle found)'} (${lastError})\n` +
     `  The push is NOT live. Do not claim live/device closure and do not\n` +
     `  ask the owner to retest. Check the Cloudflare Pages deployment\n` +
