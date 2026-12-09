@@ -138,25 +138,28 @@ function transformSilver(
 
 /** Largest-remainder split of `total` across weights (silver-exact). */
 function splitByWeights(total: number, weights: number[]): number[] {
+  // Copper-exact: split in half-silver units so a treasury holding
+  // 100.5 silver can never allocate 101 silver of wage credits.
+  const totalCopper = Math.round(total * 2);
   const out = weights.map(() => 0);
   const sum = weights.reduce((a, b) => a + Math.max(0, b), 0);
-  if (total <= 0 || sum <= 0) return out;
+  if (totalCopper <= 0 || sum <= 0) return out;
   let allocated = 0;
   const remainders: Array<{ i: number; rem: number }> = [];
   for (let i = 0; i < weights.length; i++) {
-    const exact = (total * Math.max(0, weights[i])) / sum;
+    const exact = (totalCopper * Math.max(0, weights[i])) / sum;
     const base = Math.floor(exact);
     out[i] = base;
     allocated += base;
     remainders.push({ i, rem: exact - base });
   }
   remainders.sort((a, b) => b.rem - a.rem || a.i - b.i);
-  let leftover = total - allocated;
+  let leftover = totalCopper - allocated;
   for (let k = 0; k < remainders.length && leftover > 0; k++) {
     out[remainders[k].i] += 1;
     leftover -= 1;
   }
-  return out;
+  return out.map((copper) => copper / 2);
 }
 
 function settleEntitlements(
@@ -167,7 +170,7 @@ function settleEntitlements(
   const ledgerItems: WageLedgerItem[] = [];
   let treasury: SilverPurse = {
     gold: Math.max(0, Math.floor(input.treasury.gold)),
-    silver: Math.min(99, Math.max(0, Math.floor(input.treasury.silver))),
+    silver: Math.min(99.5, Math.max(0, Math.round(input.treasury.silver * 2) / 2)),
   };
   let palaceGold = Math.max(0, Math.floor(input.palaceGold));
   const citizensById = new Map<number, Citizen>();
@@ -463,7 +466,7 @@ export function sweepExitedCitizenSilver(
   const afterIds = new Set(after.map((c) => c.id));
   let swept = 0;
   for (const c of before) {
-    if (!afterIds.has(c.id)) swept += Math.max(0, Math.floor(c.wageSilver ?? 0));
+    if (!afterIds.has(c.id)) swept += Math.max(0, Math.round((c.wageSilver ?? 0) * 2) / 2);
   }
   return Math.min(99 * Math.max(1, before.length), swept);
 }

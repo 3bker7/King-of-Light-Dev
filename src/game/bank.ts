@@ -7,7 +7,7 @@ import {
 import { cleanAmount, cleanCounter, cleanStock } from './cleanAmounts';
 import {
   formatTransferLabelAr,
-  transferGold,
+  transferGold, transferSilverExact,
   type GoldStateSlice,
 } from './goldLedger';
 import { findPalaceCube, getCubePurchasePrice } from './production';
@@ -53,10 +53,14 @@ export const MISSES_TO_DEFAULT = 3;
 export const PALACE_START_GOLD = 1000;
 export const BANK_START_GOLD = 5000;
 export const BANK_RESERVE_FLOOR = 1000;
-export const BANK_TRADE_UNITS = 10;
-export const BANK_PORTFOLIO_CAP = 50;
+// Silver quantity scale: a monthly bank lot is 100 units, not 10;
+// at 1-20 silver/unit a 10-unit lot was economically invisible.
+export const BANK_TRADE_UNITS = 100;
+export const BANK_PORTFOLIO_CAP = 500;
 export const BANK_BUY_AT = 0.85;
-export const BANK_SELL_AT = 1.20;
+// Sell proceeds are 0.7x price, so selling at 1.20x base after buying
+// at 0.85x base was a structurally losing round trip (0.84 < 0.85).
+export const BANK_SELL_AT = 1.43;
 export const BUYBACK_START_MULT = 1.2;
 
 export function getMaxLoan(trust: number): number {
@@ -214,11 +218,11 @@ export function computePeoplesBankNetWorth(
   prices: Record<string, number>,
   currentMonth: number
 ): number {
-  let total = peoplesBank.gold;
+  let total = peoplesBank.gold + (peoplesBank.silver ?? 0) / 100;
   for (const [res, count] of Object.entries(peoplesBank.portfolio)) {
     if (typeof count === 'number' && count > 0) {
       const price = prices[res] ?? BASE_BUY_PRICES[res as TradedResourceKey] ?? 1;
-      total += count * price;
+      total += (count * price) / 100; // price is silver
     }
   }
   for (const cube of cubes) {
@@ -381,6 +385,7 @@ export function sanitizePeoplesBankOnHydrate(raw: unknown): PeoplesBank {
   }
   return {
     gold: cleanAmount(bank.gold),
+    silver: typeof bank.silver === 'number' && Number.isFinite(bank.silver) ? Math.min(99.5, Math.max(0, Math.round(bank.silver * 2) / 2)) : 0,
     portfolio,
     totalTrades: cleanCounter(bank.totalTrades, MAX_PLAUSIBLE_TOTAL_MONTHS * 64),
     lastTradeMonth:
@@ -398,6 +403,7 @@ export function sanitizePeoplesBankOnHydrate(raw: unknown): PeoplesBank {
 export interface ProcessBankMonthInput {
   cubes: Cube[];
   gold: number;
+  treasurySilver?: number;
   palaceOfPeople: PalaceOfPeople;
   bankTrust: number;
   bankLoans: BankLoan[];
@@ -414,6 +420,7 @@ export interface ProcessBankMonthInput {
 export interface ProcessBankMonthResult {
   cubes: Cube[];
   gold: number;
+  treasurySilver: number;
   palaceOfPeople: PalaceOfPeople;
   bankTrust: number;
   bankLoans: BankLoan[];
@@ -445,6 +452,7 @@ export function processBankMonth(
   let bankLoans: BankLoan[] = input.bankLoans.map((l) => ({ ...l }));
   let peoplesBank: PeoplesBank = {
     gold: Math.max(0, Math.floor(input.peoplesBank.gold)),
+    silver: input.peoplesBank.silver ?? 0,
     portfolio: { ...input.peoplesBank.portfolio },
     totalTrades: input.peoplesBank.totalTrades ?? 0,
     lastTradeMonth: input.peoplesBank.lastTradeMonth ?? null,
@@ -464,6 +472,7 @@ export function processBankMonth(
 
   let goldSlice: GoldStateSlice = {
     gold,
+    treasurySilver: input.treasurySilver ?? 0,
     citizenWealth: 0,
     palaceOfPeople,
     peoplesBank,
@@ -736,19 +745,19 @@ export function processBankMonth(
     if (typeof base !== 'number') continue;
     const price = input.prices[res] ?? base;
     const currentPortfolio = goldSlice.peoplesBank.portfolio[res] ?? 0;
-    const buyThreshold = 0.85 * base;
-    const sellThreshold = 1.20 * base;
+    const buyThreshold = BANK_BUY_AT * base;
+    const sellThreshold = BANK_SELL_AT * base;
 
     if (
       price <= buyThreshold &&
-      goldSlice.peoplesBank.gold - BANK_TRADE_UNITS * price > BANK_RESERVE_FLOOR &&
+      goldSlice.peoplesBank.gold + (goldSlice.peoplesBank.silver ?? 0) / 100 - (BANK_TRADE_UNITS * price) / 100 > BANK_RESERVE_FLOOR &&
       currentPortfolio < BANK_PORTFOLIO_CAP
     ) {
       const cost = BANK_TRADE_UNITS * price;
-      const tx = transferGold(goldSlice, {
+      const tx = transferSilverExact(goldSlice, {
         from: 'bank',
         to: 'palace',
-        amount: cost,
+        amountSilver: cost,
         kind: 'trade',
         labelAr: `شراء بنك الشعب ${BANK_TRADE_UNITS} ${nameOrFallbackAr(STRINGS.resources[res], 'resource')}`,
         exact: true,
@@ -768,10 +777,10 @@ export function processBankMonth(
         trades.push(`اشترى ${BANK_TRADE_UNITS} ${nameOrFallbackAr(STRINGS.resources[res], 'resource')}`);
       }
     } else if (price >= sellThreshold && currentPortfolio >= BANK_TRADE_UNITS) {
-      const unitSell = Math.round(price * 0.7);
+      const unitSell = Math.max(0.5, Math.floor(price * 0.7 * 2) / 2); // silver
       const maxUnitsByPalace =
         unitSell > 0
-          ? Math.floor(goldSlice.palaceOfPeople.gold / unitSell)
+          ? Math.floor(((goldSlice.palaceOfPeople.gold * 100) + (goldSlice.palaceOfPeople.silver ?? 0)) / unitSell)
           : BANK_TRADE_UNITS;
       const unitsToSell = Math.min(
         BANK_TRADE_UNITS,
@@ -782,10 +791,10 @@ export function processBankMonth(
         const proceeds = unitsToSell * unitSell;
         let settledOk = true;
         if (proceeds > 0) {
-          const tx = transferGold(goldSlice, {
+          const tx = transferSilverExact(goldSlice, {
             from: 'palace',
             to: 'bank',
-            amount: proceeds,
+            amountSilver: proceeds,
             kind: 'trade',
             labelAr: `بيع بنك الشعب ${unitsToSell} ${nameOrFallbackAr(STRINGS.resources[res], 'resource')}`,
             exact: true,
@@ -852,6 +861,7 @@ export function processBankMonth(
   return {
     cubes,
     gold,
+    treasurySilver: goldSlice.treasurySilver ?? 0,
     palaceOfPeople,
     bankTrust,
     bankLoans,

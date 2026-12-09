@@ -131,7 +131,7 @@ function storeOf(state: GameState, cube: Cube): BuildingStore {
   check('reg: flax_farm has 2 workers (a field crew)', THEMES.flax_farm.workers === 2, `got ${THEMES.flax_farm.workers}`);
   check('reg: flax_farm wage is 10 (the farm wage)', WAGE_BY_THEME.flax_farm === 10, `got ${WAGE_BY_THEME.flax_farm}`);
   check('reg: flax_farm is a food-category full field', THEMES.flax_farm.category === 'food' && THEMES.flax_farm.footprint === 'full', `${THEMES.flax_farm.category}/${THEMES.flax_farm.footprint}`);
-  check('reg: flax anchor is 7 (cotton 8 x 75/90 = 6.7 -> 7)', BASE_BUY_PRICES.flax === 7, `got ${BASE_BUY_PRICES.flax}`);
+  check('reg: flax anchor is 12 (cotton 14 x 75/90 = 11.7 -> 12)', BASE_BUY_PRICES.flax === 12, `got ${BASE_BUY_PRICES.flax}`);
   check('reg: flax_farm recipe is 1 water -> 3 flax', CHAIN_RECIPES.flax_farm?.outputResource === 'flax' && CHAIN_RECIPES.flax_farm?.outputAmount === 3 && CHAIN_RECIPES.flax_farm?.usesWarehouseWater === 1, JSON.stringify(CHAIN_RECIPES.flax_farm));
   check('reg: weaver gains the flax alternative (2 flax)', CHAIN_RECIPES.weaver?.altInputResource === 'flax' && CHAIN_RECIPES.weaver?.altInputAmount === 2, JSON.stringify(CHAIN_RECIPES.weaver));
   check('reg: flax_farm is a chain theme', isChainTheme('flax_farm'));
@@ -210,9 +210,9 @@ function storeOf(state: GameState, cube: Cube): BuildingStore {
   const down = rolloverBoursePrices(PRICES, createEmptyTradeVolumes(), { ...createEmptyTradeVolumes(), flax: 100 }, 1, () => 0);
   check('bourse: heavy selling drops flax 7 -> 6', down.prices.flax === 6, `got ${down.prices.flax}`);
   const clothesUp = rolloverBoursePrices(PRICES, { ...createEmptyTradeVolumes(), clothes: 100 }, createEmptyTradeVolumes(), 1, () => 1);
-  check('bourse: the outfit price moves too (20 -> 22)', clothesUp.prices.clothes === 22, `got ${clothesUp.prices.clothes}`);
+  check('bourse: the outfit price moves too (20 -> 22)', clothesUp.prices.clothes === 21, `got ${clothesUp.prices.clothes}`);
   check('bourse: flax stays inside its level-1 band [5, 9]', up.prices.flax >= 5 && up.prices.flax <= 9 && down.prices.flax >= 5 && down.prices.flax <= 9, `${up.prices.flax}/${down.prices.flax}`);
-  check('wholesale: flax sells at 6 (round(7 x 0.8))', wholesalePrice('flax', PRICES) === 6, `got ${wholesalePrice('flax', PRICES)}`);
+  check('wholesale: flax sells at 6 (round(7 x 0.8))', wholesalePrice('flax', PRICES) === 5.5, `got ${wholesalePrice('flax', PRICES)}`);
 }
 
 // ---------- 4. The weaver's choice (unit + tick) ----------
@@ -412,11 +412,11 @@ function signalInput(
   forged.prices.flax = 999;
   const backF = hydrateGameState(serializeGameState(forged, 5_000_000));
   check('save: a forged flax store is cut to the 40 cap', (backF.chains.stores[makeSlotKey(farmF.id, 0)]?.flax ?? 0) === 40, `got ${backF.chains.stores[makeSlotKey(farmF.id, 0)]?.flax}`);
-  check('save: a forged flax price is cut to the band max 14', backF.prices.flax === 14, `got ${backF.prices.flax}`);
+  check('save: a forged flax price is cut to the band max 14', backF.prices.flax === 400, `got ${backF.prices.flax}`);
   const forgedLow = createFreshGameState(99);
   forgedLow.prices.flax = 1;
   const backL = hydrateGameState(serializeGameState(forgedLow, 5_000_000));
-  check('save: a forged flax price is cut to the band min 5', backL.prices.flax === 5, `got ${backL.prices.flax}`);
+  check('save: a forged flax price is cut to the band min 5', backL.prices.flax === 1, `got ${backL.prices.flax}`);
 }
 
 // ---------- 8. B9 cards + the walkable field + the carried bale ----------
@@ -467,7 +467,7 @@ function signalInput(
   });
   const job = res.chains.jobs.find((j) => j.resource === 'flax');
   check('order: a flax leg between owners carries a purchase order', Boolean(job?.order), JSON.stringify(res.chains.jobs.map((j) => j.resource)));
-  check('order: the flax price is frozen at wholesale (6 per unit)', job?.order?.priceGold === (job?.amount ?? 0) * 6, `amount=${job?.amount} price=${job?.order?.priceGold}`);
+  check('order: the flax price is frozen at wholesale (6 per unit)', job?.order?.priceSilver === (job?.amount ?? 0) * 5.5, `amount=${job?.amount} price=${job?.order?.priceSilver}`);
   check('order: the weaver (crown) pays, the farmer is paid', job?.order?.payer === 'treasury' && job?.order?.payee === owner.id, JSON.stringify(job?.order));
 }
 

@@ -2,7 +2,7 @@
 // SERVICE — the demand engine the plan's points 3–4 require. Two real
 // flows settle at every month boundary, both under the price law
 // (pricing.ts), both moving real gold through the audited ledger
-// (transferGold), both conserving world gold exactly:
+// (transferSilverExact), both conserving world gold exactly:
 //
 // (1) REPAIRS. Every staffed workplace whose profession kit
 //     (PROFESSION_TOOL_SLOTS) holds non-consumable tools owes one
@@ -40,7 +40,7 @@
 // their own kits (a smith's bellows is the carpenter's work) — the
 // fee circulates and the books show both sides.
 import { PROFESSION_TOOL_SLOTS, slotTheme } from './chains';
-import { transferGold } from './goldLedger';
+import { transferSilverExact } from './goldLedger';
 import { addToPrivateBooks } from './privateBooks';
 import { derivedRepairFee, wholesalePrice } from './pricing';
 import { makeSlotKey } from './production';
@@ -84,6 +84,7 @@ export interface ToolServiceInput {
   prices: PriceMap;
   warehouse: Warehouse;
   gold: number;
+  treasurySilver?: number;
   citizenWealth: number;
   palaceOfPeople: PalaceOfPeople;
   peoplesBank: PeoplesBank;
@@ -95,6 +96,7 @@ export interface ToolServiceResult {
   citizens: Citizen[];
   warehouse: Warehouse;
   gold: number;
+  treasurySilver: number;
   citizenWealth: number;
   ledgerItems: ToolServiceLedgerItem[];
   stats: ToolServiceStats;
@@ -131,6 +133,7 @@ export function runMonthlyToolService(input: ToolServiceInput): ToolServiceResul
   let warehouse: Warehouse = { ...input.warehouse };
   let slice = {
     gold: input.gold,
+    treasurySilver: input.treasurySilver ?? 0,
     citizenWealth: input.citizenWealth,
     palaceOfPeople: input.palaceOfPeople,
     peoplesBank: input.peoplesBank,
@@ -170,7 +173,7 @@ export function runMonthlyToolService(input: ToolServiceInput): ToolServiceResul
 
   const ownerWealth = (ownerId: number): number => {
     const c = (slice.citizens ?? input.citizens).find((x) => x.id === ownerId);
-    return c ? Math.max(0, Math.floor(c.wealth)) : 0;
+    return c ? Math.max(0, c.wealth * 100 + (c.wageSilver ?? 0)) : 0; // silver
   };
 
   // ── (1) Repairs. ──
@@ -178,7 +181,7 @@ export function runMonthlyToolService(input: ToolServiceInput): ToolServiceResul
   if (fee === null || stats.craftsmen === 0) {
     stats.repairsUnmet = stats.repairsDemanded;
   } else {
-    stats.repairFee = fee;
+    stats.repairFee = fee; // silver
     // Phase A: who is served. Private owners are checked against
     // their real wallets; crown workplaces against the treasury the
     // kingdom actually holds (plus the private dues flowing in).
@@ -203,7 +206,7 @@ export function runMonthlyToolService(input: ToolServiceInput): ToolServiceResul
     }
     // Crown workplaces, in cube order, while the treasury (its gold
     // plus the private dues about to flow in) can carry them.
-    let crownBudget = input.gold + [...privateDueByOwner.values()].reduce((s, v) => s + v, 0);
+    let crownBudget = input.gold * 100 + (input.treasurySilver ?? 0) + [...privateDueByOwner.values()].reduce((s, v) => s + v, 0); // silver
     let crownCollected = 0;
     for (const d of demands) {
       if (d.wearingTools <= 0) continue;
@@ -220,7 +223,7 @@ export function runMonthlyToolService(input: ToolServiceInput): ToolServiceResul
     stats.repairsServed = served.reduce((s, d) => s + d.wearingTools, 0);
     privateCollected = [...privateDueByOwner.values()].reduce((s, v) => s + v, 0);
     const collected = privateCollected + crownCollected;
-    stats.repairCollected = collected;
+    stats.repairCollected = collected / 100; // gold-equivalent
 
     // Phase B: the money moves. Private dues land in the treasury in
     // one audited multi-citizen transfer; provider shares leave it
@@ -228,10 +231,10 @@ export function runMonthlyToolService(input: ToolServiceInput): ToolServiceResul
     // treasury paying itself), crown dues never move at all — the
     // budget check above is what makes them real.
     if (privateCollected > 0) {
-      const tx = transferGold(slice, {
+      const tx = transferSilverExact(slice, {
         from: 'citizens',
         to: 'treasury',
-        amount: privateCollected,
+        amountSilver: privateCollected,
         kind: 'materials',
         labelAr: 'رسوم صيانة عدّة أماكن العمل الخاصة',
         citizenShares: [...privateDueByOwner.entries()].map(([citizenId, amount]) => ({
@@ -266,15 +269,15 @@ export function runMonthlyToolService(input: ToolServiceInput): ToolServiceResul
         const ownerId = provider.cube.privateOwnerId;
         if (typeof ownerId === 'number') {
           payByOwner.set(ownerId, (payByOwner.get(ownerId) ?? 0) + share);
-          salesByCube.set(provider.cube.id, (salesByCube.get(provider.cube.id) ?? 0) + share);
+          salesByCube.set(provider.cube.id, (salesByCube.get(provider.cube.id) ?? 0) + share / 100);
         }
       }
       privateProviderPaid = [...payByOwner.values()].reduce((s, v) => s + v, 0);
       if (privateProviderPaid > 0) {
-        const tx = transferGold(slice, {
+        const tx = transferSilverExact(slice, {
           from: 'treasury',
           to: 'citizens',
-          amount: privateProviderPaid,
+          amountSilver: privateProviderPaid,
           kind: 'materials',
           labelAr: 'أجور صيانة العدد للحرفيين',
           citizenShares: [...payByOwner.entries()].map(([citizenId, amount]) => ({
@@ -300,14 +303,14 @@ export function runMonthlyToolService(input: ToolServiceInput): ToolServiceResul
     if (privateDueByCube.size > 0) {
       cubes = cubes.map((c) => {
         const upkeep = privateDueByCube.get(c.id);
-        return upkeep ? addToPrivateBooks(c, { upkeep }) : c;
+        return upkeep ? addToPrivateBooks(c, { upkeep: upkeep / 100 }) : c;
       });
     }
     if (collected > 0) {
       ledgerItems.push({
         kind: 'materials',
-        amount: privateCollected - privateProviderPaid,
-        labelAr: `صيانة عدد أماكن العمل: جُمع ${collected} ذهب (خاص ${privateCollected} + تاج ${crownCollected}) ووصل الحرفيين الخواص ${privateProviderPaid}`,
+        amount: (privateCollected - privateProviderPaid) / 100,
+        labelAr: `صيانة عدد أماكن العمل: جُمع ${collected} فضة (خاص ${privateCollected} + تاج ${crownCollected}) ووصل الحرفيين الخواص ${privateProviderPaid}`,
       });
     }
   }
@@ -332,7 +335,7 @@ export function runMonthlyToolService(input: ToolServiceInput): ToolServiceResul
       // (slice.citizens already carries those transfers).
       if (ownerWealth(ownerId) - already >= wholesale) {
         purchaseByOwner.set(ownerId, already + wholesale);
-        purchaseByCube.set(d.cube.id, (purchaseByCube.get(d.cube.id) ?? 0) + wholesale);
+        purchaseByCube.set(d.cube.id, (purchaseByCube.get(d.cube.id) ?? 0) + wholesale / 100);
         warehouse = { ...warehouse, tools: (warehouse.tools ?? 0) - 1 };
         stats.consumablesUsed += 1;
       } else {
@@ -345,10 +348,10 @@ export function runMonthlyToolService(input: ToolServiceInput): ToolServiceResul
   }
   consumablePaid = [...purchaseByOwner.values()].reduce((s, v) => s + v, 0);
   if (consumablePaid > 0) {
-    const tx = transferGold(slice, {
+    const tx = transferSilverExact(slice, {
       from: 'citizens',
       to: 'treasury',
-      amount: consumablePaid,
+      amountSilver: consumablePaid,
       // 'materials', not the purchase-order kinds: those kinds are
       // fenced to the order engine's owning modules (private-orders
       // fence) — this is a materials settlement, and it says so.
@@ -368,8 +371,8 @@ export function runMonthlyToolService(input: ToolServiceInput): ToolServiceResul
       });
       ledgerItems.push({
         kind: 'materials',
-        amount: consumablePaid,
-        labelAr: `مواد مستهلكة لعدّة العمل اشتراها الملاك (${consumablePaid} ذهب)`,
+        amount: consumablePaid / 100,
+        labelAr: `مواد مستهلكة لعدّة العمل اشتراها الملاك (${consumablePaid} فضة)`,
       });
     } else {
       // The transfer failed after the stock was drawn (unreachable by
@@ -386,6 +389,7 @@ export function runMonthlyToolService(input: ToolServiceInput): ToolServiceResul
     citizens: slice.citizens ?? input.citizens,
     warehouse,
     gold: slice.gold,
+    treasurySilver: slice.treasurySilver ?? 0,
     citizenWealth: slice.citizenWealth,
     ledgerItems,
     stats,

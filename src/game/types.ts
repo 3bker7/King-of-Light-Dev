@@ -452,7 +452,9 @@ export type PurchaseOwner = 'treasury' | number;
 export interface TransportOrder {
   payer: PurchaseOwner;
   payee: PurchaseOwner;
-  priceGold: number;
+  /** Frozen wholesale total in SILVER (2026-12-08). Legacy saves carry
+   * priceGold; hydrate migrates it x100 to preserve the frozen value. */
+  priceSilver: number;
 }
 
 export interface TransportJob {
@@ -1546,6 +1548,51 @@ export interface CemeteryState {
   graves: GraveRecord[];
 }
 
+/** Silver-price correction (احمد, 2026-12-08): one neighboring
+ * shadow kingdom in the world-demand book. It is a real simulated
+ * counterparty, not a money fountain: a finite treasury purse and a
+ * finite citizen purse (both silver, copper-exact), a real stock of
+ * goods it produced or bought, and a population that consumes.
+ * Export silver the player receives leaves this treasury; goods the
+ * player sells enter this stock and are consumed by its people. */
+export interface WorldDemandKingdom {
+  id: string;
+  nameAr: string;
+  population: number;
+  /** Treasury purse in silver (copper half-steps). */
+  treasurySilver: number;
+  /** Citizens' aggregate purse in silver (copper half-steps). */
+  citizenSilver: number;
+  stock: Partial<Record<TradedResourceKey, number>>;
+  specialtyAr: string;
+}
+
+export interface WorldDemandState {
+  /** Last month the book settled (idempotence guard). */
+  month: number;
+  kingdoms: WorldDemandKingdom[];
+  lastExportSilver: number;
+  lastImportSilver: number;
+  lastExportUnits: number;
+  lastImportUnits: number;
+  /** Arabic sentence naming last month's trade and its cause. */
+  lastTradeAr: string;
+}
+
+/** Wage-floor indexation (احمد, 2026-12-08): the minimum wage tracks
+ * the living basket at a balanced quarterly pace. This state is the
+ * memory + the shown reason; the floor itself stays in
+ * GameState.minimumWageGold (raise-only, decree law preserved). */
+export interface WageIndexState {
+  /** Last ≤3 monthly living-basket readings, oldest first. */
+  basketHistory: number[];
+  lastBasket: number;
+  /** Floor the basket implies (12 gold × basket/100), before pacing. */
+  targetFloorGold: number;
+  lastAdjustmentMonth: number;
+  reasonAr: string;
+}
+
 export interface LastMonthStats {
   foodRevenue: number;
   leisureRevenue: number;
@@ -1611,6 +1658,21 @@ export interface LastMonthStats {
   istisnaDeferredAdded?: number;
   istisnaMissed?: number;
   istisnaCollateralSold?: number;
+  // Silver-price correction (2026-12-08): world-demand trade settled
+  // this month (gold-equivalent revenue/cost + units) and the wage
+  // indexation reading. Absent on older saves/stats.
+  exportRevenue?: number;
+  exportUnits?: number;
+  importCost?: number;
+  importUnits?: number;
+  livingBasketIndex?: number;
+  wageFloorGold?: number;
+  // Private-sector project land tax actually collected this month
+  // (10 gold per built private business, owner -> treasury; already
+  // inside businessTax, read for attribution only).
+  projectLandTaxCollected?: number;
+  projectLandsTaxed?: number;
+  projectTaxUncollected?: number;
 }
 
 export type TaxPolicyMode = 'none' | 'grant' | 'take';
@@ -2198,6 +2260,8 @@ export interface SystemNoticeRecord {
 
 export interface PeoplesBank {
   gold: number;
+  /** Silver/copper purse (0..99.5) beside gold; hydrate default 0. */
+  silver?: number;
   portfolio: Partial<Record<TradedResourceKey, number>>;
   totalTrades: number;
   lastTradeMonth: number | null;
@@ -2305,6 +2369,12 @@ export interface GameState {
   // redenomination condition). A decree may only RAISE it. Applied
   // to every paid worker before the cadence premium.
   minimumWageGold: number;
+  // Silver-price correction (2026-12-08): neighboring shadow-kingdom
+  // demand book + wage-indexation memory. Optional so older saves
+  // hydrate with a fresh book (birth endowment, named in the ledger
+  // of the world — never silently minted into the player's purse).
+  worldDemand?: WorldDemandState;
+  wageIndex?: WageIndexState;
   // Board repair V1: the treasury's silver purse (0-99) — the
   // fractional half of the treasury account under silver-exact wage
   // settlement. Treasury value = gold x 100 + treasurySilver,
@@ -2527,6 +2597,8 @@ export interface PersistedSaveData {
   // S1 — King's Currency (optional for pre-S1 saves).
   kingsCoin?: KingsCoinState;
   minimumWageGold?: number;
+  worldDemand?: WorldDemandState;
+  wageIndex?: WageIndexState;
   // Politics substrate flag (optional; written only when true, so
   // pre-substrate saves and OFF saves carry no trace of it).
   politicsEnabled?: boolean;

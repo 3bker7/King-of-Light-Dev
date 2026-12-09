@@ -28,26 +28,69 @@ export function getWorldEpochDay(nowMs = Date.now()): number {
   return Math.floor(nowMs / WORLD_DAY_MS);
 }
 
+// Published Firestore rules still require INTEGER world prices inside
+// the old level-2 bands (tools floor 24, oil floor 15). Until those
+// rules are republished for the silver law, the shared world bourse
+// moves in whole silver inside those bands; local prices use copper
+// half-steps. This clamp is the named W/rules limit, not a design cap.
+const PUBLISHED_WORLD_BANDS: Partial<Record<TradedResourceKey, [number, number]>> = {
+  fish: [3, 10], crops: [3, 8], wheat: [3, 8], fruit: [4, 13],
+  lamb: [5, 15], beef: [5, 15], bread: [7, 20], wood: [2, 7],
+  water: [1, 4], stone: [4, 12], iron: [8, 23], copper: [10, 29],
+  goldOre: [36, 96], gem: [72, 192], tools: [24, 64],
+  jewelry: [132, 352], oil: [15, 40],
+};
+
+export function clampWorldPriceSilver(resource: TradedResourceKey, price: number): number {
+  const base = BASE_BUY_PRICES[resource];
+  const published = PUBLISHED_WORLD_BANDS[resource];
+  const lo = published?.[0] ?? Math.max(1, Math.floor(base * PRICE_BANDS.level2.lo));
+  const hi = published?.[1] ?? Math.max(lo, Math.ceil(base * PRICE_BANDS.level2.hi));
+  const v = typeof price === 'number' && Number.isFinite(price) ? Math.round(price) : base;
+  return Math.max(lo, Math.min(hi, v));
+}
+
 function pickTradedPrices(
   prices: PriceMap
 ): Record<TradedResourceKey, number> {
   const out = {} as Record<TradedResourceKey, number>;
   for (const res of TRADED_RESOURCES) {
-    out[res] = prices[res] ?? BASE_BUY_PRICES[res];
+    out[res] = clampWorldPriceSilver(res, prices[res] ?? BASE_BUY_PRICES[res]);
   }
   return out;
 }
 
-function serializeWorldBourseForFirestore(bourse: WorldBourse, nowMs: number) {
-  const prices = pickTradedPrices(bourse.prices);
-  const previousPrices = pickTradedPrices(bourse.previousPrices ?? bourse.prices);
+const PUBLISHED_WORLD_KEYS = [
+  'fish', 'crops', 'wheat', 'fruit', 'bread', 'wood', 'water', 'stone',
+  'iron', 'copper', 'goldOre', 'gem', 'tools', 'jewelry', 'oil',
+] as const;
+
+function publishedPrices(prices: PriceMap): Record<string, number> {
+  const picked = pickTradedPrices(prices);
+  const out: Record<string, number> = {};
+  for (const key of PUBLISHED_WORLD_KEYS) out[key] = picked[key];
+  // Published rules carry one meat price, not lamb/beef separately.
+  out.meat = Math.max(5, Math.min(15, Math.round((picked.lamb + picked.beef) / 2)));
+  return out;
+}
+
+function publishedVolumes(volumes: TradeVolumeMap): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const key of PUBLISHED_WORLD_KEYS) out[key] = Math.max(0, Math.floor(volumes[key] ?? 0));
+  out.meat = Math.max(0, Math.floor((volumes.lamb ?? 0) + (volumes.beef ?? 0)));
+  return out;
+}
+
+export function serializeWorldBourseForFirestore(bourse: WorldBourse, nowMs: number) {
+  const prices = publishedPrices(bourse.prices);
+  const previousPrices = publishedPrices(bourse.previousPrices ?? bourse.prices);
   return {
     day: Math.max(1, Math.trunc(bourse.day)),
     prices,
     previousPrices,
     inflationIndex: Math.round(bourse.inflationIndex),
-    dailyBought: { ...createEmptyTradeVolumes(), ...bourse.dailyBought },
-    dailySold: { ...createEmptyTradeVolumes(), ...bourse.dailySold },
+    dailyBought: publishedVolumes({ ...createEmptyTradeVolumes(), ...bourse.dailyBought }),
+    dailySold: publishedVolumes({ ...createEmptyTradeVolumes(), ...bourse.dailySold }),
     lastRollEpochDay:
       typeof bourse.lastRollEpochDay === 'number'
         ? Math.trunc(bourse.lastRollEpochDay)
@@ -57,7 +100,7 @@ function serializeWorldBourseForFirestore(bourse: WorldBourse, nowMs: number) {
 }
 
 export function createInitialWorldBourse(nowMs = Date.now()): WorldBourse {
-  const prices = createInitialPrices();
+  const prices = pickTradedPrices(createInitialPrices());
   return {
     day: 1,
     prices,
@@ -97,33 +140,25 @@ export function computeWorldBourseRoll(
   let biggestMove: PriceMoveSummary | null = null;
 
   for (const resource of TRADED_RESOURCES) {
-    const prev = previousPrices[resource];
-    const base = BASE_BUY_PRICES[resource];
-
-    const revert = (base - prev) * 0.1;
-    const netSold =
-      (current.dailySold[resource] ?? 0) - (current.dailyBought[resource] ?? 0);
-    const pressurePct = Math.max(-0.06, Math.min(0.06, -netSold * 0.004));
-    const noisePct = (rng() * 2 - 1) * WORLD_BOURSE_NOISE_RANGE;
-
-    const raw = prev + revert + prev * (pressurePct + noisePct);
-    const minPrice = Math.max(1, Math.floor(base * band.lo));
-    const maxPrice = Math.ceil(base * band.hi);
-    const clampedNext = Math.max(minPrice, Math.min(maxPrice, Math.round(raw)));
-
+    const prev = clampWorldPriceSilver(resource, previousPrices[resource]);
+    // Silver world law: aggregate kingdom demand/supply moves the
+    // shared price proportionally in whole silver (published rules
+    // require ints; local prices keep copper half-steps). Every 20
+    // net requests add 1 silver for a common good, scaled by the
+    // good's difficulty/rarity anchor and capped per day against a
+    // destructive manipulated jump. No mean reversion, no noise.
+    // Every kingdom reads the same price, so one kingdom's demand
+    // registers at all the others, and a new kingdom inherits it.
+    const netDemand = (current.dailyBought[resource] ?? 0) - (current.dailySold[resource] ?? 0);
+    const difficultyFactor = Math.max(0.7, Math.min(3, Math.sqrt(BASE_BUY_PRICES[resource] / 5)));
+    const rawStep = Math.round((Math.abs(netDemand) / 20) * difficultyFactor);
+    const dailyCap = Math.max(1, Math.floor(prev * (netDemand > 0 ? 0.5 : 0.35)));
+    const step = netDemand === 0 ? 0 : Math.sign(netDemand) * Math.min(rawStep, dailyCap);
+    const clampedNext = clampWorldPriceSilver(resource, prev + step);
     nextPrices[resource] = clampedNext;
-
     const pctChange = prev > 0 ? ((clampedNext - prev) / prev) * 100 : 0;
-    if (
-      !biggestMove ||
-      Math.abs(pctChange) > Math.abs(biggestMove.percentChange)
-    ) {
-      biggestMove = {
-        resource,
-        previousPrice: prev,
-        newPrice: clampedNext,
-        percentChange: pctChange,
-      };
+    if (!biggestMove || Math.abs(pctChange) > Math.abs(biggestMove.percentChange)) {
+      biggestMove = { resource, previousPrice: prev, newPrice: clampedNext, percentChange: pctChange };
     }
   }
 
@@ -221,11 +256,29 @@ export function applyVolumeDeltas(
 }
 
 export function normalizeWorldBourseDoc(raw: Partial<WorldBourse>): WorldBourse {
-  const prices: PriceMap = { ...BASE_BUY_PRICES, ...(raw.prices ?? {}) };
+  const rawPrices = (raw.prices ?? {}) as PriceMap & { meat?: number };
+  const prices: PriceMap = { ...BASE_BUY_PRICES, ...rawPrices };
+  if (typeof rawPrices.meat === 'number') {
+    if (rawPrices.lamb === undefined) prices.lamb = rawPrices.meat;
+    if (rawPrices.beef === undefined) prices.beef = rawPrices.meat;
+  }
+  for (const res of TRADED_RESOURCES) prices[res] = clampWorldPriceSilver(res, prices[res]);
+  const rawPrevious = (raw.previousPrices ?? {}) as PriceMap & { meat?: number };
   const previousPrices: PriceMap = {
     ...prices,
-    ...(raw.previousPrices ?? {}),
+    ...rawPrevious,
   };
+  if (typeof rawPrevious.meat === 'number') {
+    if (rawPrevious.lamb === undefined) previousPrices.lamb = rawPrevious.meat;
+    if (rawPrevious.beef === undefined) previousPrices.beef = rawPrevious.meat;
+  }
+  for (const res of TRADED_RESOURCES) previousPrices[res] = clampWorldPriceSilver(res, previousPrices[res]);
+  const rawBought = (raw.dailyBought ?? {}) as TradeVolumeMap & { meat?: number };
+  const rawSold = (raw.dailySold ?? {}) as TradeVolumeMap & { meat?: number };
+  const dailyBought = { ...createEmptyTradeVolumes(), ...rawBought };
+  const dailySold = { ...createEmptyTradeVolumes(), ...rawSold };
+  if (typeof rawBought.meat === 'number' && rawBought.lamb === undefined) dailyBought.lamb = rawBought.meat;
+  if (typeof rawSold.meat === 'number' && rawSold.lamb === undefined) dailySold.lamb = rawSold.meat;
   return {
     day:
       typeof raw.day === 'number' && Number.isFinite(raw.day) && raw.day >= 1
@@ -238,8 +291,8 @@ export function normalizeWorldBourseDoc(raw: Partial<WorldBourse>): WorldBourse 
       Number.isFinite(raw.inflationIndex)
         ? Math.round(raw.inflationIndex)
         : computeInflationIndex(prices),
-    dailyBought: { ...createEmptyTradeVolumes(), ...(raw.dailyBought ?? {}) },
-    dailySold: { ...createEmptyTradeVolumes(), ...(raw.dailySold ?? {}) },
+    dailyBought,
+    dailySold,
     lastRollEpochDay:
       typeof raw.lastRollEpochDay === 'number'
         ? Math.trunc(raw.lastRollEpochDay)

@@ -329,7 +329,7 @@ function baseState(): { s: GameState; cubes: Cube[]; farmCube: Cube } {
   const palaceGold = 1000;
   const bankGold = s.peoplesBank.gold;
   const citizenBefore = sumCitizenWealth(s.citizens);
-  const totalBefore = treasury + palaceGold + bankGold + citizenBefore;
+  const totalBefore = (treasury + palaceGold + bankGold + citizenBefore) * 100 + s.citizens.reduce((a, c) => a + (c.wageSilver ?? 0), 0);
   const res = runMonthlyProcessor({
     cubes,
     warehouse: { ...s.warehouse },
@@ -369,10 +369,9 @@ function baseState(): { s: GameState; cubes: Cube[]; farmCube: Cube } {
     `workers=${res.lastPayroll.workers} due=${res.lastPayroll.due}`
   );
   const totalAfter =
-    res.gold +
-    res.palaceOfPeople.gold +
-    sumCitizenWealth(res.citizens) +
-    res.peoplesBank.gold;
+    (res.gold + res.palaceOfPeople.gold + sumCitizenWealth(res.citizens) + res.peoplesBank.gold) * 100 +
+    (res.treasurySilver ?? 0) + (res.palaceOfPeople.silver ?? 0) + (res.peoplesBank.silver ?? 0) +
+    res.citizens.reduce((a, c) => a + (c.wageSilver ?? 0), 0);
   check(
     'world gold conserved exactly through the crew payroll month',
     totalAfter === totalBefore,

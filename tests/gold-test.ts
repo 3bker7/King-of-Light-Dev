@@ -142,15 +142,15 @@ function ticks(s: GameState, n: number): GameState {
   const s = createFreshGameState(11);
   const warehouse = { ...s.warehouse, fish: 50 };
   // Sell 10 fish into a fund holding only 30 -> partial fill, conservation across gold+fund
-  const sell = executeTrade(s.cubes, 0, warehouse, s.prices, {}, {}, 'fish', 'sell', 10, undefined, 30);
+  const sell = executeTrade(s.cubes, 0, warehouse, s.prices, {}, {}, 'fish', 'sell', 10, undefined, 0.3); // palace fund 30 silver
   check('bourse sell: palace-limited flag on short fund', sell.palaceLimited === true);
   check('bourse sell: filled qty < requested', sell.tradedQty < 10 && sell.tradedQty > 0, `filled=${sell.tradedQty}`);
-  check('bourse sell: gold gained == fund paid out', sell.gold === 30 - sell.palaceGold && sell.gold === sell.totalGoldMoved,
+  check('bourse sell: gold gained == fund paid out', Math.abs(sell.gold - (0.3 - sell.palaceGold)) < 1e-9 && sell.gold === sell.totalGoldMoved,
     `gold=${sell.gold} palaceAfter=${sell.palaceGold}`);
   check('bourse sell: warehouse lost exactly the filled qty', sell.warehouse.fish === 50 - sell.tradedQty);
   // Buy 5 fish with 500 gold into a fund of 1000 -> payment lands in the fund
   const buy = executeTrade(s.cubes, 500, s.warehouse, s.prices, {}, {}, 'fish', 'buy', 5, undefined, 1000);
-  check('bourse buy: treasury loss == fund gain', 500 - buy.gold === buy.palaceGold - 1000,
+  check('bourse buy: treasury loss == fund gain', Math.abs((500 - buy.gold) - (buy.palaceGold - 1000)) < 1e-9,
     `goldAfter=${buy.gold} palaceAfter=${buy.palaceGold}`);
   check('bourse buy: resources arrived', buy.warehouse.fish === (s.warehouse.fish ?? 0) + 5);
 }

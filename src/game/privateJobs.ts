@@ -60,12 +60,16 @@ export function getPrivateAdWage(
   const base = WAGE_BY_THEME[themeId] ?? 0;
   const floor = Math.max(
     0,
-    Math.floor(Number.isFinite(minimumWageGold) ? minimumWageGold : GENESIS_MINIMUM_WAGE_GOLD)
+    Math.floor((Number.isFinite(minimumWageGold) ? minimumWageGold : GENESIS_MINIMUM_WAGE_GOLD) * 2) / 2
   );
+  // The premium must survive wage-floor indexation: when the floor
+  // rises above the table wage, private work still pays 15% above
+  // the floor instead of collapsing to exactly the crown wage.
+  const premiumFloor = Math.ceil(floor * PRIVATE_WAGE_MULTIPLIER);
   if (factor === 1) {
-    return Math.max(floor, Math.round(base * PRIVATE_WAGE_MULTIPLIER));
+    return Math.max(premiumFloor, Math.round(base * PRIVATE_WAGE_MULTIPLIER));
   }
-  return Math.max(floor, Math.round(base * factor * PRIVATE_WAGE_MULTIPLIER));
+  return Math.max(premiumFloor, Math.round(base * factor * PRIVATE_WAGE_MULTIPLIER));
 }
 
 // Element 4.2: Sync private ads with live private businesses (post missing slots, close invalid/orphaned ads)

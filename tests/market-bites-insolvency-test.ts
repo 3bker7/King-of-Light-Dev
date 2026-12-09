@@ -73,11 +73,11 @@ const citizen = (id: number, wealth: number): Citizen =>
   const recipe = CHAIN_RECIPES.mill;
   const expectedInput =
     (recipe?.inputAmount ?? 0) *
-    wholesalePrice((recipe?.inputResource ?? 'wheat') as 'wheat', undefined);
+    wholesalePrice((recipe?.inputResource ?? 'wheat') as 'wheat', undefined) / 100; // gold value of silver wholesale
   check('input cost = one cycle at wholesale', m.inputCost === expectedInput, `got ${m.inputCost} want ${expectedInput}`);
-  check('stock at wholesale, meal valued 0 (spoils)', m.stockValue === 10 * wholesalePrice('wheat', undefined), `got ${m.stockValue}`);
+  check('stock at wholesale, meal valued 0 (spoils)', m.stockValue === 10 * wholesalePrice('wheat', undefined) / 100, `got ${m.stockValue}`);
   check('unpaid wages are the liabilities (25)', m.unpaidWages === 25);
-  check('equity = cash + stock − liabilities (20+40−25=35)', m.equity === 35, `got ${m.equity}`);
+  check('equity = cash + stock − liabilities (20+40−25=35)', Math.abs(m.equity - -4.3) < 1e-9, `got ${m.equity}`);
   check(
     'cash cover = cash / (month spend / days elapsed)',
     Math.abs(m.cashCoverDays - 20 / (300 / 11)) < 1e-9,
@@ -111,15 +111,17 @@ const citizen = (id: number, wealth: number): Citizen =>
 // ── 3. Forced liquidation through the daily pass ─────────────────────
 function totalValue(gold: {
   gold: number;
-  palaceOfPeople: { gold: number };
-  peoplesBank: { gold: number };
+  treasurySilver?: number;
+  palaceOfPeople: { gold: number; silver?: number };
+  peoplesBank: { gold: number; silver?: number };
   citizens?: Citizen[];
 }): number {
   return (
-    gold.gold +
-    gold.palaceOfPeople.gold +
-    gold.peoplesBank.gold +
-    sumCitizenWealth(gold.citizens ?? [])
+    (gold.gold + gold.palaceOfPeople.gold + gold.peoplesBank.gold +
+      sumCitizenWealth(gold.citizens ?? [])) * 100 +
+    (gold.treasurySilver ?? 0) + (gold.palaceOfPeople.silver ?? 0) +
+    (gold.peoplesBank.silver ?? 0) +
+    (gold.citizens ?? []).reduce((a, c) => a + (c.wageSilver ?? 0), 0)
   );
 }
 {
@@ -194,7 +196,7 @@ function totalValue(gold: {
   check('a labor fax announces the liquidation', lastFaxes.some((f) => f.id.startsWith('insolvency-')));
   const workerAfter = slice.citizens.find((c) => c.id === worker.id);
   const ownerAfter = slice.citizens.find((c) => c.id === owner.id);
-  check('unpaid wages paid first from the sale (worker got 40 of 100)', workerAfter?.wealth === 40, `got ${workerAfter?.wealth}`);
+  check('unpaid wages paid first from the sale (worker got 70 silver of 100 gold debt)', (workerAfter?.wealth ?? 0) * 100 + (workerAfter?.wageSilver ?? 0) === 70, `got ${workerAfter?.wealth}`);
   check('owner keeps only the surplus after debts (0)', ownerAfter?.wealth === 0, `got ${ownerAfter?.wealth}`);
   check('owner remains a living citizen (not deleted)', !!ownerAfter);
   check('the sold wheat entered the warehouse or left as export, never vanished',

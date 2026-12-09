@@ -56,7 +56,8 @@ export function flooredWage(
   minimumWageGold: number,
   factor = 1
 ): number {
-  const floor = Math.max(0, Math.floor(minimumWageGold));
+  // Half-gold steps: the indexed floor rises by 0.5 gold a quarter.
+  const floor = Math.max(0, Math.floor(minimumWageGold * 2) / 2);
   if (factor === 1) {
     return Math.max(Math.floor(baseWage), floor);
   }
@@ -176,7 +177,7 @@ export function migrateMinimumWageGold(raw: unknown): number {
   if (typeof raw !== 'number' || !Number.isFinite(raw)) {
     return GENESIS_MINIMUM_WAGE_GOLD;
   }
-  const v = Math.floor(raw);
+  const v = Math.floor(raw * 4) / 4;
   if (v < GENESIS_MINIMUM_WAGE_GOLD) return GENESIS_MINIMUM_WAGE_GOLD;
   if (v > MINIMUM_WAGE_DECREE_MAX) return GENESIS_MINIMUM_WAGE_GOLD;
   return v;

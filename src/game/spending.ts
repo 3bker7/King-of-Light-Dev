@@ -17,8 +17,9 @@ import {
   MAX_OUTFITS_PER_CITIZEN,
   WEAR_MAX,
 } from './wardrobe';
-import { derivedClothingPrice, derivedShoesPrice } from './pricing';
+import { derivedClothingPrice, derivedShoesPrice, wholesalePrice } from './pricing';
 import { BASE_BUY_PRICES } from './constants';
+import { purseAdd, purseValueSilver, roundToCopperStep } from './silver';
 import {
   explainFoodShortage,
   listFoodPointsOfSale,
@@ -31,7 +32,7 @@ import {
 } from './foodChannel';
 import {
   formatTransferLabelAr,
-  transferGold,
+  transferSilverExact,
   type CitizenGoldShare,
   type GoldStateSlice,
 } from './goldLedger';
@@ -55,6 +56,8 @@ import type {
 } from './types';
 
 export const LEISURE_VENUE_MONTHLY_CAP = 20;
+/** One food unit per person per day, aggregated by the monthly pass. */
+export const FOOD_UNITS_PER_PERSON_MONTH = 30;
 
 /**
  * V5 Prompt 6 Element 4: Deterministic 32-bit unsigned hash over (citizenId + totalMonths)
@@ -133,6 +136,7 @@ export interface CitizenSpendingInput {
   totalMonths: number;
   lastSpentMonth: number;
   palaceOfPeople?: PalaceOfPeople;
+  treasurySilver?: number;
   staffedSlots?: Set<string>;
   rng?: () => number;
   /** V5 Prompt 8: chain stores (venue meals/drinks, clothing-shop stock). */
@@ -148,6 +152,7 @@ export interface CitizenSpendingInput {
 export interface CitizenSpendingResult {
   warehouse: Warehouse;
   gold: number;
+  treasurySilver: number;
   citizens: Citizen[];
   citizenWealth: number;
   palaceOfPeople: PalaceOfPeople;
@@ -159,6 +164,10 @@ export interface CitizenSpendingResult {
   treasuryLeisureGain: number;
   privateOwnerGains: number;
   foodUnitsSold: number;
+  /** Real monthly retail requests by good (units), for price formation. */
+  demandVolumes?: Record<string, number>;
+  /** Real monthly retail supply made available by good (units). */
+  supplyVolumes?: Record<string, number>;
   usedImports: boolean;
   importedFoodUnits?: number;
   /** V5 Prompt 8: chain state after venue consumption + clothing sales. */
@@ -262,12 +271,12 @@ function buildSequentialShares(
   payers: Citizen[],
   amount: number
 ): { shares: CitizenGoldShare[]; total: number } {
-  let remaining = Math.max(0, Math.floor(amount));
+  let remaining = Math.max(0, Math.round(amount * 2) / 2);
   let total = 0;
   const shares: CitizenGoldShare[] = [];
   for (const p of payers) {
     if (remaining <= 0) break;
-    const take = Math.min(Math.max(0, Math.floor(p.wealth)), remaining);
+    const take = Math.min(purseValueSilver({ gold: p.wealth, silver: p.wageSilver ?? 0 }), remaining);
     if (take > 0) {
       shares.push({ citizenId: p.id, amount: take });
       total += take;
@@ -298,6 +307,7 @@ export function runCitizenSpending(
     return {
       warehouse: input.warehouse,
       gold: input.gold,
+      treasurySilver: input.treasurySilver ?? 0,
       citizens: input.citizens,
       citizenWealth: sumCitizenWealth(input.citizens),
       palaceOfPeople: basePalace,
@@ -309,6 +319,8 @@ export function runCitizenSpending(
       treasuryLeisureGain: 0,
       privateOwnerGains: 0,
       foodUnitsSold: 0,
+      demandVolumes: {},
+      supplyVolumes: {},
       usedImports: false,
       importedFoodUnits: 0,
       chains: input.chains,
@@ -325,6 +337,7 @@ export function runCitizenSpending(
 
   let goldSlice: GoldStateSlice = {
     gold: Math.max(0, Math.floor(input.gold)),
+    treasurySilver: input.treasurySilver ?? 0,
     citizens: initialCitizens,
     citizenWealth: sumCitizenWealth(initialCitizens),
     palaceOfPeople: basePalace,
@@ -479,6 +492,8 @@ export function runCitizenSpending(
   let privateOwnerGains = 0;
   let foodUnitsSold = 0;
   let importedFoodUnits = 0;
+  const demandVolumes: Record<string, number> = {};
+  const supplyVolumes: Record<string, number> = {};
 
   // 2.2 FOOD SPENDING (essentials BEFORE luxuries)
   // =========================================================================
@@ -598,16 +613,16 @@ export function runCitizenSpending(
       0
     );
     const warehouseFood = getTotalFood(nextWarehouse);
-    const shortfall = Math.max(0, input.population - shelfTotal - warehouseFood);
+    const shortfall = Math.max(0, input.population * FOOD_UNITS_PER_PERSON_MONTH - shelfTotal - warehouseFood);
     if (shortfall > 0) {
-      const importUnitPrice = Math.max(1, Math.round(unitCost * 1.5));
-      const affordable = Math.floor(Math.max(0, goldSlice.gold) / importUnitPrice);
+      const importUnitPrice = Math.max(1, roundToCopperStep(retailPrice('crops') * 1.5)); // silver, live price
+      const affordable = Math.floor(purseValueSilver({ gold: goldSlice.gold, silver: goldSlice.treasurySilver ?? 0 }) / importUnitPrice);
       const units = Math.min(shortfall, affordable);
       if (units > 0) {
-        const tx = transferGold(goldSlice, {
+        const tx = transferSilverExact(goldSlice, {
           from: 'treasury',
           to: 'palace',
-          amount: units * importUnitPrice,
+          amountSilver: units * importUnitPrice,
           kind: 'trade',
           labelAr: 'استيراد غذاء إلى مخزن المملكة',
         });
@@ -619,6 +634,58 @@ export function runCitizenSpending(
           stats.importSink += units * importUnitPrice;
         }
       }
+    }
+  }
+
+  // Monthly quantity law: citizens eat 1 unit/person/day. This pass
+  // aggregates the month's daily shelf restocks (the live legs still
+  // carry stock day by day): warehouse stock is moved to staffed
+  // shelves up to the month's real need, cheapest food first. A
+  // private receiver pays the wholesale price to the treasury for
+  // every unit moved, exactly as a restock leg's frozen order does;
+  // a crown shelf moves its own stock internally. No unit is created.
+  if (posList.length > 0 && nextChains) {
+    const monthlyNeed = Math.max(0, input.population) * FOOD_UNITS_PER_PERSON_MONTH;
+    let shelfAvailable = (Object.keys(RETAIL_FOOD_AR) as RetailFoodKey[]).reduce(
+      (sum, g) => sum + totalShelfStock(nextChains, posList, g), 0);
+    const goodsByPrice = (Object.keys(RETAIL_FOOD_AR) as RetailFoodKey[])
+      .sort((a, b) => retailPrice(a) - retailPrice(b));
+    for (const good of goodsByPrice) {
+      if (shelfAvailable >= monthlyNeed) break;
+      for (const pos of posList) {
+        if (shelfAvailable >= monthlyNeed) break;
+        if (!posGoods(pos).includes(good)) continue;
+        const store = chainStoreOf(pos.storeKey);
+        if (!store) continue;
+        let move = Math.min(
+          monthlyNeed - shelfAvailable,
+          Math.max(0, Math.floor(nextWarehouse[good] ?? 0)),
+          Math.max(0, 600 - (store[good] ?? 0))
+        );
+        if (move <= 0) continue;
+        if (pos.ownerId !== null) {
+          const unitWholesale = wholesalePrice(good, input.prices);
+          const owner = getCitizens().find((c) => c.id === pos.ownerId);
+          const ownerSilver = owner
+            ? purseValueSilver({ gold: owner.wealth, silver: owner.wageSilver ?? 0 }) : 0;
+          move = Math.min(move, Math.floor(ownerSilver / Math.max(0.5, unitWholesale)));
+          if (move <= 0) continue;
+          const dueSilver = Math.round(move * unitWholesale * 2) / 2;
+          const tx = transferSilverExact(goldSlice, {
+            from: 'citizens', to: 'treasury', citizenId: pos.ownerId,
+            amountSilver: dueSilver, kind: 'shop',
+            labelAr: 'شراء محل خاص غذاء بالجملة', exact: true,
+          });
+          if (!tx.ok) continue;
+          goldSlice = tx.state;
+        }
+        nextWarehouse[good] = Math.max(0, (nextWarehouse[good] ?? 0) - move);
+        store[good] = (store[good] ?? 0) + move;
+        shelfAvailable += move;
+      }
+    }
+    for (const good of Object.keys(RETAIL_FOOD_AR) as RetailFoodKey[]) {
+      supplyVolumes[good] = totalShelfStock(nextChains, posList, good);
     }
   }
 
@@ -641,8 +708,8 @@ export function runCitizenSpending(
     goldSlice = {
       ...goldSlice,
       citizens: (goldSlice.citizens ?? []).map((c) => {
-        if (c.id === fromId) return { ...c, wealth: Math.max(0, c.wealth - amount) };
-        if (c.id === toId) return { ...c, wealth: c.wealth + amount };
+        if (c.id === fromId) { const q = purseAdd({ gold: c.wealth, silver: c.wageSilver ?? 0 }, -amount); return { ...c, wealth: q.gold, wageSilver: q.silver }; }
+        if (c.id === toId) { const q = purseAdd({ gold: c.wealth, silver: c.wageSilver ?? 0 }, amount); return { ...c, wealth: q.gold, wageSilver: q.silver }; }
         return c;
       }),
     };
@@ -653,40 +720,44 @@ export function runCitizenSpending(
     const members = getCitizens().filter((c) => memberSet.has(c.id));
     const householdSize = members.length;
     if (householdSize <= 0) continue;
+    const householdFoodNeed = householdSize * FOOD_UNITS_PER_PERSON_MONTH;
 
     const payers = getOrderedHouseholdPayers(members, currentMonth);
-    const totalPayerWealth = payers.reduce((s, p) => s + p.wealth, 0);
+    const totalPayerWealth = payers.reduce((s, p) => s + purseValueSilver({ gold: p.wealth, silver: p.wageSilver ?? 0 }), 0); // silver
 
     if (posList.length === 0 || !nextChains) {
       // No point of sale in the kingdom (or no chain state supplied by
       // a legacy caller): the palace import channel, exactly as
       // before this element — citizens pay the palace 1.5× per unit.
       usedImports = true;
-      const fullHouseholdCost = Math.round(householdSize * unitCost * 1.5);
+      let importedThisHousehold = 0;
+      let importPaidThisHousehold = 0;
+      const fullHouseholdCost = roundToCopperStep(householdFoodNeed * retailPrice('crops') * 1.5); // silver
       if (totalPayerWealth >= fullHouseholdCost) {
         const { shares, total } = buildSequentialShares(payers, fullHouseholdCost);
         let paid = 0;
         if (total > 0 && shares.length > 0) {
-          const tx = transferGold(goldSlice, {
+          const tx = transferSilverExact(goldSlice, {
             from: 'citizens',
             to: 'palace',
-            amount: total,
+            amountSilver: total,
             citizenShares: shares,
             kind: 'shop',
             labelAr: 'استيراد غذاء للمواطنين',
           });
           if (tx.ok) {
             goldSlice = tx.state;
-            paid = tx.moved;
+            paid = tx.movedSilver;
           }
         }
         stats.importSink += paid;
         totalCitizenSpent += paid;
-        importedFoodUnits += householdSize;
+        importPaidThisHousehold = paid;
+        importedFoodUnits += householdFoodNeed; importedThisHousehold = householdFoodNeed;
       } else {
-        const importUnitCost = Math.max(1, Math.round(unitCost * 1.5));
+        const importUnitCost = Math.max(1, roundToCopperStep(retailPrice('crops') * 1.5)); // silver
         const boughtUnits = Math.min(
-          householdSize,
+          householdFoodNeed,
           Math.floor(totalPayerWealth / importUnitCost)
         );
         if (boughtUnits > 0) {
@@ -696,35 +767,56 @@ export function runCitizenSpending(
           );
           let paid = 0;
           if (total > 0 && shares.length > 0) {
-            const tx = transferGold(goldSlice, {
+            const tx = transferSilverExact(goldSlice, {
               from: 'citizens',
               to: 'palace',
-              amount: total,
+              amountSilver: total,
               citizenShares: shares,
               kind: 'shop',
               labelAr: 'استيراد غذاء للمواطنين',
             });
             if (tx.ok) {
               goldSlice = tx.state;
-              paid = tx.moved;
+              paid = tx.movedSilver;
             }
           }
           stats.importSink += paid;
           totalCitizenSpent += paid;
-          importedFoodUnits += boughtUnits;
+          importPaidThisHousehold = paid;
+          importedFoodUnits += boughtUnits; importedThisHousehold = boughtUnits;
         }
-        stats.unmetFood += Math.max(0, householdSize - boughtUnits);
+        stats.unmetFood += Math.ceil(Math.max(0, householdFoodNeed - boughtUnits) / FOOD_UNITS_PER_PERSON_MONTH);
         // R4: a partially fed (or unfed) household is hungry — no
         // non-food spend for its members this month.
-        if (householdSize - boughtUnits > 0) {
+        if (boughtUnits < householdFoodNeed * 0.8) {
           householdUnmet.add(members[0].householdId);
         }
-        if (householdSize - boughtUnits > 0) {
+        if (householdFoodNeed - boughtUnits > 0) {
           foodCauses.push({
             sentenceAr:
               'لا نقطة بيع في المملكة (لا محل ولا مخبز مُشغّل) — الاستيراد يوزَّع من القصر، ومن لا مال له لا يأكل: ابنِ محلًا واشغّله.',
             rootThemeId: null,
           });
+        }
+      }
+      demandVolumes.crops = (demandVolumes.crops ?? 0) + householdFoodNeed;
+      supplyVolumes.crops = (supplyVolumes.crops ?? 0) + importedThisHousehold;
+      // Same retail split as a shelf sale: 70% seller (the treasury as
+      // importer of record), 30% palace fee. Without this the import
+      // channel starved the treasury and the king could never afford
+      // the shop that replaces imports.
+      if (importPaidThisHousehold > 0) {
+        const sellerShare = Math.floor(importPaidThisHousehold * 0.7 * 2) / 2;
+        if (sellerShare > 0) {
+          const txSeller = transferSilverExact(goldSlice, {
+            from: 'palace', to: 'treasury', amountSilver: sellerShare,
+            kind: 'shop', labelAr: 'حصة الخزينة من استيراد الغذاء', exact: true,
+          });
+          if (txSeller.ok) {
+            goldSlice = txSeller.state;
+            treasuryFoodGain += sellerShare;
+            stats.foodRevenue += sellerShare;
+          }
         }
       }
       continue;
@@ -742,7 +834,7 @@ export function runCitizenSpending(
       .filter((g) => totalShelfStock(nextChains, posList, g) > 0)
       .sort((a, b) => retailPrice(a) - retailPrice(b));
     const basket = new Map<RetailFoodKey, Array<{ pos: FoodPointOfSale; units: number }>>();
-    let remainingNeed = householdSize;
+    let remainingNeed = householdFoodNeed;
     let remainingMoney = totalPayerWealth;
     for (const good of stockedGoods) {
       if (remainingNeed <= 0) break;
@@ -779,7 +871,7 @@ export function runCitizenSpending(
         remainingMoney -= got * price;
       }
     }
-    const boughtUnits = householdSize - remainingNeed;
+    const boughtUnits = householdFoodNeed - remainingNeed;
     const totalDue = (Object.keys(RETAIL_FOOD_AR) as RetailFoodKey[]).reduce(
       (s, g) =>
         s +
@@ -787,6 +879,13 @@ export function runCitizenSpending(
       0
     );
 
+    for (const [good, legs] of basket) {
+      demandVolumes[good] = (demandVolumes[good] ?? 0) + legs.reduce((a, l) => a + l.units, 0);
+    }
+    if (remainingNeed > 0) {
+      const demandGood = stockedGoods[0] ?? 'crops';
+      demandVolumes[demandGood] = (demandVolumes[demandGood] ?? 0) + remainingNeed;
+    }
     if (boughtUnits <= 0 || totalDue <= 0) {
       stats.unmetFood += householdSize;
       // R4: nothing bought = the household is hungry this month.
@@ -890,15 +989,15 @@ export function runCitizenSpending(
         if (due <= 0) continue;
         const store = chainStoreOf(leg.pos.storeKey);
         if (!store || store[good] < leg.units) continue; // re-verified at payment
-        const ownerShare = Math.floor(due * 0.7);
+        const ownerShare = Math.floor(due * 0.7 * 2) / 2;
         const sinkShare = due - ownerShare;
         let ok = true;
         if (sinkShare > 0) {
-          const txSink = transferGold(goldSlice, {
+          const txSink = transferSilverExact(goldSlice, {
             from: 'citizens',
             to: 'palace',
             citizenId: buyer.id,
-            amount: sinkShare,
+            amountSilver: sinkShare,
             kind: 'shop',
             labelAr: 'رسوم بيع غذاء بالتجزئة',
             exact: true,
@@ -916,11 +1015,11 @@ export function runCitizenSpending(
             // the owner's share simply stays in the family wallet.
             privateOwnerGains += 0;
           } else {
-            const txRev = transferGold(goldSlice, {
+            const txRev = transferSilverExact(goldSlice, {
               from: 'citizens',
               to: 'treasury',
               citizenId: buyer.id,
-              amount: ownerShare,
+              amountSilver: ownerShare,
               kind: 'shop',
               labelAr: 'مبيعات غذاء للمواطنين',
               exact: true,
@@ -945,16 +1044,16 @@ export function runCitizenSpending(
       }
     }
     totalCitizenSpent += paidTotal;
-    const unmet = householdSize - soldUnits;
-    stats.unmetFood += Math.max(0, unmet);
-    // R4: a partially fed household is hungry this month.
-    if (unmet > 0) householdUnmet.add(members[0].householdId);
+    const unmet = householdFoodNeed - soldUnits;
+    stats.unmetFood += Math.ceil(Math.max(0, unmet) / FOOD_UNITS_PER_PERSON_MONTH);
+    // R4: a household below 80% of its monthly food need is hungry.
+    if (soldUnits < householdFoodNeed * 0.8) householdUnmet.add(members[0].householdId);
     foodTrips.push({
       householdId: members[0].householdId,
       buyerId: buyer.id,
       venueCubeId: firstLeg?.pos.cubeId ?? null,
       units: soldUnits,
-      paidGold: paidTotal,
+      paidGold: paidTotal / 100, // gold-equivalent of silver paid
       internalTransfers,
     });
     if (unmet > 0) {
@@ -1033,10 +1132,10 @@ export function runCitizenSpending(
   ): boolean => {
     const citizen = getCitizens().find((c) => c.id === citizenId);
     if (!citizen) return false;
-    const spend = Math.min(citizen.wealth, price);
+    const spend = Math.min(purseValueSilver({ gold: citizen.wealth, silver: citizen.wageSilver ?? 0 }), price);
     if (spend < price || spend <= 0) return false;
 
-    const ownerShare = Math.floor(spend * 0.7);
+    const ownerShare = Math.floor(spend * 0.7 * 2) / 2;
     const sinkShare = spend - ownerShare;
     const ownerExists =
       venue.ownerId !== null && getCitizens().some((c) => c.id === venue.ownerId);
@@ -1044,11 +1143,11 @@ export function runCitizenSpending(
     // 1. Transfer 30% leisure sink: citizens -> palace via transferGold
     let nextSlice = goldSlice;
     if (sinkShare > 0) {
-      const txSink = transferGold(nextSlice, {
+      const txSink = transferSilverExact(nextSlice, {
         from: 'citizens',
         to: 'palace',
         citizenId,
-        amount: sinkShare,
+        amountSilver: sinkShare,
         kind: 'shop',
         labelAr: 'رسوم إنفاق ترفيهي',
         exact: true,
@@ -1065,19 +1164,19 @@ export function runCitizenSpending(
           nextSlice = {
             ...nextSlice,
             citizens: (nextSlice.citizens ?? []).map((c) => {
-              if (c.id === citizenId) return { ...c, wealth: Math.max(0, c.wealth - ownerShare) };
-              if (c.id === venue.ownerId) return { ...c, wealth: c.wealth + ownerShare };
+              if (c.id === citizenId) { const q = purseAdd({ gold: c.wealth, silver: c.wageSilver ?? 0 }, -ownerShare); return { ...c, wealth: q.gold, wageSilver: q.silver }; }
+              if (c.id === venue.ownerId) { const q = purseAdd({ gold: c.wealth, silver: c.wageSilver ?? 0 }, ownerShare); return { ...c, wealth: q.gold, wageSilver: q.silver }; }
               return c;
             }),
           };
         }
         privateOwnerGains += ownerShare;
       } else {
-        const txRev = transferGold(nextSlice, {
+        const txRev = transferSilverExact(nextSlice, {
           from: 'citizens',
           to: 'treasury',
           citizenId,
-          amount: ownerShare,
+          amountSilver: ownerShare,
           kind: 'shop',
           labelAr: 'إنفاق المواطنين: مطاعم وترفيه وفنادق',
           exact: true,
@@ -1465,7 +1564,7 @@ export function runCitizenSpending(
         // B22: the outfit costs the LIVE bourse price of clothes at
         // purchase time — never the abolished fixed 15.
         const clothingPrice = derivedClothingPrice(input.prices);
-        if (citizen.wealth < clothingPrice + CLOTHING_BUY_RESERVE) continue;
+        if (purseValueSilver({ gold: citizen.wealth, silver: citizen.wageSilver ?? 0 }) < clothingPrice + CLOTHING_BUY_RESERVE * 100) continue;
         // R14: the NEAREST stocked clothing shop serves him — same
         // destination comparator as food and leisure.
         const outfitHomeCube = cubeByIdForFood.get(citizen.homeCubeId ?? -1);
@@ -1480,16 +1579,16 @@ export function runCitizenSpending(
         // the palace, 70% to the shop owner (private) or treasury (royal),
         // all through the audited transferGold — no gold is minted.
         const spend = clothingPrice;
-        const ownerShare = Math.floor(spend * 0.7);
+        const ownerShare = Math.floor(spend * 0.7 * 2) / 2;
         const sinkShare = spend - ownerShare;
         let nextSlice = goldSlice;
         let ok = true;
         if (sinkShare > 0) {
-          const txSink = transferGold(nextSlice, {
+          const txSink = transferSilverExact(nextSlice, {
             from: 'citizens',
             to: 'palace',
             citizenId: cid,
-            amount: sinkShare,
+            amountSilver: sinkShare,
             kind: 'shop',
             labelAr: 'رسوم شراء ملابس',
             exact: true,
@@ -1505,19 +1604,19 @@ export function runCitizenSpending(
               nextSlice = {
                 ...nextSlice,
                 citizens: (nextSlice.citizens ?? []).map((c) => {
-                  if (c.id === cid) return { ...c, wealth: Math.max(0, c.wealth - ownerShare) };
-                  if (c.id === shop.ownerId) return { ...c, wealth: c.wealth + ownerShare };
+                  if (c.id === cid) { const q = purseAdd({ gold: c.wealth, silver: c.wageSilver ?? 0 }, -ownerShare); return { ...c, wealth: q.gold, wageSilver: q.silver }; }
+                  if (c.id === shop.ownerId) { const q = purseAdd({ gold: c.wealth, silver: c.wageSilver ?? 0 }, ownerShare); return { ...c, wealth: q.gold, wageSilver: q.silver }; }
                   return c;
                 }),
               };
             }
             privateOwnerGains += ownerShare;
           } else {
-            const txRev = transferGold(nextSlice, {
+            const txRev = transferSilverExact(nextSlice, {
               from: 'citizens',
               to: 'treasury',
               citizenId: cid,
-              amount: ownerShare,
+              amountSilver: ownerShare,
               kind: 'shop',
               labelAr: 'شراء ملابس المواطنين',
               exact: true,
@@ -1591,7 +1690,7 @@ export function runCitizenSpending(
         // R4: a hungry household buys food, never shoes.
         if (householdUnmet.has(citizen.householdId)) continue;
         const shoesPrice = derivedShoesPrice(input.prices);
-        if (citizen.wealth < shoesPrice + CLOTHING_BUY_RESERVE) continue;
+        if (purseValueSilver({ gold: citizen.wealth, silver: citizen.wageSilver ?? 0 }) < shoesPrice + CLOTHING_BUY_RESERVE * 100) continue;
         // R14: the NEAREST stocked clothing shop serves him.
         const shoesHomeCube = cubeByIdForFood.get(citizen.homeCubeId ?? -1);
         const shop = clothingShops
@@ -1602,16 +1701,16 @@ export function runCitizenSpending(
         if (!shop) break;
 
         const spend = shoesPrice;
-        const ownerShare = Math.floor(spend * 0.7);
+        const ownerShare = Math.floor(spend * 0.7 * 2) / 2;
         const sinkShare = spend - ownerShare;
         let nextSlice = goldSlice;
         let ok = true;
         if (sinkShare > 0) {
-          const txSink = transferGold(nextSlice, {
+          const txSink = transferSilverExact(nextSlice, {
             from: 'citizens',
             to: 'palace',
             citizenId: cid,
-            amount: sinkShare,
+            amountSilver: sinkShare,
             kind: 'shop',
             labelAr: 'رسوم شراء أحذية',
             exact: true,
@@ -1627,19 +1726,19 @@ export function runCitizenSpending(
               nextSlice = {
                 ...nextSlice,
                 citizens: (nextSlice.citizens ?? []).map((c) => {
-                  if (c.id === cid) return { ...c, wealth: Math.max(0, c.wealth - ownerShare) };
-                  if (c.id === shop.ownerId) return { ...c, wealth: c.wealth + ownerShare };
+                  if (c.id === cid) { const q = purseAdd({ gold: c.wealth, silver: c.wageSilver ?? 0 }, -ownerShare); return { ...c, wealth: q.gold, wageSilver: q.silver }; }
+                  if (c.id === shop.ownerId) { const q = purseAdd({ gold: c.wealth, silver: c.wageSilver ?? 0 }, ownerShare); return { ...c, wealth: q.gold, wageSilver: q.silver }; }
                   return c;
                 }),
               };
             }
             privateOwnerGains += ownerShare;
           } else {
-            const txRev = transferGold(nextSlice, {
+            const txRev = transferSilverExact(nextSlice, {
               from: 'citizens',
               to: 'treasury',
               citizenId: cid,
-              amount: ownerShare,
+              amountSilver: ownerShare,
               kind: 'shop',
               labelAr: 'شراء أحذية المواطنين',
               exact: true,
@@ -1682,6 +1781,14 @@ export function runCitizenSpending(
     }
   }
 
+  // Internal price flows above are SILVER; stats/gains/ledger report
+  // gold-equivalent so treasury accounting stays in one unit.
+  stats.foodRevenue /= 100; stats.leisureRevenue /= 100;
+  stats.importSink /= 100; stats.leisureSink /= 100;
+  treasuryFoodGain /= 100; treasuryLeisureGain /= 100;
+  treasuryClothingGain /= 100; treasuryShoesGain /= 100;
+  totalCitizenSpent /= 100; privateOwnerGains /= 100;
+
   // Aggregated ledger entries (royal revenue only; private owner shares are citizen-to-citizen)
   const ledgerItems: SpendingLedgerItem[] = [];
   if (treasuryFoodGain > 0) {
@@ -1720,8 +1827,9 @@ export function runCitizenSpending(
   return {
     warehouse: nextWarehouse,
     gold: goldSlice.gold,
+    treasurySilver: goldSlice.treasurySilver ?? 0,
     citizens: getCitizens(),
-    citizenWealth: goldSlice.citizenWealth,
+    citizenWealth: sumCitizenWealth(getCitizens()),
     palaceOfPeople: goldSlice.palaceOfPeople,
     lastMonthStats: stats,
     lastSpentMonth: currentMonth,
@@ -1731,6 +1839,8 @@ export function runCitizenSpending(
     treasuryLeisureGain,
     privateOwnerGains,
     foodUnitsSold,
+    demandVolumes,
+    supplyVolumes,
     usedImports,
     importedFoodUnits,
     chains: nextChains ?? undefined,

@@ -120,7 +120,7 @@ function seated(theme: ThemeId, cubeId: number): Citizen {
     'PRICE: private wage = table × factor × 1.15, floor outermost',
     getPrivateAdWage('farm', 12, 1.35) === 16 && // round(15.525)
       getPrivateAdWage('blacksmith', 12, 1.35) === 25 && // round(24.84)
-      getPrivateAdWage('farm', 12, 0.65) === 12, // round(7.475) → floor
+      getPrivateAdWage('farm', 12, 0.65) === 14, // premium floor ceil(12×1.15)
   );
 }
 

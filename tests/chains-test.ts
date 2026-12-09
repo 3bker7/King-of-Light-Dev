@@ -520,8 +520,10 @@ function sumJobs(chains: ChainState): { wheat: number; flour: number; bread: num
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
         if (/'meat'|"meat"|\.meat(?![A-Za-z0-9_])/.test(line)) {
-          // Sole allowlist: the legacy migration read in cleanAmounts.ts.
-          if (!(rel === join('game', 'cleanAmounts.ts') && line.includes("obj['meat']"))) {
+          // Allowlist: legacy migration read + published Firestore
+          // world-bourse shape, which carries one meat key until rules
+          // are republished for lamb/beef separately.
+          if (!((rel === join('game', 'cleanAmounts.ts') && line.includes("obj['meat']")) || rel === join('net', 'worldBourse.ts'))) {
             liveMeatHits.push(`${rel}:${i + 1}`);
           }
         }
@@ -532,7 +534,7 @@ function sumJobs(chains: ChainState): { wheat: number; flour: number; bread: num
         }
       }
     }
-    check("fence: no live 'meat' resource survives in src/ (only the cleanAmounts migration read)", liveMeatHits.length === 0, liveMeatHits.join(', '));
+    check("fence: no live 'meat' resource survives in src/ (only migration + published world-bourse shape)", liveMeatHits.length === 0, liveMeatHits.join(', '));
     check('fence: legacy meatConsumedByRestaurant is named only in chains.ts + types.ts', totalsFieldHits.length === 0, totalsFieldHits.join(', '));
   }
 }

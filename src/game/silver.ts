@@ -16,11 +16,33 @@
 
 export const SILVER_PER_GOLD = 100;
 
+// Owner ruling 2026-12-08: copper is the denomination below silver.
+// The simplest exact relation that allows prices such as 1.5 silver:
+// 2 copper = 1 silver, therefore 200 copper = 1 gold. Prices move in
+// copper steps (0.5 silver); strong demand moves a full silver.
+export const COPPER_PER_SILVER = 2;
+export const COPPER_PER_GOLD = SILVER_PER_GOLD * COPPER_PER_SILVER;
+
+/** Round a silver amount to the nearest copper (half-silver) step. */
+export function roundToCopperStep(silver: number): number {
+  if (!Number.isFinite(silver)) return 0;
+  return Math.round(silver * COPPER_PER_SILVER) / COPPER_PER_SILVER;
+}
+
+/** Player-facing commodity price: "1.5 فضة" / "5 فضة". */
+export function formatPriceSilverAr(priceSilver: number): string {
+  const v = roundToCopperStep(Math.max(0, priceSilver));
+  const text = Number.isInteger(v) ? String(v) : v.toFixed(1);
+  return `${text} فضة`;
+}
+
 /** Days in the wage month (mirrors MONTH_DAYS in constants). */
 export const WAGE_MONTH_DAYS = 30;
 
 export function goldToSilver(gold: number): number {
-  return Math.floor(gold) * SILVER_PER_GOLD;
+  // Copper-exact: a half-gold wage floor (12.5) is 1,250 silver,
+  // never floored away to 1,200.
+  return roundToCopperStep(Math.max(0, gold) * SILVER_PER_GOLD);
 }
 
 /** Split an integer silver amount into its gold and silver parts. */
@@ -51,7 +73,7 @@ export function formatSilverAr(totalSilver: number): string {
  * = 125,000 silver.
  */
 export function monthlyAdvanceSilver(monthlyWageGold: number): number {
-  return Math.floor(monthlyWageGold) * 125;
+  return roundToCopperStep(Math.max(0, monthlyWageGold) * 125);
 }
 
 /**
@@ -96,12 +118,12 @@ export interface SilverPurse {
 
 export function purseValueSilver(purse: SilverPurse): number {
   return Math.max(0, Math.floor(purse.gold)) * SILVER_PER_GOLD +
-    Math.min(SILVER_PER_GOLD - 1, Math.max(0, Math.floor(purse.silver)));
+    Math.min(SILVER_PER_GOLD - 0.5, Math.max(0, roundToCopperStep(purse.silver)));
 }
 
 /** Add (or remove, when negative) silver value to a purse, exactly. */
 export function purseAdd(purse: SilverPurse, deltaSilver: number): SilverPurse {
-  const value = Math.max(0, purseValueSilver(purse) + Math.floor(deltaSilver));
+  const value = Math.max(0, purseValueSilver(purse) + roundToCopperStep(deltaSilver));
   return {
     gold: Math.floor(value / SILVER_PER_GOLD),
     silver: value % SILVER_PER_GOLD,
@@ -118,7 +140,7 @@ export function pursePay(
   purse: SilverPurse,
   amountSilver: number
 ): { purse: SilverPurse; paidSilver: number } {
-  const want = Math.max(0, Math.floor(amountSilver));
+  const want = Math.max(0, roundToCopperStep(amountSilver));
   const paidSilver = Math.min(want, purseValueSilver(purse));
   return { purse: purseAdd(purse, -paidSilver), paidSilver };
 }
@@ -132,8 +154,8 @@ export function creditCitizenSilver(
   amountSilver: number
 ): { gold: number; fraction: number } {
   const total =
-    Math.min(SILVER_PER_GOLD - 1, Math.max(0, Math.floor(currentFraction))) +
-    Math.max(0, Math.floor(amountSilver));
+    Math.min(SILVER_PER_GOLD - 0.5, Math.max(0, roundToCopperStep(currentFraction))) +
+    Math.max(0, roundToCopperStep(amountSilver));
   return {
     gold: Math.floor(total / SILVER_PER_GOLD),
     fraction: total % SILVER_PER_GOLD,

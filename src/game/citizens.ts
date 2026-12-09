@@ -1860,7 +1860,7 @@ export function sanitizeCitizensOnHydrate(
       // lifelong resident). Old saves carry neither field.
       wageSilver:
         typeof raw.wageSilver === 'number' && Number.isFinite(raw.wageSilver)
-          ? Math.min(99, Math.max(0, Math.floor(raw.wageSilver)))
+          ? Math.min(99.5, Math.max(0, Math.round(raw.wageSilver * 2) / 2))
           : 0,
       arrivedDay:
         typeof raw.arrivedDay === 'number' &&

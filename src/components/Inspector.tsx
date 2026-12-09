@@ -42,7 +42,7 @@ import { getBankCubeAskPrice } from '../game/bank';
 import {
   CLASS_LABELS_AR,
   computeClassDistribution,
-  computeUpkeepDue,
+  crownUpkeepDue,
 } from '../game/classes';
 import { getGrossPayrollBase } from '../game/decrees';
 import { formatPopulationCausesAr } from '../game/family';
@@ -1396,11 +1396,13 @@ export function Inspector({
               state.cubes,
               state.totalMonths
             );
-            const upkeep = computeUpkeepDue(
+            const upkeep = crownUpkeepDue(
               state.cubes,
               state.population,
               state.totalMonths + 1
             );
+            const upkeepAvailable = state.gold + (state.treasurySilver ?? 0) / 100 +
+              state.palaceOfPeople.gold + (state.palaceOfPeople.silver ?? 0) / 100;
             const degradedCount = state.cubes.filter(
               (c) => c.owner === 'player' && c.degraded
             ).length;
@@ -1454,13 +1456,13 @@ export function Inspector({
                   </span>
                   <span
                     className={`font-extrabold tabular-nums-latin ${
-                      upkeep.total > state.gold
+                      upkeep > upkeepAvailable
                         ? 'text-[#A83629]'
                         : 'text-[#2B2118]'
                     }`}
                   >
-                    {upkeep.total} ذهب
-                    {upkeep.total > state.gold ? ' — تتجاوز الخزينة!' : ''}
+                    {upkeep} ذهب
+                    {upkeep > upkeepAvailable ? ' — تتجاوز الخزينة والقصر!' : ''}
                   </span>
                 </div>
                 {degradedCount > 0 && (
@@ -2611,7 +2613,7 @@ export function Inspector({
                     }
                     level={state.level}
                     warehouse={state.warehouse}
-                    gold={state.gold}
+                    gold={state.gold + (state.treasurySilver ?? 0) / 100}
                     prices={state.prices}
                     cubes={state.cubes}
                     showActions

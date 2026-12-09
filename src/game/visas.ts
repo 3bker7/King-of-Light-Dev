@@ -294,7 +294,7 @@ export function applyVisaDepartureLocally(
   // mint instrument and stays with the mint.
   const sweptPurse = purseAdd(
     { gold: state.gold, silver: state.treasurySilver ?? 0 },
-    Math.max(0, Math.floor(citizen.wageSilver ?? 0))
+    Math.max(0, Math.round((citizen.wageSilver ?? 0) * 2) / 2)
   );
 
   const nextState: GameState = {

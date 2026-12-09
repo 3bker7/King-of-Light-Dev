@@ -417,7 +417,7 @@ export function sanitizePalaceOfPeopleOnHydrate(
     Number.isFinite(raw.silver) &&
     raw.silver > 0
   ) {
-    out.silver = Math.min(99, Math.floor(raw.silver));
+    out.silver = Math.min(99.5, Math.round(raw.silver * 2) / 2);
   }
   if (
     typeof raw.totalSinksCollected === 'number' &&

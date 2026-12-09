@@ -930,6 +930,11 @@ export function AdvisorOverlay({
                     — يُطبق على كل عامل قبل أي علاوة، والمرسوم يرفعه فقط ولا
                     يخفضه أبداً.
                   </p>
+                  {state.wageIndex && (
+                    <p className="text-[11px] font-bold text-[#14524A] leading-relaxed">
+                      ربط تلقائي بسلة المعيشة: {state.wageIndex.reasonAr}
+                    </p>
+                  )}
                   <p className="text-[11px] font-bold text-[#8A5F12] leading-relaxed">
                     رفع الحد إلى 1,000 ذهب مشروط بإعادة تسعير شاملة واحدة
                     للاقتصاد (الأجور وتكاليف البناء والأسعار وشرائح الطبقات

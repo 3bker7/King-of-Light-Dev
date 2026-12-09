@@ -86,6 +86,8 @@ import { runDailySolvencyPass } from './insolvency';
 import { createSeededRng, hashSeedString } from './rng';
 import { reseedGoldLedgerCounter, transferGold } from './goldLedger';
 import { runMonthlyProcessor } from './monthlyProcessor';
+import { sanitizeWorldDemandState } from './worldDemand';
+import { sanitizeWageIndexState } from './wageIndex';
 import { runDailyLaborMatching } from './dailyMatching';
 import {
   migrateMinimumWageGold,
@@ -241,6 +243,8 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     salarySystem: state.salarySystem,
     kingsCoin: state.kingsCoin,
     minimumWageGold: state.minimumWageGold,
+    worldDemand: state.worldDemand,
+    wageIndex: state.wageIndex,
     treasurySilver: state.treasurySilver,
     dailyShopGold: state.dailyShopGold,
     inflationIndex: state.inflationIndex,
@@ -624,6 +628,17 @@ function sanitizeLastMonthStats(raw: Partial<LastMonthStats> | undefined): LastM
     ...(opt(raw.medicineStockTotal) !== undefined ? { medicineStockTotal: opt(raw.medicineStockTotal) } : {}),
     // Chain Step 3, element 2: stalled chain slot keys ("cubeId:slot")
     // from last month's end — a forged or malformed entry is dropped.
+    // Silver-price correction stats — preserved (export/import are
+    // gold-equivalents and may carry silver fractions).
+    ...(typeof raw.exportRevenue === 'number' && Number.isFinite(raw.exportRevenue) ? { exportRevenue: Math.max(0, raw.exportRevenue) } : {}),
+    ...(opt(raw.exportUnits) !== undefined ? { exportUnits: opt(raw.exportUnits) } : {}),
+    ...(typeof raw.importCost === 'number' && Number.isFinite(raw.importCost) ? { importCost: Math.max(0, raw.importCost) } : {}),
+    ...(opt(raw.importUnits) !== undefined ? { importUnits: opt(raw.importUnits) } : {}),
+    ...(opt(raw.livingBasketIndex) !== undefined ? { livingBasketIndex: opt(raw.livingBasketIndex) } : {}),
+    ...(typeof raw.wageFloorGold === 'number' && Number.isFinite(raw.wageFloorGold) ? { wageFloorGold: Math.max(0, raw.wageFloorGold) } : {}),
+    ...(opt(raw.projectLandTaxCollected) !== undefined ? { projectLandTaxCollected: opt(raw.projectLandTaxCollected) } : {}),
+    ...(opt(raw.projectLandsTaxed) !== undefined ? { projectLandsTaxed: opt(raw.projectLandsTaxed) } : {}),
+    ...(opt(raw.projectTaxUncollected) !== undefined ? { projectTaxUncollected: opt(raw.projectTaxUncollected) } : {}),
     ...(Array.isArray(raw.stalledChainSlots)
       ? {
           stalledChainSlots: raw.stalledChainSlots.filter(
@@ -918,9 +933,11 @@ export function simulateOfflineProgress(
   let nextTreasurySilver =
     typeof saved.treasurySilver === 'number' &&
     Number.isFinite(saved.treasurySilver)
-      ? Math.min(99, Math.max(0, Math.floor(saved.treasurySilver)))
+      ? Math.min(99.5, Math.max(0, Math.round(saved.treasurySilver * 2) / 2))
       : 0;
-  const nextMinimumWageGold = migrateMinimumWageGold(saved.minimumWageGold);
+  let nextMinimumWageGold = migrateMinimumWageGold(saved.minimumWageGold);
+  let nextWorldDemand = sanitizeWorldDemandState(saved.worldDemand);
+  let nextWageIndex = sanitizeWageIndexState(saved.wageIndex);
   let nextDecrees: Decree[] = sanitizeDecreesOnHydrate(saved.decrees);
   let nextAdvisorBriefing: AdvisorBriefing | null = saved.advisorBriefing ?? null;
 
@@ -1280,6 +1297,7 @@ export function simulateOfflineProgress(
         // compressed production window has no finer day clock).
         gold: {
           gold: nextGold,
+          treasurySilver: nextTreasurySilver,
           citizenWealth: nextCitizenWealth,
           palaceOfPeople: nextPalaceOfPeople,
           peoplesBank: nextPeoplesBank,
@@ -1293,6 +1311,7 @@ export function simulateOfflineProgress(
       nextChains = res.chains;
       if (res.gold) {
         nextGold = res.gold.gold;
+        nextTreasurySilver = res.gold.treasurySilver ?? nextTreasurySilver;
         nextCitizenWealth = res.gold.citizenWealth;
         nextPalaceOfPeople = res.gold.palaceOfPeople;
         nextPeoplesBank = res.gold.peoplesBank;
@@ -1452,6 +1471,7 @@ export function simulateOfflineProgress(
         prices: nextPrices,
         gold: {
           gold: nextGold,
+          treasurySilver: nextTreasurySilver,
           citizenWealth: nextCitizenWealth,
           palaceOfPeople: nextPalaceOfPeople,
           peoplesBank: nextPeoplesBank,
@@ -1469,6 +1489,7 @@ export function simulateOfflineProgress(
       nextChains = solvency.chains;
       nextWarehouse = solvency.warehouse;
       nextGold = solvency.gold.gold;
+      nextTreasurySilver = solvency.gold.treasurySilver ?? nextTreasurySilver;
       nextPalaceOfPeople = solvency.gold.palaceOfPeople;
       nextPeoplesBank = solvency.gold.peoplesBank;
       nextLedger = solvency.gold.ledger;
@@ -1678,6 +1699,8 @@ export function simulateOfflineProgress(
       level: saved.level,
       treasurySilver: nextTreasurySilver,
       minimumWageGold: nextMinimumWageGold,
+      worldDemand: nextWorldDemand,
+      wageIndex: nextWageIndex,
       citizenWealth: nextCitizenWealth,
       citizens: nextCitizens,
       nextCitizenId,
@@ -1748,6 +1771,9 @@ export function simulateOfflineProgress(
     nextCultureLedger = mp.cultureLedger;
     nextMizanSnapshots = mp.mizanSnapshots;
     nextWagePressure = mp.wagePressure;
+    nextWorldDemand = mp.worldDemand;
+    nextWageIndex = mp.wageIndex;
+    nextMinimumWageGold = mp.minimumWageGold;
     nextHealth = mp.health;
     offlineHealth.newCases += mp.summary.health.newCases;
     offlineHealth.recovered += mp.summary.health.recovered;
@@ -2026,6 +2052,8 @@ export function simulateOfflineProgress(
     salarySystem: nextSalarySystem,
     kingsCoin: nextKingsCoin,
     minimumWageGold: nextMinimumWageGold,
+    worldDemand: nextWorldDemand,
+    wageIndex: nextWageIndex,
     treasurySilver: nextTreasurySilver,
     lastPayroll: nextLastPayroll,
     dailyShopGold: 0,

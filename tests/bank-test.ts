@@ -186,16 +186,16 @@ if (sDef && defaultedCubes.length > 0) {
   const cheap = Math.floor(baseFish * 0.8);
   const s = createFreshGameState();
   const out = processBankMonth(slice(s, { prices: { ...BASE_BUY_PRICES, fish: cheap } as Record<string, number> }));
-  check('bot buys 10 fish at 0.8x base', (out.peoplesBank.portfolio as any).fish === 10, `portfolio=${JSON.stringify(out.peoplesBank.portfolio)}`);
-  check('bot buying feeds dailyBought (+10 fish)', out.dailyBought.fish === 10);
-  check('bot gold paid 10*price', out.peoplesBank.gold === 5000 - 10 * cheap, `gold=${out.peoplesBank.gold}`);
-  const rich = Math.ceil(baseFish * 1.3);
+  check('bot buys 100 fish at 0.8x base', (out.peoplesBank.portfolio as any).fish === 100, `portfolio=${JSON.stringify(out.peoplesBank.portfolio)}`);
+  check('bot buying feeds dailyBought (+100 fish)', out.dailyBought.fish === 100);
+  check('bot gold paid 100*price', (out.peoplesBank.gold * 100 + (out.peoplesBank.silver ?? 0)) === 500000 - 100 * cheap, `gold=${out.peoplesBank.gold}`);
+  const rich = Math.ceil(baseFish * 1.5);
   const s2 = createFreshGameState();
-  s2.peoplesBank = { ...s2.peoplesBank, portfolio: { fish: 10 } };
+  s2.peoplesBank = { ...s2.peoplesBank, portfolio: { fish: 100 } };
   const out2 = processBankMonth(slice(s2, { prices: { ...BASE_BUY_PRICES, fish: rich } as Record<string, number> }));
-  check('bot sells 10 fish at 1.3x base', ((out2.peoplesBank.portfolio as any).fish ?? 0) === 0);
-  check('bot selling feeds dailySold (+10 fish)', out2.dailySold.fish === 10);
-  check('bot sell proceeds at 70% rule', out2.peoplesBank.gold === 5000 + 10 * Math.round(rich * 0.7), `gold=${out2.peoplesBank.gold}`);
+  check('bot sells 100 fish at 1.5x base', ((out2.peoplesBank.portfolio as any).fish ?? 0) === 0);
+  check('bot selling feeds dailySold (+100 fish)', out2.dailySold.fish === 100);
+  check('bot sell proceeds at 70% rule', (out2.peoplesBank.gold * 100 + (out2.peoplesBank.silver ?? 0)) === 500000 + 100 * Math.floor(rich * 0.7 * 2) / 2, `gold=${out2.peoplesBank.gold}`);
 }
 
 // 9. Sheikh fix — migration of live old-style contracts at hydrate

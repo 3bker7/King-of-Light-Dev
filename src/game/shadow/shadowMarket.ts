@@ -26,6 +26,7 @@
  *   both require one), so volume here is always real.
  */
 import { appendGoldLedgerEntry } from '../goldLedger';
+import { purseAdd, purseValueSilver } from '../silver';
 import {
   MAX_EMBASSY_AGREEMENTS_PER_KINGDOM,
   MAX_LISTINGS_PER_KINGDOM,
@@ -187,8 +188,8 @@ export function buyListing(
   }
   const seller = world.kingdoms.find((k) => k.uid === listing.sellerUid);
   if (!seller || seller.status === 'retired') return false;
-  const total = listing.qty * listing.unitPrice;
-  if (buyer.state.gold < total) return false;
+  const total = listing.qty * listing.unitPrice; // silver
+  if (purseValueSilver({ gold: buyer.state.gold, silver: buyer.state.treasurySilver ?? 0 }) < total) return false;
   const pairKey = [buyer.uid, listing.sellerUid].sort().join('|');
   const washKey = `${pairKey}|${listing.resource}|${month}`;
   const direction = `${listing.sellerUid}->${buyer.uid}`;
@@ -197,24 +198,28 @@ export function buyListing(
   world.washMemory[washKey] = direction;
 
   const day = month * 30;
+  const buyerPurse = purseAdd({ gold: buyer.state.gold, silver: buyer.state.treasurySilver ?? 0 }, -total);
+  const sellerPurse = purseAdd({ gold: seller.state.gold, silver: seller.state.treasurySilver ?? 0 }, total);
   buyer.state = {
     ...buyer.state,
-    gold: buyer.state.gold - total,
+    gold: buyerPurse.gold,
+    treasurySilver: buyerPurse.silver,
     warehouse: {
       ...buyer.state.warehouse,
       [listing.resource]:
         (warehouseOf(buyer)[listing.resource] ?? 0) + (world.listingEscrow[listing.id] ?? listing.qty),
     },
     ledger: appendGoldLedgerEntry(
-      buyer.state.ledger, day, 'trade', -total,
+      buyer.state.ledger, day, 'trade', -total / 100,
       `شراء سوق عالمي ← ${seller.nameAr} — ${listing.resource} ×${listing.qty}`
     ),
   };
   seller.state = {
     ...seller.state,
-    gold: seller.state.gold + total,
+    gold: sellerPurse.gold,
+    treasurySilver: sellerPurse.silver,
     ledger: appendGoldLedgerEntry(
-      seller.state.ledger, day, 'trade', total,
+      seller.state.ledger, day, 'trade', total / 100,
       `بيع سوق عالمي ← ${buyer.nameAr} — ${listing.resource} ×${listing.qty}`
     ),
   };
@@ -225,7 +230,7 @@ export function buyListing(
   world.events.push({
     kind: 'market-sale', month,
     fromUid: seller.uid, toUid: buyer.uid,
-    resource: listing.resource, qty: listing.qty, gold: total,
+    resource: listing.resource, qty: listing.qty, gold: total / 100,
   });
   return true;
 }

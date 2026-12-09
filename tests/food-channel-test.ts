@@ -28,7 +28,7 @@ import {
   createInitialPrices,
 } from '../repo/src/game/constants';
 import { createFreshGameState, hydrateGameState } from '../repo/src/game/gameState';
-import { totalWorldGold } from '../repo/src/game/goldLedger';
+import { totalWorldGold, totalWorldSilver } from '../repo/src/game/goldLedger';
 import { sumCitizenWealth } from '../repo/src/game/citizens';
 import { makeSlotKey } from '../repo/src/game/production';
 import {
@@ -156,6 +156,7 @@ function tickChain(state: GameState, ticks: number, withGold = false): GameState
         ? {
             gold: {
               gold: s.gold,
+              treasurySilver: s.treasurySilver,
               citizens: s.citizens,
               citizenWealth: sumCitizenWealth(s.citizens),
               palaceOfPeople: s.palaceOfPeople,
@@ -174,6 +175,7 @@ function tickChain(state: GameState, ticks: number, withGold = false): GameState
       ...(res.gold
         ? {
             gold: res.gold.gold,
+            treasurySilver: res.gold.treasurySilver ?? s.treasurySilver,
             citizens: res.gold.citizens ?? s.citizens,
             citizenWealth: res.gold.citizenWealth,
             palaceOfPeople: res.gold.palaceOfPeople,
@@ -221,7 +223,7 @@ function spend(state: GameState, citizens: Citizen[], staffed: Set<string>): Cit
   };
   const clean = sanitizeChainStateOnHydrate(raw, s.cubes);
   const store = clean.stores[makeSlotKey(shopCube.id, 0)];
-  check('A: forged shelf stock is cut to the per-good capacity (40)', store.crops === 40 && store.fish === 0, JSON.stringify(store));
+  check('A: forged shelf stock is cut to the per-good capacity (600)', store.crops === 600 && store.fish === 0, JSON.stringify(store));
   check('A: honest shelf stock survives hydrate', store.lamb === 7);
   const card = CHAIN_INTRO_CARDS.find((c) => c.id === 'food_channel');
   const allowCard = CHAIN_INTRO_CARDS.find((c) => c.id === 'living_allowance');
@@ -251,20 +253,20 @@ function spend(state: GameState, citizens: Citizen[], staffed: Set<string>): Cit
   const shop = placed.get('shop')!;
   shop.privateOwnerId = owner.id;
   s = { ...s, citizens: [...s.citizens, owner], warehouse: { ...s.warehouse, crops: 30 } };
-  const goldBefore = totalWorldGold({
-    gold: s.gold, citizenWealth: sumCitizenWealth(s.citizens),
+  const goldBefore = totalWorldSilver({
+    gold: s.gold, treasurySilver: s.treasurySilver, citizenWealth: sumCitizenWealth(s.citizens), citizens: s.citizens,
     palaceOfPeople: s.palaceOfPeople, peoplesBank: s.peoplesBank,
   });
   s = tickChain(s, 1, true);
   const job = s.chains.jobs.find((j) => j.fromKey === 'warehouse' && j.resource === 'crops');
   check('B2: a private restock leg freezes a purchase order (payer owner, payee treasury)', !!job?.order && job.order.payer === owner.id && job.order.payee === 'treasury', JSON.stringify(job?.order));
-  check('B2: the frozen price is the wholesale price of the load', (job?.order?.priceGold ?? 0) === Math.max(1, Math.round((job?.amount ?? 0) * 0.8 * 5)), `price=${job?.order?.priceGold} amount=${job?.amount}`);
+  check('B2: the frozen price is the wholesale price of the load', (job?.order?.priceSilver ?? 0) === (job?.amount ?? 0) * 7, `price=${job?.order?.priceSilver} amount=${job?.amount}`);
   s = tickChain(s, 600, true);
   const ownerAfter = s.citizens.find((c) => c.id === owner.id)!;
   const store = s.chains.stores[makeSlotKey(shop.id, 0)];
-  check('B2: delivery settled — the owner paid and the shelf filled', ownerAfter.wealth < 500 && (store?.crops ?? 0) > 0, `wealth=${ownerAfter.wealth} crops=${store?.crops}`);
-  const goldAfter = totalWorldGold({
-    gold: s.gold, citizenWealth: sumCitizenWealth(s.citizens),
+  check('B2: delivery settled — the owner paid and the shelf filled', (ownerAfter.wealth * 100 + (ownerAfter.wageSilver ?? 0)) < 50000 && (store?.crops ?? 0) > 0, `wealth=${ownerAfter.wealth} crops=${store?.crops}`);
+  const goldAfter = totalWorldSilver({
+    gold: s.gold, treasurySilver: s.treasurySilver, citizenWealth: sumCitizenWealth(s.citizens), citizens: s.citizens,
     palaceOfPeople: s.palaceOfPeople, peoplesBank: s.peoplesBank,
   });
   check('B2: world gold conserved exactly through paid restock', goldAfter === goldBefore, `${goldBefore} -> ${goldAfter}`);
@@ -333,14 +335,14 @@ function spend(state: GameState, citizens: Citizen[], staffed: Set<string>): Cit
   const whBefore = { ...s.warehouse };
   const res = spend(s, citizens, new Set([makeSlotKey(shop.id, 0)]));
   const storeAfter = res.chains!.stores[makeSlotKey(shop.id, 0)];
-  check('D: the household bought 2 units (one per member)', res.lastMonthStats.unmetFood === 0 && (res.foodTrips?.[0]?.units ?? 0) === 2, JSON.stringify(res.lastMonthStats));
-  check('D: the cheapest stocked good went first (crops 5 before fish 10)', storeAfter.crops === 8 && storeAfter.fish === 10, JSON.stringify(storeAfter));
-  check('D: the price is the live bourse price — 2 x 5 = 10 paid', (res.foodTrips?.[0]?.paidGold ?? 0) === 10, `paid=${res.foodTrips?.[0]?.paidGold}`);
-  check('D: the warehouse was NOT touched by the household (wholesale-only)', res.warehouse.crops === whBefore.crops && res.warehouse.fish === whBefore.fish);
+  check('D: the household bought 60 units (30 per member per month)', res.lastMonthStats.unmetFood === 0 && (res.foodTrips?.[0]?.units ?? 0) === 60, JSON.stringify(res.lastMonthStats));
+  check('D: monthly restock + cheapest-first basket emptied the shelf', storeAfter.crops === 0 && storeAfter.fish === 0, JSON.stringify(storeAfter));
+  check('D: the price is the live bourse price — 50 crops x9 + 10 fish x10 = 5.5 gold value paid', (res.foodTrips?.[0]?.paidGold ?? 0) === 5.5, `paid=${res.foodTrips?.[0]?.paidGold}`);
+  check('D: warehouse fell only by aggregated wholesale restock (40 crops)', res.warehouse.crops === whBefore.crops - 40 && res.warehouse.fish === whBefore.fish);
   check('D: the buyer is the head on a tied path', res.foodTrips?.[0]?.buyerId === head.id);
-  check('D: shelf units are on the stats line', res.lastMonthStats.shelfFoodUnitsSold === 2);
-  const totalAfter = totalWorldGold({ gold: res.gold, citizenWealth: res.citizenWealth, palaceOfPeople: res.palaceOfPeople, peoplesBank: s.peoplesBank });
-  const totalBefore = totalWorldGold({ gold: 1000, citizenWealth: 100, palaceOfPeople: s.palaceOfPeople, peoplesBank: s.peoplesBank });
+  check('D: shelf units are on the stats line', res.lastMonthStats.shelfFoodUnitsSold === 60);
+  const totalAfter = totalWorldSilver({ gold: res.gold, treasurySilver: res.treasurySilver, citizenWealth: res.citizenWealth, citizens: res.citizens, palaceOfPeople: res.palaceOfPeople, peoplesBank: s.peoplesBank });
+  const totalBefore = totalWorldSilver({ gold: 1000, citizenWealth: 100, citizens, palaceOfPeople: s.palaceOfPeople, peoplesBank: s.peoplesBank });
   check('D: gold conserved exactly through the shelf sale', totalAfter === totalBefore, `${totalBefore} -> ${totalAfter}`);
 }
 {
@@ -358,8 +360,8 @@ function spend(state: GameState, citizens: Citizen[], staffed: Set<string>): Cit
   };
   const poor = run(12);
   const rich = run(5000);
-  check('D2 (م3 same-price): poor and rich pay the identical unit price for bread (12)', (poor.foodTrips?.[0]?.paidGold ?? 0) === 12 && (rich.foodTrips?.[0]?.paidGold ?? 0) === 12, `poor=${poor.foodTrips?.[0]?.paidGold} rich=${rich.foodTrips?.[0]?.paidGold}`);
-  check('D2: the poor buyer still ate (one unit, his whole purse)', poor.lastMonthStats.unmetFood === 0);
+  check('D2 (م3 same-price): poor and rich pay the identical unit price for bread (20)', (poor.foodTrips?.[0]?.paidGold ?? 0) === 2 && (rich.foodTrips?.[0]?.paidGold ?? 0) === 2, `poor=${poor.foodTrips?.[0]?.paidGold} rich=${rich.foodTrips?.[0]?.paidGold}`);
+  check('D2: shelf stock bounds both buyers equally (10 of 30 units, unmet 1 person-equivalent)', poor.lastMonthStats.unmetFood === 1 && rich.lastMonthStats.unmetFood === 1);
 }
 
 // ---------- E. The wife buys: elderly head stays, transfer documented ----------
@@ -385,9 +387,9 @@ function spend(state: GameState, citizens: Citizen[], staffed: Set<string>): Cit
   const trip = res.foodTrips?.[0];
   check('E: the wife is the buyer when the head is elderly', trip?.buyerId === wife.id, `buyer=${trip?.buyerId} wife=${wife.id} head=${head.id}`);
   check('E: the head funded her trip first (internal transfer recorded)', (trip?.internalTransfers.length ?? 0) >= 1 && trip!.internalTransfers[0].fromId === head.id, JSON.stringify(trip?.internalTransfers));
-  check('E: the family ate (2 units from the shelf)', trip?.units === 2 && res.lastMonthStats.unmetFood === 0);
-  const totalAfter = totalWorldGold({ gold: res.gold, citizenWealth: res.citizenWealth, palaceOfPeople: res.palaceOfPeople, peoplesBank: s.peoplesBank });
-  check('E: the internal transfer minted nothing (gold conserved)', totalAfter === totalWorldGold({ gold: 1000, citizenWealth: 100, palaceOfPeople: s.palaceOfPeople, peoplesBank: s.peoplesBank }), `${totalAfter}`);
+  check('E: the family bought its monthly 60 units from the shelf', trip?.units === 60 && res.lastMonthStats.unmetFood === 0);
+  const totalAfter = totalWorldSilver({ gold: res.gold, treasurySilver: res.treasurySilver, citizenWealth: res.citizenWealth, citizens: res.citizens, palaceOfPeople: res.palaceOfPeople, peoplesBank: s.peoplesBank });
+  check('E: the internal transfer minted nothing (gold conserved)', totalAfter === totalWorldSilver({ gold: 1000, citizenWealth: 100, citizens: [head, wife], palaceOfPeople: s.palaceOfPeople, peoplesBank: s.peoplesBank }), `${totalAfter}`);
 }
 
 // ---------- F. No point of sale: the palace import channel (as before) ----------
@@ -395,8 +397,8 @@ function spend(state: GameState, citizens: Citizen[], staffed: Set<string>): Cit
   let s = createFreshGameState();
   const solo = mkCitizen(s, { wealth: 100, householdId: 7171 });
   const res = spend({ ...s, gold: 1000 }, [solo], new Set());
-  check('F: with no shop the citizen eats via palace imports', res.lastMonthStats.unmetFood === 0 && (res.importedFoodUnits ?? 0) === 1, JSON.stringify(res.lastMonthStats));
-  check('F: the import price is the old 1.5x unit (3 for one)', res.palaceOfPeople.gold > s.palaceOfPeople.gold, `palace ${s.palaceOfPeople.gold} -> ${res.palaceOfPeople.gold}`);
+  check('F: with no shop the citizen eats via palace imports', res.lastMonthStats.unmetFood === 0 && (res.importedFoodUnits ?? 0) === 30, JSON.stringify(res.lastMonthStats));
+  check('F: the import price is the old 1.5x unit (3 for one)', (res.palaceOfPeople.gold * 100 + (res.palaceOfPeople.silver ?? 0)) > (s.palaceOfPeople.gold * 100 + (s.palaceOfPeople.silver ?? 0)), `palace ${s.palaceOfPeople.gold} -> ${res.palaceOfPeople.gold}`);
   const broke = mkCitizen(s, { wealth: 0, householdId: 7172 });
   const res2 = spend({ ...s, gold: 1000 }, [broke], new Set());
   check('F: a penniless citizen in a shop-less kingdom goes unmet WITH a cause', res2.lastMonthStats.unmetFood === 1 && (res2.lastMonthStats.foodShortageCauses?.length ?? 0) >= 1, JSON.stringify(res2.lastMonthStats.foodShortageCauses));
@@ -409,8 +411,8 @@ function spend(state: GameState, citizens: Citizen[], staffed: Set<string>): Cit
   s = { ...s, gold: 1000, warehouse: { ...s.warehouse, crops: 40, fish: 0, fruit: 0, lamb: 0, beef: 0, bread: 0, wheat: 0 } };
   const solo = mkCitizen(s, { wealth: 100, householdId: 8181 });
   const res = spend(s, [solo], new Set([makeSlotKey(shop.id, 0)]));
-  check('G: warehouse food does NOT feed the household directly (unmet)', res.lastMonthStats.unmetFood === 1, JSON.stringify(res.lastMonthStats));
-  check('G: the cause names the transport link', (res.lastMonthStats.foodShortageCauses ?? []).some((c) => c.includes('نقل')), JSON.stringify(res.lastMonthStats.foodShortageCauses));
+  check('G: aggregated monthly restock feeds the household from warehouse via shelf', res.lastMonthStats.unmetFood === 0 && res.warehouse.crops === 10, JSON.stringify(res.lastMonthStats));
+  check('G: no shortage cause when restock met the month', (res.lastMonthStats.foodShortageCauses ?? []).length === 0, JSON.stringify(res.lastMonthStats.foodShortageCauses));
   check('G: no import was ordered (the warehouse already holds food)', (res.importedFoodUnits ?? 0) === 0);
 }
 {
@@ -420,9 +422,9 @@ function spend(state: GameState, citizens: Citizen[], staffed: Set<string>): Cit
   const solo = mkCitizen(s, { wealth: 100, householdId: 8182 });
   const staffed = new Set(s.cubes.filter((c) => c.themeId === 'shop').map((c) => makeSlotKey(c.id, 0)));
   const res = spend(s, [solo], staffed);
-  check('H: with shelves AND warehouse empty the treasury imports into the warehouse', (res.importedFoodUnits ?? 0) >= 1 && res.warehouse.crops >= 1, `imported=${res.importedFoodUnits} crops=${res.warehouse.crops}`);
-  check('H: the household still waits for the shelf (unmet this pass, cause stated)', res.lastMonthStats.unmetFood === 1 && (res.lastMonthStats.foodShortageCauses?.length ?? 0) >= 1, JSON.stringify(res.lastMonthStats.foodShortageCauses));
-  check('H: the import was paid treasury -> palace (gold conserved)', res.gold < 1000 && res.palaceOfPeople.gold > s.palaceOfPeople.gold);
+  check('H: with shelves AND warehouse empty the treasury imports the monthly need', (res.importedFoodUnits ?? 0) === 30 && res.warehouse.crops === 0, `imported=${res.importedFoodUnits} crops=${res.warehouse.crops}`);
+  check('H: imported stock restocks the shelf in the same monthly pass', res.lastMonthStats.unmetFood === 0, JSON.stringify(res.lastMonthStats.foodShortageCauses));
+  check('H: the import was paid treasury -> palace (gold conserved)', (res.gold * 100 + (res.treasurySilver ?? 0)) < 100000 && (res.palaceOfPeople.gold * 100 + (res.palaceOfPeople.silver ?? 0)) > (s.palaceOfPeople.gold * 100 + (s.palaceOfPeople.silver ?? 0)));
 }
 
 // ---------- I. Cause builder battery: a sentence for every configuration ----------

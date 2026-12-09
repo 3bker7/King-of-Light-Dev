@@ -142,8 +142,11 @@ import {
   createOpeningEndowmentLedger,
   syncGoldLedgerCounter,
   transferGold,
+  transferSilverExact,
 } from './goldLedger';
 import { runMonthlyProcessor } from './monthlyProcessor';
+import { createWorldDemandState, sanitizeWorldDemandState } from './worldDemand';
+import { createWageIndexState, sanitizeWageIndexState } from './wageIndex';
 import { runDailyLaborMatching } from './dailyMatching';
 import {
   creditLevel2Grant,
@@ -786,6 +789,8 @@ export function createFreshGameState(
     // the owner's 1,000 at the current economy's measured scale
     // (see constants.ts for the redenomination condition).
     minimumWageGold: GENESIS_MINIMUM_WAGE_GOLD,
+    worldDemand: createWorldDemandState(),
+    wageIndex: createWageIndexState(),
     // The treasury's silver purse starts empty.
     treasurySilver: 0,
     dailyShopGold: 0,
@@ -991,6 +996,8 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     privateAds: rawPrivateAds,
     totalMonths,
     minimumWageGold: migrateMinimumWageGold(saved.minimumWageGold),
+    worldDemand: sanitizeWorldDemandState(saved.worldDemand),
+    wageIndex: sanitizeWageIndexState(saved.wageIndex),
   });
 
   // V5 Prompt 11: inheritance state hydrates against the SANITIZED
@@ -1211,6 +1218,16 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
           // here too, mirroring save.ts. Without it the "stalled a
           // full month" signal could never fire after a load, because
           // the previous month's snapshot would always read absent.
+          // Silver-price correction stats — preserved on hydrate.
+          ...(typeof rawStats.exportRevenue === 'number' && Number.isFinite(rawStats.exportRevenue) ? { exportRevenue: Math.max(0, rawStats.exportRevenue) } : {}),
+          ...(typeof rawStats.exportUnits === 'number' && Number.isFinite(rawStats.exportUnits) ? { exportUnits: Math.max(0, Math.floor(rawStats.exportUnits)) } : {}),
+          ...(typeof rawStats.importCost === 'number' && Number.isFinite(rawStats.importCost) ? { importCost: Math.max(0, rawStats.importCost) } : {}),
+          ...(typeof rawStats.importUnits === 'number' && Number.isFinite(rawStats.importUnits) ? { importUnits: Math.max(0, Math.floor(rawStats.importUnits)) } : {}),
+          ...(typeof rawStats.livingBasketIndex === 'number' && Number.isFinite(rawStats.livingBasketIndex) ? { livingBasketIndex: Math.max(0, Math.floor(rawStats.livingBasketIndex)) } : {}),
+          ...(typeof rawStats.wageFloorGold === 'number' && Number.isFinite(rawStats.wageFloorGold) ? { wageFloorGold: Math.max(0, rawStats.wageFloorGold) } : {}),
+          ...(typeof rawStats.projectLandTaxCollected === 'number' && Number.isFinite(rawStats.projectLandTaxCollected) ? { projectLandTaxCollected: Math.max(0, Math.floor(rawStats.projectLandTaxCollected)) } : {}),
+          ...(typeof rawStats.projectLandsTaxed === 'number' && Number.isFinite(rawStats.projectLandsTaxed) ? { projectLandsTaxed: Math.max(0, Math.floor(rawStats.projectLandsTaxed)) } : {}),
+          ...(typeof rawStats.projectTaxUncollected === 'number' && Number.isFinite(rawStats.projectTaxUncollected) ? { projectTaxUncollected: Math.max(0, Math.floor(rawStats.projectTaxUncollected)) } : {}),
           ...(Array.isArray(rawStats.stalledChainSlots)
             ? {
                 stalledChainSlots: rawStats.stalledChainSlots.filter(
@@ -1475,12 +1492,14 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     // forged absurdity collapses to 12 — never to a wage bill the
     // kingdom cannot owe.
     minimumWageGold: migrateMinimumWageGold(saved.minimumWageGold),
+    worldDemand: sanitizeWorldDemandState(saved.worldDemand),
+    wageIndex: sanitizeWageIndexState(saved.wageIndex),
     // The treasury's silver purse: a bounded fraction (0-99);
     // anything else is not a purse.
     treasurySilver:
       typeof saved.treasurySilver === 'number' &&
       Number.isFinite(saved.treasurySilver)
-        ? Math.min(99, Math.max(0, Math.floor(saved.treasurySilver)))
+        ? Math.min(99.5, Math.max(0, Math.round(saved.treasurySilver * 2) / 2))
         : 0,
     dailyShopGold: cleanAmount(saved.dailyShopGold),
     inflationIndex: cleanedInflationIndex,
@@ -2624,6 +2643,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         // it, so no cross-owner leg is ever free in play.
         gold: {
           gold: state.gold,
+          treasurySilver: state.treasurySilver ?? 0,
           citizenWealth: state.citizenWealth,
           palaceOfPeople: state.palaceOfPeople,
           peoplesBank: state.peoplesBank,
@@ -2689,6 +2709,9 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // silver purse ride the tick (daily settlement + boundaries).
       let nextSalarySystem = state.salarySystem;
       let nextKingsCoin = state.kingsCoin;
+      let nextMinimumWageGold = state.minimumWageGold;
+      let nextWorldDemand = state.worldDemand ?? createWorldDemandState();
+      let nextWageIndex = state.wageIndex ?? createWageIndexState();
       // Scenario S2: the fund book + mission progress ride the tick
       // only when the flag is on (absent = the pre-S2 tick exactly).
       let nextScenario = state.scenarioEnabled === true ? state.scenario : undefined;
@@ -2716,6 +2739,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // receives, so a settlement is never overwritten by a later step).
       if (chainRes.gold) {
         nextGold = chainRes.gold.gold;
+        nextTreasurySilver = chainRes.gold.treasurySilver ?? nextTreasurySilver;
         nextCitizenWealth = chainRes.gold.citizenWealth;
         nextLedger = chainRes.gold.ledger;
         if (chainRes.gold.citizens) nextCitizens = chainRes.gold.citizens;
@@ -3012,7 +3036,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           population: nextPopulation,
           totalMonths: nextTotalMonths,
           privateAds: nextPrivateAds,
-          minimumWageGold: state.minimumWageGold,
+          minimumWageGold: nextMinimumWageGold,
           wagePressure: state.wagePressure.factors,
         });
         nextCitizens = dailyMatch.citizens;
@@ -3195,6 +3219,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             prices: nextPrices,
             gold: {
               gold: nextGold,
+              treasurySilver: nextTreasurySilver,
               citizenWealth: nextCitizenWealth,
               palaceOfPeople: nextPalaceOfPeople,
               peoplesBank: nextPeoplesBank,
@@ -3212,6 +3237,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           nextChains = solvency.chains;
           nextWarehouse = solvency.warehouse;
           nextGold = solvency.gold.gold;
+          nextTreasurySilver = solvency.gold.treasurySilver ?? nextTreasurySilver;
           nextPalaceOfPeople = solvency.gold.palaceOfPeople;
           nextPeoplesBank = solvency.gold.peoplesBank;
           nextLedger = solvency.gold.ledger;
@@ -3262,7 +3288,9 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             kingsCoin: nextKingsCoin,
             level: state.level,
             treasurySilver: nextTreasurySilver,
-            minimumWageGold: state.minimumWageGold,
+            minimumWageGold: nextMinimumWageGold,
+            worldDemand: nextWorldDemand,
+            wageIndex: nextWageIndex,
             citizenWealth: nextCitizenWealth,
             citizens: nextCitizens,
             nextCitizenId,
@@ -3370,6 +3398,9 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           nextCultureLedger = mp.cultureLedger;
           nextMizanSnapshots = mp.mizanSnapshots;
           nextWagePressure = mp.wagePressure;
+          nextWorldDemand = mp.worldDemand;
+          nextWageIndex = mp.wageIndex;
+          nextMinimumWageGold = mp.minimumWageGold;
           nextHealth = mp.health;
           nextLastImportedFoodUnits = mp.importedFoodUnits;
 
@@ -3421,7 +3452,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             citizens: nextCitizens,
             cubes: nextCubes,
             population: nextPopulation,
-            minimumWageGold: state.minimumWageGold,
+            minimumWageGold: nextMinimumWageGold,
             taxPolicy: state.taxPolicy,
             // Mizan م4: on a boundary day the heartbeat above already
             // evolved this month's factors (nextWagePressure); on
@@ -3680,9 +3711,11 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           chains: nextChains,
           peoplesBank: nextPeoplesBank,
           palaceGold: nextPalaceOfPeople.gold,
+          treasurySilver: nextTreasurySilver,
+          palaceSilver: nextPalaceOfPeople.silver,
           lastMonthStats: nextLastMonthStats,
           salaryMode: nextSalarySystem?.mode,
-          minimumWageGold: state.minimumWageGold,
+          minimumWageGold: nextMinimumWageGold,
           wagePressure: nextWagePressure.factors,
           constructionIstisna: nextConstructionIstisna,
         });
@@ -3764,6 +3797,9 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         arrears: nextArrears,
         salarySystem: nextSalarySystem,
         kingsCoin: nextKingsCoin,
+        minimumWageGold: nextMinimumWageGold,
+        worldDemand: nextWorldDemand,
+        wageIndex: nextWageIndex,
         treasurySilver: nextTreasurySilver,
         lastPayroll: nextLastPayroll,
         dailyShopGold: nextDailyShopGold,
@@ -4815,7 +4851,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       if (state.level < 2) return state;
       const result = executeTrade(
         state.cubes,
-        state.gold,
+        state.gold + (state.treasurySilver ?? 0) / 100,
         state.warehouse,
         state.prices,
         state.dailyBought,
@@ -4824,7 +4860,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         action.side,
         action.quantity,
         action.maxQuantityCap,
-        state.palaceOfPeople.gold
+        state.palaceOfPeople.gold + (state.palaceOfPeople.silver ?? 0) / 100
       );
 
       const partialNotice = result.palaceLimited
@@ -4842,12 +4878,12 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       }
 
       let afterTransfer: GameState = state;
-      if (result.totalGoldMoved > 0) {
+      if (result.totalSilverMoved > 0) {
         const resName = nameOrFallbackAr(STRINGS.resources[action.resource], 'resource');
-        const tx = transferGold(state, {
+        const tx = transferSilverExact(state, {
           from: action.side === 'buy' ? 'treasury' : 'palace',
           to: action.side === 'buy' ? 'palace' : 'treasury',
-          amount: result.totalGoldMoved,
+          amountSilver: result.totalSilverMoved,
           kind: 'trade',
           labelAr:
             action.side === 'buy'
@@ -4924,10 +4960,10 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       }
 
       if (total <= 0) return state;
-      const tx = transferGold(state, {
+      const tx = transferSilverExact(state, {
         from: 'treasury',
         to: 'palace',
-        amount: total,
+        amountSilver: total,
         kind: 'materials',
         labelAr: 'شراء خامات',
         exact: true,
@@ -5671,6 +5707,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         prices: state.prices,
         gold: {
           gold: state.gold,
+          treasurySilver: state.treasurySilver,
           citizenWealth: state.citizenWealth,
           palaceOfPeople: state.palaceOfPeople,
           peoplesBank: state.peoplesBank,
@@ -5717,6 +5754,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         chains: sale.chains,
         warehouse: sale.warehouse,
         gold: sale.gold.gold,
+        treasurySilver: sale.gold.treasurySilver ?? state.treasurySilver,
         citizenWealth: sale.gold.citizenWealth,
         palaceOfPeople: sale.gold.palaceOfPeople,
         peoplesBank: sale.gold.peoplesBank,

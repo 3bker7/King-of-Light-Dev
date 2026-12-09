@@ -154,6 +154,22 @@ export function BoursePanel({
         </div>
       </div>
 
+      {!isWorldBourse && state.worldDemand && (
+        <div className="p-2.5 rounded-lg bg-[#EAF3F0] border border-[#8CC3B8] text-[11px] font-bold text-[#173F39] space-y-1">
+          <div className="font-extrabold">تجارة الممالك المجاورة — تصدير الفائض الحقيقي</div>
+          <p className="leading-relaxed">{state.worldDemand.lastTradeAr}</p>
+          <p className="tabular-nums-latin opacity-90">
+            {state.worldDemand.kingdoms
+              .map((k) => `${k.nameAr} (${k.specialtyAr}، سكانها ${k.population})`)
+              .join(' · ')}
+          </p>
+          <p className="opacity-80 leading-relaxed">
+            الفائض فوق احتياطي المملكة فقط يُصدَّر بأسعار العالم الفضية،
+            وما ينقص المملكة يُستورد من فائضهم — سلعة تخرج وفضة تدخل، لا نقود من لا شيء.
+          </p>
+        </div>
+      )}
+
       {gauges && (
         <div className="p-2.5 rounded-lg bg-[#FBF6E9] border border-[#D8BE86] text-[11px] font-bold text-[#3A2E1A] space-y-1.5">
           <div className="flex items-center justify-between gap-2">
@@ -330,12 +346,12 @@ export function BoursePanel({
                     100
                 )
               : null;
-          const maxBuy = buyPrice > 0 ? Math.floor(state.gold / buyPrice) : 0;
+          const maxBuy = buyPrice > 0 ? Math.floor(((state.gold * 100) + (state.treasurySilver ?? 0)) / buyPrice) : 0;
           const maxSell = stock;
           const canSellAny = maxSell > 0 && sellPrice > 0;
           const palaceMaxSell =
             sellPrice > 0
-              ? Math.floor(Math.max(0, state.palaceOfPeople.gold) / sellPrice)
+              ? Math.floor(((Math.max(0, state.palaceOfPeople.gold) * 100) + (state.palaceOfPeople.silver ?? 0)) / sellPrice)
               : 0;
           const palaceLimitsSell = canSellAny && palaceMaxSell < maxSell;
 

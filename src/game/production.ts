@@ -502,7 +502,31 @@ export function computeStaffing(
     return a.slot - b.slot;
   });
 
+  // Honest labor pool: when citizens are known, crown slots are
+  // staffed only by people who can actually sit in them — adults with
+  // a filed CV or already seated in a crown post, excluding private
+  // employees and private owners. Counting total population staffed
+  // slots with children/private workers and then paid unheld-slot
+  // wages to the palace for workers who did not exist.
   let remainingWorkers = Math.max(0, population);
+  if (citizens && citizens.length > 0) {
+    const privateOwners = new Set(
+      cubes
+        .map((c) => c.privateOwnerId)
+        .filter((id): id is number => typeof id === 'number')
+    );
+    remainingWorkers =
+      citizens.filter(
+        (c) =>
+          c.employerId == null &&
+          !privateOwners.has(c.id) &&
+          (c.cvFiled || c.jobCubeId !== null)
+      ).length +
+      // Callers with a partial citizen list still describe the rest
+      // of the population; in live state the list is complete, so
+      // this term is zero and the pool is exactly the eligible people.
+      Math.max(0, Math.floor(population) - citizens.length);
+  }
 
   for (const c of candidates) {
     if (remainingWorkers >= c.workersNeeded) {

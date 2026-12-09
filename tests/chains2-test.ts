@@ -467,7 +467,7 @@ function sumJobGood(chains: ChainState, good: string): number {
     Boolean(
       buyerAfter &&
         buyerNoStock &&
-        buyerNoStock.wealth - buyerAfter.wealth === liveClothingPrice
+        ((buyerNoStock.wealth * 100 + (buyerNoStock.wageSilver ?? 0)) - (buyerAfter.wealth * 100 + (buyerAfter.wageSilver ?? 0))) === liveClothingPrice
     ),
     `with=${buyerAfter?.wealth} without=${buyerNoStock?.wealth} price=${liveClothingPrice}`
   );

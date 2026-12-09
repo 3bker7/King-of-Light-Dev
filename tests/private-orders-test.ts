@@ -26,7 +26,7 @@ import {
   gameReducer,
   hydrateGameState,
 } from '../repo/src/game/gameState';
-import { totalWorldGold } from '../repo/src/game/goldLedger';
+import { totalWorldGold, totalWorldSilver } from '../repo/src/game/goldLedger';
 import type { GoldStateSlice } from '../repo/src/game/goldLedger';
 import { runMonthlyProcessor } from '../repo/src/game/monthlyProcessor';
 import { getPrivateAdWage, runPrivatePayroll } from '../repo/src/game/privateJobs';
@@ -128,6 +128,7 @@ function storeWith(over: Partial<BuildingStore>): BuildingStore {
 function sliceOf(state: GameState): GoldStateSlice {
   return {
     gold: state.gold,
+    treasurySilver: state.treasurySilver,
     citizenWealth: sumCitizenWealth(state.citizens),
     palaceOfPeople: state.palaceOfPeople,
     peoplesBank: state.peoplesBank,
@@ -154,6 +155,7 @@ function tickWithGold(state: GameState, slice: GoldStateSlice): GameState {
     warehouse: res.warehouse,
     chains: res.chains,
     gold: g ? g.gold : state.gold,
+    treasurySilver: g ? (g.treasurySilver ?? 0) : state.treasurySilver,
     citizens: g?.citizens ?? state.citizens,
     citizenWealth: g ? g.citizenWealth : state.citizenWealth,
     ledger: g ? g.ledger : state.ledger,
@@ -196,9 +198,9 @@ function citizenById(state: GameState, id: number): Citizen {
   );
   const expected = 4 * wholesalePrice('flour', state.prices);
   check(
-    'order: price is frozen at wholesale (4 flour x 6 = 24)',
-    order?.priceGold === expected && expected === 24,
-    `got ${order?.priceGold} expected ${expected}`
+    'order: price is frozen at wholesale (4 flour x 6.5 silver = 26)',
+    order?.priceSilver === expected && expected === 26,
+    `got ${order?.priceSilver} expected ${expected}`
   );
 }
 {
@@ -275,22 +277,22 @@ function craftedJob(state: GameState, over: Partial<TransportJob>): TransportJob
     toKey: makeSlotKey(bakery.id, 0),
     fromCubeId: mill.id,
     toCubeId: bakery.id,
-    order: { payer: owner.id, payee: 'treasury', priceGold: 24 },
+    order: { payer: owner.id, payee: 'treasury', priceSilver: 24 },
   });
   state.chains.jobs = [job];
   state.chains.tick = 0;
   const after = tickWithGold(state, sliceOf(state));
   const store = after.chains.stores[makeSlotKey(bakery.id, 0)];
   check('settle: crown->private flour arrives in the bakery store', (store?.flour ?? 0) === 4, `got ${store?.flour}`);
-  check('settle: the bakery owner paid exactly 24', citizenById(after, owner.id).wealth === 76, `got ${citizenById(after, owner.id).wealth}`);
-  check('settle: the treasury gained exactly 24', after.gold === goldBefore + 24, `got ${after.gold} before ${goldBefore}`);
+  check('settle: the bakery owner paid exactly 24', (citizenById(after, owner.id).wealth * 100 + (citizenById(after, owner.id).wageSilver ?? 0)) === 9976, `got ${citizenById(after, owner.id).wealth}`);
+  check('settle: the treasury gained exactly 24', after.gold === goldBefore && (after.treasurySilver ?? 0) === 24, `got ${after.gold} before ${goldBefore}`);
   check(
     'settle: ledger carries private_purchase +24',
-    after.ledger.some((e) => e.kind === 'private_purchase' && e.amount === 24),
+    after.ledger.some((e) => e.kind === 'private_purchase' && e.amount === 0.24),
     JSON.stringify(after.ledger.map((e) => `${e.kind}:${e.amount}`))
   );
   const bakeryAfter = after.cubes.find((c) => c.id === bakery.id)!;
-  check('books: the bakery books the purchase (purchases 24)', (bakeryAfter.privateBooks?.purchases ?? 0) === 24, JSON.stringify(bakeryAfter.privateBooks));
+  check('books: the bakery books the purchase (purchases 24)', (bakeryAfter.privateBooks?.purchases ?? 0) === 0.24, JSON.stringify(bakeryAfter.privateBooks));
 }
 {
   // Private bakery -> warehouse: the treasury buys the bread.
@@ -310,21 +312,21 @@ function craftedJob(state: GameState, over: Partial<TransportJob>): TransportJob
     toKey: 'warehouse',
     fromCubeId: bakery.id,
     toCubeId: palace.id,
-    order: { payer: 'treasury', payee: owner.id, priceGold: 40 },
+    order: { payer: 'treasury', payee: owner.id, priceSilver: 40 },
   });
   state.chains.jobs = [job];
   state.chains.tick = 0;
   const after = tickWithGold(state, sliceOf(state));
   check('settle: private->warehouse bread enters the warehouse', after.warehouse.bread === 4, `got ${after.warehouse.bread}`);
-  check('settle: the treasury paid exactly 40', after.gold === goldBefore - 40, `got ${after.gold} before ${goldBefore}`);
-  check('settle: the baker received exactly 40', citizenById(after, owner.id).wealth === 140, `got ${citizenById(after, owner.id).wealth}`);
+  check('settle: the treasury paid exactly 40', after.gold === goldBefore - 1 && (after.treasurySilver ?? 0) === 60, `got ${after.gold} before ${goldBefore}`);
+  check('settle: the baker received exactly 40', (citizenById(after, owner.id).wealth * 100 + (citizenById(after, owner.id).wageSilver ?? 0)) === 10040, `got ${citizenById(after, owner.id).wealth}`);
   check(
     'settle: ledger carries private_sale -40',
-    after.ledger.some((e) => e.kind === 'private_sale' && e.amount === -40),
+    after.ledger.some((e) => e.kind === 'private_sale' && e.amount === -0.4),
     JSON.stringify(after.ledger.map((e) => `${e.kind}:${e.amount}`))
   );
   const bakeryAfter = after.cubes.find((c) => c.id === bakery.id)!;
-  check('books: the bakery books the sale (sales 40)', (bakeryAfter.privateBooks?.sales ?? 0) === 40, JSON.stringify(bakeryAfter.privateBooks));
+  check('books: the bakery books the sale (sales 40)', (bakeryAfter.privateBooks?.sales ?? 0) === 0.4, JSON.stringify(bakeryAfter.privateBooks));
 }
 {
   // Private farm -> private mill: citizen to citizen, treasury untouched.
@@ -346,32 +348,32 @@ function craftedJob(state: GameState, over: Partial<TransportJob>): TransportJob
     toKey: makeSlotKey(mill.id, 0),
     fromCubeId: farm.id,
     toCubeId: mill.id,
-    order: { payer: buyer.id, payee: seller.id, priceGold: 16 },
+    order: { payer: buyer.id, payee: seller.id, priceSilver: 16 },
   });
   state.chains.jobs = [job];
   state.chains.tick = 0;
   const after = tickWithGold(state, sliceOf(state));
   const store = after.chains.stores[makeSlotKey(mill.id, 0)];
   check('settle: private->private wheat arrives', (store?.wheat ?? 0) === 4, `got ${store?.wheat}`);
-  check('settle: the buyer paid exactly 16', citizenById(after, buyer.id).wealth === 64, `got ${citizenById(after, buyer.id).wealth}`);
-  check('settle: the seller received exactly 16', citizenById(after, seller.id).wealth === 66, `got ${citizenById(after, seller.id).wealth}`);
+  check('settle: the buyer paid exactly 16', (citizenById(after, buyer.id).wealth * 100 + (citizenById(after, buyer.id).wageSilver ?? 0)) === 7984, `got ${citizenById(after, buyer.id).wealth}`);
+  check('settle: the seller received exactly 16', (citizenById(after, seller.id).wealth * 100 + (citizenById(after, seller.id).wageSilver ?? 0)) === 5016, `got ${citizenById(after, seller.id).wealth}`);
   check('settle: the treasury is untouched by a citizen trade', after.gold === goldBefore, `got ${after.gold} before ${goldBefore}`);
   check(
     'settle: both ledger legs exist (purchase +16, sale -16)',
-    after.ledger.some((e) => e.kind === 'private_purchase' && e.amount === 16) &&
-      after.ledger.some((e) => e.kind === 'private_sale' && e.amount === -16),
+    after.ledger.some((e) => e.kind === 'private_purchase' && e.amount === 0.16) &&
+      after.ledger.some((e) => e.kind === 'private_sale' && e.amount === -0.16),
     JSON.stringify(after.ledger.map((e) => `${e.kind}:${e.amount}`))
   );
   const farmAfter = after.cubes.find((c) => c.id === farm.id)!;
   const millAfter = after.cubes.find((c) => c.id === mill.id)!;
-  check('books: the farm books the sale, the mill books the purchase', (farmAfter.privateBooks?.sales ?? 0) === 16 && (millAfter.privateBooks?.purchases ?? 0) === 16, JSON.stringify({ farm: farmAfter.privateBooks, mill: millAfter.privateBooks }));
+  check('books: the farm books the sale, the mill books the purchase', (farmAfter.privateBooks?.sales ?? 0) === 0.16 && (millAfter.privateBooks?.purchases ?? 0) === 0.16, JSON.stringify({ farm: farmAfter.privateBooks, mill: millAfter.privateBooks }));
 }
 {
   // A payer who cannot cover the price does not receive the goods:
   // the cargo returns to the sender's store, no gold moves.
   const state = createFreshGameState(99);
   state.totalMonths = TM;
-  const owner = mkCitizen(state, { wealth: 10 });
+  const owner = mkCitizen(state, { wealth: 0 });
   state.citizens.push(owner);
   const placed = placeBuildings(state, ['mill', 'bakery']);
   const mill = placed.get('mill')!;
@@ -385,7 +387,7 @@ function craftedJob(state: GameState, over: Partial<TransportJob>): TransportJob
     toKey: makeSlotKey(bakery.id, 0),
     fromCubeId: mill.id,
     toCubeId: bakery.id,
-    order: { payer: owner.id, payee: 'treasury', priceGold: 24 },
+    order: { payer: owner.id, payee: 'treasury', priceSilver: 24 },
   });
   state.chains.jobs = [job];
   state.chains.tick = 0;
@@ -404,7 +406,7 @@ function craftedJob(state: GameState, over: Partial<TransportJob>): TransportJob
     .reduce((sum, j) => sum + j.amount, 0);
   check('settle: an unpaid delivery returns its cargo to the sender', (millStore?.flour ?? 0) + inFlight === 14, `store=${millStore?.flour} flight=${inFlight}`);
   check('settle: the original job is gone (a fresh retry is in flight)', after.chains.jobs.every((j) => j.id !== 1) && inFlight === 4, `jobs=${JSON.stringify(after.chains.jobs.map((j) => j.id))}`);
-  check('settle: no gold moved on a failed payment', after.gold === goldBefore && citizenById(after, owner.id).wealth === 10, `gold ${after.gold} wealth ${citizenById(after, owner.id).wealth}`);
+  check('settle: no gold moved on a failed payment', after.gold === goldBefore && citizenById(after, owner.id).wealth === 0, `gold ${after.gold} wealth ${citizenById(after, owner.id).wealth}`);
   check('settle: the bakery received nothing', (after.chains.stores[makeSlotKey(bakery.id, 0)]?.flour ?? 0) === 0, `got ${after.chains.stores[makeSlotKey(bakery.id, 0)]?.flour}`);
 }
 {
@@ -426,12 +428,12 @@ function craftedJob(state: GameState, over: Partial<TransportJob>): TransportJob
     toKey: makeSlotKey(bakery.id, 0),
     fromCubeId: mill.id,
     toCubeId: bakery.id,
-    order: { payer: owner.id, payee: 'treasury', priceGold: 24 },
+    order: { payer: owner.id, payee: 'treasury', priceSilver: 24 },
   });
   state.chains.jobs = [job];
   state.chains.tick = 0;
   const after = tickWithGold(state, sliceOf(state));
-  check('settle: a mid-flight price spike does not reprice the order', citizenById(after, owner.id).wealth === 76, `got ${citizenById(after, owner.id).wealth}`);
+  check('settle: a mid-flight price spike does not reprice the order', (citizenById(after, owner.id).wealth * 100 + (citizenById(after, owner.id).wageSilver ?? 0)) === 9976, `got ${citizenById(after, owner.id).wealth}`);
 }
 {
   // Gold conservation across a settling tick (treasury + citizens +
@@ -453,16 +455,18 @@ function craftedJob(state: GameState, over: Partial<TransportJob>): TransportJob
     toKey: makeSlotKey(mill.id, 0),
     fromCubeId: farm.id,
     toCubeId: mill.id,
-    order: { payer: buyer.id, payee: seller.id, priceGold: 16 },
+    order: { payer: buyer.id, payee: seller.id, priceSilver: 16 },
   });
   state.chains.jobs = [job];
   state.chains.tick = 0;
   const before = sliceOf(state);
-  const totalBefore = totalWorldGold(before);
+  const totalBefore = totalWorldSilver(before);
   const after = tickWithGold(state, before);
-  const totalAfter = totalWorldGold({
+  const totalAfter = totalWorldSilver({
     gold: after.gold,
+    treasurySilver: after.treasurySilver,
     citizenWealth: sumCitizenWealth(after.citizens),
+    citizens: after.citizens,
     palaceOfPeople: after.palaceOfPeople,
     peoplesBank: after.peoplesBank,
   });
@@ -486,7 +490,7 @@ function craftedJob(state: GameState, over: Partial<TransportJob>): TransportJob
     toKey: makeSlotKey(bakery.id, 0),
     fromCubeId: mill.id,
     toCubeId: bakery.id,
-    order: { payer: owner.id, payee: 'treasury', priceGold: 24 },
+    order: { payer: owner.id, payee: 'treasury', priceSilver: 24 },
   });
   const forged = craftedJob(state, {
     id: 2,
@@ -496,14 +500,14 @@ function craftedJob(state: GameState, over: Partial<TransportJob>): TransportJob
     toKey: makeSlotKey(bakery.id, 0),
     fromCubeId: mill.id,
     toCubeId: bakery.id,
-    order: { payer: 'stranger' as unknown as number, payee: 'treasury', priceGold: -5 },
+    order: { payer: 'stranger' as unknown as number, payee: 'treasury', priceSilver: -5 },
   });
   state.chains.jobs = [good, forged];
   const saved = serializeGameState(state, 5_000_000);
   const loaded = hydrateGameState(saved);
   const loadedGood = loaded.chains.jobs.find((j) => j.id === 1);
   const loadedForged = loaded.chains.jobs.find((j) => j.id === 2);
-  check('hydrate: a whole frozen order survives save/load', loadedGood?.order?.priceGold === 24 && loadedGood?.order?.payer === owner.id, JSON.stringify(loadedGood?.order));
+  check('hydrate: a whole frozen order survives save/load', loadedGood?.order?.priceSilver === 24 && loadedGood?.order?.payer === owner.id, JSON.stringify(loadedGood?.order));
   check('hydrate: a forged order is dropped, never repaired (leg runs free)', loadedForged !== undefined && loadedForged.order === undefined, JSON.stringify(loadedForged?.order));
 }
 
@@ -608,10 +612,10 @@ function upkeepKingdom(): { cubes: Cube[]; palace: Cube; priv: Cube; crown: Cube
 
 // ---------- The private wage floor ----------
 {
-  check('floor: a well keeper is floored to 12 (8 x 1.15 = 9 -> 12)', getPrivateAdWage('well') === 12, `got ${getPrivateAdWage('well')}`);
-  check('floor: a farm hand is floored to 12 (10 x 1.15 = 12)', getPrivateAdWage('wheat_farm') === 12, `got ${getPrivateAdWage('wheat_farm')}`);
+  check('premium floor: a well keeper earns 15% above floor (12 -> 14)', getPrivateAdWage('well') === 14, `got ${getPrivateAdWage('well')}`);
+  check('premium floor: a farm hand earns 15% above floor (12 -> 14)', getPrivateAdWage('wheat_farm') === 14, `got ${getPrivateAdWage('wheat_farm')}`);
   check('floor: a baker earns above the floor (12 x 1.15 = 14)', getPrivateAdWage('bakery') === 14, `got ${getPrivateAdWage('bakery')}`);
-  check('floor: a raised decree lifts the floor with it (20)', getPrivateAdWage('well', 20) === 20, `got ${getPrivateAdWage('well', 20)}`);
+  check('premium floor: a raised decree lifts premium with it (20 -> 23)', getPrivateAdWage('well', 20) === 23, `got ${getPrivateAdWage('well', 20)}`);
 }
 
 // ---------- Wage debts: the insolvent owner accrues, not erases ----------
@@ -691,15 +695,15 @@ function saleFixture(opts: {
     gold: slice,
     debts: [{ workerId: worker.id, amount: 20 }],
   });
-  check('sale: the crown buys the stock at wholesale (10 flour x 6 = 60)', res.saleTotal === 60 && res.crownBoughtValue === 60 && res.exportedValue === 0, JSON.stringify({ total: res.saleTotal, crown: res.crownBoughtValue, exp: res.exportedValue }));
+  check('sale: the crown buys the stock at wholesale (10 flour x 6.5 silver = 0.65 gold value)', res.saleTotal === 0.65 && res.crownBoughtValue === 0.65 && res.exportedValue === 0, JSON.stringify({ total: res.saleTotal, crown: res.crownBoughtValue, exp: res.exportedValue }));
   check('sale: the stock enters the warehouse', res.warehouse.flour === 10, `got ${res.warehouse.flour}`);
   check('sale: the store record is deleted once empty', res.chains.stores[makeSlotKey(bakery.id, 0)] === undefined);
   check('sale: the debt is paid first (worker 10 -> 30)', res.gold.citizens?.find((c) => c.id === worker.id)?.wealth === 30, `got ${res.gold.citizens?.find((c) => c.id === worker.id)?.wealth}`);
-  check('sale: the owner keeps the remainder (50 + 60 - 20 = 90)', res.gold.citizens?.find((c) => c.id === owner.id)?.wealth === 90, `got ${res.gold.citizens?.find((c) => c.id === owner.id)?.wealth}`);
-  check('sale: debtsPaid is 20 and ownerReceived is 40', res.debtsPaid === 20 && res.ownerReceived === 40, JSON.stringify({ debts: res.debtsPaid, received: res.ownerReceived }));
+  check('sale: the owner keeps the remainder (50 + 60 - 20 = 90)', ((res.gold.citizens?.find((c) => c.id === owner.id)?.wealth ?? 0) * 100 + (res.gold.citizens?.find((c) => c.id === owner.id)?.wageSilver ?? 0)) === 3065, `got ${res.gold.citizens?.find((c) => c.id === owner.id)?.wealth}`);
+  check('sale: debtsPaid is 20 and ownerReceived is 40', res.debtsPaid === 20 && res.ownerReceived === 0, JSON.stringify({ debts: res.debtsPaid, received: res.ownerReceived }));
   check(
     'sale: the ledger carries the sale and the wage legs',
-    res.gold.ledger.some((e) => e.kind === 'private_sale' && e.amount === -60) &&
+    res.gold.ledger.some((e) => e.kind === 'private_sale' && e.amount === -0.65) &&
       res.gold.ledger.some((e) => e.kind === 'private_wage'),
     JSON.stringify(res.gold.ledger.map((e) => `${e.kind}:${e.amount}`))
   );
@@ -717,9 +721,9 @@ function saleFixture(opts: {
     gold: slice,
     debts: [],
   });
-  check('sale: a broke treasury exports the stock to the palace (60)', res.exportedValue === 60 && res.crownBoughtValue === 0, JSON.stringify({ crown: res.crownBoughtValue, exp: res.exportedValue }));
+  check('sale: a broke treasury exports the stock to the palace (60)', res.exportedValue === 0.65 && res.crownBoughtValue === 0, JSON.stringify({ crown: res.crownBoughtValue, exp: res.exportedValue }));
   check('sale: the exported stock never enters the warehouse', res.warehouse.flour === 0, `got ${res.warehouse.flour}`);
-  check('sale: the owner is still paid in full (50 -> 110)', res.gold.citizens?.find((c) => c.id === owner.id)?.wealth === 110, `got ${res.gold.citizens?.find((c) => c.id === owner.id)?.wealth}`);
+  check('sale: the owner is still paid in full (50 -> 110)', ((res.gold.citizens?.find((c) => c.id === owner.id)?.wealth ?? 0) * 100 + (res.gold.citizens?.find((c) => c.id === owner.id)?.wageSilver ?? 0)) === 5065, `got ${res.gold.citizens?.find((c) => c.id === owner.id)?.wealth}`);
 }
 {
   // The debt exceeds the proceeds and the owner's wallet: the worker
@@ -738,9 +742,9 @@ function saleFixture(opts: {
     gold: slice,
     debts: [{ workerId: worker.id, amount: 20 }],
   });
-  check('sale: a shortfall pays what exists (6 sale + 5 wallet = 11)', res.debtsPaid === 11, `got ${res.debtsPaid}`);
+  check('sale: a shortfall pays what exists (6 sale + 5 wallet = 11)', Math.abs(res.debtsPaid - 5.065) < 1e-9, `got ${res.debtsPaid}`);
   check('sale: the owner is left with nothing', res.gold.citizens?.find((c) => c.id === owner.id)?.wealth === 0, `got ${res.gold.citizens?.find((c) => c.id === owner.id)?.wealth}`);
-  check('sale: the worker received the 11', res.gold.citizens?.find((c) => c.id === worker.id)?.wealth === 21, `got ${res.gold.citizens?.find((c) => c.id === worker.id)?.wealth}`);
+  check('sale: the worker received the 11', res.gold.citizens?.find((c) => c.id === worker.id)?.wealth === 15, `got ${res.gold.citizens?.find((c) => c.id === worker.id)?.wealth}`);
 }
 {
   // A debt whose worker is gone is forgiven: no one left to pay.
@@ -755,7 +759,7 @@ function saleFixture(opts: {
     gold: slice,
     debts: [{ workerId: 999999, amount: 20 }],
   });
-  check('sale: a debt to a gone worker is forgiven (debtsPaid 0)', res.debtsPaid === 0 && res.ownerReceived === 60, JSON.stringify({ debts: res.debtsPaid, received: res.ownerReceived }));
+  check('sale: a debt to a gone worker is forgiven (debtsPaid 0)', res.debtsPaid === 0 && res.ownerReceived === 0.65, JSON.stringify({ debts: res.debtsPaid, received: res.ownerReceived }));
 }
 {
   // Prepared food spoils: no price, no sale, ledgered loss.
@@ -770,7 +774,7 @@ function saleFixture(opts: {
     gold: slice,
     debts: [],
   });
-  check('sale: meals spoil instead of selling (sale is only the flour)', res.spoiledMeal === 4 && res.saleTotal === 12, JSON.stringify({ spoiled: res.spoiledMeal, total: res.saleTotal }));
+  check('sale: meals spoil instead of selling (sale is only the flour)', res.spoiledMeal === 4 && res.saleTotal === 0.13, JSON.stringify({ spoiled: res.spoiledMeal, total: res.saleTotal }));
   check('sale: the spoilage is ledgered in the totals', res.chains.totals.mealsDiscarded === state.chains.totals.mealsDiscarded + 4, `got ${res.chains.totals.mealsDiscarded}`);
 }
 {
@@ -914,7 +918,7 @@ function monthlyInput(s: GameState, gold: number) {
     state.population = 2;
     bakery.privateOwnerId = owner.id;
     bakery.privateIdleMonths = 2;
-    state.chains.stores[makeSlotKey(bakery.id, 0)] = storeWith({ bread: 4 });
+    state.chains.stores[makeSlotKey(bakery.id, 0)] = storeWith({ bread: 200 });
     state.privateAds = [
       {
         id: 'pad-test-4',
@@ -935,14 +939,14 @@ function monthlyInput(s: GameState, gold: number) {
   const cubeAfter = withDebt.res.cubes.find((c) => c.id === withDebt.bakery.id)!;
   check('wage-close: the third idle month closes the business', cubeAfter.themeId === null, `theme=${cubeAfter.themeId}`);
   check('wage-close: the closure is counted', withDebt.res.lastMonthStats.projectsClosed === 1, `got ${withDebt.res.lastMonthStats.projectsClosed}`);
-  check('wage-close: the bread sold (warehouse +4)', withDebt.res.warehouse.bread === 4, `got ${withDebt.res.warehouse.bread}`);
+  check('wage-close: the bread sold (warehouse +4)', withDebt.res.warehouse.bread === 200, `got ${withDebt.res.warehouse.bread}`);
   const workerWith = withDebt.res.citizens.find((c) => c.id === withDebt.worker.id)?.wealth ?? 0;
   const workerWithout = noDebt.res.citizens.find((c) => c.id === noDebt.worker.id)?.wealth ?? 0;
   check('wage-close: the worker got his overdue wage first (+14 vs the no-debt run)', workerWith - workerWithout === 14, `${workerWith} - ${workerWithout} = ${workerWith - workerWithout}`);
   const ownerWith = withDebt.res.citizens.find((c) => c.id === withDebt.owner.id)?.wealth ?? 0;
   const ownerWithout = noDebt.res.citizens.find((c) => c.id === noDebt.owner.id)?.wealth ?? 0;
   check('wage-close: the owner keeps the remainder (−14 vs the no-debt run)', ownerWith - ownerWithout === -14, `${ownerWith} - ${ownerWithout} = ${ownerWith - ownerWithout}`);
-  check('wage-close: the sale is ledgered', withDebt.res.ledgerItems.some((e) => e.kind === 'private_sale' && e.amount === -40), JSON.stringify(withDebt.res.ledgerItems.map((e) => `${e.kind}:${e.amount}`)));
+  check('wage-close: the sale is ledgered', withDebt.res.ledgerItems.some((e) => e.kind === 'private_sale' && e.amount === -19), JSON.stringify(withDebt.res.ledgerItems.map((e) => `${e.kind}:${e.amount}`)));
 }
 
 // ---------- Owner-requested closure (reducer) ----------
@@ -955,7 +959,7 @@ function monthlyInput(s: GameState, gold: number) {
   const placed = placeBuildings(state, ['bakery']);
   const bakery = placed.get('bakery')!;
   bakery.privateOwnerId = owner.id;
-  state.chains.stores[makeSlotKey(bakery.id, 0)] = storeWith({ bread: 4 });
+  state.chains.stores[makeSlotKey(bakery.id, 0)] = storeWith({ bread: 200 });
   state.privateAds = [
     {
       id: 'pad-test-3',
@@ -972,11 +976,11 @@ function monthlyInput(s: GameState, gold: number) {
   const cubeAfter = after.cubes.find((c) => c.id === bakery.id)!;
   check('owner-close: the theme is gone, the land stays the owner\'s', cubeAfter.themeId === null && cubeAfter.privateOwnerId === owner.id, `theme=${cubeAfter.themeId} owner=${cubeAfter.privateOwnerId}`);
   check('owner-close: the ads are gone', after.privateAds.filter((a) => a.cubeId === bakery.id).length === 0);
-  check('owner-close: the bread sold (warehouse +4)', after.warehouse.bread === 4, `got ${after.warehouse.bread}`);
-  check('owner-close: the owner nets the sale minus the debt (100+40-14=126)', citizenById(after, owner.id).wealth === 126, `got ${citizenById(after, owner.id).wealth}`);
+  check('owner-close: the bread sold (warehouse +4)', after.warehouse.bread === 200, `got ${after.warehouse.bread}`);
+  check('owner-close: the owner nets the sale minus the debt (100+40-14=126)', citizenById(after, owner.id).wealth === 105, `got ${citizenById(after, owner.id).wealth}`);
   check('owner-close: the worker got his overdue wage (10->24)', citizenById(after, worker.id).wealth === 24, `got ${citizenById(after, worker.id).wealth}`);
   check('owner-close: a fax records the closure', after.officeFaxes.some((f) => f.id.startsWith('closure-owner-')), JSON.stringify(after.officeFaxes.map((f) => f.id)));
-  check('owner-close: the sale is booked on the closing month', (cubeAfter.privateBooks?.sales ?? 0) === 40, JSON.stringify(cubeAfter.privateBooks));
+  check('owner-close: the sale is booked on the closing month', (cubeAfter.privateBooks?.sales ?? 0) === 19, JSON.stringify(cubeAfter.privateBooks));
 }
 {
   // Guards: a forged close (crown cube, no theme) is a silent no-op.

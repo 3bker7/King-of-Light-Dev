@@ -24,6 +24,7 @@ import {
   TOTAL_CUBES,
   TRADED_RESOURCES,
 } from './constants';
+import { roundToCopperStep } from './silver';
 import type {
   Cube,
   PriceMap,
@@ -118,18 +119,17 @@ export function sanitizePricesOnHydrate(raw: unknown, level: 1 | 2): PriceMap {
   const out: PriceMap = { ...BASE_BUY_PRICES };
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
   const obj = raw as Record<string, unknown>;
-  const band = level === 2 ? PRICE_BANDS.level2 : PRICE_BANDS.level1;
+  void level;
   for (const res of TRADED_RESOURCES) {
     const base = BASE_BUY_PRICES[res];
     const v = obj[res];
     if (!isFiniteNumber(v)) continue;
-    const min = Math.max(1, Math.floor(base * band.lo));
-    // «السوق يعضّ» 12-أ: a price the scarcity band legally reached (up
-    // to the hard 2.0 cap) must survive a save/load — clamping it back
-    // to the level band would silently repeal the band every load.
-    // Above the cap is forged and still clamps. The floor is unchanged.
-    const max = Math.ceil(base * Math.max(band.hi, SCARCITY_CEILING_CAP));
-    out[res] = Math.max(min, Math.min(max, Math.round(v)));
+    // Silver prices with copper half-steps (2026-12-08). Old saves carry
+    // the same numeric anchors, now read as silver (migration mints no
+    // money). Floor 1 silver; ceiling is anti-forgery only so persistent
+    // demand can carry a price beyond its starting range.
+    const max = Math.max(base * 20, 400);
+    out[res] = Math.max(1, Math.min(max, roundToCopperStep(v)));
   }
   return out;
 }

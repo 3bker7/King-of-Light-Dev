@@ -679,13 +679,13 @@ export function BankOverlay({
               <div className="p-2 rounded-lg bg-[#FAF4E4] border border-[#DFC996]">
                 <div className="text-[10px] text-[#6F5C43] font-bold">سيولة البنك</div>
                 <div className="font-black text-[#2B2118] tabular-nums-latin">
-                  {state.peoplesBank.gold} ذهب
+                  {state.peoplesBank.gold} ذهب{(state.peoplesBank.silver ?? 0) > 0 ? ` و${state.peoplesBank.silver} فضة` : ''}
                 </div>
               </div>
               <div className="p-2 rounded-lg bg-[#FAF4E4] border border-[#DFC996]">
                 <div className="text-[10px] text-[#6F5C43] font-bold">قيمة السلع بالبورصة</div>
                 <div className="font-black text-[#8A5F12] tabular-nums-latin">
-                  {portfolioTotalVal} ذهب
+                  {portfolioTotalVal} فضة
                 </div>
               </div>
               <div className="p-2 rounded-lg bg-[#FAF4E4] border border-[#DFC996]">

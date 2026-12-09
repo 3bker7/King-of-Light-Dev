@@ -48,13 +48,13 @@ export function MaterialRequirementsCard({
 
   const matCheck = checkMaterialCosts(warehouse, themeId, level);
   const missingItems: Partial<Record<TradedResourceKey, number>> = {};
-  let totalMissingGold = 0;
+  let totalMissingSilver = 0;
 
   for (const m of matCheck.missing) {
     const qty = Math.max(0, m.needed - m.have);
     if (qty > 0) {
       missingItems[m.resource] = qty;
-      totalMissingGold += getEffectiveBuyPrice(prices[m.resource], cubes) * qty;
+      totalMissingSilver += getEffectiveBuyPrice(prices[m.resource], cubes) * qty;
     }
   }
 
@@ -62,7 +62,7 @@ export function MaterialRequirementsCard({
   const producerTheme = firstMissing
     ? MATERIAL_PRODUCER_THEME[firstMissing]
     : undefined;
-  const canAffordBuy = totalMissingGold > 0 && gold >= totalMissingGold;
+  const canAffordBuy = totalMissingSilver > 0 && gold * 100 >= totalMissingSilver;
 
   return (
     <div className="space-y-1.5">
@@ -107,7 +107,7 @@ export function MaterialRequirementsCard({
               </span>
               <span className="inline-flex items-center gap-0.5 text-[#F2CA6B] shrink-0 tabular-nums-latin">
                 <Coins className="w-3 h-3" />
-                <span>{totalMissingGold}</span>
+                <span>{totalMissingSilver} فضة</span>
               </span>
             </button>
           )}

@@ -25,7 +25,7 @@
 // cleanup already treats it.
 import { getStorageHeadroom } from './constants';
 import { CHAIN_RESOURCE_KEYS } from './chains';
-import { transferGold } from './goldLedger';
+import { transferGold, transferSilverExact } from './goldLedger';
 import type { GoldStateSlice } from './goldLedger';
 import { wholesalePrice } from './pricing';
 import { makeSlotKey } from './production';
@@ -178,14 +178,14 @@ export function sellClosedBusinessStock(
       const headroom = getStorageHeadroom(input.cubes, warehouse, resource);
       const crownQty = Math.max(
         0,
-        Math.min(left, headroom, Math.floor(goldSlice.gold / unit))
+        Math.min(left, headroom, Math.floor(((goldSlice.gold * 100) + (goldSlice.treasurySilver ?? 0)) / unit))
       );
       if (crownQty > 0) {
         const price = crownQty * unit;
-        const tx = transferGold(goldSlice, {
+        const tx = transferSilverExact(goldSlice, {
           from: 'treasury',
           to: 'citizens',
-          amount: price,
+          amountSilver: price,
           kind: 'private_sale',
           labelAr: `بيع تصفية — ${crownQty} ${nameAr} بسعر الجملة`,
           citizenId: ownerId,
@@ -197,8 +197,8 @@ export function sellClosedBusinessStock(
             ...warehouse,
             [resource]: warehouse[resource] + crownQty,
           };
-          crownBoughtValue += price;
-          saleTotal += price;
+          crownBoughtValue += price / 100;
+          saleTotal += price / 100;
           crownSold = crownQty;
           left -= crownQty;
         }
@@ -206,14 +206,14 @@ export function sellClosedBusinessStock(
       // 2) The palace buys the rest as the world market.
       const palaceQty = Math.max(
         0,
-        Math.min(left, Math.floor(goldSlice.palaceOfPeople.gold / unit))
+        Math.min(left, Math.floor(((goldSlice.palaceOfPeople.gold * 100) + (goldSlice.palaceOfPeople.silver ?? 0)) / unit))
       );
       if (palaceQty > 0) {
         const price = palaceQty * unit;
-        const tx = transferGold(goldSlice, {
+        const tx = transferSilverExact(goldSlice, {
           from: 'palace',
           to: 'citizens',
-          amount: price,
+          amountSilver: price,
           kind: 'private_sale',
           labelAr: `تصدير تصفية — ${palaceQty} ${nameAr} بسعر الجملة`,
           citizenId: ownerId,
@@ -226,8 +226,8 @@ export function sellClosedBusinessStock(
         });
         if (tx.ok) {
           goldSlice = tx.state;
-          exportedValue += price;
-          saleTotal += price;
+          exportedValue += price / 100;
+          saleTotal += price / 100;
           palaceSold = palaceQty;
           left -= palaceQty;
         }
@@ -262,25 +262,25 @@ export function sellClosedBusinessStock(
     const worker = goldSlice.citizens?.find((c) => c.id === debt.workerId);
     if (!worker) continue;
     const ownerNow = goldSlice.citizens?.find((c) => c.id === ownerId);
-    const ownerWealth = ownerNow
-      ? Math.max(0, Math.floor(Number.isFinite(ownerNow.wealth) ? ownerNow.wealth : 0))
+    const ownerPurseSilver = ownerNow
+      ? Math.max(0, (Number.isFinite(ownerNow.wealth) ? ownerNow.wealth : 0) * 100 + (ownerNow.wageSilver ?? 0))
       : 0;
-    if (ownerWealth <= 0) break;
-    const pay = Math.min(debt.amount, ownerWealth);
-    const txIn = transferGold(goldSlice, {
+    if (ownerPurseSilver <= 0) break;
+    const paySilver = Math.min(debt.amount * 100, ownerPurseSilver);
+    const txIn = transferSilverExact(goldSlice, {
       from: 'citizens',
       to: 'treasury',
-      amount: pay,
+      amountSilver: paySilver,
       kind: 'private_wage',
       labelAr: 'سداد أجر متأخر — تصفية مشروع',
       citizenId: ownerId,
       exact: false,
     });
-    if (!txIn.ok || txIn.moved <= 0) continue;
-    const txOut = transferGold(txIn.state, {
+    if (!txIn.ok || txIn.movedSilver <= 0) continue;
+    const txOut = transferSilverExact(txIn.state, {
       from: 'treasury',
       to: 'citizens',
-      amount: txIn.moved,
+      amountSilver: txIn.movedSilver,
       kind: 'private_wage',
       labelAr: 'سداد أجر متأخر — تصفية مشروع',
       citizenId: debt.workerId,
@@ -288,7 +288,7 @@ export function sellClosedBusinessStock(
     });
     if (!txOut.ok) continue;
     goldSlice = txOut.state;
-    debtsPaid += txOut.moved;
+    debtsPaid += txOut.movedSilver / 100;
   }
 
   return {

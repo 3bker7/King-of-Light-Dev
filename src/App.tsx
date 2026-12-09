@@ -2493,7 +2493,7 @@ export default function App() {
     let expectedQty = 0;
     if (side === 'buy') {
       const unitBuy = getEffectiveBuyPrice(curState.prices[resource], curState.cubes);
-      const maxAff = unitBuy > 0 ? Math.floor(curState.gold / unitBuy) : 0;
+      const maxAff = unitBuy > 0 ? Math.floor(((curState.gold * 100) + (curState.treasurySilver ?? 0)) / unitBuy) : 0;
       expectedQty = quantity === 'max' ? maxAff : Math.max(0, Math.min(quantity, maxAff));
     } else {
       const unitSell = getSellPrice(curState.prices[resource], curState.cubes);
@@ -3210,7 +3210,7 @@ export default function App() {
         {/* Desktop Icon Rail sits on the RIGHT in RTL; Mobile Icon Bar renders via flex order at bottom */}
         <div className="order-2 lg:order-1 flex shrink-0">
           <BuildDock
-            gold={state.gold}
+            gold={state.gold + (state.treasurySilver ?? 0) / 100}
             level={state.level}
             warehouse={state.warehouse}
             prices={state.prices}

@@ -16,6 +16,7 @@ import {
 import {
   formatTransferLabelAr,
   transferGold,
+  transferSilverExact,
   type GoldStateSlice,
 } from './goldLedger';
 import { getStaffedWorkplaceSlots, scoreCitizenForTheme } from './laborOffice';
@@ -23,7 +24,7 @@ import { makeSlotKey } from './production';
 import { skillLevelFor } from './skills';
 import { addCitizenMemory } from './personality';
 import { founderDefers, recordRoyalAct } from './royalMemory';
-import { findPalaceCube, getCubePurchasePrice } from './production';
+import { findPalaceCube, getCubePurchasePrice, isPurchasableNeutralCube } from './production';
 import { validateFreeSpaceForCandidate } from '../world3d/freeSpace';
 import type {
   BusinessSignalKind,
@@ -58,7 +59,14 @@ export const LAND_REQUESTS_PER_THEME_PER_MONTH = 2;
  * not claimed here.
  */
 export const SELF_CONTRIBUTION_SHARE = 0.5;
-export const PRIVATE_LAND_PRICE_MULTIPLIER = 3;
+// Silver-price correction (2026-12-08): a citizen founder buys the
+// plot at the same cube price the king pays — the old 3x multiplier
+// put land+build at 125-310 gold against a 12-gold wage floor, so the
+// private sector was structurally unreachable (0 businesses in every
+// measurement seed) while the 50% self-contribution threshold implied
+// a financing remainder that never existed. Full land + full build are
+// still paid in cash by the founder; nothing is granted or minted.
+export const PRIVATE_LAND_PRICE_MULTIPLIER = 0.25; // silver-scale balance: citizen project land below crown price so private founding remains reachable at silver material prices
 export const PRIVATE_LAND_MAX_SHARE = 0.25;
 export const PRIVATE_BUILD_MAX_RETRIES = 3;
 
@@ -101,7 +109,15 @@ export function isEligiblePrivateTargetCube(
   campCubeId: number | null = null,
   embassyCubeIds?: ReadonlySet<number>
 ): boolean {
-  if (cube.owner !== 'player') return false;
+  // Silver-price correction: a founder may also request a purchasable
+  // neutral plot adjacent to the kingdom. Measured root cause of the
+  // zero private sector: the only empty owned cubes were corridor /
+  // spacing-blocked (free-space validation failed for every theme),
+  // so no request could ever be born inside the built area. A neutral
+  // frontier plot that passes the same free-space law is the honest
+  // place for a new private business; approval transfers it into the
+  // kingdom as the founder's private plot, paid in cash.
+  if (cube.owner !== 'player' && !isPurchasableNeutralCube(cubes, cube)) return false;
   if (cube.privateOwnerId != null) return false;
   if (cube.collateralLoanId != null) return false;
   if (cube.themeId !== null || cube.secondThemeId !== null) return false;
@@ -145,6 +161,7 @@ export function processPrivateConstruction(input: {
   warehouse: Warehouse;
   prices: PriceMap;
   gold: number;
+  treasurySilver?: number;
   palaceOfPeople?: PalaceOfPeople;
   now?: number;
 }): {
@@ -152,6 +169,7 @@ export function processPrivateConstruction(input: {
   citizens: Citizen[];
   warehouse: Warehouse;
   gold: number;
+  treasurySilver: number;
   citizenWealth: number;
   palaceOfPeople: PalaceOfPeople;
   ledgerItems: PrivateLandLedgerItem[];
@@ -163,6 +181,7 @@ export function processPrivateConstruction(input: {
   const nextCubes = input.cubes.map((c) => ({ ...c }));
   let goldSlice: GoldStateSlice = {
     gold: Math.max(0, Math.floor(input.gold)),
+    treasurySilver: input.treasurySilver ?? 0,
     citizens: input.citizens.map((c) => ({
       ...c,
       attrs: { ...c.attrs },
@@ -250,21 +269,21 @@ export function processPrivateConstruction(input: {
           matDraws.push({ res, qty: fromWh });
         }
         if (missing > 0) {
-          importCharge += Math.round(missing * unitPrice * 1.25);
+          importCharge += Math.round(missing * unitPrice * 1.25 * 2) / 2; // silver
         }
       }
     }
 
-    const totalCost = goldCost + warehouseCharge + importCharge;
-    if (owner.wealth >= totalCost) {
+    const totalCostSilver = goldCost * 100 + warehouseCharge + importCharge;
+    if (owner.wealth * 100 + (owner.wageSilver ?? 0) >= totalCostSilver) {
       let nextSlice = goldSlice;
       let paidOk = true;
       if (warehouseCharge > 0) {
-        const txWh = transferGold(nextSlice, {
+        const txWh = transferSilverExact(nextSlice, {
           from: 'citizens',
           to: 'treasury',
           citizenId: owner.id,
-          amount: warehouseCharge,
+          amountSilver: warehouseCharge,
           kind: 'materials',
           labelAr: 'خامات بناء خاص',
           exact: true,
@@ -272,19 +291,27 @@ export function processPrivateConstruction(input: {
         paidOk = txWh.ok;
         if (txWh.ok) nextSlice = txWh.state;
       }
-      const palaceAmount = goldCost + importCharge;
-      if (paidOk && palaceAmount > 0) {
-        const txPalace = transferGold(nextSlice, {
+      if (paidOk && goldCost > 0) {
+        const txPalace = transferSilverExact(nextSlice, {
           from: 'citizens',
           to: 'palace',
           citizenId: owner.id,
-          amount: palaceAmount,
+          amountSilver: goldCost * 100,
           kind: 'build',
           labelAr: 'تكلفة بناء خاص واستيراد خامات',
           exact: true,
         });
         paidOk = txPalace.ok;
         if (txPalace.ok) nextSlice = txPalace.state;
+      }
+      if (paidOk && importCharge > 0) {
+        const txImport = transferSilverExact(nextSlice, {
+          from: 'citizens', to: 'palace', citizenId: owner.id,
+          amountSilver: importCharge, kind: 'build',
+          labelAr: 'استيراد خامات بناء خاص', exact: true,
+        });
+        paidOk = txImport.ok;
+        if (txImport.ok) nextSlice = txImport.state;
       }
 
       if (paidOk) {
@@ -298,11 +325,11 @@ export function processPrivateConstruction(input: {
         if (warehouseCharge > 0) {
           ledgerItems.push({
             kind: 'materials',
-            amount: warehouseCharge,
+            amount: warehouseCharge / 100,
             labelAr: formatTransferLabelAr('citizens', 'treasury', 'خامات بناء خاص'),
           });
         }
-        importSink += importCharge;
+        importSink += importCharge / 100;
 
         cube.themeId = themeId;
         cube.builtAt = now;
@@ -330,6 +357,7 @@ export function processPrivateConstruction(input: {
     citizens: goldSlice.citizens ?? input.citizens,
     warehouse: nextWarehouse,
     gold: goldSlice.gold,
+    treasurySilver: goldSlice.treasurySilver ?? 0,
     citizenWealth: goldSlice.citizenWealth,
     palaceOfPeople: goldSlice.palaceOfPeople,
     ledgerItems,
@@ -350,9 +378,18 @@ export function selfContributionThreshold(
   themeId: ThemeId,
   prices?: PriceMap
 ): number {
+  // Cash law coherence (audit 2026-12-08): approval charges 100% of
+  // land and construction charges 100% of build, so a 50% gate
+  // admitted founders who could never finish — measured plots
+  // reverted/closed with the founder drained. The gate is the full
+  // cash needed plus a one-gold-per-worker opening reserve. Wages
+  // themselves are paid from the business's real sales/books; the
+  // gate does not pretend this reserve is a month of crew wages.
+  const crew = THEMES[themeId]?.workers ?? 1;
   return Math.ceil(
-    SELF_CONTRIBUTION_SHARE *
-      (Math.max(0, Math.floor(landPrice)) + derivedBuildCost(themeId, prices))
+    Math.max(0, Math.floor(landPrice)) +
+      derivedBuildCost(themeId, prices) +
+      crew * 1
   );
 }
 
@@ -369,27 +406,6 @@ export function meetsBusinessRequesterTraits(
   const ambition = citizen.traits?.ambition;
   if (ambition === 'ambitious' || ambition === 'driven') return true;
   return skillLevelFor(citizen, themeId) > 0;
-}
-
-/** Crown slots whose crew is full — a citizen seated in one may not request. */
-function computeFullCrewSlotKeys(
-  cubes: Cube[],
-  citizens: Citizen[],
-  population: number
-): Set<string> {
-  const slots = getStaffedWorkplaceSlots(cubes, population);
-  const seated = new Map<string, number>();
-  for (const c of citizens) {
-    if (c.jobCubeId === null || c.jobThemeId === null) continue;
-    if (c.employerId != null) continue; // a private crew is not a crown crew
-    const key = makeSlotKey(c.jobCubeId, c.jobSlot === 1 ? 1 : 0);
-    seated.set(key, (seated.get(key) ?? 0) + 1);
-  }
-  const full = new Set<string>();
-  for (const s of slots) {
-    if ((seated.get(s.slotKey) ?? 0) >= s.crewSize) full.add(s.slotKey);
-  }
-  return full;
 }
 
 export function runMonthlyLandRequests(input: {
@@ -456,7 +472,7 @@ export function runMonthlyLandRequests(input: {
       !cit ||
       ownedPlotByCitizen.has(cit.id) ||
       !cube ||
-      cube.owner !== 'player' ||
+      (cube.owner !== 'player' && !isPurchasableNeutralCube(input.cubes, cube)) ||
       cube.privateOwnerId != null ||
       cube.themeId !== null ||
       cube.secondThemeId !== null ||
@@ -519,12 +535,6 @@ export function runMonthlyLandRequests(input: {
     return { landRequests: kept, generated: [], expiredCount };
   }
 
-  const fullCrewSlotKeys = computeFullCrewSlotKeys(
-    input.cubes,
-    input.citizens,
-    input.population
-  );
-
   const generated: LandRequest[] = [];
   const themeMonthCount = new Map<ThemeId, number>();
   for (const r of kept) {
@@ -563,21 +573,20 @@ export function runMonthlyLandRequests(input: {
       ) {
         continue;
       }
-      // Not seated in a full crown crew. A private employee is not in
-      // a crown crew at all, so the rule does not silence him.
-      if (c.jobCubeId !== null && c.jobThemeId !== null) {
-        const key = makeSlotKey(c.jobCubeId, c.jobSlot === 1 ? 1 : 0);
-        if (fullCrewSlotKeys.has(key)) continue;
-      }
-      // The work signal is for the jobless: its requester must be
-      // jobless, or the signal's point (give the unemployed a
-      // business) is lost to an employed citizen.
-      if (
-        signal.kind === 'work' &&
-        (c.jobCubeId !== null || c.employerId != null)
-      ) {
-        continue;
-      }
+      // No full-crew exclusion (silver-price correction, audit
+      // 2026-12-08): the only citizens who can save the self-
+      // contribution are employed, and employed savers sit in full
+      // crown crews — excluding them made wealth accumulation and
+      // eligibility mutually exclusive, so no business was ever
+      // founded. Labor matching refills any seat a founder leaves.
+      // Work signal (silver-price correction): the founder need not
+      // himself be jobless — requiring a jobless founder who also
+      // holds 50% self-contribution was a contradiction (the jobless
+      // are exactly those without savings), so no business was ever
+      // founded to employ the waiting adults. An employed founder
+      // outside a full crown crew creates the jobs; the full-crew
+      // exclusion above still protects crown production, and private
+      // employees may found their own business too.
       if (!meetsBusinessRequesterTraits(c, theme)) continue;
       // §1 security gate: through the candidate's OWN memory only —
       // no kingdom-level field is consulted, and a citizen with no
@@ -586,10 +595,16 @@ export function runMonthlyLandRequests(input: {
         continue;
       }
 
-      // Target cube = eligible cube nearest to his home cube (fallback to palace)
+      // Target cube = cheapest free-space-valid eligible cube (the
+      // founder's cash is the binding constraint; nearest-home could
+      // price him out of a plot he could afford nearer the palace),
+      // ties broken by distance to his home.
       const refCube =
         (c.homeCubeId !== null ? input.cubes[c.homeCubeId] : null) ?? palace;
       const sortedTargets = [...eligibleCubes].sort((a, b) => {
+        const pa = getCubePurchasePrice(input.cubes, a);
+        const pb = getCubePurchasePrice(input.cubes, b);
+        if (pa !== pb) return pa - pb;
         if (refCube) {
           const da = manhattanDistance(a, refCube);
           const db = manhattanDistance(b, refCube);
@@ -602,8 +617,9 @@ export function runMonthlyLandRequests(input: {
       );
       if (!targetCube) continue;
 
-      const price =
-        PRIVATE_LAND_PRICE_MULTIPLIER * getCubePurchasePrice(input.cubes, targetCube);
+      const price = Math.ceil(
+        PRIVATE_LAND_PRICE_MULTIPLIER * getCubePurchasePrice(input.cubes, targetCube)
+      );
       // Self-contribution: 50% of (land price + derived build cost).
       if (c.wealth < selfContributionThreshold(price, theme, input.prices)) {
         continue;
@@ -767,7 +783,7 @@ export function resolveLandRequest(input: {
     citizen!.wealth >= req.price &&
     !alreadyOwnsPlot &&
     Boolean(cube) &&
-    cube.owner === 'player' &&
+    (cube.owner === 'player' || isPurchasableNeutralCube(input.cubes, cube)) &&
     cube.privateOwnerId == null &&
     cube.collateralLoanId == null &&
     cube.themeId === null &&
@@ -869,6 +885,7 @@ export function resolveLandRequest(input: {
     c.id === cube.id
       ? {
           ...c,
+          owner: 'player' as const,
           privateOwnerId: citizen.id,
           privateIntendedTheme: req.businessThemeId,
           privateBuildRetries: 0,
@@ -969,7 +986,7 @@ export function sanitizePrivateLandOnHydrate(
       }
       if (!livingIds.has(r.citizenId) || seenOwners.has(r.citizenId)) continue;
       const cube = cleanCubes[r.cubeId];
-      if (!cube || cube.owner !== 'player' || cube.privateOwnerId != null) continue;
+      if (!cube || (cube.owner !== 'player' && !isPurchasableNeutralCube(cleanCubes, cube)) || cube.privateOwnerId != null) continue;
       if (cube.themeId !== null || cube.secondThemeId !== null || cube.isRocky) continue;
       if (usedCubes.has(r.cubeId) || usedCitizens.has(r.citizenId)) continue;
       usedCubes.add(r.cubeId);

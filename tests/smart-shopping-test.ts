@@ -167,7 +167,7 @@ function spend(
   check('T1: no shoes are bought while the household is hungry', (res.chains?.totals.shoesSoldToCitizens ?? 0) === 0, `sold=${res.chains?.totals.shoesSoldToCitizens}`);
   check('T1: the hungry head stays naked (no outfit gained)', currentOutfit(headAfter) === null);
   check('T1: the hungry head stays barefoot (no shoes gained)', currentShoes(headAfter) === null);
-  check('T1: only the food was paid for (500 - 5 = 495)', headAfter.wealth === 495, `wealth=${headAfter.wealth}`);
+  check('T1: only the food was paid for (5 silver)', (headAfter.wealth * 100 + (headAfter.wageSilver ?? 0)) === 49995, `wealth=${headAfter.wealth}`);
 }
 
 // ---------- T2. Hungry skips theater AND hotel (R4) ----------
@@ -220,7 +220,7 @@ function spend(
   const res = spend(s, [solo], staffedFor([117, 119]));
   const soloAfter = res.citizens.find((c) => c.id === solo.id)!;
   check('T4: the citizen visits the NEARER cafe (cube 119, not the lower id)', soloAfter.preferredVenueCubeId === 119, `visited=${soloAfter.preferredVenueCubeId}`);
-  check('T4: the visit was paid (3 import food + 4 cafe = 7)', res.totalCitizenSpent === 7, `spent=${res.totalCitizenSpent}`);
+  check('T4: the visit was paid (import food + cafe, silver)', Math.abs(res.totalCitizenSpent - 0.115) < 1e-9, `spent=${res.totalCitizenSpent}`);
 }
 
 // ---------- T5. Equidistant tiebreak: reputation + trust (R14) ----------

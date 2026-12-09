@@ -211,7 +211,7 @@ function monthlyInput(s: GameState, palaceGold: number) {
     control.lastPayroll.paid === 0 && control.arrears > 0,
     `paid=${control.lastPayroll.paid} arrears=${control.arrears}`
   );
-  const totalBefore = 0 + 1000 + 0 + s.peoplesBank.gold;
+  const totalBefore = (0 + 1000 + 0 + s.peoplesBank.gold) * 100 + s.citizens.reduce((a, c) => a + (c.wageSilver ?? 0), 0);
   const res = runMonthlyProcessor(monthlyInput(s, 1000));
   check(
     'S4: palace valve pays the payroll despite an empty treasury',
@@ -225,10 +225,9 @@ function monthlyInput(s: GameState, palaceGold: number) {
     `citizenWealth=${sumCitizenWealth(res.citizens)}`
   );
   const totalAfter =
-    res.gold +
-    res.palaceOfPeople.gold +
-    sumCitizenWealth(res.citizens) +
-    res.peoplesBank.gold;
+    (res.gold + res.palaceOfPeople.gold + sumCitizenWealth(res.citizens) + res.peoplesBank.gold) * 100 +
+    (res.treasurySilver ?? 0) + (res.palaceOfPeople.silver ?? 0) + (res.peoplesBank.silver ?? 0) +
+    res.citizens.reduce((a, c) => a + (c.wageSilver ?? 0), 0);
   check(
     'S4: gold is conserved exactly (moved, never minted)',
     totalAfter === totalBefore,

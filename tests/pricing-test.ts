@@ -165,8 +165,8 @@ const scaledBasket = (factor: number): PriceMap => {
 // ---------- 5. Outfit + wholesale: the live price, nothing else ----------
 {
   check('clothing: live clothes price is charged (22 -> 22)', derivedClothingPrice({ ...ANCHOR, clothes: 22 }) === 22);
-  check('clothing: forged cheap price cannot go below the wide band floor (10 -> 12)', derivedClothingPrice({ ...ANCHOR, clothes: 10 }) === 12);
-  check('clothing: forged dear price cannot exceed the wide band ceiling (40 -> 32)', derivedClothingPrice({ ...ANCHOR, clothes: 40 }) === 32);
+  check('clothing: silver price below anchor is honoured (10 -> 10)', derivedClothingPrice({ ...ANCHOR, clothes: 10 }) === 10);
+  check('clothing: demand may carry silver price above anchor (40 -> 40)', derivedClothingPrice({ ...ANCHOR, clothes: 40 }) === 40);
   check('wholesale: live x 0.8, floored at 1', wholesalePrice('bread', { ...ANCHOR, bread: 15 }) === 12 && wholesalePrice('water', { ...ANCHOR, water: 1 }) === 1);
   check('dispatcher: derivedPrice agrees with every named function',
     derivedPrice({ kind: 'clinic', def: DISEASES[1] }, ANCHOR) === derivedClinicFee(DISEASES[1], ANCHOR) &&
@@ -339,8 +339,8 @@ const scaledBasket = (factor: number): PriceMap => {
   const buyerDear = dearStocked.res.citizens?.find((c) => c.id === dearStocked.buyerId);
   const buyerDearEmpty = dearEmpty.res.citizens?.find((c) => c.id === dearEmpty.buyerId);
   check(
-    'integration: wardrobe sale charges the live clothes price (gap is exactly 22)',
-    Boolean(buyerDear && buyerDearEmpty && currentOutfit(buyerDear) && buyerDearEmpty.wealth - buyerDear.wealth === 22),
+    'integration: wardrobe sale charges the live clothes price (gap is exactly 22 silver)',
+    Boolean(buyerDear && buyerDearEmpty && currentOutfit(buyerDear) && ((buyerDearEmpty.wealth * 100 + (buyerDearEmpty.wageSilver ?? 0)) - (buyerDear.wealth * 100 + (buyerDear.wageSilver ?? 0))) === 22),
     `stocked=${buyerDear?.wealth} empty=${buyerDearEmpty?.wealth}`
   );
   const anchorStocked = buildSpendingRun(20, 3);
@@ -348,8 +348,8 @@ const scaledBasket = (factor: number): PriceMap => {
   const buyerAnchor = anchorStocked.res.citizens?.find((c) => c.id === anchorStocked.buyerId);
   const buyerAnchorEmpty = anchorEmpty.res.citizens?.find((c) => c.id === anchorEmpty.buyerId);
   check(
-    'integration: wardrobe sale at anchor prices charges 20 (gap is exactly 20)',
-    Boolean(buyerAnchor && buyerAnchorEmpty && currentOutfit(buyerAnchor) && buyerAnchorEmpty.wealth - buyerAnchor.wealth === 20),
+    'integration: wardrobe sale at anchor prices charges 20 silver (gap is exactly 20 silver)',
+    Boolean(buyerAnchor && buyerAnchorEmpty && currentOutfit(buyerAnchor) && ((buyerAnchorEmpty.wealth * 100 + (buyerAnchorEmpty.wageSilver ?? 0)) - (buyerAnchor.wealth * 100 + (buyerAnchor.wageSilver ?? 0))) === 20),
     `stocked=${buyerAnchor?.wealth} empty=${buyerAnchorEmpty?.wealth}`
   );
 }

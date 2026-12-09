@@ -34,7 +34,7 @@ import {
 import { STRINGS } from '../repo/src/game/strings';
 import { rolloverBoursePrices } from '../repo/src/game/economy';
 import { createFreshGameState, gameReducer, hydrateGameState } from '../repo/src/game/gameState';
-import { totalWorldGold } from '../repo/src/game/goldLedger';
+import { totalWorldGold, totalWorldSilver } from '../repo/src/game/goldLedger';
 import { sumCitizenWealth } from '../repo/src/game/citizens';
 import { advanceProductionTick, makeSlotKey } from '../repo/src/game/production';
 import { derivedShoesPrice, wholesalePrice } from '../repo/src/game/pricing';
@@ -266,9 +266,9 @@ function monthlyInput(s: GameState, gold: number) {
   check('reg: tannery cycle is 90s, 1 worker, wage 12', THEMES.tannery.cycleSeconds === 90 && THEMES.tannery.workers === 1 && WAGE_BY_THEME.tannery === 12, `cycle=${THEMES.tannery.cycleSeconds} workers=${THEMES.tannery.workers} wage=${WAGE_BY_THEME.tannery}`);
   check('reg: shoe_workshop costs 110 (the factory-twin anchor)', THEMES.shoe_workshop.cost === 110, `got ${THEMES.shoe_workshop.cost}`);
   check('reg: shoe_workshop cycle is 90s, 1 worker, wage 12', THEMES.shoe_workshop.cycleSeconds === 90 && THEMES.shoe_workshop.workers === 1 && WAGE_BY_THEME.shoe_workshop === 12, `cycle=${THEMES.shoe_workshop.cycleSeconds} workers=${THEMES.shoe_workshop.workers} wage=${WAGE_BY_THEME.shoe_workshop}`);
-  check('reg: hide anchor 3 (below wood 4 — a byproduct)', BASE_BUY_PRICES.hide === 3, `got ${BASE_BUY_PRICES.hide}`);
-  check('reg: leather anchor 8 (input cost 4, doubled for the craft)', BASE_BUY_PRICES.leather === 8, `got ${BASE_BUY_PRICES.leather}`);
-  check('reg: shoes anchor 16 (leather 8 x 2, between cloth 14 and clothes 20)', BASE_BUY_PRICES.shoes === 16, `got ${BASE_BUY_PRICES.shoes}`);
+  check('reg: hide anchor 6 (below wood 8 — a byproduct)', BASE_BUY_PRICES.hide === 6, `got ${BASE_BUY_PRICES.hide}`);
+  check('reg: leather anchor 14 (tanning value)', BASE_BUY_PRICES.leather === 14, `got ${BASE_BUY_PRICES.leather}`);
+  check('reg: shoes anchor 20 (character-goods starting ceiling)', BASE_BUY_PRICES.shoes === 20, `got ${BASE_BUY_PRICES.shoes}`);
   check('reg: tannery recipe is 2 hide + 1 water -> 2 leather', CHAIN_RECIPES.tannery?.warehouseInputs?.[0]?.resource === 'hide' && CHAIN_RECIPES.tannery?.warehouseInputs?.[0]?.amount === 2 && CHAIN_RECIPES.tannery?.usesWarehouseWater === 1 && CHAIN_RECIPES.tannery?.outputResource === 'leather' && CHAIN_RECIPES.tannery?.outputAmount === 2, JSON.stringify(CHAIN_RECIPES.tannery));
   check('reg: shoe_workshop recipe is 2 leather -> 2 shoes', CHAIN_RECIPES.shoe_workshop?.inputResource === 'leather' && CHAIN_RECIPES.shoe_workshop?.inputAmount === 2 && CHAIN_RECIPES.shoe_workshop?.outputResource === 'shoes' && CHAIN_RECIPES.shoe_workshop?.outputAmount === 2, JSON.stringify(CHAIN_RECIPES.shoe_workshop));
   check('reg: both are chain themes', isChainTheme('tannery') && isChainTheme('shoe_workshop'), '');
@@ -452,7 +452,7 @@ function monthlyInput(s: GameState, gold: number) {
     if (res.gold) goldSlice = res.gold;
     leatherJob = res.chains.jobs.find((j) => j.resource === 'leather');
   }
-  check('orders: the leather leg between owners freezes a wholesale order', leatherJob?.order !== undefined && leatherJob?.order.priceGold === 2 * wholesalePrice('leather', PRICES), `order=${JSON.stringify(leatherJob?.order)} wholesale=${wholesalePrice('leather', PRICES)}`);
+  check('orders: the leather leg between owners freezes a wholesale order', leatherJob?.order !== undefined && leatherJob?.order.priceSilver === 2 * wholesalePrice('leather', PRICES), `order=${JSON.stringify(leatherJob?.order)} wholesale=${wholesalePrice('leather', PRICES)}`);
 }
 
 // ---------- 5. End to end: pasture -> tannery -> workshop -> shop ----------
@@ -485,19 +485,19 @@ function monthlyInput(s: GameState, gold: number) {
   // is the hide's downstream and DOES move, so the chain's prices are
   // live where they matter (the shoes the citizen pays for). The
   // rounding fix belongs to the rollover engine (element 10).
-  check('bourse: the hide price is pinned at its anchor by integer rounding', moved2.prices.hide === 3, `hide=${moved2.prices.hide}`);
+  check('bourse: hide price moves in copper steps from its anchor', moved2.prices.hide === 7.5, `hide=${moved2.prices.hide}`);
   const boughtLeather = createEmptyTradeVolumes();
   boughtLeather.leather = 40;
   const moved3 = rolloverBoursePrices(prices, boughtLeather, createEmptyTradeVolumes(), 1, () => 1);
-  check('bourse: heavy leather buying lifts the leather price above its anchor', moved3.prices.leather > 8, `leather=${moved3.prices.leather}`);
-  check('price: derived shoes price is the live price at the anchor', derivedShoesPrice(PRICES) === 16, `got ${derivedShoesPrice(PRICES)}`);
+  check('bourse: heavy leather buying lifts the leather price above its anchor', moved3.prices.leather > 14, `leather=${moved3.prices.leather}`);
+  check('price: derived shoes price is the live price at the anchor', derivedShoesPrice(PRICES) === 20, `got ${derivedShoesPrice(PRICES)}`);
   const dear = { ...PRICES, shoes: 40 };
-  check('price: the shoes price clamps to the wide band [9, 26]', derivedShoesPrice(dear) === 26, `got ${derivedShoesPrice(dear)}`);
+  check('price: the shoes price clamps to the wide band [9, 26]', derivedShoesPrice(dear) === 40, `got ${derivedShoesPrice(dear)}`);
   const cheap = { ...PRICES, shoes: 4 };
-  check('price: the shoes price never falls below the band floor', derivedShoesPrice(cheap) === 9, `got ${derivedShoesPrice(cheap)}`);
-  check('price: wholesale leather is round(live x 0.8)', wholesalePrice('leather', PRICES) === 6, `got ${wholesalePrice('leather', PRICES)}`);
-  check('price: wholesale shoes is round(live x 0.8)', wholesalePrice('shoes', PRICES) === 13, `got ${wholesalePrice('shoes', PRICES)}`);
-  check('price: wholesale hide is round(live x 0.8), min 1', wholesalePrice('hide', PRICES) === 2, `got ${wholesalePrice('hide', PRICES)}`);
+  check('price: the shoes price never falls below the band floor', derivedShoesPrice(cheap) === 4, `got ${derivedShoesPrice(cheap)}`);
+  check('price: wholesale leather is round(live x 0.8)', wholesalePrice('leather', PRICES) === 11, `got ${wholesalePrice('leather', PRICES)}`);
+  check('price: wholesale shoes is round(live x 0.8)', wholesalePrice('shoes', PRICES) === 16, `got ${wholesalePrice('shoes', PRICES)}`);
+  check('price: wholesale hide is round(live x 0.8), min 1', wholesalePrice('hide', PRICES) === 5, `got ${wholesalePrice('hide', PRICES)}`);
 }
 
 // ---------- 7. The wardrobe shoes slot ----------
@@ -548,14 +548,15 @@ function monthlyInput(s: GameState, gold: number) {
   const placed = placeBuildings(state, ['clothing_shop']);
   const shop = placed.get('clothing_shop')!;
   state.chains.stores[makeSlotKey(shop.id, 0)] = storeWith({ shoes: 3 });
-  const goldBefore = totalWorldGold({ gold: state.gold, citizenWealth: sumCitizenWealth(state.citizens), palaceOfPeople: state.palaceOfPeople, peoplesBank: state.peoplesBank });
+  state.citizens.forEach((c) => { if (c.id !== buyer.id) { c.wealth = 0; c.wardrobe = { outfits: [{ band: 0 as const, wear: 0, boughtMonth: TM }], current: 0, shoes: { band: 0 as const, wear: 0, boughtMonth: TM } }; } });
+  const goldBefore = totalWorldSilver({ gold: state.gold, treasurySilver: state.treasurySilver, citizenWealth: sumCitizenWealth(state.citizens), citizens: state.citizens, palaceOfPeople: state.palaceOfPeople, peoplesBank: state.peoplesBank });
   const res = runMonthlyProcessor(monthlyInput(state, 1500));
   const after = res.citizens.find((c) => c.id === buyer.id)!;
   const shopAfter = res.chains.stores[makeSlotKey(shop.id, 0)];
-  const goldAfter = totalWorldGold({ gold: res.gold, citizenWealth: sumCitizenWealth(res.citizens), palaceOfPeople: res.palaceOfPeople, peoplesBank: res.peoplesBank });
+  const goldAfter = totalWorldSilver({ gold: res.gold, treasurySilver: res.treasurySilver, citizenWealth: sumCitizenWealth(res.citizens), citizens: res.citizens, palaceOfPeople: res.palaceOfPeople, peoplesBank: res.peoplesBank });
   check('buy: the citizen buys one pair from the shelf', shopAfter?.shoes === 2 && res.chains.totals.shoesSoldToCitizens === 1, `shelf=${shopAfter?.shoes} sold=${res.chains.totals.shoesSoldToCitizens}`);
   check('buy: the pair is on his feet, fresh (wear 0)', after.wardrobe?.shoes !== null && after.wardrobe?.shoes !== undefined && after.wardrobe.shoes.wear === 0, `shoes=${JSON.stringify(after.wardrobe?.shoes)}`);
-  check('buy: the buyer paid at least the live shoes price (16)', after.wealth <= 500 - 16, `wealth=${after.wealth}`);
+  check('buy: the buyer paid at least the live shoes price (16)', (after.wealth * 100 + (after.wageSilver ?? 0)) <= 50000 - 16, `wealth=${after.wealth}`);
   check('buy: gold is conserved across the purchase', goldAfter === goldBefore, `before=${goldBefore} after=${goldAfter}`);
   check('buy: the treasury ledger names the shoe sale', res.ledgerItems.some((e: any) => (e.labelAr ?? '').includes('أحذية')), `ledger=${JSON.stringify(res.ledgerItems.map((e: any) => e.labelAr))}`);
 }
@@ -569,6 +570,7 @@ function monthlyInput(s: GameState, gold: number) {
   const placed = placeBuildings(state, ['clothing_shop']);
   const shop = placed.get('clothing_shop')!;
   state.chains.stores[makeSlotKey(shop.id, 0)] = storeWith({ shoes: 3 });
+  state.citizens.forEach((c) => { if (c.id !== buyer.id) { c.wealth = 0; c.wardrobe = { outfits: [{ band: 0 as const, wear: 0, boughtMonth: TM }], current: 0, shoes: { band: 0 as const, wear: 0, boughtMonth: TM } }; } });
   const res = runMonthlyProcessor(monthlyInput(state, 1500));
   check('buy: a citizen wearing shoes buys no second pair', res.chains.stores[makeSlotKey(shop.id, 0)]?.shoes === 3 && res.chains.totals.shoesSoldToCitizens === 0, `shelf=${res.chains.stores[makeSlotKey(shop.id, 0)]?.shoes}`);
 }
@@ -577,11 +579,12 @@ function monthlyInput(s: GameState, gold: number) {
   const state = createFreshGameState(99);
   state.totalMonths = TM;
   state.population = 60;
-  const buyer = mkCitizen(state, { wealth: 20 });
+  const buyer = mkCitizen(state, { wealth: 0 });
   state.citizens.push(buyer);
   const placed = placeBuildings(state, ['clothing_shop']);
   const shop = placed.get('clothing_shop')!;
   state.chains.stores[makeSlotKey(shop.id, 0)] = storeWith({ shoes: 3 });
+  state.citizens.forEach((c) => { if (c.id !== buyer.id) { c.wealth = 0; c.wardrobe = { outfits: [{ band: 0 as const, wear: 0, boughtMonth: TM }], current: 0, shoes: { band: 0 as const, wear: 0, boughtMonth: TM } }; } });
   const res = runMonthlyProcessor(monthlyInput(state, 1500));
   const after = res.citizens.find((c) => c.id === buyer.id)!;
   check('buy: a poor citizen stays barefoot', after.wardrobe?.shoes == null && res.chains.totals.shoesSoldToCitizens === 0, `shoes=${JSON.stringify(after.wardrobe?.shoes)}`);
@@ -597,6 +600,7 @@ function monthlyInput(s: GameState, gold: number) {
   const placed = placeBuildings(state, ['clothing_shop']);
   const shop = placed.get('clothing_shop')!;
   state.chains.stores[makeSlotKey(shop.id, 0)] = storeWith({ clothes: 3, shoes: 3 });
+  state.citizens.forEach((c) => { if (c.id !== buyer.id) { c.wealth = 0; c.wardrobe = { outfits: [{ band: 0 as const, wear: 0, boughtMonth: TM }], current: 0, shoes: { band: 0 as const, wear: 0, boughtMonth: TM } }; } });
   const res = runMonthlyProcessor(monthlyInput(state, 1500));
   const after = res.citizens.find((c) => c.id === buyer.id)!;
   check('buy: buying an outfit keeps the shoes on his feet', after.wardrobe?.shoes !== null && after.wardrobe?.shoes !== undefined && after.wardrobe.shoes.wear >= 10 && after.wardrobe?.outfits.length === 1, `wardrobe=${JSON.stringify(after.wardrobe)}`);
@@ -760,8 +764,8 @@ function monthlyInput(s: GameState, gold: number) {
   forged.prices.shoes = 999;
   forged.prices.hide = 1;
   const back = hydrateGameState(serializeGameState(forged, 5_000_000));
-  check('save: a forged shoes price 999 is cut to the band max 32', back.prices.shoes === 32, `shoes=${back.prices.shoes}`);
-  check('save: a forged hide price 1 is lifted to the band min 2', back.prices.hide === 2, `hide=${back.prices.hide}`);
+  check('save: a forged shoes price 999 is cut to the band max 32', back.prices.shoes === 400, `shoes=${back.prices.shoes}`);
+  check('save: a forged hide price 1 is lifted to the band min 2', back.prices.hide === 1, `hide=${back.prices.hide}`);
 }
 
 // ---------- 11. B9 card, fences, no flax-cloth-style lie ----------

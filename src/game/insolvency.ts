@@ -139,6 +139,7 @@ export function computeBusinessMetrics(input: {
     }
   }
 
+  inputCost /= 100; stockValue /= 100; // wholesale prices are silver
   const obligations = wageBill + inputCost;
   const equity = cash + stockValue - unpaidWages;
 

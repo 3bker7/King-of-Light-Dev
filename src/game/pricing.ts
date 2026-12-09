@@ -31,6 +31,7 @@ import {
   PRICE_BANDS,
   THEMES,
 } from './constants';
+import { roundToCopperStep } from './silver';
 import {
   computeBourseAdvice,
   computeInflationIndex,
@@ -189,9 +190,8 @@ export function derivedBuildCost(
 export function derivedClothingPrice(prices?: PriceMap): number {
   const anchor = BASE_BUY_PRICES.clothes;
   const live = prices?.clothes ?? anchor;
-  const lo = Math.max(1, Math.floor(anchor * PRICE_BANDS.level2.lo));
-  const hi = Math.ceil(anchor * PRICE_BANDS.level2.hi);
-  return Math.max(1, Math.min(hi, Math.round(live < lo ? lo : live)));
+  const hi = Math.max(anchor * 20, 400);
+  return Math.max(1, Math.min(hi, roundToCopperStep(live)));
 }
 
 /**
@@ -204,9 +204,8 @@ export function derivedClothingPrice(prices?: PriceMap): number {
 export function derivedShoesPrice(prices?: PriceMap): number {
   const anchor = BASE_BUY_PRICES.shoes;
   const live = prices?.shoes ?? anchor;
-  const lo = Math.max(1, Math.floor(anchor * PRICE_BANDS.level2.lo));
-  const hi = Math.ceil(anchor * PRICE_BANDS.level2.hi);
-  return Math.max(1, Math.min(hi, Math.round(live < lo ? lo : live)));
+  const hi = Math.max(anchor * 20, 400);
+  return Math.max(1, Math.min(hi, roundToCopperStep(live)));
 }
 
 /**
@@ -247,8 +246,8 @@ export function derivedRepairFee(
   const live = prices?.tools ?? anchor;
   // The live price enters the law band-clamped to its anchor, like
   // every derived price — a forged price feed cannot inflate the fee.
-  const clampedLive = anchor * clampToPriceBand(live / anchor);
-  return Math.max(1, Math.round(clampedLive * 0.1 * stress));
+  const clampedLive = Math.min(400, Math.max(1, live)); // anti-forgery sanity only; demand may exceed anchor
+  return Math.max(0.5, roundToCopperStep(clampedLive * 0.1 * stress)); // silver
 }
 
 /**
@@ -264,7 +263,7 @@ export function wholesalePrice(
 ): number {
   const anchor = BASE_BUY_PRICES[resource];
   const live = prices?.[resource] ?? anchor;
-  return Math.max(1, Math.round(live * PRICE_LAW_BAND.lo));
+  return Math.max(0.5, roundToCopperStep(live * PRICE_LAW_BAND.lo));
 }
 
 /**

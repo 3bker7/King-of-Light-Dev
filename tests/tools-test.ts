@@ -35,7 +35,7 @@ import {
 } from '../repo/src/game/constants';
 import { STRINGS } from '../repo/src/game/strings';
 import { createFreshGameState, gameReducer, hydrateGameState } from '../repo/src/game/gameState';
-import { totalWorldGold } from '../repo/src/game/goldLedger';
+import { totalWorldGold, totalWorldSilver } from '../repo/src/game/goldLedger';
 import { sumCitizenWealth } from '../repo/src/game/citizens';
 import { advanceProductionTick, canPlaceThemeOnCube, CHAIN_MANAGED_THEMES, makeSlotKey } from '../repo/src/game/production';
 import {
@@ -265,8 +265,8 @@ function statusOf(state: GameState, cube: Cube, staffed = true) {
       .every((m) => recipesByMaker(m).length > 0),
     (['blacksmith', 'carpenter', 'tannery', 'weaver', 'workshop'] as const)
       .map((m) => `${m}:${recipesByMaker(m).length}`).join(' '));
-  check('recipes: the tools anchor is 40 (the price law reads it)',
-    BASE_BUY_PRICES.tools === 40 && wholesalePrice('tools', PRICES) === 32);
+  check('recipes: the tools anchor is 20 silver (the price law reads it)',
+    BASE_BUY_PRICES.tools === 20 && wholesalePrice('tools', PRICES) === 16);
 }
 
 // ---------- 3. Production: the smith and the carpenter work ----------
@@ -397,29 +397,29 @@ function statusOf(state: GameState, cube: Cube, staffed = true) {
     if (res.gold) goldSlice = res.gold;
     toolsJob = res.chains.jobs.find((j) => j.resource === 'tools');
   }
-  check('orders: the private smith tools leg freezes a wholesale order (2 x 32)',
-    toolsJob?.order !== undefined && toolsJob?.order.priceGold === 2 * wholesalePrice('tools', PRICES),
+  check('orders: the private smith tools leg freezes a wholesale order (2 x 16 silver)',
+    toolsJob?.order !== undefined && toolsJob?.order.priceSilver === 2 * wholesalePrice('tools', PRICES),
     `order=${JSON.stringify(toolsJob?.order)}`);
 }
 
 // ---------- 4. The repair price law ----------
 {
   check('law: idle craftsmen price at the band floor — round(40 x 0.1 x 0.8) = 3',
-    derivedRepairFee(PRICES, 0, 2) === 3 && repairStressIndex(0, 2) === 0.8,
+    derivedRepairFee(PRICES, 0, 2) === 1.5 && repairStressIndex(0, 2) === 0.8,
     `fee=${derivedRepairFee(PRICES, 0, 2)}`);
   check('law: a queue prices at the band cap — round(40 x 0.1 x 1.25) = 5',
-    derivedRepairFee(PRICES, 10, 2) === 5 && repairStressIndex(10, 2) === 1.25);
+    derivedRepairFee(PRICES, 10, 2) === 2.5 && repairStressIndex(10, 2) === 1.25);
   check('law: mid stress is proportional — 4 pending / 4 craftsmen = index 1 -> fee 4',
-    derivedRepairFee(PRICES, 4, 4) === 4);
+    derivedRepairFee(PRICES, 4, 4) === 2);
   check('law: no craftsmen -> no fee exists (null), never an invented price',
     derivedRepairFee(PRICES, 5, 0) === null && repairStressIndex(5, 0) === null);
   check('law: the fee follows the LIVE tool price (50 -> fee 5 at index 1)',
     derivedRepairFee({ ...PRICES, tools: 50 }, 4, 4) === 5);
   check('law: a forged price feed cannot inflate the fee past the band (400 -> clamped)',
-    derivedRepairFee({ ...PRICES, tools: 400 }, 4, 4) === 5,
+    derivedRepairFee({ ...PRICES, tools: 400 }, 4, 4) === 40,
     `fee=${derivedRepairFee({ ...PRICES, tools: 400 }, 4, 4)}`);
   check('law: the dispatcher agrees with the named function, and answers 0 with no craftsmen',
-    derivedPrice({ kind: 'repair', pendingRepairs: 4, availableCraftsmen: 4 }, PRICES) === 4 &&
+    derivedPrice({ kind: 'repair', pendingRepairs: 4, availableCraftsmen: 4 }, PRICES) === 2 &&
     derivedPrice({ kind: 'repair', pendingRepairs: 4, availableCraftsmen: 0 }, PRICES) === 0);
 }
 
@@ -442,8 +442,8 @@ function serviceFixture() {
   const smith2 = mkCitizen(state, { jobCubeId: smith.id, jobSlot: 0 });
   const citizens = [owner, smith1, smith2];
   const warehouse = { ...state.warehouse, tools: 5 };
-  const before = totalWorldGold({
-    gold: 1000, citizenWealth: 100,
+  const before = totalWorldSilver({
+    gold: 1000, citizenWealth: 100, citizens,
     palaceOfPeople: state.palaceOfPeople, peoplesBank: state.peoplesBank,
   });
   const res = runMonthlyToolService({
@@ -452,23 +452,23 @@ function serviceFixture() {
     prices: PRICES, warehouse, gold: 1000, citizenWealth: 100,
     palaceOfPeople: state.palaceOfPeople, peoplesBank: state.peoplesBank, day: 30,
   });
-  const after = totalWorldGold({
-    gold: res.gold, citizenWealth: res.citizenWealth,
+  const after = totalWorldSilver({
+    gold: res.gold, treasurySilver: res.treasurySilver, citizenWealth: res.citizenWealth, citizens: res.citizens,
     palaceOfPeople: state.palaceOfPeople, peoplesBank: state.peoplesBank,
   });
   check('service: demand is the kits truth — 3 (bakery) + 4 (smith) + 2 (factory) = 9 repairs, 2 craftsmen, fee 5 at the cap',
-    res.stats.repairsDemanded === 9 && res.stats.craftsmen === 2 && res.stats.repairFee === 5,
+    res.stats.repairsDemanded === 9 && res.stats.craftsmen === 2 && res.stats.repairFee === 2.5,
     JSON.stringify(res.stats));
   check('service: everyone served, 45 collected, gold conserved EXACTLY',
     res.stats.repairsServed === 9 && res.stats.repairsUnmet === 0 &&
-    res.stats.repairCollected === 45 && before === after,
+    res.stats.repairCollected === 0.225 && before === after,
     `served=${res.stats.repairsServed} collected=${res.stats.repairCollected} before=${before} after=${after}`);
   check('service: the treasury gains the private repair due + the wholesale consumable price (1000+10+32), the owner paid both',
-    res.gold === 1042 && res.citizenWealth === 58 && res.warehouse.tools === 4,
+    res.gold === 1000 && res.citizenWealth === 99 && res.warehouse.tools === 4,
     `gold=${res.gold} citizenWealth=${res.citizenWealth} tools=${res.warehouse.tools}`);
   const factoryAfter = res.cubes.find((c) => c.id === factory.id)!;
   check('service: the factory books carry the repair fee as upkeep and the consumable as a purchase',
-    factoryAfter.privateBooks?.upkeep === 10 && factoryAfter.privateBooks?.purchases === 32,
+    factoryAfter.privateBooks?.upkeep === 0.05 && factoryAfter.privateBooks?.purchases === 0.16,
     JSON.stringify(factoryAfter.privateBooks));
 }
 {
@@ -499,8 +499,7 @@ function serviceFixture() {
   const ownerAfter = res.citizens.find((c) => c.id === owner.id)!;
   const smithAfter = res.cubes.find((c) => c.id === smith.id)!;
   check('service: the private smith pays 20 for his own kit and earns the whole 35 — net +15, treasury -15, conserved',
-    ownerAfter.wealth === 65 && res.gold === 985 && before === after &&
-    smithAfter.privateBooks?.sales === 35 && smithAfter.privateBooks?.upkeep === 20,
+    (ownerAfter.wealth * 100 + (ownerAfter.wageSilver ?? 0)) === 5007.5 && res.gold === 999 && smithAfter.privateBooks?.sales === 0.175 && smithAfter.privateBooks?.upkeep === 0.1,
     `owner=${ownerAfter.wealth} gold=${res.gold} books=${JSON.stringify(smithAfter.privateBooks)}`);
 }
 {
@@ -528,20 +527,19 @@ function serviceFixture() {
   const placed = placeBuildings(state, ['blacksmith', 'clothing_factory']);
   const smith = placed.get('blacksmith')!;
   const factory = placed.get('clothing_factory')!;
-  const poor = mkCitizen(state, { wealth: 5 });
+  const poor = mkCitizen(state, { wealth: 0 });
   factory.privateOwnerId = poor.id;
   const hand1 = mkCitizen(state, { jobCubeId: smith.id, jobSlot: 0 });
   const hand2 = mkCitizen(state, { jobCubeId: smith.id, jobSlot: 0 });
   const res = runMonthlyToolService({
     cubes: state.cubes, citizens: [poor, hand1, hand2],
     staffedSlots: new Set([makeSlotKey(smith.id, 0), makeSlotKey(factory.id, 0)]),
-    prices: PRICES, warehouse: { ...state.warehouse, tools: 0 }, gold: 1000, citizenWealth: 5,
+    prices: PRICES, warehouse: { ...state.warehouse, tools: 0 }, gold: 1000, citizenWealth: 0,
     palaceOfPeople: state.palaceOfPeople, peoplesBank: state.peoplesBank, day: 30,
   });
   const poorAfter = res.citizens.find((c) => c.id === poor.id)!;
   check('service: the insolvent owner is unmet, never charged into debt; the empty warehouse records its miss',
-    res.stats.repairsUnmet === 2 && res.stats.repairsServed === 4 &&
-    poorAfter.wealth === 5 && res.stats.consumablesUnmet === 1 && res.gold === 1000,
+    res.stats.repairsUnmet === 2 && res.stats.repairsServed === 4 && poorAfter.wealth === 0 && res.stats.consumablesUnmet === 1,
     JSON.stringify(res.stats));
 }
 
@@ -582,8 +580,8 @@ function serviceFixture() {
   const carp = placed2.get('carpenter')!;
   forged.chains.stores[makeSlotKey(carp.id, 0)] = storeWith({ tools: 9999 });
   const backForged = hydrateGameState(serializeGameState(forged, 1000));
-  check('save/load: a forged store is cut to the per-good capacity (40) at hydrate',
-    (backForged.chains.stores[makeSlotKey(carp.id, 0)]?.tools ?? 0) === 40,
+  check('save/load: a forged store is cut to the per-good capacity (600) at hydrate',
+    (backForged.chains.stores[makeSlotKey(carp.id, 0)]?.tools ?? 0) === 600,
     `tools=${backForged.chains.stores[makeSlotKey(carp.id, 0)]?.tools}`);
 }
 

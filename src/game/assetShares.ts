@@ -378,11 +378,11 @@ export type ShareTradeResult =
   | { ok: false; reasonAr: string };
 
 function purseOf(c: Citizen): { gold: number; silver: number } {
-  return { gold: Math.max(0, Math.trunc(c.wealth)), silver: Math.max(0, Math.trunc(c.wageSilver ?? 0)) % 100 };
+  return { gold: Math.max(0, Math.trunc(c.wealth)), silver: Math.max(0, Math.round((c.wageSilver ?? 0) * 2) / 2) % 100 };
 }
 
 function setPurse(c: Citizen, valueSilver: number): void {
-  const v = Math.max(0, Math.trunc(valueSilver));
+  const v = Math.max(0, Math.round(valueSilver * 2) / 2);
   c.wealth = Math.floor(v / 100);
   c.wageSilver = v % 100;
 }

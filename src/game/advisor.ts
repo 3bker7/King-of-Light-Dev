@@ -13,7 +13,7 @@ import { getChainBuildingStatus, isChainTheme, slotTheme } from './chains';
 import { computeTaxMoodDelta } from './taxPolicy';
 import {
   computeClassDistribution,
-  computeUpkeepDue,
+  crownUpkeepDue,
 } from './classes';
 import { computeBourseAdvice } from './economy';
 import { computeMonthlyPayroll } from './payroll';
@@ -474,6 +474,8 @@ export interface AdvisorBriefingInput {
   // palace fund beside the treasury, and the wage system that prices
   // the next payroll. Optional for older direct callers.
   palaceGold?: number;
+  treasurySilver?: number;
+  palaceSilver?: number;
   salaryMode?: SalarySystemMode;
   minimumWageGold?: number;
   /** Mizan م4: the market factor map — the payroll projection
@@ -794,16 +796,18 @@ export function computeAdvisorBriefing(
   // citizens themselves, upkeep forecast from the real formula. At most
   // one class line and one upkeep line, most urgent first.
   {
-    const upkeep = computeUpkeepDue(
+    const crownUpkeep = crownUpkeepDue(
       input.cubes,
       input.population,
       input.totalMonths
     );
+    const available = input.gold + (input.treasurySilver ?? 0) / 100 +
+      (input.palaceGold ?? 0) + (input.palaceSilver ?? 0) / 100;
     const stats = input.lastMonthStats;
-    if (upkeep.total > input.gold) {
+    if (crownUpkeep > available) {
       lines.push({
         severity: 'high',
-        textAr: `صيانة الشهر القادم ${upkeep.total} ذهب تتجاوز خزينة المملكة (${input.gold}) — مبانٍ ستتدهور إن لم يتوفر الذهب`,
+        textAr: `صيانة مباني التاج الشهر القادم ${crownUpkeep} ذهب تتجاوز الخزينة وقصر الشعب معًا (${Math.round(available * 100) / 100}) — مبانٍ ستتدهور إن لم يتوفر المال`,
         action: { type: 'none' },
       });
     } else if (
@@ -1129,6 +1133,8 @@ export function advisorBriefing(state: GameState): AdvisorBriefing {
     priceHistory: state.priceHistory,
     stockHistory: state.stockHistory,
     palaceGold: state.palaceOfPeople.gold,
+    treasurySilver: state.treasurySilver,
+    palaceSilver: state.palaceOfPeople.silver,
     salaryMode: state.salarySystem?.mode,
     minimumWageGold: state.minimumWageGold,
     wagePressure: state.wagePressure.factors,
@@ -1360,6 +1366,8 @@ export interface DailyBriefingInput {
   chains: ChainState;
   peoplesBank: PeoplesBank;
   palaceGold: number;
+  treasurySilver?: number;
+  palaceSilver?: number;
   lastMonthStats: LastMonthStats;
   salaryMode?: SalarySystemMode;
   minimumWageGold?: number;
@@ -1894,15 +1902,17 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     });
   }
   {
-    const upkeep = computeUpkeepDue(
+    const crownUpkeep = crownUpkeepDue(
       input.cubes,
       input.population,
       input.totalMonths
     );
-    if (upkeep.total > input.gold) {
+    const available = input.gold + (input.treasurySilver ?? 0) / 100 +
+      input.palaceGold + (input.palaceSilver ?? 0) / 100;
+    if (crownUpkeep > available) {
       guidance.push({
         severity: 'high',
-        textAr: `صيانة الشهر القادم ${upkeep.total} ذهب تتجاوز خزينة المملكة (${input.gold}) — مبانٍ ستتدهور إن لم يتوفر الذهب`,
+        textAr: `صيانة مباني التاج الشهر القادم ${crownUpkeep} ذهب تتجاوز الخزينة وقصر الشعب معًا (${Math.round(available * 100) / 100}) — مبانٍ ستتدهور إن لم يتوفر المال`,
         action: { type: 'none' },
       });
     }

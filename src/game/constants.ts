@@ -278,43 +278,42 @@ export const POPULATION_CHANGE_STEP = 2;
 export const LEVEL_1_POPULATION_FLOOR = 5;
 export const REPUTATION_DRIFT_FACTOR = 0.1;
 
-// Bourse (Market) Base Buy Prices
+// Bourse (Market) Base Buy Prices - SILVER per unit (owner ruling 2026-12-08).
+// Character-used goods START inside 1..20 silver — that is a starting
+// range, NOT a cap: supply/demand may carry any price beyond 20 silver.
+// GoldOre/gem/jewelry are rare non-character goods starting above 20.
 export const BASE_BUY_PRICES: PriceMap = {
-  fish: 6,
-  crops: 5,
-  wheat: 5,
-  flour: 8,
-  fruit: 8,
-  lamb: 9,
-  beef: 12,
-  bread: 12,
-  wood: 4,
-  water: 2,
-  stone: 7,
-  iron: 14,
-  copper: 18,
+  fish: 10,
+  crops: 9,
+  wheat: 9,
+  flour: 14,
+  fruit: 14,
+  lamb: 16,
+  beef: 20,
+  bread: 20,
+  wood: 8,
+  water: 4,
+  stone: 12,
+  iron: 20,
+  copper: 20,
   goldOre: 60,
   gem: 120,
-  tools: 40,
+  tools: 20,
   jewelry: 220,
-  oil: 25,
-  cotton: 8,
+  oil: 20,
+  cotton: 14,
   // Chain Step 3, chain-plan element 4 (flax): the second fiber's
-  // anchor is DERIVED from its cycle speed, not invented — cotton 8 x
-  // (75s / 90s) ≈ 6.7 → 7. Cheaper and faster than cotton, with a
-  // narrower weaver margin (2x7=14 → 2x14=28 vs cotton's 16 → 28).
-  flax: 7,
-  cloth: 14,
+  // anchor is DERIVED from its cycle speed, not invented — cotton 14 x
+  // (75s / 90s) ≈ 11.7 → 12. Cheaper and faster than cotton.
+  flax: 12,
+  cloth: 16,
   clothes: 20,
   // Chain Step 3, chain-plan element 5 (leather → shoes): the anchors
-  // are DERIVED, not invented — hide 3 (a byproduct: below wood 4, its
-  // value is made by tanning, not scarcity); leather 8 = (2 hide x 3
-  // + 1 water x 2) / 2 = 4 input cost per unit, doubled for the tanning
-  // craft; shoes 16 = leather 8 x 2 (the shoemaker's craft value),
-  // between cloth 14 and clothes 20.
-  hide: 3,
-  leather: 8,
-  shoes: 16,
+  // are DERIVED, not invented — hide 6 (a byproduct below wood 8); leather 14
+  // from tanning value; shoes 20 at the character-goods starting ceiling.
+  hide: 6,
+  leather: 14,
+  shoes: 20,
 };
 
 export const ALL_RESOURCES: ResourceKey[] = [
@@ -1109,23 +1108,23 @@ export const WAGE_BY_THEME: Partial<Record<ThemeId, number>> = {
   shoe_workshop: 12,
   // Chain-plan element 6: the smith earns the workshop's wage (16, the
   // metal trade), the carpenter the craftsman's 12.
-  blacksmith: 16,
+  blacksmith: 14,
   carpenter: 12,
   clothing_shop: 12,
   shop: 12,
-  grand_market: 14,
-  hotel: 14,
-  school: 14,
-  theater: 14,
-  trade_office: 16,
-  workshop: 16,
-  clinic: 16,
-  iron_mine: 16,
-  copper_mine: 16,
-  gold_mine: 18,
-  gem_mine: 18,
-  oil_well: 18,
-  jeweler: 18,
+  grand_market: 13,
+  hotel: 13,
+  school: 13,
+  theater: 13,
+  trade_office: 14,
+  workshop: 14,
+  clinic: 14,
+  iron_mine: 14,
+  copper_mine: 14,
+  gold_mine: 15,
+  gem_mine: 15,
+  oil_well: 15,
+  jeweler: 15,
 };
 
 export const CATEGORY_THEMES: Record<ThemeCategory, ThemeId[]> = {
@@ -1262,8 +1261,8 @@ export const WORKER_PRIORITY_ORDER: ThemeId[] = [
 // 1,000 the same trio lands ~1,228/month (surplus, stockpiling
 // possible), while the audit's absurdity stays dead: total food is
 // bounded near 6,000 + warehouse room, not 312,852 for 36 people.
-export const STORAGE_BASE_PER_GOOD = 1000;
-export const STORAGE_PER_WAREHOUSE_BLDG = 500;
+export const STORAGE_BASE_PER_GOOD = 3000;
+export const STORAGE_PER_WAREHOUSE_BLDG = 1000;
 
 // Objectives & Rewards
 // Tier 4 (D1): the food-stockpile target rises 30 -> 150 so the

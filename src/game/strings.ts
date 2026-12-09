@@ -464,8 +464,8 @@ export const STRINGS = {
     lockedHint: 'تُفتح البورصة عند الوصول إلى المستوى 2.',
     grandMarketActive: 'سوق المدينة مفعّل: أسعار البيع +10%',
     tradeOfficeActive: 'مكتب التجارة مفعّل: أسعار الشراء -5%',
-    buyPrice: 'شراء',
-    sellPrice: 'بيع',
+    buyPrice: 'شراء (فضة)',
+    sellPrice: 'بيع (فضة)',
     inStock: 'المخزون',
     buyAction: 'شراء',
     sellAction: 'بيع',
@@ -507,9 +507,9 @@ export const STRINGS = {
     coverLabel: (days: number) => `التغطية: ${days} يوم`,
     ceilingLabel: (mult: number) => `سقف الندرة: ×${mult}`,
     priceMoveUp: (resource: TradedResourceKey, from: number, to: number, pct: number) =>
-      `قفز سعر ${STRINGS.resources[resource]} من ${from} إلى ${to} ذهب (+${pct}٪)`,
+      `قفز سعر ${STRINGS.resources[resource]} من ${from} إلى ${to} فضة (+${pct}٪)`,
     priceMoveDown: (resource: TradedResourceKey, from: number, to: number, pct: number) =>
-      `هبط سعر ${STRINGS.resources[resource]} من ${from} إلى ${to} ذهب (${pct}٪)`,
+      `هبط سعر ${STRINGS.resources[resource]} من ${from} إلى ${to} فضة (${pct}٪)`,
     scarcity: (resource: TradedResourceKey, coverDays: number, ceiling: number) =>
       `شحّ ${STRINGS.resources[resource]}: مخزون المملكة يغطي ${coverDays} يوم فقط — اتسع سقف سعره إلى ×${ceiling}`,
     illiquid: (ownerName: string) =>
@@ -542,9 +542,9 @@ export const STRINGS = {
     } as Record<string, string>,
     openers: {
       pricesUp: (resourceAr: string, price: number, pct: number) =>
-        `سمعت أن سعر ${resourceAr} ارتفع إلى ${price} ذهب — زاد ${pct}٪ عن قيمته الأساسية.`,
+        `سمعت أن سعر ${resourceAr} ارتفع إلى ${price} فضة — زاد ${pct}٪ عن قيمته الأساسية.`,
       pricesDown: (resourceAr: string, price: number, pct: number) =>
-        `سمعت أن سعر ${resourceAr} انخفض إلى ${price} ذهب — نقص ${pct}٪ عن قيمته الأساسية.`,
+        `سمعت أن سعر ${resourceAr} انخفض إلى ${price} فضة — نقص ${pct}٪ عن قيمته الأساسية.`,
       vacancyJob: (themeAr: string) =>
         `يوجد مكان عمل شاغر في ${themeAr} لم يُشغَل بعد — والباحثون عن عمل كثر.`,
       vacancyHome: () =>

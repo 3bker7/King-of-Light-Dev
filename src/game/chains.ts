@@ -1,5 +1,5 @@
 import { BASE_BUY_PRICES, getStorageHeadroom, GRID_SIZE, THEMES } from './constants';
-import { transferGold } from './goldLedger';
+import { transferSilverExact } from './goldLedger';
 import type { GoldStateSlice } from './goldLedger';
 import {
   buildThemeRemedy,
@@ -59,7 +59,10 @@ import type {
  * engine already consumes it.
  */
 
-export const STORE_CAPACITY_PER_GOOD = 40;
+// A staffed shop must be able to hold a month-scale shelf for a
+// 50-person kingdom eating 1 unit/person/day across several foods;
+// 40 units made monthly retail quantity impossible at silver prices.
+export const STORE_CAPACITY_PER_GOOD = 600;
 export const CARRY_BATCH = 4;
 export const BREAD_DISPATCH_MIN = 2;
 /** Delivered Prompt 7 spec: a carried leg costs 6 game-seconds per cell. */
@@ -530,7 +533,7 @@ export const CHAIN_INTRO_CARDS: readonly AdvisorIntroCard[] = [
     id: 'kingdom_upkeep',
     titleAr: 'صيانة المملكة',
     benefitAr: 'مبانٍ أكثر وشعب أكبر وأرض أوسع تعني صيانة أغلى تُدفع شهريًا: مباني الملك وشروط المملكة من الخزينة، والمبنى الخاص يدفع صاحبه صيانته من ماله هو لا من الخزينة. مبنى لم تُدفع صيانته يتدهور ويقف عن العمل بصدق حتى تُدفع.',
-    helpAr: 'الصيانة = 2 ذهب لكل وحدة بناء على القطعة (عدا القصر؛ وقطعة بوحدتين تدفع عن الاثنتين) + 1 لكل 10 مواطنين + 1 لكل 8 قطع أرض مملوكة. وفي شهور التأسيس الأولى تُرحَّل تدريجيًا: الشهر الأول بلا صيانة، ثم ربع القيمة فنصفها فثلاثة أرباعها، وكاملة من الشهر الخامس. افتح القصر لترى توزيع الطبقات وصيانة الشهر القادم قبل أن تحين.',
+    helpAr: 'الصيانة = نصف ذهب (50 فضة) لكل وحدة بناء على القطعة (عدا القصر؛ وقطعة بوحدتين تدفع عن الاثنتين) + نصف ذهب لكل 20 مواطنًا + نصف ذهب لكل 16 قطعة أرض مملوكة. وفي شهور التأسيس الأولى تُرحَّل تدريجيًا: الشهر الأول بلا صيانة، ثم ربع القيمة فنصفها فثلاثة أرباعها، وكاملة من الشهر الخامس. افتح القصر لترى توزيع الطبقات وصيانة الشهر القادم قبل أن تحين.',
   },
   {
     id: 'price_law',
@@ -759,13 +762,11 @@ function isValidTransportOrder(value: unknown): value is TransportOrder {
   const seatOk = (s: unknown): boolean =>
     s === 'treasury' ||
     (typeof s === 'number' && Number.isFinite(s) && Math.floor(s) === s);
-  return (
-    seatOk(o.payer) &&
-    seatOk(o.payee) &&
-    typeof o.priceGold === 'number' &&
-    Number.isFinite(o.priceGold) &&
-    o.priceGold >= 0
-  );
+  const legacy = o as unknown as { priceGold?: unknown };
+  const priceOk =
+    (typeof o.priceSilver === 'number' && Number.isFinite(o.priceSilver) && o.priceSilver >= 0) ||
+    (typeof legacy.priceGold === 'number' && Number.isFinite(legacy.priceGold) && legacy.priceGold >= 0);
+  return seatOk(o.payer) && seatOk(o.payee) && priceOk;
 }
 
 function sanitizeTotal(value: unknown): number {
@@ -850,7 +851,14 @@ export function sanitizeChainStateOnHydrate(
         // a finite non-negative price. A forged or half-written order
         // is dropped, never repaired: the leg then runs free (the
         // legacy behaviour) instead of paying a stranger.
-        ...(isValidTransportOrder(j.order) ? { order: j.order } : {}),
+        ...(isValidTransportOrder(j.order)
+          ? { order: {
+              payer: j.order.payer, payee: j.order.payee,
+              priceSilver: typeof j.order.priceSilver === 'number'
+                ? j.order.priceSilver
+                : ((j.order as unknown as { priceGold: number }).priceGold * 100),
+            } }
+          : {}),
       });
     }
   }
@@ -1966,7 +1974,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     return live ? ownerOfCube(live) : frozen;
   };
   const orderLabel = (job: TransportJob, verb: 'شراء' | 'بيع'): string =>
-    `${verb} ${job.amount} ${ORDER_RESOURCE_AR[job.resource] ?? job.resource} بسعر الجملة (${job.order?.priceGold ?? 0} ذهب)`;
+    `${verb} ${job.amount} ${ORDER_RESOURCE_AR[job.resource] ?? job.resource} بسعر الجملة (${job.order?.priceSilver ?? 0} فضة)`;
   const settleOrder = (job: TransportJob): boolean => {
     const order = job.order;
     if (!order) return true;
@@ -1977,64 +1985,64 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         : liveOrderParty(job.toCubeId, order.payer);
     const payee: PurchaseOwner = liveOrderParty(job.fromCubeId, order.payee);
     if (payer === payee) return true;
-    const price = Math.max(0, Math.floor(order.priceGold));
+    const price = Math.max(0, Math.round(order.priceSilver * 2) / 2);
     if (price <= 0) return true;
     if (payer === 'treasury') {
       // The crown buys: treasury → the selling citizen.
-      const tx = transferGold(goldSlice, {
+      const tx = transferSilverExact(goldSlice, {
         from: 'treasury',
         to: 'citizens',
-        amount: price,
+        amountSilver: price,
         kind: 'private_sale',
         labelAr: orderLabel(job, 'بيع'),
         citizenId: payee as number,
         exact: true,
       });
       if (!tx.ok) return false;
-      recordBookSale(job.fromCubeId, price);
+      recordBookSale(job.fromCubeId, price / 100);
       goldSlice = tx.state;
       return true;
     }
     if (payee === 'treasury') {
       // A citizen buys from the crown: the citizen → treasury.
-      const tx = transferGold(goldSlice, {
+      const tx = transferSilverExact(goldSlice, {
         from: 'citizens',
         to: 'treasury',
-        amount: price,
+        amountSilver: price,
         kind: 'private_purchase',
         labelAr: orderLabel(job, 'شراء'),
         citizenId: payer as number,
         exact: true,
       });
       if (!tx.ok) return false;
-      recordBookPurchase(job.toCubeId, price);
+      recordBookPurchase(job.toCubeId, price / 100);
       goldSlice = tx.state;
       return true;
     }
     // Citizen to citizen: clear through the treasury. The second call
     // cannot fail — the first just put the price into the treasury.
-    const txIn = transferGold(goldSlice, {
+    const txIn = transferSilverExact(goldSlice, {
       from: 'citizens',
       to: 'treasury',
-      amount: price,
+      amountSilver: price,
       kind: 'private_purchase',
       labelAr: orderLabel(job, 'شراء'),
       citizenId: payer as number,
       exact: true,
     });
     if (!txIn.ok) return false;
-    const txOut = transferGold(txIn.state, {
+    const txOut = transferSilverExact(txIn.state, {
       from: 'treasury',
       to: 'citizens',
-      amount: price,
+      amountSilver: price,
       kind: 'private_sale',
       labelAr: orderLabel(job, 'بيع'),
       citizenId: payee as number,
       exact: true,
     });
     if (!txOut.ok) return false;
-    recordBookSale(job.fromCubeId, price);
-    recordBookPurchase(job.toCubeId, price);
+    recordBookSale(job.fromCubeId, price / 100);
+    recordBookPurchase(job.toCubeId, price / 100);
     goldSlice = txOut.state;
     return true;
   };
@@ -2088,10 +2096,10 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     if (fromOk && job.order && goldSlice) {
       const payee = liveOrderParty(job.fromCubeId, job.order.payee);
       if (payee !== 'treasury') {
-        const tx = transferGold(goldSlice, {
+        const tx = transferSilverExact(goldSlice, {
           from: 'treasury',
           to: 'citizens',
-          amount: Math.max(0, Math.floor(job.order.priceGold)),
+          amountSilver: Math.max(0, Math.round(job.order.priceSilver * 2) / 2),
           kind: 'private_sale',
           labelAr: orderLabel(job, 'بيع'),
           citizenId: payee,
@@ -2099,7 +2107,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         });
         if (tx.ok) {
           goldSlice = tx.state;
-          recordBookSale(job.fromCubeId, Math.max(0, Math.floor(job.order.priceGold)));
+          recordBookSale(job.fromCubeId, Math.max(0, job.order.priceSilver) / 100);
         }
       }
     }
@@ -2518,9 +2526,9 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         order = {
           payer,
           payee,
-          priceGold: Math.max(
-            1,
-            Math.round(amount * wholesalePrice(resource, input.prices))
+          priceSilver: Math.max(
+            0.5,
+            Math.round(amount * wholesalePrice(resource, input.prices) * 2) / 2
           ),
         };
       }
@@ -2729,9 +2737,9 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
             order = {
               payer,
               payee: 'treasury',
-              priceGold: Math.max(
-                1,
-                Math.round(amount * wholesalePrice(good, input.prices))
+              priceSilver: Math.max(
+                0.5,
+                Math.round(amount * wholesalePrice(good, input.prices) * 2) / 2
               ),
             };
           }

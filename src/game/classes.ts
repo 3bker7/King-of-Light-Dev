@@ -377,12 +377,12 @@ export function sanitizeClassFieldsOnHydrate(raw: {
 // E4: A2 — Kingdom upkeep that scales with size
 // ============================================================================
 
-/** Gold per built theme slot per month (imported maintenance materials). */
-export const UPKEEP_PER_BUILT_SLOT = 2;
-/** +1 gold per full 10 citizens (roads, lighting, water watch). */
-export const UPKEEP_CITIZENS_PER_STEP = 10;
-/** +1 gold per full 8 owned land cubes (borders, paths, wells). */
-export const UPKEEP_LAND_PER_STEP = 8;
+/** Gold per built theme slot per month (50 silver; settled silver-exact). */
+export const UPKEEP_PER_BUILT_SLOT = 0.5;
+/** +0.5 gold per full 20 citizens (roads, lighting, water watch). */
+export const UPKEEP_CITIZENS_PER_STEP = 20;
+/** +0.5 gold per full 16 owned land cubes (borders, paths, wells). */
+export const UPKEEP_LAND_PER_STEP = 16;
 
 export interface UpkeepDue {
   total: number;
@@ -431,15 +431,15 @@ export function computeUpkeepDue(
     const slots =
       (cube.themeId ? 1 : 0) + (cube.secondThemeId ? 1 : 0);
     if (slots === 0) continue;
-    const due = Math.round(slots * UPKEEP_PER_BUILT_SLOT * factor);
+    const due = slots * UPKEEP_PER_BUILT_SLOT * factor;
     perCube.set(cube.id, due);
     total += due;
   }
-  const kingdomTerms = Math.round(
+  const kingdomTerms =
     (Math.floor(Math.max(0, population) / UPKEEP_CITIZENS_PER_STEP) +
       Math.floor(ownedCubes / UPKEEP_LAND_PER_STEP)) *
-      factor
-  );
+    UPKEEP_PER_BUILT_SLOT *
+    factor;
   total += kingdomTerms;
   return { total, perCube, kingdomTerms };
 }
@@ -481,6 +481,18 @@ export interface UpkeepResult {
  * pays every building, the old behaviour — the live game always
  * provides them.
  */
+/** Crown share of upkeep: kingdom terms + non-private buildings.
+ * Private owners pay their own share, so forecasts/warnings must not
+ * charge it to the treasury. */
+export function crownUpkeepDue(cubes: Cube[], population: number, totalMonths?: number): number {
+  const due = computeUpkeepDue(cubes, population, totalMonths);
+  let crown = due.kingdomTerms;
+  for (const cube of cubes) {
+    if (typeof cube.privateOwnerId !== 'number') crown += due.perCube.get(cube.id) ?? 0;
+  }
+  return crown;
+}
+
 export function runUpkeep(
   cubes: Cube[],
   population: number,
@@ -493,7 +505,7 @@ export function runUpkeep(
     population,
     totalMonths
   );
-  let remaining = Math.max(0, Math.floor(treasuryGold));
+  let remaining = Math.max(0, treasuryGold);
   let paid = 0;
   let treasuryPaid = 0;
   let ownerPaid = 0;
@@ -506,7 +518,7 @@ export function runUpkeep(
     for (const c of citizens) {
       ownerRemaining.set(
         c.id,
-        Math.max(0, Math.floor(Number.isFinite(c.wealth) ? c.wealth : 0))
+        Math.max(0, (Number.isFinite(c.wealth) ? c.wealth : 0) + (c.wageSilver ?? 0) / 100)
       );
     }
   }

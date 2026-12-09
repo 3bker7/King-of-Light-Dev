@@ -90,9 +90,10 @@ export interface StaffedWorkplaceSlot {
 
 export function getStaffedWorkplaceSlots(
   cubes: Cube[],
-  population: number
+  population: number,
+  citizens?: Citizen[]
 ): StaffedWorkplaceSlot[] {
-  const staffing = computeStaffing(cubes, population);
+  const staffing = computeStaffing(cubes, population, citizens);
   const result: StaffedWorkplaceSlot[] = [];
 
   for (const cube of cubes) {
@@ -155,7 +156,7 @@ export function getCrownCrewAssignments(
   cubes: Cube[],
   population: number
 ): CrownCrewAssignments {
-  const slots = getStaffedWorkplaceSlots(cubes, population);
+  const slots = getStaffedWorkplaceSlots(cubes, population, citizens);
   const crewByKey = new Map<string, Citizen[]>();
   for (const c of citizens) {
     if (c.jobCubeId === null || c.jobThemeId === null || c.employerId != null) continue;
@@ -295,7 +296,7 @@ export function runLaborMatching(
   population: number,
   totalMonths: number
 ): LaborMatchResult {
-  const slots = getStaffedWorkplaceSlots(cubes, population);
+  const slots = getStaffedWorkplaceSlots(cubes, population, citizens);
   const slotByKey = new Map<string, StaffedWorkplaceSlot>();
   for (const s of slots) slotByKey.set(s.slotKey, s);
 
@@ -531,7 +532,7 @@ export function distributePayrollToCitizens(
       : null,
   }));
 
-  const slots = getStaffedWorkplaceSlots(cubes, population);
+  const slots = getStaffedWorkplaceSlots(cubes, population, next);
   const crewByKey = new Map<string, Citizen[]>();
   for (const c of next) {
     if (c.jobCubeId === null || c.jobThemeId === null || c.employerId != null) continue;

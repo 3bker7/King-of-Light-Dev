@@ -124,8 +124,8 @@ const card = (id: string) => {
 // ---------- E. kingdom_upkeep: formula, ramp, payer ----------
 {
   const t = card('kingdom_upkeep');
-  check('E1 upkeep constants are 2 / 10 / 8',
-    UPKEEP_PER_BUILT_SLOT === 2 && UPKEEP_CITIZENS_PER_STEP === 10 && UPKEEP_LAND_PER_STEP === 8);
+  check('E1 upkeep constants are 0.5 / 20 / 16 (silver-scale balance)',
+    UPKEEP_PER_BUILT_SLOT === 0.5 && UPKEEP_CITIZENS_PER_STEP === 20 && UPKEEP_LAND_PER_STEP === 16);
   check('E2 full ramp lands at month 5', UPKEEP_FULL_RAMP_MONTH === 5);
   check('E3 card states per-slot counting', t.includes('لكل وحدة بناء'));
   check('E4 card states the founding ramp', t.includes('الشهر الأول بلا صيانة') && t.includes('الشهر الخامس'));

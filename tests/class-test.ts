@@ -149,8 +149,8 @@ const sumWealth = (cs: readonly Citizen[]) => cs.reduce((a, c) => a + c.wealth, 
     mkCube({ id: 9 }),
   ];
   const dueSmall = computeUpkeepDue(small, 10);
-  // 5 slots * 2 = 10, + floor(10/10)=1 population, + floor(9/8)=1 land = 12.
-  check('upkeep formula exact: small kingdom due = 12', dueSmall.total === 12, `got ${dueSmall.total}`);
+  // 5 slots * 0.5 = 2.5; population/land terms are below their steps.
+  check('upkeep formula exact: small kingdom due = 2.5', dueSmall.total === 2.5, `got ${dueSmall.total}`);
   check('upkeep: palace cube itself is exempt', !dueSmall.perCube.has(1));
 
   // Big kingdom: 20 built slots, 100 citizens, 40 owned cubes.
@@ -158,18 +158,18 @@ const sumWealth = (cs: readonly Citizen[]) => cs.reduce((a, c) => a + c.wealth, 
   for (let i = 2; i <= 21; i++) big.push(mkCube({ id: i, themeId: 'shop' }));
   for (let i = 22; i <= 40; i++) big.push(mkCube({ id: i }));
   const dueBig = computeUpkeepDue(big, 100);
-  // 20*2=40 + floor(100/10)=10 + floor(40/8)=5 = 55.
-  check('upkeep formula exact: big kingdom due = 55', dueBig.total === 55, `got ${dueBig.total}`);
+  // 20*0.5=10 + (floor(100/20)+floor(40/16))*0.5=3.5 => 13.5.
+  check('upkeep formula exact: big kingdom due = 13.5', dueBig.total === 13.5, `got ${dueBig.total}`);
   check('upkeep scales: bigger kingdom pays strictly more', dueBig.total > dueSmall.total);
 
   // Paid in full: nothing degrades, paid == due, never more than the gold.
   const paid = runUpkeep(small, 10, 500);
-  check('upkeep paid in full when treasury can', paid.paid === 12 && paid.cubes.every((c) => !c.degraded));
+  check('upkeep paid in full when treasury can', paid.paid === 2.5 && paid.cubes.every((c) => !c.degraded));
 
   // Broke treasury: kingdom terms first (2), then nothing left for
   // buildings -> every due building honestly degraded, paid <= gold.
-  const broke = runUpkeep(small, 10, 2);
-  check('upkeep broke: paid never exceeds treasury', broke.paid === 2, `paid ${broke.paid}`);
+  const broke = runUpkeep(small, 10, 0.25);
+  check('upkeep broke: paid never exceeds treasury', broke.paid === 0, `paid ${broke.paid}`);
   check(
     'upkeep broke: unpaid buildings degraded',
     [2, 3, 4, 5, 6].every((id) => broke.cubes.find((c) => c.id === id)?.degraded === true)

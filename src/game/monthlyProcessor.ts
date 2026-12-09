@@ -34,6 +34,7 @@ import {
 import {
   formatTransferLabelAr,
   transferGold,
+  transferSilverExact,
   type GoldStateSlice,
 } from './goldLedger';
 import {
@@ -80,7 +81,9 @@ import {
   sweepExitedCitizenSilver,
   type WageSettlementResult,
 } from './wageSettlement';
-import { purseAdd, SILVER_PER_GOLD } from './silver';
+import { purseAdd, purseValueSilver, SILVER_PER_GOLD } from './silver';
+import { createWorldDemandState, runWorldDemandMonth } from './worldDemand';
+import { createWageIndexState, evolveWageIndex } from './wageIndex';
 import {
   evolveWagePressure,
   genesisWagePressure,
@@ -162,6 +165,8 @@ import type {
   ShareOffer,
   KingsCoinState,
   ScenarioState,
+  WageIndexState,
+  WorldDemandState,
   TaxPolicy,
   Warehouse,
 } from './types';
@@ -220,6 +225,10 @@ export interface MonthlyProcessorInput {
   // Wage floor (live from genesis at 12; 0/undefined only for
   // legacy direct callers).
   minimumWageGold?: number;
+  /** Silver-price correction: neighboring demand book + wage-index
+   * memory. Absent = a fresh book/index is born at this boundary. */
+  worldDemand?: WorldDemandState;
+  wageIndex?: WageIndexState;
   citizenWealth: number;
   citizens: Citizen[];
   nextCitizenId: number;
@@ -341,6 +350,10 @@ export interface MonthlyProcessorResult {
   scenario?: ScenarioState;
   /** Board repair V1: the treasury's silver purse after this month. */
   treasurySilver: number;
+  /** Silver-price correction: demand book, wage index, live floor. */
+  worldDemand: WorldDemandState;
+  wageIndex: WageIndexState;
+  minimumWageGold: number;
   citizenWealth: number;
   lastPayroll: PayrollRecord;
   citizens: Citizen[];
@@ -536,10 +549,27 @@ export function runMonthlyProcessor(
     salarySystem = { ...salarySystem, choicePending: true };
   }
   const salaryMode: SalarySystemMode = salarySystem.mode;
-  const minimumWageGold = Math.max(0, Math.floor(input.minimumWageGold ?? 0));
+  // Wage-floor indexation (احمد, 2026-12-08): the floor tracks the
+  // living basket at a balanced quarterly pace, prospectively for
+  // the month about to begin. Legacy callers with no floor (0) keep
+  // their exact pre-indexation behavior.
+  const wageIndexRes =
+    (input.minimumWageGold ?? 0) > 0
+      ? evolveWageIndex(
+          input.wageIndex,
+          Math.max(0, input.minimumWageGold ?? 0),
+          input.prices,
+          nextTotalMonths
+        )
+      : null;
+  const wageIndexState: WageIndexState =
+    wageIndexRes?.state ?? input.wageIndex ?? createWageIndexState();
+  const minimumWageGold = wageIndexRes
+    ? wageIndexRes.minimumWageGold
+    : Math.max(0, Math.floor(input.minimumWageGold ?? 0));
   let treasurySilver = Math.min(
-    99,
-    Math.max(0, Math.floor(input.treasurySilver ?? 0))
+    99.5,
+    Math.max(0, Math.round((input.treasurySilver ?? 0) * 2) / 2)
   );
   // Default settlement shape: callers carrying the wage-system
   // state get the truthful split (live rollover paid already /
@@ -1098,23 +1128,27 @@ export function runMonthlyProcessor(
     kind: LedgerEntry['kind'],
     labelAr: string
   ): void => {
-    const shortfall = Math.max(0, Math.floor(need)) - gold;
-    if (shortfall <= 0 || palaceOfPeople.gold <= 0) return;
-    const amount = Math.min(shortfall, palaceOfPeople.gold);
+    const treasuryValue = gold + treasurySilver / 100;
+    const palaceValue = palaceOfPeople.gold + (palaceOfPeople.silver ?? 0) / 100;
+    const shortfall = Math.max(0, need) - treasuryValue;
+    if (shortfall <= 0 || palaceValue <= 0) return;
+    const amount = Math.min(shortfall, palaceValue);
     if (amount <= 0) return;
-    const txValve = transferGold(
+    const txValve = transferSilverExact(
       {
         gold,
+        treasurySilver,
         citizenWealth,
         palaceOfPeople,
         peoplesBank: zeroBank,
         ledger: [],
         day: input.day,
+        citizens,
       },
       {
         from: 'palace',
         to: 'treasury',
-        amount,
+        amountSilver: Math.ceil(amount * 200) / 2,
         kind,
         labelAr,
         exact: true,
@@ -1122,8 +1156,9 @@ export function runMonthlyProcessor(
     );
     if (txValve.ok) {
       gold = txValve.state.gold;
+      treasurySilver = txValve.state.treasurySilver ?? treasurySilver;
       palaceOfPeople = txValve.state.palaceOfPeople;
-      pushLedger(kind, amount, labelAr);
+      pushLedger(kind, txValve.movedSilver / 100, labelAr);
     }
   };
 
@@ -1376,11 +1411,74 @@ export function runMonthlyProcessor(
     );
   }
 
-  // (h) Flush accumulated monthly business tax (legacy field, zero after V5 Prompt 3)
-  const businessTaxCollected = Math.max(
+  // (h) Business tax: legacy accumulated field (zero after V5 P3)
+  // PLUS the private-sector project land tax — 5 gold per built (silver-scale balance)
+  // private business plus 1 gold per actual employee, paid by its owner from real wealth into the
+  // treasury (capped by what the owner actually holds; the shortfall
+  // is reported, never minted). This is the private sector paying tax
+  // from its activity, beside wage withholding above.
+  let businessTaxCollected = Math.max(
     0,
     Math.floor(input.monthlyBusinessTax)
   );
+  let projectLandTaxCollected = 0;
+  let projectLandsTaxed = 0;
+  let projectTaxUncollected = 0;
+  {
+    const projectCubes = cubes.filter(
+      (c) =>
+        typeof c.privateOwnerId === 'number' &&
+        c.themeId !== null &&
+        c.themeId !== 'house'
+    );
+    if (projectCubes.length > 0) {
+      let taxSlice: GoldStateSlice = {
+        gold,
+        citizenWealth: sumCitizenWealth(citizens),
+        palaceOfPeople,
+        peoplesBank: zeroBank,
+        ledger: [],
+        day: input.day,
+        citizens,
+      };
+      for (const cube of projectCubes) {
+        const owner = (taxSlice.citizens ?? citizens).find(
+          (c) => c.id === cube.privateOwnerId
+        );
+        // Land tax plus a modest per-employee activity tax: a real
+        // operating business contributes in proportion to the jobs it
+        // actually carries, instead of every project paying the same
+        // token amount regardless of activity.
+        const employees = citizens.filter(
+          (c) => c.employerId === cube.privateOwnerId && c.jobCubeId === cube.id
+        ).length;
+        const dueTax = 8 + employees * 2;
+        const pay = Math.min(dueTax, Math.max(0, Math.floor(owner?.wealth ?? 0)));
+        projectTaxUncollected += dueTax - pay;
+        if (pay <= 0 || !owner) continue;
+        const tx = transferGold(taxSlice, {
+          from: 'citizens',
+          to: 'treasury',
+          amount: pay,
+          kind: 'shop',
+          labelAr: 'ضريبة مشروع خاص ونشاط',
+          citizenId: owner.id,
+          exact: true,
+        });
+        if (tx.ok) {
+          taxSlice = tx.state;
+          projectLandTaxCollected += pay;
+          projectLandsTaxed += 1;
+        } else {
+          projectTaxUncollected += pay;
+        }
+      }
+      gold = taxSlice.gold;
+      if (taxSlice.citizens) citizens = taxSlice.citizens;
+      citizenWealth = sumCitizenWealth(citizens);
+      businessTaxCollected += projectLandTaxCollected;
+    }
+  }
   if (businessTaxCollected > 0) {
     pushLedger('shop', businessTaxCollected, 'ضرائب أعمال خاصة');
   }
@@ -1430,6 +1528,7 @@ export function runMonthlyProcessor(
     totalMonths: nextTotalMonths,
     lastSpentMonth: input.lastSpentMonth,
     palaceOfPeople,
+    treasurySilver,
     staffedSlots: staffingForSpending.staffedSlots,
     rng: input.rng,
     chains,
@@ -1439,6 +1538,7 @@ export function runMonthlyProcessor(
   if (spendRes.chains) chains = spendRes.chains;
   warehouse = spendRes.warehouse;
   gold = spendRes.gold;
+  treasurySilver = spendRes.treasurySilver;
   citizens = spendRes.citizens;
   // Step-5 hook 1: spending's mood-gated leisure decisions join the
   // log through the same single write point.
@@ -1450,6 +1550,51 @@ export function runMonthlyProcessor(
   const nextLastSpentMonth = spendRes.lastSpentMonth;
   for (const item of spendRes.ledgerItems) {
     pushLedger(item.kind, item.amount, item.labelAr);
+  }
+
+  // (i1b) Silver-price correction: world-demand trade. After citizen
+  // spending (the people's shelves are served first), genuine surplus
+  // above reserve is exported to neighboring shadow kingdoms at the
+  // shared silver world price, and named deficits are imported from
+  // their surplus. Finite counterparty purses; goods and silver move
+  // in opposite directions; volumes feed price formation below.
+  let worldDemandState: WorldDemandState =
+    input.worldDemand ?? createWorldDemandState();
+  let exportRevenueGold = 0;
+  let importCostGold = 0;
+  let exportUnits = 0;
+  let importUnits = 0;
+  let tradeSoldVolumes: Partial<Record<string, number>> = {};
+  let tradeBoughtVolumes: Partial<Record<string, number>> = {};
+  if (input.worldDemand !== undefined) {
+    const tradeRes = runWorldDemandMonth({
+      demand: input.worldDemand,
+      warehouse,
+      prices: input.prices,
+      population,
+      month: nextTotalMonths,
+      treasurySilver: purseValueSilver({ gold, silver: treasurySilver }),
+      minimumWageGold,
+    });
+    worldDemandState = tradeRes.demand;
+    warehouse = tradeRes.warehouse;
+    const purse = purseAdd(
+      { gold: 0, silver: 0 },
+      tradeRes.treasurySilver
+    );
+    gold = purse.gold;
+    treasurySilver = purse.silver;
+    exportRevenueGold = tradeRes.exportSilver / SILVER_PER_GOLD;
+    importCostGold = tradeRes.importSilver / SILVER_PER_GOLD;
+    exportUnits = tradeRes.exportUnits;
+    importUnits = tradeRes.importUnits;
+    tradeSoldVolumes = tradeRes.soldVolumes;
+    tradeBoughtVolumes = tradeRes.boughtVolumes;
+    if (tradeRes.exportSilver > 0) {
+      pushLedger('trade', exportRevenueGold, tradeRes.demand.lastTradeAr);
+    } else if (tradeRes.importSilver > 0) {
+      pushLedger('trade', -importCostGold, tradeRes.demand.lastTradeAr);
+    }
   }
 
   // (i2) V5 Prompt 9 (A2): Kingdom upkeep — a real treasury sink that
@@ -1483,22 +1628,24 @@ export function runMonthlyProcessor(
   // Tier 4 (D4): upkeep scales in with kingdom age (see classes.ts).
   // The decision (who pays what) is runUpkeep's; the money moves
   // here, through transferGold, so every upkeep dinar is ledgered.
-  const upkeepRes = runUpkeep(cubes, population, gold, nextTotalMonths, citizens);
+  const upkeepRes = runUpkeep(cubes, population, gold + treasurySilver / 100, nextTotalMonths, citizens);
   cubes = upkeepRes.cubes;
   if (upkeepRes.treasuryPaid > 0) {
-    const txUpkeep = transferGold(
+    const txUpkeep = transferSilverExact(
       {
         gold,
+        treasurySilver,
         citizenWealth,
         palaceOfPeople,
         peoplesBank: zeroBank,
         ledger: [],
         day: input.day,
+        citizens,
       },
       {
         from: 'treasury',
         to: 'palace',
-        amount: upkeepRes.treasuryPaid,
+        amountSilver: upkeepRes.treasuryPaid * 100,
         kind: 'materials',
         labelAr: 'صيانة المباني والمرافق',
         exact: true,
@@ -1506,6 +1653,7 @@ export function runMonthlyProcessor(
     );
     if (txUpkeep.ok) {
       gold = txUpkeep.state.gold;
+      treasurySilver = txUpkeep.state.treasurySilver ?? treasurySilver;
       palaceOfPeople = txUpkeep.state.palaceOfPeople;
     }
     pushLedger('materials', -upkeepRes.treasuryPaid, 'صيانة المباني والمرافق');
@@ -1520,6 +1668,7 @@ export function runMonthlyProcessor(
   if (upkeepRes.ownerPayments.length > 0) {
     let upkeepSlice = {
       gold,
+      treasurySilver,
       citizenWealth,
       palaceOfPeople,
       peoplesBank: zeroBank,
@@ -1528,10 +1677,10 @@ export function runMonthlyProcessor(
       citizens,
     };
     for (const payment of upkeepRes.ownerPayments) {
-      const txOwner = transferGold(upkeepSlice, {
+      const txOwner = transferSilverExact(upkeepSlice, {
         from: 'citizens',
         to: 'palace',
-        amount: payment.amount,
+        amountSilver: payment.amount * 100,
         kind: 'materials',
         labelAr: `صيانة مشروع خاص (${payment.amount} ذهب)`,
         citizenId: payment.ownerId,
@@ -1544,6 +1693,7 @@ export function runMonthlyProcessor(
       ownerUpkeepPaid += payment.amount;
     }
     gold = upkeepSlice.gold;
+    treasurySilver = upkeepSlice.treasurySilver ?? treasurySilver;
     citizenWealth = upkeepSlice.citizenWealth;
     palaceOfPeople = upkeepSlice.palaceOfPeople;
     if (upkeepSlice.citizens) citizens = upkeepSlice.citizens;
@@ -1572,6 +1722,7 @@ export function runMonthlyProcessor(
     prices: input.prices,
     warehouse,
     gold,
+    treasurySilver,
     citizenWealth,
     palaceOfPeople,
     peoplesBank: zeroBank,
@@ -1581,6 +1732,7 @@ export function runMonthlyProcessor(
   citizens = toolServiceRes.citizens;
   warehouse = toolServiceRes.warehouse;
   gold = toolServiceRes.gold;
+  treasurySilver = toolServiceRes.treasurySilver;
   citizenWealth = toolServiceRes.citizenWealth;
   for (const item of toolServiceRes.ledgerItems) {
     pushLedger(item.kind, item.amount, item.labelAr);
@@ -1593,6 +1745,7 @@ export function runMonthlyProcessor(
     warehouse,
     prices: input.prices,
     gold,
+    treasurySilver,
     palaceOfPeople,
     now: input.now,
   });
@@ -1600,6 +1753,7 @@ export function runMonthlyProcessor(
   citizens = constructRes.citizens;
   warehouse = constructRes.warehouse;
   gold = constructRes.gold;
+  treasurySilver = constructRes.treasurySilver;
   citizenWealth = constructRes.citizenWealth;
   palaceOfPeople = constructRes.palaceOfPeople;
   for (const item of constructRes.ledgerItems) {
@@ -1609,6 +1763,15 @@ export function runMonthlyProcessor(
   const lastMonthStats: LastMonthStats = {
     ...spendRes.lastMonthStats,
     businessTax: businessTaxCollected,
+    exportRevenue: exportRevenueGold,
+    exportUnits,
+    importCost: importCostGold,
+    importUnits,
+    livingBasketIndex: wageIndexState.lastBasket,
+    wageFloorGold: minimumWageGold,
+    projectLandTaxCollected,
+    projectLandsTaxed,
+    projectTaxUncollected,
     importSink: spendRes.lastMonthStats.importSink + constructRes.importSink,
     taxWithheld: totalTaxWithheld,
     grantsPaid: totalGrantsPaid,
@@ -1860,6 +2023,7 @@ export function runMonthlyProcessor(
         prices: input.prices,
         gold: {
           gold,
+          treasurySilver,
           citizenWealth,
           palaceOfPeople,
           // The bank step declares `peoplesBank` later; the sale never
@@ -1880,6 +2044,7 @@ export function runMonthlyProcessor(
       chains = sale.chains;
       warehouse = sale.warehouse;
       gold = sale.gold.gold;
+      treasurySilver = sale.gold.treasurySilver ?? treasurySilver;
       citizenWealth = sale.gold.citizenWealth;
       palaceOfPeople = sale.gold.palaceOfPeople;
       if (sale.gold.citizens) citizens = sale.gold.citizens;
@@ -1900,6 +2065,7 @@ export function runMonthlyProcessor(
   const bankRes = processBankMonth({
     cubes,
     gold,
+    treasurySilver,
     palaceOfPeople,
     bankTrust: input.bankTrust ?? 70,
     bankLoans: input.bankLoans ?? [],
@@ -1920,12 +2086,34 @@ export function runMonthlyProcessor(
   });
   cubes = bankRes.cubes;
   gold = bankRes.gold;
+  treasurySilver = bankRes.treasurySilver;
   palaceOfPeople = bankRes.palaceOfPeople;
   let bankTrust = bankRes.bankTrust;
   const bankLoans = bankRes.bankLoans;
   let peoplesBank = bankRes.peoplesBank;
   const nextDailyBought = bankRes.dailyBought;
   const nextDailySold = bankRes.dailySold;
+  // Citizen retail requests/supply feed tomorrow's price rollover as
+  // daily averages (monthly units / 30). Net unmet demand raises the
+  // price; surplus shelf supply lowers it. Zero net demand is flat.
+  for (const [good, units] of Object.entries(spendRes.demandVolumes ?? {})) {
+    nextDailyBought[good] = (nextDailyBought[good] ?? 0) + Math.round(units / 30);
+  }
+  for (const [good, units] of Object.entries(spendRes.supplyVolumes ?? {})) {
+    nextDailySold[good] = (nextDailySold[good] ?? 0) + Math.round(units / 30);
+  }
+  // World-demand trade volumes move the shared price by their real
+  // market meaning: exports are neighboring kingdoms' DEMAND buying
+  // our surplus (price support/up), imports are neighboring supply
+  // entering our market (price down). Counting matched export demand
+  // as unmatched local supply crashed fish/crops/water to the 1-silver
+  // floor in measurement, destroying export and food revenue.
+  for (const [good, units] of Object.entries(tradeSoldVolumes)) {
+    nextDailyBought[good] = (nextDailyBought[good] ?? 0) + Math.round((units ?? 0) / 300);
+  }
+  for (const [good, units] of Object.entries(tradeBoughtVolumes)) {
+    nextDailySold[good] = (nextDailySold[good] ?? 0) + Math.round((units ?? 0) / 300);
+  }
   const nextBankNetWorthWarnMonth = bankRes.lastBankNetWorthWarnMonth;
   for (const item of bankRes.ledgerItems) {
     pushLedger(item.kind, item.amount, item.labelAr);
@@ -2499,6 +2687,9 @@ export function runMonthlyProcessor(
     cultureLedger,
     mizanSnapshots,
     wagePressure: wagePressureState,
+    worldDemand: worldDemandState,
+    wageIndex: wageIndexState,
+    minimumWageGold,
     health,
     chains,
     populationLedger,

@@ -1080,7 +1080,7 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
       heldEstates: Math.max(0, Math.floor(state.palaceOfPeople.heldEstates ?? 0)),
       silver: Math.max(
         0,
-        Math.min(99, Math.trunc(state.palaceOfPeople.silver ?? 0))
+        Math.min(99.5, Math.round((state.palaceOfPeople.silver ?? 0) * 2) / 2)
       ),
     },
     citizenWealth: state.citizenWealth,

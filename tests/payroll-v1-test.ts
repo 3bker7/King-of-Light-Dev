@@ -435,9 +435,9 @@ function processorInput(
     JSON.stringify(h.salarySystem));
   check('H: forged pending switch does not survive', !h.salarySystem.pendingMode);
   check('H: forged silver fields clamp into range',
-    h.treasurySilver <= 99 && (h.salarySystem.unpaidSilver ?? 0) <= 99 &&
+    h.treasurySilver <= 99.5 && (h.salarySystem.unpaidSilver ?? 0) <= 99 &&
       (h.salarySystem.monthDueSilver ?? 0) >= 0 &&
-      (h.citizens[0].wageSilver ?? 0) <= 99,
+      (h.citizens[0].wageSilver ?? 0) <= 99.5,
     `treasurySilver=${h.treasurySilver} unpaid=${h.salarySystem.unpaidSilver} citizenSilver=${h.citizens[0].wageSilver}`);
   check('H: a negative forged arrival day is dropped (lifelong resident)',
     h.citizens[0].arrivedDay === undefined || h.citizens[0].arrivedDay === null);

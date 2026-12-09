@@ -1,5 +1,6 @@
 import { MAX_LEDGER_ENTRIES } from './constants';
 import { kingsCoinWorldSilver } from './kingsCoin';
+import { purseAdd, purseValueSilver, roundToCopperStep, SILVER_PER_GOLD } from './silver';
 import type {
   Citizen,
   KingsCoinState,
@@ -7,6 +8,7 @@ import type {
   LedgerKind,
   PalaceOfPeople,
   PeoplesBank,
+  WorldDemandState,
 } from './types';
 
 export type GoldAccount = 'treasury' | 'citizens' | 'palace' | 'bank';
@@ -20,6 +22,7 @@ export const ACCOUNT_LABELS_AR: Record<GoldAccount, string> = {
 
 export interface GoldStateSlice {
   gold: number;
+  treasurySilver?: number;
   citizenWealth: number;
   palaceOfPeople: PalaceOfPeople;
   peoplesBank: PeoplesBank;
@@ -247,14 +250,23 @@ export function totalWorldSilver(
   state: Pick<
     GoldStateSlice,
     'gold' | 'citizenWealth' | 'palaceOfPeople' | 'peoplesBank' | 'citizens'
-  > & { treasurySilver?: number; kingsCoin?: KingsCoinState }
+  > & { treasurySilver?: number; kingsCoin?: KingsCoinState; worldDemand?: WorldDemandState }
 ): number {
   const silverOf = (v: number | undefined): number =>
-    typeof v === 'number' && Number.isFinite(v) ? Math.floor(v) : 0;
+    typeof v === 'number' && Number.isFinite(v) ? roundToCopperStep(v) : 0;
   let total = totalWorldGold(state) * 100;
   total += silverOf(state.treasurySilver);
   total += silverOf(state.palaceOfPeople?.silver);
+  total += silverOf(state.peoplesBank?.silver);
   if (state.kingsCoin) total += kingsCoinWorldSilver(state.kingsCoin);
+  // Neighboring shadow kingdoms are real counterparties: their
+  // treasury + citizen purses are inside the conservation boundary,
+  // so export silver is a transfer, never a mint.
+  if (state.worldDemand?.kingdoms) {
+    for (const k of state.worldDemand.kingdoms) {
+      total += silverOf(k.treasurySilver) + silverOf(k.citizenSilver);
+    }
+  }
   if (Array.isArray(state.citizens)) {
     for (const c of state.citizens) {
       if (c) total += silverOf(c.wageSilver);
@@ -507,4 +519,167 @@ export function transferGold<S extends GoldStateSlice>(
   };
 
   return { state: nextState, moved, ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// Silver-exact settlement (owner ruling 2026-12-08): commodity prices are
+// silver with copper half-steps, so price-derived money moves in silver
+// between purses {gold, silver 0..99.5}. Value is conserved to the copper:
+// the payer loses exactly what the payee gains. Wages/taxes/grants stay on
+// transferGold (gold-denominated); only price-derived flows use this.
+// ---------------------------------------------------------------------------
+export interface TransferSilverParams {
+  from: GoldAccount;
+  to: GoldAccount;
+  amountSilver: number;
+  kind: LedgerKind;
+  labelAr: string;
+  citizenId?: number;
+  citizenShares?: ReadonlyArray<CitizenGoldShare>; // amounts in silver here
+  exact?: boolean;
+  logNonTreasury?: boolean;
+  day?: number;
+}
+export interface TransferSilverResult<S extends GoldStateSlice> {
+  state: S;
+  movedSilver: number;
+  ok: boolean;
+}
+
+function accountPurse(state: GoldStateSlice, account: GoldAccount): { gold: number; silver: number } {
+  switch (account) {
+    case 'treasury': return { gold: state.gold, silver: state.treasurySilver ?? 0 };
+    case 'palace': return { gold: state.palaceOfPeople.gold, silver: state.palaceOfPeople.silver ?? 0 };
+    case 'bank': return { gold: state.peoplesBank.gold, silver: state.peoplesBank.silver ?? 0 };
+    case 'citizens': return { gold: state.citizenWealth, silver: 0 };
+  }
+}
+
+export function transferSilverExact<S extends GoldStateSlice>(
+  state: S,
+  params: TransferSilverParams
+): TransferSilverResult<S> {
+  const { from, to, kind, labelAr, exact = false, logNonTreasury = false } = params;
+  if (from === to || !Number.isFinite(params.amountSilver)) return { state, movedSilver: 0, ok: false };
+  const requested = roundToCopperStep(params.amountSilver);
+  if (requested <= 0) return { state, movedSilver: 0, ok: false };
+
+  const rawShares = Array.isArray(params.citizenShares) && params.citizenShares.length > 0
+    ? params.citizenShares : null;
+  // Aggregate duplicate ids and drop non-positive/non-finite legs:
+  // the conservation primitive must not mint on malformed input.
+  const shares = rawShares
+    ? Array.from(
+        rawShares.reduce((m, x) => {
+          const amt = roundToCopperStep(x.amount);
+          if (Number.isFinite(amt) && amt > 0) m.set(x.citizenId, (m.get(x.citizenId) ?? 0) + amt);
+          return m;
+        }, new Map<number, number>()),
+        ([citizenId, amount]) => ({ citizenId, amount })
+      )
+    : null;
+  const shareSum = shares ? shares.reduce((a, x) => a + x.amount, 0) : requested;
+  const singleId = !shares && typeof params.citizenId === 'number' ? params.citizenId : null;
+  if ((from === 'citizens' || to === 'citizens') && !shares && singleId === null) {
+    return { state, movedSilver: 0, ok: false };
+  }
+  if ((from === 'citizens' || to === 'citizens') && !state.citizens) {
+    return { state, movedSilver: 0, ok: false };
+  }
+
+  // Payer availability in silver.
+  let payerAvail: number;
+  if (from === 'citizens') {
+    const ids = shares ? shares.map((x) => x.citizenId) : [singleId!];
+    payerAvail = 0;
+    for (const id of ids) {
+      const c = state.citizens!.find((x) => x.id === id);
+      if (!c) return { state, movedSilver: 0, ok: false };
+      const cap = shares
+        ? roundToCopperStep(shares.filter((x) => x.citizenId === id).reduce((a, x) => a + x.amount, 0))
+        : requested;
+      payerAvail += Math.min(cap, purseValueSilver({ gold: c.wealth, silver: c.wageSilver ?? 0 }));
+    }
+  } else {
+    payerAvail = purseValueSilver(accountPurse(state, from));
+  }
+  if (exact && (payerAvail < requested || shareSum < requested)) return { state, movedSilver: 0, ok: false };
+  const moved = Math.min(requested, payerAvail, shareSum);
+  if (moved <= 0) return { state, movedSilver: 0, ok: false };
+
+  let nextCitizens = state.citizens;
+  let citizenWealthDelta = 0;
+  const applyCitizen = (id: number, deltaSilver: number) => {
+    nextCitizens = (nextCitizens ?? []).map((c) => {
+      if (c.id !== id) return c;
+      const purse = purseAdd({ gold: c.wealth, silver: c.wageSilver ?? 0 }, deltaSilver);
+      citizenWealthDelta += purse.gold - c.wealth;
+      return { ...c, wealth: purse.gold, wageSilver: purse.silver };
+    });
+  };
+  if (from === 'citizens') {
+    let remaining = moved;
+    const legs = shares
+      ? shares.map((x) => ({ id: x.citizenId, amt: roundToCopperStep(x.amount) }))
+      : [{ id: singleId!, amt: moved }];
+    for (const leg of legs) {
+      if (remaining <= 0) break;
+      const c = (nextCitizens ?? []).find((x) => x.id === leg.id)!;
+      const take = Math.min(leg.amt, remaining, purseValueSilver({ gold: c.wealth, silver: c.wageSilver ?? 0 }));
+      if (take > 0) { applyCitizen(leg.id, -take); remaining -= take; }
+    }
+  }
+  if (to === 'citizens') {
+    const legs = shares
+      ? shares.map((x) => ({ id: x.citizenId, amt: roundToCopperStep(x.amount) }))
+      : [{ id: singleId!, amt: moved }];
+    let remaining = moved;
+    for (const leg of legs) {
+      if (remaining <= 0) break;
+      const give = Math.min(leg.amt, remaining);
+      if (give > 0) { applyCitizen(leg.id, give); remaining -= give; }
+    }
+  }
+
+  let nextGold = state.gold;
+  let nextTreasurySilver = state.treasurySilver ?? 0;
+  let nextPalace = state.palaceOfPeople;
+  let nextBank = state.peoplesBank;
+  const applyAccount = (account: GoldAccount, deltaSilver: number) => {
+    if (account === 'citizens') return;
+    const purse = purseAdd(accountPurse(
+      { ...state, gold: nextGold, treasurySilver: nextTreasurySilver, palaceOfPeople: nextPalace, peoplesBank: nextBank },
+      account), deltaSilver);
+    if (account === 'treasury') { nextGold = purse.gold; nextTreasurySilver = purse.silver; }
+    if (account === 'palace') nextPalace = { ...nextPalace, gold: purse.gold, silver: purse.silver };
+    if (account === 'bank') nextBank = { ...nextBank, gold: purse.gold, silver: purse.silver };
+  };
+  applyAccount(from, -moved);
+  applyAccount(to, moved);
+
+  const involvesTreasury = from === 'treasury' || to === 'treasury';
+  let nextLedger = state.ledger;
+  if (involvesTreasury) {
+    const signed = (to === 'treasury' ? moved : -moved) / SILVER_PER_GOLD;
+    nextLedger = appendGoldLedgerEntry(state.ledger, params.day ?? state.day, kind, signed,
+      formatTransferLabelAr(from, to, `${labelAr} (${moved} فضة)`));
+  } else if (logNonTreasury) {
+    nextLedger = appendGoldLedgerEntry(state.ledger, params.day ?? state.day, kind, 0,
+      formatTransferLabelAr(from, to, `${labelAr} (${moved} فضة)`));
+  }
+
+  return {
+    state: {
+      ...state,
+      gold: nextGold,
+      treasurySilver: nextTreasurySilver,
+      citizenWealth: state.citizenWealth + citizenWealthDelta,
+      palaceOfPeople: nextPalace,
+      peoplesBank: nextBank,
+      ledger: nextLedger,
+      ...(state.citizens !== undefined ? { citizens: nextCitizens } : {}),
+    },
+    movedSilver: moved,
+    ok: true,
+  };
 }

@@ -17,6 +17,7 @@ import {
 } from './constants';
 import { hasThemeBuilt } from './people';
 import { STRINGS } from './strings';
+import { roundToCopperStep, SILVER_PER_GOLD } from './silver';
 import type {
   BourseHistoryMap,
   Cube,
@@ -41,15 +42,15 @@ export const REVERSION_RATE = 0.1;
 
 export function getEffectiveBuyPrice(baseBuyPrice: number, cubes?: Cube[]): number {
   const hasOffice = cubes ? hasThemeBuilt(cubes, 'trade_office') : false;
-  if (!hasOffice) return baseBuyPrice;
-  return Math.max(1, Math.round(baseBuyPrice * (1 - TRADE_OFFICE_BUY_DISCOUNT)));
+  if (!hasOffice) return roundToCopperStep(baseBuyPrice);
+  return Math.max(1, roundToCopperStep(baseBuyPrice * (1 - TRADE_OFFICE_BUY_DISCOUNT)));
 }
 
 export function getSellPrice(buyPrice: number, cubes?: Cube[]): number {
   const hasGrandMarket = cubes ? hasThemeBuilt(cubes, 'grand_market') : false;
-  const baseSell = Math.floor(buyPrice * SELL_PRICE_RATIO);
-  if (!hasGrandMarket) return Math.max(0, baseSell);
-  return Math.max(1, Math.floor(buyPrice * SELL_PRICE_RATIO * (1 + GRAND_MARKET_SELL_BONUS)));
+  const baseSell = Math.floor(buyPrice * SELL_PRICE_RATIO * 2) / 2;
+  if (!hasGrandMarket) return Math.max(0.5, baseSell);
+  return Math.max(1, Math.floor(buyPrice * SELL_PRICE_RATIO * (1 + GRAND_MARKET_SELL_BONUS) * 2) / 2);
 }
 
 export function generateTickerForMove(move: PriceMoveSummary | null): string {
@@ -209,25 +210,58 @@ export function rolloverBoursePrices(
   const moves: BourseMoveDetail[] = [];
 
   for (const resource of TRADED_RESOURCES) {
-    const prev = previousPrices[resource];
+    const prev = roundToCopperStep(previousPrices[resource]);
     const base = BASE_BUY_PRICES[resource];
 
-    const revert = (base - prev) * REVERSION_RATE;
-    const netSold = (dailySold[resource] ?? 0) - (dailyBought[resource] ?? 0);
-    const pressurePct = Math.max(-0.06, Math.min(0.06, -netSold * 0.004));
-    const noisePct = (rng() * 2 - 1) * noiseRange;
-
-    const raw = prev + revert + prev * (pressurePct + noisePct);
-    const minPrice = Math.max(1, Math.floor(base * band.lo));
+    // Silver price law (owner ruling 2026-12-08): no mean reversion to
+    // the anchor and no random noise. Movement is PROPORTIONAL to the
+    // day's real net requests: every 30 net requests add 1 silver for
+    // a common good before difficulty/cover scaling, scaled by
+    // production difficulty/rarity (the silver anchor) and by real
+    // Days-of-Cover scarcity or surplus. Example: crops at 5 silver
+    // with 40 net requests and normal cover move to 7 silver; the same
+    // pressure tomorrow moves them again (duration matters). Zero net
+    // demand never pumps a price on scarcity alone. A daily move cap
+    // (+35% / -35% of the current price) stops one manipulated day
+    // from destroying the market while preserving open-bourse play.
+    const netDemand = (dailyBought[resource] ?? 0) - (dailySold[resource] ?? 0);
     const coverRaw = coverDays?.[resource];
-    const cover =
-      typeof coverRaw === 'number' && Number.isFinite(coverRaw)
-        ? Math.max(0, coverRaw)
-        : null;
-    const ceilingMultiplier =
-      cover !== null ? scarcityCeilingMultiplier(cover, band.hi) : band.hi;
-    const maxPrice = Math.ceil(base * ceilingMultiplier);
-    const clampedNext = Math.max(minPrice, Math.min(maxPrice, Math.round(raw)));
+    const cover = typeof coverRaw === 'number' && Number.isFinite(coverRaw)
+      ? Math.max(0, coverRaw) : null;
+    let step = 0;
+    if (netDemand !== 0) {
+      const difficultyFactor = Math.max(0.7, Math.min(3, Math.sqrt(base / 5)));
+      let coverFactor = 1;
+      if (cover !== null) {
+        if (netDemand > 0) {
+          if (cover < 0.5) coverFactor = 1.5;
+          else if (cover < 1) coverFactor = 1.3;
+          else if (cover < 2) coverFactor = 1.15;
+          else if (cover > 7) coverFactor = 0.7;
+        } else {
+          if (cover > 7) coverFactor = 1.25;
+          else if (cover > 4) coverFactor = 1.1;
+          else if (cover < 2) coverFactor = 0.7;
+        }
+      }
+      const rawStep = (Math.abs(netDemand) / 30) * difficultyFactor * coverFactor;
+      // Copper is the smallest settled step, but a tiny net pressure
+      // must not ratchet a full copper step every day: round the
+      // proportional move to the nearest copper step. Ten net
+      // requests still move crops by 0.5 silver at its difficulty
+      // factor; one or two requests move nothing until real demand
+      // accumulates. This keeps duration meaningful without turning
+      // rounding into permanent inflation.
+      const copperStep = Math.round(rawStep * 2) / 2;
+      const dailyCap = netDemand > 0
+        ? Math.max(1, Math.floor(prev * 0.35 * 2) / 2)
+        : Math.max(0.5, Math.floor(prev * 0.35 * 2) / 2);
+      step = Math.sign(netDemand) * Math.min(copperStep, dailyCap);
+    }
+    const ceilingMultiplier = cover !== null
+      ? scarcityCeilingMultiplier(cover, band.hi) : band.hi;
+    const maxPrice = Math.max(base * 20, 400);
+    const clampedNext = Math.max(1, Math.min(maxPrice, roundToCopperStep(prev + step)));
 
     nextPrices[resource] = clampedNext;
 
@@ -239,9 +273,9 @@ export function rolloverBoursePrices(
       percentChange: pctChange,
       coverDays: cover,
       ceilingMultiplier,
-      reversionComponent: revert,
-      pressureComponent: prev * pressurePct,
-      noiseComponent: prev * noisePct,
+      reversionComponent: 0,
+      pressureComponent: clampedNext - prev,
+      noiseComponent: 0,
     });
     if (
       !biggestMove ||
@@ -301,7 +335,7 @@ export function pushBourseDayHistory(
   for (const resource of TRADED_RESOURCES) {
     const price = prices[resource];
     if (typeof price === 'number' && Number.isFinite(price) && price > 0) {
-      nextPrices[resource] = appendCapped(nextPrices[resource], Math.floor(price));
+      nextPrices[resource] = appendCapped(nextPrices[resource], roundToCopperStep(price));
     }
     const stock = warehouse[resource];
     nextStock[resource] = appendCapped(
@@ -491,6 +525,8 @@ export interface TradeResult {
   tradedQty: number;
   requestedQty: number;
   totalGoldMoved: number;
+  /** Exact silver moved (prices are silver); totalGoldMoved = this / 100. */
+  totalSilverMoved: number;
   palaceLimited: boolean;
 }
 
@@ -516,12 +552,12 @@ export function executeTrade(
   const hasPalaceFund =
     typeof palaceGold === 'number' && Number.isFinite(palaceGold);
   const safePalaceGold = hasPalaceFund
-    ? Math.max(0, Math.floor(palaceGold))
+    ? Math.max(0, palaceGold) // purse value incl. silver fraction
     : Infinity;
 
   if (side === 'buy') {
     const unitPrice = getEffectiveBuyPrice(prices[resource], cubes);
-    const maxAffordable = unitPrice > 0 ? Math.floor(gold / unitPrice) : 0;
+    const maxAffordable = unitPrice > 0 ? Math.floor((gold * SILVER_PER_GOLD) / unitPrice) : 0;
     const rawQty =
       quantity === 'max'
         ? maxAffordable
@@ -544,23 +580,25 @@ export function executeTrade(
         tradedQty: 0,
         requestedQty: 0,
         totalGoldMoved: 0,
+        totalSilverMoved: 0,
         palaceLimited: false,
       };
     }
 
-    const totalCost = actualQty * unitPrice;
+    const totalCost = actualQty * unitPrice; // silver
     nextWarehouse[resource] = (nextWarehouse[resource] ?? 0) + actualQty;
     nextBought[resource] = (nextBought[resource] ?? 0) + actualQty;
 
     return {
-      gold: Math.max(0, gold - totalCost),
-      palaceGold: hasPalaceFund ? safePalaceGold + totalCost : totalCost,
+      gold: Math.max(0, gold - totalCost / SILVER_PER_GOLD),
+      palaceGold: hasPalaceFund ? safePalaceGold + totalCost / SILVER_PER_GOLD : totalCost / SILVER_PER_GOLD,
       warehouse: nextWarehouse,
       dailyBought: nextBought,
       dailySold: nextSold,
       tradedQty: actualQty,
       requestedQty: actualQty,
-      totalGoldMoved: totalCost,
+      totalGoldMoved: totalCost / SILVER_PER_GOLD,
+      totalSilverMoved: totalCost,
       palaceLimited: false,
     };
   }
@@ -576,7 +614,7 @@ export function executeTrade(
   const maxFundQty =
     unitSellPrice > 0
       ? hasPalaceFund
-        ? Math.floor(safePalaceGold / unitSellPrice)
+        ? Math.floor((safePalaceGold * SILVER_PER_GOLD) / unitSellPrice)
         : Infinity
       : requestedQty;
   const filledQty = Math.min(requestedQty, maxFundQty);
@@ -592,23 +630,25 @@ export function executeTrade(
       tradedQty: 0,
       requestedQty,
       totalGoldMoved: 0,
+      totalSilverMoved: 0,
       palaceLimited,
     };
   }
 
-  const proceeds = filledQty * unitSellPrice;
+  const proceeds = filledQty * unitSellPrice; // silver
   nextWarehouse[resource] = Math.max(0, (nextWarehouse[resource] ?? 0) - filledQty);
   nextSold[resource] = (nextSold[resource] ?? 0) + filledQty;
 
   return {
-    gold: Math.max(0, gold + proceeds),
-    palaceGold: hasPalaceFund ? Math.max(0, safePalaceGold - proceeds) : 0,
+    gold: Math.max(0, gold + proceeds / SILVER_PER_GOLD),
+    palaceGold: hasPalaceFund ? Math.max(0, safePalaceGold - proceeds / SILVER_PER_GOLD) : 0,
     warehouse: nextWarehouse,
     dailyBought: nextBought,
     dailySold: nextSold,
     tradedQty: filledQty,
     requestedQty,
-    totalGoldMoved: proceeds,
+    totalGoldMoved: proceeds / SILVER_PER_GOLD,
+    totalSilverMoved: proceeds,
     palaceLimited,
   };
 }

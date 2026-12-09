@@ -87,6 +87,7 @@ export function kingdomSilverValue(s: GameState): number {
   v += s.citizens.reduce((a, c) => a + (c.wageSilver ?? 0), 0);
   v += s.treasurySilver ?? 0;
   v += s.palaceOfPeople?.silver ?? 0;
+  v += s.peoplesBank?.silver ?? 0;
   return v;
 }
 

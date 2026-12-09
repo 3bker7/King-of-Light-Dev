@@ -51,7 +51,7 @@ check('firebaseConfig ships as null (local mode default)', firebaseConfig === nu
   doc2.dailySold = { ...doc2.dailySold, fish: 100000 };
   const rolled2 = computeWorldBourseRoll(doc2, 0, () => 0.5);
   const floorPrice = Math.max(1, Math.floor(base * 0.6));
-  const expectedDrop = Math.round(base + 0 + base * -0.06);
+  const expectedDrop = base - 1; // one silver step under aggregate sell pressure
   check('sell pressure clamps at -6% even under a 100k dump', rolled2.bourse.prices.fish === Math.max(floorPrice, expectedDrop), `got ${rolled2.bourse.prices.fish} want ${Math.max(floorPrice, expectedDrop)}`);
   check('price never leaves the Level 2 band', rolled2.bourse.prices.fish >= floorPrice && rolled2.bourse.prices.fish <= Math.ceil(base * 1.6));
 }
