@@ -290,3 +290,15 @@ action small enough that it never slows delivery.
 - Preventive gate: `bun tests/poverty-valve-test.ts` (12 months).
   Full certification still required before claiming certified.
   PRO untouched; Redmi 13 not claimed.
+
+## Market silver reducer wiring (2026-12-09)
+- Cause: App/worldMarket migrated to silver payloads
+  (buyerPaysSilver/collectedSilver) but the reducer still read gold
+  fields, so cloud purchases were rejected locally after the cloud
+  transaction and collected claims credited 0; citizen import
+  settlement likewise never ran. tsc caught the dispatch mismatch.
+- Fix: reducer settles in silver via purseAdd, legacy gold payloads
+  convert x100 exactly once, collect cap 100,000,000 silver.
+- Preventive gate: `bun tests/market-silver-migration-test.ts`
+  (ALL PASS) + `npm run lint` clean. Run both before any market
+  payload change. PRO untouched; Redmi 13 not claimed.
