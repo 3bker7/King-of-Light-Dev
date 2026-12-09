@@ -302,3 +302,14 @@ action small enough that it never slows delivery.
 - Preventive gate: `bun tests/market-silver-migration-test.ts`
   (ALL PASS) + `npm run lint` clean. Run both before any market
   payload change. PRO untouched; Redmi 13 not claimed.
+
+## Frame pacing truth (2026-12-09, Redmi 13)
+- Cause: FPS counted rAF callbacks while dt was clamped at 50ms,
+  so heavy frames became slow-motion heaviness behind a high FPS
+  number. Quality was good and is unchanged (no DPR/tier change).
+- Fix: presented-frame recorder (avg/p50/p95/p99/worst, counts
+  >16.7/33.3/50ms, sim/render/rest split) published at 2Hz to the
+  perf chip; dt preserved to 100ms in <=33ms substeps, excess
+  dropped (no spiral). Acceptance = p95/p99/worst + owner feel.
+- Preventive gate: `bun tests/frame-pacing-test.ts` ALL PASS +
+  lint clean. PRO untouched; Redmi 13 closure not claimed.

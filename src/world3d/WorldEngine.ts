@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { visualRandom } from './visualRng';
 import { shouldRenderFrame } from './renderThrottle';
+import { FramePacingRecorder, planSimulationSteps } from '../game/framePacing';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { THEMES } from '../game/constants';
 import {
@@ -668,6 +669,8 @@ export class WorldEngine {
   // heartbeat instead of collapsing FPS underneath the window.
   private renderSuspended = false;
   private lastRenderAtMs = 0;
+  private framePacing = new FramePacingRecorder();
+  private lastPacingPublishAt = 0;
   private elapsedTime = 0;
   private disposed = false;
   private resizeObserver: ResizeObserver;
@@ -3784,16 +3787,28 @@ export class WorldEngine {
       this.frameId = requestAnimationFrame(this.tick);
       return;
     }
+    const frameMs = now - this.lastFrameTime;
     this.lastRenderAtMs = now;
-    const rawDt = (now - this.lastFrameTime) / 1000;
+    const rawDt = frameMs / 1000;
     this.lastFrameTime = now;
-    const dt = Math.min(Math.max(rawDt, 0.001), 0.05);
 
-    this.stepSimulation(dt);
+    const simStart = performance.now();
+    for (const dt of planSimulationSteps(rawDt)) this.stepSimulation(dt);
+    const renderStart = performance.now();
     if (this.coarsePointer && this.sunLight.castShadow) {
       this.renderer.shadowMap.needsUpdate = this.qualityFrameCount % 2 === 0;
     }
     this.renderer.render(this.scene, this.camera);
+    const renderEnd = performance.now();
+    // Presented-frame truth: interval + sim/render split, published
+    // at 2Hz. Quality/DPR unchanged (owner: quality is good).
+    this.framePacing.record(frameMs, renderStart - simStart, renderEnd - renderStart);
+    if (now - this.lastPacingPublishAt >= 500) {
+      this.lastPacingPublishAt = now;
+      window.dispatchEvent(new CustomEvent('noor:frame-pacing', {
+        detail: this.framePacing.stats(),
+      }));
+    }
 
     if (this.isSoftwareGl) {
       this.afterSoftwareDraw(this.tick);

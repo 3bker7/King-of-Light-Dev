@@ -302,15 +302,24 @@ export function FpsChip({
  * `fps` comes from App's shared sampler when provided; otherwise the
  * chip samples for itself.
  */
-export function PerfOverlayChip({ fps: fpsProp }: { fps?: number | null }) {
+export function PerfOverlayChip({ fps: fpsProp, pacing }: {
+  fps?: number | null;
+  pacing?: import('../game/framePacing').FramePacingStats | null;
+}) {
   const ownFps = useFpsSampler(fpsProp === undefined);
   const fps = fpsProp !== undefined ? fpsProp : ownFps;
 
   return (
     <div className="fixed right-2 bottom-[70px] sm:bottom-3 z-30 px-2 py-1 rounded-lg bg-black/55 text-white text-[10px] font-bold flex items-center gap-1.5 pointer-events-none">
       <Gauge className="w-3 h-3" />
-      <span>{fps === null ? '… FPS' : `${fps} FPS`}</span>
-      <span className="opacity-70">{fpsBandLabel(fps)}</span>
+      <span>{pacing ? `${pacing.presentedFps} FPS` : fps === null ? '… FPS' : `${fps} FPS`}</span>
+      {pacing ? (
+        <span className="opacity-90" dir="ltr">
+          {`avg ${pacing.avgMs} p50 ${pacing.p50Ms} p95 ${pacing.p95Ms} p99 ${pacing.p99Ms} worst ${pacing.worstMs}ms · >16.7:${pacing.over167} >33.3:${pacing.over333} >50:${pacing.over50} · sim ${pacing.simAvgMs}/${pacing.simP95Ms} render ${pacing.renderAvgMs}/${pacing.renderP95Ms} rest ${pacing.restAvgMs}`}
+        </span>
+      ) : (
+        <span className="opacity-70">{fpsBandLabel(fps)}</span>
+      )}
     </div>
   );
 }

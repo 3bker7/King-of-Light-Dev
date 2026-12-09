@@ -533,6 +533,14 @@ export default function App() {
     () => tierForMode(readQualityMode()) ?? initialQualityTier
   );
   const [qualityFps, setQualityFps] = useState<number | null>(null);
+  const [framePacing, setFramePacing] =
+    useState<import('./game/framePacing').FramePacingStats | null>(null);
+  useEffect(() => {
+    const onPacing = (e: Event) =>
+      setFramePacing((e as CustomEvent).detail ?? null);
+    window.addEventListener('noor:frame-pacing', onPacing);
+    return () => window.removeEventListener('noor:frame-pacing', onPacing);
+  }, []);
   const qualityGovernorRef = useRef<QualityGovernor | null>(null);
   useEffect(() => {
     const governor = createQualityGovernor({
@@ -4017,7 +4025,7 @@ export default function App() {
 
       {/* «الأداء» overlay chip — only when the player enabled it in
           Settings. Player-chosen overlay, never a header item. */}
-      {perfOverlay && <PerfOverlayChip fps={qualityFps} />}
+      {perfOverlay && <PerfOverlayChip fps={qualityFps} pacing={framePacing} />}
 
       {/* Stock panel (2026-12-05): the one home of all warehouse
           resources, opened from the header's «المخزون» button. */}
