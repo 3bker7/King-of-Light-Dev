@@ -295,6 +295,35 @@ check('engine records rAF timestamp for recency',
     r.stats(5200 + 10001).gpuSamples === 0 &&
     !r.stats(5200 + 10001).gpuMeasured);
 }
+// --- recordGpu rejects missing / non-finite temporal proof ---
+{
+  const r = new FramePacingRecorder();
+  const gen = r.evidenceGeneration;
+  const bad = (ms: unknown, opts: unknown) =>
+    (r.recordGpu as (a: unknown, b: unknown) => boolean)(ms, opts);
+  check('recordGpu rejects missing opts / generation / startedAtMs',
+    bad(40, undefined) === false &&
+    bad(40, null) === false &&
+    bad(40, {}) === false &&
+    bad(40, { startedAtMs: 1000 }) === false &&
+    bad(40, { generation: gen }) === false &&
+    r.stats(2000).gpuSamples === 0);
+  check('recordGpu rejects NaN ms / generation / startedAtMs',
+    bad(Number.NaN, { generation: gen, startedAtMs: 1000 }) === false &&
+    bad(40, { generation: Number.NaN, startedAtMs: 1000 }) === false &&
+    bad(40, { generation: gen, startedAtMs: Number.NaN }) === false &&
+    r.stats(2000).gpuSamples === 0);
+  check('recordGpu rejects Infinity ms / generation / startedAtMs',
+    bad(Number.POSITIVE_INFINITY, { generation: gen, startedAtMs: 1000 }) === false &&
+    bad(40, { generation: Number.POSITIVE_INFINITY, startedAtMs: 1000 }) === false &&
+    bad(40, { generation: gen, startedAtMs: Number.POSITIVE_INFINITY }) === false &&
+    r.stats(2000).gpuSamples === 0);
+  check('recordGpu rejects -Infinity and keeps gate closed',
+    bad(Number.NEGATIVE_INFINITY, { generation: gen, startedAtMs: 1000 }) === false &&
+    bad(40, { generation: Number.NEGATIVE_INFINITY, startedAtMs: 1000 }) === false &&
+    bad(40, { generation: gen, startedAtMs: Number.NEGATIVE_INFINITY }) === false &&
+    r.stats(2000).gpuSamples === 0 && !r.stats(2000).gpuMeasured);
+}
 check('gpu query captures generation + start at begin',
   engine.includes('generation: this.framePacing.evidenceGeneration') &&
   engine.includes('startedAtMs: performance.now()') &&

@@ -615,3 +615,7 @@ action small enough that it never slows delivery.
 - Preventive: tests/perf-merge-test.ts 71/71 with every recordGpu
   call carrying generation + startedAtMs; tsc lint clean.
 - Rule: no temporal proof, no GPU evidence — ever.
+- Follow-up (ChatGPT): perf-merge now 75 checks incl. explicit
+  runtime rejection of missing opts/generation/startedAtMs and
+  NaN/Infinity/-Infinity in ms, generation, or startedAtMs,
+  with gpuSamples staying 0 and the gate staying closed.
