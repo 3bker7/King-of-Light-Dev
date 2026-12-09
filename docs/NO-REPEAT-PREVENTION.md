@@ -313,3 +313,13 @@ action small enough that it never slows delivery.
   dropped (no spiral). Acceptance = p95/p99/worst + owner feel.
 - Preventive gate: `bun tests/frame-pacing-test.ts` ALL PASS +
   lint clean. PRO untouched; Redmi 13 closure not claimed.
+
+## Economy certification rerun (2026-12-09)
+- Matrix 6 seeds x 4 patterns x 36 months on true head tree:
+  210/220. Determinism rerun+resume identical (f75f4437).
+  Market scenario slots=1 HHI=1 silverDelta=0.
+- NOT CERTIFIED: seed 11/welfare wealthy 42.86% > 30%; adult
+  income poverty 36.36-50% in 9 non-extractive cells > 35% cap.
+  Employment 50-100%, arrears 0, silver conserved all cells.
+- Poverty now counts wageSilver; income poverty and valid-seat
+  matching are success conditions in the certification test.

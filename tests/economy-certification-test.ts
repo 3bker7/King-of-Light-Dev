@@ -31,7 +31,7 @@ import { serializeGameState, simulateOfflineProgress } from '../src/game/save';
 import { createSeededRng } from '../src/game/rng';
 import { totalWorldSilver } from '../src/game/goldLedger';
 import { marketHHIFromOwners, monopolyShareFromSlots } from '../src/game/pathMemory';
-import { BASE_BUY_PRICES, createEmptyTradeVolumes, TRADED_RESOURCES } from '../src/game/constants';
+import { BASE_BUY_PRICES, createEmptyTradeVolumes, TRADED_RESOURCES, WAGE_BY_THEME } from '../src/game/constants';
 import { rolloverBoursePrices } from '../src/game/economy';
 import { ageYears } from '../src/game/citizens';
 import type { GameState, TaxPolicyMode } from '../src/game/types';
@@ -115,6 +115,7 @@ interface RunResult {
   top10WealthPct: number; top10Count: number; citizenWealthTotal: number;
   marketHHI: number; crownMarketShare: number; marketSlots: number;
   unemployedPct: number; adultEmploymentPct: number; adultPoorPct: number;
+  adultIncomePoorPct: number; validSeatPct: number;
   incomeLast12PerMonth: number; outgoLast12PerMonth: number; payrollLast12PerMonth: number;
   silverDelta: number; goldNeverNegative: boolean; citizensMatchPop: boolean;
   priceMinChar: number; priceMaxChar: number; pathMonopoly: number | null;
@@ -182,8 +183,23 @@ function runCell(seed: number, pattern: string, resumeAtMonth = -1): RunResult {
   let hash = 0x811c9dc5;
   for (let i = 0; i < finalSaveJson.length; i++) { hash ^= finalSaveJson.charCodeAt(i); hash = Math.imul(hash, 0x01000193) >>> 0; }
   const adults = s.citizens.filter((c) => ageYears(c, s.totalMonths) >= 18);
-  const employedAdults = adults.filter((c) => c.jobCubeId !== null || typeof c.employerId === 'number').length;
-  const poorAdults = adults.filter((c) => c.wealth < s.minimumWageGold).length;
+  // Valid seat: adult matched to a real cube/theme seat or employer.
+  const cubeById = new Map(s.cubes.map((c) => [c.id, c]));
+  const seatWage = (c: typeof adults[number]) => {
+    if (typeof c.employerId === 'number') return s.minimumWageGold;
+    if (c.jobCubeId === null) return 0;
+    const cube = cubeById.get(c.jobCubeId);
+    if (!cube || !(cube.themeId || cube.secondThemeId)) return 0;
+    return WAGE_BY_THEME[c.jobThemeId as keyof typeof WAGE_BY_THEME] ?? s.minimumWageGold;
+  };
+  const employedAdults = adults.filter((c) => seatWage(c) > 0).length;
+  // Poverty counts the silver purse too (wealth + wageSilver/100).
+  const purseGold = (c: typeof adults[number]) => c.wealth + (c.wageSilver ?? 0) / 100;
+  const poorAdults = adults.filter((c) => purseGold(c) < s.minimumWageGold).length;
+  // Income poverty: seat wage + purse buffer below one min wage.
+  const incomePoorAdults = adults.filter(
+    (c) => seatWage(c) + purseGold(c) / 12 < s.minimumWageGold
+  ).length;
   const share = (n: number, d: number) => (d > 0 ? n / d : 0);
   const charPrices = characterGoods.map((r) => s.prices[r]);
   const top10 = topDecileWealthShare(s.citizens.map((c) => c.wealth + (c.wageSilver ?? 0) / 100));
@@ -210,6 +226,8 @@ function runCell(seed: number, pattern: string, resumeAtMonth = -1): RunResult {
     unemployedPct: pct(share(s.citizens.filter((c) => c.wealthClass === 'unemployed').length, s.population)),
     adultEmploymentPct: pct(share(employedAdults, adults.length)),
     adultPoorPct: pct(share(poorAdults, adults.length)),
+    adultIncomePoorPct: pct(share(incomePoorAdults, adults.length)),
+    validSeatPct: pct(share(employedAdults, adults.length)),
     incomeLast12PerMonth: r2(income / Math.max(1, windowMonths)),
     outgoLast12PerMonth: r2(outgo / Math.max(1, windowMonths)),
     payrollLast12PerMonth: r2(payroll / Math.max(1, windowMonths)),
@@ -240,6 +258,18 @@ for (const r of results) {
   check(`${id}: rich+investor <= 30% (final and every month)`,
     r.wealthyPct <= 30 && r.wealthyMaxMonthPct <= 30,
     `final ${r.wealthyPct}% maxMonth ${r.wealthyMaxMonthPct}%`);
+  // Employment/poverty are success conditions, not just reports.
+  // Conditional by ruler pattern (no single fixed balance value):
+  // extractive rule may impoverish more, never collapse employment.
+  check(`${id}: adult employment >= 50%`, r.adultEmploymentPct >= 50,
+    `${r.adultEmploymentPct}%`);
+  check(`${id}: unemployment <= 50%`, r.unemployedPct <= 50,
+    `${r.unemployedPct}%`);
+  const poorCap = r.pattern === 'extractive' ? 65 : 35;
+  check(`${id}: adult poverty (incl. silver purse) <= ${poorCap}%`,
+    r.adultPoorPct <= poorCap, `${r.adultPoorPct}%`);
+  check(`${id}: adult income poverty <= ${poorCap}%`,
+    r.adultIncomePoorPct <= poorCap, `${r.adultIncomePoorPct}%`);
 }
 
 // Divergence, not a fixed balance value: same seed, different rulers
@@ -266,6 +296,32 @@ if (PATTERN_NAMES.length > 1) {
   check('resume from serialized mid save -> identical final save',
     resumed.finalSaveJson === first.finalSaveJson && resumed.fingerprint === first.fingerprint,
     `${first.fingerprint} vs ${resumed.fingerprint}`);
+}
+
+// Market scenario (separate from the 24-cell matrix): a real shop
+// slot must produce slots>0 and HHI>0 with silver conserved.
+{
+  let s = buildKingdom(11, 'no-tax');
+  const cube = s.cubes.find((c) => c.col === 11 && c.row === 9)!;
+  cube.themeId = 'shop' as typeof cube.themeId;
+  cube.owner = 'player';
+  const silver0 = totalWorldSilver(s);
+  let savedAt = BASE;
+  let persisted = serializeGameState(s, savedAt);
+  for (let m = 1; m <= 12; m++) {
+    const { restored } = simulateOfflineProgress(persisted, savedAt + STEP_MS);
+    s = hydrateGameState(restored);
+    savedAt += STEP_MS;
+    persisted = serializeGameState(s, savedAt);
+  }
+  const owners: (string | number)[] = [];
+  for (const c of s.cubes) for (const t of [c.themeId, c.secondThemeId])
+    if (t && ['shop', 'grand_market', 'market'].includes(t))
+      owners.push(typeof c.privateOwnerId === 'number' ? c.privateOwnerId : 'crown');
+  console.log(`MARKET-SCENARIO slots=${owners.length} hhi=${marketHHIFromOwners(owners)} silverDelta=${totalWorldSilver(s) - silver0} pop=${s.population}`);
+  check('market scenario: slots > 0', owners.length > 0);
+  check('market scenario: HHI > 0', marketHHIFromOwners(owners) > 0);
+  check('market scenario: silver conserved', totalWorldSilver(s) - silver0 === 0);
 }
 
 const range = (f: (r: RunResult) => number) =>
