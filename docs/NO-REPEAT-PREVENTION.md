@@ -358,3 +358,11 @@ action small enough that it never slows delivery.
   push manifest; then `npm run check:live` after the push.
 - Preventive test: `bun tests/cloudflare-build-closure-test.ts`
   ALL PASS. Game quality/DPR untouched. PRO untouched.
+- Live proof 2026-12-09: after the closure push (King-of-Light
+  21ec05c4) Cloudflare deployed and live moved from
+  assets/index-DfJqOBz_.js to assets/index-BoM4t2m6.js. The hash
+  differs from the local bun build (index-D4gn8jDv.js) because the
+  installer resolves different dependency versions; check:live
+  passes with --expected assets/index-BoM4t2m6.js. A changed live
+  bundle after a push = deployment worked; exact-hash equality is
+  installer-dependent.

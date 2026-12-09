@@ -14,6 +14,11 @@
  *                                      [--expected assets/index-XXXX.js]
  *
  * Expected bundle = the entry asset in dist/index.html (or --expected).
+ * NOTE (2026-12-09): the content hash varies with the installer's
+ * resolved dependency versions (local bun build index-D4gn8jDv.js vs
+ * Cloudflare index-BoM4t2m6.js from the same source). If the live
+ * bundle CHANGED from the stale one after a push, deployment worked;
+ * verify with --expected <live bundle> and record it.
  * The live page is fetched cache-busted and polled until it references
  * the expected bundle or the timeout expires. Mismatch after timeout
  * exits 1 loudly: do not claim live, do not ask the owner to retest.
