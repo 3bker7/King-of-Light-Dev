@@ -9,12 +9,15 @@ import {
 import { getTotalFood } from '../game/people';
 import { STRINGS, nameOrFallbackAr } from '../game/strings';
 import type { GameState } from '../game/types';
+import { personalGoalChoices, personalGoalMetric } from '../game/personalGoals';
 
 interface ObjectivesProps {
   state: GameState;
   isOpen: boolean;
   onToggle: () => void;
   onSelectObjective: (objectiveId: string) => void;
+  onChoosePersonalGoal?: (category: string) => void;
+  onDeferPersonalGoal?: () => void;
   embedded?: boolean;
 }
 
@@ -78,6 +81,8 @@ export function Objectives({
   isOpen,
   onToggle,
   onSelectObjective,
+  onChoosePersonalGoal,
+  onDeferPersonalGoal,
   embedded = false,
 }: ObjectivesProps) {
   const currentObjectives = state.objectives.filter(
@@ -160,6 +165,50 @@ export function Objectives({
           );
         })}
       </ul>
+
+      {(() => {
+        const pg = state.personalGoal;
+        const choices = personalGoalChoices(state);
+        return (
+          <div className="pt-2 mt-1.5 border-t border-[#E3D3AC]">
+            <div className="text-xs font-extrabold text-[#2B2118]">
+              مستواك الشخصي {pg?.level ?? 1} — أهداف اختيارية لا نهائية
+            </div>
+            <div className="text-[11px] text-[#6F5C43] pb-1.5">
+              اختر ما يناسب مملكتك، غيّره أو أجّله في أي وقت — اللعب الحر لا يُقفل أبدًا.
+            </div>
+            {pg?.chosen && (
+              <div className="text-xs font-bold text-[#14524A] bg-[#E9F3E4] border border-[#C6DFBC] rounded-xl px-2.5 py-2 mb-1.5">
+                {pg.chosen.labelAr}
+                <div className="text-[11px] text-[#6F5C43] tabular-nums-latin">
+                  {Math.min(personalGoalMetric(state, pg.chosen.category), pg.chosen.target)} / {pg.chosen.target}
+                </div>
+              </div>
+            )}
+            <ul className="space-y-1.5">
+              {choices.map((c) => (
+                <li key={c.category}>
+                  <button
+                    type="button"
+                    onClick={() => onChoosePersonalGoal?.(c.category)}
+                    className="w-full text-right text-xs py-2 px-2.5 rounded-xl border bg-[#FDF8EC] border-[#E8D9B5] text-[#2B2118] hover:border-[#C9962E] hover:bg-[#F7EBD0]"
+                  >
+                    <div className="font-bold leading-snug">{c.labelAr}</div>
+                    <div className="text-[11px] text-[#6F5C43] leading-snug">{c.reasonAr}</div>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              onClick={() => onDeferPersonalGoal?.()}
+              className="mt-1.5 w-full text-xs font-bold py-2 rounded-xl border border-[#E8D9B5] text-[#6F5C43]"
+            >
+              تأجيل الهدف — ألعب بحرية
+            </button>
+          </div>
+        );
+      })()}
 
       {state.chronicle && state.chronicle.length > 0 && (
         <div className="pt-1.5 border-t border-[#E3D3AC]">

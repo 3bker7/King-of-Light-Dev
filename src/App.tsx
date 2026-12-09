@@ -3317,6 +3317,8 @@ export default function App() {
                 isOpen={objectivesOpen}
                 onToggle={handleToggleObjectives}
                 onSelectObjective={handleSelectObjective}
+                onChoosePersonalGoal={(category) => dispatch({ type: 'CHOOSE_PERSONAL_GOAL', category })}
+                onDeferPersonalGoal={() => dispatch({ type: 'DEFER_PERSONAL_GOAL' })}
                 embedded
               />
 

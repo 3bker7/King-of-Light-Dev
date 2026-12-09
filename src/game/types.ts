@@ -596,6 +596,30 @@ export interface ObjectiveState {
   rewardGold: number;
 }
 
+/** Infinite optional personal levels (احمد, 2026-12-09): generated from
+ * the kingdom's real numbers and path, rotating across every system.
+ * Never gates free play; the player chooses, changes, or defers. */
+export type PersonalGoalCategory =
+  | 'food' | 'housing' | 'work' | 'economy' | 'trade' | 'welfare'
+  | 'specialization' | 'satisfaction' | 'population' | 'buildings'
+  | 'reputation' | 'path';
+
+export interface PersonalGoalChoice {
+  category: PersonalGoalCategory;
+  labelAr: string;
+  reasonAr: string;
+  current: number;
+  target: number;
+}
+
+export interface PersonalGoalState {
+  level: number;
+  chosen: PersonalGoalChoice | null;
+  deferred: boolean;
+  history: PersonalGoalCategory[];
+  completed: number;
+}
+
 /** One emergent accomplishment in the kingdom chronicle (السجل):
  * a real milestone that was never a listed objective, recorded by the
  * action that achieved it. `id` is the milestone's stable key (dedup —
@@ -2353,6 +2377,7 @@ export interface GameState {
   tickerMessage: string;
   level: 1 | 2;
   objectives: ObjectiveState[];
+  personalGoal?: PersonalGoalState;
   // Event-driven registration (owner, 2026-12-05 21:05): the chronicle
   // of EMERGENT accomplishments — real milestones that are not listed
   // objectives, written into the record (السجل) by the very action that
@@ -2613,6 +2638,7 @@ export interface PersistedSaveData {
   tickerMessage: string;
   level: 1 | 2;
   objectives: ObjectiveState[];
+  personalGoal?: PersonalGoalState;
   // Event-driven registration: persisted only once a milestone exists.
   chronicle?: ChronicleEntry[];
   villagesJoined?: number;

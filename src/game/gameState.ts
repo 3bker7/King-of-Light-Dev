@@ -148,6 +148,12 @@ import { runMonthlyProcessor } from './monthlyProcessor';
 import { createWorldDemandState, sanitizeWorldDemandState } from './worldDemand';
 import { createWageIndexState, sanitizeWageIndexState } from './wageIndex';
 import { createKingdomPathState, recordKingdomPathDecision, sanitizeKingdomPathState } from './pathMemory';
+import {
+  createPersonalGoalState,
+  personalGoalChoices,
+  personalGoalMetric,
+  sanitizePersonalGoalState,
+} from './personalGoals';
 import { runDailyLaborMatching } from './dailyMatching';
 import {
   creditLevel2Grant,
@@ -793,6 +799,7 @@ export function createFreshGameState(
     worldDemand: createWorldDemandState(),
     wageIndex: createWageIndexState(),
     kingdomPath: createKingdomPathState(),
+    personalGoal: createPersonalGoalState(),
     // The treasury's silver purse starts empty.
     treasurySilver: 0,
     dailyShopGold: 0,
@@ -1001,6 +1008,7 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     worldDemand: sanitizeWorldDemandState(saved.worldDemand),
     wageIndex: sanitizeWageIndexState(saved.wageIndex),
     kingdomPath: sanitizeKingdomPathState(saved.kingdomPath),
+    personalGoal: sanitizePersonalGoalState(saved.personalGoal) ?? createPersonalGoalState(),
   });
 
   // V5 Prompt 11: inheritance state hydrates against the SANITIZED
@@ -1523,6 +1531,7 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     worldDemand: sanitizeWorldDemandState(saved.worldDemand),
     wageIndex: sanitizeWageIndexState(saved.wageIndex),
     kingdomPath: sanitizeKingdomPathState(saved.kingdomPath),
+    personalGoal: sanitizePersonalGoalState(saved.personalGoal) ?? createPersonalGoalState(),
     // The treasury's silver purse: a bounded fraction (0-99);
     // anything else is not a purse.
     treasurySilver:
@@ -2056,6 +2065,27 @@ function withEventRegistration(prev: GameState, next: GameState): GameState {
       );
     if (completedSomething) out = evaluated;
   }
+  // Infinite personal level: completion opens the next level, always.
+  const pg = out.personalGoal;
+  if (pg?.chosen && personalGoalMetric(out, pg.chosen.category) >= pg.chosen.target) {
+    out = {
+      ...out,
+      reputation: Math.min(100, out.reputation + 1),
+      personalGoal: {
+        level: pg.level + 1,
+        chosen: null,
+        deferred: false,
+        history: [...pg.history, pg.chosen.category].slice(-24),
+        completed: pg.completed + 1,
+      },
+      toasts: appendToasts(out.toasts, [
+        createToast(
+          `أنجزت هدفك الشخصي: ${pg.chosen.labelAr} — فتح المستوى الشخصي ${pg.level + 1}، اختر هدفك التالي أو العب بحرية`,
+          'success'
+        ),
+      ]),
+    };
+  }
   return recordEmergentMilestones(out);
 }
 
@@ -2307,6 +2337,8 @@ export type GameAction =
   | { type: 'EXPIRE_TEMP_GRANTS'; now: number }
   | { type: 'REVOKE_PROMO_PRO'; revokedAt: number }
   | { type: 'CLEAR_LEVEL2_COMPLETED_NOTICE' }
+  | { type: 'CHOOSE_PERSONAL_GOAL'; category: string }
+  | { type: 'DEFER_PERSONAL_GOAL' }
   | { type: 'TOGGLE_MUTE' }
   | { type: 'NEW_GAME' };
 
@@ -6418,6 +6450,29 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
 
     case 'CLEAR_LEVEL2_COMPLETED_NOTICE': {
       return { ...state, level2CompletedNotice: false };
+    }
+
+    case 'CHOOSE_PERSONAL_GOAL': {
+      const pg = state.personalGoal ?? createPersonalGoalState();
+      const choice = personalGoalChoices(state).find(
+        (c) => c.category === action.category
+      );
+      if (!choice) return state;
+      return {
+        ...state,
+        personalGoal: { ...pg, chosen: choice, deferred: false },
+        toasts: appendToasts(state.toasts, [
+          createToast(`هدفك الشخصي للمستوى ${pg.level}: ${choice.labelAr} — اختياري، ويمكنك تغييره أو تأجيله في أي وقت`, 'info'),
+        ]),
+      };
+    }
+
+    case 'DEFER_PERSONAL_GOAL': {
+      const pg = state.personalGoal ?? createPersonalGoalState();
+      return {
+        ...state,
+        personalGoal: { ...pg, chosen: null, deferred: true },
+      };
     }
 
     case 'TOGGLE_MUTE': {

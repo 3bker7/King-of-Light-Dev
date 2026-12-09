@@ -89,6 +89,7 @@ import { runMonthlyProcessor } from './monthlyProcessor';
 import { sanitizeWorldDemandState } from './worldDemand';
 import { sanitizeWageIndexState } from './wageIndex';
 import { createKingdomPathState, sanitizeKingdomPathState, pathEffects } from './pathMemory';
+import { createPersonalGoalState, sanitizePersonalGoalState } from './personalGoals';
 import { runDailyLaborMatching } from './dailyMatching';
 import {
   migrateMinimumWageGold,
@@ -247,6 +248,7 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     worldDemand: state.worldDemand,
     wageIndex: state.wageIndex,
     kingdomPath: state.kingdomPath,
+    personalGoal: state.personalGoal,
     treasurySilver: state.treasurySilver,
     dailyShopGold: state.dailyShopGold,
     inflationIndex: state.inflationIndex,
@@ -1319,6 +1321,9 @@ export function simulateOfflineProgress(
         citizens: nextCitizens,
         prices: nextPrices,
         kingdomPath: nextKingdomPath,
+    personalGoal: sanitizePersonalGoalState(saved.personalGoal) ?? createPersonalGoalState(),
+      personalGoal: sanitizePersonalGoalState(saved.personalGoal) ?? createPersonalGoalState(),
+        personalGoal: sanitizePersonalGoalState(saved.personalGoal) ?? createPersonalGoalState(),
         // Chain Step 3 (element 2 M4/M5): the away window's production
         // settles purchase orders by the identical live rules — the
         // same gold slice rides every offline tick, so a private mill
@@ -1732,6 +1737,8 @@ export function simulateOfflineProgress(
       worldDemand: nextWorldDemand,
       wageIndex: nextWageIndex,
       kingdomPath: nextKingdomPath,
+    personalGoal: sanitizePersonalGoalState(saved.personalGoal) ?? createPersonalGoalState(),
+      personalGoal: sanitizePersonalGoalState(saved.personalGoal) ?? createPersonalGoalState(),
       borderOpen: saved.borderOpen !== false,
       citizenWealth: nextCitizenWealth,
       citizens: nextCitizens,
@@ -2088,6 +2095,7 @@ export function simulateOfflineProgress(
     worldDemand: nextWorldDemand,
     wageIndex: nextWageIndex,
     kingdomPath: nextKingdomPath,
+    personalGoal: sanitizePersonalGoalState(saved.personalGoal) ?? createPersonalGoalState(),
     treasurySilver: nextTreasurySilver,
     lastPayroll: nextLastPayroll,
     dailyShopGold: 0,
