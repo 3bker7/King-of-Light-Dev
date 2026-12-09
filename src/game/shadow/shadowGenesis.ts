@@ -188,7 +188,7 @@ export function createShadowRecord(
   const rng = createSeededRng(hashSeedString(`shadow-genesis:${worldSeed}:${index}`));
   const nowMs = SHADOW_TIME_BASE_MS + index * 30 * 3600 * 1000;
   // The player's own genesis template, imported not copied: classic
-  // endowment — grant exactly STARTING_GOLD (1,500), starting citizen
+  // endowment — grant exactly STARTING_GOLD (750), starting citizen
   // band and building kit identical to a fresh player's.
   const state = pinGenesisAttrs(
     createFreshGameState(nowMs),

@@ -212,6 +212,47 @@ action small enough that it never slows delivery.
   - Run both before pushing any market-currency, claim, palace-fee,
     market-stats, or promo-rules change. PRO untouched.
 
+## Incident: close-visual — crossing collisions, dull low tier, rich start (2026-12-09)
+
+- Problems (measured on the parent sandbox, steer-only probe at
+  40 FPS): exact head-on with opposite lane seeds min distance
+  0.006u (both walkers bent to the same world side), perpendicular
+  crossing 0.000u, 4-way 0.029u, opposite lanes contact (<1u)
+  20.92 pair-s — crossing bodies were outside the ahead/lateral
+  window until too late. Low tier (the tier phones start on) ran
+  DPR 1.15 with terrain anisotropy 8. Starting gold 1,500 made the
+  dearest building (300) only 20% of the treasury and the essential
+  first bundle (farm+well+house+sea = 115) under 8%: no early cost
+  was a decision. ChatGPT's centralised quality/collision + 750
+  starting-gold suggestion was verified by these measurements and
+  adopted only where it held.
+- Fix (centralised, no new draw-call families, nobody hidden):
+  `computeVisionSteer` (streetPathing.ts, the single steering seam)
+  gains a predicted-closest-approach term for moving cross/oncoming
+  bodies outside its window plus one shared keep-right convention
+  for oncoming ties; `pixelRatioForTier` (qualityGovernor.ts, the
+  single quality seam) raises low-tier DPR 1.15 -> 1.2 (+8.8%
+  fragments); sand/sand-bump anisotropy 8 -> 16 (terrain only).
+  Starting gold 1,500 -> 750, seeded band 1,200-1,800 -> 600-900;
+  crops/water 10-day buffer untouched, so session one stays easy
+  (bundle 15% of treasury, ~6 bundles funded, dearest building 40%).
+- Measured after: head-on minD 2.33u, perpendicular 1.32u (1.19u at
+  20 FPS in the wider probe), 4-way 1.29u, lanes contact 7.73
+  pair-s, dense crossing contact 94.93 -> ~48 pair-s; perf68 total
+  draw objects unchanged 663 (433 buildings + 230 citizens), tsc 0.
+  citizen-motion2 remains flaky on BOTH trees (parent 10-12/13,
+  here 11-12/13; footprint samples ~0.33% here vs ~0.22-0.27%
+  parent — a recorded trade-off, pair/contact seconds not worse).
+- Preventive action (automated): `tests/close-visual-test.ts`
+  (21 checks: crossing/head-on/lanes clearance + arrival, DPR and
+  anisotropy floors, no-hide scan of applyQualityTier, 750/band/
+  bundle/dearest/food-water/anchor pins). Proven 8/21 on the parent
+  tree, 21/21 here. Run it with collision-quality, gemini-priorities,
+  adaptive-performance and perf68 before pushing any steering,
+  quality-tier, texture or genesis-endowment change. Desktop passes
+  do not close Redmi 13 FPS/quality/collision; owner phone proof
+  (40 FPS baseline, DPR 1.2 fragment cost) remains required.
+
 ## Template for the next problem
 
 1. Name the problem and its proven cause.

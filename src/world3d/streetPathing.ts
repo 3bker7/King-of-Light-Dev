@@ -122,8 +122,15 @@ export interface VisionSteerResult {
  * (heading-aware lane choice). Pure and allocation-free over the
  * caller's body snapshot; the caller proves the bent step lawful
  * (never into a field/building/water) or keeps the straight step.
- * sideSeed (±1, per walker) breaks the exact head-on tie toward
- * the walker's own lane side.
+ * sideSeed (±1, per walker) breaks ties against standing/same-way
+ * bodies toward the walker's own lane side. Oncoming/crossing
+ * bodies instead share ONE keep-right convention (steer basis is
+ * leftward, so right is negative): two opposite lane seeds used to
+ * bend both walkers to the same world side and through each other
+ * (measured min distance 0.006u exact head-on, 0.000u crossing).
+ * A predicted-closest-approach term (unit-speed relative motion,
+ * no allocation) also sees crossing bodies that are still outside
+ * the ahead/lateral window, so they bend before the last metre.
  */
 export function computeVisionSteer(
   x: number,
@@ -147,6 +154,45 @@ export function computeVisionSteer(
     const od = Math.hypot(ox, oz);
     if (od > visionRadius || od < 1e-4) continue;
     const ahead = ox * moveX + oz * moveZ;
+    const lateral0 = ox * -moveZ + oz * moveX;
+    const inWindow =
+      ahead >= 0.4 &&
+      Math.abs(lateral0) <= PERSONAL_SPACE_RADIUS + ahead * 0.22;
+    const headingDot = o.headingX * moveX + o.headingZ * moveZ;
+    // Predicted closest approach at equal unit speed. Only near
+    // bodies can collide soon; far crowd shaping stays with the
+    // existing distance-scaled window below.
+    // Standing/same-way bodies keep the window law below; the
+    // predicted term is only for moving cross/oncoming traffic.
+    if (
+      !inWindow && od <= 9 && headingDot < 0.5 &&
+      (o.headingX !== 0 || o.headingZ !== 0)
+    ) {
+      const rvx = o.headingX - moveX;
+      const rvz = o.headingZ - moveZ;
+      const rv2 = rvx * rvx + rvz * rvz;
+      if (rv2 > 1e-4) {
+        const tca = -(ox * rvx + oz * rvz) / rv2;
+        if (tca > 0 && tca <= 9) {
+          const cx = ox + rvx * tca;
+          const cz = oz + rvz * tca;
+          const miss = Math.hypot(cx, cz);
+          if (miss < 1.2) {
+            const clat = cx * -moveZ + cz * moveX;
+            const away =
+              Math.abs(clat) > 0.12
+                ? -Math.sign(clat)
+                : headingDot < 0.5
+                  ? -1 // keep right: shared convention, seeds cannot agree into a crash
+                  : seed;
+            const urgency =
+              (1 - miss / 1.2) * (1 - tca / 10);
+            closeSteer += away * (0.3 + 1.1 * urgency);
+            sensed++;
+          }
+        }
+      }
+    }
     if (ahead < 0.4) continue;
     const lateral = ox * -moveZ + oz * moveX;
     const latWindow = PERSONAL_SPACE_RADIUS + ahead * 0.22;
@@ -158,14 +204,14 @@ export function computeVisionSteer(
       ahead <= 8
         ? 1 - ahead / 10
         : 0.35 * Math.max(0, 1 - (ahead - 8) / 22);
-    const headingDot = o.headingX * moveX + o.headingZ * moveZ;
     const headingFactor = Math.max(0.5, Math.min(1.35, 1 - 0.45 * headingDot));
     const w = distFall * (0.35 + 0.65 * latFall) * headingFactor;
-    // Away from the body's side; exact head-on breaks to the
-    // walker's own lane side instead of freezing on the line.
+    // Away from the body's side; an exact oncoming tie keeps right
+    // (shared convention above), other ties use the walker's lane.
     let away = Math.max(-1, Math.min(1, -lateral / 0.9));
     if (Math.abs(lateral) < 0.25) {
-      away += seed * 0.8 * ((0.25 - Math.abs(lateral)) / 0.25);
+      const tieSide = headingDot < -0.5 ? -1 : seed;
+      away += tieSide * 0.8 * ((0.25 - Math.abs(lateral)) / 0.25);
     }
     if (ahead <= 8) closeSteer += away * w;
     else farSteer += away * w;

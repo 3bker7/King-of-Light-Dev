@@ -30,7 +30,7 @@ check('low-memory phone starts low', initialTierForDevice({
   coarsePointer: true, hardwareConcurrency: 8, deviceMemoryGb: 2,
 }) === 2);
 check('medium touch resolution 1.5x', pixelRatioForTier(1, 2.75, true) === 1.5);
-check('low tier keeps 1.15x clarity', pixelRatioForTier(2, 2.75, true) === 1.15);
+check('low tier keeps 1.2x clarity', pixelRatioForTier(2, 2.75, true) === 1.2);
 
 {
   const gov = createQualityGovernor({ mode: 'auto', initialTier: 2 });

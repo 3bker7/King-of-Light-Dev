@@ -136,7 +136,7 @@ export function createSandTexture(maxAnisotropy: number): THREE.CanvasTexture {
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(9, 9);
-  tex.anisotropy = Math.min(8, maxAnisotropy);
+  tex.anisotropy = Math.min(16, maxAnisotropy); // terrain: most oblique, largest screen area
   tex.needsUpdate = true;
   return tex;
 }
@@ -176,7 +176,7 @@ export function createSandBumpTexture(maxAnisotropy: number): THREE.CanvasTextur
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(11, 11);
-  tex.anisotropy = Math.min(8, maxAnisotropy);
+  tex.anisotropy = Math.min(16, maxAnisotropy); // terrain: most oblique, largest screen area
   tex.needsUpdate = true;
   return tex;
 }

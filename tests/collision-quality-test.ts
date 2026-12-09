@@ -56,7 +56,7 @@ function check(name: string, ok: boolean, detail = '') {
 // Visual-quality floors: low tiers shed shadows/ornaments, not clarity.
 check('medium touch resolution at least 1.5x', pixelRatioForTier(1, 2.75, true) >= 1.5,
   `got ${pixelRatioForTier(1, 2.75, true)}`);
-check('low touch resolution at least 1.15x', pixelRatioForTier(2, 2.75, true) >= 1.15,
+check('low touch resolution at least 1.2x', pixelRatioForTier(2, 2.75, true) >= 1.2,
   `got ${pixelRatioForTier(2, 2.75, true)}`);
 check('low tier does not shrink viewport', qualityTierSettings(2).viewportScale === 1,
   `got ${qualityTierSettings(2).viewportScale}`);

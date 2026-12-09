@@ -213,7 +213,15 @@ export const MAX_GRAVE_VISITS = 1_000_000;
 // New game starting resources
 // Mega-audit Tier 4 (D1) + owner update 2026-11-30: the founding
 // endowment must let a new king LEARN before it lets him starve.
-// Gold 500 -> 1,500 (owner: enough to move and show his thinking).
+// Gold 500 -> 1,500 (owner: enough to move and show his thinking),
+// then halved to 750 (close-visual balance, 2026-12-09): at 1,500 the
+// dearest building (300) was 20% of the treasury and the essential
+// first bundle (farm 30 + well 20 + house 25 + sea 40 = 115) under
+// 8%, so no early cost was a real decision. At 750 the bundle is
+// 15%, a cemetery 16%, the dearest building 40% — costs bite — while
+// 750 still funds ~6 essential bundles (mistakes included) and the
+// 10-day food/water buffer below is untouched, so session one stays
+// easy. Seeded band recentres to 600-900 (same ±20% luck).
 // Crops 20 -> 100 = exactly 10 days of food for 10 citizens at
 // FOOD_PER_PERSON_PER_DAY 1 — consumption pressure returns ~day 10,
 // it is not abolished. Water 10 -> 50 = 10 days at the founding
@@ -223,7 +231,7 @@ export const MAX_GRAVE_VISITS = 1_000_000;
 // the decline into shortage is a multi-day slope, not a step).
 // All three are ENDOWMENTS recorded in the opening ledger
 // (createOpeningEndowmentLedger), never recurring gifts.
-export const STARTING_GOLD = 1500;
+export const STARTING_GOLD = 750;
 export const STARTING_CROPS = 100;
 export const STARTING_WATER = 50;
 export const STARTING_POPULATION = 10;

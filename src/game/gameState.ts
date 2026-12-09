@@ -625,9 +625,9 @@ export function rollGenesisEndowment(seed: number): GenesisEndowment {
   const band = (min: number, max: number): number =>
     min + Math.floor(next() * (max - min + 1));
   return {
-    // Tier 4: bands re-centred on the raised endowment (owner:
-    // starting gold 1,500) — variance kept, centre moved.
-    treasuryGold: band(1200, 1800),
+    // Close-visual balance: bands re-centred on the halved
+    // endowment (starting gold 750) — ±20% variance kept.
+    treasuryGold: band(600, 900),
     palaceGold: band(800, 1400),
     bankGold: band(4000, 6000),
     // Tier 4 (D1): seeded kingdoms get 9–12 days of food and 8–13
@@ -1917,7 +1917,7 @@ function evaluateObjectivesAndProgression(state: GameState): GameState {
 // objectives are written to the chronicle (السجل) by the same pass,
 // derived only from the real state the action produced — each exactly
 // once per kingdom (dedup by milestone id). Every milestone is false
-// at genesis (classic gold 1500 / seeded band ≤1800 < 2000, founding
+// at genesis (classic gold 750 / seeded band ≤900 < 2000, founding
 // population ≤10 < 50, 9 owned cubes < 25, no shop/mosque/school/well
 // or private business standing), so a fresh kingdom records nothing.
 // ---------------------------------------------------------------------------
