@@ -20,6 +20,7 @@ import {
   createWoodPlanksTexture,
 } from './textures';
 import { hash2D } from './worldMath';
+import { mergeStaticMeshes } from './mergeStatic';
 export {
   type AnchorPoint,
   type AnchorWorldContext,
@@ -5298,15 +5299,38 @@ export function createBuildingVisual(
     root.add(progressArcMesh);
   }
 
-  // Owner defect 2026-12-09 20:44/20:50 + live sim 21:02: building
-  // bodies vanished in the real GPU render (foundation decals, cloth,
-  // instanced crops and glow stayed visible) while headless bounds
-  // tests passed. The merged/frozen body meshes are the only layer
-  // that disappeared, so building bodies are NEVER merged or
-  // matrix-frozen again: every part renders as its own mesh with a
-  // live matrix, and frustum culling is off so a stale bounding
-  // sphere can never erase a building. Draw calls rise; a visible
-  // kingdom outranks the merge saving (quality floor law).
+  // Owner defect 2026-12-09 20:44/20:50 + live sim 21:02: merged/
+  // FROZEN building bodies vanished on the real GPU; unmerging
+  // everything restored them but FPS fell to 3-4 in simulation
+  // (measured perf68: total draws 551 -> 841, shadow casters
+  // 499 -> 789; no per-frame rebuild — buildingsMap keyed, sync
+  // ~1/s). Safe middle path, measured same-material-only merge
+  // (present since 2026-12-07 while buildings were visible;
+  // total draws 558, casters 506): merge ONLY same-material parts,
+  // NEVER vertex-colour deep merge (new 2026-12-09, suspect),
+  // NEVER freeze matrices, merged mesh keeps a live matrix and
+  // frustumCulled=false, and mergeStaticMeshes validates finite
+  // geometry/sane sphere before removing any original part.
+  // Animated/toggled subtrees stay untouched.
+  const mergeExclude = new Set<THREE.Object3D>();
+  if (shelfGroup) mergeExclude.add(shelfGroup);
+  for (const w of clothWaves) mergeExclude.add(w.mesh);
+  for (const a of animals) mergeExclude.add(a.mesh);
+  if (lightRayFx) mergeExclude.add(lightRayFx.beamsGroup);
+  if (farmCropsMesh) mergeExclude.add(farmCropsMesh);
+  const beaconMesh = bodyGroup.getObjectByName('signalLight');
+  if (beaconMesh) mergeExclude.add(beaconMesh);
+  mergeStaticMeshes(bodyGroup, { exclude: mergeExclude, liveMatrix: true });
+  if (shelfGroup) {
+    mergeStaticMeshes(shelfGroup, { directChildrenOnly: true, liveMatrix: true });
+    for (const tier of shelfGroup.children) {
+      if (!tier.name.startsWith('shelfTier')) continue;
+      const wasVisible = tier.visible;
+      tier.visible = true;
+      mergeStaticMeshes(tier, { liveMatrix: true });
+      tier.visible = wasVisible;
+    }
+  }
   bodyGroup.traverse((child) => {
     if ((child as THREE.Mesh).isMesh) child.frustumCulled = false;
   });

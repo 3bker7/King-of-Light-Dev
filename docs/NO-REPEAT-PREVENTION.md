@@ -630,3 +630,18 @@ glow remained visible and headless bounds tests passed. Rule:
 matrices; every body mesh keeps a live matrix and
 `frustumCulled = false`. Guarded by
 `tests/night-building-visibility-test.ts`.
+
+## Safe building merge after FPS 3-4 (2026-12-09)
+
+Unmerging all building bodies restored visibility but simulation
+FPS fell to 3-4. Measured perf68 before/after unmerge: total
+draws 551 -> 841, shadow casters 499 -> 789, matrixWorld avg
+0.202 -> 0.305ms; no per-frame rebuild (buildingsMap keyed by
+cube/slot/theme/package, syncState ~1/s). Rule now: building
+bodies merge ONLY same-material parts with a live matrix,
+frustumCulled=false, and finite-geometry/sane-sphere validation
+before any original part is removed (invalid group stays
+unmerged). Vertex-colour deep merge and matrix freezing stay
+banned in building bodies. Measured after: total draws 558,
+casters 506 (perf68). Guarded by
+tests/night-building-visibility-test.ts + tests/perf68-test.ts.

@@ -17,6 +17,14 @@ export interface MergeStaticOptions {
   exclude?: ReadonlySet<THREE.Object3D>;
   /** Only merge meshes that are direct children of root. */
   directChildrenOnly?: boolean;
+  /**
+   * Building-body safety mode (owner disappearance 2026-12-09 +
+   * FPS 3-4 after unmerging): merged mesh keeps a LIVE matrix and
+   * frustumCulled=false, and the merge is validated (finite
+   * positions, sane bounding sphere) BEFORE any original part is
+   * removed — an invalid group stays unmerged, never invisible.
+   */
+  liveMatrix?: boolean;
 }
 
 function isExcluded(
@@ -140,6 +148,26 @@ export function mergeStaticMeshes(
     mergedGeo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     mergedGeo.setIndex(new THREE.BufferAttribute(indexArr, 1));
     mergedGeo.computeBoundingSphere();
+    if (options.liveMatrix) {
+      // Validate before replacing anything: finite vertices and a
+      // sane sphere, else keep the original parts untouched.
+      let finite = true;
+      for (let i = 0; i < position.length; i++) {
+        if (!Number.isFinite(position[i])) { finite = false; break; }
+      }
+      const sphere = mergedGeo.boundingSphere;
+      if (
+        !finite || !sphere ||
+        !Number.isFinite(sphere.radius) ||
+        sphere.radius <= 0 || sphere.radius > 20 ||
+        !Number.isFinite(sphere.center.x) ||
+        !Number.isFinite(sphere.center.y) ||
+        !Number.isFinite(sphere.center.z)
+      ) {
+        mergedGeo.dispose();
+        continue;
+      }
+    }
 
     const first = meshes[0];
     const merged = new THREE.Mesh(mergedGeo, first.material);
@@ -151,8 +179,13 @@ export function mergeStaticMeshes(
     if (first.userData.agentId !== undefined) {
       merged.userData.agentId = first.userData.agentId;
     }
-    merged.matrixAutoUpdate = false;
-    merged.updateMatrix();
+    if (options.liveMatrix) {
+      merged.matrixAutoUpdate = true;
+      merged.frustumCulled = false;
+    } else {
+      merged.matrixAutoUpdate = false;
+      merged.updateMatrix();
+    }
     root.add(merged);
     for (const mesh of meshes) {
       mesh.parent?.remove(mesh);
