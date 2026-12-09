@@ -3204,7 +3204,11 @@ export default function App() {
     !entered ||
     awayReport !== null ||
     bourseModalOpen ||
-    settingsModalOpen ||
+    // Settings is NOT heavy: its «الأداء» section is where the
+    // player reads FPS and changes quality, so the world must
+    // keep presenting live beside it — suspending here left the
+    // FPS readout stuck on «جارٍ القياس» for as long as Settings
+    // stayed open (owner, 2026-12-09).
     notificationsOpen ||
     showLevel2Modal ||
     showLevel3Modal ||

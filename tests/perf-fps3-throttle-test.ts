@@ -48,5 +48,23 @@ r.setRuntimeState(false, false);
 s = r.stats();
 check('flags clear', s.renderSuspended === false && s.isSoftwareGl === false);
 
+// Stuck «جارٍ القياس» (owner sim after cap fix): a >1000ms frame
+// was rejected by record(), so frames stayed 0 and the chip showed
+// measuring forever; and Settings (home of the FPS readout) was a
+// heavy overlay, suspending presentation while it was read.
+const heavy = new FramePacingRecorder();
+let ht = 10000;
+for (let i = 0; i < 10; i++) { ht += 1500; heavy.record(1500, 5, 5, 558, ht); }
+const hs = heavy.stats(ht);
+check('long frame recorded, not rejected', hs.frames > 0, `frames=${hs.frames}`);
+check('long frame fps honest (~1)', hs.presentedFps === 1, `fps=${hs.presentedFps}`);
+check('long frame worst exact', hs.worstMs === 1500, `worst=${hs.worstMs}`);
+const gap = new FramePacingRecorder();
+gap.record(60000, 5, 5, 558, 70000);
+check('suspension gap still rejected', gap.stats(70000).frames === 0);
+const app = readFileSync('src/App.tsx', 'utf8');
+const heavyBlock = app.slice(app.indexOf('const heavyOverlayOpen'), app.indexOf('return (', app.indexOf('const heavyOverlayOpen')));
+check('settings does not suspend presentation', !heavyBlock.includes('settingsModalOpen ||'));
+
 console.log(`\nperf-fps3-throttle: ${pass}/${pass + fail}`);
 if (fail) process.exit(1);

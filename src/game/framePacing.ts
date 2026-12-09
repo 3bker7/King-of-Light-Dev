@@ -47,6 +47,12 @@ export type BottleneckKind = 'gpu' | 'cpu' | 'mixed' | 'unknown';
 
 /** Minimum presented-frame samples before any quality decision. */
 export const FRAME_PACING_MIN_SAMPLES = 120;
+/** Longest frame delta accepted as evidence. A genuinely heavy
+ *  frame (software rasterization can exceed 1s) MUST be recorded:
+ *  rejecting >1000ms left frames=0 and the FPS chip stuck on
+ *  «جارٍ القياس» forever (owner sim, 2026-12-09). Deltas beyond
+ *  this are suspension gaps (hidden tab), not presented frames. */
+export const FRAME_PACING_MAX_FRAME_MS = 10000;
 
 export interface FramePacingStats {
   frames: number;
@@ -302,7 +308,8 @@ export class FramePacingRecorder {
     drawCalls = 0, atMs?: number
   ): void {
     if (Number.isFinite(drawCalls) && drawCalls > 0) this.drawCalls = Math.round(drawCalls);
-    if (!Number.isFinite(frameMs) || frameMs <= 0 || frameMs > 1000) return;
+    if (!Number.isFinite(frameMs) || frameMs <= 0 ||
+        frameMs > FRAME_PACING_MAX_FRAME_MS) return;
     const stamp = typeof atMs === 'number' && Number.isFinite(atMs)
       ? atMs
       : (this.syntheticClockMs += frameMs);

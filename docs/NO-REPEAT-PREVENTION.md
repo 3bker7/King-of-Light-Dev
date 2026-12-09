@@ -664,3 +664,17 @@ heartbeat as game FPS; it shows measuring while throttled/empty;
 frame-pacing stats and the perf overlay always publish
 renderSuspended + isSoftwareGl so a throttled/software rate is
 never mistaken for CPU. Guard: tests/perf-fps3-throttle-test.ts.
+
+## FPS chip stuck on measuring (2026-12-09)
+After the FPS-cap fix the indicator stayed «جارٍ القياس» for a
+full minute. Decisive probe on FramePacingRecorder: 333ms frames
+display 3; 1500ms frames displayed measuring (record() rejected
+frameMs > 1000, so frames stayed 0); suspended display is
+measuring regardless of samples; reset churn does NOT cause it
+(frames=10, fps=60 — only the 120-sample gate resets). Two rules:
+(1) record() accepts presented frames up to
+FRAME_PACING_MAX_FRAME_MS=10000 (real value stored; only
+suspension gaps beyond that are rejected); (2) Settings is not a
+heavy overlay — its performance section must measure live, so it
+never suspends presentation. Guard:
+tests/perf-fps3-throttle-test.ts.
