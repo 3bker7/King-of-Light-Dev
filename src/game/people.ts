@@ -466,9 +466,22 @@ export function processDayRolloverPeople(
   let nextPopulation = population;
   let popEvent: 'grow' | 'shrink' | 'none' = 'none';
 
+  // Newcomers are attracted by work as well as housing: growth
+  // requires a real vacant job seat (crown + private themes).
+  // Without this valve population tripled into 6 seats and
+  // unemployment/poverty were structural (certification 2026-12-09).
+  const jobSeats = cubes.reduce((sum, cube) => {
+    if (cube.owner !== 'player') return sum;
+    return sum + [cube.themeId, cube.secondThemeId].reduce(
+      (a, t) => a + (t ? (THEMES[t]?.workers ?? 0) : 0), 0);
+  }, 0);
+  const employedAdults = (citizens ?? []).filter(
+    (c) => c.jobCubeId !== null || typeof c.employerId === 'number'
+  ).length;
   if (
     preGrowthEval.satisfaction >= GROWTH_SATISFACTION_MIN &&
-    capacity > population
+    capacity > population &&
+    employedAdults < jobSeats
   ) {
     nextPopulation = population + POPULATION_CHANGE_STEP;
     popEvent = 'grow';

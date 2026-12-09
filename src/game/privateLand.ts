@@ -623,7 +623,7 @@ export function runMonthlyLandRequests(input: {
         PRIVATE_LAND_PRICE_MULTIPLIER * getCubePurchasePrice(input.cubes, targetCube)
       );
       // Self-contribution: 50% of (land price + derived build cost).
-      if (c.wealth < selfContributionThreshold(price, theme, input.prices) * Math.max(0.7, Math.min(1.6, input.founderThresholdMultiplier ?? 1))) {
+      if (c.wealth + (c.wageSilver ?? 0) / 100 < selfContributionThreshold(price, theme, input.prices) * Math.max(0.7, Math.min(1.6, input.founderThresholdMultiplier ?? 1))) {
         continue;
       }
 
@@ -782,7 +782,7 @@ export function resolveLandRequest(input: {
 
   const isValid =
     Boolean(citizen) &&
-    citizen!.wealth >= req.price &&
+    citizen!.wealth + (citizen!.wageSilver ?? 0) / 100 >= req.price &&
     !alreadyOwnsPlot &&
     Boolean(cube) &&
     (cube.owner === 'player' || isPurchasableNeutralCube(input.cubes, cube)) &&

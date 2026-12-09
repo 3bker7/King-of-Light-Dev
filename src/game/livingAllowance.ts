@@ -179,8 +179,15 @@ export function runLivingAllowance(input: {
    * income at the wage actually paid (D5/C6). */
   wagePressure?: Partial<Record<ThemeId, number>>;
   privateAds?: readonly PrivateAd[];
+  /** Live silver prices: basket measured at the real food channel
+   * cost (30 units/person at 1.5x crops when no shelf exists),
+   * not the stale 2-gold index rod. Absent = legacy rod. */
+  prices?: Partial<Record<string, number>>;
 }): LivingAllowanceResult {
-  const unitCost = computeFoodUnitCost(input.inflationIndex);
+  const cropsSilver = input.prices?.crops;
+  const unitCost = typeof cropsSilver === 'number' && cropsSilver > 0
+    ? Math.ceil((30 * 1.5 * cropsSilver) / 100)
+    : computeFoodUnitCost(input.inflationIndex);
   const capGold = Math.floor(
     (Math.max(0, input.lastMonthRevenueGold) * LIVING_ALLOWANCE_CAP_PCT) / 100
   );

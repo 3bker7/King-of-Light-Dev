@@ -1498,10 +1498,15 @@ export function runMonthlyProcessor(
   let allowanceRes: LivingAllowanceResult | null = null;
   if (input.lastSpentMonth < nextTotalMonths) {
     const prevStats = input.lastMonthStats;
+    // Cap base = ALL recorded operating revenue incl. exports and
+    // withheld tax; excluding exports starved the allowance while
+    // the treasury grew on exported food (certification 2026-12-09).
     const capBase =
       (prevStats?.foodRevenue ?? 0) +
       (prevStats?.leisureRevenue ?? 0) +
-      (prevStats?.businessTax ?? 0);
+      (prevStats?.businessTax ?? 0) +
+      (prevStats?.exportRevenue ?? 0) +
+      (prevStats?.taxWithheld ?? 0);
     allowanceRes = runLivingAllowance({
       citizens,
       cubes,
@@ -1513,6 +1518,7 @@ export function runMonthlyProcessor(
       lastMonthRevenueGold: capBase,
       wagePressure: wagePressureFactors,
       privateAds,
+      prices: input.prices,
     });
     gold = allowanceRes.gold;
     citizens = allowanceRes.citizens;

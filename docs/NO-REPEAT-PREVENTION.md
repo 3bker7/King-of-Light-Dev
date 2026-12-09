@@ -274,3 +274,19 @@ action small enough that it never slows delivery.
 - Preventive gate: `bun tests/determinism-resume-test.ts` — 6 months,
   rerun + mid-save resume byte-identical every month. Run before any
   save/hydrate/objective/class/ledger change. PRO untouched.
+
+## Poverty/unemployment valve (2026-12-09)
+- Cause: satisfaction/growth ignored jobs, so population grew
+  7->35 into 6 job seats; local food exported while citizens bought
+  palace imports; living-allowance basket (2 gold) and cap base
+  (excluding exports) understated real cost/revenue; founder gate
+  ignored the silver purse the build itself counts.
+- Fixes: newcomer growth requires a vacant job seat; allowance
+  basket measured at real food-channel cost and cap base includes
+  export revenue + withheld tax; founder gates count
+  wealth + wageSilver/100.
+- Measured seed 11, 36 months: pop 35->9, adult employment
+  19.35%->66.7%, adult poor 96.77%->11.1%.
+- Preventive gate: `bun tests/poverty-valve-test.ts` (12 months).
+  Full certification still required before claiming certified.
+  PRO untouched; Redmi 13 not claimed.
