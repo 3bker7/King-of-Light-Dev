@@ -144,7 +144,7 @@ export class WildernessProps {
         const x = center.x + jx;
         const z = center.z + jz;
 
-        if (roll < 0.24 && this.rockPlacements.length < 44) {
+        if (roll < 0.30 && this.rockPlacements.length < 58) {
           this.rockPlacements.push({
             x,
             z,
@@ -153,7 +153,7 @@ export class WildernessProps {
             cellId,
             tint: rockColors[Math.floor(hash2D(row, col) * rockColors.length)],
           });
-        } else if (roll >= 0.24 && roll < 0.44 && this.bushPlacements.length < 38) {
+        } else if (roll >= 0.30 && roll < 0.56 && this.bushPlacements.length < 52) {
           this.bushPlacements.push({
             x,
             z,
@@ -176,8 +176,8 @@ export class WildernessProps {
     }
 
     // Outer wilderness ring beyond playable 12x12 (fading naturally into fog)
-    for (let i = 0; i < 28; i++) {
-      const angle = (i / 28) * Math.PI * 2 + hash2D(i, 41) * 0.22;
+    for (let i = 0; i < 84; i++) {
+      const angle = (i / 84) * Math.PI * 2 + hash2D(i, 41) * 0.22;
       const radius = PLAYABLE_HALF + 14 + hash2D(i * 3, 71) * 46;
       const x = Math.cos(angle) * radius;
       const z = Math.sin(angle) * radius;

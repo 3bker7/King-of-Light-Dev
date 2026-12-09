@@ -945,21 +945,21 @@ export function createPriceTagTexture(
   price: number,
   affordable: boolean
 ): THREE.CanvasTexture {
-  const [canvas, ctx] = createCanvas(192, 80);
-  ctx.clearRect(0, 0, 192, 80);
+  const [canvas, ctx] = createCanvas(256, 80);
+  ctx.clearRect(0, 0, 256, 80);
 
   // Parchment pill badge with gold border
   ctx.fillStyle = affordable ? 'rgba(251, 243, 223, 0.94)' : 'rgba(232, 220, 200, 0.86)';
   ctx.strokeStyle = affordable ? '#C9962E' : '#A67C52';
   ctx.lineWidth = 5;
   ctx.beginPath();
-  ctx.roundRect(10, 12, 172, 56, 26);
+  ctx.roundRect(8, 10, 240, 60, 26);
   ctx.fill();
   ctx.stroke();
 
   // Drawn gold coin on the left
   ctx.beginPath();
-  ctx.arc(46, 40, 17, 0, Math.PI * 2);
+  ctx.arc(42, 40, 16, 0, Math.PI * 2);
   ctx.fillStyle = affordable ? '#E6B64B' : '#B89C68';
   ctx.fill();
   ctx.lineWidth = 3;
@@ -967,17 +967,26 @@ export function createPriceTagTexture(
   ctx.stroke();
 
   ctx.beginPath();
-  ctx.arc(46, 40, 10, 0, Math.PI * 2);
+  ctx.arc(42, 40, 9, 0, Math.PI * 2);
   ctx.strokeStyle = 'rgba(255, 248, 210, 0.75)';
   ctx.lineWidth = 2;
   ctx.stroke();
 
   // Crisp Latin price number
   ctx.fillStyle = affordable ? '#2B2118' : '#7A4338';
-  ctx.font = '800 32px Cairo, sans-serif';
+  ctx.font = '800 27px Cairo, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(String(price), 118, 42);
+  // Explicitly LAND cost; building cost is shown separately before build.
+  ctx.fillText(`أرض ${price}`, 146, 42);
+  if (!affordable) {
+    ctx.strokeStyle = '#B03A2E';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(70, 62);
+    ctx.lineTo(232, 18);
+    ctx.stroke();
+  }
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;

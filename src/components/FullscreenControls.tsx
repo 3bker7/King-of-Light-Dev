@@ -106,7 +106,7 @@ export function FullscreenRetryChip() {
     <div
       data-no-fullscreen="true"
       onClick={(e) => e.stopPropagation()}
-      className="fixed right-2 bottom-[64px] z-20 flex w-[min(272px,calc(100vw-136px))] flex-wrap items-center gap-2 rounded-2xl border border-[#C9962E] bg-[#0E3A34]/95 px-3 py-2 shadow-lg"
+      className="fixed right-[max(0.5rem,env(safe-area-inset-right))] bottom-[calc(64px+env(safe-area-inset-bottom))] z-20 box-border flex w-[min(272px,calc(100dvw-136px-env(safe-area-inset-left)-env(safe-area-inset-right)))] max-w-[calc(100dvw-1rem)] flex-wrap items-center gap-2 rounded-2xl border border-[#C9962E] bg-[#0E3A34]/95 px-3 py-2 shadow-lg"
     >
       <span className="min-w-[104px] flex-1 text-[11px] font-extrabold leading-snug text-[#FBF3DF]">
         شريط المتصفح ما زال ظاهراً

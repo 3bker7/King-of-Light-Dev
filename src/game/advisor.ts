@@ -135,6 +135,24 @@ export function foodSourceState(
   return { exists, working, idleCubeId };
 }
 
+export function filterStaleAdvisorLines(
+  lines: readonly BriefLine[],
+  cubes: Cube[],
+  population: number,
+  citizens: Citizen[]
+): BriefLine[] {
+  const food = foodSourceState(cubes, population, citizens);
+  const hasWell = cubes.some(
+    (c) => c.owner === 'player' && (c.themeId === 'well' || c.secondThemeId === 'well')
+  );
+  return lines.filter((line) => {
+    if (food.working && /لا مصدر طعام|مصدر الطعام موجود لكنه بلا عمال/.test(line.textAr)) return false;
+    if (food.exists && /لا مصدر طعام بعد/.test(line.textAr)) return false;
+    if (hasWell && /الماء يكفي|ابنِ بئراً|لا مصدر مياه/.test(line.textAr)) return false;
+    return true;
+  });
+}
+
 /** Days the REAL food stock (FOOD_RESOURCES only) feeds the people. */
 export function advisorFoodDaysLeft(
   warehouse: Warehouse,

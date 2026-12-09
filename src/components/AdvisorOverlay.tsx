@@ -23,6 +23,7 @@ import {
   countUnreadDailyBriefings,
   countUnreadFaxes,
   deriveDailyBriefingFromRecords,
+  filterStaleAdvisorLines,
 } from '../game/advisor';
 import { CHAIN_INTRO_CARDS, type AdvisorIntroCard } from '../game/chains';
 import { GRID_SIZE } from '../game/constants';
@@ -1015,7 +1016,7 @@ export function AdvisorOverlay({
                   <div className="p-3 rounded-lg bg-[#F7EED8] border border-[#E7D8B4] text-[#4F3F2B] font-bold leading-relaxed">
                     يُعدّ المستشار الملكي موجز المملكة تلقائياً في مطلع كل شهر (كل 30 يوماً) لتحليل الخزنة والرواتب والغلاء والإسكان وبنك الشعب.
                   </div>
-                ) : state.advisorBriefing.lines.length === 0 ? (
+                ) : filterStaleAdvisorLines(state.advisorBriefing.lines, state.cubes, state.population, state.citizens).length === 0 ? (
                   <div className="p-3 rounded-lg bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] font-extrabold flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
                     <span>الأوضاع مستقرة حالياً — لا توجد تنبيهات عاجلة في المملكة.</span>
@@ -1023,7 +1024,7 @@ export function AdvisorOverlay({
                 ) : (
                   <div className="space-y-2">
                     <BriefingLineList
-                      lines={state.advisorBriefing.lines}
+                      lines={filterStaleAdvisorLines(state.advisorBriefing.lines, state.cubes, state.population, state.citizens)}
                       state={state}
                       hasClinic={hasClinic}
                       onExecuteAction={onExecuteAction}

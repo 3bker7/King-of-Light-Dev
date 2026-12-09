@@ -324,7 +324,7 @@ export function TopBar({
 
   return (
     <>
-    <header className="h-[calc(3rem+env(safe-area-inset-top))] [@media(max-width:1023px)_and_(orientation:landscape)]:h-11 max-sm:portrait:h-auto w-full bg-[#14524A] text-white border-b border-[#0D3C36] px-[max(0.5rem,env(safe-area-inset-left),env(safe-area-inset-right))] sm:px-[max(0.875rem,env(safe-area-inset-left),env(safe-area-inset-right))] pt-[env(safe-area-inset-top)] max-sm:portrait:pt-[max(0.25rem,env(safe-area-inset-top))] max-sm:portrait:pb-[3px] flex items-center gap-0.5 sm:gap-2 max-sm:portrait:gap-1 shrink-0 shadow-sm">
+    <header className="min-w-0 max-w-full overflow-x-clip h-[calc(3rem+env(safe-area-inset-top))] [@media(max-width:1023px)_and_(orientation:landscape)]:h-11 max-sm:portrait:h-auto w-full bg-[#14524A] text-white border-b border-[#0D3C36] px-[max(0.5rem,env(safe-area-inset-left),env(safe-area-inset-right))] sm:px-[max(0.875rem,env(safe-area-inset-left),env(safe-area-inset-right))] pt-[env(safe-area-inset-top)] max-sm:portrait:pt-[max(0.25rem,env(safe-area-inset-top))] max-sm:portrait:pb-[3px] flex items-center gap-0.5 sm:gap-2 max-sm:portrait:gap-1 shrink-0 shadow-sm">
       {/* Vitals group (RTL right): brand + the four vitals. Portrait
           phones: header row 1 (with badge + gear); actions below form
           row 2 — defect 2 native portrait composition, see header
@@ -336,7 +336,7 @@ export function TopBar({
           <div className="w-7 h-7 rounded-lg bg-[#C9962E]/20 border border-[#C9962E]/50 flex items-center justify-center text-[#F2CA6B]">
             <Sun className="w-4 h-4" />
           </div>
-          <h1 className="hidden xl:block text-sm font-extrabold tracking-tight text-[#FBF3DF] whitespace-nowrap">
+          <h1 className="hidden 2xl:block text-sm font-extrabold tracking-tight text-[#FBF3DF] whitespace-nowrap">
             {STRINGS.appName}
           </h1>
         </div>
@@ -427,7 +427,7 @@ export function TopBar({
             no stars, nothing invented. When the system is built it
             fills this exact slot without re-laying-out the header. */}
         <div
-          className="hidden xl:flex items-center gap-0.5 sm:gap-1 px-0.5 min-[400px]:px-1 sm:px-2 py-0.5 rounded-lg border border-dashed border-[#2C7268]/90 text-[#A7D8CE] shrink-0"
+          className="hidden 2xl:flex items-center gap-0.5 sm:gap-1 px-0.5 min-[400px]:px-1 sm:px-2 py-0.5 rounded-lg border border-dashed border-[#2C7268]/90 text-[#A7D8CE] shrink-0"
           title="تقييم المملكة — نظام قيد الإعداد، لا توجد قيمة بعد"
         >
           <Medal className="w-3.5 h-3.5" />
@@ -850,7 +850,7 @@ export function TopBar({
         >
           <Sparkles className="w-3.5 h-3.5 text-[#F2CA6B]" />
           <span className="lg:hidden">المستشار الملكي</span>
-          <span className="hidden xl:inline">المستشار</span>
+          <span className="hidden 2xl:inline">المستشار</span>
           {advisorBadge > 0 && (
             <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-[10px] font-black tabular-nums-latin leading-tight">
               {advisorBadge}
@@ -879,7 +879,7 @@ export function TopBar({
           >
             <Bell className="w-3.5 h-3.5 text-[#F2CA6B]" />
             <span className="lg:hidden">إشعارات</span>
-          <span className="hidden xl:inline">إشعارات</span>
+          <span className="hidden 2xl:inline">إشعارات</span>
             {notificationsUnread > 0 && (
               <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-[10px] font-black tabular-nums-latin leading-tight">
                 {notificationsUnread}
@@ -897,7 +897,7 @@ export function TopBar({
             className="hidden lg:flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#C9962E] hover:bg-[#D6A43E] text-[#2B2118] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0"
           >
             <Store className="w-3.5 h-3.5" />
-            <span className="hidden xl:inline">{STRINGS.bourseButton}</span>
+            <span className="hidden 2xl:inline">{STRINGS.bourseButton}</span>
           </button>
         )}
       </div>
@@ -909,7 +909,7 @@ export function TopBar({
           guest ever sees it, because there is no path to it. */}
       {isDeveloper && (
         <span
-          className="hidden sm:flex items-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-0.5 rounded-lg border border-[#C9962E] bg-[#C9962E]/20 text-[#F2CA6B] text-[10px] font-extrabold whitespace-nowrap shrink-0"
+          className="hidden xl:flex items-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-0.5 rounded-lg border border-[#C9962E] bg-[#C9962E]/20 text-[#F2CA6B] text-[10px] font-extrabold whitespace-nowrap shrink-0"
           title="وضع المطوّر مفعّل — كل البوابات مفتوحة وسرعات PRO متاحة"
         >
           <span className="w-1.5 h-1.5 rounded-full bg-[#F2CA6B]" aria-hidden="true" />
@@ -930,7 +930,7 @@ export function TopBar({
           the settings gear off-screen at 360px), so phones/tablets get
           the floating entry below instead. Same handlers, same gates. */}
       {isDevIdentity && (
-        <span className="hidden lg:flex items-center gap-1 shrink-0">
+        <span className="hidden xl:flex items-center gap-1 shrink-0">
           <button
             type="button"
             data-no-fullscreen="true"
@@ -982,7 +982,7 @@ export function TopBar({
         exactly like the inline group; normal players never see it. */}
     {isDevIdentity && (
       <div
-        className="lg:hidden fixed left-2 bottom-[92px] z-30"
+        className="xl:hidden fixed left-[max(0.5rem,env(safe-area-inset-left))] bottom-[calc(92px+env(safe-area-inset-bottom))] z-30"
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget)) {
             setDevMenuOpen(false);

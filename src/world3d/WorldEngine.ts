@@ -118,6 +118,7 @@ export interface WorldSyncPayload {
   cubes: Cube[];
   level: 1 | 2;
   population: number;
+  gold?: number;
   satisfaction: number;
   selectedCubeId: number | null;
   bulkSelectedCubeIds?: number[];
@@ -564,7 +565,8 @@ export class WorldEngine {
   private readonly foamMaterial: THREE.MeshBasicMaterial;
   private readonly purchasableShimmerGeo: THREE.PlaneGeometry;
   private readonly purchasableShimmerMat: THREE.MeshBasicMaterial;
-  private readonly priceTagCache = new Map<number, THREE.CanvasTexture>();
+  private readonly priceTagCache = new Map<string, THREE.CanvasTexture>();
+  private lastLandAffordabilitySignature = '';
   private purchasableSprites: PurchasableTagItem[] = [];
   private privatePennants: PurchasableTagItem[] = [];
   private bankPennants: PurchasableTagItem[] = [];
@@ -1406,9 +1408,18 @@ export class WorldEngine {
     }
 
     // Element 3.2 & 6.2: Rebuild purchasable markers & refit sun shadow camera on owned territory change
-    if (ownedChanged || villageChanged) {
-      this.rebuildPurchasableMarkers(payload.cubes);
+    const landAffordabilitySignature = payload.cubes
+      .filter((c) => isPurchasableNeutralCube(payload.cubes, c))
+      .map((c) => `${c.id}:${(payload.gold ?? Infinity) >= getCubePurchasePrice(payload.cubes, c) ? 1 : 0}`)
+      .join(',');
+    if (
+      ownedChanged ||
+      villageChanged ||
+      landAffordabilitySignature !== this.lastLandAffordabilitySignature
+    ) {
+      this.rebuildPurchasableMarkers(payload.cubes, payload.gold);
       this.lastVillageSignature = villageSignature;
+      this.lastLandAffordabilitySignature = landAffordabilitySignature;
     }
     if (ownedChanged) {
       this.refitSunShadowCamera(payload.cubes);
@@ -2103,15 +2114,19 @@ export class WorldEngine {
     }
   }
 
-  private getOrCreatePriceTagTexture(price: number): THREE.CanvasTexture {
-    const cached = this.priceTagCache.get(price);
+  private getOrCreatePriceTagTexture(
+    price: number,
+    affordable: boolean
+  ): THREE.CanvasTexture {
+    const key = `${price}:${affordable ? 1 : 0}`;
+    const cached = this.priceTagCache.get(key);
     if (cached) return cached;
-    const created = createPriceTagTexture(price, true);
-    this.priceTagCache.set(price, created);
+    const created = createPriceTagTexture(price, affordable);
+    this.priceTagCache.set(key, created);
     return created;
   }
 
-  private rebuildPurchasableMarkers(cubes: Cube[]): void {
+  private rebuildPurchasableMarkers(cubes: Cube[], gold = Number.POSITIVE_INFINITY): void {
     while (this.purchasableGroup.children.length > 0) {
       const child = this.purchasableGroup.children[0];
       this.purchasableGroup.remove(child);
@@ -2140,7 +2155,7 @@ export class WorldEngine {
 
       // Cached floating price-tag sprite facing camera automatically
       const price = getCubePurchasePrice(cubes, cube);
-      const tagTex = this.getOrCreatePriceTagTexture(price);
+      const tagTex = this.getOrCreatePriceTagTexture(price, gold >= price);
       const spriteMat = new THREE.SpriteMaterial({
         map: tagTex,
         transparent: true,
@@ -2149,7 +2164,7 @@ export class WorldEngine {
       const sprite = new THREE.Sprite(spriteMat);
       const baseY = groundY + 2.65;
       sprite.position.set(pos.x, baseY, pos.z);
-      sprite.scale.set(4.6, 1.92, 1);
+      sprite.scale.set(5.4, 1.69, 1);
       sprite.renderOrder = 20;
       sprite.userData.cubeId = cube.id;
       this.purchasableGroup.add(sprite);
@@ -2420,9 +2435,9 @@ export class WorldEngine {
     // shared so shores melt identically under both skins. Vertex colours
     // only — no tile borders are ever drawn (Round 1 rule).
     const pharaonic = this.groundSkinId === 'pharaonic_stone';
-    const ownedTint = new THREE.Color(pharaonic ? 0xf3e7c8 : 0xfff4d6);
-    const neutralTint = new THREE.Color(pharaonic ? 0xdec9a0 : 0xd1c2a3);
-    const outerTint = new THREE.Color(pharaonic ? 0xc9ad7c : 0xb8a684);
+    const ownedTint = new THREE.Color(pharaonic ? 0xe8d3a4 : 0xf2d492);
+    const neutralTint = new THREE.Color(pharaonic ? 0xc7a873 : 0xb9925e);
+    const outerTint = new THREE.Color(pharaonic ? 0xa98552 : 0x8f6f42);
     const seaBedTint = new THREE.Color(0x6d9993);
     const wetSandTint = new THREE.Color(0x8a6f47);
     const wornTint = new THREE.Color(pharaonic ? 0xa98f63 : 0xa8895c);

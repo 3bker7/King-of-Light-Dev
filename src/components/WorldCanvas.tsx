@@ -40,6 +40,7 @@ interface WorldCanvasProps {
   cubes: Cube[];
   level: 1 | 2;
   population: number;
+  gold: number;
   satisfaction: number;
   selectedCubeId: number | null;
   bulkSelectedCubeIds?: number[];
@@ -96,6 +97,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
       cubes,
       level,
       population,
+      gold,
       satisfaction,
       selectedCubeId,
       bulkSelectedCubeIds,
@@ -152,6 +154,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
       cubes,
       level,
       population,
+      gold,
       satisfaction,
       selectedCubeId,
       selectedCitizenId,
@@ -255,6 +258,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
         cubes,
         level,
         population,
+        gold,
         satisfaction,
         selectedCubeId,
         bulkSelectedCubeIds,
@@ -288,6 +292,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
       cubes,
       level,
       population,
+      gold,
       satisfaction,
       selectedCubeId,
       bulkSelectedCubeIds,

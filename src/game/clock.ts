@@ -46,32 +46,39 @@ export function sanitizeClockOnHydrate(
 
   if (!raw || typeof raw !== 'object') {
     return {
-      secondsOfDay: CLOCK_CONSTANTS.DEFAULT_START_SECONDS_OF_DAY,
+      secondsOfDay:
+        (CLOCK_CONSTANTS.DEFAULT_START_SECONDS_OF_DAY + floorMin) %
+        CLOCK_CONSTANTS.GAME_SECONDS_PER_DAY,
       totalGameSeconds: floorMin,
     };
   }
 
-  const secondsOfDay = clampSecondsOfDay(raw.secondsOfDay);
   const parsedTotal =
     typeof raw.totalGameSeconds === 'number' && Number.isFinite(raw.totalGameSeconds)
       ? Math.max(0, Math.floor(raw.totalGameSeconds))
       : 0;
+  const totalGameSeconds = Math.max(floorMin, parsedTotal);
+  // One clock invariant: total elapsed game seconds starts at 08:00.
+  // Deriving time-of-day from it prevents stale secondsOfDay in an old
+  // save making header, prayer, sky and day indicators disagree.
+  const secondsOfDay =
+    (CLOCK_CONSTANTS.DEFAULT_START_SECONDS_OF_DAY + totalGameSeconds) %
+    CLOCK_CONSTANTS.GAME_SECONDS_PER_DAY;
 
-  return {
-    secondsOfDay,
-    totalGameSeconds: Math.max(floorMin, parsedTotal),
-  };
+  return { secondsOfDay, totalGameSeconds };
 }
 
 export function advanceClock(
   clock: GameClock,
   realSeconds = 1
 ): { clock: GameClock; daysWrapped: number } {
-  const safeCurrent = clampSecondsOfDay(clock.secondsOfDay);
   const safeTotal =
     typeof clock.totalGameSeconds === 'number' && Number.isFinite(clock.totalGameSeconds)
       ? Math.max(0, Math.floor(clock.totalGameSeconds))
       : 0;
+  const safeCurrent =
+    (CLOCK_CONSTANTS.DEFAULT_START_SECONDS_OF_DAY + safeTotal) %
+    CLOCK_CONSTANTS.GAME_SECONDS_PER_DAY;
 
   // Mega-audit Tier 3 (E8, RED-15): the offline cap lives INSIDE the
   // function, not only in its honest callers — a direct call with 1e12
@@ -105,9 +112,14 @@ export function advanceClock(
 export function minuteOfDayOf(
   source: Pick<GameState, 'clock'> | GameClock
 ): number {
+  const clock = 'clock' in source ? source.clock : source;
+  const total = clock.totalGameSeconds;
   const secondsOfDay =
-    'clock' in source ? source.clock.secondsOfDay : source.secondsOfDay;
-  return Math.floor(clampSecondsOfDay(secondsOfDay) / 60);
+    typeof total === 'number' && Number.isFinite(total) && total >= 0
+      ? (CLOCK_CONSTANTS.DEFAULT_START_SECONDS_OF_DAY + Math.floor(total)) %
+        CLOCK_CONSTANTS.GAME_SECONDS_PER_DAY
+      : clampSecondsOfDay(clock.secondsOfDay);
+  return Math.floor(secondsOfDay / 60);
 }
 
 /**

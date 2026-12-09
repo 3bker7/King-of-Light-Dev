@@ -128,6 +128,7 @@ export function WorldMapOverlay({
     if (!myUid) return [];
     return agreements.filter(
       (a) =>
+        a.hostUid !== a.guestUid &&
         (a.hostUid === myUid || a.guestUid === myUid) &&
         (a.status === 'active' || a.status === 'suspended')
     );

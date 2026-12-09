@@ -69,12 +69,22 @@ export function createFpsSampler(options: FpsSamplerOptions = {}): FpsSampler {
 
   const tick = (t: number) => {
     if (!running) return;
+    // A covered tab/modal can pause rAF for seconds. That is not a
+    // 1-FPS scene; restart the evidence window instead of publishing
+    // a bogus sample that disagrees with every other FPS surface.
+    if (lastFrameAt !== null && t - lastFrameAt > 250) {
+      frames = 0;
+      frameTimes.length = 0;
+      windowStart = t;
+    }
     frames += 1;
-    if (lastFrameAt !== null) frameTimes.push(t - lastFrameAt);
+    if (lastFrameAt !== null && t - lastFrameAt <= 250) {
+      frameTimes.push(t - lastFrameAt);
+    }
     lastFrameAt = t;
     const elapsed = t - windowStart;
     if (elapsed >= windowMs) {
-      const fps = Math.round((frames * 1000) / elapsed);
+      const fps = Math.min(120, Math.round((frames * 1000) / elapsed));
       latestFps = fps;
       const sorted = [...frameTimes].sort((a, b) => a - b);
       const frameTimeP95Ms = sorted.length

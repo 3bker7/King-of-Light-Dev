@@ -149,6 +149,31 @@ action small enough that it never slows delivery.
   age, staffing, advisor, menu-geometry, or cloud-save changes.
   Phone FPS/quality/collision closure still requires Redmi 13 proof.
 
+## Incident: Gemini priorities — clipping, indicators, stale truth (2026-12-09)
+
+- Problems: bottom-right fullscreen chip clipped/covered controls;
+  top bar crowded at lg widths; land tags showed a bare number and
+  always looked affordable; clock fields could disagree after hydrate;
+  FPS sampler published a fake 1 FPS after rAF suspension; advisor
+  kept stored no-food/no-water warnings after building; a same-position
+  duplicate could appear as nearest neighbour/self-embassy; outer
+  terrain was pale and wilderness sparse; collision/quality needed
+  continued proof. Gemini suggestions were verified, not merged as-is.
+- Fix: safe-area/dynamic-viewport bounds; header overflow guard and
+  developer controls move below xl; land tags say «أرض N», follow live
+  gold and mark unaffordable; one clock invariant derives time-of-day
+  from elapsed total; FPS windows restart after >250ms suspension and
+  cap at 120; advisor lines are live-filtered against real farm/well;
+  nearest excludes self/same-position duplicates and self-roads are
+  filtered; richer terrain tints and denser instanced wilderness with
+  no extra draw-call families. PRO untouched.
+- Preventive action (automated): `tests/gemini-priorities-test.ts`
+  (14 checks) plus `tests/collision-quality-test.ts` (7 checks). Run
+  both before pushing narrow-viewport, header, clock, FPS, land-price,
+  advisor, world-map, terrain, wilderness, collision, or quality
+  changes. Desktop passes do not close Redmi 13 FPS/quality/collision;
+  owner phone proof remains required.
+
 ## Template for the next problem
 
 1. Name the problem and its proven cause.

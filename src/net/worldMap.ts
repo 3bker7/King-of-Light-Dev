@@ -107,6 +107,9 @@ export function selectNearestKingdoms(
   const deduped = new Map<string, WorldKingdom>();
   for (const k of kingdoms) {
     if (!k || typeof k.uid !== 'string' || !k.uid || k.uid === excludeUid) continue;
+    // A stale duplicate of my own kingdom can carry another uid at my
+    // exact world position; it is still me, never a nearest neighbour.
+    if (excludeUid && k.wx === myPos.wx && k.wy === myPos.wy) continue;
     deduped.set(k.uid, k);
   }
 

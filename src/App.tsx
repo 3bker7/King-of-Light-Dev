@@ -3346,6 +3346,7 @@ export default function App() {
             cubes={state.cubes}
             level={state.level}
             population={state.population}
+            gold={state.gold}
             satisfaction={state.satisfaction}
             selectedCubeId={selectedCubeId}
             bulkSelectedCubeIds={bulkBuyMode ? bulkSelectedCubeIds : undefined}
