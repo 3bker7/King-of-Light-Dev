@@ -455,3 +455,122 @@ export function mergeVertexColoredDeep(
   }
   return removed;
 }
+
+/**
+ * Cross-building ground-decal merge (triple-agreement lag gate,
+ * 2026-12-09): every building root carried its own packed-earth
+ * foundation + blob-shadow plane — 2 transparent draws x 52
+ * buildings = 104 of the 656 perf68 draws, all sharing two
+ * materials. Merge them across building roots into one mesh per
+ * material (same geometry/texture/alpha, baked world transforms),
+ * hiding the originals. Rebuildable: calling again first removes
+ * the previous merged meshes and restores the originals, so a
+ * layout change re-merges from truth. Decals are not raycast
+ * targets (cell picking is a math plane), cast no shadow, and
+ * merged renderOrder keeps foundation under blob under every
+ * other transparent. Quality/DPR/details untouched.
+ */
+export interface GroundDecalMergeResult {
+  drawsBefore: number;
+  drawsAfter: number;
+  mergedMeshes: number;
+}
+export function mergeGroundDecals(
+  group: THREE.Group
+): GroundDecalMergeResult {
+  // Restore previous merge so rebuild starts from the originals.
+  for (const child of [...group.children]) {
+    if (child.name === 'mergedGroundDecal') {
+      group.remove(child);
+      (child as THREE.Mesh).geometry.dispose();
+    }
+  }
+  const decals: THREE.Mesh[] = [];
+  for (const root of group.children) {
+    for (const child of root.children) {
+      if (
+        child.name === 'groundFoundation' ||
+        child.name === 'groundBlobShadow'
+      ) {
+        child.visible = true;
+        decals.push(child as THREE.Mesh);
+      }
+    }
+  }
+  if (decals.length < 2) {
+    return { drawsBefore: decals.length, drawsAfter: decals.length, mergedMeshes: 0 };
+  }
+  group.updateMatrixWorld(true);
+  const invGroup = new THREE.Matrix4().copy(group.matrixWorld).invert();
+  const byMaterial = new Map<string, THREE.Mesh[]>();
+  for (const mesh of decals) {
+    const key = `${mesh.name}|${(mesh.material as THREE.Material).uuid}`;
+    const g = byMaterial.get(key);
+    if (g) g.push(mesh);
+    else byMaterial.set(key, [mesh]);
+  }
+  let mergedMeshes = 0;
+  for (const meshes of byMaterial.values()) {
+    if (meshes.length < 2) continue;
+    let vertTotal = 0;
+    let indexTotal = 0;
+    const parts: Array<{
+      geo: THREE.BufferGeometry; verts: number;
+      index: ArrayLike<number> | null;
+    }> = [];
+    for (const mesh of meshes) {
+      const rel = new THREE.Matrix4().multiplyMatrices(invGroup, mesh.matrixWorld);
+      const geo = mesh.geometry.clone().applyMatrix4(rel);
+      const verts = geo.attributes.position.count;
+      const index = geo.index ? geo.index.array : null;
+      parts.push({ geo, verts, index });
+      vertTotal += verts;
+      indexTotal += index ? index.length : verts;
+    }
+    const position = new Float32Array(vertTotal * 3);
+    const normal = new Float32Array(vertTotal * 3);
+    const uv = new Float32Array(vertTotal * 2);
+    const indexArr = vertTotal > 65535
+      ? new Uint32Array(indexTotal) : new Uint16Array(indexTotal);
+    let vOff = 0; let iOff = 0;
+    for (const part of parts) {
+      position.set(part.geo.attributes.position.array as Float32Array, vOff * 3);
+      const nor = part.geo.attributes.normal;
+      if (nor) normal.set(nor.array as Float32Array, vOff * 3);
+      const uvAttr = part.geo.attributes.uv;
+      if (uvAttr) uv.set(uvAttr.array as Float32Array, vOff * 2);
+      if (part.index) {
+        for (let i = 0; i < part.index.length; i++) {
+          indexArr[iOff + i] = part.index[i] + vOff;
+        }
+        iOff += part.index.length;
+      } else {
+        for (let i = 0; i < part.verts; i++) indexArr[iOff + i] = vOff + i;
+        iOff += part.verts;
+      }
+      vOff += part.verts;
+      part.geo.dispose();
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(position, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
+    geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    geo.setIndex(new THREE.BufferAttribute(indexArr, 1));
+    geo.computeBoundingSphere();
+    const merged = new THREE.Mesh(geo, meshes[0].material);
+    merged.name = 'mergedGroundDecal';
+    merged.renderOrder = meshes[0].name === 'groundFoundation' ? -2 : -1;
+    merged.matrixAutoUpdate = false;
+    merged.updateMatrix();
+    group.add(merged);
+    for (const mesh of meshes) mesh.visible = false;
+    mergedMeshes++;
+  }
+  return {
+    drawsBefore: decals.length,
+    drawsAfter: decals.length - [...byMaterial.values()]
+      .filter((g) => g.length >= 2)
+      .reduce((sum, g) => sum + g.length - 1, 0),
+    mergedMeshes,
+  };
+}

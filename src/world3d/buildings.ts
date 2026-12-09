@@ -5055,6 +5055,7 @@ export function createBuildingVisual(
     lib.materials.packedEarth
   );
   foundation.position.y = 0.03;
+  foundation.name = 'groundFoundation';
   root.add(foundation);
 
   const blobShadow = new THREE.Mesh(
@@ -5062,6 +5063,7 @@ export function createBuildingVisual(
     lib.materials.blobShadow
   );
   blobShadow.position.y = 0.05;
+  blobShadow.name = 'groundBlobShadow';
   root.add(blobShadow);
 
   let bodyGroup = new THREE.Group();
@@ -5317,6 +5319,20 @@ export function createBuildingVisual(
     exclude: mergeExclude,
     excludeMaterials: new Set<THREE.Material>(nightGlowMaterials),
   });
+  // Shelf tiers toggle visibility as one unit, so their static
+  // children merge WITHIN each tier (and the unit frame merges
+  // direct-children only, never pulling goods out of a tier).
+  if (shelfGroup) {
+    mergeStaticMeshes(shelfGroup, { directChildrenOnly: true });
+    for (const tier of shelfGroup.children) {
+      if (!tier.name.startsWith('shelfTier')) continue;
+      const wasVisible = tier.visible;
+      tier.visible = true;
+      mergeStaticMeshes(tier);
+      mergeVertexColoredDeep(tier);
+      tier.visible = wasVisible;
+    }
+  }
   freezeStaticMatrices(root, mergeExclude);
 
   return {

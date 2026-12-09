@@ -9,7 +9,7 @@ const s = r.stats();
 check('p50 is the typical frame', s.p50Ms === 16);
 check('p95/p99/worst expose jank FPS hides', s.p95Ms >= 16 && s.p99Ms === 80 && s.worstMs === 80);
 check('over-budget counts', s.over167 === 5 && s.over333 === 5 && s.over50 === 5);
-check('sim/render/rest split sums to avg', Math.abs(s.simAvgMs + s.renderAvgMs + s.restAvgMs - s.avgMs) < 0.2);
+check('sim/render/unattributed split sums to avg', Math.abs(s.simAvgMs + s.renderAvgMs + s.unattributedAvgMs - s.avgMs) < 0.2);
 check('presented fps from avg frame time', s.presentedFps === Math.round(1000 / s.avgMs));
 check('1% low exposes long frames', s.onePercentLowFps === Math.round(1000 / s.p99Ms) && s.onePercentLowFps < s.presentedFps);
 const steps = planSimulationSteps(0.09);

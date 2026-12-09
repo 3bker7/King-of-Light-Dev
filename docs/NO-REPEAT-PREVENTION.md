@@ -475,3 +475,30 @@ action small enough that it never slows delivery.
 - Rule: never add a second FPS counter. Any FPS surface reads the
   presented-frame pacing stats only. Do not ask احمد to test until
   بيرو+Gemini+ChatGPT agree on before/after evidence.
+
+## Lag deeper: ground decals + honest frame source (2026-12-09)
+- Gemini+ChatGPT objected to the triple gate: 663 -> 656 draws was
+  marginal, no p95/p99/Worst drop proven, "wait" was an arithmetic
+  remainder, and presented-vs-rAF was unsettled.
+- Fix: foundation+blob ground decals merge ACROSS buildings (104 ->
+  2 draws in perf68; total 656 -> 551, -16%, same tris/look), shelf
+  goods merge within each visibility tier. Frame time is now the
+  delta between rAF TIMESTAMPS of frames that submitted a render
+  (presentation cadence; compositor drops after submission are not
+  observable from JS and not claimed); heavy-window covered time
+  resets the baseline instead of polluting stats. The remainder is
+  renamed unattributedAvgMs everywhere — never labelled wait.
+- Evidence: tests/perf-triple-evidence.ts (same perf68 scene,
+  desktop CPU harness, 900 frames, last-240 window): before draws
+  656, p50 0.5-0.7 / p95 1.7-1.9 / p99 2.2-6.2ms; after draws 551,
+  p50 0.5-0.7 / p95 1.7-2.1 / p99 3.3-13.9ms, sim/render split and
+  long tasks reported per run. Desktop CPU does not capture phone
+  GPU draw-submission cost, so no p95 drop or Redmi 13 claim is
+  made from this harness; the proven win is -105 draw calls with
+  no CPU regression. Quality/DPR/details untouched.
+- Preventive: perf68 budget tightened to <=580 total draws;
+  perf-triple-evidence gates draws <=560, decals 104->2,
+  unattributed naming, rAF-timestamp source, engine decal merge.
+- Rule: a remainder is never named wait; frame time always comes
+  from rAF timestamps of rendered frames; per-building ground
+  decals must stay merged across buildings.

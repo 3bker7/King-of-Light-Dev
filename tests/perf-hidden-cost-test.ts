@@ -37,7 +37,7 @@ for (let i = 0; i < 100; i++) r.record(i < 95 ? 16 : 50, 4, 8);
 const s = r.stats();
 check('p95/p99/worst measured', s.p95Ms === 50 && s.worstMs === 50, JSON.stringify(s));
 check('sim/render/wait split present',
-  s.simAvgMs === 4 && s.renderAvgMs === 8 && s.restAvgMs > 0, JSON.stringify(s));
+  s.simAvgMs === 4 && s.renderAvgMs === 8 && s.unattributedAvgMs > 0, JSON.stringify(s));
 
 console.log(`\nperf-hidden-cost: ${pass} pass, ${fail} fail`);
 if (fail) process.exit(1);

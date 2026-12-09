@@ -44,6 +44,7 @@ import { computeStaffing } from '../src/game/production';
 import { PeopleAgentsManager } from '../src/world3d/peopleAgents';
 import { createBuildingLibrary, createBuildingVisual } from '../src/world3d/buildings';
 import { cellToWorldCenter } from '../src/world3d/worldMath';
+import { mergeGroundDecals } from '../src/world3d/mergeStatic';
 import {
   qualityTierSettings, pixelRatioForTier, tierForMode,
 } from '../src/game/qualityGovernor';
@@ -175,6 +176,9 @@ for (const c of cubes) {
     buildingCount++;
   }
 }
+// Engine path: cross-building ground decals merge on layout change.
+const decalMerge = mergeGroundDecals(buildingsGroup);
+console.log(`METRIC groundDecals ${decalMerge.drawsBefore} -> ${decalMerge.drawsAfter} draws`);
 const bc = census(buildingsGroup);
 
 // ---- citizens: sync + update profile at owner frame rate ----
@@ -230,7 +234,7 @@ for (let i = 0; i < 30; i++) {
 console.log(`METRIC simTICK avg=${avg(tickMs).toFixed(3)}ms p95=${pct(tickMs, .95).toFixed(3)}ms (desktop, 1/s at 1x)`);
 
 // ---- budgets ----
-check('total visible draw objects <= 700', bc.draws + cc.draws <= 700, `got ${bc.draws + cc.draws}`);
+check('total visible draw objects <= 580 (ground-decal merge)', bc.draws + cc.draws <= 580, `got ${bc.draws + cc.draws}`);
 check('building draws/building <= 9', bc.draws / buildingCount <= 9,
   `got ${(bc.draws / buildingCount).toFixed(1)}`);
 check('citizen draws/body <= 8', cc.draws / Math.max(1, visibleRoots) <= 8,

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { visualRandom } from './visualRng';
 import { shouldRenderFrame } from './renderThrottle';
+import { mergeGroundDecals } from './mergeStatic';
 import { FramePacingRecorder, planSimulationSteps } from '../game/framePacing';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { THEMES } from '../game/constants';
@@ -680,7 +681,14 @@ export class WorldEngine {
   private pointerOnCanvas = false;
 
   private frameId = 0;
-  private lastFrameTime = performance.now();
+  private lastTickNowMs = performance.now();
+  // rAF timestamp of the last frame that submitted a render.
+  // Frame time = delta of these timestamps (presentation cadence),
+  // never a count of rAF callbacks or draw commands. 0 = no
+  // baseline (start, heavy-window throttle, resume): the covered
+  // interval is never recorded as one giant frame.
+  private lastFrameStampMs = 0;
+  private groundDecalSignature = '';
   // Heavy-window throttle (renderThrottle.ts): while a full-screen
   // window covers the world, visual sim + drawing drop to a slow
   // heartbeat instead of collapsing FPS underneath the window.
@@ -2808,6 +2816,19 @@ export class WorldEngine {
         this.buildingsMap.delete(key);
       }
     }
+
+    // Cross-building ground decals: foundation+blob planes merge
+    // into one draw per material, rebuilt only when the building
+    // layout (keys + positions) actually changes.
+    const signature = [...this.buildingsMap.entries()]
+      .map(([key, h]) =>
+        `${key}@${h.root.position.x.toFixed(2)},${h.root.position.y.toFixed(2)},${h.root.position.z.toFixed(2)}`)
+      .sort()
+      .join(';');
+    if (signature !== this.groundDecalSignature) {
+      this.groundDecalSignature = signature;
+      mergeGroundDecals(this.buildingsGroup);
+    }
   }
 
   private spawnDustPuff(x: number, y: number, z: number, scaleMult: number): void {
@@ -3913,23 +3934,32 @@ export class WorldEngine {
   public setRenderSuspended(suspended: boolean): void {
     if (this.renderSuspended === suspended) return;
     this.renderSuspended = suspended;
-    if (!suspended) this.lastFrameTime = performance.now();
+    if (!suspended) { this.lastTickNowMs = performance.now(); this.lastFrameStampMs = 0; }
   }
 
-  private tick = () => {
+  private tick = (rafTimestampMs?: number) => {
     if (this.disposed) return;
 
     const now = performance.now();
     if (!shouldRenderFrame(this.renderSuspended, now, this.lastRenderAtMs)) {
       // Covered by a heavy window: keep the loop alive cheaply and
-      // draw only on the heartbeat (renderThrottle.ts).
+      // draw only on the heartbeat (renderThrottle.ts). No baseline:
+      // the covered interval must not pollute frame-time stats.
+      this.lastFrameStampMs = 0;
+      this.lastTickNowMs = now;
       this.frameId = requestAnimationFrame(this.tick);
       return;
     }
-    const frameMs = now - this.lastFrameTime;
+    const frameStampMs =
+      typeof rafTimestampMs === 'number' && rafTimestampMs > 0
+        ? rafTimestampMs
+        : now;
+    const frameMs =
+      this.lastFrameStampMs > 0 ? frameStampMs - this.lastFrameStampMs : 0;
+    this.lastFrameStampMs = frameStampMs;
     this.lastRenderAtMs = now;
-    const rawDt = frameMs / 1000;
-    this.lastFrameTime = now;
+    const rawDt = (now - this.lastTickNowMs) / 1000;
+    this.lastTickNowMs = now;
 
     const simStart = performance.now();
     for (const dt of planSimulationSteps(rawDt)) this.stepSimulation(dt);
@@ -3939,12 +3969,15 @@ export class WorldEngine {
     }
     this.renderer.render(this.scene, this.camera);
     const renderEnd = performance.now();
-    // Presented-frame truth: interval + sim/render split, published
-    // at 2Hz. Quality/DPR unchanged (owner: quality is good).
-    this.framePacing.record(
-      frameMs, renderStart - simStart, renderEnd - renderStart,
-      this.renderer.info.render.calls
-    );
+    // Presented-frame truth: rAF-timestamp interval of rendered
+    // frames + measured sim/render spans (remainder unattributed),
+    // published at 2Hz. Quality/DPR unchanged (owner: quality good).
+    if (frameMs > 0) {
+      this.framePacing.record(
+        frameMs, renderStart - simStart, renderEnd - renderStart,
+        this.renderer.info.render.calls
+      );
+    }
     if (now - this.lastPacingPublishAt >= 500) {
       this.lastPacingPublishAt = now;
       window.dispatchEvent(new CustomEvent('noor:frame-pacing', {
@@ -3973,7 +4006,8 @@ export class WorldEngine {
         this.longTaskObserver.observe({ entryTypes: ['longtask'] });
       }
     } catch { this.longTaskObserver = null; }
-    this.lastFrameTime = performance.now();
+    this.lastTickNowMs = performance.now();
+    this.lastFrameStampMs = 0;
     this.tick();
   }
 

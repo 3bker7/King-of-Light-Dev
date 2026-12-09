@@ -1,14 +1,26 @@
 // Frame pacing truth (احمد Redmi 13, 2026-12-09): FPS alone read
 // high while the game felt heavy. Acceptance is frame-time
-// p95/p99/worst and the sim/render/rest split, never FPS alone.
-// Quality/DPR are untouched by this module.
+// p95/p99/worst and the sim/render/unattributed split, never FPS
+// alone. Quality/DPR are untouched by this module.
+//
+// What a sample IS (ChatGPT triple-gate objection, 2026-12-09):
+// frameMs is the delta between requestAnimationFrame TIMESTAMPS of
+// consecutive frames that actually submitted a render — the
+// presentation cadence the browser scheduled, not a count of rAF
+// callbacks, sim steps, or draw commands. A frame the compositor
+// drops AFTER submission is not observable from JS and is not
+// claimed. sim/render are measured main-thread spans inside the
+// tick; the remainder is unattributedTime (vsync wait, compositing,
+// input, GC, other tasks) — it is NOT measured wait and is never
+// labelled as such.
 export interface FramePacingStats {
   frames: number;
   avgMs: number; p50Ms: number; p95Ms: number; p99Ms: number; worstMs: number;
   over167: number; over333: number; over50: number;
   simAvgMs: number; simP95Ms: number;
   renderAvgMs: number; renderP95Ms: number;
-  restAvgMs: number;
+  /** frame - sim - render remainder; NOT measured wait. */
+  unattributedAvgMs: number;
   presentedFps: number;
   onePercentLowFps: number;
   /** Real renderer.info.render.calls of the last presented frame. */
@@ -67,7 +79,7 @@ export class FramePacingRecorder {
       worstMs: r2(worstMs), over167, over333, over50,
       simAvgMs: r2(simAvgMs), simP95Ms: r2(this.pct(this.sim, 0.95)),
       renderAvgMs: r2(renderAvgMs), renderP95Ms: r2(this.pct(this.render, 0.95)),
-      restAvgMs: r2(Math.max(0, avgMs - simAvgMs - renderAvgMs)),
+      unattributedAvgMs: r2(Math.max(0, avgMs - simAvgMs - renderAvgMs)),
       presentedFps: avgMs > 0 ? Math.round(1000 / avgMs) : 0,
       // 1% low: fps of the slowest 1% frames (p99 frame time).
       onePercentLowFps: this.pct(this.frame, 0.99) > 0
