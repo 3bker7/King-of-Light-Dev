@@ -62,9 +62,9 @@ export class FramePacingRecorder {
  *  heaviness from the old 50ms clamp). */
 export function planSimulationSteps(rawDtSec: number): number[] {
   if (!Number.isFinite(rawDtSec) || rawDtSec <= 0) return [0.001];
-  const total = Math.min(rawDtSec, 0.1);
-  const steps = Math.max(1, Math.ceil(total / (1 / 30)));
-  return Array.from({ length: steps }, () => total / steps);
+  // ONE step: substepping multiplies sim CPU exactly when the
+  // phone is already heavy. Preserve pace to 100ms, drop excess.
+  return [Math.min(rawDtSec, 0.1)];
 }
 /** Display equality: unchanged stats must not rerender the whole UI. */
 export function framePacingDisplayEqual(

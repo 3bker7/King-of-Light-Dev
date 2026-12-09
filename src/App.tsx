@@ -3226,7 +3226,7 @@ export default function App() {
         state={state}
         timeSpeed={timeSpeed}
         onTimeSpeedChange={setTimeSpeed}
-        fps={qualityFps}
+        fps={framePacing?.presentedFps ?? qualityFps}
         qualityMode={qualityMode}
         qualityTier={qualityTier}
         onQualityModeChange={handleQualityModeChange}
@@ -3917,7 +3917,7 @@ export default function App() {
           qualityMode={qualityMode}
           onQualityModeChange={handleQualityModeChange}
           qualityTier={qualityTier}
-          qualityFps={qualityFps}
+          qualityFps={framePacing?.presentedFps ?? qualityFps}
         />
       )}
 

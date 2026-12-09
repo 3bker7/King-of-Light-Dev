@@ -12,7 +12,7 @@ check('over-budget counts', s.over167 === 5 && s.over333 === 5 && s.over50 === 5
 check('sim/render/rest split sums to avg', Math.abs(s.simAvgMs + s.renderAvgMs + s.restAvgMs - s.avgMs) < 0.2);
 check('presented fps from avg frame time', s.presentedFps === Math.round(1000 / s.avgMs));
 const steps = planSimulationSteps(0.09);
-check('dt 90ms preserved in substeps, no slow-motion clamp', Math.abs(steps.reduce((a,b)=>a+b,0)-0.09)<1e-9 && steps.every(d=>d<=1/30+1e-9));
+check('dt 90ms preserved in one step, no slow-motion clamp, no extra sim CPU', steps.length===1 && Math.abs(steps[0]-0.09)<1e-9);
 check('dt spike capped at 100ms, no spiral', Math.abs(planSimulationSteps(2).reduce((a,b)=>a+b,0)-0.1)<1e-9);
 check('bad dt safe', planSimulationSteps(Number.NaN).length === 1);
 import { framePacingDisplayEqual } from '../src/game/framePacing';
