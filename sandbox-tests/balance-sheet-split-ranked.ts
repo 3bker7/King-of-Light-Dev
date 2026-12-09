@@ -94,20 +94,25 @@ while (k.year < to) {
       appendFileSync(out, `${k.year} TINY one hundredth of a coin added to one purse of ${n0}, total now ${(w0.cash[0]).toFixed(2)}\n`);
     }
     if (arm !== 'base' && arm !== 'tiny' && !splitDone && k.year >= 100) {
-      let total = 0;
-      for (let i2 = 0; i2 < n0; i2++) total += w0.cash[i2];
+      // DESIGN CHOICE (not a measured result): the split moves only the cash people hold. A person who owes keeps the
+      // debt exactly; the first version overwrote every purse, which erased all debts at year 100 along with
+      // changing who held the cash. The positive pool is what is redistributed; the total of it is kept.
+      let total = 0; let debts = 0;
+      const holders: number[] = [];
+      for (let i2 = 0; i2 < n0; i2++) { const c = w0.cash[i2]; if (c >= 0) { total += c; holders.push(i2); } else debts += c; }
       if (arm === 'equal') {
-        const per = total / Math.max(n0, 1);
-        for (let i2 = 0; i2 < n0; i2++) w0.cash[i2] = per;
+        const per = total / Math.max(holders.length, 1);
+        for (const h2 of holders) w0.cash[h2] = per;
       } else {
         // the richest tenth is ranked by the cash people actually hold, not by their place in the list: the first
         // version gave the share to the first tenth of the slots, who are not the richest.
-        const kk2 = Math.max(1, Math.floor(n0 * 0.1));
-        const order = Array.from({ length: n0 }, (_, i2) => i2).sort((p, q) => w0.cash[q] - w0.cash[p] || p - q);
+        const kk2 = Math.max(1, Math.floor(holders.length * 0.1));
+        const order = holders.slice().sort((p2, q2) => w0.cash[q2] - w0.cash[p2] || p2 - q2);
         const rich = 0.8 * total / kk2;
-        const rest = 0.2 * total / Math.max(n0 - kk2, 1);
-        for (let r2 = 0; r2 < n0; r2++) w0.cash[order[r2]] = r2 < kk2 ? rich : rest;
+        const rest = 0.2 * total / Math.max(holders.length - kk2, 1);
+        for (let r2 = 0; r2 < order.length; r2++) w0.cash[order[r2]] = r2 < kk2 ? rich : rest;
       }
+      appendFileSync(out, `${k.year} SPLITDEBTS kept ${debts.toFixed(2)} among ${n0 - holders.length} people; positive pool ${total.toFixed(2)} among ${holders.length}\n`);
       splitDone = true;
       let after = 0;
       for (let i2 = 0; i2 < n0; i2++) after += w0.cash[i2];
