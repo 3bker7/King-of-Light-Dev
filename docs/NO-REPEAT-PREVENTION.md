@@ -428,3 +428,30 @@ action small enough that it never slows delivery.
 - Rule: per-frame spatial checks must read a bucket, never scan the
   kingdom; equivalence to the brute-force law must be test-proven.
   Acceptance still owner Redmi 13 feeling it lighter; not closed.
+
+## Placement preview != execution (P0 five-minute sim, 2026-12-09)
+- A vegetable farm failed 3x on empty-looking plots with no valid
+  plots highlighted. Root cause: hover preview judged occupancy +
+  free-space corridor only (canPlaceThemeOnCubeChecked), while the
+  reducer additionally refused on door/passage clearance, the
+  genesis farm+sea pair-trap, pledged land and embassy plots — a
+  plot could glow valid and still refuse on tap, and nothing showed
+  where building WAS allowed.
+- Fix: ONE verdict in src/game/placementValidity.ts
+  (evaluatePlacement / validPlacementPlots) now serves the hover
+  ghost, the valid-plot highlight rings (green owned, gold buyable,
+  one InstancedMesh, signature-cached), the land+build offer, and
+  reducer execution (PLACE_THEME / PLACE_THEME_WITH_LAND). The
+  refusal Arabic is identical in the hover banner and the toast.
+  Trap/clearance logic moved out of gameState into the shared
+  module; no rule weakened, quality/DPR untouched, PRO untouched.
+- Preventive test tests/placement-validity-test.ts 14/14: on every
+  owned plot of a fresh kingdom, for farm/sea/house/well, preview
+  verdict == reducer outcome and refusal reason identical;
+  highlighted farm plots all build; buyable assumeOwned verdict ==
+  PLACE_THEME_WITH_LAND; empty-looking refused plots are never
+  highlighted and always carry a reason.
+- Rule: no placement surface may judge by a partial check
+  (canPlaceThemeOnCube / Checked alone). Any new placement law goes
+  inside evaluatePlacement so preview, highlight, offer and
+  execution inherit it together.

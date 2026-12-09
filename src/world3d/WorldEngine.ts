@@ -5,11 +5,15 @@ import { FramePacingRecorder, planSimulationSteps } from '../game/framePacing';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { THEMES } from '../game/constants';
 import {
-  canPlaceThemeOnCubeChecked,
   getCubePurchasePrice,
   isPurchasableNeutralCube,
   makeSlotKey,
 } from '../game/production';
+import {
+  evaluatePlacement,
+  validPlacementPlots,
+  type PlacementContext,
+} from '../game/placementValidity';
 import type {
   ActivePrayerSession,
   ArrivalCamp,
@@ -138,6 +142,10 @@ export interface WorldSyncPayload {
   lastDefectedSeq?: number;
   // Prompt 8 Element N1.3: Hosted Embassy plots (presentation only)
   embassyPlots?: EmbassyPlotMarker[];
+  // Genesis farm+sea objective completion for the ONE placement
+  // verdict (placementValidity.ts) — preview must judge the
+  // pair-trap exactly as execution does.
+  placementPairObjectives?: { farmDone: boolean; seaDone: boolean };
   // V5 Prompt 1: Living Clock seconds of day (0..86399) + totalMonths for citizen schedule age
   clockSecondsOfDay?: number;
   totalMonths?: number;
@@ -591,6 +599,15 @@ export class WorldEngine {
   private readonly selectionRingMat: THREE.MeshBasicMaterial;
   private readonly bulkSelectionGroup = new THREE.Group();
   private readonly bulkSelectionMat: THREE.MeshBasicMaterial;
+  // Valid-plot highlight while placing (P0 2026-12-09): every plot
+  // the ONE placement verdict accepts glows — green owned, gold
+  // buyable — so the king never taps empty-looking plots blind.
+  private readonly validPlotsMesh: THREE.InstancedMesh;
+  private lastValidPlotsSignature = '';
+  private readonly onPlacementHover?: (
+    info: { cubeId: number; valid: boolean; messageAr: string } | null
+  ) => void;
+  private lastPlacementHoverSig = '';
 
   private readonly buildingsMap = new Map<string, BuildingVisualHandle>();
   private readonly dustParticles: DustParticle[] = [];
@@ -681,9 +698,13 @@ export class WorldEngine {
     initialQualityTier: QualityTier,
     onCubeClick: (cubeId: number) => void,
     onCitizenClick?: (agentId: number) => void,
-    onPrayerCitizenCompleted?: (sessionId: number, citizenId: number) => void
+    onPrayerCitizenCompleted?: (sessionId: number, citizenId: number) => void,
+    onPlacementHover?: (
+      info: { cubeId: number; valid: boolean; messageAr: string } | null
+    ) => void
   ) {
     this.container = container;
+    this.onPlacementHover = onPlacementHover;
     this.qualityTier = initialQualityTier;
     this.onCubeClick = onCubeClick;
     this.onCitizenClick = onCitizenClick;
@@ -934,6 +955,21 @@ export class WorldEngine {
       polygonOffsetUnits: -3,
     });
 
+    const validPlotsMat = new THREE.MeshBasicMaterial({
+      transparent: true,
+      opacity: 0.85,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -3,
+      polygonOffsetUnits: -3,
+    });
+    this.validPlotsMesh = new THREE.InstancedMesh(selGeo, validPlotsMat, 144);
+    this.validPlotsMesh.count = 0;
+    this.validPlotsMesh.visible = false;
+    this.validPlotsMesh.renderOrder = 11;
+    this.validPlotsMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+
     // Element 3: Shared golden shimmer geometry & material for purchasable adjacent land
     this.purchasableShimmerGeo = new THREE.PlaneGeometry(9.6, 9.6);
     this.purchasableShimmerGeo.rotateX(-Math.PI / 2);
@@ -990,6 +1026,7 @@ export class WorldEngine {
       this.hoverDecalMesh,
       this.selectionRingMesh,
       this.bulkSelectionGroup,
+      this.validPlotsMesh,
       this.provinceHighlightRingMesh
     );
 
@@ -1519,6 +1556,7 @@ export class WorldEngine {
     this.followAgentId = payload.followCitizenId;
 
     this.updateSelectionRing();
+    this.updateValidPlacementHighlight();
     this.updateHoverDecal();
   }
 
@@ -2848,43 +2886,142 @@ export class WorldEngine {
     this.selectionRingMesh.visible = true;
   }
 
+  private placementContext(state: WorldSyncPayload): PlacementContext {
+    return {
+      cubes: state.cubes,
+      level: state.level,
+      embassyPlotCubeIds: (state.embassyPlots ?? []).map((plot) => plot.cubeId),
+      farmObjectiveDone: state.placementPairObjectives?.farmDone ?? false,
+      seaObjectiveDone: state.placementPairObjectives?.seaDone ?? false,
+    };
+  }
+
+  private emitPlacementHover(
+    info: { cubeId: number; valid: boolean; messageAr: string } | null
+  ): void {
+    const sig = info ? `${info.cubeId}:${info.valid}:${info.messageAr}` : '';
+    if (sig === this.lastPlacementHoverSig) return;
+    this.lastPlacementHoverSig = sig;
+    this.onPlacementHover?.(info);
+  }
+
+  /**
+   * Valid-plot highlight (P0 2026-12-09): while placing, every plot
+   * the ONE placement verdict accepts is ringed — green on owned
+   * land, gold on buyable neutral land judged as already bought.
+   * Recomputed only when the placement-relevant signature changes.
+   */
+  private updateValidPlacementHighlight(): void {
+    const state = this.latestState;
+    if (!state || !state.activeBuildTheme) {
+      this.validPlotsMesh.visible = false;
+      this.validPlotsMesh.count = 0;
+      this.lastValidPlotsSignature = '';
+      return;
+    }
+    const themeId = state.activeBuildTheme;
+    const signature = [
+      themeId,
+      state.level,
+      state.placementPairObjectives?.farmDone ? 1 : 0,
+      state.placementPairObjectives?.seaDone ? 1 : 0,
+      (state.embassyPlots ?? []).map((plot) => plot.cubeId).join(','),
+      state.cubes
+        .map(
+          (c) =>
+            `${c.owner}:${c.themeId ?? ''}:${c.secondThemeId ?? ''}:${c.privateOwnerId ?? ''}:${c.collateralLoanId ?? ''}`
+        )
+        .join('|'),
+    ].join('#');
+    if (signature === this.lastValidPlotsSignature) return;
+    this.lastValidPlotsSignature = signature;
+
+    const ctx = this.placementContext(state);
+    const def = THEMES[themeId];
+    const matrix = new THREE.Matrix4();
+    const quaternion = new THREE.Quaternion();
+    const scaleVec = new THREE.Vector3();
+    const posVec = new THREE.Vector3();
+    const green = new THREE.Color(0x2ee59d);
+    const gold = new THREE.Color(0xc9962e);
+    let count = 0;
+    const place = (cube: Cube, slot: SlotIndex, color: THREE.Color) => {
+      if (count >= 144) return;
+      const pos =
+        def.footprint === 'half'
+          ? cellSlotToWorld(cube.row, cube.col, 'half', slot)
+          : cellToWorldCenter(cube.row, cube.col);
+      const y = Math.max(
+        WATER_SURFACE_Y + 0.08,
+        getTerrainHeightAt(pos.x, pos.z, this.seaCoords) + 0.18
+      );
+      const scale = def.footprint === 'half' ? 0.56 : 0.96;
+      posVec.set(pos.x, y, pos.z);
+      scaleVec.setScalar(scale);
+      matrix.compose(posVec, quaternion, scaleVec);
+      this.validPlotsMesh.setMatrixAt(count, matrix);
+      this.validPlotsMesh.setColorAt(count, color);
+      count += 1;
+    };
+    for (const { cube, targetSlot } of validPlacementPlots(ctx, themeId)) {
+      place(cube, targetSlot, green);
+    }
+    for (const cube of state.cubes) {
+      if (cube.owner === 'player') continue;
+      if (!isPurchasableNeutralCube(state.cubes, cube)) continue;
+      const verdict = evaluatePlacement(ctx, cube, themeId, {
+        assumeOwned: true,
+      });
+      if (verdict.valid && verdict.targetSlot !== null) {
+        place(cube, verdict.targetSlot, gold);
+      }
+    }
+    this.validPlotsMesh.count = count;
+    this.validPlotsMesh.visible = count > 0;
+    this.validPlotsMesh.instanceMatrix.needsUpdate = true;
+    if (this.validPlotsMesh.instanceColor) {
+      this.validPlotsMesh.instanceColor.needsUpdate = true;
+    }
+  }
+
   private updateHoverDecal(): void {
     const state = this.latestState;
     if (!state || this.hoveredCubeId === null) {
       this.hoverDecalMesh.visible = false;
+      this.emitPlacementHover(null);
       return;
     }
 
     const cube = state.cubes[this.hoveredCubeId];
     if (!cube) {
       this.hoverDecalMesh.visible = false;
+      this.emitPlacementHover(null);
       return;
     }
 
     if (state.activeBuildTheme) {
-      // Free-space law: the ghost is red when the corridor rule
-      // refuses the spot, not only when the cube is occupied.
-      const check = canPlaceThemeOnCubeChecked(
-        state.cubes,
-        cube,
-        state.activeBuildTheme,
-        state.level
-      );
-      // Dynamic land+build: an unowned-but-purchasable plot the
-      // building WOULD fit on glows gold (buyable), not red — red
-      // now means truly unplaceable, so the king can see the
-      // «شراء وبناء» offer coming. Checked variant: a free-space
-      // refusal stays red.
-      const ownedCopy = { ...cube, owner: 'player' as const };
+      // ONE placement verdict (placementValidity.ts): the ghost,
+      // the valid-plot rings, the offer and execution all judge
+      // identically — corridor, clearance, pair-trap, pledged and
+      // embassy plots included. A plot that glows valid builds.
+      const ctx = this.placementContext(state);
+      const check = evaluatePlacement(ctx, cube, state.activeBuildTheme);
       const buyable =
         !check.valid &&
+        cube.owner !== 'player' &&
         isPurchasableNeutralCube(state.cubes, cube) &&
-        canPlaceThemeOnCubeChecked(
-          state.cubes.map((c) => (c.id === cube.id ? ownedCopy : c)),
-          ownedCopy,
-          state.activeBuildTheme,
-          state.level
-        ).valid;
+        evaluatePlacement(ctx, cube, state.activeBuildTheme, {
+          assumeOwned: true,
+        }).valid;
+      this.emitPlacementHover({
+        cubeId: cube.id,
+        valid: check.valid || buyable,
+        messageAr: check.valid
+          ? 'موضع صالح للبناء'
+          : buyable
+            ? 'أرض قابلة للشراء والبناء هنا'
+            : (check.messageAr ?? 'لا يمكن البناء هنا'),
+      });
       const def = THEMES[state.activeBuildTheme];
       const targetSlot: SlotIndex = check.targetSlot ?? 0;
       const pos =
@@ -2905,6 +3042,7 @@ export class WorldEngine {
       this.hoverDecalMesh.visible = true;
       return;
     }
+    this.emitPlacementHover(null);
 
     // Subtle organic highlight when hovering a purchasable adjacent neutral land spot
     if (isPurchasableNeutralCube(state.cubes, cube)) {

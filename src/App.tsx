@@ -134,7 +134,6 @@ import {
 } from './game/gameState';
 import {
   BULK_BUY_MAX_CUBES,
-  canPlaceThemeOnCubeChecked,
   checkMaterialCosts,
   computeStaffing,
   findPalaceCube,
@@ -144,6 +143,10 @@ import {
   summarizeBulkSelection,
   validateBulkCubePurchase,
 } from './game/production';
+import {
+  evaluatePlacement,
+  type PlacementContext,
+} from './game/placementValidity';
 import {
   loadPersistedSaveWithStatus,
   saveGameToStorage,
@@ -318,6 +321,25 @@ function readQualityMode(): QualityMode {
     // Storage unavailable: auto for the session.
   }
   return 'auto';
+}
+
+function placementContextOf(state: {
+  cubes: PlacementContext['cubes'];
+  level: 1 | 2;
+  embassyPlots: Array<{ cubeId: number }>;
+  objectives: Array<{ id: string; completed: boolean }>;
+}): PlacementContext {
+  return {
+    cubes: state.cubes,
+    level: state.level,
+    embassyPlotCubeIds: state.embassyPlots.map((plot) => plot.cubeId),
+    farmObjectiveDone: state.objectives.some(
+      (o) => o.id === 'build_farm' && o.completed
+    ),
+    seaObjectiveDone: state.objectives.some(
+      (o) => o.id === 'build_sea' && o.completed
+    ),
+  };
 }
 
 export default function App() {
@@ -1630,21 +1652,16 @@ export default function App() {
     if (!landBuildOffer || !activeBuildTheme) return null;
     const cube = state.cubes[landBuildOffer.cubeId];
     if (!cube || !isPurchasableNeutralCube(state.cubes, cube)) return null;
-    // Embassy-reserved / pledged plots refuse in the reducer with
-    // their own reason — the offer must never promise them.
-    if (cube.collateralLoanId != null) return null;
-    if (state.embassyPlots.some((p) => p.cubeId === cube.id)) return null;
     if (!checkMaterialCosts(state.warehouse, activeBuildTheme, state.level).ok)
       return null;
-    const ownedCopy = { ...cube, owner: 'player' as const };
-    // Free-space law (live in main): the offer must not promise a
-    // build the corridor rule would refuse — checked variant, with
-    // the owned copy substituted into the cube set it validates.
-    const placeCheck = canPlaceThemeOnCubeChecked(
-      state.cubes.map((c) => (c.id === cube.id ? ownedCopy : c)),
-      ownedCopy,
+    // ONE placement verdict (placementValidity.ts): the offer must
+    // never promise a build execution would refuse — corridor,
+    // clearance, pair-trap, pledged and embassy plots included.
+    const placeCheck = evaluatePlacement(
+      placementContextOf(state),
+      cube,
       activeBuildTheme,
-      state.level
+      { assumeOwned: true }
     );
     if (!placeCheck.valid || placeCheck.targetSlot === null) return null;
     const landPrice = getCubePurchasePrice(state.cubes, cube);
@@ -1786,12 +1803,11 @@ export default function App() {
         isPurchasableNeutralCube(state.cubes, tappedCube) &&
         checkMaterialCosts(state.warehouse, activeBuildTheme, state.level).ok
       ) {
-        const ownedCopy = { ...tappedCube, owner: 'player' as const };
-        const placeCheck = canPlaceThemeOnCubeChecked(
-          state.cubes.map((c) => (c.id === tappedCube.id ? ownedCopy : c)),
-          ownedCopy,
+        const placeCheck = evaluatePlacement(
+          placementContextOf(state),
+          tappedCube,
           activeBuildTheme,
-          state.level
+          { assumeOwned: true }
         );
         if (placeCheck.valid && placeCheck.targetSlot !== null) {
           setPendingLandBuild({ cubeId, themeId: activeBuildTheme });
@@ -3378,6 +3394,14 @@ export default function App() {
             camp={state.camp}
             citizens={state.citizens}
             embassyPlots={state.embassyPlots}
+            placementPairObjectives={{
+              farmDone: state.objectives.some(
+                (o) => o.id === 'build_farm' && o.completed
+              ),
+              seaDone: state.objectives.some(
+                (o) => o.id === 'build_sea' && o.completed
+              ),
+            }}
             clockSecondsOfDay={state.clock.secondsOfDay}
             totalMonths={state.totalMonths}
             activePrayer={state.activePrayer}

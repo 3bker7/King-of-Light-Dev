@@ -391,9 +391,11 @@ export type FreeSpacePlacementReason = 'free_space';
  * the classic slot/occupancy check above, plus the corridor validator
  * in freeSpace.ts — the trial building must leave a two-abreast
  * corridor to every neighbour and keep every doorstep/entrance lawful.
- * The plain canPlaceThemeOnCube stays untouched for callers that only
- * need occupancy (ghost preview geometry, eligibility scans); every
- * placement that actually WRITES a building goes through this one.
+ * NOTE (P0 2026-12-09): this is only the occupancy+corridor layer.
+ * No surface may judge placement by it alone — preview, highlight,
+ * offer and execution all go through evaluatePlacement in
+ * placementValidity.ts, which adds clearance, the genesis pair-trap,
+ * pledged land and embassy plots on top of this check.
  */
 export function canPlaceThemeOnCubeChecked(
   cubes: Cube[],

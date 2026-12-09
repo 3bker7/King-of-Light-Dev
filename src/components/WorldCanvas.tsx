@@ -56,6 +56,7 @@ interface WorldCanvasProps {
   lastDefectedCubeId: number | null;
   lastDefectedSeq: number;
   embassyPlots?: EmbassyPlotMarker[];
+  placementPairObjectives?: { farmDone: boolean; seaDone: boolean };
   clockSecondsOfDay?: number;
   totalMonths?: number;
   activePrayer?: ActivePrayerSession | null;
@@ -113,6 +114,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
       lastDefectedCubeId,
       lastDefectedSeq,
       embassyPlots,
+      placementPairObjectives,
       clockSecondsOfDay,
       totalMonths,
       activePrayer,
@@ -169,6 +171,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
       lastDefectedCubeId,
       lastDefectedSeq,
       embassyPlots,
+      placementPairObjectives,
       clockSecondsOfDay,
       totalMonths,
       activePrayer,
@@ -183,6 +186,13 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
 
     const initialQualityTierRef = useRef(qualityTier);
     const [webglError, setWebglError] = useState(false);
+    // Placement hover verdict (placementValidity.ts via engine):
+    // the banner names the true refusal reason before any tap.
+    const [placementHint, setPlacementHint] = useState<{
+      cubeId: number;
+      valid: boolean;
+      messageAr: string;
+    } | null>(null);
 
     useImperativeHandle(
       ref,
@@ -214,7 +224,8 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
           (cubeId) => onCubeClickRef.current(cubeId),
           (agentId) => onCitizenClickRef.current(agentId),
           (sessionId, citizenId) =>
-            onPrayerCitizenCompletedRef.current?.(sessionId, citizenId)
+            onPrayerCitizenCompletedRef.current?.(sessionId, citizenId),
+          (info) => setPlacementHint(info)
         );
         engineRef.current = engine;
         // Entry experience: the engine's startLoop renders its first frame
@@ -274,6 +285,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
         lastDefectedCubeId,
         lastDefectedSeq,
         embassyPlots,
+        placementPairObjectives,
         clockSecondsOfDay,
         totalMonths,
         activePrayer,
@@ -308,6 +320,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
       lastDefectedCubeId,
       lastDefectedSeq,
       embassyPlots,
+      placementPairObjectives,
       clockSecondsOfDay,
       totalMonths,
       activePrayer,
@@ -374,6 +387,17 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
               <span className="min-w-0">
                 {STRINGS.buildDock.activeHint(
                   STRINGS.themes[activeBuildTheme].name
+                )}
+                {placementHint && (
+                  <span
+                    className={
+                      placementHint.valid
+                        ? 'block text-[#14524A]'
+                        : 'block text-[#C44536]'
+                    }
+                  >
+                    {placementHint.messageAr}
+                  </span>
                 )}
               </span>
               <button

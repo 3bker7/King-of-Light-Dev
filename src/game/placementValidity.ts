@@ -1,0 +1,396 @@
+import { THEMES } from './constants';
+import {
+  canPlaceThemeOnCubeChecked,
+  isAdjacentToOwned,
+  type PlacementRefusalReason,
+} from './production';
+import { STRINGS } from './strings';
+import type { Cube, SlotIndex, ThemeId } from './types';
+import { validatePlacementClearance } from '../world3d/streetPathing';
+import { cellToWorldCenter } from '../world3d/worldMath';
+
+/**
+ * SINGLE placement-validity law (P0, 2026-12-09 five-minute sim):
+ * a vegetable farm failed three times on plots that LOOKED empty,
+ * with no valid plots highlighted. Root cause: preview/highlight
+ * judged only occupancy + free-space corridor, while execution
+ * (the reducer) additionally refused on door/passage clearance,
+ * the genesis farm+sea pair-trap, pledged land and embassy plots
+ * — so a plot could glow valid and still refuse on tap.
+ *
+ * Every placement surface now calls evaluatePlacement: the hover
+ * ghost, the valid-plot highlight, the land+build offer, and the
+ * reducer's PLACE_THEME / PLACE_THEME_WITH_LAND execution. One
+ * verdict, one Arabic refusal reason, everywhere. Material/gold
+ * funding stays outside (it is not a property of the plot; the
+ * build dock already gates arming on affordability).
+ */
+export interface PlacementContext {
+  cubes: Cube[];
+  level: 1 | 2;
+  /** Cube ids reserved for embassy plots. */
+  embassyPlotCubeIds?: ReadonlySet<number> | readonly number[];
+  /** Genesis pair objectives already completed (trap guard off). */
+  farmObjectiveDone?: boolean;
+  seaObjectiveDone?: boolean;
+}
+
+export type PlacementVerdictReason =
+  | PlacementRefusalReason
+  | 'free_space'
+  | 'clearance'
+  | 'pair_trap'
+  | 'collateral'
+  | 'embassy_plot';
+
+export interface PlacementVerdict {
+  valid: boolean;
+  targetSlot: SlotIndex | null;
+  reason?: PlacementVerdictReason;
+  /** True Arabic refusal reason, identical in preview and toast. */
+  messageAr?: string;
+}
+
+function embassySet(ctx: PlacementContext): ReadonlySet<number> {
+  const ids = ctx.embassyPlotCubeIds;
+  if (!ids) return EMPTY_SET;
+  return ids instanceof Set ? ids : new Set(ids);
+}
+const EMPTY_SET: ReadonlySet<number> = new Set();
+
+export function placementRefusalMessage(
+  reason: PlacementRefusalReason,
+  cube: Cube,
+  themeId: ThemeId,
+  cubes: Cube[]
+): string {
+  switch (reason) {
+    case 'rocky_required':
+      return STRINGS.toasts.rockyRequired;
+    case 'level_locked':
+      return themeId === 'palace'
+        ? STRINGS.toasts.palaceExists
+        : STRINGS.toasts.levelLocked(THEMES[themeId].unlockLevel);
+    case 'occupied':
+      return STRINGS.toasts.occupiedPlacement;
+    case 'private_owned':
+      return STRINGS.toasts.privateOwnedPlacement;
+    case 'not_owned':
+      if (cube.owner === 'bank') return STRINGS.toasts.bankOwnedPlacement;
+      if (cube.isVillage) return STRINGS.toasts.notOwnedVillage;
+      if (!isAdjacentToOwned(cubes, cube)) return STRINGS.toasts.notOwnedFar;
+      return STRINGS.toasts.notOwnedPlacement;
+    case 'invalid':
+      return themeId === 'palace'
+        ? STRINGS.toasts.palaceExists
+        : STRINGS.toasts.occupiedPlacement;
+  }
+}
+
+function lawfulFullThemePlots(
+  ctx: PlacementContext,
+  cubes: Cube[],
+  themeId: ThemeId
+): Cube[] {
+  const embassy = embassySet(ctx);
+  const seaCoords = cubes
+    .filter((c) => c.themeId === 'sea' || c.secondThemeId === 'sea')
+    .map((c) => cellToWorldCenter(c.row, c.col));
+  const out: Cube[] = [];
+  for (const cand of cubes) {
+    if (cand.owner !== 'player') continue;
+    if (cand.themeId !== null || cand.secondThemeId !== null) continue;
+    if (cand.privateOwnerId != null || cand.collateralLoanId != null) continue;
+    if (embassy.has(cand.id)) continue;
+    const check = canPlaceThemeOnCubeChecked(cubes, cand, themeId, ctx.level);
+    if (!check.valid) continue;
+    const clearance = validatePlacementClearance(
+      cubes,
+      seaCoords,
+      cand.row,
+      cand.col,
+      themeId,
+      0
+    );
+    if (clearance.ok) out.push(cand);
+  }
+  return out;
+}
+
+function cubeHasTheme(cubes: Cube[], themes: ThemeId[]): boolean {
+  return cubes.some(
+    (c) =>
+      c.owner === 'player' &&
+      themes.some((t) => c.themeId === t || c.secondThemeId === t)
+  );
+}
+
+function withPlacement(
+  cubes: Cube[],
+  cubeId: number,
+  themeId: ThemeId,
+  slot: SlotIndex
+): Cube[] {
+  return cubes.map((c) =>
+    c.id === cubeId
+      ? slot === 0
+        ? { ...c, owner: 'player' as const, themeId }
+        : { ...c, owner: 'player' as const, secondThemeId: themeId }
+      : c
+  );
+}
+
+function genesisPairAchievable(ctx: PlacementContext, cubes: Cube[]): boolean {
+  const farmExists = cubeHasTheme(cubes, ['farm', 'wheat_farm']);
+  const seaExists = cubeHasTheme(cubes, ['sea']);
+  if (farmExists && seaExists) return true;
+  if (farmExists) return lawfulFullThemePlots(ctx, cubes, 'sea').length > 0;
+  if (seaExists) {
+    return (
+      lawfulFullThemePlots(ctx, cubes, 'farm').length > 0 ||
+      lawfulFullThemePlots(ctx, cubes, 'wheat_farm').length > 0
+    );
+  }
+  for (const first of ['farm', 'wheat_farm', 'sea'] as ThemeId[]) {
+    const secondThemes: ThemeId[] =
+      first === 'sea' ? ['farm', 'wheat_farm'] : ['sea'];
+    for (const plot of lawfulFullThemePlots(ctx, cubes, first)) {
+      const trial = withPlacement(cubes, plot.id, first, 0);
+      for (const second of secondThemes) {
+        if (lawfulFullThemePlots(ctx, trial, second).length > 0) {
+          return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
+function pairThemesNeeded(
+  ctx: PlacementContext,
+  cubes: Cube[]
+): { farmNeeded: boolean; seaNeeded: boolean } {
+  return {
+    farmNeeded:
+      !ctx.farmObjectiveDone && !cubeHasTheme(cubes, ['farm', 'wheat_farm']),
+    seaNeeded: !ctx.seaObjectiveDone && !cubeHasTheme(cubes, ['sea']),
+  };
+}
+
+function neededPairAchievable(
+  ctx: PlacementContext,
+  cubes: Cube[],
+  farmNeeded: boolean,
+  seaNeeded: boolean
+): boolean {
+  if (farmNeeded && seaNeeded) return genesisPairAchievable(ctx, cubes);
+  if (farmNeeded) {
+    return (
+      lawfulFullThemePlots(ctx, cubes, 'farm').length > 0 ||
+      lawfulFullThemePlots(ctx, cubes, 'wheat_farm').length > 0
+    );
+  }
+  if (seaNeeded) return lawfulFullThemePlots(ctx, cubes, 'sea').length > 0;
+  return true;
+}
+
+function trappedPairGuidanceMessage(
+  ctx: PlacementContext,
+  cubes: Cube[],
+  themeId: ThemeId,
+  farmNeeded: boolean,
+  seaNeeded: boolean
+): string {
+  const isFarm = themeId === 'farm' || themeId === 'wheat_farm';
+  const farmLawful =
+    !farmNeeded ||
+    lawfulFullThemePlots(ctx, cubes, 'farm').length > 0 ||
+    lawfulFullThemePlots(ctx, cubes, 'wheat_farm').length > 0;
+  const seaLawful =
+    !seaNeeded || lawfulFullThemePlots(ctx, cubes, 'sea').length > 0;
+  let body: string;
+  if (farmNeeded && seaNeeded && !farmLawful && !seaLawful) {
+    body = 'المزرعة والبحر لا مكان صالح لهما في أرضك الحالية';
+  } else if (farmNeeded && !farmLawful) {
+    body = 'المزرعة لا مكان صالح لها في أرضك الحالية';
+  } else if (seaNeeded && !seaLawful) {
+    body = 'البحر لا مكان صالح له في أرضك الحالية';
+  } else {
+    body = 'لا مكان صالح للمزرعة والبحر معًا في أرضك الحالية';
+  }
+  const prefix = isFarm
+    ? 'لا يمكن وضع المزرعة هنا — '
+    : 'لا يمكن وضع البحر هنا — ';
+  return `${prefix}${body}. اهدم المبنى الذي يغلق المكان أو اشترِ أرضًا جديدة أولًا`;
+}
+
+function alreadyTrappedPairGuidance(
+  ctx: PlacementContext,
+  cubes: Cube[],
+  themeId: ThemeId
+): string | null {
+  const isFarm = themeId === 'farm' || themeId === 'wheat_farm';
+  if (!isFarm && themeId !== 'sea') return null;
+  const { farmNeeded, seaNeeded } = pairThemesNeeded(ctx, cubes);
+  if (!farmNeeded && !seaNeeded) return null;
+  if (neededPairAchievable(ctx, cubes, farmNeeded, seaNeeded)) return null;
+  return trappedPairGuidanceMessage(ctx, cubes, themeId, farmNeeded, seaNeeded);
+}
+
+function genesisPairTrapMessage(
+  ctx: PlacementContext,
+  cubes: Cube[],
+  cube: Cube,
+  themeId: ThemeId,
+  targetSlot: SlotIndex
+): string | null {
+  const isFarm = themeId === 'farm' || themeId === 'wheat_farm';
+  const { farmNeeded, seaNeeded } = pairThemesNeeded(ctx, cubes);
+  if (!farmNeeded && !seaNeeded) return null;
+  if (!neededPairAchievable(ctx, cubes, farmNeeded, seaNeeded)) {
+    return isFarm || themeId === 'sea'
+      ? trappedPairGuidanceMessage(ctx, cubes, themeId, farmNeeded, seaNeeded)
+      : null;
+  }
+  const trial = withPlacement(cubes, cube.id, themeId, targetSlot);
+  const after = pairThemesNeeded(ctx, trial);
+  if (!after.farmNeeded && !after.seaNeeded) return null;
+  if (neededPairAchievable(ctx, trial, after.farmNeeded, after.seaNeeded)) {
+    return null;
+  }
+  if (after.farmNeeded && after.seaNeeded) {
+    return 'لا يمكن البناء هنا الآن — لن يتبقى مكان صالح للمزرعة والبحر في أرضك الحالية، وهما أول ما تحتاجه المملكة. ابنِ المزرعة والبحر أولًا، أو اختر أرضًا أخرى تترك لهما مكانًا، أو اشترِ أرضًا جديدة';
+  }
+  if (after.farmNeeded) {
+    return themeId === 'sea'
+      ? 'لا يمكن وضع البحر هنا — لن يتبقى مكان صالح للمزرعة في أرضك الحالية. اختر أرضًا أخرى تترك مكانًا للمزرعة، أو اشترِ أرضًا جديدة'
+      : 'لا يمكن البناء هنا الآن — لن يتبقى مكان صالح للمزرعة في أرضك الحالية، وهي أول ما تحتاجه المملكة. ابنِ المزرعة أولًا، أو اختر أرضًا أخرى تترك لها مكانًا، أو اشترِ أرضًا جديدة';
+  }
+  return isFarm
+    ? 'لا يمكن وضع المزرعة هنا — لن يتبقى مكان صالح للبحر في أرضك الحالية. اختر أرضًا أخرى تترك مكانًا للبحر، أو اشترِ أرضًا جديدة'
+    : 'لا يمكن البناء هنا الآن — لن يتبقى مكان صالح للبحر في أرضك الحالية، وهو أول ما تحتاجه المملكة. ابنِ البحر أولًا، أو اختر أرضًا أخرى تترك له مكانًا، أو اشترِ أرضًا جديدة';
+}
+
+/**
+ * The one verdict. `assumeOwned` judges an unowned-but-purchasable
+ * plot as if the king already bought it (the «شراء وبناء» offer and
+ * its gold highlight) — every other law still applies in full.
+ */
+export function evaluatePlacement(
+  ctx: PlacementContext,
+  cube: Cube,
+  themeId: ThemeId,
+  opts?: { assumeOwned?: boolean }
+): PlacementVerdict {
+  const cubes = opts?.assumeOwned
+    ? ctx.cubes.map((c) =>
+        c.id === cube.id ? { ...c, owner: 'player' as const } : c
+      )
+    : ctx.cubes;
+  const target = opts?.assumeOwned
+    ? { ...cube, owner: 'player' as const }
+    : cube;
+  const subCtx: PlacementContext = { ...ctx, cubes };
+
+  if (target.collateralLoanId != null) {
+    return {
+      valid: false,
+      targetSlot: null,
+      reason: 'collateral',
+      messageAr: 'لا يمكن البناء على أرض مرهونة لقرض حسن قائم',
+    };
+  }
+  if (embassySet(ctx).has(target.id)) {
+    return {
+      valid: false,
+      targetSlot: null,
+      reason: 'embassy_plot',
+      messageAr: 'هذه الأرض مخصصة لمقر سفارة دبلوماسية',
+    };
+  }
+
+  const check = canPlaceThemeOnCubeChecked(cubes, target, themeId, ctx.level);
+  if (!check.valid || check.targetSlot === null) {
+    return {
+      valid: false,
+      targetSlot: null,
+      reason: check.reason ?? 'occupied',
+      messageAr:
+        check.reason === 'free_space'
+          ? (alreadyTrappedPairGuidance(subCtx, cubes, themeId) ??
+            'لا يمكن البناء هنا — اترك مساحة فراغ أوسع وممرًا مريحًا للمشي بين المباني والأراضي الزراعية')
+          : placementRefusalMessage(
+              check.reason ?? 'occupied',
+              target,
+              themeId,
+              cubes
+            ),
+    };
+  }
+
+  const theme = THEMES[themeId];
+  if (
+    check.targetSlot === 0 &&
+    (themeId === 'sea' || theme.footprint === 'full')
+  ) {
+    const seaCoords = cubes
+      .filter((c) => c.themeId === 'sea' || c.secondThemeId === 'sea')
+      .map((c) => cellToWorldCenter(c.row, c.col));
+    const clearance = validatePlacementClearance(
+      cubes,
+      seaCoords,
+      target.row,
+      target.col,
+      themeId,
+      0
+    );
+    if (!clearance.ok) {
+      return {
+        valid: false,
+        targetSlot: null,
+        reason: 'clearance',
+        messageAr:
+          alreadyTrappedPairGuidance(subCtx, cubes, themeId) ??
+          'لا يمكن البناء هنا — سيغلق ممرًا أو باب مبنى مجاور',
+      };
+    }
+  }
+
+  const trapMessage = genesisPairTrapMessage(
+    subCtx,
+    cubes,
+    target,
+    themeId,
+    check.targetSlot
+  );
+  if (trapMessage) {
+    return {
+      valid: false,
+      targetSlot: null,
+      reason: 'pair_trap',
+      messageAr: trapMessage,
+    };
+  }
+
+  return { valid: true, targetSlot: check.targetSlot };
+}
+
+/**
+ * Every plot the king can actually build on right now (owned), by
+ * the same verdict execution will use — the highlight set. Buyable
+ * neutral plots are judged separately with assumeOwned.
+ */
+export function validPlacementPlots(
+  ctx: PlacementContext,
+  themeId: ThemeId
+): Array<{ cube: Cube; targetSlot: SlotIndex }> {
+  const out: Array<{ cube: Cube; targetSlot: SlotIndex }> = [];
+  for (const cube of ctx.cubes) {
+    if (cube.owner !== 'player') continue;
+    const verdict = evaluatePlacement(ctx, cube, themeId);
+    if (verdict.valid && verdict.targetSlot !== null) {
+      out.push({ cube, targetSlot: verdict.targetSlot });
+    }
+  }
+  return out;
+}
