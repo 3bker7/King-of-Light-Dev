@@ -11,7 +11,6 @@ import {
   LEVEL_2_GOLD_TARGET,
   LEVEL_2_POPULATION_TARGET,
   MAX_CLOUD_CLAIM_PER_COLLECT,
-  MAX_CLOUD_CLAIM_SILVER_PER_COLLECT,
   MAX_LEDGER_ENTRIES,
   MAX_PLAUSIBLE_TOTAL_MONTHS,
   VALVE_CONSTRUCTION_MONTHLY_CAP,
@@ -34,8 +33,6 @@ import {
   STARTING_REPUTATION,
   STARTING_SHOP_COL,
   STARTING_SHOP_ROW,
-  STARTING_SIGNAL_COL,
-  STARTING_SIGNAL_ROW,
   GENESIS_MINIMUM_WAGE_GOLD,
   ISTISNA_COLLATERAL_ID,
   MINIMUM_WAGE_DECREE_MAX,
@@ -144,6 +141,7 @@ import {
   appendGoldLedgerEntry,
   createOpeningEndowmentLedger,
   syncGoldLedgerCounter,
+  reseedGoldLedgerCounter,
   transferGold,
   transferSilverExact,
 } from './goldLedger';
@@ -175,12 +173,7 @@ import {
   settleDailyWageDay,
   sweepExitedCitizenSilver,
 } from './wageSettlement';
-import {
-  formatSilverAr,
-  purseAdd,
-  purseValueSilver,
-  SILVER_PER_GOLD,
-} from './silver';
+import { purseAdd, SILVER_PER_GOLD } from './silver';
 import {
   accruePlayTick,
   applyWageLevy,
@@ -543,9 +536,6 @@ export function createInitialCubes(now: number): Cube[] {
       // instead of living inside the palace's offices.
       const isDiamondShop =
         row === STARTING_SHOP_ROW && col === STARTING_SHOP_COL;
-      // Signal tower (2026-12-09): free ready building beside the palace.
-      const isSignalTower =
-        row === STARTING_SIGNAL_ROW && col === STARTING_SIGNAL_COL;
       const villageName = !isOwned ? villageMap.get(key) ?? null : null;
 
       cubes.push({
@@ -559,11 +549,9 @@ export function createInitialCubes(now: number): Cube[] {
             ? 'house'
             : isDiamondShop
               ? 'diamond_shop'
-              : isSignalTower
-                ? 'signal_tower'
-                : null,
+              : null,
         secondThemeId: isStartingHouses ? 'house' : null,
-        builtAt: isPalace || isStartingHouses || isDiamondShop || isSignalTower ? now : null,
+        builtAt: isPalace || isStartingHouses || isDiamondShop ? now : null,
         secondBuiltAt: isStartingHouses ? now : null,
         progress: 0,
         secondProgress: 0,
@@ -633,9 +621,9 @@ export function rollGenesisEndowment(seed: number): GenesisEndowment {
   const band = (min: number, max: number): number =>
     min + Math.floor(next() * (max - min + 1));
   return {
-    // Close-visual balance: bands re-centred on the halved
-    // endowment (starting gold 750) — ±20% variance kept.
-    treasuryGold: band(600, 900),
+    // Tier 4: bands re-centred on the raised endowment (owner:
+    // starting gold 1,500) — variance kept, centre moved.
+    treasuryGold: band(1200, 1800),
     palaceGold: band(800, 1400),
     bankGold: band(4000, 6000),
     // Tier 4 (D1): seeded kingdoms get 9–12 days of food and 8–13
@@ -667,6 +655,9 @@ export function createFreshGameState(
   options?: { politicsEnabled?: boolean } | boolean
 ): GameState {
   const scenarioEnabled = options === true;
+  // A fresh kingdom's ledger ids must not depend on how many entries
+  // a previous kingdom in this process minted (same-seed rerun proof).
+  reseedGoldLedgerCounter(undefined);
   const politicsOptions = typeof options === 'object' ? options : undefined;
   const endowment =
     typeof genesisSeed === 'number' && Number.isFinite(genesisSeed)
@@ -1895,7 +1886,11 @@ function evaluateObjectivesAndProgression(state: GameState): GameState {
   // in-session miss; firing on every evaluation of a pre-existing
   // level-2 state would surprise systems that craft such states.
   if (state.level === 1 && progressed.level === 2) {
-    return ensureLevel2Grant(progressed);
+    // Second pass in the SAME step: level-2 objectives the world
+    // already satisfies (e.g. hold_200_gold) register now, not on
+    // whichever later hydrate happens to re-evaluate — save/load
+    // must never change when an achievement was earned.
+    return evaluateObjectivesAndProgression(ensureLevel2Grant(progressed));
   }
   return progressed;
 }
@@ -1926,7 +1921,7 @@ function evaluateObjectivesAndProgression(state: GameState): GameState {
 // objectives are written to the chronicle (السجل) by the same pass,
 // derived only from the real state the action produced — each exactly
 // once per kingdom (dedup by milestone id). Every milestone is false
-// at genesis (classic gold 750 / seeded band ≤900 < 2000, founding
+// at genesis (classic gold 1500 / seeded band ≤1800 < 2000, founding
 // population ≤10 < 50, 9 owned cubes < 25, no shop/mosque/school/well
 // or private business standing), so a fresh kingdom records nothing.
 // ---------------------------------------------------------------------------
@@ -2161,6 +2156,7 @@ export type GameAction =
       // coin balance (capped share, construction category). Absent =
       // the classic gold-only funding plan, bit-identical.
       payWithCoins?: boolean;
+      now?: number;
     }
   | {
       type: 'PLACE_THEME_WITH_LAND';
@@ -2172,6 +2168,7 @@ export type GameAction =
       // on it, atomically, in one confirm.
       pastureAnimal?: PastureAnimalType;
       payWithCoins?: boolean;
+      now?: number;
     }
   | { type: 'DEMOLISH_THEME'; cubeId: number; slot: SlotIndex }
   | { type: 'BUY_CUBE'; cubeId: number }
@@ -2290,22 +2287,17 @@ export type GameAction =
       type: 'APPLY_MARKET_PURCHASE';
       resource: TradedResourceKey;
       qty: number;
-      /** Integer silver (currencyVersion 2). Legacy gold payloads may
-       *  still send buyerPays (gold) and convert x100 exactly. */
-      buyerPaysSilver?: number;
-      buyerPays?: number;
+      buyerPays: number;
       sellerNameAr: string;
     }
   | {
       type: 'COLLECT_MARKET_CLAIMS';
-      collectedSilver?: number;
-      collectedGold?: number;
+      collectedGold: number;
       claimUpdatedAt: number;
     }
   | {
       type: 'SETTLE_CITIZEN_MARKET_IMPORT';
-      buyerPaysSilver?: number;
-      buyerPays?: number;
+      buyerPays: number;
       boughtQty: number;
     }
   | {
@@ -2726,7 +2718,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       }
     }
   }
-  const now = Date.now();
+  const now = ('now' in action && typeof action.now === 'number' ? action.now : Date.now());
   if (action.type === 'TICK') {
     const accrued = accruePlayTick(next.kingsCoin, now);
     return accrued === next.kingsCoin ? next : { ...next, kingsCoin: accrued };
@@ -4233,7 +4225,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         }
       }
 
-      const now = Date.now();
+      const now = action.now ?? Date.now();
       const nextCubes = baseState.cubes.map((c) => {
         if (c.id !== action.cubeId) return c;
         // Build-time herd choice: stamped only on a pasture placement,
@@ -4579,7 +4571,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         }
       }
 
-      const now = Date.now();
+      const now = action.now ?? Date.now();
       const nextCubes = baseState.cubes.map((c) => {
         if (c.id !== action.cubeId) return c;
         // Build-time herd choice: stamped only on a pasture placement,
@@ -6003,21 +5995,14 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
 
     case 'APPLY_MARKET_PURCHASE': {
       const qty = cleanStock(action.qty);
-      // Silver settlement (currencyVersion 2). A legacy gold payload
-      // converts x100 exactly — its value is preserved, not repriced.
-      const costSilver =
-        action.buyerPaysSilver !== undefined
-          ? cleanAmount(action.buyerPaysSilver)
-          : cleanAmount(action.buyerPays) * SILVER_PER_GOLD;
+      const cost = cleanAmount(action.buyerPays);
       if (qty <= 0) return state;
       // Mega-audit Tier 3 (E5, RED-03): a purchase payload must pay
-      // real money. buyerPays = 0 used to grant the full quantity
-      // free, and a cost above the treasury was silently forgiven
-      // while the goods still arrived. Now: no payment or an
-      // unpayable price rejects the purchase. Affordability is the
-      // treasury purse value (gold x100 + treasurySilver).
-      const purse = { gold: state.gold, silver: state.treasurySilver ?? 0 };
-      if (costSilver <= 0 || costSilver > purseValueSilver(purse)) {
+      // real gold. buyerPays = 0 used to grant the full quantity free,
+      // and a cost above the treasury was silently forgiven down to 0
+      // by Math.max(0, gold - cost) while the goods still arrived.
+      // Now: no payment or an unpayable price rejects the purchase.
+      if (cost <= 0 || cost > state.gold) {
         return {
           ...state,
           toasts: appendToasts(state.toasts, [
@@ -6026,18 +6011,20 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           pendingAudioCue: makeCue('error'),
         };
       }
-      const nextPurse = purseAdd(purse, -costSilver);
-      const nextLedger = appendLedger(
-        state.ledger,
-        state.day,
-        'trade',
-        -costSilver / SILVER_PER_GOLD,
-        `شراء ${STRINGS.resources[action.resource]} من ${action.sellerNameAr} (${formatSilverAr(costSilver)})`
-      );
+      const nextGold = state.gold - cost;
+      const nextLedger =
+        cost > 0
+          ? appendLedger(
+              state.ledger,
+              state.day,
+              'trade',
+              -cost,
+              `شراء ${STRINGS.resources[action.resource]} من ${action.sellerNameAr}`
+            )
+          : state.ledger;
       return evaluateObjectivesAndProgression({
         ...state,
-        gold: nextPurse.gold,
-        treasurySilver: nextPurse.silver,
+        gold: nextGold,
         warehouse: {
           ...state.warehouse,
           [action.resource]: Math.min(
@@ -6048,7 +6035,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         ledger: nextLedger,
         toasts: appendToasts(state.toasts, [
           createToast(
-            `تم شراء ${qty} ${STRINGS.resources[action.resource]} مقابل ${formatSilverAr(costSilver)}`,
+            `تم شراء ${qty} ${STRINGS.resources[action.resource]} مقابل ${cost} ذهب`,
             'success'
           ),
         ]),
@@ -6062,15 +6049,12 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // same per-write bound the Firestore rules enforce; the claim
       // timestamp must be finite — a NaN timestamp defeated the
       // monotonic replay guard and then poisoned it for every later
-      // legitimate claim. Silver since currencyVersion 2; a legacy
-      // gold payload converts x100 exactly.
-      const amountSilver = Math.min(
-        MAX_CLOUD_CLAIM_SILVER_PER_COLLECT,
-        action.collectedSilver !== undefined
-          ? cleanAmount(action.collectedSilver)
-          : cleanAmount(action.collectedGold) * SILVER_PER_GOLD
+      // legitimate claim.
+      const amount = Math.min(
+        MAX_CLOUD_CLAIM_PER_COLLECT,
+        cleanAmount(action.collectedGold)
       );
-      if (amountSilver <= 0) return state;
+      if (amount <= 0) return state;
       if (
         typeof action.claimUpdatedAt !== 'number' ||
         !Number.isFinite(action.claimUpdatedAt)
@@ -6083,43 +6067,29 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       ) {
         return state;
       }
-      const nextPurse = purseAdd(
-        { gold: state.gold, silver: state.treasurySilver ?? 0 },
-        amountSilver
-      );
       const nextLedger = appendLedger(
         state.ledger,
         state.day,
         'trade',
-        amountSilver / SILVER_PER_GOLD,
-        `مبيعات السوق العالمي (${formatSilverAr(amountSilver)})`
+        amount,
+        'مبيعات السوق العالمي'
       );
       return evaluateObjectivesAndProgression({
         ...state,
-        gold: nextPurse.gold,
-        treasurySilver: nextPurse.silver,
+        gold: state.gold + amount,
         ledger: nextLedger,
         lastMarketClaimAt: action.claimUpdatedAt,
         toasts: appendToasts(state.toasts, [
-          createToast(
-            `تم تحصيل ${formatSilverAr(amountSilver)} من مبيعات السوق العالمي`,
-            'success'
-          ),
+          createToast(`تم تحصيل ${amount} ذهب من مبيعات السوق العالمي`, 'success'),
         ]),
         pendingAudioCue: makeCue('reward'),
       });
     }
 
     case 'SETTLE_CITIZEN_MARKET_IMPORT': {
-      const paysSilver =
-        action.buyerPaysSilver !== undefined
-          ? cleanAmount(action.buyerPaysSilver)
-          : cleanAmount(action.buyerPays) * SILVER_PER_GOLD;
-      if (paysSilver <= 0) return state;
-      const settledPalace = settleOnlineCitizenImport(
-        state.palaceOfPeople,
-        paysSilver
-      );
+      const pays = Math.max(0, Math.floor(action.buyerPays));
+      if (pays <= 0) return state;
+      const settledPalace = settleOnlineCitizenImport(state.palaceOfPeople, pays);
       return {
         ...state,
         palaceOfPeople: settledPalace,

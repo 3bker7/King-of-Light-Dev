@@ -174,149 +174,6 @@ action small enough that it never slows delivery.
   changes. Desktop passes do not close Redmi 13 FPS/quality/collision;
   owner phone proof remains required.
 
-## Incident: shared market settled in gold against silver prices (2026-12-09)
-
-- Cause: the cross-kingdom market (`src/net/worldMarket.ts`) charged
-  its silver-scale listing numbers (base prices 1..220 silver) as
-  GOLD — a 10-silver fish cost 10 gold = 1,000 silver — while the
-  bourse, bank, shadow market, and local economy already settle in
-  silver. Claims, world-palace fees, and market stats were likewise
-  gold-denominated with no version marker, so a naive rename would
-  have repriced every stored balance 100x.
-- Fix: currencyVersion 2 (`src/net/marketCurrency.ts`). Legacy v1
-  docs read as gold x100 (full value preserved); v2 docs carry the
-  authoritative `*Silver` field plus a legacy mirror; ambiguous or
-  corrupt money is refused, never guessed; new writes are always v2
-  and upgrade a legacy doc in the first transaction touching it.
-  Local purchase/collect/citizen-import settle from the treasury /
-  palace silver purse; legacy gold action payloads convert x100.
-  Staged Firestore rules (§16 in FIRESTORE_RULES.md, NOT published
-  from the sandbox) accept both shapes, refuse legacy shape once a
-  doc is v2, and require a buyer qty-decrease to credit the seller
-  claim within the sale split — an old gold-settling client is
-  denied atomically against v2 docs. Publish order: rules first,
-  then client.
-- Preventive action (automated):
-  - `tests/market-silver-migration-test.ts` pins value preservation,
-    corrupt-doc refusal, split conservation, purse settlement, and
-    the dual-shape rules text. Mutation-checked: breaking the x100
-    conversion fails it.
-  - `tests/firestore-promo-denials-test.ts` pins the five normal-
-    account promo denials (mint grant, list codes, count skip,
-    backdated, future-dated) as static checks on the staged rules
-    text + client redeem transaction, since live denial proof needs
-    the published ruleset and a normal account (parent/browser
-    stage). Mutation-checked: opening `codes` list or dropping the
-    count step fails it. A static pass is never a live pass; real
-    promo codes stay forbidden until the §15 live checklist passes.
-  - Run both before pushing any market-currency, claim, palace-fee,
-    market-stats, or promo-rules change. PRO untouched.
-
-## Incident: close-visual — crossing collisions, dull low tier, rich start (2026-12-09)
-
-- Problems (measured on the parent sandbox, steer-only probe at
-  40 FPS): exact head-on with opposite lane seeds min distance
-  0.006u (both walkers bent to the same world side), perpendicular
-  crossing 0.000u, 4-way 0.029u, opposite lanes contact (<1u)
-  20.92 pair-s — crossing bodies were outside the ahead/lateral
-  window until too late. Low tier (the tier phones start on) ran
-  DPR 1.15 with terrain anisotropy 8. Starting gold 1,500 made the
-  dearest building (300) only 20% of the treasury and the essential
-  first bundle (farm+well+house+sea = 115) under 8%: no early cost
-  was a decision. ChatGPT's centralised quality/collision + 750
-  starting-gold suggestion was verified by these measurements and
-  adopted only where it held.
-- Fix (centralised, no new draw-call families, nobody hidden):
-  `computeVisionSteer` (streetPathing.ts, the single steering seam)
-  gains a predicted-closest-approach term for moving cross/oncoming
-  bodies outside its window plus one shared keep-right convention
-  for oncoming ties; `pixelRatioForTier` (qualityGovernor.ts, the
-  single quality seam) raises low-tier DPR 1.15 -> 1.2 (+8.8%
-  fragments); sand/sand-bump anisotropy 8 -> 16 (terrain only).
-  Starting gold 1,500 -> 750, seeded band 1,200-1,800 -> 600-900;
-  crops/water 10-day buffer untouched, so session one stays easy
-  (bundle 15% of treasury, ~6 bundles funded, dearest building 40%).
-- Measured after: head-on minD 2.33u, perpendicular 1.32u (1.19u at
-  20 FPS in the wider probe), 4-way 1.29u, lanes contact 7.73
-  pair-s, dense crossing contact 94.93 -> ~48 pair-s; perf68 total
-  draw objects unchanged 663 (433 buildings + 230 citizens), tsc 0.
-  citizen-motion2 remains flaky on BOTH trees (parent 10-12/13,
-  here 11-12/13; footprint samples ~0.33% here vs ~0.22-0.27%
-  parent — a recorded trade-off, pair/contact seconds not worse).
-- Preventive action (automated): `tests/close-visual-test.ts`
-  (21 checks: crossing/head-on/lanes clearance + arrival, DPR and
-  anisotropy floors, no-hide scan of applyQualityTier, 750/band/
-  bundle/dearest/food-water/anchor pins). Proven 8/21 on the parent
-  tree, 21/21 here. Run it with collision-quality, gemini-priorities,
-  adaptive-performance and perf68 before pushing any steering,
-  quality-tier, texture or genesis-endowment change. Desktop passes
-  do not close Redmi 13 FPS/quality/collision; owner phone proof
-  (40 FPS baseline, DPR 1.2 fragment cost) remains required.
-
-## Incident: close-readiness remainder of the 2026-12-07 audit (2026-12-09)
-
-- Problems: Firestore rules existed only as a copy-paste block in
-  `FIRESTORE_RULES.md` (no `firebase.json` / `firestore.rules` /
-  `.firebaserc`, so nothing was deployable or emulator-testable from
-  the repo); the monthly decision log was written but shown nowhere;
-  the NB-043 grammar gate covered only the model conversation path,
-  while seed-path generation and the conversation-book display
-  shipped lines ungated; movement/FPS evidence had no fixed
-  waypoint method, so frame-rate effects were argued, not measured.
-- Fix: `firestore.rules` extracted byte-identical from the reviewed
-  block + `firebase.json` (auth/firestore emulators) +
-  `firestore.indexes.json` + `.firebaserc` (project matches
-  `firebaseConfig.ts`); grammar checks extracted verbatim to
-  `src/game/grammarGate.ts` (modelWiring re-exports, one source) and
-  applied before seed-path recording and before book display
-  (failing saved lines show an honest placeholder, rule ids kept in
-  the view model, stored log untouched); `src/game/decisionEvidence.ts`
-  + CitizenCard section show one latest monthly decision with its
-  recorded factors/outcome (null hides, nothing invented).
-- Preventive action (automated): `tests/close-readiness-test.ts`
-  (28 checks) fails on rules/MD drift, project mismatch, allow-if-true,
-  missing catch-all deny, ungated display/generation, invisible or
-  fabricated decision evidence, and waypoint arrival/length changing
-  with frame rate (60/30/15 FPS) or FPS-sampler p95 drift. Run it
-  before pushing any Firebase, dialogue, decision-log, or movement
-  change. Emulator compile still requires firebase-tools + Java
-  (absent here — reported, not faked); desktop waypoint numbers are
-  not phone FPS proof. No live deploy, no PRO change.
-- Gemini measurement tool: no Gemini artifact was present in the
-  workspace to merge; the waypoint + fpsSampler method above was
-  built and verified locally instead of taking external code as-is.
-  Any future Gemini tool must pass this gate plus lint/build before
-  adoption.
-
-## Incident: close-workers — Gemini ideas audit gaps (2026-12-09)
-
-- Problems (measured, test 3/13 on the parent tree): (1) crew
-  extraction + payroll paid EVERY claimant seated on a slot — over
-  crewSize, theme-mismatched, duplicated records; (2) duplicated
-  synced fax/embassy records raised duplicate advisor alerts and
-  inflated the badge; (3) a corrupt shared price (NaN/negative/
-  Infinity/0) fell to a floor price instead of the anchor the price
-  law promises; (4) a stale out-of-order Blackboard post overwrote a
-  newer shared fact and a non-finite month was accepted. The rest of
-  the Gemini list already held (labor/housing queues, vision
-  separation, stale-advisor filter, silver pricing, episodic memory)
-  and was NOT rebuilt; Web Workers/SharedArrayBuffer/new queue or
-  pricing engines were rejected as unproven here.
-- Fix (smallest safe, one seam each): shared `seatedCrewBySlot`
-  (cap + theme match + one job per citizen + id order) feeding both
-  crew extraction and payroll; notification dedupe by stable id;
-  `liveOrAnchor` guard in pricing; Blackboard stale/non-finite post
-  refusal (same-month refresh still lands).
-- Preventive action (automated): `tests/close-workers-test.ts`
-  (13 checks) fails on over-cap/mismatched/duplicate crew pay,
-  duplicate alerts, corrupt-price floor fallback, and stale shared
-  facts. Run it with gemini-priorities, noor-brain,
-  market-silver-migration, advisor, action-notifications,
-  payroll-crew and payroll-v1 before pushing any labor, advisor,
-  pricing or shared-memory change. pricing-test 54/7 is pre-existing
-  (identical on parent pricing.ts; stale pre-silver anchors).
-  Desktop passes are not phone proof. No push, no PRO change.
-
 ## Incident: fabricated monopoly evidence + silent harness builds (2026-12-09)
 
 - Problems: (1) `monthlyProcessor` computed
@@ -402,3 +259,18 @@ action small enough that it never slows delivery.
 3. Add the smallest documented preventive action — an automated
    check/gate where feasible — and record it here.
 4. Prove the check fails on the old state and passes on the new one.
+
+## Determinism / resume identity (2026-12-09)
+- Proven causes of same-seed and resume mismatch: wall-clock
+  `builtAt`/kingsCoin stamps in the certification harness path,
+  module-level gold-ledger counter leaking ids across kingdoms in
+  one process, level-2 objectives registering only on a later
+  hydrate, and hydrate re-deriving a stored citizen class with
+  post-monthly-pass jobs (flipping class + appending history).
+- Fixes: placement actions may carry `now` (live default unchanged),
+  fresh kingdoms reseed the ledger counter, level-up evaluates
+  level-2 objectives in the same step, hydrate derives class only
+  where absent and preserves stored verdicts.
+- Preventive gate: `bun tests/determinism-resume-test.ts` — 6 months,
+  rerun + mid-save resume byte-identical every month. Run before any
+  save/hydrate/objective/class/ledger change. PRO untouched.

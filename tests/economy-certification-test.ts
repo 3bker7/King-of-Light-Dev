@@ -129,7 +129,7 @@ function buildKingdom(seed: number, pattern: string): GameState {
     [9, 9, 'well'], [9, 10, 'sea'], [9, 11, 'farm'], [11, 11, 'house'],
   ];
   for (const [col, row, themeId] of builds) {
-    s = gameReducer(s, { type: 'PLACE_THEME', cubeId: at(s, col, row).id, themeId });
+    s = gameReducer(s, { type: 'PLACE_THEME', cubeId: at(s, col, row).id, themeId, now: BASE });
     // A silently refused build would certify a different kingdom
     // than the one named — fail loudly instead.
     if (at(s, col, row).themeId !== themeId && at(s, col, row).secondThemeId !== themeId) {

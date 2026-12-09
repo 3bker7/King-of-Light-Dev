@@ -2001,11 +2001,21 @@ export function sanitizeCitizensOnHydrate(
   // stored class contradicting real state beyond its hysteresis band is
   // corrected. Runs last on purpose: wealth distribution above is itself
   // a class input.
-  const classed = applyDerivedClasses(
+  // Honest-save idempotence: a stored valid class is the monthly
+  // pass's verdict for that month; re-deriving at load (with jobs
+  // assigned after that pass) flipped classes and appended history,
+  // so save/load changed history. Derive only where class is absent
+  // (old saves), preserving every stored verdict byte-identical.
+  const derivedAll = applyDerivedClasses(
     reconciled.citizens,
     cubes,
     safeTotalMonths
   );
+  const classed = {
+    citizens: derivedAll.citizens.map((c, i) =>
+      reconciled.citizens[i].wealthClass ? reconciled.citizens[i] : c
+    ),
+  };
 
   return {
     citizens: classed.citizens,
