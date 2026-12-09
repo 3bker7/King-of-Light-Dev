@@ -74,6 +74,7 @@ import {
   isCellWalkable,
   isCorridorPinchPoint,
   isSegmentClear,
+  pointInFootprintBucket,
   offsetStreetWaypoints,
   PERSONAL_SPACE_RADIUS,
   type StreetGrid,
@@ -950,6 +951,7 @@ export class PeopleAgentsManager {
   // rects). Cleared on every sync — the kingdom may have changed.
   private workSpotPointCache = new Map<string, AnchorPoint>();
   private streetGrid: StreetGrid | null = null;
+  private streetGridSignature = '';
   private lastCubes: Cube[] = [];
   private lastSatisfaction = 60;
   private lastRoleSignature = '';
@@ -1045,7 +1047,7 @@ export class PeopleAgentsManager {
     a: LivingAgent | null; camp: CampAgent | null;
     ox: number; oz: number; fx: number; fz: number; moving: boolean;
   }[] = [];
-  private sepBuckets = new Map<string, number[]>();
+  private sepBuckets = new Map<number, number[]>();
 
   constructor(blobShadowTexture: THREE.CanvasTexture | null) {
     // Round-1 (E6): the robe is now a torso tunic (0.52..1.18) over separate
@@ -1822,6 +1824,15 @@ export class PeopleAgentsManager {
     z: number,
     allowedFieldCubeId?: number
   ): boolean {
+    // Perf: exact spatial-bucket equivalent (streetPathing) — the
+    // old 3x3 scan allocated a themes array + centre + rect object
+    // per building per call, and separation calls this up to
+    // 8 candidates x 2 passes x every body every frame.
+    if (this.streetGrid) {
+      return pointInFootprintBucket(
+        this.streetGrid, x, z, allowedFieldCubeId
+      );
+    }
     const cell = worldToCell(x, z);
     if (!cell) return false;
     for (let r = cell.row - 1; r <= cell.row + 1; r++) {
@@ -1836,8 +1847,6 @@ export class PeopleAgentsManager {
         ];
         for (const [slot, themeId] of themes) {
           if (!themeId || themeId === 'sea') continue;
-          // Farm law: field rects are footprints for everyone
-          // except that field's own working farmer.
           if (
             WALKABLE_FIELD_THEMES.has(themeId) &&
             cube.id === allowedFieldCubeId
@@ -2140,7 +2149,7 @@ export class PeopleAgentsManager {
         const b = bodies[idx];
         const bx = b.a ? b.a.x + b.a.sepX : b.camp ? b.camp.x + b.camp.sepX : b.ox;
         const bz = b.a ? b.a.z + b.a.sepZ : b.camp ? b.camp.z + b.camp.sepZ : b.oz;
-        const key = `${Math.floor(bx / CELL)},${Math.floor(bz / CELL)}`;
+        const key = (Math.floor(bx / CELL) + 64) * 128 + (Math.floor(bz / CELL) + 64);
         const arr = buckets.get(key);
         if (arr) arr.push(idx);
         else buckets.set(key, [idx]);
@@ -2165,7 +2174,7 @@ export class PeopleAgentsManager {
         const bz = Math.floor(mz / CELL);
         for (let gx = bx - 1; gx <= bx + 1; gx++) {
           for (let gz = bz - 1; gz <= bz + 1; gz++) {
-            const arr = buckets.get(`${gx},${gz}`);
+            const arr = buckets.get((gx + 64) * 128 + (gz + 64));
             if (!arr) continue;
             for (const j of arr) {
               if (j === i) continue;
@@ -4469,8 +4478,24 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     this.mosqueSpots.clear();
     this.clinicSpots = [];
 
-    // Element 2.1: Rebuild 12x12 walkability street grid from current cubes
-    this.streetGrid = buildStreetGrid(cubes, seaCoords);
+    // Element 2.1: 12x12 walkability street grid. Perf: rebuild only
+    // when the layout (owner/themes/sea) actually changed — sync runs
+    // ~1/s and a full rebuild (rects + buckets + pinch scan) was a
+    // recurring hitch with an unchanged kingdom. Cube/sea references
+    // still refresh so readers never see stale objects.
+    let layoutSig = `${seaCoords.length}|`;
+    for (let i = 0; i < cubes.length; i++) {
+      const c = cubes[i];
+      layoutSig += `${c.owner === 'player' ? 1 : 0}${c.themeId ?? ''}/${c.secondThemeId ?? ''};`;
+    }
+    for (const sc of seaCoords) layoutSig += `${sc.x},${sc.z};`;
+    if (!this.streetGrid || layoutSig !== this.streetGridSignature) {
+      this.streetGrid = buildStreetGrid(cubes, seaCoords);
+      this.streetGridSignature = layoutSig;
+    } else {
+      this.streetGrid.cubes = cubes;
+      this.streetGrid.seaCoords = seaCoords;
+    }
 
     const staffedWorkSlots: Array<{
       role: CitizenRoleId;

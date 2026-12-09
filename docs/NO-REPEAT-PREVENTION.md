@@ -408,3 +408,23 @@ action small enough that it never slows delivery.
   proof. Preventive test: `bun tests/live-bundle-gate-test.ts`
   ALL PASS (unchanged bundle rejected, changed bundle accepted).
   Game quality/DPR untouched. PRO untouched.
+
+## Deep perf: spatial buckets for pinch/footprint (owner still heavy after DD8, 2026-12-09)
+- Owner Redmi 13: still heavy after index-DD8lW64-.js. CPU profile of
+  the perf68 workload (68 citizens): footprint/pinch scans were the
+  top cost — separation ran up to 8 candidates x 2 passes x every
+  body, each scanning every obstacle rect in the kingdom and
+  allocating rect/theme objects per call. Draw calls 663, tris 38.7k
+  (draw-call bound, not geometry); shadows off at touch start tier.
+- Fix: exact per-cell spatial buckets in streetPathing
+  (obstacleRectsByCell grown by span cap, footprintRectsByCell),
+  pointInFootprintBucket used by isSegmentClear + peopleAgents,
+  numeric separation bucket keys, street grid rebuilt only when the
+  layout signature changes. No quality/DPR/detail/element change.
+- Measured desktop perf68: people update avg 1.53->0.74ms,
+  p95 3.24->1.15ms. Preventive test tests/perf-deep-test.ts proves
+  bucket spans/pinch/footprint identical to brute-force scans over
+  6,460 points (incl. own-field allowance).
+- Rule: per-frame spatial checks must read a bucket, never scan the
+  kingdom; equivalence to the brute-force law must be test-proven.
+  Acceptance still owner Redmi 13 feeling it lighter; not closed.

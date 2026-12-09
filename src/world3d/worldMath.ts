@@ -121,17 +121,24 @@ export function getBaseDesertHeight(x: number, z: number): number {
   const maxAxis = Math.max(Math.abs(x), Math.abs(z));
   const edgeFactor = THREE.MathUtils.smoothstep(maxAxis, 46, 125);
   const gentleCenter = fbmNoise(x * 0.025, z * 0.025) * 0.22;
+  // Perf exact skip: edgeFactor is 0 inside maxAxis<=46 (most citizen
+  // ground checks), so the outer-dune fbm/sin contribute exactly 0.
   const outerDunes =
-    (fbmNoise(x * 0.018 + 7.3, z * 0.018 - 4.1) * 0.5 + 0.5) * 8.5 * edgeFactor +
-    Math.sin(x * 0.045 + z * 0.03) * 1.4 * edgeFactor;
+    edgeFactor === 0
+      ? 0
+      : (fbmNoise(x * 0.018 + 7.3, z * 0.018 - 4.1) * 0.5 + 0.5) * 8.5 * edgeFactor +
+        Math.sin(x * 0.045 + z * 0.03) * 1.4 * edgeFactor;
   // Round-1 graphics: a far dune ridge for horizon silhouette. The gate starts
   // at 64 (beyond the 60-unit playable half-extent) so every height inside the
   // buildable kingdom stays bit-identical to the pre-graphics terrain.
   const ridgeFactor = THREE.MathUtils.smoothstep(maxAxis, 64, 155);
+  // Perf exact skip: ridgeFactor is 0 throughout the playable area.
   const duneRidge =
-    ridgeFactor *
-    ((fbmNoise(x * 0.011 - 3.7, z * 0.011 + 9.2) * 0.5 + 0.5) * 13 +
-      Math.max(0, Math.sin(x * 0.021 + z * 0.013 + 1.7)) * 4.5);
+    ridgeFactor === 0
+      ? 0
+      : ridgeFactor *
+        ((fbmNoise(x * 0.011 - 3.7, z * 0.011 + 9.2) * 0.5 + 0.5) * 13 +
+          Math.max(0, Math.sin(x * 0.021 + z * 0.013 + 1.7)) * 4.5);
   return gentleCenter + outerDunes + duneRidge;
 }
 

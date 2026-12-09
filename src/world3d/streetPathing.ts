@@ -42,6 +42,18 @@ export interface StreetGrid {
   fieldCells: Uint8Array;
   /** Solid obstacle rectangles (building footprints + sea cells), each expanded by CITIZEN_BODY_RADIUS — spans are measured for a citizen's centre against these. */
   obstacleRects: FootprintRect[];
+  /**
+   * Perf (owner Redmi 13 still heavy 2026-12-09 after DD8): per-cell
+   * spatial buckets so per-frame pinch/footprint checks touch only
+   * rects that can affect the point, instead of scanning every rect
+   * in the kingdom for every separation candidate. Exact same
+   * results: a rect farther than the span cap cannot change a span,
+   * and a footprint rect is bucketed into every cell it overlaps.
+   */
+  obstacleRectsByCell?: FootprintRect[][];
+  footprintRectsByCell?: Array<Array<{
+    rect: FootprintRect; cubeId: number; isField: boolean;
+  }>>;
 }
 
 /**
@@ -270,9 +282,38 @@ export function freeSpansAt(
   x: number,
   z: number
 ): { x: number; z: number; max: number } {
-  const spanX = axisCentreSpan(grid.obstacleRects, x, z, 'x');
-  const spanZ = axisCentreSpan(grid.obstacleRects, x, z, 'z');
+  const cell = worldToCell(x, z);
+  const rects =
+    cell && grid.obstacleRectsByCell
+      ? grid.obstacleRectsByCell[cell.id]
+      : grid.obstacleRects;
+  const spanX = axisCentreSpan(rects, x, z, 'x');
+  const spanZ = axisCentreSpan(rects, x, z, 'z');
   return { x: spanX, z: spanZ, max: Math.max(spanX, spanZ) };
+}
+
+/** Bucket rects into every grid cell the rect (grown by `grow`) overlaps. */
+function bucketRects<T extends { rect: FootprintRect }>(
+  entries: T[],
+  grow: number
+): T[][] {
+  const buckets: T[][] = Array.from(
+    { length: GRID_SIZE * GRID_SIZE },
+    () => []
+  );
+  for (const e of entries) {
+    const r = e.rect;
+    const c0 = Math.max(0, Math.floor((r.minX - grow + 60) / CELL_SIZE));
+    const c1 = Math.min(GRID_SIZE - 1, Math.floor((r.maxX + grow + 60) / CELL_SIZE));
+    const r0 = Math.max(0, Math.floor((r.minZ - grow + 60) / CELL_SIZE));
+    const r1 = Math.min(GRID_SIZE - 1, Math.floor((r.maxZ + grow + 60) / CELL_SIZE));
+    for (let row = r0; row <= r1; row++) {
+      for (let col = c0; col <= c1; col++) {
+        buckets[row * GRID_SIZE + col].push(e);
+      }
+    }
+  }
+  return buckets;
 }
 
 /**
@@ -398,6 +439,35 @@ export function buildStreetGrid(
       });
     }
   }
+  // Spatial buckets (see StreetGrid): obstacle rects grown by the
+  // span cap, footprint rects exact. Built once per grid rebuild;
+  // per-frame checks then read one cell bucket.
+  const obstacleRectsByCell = bucketRects(
+    obstacleRects.map((rect) => ({ rect })),
+    CITIZEN_PASSING_CENTRE_DISTANCE
+  ).map((b) => b.map((e) => e.rect));
+  const footprintEntries: Array<{
+    rect: FootprintRect; cubeId: number; isField: boolean;
+  }> = [];
+  for (const c of cubes) {
+    if (c.owner !== 'player') continue;
+    const cc = cellToWorldCenter(c.row, c.col);
+    const slots: Array<{ slot: SlotIndex; themeId: ThemeId | null }> = [
+      { slot: 0, themeId: c.themeId },
+      { slot: 1, themeId: c.secondThemeId },
+    ];
+    for (const { slot, themeId } of slots) {
+      if (!themeId || themeId === 'sea') continue;
+      footprintEntries.push({
+        rect: getBuildingFootprintRect(
+          themeId, THEMES[themeId].footprint, slot, cc
+        ),
+        cubeId: c.id,
+        isField: WALKABLE_FIELD_THEMES.has(themeId),
+      });
+    }
+  }
+  const footprintRectsByCell = bucketRects(footprintEntries, 0.02);
   const grid: StreetGrid = {
     blocked,
     cubes,
@@ -405,6 +475,8 @@ export function buildStreetGrid(
     pinchCells: new Uint8Array(GRID_SIZE * GRID_SIZE),
     fieldCells,
     obstacleRects,
+    obstacleRectsByCell,
+    footprintRectsByCell,
   };
   for (let i = 0; i < cubes.length; i++) {
     const c = cubes[i];
@@ -495,6 +567,36 @@ export function findWalkableCellForPoint(
 }
 
 /**
+ * Exact bucket equivalent of isPointInsideAnyBuildingFootprint for
+ * this grid (same rects, same -0.02 pad, same field allowance);
+ * falls back to the full scan for hand-built grids without buckets.
+ */
+export function pointInFootprintBucket(
+  grid: StreetGrid,
+  x: number,
+  z: number,
+  allowedFieldCubeId?: number
+): boolean {
+  const cell = worldToCell(x, z);
+  if (!cell || !grid.footprintRectsByCell) {
+    return isPointInsideAnyBuildingFootprint(
+      x, z, grid.cubes, allowedFieldCubeId, false
+    );
+  }
+  for (const e of grid.footprintRectsByCell[cell.id]) {
+    if (e.isField && e.cubeId === allowedFieldCubeId) continue;
+    const r = e.rect;
+    if (
+      x >= r.minX + 0.02 && x <= r.maxX - 0.02 &&
+      z >= r.minZ + 0.02 && z <= r.maxZ - 0.02
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
  * Checks whether a straight line segment (ax, az) -> (bx, bz) stays clear of:
  * - all sea cells / water planes,
  * - all blocked full-building cells (except an optional doorstep cell margin outside its footprint),
@@ -542,15 +644,7 @@ export function isSegmentClear(
       return false;
     }
 
-    if (
-      isPointInsideAnyBuildingFootprint(
-        px,
-        pz,
-        grid.cubes,
-        allowedFieldCubeId,
-        false
-      )
-    ) {
+    if (pointInFootprintBucket(grid, px, pz, allowedFieldCubeId)) {
       return false;
     }
   }
