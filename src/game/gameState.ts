@@ -2077,6 +2077,10 @@ function withEventRegistration(prev: GameState, next: GameState): GameState {
         deferred: false,
         history: [...pg.history, pg.chosen.category].slice(-24),
         completed: pg.completed + 1,
+        interests: {
+          ...pg.interests,
+          [pg.chosen.category]: Math.min(10, (pg.interests?.[pg.chosen.category] ?? 0) + 3),
+        },
       },
       toasts: appendToasts(out.toasts, [
         createToast(
@@ -6460,7 +6464,16 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       if (!choice) return state;
       return {
         ...state,
-        personalGoal: { ...pg, chosen: choice, deferred: false },
+        personalGoal: {
+          ...pg,
+          chosen: choice,
+          deferred: false,
+          chosenMonth: state.totalMonths,
+          interests: {
+            ...pg.interests,
+            [choice.category]: Math.min(10, (pg.interests?.[choice.category] ?? 0) + 2),
+          },
+        },
         toasts: appendToasts(state.toasts, [
           createToast(`هدفك الشخصي للمستوى ${pg.level}: ${choice.labelAr} — اختياري، ويمكنك تغييره أو تأجيله في أي وقت`, 'info'),
         ]),
@@ -6471,7 +6484,17 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       const pg = state.personalGoal ?? createPersonalGoalState();
       return {
         ...state,
-        personalGoal: { ...pg, chosen: null, deferred: true },
+        personalGoal: {
+          ...pg,
+          chosen: null,
+          deferred: true,
+          interests: pg.chosen
+            ? {
+                ...pg.interests,
+                [pg.chosen.category]: Math.max(-10, (pg.interests?.[pg.chosen.category] ?? 0) - 1),
+              }
+            : pg.interests,
+        },
       };
     }
 

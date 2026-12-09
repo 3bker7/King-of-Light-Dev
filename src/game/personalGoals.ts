@@ -130,9 +130,15 @@ export function personalGoalChoices(state: GameState): PersonalGoalChoice[] {
     ...PERSONAL_GOAL_CATEGORIES.slice(offset),
     ...PERSONAL_GOAL_CATEGORIES.slice(0, offset),
   ];
+  // Interest weights (learned gradually from choose/complete/defer)
+  // rank suggestions, but recent systems stay behind untried ones so
+  // there is no unjustified repetition and discovery continues.
+  const interest = (c: PersonalGoalCategory) => pg.interests?.[c] ?? 0;
+  const byInterest = (a: PersonalGoalCategory, b: PersonalGoalCategory) =>
+    interest(b) - interest(a);
   const ordered = [
-    ...rotated.filter((c) => !recent.has(c)),
-    ...rotated.filter((c) => recent.has(c)),
+    ...rotated.filter((c) => !recent.has(c)).sort(byInterest),
+    ...rotated.filter((c) => recent.has(c)).sort(byInterest),
   ];
   return ordered.slice(0, 4).map((category) => {
     const current = personalGoalMetric(state, category);
@@ -178,11 +184,22 @@ export function sanitizePersonalGoalState(
       };
     }
   }
+  const interests: PersonalGoalState['interests'] = {};
+  if (r.interests && typeof r.interests === 'object') {
+    for (const c of PERSONAL_GOAL_CATEGORIES) {
+      const v = (r.interests as Record<string, unknown>)[c];
+      if (typeof v === 'number' && Number.isFinite(v)) {
+        interests[c] = Math.max(-10, Math.min(10, v));
+      }
+    }
+  }
   return {
     level,
     chosen,
     deferred: r.deferred === true,
     history,
     completed: clamp(r.completed, 100000),
+    interests,
+    chosenMonth: clamp(r.chosenMonth, 100000),
   };
 }

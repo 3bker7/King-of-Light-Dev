@@ -84,5 +84,27 @@ const forged = sanitizePersonalGoalState({
 check('forged save bounded', !!forged && forged.level <= 100000 && forged.history.length <= 24
   && (forged.chosen?.target ?? 0) <= 1e9, JSON.stringify(forged));
 
+// Interest weights learn gradually; suggestions follow the player.
+let learner = gameReducer(fresh, { type: 'CHOOSE_PERSONAL_GOAL', category: choices[0].category });
+check('interest weight rises on choose',
+  (learner.personalGoal?.interests?.[choices[0].category] ?? 0) === 2);
+check('chosen goal carries state snapshot month',
+  learner.personalGoal?.chosenMonth === fresh.totalMonths
+  && learner.personalGoal?.chosen?.current === choices[0].current);
+learner = gameReducer(learner, { type: 'DEFER_PERSONAL_GOAL' });
+check('defer lowers interest, no punishment',
+  (learner.personalGoal?.interests?.[choices[0].category] ?? 0) === 1
+  && learner.gold === fresh.gold);
+const tradeFan: GameState = { ...fresh, personalGoal: { level: 1, chosen: null, deferred: false, history: [], completed: 0, interests: { trade: 10 } } };
+check('suggestions differ by player interest',
+  personalGoalChoices(tradeFan)[0].category === 'trade');
+const recentDone: GameState = { ...fresh, personalGoal: { level: 5, chosen: null, deferred: false, history: ['food', 'housing', 'work', 'economy', 'trade', 'welfare'], completed: 4 } };
+check('no unjustified repeat of recent systems',
+  personalGoalChoices(recentDone).every((c) => !recentDone.personalGoal!.history.includes(c.category)));
+let ignorer = fresh;
+for (let i = 0; i < 5; i++) ignorer = gameReducer(ignorer, { type: 'DEFER_PERSONAL_GOAL' });
+check('ignoring every goal never stops play',
+  ignorer.personalGoal?.level === 1 && personalGoalChoices(ignorer).length === 4);
+
 console.log(`\n${pass}/${pass + fail}`);
 if (fail) process.exit(1);

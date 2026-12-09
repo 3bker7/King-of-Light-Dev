@@ -618,6 +618,11 @@ export interface PersonalGoalState {
   deferred: boolean;
   history: PersonalGoalCategory[];
   completed: number;
+  /** Player interest weights per system; shift gradually with
+   * choose/complete/defer so suggestions follow the player. */
+  interests?: Partial<Record<PersonalGoalCategory, number>>;
+  /** Month the current goal was accepted (state snapshot stamp). */
+  chosenMonth?: number;
 }
 
 /** One emergent accomplishment in the kingdom chronicle (السجل):
