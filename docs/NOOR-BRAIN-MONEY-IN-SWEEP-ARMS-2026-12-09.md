@@ -24,7 +24,7 @@ So the two runners are the same arms on five of the eight comparisons, and on th
 ## What this changes
 - Towns' weight higher with the concession (last 50) still holds on all four seeds in this set too.
 - With seed 13 and seed 5 read from this set, the people direction changes: lower with the concession on 13 and 17, higher only on 777, nearly equal on 5. Direction of population was already mixed; it stays mixed.
-- Treasury and standing directions are unchanged from the money-runner table except where noted above.
+- Treasury (last 50): seed 13 flips to higher with the concession (13,434 to 14,397; it was lower in the money-runner table). Seed 5 treasury is about equal (11,959 to 12,057). Seeds 17 and 777 are unchanged. Standing (last 50): seed 13 flips to higher (0.622 to 0.655); seed 5 is higher (0.620 to 0.646); 17 and 777 unchanged. Correction: an earlier line in this paragraph said these were unchanged; that was wrong for seed 13.
 
 ## Not done yet
 Richest-tenth fix, debt against wealth, and the political-decision-mark candidate. The cause of the two mid-run departures is open.
