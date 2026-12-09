@@ -233,18 +233,21 @@ export function createBuildingLibrary(
   // All building materials use procedural 512px canvas maps + roughness maps (zero flat colors)
   const materials = {
     plaster: new THREE.MeshStandardMaterial({
+      color: 0xffe0b8,
       map: tex.plaster,
       roughnessMap: tex.plaster,
       roughness: 0.9,
       metalness: 0.02,
     }),
     terracotta: new THREE.MeshStandardMaterial({
+      color: 0xffd2b8,
       map: tex.terracotta,
       roughnessMap: tex.terracotta,
       roughness: 0.72,
       metalness: 0.03,
     }),
     stone: new THREE.MeshStandardMaterial({
+      color: 0xd8e2e8,
       map: tex.stone,
       roughnessMap: tex.stone,
       roughness: 0.92,
@@ -294,7 +297,7 @@ export function createBuildingLibrary(
     }),
     foliageMain: new THREE.MeshStandardMaterial({
       map: tex.thatch,
-      color: 0x3b6e44,
+      color: 0x2f7d46,
       roughness: 0.86,
       metalness: 0.0,
     }),
@@ -306,7 +309,7 @@ export function createBuildingLibrary(
     }),
     cropGreen: new THREE.MeshStandardMaterial({
       map: tex.thatch,
-      color: 0x5a9649,
+      color: 0x4da33f,
       roughness: 0.82,
       metalness: 0.0,
     }),
@@ -318,7 +321,7 @@ export function createBuildingLibrary(
     }),
     fruitAccent: new THREE.MeshStandardMaterial({
       map: tex.plaster,
-      color: 0xc9623b,
+      color: 0xd95f2b,
       roughness: 0.65,
       metalness: 0.02,
     }),
@@ -347,19 +350,19 @@ export function createBuildingLibrary(
     }),
     goldAccent: new THREE.MeshStandardMaterial({
       map: tex.marble,
-      color: 0xdcb043,
+      color: 0xf0b429,
       roughness: 0.28,
       metalness: 0.72,
     }),
     bannerTeal: new THREE.MeshStandardMaterial({
       map: tex.plaster,
-      color: 0x1a6157,
+      color: 0x0f766e,
       roughness: 0.8,
       side: THREE.DoubleSide,
     }),
     bannerCrimson: new THREE.MeshStandardMaterial({
       map: tex.plaster,
-      color: 0xa44736,
+      color: 0xb91c1c,
       roughness: 0.8,
       side: THREE.DoubleSide,
     }),

@@ -4,16 +4,16 @@ export interface SkySample {
   secondsOfDay: number;
   darkness: number; // 0 by full day (06:30..17:30), 1 by full night (19:00..05:00)
   lampGlow: number; // Same curve as darkness: ramps up 17:30->19:00, down 05:00->06:30
-  sunIntensity: number; // 0.35 (night moonlight) .. 2.30 (noon anchor)
+  sunIntensity: number; // 0.35 (night moonlight) .. 2.55 (noon anchor)
   sunColorHex: number; // 0xffd9a0 at 12:00, 0x8fb4ff at night
   sunOffset: { x: number; y: number; z: number }; // (+70, 78, +40) at 12:00
   hemiSkyHex: number; // 0xcfe8ef at 12:00
   hemiGroundHex: number; // 0xcaa96a at 12:00
-  hemiIntensity: number; // 0.75 at 12:00
+  hemiIntensity: number; // 0.64 at 12:00
   fogColorHex: number; // 0xe8d9b0 at 12:00
   skyColorHex: number;
-  exposure: number; // 1.12 at 12:00, floor >= 0.85 (0.88 at night)
-  envIntensity: number; // 1.0 at 12:00, 0.32 at night
+  exposure: number; // 1.08 at 12:00, floor >= 0.85 (0.88 at night)
+  envIntensity: number; // 0.82 at 12:00, 0.32 at night
   starOpacity: number; // 0 by day, 0.92 at night
   moonOpacity: number; // 0 by day, 0.95 at night
   moonProgress: number; // 0 at 18:00, 0.5 at 00:00, 1 at 06:00
@@ -77,7 +77,7 @@ function lerpColorHex(a: number, b: number, t: number): number {
 
 /**
  * Pure continuous sky/lighting evaluator driven strictly by secondsOfDay (0..86399).
- * - Exact Prompt-1-v4 golden grade at 12:00 noon (sun 0xffd9a0 @ 2.3, hemi 0.75, exposure 1.12, fog 0xe8d9b0)
+ * - Building-contrast grade at 12:00 noon (sun 0xffd9a0 @ 2.55, hemi 0.64, exposure 1.08, fog 0xe8d9b0)
  * - Strictly monotonic intensity rising through dawn (05:00 -> 12:00) and falling through dusk (12:00 -> 19:00)
  * - Cool silver-blue moonlight (0x8fb4ff @ 0.35) and indigo night temperature with exposure >= 0.85
  * - Zero discontinuities across midnight wrap (23:59 -> 00:00 -> 06:00)
@@ -111,8 +111,8 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
   // Golden low-sun tint peaks during dawn & dusk, strictly 0 at noon (12:00) and full night
   const goldenFactor = Math.sin(dayElevation * Math.PI);
 
-  // Directional light intensity: 0.35 moonlight floor -> 2.30 noon anchor
-  const sunIntensity = lerp(0.35, 2.3, dayElevation);
+  // Directional light intensity: 0.35 moonlight floor -> 2.55 noon anchor
+  const sunIntensity = lerp(0.35, 2.55, dayElevation);
 
   // Directional light color temperature: cool moon -> warm amber dawn/dusk -> noon white-gold
   const baseLightHex = lerpColorHex(
@@ -136,7 +136,7 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
     GOLDEN_HEMI_GROUND_HEX,
     goldenFactor * 0.35
   );
-  const hemiIntensity = lerp(0.32, 0.75, dayElevation);
+  const hemiIntensity = lerp(0.32, 0.64, dayElevation);
 
   // Fog & sky color temperature
   const fogBase = lerpColorHex(NIGHT_FOG_HEX, NOON_FOG_HEX, 1 - darkness);
@@ -145,9 +145,9 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
   const skyBase = lerpColorHex(NIGHT_SKY_HEX, NOON_SKY_HEX, 1 - darkness);
   const skyColorHex = lerpColorHex(skyBase, GOLDEN_SKY_HEX, goldenFactor * 0.5);
 
-  // Exposure stays strictly >= 0.85 so night remains readable while 12:00 hits exact 1.12
-  const exposure = lerp(0.88, 1.12, dayElevation);
-  const envIntensity = lerp(0.32, 1.0, dayElevation);
+  // Exposure stays strictly >= 0.85 so night remains readable while 12:00 hits exact 1.08
+  const exposure = lerp(0.88, 1.08, dayElevation);
+  const envIntensity = lerp(0.32, 0.82, dayElevation);
 
   // Sun arc (06:00 -> 18:00): sweeps East -> Noon (+70, 78, +40) -> West
   const sunP = clamp01(

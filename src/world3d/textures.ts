@@ -187,7 +187,7 @@ export function createPlasterTexture(maxAnisotropy: number): THREE.CanvasTexture
   const [canvas, ctx] = createCanvas(size, size);
   const rand = makeSeededRandom(1103);
 
-  ctx.fillStyle = '#E6D6BC';
+  ctx.fillStyle = '#DFC49C';
   ctx.fillRect(0, 0, size, size);
 
   // Subtle weathered plaster patches & water stains
@@ -197,8 +197,8 @@ export function createPlasterTexture(maxAnisotropy: number): THREE.CanvasTexture
     const r = 24 + rand() * 75;
     const grad = ctx.createRadialGradient(x, y, 2, x, y, r);
     const warm = rand() > 0.45;
-    grad.addColorStop(0, warm ? 'rgba(176, 148, 112, 0.14)' : 'rgba(252, 244, 228, 0.16)');
-    grad.addColorStop(1, 'rgba(230, 214, 188, 0)');
+    grad.addColorStop(0, warm ? 'rgba(154, 112, 70, 0.22)' : 'rgba(255, 240, 214, 0.18)');
+    grad.addColorStop(1, 'rgba(223, 196, 156, 0)');
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -308,7 +308,7 @@ export function createStoneBlocksTexture(maxAnisotropy: number): THREE.CanvasTex
   const [canvas, ctx] = createCanvas(size, size);
   const rand = makeSeededRandom(3457);
 
-  ctx.fillStyle = '#7E7970';
+  ctx.fillStyle = '#6F6A61';
   ctx.fillRect(0, 0, size, size);
 
   const rows = 8;
@@ -322,7 +322,7 @@ export function createStoneBlocksTexture(maxAnisotropy: number): THREE.CanvasTex
       const bx = c * colW + offset;
       const by = r * rowH;
       const shade = Math.floor((rand() - 0.5) * 28);
-      ctx.fillStyle = `rgb(${152 + shade}, ${146 + shade}, ${134 + shade})`;
+      ctx.fillStyle = `rgb(${138 + shade}, ${132 + shade}, ${118 + shade})`;
       ctx.fillRect(bx + 3, by + 3, colW - 6, rowH - 6);
 
       // Subtle bevel top highlight
@@ -356,7 +356,7 @@ export function createTerracottaRoofTexture(maxAnisotropy: number): THREE.Canvas
   const [canvas, ctx] = createCanvas(size, size);
   const rand = makeSeededRandom(5501);
 
-  ctx.fillStyle = '#B56343';
+  ctx.fillStyle = '#A94F32';
   ctx.fillRect(0, 0, size, size);
 
   const rows = 12;
@@ -397,7 +397,7 @@ export function createThatchTexture(maxAnisotropy: number): THREE.CanvasTexture 
   const [canvas, ctx] = createCanvas(size, size);
   const rand = makeSeededRandom(6709);
 
-  ctx.fillStyle = '#B89B62';
+  ctx.fillStyle = '#A98245';
   ctx.fillRect(0, 0, size, size);
 
   for (let i = 0; i < 2400; i++) {
@@ -458,7 +458,7 @@ export function createMarbleTexture(maxAnisotropy: number): THREE.CanvasTexture 
   for (let v = 0; v < 18; v++) {
     let x = rand() * size;
     let y = rand() * size;
-    ctx.strokeStyle = 'rgba(174, 164, 148, 0.34)';
+    ctx.strokeStyle = 'rgba(146, 132, 112, 0.48)';
     ctx.lineWidth = 0.8 + rand() * 1.4;
     ctx.beginPath();
     ctx.moveTo(x, y);
