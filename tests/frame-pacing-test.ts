@@ -33,6 +33,6 @@ const appSrc = readFileSync('src/App.tsx', 'utf8');
 const perfSrc = readFileSync('src/components/perf.tsx', 'utf8');
 check('no separate rAF FPS sampler in App governor', !appSrc.includes('createFpsSampler'));
 check('no separate rAF FPS sampler in perf display', !perfSrc.includes('createFpsSampler'));
-check('governor feeds from presented-frame pacing', appSrc.includes("governor.feed(stats.presentedFps"));
+check('governor feeds frame-time percentiles, not FPS', appSrc.includes('governor.feedFrameTime(stats,'));
 console.log(fail ? `${fail} FAILURES (triple)` : 'TRIPLE ALL PASS');
 if (fail) process.exit(1);

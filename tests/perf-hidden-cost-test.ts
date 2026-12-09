@@ -23,8 +23,8 @@ check('App holds no frame-pacing display state', !app.includes('setFramePacing')
 check('App holds no FPS display state', !app.includes('setQualityFps'));
 check('perf chip subscribes itself', perf.includes('useFramePacing'));
 check('TopBar samples FPS itself', top.includes('useFpsSampler(fpsProp === undefined)'));
-check('touch shadow redraw throttled to every 3rd frame',
-  engine.includes('shadowMap.needsUpdate = this.qualityFrameCount % 3 === 0'));
+check('shadow redraw cadence follows quality tier (1/2/3)',
+  engine.includes('this.qualityFrameCount % this.qualityShadowUpdateEveryFrames === 0'));
 check('vision bodies pooled (no per-frame push allocation)',
   people.includes('const bodies = this.visionBodies;') &&
   people.includes('sepBodies') && !people.includes('bodies.push({'));

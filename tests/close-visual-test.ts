@@ -66,10 +66,10 @@ check('opposite lanes: contact < 8 pair-s (was 20.92)', lanes.contact < 8, `cont
 check('opposite lanes: nobody overlaps (<0.7u pair-s = 0 via minD)', lanes.minD >= 0.7, `minD=${lanes.minD.toFixed(3)}`);
 
 // Visual quality: clarity up, nobody hidden, no new draw families.
-check('low tier DPR >= 1.2 (was 1.15)', pixelRatioForTier(2, 2.75, true) >= 1.2);
-check('medium tier DPR >= 1.5', pixelRatioForTier(1, 2.75, true) >= 1.5);
-check('low tier full viewport, floor >= 0.85',
-  qualityTierSettings(2).viewportScale === 1 && qualityTierSettings(3).viewportScale >= 0.85);
+check('low tier DPR >= 1.35 (90% of baseline)', pixelRatioForTier(2, 2.75, true) >= 1.35);
+check('medium tier DPR >= 1.4249 (95% of baseline)', pixelRatioForTier(1, 2.75, true) >= 1.4249);
+check('every tier full viewport',
+  [0,1,2].every((t) => qualityTierSettings(t as any).viewportScale === 1));
 const textures = readFileSync(new URL('../src/world3d/textures.ts', import.meta.url), 'utf8');
 check('terrain anisotropy 16 (sand + bump, was 8)',
   (textures.match(/anisotropy = Math\.min\(16/g) ?? []).length >= 2);

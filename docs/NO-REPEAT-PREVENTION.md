@@ -502,3 +502,26 @@ action small enough that it never slows delivery.
 - Rule: a remainder is never named wait; frame time always comes
   from rAF timestamps of rendered frames; per-building ground
   decals must stay merged across buildings.
+
+## Dynamic quality High/Medium/Low (2026-12-09, triple agreement)
+- احمد: quality must balance dynamically with frame rate —
+  High/Medium/Low, not fixed, and never terrible; know the cause.
+  Gemini+ChatGPT approved the design before implementation.
+- Fix: exactly three tiers decided from presented-frame p95/p99
+  (down: p95>33.3 and p99>50 sustained 2s, severe 1s; up:
+  p95<=20 and p99<=33.3 sustained 10s; 5s cooldown, one tier per
+  decision, dead band resets timers). Instantaneous FPS never
+  decides. Quality floor: Medium DPR >=95% and Low >=90% of
+  baseline (touch baseline 1.5x -> 1.425/1.35), shadows at every
+  tier (2048/1024/512, refresh every 1/2/3 frames, citizen
+  shadows always), viewport never shrinks, no buildings/citizens/
+  details/textures deleted, simulation untouched. The old fourth
+  emergency tier (shadows off, DPR 1.0, viewport 0.85) is removed.
+- Preventive: tests/dynamic-quality-test.ts (37 checks: three
+  tiers, DPR floor, shadows always, p95/p99-only decisions,
+  hysteresis/cooldown/no-oscillation, manual pin, App/engine
+  wiring). Adaptive/perf68/close-visual/collision/frame-pacing
+  expectations updated to the agreed design.
+- Rule: never re-add a shadowless or sub-90%-DPR tier; never let
+  an FPS number drive quality; do not ask احمد to test until
+  بيرو+Gemini+ChatGPT agree on the evidence.

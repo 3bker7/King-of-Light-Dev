@@ -53,15 +53,15 @@ function check(name: string, ok: boolean, detail = '') {
     `minD=${minD.toFixed(2)} x=${x.toFixed(2)}`);
 }
 
-// Visual-quality floors: low tiers shed shadows/ornaments, not clarity.
-check('medium touch resolution at least 1.5x', pixelRatioForTier(1, 2.75, true) >= 1.5,
+// Visual-quality floors: DPR >=95%/90% of baseline, shadows always.
+check('medium touch resolution at least 1.425x (95% baseline)', pixelRatioForTier(1, 2.75, true) >= 1.4249,
   `got ${pixelRatioForTier(1, 2.75, true)}`);
-check('low touch resolution at least 1.2x', pixelRatioForTier(2, 2.75, true) >= 1.2,
+check('low touch resolution at least 1.35x (90% baseline)', pixelRatioForTier(2, 2.75, true) >= 1.35,
   `got ${pixelRatioForTier(2, 2.75, true)}`);
 check('low tier does not shrink viewport', qualityTierSettings(2).viewportScale === 1,
   `got ${qualityTierSettings(2).viewportScale}`);
-check('floor tier viewport at least 0.85', qualityTierSettings(3).viewportScale >= 0.85,
-  `got ${qualityTierSettings(3).viewportScale}`);
+check('low tier shadows exist', qualityTierSettings(2).shadowMapSize > 0,
+  `got ${qualityTierSettings(2).shadowMapSize}`);
 
 console.log(`collision-quality: ${pass}/${pass + fail}`);
 if (fail) process.exit(1);

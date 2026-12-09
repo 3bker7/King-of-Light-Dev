@@ -326,11 +326,11 @@ check('sim TICK avg <= 8ms desktop', avg(tickMs) <= 8, `got ${avg(tickMs).toFixe
 }
 
 // ---- quality tiers / dull ----
-check('shadow sizes 2048/512/0/0',
-  [0,1,2,3].map((t) => qualityTierSettings(t as any).shadowMapSize).join('/') === '2048/512/0/0');
-check('manual low = tier2, DPR 1 on phone',
-  tierForMode('low') === 2 && pixelRatioForTier(2, 2.75, true) === 1.2);
-check('auto floor tier3 viewport 0.85', qualityTierSettings(3).viewportScale === 0.85);
+check('shadow sizes 2048/1024/512 (shadows at every tier)',
+  [0,1,2].map((t) => qualityTierSettings(t as any).shadowMapSize).join('/') === '2048/1024/512');
+check('manual low = tier2, DPR 1.35 on phone (90% of 1.5 baseline)',
+  tierForMode('low') === 2 && Math.abs(pixelRatioForTier(2, 2.75, true) - 1.35) < 1e-9);
+check('low tier viewport never shrinks', qualityTierSettings(2).viewportScale === 1);
 const engineSrc = readFileSync(new URL('../src/world3d/WorldEngine.ts', import.meta.url), 'utf8');
 const fogM = engineSrc.match(/new THREE\.Fog\(HORIZON_COLOR,\s*(\d+),\s*(\d+)\)/);
 const camM = engineSrc.match(/CAM_DISTANCE = (\d+)/);

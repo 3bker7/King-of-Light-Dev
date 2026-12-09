@@ -515,6 +515,7 @@ export class WorldEngine {
   private qualityParticles = true;
   private qualityPennantSway = true;
   private qualitySkyThrottleFrames = 1;
+  private qualityShadowUpdateEveryFrames = 1;
   private qualityViewportScale = 1;
   private qualityFrameCount = 0;
   private readonly devicePixelRatio: number;
@@ -739,15 +740,16 @@ export class WorldEngine {
     );
     this.renderer.shadowMap.enabled = !this.isSoftwareGl;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    // Touch devices refresh the shadow map every second frame (same
-    // resolution/quality, half the shadow-caster submissions).
-    this.renderer.shadowMap.autoUpdate = !this.coarsePointer;
+    // Shadow refresh cadence is the tier's (High 1 / Medium 2 /
+    // Low 3 frames); shadows themselves exist at every tier.
+    this.renderer.shadowMap.autoUpdate = false;
     const initialQuality = qualityTierSettings(initialQualityTier);
     this.qualityGodRays = initialQuality.godRays;
     this.qualityClothWaves = initialQuality.clothWaves;
     this.qualityParticles = initialQuality.particles;
     this.qualityPennantSway = initialQuality.pennantSway;
     this.qualitySkyThrottleFrames = initialQuality.skyThrottleFrames;
+    this.qualityShadowUpdateEveryFrames = initialQuality.shadowUpdateEveryFrames;
     this.qualityViewportScale = initialQuality.viewportScale;
 
     const canvas = this.renderer.domElement;
@@ -1117,9 +1119,8 @@ export class WorldEngine {
     // dominant baseline cost on a phone. T0 caps it at 2048; refit only
     // ever tightens the frustum, never the resolution.
     const tierShadowSize = qualityTierSettings(this.qualityTier).shadowMapSize;
-    if (tierShadowSize === 0) {
-      this.sunLight.castShadow = false;
-    } else if (this.sunLight.shadow.mapSize.width !== tierShadowSize) {
+    this.sunLight.castShadow = !this.isSoftwareGl;
+    if (this.sunLight.shadow.mapSize.width !== tierShadowSize) {
       this.sunLight.shadow.mapSize.set(tierShadowSize, tierShadowSize);
       if (this.sunLight.shadow.map) {
         this.sunLight.shadow.map.dispose();
@@ -1254,19 +1255,17 @@ export class WorldEngine {
     const s = qualityTierSettings(tier);
     this.qualityTier = tier;
 
-    if (s.shadowMapSize === 0) {
-      this.sunLight.castShadow = false;
-    } else {
-      this.sunLight.castShadow = !this.isSoftwareGl;
-      if (this.sunLight.shadow.mapSize.width !== s.shadowMapSize) {
-        this.sunLight.shadow.mapSize.set(s.shadowMapSize, s.shadowMapSize);
-        if (this.sunLight.shadow.map) {
-          this.sunLight.shadow.map.dispose();
-          this.sunLight.shadow.map = null;
-        }
-        this.sunLight.shadow.needsUpdate = true;
+    // Shadows exist at every tier (triple-agreement quality floor).
+    this.sunLight.castShadow = !this.isSoftwareGl;
+    if (this.sunLight.shadow.mapSize.width !== s.shadowMapSize) {
+      this.sunLight.shadow.mapSize.set(s.shadowMapSize, s.shadowMapSize);
+      if (this.sunLight.shadow.map) {
+        this.sunLight.shadow.map.dispose();
+        this.sunLight.shadow.map = null;
       }
+      this.sunLight.shadow.needsUpdate = true;
     }
+    this.qualityShadowUpdateEveryFrames = s.shadowUpdateEveryFrames;
 
     this.renderer.setPixelRatio(
       this.isSoftwareGl
@@ -1301,7 +1300,7 @@ export class WorldEngine {
   }
 
   private applyCitizenShadowTier(): void {
-    const enabled = this.qualityTier === 0 && !this.isSoftwareGl;
+    const enabled = !this.isSoftwareGl; // citizen shadows at every tier
     this.peopleAgents.group.traverse((o) => {
       const mesh = o as THREE.Mesh;
       if (!mesh.isMesh) return;
@@ -3964,8 +3963,9 @@ export class WorldEngine {
     const simStart = performance.now();
     for (const dt of planSimulationSteps(rawDt)) this.stepSimulation(dt);
     const renderStart = performance.now();
-    if (this.coarsePointer && this.sunLight.castShadow) {
-      this.renderer.shadowMap.needsUpdate = this.qualityFrameCount % 3 === 0;
+    if (this.sunLight.castShadow) {
+      this.renderer.shadowMap.needsUpdate =
+        this.qualityFrameCount % this.qualityShadowUpdateEveryFrames === 0;
     }
     this.renderer.render(this.scene, this.camera);
     const renderEnd = performance.now();

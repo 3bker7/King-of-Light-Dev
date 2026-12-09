@@ -570,7 +570,7 @@ export default function App() {
     // separate rAF sampler hallucinated FPS while render throttled).
     const onPacing = (e: Event) => {
       const stats = (e as CustomEvent).detail;
-      if (stats) governor.feed(stats.presentedFps, performance.now(), stats.p95Ms);
+      if (stats) governor.feedFrameTime(stats, performance.now());
     };
     window.addEventListener('noor:frame-pacing', onPacing);
     return () => {
