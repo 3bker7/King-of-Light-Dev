@@ -93,7 +93,7 @@ export function createKingdomPathState(): KingdomPathState {
 const RESOURCE_KEYS: TradedResourceKey[] = [
   'fish', 'crops', 'wheat', 'flour', 'bread', 'fruit', 'lamb', 'beef', 'water',
   'wood', 'stone', 'cotton', 'cloth', 'leather', 'oil', 'goldOre', 'gem',
-  'jewelry', 'tools',
+  'jewelry', 'tools', 'iron', 'copper', 'clothes', 'flax', 'hide', 'shoes',
 ];
 
 export function sanitizeKingdomPathState(raw: unknown): KingdomPathState {
@@ -111,8 +111,14 @@ export function sanitizeKingdomPathState(raw: unknown): KingdomPathState {
       }
     }
   }
+  const specSum = Object.values(specialization).reduce((a, b) => a + (b ?? 0), 0);
+  if (specSum > 150) {
+    for (const k of Object.keys(specialization) as TradedResourceKey[]) {
+      specialization[k] = round1((specialization[k] ?? 0) * 150 / specSum);
+    }
+  }
   const history = Array.isArray(o.history)
-    ? o.history
+    ? o.history.slice(-36)
         .filter((h) => h && typeof h === 'object')
         .map((h) => ({
           month: Math.max(0, Math.trunc(Number(h.month) || 0)),
@@ -124,7 +130,7 @@ export function sanitizeKingdomPathState(raw: unknown): KingdomPathState {
         .slice(-36)
     : [];
   return {
-    month: Math.max(0, Math.trunc(Number(o.month) || 0)),
+    month: Math.min(1200, Math.max(0, Math.trunc(Number(o.month) || 0))),
     specialization,
     institutions: {
       marketTrust: round1(clamp(Number(inst.marketTrust ?? base.institutions.marketTrust))),
@@ -192,11 +198,11 @@ export function recordKingdomPathDecision(
   const month = Math.max(0, Math.trunc(decision.month || 0));
   const labelAr = String(decision.labelAr ?? '').slice(0, 180);
   if (!labelAr) return state;
-  if (state.history.some((h) => h.month === month && h.kind === decision.kind && h.labelAr === labelAr)) {
+  if (state.history.some((h) => h.month === month && h.kind === decision.kind && (decision.kind === 'trade' || h.labelAr === labelAr))) {
     return state;
   }
   const magnitude = Math.max(0, Math.min(100, Math.abs(Number(decision.magnitude) || 0)));
-  const sharp = magnitude >= 20;
+  const sharp = magnitude >= 20 && ['tax_raised','tax_eased','grant_policy','border_closed','border_opened','wage_floor_raised'].includes(decision.kind);
   const reasonAr = decisionReason(decision);
   return {
     ...state,

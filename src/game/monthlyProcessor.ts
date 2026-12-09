@@ -2400,7 +2400,7 @@ export function runMonthlyProcessor(
       privateEmployees: citizens.filter((c) => c.employerId != null).length,
       landApprovals: constructRes.builtCount,
       landRejections: citizens.filter((c) => c.deniedLandMonth === nextTotalMonths - 1).length,
-      monopolyShare: marketSlots > 0 ? crownMarketSlots / marketSlots : 0,
+      monopolyShare: marketSlots > 1 ? crownMarketSlots / marketSlots : 0.3,
       specialization: specialization as never,
       welfareBuildings,
       coerciveBuildings,
