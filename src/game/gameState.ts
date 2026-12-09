@@ -1743,20 +1743,18 @@ function evaluateObjectivesAndProgression(state: GameState): GameState {
   // chained level-1 objectives in list order, so a beginner who built
   // the farm first earned ZERO objectives for doing what he was told.
   // The two BUILD objectives are now independent of each other (the
-  // free choice the guidance promises); the rest of the level-1 list
-  // keeps its listed order — hold_30_food follows BOTH builds,
-  // reach_60_satisfaction follows hold_30_food — which is how the
-  // objectives panel presents them and nothing anywhere promises
-  // otherwise. (A full ungate was tried first: it also paid
-  // reach_60_satisfaction's reward at the very first evaluation —
-  // genesis satisfaction is already 85 — changing reward timing the
-  // guidance never promised. The pair-gate is the smaller truthful
-  // change; total level-1 rewards are identical either way.)
-  const LEVEL_1_PREREQS: Record<string, string[]> = {
+  // free choice the guidance promises), and either one alone unlocks
+  // hold_30_food — farm OR sea, exactly as the guidance says.
+  // reach_60_satisfaction still follows hold_30_food. (A full ungate
+  // was tried first: it also paid reach_60_satisfaction's reward at
+  // the very first evaluation — genesis satisfaction is already 85 —
+  // changing reward timing the guidance never promised.)
+  // Each inner list is an OR group: one completed id satisfies it.
+  const LEVEL_1_PREREQS: Record<string, string[][]> = {
     build_sea: [],
     build_farm: [],
-    hold_30_food: ['build_sea', 'build_farm'],
-    reach_60_satisfaction: ['hold_30_food'],
+    hold_30_food: [['build_sea', 'build_farm']],
+    reach_60_satisfaction: [['hold_30_food']],
   };
   const completedIds = new Set(
     state.objectives.filter((o) => o.completed).map((o) => o.id)
@@ -1769,7 +1767,7 @@ function evaluateObjectivesAndProgression(state: GameState): GameState {
     if (obj.level > level) return obj;
     if (obj.level === 1) {
       const prereqs = LEVEL_1_PREREQS[obj.id] ?? [];
-      if (prereqs.some((id) => !completedIds.has(id))) {
+      if (prereqs.some((group) => !group.some((id) => completedIds.has(id)))) {
         return obj;
       }
     }
