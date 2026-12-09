@@ -7,6 +7,7 @@ import {
 } from './mortality';
 import { recordPopulationCauses } from './family';
 import { purseAdd } from './silver';
+import { pathEffects } from './pathMemory';
 import type { Citizen, CitizenAttrs, GameState } from './types';
 import { chebyshevWorldDistance } from '../net/worldSpawn';
 import {
@@ -110,7 +111,7 @@ export function sanitizeCitizenSnapshot(
 export function pickVisaApplicants(
   state: Pick<
     GameState,
-    'citizens' | 'totalMonths' | 'satisfaction' | 'reputation' | 'borderOpen'
+    'citizens' | 'totalMonths' | 'satisfaction' | 'reputation' | 'borderOpen' | 'kingdomPath'
   >,
   neighbors: readonly WorldKingdom[],
   myPos: WorldPos = { wx: 0, wy: 0 },
@@ -177,7 +178,7 @@ export function pickVisaApplicants(
     }
 
     const lowSatisfaction =
-      leaveMotivationOf?.(c) ?? (state.satisfaction < VISA_SATISFACTION_TRIGGER);
+      leaveMotivationOf?.(c) ?? (state.satisfaction + pathEffects(state.kingdomPath).migrationPull * 10 < VISA_SATISFACTION_TRIGGER);
     const longUnemployed =
       c.jobCubeId === null &&
       c.cvFiled &&

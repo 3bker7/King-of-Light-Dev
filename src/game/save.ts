@@ -88,6 +88,7 @@ import { reseedGoldLedgerCounter, transferGold } from './goldLedger';
 import { runMonthlyProcessor } from './monthlyProcessor';
 import { sanitizeWorldDemandState } from './worldDemand';
 import { sanitizeWageIndexState } from './wageIndex';
+import { createKingdomPathState, sanitizeKingdomPathState, pathEffects } from './pathMemory';
 import { runDailyLaborMatching } from './dailyMatching';
 import {
   migrateMinimumWageGold,
@@ -245,6 +246,7 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     minimumWageGold: state.minimumWageGold,
     worldDemand: state.worldDemand,
     wageIndex: state.wageIndex,
+    kingdomPath: state.kingdomPath,
     treasurySilver: state.treasurySilver,
     dailyShopGold: state.dailyShopGold,
     inflationIndex: state.inflationIndex,
@@ -938,6 +940,7 @@ export function simulateOfflineProgress(
   let nextMinimumWageGold = migrateMinimumWageGold(saved.minimumWageGold);
   let nextWorldDemand = sanitizeWorldDemandState(saved.worldDemand);
   let nextWageIndex = sanitizeWageIndexState(saved.wageIndex);
+  let nextKingdomPath = sanitizeKingdomPathState(saved.kingdomPath);
   let nextDecrees: Decree[] = sanitizeDecreesOnHydrate(saved.decrees);
   let nextAdvisorBriefing: AdvisorBriefing | null = saved.advisorBriefing ?? null;
 
@@ -1042,6 +1045,7 @@ export function simulateOfflineProgress(
             effectiveElapsed * Math.min(1, seated / THEMES.sea.workers);
         }
       }
+      effectiveElapsed *= pathEffects(nextKingdomPath).productionMultiplier(def.outputResource as never);
       const totalProg = s.progress + effectiveElapsed;
       // Chain element 0: a cattle pasture's offline cycle is its own
       // (240s), exactly as live — the animal kind is one fact.
@@ -1289,6 +1293,7 @@ export function simulateOfflineProgress(
         population: nextPopulation,
         citizens: nextCitizens,
         prices: nextPrices,
+        kingdomPath: nextKingdomPath,
         // Chain Step 3 (element 2 M4/M5): the away window's production
         // settles purchase orders by the identical live rules — the
         // same gold slice rides every offline tick, so a private mill
@@ -1701,6 +1706,8 @@ export function simulateOfflineProgress(
       minimumWageGold: nextMinimumWageGold,
       worldDemand: nextWorldDemand,
       wageIndex: nextWageIndex,
+      kingdomPath: nextKingdomPath,
+      borderOpen: saved.borderOpen !== false,
       citizenWealth: nextCitizenWealth,
       citizens: nextCitizens,
       nextCitizenId,
@@ -1773,6 +1780,7 @@ export function simulateOfflineProgress(
     nextWagePressure = mp.wagePressure;
     nextWorldDemand = mp.worldDemand;
     nextWageIndex = mp.wageIndex;
+    nextKingdomPath = mp.kingdomPath;
     nextMinimumWageGold = mp.minimumWageGold;
     nextHealth = mp.health;
     offlineHealth.newCases += mp.summary.health.newCases;
@@ -2054,6 +2062,7 @@ export function simulateOfflineProgress(
     minimumWageGold: nextMinimumWageGold,
     worldDemand: nextWorldDemand,
     wageIndex: nextWageIndex,
+    kingdomPath: nextKingdomPath,
     treasurySilver: nextTreasurySilver,
     lastPayroll: nextLastPayroll,
     dailyShopGold: 0,

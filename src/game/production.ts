@@ -21,6 +21,7 @@ import {
   PRAYER_BONUS_POOL_MAX,
   PRAYER_EFFICIENCY_BONUS,
 } from './prayer';
+import { pathEffects } from './pathMemory';
 import type {
   Citizen,
   Cube,
@@ -29,6 +30,7 @@ import type {
   StaffingStatus,
   ThemeId,
   TradedResourceKey,
+  KingdomPathState,
   Warehouse,
 } from './types';
 import {
@@ -914,7 +916,8 @@ export function advanceProductionTick(
   citizens?: Citizen[],
   prayerBonusPool?: Record<number, number>,
   nowTotalGameMinutes?: number,
-  totalMonths?: number
+  totalMonths?: number,
+  kingdomPath?: KingdomPathState
 ): ProductionTickResult {
   const staffing = computeStaffing(cubes, population, citizens);
   const nextWarehouse: Warehouse = { ...warehouse };
@@ -975,7 +978,9 @@ export function advanceProductionTick(
         ? cube.themeId
         : cube.secondThemeId
       : null;
-    return combinedPaceFactorForWorkers(workers, paceMonths, themeId);
+    const resource = themeId ? THEMES[themeId]?.outputResource : null;
+    const pathFactor = resource ? pathEffects(kingdomPath).productionMultiplier(resource) : 1;
+    return combinedPaceFactorForWorkers(workers, paceMonths, themeId) * pathFactor;
   };
 
   // Mega-audit Tier 2-C: fish is caught by people, not by water. A sea

@@ -7,6 +7,7 @@ import {
   POPULATION_REMEDY,
 } from './remedies';
 import { wholesalePrice } from './pricing';
+import { pathEffects } from './pathMemory';
 import { mergePrivateBooks } from './privateBooks';
 import {
   combinedPaceFactorForWorkers,
@@ -24,6 +25,7 @@ import type {
   ChainResourceKey,
   ChainState,
   ChainTotals,
+  KingdomPathState,
   Citizen,
   Cube,
   PriceMap,
@@ -1759,6 +1761,7 @@ export interface ChainTickInput {
    * game (TICK reducer + offline loop) ALWAYS threads it, so in play
    * no cross-owner leg is ever free. */
   gold?: GoldStateSlice;
+  kingdomPath?: KingdomPathState;
 }
 
 /**
@@ -2258,6 +2261,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       // A cycle never runs past its own length: progress clamps at the
       // cycle (a held cycle completes the moment its inputs return,
       // and pre-fix saves can no longer push it past completion).
+      pace *= pathEffects(input.kingdomPath).productionMultiplier(recipe.outputResource as never);
       const current = Math.min((progress[key] ?? 0) + pace, cycle);
       progress[key] = current;
       setProgressMirror(current);

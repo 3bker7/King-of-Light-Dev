@@ -84,6 +84,7 @@ import {
 import { purseAdd, purseValueSilver, SILVER_PER_GOLD } from './silver';
 import { createWorldDemandState, runWorldDemandMonth } from './worldDemand';
 import { createWageIndexState, evolveWageIndex } from './wageIndex';
+import { evolveKingdomPathMonth, pathEffects, sanitizeKingdomPathState } from './pathMemory';
 import {
   evolveWagePressure,
   genesisWagePressure,
@@ -166,6 +167,7 @@ import type {
   KingsCoinState,
   ScenarioState,
   WageIndexState,
+  KingdomPathState,
   WorldDemandState,
   TaxPolicy,
   Warehouse,
@@ -228,6 +230,8 @@ export interface MonthlyProcessorInput {
   /** Silver-price correction: neighboring demand book + wage-index
    * memory. Absent = a fresh book/index is born at this boundary. */
   worldDemand?: WorldDemandState;
+  kingdomPath?: KingdomPathState;
+  borderOpen?: boolean;
   wageIndex?: WageIndexState;
   citizenWealth: number;
   citizens: Citizen[];
@@ -353,6 +357,7 @@ export interface MonthlyProcessorResult {
   /** Silver-price correction: demand book, wage index, live floor. */
   worldDemand: WorldDemandState;
   wageIndex: WageIndexState;
+  kingdomPath: KingdomPathState;
   minimumWageGold: number;
   citizenWealth: number;
   lastPayroll: PayrollRecord;
@@ -512,6 +517,8 @@ export function runMonthlyProcessor(
   const nextTotalMonths = Math.max(0, Math.trunc(input.totalMonths)) + 1;
   const isOffline = Boolean(input.isOffline);
   const taxPolicy: TaxPolicy = input.taxPolicy ?? DEFAULT_TAX_POLICY;
+  const kingdomPathAtStart = sanitizeKingdomPathState(input.kingdomPath);
+  const pathFx = pathEffects(kingdomPathAtStart);
 
   // Board repair V1 — the wage system at this boundary. A pending
   // switch resolves HERE: the old system settled everything up to
@@ -1453,7 +1460,8 @@ export function runMonthlyProcessor(
           (c) => c.employerId === cube.privateOwnerId && c.jobCubeId === cube.id
         ).length;
         const dueTax = 8 + employees * 2;
-        const pay = Math.min(dueTax, Math.max(0, Math.floor(owner?.wealth ?? 0)));
+        const compliantDue = Math.floor(dueTax * pathFx.taxCompliance);
+        const pay = Math.min(compliantDue, Math.max(0, Math.floor(owner?.wealth ?? 0)));
         projectTaxUncollected += dueTax - pay;
         if (pay <= 0 || !owner) continue;
         const tx = transferGold(taxSlice, {
@@ -1575,6 +1583,7 @@ export function runMonthlyProcessor(
       month: nextTotalMonths,
       treasurySilver: purseValueSilver({ gold, silver: treasurySilver }),
       minimumWageGold,
+      tradeDemandMultiplier: pathFx.tradeDemandMultiplier,
     });
     worldDemandState = tradeRes.demand;
     warehouse = tradeRes.warehouse;
@@ -1834,6 +1843,7 @@ export function runMonthlyProcessor(
     lastMonthStats: input.lastMonthStats ?? createZeroLastMonthStats(),
     staffedSlots: staffingForLandRequests.staffedSlots,
     politicsEnabled: input.politicsEnabled === true,
+    founderThresholdMultiplier: pathFx.founderThresholdMultiplier,
   });
   const nextLandRequests = landReqRes.landRequests;
 
@@ -2193,11 +2203,11 @@ export function runMonthlyProcessor(
   // obligations of the crown, so the boundary satisfaction carries
   // them through the same proportional channel — computed here
   // only; state.arrears itself stays wages-only (see gameState).
-  const observedSatisfaction = applyArrearsPenalty(
+  const observedSatisfaction = Math.max(0, Math.min(100, applyArrearsPenalty(
     boundaryNeeds.satisfaction,
     nextArrears + istisnaOverdue(constructionIstisna),
     population
-  );
+  ) + Math.round(pathFx.satisfactionPull)));
 
   // (l2) Recompute provinces, sync arrival camp & record province events BEFORE Advisor briefing
   const prevProvinces: Province[] = input.provinces ?? [];
@@ -2346,6 +2356,60 @@ export function runMonthlyProcessor(
         });
   citizens = conversationsRes.citizens;
 
+  // Kingdom path memory: this month's real evidence moves slow stocks.
+  // No poverty/class statistic is read here; divergence comes from
+  // decisions, buildings, trade, taxes/grants and private activity.
+  const pathEvidence = (() => {
+    const themeCounts = new Map<string, number>();
+    let welfareBuildings = 0;
+    let coerciveBuildings = 0;
+    let crownMarketSlots = 0;
+    let privateMarketSlots = 0;
+    const resourceSlots = new Map<string, number>();
+    let resourceSlotTotal = 0;
+    for (const cube of cubes) {
+      for (const themeId of [cube.themeId, cube.secondThemeId]) {
+        if (!themeId) continue;
+        themeCounts.set(themeId, (themeCounts.get(themeId) ?? 0) + 1);
+        if (['clinic','school','mosque','garden','theater','house'].includes(themeId)) welfareBuildings += 1;
+        if (['police','prison','guard'].includes(themeId)) coerciveBuildings += 1;
+        if (['shop','grand_market','market'].includes(themeId)) {
+          if (typeof cube.privateOwnerId === 'number') privateMarketSlots += 1;
+          else crownMarketSlots += 1;
+        }
+        const resource = THEMES[themeId]?.outputResource;
+        if (resource) {
+          resourceSlots.set(resource, (resourceSlots.get(resource) ?? 0) + 1);
+          resourceSlotTotal += 1;
+        }
+      }
+    }
+    const specialization: Partial<Record<string, number>> = {};
+    if (resourceSlotTotal > 0) {
+      for (const [resource, count] of resourceSlots) specialization[resource] = count / resourceSlotTotal;
+    }
+    const marketSlots = crownMarketSlots + privateMarketSlots;
+    return {
+      taxMode: taxPolicy.mode,
+      taxPercent: taxPolicy.percent,
+      grantsPaidGold: totalGrantsPaid,
+      taxWithheldGold: totalTaxWithheld,
+      exportUnits,
+      importUnits,
+      privateBusinesses: cubes.filter((c) => typeof c.privateOwnerId === 'number' && c.themeId && c.themeId !== 'house').length,
+      privateEmployees: citizens.filter((c) => c.employerId != null).length,
+      landApprovals: constructRes.builtCount,
+      landRejections: citizens.filter((c) => c.deniedLandMonth === nextTotalMonths - 1).length,
+      monopolyShare: marketSlots > 0 ? crownMarketSlots / marketSlots : 0,
+      specialization: specialization as never,
+      welfareBuildings,
+      coerciveBuildings,
+      arrearsGold: nextArrears,
+      satisfaction: observedSatisfaction,
+      borderOpen: input.borderOpen !== false,
+    };
+  })();
+  const kingdomPathState = evolveKingdomPathMonth(kingdomPathAtStart, pathEvidence, nextTotalMonths);
   // (m) Advisor briefing (pure observer at end; runs once per month boundary; skipped on non-final offline months)
   const shouldComputeBriefing =
     !input.skipBriefing && input.advisorBriefing?.month !== nextTotalMonths;
@@ -2376,6 +2440,7 @@ export function runMonthlyProcessor(
         salaryMode,
         minimumWageGold,
         wagePressure: wagePressureFactors,
+        kingdomPath: kingdomPathState,
       })
     : (input.advisorBriefing ?? null);
 
@@ -2689,6 +2754,7 @@ export function runMonthlyProcessor(
     wagePressure: wagePressureState,
     worldDemand: worldDemandState,
     wageIndex: wageIndexState,
+    kingdomPath: kingdomPathState,
     minimumWageGold,
     health,
     chains,

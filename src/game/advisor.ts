@@ -34,6 +34,7 @@ import {
 } from './construction';
 import { buildThemeRemedy, remedyLabelForAction } from './remedies';
 import { STRINGS } from './strings';
+import { describeKingdomPath } from './pathMemory';
 import type {
   AdvisorAction,
   AdvisorBriefing,
@@ -49,6 +50,7 @@ import type {
   DailyBriefing,
   FaxAdvice,
   GameState,
+  KingdomPathState,
   LastMonthStats,
   LedgerEntry,
   LedgerKind,
@@ -488,6 +490,7 @@ export interface AdvisorBriefingInput {
   // the bank is one tap away via open_bank). Optional for older
   // direct callers.
   constructionIstisna?: ConstructionIstisna;
+  kingdomPath?: KingdomPathState;
 }
 
 // Element 1.3 & H1: Pure, deterministic monthly briefing computed once per month boundary.
@@ -551,6 +554,14 @@ export function computeAdvisorBriefing(
         action: { type: 'none' },
       });
     }
+  }
+
+  if (input.kingdomPath && input.kingdomPath.month > 0) {
+    lines.push({
+      severity: 'info',
+      textAr: describeKingdomPath(input.kingdomPath),
+      action: { type: 'none' },
+    });
   }
 
   // 2. active loan && missedCount >= 2 -> critical

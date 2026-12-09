@@ -431,6 +431,8 @@ export function runMonthlyLandRequests(input: {
    * record (or time's decay) re-opens the gate. Absent/false = the
    * legacy funnel, exactly. */
   politicsEnabled?: boolean;
+  /** Path-memory founder capital threshold multiplier (bounded). */
+  founderThresholdMultiplier?: number;
 }): {
   landRequests: LandRequest[];
   generated: LandRequest[];
@@ -621,7 +623,7 @@ export function runMonthlyLandRequests(input: {
         PRIVATE_LAND_PRICE_MULTIPLIER * getCubePurchasePrice(input.cubes, targetCube)
       );
       // Self-contribution: 50% of (land price + derived build cost).
-      if (c.wealth < selfContributionThreshold(price, theme, input.prices)) {
+      if (c.wealth < selfContributionThreshold(price, theme, input.prices) * Math.max(0.7, Math.min(1.6, input.founderThresholdMultiplier ?? 1))) {
         continue;
       }
 

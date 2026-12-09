@@ -147,6 +147,7 @@ import {
 import { runMonthlyProcessor } from './monthlyProcessor';
 import { createWorldDemandState, sanitizeWorldDemandState } from './worldDemand';
 import { createWageIndexState, sanitizeWageIndexState } from './wageIndex';
+import { createKingdomPathState, recordKingdomPathDecision, sanitizeKingdomPathState } from './pathMemory';
 import { runDailyLaborMatching } from './dailyMatching';
 import {
   creditLevel2Grant,
@@ -791,6 +792,7 @@ export function createFreshGameState(
     minimumWageGold: GENESIS_MINIMUM_WAGE_GOLD,
     worldDemand: createWorldDemandState(),
     wageIndex: createWageIndexState(),
+    kingdomPath: createKingdomPathState(),
     // The treasury's silver purse starts empty.
     treasurySilver: 0,
     dailyShopGold: 0,
@@ -998,6 +1000,7 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     minimumWageGold: migrateMinimumWageGold(saved.minimumWageGold),
     worldDemand: sanitizeWorldDemandState(saved.worldDemand),
     wageIndex: sanitizeWageIndexState(saved.wageIndex),
+    kingdomPath: sanitizeKingdomPathState(saved.kingdomPath),
   });
 
   // V5 Prompt 11: inheritance state hydrates against the SANITIZED
@@ -1494,6 +1497,7 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     minimumWageGold: migrateMinimumWageGold(saved.minimumWageGold),
     worldDemand: sanitizeWorldDemandState(saved.worldDemand),
     wageIndex: sanitizeWageIndexState(saved.wageIndex),
+    kingdomPath: sanitizeKingdomPathState(saved.kingdomPath),
     // The treasury's silver purse: a bounded fraction (0-99);
     // anything else is not a purse.
     treasurySilver:
@@ -2600,7 +2604,57 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
   // whichever case handled it. Cases that already evaluate keep their
   // behaviour (the pass then completes nothing new and returns the
   // state untouched).
-  const next = withEventRegistration(state, gameReducerInner(state, action));
+  let next = withEventRegistration(state, gameReducerInner(state, action));
+  if (next !== state) {
+    const month = state.totalMonths;
+    const burden = (p: TaxPolicy) => p.mode === 'take' ? p.percent : p.mode === 'grant' ? -p.percent : 0;
+    if (action.type === 'SET_TAX_POLICY' && (next.taxPolicy.mode !== state.taxPolicy.mode || next.taxPolicy.percent !== state.taxPolicy.percent)) {
+      const delta = burden(next.taxPolicy) - burden(state.taxPolicy);
+      next = { ...next, kingdomPath: recordKingdomPathDecision(next.kingdomPath, {
+        month,
+        kind: next.taxPolicy.mode === 'grant' ? 'grant_policy' : delta > 0 ? 'tax_raised' : 'tax_eased',
+        labelAr: next.taxPolicy.mode === 'take' ? `ضريبة مرتبات ${next.taxPolicy.percent}%` : next.taxPolicy.mode === 'grant' ? `منحة مرتبات ${next.taxPolicy.percent}%` : 'إلغاء ضريبة ومنحة المرتبات',
+        magnitude: Math.abs(delta),
+      }) };
+    } else if (action.type === 'RESOLVE_LAND_REQUEST' && next.decrees.length > state.decrees.length) {
+      const req = state.landRequests.find((r) => r.id === action.requestId);
+      next = { ...next, kingdomPath: recordKingdomPathDecision(next.kingdomPath, {
+        month,
+        kind: action.approve ? 'land_approved' : 'land_rejected',
+        labelAr: `${action.approve ? 'الموافقة على' : 'رفض'} مشروع ${req ? (STRINGS.themes[req.businessThemeId]?.name ?? req.businessThemeId) : 'خاص'}`,
+        magnitude: req?.price ?? 1,
+      }) };
+    } else if (action.type === 'SET_BORDER_OPEN' && next.borderOpen !== state.borderOpen) {
+      next = { ...next, kingdomPath: recordKingdomPathDecision(next.kingdomPath, {
+        month, kind: action.open ? 'border_opened' : 'border_closed',
+        labelAr: action.open ? 'فتح حدود المملكة' : 'إغلاق حدود المملكة', magnitude: 20,
+      }) };
+    } else if (action.type === 'SET_MINIMUM_WAGE' && next.minimumWageGold > state.minimumWageGold) {
+      next = { ...next, kingdomPath: recordKingdomPathDecision(next.kingdomPath, {
+        month, kind: 'wage_floor_raised',
+        labelAr: `رفع الحد الأدنى للأجر إلى ${next.minimumWageGold} ذهب`,
+        magnitude: next.minimumWageGold - state.minimumWageGold,
+      }) };
+    } else if ((action.type === 'PLACE_THEME' || action.type === 'PLACE_THEME_WITH_LAND')) {
+      const count = (st: GameState) => st.cubes.filter((c) => c.themeId === action.themeId || c.secondThemeId === action.themeId).length;
+      if (count(next) > count(state)) {
+        const welfare = ['clinic','school','mosque','garden','theater','house'].includes(action.themeId);
+        next = { ...next, kingdomPath: recordKingdomPathDecision(next.kingdomPath, {
+          month, kind: welfare ? 'welfare_building' : 'investment_building',
+          labelAr: `بناء ${STRINGS.themes[action.themeId]?.name ?? action.themeId}`, magnitude: 1,
+        }) };
+      }
+    } else if (action.type === 'TRADE_RESOURCE') {
+      const moved = Math.abs((next.warehouse[action.resource] ?? 0) - (state.warehouse[action.resource] ?? 0));
+      if (moved > 0) {
+        next = { ...next, kingdomPath: recordKingdomPathDecision(next.kingdomPath, {
+          month, kind: 'trade',
+          labelAr: `${action.side === 'buy' ? 'شراء' : 'بيع'} ${moved} ${STRINGS.resources[action.resource] ?? action.resource}`,
+          magnitude: moved,
+        }) };
+      }
+    }
+  }
   const now = Date.now();
   if (action.type === 'TICK') {
     const accrued = accruePlayTick(next.kingsCoin, now);
@@ -2622,7 +2676,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         state.citizens,
         state.prayerBonusPool,
         totalGameMinutes(state.clock),
-        state.totalMonths
+        state.totalMonths,
+        state.kingdomPath
       );
 
       // V5 Prompt 7: chain buildings produce into per-building stores and
@@ -2638,6 +2693,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         nowTotalGameMinutes: totalGameMinutes(state.clock),
         totalMonths: state.totalMonths,
         prices: state.prices,
+        kingdomPath: state.kingdomPath,
         // Chain Step 3 (element 2 M4/M5): purchase-order settlements
         // move through the gold slice — the live game always threads
         // it, so no cross-owner leg is ever free in play.
@@ -2712,6 +2768,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       let nextMinimumWageGold = state.minimumWageGold;
       let nextWorldDemand = state.worldDemand ?? createWorldDemandState();
       let nextWageIndex = state.wageIndex ?? createWageIndexState();
+      let nextKingdomPath = state.kingdomPath ?? createKingdomPathState();
       // Scenario S2: the fund book + mission progress ride the tick
       // only when the flag is on (absent = the pre-S2 tick exactly).
       let nextScenario = state.scenarioEnabled === true ? state.scenario : undefined;
@@ -3291,6 +3348,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             minimumWageGold: nextMinimumWageGold,
             worldDemand: nextWorldDemand,
             wageIndex: nextWageIndex,
+            kingdomPath: nextKingdomPath,
+            borderOpen: state.borderOpen,
             citizenWealth: nextCitizenWealth,
             citizens: nextCitizens,
             nextCitizenId,
@@ -3400,6 +3459,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           nextWagePressure = mp.wagePressure;
           nextWorldDemand = mp.worldDemand;
           nextWageIndex = mp.wageIndex;
+          nextKingdomPath = mp.kingdomPath;
           nextMinimumWageGold = mp.minimumWageGold;
           nextHealth = mp.health;
           nextLastImportedFoodUnits = mp.importedFoodUnits;
@@ -3800,6 +3860,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         minimumWageGold: nextMinimumWageGold,
         worldDemand: nextWorldDemand,
         wageIndex: nextWageIndex,
+        kingdomPath: nextKingdomPath,
         treasurySilver: nextTreasurySilver,
         lastPayroll: nextLastPayroll,
         dailyShopGold: nextDailyShopGold,

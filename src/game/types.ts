@@ -1593,6 +1593,39 @@ export interface WageIndexState {
   reasonAr: string;
 }
 
+/** Kingdom path memory (احمد, 2026-12-09): slow institutional and
+ * cultural stocks left by real decisions and monthly evidence. These
+ * are causes, not a statistical governor: no stock reads or targets a
+ * poverty/class ratio. Changing course erodes a stock over months. */
+export interface KingdomPathState {
+  month: number;
+  specialization: Partial<Record<TradedResourceKey, number>>;
+  institutions: {
+    marketTrust: number;
+    welfareCapacity: number;
+    coercion: number;
+    openness: number;
+    monopoly: number;
+    administrativeCapacity: number;
+  };
+  culture: {
+    enterprise: number;
+    solidarity: number;
+    obedience: number;
+  };
+  taxMorale: number;
+  investmentClimate: number;
+  externalReputation: number;
+  transitionMonths: number;
+  lastReasonAr: string;
+  history: Array<{
+    month: number;
+    kind: string;
+    labelAr: string;
+    reasonAr: string;
+  }>;
+}
+
 export interface LastMonthStats {
   foodRevenue: number;
   leisureRevenue: number;
@@ -2375,6 +2408,7 @@ export interface GameState {
   // of the world — never silently minted into the player's purse).
   worldDemand?: WorldDemandState;
   wageIndex?: WageIndexState;
+  kingdomPath?: KingdomPathState;
   // Board repair V1: the treasury's silver purse (0-99) — the
   // fractional half of the treasury account under silver-exact wage
   // settlement. Treasury value = gold x 100 + treasurySilver,
@@ -2599,6 +2633,7 @@ export interface PersistedSaveData {
   minimumWageGold?: number;
   worldDemand?: WorldDemandState;
   wageIndex?: WageIndexState;
+  kingdomPath?: KingdomPathState;
   // Politics substrate flag (optional; written only when true, so
   // pre-substrate saves and OFF saves carry no trace of it).
   politicsEnabled?: boolean;
