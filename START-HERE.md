@@ -32,6 +32,10 @@ This repo is the complete project archive as of **2026-12-03**, assembled by Mus
 
 Every number has a real cause · money conserved exactly in silver, no minting from nothing · faraid inheritance exact · citizens are people with real decision logic, not numbers · visual-first living world, never a visible grid · conquest by good governance, no war/weapons · no pay-to-win · halal mechanics (see `PLANS/` amendments + `AI-LOG/DECISIONS.md`).
 
+## No-repeat prevention (owner rule, 2026-12-09)
+
+Every problem that occurs must produce a documented preventive action that stops it recurring — preferably an automated check/gate where feasible, not only a one-time fix. Record it in `docs/NO-REPEAT-PREVENTION.md`. Deploy gate: `npm run check:deploy` (lockfile sync + frozen install + lint + build) before pushing any `package.json`/lockfile change; `npm run build` itself refuses a lockfile desync.
+
 ## Coordination
 
 Pushes to this repo happen only on the owner's word. Builders work in sandboxes/branches, log into `AI-LOG/`, and never merge to `main` without the senior review + link process described in `PLANS/production-workers-sandbox-system-2026-12-01.md`.
