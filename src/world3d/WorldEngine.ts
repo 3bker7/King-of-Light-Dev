@@ -3,6 +3,7 @@ import { visualRandom } from './visualRng';
 import { shouldRenderFrame } from './renderThrottle';
 import { mergeGroundDecals } from './mergeStatic';
 import { FramePacingRecorder, planSimulationSteps } from '../game/framePacing';
+import { SecondaryWorkScheduler } from '../game/secondaryWork';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { THEMES } from '../game/constants';
 import {
@@ -510,6 +511,7 @@ export class WorldEngine {
   // economy — every shed ornament keeps its state so stepping back up
   // restores it exactly (no re-creation, no leaks).
   private qualityTier: QualityTier = 0;
+  private qualityAppliedOnce = false;
   private qualityGodRays = true;
   private qualityClothWaves = true;
   private qualityParticles = true;
@@ -696,6 +698,9 @@ export class WorldEngine {
   private renderSuspended = false;
   private lastRenderAtMs = 0;
   private framePacing = new FramePacingRecorder();
+  // Secondary diagnostic work (pacing publish) runs in a bounded
+  // 1.5ms fair slice, coalesced by key: never dropped, never piled.
+  private secondaryWork = new SecondaryWorkScheduler();
   private longTaskObserver: PerformanceObserver | null = null;
   private lastPacingPublishAt = 0;
   private elapsedTime = 0;
@@ -1252,8 +1257,18 @@ export class WorldEngine {
    *  - viewport: updateSize() re-applies the drawing-buffer scale.
    */
   public applyQualityTier(tier: QualityTier): void {
+    // Safe transition: same tier is a no-op (no traversal, no
+    // resize, no shadow realloc). A real transition only flips
+    // rendering flags + DPR + shadow cadence/size — it never
+    // rebuilds the world, reloads textures, or deletes detail.
+    if (tier === this.qualityTier && this.qualityAppliedOnce) return;
+    const changed = tier !== this.qualityTier;
     const s = qualityTierSettings(tier);
     this.qualityTier = tier;
+    this.qualityAppliedOnce = true;
+    // Regroup evidence after a transition: post-transition quality
+    // decisions must earn the 120-sample gate on fresh samples.
+    if (changed) this.framePacing.reset();
 
     // Shadows exist at every tier (triple-agreement quality floor).
     this.sunLight.castShadow = !this.isSoftwareGl;
@@ -3975,15 +3990,19 @@ export class WorldEngine {
     if (frameMs > 0) {
       this.framePacing.record(
         frameMs, renderStart - simStart, renderEnd - renderStart,
-        this.renderer.info.render.calls
+        this.renderer.info.render.calls, frameStampMs
       );
     }
     if (now - this.lastPacingPublishAt >= 500) {
       this.lastPacingPublishAt = now;
-      window.dispatchEvent(new CustomEvent('noor:frame-pacing', {
-        detail: this.framePacing.stats(),
-      }));
+      const publishAt = frameStampMs;
+      this.secondaryWork.enqueue('diagnostics:frame-pacing', () => {
+        window.dispatchEvent(new CustomEvent('noor:frame-pacing', {
+          detail: this.framePacing.stats(publishAt),
+        }));
+      });
     }
+    this.secondaryWork.runSlice();
 
     if (this.isSoftwareGl) {
       this.afterSoftwareDraw(this.tick);

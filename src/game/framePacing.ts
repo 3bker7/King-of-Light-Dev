@@ -1,7 +1,7 @@
 // Frame pacing truth (احمد Redmi 13, 2026-12-09): FPS alone read
 // high while the game felt heavy. Acceptance is frame-time
 // p95/p99/worst and the sim/render/unattributed split, never FPS
-// alone. Quality/DPR are untouched by this module.
+// alone.
 //
 // What a sample IS (ChatGPT triple-gate objection, 2026-12-09):
 // frameMs is the delta between requestAnimationFrame TIMESTAMPS of
@@ -13,14 +13,38 @@
 // tick; the remainder is unattributedTime (vsync wait, compositing,
 // input, GC, other tasks) — it is NOT measured wait and is never
 // labelled as such.
+//
+// Triple-agreement merge (بيرو + Gemini + ChatGPT, 2026-12-09):
+// samples live in a fixed Float64Array ring; percentiles come from
+// fixed 0.1ms histograms updated incrementally — no sort on any
+// frame and no sample-array allocation in stats() (low GC). Only
+// recent valid samples count: samples older than the recency
+// window expire out of the histograms, and reset() regroups from
+// zero after a quality transition. Bottleneck classification
+// (gpu/cpu/mixed/unknown) is evidence for the quality governor:
+// quality must never be shed for a CPU bottleneck. Below the
+// 120-sample gate the classification is 'unknown' and no quality
+// decision may be taken from the sample.
+
+export type BottleneckKind = 'gpu' | 'cpu' | 'mixed' | 'unknown';
+
+/** Minimum presented-frame samples before any quality decision. */
+export const FRAME_PACING_MIN_SAMPLES = 120;
+
 export interface FramePacingStats {
   frames: number;
+  /** True once frames >= FRAME_PACING_MIN_SAMPLES (decision gate). */
+  sampleGateReady: boolean;
+  bottleneck: BottleneckKind;
+  /** 0..1 evidence confidence; downgrades require >= 0.6. */
+  bottleneckConfidence: number;
   avgMs: number; p50Ms: number; p95Ms: number; p99Ms: number; worstMs: number;
   over167: number; over333: number; over50: number;
   simAvgMs: number; simP95Ms: number;
   renderAvgMs: number; renderP95Ms: number;
   /** frame - sim - render remainder; NOT measured wait. */
   unattributedAvgMs: number;
+  unattributedP95Ms: number;
   presentedFps: number;
   onePercentLowFps: number;
   /** Real renderer.info.render.calls of the last presented frame. */
@@ -29,61 +53,203 @@ export interface FramePacingStats {
   longTaskCount: number;
   longTaskWorstMs: number;
 }
+
+/**
+ * Classify the bottleneck from percentile shares of the frame.
+ * sim = main-thread simulation span (CPU). render = main-thread
+ * render-submission span. unattributed = presentation remainder
+ * (GPU/compositor/vsync/GC — not directly observable from JS).
+ * - cpu:   sim dominates; shedding graphics quality cannot help.
+ * - gpu:   render submission and/or the presentation remainder
+ *          dominate while sim is small; quality tiers may help.
+ * - mixed: both sides carry a large share.
+ * - unknown: below the sample gate, or no side dominates.
+ */
+export interface BottleneckClassification {
+  kind: BottleneckKind;
+  confidence: number;
+}
+
+export function classifyBottleneckDetailed(input: {
+  frames: number;
+  p95Ms: number;
+  simP95Ms: number;
+  renderP95Ms: number;
+  unattributedP95Ms: number;
+}): BottleneckClassification {
+  const { frames, p95Ms, simP95Ms, renderP95Ms, unattributedP95Ms } = input;
+  if (frames < FRAME_PACING_MIN_SAMPLES) return { kind: 'unknown', confidence: 0 };
+  if (!Number.isFinite(p95Ms) || p95Ms <= 0) return { kind: 'unknown', confidence: 0 };
+  const cpuShare = Math.max(0, simP95Ms) / p95Ms;
+  const gpuShare =
+    (Math.max(0, renderP95Ms) + Math.max(0, unattributedP95Ms)) / p95Ms;
+  const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+  if (cpuShare >= 0.5 && gpuShare >= 0.5) {
+    return { kind: 'mixed', confidence: clamp01(0.6 + Math.min(cpuShare, gpuShare) - 0.5) };
+  }
+  if (cpuShare >= 0.5) {
+    return { kind: 'cpu', confidence: clamp01(0.6 + (cpuShare - 0.5)) };
+  }
+  if (gpuShare >= 0.5 && cpuShare < 0.3) {
+    return { kind: 'gpu', confidence: clamp01(0.6 + (gpuShare - 0.5) + (0.3 - cpuShare) / 2) };
+  }
+  if (cpuShare >= 0.3 && gpuShare >= 0.3) {
+    return { kind: 'mixed', confidence: clamp01(0.45 + Math.min(cpuShare, gpuShare) - 0.3) };
+  }
+  return { kind: 'unknown', confidence: 0.25 };
+}
+
+export function classifyBottleneck(input: {
+  frames: number;
+  p95Ms: number;
+  simP95Ms: number;
+  renderP95Ms: number;
+  unattributedP95Ms: number;
+}): BottleneckKind {
+  return classifyBottleneckDetailed(input).kind;
+}
+
 const CAP = 240;
+/** Samples older than this expire: decisions use recent evidence. */
+export const FRAME_PACING_RECENCY_MS = 10000;
+// Fixed 0.1ms histogram buckets 0..100ms + overflow: percentiles
+// are cumulative scans, never a sort.
+const BUCKETS = 1001;
+const bucketOf = (ms: number) =>
+  Math.max(0, Math.min(BUCKETS - 1, Math.round(ms * 10)));
+
 export class FramePacingRecorder {
+  // Fixed ring + fixed histograms: record()/stats() allocate no
+  // sample arrays and never sort (low GC, no per-frame sort).
   private frame = new Float64Array(CAP);
   private sim = new Float64Array(CAP);
   private render = new Float64Array(CAP);
+  private unattributed = new Float64Array(CAP);
+  private stamp = new Float64Array(CAP);
+  private frameHist = new Uint32Array(BUCKETS);
+  private simHist = new Uint32Array(BUCKETS);
+  private renderHist = new Uint32Array(BUCKETS);
+  private unattributedHist = new Uint32Array(BUCKETS);
+  private frameSum = 0; private simSum = 0;
+  private renderSum = 0; private unattributedSum = 0;
   private n = 0; private head = 0;
+  private syntheticClockMs = 0;
   private drawCalls = 0;
   private longTaskCount = 0;
   private longTaskWorstMs = 0;
+
+  /** Regroup from zero (after a quality transition): the 120-sample
+   *  gate must be earned again on post-transition evidence. */
+  reset(): void {
+    this.frameHist.fill(0); this.simHist.fill(0);
+    this.renderHist.fill(0); this.unattributedHist.fill(0);
+    this.frameSum = 0; this.simSum = 0;
+    this.renderSum = 0; this.unattributedSum = 0;
+    this.n = 0; this.head = 0;
+    this.longTaskCount = 0; this.longTaskWorstMs = 0;
+  }
+
   recordLongTask(ms: number): void {
     if (!Number.isFinite(ms) || ms <= 0) return;
     this.longTaskCount += 1;
     if (ms > this.longTaskWorstMs) this.longTaskWorstMs = ms;
   }
-  record(frameMs: number, simMs: number, renderMs: number, drawCalls = 0): void {
+
+  private removeAt(i: number): void {
+    this.frameHist[bucketOf(this.frame[i])] -= 1;
+    this.simHist[bucketOf(this.sim[i])] -= 1;
+    this.renderHist[bucketOf(this.render[i])] -= 1;
+    this.unattributedHist[bucketOf(this.unattributed[i])] -= 1;
+    this.frameSum -= this.frame[i]; this.simSum -= this.sim[i];
+    this.renderSum -= this.render[i];
+    this.unattributedSum -= this.unattributed[i];
+  }
+
+  /** Expire samples older than the recency window (oldest first). */
+  private pruneExpired(nowMs: number): void {
+    while (this.n > 0) {
+      const oldest = (this.head - this.n + CAP * 2) % CAP;
+      if (nowMs - this.stamp[oldest] <= FRAME_PACING_RECENCY_MS) break;
+      this.removeAt(oldest);
+      this.n -= 1;
+    }
+  }
+
+  record(
+    frameMs: number, simMs: number, renderMs: number,
+    drawCalls = 0, atMs?: number
+  ): void {
     if (Number.isFinite(drawCalls) && drawCalls > 0) this.drawCalls = Math.round(drawCalls);
     if (!Number.isFinite(frameMs) || frameMs <= 0 || frameMs > 1000) return;
+    const stamp = typeof atMs === 'number' && Number.isFinite(atMs)
+      ? atMs
+      : (this.syntheticClockMs += frameMs);
+    this.pruneExpired(stamp);
     const i = this.head;
-    this.frame[i] = frameMs;
-    this.sim[i] = Math.max(0, Math.min(frameMs, simMs || 0));
-    this.render[i] = Math.max(0, Math.min(frameMs, renderMs || 0));
+    if (this.n === CAP) this.removeAt(i); else this.n += 1;
+    const sim = Math.max(0, Math.min(frameMs, simMs || 0));
+    const render = Math.max(0, Math.min(frameMs, renderMs || 0));
+    const unattributed = Math.max(0, frameMs - sim - render);
+    this.frame[i] = frameMs; this.sim[i] = sim;
+    this.render[i] = render; this.unattributed[i] = unattributed;
+    this.stamp[i] = stamp;
+    this.frameHist[bucketOf(frameMs)] += 1;
+    this.simHist[bucketOf(sim)] += 1;
+    this.renderHist[bucketOf(render)] += 1;
+    this.unattributedHist[bucketOf(unattributed)] += 1;
+    this.frameSum += frameMs; this.simSum += sim;
+    this.renderSum += render; this.unattributedSum += unattributed;
     this.head = (this.head + 1) % CAP;
-    if (this.n < CAP) this.n += 1;
   }
-  private pct(src: Float64Array, q: number): number {
+
+  private pct(hist: Uint32Array, q: number): number {
     if (!this.n) return 0;
-    const a = Array.from(src.subarray(0, this.n)).sort((x, y) => x - y);
-    return a[Math.min(this.n - 1, Math.floor(this.n * q))];
+    const target = Math.min(this.n - 1, Math.floor(this.n * q)) + 1;
+    let seen = 0;
+    for (let b = 0; b < BUCKETS; b++) {
+      seen += hist[b];
+      if (seen >= target) return b / 10;
+    }
+    return (BUCKETS - 1) / 10;
   }
-  private avg(src: Float64Array): number {
-    if (!this.n) return 0;
-    let s = 0; for (let i = 0; i < this.n; i++) s += src[i];
-    return s / this.n;
-  }
-  stats(): FramePacingStats {
-    const avgMs = this.avg(this.frame);
+
+  stats(nowMs?: number): FramePacingStats {
+    if (typeof nowMs === 'number' && Number.isFinite(nowMs)) {
+      this.pruneExpired(nowMs);
+    }
+    const n = this.n;
+    const avgMs = n ? this.frameSum / n : 0;
     let over167 = 0, over333 = 0, over50 = 0, worstMs = 0;
-    for (let i = 0; i < this.n; i++) {
-      const v = this.frame[i];
+    for (let k = 0; k < n; k++) {
+      const v = this.frame[(this.head - n + k + CAP * 2) % CAP];
       if (v > 16.7) over167++; if (v > 33.3) over333++; if (v > 50) over50++;
       if (v > worstMs) worstMs = v;
     }
-    const simAvgMs = this.avg(this.sim), renderAvgMs = this.avg(this.render);
+    const p50Ms = this.pct(this.frameHist, 0.5);
+    const p95Ms = this.pct(this.frameHist, 0.95);
+    const p99Ms = this.pct(this.frameHist, 0.99);
+    const simP95Ms = this.pct(this.simHist, 0.95);
+    const renderP95Ms = this.pct(this.renderHist, 0.95);
+    const unattributedP95Ms = this.pct(this.unattributedHist, 0.95);
     const r2 = (v: number) => Math.round(v * 10) / 10;
+    const classification = classifyBottleneckDetailed({
+      frames: n, p95Ms, simP95Ms, renderP95Ms, unattributedP95Ms,
+    });
     return {
-      frames: this.n, avgMs: r2(avgMs), p50Ms: r2(this.pct(this.frame, 0.5)),
-      p95Ms: r2(this.pct(this.frame, 0.95)), p99Ms: r2(this.pct(this.frame, 0.99)),
+      frames: n,
+      sampleGateReady: n >= FRAME_PACING_MIN_SAMPLES,
+      bottleneck: classification.kind,
+      bottleneckConfidence: Math.round(classification.confidence * 100) / 100,
+      avgMs: r2(avgMs), p50Ms: r2(p50Ms),
+      p95Ms: r2(p95Ms), p99Ms: r2(p99Ms),
       worstMs: r2(worstMs), over167, over333, over50,
-      simAvgMs: r2(simAvgMs), simP95Ms: r2(this.pct(this.sim, 0.95)),
-      renderAvgMs: r2(renderAvgMs), renderP95Ms: r2(this.pct(this.render, 0.95)),
-      unattributedAvgMs: r2(Math.max(0, avgMs - simAvgMs - renderAvgMs)),
+      simAvgMs: r2(n ? this.simSum / n : 0), simP95Ms: r2(simP95Ms),
+      renderAvgMs: r2(n ? this.renderSum / n : 0), renderP95Ms: r2(renderP95Ms),
+      unattributedAvgMs: r2(n ? this.unattributedSum / n : 0),
+      unattributedP95Ms: r2(unattributedP95Ms),
       presentedFps: avgMs > 0 ? Math.round(1000 / avgMs) : 0,
       // 1% low: fps of the slowest 1% frames (p99 frame time).
-      onePercentLowFps: this.pct(this.frame, 0.99) > 0
-        ? Math.round(1000 / this.pct(this.frame, 0.99)) : 0,
+      onePercentLowFps: p99Ms > 0 ? Math.round(1000 / p99Ms) : 0,
       drawCalls: this.drawCalls,
       longTaskCount: this.longTaskCount,
       longTaskWorstMs: r2(this.longTaskWorstMs),
@@ -110,5 +276,6 @@ export function framePacingDisplayEqual(
     a.worstMs === b.worstMs && a.over167 === b.over167 &&
     a.over333 === b.over333 && a.over50 === b.over50 &&
     a.simAvgMs === b.simAvgMs && a.renderAvgMs === b.renderAvgMs &&
+    a.bottleneck === b.bottleneck &&
     a.drawCalls === b.drawCalls && a.longTaskCount === b.longTaskCount;
 }

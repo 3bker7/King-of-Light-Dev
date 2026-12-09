@@ -138,11 +138,22 @@ export function initialTierForDevice(hints: DeviceCapabilityHints = {}): Quality
   return weak ? 2 : 1;
 }
 
+export type BottleneckKind = 'gpu' | 'cpu' | 'mixed' | 'unknown';
+
+/** Minimum recent presented-frame samples for any auto decision. */
+export const QUALITY_MIN_SAMPLES = 120;
+/** Downgrades require classified evidence, never a guess. */
+export const QUALITY_MIN_BOTTLENECK_CONFIDENCE = 0.6;
+
 export interface FrameTimeSample {
   p50Ms?: number;
   p95Ms: number;
   p99Ms: number;
   worstMs?: number;
+  /** Recent valid presented-frame samples behind the percentiles. */
+  frames?: number;
+  bottleneck?: BottleneckKind;
+  bottleneckConfidence?: number;
 }
 
 export interface QualityGovernorOptions {
@@ -155,8 +166,13 @@ export interface QualityGovernorOptions {
 export interface QualityGovernor {
   /** Primary input: presented-frame time percentiles. */
   feedFrameTime: (sample: FrameTimeSample, atMs?: number) => void;
-  /** Compat shim: decisions still p95/p99-based, never FPS alone. */
-  feed: (fps: number, atMs?: number, frameTimeP95Ms?: number, frameTimeP99Ms?: number) => void;
+  /** Compat shim: without p95/p99 evidence it is a no-op — there is
+   *  deliberately NO FPS-only fallback. */
+  feed: (
+    fps: number, atMs?: number, frameTimeP95Ms?: number,
+    frameTimeP99Ms?: number, frames?: number,
+    bottleneck?: BottleneckKind, bottleneckConfidence?: number
+  ) => void;
   setMode: (mode: QualityMode) => void;
   getMode: () => QualityMode;
   getTier: () => QualityTier;
@@ -184,13 +200,27 @@ export function createQualityGovernor(
     if (onTierChange) onTierChange(tier, reason);
   };
 
-  const decide = (p95: number, p99: number, t: number) => {
+  const decide = (sample: FrameTimeSample, t: number) => {
     if (mode !== 'auto') return;
+    const { p95Ms: p95, p99Ms: p99 } = sample;
     if (!Number.isFinite(p95) || !Number.isFinite(p99) || p95 <= 0 || p99 <= 0) return;
+    // Sample gate: fewer than 120 recent valid samples decides
+    // nothing (and clears any dwell built on stale evidence).
+    if (typeof sample.frames !== 'number' || sample.frames < QUALITY_MIN_SAMPLES) {
+      downSince = null;
+      upSince = null;
+      return;
+    }
     const severe = p95 > QUALITY_SEVERE_P95_MS && p99 > QUALITY_SEVERE_P99_MS;
     const pressure = p95 > QUALITY_DOWN_P95_MS && p99 > QUALITY_DOWN_P99_MS;
     const headroom = p95 <= QUALITY_UP_P95_MS && p99 <= QUALITY_UP_P99_MS;
-    if (pressure && tier < 2) {
+    // Never shed graphics quality for a CPU bottleneck, an unknown
+    // cause, or low-confidence classification — no guessing.
+    const mayShed =
+      (sample.bottleneck === 'gpu' || sample.bottleneck === 'mixed') &&
+      typeof sample.bottleneckConfidence === 'number' &&
+      sample.bottleneckConfidence >= QUALITY_MIN_BOTTLENECK_CONFIDENCE;
+    if (pressure && tier < 2 && mayShed) {
       upSince = null;
       if (downSince === null) downSince = t;
       const dwell = severe ? QUALITY_SEVERE_DWELL_MS : QUALITY_DOWN_DWELL_MS;
@@ -211,19 +241,21 @@ export function createQualityGovernor(
 
   return {
     feedFrameTime(sample, atMs) {
-      decide(sample.p95Ms, sample.p99Ms, typeof atMs === 'number' ? atMs : nowFn());
+      decide(sample, typeof atMs === 'number' ? atMs : nowFn());
     },
-    feed(fps, atMs, frameTimeP95Ms, frameTimeP99Ms) {
-      if (!Number.isFinite(fps) || fps <= 0) return;
-      const p95 =
-        typeof frameTimeP95Ms === 'number' && Number.isFinite(frameTimeP95Ms)
-          ? frameTimeP95Ms
-          : 1000 / fps;
-      const p99 =
-        typeof frameTimeP99Ms === 'number' && Number.isFinite(frameTimeP99Ms)
-          ? frameTimeP99Ms
-          : p95;
-      decide(p95, p99, typeof atMs === 'number' ? atMs : nowFn());
+    feed(fps, atMs, frameTimeP95Ms, frameTimeP99Ms, frames, bottleneck, bottleneckConfidence) {
+      void fps; // FPS alone never decides; no FPS-only fallback.
+      if (
+        typeof frameTimeP95Ms !== 'number' || !Number.isFinite(frameTimeP95Ms) ||
+        typeof frameTimeP99Ms !== 'number' || !Number.isFinite(frameTimeP99Ms)
+      ) return;
+      decide(
+        {
+          p95Ms: frameTimeP95Ms, p99Ms: frameTimeP99Ms,
+          frames, bottleneck, bottleneckConfidence,
+        },
+        typeof atMs === 'number' ? atMs : nowFn()
+      );
     },
     setMode(next) {
       mode = next;

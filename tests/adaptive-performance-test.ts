@@ -35,9 +35,9 @@ check('low tier keeps 1.35x clarity (90% baseline)', Math.abs(pixelRatioForTier(
 {
   const gov = createQualityGovernor({ mode: 'auto', initialTier: 2 });
   check('governor honours light initial tier', gov.getTier() === 2);
-  for (let t = 0; t <= 13000; t += 500) gov.feedFrameTime({ p95Ms: 16, p99Ms: 25 }, t);
+  for (let t = 0; t <= 13000; t += 500) gov.feedFrameTime({ p95Ms: 16, p99Ms: 25, frames: 240, bottleneck: 'unknown' as const, bottleneckConfidence: 0.25 }, t);
   check('governor earns quality back with headroom', gov.getTier() === 1, `tier=${gov.getTier()}`);
-  for (let t = 14000; t <= 24000; t += 500) gov.feedFrameTime({ p95Ms: 60, p99Ms: 80 }, t);
+  for (let t = 14000; t <= 24000; t += 500) gov.feedFrameTime({ p95Ms: 60, p99Ms: 80, frames: 240, bottleneck: 'gpu' as const, bottleneckConfidence: 0.9 }, t);
   check('governor sheds to low floor under load', gov.getTier() === 2, `tier=${gov.getTier()}`);
 }
 
@@ -80,9 +80,9 @@ check('adaptive tiers do not hide people or buildings',
 
 {
   const gov = createQualityGovernor({ mode: 'auto', initialTier: 1 });
-  gov.feedFrameTime({ p95Ms: 60, p99Ms: 80 }, 0);
-  gov.feedFrameTime({ p95Ms: 60, p99Ms: 80 }, 500);
-  gov.feedFrameTime({ p95Ms: 60, p99Ms: 80 }, 1000);
+  gov.feedFrameTime({ p95Ms: 60, p99Ms: 80, frames: 240, bottleneck: 'gpu' as const, bottleneckConfidence: 0.9 }, 0);
+  gov.feedFrameTime({ p95Ms: 60, p99Ms: 80, frames: 240, bottleneck: 'gpu' as const, bottleneckConfidence: 0.9 }, 500);
+  gov.feedFrameTime({ p95Ms: 60, p99Ms: 80, frames: 240, bottleneck: 'gpu' as const, bottleneckConfidence: 0.9 }, 1000);
   check('severe frame time reaches low within 1s', gov.getTier() === 2, `tier=${gov.getTier()}`);
 }
 const topBar = readFileSync(new URL('../src/components/TopBar.tsx', import.meta.url), 'utf8');
@@ -90,9 +90,9 @@ check('phone menu is compact', topBar.includes('max-lg:w-[min(200px,72vw)]') && 
 check('citizen shadows at every tier', engine.includes('citizen shadows at every tier'));
 {
   const gov = createQualityGovernor({ mode: 'auto', initialTier: 2 });
-  for (let t = 0; t <= 10000; t += 500) gov.feedFrameTime({ p95Ms: 16, p99Ms: 25 }, t);
+  for (let t = 0; t <= 10000; t += 500) gov.feedFrameTime({ p95Ms: 16, p99Ms: 25, frames: 240, bottleneck: 'unknown' as const, bottleneckConfidence: 0.25 }, t);
   check('stable frame time earns one visual tier up', gov.getTier() === 1, `tier=${gov.getTier()}`);
-  for (let t = 10500; t <= 20000; t += 500) gov.feedFrameTime(t % 2000 === 0 ? { p95Ms: 84, p99Ms: 100 } : { p95Ms: 16, p99Ms: 25 }, t);
+  for (let t = 10500; t <= 20000; t += 500) gov.feedFrameTime(t % 2000 === 0 ? { p95Ms: 84, p99Ms: 100, frames: 240, bottleneck: 'gpu' as const, bottleneckConfidence: 0.9 } : { p95Ms: 16, p99Ms: 25, frames: 240, bottleneck: 'unknown' as const, bottleneckConfidence: 0.25 }, t);
   check('isolated dips do not oscillate quality', gov.getTier() === 1, `tier=${gov.getTier()}`);
 }
 check('periodic save is deferred to idle time', app.includes('requestIdleCallback') && app.includes('scheduleIdleSave'));

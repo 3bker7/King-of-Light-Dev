@@ -45,10 +45,10 @@ check('desktop starts high', initialTierForDevice({ coarsePointer: false }) === 
 check('ordinary touch starts medium', initialTierForDevice({ coarsePointer: true, hardwareConcurrency: 8, deviceMemoryGb: 6 }) === 1);
 check('weak touch starts low', initialTierForDevice({ coarsePointer: true, hardwareConcurrency: 4 }) === 2);
 
-const pressure = { p50Ms: 28, p95Ms: 40, p99Ms: 60, worstMs: 90 };
-const severe = { p50Ms: 40, p95Ms: 60, p99Ms: 80, worstMs: 120 };
-const headroom = { p50Ms: 12, p95Ms: 16, p99Ms: 25, worstMs: 40 };
-const deadBand = { p50Ms: 20, p95Ms: 28, p99Ms: 44, worstMs: 60 };
+const pressure = { p50Ms: 28, p95Ms: 40, p99Ms: 60, worstMs: 90, frames: 240, bottleneck: 'gpu' as const, bottleneckConfidence: 0.9 };
+const severe = { p50Ms: 40, p95Ms: 60, p99Ms: 80, worstMs: 120, frames: 240, bottleneck: 'gpu' as const, bottleneckConfidence: 0.9 };
+const headroom = { p50Ms: 12, p95Ms: 16, p99Ms: 25, worstMs: 40, frames: 240, bottleneck: 'unknown' as const, bottleneckConfidence: 0.25 };
+const deadBand = { p50Ms: 20, p95Ms: 28, p99Ms: 44, worstMs: 60, frames: 240, bottleneck: 'mixed' as const, bottleneckConfidence: 0.7 };
 
 { // sustained pressure steps down one tier after dwell, cooldown blocks next
   const gov = createQualityGovernor({ mode: 'auto', initialTier: 0 });
@@ -65,10 +65,10 @@ const deadBand = { p50Ms: 20, p95Ms: 28, p99Ms: 44, worstMs: 60 };
 }
 { // instantaneous FPS alone never decides: p95/p99 healthy, fps low
   const gov = createQualityGovernor({ mode: 'auto', initialTier: 0 });
-  for (let t = 0; t <= 10000; t += 500) gov.feed(12, t, 16, 25);
+  for (let t = 0; t <= 10000; t += 500) gov.feed(12, t, 16, 25, 240, 'gpu', 0.9);
   check('low FPS with healthy p95/p99 does not shed quality', gov.getTier() === 0);
   const gov2 = createQualityGovernor({ mode: 'auto', initialTier: 0 });
-  for (let t = 0; t <= 3000; t += 500) gov2.feed(90, t, 40, 60);
+  for (let t = 0; t <= 3000; t += 500) gov2.feed(90, t, 40, 60, 240, 'gpu', 0.9);
   check('high FPS with bad p95/p99 still steps down', gov2.getTier() === 1);
 }
 { // headroom earns one tier up after long dwell; dead band holds

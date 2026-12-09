@@ -525,3 +525,46 @@ action small enough that it never slows delivery.
 - Rule: never re-add a shadowless or sub-90%-DPR tier; never let
   an FPS number drive quality; do not ask احمد to test until
   بيرو+Gemini+ChatGPT agree on the evidence.
+
+## Triple-merge measurement/queue hardening (2026-12-09)
+- احمد: share the project file with Gemini+ChatGPT, each writes
+  improvement code, merge the best quality/design. ChatGPT merge
+  conditions: fixed ring buffer with no sort per frame, recent
+  valid samples with regrouping after a transition, GPU/CPU/Mixed/
+  Unknown classification with confidence and no downgrade by
+  guessing, bounded fair 1.5ms queue with no drop/accumulation,
+  safe quality transition with no rebuild/heavy load, tests for
+  every cause + Unknown + <120 samples + return + repeated
+  switching + queue-full.
+- Fix: FramePacingRecorder keeps a fixed Float64Array ring (240)
+  and fixed 0.1ms histograms updated incrementally — percentiles
+  are cumulative scans, never a sort, and stats() allocates no
+  sample arrays. Samples expire after 10s (recent evidence only);
+  applyQualityTier resets the recorder on a real transition so the
+  120-sample gate is re-earned post-transition, and a same-tier
+  call is a no-op (no traversal/resize/shadow realloc; a real
+  transition only flips flags + DPR + shadow cadence/size, never
+  rebuilds the world or loads textures). Bottleneck classification
+  gpu/cpu/mixed/unknown carries 0..1 confidence; the governor
+  sheds quality only for gpu/mixed at confidence >=0.6 with >=120
+  recent samples — never for CPU, unknown, low confidence, or an
+  FPS number (the FPS-only fallback is removed; feed() without
+  p95/p99 is a no-op). SecondaryWorkScheduler: 1.5ms slices,
+  FIFO within key groups with fair rotation across groups,
+  coalescing by key, hard 512 pending cap with backpressure
+  (enqueue returns false, caller keeps the work) — accepted work
+  is never dropped and accumulation is bounded. Pacing publish
+  runs through it coalesced. Tiers stay High/Medium/Low, DPR
+  100/95/90%, shadows always, no detail deleted.
+- Preventive: tests/perf-merge-test.ts (52 checks: ring/no-sort/
+  stress, recency expiry, regroup + 119/120 gate, every bottleneck
+  cause + unknown + confidence, CPU/unknown/low-confidence/<120
+  never shed, FPS-only no-op, mixed shed + headroom return,
+  repeated-switching no oscillation, queue budget/fairness/
+  coalescing/full-queue backpressure/5000-task stress, DPR and
+  shadow/detail boundaries, safe-transition source gates).
+- Rule: never sort or allocate sample arrays in measurement;
+  never decide quality below 120 recent samples or without a
+  classified, confident GPU/mixed cause; never drop accepted
+  secondary work or let its queue grow unbounded; never ask
+  احمد to test until بيرو+Gemini+ChatGPT agree on the evidence.
