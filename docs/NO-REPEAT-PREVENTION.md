@@ -585,3 +585,22 @@ action small enough that it never slows delivery.
   p99 exact at 250.4ms, backpressure retry, timer-query wiring.
 - Rule: never call render submission or unattributed remainder
   GPU time; no GPU evidence = unknown, and unknown never sheds.
+
+## ChatGPT remaining objection — stale GPU samples (2026-12-09)
+- Problem: GPU timer queries are async; one begun before a
+  quality-transition reset() could resolve after it and be counted
+  as fresh post-transition evidence, corrupting the 120-sample
+  gate. GPU samples also never expired, and pending queries were
+  not released on dispose/context loss.
+- Fix: every query captures the recorder evidence generation +
+  start timestamp at begin; recordGpu rejects a stale generation
+  or a start before the last reset, GPU samples expire on the
+  same 10s recency window as frame samples, and pending queries
+  are deleteQuery-released on dispose, context loss, and poll
+  failure.
+- Preventive: tests/perf-merge-test.ts now 71 checks incl.
+  pre-reset generation rejected on arrival, started-before-reset
+  rejected, 119/120 fresh-sample gate re-earned, GPU 10s expiry,
+  generation capture + release wiring.
+- Rule: async evidence is stamped at begin, never at arrival;
+  evidence from before a reset can never satisfy a post-reset gate.

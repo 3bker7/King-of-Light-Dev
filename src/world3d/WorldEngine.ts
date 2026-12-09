@@ -711,7 +711,12 @@ export class WorldEngine {
   // device supports it; absent support = GPU stays unmeasured and
   // classification is 'unknown', never inferred from render span.
   private gpuTimerExt: { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number } | null = null;
-  private gpuQueries: WebGLQuery[] = [];
+  // Pending queries carry the evidence generation + start stamp
+  // captured at begin: a result begun before a quality-transition
+  // reset() is rejected by the recorder, never counted fresh.
+  private gpuQueries: {
+    query: WebGLQuery; generation: number; startedAtMs: number;
+  }[] = [];
   private gpuTimerBroken = false;
   // Measured quality-transition cost (apply + first render).
   private pendingTransitionApplyMs: number | null = null;
@@ -1281,7 +1286,7 @@ export class WorldEngine {
     this.qualityAppliedOnce = true;
     // Regroup evidence after a transition: post-transition quality
     // decisions must earn the 120-sample gate on fresh samples.
-    if (changed) this.framePacing.reset();
+    if (changed) this.framePacing.reset(transitionStart);
 
     // Shadows exist at every tier (triple-agreement quality floor).
     this.sunLight.castShadow = !this.isSoftwareGl;
@@ -3471,6 +3476,12 @@ export class WorldEngine {
 
   private handleContextLost = (e: Event) => {
     e.preventDefault();
+    // Context gone: pending queries can never resolve — release
+    // them and stop GPU timing instead of leaking handles or
+    // recording results from a dead context.
+    this.releaseGpuQueries();
+    this.gpuTimerExt = null;
+    this.gpuTimerBroken = true;
   };
 
   private bindEvents(): void {
@@ -4063,27 +4074,64 @@ export class WorldEngine {
     return this.gpuTimerExt;
   }
 
-  private beginGpuTimer(): WebGLQuery | null {
+  private beginGpuTimer(): {
+    query: WebGLQuery; generation: number; startedAtMs: number;
+  } | null {
     const ext = this.gpuTimer();
     if (!ext || this.gpuQueries.length >= 8) return null;
+    let q: WebGLQuery | null = null;
     try {
       const gl = this.renderer.getContext() as WebGL2RenderingContext;
-      const q = gl.createQuery();
+      q = gl.createQuery();
       if (!q) return null;
+      const pending = {
+        query: q,
+        generation: this.framePacing.evidenceGeneration,
+        startedAtMs: performance.now(),
+      };
       gl.beginQuery(ext.TIME_ELAPSED_EXT, q);
-      return q;
-    } catch { this.gpuTimerBroken = true; return null; }
+      return pending;
+    } catch {
+      this.gpuTimerBroken = true;
+      if (q) {
+        try {
+          (this.renderer.getContext() as WebGL2RenderingContext)
+            .deleteQuery(q);
+        } catch { /* context already gone */ }
+      }
+      return null;
+    }
   }
 
-  private endGpuTimer(q: WebGLQuery | null): void {
-    if (!q) return;
+  private endGpuTimer(pending: {
+    query: WebGLQuery; generation: number; startedAtMs: number;
+  } | null): void {
+    if (!pending) return;
     const ext = this.gpuTimerExt;
-    if (!ext) return;
+    if (!ext) { this.deleteGpuQuery(pending.query); return; }
     try {
       const gl = this.renderer.getContext() as WebGL2RenderingContext;
       gl.endQuery(ext.TIME_ELAPSED_EXT);
-      this.gpuQueries.push(q);
-    } catch { this.gpuTimerBroken = true; }
+      this.gpuQueries.push(pending);
+    } catch {
+      this.gpuTimerBroken = true;
+      this.deleteGpuQuery(pending.query);
+    }
+  }
+
+  private deleteGpuQuery(q: WebGLQuery): void {
+    try {
+      (this.renderer.getContext() as WebGL2RenderingContext)
+        .deleteQuery(q);
+    } catch { /* context already gone: handle dies with it */ }
+  }
+
+  /** Release every pending query (dispose / context loss). */
+  private releaseGpuQueries(): void {
+    for (const pending of this.gpuQueries) {
+      this.deleteGpuQuery(pending.query);
+    }
+    this.gpuQueries = [];
   }
 
   private pollGpuTimers(): void {
@@ -4092,17 +4140,26 @@ export class WorldEngine {
     try {
       const gl = this.renderer.getContext() as WebGL2RenderingContext;
       while (this.gpuQueries.length > 0) {
-        const q = this.gpuQueries[0];
-        if (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) break;
+        const pending = this.gpuQueries[0];
+        if (!gl.getQueryParameter(pending.query, gl.QUERY_RESULT_AVAILABLE)) break;
         this.gpuQueries.shift();
         const disjoint = gl.getParameter(ext.GPU_DISJOINT_EXT);
         if (!disjoint) {
-          const ns = gl.getQueryParameter(q, gl.QUERY_RESULT) as number;
-          this.framePacing.recordGpu(ns / 1e6);
+          const ns = gl.getQueryParameter(pending.query, gl.QUERY_RESULT) as number;
+          // Generation + start stamp from begin: pre-reset results
+          // are rejected inside the recorder.
+          this.framePacing.recordGpu(ns / 1e6, {
+            generation: pending.generation,
+            startedAtMs: pending.startedAtMs,
+            atMs: performance.now(),
+          });
         }
-        gl.deleteQuery(q);
+        gl.deleteQuery(pending.query);
       }
-    } catch { this.gpuTimerBroken = true; this.gpuQueries = []; }
+    } catch {
+      this.gpuTimerBroken = true;
+      this.releaseGpuQueries();
+    }
   }
 
   private startLoop(): void {
@@ -4126,6 +4183,7 @@ export class WorldEngine {
 
   public dispose(): void {
     this.disposed = true;
+    this.releaseGpuQueries();
     this.longTaskObserver?.disconnect();
     this.longTaskObserver = null;
     cancelAnimationFrame(this.frameId);

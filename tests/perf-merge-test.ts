@@ -227,7 +227,7 @@ const applyBody = engine.slice(
 check('same-tier transition is a no-op',
   applyBody.includes('qualityAppliedOnce') && applyBody.includes('return;'));
 check('transition regroups pacing evidence',
-  applyBody.includes('this.framePacing.reset()'));
+  applyBody.includes('this.framePacing.reset(transitionStart)'));
 check('transition rebuilds nothing / loads nothing heavy',
   !applyBody.includes('createBuildingVisual') &&
   !applyBody.includes('TextureLoader') &&
@@ -247,6 +247,57 @@ check('transition cost measured in engine',
   engine.includes('recordQualityTransition'));
 check('engine records rAF timestamp for recency',
   engine.includes('this.renderer.info.render.calls, frameStampMs'));
+
+
+// --- Stale GPU evidence isolation (ChatGPT remaining objection) ---
+{
+  const r = new FramePacingRecorder();
+  const genBefore = r.evidenceGeneration;
+  for (let i = 0; i < 240; i++) {
+    r.recordGpu(40, { generation: genBefore, startedAtMs: 1000 + i });
+  }
+  check('current-generation gpu samples count',
+    r.stats(2000).gpuSamples === 240);
+  // Quality transition at t=5000: queries begun before it resolve late.
+  r.reset(5000);
+  check('reset bumps evidence generation',
+    r.evidenceGeneration === genBefore + 1);
+  let acceptedStale = 0;
+  for (let i = 0; i < 240; i++) {
+    if (r.recordGpu(40, { generation: genBefore, startedAtMs: 1000 + i, atMs: 6000 })) acceptedStale++;
+  }
+  check('pre-reset generation results rejected on arrival',
+    acceptedStale === 0 && r.stats(6000).gpuSamples === 0 &&
+    !r.stats(6000).gpuMeasured);
+  check('started-before-reset rejected even with new generation',
+    r.recordGpu(40, {
+      generation: r.evidenceGeneration, startedAtMs: 4999, atMs: 6000,
+    }) === false && r.stats(6000).gpuSamples === 0);
+  // Fresh post-transition evidence earns the gate again from zero.
+  for (let i = 0; i < 119; i++) {
+    r.recordGpu(40, {
+      generation: r.evidenceGeneration, startedAtMs: 5000 + i, atMs: 6000,
+    });
+  }
+  check('119 fresh gpu samples still below gate',
+    r.stats(6000).gpuSamples === 119 && !r.stats(6000).gpuMeasured);
+  r.recordGpu(40, {
+    generation: r.evidenceGeneration, startedAtMs: 5200, atMs: 6000,
+  });
+  check('120th fresh gpu sample opens gate',
+    r.stats(6000).gpuMeasured && r.stats(6000).gpuP95Ms === 40);
+  // Same 10s recency window as frame samples.
+  check('gpu samples expire after 10s window',
+    r.stats(5200 + 10001).gpuSamples === 0 &&
+    !r.stats(5200 + 10001).gpuMeasured);
+}
+check('gpu query captures generation + start at begin',
+  engine.includes('generation: this.framePacing.evidenceGeneration') &&
+  engine.includes('startedAtMs: performance.now()') &&
+  engine.includes('generation: pending.generation'));
+check('pending gpu queries released on dispose + context loss',
+  (engine.match(/this\.releaseGpuQueries\(\)/g) ?? []).length >= 3 &&
+  engine.includes('deleteQuery'));
 
 console.log(`perf-merge: ${pass}/${pass + fail}`);
 if (fail) process.exit(1);

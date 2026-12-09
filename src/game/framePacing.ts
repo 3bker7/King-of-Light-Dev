@@ -33,6 +33,15 @@
 // asynchronous GPU timer-query samples (EXT_disjoint_timer_query_
 // webgl2) fed via recordGpu(); without >=120 of them the verdict
 // is 'unknown' (or 'cpu' when sim alone dominates), never a guess.
+//
+// ChatGPT remaining objection fix (2026-12-09): GPU queries are
+// async — one begun before a quality transition can resolve after
+// reset() and masquerade as fresh evidence. Every query therefore
+// carries the recorder generation + start timestamp captured when
+// it BEGAN; recordGpu rejects a stale generation or a start before
+// the last reset, and GPU samples expire on the same 10s recency
+// window as frame samples. The 120-sample GPU gate is earned only
+// on current-generation, in-window evidence.
 
 export type BottleneckKind = 'gpu' | 'cpu' | 'mixed' | 'unknown';
 
@@ -161,11 +170,18 @@ export class FramePacingRecorder {
   private renderSum = 0; private unattributedSum = 0;
   private n = 0; private head = 0;
   private syntheticClockMs = 0;
+  private lastSeenMs = 0;
   private drawCalls = 0;
   // Real GPU timer-query samples: own ring/histogram, fed async.
   private gpu = new Float64Array(CAP);
+  private gpuStamp = new Float64Array(CAP);
   private gpuHist = new Uint32Array(BUCKETS);
   private gpuN = 0; private gpuHead = 0;
+  // Evidence generation: bumped by every reset(). A GPU query
+  // captures it at begin; results from an older generation are
+  // pre-transition evidence and are rejected on arrival.
+  private generation = 0;
+  private lastResetAtMs = Number.NEGATIVE_INFINITY;
   private transitionCount = 0;
   private transitionApplyMs = 0;
   private transitionFirstRenderMs = 0;
@@ -174,7 +190,14 @@ export class FramePacingRecorder {
 
   /** Regroup from zero (after a quality transition): the 120-sample
    *  gate must be earned again on post-transition evidence. */
-  reset(): void {
+  /** Current evidence generation; capture at GPU-query begin. */
+  get evidenceGeneration(): number { return this.generation; }
+
+  reset(atMs?: number): void {
+    this.generation += 1;
+    if (typeof atMs === 'number' && Number.isFinite(atMs)) {
+      this.lastResetAtMs = atMs;
+    }
     this.frameHist.fill(0); this.simHist.fill(0);
     this.renderHist.fill(0); this.unattributedHist.fill(0);
     this.frameSum = 0; this.simSum = 0;
@@ -184,15 +207,49 @@ export class FramePacingRecorder {
     this.longTaskCount = 0; this.longTaskWorstMs = 0;
   }
 
-  /** One real GPU timer-query result (ms of GPU execution). */
-  recordGpu(ms: number): void {
-    if (!Number.isFinite(ms) || ms < 0 || ms > 1000) return;
+  /**
+   * One real GPU timer-query result (ms of GPU execution).
+   * `generation`/`startedAtMs` are captured when the query BEGAN:
+   * a result begun before the last reset() is stale evidence and
+   * is rejected, however late it resolves. Samples are stamped
+   * with their start time and expire on the same recency window
+   * as frame samples.
+   */
+  recordGpu(
+    ms: number,
+    opts?: { generation?: number; startedAtMs?: number; atMs?: number }
+  ): boolean {
+    if (!Number.isFinite(ms) || ms < 0 || ms > 1000) return false;
+    if (opts && typeof opts.generation === 'number' &&
+        opts.generation !== this.generation) return false;
+    if (opts && typeof opts.startedAtMs === 'number' &&
+        Number.isFinite(opts.startedAtMs) &&
+        opts.startedAtMs < this.lastResetAtMs) return false;
+    const stamp = opts && typeof opts.startedAtMs === 'number' &&
+        Number.isFinite(opts.startedAtMs)
+      ? opts.startedAtMs
+      : opts && typeof opts.atMs === 'number' && Number.isFinite(opts.atMs)
+        ? opts.atMs
+        : Math.max(this.syntheticClockMs, this.lastSeenMs);
+    this.pruneExpiredGpu(stamp);
     const i = this.gpuHead;
     if (this.gpuN === CAP) this.gpuHist[bucketOf(this.gpu[i])] -= 1;
     else this.gpuN += 1;
     this.gpu[i] = ms;
+    this.gpuStamp[i] = stamp;
     this.gpuHist[bucketOf(ms)] += 1;
     this.gpuHead = (this.gpuHead + 1) % CAP;
+    return true;
+  }
+
+  /** Expire GPU samples older than the recency window. */
+  private pruneExpiredGpu(nowMs: number): void {
+    while (this.gpuN > 0) {
+      const oldest = (this.gpuHead - this.gpuN + CAP * 2) % CAP;
+      if (nowMs - this.gpuStamp[oldest] <= FRAME_PACING_RECENCY_MS) break;
+      this.gpuHist[bucketOf(this.gpu[oldest])] -= 1;
+      this.gpuN -= 1;
+    }
   }
 
   /** Measured quality-transition cost: apply span + first render
@@ -239,6 +296,7 @@ export class FramePacingRecorder {
     const stamp = typeof atMs === 'number' && Number.isFinite(atMs)
       ? atMs
       : (this.syntheticClockMs += frameMs);
+    if (stamp > this.lastSeenMs) this.lastSeenMs = stamp;
     this.pruneExpired(stamp);
     const i = this.head;
     if (this.n === CAP) this.removeAt(i); else this.n += 1;
@@ -270,7 +328,9 @@ export class FramePacingRecorder {
 
   stats(nowMs?: number): FramePacingStats {
     if (typeof nowMs === 'number' && Number.isFinite(nowMs)) {
+      if (nowMs > this.lastSeenMs) this.lastSeenMs = nowMs;
       this.pruneExpired(nowMs);
+      this.pruneExpiredGpu(nowMs);
     }
     const n = this.n;
     const avgMs = n ? this.frameSum / n : 0;
