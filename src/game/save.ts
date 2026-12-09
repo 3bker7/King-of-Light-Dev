@@ -648,6 +648,31 @@ function sanitizeLastMonthStats(raw: Partial<LastMonthStats> | undefined): LastM
           ),
         }
       : {}),
+    // Food-shortage causes + roots (index-aligned, cap 6 as recorded):
+    // the advisor renders these verbatim with each root's deep link,
+    // so dropping them here erased the recorded reason on reload.
+    ...(Array.isArray(raw.foodShortageCauses)
+      ? (() => {
+          const kept = raw.foodShortageCauses
+            .map((c, i) => ({ c, i }))
+            .filter(
+              (e): e is { c: string; i: number } =>
+                typeof e.c === 'string' && e.c.length > 0
+            )
+            .slice(0, 6);
+          return {
+            foodShortageCauses: kept.map((e) => e.c.slice(0, 300)),
+            foodShortageCauseRoots: kept.map(({ i }) => {
+              const root = Array.isArray(raw.foodShortageCauseRoots)
+                ? raw.foodShortageCauseRoots[i]
+                : null;
+              return typeof root === 'string' && root in THEMES
+                ? (root as ThemeId)
+                : null;
+            }),
+          };
+        })()
+      : {}),
   };
 }
 

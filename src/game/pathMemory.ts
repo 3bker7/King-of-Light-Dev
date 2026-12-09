@@ -230,7 +230,7 @@ export function evolveKingdomPathMonth(
   const tradeVolume = Math.max(0, evidence.exportUnits) + Math.max(0, evidence.importUnits);
   const tradeStrength = Math.min(100, tradeVolume / 30);
   const privateStrength = Math.min(100, evidence.privateBusinesses * 9 + evidence.privateEmployees * 2.2);
-  const welfareTarget = clamp(18 + evidence.welfareBuildings * 13 + grantStrength * 0.55);
+  const welfareTarget = clamp(18 + evidence.welfareBuildings * 9 + grantStrength * 0.55);
   const coercionTarget = clamp(
     8 + taxBurden * 1.35 + evidence.coerciveBuildings * 14 +
     evidence.landRejections * 9 + clamp(evidence.monopolyShare, 0, 1) * 28 +
@@ -258,7 +258,7 @@ export function evolveKingdomPathMonth(
   };
   const culture = {
     enterprise: moveStock(state.culture.enterprise, clamp(28 + privateStrength * 0.62 + evidence.landApprovals * 8 - evidence.landRejections * 10)),
-    solidarity: moveStock(state.culture.solidarity, clamp(30 + grantStrength * 0.8 + evidence.welfareBuildings * 7 + (evidence.satisfaction - 50) * 0.25)),
+    solidarity: moveStock(state.culture.solidarity, clamp(30 + grantStrength * 0.8 + evidence.welfareBuildings * 4 + (evidence.satisfaction - 50) * 0.25)),
     obedience: moveStock(state.culture.obedience, clamp(24 + institutions.coercion * 0.72 - grantStrength * 0.18)),
   };
   const taxMorale = moveStock(state.taxMorale, clamp(

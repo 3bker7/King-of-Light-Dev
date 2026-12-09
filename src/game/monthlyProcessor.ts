@@ -2371,7 +2371,9 @@ export function runMonthlyProcessor(
       for (const themeId of [cube.themeId, cube.secondThemeId]) {
         if (!themeId) continue;
         themeCounts.set(themeId, (themeCounts.get(themeId) ?? 0) + 1);
-        if (['clinic','school','mosque','garden','theater','house'].includes(themeId)) welfareBuildings += 1;
+        // Houses are shelter, not welfare capacity: counting them
+        // saturated the welfare stock for every ruler alike.
+        if (['clinic','school','mosque','garden','theater'].includes(themeId)) welfareBuildings += 1;
         if (['police','prison','guard'].includes(themeId)) coerciveBuildings += 1;
         if (['shop','grand_market','market'].includes(themeId)) {
           if (typeof cube.privateOwnerId === 'number') privateMarketSlots += 1;

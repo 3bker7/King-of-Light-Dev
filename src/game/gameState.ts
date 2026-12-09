@@ -1239,6 +1239,31 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
                 ),
               }
             : {}),
+          // Food-shortage causes + roots — preserved here too,
+          // mirroring save.ts; without it the advisor's recorded
+          // reason and deep-link root vanished after any load.
+          ...(Array.isArray(rawStats.foodShortageCauses)
+            ? (() => {
+                const kept = rawStats.foodShortageCauses
+                  .map((c, i) => ({ c, i }))
+                  .filter(
+                    (e): e is { c: string; i: number } =>
+                      typeof e.c === 'string' && e.c.length > 0
+                  )
+                  .slice(0, 6);
+                return {
+                  foodShortageCauses: kept.map((e) => e.c.slice(0, 300)),
+                  foodShortageCauseRoots: kept.map(({ i }) => {
+                    const root = Array.isArray(rawStats.foodShortageCauseRoots)
+                      ? rawStats.foodShortageCauseRoots[i]
+                      : null;
+                    return typeof root === 'string' && root in THEMES
+                      ? (root as ThemeId)
+                      : null;
+                  }),
+                };
+              })()
+            : {}),
         }
       : createZeroLastMonthStats();
 
