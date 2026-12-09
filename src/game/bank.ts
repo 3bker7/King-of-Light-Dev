@@ -155,7 +155,7 @@ export function isEligibleCollateralCube(
   //     built on rocky cubes, so a blanket rocky check drops every
   //     mine the king owns even after the theme check is removed.
   const themes = [cube.themeId, cube.secondThemeId];
-  if (themes.includes('palace') || themes.includes('diamond_shop')) return false;
+  if (themes.includes('palace') || themes.includes('diamond_shop') || themes.includes('signal_tower')) return false;
   if (themes.includes('cemetery')) return false;
   if (cube.residenceRight != null) return false;
   if (cube.isRocky && cube.themeId === null && cube.secondThemeId === null) return false;

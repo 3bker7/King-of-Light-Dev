@@ -2669,6 +2669,18 @@ export function Inspector({
                 {STRINGS.inspector.palaceNonDemolishable}
               </p>
             </div>
+          ) : selectedCube.themeId === 'signal_tower' ? (
+            <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#C9962E] space-y-2.5">
+              <div className="text-sm font-extrabold text-[#2B2118]">
+                {STRINGS.themes.signal_tower.name}
+              </div>
+              <p className="text-xs text-[#6F5C43] leading-relaxed">
+                {STRINGS.themes.signal_tower.summary}
+              </p>
+              <p className="text-[11px] font-bold text-[#8A5F12]">
+                {STRINGS.inspector.palaceNonDemolishable}
+              </p>
+            </div>
           ) : selectedCube.themeId === 'palace' ? (
             renderPalacePanel()
           ) : THEMES[selectedCube.themeId].footprint === 'full' ? (

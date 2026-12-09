@@ -427,7 +427,7 @@ export function computeUpkeepDue(
     // cost 0, 0 workers, a service building — not a production asset), so it is
     // exempt beside the palace: charging it upkeep would be a new economy cost
     // its commissioned design never carried (coordinator ruling 2026-12-06).
-    if (cube.themeId === 'palace' || cube.themeId === 'diamond_shop') continue;
+    if (cube.themeId === 'palace' || cube.themeId === 'diamond_shop' || cube.themeId === 'signal_tower') continue;
     const slots =
       (cube.themeId ? 1 : 0) + (cube.secondThemeId ? 1 : 0);
     if (slots === 0) continue;

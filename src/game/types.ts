@@ -28,6 +28,10 @@ export type ThemeId =
   // palace it is crown-placed at genesis, never player-built and never
   // demolishable; it produces nothing and employs nobody.
   | 'diamond_shop'
+  // Signal tower (owner spec 2026-12-09): free ready crown building
+  // beside the palace, red light blinking every second; tapping it
+  // opens the current embassies/world panel. Crown-placed only.
+  | 'signal_tower'
   // Category A: Food & Farming
   | 'wheat_farm'
   | 'farm'

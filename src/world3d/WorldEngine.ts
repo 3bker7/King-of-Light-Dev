@@ -58,6 +58,7 @@ import {
   createBuildingVisual,
   disposeBuildingVisual,
   updateFarmCropGrowth,
+  signalBlinkOn,
   updateProgressRing,
 } from './buildings';
 import { type CitizenInfo, PeopleAgentsManager } from './peopleAgents';
@@ -3563,6 +3564,16 @@ export class WorldEngine {
           }
           posAttr.needsUpdate = true;
         }
+      }
+
+      // Signal tower (2026-12-09): red beacon blinks every second —
+      // on one whole second, off the next (signalBlinkOn law).
+      if (handle.signalLightMaterial) {
+        handle.signalLightMaterial.emissiveIntensity = signalBlinkOn(
+          this.elapsedTime
+        )
+          ? 2.2
+          : 0.05;
       }
 
       if (handle.nightGlowMaterials.length > 0) {

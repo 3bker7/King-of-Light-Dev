@@ -20,6 +20,8 @@ import {
   STARTING_REPUTATION,
   STARTING_SHOP_COL,
   STARTING_SHOP_ROW,
+  STARTING_SIGNAL_COL,
+  STARTING_SIGNAL_ROW,
   THEMES,
   TOTAL_CUBES,
   TRADED_RESOURCES,
@@ -513,6 +515,69 @@ function migrateSaveToV2(raw: PersistedSaveData): PersistedSaveData {
       cubes[idx] = {
         ...target,
         themeId: 'diamond_shop',
+        secondThemeId: null,
+        builtAt: Date.now(),
+        secondBuiltAt: null,
+        progress: 0,
+        secondProgress: 0,
+        shortage: null,
+        secondShortage: null,
+        isVillage: false,
+        villageName: null,
+        villageLoyaltyDays: 0,
+      };
+    }
+  }
+
+  // Signal tower (2026-12-09): guarantee the free ready tower beside
+  // the palace in kingdoms founded before it existed. Same safety law
+  // as the shop above: prefer its genesis cube, else the empty owned
+  // cube nearest the palace that keeps the walking corridor; nothing
+  // is evicted/refunded, and private/collateral/embassy cubes are
+  // never touched. No empty owned cube => layout untouched.
+  const hasSignal = cubes.some(
+    (c) => c.owner === 'player' && c.themeId === 'signal_tower'
+  );
+  if (!hasSignal) {
+    const embassyCubeIds = new Set(
+      (Array.isArray(raw.embassyPlots) ? raw.embassyPlots : []).map(
+        (p) => p?.cubeId
+      )
+    );
+    const isEmptyOwned = (c: Cube) =>
+      c.owner === 'player' &&
+      c.themeId === null &&
+      c.secondThemeId === null &&
+      c.privateOwnerId == null &&
+      c.collateralLoanId == null &&
+      !embassyCubeIds.has(c.id);
+    const genesisIdx = STARTING_SIGNAL_ROW * GRID_SIZE + STARTING_SIGNAL_COL;
+    const genesisCube = cubes[genesisIdx];
+    let target: Cube | undefined;
+    if (genesisCube && isEmptyOwned(genesisCube)) {
+      target = genesisCube;
+    } else {
+      const palaceCube = cubes.find(
+        (c) => c.owner === 'player' && c.themeId === 'palace'
+      );
+      if (palaceCube) {
+        const distSq = (c: Cube) =>
+          (c.row - palaceCube.row) * (c.row - palaceCube.row) +
+          (c.col - palaceCube.col) * (c.col - palaceCube.col);
+        const candidates = cubes
+          .filter(isEmptyOwned)
+          .sort((a, b) => distSq(a) - distSq(b));
+        target =
+          candidates.find(
+            (c) => validateFreeSpaceForCandidate(cubes, c, 'signal_tower', 0).ok
+          ) ?? candidates[0];
+      }
+    }
+    if (target) {
+      const idx = target.row * GRID_SIZE + target.col;
+      cubes[idx] = {
+        ...target,
+        themeId: 'signal_tower',
         secondThemeId: null,
         builtAt: Date.now(),
         secondBuiltAt: null,

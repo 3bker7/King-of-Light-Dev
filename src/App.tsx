@@ -1829,6 +1829,16 @@ export default function App() {
       setDesignsStoreOpen(true);
       return;
     }
+    // Signal tower (owner spec 2026-12-09): tapping the tower opens
+    // the current embassies/world panel for now — its own home until
+    // a dedicated signal panel exists.
+    if (state.cubes[cubeId]?.themeId === 'signal_tower') {
+      setSelectedCubeId(null);
+      setEmbassyTargetHostUid(null);
+      setEmbassyOverlayOpen(true);
+      void refreshEmbassyAndMapState();
+      return;
+    }
     setSelectedCubeId(cubeId);
   };
 

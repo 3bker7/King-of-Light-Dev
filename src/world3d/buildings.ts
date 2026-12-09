@@ -167,6 +167,16 @@ export interface BuildingVisualHandle {
   nightGlowMaterials: THREE.MeshStandardMaterial[];
   /** Animated god-ray rig (LEGENDARY palace); null for normal buildings. */
   lightRayFx: LightRayFx | null;
+  /** Signal tower red beacon material (own material, blinked by the
+   * engine every second); null for every other building. */
+  signalLightMaterial: THREE.MeshStandardMaterial | null;
+}
+
+/** Signal-tower beacon law (owner spec 2026-12-09): the red light
+ * blinks every second — on for one whole second, off for the next.
+ * Pure so the preventive test can pin the exact cadence. */
+export function signalBlinkOn(elapsedSeconds: number): boolean {
+  return Math.floor(Math.max(0, elapsedSeconds)) % 2 === 0;
 }
 
 function createRoundedRectShape(width: number, depth: number, radius: number): THREE.Shape {
@@ -2263,6 +2273,67 @@ function buildShopPharaonic(lib: BuildingLibrary): THREE.Group {
  * of goods. All geometry stays inside ±3.4 of the cell centre (the
  * full-footprint contract is ±3.5).
  */
+function buildSignalTower(lib: BuildingLibrary): {
+  group: THREE.Group;
+  signalLightMaterial: THREE.MeshStandardMaterial;
+} {
+  const g = new THREE.Group();
+  const plinth = new THREE.Mesh(
+    new THREE.BoxGeometry(3.2, 0.3, 3.2),
+    lib.materials.stone
+  );
+  plinth.position.y = 0.15;
+  g.add(plinth);
+  // Tapered stone shaft — tall and narrow so the beacon reads from afar.
+  const shaft = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.72, 1.05, 5.6, 8),
+    lib.materials.sandstoneDark
+  );
+  shaft.position.y = 3.1;
+  g.add(shaft);
+  const collar = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.95, 0.95, 0.35, 8),
+    lib.materials.goldAccent
+  );
+  collar.position.y = 5.95;
+  g.add(collar);
+  const door = new THREE.Mesh(
+    new THREE.BoxGeometry(0.9, 1.8, 0.1),
+    lib.materials.darkWood
+  );
+  door.position.set(0, 1.2, 1.0);
+  g.add(door);
+  const win = new THREE.Mesh(
+    new THREE.BoxGeometry(0.55, 0.8, 0.08),
+    lib.materials.warmWindow
+  );
+  win.position.set(0, 3.6, 0.84);
+  g.add(win);
+  // The red beacon: its OWN material (never shared) so the engine can
+  // blink it every second without touching any other building.
+  const signalLightMaterial = new THREE.MeshStandardMaterial({
+    color: 0x7a0d0d,
+    emissive: 0xff1a1a,
+    emissiveIntensity: 2.2,
+    roughness: 0.35,
+  });
+  const beacon = new THREE.Mesh(
+    new THREE.SphereGeometry(0.48, 16, 12),
+    signalLightMaterial
+  );
+  beacon.name = 'signalLight';
+  beacon.position.y = 6.75;
+  g.add(beacon);
+  const cap = new THREE.Mesh(
+    new THREE.ConeGeometry(0.8, 0.7, 8),
+    lib.materials.terracotta
+  );
+  cap.position.y = 7.55;
+  g.add(cap);
+  enableShadows(g);
+  return { group: g, signalLightMaterial };
+}
+
 function buildDiamondShop(lib: BuildingLibrary): THREE.Group {
   const g = new THREE.Group();
 
@@ -4928,6 +4999,7 @@ function buildHotel(lib: BuildingLibrary): THREE.Group {
 export const BUILDING_MODEL_THEMES: ReadonlySet<ThemeId> = new Set<ThemeId>([
   'palace',
   'diamond_shop',
+  'signal_tower',
   'house',
   'well',
   'shop',
@@ -5000,6 +5072,7 @@ export function createBuildingVisual(
   let clothWaves: ClothWave[] = [];
   let nightGlowMaterials: THREE.MeshStandardMaterial[] = [];
   let lightRayFx: LightRayFx | null = null;
+  let signalLightMaterial: THREE.MeshStandardMaterial | null = null;
 
   const seed = cubeId * 13 + slot * 7 + 1;
 
@@ -5018,6 +5091,12 @@ export function createBuildingVisual(
       // falls back to this base model via resolveBuildingPackage.
       bodyGroup = buildDiamondShop(lib);
       break;
+    case 'signal_tower': {
+      const built = buildSignalTower(lib);
+      bodyGroup = built.group;
+      signalLightMaterial = built.signalLightMaterial;
+      break;
+    }
     case 'house':
       bodyGroup =
         packageId === 'pharaonic'
@@ -5228,6 +5307,8 @@ export function createBuildingVisual(
   for (const a of animals) mergeExclude.add(a.mesh);
   if (lightRayFx) mergeExclude.add(lightRayFx.beamsGroup);
   if (farmCropsMesh) mergeExclude.add(farmCropsMesh);
+  const beaconMesh = bodyGroup.getObjectByName('signalLight');
+  if (beaconMesh) mergeExclude.add(beaconMesh);
   mergeStaticMeshes(bodyGroup, { exclude: mergeExclude });
   freezeStaticMatrices(root, mergeExclude);
 
@@ -5253,6 +5334,7 @@ export function createBuildingVisual(
     clothWaves,
     nightGlowMaterials,
     lightRayFx,
+    signalLightMaterial,
   };
 }
 

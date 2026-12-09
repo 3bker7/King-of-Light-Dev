@@ -122,6 +122,7 @@ const SLOT_LATERAL_JITTER: Record<SlotIndex, number> = {
 
 const FULL_LATERAL_JITTER_BY_THEME: Partial<Record<ThemeId, number>> = {
   palace: 0,
+  signal_tower: 0,
   farm: -0.3,
   wheat_farm: 0.3,
   orchard: -0.2,
@@ -172,6 +173,9 @@ export function getBuildingFootprintHalfExtents(
   if (footprint === 'half') {
     if (themeId === 'well') {
       return { halfW: 1.72, halfD: 1.72 };
+    }
+    if (themeId === 'signal_tower') {
+      return { halfW: 1.6, halfD: 1.6 };
     }
     return { halfW: 1.75, halfD: 1.65 };
   }

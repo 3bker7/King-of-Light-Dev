@@ -281,7 +281,7 @@ export function findIstisnaPledgeCandidate(
   let best: { cubeId: number; themeId: ThemeId; value: number } | null = null;
   for (const cube of state.cubes) {
     if (cube.owner !== 'player' || !cube.themeId) continue;
-    if (cube.themeId === 'palace' || cube.themeId === 'cemetery') continue;
+    if (cube.themeId === 'palace' || cube.themeId === 'cemetery' || cube.themeId === 'diamond_shop' || cube.themeId === 'signal_tower') continue;
     if (cube.collateralLoanId != null) continue;
     if (cube.privateOwnerId != null) continue; // a citizen's property is not the king's to pledge
     if (embassy.has(cube.id)) continue;

@@ -34,6 +34,8 @@ import {
   STARTING_REPUTATION,
   STARTING_SHOP_COL,
   STARTING_SHOP_ROW,
+  STARTING_SIGNAL_COL,
+  STARTING_SIGNAL_ROW,
   GENESIS_MINIMUM_WAGE_GOLD,
   ISTISNA_COLLATERAL_ID,
   MINIMUM_WAGE_DECREE_MAX,
@@ -540,6 +542,9 @@ export function createInitialCubes(now: number): Cube[] {
       // instead of living inside the palace's offices.
       const isDiamondShop =
         row === STARTING_SHOP_ROW && col === STARTING_SHOP_COL;
+      // Signal tower (2026-12-09): free ready building beside the palace.
+      const isSignalTower =
+        row === STARTING_SIGNAL_ROW && col === STARTING_SIGNAL_COL;
       const villageName = !isOwned ? villageMap.get(key) ?? null : null;
 
       cubes.push({
@@ -553,9 +558,11 @@ export function createInitialCubes(now: number): Cube[] {
             ? 'house'
             : isDiamondShop
               ? 'diamond_shop'
-              : null,
+              : isSignalTower
+                ? 'signal_tower'
+                : null,
         secondThemeId: isStartingHouses ? 'house' : null,
-        builtAt: isPalace || isStartingHouses || isDiamondShop ? now : null,
+        builtAt: isPalace || isStartingHouses || isDiamondShop || isSignalTower ? now : null,
         secondBuiltAt: isStartingHouses ? now : null,
         progress: 0,
         secondProgress: 0,

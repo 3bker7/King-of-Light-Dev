@@ -227,9 +227,9 @@ function baseStats(over: Partial<LastMonthStats> = {}): LastMonthStats {
   const doors = auditDoorsteps(s.cubes);
   check(
     'A genesis: every doorstep + entrance lane is lawful standing',
-    // 4 since the world-placement adoption (2026-12-06): the genesis
-    // diamond_shop at cube 118 adds its own lawful doorstep.
-    doors.length === 4 && doors.every((d) => d.lawful),
+    // 5 since the signal tower (2026-12-09): genesis diamond_shop at
+    // 118 and signal_tower at 119 each add a lawful doorstep.
+    doors.length === 5 && doors.every((d) => d.lawful),
     doors.map((d) => `${d.themeId}@${d.cubeId}s${d.slot} span=${d.doorstepSpanMax.toFixed(2)}`).join(' | ')
   );
   check(

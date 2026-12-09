@@ -357,7 +357,7 @@ export function canPlaceThemeOnCube(
     return { valid: false, targetSlot: null, reason: 'invalid' };
   }
   const theme = THEMES[themeId];
-  if (themeId === 'palace' || themeId === 'diamond_shop') {
+  if (themeId === 'palace' || themeId === 'diamond_shop' || themeId === 'signal_tower') {
     return { valid: false, targetSlot: null, reason: 'invalid' };
   }
   if (theme.unlockLevel > level) {
@@ -1212,6 +1212,7 @@ export function sanitizeCubesOnHydrate(rawCubes: unknown, now: number): Cube[] {
   const out: Cube[] = [];
   let palaceClaimed = false;
   let shopClaimed = false;
+  let signalClaimed = false;
 
   for (let i = 0; i < TOTAL_CUBES; i++) {
     const raw =
@@ -1255,6 +1256,21 @@ export function sanitizeCubesOnHydrate(rawCubes: unknown, now: number): Cube[] {
           themeId = null;
         } else {
           shopClaimed = true;
+        }
+      }
+    }
+
+    // Signal tower (2026-12-09): same crown rule — at most ONE, player
+    // cube, slot 0 only; forged duplicates/second slots are stripped.
+    const carriesSignal =
+      themeId === 'signal_tower' || secondThemeId === 'signal_tower';
+    if (carriesSignal) {
+      if (secondThemeId === 'signal_tower') secondThemeId = null;
+      if (themeId === 'signal_tower') {
+        if (owner !== 'player' || signalClaimed) {
+          themeId = null;
+        } else {
+          signalClaimed = true;
         }
       }
     }

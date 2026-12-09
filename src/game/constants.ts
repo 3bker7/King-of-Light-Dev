@@ -66,6 +66,16 @@ export const STARTING_HOUSES_COL = 11;
 // auditable: if genesis ever changes, the suite re-audits the site.
 export const STARTING_SHOP_ROW = 9;
 export const STARTING_SHOP_COL = 10;
+// Signal tower site (2026-12-09), chosen BY MEASUREMENT like the shop:
+// cube 119 (9,11) is owned at genesis, empty, non-rocky and diagonally
+// beside the palace (Chebyshev distance 1, the shop audit's own
+// definition of beside). The orthogonal west cube 129 was measured to
+// strangle the first farm+sea pair (only cube 119 stayed lawful for
+// either), and the south cube 142 is the palace doorstep-approach cube
+// the shop audit already rejected. With the tower at 119, farm and sea
+// both stay lawful on 129/141/142 and no door is unreachable.
+export const STARTING_SIGNAL_ROW = 9;
+export const STARTING_SIGNAL_COL = 11;
 
 // Expansion & Distance Pricing (WP3)
 export const CUBE_PURCHASE_BASE_COST = 30;
@@ -503,6 +513,25 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
     id: 'diamond_shop',
     category: null,
     footprint: 'full',
+    cost: 0,
+    cycleSeconds: null,
+    workers: 0,
+    unlockLevel: 1,
+    nonDemolishable: true,
+  },
+  // Signal tower (owner spec 2026-12-09): free, ready at genesis beside
+  // the palace, red light blinking every second, tap opens the current
+  // embassies/world panel. Category null keeps it out of the build dock;
+  // no production, no workers, no upkeep (crown landmark like the shop).
+  signal_tower: {
+    id: 'signal_tower',
+    category: null,
+    // Half footprint, honest to the narrow shaft: a full-footprint
+    // tower anywhere in the genesis block was measured to seal the
+    // diamond shop's door against the first farm (clearance law), so
+    // the tower takes half a cube and leaves corridors + the other
+    // half lawful.
+    footprint: 'half',
     cost: 0,
     cycleSeconds: null,
     workers: 0,
