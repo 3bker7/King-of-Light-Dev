@@ -95,7 +95,11 @@ check('confidence low for unknown', cls(240, 10, 5, 5).confidence < 0.6);
   check('p99 exact above 100ms', st.p99Ms === 250.4, `p99=${st.p99Ms}`);
   check('gpu unmeasured by default',
     st.gpuSamples === 0 && !st.gpuMeasured && st.bottleneck !== 'gpu');
-  for (let i = 0; i < 240; i++) r.recordGpu(40);
+  for (let i = 0; i < 240; i++) {
+    r.recordGpu(40, {
+      generation: r.evidenceGeneration, startedAtMs: 240 * 300 - 240 + i,
+    });
+  }
   const st2 = r.stats(240 * 300);
   check('gpu samples measured separately',
     st2.gpuMeasured && st2.gpuP95Ms === 40);

@@ -604,3 +604,14 @@ action small enough that it never slows delivery.
   generation capture + release wiring.
 - Rule: async evidence is stamped at begin, never at arrival;
   evidence from before a reset can never satisfy a post-reset gate.
+
+## ChatGPT condition — mandatory GPU temporal proof (2026-12-09)
+- Problem: recordGpu() accepted samples with no generation or
+  startedAtMs, so a caller could feed GPU evidence with no
+  temporal proof and bypass stale-sample isolation.
+- Fix: generation + startedAtMs are required parameters
+  (compile-time) and non-finite/missing values are rejected at
+  runtime; samples are stamped by startedAtMs only.
+- Preventive: tests/perf-merge-test.ts 71/71 with every recordGpu
+  call carrying generation + startedAtMs; tsc lint clean.
+- Rule: no temporal proof, no GPU evidence — ever.

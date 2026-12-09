@@ -209,28 +209,25 @@ export class FramePacingRecorder {
 
   /**
    * One real GPU timer-query result (ms of GPU execution).
-   * `generation`/`startedAtMs` are captured when the query BEGAN:
-   * a result begun before the last reset() is stale evidence and
-   * is rejected, however late it resolves. Samples are stamped
-   * with their start time and expire on the same recency window
-   * as frame samples.
+   * `generation`/`startedAtMs` are REQUIRED and captured when the
+   * query BEGAN: a sample without temporal proof is not evidence
+   * and is rejected, as is a result begun before the last reset()
+   * however late it resolves. Samples are stamped with their
+   * start time and expire on the same recency window as frame
+   * samples.
    */
   recordGpu(
     ms: number,
-    opts?: { generation?: number; startedAtMs?: number; atMs?: number }
+    opts: { generation: number; startedAtMs: number; atMs?: number }
   ): boolean {
     if (!Number.isFinite(ms) || ms < 0 || ms > 1000) return false;
-    if (opts && typeof opts.generation === 'number' &&
-        opts.generation !== this.generation) return false;
-    if (opts && typeof opts.startedAtMs === 'number' &&
-        Number.isFinite(opts.startedAtMs) &&
-        opts.startedAtMs < this.lastResetAtMs) return false;
-    const stamp = opts && typeof opts.startedAtMs === 'number' &&
-        Number.isFinite(opts.startedAtMs)
-      ? opts.startedAtMs
-      : opts && typeof opts.atMs === 'number' && Number.isFinite(opts.atMs)
-        ? opts.atMs
-        : Math.max(this.syntheticClockMs, this.lastSeenMs);
+    if (!opts || typeof opts.generation !== 'number' ||
+        !Number.isFinite(opts.generation) ||
+        typeof opts.startedAtMs !== 'number' ||
+        !Number.isFinite(opts.startedAtMs)) return false;
+    if (opts.generation !== this.generation) return false;
+    if (opts.startedAtMs < this.lastResetAtMs) return false;
+    const stamp = opts.startedAtMs;
     this.pruneExpiredGpu(stamp);
     const i = this.gpuHead;
     if (this.gpuN === CAP) this.gpuHist[bucketOf(this.gpu[i])] -= 1;
