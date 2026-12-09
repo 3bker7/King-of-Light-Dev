@@ -211,7 +211,7 @@ export interface QualityGovernorOptions {
 
 export interface QualityGovernor {
   /** Feed one FPS sample (one per sampler window, ~500ms). */
-  feed: (fps: number, atMs?: number) => void;
+  feed: (fps: number, atMs?: number, frameTimeP95Ms?: number) => void;
   setMode: (mode: QualityMode) => void;
   getMode: () => QualityMode;
   getTier: () => QualityTier;
@@ -232,15 +232,17 @@ export function createQualityGovernor(
   let ema: number | null = null;
   let belowSince: number | null = null;
   let aboveSince: number | null = null;
+  let lastTierChangeAt = -Infinity;
 
-  const setTier = (next: QualityTier, reason: QualityTierChangeReason) => {
+  const setTier = (next: QualityTier, reason: QualityTierChangeReason, atMs?: number) => {
     if (next === tier) return;
     tier = next;
+    if (typeof atMs === 'number') lastTierChangeAt = atMs;
     if (onTierChange) onTierChange(tier, reason);
   };
 
   return {
-    feed(fps: number, atMs?: number) {
+    feed(fps: number, atMs?: number, frameTimeP95Ms?: number) {
       if (!Number.isFinite(fps) || fps <= 0) return;
       const t = typeof atMs === 'number' ? atMs : nowFn();
       ema = ema === null ? fps : ema + QUALITY_EMA_ALPHA * (fps - ema);
@@ -254,7 +256,19 @@ export function createQualityGovernor(
       // still sits below the threshold while the fresh samples are
       // already back in the dead band, and an EMA-only dwell would
       // step down again on stale evidence.
-      if (fps < QUALITY_DOWN_THRESHOLD) {
+      const p95 = typeof frameTimeP95Ms === 'number' && Number.isFinite(frameTimeP95Ms)
+        ? frameTimeP95Ms : 1000 / fps;
+      const stableVisual = fps >= 30 && p95 <= 42;
+      if (stableVisual && tier > 0) {
+        belowSince = null;
+        if (aboveSince === null) aboveSince = t;
+        else if (t - aboveSince >= 8000 && t - lastTierChangeAt >= 8000) {
+          aboveSince = t;
+          setTier(Math.max(0, tier - 1) as QualityTier, 'auto-up', t);
+        }
+        return;
+      }
+      if (fps < QUALITY_DOWN_THRESHOLD && p95 > 50) {
         aboveSince = null;
         if (belowSince === null) {
           belowSince = t;
@@ -271,7 +285,7 @@ export function createQualityGovernor(
             ema <= QUALITY_EMERGENCY_FPS + 4;
           setTier(
             (emergency ? 3 : Math.min(3, tier + 1)) as QualityTier,
-            'auto-down'
+            'auto-down', t
           );
         }
       } else if (fps > QUALITY_UP_THRESHOLD) {
@@ -283,7 +297,7 @@ export function createQualityGovernor(
           t - aboveSince >= QUALITY_UP_DWELL_MS
         ) {
           aboveSince = t;
-          setTier(Math.max(0, tier - 1) as QualityTier, 'auto-up');
+          setTier(Math.max(0, tier - 1) as QualityTier, 'auto-up', t);
         }
       } else {
         // Dead band 26..48: nothing changes, both dwell timers reset.

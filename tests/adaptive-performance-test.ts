@@ -67,9 +67,9 @@ check('world chunk is lazy-loaded', app.includes("const WorldCanvas = lazy("));
 check('touch shadow map refreshes every second frame',
   engine.includes('this.renderer.shadowMap.autoUpdate = !this.coarsePointer') &&
   engine.includes('this.renderer.shadowMap.needsUpdate = this.qualityFrameCount % 2 === 0'));
-check('weak tiers throttle people updates with accumulated dt',
-  engine.includes('peopleUpdateAccumulator') &&
-  engine.includes('this.peopleAgents.update(this.peopleUpdateAccumulator)'));
+check('people animation updates every rendered frame',
+  engine.includes('this.peopleAgents.update(dt)') &&
+  !engine.includes('peopleUpdateEvery'));
 check('production derives path effects once per tick',
   (production.match(/pathEffects\(kingdomPath\)/g) ?? []).length === 1);
 check('chains derives path effects once per tick',
@@ -86,5 +86,13 @@ check('adaptive tiers do not hide people or buildings',
 const topBar = readFileSync(new URL('../src/components/TopBar.tsx', import.meta.url), 'utf8');
 check('phone menu is compact', topBar.includes('max-lg:w-[min(200px,72vw)]') && topBar.includes('max-lg:max-h-[62dvh]'));
 check('citizen shadows shed below high tier', engine.includes('applyCitizenShadowTier'));
+{
+  const gov = createQualityGovernor({ mode: 'auto', initialTier: 2 });
+  for (let t = 0; t <= 9000; t += 500) gov.feed(32, t, 36);
+  check('stable 32 FPS earns one visual tier up', gov.getTier() === 1, `tier=${gov.getTier()}`);
+  for (let t = 9500; t <= 16000; t += 500) gov.feed(t % 2000 === 0 ? 12 : 33, t, t % 2000 === 0 ? 84 : 36);
+  check('isolated dips do not oscillate quality', gov.getTier() === 1, `tier=${gov.getTier()}`);
+}
+check('periodic save is deferred to idle time', app.includes('requestIdleCallback') && app.includes('scheduleIdleSave'));
 console.log(`adaptive-performance: ${pass}/${pass + fail}`);
 if (fail) process.exit(1);

@@ -504,7 +504,6 @@ export class WorldEngine {
   private qualitySkyThrottleFrames = 1;
   private qualityViewportScale = 1;
   private qualityFrameCount = 0;
-  private peopleUpdateAccumulator = 0;
   private readonly devicePixelRatio: number;
   private readonly coarsePointer: boolean;
 
@@ -1237,10 +1236,10 @@ export class WorldEngine {
     this.applyCitizenShadowTier();
     this.setWeatherEnabled(s.weather);
 
-    if (s.viewportScale !== this.qualityViewportScale) {
-      this.qualityViewportScale = s.viewportScale;
-      this.updateSize();
-    }
+    this.qualityViewportScale = s.viewportScale;
+    // setPixelRatio alone does not resize the drawing buffer; apply
+    // the new resolution immediately so quality changes are visible.
+    this.updateSize();
   }
 
   private applyCitizenShadowTier(): void {
@@ -3298,12 +3297,10 @@ export class WorldEngine {
     // Weak tiers update movement every 2nd/3rd frame with the full
     // accumulated dt, preserving speed and visibility while cutting
     // CPU work; camera/rendering still run every frame.
-    this.peopleUpdateAccumulator += dt;
-    const peopleUpdateEvery = this.qualityTier >= 3 ? 4 : this.qualityTier >= 2 ? 3 : this.qualityTier >= 1 ? 2 : 1;
-    if (this.qualityFrameCount % peopleUpdateEvery === 0) {
-      this.peopleAgents.update(this.peopleUpdateAccumulator);
-      this.peopleUpdateAccumulator = 0;
-    }
+    // Animation must match the rendered frame rate at every tier:
+    // throttling people to every 3rd/4th frame made motion look weak
+    // even when the FPS counter read 32.
+    this.peopleAgents.update(dt);
     // V5 Prompt 7: carried goods walk their street routes in real time
     this.transportVisuals.update();
 

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { evaluateSkyState } from '../src/world3d/skyCycle';
+import { STRINGS } from '../src/game/strings';
 
 const noon = evaluateSkyState(12 * 3600);
 assert.ok(noon.sunIntensity / noon.hemiIntensity >= 3.8, 'noon sun/hemi contrast');
@@ -8,11 +9,18 @@ assert.ok(noon.exposure <= 1.09, 'noon exposure preserves contrast');
 assert.ok(noon.envIntensity <= 0.85, 'environment does not wash buildings');
 
 const textures = readFileSync(new URL('../src/world3d/textures.ts', import.meta.url), 'utf8');
-for (const hex of ['#DFC49C', '#A94F32', '#6F6A61', '#A98245']) {
+for (const hex of ['#EBCB9E', '#B33A22', '#575149', '#B98A3E']) {
   assert.ok(textures.includes(hex), `rich building texture ${hex}`);
 }
 const buildings = readFileSync(new URL('../src/world3d/buildings.ts', import.meta.url), 'utf8');
 for (const hex of ['0xffe0b8', '0xffd2b8', '0xd8e2e8', '0x0f766e', '0xb91c1c']) {
   assert.ok(buildings.includes(hex), `rich building tint ${hex}`);
 }
-console.log('building-design 12/12');
+const night = evaluateSkyState(4 * 60);
+assert.ok(night.sunIntensity >= 0.62, 'night moonlight keeps buildings readable');
+assert.ok(night.hemiIntensity >= 0.5, 'night hemisphere keeps building faces separated');
+assert.ok(night.exposure >= 1.02, 'night exposure does not wash buildings dull');
+assert.ok(night.envIntensity >= 0.48, 'night environment preserves material contrast');
+assert.equal(STRINGS.inspector.secondsRemaining(57.333000000000003), '58 ثانية متبقية');
+assert.equal(STRINGS.inspector.secondsRemaining(0.2), '1 ثانية متبقية');
+console.log('building-design 18/18');

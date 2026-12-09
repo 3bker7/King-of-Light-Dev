@@ -374,7 +374,7 @@ export const STRINGS = {
     slotSecondary: 'النصف الثاني',
     emptyHalf: 'مساحة فارغة — يمكن إضافة مبنى نصف مكعب آخر بجانبه.',
     cycleLabel: 'دورة الإنتاج',
-    secondsRemaining: (s: number) => `${s} ثانية متبقية`,
+    secondsRemaining: (s: number) => `${Math.max(1, Math.ceil(s))} ثانية متبقية`,
     // Production-cycle truth (owner play 2026-12-05 22:23): a stopped
     // cycle says so — no live countdown on a building whose operating
     // conditions are unmet.

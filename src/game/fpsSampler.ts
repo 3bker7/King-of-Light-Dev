@@ -17,6 +17,8 @@ export interface FpsSample {
   windowMs: number;
   /** Timestamp (same clock as the rAF callbacks) the window closed at. */
   atMs: number;
+  frameTimeP95Ms: number;
+  frameTimeMaxMs: number;
 }
 
 export interface FpsSamplerOptions {
@@ -62,15 +64,25 @@ export function createFpsSampler(options: FpsSamplerOptions = {}): FpsSampler {
   let frames = 0;
   let windowStart = 0;
   let latestFps: number | null = null;
+  let lastFrameAt: number | null = null;
+  const frameTimes: number[] = [];
 
   const tick = (t: number) => {
     if (!running) return;
     frames += 1;
+    if (lastFrameAt !== null) frameTimes.push(t - lastFrameAt);
+    lastFrameAt = t;
     const elapsed = t - windowStart;
     if (elapsed >= windowMs) {
       const fps = Math.round((frames * 1000) / elapsed);
       latestFps = fps;
-      if (onSample) onSample({ fps, windowMs, atMs: t });
+      const sorted = [...frameTimes].sort((a, b) => a - b);
+      const frameTimeP95Ms = sorted.length
+        ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))]
+        : 0;
+      const frameTimeMaxMs = sorted.length ? sorted[sorted.length - 1] : 0;
+      if (onSample) onSample({ fps, windowMs, atMs: t, frameTimeP95Ms, frameTimeMaxMs });
+      frameTimes.length = 0;
       frames = 0;
       windowStart = t;
     }
@@ -82,6 +94,8 @@ export function createFpsSampler(options: FpsSamplerOptions = {}): FpsSampler {
       if (running) return;
       running = true;
       frames = 0;
+      frameTimes.length = 0;
+      lastFrameAt = null;
       windowStart = nowFn();
       rafId = requestFrame(tick);
     },

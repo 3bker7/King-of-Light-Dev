@@ -187,7 +187,7 @@ export function createPlasterTexture(maxAnisotropy: number): THREE.CanvasTexture
   const [canvas, ctx] = createCanvas(size, size);
   const rand = makeSeededRandom(1103);
 
-  ctx.fillStyle = '#DFC49C';
+  ctx.fillStyle = '#EBCB9E';
   ctx.fillRect(0, 0, size, size);
 
   // Subtle weathered plaster patches & water stains
@@ -308,7 +308,7 @@ export function createStoneBlocksTexture(maxAnisotropy: number): THREE.CanvasTex
   const [canvas, ctx] = createCanvas(size, size);
   const rand = makeSeededRandom(3457);
 
-  ctx.fillStyle = '#6F6A61';
+  ctx.fillStyle = '#575149';
   ctx.fillRect(0, 0, size, size);
 
   const rows = 8;
@@ -356,7 +356,7 @@ export function createTerracottaRoofTexture(maxAnisotropy: number): THREE.Canvas
   const [canvas, ctx] = createCanvas(size, size);
   const rand = makeSeededRandom(5501);
 
-  ctx.fillStyle = '#A94F32';
+  ctx.fillStyle = '#B33A22';
   ctx.fillRect(0, 0, size, size);
 
   const rows = 12;
@@ -397,7 +397,7 @@ export function createThatchTexture(maxAnisotropy: number): THREE.CanvasTexture 
   const [canvas, ctx] = createCanvas(size, size);
   const rand = makeSeededRandom(6709);
 
-  ctx.fillStyle = '#A98245';
+  ctx.fillStyle = '#B98A3E';
   ctx.fillRect(0, 0, size, size);
 
   for (let i = 0; i < 2400; i++) {

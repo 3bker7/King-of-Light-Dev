@@ -513,7 +513,7 @@ export default function App() {
     const sampler = createFpsSampler({
       windowMs: QUALITY_SAMPLE_WINDOW_MS,
       onSample: (sample) => {
-        governor.feed(sample.fps, sample.atMs);
+        governor.feed(sample.fps, sample.atMs, sample.frameTimeP95Ms);
         setQualityFps(sample.fps);
       },
     });
@@ -785,6 +785,7 @@ export default function App() {
   const embassyAgreementsRef = useRef(embassyAgreements);
   embassyAgreementsRef.current = embassyAgreements;
   const lastSavedTimeRef = useRef<number>(0);
+  const idleSaveHandleRef = useRef<number | null>(null);
   const lastSyncedMonthRef = useRef<number>(state.totalMonths);
   const worldBourseDayRef = useRef<number | null>(null);
   // QW4 golden save: the settings surface shows the verified slot; the
@@ -1344,12 +1345,21 @@ export default function App() {
     };
   }, [onlineConfigEnabled, worldUser, myWorldKingdom, state]);
 
-  // Throttled localStorage persistence (at most once per 2s)
+  // Periodic persistence is synchronous JSON + localStorage; defer it
+  // to idle time so it cannot steal a rendered frame and dip FPS.
   useEffect(() => {
     const now = Date.now();
-    if (now - lastSavedTimeRef.current >= SAVE_THROTTLE_MS) {
-      saveGameToStorage(state);
-      lastSavedTimeRef.current = now;
+    if (now - lastSavedTimeRef.current < SAVE_THROTTLE_MS) return;
+    if (idleSaveHandleRef.current !== null) return;
+    const scheduleIdleSave = () => {
+      idleSaveHandleRef.current = null;
+      saveGameToStorage(latestStateRef.current);
+      lastSavedTimeRef.current = Date.now();
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      idleSaveHandleRef.current = window.requestIdleCallback(scheduleIdleSave, { timeout: 1500 });
+    } else {
+      idleSaveHandleRef.current = window.setTimeout(scheduleIdleSave, 250);
     }
   }, [state]);
 
