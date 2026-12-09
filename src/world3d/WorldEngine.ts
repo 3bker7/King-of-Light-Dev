@@ -1091,7 +1091,7 @@ export class WorldEngine {
     // Perf68: shadowless tiers (T2/T3, manual low) lose shadow depth;
     // a small exposure lift keeps colours readable instead of dull.
     this.renderer.toneMappingExposure =
-      sky.exposure * (this.qualityTier >= 2 ? 1.07 : 1);
+      sky.exposure * (this.qualityTier >= 2 ? 1.02 : 1);
     this.scene.environmentIntensity = sky.envIntensity;
 
     this.skyBgColor.setHex(sky.skyColorHex);

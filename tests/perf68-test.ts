@@ -325,8 +325,8 @@ check('sim TICK avg <= 8ms desktop', avg(tickMs) <= 8, `got ${avg(tickMs).toFixe
 check('shadow sizes 2048/512/0/0',
   [0,1,2,3].map((t) => qualityTierSettings(t as any).shadowMapSize).join('/') === '2048/512/0/0');
 check('manual low = tier2, DPR 1 on phone',
-  tierForMode('low') === 2 && pixelRatioForTier(2, 2.75, true) === 1);
-check('auto floor tier3 viewport 0.7', qualityTierSettings(3).viewportScale === 0.7);
+  tierForMode('low') === 2 && pixelRatioForTier(2, 2.75, true) === 1.15);
+check('auto floor tier3 viewport 0.85', qualityTierSettings(3).viewportScale === 0.85);
 const engineSrc = readFileSync(new URL('../src/world3d/WorldEngine.ts', import.meta.url), 'utf8');
 const fogM = engineSrc.match(/new THREE\.Fog\(HORIZON_COLOR,\s*(\d+),\s*(\d+)\)/);
 const camM = engineSrc.match(/CAM_DISTANCE = (\d+)/);

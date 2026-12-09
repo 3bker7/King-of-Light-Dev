@@ -15,8 +15,7 @@
 //      54u < 70). T0 caps it at 2048 (4.2M texels, 4x fewer); T1 halves
 //      it again (1024, 1.0M); T2 turns shadows off entirely.
 //   2. Pixel ratio — a phone at DPR 2-3 renders up to 4x the fragments
-//      of DPR 1. T0 caps touch phones at 1.5x (desktop keeps 2x); T2
-//      drops to 1.0x.
+//      of DPR 1. T0 caps touch phones at 1.5x (desktop keeps 2x); T2 keeps 1.15x clarity; only the emergency floor drops to 1.0x.
 //   3. Ornaments — the diagnosis RULED OUT god-rays (15 additive
 //      planes), cloth waves (84 verts) and the star field (600 points)
 //      as the cause: they are trivial. They are still shed at T1 first
@@ -128,7 +127,7 @@ const TIER_TABLE: Record<QualityTier, QualityTierSettings> = {
     particles: false,
     skyThrottleFrames: 4,
     pennantSway: false,
-    viewportScale: 0.9,
+    viewportScale: 1,
   },
   3: {
     tier: 3,
@@ -139,7 +138,7 @@ const TIER_TABLE: Record<QualityTier, QualityTierSettings> = {
     particles: false,
     skyThrottleFrames: 4,
     pennantSway: false,
-    viewportScale: 0.7,
+    viewportScale: 0.85,
   },
 };
 
@@ -161,8 +160,8 @@ export function pixelRatioForTier(
     typeof devicePixelRatio === 'number' && Number.isFinite(devicePixelRatio)
       ? Math.max(1, devicePixelRatio)
       : 1;
-  if (tier >= 2) return 1;
-  if (coarsePointer) return Math.min(dpr, tier === 1 ? 1.25 : 1.5);
+  if (tier === 3) return 1;
+  if (coarsePointer) return Math.min(dpr, tier === 2 ? 1.15 : 1.5);
   return Math.min(dpr, 2);
 }
 

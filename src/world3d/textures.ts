@@ -176,7 +176,7 @@ export function createSandBumpTexture(maxAnisotropy: number): THREE.CanvasTextur
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(11, 11);
-  tex.anisotropy = Math.min(4, maxAnisotropy);
+  tex.anisotropy = Math.min(8, maxAnisotropy);
   tex.needsUpdate = true;
   return tex;
 }
@@ -238,7 +238,7 @@ export function createPlasterTexture(maxAnisotropy: number): THREE.CanvasTexture
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.anisotropy = Math.min(4, maxAnisotropy);
+  tex.anisotropy = Math.min(8, maxAnisotropy);
   tex.needsUpdate = true;
   return tex;
 }
@@ -297,7 +297,7 @@ export function createWoodPlanksTexture(maxAnisotropy: number): THREE.CanvasText
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.anisotropy = Math.min(4, maxAnisotropy);
+  tex.anisotropy = Math.min(8, maxAnisotropy);
   tex.needsUpdate = true;
   return tex;
 }
@@ -345,7 +345,7 @@ export function createStoneBlocksTexture(maxAnisotropy: number): THREE.CanvasTex
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.anisotropy = Math.min(4, maxAnisotropy);
+  tex.anisotropy = Math.min(8, maxAnisotropy);
   tex.needsUpdate = true;
   return tex;
 }
@@ -386,7 +386,7 @@ export function createTerracottaRoofTexture(maxAnisotropy: number): THREE.Canvas
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.anisotropy = Math.min(4, maxAnisotropy);
+  tex.anisotropy = Math.min(8, maxAnisotropy);
   tex.needsUpdate = true;
   return tex;
 }
@@ -426,7 +426,7 @@ export function createThatchTexture(maxAnisotropy: number): THREE.CanvasTexture 
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.anisotropy = Math.min(4, maxAnisotropy);
+  tex.anisotropy = Math.min(8, maxAnisotropy);
   tex.needsUpdate = true;
   return tex;
 }
@@ -484,7 +484,7 @@ export function createMarbleTexture(maxAnisotropy: number): THREE.CanvasTexture 
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.anisotropy = Math.min(4, maxAnisotropy);
+  tex.anisotropy = Math.min(8, maxAnisotropy);
   tex.needsUpdate = true;
   return tex;
 }
@@ -524,7 +524,7 @@ export function createPackedEarthTexture(maxAnisotropy: number): THREE.CanvasTex
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = Math.min(4, maxAnisotropy);
+  tex.anisotropy = Math.min(8, maxAnisotropy);
   tex.needsUpdate = true;
   return tex;
 }
@@ -563,7 +563,7 @@ export function createRockyGroundTexture(maxAnisotropy: number): THREE.CanvasTex
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = Math.min(4, maxAnisotropy);
+  tex.anisotropy = Math.min(8, maxAnisotropy);
   tex.needsUpdate = true;
   return tex;
 }
@@ -658,7 +658,7 @@ export function createAwningTexture(maxAnisotropy: number): THREE.CanvasTexture 
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = Math.min(4, maxAnisotropy);
+  tex.anisotropy = Math.min(8, maxAnisotropy);
   tex.needsUpdate = true;
   return tex;
 }
@@ -694,7 +694,7 @@ export function createPharaonicStripeTexture(maxAnisotropy: number): THREE.Canva
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = Math.min(4, maxAnisotropy);
+  tex.anisotropy = Math.min(8, maxAnisotropy);
   tex.needsUpdate = true;
   return tex;
 }
@@ -787,7 +787,7 @@ export function createRoyalBannerTexture(maxAnisotropy: number): THREE.CanvasTex
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = Math.min(4, maxAnisotropy);
+  tex.anisotropy = Math.min(8, maxAnisotropy);
   tex.needsUpdate = true;
   return tex;
 }

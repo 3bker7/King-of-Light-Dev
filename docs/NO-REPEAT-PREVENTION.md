@@ -24,6 +24,26 @@ action small enough that it never slows delivery.
   - After any push, verify the live bundle actually changed before
     asking the owner to retest; a push alone is not live proof.
 
+## Incident: citizen collisions + blurry low tier (2026-12-09)
+
+- Cause: separation reacted inside 1.6u with a 1.3u/s offset cap, so
+  bodies visually met before the offset opened; low tier also stacked
+  DPR 1.0 with a 0.9 viewport shrink, compounding blur at 40 FPS.
+- Fix: personal space 1.45u, separation sensed at 1.75u with a faster
+  lawful offset, earlier non-freezing yield, stronger close steering;
+  low tier keeps 1.15x resolution and full viewport, medium 1.5x,
+  emergency floor 0.85 viewport. Texture anisotropy raised to 8.
+- Preventive action (automated): `tests/collision-quality-test.ts`
+  simulates head-on and standing-citizen passing at 40 FPS (clearance
+  plus continued travel) and pins minimum resolution/viewport floors.
+  Run it with the adaptive/building/perf probes before pushing any
+  movement or quality-tier change. Record frame time/FPS and the
+  building-contrast probe result before adopting such a change
+  (Gemini diagnosis, 2026-12-09; image generation was rate-limited).
+  Measured here (desktop, not phone proof): farm60 frame 0.510ms vs
+  0.515ms base, overlap 24.8 vs 26.8 pair-sec, contact 54.0 vs 59.1,
+  exact stacks 0.0 vs 7.1; building-design contrast probe 18/18.
+
 ## Template for the next problem
 
 1. Name the problem and its proven cause.

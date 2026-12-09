@@ -29,8 +29,8 @@ check('weak phone starts low', initialTierForDevice({
 check('low-memory phone starts low', initialTierForDevice({
   coarsePointer: true, hardwareConcurrency: 8, deviceMemoryGb: 2,
 }) === 2);
-check('medium touch caps resolution at 1.25x', pixelRatioForTier(1, 2.75, true) === 1.25);
-check('low tier uses 1x resolution', pixelRatioForTier(2, 2.75, true) === 1);
+check('medium touch resolution 1.5x', pixelRatioForTier(1, 2.75, true) === 1.5);
+check('low tier keeps 1.15x clarity', pixelRatioForTier(2, 2.75, true) === 1.15);
 
 {
   const gov = createQualityGovernor({ mode: 'auto', initialTier: 2 });

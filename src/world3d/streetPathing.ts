@@ -85,7 +85,7 @@ export const MIN_CORRIDOR_FREE_WIDTH = 2.0;
 export const WIDE_BUILDING_SEAM = 2.6;
 export const VISION_RADIUS_CUBES = 3;
 export const VISION_RADIUS = VISION_RADIUS_CUBES * CELL_SIZE;
-export const PERSONAL_SPACE_RADIUS = 1.35;
+export const PERSONAL_SPACE_RADIUS = 1.45;
 export const CONVERSATION_SPEAKING_DISTANCE = 0.95;
 
 export interface VisionBody {
@@ -171,8 +171,8 @@ export function computeVisionSteer(
     else farSteer += away * w;
   }
   const steer = Math.max(
-    -0.5,
-    Math.min(0.5, closeSteer + Math.max(-0.16, Math.min(0.16, farSteer)))
+    -0.85,
+    Math.min(0.85, closeSteer * 1.35 + Math.max(-0.16, Math.min(0.16, farSteer)))
   );
   const candX = moveX + -moveZ * steer;
   const candZ = moveZ + moveX * steer;

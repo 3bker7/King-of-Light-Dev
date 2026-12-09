@@ -2070,7 +2070,7 @@ export class PeopleAgentsManager {
     // Farm-spacing-vision: permanent personal space, sensed early
     // (vision field) and held in walking/standing/work/milling —
     // R widened 1.3 -> 1.6 with the deadband at PERSONAL_SPACE.
-    const R = 1.6;
+    const R = 1.75;
     const CELL = 3;
     interface Body {
       a: LivingAgent | null;
@@ -2137,7 +2137,7 @@ export class PeopleAgentsManager {
       });
     }
 
-    const k = Math.min(1, dt * 5.5);
+    const k = Math.min(1, dt * 6.5);
     // Two relaxation passes per frame: the second pass reads the
     // offsets the first one just wrote, so a crowd at one point
     // settles in half the time (a single pass left 1-4s brushes at
@@ -2246,13 +2246,13 @@ export class PeopleAgentsManager {
                 px += -me.fz * w * 0.8;
                 pz += me.fx * w * 0.8;
               }
-              if (me.moving && toward > 0.6 && d < 0.6) blocked = true;
+              if (me.moving && toward > 0.45 && d < 0.85) blocked = true;
             }
           }
         }
         if (iter === 0 && a) {
           a.yieldFactor = blocked
-            ? Math.max(0.25, a.yieldFactor - dt * 4)
+            ? Math.max(0.35, a.yieldFactor - dt * 4)
             : Math.min(1, a.yieldFactor + dt * 1.5);
         }
 
@@ -2263,8 +2263,8 @@ export class PeopleAgentsManager {
         // target is the CURRENT offset: a standing citizen holds
         // his ground instead of drifting back onto the shared
         // point.
-        let tx = px * 2.2;
-        let tz = pz * 2.2;
+        let tx = px * 2.4;
+        let tz = pz * 2.4;
         if (!me.moving && Math.hypot(px, pz) > 1e-3) {
           // A standing crowd at one point (a family at its
           // doorstep) reads ONE push direction — away from the
@@ -2439,7 +2439,7 @@ export class PeopleAgentsManager {
         // Motion2 rate cap: the offset itself may not move faster
         // than a walking pace, so separation can never snap a body
         // back and forth across its neighbour between frames.
-        const maxDelta = 1.3 * dt;
+        const maxDelta = 1.8 * dt;
         const ddx = (chosenX - mySepX) * k;
         const ddz = (chosenZ - mySepZ) * k;
         const dl = Math.hypot(ddx, ddz);
