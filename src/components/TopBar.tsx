@@ -23,7 +23,7 @@ import {
   Warehouse,
 } from 'lucide-react';
 import { countUnreadDailyBriefings, countUnreadFaxes } from '../game/advisor';
-import { useFpsSampler } from './perf';
+import { useFpsSampler, type FpsDisplay } from './perf';
 import {
   CLOCK_CONSTANTS,
   formatClock,
@@ -83,7 +83,7 @@ interface TopBarProps {
   /** Header FPS chip (owner addition, 2026-12-06 11:37): the live FPS
       from App's shared sampler + the quality override — the SAME mode
       state and change handler the Settings «الأداء» control uses. */
-  fps?: number | null;
+  fps?: FpsDisplay;
   qualityMode?: QualityMode;
   qualityTier?: QualityTier;
   onQualityModeChange?: (mode: QualityMode) => void;
@@ -516,7 +516,7 @@ export function TopBar({
               {qualityMode && (
                 <span className="flex items-center gap-0.5 tabular-nums-latin text-[#A7D8CE]">
                   <Gauge className="w-3.5 h-3.5" aria-hidden="true" />
-                  {fps == null ? '…' : fps}
+                  {fps == null ? '…' : fps === 'unavailable' ? '—' : fps}
                 </span>
               )}
               {sideMenuBadge > 0 && (
@@ -751,7 +751,7 @@ export function TopBar({
               {qualityMode === 'auto' ? ' (تلقائي)' : ' (يدوي)'}
               {' · '}
               <span className="tabular-nums-latin">
-                {fps == null ? '…' : fps} FPS
+                {fps == null ? '…' : fps === 'unavailable' ? '—' : fps} FPS
               </span>
             </div>
             <div className="mt-1 grid grid-cols-2 gap-1">

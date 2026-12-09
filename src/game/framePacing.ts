@@ -54,6 +54,35 @@ export const FRAME_PACING_MIN_SAMPLES = 120;
  *  this are suspension gaps (hidden tab), not presented frames. */
 export const FRAME_PACING_MAX_FRAME_MS = 10000;
 
+/** FPS readout display state: a real presented-frame number,
+ *  null while briefly measuring, or 'unavailable' once the
+ *  watchdog deadline passes with no usable stats. */
+export type FpsDisplay = number | null | 'unavailable';
+
+/** Hard deadline for the «جارٍ القياس» label. An independent UI
+ *  watchdog (not the engine publish path) bounds it: if no usable
+ *  presented-frame stats arrive within this window — no event at
+ *  all, presentation suspended, or zero recorded samples — the
+ *  readout says unavailable instead of measuring forever. It
+ *  never invents an FPS number. The 120-sample gate is NOT a
+ *  display gate: it only guards quality/bottleneck decisions,
+ *  and below 12 FPS it is unreachable inside the 10s recency
+ *  window (3 FPS keeps ~31 samples), so gating the readout on
+ *  it would stick it forever exactly on heavy devices. */
+export const FPS_MEASURING_DEADLINE_MS = 3000;
+
+export function fpsDisplayState(
+  pacing: FramePacingStats | null,
+  measuringForMs: number,
+  active = true
+): FpsDisplay {
+  if (!active) return null;
+  if (pacing && !pacing.renderSuspended && pacing.frames > 0) {
+    return pacing.presentedFps;
+  }
+  return measuringForMs >= FPS_MEASURING_DEADLINE_MS ? 'unavailable' : null;
+}
+
 export interface FramePacingStats {
   frames: number;
   /** True once frames >= FRAME_PACING_MIN_SAMPLES (decision gate). */

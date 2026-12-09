@@ -39,7 +39,7 @@ import {
 import { getFirebaseServices } from '../net/firebase';
 import { BoursePanel } from './BoursePanel';
 import { FullscreenSettingsRow } from './FullscreenControls';
-import { PerfSection } from './perf';
+import { PerfSection, type FpsDisplay } from './perf';
 
 interface BourseModalProps {
   state: GameState;
@@ -391,7 +391,7 @@ interface SettingsModalProps {
   qualityMode?: QualityMode;
   onQualityModeChange?: (mode: QualityMode) => void;
   qualityTier?: QualityTier;
-  qualityFps?: number | null;
+  qualityFps?: FpsDisplay;
 }
 
 export function SettingsModal({

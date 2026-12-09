@@ -7,6 +7,13 @@ import {
   type QualityTier,
 } from '../game/qualityGovernor';
 import { qualityMenuViewportLeft } from './headerLayout';
+import {
+  FPS_MEASURING_DEADLINE_MS,
+  fpsDisplayState,
+  type FpsDisplay,
+} from '../game/framePacing';
+
+export type { FpsDisplay };
 
 /**
  * Performance tools (owner, 2026-12-05) — FPS readout for ALL players.
@@ -27,18 +34,34 @@ import { qualityMenuViewportLeft } from './headerLayout';
  * request per hour on the developer's own account, his design).
  */
 
-export function useFpsSampler(active: boolean): number | null {
+export function useFpsSampler(active: boolean): FpsDisplay {
   // ONE FPS source (triple agreement, 2026-12-09): the engine's
   // presented-frame pacing. The old separate rAF sampler counted
   // callbacks even while the world render was throttled/suspended,
   // so the chip hallucinated a high FPS over a heavy screen.
   const pacing = useFramePacing();
-  if (!active) return null;
+  const usable = !!pacing && !pacing.renderSuspended && pacing.frames > 0;
+  const [deadlinePassed, setDeadlinePassed] = useState(false);
+  useEffect(() => {
+    if (!active || usable) {
+      setDeadlinePassed(false);
+      return;
+    }
+    const id = window.setTimeout(
+      () => setDeadlinePassed(true),
+      FPS_MEASURING_DEADLINE_MS
+    );
+    return () => window.clearTimeout(id);
+  }, [active, usable]);
   // No honest number while throttled under a heavy window or
-  // with zero recent samples (idle expiry): show measuring,
-  // never a false 0 or the 250ms heartbeat cap as game FPS.
-  if (!pacing || pacing.renderSuspended || pacing.frames === 0) return null;
-  return pacing.presentedFps;
+  // with zero recent samples (idle expiry): show measuring only
+  // until the watchdog deadline, never a false 0 or the 250ms
+  // heartbeat cap as game FPS, and never measuring forever.
+  return fpsDisplayState(
+    pacing,
+    deadlinePassed ? FPS_MEASURING_DEADLINE_MS : 0,
+    active
+  );
 }
 
 export function useFramePacing(): import('../game/framePacing').FramePacingStats | null {
@@ -52,8 +75,9 @@ export function useFramePacing(): import('../game/framePacing').FramePacingStats
   return pacing;
 }
 
-export function fpsBandLabel(fps: number | null): string {
+export function fpsBandLabel(fps: FpsDisplay): string {
   if (fps === null) return 'جارٍ القياس…';
+  if (fps === 'unavailable') return 'غير متاح مؤقتًا';
   if (fps >= 50) return 'سلس';
   if (fps >= 30) return 'متوسط';
   return 'بطيء';
@@ -77,7 +101,7 @@ export function PerfSection({
 }: {
   overlayEnabled: boolean;
   onToggleOverlay: () => void;
-  fps?: number | null;
+  fps?: FpsDisplay;
   qualityMode?: QualityMode;
   onQualityModeChange?: (mode: QualityMode) => void;
   effectiveTier?: QualityTier;
@@ -99,7 +123,7 @@ export function PerfSection({
           معدل الإطارات (FPS)
         </span>
         <span>
-          {fps === null ? '…' : fps} · {fpsBandLabel(fps)}
+          {fps === null ? '…' : fps === 'unavailable' ? '—' : fps} · {fpsBandLabel(fps)}
         </span>
       </div>
 
@@ -181,7 +205,7 @@ export function FpsChip({
   onMenuToggle,
   onMenuClose,
 }: {
-  fps: number | null;
+  fps: FpsDisplay;
   qualityMode: QualityMode;
   effectiveTier: QualityTier;
   onQualityModeChange: (mode: QualityMode) => void;
@@ -238,13 +262,13 @@ export function FpsChip({
         onClick={onMenuToggle}
         aria-haspopup="listbox"
         aria-expanded={menuOpen}
-        aria-label={`معدل الإطارات: ${fps === null ? 'جارٍ القياس' : fps} — جودة الرسوم: ${QUALITY_MODE_NAMES_AR[qualityMode]}`}
+        aria-label={`معدل الإطارات: ${fps === null ? 'جارٍ القياس' : fps === 'unavailable' ? 'غير متاح مؤقتًا' : fps} — جودة الرسوم: ${QUALITY_MODE_NAMES_AR[qualityMode]}`}
         title="معدل الإطارات (FPS) — اضغط لاختيار جودة الرسوم"
         className="flex items-center justify-center gap-0.5 sm:gap-1 min-w-8 h-8 px-0.5 min-[400px]:px-1 sm:px-1.5 max-lg:landscape:h-[36px] max-lg:landscape:min-w-11 relative after:absolute after:inset-x-0 max-lg:landscape:after:-top-[4px] max-lg:landscape:after:-bottom-[4px] rounded-lg bg-[#0E3A34]/65 hover:bg-[#0B2E29] border border-[#2C7268]/70 text-[#FBF3DF] transition-colors"
       >
         <Gauge className="w-3.5 h-3.5 text-[#A7D8CE]" aria-hidden="true" />
         <span className="text-xs font-extrabold tabular-nums-latin">
-          {fps === null ? '…' : fps}
+          {fps === null ? '…' : fps === 'unavailable' ? '—' : fps}
         </span>
         <ChevronDown
           className={`max-sm:hidden w-3 h-3 text-[#A7D8CE] transition-transform ${menuOpen ? 'rotate-180' : ''}`}
@@ -299,7 +323,7 @@ export function FpsChip({
  * chip samples for itself.
  */
 export function PerfOverlayChip({ fps: fpsProp, pacing: pacingProp }: {
-  fps?: number | null;
+  fps?: FpsDisplay;
   pacing?: import('../game/framePacing').FramePacingStats | null;
 }) {
   const ownFps = useFpsSampler(fpsProp === undefined);
@@ -310,7 +334,7 @@ export function PerfOverlayChip({ fps: fpsProp, pacing: pacingProp }: {
   return (
     <div className="fixed right-2 bottom-[70px] sm:bottom-3 z-30 px-2 py-1 rounded-lg bg-black/55 text-white text-[10px] font-bold flex items-center gap-1.5 pointer-events-none">
       <Gauge className="w-3 h-3" />
-      <span>{pacing && !pacing.renderSuspended && pacing.frames > 0 ? `${pacing.presentedFps} FPS` : fps === null ? '… FPS' : `${fps} FPS`}</span>
+      <span>{pacing && !pacing.renderSuspended && pacing.frames > 0 ? `${pacing.presentedFps} FPS` : fps === null ? '… FPS' : fps === 'unavailable' ? '— FPS' : `${fps} FPS`}</span>
       {pacing ? (
         <span className="opacity-90" dir="ltr">
           {`avg ${pacing.avgMs} p50 ${pacing.p50Ms} p95 ${pacing.p95Ms} p99 ${pacing.p99Ms} worst ${pacing.worstMs}ms 1%low ${pacing.onePercentLowFps}fps · >16.7:${pacing.over167} >33.3:${pacing.over333} >50:${pacing.over50} · sim ${pacing.simAvgMs}/${pacing.simP95Ms} render ${pacing.renderAvgMs}/${pacing.renderP95Ms} unattributed ${pacing.unattributedAvgMs} bottleneck ${pacing.bottleneck}/${pacing.bottleneckConfidence} gpu ${pacing.gpuMeasured ? pacing.gpuP95Ms + 'ms' : 'unmeasured'}(${pacing.gpuSamples}) transition ${pacing.qualityTransitionApplyMs}+${pacing.qualityTransitionFirstRenderMs}ms draws ${pacing.drawCalls} long ${pacing.longTaskCount}/${pacing.longTaskWorstMs}ms suspended ${pacing.renderSuspended} softwareGl ${pacing.isSoftwareGl}`}

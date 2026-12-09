@@ -5,7 +5,12 @@
 // DPR 1, artificial delay). Guards: positive-evidence-only
 // classification, no post-completion delay, runtime flags visible.
 import { readFileSync } from 'node:fs';
-import { FramePacingRecorder, framePacingDisplayEqual } from '../src/game/framePacing';
+import {
+  FramePacingRecorder,
+  framePacingDisplayEqual,
+  fpsDisplayState,
+  FPS_MEASURING_DEADLINE_MS,
+} from '../src/game/framePacing';
 import { isSoftwareRendererName } from '../src/world3d/softwareGl';
 
 let pass = 0, fail = 0;
@@ -34,7 +39,9 @@ check('engine publishes runtime flags', engine.includes('framePacing.setRuntimeS
 const perf = readFileSync('src/components/perf.tsx', 'utf8');
 check('overlay shows suspended flag', perf.includes('suspended ${pacing.renderSuspended}'));
 check('overlay shows softwareGl flag', perf.includes('softwareGl ${pacing.isSoftwareGl}'));
-check('no false zero fps when idle/throttled', perf.includes('pacing.renderSuspended || pacing.frames === 0'));
+const pacingSrc = readFileSync('src/game/framePacing.ts', 'utf8');
+check('no false zero fps when idle/throttled',
+  pacingSrc.includes('!pacing.renderSuspended && pacing.frames > 0'));
 
 const r = new FramePacingRecorder();
 r.record(333, 2, 1, 558);
@@ -65,6 +72,35 @@ check('suspension gap still rejected', gap.stats(70000).frames === 0);
 const app = readFileSync('src/App.tsx', 'utf8');
 const heavyBlock = app.slice(app.indexOf('const heavyOverlayOpen'), app.indexOf('return (', app.indexOf('const heavyOverlayOpen')));
 check('settings does not suspend presentation', !heavyBlock.includes('settingsModalOpen ||'));
+
+// Gemini watchdog proposal, verified decisively (2026-12-09):
+// independent watchdog + hard deadline YES for the display label;
+// 120 samples NO as a display gate (quality/bottleneck only).
+// At 3 FPS the 10s recency window holds ~31 samples, so a
+// 120-sample display gate could never open on a heavy device.
+const slow = new FramePacingRecorder();
+let st = 0;
+for (let i = 0; i < 180; i++) { st += 333; slow.record(333, 2, 1, 558, st); }
+const ss = slow.stats(st);
+check('3fps gate unreachable in recency window', !ss.sampleGateReady && ss.frames < 120,
+  `frames=${ss.frames}`);
+check('3fps still displays without 120 samples', fpsDisplayState(ss, 0) === 3);
+check('no event: measuring before deadline',
+  fpsDisplayState(null, FPS_MEASURING_DEADLINE_MS - 1) === null);
+check('no event: unavailable at deadline, not measuring forever',
+  fpsDisplayState(null, FPS_MEASURING_DEADLINE_MS) === 'unavailable');
+const susp = { ...ss, renderSuspended: true };
+check('suspended: unavailable at deadline',
+  fpsDisplayState(susp, FPS_MEASURING_DEADLINE_MS) === 'unavailable');
+const empty = new FramePacingRecorder().stats(1000);
+check('zero samples: unavailable at deadline',
+  fpsDisplayState(empty, FPS_MEASURING_DEADLINE_MS) === 'unavailable');
+check('usable stats always win over deadline',
+  fpsDisplayState(ss, FPS_MEASURING_DEADLINE_MS * 10) === 3);
+check('inactive sampler stays null',
+  fpsDisplayState(null, FPS_MEASURING_DEADLINE_MS, false) === null);
+check('watchdog is independent UI timer in perf hook',
+  perf.includes('window.setTimeout') && perf.includes('FPS_MEASURING_DEADLINE_MS'));
 
 console.log(`\nperf-fps3-throttle: ${pass}/${pass + fail}`);
 if (fail) process.exit(1);

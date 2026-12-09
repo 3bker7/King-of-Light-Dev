@@ -678,3 +678,16 @@ suspension gaps beyond that are rejected); (2) Settings is not a
 heavy overlay — its performance section must measure live, so it
 never suspends presentation. Guard:
 tests/perf-fps3-throttle-test.ts.
+
+## FPS measuring watchdog deadline (2026-12-09)
+Gemini proposed an independent watchdog + hard deadline + 120
+samples. Verified decisively before merging: watchdog + deadline
+accepted for the display label only (`FPS_MEASURING_DEADLINE_MS`
+= 3000 in framePacing.ts, UI timer in perf.tsx useFpsSampler);
+after the deadline with no usable stats (no event, suspended, or
+zero samples) the readout shows unavailable, never «جارٍ القياس»
+forever and never an invented number. 120 samples rejected as a
+display gate: it guards quality/bottleneck decisions only, and
+below 12 FPS it is unreachable inside the 10s recency window
+(3 FPS keeps ~31 samples), so it would stick the readout forever
+on heavy devices. Guard: tests/perf-fps3-throttle-test.ts.
