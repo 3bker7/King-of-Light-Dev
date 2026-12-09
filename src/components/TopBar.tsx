@@ -23,6 +23,7 @@ import {
   Warehouse,
 } from 'lucide-react';
 import { countUnreadDailyBriefings, countUnreadFaxes } from '../game/advisor';
+import { useFpsSampler } from './perf';
 import {
   CLOCK_CONSTANTS,
   formatClock,
@@ -219,7 +220,7 @@ export function TopBar({
   onOpenSettings,
   notificationsUnread = 0,
   onOpenNotifications,
-  fps,
+  fps: fpsProp,
   qualityMode,
   qualityTier,
   onQualityModeChange,
@@ -229,6 +230,8 @@ export function TopBar({
   onOpenAdminConsole,
   accountProActive = false,
 }: TopBarProps) {
+  const ownFps = useFpsSampler(fpsProp === undefined);
+  const fps = fpsProp !== undefined ? fpsProp : ownFps;
   const [clockTipOpen, setClockTipOpen] = useState(false);
   const [speedMenuOpen, setSpeedMenuOpen] = useState(false);
   const [proStubOpen, setProStubOpen] = useState(false);

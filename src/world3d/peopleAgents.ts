@@ -1039,6 +1039,13 @@ export class PeopleAgentsManager {
   // camp + advisor, with headings) — every walker steers against
   // the same sensed picture, no per-walker allocation.
   private visionBodies: VisionBody[] = [];
+  // Separation solver pools (GC hidden cost): bodies + buckets are
+  // reused every frame instead of allocated at 60fps.
+  private sepBodies: {
+    a: LivingAgent | null; camp: CampAgent | null;
+    ox: number; oz: number; fx: number; fz: number; moving: boolean;
+  }[] = [];
+  private sepBuckets = new Map<string, number[]>();
 
   constructor(blobShadowTexture: THREE.CanvasTexture | null) {
     // Round-1 (E6): the robe is now a torso tunic (0.52..1.18) over separate
@@ -2075,16 +2082,18 @@ export class PeopleAgentsManager {
     // R widened 1.3 -> 1.6 with the deadband at PERSONAL_SPACE.
     const R = 1.75;
     const CELL = 3;
-    interface Body {
-      a: LivingAgent | null;
-      camp: CampAgent | null;
-      ox: number;
-      oz: number;
-      fx: number;
-      fz: number;
-      moving: boolean;
-    }
-    const bodies: Body[] = [];
+    const bodies = this.sepBodies;
+    let bodyCount = 0;
+    const putBody = (
+      a: LivingAgent | null, camp: CampAgent | null,
+      ox: number, oz: number, fx: number, fz: number, moving: boolean
+    ) => {
+      const b = bodies[bodyCount] ??
+        (bodies[bodyCount] = { a, camp, ox, oz, fx, fz, moving });
+      b.a = a; b.camp = camp; b.ox = ox; b.oz = oz;
+      b.fx = fx; b.fz = fz; b.moving = moving;
+      bodyCount += 1;
+    };
     for (const a of this.agents) {
       if (!a.group.visible || a.insideBuilding) continue;
       if (
@@ -2099,54 +2108,34 @@ export class PeopleAgentsManager {
         // else (measured: 9 visible bodies on one doorstep point).
         continue;
       }
-      bodies.push({
-        a,
-        camp: null,
-        ox: 0,
-        oz: 0,
-        fx: Math.sin(a.group.rotation.y),
-        fz: Math.cos(a.group.rotation.y),
-        // A milling dweller is walking too: his separation offset
-        // must decay like a walker's (below), not ride stale on
-        // top of the lawful mill path into a footprint corner.
-        moving:
-          (a.waypoints.length > 0 && a.waypointIdx < a.waypoints.length) ||
-          a.millTarget !== null,
-      });
+      // A milling dweller is walking too: his separation offset
+      // must decay like a walker's, not ride stale on the mill path.
+      putBody(a, null, 0, 0,
+        Math.sin(a.group.rotation.y), Math.cos(a.group.rotation.y),
+        (a.waypoints.length > 0 && a.waypointIdx < a.waypoints.length) ||
+          a.millTarget !== null);
     }
     for (const c of this.campAgents.values()) {
       // Crowding fix: camp residents are bodies too — they earn a
       // visual separation offset like town citizens instead of being
       // immovable obstacles camp-mates stack onto.
-      bodies.push({
-        a: null,
-        camp: c,
-        ox: c.x + c.sepX,
-        oz: c.z + c.sepZ,
-        fx: Math.sin(c.group.rotation.y),
-        fz: Math.cos(c.group.rotation.y),
-        moving: c.mode === 'STROLLING' || c.mode === 'WALKING_TO_HOUSE',
-      });
+      putBody(null, c, c.x + c.sepX, c.z + c.sepZ,
+        Math.sin(c.group.rotation.y), Math.cos(c.group.rotation.y),
+        c.mode === 'STROLLING' || c.mode === 'WALKING_TO_HOUSE');
     }
     if (this.advisorAgent) {
-      bodies.push({
-        a: null,
-        camp: null,
-        ox: this.advisorAgent.x,
-        oz: this.advisorAgent.z,
-        fx: 0,
-        fz: 0,
-        moving: false,
-      });
+      putBody(null, null, this.advisorAgent.x, this.advisorAgent.z, 0, 0, false);
     }
 
+    bodies.length = bodyCount;
     const k = Math.min(1, dt * 6.5);
     // Two relaxation passes per frame: the second pass reads the
     // offsets the first one just wrote, so a crowd at one point
     // settles in half the time (a single pass left 1-4s brushes at
     // shared doorsteps — measured).
     for (let iter = 0; iter < 2; iter++) {
-      const buckets = new Map<string, number[]>();
+      const buckets = this.sepBuckets;
+      for (const arr of buckets.values()) arr.length = 0;
       for (let idx = 0; idx < bodies.length; idx++) {
         const b = bodies[idx];
         const bx = b.a ? b.a.x + b.a.sepX : b.camp ? b.camp.x + b.camp.sepX : b.ox;
@@ -6671,7 +6660,15 @@ this.workSpotPoint(agent, agent.workSpotIdx);
    * update: every visible body (town, camp, advisor) with its
    * walk heading (0,0 standing). */
   private buildVisionBodies(): void {
-    const bodies: VisionBody[] = [];
+    // GC hidden cost: reuse the same array + body objects every
+    // frame instead of allocating ~40 objects/frame at 60fps.
+    const bodies = this.visionBodies;
+    let n = 0;
+    const put = (id: number, x: number, z: number, hx: number, hz: number) => {
+      const b = bodies[n] ?? (bodies[n] = { id, x, z, headingX: hx, headingZ: hz });
+      b.id = id; b.x = x; b.z = z; b.headingX = hx; b.headingZ = hz;
+      n += 1;
+    };
     for (const a of this.agents) {
       if (!a.group.visible || a.insideBuilding) continue;
       let hx = 0;
@@ -6684,7 +6681,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         const d = Math.hypot(a.millTarget.x - a.x, a.millTarget.z - a.z);
         if (d > 0.01) { hx = (a.millTarget.x - a.x) / d; hz = (a.millTarget.z - a.z) / d; }
       }
-      bodies.push({ id: a.id, x: a.x + a.sepX, z: a.z + a.sepZ, headingX: hx, headingZ: hz });
+      put(a.id, a.x + a.sepX, a.z + a.sepZ, hx, hz);
     }
     for (const c of this.campAgents.values()) {
       let hx = 0;
@@ -6694,18 +6691,12 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         const d = Math.hypot(wp.x - c.x, wp.z - c.z);
         if (d > 0.01) { hx = (wp.x - c.x) / d; hz = (wp.z - c.z) / d; }
       }
-      bodies.push({ id: c.agentId, x: c.x + c.sepX, z: c.z + c.sepZ, headingX: hx, headingZ: hz });
+      put(c.agentId, c.x + c.sepX, c.z + c.sepZ, hx, hz);
     }
     if (this.advisorAgent) {
-      bodies.push({
-        id: ADVISOR_AGENT_ID,
-        x: this.advisorAgent.x,
-        z: this.advisorAgent.z,
-        headingX: 0,
-        headingZ: 0,
-      });
+      put(ADVISOR_AGENT_ID, this.advisorAgent.x, this.advisorAgent.z, 0, 0);
     }
-    this.visionBodies = bodies;
+    bodies.length = n;
   }
 
   public update(dt: number): void {

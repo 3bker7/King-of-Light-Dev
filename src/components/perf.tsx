@@ -56,6 +56,17 @@ export function useFpsSampler(active: boolean): number | null {
   return fps;
 }
 
+export function useFramePacing(): import('../game/framePacing').FramePacingStats | null {
+  const [pacing, setPacing] =
+    useState<import('../game/framePacing').FramePacingStats | null>(null);
+  useEffect(() => {
+    const onPacing = (e: Event) => setPacing((e as CustomEvent).detail ?? null);
+    window.addEventListener('noor:frame-pacing', onPacing);
+    return () => window.removeEventListener('noor:frame-pacing', onPacing);
+  }, []);
+  return pacing;
+}
+
 export function fpsBandLabel(fps: number | null): string {
   if (fps === null) return 'جارٍ القياس…';
   if (fps >= 50) return 'سلس';
@@ -302,12 +313,14 @@ export function FpsChip({
  * `fps` comes from App's shared sampler when provided; otherwise the
  * chip samples for itself.
  */
-export function PerfOverlayChip({ fps: fpsProp, pacing }: {
+export function PerfOverlayChip({ fps: fpsProp, pacing: pacingProp }: {
   fps?: number | null;
   pacing?: import('../game/framePacing').FramePacingStats | null;
 }) {
   const ownFps = useFpsSampler(fpsProp === undefined);
   const fps = fpsProp !== undefined ? fpsProp : ownFps;
+  const ownPacing = useFramePacing();
+  const pacing = pacingProp !== undefined ? pacingProp : ownPacing;
 
   return (
     <div className="fixed right-2 bottom-[70px] sm:bottom-3 z-30 px-2 py-1 rounded-lg bg-black/55 text-white text-[10px] font-bold flex items-center gap-1.5 pointer-events-none">

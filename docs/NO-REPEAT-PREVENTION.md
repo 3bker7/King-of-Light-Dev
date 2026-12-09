@@ -366,3 +366,20 @@ action small enough that it never slows delivery.
   passes with --expected assets/index-BoM4t2m6.js. A changed live
   bundle after a push = deployment worked; exact-hash equality is
   installer-dependent.
+
+## Heaviness after live publish: hidden UI/GC/shadow cost (2026-12-09)
+- Owner Redmi 13 still heavy on live index-BoM4t2m6.js: publishing
+  is not performance proof. Screenshot carried no frame-time numbers.
+- Hidden costs found: FPS + frame-pacing display state lived in App,
+  rerendering the whole tree twice a second (p95/worst hitches);
+  separation/vision bodies allocated per frame (GC); touch shadow
+  map (509 casters at perf68 workload) redrawn every 2nd frame.
+- Fix, quality/DPR/details untouched: display components subscribe
+  themselves (perf.tsx useFramePacing/useFpsSampler, TopBar own
+  sampler), governor sampler feeds logic only; vision + separation
+  bodies/buckets pooled; touch shadow redraw every 3rd frame (same
+  resolution). Acceptance = lower p95/p99/Worst on device + owner
+  feeling it lighter; NOT claimed closed without Redmi 13 proof.
+- Preventive test: `bun tests/perf-hidden-cost-test.ts` ALL PASS.
+  Rule: never put per-500ms display state in App; pool per-frame
+  body arrays; measure frame time, never FPS alone.

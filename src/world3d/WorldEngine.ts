@@ -3796,7 +3796,7 @@ export class WorldEngine {
     for (const dt of planSimulationSteps(rawDt)) this.stepSimulation(dt);
     const renderStart = performance.now();
     if (this.coarsePointer && this.sunLight.castShadow) {
-      this.renderer.shadowMap.needsUpdate = this.qualityFrameCount % 2 === 0;
+      this.renderer.shadowMap.needsUpdate = this.qualityFrameCount % 3 === 0;
     }
     this.renderer.render(this.scene, this.camera);
     const renderEnd = performance.now();

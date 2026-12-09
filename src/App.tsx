@@ -39,7 +39,6 @@ import { TopBar } from './components/TopBar';
 import { StockOverlay } from './components/StockOverlay';
 import { DevNewsPanel } from './components/DevNewsPanel';
 import { PerfOverlayChip } from './components/perf';
-import { framePacingDisplayEqual } from './game/framePacing';
 import { createFpsSampler } from './game/fpsSampler';
 import { installUpdateGuard, setUpdateGuardBusy } from './game/updateGuard';
 import {
@@ -533,20 +532,12 @@ export default function App() {
   const [qualityTier, setQualityTier] = useState<QualityTier>(
     () => tierForMode(readQualityMode()) ?? initialQualityTier
   );
-  const [qualityFps, setQualityFps] = useState<number | null>(null);
-  const [framePacing, setFramePacing] =
-    useState<import('./game/framePacing').FramePacingStats | null>(null);
-  useEffect(() => {
-    const onPacing = (e: Event) => {
-      const next = (e as CustomEvent).detail ?? null;
-      // Unchanged displayed stats: no whole-App rerender (hidden cost).
-      setFramePacing((prev) =>
-        framePacingDisplayEqual(prev, next) ? prev : next
-      );
-    };
-    window.addEventListener('noor:frame-pacing', onPacing);
-    return () => window.removeEventListener('noor:frame-pacing', onPacing);
-  }, []);
+  // Hidden-cost fix (Redmi 13 heaviness): FPS/frame-pacing display
+  // state must NOT live in App — every 500ms sample rerendered the
+  // whole 4k-line tree (TopBar, Ticker, panels) twice a second,
+  // landing as p95/worst hitches. Display components subscribe
+  // themselves (perf.tsx useFramePacing / useFpsSampler); the
+  // governor sampler below feeds logic only, no React state.
   const qualityGovernorRef = useRef<QualityGovernor | null>(null);
   useEffect(() => {
     const governor = createQualityGovernor({
@@ -559,7 +550,6 @@ export default function App() {
       windowMs: QUALITY_SAMPLE_WINDOW_MS,
       onSample: (sample) => {
         governor.feed(sample.fps, sample.atMs, sample.frameTimeP95Ms);
-        setQualityFps((prev) => (prev === sample.fps ? prev : sample.fps));
       },
     });
     sampler.start();
@@ -3226,7 +3216,6 @@ export default function App() {
         state={state}
         timeSpeed={timeSpeed}
         onTimeSpeedChange={setTimeSpeed}
-        fps={framePacing?.presentedFps ?? qualityFps}
         qualityMode={qualityMode}
         qualityTier={qualityTier}
         onQualityModeChange={handleQualityModeChange}
@@ -3917,7 +3906,6 @@ export default function App() {
           qualityMode={qualityMode}
           onQualityModeChange={handleQualityModeChange}
           qualityTier={qualityTier}
-          qualityFps={framePacing?.presentedFps ?? qualityFps}
         />
       )}
 
@@ -4031,7 +4019,7 @@ export default function App() {
 
       {/* «الأداء» overlay chip — only when the player enabled it in
           Settings. Player-chosen overlay, never a header item. */}
-      {perfOverlay && <PerfOverlayChip fps={qualityFps} pacing={framePacing} />}
+      {perfOverlay && <PerfOverlayChip />}
 
       {/* Stock panel (2026-12-05): the one home of all warehouse
           resources, opened from the header's «المخزون» button. */}
