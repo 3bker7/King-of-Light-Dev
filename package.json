@@ -5,13 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "node scripts/check-lock-sync.mjs && vite build",
+    "build": "node scripts/check-lock-sync.mjs && node scripts/check-import-closure.mjs && vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "check:locks": "node scripts/check-lock-sync.mjs",
     "check:deploy": "node scripts/check-lock-sync.mjs --full",
-    "check:live": "node scripts/check-live-bundle.mjs"
+    "check:live": "node scripts/check-live-bundle.mjs",
+    "check:closure": "node scripts/check-import-closure.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

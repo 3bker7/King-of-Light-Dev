@@ -339,3 +339,22 @@ action small enough that it never slows delivery.
 - Preventive test: `bun tests/live-bundle-gate-test.ts` ALL PASS
   (stale bundle rejected, propagated bundle accepted).
   Game quality/DPR untouched. PRO untouched.
+
+## Cloudflare build failure: missing NoorBrain economy (2026-12-09)
+- Cause: from 249df87 the shadow bridge (src/game/economyRuntime.ts)
+  imported ../ai/noor-brain/economy/Economy, but those files were
+  never pushed to King-of-Light (NoorBrain lives in King-of-Light-Dev;
+  push deltas excluded NoorBrain paths). Local trees copied from Dev
+  built fine; Cloudflare's clean clone failed module resolution, so
+  every deployment failed and assets/index-DfJqOBz_.js stayed live.
+  Reproduced locally by deleting src/ai/noor-brain from a clean copy:
+  vite build fails on economyRuntime's import.
+- Fix: the 14-file transitive economy closure is now in King-of-Light
+  (identical blobs to Dev; Dev already had them, untouched there).
+- Preventive gate: scripts/check-import-closure.mjs runs inside
+  `npm run build` and fails loudly naming any relative import under
+  src/ whose target is missing from the tree. Pre-push rule: build
+  the exact tree being pushed and include every closure file in the
+  push manifest; then `npm run check:live` after the push.
+- Preventive test: `bun tests/cloudflare-build-closure-test.ts`
+  ALL PASS. Game quality/DPR untouched. PRO untouched.
