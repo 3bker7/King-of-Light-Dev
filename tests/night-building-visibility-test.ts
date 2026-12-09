@@ -51,10 +51,13 @@ for (const theme of ['palace', 'house', 'forest', 'signal_tower'] as const) {
     const b = o.geometry.boundingBox;
     assert.ok(Number.isFinite(b.min.y) && Number.isFinite(b.max.y), `${theme} finite bounds`);
     maxY = Math.max(maxY, b.max.y + o.position.y);
-    if (o.name === 'mergedStatic' || o.name === 'mergedVertexColored') {
-      assert.ok(o.geometry.boundingSphere.radius > 0.5, `${theme} merged sphere sane`);
-      assert.ok(o.geometry.boundingSphere.radius < 20, `${theme} merged sphere not culled`);
-    }
+    // Live sim 2026-12-09 21:02: merged/frozen body meshes vanished
+    // on the real GPU while bounds tests passed. Bodies must stay
+    // unmerged, live-matrix, and never frustum-culled.
+    assert.notEqual(o.name, 'mergedStatic', `${theme} body never merged`);
+    assert.notEqual(o.name, 'mergedVertexColored', `${theme} body never vertex-merged`);
+    assert.equal(o.frustumCulled, false, `${theme} body never culled`);
+    assert.equal(o.matrixAutoUpdate, true, `${theme} body matrix live`);
   });
   assert.ok(visibleMeshes >= 3, `${theme} visible body meshes`);
   assert.ok(maxY > 2, `${theme} body height readable (${maxY.toFixed(2)})`);

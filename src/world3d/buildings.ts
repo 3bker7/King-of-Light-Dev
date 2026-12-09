@@ -20,7 +20,6 @@ import {
   createWoodPlanksTexture,
 } from './textures';
 import { hash2D } from './worldMath';
-import { mergeStaticMeshes, mergeVertexColoredDeep, freezeStaticMatrices } from './mergeStatic';
 export {
   type AnchorPoint,
   type AnchorWorldContext,
@@ -5299,41 +5298,18 @@ export function createBuildingVisual(
     root.add(progressArcMesh);
   }
 
-  // Perf68: merge static same-material parts (draw-call bound frame).
-  // Animated/toggled subtrees stay untouched: cloth waves (vertex
-  // writes), shelf tiers (visibility), pasture animals (wander),
-  // god-ray beams (rotate/fade), farm crops (instanced growth).
-  const mergeExclude = new Set<THREE.Object3D>();
-  if (shelfGroup) mergeExclude.add(shelfGroup);
-  for (const w of clothWaves) mergeExclude.add(w.mesh);
-  for (const a of animals) mergeExclude.add(a.mesh);
-  if (lightRayFx) mergeExclude.add(lightRayFx.beamsGroup);
-  if (farmCropsMesh) mergeExclude.add(farmCropsMesh);
-  const beaconMesh = bodyGroup.getObjectByName('signalLight');
-  if (beaconMesh) mergeExclude.add(beaconMesh);
-  mergeStaticMeshes(bodyGroup, { exclude: mergeExclude });
-  // Triple-agreement lag fix: flat-colour parts merge across colours
-  // (vertex colours, exact shading params) — fewer draws, same look.
-  // Night-glow materials mutate later, so they never merge.
-  mergeVertexColoredDeep(bodyGroup, {
-    exclude: mergeExclude,
-    excludeMaterials: new Set<THREE.Material>(nightGlowMaterials),
+  // Owner defect 2026-12-09 20:44/20:50 + live sim 21:02: building
+  // bodies vanished in the real GPU render (foundation decals, cloth,
+  // instanced crops and glow stayed visible) while headless bounds
+  // tests passed. The merged/frozen body meshes are the only layer
+  // that disappeared, so building bodies are NEVER merged or
+  // matrix-frozen again: every part renders as its own mesh with a
+  // live matrix, and frustum culling is off so a stale bounding
+  // sphere can never erase a building. Draw calls rise; a visible
+  // kingdom outranks the merge saving (quality floor law).
+  bodyGroup.traverse((child) => {
+    if ((child as THREE.Mesh).isMesh) child.frustumCulled = false;
   });
-  // Shelf tiers toggle visibility as one unit, so their static
-  // children merge WITHIN each tier (and the unit frame merges
-  // direct-children only, never pulling goods out of a tier).
-  if (shelfGroup) {
-    mergeStaticMeshes(shelfGroup, { directChildrenOnly: true });
-    for (const tier of shelfGroup.children) {
-      if (!tier.name.startsWith('shelfTier')) continue;
-      const wasVisible = tier.visible;
-      tier.visible = true;
-      mergeStaticMeshes(tier);
-      mergeVertexColoredDeep(tier);
-      tier.visible = wasVisible;
-    }
-  }
-  freezeStaticMatrices(root, mergeExclude);
 
   return {
     key,
