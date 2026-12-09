@@ -34,7 +34,11 @@ export function useFpsSampler(active: boolean): number | null {
   // so the chip hallucinated a high FPS over a heavy screen.
   const pacing = useFramePacing();
   if (!active) return null;
-  return pacing ? pacing.presentedFps : null;
+  // No honest number while throttled under a heavy window or
+  // with zero recent samples (idle expiry): show measuring,
+  // never a false 0 or the 250ms heartbeat cap as game FPS.
+  if (!pacing || pacing.renderSuspended || pacing.frames === 0) return null;
+  return pacing.presentedFps;
 }
 
 export function useFramePacing(): import('../game/framePacing').FramePacingStats | null {
@@ -306,7 +310,7 @@ export function PerfOverlayChip({ fps: fpsProp, pacing: pacingProp }: {
   return (
     <div className="fixed right-2 bottom-[70px] sm:bottom-3 z-30 px-2 py-1 rounded-lg bg-black/55 text-white text-[10px] font-bold flex items-center gap-1.5 pointer-events-none">
       <Gauge className="w-3 h-3" />
-      <span>{pacing ? `${pacing.presentedFps} FPS` : fps === null ? '… FPS' : `${fps} FPS`}</span>
+      <span>{pacing && !pacing.renderSuspended && pacing.frames > 0 ? `${pacing.presentedFps} FPS` : fps === null ? '… FPS' : `${fps} FPS`}</span>
       {pacing ? (
         <span className="opacity-90" dir="ltr">
           {`avg ${pacing.avgMs} p50 ${pacing.p50Ms} p95 ${pacing.p95Ms} p99 ${pacing.p99Ms} worst ${pacing.worstMs}ms 1%low ${pacing.onePercentLowFps}fps · >16.7:${pacing.over167} >33.3:${pacing.over333} >50:${pacing.over50} · sim ${pacing.simAvgMs}/${pacing.simP95Ms} render ${pacing.renderAvgMs}/${pacing.renderP95Ms} unattributed ${pacing.unattributedAvgMs} bottleneck ${pacing.bottleneck}/${pacing.bottleneckConfidence} gpu ${pacing.gpuMeasured ? pacing.gpuP95Ms + 'ms' : 'unmeasured'}(${pacing.gpuSamples}) transition ${pacing.qualityTransitionApplyMs}+${pacing.qualityTransitionFirstRenderMs}ms draws ${pacing.drawCalls} long ${pacing.longTaskCount}/${pacing.longTaskWorstMs}ms suspended ${pacing.renderSuspended} softwareGl ${pacing.isSoftwareGl}`}

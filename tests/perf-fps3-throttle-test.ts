@@ -27,12 +27,14 @@ check('probe failure returns false (no context)', engine.includes('if (!gl) retu
 check('probe exception returns false', /catch \{\s*return false;\s*\}/.test(engine));
 check('no artificial 80ms post-draw delay', !engine.includes('setTimeout(cb, 80)'));
 check('no artificial 90ms post-draw delay', !engine.includes('setTimeout(cb, 90)'));
-check('software path reschedules on rAF', engine.includes('this.frameId = requestAnimationFrame(cb);'));
+check('no fence serialization between frames', !engine.includes('fenceSync'));
+check('tick always reschedules on rAF', engine.includes('this.frameId = requestAnimationFrame(this.tick);'));
 check('engine publishes runtime flags', engine.includes('framePacing.setRuntimeState(this.renderSuspended, this.isSoftwareGl)'));
 
 const perf = readFileSync('src/components/perf.tsx', 'utf8');
 check('overlay shows suspended flag', perf.includes('suspended ${pacing.renderSuspended}'));
 check('overlay shows softwareGl flag', perf.includes('softwareGl ${pacing.isSoftwareGl}'));
+check('no false zero fps when idle/throttled', perf.includes('pacing.renderSuspended || pacing.frames === 0'));
 
 const r = new FramePacingRecorder();
 r.record(333, 2, 1, 558);

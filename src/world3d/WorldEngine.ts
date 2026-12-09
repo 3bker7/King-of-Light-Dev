@@ -3968,33 +3968,10 @@ export class WorldEngine {
     }
   }
 
-  private afterSoftwareDraw(cb: () => void): void {
-    // FPS 3 fix: wait only for real GPU completion (fence), then
-    // schedule the next frame on rAF immediately. The old fixed
-    // 80/90ms setTimeout after completion was an artificial delay
-    // stacked on top of rasterization, capping FPS by design.
-    const gl = this.renderer.getContext() as WebGL2RenderingContext;
-    if (gl && typeof gl.fenceSync === 'function') {
-      const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
-      gl.flush();
-      const poll = () => {
-        if (this.disposed) {
-          if (sync) gl.deleteSync(sync);
-          return;
-        }
-        const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
-        if (state === gl.UNSIGNALED) {
-          this.frameId = requestAnimationFrame(poll);
-        } else {
-          if (sync) gl.deleteSync(sync);
-          this.frameId = requestAnimationFrame(cb);
-        }
-      };
-      this.frameId = requestAnimationFrame(poll);
-    } else {
-      this.frameId = requestAnimationFrame(cb);
-    }
-  }
+  // FPS cap fix: never fence-wait between frames. Serializing
+  // sim+submit behind full software rasterization capped FPS at
+  // 1/raster-time (~4). rAF alone paces presentation; the browser
+  // pipelines rasterization behind the next frame's sim/submit.
 
   /** Called by WorldCanvas when a heavy window opens/closes over the
    *  world. Resuming resets the frame clock so the covered interval
@@ -4082,11 +4059,7 @@ export class WorldEngine {
     }
     this.secondaryWork.runSlice();
 
-    if (this.isSoftwareGl) {
-      this.afterSoftwareDraw(this.tick);
-    } else {
-      this.frameId = requestAnimationFrame(this.tick);
-    }
+    this.frameId = requestAnimationFrame(this.tick);
   };
 
   private gpuTimer(): { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number } | null {

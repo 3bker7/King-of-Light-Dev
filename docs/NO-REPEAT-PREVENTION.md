@@ -656,6 +656,11 @@ and forcing that delay. Rules: software classification requires a
 positively identified software renderer name only
 (src/world3d/softwareGl.ts); after fence completion the next
 frame schedules on rAF immediately with no artificial delay;
+SUPERSEDED same day: fence-waiting itself serialized sim+submit
+behind full software rasterization and capped FPS at ~4, so no
+fence wait at all — rAF alone paces presentation. Display never
+shows a false 0 (idle sample expiry) or the 250ms suspended
+heartbeat as game FPS; it shows measuring while throttled/empty;
 frame-pacing stats and the perf overlay always publish
 renderSuspended + isSoftwareGl so a throttled/software rate is
 never mistaken for CPU. Guard: tests/perf-fps3-throttle-test.ts.
