@@ -151,6 +151,7 @@ import { runMonthlyProcessor } from './monthlyProcessor';
 import { createWorldDemandState, sanitizeWorldDemandState } from './worldDemand';
 import { createWageIndexState, sanitizeWageIndexState } from './wageIndex';
 import { createKingdomPathState, recordKingdomPathDecision, sanitizeKingdomPathState } from './pathMemory';
+import { advanceEconomyShadow, sanitizeEconomyShadow } from './economyRuntime';
 import { LEVEL_1_PREREQS } from './objectiveDisplay';
 import {
   createPersonalGoalState,
@@ -1541,6 +1542,7 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     worldDemand: sanitizeWorldDemandState(saved.worldDemand),
     wageIndex: sanitizeWageIndexState(saved.wageIndex),
     kingdomPath: sanitizeKingdomPathState(saved.kingdomPath),
+    economyShadow: sanitizeEconomyShadow(saved.economyShadow),
     personalGoal: sanitizePersonalGoalState(saved.personalGoal) ?? createPersonalGoalState(),
     // The treasury's silver purse: a bounded fraction (0-99);
     // anything else is not a purse.
@@ -2838,6 +2840,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       let nextWorldDemand = state.worldDemand ?? createWorldDemandState();
       let nextWageIndex = state.wageIndex ?? createWageIndexState();
       let nextKingdomPath = state.kingdomPath ?? createKingdomPathState();
+      let nextEconomyShadow = state.economyShadow;
       // Scenario S2: the fund book + mission progress ride the tick
       // only when the flag is on (absent = the pre-S2 tick exactly).
       let nextScenario = state.scenarioEnabled === true ? state.scenario : undefined;
@@ -3532,6 +3535,13 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           nextMinimumWageGold = mp.minimumWageGold;
           nextHealth = mp.health;
           nextLastImportedFoodUnits = mp.importedFoodUnits;
+          // Shadow runtime: annual advance after the month, once at
+          // each multiple of 12; never touches game balances/population.
+          nextEconomyShadow = advanceEconomyShadow(
+            nextEconomyShadow,
+            nextTotalMonths,
+            `${state.nextCitizenId}|${state.citizens.map((c) => c.id).join(',')}`
+          );
 
           for (const item of mp.ledgerItems) {
             nextLedger = appendLedger(
@@ -3930,6 +3940,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         worldDemand: nextWorldDemand,
         wageIndex: nextWageIndex,
         kingdomPath: nextKingdomPath,
+        economyShadow: nextEconomyShadow,
         treasurySilver: nextTreasurySilver,
         lastPayroll: nextLastPayroll,
         dailyShopGold: nextDailyShopGold,

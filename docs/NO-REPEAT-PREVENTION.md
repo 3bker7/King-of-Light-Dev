@@ -317,6 +317,84 @@ action small enough that it never slows delivery.
   (identical on parent pricing.ts; stale pre-silver anchors).
   Desktop passes are not phone proof. No push, no PRO change.
 
+## Incident: fabricated monopoly evidence + silent harness builds (2026-12-09)
+
+- Problems: (1) `monthlyProcessor` computed
+  `monopolyShare: marketSlots > 1 ? crown/marketSlots : 0.3`, so a
+  kingdom with NO market slot — or one private slot — was fed 30%
+  crown-monopoly evidence into kingdom path memory every month,
+  and a single crown slot (a real monopoly) was understated as
+  0.3. (2) The existing offline harness (family/class tests)
+  placed its well with no stone in the warehouse and its house on
+  the palace cube; both builds were silently refused, so those
+  sims measured a sea+farm kingdom while naming a richer one.
+- Fix: one pure source `monopolyShareFromSlots(crown, private)` in
+  `src/game/pathMemory.ts` — 0 slots -> 0 (no evidence), 1 crown
+  -> 1, 1 private -> 0, otherwise the real ratio; forged/negative
+  inputs bounded. `monthlyProcessor` reads only that. Proven
+  before/after: (0,0) 0.3->0, (1,0) 0.3->1, (0,1) 0.3->0,
+  (3,1) 0.75->0.75.
+- ChatGPT review merged where suitable (verified, owner specs
+  kept): crown share alone hid a PRIVATE monopoly (one citizen
+  owning every shop read 0), so evidence now also carries real
+  HHI concentration `marketHHIFromOwners` (crown = one owner,
+  each private owner separate; 0 slots -> 0, single owner -> 1,
+  four equal owners -> 0.25, private 3/4 + crown 1/4 -> 0.625).
+  Monopoly/trust targets read concentration; coercion stays
+  crown-only. Crown share itself is NOT replaced, and no top-10%
+  cap was invented: richest-10% wealth share (ceil(pop/10),
+  gold + silver purse) is now MEASURED in every run because
+  rich-class % alone can read 0 while one citizen holds all
+  citizen wealth. Limitation: HHI weights slots equally — no
+  per-slot crown sales exist to weight by, so none are invented.
+- Preventive action (automated): `tests/economy-certification-test.ts`
+  pins the monopoly + HHI truth tables, the top-10% measurement
+  (equal wealth -> 10%, one holder -> 100%, zero total -> 0),
+  silver start 1..20 with 20 not a
+  cap (bread 20->27 under strong demand), and asserts every
+  harness build actually landed (materials bought first, lawful
+  positions) — a refused build now throws instead of silently
+  certifying the wrong kingdom. Full gate, sequential:
+  `bun tests/economy-certification-test.ts` (6 seeds x 4 ruling
+  patterns x 36 months + reproducibility + resume reruns; measured
+  output in `docs/ECONOMY-CERTIFICATION-MEASURED.txt`). Quick
+  preventive form: `CERT_MONTHS=6 CERT_SEEDS=4242
+  CERT_PATTERNS=inclusive,extractive bun
+  tests/economy-certification-test.ts`. Run the quick form before
+  pushing any path-memory, monthly-processor, tax, wage, price or
+  save/resume change; run the full gate before claiming the
+  economy certified. Gates are owner rules only (rich+investor
+  <= 30%, silver start, exact silver conservation, divergence of
+  ruling patterns, same-seed reproducibility, resume identity) —
+  no fixed balance value or poverty/employment band is encoded.
+  PRO untouched.
+
+## Economy Runtime Bridge v1 Shadow (2026-12-09)
+
+- Spec (ChatGPT, verified before merging): annual shadow run at
+  each 12-month boundary, called after the month in BOTH paths
+  (live TICK monthly heartbeat and offline `simulateOfflineProgress`), saving schema/seed/lastAdvancedMonth,
+  GoldLedger settled before save, 16 tests, and no change to game
+  balances/population in Shadow.
+- Merged as `src/game/economyRuntime.ts` +
+  `economyShadow` on GameState/PersistedSaveData (absent until the
+  first crossing, so younger saves stay byte-identical). The
+  shadow rebuilds deterministically from its seed by replay
+  (no state blob in the save); each year's movements settle into
+  the shadow sink before the record is saved; `save.ts` drops the
+  record if world silver or population moved across the bridge.
+  Replay is bounded (120 years, 10 catch-up years per restore);
+  forged schema/month records are dropped on hydrate.
+- Preventive action (automated): `tests/economy-runtime-test.ts`
+  — exactly 16 checks incl. idempotence, resume identity, forged
+  records, an offline crossing proving gold/population/citizens
+  identical with and without shadow creation, and a live TICK
+  crossing creating shadow year 1. Run it
+  before pushing any save/offline/economy-layer change. Note: the
+  bridge imports the TS economy layer into the game bundle for the
+  first time; bundle size must be re-measured before any push.
+  PRO untouched.
+
 ## Template for the next problem
 
 1. Name the problem and its proven cause.

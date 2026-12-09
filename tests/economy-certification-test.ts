@@ -1,0 +1,281 @@
+// Economy certification (احمد, 2026-12-09): sequential measurement,
+// no parallel runs (CPU contention skewed earlier batteries).
+//
+// Full gate (default): 6 seeds x 4 ruling patterns x 36 months using
+// the existing offline harness (fresh kingdom + sea/farm/well/house,
+// one 30-day offline step per month, serialize/hydrate each month —
+// the family-test/class-test pattern — but with placements that
+// actually land: the old harness silently lost its well (no stone)
+// and house (placed on the palace cube), so this harness buys the
+// materials first, uses lawful positions, and ASSERTS every build
+// landed), plus one full reproducibility
+// rerun and one resume-from-serialized-save rerun of the first cell.
+//   bun tests/economy-certification-test.ts
+// Quick preventive run (monopoly/repro/resume logic only):
+//   CERT_MONTHS=6 CERT_SEEDS=4242 CERT_PATTERNS=inclusive,extractive \
+//     bun tests/economy-certification-test.ts
+//
+// Owner rules gated here — and ONLY these (no fixed balance value,
+// no poverty/employment target band is invented):
+//  - character goods START at 1..20 silver; 20 is not a cap.
+//  - rich (+investor, the class above rich) <= 30% of population.
+//  - world value conserved exactly in silver; treasury never < 0;
+//    kingdom not extinct; citizens.length === population.
+//  - ruling patterns DIVERGE (not all identical outcomes).
+//  - same seed + same schedule => identical final save; resuming
+//    from a JSON-round-tripped mid save => identical final save.
+// Poverty/employment/income are REPORTED with their definitions,
+// never forced toward a fixed ratio.
+import { createFreshGameState, gameReducer, hydrateGameState } from '../src/game/gameState';
+import { serializeGameState, simulateOfflineProgress } from '../src/game/save';
+import { createSeededRng } from '../src/game/rng';
+import { totalWorldSilver } from '../src/game/goldLedger';
+import { marketHHIFromOwners, monopolyShareFromSlots } from '../src/game/pathMemory';
+import { BASE_BUY_PRICES, createEmptyTradeVolumes, TRADED_RESOURCES } from '../src/game/constants';
+import { rolloverBoursePrices } from '../src/game/economy';
+import { ageYears } from '../src/game/citizens';
+import type { GameState, TaxPolicyMode } from '../src/game/types';
+
+let pass = 0; let fail = 0;
+function check(name: string, ok: boolean, detail = '') {
+  if (ok) { pass++; console.log(`ok - ${name}`); }
+  else { fail++; console.log(`FAIL - ${name} ${detail}`); }
+}
+const r2 = (v: number) => Math.round(v * 100) / 100;
+const pct = (v: number) => r2(v * 100);
+
+// --- monopolyShare truth table (regression: old fallback invented 0.3) ---
+check('monopoly 0 slots -> 0 (no market, no evidence)', monopolyShareFromSlots(0, 0) === 0);
+check('monopoly 1 crown slot -> 1', monopolyShareFromSlots(1, 0) === 1);
+check('monopoly 1 private slot -> 0', monopolyShareFromSlots(0, 1) === 0);
+check('monopoly 3 crown / 1 private -> 0.75', monopolyShareFromSlots(3, 1) === 0.75);
+check('monopoly forged inputs bounded', monopolyShareFromSlots(-5, Number.NaN) === 0 && monopolyShareFromSlots(2, -1) === 1);
+
+// --- real concentration (HHI): a private monopoly is a monopoly ---
+// Crown share alone read one citizen owning every shop as 0.
+const hhi = marketHHIFromOwners;
+check('HHI no market -> 0', hhi([]) === 0);
+check('HHI single crown slot -> 1', hhi(['crown']) === 1);
+check('HHI single private slot -> 1 (private monopoly counts)', hhi([7]) === 1);
+check('HHI four equal owners -> 0.25', hhi(['crown', 1, 2, 3]) === 0.25);
+check('HHI crown 2/3 + one private 1/3 -> 0.556', Math.abs(hhi(['crown', 'crown', 7]) - 5 / 9) < 1e-9);
+check('HHI one private 3/4 + crown 1/4 -> 0.625 (not crown-share 0.25)',
+  Math.abs(hhi([7, 7, 7, 'crown']) - 0.625) < 1e-9);
+
+// --- richest-10% measurement (reported, no invented cap) ---
+// Rich-class % alone hides concentration: a kingdom can read 0%
+// rich while one citizen holds all citizen wealth. Top decile =
+// richest ceil(pop/10) citizens' share of total citizen wealth
+// (gold wealth + silver wage purse at 100 silver = 1 gold).
+function topDecileWealthShare(wealths: number[]): { share: number; k: number; total: number } {
+  const sorted = [...wealths].sort((a, b) => b - a);
+  const total = sorted.reduce((a, v) => a + Math.max(0, v), 0);
+  const k = Math.max(1, Math.ceil(sorted.length / 10));
+  if (total <= 0 || sorted.length === 0) return { share: 0, k: sorted.length ? k : 0, total };
+  return { share: sorted.slice(0, k).reduce((a, v) => a + Math.max(0, v), 0) / total, k, total };
+}
+check('top10 equal wealth: 10 citizens x 10 -> 10%',
+  Math.abs(topDecileWealthShare(Array(10).fill(10)).share - 0.1) < 1e-9);
+check('top10 one holder: 1x100 + 9x0 -> 100% (rich-class % would hide it)',
+  topDecileWealthShare([100, ...Array(9).fill(0)]).share === 1);
+check('top10 zero total wealth -> 0, no division by zero',
+  topDecileWealthShare([0, 0, 0]).share === 0);
+check('top10 k = ceil(pop/10): pop 35 -> k 4',
+  topDecileWealthShare(Array(35).fill(1)).k === 4);
+
+// --- silver: 1..20 is the START, not a cap ---
+const characterGoods = TRADED_RESOURCES.filter((r) => !['goldOre', 'gem', 'jewelry'].includes(r));
+check('character goods start 1..20 silver',
+  characterGoods.every((r) => BASE_BUY_PRICES[r] >= 1 && BASE_BUY_PRICES[r] <= 20),
+  characterGoods.map((r) => `${r}=${BASE_BUY_PRICES[r]}`).join(','));
+{
+  const bought = createEmptyTradeVolumes(); bought.bread = 400;
+  const up = rolloverBoursePrices({ ...BASE_BUY_PRICES }, bought, createEmptyTradeVolumes(), 2, () => 0.5, { bread: 0.2 });
+  check('silver 20 is not a cap: strong demand pushes bread above 20', up.prices.bread > 20,
+    `bread ${BASE_BUY_PRICES.bread} -> ${up.prices.bread}`);
+}
+
+const MONTHS = Number(process.env.CERT_MONTHS ?? 36);
+const SEEDS = (process.env.CERT_SEEDS ?? '11,42,101,4242,7777,20261209').split(',').map(Number);
+const ALL_PATTERNS: Record<string, { mode: TaxPolicyMode; percent: number }> = {
+  'no-tax': { mode: 'none', percent: 0 },
+  welfare: { mode: 'grant', percent: 20 },
+  inclusive: { mode: 'take', percent: 15 },
+  extractive: { mode: 'take', percent: 45 },
+};
+const PATTERN_NAMES = (process.env.CERT_PATTERNS ?? Object.keys(ALL_PATTERNS).join(',')).split(',');
+const BASE = 1767225600000; // fixed savedAt base: seed is the only variable
+const STEP_MS = 30 * 3600 * 1000; // one game month (1 game day = 1 real hour)
+
+interface RunResult {
+  seed: number; pattern: string; months: number;
+  popStart: number; popEnd: number; goldEnd: number; treasuryDeltaLast12: number;
+  satisfaction: number; arrears: number; minWageGold: number;
+  richPct: number; investorPct: number; wealthyPct: number; wealthyMaxMonthPct: number;
+  top10WealthPct: number; top10Count: number; citizenWealthTotal: number;
+  marketHHI: number; crownMarketShare: number; marketSlots: number;
+  unemployedPct: number; adultEmploymentPct: number; adultPoorPct: number;
+  incomeLast12PerMonth: number; outgoLast12PerMonth: number; payrollLast12PerMonth: number;
+  silverDelta: number; goldNeverNegative: boolean; citizensMatchPop: boolean;
+  priceMinChar: number; priceMaxChar: number; pathMonopoly: number | null;
+  fingerprint: string; finalSaveJson: string; ms: number;
+}
+
+function buildKingdom(seed: number, pattern: string): GameState {
+  let s = createFreshGameState(BASE, seed, createSeededRng(seed));
+  const at = (st: GameState, col: number, row: number) => st.cubes.find((c) => c.col === col && c.row === row)!;
+  s = gameReducer(s, { type: 'BUY_MATERIALS', items: { wood: 10, stone: 5 } });
+  const builds: Array<[number, number, 'well' | 'sea' | 'farm' | 'house']> = [
+    [9, 9, 'well'], [9, 10, 'sea'], [9, 11, 'farm'], [11, 11, 'house'],
+  ];
+  for (const [col, row, themeId] of builds) {
+    s = gameReducer(s, { type: 'PLACE_THEME', cubeId: at(s, col, row).id, themeId });
+    // A silently refused build would certify a different kingdom
+    // than the one named — fail loudly instead.
+    if (at(s, col, row).themeId !== themeId && at(s, col, row).secondThemeId !== themeId) {
+      throw new Error(`harness build refused: ${themeId} at ${col},${row} (seed ${seed})`);
+    }
+  }
+  const p = ALL_PATTERNS[pattern];
+  if (p.mode !== 'none') s = gameReducer(s, { type: 'SET_TAX_POLICY', mode: p.mode, percent: p.percent });
+  return s;
+}
+
+function runCell(seed: number, pattern: string, resumeAtMonth = -1): RunResult {
+  const t0 = Date.now();
+  let s = buildKingdom(seed, pattern);
+  const popStart = s.population;
+  const silver0 = totalWorldSilver(s);
+  let savedAt = BASE;
+  let persisted = serializeGameState(s, savedAt);
+  let goldNeverNegative = s.gold >= 0;
+  let citizensMatchPop = true;
+  let wealthyMax = 0;
+  let goldAtWindowStart = s.gold;
+  let income = 0; let outgo = 0; let payroll = 0; let windowMonths = 0;
+  const windowStart = Math.max(1, MONTHS - 11);
+  for (let m = 1; m <= MONTHS; m++) {
+    if (m === windowStart) goldAtWindowStart = s.gold;
+    const { restored, awayReport } = simulateOfflineProgress(persisted, savedAt + STEP_MS);
+    s = hydrateGameState(restored);
+    savedAt += STEP_MS;
+    persisted = serializeGameState(s, savedAt);
+    if (m === resumeAtMonth) {
+      // Resume proof: only the JSON-round-tripped save survives.
+      persisted = JSON.parse(JSON.stringify(persisted));
+      s = hydrateGameState(persisted);
+      persisted = serializeGameState(s, savedAt);
+    }
+    if (s.gold < 0) goldNeverNegative = false;
+    if (s.citizens.length !== s.population) citizensMatchPop = false;
+    const wealthy = s.citizens.filter((c) => c.wealthClass === 'rich' || c.wealthClass === 'investor').length;
+    if (s.population > 0) wealthyMax = Math.max(wealthyMax, wealthy / s.population);
+    if (m >= windowStart) {
+      const st = s.lastMonthStats;
+      income += st.foodRevenue + st.leisureRevenue + st.businessTax + (st.exportRevenue ?? 0) + st.taxWithheld;
+      payroll += awayReport?.payrollPaid ?? 0;
+      outgo += (st.upkeepPaid ?? 0) + st.grantsPaid + (st.importCost ?? 0) + (st.livingAllowancePaid ?? 0) + (awayReport?.payrollPaid ?? 0);
+      windowMonths++;
+    }
+  }
+  const finalSaveJson = JSON.stringify(persisted);
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < finalSaveJson.length; i++) { hash ^= finalSaveJson.charCodeAt(i); hash = Math.imul(hash, 0x01000193) >>> 0; }
+  const adults = s.citizens.filter((c) => ageYears(c, s.totalMonths) >= 18);
+  const employedAdults = adults.filter((c) => c.jobCubeId !== null || typeof c.employerId === 'number').length;
+  const poorAdults = adults.filter((c) => c.wealth < s.minimumWageGold).length;
+  const share = (n: number, d: number) => (d > 0 ? n / d : 0);
+  const charPrices = characterGoods.map((r) => s.prices[r]);
+  const top10 = topDecileWealthShare(s.citizens.map((c) => c.wealth + (c.wageSilver ?? 0) / 100));
+  const marketOwners: (string | number)[] = [];
+  for (const cube of s.cubes) {
+    for (const themeId of [cube.themeId, cube.secondThemeId]) {
+      if (themeId && ['shop', 'grand_market', 'market'].includes(themeId)) {
+        marketOwners.push(typeof cube.privateOwnerId === 'number' ? cube.privateOwnerId : 'crown');
+      }
+    }
+  }
+  return {
+    seed, pattern, months: MONTHS, popStart, popEnd: s.population, goldEnd: s.gold,
+    treasuryDeltaLast12: s.gold - goldAtWindowStart,
+    satisfaction: r2(s.satisfaction), arrears: s.arrears, minWageGold: r2(s.minimumWageGold),
+    richPct: pct(share(s.citizens.filter((c) => c.wealthClass === 'rich').length, s.population)),
+    investorPct: pct(share(s.citizens.filter((c) => c.wealthClass === 'investor').length, s.population)),
+    wealthyPct: pct(share(s.citizens.filter((c) => c.wealthClass === 'rich' || c.wealthClass === 'investor').length, s.population)),
+    wealthyMaxMonthPct: pct(wealthyMax),
+    top10WealthPct: pct(top10.share), top10Count: top10.k, citizenWealthTotal: r2(top10.total),
+    marketHHI: r2(marketHHIFromOwners(marketOwners)),
+    crownMarketShare: r2(share(marketOwners.filter((o) => o === 'crown').length, marketOwners.length)),
+    marketSlots: marketOwners.length,
+    unemployedPct: pct(share(s.citizens.filter((c) => c.wealthClass === 'unemployed').length, s.population)),
+    adultEmploymentPct: pct(share(employedAdults, adults.length)),
+    adultPoorPct: pct(share(poorAdults, adults.length)),
+    incomeLast12PerMonth: r2(income / Math.max(1, windowMonths)),
+    outgoLast12PerMonth: r2(outgo / Math.max(1, windowMonths)),
+    payrollLast12PerMonth: r2(payroll / Math.max(1, windowMonths)),
+    silverDelta: totalWorldSilver(s) - silver0,
+    goldNeverNegative, citizensMatchPop,
+    priceMinChar: Math.min(...charPrices), priceMaxChar: Math.max(...charPrices),
+    pathMonopoly: s.kingdomPath ? r2(s.kingdomPath.institutions.monopoly) : null,
+    fingerprint: hash.toString(16).padStart(8, '0'), finalSaveJson, ms: Date.now() - t0,
+  };
+}
+
+console.log(`certification: ${SEEDS.length} seeds x ${PATTERN_NAMES.length} patterns x ${MONTHS} months, sequential`);
+const results: RunResult[] = [];
+for (const seed of SEEDS) {
+  for (const pattern of PATTERN_NAMES) {
+    const r = runCell(seed, pattern);
+    results.push(r);
+    const { finalSaveJson: _omit, ...printable } = r;
+    console.log(`RUN ${JSON.stringify(printable)}`);
+  }
+}
+
+for (const r of results) {
+  const id = `seed ${r.seed}/${r.pattern}`;
+  check(`${id}: not extinct, citizens==pop`, r.popEnd > 0 && r.citizensMatchPop, `pop ${r.popEnd}`);
+  check(`${id}: silver conserved exactly`, r.silverDelta === 0, `delta ${r.silverDelta}`);
+  check(`${id}: treasury never negative`, r.goldNeverNegative);
+  check(`${id}: rich+investor <= 30% (final and every month)`,
+    r.wealthyPct <= 30 && r.wealthyMaxMonthPct <= 30,
+    `final ${r.wealthyPct}% maxMonth ${r.wealthyMaxMonthPct}%`);
+}
+
+// Divergence, not a fixed balance value: same seed, different rulers
+// must not land on identical kingdoms.
+if (PATTERN_NAMES.length > 1) {
+  for (const seed of SEEDS) {
+    const cells = results.filter((r) => r.seed === seed);
+    const distinct = new Set(cells.map((r) => `${r.popEnd}/${r.goldEnd}/${r.satisfaction}`));
+    check(`seed ${seed}: ruling patterns diverge`, distinct.size > 1,
+      cells.map((r) => `${r.pattern}:${r.popEnd}/${r.goldEnd}/${r.satisfaction}`).join(' '));
+  }
+}
+
+// Reproducibility + resume on the first cell, full length.
+{
+  const first = results[0];
+  const rerun = runCell(first.seed, first.pattern);
+  console.log(`RERUN ${first.seed}/${first.pattern} fingerprint ${rerun.fingerprint} ms ${rerun.ms}`);
+  check('same seed + same schedule -> identical final save',
+    rerun.finalSaveJson === first.finalSaveJson && rerun.fingerprint === first.fingerprint,
+    `${first.fingerprint} vs ${rerun.fingerprint}`);
+  const resumed = runCell(first.seed, first.pattern, Math.floor(MONTHS / 2));
+  console.log(`RESUME ${first.seed}/${first.pattern} at month ${Math.floor(MONTHS / 2)} fingerprint ${resumed.fingerprint} ms ${resumed.ms}`);
+  check('resume from serialized mid save -> identical final save',
+    resumed.finalSaveJson === first.finalSaveJson && resumed.fingerprint === first.fingerprint,
+    `${first.fingerprint} vs ${resumed.fingerprint}`);
+}
+
+const range = (f: (r: RunResult) => number) =>
+  `${Math.min(...results.map(f))}..${Math.max(...results.map(f))}`;
+console.log(`SUMMARY cells=${results.length} popEnd=${range((r) => r.popEnd)} goldEnd=${range((r) => r.goldEnd)} ` +
+  `satisfaction=${range((r) => r.satisfaction)} arrears=${range((r) => r.arrears)} minWage=${range((r) => r.minWageGold)} ` +
+  `wealthyPct=${range((r) => r.wealthyPct)} top10WealthPct=${range((r) => r.top10WealthPct)} ` +
+  `marketHHI=${range((r) => r.marketHHI)} unemployedPct=${range((r) => r.unemployedPct)} ` +
+  `adultEmploymentPct=${range((r) => r.adultEmploymentPct)} adultPoorPct=${range((r) => r.adultPoorPct)} ` +
+  `income/mo=${range((r) => r.incomeLast12PerMonth)} outgo/mo=${range((r) => r.outgoLast12PerMonth)} ` +
+  `treasuryDeltaLast12=${range((r) => r.treasuryDeltaLast12)} charPriceMax=${range((r) => r.priceMaxChar)}`);
+console.log(`economy-certification: ${pass}/${pass + fail}`);
+if (fail) process.exit(1);

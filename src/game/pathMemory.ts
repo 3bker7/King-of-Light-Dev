@@ -29,8 +29,17 @@ export interface KingdomPathEvidence {
   privateEmployees: number;
   landApprovals: number;
   landRejections: number;
-  /** 0..1 share of a market controlled by crown/monopoly channels. */
+  /** 0..1 share of market slots controlled by the crown. */
   monopolyShare: number;
+  /**
+   * 0..1 Herfindahl-Hirschman concentration of market slots across
+   * ALL owners (crown = one owner, each private owner separate):
+   * sum of squared owner shares. 1 = a single owner holds every
+   * slot (crown OR private monopoly), 1/n = n equal owners,
+   * 0 = no market. Optional for legacy evidence; absent falls back
+   * to monopolyShare so old callers keep their exact behaviour.
+   */
+  marketHHI?: number;
   /** Resource shares of real production/export capacity, 0..1 each. */
   specialization: Partial<Record<TradedResourceKey, number>>;
   welfareBuildings: number;
@@ -56,6 +65,46 @@ export interface KingdomPathEffects {
   tradeDemandMultiplier: number;
   transitionFriction: number;
   productionMultiplier: (resource: TradedResourceKey) => number;
+}
+
+/**
+ * Crown share of real market slots, from evidence only.
+ * No market at all (0 slots) is NO monopoly evidence -> 0, never a
+ * fabricated fallback. A single slot is decisive: crown -> 1,
+ * private -> 0. (The old `marketSlots > 1 ? share : 0.3` invented
+ * 30% monopoly for kingdoms with no/one market slot.)
+ */
+export function monopolyShareFromSlots(
+  crownMarketSlots: number,
+  privateMarketSlots: number
+): number {
+  const crown = Math.max(0, Math.trunc(Number.isFinite(crownMarketSlots) ? crownMarketSlots : 0));
+  const priv = Math.max(0, Math.trunc(Number.isFinite(privateMarketSlots) ? privateMarketSlots : 0));
+  const total = crown + priv;
+  return total > 0 ? crown / total : 0;
+}
+
+/**
+ * Real market concentration (HHI) from the owner of each market
+ * slot. Crown share alone hides a private monopoly: one citizen
+ * owning every shop read as monopolyShare 0. HHI counts him.
+ * No slots -> 0 (no market, no evidence), never a fallback.
+ */
+export function marketHHIFromOwners(
+  slotOwners: readonly (string | number)[]
+): number {
+  if (!slotOwners.length) return 0;
+  const counts = new Map<string, number>();
+  for (const owner of slotOwners) {
+    const key = String(owner);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  let hhi = 0;
+  for (const count of counts.values()) {
+    const share = count / slotOwners.length;
+    hhi += share * share;
+  }
+  return Math.max(0, Math.min(1, hhi));
 }
 
 const clamp = (v: number, lo = 0, hi = 100) =>
@@ -236,11 +285,18 @@ export function evolveKingdomPathMonth(
     evidence.landRejections * 9 + clamp(evidence.monopolyShare, 0, 1) * 28 +
     (evidence.borderOpen ? 0 : 14)
   );
-  const monopolyTarget = clamp(8 + clamp(evidence.monopolyShare, 0, 1) * 82 + evidence.landRejections * 5);
+  // Concentration counts whoever holds the slots (crown share is
+  // already inside HHI as one owner); coercion above stays crown-
+  // only, because a private monopoly is not state coercion.
+  const concentration = Math.max(
+    clamp(evidence.monopolyShare, 0, 1),
+    clamp(evidence.marketHHI ?? evidence.monopolyShare, 0, 1)
+  );
+  const monopolyTarget = clamp(8 + concentration * 82 + evidence.landRejections * 5);
   const opennessTarget = clamp((evidence.borderOpen ? 42 : 12) + tradeStrength * 0.48);
   const marketTrustTarget = clamp(
     42 + privateStrength * 0.32 + evidence.landApprovals * 7 -
-    taxBurden * 0.55 - clamp(evidence.monopolyShare, 0, 1) * 24 -
+    taxBurden * 0.55 - concentration * 24 -
     Math.min(18, Math.max(0, evidence.arrearsGold) / 25)
   );
   const adminTarget = clamp(

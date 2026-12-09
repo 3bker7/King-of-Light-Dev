@@ -88,6 +88,7 @@ import {
 import { runDailySolvencyPass } from './insolvency';
 import { createSeededRng, hashSeedString } from './rng';
 import { reseedGoldLedgerCounter, transferGold } from './goldLedger';
+import { advanceEconomyShadow, sanitizeEconomyShadow } from './economyRuntime';
 import { runMonthlyProcessor } from './monthlyProcessor';
 import { sanitizeWorldDemandState } from './worldDemand';
 import { sanitizeWageIndexState } from './wageIndex';
@@ -251,6 +252,8 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     worldDemand: state.worldDemand,
     wageIndex: state.wageIndex,
     kingdomPath: state.kingdomPath,
+    // Shadow bridge: serialized only once it exists (flag law).
+    ...(state.economyShadow ? { economyShadow: state.economyShadow } : {}),
     personalGoal: state.personalGoal,
     treasurySilver: state.treasurySilver,
     dailyShopGold: state.dailyShopGold,
@@ -1036,6 +1039,7 @@ export function simulateOfflineProgress(
   let nextWorldDemand = sanitizeWorldDemandState(saved.worldDemand);
   let nextWageIndex = sanitizeWageIndexState(saved.wageIndex);
   let nextKingdomPath = sanitizeKingdomPathState(saved.kingdomPath);
+  let nextEconomyShadow = sanitizeEconomyShadow(saved.economyShadow);
   let nextDecrees: Decree[] = sanitizeDecreesOnHydrate(saved.decrees);
   let nextAdvisorBriefing: AdvisorBriefing | null = saved.advisorBriefing ?? null;
 
@@ -1891,6 +1895,13 @@ export function simulateOfflineProgress(
     offlineCauses.deaths += mp.summary.populationCauses.deaths;
     offlineCauses.emigrated += mp.summary.populationCauses.emigrated;
     nextTotalMonths = mp.totalMonths;
+    // Shadow runtime: annual advance after the month, once at each
+    // multiple of 12; never touches game balances/population.
+    nextEconomyShadow = advanceEconomyShadow(
+      nextEconomyShadow,
+      nextTotalMonths,
+      `${saved.lastSavedAt}|${saved.nextCitizenId ?? 0}|${Array.isArray(saved.citizens) ? saved.citizens.map((c) => c.id ?? 0).join(',') : ''}`
+    );
     nextPopulation = mp.population;
     nextCubes = mp.cubes;
     nextWarehouse = mp.warehouse;
@@ -2158,6 +2169,7 @@ export function simulateOfflineProgress(
     worldDemand: nextWorldDemand,
     wageIndex: nextWageIndex,
     kingdomPath: nextKingdomPath,
+    ...(nextEconomyShadow ? { economyShadow: nextEconomyShadow } : {}),
     personalGoal: sanitizePersonalGoalState(saved.personalGoal) ?? createPersonalGoalState(),
     treasurySilver: nextTreasurySilver,
     lastPayroll: nextLastPayroll,
@@ -2212,6 +2224,7 @@ export function simulateOfflineProgress(
     reservedByResource: sanitizeReservedOnHydrate(saved.reservedByResource),
     lastSavedAt: now,
   };
+  if (!nextEconomyShadow) delete restored.economyShadow;
   // H5: Ensure derived `provinces` is NEVER carried through into persisted save data
   delete (restored as unknown as Record<string, unknown>).provinces;
   // Tier 3: the restore rewrote the save — restamp it so the next load

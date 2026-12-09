@@ -84,7 +84,7 @@ import {
 import { purseAdd, purseValueSilver, SILVER_PER_GOLD } from './silver';
 import { createWorldDemandState, runWorldDemandMonth } from './worldDemand';
 import { createWageIndexState, evolveWageIndex } from './wageIndex';
-import { evolveKingdomPathMonth, pathEffects, sanitizeKingdomPathState } from './pathMemory';
+import { evolveKingdomPathMonth, marketHHIFromOwners, monopolyShareFromSlots, pathEffects, sanitizeKingdomPathState } from './pathMemory';
 import {
   evolveWagePressure,
   genesisWagePressure,
@@ -2365,6 +2365,7 @@ export function runMonthlyProcessor(
     let coerciveBuildings = 0;
     let crownMarketSlots = 0;
     let privateMarketSlots = 0;
+    const marketSlotOwners: (string | number)[] = [];
     const resourceSlots = new Map<string, number>();
     let resourceSlotTotal = 0;
     for (const cube of cubes) {
@@ -2376,8 +2377,13 @@ export function runMonthlyProcessor(
         if (['clinic','school','mosque','garden','theater'].includes(themeId)) welfareBuildings += 1;
         if (['police','prison','guard'].includes(themeId)) coerciveBuildings += 1;
         if (['shop','grand_market','market'].includes(themeId)) {
-          if (typeof cube.privateOwnerId === 'number') privateMarketSlots += 1;
-          else crownMarketSlots += 1;
+          if (typeof cube.privateOwnerId === 'number') {
+            privateMarketSlots += 1;
+            marketSlotOwners.push(cube.privateOwnerId);
+          } else {
+            crownMarketSlots += 1;
+            marketSlotOwners.push('crown');
+          }
         }
         const resource = THEMES[themeId]?.outputResource;
         if (resource) {
@@ -2390,7 +2396,6 @@ export function runMonthlyProcessor(
     if (resourceSlotTotal > 0) {
       for (const [resource, count] of resourceSlots) specialization[resource] = count / resourceSlotTotal;
     }
-    const marketSlots = crownMarketSlots + privateMarketSlots;
     return {
       taxMode: taxPolicy.mode,
       taxPercent: taxPolicy.percent,
@@ -2402,7 +2407,8 @@ export function runMonthlyProcessor(
       privateEmployees: citizens.filter((c) => c.employerId != null).length,
       landApprovals: constructRes.builtCount,
       landRejections: citizens.filter((c) => c.deniedLandMonth === nextTotalMonths - 1).length,
-      monopolyShare: marketSlots > 1 ? crownMarketSlots / marketSlots : 0.3,
+      monopolyShare: monopolyShareFromSlots(crownMarketSlots, privateMarketSlots),
+      marketHHI: marketHHIFromOwners(marketSlotOwners),
       specialization: specialization as never,
       welfareBuildings,
       coerciveBuildings,

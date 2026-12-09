@@ -1659,6 +1659,43 @@ export interface KingdomPathState {
   }>;
 }
 
+/**
+ * Economy Runtime Bridge v1 (Shadow): the yearly economy layer runs
+ * beside the game at each 12-month boundary through the offline
+ * bridge, and ONLY this record is saved. Shadow means shadow: its
+ * snapshot and settled movements never touch game gold, citizen
+ * wealth or population. Rebuilt deterministically from `seed` by
+ * replaying `lastAdvancedMonth / 12` years, so no economy state
+ * blob rides in the save.
+ */
+export interface EconomyShadowSnapshot {
+  year: number;
+  population: number;
+  households: number;
+  classes: { poor: number; ordinary: number; middle: number; rich: number };
+  medianIncomeRatio: number;
+  meanIncomeRatio: number;
+  giniIncome: number;
+  giniWealth: number;
+  prices: { food: number; land: number; wageTown: number; wageFarm: number; basket: number };
+  firms: number;
+  unemployment: number;
+  urbanShare: number;
+  treasury: number;
+}
+
+export interface EconomyShadowState {
+  schema: 1;
+  seed: number;
+  /** Game month the shadow last advanced to; always a multiple of 12. */
+  lastAdvancedMonth: number;
+  snapshot: EconomyShadowSnapshot | null;
+  /** GoldLedger movements settled into the shadow sink before save. */
+  settledMovements: number;
+  /** Sum of settled movement deltas, in shadow units — never game gold. */
+  settledDelta: number;
+}
+
 export interface LastMonthStats {
   foodRevenue: number;
   leisureRevenue: number;
@@ -2443,6 +2480,9 @@ export interface GameState {
   worldDemand?: WorldDemandState;
   wageIndex?: WageIndexState;
   kingdomPath?: KingdomPathState;
+  // Economy Runtime Bridge v1 Shadow (optional; absent until the
+  // first 12-month offline crossing, so younger saves are unchanged).
+  economyShadow?: EconomyShadowState;
   // Board repair V1: the treasury's silver purse (0-99) — the
   // fractional half of the treasury account under silver-exact wage
   // settlement. Treasury value = gold x 100 + treasurySilver,
@@ -2669,6 +2709,7 @@ export interface PersistedSaveData {
   worldDemand?: WorldDemandState;
   wageIndex?: WageIndexState;
   kingdomPath?: KingdomPathState;
+  economyShadow?: EconomyShadowState;
   // Politics substrate flag (optional; written only when true, so
   // pre-substrate saves and OFF saves carry no trace of it).
   politicsEnabled?: boolean;

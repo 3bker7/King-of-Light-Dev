@@ -1,0 +1,151 @@
+ok - monopoly 0 slots -> 0 (no market, no evidence)
+ok - monopoly 1 crown slot -> 1
+ok - monopoly 1 private slot -> 0
+ok - monopoly 3 crown / 1 private -> 0.75
+ok - monopoly forged inputs bounded
+ok - HHI no market -> 0
+ok - HHI single crown slot -> 1
+ok - HHI single private slot -> 1 (private monopoly counts)
+ok - HHI four equal owners -> 0.25
+ok - HHI crown 2/3 + one private 1/3 -> 0.556
+ok - HHI one private 3/4 + crown 1/4 -> 0.625 (not crown-share 0.25)
+ok - top10 equal wealth: 10 citizens x 10 -> 10%
+ok - top10 one holder: 1x100 + 9x0 -> 100% (rich-class % would hide it)
+ok - top10 zero total wealth -> 0, no division by zero
+ok - top10 k = ceil(pop/10): pop 35 -> k 4
+ok - character goods start 1..20 silver
+ok - silver 20 is not a cap: strong demand pushes bread above 20
+certification: 6 seeds x 4 patterns x 36 months, sequential
+RUN {"seed":11,"pattern":"no-tax","months":36,"popStart":7,"popEnd":35,"goldEnd":7216,"treasuryDeltaLast12":2206,"satisfaction":87,"arrears":0,"minWageGold":14.5,"richPct":0,"investorPct":0,"wealthyPct":0,"wealthyMaxMonthPct":0,"top10WealthPct":99.51,"top10Count":4,"citizenWealthTotal":118.48,"marketHHI":0,"crownMarketShare":0,"marketSlots":0,"unemployedPct":71.43,"adultEmploymentPct":19.35,"adultPoorPct":96.77,"incomeLast12PerMonth":411.24,"outgoLast12PerMonth":97.94,"payrollLast12PerMonth":83,"silverDelta":0,"goldNeverNegative":true,"citizensMatchPop":true,"priceMinChar":4,"priceMaxChar":38.5,"pathMonopoly":8.5,"fingerprint":"e92c1948","ms":187592}
+RUN {"seed":11,"pattern":"welfare","months":36,"popStart":7,"popEnd":36,"goldEnd":6959,"treasuryDeltaLast12":2144,"satisfaction":97,"arrears":0,"minWageGold":14.5,"richPct":0,"investorPct":0,"wealthyPct":0,"wealthyMaxMonthPct":0,"top10WealthPct":98.91,"top10Count":4,"citizenWealthTotal":72.85,"marketHHI":0,"crownMarketShare":0,"marketSlots":0,"unemployedPct":83.33,"adultEmploymentPct":17.65,"adultPoorPct":97.06,"incomeLast12PerMonth":418.44,"outgoLast12PerMonth":98.08,"payrollLast12PerMonth":83,"silverDelta":0,"goldNeverNegative":true,"citizensMatchPop":true,"priceMinChar":4,"priceMaxChar":38.5,"pathMonopoly":8.5,"fingerprint":"69da6618","ms":236770}
+RUN {"seed":11,"pattern":"inclusive","months":36,"popStart":7,"popEnd":35,"goldEnd":7376,"treasuryDeltaLast12":2135,"satisfaction":79,"arrears":0,"minWageGold":14.5,"richPct":0,"investorPct":0,"wealthyPct":0,"wealthyMaxMonthPct":0,"top10WealthPct":84.6,"top10Count":4,"citizenWealthTotal":2.11,"marketHHI":0,"crownMarketShare":0,"marketSlots":0,"unemployedPct":82.86,"adultEmploymentPct":17.14,"adultPoorPct":100,"incomeLast12PerMonth":399.96,"outgoLast12PerMonth":100.6,"payrollLast12PerMonth":83,"silverDelta":0,"goldNeverNegative":true,"citizensMatchPop":true,"priceMinChar":4,"priceMaxChar":39.5,"pathMonopoly":8.5,"fingerprint":"fe0dbf4e","ms":172393}
+RUN {"seed":11,"pattern":"extractive","months":36,"popStart":7,"popEnd":36,"goldEnd":7603,"treasuryDeltaLast12":2012,"satisfaction":64,"arrears":0,"minWageGold":14.75,"richPct":0,"investorPct":0,"wealthyPct":0,"wealthyMaxMonthPct":0,"top10WealthPct":78.69,"top10Count":4,"citizenWealthTotal":1.76,"marketHHI":0,"crownMarketShare":0,"marketSlots":0,"unemployedPct":83.33,"adultEmploymentPct":17.65,"adultPoorPct":100,"incomeLast12PerMonth":403.6,"outgoLast12PerMonth":105.44,"payrollLast12PerMonth":84.5,"silverDelta":0,"goldNeverNegative":true,"citizensMatchPop":true,"priceMinChar":4,"priceMaxChar":41.5,"pathMonopoly":8.5,"fingerprint":"6e5c9b80","ms":203600}
+RUN {"seed":42,"pattern":"no-tax","months":36,"popStart":9,"popEnd":35,"goldEnd":7357,"treasuryDeltaLast12":2040,"satisfaction":87,"arrears":0,"minWageGold":14.75,"richPct":0,"investorPct":0,"wealthyPct":0,"wealthyMaxMonthPct":0,"top10WealthPct":83.14,"top10Count":4,"citizenWealthTotal":2.17,"marketHHI":0,"crownMarketShare":0,"marketSlots":0,"unemployedPct":82.86,"adultEmploymentPct":19.35,"adultPoorPct":100,"incomeLast12PerMonth":408.5,"outgoLast12PerMonth":102.55,"payrollLast12PerMonth":84.5,"silverDelta":0,"goldNeverNegative":true,"citizensMatchPop":true,"priceMinChar":4,"priceMaxChar":40.5,"pathMonopoly":8.5,"fingerprint":"81584edb","ms":207201}
+RUN {"seed":42,"pattern":"welfare","months":36,"popStart":9,"popEnd":35,"goldEnd":7085,"treasuryDeltaLast12":1941,"satisfaction":97,"arrears":0,"minWageGold":14.75,"richPct":0,"investorPct":0,"wealthyPct":0,"wealthyMaxMonthPct":0,"top10WealthPct":99.78,"top10Count":4,"citizenWealthTotal":350.35,"marketHHI":0,"crownMarketShare":0,"marketSlots":0,"unemployedPct":82.86,"adultEmploymentPct":19.35,"adultPoorPct":93.55,"incomeLast12PerMonth":416.72,"outgoLast12PerMonth":105.31,"payrollLast12PerMonth":84.5,"silverDelta":0,"goldNeverNegative":true,"citizensMatchPop":true,"priceMinChar":4,"priceMaxChar":41.5,"pathMonopoly":8.5,"fingerprint":"fbef09c3","ms":174851}
+RUN {"seed":42,"pattern":"inclusive","months":36,"popStart":9,"popEnd":35,"goldEnd":7423,"treasuryDeltaLast12":1925,"satisfaction":79,"arrears":0,"minWageGold":14.75,"richPct":0,"investorPct":0,"wealthyPct":0,"wealthyMaxMonthPct":0,"top10WealthPct":98.15,"top10Count":4,"citizenWealthTotal":59.86,"marketHHI":0,"crownMarketShare":0,"marketSlots":0,"unemployedPct":82.86,"adultEmploymentPct":18.18,"adultPoorPct":96.97,"incomeLast12PerMonth":393.72,"outgoLast12PerMonth":106.96,"payrollLast12PerMonth":84.5,"silverDelta":0,"goldNeverNegative":true,"citizensMatchPop":true,"priceMinChar":4,"priceMaxChar":42,"pathMonopoly":8.5,"fingerprint":"b8aa81d4","ms":177421}
+RUN {"seed":42,"pattern":"extractive","months":36,"popStart":9,"popEnd":34,"goldEnd":7638,"treasuryDeltaLast12":1931,"satisfaction":64,"arrears":0,"minWageGold":14.75,"richPct":0,"investorPct":0,"wealthyPct":0,"wealthyMaxMonthPct":0,"top10WealthPct":78.77,"top10Count":4,"citizenWealthTotal":2.12,"marketHHI":0,"crownMarketShare":0,"marketSlots":0,"unemployedPct":82.35,"adultEmploymentPct":17.65,"adultPoorPct":100,"incomeLast12PerMonth":402.24,"outgoLast12PerMonth":108.45,"payrollLast12PerMonth":84.5,"silverDelta":0,"goldNeverNegative":true,"citizensMatchPop":true,"priceMinChar":4,"priceMaxChar":42.5,"pathMonopoly":8.5,"fingerprint":"e9e1bf6f","ms":166364}
+RUN {"seed":101,"pattern":"no-tax","months":36,"popStart":10,"popEnd":36,"goldEnd":7415,"treasuryDeltaLast12":2088,"satisfaction":87,"arrears":0,"minWageGold":14.75,"richPct":0,"investorPct":0,"wealthyPct":0,"wealthyMaxMonthPct":0,"top10WealthPct":86.27,"top10Count":4,"citizenWealthTotal":2.04,"marketHHI":0,"crownMarketShare":0,"marketSlots":0,"unemployedPct":83.33,"adultEmploymentPct":20,"adultPoorPct":100,"incomeLast12PerMonth":411.05,"outgoLast12PerMonth":101.38,"payrollLast12PerMonth":84.5,"silverDelta":0,"goldNeverNegative":true,"citizensMatchPop":true,"priceMinChar":4,"priceMaxChar":40,"pathMonopoly":8.5,"fingerprint":"adb940de","ms":183755}
+RUN {"seed":101,"pattern":"welfare","months":36,"popStart":10,"popEnd":36,"goldEnd":7054,"treasuryDeltaLast12":1965,"satisfaction":97,"arrears":0,"minWageGold":14.75,"richPct":0,"investorPct":0,"wealthyPct":0,"wealthyMaxMonthPct":0,"top10WealthPct":99.98,"top10Count":4,"citizenWealthTotal":342.31,"marketHHI":0,"crownMarketShare":0,"marketSlots":0,"unemployedPct":83.33,"adultEmploymentPct":18.75,"adultPoorPct":93.75,"incomeLast12PerMonth":418.03,"outgoLast12PerMonth":105.71,"payrollLast12PerMonth":84.5,"silverDelta":0,"goldNeverNegative":true,"citizensMatchPop":true,"priceMinChar":4,"priceMaxChar":41.5,"pathMonopoly":8.5,"fingerprint":"92088645","ms":186679}
+RUN {"seed":101,"pattern":"inclusive","months":36,"popStart":10,"popEnd":35,"goldEnd":7469,"treasuryDeltaLast12":1985,"satisfaction":79,"arrears":0,"minWageGold":14.75,"richPct":0,"investorPct":0,"wealthyPct":0,"wealthyMaxMonthPct":0,"top10WealthPct":62.18,"top10Count":4,"citizenWealthTotal":2.34,"marketHHI":0,"crownMarketShare":0,"marketSlots":0,"unemployedPct":82.86,"adultEmploymentPct":20,"adultPoorPct":100,"incomeLast12PerMonth":395.8,"outgoLast12PerMonth":105.34,"payrollLast12PerMonth":84.5,"silverDelta":0,"goldNeverNegative":true,"citizensMatchPop":true,"priceMinChar":4,"priceMaxChar":41.5,"pathMonopoly":8.5,"fingerprint":"535c0351","ms":278829}
+RUN {"seed":101,"pattern":"extractive","months":36,"popStart":10,"popEnd":36,"goldEnd":7660,"treasuryDeltaLast12":1932,"satisfaction":64,"arrears":0,"minWageGold":14.75,"richPct":0,"investorPct":0,"wealthyPct":0,"wealthyMaxMonthPct":0,"top10WealthPct":71.72,"top10Count":4,"citizenWealthTotal":2.44,"marketHHI":0,"crownMarketShare":0,"marketSlots":0,"unemployedPct":83.33,"adultEmploymentPct":17.65,"adultPoorPct":100,"incomeLast12PerMonth":402.76,"outgoLast12PerMonth":108.71,"payrollLast12PerMonth":84.5,"silverDelta":0,"goldNeverNegative":true,"citizensMatchPop":true,"priceMinChar":4,"priceMaxChar":42.5,"pathMonopoly":8.5,"fingerprint":"b4fa8629","ms":174854}
+RUN {"seed":4242,"pattern":"no-tax","months":36,"popStart":8,"popEnd":35,"goldEnd":7410,"treasuryDeltaLast12":1952,"satisfaction":87,"arrears":0,"minWageGold":14.75,"richPct":0,"investorPct":0,"wealthyPct":0,"wealthyMaxMonthPct":0,"top10WealthPct":74.49,"top10Count":4,"citizenWealthTotal":2.96,"marketHHI":0,"crownMarketShare":0,"marketSlots":0,"unemployedPct":82.86,"adultEmploymentPct":18.18,"adultPoorPct":100,"incomeLast12PerMonth":406.42,"outgoLast12PerMonth":105.28,"payrollLast12PerMonth":84.5,"silverDelta":0,"goldNeverNegative":true,"citizensMatchPop":true,"priceMinChar":4,"priceMaxChar":41.5,"pathMonopoly":8.5,"fingerprint":"c3a93801","ms":192199}
+RUN {"seed":4242,"pattern":"welfare","months":36,"popStart":8,"popEnd":36,"goldEnd":7208,"treasuryDeltaLast12":2195,"satisfaction":97,"arrears":0,"minWageGold":14.5,"richPct":0,"investorPct":0,"wealthyPct":0,"wealthyMaxMonthPct":0,"top10WealthPct":91.58,"top10Count":4,"citizenWealthTotal":20.13,"marketHHI":0,"crownMarketShare":0,"marketSlots":0,"unemployedPct":83.33,"adultEmploymentPct":18.75,"adultPoorPct":96.88,"incomeLast12PerMonth":427.9,"outgoLast12PerMonth":97.45,"payrollLast12PerMonth":83,"silverDelta":0,"goldNeverNegative":true,"citizensMatchPop":true,"priceMinChar":4,"priceMaxChar":38.5,"pathMonopoly":8.5,"fingerprint":"434b3fb6","ms":266486}
+RUN {"seed":4242,"pattern":"inclusive","months":36,"popStart":8,"popEnd":35,"goldEnd":7395,"treasuryDeltaLast12":1954,"satisfaction":79,"arrears":0,"minWageGold":14.5,"richPct":0,"investorPct":0,"wealthyPct":0,"wealthyMaxMonthPct":0,"top10WealthPct":74.77,"top10Count":4,"citizenWealthTotal":2.68,"marketHHI":0,"crownMarketShare":0,"marketSlots":0,"unemployedPct":82.86,"adultEmploymentPct":19.35,"adultPoorPct":100,"incomeLast12PerMonth":389.03,"outgoLast12PerMonth":102.56,"payrollLast12PerMonth":83,"silverDelta":0,"goldNeverNegative":true,"citizensMatchPop":true,"priceMinChar":4,"priceMaxChar":40.5,"pathMonopoly":8.5,"fingerprint":"94726108","ms":170831}
+RUN {"seed":4242,"pattern":"extractive","months":36,"popStart":8,"popEnd":35,"goldEnd":7737,"treasuryDeltaLast12":1924,"satisfaction":64,"arrears":0,"minWageGold":14.75,"richPct":0,"investorPct":0,"wealthyPct":0,"wealthyMaxMonthPct":0,"top10WealthPct":76.41,"top10Count":4,"citizenWealthTotal":2.04,"marketHHI":0,"crownMarketShare":0,"marketSlots":0,"unemployedPct":82.86,"adultEmploymentPct":17.14,"adultPoorPct":100,"incomeLast12PerMonth":401.45,"outgoLast12PerMonth":106.52,"payrollLast12PerMonth":84.5,"silverDelta":0,"goldNeverNegative":true,"citizensMatchPop":true,"priceMinChar":4,"priceMaxChar":42,"pathMonopoly":8.5,"fingerprint":"a67a43d1","ms":174015}
+RUN {"seed":7777,"pattern":"no-tax","months":36,"popStart":10,"popEnd":36,"goldEnd":7198,"treasuryDeltaLast12":2013,"satisfaction":87,"arrears":0,"minWageGold":14.75,"richPct":0,"investorPct":0,"wealthyPct":0,"wealthyMaxMonthPct":0,"top10WealthPct":73.77,"top10Count":4,"citizenWealthTotal":2.44,"marketHHI":0,"crownMarketShare":0,"marketSlots":0,"unemployedPct":83.33,"adultEmploymentPct":18.75,"adultPoorPct":100,"incomeLast12PerMonth":404.62,"outgoLast12PerMonth":103.85,"payrollLast12PerMonth":84.5,"silverDelta":0,"goldNeverNegative":true,"citizensMatchPop":true,"priceMinChar":4,"priceMaxChar":41,"pathMonopoly":8.5,"fingerprint":"8a208da5","ms":165584}
+RUN {"seed":7777,"pattern":"welfare","months":36,"popStart":10,"popEnd":35,"goldEnd":7011,"treasuryDeltaLast12":2142,"satisfaction":97,"arrears":0,"minWageGold":14.75,"richPct":0,"investorPct":0,"wealthyPct":0,"wealthyMaxMonthPct":0,"top10WealthPct":98.99,"top10Count":4,"citizenWealthTotal":78.76,"marketHHI":0,"crownMarketShare":0,"marketSlots":0,"unemployedPct":77.14,"adultEmploymentPct":19.35,"adultPoorPct":96.77,"incomeLast12PerMonth":418.94,"outgoLast12PerMonth":97.14,"payrollLast12PerMonth":84.5,"silverDelta":0,"goldNeverNegative":true,"citizensMatchPop":true,"priceMinChar":4,"priceMaxChar":38.5,"pathMonopoly":8.5,"fingerprint":"9f391c1e","ms":172497}
+RUN {"seed":7777,"pattern":"inclusive","months":36,"popStart":10,"popEnd":35,"goldEnd":7348,"treasuryDeltaLast12":2028,"satisfaction":79,"arrears":0,"minWageGold":14.75,"richPct":0,"investorPct":0,"wealthyPct":0,"wealthyMaxMonthPct":0,"top10WealthPct":82.52,"top10Count":4,"citizenWealthTotal":2.06,"marketHHI":0,"crownMarketShare":0,"marketSlots":0,"unemployedPct":82.86,"adultEmploymentPct":20.69,"adultPoorPct":100,"incomeLast12PerMonth":396.72,"outgoLast12PerMonth":105.18,"payrollLast12PerMonth":84.5,"silverDelta":0,"goldNeverNegative":true,"citizensMatchPop":true,"priceMinChar":4,"priceMaxChar":41.5,"pathMonopoly":8.5,"fingerprint":"a06f5aaf","ms":185114}
+RUN {"seed":7777,"pattern":"extractive","months":36,"popStart":10,"popEnd":35,"goldEnd":7516,"treasuryDeltaLast12":1953,"satisfaction":64,"arrears":0,"minWageGold":14.75,"richPct":0,"investorPct":0,"wealthyPct":0,"wealthyMaxMonthPct":0,"top10WealthPct":90.52,"top10Count":4,"citizenWealthTotal":1.74,"marketHHI":0,"crownMarketShare":0,"marketSlots":0,"unemployedPct":82.86,"adultEmploymentPct":18.18,"adultPoorPct":100,"incomeLast12PerMonth":401.74,"outgoLast12PerMonth":108.54,"payrollLast12PerMonth":84.5,"silverDelta":0,"goldNeverNegative":true,"citizensMatchPop":true,"priceMinChar":4,"priceMaxChar":42.5,"pathMonopoly":8.5,"fingerprint":"9f440b64","ms":183944}
+RUN {"seed":20261209,"pattern":"no-tax","months":36,"popStart":10,"popEnd":35,"goldEnd":7271,"treasuryDeltaLast12":1935,"satisfaction":87,"arrears":0,"minWageGold":14.75,"richPct":0,"investorPct":0,"wealthyPct":0,"wealthyMaxMonthPct":0,"top10WealthPct":99.63,"top10Count":4,"citizenWealthTotal":124.59,"marketHHI":0,"crownMarketShare":0,"marketSlots":0,"unemployedPct":82.86,"adultEmploymentPct":18.18,"adultPoorPct":96.97,"incomeLast12PerMonth":403.89,"outgoLast12PerMonth":106.4,"payrollLast12PerMonth":84.5,"silverDelta":0,"goldNeverNegative":true,"citizensMatchPop":true,"priceMinChar":4,"priceMaxChar":42,"pathMonopoly":8.5,"fingerprint":"1dda9188","ms":193482}
+RUN {"seed":20261209,"pattern":"welfare","months":36,"popStart":10,"popEnd":36,"goldEnd":6977,"treasuryDeltaLast12":2052,"satisfaction":97,"arrears":0,"minWageGold":14.75,"richPct":0,"investorPct":0,"wealthyPct":0,"wealthyMaxMonthPct":0,"top10WealthPct":97.99,"top10Count":4,"citizenWealthTotal":159.56,"marketHHI":0,"crownMarketShare":0,"marketSlots":0,"unemployedPct":83.33,"adultEmploymentPct":18.75,"adultPoorPct":96.88,"incomeLast12PerMonth":409.09,"outgoLast12PerMonth":95.02,"payrollLast12PerMonth":84.5,"silverDelta":0,"goldNeverNegative":true,"citizensMatchPop":true,"priceMinChar":4,"priceMaxChar":37,"pathMonopoly":8.5,"fingerprint":"625646e0","ms":176493}
+RUN {"seed":20261209,"pattern":"inclusive","months":36,"popStart":10,"popEnd":36,"goldEnd":7410,"treasuryDeltaLast12":1935,"satisfaction":79,"arrears":0,"minWageGold":14.75,"richPct":0,"investorPct":0,"wealthyPct":0,"wealthyMaxMonthPct":0,"top10WealthPct":76.4,"top10Count":4,"citizenWealthTotal":1.7,"marketHHI":0,"crownMarketShare":0,"marketSlots":0,"unemployedPct":83.33,"adultEmploymentPct":16.67,"adultPoorPct":100,"incomeLast12PerMonth":393.49,"outgoLast12PerMonth":106.72,"payrollLast12PerMonth":84.5,"silverDelta":0,"goldNeverNegative":true,"citizensMatchPop":true,"priceMinChar":4,"priceMaxChar":42,"pathMonopoly":8.5,"fingerprint":"57a4a042","ms":183090}
+RUN {"seed":20261209,"pattern":"extractive","months":36,"popStart":10,"popEnd":35,"goldEnd":7637,"treasuryDeltaLast12":1933,"satisfaction":64,"arrears":0,"minWageGold":14.75,"richPct":0,"investorPct":0,"wealthyPct":0,"wealthyMaxMonthPct":0,"top10WealthPct":91.93,"top10Count":4,"citizenWealthTotal":2.05,"marketHHI":0,"crownMarketShare":0,"marketSlots":0,"unemployedPct":82.86,"adultEmploymentPct":17.14,"adultPoorPct":100,"incomeLast12PerMonth":402.39,"outgoLast12PerMonth":108.52,"payrollLast12PerMonth":84.5,"silverDelta":0,"goldNeverNegative":true,"citizensMatchPop":true,"priceMinChar":4,"priceMaxChar":42.5,"pathMonopoly":8.5,"fingerprint":"79683103","ms":170691}
+ok - seed 11/no-tax: not extinct, citizens==pop
+ok - seed 11/no-tax: silver conserved exactly
+ok - seed 11/no-tax: treasury never negative
+ok - seed 11/no-tax: rich+investor <= 30% (final and every month)
+ok - seed 11/welfare: not extinct, citizens==pop
+ok - seed 11/welfare: silver conserved exactly
+ok - seed 11/welfare: treasury never negative
+ok - seed 11/welfare: rich+investor <= 30% (final and every month)
+ok - seed 11/inclusive: not extinct, citizens==pop
+ok - seed 11/inclusive: silver conserved exactly
+ok - seed 11/inclusive: treasury never negative
+ok - seed 11/inclusive: rich+investor <= 30% (final and every month)
+ok - seed 11/extractive: not extinct, citizens==pop
+ok - seed 11/extractive: silver conserved exactly
+ok - seed 11/extractive: treasury never negative
+ok - seed 11/extractive: rich+investor <= 30% (final and every month)
+ok - seed 42/no-tax: not extinct, citizens==pop
+ok - seed 42/no-tax: silver conserved exactly
+ok - seed 42/no-tax: treasury never negative
+ok - seed 42/no-tax: rich+investor <= 30% (final and every month)
+ok - seed 42/welfare: not extinct, citizens==pop
+ok - seed 42/welfare: silver conserved exactly
+ok - seed 42/welfare: treasury never negative
+ok - seed 42/welfare: rich+investor <= 30% (final and every month)
+ok - seed 42/inclusive: not extinct, citizens==pop
+ok - seed 42/inclusive: silver conserved exactly
+ok - seed 42/inclusive: treasury never negative
+ok - seed 42/inclusive: rich+investor <= 30% (final and every month)
+ok - seed 42/extractive: not extinct, citizens==pop
+ok - seed 42/extractive: silver conserved exactly
+ok - seed 42/extractive: treasury never negative
+ok - seed 42/extractive: rich+investor <= 30% (final and every month)
+ok - seed 101/no-tax: not extinct, citizens==pop
+ok - seed 101/no-tax: silver conserved exactly
+ok - seed 101/no-tax: treasury never negative
+ok - seed 101/no-tax: rich+investor <= 30% (final and every month)
+ok - seed 101/welfare: not extinct, citizens==pop
+ok - seed 101/welfare: silver conserved exactly
+ok - seed 101/welfare: treasury never negative
+ok - seed 101/welfare: rich+investor <= 30% (final and every month)
+ok - seed 101/inclusive: not extinct, citizens==pop
+ok - seed 101/inclusive: silver conserved exactly
+ok - seed 101/inclusive: treasury never negative
+ok - seed 101/inclusive: rich+investor <= 30% (final and every month)
+ok - seed 101/extractive: not extinct, citizens==pop
+ok - seed 101/extractive: silver conserved exactly
+ok - seed 101/extractive: treasury never negative
+ok - seed 101/extractive: rich+investor <= 30% (final and every month)
+ok - seed 4242/no-tax: not extinct, citizens==pop
+ok - seed 4242/no-tax: silver conserved exactly
+ok - seed 4242/no-tax: treasury never negative
+ok - seed 4242/no-tax: rich+investor <= 30% (final and every month)
+ok - seed 4242/welfare: not extinct, citizens==pop
+ok - seed 4242/welfare: silver conserved exactly
+ok - seed 4242/welfare: treasury never negative
+ok - seed 4242/welfare: rich+investor <= 30% (final and every month)
+ok - seed 4242/inclusive: not extinct, citizens==pop
+ok - seed 4242/inclusive: silver conserved exactly
+ok - seed 4242/inclusive: treasury never negative
+ok - seed 4242/inclusive: rich+investor <= 30% (final and every month)
+ok - seed 4242/extractive: not extinct, citizens==pop
+ok - seed 4242/extractive: silver conserved exactly
+ok - seed 4242/extractive: treasury never negative
+ok - seed 4242/extractive: rich+investor <= 30% (final and every month)
+ok - seed 7777/no-tax: not extinct, citizens==pop
+ok - seed 7777/no-tax: silver conserved exactly
+ok - seed 7777/no-tax: treasury never negative
+ok - seed 7777/no-tax: rich+investor <= 30% (final and every month)
+ok - seed 7777/welfare: not extinct, citizens==pop
+ok - seed 7777/welfare: silver conserved exactly
+ok - seed 7777/welfare: treasury never negative
+ok - seed 7777/welfare: rich+investor <= 30% (final and every month)
+ok - seed 7777/inclusive: not extinct, citizens==pop
+ok - seed 7777/inclusive: silver conserved exactly
+ok - seed 7777/inclusive: treasury never negative
+ok - seed 7777/inclusive: rich+investor <= 30% (final and every month)
+ok - seed 7777/extractive: not extinct, citizens==pop
+ok - seed 7777/extractive: silver conserved exactly
+ok - seed 7777/extractive: treasury never negative
+ok - seed 7777/extractive: rich+investor <= 30% (final and every month)
+ok - seed 20261209/no-tax: not extinct, citizens==pop
+ok - seed 20261209/no-tax: silver conserved exactly
+ok - seed 20261209/no-tax: treasury never negative
+ok - seed 20261209/no-tax: rich+investor <= 30% (final and every month)
+ok - seed 20261209/welfare: not extinct, citizens==pop
+ok - seed 20261209/welfare: silver conserved exactly
+ok - seed 20261209/welfare: treasury never negative
+ok - seed 20261209/welfare: rich+investor <= 30% (final and every month)
+ok - seed 20261209/inclusive: not extinct, citizens==pop
+ok - seed 20261209/inclusive: silver conserved exactly
+ok - seed 20261209/inclusive: treasury never negative
+ok - seed 20261209/inclusive: rich+investor <= 30% (final and every month)
+ok - seed 20261209/extractive: not extinct, citizens==pop
+ok - seed 20261209/extractive: silver conserved exactly
+ok - seed 20261209/extractive: treasury never negative
+ok - seed 20261209/extractive: rich+investor <= 30% (final and every month)
+ok - seed 11: ruling patterns diverge
+ok - seed 42: ruling patterns diverge
+ok - seed 101: ruling patterns diverge
+ok - seed 4242: ruling patterns diverge
+ok - seed 7777: ruling patterns diverge
+ok - seed 20261209: ruling patterns diverge
+RERUN 11/no-tax fingerprint bce44340 ms 179363
+FAIL - same seed + same schedule -> identical final save e92c1948 vs bce44340
+RESUME 11/no-tax at month 18 fingerprint 0c5acc1f ms 178048
+FAIL - resume from serialized mid save -> identical final save e92c1948 vs 0c5acc1f
+SUMMARY cells=24 popEnd=34..36 goldEnd=6959..7737 satisfaction=64..97 arrears=0..0 minWage=14.5..14.75 wealthyPct=0..0 top10WealthPct=62.18..99.98 marketHHI=0..0 unemployedPct=71.43..83.33 adultEmploymentPct=16.67..20.69 adultPoorPct=93.55..100 income/mo=389.03..427.9 outgo/mo=95.02..108.71 treasuryDeltaLast12=1924..2206 charPriceMax=37..42.5
+economy-certification: 119/121
+EXIT:1
