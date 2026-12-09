@@ -323,3 +323,19 @@ action small enough that it never slows delivery.
   Employment 50-100%, arrears 0, silver conserved all cells.
 - Poverty now counts wageSilver; income poverty and valid-seat
   matching are success conditions in the certification test.
+
+## Cloudflare stale bundle (2026-12-09, twice)
+- Cause: fixes pushed to King-of-Light main while Cloudflare Pages
+  kept serving an older bundle (first: stale bun.lock broke the
+  frozen install; later: live stayed on assets/index-DfJqOBz_.js
+  across several pushes). The owner's Redmi 13 tested stale code
+  (heavy game, fake FPS) while reports sounded live.
+- Preventive gate: after EVERY push, before claiming live or asking
+  the owner to retest, run `npm run build && npm run check:live`.
+  It compares the entry bundle in dist/index.html with the bundle
+  the live page actually references (cache-busted, polled up to
+  180s) and exits 1 loudly on mismatch. A push is not live until
+  check:live passes.
+- Preventive test: `bun tests/live-bundle-gate-test.ts` ALL PASS
+  (stale bundle rejected, propagated bundle accepted).
+  Game quality/DPR untouched. PRO untouched.
