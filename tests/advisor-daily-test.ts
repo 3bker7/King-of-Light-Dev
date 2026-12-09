@@ -339,7 +339,7 @@ function crossMidnight(s: GameState): GameState {
   );
 
   // (c) A worker shortage: farm + sea + weaver with only 2 workers.
-  // Priority order seats the farm (2 workers); the sea (non-chain)
+  // Staffing reads real eligible citizens (not population alone): two CV adults seat the farm; the sea (non-chain)
   // and the weaver (chain) stay unstaffed — both idle paths at once.
   const cubesShort = s.cubes.map((c) => ({ ...c }));
   const farmCube = cubesShort.find((c) => c.owner === 'player' && c.themeId === null && !c.isRocky)!;
@@ -349,7 +349,7 @@ function crossMidnight(s: GameState): GameState {
   const weaverCube2 = cubesShort.find((c) => c.owner === 'player' && c.themeId === null && !c.isRocky && c.id !== farmCube.id && c.id !== seaCube.id)!;
   weaverCube2.themeId = 'weaver';
   const bShort = computeDailyBriefing(
-    baseDailyInput(s, 1, { cubes: cubesShort, population: 2 })
+    baseDailyInput(s, 1, { cubes: cubesShort, population: 2, citizens: s.citizens.filter((c) => c.cvFiled).slice(0, 2) })
   );
   check(
     'idle sea (non-chain, no workers) appears by name with a focus action on its cube',

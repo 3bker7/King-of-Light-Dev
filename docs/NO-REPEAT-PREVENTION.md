@@ -130,6 +130,25 @@ action small enough that it never slows delivery.
   refusal renders only where the prop is supplied; the existing
   handler-level block remains the backstop.
 
+## Incident: remaining playtest recalibration + cross-browser save (2026-12-09)
+
+- Problems: old suites encoded pre-18 adulthood, gold-priced food,
+  population-only staffing, and a 62dvh side menu that overlapped the
+  dock in landscape; cloud adoption compared totalMonths only, so
+  same-month building in another browser was ignored and a stale
+  browser could overwrite it.
+- Fix: adulthood fixtures now pin 18; family economics pin silver
+  prices (9 silver crops, 30 units/person/month); advisor fixture
+  supplies real eligible citizens; landscape side menu caps at
+  calc(100dvh-186px) while portrait stays 62dvh; cloud freshness is
+  totalMonths, then in-game progressSeconds, then updatedAt, on both
+  download and upload. PRO untouched.
+- Preventive action (automated): header-menus3, advisor-daily,
+  construction, family, citizen-life, adaptive-performance, and
+  cloud-save-freshness suites pin these rules. Run them before pushing
+  age, staffing, advisor, menu-geometry, or cloud-save changes.
+  Phone FPS/quality/collision closure still requires Redmi 13 proof.
+
 ## Template for the next problem
 
 1. Name the problem and its proven cause.

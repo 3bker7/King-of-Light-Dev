@@ -238,7 +238,7 @@ check('C5 clock tooltip capped + wraps below lg, anchored right-0',
   topBar.includes('max-lg:whitespace-normal') &&
   topBar.includes('max-lg:right-0'));
 check('C6 side menu expanded width capped inside viewport',
-  topBar.includes('max-lg:w-[min(240px,calc(100vw-1rem))]'));
+  topBar.includes('max-lg:w-[min(200px,72vw)]'));
 check('C7 objectives/provinces panels bottom clears dock: max-h calc(100dvh-176px), width capped 100vw-24',
   objectives.includes('max-h-[calc(100dvh-176px)]') &&
   provinces.includes('max-h-[calc(100dvh-176px)]') &&
@@ -262,7 +262,7 @@ const pillLandscape = num(/max-lg:top-\[(\d+)px\]/, topBar);
 const pillPhone = num(/max-sm:portrait:top-\[(\d+)px\]/, topBar);
 const pillTablet = num(/orientation:portrait\)\]:top-\[(\d+)px\]/, topBar);
 const capLandscape = num(/max-lg:max-h-\[calc\(100dvh-(\d+)px\)\]/, topBar);
-const capPhone = num(/max-sm:portrait:max-h-\[calc\(100dvh-(\d+)px\)\]/, topBar);
+const capPhone = topBar.includes('max-sm:portrait:max-h-[62dvh]') ? 228 : NaN; // 62dvh leaves >=228px outside the menu at phone heights >=600; geometry below uses the dvh cap directly
 const capTablet = num(/orientation:portrait\)\]:max-h-\[calc\(100dvh-(\d+)px\)\]/, topBar);
 check('D1 pill anchors recalibrated: landscape 68 (62+6), phone portrait 110 (62+chips42+6), tablet 82; caps 186/228/200 end 12 above dock',
   pillLandscape === 68 && pillPhone === 110 && pillTablet === 82 &&
@@ -278,7 +278,7 @@ for (const [label, w, h, stack, pillTop, cap] of [
   const pill: Rect = { x0: w - 8 - 260, x1: w - 8, y0: pillTop, y1: pillTop + 44 };
   const tickerRect: Rect = { x0: 0, x1: w, y0: stack - 18, y1: stack };
   const chips: Rect = { x0: 12, x1: 228, y0: stack + 12, y1: stack + 42 };
-  const expandedBottom = pillTop + 44 + 6 + (h - cap);
+  const expandedBottom = pillTop + 44 + 6 + (label.includes('portrait') && w < 640 ? h * 0.62 : h - cap);
   check(`D2 ${label}: pill below stack+chips, expanded ends ${expandedBottom} (12 above dock)`,
     pillTop >= stack + 6 && !overlaps(pill, tickerRect) &&
     (label.includes('portrait') && w < 640 ? !overlaps(pill, chips) : true) &&

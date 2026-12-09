@@ -18,19 +18,24 @@ const MAX_CLOUD_SAVE_BYTES = 900_000;
 
 export interface SaveFreshness {
   totalMonths: number;
+  progressSeconds?: number;
   updatedAt: number;
 }
 
 /**
  * Element 2.1 & Harden 2:
  * Last-writer-wins comparator: primary key is the monthly processor's own monotonic `totalMonths`
- * counter (NEVER wall-clock); exact `totalMonths` ties break by `updatedAt`.
+ * counter; same-month progress breaks by in-game clock seconds, then `updatedAt`.
+ * Month-only comparison lost same-month building across browsers.
  * Returns > 0 if `a` is newer than `b`, < 0 if `a` is older, 0 if equal.
  */
 export function compareSaveFreshness(a: SaveFreshness, b: SaveFreshness): number {
   const ma = Number.isFinite(a.totalMonths) ? Math.max(0, Math.trunc(a.totalMonths)) : 0;
   const mb = Number.isFinite(b.totalMonths) ? Math.max(0, Math.trunc(b.totalMonths)) : 0;
   if (ma !== mb) return ma - mb;
+  const pa = Number.isFinite(a.progressSeconds) ? Math.max(0, Math.trunc(a.progressSeconds!)) : 0;
+  const pb = Number.isFinite(b.progressSeconds) ? Math.max(0, Math.trunc(b.progressSeconds!)) : 0;
+  if (pa !== pb) return pa - pb;
   const ta = Number.isFinite(a.updatedAt) ? Math.trunc(a.updatedAt) : 0;
   const tb = Number.isFinite(b.updatedAt) ? Math.trunc(b.updatedAt) : 0;
   return ta - tb;
@@ -42,16 +47,17 @@ export function compareSaveFreshness(a: SaveFreshness, b: SaveFreshness): number
  * than the local processor's totalMonths (never driven by wall-clock).
  */
 export function shouldAdoptCloudSaveOnSignIn(
-  localTotalMonths: number,
-  cloudTotalMonths: number
+  local: number | SaveFreshness,
+  cloud: number | SaveFreshness
 ): boolean {
-  const localM = Number.isFinite(localTotalMonths)
-    ? Math.max(0, Math.trunc(localTotalMonths))
-    : 0;
-  const cloudM = Number.isFinite(cloudTotalMonths)
-    ? Math.max(0, Math.trunc(cloudTotalMonths))
-    : 0;
-  return cloudM > localM;
+  const localFreshness = typeof local === 'number' ? { totalMonths: local, updatedAt: 0 } : local;
+  const cloudFreshness = typeof cloud === 'number' ? { totalMonths: cloud, updatedAt: 0 } : cloud;
+  return compareSaveFreshness(cloudFreshness, localFreshness) > 0;
+}
+
+export function saveProgressSeconds(save: PersistedSaveData | null | undefined): number {
+  const seconds = save?.clock?.totalGameSeconds;
+  return Number.isFinite(seconds) ? Math.max(0, Math.trunc(seconds!)) : 0;
 }
 
 /**
@@ -97,6 +103,7 @@ export function buildCloudSavePayload(
     saveJson: JSON.stringify(serialized),
     updatedAt: Math.trunc(now),
     totalMonths: Math.max(0, Math.trunc(state.totalMonths)),
+    progressSeconds: Math.max(0, Math.trunc(state.clock?.totalGameSeconds ?? 0)),
   };
 }
 
@@ -130,9 +137,10 @@ export async function uploadCloudSave(
       if (existingSnap.exists()) {
         const existing = existingSnap.data() as Partial<CloudKingdomSave>;
         const cmp = compareSaveFreshness(
-          { totalMonths: payload.totalMonths, updatedAt: payload.updatedAt },
+          { totalMonths: payload.totalMonths, progressSeconds: payload.progressSeconds, updatedAt: payload.updatedAt },
           {
             totalMonths: typeof existing.totalMonths === 'number' ? existing.totalMonths : 0,
+            progressSeconds: typeof existing.progressSeconds === 'number' ? existing.progressSeconds : saveProgressSeconds(parseCloudSaveJson(existing.saveJson ?? '')),
             updatedAt: typeof existing.updatedAt === 'number' ? existing.updatedAt : 0,
           }
         );
@@ -157,7 +165,7 @@ export async function uploadCloudSave(
  */
 export async function downloadCloudSaveIfNewer(
   uid: string,
-  localTotalMonths: number
+  local: number | SaveFreshness
 ): Promise<{ save: PersistedSaveData; cloudTotalMonths: number } | null> {
   if (!isOnlineWorldEnabled() || !uid) {
     return null;
@@ -177,12 +185,16 @@ export async function downloadCloudSaveIfNewer(
         ? Math.max(0, Math.trunc(data.totalMonths))
         : 0;
 
-    if (!shouldAdoptCloudSaveOnSignIn(localTotalMonths, cloudMonths)) {
-      return null;
-    }
-
     const parsed = parseCloudSaveJson(data.saveJson ?? '');
     if (!parsed) return null;
+    const cloudFreshness: SaveFreshness = {
+      totalMonths: cloudMonths,
+      progressSeconds: typeof data.progressSeconds === 'number' ? data.progressSeconds : saveProgressSeconds(parsed),
+      updatedAt: typeof data.updatedAt === 'number' ? data.updatedAt : parsed.lastSavedAt ?? 0,
+    };
+    if (!shouldAdoptCloudSaveOnSignIn(local, cloudFreshness)) {
+      return null;
+    }
 
     return { save: parsed, cloudTotalMonths: cloudMonths };
   } catch {

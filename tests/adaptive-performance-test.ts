@@ -84,7 +84,7 @@ check('adaptive tiers do not hide people or buildings',
   check('16 FPS emergency reaches floor within 1s', gov.getTier() === 3, `tier=${gov.getTier()}`);
 }
 const topBar = readFileSync(new URL('../src/components/TopBar.tsx', import.meta.url), 'utf8');
-check('phone menu is compact', topBar.includes('max-lg:w-[min(200px,72vw)]') && topBar.includes('max-lg:max-h-[62dvh]'));
+check('phone menu is compact', topBar.includes('max-lg:w-[min(200px,72vw)]') && topBar.includes('max-sm:portrait:max-h-[62dvh]') && topBar.includes('max-lg:max-h-[calc(100dvh-186px)]'));
 check('citizen shadows shed below high tier', engine.includes('applyCitizenShadowTier'));
 {
   const gov = createQualityGovernor({ mode: 'auto', initialTier: 2 });

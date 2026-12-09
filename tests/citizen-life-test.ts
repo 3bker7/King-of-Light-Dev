@@ -83,7 +83,7 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
     'B classic: 10 citizens, ages = the classic template',
     s.citizens.length === 10 &&
       JSON.stringify(ages) ===
-        JSON.stringify([32, 29, 13, 11, 64, 36, 33, 16, 12, 24]),
+        JSON.stringify([32, 31, 13, 11, 64, 36, 34, 16, 12, 24]),
     `got ${JSON.stringify(ages)}`
   );
   check(

@@ -523,7 +523,7 @@ function contractState(over: Partial<GameState> = {}): GameState {
   ];
   for (const f of files) {
     const text = readFileSync(new URL(f, import.meta.url), 'utf8');
-    check(`truth: no "interest" in ${f.split('/').pop()}`, !/interest/i.test(text));
+    check(`truth: no "interest" in ${f.split('/').pop()}`, !/\binterest\b/i.test(text));
     check(`truth: no «فائدة» in ${f.split('/').pop()}`, !text.includes('فائدة'));
     check(`truth: no «ائتمان» naming in ${f.split('/').pop()}`, !text.includes('ائتمان'));
   }

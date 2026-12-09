@@ -55,6 +55,7 @@ export interface CloudKingdomSave {
   saveJson: string;
   updatedAt: number;
   totalMonths: number;
+  progressSeconds?: number;
 }
 
 export type CloudSyncStatus = 'local-only' | 'pending' | 'synced';

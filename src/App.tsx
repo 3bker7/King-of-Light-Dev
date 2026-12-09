@@ -190,6 +190,7 @@ import {
   uploadCloudSave,
   writeCloudSlotOwnerUid,
 } from './net/cloudSync';
+import { readLastSavedAtMarker } from './game/saveIndicator';
 import { isOnlineWorldEnabled } from './net/firebase';
 import {
   DEFAULT_KINGDOM_NAME_AR,
@@ -950,10 +951,11 @@ export default function App() {
         writeCloudSlotOwnerUid(worldUser.uid);
       } else {
         // Element 2.1: Download cloud save ONLY if cloud.totalMonths > local.totalMonths
-        const cloudDownload = await downloadCloudSaveIfNewer(
-          worldUser.uid,
-          workingState.totalMonths
-        );
+        const cloudDownload = await downloadCloudSaveIfNewer(worldUser.uid, {
+          totalMonths: workingState.totalMonths,
+          progressSeconds: workingState.clock?.totalGameSeconds ?? 0,
+          updatedAt: readLastSavedAtMarker() ?? 0,
+        });
         if (!active) return;
         if (cloudDownload) {
           const hydrated = hydrateGameState(cloudDownload.save);
