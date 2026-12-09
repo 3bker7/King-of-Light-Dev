@@ -87,7 +87,7 @@ class FakeOnlineActionStore implements OnlineActionStore {
     this.paymentCalls++;
     return this.paymentGold;
   }
-  async getMyMarketClaimGold(_uid: string): Promise<number> {
+  async getMyMarketClaimSilver(_uid: string): Promise<number> {
     this.claimCalls++;
     return this.claimGold;
   }
@@ -96,7 +96,7 @@ class FakeOnlineActionStore implements OnlineActionStore {
 const empty = {
   faxes: [] as OfficeFax[],
   embassyAgreements: [] as EmbassyAgreement[],
-  pendingMarketClaimGold: 0,
+  pendingMarketClaimSilver: 0,
   pendingEmbassyPaymentGold: 0,
   myUid: ME,
 };
@@ -139,15 +139,15 @@ const empty = {
 {
   const items = buildActionNotifications({
     ...empty,
-    pendingMarketClaimGold: 500,
+    pendingMarketClaimSilver: 500,
     pendingEmbassyPaymentGold: 120,
   });
   check('claim: two collectable pots raise two notifications', items.length === 2, `got ${items.length}`);
   const market = items.find((i) => i.target === 'market');
   const embassy = items.find((i) => i.target === 'embassies');
-  check('claim: market gold targets the market', market?.kind === 'claim' && market?.amountGold === 500);
+  check('claim: market silver targets the market', market?.kind === 'claim' && market?.amountSilver === 500);
   check('claim: embassy gold targets the embassies', embassy?.kind === 'claim' && embassy?.amountGold === 120);
-  const none = buildActionNotifications({ ...empty, pendingMarketClaimGold: 0, pendingEmbassyPaymentGold: 0 });
+  const none = buildActionNotifications({ ...empty, pendingMarketClaimSilver: 0, pendingEmbassyPaymentGold: 0 });
   check('claim: zero gold raises nothing', none.length === 0);
 }
 
@@ -157,7 +157,7 @@ const empty = {
     ...empty,
     faxes: [fax('f1', 'unread')],
     embassyAgreements: [agreement('a1', ME, OTHER, 'pending')],
-    pendingMarketClaimGold: 500,
+    pendingMarketClaimSilver: 500,
     pendingEmbassyPaymentGold: 120,
   });
   check('order: proposals, then messages, then collections', items.map((i) => i.kind).join(',') === 'embassy,fax,claim,claim', items.map((i) => i.kind).join(','));
@@ -171,7 +171,7 @@ const empty = {
     ...empty,
     faxes: [fax('f1', 'unread')],
     embassyAgreements: [agreement('a1', ME, OTHER, 'pending')],
-    pendingMarketClaimGold: 500,
+    pendingMarketClaimSilver: 500,
   });
   const targets = new Set(items.map((i) => i.target));
   check('targets: only advisor/embassies/market exist', [...targets].every((t) => t === 'advisor' || t === 'embassies' || t === 'market'));
@@ -202,7 +202,7 @@ const empty = {
   const first = await fetchOnlineActionState(store, ME);
   check('quota: one open calls each source exactly once', store.agreementsCalls === 1 && store.paymentCalls === 1 && store.claimCalls === 1);
   check('quota: docsRead = agreements + payment doc + claim doc', first.docsRead === 4, `got ${first.docsRead}`);
-  check('quota: light fetch returns the fresh values', first.embassyPaymentGold === 120 && first.marketClaimGold === 500 && first.agreements.length === 2);
+  check('quota: light fetch returns the fresh values', first.embassyPaymentGold === 120 && first.marketClaimSilver === 500 && first.agreements.length === 2);
   check('quota: no polling while closed', store.agreementsCalls === 1);
   await fetchOnlineActionState(store, ME);
   check('quota: second open is exactly one more round', store.agreementsCalls === 2 && store.paymentCalls === 2 && store.claimCalls === 2);

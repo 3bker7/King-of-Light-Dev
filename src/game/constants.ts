@@ -204,6 +204,9 @@ export const MAX_CITIZEN_WEALTH = 10_000_000; // per citizen
 export const MAX_VISA_CARRIED_WEALTH = 100_000; // per travelling citizen
 export const MAX_VISA_ARRIVALS_PER_ACTION = 30; // net layer fetches <= 25
 export const MAX_CLOUD_CLAIM_PER_COLLECT = 1_000_000; // matches the Firestore marketClaims bound
+/** Shared-market claims settle in SILVER (currencyVersion 2): the same
+ *  ceiling expressed in silver, so migration never shrinks a balance. */
+export const MAX_CLOUD_CLAIM_SILVER_PER_COLLECT = 100_000_000;
 export const MAX_PLAUSIBLE_TOTAL_MONTHS = 12_000; // 1,000 game years — beyond any honest reign
 export const MAX_GRAVE_VISITS = 1_000_000;
 

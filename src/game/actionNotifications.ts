@@ -35,6 +35,7 @@
  * the last-known state, re-hydrated at every sign-in.
  */
 import type { EmbassyAgreement } from '../net/worldTypes';
+import { formatSilverAr } from './silver';
 import type { OfficeFax } from './types';
 
 export type ActionTarget = 'advisor' | 'embassies' | 'market';
@@ -48,8 +49,10 @@ export interface ActionNotificationItem {
   target: ActionTarget;
   titleAr: string;
   bodyAr: string;
-  /** Collectable gold, for claim items only. */
+  /** Collectable gold (embassy claim items only). */
   amountGold?: number;
+  /** Collectable silver (market claim items only; currency v2). */
+  amountSilver?: number;
 }
 
 /** Arabic label of the surface each item opens. */
@@ -91,7 +94,7 @@ function cleanName(raw: string | null | undefined, fallback: string): string {
 export interface BuildActionNotificationsInput {
   faxes: ReadonlyArray<OfficeFax>;
   embassyAgreements: ReadonlyArray<EmbassyAgreement>;
-  pendingMarketClaimGold: number;
+  pendingMarketClaimSilver: number;
   pendingEmbassyPaymentGold: number;
   /** Null for guests: online sources cannot be attributed, so they are excluded. */
   myUid: string | null;
@@ -141,17 +144,17 @@ export function buildActionNotifications(
 
   // 3. Collectable gold.
   if (
-    typeof input.pendingMarketClaimGold === 'number' &&
-    Number.isFinite(input.pendingMarketClaimGold) &&
-    input.pendingMarketClaimGold > 0
+    typeof input.pendingMarketClaimSilver === 'number' &&
+    Number.isFinite(input.pendingMarketClaimSilver) &&
+    input.pendingMarketClaimSilver > 0
   ) {
     items.push({
       id: 'claim:market',
       kind: 'claim',
       target: 'market',
-      titleAr: 'ذهب مستحق في السوق',
-      bodyAr: `لديك ${Math.floor(input.pendingMarketClaimGold)} ذهب بانتظار التحصيل — افتح السوق لتحصيله.`,
-      amountGold: Math.floor(input.pendingMarketClaimGold),
+      titleAr: 'مستحقات فضة في السوق',
+      bodyAr: `لديك ${formatSilverAr(Math.floor(input.pendingMarketClaimSilver))} بانتظار التحصيل — افتح السوق لتحصيلها.`,
+      amountSilver: Math.floor(input.pendingMarketClaimSilver),
     });
   }
   if (

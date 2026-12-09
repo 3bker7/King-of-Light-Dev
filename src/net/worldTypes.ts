@@ -84,7 +84,15 @@ export interface MarketListing {
   sellerNameAr: string;
   resource: TradedResourceKey;
   qty: number;
+  /** Canonical unit price in integer SILVER (currency v2; legacy v1
+   *  gold listings are converted x100 on read — see marketCurrency.ts).
+   *  `unitPrice` is kept as an equal-number mirror for display/sort;
+   *  settlement always uses unitPriceSilver. */
+  unitPriceSilver: number;
   unitPrice: number;
+  /** Stored doc version this listing was read from (1 legacy gold,
+   *  2 silver). New listings are always written as 2. */
+  currencyVersion: 1 | 2;
   createdDay: number;
   expiresDay: number;
   embassyOnly: boolean;
@@ -93,6 +101,11 @@ export interface MarketListing {
 
 export interface MarketClaimDoc {
   uid: string;
+  /** v2 dual-shape: pendingSilver is authoritative; pendingGold is
+   *  the floor(silver/100) mirror for old clients. Legacy v1 docs
+   *  carry only pendingGold (gold) and convert x100 on read. */
+  currencyVersion: 2;
+  pendingSilver: number;
   pendingGold: number;
   updatedAt: number;
 }
@@ -100,6 +113,9 @@ export interface MarketClaimDoc {
 export interface MarketStatsDoc {
   day: number;
   totalVolume: number;
+  /** v2 dual-shape, same law as MarketClaimDoc. */
+  currencyVersion: 2;
+  largestSaleAmountSilver: number;
   largestSaleAmount: number;
   largestSaleSellerNameAr: string;
   updatedAt: number;

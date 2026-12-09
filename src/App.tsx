@@ -162,6 +162,7 @@ import {
   restoreGoldenSave,
   type GoldenSaveMeta,
 } from './game/goldenSave';
+import { purseValueSilver } from './game/silver';
 import { STRINGS } from './game/strings';
 import {
   getEffectiveBuyPrice,
@@ -232,7 +233,7 @@ import {
   collectClaims,
   executeOnlineCitizenFoodImport,
   fetchActiveMarketListings,
-  fetchMyMarketClaim,
+  fetchMyMarketClaimSilver,
   fetchMyMarketListings,
   listResource,
 } from './net/worldMarket';
@@ -682,7 +683,7 @@ export default function App() {
   const [worldKingdoms, setWorldKingdoms] = useState<WorldKingdom[]>([]);
   const [marketListings, setMarketListings] = useState<MarketListing[]>([]);
   const [myMarketListings, setMyMarketListings] = useState<MarketListing[]>([]);
-  const [pendingMarketClaimGold, setPendingMarketClaimGold] = useState(0);
+  const [pendingMarketClaimSilver, setPendingMarketClaimSilver] = useState(0);
   const [embassyAgreements, setEmbassyAgreements] = useState<EmbassyAgreement[]>([]);
   const [pendingEmbassyPaymentGold, setPendingEmbassyPaymentGold] = useState(0);
   const [worldNewsletter, setWorldNewsletter] = useState<WorldNewsletter | null>(null);
@@ -883,7 +884,7 @@ export default function App() {
         setWorldKingdoms([]);
         setMarketListings([]);
         setMyMarketListings([]);
-        setPendingMarketClaimGold(0);
+        setPendingMarketClaimSilver(0);
         setEmbassyAgreements([]);
         setPendingEmbassyPaymentGold(0);
         setWorldNewsletter(null);
@@ -1040,14 +1041,14 @@ export default function App() {
           agreements,
           activeListings,
           mineListings,
-          claimGold,
+          claimSilver,
           embassyPayGold,
         ] = await Promise.all([
           fetchWorldKingdomsNearest(myPosNow, 200),
           fetchMyEmbassyAgreements(worldUser.uid),
           fetchActiveMarketListings(epochDay),
           fetchMyMarketListings(worldUser.uid),
-          fetchMyMarketClaim(worldUser.uid),
+          fetchMyMarketClaimSilver(worldUser.uid),
           fetchMyEmbassyPayment(worldUser.uid),
         ]);
         if (!active) return;
@@ -1056,7 +1057,7 @@ export default function App() {
         setEmbassyAgreements(agreements);
         setMarketListings(activeListings);
         setMyMarketListings(mineListings);
-        setPendingMarketClaimGold(claimGold);
+        setPendingMarketClaimSilver(claimSilver);
         setPendingEmbassyPaymentGold(embassyPayGold);
 
         const reconciledPlots = reconcileEmbassyPlots(
@@ -1100,8 +1101,8 @@ export default function App() {
           );
         }
 
-        if (claimGold > 0) {
-          awayWorldLines.push(`لديك ${claimGold} ذهب مستحقات مبيعات السوق العالمي بانتظار التحصيل`);
+        if (claimSilver > 0) {
+          awayWorldLines.push(`لديك ${claimSilver} فضة مستحقات مبيعات السوق العالمي بانتظار التحصيل`);
         }
         if (embassyPayGold > 0) {
           awayWorldLines.push(`لديك ${embassyPayGold} ذهب عائد استضافة سفارات بانتظار التحصيل`);
@@ -1192,13 +1193,17 @@ export default function App() {
           buyerUid: worldUser.uid,
           myReputation: snapshot.reputation,
           neededUnits: snapshot.lastImportedFoodUnits ?? 0,
-          availableCitizenImportGold: snapshot.lastMonthStats.importSink,
+          availableCitizenImportSilver: snapshot.lastMonthStats.importSink * 100,
           currentWorldDay: epochDay,
         });
-        if (!cancelled && importRes.boughtQty > 0 && importRes.buyerPays > 0) {
+        if (
+          !cancelled &&
+          importRes.boughtQty > 0 &&
+          importRes.buyerPaysSilver > 0
+        ) {
           dispatch({
             type: 'SETTLE_CITIZEN_MARKET_IMPORT',
-            buyerPays: importRes.buyerPays,
+            buyerPaysSilver: importRes.buyerPaysSilver,
             boughtQty: importRes.boughtQty,
           });
         }
@@ -1351,8 +1356,8 @@ export default function App() {
         }
       }
 
-      const [claimGold, embassyPayGold, nl] = await Promise.all([
-        fetchMyMarketClaim(worldUser.uid),
+      const [claimSilver, embassyPayGold, nl] = await Promise.all([
+        fetchMyMarketClaimSilver(worldUser.uid),
         fetchMyEmbassyPayment(worldUser.uid),
         fetchOrCreateDailyWorldNewsletter({
           epochDay,
@@ -1363,7 +1368,7 @@ export default function App() {
         }),
       ]);
       if (!cancelled) {
-        setPendingMarketClaimGold(claimGold);
+        setPendingMarketClaimSilver(claimSilver);
         setPendingEmbassyPaymentGold(embassyPayGold);
         if (nl) setWorldNewsletter(nl);
         setCloudSyncStatus(up.ok ? 'synced' : 'local-only');
@@ -2186,7 +2191,7 @@ export default function App() {
       if (token !== actionFetchToken.current) return;
       setEmbassyAgreements(round.agreements);
       setPendingEmbassyPaymentGold(round.embassyPaymentGold);
-      setPendingMarketClaimGold(round.marketClaimGold);
+      setPendingMarketClaimSilver(round.marketClaimSilver);
     } catch {
       // The panel keeps the last-known list; the next open retries.
       // No error surface: a stale actionable list is better than a
@@ -2772,14 +2777,14 @@ export default function App() {
       buildActionNotifications({
         faxes: state.officeFaxes ?? [],
         embassyAgreements,
-        pendingMarketClaimGold,
+        pendingMarketClaimSilver,
         pendingEmbassyPaymentGold,
         myUid: worldUser?.uid ?? null,
       }),
     [
       state.officeFaxes,
       embassyAgreements,
-      pendingMarketClaimGold,
+      pendingMarketClaimSilver,
       pendingEmbassyPaymentGold,
       worldUser,
     ]
@@ -2796,14 +2801,14 @@ export default function App() {
     setWorldPanelError(null);
     try {
       const epochDay = getWorldEpochDay(Date.now());
-      const [activeL, mineL, claimGold] = await Promise.all([
+      const [activeL, mineL, claimSilver] = await Promise.all([
         fetchActiveMarketListings(epochDay),
         fetchMyMarketListings(worldUser.uid),
-        fetchMyMarketClaim(worldUser.uid),
+        fetchMyMarketClaimSilver(worldUser.uid),
       ]);
       setMarketListings(activeL);
       setMyMarketListings(mineL);
-      setPendingMarketClaimGold(claimGold);
+      setPendingMarketClaimSilver(claimSilver);
     } catch {
       setWorldPanelError('تعذر تحديث بيانات السوق العالمي');
     } finally {
@@ -2869,7 +2874,7 @@ export default function App() {
         sellerReputation: cur.reputation,
         resource,
         qty,
-        unitPrice,
+        unitPriceSilver: unitPrice,
         embassyOnly,
         localWarehouseStock: cur.warehouse[resource] ?? 0,
       });
@@ -2928,16 +2933,18 @@ export default function App() {
         buyerUid: worldUser.uid,
         listingId,
         qty,
-        availableGold: cur.gold,
+        availableSilver: Math.floor(
+          purseValueSilver({ gold: cur.gold, silver: cur.treasurySilver ?? 0 })
+        ),
       });
-      if (!res.ok || !res.resource || !res.boughtQty || res.buyerPays === undefined) {
+      if (!res.ok || !res.resource || !res.boughtQty || res.buyerPaysSilver === undefined) {
         setWorldPanelError(res.errorAr ?? 'تعذر إتمام الشراء');
       } else {
         dispatch({
           type: 'APPLY_MARKET_PURCHASE',
           resource: res.resource,
           qty: res.boughtQty,
-          buyerPays: res.buyerPays,
+          buyerPaysSilver: res.buyerPaysSilver,
           sellerNameAr: res.sellerNameAr ?? 'مملكة',
         });
         await refreshMarketState();
@@ -2955,13 +2962,13 @@ export default function App() {
       const res = await collectClaims(worldUser.uid);
       if (!res.ok) {
         setWorldPanelError(res.errorAr ?? 'تعذر تحصيل المستحقات');
-      } else if (res.collectedGold > 0) {
+      } else if (res.collectedSilver > 0) {
         dispatch({
           type: 'COLLECT_MARKET_CLAIMS',
-          collectedGold: res.collectedGold,
+          collectedSilver: res.collectedSilver,
           claimUpdatedAt: res.claimUpdatedAt,
         });
-        setPendingMarketClaimGold(0);
+        setPendingMarketClaimSilver(0);
       }
     } finally {
       setWorldPanelBusy(false);
@@ -3757,7 +3764,7 @@ export default function App() {
           myUid={worldUser?.uid ?? null}
           listings={marketListings}
           myListings={myMarketListings}
-          pendingClaimGold={pendingMarketClaimGold}
+          pendingClaimSilver={pendingMarketClaimSilver}
           alliedUids={alliedUids}
           kingdomsByUid={kingdomsByUid}
           filterSellerUid={marketFilterSellerUid}

@@ -43,10 +43,14 @@ export function cleanAmount(v: unknown, fallback = 0): number {
   return Math.max(0, Math.min(MAX_GOLD, Math.floor(v)));
 }
 
-/** Signed display/record amount (ledger entries): finite -> trunc -> [-MAX_GOLD, MAX_GOLD]. */
+/** Signed display/record amount (ledger entries, gold-denominated):
+ *  finite -> copper-step precision (0.005 gold = 0.5 silver, so a
+ *  silver settlement's ledger line survives hydrate exactly instead
+ *  of truncating to whole gold) -> [-MAX_GOLD, MAX_GOLD]. */
 export function cleanSignedAmount(v: unknown, fallback = 0): number {
   if (!isFiniteNumber(v)) return fallback;
-  return Math.max(-MAX_GOLD, Math.min(MAX_GOLD, Math.trunc(v)));
+  const copperExact = Math.round(v * 200) / 200;
+  return Math.max(-MAX_GOLD, Math.min(MAX_GOLD, copperExact));
 }
 
 /** Stock quantity: finite -> floor -> [0, MAX_WAREHOUSE_STOCK]; anything else -> 0. */

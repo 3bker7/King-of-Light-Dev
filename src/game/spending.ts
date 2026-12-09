@@ -1852,17 +1852,18 @@ export function runCitizenSpending(
 /**
  * Element M1.4:
  * Pure settlement helper when online citizens purchase imported food from the Global Market.
- * Moves `buyerPays` (capped to the local palace's collected import gold) from the local Palace sink
+ * Moves `buyerPaysSilver` (capped to the local palace's collected import value) from the local Palace sink
  * to the remote Global Market sale (seller claim + World Palace); unmet remainder stays in local Palace.
  * Never called in local mode.
  */
 export function settleOnlineCitizenImport(
   palaceOfPeople: PalaceOfPeople,
-  buyerPays: number
+  buyerPaysSilver: number
 ): PalaceOfPeople {
-  const safePaid = Math.max(0, Math.floor(buyerPays));
-  return {
-    ...palaceOfPeople,
-    gold: Math.max(0, Math.floor(palaceOfPeople.gold) - safePaid),
-  };
+  const safePaidSilver = Math.max(0, Math.floor(buyerPaysSilver));
+  const purse = purseAdd(
+    { gold: palaceOfPeople.gold, silver: palaceOfPeople.silver ?? 0 },
+    -safePaidSilver
+  );
+  return { ...palaceOfPeople, gold: purse.gold, silver: purse.silver };
 }

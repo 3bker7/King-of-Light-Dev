@@ -8,7 +8,7 @@
  *  - fetchMyEmbassyAgreements (2 queries: host + guest; a kingdom holds
  *    at most 4 agreements by the rules matrix, so at most ~8 docs),
  *  - fetchMyEmbassyPayment (1 doc),
- *  - fetchMyMarketClaim (1 doc).
+ *  - fetchMyMarketClaimSilver (1 doc).
  * Upper bound per open: ~10 document reads. Deliberately NOT fetched:
  * fetchWorldKingdomsNearest (up to 200 docs) and the market listings —
  * the notification badge needs counts, not the world directory.
@@ -23,7 +23,7 @@
  */
 import type { EmbassyAgreement } from './worldTypes';
 import { fetchMyEmbassyAgreements, fetchMyEmbassyPayment } from './worldEmbassies';
-import { fetchMyMarketClaim } from './worldMarket';
+import { fetchMyMarketClaimSilver } from './worldMarket';
 
 /**
  * The ONLY store surface this stream touches. No subscribe method exists
@@ -32,7 +32,7 @@ import { fetchMyMarketClaim } from './worldMarket';
 export interface OnlineActionStore {
   listMyEmbassyAgreements(uid: string): Promise<EmbassyAgreement[]>;
   getMyEmbassyPaymentGold(uid: string): Promise<number>;
-  getMyMarketClaimGold(uid: string): Promise<number>;
+  getMyMarketClaimSilver(uid: string): Promise<number>;
 }
 
 /** The real store: the three existing fetchers, nothing else. */
@@ -40,14 +40,14 @@ export function getOnlineActionStore(): OnlineActionStore {
   return {
     listMyEmbassyAgreements: (uid: string) => fetchMyEmbassyAgreements(uid),
     getMyEmbassyPaymentGold: (uid: string) => fetchMyEmbassyPayment(uid),
-    getMyMarketClaimGold: (uid: string) => fetchMyMarketClaim(uid),
+    getMyMarketClaimSilver: (uid: string) => fetchMyMarketClaimSilver(uid),
   };
 }
 
 export interface OnlineActionState {
   agreements: EmbassyAgreement[];
   embassyPaymentGold: number;
-  marketClaimGold: number;
+  marketClaimSilver: number;
   /**
    * Billed reads for this round: 1 doc per returned agreement + 1 payment
    * doc + 1 claim doc. The true billed count can be at most 8 + 2 = 10
@@ -66,20 +66,20 @@ export async function fetchOnlineActionState(
   uid: string
 ): Promise<OnlineActionState> {
   if (!store || !uid) {
-    return { agreements: [], embassyPaymentGold: 0, marketClaimGold: 0, docsRead: 0 };
+    return { agreements: [], embassyPaymentGold: 0, marketClaimSilver: 0, docsRead: 0 };
   }
-  const [agreements, embassyPaymentGold, marketClaimGold] = await Promise.all([
+  const [agreements, embassyPaymentGold, marketClaimSilver] = await Promise.all([
     store.listMyEmbassyAgreements(uid),
     store.getMyEmbassyPaymentGold(uid),
-    store.getMyMarketClaimGold(uid),
+    store.getMyMarketClaimSilver(uid),
   ]);
   return {
     agreements,
     embassyPaymentGold: Number.isFinite(embassyPaymentGold)
       ? Math.max(0, Math.floor(embassyPaymentGold))
       : 0,
-    marketClaimGold: Number.isFinite(marketClaimGold)
-      ? Math.max(0, Math.floor(marketClaimGold))
+    marketClaimSilver: Number.isFinite(marketClaimSilver)
+      ? Math.max(0, Math.floor(marketClaimSilver))
       : 0,
     docsRead: agreements.length + 2,
   };

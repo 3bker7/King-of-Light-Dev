@@ -13,10 +13,10 @@ Copy and paste the rules block below into **Firebase Console → Firestore Datab
 | `cloudKingdoms/{uid}` | Owner `uid` only | Owner `uid` only (`create`, `update`, `delete`) | Self-regarding backup only; `saveJson` string <= 900,000 bytes; `totalMonths >= 0`; `updatedAt` number. |
 | `worldBourse/current` | Any signed-in user | Signed-in user via **two** transaction shapes only | **(A) Volume increment:** `day`, `prices`, `inflationIndex` unchanged; each resource's `dailyBought`/`dailySold` increases monotonically (`next >= prev`), bounded ONLY by the anti-forgery sanity bound of 1,000,000,000 (10^9) per transaction — **no gameplay cap** (OPEN BOURSE, owner ruling 2026-12-06). **(B) Day roll:** `day == prev.day + 1`, all volumes reset to `0`, all 16 prices within Prompt 2 Level 2 bands `[max(1, floor(base*0.6)), ceil(base*1.6)]`. |
 | `worldBourseVolumes/{dayUid}` | Owner `uid` only | Owner `uid` only (`create`, `update`) | Records each kingdom's daily traded volume per resource (`dayUid == day + '_' + uid`). Counts are bounded ONLY by the anti-forgery sanity bound of 1,000,000,000 (10^9) — the old **500 units per resource** daily cap is **abolished for everyone** (OPEN BOURSE, owner ruling 2026-12-06). |
-| `worldPalace/current` | Any signed-in user | Signed-in user (`create`, `update` monotonic add only) | World fees (5% market fees, monthly embassy fees, 20g visa fees) flow IN only: `gold >= prev.gold` and delta `<= 100000`. Clients cannot withdraw or burn World Palace gold. |
-| `marketListings/{listingId}` | Any signed-in user | Seller (`create`/`update`/`delete`) OR Buyer claim (`update` qty decrease only) | `qty` in `1..10000`, `unitPrice` in `[1, basePrice * 10]`. Buyer claim may ONLY reduce `qty` (never change `sellerUid`, `resource`, `unitPrice`, `createdDay`, `expiresDay`, `embassyOnly`). |
-| `marketClaims/{uid}` | Owner `uid` only (or buyer tx read) | Signed-in buyer (`create`/`update` monotonic increase `<= 1000000`) OR Owner `uid` (`update` to `pendingGold == 0` on collect) | Prevents stealing or reducing another seller's pending proceeds; only `uid` may zero `pendingGold` inside `collectClaims`. |
-| `marketStats/{day}` | Any signed-in user | Signed-in user (`create`/`update` monotonic volume add inside buy tx) | `totalVolume >= prev.totalVolume`, `delta <= 10000`, `largestSaleAmount >= prev.largestSaleAmount`. |
+| `worldPalace/current` | Any signed-in user | Signed-in user (`create`, `update` monotonic add only) | §16 dual-shape: v2 `silver` authoritative + `gold` mirror, legacy v1 `gold` converts x100. Fees flow IN only; v2 delta `<= 1100000` silver. Legacy shape refused once v2. |
+| `marketListings/{listingId}` | Any signed-in user | Seller (`create`/`update`/`delete`) OR Buyer (`update` qty decrease + seller-claim credit, same tx) | §16: v2 `unitPriceSilver` whole silver in `[1, basePrice * 10]`, `unitPrice` equal mirror; legacy v1 `unitPrice` gold keeps value x100. Version/resource/dates immutable on edit; buyer diff is `qty` only and claim rise is bounded to the sale split. |
+| `marketClaims/{uid}` | Owner `uid` only (or buyer tx read) | Signed-in buyer (`create`/`update` monotonic) OR Owner `uid` (zero on collect) | §16 dual-shape: v2 `pendingSilver` + `pendingGold` mirror; legacy v1 `pendingGold` gold x100, refused once v2. Buyer delta `<= 22000000` silver. |
+| `marketStats/{day}` | Any signed-in user | Signed-in user (`create`/`update` monotonic volume add inside buy tx) | §16 dual-shape largest sale (`largestSaleAmountSilver` + mirror; legacy gold x100). `totalVolume` monotonic, delta `<= 10000`. |
 | `embassyAgreements/{agreementId}` | Signed-in user | `hostUid` or `guestUid` only (`create`, `update`; no `delete`) | `agreementId == hostUid + '__' + guestUid`, `hostUid != guestUid`, `status in ['pending','active','suspended','dissolved']`, `priceAgreed in [100, 100000]`, `feeArrearsMonths in [0, 3]`, immutable `hostUid`/`guestUid`. |
 | `embassyPayments/{uid}` | Owner `uid` (or guest tx read) | Signed-in guest (`create`/`update` monotonic increase `<= 100000`) OR Owner `uid` (`update` to `pendingGold == 0` on collect) | Only the host `uid` may zero `embassyPayments/{uid}.pendingGold` inside `collectEmbassyPayments`. |
 | `visaApplications/{visaId}` | Sender `fromUid` or Destination `toUid` | Sender `fromUid` (`create` with `status == 'granted'`); Destination `toUid` (`update` `granted -> received` only) | Prevents forging sender identity, tampering with `citizenSnapshot`, or replaying an already-received visa. |
@@ -146,6 +146,99 @@ service cloud.firestore {
         (r == 'jewelry' && p <= 2200) ||
         (r == 'oil'     && p <= 250)
       );
+    }
+
+    // §16 MARKET SILVER (currencyVersion 2, staged 2026-12-09): the
+    // shared market settles in integer SILVER. Legacy v1 docs (no
+    // currencyVersion) are GOLD and keep their value x100; v2 docs
+    // carry the authoritative *Silver field plus a legacy mirror
+    // (listing unitPrice == unitPriceSilver; balances
+    // pendingGold/gold/largestSaleAmount == floor(silver/100)).
+    // Dual-shape acceptance is the migration: old clients keep
+    // working on v1 docs, new clients upgrade a doc to v2 in the
+    // first transaction that touches it, and an old client's
+    // gold-shaped settlement against a v2 listing/claim is DENIED
+    // (buyer update requires the seller claim to rise in silver;
+    // legacy claim shape is refused once the claim is v2) instead
+    // of settling 100x wrong. Publish order: these rules FIRST
+    // (they accept both shapes), then the v2 client.
+    function isValidMarketResourceV2(r) {
+      return r in [
+        'fish', 'crops', 'wheat', 'flour', 'fruit', 'lamb', 'beef',
+        'bread', 'wood', 'water', 'stone', 'iron', 'copper',
+        'goldOre', 'gem', 'tools', 'jewelry', 'oil', 'cotton',
+        'cloth', 'clothes', 'flax', 'hide', 'leather', 'shoes'
+      ];
+    }
+
+    // v2 price law: whole silver, 1..10x the silver base price
+    // (BASE_BUY_PRICES in src/game/constants.ts).
+    function isValidMarketUnitPriceSilver(r, p) {
+      return p is int && p >= 1 && (
+        (r == 'fish'    && p <= 100)  ||
+        (r == 'crops'   && p <= 90)   ||
+        (r == 'wheat'   && p <= 90)   ||
+        (r == 'flour'   && p <= 140)  ||
+        (r == 'fruit'   && p <= 140)  ||
+        (r == 'lamb'    && p <= 160)  ||
+        (r == 'beef'    && p <= 200)  ||
+        (r == 'bread'   && p <= 200)  ||
+        (r == 'wood'    && p <= 80)   ||
+        (r == 'water'   && p <= 40)   ||
+        (r == 'stone'   && p <= 120)  ||
+        (r == 'iron'    && p <= 200)  ||
+        (r == 'copper'  && p <= 200)  ||
+        (r == 'goldOre' && p <= 600)  ||
+        (r == 'gem'     && p <= 1200) ||
+        (r == 'tools'   && p <= 200)  ||
+        (r == 'jewelry' && p <= 2200) ||
+        (r == 'oil'     && p <= 200)  ||
+        (r == 'cotton'  && p <= 140)  ||
+        (r == 'cloth'   && p <= 160)  ||
+        (r == 'clothes' && p <= 200)  ||
+        (r == 'flax'    && p <= 120)  ||
+        (r == 'hide'    && p <= 60)   ||
+        (r == 'leather' && p <= 140)  ||
+        (r == 'shoes'   && p <= 200)
+      );
+    }
+
+    // Mirror law without division: gold == floor(silver / 100).
+    function silverMirrorOk(silver, gold) {
+      return silver is int && gold is int
+        && gold * 100 <= silver && silver < (gold + 1) * 100;
+    }
+
+    function claimSilverValue(data) {
+      return data.get('currencyVersion', 1) == 2
+        ? data.pendingSilver
+        : data.pendingGold * 100;
+    }
+
+    // Seller claim value before/after the buyer's transaction, in
+    // silver either way. A buyer update must RAISE it: qty can no
+    // longer drop without the seller being credited in the same
+    // transaction, and an old client crediting gold-shape against
+    // a v2 listing cannot raise the silver value correctly... it
+    // is refused by the v2 branch below requiring a v2 claim doc.
+    function marketClaimBeforeSilver(sellerUid) {
+      return exists(/databases/$(database)/documents/marketClaims/$(sellerUid))
+        ? claimSilverValue(get(/databases/$(database)/documents/marketClaims/$(sellerUid)).data)
+        : 0;
+    }
+    function marketClaimAfterData(sellerUid) {
+      return getAfter(/databases/$(database)/documents/marketClaims/$(sellerUid)).data;
+    }
+
+    // Buyer credit bound: seller claim rise in the buy transaction
+    // must be the sale split's seller share — at least the allied
+    // 80% floor (5*rise >= 4*total - 4, integer-safe; a 1-silver
+    // sale legitimately credits 0) and never more than the sale
+    // total (no minting through the claim).
+    function buyerClaimCreditOk(sellerUid, totalSilver) {
+      let rise = claimSilverValue(marketClaimAfterData(sellerUid))
+        - marketClaimBeforeSilver(sellerUid);
+      return rise * 5 >= totalSilver * 4 - 4 && rise <= totalSilver;
     }
 
     function allBoursePricesValid(prices) {
@@ -348,119 +441,241 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // 6. World Palace Treasury (fees flow IN only; monotonic non-negative delta)
+    // 6. World Palace Treasury (fees flow IN only; §16 dual-shape:
+    //    v2 silver authoritative + gold mirror, legacy v1 gold x100)
     match /worldPalace/current {
       allow read: if isSignedIn();
-      allow create: if isSignedIn()
-        && request.resource.data.keys().hasOnly(['gold'])
-        && isIntInRange(request.resource.data.gold, 0, 100000);
-      allow update: if isSignedIn()
-        && request.resource.data.keys().hasOnly(['gold'])
-        && request.resource.data.gold is int
-        && request.resource.data.gold >= resource.data.gold
-        && (request.resource.data.gold - resource.data.gold) <= 100000;
+      allow create: if isSignedIn() && (
+        // v2 silver shape (first fee after migration)
+        (request.resource.data.keys().hasOnly(['currencyVersion', 'silver', 'gold'])
+          && request.resource.data.currencyVersion == 2
+          && isIntInRange(request.resource.data.silver, 0, 1100000)
+          && silverMirrorOk(request.resource.data.silver, request.resource.data.gold))
+        ||
+        // legacy v1 gold shape (old client, pre-migration)
+        (request.resource.data.keys().hasOnly(['gold'])
+          && isIntInRange(request.resource.data.gold, 0, 100000))
+      );
+      allow update: if isSignedIn() && (
+        // v2: silver monotonic vs the previous value in silver
+        // (legacy gold converts x100), delta bounded by the largest
+        // possible 5% fee (22,000,000 silver sale -> 1,100,000).
+        (request.resource.data.keys().hasOnly(['currencyVersion', 'silver', 'gold'])
+          && request.resource.data.currencyVersion == 2
+          && request.resource.data.silver is int
+          && silverMirrorOk(request.resource.data.silver, request.resource.data.gold)
+          && request.resource.data.silver >=
+               (resource.data.get('currencyVersion', 1) == 2
+                 ? resource.data.silver
+                 : resource.data.gold * 100)
+          && (request.resource.data.silver -
+               (resource.data.get('currencyVersion', 1) == 2
+                 ? resource.data.silver
+                 : resource.data.gold * 100)) <= 1100000)
+        ||
+        // legacy gold shape ONLY while the doc is still legacy —
+        // once v2, an old client cannot rewrite it in gold.
+        (resource.data.get('currencyVersion', 1) == 1
+          && request.resource.data.keys().hasOnly(['gold'])
+          && request.resource.data.gold is int
+          && request.resource.data.gold >= resource.data.gold
+          && (request.resource.data.gold - resource.data.gold) <= 100000)
+      );
       allow delete: if false;
     }
 
-    // 7. Player-to-Player Market Listings (price 1..10x base; buyer may only reduce qty)
+    // 7. Player-to-Player Market Listings (§16: v2 silver price
+    //    1..10x silver base; legacy v1 gold listings keep value x100;
+    //    buyer may only reduce qty AND must credit the seller claim
+    //    in the same transaction)
     match /marketListings/{listingId} {
       allow read: if isSignedIn();
       allow create: if isSignedIn()
         && request.resource.data.sellerUid == request.auth.uid
-        && isValidResource(request.resource.data.resource)
+        && request.resource.data.keys().hasOnly([
+          'sellerUid', 'sellerNameAr', 'resource', 'qty', 'unitPrice',
+          'unitPriceSilver', 'currencyVersion', 'createdDay',
+          'expiresDay', 'embassyOnly', 'sellerReputation'
+        ])
+        && request.resource.data.sellerNameAr is string
+        && request.resource.data.sellerNameAr.size() <= 40
         && isIntInRange(request.resource.data.qty, 1, 10000)
-        && isValidMarketUnitPrice(request.resource.data.resource, request.resource.data.unitPrice)
         && request.resource.data.embassyOnly is bool
         && request.resource.data.createdDay is int
         && request.resource.data.expiresDay is int
         && request.resource.data.expiresDay >= request.resource.data.createdDay
-        && (request.resource.data.expiresDay - request.resource.data.createdDay) <= 30;
+        && (request.resource.data.expiresDay - request.resource.data.createdDay) <= 30
+        && (
+          // v2 silver listing (new client)
+          (request.resource.data.currencyVersion == 2
+            && isValidMarketResourceV2(request.resource.data.resource)
+            && request.resource.data.unitPrice == request.resource.data.unitPriceSilver
+            && isValidMarketUnitPriceSilver(request.resource.data.resource, request.resource.data.unitPriceSilver))
+          ||
+          // legacy v1 gold listing (old client, pre-migration)
+          (!('currencyVersion' in request.resource.data)
+            && !('unitPriceSilver' in request.resource.data)
+            && isValidResource(request.resource.data.resource)
+            && isValidMarketUnitPrice(request.resource.data.resource, request.resource.data.unitPrice))
+        );
 
       allow update: if isSignedIn() && (
-        // Seller edit
+        // Seller edit: identity/resource/dates immutable, currency
+        // version can NEVER change by editing (no repricing a v1
+        // gold listing into v2 silver at the same number).
         (
           resource.data.sellerUid == request.auth.uid
           && request.resource.data.sellerUid == resource.data.sellerUid
-          && isValidResource(request.resource.data.resource)
-          && isIntInRange(request.resource.data.qty, 0, 10000)
-          && isValidMarketUnitPrice(request.resource.data.resource, request.resource.data.unitPrice)
-        )
-        ||
-        // Buyer claim transaction: may ONLY decrease qty, all listing terms immutable
-        (
-          resource.data.sellerUid != request.auth.uid
-          && request.resource.data.sellerUid == resource.data.sellerUid
-          && request.resource.data.sellerNameAr == resource.data.sellerNameAr
           && request.resource.data.resource == resource.data.resource
-          && request.resource.data.unitPrice == resource.data.unitPrice
           && request.resource.data.createdDay == resource.data.createdDay
           && request.resource.data.expiresDay == resource.data.expiresDay
-          && request.resource.data.embassyOnly == resource.data.embassyOnly
+          && request.resource.data.get('currencyVersion', 1)
+               == resource.data.get('currencyVersion', 1)
+          && isIntInRange(request.resource.data.qty, 0, 10000)
+          && (
+            (resource.data.get('currencyVersion', 1) == 2
+              && request.resource.data.unitPrice == request.resource.data.unitPriceSilver
+              && isValidMarketUnitPriceSilver(request.resource.data.resource, request.resource.data.unitPriceSilver))
+            ||
+            (resource.data.get('currencyVersion', 1) == 1
+              && !('unitPriceSilver' in request.resource.data)
+              && isValidMarketUnitPrice(request.resource.data.resource, request.resource.data.unitPrice))
+          )
+        )
+        ||
+        // Buyer claim transaction: ONLY qty may change on the
+        // listing, qty strictly decreases, and the seller's claim
+        // must RISE in silver in the same transaction. Against a
+        // v2 listing the claim after-state must be v2-shaped, so an
+        // old gold-settling client is denied atomically.
+        (
+          resource.data.sellerUid != request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['qty'])
           && request.resource.data.qty is int
           && request.resource.data.qty >= 0
           && request.resource.data.qty < resource.data.qty
+          && buyerClaimCreditOk(
+               resource.data.sellerUid,
+               (resource.data.qty - request.resource.data.qty)
+                 * (resource.data.get('currencyVersion', 1) == 2
+                     ? resource.data.unitPriceSilver
+                     : resource.data.unitPrice * 100))
+          && (resource.data.get('currencyVersion', 1) == 1
+               || marketClaimAfterData(resource.data.sellerUid).get('currencyVersion', 1) == 2)
         )
       );
 
       allow delete: if isSignedIn() && resource.data.sellerUid == request.auth.uid;
     }
 
-    // 8. Seller Market Claims (buyers may only add; ONLY owner uid may zero on collect)
+    // 8. Seller Market Claims (§16 dual-shape; buyers may only add;
+    //    ONLY owner uid may zero on collect; legacy gold shape is
+    //    refused once the claim is v2, so an old client can neither
+    //    wipe nor gold-settle a migrated balance)
     match /marketClaims/{uid} {
       allow read: if isSignedIn();
       allow create: if isSignedIn()
-        && request.resource.data.keys().hasOnly(['uid', 'pendingGold', 'updatedAt'])
-        && request.resource.data.uid == uid
-        && isIntInRange(request.resource.data.pendingGold, 0, 1000000)
-        && request.resource.data.updatedAt is int;
-      allow update: if isSignedIn()
-        && request.resource.data.keys().hasOnly(['uid', 'pendingGold', 'updatedAt'])
         && request.resource.data.uid == uid
         && request.resource.data.updatedAt is int
         && (
-          // Buyer crediting seller's claim (monotonic increase bounded)
-          (
-            request.resource.data.pendingGold is int
-            && request.resource.data.pendingGold >= resource.data.pendingGold
-            && (request.resource.data.pendingGold - resource.data.pendingGold) <= 1000000
-          )
+          (request.resource.data.keys().hasOnly(['uid', 'currencyVersion', 'pendingSilver', 'pendingGold', 'updatedAt'])
+            && request.resource.data.currencyVersion == 2
+            && isIntInRange(request.resource.data.pendingSilver, 0, 22000000)
+            && silverMirrorOk(request.resource.data.pendingSilver, request.resource.data.pendingGold))
           ||
-          // Owner collecting claims (zeroing own pendingGold only)
-          (
-            isOwner(uid)
-            && request.resource.data.pendingGold == 0
-          )
+          (request.resource.data.keys().hasOnly(['uid', 'pendingGold', 'updatedAt'])
+            && isIntInRange(request.resource.data.pendingGold, 0, 1000000))
+        );
+      allow update: if isSignedIn()
+        && request.resource.data.uid == uid
+        && request.resource.data.updatedAt is int
+        && (
+          // v2 shape: buyer credit (silver monotonic vs previous
+          // value either shape, delta <= largest sale) OR owner
+          // collect (zero both fields).
+          (request.resource.data.keys().hasOnly(['uid', 'currencyVersion', 'pendingSilver', 'pendingGold', 'updatedAt'])
+            && request.resource.data.currencyVersion == 2
+            && request.resource.data.pendingSilver is int
+            && silverMirrorOk(request.resource.data.pendingSilver, request.resource.data.pendingGold)
+            && (
+              (request.resource.data.pendingSilver >= claimSilverValue(resource.data)
+                && (request.resource.data.pendingSilver - claimSilverValue(resource.data)) <= 22000000)
+              ||
+              (isOwner(uid)
+                && request.resource.data.pendingSilver == 0
+                && request.resource.data.pendingGold == 0)
+            ))
+          ||
+          // legacy gold shape ONLY while the claim is still legacy
+          (resource.data.get('currencyVersion', 1) == 1
+            && request.resource.data.keys().hasOnly(['uid', 'pendingGold', 'updatedAt'])
+            && (
+              (request.resource.data.pendingGold is int
+                && request.resource.data.pendingGold >= resource.data.pendingGold
+                && (request.resource.data.pendingGold - resource.data.pendingGold) <= 1000000)
+              ||
+              (isOwner(uid) && request.resource.data.pendingGold == 0)
+            ))
         );
       allow delete: if false;
     }
 
-    // 9. Daily Market Aggregate Stats (monotonic volume increment during buy transactions)
+    // 9. Daily Market Aggregate Stats (§16 dual-shape largest sale)
     match /marketStats/{day} {
       allow read: if isSignedIn();
       allow create: if isSignedIn()
-        && request.resource.data.keys().hasOnly([
-          'day', 'totalVolume', 'largestSaleAmount', 'largestSaleSellerNameAr', 'updatedAt'
-        ])
         && request.resource.data.day is int && request.resource.data.day >= 0
         && day == string(request.resource.data.day)
         && isIntInRange(request.resource.data.totalVolume, 0, 10000)
-        && isIntInRange(request.resource.data.largestSaleAmount, 0, 1000000)
         && request.resource.data.largestSaleSellerNameAr is string
         && request.resource.data.largestSaleSellerNameAr.size() <= 40
-        && request.resource.data.updatedAt is int;
+        && request.resource.data.updatedAt is int
+        && (
+          (request.resource.data.keys().hasOnly([
+              'day', 'totalVolume', 'currencyVersion',
+              'largestSaleAmountSilver', 'largestSaleAmount',
+              'largestSaleSellerNameAr', 'updatedAt'
+            ])
+            && request.resource.data.currencyVersion == 2
+            && isIntInRange(request.resource.data.largestSaleAmountSilver, 0, 22000000)
+            && silverMirrorOk(request.resource.data.largestSaleAmountSilver, request.resource.data.largestSaleAmount))
+          ||
+          (request.resource.data.keys().hasOnly([
+              'day', 'totalVolume', 'largestSaleAmount',
+              'largestSaleSellerNameAr', 'updatedAt'
+            ])
+            && isIntInRange(request.resource.data.largestSaleAmount, 0, 1000000))
+        );
       allow update: if isSignedIn()
-        && request.resource.data.keys().hasOnly([
-          'day', 'totalVolume', 'largestSaleAmount', 'largestSaleSellerNameAr', 'updatedAt'
-        ])
         && request.resource.data.day == resource.data.day
         && request.resource.data.totalVolume is int
         && request.resource.data.totalVolume >= resource.data.totalVolume
         && (request.resource.data.totalVolume - resource.data.totalVolume) <= 10000
-        && request.resource.data.largestSaleAmount is int
-        && request.resource.data.largestSaleAmount >= resource.data.largestSaleAmount
         && request.resource.data.largestSaleSellerNameAr is string
         && request.resource.data.largestSaleSellerNameAr.size() <= 40
-        && request.resource.data.updatedAt is int;
+        && request.resource.data.updatedAt is int
+        && (
+          (request.resource.data.keys().hasOnly([
+              'day', 'totalVolume', 'currencyVersion',
+              'largestSaleAmountSilver', 'largestSaleAmount',
+              'largestSaleSellerNameAr', 'updatedAt'
+            ])
+            && request.resource.data.currencyVersion == 2
+            && request.resource.data.largestSaleAmountSilver is int
+            && silverMirrorOk(request.resource.data.largestSaleAmountSilver, request.resource.data.largestSaleAmount)
+            && request.resource.data.largestSaleAmountSilver >=
+                 (resource.data.get('currencyVersion', 1) == 2
+                   ? resource.data.largestSaleAmountSilver
+                   : resource.data.largestSaleAmount * 100))
+          ||
+          (resource.data.get('currencyVersion', 1) == 1
+            && request.resource.data.keys().hasOnly([
+              'day', 'totalVolume', 'largestSaleAmount',
+              'largestSaleSellerNameAr', 'updatedAt'
+            ])
+            && request.resource.data.largestSaleAmount is int
+            && request.resource.data.largestSaleAmount >= resource.data.largestSaleAmount)
+        );
       allow delete: if false;
     }
 
@@ -793,3 +1008,38 @@ service cloud.firestore {
   refuse; it is an account-state flag, not a save deletion.
 - Spark budget: bounded listeners (player 4, dashboard 6 while open),
   capped windows; kingdoms fetch-on-open/refresh only.
+
+---
+
+## §16. MARKET SILVER amendment — STAGED TEXT, **NOT PUBLISHED** (2026-12-09)
+
+The shared market settled in GOLD while every local price is SILVER
+(`BASE_BUY_PRICES` 1..220 silver), so a silver-scale listing number was
+charged 100x. Currency version 2 settles the shared market in integer
+silver (`src/net/marketCurrency.ts` is the client law):
+
+- **v1 (legacy, no `currencyVersion`)**: amounts are gold; reading
+  converts x100 exactly. Listings, claims, palace, and stats keep
+  their full value — nothing is repriced or rounded away.
+- **v2 (`currencyVersion == 2`)**: `unitPriceSilver` / `pendingSilver`
+  / `silver` / `largestSaleAmountSilver` are authoritative; the legacy
+  field is a dual-written mirror (listing: equal number; balances:
+  `floor(silver/100)`, enforced as `gold*100 <= silver < (gold+1)*100`).
+- **Ambiguity is refused, never guessed**: unknown/future version, a
+  `*Silver` field without v2, mirror mismatch, fractional/negative
+  amounts read as corrupt in the client and fail the rules shapes.
+- **Old client safety**: legacy shape writes are accepted only while
+  the doc is still v1. A buyer qty-decrease must credit the seller
+  claim in the same transaction, bounded to the sale split
+  (`buyerClaimCreditOk`), and against a v2 listing the claim
+  after-state must be v2 — so an old gold-settling client is denied
+  atomically instead of settling 100x wrong or wiping a v2 balance.
+- **Publish order (parent/browser stage — NOT done here)**: publish
+  these rules FIRST (dual-shape accepts both clients), then ship the
+  v2 client. The reverse order fails honestly: the old rules'
+  `hasOnly` key lists reject v2 claim/palace/stats writes, so buys
+  would be permission-denied with nothing deducted. Do not publish
+  from this sandbox; live verification (legacy listing buy, v2 buy,
+  old-shape denial against v2) is owed after publish.
+- Embassy payments, visas, and PRO/promo (§15) are untouched: they
+  remain gold-denominated by their own contracts.

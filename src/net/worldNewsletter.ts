@@ -98,10 +98,17 @@ export function buildNewsletterLines(
     stats.totalVolume > 0
   ) {
     const vol = Math.floor(stats.totalVolume);
+    // Largest sale in SILVER (v2 field; legacy v1 gold converts x100).
+    const largestSaleSilver =
+      typeof stats.largestSaleAmountSilver === 'number' &&
+      Number.isFinite(stats.largestSaleAmountSilver)
+        ? Math.floor(stats.largestSaleAmountSilver)
+        : typeof stats.largestSaleAmount === 'number' &&
+            Number.isFinite(stats.largestSaleAmount)
+          ? Math.floor(stats.largestSaleAmount) * 100
+          : 0;
     const hasLargest =
-      typeof stats.largestSaleAmount === 'number' &&
-      Number.isFinite(stats.largestSaleAmount) &&
-      stats.largestSaleAmount > 0 &&
+      largestSaleSilver > 0 &&
       typeof stats.largestSaleSellerNameAr === 'string' &&
       stats.largestSaleSellerNameAr.trim().length > 0;
     if (hasLargest) {
@@ -111,9 +118,7 @@ export function buildNewsletterLines(
         MAX_KINGDOM_NAME_LENGTH
       );
       lines.push(
-        `تداولات السوق العالمي بالأمس: ${vol} وحدة — أكبر صفقة ${Math.floor(
-          stats.largestSaleAmount
-        )} ذهب لمملكة «${seller}».`
+        `تداولات السوق العالمي بالأمس: ${vol} وحدة — أكبر صفقة ${largestSaleSilver} فضة لمملكة «${seller}».`
       );
     } else {
       lines.push(`تداولات السوق العالمي بالأمس: ${vol} وحدة.`);

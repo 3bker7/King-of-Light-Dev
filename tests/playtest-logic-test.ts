@@ -50,7 +50,7 @@ for (const resource of TRADED_RESOURCES) {
   for (const stock of [0, 1, 3, 10, 250]) {
     const d = getDefaultListingForm(resource, stock);
     const okQty = stock === 0 ? d.qty === 0 : d.qty >= 1 && d.qty <= stock;
-    const okPrice = d.unitPrice >= bounds.min && d.unitPrice <= bounds.max;
+    const okPrice = d.unitPriceSilver >= bounds.min && d.unitPriceSilver <= bounds.max;
     if (!okQty || !okPrice) {
       check(`market default ${resource} stock=${stock}`, false, JSON.stringify(d));
     }
@@ -73,7 +73,7 @@ const baseForm = {
   activeListings: 0,
   resource: 'wheat' as const,
   qty: 3,
-  unitPrice: BASE_BUY_PRICES.wheat,
+  unitPriceSilver: BASE_BUY_PRICES.wheat,
   stock: 3,
 };
 check('market: valid form has no refusal reasons', validateListingForm(baseForm).length === 0);
@@ -95,7 +95,7 @@ check(
 );
 check(
   'market: price out of bounds named',
-  validateListingForm({ ...baseForm, unitPrice: 99999 }).some((r) =>
+  validateListingForm({ ...baseForm, unitPriceSilver: 99999 }).some((r) =>
     r.includes('سعر الوحدة')
   )
 );

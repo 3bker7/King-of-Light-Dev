@@ -106,7 +106,9 @@ export function createListing(
     sellerNameAr: rec.nameAr,
     resource,
     qty,
+    unitPriceSilver: unitPrice,
     unitPrice,
+    currencyVersion: 2,
     createdDay: month * 30,
     expiresDay: month * 30 + 30,
     embassyOnly,
@@ -188,7 +190,7 @@ export function buyListing(
   }
   const seller = world.kingdoms.find((k) => k.uid === listing.sellerUid);
   if (!seller || seller.status === 'retired') return false;
-  const total = listing.qty * listing.unitPrice; // silver
+  const total = listing.qty * listing.unitPriceSilver; // silver
   if (purseValueSilver({ gold: buyer.state.gold, silver: buyer.state.treasurySilver ?? 0 }) < total) return false;
   const pairKey = [buyer.uid, listing.sellerUid].sort().join('|');
   const washKey = `${pairKey}|${listing.resource}|${month}`;
@@ -292,7 +294,7 @@ export function runMarketIntents(
   if (personaFoodTotal(rec.state) < rec.params.buyFoodBelow) {
     const offer = world.listings
       .filter((l) => l.sellerUid !== rec.uid && l.resource === 'crops')
-      .sort((a, b) => a.unitPrice - b.unitPrice || a.id.localeCompare(b.id))[0];
+      .sort((a, b) => a.unitPriceSilver - b.unitPriceSilver || a.id.localeCompare(b.id))[0];
     if (offer) buyListing(world, rec, offer.id, month);
   }
 }

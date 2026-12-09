@@ -11,13 +11,14 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { TRADED_RESOURCES } from '../game/constants';
+import { formatSilverAr, purseValueSilver } from '../game/silver';
 import { STRINGS } from '../game/strings';
 import type { GameState, TradedResourceKey } from '../game/types';
 import { getWorldEpochDay } from '../net/worldBourse';
 import {
   computeSaleSplit,
   getDefaultListingForm,
-  getListingPriceBounds,
+  getListingPriceBoundsSilver,
   MARKET_RESERVATION_EXPLANATION_AR,
   validateListingForm,
 } from '../net/worldMarket';
@@ -36,7 +37,7 @@ interface MarketOverlayProps {
   myUid: string | null;
   listings: MarketListing[];
   myListings: MarketListing[];
-  pendingClaimGold: number;
+  pendingClaimSilver: number;
   alliedUids: ReadonlySet<string>;
   kingdomsByUid: ReadonlyMap<string, WorldKingdom>;
   filterSellerUid: string | null;
@@ -66,7 +67,7 @@ export function MarketOverlay({
   myUid,
   listings,
   myListings,
-  pendingClaimGold,
+  pendingClaimSilver,
   alliedUids,
   kingdomsByUid,
   filterSellerUid,
@@ -90,13 +91,17 @@ export function MarketOverlay({
     () => getDefaultListingForm('wheat', state.warehouse.wheat ?? 0).qty
   );
   const [formPrice, setFormPrice] = useState<number>(
-    () => getDefaultListingForm('wheat', state.warehouse.wheat ?? 0).unitPrice
+    () => getDefaultListingForm('wheat', state.warehouse.wheat ?? 0).unitPriceSilver
   );
   const [formEmbassyOnly, setFormEmbassyOnly] = useState<boolean>(false);
 
   const worldDay = getWorldEpochDay();
   const stockForForm = state.warehouse[formResource] ?? 0;
-  const priceBounds = getListingPriceBounds(formResource);
+  const priceBounds = getListingPriceBoundsSilver(formResource);
+  // Treasury value in silver: the shared market settles in silver (v2).
+  const treasurySilverValue = Math.floor(
+    purseValueSilver({ gold: state.gold, silver: state.treasurySilver ?? 0 })
+  );
 
   const filteredListings = useMemo(() => {
     return listings
@@ -106,8 +111,8 @@ export function MarketOverlay({
         return l.qty > 0;
       })
       .sort((a, b) =>
-        a.unitPrice !== b.unitPrice
-          ? a.unitPrice - b.unitPrice
+        a.unitPriceSilver !== b.unitPriceSilver
+          ? a.unitPriceSilver - b.unitPriceSilver
           : a.id.localeCompare(b.id)
       );
   }, [listings, filterSellerUid, resourceFilter]);
@@ -119,7 +124,7 @@ export function MarketOverlay({
   const handleSelectFormResource = (r: TradedResourceKey) => {
     setFormResource(r);
     const defaults = getDefaultListingForm(r, state.warehouse[r] ?? 0);
-    setFormPrice(defaults.unitPrice);
+    setFormPrice(defaults.unitPriceSilver);
     setFormQty(defaults.qty);
   };
 
@@ -130,7 +135,7 @@ export function MarketOverlay({
     activeListings: myListings.length,
     resource: formResource,
     qty: formQty,
-    unitPrice: formPrice,
+    unitPriceSilver: formPrice,
     stock: stockForForm,
   });
   const canSubmitListing = listingReasons.length === 0;
@@ -224,9 +229,9 @@ export function MarketOverlay({
           >
             <Coins className="w-3.5 h-3.5" />
             <span>مستحقاتي</span>
-            {pendingClaimGold > 0 && (
+            {pendingClaimSilver > 0 && (
               <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-[10px] font-black tabular-nums-latin">
-                {pendingClaimGold}
+                {pendingClaimSilver}
               </span>
             )}
           </button>
@@ -295,7 +300,7 @@ export function MarketOverlay({
                   )}
                 </div>
                 <span className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
-                  خزينتك: {state.gold} ذهب
+                  خزينتك: {formatSilverAr(treasurySilverValue)}
                 </span>
               </div>
 
@@ -313,17 +318,17 @@ export function MarketOverlay({
                       kingdomsByUid.get(listing.sellerUid)?.reputation ??
                       listing.sellerReputation ??
                       50;
-                    const oneSplit = computeSaleSplit(listing.unitPrice, isAllied);
+                    const oneSplit = computeSaleSplit(listing.unitPriceSilver, isAllied);
                     const tenQty = Math.min(10, listing.qty);
                     const tenSplit = computeSaleSplit(
-                      listing.unitPrice * tenQty,
+                      listing.unitPriceSilver * tenQty,
                       isAllied
                     );
                     const maxAffordableQty =
                       oneSplit.buyerPays > 0
                         ? Math.min(
                             listing.qty,
-                            Math.floor(state.gold / oneSplit.buyerPays)
+                            Math.floor(treasurySilverValue / oneSplit.buyerPaysSilver)
                           )
                         : 0;
                     const lockedByEmbassy =
@@ -377,11 +382,11 @@ export function MarketOverlay({
 
                           <div className="text-left shrink-0">
                             <div className="font-extrabold text-[#8A5F12] tabular-nums-latin">
-                              {listing.unitPrice} ذهب / وحدة
+                              {listing.unitPriceSilver} فضة / وحدة
                             </div>
                             {isAllied && (
                               <div className="text-[10px] font-bold text-[#2D6E3B] tabular-nums-latin">
-                                بعد خصم التحالف: {oneSplit.buyerPays}
+                                بعد خصم التحالف: {oneSplit.buyerPaysSilver} فضة
                               </div>
                             )}
                           </div>
@@ -395,12 +400,12 @@ export function MarketOverlay({
                                 busy ||
                                 developerMarketBlocked ||
                                 lockedByEmbassy ||
-                                state.gold < oneSplit.buyerPays
+                                treasurySilverValue < oneSplit.buyerPaysSilver
                               }
                               onClick={() => onBuyListing(listing.id, 1)}
                               className="flex-1 py-1.5 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-[11px] font-extrabold tabular-nums-latin transition-colors"
                             >
-                              شراء 1 ({oneSplit.buyerPays})
+                              شراء 1 ({oneSplit.buyerPaysSilver} فضة)
                             </button>
                             {listing.qty >= 10 && (
                               <button
@@ -409,12 +414,12 @@ export function MarketOverlay({
                                   busy ||
                                   developerMarketBlocked ||
                                   lockedByEmbassy ||
-                                  state.gold < tenSplit.buyerPays
+                                  treasurySilverValue < tenSplit.buyerPaysSilver
                                 }
                                 onClick={() => onBuyListing(listing.id, 10)}
                                 className="flex-1 py-1.5 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-[11px] font-extrabold tabular-nums-latin transition-colors"
                               >
-                                شراء 10 ({tenSplit.buyerPays})
+                                شراء 10 ({tenSplit.buyerPaysSilver} فضة)
                               </button>
                             )}
                             <button
@@ -498,7 +503,7 @@ export function MarketOverlay({
 
                   <div>
                     <label className="block text-[10px] font-bold text-[#6F5C43] mb-1">
-                      سعر الوحدة ({priceBounds.min}–{priceBounds.max})
+                      سعر الوحدة بالفضة ({priceBounds.min}–{priceBounds.max})
                     </label>
                     <input
                       type="number"
@@ -584,7 +589,7 @@ export function MarketOverlay({
                           <div className="min-w-0">
                             <div className="font-extrabold text-[#2B2118] tabular-nums-latin">
                               {STRINGS.resources[l.resource]} ×{l.qty} ·{' '}
-                              {l.unitPrice} ذهب
+                              {l.unitPriceSilver} فضة
                             </div>
                             <div className="text-[10px] text-[#6F5C43] tabular-nums-latin">
                               متبقي {daysLeft} يوم حقيقي
@@ -620,12 +625,12 @@ export function MarketOverlay({
                   مستحقات مبيعات السوق العالمي الجاهزة للتحصيل
                 </p>
                 <p className="text-2xl font-black text-[#8A5F12] tabular-nums-latin mt-1">
-                  {pendingClaimGold} ذهب
+                  {formatSilverAr(pendingClaimSilver)}
                 </p>
               </div>
               <button
                 type="button"
-                disabled={!isOnline || busy || developerMarketBlocked || pendingClaimGold <= 0}
+                disabled={!isOnline || busy || developerMarketBlocked || pendingClaimSilver <= 0}
                 onClick={onCollectClaims}
                 className="w-full py-2.5 px-4 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-sm font-extrabold transition-colors"
               >

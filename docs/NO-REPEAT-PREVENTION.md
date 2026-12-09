@@ -174,6 +174,44 @@ action small enough that it never slows delivery.
   changes. Desktop passes do not close Redmi 13 FPS/quality/collision;
   owner phone proof remains required.
 
+## Incident: shared market settled in gold against silver prices (2026-12-09)
+
+- Cause: the cross-kingdom market (`src/net/worldMarket.ts`) charged
+  its silver-scale listing numbers (base prices 1..220 silver) as
+  GOLD — a 10-silver fish cost 10 gold = 1,000 silver — while the
+  bourse, bank, shadow market, and local economy already settle in
+  silver. Claims, world-palace fees, and market stats were likewise
+  gold-denominated with no version marker, so a naive rename would
+  have repriced every stored balance 100x.
+- Fix: currencyVersion 2 (`src/net/marketCurrency.ts`). Legacy v1
+  docs read as gold x100 (full value preserved); v2 docs carry the
+  authoritative `*Silver` field plus a legacy mirror; ambiguous or
+  corrupt money is refused, never guessed; new writes are always v2
+  and upgrade a legacy doc in the first transaction touching it.
+  Local purchase/collect/citizen-import settle from the treasury /
+  palace silver purse; legacy gold action payloads convert x100.
+  Staged Firestore rules (§16 in FIRESTORE_RULES.md, NOT published
+  from the sandbox) accept both shapes, refuse legacy shape once a
+  doc is v2, and require a buyer qty-decrease to credit the seller
+  claim within the sale split — an old gold-settling client is
+  denied atomically against v2 docs. Publish order: rules first,
+  then client.
+- Preventive action (automated):
+  - `tests/market-silver-migration-test.ts` pins value preservation,
+    corrupt-doc refusal, split conservation, purse settlement, and
+    the dual-shape rules text. Mutation-checked: breaking the x100
+    conversion fails it.
+  - `tests/firestore-promo-denials-test.ts` pins the five normal-
+    account promo denials (mint grant, list codes, count skip,
+    backdated, future-dated) as static checks on the staged rules
+    text + client redeem transaction, since live denial proof needs
+    the published ruleset and a normal account (parent/browser
+    stage). Mutation-checked: opening `codes` list or dropping the
+    count step fails it. A static pass is never a live pass; real
+    promo codes stay forbidden until the §15 live checklist passes.
+  - Run both before pushing any market-currency, claim, palace-fee,
+    market-stats, or promo-rules change. PRO untouched.
+
 ## Template for the next problem
 
 1. Name the problem and its proven cause.

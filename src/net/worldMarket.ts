@@ -1,6 +1,18 @@
 import { BASE_BUY_PRICES, TRADED_RESOURCES } from '../game/constants';
 import type { FoodResourceKey, TradedResourceKey } from '../game/types';
 import { getFirebaseServices, isOnlineWorldEnabled } from './firebase';
+import {
+  claimPendingSilver,
+  computeSaleSplitSilver,
+  encodeClaimMoney,
+  encodeListingMoney,
+  encodePalaceMoney,
+  encodeStatsMoney,
+  listingUnitPriceSilver,
+  palaceSilver,
+  statsLargestSaleSilver,
+  type SaleSplitSilver,
+} from './marketCurrency';
 import { getWorldEpochDay } from './worldBourse';
 import {
   makeEmbassyAgreementId,
@@ -15,7 +27,10 @@ import {
 
 export const MARKET_LISTING_TTL_DAYS = 30;
 
-export interface SaleSplit {
+export interface SaleSplit extends SaleSplitSilver {
+  /** Aliases of the *Silver fields (same integer-silver values),
+   *  kept for existing callers. The shared market settles in
+   *  SILVER since currencyVersion 2 — never read these as gold. */
   buyerPays: number;
   sellerGets: number;
   palaceGets: number;
@@ -23,26 +38,20 @@ export interface SaleSplit {
 
 /**
  * Element M1.1 & Harden M1:
- * Pure sale split with exact integer conservation: buyerPays === sellerGets + palaceGets.
+ * Pure sale split in integer SILVER with exact conservation: buyerPays === sellerGets + palaceGets.
  * - Normal: buyerPays = total, sellerGets = floor(total * 0.95), palaceGets = total - sellerGets
  * - Allied: buyerPays = round(total * 0.80), sellerGets = round(total * 0.80), palaceGets = 0
  */
-export function computeSaleSplit(total: number, allied: boolean): SaleSplit {
-  const safeTotal = Number.isFinite(total) ? Math.max(0, Math.floor(total)) : 0;
-  if (allied) {
-    const discounted = Math.round(safeTotal * 0.8);
-    return {
-      buyerPays: discounted,
-      sellerGets: discounted,
-      palaceGets: 0,
-    };
-  }
-  const sellerGets = Math.floor(safeTotal * 0.95);
-  const palaceGets = safeTotal - sellerGets;
+export function computeSaleSplit(
+  totalSilver: number,
+  allied: boolean
+): SaleSplit {
+  const split = computeSaleSplitSilver(totalSilver, allied);
   return {
-    buyerPays: safeTotal,
-    sellerGets,
-    palaceGets,
+    ...split,
+    buyerPays: split.buyerPaysSilver,
+    sellerGets: split.sellerGetsSilver,
+    palaceGets: split.palaceGetsSilver,
   };
 }
 
@@ -52,6 +61,9 @@ export interface CitizenListingCandidate {
   sellerNameAr: string;
   resource: TradedResourceKey;
   qty: number;
+  /** Integer silver. `unitPrice` is the equal mirror on normalized
+   *  listings; pure-selector fixtures may set either. */
+  unitPriceSilver?: number;
   unitPrice: number;
   createdDay: number;
   expiresDay: number;
@@ -70,13 +82,15 @@ export function pickCitizenListing<T extends CitizenListingCandidate>(
   listings: readonly T[],
   _myReputation: number
 ): T | null {
+  const priceOf = (l: T): number =>
+    typeof l.unitPriceSilver === 'number' ? l.unitPriceSilver : l.unitPrice;
   const valid = listings.filter(
     (l) =>
       l &&
       Number.isFinite(l.qty) &&
       l.qty > 0 &&
-      Number.isFinite(l.unitPrice) &&
-      l.unitPrice >= 1
+      Number.isFinite(priceOf(l)) &&
+      priceOf(l) >= 1
   );
   if (valid.length === 0) return null;
 
@@ -86,7 +100,7 @@ export function pickCitizenListing<T extends CitizenListingCandidate>(
       : 50;
 
   const byCheapest = [...valid].sort((a, b) => {
-    if (a.unitPrice !== b.unitPrice) return a.unitPrice - b.unitPrice;
+    if (priceOf(a) !== priceOf(b)) return priceOf(a) - priceOf(b);
     const repDiff = getRep(b) - getRep(a);
     if (repDiff !== 0) return repDiff;
     if (a.createdDay !== b.createdDay) return a.createdDay - b.createdDay;
@@ -95,13 +109,13 @@ export function pickCitizenListing<T extends CitizenListingCandidate>(
 
   const cheapest = byCheapest[0];
   const cheapestRep = getRep(cheapest);
-  const maxPremiumPrice = cheapest.unitPrice * 1.1 + 1e-9;
+  const maxPremiumPrice = priceOf(cheapest) * 1.1 + 1e-9;
 
   const qualityCandidates = valid.filter(
     (l) =>
       l.id !== cheapest.id &&
       getRep(l) >= cheapestRep + 20 &&
-      l.unitPrice <= maxPremiumPrice
+      priceOf(l) <= maxPremiumPrice
   );
 
   if (qualityCandidates.length === 0) {
@@ -109,7 +123,7 @@ export function pickCitizenListing<T extends CitizenListingCandidate>(
   }
 
   qualityCandidates.sort((a, b) => {
-    if (a.unitPrice !== b.unitPrice) return a.unitPrice - b.unitPrice;
+    if (priceOf(a) !== priceOf(b)) return priceOf(a) - priceOf(b);
     const repDiff = getRep(b) - getRep(a);
     if (repDiff !== 0) return repDiff;
     if (a.createdDay !== b.createdDay) return a.createdDay - b.createdDay;
@@ -119,23 +133,29 @@ export function pickCitizenListing<T extends CitizenListingCandidate>(
   return qualityCandidates[0];
 }
 
-export function isValidListingUnitPrice(
+/** New-listing price law (v2): whole SILVER, 1..10x the silver base
+ *  price. Legacy v1 listings above this band stay purchasable at
+ *  their converted value; the band only gates NEW listings. */
+export function isValidListingUnitPriceSilver(
   resource: TradedResourceKey,
-  unitPrice: number
+  unitPriceSilver: number
 ): boolean {
-  if (!Number.isInteger(unitPrice)) return false;
+  if (!Number.isInteger(unitPriceSilver)) return false;
   const base = BASE_BUY_PRICES[resource];
   if (!base || base <= 0) return false;
-  return unitPrice >= 1 && unitPrice <= base * 10;
+  return unitPriceSilver >= 1 && unitPriceSilver <= base * 10;
 }
 
-export function getListingPriceBounds(resource: TradedResourceKey): {
+export function getListingPriceBoundsSilver(resource: TradedResourceKey): {
   min: number;
   max: number;
 } {
   const base = BASE_BUY_PRICES[resource] ?? 5;
   return { min: 1, max: base * 10 };
 }
+
+/** @deprecated silver bounds under the old name (values are silver). */
+export const getListingPriceBounds = getListingPriceBoundsSilver;
 
 /**
  * Playtest fix (2026-12-09): the sell form must OPEN on values that
@@ -151,13 +171,18 @@ export function getListingPriceBounds(resource: TradedResourceKey): {
 export function getDefaultListingForm(
   resource: TradedResourceKey,
   stock: number
-): { qty: number; unitPrice: number } {
+): { qty: number; unitPriceSilver: number; unitPrice: number } {
   const safeStock = Number.isFinite(stock) ? Math.max(0, Math.floor(stock)) : 0;
-  const bounds = getListingPriceBounds(resource);
+  const bounds = getListingPriceBoundsSilver(resource);
   const base = BASE_BUY_PRICES[resource] ?? bounds.min;
+  const unitPriceSilver = Math.min(
+    bounds.max,
+    Math.max(bounds.min, Math.floor(base))
+  );
   return {
     qty: safeStock === 0 ? 0 : Math.min(10, safeStock),
-    unitPrice: Math.min(bounds.max, Math.max(bounds.min, Math.floor(base))),
+    unitPriceSilver,
+    unitPrice: unitPriceSilver,
   };
 }
 
@@ -168,7 +193,7 @@ export interface ListingFormInput {
   activeListings: number;
   resource: TradedResourceKey;
   qty: number;
-  unitPrice: number;
+  unitPriceSilver: number;
   stock: number;
 }
 
@@ -207,14 +232,14 @@ export function validateListingForm(input: ListingFormInput): string[] {
   ) {
     reasons.push(`الكمية يجب أن تكون بين 1 و${stock} (مخزونك الحالي).`);
   }
-  const bounds = getListingPriceBounds(input.resource);
+  const bounds = getListingPriceBoundsSilver(input.resource);
   if (
-    !Number.isInteger(input.unitPrice) ||
-    input.unitPrice < bounds.min ||
-    input.unitPrice > bounds.max
+    !Number.isInteger(input.unitPriceSilver) ||
+    input.unitPriceSilver < bounds.min ||
+    input.unitPriceSilver > bounds.max
   ) {
     reasons.push(
-      `سعر الوحدة يجب أن يكون بين ${bounds.min} و${bounds.max} ذهب.`
+      `سعر الوحدة يجب أن يكون بين ${bounds.min} و${bounds.max} فضة.`
     );
   }
   return reasons;
@@ -245,10 +270,11 @@ function normalizeMarketListing(
     typeof raw.qty === 'number' && Number.isFinite(raw.qty)
       ? Math.max(0, Math.floor(raw.qty))
       : 0;
-  const unitPrice =
-    typeof raw.unitPrice === 'number' && Number.isFinite(raw.unitPrice)
-      ? Math.max(1, Math.floor(raw.unitPrice))
-      : BASE_BUY_PRICES[raw.resource];
+  // Money is never defaulted or clamped: a corrupt/ambiguous price
+  // (unknown version, mirror mismatch, fractional) excludes the
+  // listing instead of settling it at an invented number.
+  const money = listingUnitPriceSilver(raw as Record<string, unknown>);
+  if (!money) return null;
   const createdDay =
     typeof raw.createdDay === 'number' && Number.isFinite(raw.createdDay)
       ? Math.trunc(raw.createdDay)
@@ -268,7 +294,9 @@ function normalizeMarketListing(
     ),
     resource: raw.resource,
     qty,
-    unitPrice,
+    unitPriceSilver: money.unitPriceSilver,
+    unitPrice: money.unitPriceSilver,
+    currencyVersion: money.currencyVersion,
     createdDay,
     expiresDay,
     embassyOnly: Boolean(raw.embassyOnly),
@@ -311,8 +339,8 @@ export async function fetchActiveMarketListings(
       }
     });
     out.sort((a, b) =>
-      a.unitPrice !== b.unitPrice
-        ? a.unitPrice - b.unitPrice
+      a.unitPriceSilver !== b.unitPriceSilver
+        ? a.unitPriceSilver - b.unitPriceSilver
         : a.id.localeCompare(b.id)
     );
     return out;
@@ -351,7 +379,10 @@ export async function fetchMyMarketListings(uid: string): Promise<MarketListing[
   }
 }
 
-export async function fetchMyMarketClaim(uid: string): Promise<number> {
+/** Pending market proceeds in integer SILVER (legacy v1 gold claims
+ *  convert x100). A corrupt claim reads 0 here for display; collect
+ *  refuses it outright rather than zeroing an unreadable balance. */
+export async function fetchMyMarketClaimSilver(uid: string): Promise<number> {
   if (!isOnlineWorldEnabled() || !uid) return 0;
   try {
     const services = await getFirebaseServices();
@@ -359,10 +390,7 @@ export async function fetchMyMarketClaim(uid: string): Promise<number> {
     const { doc, getDoc } = await import('firebase/firestore');
     const snap = await getDoc(doc(services.db, 'marketClaims', uid));
     if (!snap.exists()) return 0;
-    const data = snap.data() as Partial<MarketClaimDoc>;
-    return typeof data.pendingGold === 'number' && Number.isFinite(data.pendingGold)
-      ? Math.max(0, Math.floor(data.pendingGold))
-      : 0;
+    return claimPendingSilver(snap.data()) ?? 0;
   } catch {
     return 0;
   }
@@ -374,7 +402,7 @@ export interface ListResourceParams {
   sellerReputation: number;
   resource: TradedResourceKey;
   qty: number;
-  unitPrice: number;
+  unitPriceSilver: number;
   localWarehouseStock: number;
   embassyOnly?: boolean;
   currentWorldDay?: number;
@@ -390,7 +418,7 @@ export interface ListResourceResult {
  * Element M1.2:
  * Create a MarketListing in ONE Firestore transaction after verifying:
  * - qty in 1..localWarehouseStock
- * - unitPrice in 1..10x base
+ * - unitPriceSilver in 1..10x silver base (written as currencyVersion 2)
  * - Seller currently has < 20 active listings (re-verified inside transaction)
  * Local warehouse deduction happens ONLY after this returns { ok: true }.
  */
@@ -401,7 +429,7 @@ export async function listResource(
     return { ok: false, errorAr: 'الوضع المحلي نشط — سجّل الدخول للنشر في السوق العالمي' };
   }
   const qty = Math.floor(params.qty);
-  const unitPrice = Math.floor(params.unitPrice);
+  const unitPriceSilver = Math.floor(params.unitPriceSilver);
   const stock = Math.max(0, Math.floor(params.localWarehouseStock));
   if (!isTradedResource(params.resource)) {
     return { ok: false, errorAr: 'مورد غير صالح للتداول' };
@@ -409,11 +437,11 @@ export async function listResource(
   if (!Number.isInteger(qty) || qty < 1 || qty > stock) {
     return { ok: false, errorAr: 'الكمية غير صالحة أو تتجاوز المخزون المتاح' };
   }
-  if (!isValidListingUnitPrice(params.resource, unitPrice)) {
-    const bounds = getListingPriceBounds(params.resource);
+  if (!isValidListingUnitPriceSilver(params.resource, unitPriceSilver)) {
+    const bounds = getListingPriceBoundsSilver(params.resource);
     return {
       ok: false,
-      errorAr: `السعر يجب أن يكون بين ${bounds.min} و${bounds.max} ذهب`,
+      errorAr: `السعر يجب أن يكون بين ${bounds.min} و${bounds.max} فضة`,
     };
   }
 
@@ -463,7 +491,7 @@ export async function listResource(
         sellerNameAr: safeName,
         resource: params.resource,
         qty,
-        unitPrice,
+        ...encodeListingMoney(unitPriceSilver),
         createdDay: worldDay,
         expiresDay: worldDay + MARKET_LISTING_TTL_DAYS,
         embassyOnly: Boolean(params.embassyOnly),
@@ -616,7 +644,8 @@ export interface BuyListingParams {
   buyerUid: string;
   listingId: string;
   qty: number;
-  availableGold: number;
+  /** Buyer's treasury value in integer SILVER (gold x100 + silver). */
+  availableSilver: number;
   currentWorldDay?: number;
 }
 
@@ -624,6 +653,11 @@ export interface BuyListingResult {
   ok: boolean;
   resource?: TradedResourceKey;
   boughtQty?: number;
+  unitPriceSilver?: number;
+  buyerPaysSilver?: number;
+  sellerGetsSilver?: number;
+  palaceGetsSilver?: number;
+  /** Aliases of the *Silver fields (same silver values). */
   unitPrice?: number;
   buyerPays?: number;
   sellerGets?: number;
@@ -640,10 +674,13 @@ export interface BuyListingResult {
  * - Checks active EmbassyAgreement between buyer and seller inside the transaction
  * - Applies computeSaleSplit(liveTotal, allied)
  * - Decrements listing qty (deletes doc at 0)
- * - Increments marketClaims/{sellerUid}.pendingGold by sellerGets
- * - Increments worldPalace/current.gold by palaceGets
+ * - Credits marketClaims/{sellerUid} sellerGetsSilver (v2 dual-shape;
+ *   a legacy v1 claim converts x100 and upgrades in the same tx)
+ * - Credits worldPalace/current palaceGetsSilver (same law)
  * - Increments daily marketStats/{epochDay} for the World Newsletter (M5)
- * Local gold/warehouse update runs ONLY after this transaction succeeds.
+ * A corrupt claim/palace/stats doc aborts the whole transaction —
+ * money is never settled against an unreadable balance.
+ * Local treasury/warehouse update runs ONLY after this succeeds.
  */
 export async function buyListing(
   params: BuyListingParams
@@ -652,7 +689,7 @@ export async function buyListing(
     return { ok: false, errorAr: 'السوق العالمي غير متاح في الوضع المحلي' };
   }
   const requestedQty = Math.floor(params.qty);
-  const availableGold = Math.max(0, Math.floor(params.availableGold));
+  const availableSilver = Math.max(0, Math.floor(params.availableSilver));
   if (!Number.isInteger(requestedQty) || requestedQty < 1) {
     return { ok: false, errorAr: 'الكمية غير صالحة' };
   }
@@ -708,11 +745,11 @@ export async function buyListing(
       }
 
       const boughtQty = Math.min(requestedQty, live.qty);
-      const liveTotal = boughtQty * live.unitPrice;
-      const split = computeSaleSplit(liveTotal, allied);
+      const liveTotalSilver = boughtQty * live.unitPriceSilver;
+      const split = computeSaleSplit(liveTotalSilver, allied);
 
-      if (split.buyerPays > availableGold) {
-        throw new Error('INSUFFICIENT_GOLD');
+      if (split.buyerPaysSilver > availableSilver) {
+        throw new Error('INSUFFICIENT_SILVER');
       }
 
       const claimRef = doc(services.db, 'marketClaims', live.sellerUid);
@@ -730,41 +767,43 @@ export async function buyListing(
         tx.update(listingRef, { qty: remainingQty });
       }
 
-      const prevClaimGold = claimSnap.exists()
-        ? Math.max(
-            0,
-            Math.floor(
-              ((claimSnap.data() as Partial<MarketClaimDoc>).pendingGold ?? 0)
-            )
-          )
+      const prevClaimSilver = claimSnap.exists()
+        ? claimPendingSilver(claimSnap.data())
         : 0;
+      if (prevClaimSilver === null) throw new Error('CORRUPT_MONEY_DOC');
       const nextClaim: MarketClaimDoc = {
         uid: live.sellerUid,
-        pendingGold: prevClaimGold + split.sellerGets,
+        ...encodeClaimMoney(prevClaimSilver + split.sellerGetsSilver),
         updatedAt: nowMs,
       };
       tx.set(claimRef, nextClaim);
 
-      if (split.palaceGets > 0) {
-        const prevPalaceGold = palaceSnap.exists()
-          ? Math.max(0, Math.floor((palaceSnap.data()?.gold as number) ?? 0))
+      if (split.palaceGetsSilver > 0) {
+        const prevPalaceSilver = palaceSnap.exists()
+          ? palaceSilver(palaceSnap.data())
           : 0;
-        tx.set(palaceRef, { gold: prevPalaceGold + split.palaceGets });
+        if (prevPalaceSilver === null) throw new Error('CORRUPT_MONEY_DOC');
+        tx.set(
+          palaceRef,
+          encodePalaceMoney(prevPalaceSilver + split.palaceGetsSilver)
+        );
       }
 
       const prevStats = statsSnap.exists()
         ? (statsSnap.data() as Partial<MarketStatsDoc>)
         : null;
       const prevVolume = Math.max(0, Math.floor(prevStats?.totalVolume ?? 0));
-      const prevLargest = Math.max(
-        0,
-        Math.floor(prevStats?.largestSaleAmount ?? 0)
-      );
-      const isNewLargest = split.buyerPays > prevLargest;
+      const prevLargestSilver = prevStats
+        ? statsLargestSaleSilver(prevStats as Record<string, unknown>)
+        : 0;
+      if (prevLargestSilver === null) throw new Error('CORRUPT_MONEY_DOC');
+      const isNewLargest = split.buyerPaysSilver > prevLargestSilver;
       const nextStats: MarketStatsDoc = {
         day: worldDay,
         totalVolume: prevVolume + boughtQty,
-        largestSaleAmount: isNewLargest ? split.buyerPays : prevLargest,
+        ...encodeStatsMoney(
+          isNewLargest ? split.buyerPaysSilver : prevLargestSilver
+        ),
         largestSaleSellerNameAr: isNewLargest
           ? live.sellerNameAr
           : sanitizeDisplayText(
@@ -779,10 +818,14 @@ export async function buyListing(
       return {
         resource: live.resource,
         boughtQty,
-        unitPrice: live.unitPrice,
-        buyerPays: split.buyerPays,
-        sellerGets: split.sellerGets,
-        palaceGets: split.palaceGets,
+        unitPriceSilver: live.unitPriceSilver,
+        buyerPaysSilver: split.buyerPaysSilver,
+        sellerGetsSilver: split.sellerGetsSilver,
+        palaceGetsSilver: split.palaceGetsSilver,
+        unitPrice: live.unitPriceSilver,
+        buyerPays: split.buyerPaysSilver,
+        sellerGets: split.sellerGetsSilver,
+        palaceGets: split.palaceGetsSilver,
         allied,
         sellerNameAr: live.sellerNameAr,
       };
@@ -797,8 +840,14 @@ export async function buyListing(
     if (code === 'EMBASSY_ONLY') {
       return { ok: false, errorAr: 'هذا العرض مخصص لحلفاء السفارات فقط' };
     }
-    if (code === 'INSUFFICIENT_GOLD') {
-      return { ok: false, errorAr: 'الذهب غير كافٍ لإتمام الشراء بالسعر الحالي' };
+    if (code === 'INSUFFICIENT_SILVER') {
+      return { ok: false, errorAr: 'الفضة غير كافية لإتمام الشراء بالسعر الحالي' };
+    }
+    if (code === 'CORRUPT_MONEY_DOC') {
+      return {
+        ok: false,
+        errorAr: 'تعذر الشراء: سجل مالي في السوق غير مقروء — لم يُخصم شيء',
+      };
     }
     return { ok: false, errorAr: 'تعذر إتمام عملية الشراء' };
   }
@@ -806,7 +855,7 @@ export async function buyListing(
 
 export interface CollectClaimsResult {
   ok: boolean;
-  collectedGold: number;
+  collectedSilver: number;
   claimUpdatedAt: number;
   errorAr?: string;
 }
@@ -814,18 +863,20 @@ export interface CollectClaimsResult {
 /**
  * Element M1.5 & Harden M1:
  * Collect pending market sale proceeds in ONE transaction:
- * reads marketClaims/{uid}.pendingGold, zeroes it atomically, and returns the exact collected amount + timestamp.
+ * reads the claim silver value (legacy v1 gold converts x100), zeroes
+ * it as v2 dual-shape atomically, returns exact silver + timestamp.
+ * A corrupt claim is refused, never zeroed unread.
  */
 export async function collectClaims(uid: string): Promise<CollectClaimsResult> {
   if (!isOnlineWorldEnabled() || !uid) {
-    return { ok: false, collectedGold: 0, claimUpdatedAt: 0 };
+    return { ok: false, collectedSilver: 0, claimUpdatedAt: 0 };
   }
   try {
     const services = await getFirebaseServices();
     if (!services) {
       return {
         ok: false,
-        collectedGold: 0,
+        collectedSilver: 0,
         claimUpdatedAt: 0,
         errorAr: 'تعذر الاتصال بالسوق العالمي',
       };
@@ -836,32 +887,32 @@ export async function collectClaims(uid: string): Promise<CollectClaimsResult> {
     const out = await runTransaction(services.db, async (tx) => {
       const snap = await tx.get(claimRef);
       if (!snap.exists()) {
-        return { collectedGold: 0, claimUpdatedAt: 0 };
+        return { collectedSilver: 0, claimUpdatedAt: 0 };
       }
-      const data = snap.data() as Partial<MarketClaimDoc>;
-      const pendingGold =
-        typeof data.pendingGold === 'number' && Number.isFinite(data.pendingGold)
-          ? Math.max(0, Math.floor(data.pendingGold))
-          : 0;
-      if (pendingGold <= 0) {
-        return { collectedGold: 0, claimUpdatedAt: 0 };
+      const pendingSilver = claimPendingSilver(snap.data());
+      if (pendingSilver === null) throw new Error('CORRUPT_MONEY_DOC');
+      if (pendingSilver <= 0) {
+        return { collectedSilver: 0, claimUpdatedAt: 0 };
       }
       const nowMs = Math.trunc(Date.now());
       tx.set(claimRef, {
         uid,
-        pendingGold: 0,
+        ...encodeClaimMoney(0),
         updatedAt: nowMs,
       } satisfies MarketClaimDoc);
-      return { collectedGold: pendingGold, claimUpdatedAt: nowMs };
+      return { collectedSilver: pendingSilver, claimUpdatedAt: nowMs };
     });
 
     return { ok: true, ...out };
-  } catch {
+  } catch (err) {
     return {
       ok: false,
-      collectedGold: 0,
+      collectedSilver: 0,
       claimUpdatedAt: 0,
-      errorAr: 'تعذر تحصيل المستحقات',
+      errorAr:
+        err instanceof Error && err.message === 'CORRUPT_MONEY_DOC'
+          ? 'تعذر التحصيل: سجل المستحقات غير مقروء — لم يُصفَّر شيء'
+          : 'تعذر تحصيل المستحقات',
     };
   }
 }
@@ -887,16 +938,21 @@ export async function executeOnlineCitizenFoodImport(params: {
   buyerUid: string;
   myReputation: number;
   neededUnits: number;
-  availableCitizenImportGold: number;
+  /** Citizen import budget in integer SILVER (palace sink value). */
+  availableCitizenImportSilver: number;
   currentWorldDay?: number;
-}): Promise<{ boughtQty: number; buyerPays: number; sellerNameAr?: string }> {
+}): Promise<{
+  boughtQty: number;
+  buyerPaysSilver: number;
+  sellerNameAr?: string;
+}> {
   if (
     !isOnlineWorldEnabled() ||
     !params.buyerUid ||
     params.neededUnits <= 0 ||
-    params.availableCitizenImportGold <= 0
+    params.availableCitizenImportSilver <= 0
   ) {
-    return { boughtQty: 0, buyerPays: 0 };
+    return { boughtQty: 0, buyerPaysSilver: 0 };
   }
 
   const worldDay = params.currentWorldDay ?? getWorldEpochDay();
@@ -907,28 +963,28 @@ export async function executeOnlineCitizenFoodImport(params: {
       (FOOD_RESOURCES as readonly string[]).includes(l.resource)
   );
   const chosen = pickCitizenListing(foodListings, params.myReputation);
-  if (!chosen) return { boughtQty: 0, buyerPays: 0 };
+  if (!chosen) return { boughtQty: 0, buyerPaysSilver: 0 };
 
   const maxAffordable = Math.floor(
-    params.availableCitizenImportGold / Math.max(1, chosen.unitPrice)
+    params.availableCitizenImportSilver / Math.max(1, chosen.unitPriceSilver)
   );
   const buyQty = Math.min(params.neededUnits, chosen.qty, maxAffordable);
-  if (buyQty <= 0) return { boughtQty: 0, buyerPays: 0 };
+  if (buyQty <= 0) return { boughtQty: 0, buyerPaysSilver: 0 };
 
   const res = await buyListing({
     buyerUid: params.buyerUid,
     listingId: chosen.id,
     qty: buyQty,
-    availableGold: params.availableCitizenImportGold,
+    availableSilver: params.availableCitizenImportSilver,
     currentWorldDay: worldDay,
   });
 
-  if (!res.ok || !res.boughtQty || !res.buyerPays) {
-    return { boughtQty: 0, buyerPays: 0 };
+  if (!res.ok || !res.boughtQty || !res.buyerPaysSilver) {
+    return { boughtQty: 0, buyerPaysSilver: 0 };
   }
   return {
     boughtQty: res.boughtQty,
-    buyerPays: res.buyerPays,
+    buyerPaysSilver: res.buyerPaysSilver,
     sellerNameAr: res.sellerNameAr,
   };
 }

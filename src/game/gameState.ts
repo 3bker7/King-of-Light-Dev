@@ -11,6 +11,7 @@ import {
   LEVEL_2_GOLD_TARGET,
   LEVEL_2_POPULATION_TARGET,
   MAX_CLOUD_CLAIM_PER_COLLECT,
+  MAX_CLOUD_CLAIM_SILVER_PER_COLLECT,
   MAX_LEDGER_ENTRIES,
   MAX_PLAUSIBLE_TOTAL_MONTHS,
   VALVE_CONSTRUCTION_MONTHLY_CAP,
@@ -171,7 +172,12 @@ import {
   settleDailyWageDay,
   sweepExitedCitizenSilver,
 } from './wageSettlement';
-import { purseAdd, SILVER_PER_GOLD } from './silver';
+import {
+  formatSilverAr,
+  purseAdd,
+  purseValueSilver,
+  SILVER_PER_GOLD,
+} from './silver';
 import {
   accruePlayTick,
   applyWageLevy,
@@ -2275,17 +2281,22 @@ export type GameAction =
       type: 'APPLY_MARKET_PURCHASE';
       resource: TradedResourceKey;
       qty: number;
-      buyerPays: number;
+      /** Integer silver (currencyVersion 2). Legacy gold payloads may
+       *  still send buyerPays (gold) and convert x100 exactly. */
+      buyerPaysSilver?: number;
+      buyerPays?: number;
       sellerNameAr: string;
     }
   | {
       type: 'COLLECT_MARKET_CLAIMS';
-      collectedGold: number;
+      collectedSilver?: number;
+      collectedGold?: number;
       claimUpdatedAt: number;
     }
   | {
       type: 'SETTLE_CITIZEN_MARKET_IMPORT';
-      buyerPays: number;
+      buyerPaysSilver?: number;
+      buyerPays?: number;
       boughtQty: number;
     }
   | {
@@ -5974,14 +5985,21 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
 
     case 'APPLY_MARKET_PURCHASE': {
       const qty = cleanStock(action.qty);
-      const cost = cleanAmount(action.buyerPays);
+      // Silver settlement (currencyVersion 2). A legacy gold payload
+      // converts x100 exactly — its value is preserved, not repriced.
+      const costSilver =
+        action.buyerPaysSilver !== undefined
+          ? cleanAmount(action.buyerPaysSilver)
+          : cleanAmount(action.buyerPays) * SILVER_PER_GOLD;
       if (qty <= 0) return state;
       // Mega-audit Tier 3 (E5, RED-03): a purchase payload must pay
-      // real gold. buyerPays = 0 used to grant the full quantity free,
-      // and a cost above the treasury was silently forgiven down to 0
-      // by Math.max(0, gold - cost) while the goods still arrived.
-      // Now: no payment or an unpayable price rejects the purchase.
-      if (cost <= 0 || cost > state.gold) {
+      // real money. buyerPays = 0 used to grant the full quantity
+      // free, and a cost above the treasury was silently forgiven
+      // while the goods still arrived. Now: no payment or an
+      // unpayable price rejects the purchase. Affordability is the
+      // treasury purse value (gold x100 + treasurySilver).
+      const purse = { gold: state.gold, silver: state.treasurySilver ?? 0 };
+      if (costSilver <= 0 || costSilver > purseValueSilver(purse)) {
         return {
           ...state,
           toasts: appendToasts(state.toasts, [
@@ -5990,20 +6008,18 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           pendingAudioCue: makeCue('error'),
         };
       }
-      const nextGold = state.gold - cost;
-      const nextLedger =
-        cost > 0
-          ? appendLedger(
-              state.ledger,
-              state.day,
-              'trade',
-              -cost,
-              `شراء ${STRINGS.resources[action.resource]} من ${action.sellerNameAr}`
-            )
-          : state.ledger;
+      const nextPurse = purseAdd(purse, -costSilver);
+      const nextLedger = appendLedger(
+        state.ledger,
+        state.day,
+        'trade',
+        -costSilver / SILVER_PER_GOLD,
+        `شراء ${STRINGS.resources[action.resource]} من ${action.sellerNameAr} (${formatSilverAr(costSilver)})`
+      );
       return evaluateObjectivesAndProgression({
         ...state,
-        gold: nextGold,
+        gold: nextPurse.gold,
+        treasurySilver: nextPurse.silver,
         warehouse: {
           ...state.warehouse,
           [action.resource]: Math.min(
@@ -6014,7 +6030,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         ledger: nextLedger,
         toasts: appendToasts(state.toasts, [
           createToast(
-            `تم شراء ${qty} ${STRINGS.resources[action.resource]} مقابل ${cost} ذهب`,
+            `تم شراء ${qty} ${STRINGS.resources[action.resource]} مقابل ${formatSilverAr(costSilver)}`,
             'success'
           ),
         ]),
@@ -6028,12 +6044,15 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // same per-write bound the Firestore rules enforce; the claim
       // timestamp must be finite — a NaN timestamp defeated the
       // monotonic replay guard and then poisoned it for every later
-      // legitimate claim.
-      const amount = Math.min(
-        MAX_CLOUD_CLAIM_PER_COLLECT,
-        cleanAmount(action.collectedGold)
+      // legitimate claim. Silver since currencyVersion 2; a legacy
+      // gold payload converts x100 exactly.
+      const amountSilver = Math.min(
+        MAX_CLOUD_CLAIM_SILVER_PER_COLLECT,
+        action.collectedSilver !== undefined
+          ? cleanAmount(action.collectedSilver)
+          : cleanAmount(action.collectedGold) * SILVER_PER_GOLD
       );
-      if (amount <= 0) return state;
+      if (amountSilver <= 0) return state;
       if (
         typeof action.claimUpdatedAt !== 'number' ||
         !Number.isFinite(action.claimUpdatedAt)
@@ -6046,29 +6065,43 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       ) {
         return state;
       }
+      const nextPurse = purseAdd(
+        { gold: state.gold, silver: state.treasurySilver ?? 0 },
+        amountSilver
+      );
       const nextLedger = appendLedger(
         state.ledger,
         state.day,
         'trade',
-        amount,
-        'مبيعات السوق العالمي'
+        amountSilver / SILVER_PER_GOLD,
+        `مبيعات السوق العالمي (${formatSilverAr(amountSilver)})`
       );
       return evaluateObjectivesAndProgression({
         ...state,
-        gold: state.gold + amount,
+        gold: nextPurse.gold,
+        treasurySilver: nextPurse.silver,
         ledger: nextLedger,
         lastMarketClaimAt: action.claimUpdatedAt,
         toasts: appendToasts(state.toasts, [
-          createToast(`تم تحصيل ${amount} ذهب من مبيعات السوق العالمي`, 'success'),
+          createToast(
+            `تم تحصيل ${formatSilverAr(amountSilver)} من مبيعات السوق العالمي`,
+            'success'
+          ),
         ]),
         pendingAudioCue: makeCue('reward'),
       });
     }
 
     case 'SETTLE_CITIZEN_MARKET_IMPORT': {
-      const pays = Math.max(0, Math.floor(action.buyerPays));
-      if (pays <= 0) return state;
-      const settledPalace = settleOnlineCitizenImport(state.palaceOfPeople, pays);
+      const paysSilver =
+        action.buyerPaysSilver !== undefined
+          ? cleanAmount(action.buyerPaysSilver)
+          : cleanAmount(action.buyerPays) * SILVER_PER_GOLD;
+      if (paysSilver <= 0) return state;
+      const settledPalace = settleOnlineCitizenImport(
+        state.palaceOfPeople,
+        paysSilver
+      );
       return {
         ...state,
         palaceOfPeople: settledPalace,
