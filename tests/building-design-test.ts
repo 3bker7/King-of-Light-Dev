@@ -17,10 +17,13 @@ for (const hex of ['0xffe0b8', '0xffd2b8', '0xd8e2e8', '0x0f766e', '0xb91c1c']) 
   assert.ok(buildings.includes(hex), `rich building tint ${hex}`);
 }
 const night = evaluateSkyState(4 * 60);
-assert.ok(night.sunIntensity >= 0.62, 'night moonlight keeps buildings readable');
-assert.ok(night.hemiIntensity >= 0.5, 'night hemisphere keeps building faces separated');
-assert.ok(night.exposure >= 1.02, 'night exposure does not wash buildings dull');
-assert.ok(night.envIntensity >= 0.48, 'night environment preserves material contrast');
+assert.ok(night.sunIntensity >= 1.1, 'night moonlight keeps buildings readable');
+assert.ok(night.hemiIntensity >= 0.85, 'night hemisphere keeps building faces separated');
+assert.ok(night.exposure >= 1.14, 'night exposure does not wash buildings dull');
+assert.ok(night.envIntensity >= 0.7, 'night environment preserves material contrast');
 assert.equal(STRINGS.inspector.secondsRemaining(57.333000000000003), '58 ثانية متبقية');
 assert.equal(STRINGS.inspector.secondsRemaining(0.2), '1 ثانية متبقية');
-console.log('building-design 18/18');
+assert.ok(((night.fogColorHex >> 16) & 0xff) >= 0x28, 'night fog not near-black');
+const engine = readFileSync(new URL('../src/world3d/WorldEngine.ts', import.meta.url), 'utf8');
+assert.ok(engine.includes('packedEarth.color.setRGB(decalTint'), 'unlit foundation tinted by darkness');
+console.log('building-design 20/20');

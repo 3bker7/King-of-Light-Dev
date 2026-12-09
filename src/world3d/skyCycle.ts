@@ -42,10 +42,10 @@ const GOLDEN_SKY_HEX = 0xd88c5c;
 
 // Cool nocturnal palette (distinct color temperature, never a dimmed day scene)
 const NIGHT_MOON_HEX = 0x8fb4ff;
-const NIGHT_HEMI_SKY_HEX = 0x35507e;
-const NIGHT_HEMI_GROUND_HEX = 0x4a3a28;
-const NIGHT_FOG_HEX = 0x121c33;
-const NIGHT_SKY_HEX = 0x0b1326;
+const NIGHT_HEMI_SKY_HEX = 0x5b7db3;
+const NIGHT_HEMI_GROUND_HEX = 0x7a6242;
+const NIGHT_FOG_HEX = 0x2a3d63;
+const NIGHT_SKY_HEX = 0x1b2c4a;
 
 function clamp01(v: number): number {
   if (!Number.isFinite(v)) return 0;
@@ -112,7 +112,7 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
   const goldenFactor = Math.sin(dayElevation * Math.PI);
 
   // Directional light intensity: 0.35 moonlight floor -> 2.55 noon anchor
-  const sunIntensity = lerp(0.68, 2.55, dayElevation);
+  const sunIntensity = lerp(1.18, 2.55, dayElevation);
 
   // Directional light color temperature: cool moon -> warm amber dawn/dusk -> noon white-gold
   const baseLightHex = lerpColorHex(
@@ -136,7 +136,7 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
     GOLDEN_HEMI_GROUND_HEX,
     goldenFactor * 0.35
   );
-  const hemiIntensity = lerp(0.54, 0.64, dayElevation);
+  const hemiIntensity = lerp(0.9, 0.64, dayElevation);
 
   // Fog & sky color temperature
   const fogBase = lerpColorHex(NIGHT_FOG_HEX, NOON_FOG_HEX, 1 - darkness);
@@ -146,8 +146,8 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
   const skyColorHex = lerpColorHex(skyBase, GOLDEN_SKY_HEX, goldenFactor * 0.5);
 
   // Exposure stays strictly >= 0.85 so night remains readable while 12:00 hits exact 1.08
-  const exposure = lerp(1.04, 1.08, dayElevation);
-  const envIntensity = lerp(0.52, 0.82, dayElevation);
+  const exposure = lerp(1.18, 1.08, dayElevation);
+  const envIntensity = lerp(0.74, 0.82, dayElevation);
 
   // Sun arc (06:00 -> 18:00): sweeps East -> Noon (+70, 78, +40) -> West
   const sunP = clamp01(

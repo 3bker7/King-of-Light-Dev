@@ -1168,6 +1168,13 @@ export class WorldEngine {
     this.hemiLight.color.setHex(sky.hemiSkyHex);
     this.hemiLight.groundColor.setHex(sky.hemiGroundHex);
     this.hemiLight.intensity = sky.hemiIntensity;
+    // Owner night defect 2026-12-09 20:44: foundation decals use an
+    // unlit basic material, so at night they stayed bright while lit
+    // buildings/terrain went near-black — empty glowing circles.
+    // Tint the decal with darkness so buildings stay the readable layer.
+    const decalTint = 0.92 - sky.darkness * 0.38;
+    this.buildingLib.materials.packedEarth.color.setRGB(decalTint, decalTint, decalTint);
+    this.buildingLib.materials.blobShadow.opacity = 0.72 - sky.darkness * 0.27;
 
     // Perf68: shadowless tiers (T2/T3, manual low) lose shadow depth;
     // a small exposure lift keeps colours readable instead of dull.
