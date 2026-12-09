@@ -160,7 +160,7 @@ export function BankOverlay({
   }, [state.peoplesBank, state.cubes, state.prices, state.totalMonths]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 md:p-6 bg-black/60 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 md:p-6 bg-black/70">
       <div
         className="w-full max-w-2xl max-h-[92vh] flex flex-col parchment-panel border-2 border-[#C9962E] shadow-2xl rounded-2xl overflow-hidden"
         dir="rtl"

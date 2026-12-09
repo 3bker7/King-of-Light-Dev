@@ -170,6 +170,14 @@ export function sanitizePoliceRecordsOnHydrate(
   return clean;
 }
 
+// Playtest logic law: adulthood is one threshold everywhere a person is
+// presented as able to marry, seek work, or become a parent. Keep these
+// aliases together so a future change cannot fork the visible rules.
+export const ADULT_AGE_YEARS = 18;
+export const MIN_MARRIAGE_AGE_YEARS = ADULT_AGE_YEARS;
+export const MIN_WORK_SEEKING_AGE_YEARS = ADULT_AGE_YEARS;
+export const MIN_PARENT_AGE_YEARS = ADULT_AGE_YEARS;
+
 export function ageYears(
   citizen: Pick<Citizen, 'birthMonth'>,
   stateOrMonth: { totalMonths: number } | number
@@ -335,9 +343,9 @@ export function buildSeededFoundingSpecs(seed: number): FoundingSpec[] {
         spouseSeedIdx: husbandIdx,
       });
       specs[husbandIdx].spouseSeedIdx = wifeIdx;
-      // Children: oldest at least 16 years younger than the mother,
+      // Children: oldest at least 18 years younger than the mother,
       // spaced 2-4 years apart, never more than the rolled count.
-      let childAge = Math.min(int(2, 13), wifeAge - 16);
+      let childAge = Math.min(int(2, 13), wifeAge - MIN_PARENT_AGE_YEARS, husbandAge - MIN_PARENT_AGE_YEARS);
       for (let k = 0; k < kidCount && childAge >= 1; k++) {
         push(gender(), childAge, householdIdx, familyNameSeed, {
           parentSeedIdxs: [husbandIdx, wifeIdx],
@@ -470,13 +478,13 @@ export function generateInitialCitizens(
   const classicSpecs: SeedSpec[] = [
     // Household 1 (home1)
     { gender: 'm', age: 32, householdIdx: 1, spouseSeedIdx: 1 }, // 0: Father 1
-    { gender: 'f', age: 29, householdIdx: 1, spouseSeedIdx: 0 }, // 1: Mother 1
+    { gender: 'f', age: 31, householdIdx: 1, spouseSeedIdx: 0 }, // 1: Mother 1
     { gender: 'm', age: 13, householdIdx: 1, parentSeedIdxs: [0, 1] }, // 2: Child 13 (turns 14 on month 1)
     { gender: 'f', age: 11, householdIdx: 1, parentSeedIdxs: [0, 1] }, // 3: Child 11 (turns 14 on month 3)
     { gender: 'm', age: 64, householdIdx: 1 }, // 4: Elder
     // Household 2 (home2)
     { gender: 'm', age: 36, householdIdx: 2, spouseSeedIdx: 6 }, // 5: Father 2
-    { gender: 'f', age: 33, householdIdx: 2, spouseSeedIdx: 5 }, // 6: Mother 2
+    { gender: 'f', age: 34, householdIdx: 2, spouseSeedIdx: 5 }, // 6: Mother 2
     { gender: 'm', age: 16, householdIdx: 2, parentSeedIdxs: [5, 6] }, // 7: Teen 16
     { gender: 'f', age: 12, householdIdx: 2, parentSeedIdxs: [5, 6] }, // 8: Child 12 (turns 14 on month 2)
     { gender: 'f', age: 24, householdIdx: 2 }, // 9: Single worker-age adult in household 2
@@ -527,7 +535,7 @@ export function generateInitialCitizens(
       : spec.householdIdx === 1
         ? home1
         : home2;
-    const isAdultCv = spec.age >= 14;
+    const isAdultCv = spec.age >= MIN_WORK_SEEKING_AGE_YEARS;
     const birthMonth = totalMonths - spec.age;
     citizens.push({
       id,
@@ -606,7 +614,7 @@ export function generateInitialCitizens(
       const motherAttrs = generateBellAttrs(rng);
       const fAge = 24 + Math.floor(rng() * 14);
       const mAge = 22 + Math.floor(rng() * 12);
-      const cAge = 4 + Math.floor(rng() * 9);
+      const cAge = Math.min(4 + Math.floor(rng() * 9), mAge - MIN_PARENT_AGE_YEARS, fAge - MIN_PARENT_AGE_YEARS);
       const fBirth = totalMonths - fAge;
       const mBirth = totalMonths - mAge;
       const cBirth = totalMonths - cAge;
@@ -683,8 +691,8 @@ export function generateInitialCitizens(
           opinionOfKing: 0,
           needHistory7: [],
           preferredVenueCubeId: null,
-          cvFiled: cAge >= 14,
-          cvFiledMonth: cAge >= 14 ? totalMonths : null,
+          cvFiled: cAge >= MIN_WORK_SEEKING_AGE_YEARS,
+          cvFiledMonth: cAge >= MIN_WORK_SEEKING_AGE_YEARS ? totalMonths : null,
           housingRequestMonth: null,
           marriedMonth: null,
         }
@@ -861,7 +869,8 @@ function buildBirthCoupleIndex(
     // could father a child 60+ years his junior, breaking the game's
     // own documented parent-gap bound (14–45, family harness). Gate
     // the father symmetrically at the invariant's upper bound.
-    if (ageYears(husband, totalMonths) > 45) continue;
+    const husbandAge = ageYears(husband, totalMonths);
+    if (husbandAge < MIN_PARENT_AGE_YEARS || husbandAge > 45) continue;
 
     const mMonth = Math.min(
       wife.marriedMonth ?? totalMonths - 1,
@@ -1164,7 +1173,7 @@ export function reconcileCitizens(input: ReconcileInput): ReconcileResult {
       const arrivalFamily = pickFamilyName(hhId * 131 + totalMonths);
       const fAge = 22 + Math.floor(rng() * 17);
       const mAge = 20 + Math.floor(rng() * 17);
-      const cAge = 1 + Math.floor(rng() * 6);
+      const cAge = Math.min(1 + Math.floor(rng() * 6), mAge - MIN_PARENT_AGE_YEARS, fAge - MIN_PARENT_AGE_YEARS);
       const fAttrs = generateBellAttrs(rng);
       const mAttrs = generateBellAttrs(rng);
       const cGender: 'm' | 'f' = rng() < 0.5 ? 'm' : 'f';
@@ -1654,6 +1663,7 @@ export function sanitizeCitizensOnHydrate(
     let jobThemeId: ThemeId | null = null;
     let employerId: number | null = null;
     if (
+      safeTotalMonths - birthMonth >= MIN_WORK_SEEKING_AGE_YEARS &&
       typeof raw.jobCubeId === 'number' &&
       typeof raw.jobThemeId === 'string' &&
       raw.jobThemeId in THEMES
@@ -1721,7 +1731,7 @@ export function sanitizeCitizensOnHydrate(
     };
 
     const age = safeTotalMonths - birthMonth;
-    const cvFiled = Boolean(raw.cvFiled) || age >= 14;
+    const cvFiled = age >= MIN_WORK_SEEKING_AGE_YEARS && (Boolean(raw.cvFiled) || age >= MIN_WORK_SEEKING_AGE_YEARS);
     const cvFiledMonth = cvFiled
       ? typeof raw.cvFiledMonth === 'number' && Number.isFinite(raw.cvFiledMonth)
         ? Math.min(safeTotalMonths, Math.trunc(raw.cvFiledMonth))

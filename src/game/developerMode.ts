@@ -171,6 +171,47 @@ export function isLevelGateOpen(
   return level >= requiredLevel;
 }
 
+export interface LevelGateState {
+  open: boolean;
+  /** True when the gate is open ONLY because developer mode is
+   *  active (the kingdom level alone would keep it locked). */
+  openedByDeveloper: boolean;
+  /** The exact condition, in Arabic, for a locked card — or the
+   *  developer-open note. Never empty: a locked card must always
+   *  say what opens it (playtest fix, 2026-12-09). */
+  reasonAr: string;
+}
+
+/**
+ * One resolver for every visible level-locked card, for callers that
+ * already hold the resolved developer boolean (components receive
+ * `isDeveloper` from the App layer). Locked ⇒ the condition is
+ * named; developer-active ⇒ actually open, and labelled as such.
+ * This is a LEVEL gate only — it never touches PRO tier, which
+ * stays exactly as timeSpeed.isProTier decides it.
+ */
+export function resolveLevelGate(
+  requiredLevel: number,
+  level: number,
+  developerActive: boolean
+): LevelGateState {
+  if (level >= requiredLevel) {
+    return { open: true, openedByDeveloper: false, reasonAr: '' };
+  }
+  if (developerActive) {
+    return {
+      open: true,
+      openedByDeveloper: true,
+      reasonAr: `مفتوح بوضع المطوّر — للاعب العادي يُفتح عند المستوى ${requiredLevel}.`,
+    };
+  }
+  return {
+    open: false,
+    openedByDeveloper: false,
+    reasonAr: `مقفل — يُفتح عند الوصول إلى المستوى ${requiredLevel} (مستواك الآن ${level}).`,
+  };
+}
+
 /**
  * Daily caps: the shared bourse daily volume cap was ABOLISHED for
  * everyone by the OPEN BOURSE ruling (owner, 2026-12-06 15:06) —

@@ -56,6 +56,8 @@ interface BourseModalProps {
   onClose: () => void;
   /** Actionable deep-links: execute a «وجهتك» remedy from the panel. */
   onExecuteRemedy?: (action: AdvisorAction) => void;
+  isDeveloper?: boolean;
+  developerMarketBlocked?: boolean;
 }
 
 export function BourseModal({
@@ -68,6 +70,8 @@ export function BourseModal({
   onTrade,
   onClose,
   onExecuteRemedy,
+  isDeveloper = false,
+  developerMarketBlocked = false,
 }: BourseModalProps) {
   return (
     <div
@@ -114,6 +118,8 @@ export function BourseModal({
             worldFromLocalLines={worldFromLocalLines}
             onTrade={onTrade}
             onExecuteRemedy={onExecuteRemedy}
+            isDeveloper={isDeveloper}
+            developerMarketBlocked={developerMarketBlocked}
           />
         </div>
       </div>
@@ -128,7 +134,7 @@ interface Level2ModalProps {
 export function Level2CelebrationModal({ onClose }: Level2ModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55">
-      <div className="w-full max-w-md parchment-panel border-2 border-[#C9962E] p-5 space-y-4">
+      <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto parchment-scroll parchment-panel border-2 border-[#C9962E] p-5 space-y-4">
         <div className="text-center space-y-2">
           <div className="w-12 h-12 mx-auto rounded-2xl bg-[#14524A] text-[#F2CA6B] flex items-center justify-center shadow">
             <Crown className="w-6 h-6" />
@@ -175,7 +181,7 @@ interface Level3SoonModalProps {
 export function Level3ComingSoonModal({ onClose }: Level3SoonModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55">
-      <div className="w-full max-w-md parchment-panel border-2 border-[#C9962E] p-5 space-y-4 text-center">
+      <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto parchment-scroll parchment-panel border-2 border-[#C9962E] p-5 space-y-4 text-center">
         <div className="w-12 h-12 mx-auto rounded-2xl bg-[#14524A] text-[#F2CA6B] flex items-center justify-center shadow">
           <Award className="w-6 h-6" />
         </div>

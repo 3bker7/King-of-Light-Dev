@@ -44,6 +44,92 @@ action small enough that it never slows delivery.
   0.515ms base, overlap 24.8 vs 26.8 pair-sec, contact 54.0 vs 59.1,
   exact stacks 0.0 vs 7.1; building-design contrast probe 18/18.
 
+## Incident: FPS collapse under windows + armed placement after build (2026-12-09)
+
+- Cause: `backdrop-blur` sat over the live WebGL canvas (advisor, bank,
+  entry card) and the world kept simulating/rendering at full rate
+  under heavy full-screen windows; placement mode also stayed armed
+  after a successful build, and a few basic panels/banners had no
+  height/width bound for short or narrow screens.
+- Fix: solid/translucent backdrops only (no backdrop or CSS blur over
+  the scene); `heavyOverlayOpen` in App throttles world drawing to a
+  250 ms heartbeat via WorldCanvas -> `WorldEngine.setRenderSuspended`
+  (logic ticks untouched, full rate resumes on close); placement exits
+  only when the reducer's real cube proves the build succeeded
+  (`src/game/placementOutcome.ts`), so a refused tap stays armed;
+  level/PRO modals cap height and scroll, fixed banners and the
+  active-build banner are viewport-bounded.
+- Preventive action (automated): `tests/playtest-perf-ui-test.ts`
+  fails if any blur returns to `src`, if the heavy-window throttle
+  wiring breaks, if placement success is faked by a refusal or a
+  pre-existing building, or if a fixed overlay ships without a
+  height bound/scroll. Run it before pushing any overlay, placement,
+  or rendering change. Note: no Gemini code was present in this
+  sandbox to merge — the fix was implemented and verified locally
+  rather than taken as-is.
+
+## Incident: playtest world-logic contradictions (2026-12-09)
+
+- Cause: adulthood was forked across systems (CV/work at 14, marriage at
+  15, motherhood at 18 with no father lower bound and generated parent
+  gaps below 18); the map counted the player's own kingdom inside the
+  nearest kingdoms; embassy/travel self-targets could survive stale UI
+  state; the police chip counted civil records instead of guards; play
+  time only accrued after King's Coin unlock and could label yesterday
+  as today; no truthful last-save/sync indicator existed.
+- Fix: one adulthood threshold (18) for marriage, work-seeking and
+  parenthood at the entry points; generated parent gaps >= 18; nearest
+  means nearest OTHER kingdoms; self-embassy/self-travel rejected in
+  logic and UI target derivation; police count means palace guards with
+  records labelled separately; play time accrues before unlock (salary
+  entitlement stays gated) and stale days display as zero today; a
+  last-save marker is written only after the real local save succeeds
+  and shown with the cloud-sync state. PRO and Firebase rules untouched.
+- Preventive action (automated): `tests/playtest-world-logic-test.ts`
+  (25 checks) pins every rule above, including 300 seeded founding
+  families. Run it before pushing any citizen-age, labor, marriage,
+  embassy, visa, world-map, police-count, play-time, or save-indicator
+  change. Gemini code suggestions for this area must pass this gate plus
+  frozen install, lint, build/check:deploy, and the relevant suites
+  before adoption — never merge them unverified.
+
+## Incident: playtest logic contradictions (2026-12-09)
+
+- Problems: the market sell form opened at a fixed qty 10 (invalid
+  against smaller stock, publish silently disabled, developer block
+  surfacing only after submit, reservation read as goods lost);
+  three screens showed three different worker counts computed three
+  ways (bare `jobThemeId` incl. stale records, abstract slot
+  capacity labelled as people, strict registry triple); the advisor
+  counted flour as food, called an unstaffed farm a food source,
+  and called any pile of 20 a sellable surplus; level-locked cards
+  (bourse panel, material card, build categories) stayed locked or
+  silent even for developer mode / on a phone.
+- Fix: sell-form defaults/validation/reservation text derived in
+  `src/net/worldMarket.ts` (`getDefaultListingForm`,
+  `validateListingForm`, `MARKET_RESERVATION_EXPLANATION_AR`) with
+  the developer block shown before any form; one worker-count
+  source `src/game/workerCounts.ts` (needed / registered /
+  staffedCapacity / vacant / staleRecords, each labelled) read by
+  Palace + Inspector; advisor truth helpers in `src/game/advisor.ts`
+  (`advisorFoodDaysLeft` via `getTotalFood`, `foodSourceState` via
+  `computeStaffing`, `pickAdvisorSurplusResource` above a week
+  reserve); one level-gate resolver `resolveLevelGate` in
+  `src/game/developerMode.ts` (locked ⇒ condition named,
+  developer-active ⇒ actually open; PRO untouched).
+- Preventive action (automated): `tests/playtest-logic-test.ts`
+  (33 checks) pins defaults for every resource/stock, early named
+  refusals, stale-worker exclusion, flour≠food, unstaffed≠source,
+  reserve-bound surplus, locked-condition text, developer opening,
+  and the wiring of each surface to the single source. Run it
+  before pushing any market / labor / advisor / gate change.
+- Wiring still owed by the App layer (not touched in this sandbox
+  slice): pass `developerMarketBlocked={isDeveloperMarketBlocked(user)}`
+  to `MarketOverlay`, `BourseModal`, and `Inspector`, plus
+  `isDeveloper` to `BourseModal`. Until then the early developer
+  refusal renders only where the prop is supplied; the existing
+  handler-level block remains the backstop.
+
 ## Template for the next problem
 
 1. Name the problem and its proven cause.

@@ -115,6 +115,7 @@ import { BoursePanel } from './BoursePanel';
 import { RemedyText } from './RemedyText';
 import { CitizenCard, type CitizenInfo } from './CitizenCard';
 import { MaterialRequirementsCard } from './MaterialRequirementsCard';
+import { computeWorkerCounts, workersAtSlot } from '../game/workerCounts';
 import type { PalaceOfficeTab } from './PalaceOfficesOverlay';
 import { ThemeIcon } from './ResourceIcon';
 
@@ -169,6 +170,8 @@ interface InspectorProps {
       bourse tab and material-requirements panels read as unlocked
       for the developer's account at any level. */
   isDeveloper?: boolean;
+  /** Developer account (both modes): market/bourse trades blocked. */
+  developerMarketBlocked?: boolean;
   onTrade: (
     resource: TradedResourceKey,
     side: 'buy' | 'sell',
@@ -454,11 +457,14 @@ function SlotCard({
   // street; her name here opens her full profile at any hour.
   const slotWorkers =
     gameState && def.workers > 0
-      ? gameState.citizens.filter(
-          (c) =>
-            c.jobCubeId === cube.id &&
-            (c.jobSlot ?? 0) === slot &&
-            c.jobThemeId === themeId
+      ? workersAtSlot(
+          computeWorkerCounts(
+            gameState.cubes,
+            gameState.citizens,
+            gameState.population
+          ),
+          cube.id,
+          slot
         )
       : [];
   const isCommercialVenue =
@@ -1102,6 +1108,7 @@ export function Inspector({
   worldBourseDay,
   worldBourseUsedToday,
   isDeveloper = false,
+  developerMarketBlocked = false,
   onTrade,
 }: InspectorProps) {
   const [upkeepHelpOpen, setUpkeepHelpOpen] = useState(false);
@@ -1152,7 +1159,8 @@ export function Inspector({
       cvs,
       housingQueue,
       marriagesThisMonth,
-      policeTotal: state.policeRecords.length,
+      // Police count means people on guard duty, not civil-record entries.
+      policeTotal: state.citizens.filter((c) => c.jobThemeId === 'palace').length,
     };
   }, [isPalaceSelected, state.citizens, state.totalMonths, state.policeRecords]);
 
@@ -1863,7 +1871,9 @@ export function Inspector({
                   : 0;
                 const jobLabel = applicant?.jobThemeId
                   ? STRINGS.themes[applicant.jobThemeId].name
-                  : 'باحث عن عمل';
+                  : applicantAge < 18
+                    ? 'قاصر — لا يبحث عن عمل'
+                    : 'باحث عن عمل';
                 return (
                   <div
                     key={req.id}
@@ -2217,6 +2227,8 @@ export function Inspector({
           worldBourseUsedToday={worldBourseUsedToday}
           onTrade={onTrade}
           onExecuteRemedy={onExecuteRemedy}
+          isDeveloper={isDeveloper}
+          developerMarketBlocked={developerMarketBlocked}
         />
       ) : (
         <section className="space-y-2.5">
@@ -2225,10 +2237,14 @@ export function Inspector({
               {STRINGS.people.housingRatio(state.population, capacity)}
             </span>
             <span>
-              {STRINGS.people.workersRatio(
-                staffing.totalWorkersEmployed,
-                staffing.totalWorkersNeeded
-              )}
+              {(() => {
+                const counts = computeWorkerCounts(
+                  state.cubes,
+                  state.citizens,
+                  state.population
+                );
+                return `العمال المعيّنون: ${counts.registered} / المطلوب ${counts.needed}`;
+              })()}
             </span>
           </div>
 
@@ -2612,6 +2628,7 @@ export function Inspector({
                       (activeBuildTheme ?? inspectedShortTheme) as ThemeId
                     }
                     level={state.level}
+                    isDeveloper={isDeveloper}
                     warehouse={state.warehouse}
                     gold={state.gold + (state.treasurySilver ?? 0) / 100}
                     prices={state.prices}
@@ -2721,6 +2738,7 @@ export function Inspector({
                           (activeBuildTheme ?? inspectedShortTheme) as ThemeId
                         }
                         level={state.level}
+                        isDeveloper={isDeveloper}
                         warehouse={state.warehouse}
                         gold={state.gold}
                         prices={state.prices}

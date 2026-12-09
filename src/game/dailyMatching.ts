@@ -13,7 +13,7 @@
 // is a no-op (matching is deterministic in totalMonths, and attributes
 // never change, so a challenger who cannot clear the bar today cannot
 // clear it tomorrow either).
-import { ageYears } from './citizens';
+import { MIN_WORK_SEEKING_AGE_YEARS, ageYears } from './citizens';
 import { runLaborMatching } from './laborOffice';
 import { addCitizenMemory } from './personality';
 import { runPrivateLaborMatching } from './privateJobs';
@@ -45,7 +45,7 @@ export function runDailyLaborMatching(
 ): DailyLaborMatchingResult {
   const totalMonths = Math.max(0, Math.trunc(input.totalMonths));
 
-  // (a) CV filing at 14 — the aging milestone-1 rule, applied daily so
+  // (a) CV filing at adulthood — the aging milestone-1 rule, applied daily so
   // a birthday mid-month is visible to matching the same day.
   let next: Citizen[] = input.citizens.map((c) => ({
     ...c,
@@ -56,7 +56,7 @@ export function runDailyLaborMatching(
   }));
   let cvsFiled = 0;
   for (const c of next) {
-    if (ageYears(c, totalMonths) >= 14 && !c.cvFiled) {
+    if (ageYears(c, totalMonths) >= MIN_WORK_SEEKING_AGE_YEARS && !c.cvFiled) {
       c.cvFiled = true;
       c.cvFiledMonth = totalMonths;
       cvsFiled += 1;

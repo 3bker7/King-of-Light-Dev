@@ -1,5 +1,6 @@
 import { getHousedHouseholdHeadIds } from './aging';
 import {
+  MIN_MARRIAGE_AGE_YEARS,
   ageYears,
   createPoliceRecord,
   getNextHouseholdId,
@@ -47,7 +48,7 @@ export function canMarry(
   if (a.gender === b.gender) return { ok: false, reason: 'same_gender' };
   if (areCloseRelatives(a, b)) return { ok: false, reason: 'close_relative' };
 
-  if (ageYears(a, totalMonths) < 15 || ageYears(b, totalMonths) < 15) {
+  if (ageYears(a, totalMonths) < MIN_MARRIAGE_AGE_YEARS || ageYears(b, totalMonths) < MIN_MARRIAGE_AGE_YEARS) {
     return { ok: false, reason: 'underage' };
   }
 
@@ -233,7 +234,7 @@ export function countMarriageEligibleSingles(
   let count = 0;
   for (const c of citizens) {
     if (c.spouseId !== null) continue;
-    if (ageYears(c, totalMonths) < 15) continue;
+    if (ageYears(c, totalMonths) < MIN_MARRIAGE_AGE_YEARS) continue;
     if (c.jobCubeId !== null || c.cvFiled) count += 1;
   }
   return count;
@@ -260,7 +261,7 @@ export function runMarriageOffice(
       c.gender === 'm' &&
       c.spouseId === null &&
       !(excludedCitizenIds?.has(c.id)) &&
-      ageYears(c, totalMonths) >= 15 &&
+      ageYears(c, totalMonths) >= MIN_MARRIAGE_AGE_YEARS &&
       (c.jobCubeId !== null || c.cvFiled)
   );
   const females = currentCitizens.filter(
@@ -268,7 +269,7 @@ export function runMarriageOffice(
       c.gender === 'f' &&
       c.spouseId === null &&
       !(excludedCitizenIds?.has(c.id)) &&
-      ageYears(c, totalMonths) >= 15 &&
+      ageYears(c, totalMonths) >= MIN_MARRIAGE_AGE_YEARS &&
       (c.jobCubeId !== null || c.cvFiled)
   );
 

@@ -209,8 +209,9 @@
 .entry-cloud {
   position: absolute;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.75);
-  filter: blur(14px);
+  /* Soft edge from the gradient itself — never a blur filter over the
+     live scene (playtest perf law, 2026-12-09). */
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 70%);
   animation: entry-drift linear infinite;
 }
 .entry-palette-night .entry-cloud {
@@ -218,7 +219,7 @@
 }
 .entry-palette-dusk .entry-cloud,
 .entry-palette-dawn .entry-cloud {
-  background: rgba(255, 214, 170, 0.65);
+  background: radial-gradient(ellipse at center, rgba(255, 214, 170, 0.65) 0%, rgba(255, 214, 170, 0) 70%);
 }
 
 /* Entry experience: desert dawn intro (EntryExperience.tsx) */

@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { SharesPanel } from './SharesPanel';
-import { ageYears } from '../game/citizens';
+import { ADULT_AGE_YEARS, ageYears } from '../game/citizens';
 import { CHAIN_INTRO_CARDS } from '../game/chains';
 import { kingsCoinLines } from '../game/kingsCoin';
 import {
@@ -25,6 +25,7 @@ import {
 } from '../game/inheritance';
 import { getHousingQueue } from '../game/housingOffice';
 import { getActiveCVs } from '../game/laborOffice';
+import { computeWorkerCounts } from '../game/workerCounts';
 import { flooredWage } from '../game/payroll';
 import { wageMarketLines } from '../game/wagePressure';
 import { countMarriageEligibleSingles } from '../game/marriageOffice';
@@ -527,15 +528,14 @@ export function PalaceOfficesOverlay({
     [citizens, state.cubes, totalMonths, state.wagePressure]
   );
 
-  const holdersByTheme = useMemo(() => {
-    const counts = new Map<ThemeId, number>();
-    for (const c of citizens) {
-      if (c.jobThemeId) {
-        counts.set(c.jobThemeId, (counts.get(c.jobThemeId) ?? 0) + 1);
-      }
-    }
-    return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
-  }, [citizens]);
+  // One worker-count source for every screen (workerCounts.ts):
+  // registered = named citizens seated on a live cube/slot/theme;
+  // a stale jobThemeId on a demolished building counts nowhere.
+  const workerCounts = useMemo(
+    () => computeWorkerCounts(state.cubes, citizens, state.population),
+    [state.cubes, citizens, state.population]
+  );
+  const holdersByTheme = workerCounts.byTheme;
 
   const housingQueue = useMemo(
     () => getHousingQueue(citizens, totalMonths),
@@ -762,6 +762,11 @@ export function PalaceOfficesOverlay({
                 <div className="font-extrabold text-[#2B2118]">
                   العاملون حسب المنشأة
                 </div>
+                <p className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
+                  معيّنون فعليًا {workerCounts.registered} · المطلوب{' '}
+                  {workerCounts.needed} · شاغر {workerCounts.vacant} · مقاعد
+                  في منشآت مشغّلة {workerCounts.staffedCapacity}
+                </p>
                 {holdersByTheme.length === 0 ? (
                   <p className="text-[11px] text-[#8A7759]">
                     لم يُعيَّن عمال بعد — يجري التوزيع في مطلع كل شهر.
@@ -1035,7 +1040,7 @@ export function PalaceOfficesOverlay({
                   السجل المدني المختوم (آخر 20 قيداً)
                 </span>
                 <span className="text-[11px] font-extrabold text-[#14524A] tabular-nums-latin">
-                  الإجمالي: {policeRecords.length}
+                  حرس القصر: {citizens.filter((c) => c.jobThemeId === 'palace').length} · القيود: {policeRecords.length}
                 </span>
               </div>
               {latestPoliceRecords.length === 0 ? (
@@ -1217,8 +1222,8 @@ export function PalaceOfficesOverlay({
                     ? `${STRINGS.themes[c.jobThemeId].name}${
                         c.employerId != null ? ' (خاص)' : ''
                       }`
-                    : age < 14
-                      ? 'طالب'
+                    : age < ADULT_AGE_YEARS
+                      ? 'قاصر — لا يبحث عن عمل'
                       : age >= 60
                         ? 'متقاعد'
                         : 'يبحث عن عمل';

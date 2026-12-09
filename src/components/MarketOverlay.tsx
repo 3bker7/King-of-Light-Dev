@@ -10,14 +10,16 @@ import {
   X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { BASE_BUY_PRICES, TRADED_RESOURCES } from '../game/constants';
+import { TRADED_RESOURCES } from '../game/constants';
 import { STRINGS } from '../game/strings';
 import type { GameState, TradedResourceKey } from '../game/types';
 import { getWorldEpochDay } from '../net/worldBourse';
 import {
   computeSaleSplit,
+  getDefaultListingForm,
   getListingPriceBounds,
-  MARKET_LISTING_TTL_DAYS,
+  MARKET_RESERVATION_EXPLANATION_AR,
+  validateListingForm,
 } from '../net/worldMarket';
 import {
   MAX_LISTINGS_PER_KINGDOM,
@@ -39,6 +41,10 @@ interface MarketOverlayProps {
   kingdomsByUid: ReadonlyMap<string, WorldKingdom>;
   filterSellerUid: string | null;
   busy: boolean;
+  /** Developer account (identity, both modes): trading is blocked
+   *  for administration only. Shown BEFORE any form is filled —
+   *  never as a surprise rejection after publishing. */
+  developerMarketBlocked?: boolean;
   errorMessage: string | null;
   onClearSellerFilter: () => void;
   onRefresh: () => void;
@@ -65,6 +71,7 @@ export function MarketOverlay({
   kingdomsByUid,
   filterSellerUid,
   busy,
+  developerMarketBlocked = false,
   errorMessage,
   onClearSellerFilter,
   onRefresh,
@@ -77,8 +84,14 @@ export function MarketOverlay({
   const [tab, setTab] = useState<MarketOverlayTab>('market');
   const [resourceFilter, setResourceFilter] = useState<TradedResourceKey | 'all'>('all');
   const [formResource, setFormResource] = useState<TradedResourceKey>('wheat');
-  const [formQty, setFormQty] = useState<number>(10);
-  const [formPrice, setFormPrice] = useState<number>(BASE_BUY_PRICES.wheat);
+  // Open on submittable values derived from the real stock (never a
+  // fixed 10 against a smaller warehouse).
+  const [formQty, setFormQty] = useState<number>(
+    () => getDefaultListingForm('wheat', state.warehouse.wheat ?? 0).qty
+  );
+  const [formPrice, setFormPrice] = useState<number>(
+    () => getDefaultListingForm('wheat', state.warehouse.wheat ?? 0).unitPrice
+  );
   const [formEmbassyOnly, setFormEmbassyOnly] = useState<boolean>(false);
 
   const worldDay = getWorldEpochDay();
@@ -105,19 +118,22 @@ export function MarketOverlay({
 
   const handleSelectFormResource = (r: TradedResourceKey) => {
     setFormResource(r);
-    setFormPrice(BASE_BUY_PRICES[r]);
-    const avail = state.warehouse[r] ?? 0;
-    setFormQty(avail > 0 ? Math.min(10, avail) : 1);
+    const defaults = getDefaultListingForm(r, state.warehouse[r] ?? 0);
+    setFormPrice(defaults.unitPrice);
+    setFormQty(defaults.qty);
   };
 
-  const canSubmitListing =
-    isOnline &&
-    !busy &&
-    myListings.length < MAX_LISTINGS_PER_KINGDOM &&
-    formQty >= 1 &&
-    formQty <= stockForForm &&
-    formPrice >= priceBounds.min &&
-    formPrice <= priceBounds.max;
+  const listingReasons = validateListingForm({
+    isOnline,
+    busy,
+    developerMarketBlocked,
+    activeListings: myListings.length,
+    resource: formResource,
+    qty: formQty,
+    unitPrice: formPrice,
+    stock: stockForForm,
+  });
+  const canSubmitListing = listingReasons.length === 0;
 
   return (
     <div
@@ -225,6 +241,18 @@ export function MarketOverlay({
               </p>
               <p className="text-[11px] text-[#6F5C43]">
                 سجّل الدخول عبر «العالم المشترك» لعرض بضائعك أو الشراء من الممالك الأخرى.
+              </p>
+            </div>
+          )}
+
+          {developerMarketBlocked && (
+            <div className="p-3 rounded-xl bg-[#F8E7C1] border border-[#E2BA64] text-center space-y-1">
+              <p className="font-extrabold text-[#8A5F12]">
+                حساب المطوّر — الإدارة فقط
+              </p>
+              <p className="text-[11px] text-[#6F5C43]">
+                لا بيع ولا شراء ولا تحصيل من حساب المطوّر في أي وضع — يمكنك
+                المشاهدة فقط، حتى لا يحرّك الحساب الإداري السوق المشترك.
               </p>
             </div>
           )}
@@ -365,6 +393,7 @@ export function MarketOverlay({
                               type="button"
                               disabled={
                                 busy ||
+                                developerMarketBlocked ||
                                 lockedByEmbassy ||
                                 state.gold < oneSplit.buyerPays
                               }
@@ -378,6 +407,7 @@ export function MarketOverlay({
                                 type="button"
                                 disabled={
                                   busy ||
+                                  developerMarketBlocked ||
                                   lockedByEmbassy ||
                                   state.gold < tenSplit.buyerPays
                                 }
@@ -390,7 +420,7 @@ export function MarketOverlay({
                             <button
                               type="button"
                               disabled={
-                                busy || lockedByEmbassy || maxAffordableQty <= 0
+                                busy || developerMarketBlocked || lockedByEmbassy || maxAffordableQty <= 0
                               }
                               onClick={() =>
                                 onBuyListing(listing.id, maxAffordableQty)
@@ -447,15 +477,20 @@ export function MarketOverlay({
 
                   <div>
                     <label className="block text-[10px] font-bold text-[#6F5C43] mb-1">
-                      الكمية (1–{Math.max(1, stockForForm)})
+                      الكمية (حتى {stockForForm} من مخزونك)
                     </label>
                     <input
                       type="number"
-                      min={1}
-                      max={Math.max(1, stockForForm)}
+                      min={0}
+                      max={Math.max(0, stockForForm)}
                       value={formQty}
                       onChange={(e) =>
-                        setFormQty(Math.max(1, Math.floor(Number(e.target.value) || 1)))
+                        setFormQty(
+                          Math.min(
+                            Math.max(0, stockForForm),
+                            Math.max(0, Math.floor(Number(e.target.value) || 0))
+                          )
+                        )
                       }
                       className="w-full px-2 py-1.5 rounded-lg bg-white border border-[#D8C496] text-[#2B2118] font-bold tabular-nums-latin"
                     />
@@ -472,7 +507,13 @@ export function MarketOverlay({
                       value={formPrice}
                       onChange={(e) =>
                         setFormPrice(
-                          Math.max(1, Math.floor(Number(e.target.value) || 1))
+                          Math.min(
+                            priceBounds.max,
+                            Math.max(
+                              priceBounds.min,
+                              Math.floor(Number(e.target.value) || priceBounds.min)
+                            )
+                          )
                         )
                       }
                       className="w-full px-2 py-1.5 rounded-lg bg-white border border-[#D8C496] text-[#2B2118] font-bold tabular-nums-latin"
@@ -508,9 +549,17 @@ export function MarketOverlay({
                 </div>
 
                 <p className="text-[10px] text-[#6F5C43] leading-relaxed">
-                  البضاعة المعروضة تُحجز من مخزنك وتنتظر مشترياً حقيقياً لمدة{' '}
-                  {MARKET_LISTING_TTL_DAYS} يوماً حقيقياً — لا بيع تلقائي، وإن انتهت المدة تعود لمخزنك كاملة.
+                  {MARKET_RESERVATION_EXPLANATION_AR}
+                  {canSubmitListing &&
+                    ` ستحجز الآن ${formQty} وحدة ويتبقى في مخزنك ${stockForForm - formQty}.`}
                 </p>
+                {listingReasons.length > 0 && (
+                  <ul className="text-[11px] font-bold text-[#8E2A1F] space-y-0.5">
+                    {listingReasons.map((reason) => (
+                      <li key={reason}>• {reason}</li>
+                    ))}
+                  </ul>
+                )}
               </div>
 
               {/* My active listings */}
@@ -545,7 +594,7 @@ export function MarketOverlay({
                         </div>
                         <button
                           type="button"
-                          disabled={busy}
+                          disabled={busy || developerMarketBlocked}
                           onClick={() => onCancelListing(l.id)}
                           className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FBE2DF] hover:bg-[#F5CCC7] border border-[#E5ABA3] text-[#8E2A1F] text-[11px] font-extrabold transition-colors disabled:opacity-40"
                         >
@@ -576,7 +625,7 @@ export function MarketOverlay({
               </div>
               <button
                 type="button"
-                disabled={!isOnline || busy || pendingClaimGold <= 0}
+                disabled={!isOnline || busy || developerMarketBlocked || pendingClaimGold <= 0}
                 onClick={onCollectClaims}
                 className="w-full py-2.5 px-4 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-sm font-extrabold transition-colors"
               >

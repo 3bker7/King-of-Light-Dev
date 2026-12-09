@@ -31,7 +31,7 @@ import {
   CHAIN_RESOURCE_KEYS,
   slotTheme,
 } from './chains';
-import { ageYears } from './citizens';
+import { MIN_WORK_SEEKING_AGE_YEARS, ageYears } from './citizens';
 import {
   sellClosedBusinessStock,
   type ClosureDebt,
@@ -387,7 +387,7 @@ export function runDailySolvencyPass(
           employerId: null,
           jobSinceMonth: null,
         };
-        if (ageYears(released, input.totalMonths) >= 14) {
+        if (ageYears(released, input.totalMonths) >= MIN_WORK_SEEKING_AGE_YEARS) {
           released.cvFiled = true;
           released.cvFiledMonth = input.totalMonths;
         }

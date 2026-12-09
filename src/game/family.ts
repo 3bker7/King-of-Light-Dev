@@ -25,7 +25,7 @@
 //     existing audited paths (spending.ts household food pooling).
 // ============================================================================
 
-import { ageYears } from './citizens';
+import { ADULT_AGE_YEARS, ageYears } from './citizens';
 import type {
   Citizen,
   DeceasedRecord,
@@ -37,7 +37,7 @@ import type {
 // Boundaries match the systems that already encode them:
 //   child  < 14  (food need 0.6, never works, never emigrates alone,
 //                 school ages 6-13 live inside this stage)
-//   youth  14-17 (food need 1.0, files a CV at 14, may marry at 15+,
+//   youth  14-17 (food need 1.0, no CV/marriage before adulthood,
 //                 still a minor for household purposes)
 //   adult  18-59 (full citizen: births eligible 18-40 for mothers,
 //                 class derivation, wardrobe, private sector)
@@ -71,7 +71,7 @@ export function lifeStageLabelAr(citizen: Citizen, totalMonths: number): string 
 
 /** A minor for household/guardianship purposes (cannot head a household). */
 export function isMinor(citizen: Citizen, totalMonths: number): boolean {
-  return ageYears(citizen, totalMonths) < 14;
+  return ageYears(citizen, totalMonths) < ADULT_AGE_YEARS;
 }
 
 // ---------------------------------------------------------------------------

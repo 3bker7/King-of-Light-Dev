@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { visualRandom } from './visualRng';
+import { shouldRenderFrame } from './renderThrottle';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { THEMES } from '../game/constants';
 import {
@@ -659,6 +660,11 @@ export class WorldEngine {
 
   private frameId = 0;
   private lastFrameTime = performance.now();
+  // Heavy-window throttle (renderThrottle.ts): while a full-screen
+  // window covers the world, visual sim + drawing drop to a slow
+  // heartbeat instead of collapsing FPS underneath the window.
+  private renderSuspended = false;
+  private lastRenderAtMs = 0;
   private elapsedTime = 0;
   private disposed = false;
   private resizeObserver: ResizeObserver;
@@ -3733,10 +3739,26 @@ export class WorldEngine {
     }
   }
 
+  /** Called by WorldCanvas when a heavy window opens/closes over the
+   *  world. Resuming resets the frame clock so the covered interval
+   *  never arrives as one giant simulation step. */
+  public setRenderSuspended(suspended: boolean): void {
+    if (this.renderSuspended === suspended) return;
+    this.renderSuspended = suspended;
+    if (!suspended) this.lastFrameTime = performance.now();
+  }
+
   private tick = () => {
     if (this.disposed) return;
 
     const now = performance.now();
+    if (!shouldRenderFrame(this.renderSuspended, now, this.lastRenderAtMs)) {
+      // Covered by a heavy window: keep the loop alive cheaply and
+      // draw only on the heartbeat (renderThrottle.ts).
+      this.frameId = requestAnimationFrame(this.tick);
+      return;
+    }
+    this.lastRenderAtMs = now;
     const rawDt = (now - this.lastFrameTime) / 1000;
     this.lastFrameTime = now;
     const dt = Math.min(Math.max(rawDt, 0.001), 0.05);

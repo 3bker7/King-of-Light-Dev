@@ -106,11 +106,16 @@ export function WorldMapOverlay({
     origPanY: 0,
   });
 
-  // Strictly enforce 200-kingdom cap nearest to myPos
-  const visibleKingdoms = useMemo(
-    () => selectNearestKingdoms(kingdoms, myPos, 200),
-    [kingdoms, myPos]
+  // Nearest OTHER kingdoms; my own kingdom is drawn separately and must
+  // not consume one of the advertised nearest slots.
+  const nearestOtherKingdoms = useMemo(
+    () => selectNearestKingdoms(kingdoms, myPos, 200, myUid),
+    [kingdoms, myPos, myUid]
   );
+  const visibleKingdoms = useMemo(() => {
+    const mine = myUid ? kingdoms.find((k) => k.uid === myUid) : undefined;
+    return mine ? [...nearestOtherKingdoms, mine] : nearestOtherKingdoms;
+  }, [kingdoms, myUid, nearestOtherKingdoms]);
 
   const kingdomByUid = useMemo(() => {
     const map = new Map<string, WorldKingdom>();
@@ -402,7 +407,7 @@ export function WorldMapOverlay({
             <div>
               <h2 className="text-sm font-extrabold">خريطة العالم</h2>
               <p className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
-                أقرب {visibleKingdoms.length} مملكة (بحد أقصى 200) · موقعك ({myPos.wx}, {myPos.wy})
+                أقرب {nearestOtherKingdoms.length} مملكة أخرى (بحد أقصى 200) · موقعك ({myPos.wx}, {myPos.wy})
               </p>
             </div>
           </div>

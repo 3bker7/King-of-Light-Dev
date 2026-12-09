@@ -1,5 +1,5 @@
 import { GENESIS_MINIMUM_WAGE_GOLD, THEMES, WAGE_BY_THEME } from './constants';
-import { ageYears, createPoliceRecord, sumCitizenWealth } from './citizens';
+import { MIN_WORK_SEEKING_AGE_YEARS, ageYears, createPoliceRecord, sumCitizenWealth } from './citizens';
 import { scoreCitizenForTheme } from './laborOffice';
 import { wageFactorFor } from './wagePressure';
 import { applyWageTaxTransform, DEFAULT_TAX_POLICY } from './taxPolicy';
@@ -130,7 +130,7 @@ export function syncPrivateAds(input: {
       c.jobThemeId = null;
       c.employerId = null;
       c.jobSinceMonth = null;
-      if (ageYears(c, currentMonth) >= 14) {
+      if (ageYears(c, currentMonth) >= MIN_WORK_SEEKING_AGE_YEARS) {
         c.cvFiled = true;
         c.cvFiledMonth = currentMonth;
       }
@@ -291,7 +291,7 @@ export function runPrivateLaborMatching(input: {
       for (const c of nextCitizens) {
         // Only unemployed citizens with active CVs (no poaching from crown or other private jobs)
         if (c.jobCubeId !== null) continue;
-        if (!c.cvFiled || ageYears(c, currentMonth) < 14) continue;
+        if (!c.cvFiled || ageYears(c, currentMonth) < MIN_WORK_SEEKING_AGE_YEARS) continue;
         // Hardening 4: Owner cannot employ himself or his spouse
         if (
           c.id === ad.ownerId ||
@@ -408,7 +408,7 @@ export function runPrivatePayroll(input: {
         worker.jobThemeId = null;
         worker.employerId = null;
         worker.jobSinceMonth = null;
-        if (ageYears(worker, currentMonth) >= 14) {
+        if (ageYears(worker, currentMonth) >= MIN_WORK_SEEKING_AGE_YEARS) {
           worker.cvFiled = true;
           worker.cvFiledMonth = currentMonth;
         }
@@ -460,7 +460,7 @@ export function runPrivatePayroll(input: {
       worker.jobThemeId = null;
       worker.employerId = null;
       worker.jobSinceMonth = null;
-      if (ageYears(worker, currentMonth) >= 14) {
+      if (ageYears(worker, currentMonth) >= MIN_WORK_SEEKING_AGE_YEARS) {
         worker.cvFiled = true;
         worker.cvFiledMonth = currentMonth;
       }
@@ -563,9 +563,9 @@ export function cleanupEmigratedPrivateOwners(input: {
         jobSlot: null,
         jobThemeId: null,
         employerId: null,
-        cvFiled: ageYears(c, currentMonth) >= 14 ? true : c.cvFiled,
+        cvFiled: ageYears(c, currentMonth) >= MIN_WORK_SEEKING_AGE_YEARS ? true : c.cvFiled,
         cvFiledMonth:
-          ageYears(c, currentMonth) >= 14 ? currentMonth : c.cvFiledMonth,
+          ageYears(c, currentMonth) >= MIN_WORK_SEEKING_AGE_YEARS ? currentMonth : c.cvFiledMonth,
       };
     }
     return c;

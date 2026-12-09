@@ -521,7 +521,7 @@ export function EntryExperience() {
           </p>
         </div>
 
-        <div className="entry-card mt-7 w-full rounded-2xl border border-[#C9962E]/40 bg-[#0A2A25]/85 p-5 shadow-[0_18px_50px_rgba(0,0,0,0.5)] backdrop-blur-sm">
+        <div className="entry-card mt-7 w-full rounded-2xl border border-[#C9962E]/40 bg-[#0A2A25]/95 p-5 shadow-[0_18px_50px_rgba(0,0,0,0.5)]">
           {!loaded ? (
             <div className="entry-state-loading">
               <div className="flex items-end justify-between">

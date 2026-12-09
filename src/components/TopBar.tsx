@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Bell,
   ChevronDown,
@@ -46,6 +46,7 @@ import {
   type DeveloperModePreference,
 } from '../game/developerMode';
 import { getNextPrayer } from '../game/prayer';
+import { formatLastSaveAr, readLastSavedAtMarker } from '../game/saveIndicator';
 import {
   QUALITY_MODE_NAMES_AR,
   QUALITY_TIER_NAMES_AR,
@@ -239,6 +240,19 @@ export function TopBar({
   // column, tapping again («إخفاء القائمة») returns the scene. At lg+
   // the cluster is in the header row as always (toggle hidden).
   const [sideMenuOpen, setSideMenuOpen] = useState(false);
+  const [lastSavedAt, setLastSavedAt] = useState<number | null>(() =>
+    readLastSavedAtMarker()
+  );
+  useEffect(() => {
+    const refresh = () => setLastSavedAt(readLastSavedAtMarker());
+    refresh();
+    const id = window.setInterval(refresh, 5000);
+    return () => window.clearInterval(id);
+  }, []);
+  const lastSaveLabel = formatLastSaveAr(
+    lastSavedAt ?? state.lastSavedAt,
+    cloudSyncStatus
+  );
   // Developer mode (owner ruling 2026-12-05 22:01): the developer's
   // own signed-in account — and only that account — tests with every
   // gate open. The badge below is the visible marker, so he always
@@ -761,12 +775,16 @@ export function TopBar({
         <button
           type="button"
           onClick={onOpenSharedWorld}
-          title="العالم المشترك"
+          title={`العالم المشترك · ${lastSaveLabel}`}
+          aria-label={`العالم المشترك · ${lastSaveLabel}`}
           className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-lg:min-h-11 max-lg:justify-start"
         >
           <Globe className="w-3.5 h-3.5 text-[#A7D8CE]" />
           <span className="lg:hidden">العالم المشترك</span>
           <span className="hidden xl:inline">العالم المشترك</span>
+          <span className="hidden 2xl:inline text-[10px] font-bold text-[#A7D8CE]">
+            {lastSaveLabel}
+          </span>
           <span
             className={`w-2 h-2 rounded-full shrink-0 ${
               cloudSyncStatus === 'synced'
@@ -1043,7 +1061,7 @@ export function TopBar({
         onClick={() => setProStubOpen(false)}
       >
         <div
-          className="panel-rise w-full max-w-xs rounded-2xl border border-[#C9962E]/60 bg-[#0E3A34] p-5 text-center shadow-2xl"
+          className="panel-rise w-full max-w-xs max-h-[92dvh] overflow-y-auto rounded-2xl border border-[#C9962E]/60 bg-[#0E3A34] p-5 text-center shadow-2xl"
           onClick={(e) => e.stopPropagation()}
         >
           <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#C9962E]/50 bg-[#C9962E]/15 px-2.5 py-1 text-xs font-extrabold text-[#F2CA6B]">

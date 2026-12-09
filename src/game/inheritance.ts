@@ -77,7 +77,7 @@
 
 import { MAX_GRAVE_VISITS } from './constants';
 import { cleanAmount } from './cleanAmounts';
-import { ageYears, sumCitizenWealth } from './citizens';
+import { MIN_WORK_SEEKING_AGE_YEARS, ageYears, sumCitizenWealth } from './citizens';
 import { computeCitizenMood } from './decisions';
 import {
   computeFaraidShares,
@@ -1038,7 +1038,7 @@ function releaseDeadOwnerPlots(
       copy.jobSlot = null;
       copy.jobThemeId = null;
       copy.employerId = null;
-      if (ageYears(copy, totalMonths) >= 14) {
+      if (ageYears(copy, totalMonths) >= MIN_WORK_SEEKING_AGE_YEARS) {
         copy.cvFiled = true;
         copy.cvFiledMonth = totalMonths;
       }

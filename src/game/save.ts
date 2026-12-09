@@ -55,6 +55,7 @@ import {
   sanitizeWarehouseOnHydrate,
 } from './cleanAmounts';
 import { stampSaveIntegrity, verifySaveIntegrity } from './saveIntegrity';
+import { LAST_SAVED_AT_KEY, writeLastSavedAtMarker } from './saveIndicator';
 import {
   advanceClock,
   CLOCK_CONSTANTS,
@@ -346,6 +347,7 @@ export function saveGameToStorage(state: GameState): void {
   try {
     const payload = serializeGameState(state, Date.now());
     localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+    writeLastSavedAtMarker(payload.lastSavedAt);
   } catch {
     // Ignore storage quota errors cleanly
   }
@@ -354,6 +356,7 @@ export function saveGameToStorage(state: GameState): void {
 export function clearSavedGame(): void {
   try {
     localStorage.removeItem(SAVE_KEY);
+    localStorage.removeItem(LAST_SAVED_AT_KEY);
   } catch {
     // Ignore storage errors
   }

@@ -20,6 +20,7 @@ import {
   scarcityCeilingMultiplier,
 } from '../game/economy';
 import { STRINGS, translateQuotedThemeIds } from '../game/strings';
+import { resolveLevelGate } from '../game/developerMode';
 import { CHAIN_INTRO_CARDS } from '../game/chains';
 import { computeMizanGauges } from '../game/mizanGauges';
 import { runMizanDetectors, type MizanDetectorId } from '../game/mizanDetectors';
@@ -45,6 +46,12 @@ interface BoursePanelProps {
   /** Actionable deep-links: execute a «وجهتك» remedy (labor office,
    * kingdom card, vacant-theme build). */
   onExecuteRemedy?: (action: AdvisorAction) => void;
+  /** Developer mode active: the level-2 gate reads open (the panel
+   *  itself must agree with the tab that opened it). */
+  isDeveloper?: boolean;
+  /** Developer ACCOUNT (both modes): administration only — trades
+   *  are refused up front with the reason, never after the tap. */
+  developerMarketBlocked?: boolean;
 }
 
 /** The «وجهتك» (your destination) line per detector. Only two name a
@@ -86,6 +93,8 @@ export function BoursePanel({
   worldFromLocalLines,
   onTrade,
   onExecuteRemedy,
+  isDeveloper = false,
+  developerMarketBlocked = false,
 }: BoursePanelProps) {
   // Chain Step 3, element 8 (Mizan م6): the Scale of the kingdom is
   // read where prices are made — this bourse. Every number below
@@ -104,10 +113,11 @@ export function BoursePanel({
     palace: 'القصر',
     bank: 'البنك',
   };
-  if (state.level < 2) {
+  const gate = resolveLevelGate(2, state.level, isDeveloper);
+  if (!gate.open) {
     return (
       <div className="py-6 text-center text-xs font-bold text-[#6F5C43]">
-        {STRINGS.bourse.lockedHint}
+        {gate.reasonAr}
       </div>
     );
   }
@@ -153,6 +163,16 @@ export function BoursePanel({
           </div>
         </div>
       </div>
+
+      {gate.openedByDeveloper && (
+        <p className="text-[10px] font-bold text-[#8A5F12]">{gate.reasonAr}</p>
+      )}
+      {developerMarketBlocked && (
+        <div className="p-2.5 rounded-lg bg-[#F8E7C1] border border-[#E2BA64] text-[11px] font-bold text-[#8A5F12]">
+          حساب المطوّر — الإدارة فقط: لا شراء ولا بيع من هذا الحساب في أي
+          وضع. المشاهدة فقط حتى لا يحرّك الحساب الإداري السوق.
+        </div>
+      )}
 
       {!isWorldBourse && state.worldDemand && (
         <div className="p-2.5 rounded-lg bg-[#EAF3F0] border border-[#8CC3B8] text-[11px] font-bold text-[#173F39] space-y-1">
@@ -482,7 +502,7 @@ export function BoursePanel({
                   <button
                     key={`buy-${qty}`}
                     type="button"
-                    disabled={maxBuy < qty}
+                    disabled={developerMarketBlocked || maxBuy < qty}
                     onClick={() => onTrade(resource, 'buy', qty)}
                     className="flex-1 py-1 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-[11px] font-bold tabular-nums-latin transition-colors"
                   >
@@ -491,7 +511,7 @@ export function BoursePanel({
                 ))}
                 <button
                   type="button"
-                  disabled={maxBuy <= 0}
+                  disabled={developerMarketBlocked || maxBuy <= 0}
                   onClick={() => onTrade(resource, 'buy', 'max')}
                   className="flex-1 py-1 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-[11px] font-bold transition-colors"
                 >
@@ -508,7 +528,7 @@ export function BoursePanel({
                   <button
                     key={`sell-${qty}`}
                     type="button"
-                    disabled={!canSellAny || maxSell < qty}
+                    disabled={developerMarketBlocked || !canSellAny || maxSell < qty}
                     onClick={() => onTrade(resource, 'sell', qty)}
                     className="flex-1 py-1 rounded-lg bg-[#EFE0BC] hover:bg-[#E5CF9D] disabled:opacity-40 text-[#2B2118] text-[11px] font-bold tabular-nums-latin transition-colors"
                   >
@@ -517,7 +537,7 @@ export function BoursePanel({
                 ))}
                 <button
                   type="button"
-                  disabled={!canSellAny}
+                  disabled={developerMarketBlocked || !canSellAny}
                   onClick={() => onTrade(resource, 'sell', 'max')}
                   className="flex-1 py-1 rounded-lg bg-[#EFE0BC] hover:bg-[#E5CF9D] disabled:opacity-40 text-[#2B2118] text-[11px] font-bold transition-colors"
                 >

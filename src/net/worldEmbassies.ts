@@ -432,7 +432,13 @@ export function normalizeEmbassyDoc(
   id: string,
   raw: Partial<EmbassyAgreement>
 ): EmbassyAgreement | null {
-  if (!raw || typeof raw.hostUid !== 'string' || typeof raw.guestUid !== 'string') {
+  if (
+    !raw ||
+    typeof raw.hostUid !== 'string' ||
+    typeof raw.guestUid !== 'string' ||
+    !raw.hostUid ||
+    raw.hostUid === raw.guestUid
+  ) {
     return null;
   }
   const status: EmbassyStatus =

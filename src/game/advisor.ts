@@ -1,12 +1,14 @@
 import {
   BASE_BUY_PRICES,
   FOOD_PER_PERSON_PER_DAY,
+  FOOD_RESOURCES,
   MONTH_DAYS,
+  PEOPLE_PER_WATER_PER_DAY,
   THEMES,
   TRADED_RESOURCES,
 } from './constants';
 import { computePeoplesBankNetWorth, getBankCubeAskPrice } from './bank';
-import { computeWaterDaysOfSupply } from './people';
+import { computeWaterDaysOfSupply, getTotalFood } from './people';
 import { computeNeedsAndSatisfaction } from './people';
 import { computeStaffing, makeSlotKey } from './production';
 import { getChainBuildingStatus, isChainTheme, slotTheme } from './chains';
@@ -82,6 +84,111 @@ const SEVERITY_ORDER: Record<BriefSeverity, number> = {
   positive: 3,
   info: 4,
 };
+
+// ── Playtest truth helpers (2026-12-09) ─────────────────────────────
+// The advisor must never contradict the warehouse or the staffing
+// engine: food is FOOD_RESOURCES via getTotalFood (flour is NOT
+// food — the old sum counted it and overstated days of stock), a
+// food «source» is a STAFFED source (an uncrewed farm produces
+// nothing), and a sellable «surplus» is what remains above a real
+// reserve, not any pile of 20.
+
+export const FOOD_SOURCE_THEME_IDS: readonly ThemeId[] = [
+  'farm',
+  'wheat_farm',
+  'sea',
+  'orchard',
+  'pasture',
+];
+
+export interface FoodSourceState {
+  /** A food building stands (staffed or not). */
+  exists: boolean;
+  /** At least one food building is staffed per computeStaffing. */
+  working: boolean;
+  /** First unstaffed food building, for a focus remedy. */
+  idleCubeId: number | null;
+}
+
+export function foodSourceState(
+  cubes: Cube[],
+  population: number,
+  citizens: Citizen[]
+): FoodSourceState {
+  const staffing = computeStaffing(cubes, population, citizens);
+  let exists = false;
+  let working = false;
+  let idleCubeId: number | null = null;
+  for (const cube of cubes) {
+    if (cube.owner !== 'player') continue;
+    for (const slot of [0, 1] as const) {
+      const themeId = slot === 0 ? cube.themeId : cube.secondThemeId;
+      if (!themeId || !FOOD_SOURCE_THEME_IDS.includes(themeId)) continue;
+      exists = true;
+      if (staffing.staffedSlots.has(makeSlotKey(cube.id, slot))) {
+        working = true;
+      } else if (idleCubeId === null) {
+        idleCubeId = cube.id;
+      }
+    }
+  }
+  return { exists, working, idleCubeId };
+}
+
+/** Days the REAL food stock (FOOD_RESOURCES only) feeds the people. */
+export function advisorFoodDaysLeft(
+  warehouse: Warehouse,
+  population: number
+): number {
+  return Math.floor(
+    getTotalFood(warehouse) /
+      Math.max(1, population * FOOD_PER_PERSON_PER_DAY)
+  );
+}
+
+export interface AdvisorSurplus {
+  resource: TradedResourceKey;
+  qty: number;
+  /** Units that must stay: a week of food/water, else a 20 floor. */
+  reserve: number;
+  surplusQty: number;
+  unitPrice: number;
+}
+
+/**
+ * The one resource the advisor may honestly call a sellable surplus:
+ * stock above its reserve AND priced at/above base. Food keeps a
+ * week of eating, water a week of drinking; other goods keep 20.
+ * Returns null when nothing is truly surplus — the advisor then
+ * must not invent a sale.
+ */
+export function pickAdvisorSurplusResource(
+  warehouse: Warehouse,
+  prices: PriceMap,
+  population: number
+): AdvisorSurplus | null {
+  const pop = Math.max(0, Math.floor(population));
+  let best: AdvisorSurplus | null = null;
+  let bestValue = -1;
+  for (const resource of TRADED_RESOURCES) {
+    const qty = Math.max(0, Math.floor(warehouse[resource] ?? 0));
+    const price = prices[resource] ?? 0;
+    const base = BASE_BUY_PRICES[resource] ?? Infinity;
+    const reserve = (FOOD_RESOURCES as readonly string[]).includes(resource)
+      ? pop * FOOD_PER_PERSON_PER_DAY * 7
+      : resource === 'water'
+        ? Math.ceil((pop / PEOPLE_PER_WATER_PER_DAY) * 7)
+        : 20;
+    const surplusQty = qty - reserve;
+    if (surplusQty <= 0 || price < base) continue;
+    const value = surplusQty * price;
+    if (value > bestValue) {
+      bestValue = value;
+      best = { resource, qty, reserve, surplusQty, unitPrice: price };
+    }
+  }
+  return best;
+}
 
 export function sanitizeOfficeFaxesOnHydrate(
   raw: OfficeFax[] | undefined
@@ -304,29 +411,24 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
 
     const dataAr = `القرض الحسن القائم: المسدّد ${activeLoan.paidSoFar}/${activeLoan.repayable} ذهب · تعثرات: ${activeLoan.missedCount}/3`;
 
-    // Check warehouse surplus: qty >= 20 and price >= base (only if Bourse is unlocked at level >= 2)
-    let bestResource: TradedResourceKey | null = null;
-    let bestSurplusValue = -1;
-    if (state.level >= 2) {
-      for (const res of TRADED_RESOURCES) {
-        const qty = state.warehouse[res] ?? 0;
-        const price = state.prices[res] ?? 0;
-        const base = BASE_BUY_PRICES[res] ?? Infinity;
-        if (qty >= 20 && price >= base) {
-          const val = qty * price;
-          if (val > bestSurplusValue) {
-            bestSurplusValue = val;
-            bestResource = res;
-          }
-        }
-      }
-    }
+    // Warehouse surplus: only stock ABOVE its reserve (a week of
+    // food/water, else 20) priced at/above base, and only once the
+    // bourse is unlocked (level >= 2). A pile of 20 bread feeding
+    // 30 people is not a surplus and is never advised for sale.
+    const surplus =
+      state.level >= 2
+        ? pickAdvisorSurplusResource(
+            state.warehouse,
+            state.prices,
+            state.population
+          )
+        : null;
 
-    if (bestResource) {
-      const resLabel = STRINGS.resources[bestResource] ?? bestResource;
+    if (surplus) {
+      const resLabel = STRINGS.resources[surplus.resource] ?? surplus.resource;
       return {
         dataAr,
-        recommendationAr: `بِع من فائض ${resLabel} في البورصة لتغطية القسط`,
+        recommendationAr: `بِع حتى ${surplus.surplusQty} من فائض ${resLabel} في البورصة لتغطية القسط (المخزون ${surplus.qty}، ويبقى احتياطي ${surplus.reserve})`,
         action: { type: 'open_bourse' },
         remedies: [{ labelAr: 'في البورصة', action: { type: 'open_bourse' } }],
         resolved: false,
@@ -961,41 +1063,27 @@ export function computeAdvisorBriefing(
   // advice is a deep-link button to the building itself). Days of
   // stock are computed from the real warehouse, never scripted.
   if (input.warehouse) {
-    const hasFoodSource = input.cubes.some(
-      (c) =>
-        c.owner === 'player' &&
-        (c.themeId === 'farm' ||
-          c.themeId === 'wheat_farm' ||
-          c.themeId === 'sea' ||
-          c.themeId === 'orchard' ||
-          c.themeId === 'pasture' ||
-          c.secondThemeId === 'farm' ||
-          c.secondThemeId === 'wheat_farm' ||
-          c.secondThemeId === 'sea' ||
-          c.secondThemeId === 'orchard' ||
-          c.secondThemeId === 'pasture')
+    // A source counts only while STAFFED (foodSourceState reads the
+    // same computeStaffing the engine gates production on); days of
+    // stock count real food only, never flour.
+    const foodSource = foodSourceState(
+      input.cubes,
+      input.population,
+      input.citizens
     );
+    const hasFoodSource = foodSource.working;
     if (!hasFoodSource) {
-      const w = input.warehouse;
-      const foodTotal =
-        (w.fish ?? 0) +
-        (w.crops ?? 0) +
-        (w.wheat ?? 0) +
-        (w.fruit ?? 0) +
-        (w.lamb ?? 0) +
-        (w.beef ?? 0) +
-        (w.bread ?? 0) +
-        (w.flour ?? 0);
-      const daysLeft = Math.floor(
-        foodTotal / Math.max(1, input.population * FOOD_PER_PERSON_PER_DAY)
-      );
+      const daysLeft = advisorFoodDaysLeft(input.warehouse, input.population);
       lines.push({
         severity: daysLeft <= 3 ? 'critical' : 'high',
-        textAr:
-          daysLeft <= 3
+        textAr: foodSource.exists
+          ? `مصدر الطعام موجود لكنه بلا عمال — لا ينتج شيئاً، والمخزون يكفي ${daysLeft} أيام. شغّله من مكتب العمل`
+          : daysLeft <= 3
             ? `لا مصدر طعام بعد — المخزون يكفي ${daysLeft} أيام فقط. مهمتك الأولى: ابنِ مزرعة أو بحراً`
             : `لا مصدر طعام بعد — المخزون يكفي ${daysLeft} أيام. ابنِ مزرعة أو بحراً قبل أن ينفد`,
-        action: { type: 'arm_theme', themeId: 'farm' },
+        action: foodSource.exists
+          ? { type: 'open_office', tab: 'labor' }
+          : { type: 'arm_theme', themeId: 'farm' },
       });
     }
     // First-session fix S1: the water lesson is a founding lesson in
@@ -1386,39 +1474,8 @@ export interface DailyBriefingInput {
   constructionIstisna?: ConstructionIstisna;
 }
 
-const FOOD_SOURCE_THEMES: ThemeId[] = [
-  'farm',
-  'wheat_farm',
-  'sea',
-  'orchard',
-  'pasture',
-];
-
-function hasFoodSource(cubes: Cube[]): boolean {
-  return cubes.some(
-    (c) =>
-      c.owner === 'player' &&
-      ((c.themeId !== null && FOOD_SOURCE_THEMES.includes(c.themeId)) ||
-        (c.secondThemeId !== null &&
-          FOOD_SOURCE_THEMES.includes(c.secondThemeId)))
-  );
-}
-
-function foodDaysLeft(warehouse: Warehouse, population: number): number {
-  const w = warehouse;
-  const foodTotal =
-    (w.fish ?? 0) +
-    (w.crops ?? 0) +
-    (w.wheat ?? 0) +
-    (w.fruit ?? 0) +
-    (w.lamb ?? 0) +
-    (w.beef ?? 0) +
-    (w.bread ?? 0) +
-    (w.flour ?? 0);
-  return Math.floor(
-    foodTotal / Math.max(1, population * FOOD_PER_PERSON_PER_DAY)
-  );
-}
+// Food-source / days-of-stock truth lives in foodSourceState +
+// advisorFoodDaysLeft above (shared with the monthly briefing).
 
 function themeName(themeId: ThemeId): string {
   return STRINGS.themes[themeId]?.name ?? themeId;
@@ -1706,16 +1763,24 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
   }
 
   // Food & water — the founding lessons, day-true from the warehouse.
-  const foodSource = hasFoodSource(input.cubes);
-  const daysLeft = foodDaysLeft(input.warehouse, input.population);
+  const foodSourceStateNow = foodSourceState(
+    input.cubes,
+    input.population,
+    input.citizens
+  );
+  const foodSource = foodSourceStateNow.working;
+  const daysLeft = advisorFoodDaysLeft(input.warehouse, input.population);
   if (!foodSource) {
     missing.push({
       severity: daysLeft <= 3 ? 'critical' : 'high',
-      textAr:
-        daysLeft <= 3
+      textAr: foodSourceStateNow.exists
+        ? `مصدر الطعام موجود لكنه بلا عمال — لا ينتج شيئاً، والمخزون يكفي ${daysLeft} أيام — شغّله من مكتب العمل`
+        : daysLeft <= 3
           ? `لا مصدر طعام بعد — المخزون يكفي ${daysLeft} أيام فقط — ابنِ مزرعة أو بحراً`
           : `لا مصدر طعام بعد — المخزون يكفي ${daysLeft} أيام — ابنِ مزرعة أو بحراً`,
-      action: { type: 'arm_theme', themeId: 'farm' },
+      action: foodSourceStateNow.exists
+        ? { type: 'open_office', tab: 'labor' }
+        : { type: 'arm_theme', themeId: 'farm' },
     });
   } else if (daysLeft <= 3) {
     missing.push({

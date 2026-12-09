@@ -20,6 +20,8 @@ interface MaterialRequirementsCardProps {
   prices: PriceMap;
   cubes: Cube[];
   showActions?: boolean;
+  /** Developer mode active: the level-2 material gate reads open. */
+  isDeveloper?: boolean;
   onBuyMaterials?: (items: Partial<Record<TradedResourceKey, number>>) => void;
   onBuildProducer?: (resource: TradedResourceKey) => void;
 }
@@ -32,10 +34,11 @@ export function MaterialRequirementsCard({
   prices,
   cubes,
   showActions = false,
+  isDeveloper = false,
   onBuyMaterials,
   onBuildProducer,
 }: MaterialRequirementsCardProps) {
-  if (level < 2) return null;
+  if (level < 2 && !isDeveloper) return null;
 
   const def = THEMES[themeId];
   const matEntries = def.materialCosts
@@ -46,7 +49,7 @@ export function MaterialRequirementsCard({
 
   if (matEntries.length === 0) return null;
 
-  const matCheck = checkMaterialCosts(warehouse, themeId, level);
+  const matCheck = checkMaterialCosts(warehouse, themeId, isDeveloper ? 2 : level);
   const missingItems: Partial<Record<TradedResourceKey, number>> = {};
   let totalMissingSilver = 0;
 

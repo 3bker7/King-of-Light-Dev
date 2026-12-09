@@ -46,7 +46,7 @@ export const SCHEDULE_CONSTANTS = {
   SCHOOL_BASE_END: 14 * 60, // 14:00 (840)
   SCHOOL_MIN_AGE: 6,
   SCHOOL_MAX_AGE: 13,
-  MIN_WORK_AGE: 14,
+  MIN_WORK_AGE: 18,
 } as const;
 
 /**

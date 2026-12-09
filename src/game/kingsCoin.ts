@@ -387,6 +387,7 @@ function rollPlayDay(coin: KingsCoinState, nowMs: number): KingsCoinState {
   if (coin.play.dayKey === today) return coin;
   let next = coin;
   if (
+    coin.unlocked &&
     coin.play.dayKey &&
     playDayQualifies(coin.play.playedMs, coin.play.kinds.length)
   ) {
@@ -407,7 +408,8 @@ function rollPlayDay(coin: KingsCoinState, nowMs: number): KingsCoinState {
  * capped per tick so a backgrounded tab cannot bank a day. Only the
  * live reducer calls this — offline processing never does. */
 export function accruePlayTick(coin: KingsCoinState, nowMs: number): KingsCoinState {
-  if (!coin.unlocked) return coin;
+  // Real play time is recorded even before the coin unlocks; only the
+  // salary entitlement in rollPlayDay is gated on `unlocked`.
   const rolled = rollPlayDay(coin, nowMs);
   const delta = nowMs - rolled.play.lastTickRealMs;
   const credit = Math.min(TICK_CREDIT_CAP_MS, Math.max(0, delta));
@@ -426,7 +428,7 @@ export function signPlayAction(
   kind: string,
   nowMs: number
 ): KingsCoinState {
-  if (!coin.unlocked || !kind) return coin;
+  if (!kind) return coin;
   const rolled = rollPlayDay(coin, nowMs);
   if (rolled.play.kinds.includes(kind)) return rolled;
   if (rolled.play.kinds.length >= PLAY_KINDS_CAP) return rolled;
@@ -830,13 +832,15 @@ export function kingsCoinMonthlyBoundary(
 // E7 — inspector/card lines (real counts as the reasons)
 // ------------------------------------------------------------------
 
-export function kingsCoinLines(coin: KingsCoinState): Array<{ labelAr: string; valueAr: string }> {
+export function kingsCoinLines(coin: KingsCoinState, nowMs: number = Date.now()): Array<{ labelAr: string; valueAr: string }> {
   const fmtCoins = (cents: number) =>
     `${(cents / COIN_CENTS).toFixed(2).replace(/\.?0+$/, '') || '0'} عملة`;
   const fmtGold = (silver: number) => `${(silver / SILVER_PER_GOLD).toFixed(1)} ذهب`;
   const b = coverageB(coin.reserveSilver, coin.coinCents, coin.priceSilver);
   const offers = missionOffersOpen(coin);
-  const playedMin = Math.floor(coin.play.playedMs / 60000);
+  const playedMsToday = coin.play.dayKey === realDayKey(nowMs) ? coin.play.playedMs : 0;
+  const playedMin = Math.floor(playedMsToday / 60000);
+  const playedLabel = playedMsToday > 0 && playedMin === 0 ? 'أقل من دقيقة' : `${playedMin} دقيقة`;
   return [
     { labelAr: 'رصيدك من عملة الملك', valueAr: fmtCoins(coin.coinCents) },
     {
@@ -863,7 +867,7 @@ export function kingsCoinLines(coin: KingsCoinState): Array<{ labelAr: string; v
     },
     {
       labelAr: 'لعب اليوم الحقيقي',
-      valueAr: `${playedMin} دقيقة موقعة · ${coin.play.kinds.length} أنواع أفعال (يلزم 60 دقيقة و3 أنواع)`,
+      valueAr: `${playedLabel} موقعة · ${coin.play.dayKey === realDayKey(nowMs) ? coin.play.kinds.length : 0} أنواع أفعال (يلزم 60 دقيقة و3 أنواع)`,
     },
     {
       labelAr: 'عروض المهام',

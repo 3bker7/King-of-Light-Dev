@@ -1,6 +1,6 @@
 import { MAX_VISA_CARRIED_WEALTH } from './constants';
 import { syncArrivalCamp } from './arrivalCamp';
-import { ageYears, reconcileCitizens } from './citizens';
+import { ADULT_AGE_YEARS, ageYears, reconcileCitizens } from './citizens';
 import {
   appendDepartureRecords,
   buildDepartureRecord,
@@ -60,7 +60,7 @@ export function sanitizeCitizenSnapshot(
   const attrs = (raw?.attributes ?? {}) as Partial<CitizenAttrs>;
   const safeAge =
     typeof raw?.ageMonths === 'number' && Number.isFinite(raw.ageMonths)
-      ? Math.max(14, Math.min(85, Math.trunc(raw.ageMonths)))
+      ? Math.max(ADULT_AGE_YEARS, Math.min(85, Math.trunc(raw.ageMonths)))
       : 24;
   // Mega-audit Tier 3 (E1, RED-02 Critical): carried wealth is capped
   // at the travel plausibility bound. A departure snapshot is written
@@ -93,7 +93,7 @@ export function sanitizeCitizenSnapshot(
  *
  * Citizen qualifies when ALL hold:
  *  - state.borderOpen !== false
- *  - age >= 14 (adult) and departure will not strand a child < 14 alone
+ *  - age >= 18 (adult) and departure will not strand a child < 14 alone
  *  - Motivation: state.satisfaction < 45 OR (unemployed & cvFiled & waiting >= 2 months)
  *  - Means: employed (jobCubeId !== null) OR wealth >= 50
  *  - Cooldown: lastVisaMonth == null OR (totalMonths - lastVisaMonth >= 12)
@@ -133,6 +133,8 @@ export function pickVisaApplicants(
     .filter((n) => {
       if (!n || !n.uid) return false;
       if (myUid !== null && n.uid === myUid) return false;
+      // A kingdom occupying my own cell is myself even if a caller forgot myUid.
+      if (n.wx === myPos.wx && n.wy === myPos.wy) return false;
       if (chebyshevWorldDistance(n, myPos) > VISA_MAX_CHEBYSHEV_DIST) return false;
       if (n.reputation < VISA_MIN_DEST_REPUTATION) return false;
       if (n.reputation < state.reputation + VISA_MIN_REP_ADVANTAGE) return false;
@@ -167,7 +169,7 @@ export function pickVisaApplicants(
   }> = [];
 
   for (const c of state.citizens) {
-    if (ageYears(c, state.totalMonths) < 14) continue;
+    if (ageYears(c, state.totalMonths) < ADULT_AGE_YEARS) continue;
 
     // Never strand a child < 14 alone in a household
     if (

@@ -137,6 +137,100 @@ export function getListingPriceBounds(resource: TradedResourceKey): {
   return { min: 1, max: base * 10 };
 }
 
+/**
+ * Playtest fix (2026-12-09): the sell form must OPEN on values that
+ * can actually be submitted. The old form always opened at qty 10 —
+ * invalid whenever the warehouse held less (the common first-open
+ * case), with the publish button silently disabled and no reason.
+ * Defaults are derived here, in one place, from the real stock and
+ * the same price bounds validation enforces: qty is 0 when there is
+ * no stock (honest, with the reason named by validateListingForm)
+ * and otherwise 1..10 clamped to stock; price is the base price
+ * clamped inside the bounds.
+ */
+export function getDefaultListingForm(
+  resource: TradedResourceKey,
+  stock: number
+): { qty: number; unitPrice: number } {
+  const safeStock = Number.isFinite(stock) ? Math.max(0, Math.floor(stock)) : 0;
+  const bounds = getListingPriceBounds(resource);
+  const base = BASE_BUY_PRICES[resource] ?? bounds.min;
+  return {
+    qty: safeStock === 0 ? 0 : Math.min(10, safeStock),
+    unitPrice: Math.min(bounds.max, Math.max(bounds.min, Math.floor(base))),
+  };
+}
+
+export interface ListingFormInput {
+  isOnline: boolean;
+  busy: boolean;
+  developerMarketBlocked: boolean;
+  activeListings: number;
+  resource: TradedResourceKey;
+  qty: number;
+  unitPrice: number;
+  stock: number;
+}
+
+/**
+ * Single validation truth for the sell form: every reason the form
+ * cannot submit, in Arabic, BEFORE the player taps publish — most
+ * importantly the developer-account block, which used to surface
+ * only after the form was filled and submitted. An empty list means
+ * the form is submittable. Pure; the overlay renders these verbatim.
+ */
+export function validateListingForm(input: ListingFormInput): string[] {
+  const reasons: string[] = [];
+  if (input.developerMarketBlocked) {
+    reasons.push(
+      'حساب المطوّر — الإدارة فقط: لا بيع ولا شراء في السوق من هذا الحساب، في أي وضع.'
+    );
+  }
+  if (!input.isOnline) {
+    reasons.push('الوضع المحلي نشط — سجّل الدخول أولًا للنشر في السوق العالمي.');
+  }
+  if (input.busy) reasons.push('جارٍ تنفيذ عملية سابقة — انتظر لحظة.');
+  if (input.activeListings >= MAX_LISTINGS_PER_KINGDOM) {
+    reasons.push(
+      `بلغت الحد الأقصى ${MAX_LISTINGS_PER_KINGDOM} عرضاً نشطاً — ألغِ عرضاً أولًا.`
+    );
+  }
+  const stock = Number.isFinite(input.stock)
+    ? Math.max(0, Math.floor(input.stock))
+    : 0;
+  if (stock === 0) {
+    reasons.push('لا مخزون من هذا المورد في مخزنك — لا شيء لعرضه للبيع.');
+  } else if (
+    !Number.isInteger(input.qty) ||
+    input.qty < 1 ||
+    input.qty > stock
+  ) {
+    reasons.push(`الكمية يجب أن تكون بين 1 و${stock} (مخزونك الحالي).`);
+  }
+  const bounds = getListingPriceBounds(input.resource);
+  if (
+    !Number.isInteger(input.unitPrice) ||
+    input.unitPrice < bounds.min ||
+    input.unitPrice > bounds.max
+  ) {
+    reasons.push(
+      `سعر الوحدة يجب أن يكون بين ${bounds.min} و${bounds.max} ذهب.`
+    );
+  }
+  return reasons;
+}
+
+/**
+ * The reservation, explained before publishing (playtest: players
+ * read «يُخصم من المخزن» as the goods being gone). One text, used by
+ * the overlay verbatim so the promise can never drift from the TTL.
+ */
+export const MARKET_RESERVATION_EXPLANATION_AR =
+  `عند النشر تُحجز الكمية من مخزنك فورًا (تخرج من المتاح للاستعمال) ` +
+  `وتنتظر مشترياً حقيقياً حتى ${MARKET_LISTING_TTL_DAYS} يوماً حقيقياً — ` +
+  `لا بيع تلقائي. إن بيع جزء وصل ثمنه لمستحقاتك، وإن ألغيت العرض أو ` +
+  `انتهت المدة عادت الكمية غير المباعة كاملة إلى مخزنك.`;
+
 function isTradedResource(r: unknown): r is TradedResourceKey {
   return typeof r === 'string' && (TRADED_RESOURCES as readonly string[]).includes(r);
 }

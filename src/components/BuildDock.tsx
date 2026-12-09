@@ -23,6 +23,8 @@ import type {
   Warehouse,
 } from '../game/types';
 import { MaterialRequirementsCard } from './MaterialRequirementsCard';
+import { useState } from 'react';
+import { resolveLevelGate } from '../game/developerMode';
 import { ThemeIcon } from './ResourceIcon';
 
 interface BuildDockProps {
@@ -128,6 +130,9 @@ export function BuildDock({
   };
 
   const openUnlockedThemes = openCategory ? getUnlockedThemes(openCategory) : [];
+  // A locked category is tappable and NAMES its condition (a disabled
+  // button with a hover title says nothing on a phone).
+  const [lockedNotice, setLockedNotice] = useState<string | null>(null);
 
   const renderThemeCards = () => (
     <div className="space-y-1.5">
@@ -224,6 +229,7 @@ export function BuildDock({
                 <MaterialRequirementsCard
                   themeId={id}
                   level={level}
+                  isDeveloper={isDeveloper}
                   warehouse={warehouse}
                   gold={gold}
                   prices={prices}
@@ -280,14 +286,25 @@ export function BuildDock({
               <button
                 key={cat}
                 type="button"
-                disabled={locked}
-                onClick={() => onToggleCategory(isOpen ? null : cat)}
+                aria-disabled={locked}
+                onClick={() =>
+                  locked
+                    ? setLockedNotice(
+                        `${STRINGS.categories[cat]}: ${resolveLevelGate(2, level, isDeveloper).reasonAr}`
+                      )
+                    : (setLockedNotice(null),
+                      onToggleCategory(isOpen ? null : cat))
+                }
                 title={
                   locked
                     ? `${STRINGS.categories[cat]} (${STRINGS.buildDock.level2LockedCat})`
                     : STRINGS.categories[cat]
                 }
-                aria-label={STRINGS.categories[cat]}
+                aria-label={
+                  locked
+                    ? `${STRINGS.categories[cat]} — ${STRINGS.buildDock.level2LockedCat}`
+                    : STRINGS.categories[cat]
+                }
                 className={`relative w-10 h-10 rounded-xl flex items-center justify-center transition-colors border ${
                   isOpen
                     ? 'bg-[#FBF3DF] border-[#C9962E] text-[#14524A] shadow-md'
@@ -362,6 +379,15 @@ export function BuildDock({
           </button>
         )}
       </nav>
+
+      {lockedNotice && (
+        <div
+          role="status"
+          className="fixed left-1/2 -translate-x-1/2 bottom-[64px] lg:bottom-auto lg:top-3 z-40 max-w-[calc(100vw-24px)] px-3 py-2 rounded-xl bg-[#F8E7C1] border border-[#E2BA64] text-[#8A5F12] text-xs font-extrabold shadow-2xl"
+        >
+          {lockedNotice}
+        </div>
+      )}
 
       {/* Desktop Slide-Out Category Overlay Panel (260px, overlays map right edge, does NOT shrink canvas) */}
       {openCategory && openUnlockedThemes.length > 0 && (
@@ -457,14 +483,25 @@ export function BuildDock({
             <button
               key={cat}
               type="button"
-              disabled={locked}
-              onClick={() => onToggleCategory(isOpen ? null : cat)}
+              aria-disabled={locked}
+              onClick={() =>
+                locked
+                  ? setLockedNotice(
+                      `${STRINGS.categories[cat]}: ${resolveLevelGate(2, level, isDeveloper).reasonAr}`
+                    )
+                  : (setLockedNotice(null),
+                    onToggleCategory(isOpen ? null : cat))
+              }
               title={
                 locked
                   ? `${STRINGS.categories[cat]} (${STRINGS.buildDock.level2LockedCat})`
                   : STRINGS.categories[cat]
               }
-              aria-label={STRINGS.categories[cat]}
+              aria-label={
+                locked
+                  ? `${STRINGS.categories[cat]} — ${STRINGS.buildDock.level2LockedCat}`
+                  : STRINGS.categories[cat]
+              }
               className={`relative w-11 h-11 rounded-xl flex items-center justify-center transition-colors border ${
                 isOpen
                   ? 'bg-[#FBF3DF] border-[#C9962E] text-[#14524A]'

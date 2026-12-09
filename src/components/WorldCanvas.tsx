@@ -78,6 +78,10 @@ interface WorldCanvasProps {
    * effective rendering tier decided by the governor in App. The
    * engine applies it; this component only forwards it. */
   qualityTier?: QualityTier;
+  /** A heavy full-screen window covers the world: throttle visual
+   *  simulation + WebGL drawing to a heartbeat (renderThrottle.ts)
+   *  instead of collapsing FPS underneath the window. */
+  renderSuspended?: boolean;
   onCubeClick: (cubeId: number) => void;
   onCitizenClick: (agentId: number) => void;
   onPrayerCitizenCompleted?: (sessionId: number, citizenId: number) => void;
@@ -122,6 +126,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
       eternalRecord,
       resetSignal,
       qualityTier = 0,
+      renderSuspended = false,
       onCubeClick,
       onCitizenClick,
       onPrayerCitizenCompleted,
@@ -229,6 +234,14 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
         }
       };
     }, []);
+
+    // Heavy-window throttle: forward cover state to the engine. The
+    // mount effect above runs first, so the engine exists here; on
+    // the very first commit this also suspends under the entry gate
+    // after the engine's synchronous first frame.
+    useEffect(() => {
+      engineRef.current?.setRenderSuspended(renderSuspended);
+    }, [renderSuspended]);
 
     // Dynamic quality scaling: forward the governor's tier to the
     // engine. Rendering flags only — the engine never touches logic.
@@ -352,8 +365,8 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
         {/* Active build banner floating cleanly at top center (below Objectives chip on mobile) */}
         {activeBuildTheme && !webglError && (
           <div className="pointer-events-none absolute top-12 sm:top-3 inset-x-0 flex justify-center z-20 px-3">
-            <div className="pointer-events-auto px-3.5 py-1.5 rounded-xl bg-[#FBF3DF] border border-[#C9962E] text-[#2B2118] text-xs font-extrabold flex items-center gap-2.5 shadow-md">
-              <span>
+            <div className="pointer-events-auto max-w-full px-3.5 py-1.5 rounded-xl bg-[#FBF3DF] border border-[#C9962E] text-[#2B2118] text-xs font-extrabold flex items-center gap-2.5 shadow-md">
+              <span className="min-w-0">
                 {STRINGS.buildDock.activeHint(
                   STRINGS.themes[activeBuildTheme].name
                 )}
@@ -361,7 +374,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
               <button
                 type="button"
                 onClick={onCancelBuild}
-                className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#14524A] text-white text-[11px] font-bold hover:bg-[#1B685E] transition-colors"
+                className="flex shrink-0 items-center gap-1 px-2 py-0.5 rounded-lg bg-[#14524A] text-white text-[11px] font-bold hover:bg-[#1B685E] transition-colors"
               >
                 <X className="w-3 h-3" />
                 <span>{STRINGS.buildDock.cancelBuild}</span>

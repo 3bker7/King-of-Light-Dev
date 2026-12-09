@@ -95,7 +95,8 @@ export function parseWorldKingdomSummary(
 export function selectNearestKingdoms(
   kingdoms: readonly WorldKingdom[],
   myPos: WorldPos,
-  maxCount = MAX_WORLD_MAP_KINGDOMS
+  maxCount = MAX_WORLD_MAP_KINGDOMS,
+  excludeUid?: string | null
 ): WorldKingdom[] {
   const cap = Math.max(
     0,
@@ -105,7 +106,7 @@ export function selectNearestKingdoms(
 
   const deduped = new Map<string, WorldKingdom>();
   for (const k of kingdoms) {
-    if (!k || typeof k.uid !== 'string' || !k.uid) continue;
+    if (!k || typeof k.uid !== 'string' || !k.uid || k.uid === excludeUid) continue;
     deduped.set(k.uid, k);
   }
 

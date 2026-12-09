@@ -118,6 +118,11 @@ import {
 import { OBJECTIVE_BUILD_THEME } from './game/remedies';
 import { derivedBuildCost } from './game/pricing';
 import {
+  placementSucceeded,
+  snapshotPlacement,
+  type PlacementSnapshot,
+} from './game/placementOutcome';
+import {
   applyConstructionFunding,
   planConstructionFunding,
 } from './game/construction';
@@ -420,6 +425,30 @@ export default function App() {
     pendingLandBuild !== null && pendingLandBuild.themeId === activeBuildTheme
       ? pendingLandBuild
       : null;
+  // Playtest law (2026-12-09): placement mode exits after an ACTUAL
+  // successful build only (placementOutcome.ts). The tap records a
+  // snapshot of the target cube; when the reducer's real result shows
+  // the building built, placement ends. A refusal leaves cubes
+  // untouched, so the king stays armed and can tap another plot.
+  const pendingPlacementRef = useRef<PlacementSnapshot | null>(null);
+  useEffect(() => {
+    const snapshot = pendingPlacementRef.current;
+    if (!snapshot) return;
+    if (activeBuildTheme !== snapshot.themeId) {
+      // Cancelled or re-armed with another building: drop the stale
+      // snapshot so it can never exit a later placement.
+      pendingPlacementRef.current = null;
+      return;
+    }
+    if (placementSucceeded(snapshot, state.cubes[snapshot.cubeId])) {
+      pendingPlacementRef.current = null;
+      setActiveBuildTheme(null);
+      setPulsingTheme(null);
+      setOpenBuildCategory(null);
+      setPendingLandBuild(null);
+      setPayWithCoins(false);
+    }
+  }, [state.cubes, activeBuildTheme]);
   const [inspectedShortTheme, setInspectedShortTheme] =
     useState<ThemeId | null>(null);
   const [pulsingTheme, setPulsingTheme] = useState<ThemeId | null>(null);
@@ -1676,6 +1705,13 @@ export default function App() {
   // Dynamic land+build: one confirm buys the land AND builds on it.
   const handleConfirmLandBuild = () => {
     if (!landBuildOffer || !activeBuildTheme) return;
+    const targetCube = state.cubes[landBuildOffer.cubeId];
+    if (targetCube) {
+      pendingPlacementRef.current = snapshotPlacement(
+        targetCube,
+        landBuildOffer.themeId
+      );
+    }
     dispatch({
       type: 'PLACE_THEME_WITH_LAND',
       cubeId: landBuildOffer.cubeId,
@@ -1685,8 +1721,9 @@ export default function App() {
         : {}),
       ...(payWithCoins ? { payWithCoins: true } : {}),
     });
-    // Placement mode stays live after the build (same as a plain
-    // placement) — only the offer closes.
+    // The offer closes now; placement mode itself exits only when
+    // the reducer's result proves the build actually succeeded
+    // (pendingPlacementRef effect above).
     setPendingLandBuild(null);
     setPayWithCoins(false);
     setPulsingTheme(null);
@@ -1751,6 +1788,12 @@ export default function App() {
         }
       }
       setPendingLandBuild(null);
+      if (tappedCube) {
+        pendingPlacementRef.current = snapshotPlacement(
+          tappedCube,
+          activeBuildTheme
+        );
+      }
       dispatch({
         type: 'PLACE_THEME',
         cubeId,
@@ -3115,6 +3158,31 @@ export default function App() {
     dispatch({ type: 'CLEAR_LEVEL2_COMPLETED_NOTICE' });
   };
 
+  // Playtest perf law (2026-12-09): any heavy full-screen window
+  // covering the world throttles WebGL drawing to a heartbeat
+  // (renderThrottle.ts) instead of rendering at full rate under it.
+  // Small scene panels (inspector, objectives, build sheet) are NOT
+  // in this list — the world stays live beside them.
+  const heavyOverlayOpen =
+    !entered ||
+    awayReport !== null ||
+    bourseModalOpen ||
+    settingsModalOpen ||
+    notificationsOpen ||
+    showLevel2Modal ||
+    showLevel3Modal ||
+    openOfficeTab !== null ||
+    designsStoreOpen ||
+    bankOverlayOpen ||
+    advisorOverlayOpen ||
+    sharedWorldOpen ||
+    infoTheme !== null ||
+    marketOverlayOpen ||
+    embassyOverlayOpen ||
+    worldMapOpen ||
+    stockOpen ||
+    adminConsoleOpen;
+
   return (
     <div
       dir="rtl"
@@ -3194,13 +3262,13 @@ export default function App() {
           in-UI reason when a market path refuses the developer account
           (both modes) or a suspended kingdom. */}
       {(devMarketBlocked || ownSuspended) && worldPanelError && (
-        <div dir="rtl" className="fixed top-16 max-sm:portrait:top-[68px] left-1/2 -translate-x-1/2 z-[80] bg-[#7f1d1d] text-white px-[14px] py-2 rounded-[10px] font-bold">
+        <div dir="rtl" className="fixed top-16 max-sm:portrait:top-[68px] left-1/2 -translate-x-1/2 z-[80] bg-[#7f1d1d] text-white px-[14px] py-2 rounded-[10px] font-bold max-w-[calc(100vw-1rem)] text-center">
           {worldPanelError}
           <button onClick={() => setWorldPanelError(null)} style={{ marginInlineStart: 10 }}>✕</button>
         </div>
       )}
       {ownSuspended && (
-        <div dir="rtl" style={{ position: 'fixed', bottom: 12, left: '50%', transform: 'translateX(-50%)', zIndex: 80, background: '#7f1d1d', color: '#fff', padding: '8px 14px', borderRadius: 10, fontWeight: 700 }}>
+        <div dir="rtl" style={{ position: 'fixed', bottom: 12, left: '50%', transform: 'translateX(-50%)', zIndex: 80, background: '#7f1d1d', color: '#fff', padding: '8px 14px', borderRadius: 10, fontWeight: 700, maxWidth: 'calc(100vw - 1rem)', textAlign: 'center' }}>
           هذه المملكة مُعلّقة من الإدارة — التداول عبر العالم المشترك متوقف حتى إعادة التفعيل.
         </div>
       )}
@@ -3306,6 +3374,7 @@ export default function App() {
             lastDefectedSeq={state.lastDefectedSeq}
             resetSignal={resetSignal}
             qualityTier={qualityTier}
+            renderSuspended={heavyOverlayOpen}
             onCubeClick={handleCubeClick}
             onCitizenClick={handleCitizenClick}
             onPrayerCitizenCompleted={(sessionId, citizenId) =>
@@ -3483,6 +3552,8 @@ export default function App() {
         staffing={staffing}
         activeTab={inspectorTab}
         activeBuildTheme={activeBuildTheme}
+        isDeveloper={isDeveloperModeActive}
+        developerMarketBlocked={devMarketBlocked}
         inspectedShortTheme={inspectedShortTheme}
         onChangeTab={setInspectorTab}
         onClose={handleCloseOverlayCard}
@@ -3530,7 +3601,6 @@ export default function App() {
         isWorldBourse={isWorldBourseActive}
         worldBourseDay={worldBourse?.day ?? null}
         worldBourseUsedToday={worldBourseUsedToday}
-        isDeveloper={isDeveloperModeActive}
         onTrade={handleTradeResource}
       />
 
@@ -3689,6 +3759,7 @@ export default function App() {
           kingdomsByUid={kingdomsByUid}
           filterSellerUid={marketFilterSellerUid}
           busy={worldPanelBusy}
+          developerMarketBlocked={devMarketBlocked}
           errorMessage={worldPanelError}
           onClearSellerFilter={() => setMarketFilterSellerUid(null)}
           onRefresh={() => void refreshMarketState()}
@@ -3775,6 +3846,8 @@ export default function App() {
           worldBourseUsedToday={worldBourseUsedToday}
           worldNewsletter={worldNewsletter}
           worldFromLocalLines={worldFromLocalLines}
+          isDeveloper={isDeveloperModeActive}
+          developerMarketBlocked={devMarketBlocked}
           onTrade={handleTradeResource}
           onClose={() => setBourseModalOpen(false)}
           onExecuteRemedy={handleExecuteRemedy}

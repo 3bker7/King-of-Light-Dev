@@ -1,5 +1,5 @@
 import { HOUSE_CAPACITY } from './constants';
-import { ageYears } from './citizens';
+import { MIN_WORK_SEEKING_AGE_YEARS, ageYears } from './citizens';
 import type { Citizen, Cube } from './types';
 
 // Derived helper (never stored separately): identifies which citizens currently head a housed household.
@@ -169,8 +169,8 @@ export function runAgingAndMilestones(
   for (const c of next) {
     const age = ageYears(c, totalMonths);
 
-    // Milestone 1: Reaching age 14 -> file CV once (Labor Office)
-    if (age >= 14 && !c.cvFiled) {
+    // Milestone 1: Reaching adulthood -> file CV once (Labor Office)
+    if (age >= MIN_WORK_SEEKING_AGE_YEARS && !c.cvFiled) {
       c.cvFiled = true;
       c.cvFiledMonth = totalMonths;
       cvsFiled += 1;

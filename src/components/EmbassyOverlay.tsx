@@ -63,8 +63,14 @@ export function EmbassyOverlay({
 }: EmbassyOverlayProps) {
   const otherKingdoms = kingdoms.filter((k) => k.uid !== myUid);
   const [targetHostUid, setTargetHostUid] = useState<string>(
-    initialTargetHostUid ?? otherKingdoms[0]?.uid ?? ''
+    initialTargetHostUid && initialTargetHostUid !== myUid
+      ? initialTargetHostUid
+      : otherKingdoms[0]?.uid ?? ''
   );
+  // Never let a stale/self initial target survive into the propose button.
+  const effectiveTargetHostUid = otherKingdoms.some((k) => k.uid === targetHostUid)
+    ? targetHostUid
+    : otherKingdoms[0]?.uid ?? '';
   const [priceOffer, setPriceOffer] = useState<number>(300);
 
   const currentFee =
@@ -369,7 +375,7 @@ export function EmbassyOverlay({
                       المملكة المضيفة
                     </label>
                     <select
-                      value={targetHostUid}
+                      value={effectiveTargetHostUid}
                       onChange={(e) => setTargetHostUid(e.target.value)}
                       className="w-full px-2 py-1.5 rounded-lg bg-white border border-[#D8C496] text-[#2B2118] font-bold"
                     >
@@ -406,12 +412,12 @@ export function EmbassyOverlay({
                 type="button"
                 disabled={
                   busy ||
-                  !targetHostUid ||
+                  !effectiveTargetHostUid ||
                   otherKingdoms.length === 0 ||
                   nonDissolvedCount >= MAX_EMBASSY_AGREEMENTS_PER_KINGDOM ||
                   priceOffer < EMBASSY_MIN_PRICE
                 }
-                onClick={() => onPropose(targetHostUid, priceOffer)}
+                onClick={() => onPropose(effectiveTargetHostUid, priceOffer)}
                 className="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white font-extrabold transition-colors"
               >
                 <Send className="w-3.5 h-3.5" />

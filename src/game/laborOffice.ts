@@ -1,5 +1,5 @@
 import { THEMES, WAGE_BY_THEME } from './constants';
-import { ageYears, getTopAttribute } from './citizens';
+import { MIN_WORK_SEEKING_AGE_YEARS, ageYears, getTopAttribute } from './citizens';
 import { computeStaffing, makeSlotKey } from './production';
 import { applyWageTaxTransform, DEFAULT_TAX_POLICY } from './taxPolicy';
 import type {
@@ -192,7 +192,7 @@ export function getActiveCVs(
   const cvs: CitizenCV[] = [];
   for (const c of citizens) {
     if (c.jobCubeId !== null) continue;
-    if (!c.cvFiled || ageYears(c, totalMonths) < 14) continue;
+    if (!c.cvFiled || ageYears(c, totalMonths) < MIN_WORK_SEEKING_AGE_YEARS) continue;
     const filedMonth = c.cvFiledMonth ?? totalMonths;
     cvs.push({
       citizenId: c.id,
@@ -332,7 +332,7 @@ export function runLaborMatching(
     const stillValid =
       activeSlot !== undefined &&
       activeSlot.themeId === c.jobThemeId &&
-      ageYears(c, totalMonths) >= 14 &&
+      ageYears(c, totalMonths) >= MIN_WORK_SEEKING_AGE_YEARS &&
       crew.length < activeSlot.crewSize;
 
     if (stillValid) {
@@ -350,7 +350,7 @@ export function runLaborMatching(
       c.jobThemeId = null;
       c.employerId = null;
       c.jobSinceMonth = null;
-      if (ageYears(c, totalMonths) >= 14) {
+      if (ageYears(c, totalMonths) >= MIN_WORK_SEEKING_AGE_YEARS) {
         c.cvFiled = true;
         c.cvFiledMonth = totalMonths;
         reactivatedCvs += 1;
@@ -370,7 +370,7 @@ export function runLaborMatching(
     for (const c of sortedById) {
       if (assignedCitizenIds.has(c.id)) continue;
       if (c.jobCubeId !== null || c.employerId != null) continue;
-      if (!c.cvFiled || ageYears(c, totalMonths) < 14) continue;
+      if (!c.cvFiled || ageYears(c, totalMonths) < MIN_WORK_SEEKING_AGE_YEARS) continue;
       const sc = scoreCitizenForTheme(c, themeId, totalMonths);
       if (
         sc > bestScore + 1e-9 ||
@@ -430,7 +430,7 @@ export function runLaborMatching(
     for (const c of sortedById) {
       if (assignedCitizenIds.has(c.id)) continue;
       if (c.jobCubeId !== null || c.employerId != null) continue;
-      if (!c.cvFiled || ageYears(c, totalMonths) < 14) continue;
+      if (!c.cvFiled || ageYears(c, totalMonths) < MIN_WORK_SEEKING_AGE_YEARS) continue;
       const comp = scoreCitizenCompetence(c, themeId);
       if (comp > bestCompetence + 1e-9) {
         best = c;
