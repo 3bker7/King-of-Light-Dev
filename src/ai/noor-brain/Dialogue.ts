@@ -239,7 +239,7 @@ export function respond(m: Mind, listenerId: number, incoming: Meaning | null, c
   const prior = m.talked[topic];
   const mk = (act0: Act, extra: Partial<Meaning> = {}): Meaning => {
     let act = act0;
-    const tb = taboo(m.moral, act, topic, ctx.listenerStanding, m.standing, listenerId === KING);
+    const tb = taboo(m.moral, act, topic, ctx.listenerStanding, m.standing);
     if (tb) { why.push(tb.why); act = tb.instead as Act; }
     return { act, topic, stance: st.stance, amount: 0.3, sincere: st.sincere, candor: st.candor, guilt: st.guilt, recalls: prior && ctx.month - prior.month <= 6 && prior.with === listenerId ? { month: prior.month, act: prior.act } : undefined, why, ...extra };
   };

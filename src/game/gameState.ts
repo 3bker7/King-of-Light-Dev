@@ -1005,10 +1005,6 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     privateAds: rawPrivateAds,
     totalMonths,
     minimumWageGold: migrateMinimumWageGold(saved.minimumWageGold),
-    worldDemand: sanitizeWorldDemandState(saved.worldDemand),
-    wageIndex: sanitizeWageIndexState(saved.wageIndex),
-    kingdomPath: sanitizeKingdomPathState(saved.kingdomPath),
-    personalGoal: sanitizePersonalGoalState(saved.personalGoal) ?? createPersonalGoalState(),
   });
 
   // V5 Prompt 11: inheritance state hydrates against the SANITIZED
