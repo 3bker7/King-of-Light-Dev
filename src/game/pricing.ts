@@ -116,6 +116,19 @@ export function assetBasketIndex(prices?: PriceMap): number {
 }
 
 /**
+ * Live price or its anchor (close-workers, 2026-12-09): a corrupt
+ * shared price (non-finite / non-positive) falls back to the anchor,
+ * per this module's law — never to a floor price.
+ */
+function liveOrAnchor(resource: TradedResourceKey, prices?: PriceMap): number {
+  const anchor = BASE_BUY_PRICES[resource];
+  const live = prices?.[resource];
+  return typeof live === 'number' && Number.isFinite(live) && live > 0
+    ? live
+    : anchor;
+}
+
+/**
  * (1) Clinic fee: the disease's anchor fee moved by the price index.
  * The anchor fee is the treatment's production cost (medicine + the
  * clinician's time); the index is the kingdom's general price level.
@@ -152,7 +165,7 @@ export function materialPriceIndex(
       const anchor = BASE_BUY_PRICES[res];
       const qty = Math.max(0, amount ?? 0);
       if (anchor > 0 && qty > 0) {
-        const live = prices?.[res] ?? anchor;
+        const live = liveOrAnchor(res, prices);
         weightedSum += qty * (live / anchor);
         totalWeight += qty;
       }
@@ -189,7 +202,7 @@ export function derivedBuildCost(
  */
 export function derivedClothingPrice(prices?: PriceMap): number {
   const anchor = BASE_BUY_PRICES.clothes;
-  const live = prices?.clothes ?? anchor;
+  const live = liveOrAnchor('clothes', prices);
   const hi = Math.max(anchor * 20, 400);
   return Math.max(1, Math.min(hi, roundToCopperStep(live)));
 }
@@ -203,7 +216,7 @@ export function derivedClothingPrice(prices?: PriceMap): number {
  */
 export function derivedShoesPrice(prices?: PriceMap): number {
   const anchor = BASE_BUY_PRICES.shoes;
-  const live = prices?.shoes ?? anchor;
+  const live = liveOrAnchor('shoes', prices);
   const hi = Math.max(anchor * 20, 400);
   return Math.max(1, Math.min(hi, roundToCopperStep(live)));
 }
@@ -243,7 +256,7 @@ export function derivedRepairFee(
   const stress = repairStressIndex(pendingRepairs, availableCraftsmen);
   if (stress === null) return null;
   const anchor = BASE_BUY_PRICES.tools;
-  const live = prices?.tools ?? anchor;
+  const live = liveOrAnchor('tools', prices);
   // The live price enters the law band-clamped to its anchor, like
   // every derived price — a forged price feed cannot inflate the fee.
   const clampedLive = Math.min(400, Math.max(1, live)); // anti-forgery sanity only; demand may exceed anchor
@@ -262,7 +275,7 @@ export function wholesalePrice(
   prices?: PriceMap
 ): number {
   const anchor = BASE_BUY_PRICES[resource];
-  const live = prices?.[resource] ?? anchor;
+  const live = liveOrAnchor(resource, prices);
   return Math.max(0.5, roundToCopperStep(live * PRICE_LAW_BAND.lo));
 }
 

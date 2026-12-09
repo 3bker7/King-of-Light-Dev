@@ -151,20 +151,43 @@ export interface CrownCrewAssignments {
  * employees), mapped through the staffed-slot table. Mirrors the
  * grouping distributePayrollToCitizens has always used.
  */
+/**
+ * The one seated-crew extraction (close-workers, 2026-12-09): a slot's
+ * crew is capped at crewSize, theme-matched to the slot, one job per
+ * citizen, seated in citizen-id order (the hydrate/matching rule) —
+ * even if synced or corrupt state seats extra claimants on one slot.
+ * Crew extraction and payroll distribution share this, so who is
+ * counted as a worker and who is paid can never fork.
+ */
+function seatedCrewBySlot(
+  citizens: Citizen[],
+  slots: StaffedWorkplaceSlot[]
+): Map<string, Citizen[]> {
+  const slotByKey = new Map(slots.map((s) => [s.slotKey, s]));
+  const crewByKey = new Map<string, Citizen[]>();
+  const seatedIds = new Set<number>();
+  for (const c of [...citizens].sort((a, b) => a.id - b.id)) {
+    if (seatedIds.has(c.id)) continue;
+    if (c.jobCubeId === null || c.jobThemeId === null || c.employerId != null) continue;
+    const key = makeSlotKey(c.jobCubeId, c.jobSlot === 1 ? 1 : 0);
+    const slot = slotByKey.get(key);
+    if (!slot || slot.themeId !== c.jobThemeId) continue;
+    const crew = crewByKey.get(key) ?? [];
+    if (crew.length >= slot.crewSize) continue;
+    crew.push(c);
+    crewByKey.set(key, crew);
+    seatedIds.add(c.id);
+  }
+  return crewByKey;
+}
+
 export function getCrownCrewAssignments(
   citizens: Citizen[],
   cubes: Cube[],
   population: number
 ): CrownCrewAssignments {
   const slots = getStaffedWorkplaceSlots(cubes, population, citizens);
-  const crewByKey = new Map<string, Citizen[]>();
-  for (const c of citizens) {
-    if (c.jobCubeId === null || c.jobThemeId === null || c.employerId != null) continue;
-    const key = makeSlotKey(c.jobCubeId, c.jobSlot === 1 ? 1 : 0);
-    const crew = crewByKey.get(key) ?? [];
-    crew.push(c);
-    crewByKey.set(key, crew);
-  }
+  const crewByKey = seatedCrewBySlot(citizens, slots);
   const crew: CrownCrewMember[] = [];
   const unheldSlots: StaffedWorkplaceSlot[] = [];
   for (const s of slots) {
@@ -533,14 +556,7 @@ export function distributePayrollToCitizens(
   }));
 
   const slots = getStaffedWorkplaceSlots(cubes, population, next);
-  const crewByKey = new Map<string, Citizen[]>();
-  for (const c of next) {
-    if (c.jobCubeId === null || c.jobThemeId === null || c.employerId != null) continue;
-    const key = makeSlotKey(c.jobCubeId, c.jobSlot === 1 ? 1 : 0);
-    const crew = crewByKey.get(key) ?? [];
-    crew.push(c);
-    crewByKey.set(key, crew);
-  }
+  const crewByKey = seatedCrewBySlot(next, slots);
 
   const heldEntries: Array<{ citizen: Citizen; wage: number }> = [];
   let unheldSlots = 0;

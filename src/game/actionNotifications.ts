@@ -172,5 +172,13 @@ export function buildActionNotifications(
     });
   }
 
-  return items;
+  // Sync dedupe (close-workers, 2026-12-09): a duplicated synced
+  // record (same fax / same proposal delivered twice) raises ONE
+  // notification — the stable id is the identity, first wins.
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    if (seen.has(item.id)) return false;
+    seen.add(item.id);
+    return true;
+  });
 }

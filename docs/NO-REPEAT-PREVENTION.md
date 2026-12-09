@@ -288,6 +288,35 @@ action small enough that it never slows delivery.
   Any future Gemini tool must pass this gate plus lint/build before
   adoption.
 
+## Incident: close-workers — Gemini ideas audit gaps (2026-12-09)
+
+- Problems (measured, test 3/13 on the parent tree): (1) crew
+  extraction + payroll paid EVERY claimant seated on a slot — over
+  crewSize, theme-mismatched, duplicated records; (2) duplicated
+  synced fax/embassy records raised duplicate advisor alerts and
+  inflated the badge; (3) a corrupt shared price (NaN/negative/
+  Infinity/0) fell to a floor price instead of the anchor the price
+  law promises; (4) a stale out-of-order Blackboard post overwrote a
+  newer shared fact and a non-finite month was accepted. The rest of
+  the Gemini list already held (labor/housing queues, vision
+  separation, stale-advisor filter, silver pricing, episodic memory)
+  and was NOT rebuilt; Web Workers/SharedArrayBuffer/new queue or
+  pricing engines were rejected as unproven here.
+- Fix (smallest safe, one seam each): shared `seatedCrewBySlot`
+  (cap + theme match + one job per citizen + id order) feeding both
+  crew extraction and payroll; notification dedupe by stable id;
+  `liveOrAnchor` guard in pricing; Blackboard stale/non-finite post
+  refusal (same-month refresh still lands).
+- Preventive action (automated): `tests/close-workers-test.ts`
+  (13 checks) fails on over-cap/mismatched/duplicate crew pay,
+  duplicate alerts, corrupt-price floor fallback, and stale shared
+  facts. Run it with gemini-priorities, noor-brain,
+  market-silver-migration, advisor, action-notifications,
+  payroll-crew and payroll-v1 before pushing any labor, advisor,
+  pricing or shared-memory change. pricing-test 54/7 is pre-existing
+  (identical on parent pricing.ts; stale pre-silver anchors).
+  Desktop passes are not phone proof. No push, no PRO change.
+
 ## Template for the next problem
 
 1. Name the problem and its proven cause.
