@@ -178,8 +178,30 @@ export function tierForMode(mode: QualityMode): QualityTier | null {
 
 export type QualityTierChangeReason = 'auto-down' | 'auto-up' | 'manual';
 
+export interface DeviceCapabilityHints {
+  coarsePointer?: boolean;
+  hardwareConcurrency?: number;
+  deviceMemoryGb?: number;
+}
+
+/**
+ * Light start, then earn quality back: touch devices begin at the
+ * medium tier (same 1.5x drawing resolution, smaller shadow map);
+ * clearly weak phones begin low. The FPS governor can step back up
+ * after sustained headroom, so a capable phone is not pinned down.
+ */
+export function initialTierForDevice(hints: DeviceCapabilityHints = {}): QualityTier {
+  if (!hints.coarsePointer) return 0;
+  const cores = hints.hardwareConcurrency;
+  const memory = hints.deviceMemoryGb;
+  if ((typeof cores === 'number' && cores > 0 && cores <= 4) ||
+      (typeof memory === 'number' && memory > 0 && memory <= 3)) return 2;
+  return 1;
+}
+
 export interface QualityGovernorOptions {
   mode?: QualityMode;
+  initialTier?: QualityTier;
   onTierChange?: (tier: QualityTier, reason: QualityTierChangeReason) => void;
   now?: () => number;
 }
@@ -203,7 +225,7 @@ export function createQualityGovernor(
     (() =>
       typeof performance !== 'undefined' ? performance.now() : Date.now());
   let mode: QualityMode = options.mode ?? 'auto';
-  let tier: QualityTier = tierForMode(mode) ?? 0;
+  let tier: QualityTier = tierForMode(mode) ?? options.initialTier ?? 0;
   let ema: number | null = null;
   let belowSince: number | null = null;
   let aboveSince: number | null = null;

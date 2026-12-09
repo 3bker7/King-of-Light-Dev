@@ -2170,6 +2170,18 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
 
   // 2) Production.
   const staffing = computeStaffing(cubes, population, citizens);
+  // Kingdom-path effects cannot change during this tick: derive once
+  // and cache each output resource's multiplier for every chain slot.
+  const pathFx = pathEffects(input.kingdomPath);
+  const pathMultiplierByResource = new Map<string, number>();
+  const pathMultiplier = (resource: string): number => {
+    let value = pathMultiplierByResource.get(resource);
+    if (value === undefined) {
+      value = pathFx.productionMultiplier(resource as never);
+      pathMultiplierByResource.set(resource, value);
+    }
+    return value;
+  };
   const nextCubes = cubes.map((cube) => ({ ...cube }));
   const nextCubeById = new Map(nextCubes.map((c) => [c.id, c]));
 
@@ -2261,7 +2273,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       // A cycle never runs past its own length: progress clamps at the
       // cycle (a held cycle completes the moment its inputs return,
       // and pre-fix saves can no longer push it past completion).
-      pace *= pathEffects(input.kingdomPath).productionMultiplier(recipe.outputResource as never);
+      pace *= pathMultiplier(recipe.outputResource);
       const current = Math.min((progress[key] ?? 0) + pace, cycle);
       progress[key] = current;
       setProgressMirror(current);

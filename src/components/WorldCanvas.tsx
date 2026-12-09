@@ -173,6 +173,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
       visualSelection,
     });
 
+    const initialQualityTierRef = useRef(qualityTier);
     const [webglError, setWebglError] = useState(false);
 
     useImperativeHandle(
@@ -201,6 +202,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
         const engine = new WorldEngine(
           container,
           initialPayloadRef.current,
+          initialQualityTierRef.current,
           (cubeId) => onCubeClickRef.current(cubeId),
           (agentId) => onCitizenClickRef.current(agentId),
           (sessionId, citizenId) =>

@@ -504,6 +504,7 @@ export class WorldEngine {
   private qualitySkyThrottleFrames = 1;
   private qualityViewportScale = 1;
   private qualityFrameCount = 0;
+  private peopleUpdateAccumulator = 0;
   private readonly devicePixelRatio: number;
   private readonly coarsePointer: boolean;
 
@@ -666,11 +667,13 @@ export class WorldEngine {
   constructor(
     container: HTMLElement,
     initialPayload: WorldSyncPayload,
+    initialQualityTier: QualityTier,
     onCubeClick: (cubeId: number) => void,
     onCitizenClick?: (agentId: number) => void,
     onPrayerCitizenCompleted?: (sessionId: number, citizenId: number) => void
   ) {
     this.container = container;
+    this.qualityTier = initialQualityTier;
     this.onCubeClick = onCubeClick;
     this.onCitizenClick = onCitizenClick;
     this.isSoftwareGl = detectSoftwareWebGL();
@@ -691,10 +694,20 @@ export class WorldEngine {
     this.renderer.setPixelRatio(
       this.isSoftwareGl
         ? 1
-        : pixelRatioForTier(0, this.devicePixelRatio, this.coarsePointer)
+        : pixelRatioForTier(initialQualityTier, this.devicePixelRatio, this.coarsePointer)
     );
     this.renderer.shadowMap.enabled = !this.isSoftwareGl;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // Touch devices refresh the shadow map every second frame (same
+    // resolution/quality, half the shadow-caster submissions).
+    this.renderer.shadowMap.autoUpdate = !this.coarsePointer;
+    const initialQuality = qualityTierSettings(initialQualityTier);
+    this.qualityGodRays = initialQuality.godRays;
+    this.qualityClothWaves = initialQuality.clothWaves;
+    this.qualityParticles = initialQuality.particles;
+    this.qualityPennantSway = initialQuality.pennantSway;
+    this.qualitySkyThrottleFrames = initialQuality.skyThrottleFrames;
+    this.qualityViewportScale = initialQuality.viewportScale;
 
     const canvas = this.renderer.domElement;
     canvas.style.display = 'block';
@@ -3267,8 +3280,16 @@ export class WorldEngine {
     // Dynamic quality: frame counter for the sky-cycle throttle (T2+).
     this.qualityFrameCount += 1;
 
-    // Element 2.1: Update living people agents on delta time
-    this.peopleAgents.update(dt);
+    // Element 2.1: Update living people agents on delta time.
+    // Weak tiers update movement every 2nd/3rd frame with the full
+    // accumulated dt, preserving speed and visibility while cutting
+    // CPU work; camera/rendering still run every frame.
+    this.peopleUpdateAccumulator += dt;
+    const peopleUpdateEvery = this.qualityTier >= 3 ? 3 : this.qualityTier >= 2 ? 2 : 1;
+    if (this.qualityFrameCount % peopleUpdateEvery === 0) {
+      this.peopleAgents.update(this.peopleUpdateAccumulator);
+      this.peopleUpdateAccumulator = 0;
+    }
     // V5 Prompt 7: carried goods walk their street routes in real time
     this.transportVisuals.update();
 
@@ -3710,6 +3731,9 @@ export class WorldEngine {
     const dt = Math.min(Math.max(rawDt, 0.001), 0.05);
 
     this.stepSimulation(dt);
+    if (this.coarsePointer && this.sunLight.castShadow) {
+      this.renderer.shadowMap.needsUpdate = this.qualityFrameCount % 2 === 0;
+    }
     this.renderer.render(this.scene, this.camera);
 
     if (this.isSoftwareGl) {

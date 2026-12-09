@@ -1,5 +1,5 @@
 import { Award } from 'lucide-react';
-import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdvisorOverlay, type AdvisorTab } from './components/AdvisorOverlay';
 import { AwayReport } from './components/AwayReport';
 import { BuildDock } from './components/BuildDock';
@@ -43,13 +43,19 @@ import { createFpsSampler } from './game/fpsSampler';
 import { installUpdateGuard, setUpdateGuardBusy } from './game/updateGuard';
 import {
   createQualityGovernor,
+  initialTierForDevice,
   QUALITY_SAMPLE_WINDOW_MS,
   tierForMode,
   type QualityGovernor,
   type QualityMode,
   type QualityTier,
 } from './game/qualityGovernor';
-import { WorldCanvas, type WorldCanvasHandle } from './components/WorldCanvas';
+import type { WorldCanvasHandle } from './components/WorldCanvas';
+// Lazy world chunk: the entry/UI paints before Three.js + world3d are
+// parsed, which matters most on weak phones and slow first loads.
+const WorldCanvas = lazy(() =>
+  import('./components/WorldCanvas').then((m) => ({ default: m.WorldCanvas }))
+);
 import { WorldMapOverlay } from './components/WorldMapOverlay';
 import { playAudioCue } from './game/audio';
 import { isDeveloperAccount } from './game/developer';
@@ -478,14 +484,29 @@ export default function App() {
   const [qualityMode, setQualityMode] = useState<QualityMode>(
     () => readQualityMode()
   );
+  const [initialQualityTier] = useState<QualityTier>(() =>
+    initialTierForDevice({
+      coarsePointer:
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(pointer: coarse)').matches,
+      hardwareConcurrency:
+        typeof navigator !== 'undefined' ? navigator.hardwareConcurrency : undefined,
+      deviceMemoryGb:
+        typeof navigator !== 'undefined'
+          ? (navigator as Navigator & { deviceMemory?: number }).deviceMemory
+          : undefined,
+    })
+  );
   const [qualityTier, setQualityTier] = useState<QualityTier>(
-    () => tierForMode(readQualityMode()) ?? 0
+    () => tierForMode(readQualityMode()) ?? initialQualityTier
   );
   const [qualityFps, setQualityFps] = useState<number | null>(null);
   const qualityGovernorRef = useRef<QualityGovernor | null>(null);
   useEffect(() => {
     const governor = createQualityGovernor({
       mode: qualityMode,
+      initialTier: initialQualityTier,
       onTierChange: (tier) => setQualityTier(tier),
     });
     qualityGovernorRef.current = governor;
@@ -3239,6 +3260,7 @@ export default function App() {
 
         {/* Full-Bleed 3D Isometric RTS World Canvas */}
         <div className="order-1 lg:order-2 flex-1 min-w-0 min-h-0 flex relative">
+          <Suspense fallback={null}>
           <WorldCanvas
             ref={worldRef}
             cubes={state.cubes}
@@ -3435,6 +3457,7 @@ export default function App() {
               </div>
             )}
           </WorldCanvas>
+          </Suspense>
         </div>
       </div>
 

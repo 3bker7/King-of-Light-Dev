@@ -324,12 +324,14 @@ export function pathEffects(raw: KingdomPathState | undefined): KingdomPathEffec
       0.79 + s.institutions.openness / 360 + s.externalReputation / 520 -
       s.institutions.monopoly / 650)),
     transitionFriction,
-    productionMultiplier: (resource) => {
-      const own = s.specialization[resource] ?? 0;
+    productionMultiplier: (() => {
       const strongest = Math.max(0, ...Object.values(s.specialization));
+      return (resource) => {
+      const own = s.specialization[resource] ?? 0;
       const focusCost = strongest > own + 35 ? 0.025 : 0;
       return Math.max(0.97, Math.min(1.16, 1 + Math.max(0, own - 25) / 75 * 0.16 - focusCost));
-    },
+      };
+    })(),
   };
 }
 

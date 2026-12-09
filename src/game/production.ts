@@ -920,6 +920,18 @@ export function advanceProductionTick(
   kingdomPath?: KingdomPathState
 ): ProductionTickResult {
   const staffing = computeStaffing(cubes, population, citizens);
+  // Path effects are fixed for this tick: sanitize/derive once and
+  // reuse each resource multiplier instead of rebuilding per slot.
+  const pathFx = pathEffects(kingdomPath);
+  const pathMultiplierByResource = new Map<string, number>();
+  const pathMultiplier = (resource: string): number => {
+    let value = pathMultiplierByResource.get(resource);
+    if (value === undefined) {
+      value = pathFx.productionMultiplier(resource as never);
+      pathMultiplierByResource.set(resource, value);
+    }
+    return value;
+  };
   const nextWarehouse: Warehouse = { ...warehouse };
   let nextPrayerBonusPool: Record<number, number> = prayerBonusPool
     ? { ...prayerBonusPool }
@@ -979,7 +991,7 @@ export function advanceProductionTick(
         : cube.secondThemeId
       : null;
     const resource = themeId ? THEMES[themeId]?.outputResource : null;
-    const pathFactor = resource ? pathEffects(kingdomPath).productionMultiplier(resource) : 1;
+    const pathFactor = resource ? pathMultiplier(resource) : 1;
     return combinedPaceFactorForWorkers(workers, paceMonths, themeId) * pathFactor;
   };
 
