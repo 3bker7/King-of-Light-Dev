@@ -703,6 +703,18 @@ export class WorldEngine {
   private secondaryWork = new SecondaryWorkScheduler();
   private longTaskObserver: PerformanceObserver | null = null;
   private lastPacingPublishAt = 0;
+  // Backpressure: a rejected pacing publish is retried next frame,
+  // never silently dropped (ChatGPT objection, 2026-12-09).
+  private pacingPublishRetryAt: number | null = null;
+  private pacingPublishRejections = 0;
+  // Real GPU timing via EXT_disjoint_timer_query_webgl2 when the
+  // device supports it; absent support = GPU stays unmeasured and
+  // classification is 'unknown', never inferred from render span.
+  private gpuTimerExt: { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number } | null = null;
+  private gpuQueries: WebGLQuery[] = [];
+  private gpuTimerBroken = false;
+  // Measured quality-transition cost (apply + first render).
+  private pendingTransitionApplyMs: number | null = null;
   private elapsedTime = 0;
   private disposed = false;
   private resizeObserver: ResizeObserver;
@@ -1262,6 +1274,7 @@ export class WorldEngine {
     // rendering flags + DPR + shadow cadence/size — it never
     // rebuilds the world, reloads textures, or deletes detail.
     if (tier === this.qualityTier && this.qualityAppliedOnce) return;
+    const transitionStart = performance.now();
     const changed = tier !== this.qualityTier;
     const s = qualityTierSettings(tier);
     this.qualityTier = tier;
@@ -1312,6 +1325,9 @@ export class WorldEngine {
     // setPixelRatio alone does not resize the drawing buffer; apply
     // the new resolution immediately so quality changes are visible.
     this.updateSize();
+    if (changed) {
+      this.pendingTransitionApplyMs = performance.now() - transitionStart;
+    }
   }
 
   private applyCitizenShadowTier(): void {
@@ -3982,8 +3998,17 @@ export class WorldEngine {
       this.renderer.shadowMap.needsUpdate =
         this.qualityFrameCount % this.qualityShadowUpdateEveryFrames === 0;
     }
+    const gpuQuery = this.beginGpuTimer();
     this.renderer.render(this.scene, this.camera);
+    this.endGpuTimer(gpuQuery);
     const renderEnd = performance.now();
+    this.pollGpuTimers();
+    if (this.pendingTransitionApplyMs !== null) {
+      this.framePacing.recordQualityTransition(
+        this.pendingTransitionApplyMs, renderEnd - renderStart
+      );
+      this.pendingTransitionApplyMs = null;
+    }
     // Presented-frame truth: rAF-timestamp interval of rendered
     // frames + measured sim/render spans (remainder unattributed),
     // published at 2Hz. Quality/DPR unchanged (owner: quality good).
@@ -3993,14 +4018,28 @@ export class WorldEngine {
         this.renderer.info.render.calls, frameStampMs
       );
     }
+    if (this.pacingPublishRetryAt !== null) {
+      const retryAt = this.pacingPublishRetryAt;
+      if (this.secondaryWork.enqueue('diagnostics:frame-pacing', () => {
+        window.dispatchEvent(new CustomEvent('noor:frame-pacing', {
+          detail: this.framePacing.stats(retryAt),
+        }));
+      })) this.pacingPublishRetryAt = null;
+    }
     if (now - this.lastPacingPublishAt >= 500) {
       this.lastPacingPublishAt = now;
       const publishAt = frameStampMs;
-      this.secondaryWork.enqueue('diagnostics:frame-pacing', () => {
+      const accepted = this.secondaryWork.enqueue('diagnostics:frame-pacing', () => {
         window.dispatchEvent(new CustomEvent('noor:frame-pacing', {
           detail: this.framePacing.stats(publishAt),
         }));
       });
+      if (!accepted) {
+        // Queue full: caller keeps ownership and retries next
+        // frame — backpressure honoured, publish not dropped.
+        this.pacingPublishRejections += 1;
+        this.pacingPublishRetryAt = publishAt;
+      }
     }
     this.secondaryWork.runSlice();
 
@@ -4010,6 +4049,61 @@ export class WorldEngine {
       this.frameId = requestAnimationFrame(this.tick);
     }
   };
+
+  private gpuTimer(): { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number } | null {
+    if (this.gpuTimerBroken) return null;
+    if (!this.gpuTimerExt) {
+      try {
+        const gl = this.renderer.getContext();
+        if (!(gl instanceof WebGL2RenderingContext)) { this.gpuTimerBroken = true; return null; }
+        this.gpuTimerExt = gl.getExtension('EXT_disjoint_timer_query_webgl2');
+        if (!this.gpuTimerExt) this.gpuTimerBroken = true;
+      } catch { this.gpuTimerBroken = true; }
+    }
+    return this.gpuTimerExt;
+  }
+
+  private beginGpuTimer(): WebGLQuery | null {
+    const ext = this.gpuTimer();
+    if (!ext || this.gpuQueries.length >= 8) return null;
+    try {
+      const gl = this.renderer.getContext() as WebGL2RenderingContext;
+      const q = gl.createQuery();
+      if (!q) return null;
+      gl.beginQuery(ext.TIME_ELAPSED_EXT, q);
+      return q;
+    } catch { this.gpuTimerBroken = true; return null; }
+  }
+
+  private endGpuTimer(q: WebGLQuery | null): void {
+    if (!q) return;
+    const ext = this.gpuTimerExt;
+    if (!ext) return;
+    try {
+      const gl = this.renderer.getContext() as WebGL2RenderingContext;
+      gl.endQuery(ext.TIME_ELAPSED_EXT);
+      this.gpuQueries.push(q);
+    } catch { this.gpuTimerBroken = true; }
+  }
+
+  private pollGpuTimers(): void {
+    const ext = this.gpuTimerExt;
+    if (!ext || this.gpuQueries.length === 0) return;
+    try {
+      const gl = this.renderer.getContext() as WebGL2RenderingContext;
+      while (this.gpuQueries.length > 0) {
+        const q = this.gpuQueries[0];
+        if (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) break;
+        this.gpuQueries.shift();
+        const disjoint = gl.getParameter(ext.GPU_DISJOINT_EXT);
+        if (!disjoint) {
+          const ns = gl.getQueryParameter(q, gl.QUERY_RESULT) as number;
+          this.framePacing.recordGpu(ns / 1e6);
+        }
+        gl.deleteQuery(q);
+      }
+    } catch { this.gpuTimerBroken = true; this.gpuQueries = []; }
+  }
 
   private startLoop(): void {
     // Long-task evidence for the triple-agreement lag gate: main-

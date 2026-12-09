@@ -25,6 +25,14 @@
 // quality must never be shed for a CPU bottleneck. Below the
 // 120-sample gate the classification is 'unknown' and no quality
 // decision may be taken from the sample.
+//
+// ChatGPT objection fix (2026-12-09): renderP95 is CPU render-
+// SUBMISSION time, not GPU execution, and unattributed may be
+// vsync/compositor/GC — neither is GPU evidence and neither may
+// classify 'gpu'/'mixed'. GPU classification requires real
+// asynchronous GPU timer-query samples (EXT_disjoint_timer_query_
+// webgl2) fed via recordGpu(); without >=120 of them the verdict
+// is 'unknown' (or 'cpu' when sim alone dominates), never a guess.
 
 export type BottleneckKind = 'gpu' | 'cpu' | 'mixed' | 'unknown';
 
@@ -49,6 +57,14 @@ export interface FramePacingStats {
   onePercentLowFps: number;
   /** Real renderer.info.render.calls of the last presented frame. */
   drawCalls: number;
+  /** Real GPU timer-query evidence (never render/unattributed). */
+  gpuSamples: number;
+  gpuP95Ms: number;
+  gpuMeasured: boolean;
+  /** Measured cost of the last quality transition. */
+  qualityTransitionCount: number;
+  qualityTransitionApplyMs: number;
+  qualityTransitionFirstRenderMs: number;
   /** Long tasks (>50ms main-thread blocks) seen by the observer. */
   longTaskCount: number;
   longTaskWorstMs: number;
@@ -60,10 +76,11 @@ export interface FramePacingStats {
  * render-submission span. unattributed = presentation remainder
  * (GPU/compositor/vsync/GC — not directly observable from JS).
  * - cpu:   sim dominates; shedding graphics quality cannot help.
- * - gpu:   render submission and/or the presentation remainder
- *          dominate while sim is small; quality tiers may help.
- * - mixed: both sides carry a large share.
- * - unknown: below the sample gate, or no side dominates.
+ * - gpu:   REAL GPU timer-query p95 dominates while sim is small.
+ *          Render-submission and unattributed are never GPU proof.
+ * - mixed: sim and measured GPU both carry a large share.
+ * - unknown: below a sample gate, no GPU measurement, or no side
+ *          dominates. Unknown never sheds quality.
  */
 export interface BottleneckClassification {
   kind: BottleneckKind;
@@ -76,13 +93,20 @@ export function classifyBottleneckDetailed(input: {
   simP95Ms: number;
   renderP95Ms: number;
   unattributedP95Ms: number;
+  /** Real GPU timer-query p95; absent = GPU not measured. */
+  gpuP95Ms?: number;
+  gpuSamples?: number;
 }): BottleneckClassification {
-  const { frames, p95Ms, simP95Ms, renderP95Ms, unattributedP95Ms } = input;
+  const { frames, p95Ms, simP95Ms } = input;
   if (frames < FRAME_PACING_MIN_SAMPLES) return { kind: 'unknown', confidence: 0 };
   if (!Number.isFinite(p95Ms) || p95Ms <= 0) return { kind: 'unknown', confidence: 0 };
   const cpuShare = Math.max(0, simP95Ms) / p95Ms;
-  const gpuShare =
-    (Math.max(0, renderP95Ms) + Math.max(0, unattributedP95Ms)) / p95Ms;
+  const gpuMeasured =
+    typeof input.gpuP95Ms === 'number' && Number.isFinite(input.gpuP95Ms) &&
+    (input.gpuSamples ?? 0) >= FRAME_PACING_MIN_SAMPLES;
+  // Render submission (CPU) and unattributed (vsync/compositor/GC)
+  // are explicitly NOT GPU evidence: gpuShare is 0 unmeasured.
+  const gpuShare = gpuMeasured ? Math.max(0, input.gpuP95Ms as number) / p95Ms : 0;
   const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
   if (cpuShare >= 0.5 && gpuShare >= 0.5) {
     return { kind: 'mixed', confidence: clamp01(0.6 + Math.min(cpuShare, gpuShare) - 0.5) };
@@ -105,6 +129,8 @@ export function classifyBottleneck(input: {
   simP95Ms: number;
   renderP95Ms: number;
   unattributedP95Ms: number;
+  gpuP95Ms?: number;
+  gpuSamples?: number;
 }): BottleneckKind {
   return classifyBottleneckDetailed(input).kind;
 }
@@ -112,9 +138,10 @@ export function classifyBottleneck(input: {
 const CAP = 240;
 /** Samples older than this expire: decisions use recent evidence. */
 export const FRAME_PACING_RECENCY_MS = 10000;
-// Fixed 0.1ms histogram buckets 0..100ms + overflow: percentiles
-// are cumulative scans, never a sort.
-const BUCKETS = 1001;
+// Fixed 0.1ms histogram buckets 0..1000ms: percentiles stay exact
+// to 0.1ms even above 100ms (no overflow bucket swallowing the
+// tail). Cumulative scans, never a sort.
+const BUCKETS = 10001;
 const bucketOf = (ms: number) =>
   Math.max(0, Math.min(BUCKETS - 1, Math.round(ms * 10)));
 
@@ -135,6 +162,13 @@ export class FramePacingRecorder {
   private n = 0; private head = 0;
   private syntheticClockMs = 0;
   private drawCalls = 0;
+  // Real GPU timer-query samples: own ring/histogram, fed async.
+  private gpu = new Float64Array(CAP);
+  private gpuHist = new Uint32Array(BUCKETS);
+  private gpuN = 0; private gpuHead = 0;
+  private transitionCount = 0;
+  private transitionApplyMs = 0;
+  private transitionFirstRenderMs = 0;
   private longTaskCount = 0;
   private longTaskWorstMs = 0;
 
@@ -146,7 +180,28 @@ export class FramePacingRecorder {
     this.frameSum = 0; this.simSum = 0;
     this.renderSum = 0; this.unattributedSum = 0;
     this.n = 0; this.head = 0;
+    this.gpuHist.fill(0); this.gpuN = 0; this.gpuHead = 0;
     this.longTaskCount = 0; this.longTaskWorstMs = 0;
+  }
+
+  /** One real GPU timer-query result (ms of GPU execution). */
+  recordGpu(ms: number): void {
+    if (!Number.isFinite(ms) || ms < 0 || ms > 1000) return;
+    const i = this.gpuHead;
+    if (this.gpuN === CAP) this.gpuHist[bucketOf(this.gpu[i])] -= 1;
+    else this.gpuN += 1;
+    this.gpu[i] = ms;
+    this.gpuHist[bucketOf(ms)] += 1;
+    this.gpuHead = (this.gpuHead + 1) % CAP;
+  }
+
+  /** Measured quality-transition cost: apply span + first render
+   *  after it (shadow-map realloc lands in that render). */
+  recordQualityTransition(applyMs: number, firstRenderMs: number): void {
+    if (!Number.isFinite(applyMs) || !Number.isFinite(firstRenderMs)) return;
+    this.transitionCount += 1;
+    this.transitionApplyMs = Math.max(0, applyMs);
+    this.transitionFirstRenderMs = Math.max(0, firstRenderMs);
   }
 
   recordLongTask(ms: number): void {
@@ -202,9 +257,9 @@ export class FramePacingRecorder {
     this.head = (this.head + 1) % CAP;
   }
 
-  private pct(hist: Uint32Array, q: number): number {
-    if (!this.n) return 0;
-    const target = Math.min(this.n - 1, Math.floor(this.n * q)) + 1;
+  private pct(hist: Uint32Array, q: number, count = this.n): number {
+    if (!count) return 0;
+    const target = Math.min(count - 1, Math.floor(count * q)) + 1;
     let seen = 0;
     for (let b = 0; b < BUCKETS; b++) {
       seen += hist[b];
@@ -232,8 +287,10 @@ export class FramePacingRecorder {
     const renderP95Ms = this.pct(this.renderHist, 0.95);
     const unattributedP95Ms = this.pct(this.unattributedHist, 0.95);
     const r2 = (v: number) => Math.round(v * 10) / 10;
+    const gpuP95Ms = this.pct(this.gpuHist, 0.95, this.gpuN);
     const classification = classifyBottleneckDetailed({
       frames: n, p95Ms, simP95Ms, renderP95Ms, unattributedP95Ms,
+      gpuP95Ms, gpuSamples: this.gpuN,
     });
     return {
       frames: n,
@@ -251,6 +308,12 @@ export class FramePacingRecorder {
       // 1% low: fps of the slowest 1% frames (p99 frame time).
       onePercentLowFps: p99Ms > 0 ? Math.round(1000 / p99Ms) : 0,
       drawCalls: this.drawCalls,
+      gpuSamples: this.gpuN,
+      gpuP95Ms: r2(gpuP95Ms),
+      gpuMeasured: this.gpuN >= FRAME_PACING_MIN_SAMPLES,
+      qualityTransitionCount: this.transitionCount,
+      qualityTransitionApplyMs: r2(this.transitionApplyMs),
+      qualityTransitionFirstRenderMs: r2(this.transitionFirstRenderMs),
       longTaskCount: this.longTaskCount,
       longTaskWorstMs: r2(this.longTaskWorstMs),
     };

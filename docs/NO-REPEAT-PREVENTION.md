@@ -568,3 +568,20 @@ action small enough that it never slows delivery.
   classified, confident GPU/mixed cause; never drop accepted
   secondary work or let its queue grow unbounded; never ask
   احمد to test until بيرو+Gemini+ChatGPT agree on the evidence.
+
+## ChatGPT objection fix — GPU evidence honesty (2026-12-09)
+- Problem: bottleneck 'gpu' was inferred from render-submission
+  p95 (CPU time) + unattributed p95 (vsync/compositor/GC), so
+  quality could shed on a misdiagnosis; histogram overflow bucket
+  lost percentile precision above 100ms; the pacing-publish caller
+  ignored enqueue() backpressure; transition cost was unmeasured.
+- Fix: GPU classification requires >=120 real
+  EXT_disjoint_timer_query_webgl2 samples (disjoint-guarded);
+  without them verdict is unknown/cpu, never gpu/mixed. Histogram
+  exact 0.1ms to 1000ms. Rejected publish retries next frame.
+  Transition apply + first-render cost measured and published.
+- Preventive: tests/perf-merge-test.ts now 62 checks incl.
+  render+unattributed never classify gpu, measured-gpu gate,
+  p99 exact at 250.4ms, backpressure retry, timer-query wiring.
+- Rule: never call render submission or unattributed remainder
+  GPU time; no GPU evidence = unknown, and unknown never sheds.

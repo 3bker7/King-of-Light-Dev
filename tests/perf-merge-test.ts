@@ -65,18 +65,47 @@ check('no sample-array allocation in stats', !pacingSrc.includes('Array.from'));
 }
 
 // --- Classification: every cause + unknown, with confidence ---
-const cls = (frames: number, sim: number, render: number, unattr: number) =>
+const cls = (frames: number, sim: number, render: number, unattr: number,
+  gpu?: number, gpuSamples = 240) =>
   classifyBottleneckDetailed({
     frames, p95Ms: 50, simP95Ms: sim, renderP95Ms: render,
-    unattributedP95Ms: unattr,
+    unattributedP95Ms: unattr, gpuP95Ms: gpu, gpuSamples,
   });
 check('cpu bottleneck classified', cls(240, 40, 3, 5).kind === 'cpu');
-check('gpu bottleneck classified', cls(240, 3, 10, 35).kind === 'gpu');
-check('mixed bottleneck classified', cls(240, 27, 15, 15).kind === 'mixed');
+// ChatGPT objection: render submission + unattributed are NOT GPU.
+check('render+unattributed alone never classify gpu',
+  cls(240, 3, 10, 35).kind === 'unknown');
+check('render+unattributed alone never classify mixed',
+  cls(240, 27, 15, 15).kind === 'cpu');
+check('gpu classified only from real GPU timer samples',
+  cls(240, 3, 10, 35, 40).kind === 'gpu');
+check('mixed classified from sim + measured gpu',
+  cls(240, 27, 15, 15, 27).kind === 'mixed');
+check('gpu below 120 gpu samples stays unknown',
+  cls(240, 3, 10, 35, 40, 119).kind === 'unknown');
 check('unknown when nothing dominates', cls(240, 10, 5, 5).kind === 'unknown');
-check('unknown below 120 samples', cls(119, 3, 10, 35).kind === 'unknown');
-check('confidence high for clear gpu', cls(240, 3, 10, 35).confidence >= 0.6);
+check('unknown below 120 samples', cls(119, 3, 10, 35, 40).kind === 'unknown');
+check('confidence high for clear measured gpu', cls(240, 3, 10, 35, 40).confidence >= 0.6);
 check('confidence low for unknown', cls(240, 10, 5, 5).confidence < 0.6);
+{
+  // Percentiles exact above 100ms (no overflow bucket).
+  const r = new FramePacingRecorder();
+  for (let i = 0; i < 240; i++) r.record(i < 228 ? 16.7 : 250.4, 4, 6, 551, i * 300);
+  const st = r.stats(240 * 300);
+  check('p99 exact above 100ms', st.p99Ms === 250.4, `p99=${st.p99Ms}`);
+  check('gpu unmeasured by default',
+    st.gpuSamples === 0 && !st.gpuMeasured && st.bottleneck !== 'gpu');
+  for (let i = 0; i < 240; i++) r.recordGpu(40);
+  const st2 = r.stats(240 * 300);
+  check('gpu samples measured separately',
+    st2.gpuMeasured && st2.gpuP95Ms === 40);
+  r.recordQualityTransition(2.5, 18.2);
+  const st3 = r.stats(240 * 300);
+  check('transition cost recorded',
+    st3.qualityTransitionCount === 1 &&
+    st3.qualityTransitionApplyMs === 2.5 &&
+    st3.qualityTransitionFirstRenderMs === 18.2);
+}
 
 // --- Governor: no downgrade by guessing ---
 const pressure = (bottleneck: 'gpu' | 'cpu' | 'mixed' | 'unknown',
@@ -206,6 +235,16 @@ check('transition rebuilds nothing / loads nothing heavy',
 check('secondary publish runs through bounded scheduler',
   engine.includes("secondaryWork.enqueue('diagnostics:frame-pacing'") &&
   engine.includes('secondaryWork.runSlice()'));
+check('caller honours backpressure (retry, not drop)',
+  engine.includes('pacingPublishRetryAt') &&
+  engine.includes('if (!accepted)'));
+check('real GPU timer query wired, disjoint-guarded',
+  engine.includes('EXT_disjoint_timer_query_webgl2') &&
+  engine.includes('GPU_DISJOINT_EXT') &&
+  engine.includes('recordGpu'));
+check('transition cost measured in engine',
+  engine.includes('pendingTransitionApplyMs') &&
+  engine.includes('recordQualityTransition'));
 check('engine records rAF timestamp for recency',
   engine.includes('this.renderer.info.render.calls, frameStampMs'));
 
