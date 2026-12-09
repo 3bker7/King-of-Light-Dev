@@ -39,6 +39,7 @@ import { TopBar } from './components/TopBar';
 import { StockOverlay } from './components/StockOverlay';
 import { DevNewsPanel } from './components/DevNewsPanel';
 import { PerfOverlayChip } from './components/perf';
+import { framePacingDisplayEqual } from './game/framePacing';
 import { createFpsSampler } from './game/fpsSampler';
 import { installUpdateGuard, setUpdateGuardBusy } from './game/updateGuard';
 import {
@@ -536,8 +537,13 @@ export default function App() {
   const [framePacing, setFramePacing] =
     useState<import('./game/framePacing').FramePacingStats | null>(null);
   useEffect(() => {
-    const onPacing = (e: Event) =>
-      setFramePacing((e as CustomEvent).detail ?? null);
+    const onPacing = (e: Event) => {
+      const next = (e as CustomEvent).detail ?? null;
+      // Unchanged displayed stats: no whole-App rerender (hidden cost).
+      setFramePacing((prev) =>
+        framePacingDisplayEqual(prev, next) ? prev : next
+      );
+    };
     window.addEventListener('noor:frame-pacing', onPacing);
     return () => window.removeEventListener('noor:frame-pacing', onPacing);
   }, []);
@@ -553,7 +559,7 @@ export default function App() {
       windowMs: QUALITY_SAMPLE_WINDOW_MS,
       onSample: (sample) => {
         governor.feed(sample.fps, sample.atMs, sample.frameTimeP95Ms);
-        setQualityFps(sample.fps);
+        setQualityFps((prev) => (prev === sample.fps ? prev : sample.fps));
       },
     });
     sampler.start();

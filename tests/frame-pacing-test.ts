@@ -15,4 +15,7 @@ const steps = planSimulationSteps(0.09);
 check('dt 90ms preserved in substeps, no slow-motion clamp', Math.abs(steps.reduce((a,b)=>a+b,0)-0.09)<1e-9 && steps.every(d=>d<=1/30+1e-9));
 check('dt spike capped at 100ms, no spiral', Math.abs(planSimulationSteps(2).reduce((a,b)=>a+b,0)-0.1)<1e-9);
 check('bad dt safe', planSimulationSteps(Number.NaN).length === 1);
+import { framePacingDisplayEqual } from '../src/game/framePacing';
+check('unchanged pacing display equal (no UI rewrite)', framePacingDisplayEqual(s, { ...s }));
+check('changed p95 not equal', !framePacingDisplayEqual(s, { ...s, p95Ms: s.p95Ms + 1 }));
 console.log(fail ? `${fail} FAILURES` : 'ALL PASS'); if (fail) process.exit(1);

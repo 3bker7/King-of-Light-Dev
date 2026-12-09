@@ -66,3 +66,15 @@ export function planSimulationSteps(rawDtSec: number): number[] {
   const steps = Math.max(1, Math.ceil(total / (1 / 30)));
   return Array.from({ length: steps }, () => total / steps);
 }
+/** Display equality: unchanged stats must not rerender the whole UI. */
+export function framePacingDisplayEqual(
+  a: FramePacingStats | null, b: FramePacingStats | null
+): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return a.presentedFps === b.presentedFps && a.avgMs === b.avgMs &&
+    a.p50Ms === b.p50Ms && a.p95Ms === b.p95Ms && a.p99Ms === b.p99Ms &&
+    a.worstMs === b.worstMs && a.over167 === b.over167 &&
+    a.over333 === b.over333 && a.over50 === b.over50 &&
+    a.simAvgMs === b.simAvgMs && a.renderAvgMs === b.renderAvgMs;
+}
