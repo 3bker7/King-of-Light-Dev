@@ -315,7 +315,7 @@ export function PerfOverlayChip({ fps: fpsProp, pacing }: {
       <span>{pacing ? `${pacing.presentedFps} FPS` : fps === null ? '… FPS' : `${fps} FPS`}</span>
       {pacing ? (
         <span className="opacity-90" dir="ltr">
-          {`avg ${pacing.avgMs} p50 ${pacing.p50Ms} p95 ${pacing.p95Ms} p99 ${pacing.p99Ms} worst ${pacing.worstMs}ms · >16.7:${pacing.over167} >33.3:${pacing.over333} >50:${pacing.over50} · sim ${pacing.simAvgMs}/${pacing.simP95Ms} render ${pacing.renderAvgMs}/${pacing.renderP95Ms} rest ${pacing.restAvgMs}`}
+          {`avg ${pacing.avgMs} p50 ${pacing.p50Ms} p95 ${pacing.p95Ms} p99 ${pacing.p99Ms} worst ${pacing.worstMs}ms 1%low ${pacing.onePercentLowFps}fps · >16.7:${pacing.over167} >33.3:${pacing.over333} >50:${pacing.over50} · sim ${pacing.simAvgMs}/${pacing.simP95Ms} render ${pacing.renderAvgMs}/${pacing.renderP95Ms} wait ${pacing.restAvgMs}`}
         </span>
       ) : (
         <span className="opacity-70">{fpsBandLabel(fps)}</span>

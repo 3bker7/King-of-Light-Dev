@@ -10,6 +10,7 @@ export interface FramePacingStats {
   renderAvgMs: number; renderP95Ms: number;
   restAvgMs: number;
   presentedFps: number;
+  onePercentLowFps: number;
 }
 const CAP = 240;
 export class FramePacingRecorder {
@@ -54,6 +55,9 @@ export class FramePacingRecorder {
       renderAvgMs: r2(renderAvgMs), renderP95Ms: r2(this.pct(this.render, 0.95)),
       restAvgMs: r2(Math.max(0, avgMs - simAvgMs - renderAvgMs)),
       presentedFps: avgMs > 0 ? Math.round(1000 / avgMs) : 0,
+      // 1% low: fps of the slowest 1% frames (p99 frame time).
+      onePercentLowFps: this.pct(this.frame, 0.99) > 0
+        ? Math.round(1000 / this.pct(this.frame, 0.99)) : 0,
     };
   }
 }
