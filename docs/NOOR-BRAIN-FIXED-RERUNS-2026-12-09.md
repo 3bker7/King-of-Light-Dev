@@ -28,3 +28,19 @@ Fixed year-1000 values (people / treasury / standing / towns' weight / charge), 
 
 ## Not done
 Seeds 7, 4242, 20261205 not re-run. The old-side arms of seeds 7 and 4242 in the money runner are likely unaffected only if they match; not checked.
+
+## Seed 777 treasury jump: explained (mechanism), from the logs
+Source: the per-year money flows of the money runner for seed 777 (old and concession), and the fixed sweep logs.
+- Both arms are identical to year 500 in every flow. They split after that.
+- Years 751 to 1000, tax flowing to the crown: 575,739 (old) against 1,242,569 (concession). Net treasury change in the same years: +1,123 against +15,401. Mean treasury in those years: 5,935 against 11,955.
+- Mean charge in those years is nearly the same (0.033 against 0.035), but the base rate is not: 0.030 (old) against 0.060 (concession). The old arm answered a townsmen crisis at year 713 with the "lower tax" answer, which halves the base rate. The concession arm never touches the base rate.
+- Tax is collected at the base rate (the earlier correction on rate at collection: the concession never reaches collection). So after year 713 the old arm collects about half, and the concession arm collects the full base. That is the jump.
+- So the jump is not the concession doing something; it is the old arm's base-rate halving costing the crown revenue, and the concession being free to the crown as built. Same mechanism as the treasury gap closed by pinning the crown's take on seeds 7 and 4242.
+- Not settled: whether the halving at 713 is the only difference after year 500 (the old arm has two crisis lines in total, the concession arm three). A run with the base rate pinned at 0.06 in the old arm from 713 would settle it. Not run.
+
+## Numbers on record that are now superseded (do not quote)
+- `docs/NOOR-BRAIN-MONEY-FOUR-SEEDS-1000-2026-12-09.md`: the concession rows for seeds 13 and 5 and the old row for seed 5 (money-runner logs with leftover ages). Use the fixed table in this file. The rows for seeds 17 and 777 (both sides) and 13 old are unchanged: they match the fixed runs in every year.
+- `docs/NOOR-BRAIN-MONEY-IN-SWEEP-ARMS-2026-12-09.md`: its mismatch story. The Dec 7 sweep rows for seeds 13 and 5 concession are in fact reproduced by the fixed runs; the mismatch was the money-runner logs. Seed 5 old (sweep) differs from the fixed run from year 913; use the fixed run.
+- `docs/NOOR-BRAIN-RESUME-TEST-2026-12-09.md`: its early sections that blame a Dec 7 sweep log as faulty or say resume is broken on the concession side. The cause is in `docs/NOOR-BRAIN-RESUME-CAUSE-2026-12-09.md`.
+- The line "towns' weight is the only thing that repeats in all four" in the four-seed doc: still true for towns' weight (now on fixed runs), but the line "only" is replaced here: flight is also lower with the concession on three of four seeds and zero in both arms on the fourth.
+- The 6-of-7 flight and 5-of-7 voice counts in `docs/NOOR-BRAIN-POLITICS-SEEDS-BY-SEED-2026-12-08.md`: unconfirmed until seeds 7, 4242 and 20261205 are re-run with the fix (in progress).
