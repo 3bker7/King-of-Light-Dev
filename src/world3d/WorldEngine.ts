@@ -3,7 +3,7 @@ import { visualRandom } from './visualRng';
 import { shouldRenderFrame } from './renderThrottle';
 import { isSoftwareRendererName } from './softwareGl';
 import { mergeGroundDecals } from './mergeStatic';
-import { FramePacingRecorder, planSimulationSteps } from '../game/framePacing';
+import { FramePacingRecorder, planSimulationSteps, publishFramePacingStats } from '../game/framePacing';
 import { SecondaryWorkScheduler } from '../game/secondaryWork';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { THEMES } from '../game/constants';
@@ -3981,6 +3981,11 @@ export class WorldEngine {
     this.renderSuspended = suspended;
     this.framePacing.setRuntimeState(this.renderSuspended, this.isSoftwareGl);
     if (!suspended) { this.lastTickNowMs = performance.now(); this.lastFrameStampMs = 0; }
+    // Publish the suspension/resume state immediately: the FPS
+    // readout must switch to «معلّق بسبب نافذة» (and back) at
+    // once, not at the next heartbeat publish.
+    const publishAt = performance.now();
+    publishFramePacingStats(this.framePacing.stats(publishAt), publishAt);
   }
 
   private tick = (rafTimestampMs?: number) => {
@@ -4037,18 +4042,14 @@ export class WorldEngine {
     if (this.pacingPublishRetryAt !== null) {
       const retryAt = this.pacingPublishRetryAt;
       if (this.secondaryWork.enqueue('diagnostics:frame-pacing', () => {
-        window.dispatchEvent(new CustomEvent('noor:frame-pacing', {
-          detail: this.framePacing.stats(retryAt),
-        }));
+        publishFramePacingStats(this.framePacing.stats(retryAt), performance.now());
       })) this.pacingPublishRetryAt = null;
     }
     if (now - this.lastPacingPublishAt >= 500) {
       this.lastPacingPublishAt = now;
       const publishAt = frameStampMs;
       const accepted = this.secondaryWork.enqueue('diagnostics:frame-pacing', () => {
-        window.dispatchEvent(new CustomEvent('noor:frame-pacing', {
-          detail: this.framePacing.stats(publishAt),
-        }));
+        publishFramePacingStats(this.framePacing.stats(publishAt), publishAt);
       });
       if (!accepted) {
         // Queue full: caller keeps ownership and retries next

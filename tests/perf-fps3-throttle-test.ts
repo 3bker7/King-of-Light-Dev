@@ -7,9 +7,13 @@
 import { readFileSync } from 'node:fs';
 import {
   FramePacingRecorder,
+  clearFramePacingStatsCache,
   framePacingDisplayEqual,
   fpsDisplayState,
+  getLastFramePacingStats,
+  publishFramePacingStats,
   FPS_MEASURING_DEADLINE_MS,
+  FPS_STATS_MAX_STALE_MS,
 } from '../src/game/framePacing';
 import { isSoftwareRendererName } from '../src/world3d/softwareGl';
 
@@ -90,8 +94,45 @@ check('no event: measuring before deadline',
 check('no event: unavailable at deadline, not measuring forever',
   fpsDisplayState(null, FPS_MEASURING_DEADLINE_MS) === 'unavailable');
 const susp = { ...ss, renderSuspended: true };
-check('suspended: unavailable at deadline',
-  fpsDisplayState(susp, FPS_MEASURING_DEADLINE_MS) === 'unavailable');
+check('suspended: explicit suspended state at deadline',
+  fpsDisplayState(susp, FPS_MEASURING_DEADLINE_MS) === 'suspended');
+check('suspended: still suspended far past deadline (heavy window)',
+  fpsDisplayState(susp, FPS_MEASURING_DEADLINE_MS * 20) === 'suspended');
+check('suspended: labelled immediately, no measuring wait',
+  fpsDisplayState(susp, 0) === 'suspended');
+check('resume after heavy window closes: real number returns',
+  fpsDisplayState(ss, 0) === 3);
+check('stale stats never shown as current number',
+  fpsDisplayState(ss, 0, true, { statsAgeMs: FPS_STATS_MAX_STALE_MS + 1 }) === null);
+check('stale stats past watchdog: honest unavailable',
+  fpsDisplayState(ss, FPS_MEASURING_DEADLINE_MS, true,
+    { statsAgeMs: FPS_STATS_MAX_STALE_MS + 1 }) === 'unavailable');
+check('stale suspended stats are not claimed suspended forever',
+  fpsDisplayState(susp, FPS_MEASURING_DEADLINE_MS, true,
+    { statsAgeMs: FPS_STATS_MAX_STALE_MS + 1 }) === 'unavailable');
+// Last-stats cache: a subscriber mounting after the broadcast
+// reads the latest stats immediately, with explicit freshness.
+clearFramePacingStatsCache();
+check('cache empty before first publish', getLastFramePacingStats(1000) === null);
+let dispatched = 0;
+publishFramePacingStats(susp, 10000, { dispatchEvent: () => { dispatched++; return true; } });
+const late = getLastFramePacingStats(10500);
+check('late subscriber reads cached stats immediately',
+  late !== null && late.stats.renderSuspended === true && dispatched === 1);
+check('cached entry fresh within maxStaleMs', late !== null && late.fresh && late.ageMs === 500);
+const staleEntry = getLastFramePacingStats(10000 + FPS_STATS_MAX_STALE_MS + 1);
+check('cached entry labelled stale past maxStaleMs',
+  staleEntry !== null && !staleEntry.fresh);
+publishFramePacingStats(ss, 20000, null);
+check('cache replaced on resume publish',
+  getLastFramePacingStats(20100)?.stats.renderSuspended === false);
+clearFramePacingStatsCache();
+check('engine publishes through cache helper',
+  engine.includes('publishFramePacingStats(this.framePacing.stats(publishAt), publishAt)'));
+check('perf hook seeds from cache',
+  perf.includes('getLastFramePacingStats(performance.now())'));
+check('suspended label is explicit Arabic',
+  perf.includes('معلّق بسبب نافذة'));
 const empty = new FramePacingRecorder().stats(1000);
 check('zero samples: unavailable at deadline',
   fpsDisplayState(empty, FPS_MEASURING_DEADLINE_MS) === 'unavailable');

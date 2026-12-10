@@ -516,7 +516,7 @@ export function TopBar({
               {qualityMode && (
                 <span className="flex items-center gap-0.5 tabular-nums-latin text-[#A7D8CE]">
                   <Gauge className="w-3.5 h-3.5" aria-hidden="true" />
-                  {fps == null ? '…' : fps === 'unavailable' ? '—' : fps}
+                  {typeof fps === 'number' ? fps : fps === 'suspended' ? 'معلّق' : '—'}
                 </span>
               )}
               {sideMenuBadge > 0 && (
@@ -751,7 +751,7 @@ export function TopBar({
               {qualityMode === 'auto' ? ' (تلقائي)' : ' (يدوي)'}
               {' · '}
               <span className="tabular-nums-latin">
-                {fps == null ? '…' : fps === 'unavailable' ? '—' : fps} FPS
+                {typeof fps === 'number' ? `${fps} FPS` : fps === 'suspended' ? 'معلّق بسبب نافذة' : '— FPS'}
               </span>
             </div>
             <div className="mt-1 grid grid-cols-2 gap-1">

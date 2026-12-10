@@ -691,3 +691,20 @@ display gate: it guards quality/bottleneck decisions only, and
 below 12 FPS it is unreachable inside the 10s recency window
 (3 FPS keeps ~31 samples), so it would stick the readout forever
 on heavy devices. Guard: tests/perf-fps3-throttle-test.ts.
+
+## FPS unavailable vs suspended (2026-12-10)
+After the watchdog deadline the readout showed «غير متاح مؤقتًا»
+for a full live minute: the stats event arrived but
+renderSuspended=true (heavy window) or frames=0, so suspension
+was mislabelled as measurement failure, and late subscribers had
+no last-stats cache. Rules: (1) three explicit display states —
+suspended by heavy window («معلّق بسبب نافذة», however long it
+lasts), actual failure/unavailable, active measurement with a
+real number; (2) publishFramePacingStats writes a module-level
+last-stats cache late subscribers read immediately, with
+FPS_STATS_MAX_STALE_MS freshness — stale stats are never shown
+as a current number and stale suspension is not claimed
+forever; (3) setRenderSuspended publishes the state change
+immediately. Guard: tests/perf-fps3-throttle-test.ts (48 checks:
+late subscriber, suspension past deadline, resume, stale,
+actual failure).

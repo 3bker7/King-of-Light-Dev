@@ -57,7 +57,12 @@ export const FRAME_PACING_MAX_FRAME_MS = 10000;
 /** FPS readout display state: a real presented-frame number,
  *  null while briefly measuring, or 'unavailable' once the
  *  watchdog deadline passes with no usable stats. */
-export type FpsDisplay = number | null | 'unavailable';
+export type FpsDisplay = number | null | 'unavailable' | 'suspended';
+
+/** Published stats older than this are stale: never shown as a
+ *  current FPS number. The engine publishes every 500ms, so
+ *  1500ms tolerates two missed publishes on a heavy frame. */
+export const FPS_STATS_MAX_STALE_MS = 1500;
 
 /** Hard deadline for the «جارٍ القياس» label. An independent UI
  *  watchdog (not the engine publish path) bounds it: if no usable
@@ -74,13 +79,68 @@ export const FPS_MEASURING_DEADLINE_MS = 3000;
 export function fpsDisplayState(
   pacing: FramePacingStats | null,
   measuringForMs: number,
-  active = true
+  active = true,
+  opts?: { statsAgeMs?: number; maxStaleMs?: number }
 ): FpsDisplay {
   if (!active) return null;
-  if (pacing && !pacing.renderSuspended && pacing.frames > 0) {
+  const maxStaleMs = opts?.maxStaleMs ?? FPS_STATS_MAX_STALE_MS;
+  const fresh = (opts?.statsAgeMs ?? 0) <= maxStaleMs;
+  // Explicit suspension state (owner sim 2026-12-09): a heavy
+  // window throttling presentation is NOT a measurement failure.
+  // It reads «معلّق بسبب نافذة» for as long as it lasts — past
+  // the watchdog deadline too — and never as unavailable or as
+  // the 250ms heartbeat cap dressed up as game FPS.
+  if (pacing && pacing.renderSuspended && fresh) return 'suspended';
+  if (pacing && !pacing.renderSuspended && pacing.frames > 0 && fresh) {
     return pacing.presentedFps;
   }
+  // No stats, zero samples, or stale stats past maxStaleMs: an
+  // old number is never shown as current. Measuring is bounded
+  // by the watchdog deadline, then honest unavailable.
   return measuringForMs >= FPS_MEASURING_DEADLINE_MS ? 'unavailable' : null;
+}
+
+export interface CachedFramePacing {
+  stats: FramePacingStats;
+  publishedAtMs: number;
+  ageMs: number;
+  fresh: boolean;
+}
+
+// Module-level last-stats cache: a subscriber that mounts after
+// the last 500ms broadcast reads the latest stats immediately
+// instead of waiting blind (and a suspended state is visible at
+// once). Freshness is explicit — stale entries are labelled
+// stale and fpsDisplayState refuses their number.
+let lastFramePacing: { stats: FramePacingStats; publishedAtMs: number } | null = null;
+
+export function publishFramePacingStats(
+  stats: FramePacingStats,
+  publishedAtMs: number,
+  target?: { dispatchEvent: (e: Event) => boolean } | null
+): void {
+  lastFramePacing = { stats, publishedAtMs };
+  const t = target ?? (typeof window !== 'undefined' ? window : null);
+  t?.dispatchEvent(new CustomEvent('noor:frame-pacing', { detail: stats }));
+}
+
+export function getLastFramePacingStats(
+  nowMs: number,
+  maxStaleMs: number = FPS_STATS_MAX_STALE_MS
+): CachedFramePacing | null {
+  if (!lastFramePacing) return null;
+  const ageMs = Math.max(0, nowMs - lastFramePacing.publishedAtMs);
+  return {
+    stats: lastFramePacing.stats,
+    publishedAtMs: lastFramePacing.publishedAtMs,
+    ageMs,
+    fresh: ageMs <= maxStaleMs,
+  };
+}
+
+/** Test isolation for the module cache. */
+export function clearFramePacingStatsCache(): void {
+  lastFramePacing = null;
 }
 
 export interface FramePacingStats {

@@ -40,6 +40,7 @@ import { StockOverlay } from './components/StockOverlay';
 import { DevNewsPanel } from './components/DevNewsPanel';
 import { PerfOverlayChip } from './components/perf';
 import { installUpdateGuard, setUpdateGuardBusy } from './game/updateGuard';
+import { getLastFramePacingStats } from './game/framePacing';
 import {
   createQualityGovernor,
   initialTierForDevice,
@@ -572,6 +573,10 @@ export default function App() {
       const stats = (e as CustomEvent).detail;
       if (stats) governor.feedFrameTime(stats, performance.now());
     };
+    // Late-subscriber cache: seed the governor from the latest
+    // fresh stats instead of waiting blind for the next broadcast.
+    const cached = getLastFramePacingStats(performance.now());
+    if (cached?.fresh) governor.feedFrameTime(cached.stats, performance.now());
     window.addEventListener('noor:frame-pacing', onPacing);
     return () => {
       window.removeEventListener('noor:frame-pacing', onPacing);
