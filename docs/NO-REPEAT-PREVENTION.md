@@ -753,3 +753,20 @@ touch-safe checks (57/57).
   (155): `stormFogRange` clamps near to >=165 so the kingdom centre
   can never become pure fog colour. Pinned by
   `tests/touch-buildings-update-test.ts`.
+
+## Buildings invisible at night on stamped bundle (2026-12-10 09:30)
+
+Stamped-bundle (index-D3oYTuMz.js) night simulation still showed no
+building bodies despite touch isolation and the storm-fog bound, so
+cache does not explain that session. Bodies exist headless at full
+height with opaque materials; night light floors are strong. Rule:
+isolation is now every-device — building bodies never merge
+(mergeBodies: false), no roughnessMap shares the sRGB colour map,
+and opaque body materials carry a readability floor (fog: false +
+emissive tint >= 0.32, depth test stays on). Never re-enable merged
+bodies or roughnessMap sharing without a one-minute simulation
+showing buildings plus owner device proof. The entry/loading screen
+also shows the running build stamp in small type at the bottom
+(getRunningBuildStamp) so published builds are identifiable before
+entering. Guards: tests/night-building-visibility-test.ts,
+tests/touch-buildings-update-test.ts.

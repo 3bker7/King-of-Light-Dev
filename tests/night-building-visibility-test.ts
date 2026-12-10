@@ -122,10 +122,48 @@ for (const theme of ['palace', 'house', 'shop'] as const) {
   checks += 6;
 }
 
+// Round 3 (2026-12-10 09:30): stamped-bundle night sim still showed
+// no buildings despite touch isolation + fog bound, so cache does not
+// explain it. Qwen + ChatGPT decisive isolation, applied to every
+// device: no merged body geometry, no roughnessMap sharing the sRGB
+// colour map, and a readability floor (fog:false + emissive tint) on
+// opaque body materials so night lighting/shadow can never erase a
+// drawn body. Depth test stays on: occlusion remains truthful.
+for (const mat of Object.values(lib.materials)) {
+  if ((mat as any).isMeshStandardMaterial) {
+    assert.equal((mat as any).roughnessMap, null, 'all devices: no roughnessMap');
+  }
+}
+checks += 1;
+for (const theme of ['palace', 'house', 'shop'] as const) {
+  const h = createBuildingVisual(lib, 'k', 1, 0, theme, false, 'base', {
+    mergeBodies: false,
+  });
+  let opaque = 0;
+  h.bodyGroup.traverse((o: any) => {
+    if (!o.isMesh) return;
+    assert.notEqual(o.name, 'mergedStatic', `${theme} body unmerged everywhere`);
+    const m = o.material;
+    if (m.isMeshStandardMaterial && !m.transparent) {
+      opaque += 1;
+      assert.equal(m.fog, false, `${theme} body material fog-free`);
+      assert.ok(m.emissiveIntensity >= 0.3, `${theme} body emissive floor`);
+      assert.ok(m.emissive.getHex() !== 0, `${theme} body emissive tint present`);
+      assert.equal(m.depthTest, true, `${theme} body depth test truthful`);
+      assert.equal(m.roughnessMap, null, `${theme} body no roughnessMap`);
+    }
+  });
+  assert.ok(opaque >= 3, `${theme} opaque body materials present`);
+  checks += 3;
+}
+
 const engine = readFileSync(
   new URL('../src/world3d/WorldEngine.ts', import.meta.url),
   'utf8'
 );
+assert.ok(!engine.includes('mergeBodies: !this.coarsePointer'),
+  'building bodies unmerged on every device');
+checks += 1;
 assert.ok(!engine.includes('bodyGroup.scale.set(1, 0.01, 1)'), 'no rise crush on restore');
 assert.ok(engine.includes('handle.bodyGroup.scale.set(1, 1, 1)'), 'restored full height');
 assert.ok(

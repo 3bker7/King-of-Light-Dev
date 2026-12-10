@@ -2480,7 +2480,7 @@ export class WorldEngine {
         'palace',
         false,
         'base',
-        { mergeBodies: !this.coarsePointer }
+        { mergeBodies: false }
       );
       handle.root.scale.setScalar(0.52);
       handle.root.position.set(center.x, groundY + 0.04, center.z);
@@ -2813,7 +2813,7 @@ export class WorldEngine {
                 entry.themeId === 'pasture'
                   ? cube.pastureAnimal ?? 'sheep'
                   : undefined,
-              mergeBodies: !this.coarsePointer,
+              mergeBodies: false,
             }
           );
           handle.root.position.set(pos.x, groundY, pos.z);

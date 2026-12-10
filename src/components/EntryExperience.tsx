@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { awaitMilestone } from './bootMilestone';
+import { getRunningBuildStamp } from '../game/updateGuard';
 import { installFirstTapFullscreen } from './fullscreen';
 import { getFirebaseServices, isOnlineWorldEnabled } from '../net/firebase';
 import {
@@ -817,6 +818,14 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
         <div className="entry-footer mt-4 text-center text-xs font-semibold text-[#FBF3DF]/55">
           التقدم الحقيقي فقط: كل خطوة في الشريط حدثت فعلاً على جهازك.
         </div>
+      </div>
+      {/* Owner 2026-12-10 09:30: published build identifiable before
+          entering — small stamp pinned to the loading/entry bottom. */}
+      <div
+        className="entry-build-stamp pointer-events-none absolute inset-x-0 bottom-2 z-10 text-center text-[10px] font-semibold text-[#FBF3DF]/45"
+        dir="ltr"
+      >
+        إصدار {getRunningBuildStamp() ?? 'dev'}
       </div>
     </div>
   );

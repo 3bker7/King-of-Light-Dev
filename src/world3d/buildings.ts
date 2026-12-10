@@ -517,13 +517,16 @@ export function createBuildingLibrary(
   // roughnessMap sharing the sRGB colour map, and DoubleSide so a
   // driver winding/culling quirk can never erase a body. Colours,
   // maps, roughness scalars and shadows are unchanged.
-  if (options?.touchSafe) {
-    for (const mat of Object.values(materials)) {
-      if (mat instanceof THREE.MeshStandardMaterial) {
-        mat.roughnessMap = null;
-        mat.side = THREE.DoubleSide;
-        mat.needsUpdate = true;
-      }
+  // Round 3 (2026-12-10 09:30): stamped-bundle night simulation
+  // still showed no buildings, so this isolation is no longer
+  // touch-only. Every device: no roughnessMap sharing the sRGB
+  // colour map (Qwen decisive suspect: everything visible on the
+  // phone lacked one, everything missing carried one).
+  for (const mat of Object.values(materials)) {
+    if (mat instanceof THREE.MeshStandardMaterial) {
+      mat.roughnessMap = null;
+      if (options?.touchSafe) mat.side = THREE.DoubleSide;
+      mat.needsUpdate = true;
     }
   }
 
@@ -5359,6 +5362,24 @@ export function createBuildingVisual(
   bodyGroup.traverse((child) => {
     if ((child as THREE.Mesh).isMesh) child.frustumCulled = false;
   });
+  // Readability floor (ChatGPT decisive isolation, made permanent):
+  // opaque body materials ignore fog and carry an emissive tint of
+  // their own colour, so night lighting/shadow/fog can never erase
+  // a drawn body into the ground. Depth test stays on — occlusion
+  // remains truthful; transparent/glow materials are untouched.
+  bodyGroup.traverse((child) => {
+    if (!(child as THREE.Mesh).isMesh) return;
+    const mat = (child as THREE.Mesh).material;
+    if (
+      mat instanceof THREE.MeshStandardMaterial &&
+      !mat.transparent
+    ) {
+      mat.fog = false;
+      mat.roughnessMap = null;
+      if (mat.emissive.getHex() === 0) mat.emissive.copy(mat.color);
+      mat.emissiveIntensity = Math.max(mat.emissiveIntensity, 0.32);
+    }
+  });
 
   return {
     key,
@@ -5456,6 +5477,7 @@ export function applyUnstaffedVisual(
         if (orig instanceof THREE.MeshStandardMaterial) {
           const clone = orig.clone();
           clone.color.lerp(_greyTarget, 0.65);
+          clone.emissive.lerp(_greyTarget, 0.65);
           clone.roughness = Math.min(1, clone.roughness + 0.12);
           mesh.material = clone;
           handle.clonedMaterials.push(clone);
