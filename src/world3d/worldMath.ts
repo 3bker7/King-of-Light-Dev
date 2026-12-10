@@ -264,11 +264,43 @@ function getSeaBoxDistAt(
 // the basin/shore edge wanders like a natural coast instead of a
 // uniform pale ring around a rectangle. Inside the cells the raw
 // distance rules, so the basin still fully owns the water (V2.3).
+// V2.7: a sea touching the north/east playable edge continues past
+// it to the horizon (water shape: extendSeaLoopToHorizon), so the
+// basin must own that extension too — otherwise wilderness terrain
+// beyond the edge rises through the water and the sea ends inland.
+const seaEdgeCache = new WeakMap<
+  Array<{ x: number; z: number }>,
+  { eastMaxZ: number | null; northMinX: number | null }
+>();
+function seaEdgeInfo(seaCoords: Array<{ x: number; z: number }>) {
+  let info = seaEdgeCache.get(seaCoords);
+  if (!info) {
+    let eastMaxZ: number | null = null;
+    let northMinX: number | null = null;
+    for (const sc of seaCoords) {
+      if (sc.x >= PLAYABLE_HALF - CELL_SIZE / 2 - 0.1)
+        eastMaxZ = eastMaxZ === null ? sc.z : Math.max(eastMaxZ, sc.z);
+      if (sc.z <= -PLAYABLE_HALF + CELL_SIZE / 2 + 0.1)
+        northMinX = northMinX === null ? sc.x : Math.min(northMinX, sc.x);
+    }
+    info = { eastMaxZ, northMinX };
+    seaEdgeCache.set(seaCoords, info);
+  }
+  return info;
+}
+
 export function getSeaShoreDistAt(
   x: number,
   z: number,
   seaCoords: Array<{ x: number; z: number }>
 ): number {
+  if (seaCoords.length > 0 && (x >= PLAYABLE_HALF || z <= -PLAYABLE_HALF)) {
+    const { eastMaxZ, northMinX } = seaEdgeInfo(seaCoords);
+    if (x >= PLAYABLE_HALF && eastMaxZ !== null && z <= eastMaxZ + CELL_SIZE / 2)
+      return -10;
+    if (z <= -PLAYABLE_HALF && northMinX !== null && x >= northMinX - CELL_SIZE / 2)
+      return -10;
+  }
   const d = getSeaBoxDistAt(x, z, seaCoords);
   if (d <= -1) return d;
   return d + fbmNoise(x * 0.07 + 31.7, z * 0.07 - 17.3) * 2.6;
@@ -507,14 +539,41 @@ export function offsetPolygonLoop(
 // offset each point along its outward normal by deterministic
 // noise, so the water edge coves and bulges like a natural coast
 // instead of a rounded rectangle strip. Same loop winding.
+// V2.7: push the north/east map-edge vertices of a sea loop out to
+// the terrain horizon, so the water never terminates inland or at
+// the playable border; the coast side is unchanged.
+export function extendSeaLoopToHorizon(
+  loop: Array<{ x: number; z: number }>
+): Array<{ x: number; z: number }> {
+  const HORIZON = TERRAIN_SIZE / 2 + 5;
+  return loop.map((p) => ({
+    x: p.x >= PLAYABLE_HALF - 0.1 ? HORIZON : p.x,
+    z: p.z <= -PLAYABLE_HALF + 0.1 ? -HORIZON : p.z,
+  }));
+}
+
 export function buildOrganicShoreLoop(
   loop: Array<{ x: number; z: number }>
 ): Array<{ x: number; z: number }> {
+  // V2.7: Chaikin corner-cutting on the cell-union vertices first,
+  // so staircase coast corners become a curve instead of straight
+  // angular edges (the V2.6 live wedge).
+  let smooth = loop;
+  for (let iter = 0; iter < 2 && smooth.length >= 4; iter++) {
+    const cut: Array<{ x: number; z: number }> = [];
+    for (let i = 0; i < smooth.length; i++) {
+      const a = smooth[i];
+      const b = smooth[(i + 1) % smooth.length];
+      cut.push({ x: a.x * 0.75 + b.x * 0.25, z: a.z * 0.75 + b.z * 0.25 });
+      cut.push({ x: a.x * 0.25 + b.x * 0.75, z: a.z * 0.25 + b.z * 0.75 });
+    }
+    smooth = cut;
+  }
   const pts: Array<{ x: number; z: number }> = [];
-  const n = loop.length;
+  const n = smooth.length;
   for (let i = 0; i < n; i++) {
-    const a = loop[i];
-    const b = loop[(i + 1) % n];
+    const a = smooth[i];
+    const b = smooth[(i + 1) % n];
     const len = Math.hypot(b.x - a.x, b.z - a.z) || 1;
     const steps = Math.max(2, Math.round(len / 1.6));
     // Outward normal for clockwise XZ loop: (dz, -dx).

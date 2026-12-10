@@ -18,7 +18,7 @@ import {
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
 
-ok(GAME_VERSION === 'V2.6', `plain version is V2.6 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V2.7', `plain version is V2.7 (got ${GAME_VERSION})`);
 
 const s = createFreshGameState(1700000000000);
 const seas = s.cubes.filter((c) => c.naturalFeature === 'sea');

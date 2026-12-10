@@ -93,6 +93,7 @@ import { WildernessProps } from './wilderness';
 import {
   buildOrganicLoopShape,
   buildOrganicShoreLoop,
+  extendSeaLoopToHorizon,
   CELL_SIZE,
   cellSlotToWorld,
   cellToWorldCenter,
@@ -2873,7 +2874,9 @@ export class WorldEngine {
       // noise-offset shoreline, and the larger white foam shape
       // under it (the pale halo ring) is gone — shore sand from
       // the basin colouring meets the water directly.
-      const waterShape = buildOrganicLoopShape(buildOrganicShoreLoop(outer));
+      // V2.7: sea reaching the map edge continues to the horizon.
+      const waterShape = buildOrganicLoopShape(
+        buildOrganicShoreLoop(extendSeaLoopToHorizon(outer)));
 
       for (const hole of holeLoops) {
         if (hole.length > 0 && pointInLoopXZ(hole[0].x, hole[0].z, outer)) {

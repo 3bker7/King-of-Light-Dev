@@ -1073,3 +1073,21 @@ shore tint close to desert (no pale halo); stronger organic
 shore offset. Kingdom brick ground untouched. Guard:
 tests/v26-gemini-ground-test.ts. Dev only until live simulation
 passes and owner-device proof.
+
+## V2.7 — wide sea to the horizon (V2.6 live check failed)
+Cause: the V2.6 4-cell bay still terminated inland (rows 6-8 only),
+so live it read as a blue strip/wedge with straight angular edges
+ending abruptly inside the land, surrounded by sand/plateaus;
+shoreline noise on a small cell union cannot fix a sea that ends.
+Fix: seeded sea is a wide connected body touching the north AND
+east map edges, widening northward with a coast curving westward
+row by row; water shape extends past the playable edge to the
+terrain horizon (extendSeaLoopToHorizon) and the basin owns that
+extension so wilderness terrain never rises through the water;
+Chaikin corner-cutting curves the staircase coast. Rocky/village
+seeds inside the widened sea moved onto land (rocky count back to
+14). Kingdom brick ground, purchased flat/normal, plateau/sea
+separation, forest wood, sea fish and quarter price unchanged.
+Guard: tests/v27-wide-sea-test.ts (edge contact, no inland
+terminus, horizon extension, basin extension, no straight coast
+runs). Dev only until live simulation passes and owner-device proof.

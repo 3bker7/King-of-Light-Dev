@@ -1331,16 +1331,16 @@ export const OBJECTIVE_REWARDS = {
 // Row 9..11, Col 9..11 is the starting owned 3x3; (10,10) is Palace, (10,11) is starting Houses.
 export const SEEDED_ROCKY_COORDS: ReadonlyArray<[number, number]> = [
   [9, 9], // 1 rocky spot inside starting territory so players can discover rocky ground early
-  [8, 10],
+  [1, 7], // V2.7: moved out of the widened sea (was [8, 10])
   [10, 8],
-  [7, 11],
+  [7, 9], // V2.7: moved out of the widened sea (was [7, 11])
   [11, 7],
   [6, 8],
   [8, 6],
-  [5, 10],
+  [5, 9], // V2.7: moved out of the widened sea (was [5, 10])
   [4, 7],
   [7, 4],
-  [3, 9],
+  [3, 8], // V2.7: moved out of the widened sea (was [3, 9])
   [5, 3],
   [2, 5],
   [1, 8],
@@ -1355,17 +1355,30 @@ export const SEEDED_ROCKY_COORDS: ReadonlyArray<[number, number]> = [
 export const SEEDED_FOREST_COORDS: ReadonlyArray<[number, number]> = [
   [11, 8], [10, 7], [9, 7], [8, 7], [8, 8], [11, 6],
 ];
-// V2.6: bay shape (2 cols wide at the shore, tapering north) —
-// the old single column read as a blue strip/rectangle live even
-// with an organic shoreline offset; texture cannot fix structure.
+// V2.7: V2.6 live check failed — the 4-cell bay still read as a
+// blue strip/wedge with straight angular edges ending abruptly
+// inland. The sea is now a wide connected body: it touches the
+// north AND east map edges (no inland terminus), widens toward
+// the north, and its coast curves westward row by row; rendering
+// extends the water past the playable edge to the horizon
+// (extendSeaLoopToHorizon). Rocky/village seeds that fell inside
+// it were moved onto land, never drowned.
 export const SEEDED_SEA_COORDS: ReadonlyArray<[number, number]> = [
-  [8, 10], [8, 11], [7, 11], [6, 11],
+  [0, 7], [0, 8], [0, 9], [0, 10], [0, 11],
+  [1, 8], [1, 9], [1, 10], [1, 11],
+  [2, 8], [2, 9], [2, 10], [2, 11],
+  [3, 9], [3, 10], [3, 11],
+  [4, 9], [4, 10], [4, 11],
+  [5, 10], [5, 11],
+  [6, 10], [6, 11],
+  [7, 10], [7, 11],
+  [8, 10], [8, 11],
 ];
 
 export const SEEDED_VILLAGE_COORDS: ReadonlyArray<[number, number]> = [
   [8, 9], // Close northern border village
   [9, 8], // Close western border village
-  [6, 10],
+  [6, 9], // V2.7: moved west out of the widened sea (was [6, 10])
   [10, 6],
   [5, 5],
   [3, 7],
