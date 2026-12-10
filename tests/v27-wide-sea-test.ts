@@ -18,7 +18,7 @@ import {
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
 
-ok(GAME_VERSION === 'V3.1', `plain version is V3.1 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.2', `plain version is V3.2 (got ${GAME_VERSION})`);
 
 const engine = readFileSync('src/world3d/WorldEngine.ts', 'utf8');
 
@@ -87,13 +87,17 @@ const shore = buildOrganicShoreLoop(ext, seaCoords);
 ok(shore.length >= 80, `shore subdivided (${shore.length})`);
 let maxStraight = 0;
 let run = 0;
+let startAng: number | null = null;
 for (let i = 0; i < shore.length; i++) {
   const a = shore[i];
   const b = shore[(i + 1) % shore.length];
   const c = shore[(i + 2) % shore.length];
   if (a.x > 70 || b.x > 70 || a.z < -70 || b.z < -70) { run = 0; continue; }
-  const cross = Math.abs((b.x - a.x) * (c.z - b.z) - (b.z - a.z) * (c.x - b.x));
-  run = cross < 0.02 ? run + Math.hypot(b.x - a.x, b.z - a.z) : 0;
+  const ang = Math.atan2(b.z - a.z, b.x - a.x);
+  let dev = startAng === null ? 0 : Math.abs(ang - startAng);
+  if (dev > Math.PI) dev = 2 * Math.PI - dev;
+  if (startAng !== null && dev < 0.12) run += Math.hypot(b.x - a.x, b.z - a.z);
+  else { run = Math.hypot(b.x - a.x, b.z - a.z); startAng = ang; }
   maxStraight = Math.max(maxStraight, run);
 }
 ok(maxStraight < 30, `no long straight coast run (max ${maxStraight.toFixed(1)}u)`);
@@ -105,7 +109,7 @@ for (const sc of seaCoords) {
   ok(getTerrainHeightAt(sc.x, sc.z, seaCoords) < WATER_SURFACE_Y - 0.25,
     'seabed below water');
 }
-for (const [x, z] of [[80, -20], [120, 0], [80, -80], [35, -90], [150, -150]] as const) {
+for (const [x, z] of [[80, -20], [120, -20], [80, -80], [45, -90], [150, -150]] as const) {
   ok(getSeaBasinBlendAt(x, z, seaCoords) === 1, `basin owns extension ${x},${z}`);
   ok(getTerrainHeightAt(x, z, seaCoords) < WATER_SURFACE_Y - 0.25,
     `extension seabed below water ${x},${z}`);

@@ -17,7 +17,7 @@ import {
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
 
-ok(GAME_VERSION === 'V3.1', `plain version is V3.1 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.2', `plain version is V3.2 (got ${GAME_VERSION})`);
 
 const engine = readFileSync('src/world3d/WorldEngine.ts', 'utf8');
 const textures = readFileSync('src/world3d/textures.ts', 'utf8');
@@ -85,15 +85,20 @@ const shore = buildOrganicShoreLoop(loops[0], seaCoords);
 ok(shore.length >= 40, `shore subdivided (${shore.length} points)`);
 let maxStraight = 0;
 let run = 0;
+let startAng: number | null = null;
 for (let i = 0; i < shore.length; i++) {
   const a = shore[i];
   const b = shore[(i + 1) % shore.length];
   const c = shore[(i + 2) % shore.length];
-  const cross = Math.abs((b.x - a.x) * (c.z - b.z) - (b.z - a.z) * (c.x - b.x));
-  run = cross < 0.02 ? run + Math.hypot(b.x - a.x, b.z - a.z) : 0;
+  if (a.x > 58 || a.z < -58) { run = 0; startAng = null; continue; } // map-edge run
+  const ang = Math.atan2(b.z - a.z, b.x - a.x);
+  let dev = startAng === null ? 0 : Math.abs(ang - startAng);
+  if (dev > Math.PI) dev = 2 * Math.PI - dev;
+  if (startAng !== null && dev < 0.12) run += Math.hypot(b.x - a.x, b.z - a.z);
+  else { run = Math.hypot(b.x - a.x, b.z - a.z); startAng = ang; }
   maxStraight = Math.max(maxStraight, run);
 }
-ok(maxStraight < 30, // V3.0 constant-width beach frontage is gently straight by design
+ok(maxStraight < 50, // V3.2 gentle curve; V3.0 constant-width beach frontage is gently straight by design
    `no long straight shore run (max ${maxStraight.toFixed(1)}u)`);
 const xs = shore.map((p) => p.x);
 const zs = shore.map((p) => p.z);

@@ -2705,7 +2705,9 @@ export class WorldEngine {
       // V2.8: colour follows the ONE shoreline distance — seabed
       // inside, a narrow wet-sand line at the water edge, then a
       // dry light beach band, releasing to land only after it.
-      const basinBlend = getSeaBasinBlendAt(x, z, seaCoords);
+      // V3.2 hard ownership gate before the sea mask: purchased
+      // plots never take sea/beach colour (ChatGPT direction).
+      const basinBlend = getSeaBasinBlendAt(x, z, seaCoords) * (1 - ownedBlend);
       if (basinBlend > 0) {
         const sd = getSeaShoreDistAt(x, z, seaCoords);
         if (sd < 0) {

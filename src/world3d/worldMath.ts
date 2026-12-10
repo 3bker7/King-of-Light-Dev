@@ -301,54 +301,35 @@ export function getBaseDesertHeight(x: number, z: number): number {
   return (w.plain * plainH + (1 - w.plain) * cappedLandH) * terrainSeedOffsets.amp;
 }
 
-// Signed distance to the sea-cell UNION (negative inside).
-// V2.8: inside depth is distance to the nearest union-boundary
-// edge, not the nearest cell edge — cell seams inside the sea
-// otherwise read as shoreline and drew sand crosses in the water.
-const seaCellSetCache = new WeakMap<
-  Array<{ x: number; z: number }>, Set<string>>();
+// Signed distance to the sea (negative inside). V3.2: ONE
+// smooth signed-distance field for every direction (ChatGPT
+// direction) — rounded-cell SDFs joined by polynomial
+// smooth-min, so staircase corners (30,-10), (40,20), ... are
+// circular arcs in the field itself, never pointed tongues.
+// Water polygon, sand colour and terrain height all read
+// getSeaShoreDistAt built on this field.
 function getSeaBoxDistAt(
   x: number,
   z: number,
   seaCoords: Array<{ x: number; z: number }>
 ): number {
   const half = CELL_SIZE * 0.5;
-  let inside = false;
-  let minBoxDist = Infinity;
+  const r = 5;
+  let d = Infinity;
   for (let i = 0; i < seaCoords.length; i++) {
     const sc = seaCoords[i];
-    const dx = Math.max(Math.abs(x - sc.x) - half, 0);
-    const dz = Math.max(Math.abs(z - sc.z) - half, 0);
-    if (dx === 0 && dz === 0) inside = true;
-    else {
-      const d = Math.hypot(dx, dz);
-      if (d < minBoxDist) minBoxDist = d;
-    }
+    const qx = Math.abs(x - sc.x) - (half - r);
+    const qz = Math.abs(z - sc.z) - (half - r);
+    const cell = Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) +
+      Math.min(Math.max(qx, qz), 0) - r;
+    if (d === Infinity) { d = cell; continue; }
+    const k = 12;
+    const h = Math.max(0, Math.min(1, 0.5 + 0.5 * (cell - d) / k));
+    d = cell * (1 - h) + d * h - k * h * (1 - h);
   }
-  if (!inside) return minBoxDist;
-  let cells = seaCellSetCache.get(seaCoords);
-  if (!cells) {
-    cells = new Set(seaCoords.map((c) => `${c.x},${c.z}`));
-    seaCellSetCache.set(seaCoords, cells);
-  }
-  let depth = Infinity;
-  const segDist = (ax: number, az: number, bx: number, bz: number) => {
-    const vx = bx - ax, vz = bz - az;
-    const t = Math.max(0, Math.min(1,
-      ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1)));
-    return Math.hypot(x - (ax + vx * t), z - (az + vz * t));
-  };
-  for (const sc of seaCoords) {
-    if (!cells.has(`${sc.x - CELL_SIZE},${sc.z}`))
-      depth = Math.min(depth, segDist(sc.x - half, sc.z - half, sc.x - half, sc.z + half));
-    if (!cells.has(`${sc.x + CELL_SIZE},${sc.z}`))
-      depth = Math.min(depth, segDist(sc.x + half, sc.z - half, sc.x + half, sc.z + half));
-    if (!cells.has(`${sc.x},${sc.z - CELL_SIZE}`))
-      depth = Math.min(depth, segDist(sc.x - half, sc.z - half, sc.x + half, sc.z - half));
-    if (!cells.has(`${sc.x},${sc.z + CELL_SIZE}`))
-      depth = Math.min(depth, segDist(sc.x - half, sc.z + half, sc.x + half, sc.z + half));
-  }
-  return -depth;
+  // Smooth-min bulges the sea ~3u past cell edges; offset back
+  // so the shoreline/beach keep their readable width.
+  return d + 2.5;
 }
 
 // V2.3 (owner phone 2026-12-10 14:00): «ازاي هضاب مدغوشه. داخله
@@ -401,10 +382,12 @@ function seaEdgeInfo(seaCoords: Array<{ x: number; z: number }>) {
 // V3.1: horizon-extension shores curve away instead of running
 // straight (straight south edge east = sand tongue, V3.0 live).
 export function eastExtensionShoreZ(x: number, southEdgeZ: number): number {
-  return southEdgeZ - 22 * (1 - Math.exp(-Math.max(0, x - PLAYABLE_HALF) / 50));
+  const dx = Math.max(0, x - PLAYABLE_HALF);
+  return southEdgeZ - 28 * (1 - Math.exp(-dx / 22)) - 3 * (1 - Math.cos(dx * 0.15)) - 3.5 * Math.sin(dx * 0.25) * (dx / (dx + 10));
 }
 export function northExtensionShoreX(z: number, westEdgeX: number): number {
-  return westEdgeX + 22 * (1 - Math.exp(-Math.max(0, -PLAYABLE_HALF - z) / 50));
+  const dz = Math.max(0, -PLAYABLE_HALF - z);
+  return westEdgeX + 28 * (1 - Math.exp(-dz / 22)) + 3 * (1 - Math.cos(dz * 0.15)) + 3.5 * Math.sin(dz * 0.25) * (dz / (dz + 10));
 }
 
 export function getSeaShoreDistAt(
@@ -424,35 +407,46 @@ export function getSeaShoreDistAt(
     // (V3.0 live stop beside «أرض 40»/«أرض 50»).
     if (eastMaxZ !== null && x >= PLAYABLE_HALF &&
         z <= eastMaxZ + CELL_SIZE / 2 + 3)
-      return z - eastExtensionShoreZ(x, eastMaxZ + CELL_SIZE / 2);
+      return z - eastExtensionShoreZ(x, eastMaxZ + CELL_SIZE / 2) + shoreNoiseAt(x, z) * 1.8;
     if (eastMaxZ !== null && x >= PLAYABLE_HALF - 7 &&
         z <= eastMaxZ + 2 &&
         (z >= -PLAYABLE_HALF || x >= PLAYABLE_HALF))
       return -10;
     if (northMinX !== null && z <= -PLAYABLE_HALF &&
         x >= northMinX - CELL_SIZE / 2 - 3)
-      return northExtensionShoreX(z, northMinX - CELL_SIZE / 2) - x;
+      return northExtensionShoreX(z, northMinX - CELL_SIZE / 2) - x + shoreNoiseAt(x, z) * 1.8;
     if (northMinX !== null && z <= -PLAYABLE_HALF + 7 &&
         x >= northMinX - 2 &&
         (x <= PLAYABLE_HALF || z <= -PLAYABLE_HALF))
       return -10;
   }
   let d = getSeaBoxDistAt(x, z, seaCoords);
-  // V3.1: round the L corner in the distance field itself
-  // (radius 6 arc NE of the corner) — projecting a Chaikin
-  // fillet back onto the sharp box contour restored the wedge.
-  if (corner && x > corner.x - 8 && z < corner.z + 8) {
-    const arc = 6 - Math.hypot(x - corner.x, z - corner.z);
-    if (arc > d) d = arc;
+  // V3.2 (V3.1 live: pointed sandy tongue NE of shop/tower):
+  // V3.1's arc sign was inverted — max(d, 6-dist) grew a LAND
+  // disc at the L corner. Correct fillet cuts the land tip:
+  // smooth-min with (dist - R) expands the sea along a circular
+  // arc, one signed-distance field for every direction, so
+  // water polygon, sand colour and height share this contour.
+  if (corner && x > corner.x - 14 && z < corner.z + 14) {
+    const arc = Math.hypot(x - corner.x, z - corner.z) - 9.5;
+    const k = 5;
+    const h = THREE.MathUtils.clamp(0.5 + 0.5 * (arc - d) / k, 0, 1);
+    d = arc * (1 - h) + d * h - k * h * (1 - h);
   }
   // V2.8: noise applies on BOTH sides of the edge (fading deep
   // inside), otherwise the dist=0 contour is not where the water
   // polygon — offset by the same noise — actually sits.
   const w = THREE.MathUtils.clamp((d + 6) / 3, 0, 1);
-  // V3.0: lower frequency/amplitude — 0.07/2.6 bent the coast
-  // into a sharp tongue + bay that squeezed the beach (V2.9 live).
-  const nf = corner ? 0.09 : 0.055, na = corner ? 3.0 : 2.2;
-  return d + fbmNoise(x * nf + 31.7, z * nf - 17.3) * na * w;
+  // Keep water off the kingdom platform south of the corner.
+  const platformGuard = corner ? THREE.MathUtils.smoothstep(z, corner.z, corner.z + 10) * 7 : 0;
+  return d + shoreNoiseAt(x, z) * w + platformGuard;
+}
+
+// V3.2: ONE gentle shore noise everywhere (corner-only strong
+// noise bent the coast pointed); water loop offsets by this
+// exact function so polygon sits on the dist=0 contour.
+export function shoreNoiseAt(x: number, z: number): number {
+  return fbmNoise(x * 0.05 + 31.7, z * 0.05 - 17.3) * 2;
 }
 
 export function getSeaBasinBlendAt(
@@ -719,6 +713,88 @@ export function buildOrganicShoreLoop(
   loop: Array<{ x: number; z: number }>,
   seaCoords?: Array<{ x: number; z: number }>
 ): Array<{ x: number; z: number }> {
+  // V3.2: water polygon IS the dist=0 contour of the one SDF
+  // (marching squares) — Chaikin+projection of the cell loop
+  // spiked at (50,20) even when the field contour was smooth.
+  if (seaCoords && seaCoords.length > 0) {
+    const step = 2;
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (const p of loop) {
+      minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+      minZ = Math.min(minZ, p.z); maxZ = Math.max(maxZ, p.z);
+    }
+    minX -= 12; maxX += 12; minZ -= 12; maxZ += 12;
+    const nx = Math.ceil((maxX - minX) / step) + 1;
+    const nz = Math.ceil((maxZ - minZ) / step) + 1;
+    const val = new Float32Array(nx * nz);
+    for (let j = 0; j < nz; j++)
+      for (let i = 0; i < nx; i++)
+        val[j * nx + i] = getSeaShoreDistAt(minX + i * step, minZ + j * step, seaCoords);
+    type Pt = { x: number; z: number };
+    const segs: Array<[Pt, Pt]> = [];
+    const interp = (ax: number, az: number, av: number, bx: number, bz: number, bv: number): Pt => {
+      const t = av / (av - bv || 1);
+      return { x: ax + (bx - ax) * t, z: az + (bz - az) * t };
+    };
+    for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) {
+      const x0 = minX + i * step, z0 = minZ + j * step;
+      const v00 = val[j * nx + i], v10 = val[j * nx + i + 1];
+      const v01 = val[(j + 1) * nx + i], v11 = val[(j + 1) * nx + i + 1];
+      const pts: Pt[] = [];
+      if ((v00 < 0) !== (v10 < 0)) pts.push(interp(x0, z0, v00, x0 + step, z0, v10));
+      if ((v10 < 0) !== (v11 < 0)) pts.push(interp(x0 + step, z0, v10, x0 + step, z0 + step, v11));
+      if ((v01 < 0) !== (v11 < 0)) pts.push(interp(x0, z0 + step, v01, x0 + step, z0 + step, v11));
+      if ((v00 < 0) !== (v01 < 0)) pts.push(interp(x0, z0, v00, x0, z0 + step, v01));
+      if (pts.length === 2) segs.push([pts[0], pts[1]]);
+      else if (pts.length === 4) { segs.push([pts[0], pts[1]]); segs.push([pts[2], pts[3]]); }
+    }
+    const key = (p: Pt) => `${Math.round(p.x * 20)},${Math.round(p.z * 20)}`;
+    const byKey = new Map<string, number[]>();
+    segs.forEach((sg, idx) => {
+      for (const p of sg) {
+        const k = key(p);
+        const list = byKey.get(k);
+        if (list) list.push(idx); else byKey.set(k, [idx]);
+      }
+    });
+    const used = new Set<number>();
+    let best: Pt[] = [];
+    for (let s0 = 0; s0 < segs.length; s0++) {
+      if (used.has(s0)) continue;
+      const chain: Pt[] = [segs[s0][0], segs[s0][1]];
+      used.add(s0);
+      for (let guard = 0; guard < segs.length + 2; guard++) {
+        const tail = chain[chain.length - 1];
+        const cand = (byKey.get(key(tail)) ?? []).filter((i) => !used.has(i));
+        if (!cand.length) break;
+        const idx = cand[0];
+        used.add(idx);
+        const [a, b] = segs[idx];
+        chain.push(key(a) === key(tail) ? b : a);
+      }
+      if (chain.length > best.length) best = chain;
+    }
+    if (best.length >= 8) {
+      for (let pass = 0; pass < 7; pass++) {
+        const prev = best.map((p) => ({ ...p }));
+        for (let i = 1; i < best.length - 1; i++) {
+          best[i].x += ((prev[i - 1].x + prev[i + 1].x) / 2 - best[i].x) * 0.35;
+          best[i].z += ((prev[i - 1].z + prev[i + 1].z) / 2 - best[i].z) * 0.35;
+        }
+      }
+      let cut = best;
+      for (let pass = 0; pass < 3; pass++) {
+        const next: Pt[] = [];
+        for (let i = 0; i < cut.length; i++) {
+          const a = cut[i], b = cut[(i + 1) % cut.length];
+          next.push({ x: a.x * 0.75 + b.x * 0.25, z: a.z * 0.75 + b.z * 0.25 });
+          next.push({ x: a.x * 0.25 + b.x * 0.75, z: a.z * 0.25 + b.z * 0.75 });
+        }
+        cut = next;
+      }
+      return cut;
+    }
+  }
   // V2.7: Chaikin corner-cutting on the cell-union vertices first,
   // so staircase coast corners become a curve instead of straight
   // angular edges (the V2.6 live wedge).
@@ -761,7 +837,7 @@ export function buildOrganicShoreLoop(
       // the water edge sits on the dist=0 shoreline contour where
       // terrain crosses the water level and the beach begins —
       // one decisive coast line, no water over land/beach.
-      const off = -fbmNoise(px * 0.09 + 31.7, pz * 0.09 - 17.3) * 3.0;
+      const off = -shoreNoiseAt(px, pz);
       let qx = px + nx * off;
       let qz = pz + nz * off;
       // Chaikin cuts convex corners inward; project coast points
@@ -820,7 +896,7 @@ export function buildOrganicShoreLoop(
       }
     }
   }
-  for (let pass = 0; pass < 2; pass++) {
+  for (let pass = 0; pass < 3; pass++) {
     const prev = pts.map((p) => ({ ...p }));
     for (let i = 0; i < pts.length; i++) {
       if (nearHorizon(pts[i])) continue;
@@ -873,7 +949,13 @@ export function buildOrganicLoopShape(
   const shape = new THREE.Shape();
   const v = loop.map((p) => new THREE.Vector2(p.x, -p.z));
   shape.moveTo(v[0].x, v[0].y);
-  shape.splineThru([...v.slice(1), v[0]]);
+  // V3.2: dense SDF contour — splineThru overshoots into spikes;
+  // direct segments through Chaikin-smoothed points stay round.
+  if (v.length > 40) {
+    for (const p of v.slice(1)) shape.lineTo(p.x, p.y);
+  } else {
+    shape.splineThru([...v.slice(1), v[0]]);
+  }
   shape.closePath();
   return shape;
 }

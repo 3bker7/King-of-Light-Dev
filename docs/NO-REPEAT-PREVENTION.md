@@ -1163,3 +1163,21 @@ the castle + 100 behind (castle centred like a capital), width 50,
 purchased plots. Guard: tests/v31-castle-centre-coast-test.ts
 (corner clearance, extension curvature, no long straight run,
 100/100 bounds). Dev only until live simulation + owner proof.
+
+## V3.2 — round coast, one SDF (V3.1 live stop)
+Cause: V3.1 corner arc sign inverted (max(d, 6-dist)) grew a land
+disc at the L corner; corner-only strong noise bent it into a
+pointed sandy tongue NE of shop/tower beside «أرض 50»/«أرض 40»,
+and Chaikin+projection of the cell loop spiked the water polygon
+even where the field contour was smooth. Fix (ChatGPT direction):
+ONE signed-distance field all directions — rounded-cell SDFs
+joined by polynomial smooth-min, correct smooth-min corner fillet,
+one gentle shore noise everywhere; water polygon is the dist=0
+contour of that field (marching squares + Laplacian/Chaikin, no
+spline overshoot); hard ownership gate before the sea colour mask;
+same ShoreDistance for water, sand colour and terrain height;
+platform guard keeps water off the kingdom frontage. Guard:
+tests/v32-round-coast-test.ts (max 4u-chord turn <49deg — was
+79.8deg failing-first, cumulative straight-run, beach width,
+ownership gate, castle 100/100, width 50, 20 patterns).
+Dev only until live simulation + owner proof.

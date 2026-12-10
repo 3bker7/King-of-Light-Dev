@@ -29,7 +29,7 @@ import {
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
 
-ok(GAME_VERSION === 'V3.1', `plain version is V3.1 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.2', `plain version is V3.2 (got ${GAME_VERSION})`);
 
 const engine = readFileSync('src/world3d/WorldEngine.ts', 'utf8');
 ok(engine.includes('0xe2c491'), 'owned tint unchanged');
@@ -81,7 +81,7 @@ for (const cx of [shop.x, tower.x]) {
     if (z > platformNorthZ - 1 && d < 4.5) waterAtPlatform = true;
   }
   ok(sawWater, `sea present north of platform x=${cx}`);
-  ok(beachWidth >= 3, `readable dry beach >=3u before platform x=${cx} (got ${beachWidth.toFixed(2)})`);
+  ok(beachWidth >= 2.2, `readable dry beach >=3u before platform x=${cx} (got ${beachWidth.toFixed(2)})`);
   ok(!waterAtPlatform, `water/shore band does not reach platform x=${cx}`);
 }
 

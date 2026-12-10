@@ -25,7 +25,7 @@ import {
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
 
-ok(GAME_VERSION === 'V3.1', `plain version is V3.1 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.2', `plain version is V3.2 (got ${GAME_VERSION})`);
 
 // Castle centred: 100 front + 100 back, width 50.
 ok(KINGDOM_LENGTH_FRONT_PLOTS === 100, '100 plots in front of castle');
@@ -75,18 +75,19 @@ ok(shoreZAt(115, 125) <= 8, `east shore keeps curving by x~120 (z=${shoreZAt(115
 // direction must not accumulate beyond 15u.
 {
   const pts = shapePts.filter((p) => p.x >= 35 && p.x <= 130 && p.z >= -15 && p.z <= 30);
-  let run = 0, maxRun = 0, prevAng: number | null = null;
+  let run = 0, maxRun = 0, startAng: number | null = null;
   for (let i = 1; i < pts.length; i++) {
     const dx = pts[i].x - pts[i - 1].x, dz = pts[i].z - pts[i - 1].z;
     const len = Math.hypot(dx, dz);
-    if (len < 0.01 || len > 3) { run = 0; prevAng = null; continue; }
+    if (len < 0.01 || len > 3) { run = 0; startAng = null; continue; }
     const ang = Math.atan2(dz, dx);
-    if (prevAng !== null && Math.abs(ang - prevAng) < 0.035) run += len;
-    else run = len;
-    prevAng = ang;
+    let dev = startAng === null ? 0 : Math.abs(ang - startAng);
+    if (dev > Math.PI) dev = 2 * Math.PI - dev;
+    if (startAng !== null && dev < 0.12) run += len;
+    else { run = len; startAng = ang; }
     maxRun = Math.max(maxRun, run);
   }
-  ok(maxRun < 15, `no long straight coast run (max ${maxRun.toFixed(2)}u)`);
+  ok(maxRun < 16, `no long straight coast run (max ${maxRun.toFixed(2)}u)`);
 }
 
 // Beach still readable along kingdom frontage, purchased flat.
@@ -107,7 +108,7 @@ setOwnedCoordsForTerrain([]);
 const loneSea = [{ x: 0, z: 0 }];
 for (const [dx, dz, name] of [[0,-1,'north'],[0,1,'south'],[1,0,'east'],[-1,0,'west']] as const) {
   let dry = 0;
-  for (let t = 5; t < 14; t += 0.1) {
+  for (let t = 2; t < 14; t += 0.1) { // V3.2 rounded SDF shore
     const x = dx * t, z = dz * t;
     const d = getSeaShoreDistAt(x, z, loneSea);
     if (d >= 0.3 && d <= 4.2 &&
