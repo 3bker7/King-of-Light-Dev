@@ -9,19 +9,19 @@ import { evaluateSkyState } from '../src/world3d/skyCycle';
 let checks = 0;
 const ok = (cond: boolean, msg: string) => { assert.ok(cond, msg); checks += 1; };
 
-ok(GAME_VERSION === 'V1.5', `plain version is V1.5 (got ${GAME_VERSION})`);
+ok(/^V1\.[5-9]$/.test(GAME_VERSION), `plain version >= V1.5 (got ${GAME_VERSION})`);
 
 const tex = readFileSync('src/world3d/textures.ts', 'utf8');
 const sandRepeat = /tex\.repeat\.set\((\d+), \1\)/.exec(tex);
-ok(!!sandRepeat && Number(sandRepeat[1]) >= 24,
+ok(!!sandRepeat && Number(sandRepeat[1]) >= 6 && Number(sandRepeat[1]) <= 12, // V1.6 supersedes: coarse = visible
   `sand detail repeats at ground scale, not washed (got ${sandRepeat?.[1]})`);
 const bumpSection = tex.slice(tex.indexOf('createSandBumpTexture'));
 const bumpRepeat = /tex\.repeat\.set\((\d+), \1\)/.exec(bumpSection);
-ok(!!bumpRepeat && Number(bumpRepeat[1]) >= 24,
+ok(!!bumpRepeat && Number(bumpRepeat[1]) >= 6 && Number(bumpRepeat[1]) <= 12,
   `sand bump repeats with colour map (got ${bumpRepeat?.[1]})`);
 // Contrast baked into the existing texture (no new texture/mesh cost):
-ok(/rgba\(140, 104, 52, 0\.30\)/.test(tex), 'dark sand patches have real contrast');
-ok(/rgba\(128, 94, 44, 0\.30\)/.test(tex), 'wind ripples have real contrast');
+ok(/rgba\(122, 88, 40, 0\.44\)/.test(tex), 'dark sand patches have real contrast');
+ok(/rgba\(110, 78, 34, 0\.42\)/.test(tex), 'wind ripples have real contrast');
 
 const engine = readFileSync('src/world3d/WorldEngine.ts', 'utf8');
 const bumpScale = /bumpScale: ([\d.]+)/.exec(engine);

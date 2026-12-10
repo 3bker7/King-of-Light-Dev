@@ -941,7 +941,7 @@ export class WorldEngine {
     this.terrainMaterial = new THREE.MeshStandardMaterial({
       map: this.sandTexture,
       bumpMap: this.sandBumpTexture,
-      bumpScale: 0.65,
+      bumpScale: 0.9, // V1.6: coarser ripples catch light/shade
       vertexColors: true,
       roughness: 0.96,
       // V1.5: less flat environment wash so sun/moon angle creates
@@ -2572,8 +2572,8 @@ export class WorldEngine {
     // shared so shores melt identically under both skins. Vertex colours
     // only — no tile borders are ever drawn (Round 1 rule).
     const pharaonic = this.groundSkinId === 'pharaonic_stone';
-    const ownedTint = new THREE.Color(pharaonic ? 0xe2c892 : 0xe3c184); // V1.5: not near-white
-    const neutralTint = new THREE.Color(pharaonic ? 0xbd9c66 : 0xac834e);
+    const ownedTint = new THREE.Color(pharaonic ? 0xd8b47c : 0xd9b075); // V1.6: deep enough vs white walls
+    const neutralTint = new THREE.Color(pharaonic ? 0xa98552 : 0x9c7743);
     const outerTint = new THREE.Color(pharaonic ? 0xa98552 : 0x8f6f42);
     const seaBedTint = new THREE.Color(0x6d9993);
     const wetSandTint = new THREE.Color(0x8a6f47);
@@ -2621,12 +2621,12 @@ export class WorldEngine {
         c.lerp(wornTint, ownedBlend * wornFactor);
       }
 
-      // V1.5: deterministic large-scale mottling (rebuild-time only,
+      // V1.6: stronger deterministic mottling (rebuild-time only,
       // zero per-frame cost) so land never reads as flat white light.
       const groundMottle =
-        0.93 +
-        0.045 * Math.sin(x * 0.31 + Math.sin(z * 0.23) * 2.1) +
-        0.035 * Math.sin(z * 0.47 + Math.sin(x * 0.19) * 1.7);
+        0.92 +
+        0.07 * Math.sin(x * 0.31 + Math.sin(z * 0.23) * 2.1) +
+        0.05 * Math.sin(z * 0.47 + Math.sin(x * 0.19) * 1.7);
       c.multiplyScalar(groundMottle);
       col.setXYZ(i, c.r, c.g, c.b);
     }

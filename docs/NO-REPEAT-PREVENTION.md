@@ -913,3 +913,13 @@ textures/mesh (speed kept), repeat 28x, stronger baked contrast,
 deeper sand base/tints, bumpScale 0.65, terrain envMapIntensity 0.35,
 deterministic rebuild-time vertex mottling. Guard:
 tests/v15-ground-detail-test.ts. Dev only until owner-device proof.
+
+## V1.6 — V1.5 ground detail invisible live (check 2026-12-10 11:55)
+Cause: V1.5 repeat 28x over 340-unit terrain shrank ripples to
+0.19-unit spacing, below screen resolution at camera distance, so
+mipmaps averaged detail to uniform light beige; mottling +/-8% and
+light owned tint washed the rest. Fix: coarse repeat 8x (ripple
+spacing 0.66u), stronger patch/ripple contrast, deeper base/tints,
+bumpScale 0.9, mottling amplitude up. Same textures/mesh, speed
+kept. Guard: tests/v16-ground-visible-test.ts (asserts visible
+scale, not just presence). Dev only until owner-device proof.

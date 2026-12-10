@@ -46,7 +46,7 @@ export function createSandTexture(maxAnisotropy: number): THREE.CanvasTexture {
   const [canvas, ctx] = createCanvas(size, size);
   const rand = makeSeededRandom(4219);
 
-  ctx.fillStyle = '#D3B078'; // V1.5: deeper sand base, not white wash
+  ctx.fillStyle = '#C8A15E'; // V1.6: deeper sand base for real contrast
   ctx.fillRect(0, 0, size, size);
 
   for (let i = 0; i < 48; i++) {
@@ -54,7 +54,7 @@ export function createSandTexture(maxAnisotropy: number): THREE.CanvasTexture {
     const cy = rand() * size;
     const r = 60 + rand() * 145;
     const darker = rand() > 0.42;
-    const color = darker ? 'rgba(140, 104, 52, 0.30)' : 'rgba(248, 228, 182, 0.22)';
+    const color = darker ? 'rgba(122, 88, 40, 0.44)' : 'rgba(252, 236, 196, 0.32)';
 
     for (let ox = -1; ox <= 1; ox++) {
       for (let oy = -1; oy <= 1; oy++) {
@@ -83,7 +83,7 @@ export function createSandTexture(maxAnisotropy: number): THREE.CanvasTexture {
       else ctx.lineTo(x, y + wave);
     }
     ctx.strokeStyle =
-      y % 32 === 0 ? 'rgba(128, 94, 44, 0.30)' : 'rgba(252, 238, 200, 0.22)';
+      y % 32 === 0 ? 'rgba(110, 78, 34, 0.42)' : 'rgba(254, 240, 204, 0.30)';
     ctx.stroke();
   }
 
@@ -135,7 +135,7 @@ export function createSandTexture(maxAnisotropy: number): THREE.CanvasTexture {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(28, 28); // V1.5: ground-scale detail (was 9 = washed flat)
+  tex.repeat.set(8, 8); // V1.6: coarse detail visible live (28x shrank it below screen res)
   tex.anisotropy = Math.min(16, maxAnisotropy); // terrain: most oblique, largest screen area
   tex.needsUpdate = true;
   return tex;
@@ -175,7 +175,7 @@ export function createSandBumpTexture(maxAnisotropy: number): THREE.CanvasTextur
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(28, 28); // V1.5: bump aligned with colour detail
+  tex.repeat.set(8, 8); // V1.6: bump aligned with colour detail
   tex.anisotropy = Math.min(16, maxAnisotropy); // terrain: most oblique, largest screen area
   tex.needsUpdate = true;
   return tex;
