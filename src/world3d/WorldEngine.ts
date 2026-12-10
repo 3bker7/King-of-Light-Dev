@@ -538,8 +538,8 @@ export class WorldEngine {
   private readonly weatherFx: WeatherFx;
   private weatherEnabled = true;
   private gameDay = 0;
-  private readonly baseFogNear = 178;
-  private readonly baseFogFar = 330;
+  private readonly baseFogNear = 215; // V1.9 ring around kingdom stays unfogged
+  private readonly baseFogFar = 400;
   // Sky-cycle base intensities: weather dimming is ABSOLUTE from these,
   // never multiplicative per frame (owner night defect 2026-12-09 20:50:
   // with the sky cycle throttled at low quality, per-frame multiplication
@@ -814,7 +814,7 @@ export class WorldEngine {
     // (155), so even the kingdom centre was pre-washed toward fog colour
     // and the far edge ~1/3 fogged — the flat/dull lowest-tier look.
     // Near now clears the camera; far still melts the wilderness edge.
-    this.scene.fog = new THREE.Fog(HORIZON_COLOR, 178, 330);
+    this.scene.fog = new THREE.Fog(HORIZON_COLOR, 215, 400); // V1.9
 
     // Round-1 graphics (E1): gradient sky dome. The generated sky gradient
     // texture existed but was never used — the background was one flat colour,
@@ -2577,9 +2577,9 @@ export class WorldEngine {
     const pharaonic = this.groundSkinId === 'pharaonic_stone';
     const ownedTint = new THREE.Color(pharaonic ? 0xd8b47c : 0xd9b075); // purchased: flat, normal
     // V1.7 surrounding landforms, natural contrast, smooth blend:
-    const desertTint = new THREE.Color(pharaonic ? 0xe0aa4e : 0xe0aa4e); // V1.8 bright gold desert
-    const plainTint = new THREE.Color(pharaonic ? 0x5c8f3a : 0x4f8f38); // V1.8 green plain, reads at night
-    const plateauTint = new THREE.Color(pharaonic ? 0x6e3018 : 0x652c16); // V1.8 red-brown plateau
+    const desertTint = new THREE.Color(pharaonic ? 0xf0b95a : 0xf0b95a); // V1.9 bright gold desert
+    const plainTint = new THREE.Color(pharaonic ? 0x639c40 : 0x5da244); // V1.9 green plain, reads at night
+    const plateauTint = new THREE.Color(pharaonic ? 0x94492a : 0x8a4526); // V1.9 red-brown plateau, not near-black
     const outerTint = new THREE.Color(pharaonic ? 0xa98552 : 0x8f6f42);
     const seaBedTint = new THREE.Color(0x6d9993);
     const wetSandTint = new THREE.Color(0x8a6f47);

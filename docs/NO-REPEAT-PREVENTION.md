@@ -944,3 +944,17 @@ red-brown plateau), dune ridge desert-only so plains stay low.
 Purchased land still flat/normal. Same mesh/textures, speed kept.
 Guard: tests/v18-landforms-visible-test.ts. Dev only until
 owner-device proof.
+
+## V1.9 — V1.8 biomes invisible at night, dark void surroundings (check 2026-12-10 12:21)
+Cause: tests asserted biome tint presence, but live colour is
+vertexTint x sandMap x night light, then fog. The brown sand map
+(#C8A15E) multiplied green plain / red-brown plateau toward black,
+and fog near 178 melted the far ring (camera distance 155) into
+uniform night fog. Fix: near-neutral light detail map (detail is
+luminance only, biome vertex colours reach the scene), brighter
+biome tints, fog 215/400 so the surrounding ring stays unfogged,
+stronger plateau silhouette. Purchased land still flat/normal.
+Same mesh/textures, speed kept. Guard:
+tests/v19-landforms-live-test.ts simulates final night colour
+(tint x map x night x fog), not tint presence. Dev only until
+owner-device proof.

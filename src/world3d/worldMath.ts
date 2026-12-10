@@ -180,7 +180,7 @@ export function getBaseDesertHeight(x: number, z: number): number {
   const plateauTop = THREE.MathUtils.smoothstep(
     fbmNoise(x * 0.03 + 11.2, z * 0.03 - 6.4), 0.0, 0.22
   );
-  const plateauH = (1.0 + 4.2 * plateauTop * plateauTop) * relief +
+  const plateauH = (1.6 + 5.4 * plateauTop * plateauTop) * relief + // V1.9 silhouette
     fbmNoise(x * 0.05, z * 0.05) * 0.12;
   // Round-1 graphics: a far dune ridge for horizon silhouette.
   const ridgeFactor = THREE.MathUtils.smoothstep(maxAxis, 64, 155);

@@ -20,8 +20,8 @@ const bumpRepeat = /tex\.repeat\.set\((\d+), \1\)/.exec(bumpSection);
 ok(!!bumpRepeat && Number(bumpRepeat[1]) >= 6 && Number(bumpRepeat[1]) <= 12,
   `sand bump repeats with colour map (got ${bumpRepeat?.[1]})`);
 // Contrast baked into the existing texture (no new texture/mesh cost):
-ok(/rgba\(122, 88, 40, 0\.44\)/.test(tex), 'dark sand patches have real contrast');
-ok(/rgba\(110, 78, 34, 0\.42\)/.test(tex), 'wind ripples have real contrast');
+ok(/rgba\(150, 132, 104, 0\.40\)/.test(tex), 'dark sand patches have real contrast (V1.9 neutral)');
+ok(/rgba\(138, 120, 92, 0\.40\)/.test(tex), 'wind ripples have real contrast (V1.9 neutral)');
 
 const engine = readFileSync('src/world3d/WorldEngine.ts', 'utf8');
 const bumpScale = /bumpScale: ([\d.]+)/.exec(engine);

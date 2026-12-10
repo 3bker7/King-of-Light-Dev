@@ -24,8 +24,8 @@ const bumpSection = tex.slice(tex.indexOf('createSandBumpTexture'));
 const bumpRepeat = /tex\.repeat\.set\((\d+), \1\)/.exec(bumpSection);
 ok(Number(bumpRepeat?.[1]) === repeat, 'bump repeat matches colour repeat');
 // Large patches must carry real contrast at tile scale:
-ok(/rgba\(122, 88, 40, 0\.4[0-9]\)/.test(tex), 'dark patches strong contrast');
-ok(/rgba\(252, 236, 196, 0\.3[0-9]\)/.test(tex), 'light patches strong contrast');
+ok(/rgba\(150, 132, 104, 0\.4[0-9]\)/.test(tex), 'dark patches strong contrast (V1.9 neutral)');
+ok(/rgba\(255, 250, 238, 0\.3[0-9]\)/.test(tex), 'light patches strong contrast (V1.9 neutral)');
 
 const engine = readFileSync('src/world3d/WorldEngine.ts', 'utf8');
 // Vertex mottling amplitude must be visible, not +/-8% wash:
