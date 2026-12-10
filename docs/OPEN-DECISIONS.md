@@ -40,8 +40,12 @@ depleting. They are different worlds.
 ## 4. Should a household short of coin be able to sell ground back to the crown?
 
 - Measured on the older settings: workshops at year 120 go from 165 to 240 on one kingdom and 110 to 165 on
-  the other, and the price of ground does not move. It is the cheapest fix found for a town that cannot
-  grow.
+  the other, and the price of ground does not move. On those settings it is the cheapest fix found for a
+  town that cannot grow.
+- Measured again on the game's own settings, it is a coin flip: workshops go from 108 to 181 on one kingdom
+  and from 444 to 192 on the other, while the number of adults over the cash bar barely moves. So the door
+  changes the path of the kingdom rather than turning poor households into founders, and which way it goes
+  depends on the seed.
 - The other two land doors were read on the game's settings and are worse: a market between families moves
   the workshop count in opposite directions on the two kingdoms (108 to 173, 444 to 278), and closing the
   crown's sale concentrates the ground harder (top tenth's share 0.640 to 0.689 and 0.655 to 0.704).
