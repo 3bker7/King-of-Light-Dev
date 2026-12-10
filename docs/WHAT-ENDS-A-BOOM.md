@@ -80,6 +80,6 @@ the capital-to-hands ratio are all as they were.
 
 ## Next
 
-Whether a wage that stops at break-even, or a workshop that can put hands down, actually flattens
+Measured in the following note: whether a wage that stops at break-even, or a workshop that can put hands down, actually flattens
 the wave. Both are probes of a mechanism, run side by side against these three kingdoms as the
 control, and reported as probes rather than as changes.
