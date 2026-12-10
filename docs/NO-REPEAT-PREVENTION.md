@@ -787,3 +787,23 @@ means bodies never reach a draw call; obr=meshes means they draw
 and the fault is material/GPU/depth. Guard:
 tests/render-diagnostics-test.ts. Remove the counter only after
 owner device proof closes the defect.
+
+## Natural colours, no forced building emissive (owner 2026-12-10 10:01/10:02)
+
+Owner: «بس كده مش هتبقي طبيعي» and «وفين الوان الاضاءه بتاعت
+العواميد كمان». The round-3 readability floor (forced
+emissiveIntensity >= 0.32 + fog:false on every opaque building
+body) distorted daytime colour and flattened shading. Rule: never
+make buildings self-glow to fix night visibility. Night readability
+comes from balanced natural light only — moonlight floor 1.45,
+hemisphere 1.1, exposure 1.28, environment 0.85 (skyCycle) — plus
+warm street-lamp pools: PointLight colour 0xffb45e, night intensity
+36 (physical candela; the old 2.8 was invisible at distance),
+distance 16, fully off by day (lampGlow 0 at noon), budget capped
+at 8, no shadow cost. Building materials keep natural fog and
+their authored emissive (windows/glow only); roughnessMap removal
+stays as the GPU-suspect isolation. Guard:
+tests/night-building-visibility-test.ts asserts no forced emissive
+floor/tint/fog exemption in buildings.ts source, noon anchors
+(sun 2.55, exposure 1.08, lamps off), night natural-light floors,
+and lamp warm colour/intensity day-off/night-on.

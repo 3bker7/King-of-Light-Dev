@@ -122,13 +122,13 @@ for (const theme of ['palace', 'house', 'shop'] as const) {
   checks += 6;
 }
 
-// Round 3 (2026-12-10 09:30): stamped-bundle night sim still showed
-// no buildings despite touch isolation + fog bound, so cache does not
-// explain it. Qwen + ChatGPT decisive isolation, applied to every
-// device: no merged body geometry, no roughnessMap sharing the sRGB
-// colour map, and a readability floor (fog:false + emissive tint) on
-// opaque body materials so night lighting/shadow can never erase a
-// drawn body. Depth test stays on: occlusion remains truthful.
+// Round 3 (2026-12-10 09:30) isolation kept: no merged body
+// geometry, no roughnessMap sharing the sRGB colour map, depth test
+// truthful. Owner correction 2026-12-10 10:01 («بس كده مش هتبقي
+// طبيعي»): the forced emissive floor + fog exemption distorted
+// natural colours, so both are REMOVED. Night readability must come
+// from balanced natural light (moon/hemi/exposure/env floors below)
+// and warm street-lamp pools — never self-glowing buildings.
 for (const mat of Object.values(lib.materials)) {
   if ((mat as any).isMeshStandardMaterial) {
     assert.equal((mat as any).roughnessMap, null, 'all devices: no roughnessMap');
@@ -146,9 +146,6 @@ for (const theme of ['palace', 'house', 'shop'] as const) {
     const m = o.material;
     if (m.isMeshStandardMaterial && !m.transparent) {
       opaque += 1;
-      assert.equal(m.fog, false, `${theme} body material fog-free`);
-      assert.ok(m.emissiveIntensity >= 0.3, `${theme} body emissive floor`);
-      assert.ok(m.emissive.getHex() !== 0, `${theme} body emissive tint present`);
       assert.equal(m.depthTest, true, `${theme} body depth test truthful`);
       assert.equal(m.roughnessMap, null, `${theme} body no roughnessMap`);
     }
@@ -173,5 +170,63 @@ assert.ok(
 assert.ok(!engine.includes('this.sunLight.intensity *= dim'), 'no multiplicative decay');
 assert.ok(!engine.includes('this.hemiLight.intensity *= '), 'no hemi decay');
 checks += 5;
+
+// Natural colours day + visible night together (owner 2026-12-10
+// 10:01/10:02): no forced emissive/fog exemption in building bodies,
+// noon anchors untouched, night carried by natural light floors.
+const buildingsSrc = readFileSync(
+  new URL('../src/world3d/buildings.ts', import.meta.url),
+  'utf8'
+);
+assert.ok(!buildingsSrc.includes('emissiveIntensity = Math.max'),
+  'no forced emissive floor on buildings');
+assert.ok(!buildingsSrc.includes('mat.emissive.copy(mat.color)'),
+  'no forced emissive tint on buildings');
+assert.ok(!buildingsSrc.includes('mat.fog = false'),
+  'no fog exemption forced on buildings');
+checks += 3;
+const noon = evaluateSkyState(12 * 3600);
+assert.equal(noon.darkness, 0, 'noon full day');
+assert.ok(Math.abs(noon.sunIntensity - 2.55) < 0.01, 'noon sun anchor natural');
+assert.ok(Math.abs(noon.exposure - 1.08) < 0.01, 'noon exposure anchor natural');
+assert.equal(noon.lampGlow, 0, 'lamps off at noon');
+checks += 4;
+assert.ok(night.sunIntensity >= 1.4, 'moonlight carries night naturally');
+assert.ok(night.hemiIntensity >= 1.05, 'hemisphere carries night naturally');
+assert.equal(night.lampGlow, 1, 'lamps full at night');
+checks += 3;
+
+// Street lamps (owner: «وفين الوان الاضاءه بتاعت العواميد»): warm
+// pools visible at night, fully off by day, hard light budget kept.
+const { StreetLampsManager, STREET_LAMP_WARM_HEX, STREET_LAMP_NIGHT_INTENSITY } =
+  await import('../src/world3d/streetLamps');
+const lamps = new StreetLampsManager();
+const fakeCubes: any[] = [];
+for (let i = 0; i < 9; i++) {
+  fakeCubes.push({
+    id: i, row: Math.floor(i / 3), col: i % 3,
+    owner: 'player', isRocky: false, themeId: null, secondThemeId: null,
+  });
+}
+lamps.sync(fakeCubes, [], 45, 45);
+assert.ok(lamps.getLampCount() >= 1, 'lamp posts placed');
+const lampLights = () =>
+  lamps.group.children.filter((c: any) => c.isPointLight);
+lamps.updateGlow(0);
+for (const l of lampLights()) {
+  assert.equal((l as any).intensity, 0, 'lamp light off by day');
+}
+lamps.updateGlow(1);
+const lit = lampLights().filter((l: any) => l.visible && l.intensity > 0);
+assert.ok(lit.length >= 1, 'lamp pools lit at night');
+for (const l of lit) {
+  assert.equal((l as any).color.getHex(), STREET_LAMP_WARM_HEX, 'lamp warm colour');
+  assert.ok((l as any).intensity >= 20, 'lamp pool intensity visible (physical units)');
+  assert.equal((l as any).intensity, STREET_LAMP_NIGHT_INTENSITY, 'lamp night intensity');
+  assert.equal((l as any).castShadow, false, 'lamp no shadow cost');
+}
+assert.ok(lamps.getPointLightBudget() <= 8, 'lamp light budget capped');
+checks += 6;
+lamps.dispose();
 
 console.log(`night-building-visibility ${checks}/${checks}`);

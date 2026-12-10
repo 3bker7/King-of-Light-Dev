@@ -5,6 +5,18 @@ import { cellToWorldCenter, getTerrainHeightAt } from './worldMath';
 
 export const MAX_STREET_LAMP_POINT_LIGHTS = 8;
 
+/** Warm natural lamp colour (owner 2026-12-10 10:02: «وفين الوان
+ * الاضاءه بتاعت العواميد كمان»). */
+export const STREET_LAMP_WARM_HEX = 0xffb45e;
+/**
+ * Night point-light intensity per lamp. Three.js physical lights:
+ * intensity is candela, so the old 2.8 faded to ~0.4 at 3 units and
+ * no light pool was visible around the post. 36 gives a clear warm
+ * pool on the ground/buildings at night; daytime glow is 0, so
+ * lamps stay fully off and colours stay natural.
+ */
+export const STREET_LAMP_NIGHT_INTENSITY = 36;
+
 export interface StreetLampSpec {
   cubeId: number;
   row: number;
@@ -192,7 +204,7 @@ export class StreetLampsManager {
 
     // Hard-budgeted pool of 8 PointLights (warm 0xffb45e, modest radius, zero shadow cost)
     for (let i = 0; i < MAX_STREET_LAMP_POINT_LIGHTS; i++) {
-      const light = new THREE.PointLight(0xffb45e, 0, 14, 1.8);
+      const light = new THREE.PointLight(STREET_LAMP_WARM_HEX, 0, 16, 1.8);
       light.castShadow = false;
       light.visible = false;
       this.pointLightPool.push(light);
@@ -329,7 +341,7 @@ export class StreetLampsManager {
 
   private applyLightIntensities(glow: number): void {
     const lit = glow > 0.01;
-    const intensity = lit ? glow * 2.8 : 0;
+    const intensity = lit ? glow * STREET_LAMP_NIGHT_INTENSITY : 0;
     for (let i = 0; i < this.pointLightPool.length; i++) {
       const light = this.pointLightPool[i];
       if (i < this.activeLightCount && lit) {

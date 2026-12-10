@@ -111,8 +111,11 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
   // Golden low-sun tint peaks during dawn & dusk, strictly 0 at noon (12:00) and full night
   const goldenFactor = Math.sin(dayElevation * Math.PI);
 
-  // Directional light intensity: 0.35 moonlight floor -> 2.55 noon anchor
-  const sunIntensity = lerp(1.35, 2.55, dayElevation);
+  // Directional light intensity: 1.45 moonlight floor -> 2.55 noon
+  // anchor. Balanced natural night light (owner 2026-12-10: natural
+  // colours, no forced building emissive) — moon + hemisphere +
+  // exposure + environment carry night readability together.
+  const sunIntensity = lerp(1.45, 2.55, dayElevation);
 
   // Directional light color temperature: cool moon -> warm amber dawn/dusk -> noon white-gold
   const baseLightHex = lerpColorHex(
@@ -136,7 +139,7 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
     GOLDEN_HEMI_GROUND_HEX,
     goldenFactor * 0.35
   );
-  const hemiIntensity = lerp(1.05, 0.64, dayElevation);
+  const hemiIntensity = lerp(1.1, 0.64, dayElevation);
 
   // Fog & sky color temperature
   const fogBase = lerpColorHex(NIGHT_FOG_HEX, NOON_FOG_HEX, 1 - darkness);

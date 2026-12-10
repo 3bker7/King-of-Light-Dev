@@ -5362,11 +5362,14 @@ export function createBuildingVisual(
   bodyGroup.traverse((child) => {
     if ((child as THREE.Mesh).isMesh) child.frustumCulled = false;
   });
-  // Readability floor (ChatGPT decisive isolation, made permanent):
-  // opaque body materials ignore fog and carry an emissive tint of
-  // their own colour, so night lighting/shadow/fog can never erase
-  // a drawn body into the ground. Depth test stays on — occlusion
-  // remains truthful; transparent/glow materials are untouched.
+  // Natural colours (owner 2026-12-10 10:01: «بس كده مش هتبقي
+  // طبيعي»): NO forced emissive floor and NO fog exemption on body
+  // materials — a permanent self-glow flattens shading and distorts
+  // daytime colour. Night readability comes from balanced natural
+  // light only: moonlight + hemisphere + exposure + environment
+  // (skyCycle floors) and warm street-lamp pools (streetLamps).
+  // The one isolation kept is roughnessMap: it shared the sRGB
+  // colour map, a named suspect on the owner's GPU class.
   bodyGroup.traverse((child) => {
     if (!(child as THREE.Mesh).isMesh) return;
     const mat = (child as THREE.Mesh).material;
@@ -5374,10 +5377,7 @@ export function createBuildingVisual(
       mat instanceof THREE.MeshStandardMaterial &&
       !mat.transparent
     ) {
-      mat.fog = false;
       mat.roughnessMap = null;
-      if (mat.emissive.getHex() === 0) mat.emissive.copy(mat.color);
-      mat.emissiveIntensity = Math.max(mat.emissiveIntensity, 0.32);
     }
   });
 
