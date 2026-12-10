@@ -29,7 +29,7 @@ import {
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
 
-ok(GAME_VERSION === 'V3.5', `plain version is V3.5 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.6', `plain version is V3.6 (got ${GAME_VERSION})`);
 const engine = readFileSync('src/world3d/WorldEngine.ts', 'utf8');
 ok(engine.includes('0xe2c491'), 'owned tint unchanged');
 ok(!engine.includes('foamShape'), 'no foam halo shape');

@@ -308,6 +308,17 @@ export function createGeminiGroundAtlasTexture(maxAnisotropy: number): THREE.Tex
   return tex;
 }
 
+// V3.6 Flow twenty-pattern atlas (5x4, inspected, seamless,
+// bright detail — see worldMath KINGDOM_TERRAIN_PATTERNS).
+export function createTerrainPatternsTexture(maxAnisotropy: number): THREE.Texture {
+  const tex = new THREE.TextureLoader().load('/textures/terrain-patterns.jpg');
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = Math.min(16, maxAnisotropy);
+  return tex;
+}
+
 export function createSandBumpTexture(maxAnisotropy: number): THREE.CanvasTexture {
   const size = 512;
   const [canvas, ctx] = createCanvas(size, size);

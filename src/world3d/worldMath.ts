@@ -132,6 +132,8 @@ export interface LandformWeights { desert: number; plain: number; plateau: numbe
 // byte-identical; shore/beach, purchased-flat and basin rules
 // are seed-independent so the beach can never break.
 let terrainSeedOffsets = { ox: 0, oz: 0, rot: 0, perm: [0, 1, 2], scale: 1, bias: 0, amp: 1 };
+let currentTerrainPattern = 0;
+export function getKingdomTerrainPatternIndex(): number { return currentTerrainPattern; }
 export function deriveKingdomTerrainSeed(identity: string): number {
   let h = 2166136261 >>> 0;
   for (let i = 0; i < identity.length; i++) {
@@ -143,6 +145,37 @@ export function deriveKingdomTerrainSeed(identity: string): number {
 // Owner: map grows to hold 20 distinct neighbouring kingdoms,
 // then appearance patterns repeat for the next 20 (21-40, ...).
 export const KINGDOM_TERRAIN_PATTERN_COUNT = 20;
+// V3.6 Flow twenty identities (inspected before overlay: all
+// opaque 1024 JPEG, no text/buildings/borders; 6 volcanic,
+// 7 lavender rows, 14 bamboo leaves, 17 terraces, 18 black
+// plains and 19 limestone REJECTED for obvious concentric/row/
+// rock repeat in 3x3 — their atlas slots reuse a calm accepted
+// tile tinted, originals not shipped). Atlas tiles are bright
+// seamless detail (mean ~205) multiplying these calm palettes,
+// so overlaying can never darken the screen.
+export interface KingdomTerrainPattern { name: string; desert: number; plain: number; plateau: number }
+export const KINGDOM_TERRAIN_PATTERNS: KingdomTerrainPattern[] = [
+  { name: 'emerald', desert: 0xd8c08a, plain: 0x6fae5e, plateau: 0xa98a5f },
+  { name: 'northern', desert: 0xcbb489, plain: 0x5f8f5a, plateau: 0x8a6f52 },
+  { name: 'dunes', desert: 0xe0bc7e, plain: 0xb7a86b, plateau: 0xc09a63 },
+  { name: 'canyon', desert: 0xd69a72, plain: 0xa88a5e, plateau: 0xb57652 },
+  { name: 'misty', desert: 0xc9bd97, plain: 0x87a878, plateau: 0x9a8a6d },
+  { name: 'volcanic', desert: 0xb8a58e, plain: 0x7d9070, plateau: 0x77675e },
+  { name: 'lavender', desert: 0xd8c49a, plain: 0xa9a3c0, plateau: 0xa58a76 },
+  { name: 'rainforest', desert: 0xbfae7d, plain: 0x55854f, plateau: 0x7d7a52 },
+  { name: 'white-coast', desert: 0xe8dcc0, plain: 0xb9c29a, plateau: 0xcbb493 },
+  { name: 'autumn', desert: 0xd9b47e, plain: 0xa87f4f, plateau: 0x9c6a4a },
+  { name: 'salt', desert: 0xeadfc8, plain: 0xcac0a4, plateau: 0xd8c6a8 },
+  { name: 'pasture', desert: 0xd3bd8d, plain: 0x7cab63, plateau: 0xa89368 },
+  { name: 'mangrove', desert: 0xc4b184, plain: 0x6f945f, plateau: 0x8d7c58 },
+  { name: 'bamboo', desert: 0xcbb98c, plain: 0x5e9a68, plateau: 0x8a8a5c },
+  { name: 'mediterranean', desert: 0xdec08d, plain: 0x93a86b, plateau: 0xb08d63 },
+  { name: 'tundra', desert: 0xd8d2b8, plain: 0x9db08e, plateau: 0xb0a58e },
+  { name: 'terraces', desert: 0xd9bd85, plain: 0x7fae5f, plateau: 0xb28a5a },
+  { name: 'black-plains', desert: 0xbfa07c, plain: 0x7a7a52, plateau: 0x6f5a48 },
+  { name: 'limestone', desert: 0xe2d4ae, plain: 0xa8b184, plateau: 0xc9bd9c },
+  { name: 'coastal-pine', desert: 0xe0c491, plain: 0x7da06a, plateau: 0xa98a63 },
+];
 // Owner: each player owns at most 50 plots of width.
 export const KINGDOM_MAX_WIDTH_PLOTS = 50;
 // Owner (V3.1): length 100 plots in front of the king's castle
@@ -165,8 +198,9 @@ export function kingdomTerrainPatternIndex(seed: number): number {
   return ((seed % KINGDOM_TERRAIN_PATTERN_COUNT) + KINGDOM_TERRAIN_PATTERN_COUNT) % KINGDOM_TERRAIN_PATTERN_COUNT;
 }
 export function setKingdomTerrainSeed(seed: number): void {
-  if (!seed) { terrainSeedOffsets = { ox: 0, oz: 0, rot: 0, perm: [0, 1, 2], scale: 1, bias: 0, amp: 1 }; return; }
-  const pat = kingdomTerrainPatternIndex(seed) + 1;
+  if (!seed) { terrainSeedOffsets = { ox: 0, oz: 0, rot: 0, perm: [0, 1, 2], scale: 1, bias: 0, amp: 1 }; currentTerrainPattern = 0; return; }
+  currentTerrainPattern = kingdomTerrainPatternIndex(seed);
+  const pat = currentTerrainPattern + 1;
   const a = hash2D(pat * 131.7, 17.31), b = hash2D(43.77, pat * 197.3);
   terrainSeedOffsets = {
     ox: (a - 0.5) * 4000,
@@ -174,10 +208,10 @@ export function setKingdomTerrainSeed(seed: number): void {
     rot: hash2D(pat * 269.1, 91.13) * Math.PI * 2,
     // Biome permutation per kingdom: which landform dominates
     // where differs, not just where the noise falls.
-    perm: [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]][pat % 6],
-    scale: 0.75 + hash2D(pat * 337.9, 53.71) * 0.6,
+    perm: [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]][Math.floor(hash2D(pat * 613.3, 31.7) * 6) % 6],
+    scale: 0.55 + hash2D(pat * 337.9, 53.71) * 1.1,
     bias: (hash2D(pat * 421.3, 67.19) - 0.5) * 0.5,
-    amp: 0.55 + hash2D(pat * 509.7, 79.23) * 0.95,
+    amp: 0.4 + hash2D(pat * 509.7, 79.23) * 1.3,
   };
 }
 function seededPoint(x: number, z: number): { x: number; z: number } {

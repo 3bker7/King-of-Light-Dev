@@ -81,6 +81,7 @@ import {
   createBlobShadowTexture,
   createFootprintDecalTexture,
   createGeminiGroundAtlasTexture,
+  createTerrainPatternsTexture,
   createPriceTagTexture,
   createSandBumpTexture,
   createBrickPavingTexture,
@@ -105,6 +106,8 @@ import {
   getSeaBasinBlendAt,
   getSeaShoreDistAt,
   getTerrainHeightAt,
+  getKingdomTerrainPatternIndex,
+  KINGDOM_TERRAIN_PATTERNS,
   setOwnedCoordsForTerrain,
   PLAYABLE_HALF,
   sampleRoundedLoopPoints3D,
@@ -555,6 +558,7 @@ export class WorldEngine {
 
   private readonly brickTexture: THREE.CanvasTexture;
   private readonly naturalGroundTexture: THREE.Texture;
+  private readonly terrainPatternsTexture: THREE.Texture;
   private readonly sandBumpTexture: THREE.CanvasTexture;
   private readonly waterTexture: THREE.Texture;
   private readonly skyTexture: THREE.CanvasTexture;
@@ -911,6 +915,7 @@ export class WorldEngine {
     const maxAniso = this.renderer.capabilities.getMaxAnisotropy();
     this.brickTexture = createBrickPavingTexture(maxAniso);
     this.naturalGroundTexture = createGeminiGroundAtlasTexture(maxAniso);
+    this.terrainPatternsTexture = createTerrainPatternsTexture(maxAniso);
     this.sandBumpTexture = createSandBumpTexture(maxAniso);
     this.waterTexture = createWaterWaveTexture(maxAniso);
     this.awningTexture = createAwningTexture(maxAniso);
@@ -976,6 +981,8 @@ export class WorldEngine {
     // Atlas is bright detail only — vertex colour carries the tint,
     // so overlaying it cannot darken the screen.
     this.terrainMaterial.onBeforeCompile = (shader) => {
+      shader.uniforms.uPatternAtlas = { value: this.terrainPatternsTexture };
+      shader.uniforms.uPatternIndex = { value: getKingdomTerrainPatternIndex() };
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>',
           '#include <common>\nattribute vec4 aBiome;\nvarying vec4 vBiome;')
@@ -983,7 +990,7 @@ export class WorldEngine {
           '#include <begin_vertex>\nvBiome = aBiome;');
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>',
-          '#include <common>\nvarying vec4 vBiome;')
+          '#include <common>\nvarying vec4 vBiome;\nuniform sampler2D uPatternAtlas;\nuniform float uPatternIndex;')
         .replace('#include <map_fragment>', `
           vec2 tileUv = fract(vMapUv);
           vec2 qUv = 0.02 + tileUv * 0.46;
@@ -992,9 +999,15 @@ export class WorldEngine {
             texture2D(map, qUv + vec2(0.5, 0.5)) * vBiome.y +
             texture2D(map, qUv + vec2(0.0, 0.0)) * vBiome.z +
             texture2D(map, qUv + vec2(0.5, 0.0)) * vBiome.w;
-          diffuseColor *= atlasSample;`);
+          float pCol = mod(uPatternIndex, 5.0);
+          float pRow = floor(uPatternIndex / 5.0);
+          vec2 pUv = vec2((pCol + fract(vMapUv.x * 0.45)) / 5.0,
+                          1.0 - (pRow + 1.0 - fract(vMapUv.y * 0.45)) / 4.0);
+          vec4 patternSample = texture2D(uPatternAtlas, pUv);
+          float landW = 1.0 - vBiome.w;
+          diffuseColor *= mix(atlasSample, patternSample, 0.38 * landW);`);
     };
-    this.terrainMaterial.customProgramCacheKey = () => 'v26-gemini-atlas';
+    this.terrainMaterial.customProgramCacheKey = () => 'v36-flow-patterns';
     this.ownedTerrainMaterial = new THREE.MeshBasicMaterial({
       map: this.brickTexture,
       vertexColors: true,
@@ -2652,9 +2665,10 @@ export class WorldEngine {
     // material has no lighting, so flat colour read as dirt stains).
     const pharaonic = this.groundSkinId === 'pharaonic_stone';
     const ownedTint = new THREE.Color(pharaonic ? 0xe2c491 : 0xe2c491); // purchased: flat, normal, pale sand (unchanged)
-    const desertTint = new THREE.Color(pharaonic ? 0xd3ae6e : 0xd3ae6e); // V2.6 calm family
-    const plainTint = new THREE.Color(pharaonic ? 0x7aa25c : 0x7aa25c); // V2.6 softer meadow
-    const plateauTint = new THREE.Color(pharaonic ? 0xa67a55 : 0xa67a55); // V2.6 sandstone
+    const pattern = KINGDOM_TERRAIN_PATTERNS[getKingdomTerrainPatternIndex()];
+    const desertTint = new THREE.Color(pharaonic ? 0xd3ae6e : pattern.desert);
+    const plainTint = new THREE.Color(pharaonic ? 0x7aa25c : pattern.plain);
+    const plateauTint = new THREE.Color(pharaonic ? 0xa67a55 : pattern.plateau);
     const plateauTopTint = new THREE.Color(0xc4a075); // sunlit flat top
     const plateauStrataTint = new THREE.Color(0x9a7355); // calm rock strata
     const outerTint = new THREE.Color(pharaonic ? 0xb08d5f : 0xb08d5f);
@@ -4565,6 +4579,7 @@ export class WorldEngine {
 
     this.brickTexture.dispose();
     this.naturalGroundTexture.dispose();
+    this.terrainPatternsTexture.dispose();
     this.sandBumpTexture.dispose();
     this.waterTexture.dispose();
     this.skyTexture.dispose();

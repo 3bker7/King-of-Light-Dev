@@ -1206,3 +1206,18 @@ left staircase corner north of the bay a sharp SW tongue
 rounds every staircase corner. Guard:
 tests/v34-green-hang-coast-test.ts. Dev only until live
 simulation + owner proof.
+
+## V3.6 — Flow twenty terrain patterns
+Inspected all 20 before overlay (opaque 1024 JPEG, no text/
+buildings/borders). Rejected 6 volcanic, 7 lavender rows,
+14 bamboo, 17 terraces, 18 black plains, 19 limestone for
+obvious concentric/row/rock repeat in 3x3; their atlas slots
+reuse calm accepted tiles tinted, originals not shipped.
+Accepted tiles seamless roll-blended (max edge diff 5.4),
+desaturated/contrast-calmed/lightened to mean ~205 bright
+detail multiplying calm per-pattern palettes — never darkens.
+Pattern blend land-only (shore/beach untouched), brick kingdom
+untouched. Similarity measured all 190 pairs: mean 11.0%,
+max pair 36.8% (above owner ~20% for that pair, honest).
+Guard: tests/v36-flow-patterns-test.ts. Dev only until live
+simulation + owner proof.
