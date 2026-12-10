@@ -922,7 +922,7 @@ export class WorldEngine {
     this.scene.add(this.weatherFx.group);
     this.peopleAgents = new PeopleAgentsManager(this.blobShadowTexture, this.coarsePointer);
     this.peopleAgents.setOnPrayerCompleted(onPrayerCitizenCompleted);
-    this.streetLamps = new StreetLampsManager();
+    this.streetLamps = new StreetLampsManager(this.coarsePointer);
 
     // Continuous smooth desert terrain mesh
     this.terrainGeometry = new THREE.PlaneGeometry(

@@ -895,3 +895,12 @@ sociability crowd penalty, saturated venues yield to next drive or
 street stroll, and a crowded dweller escapes immediately to any
 lawful emptier point (intended conversation is the only close
 exception). Guard: tests/v13-crowd-test.ts + citizen-crowding-test.
+
+## V1.4 — blue night ground / invisible lamp posts (owner phone 2026-12-10 11:24)
+Cause: saturated-blue night palette over sand made land deep blue;
+lamp posts were MeshStandardMaterial, the program the owner phone
+GPU drops (same as building/people bodies before V1.1), and the
+PointLight pool alone did not show. Fix: near-neutral night palette
+with warm sand-bounce hemisphere; touch lamp posts MeshBasicMaterial
+plus a warm pool disc per lamp, off by day. Guard:
+tests/v14-night-lamps-test.ts. Dev only until owner-device proof.

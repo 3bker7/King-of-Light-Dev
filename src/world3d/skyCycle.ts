@@ -40,12 +40,15 @@ const GOLDEN_HEMI_GROUND_HEX = 0xb57c4b;
 const GOLDEN_FOG_HEX = 0xd99b6c;
 const GOLDEN_SKY_HEX = 0xd88c5c;
 
-// Cool nocturnal palette (distinct color temperature, never a dimmed day scene)
-const NIGHT_MOON_HEX = 0xbdd2ff;
-const NIGHT_HEMI_SKY_HEX = 0x7d94b8;
-const NIGHT_HEMI_GROUND_HEX = 0x9a7a52;
-const NIGHT_FOG_HEX = 0x35405a;
-const NIGHT_SKY_HEX = 0x24344d;
+// V1.4 (owner phone 2026-12-10 11:24 «ارض عامله ليه كده»): the old
+// saturated-blue night palette turned desert sand deep blue. Night
+// stays dark and cool-leaning but near-neutral, with warm sand bounce
+// from the ground hemisphere, so land reads as dark warm sand.
+const NIGHT_MOON_HEX = 0xd6dde8;
+const NIGHT_HEMI_SKY_HEX = 0x9aa5b0;
+const NIGHT_HEMI_GROUND_HEX = 0xb08a5a;
+const NIGHT_FOG_HEX = 0x3d4148;
+const NIGHT_SKY_HEX = 0x2e3540;
 
 function clamp01(v: number): number {
   if (!Number.isFinite(v)) return 0;
@@ -140,7 +143,7 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
     GOLDEN_HEMI_GROUND_HEX,
     goldenFactor * 0.35
   );
-  const hemiIntensity = lerp(0.54, 0.64, dayElevation);
+  const hemiIntensity = lerp(0.62, 0.64, dayElevation);
 
   // Fog & sky color temperature
   const fogBase = lerpColorHex(NIGHT_FOG_HEX, NOON_FOG_HEX, 1 - darkness);

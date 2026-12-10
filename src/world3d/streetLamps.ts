@@ -148,6 +148,7 @@ interface PlacedLampVisual {
   spec: StreetLampSpec;
   y: number;
   group: THREE.Group;
+  pool: THREE.Mesh;
 }
 
 const UNLIT_GLASS_COLOR = new THREE.Color(0xd8d2c5);
@@ -163,9 +164,12 @@ export class StreetLampsManager {
   private readonly glassGeo: THREE.CylinderGeometry;
   private readonly capGeo: THREE.ConeGeometry;
 
-  private readonly plinthMat: THREE.MeshStandardMaterial;
-  private readonly poleMat: THREE.MeshStandardMaterial;
-  private readonly glassMat: THREE.MeshStandardMaterial;
+  private readonly plinthMat: THREE.Material;
+  private readonly poleMat: THREE.Material;
+  private readonly glassMat: THREE.Material;
+  private readonly poolGeo: THREE.CircleGeometry;
+  private readonly poolMat: THREE.MeshBasicMaterial;
+  private readonly touchSafe: boolean;
 
   private readonly pointLightPool: THREE.PointLight[] = [];
   private activeLightCount = 0;
@@ -175,7 +179,13 @@ export class StreetLampsManager {
   private lastFocusCellKey = '';
   private lastGlow = -1;
 
-  constructor() {
+  // V1.4 (owner phone 11:24 «مفيش عواميد نور»): lamp posts were
+  // MeshStandardMaterial — the same program the Redmi GPU drops for
+  // building/people bodies. On touch they use MeshBasicMaterial
+  // (guaranteed visible, V1.1 principle) plus a warm pool disc, so
+  // posts and light pools show even if the PointLight pool does not.
+  constructor(touchSafe = false) {
+    this.touchSafe = touchSafe;
     // 5-part composite lantern post (~2.65 units tall, bottom-center pivot at y = 0)
     this.plinthGeo = new THREE.CylinderGeometry(0.18, 0.24, 0.28, 6);
     this.poleGeo = new THREE.CylinderGeometry(0.055, 0.085, 2.25, 8);
@@ -184,23 +194,38 @@ export class StreetLampsManager {
     this.glassGeo = new THREE.CylinderGeometry(0.13, 0.10, 0.30, 6);
     this.capGeo = new THREE.ConeGeometry(0.18, 0.14, 6);
 
-    this.plinthMat = new THREE.MeshStandardMaterial({
-      color: 0x8f7e63,
-      roughness: 0.88,
-      metalness: 0.05,
+    this.poolGeo = new THREE.CircleGeometry(3.4, 24);
+    this.poolMat = new THREE.MeshBasicMaterial({
+      color: STREET_LAMP_WARM_HEX,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
     });
-    this.poleMat = new THREE.MeshStandardMaterial({
-      color: 0x2c2621,
-      roughness: 0.52,
-      metalness: 0.72,
-    });
-    this.glassMat = new THREE.MeshStandardMaterial({
-      color: UNLIT_GLASS_COLOR.clone(),
-      emissive: new THREE.Color(0xffb45e),
-      emissiveIntensity: 0,
-      roughness: 0.22,
-      metalness: 0.08,
-    });
+    if (touchSafe) {
+      this.plinthMat = new THREE.MeshBasicMaterial({ color: 0x8f7e63 });
+      this.poleMat = new THREE.MeshBasicMaterial({ color: 0x4a3d2f });
+      this.glassMat = new THREE.MeshBasicMaterial({
+        color: UNLIT_GLASS_COLOR.clone(),
+      });
+    } else {
+      this.plinthMat = new THREE.MeshStandardMaterial({
+        color: 0x8f7e63,
+        roughness: 0.88,
+        metalness: 0.05,
+      });
+      this.poleMat = new THREE.MeshStandardMaterial({
+        color: 0x2c2621,
+        roughness: 0.52,
+        metalness: 0.72,
+      });
+      this.glassMat = new THREE.MeshStandardMaterial({
+        color: UNLIT_GLASS_COLOR.clone(),
+        emissive: new THREE.Color(0xffb45e),
+        emissiveIntensity: 0,
+        roughness: 0.22,
+        metalness: 0.08,
+      });
+    }
 
     // Hard-budgeted pool of 8 PointLights (warm 0xffb45e, modest radius, zero shadow cost)
     for (let i = 0; i < MAX_STREET_LAMP_POINT_LIGHTS; i++) {
@@ -236,6 +261,7 @@ export class StreetLampsManager {
     // Remove old lamp meshes (keep pooled PointLights attached)
     for (let i = 0; i < this.lamps.length; i++) {
       this.group.remove(this.lamps[i].group);
+      this.group.remove(this.lamps[i].pool);
     }
     this.lamps = [];
 
@@ -244,10 +270,17 @@ export class StreetLampsManager {
       const y = getTerrainHeightAt(spec.x, spec.z, seaCoords as Array<{ x: number; z: number }>);
       const post = this.createLampPostMesh();
       post.position.set(spec.x, y, spec.z);
+      const pool = new THREE.Mesh(this.poolGeo, this.poolMat);
+      pool.name = 'lamp-pool';
+      pool.rotation.x = -Math.PI / 2;
+      pool.position.set(spec.x, y + 0.07, spec.z);
+      pool.renderOrder = 2;
+      pool.visible = this.lastGlow > 0.01;
+      this.group.add(pool);
       // Slight deterministic yaw so lantern bracket angles naturally toward the street
       post.rotation.y = ((spec.cubeId % 4) * Math.PI) / 2 + Math.PI / 4;
       this.group.add(post);
-      this.lamps.push({ spec, y, group: post });
+      this.lamps.push({ spec, y, group: post, pool });
     }
 
     this.lastFocusCellKey = '';
@@ -331,10 +364,14 @@ export class StreetLampsManager {
     if (Math.abs(clamped - this.lastGlow) < 0.002) return;
     this.lastGlow = clamped;
 
-    this.glassMat.color
-      .copy(UNLIT_GLASS_COLOR)
-      .lerp(LIT_GLASS_COLOR, clamped);
-    this.glassMat.emissiveIntensity = clamped * 2.65;
+    const glass = this.glassMat as THREE.MeshStandardMaterial &
+      THREE.MeshBasicMaterial;
+    glass.color.copy(UNLIT_GLASS_COLOR).lerp(LIT_GLASS_COLOR, clamped);
+    if (!this.touchSafe) glass.emissiveIntensity = clamped * 2.65;
+    // Warm pool disc: visible light pool on the ground at night,
+    // fully off by day so colours stay natural.
+    this.poolMat.opacity = clamped * 0.32;
+    for (const lamp of this.lamps) lamp.pool.visible = clamped > 0.01;
 
     this.applyLightIntensities(clamped);
   }
@@ -364,6 +401,8 @@ export class StreetLampsManager {
     this.plinthMat.dispose();
     this.poleMat.dispose();
     this.glassMat.dispose();
+    this.poolGeo.dispose();
+    this.poolMat.dispose();
     this.lamps = [];
     this.group.clear();
   }

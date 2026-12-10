@@ -9,7 +9,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 let checks = 0;
 const ok = (cond: boolean, msg: string) => { assert.ok(cond, msg); checks += 1; };
 
-ok(GAME_VERSION === 'V1.3', `plain version is V1.3 (got ${GAME_VERSION})`);
+ok(/^V1\.(?:[3-9]|\d{2,})$/.test(GAME_VERSION), `plain version at least V1.3 (got ${GAME_VERSION})`);
 const people = readFileSync('src/world3d/peopleAgents.ts', 'utf8');
 ok(/venueOccupancy/.test(people), 'destination choice reads live venue occupancy');
 ok(/sociabilityCrowdPenalty/.test(people) && /traits\.sociability/.test(people),
