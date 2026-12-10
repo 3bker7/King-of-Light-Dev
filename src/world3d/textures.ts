@@ -141,6 +141,53 @@ export function createSandTexture(maxAnisotropy: number): THREE.CanvasTexture {
   return tex;
 }
 
+// V3.5 (V3.4 live sim): kingdom floor read as light wooden
+// planks — the sand texture's long horizontal ripple lines are
+// plank seams. احمد: «المملكة مرسومة بالطوب سيبها». Owned ground
+// gets staggered brick paving: mortar joints both ways, vertical
+// joints offset half a brick every other row (what planks lack),
+// warm light faces so vertex tint multiplication stays calm and
+// never darkens the screen. Repeat 32 over 340u => ~10.6u tile,
+// bricks ~2.7x1.3u, readable at kingdom zoom.
+export function createBrickPavingTexture(maxAnisotropy: number): THREE.CanvasTexture {
+  const size = 512;
+  const [canvas, ctx] = createCanvas(size, size);
+  const rand = makeSeededRandom(3517);
+  const rows = 8;
+  const cols = 4;
+  const brickW = size / cols;
+  const brickH = size / rows;
+  const mortar = 5;
+  ctx.fillStyle = '#B49B78'; // mortar
+  ctx.fillRect(0, 0, size, size);
+  for (let row = 0; row < rows; row++) {
+    const offset = (row % 2) * (brickW / 2);
+    for (let col = -1; col <= cols; col++) {
+      const bx = col * brickW + offset;
+      const by = row * brickH;
+      const shade = Math.floor((rand() - 0.5) * 22);
+      ctx.fillStyle = `rgb(${238 + shade}, ${222 + shade}, ${196 + shade})`;
+      ctx.fillRect(bx + mortar / 2, by + mortar / 2, brickW - mortar, brickH - mortar);
+      ctx.fillStyle = 'rgba(255,250,238,0.20)';
+      ctx.fillRect(bx + mortar / 2, by + mortar / 2, brickW - mortar, 3);
+      ctx.fillStyle = 'rgba(120,92,64,0.18)';
+      ctx.fillRect(bx + mortar / 2, by + brickH - mortar / 2 - 3, brickW - mortar, 3);
+    }
+  }
+  for (let i = 0; i < 2600; i++) {
+    ctx.fillStyle = rand() > 0.5 ? 'rgba(255,250,238,0.13)' : 'rgba(130,102,72,0.13)';
+    ctx.fillRect(rand() * size, rand() * size, 2, 2);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(32, 32);
+  tex.anisotropy = Math.min(16, maxAnisotropy);
+  tex.needsUpdate = true;
+  return tex;
+}
+
 // V2.4 (owner 14:06-14:08: whole ground reads as filth): the sand
 // ripple/speckle map multiplied brown contour stripes over every
 // biome. Wilderness ground gets this near-neutral detail map

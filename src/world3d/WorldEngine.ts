@@ -83,7 +83,7 @@ import {
   createGeminiGroundAtlasTexture,
   createPriceTagTexture,
   createSandBumpTexture,
-  createSandTexture,
+  createBrickPavingTexture,
   createSkyTexture,
   createSoftCircleTexture,
   createUnstaffedBadgeTexture,
@@ -553,7 +553,7 @@ export class WorldEngine {
   private baseHemiIntensity = 1.05;
   private currentLampGlow = 0;
 
-  private readonly sandTexture: THREE.CanvasTexture;
+  private readonly brickTexture: THREE.CanvasTexture;
   private readonly naturalGroundTexture: THREE.Texture;
   private readonly sandBumpTexture: THREE.CanvasTexture;
   private readonly waterTexture: THREE.Texture;
@@ -909,7 +909,7 @@ export class WorldEngine {
 
     // Procedural Canvas Textures
     const maxAniso = this.renderer.capabilities.getMaxAnisotropy();
-    this.sandTexture = createSandTexture(maxAniso);
+    this.brickTexture = createBrickPavingTexture(maxAniso);
     this.naturalGroundTexture = createGeminiGroundAtlasTexture(maxAniso);
     this.sandBumpTexture = createSandBumpTexture(maxAniso);
     this.waterTexture = createWaterWaveTexture(maxAniso);
@@ -996,7 +996,7 @@ export class WorldEngine {
     };
     this.terrainMaterial.customProgramCacheKey = () => 'v26-gemini-atlas';
     this.ownedTerrainMaterial = new THREE.MeshBasicMaterial({
-      map: this.sandTexture,
+      map: this.brickTexture,
       vertexColors: true,
     });
     this.terrainMesh = new THREE.Mesh(
@@ -1595,7 +1595,15 @@ export class WorldEngine {
 
     if (seaChanged || ownedChanged || groundChanged) {
       this.seaCoords = seaCells.map((c) => cellToWorldCenter(c.row, c.col));
-      const ownedCoords = ownedCells.map((c) => cellToWorldCenter(c.row, c.col));
+      // V3.5 (احمد on V3.4 phone): buying the ready sea flipped
+      // it to land — the hard ownership gate flattened/tinted
+      // every owned cell as purchased land. Purchased sea stays
+      // sea for fishing (that is why it costs quarter price):
+      // only owned LAND feeds the flatten/tint/brick partition;
+      // the sea cell keeps basin height, sea colour and water.
+      const ownedCoords = ownedCells
+        .filter((c) => c.themeId !== 'sea' && c.naturalFeature !== 'sea')
+        .map((c) => cellToWorldCenter(c.row, c.col));
       setOwnedCoordsForTerrain(ownedCoords);
 
       this.rebuildTerrainVerticesAndColors(this.seaCoords, ownedCoords);
@@ -4555,7 +4563,7 @@ export class WorldEngine {
     this.moonTexture.dispose();
     this.moonSpriteMat.dispose();
 
-    this.sandTexture.dispose();
+    this.brickTexture.dispose();
     this.naturalGroundTexture.dispose();
     this.sandBumpTexture.dispose();
     this.waterTexture.dispose();

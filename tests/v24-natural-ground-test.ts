@@ -19,7 +19,7 @@ import {
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
 
-ok(GAME_VERSION === 'V3.4', `plain version is V3.4 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.5', `plain version is V3.5 (got ${GAME_VERSION})`);
 ok(TERRAIN_SEGMENTS <= 144, 'terrain mesh not heavier');
 
 // Smooth harmonious transitions: no hard dirt-patch borders and no
@@ -98,8 +98,8 @@ setOwnedCoordsForTerrain([]);
 const engine = readFileSync('src/world3d/WorldEngine.ts', 'utf8');
 const textures = readFileSync('src/world3d/textures.ts', 'utf8');
 ok(engine.includes('0xe2c491'), 'owned tint unchanged');
-ok(/ownedTerrainMaterial = new THREE\.MeshBasicMaterial\(\{\s*map: this\.sandTexture/.test(engine),
-  'kingdom ground keeps original sand texture/material');
+ok(/ownedTerrainMaterial = new THREE\.MeshBasicMaterial\(\{\s*map: this\.brickTexture/.test(engine),
+  'kingdom ground brick paving (V3.5 owner)');
 ok(/terrainMaterial = new THREE\.MeshBasicMaterial\(\{\s*map: this\.naturalGroundTexture/.test(engine),
   'wilderness ground uses soft natural texture');
 ok(engine.includes('addGroup'), 'terrain split owned/wilderness on same mesh');

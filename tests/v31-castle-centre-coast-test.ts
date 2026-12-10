@@ -25,7 +25,7 @@ import {
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
 
-ok(GAME_VERSION === 'V3.4', `plain version is V3.4 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.5', `plain version is V3.5 (got ${GAME_VERSION})`);
 
 // Castle centred: 100 front + 100 back, width 50.
 ok(KINGDOM_LENGTH_FRONT_PLOTS === 100, '100 plots in front of castle');

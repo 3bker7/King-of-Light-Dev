@@ -15,7 +15,7 @@ import {
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
 
-ok(GAME_VERSION === 'V3.4', `plain version is V3.4 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.5', `plain version is V3.5 (got ${GAME_VERSION})`);
 
 const engine = readFileSync('src/world3d/WorldEngine.ts', 'utf8');
 const textures = readFileSync('src/world3d/textures.ts', 'utf8');
@@ -34,8 +34,8 @@ ok(/onBeforeCompile/.test(engine), 'atlas quadrants blended in shader');
 
 // Kingdom untouched.
 ok(engine.includes('0xe2c491'), 'owned tint unchanged');
-ok(/ownedTerrainMaterial = new THREE\.MeshBasicMaterial\(\{\s*map: this\.sandTexture/.test(engine),
-  'kingdom ground keeps original sand texture/material');
+ok(/ownedTerrainMaterial = new THREE\.MeshBasicMaterial\(\{\s*map: this\.brickTexture/.test(engine),
+  'kingdom ground brick paving (V3.5 owner)');
 setOwnedCoordsForTerrain([{ x: 45, z: 45 }, { x: 55, z: 45 }]);
 for (const [x, z] of [[45, 45], [55, 45], [48, 42]] as const)
   ok(Math.abs(getTerrainHeightAt(x, z, [])) < 0.05, `purchased flat at ${x},${z}`);
