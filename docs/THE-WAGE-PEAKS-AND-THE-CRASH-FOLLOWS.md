@@ -21,6 +21,11 @@ the population in the crash years found in the note before this one. No file edi
 That is true in all fifteen crash years measured. The order is the same each time: hands are being paid
 more, the workshops that pay them are the ones that close, and the wage comes down.
 
+**Correction, same day.** The next note shows this paragraph was wrong: the rule is the same rule, and
+what differs is the number. A hand sells about 1.6 to 2.4 in the played world, not four and a half, so the
+wage crosses it at two and a half to three and a half. The paragraph is kept as written so the mistake
+stays visible.
+
 **The wage does not reach the level the older notes blamed.** In the dying-mode kingdom the crash came
 when the town wage passed what a hand earns, about four and a half. Here the wage peaks between 2.8 and
 3.7 and the crash happens anyway. So the rule "the boom ends when the wage passes the revenue per hand"
