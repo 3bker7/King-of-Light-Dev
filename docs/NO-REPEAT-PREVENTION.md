@@ -1001,3 +1001,17 @@ on plain weight only, capped, shadowless, off purchased ordinary
 land; the sea is one contiguous merged basic-material water body
 visible before purchase. Guard: tests/v22-forest-sea-test.ts.
 Dev only until owner-device proof.
+
+## V2.3 — plateau must never enter the sea (owner phone 2026-12-10 14:00)
+Cause: sea depression only subtracted up to 2.25 from the full
+landform height, so plateau terrain (~7 high, terracotta) stood
+inside/over the ready sea («هضاب مدغوشه داخله ع بحر»). Fix: the
+sea basin owns its ground — getSeaBasinBlendAt is 1 inside the sea
+and across the shore ring, fading only 8.5 units out; terrain
+height lerps to a low seabed/shore profile and ground colour lerps
+to calm shore sand/seabed, fully replacing plateau height AND
+colour in water/shore. Forest wood, sea fish, quarter price,
+purchased flat/normal and the three biomes unchanged. Guard:
+tests/v23-sea-basin-test.ts samples the real genesis sea grid:
+seabed below surface, shore low, effective plateau colour ~0,
+plateaus remain away from sea. Dev only until owner-device proof.

@@ -98,6 +98,7 @@ import {
   getLandformWeightsAt,
   getOwnedBlendAt,
   getOwnedTerritoryBounds,
+  getSeaBasinBlendAt,
   getSeaDepressionAt,
   getTerrainHeightAt,
   offsetPolygonLoop,
@@ -2597,10 +2598,12 @@ export class WorldEngine {
     const plateauTint = new THREE.Color(pharaonic ? 0xa9714f : 0xa9714f); // V2.1 calm muted-terracotta plateau
     const outerTint = new THREE.Color(pharaonic ? 0xa98552 : 0x8f6f42);
     const seaBedTint = new THREE.Color(0x6d9993);
+    const shoreSandTint = new THREE.Color(0xcbb27f); // V2.3 calm clean shore, no plateau terracotta
     const wetSandTint = new THREE.Color(0x8a6f47);
     const wornTint = new THREE.Color(pharaonic ? 0xa98f63 : 0xa8895c);
     const wornFactor = pharaonic ? 0.3 : 0.15;
     const c = new THREE.Color();
+    const basinTint = new THREE.Color();
 
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i);
@@ -2621,6 +2624,14 @@ export class WorldEngine {
         desertTint.b * lf.desert + plainTint.b * lf.plain + plateauTint.b * lf.plateau
       ).lerp(outerTint, outerFactor * 0.35);
       c.lerp(ownedTint, ownedBlend * 0.92);
+
+      // V2.3 (owner 14:00): sea basin/shore colour fully replaces
+      // landform colour — no plateau terracotta inside water/shore.
+      const basinBlend = getSeaBasinBlendAt(x, z, seaCoords);
+      if (basinBlend > 0) {
+        const depthT = THREE.MathUtils.clamp((WATER_SURFACE_Y - y) / 1.2, 0, 1);
+        c.lerp(basinTint.copy(shoreSandTint).lerp(seaBedTint, depthT), basinBlend);
+      }
 
       // Blend wet sandy-teal seabed inside carved sea depressions
       if (y < WATER_SURFACE_Y + 0.15) {

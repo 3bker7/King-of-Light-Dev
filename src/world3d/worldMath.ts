@@ -202,6 +202,58 @@ export function getBaseDesertHeight(x: number, z: number): number {
     nonPlain * (w.desert * desertH + w.plateau * plateauH + duneRidge * w.desert);
 }
 
+// Signed box distance to the nearest sea cell (negative inside).
+function getSeaBoxDistAt(
+  x: number,
+  z: number,
+  seaCoords: Array<{ x: number; z: number }>
+): number {
+  let minBoxDist = Infinity;
+  const half = CELL_SIZE * 0.5;
+  for (let i = 0; i < seaCoords.length; i++) {
+    const sc = seaCoords[i];
+    const dx = Math.max(Math.abs(x - sc.x) - half, 0);
+    const dz = Math.max(Math.abs(z - sc.z) - half, 0);
+    if (dx === 0 && dz === 0) {
+      const innerEdge = Math.min(half - Math.abs(x - sc.x), half - Math.abs(z - sc.z));
+      if (-innerEdge < minBoxDist) minBoxDist = -innerEdge;
+    } else {
+      const d = Math.hypot(dx, dz);
+      if (d < minBoxDist) minBoxDist = d;
+    }
+  }
+  return minBoxDist;
+}
+
+// V2.3 (owner phone 2026-12-10 14:00): «ازاي هضاب مدغوشه. داخله
+// ع بحر» — the old sea depression only subtracted up to 2.25 from
+// the full landform height, so a plateau (up to ~7 high, terracotta)
+// stood inside/over the water. The sea basin now OWNS its ground:
+// blend 1 inside the sea and across the shore ring, fading to 0
+// only 8 units out, so plateau height AND colour are fully
+// replaced by a low clean seabed/shore before water is reached.
+export function getSeaBasinBlendAt(
+  x: number,
+  z: number,
+  seaCoords: Array<{ x: number; z: number }>
+): number {
+  if (seaCoords.length === 0) return 0;
+  const d = getSeaBoxDistAt(x, z, seaCoords);
+  if (d <= 1.5) return 1;
+  if (d >= 8.5) return 0;
+  return 1 - THREE.MathUtils.smoothstep(d, 1.5, 8.5);
+}
+
+// Low basin profile: seabed well below the surface inside, gentle
+// wet-sand shore at the edge, rising only as the blend releases.
+function getSeaBasinHeightAt(dist: number): number {
+  if (dist <= 0) {
+    const deep = THREE.MathUtils.smoothstep(-dist, 0, 5);
+    return -0.85 + (SEA_DEPTH + 0.6) * deep; // -0.85 edge -> -2.5 centre
+  }
+  return -0.85 + THREE.MathUtils.smoothstep(dist, 0, 8) * 1.05;
+}
+
 // Smoothly depresses terrain inside sea cells with sloped natural shorelines.
 export function getSeaDepressionAt(
   x: number,
@@ -209,25 +261,7 @@ export function getSeaDepressionAt(
   seaCoords: Array<{ x: number; z: number }>
 ): number {
   if (seaCoords.length === 0) return 0;
-
-  let minBoxDist = Infinity;
-  const half = CELL_SIZE * 0.5;
-  for (let i = 0; i < seaCoords.length; i++) {
-    const sc = seaCoords[i];
-    const dx = Math.max(Math.abs(x - sc.x) - half, 0);
-    const dz = Math.max(Math.abs(z - sc.z) - half, 0);
-    // Negative distance inside cell box for deeper center
-    if (dx === 0 && dz === 0) {
-      const innerEdge = Math.min(half - Math.abs(x - sc.x), half - Math.abs(z - sc.z));
-      const d = -innerEdge;
-      if (d < minBoxDist) minBoxDist = d;
-    } else {
-      const d = Math.hypot(dx, dz);
-      if (d < minBoxDist) minBoxDist = d;
-    }
-  }
-
-  // Smooth bank slope from +2.6 units outside sea cells down to -1.8 units inside
+  const minBoxDist = getSeaBoxDistAt(x, z, seaCoords);
   if (minBoxDist > 2.8) return 0;
   const t = 1 - THREE.MathUtils.smoothstep(minBoxDist, -2.0, 2.8);
   return SEA_DEPTH * t;
@@ -239,11 +273,16 @@ export function getTerrainHeightAt(
   seaCoords: Array<{ x: number; z: number }>
 ): number {
   // Purchased land is flat and normal (owner 2026-12-10 12:13);
-  // desert/plains/plateaus shape only what surrounds it. Sea
-  // depression still applies after flattening.
+  // desert/plains/plateaus shape only what surrounds it.
   const ownedBlend = getPurchasedBlendAt(x, z);
   const base = getBaseDesertHeight(x, z) * (1 - ownedBlend);
-  return base + getSeaDepressionAt(x, z, seaCoords);
+  if (seaCoords.length === 0) return base;
+  // V2.3: basin replaces (never merely dents) landform height, so
+  // no plateau can stand in the water or on the shore.
+  const basin = getSeaBasinBlendAt(x, z, seaCoords);
+  if (basin === 0) return base;
+  const basinH = getSeaBasinHeightAt(getSeaBoxDistAt(x, z, seaCoords));
+  return base * (1 - basin) + basinH * basin;
 }
 
 // Smooth ownership blend factor (0 = neutral wilderness, 1 = owned territory)
