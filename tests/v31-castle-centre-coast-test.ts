@@ -25,7 +25,7 @@ import {
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
 
-ok(GAME_VERSION === 'V3.2', `plain version is V3.2 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.3', `plain version is V3.3 (got ${GAME_VERSION})`);
 
 // Castle centred: 100 front + 100 back, width 50.
 ok(KINGDOM_LENGTH_FRONT_PLOTS === 100, '100 plots in front of castle');
@@ -108,7 +108,7 @@ setOwnedCoordsForTerrain([]);
 const loneSea = [{ x: 0, z: 0 }];
 for (const [dx, dz, name] of [[0,-1,'north'],[0,1,'south'],[1,0,'east'],[-1,0,'west']] as const) {
   let dry = 0;
-  for (let t = 2; t < 14; t += 0.1) { // V3.2 rounded SDF shore
+  for (let t = 2; t < 14; t += 0.1) { // V3.3 rounded SDF shore
     const x = dx * t, z = dz * t;
     const d = getSeaShoreDistAt(x, z, loneSea);
     if (d >= 0.3 && d <= 4.2 &&

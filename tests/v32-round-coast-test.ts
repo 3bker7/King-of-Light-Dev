@@ -1,4 +1,4 @@
-// V3.2 dev-only: V3.1 live stop NE of shop/tower beside
+// V3.3 dev-only: V3.1 live stop NE of shop/tower beside
 // «أرض 50»/«أرض 40» — sandy tongue protruding east with sharp
 // tip, long straight diagonal edges above/below, angular bay.
 // Cause: corner arc sign inverted (max with 6-dist) grew a land
@@ -19,7 +19,7 @@ import {
 
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
-ok(GAME_VERSION === 'V3.2', `plain version is V3.2 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.3', `plain version is V3.3 (got ${GAME_VERSION})`);
 ok(KINGDOM_MAX_WIDTH_PLOTS === 50, 'width 50');
 ok(isWithinKingdomStrip(0, -100) && isWithinKingdomStrip(0, 99) &&
    !isWithinKingdomStrip(0, -101) && !isWithinKingdomStrip(0, 100),

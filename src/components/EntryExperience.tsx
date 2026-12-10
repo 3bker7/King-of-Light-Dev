@@ -9,7 +9,14 @@ import {
   Users,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { awaitMilestone } from './bootMilestone';
+import {
+  BOOT_STEP_CAPS_MS,
+  ESSENTIAL_BOOT_STEPS,
+  awaitMilestone,
+  entryProgressPercent,
+  isEntryReady,
+  type BootStepId,
+} from './bootMilestone';
 import { GAME_VERSION } from '../game/updateGuard';
 import { installFirstTapFullscreen } from './fullscreen';
 import { getFirebaseServices, isOnlineWorldEnabled } from '../net/firebase';
@@ -56,7 +63,11 @@ import {
  * sign-in bootstrap.
  *
  * REAL PROGRESS ONLY (golden rule: every shown number has real logic):
- * the loading bar counts five boot milestones that are genuinely awaited —
+ * V3.3 (owner: «الصفحه الخضراء مطولة جامد»): the loading bar counts
+ * only the two milestones that genuinely gate the door — save + world.
+ * Fonts, auth restore and window load settle in the background and
+ * update the panel live; awaiting all five held the green page up to
+ * the old 7s cap. The five real milestones are —
  *   1. fonts — the Cairo webfont finished loading (document.fonts.ready)
  *   2. save  — App computed its initial state: the local save was read,
  *              integrity-checked, hydrated and offline progress simulated
@@ -70,20 +81,19 @@ import {
  *              returns through this step). With no config this step is
  *              complete by construction: no session exists to restore.
  *   5. page  — the document finished loading (window 'load').
- * There is no timer-driven progress anywhere: the only clocks in this file
- * are a 7s CAP on EVERY awaited milestone (auth restore included — a
- * stalled network or a ready event that never fires must not bar the
- * gate; on timeout the step completes with its local fallback and the
- * step list shows the player an honest note), a matching cap on the
- * account classification after sign-in, and the 0.5s fade-out after the
- * player chooses to enter.
+ * There is no timer-driven progress anywhere: the only clocks in this
+ * file are per-step CAPS (<=2.5s — a stalled network or a ready event
+ * that never fires must not bar the gate; on timeout the step completes
+ * with its local fallback and an honest note), a matching cap on the
+ * account classification after sign-in, and the short fade-out after
+ * the player chooses to enter. Guest entry never waits for auth.
  *
  * GUEST MODE IS SACRED: this overlay never touches GameState, the reducer,
  * or any save. A guest who taps "اللعب كضيف" plays exactly the game that
  * existed before this component — saves byte-identical.
  */
 
-type StepId = 'fonts' | 'save' | 'world' | 'auth' | 'page';
+type StepId = BootStepId;
 
 const STEP_LABELS: Record<StepId, string> = {
   fonts: 'تحميل خطوط اللعبة',
@@ -93,8 +103,7 @@ const STEP_LABELS: Record<StepId, string> = {
   page: 'اكتمال تحميل الصفحة',
 };
 
-const STEP_ORDER: StepId[] = ['fonts', 'save', 'world', 'auth', 'page'];
-const STEP_WAIT_CAP_MS = 7000;
+const STEP_ORDER: StepId[] = ESSENTIAL_BOOT_STEPS;
 const PENDING_IDENTITY_KEY = 'noor:pending-identity';
 
 /** Player-visible note shown next to a step that completed by cap instead
@@ -183,7 +192,7 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
   useEffect(() => {
     let cancelled = false;
     const settle = (id: StepId, ready: Promise<unknown>) => {
-      void awaitMilestone(ready, STEP_WAIT_CAP_MS).then((result) => {
+      void awaitMilestone(ready, BOOT_STEP_CAPS_MS[id]).then((result) => {
         if (cancelled) return;
         if (result === 'timeout') {
           setTimedOutSteps((prev) => ({ ...prev, [id]: true }));
@@ -275,7 +284,7 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
         setAuthTimedOut(true);
         markDone('auth');
       }
-    }, STEP_WAIT_CAP_MS);
+    }, BOOT_STEP_CAPS_MS.auth);
     return () => {
       cancelled = true;
       window.clearTimeout(capTimer);
@@ -308,7 +317,7 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
       const services = await Promise.race([
         getFirebaseServices(),
         new Promise<null>((resolve) => {
-          window.setTimeout(() => resolve(null), STEP_WAIT_CAP_MS);
+          window.setTimeout(() => resolve(null), BOOT_STEP_CAPS_MS.auth);
         }),
       ]);
       const meta = services?.auth.currentUser?.metadata;
@@ -335,7 +344,7 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
     }
     const t = window.setTimeout(
       () => setClassifyStuck(true),
-      STEP_WAIT_CAP_MS,
+      BOOT_STEP_CAPS_MS.auth,
     );
     return () => window.clearTimeout(t);
   }, [user, accountKind]);
@@ -349,9 +358,9 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
     setRulerName(user.displayName ?? DEFAULT_RULER_NAME_AR);
   }, [accountKind, user]);
 
-  const doneCount = STEP_ORDER.filter((id) => done[id]).length;
-  const progress = Math.round((doneCount / STEP_ORDER.length) * 100);
-  const loaded = doneCount === STEP_ORDER.length;
+  const progress = entryProgressPercent(done);
+  const loaded = isEntryReady(done);
+  const authPending = onlineEnabled && !done.auth && !user;
 
   // Lost-redirect detection (2026-12-05): once boot has fully settled
   // (the auth step included) and there is STILL no user, consume the
@@ -363,12 +372,12 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
   // sign-in panel as if nothing happened (the reported infinite loop).
   const redirectCheckedRef = useRef(false);
   useEffect(() => {
-    if (!loaded || user || redirectCheckedRef.current) return;
+    if (!loaded || !done.auth || user || redirectCheckedRef.current) return;
     redirectCheckedRef.current = true;
     if (consumeRedirectSignInPending(10 * 60 * 1000)) {
       setRedirectLost(true);
     }
-  }, [loaded, user]);
+  }, [loaded, done.auth, user]);
 
   // A user arriving by any path retires the notice.
   useEffect(() => {
@@ -382,7 +391,7 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
     // heartbeat forever (owner FPS/heaviness defect 2026-12-10).
     onEntered?.();
     setLeaving(true);
-    window.setTimeout(() => setGone(true), 520);
+    window.setTimeout(() => setGone(true), 180);
   };
 
   const handleGoogle = async () => {
@@ -446,7 +455,7 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
 
   return (
     <div
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden transition-opacity duration-500 ${
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden transition-opacity duration-200 ${
         leaving ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
       style={{
@@ -758,12 +767,17 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
                       يسيب الصفحة.
                     </div>
                   )}
+                  {authPending && (
+                    <div className="mt-4 text-center text-sm font-bold text-[#F5C04E]">
+                      جارٍ استعادة جلستك في الخلفية — تقدر تدخل كضيف دلوقتي.
+                    </div>
+                  )}
                   <div className="entry-welcome-actions">
                   <button
                     type="button"
                     data-no-fullscreen="true"
                     onClick={handleGoogle}
-                    disabled={authBusy}
+                    disabled={authBusy || authPending}
                     className="mt-5 flex w-full items-center justify-center gap-3 rounded-xl bg-white px-4 py-3 text-base font-extrabold text-[#2B2118] shadow-lg transition hover:bg-[#FBF3DF] disabled:opacity-60"
                   >
                     <GoogleMark />
@@ -773,7 +787,7 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
                     type="button"
                     data-no-fullscreen="true"
                     onClick={handleGoogle}
-                    disabled={authBusy}
+                    disabled={authBusy || authPending}
                     className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-[#C9962E]/60 px-4 py-3 text-base font-extrabold text-[#F5C04E] transition hover:bg-[#C9962E]/10 disabled:opacity-60"
                   >
                     <LogIn className="h-5 w-5" />

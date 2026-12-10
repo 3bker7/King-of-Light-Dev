@@ -29,7 +29,7 @@ import {
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
 
-ok(GAME_VERSION === 'V3.2', `plain version is V3.2 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.3', `plain version is V3.3 (got ${GAME_VERSION})`);
 const engine = readFileSync('src/world3d/WorldEngine.ts', 'utf8');
 ok(engine.includes('0xe2c491'), 'owned tint unchanged');
 ok(!engine.includes('foamShape'), 'no foam halo shape');
@@ -107,7 +107,7 @@ const shapePts = buildOrganicLoopShape(shore).getSpacedPoints(600);
 let frontageShapePts = 0;
 for (const p of shapePts) {
   const z = -p.y;
-  if (p.x < 44 || p.x > 60 || z < 0) continue; // V3.2 round corner west of frontage
+  if (p.x < 44 || p.x > 60 || z < 0) continue; // V3.3 round corner west of frontage
   frontageShapePts += 1;
   ok(z <= 25, `water shape off beach frontage at ${p.x.toFixed(1)},${z.toFixed(1)}`);
 }

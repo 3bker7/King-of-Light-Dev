@@ -17,7 +17,7 @@ import {
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
 
-ok(GAME_VERSION === 'V3.2', `plain version is V3.2 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.3', `plain version is V3.3 (got ${GAME_VERSION})`);
 
 const engine = readFileSync('src/world3d/WorldEngine.ts', 'utf8');
 const textures = readFileSync('src/world3d/textures.ts', 'utf8');
@@ -98,7 +98,7 @@ for (let i = 0; i < shore.length; i++) {
   else { run = Math.hypot(b.x - a.x, b.z - a.z); startAng = ang; }
   maxStraight = Math.max(maxStraight, run);
 }
-ok(maxStraight < 50, // V3.2 gentle curve; V3.0 constant-width beach frontage is gently straight by design
+ok(maxStraight < 50, // V3.3 gentle curve; V3.0 constant-width beach frontage is gently straight by design
    `no long straight shore run (max ${maxStraight.toFixed(1)}u)`);
 const xs = shore.map((p) => p.x);
 const zs = shore.map((p) => p.z);

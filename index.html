@@ -22,10 +22,20 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- V3.3: Cairo loads without blocking first paint (the green page
+         waited on this stylesheet); system font shows until it swaps in. -->
     <link
       href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      as="style"
+      onload="this.onload=null;this.rel='stylesheet'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
   </head>
   <body class="bg-[#0E3A34] text-[#2B2118] antialiased selection:bg-[#C9962E]/30">
     <!-- Boot fallback (owner blank-green-screen defect 2026-12-10):

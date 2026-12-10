@@ -1181,3 +1181,16 @@ tests/v32-round-coast-test.ts (max 4u-chord turn <49deg — was
 79.8deg failing-first, cumulative straight-run, beach width,
 ownership gate, castle 100/100, width 50, 20 patterns).
 Dev only until live simulation + owner proof.
+
+## V3.3 — green loading page shortened (owner live defect)
+Cause: entry waited for ALL five boot milestones (fonts, save, world,
+auth restore, window load) under one 7s cap, and the Cairo stylesheet
+blocked first paint — any slow font/auth/page-load held the green page
+even though the kingdom and first frame were ready. Fix: only save +
+world gate entry (real progress 0/50/100, caps <=2.5s); fonts/auth/
+page settle in the background and update the panel live, guest entry
+never waits for auth, Google buttons pause only while a session is
+restoring, font CSS preloads async, exit fade 520->180ms. Guard:
+tests/v33-green-loading-test.ts (essential-only gate, caps, guest not
+blocked, non-blocking font). Dev only until live simulation passes
+and owner-device proof; V3.2 coast/brick kingdom untouched.
