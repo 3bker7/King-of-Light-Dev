@@ -1,0 +1,127 @@
+// V3.7 open world (owner 2026-12-10): infinite map, kingdoms beside
+// each other visible on the ground and the map, ~50 plots of border,
+// brother adjacent without search, visit a kingdom, search a king by
+// kingdom name or ID, own ID atop the map (copy) and in settings.
+// Each kingdom: at most 50 plots wide, 200 long, castle centred
+// 100 front / 100 behind. Terrain patterns: 20 distinct neighbouring
+// identities repeating every 20 (21 takes 1, 37 takes 17). Pure logic
+// only — rendering/UI consume this, so expansion is deterministic and
+// old kingdoms never move when new players arrive.
+import type { WorldKingdom, WorldPos } from '../net/worldTypes';
+
+export const OPEN_WORLD_WIDTH_PLOTS = 50;
+export const OPEN_WORLD_FRONT_PLOTS = 100;
+export const OPEN_WORLD_BACK_PLOTS = 100;
+export const OPEN_WORLD_LENGTH_PLOTS =
+  OPEN_WORLD_FRONT_PLOTS + OPEN_WORLD_BACK_PLOTS;
+export const OPEN_WORLD_BORDER_PLOTS = 50;
+export const OPEN_WORLD_PATTERN_COUNT = 20;
+
+/** Stable terrain seed bound to the player's identity (uid or guest ID). */
+export function terrainSeedForIdentity(identity: string): number {
+  const id = identity && identity.trim() ? identity.trim() : 'guest';
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < id.length; i++) {
+    h ^= id.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h === 0 ? 1 : h;
+}
+
+/** 1-based kingdom order in BFS/spiral expansion from the origin. */
+export function kingdomIndexForPos(pos: WorldPos): number {
+  const wx = Math.trunc(pos.wx), wy = Math.trunc(pos.wy);
+  const ring = Math.max(Math.abs(wx), Math.abs(wy));
+  if (ring === 0) return 1;
+  const inner = (2 * ring - 1) * (2 * ring - 1);
+  const ringCells: WorldPos[] = [];
+  for (let y = -ring; y <= ring; y++)
+    for (let x = -ring; x <= ring; x++)
+      if (Math.max(Math.abs(x), Math.abs(y)) === ring) ringCells.push({ wx: x, wy: y });
+  const offset = ringCells.findIndex((c) => c.wx === wx && c.wy === wy);
+  return inner + offset + 1;
+}
+
+/** 0-based pattern; repeats every 20 kingdoms (21->1st, 37->17th). */
+export function terrainPatternForKingdomIndex(index1Based: number): number {
+  const i = Math.max(1, Math.trunc(index1Based));
+  return (i - 1) % OPEN_WORLD_PATTERN_COUNT;
+}
+
+/** First n world slots in expansion order; prefix-stable as n grows. */
+export function expandWorldSlots(count: number): WorldPos[] {
+  const n = Math.max(0, Math.trunc(count));
+  const slots: WorldPos[] = [];
+  for (let ring = 0; slots.length < n; ring++) {
+    for (let wy = -ring; wy <= ring && slots.length < n; wy++)
+      for (let wx = -ring; wx <= ring && slots.length < n; wx++)
+        if (Math.max(Math.abs(wx), Math.abs(wy)) === ring) slots.push({ wx, wy });
+  }
+  return slots;
+}
+
+export interface NeighbourPlacement {
+  uid: string;
+  nameAr: string;
+  dx: number;
+  dy: number;
+  borderPlots: number;
+  patternIndex: number;
+  seed: number;
+}
+
+/** Adjacent kingdoms (Chebyshev 1) placed on the ground around me. */
+export function neighbourPlacements(
+  me: WorldPos & { uid?: string | null },
+  kingdoms: readonly WorldKingdom[]
+): NeighbourPlacement[] {
+  const out: NeighbourPlacement[] = [];
+  for (const k of kingdoms) {
+    if (!k || (me.uid && k.uid === me.uid)) continue;
+    const dx = Math.trunc(k.wx) - Math.trunc(me.wx);
+    const dy = Math.trunc(k.wy) - Math.trunc(me.wy);
+    if (dx === 0 && dy === 0) continue;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) !== 1) continue;
+    out.push({
+      uid: k.uid, nameAr: k.nameAr, dx, dy,
+      borderPlots: OPEN_WORLD_BORDER_PLOTS,
+      patternIndex: terrainPatternForKingdomIndex(kingdomIndexForPos(k)),
+      seed: terrainSeedForIdentity(k.uid),
+    });
+  }
+  return out.sort((a, b) => a.dy - b.dy || a.dx - b.dx || a.uid.localeCompare(b.uid));
+}
+
+/** Search a king by kingdom name, ruler name, or ID. */
+export function searchKingdoms(
+  kingdoms: readonly WorldKingdom[],
+  query: string,
+  excludeUid?: string | null
+): WorldKingdom[] {
+  const q = query.trim().toLowerCase();
+  const pool = kingdoms.filter((k) => k && k.uid !== excludeUid);
+  if (!q) return pool;
+  return pool.filter((k) =>
+    k.nameAr.toLowerCase().includes(q) ||
+    k.rulerName.toLowerCase().includes(q) ||
+    k.uid.toLowerCase().includes(q));
+}
+
+const GUEST_ID_KEY = 'noor:player-id';
+interface IdStorage { getItem(k: string): string | null; setItem(k: string, v: string): void }
+
+/** Persistent local player ID for guests (signed-in players use uid). */
+export function localPlayerId(storage?: IdStorage | null): string {
+  const store: IdStorage | null = storage ??
+    (typeof localStorage !== 'undefined' ? localStorage : null);
+  try {
+    const existing = store?.getItem(GUEST_ID_KEY);
+    if (existing && existing.trim().length >= 8) return existing.trim();
+  } catch { /* storage unavailable: fall through */ }
+  const rand = typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID().replace(/-/g, '').slice(0, 16)
+    : Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  const id = `guest-${rand}`;
+  try { store?.setItem(GUEST_ID_KEY, id); } catch { /* keep in-memory id */ }
+  return id;
+}

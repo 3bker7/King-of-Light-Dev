@@ -18,6 +18,7 @@ import {
   type WheelEvent as ReactWheelEvent,
 } from 'react';
 import { GOLD_BAND_LABELS_AR, selectNearestKingdoms } from '../net/worldMap';
+import { searchKingdoms } from '../game/openWorld';
 import { chebyshevWorldDistance } from '../net/worldSpawn';
 import type {
   EmbassyAgreement,
@@ -34,6 +35,8 @@ interface WorldMapOverlayProps {
   onRefresh: () => void;
   onProposeEmbassy: (hostUid: string) => void;
   onOpenSellerMarket: (sellerUid: string) => void;
+  myPlayerId?: string;
+  onVisitKingdom?: (kingdom: WorldKingdom) => void;
   onClose: () => void;
 }
 
@@ -77,6 +80,8 @@ export function WorldMapOverlay({
   onRefresh,
   onProposeEmbassy,
   onOpenSellerMarket,
+  myPlayerId,
+  onVisitKingdom,
   onClose,
 }: WorldMapOverlayProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -85,6 +90,10 @@ export function WorldMapOverlay({
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [zoom, setZoom] = useState<number>(1);
   const [selectedUid, setSelectedUid] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [idCopied, setIdCopied] = useState(false);
+  const searchResults = useMemo(() => searchQuery.trim() ? searchKingdoms(kingdoms, searchQuery, myUid).slice(0, 8) : [], [kingdoms, searchQuery, myUid]);
+  const copyMyId = async () => { if (!myPlayerId) return; try { await navigator.clipboard.writeText(myPlayerId); setIdCopied(true); window.setTimeout(() => setIdCopied(false), 1600); } catch { /* clipboard unavailable */ } };
   const [canvasSize, setCanvasSize] = useState<{ w: number; h: number }>({
     w: 560,
     h: 360,
@@ -119,9 +128,9 @@ export function WorldMapOverlay({
 
   const kingdomByUid = useMemo(() => {
     const map = new Map<string, WorldKingdom>();
-    for (const k of visibleKingdoms) map.set(k.uid, k);
+    for (const k of kingdoms) map.set(k.uid, k);
     return map;
-  }, [visibleKingdoms]);
+  }, [kingdoms]);
 
   // Only agreements involving myUid render roads (active = solid black, suspended = dark gray dashed)
   const myRoadAgreements = useMemo(() => {
@@ -433,6 +442,30 @@ export function WorldMapOverlay({
           </div>
         </div>
 
+        {myPlayerId && (
+          <div className="flex items-center gap-2 px-4 py-2 bg-[#14524A] text-white text-[11px] font-extrabold shrink-0">
+            <span className="shrink-0">ID اللاعب:</span>
+            <span className="truncate tabular-nums-latin" dir="ltr">{myPlayerId}</span>
+            <button type="button" onClick={() => void copyMyId()} className="ms-auto shrink-0 px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25">{idCopied ? 'تم النسخ' : 'نسخ'}</button>
+          </div>
+        )}
+        <div className="px-4 py-2 bg-[#FDF8EC] border-b border-[#E3D3AC] shrink-0">
+          <input type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="ابحث باسم المملكة أو ID" aria-label="ابحث باسم المملكة أو ID"
+            className="w-full px-3 py-2 rounded-lg bg-white border border-[#D8C59B] text-xs font-bold text-[#2B2118] focus:outline-none focus:border-[#14524A]" />
+          {searchQuery.trim() && (
+            <div className="mt-1.5 flex flex-col gap-1 max-h-32 overflow-y-auto">
+              {searchResults.length === 0 && <p className="text-[11px] font-bold text-[#6F5C43]">لا توجد مملكة بهذا الاسم أو ID.</p>}
+              {searchResults.map((k) => (
+                <button key={k.uid} type="button" className="text-right px-2.5 py-1.5 rounded-lg bg-[#F7EED8] hover:bg-[#EFE2C2] text-[11px] font-extrabold text-[#2B2118]"
+                  onClick={() => { setSelectedUid(k.uid); setPan({ x: -(k.wx - myPos.wx) * CELL_SPACING * zoom, y: -(k.wy - myPos.wy) * CELL_SPACING * zoom }); }}>
+                  {k.nameAr} · {k.rulerName} · <span dir="ltr" className="tabular-nums-latin text-[#6F5C43]">{k.uid}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
         {/* Canvas Viewport */}
         <div
           ref={containerRef}
@@ -567,6 +600,16 @@ export function WorldMapOverlay({
 
               {selectedKingdom.uid !== myUid && (
                 <div className="flex items-center gap-2 pt-0.5">
+                  <button
+                    type="button"
+                    disabled={!onVisitKingdom || chebyshevWorldDistance(selectedKingdom, myPos) > 1}
+                    title={chebyshevWorldDistance(selectedKingdom, myPos) > 1 ? 'الزيارة للممالك المجاورة على الأرض' : 'زيارة المملكة'}
+                    onClick={() => onVisitKingdom?.(selectedKingdom)}
+                    className="flex-1 py-2 px-3 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-45 text-white font-extrabold flex items-center justify-center gap-1.5 transition-colors"
+                  >
+                    <MapPin className="w-3.5 h-3.5 text-[#F2CA6B]" />
+                    <span>زيارة المملكة</span>
+                  </button>
                   <button
                     type="button"
                     onClick={() => onProposeEmbassy(selectedKingdom.uid)}

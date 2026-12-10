@@ -1221,3 +1221,21 @@ untouched. Similarity measured all 190 pairs: mean 11.0%,
 max pair 36.8% (above owner ~20% for that pair, honest).
 Guard: tests/v36-flow-patterns-test.ts. Dev only until live
 simulation + owner proof.
+
+## V3.7 — open world, identity-bound terrain seed
+Gap: terrain seed interface existed (V3.0/V3.6) but was never bound
+to the new player's identity, and neighbouring kingdoms were map
+dots only — not visible on the ground, no visit, no search by
+kingdom name/ID, own ID nowhere. Fix: pure src/game/openWorld.ts
+(50 width, 200 length, castle 100/100, ~50-plot border, 20 patterns
+repeating every 20 with 21=1 and 37=17, prefix-stable dynamic
+expansion, BFS-adjacent spawn so brother sits beside without
+search); seed = FNV(identity) applied before engine construction
+and re-applied on identity change with terrain rebuild; adjacent
+kingdoms render as lightweight capital silhouettes in their pattern
+colours on the ground; map gains own ID on top with copy, search by
+name/ruler/ID with centring, and «زيارة المملكة» camera visit with
+return banner; settings shows player ID with copy. Guest ID is a
+persistent local ID. Guard: tests/v37-open-world-test.ts (fail-first
+confirmed). Dev only until live simulation + owner proof; coast,
+beach, brick kingdom, purchased-sea rules untouched.

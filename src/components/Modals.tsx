@@ -392,6 +392,7 @@ interface SettingsModalProps {
   onQualityModeChange?: (mode: QualityMode) => void;
   qualityTier?: QualityTier;
   qualityFps?: FpsDisplay;
+  playerId?: string;
 }
 
 export function SettingsModal({
@@ -415,6 +416,7 @@ export function SettingsModal({
   onQualityModeChange,
   qualityTier,
   qualityFps,
+  playerId,
 }: SettingsModalProps) {
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [confirmingGoldenRestore, setConfirmingGoldenRestore] =
@@ -429,6 +431,8 @@ export function SettingsModal({
     currentRulerName ?? DEFAULT_RULER_NAME_AR
   );
   const [profileSaved, setProfileSaved] = useState(false);
+  const [idCopied, setIdCopied] = useState(false);
+  const copyPlayerId = async () => { if (!playerId) return; try { await navigator.clipboard.writeText(playerId); setIdCopied(true); window.setTimeout(() => setIdCopied(false), 1600); } catch { /* clipboard unavailable */ } };
 
   // تغيير البيانات: the same sanitize + save path as the entry naming
   // step and the Shared World identity editor (sanitizeDisplayText with
@@ -498,6 +502,13 @@ export function SettingsModal({
         </div>
 
         <div className="flex-1 overflow-y-auto parchment-scroll px-5 py-4 space-y-4">
+        {playerId && (
+          <div className="flex items-center gap-2 p-3 rounded-xl bg-[#14524A] text-white text-xs font-extrabold">
+            <span className="shrink-0">ID اللاعب:</span>
+            <span className="truncate tabular-nums-latin" dir="ltr">{playerId}</span>
+            <button type="button" onClick={() => void copyPlayerId()} className="ms-auto shrink-0 px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25">{idCopied ? 'تم النسخ' : 'نسخ'}</button>
+          </div>
+        )}
         {/* Fullscreen: true state + deliberate re-entry (defect 4) */}
         <FullscreenSettingsRow />
 

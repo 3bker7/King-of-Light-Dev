@@ -56,6 +56,7 @@ const WorldCanvas = lazy(() =>
   import('./components/WorldCanvas').then((m) => ({ default: m.WorldCanvas }))
 );
 import { WorldMapOverlay } from './components/WorldMapOverlay';
+import { localPlayerId, neighbourPlacements } from './game/openWorld';
 import { playAudioCue } from './game/audio';
 import { isDeveloperAccount } from './game/developer';
 import {
@@ -711,6 +712,11 @@ export default function App() {
     Partial<Record<TradedResourceKey, number>>
   >({});
   const [worldKingdoms, setWorldKingdoms] = useState<WorldKingdom[]>([]);
+  const [visitingKingdom, setVisitingKingdom] = useState<{ uid: string; nameAr: string } | null>(null);
+  const myPlayerId = worldUser?.uid ?? localPlayerId();
+  const neighbourKingdoms = useMemo(() => neighbourPlacements(
+    { ...(myWorldKingdom ? { wx: myWorldKingdom.wx, wy: myWorldKingdom.wy } : state.myWorldPos ?? { wx: 0, wy: 0 }), uid: worldUser?.uid ?? null },
+    worldKingdoms), [myWorldKingdom, state.myWorldPos, worldKingdoms, worldUser?.uid]);
   const [marketListings, setMarketListings] = useState<MarketListing[]>([]);
   const [myMarketListings, setMyMarketListings] = useState<MarketListing[]>([]);
   const [pendingMarketClaimSilver, setPendingMarketClaimSilver] = useState(0);
@@ -3432,6 +3438,8 @@ export default function App() {
             lastDefectedCubeId={state.lastDefectedCubeId}
             lastDefectedSeq={state.lastDefectedSeq}
             resetSignal={resetSignal}
+            playerIdentity={myPlayerId}
+            neighbourKingdoms={neighbourKingdoms}
             qualityTier={qualityTier}
             renderSuspended={heavyOverlayOpen}
             onCubeClick={handleCubeClick}
@@ -3592,6 +3600,17 @@ export default function App() {
                 >
                   إلغاء
                 </button>
+              </div>
+            )}
+            {visitingKingdom && (
+              <div className="absolute top-3 inset-x-0 z-30 flex justify-center pointer-events-none px-3">
+                <div className="pointer-events-auto flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[#14524A]/95 border border-[#C9962E] shadow-xl text-white text-xs font-extrabold">
+                  <span>زيارة: {visitingKingdom.nameAr}</span>
+                  <button type="button" className="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25"
+                    onClick={() => { setVisitingKingdom(null); worldRef.current?.focusHomeKingdom(); }}>
+                    عودة لمملكتي
+                  </button>
+                </div>
               </div>
             )}
           </WorldCanvas>
@@ -3869,6 +3888,8 @@ export default function App() {
               : state.myWorldPos ?? { wx: 0, wy: 0 }
           }
           kingdoms={worldKingdoms}
+          myPlayerId={myPlayerId}
+          onVisitKingdom={(kingdom) => { setWorldMapOpen(false); setVisitingKingdom({ uid: kingdom.uid, nameAr: kingdom.nameAr }); worldRef.current?.focusNeighbourKingdom(kingdom.uid); }}
           agreements={embassyAgreements}
           loading={worldPanelBusy}
           onRefresh={() => void refreshEmbassyAndMapState()}
@@ -3938,6 +3959,7 @@ export default function App() {
           onPinGolden={handlePinGolden}
           onRestoreGolden={handleRestoreGolden}
           accountUser={worldUser}
+          playerId={myPlayerId}
           accountBusy={authBusy}
           onSignOut={handleSignOutWorld}
           currentKingdomName={state.kingdomNameAr ?? DEFAULT_KINGDOM_NAME_AR}

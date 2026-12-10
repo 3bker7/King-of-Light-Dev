@@ -107,6 +107,7 @@ import {
   getSeaShoreDistAt,
   getTerrainHeightAt,
   getKingdomTerrainPatternIndex,
+  setKingdomTerrainSeed,
   KINGDOM_TERRAIN_PATTERNS,
   setOwnedCoordsForTerrain,
   PLAYABLE_HALF,
@@ -120,6 +121,7 @@ import {
 // drag / edge-pan / inertia decision math lives in this pure module so
 // the headless test measures the shipped numbers; the engine below
 // applies them to its damped camera target.
+import { terrainSeedForIdentity, type NeighbourPlacement } from '../game/openWorld';
 import {
   decayPanVelocity,
   dragPans,
@@ -190,6 +192,7 @@ export interface WorldSyncPayload {
   warehouse?: Warehouse;
   eternalRecord?: DeceasedRecord[];
   estates?: EstateRecord[];
+  neighbourKingdoms?: NeighbourPlacement[];
 }
 
 /** Mega-audit Tier 1 (V7): decree pennant colours — the banner over
@@ -282,7 +285,7 @@ const CAM_FORWARD = new THREE.Vector3(-1, 0, -1).normalize();
 
 const MIN_FRUSTUM_HEIGHT = 40; // ~5 cells across (Round-1 graphics: closer default) — the TALL-viewport zoom floor; the wide-viewport floor (26) and both framing rules live in framingCamera.ts (FRAMING_MIN_TALL mirrors this value).
 const MAX_FRUSTUM_HEIGHT = 136; // full island view
-const PAN_LIMIT = PLAYABLE_HALF + 8;
+const PAN_LIMIT = 155; // V3.7 open world: visit adjacent kingdoms
 
 function detectSoftwareWebGL(): boolean {
   try {
@@ -594,6 +597,9 @@ export class WorldEngine {
   private readonly privatePennantGroup = new THREE.Group();
   private readonly bankPennantGroup = new THREE.Group();
   private readonly embassyGroup = new THREE.Group();
+  private readonly neighbourGroup = new THREE.Group();
+  private neighbourSignature = '';
+  private neighbourPositions = new Map<string,{x:number;z:number}>();
   private readonly embassyBuildingHandles: BuildingVisualHandle[] = [];
   private readonly embassyFlagDisposables: Array<{
     geo: THREE.BufferGeometry;
@@ -1148,6 +1154,7 @@ export class WorldEngine {
       this.privatePennantGroup,
       this.bankPennantGroup,
       this.embassyGroup,
+      this.neighbourGroup,
       this.streetLamps.group,
       this.peopleAgents.group,
       this.transportVisuals.group,
@@ -1486,6 +1493,77 @@ export class WorldEngine {
     for (const sp of this.seaSparkles) sp.sprite.visible = false;
   }
 
+  // V3.7: adjacent kingdoms visible on the ground (lightweight
+  // capital silhouettes in their own terrain-pattern colours, ~50
+  // plots of border in world logic; compressed here to the terrain
+  // edge so neighbours read at a glance without heavy geometry).
+  private syncNeighbourKingdoms(list: NeighbourPlacement[]): void {
+    const sig = list.map((n) => `${n.uid}:${n.dx},${n.dy}:${n.patternIndex}`).join('|');
+    if (sig === this.neighbourSignature) return;
+    this.neighbourSignature = sig;
+    this.neighbourPositions.clear();
+    for (const child of [...this.neighbourGroup.children]) {
+      this.neighbourGroup.remove(child);
+      child.traverse((o) => {
+        const m = o as THREE.Mesh;
+        m.geometry?.dispose?.();
+        const mat = m.material as THREE.Material | undefined;
+        mat?.dispose?.();
+      });
+    }
+    for (const n of list) {
+      const pat = KINGDOM_TERRAIN_PATTERNS[n.patternIndex % KINGDOM_TERRAIN_PATTERNS.length];
+      const x = 45 + n.dx * 90, z = 45 + n.dy * 90;
+      this.neighbourPositions.set(n.uid, { x, z });
+      const g = new THREE.Group();
+      const ground = new THREE.Mesh(
+        new THREE.CircleGeometry(34, 28),
+        new THREE.MeshBasicMaterial({ color: pat.plain })
+      );
+      ground.rotation.x = -Math.PI / 2; ground.position.y = 0.06;
+      g.add(ground);
+      const wallMat = new THREE.MeshBasicMaterial({ color: 0xf3e2c2 });
+      const roofMat = new THREE.MeshBasicMaterial({ color: pat.plateau });
+      const blocks: Array<[number,number,number,number]> = [[0,0,10,12],[-14,8,6,6],[14,8,6,6],[-12,-12,5,5],[12,-12,5,5]];
+      for (const [bx,bz,w,h] of blocks) {
+        const body = new THREE.Mesh(new THREE.BoxGeometry(w,h,w), wallMat);
+        body.position.set(bx,h/2,bz); g.add(body);
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(w*0.72,w*0.55,4), roofMat);
+        roof.position.set(bx,h+w*0.27,bz); roof.rotation.y = Math.PI/4; g.add(roof);
+      }
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.18,16,6), roofMat);
+      pole.position.y = 8; g.add(pole);
+      const flag = new THREE.Mesh(new THREE.PlaneGeometry(5,2.6),
+        new THREE.MeshBasicMaterial({ color: 0xd4af37, side: THREE.DoubleSide }));
+      flag.position.set(2.6,14.6,0); g.add(flag);
+      g.position.set(x,0,z);
+      this.neighbourGroup.add(g);
+    }
+  }
+  public applyTerrainIdentity(identity: string): void {
+    setKingdomTerrainSeed(terrainSeedForIdentity(identity));
+    const cubes = this.latestState?.cubes;
+    if (!cubes) return;
+    const sea = cubes.filter((c) => (c.owner === 'player' && c.themeId === 'sea') || (c.naturalFeature === 'sea' && c.owner !== 'player'))
+      .map((c) => cellToWorldCenter(c.row, c.col));
+    const owned = cubes.filter((c) => c.owner === 'player' && c.themeId !== 'sea' && c.naturalFeature !== 'sea')
+      .map((c) => cellToWorldCenter(c.row, c.col));
+    this.seaCoords = sea;
+    setOwnedCoordsForTerrain(owned);
+    this.rebuildTerrainVerticesAndColors(sea, owned);
+    this.wilderness.sync(cubes, sea);
+  }
+  public focusNeighbourKingdom(uid: string): boolean {
+    const pos = this.neighbourPositions.get(uid);
+    if (!pos) return false;
+    this.followAgentId = null; this.panVelocityX = 0; this.panVelocityY = 0;
+    this.desiredTarget.set(pos.x, 0, pos.z);
+    return true;
+  }
+  public focusHomeKingdom(): void {
+    this.followAgentId = null; this.panVelocityX = 0; this.panVelocityY = 0;
+    this.desiredTarget.set(45, 0, 45);
+  }
   public focusOnCube(cubeId: number): void {
     const cube = this.latestState?.cubes[cubeId];
     if (!cube) return;
@@ -1683,6 +1761,7 @@ export class WorldEngine {
     this.syncProvinceVisuals(payload);
     this.syncArrivalCampVisuals(payload);
     this.syncEmbassyPlots(payload, seaChanged);
+    this.syncNeighbourKingdoms(payload.neighbourKingdoms ?? []);
     this.streetLamps.sync(
       payload.cubes,
       this.seaCoords,

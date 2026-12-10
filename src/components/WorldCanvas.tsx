@@ -28,12 +28,16 @@ import type {
 } from '../game/types';
 import type { CitizenInfo } from './CitizenCard';
 import { WorldEngine } from '../world3d/WorldEngine';
+import { terrainSeedForIdentity, type NeighbourPlacement } from '../game/openWorld';
+import { setKingdomTerrainSeed } from '../world3d/worldMath';
 
 export interface WorldCanvasHandle {
   focusOnCube: (cubeId: number) => void;
   highlightProvinceCenter: (cubeId: number) => void;
   getCitizenInfo: (agentId: number) => CitizenInfo | null;
   getAgentIdForCitizen: (citizenId: number) => number | null;
+  focusNeighbourKingdom: (uid: string) => boolean;
+  focusHomeKingdom: () => void;
 }
 
 interface WorldCanvasProps {
@@ -76,6 +80,8 @@ interface WorldCanvasProps {
   warehouse?: Warehouse;
   eternalRecord?: DeceasedRecord[];
   resetSignal: number;
+  playerIdentity?: string;
+  neighbourKingdoms?: NeighbourPlacement[];
   /** Dynamic quality scaling (owner ruling 2026-12-05 23:09): the
    * effective rendering tier decided by the governor in App. The
    * engine applies it; this component only forwards it. */
@@ -129,6 +135,8 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
       warehouse,
       eternalRecord,
       resetSignal,
+      playerIdentity = 'guest',
+      neighbourKingdoms,
       qualityTier = 0,
       renderSuspended = false,
       onCubeClick,
@@ -182,6 +190,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
       warehouse,
       eternalRecord,
       visualSelection,
+      neighbourKingdoms,
     });
 
     const initialQualityTierRef = useRef(qualityTier);
@@ -207,6 +216,9 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
           engineRef.current?.getCitizenInfo(agentId) ?? null,
         getAgentIdForCitizen: (citizenId: number) =>
           engineRef.current?.getAgentIdForCitizen(citizenId) ?? null,
+        focusNeighbourKingdom: (uid: string) =>
+          engineRef.current?.focusNeighbourKingdom(uid) ?? false,
+        focusHomeKingdom: () => engineRef.current?.focusHomeKingdom(),
       }),
       []
     );
@@ -217,6 +229,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
       if (!container) return;
 
       try {
+        setKingdomTerrainSeed(terrainSeedForIdentity(playerIdentity));
         const engine = new WorldEngine(
           container,
           initialPayloadRef.current,
@@ -256,6 +269,10 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
     useEffect(() => {
       engineRef.current?.setRenderSuspended(renderSuspended);
     }, [renderSuspended]);
+
+    useEffect(() => {
+      engineRef.current?.applyTerrainIdentity(playerIdentity);
+    }, [playerIdentity]);
 
     // Dynamic quality scaling: forward the governor's tier to the
     // engine. Rendering flags only — the engine never touches logic.
@@ -299,6 +316,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
         estates,
         warehouse,
         eternalRecord,
+        neighbourKingdoms,
       });
     }, [
       cubes,
@@ -334,6 +352,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
       estates,
       warehouse,
       eternalRecord,
+      neighbourKingdoms,
     ]);
 
     // Amendment B1(a): Camera stays completely still on land purchases (BUY_CUBE / BUY_CUBES_BULK).
