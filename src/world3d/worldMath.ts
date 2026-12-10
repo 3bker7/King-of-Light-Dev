@@ -230,27 +230,54 @@ export function getBaseDesertHeight(x: number, z: number): number {
   return w.plain * plainH + (1 - w.plain) * cappedLandH;
 }
 
-// Signed box distance to the nearest sea cell (negative inside).
+// Signed distance to the sea-cell UNION (negative inside).
+// V2.8: inside depth is distance to the nearest union-boundary
+// edge, not the nearest cell edge — cell seams inside the sea
+// otherwise read as shoreline and drew sand crosses in the water.
+const seaCellSetCache = new WeakMap<
+  Array<{ x: number; z: number }>, Set<string>>();
 function getSeaBoxDistAt(
   x: number,
   z: number,
   seaCoords: Array<{ x: number; z: number }>
 ): number {
-  let minBoxDist = Infinity;
   const half = CELL_SIZE * 0.5;
+  let inside = false;
+  let minBoxDist = Infinity;
   for (let i = 0; i < seaCoords.length; i++) {
     const sc = seaCoords[i];
     const dx = Math.max(Math.abs(x - sc.x) - half, 0);
     const dz = Math.max(Math.abs(z - sc.z) - half, 0);
-    if (dx === 0 && dz === 0) {
-      const innerEdge = Math.min(half - Math.abs(x - sc.x), half - Math.abs(z - sc.z));
-      if (-innerEdge < minBoxDist) minBoxDist = -innerEdge;
-    } else {
+    if (dx === 0 && dz === 0) inside = true;
+    else {
       const d = Math.hypot(dx, dz);
       if (d < minBoxDist) minBoxDist = d;
     }
   }
-  return minBoxDist;
+  if (!inside) return minBoxDist;
+  let cells = seaCellSetCache.get(seaCoords);
+  if (!cells) {
+    cells = new Set(seaCoords.map((c) => `${c.x},${c.z}`));
+    seaCellSetCache.set(seaCoords, cells);
+  }
+  let depth = Infinity;
+  const segDist = (ax: number, az: number, bx: number, bz: number) => {
+    const vx = bx - ax, vz = bz - az;
+    const t = Math.max(0, Math.min(1,
+      ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1)));
+    return Math.hypot(x - (ax + vx * t), z - (az + vz * t));
+  };
+  for (const sc of seaCoords) {
+    if (!cells.has(`${sc.x - CELL_SIZE},${sc.z}`))
+      depth = Math.min(depth, segDist(sc.x - half, sc.z - half, sc.x - half, sc.z + half));
+    if (!cells.has(`${sc.x + CELL_SIZE},${sc.z}`))
+      depth = Math.min(depth, segDist(sc.x + half, sc.z - half, sc.x + half, sc.z + half));
+    if (!cells.has(`${sc.x},${sc.z - CELL_SIZE}`))
+      depth = Math.min(depth, segDist(sc.x - half, sc.z - half, sc.x + half, sc.z - half));
+    if (!cells.has(`${sc.x},${sc.z + CELL_SIZE}`))
+      depth = Math.min(depth, segDist(sc.x - half, sc.z + half, sc.x + half, sc.z + half));
+  }
+  return -depth;
 }
 
 // V2.3 (owner phone 2026-12-10 14:00): «ازاي هضاب مدغوشه. داخله
@@ -294,16 +321,26 @@ export function getSeaShoreDistAt(
   z: number,
   seaCoords: Array<{ x: number; z: number }>
 ): number {
-  if (seaCoords.length > 0 && (x >= PLAYABLE_HALF || z <= -PLAYABLE_HALF)) {
+  if (seaCoords.length > 0) {
     const { eastMaxZ, northMinX } = seaEdgeInfo(seaCoords);
-    if (x >= PLAYABLE_HALF && eastMaxZ !== null && z <= eastMaxZ + CELL_SIZE / 2)
+    // Sea touching the map edge continues to the horizon: near
+    // that edge it is deep water, never a beach sliver inside the
+    // extension (V2.8 preview caught sand lines at x≈59).
+    if (eastMaxZ !== null && x >= PLAYABLE_HALF - 7 &&
+        z <= eastMaxZ + CELL_SIZE / 2 &&
+        (z >= -PLAYABLE_HALF || x >= PLAYABLE_HALF))
       return -10;
-    if (z <= -PLAYABLE_HALF && northMinX !== null && x >= northMinX - CELL_SIZE / 2)
+    if (northMinX !== null && z <= -PLAYABLE_HALF + 7 &&
+        x >= northMinX - CELL_SIZE / 2 &&
+        (x <= PLAYABLE_HALF || z <= -PLAYABLE_HALF))
       return -10;
   }
   const d = getSeaBoxDistAt(x, z, seaCoords);
-  if (d <= -1) return d;
-  return d + fbmNoise(x * 0.07 + 31.7, z * 0.07 - 17.3) * 2.6;
+  // V2.8: noise applies on BOTH sides of the edge (fading deep
+  // inside), otherwise the dist=0 contour is not where the water
+  // polygon — offset by the same noise — actually sits.
+  const w = THREE.MathUtils.clamp((d + 6) / 3, 0, 1);
+  return d + fbmNoise(x * 0.07 + 31.7, z * 0.07 - 17.3) * 2.6 * w;
 }
 
 export function getSeaBasinBlendAt(
@@ -313,19 +350,30 @@ export function getSeaBasinBlendAt(
 ): number {
   if (seaCoords.length === 0) return 0;
   const d = getSeaShoreDistAt(x, z, seaCoords);
-  if (d <= 1.5) return 1;
-  if (d >= 8.5) return 0;
-  return 1 - THREE.MathUtils.smoothstep(d, 1.5, 8.5);
+  // V2.8 (owner on V2.7: «حاسس بتداخل بين البحر واليابس» +
+  // «مش معمول زي شاطي كده»): the basin fully owns a real beach
+  // band 0→3.5u landward of the shoreline, so no green/desert
+  // land colour mixes into the shore; it releases only after the
+  // beach, 3.5→9.5u.
+  if (d <= 3.5) return 1;
+  if (d >= 9.5) return 0;
+  return 1 - THREE.MathUtils.smoothstep(d, 3.5, 9.5);
 }
 
-// Low basin profile: seabed well below the surface inside, gentle
-// wet-sand shore at the edge, rising only as the blend releases.
+// V2.8 beach profile on the ONE shoreline distance: terrain
+// crosses the water level exactly at dist 0 (the water polygon
+// edge), seabed falls away inside, and a dry sandy beach rises
+// gently above the water across dist 0→3.5 before land resumes.
+// Before, the profile crossed water ~4u landward of the cell edge
+// while the water polygon used unrelated noise — sea, wet tint
+// and land overlapped.
 function getSeaBasinHeightAt(dist: number): number {
   if (dist <= 0) {
-    const deep = THREE.MathUtils.smoothstep(-dist, 0, 5);
-    return -0.85 + (SEA_DEPTH + 0.6) * deep; // -0.85 edge -> -2.5 centre
+    const deep = THREE.MathUtils.smoothstep(-dist, 0, 4.5);
+    return WATER_SURFACE_Y - 0.02 - 1.9 * deep;
   }
-  return -0.85 + THREE.MathUtils.smoothstep(dist, 0, 8) * 1.05;
+  return WATER_SURFACE_Y + 0.02 +
+    THREE.MathUtils.smoothstep(dist, 0, 3.5) * 0.75;
 }
 
 // Smoothly depresses terrain inside sea cells with sloped natural shorelines.
@@ -553,7 +601,8 @@ export function extendSeaLoopToHorizon(
 }
 
 export function buildOrganicShoreLoop(
-  loop: Array<{ x: number; z: number }>
+  loop: Array<{ x: number; z: number }>,
+  seaCoords?: Array<{ x: number; z: number }>
 ): Array<{ x: number; z: number }> {
   // V2.7: Chaikin corner-cutting on the cell-union vertices first,
   // so staircase coast corners become a curve instead of straight
@@ -583,8 +632,30 @@ export function buildOrganicShoreLoop(
       const t = sIdx / steps;
       const px = a.x + (b.x - a.x) * t;
       const pz = a.z + (b.z - a.z) * t;
-      const off = 0.2 + fbmNoise(px * 0.09 + 23.5, pz * 0.09 - 12.8) * 2.6; // V2.6 stronger cove/bulge
-      pts.push({ x: px + nx * off, z: pz + nz * off });
+      // V2.8: offset by the SAME noise getSeaShoreDistAt adds, so
+      // the water edge sits on the dist=0 shoreline contour where
+      // terrain crosses the water level and the beach begins —
+      // one decisive coast line, no water over land/beach.
+      const off = -fbmNoise(px * 0.07 + 31.7, pz * 0.07 - 17.3) * 2.6;
+      let qx = px + nx * off;
+      let qz = pz + nz * off;
+      // Chaikin cuts convex corners inward; project coast points
+      // back onto the dist=0 contour along the outward normal.
+      if (seaCoords && qx < PLAYABLE_HALF && qz > -PLAYABLE_HALF) {
+        for (let iter = 0; iter < 4; iter++) {
+          const d = getSeaShoreDistAt(qx, qz, seaCoords);
+          if (Math.abs(d) < 0.05) break;
+          const e = 0.6;
+          const gx = getSeaShoreDistAt(qx + e, qz, seaCoords) -
+            getSeaShoreDistAt(qx - e, qz, seaCoords);
+          const gz = getSeaShoreDistAt(qx, qz + e, seaCoords) -
+            getSeaShoreDistAt(qx, qz - e, seaCoords);
+          const gl = Math.hypot(gx, gz) || 1;
+          qx -= (gx / gl) * d * 0.9;
+          qz -= (gz / gl) * d * 0.9;
+        }
+      }
+      pts.push({ x: qx, z: qz });
     }
   }
   return pts;

@@ -11,6 +11,7 @@ import {
   cellToWorldCenter,
   getLandformWeightsAt,
   getSeaBasinBlendAt,
+  getSeaShoreDistAt,
   getTerrainHeightAt,
   WATER_SURFACE_Y,
 } from '../src/world3d/worldMath';
@@ -18,7 +19,7 @@ import {
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
 
-ok(GAME_VERSION === 'V2.7', `plain version is V2.7 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V2.8', `plain version is V2.8 (got ${GAME_VERSION})`);
 
 const s = createFreshGameState(1700000000000);
 const seas = s.cubes.filter((c) => c.naturalFeature === 'sea');
@@ -68,9 +69,12 @@ for (let x = 20; x <= 95; x += 0.8) {
     const plateau = getLandformWeightsAt(x, z).plateau;
     if (plateau > 0.25 && d <= 9) plateauNearSea += 1;
     if (d <= 0) {
-      // Inside the water: seabed below surface, basin fully in
-      // charge so no plateau height/colour can show through.
-      ok(y < WATER_SURFACE_Y - 0.25, `seabed below water at ${x},${z} y=${y.toFixed(2)}`);
+      // Inside the sea cells: basin fully in charge so no plateau
+      // height/colour can show through. V2.8: the shoreline contour
+      // (getSeaShoreDistAt) decides water vs dry beach cove.
+      const sd = getSeaShoreDistAt(x, z, seaCoords);
+      if (sd < -0.5) ok(y < WATER_SURFACE_Y - 0.05, `seabed below water at ${x},${z} y=${y.toFixed(2)}`);
+      else ok(y <= 0.45, `beach cove low, no plateau wall at ${x},${z} y=${y.toFixed(2)}`);
       ok(basin === 1, `basin blend 1 inside sea at ${x},${z}`);
     } else if (d <= 2.5) {
       // Shore ring: low clean sand, never a plateau wall in water.

@@ -18,7 +18,7 @@ import { generateForestTreePlacements, FOREST_TREE_CAP } from '../src/world3d/wi
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
 
-ok(GAME_VERSION === 'V2.7', `plain version is V2.7 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V2.8', `plain version is V2.8 (got ${GAME_VERSION})`);
 ok(getNaturalFeaturePrice(100) === 25, 'land 100 -> forest/sea 25 exactly');
 ok(getNaturalFeaturePrice(45) === 11.25, 'quarter is exact, never rounded up');
 

@@ -103,7 +103,7 @@ import {
   getOwnedBlendAt,
   getOwnedTerritoryBounds,
   getSeaBasinBlendAt,
-  getSeaDepressionAt,
+  getSeaShoreDistAt,
   getTerrainHeightAt,
   setOwnedCoordsForTerrain,
   PLAYABLE_HALF,
@@ -556,7 +556,7 @@ export class WorldEngine {
   private readonly sandTexture: THREE.CanvasTexture;
   private readonly naturalGroundTexture: THREE.Texture;
   private readonly sandBumpTexture: THREE.CanvasTexture;
-  private readonly waterTexture: THREE.CanvasTexture;
+  private readonly waterTexture: THREE.Texture;
   private readonly skyTexture: THREE.CanvasTexture;
   private readonly awningTexture: THREE.CanvasTexture;
   private readonly dustTexture: THREE.CanvasTexture;
@@ -1013,8 +1013,9 @@ export class WorldEngine {
     this.waterMaterial = new THREE.MeshBasicMaterial({
       color: 0x7fb0c2, // V2.4 calm sea
       map: this.waterTexture,
-      transparent: true,
-      opacity: 0.92,
+      // V2.8: opaque — transparent water over the shore read as
+      // sea/land overlap (owner on V2.7).
+      opacity: 1,
     });
     this.foamMaterial = new THREE.MeshBasicMaterial({
       color: 0xffffff,
@@ -2651,6 +2652,7 @@ export class WorldEngine {
     const outerTint = new THREE.Color(pharaonic ? 0xb08d5f : 0xb08d5f);
     const seaBedTint = new THREE.Color(0x7fa8a0);
     const shoreSandTint = new THREE.Color(0xcbb083); // V2.6 shore close to desert (no pale halo ring)
+    const beachSandTint = new THREE.Color(0xe6cd9a); // V2.8 dry beach sand, lighter than desert so the beach reads
     const wetSandTint = new THREE.Color(0x9a7f57);
     const wornTint = new THREE.Color(pharaonic ? 0xa98f63 : 0xa8895c);
     const wornFactor = pharaonic ? 0.3 : 0.15;
@@ -2700,23 +2702,22 @@ export class WorldEngine {
       c.lerp(ownedTint, ownedBlend * 0.92);
 
       // V2.3: sea basin/shore colour fully replaces landform colour.
+      // V2.8: colour follows the ONE shoreline distance — seabed
+      // inside, a narrow wet-sand line at the water edge, then a
+      // dry light beach band, releasing to land only after it.
       const basinBlend = getSeaBasinBlendAt(x, z, seaCoords);
       if (basinBlend > 0) {
-        const depthT = THREE.MathUtils.clamp((WATER_SURFACE_Y - y) / 1.2, 0, 1);
-        c.lerp(basinTint.copy(shoreSandTint).lerp(seaBedTint, depthT), basinBlend);
-      }
-      if (y < WATER_SURFACE_Y + 0.15) {
-        const wetT = THREE.MathUtils.clamp(
-          (WATER_SURFACE_Y + 0.15 - y) / 1.35, 0, 1);
-        c.lerp(seaBedTint, wetT * 0.85);
-      }
-      if (
-        y >= WATER_SURFACE_Y - 0.05 &&
-        y < WATER_SURFACE_Y + 0.6 &&
-        getSeaDepressionAt(x, z, seaCoords) < -0.04
-      ) {
-        const wetBand = 1 - (y - WATER_SURFACE_Y) / 0.65;
-        c.lerp(wetSandTint, THREE.MathUtils.clamp(wetBand, 0, 1) * 0.3);
+        const sd = getSeaShoreDistAt(x, z, seaCoords);
+        if (sd < 0) {
+          const depthT = THREE.MathUtils.clamp(-sd / 1.5, 0, 1);
+          basinTint.copy(wetSandTint).lerp(seaBedTint, depthT);
+        } else if (sd < 3.5) {
+          const dryT = THREE.MathUtils.clamp(sd / 0.6, 0, 1);
+          basinTint.copy(wetSandTint).lerp(beachSandTint, dryT);
+        } else {
+          basinTint.copy(shoreSandTint);
+        }
+        c.lerp(basinTint, basinBlend);
       }
       if (ownedBlend > 0) {
         c.lerp(wornTint, ownedBlend * wornFactor);
@@ -2876,12 +2877,12 @@ export class WorldEngine {
       // the basin colouring meets the water directly.
       // V2.7: sea reaching the map edge continues to the horizon.
       const waterShape = buildOrganicLoopShape(
-        buildOrganicShoreLoop(extendSeaLoopToHorizon(outer)));
+        buildOrganicShoreLoop(extendSeaLoopToHorizon(outer), this.seaCoords));
 
       for (const hole of holeLoops) {
         if (hole.length > 0 && pointInLoopXZ(hole[0].x, hole[0].z, outer)) {
           waterShape.holes.push(
-            buildOrganicLoopShape(buildOrganicShoreLoop(hole)));
+            buildOrganicLoopShape(buildOrganicShoreLoop(hole, this.seaCoords)));
         }
       }
 

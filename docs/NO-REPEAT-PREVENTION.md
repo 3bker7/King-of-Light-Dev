@@ -1091,3 +1091,24 @@ separation, forest wood, sea fish and quarter price unchanged.
 Guard: tests/v27-wide-sea-test.ts (edge contact, no inland
 terminus, horizon extension, basin extension, no straight coast
 runs). Dev only until live simulation passes and owner-device proof.
+
+## V2.8 — real beach, one shoreline (owner on V2.7: sea/land overlap, «مش معمول زي شاطي كده»)
+Cause: three shoreline definitions disagreed — water polygon
+offset by its own noise, basin colour fading 1.5→8.5u mixing
+green/desert into the edge, terrain crossing water level ~4u
+landward of the cell edge, plus 0.92-opacity water over the
+shore. Fix: ONE shoreline distance (getSeaShoreDistAt, noise on
+both sides) rules water edge (projected onto dist=0 contour),
+terrain profile (crosses water at dist 0), and colour; a real
+dry light-sand beach band dist 0→3.5 fully basin-owned above
+water, narrow wet-sand line at the edge, opaque water. Kingdom
+brick ground, purchased flat, plateau/sea separation, forest
+wood, sea fish, quarter price unchanged.
+Guard: tests/v28-beach-shore-test.ts (beach dry/full-sand, seabed
+below, water edge on contour, opaque water). Dev only until live
+simulation passes and owner-device proof.
+Flow tiles (V2.8): desert/plain/plateau/wet-beach/water inspected
+(opaque, resized 512, seamless roll-blend edge diff <5, 3x3
+checked, atlas lightened mean ~222 detail-only); forest tile
+rejected for obvious internal grid repeat — never ship a tile
+whose repeat pattern reads as a grid.

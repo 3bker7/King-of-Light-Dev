@@ -243,15 +243,14 @@ export function createNaturalGroundTexture(maxAnisotropy: number): THREE.CanvasT
   return tex;
 }
 
-// V2.6 (owner 14:29-14:51: Gemini images in our format, inspect
-// before overlay so the screen never darkens; take what he made
-// and adjust it ourselves): atlas cropped from Gemini's composite
-// (desert/plain/plateau/shore quadrants) blended with his neutral
-// detail tile, made seamless, and lightened to a bright detail
-// range (mean ~220) because it multiplies vertex biome colours —
-// a dark/saturated image would darken the whole screen. Opaque
-// JPEG, no alpha. The isometric coast reference was rejected as a
-// texture (cube/background) and used only as shore-shape guidance.
+// V2.6 Gemini atlas, V2.8 rebuilt from Flow tiles (owner: Flow is
+// better for images; supply material + programmatic format, it has
+// no project memory). Inspected before overlay: all opaque JPEG
+// 1024, resized 512/quadrant, seamless roll-blend (edge diff <5,
+// 3x3 repeat checked), desaturated/contrast-calmed/lightened to
+// bright detail (mean ~222) because it multiplies vertex biome
+// colours — never darkens the screen. Quadrants desert/plain/
+// plateau/wet-beach. Flow forest tile rejected (grid repeat).
 export function createGeminiGroundAtlasTexture(maxAnisotropy: number): THREE.Texture {
   const tex = new THREE.TextureLoader().load('/textures/ground-atlas.jpg');
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -706,56 +705,18 @@ export function createBlobShadowTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-// Water shimmer texture with subtle sun glints
-export function createWaterWaveTexture(maxAnisotropy: number): THREE.CanvasTexture {
-  const size = 512;
-  const [canvas, ctx] = createCanvas(size, size);
-  const rand = makeSeededRandom(9187);
-
-  ctx.fillStyle = '#8FB8C6'; // V2.4 calm water base (was saturated deep blue)
-  ctx.fillRect(0, 0, size, size);
-
-  for (let i = 0; i < 30; i++) {
-    const cx = rand() * size;
-    const cy = rand() * size;
-    const r = 36 + rand() * 82;
-    const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, r);
-    grad.addColorStop(0, 'rgba(168, 205, 216, 0.20)');
-    grad.addColorStop(1, 'rgba(143, 184, 198, 0)');
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  ctx.lineWidth = 2;
-  for (let y = 0; y < size; y += 22) {
-    ctx.beginPath();
-    for (let x = 0; x <= size; x += 12) {
-      const wy = y + Math.sin((x / size) * Math.PI * 6 + y * 0.08) * 5;
-      if (x === 0) ctx.moveTo(x, wy);
-      else ctx.lineTo(x, wy);
-    }
-    ctx.strokeStyle = 'rgba(238, 250, 252, 0.13)';
-    ctx.stroke();
-  }
-
-  // Sun glint flecks across waves
-  for (let i = 0; i < 90; i++) {
-    const x = rand() * size;
-    const y = rand() * size;
-    const w = 6 + rand() * 14;
-    ctx.fillStyle = 'rgba(255, 250, 232, 0.16)';
-    ctx.fillRect(x, y, w, 2);
-  }
-
-  const tex = new THREE.CanvasTexture(canvas);
+// V2.8 Flow water (owner: exploit Flow for images, supply material
+// + programmatic format since it has no project memory): inspected
+// before overlay — opaque JPEG, resized 512, made seamless
+// (edge diff <5), mean (136,181,193) calm. Forest Flow tile was
+// REJECTED (obvious internal grid repeat, worst edge diff).
+export function createWaterWaveTexture(maxAnisotropy: number): THREE.Texture {
+  const tex = new THREE.TextureLoader().load('/textures/water-flow.jpg');
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(0.08, 0.08);
   tex.anisotropy = Math.min(8, maxAnisotropy);
-  tex.needsUpdate = true;
   return tex;
 }
 
