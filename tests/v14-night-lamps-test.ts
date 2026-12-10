@@ -12,7 +12,7 @@ import { evaluateSkyState } from '../src/world3d/skyCycle';
 let checks = 0;
 const ok = (cond: boolean, msg: string) => { assert.ok(cond, msg); checks += 1; };
 
-ok(GAME_VERSION === 'V1.4', `plain version is V1.4 (got ${GAME_VERSION})`);
+ok(/^V1\.[4-9]$/.test(GAME_VERSION), `plain version V1.4+ (got ${GAME_VERSION})`);
 
 // Natural night ground: palette must not be saturated blue. Warmth =
 // red channel not far below blue on fog/sky/hemi-ground at full night,

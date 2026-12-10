@@ -46,7 +46,7 @@ export function createSandTexture(maxAnisotropy: number): THREE.CanvasTexture {
   const [canvas, ctx] = createCanvas(size, size);
   const rand = makeSeededRandom(4219);
 
-  ctx.fillStyle = '#DCC084';
+  ctx.fillStyle = '#D3B078'; // V1.5: deeper sand base, not white wash
   ctx.fillRect(0, 0, size, size);
 
   for (let i = 0; i < 48; i++) {
@@ -54,7 +54,7 @@ export function createSandTexture(maxAnisotropy: number): THREE.CanvasTexture {
     const cy = rand() * size;
     const r = 60 + rand() * 145;
     const darker = rand() > 0.42;
-    const color = darker ? 'rgba(164, 130, 74, 0.16)' : 'rgba(244, 224, 178, 0.15)';
+    const color = darker ? 'rgba(140, 104, 52, 0.30)' : 'rgba(248, 228, 182, 0.22)';
 
     for (let ox = -1; ox <= 1; ox++) {
       for (let oy = -1; oy <= 1; oy++) {
@@ -83,7 +83,7 @@ export function createSandTexture(maxAnisotropy: number): THREE.CanvasTexture {
       else ctx.lineTo(x, y + wave);
     }
     ctx.strokeStyle =
-      y % 32 === 0 ? 'rgba(156, 122, 68, 0.14)' : 'rgba(248, 232, 192, 0.13)';
+      y % 32 === 0 ? 'rgba(128, 94, 44, 0.30)' : 'rgba(252, 238, 200, 0.22)';
     ctx.stroke();
   }
 
@@ -92,7 +92,7 @@ export function createSandTexture(maxAnisotropy: number): THREE.CanvasTexture {
     const y = rand() * size;
     const s = 1 + rand() * 1.8;
     ctx.fillStyle =
-      rand() > 0.52 ? 'rgba(246, 230, 194, 0.25)' : 'rgba(134, 102, 54, 0.22)';
+      rand() > 0.52 ? 'rgba(250, 236, 200, 0.38)' : 'rgba(112, 82, 40, 0.36)';
     ctx.fillRect(x, y, s, s);
   }
 
@@ -110,7 +110,7 @@ export function createSandTexture(maxAnisotropy: number): THREE.CanvasTexture {
       else ctx.lineTo(x, y + wave);
     }
     ctx.strokeStyle =
-      y % 10 === 0 ? 'rgba(150, 116, 64, 0.07)' : 'rgba(250, 236, 198, 0.06)';
+      y % 10 === 0 ? 'rgba(126, 92, 44, 0.16)' : 'rgba(254, 242, 210, 0.14)';
     ctx.stroke();
   }
 
@@ -124,7 +124,7 @@ export function createSandTexture(maxAnisotropy: number): THREE.CanvasTexture {
       const py = cy + (rand() - 0.5) * 7;
       const r = 0.8 + rand() * 1.7;
       ctx.fillStyle =
-        rand() > 0.45 ? 'rgba(120, 92, 52, 0.35)' : 'rgba(240, 222, 176, 0.32)';
+        rand() > 0.45 ? 'rgba(96, 70, 38, 0.55)' : 'rgba(246, 230, 188, 0.48)';
       ctx.beginPath();
       ctx.arc(px, py, r, 0, Math.PI * 2);
       ctx.fill();
@@ -135,7 +135,7 @@ export function createSandTexture(maxAnisotropy: number): THREE.CanvasTexture {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(9, 9);
+  tex.repeat.set(28, 28); // V1.5: ground-scale detail (was 9 = washed flat)
   tex.anisotropy = Math.min(16, maxAnisotropy); // terrain: most oblique, largest screen area
   tex.needsUpdate = true;
   return tex;
@@ -155,7 +155,7 @@ export function createSandBumpTexture(maxAnisotropy: number): THREE.CanvasTextur
       else ctx.lineTo(x, y + wave);
     }
     ctx.lineWidth = 3;
-    ctx.strokeStyle = 'rgba(218, 218, 218, 0.28)';
+    ctx.strokeStyle = 'rgba(232, 232, 232, 0.45)';
     ctx.stroke();
   }
 
@@ -168,14 +168,14 @@ export function createSandBumpTexture(maxAnisotropy: number): THREE.CanvasTextur
       else ctx.lineTo(x, y + wave);
     }
     ctx.lineWidth = 1.2;
-    ctx.strokeStyle = 'rgba(205, 205, 205, 0.2)';
+    ctx.strokeStyle = 'rgba(220, 220, 220, 0.34)';
     ctx.stroke();
   }
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(11, 11);
+  tex.repeat.set(28, 28); // V1.5: bump aligned with colour detail
   tex.anisotropy = Math.min(16, maxAnisotropy); // terrain: most oblique, largest screen area
   tex.needsUpdate = true;
   return tex;

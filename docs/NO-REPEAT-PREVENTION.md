@@ -904,3 +904,12 @@ PointLight pool alone did not show. Fix: near-neutral night palette
 with warm sand-bounce hemisphere; touch lamp posts MeshBasicMaterial
 plus a warm pool disc per lamp, off by day. Guard:
 tests/v14-night-lamps-test.ts. Dev only until owner-device proof.
+
+## V1.5 — flat white ground, no detail/contrast (owner 2026-12-10 11:52)
+Cause: sand texture repeated only 9x over 340-unit terrain (tile ~38
+units) with low-alpha detail, near-white owned tint and full env wash,
+so land read as flat white light with no colour contrast. Fix: same
+textures/mesh (speed kept), repeat 28x, stronger baked contrast,
+deeper sand base/tints, bumpScale 0.65, terrain envMapIntensity 0.35,
+deterministic rebuild-time vertex mottling. Guard:
+tests/v15-ground-detail-test.ts. Dev only until owner-device proof.
