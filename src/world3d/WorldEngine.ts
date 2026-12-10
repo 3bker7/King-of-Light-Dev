@@ -2577,9 +2577,9 @@ export class WorldEngine {
     const pharaonic = this.groundSkinId === 'pharaonic_stone';
     const ownedTint = new THREE.Color(pharaonic ? 0xd8b47c : 0xd9b075); // purchased: flat, normal
     // V1.7 surrounding landforms, natural contrast, smooth blend:
-    const desertTint = new THREE.Color(pharaonic ? 0xc79a55 : 0xc79a55);
-    const plainTint = new THREE.Color(pharaonic ? 0x9a9a5e : 0x8f9455);
-    const plateauTint = new THREE.Color(pharaonic ? 0xa06a42 : 0x9a6a44);
+    const desertTint = new THREE.Color(pharaonic ? 0xe0aa4e : 0xe0aa4e); // V1.8 bright gold desert
+    const plainTint = new THREE.Color(pharaonic ? 0x5c8f3a : 0x4f8f38); // V1.8 green plain, reads at night
+    const plateauTint = new THREE.Color(pharaonic ? 0x6e3018 : 0x652c16); // V1.8 red-brown plateau
     const outerTint = new THREE.Color(pharaonic ? 0xa98552 : 0x8f6f42);
     const seaBedTint = new THREE.Color(0x6d9993);
     const wetSandTint = new THREE.Color(0x8a6f47);

@@ -933,3 +933,14 @@ land is flattened to normal level/tint via the owned registry every
 ground-height caller shares. No visible grid/cubes, same terrain
 mesh/segments, fast 3x3 purchased-blend check (speed kept).
 Guard: tests/v17-landforms-test.ts. Dev only until owner-device proof.
+
+## V1.8 — V1.7 landforms invisible at night (check 2026-12-10 12:16)
+Cause: landform features ~70 units wide, so one mushy blend filled
+the visible ring; similar-luminance tints melted uniform dark at
+night. Fix: finer biome scale, sharpened (cubed) weights — decisive
+dominance 99% of ring 35..95, desert 48%/plain 29%/plateau 22% —
+stronger tint separation (bright gold desert, green plain, dark
+red-brown plateau), dune ridge desert-only so plains stay low.
+Purchased land still flat/normal. Same mesh/textures, speed kept.
+Guard: tests/v18-landforms-visible-test.ts. Dev only until
+owner-device proof.

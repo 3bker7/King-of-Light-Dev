@@ -122,13 +122,17 @@ export function worldToCell(
 export interface LandformWeights { desert: number; plain: number; plateau: number }
 
 export function getLandformWeightsAt(x: number, z: number): LandformWeights {
-  const plateauNoise = fbmNoise(x * 0.014 + 11.2, z * 0.014 - 6.4);
-  const plainNoise = fbmNoise(x * 0.016 - 4.8, z * 0.016 + 9.1);
-  const plateau = THREE.MathUtils.smoothstep(plateauNoise, 0.02, 0.34);
-  const plain = THREE.MathUtils.smoothstep(plainNoise, 0.0, 0.32) * (1 - plateau);
-  const desert = Math.max(0.12, 1 - plateau - plain);
-  const sum = desert + plain + plateau;
-  return { desert: desert / sum, plain: plain / sum, plateau: plateau / sum };
+  // V1.8: V1.7 features were ~70 units wide, so one mushy blend filled
+  // the whole visible ring and night melted it uniform. Finer scale +
+  // sharpened weights put all three biomes decisively around kingdom.
+  const plateauNoise = fbmNoise(x * 0.03 + 11.2, z * 0.03 - 6.4);
+  const plainNoise = fbmNoise(x * 0.034 - 4.8, z * 0.034 + 9.1);
+  const plateau = THREE.MathUtils.smoothstep(plateauNoise, 0.0, 0.22);
+  const plain = THREE.MathUtils.smoothstep(plainNoise, -0.02, 0.2) * (1 - plateau);
+  const desert = Math.max(0.1, 1 - plateau - plain);
+  const d2 = desert ** 3, p2 = plain ** 3, t2 = plateau ** 3;
+  const sum = d2 + p2 + t2;
+  return { desert: d2 / sum, plain: p2 / sum, plateau: t2 / sum };
 }
 
 // Purchased-land registry: one scene, set on every state sync, so
@@ -174,7 +178,7 @@ export function getBaseDesertHeight(x: number, z: number): number {
   const desertH = gentleCenter + outerDunes;
   const plainH = 0.25 + fbmNoise(x * 0.02 + 3.1, z * 0.02 - 8.6) * 0.35;
   const plateauTop = THREE.MathUtils.smoothstep(
-    fbmNoise(x * 0.014 + 11.2, z * 0.014 - 6.4), 0.02, 0.34
+    fbmNoise(x * 0.03 + 11.2, z * 0.03 - 6.4), 0.0, 0.22
   );
   const plateauH = (1.0 + 4.2 * plateauTop * plateauTop) * relief +
     fbmNoise(x * 0.05, z * 0.05) * 0.12;
@@ -187,7 +191,7 @@ export function getBaseDesertHeight(x: number, z: number): number {
         ((fbmNoise(x * 0.011 - 3.7, z * 0.011 + 9.2) * 0.5 + 0.5) * 13 +
           Math.max(0, Math.sin(x * 0.021 + z * 0.013 + 1.7)) * 4.5);
   return w.desert * desertH + w.plain * plainH + w.plateau * plateauH +
-    duneRidge * (w.desert + w.plateau * 0.5);
+    duneRidge * w.desert; // V1.8 plains stay low
 }
 
 // Smoothly depresses terrain inside sea cells with sloped natural shorelines.
