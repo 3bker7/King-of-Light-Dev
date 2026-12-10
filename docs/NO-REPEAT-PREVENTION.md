@@ -1112,3 +1112,19 @@ Flow tiles (V2.8): desert/plain/plateau/wet-beach/water inspected
 checked, atlas lightened mean ~222 detail-only); forest tile
 rejected for obvious internal grid repeat — never ship a tile
 whose repeat pattern reads as a grid.
+
+## V2.9 — beach beside the kingdom platform (V2.8 live stop)
+Cause: seeded sea row 8 (cols 10-11) touched the owned kingdom
+block (rows>=9) directly, so the beach band fell under the
+kingdom platform beside the signal tower/shop; water met the
+platform with a pale-green halo strip and no readable sand, and
+contour projection folded shore points into a sharp angular
+tongue. Fix: sea stops one cell north (row 8 = real beach strip
+between water and platform), dry beach band widened 3.5→4.5u,
+seabed tint deepened (pale green read as halo), backtracking
+shore points pruned so no angular tongue survives. Buying the
+sea now means buying the beach land first, then the sea at
+quarter price. Guard: tests/v29-platform-beach-test.ts (no sea
+cell touches owned block, >=3u dry beach on shop/tower
+transects, water edge off platform frontage, no sharp tongue).
+Dev only until live simulation passes and owner-device proof.

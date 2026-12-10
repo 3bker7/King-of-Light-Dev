@@ -18,7 +18,7 @@ import { generateForestTreePlacements, FOREST_TREE_CAP } from '../src/world3d/wi
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
 
-ok(GAME_VERSION === 'V2.8', `plain version is V2.8 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V2.9', `plain version is V2.9 (got ${GAME_VERSION})`);
 ok(getNaturalFeaturePrice(100) === 25, 'land 100 -> forest/sea 25 exactly');
 ok(getNaturalFeaturePrice(45) === 11.25, 'quarter is exact, never rounded up');
 
@@ -58,10 +58,12 @@ const before = advanceProductionTick(s.cubes, { ...s.warehouse }, s.gold, s.popu
 ok((before.warehouse.wood ?? 0) === (s.warehouse.wood ?? 0), 'no wood before forest purchase');
 ok((before.warehouse.fish ?? 0) === (s.warehouse.fish ?? 0), 'no fish before sea purchase');
 
-// Buy the adjacent forest (11,8) and sea (8,11) through the real
+// Buy the adjacent forest (11,8) and sea through the real
 // reducer: charged exactly quarter, theme activates ready to work.
+// V2.9: sea stops at row 7 (row 8 is the beach strip before the
+// platform), so buy the beach land (8,11) first, then sea (7,11).
 const forestCube = forests.find((c) => c.row === 11 && c.col === 8);
-const seaCube = seas.find((c) => c.row === 8 && c.col === 11);
+const seaCube = seas.find((c) => c.row === 7 && c.col === 11);
 ok(!!forestCube && !!seaCube, 'adjacent ready forest and sea reachable at genesis');
 const purse = (x: typeof s) => x.gold + (x.treasurySilver ?? 0) / 100;
 const gold0 = purse(s);
@@ -72,12 +74,15 @@ ok(s1.cubes[forestCube!.id].themeId === 'forest', 'forest ready to cut wood afte
 ok(Math.abs(gold0 - purse(s1) - priceF) < 1e-9, `forest charged quarter only (${priceF})`);
 ok(priceF < getLandEquivalentPrice(s.cubes, forestCube!), 'forest not charged full land price');
 
-const priceS = getCubePurchasePrice(s1.cubes, seaCube!);
-const s2 = gameReducer(s1, { type: 'BUY_CUBE', cubeId: seaCube!.id });
+const beachCube = s1.cubes.find((c) => c.row === 8 && c.col === 11)!;
+const s1b = gameReducer(s1, { type: 'BUY_CUBE', cubeId: beachCube.id });
+ok(s1b.cubes[beachCube.id].owner === 'player', 'beach land bought before sea');
+const priceS = getCubePurchasePrice(s1b.cubes, seaCube!);
+const s2 = gameReducer(s1b, { type: 'BUY_CUBE', cubeId: seaCube!.id });
 ok(s2.cubes[seaCube!.id].owner === 'player', 'sea bought');
 ok(s2.cubes[seaCube!.id].themeId === 'sea', 'sea ready to fish after purchase');
 // +20 gold is the existing build_sea objective reward, named in toast.
-ok(Math.abs(purse(s1) - purse(s2) - (priceS - 20)) < 1e-9, `sea charged quarter only (${priceS}, minus objective reward)`);
+ok(Math.abs(purse(s1b) - purse(s2) - (priceS - 20)) < 1e-9, `sea charged quarter only (${priceS}, minus objective reward)`);
 
 // Harvest/fish through existing production + workers + warehouse:
 // staff the slots with real citizens, run enough 1s ticks.

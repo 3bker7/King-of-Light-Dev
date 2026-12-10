@@ -1372,7 +1372,12 @@ export const SEEDED_SEA_COORDS: ReadonlyArray<[number, number]> = [
   [5, 10], [5, 11],
   [6, 10], [6, 11],
   [7, 10], [7, 11],
-  [8, 10], [8, 11],
+  // V2.9: NO row-8 sea — V2.8 live check stopped beside the
+  // signal tower/shop: row 8 touched the owned kingdom block
+  // (rows>=9) directly, so the beach band fell under the kingdom
+  // platform and water met it with a pale halo and no readable
+  // sand. The sea now stops one cell north; row 8 is the real
+  // sandy beach strip between water and platform.
 ];
 
 export const SEEDED_VILLAGE_COORDS: ReadonlyArray<[number, number]> = [

@@ -2650,7 +2650,7 @@ export class WorldEngine {
     const plateauTopTint = new THREE.Color(0xc4a075); // sunlit flat top
     const plateauStrataTint = new THREE.Color(0x9a7355); // calm rock strata
     const outerTint = new THREE.Color(pharaonic ? 0xb08d5f : 0xb08d5f);
-    const seaBedTint = new THREE.Color(0x7fa8a0);
+    const seaBedTint = new THREE.Color(0x5f8f96); // V2.9 deeper blue-green: pale 0x7fa8a0 read as a green halo strip at the platform/sand meeting
     const shoreSandTint = new THREE.Color(0xcbb083); // V2.6 shore close to desert (no pale halo ring)
     const beachSandTint = new THREE.Color(0xe6cd9a); // V2.8 dry beach sand, lighter than desert so the beach reads
     const wetSandTint = new THREE.Color(0x9a7f57);
@@ -2711,7 +2711,7 @@ export class WorldEngine {
         if (sd < 0) {
           const depthT = THREE.MathUtils.clamp(-sd / 1.5, 0, 1);
           basinTint.copy(wetSandTint).lerp(seaBedTint, depthT);
-        } else if (sd < 3.5) {
+        } else if (sd < 4.5) { // V2.9 wider dry beach band
           const dryT = THREE.MathUtils.clamp(sd / 0.6, 0, 1);
           basinTint.copy(wetSandTint).lerp(beachSandTint, dryT);
         } else {

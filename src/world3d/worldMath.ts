@@ -352,18 +352,18 @@ export function getSeaBasinBlendAt(
   const d = getSeaShoreDistAt(x, z, seaCoords);
   // V2.8 (owner on V2.7: «حاسس بتداخل بين البحر واليابس» +
   // «مش معمول زي شاطي كده»): the basin fully owns a real beach
-  // band 0→3.5u landward of the shoreline, so no green/desert
+  // band 0→4.5u landward (V2.9 widened: 3.5u compressed to ~2.5u readable sand on the shop transect) of the shoreline, so no green/desert
   // land colour mixes into the shore; it releases only after the
-  // beach, 3.5→9.5u.
-  if (d <= 3.5) return 1;
-  if (d >= 9.5) return 0;
-  return 1 - THREE.MathUtils.smoothstep(d, 3.5, 9.5);
+  // beach, 4.5→10.5u.
+  if (d <= 4.5) return 1;
+  if (d >= 10.5) return 0;
+  return 1 - THREE.MathUtils.smoothstep(d, 4.5, 10.5);
 }
 
 // V2.8 beach profile on the ONE shoreline distance: terrain
 // crosses the water level exactly at dist 0 (the water polygon
 // edge), seabed falls away inside, and a dry sandy beach rises
-// gently above the water across dist 0→3.5 before land resumes.
+// gently above the water across dist 0→4.5 before land resumes.
 // Before, the profile crossed water ~4u landward of the cell edge
 // while the water polygon used unrelated noise — sea, wet tint
 // and land overlapped.
@@ -373,7 +373,7 @@ function getSeaBasinHeightAt(dist: number): number {
     return WATER_SURFACE_Y - 0.02 - 1.9 * deep;
   }
   return WATER_SURFACE_Y + 0.02 +
-    THREE.MathUtils.smoothstep(dist, 0, 3.5) * 0.75;
+    THREE.MathUtils.smoothstep(dist, 0, 4.5) * 0.75;
 }
 
 // Smoothly depresses terrain inside sea cells with sloped natural shorelines.
@@ -657,6 +657,27 @@ export function buildOrganicShoreLoop(
       }
       pts.push({ x: qx, z: qz });
     }
+  }
+  // V2.9: contour projection can fold a point back on itself at
+  // coast corners, drawing a sharp angular sand tongue cut by
+  // water (V2.8 live check, north of the signal tower). Prune
+  // backtracking coast points (horizon run untouched) instead of
+  // moving them, so surviving points stay on the dist=0 contour.
+  for (let iter = 0; iter < 24; iter++) {
+    let folded = -1;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      if (p.x >= PLAYABLE_HALF || p.z <= -PLAYABLE_HALF) continue;
+      const a = pts[(i - 1 + pts.length) % pts.length];
+      const b = pts[(i + 1) % pts.length];
+      const v1x = p.x - a.x, v1z = p.z - a.z;
+      const v2x = b.x - p.x, v2z = b.z - p.z;
+      const l1 = Math.hypot(v1x, v1z), l2 = Math.hypot(v2x, v2z);
+      if (l1 < 0.2 || l2 < 0.2) continue;
+      if ((v1x * v2x + v1z * v2z) / (l1 * l2) <= -0.1) { folded = i; break; }
+    }
+    if (folded < 0) break;
+    pts.splice(folded, 1);
   }
   return pts;
 }
