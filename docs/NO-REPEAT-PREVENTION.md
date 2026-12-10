@@ -841,3 +841,16 @@ darker than noon, lamps warm day-off/night-on, in-game stamp.
   env 0.52). Warm lamp pools kept (0xffb45e, intensity 36, decay 1.2).
 - Guard: night-building-visibility asserts Standard (not Lambert)
   touch bodies and restored night env; simulation after every change.
+
+## Touch basic body material — decisive isolation (2026-12-10)
+- Owner sim index-B0XOcnDt.js: touch bodies STILL invisible at night
+  though obr=meshes (drawn, indistinguishable) through both Standard
+  PBR and Lambert paths. Owner ordered the invisible simulation stopped.
+- Rule: opaque touch building-body parts render with the simplest
+  guaranteed-visible MeshBasicMaterial (same natural map/colour,
+  DoubleSide, shadows kept, unmerged, no forced emissive). Engine
+  tints basicBodyMaterials by darkness (full colour day, ~55% full
+  night) so colours stay natural. Desktop keeps Standard.
+- Guard: night-building-visibility asserts opaque touch bodies are
+  Basic (never Standard/Lambert); simulation after every change, and
+  never continue a simulation whose buildings are invisible.

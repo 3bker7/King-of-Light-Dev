@@ -108,6 +108,10 @@ export interface BuildingLibrary {
     softGlow: THREE.CanvasTexture;
     beamGlow: THREE.CanvasTexture;
   };
+  /** Touch basic body materials + their natural base colours; the
+   * engine tints them by darkness so night stays natural. */
+  basicBodyMaterials: Array<{ mat: THREE.MeshBasicMaterial; base: THREE.Color }>;
+  basicMaterialCache: WeakMap<THREE.MeshStandardMaterial, THREE.MeshBasicMaterial>;
   dispose: () => void;
 }
 
@@ -594,6 +598,8 @@ export function createBuildingLibrary(
       softGlow: tex.softGlow,
       beamGlow: tex.beamGlow,
     },
+    basicBodyMaterials: [],
+    basicMaterialCache: new WeakMap(),
     dispose: () => {
       Object.values(materials).forEach((m) => m.dispose());
       Object.values(ownedTextures).forEach((t) => t.dispose());
@@ -5065,7 +5071,7 @@ export function createBuildingVisual(
   themeId: ThemeId,
   animateRise: boolean,
   packageId: PackageId = 'base',
-  options?: { pastureAnimal?: PastureAnimalType; mergeBodies?: boolean }
+  options?: { pastureAnimal?: PastureAnimalType; mergeBodies?: boolean; touchSafe?: boolean }
 ): BuildingVisualHandle {
   const footprint = THEMES[themeId].footprint;
   const root = new THREE.Group();
@@ -5376,11 +5382,31 @@ export function createBuildingVisual(
     const mat = mesh.material;
     if (mat instanceof THREE.MeshStandardMaterial && !mat.transparent) {
       mat.roughnessMap = null;
+      // Decisive isolation (owner sim index-B0XOcnDt.js 2026-12-10:
+      // touch bodies still invisible at night though obr=meshes —
+      // drawn but indistinguishable through the Standard PBR path;
+      // Lambert also failed, losing environment light). Touch opaque
+      // body parts use the simplest guaranteed-visible basic
+      // material: same natural map/colour, DoubleSide, shadows kept,
+      // no forced emissive. The engine tints basicBodyMaterials by
+      // darkness so night colours stay natural, never self-glowing.
+      // Desktop keeps the restored Standard path.
+      if (options?.touchSafe) {
+        let basic = lib.basicMaterialCache.get(mat);
+        if (!basic) {
+          const designedGlow =
+            mat.emissiveIntensity > 0 && mat.emissive.getHex() !== 0;
+          basic = new THREE.MeshBasicMaterial({
+            color: designedGlow ? mat.emissive.clone() : mat.color.clone(),
+            map: mat.map,
+            side: THREE.DoubleSide,
+          });
+          lib.basicMaterialCache.set(mat, basic);
+          lib.basicBodyMaterials.push({ mat: basic, base: basic.color.clone() });
+        }
+        mesh.material = basic;
+      }
     }
-    // Restored pre-break body path (owner 2026-12-10: «كانت كويسه»):
-    // original unmerged MeshStandardMaterial parts, roughnessMap
-    // isolation only. The Lambert touch conversion lost scene
-    // environment light and bodies went indistinguishable at night.
   });
 
   return {

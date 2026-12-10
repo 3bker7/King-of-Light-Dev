@@ -1204,6 +1204,13 @@ export class WorldEngine {
     const decalTint = 0.92 - sky.darkness * 0.38;
     this.buildingLib.materials.packedEarth.color.setRGB(decalTint, decalTint, decalTint);
     this.buildingLib.materials.blobShadow.opacity = 0.72 - sky.darkness * 0.27;
+    // Touch basic body materials ignore lights by design (guaranteed
+    // visible); tint them by darkness so colours stay natural:
+    // full colour by day, ~55% at full night, never self-glowing.
+    const basicTint = 1 - sky.darkness * 0.45;
+    for (const entry of this.buildingLib.basicBodyMaterials) {
+      entry.mat.color.copy(entry.base).multiplyScalar(basicTint);
+    }
 
     // Perf68: shadowless tiers (T2/T3, manual low) lose shadow depth;
     // a small exposure lift keeps colours readable instead of dull.
@@ -2493,7 +2500,7 @@ export class WorldEngine {
         'palace',
         false,
         'base',
-        { mergeBodies: false }
+        { mergeBodies: false, touchSafe: this.coarsePointer }
       );
       handle.root.scale.setScalar(0.52);
       handle.root.position.set(center.x, groundY + 0.04, center.z);
@@ -2907,6 +2914,7 @@ export class WorldEngine {
                   ? cube.pastureAnimal ?? 'sheep'
                   : undefined,
               mergeBodies: false,
+              touchSafe: this.coarsePointer,
             }
           );
           handle.root.position.set(pos.x, groundY, pos.z);

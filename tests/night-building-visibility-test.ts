@@ -103,6 +103,7 @@ checks += 2;
 for (const theme of ['palace', 'house', 'shop'] as const) {
   const h = createBuildingVisual(touchLib, 'k', 1, 0, theme, false, 'base', {
     mergeBodies: false,
+    touchSafe: true,
   });
   let meshes = 0;
   h.bodyGroup.traverse((o: any) => {
@@ -112,7 +113,14 @@ for (const theme of ['palace', 'house', 'shop'] as const) {
     assert.equal(o.visible, true, `${theme} touch part visible`);
     assert.equal(o.frustumCulled, false, `${theme} touch part never culled`);
     assert.equal(o.matrixAutoUpdate, true, `${theme} touch part matrix live`);
-    assert.ok(o.material.isMeshStandardMaterial || o.material.isMeshBasicMaterial, `${theme} touch body restored Standard path`);
+    // Decisive isolation (owner sim index-B0XOcnDt.js still invisible
+    // on touch at night, obr=meshes): opaque touch body parts use the
+    // simplest guaranteed-visible basic material, natural map/colour
+    // preserved, tinted by darkness in the engine — never Standard
+    // PBR, never Lambert, never forced emissive.
+    if (!o.material.transparent) {
+      assert.ok(o.material.isMeshBasicMaterial, `${theme} touch opaque body basic material`);
+    }
     assert.ok(!o.material.isMeshLambertMaterial, `${theme} touch body no Lambert env-loss`);
     const pos = o.geometry.attributes.position;
     assert.ok(pos && pos.count > 0, `${theme} touch part has vertices`);
