@@ -739,3 +739,17 @@ Desktop keeps the measured same-material merge. Never re-enable
 merged bodies or roughnessMap sharing on touch without Redmi 13
 device proof. Guard: tests/night-building-visibility-test.ts
 touch-safe checks (57/57).
+
+
+## Stale tab + storm fog swallowing the kingdom (owner 2026-12-10 09:21)
+
+- A fix landing on Cloudflare is not proof the owner's open tab runs
+  it: the update guard checked only every 15 minutes / after a
+  5-minute hide. It now checks at boot and every 60 seconds, entry
+  HTML revalidates at `/`, `/index.html` and `/*.html`, and the
+  Settings performance section shows the running build stamp so a
+  screenshot proves which bundle the device runs.
+- Storm fog must never pull near/far inside the camera distance
+  (155): `stormFogRange` clamps near to >=165 so the kingdom centre
+  can never become pure fog colour. Pinned by
+  `tests/touch-buildings-update-test.ts`.

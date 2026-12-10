@@ -7,6 +7,7 @@ import {
   type QualityTier,
 } from '../game/qualityGovernor';
 import { qualityMenuViewportLeft } from './headerLayout';
+import { getRunningBuildStamp } from '../game/updateGuard';
 import {
   FPS_MEASURING_DEADLINE_MS,
   FPS_STATS_MAX_STALE_MS,
@@ -153,6 +154,10 @@ export function PerfSection({
         <span>
           {typeof fps === 'number' ? fps : '—'} · {fpsBandLabel(fps)}
         </span>
+      </div>
+      <div className="flex items-center justify-between text-[10px] font-bold text-[#8A7759]" dir="ltr">
+        <span>{getRunningBuildStamp() ?? 'dev'}</span>
+        <span>نسخة اللعبة</span>
       </div>
 
       {qualityMode && onQualityModeChange && effectiveTier !== undefined && (

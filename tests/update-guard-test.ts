@@ -13,7 +13,7 @@ import {
   extractEntryStamp,
   UPDATE_GUARD_HIDDEN_THRESHOLD_MS,
   UPDATE_GUARD_INTERVAL_MS,
-} from '../repo/src/game/updateGuard';
+} from '../src/game/updateGuard';
 
 let pass = 0;
 let fail = 0;
@@ -68,7 +68,7 @@ async function main() {
 
   // ---------- Thresholds are the stated working values ----------
   check('threshold: hidden > 5 minutes triggers a check', UPDATE_GUARD_HIDDEN_THRESHOLD_MS === 5 * 60_000);
-  check('threshold: periodic check every 15 minutes', UPDATE_GUARD_INTERVAL_MS === 15 * 60_000);
+  check('threshold: periodic check every 60 seconds (owner stale-tab 2026-12-10)', UPDATE_GUARD_INTERVAL_MS === 60_000);
 
   // ---------- (a) matching stamps: ZERO reloads ----------
   {

@@ -55,7 +55,7 @@ import {
   type ProvinceRoadSpec,
 } from './provinceVisuals';
 import { evaluateSkyState } from './skyCycle';
-import { createWeatherFx, evaluateWeather, type WeatherFx } from './weather';
+import { createWeatherFx, evaluateWeather, stormFogRange, type WeatherFx } from './weather';
 import { StreetLampsManager } from './streetLamps';
 import {
   applyShelfFillVisual,
@@ -1263,9 +1263,9 @@ export class WorldEngine {
     this.sunLight.intensity = this.baseSunIntensity * dim;
     this.hemiLight.intensity = this.baseHemiIntensity * (1 - 0.15 * state.cloudCover);
     if (this.scene.fog instanceof THREE.Fog) {
-      const k = state.stormIntensity;
-      this.scene.fog.near = this.baseFogNear + (55 - this.baseFogNear) * k;
-      this.scene.fog.far = this.baseFogFar + (150 - this.baseFogFar) * k;
+      const range = stormFogRange(state.stormIntensity, this.baseFogNear, this.baseFogFar);
+      this.scene.fog.near = range.near;
+      this.scene.fog.far = range.far;
     }
   }
 

@@ -40,7 +40,7 @@
 /** Hidden longer than this before a visibility-return check runs. */
 export const UPDATE_GUARD_HIDDEN_THRESHOLD_MS = 5 * 60_000;
 /** Periodic check cadence while the tab stays open. */
-export const UPDATE_GUARD_INTERVAL_MS = 15 * 60_000;
+export const UPDATE_GUARD_INTERVAL_MS = 60_000;
 
 const ENTRY_ASSET_RE = /\/assets\/([A-Za-z0-9._-]+-[A-Za-z0-9_-]{6,}\.js)/;
 
@@ -170,7 +170,8 @@ export function isUpdateGuardBusy(): boolean {
 
 let installed = false;
 
-function runningBuildStamp(): string | null {
+/** Stamp of the bundle this tab is actually running (UI proof). */
+export function getRunningBuildStamp(): string | null {
   // This module is bundled into the entry chunk, so import.meta.url
   // is the entry chunk's own hashed URL in production builds.
   const fromModule = extractEntryStamp(import.meta.url);
@@ -200,7 +201,7 @@ export function installUpdateGuard(): void {
   if (installed || typeof window === 'undefined') return;
   installed = true;
   const guard = createUpdateGuard({
-    runningStamp: runningBuildStamp(),
+    runningStamp: getRunningBuildStamp(),
     fetchLiveStamp: fetchLiveEntryStamp,
     reload: () => window.location.reload(),
     isBusy: isUpdateGuardBusy,
@@ -228,6 +229,11 @@ export function installUpdateGuard(): void {
       void guard.onVisible();
     }
   });
+  // Owner 2026-12-10 09:21: a fix had landed on Cloudflare minutes
+  // earlier but the open tab still showed the old behaviour — the
+  // 15-minute cadence left stale tabs running stale code. Check at
+  // boot and every minute; the entry HTML is ~1 KB, no-store.
+  void guard.check();
   window.setInterval(() => {
     void guard.check();
   }, UPDATE_GUARD_INTERVAL_MS);

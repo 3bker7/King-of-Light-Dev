@@ -6,3 +6,9 @@
 # Entry page: always revalidate so a new deploy lands immediately.
 /
   Cache-Control: public, max-age=0, must-revalidate
+
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate

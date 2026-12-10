@@ -54,6 +54,20 @@ function rainWindow(gameDay: number): { start: number; dur: number } | null {
   };
 }
 
+/** Storm fog range, clamped so the kingdom centre (camera distance
+ * 155) can never be swallowed: near stays beyond the camera. */
+export function stormFogRange(
+  k: number,
+  baseNear: number,
+  baseFar: number
+): { near: number; far: number } {
+  const t = Math.max(0, Math.min(1, k));
+  return {
+    near: baseNear + (170 - baseNear) * t,
+    far: baseFar + (265 - baseFar) * t,
+  };
+}
+
 export function evaluateWeather(
   gameDay: number,
   secondsOfDay: number
