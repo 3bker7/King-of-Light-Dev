@@ -35,7 +35,13 @@ depleting. They are different worlds.
   8,243 and 165 on one kingdom; 15,343 and 444 against 12,843 and 110 on the other.
 - With the game's settings and no brakes, the kingdom explodes past the window: 808,122 people by year 233.
   The 120-year cap is currently the only thing stopping that.
-- To close: Ahmed picks which settings the played world should have. The cap question depends on it.
+- A third option belongs here: the game runs with no emergence layer, which pins the trust of strangers,
+  thrift, schooling and the regard for trade at their defaults so none of them can ever move. With the layer
+  on, trust starts at 0.45 and climbs to 0.68 and 0.79, schooling runs, and wealth inequality falls on both
+  kingdoms (0.423 and 0.402 to 0.385 and 0.326). That is the first lever found that moves concentration the
+  same way on both.
+- To close: Ahmed picks which settings the played world should have, and whether the culture layer is one of
+  them. The cap question depends on it.
 
 ## 4. Should a household short of coin be able to sell ground back to the crown?
 
