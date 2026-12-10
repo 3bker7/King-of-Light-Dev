@@ -1,0 +1,77 @@
+# Open decisions, in one place
+
+These are Ahmed's to make. Nothing here is a plan and nothing changes because it is listed. Each line
+says what the choice is, what the measurements say the options do, and what would settle it.
+
+Settings note: "the game's settings" means the economy built the way the game builds it, a seed and
+nothing else, so the brakes are off, there is no soil depletion and no politics. "The older settings" means
+the brakes on and the soil depleting, which is what the first two weeks of notes used.
+
+---
+
+## 1. Should the political layer be wired into the game at all?
+
+Right now it is not. The model's politics is reached only by a test harness; the game never calls it.
+So the played game has no politics in it, whatever the model can do.
+
+- Measured: no political current, crisis or answer ever runs in the played game. Nothing.
+- To close: Ahmed says yes or no. If yes, the next measurement is what wiring it changes in a played year.
+
+## 2. How long should the economy's shadow run?
+
+It stops at 120 years, and it does not hand over at the end: it returns the same record unchanged for every
+year after, so a long game shows an economy identical at year 400 and at year 120.
+
+- Measured: inside 120 years the town is small. On the older settings the kingdom has 8 workshops at year
+  120 and 3 on the second kingdom; everything worth measuring happens in years 300 to 900.
+- To close: Ahmed picks a horizon. Anything past 120 needs the settings question below answered first.
+
+## 3. Which settings should the shadow run with?
+
+The game passes a seed and nothing else. The notes measured a world with the brakes on and the soil
+depleting. They are different worlds.
+
+- Measured at year 120, the game's settings against the older ones: 6,705 people and 108 workshops against
+  8,243 and 165 on one kingdom; 15,343 and 444 against 12,843 and 110 on the other.
+- With the game's settings and no brakes, the kingdom explodes past the window: 808,122 people by year 233.
+  The 120-year cap is currently the only thing stopping that.
+- To close: Ahmed picks which settings the played world should have. The cap question depends on it.
+
+## 4. Should a household short of coin be able to sell ground back to the crown?
+
+- Measured on the older settings: workshops at year 120 go from 165 to 240 on one kingdom and 110 to 165 on
+  the other, and the price of ground does not move. It is the cheapest fix found for a town that cannot
+  grow.
+- The other two land doors were read on the game's settings and are worse: a market between families moves
+  the workshop count in opposite directions on the two kingdoms (108 to 173, 444 to 278), and closing the
+  crown's sale concentrates the ground harder (top tenth's share 0.640 to 0.689 and 0.655 to 0.704).
+- None of the three breaks up the wealthiest tenth's holding.
+- To close: Ahmed says whether the door opens, and whether the goal is more workshops or less concentration,
+  because no door found so far does the second.
+
+## 5. When a household buys ground, should the coin reach the crown, or leave the world?
+
+Today it leaves the world. The coin goes out of the household's purse and the crown's purse is not credited;
+only tax, the workshop fee, dead households' estates and heirless purses feed the crown.
+
+- Measured in the final year of the window: 3,734 and 4,764 paid for ground against 18,972 and 21,940 of
+  cash held in total, while the crown's purse held 748 and 846.
+- This is why the median household holds nothing: every household with spare coin spends half of it on
+  ground and that coin does not come back.
+- To close: Ahmed says which he wants. If the crown should be paid, it is one line.
+
+## 6. Should the workshop entry fee stay at zero?
+
+It is wired and its default is zero, and the game builds the economy with no ruler to raise it.
+
+- Measured: 553 and 1,005 workshops opened over the window and the crown's purse received nothing for any
+  of them. The gate is the founder's own coin and skill, and the crown is not a party to it.
+- To close: Ahmed says whether a ruler should be able to tax entry, and at what level. It is one number.
+
+## 7. Do the two authored birth elasticities stay as they are?
+
+The two numbers that make births follow income (-0.28) and skill (-0.18) are the largest single lever found.
+
+- Measured: with both set to zero the kingdom is about six times bigger at year 300.
+- They are authored values, not measured results, and they are Ahmed's.
+- To close: Ahmed says keep or change. Any change should be re-measured on both kingdoms.
