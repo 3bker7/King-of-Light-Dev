@@ -13,7 +13,7 @@ Years where more workshops lose than earn: 41, 55 and 63 of 400 as is, against 2
 
 ## Reading
 - The change triples the number of workshops on all three seeds, and raises total workshop capital on two of them. So the wage rule really is what keeps the workshops few.
-- It does not give a town class. The hands hired in town follow total workshop capital (a tenth of a capital unit per hand), and the change moved capital into more, smaller workshops rather than into more capital. On seed 7 the workshops are 1,671 and each has eight units of capital against thirty-five before, and the town hires fewer hands than before.
+- It does not give a town class. The hands hired in town follow total workshop capital at three capital units per hand (0.3 hands per unit, the kingdom's own constant), and the change moved capital into more, smaller workshops rather than into more capital. On seed 7 the workshops are 1,671 and each has eight units of capital against thirty-five before, and the town hires fewer hands than before.
 - And the kingdom gets smaller on all three seeds, by fifteen to forty percent, so a cheaper town wage is not free: it changes who survives.
 - So the wage rule is one real defect in the chain, but it is not the thing that makes a town class. What makes a town class is total workshop capital, which is what the founders can put in and keep in.
 
