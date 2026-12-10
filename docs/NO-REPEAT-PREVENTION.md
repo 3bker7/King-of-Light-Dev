@@ -724,3 +724,18 @@ permanent throttle. (2) index.html carries a pure-HTML boot
 fallback inside #root (replaced by React on mount) so a slow,
 stale-cached, or failed bundle never shows a blank green screen.
 Guard: tests/perf-fps3-throttle-test.ts wiring checks.
+
+## Building bodies vanished on Redmi 13/Brave only (2026-12-10)
+Owner live defect 09:12: UI, foundations/blob shadows, instanced
+crops, cloth flag and citizens rendered, but no building body did,
+while desktop simulation of the same bundle showed buildings.
+Merged geometry was measured clean headless (finite positions,
+valid indices, sane bounds), so the failure is device-class
+specific. Rule: touch (coarse-pointer) devices isolate the
+suspect paths — original unmerged body parts
+(mergeBodies: !coarsePointer), no roughnessMap sharing the sRGB
+colour map, DoubleSide body materials (touchSafe library).
+Desktop keeps the measured same-material merge. Never re-enable
+merged bodies or roughnessMap sharing on touch without Redmi 13
+device proof. Guard: tests/night-building-visibility-test.ts
+touch-safe checks (57/57).

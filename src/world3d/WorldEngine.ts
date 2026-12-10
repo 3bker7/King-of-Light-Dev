@@ -900,7 +900,10 @@ export class WorldEngine {
 
     this.buildingLib = createBuildingLibrary(
       this.awningTexture,
-      this.unstaffedTexture
+      this.unstaffedTexture,
+      // Touch GPU/driver isolation for vanished building bodies
+      // (owner Redmi 13/Brave 2026-12-10 09:12).
+      { touchSafe: this.coarsePointer }
     );
     this.weatherFx = createWeatherFx(this.dustTexture);
     this.scene.add(this.weatherFx.group);
@@ -2475,7 +2478,9 @@ export class WorldEngine {
         cube.id,
         0,
         'palace',
-        false
+        false,
+        'base',
+        { mergeBodies: !this.coarsePointer }
       );
       handle.root.scale.setScalar(0.52);
       handle.root.position.set(center.x, groundY + 0.04, center.z);
@@ -2803,9 +2808,13 @@ export class WorldEngine {
             entry.themeId,
             animateRise,
             packageId,
-            entry.themeId === 'pasture'
-              ? { pastureAnimal: cube.pastureAnimal ?? 'sheep' }
-              : undefined
+            {
+              pastureAnimal:
+                entry.themeId === 'pasture'
+                  ? cube.pastureAnimal ?? 'sheep'
+                  : undefined,
+              mergeBodies: !this.coarsePointer,
+            }
           );
           handle.root.position.set(pos.x, groundY, pos.z);
           handle.bodyGroup.scale.set(1, 1, 1);

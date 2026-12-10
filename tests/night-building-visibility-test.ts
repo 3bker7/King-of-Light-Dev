@@ -87,6 +87,41 @@ assert.ok(blueDominance(night.sunColorHex) <= 75, 'moonlight not saturated blue'
 assert.ok(blueDominance(night.hemiSkyHex) <= 65, 'hemisphere sky not saturated blue');
 checks += 8;
 
+// Owner Redmi 13/Brave 2026-12-10 09:12: foundations, crops, cloth
+// and citizens rendered but NO building body did, while the same
+// bundle showed buildings in desktop simulation. Touch devices must
+// isolate the suspect paths: original unmerged body parts, no
+// roughnessMap sharing the colour map, DoubleSide body materials.
+const touchLib = createBuildingLibrary(tex, tex, { touchSafe: true });
+for (const mat of Object.values(touchLib.materials)) {
+  if ((mat as any).isMeshStandardMaterial) {
+    assert.equal((mat as any).roughnessMap, null, 'touch-safe: no roughnessMap');
+    assert.equal(mat.side, THREE.DoubleSide, 'touch-safe: DoubleSide');
+  }
+}
+checks += 2;
+for (const theme of ['palace', 'house', 'shop'] as const) {
+  const h = createBuildingVisual(touchLib, 'k', 1, 0, theme, false, 'base', {
+    mergeBodies: false,
+  });
+  let meshes = 0;
+  h.bodyGroup.traverse((o: any) => {
+    if (!o.isMesh) return;
+    meshes += 1;
+    assert.notEqual(o.name, 'mergedStatic', `${theme} touch body unmerged`);
+    assert.equal(o.visible, true, `${theme} touch part visible`);
+    assert.equal(o.frustumCulled, false, `${theme} touch part never culled`);
+    assert.equal(o.matrixAutoUpdate, true, `${theme} touch part matrix live`);
+    const pos = o.geometry.attributes.position;
+    assert.ok(pos && pos.count > 0, `${theme} touch part has vertices`);
+    for (let i = 0; i < pos.array.length; i++) {
+      assert.ok(Number.isFinite(pos.array[i]), `${theme} touch part finite`);
+    }
+  });
+  assert.ok(meshes >= 5, `${theme} touch original parts present (${meshes})`);
+  checks += 6;
+}
+
 const engine = readFileSync(
   new URL('../src/world3d/WorldEngine.ts', import.meta.url),
   'utf8'

@@ -217,7 +217,8 @@ function createPrismRoofGeometry(width: number, height: number, depth: number): 
 
 export function createBuildingLibrary(
   awningTexture: THREE.CanvasTexture,
-  unstaffedTexture: THREE.CanvasTexture
+  unstaffedTexture: THREE.CanvasTexture,
+  options?: { touchSafe?: boolean }
 ): BuildingLibrary {
   const ownedTextures = {
     plaster: createPlasterTexture(4),
@@ -508,6 +509,23 @@ export function createBuildingLibrary(
       polygonOffsetUnits: -2,
     }),
   };
+
+  // Owner Redmi 13/Brave 2026-12-10 09:12: foundations, instanced
+  // crops, cloth and citizens rendered but no building body did,
+  // while desktop simulation showed the same bundle's buildings.
+  // On touch devices isolate the suspect material state: no
+  // roughnessMap sharing the sRGB colour map, and DoubleSide so a
+  // driver winding/culling quirk can never erase a body. Colours,
+  // maps, roughness scalars and shadows are unchanged.
+  if (options?.touchSafe) {
+    for (const mat of Object.values(materials)) {
+      if (mat instanceof THREE.MeshStandardMaterial) {
+        mat.roughnessMap = null;
+        mat.side = THREE.DoubleSide;
+        mat.needsUpdate = true;
+      }
+    }
+  }
 
   const roundedFullShape = createRoundedRectShape(8.2, 8.2, 1.5);
   const roundedFullPlot = new THREE.ExtrudeGeometry(roundedFullShape, {
@@ -5044,7 +5062,7 @@ export function createBuildingVisual(
   themeId: ThemeId,
   animateRise: boolean,
   packageId: PackageId = 'base',
-  options?: { pastureAnimal?: PastureAnimalType }
+  options?: { pastureAnimal?: PastureAnimalType; mergeBodies?: boolean }
 ): BuildingVisualHandle {
   const footprint = THEMES[themeId].footprint;
   const root = new THREE.Group();
@@ -5320,8 +5338,15 @@ export function createBuildingVisual(
   if (farmCropsMesh) mergeExclude.add(farmCropsMesh);
   const beaconMesh = bodyGroup.getObjectByName('signalLight');
   if (beaconMesh) mergeExclude.add(beaconMesh);
-  mergeStaticMeshes(bodyGroup, { exclude: mergeExclude, liveMatrix: true });
-  if (shelfGroup) {
+  // Touch isolation (owner Redmi 13/Brave 2026-12-10 09:12): merged
+  // body geometry is a named suspect on that GPU/driver class, so
+  // touch devices render the original parts. The entered-suspension
+  // fix removed the real FPS cap, so the extra draws are affordable;
+  // desktop keeps the measured same-material merge.
+  if (options?.mergeBodies !== false) {
+    mergeStaticMeshes(bodyGroup, { exclude: mergeExclude, liveMatrix: true });
+  }
+  if (shelfGroup && options?.mergeBodies !== false) {
     mergeStaticMeshes(shelfGroup, { directChildrenOnly: true, liveMatrix: true });
     for (const tier of shelfGroup.children) {
       if (!tier.name.startsWith('shelfTier')) continue;
