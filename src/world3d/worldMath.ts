@@ -516,7 +516,7 @@ export function buildOrganicShoreLoop(
     const a = loop[i];
     const b = loop[(i + 1) % n];
     const len = Math.hypot(b.x - a.x, b.z - a.z) || 1;
-    const steps = Math.max(2, Math.round(len / 2.2));
+    const steps = Math.max(2, Math.round(len / 1.6));
     // Outward normal for clockwise XZ loop: (dz, -dx).
     const nx = (b.z - a.z) / len;
     const nz = -(b.x - a.x) / len;
@@ -524,7 +524,7 @@ export function buildOrganicShoreLoop(
       const t = sIdx / steps;
       const px = a.x + (b.x - a.x) * t;
       const pz = a.z + (b.z - a.z) * t;
-      const off = 0.4 + fbmNoise(px * 0.09 + 23.5, pz * 0.09 - 12.8) * 1.7;
+      const off = 0.2 + fbmNoise(px * 0.09 + 23.5, pz * 0.09 - 12.8) * 2.6; // V2.6 stronger cove/bulge
       pts.push({ x: px + nx * off, z: pz + nz * off });
     }
   }

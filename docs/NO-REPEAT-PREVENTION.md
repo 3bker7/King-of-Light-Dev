@@ -1051,3 +1051,25 @@ quarter price unchanged. Guard: tests/v25-organic-ground-test.ts
 (shore subdivision/no long straight runs/no foamShape, grain scale,
 warp, plateau undulation). Dev only until live simulation passes
 and owner-device proof.
+
+## V2.6 — Gemini ground images, inspected before overlay (owner 14:29-14:51)
+Cause: V2.4/V2.5 procedural detail still read live as mottled
+patches with a rectangular sea strip; the seeded sea was a single
+column of cells, so no texture/shoreline offset could fix its
+strip structure. Owner redirected: backup first (done, verified,
+~/workspace/backups/noor-2026-12-10-1430), show Gemini the design
+files first, generate images in our format/style, inspect before
+overlay so the screen never darkens, take what he made and adjust
+it ourselves. Inspection: detail tile opaque JPEG mean ~231
+(sat 0.13, usable); composite quarters opaque but edge mismatch
+~44 (not seamless as-is) — cropped quarters, crossfade-seamed
+(edge diff <0.5), blended the detail grain in, lightened to a
+bright detail atlas (mean ~220, 62KB) because it multiplies
+vertex colours; isometric coast reference rejected as a texture
+(cube/background), used only as shore-shape guidance. Fix:
+per-vertex biome weights blend atlas quadrants in shader;
+seeded sea reshaped to a 2-wide bay; calmer biome family and
+shore tint close to desert (no pale halo); stronger organic
+shore offset. Kingdom brick ground untouched. Guard:
+tests/v26-gemini-ground-test.ts. Dev only until live simulation
+passes and owner-device proof.

@@ -14,7 +14,7 @@ import {
 
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
-ok(GAME_VERSION === 'V2.5', `plain version is V2.5 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V2.6', `plain version is V2.6 (got ${GAME_VERSION})`);
 ok(TERRAIN_SEGMENTS <= 144, 'terrain mesh not heavier');
 
 // Biomes still share the real kingdom annulus (45,45).

@@ -243,6 +243,25 @@ export function createNaturalGroundTexture(maxAnisotropy: number): THREE.CanvasT
   return tex;
 }
 
+// V2.6 (owner 14:29-14:51: Gemini images in our format, inspect
+// before overlay so the screen never darkens; take what he made
+// and adjust it ourselves): atlas cropped from Gemini's composite
+// (desert/plain/plateau/shore quadrants) blended with his neutral
+// detail tile, made seamless, and lightened to a bright detail
+// range (mean ~220) because it multiplies vertex biome colours —
+// a dark/saturated image would darken the whole screen. Opaque
+// JPEG, no alpha. The isometric coast reference was rejected as a
+// texture (cube/background) and used only as shore-shape guidance.
+export function createGeminiGroundAtlasTexture(maxAnisotropy: number): THREE.Texture {
+  const tex = new THREE.TextureLoader().load('/textures/ground-atlas.jpg');
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(14, 14);
+  tex.anisotropy = Math.min(16, maxAnisotropy);
+  return tex;
+}
+
 export function createSandBumpTexture(maxAnisotropy: number): THREE.CanvasTexture {
   const size = 512;
   const [canvas, ctx] = createCanvas(size, size);

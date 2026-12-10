@@ -80,7 +80,7 @@ import {
   createAwningTexture,
   createBlobShadowTexture,
   createFootprintDecalTexture,
-  createNaturalGroundTexture,
+  createGeminiGroundAtlasTexture,
   createPriceTagTexture,
   createSandBumpTexture,
   createSandTexture,
@@ -553,7 +553,7 @@ export class WorldEngine {
   private currentLampGlow = 0;
 
   private readonly sandTexture: THREE.CanvasTexture;
-  private readonly naturalGroundTexture: THREE.CanvasTexture;
+  private readonly naturalGroundTexture: THREE.Texture;
   private readonly sandBumpTexture: THREE.CanvasTexture;
   private readonly waterTexture: THREE.CanvasTexture;
   private readonly skyTexture: THREE.CanvasTexture;
@@ -909,7 +909,7 @@ export class WorldEngine {
     // Procedural Canvas Textures
     const maxAniso = this.renderer.capabilities.getMaxAnisotropy();
     this.sandTexture = createSandTexture(maxAniso);
-    this.naturalGroundTexture = createNaturalGroundTexture(maxAniso);
+    this.naturalGroundTexture = createGeminiGroundAtlasTexture(maxAniso);
     this.sandBumpTexture = createSandBumpTexture(maxAniso);
     this.waterTexture = createWaterWaveTexture(maxAniso);
     this.awningTexture = createAwningTexture(maxAniso);
@@ -946,6 +946,12 @@ export class WorldEngine {
       'color',
       new THREE.BufferAttribute(new Float32Array(vertCount * 3), 3)
     );
+    // V2.6: per-vertex biome weights (desert, plain, plateau, shore)
+    // blend the Gemini atlas quadrants in the wilderness material.
+    this.terrainGeometry.setAttribute(
+      'aBiome',
+      new THREE.BufferAttribute(new Float32Array(vertCount * 4), 4)
+    );
 
     // V2.0: guaranteed-visible basic terrain (same isolation as
     // building bodies / people / lamps). MeshStandardMaterial PBR
@@ -963,6 +969,31 @@ export class WorldEngine {
       map: this.naturalGroundTexture,
       vertexColors: true,
     });
+    // V2.6: sample the Gemini atlas quadrant per biome weight
+    // (desert TL, plain TR, plateau BL, shore BR in image space;
+    // texture v is flipped, so desert/plain are v-high quadrants).
+    // Atlas is bright detail only — vertex colour carries the tint,
+    // so overlaying it cannot darken the screen.
+    this.terrainMaterial.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>',
+          '#include <common>\nattribute vec4 aBiome;\nvarying vec4 vBiome;')
+        .replace('#include <begin_vertex>',
+          '#include <begin_vertex>\nvBiome = aBiome;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>',
+          '#include <common>\nvarying vec4 vBiome;')
+        .replace('#include <map_fragment>', `
+          vec2 tileUv = fract(vMapUv);
+          vec2 qUv = 0.02 + tileUv * 0.46;
+          vec4 atlasSample =
+            texture2D(map, qUv + vec2(0.0, 0.5)) * vBiome.x +
+            texture2D(map, qUv + vec2(0.5, 0.5)) * vBiome.y +
+            texture2D(map, qUv + vec2(0.0, 0.0)) * vBiome.z +
+            texture2D(map, qUv + vec2(0.5, 0.0)) * vBiome.w;
+          diffuseColor *= atlasSample;`);
+    };
+    this.terrainMaterial.customProgramCacheKey = () => 'v26-gemini-atlas';
     this.ownedTerrainMaterial = new THREE.MeshBasicMaterial({
       map: this.sandTexture,
       vertexColors: true,
@@ -2602,6 +2633,7 @@ export class WorldEngine {
   ): void {
     const pos = this.terrainGeometry.attributes.position as THREE.BufferAttribute;
     const col = this.terrainGeometry.attributes.color as THREE.BufferAttribute;
+    const biomeAttr = this.terrainGeometry.attributes.aBiome as THREE.BufferAttribute;
 
     // V2.4 (owner 14:06-14:08): whole ground harmonious/natural,
     // brick-drawn kingdom left alone. Owned tint/texture/height are
@@ -2610,14 +2642,14 @@ export class WorldEngine {
     // material has no lighting, so flat colour read as dirt stains).
     const pharaonic = this.groundSkinId === 'pharaonic_stone';
     const ownedTint = new THREE.Color(pharaonic ? 0xe2c491 : 0xe2c491); // purchased: flat, normal, pale sand (unchanged)
-    const desertTint = new THREE.Color(pharaonic ? 0xd3ae6e : 0xd3ae6e); // pale natural sand
-    const plainTint = new THREE.Color(pharaonic ? 0x7aa25c : 0x7aa25c); // soft meadow green
-    const plateauTint = new THREE.Color(pharaonic ? 0xa67a55 : 0xa67a55); // sandstone plateau
+    const desertTint = new THREE.Color(pharaonic ? 0xd3ae6e : 0xd3ae6e); // V2.6 calm family
+    const plainTint = new THREE.Color(pharaonic ? 0x7aa25c : 0x7aa25c); // V2.6 softer meadow
+    const plateauTint = new THREE.Color(pharaonic ? 0xa67a55 : 0xa67a55); // V2.6 sandstone
     const plateauTopTint = new THREE.Color(0xc4a075); // sunlit flat top
     const plateauStrataTint = new THREE.Color(0x9a7355); // calm rock strata
     const outerTint = new THREE.Color(pharaonic ? 0xb08d5f : 0xb08d5f);
     const seaBedTint = new THREE.Color(0x7fa8a0);
-    const shoreSandTint = new THREE.Color(0xd3ba8a); // clean calm shore
+    const shoreSandTint = new THREE.Color(0xcbb083); // V2.6 shore close to desert (no pale halo ring)
     const wetSandTint = new THREE.Color(0x9a7f57);
     const wornTint = new THREE.Color(pharaonic ? 0xa98f63 : 0xa8895c);
     const wornFactor = pharaonic ? 0.3 : 0.15;
@@ -2711,8 +2743,13 @@ export class WorldEngine {
         (ownedMottle * ownedBlend + wildMottle * wild);
       c.multiplyScalar(shade);
       col.setXYZ(i, c.r, c.g, c.b);
+      // V2.6 atlas weights: shore quadrant takes over in the basin.
+      const landW = 1 - basinBlend;
+      biomeAttr.setXYZW(i,
+        lf.desert * landW, lf.plain * landW, lf.plateau * landW, basinBlend);
     }
     col.needsUpdate = true;
+    biomeAttr.needsUpdate = true;
 
     // Partition triangles: owned kingdom ground (original sand
     // material, group 1) vs wilderness (natural material, group 0).

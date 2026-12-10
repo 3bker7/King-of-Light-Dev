@@ -1355,8 +1355,11 @@ export const SEEDED_ROCKY_COORDS: ReadonlyArray<[number, number]> = [
 export const SEEDED_FOREST_COORDS: ReadonlyArray<[number, number]> = [
   [11, 8], [10, 7], [9, 7], [8, 7], [8, 8], [11, 6],
 ];
+// V2.6: bay shape (2 cols wide at the shore, tapering north) —
+// the old single column read as a blue strip/rectangle live even
+// with an organic shoreline offset; texture cannot fix structure.
 export const SEEDED_SEA_COORDS: ReadonlyArray<[number, number]> = [
-  [8, 11], [7, 11], [6, 11], [5, 11],
+  [8, 10], [8, 11], [7, 11], [6, 11],
 ];
 
 export const SEEDED_VILLAGE_COORDS: ReadonlyArray<[number, number]> = [
