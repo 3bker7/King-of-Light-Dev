@@ -6,6 +6,10 @@ export const CELL_SIZE = 10;export const PLAYABLE_SIZE = GRID_SIZE * CELL_SIZE; 
 export const PLAYABLE_HALF = PLAYABLE_SIZE / 2; // 60 units
 export const TERRAIN_SIZE = 340; // Extended wilderness fading into fog
 export const TERRAIN_SEGMENTS = 144;
+// V3.8 seamless world: detailed centre chunk dissolves into one
+// horizon chunk sampled from the SAME shore/height/colour field.
+// No fixed sandbox patch edge can enter the camera frustum.
+export const WORLD_HORIZON = 1600;
 export const WATER_SURFACE_Y = -0.32;
 export const SEA_DEPTH = -2.25;
 
@@ -739,7 +743,7 @@ export function offsetPolygonLoop(
 export function extendSeaLoopToHorizon(
   loop: Array<{ x: number; z: number }>
 ): Array<{ x: number; z: number }> {
-  const HORIZON = TERRAIN_SIZE / 2 + 5;
+  const HORIZON = WORLD_HORIZON;
   return loop.map((p) => ({
     x: p.x >= PLAYABLE_HALF - 0.1 ? HORIZON : p.x,
     z: p.z <= -PLAYABLE_HALF + 0.1 ? -HORIZON : p.z,
@@ -761,6 +765,10 @@ export function buildOrganicShoreLoop(
       minZ = Math.min(minZ, p.z); maxZ = Math.max(maxZ, p.z);
     }
     minX -= 12; maxX += 12; minZ -= 12; maxZ += 12;
+    // V3.8 chunked contour: detailed SDF only inside fog range;
+    // horizon terrain/water dissolve beyond it (no 1600u grid).
+    minX=Math.max(minX,-340); maxX=Math.min(maxX,340);
+    minZ=Math.max(minZ,-340); maxZ=Math.min(maxZ,340);
     const nx = Math.ceil((maxX - minX) / step) + 1;
     const nz = Math.ceil((maxZ - minZ) / step) + 1;
     const val = new Float32Array(nx * nz);
@@ -962,12 +970,12 @@ export function buildOrganicShoreLoop(
   if (seaCoords && seaCoords.length > 0) {
     const { eastMaxZ, northMinX } = seaEdgeInfo(seaCoords);
     for (const p of dense) {
-      if (eastMaxZ !== null && p.x > PLAYABLE_HALF && p.x < TERRAIN_SIZE / 2 &&
+      if (eastMaxZ !== null && p.x > PLAYABLE_HALF && p.x < WORLD_HORIZON &&
           p.z > eastMaxZ - 5) {
         const southEdgeZ = eastMaxZ + CELL_SIZE / 2;
         p.z = eastExtensionShoreZ(p.x, southEdgeZ) + (p.z - southEdgeZ);
       }
-      if (northMinX !== null && p.z < -PLAYABLE_HALF && p.z > -TERRAIN_SIZE / 2 &&
+      if (northMinX !== null && p.z < -PLAYABLE_HALF && p.z > -WORLD_HORIZON &&
           p.x < northMinX + 5) {
         const westEdgeX = northMinX - CELL_SIZE / 2;
         p.x = northExtensionShoreX(p.z, westEdgeX) + (p.x - westEdgeX);

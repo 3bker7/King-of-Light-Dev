@@ -29,7 +29,7 @@ import {
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
 
-ok(GAME_VERSION === 'V3.7', `plain version is V3.7 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.8', `plain version is V3.8 (got ${GAME_VERSION})`);
 const engine = readFileSync('src/world3d/WorldEngine.ts', 'utf8');
 ok(engine.includes('0xe2c491'), 'owned tint unchanged');
 ok(!engine.includes('foamShape'), 'no foam halo shape');
@@ -103,7 +103,7 @@ ok(coastPts > 60, `coast densely sampled (${coastPts} pts)`);
 // Rendered water shape (spline through shore points) must not
 // bulge south into the beach frontage: sampled shape points in
 // x 40..60 stay north of z=23 (beach strip z 23..30 always sand).
-const shapePts = buildOrganicLoopShape(shore).getSpacedPoints(600);
+const shapePts = buildOrganicLoopShape(shore).getPoints(2000);
 let frontageShapePts = 0;
 for (const p of shapePts) {
   const z = -p.y;

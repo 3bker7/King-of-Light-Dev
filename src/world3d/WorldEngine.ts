@@ -114,6 +114,7 @@ import {
   sampleRoundedLoopPoints3D,
   TERRAIN_SEGMENTS,
   TERRAIN_SIZE,
+  WORLD_HORIZON,
   WATER_SURFACE_Y,
   worldToCell,
 } from './worldMath';
@@ -585,6 +586,8 @@ export class WorldEngine {
   private readonly ownedTerrainMaterial: THREE.MeshBasicMaterial;
   private readonly terrainSkinTint = new THREE.Color(0xffffff);
   private readonly terrainMesh: THREE.Mesh;
+  private readonly horizonTerrainGeometry: THREE.PlaneGeometry;
+  private readonly horizonTerrainMesh: THREE.Mesh;
 
   private readonly boundaryGroup = new THREE.Group();
   private readonly provinceRoadsGroup = new THREE.Group();
@@ -1025,6 +1028,26 @@ export class WorldEngine {
     this.terrainMesh.receiveShadow = true;
     this.terrainMesh.castShadow = false;
     this.scene.add(this.terrainMesh);
+    // V3.8 horizon chunk: one coarse outer ring/plane under the
+    // detailed centre, rebuilt only with terrain (partial update:
+    // neighbours/search/visit never rebuild it). Same material,
+    // same shore field, heights and colours — edges dissolve into
+    // fog/horizon instead of showing a sandbox rectangle.
+    this.horizonTerrainGeometry = new THREE.PlaneGeometry(
+      WORLD_HORIZON * 2, WORLD_HORIZON * 2, 128, 128);
+    this.horizonTerrainGeometry.rotateX(-Math.PI / 2);
+    const hUv = this.horizonTerrainGeometry.attributes.uv as THREE.BufferAttribute;
+    for (let i = 0; i < hUv.count; i++) hUv.setXY(i, hUv.getX(i) * 48, hUv.getY(i) * 48);
+    const hCount = this.horizonTerrainGeometry.attributes.position.count;
+    this.horizonTerrainGeometry.setAttribute('color',
+      new THREE.BufferAttribute(new Float32Array(hCount * 3), 3));
+    this.horizonTerrainGeometry.setAttribute('aBiome',
+      new THREE.BufferAttribute(new Float32Array(hCount * 4), 4));
+    this.horizonTerrainMesh = new THREE.Mesh(
+      this.horizonTerrainGeometry, this.terrainMaterial);
+    this.horizonTerrainMesh.position.y = -0.08;
+    this.horizonTerrainMesh.receiveShadow = false;
+    this.scene.add(this.horizonTerrainMesh);
 
     // Water materials (shared across merged lake meshes)
     // V2.2: basic water — guaranteed visible on touch, cheaper,
@@ -1516,12 +1539,8 @@ export class WorldEngine {
       const x = 45 + n.dx * 90, z = 45 + n.dy * 90;
       this.neighbourPositions.set(n.uid, { x, z });
       const g = new THREE.Group();
-      const ground = new THREE.Mesh(
-        new THREE.CircleGeometry(34, 28),
-        new THREE.MeshBasicMaterial({ color: pat.plain })
-      );
-      ground.rotation.x = -Math.PI / 2; ground.position.y = 0.06;
-      g.add(ground);
+      // V3.8: no separate neighbour ground disc — capital stands
+      // on the one continuous terrain, so no sandbox border ring.
       const wallMat = new THREE.MeshBasicMaterial({ color: 0xf3e2c2 });
       const roofMat = new THREE.MeshBasicMaterial({ color: pat.plateau });
       const blocks: Array<[number,number,number,number]> = [[0,0,10,12],[-14,8,6,6],[14,8,6,6],[-12,-12,5,5],[12,-12,5,5]];
@@ -2878,6 +2897,32 @@ export class WorldEngine {
       this.terrainGeometry.addGroup(0, wildIdx.length, 0);
       this.terrainGeometry.addGroup(wildIdx.length, ownedIdx.length, 1);
     }
+    this.rebuildHorizonTerrain(seaCoords);
+  }
+
+  private rebuildHorizonTerrain(seaCoords: Array<{x:number;z:number}>): void {
+    const pos = this.horizonTerrainGeometry.attributes.position as THREE.BufferAttribute;
+    const col = this.horizonTerrainGeometry.attributes.color as THREE.BufferAttribute;
+    const biome = this.horizonTerrainGeometry.attributes.aBiome as THREE.BufferAttribute;
+    const pattern = KINGDOM_TERRAIN_PATTERNS[getKingdomTerrainPatternIndex()];
+    const desert = new THREE.Color(pattern.desert), plain = new THREE.Color(pattern.plain);
+    const plateau = new THREE.Color(pattern.plateau), seaBed = new THREE.Color(0x5f8f96);
+    const beach = new THREE.Color(0xe6cd9a), c = new THREE.Color();
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), z = pos.getZ(i);
+      pos.setY(i, getTerrainHeightAt(x, z, seaCoords));
+      const lf = getLandformWeightsAt(x, z);
+      c.setRGB(desert.r*lf.desert+plain.r*lf.plain+plateau.r*lf.plateau,
+        desert.g*lf.desert+plain.g*lf.plain+plateau.g*lf.plateau,
+        desert.b*lf.desert+plain.b*lf.plain+plateau.b*lf.plateau);
+      const basin = getSeaBasinBlendAt(x, z, seaCoords);
+      if (basin > 0) c.lerp(getSeaShoreDistAt(x,z,seaCoords) < 0 ? seaBed : beach, basin);
+      col.setXYZ(i, c.r, c.g, c.b);
+      const landW = 1 - basin;
+      biome.setXYZW(i, lf.desert*landW, lf.plain*landW, lf.plateau*landW, basin);
+    }
+    pos.needsUpdate = true; col.needsUpdate = true; biome.needsUpdate = true;
+    this.horizonTerrainGeometry.computeVertexNormals();
   }
 
   private rebuildOwnedBoundaryRibbon(ownedSet: Set<string>): void {
@@ -4614,6 +4659,7 @@ export class WorldEngine {
     this.seaSparkles = [];
 
     this.terrainGeometry.dispose();
+    this.horizonTerrainGeometry.dispose();
     this.terrainMaterial.dispose();
     this.ownedTerrainMaterial.dispose();
     this.waterMaterial.dispose();
