@@ -30,19 +30,19 @@ check('running build stamp getter exported for UI proof',
   typeof getRunningBuildStamp === 'function');
 
 const perfSrc = readFileSync(new URL('../src/components/perf.tsx', import.meta.url), 'utf8');
-check('perf section shows the running build stamp', perfSrc.includes('getRunningBuildStamp'));
+check('perf section shows the plain version', perfSrc.includes('GAME_VERSION'));
 
 // Owner 2026-12-10 09:30: version in small type at the bottom of the
 // loading/entry screen, before entering, so published builds are
 // identifiable without opening settings.
 const entrySrc = readFileSync(
   new URL('../src/components/EntryExperience.tsx', import.meta.url), 'utf8');
-check('entry screen imports running build stamp',
+check('entry screen imports plain version',
   entrySrc.includes("from '../game/updateGuard'") &&
-  entrySrc.includes('getRunningBuildStamp'));
+  entrySrc.includes('GAME_VERSION'));
 check('entry screen shows small build stamp at bottom',
   /entry-build-stamp[^>]*bottom-/.test(entrySrc) &&
-  entrySrc.includes('getRunningBuildStamp()'));
+  entrySrc.includes('GAME_VERSION'));
 
 const headers = readFileSync(new URL('../public/_headers', import.meta.url), 'utf8');
 check('entry HTML revalidates at / and /index.html',

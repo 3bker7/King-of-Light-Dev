@@ -920,7 +920,7 @@ export class WorldEngine {
     );
     this.weatherFx = createWeatherFx(this.dustTexture);
     this.scene.add(this.weatherFx.group);
-    this.peopleAgents = new PeopleAgentsManager(this.blobShadowTexture);
+    this.peopleAgents = new PeopleAgentsManager(this.blobShadowTexture, this.coarsePointer);
     this.peopleAgents.setOnPrayerCompleted(onPrayerCitizenCompleted);
     this.streetLamps = new StreetLampsManager();
 
@@ -1209,6 +1209,9 @@ export class WorldEngine {
     // full colour by day, ~55% at full night, never self-glowing.
     const basicTint = 1 - sky.darkness * 0.45;
     for (const entry of this.buildingLib.basicBodyMaterials) {
+      entry.mat.color.copy(entry.base).multiplyScalar(basicTint);
+    }
+    for (const entry of this.peopleAgents.basicPeopleMaterials) {
       entry.mat.color.copy(entry.base).multiplyScalar(basicTint);
     }
 

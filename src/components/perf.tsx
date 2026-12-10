@@ -7,7 +7,7 @@ import {
   type QualityTier,
 } from '../game/qualityGovernor';
 import { qualityMenuViewportLeft } from './headerLayout';
-import { getRunningBuildStamp } from '../game/updateGuard';
+import { GAME_VERSION } from '../game/updateGuard';
 import {
   formatRenderDiagnostics,
   getRenderDiagnostics,
@@ -170,7 +170,7 @@ export function PerfSection({
         </span>
       </div>
       <div className="flex items-center justify-between text-[10px] font-bold text-[#8A7759]" dir="ltr">
-        <span>{getRunningBuildStamp() ?? 'dev'}</span>
+        <span>{GAME_VERSION}</span>
         <span>نسخة اللعبة</span>
       </div>
       <div

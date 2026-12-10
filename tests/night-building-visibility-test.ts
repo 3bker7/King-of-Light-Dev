@@ -242,6 +242,6 @@ lamps.dispose();
 // Build stamp visible in-game too (owner 10:08: no version number seen)
 const appSrc = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
 assert.ok(appSrc.includes('in-game-build-stamp'), 'build stamp inside game');
-assert.ok(appSrc.includes('getRunningBuildStamp'), 'in-game stamp reads running bundle');
+assert.ok(appSrc.includes('GAME_VERSION'), 'in-game stamp reads plain version');
 checks += 2;
 console.log(`night-building-visibility ${checks}/${checks}`);

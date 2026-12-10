@@ -927,6 +927,12 @@ export class PeopleAgentsManager {
   private readonly shadowMat: THREE.MeshBasicMaterial;
   private readonly hitMat: THREE.MeshBasicMaterial;
   private readonly selectRingMat: THREE.MeshBasicMaterial;
+  // Owner 2026-12-10 10:27: buildings visible on Redmi 13/Brave but
+  // «الناس مختفيه». Same isolation as building bodies: touch people
+  // use basic guaranteed-visible materials, no vertex-colour merge.
+  readonly basicPeopleMaterials: Array<{ mat: THREE.MeshBasicMaterial; base: THREE.Color }> = [];
+  private readonly basicPeopleCache = new WeakMap<THREE.MeshStandardMaterial, THREE.MeshBasicMaterial>();
+  private readonly touchSafe: boolean;
 
   private readonly selectedRingMesh: THREE.Mesh;
   private selectedAgentId: number | null = null;
@@ -1049,7 +1055,8 @@ export class PeopleAgentsManager {
   }[] = [];
   private sepBuckets = new Map<number, number[]>();
 
-  constructor(blobShadowTexture: THREE.CanvasTexture | null) {
+  constructor(blobShadowTexture: THREE.CanvasTexture | null, touchSafe = false) {
+    this.touchSafe = touchSafe;
     // Round-1 (E6): the robe is now a torso tunic (0.52..1.18) over separate
     // articulated legs — the old floor-length cone is what read as a "blob".
     this.robeGeo = new THREE.CylinderGeometry(0.21, 0.31, 0.66, 8);
@@ -1714,14 +1721,42 @@ export class PeopleAgentsManager {
     // Limbs/tools live in pivot groups (not direct children) and the
     // pharaonic collar toggles visibility, so both stay unmerged.
     const collarMesh = bodyPivot.getObjectByName('pharaonicCollar');
-    mergeVertexColored(
-      bodyPivot,
-      collarMesh ? new Set([collarMesh]) : undefined
-    );
-    for (const pivot of [limbs.armL, limbs.armR, limbs.legL, limbs.legR]) {
-      mergeVertexColored(pivot);
+    if (!this.touchSafe) {
+      mergeVertexColored(
+        bodyPivot,
+        collarMesh ? new Set([collarMesh]) : undefined
+      );
+      for (const pivot of [limbs.armL, limbs.armR, limbs.legL, limbs.legR]) {
+        mergeVertexColored(pivot);
+      }
+      freezeStaticMatrices(root);
+    } else {
+      // Touch: simplest guaranteed-visible basic material per part,
+      // same natural colour, DoubleSide, shadows kept, no merge and
+      // no forced emissive. Engine tints basicPeopleMaterials by
+      // darkness so night colours stay natural.
+      root.traverse((child) => {
+        if (!(child as THREE.Mesh).isMesh) return;
+        const mesh = child as THREE.Mesh;
+        mesh.frustumCulled = false;
+        const mat = mesh.material;
+        if (mat instanceof THREE.MeshStandardMaterial && !mat.transparent) {
+          let basic = this.basicPeopleCache.get(mat);
+          if (!basic) {
+            const designedGlow =
+              mat.emissiveIntensity > 0 && mat.emissive.getHex() !== 0;
+            basic = new THREE.MeshBasicMaterial({
+              color: designedGlow ? mat.emissive.clone() : mat.color.clone(),
+              map: mat.map,
+              side: THREE.DoubleSide,
+            });
+            this.basicPeopleCache.set(mat, basic);
+            this.basicPeopleMaterials.push({ mat: basic, base: basic.color.clone() });
+          }
+          mesh.material = basic;
+        }
+      });
     }
-    freezeStaticMatrices(root);
     return { root, bodyPivot, castingPivot, limbs };
   }
 

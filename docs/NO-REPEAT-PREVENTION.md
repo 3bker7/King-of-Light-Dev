@@ -854,3 +854,17 @@ darker than noon, lamps warm day-off/night-on, in-game stamp.
 - Guard: night-building-visibility asserts opaque touch bodies are
   Basic (never Standard/Lambert); simulation after every change, and
   never continue a simulation whose buildings are invisible.
+
+## Touch people basic material + plain version + dev-first (2026-12-10)
+- Owner Redmi 13/Brave: buildings visible, «الناس مختفيه». People used
+  the same vertex-colour merge + Standard path that broke bodies.
+  Rule: touch people skip mergeVertexColored/freeze and render opaque
+  parts with MeshBasicMaterial (natural colour, DoubleSide, shadows
+  kept); engine tints basicPeopleMaterials by darkness like bodies.
+- Owner: «خلي الاصدار برقم عادي زي V1.1» — loading, in-game and
+  settings show GAME_VERSION (V1.1); bundle stamp stays internal for
+  the update guard only.
+- Owner: development publishes to its own Cloudflare domain first;
+  never publish to the public version without confirmed dev safety
+  and a known plain version number.
+- Guard: tests/people-version-test.ts.

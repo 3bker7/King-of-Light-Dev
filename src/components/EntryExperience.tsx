@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { awaitMilestone } from './bootMilestone';
-import { getRunningBuildStamp } from '../game/updateGuard';
+import { GAME_VERSION } from '../game/updateGuard';
 import { installFirstTapFullscreen } from './fullscreen';
 import { getFirebaseServices, isOnlineWorldEnabled } from '../net/firebase';
 import {
@@ -825,7 +825,7 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
         className="entry-build-stamp pointer-events-none absolute inset-x-0 bottom-2 z-10 text-center text-[10px] font-semibold text-[#FBF3DF]/45"
         dir="ltr"
       >
-        إصدار {getRunningBuildStamp() ?? 'dev'}
+        إصدار {GAME_VERSION}
       </div>
     </div>
   );
