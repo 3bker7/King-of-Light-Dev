@@ -13,7 +13,7 @@ import {
 
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
-ok(GAME_VERSION === 'V2.4', `plain version is V2.4 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V2.5', `plain version is V2.5 (got ${GAME_VERSION})`);
 ok(TERRAIN_SEGMENTS <= 144, 'terrain mesh not heavier');
 
 const engine = readFileSync('src/world3d/WorldEngine.ts', 'utf8');

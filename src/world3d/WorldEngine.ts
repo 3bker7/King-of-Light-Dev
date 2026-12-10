@@ -91,18 +91,19 @@ import {
 } from './textures';
 import { WildernessProps } from './wilderness';
 import {
-  buildRoundedLoopShape,
+  buildOrganicLoopShape,
+  buildOrganicShoreLoop,
   CELL_SIZE,
   cellSlotToWorld,
   cellToWorldCenter,
   extractUnionLoops,
+  fbmNoise,
   getLandformWeightsAt,
   getOwnedBlendAt,
   getOwnedTerritoryBounds,
   getSeaBasinBlendAt,
   getSeaDepressionAt,
   getTerrainHeightAt,
-  offsetPolygonLoop,
   setOwnedCoordsForTerrain,
   PLAYABLE_HALF,
   sampleRoundedLoopPoints3D,
@@ -2695,9 +2696,13 @@ export class WorldEngine {
         nor.getX(i) * -0.42 + nor.getY(i) * 0.82 + nor.getZ(i) * 0.34, 0, 1);
       // Gentle large-scale tonal drift in the wilderness; the old
       // high-frequency mottling stays only on owned kingdom ground.
+      // V2.5: two-scale wilderness mottling — broad drift plus
+      // ground-scale tonal grain, so vertex colour never reads as
+      // smooth airbrushed patches (V2.4 live failure).
       const wildMottle = 0.985 +
         0.012 * Math.sin(x * 0.07 + Math.sin(z * 0.05) * 1.6) +
-        0.01 * Math.sin(z * 0.09 + Math.sin(x * 0.04) * 1.3);
+        0.01 * Math.sin(z * 0.09 + Math.sin(x * 0.04) * 1.3) +
+        0.038 * fbmNoise(x * 0.16 + 19.4, z * 0.16 - 13.7);
       const ownedMottle =
         0.92 +
         0.07 * Math.sin(x * 0.31 + Math.sin(z * 0.23) * 2.1) +
@@ -2826,19 +2831,17 @@ export class WorldEngine {
     const holeLoops = loops.filter((l) => signedAreaXZ(l) <= 0);
 
     for (const outer of outerLoops) {
-      const waterLoop = offsetPolygonLoop(outer, 0.55);
-      const waterShape = buildRoundedLoopShape(waterLoop, 3.6);
-
-      const foamLoop = offsetPolygonLoop(outer, 1.15);
-      const foamShape = buildRoundedLoopShape(foamLoop, 4.1);
+      // V2.5 (V2.4 live check: regular blue strip/rectangle with a
+      // pale halo, no natural shore): water edge is the organic
+      // noise-offset shoreline, and the larger white foam shape
+      // under it (the pale halo ring) is gone — shore sand from
+      // the basin colouring meets the water directly.
+      const waterShape = buildOrganicLoopShape(buildOrganicShoreLoop(outer));
 
       for (const hole of holeLoops) {
         if (hole.length > 0 && pointInLoopXZ(hole[0].x, hole[0].z, outer)) {
-          const waterHole = offsetPolygonLoop(hole, 0.55);
-          waterShape.holes.push(buildRoundedLoopShape(waterHole, 2.8));
-
-          const foamHole = offsetPolygonLoop(hole, 1.15);
-          foamShape.holes.push(buildRoundedLoopShape(foamHole, 3.2));
+          waterShape.holes.push(
+            buildOrganicLoopShape(buildOrganicShoreLoop(hole)));
         }
       }
 
@@ -2850,14 +2853,6 @@ export class WorldEngine {
       waterMesh.receiveShadow = true;
       waterMesh.renderOrder = 3;
       this.waterGroup.add(waterMesh);
-
-      const foamGeo = new THREE.ShapeGeometry(foamShape, 18);
-      foamGeo.rotateX(-Math.PI / 2);
-
-      const foamMesh = new THREE.Mesh(foamGeo, this.foamMaterial);
-      foamMesh.position.y = WATER_SURFACE_Y - 0.04;
-      foamMesh.renderOrder = 2;
-      this.waterGroup.add(foamMesh);
     }
 
     // Subtle rising shimmer sparkles over sea cells (diegetic sea activity)

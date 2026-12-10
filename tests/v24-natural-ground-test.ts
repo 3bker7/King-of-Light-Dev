@@ -19,7 +19,7 @@ import {
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
 
-ok(GAME_VERSION === 'V2.4', `plain version is V2.4 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V2.5', `plain version is V2.5 (got ${GAME_VERSION})`);
 ok(TERRAIN_SEGMENTS <= 144, 'terrain mesh not heavier');
 
 // Smooth harmonious transitions: no hard dirt-patch borders and no
@@ -113,9 +113,11 @@ ok(natStart >= 0, 'natural ground texture exists');
 const natFn = textures.slice(natStart, textures.indexOf('\nexport function', natStart + 10));
 const alphas = [...natFn.matchAll(/rgba\([^)]*,\s*([0-9.]+)\)/g)]
   .map((m) => parseFloat(m[1]));
-ok(alphas.length > 0 && Math.max(...alphas) <= 0.09,
+// V2.5 supersedes the alpha<=0.09/no-detail rule: it made the
+// ground invisible-textured blurred patches live. Calm grain now.
+ok(alphas.length > 0 && Math.max(...alphas) <= 0.16,
   `natural texture detail soft (max alpha ${Math.max(...alphas)})`);
-ok(!/lineTo|stroke\(\)/.test(natFn), 'no ripple stripe lines on wilderness ground');
+ok(/grain/.test(natFn), 'ground grain detail present (V2.5)');
 
 // Calm harmonious palette, biomes still distinct day and night.
 const hex = (v: string) => [0, 2, 4].map((i) => parseInt(v.slice(i, i + 2), 16));

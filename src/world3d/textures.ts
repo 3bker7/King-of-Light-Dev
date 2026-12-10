@@ -143,9 +143,14 @@ export function createSandTexture(maxAnisotropy: number): THREE.CanvasTexture {
 
 // V2.4 (owner 14:06-14:08: whole ground reads as filth): the sand
 // ripple/speckle map multiplied brown contour stripes over every
-// biome. Wilderness ground gets this near-neutral soft detail map
-// instead — large gentle tonal drift only, no lines, no speckle.
-// The kingdom's owned ground keeps the original sand texture.
+// biome. Wilderness ground gets this near-neutral detail map
+// instead; the kingdom's owned ground keeps the original sand
+// texture. V2.5 (V2.4 live check failed: blurred patches, no
+// natural texture): the V2.4 map repeated only 4x over 340 units
+// (one 85-unit airbrushed tile) with alpha <=0.08 — invisible at
+// viewing scale. Now fine neutral grain/fleck detail repeats 18x
+// (~19 units/tile, about two land plots) so desert, plain and
+// plateau all read as real ground surface, still calm.
 export function createNaturalGroundTexture(maxAnisotropy: number): THREE.CanvasTexture {
   const size = 512;
   const [canvas, ctx] = createCanvas(size, size);
@@ -154,13 +159,14 @@ export function createNaturalGroundTexture(maxAnisotropy: number): THREE.CanvasT
   ctx.fillStyle = '#F4EDDD';
   ctx.fillRect(0, 0, size, size);
 
-  for (let i = 0; i < 36; i++) {
+  // Gentle tonal drift within the tile.
+  for (let i = 0; i < 26; i++) {
     const cx = rand() * size;
     const cy = rand() * size;
-    const r = 90 + rand() * 170;
+    const r = 60 + rand() * 130;
     const color = rand() > 0.45
-      ? 'rgba(196, 178, 146, 0.07)'
-      : 'rgba(255, 252, 244, 0.08)';
+      ? 'rgba(196, 178, 146, 0.06)'
+      : 'rgba(255, 252, 244, 0.07)';
     for (let ox = -1; ox <= 1; ox++) {
       for (let oy = -1; oy <= 1; oy++) {
         const px = cx + ox * size;
@@ -177,11 +183,61 @@ export function createNaturalGroundTexture(maxAnisotropy: number): THREE.CanvasT
     }
   }
 
+  // Fine grain speckle: neutral luminance only, so it reads as
+  // soil/sand/grass texture over every biome tint without
+  // recolouring any of them. Wrapped copies keep the tile seamless.
+  const grainColors = [
+    'rgba(150, 132, 104, 0.13)',
+    'rgba(255, 253, 246, 0.14)',
+    'rgba(120, 116, 96, 0.10)',
+    'rgba(176, 160, 128, 0.12)',
+  ];
+  for (let i = 0; i < 5200; i++) {
+    const gx = rand() * size;
+    const gy = rand() * size;
+    const gr = 0.8 + rand() * 2.1;
+    ctx.fillStyle = grainColors[Math.floor(rand() * grainColors.length)];
+    for (let ox = -1; ox <= 1; ox++) {
+      for (let oy = -1; oy <= 1; oy++) {
+        const px = gx + ox * size;
+        const py = gy + oy * size;
+        if (px + gr < 0 || px - gr > size || py + gr < 0 || py - gr > size) continue;
+        ctx.beginPath();
+        ctx.arc(px, py, gr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  // Short ground flecks (dry grass / grit strokes), calm alpha.
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 1500; i++) {
+    const fx = rand() * size;
+    const fy = rand() * size;
+    const ang = rand() * Math.PI;
+    const len = 3 + rand() * 6;
+    ctx.strokeStyle = rand() > 0.5
+      ? 'rgba(138, 130, 104, 0.11)'
+      : 'rgba(252, 248, 236, 0.12)';
+    ctx.lineWidth = 1 + rand() * 1.1;
+    for (let ox = -1; ox <= 1; ox++) {
+      for (let oy = -1; oy <= 1; oy++) {
+        const px = fx + ox * size;
+        const py = fy + oy * size;
+        if (px + len < 0 || px - len > size || py + len < 0 || py - len > size) continue;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px + Math.cos(ang) * len, py + Math.sin(ang) * len);
+        ctx.stroke();
+      }
+    }
+  }
+
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(4, 4);
+  tex.repeat.set(18, 18);
   tex.anisotropy = Math.min(16, maxAnisotropy);
   tex.needsUpdate = true;
   return tex;

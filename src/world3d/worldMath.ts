@@ -134,12 +134,21 @@ export function getLandformWeightsAt(x: number, z: number): LandformWeights {
   // (lower frequency, anchored at the kingdom centre so biomes and
   // seeded forests stay put), wider smoothstep, gentler sharpening:
   // measured max switch 0.22/unit, annulus shares ~41/33/26.
-  const plateauNoise = fbmNoise((x - 45) * 0.019 + (45 * 0.03 - 16), (z - 45) * 0.019 + (45 * 0.03 + 20));
-  const plainNoise = fbmNoise((x - 45) * 0.021 + (45 * 0.034 - 4.8), (z - 45) * 0.021 + (45 * 0.034 + 9.1));
+  // V2.5 (V2.4 live check failed: blurred green/brown patches, no
+  // natural texture): domain-warp the sample point so biome
+  // boundaries wander organically instead of forming smooth
+  // airbrush blobs, and sharpen gently so ecotones mix like real
+  // ground instead of patch cores with dissolving edges.
+  const warpX = fbmNoise(x * 0.016 + 11.3, z * 0.016 - 7.1) * 13;
+  const warpZ = fbmNoise(x * 0.016 - 4.6, z * 0.016 + 9.8) * 13;
+  const wx = x + warpX;
+  const wz = z + warpZ;
+  const plateauNoise = fbmNoise((wx - 45) * 0.019 + (45 * 0.03 - 16), (wz - 45) * 0.019 + (45 * 0.03 + 20));
+  const plainNoise = fbmNoise((wx - 45) * 0.021 + (45 * 0.034 - 4.8), (wz - 45) * 0.021 + (45 * 0.034 + 9.1));
   const plateau = THREE.MathUtils.smoothstep(plateauNoise, -0.18, 0.34);
   const plain = THREE.MathUtils.smoothstep(plainNoise, -0.18, 0.34) * (1 - plateau);
   const desert = Math.max(0.08, 1 - plateau - plain);
-  const d2 = desert ** 1.8, p2 = plain ** 1.8, t2 = plateau ** 1.8;
+  const d2 = desert ** 1.25, p2 = plain ** 1.25, t2 = plateau ** 1.25;
   const sum = d2 + p2 + t2;
   return { desert: d2 / sum, plain: p2 / sum, plateau: t2 / sum };
 }
@@ -193,9 +202,14 @@ export function getBaseDesertHeight(x: number, z: number): number {
   // saturates across the plateau core (smoothstep of the same
   // weight that paints it) with a whisper of terracing, instead of
   // a dirt-coloured lump that keeps rising to a point.
-  const plateauCore = THREE.MathUtils.smoothstep(w.plateau, 0.2, 0.95);
-  const plateauRaw = (0.7 + 5.4 * plateauCore) * relief +
-    fbmNoise(x * 0.03, z * 0.03) * 0.08;
+  const plateauCore = THREE.MathUtils.smoothstep(w.plateau, 0.15, 0.9);
+  // V2.5: organic mesa — top undulates gently and slopes erode
+  // unevenly, instead of a sharp-edged geometric slab.
+  const slopeBand = plateauCore * (1 - plateauCore) * 4;
+  const plateauRaw = (0.7 + 5.9 * plateauCore) * relief +
+    fbmNoise(x * 0.03, z * 0.03) * 0.08 +
+    fbmNoise(x * 0.022 + 5.2, z * 0.022 - 3.4) * 0.38 * plateauCore +
+    fbmNoise(x * 0.055 - 8.1, z * 0.055 + 6.3) * 0.22 * slopeBand;
   // Gentle terracing via smooth sine, never round(): rounding
   // stepped the height and re-created cliff edges on the slopes.
   const plateauH = plateauRaw +
@@ -246,13 +260,27 @@ function getSeaBoxDistAt(
 // blend 1 inside the sea and across the shore ring, fading to 0
 // only 8 units out, so plateau height AND colour are fully
 // replaced by a low clean seabed/shore before water is reached.
+// V2.5: shore distance is noise-perturbed outside the sea cells so
+// the basin/shore edge wanders like a natural coast instead of a
+// uniform pale ring around a rectangle. Inside the cells the raw
+// distance rules, so the basin still fully owns the water (V2.3).
+export function getSeaShoreDistAt(
+  x: number,
+  z: number,
+  seaCoords: Array<{ x: number; z: number }>
+): number {
+  const d = getSeaBoxDistAt(x, z, seaCoords);
+  if (d <= -1) return d;
+  return d + fbmNoise(x * 0.07 + 31.7, z * 0.07 - 17.3) * 2.6;
+}
+
 export function getSeaBasinBlendAt(
   x: number,
   z: number,
   seaCoords: Array<{ x: number; z: number }>
 ): number {
   if (seaCoords.length === 0) return 0;
-  const d = getSeaBoxDistAt(x, z, seaCoords);
+  const d = getSeaShoreDistAt(x, z, seaCoords);
   if (d <= 1.5) return 1;
   if (d >= 8.5) return 0;
   return 1 - THREE.MathUtils.smoothstep(d, 1.5, 8.5);
@@ -295,7 +323,7 @@ export function getTerrainHeightAt(
   // no plateau can stand in the water or on the shore.
   const basin = getSeaBasinBlendAt(x, z, seaCoords);
   if (basin === 0) return base;
-  const basinH = getSeaBasinHeightAt(getSeaBoxDistAt(x, z, seaCoords));
+  const basinH = getSeaBasinHeightAt(getSeaShoreDistAt(x, z, seaCoords));
   return base * (1 - basin) + basinH * basin;
 }
 
@@ -473,6 +501,46 @@ export function offsetPolygonLoop(
   }
 
   return out;
+}
+
+// V2.5: organic shoreline — subdivide the cell-union loop and
+// offset each point along its outward normal by deterministic
+// noise, so the water edge coves and bulges like a natural coast
+// instead of a rounded rectangle strip. Same loop winding.
+export function buildOrganicShoreLoop(
+  loop: Array<{ x: number; z: number }>
+): Array<{ x: number; z: number }> {
+  const pts: Array<{ x: number; z: number }> = [];
+  const n = loop.length;
+  for (let i = 0; i < n; i++) {
+    const a = loop[i];
+    const b = loop[(i + 1) % n];
+    const len = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+    const steps = Math.max(2, Math.round(len / 2.2));
+    // Outward normal for clockwise XZ loop: (dz, -dx).
+    const nx = (b.z - a.z) / len;
+    const nz = -(b.x - a.x) / len;
+    for (let sIdx = 0; sIdx < steps; sIdx++) {
+      const t = sIdx / steps;
+      const px = a.x + (b.x - a.x) * t;
+      const pz = a.z + (b.z - a.z) * t;
+      const off = 0.4 + fbmNoise(px * 0.09 + 23.5, pz * 0.09 - 12.8) * 1.7;
+      pts.push({ x: px + nx * off, z: pz + nz * off });
+    }
+  }
+  return pts;
+}
+
+// Smooth closed shape through organic shore points (Shape.y = -z).
+export function buildOrganicLoopShape(
+  loop: Array<{ x: number; z: number }>
+): THREE.Shape {
+  const shape = new THREE.Shape();
+  const v = loop.map((p) => new THREE.Vector2(p.x, -p.z));
+  shape.moveTo(v[0].x, v[0].y);
+  shape.splineThru([...v.slice(1), v[0]]);
+  shape.closePath();
+  return shape;
 }
 
 // Creates a smooth rounded THREE.Shape (in XY where Shape.y = -World.z for rotateX(-PI/2))

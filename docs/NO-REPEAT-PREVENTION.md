@@ -1033,3 +1033,21 @@ strata shading baked into vertex colours outside the kingdom;
 height blending is linear with a soft cap (no squared-suppression
 cliffs); calm harmonious palette and sea colour. Guard:
 tests/v24-natural-ground-test.ts. Dev only until owner-device proof.
+
+## V2.5 — blurred patches / rectangle sea / geometric plateau (V2.4 live check failed)
+Cause: V2.4 natural texture repeated only 4x over 340 units with
+alpha <=0.08 (invisible at viewing scale), biome weights were
+unwarped smooth noise sharpened ^1.8 (airbrush blobs), the water
+shape was the rounded cell-union rectangle with a larger white
+foam shape under it (pale halo ring), and plateau height saturated
+into a flat geometric slab. Fix: fine neutral grain/fleck texture
+at 18x repeat plus two-scale vertex mottling; domain-warped biome
+weights with gentle ^1.25 sharpening; organic noise-offset
+shoreline loop (buildOrganicShoreLoop) with the foam halo shape
+removed and noise-perturbed basin shore distance; plateau top
+undulates and slopes erode unevenly. Kingdom brick ground, purchased
+flat/normal, plateau/sea separation, forest wood, sea fish and
+quarter price unchanged. Guard: tests/v25-organic-ground-test.ts
+(shore subdivision/no long straight runs/no foamShape, grain scale,
+warp, plateau undulation). Dev only until live simulation passes
+and owner-device proof.
