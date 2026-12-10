@@ -1,0 +1,62 @@
+/**
+ * In-scene building render diagnostic (council merged audit
+ * 2026-12-10). Headless tests prove building bodies are created;
+ * only the live scene can prove they reach a draw call. WorldEngine
+ * counts onBeforeRender on body meshes and publishes a snapshot
+ * here; the Settings performance section renders it as one small
+ * line a simulation (or a screenshot) can read. Purely local,
+ * zero requests, no visual change to normal play.
+ */
+export interface FirstBodyDiagnostics {
+  parentChain: string;
+  parentVisible: boolean;
+  matchingLayers: number;
+  worldScale: [number, number, number];
+  worldBoxMin: [number, number, number];
+  worldBoxMax: [number, number, number];
+  inFrustum: boolean;
+}
+
+export interface RenderDiagnostics {
+  buildings: number;
+  bodyMeshes: number;
+  onBeforeRenderLastFrame: number;
+  onBeforeRenderPerSecond: number;
+  firstBody: FirstBodyDiagnostics | null;
+  environmentPresent: boolean;
+  environmentIntensity: number;
+  shadowEnabled: boolean;
+  shadowAutoUpdate: boolean;
+  publishedAtMs: number;
+}
+
+let latest: RenderDiagnostics | null = null;
+
+export function publishRenderDiagnostics(snap: RenderDiagnostics): void {
+  latest = snap;
+}
+
+export function getRenderDiagnostics(): RenderDiagnostics | null {
+  return latest;
+}
+
+const r2 = (n: number) => Math.round(n * 100) / 100;
+
+export function formatRenderDiagnostics(
+  snap: RenderDiagnostics | null
+): string {
+  if (!snap) return 'diag —';
+  const f = snap.firstBody;
+  const first = f
+    ? ` ${f.parentChain} vis=${f.parentVisible ? 1 : 0} layers=${f.matchingLayers}` +
+      ` scale=${f.worldScale.map(r2).join(',')}` +
+      ` boxY=${r2(f.worldBoxMin[1])}..${r2(f.worldBoxMax[1])}` +
+      ` frustum=${f.inFrustum ? 1 : 0}`
+    : ' first=none';
+  return (
+    `diag b=${snap.buildings} meshes=${snap.bodyMeshes}` +
+    ` obr=${snap.onBeforeRenderLastFrame} obr/s=${snap.onBeforeRenderPerSecond}` +
+    `${first} env=${snap.environmentPresent ? 1 : 0}@${r2(snap.environmentIntensity)}` +
+    ` shadow=${snap.shadowEnabled ? 1 : 0}/auto${snap.shadowAutoUpdate ? 1 : 0}`
+  );
+}

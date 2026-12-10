@@ -3,6 +3,10 @@ import { visualRandom } from './visualRng';
 import { shouldRenderFrame } from './renderThrottle';
 import { isSoftwareRendererName } from './softwareGl';
 import { mergeGroundDecals } from './mergeStatic';
+import {
+  publishRenderDiagnostics,
+  type FirstBodyDiagnostics,
+} from './renderDiagnostics';
 import { FramePacingRecorder, planSimulationSteps, publishFramePacingStats } from '../game/framePacing';
 import { SecondaryWorkScheduler } from '../game/secondaryWork';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -624,6 +628,15 @@ export class WorldEngine {
   private lastPlacementHoverSig = '';
 
   private readonly buildingsMap = new Map<string, BuildingVisualHandle>();
+  // Render diagnostic (council merged audit 2026-12-10): count how
+  // many building-body meshes actually reach onBeforeRender in the
+  // live scene. Headless creation counts cannot prove a draw call.
+  private diagOnBeforeRenderThisFrame = 0;
+  private diagOnBeforeRenderWindow = 0;
+  private diagWindowStartMs = 0;
+  private diagPerSecond = 0;
+  private diagLastPublishMs = 0;
+  private readonly diagCountedMeshes = new WeakSet<THREE.Object3D>();
   private readonly dustParticles: DustParticle[] = [];
   private seaSparkles: SeaSparkle[] = [];
 
@@ -2755,6 +2768,83 @@ export class WorldEngine {
     }
   }
 
+  private attachBodyRenderCounter(bodyGroup: THREE.Object3D): void {
+    bodyGroup.traverse((obj) => {
+      if (!(obj as THREE.Mesh).isMesh) return;
+      if (this.diagCountedMeshes.has(obj)) return;
+      this.diagCountedMeshes.add(obj);
+      const prev = obj.onBeforeRender;
+      obj.onBeforeRender = (...args) => {
+        this.diagOnBeforeRenderThisFrame++;
+        prev?.apply(obj, args as never);
+      };
+    });
+  }
+
+  private inspectFirstBody(): FirstBodyDiagnostics | null {
+    const handle = this.buildingsMap.values().next().value as
+      | BuildingVisualHandle
+      | undefined;
+    if (!handle) return null;
+    let mesh: THREE.Mesh | null = null;
+    handle.bodyGroup.traverse((obj) => {
+      if (!mesh && (obj as THREE.Mesh).isMesh) mesh = obj as THREE.Mesh;
+    });
+    if (!mesh) return null;
+    const m: THREE.Mesh = mesh;
+    this.scene.updateMatrixWorld(true);
+    this.camera.updateMatrixWorld(true);
+    const chain: string[] = [];
+    let parentVisible = true;
+    let node: THREE.Object3D | null = m;
+    while (node) {
+      chain.push(node === m ? 'mesh' : node.name || node.type);
+      if (!node.visible) parentVisible = false;
+      node = node.parent;
+    }
+    const worldScale = new THREE.Vector3();
+    m.getWorldScale(worldScale);
+    const box = new THREE.Box3().setFromObject(handle.bodyGroup);
+    const frustum = new THREE.Frustum().setFromProjectionMatrix(
+      new THREE.Matrix4().multiplyMatrices(
+        this.camera.projectionMatrix,
+        this.camera.matrixWorldInverse
+      )
+    );
+    return {
+      parentChain: chain.join('>'),
+      parentVisible,
+      matchingLayers: m.layers.mask & this.camera.layers.mask,
+      worldScale: [worldScale.x, worldScale.y, worldScale.z],
+      worldBoxMin: [box.min.x, box.min.y, box.min.z],
+      worldBoxMax: [box.max.x, box.max.y, box.max.z],
+      inFrustum: frustum.intersectsBox(box),
+    };
+  }
+
+  private publishDiagnostics(nowMs: number): void {
+    if (nowMs - this.diagLastPublishMs < 500) return;
+    this.diagLastPublishMs = nowMs;
+    let bodyMeshes = 0;
+    for (const handle of this.buildingsMap.values()) {
+      handle.bodyGroup.traverse((obj) => {
+        if ((obj as THREE.Mesh).isMesh) bodyMeshes++;
+      });
+    }
+    publishRenderDiagnostics({
+      buildings: this.buildingsMap.size,
+      bodyMeshes,
+      onBeforeRenderLastFrame: this.diagOnBeforeRenderThisFrame,
+      onBeforeRenderPerSecond: this.diagPerSecond,
+      firstBody: this.inspectFirstBody(),
+      environmentPresent: this.scene.environment !== null,
+      environmentIntensity: this.scene.environmentIntensity,
+      shadowEnabled: this.renderer.shadowMap.enabled,
+      shadowAutoUpdate: this.renderer.shadowMap.autoUpdate,
+      publishedAtMs: nowMs,
+    });
+  }
+
   private syncBuildings(payload: WorldSyncPayload): void {
     const activeKeys = new Set<string>();
 
@@ -2823,6 +2913,8 @@ export class WorldEngine {
         } else {
           handle.root.position.set(pos.x, groundY, pos.z);
         }
+
+        this.attachBodyRenderCounter(handle.bodyGroup);
 
         // Chain Step 3, element 7 (B23): the shelf fill is the real
         // shelf stock — the tiers Chain Step 2 built invisibly now
@@ -4029,7 +4121,19 @@ export class WorldEngine {
         this.qualityFrameCount % this.qualityShadowUpdateEveryFrames === 0;
     }
     const gpuQuery = this.beginGpuTimer();
+    this.diagOnBeforeRenderThisFrame = 0;
     this.renderer.render(this.scene, this.camera);
+    if (this.diagWindowStartMs === 0) this.diagWindowStartMs = now;
+    this.diagOnBeforeRenderWindow += this.diagOnBeforeRenderThisFrame;
+    if (now - this.diagWindowStartMs >= 1000) {
+      this.diagPerSecond = Math.round(
+        (this.diagOnBeforeRenderWindow * 1000) /
+          (now - this.diagWindowStartMs)
+      );
+      this.diagOnBeforeRenderWindow = 0;
+      this.diagWindowStartMs = now;
+    }
+    this.publishDiagnostics(now);
     this.endGpuTimer(gpuQuery);
     const renderEnd = performance.now();
     this.pollGpuTimers();

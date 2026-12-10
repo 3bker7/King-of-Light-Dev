@@ -770,3 +770,20 @@ also shows the running build stamp in small type at the bottom
 (getRunningBuildStamp) so published builds are identifiable before
 entering. Guards: tests/night-building-visibility-test.ts,
 tests/touch-buildings-update-test.ts.
+
+## Creation tests do not prove drawing (council merged audit 2026-12-10)
+
+Headless counts proved 162/162 body meshes created at full height
+in founding and restore, yet the stamped-bundle simulation still
+showed no bodies. Rule: a visibility claim needs in-scene draw
+evidence. WorldEngine counts onBeforeRender on building-body
+meshes and publishes a snapshot (buildings, body meshes, obr last
+frame/second, first-body parent chain/visible/layers/world
+scale/world box/frustum, environment and shadow state) rendered
+as one small line in the Settings performance section
+(src/world3d/renderDiagnostics.ts). Read it in the one-minute
+simulation after every buildings change: obr=0 with meshes>0
+means bodies never reach a draw call; obr=meshes means they draw
+and the fault is material/GPU/depth. Guard:
+tests/render-diagnostics-test.ts. Remove the counter only after
+owner device proof closes the defect.

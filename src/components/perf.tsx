@@ -9,6 +9,10 @@ import {
 import { qualityMenuViewportLeft } from './headerLayout';
 import { getRunningBuildStamp } from '../game/updateGuard';
 import {
+  formatRenderDiagnostics,
+  getRenderDiagnostics,
+} from '../world3d/renderDiagnostics';
+import {
   FPS_MEASURING_DEADLINE_MS,
   FPS_STATS_MAX_STALE_MS,
   fpsDisplayState,
@@ -137,6 +141,16 @@ export function PerfSection({
 }) {
   const ownFps = useFpsSampler(fpsProp === undefined);
   const fps = fpsProp !== undefined ? fpsProp : ownFps;
+  // Building render diagnostic (council merged audit 2026-12-10):
+  // last completed frame's onBeforeRender verdict, refreshed while
+  // Settings is open. Opening Settings suspends rendering, so the
+  // retained last-frame snapshot is exactly what a simulation reads.
+  const [, setDiagTick] = useState(0);
+  useEffect(() => {
+    const id = window.setInterval(() => setDiagTick((n) => n + 1), 500);
+    return () => window.clearInterval(id);
+  }, []);
+  const diagLine = formatRenderDiagnostics(getRenderDiagnostics());
   const modes: QualityMode[] = ['auto', 'high', 'medium', 'low'];
 
   return (
@@ -158,6 +172,12 @@ export function PerfSection({
       <div className="flex items-center justify-between text-[10px] font-bold text-[#8A7759]" dir="ltr">
         <span>{getRunningBuildStamp() ?? 'dev'}</span>
         <span>نسخة اللعبة</span>
+      </div>
+      <div
+        className="text-[9px] font-bold text-[#8A7759] break-all leading-relaxed"
+        dir="ltr"
+      >
+        {diagLine}
       </div>
 
       {qualityMode && onQualityModeChange && effectiveTier !== undefined && (
