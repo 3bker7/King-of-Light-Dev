@@ -923,3 +923,13 @@ spacing 0.66u), stronger patch/ripple contrast, deeper base/tints,
 bumpScale 0.9, mottling amplitude up. Same textures/mesh, speed
 kept. Guard: tests/v16-ground-visible-test.ts (asserts visible
 scale, not just presence). Dev only until owner-device proof.
+
+## V1.7 — desert/plains/plateaus, purchased flat (owner 2026-12-10 12:13)
+Owner: «خلي الارض بقا بتمثل الصحراء والسهول والهضاب» and
+«والي اشتريناه بيتعمل سطحي عادي». Fix: smooth large-scale
+landform weights (desert dunes / low sage plains / elevated rocky
+plateaus) shape height+colour only around the kingdom; purchased
+land is flattened to normal level/tint via the owned registry every
+ground-height caller shares. No visible grid/cubes, same terrain
+mesh/segments, fast 3x3 purchased-blend check (speed kept).
+Guard: tests/v17-landforms-test.ts. Dev only until owner-device proof.

@@ -95,11 +95,13 @@ import {
   cellSlotToWorld,
   cellToWorldCenter,
   extractUnionLoops,
+  getLandformWeightsAt,
   getOwnedBlendAt,
   getOwnedTerritoryBounds,
   getSeaDepressionAt,
   getTerrainHeightAt,
   offsetPolygonLoop,
+  setOwnedCoordsForTerrain,
   PLAYABLE_HALF,
   sampleRoundedLoopPoints3D,
   TERRAIN_SEGMENTS,
@@ -1527,6 +1529,7 @@ export class WorldEngine {
     if (seaChanged || ownedChanged || groundChanged) {
       this.seaCoords = seaCells.map((c) => cellToWorldCenter(c.row, c.col));
       const ownedCoords = ownedCells.map((c) => cellToWorldCenter(c.row, c.col));
+      setOwnedCoordsForTerrain(ownedCoords);
 
       this.rebuildTerrainVerticesAndColors(this.seaCoords, ownedCoords);
       this.wilderness.sync(payload.cubes, this.seaCoords);
@@ -2572,8 +2575,11 @@ export class WorldEngine {
     // shared so shores melt identically under both skins. Vertex colours
     // only — no tile borders are ever drawn (Round 1 rule).
     const pharaonic = this.groundSkinId === 'pharaonic_stone';
-    const ownedTint = new THREE.Color(pharaonic ? 0xd8b47c : 0xd9b075); // V1.6: deep enough vs white walls
-    const neutralTint = new THREE.Color(pharaonic ? 0xa98552 : 0x9c7743);
+    const ownedTint = new THREE.Color(pharaonic ? 0xd8b47c : 0xd9b075); // purchased: flat, normal
+    // V1.7 surrounding landforms, natural contrast, smooth blend:
+    const desertTint = new THREE.Color(pharaonic ? 0xc79a55 : 0xc79a55);
+    const plainTint = new THREE.Color(pharaonic ? 0x9a9a5e : 0x8f9455);
+    const plateauTint = new THREE.Color(pharaonic ? 0xa06a42 : 0x9a6a44);
     const outerTint = new THREE.Color(pharaonic ? 0xa98552 : 0x8f6f42);
     const seaBedTint = new THREE.Color(0x6d9993);
     const wetSandTint = new THREE.Color(0x8a6f47);
@@ -2591,8 +2597,14 @@ export class WorldEngine {
       const dist = Math.max(Math.abs(x), Math.abs(z));
       const outerFactor = THREE.MathUtils.smoothstep(dist, 55, 130);
 
-      // Start from neutral tint, darken slightly into distant wilderness, brighten softly inside owned land
-      c.copy(neutralTint).lerp(outerTint, outerFactor * 0.85);
+      // Surrounding desert/plains/plateaus by smooth weights, darken
+      // slightly into distant wilderness, purchased land normal.
+      const lf = getLandformWeightsAt(x, z);
+      c.setRGB(
+        desertTint.r * lf.desert + plainTint.r * lf.plain + plateauTint.r * lf.plateau,
+        desertTint.g * lf.desert + plainTint.g * lf.plain + plateauTint.g * lf.plateau,
+        desertTint.b * lf.desert + plainTint.b * lf.plain + plateauTint.b * lf.plateau
+      ).lerp(outerTint, outerFactor * 0.35);
       c.lerp(ownedTint, ownedBlend * 0.92);
 
       // Blend wet sandy-teal seabed inside carved sea depressions

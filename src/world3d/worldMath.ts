@@ -115,31 +115,79 @@ export function worldToCell(
   return { row, col, id: row * GRID_SIZE + col };
 }
 
-// Continuous smooth desert elevation: nearly flat inside buildable land,
-// gently undulating dunes toward and beyond island borders.
+// V1.7 (owner 2026-12-10 12:13): the land around the kingdom
+// represents desert, plains and plateaus; purchased land stays flat
+// and normal. Smooth large-scale weights only — no visible grid or
+// cubes ever, same terrain mesh, rebuild-time colour (speed kept).
+export interface LandformWeights { desert: number; plain: number; plateau: number }
+
+export function getLandformWeightsAt(x: number, z: number): LandformWeights {
+  const plateauNoise = fbmNoise(x * 0.014 + 11.2, z * 0.014 - 6.4);
+  const plainNoise = fbmNoise(x * 0.016 - 4.8, z * 0.016 + 9.1);
+  const plateau = THREE.MathUtils.smoothstep(plateauNoise, 0.02, 0.34);
+  const plain = THREE.MathUtils.smoothstep(plainNoise, 0.0, 0.32) * (1 - plateau);
+  const desert = Math.max(0.12, 1 - plateau - plain);
+  const sum = desert + plain + plateau;
+  return { desert: desert / sum, plain: plain / sum, plateau: plateau / sum };
+}
+
+// Purchased-land registry: one scene, set on every state sync, so
+// every ground-height caller (buildings, people, lamps, wilderness)
+// agrees with the flattened purchased terrain mesh.
+let ownedCoordsForTerrain: Array<{ x: number; z: number }> = [];
+const ownedCellKeysForTerrain = new Set<string>();
+export function setOwnedCoordsForTerrain(
+  coords: Array<{ x: number; z: number }>
+): void {
+  ownedCoordsForTerrain = coords;
+  ownedCellKeysForTerrain.clear();
+  for (const c of coords) {
+    ownedCellKeysForTerrain.add(`${Math.round(c.x / CELL_SIZE)},${Math.round(c.z / CELL_SIZE)}`);
+  }
+}
+// Fast purchased blend: blend radius 3.2 < cell 10, so only the 3x3
+// neighbouring cells can matter — citizen ground checks stay cheap.
+function getPurchasedBlendAt(x: number, z: number): number {
+  if (ownedCoordsForTerrain.length === 0) return 0;
+  const cx = Math.round(x / CELL_SIZE);
+  const cz = Math.round(z / CELL_SIZE);
+  let near = false;
+  for (let i = -1; i <= 1 && !near; i++)
+    for (let j = -1; j <= 1; j++)
+      if (ownedCellKeysForTerrain.has(`${cx + i},${cz + j}`)) { near = true; break; }
+  return near ? getOwnedBlendAt(x, z, ownedCoordsForTerrain) : 0;
+}
+
+// Continuous smooth landform elevation: desert dunes, low plains,
+// elevated flat-topped plateaus toward and beyond island borders.
 export function getBaseDesertHeight(x: number, z: number): number {
   const maxAxis = Math.max(Math.abs(x), Math.abs(z));
   const edgeFactor = THREE.MathUtils.smoothstep(maxAxis, 46, 125);
+  const relief = 0.35 + 0.65 * THREE.MathUtils.smoothstep(maxAxis, 24, 75);
+  const w = getLandformWeightsAt(x, z);
   const gentleCenter = fbmNoise(x * 0.025, z * 0.025) * 0.22;
-  // Perf exact skip: edgeFactor is 0 inside maxAxis<=46 (most citizen
-  // ground checks), so the outer-dune fbm/sin contribute exactly 0.
   const outerDunes =
     edgeFactor === 0
       ? 0
       : (fbmNoise(x * 0.018 + 7.3, z * 0.018 - 4.1) * 0.5 + 0.5) * 8.5 * edgeFactor +
         Math.sin(x * 0.045 + z * 0.03) * 1.4 * edgeFactor;
-  // Round-1 graphics: a far dune ridge for horizon silhouette. The gate starts
-  // at 64 (beyond the 60-unit playable half-extent) so every height inside the
-  // buildable kingdom stays bit-identical to the pre-graphics terrain.
+  const desertH = gentleCenter + outerDunes;
+  const plainH = 0.25 + fbmNoise(x * 0.02 + 3.1, z * 0.02 - 8.6) * 0.35;
+  const plateauTop = THREE.MathUtils.smoothstep(
+    fbmNoise(x * 0.014 + 11.2, z * 0.014 - 6.4), 0.02, 0.34
+  );
+  const plateauH = (1.0 + 4.2 * plateauTop * plateauTop) * relief +
+    fbmNoise(x * 0.05, z * 0.05) * 0.12;
+  // Round-1 graphics: a far dune ridge for horizon silhouette.
   const ridgeFactor = THREE.MathUtils.smoothstep(maxAxis, 64, 155);
-  // Perf exact skip: ridgeFactor is 0 throughout the playable area.
   const duneRidge =
     ridgeFactor === 0
       ? 0
       : ridgeFactor *
         ((fbmNoise(x * 0.011 - 3.7, z * 0.011 + 9.2) * 0.5 + 0.5) * 13 +
           Math.max(0, Math.sin(x * 0.021 + z * 0.013 + 1.7)) * 4.5);
-  return gentleCenter + outerDunes + duneRidge;
+  return w.desert * desertH + w.plain * plainH + w.plateau * plateauH +
+    duneRidge * (w.desert + w.plateau * 0.5);
 }
 
 // Smoothly depresses terrain inside sea cells with sloped natural shorelines.
@@ -178,7 +226,12 @@ export function getTerrainHeightAt(
   z: number,
   seaCoords: Array<{ x: number; z: number }>
 ): number {
-  return getBaseDesertHeight(x, z) + getSeaDepressionAt(x, z, seaCoords);
+  // Purchased land is flat and normal (owner 2026-12-10 12:13);
+  // desert/plains/plateaus shape only what surrounds it. Sea
+  // depression still applies after flattening.
+  const ownedBlend = getPurchasedBlendAt(x, z);
+  const base = getBaseDesertHeight(x, z) * (1 - ownedBlend);
+  return base + getSeaDepressionAt(x, z, seaCoords);
 }
 
 // Smooth ownership blend factor (0 = neutral wilderness, 1 = owned territory)
