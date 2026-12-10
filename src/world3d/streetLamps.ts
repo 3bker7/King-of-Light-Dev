@@ -204,7 +204,7 @@ export class StreetLampsManager {
 
     // Hard-budgeted pool of 8 PointLights (warm 0xffb45e, modest radius, zero shadow cost)
     for (let i = 0; i < MAX_STREET_LAMP_POINT_LIGHTS; i++) {
-      const light = new THREE.PointLight(STREET_LAMP_WARM_HEX, 0, 16, 1.8);
+      const light = new THREE.PointLight(STREET_LAMP_WARM_HEX, 0, 16, 1.2);
       light.castShadow = false;
       light.visible = false;
       this.pointLightPool.push(light);

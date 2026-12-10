@@ -111,12 +111,12 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
   // Golden low-sun tint peaks during dawn & dusk, strictly 0 at noon (12:00) and full night
   const goldenFactor = Math.sin(dayElevation * Math.PI);
 
-  // Directional light intensity: 0.55 moonlight -> 2.55 noon anchor.
-  // Natural night (owner 2026-12-10): earlier floors (moon 1.45 +
-  // hemi 1.1 + exposure 1.28 + env 0.85) made 3am look like daylight
-  // and washed lamp pools out. Moon + hemisphere + warm lamp pools
-  // carry readability; night stays visibly night.
-  const sunIntensity = lerp(0.55, 2.55, dayElevation);
+  // Directional light intensity: 0.68 moonlight -> 2.55 noon anchor.
+  // Restored pre-break readable natural night (values from before
+  // the Dec-9 material/merge changes; owner: «كانت كويسه»). The
+  // 1.45/1.1/1.28/0.85 floors made 3am daylight; the 0.55/0.5/1.0/
+  // 0.35 cut plus Lambert bodies made night bodies indistinguishable.
+  const sunIntensity = lerp(0.68, 2.55, dayElevation);
 
   // Directional light color temperature: cool moon -> warm amber dawn/dusk -> noon white-gold
   const baseLightHex = lerpColorHex(
@@ -140,7 +140,7 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
     GOLDEN_HEMI_GROUND_HEX,
     goldenFactor * 0.35
   );
-  const hemiIntensity = lerp(0.5, 0.64, dayElevation);
+  const hemiIntensity = lerp(0.54, 0.64, dayElevation);
 
   // Fog & sky color temperature
   const fogBase = lerpColorHex(NIGHT_FOG_HEX, NOON_FOG_HEX, 1 - darkness);
@@ -150,8 +150,8 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
   const skyColorHex = lerpColorHex(skyBase, GOLDEN_SKY_HEX, goldenFactor * 0.5);
 
   // Exposure stays strictly >= 0.85 so night remains readable while 12:00 hits exact 1.08
-  const exposure = lerp(1.0, 1.08, dayElevation);
-  const envIntensity = lerp(0.35, 0.82, dayElevation);
+  const exposure = lerp(1.04, 1.08, dayElevation);
+  const envIntensity = lerp(0.52, 0.82, dayElevation);
 
   // Sun arc (06:00 -> 18:00): sweeps East -> Noon (+70, 78, +40) -> West
   const sunP = clamp01(

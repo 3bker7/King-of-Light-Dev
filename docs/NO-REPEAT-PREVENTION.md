@@ -827,3 +827,17 @@ Build stamp also shows small inside the game (canvas corner), not
 only entry/settings. Guard: night-building-visibility test asserts
 touch bodies are Lambert/Basic (never Standard), night clearly
 darker than noon, lamps warm day-off/night-on, in-game stamp.
+
+## Restored pre-break body path (2026-12-10, owner: «كانت كويسه» / «طب ايه الحل»)
+- First break in history: vertex-colour building merge (`a337de5`, Dec 9
+  17:23) — bodies vanished on real GPU after merge/freeze changes;
+  every later material/light change was layered on that break.
+- Lambert touch conversion (`631f258`) lost scene-environment light:
+  simulation touch=1 night bodies indistinguishable despite obr=214/214,
+  lamps without clear pools. Do not convert body materials to Lambert.
+- Restored: original unmerged MeshStandardMaterial bodies,
+  roughnessMap=null isolation only, no forced emissive, and pre-break
+  readable natural night (moon 0.68, hemi 0.54, exposure 1.04,
+  env 0.52). Warm lamp pools kept (0xffb45e, intensity 36, decay 1.2).
+- Guard: night-building-visibility asserts Standard (not Lambert)
+  touch bodies and restored night env; simulation after every change.

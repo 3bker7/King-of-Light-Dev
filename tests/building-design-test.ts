@@ -20,7 +20,7 @@ const night = evaluateSkyState(4 * 60);
 assert.ok(night.sunIntensity >= 0.5 && night.sunIntensity <= 0.8, 'night moonlight natural');
 assert.ok(night.hemiIntensity >= 0.45 && night.hemiIntensity <= 0.7, 'night hemisphere natural');
 assert.ok(night.exposure >= 0.95 && night.exposure <= 1.05, 'night exposure natural');
-assert.ok(night.envIntensity >= 0.3 && night.envIntensity <= 0.45, 'night environment natural');
+assert.ok(night.envIntensity >= 0.5 && night.envIntensity <= 0.6, 'night environment natural');
 assert.equal(STRINGS.inspector.secondsRemaining(57.333000000000003), '58 ثانية متبقية');
 assert.equal(STRINGS.inspector.secondsRemaining(0.2), '1 ثانية متبقية');
 assert.ok(((night.fogColorHex >> 16) & 0xff) >= 0x28, 'night fog not near-black');

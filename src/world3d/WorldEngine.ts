@@ -2493,7 +2493,7 @@ export class WorldEngine {
         'palace',
         false,
         'base',
-        { mergeBodies: false, touchSafe: this.coarsePointer }
+        { mergeBodies: false }
       );
       handle.root.scale.setScalar(0.52);
       handle.root.position.set(center.x, groundY + 0.04, center.z);
@@ -2907,7 +2907,6 @@ export class WorldEngine {
                   ? cube.pastureAnimal ?? 'sheep'
                   : undefined,
               mergeBodies: false,
-              touchSafe: this.coarsePointer,
             }
           );
           handle.root.position.set(pos.x, groundY, pos.z);

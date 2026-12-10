@@ -79,7 +79,7 @@ const night = evaluateSkyState(2.5 * 3600);
 assert.ok(night.sunIntensity >= 0.5 && night.sunIntensity <= 0.8, 'moonlight natural, not daylight');
 assert.ok(night.hemiIntensity >= 0.45 && night.hemiIntensity <= 0.7, 'hemisphere natural night');
 assert.ok(night.exposure >= 0.95 && night.exposure <= 1.05, 'night exposure natural');
-assert.ok(night.envIntensity >= 0.3 && night.envIntensity <= 0.45, 'night environment natural');
+assert.ok(night.envIntensity >= 0.5 && night.envIntensity <= 0.6, 'night environment restored pre-break readable');
 const blueDominance = (hex: number) => (hex & 0xff) - ((hex >> 16) & 0xff);
 assert.ok(blueDominance(night.fogColorHex) <= 40, 'night fog not saturated blue');
 assert.ok(blueDominance(night.skyColorHex) <= 45, 'night sky not saturated blue');
@@ -103,7 +103,6 @@ checks += 2;
 for (const theme of ['palace', 'house', 'shop'] as const) {
   const h = createBuildingVisual(touchLib, 'k', 1, 0, theme, false, 'base', {
     mergeBodies: false,
-    touchSafe: true,
   });
   let meshes = 0;
   h.bodyGroup.traverse((o: any) => {
@@ -113,8 +112,8 @@ for (const theme of ['palace', 'house', 'shop'] as const) {
     assert.equal(o.visible, true, `${theme} touch part visible`);
     assert.equal(o.frustumCulled, false, `${theme} touch part never culled`);
     assert.equal(o.matrixAutoUpdate, true, `${theme} touch part matrix live`);
-    assert.ok(!o.material.isMeshStandardMaterial, `${theme} touch body not Standard shader`);
-    assert.ok(o.material.isMeshLambertMaterial || o.material.isMeshBasicMaterial, `${theme} touch body simple shader`);
+    assert.ok(o.material.isMeshStandardMaterial || o.material.isMeshBasicMaterial, `${theme} touch body restored Standard path`);
+    assert.ok(!o.material.isMeshLambertMaterial, `${theme} touch body no Lambert env-loss`);
     const pos = o.geometry.attributes.position;
     assert.ok(pos && pos.count > 0, `${theme} touch part has vertices`);
     for (let i = 0; i < pos.array.length; i++) {
