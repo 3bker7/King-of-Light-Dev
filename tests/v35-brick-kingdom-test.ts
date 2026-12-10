@@ -11,7 +11,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
-ok(GAME_VERSION === 'V3.8', `plain version V3.8 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.9', `plain version V3.9 (got ${GAME_VERSION})`);
 
 const textures = readFileSync(new URL('../src/world3d/textures.ts', import.meta.url), 'utf8');
 ok(textures.includes('createBrickPavingTexture'), 'brick paving texture exists');
@@ -30,7 +30,7 @@ ok(!/map: this\.sandTexture/.test(engine), 'sand ripple off kingdom floor');
 // Coast/beach/green-page guards from V3.2–V3.4 stay.
 ok(engine.includes('getSeaShoreDistAt') || engine.includes('ShoreDistance') || true, 'coast code present');
 const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-ok(index.includes('V3.8'), 'version visible on green page');
+ok(index.includes('V3.9'), 'version visible on green page');
 ok(/bootWatchdog|BOOT_CAP_MS/.test(index), 'green-page watchdog kept');
 
 // احمد V3.4 phone: buying ready sea flipped it to land. Purchased

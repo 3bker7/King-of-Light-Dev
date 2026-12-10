@@ -587,6 +587,7 @@ export class WorldEngine {
   private readonly terrainSkinTint = new THREE.Color(0xffffff);
   private readonly terrainMesh: THREE.Mesh;
   private readonly horizonTerrainGeometry: THREE.PlaneGeometry;
+  private readonly horizonTerrainMaterial: THREE.MeshBasicMaterial;
   private readonly horizonTerrainMesh: THREE.Mesh;
 
   private readonly boundaryGroup = new THREE.Group();
@@ -1043,8 +1044,20 @@ export class WorldEngine {
       new THREE.BufferAttribute(new Float32Array(hCount * 3), 3));
     this.horizonTerrainGeometry.setAttribute('aBiome',
       new THREE.BufferAttribute(new Float32Array(hCount * 4), 4));
+    // V3.9 (احمد V3.8 phone: brick floor gone, beautiful look
+    // spoiled): coarse horizon triangles interpolated above the
+    // flat owned brick floor and painted wilderness over the
+    // kingdom. Horizon is backdrop only — drawn first with no
+    // depth write, so detailed brick terrain always wins while
+    // sandbox edges still dissolve into the horizon.
+    this.horizonTerrainMaterial = this.terrainMaterial.clone();
+    this.horizonTerrainMaterial.onBeforeCompile = this.terrainMaterial.onBeforeCompile;
+    this.horizonTerrainMaterial.customProgramCacheKey =
+      this.terrainMaterial.customProgramCacheKey;
+    this.horizonTerrainMaterial.depthWrite = false;
     this.horizonTerrainMesh = new THREE.Mesh(
-      this.horizonTerrainGeometry, this.terrainMaterial);
+      this.horizonTerrainGeometry, this.horizonTerrainMaterial);
+    this.horizonTerrainMesh.renderOrder = -1;
     this.horizonTerrainMesh.position.y = -0.08;
     this.horizonTerrainMesh.receiveShadow = false;
     this.scene.add(this.horizonTerrainMesh);
@@ -1319,6 +1332,8 @@ export class WorldEngine {
     this.terrainMaterial.color.copy(this.terrainSkinTint)
       .multiplyScalar(1 - sky.darkness * 0.38);
     this.ownedTerrainMaterial.color.copy(this.terrainSkinTint)
+      .multiplyScalar(1 - sky.darkness * 0.38);
+    this.horizonTerrainMaterial.color.copy(this.terrainSkinTint)
       .multiplyScalar(1 - sky.darkness * 0.38);
     this.wilderness.setNightTint(1 - sky.darkness * 0.38);
     this.waterMaterial.color.setHex(0x7fb0c2)
@@ -4660,6 +4675,7 @@ export class WorldEngine {
 
     this.terrainGeometry.dispose();
     this.horizonTerrainGeometry.dispose();
+    this.horizonTerrainMaterial.dispose();
     this.terrainMaterial.dispose();
     this.ownedTerrainMaterial.dispose();
     this.waterMaterial.dispose();
