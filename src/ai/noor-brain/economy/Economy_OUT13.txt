@@ -1,0 +1,6 @@
+20 seed13 people 65 poor 0.267 ordinary 0.667 middle 0.067 rich 0.000 giniW 0.259 cashSum 24 treasury 0 firms 0
+40 seed13 people 262 poor 0.097 ordinary 0.677 middle 0.226 rich 0.000 giniW 0.189 cashSum 91 treasury 0 firms 0
+60 seed13 people 849 poor 0.149 ordinary 0.511 middle 0.340 rich 0.000 giniW 0.198 cashSum 333 treasury 2 firms 5
+80 seed13 people 2434 poor 0.031 ordinary 0.144 middle 0.753 rich 0.072 giniW 0.234 cashSum 1027 treasury 58 firms 19
+100 seed13 people 6215 poor 0.058 ordinary 0.018 middle 0.628 rich 0.296 giniW 0.368 cashSum 7615 treasury 356 firms 67
+120 seed13 people 15343 poor 0.072 ordinary 0.011 middle 0.530 rich 0.387 giniW 0.402 cashSum 21940 treasury 846 firms 444
