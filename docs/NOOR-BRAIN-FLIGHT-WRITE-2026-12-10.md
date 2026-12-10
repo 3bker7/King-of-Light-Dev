@@ -23,7 +23,7 @@ Design choice: a flight year turns the landless people into town dwellers, which
 
 ## Why it collapses, and what that means
 - In this economy the landless adults are the farm labour force, and the towns have a limited number of posts. Moving them into the towns takes the hands off the fields and puts them where there is no work, so the kingdom loses its harvest and its people within two centuries.
-- Worse, the move is one way: nothing in the model sends a townsman back to the land. So every flight year is a ratchet, and over the hundred and fifty-odd flight years in a run it empties the countryside whatever the size.
+- Worse, the move is one way: nothing in the model sends a townsman back to the land. Read in the code: `KingdomEconomy.ts` line 582 is the only place that sets a person's town flag to one, and no file sets it back to zero. So every flight year is a ratchet, and over the hundred and fifty-odd flight years in a run it empties the countryside whatever the size.
 - So the flight channel cannot be built on the urban flag. It needs either a return path from the town to the land, or a different meaning: households leaving the kingdom altogether, which this model has no way to do today.
 
 ## Decision taken (design choice, not a measured result)
