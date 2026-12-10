@@ -1194,3 +1194,15 @@ restoring, font CSS preloads async, exit fade 520->180ms. Guard:
 tests/v33-green-loading-test.ts (essential-only gate, caps, guest not
 blocked, non-blocking font). Dev only until live simulation passes
 and owner-device proof; V3.2 coast/brick kingdom untouched.
+
+## V3.4 — green page hang + north-bay tongue (V3.3 live stop)
+Cause: green fallback is pre-React HTML; if the bundle never
+mounts, EntryExperience caps never run, so it hung >35s with no
+version/exit. Fix: inline boot watchdog in index.html independent
+of the bundle — strict 6s cap, version stamp, safe retry exit
+(cache-bust) if React has not mounted. Coast: smooth-min k=12
+left staircase corner north of the bay a sharp SW tongue
+(shoreline jump 3.2u/1z, straight diagonal south shore); k=18
+rounds every staircase corner. Guard:
+tests/v34-green-hang-coast-test.ts. Dev only until live
+simulation + owner proof.

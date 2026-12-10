@@ -323,7 +323,10 @@ function getSeaBoxDistAt(
     const cell = Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) +
       Math.min(Math.max(qx, qz), 0) - r;
     if (d === Infinity) { d = cell; continue; }
-    const k = 12;
+    // V3.4 (V3.3 live): k=12 left the staircase corner north of
+    // the bay as a sharp SW tongue (shoreline jumped 3.2u/1z);
+    // k=18 rounds every staircase corner into a curved shore.
+    const k = 18;
     const h = Math.max(0, Math.min(1, 0.5 + 0.5 * (cell - d) / k));
     d = cell * (1 - h) + d * h - k * h * (1 - h);
   }
