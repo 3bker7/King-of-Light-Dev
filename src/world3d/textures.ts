@@ -141,6 +141,52 @@ export function createSandTexture(maxAnisotropy: number): THREE.CanvasTexture {
   return tex;
 }
 
+// V2.4 (owner 14:06-14:08: whole ground reads as filth): the sand
+// ripple/speckle map multiplied brown contour stripes over every
+// biome. Wilderness ground gets this near-neutral soft detail map
+// instead — large gentle tonal drift only, no lines, no speckle.
+// The kingdom's owned ground keeps the original sand texture.
+export function createNaturalGroundTexture(maxAnisotropy: number): THREE.CanvasTexture {
+  const size = 512;
+  const [canvas, ctx] = createCanvas(size, size);
+  const rand = makeSeededRandom(7311);
+
+  ctx.fillStyle = '#F4EDDD';
+  ctx.fillRect(0, 0, size, size);
+
+  for (let i = 0; i < 36; i++) {
+    const cx = rand() * size;
+    const cy = rand() * size;
+    const r = 90 + rand() * 170;
+    const color = rand() > 0.45
+      ? 'rgba(196, 178, 146, 0.07)'
+      : 'rgba(255, 252, 244, 0.08)';
+    for (let ox = -1; ox <= 1; ox++) {
+      for (let oy = -1; oy <= 1; oy++) {
+        const px = cx + ox * size;
+        const py = cy + oy * size;
+        if (px + r < 0 || px - r > size || py + r < 0 || py - r > size) continue;
+        const grad = ctx.createRadialGradient(px, py, r * 0.15, px, py, r);
+        grad.addColorStop(0, color);
+        grad.addColorStop(1, 'rgba(244, 237, 221, 0.00)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(4, 4);
+  tex.anisotropy = Math.min(16, maxAnisotropy);
+  tex.needsUpdate = true;
+  return tex;
+}
+
 export function createSandBumpTexture(maxAnisotropy: number): THREE.CanvasTexture {
   const size = 512;
   const [canvas, ctx] = createCanvas(size, size);
@@ -591,7 +637,7 @@ export function createWaterWaveTexture(maxAnisotropy: number): THREE.CanvasTextu
   const [canvas, ctx] = createCanvas(size, size);
   const rand = makeSeededRandom(9187);
 
-  ctx.fillStyle = '#2B7A9B';
+  ctx.fillStyle = '#8FB8C6'; // V2.4 calm water base (was saturated deep blue)
   ctx.fillRect(0, 0, size, size);
 
   for (let i = 0; i < 30; i++) {
@@ -599,8 +645,8 @@ export function createWaterWaveTexture(maxAnisotropy: number): THREE.CanvasTextu
     const cy = rand() * size;
     const r = 36 + rand() * 82;
     const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, r);
-    grad.addColorStop(0, 'rgba(68, 162, 188, 0.34)');
-    grad.addColorStop(1, 'rgba(43, 122, 155, 0)');
+    grad.addColorStop(0, 'rgba(168, 205, 216, 0.20)');
+    grad.addColorStop(1, 'rgba(143, 184, 198, 0)');
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -615,7 +661,7 @@ export function createWaterWaveTexture(maxAnisotropy: number): THREE.CanvasTextu
       if (x === 0) ctx.moveTo(x, wy);
       else ctx.lineTo(x, wy);
     }
-    ctx.strokeStyle = 'rgba(224, 246, 255, 0.24)';
+    ctx.strokeStyle = 'rgba(238, 250, 252, 0.13)';
     ctx.stroke();
   }
 
@@ -624,7 +670,7 @@ export function createWaterWaveTexture(maxAnisotropy: number): THREE.CanvasTextu
     const x = rand() * size;
     const y = rand() * size;
     const w = 6 + rand() * 14;
-    ctx.fillStyle = 'rgba(255, 248, 220, 0.38)';
+    ctx.fillStyle = 'rgba(255, 250, 232, 0.16)';
     ctx.fillRect(x, y, w, 2);
   }
 

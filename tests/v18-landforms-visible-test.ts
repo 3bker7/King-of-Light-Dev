@@ -15,7 +15,7 @@ import {
 let checks = 0;
 const ok = (cond: boolean, msg: string) => { assert.ok(cond, msg); checks += 1; };
 
-ok(GAME_VERSION === 'V2.3', `plain version is V2.3 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V2.4', `plain version is V2.4 (got ${GAME_VERSION})`);
 ok(TERRAIN_SEGMENTS <= 144, `terrain mesh not heavier (segments ${TERRAIN_SEGMENTS})`);
 
 // Dominant-biome share in the visible ring around the kingdom.

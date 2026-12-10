@@ -128,12 +128,18 @@ export function getLandformWeightsAt(x: number, z: number): LandformWeights {
   // saw a uniform grey-brown void. Noise offset/thresholds chosen
   // by measurement so all three biomes decisively share the real
   // annulus (18..50 units around 45,45), day and night.
-  const plateauNoise = fbmNoise(x * 0.03 - 16, z * 0.03 + 20);
-  const plainNoise = fbmNoise(x * 0.034 - 4.8, z * 0.034 + 9.1);
-  const plateau = THREE.MathUtils.smoothstep(plateauNoise, -0.05, 0.18);
-  const plain = THREE.MathUtils.smoothstep(plainNoise, -0.05, 0.18) * (1 - plateau);
+  // V2.4 (owner 14:06-14:08: whole ground reads as filth, not
+  // nature): V2.3 weights switched up to 0.97 in one world unit —
+  // hard dirt-patch borders and height cliffs. Larger landforms
+  // (lower frequency, anchored at the kingdom centre so biomes and
+  // seeded forests stay put), wider smoothstep, gentler sharpening:
+  // measured max switch 0.22/unit, annulus shares ~41/33/26.
+  const plateauNoise = fbmNoise((x - 45) * 0.019 + (45 * 0.03 - 16), (z - 45) * 0.019 + (45 * 0.03 + 20));
+  const plainNoise = fbmNoise((x - 45) * 0.021 + (45 * 0.034 - 4.8), (z - 45) * 0.021 + (45 * 0.034 + 9.1));
+  const plateau = THREE.MathUtils.smoothstep(plateauNoise, -0.18, 0.34);
+  const plain = THREE.MathUtils.smoothstep(plainNoise, -0.18, 0.34) * (1 - plateau);
   const desert = Math.max(0.08, 1 - plateau - plain);
-  const d2 = desert ** 5, p2 = plain ** 5, t2 = plateau ** 5;
+  const d2 = desert ** 1.8, p2 = plain ** 1.8, t2 = plateau ** 1.8;
   const sum = d2 + p2 + t2;
   return { desert: d2 / sum, plain: p2 / sum, plateau: t2 / sum };
 }
@@ -179,27 +185,35 @@ export function getBaseDesertHeight(x: number, z: number): number {
   const outerDunes =
     edgeFactor === 0
       ? 0
-      : (fbmNoise(x * 0.018 + 7.3, z * 0.018 - 4.1) * 0.5 + 0.5) * 8.5 * edgeFactor +
-        Math.sin(x * 0.045 + z * 0.03) * 1.4 * edgeFactor;
+      : (fbmNoise(x * 0.01 + 7.3, z * 0.01 - 4.1) * 0.5 + 0.5) * 5.2 * edgeFactor +
+        Math.sin(x * 0.032 + z * 0.021) * 0.9 * edgeFactor;
   const desertH = gentleCenter + outerDunes;
-  const plainH = 0.25 + fbmNoise(x * 0.02 + 3.1, z * 0.02 - 8.6) * 0.35;
-  // Plateau height follows the same weight that paints it, so the
-  // red-brown landform and its silhouette can never disagree.
-  const plateauH = (1.6 + 5.4 * w.plateau * w.plateau) * relief +
-    fbmNoise(x * 0.05, z * 0.05) * 0.12;
+  const plainH = 0.25 + fbmNoise(x * 0.016 + 3.1, z * 0.016 - 8.6) * 0.28;
+  // V2.4 plateau form: broad flat top with readable slopes — height
+  // saturates across the plateau core (smoothstep of the same
+  // weight that paints it) with a whisper of terracing, instead of
+  // a dirt-coloured lump that keeps rising to a point.
+  const plateauCore = THREE.MathUtils.smoothstep(w.plateau, 0.2, 0.95);
+  const plateauRaw = (0.7 + 5.4 * plateauCore) * relief +
+    fbmNoise(x * 0.03, z * 0.03) * 0.08;
+  // Gentle terracing via smooth sine, never round(): rounding
+  // stepped the height and re-created cliff edges on the slopes.
+  const plateauH = plateauRaw +
+    Math.sin(plateauRaw * 2.4) * 0.06 * plateauCore;
   // Round-1 graphics: a far dune ridge for horizon silhouette.
   const ridgeFactor = THREE.MathUtils.smoothstep(distKingdom, 64, 155);
   const duneRidge =
     ridgeFactor === 0
       ? 0
       : ridgeFactor *
-        ((fbmNoise(x * 0.011 - 3.7, z * 0.011 + 9.2) * 0.5 + 0.5) * 13 +
-          Math.max(0, Math.sin(x * 0.021 + z * 0.013 + 1.7)) * 4.5);
-  // Plains stay low: plain weight suppresses dune/plateau relief
-  // around it, so a green plain never rides a dune crest.
-  const nonPlain = (1 - w.plain) * (1 - w.plain);
-  return w.plain * plainH +
-    nonPlain * (w.desert * desertH + w.plateau * plateauH + duneRidge * w.desert);
+        ((fbmNoise(x * 0.006 - 3.7, z * 0.006 + 9.2) * 0.5 + 0.5) * 6.5 +
+          Math.max(0, Math.sin(x * 0.016 + z * 0.01 + 1.7)) * 2.6);
+  // Plains stay low, but V2.4 blends linearly with a soft height
+  // cap: the old squared suppression multiplied tall far relief
+  // into 2.7/unit cliffs where a plain met a dune ridge.
+  const landH = w.desert * desertH + w.plateau * plateauH + duneRidge * w.desert;
+  const cappedLandH = 5.8 * Math.tanh(landH / 5.8);
+  return w.plain * plainH + (1 - w.plain) * cappedLandH;
 }
 
 // Signed box distance to the nearest sea cell (negative inside).

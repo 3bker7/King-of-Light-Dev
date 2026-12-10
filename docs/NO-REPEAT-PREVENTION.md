@@ -1015,3 +1015,21 @@ purchased flat/normal and the three biomes unchanged. Guard:
 tests/v23-sea-basin-test.ts samples the real genesis sea grid:
 seabed below surface, shore low, effective plateau colour ~0,
 plateaus remain away from sea. Dev only until owner-device proof.
+
+## V2.4 — ground must read as nature, kingdom untouched (owner 2026-12-10 14:06-14:08)
+Cause: whole ground read as filth («كلها قاذورات مش طبيعيه») —
+brown sand-ripple/speckle texture stripes multiplied over every
+biome, landform weights switching up to 0.97 in one world unit
+(hard dirt-patch borders, height cliffs to 17.7/unit), and flat
+basic-material plateau colour with no slope/strata read. Fix:
+wilderness uses a soft near-neutral natural detail map (no lines,
+alpha <= 0.09) while owned kingdom ground keeps its original sand
+texture/material/tint/height exactly (one mesh, two draw groups);
+landforms are larger with wider smoothstep and gentler sharpening
+(max switch ~0.22/unit, anchored at kingdom centre so biomes and
+seeded forests stay put); plateau height saturates into a broad
+flat top with smooth slopes (never round() terracing); slope and
+strata shading baked into vertex colours outside the kingdom;
+height blending is linear with a soft cap (no squared-suppression
+cliffs); calm harmonious palette and sea colour. Guard:
+tests/v24-natural-ground-test.ts. Dev only until owner-device proof.

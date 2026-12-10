@@ -14,7 +14,7 @@ import {
 
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
-ok(GAME_VERSION === 'V2.3', `plain version is V2.3 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V2.4', `plain version is V2.4 (got ${GAME_VERSION})`);
 ok(TERRAIN_SEGMENTS <= 144, 'terrain mesh not heavier');
 
 // Biomes still share the real kingdom annulus (45,45).
@@ -45,7 +45,7 @@ const tint = (name: string) => {
   assert.ok(m, `${name} found`); return hex(m[1]);
 };
 const textures = readFileSync('src/world3d/textures.ts', 'utf8');
-const sandFn = textures.slice(textures.indexOf('createSandTexture'),
+const sandFn = textures.slice(textures.indexOf('createNaturalGroundTexture'),
   textures.indexOf('createSandBumpTexture'));
 const sandBase = sandFn.match(/fillStyle = '#([0-9a-fA-F]{6})'/);
 assert.ok(sandBase, 'sand base found');

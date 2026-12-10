@@ -18,7 +18,7 @@ import { generateForestTreePlacements, FOREST_TREE_CAP } from '../src/world3d/wi
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
 
-ok(GAME_VERSION === 'V2.3', `plain version is V2.3 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V2.4', `plain version is V2.4 (got ${GAME_VERSION})`);
 ok(getNaturalFeaturePrice(100) === 25, 'land 100 -> forest/sea 25 exactly');
 ok(getNaturalFeaturePrice(45) === 11.25, 'quarter is exact, never rounded up');
 
@@ -129,11 +129,11 @@ const sat = (hex: number) => {
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
   return mx === 0 ? 0 : (mx - mn) / mx;
 };
-for (const hex of [0x5d7f45, 0x6b8a4e, 0x52753f, 0x74945a, 0x7a5a3c, 0x4a90b8, 0x6d9993, 0x8a6f47])
+for (const hex of [0x5d7f45, 0x6b8a4e, 0x52753f, 0x74945a, 0x7a5a3c, 0x7fb0c2, 0x6d9993, 0x8a6f47])
   ok(sat(hex) < 0.62, `calm saturation ${hex.toString(16)} (${sat(hex).toFixed(2)})`);
 const wildSrc = readFileSync('src/world3d/wilderness.ts', 'utf8');
 for (const hex of ['0x5d7f45', '0x6b8a4e', '0x52753f', '0x74945a'])
   ok(wildSrc.includes(hex), `canopy colour ${hex} in code`);
-ok(engine.includes('0x4a90b8'), 'calm sea colour in code');
+ok(engine.includes('0x7fb0c2'), 'calm sea colour in code');
 
 console.log(`v22-forest-sea ${checks}/${checks}`);
