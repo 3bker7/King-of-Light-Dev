@@ -1,0 +1,40 @@
+diff --git a/src/ai/noor-brain/economy/EconomyPolitics.ts b/src/ai/noor-brain/economy/EconomyPolitics.ts
+index bbdd04e..2d650c7 100644
+--- a/src/ai/noor-brain/economy/EconomyPolitics.ts
++++ b/src/ai/noor-brain/economy/EconomyPolitics.ts
+@@ -36,6 +36,9 @@ export const POLITICS = {
+   record_keep: 400,
+   townsmen_voice: 0.02,
+   landless_flight: 0.01,
++  // what a riot takes when the model runs the crown: named here so the owner sets them, not the model.
++  riot_gold_loss: 0.05,
++  riot_capital_loss: 0.01,
+   note: 'authored: every weight here is a design choice, and each names its measurement in the politics design document. '
+     + 'They are not findings about real politics and must never be quoted as one',
+ };
+@@ -133,7 +136,7 @@ export function remember(record: PoliticalEvent[], year: number, kind: string, h
+ }
+ 
+ /** One year of politics, read off the kingdom's own numbers. Nothing here changes the kingdom. */
+-export function politicsYear(eco: Economy, state: PoliticsState, opts: { taxRate?: number; favouritism?: number; warCost?: number } = {}):
++export function politicsYear(eco: Economy, state: PoliticsState, opts: { taxRate?: number; favouritism?: number; warCost?: number; write?: boolean } = {}):
+ { year: PoliticsYear; state: PoliticsState } {
+   const s = seam(eco);
+   const h = s.k.cur.h as Hh | undefined;
+@@ -242,6 +245,16 @@ export function politicsYear(eco: Economy, state: PoliticsState, opts: { taxRate
+     else if (currents.landless > POLITICS.landless_flight) channel = 'flight';
+     else if (hungryShare > POLITICS.hunger_quiet) channel = 'quiet';
+   } else if (currents.townsmen > POLITICS.townsmen_voice) channel = 'voice';
++  // The channels write into the kingdom when the model runs the crown, and only then: the player's crown is the
++  // player's to answer (EconomyPoliticsAnswer). A riot takes gold from the crown and burns capital, so the next years
++  // are poorer and hungrier. The two sizes are named constants above because the model cannot be used to pick them:
++  // see docs/NOOR-BRAIN-RIOT-WRITE-SIZING-2026-12-10.md.
++  if (opts.write && channel === 'riot') {
++    const kw = s.k.w as unknown as { treasury: number; f_capital?: Float64Array };
++    kw.treasury = Math.max(0, kw.treasury) * (1 - POLITICS.riot_gold_loss);
++    if (kw.f_capital) for (let i = 0; i < kw.f_capital.length; i++) kw.f_capital[i] *= 1 - POLITICS.riot_capital_loss;
++    for (let i = 0; i < h.m; i++) h.cap[i] *= 1 - POLITICS.riot_capital_loss;
++  }
+   // write the year into the record when something actually happened, so later years can remember it.
+   // One entry per episode, not one per year: a ten-year riot is one event whose weight is how bad it got. Recording
+   // every year of an episode fed the memory that caused the episode, and the first run of that locked the kingdom
