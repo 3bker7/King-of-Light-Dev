@@ -18,7 +18,7 @@ import {
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
 
-ok(GAME_VERSION === 'V3.0', `plain version is V3.0 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.1', `plain version is V3.1 (got ${GAME_VERSION})`);
 
 const engine = readFileSync('src/world3d/WorldEngine.ts', 'utf8');
 
@@ -105,7 +105,7 @@ for (const sc of seaCoords) {
   ok(getTerrainHeightAt(sc.x, sc.z, seaCoords) < WATER_SURFACE_Y - 0.25,
     'seabed below water');
 }
-for (const [x, z] of [[80, -20], [120, 0], [80, -80], [20, -90], [150, -150]] as const) {
+for (const [x, z] of [[80, -20], [120, 0], [80, -80], [35, -90], [150, -150]] as const) {
   ok(getSeaBasinBlendAt(x, z, seaCoords) === 1, `basin owns extension ${x},${z}`);
   ok(getTerrainHeightAt(x, z, seaCoords) < WATER_SURFACE_Y - 0.25,
     `extension seabed below water ${x},${z}`);

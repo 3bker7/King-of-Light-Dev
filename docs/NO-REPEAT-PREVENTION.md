@@ -1145,3 +1145,21 @@ shore/beach seed-independent; purchased plots never consumed by
 sea/beach; beach band on all four directions). Guard:
 tests/v30-smooth-coast-test.ts. Dev only until live simulation
 passes and owner-device proof.
+
+## V3.1 — castle centred 100/100, curved extension shore (V3.0 live stop)
+Cause: coast is an L (west edge x~40, south edge z~20) meeting in a
+~1u corner NE of shop/tower, and the east horizon extension ran the
+south edge straight east at z~20 forever — straight-edged sand
+tongue/wedge with pointed tip, angular bay and sharp north slit
+beside «أرض 40»/«أرض 50». Numeric tests passed because they never
+measured corner radius or the extension shore. Fix: round the L
+corner in the shore-distance field itself (radius-6 arc, so contour
+projection cannot restore the wedge), curve extension shores
+(east bends north, north bends east, same curve in distance field
+and water polygon), stronger shore noise on the founding sea only,
+beach band widened to 5.5u. Owner: length 100 plots in front of
+the castle + 100 behind (castle centred like a capital), width 50,
+20 patterns repeating +20, beach all directions, sea never eats
+purchased plots. Guard: tests/v31-castle-centre-coast-test.ts
+(corner clearance, extension curvature, no long straight run,
+100/100 bounds). Dev only until live simulation + owner proof.

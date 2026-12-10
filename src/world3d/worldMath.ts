@@ -143,19 +143,23 @@ export function deriveKingdomTerrainSeed(identity: string): number {
 // Owner: map grows to hold 20 distinct neighbouring kingdoms,
 // then appearance patterns repeat for the next 20 (21-40, ...).
 export const KINGDOM_TERRAIN_PATTERN_COUNT = 20;
-// Owner: each player owns at most 50 plots of width, infinite length.
+// Owner: each player owns at most 50 plots of width.
 export const KINGDOM_MAX_WIDTH_PLOTS = 50;
-// Owner: length expands dynamically up to 200 plots, with terrain
-// diversity in the middle too (seeded fields are continuous along
-// the strip, so the middle is never a copy of the ends).
-export const KINGDOM_MAX_LENGTH_PLOTS = 200;
+// Owner (V3.1): length 100 plots in front of the king's castle
+// and 100 behind it — castle centred like a capital. Terrain
+// diversity through the middle too (seeded fields are continuous
+// along the strip, so the middle is never a copy of the ends).
+export const KINGDOM_LENGTH_FRONT_PLOTS = 100;
+export const KINGDOM_LENGTH_BACK_PLOTS = 100;
+export const KINGDOM_MAX_LENGTH_PLOTS =
+  KINGDOM_LENGTH_FRONT_PLOTS + KINGDOM_LENGTH_BACK_PLOTS;
 export function isWithinKingdomStrip(
   widthOffsetFromCentre: number,
-  lengthOffsetFromStart = 0
+  lengthOffsetFromCastle = 0
 ): boolean {
   return Math.abs(widthOffsetFromCentre) < KINGDOM_MAX_WIDTH_PLOTS / 2 &&
-    lengthOffsetFromStart >= 0 &&
-    lengthOffsetFromStart < KINGDOM_MAX_LENGTH_PLOTS;
+    lengthOffsetFromCastle >= -KINGDOM_LENGTH_BACK_PLOTS &&
+    lengthOffsetFromCastle < KINGDOM_LENGTH_FRONT_PLOTS;
 }
 export function kingdomTerrainPatternIndex(seed: number): number {
   return ((seed % KINGDOM_TERRAIN_PATTERN_COUNT) + KINGDOM_TERRAIN_PATTERN_COUNT) % KINGDOM_TERRAIN_PATTERN_COUNT;
@@ -364,23 +368,43 @@ function getSeaBoxDistAt(
 // beyond the edge rises through the water and the sea ends inland.
 const seaEdgeCache = new WeakMap<
   Array<{ x: number; z: number }>,
-  { eastMaxZ: number | null; northMinX: number | null }
+  { eastMaxZ: number | null; northMinX: number | null;
+    corner: { x: number; z: number } | null }
 >();
 function seaEdgeInfo(seaCoords: Array<{ x: number; z: number }>) {
   let info = seaEdgeCache.get(seaCoords);
   if (!info) {
     let eastMaxZ: number | null = null;
     let northMinX: number | null = null;
+    let southZ = -Infinity;
     for (const sc of seaCoords) {
       if (sc.x >= PLAYABLE_HALF - CELL_SIZE / 2 - 0.1)
         eastMaxZ = eastMaxZ === null ? sc.z : Math.max(eastMaxZ, sc.z);
       if (sc.z <= -PLAYABLE_HALF + CELL_SIZE / 2 + 0.1)
         northMinX = northMinX === null ? sc.x : Math.min(northMinX, sc.x);
+      southZ = Math.max(southZ, sc.z);
     }
-    info = { eastMaxZ, northMinX };
+    // V3.1: SW corner of the southernmost sea row — the L corner
+    // NE of shop/tower that rendered as a pointed wedge (V3.0 live).
+    let corner: { x: number; z: number } | null = null;
+    if (eastMaxZ !== null && northMinX !== null) {
+      let minX = Infinity;
+      for (const sc of seaCoords)
+        if (sc.z === southZ) minX = Math.min(minX, sc.x);
+      corner = { x: minX - CELL_SIZE / 2, z: southZ + CELL_SIZE / 2 };
+    }
+    info = { eastMaxZ, northMinX, corner };
     seaEdgeCache.set(seaCoords, info);
   }
   return info;
+}
+// V3.1: horizon-extension shores curve away instead of running
+// straight (straight south edge east = sand tongue, V3.0 live).
+export function eastExtensionShoreZ(x: number, southEdgeZ: number): number {
+  return southEdgeZ - 22 * (1 - Math.exp(-Math.max(0, x - PLAYABLE_HALF) / 50));
+}
+export function northExtensionShoreX(z: number, westEdgeX: number): number {
+  return westEdgeX + 22 * (1 - Math.exp(-Math.max(0, -PLAYABLE_HALF - z) / 50));
 }
 
 export function getSeaShoreDistAt(
@@ -388,28 +412,47 @@ export function getSeaShoreDistAt(
   z: number,
   seaCoords: Array<{ x: number; z: number }>
 ): number {
+  let corner: { x: number; z: number } | null = null;
   if (seaCoords.length > 0) {
-    const { eastMaxZ, northMinX } = seaEdgeInfo(seaCoords);
-    // Sea touching the map edge continues to the horizon: near
-    // that edge it is deep water, never a beach sliver inside the
-    // extension (V2.8 preview caught sand lines at x≈59).
+    const info = seaEdgeInfo(seaCoords);
+    corner = info.corner;
+    const { eastMaxZ, northMinX } = info;
+    // Sea touching the map edge continues to the horizon. V3.1:
+    // past the edge the shore CURVES (east shore bends north,
+    // north shore bends east) — the old straight extension drew
+    // a straight-edged sand tongue east and a sharp slit north
+    // (V3.0 live stop beside «أرض 40»/«أرض 50»).
+    if (eastMaxZ !== null && x >= PLAYABLE_HALF &&
+        z <= eastMaxZ + CELL_SIZE / 2 + 3)
+      return z - eastExtensionShoreZ(x, eastMaxZ + CELL_SIZE / 2);
     if (eastMaxZ !== null && x >= PLAYABLE_HALF - 7 &&
         z <= eastMaxZ + 2 &&
         (z >= -PLAYABLE_HALF || x >= PLAYABLE_HALF))
       return -10;
+    if (northMinX !== null && z <= -PLAYABLE_HALF &&
+        x >= northMinX - CELL_SIZE / 2 - 3)
+      return northExtensionShoreX(z, northMinX - CELL_SIZE / 2) - x;
     if (northMinX !== null && z <= -PLAYABLE_HALF + 7 &&
         x >= northMinX - 2 &&
         (x <= PLAYABLE_HALF || z <= -PLAYABLE_HALF))
       return -10;
   }
-  const d = getSeaBoxDistAt(x, z, seaCoords);
+  let d = getSeaBoxDistAt(x, z, seaCoords);
+  // V3.1: round the L corner in the distance field itself
+  // (radius 6 arc NE of the corner) — projecting a Chaikin
+  // fillet back onto the sharp box contour restored the wedge.
+  if (corner && x > corner.x - 8 && z < corner.z + 8) {
+    const arc = 6 - Math.hypot(x - corner.x, z - corner.z);
+    if (arc > d) d = arc;
+  }
   // V2.8: noise applies on BOTH sides of the edge (fading deep
   // inside), otherwise the dist=0 contour is not where the water
   // polygon — offset by the same noise — actually sits.
   const w = THREE.MathUtils.clamp((d + 6) / 3, 0, 1);
   // V3.0: lower frequency/amplitude — 0.07/2.6 bent the coast
   // into a sharp tongue + bay that squeezed the beach (V2.9 live).
-  return d + fbmNoise(x * 0.055 + 31.7, z * 0.055 - 17.3) * 2.2 * w;
+  const nf = corner ? 0.09 : 0.055, na = corner ? 3.0 : 2.2;
+  return d + fbmNoise(x * nf + 31.7, z * nf - 17.3) * na * w;
 }
 
 export function getSeaBasinBlendAt(
@@ -424,9 +467,9 @@ export function getSeaBasinBlendAt(
   // band 0→4.5u landward (V2.9 widened: 3.5u compressed to ~2.5u readable sand on the shop transect) of the shoreline, so no green/desert
   // land colour mixes into the shore; it releases only after the
   // beach, 4.5→10.5u.
-  if (d <= 4.5) return 1;
-  if (d >= 10.5) return 0;
-  return 1 - THREE.MathUtils.smoothstep(d, 4.5, 10.5);
+  if (d <= 5.5) return 1; // V3.1 widened: stronger shore noise compressed dry band
+  if (d >= 11.5) return 0;
+  return 1 - THREE.MathUtils.smoothstep(d, 5.5, 11.5);
 }
 
 // V2.8 beach profile on the ONE shoreline distance: terrain
@@ -438,11 +481,11 @@ export function getSeaBasinBlendAt(
 // and land overlapped.
 function getSeaBasinHeightAt(dist: number): number {
   if (dist <= 0) {
-    const deep = THREE.MathUtils.smoothstep(-dist, 0, 4.5);
+    const deep = THREE.MathUtils.smoothstep(-dist, 0, 3.5);
     return WATER_SURFACE_Y - 0.02 - 1.9 * deep;
   }
   return WATER_SURFACE_Y + 0.02 +
-    THREE.MathUtils.smoothstep(dist, 0, 4.5) * 0.75;
+    THREE.MathUtils.smoothstep(dist, 0, 5.5) * 0.75;
 }
 
 // Smoothly depresses terrain inside sea cells with sloped natural shorelines.
@@ -718,7 +761,7 @@ export function buildOrganicShoreLoop(
       // the water edge sits on the dist=0 shoreline contour where
       // terrain crosses the water level and the beach begins —
       // one decisive coast line, no water over land/beach.
-      const off = -fbmNoise(px * 0.055 + 31.7, pz * 0.055 - 17.3) * 2.2;
+      const off = -fbmNoise(px * 0.09 + 31.7, pz * 0.09 - 17.3) * 3.0;
       let qx = px + nx * off;
       let qz = pz + nz * off;
       // Chaikin cuts convex corners inward; project coast points
@@ -798,6 +841,24 @@ export function buildOrganicShoreLoop(
       const steps = Math.ceil(len / 1.4);
       for (let k = 1; k < steps; k++)
         dense.push({ x: a.x + (b.x - a.x) * (k / steps), z: a.z + (b.z - a.z) * (k / steps) });
+    }
+  }
+  // V3.1: bend horizon-extension shore points onto the curved
+  // extension shoreline (same curve getSeaShoreDistAt uses), so
+  // the water polygon never runs straight east/north as a tongue.
+  if (seaCoords && seaCoords.length > 0) {
+    const { eastMaxZ, northMinX } = seaEdgeInfo(seaCoords);
+    for (const p of dense) {
+      if (eastMaxZ !== null && p.x > PLAYABLE_HALF && p.x < TERRAIN_SIZE / 2 &&
+          p.z > eastMaxZ - 5) {
+        const southEdgeZ = eastMaxZ + CELL_SIZE / 2;
+        p.z = eastExtensionShoreZ(p.x, southEdgeZ) + (p.z - southEdgeZ);
+      }
+      if (northMinX !== null && p.z < -PLAYABLE_HALF && p.z > -TERRAIN_SIZE / 2 &&
+          p.x < northMinX + 5) {
+        const westEdgeX = northMinX - CELL_SIZE / 2;
+        p.x = northExtensionShoreX(p.z, westEdgeX) + (p.x - westEdgeX);
+      }
     }
   }
   pts.length = 0;

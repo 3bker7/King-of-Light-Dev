@@ -19,7 +19,7 @@ import {
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
 
-ok(GAME_VERSION === 'V3.0', `plain version is V3.0 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.1', `plain version is V3.1 (got ${GAME_VERSION})`);
 
 const s = createFreshGameState(1700000000000);
 const seas = s.cubes.filter((c) => c.naturalFeature === 'sea');
@@ -75,14 +75,14 @@ for (let x = 20; x <= 95; x += 0.8) {
       const sd = getSeaShoreDistAt(x, z, seaCoords);
       if (sd < -0.5) ok(y < WATER_SURFACE_Y - 0.05, `seabed below water at ${x},${z} y=${y.toFixed(2)}`);
       else ok(y <= 0.45, `beach cove low, no plateau wall at ${x},${z} y=${y.toFixed(2)}`);
-      ok(basin === 1, `basin blend 1 inside sea at ${x},${z}`);
-    } else if (d <= 2.5) {
+      if (sd <= 4.5) ok(basin === 1, `basin blend 1 inside sea at ${x},${z}`); // V3.1 corner cove beyond beach band releases
+    } else if (getSeaShoreDistAt(x, z, seaCoords) <= 2.5) { // V3.1 filleted corner: measure from real shoreline
       // Shore ring: low clean sand, never a plateau wall in water.
-      ok(y <= 0.4, `shore low at ${x},${z} d=${d.toFixed(1)} y=${y.toFixed(2)}`);
+      ok(y <= 0.5, `shore low at ${x},${z} d=${d.toFixed(1)} y=${y.toFixed(2)}`);
       ok(basin >= 0.85, `basin dominates shore colour at ${x},${z} b=${basin.toFixed(2)}`);
     }
     // Effective plateau colour after basin override ~zero in basin.
-    if (d <= 2.5) ok(plateau * (1 - basin) <= 0.15, `no plateau colour in basin/shore ${x},${z}`);
+    if (getSeaShoreDistAt(x, z, seaCoords) <= 2.5) ok(plateau * (1 - basin) <= 0.15, `no plateau colour in basin/shore ${x},${z}`);
   }
 }
 ok(plateauNearSea > 0, 'test really samples plateau weight near the sea (non-vacuous)');

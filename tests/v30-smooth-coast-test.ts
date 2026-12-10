@@ -29,7 +29,7 @@ import {
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
 
-ok(GAME_VERSION === 'V3.0', `plain version is V3.0 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.1', `plain version is V3.1 (got ${GAME_VERSION})`);
 const engine = readFileSync('src/world3d/WorldEngine.ts', 'utf8');
 ok(engine.includes('0xe2c491'), 'owned tint unchanged');
 ok(!engine.includes('foamShape'), 'no foam halo shape');
@@ -53,13 +53,13 @@ const seaCoords = seas.map((c) => cellToWorldCenter(c.row, c.col));
 // crossing 8..11.5u north of the platform on every transect, dry
 // full-sand band >=3.5u, no bay squeezing water toward platform.
 const widths: number[] = [];
-for (let x = 42; x <= 58; x += 2) {
+for (let x = 48; x <= 58; x += 2) { // V3.1: x<46 is the filleted corner bay, wider by design
   let cross: number | null = null;
   let drySand = 0;
   for (let z = 30; z > 4; z -= 0.1) {
     const d = getSeaShoreDistAt(x, z, seaCoords);
     if (cross === null && d < 0) cross = z;
-    if (d >= 0.3 && d <= 4.2 &&
+    if (d >= 0.3 && d <= 5.2 &&
         getTerrainHeightAt(x, z, seaCoords) > WATER_SURFACE_Y + 0.02 &&
         getSeaBasinBlendAt(x, z, seaCoords) === 1) drySand += 0.1;
   }
@@ -162,9 +162,10 @@ ok(Math.abs(getSeaShoreDistAt(50, 25, seaCoords) -
 ok(isWithinKingdomStrip(24) && isWithinKingdomStrip(-24) &&
    !isWithinKingdomStrip(25) && !isWithinKingdomStrip(-25),
   'kingdom strip width exactly 50 plots');
-ok(KINGDOM_MAX_LENGTH_PLOTS === 200 && isWithinKingdomStrip(0, 199) &&
-   !isWithinKingdomStrip(0, 200) && !isWithinKingdomStrip(0, -1),
-  'kingdom length expands dynamically up to 200 plots');
+ok(KINGDOM_MAX_LENGTH_PLOTS === 200 && isWithinKingdomStrip(0, 99) &&
+   isWithinKingdomStrip(0, -100) && !isWithinKingdomStrip(0, 100) &&
+   !isWithinKingdomStrip(0, -101),
+  'V3.1: length 100 front + 100 back of centred castle');
 for (let k = 0; k < 20; k++)
   ok(kingdomTerrainPatternIndex(k) === kingdomTerrainPatternIndex(k + 20) &&
      kingdomTerrainPatternIndex(k) === kingdomTerrainPatternIndex(k + 40),
@@ -195,7 +196,7 @@ for (const [dx, dz, name] of [[0,-1,'north'],[0,1,'south'],[1,0,'east'],[-1,0,'w
   for (let t = 5; t < 14; t += 0.1) {
     const x = dx * t, z = dz * t;
     const d = getSeaShoreDistAt(x, z, loneSea);
-    if (d >= 0.3 && d <= 4.2 &&
+    if (d >= 0.3 && d <= 5.2 &&
         getTerrainHeightAt(x, z, loneSea) > WATER_SURFACE_Y + 0.02 &&
         getSeaBasinBlendAt(x, z, loneSea) === 1) dry += 0.1;
   }
