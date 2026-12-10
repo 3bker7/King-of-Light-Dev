@@ -54,7 +54,7 @@ export function createSandTexture(maxAnisotropy: number): THREE.CanvasTexture {
     const cy = rand() * size;
     const r = 60 + rand() * 145;
     const darker = rand() > 0.42;
-    const color = darker ? 'rgba(150, 132, 104, 0.40)' : 'rgba(255, 250, 238, 0.34)';
+    const color = darker ? 'rgba(150, 132, 104, 0.22)' : 'rgba(255, 250, 238, 0.19)';
 
     for (let ox = -1; ox <= 1; ox++) {
       for (let oy = -1; oy <= 1; oy++) {
@@ -63,7 +63,7 @@ export function createSandTexture(maxAnisotropy: number): THREE.CanvasTexture {
         if (px + r < 0 || px - r > size || py + r < 0 || py - r > size) continue;
         const grad = ctx.createRadialGradient(px, py, r * 0.1, px, py, r);
         grad.addColorStop(0, color);
-        grad.addColorStop(1, 'rgba(240, 228, 206, 0)');
+        grad.addColorStop(1, 'rgba(240, 228, 206, 0.00)');
         ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.arc(px, py, r, 0, Math.PI * 2);
@@ -83,7 +83,7 @@ export function createSandTexture(maxAnisotropy: number): THREE.CanvasTexture {
       else ctx.lineTo(x, y + wave);
     }
     ctx.strokeStyle =
-      y % 32 === 0 ? 'rgba(138, 120, 92, 0.40)' : 'rgba(255, 250, 238, 0.32)';
+      y % 32 === 0 ? 'rgba(138, 120, 92, 0.22)' : 'rgba(255, 250, 238, 0.18)';
     ctx.stroke();
   }
 
@@ -92,7 +92,7 @@ export function createSandTexture(maxAnisotropy: number): THREE.CanvasTexture {
     const y = rand() * size;
     const s = 1 + rand() * 1.8;
     ctx.fillStyle =
-      rand() > 0.52 ? 'rgba(255, 250, 238, 0.36)' : 'rgba(140, 122, 94, 0.34)';
+      rand() > 0.52 ? 'rgba(255, 250, 238, 0.20)' : 'rgba(140, 122, 94, 0.19)';
     ctx.fillRect(x, y, s, s);
   }
 
@@ -110,7 +110,7 @@ export function createSandTexture(maxAnisotropy: number): THREE.CanvasTexture {
       else ctx.lineTo(x, y + wave);
     }
     ctx.strokeStyle =
-      y % 10 === 0 ? 'rgba(146, 128, 100, 0.16)' : 'rgba(255, 250, 238, 0.15)';
+      y % 10 === 0 ? 'rgba(146, 128, 100, 0.09)' : 'rgba(255, 250, 238, 0.08)';
     ctx.stroke();
   }
 
@@ -124,7 +124,7 @@ export function createSandTexture(maxAnisotropy: number): THREE.CanvasTexture {
       const py = cy + (rand() - 0.5) * 7;
       const r = 0.8 + rand() * 1.7;
       ctx.fillStyle =
-        rand() > 0.45 ? 'rgba(122, 106, 82, 0.52)' : 'rgba(255, 250, 238, 0.48)';
+        rand() > 0.45 ? 'rgba(122, 106, 82, 0.24)' : 'rgba(255, 250, 238, 0.24)';
       ctx.beginPath();
       ctx.arc(px, py, r, 0, Math.PI * 2);
       ctx.fill();

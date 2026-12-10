@@ -975,3 +975,14 @@ tints. Purchased land still flat/normal. Same mesh, cheaper
 material, speed kept. Guard: tests/v20-landforms-visible-test.ts
 samples the real kingdom annulus + final day/night colour.
 Dev only until owner-device proof.
+
+## V2.1 — V2.0 biomes visible but harsh on the eye (owner phone 2026-12-10 12:34)
+Cause: saturated biome tints (day saturation .77/.68/.80) plus
+strong sand ripple/speckle alpha (0.40) read as screaming colour
+bands. Fix: calm natural palette (sand-gold desert, sage-olive
+plain, muted-terracotta plateau, pale purchased sand), sand detail
+alpha softened to <=0.24. Same mesh/material, speed kept.
+Purchased land still flat/normal. Guard:
+tests/v21-calm-landforms-test.ts bounds saturation <0.62 while
+requiring day/night biome separation and soft texture alpha.
+Dev only until owner-device proof.

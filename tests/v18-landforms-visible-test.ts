@@ -15,7 +15,7 @@ import {
 let checks = 0;
 const ok = (cond: boolean, msg: string) => { assert.ok(cond, msg); checks += 1; };
 
-ok(GAME_VERSION === 'V2.0', `plain version is V2.0 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V2.1', `plain version is V2.1 (got ${GAME_VERSION})`);
 ok(TERRAIN_SEGMENTS <= 144, `terrain mesh not heavier (segments ${TERRAIN_SEGMENTS})`);
 
 // Dominant-biome share in the visible ring around the kingdom.
@@ -61,9 +61,9 @@ const tint = (name: string) => {
 };
 const d = tint('desertTint'), p = tint('plainTint'), t = tint('plateauTint');
 const dist = (a: number[], b: number[]) => Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
-ok(dist(d, p) > 90, `desert/plain tint distance ${dist(d,p).toFixed(0)}`);
-ok(dist(d, t) > 70, `desert/plateau tint distance ${dist(d,t).toFixed(0)}`);
-ok(dist(p, t) > 90, `plain/plateau tint distance ${dist(p,t).toFixed(0)}`);
+ok(dist(d, p) > 70, `desert/plain tint distance ${dist(d,p).toFixed(0)}`);
+ok(dist(d, t) > 55, `desert/plateau tint distance ${dist(d,t).toFixed(0)}`);
+ok(dist(p, t) > 55, `plain/plateau tint distance ${dist(p,t).toFixed(0)}`);
 ok(p[1] > p[0], 'plain reads green');
 ok(/ownedTint/.test(engine), 'purchased land keeps normal tint');
 

@@ -2581,11 +2581,11 @@ export class WorldEngine {
     // shared so shores melt identically under both skins. Vertex colours
     // only — no tile borders are ever drawn (Round 1 rule).
     const pharaonic = this.groundSkinId === 'pharaonic_stone';
-    const ownedTint = new THREE.Color(pharaonic ? 0xd8b47c : 0xd9b075); // purchased: flat, normal
+    const ownedTint = new THREE.Color(pharaonic ? 0xe2c491 : 0xe2c491); // purchased: flat, normal, pale sand
     // V1.7 surrounding landforms, natural contrast, smooth blend:
-    const desertTint = new THREE.Color(pharaonic ? 0xe8a83e : 0xe8a83e); // V2.0 saturated gold desert
-    const plainTint = new THREE.Color(pharaonic ? 0x4f9e38 : 0x4f9e38); // V2.0 saturated green plain
-    const plateauTint = new THREE.Color(pharaonic ? 0x9c4a24 : 0x9c4a24); // V2.0 saturated red-brown plateau
+    const desertTint = new THREE.Color(pharaonic ? 0xd2a95e : 0xd2a95e); // V2.1 calm sand-gold desert (Ahmed: V2.0 not easy on the eye)
+    const plainTint = new THREE.Color(pharaonic ? 0x7d9b5e : 0x7d9b5e); // V2.1 calm sage-olive plain
+    const plateauTint = new THREE.Color(pharaonic ? 0xa9714f : 0xa9714f); // V2.1 calm muted-terracotta plateau
     const outerTint = new THREE.Color(pharaonic ? 0xa98552 : 0x8f6f42);
     const seaBedTint = new THREE.Color(0x6d9993);
     const wetSandTint = new THREE.Color(0x8a6f47);

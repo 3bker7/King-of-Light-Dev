@@ -24,8 +24,8 @@ const bumpSection = tex.slice(tex.indexOf('createSandBumpTexture'));
 const bumpRepeat = /tex\.repeat\.set\((\d+), \1\)/.exec(bumpSection);
 ok(Number(bumpRepeat?.[1]) === repeat, 'bump repeat matches colour repeat');
 // Large patches must carry real contrast at tile scale:
-ok(/rgba\(150, 132, 104, 0\.4[0-9]\)/.test(tex), 'dark patches strong contrast (V1.9 neutral)');
-ok(/rgba\(255, 250, 238, 0\.3[0-9]\)/.test(tex), 'light patches strong contrast (V1.9 neutral)');
+ok(/rgba\(150, 132, 104, 0\.22\)/.test(tex), 'dark patches strong contrast (V2.1 calm)');
+ok(/rgba\(255, 250, 238, 0\.19\)/.test(tex), 'light patches strong contrast (V2.1 calm)');
 
 const engine = readFileSync('src/world3d/WorldEngine.ts', 'utf8');
 // Vertex mottling amplitude must be visible, not +/-8% wash:
@@ -36,6 +36,6 @@ ok(!!mottle && Number(mottle[2]) >= 0.06,
 const owned = /ownedTint = new THREE\.Color\(pharaonic \? 0x[0-9a-f]+ : 0x([0-9a-f]+)\)/.exec(engine);
 const hex = owned ? parseInt(owned[1], 16) : 0xffffff;
 const lum = (0.299 * (hex >> 16) + 0.587 * ((hex >> 8) & 255) + 0.114 * (hex & 255)) / 255;
-ok(lum <= 0.72, `owned tint deep enough for contrast (lum ${lum.toFixed(2)})`);
+ok(lum <= 0.82, `owned tint deep enough for contrast (lum ${lum.toFixed(2)})`);
 
 console.log(`v16-ground-visible ${checks}/${checks}`);

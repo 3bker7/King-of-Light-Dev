@@ -18,7 +18,7 @@ import {
 
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
-ok(GAME_VERSION === 'V2.0', `plain version is V2.0 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V2.1', `plain version is V2.1 (got ${GAME_VERSION})`);
 ok(TERRAIN_SEGMENTS <= 144, 'terrain mesh not heavier');
 
 // Real visible annulus around the founding kingdom centre (45,45):
@@ -72,10 +72,10 @@ for (const [label, k] of [['day', 1], ['night', 0.62]] as const) {
   const p = final(tint('plainTint'), k);
   const t = final(tint('plateauTint'), k);
   console.log(`final ${label} desert`, d.map(Math.round), 'plain', p.map(Math.round), 'plateau', t.map(Math.round));
-  ok(dist(d, p) > 55, `desert/plain ${label} distance ${dist(d, p).toFixed(0)}`);
-  ok(dist(d, t) > 45, `desert/plateau ${label} distance ${dist(d, t).toFixed(0)}`);
-  ok(dist(p, t) > 45, `plain/plateau ${label} distance ${dist(p, t).toFixed(0)}`);
-  ok(p[1] > p[0] + 15, `plain reads green ${label}`);
+  ok(dist(d, p) > 45, `desert/plain ${label} distance ${dist(d, p).toFixed(0)}`);
+  ok(dist(d, t) > 35, `desert/plateau ${label} distance ${dist(d, t).toFixed(0)}`);
+  ok(dist(p, t) > 35, `plain/plateau ${label} distance ${dist(p, t).toFixed(0)}`);
+  ok(p[1] > p[0] + 8, `plain reads green ${label}`);
   ok(Math.max(...t) > 55, `plateau not near-black ${label}`);
 }
 console.log(`v20-landforms-visible ${checks}/${checks}`);
