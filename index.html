@@ -28,7 +28,16 @@
     />
   </head>
   <body class="bg-[#0E3A34] text-[#2B2118] antialiased selection:bg-[#C9962E]/30">
-    <div id="root"></div>
+    <!-- Boot fallback (owner blank-green-screen defect 2026-12-10):
+         pure HTML inside #root, replaced by React on mount. If the
+         JS bundle is slow, cached-stale, or fails to load, the
+         player sees an honest loading note, never a blank screen. -->
+    <div id="root">
+      <div style="min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#FBF3DF;font-family:system-ui,sans-serif;text-align:center;padding:24px">
+        <div style="font-size:22px;font-weight:800">جارٍ تحميل نور الشعب…</div>
+        <div style="font-size:14px;opacity:.85">لو طال التحميل، تأكد من الاتصال ثم حدّث الصفحة.</div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

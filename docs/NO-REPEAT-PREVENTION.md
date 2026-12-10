@@ -708,3 +708,19 @@ forever; (3) setRenderSuspended publishes the state change
 immediately. Guard: tests/perf-fps3-throttle-test.ts (48 checks:
 late subscriber, suspension past deadline, resume, stale,
 actual failure).
+
+## Entry never lifted render suspension + blank green boot (2026-12-10)
+Owner live defect: FPS counter stayed «معلّق بسبب نافذة» after
+every heavy window closed, and Brave/Redmi showed a blank green
+screen. Root cause of the stuck suspension: App's `entered` flag
+gates heavyOverlayOpen (!entered suspends rendering to the 250ms
+heartbeat), but EntryExperience never notified App on entry —
+handleEnter was dead code, so rendering was suspended forever
+(the real heaviness/FPS-3 mechanism). Rules: (1) EntryExperience
+takes onEntered and enterKingdom calls it; App passes
+setEntered(true); every flag in heavyOverlayOpen must have a
+live setter AND a live clearer — a flag nobody clears is a
+permanent throttle. (2) index.html carries a pure-HTML boot
+fallback inside #root (replaced by React on mount) so a slow,
+stale-cached, or failed bundle never shows a blank green screen.
+Guard: tests/perf-fps3-throttle-test.ts wiring checks.

@@ -4064,7 +4064,7 @@ export default function App() {
       {/* Entry experience (2026-12-05): animated loading + login gate.
           Pure overlay — never touches GameState or saves; unmounts itself
           once the player enters. */}
-      <EntryExperience />
+      <EntryExperience onEntered={() => setEntered(true)} />
     </div>
   );
 }

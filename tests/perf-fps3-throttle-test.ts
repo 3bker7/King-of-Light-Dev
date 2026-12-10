@@ -143,5 +143,20 @@ check('inactive sampler stays null',
 check('watchdog is independent UI timer in perf hook',
   perf.includes('window.setTimeout') && perf.includes('FPS_MEASURING_DEADLINE_MS'));
 
+// Owner live defect 2026-12-10: counter stayed «معلّق بسبب نافذة»
+// after every heavy window closed, and Brave/Redmi showed a blank
+// green screen. Root wiring: App's `entered` flag gates
+// heavyOverlayOpen (!entered suspends rendering), but
+// EntryExperience never notified App on entry — handleEnter was
+// dead code, so rendering stayed on the 250ms heartbeat forever.
+const entry = readFileSync('src/components/EntryExperience.tsx', 'utf8');
+check('entry experience notifies App on entry (onEntered prop)',
+  entry.includes('onEntered') && /enterKingdom = \(\) => \{[^}]*onEntered/.test(entry));
+check('App passes onEntered that sets entered true',
+  app.includes('<EntryExperience onEntered={() => setEntered(true)} />'));
+const indexHtml = readFileSync('index.html', 'utf8');
+check('boot fallback inside #root (never a blank green screen)',
+  /<div id="root">[\s\S]*جارٍ تحميل نور الشعب/.test(indexHtml));
+
 console.log(`\nperf-fps3-throttle: ${pass}/${pass + fail}`);
 if (fail) process.exit(1);

@@ -138,7 +138,7 @@ function GoogleMark() {
   );
 }
 
-export function EntryExperience() {
+export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
   const onlineEnabled = isOnlineWorldEnabled();
   const [done, setDone] = useState<Record<StepId, boolean>>({
     fonts: false,
@@ -376,6 +376,10 @@ export function EntryExperience() {
 
   const enterKingdom = () => {
     if (!loaded || leaving) return;
+    // Notify App: its `entered` flag gates heavyOverlayOpen, so
+    // without this the world render stayed suspended on the 250ms
+    // heartbeat forever (owner FPS/heaviness defect 2026-12-10).
+    onEntered?.();
     setLeaving(true);
     window.setTimeout(() => setGone(true), 520);
   };
