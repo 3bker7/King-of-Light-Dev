@@ -40,8 +40,12 @@ depleting. They are different worlds.
   on, trust starts at 0.45 and climbs to 0.68 and 0.79, schooling runs, and wealth inequality falls on both
   kingdoms (0.423 and 0.402 to 0.385 and 0.326). That is the first lever found that moves concentration the
   same way on both.
+- One caution on that third option: turning the culture layer on as it stands deletes the merchant economy.
+  Without it, four workshops in five are trading houses (86 of 108 and 273 of 444). With it, there is not a
+  single one, because the layer sets the regard for trade below the regard for craft and the founding step
+  picks the most-regarded sector instead of following its own rules.
 - To close: Ahmed picks which settings the played world should have, and whether the culture layer is one of
-  them. The cap question depends on it.
+  them. The cap question depends on it, and the culture layer needs the regard for trade looked at first.
 
 ## 4. Should a household short of coin be able to sell ground back to the crown?
 
