@@ -59,6 +59,7 @@ import {
 } from '../game/people';
 import {
   getCubePurchasePrice,
+  getLandEquivalentPrice,
   getManhattanDistanceToPalace,
   getProductionOperatingConditions,
   getSeaFishOutput,
@@ -1287,8 +1288,17 @@ export function Inspector({
     return (
       <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2.5">
         <div className="text-sm font-extrabold text-[#2B2118]">
-          {STRINGS.inspector.neutralSand}
+          {cube.naturalFeature === 'forest'
+            ? 'غابة جاهزة — لقطع الخشب'
+            : cube.naturalFeature === 'sea'
+              ? 'بحر جاهز — لصيد السمك'
+              : STRINGS.inspector.neutralSand}
         </div>
+        {cube.naturalFeature && (
+          <p className="text-[11px] text-[#6F5C43] leading-relaxed">
+            سعر الاستخدام ربع سعر الأرض المكافئة ({getLandEquivalentPrice(state.cubes, cube)} ذهب) = {cubePrice} ذهب، ويبدأ العمل بعد الشراء بعمالك.
+          </p>
+        )}
         {cube.isRocky && (
           <div className="flex items-center gap-1.5 p-2 rounded-lg bg-[#EFE4CC] border border-[#D4C29A] text-[11px] font-extrabold text-[#4F3F2B]">
             <Mountain className="w-3.5 h-3.5 text-[#6F5C43] shrink-0" />

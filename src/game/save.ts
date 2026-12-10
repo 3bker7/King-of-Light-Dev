@@ -157,6 +157,7 @@ import {
   isAdjacentToOwned,
   makeSlotKey,
   sanitizeCubesOnHydrate,
+  seedNaturalFeatures,
 } from './production';
 import {
   advanceChainTick,
@@ -404,6 +405,11 @@ function migrateSaveToV2(raw: PersistedSaveData): PersistedSaveData {
         typeof c.privateBuildRetries === 'number' ? c.privateBuildRetries : 0,
     };
   });
+
+  // V2.2: existing kingdoms gain the ready forest/sea on load
+  // (never converting owned/built/village land).
+  const seededCubes = seedNaturalFeatures(cubes);
+  cubes.splice(0, cubes.length, ...seededCubes);
 
   // Ensure the Palace exists on an owned cell
   const hasPalace = cubes.some((c) => c.owner === 'player' && c.themeId === 'palace');

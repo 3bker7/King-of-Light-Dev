@@ -35,10 +35,10 @@ function check(name: string, cond: boolean, detail = '') {
 }
 
 const worldGold = (s: GameState) =>
-  s.gold +
+  s.gold + (s.treasurySilver ?? 0) / 100 +
   s.citizens.reduce((a, c) => a + (c.wealth || 0), 0) +
-  (s.palaceOfPeople?.gold ?? 0) +
-  (s.peoplesBank?.gold ?? 0);
+  (s.palaceOfPeople?.gold ?? 0) + (s.palaceOfPeople?.silver ?? 0) / 100 +
+  (s.peoplesBank?.gold ?? 0) + (s.peoplesBank?.silver ?? 0) / 100;
 
 function base(over: Partial<GameState> = {}): GameState {
   const s = createFreshGameState(42);
@@ -109,7 +109,7 @@ const toastText = (s: GameState) => s.toasts.map((t) => t.message).join(' | ');
   check('buy-all: world gold conserved exactly', worldGold(next) === before, `${before} -> ${worldGold(next)}`);
   check(
     'buy-all: success toast reports count and total',
-    next.toasts.some((t) => t.tone === 'success' && t.message.includes('3') && t.message.includes('130')),
+    next.toasts.some((t) => t.tone === 'success' && t.message.includes('3') && t.message.includes('96.25')),
     toastText(next)
   );
   check('buy-all: no warning toast', !next.toasts.some((t) => t.tone === 'warning'), toastText(next));

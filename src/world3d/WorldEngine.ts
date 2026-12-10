@@ -592,7 +592,7 @@ export class WorldEngine {
   private lastEmbassySignature = '';
   private readonly fxGroup = new THREE.Group();
 
-  private readonly waterMaterial: THREE.MeshStandardMaterial;
+  private readonly waterMaterial: THREE.MeshBasicMaterial;
   private readonly foamMaterial: THREE.MeshBasicMaterial;
   private readonly purchasableShimmerGeo: THREE.PlaneGeometry;
   private readonly purchasableShimmerMat: THREE.MeshBasicMaterial;
@@ -959,13 +959,13 @@ export class WorldEngine {
     this.scene.add(this.terrainMesh);
 
     // Water materials (shared across merged lake meshes)
-    this.waterMaterial = new THREE.MeshStandardMaterial({
-      color: 0x2e86ab,
+    // V2.2: basic water — guaranteed visible on touch, cheaper,
+    // calm blue; night-graded in applySkyCycle.
+    this.waterMaterial = new THREE.MeshBasicMaterial({
+      color: 0x4a90b8,
       map: this.waterTexture,
       transparent: true,
-      opacity: 0.9,
-      roughness: 0.15,
-      metalness: 0.04,
+      opacity: 0.92,
     });
     this.foamMaterial = new THREE.MeshBasicMaterial({
       color: 0xffffff,
@@ -1224,6 +1224,9 @@ export class WorldEngine {
     // V2.0 basic terrain: full biome colour by day, 62% at full
     // night — visible desert/plain/plateau, never self-glowing.
     this.terrainMaterial.color.copy(this.terrainSkinTint)
+      .multiplyScalar(1 - sky.darkness * 0.38);
+    this.wilderness.setNightTint(1 - sky.darkness * 0.38);
+    this.waterMaterial.color.setHex(0x4a90b8)
       .multiplyScalar(1 - sky.darkness * 0.38);
 
     // Perf68: shadowless tiers (T2/T3, manual low) lose shadow depth;
@@ -1509,6 +1512,12 @@ export class WorldEngine {
           seaCells.push(c);
           seaSet.add(`${c.row},${c.col}`);
         }
+      }
+      // V2.2 ready sea: one merged water body with a natural
+      // shore, visible before purchase; fishing only after.
+      if (c.naturalFeature === 'sea' && c.owner !== 'player') {
+        seaCells.push(c);
+        seaSet.add(`${c.row},${c.col}`);
       }
     }
 

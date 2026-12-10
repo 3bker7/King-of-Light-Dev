@@ -1346,6 +1346,19 @@ export const SEEDED_ROCKY_COORDS: ReadonlyArray<[number, number]> = [
   [1, 8],
 ];
 
+// V2.2 (owner 2026-12-10 13:43-13:44): ready natural features.
+// Forests stand on the green plains west/south of the founding
+// kingdom (plain weight > 0.5 at every coord) for cutting wood;
+// the ready sea is one contiguous eastern body for fishing.
+// Use/purchase price is exactly one quarter of the equivalent
+// land price (land 100 -> 25); no work before purchase.
+export const SEEDED_FOREST_COORDS: ReadonlyArray<[number, number]> = [
+  [11, 8], [10, 7], [9, 7], [8, 7], [8, 8], [11, 6],
+];
+export const SEEDED_SEA_COORDS: ReadonlyArray<[number, number]> = [
+  [8, 11], [7, 11], [6, 11], [5, 11],
+];
+
 export const SEEDED_VILLAGE_COORDS: ReadonlyArray<[number, number]> = [
   [8, 9], // Close northern border village
   [9, 8], // Close western border village

@@ -986,3 +986,18 @@ Purchased land still flat/normal. Guard:
 tests/v21-calm-landforms-test.ts bounds saturation <0.62 while
 requiring day/night biome separation and soft texture alpha.
 Dev only until owner-device proof.
+
+## V2.2 — ready forest/sea must work, quarter price (owner 2026-12-10 13:43-13:44)
+Rule: forests on green plains are for cutting wood and the ready
+sea is for fishing — never scenery only, never a fake resource.
+Both use the existing forest/sea themes, workers, production and
+warehouse; nothing produces before purchase. Use price is exactly
+one quarter of the equivalent land price (100 -> 25, never rounded
+up) in display, single/bulk/multi purchase and land+build; other
+themes on natural land pay full land equivalent (no cheap-land
+exploit), and private founders never take natural plots at
+quarter-of-quarter. Trees are clustered instanced basic-material
+on plain weight only, capped, shadowless, off purchased ordinary
+land; the sea is one contiguous merged basic-material water body
+visible before purchase. Guard: tests/v22-forest-sea-test.ts.
+Dev only until owner-device proof.

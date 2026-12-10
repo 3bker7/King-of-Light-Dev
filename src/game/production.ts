@@ -7,6 +7,8 @@ import {
   GRID_SIZE,
   SEA_ADJACENCY_BONUS_MAX,
   SEA_ADJACENCY_BONUS_STEP,
+  SEEDED_FOREST_COORDS,
+  SEEDED_SEA_COORDS,
   STARTING_PALACE_COL,
   TOTAL_CUBES,
   STARTING_PALACE_ROW,
@@ -95,10 +97,63 @@ export function getManhattanDistanceToPalace(cubes: Cube[], cube: Cube): number 
 
 // WP3 exact distance pricing formula:
 // 30 * (1 + 0.15 * manhattanDistance(cell, palaceCell)), rounded to nearest 5.
-export function getCubePurchasePrice(cubes: Cube[], cube: Cube): number {
+export function getLandEquivalentPrice(cubes: Cube[], cube: Cube): number {
   const dist = getManhattanDistanceToPalace(cubes, cube);
   const raw = CUBE_PURCHASE_BASE_COST * (1 + CUBE_DISTANCE_PRICE_STEP * dist);
   return Math.round(raw / CUBE_PRICE_ROUND_STEP) * CUBE_PRICE_ROUND_STEP;
+}
+
+// V2.2 (owner 2026-12-10 13:44): forest/sea use price is exactly
+// one quarter of the equivalent land price — land 100 -> 25,
+// never rounded up (45 -> 11.25).
+export const NATURAL_FEATURE_PRICE_RATIO = 0.25;
+export function getNaturalFeaturePrice(landPrice: number): number {
+  return landPrice * NATURAL_FEATURE_PRICE_RATIO;
+}
+
+export function getCubePurchasePrice(cubes: Cube[], cube: Cube): number {
+  const land = getLandEquivalentPrice(cubes, cube);
+  return cube.naturalFeature && cube.owner === 'neutral'
+    ? getNaturalFeaturePrice(land)
+    : land;
+}
+
+// Seed ready forest/sea on their fixed coords only. Existing
+// kingdoms gain them on load; land already owned/built/village
+// there is never converted, and a forged feature elsewhere is
+// stripped. No theme is set: nothing works before purchase.
+export function seedNaturalFeatures(cubes: Cube[]): Cube[] {
+  const forest = new Set(SEEDED_FOREST_COORDS.map(([r, c]) => `${r},${c}`));
+  const sea = new Set(SEEDED_SEA_COORDS.map(([r, c]) => `${r},${c}`));
+  return cubes.map((cube) => {
+    const key = `${cube.row},${cube.col}`;
+    const feature = forest.has(key) ? 'forest' : sea.has(key) ? 'sea' : null;
+    if (!feature) {
+      return cube.naturalFeature ? { ...cube, naturalFeature: null } : cube;
+    }
+    if (cube.owner === 'player' && cube.themeId === feature) {
+      return { ...cube, naturalFeature: feature, isRocky: false };
+    }
+    if (cube.owner !== 'neutral' || cube.themeId || cube.secondThemeId || cube.isVillage) {
+      return cube.naturalFeature ? { ...cube, naturalFeature: null } : cube;
+    }
+    return { ...cube, naturalFeature: feature, isRocky: false };
+  });
+}
+
+// Buying a ready forest/sea activates it at once (existing
+// workers/production/warehouse do the rest); ordinary land is
+// unchanged.
+export function activateNaturalFeatureOnPurchase(cube: Cube, now: number): Cube {
+  if (!cube.naturalFeature) return { ...cube, owner: 'player' as const };
+  return {
+    ...cube,
+    owner: 'player' as const,
+    themeId: cube.naturalFeature,
+    builtAt: now,
+    progress: 0,
+    shortage: null,
+  };
 }
 
 export const BULK_BUY_MAX_CUBES = 20;
@@ -195,7 +250,7 @@ export function validateBulkCubePurchase(
       };
     }
     totalPrice += getCubePurchasePrice(workingCubes, cube);
-    workingCubes[id] = { ...cube, owner: 'player' as const };
+    workingCubes[id] = activateNaturalFeatureOnPurchase(cube, Date.now());
   }
 
   return {
@@ -1305,6 +1360,9 @@ export function sanitizeCubesOnHydrate(rawCubes: unknown, now: number): Cube[] {
             : undefined,
     });
   }
+
+  const seeded = seedNaturalFeatures(out);
+  out.splice(0, out.length, ...seeded);
 
   // Connectivity over owned territory (player + bank), orthogonal.
   const owned = out.map((c) => c.owner === 'player' || c.owner === 'bank');

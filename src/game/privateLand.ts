@@ -122,6 +122,9 @@ export function isEligiblePrivateTargetCube(
   if (cube.collateralLoanId != null) return false;
   if (cube.themeId !== null || cube.secondThemeId !== null) return false;
   if (cube.isRocky) return false;
+  // V2.2 ready forest/sea is the crown's quarter-price use right,
+  // never a private plot at quarter-of-quarter.
+  if (cube.naturalFeature) return false;
   if (palaceCubeId !== null && cube.id === palaceCubeId) return false;
   if (campCubeId !== null && cube.id === campCubeId) return false;
   if (embassyCubeIds && embassyCubeIds.has(cube.id)) return false;

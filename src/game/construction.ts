@@ -30,7 +30,7 @@ import {
   THEMES,
   VALVE_CONSTRUCTION_MONTHLY_CAP,
 } from './constants';
-import { transferGold } from './goldLedger';
+import { transferGold, transferSilverExact } from './goldLedger';
 import type {
   ConstructionIstisna,
   Cube,
@@ -461,8 +461,11 @@ export function planConstructionFunding(
   cost: number,
   themeId: ThemeId | null = null
 ): ConstructionFundingPlan {
-  const total = Math.max(0, Math.floor(cost));
-  const fromTreasury = Math.min(Math.max(0, Math.floor(state.gold)), total);
+  // V2.2 quarter-price forest/sea can cost fractional gold
+  // (45 land -> 11.25): exact in silver, never floored away.
+  const total = Math.max(0, Math.round(cost * 100) / 100);
+  const treasuryPurse = Math.max(0, state.gold) + Math.max(0, state.treasurySilver ?? 0) / 100;
+  const fromTreasury = Math.min(treasuryPurse, total);
   const afterTreasury = total - fromTreasury;
   const fromValve = Math.min(afterTreasury, computeValveConstructionRoom(state));
   const afterValve = afterTreasury - fromValve;
@@ -524,51 +527,42 @@ export function applyConstructionFunding(
   if (!plan.ok || plan.cost <= 0) return null;
   let next: GameState = state;
 
-  if (plan.fromValve > 0) {
-    const tx = transferGold(next, {
-      from: 'palace',
-      to: 'treasury',
-      amount: plan.fromValve,
-      kind,
-      labelAr: 'صمام قصر الشعب — تمويل بناء',
-      exact: true,
+  const payExact = (
+    from: 'treasury' | 'palace' | 'bank',
+    to: 'treasury' | 'palace',
+    amount: number,
+    label: string,
+    logNonTreasury = false
+  ): boolean => {
+    if (Number.isInteger(amount)) {
+      const tx = transferGold(next, { from, to, amount, kind, labelAr: label, exact: true, logNonTreasury });
+      if (!tx.ok) return false;
+      next = tx.state;
+      return true;
+    }
+    const tx = transferSilverExact(next, {
+      from, to, amountSilver: amount * 100, kind, labelAr: label, exact: true, logNonTreasury,
     });
-    if (!tx.ok) return null;
+    if (!tx.ok) return false;
     next = tx.state;
+    return true;
+  };
+
+  if (plan.fromValve > 0) {
+    if (!payExact('palace', 'treasury', plan.fromValve, 'صمام قصر الشعب — تمويل بناء')) return null;
   }
 
   const treasuryPayment = plan.fromTreasury + plan.fromValve;
   if (treasuryPayment > 0) {
-    const tx = transferGold(next, {
-      from: 'treasury',
-      to: 'palace',
-      amount: treasuryPayment,
-      kind,
-      labelAr,
-      exact: true,
-    });
-    if (!tx.ok) return null;
-    next = tx.state;
+    if (!payExact('treasury', 'palace', treasuryPayment, labelAr)) return null;
   }
 
   let marginRate = 0;
   let marginAdded = 0;
   let istisna: ConstructionIstisna = next.constructionIstisna;
   if (plan.fromIstisna > 0) {
-    const tx = transferGold(next, {
-      from: 'bank',
-      to: 'palace',
-      amount: plan.fromIstisna,
-      kind,
-      labelAr: `استصناع بناء — دفع الاستصناع للمصنّع (قصر الشعب): ${labelAr}`,
-      exact: true,
-      // Bank -> palace touches no treasury account; the engine
-      // records non-treasury movements only when asked, and this
-      // payment MUST be in the ledger (every unit, named source).
-      logNonTreasury: true,
-    });
-    if (!tx.ok) return null;
-    next = tx.state;
+    if (!payExact('bank', 'palace', plan.fromIstisna,
+      `استصناع بناء — دفع الاستصناع للمصنّع (قصر الشعب): ${labelAr}`, true)) return null;
 
     marginRate = computeIstisnaMarginRate(next.inflationIndex);
     marginAdded = Math.round(plan.fromIstisna * marginRate);

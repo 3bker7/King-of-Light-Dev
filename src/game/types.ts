@@ -207,6 +207,10 @@ export interface Cube {
   secondShortage: ShortageReason;
   // Phase 2 terrain & world features
   isRocky: boolean;
+  // V2.2 ready natural feature (forest=wood, sea=fish): seeded on
+  // neutral land, priced at one quarter of equivalent land, and
+  // only works after purchase activates its theme.
+  naturalFeature?: 'forest' | 'sea' | null;
   isVillage: boolean;
   villageName: string | null;
   villageLoyaltyDays: number;

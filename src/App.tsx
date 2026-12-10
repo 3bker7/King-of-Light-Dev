@@ -137,6 +137,7 @@ import {
   computeStaffing,
   findPalaceCube,
   getCubePurchasePrice,
+  getLandEquivalentPrice,
   getManhattanDistanceToPalace,
   isPurchasableNeutralCube,
   summarizeBulkSelection,
@@ -1667,8 +1668,12 @@ export default function App() {
       { assumeOwned: true }
     );
     if (!placeCheck.valid || placeCheck.targetSlot === null) return null;
-    const landPrice = getCubePurchasePrice(state.cubes, cube);
-    const buildCost = derivedBuildCost(activeBuildTheme, state.prices);
+    const landPrice = cube.naturalFeature && activeBuildTheme !== cube.naturalFeature
+      ? getLandEquivalentPrice(state.cubes, cube)
+      : getCubePurchasePrice(state.cubes, cube);
+    const buildCost = cube.naturalFeature && activeBuildTheme === cube.naturalFeature
+      ? 0
+      : derivedBuildCost(activeBuildTheme, state.prices);
     let affordable = true;
     if (!payWithCoins) {
       const landPlan = planConstructionFunding(state, landPrice, null);

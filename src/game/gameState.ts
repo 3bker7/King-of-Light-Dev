@@ -258,10 +258,13 @@ import {
   sanitizePrivateLandOnHydrate,
 } from './privateLand';
 import {
+  activateNaturalFeatureOnPurchase,
   advanceProductionTick,
   BULK_BUY_MAX_CUBES,
   checkMaterialCosts,
   getCubePurchasePrice,
+  getLandEquivalentPrice,
+  seedNaturalFeatures,
   isAdjacentToOwned,
   isPurchasableNeutralCube,
   sanitizeCubesOnHydrate,
@@ -576,7 +579,7 @@ export function createInitialCubes(now: number): Cube[] {
       });
     }
   }
-  return cubes;
+  return seedNaturalFeatures(cubes);
 }
 
 // ── Mega-audit Tier 2 (S7): genesis endowment variance ──────────────────
@@ -3974,7 +3977,9 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             pendingAudioCue: makeCue('error'),
           };
         }
-        landPrice = getCubePurchasePrice(state.cubes, cube);
+        landPrice = cube.naturalFeature && action.themeId !== cube.naturalFeature
+          ? getLandEquivalentPrice(state.cubes, cube)
+          : getCubePurchasePrice(state.cubes, cube);
       }
 
       // Validity BEFORE money, by the ONE verdict with the plot
@@ -4003,7 +4008,11 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // total): coins burn against the reserve and credit the purse
       // FIRST, so both funding plans below draw from the enlarged
       // purse. Applied on the working copy only — unspent on failure.
-      const buildCost = derivedBuildCost(action.themeId, state.prices);
+      // Ready forest/sea: quarter price is the whole use price —
+      // no extra build cost on top of it.
+      const buildCost = cube.naturalFeature && action.themeId === cube.naturalFeature && cube.owner !== 'player'
+        ? 0
+        : derivedBuildCost(action.themeId, state.prices);
       let fundingBase: GameState = state;
       let coinNote: string | null = null;
       if (action.payWithCoins && state.kingsCoin.unlocked) {
@@ -4307,10 +4316,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
 
       const nextCubes = applied.state.cubes.map((c) =>
         c.id === action.cubeId
-          ? {
-              ...c,
-              owner: 'player' as const,
-            }
+          ? activateNaturalFeatureOnPurchase(c, Date.now())
           : c
       );
 
@@ -4479,7 +4485,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         current = {
           ...applied.state,
           cubes: applied.state.cubes.map((c) =>
-            c.id === cubeId ? { ...c, owner: 'player' as const } : c
+            c.id === cubeId ? activateNaturalFeatureOnPurchase(c, Date.now()) : c
           ),
         };
         bought.push({ cubeId, price });
