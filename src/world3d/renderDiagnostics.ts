@@ -27,6 +27,9 @@ export interface RenderDiagnostics {
   environmentIntensity: number;
   shadowEnabled: boolean;
   shadowAutoUpdate: boolean;
+  coarsePointer?: boolean;
+  qualityTier?: number;
+  softwareGl?: boolean;
   publishedAtMs: number;
 }
 
@@ -57,6 +60,7 @@ export function formatRenderDiagnostics(
     `diag b=${snap.buildings} meshes=${snap.bodyMeshes}` +
     ` obr=${snap.onBeforeRenderLastFrame} obr/s=${snap.onBeforeRenderPerSecond}` +
     `${first} env=${snap.environmentPresent ? 1 : 0}@${r2(snap.environmentIntensity)}` +
-    ` shadow=${snap.shadowEnabled ? 1 : 0}/auto${snap.shadowAutoUpdate ? 1 : 0}`
+    ` shadow=${snap.shadowEnabled ? 1 : 0}/auto${snap.shadowAutoUpdate ? 1 : 0}` +
+    ` touch=${snap.coarsePointer ? 1 : 0} tier=${snap.qualityTier ?? '-'} soft=${snap.softwareGl ? 1 : 0}`
   );
 }

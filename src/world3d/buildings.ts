@@ -5057,6 +5057,31 @@ export const BUILDING_MODEL_THEMES: ReadonlySet<ThemeId> = new Set<ThemeId>([
   'sea', // Rendered by terrain water mesh in WorldEngine
 ]);
 
+const touchLambertCache = new WeakMap<
+  THREE.MeshStandardMaterial,
+  THREE.MeshLambertMaterial
+>();
+function touchLambertMaterial(
+  mat: THREE.MeshStandardMaterial
+): THREE.MeshLambertMaterial {
+  let cached = touchLambertCache.get(mat);
+  if (!cached) {
+    cached = new THREE.MeshLambertMaterial({
+      color: mat.color.clone(),
+      map: mat.map,
+      emissive: mat.emissive.clone(),
+      emissiveIntensity: mat.emissiveIntensity,
+      transparent: mat.transparent,
+      opacity: mat.opacity,
+      alphaTest: mat.alphaTest,
+      depthWrite: mat.depthWrite,
+      side: THREE.DoubleSide,
+    });
+    touchLambertCache.set(mat, cached);
+  }
+  return cached;
+}
+
 export function createBuildingVisual(
   lib: BuildingLibrary,
   key: string,
@@ -5065,7 +5090,7 @@ export function createBuildingVisual(
   themeId: ThemeId,
   animateRise: boolean,
   packageId: PackageId = 'base',
-  options?: { pastureAnimal?: PastureAnimalType; mergeBodies?: boolean }
+  options?: { pastureAnimal?: PastureAnimalType; mergeBodies?: boolean; touchSafe?: boolean }
 ): BuildingVisualHandle {
   const footprint = THEMES[themeId].footprint;
   const root = new THREE.Group();
@@ -5372,12 +5397,22 @@ export function createBuildingVisual(
   // colour map, a named suspect on the owner's GPU class.
   bodyGroup.traverse((child) => {
     if (!(child as THREE.Mesh).isMesh) return;
-    const mat = (child as THREE.Mesh).material;
-    if (
-      mat instanceof THREE.MeshStandardMaterial &&
-      !mat.transparent
-    ) {
+    const mesh = child as THREE.Mesh;
+    const mat = mesh.material;
+    if (mat instanceof THREE.MeshStandardMaterial && !mat.transparent) {
       mat.roughnessMap = null;
+    }
+    // Owner Redmi 13/Brave 2026-12-10 10:08, stamped live bundle:
+    // building bodies vanished on touch while desktop simulation of
+    // the same bundle rendered them (obr=232/232); forest cones,
+    // crops, banners and foundations DID render on the phone. The
+    // missing bodies are the MeshStandardMaterial parts that carried
+    // a roughnessMap sharing the sRGB map. On touch, render bodies
+    // with the simpler Lambert shader (same map/colour/emissive,
+    // natural light, shadows kept) instead of the Standard PBR
+    // program that this GPU/driver class drops.
+    if (options?.touchSafe && mat instanceof THREE.MeshStandardMaterial) {
+      mesh.material = touchLambertMaterial(mat);
     }
   });
 
@@ -5474,11 +5509,16 @@ export function applyUnstaffedVisual(
           mesh.userData.originalMaterial = mesh.material;
         }
         const orig = mesh.userData.originalMaterial as THREE.Material;
-        if (orig instanceof THREE.MeshStandardMaterial) {
+        if (
+          orig instanceof THREE.MeshStandardMaterial ||
+          orig instanceof THREE.MeshLambertMaterial
+        ) {
           const clone = orig.clone();
           clone.color.lerp(_greyTarget, 0.65);
           clone.emissive.lerp(_greyTarget, 0.65);
-          clone.roughness = Math.min(1, clone.roughness + 0.12);
+          if (clone instanceof THREE.MeshStandardMaterial) {
+            clone.roughness = Math.min(1, clone.roughness + 0.12);
+          }
           mesh.material = clone;
           handle.clonedMaterials.push(clone);
         }

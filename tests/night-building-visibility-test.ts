@@ -76,10 +76,10 @@ for (const theme of ['palace', 'house', 'forest', 'signal_tower'] as const) {
 }
 
 const night = evaluateSkyState(2.5 * 3600);
-assert.ok(night.sunIntensity >= 1.3, 'moonlight floor readable');
-assert.ok(night.hemiIntensity >= 1.0, 'hemisphere floor readable');
-assert.ok(night.exposure >= 1.24, 'night exposure readable');
-assert.ok(night.envIntensity >= 0.82, 'night environment readable');
+assert.ok(night.sunIntensity >= 0.5 && night.sunIntensity <= 0.8, 'moonlight natural, not daylight');
+assert.ok(night.hemiIntensity >= 0.45 && night.hemiIntensity <= 0.7, 'hemisphere natural night');
+assert.ok(night.exposure >= 0.95 && night.exposure <= 1.05, 'night exposure natural');
+assert.ok(night.envIntensity >= 0.3 && night.envIntensity <= 0.45, 'night environment natural');
 const blueDominance = (hex: number) => (hex & 0xff) - ((hex >> 16) & 0xff);
 assert.ok(blueDominance(night.fogColorHex) <= 40, 'night fog not saturated blue');
 assert.ok(blueDominance(night.skyColorHex) <= 45, 'night sky not saturated blue');
@@ -103,6 +103,7 @@ checks += 2;
 for (const theme of ['palace', 'house', 'shop'] as const) {
   const h = createBuildingVisual(touchLib, 'k', 1, 0, theme, false, 'base', {
     mergeBodies: false,
+    touchSafe: true,
   });
   let meshes = 0;
   h.bodyGroup.traverse((o: any) => {
@@ -112,6 +113,8 @@ for (const theme of ['palace', 'house', 'shop'] as const) {
     assert.equal(o.visible, true, `${theme} touch part visible`);
     assert.equal(o.frustumCulled, false, `${theme} touch part never culled`);
     assert.equal(o.matrixAutoUpdate, true, `${theme} touch part matrix live`);
+    assert.ok(!o.material.isMeshStandardMaterial, `${theme} touch body not Standard shader`);
+    assert.ok(o.material.isMeshLambertMaterial || o.material.isMeshBasicMaterial, `${theme} touch body simple shader`);
     const pos = o.geometry.attributes.position;
     assert.ok(pos && pos.count > 0, `${theme} touch part has vertices`);
     for (let i = 0; i < pos.array.length; i++) {
@@ -191,8 +194,8 @@ assert.ok(Math.abs(noon.sunIntensity - 2.55) < 0.01, 'noon sun anchor natural');
 assert.ok(Math.abs(noon.exposure - 1.08) < 0.01, 'noon exposure anchor natural');
 assert.equal(noon.lampGlow, 0, 'lamps off at noon');
 checks += 4;
-assert.ok(night.sunIntensity >= 1.4, 'moonlight carries night naturally');
-assert.ok(night.hemiIntensity >= 1.05, 'hemisphere carries night naturally');
+assert.ok(night.sunIntensity < noon.sunIntensity * 0.35, 'night clearly darker than noon');
+assert.ok(night.darkness === 1, 'full night darkness');
 assert.equal(night.lampGlow, 1, 'lamps full at night');
 checks += 3;
 
@@ -229,4 +232,9 @@ assert.ok(lamps.getPointLightBudget() <= 8, 'lamp light budget capped');
 checks += 6;
 lamps.dispose();
 
+// Build stamp visible in-game too (owner 10:08: no version number seen)
+const appSrc = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+assert.ok(appSrc.includes('in-game-build-stamp'), 'build stamp inside game');
+assert.ok(appSrc.includes('getRunningBuildStamp'), 'in-game stamp reads running bundle');
+checks += 2;
 console.log(`night-building-visibility ${checks}/${checks}`);

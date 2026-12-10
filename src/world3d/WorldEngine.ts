@@ -2493,7 +2493,7 @@ export class WorldEngine {
         'palace',
         false,
         'base',
-        { mergeBodies: false }
+        { mergeBodies: false, touchSafe: this.coarsePointer }
       );
       handle.root.scale.setScalar(0.52);
       handle.root.position.set(center.x, groundY + 0.04, center.z);
@@ -2841,6 +2841,9 @@ export class WorldEngine {
       environmentIntensity: this.scene.environmentIntensity,
       shadowEnabled: this.renderer.shadowMap.enabled,
       shadowAutoUpdate: this.renderer.shadowMap.autoUpdate,
+      coarsePointer: this.coarsePointer,
+      qualityTier: this.qualityTier,
+      softwareGl: this.isSoftwareGl,
       publishedAtMs: nowMs,
     });
   }
@@ -2904,6 +2907,7 @@ export class WorldEngine {
                   ? cube.pastureAnimal ?? 'sheep'
                   : undefined,
               mergeBodies: false,
+              touchSafe: this.coarsePointer,
             }
           );
           handle.root.position.set(pos.x, groundY, pos.z);

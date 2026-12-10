@@ -807,3 +807,23 @@ tests/night-building-visibility-test.ts asserts no forced emissive
 floor/tint/fog exemption in buildings.ts source, noon anchors
 (sun 2.55, exposure 1.08, lamps off), night natural-light floors,
 and lamp warm colour/intensity day-off/night-on.
+
+## Touch bodies Lambert + natural night (owner 2026-12-10 10:08)
+
+Owner screenshot on Redmi 13/Brave, stamped live bundle
+index-DsVKX8jW.js (entry stamp visible, so not stale cache):
+building bodies vanished, foundations/forest cones/crops/banner
+rendered; desktop simulation of the same bundle rendered bodies
+(obr=232/232). The missing parts are the MeshStandardMaterial
+bodies that carried a roughnessMap sharing the sRGB map. Rule:
+on coarse-pointer/touch devices building bodies render with the
+simpler MeshLambertMaterial shader (same map/colour/emissive,
+DoubleSide, shadows kept, unmerged); desktop keeps Standard.
+Also: night floors moon 1.45 + hemi 1.1 + exposure 1.28 + env
+0.85 made 3am look like daylight and washed lamp pools out —
+natural night is moon 0.55, hemi 0.5, exposure 1.0, env 0.35,
+with warm lamp pools (0xffb45e, intensity 36) carrying streets.
+Build stamp also shows small inside the game (canvas corner), not
+only entry/settings. Guard: night-building-visibility test asserts
+touch bodies are Lambert/Basic (never Standard), night clearly
+darker than noon, lamps warm day-off/night-on, in-game stamp.

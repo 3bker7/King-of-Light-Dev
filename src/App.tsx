@@ -39,7 +39,7 @@ import { TopBar } from './components/TopBar';
 import { StockOverlay } from './components/StockOverlay';
 import { DevNewsPanel } from './components/DevNewsPanel';
 import { PerfOverlayChip } from './components/perf';
-import { installUpdateGuard, setUpdateGuardBusy } from './game/updateGuard';
+import { getRunningBuildStamp, installUpdateGuard, setUpdateGuardBusy } from './game/updateGuard';
 import { getLastFramePacingStats } from './game/framePacing';
 import {
   createQualityGovernor,
@@ -3591,6 +3591,14 @@ export default function App() {
             )}
           </WorldCanvas>
           </Suspense>
+          {/* Owner 2026-12-10 10:08: version identifiable inside the
+              game too, small and unobtrusive at the canvas corner. */}
+          <div
+            className="in-game-build-stamp pointer-events-none absolute bottom-1 left-2 z-10 text-[9px] font-semibold text-[#2B2118]/45"
+            dir="ltr"
+          >
+            إصدار {getRunningBuildStamp() ?? 'dev'}
+          </div>
         </div>
       </div>
 
