@@ -4719,14 +4719,22 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     const campSet = new Set<number>(camp?.residentIds ?? []);
     const availableCitizens = (citizens ?? []).filter((c) => !campSet.has(c.id));
     const claimedCitizenIds = new Set<number>();
-
+    // V1.2 (owner: people appear/disappear suddenly): roster claim
+    // prefers citizens already rendered, so a sync never swaps a
+    // visible body for a different citizen at the cap.
+    const existingCitizenIds = new Set<number>(
+      this.agents.map((a) => a.citizenId).filter((id): id is number => id !== null)
+    );
     const claimCitizen = (predicate: (c: Citizen) => boolean): Citizen | null => {
-      for (let k = 0; k < availableCitizens.length; k++) {
-        const c = availableCitizens[k];
-        if (claimedCitizenIds.has(c.id)) continue;
-        if (predicate(c)) {
-          claimedCitizenIds.add(c.id);
-          return c;
+      for (const preferExisting of [true, false]) {
+        for (let k = 0; k < availableCitizens.length; k++) {
+          const c = availableCitizens[k];
+          if (claimedCitizenIds.has(c.id)) continue;
+          if (preferExisting !== existingCitizenIds.has(c.id)) continue;
+          if (predicate(c)) {
+            claimedCitizenIds.add(c.id);
+            return c;
+          }
         }
       }
       return null;
@@ -5017,18 +5025,16 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             );
             const y = this.getLandHeight(existing.x, existing.z);
             built.root.position.set(existing.x, y, existing.z);
+            built.root.rotation.y = existing.group.rotation.y;
+            // V1.2: role change must not pop a body into view or
+            // teleport its routine — preserve visibility/inside/state.
+            built.root.visible = existing.group.visible;
+            built.root.scale.copy(existing.group.scale);
             this.group.add(built.root);
             existing.group = built.root;
             existing.bodyPivot = built.bodyPivot;
             existing.castingPivot = built.castingPivot;
             existing.limbs = built.limbs;
-            existing.insideBuilding = false;
-            existing.activeDoorAnchor = null;
-            existing.pendingIndoorState = null;
-            existing.pendingIndoorDuration = 0;
-            existing.state = 'AT_HOME';
-            existing.stateTimer = 0.2;
-            this.assignNextRoutine(existing);
           } else if (
             spec.citizen &&
             existing.wardrobeKey !== wardrobeRenderKey(spec.citizen)
@@ -7199,7 +7205,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             // pushing into the same bodies forever.
             a.rerouteCooldown = Math.max(0, a.rerouteCooldown - dt);
             a.stuckTimer += dt;
-            if (a.stuckTimer >= 4) {
+            if (a.stuckTimer >= 2.5) {
               const net = Math.hypot(a.x - a.stuckAnchorX, a.z - a.stuckAnchorZ);
               const dest = a.waypoints[a.waypoints.length - 1];
               const destDist = dest ? Math.hypot(dest.x - a.x, dest.z - a.z) : 0;
@@ -7261,7 +7267,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             // no slide is lawful the straight step stands (a
             // brief corner brush beats a frozen walker — the
             // stuck reroute above is the recovery, not a hold).
-            const effStep = step;
+            let effStep = step;
             {
               const ownField = this.ownFieldCubeId(a);
               const lawfulStep = (mx: number, mz: number) => {
@@ -7269,11 +7275,13 @@ this.workSpotPoint(agent, agent.workSpotIdx);
                 const nz = a.z + mz * step;
                 return (
                   !this.pointInFootprintNear(nx, nz, ownField) &&
+                  !this.pointInFootprintNear(nx + a.sepX, nz + a.sepZ, ownField) &&
                   !isPointOverWater(nx, nz, this.seaCoords)
                 );
               };
               if (!lawfulStep(moveX, moveZ)) {
-                for (const ang of [0.45, -0.45, 0.9, -0.9]) {
+                let slid = false;
+                for (const ang of [0.45, -0.45, 0.9, -0.9, 1.35, -1.35]) {
                   const cos = Math.cos(ang);
                   const sin = Math.sin(ang);
                   const mx = moveX * cos - moveZ * sin;
@@ -7281,8 +7289,15 @@ this.workSpotPoint(agent, agent.workSpotIdx);
                   if (lawfulStep(mx, mz)) {
                     moveX = mx;
                     moveZ = mz;
+                    slid = true;
                     break;
                   }
+                }
+                // V1.2: no lawful slide = hold, never step into a
+                // building/field (own working field exempt). Escape
+                // stays lawful if already inside.
+                if (!slid && !this.pointInFootprintNear(a.x, a.z, ownField)) {
+                  effStep = 0;
                 }
               }
             }

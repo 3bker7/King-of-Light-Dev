@@ -460,7 +460,7 @@ function boardWith(place: Map<number, [ThemeId | null, ThemeId | null]>): Cube[]
 
 // ---------- B2. Genesis farm/sea pair (blocker 5) ----------
 {
-  const empties = [117, 119, 129, 141, 142, 143];
+  const empties = [117, 129, 141, 142, 143]; // 119 = signal tower at genesis (V1.2)
   let trapRefused = 0;
   let placedWithPath = 0;
   let placedWithoutPath = 0;
@@ -490,13 +490,13 @@ function boardWith(place: Map<number, [ThemeId | null, ThemeId | null]>): Cube[]
   }
   console.log(`  [genesis] ${lines.join(' ')}`);
   check('B2 genesis: trap placements refused with guidance, every placed first leaves a lawful second (blocker 5)',
-    placedWithoutPath === 0 && trapRefused >= 3 && placedWithPath >= 6,
+    placedWithoutPath === 0 && trapRefused >= 2 && placedWithPath >= 6,
     `trapRefused=${trapRefused} withPath=${placedWithPath} withoutPath=${placedWithoutPath}`);
 }
 
 // ---------- B3. Genesis trap via other first buildings (re-review B) ----------
 {
-  const empties = [117, 119, 129, 141, 142, 143];
+  const empties = [117, 129, 141, 142, 143]; // 119 = signal tower at genesis (V1.2)
   type State = ReturnType<typeof createFreshGameState>;
   // Independent completion search through the real reducer:
   // farm-then-sea or sea-then-farm on the genesis empties
@@ -581,11 +581,11 @@ function boardWith(place: Map<number, [ThemeId | null, ThemeId | null]>): Cube[]
     cubes: legacy0.cubes.map((c) =>
       c.id === 117 ? { ...c, themeId: 'house' as ThemeId, builtAt: 1 } : c),
   };
-  const seaTry = gameReducer(legacy, { type: 'PLACE_THEME', cubeId: 119, themeId: 'sea' });
+  const seaTry = gameReducer(legacy, { type: 'PLACE_THEME', cubeId: 141, themeId: 'sea' });
   const seaToast = seaTry.toasts[seaTry.toasts.length - 1]?.message ?? '';
   const houseTry = gameReducer(legacy, { type: 'PLACE_THEME', cubeId: 142, themeId: 'house' });
   check('B3 already-trapped guidance names demolish/buy-land; unrelated build allowed',
-    seaTry.cubes[119].themeId !== 'sea' &&
+    seaTry.cubes[141].themeId !== 'sea' &&
       seaToast.includes('اهدم') && seaToast.includes('اشترِ أرضًا') &&
       !seaToast.includes('ابنِ المزرعة أولًا') &&
       !seaToast.includes('اختر أرضًا أخرى') &&
@@ -616,7 +616,7 @@ function boardWith(place: Map<number, [ThemeId | null, ThemeId | null]>): Cube[]
 // farm in normal first-session play, and the demolish guidance
 // was unreachable behind the spacing/clearance toasts.
 {
-  const empties = [117, 119, 129, 141, 142, 143];
+  const empties = [117, 129, 141, 142, 143]; // 119 = signal tower at genesis (V1.2)
   type State = ReturnType<typeof createFreshGameState>;
   const completionExists = (s0: State): boolean => {
     const hasFarm = s0.cubes.some((c) => c.owner === 'player' &&
@@ -702,7 +702,7 @@ function boardWith(place: Map<number, [ThemeId | null, ThemeId | null]>): Cube[]
       c.id === 129 ? { ...c, themeId: 'house' as ThemeId, builtAt: 1 } : c),
   };
   const guidanceBad: string[] = [];
-  for (const id of [119, 141, 142, 143]) {
+  for (const id of [141, 142, 143]) {
     const attempt = gameReducer({ ...stranded, gold: 100000 },
       { type: 'PLACE_THEME', cubeId: id, themeId: 'farm' });
     const toast = attempt.toasts[attempt.toasts.length - 1]?.message ?? '';

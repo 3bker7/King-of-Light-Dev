@@ -868,3 +868,18 @@ darker than noon, lamps warm day-off/night-on, in-game stamp.
   never publish to the public version without confirmed dev safety
   and a known plain version number.
 - Guard: tests/people-version-test.ts.
+
+## V1.2 dev-only: signal tower genesis + stable people + auto version (2026-12-10)
+- Owner on dev domain: no signal tower, buildings missing/ready,
+  people appear/disappear suddenly and collide. Cause: genesis
+  createInitialCubes never placed signal_tower (only save migration
+  did); roster claim swapped rendered citizens at the cap; role
+  rebuild reset visibility/routine; walking step fell back to an
+  unlawful straight step into footprints/fields.
+- Rule: tower ready at genesis cube 119; roster prefers already-
+  rendered citizens; rebuild preserves visibility/state; no lawful
+  slide = hold (own working field exempt, escape lawful); farm entry
+  only its working farmer; permanent separation except genuine
+  conversation. Every update: `npm run version:bump` (V1.2->V1.3...)
+  and dev-first only, no public publish without dev safety + known
+  version. Guard: tests/v12-dev-test.ts + signal-tower + farm-spacing.

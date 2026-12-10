@@ -22,7 +22,7 @@ ok(/new PeopleAgentsManager\(this\.blobShadowTexture, this\.coarsePointer\)/.tes
   'engine passes coarse pointer to people');
 ok(/basicPeopleMaterials/.test(engine), 'engine tints basic people by darkness');
 
-ok(/export const GAME_VERSION = 'V1\.1'/.test(guard), 'plain version V1.1 defined');
+ok(/export const GAME_VERSION = 'V1\.2'/.test(guard), 'plain version V1.2 defined');
 ok(/GAME_VERSION/.test(entry) && !/إصدار \{getRunningBuildStamp/.test(entry),
   'loading shows plain version');
 ok(/GAME_VERSION/.test(app) && !/إصدار \{getRunningBuildStamp/.test(app),

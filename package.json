@@ -12,7 +12,8 @@
     "check:locks": "node scripts/check-lock-sync.mjs",
     "check:deploy": "node scripts/check-lock-sync.mjs --full",
     "check:live": "node scripts/check-live-bundle.mjs",
-    "check:closure": "node scripts/check-import-closure.mjs"
+    "check:closure": "node scripts/check-import-closure.mjs",
+    "version:bump": "node scripts/bump-version.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
