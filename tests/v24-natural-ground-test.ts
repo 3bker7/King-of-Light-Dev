@@ -19,7 +19,7 @@ import {
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
 
-ok(GAME_VERSION === 'V3.9', `plain version is V3.9 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.10', `plain version is V3.10 (got ${GAME_VERSION})`);
 ok(TERRAIN_SEGMENTS <= 144, 'terrain mesh not heavier');
 
 // Smooth harmonious transitions: no hard dirt-patch borders and no

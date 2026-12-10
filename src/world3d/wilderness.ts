@@ -4,11 +4,61 @@ import type { Cube } from '../game/types';
 import {
   cellToWorldCenter,
   getLandformWeightsAt,
+  getSeaShoreDistAt,
   getTerrainHeightAt,
   hash2D,
   PLAYABLE_HALF,
   worldToCell,
 } from './worldMath';
+
+// V3.10 (احمد V3.9 phone): aesthetic terrain features must fill
+// the REST of the world, not only beside the kingdom. Props used
+// to stop at the playable grid + one near ring, so the horizon
+// world was bare sand. Deterministic seeded landmarks now scatter
+// across the whole world by biome: groves and flower meadows on
+// plains, rock spires and scrub on plateaus, palm oases and scrub
+// in desert — calm colours, instanced basic material, no shadows,
+// hidden in sea/shore at sync so coast and purchased sea stay true.
+export type WorldBeautyKind = 'grove' | 'flowers' | 'spire' | 'oasis' | 'scrub';
+export interface WorldBeautyPlacement {
+  kind: WorldBeautyKind; x: number; z: number; rotY: number; scale: number; tint: THREE.Color;
+}
+export const WORLD_BEAUTY_CAP = 420;
+export function generateWorldBeautyPlacements(): WorldBeautyPlacement[] {
+  const out: WorldBeautyPlacement[] = [];
+  const tints: Record<WorldBeautyKind, THREE.Color[]> = {
+    grove: [0x5d7f45, 0x6b8a4e, 0x52753f].map((h) => new THREE.Color(h)),
+    flowers: [0xd9a7b8, 0xe3c878, 0xb7c48a, 0xc9a3d9].map((h) => new THREE.Color(h)),
+    spire: [0xa99b83, 0x9a9182, 0xb5a58c].map((h) => new THREE.Color(h)),
+    oasis: [0x4f7f46, 0x5d8a4e].map((h) => new THREE.Color(h)),
+    scrub: [0x7c7444, 0x8d7b4a, 0x6b6a3c].map((h) => new THREE.Color(h)),
+  };
+  for (let gx = -21; gx <= 21 && out.length < WORLD_BEAUTY_CAP; gx++) {
+    for (let gz = -21; gz <= 21 && out.length < WORLD_BEAUTY_CAP; gz++) {
+      const x = gx * 26 + (hash2D(gx + 90, gz + 90) - 0.5) * 17;
+      const z = gz * 26 + (hash2D(gx + 130, gz + 50) - 0.5) * 17;
+      const dist = Math.hypot(x - 45, z - 45);
+      if (dist < 78 || dist > 560) continue;
+      const roll = hash2D(gx * 7 + 3, gz * 11 + 5);
+      if (roll > 0.66) continue;
+      const w = getLandformWeightsAt(x, z);
+      let kind: WorldBeautyKind;
+      if (w.plain >= w.plateau && w.plain >= w.desert)
+        kind = roll < 0.34 ? 'grove' : 'flowers';
+      else if (w.plateau >= w.desert)
+        kind = roll < 0.3 ? 'spire' : 'scrub';
+      else kind = roll < 0.18 ? 'oasis' : roll < 0.42 ? 'scrub' : 'spire';
+      const list = tints[kind];
+      out.push({
+        kind, x, z,
+        rotY: hash2D(gx + 7, gz + 9) * Math.PI * 2,
+        scale: (kind === 'spire' ? 1.6 : 1) * (0.85 + hash2D(gx * 3, gz * 5) * 0.9),
+        tint: list[Math.floor(hash2D(gx + 21, gz + 23) * list.length)],
+      });
+    }
+  }
+  return out;
+}
 
 // V2.2 (owner 2026-12-10 13:43): trees/forests on the green
 // plains, clustered as forests — never scattered on desert or
@@ -97,6 +147,11 @@ export class WildernessProps {
   private readonly forestTrunkMat: THREE.MeshBasicMaterial;
   private readonly forestCanopyMat: THREE.MeshBasicMaterial;
   private forestSignature = '';
+  private readonly beautyPlacements = generateWorldBeautyPlacements();
+  private readonly beautyMeshes: Array<{
+    mesh: THREE.InstancedMesh; items: WorldBeautyPlacement[]; yOffset: number;
+  }> = [];
+  private readonly beautyMats: Array<{ mat: THREE.MeshBasicMaterial; base: THREE.Color }> = [];
 
   private readonly dummy = new THREE.Object3D();
 
@@ -201,6 +256,41 @@ export class WildernessProps {
       this.forestTrunksMesh,
       this.forestCanopiesMesh
     );
+    this.buildBeautyMeshes();
+  }
+
+  // V3.10 world beauty: one instanced basic-material draw per part,
+  // no shadows — the whole horizon world gains landmarks cheaply.
+  private buildBeautyMeshes(): void {
+    const byKind = (k: WorldBeautyKind) => this.beautyPlacements.filter((p) => p.kind === k);
+    const add = (geo: THREE.BufferGeometry, color: number,
+      items: WorldBeautyPlacement[], yOffset: number, tinted = false) => {
+      if (!items.length) return;
+      const mat = new THREE.MeshBasicMaterial({ color });
+      this.beautyMats.push({ mat, base: new THREE.Color(color) });
+      const mesh = new THREE.InstancedMesh(geo, mat, items.length);
+      mesh.frustumCulled = false;
+      if (tinted) items.forEach((p, i) => mesh.setColorAt(i, p.tint));
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      this.beautyMeshes.push({ mesh, items, yOffset });
+      this.group.add(mesh);
+    };
+    const trunk = new THREE.CylinderGeometry(0.16, 0.3, 2.6, 5); trunk.translate(0, 1.3, 0);
+    const canopy = new THREE.ConeGeometry(1.7, 3.8, 7); canopy.translate(0, 4.4, 0);
+    add(trunk, 0x7a5a3c, byKind('grove'), -0.08);
+    add(canopy, 0xffffff, byKind('grove'), -0.08, true);
+    const flower = new THREE.SphereGeometry(1.5, 8, 5); flower.scale(1.5, 0.32, 1.5);
+    add(flower, 0xffffff, byKind('flowers'), 0.12, true);
+    const spire = new THREE.DodecahedronGeometry(1.3, 0); spire.scale(0.85, 2.3, 0.85);
+    spire.translate(0, 1.6, 0);
+    add(spire, 0xffffff, byKind('spire'), -0.15, true);
+    const palmTrunk = new THREE.CylinderGeometry(0.18, 0.34, 4.2, 6); palmTrunk.translate(0, 2.1, 0);
+    const palmCrown = new THREE.ConeGeometry(2.2, 1.3, 6); palmCrown.scale(1, 0.68, 1);
+    palmCrown.translate(0, 4.3, 0);
+    add(palmTrunk, 0x86613e, byKind('oasis'), -0.1);
+    add(palmCrown, 0xffffff, byKind('oasis'), -0.1, true);
+    const scrub = new THREE.DodecahedronGeometry(0.95, 1); scrub.scale(1.25, 0.7, 1.25);
+    add(scrub, 0xffffff, byKind('scrub'), 0.25, true);
   }
 
   private generateSeededPlacements(): void {
@@ -350,12 +440,30 @@ export class WildernessProps {
     updateList(this.bushPlacements, this.bushesMesh, 0.28);
     updateList(this.palmPlacements, this.palmTrunksMesh, -0.1, 0.08);
     updateList(this.palmPlacements, this.palmCrownsMesh, -0.1, 0.08);
+    // V3.10: world beauty sits on the same height field and hides
+    // in sea/shore, so coast, beach and purchased sea stay true.
+    for (const { mesh, items, yOffset } of this.beautyMeshes) {
+      items.forEach((p, i) => {
+        if (getSeaShoreDistAt(p.x, p.z, seaCoords) < 3) {
+          this.dummy.position.set(0, -60, 0);
+          this.dummy.scale.setScalar(0.0001);
+        } else {
+          this.dummy.position.set(p.x, getTerrainHeightAt(p.x, p.z, seaCoords) + yOffset, p.z);
+          this.dummy.rotation.set(0, p.rotY, 0);
+          this.dummy.scale.setScalar(p.scale);
+        }
+        this.dummy.updateMatrix();
+        mesh.setMatrixAt(i, this.dummy.matrix);
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+    }
   }
 
   // Night grading like the basic terrain: visible, never glowing.
   public setNightTint(factor: number): void {
     this.forestTrunkMat.color.setHex(0x7a5a3c).multiplyScalar(factor);
     this.forestCanopyMat.color.setScalar(factor);
+    for (const { mat, base } of this.beautyMats) mat.color.copy(base).multiplyScalar(factor);
   }
 
   public dispose(): void {
@@ -366,6 +474,7 @@ export class WildernessProps {
       this.palmCrownsMesh,
       this.forestTrunksMesh,
       this.forestCanopiesMesh,
+      ...this.beautyMeshes.map((b) => b.mesh),
     ];
     for (const m of meshes) {
       m.geometry.dispose();
