@@ -1,10 +1,33 @@
-# Is opening a workshop a way out: the household that owns one holds two and a half to three times the wealth
+# Is opening a workshop a way out: the household that owns one holds three to seven times the wealth
+
+**Correction, same day.** The first version of this note matched only households whose *head* owned
+a workshop, which caught three to nine of them and understated the gap. Counted properly, by any
+member of the household owning one, the numbers are below and the ratio is three to seven times, not
+two and a half to three. The first version's numbers are kept at the end of the note so the mistake
+stays visible.
+
+## The corrected numbers
+
+| year 120 | households owning a workshop | their median wealth | other households | their median wealth | ratio |
+|---|---|---|---|---|---|
+| seed 5 unchanged | 49 | 84.2 | 488 | 27.2 | 3.1 |
+| seed 5, sale allowed | 65 | 150.8 | 502 | 28.7 | 5.3 |
+| seed 13 unchanged | 48 | 243.4 | 686 | 42.7 | 5.7 |
+| seed 13, sale allowed | 64 | 217.3 | 750 | 29.5 | 7.4 |
+
+So a household that owns a workshop holds three to six times the median household in the unchanged
+kingdom, and five to seven times when the door is open. The door also raises the number of
+households that own one, from 49 to 65 on one kingdom and from 48 to 64 on the other.
+
+The direction is the same as the first version and stronger. Opening a workshop is a way out, and
+opening the door widens the gap rather than closing it, because more households get in.
+
 
 Measured 2026-12-10. Seeds 5 and 13, year 120, in the mode the game's shadow runs, in the unchanged
 model and in the copy where a family may sell ground back to the crown. Wealth here is cash plus the
 value of the ground plus the capital in workshops.
 
-## The numbers
+## The first version's numbers, kept
 
 | year 120 | households whose head owns a workshop | their median wealth | other households | their median wealth |
 |---|---|---|---|---|
