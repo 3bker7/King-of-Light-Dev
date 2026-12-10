@@ -1,5 +1,5 @@
 diff --git a/src/ai/noor-brain/economy/EconomyPolitics.ts b/src/ai/noor-brain/economy/EconomyPolitics.ts
-index bbdd04e..2d650c7 100644
+index bbdd04e..36b2c81 100644
 --- a/src/ai/noor-brain/economy/EconomyPolitics.ts
 +++ b/src/ai/noor-brain/economy/EconomyPolitics.ts
 @@ -36,6 +36,9 @@ export const POLITICS = {
@@ -21,7 +21,7 @@ index bbdd04e..2d650c7 100644
  { year: PoliticsYear; state: PoliticsState } {
    const s = seam(eco);
    const h = s.k.cur.h as Hh | undefined;
-@@ -242,6 +245,16 @@ export function politicsYear(eco: Economy, state: PoliticsState, opts: { taxRate
+@@ -242,6 +245,17 @@ export function politicsYear(eco: Economy, state: PoliticsState, opts: { taxRate
      else if (currents.landless > POLITICS.landless_flight) channel = 'flight';
      else if (hungryShare > POLITICS.hunger_quiet) channel = 'quiet';
    } else if (currents.townsmen > POLITICS.townsmen_voice) channel = 'voice';
@@ -33,7 +33,8 @@ index bbdd04e..2d650c7 100644
 +    const kw = s.k.w as unknown as { treasury: number; f_capital?: Float64Array };
 +    kw.treasury = Math.max(0, kw.treasury) * (1 - POLITICS.riot_gold_loss);
 +    if (kw.f_capital) for (let i = 0; i < kw.f_capital.length; i++) kw.f_capital[i] *= 1 - POLITICS.riot_capital_loss;
-+    for (let i = 0; i < h.m; i++) h.cap[i] *= 1 - POLITICS.riot_capital_loss;
++    const hh = h as unknown as { m: number; cap: Float64Array };
++    for (let i = 0; i < hh.m; i++) hh.cap[i] *= 1 - POLITICS.riot_capital_loss;
 +  }
    // write the year into the record when something actually happened, so later years can remember it.
    // One entry per episode, not one per year: a ten-year riot is one event whose weight is how bad it got. Recording

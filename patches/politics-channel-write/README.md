@@ -25,5 +25,8 @@ Seeds 7, 5 and 13 to year 400: the two paths split from the first riot year and 
 ## How to check it
 `git apply patches/politics-channel-write/politics-channel-write.patch` from the repo root. It was applied and run here: with `write` off, 120 years of seed 7 end with 913 people and 33.24 in the crown's gold; with `write` on, 896 people and 51.47 (the channel sequence itself changes, so the comparison is a path difference, not a saving).
 
+## Checked for type errors
+The patched file type-checks clean in a project-wide `tsc --noEmit` (no diagnostics mentioning it), and the run above was repeated after the check.
+
 ## What it does not do
 No write for flight, quiet or voice yet. Flight is the next one worth building, because a channel that says people are leaving the land should move people off the land.
