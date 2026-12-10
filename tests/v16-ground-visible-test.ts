@@ -10,7 +10,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 let checks = 0;
 const ok = (cond: boolean, msg: string) => { assert.ok(cond, msg); checks += 1; };
 
-ok(/^V1\.[6-9]$/.test(GAME_VERSION), `plain version is V1.6 (got ${GAME_VERSION})`);
+ok(/^V[1-9]\d*\.\d+$/.test(GAME_VERSION), `plain version is V1.6 (got ${GAME_VERSION})`);
 
 const tex = readFileSync('src/world3d/textures.ts', 'utf8');
 const sandRepeat = /tex\.repeat\.set\((\d+), \1\)/.exec(tex);

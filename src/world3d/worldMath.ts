@@ -122,15 +122,18 @@ export function worldToCell(
 export interface LandformWeights { desert: number; plain: number; plateau: number }
 
 export function getLandformWeightsAt(x: number, z: number): LandformWeights {
-  // V1.8: V1.7 features were ~70 units wide, so one mushy blend filled
-  // the whole visible ring and night melted it uniform. Finer scale +
-  // sharpened weights put all three biomes decisively around kingdom.
-  const plateauNoise = fbmNoise(x * 0.03 + 11.2, z * 0.03 - 6.4);
+  // V2.0: V1.8/V1.9 guards sampled the ring around (0,0), but the
+  // founding kingdom sits at world (45,45) (rows/cols 9..11), where
+  // plateau was only ~7% of the visible annulus — live check 12:25
+  // saw a uniform grey-brown void. Noise offset/thresholds chosen
+  // by measurement so all three biomes decisively share the real
+  // annulus (18..50 units around 45,45), day and night.
+  const plateauNoise = fbmNoise(x * 0.03 - 16, z * 0.03 + 20);
   const plainNoise = fbmNoise(x * 0.034 - 4.8, z * 0.034 + 9.1);
-  const plateau = THREE.MathUtils.smoothstep(plateauNoise, 0.0, 0.22);
-  const plain = THREE.MathUtils.smoothstep(plainNoise, -0.02, 0.2) * (1 - plateau);
-  const desert = Math.max(0.1, 1 - plateau - plain);
-  const d2 = desert ** 3, p2 = plain ** 3, t2 = plateau ** 3;
+  const plateau = THREE.MathUtils.smoothstep(plateauNoise, -0.05, 0.18);
+  const plain = THREE.MathUtils.smoothstep(plainNoise, -0.05, 0.18) * (1 - plateau);
+  const desert = Math.max(0.08, 1 - plateau - plain);
+  const d2 = desert ** 5, p2 = plain ** 5, t2 = plateau ** 5;
   const sum = d2 + p2 + t2;
   return { desert: d2 / sum, plain: p2 / sum, plateau: t2 / sum };
 }
@@ -165,9 +168,12 @@ function getPurchasedBlendAt(x: number, z: number): number {
 // Continuous smooth landform elevation: desert dunes, low plains,
 // elevated flat-topped plateaus toward and beyond island borders.
 export function getBaseDesertHeight(x: number, z: number): number {
-  const maxAxis = Math.max(Math.abs(x), Math.abs(z));
-  const edgeFactor = THREE.MathUtils.smoothstep(maxAxis, 46, 125);
-  const relief = 0.35 + 0.65 * THREE.MathUtils.smoothstep(maxAxis, 24, 75);
+  // V2.0: relief grows with distance from the founding kingdom
+  // centre (45,45), not from world origin — the old origin-based
+  // relief put full outer dunes on one side of the kingdom only.
+  const distKingdom = Math.hypot(x - 45, z - 45);
+  const edgeFactor = THREE.MathUtils.smoothstep(distKingdom, 46, 125);
+  const relief = 0.35 + 0.65 * THREE.MathUtils.smoothstep(distKingdom, 24, 75);
   const w = getLandformWeightsAt(x, z);
   const gentleCenter = fbmNoise(x * 0.025, z * 0.025) * 0.22;
   const outerDunes =
@@ -177,21 +183,23 @@ export function getBaseDesertHeight(x: number, z: number): number {
         Math.sin(x * 0.045 + z * 0.03) * 1.4 * edgeFactor;
   const desertH = gentleCenter + outerDunes;
   const plainH = 0.25 + fbmNoise(x * 0.02 + 3.1, z * 0.02 - 8.6) * 0.35;
-  const plateauTop = THREE.MathUtils.smoothstep(
-    fbmNoise(x * 0.03 + 11.2, z * 0.03 - 6.4), 0.0, 0.22
-  );
-  const plateauH = (1.6 + 5.4 * plateauTop * plateauTop) * relief + // V1.9 silhouette
+  // Plateau height follows the same weight that paints it, so the
+  // red-brown landform and its silhouette can never disagree.
+  const plateauH = (1.6 + 5.4 * w.plateau * w.plateau) * relief +
     fbmNoise(x * 0.05, z * 0.05) * 0.12;
   // Round-1 graphics: a far dune ridge for horizon silhouette.
-  const ridgeFactor = THREE.MathUtils.smoothstep(maxAxis, 64, 155);
+  const ridgeFactor = THREE.MathUtils.smoothstep(distKingdom, 64, 155);
   const duneRidge =
     ridgeFactor === 0
       ? 0
       : ridgeFactor *
         ((fbmNoise(x * 0.011 - 3.7, z * 0.011 + 9.2) * 0.5 + 0.5) * 13 +
           Math.max(0, Math.sin(x * 0.021 + z * 0.013 + 1.7)) * 4.5);
-  return w.desert * desertH + w.plain * plainH + w.plateau * plateauH +
-    duneRidge * w.desert; // V1.8 plains stay low
+  // Plains stay low: plain weight suppresses dune/plateau relief
+  // around it, so a green plain never rides a dune crest.
+  const nonPlain = (1 - w.plain) * (1 - w.plain);
+  return w.plain * plainH +
+    nonPlain * (w.desert * desertH + w.plateau * plateauH + duneRidge * w.desert);
 }
 
 // Smoothly depresses terrain inside sea cells with sloped natural shorelines.

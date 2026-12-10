@@ -958,3 +958,20 @@ Same mesh/textures, speed kept. Guard:
 tests/v19-landforms-live-test.ts simulates final night colour
 (tint x map x night x fog), not tint presence. Dev only until
 owner-device proof.
+
+## V2.0 — V1.9 biomes invisible live, uniform grey-brown void (check 2026-12-10 12:25)
+Cause: guards sampled the ring around (0,0), but the founding
+kingdom sits at world (45,45) (rows/cols 9..11), where plateau was
+~7% of the visible annulus; and MeshStandardMaterial PBR night
+lighting washed vertex biome colours into one grey-brown even
+though data weights/tints were decisive. Fix: noise offset/
+thresholds measured so desert/plain/plateau each decisively share
+the real annulus 18..50 around (45,45); relief grows from the
+kingdom centre, plateau height follows its paint weight, plains
+suppress dune relief and stay low; terrain is guaranteed-visible
+MeshBasicMaterial (same isolation as buildings/people/lamps)
+tinted by darkness (full colour day, 62% night), saturated biome
+tints. Purchased land still flat/normal. Same mesh, cheaper
+material, speed kept. Guard: tests/v20-landforms-visible-test.ts
+samples the real kingdom annulus + final day/night colour.
+Dev only until owner-device proof.

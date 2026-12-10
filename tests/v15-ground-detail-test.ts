@@ -9,7 +9,7 @@ import { evaluateSkyState } from '../src/world3d/skyCycle';
 let checks = 0;
 const ok = (cond: boolean, msg: string) => { assert.ok(cond, msg); checks += 1; };
 
-ok(/^V1\.[5-9]$/.test(GAME_VERSION), `plain version >= V1.5 (got ${GAME_VERSION})`);
+ok(/^V[1-9]\d*\.\d+$/.test(GAME_VERSION), `plain version >= V1.5 (got ${GAME_VERSION})`);
 
 const tex = readFileSync('src/world3d/textures.ts', 'utf8');
 const sandRepeat = /tex\.repeat\.set\((\d+), \1\)/.exec(tex);
@@ -24,12 +24,9 @@ ok(/rgba\(150, 132, 104, 0\.40\)/.test(tex), 'dark sand patches have real contra
 ok(/rgba\(138, 120, 92, 0\.40\)/.test(tex), 'wind ripples have real contrast (V1.9 neutral)');
 
 const engine = readFileSync('src/world3d/WorldEngine.ts', 'utf8');
-const bumpScale = /bumpScale: ([\d.]+)/.exec(engine);
-ok(!!bumpScale && Number(bumpScale[1]) >= 0.5,
-  `terrain bump interacts with light (got ${bumpScale?.[1]})`);
-const env = /terrainMaterial = new THREE\.MeshStandardMaterial\(\{([\s\S]*?)\}\);/.exec(engine);
-ok(!!env && /envMapIntensity: 0\.[0-4]/.test(env[1]),
-  'terrain env wash reduced so sun/moon contrast shows');
+// V2.0 supersedes: basic terrain material, biome colours unwashed.
+ok(/terrainMaterial = new THREE\.MeshBasicMaterial/.test(engine),
+  'terrain basic material keeps ground colour contrast live');
 ok(/groundMottle/.test(engine), 'large-scale ground mottling breaks flat white');
 ok(!/0xf2d492/.test(engine), 'owned tint no longer near-white wash');
 

@@ -569,7 +569,8 @@ export class WorldEngine {
   private readonly streetLamps: StreetLampsManager;
 
   private readonly terrainGeometry: THREE.PlaneGeometry;
-  private readonly terrainMaterial: THREE.MeshStandardMaterial;
+  private readonly terrainMaterial: THREE.MeshBasicMaterial;
+  private readonly terrainSkinTint = new THREE.Color(0xffffff);
   private readonly terrainMesh: THREE.Mesh;
 
   private readonly boundaryGroup = new THREE.Group();
@@ -940,16 +941,17 @@ export class WorldEngine {
       new THREE.BufferAttribute(new Float32Array(vertCount * 3), 3)
     );
 
-    this.terrainMaterial = new THREE.MeshStandardMaterial({
+    // V2.0: guaranteed-visible basic terrain (same isolation as
+    // building bodies / people / lamps). MeshStandardMaterial PBR
+    // night lighting washed the vertex biome colours into one
+    // uniform grey-brown void live (check 12:25) even though the
+    // data weights/tints were decisive. Basic material lets the
+    // desert/plain/plateau vertex colours reach the screen day and
+    // night; applySkyCycle tints it by darkness so night stays
+    // natural, and it is cheaper (speed kept).
+    this.terrainMaterial = new THREE.MeshBasicMaterial({
       map: this.sandTexture,
-      bumpMap: this.sandBumpTexture,
-      bumpScale: 0.9, // V1.6: coarser ripples catch light/shade
       vertexColors: true,
-      roughness: 0.96,
-      // V1.5: less flat environment wash so sun/moon angle creates
-      // real light/shade contrast across sand ripples.
-      envMapIntensity: 0.35,
-      metalness: 0.0,
     });
     this.terrainMesh = new THREE.Mesh(this.terrainGeometry, this.terrainMaterial);
     this.terrainMesh.receiveShadow = true;
@@ -1219,6 +1221,10 @@ export class WorldEngine {
     for (const entry of this.peopleAgents.basicPeopleMaterials) {
       entry.mat.color.copy(entry.base).multiplyScalar(basicTint);
     }
+    // V2.0 basic terrain: full biome colour by day, 62% at full
+    // night — visible desert/plain/plateau, never self-glowing.
+    this.terrainMaterial.color.copy(this.terrainSkinTint)
+      .multiplyScalar(1 - sky.darkness * 0.38);
 
     // Perf68: shadowless tiers (T2/T3, manual low) lose shadow depth;
     // a small exposure lift keeps colours readable instead of dull.
@@ -1521,7 +1527,7 @@ export class WorldEngine {
     const groundChanged = nextGroundSkin !== this.groundSkinId;
     if (groundChanged) {
       this.groundSkinId = nextGroundSkin;
-      this.terrainMaterial.color.set(
+      this.terrainSkinTint.set(
         nextGroundSkin === 'pharaonic_stone' ? 0xf5e3ba : 0xffffff
       );
     }
@@ -2577,9 +2583,9 @@ export class WorldEngine {
     const pharaonic = this.groundSkinId === 'pharaonic_stone';
     const ownedTint = new THREE.Color(pharaonic ? 0xd8b47c : 0xd9b075); // purchased: flat, normal
     // V1.7 surrounding landforms, natural contrast, smooth blend:
-    const desertTint = new THREE.Color(pharaonic ? 0xf0b95a : 0xf0b95a); // V1.9 bright gold desert
-    const plainTint = new THREE.Color(pharaonic ? 0x639c40 : 0x5da244); // V1.9 green plain, reads at night
-    const plateauTint = new THREE.Color(pharaonic ? 0x94492a : 0x8a4526); // V1.9 red-brown plateau, not near-black
+    const desertTint = new THREE.Color(pharaonic ? 0xe8a83e : 0xe8a83e); // V2.0 saturated gold desert
+    const plainTint = new THREE.Color(pharaonic ? 0x4f9e38 : 0x4f9e38); // V2.0 saturated green plain
+    const plateauTint = new THREE.Color(pharaonic ? 0x9c4a24 : 0x9c4a24); // V2.0 saturated red-brown plateau
     const outerTint = new THREE.Color(pharaonic ? 0xa98552 : 0x8f6f42);
     const seaBedTint = new THREE.Color(0x6d9993);
     const wetSandTint = new THREE.Color(0x8a6f47);
