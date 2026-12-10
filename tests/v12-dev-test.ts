@@ -15,7 +15,7 @@ ok(cubes.filter((c) => c.themeId === 'signal_tower').length === 1,
 ok(cubes[9 * 12 + 11].themeId === 'signal_tower' &&
    cubes[9 * 12 + 11].builtAt === 1700000000000,
   'signal tower ready at genesis cube 119');
-ok(GAME_VERSION === 'V1.2', `plain version is V1.2 (got ${GAME_VERSION})`);
+ok(/^V1\.\d+$/.test(GAME_VERSION), `plain version format (got ${GAME_VERSION})`);
 
 ok(existsSync('scripts/bump-version.mjs'), 'auto version bump script exists');
 if (existsSync('scripts/bump-version.mjs')) {

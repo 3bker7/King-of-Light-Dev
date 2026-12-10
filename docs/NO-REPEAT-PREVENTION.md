@@ -883,3 +883,15 @@ darker than noon, lamps warm day-off/night-on, in-game stamp.
   conversation. Every update: `npm run version:bump` (V1.2->V1.3...)
   and dev-first only, no public publish without dev safety + known
   version. Guard: tests/v12-dev-test.ts + signal-tower + farm-spacing.
+
+## V1.3 — standing crowd / collisions (owner 2026-12-10, second report)
+Cause: leisure destination choice ignored live occupancy and the
+citizen's sociability trait, so citizens with the same strongest
+drive all picked the same nearest venue/palace and formed a standing
+crowd by construction; a crowded dweller also waited out the mill
+timer and stayed frozen when no perfect separation slot existed.
+Fix: venue/street choice scores distance + live occupancy x
+sociability crowd penalty, saturated venues yield to next drive or
+street stroll, and a crowded dweller escapes immediately to any
+lawful emptier point (intended conversation is the only close
+exception). Guard: tests/v13-crowd-test.ts + citizen-crowding-test.

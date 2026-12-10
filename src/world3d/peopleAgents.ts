@@ -1952,22 +1952,27 @@ export class PeopleAgentsManager {
       this.settleLimbs(a, dt);
       return false;
     }
+    // V1.3 (owner: «ناس بتتجمع في نفس المكان ويقفوا وبيخبطوا»):
+    // a dweller inside someone's personal space does not wait out
+    // the leisurely mill timer standing in the knot — he escapes
+    // now, unless this is an intended conversation meeting.
+    const crowdedEscape = nearest < 1.0 && a.conversationPartnerId === null;
     a.millTimer -= dt;
-    if (a.millTimer > 0) return false;
-    a.millTimer = 3 + visualRandom() * 5;
+    if (a.millTimer > 0 && !crowdedEscape) return false;
+    a.millTimer = crowdedEscape ? 0.4 : 3 + visualRandom() * 5;
     if (!a.millAnchor) a.millAnchor = { x: a.x, z: a.z };
     const baseAng = deterministicUnit(a.id * 197 + 31) * Math.PI * 2 +
       visualRandom() * Math.PI * 2;
     let best: AnchorPoint | null = null;
     let bestClearance = 0;
-    for (const r of [1.6, 2.2, 2.9]) {
+    for (const r of crowdedEscape ? [1.6, 2.2, 2.9, 3.6, 4.3] : [1.6, 2.2, 2.9]) {
       for (let k = 0; k < 10; k++) {
         const ang = baseAng + (k * Math.PI) / 5;
         const cx = a.x + Math.cos(ang) * r;
         const cz = a.z + Math.sin(ang) * r;
         // Stay at his place: milling is local, never a drift away
         // from the workplace / venue / doorstep he belongs to.
-        if (Math.hypot(cx - a.millAnchor.x, cz - a.millAnchor.z) > 3.4) continue;
+        if (Math.hypot(cx - a.millAnchor.x, cz - a.millAnchor.z) > (crowdedEscape ? 5.2 : 3.4)) continue;
         if (isPointOverWater(cx, cz, this.seaCoords)) continue;
         if (this.pointInFootprintNear(cx, cz, this.ownFieldCubeId(a))) continue;
         if (isCorridorPinchPoint(this.streetGrid, cx, cz)) continue;
@@ -2005,7 +2010,10 @@ export class PeopleAgentsManager {
       }
       if (best && bestClearance >= 1.55) break;
     }
-    if (best && bestClearance >= (nearest < 0.85 ? 1.2 : 1.45)) a.millTarget = best;
+    // Crowded escape accepts any lawful point clearly emptier than
+    // where he stands, so he never stays frozen in the knot just
+    // because no perfect 1.45u slot exists.
+    if (best && bestClearance >= (crowdedEscape ? Math.max(1.05, nearest + 0.35) : 1.45)) a.millTarget = best;
     return false;
   }
 
@@ -2530,6 +2538,40 @@ export class PeopleAgentsManager {
    * placeOfNeeds is townPlaces' own needs-based live input and is
    * used exactly as the module prescribes.
    */
+
+  /** V1.3: live occupancy of a leisure venue — citizens heading
+   * there, dwelling there, or standing at its doorstep. Destination
+   * choice used to ignore this, so every citizen with the same
+   * strongest drive picked the same nearest venue and the crowd
+   * formed by construction («مبرمجين على كده»). */
+  private venueOccupancy(spot: BreakAnchorSpot, self: LivingAgent): number {
+    let n = 0;
+    for (const o of this.agents) {
+      if (o === self || !o.group.visible || o.insideBuilding) continue;
+      if ((o.state === 'TO_BREAK' || o.state === 'ON_BREAK') &&
+          o.activeBreakSpot?.cubeId === spot.cubeId) { n++; continue; }
+      if (Math.hypot(o.x - spot.doorstep.x, o.z - spot.doorstep.z) < 3.2) n++;
+    }
+    return n;
+  }
+
+  /** V1.3: how strongly this citizen's own sociability trait makes
+   * him avoid a crowded destination. A loner pays dearly for every
+   * body already there; a social citizen barely minds. This is the
+   * citizen intelligence (traits + drives) deciding movement. */
+  private sociabilityCrowdPenalty(agent: LivingAgent): number {
+    const citizen = agent.citizenId !== null
+      ? this.citizenById.get(agent.citizenId) : undefined;
+    switch (citizen?.traits.sociability) {
+      case 'loner': return 6;
+      case 'reserved': return 4;
+      case 'balanced': return 2.5;
+      case 'friendly': return 1.5;
+      case 'social': return 0.8;
+      default: return 2.5;
+    }
+  }
+
   private pickLeisureDestination(
     agent: LivingAgent
   ): { kind: 'venue'; spot: BreakAnchorSpot } | { kind: 'street'; point: AnchorPoint } {
@@ -2541,7 +2583,8 @@ export class PeopleAgentsManager {
       const pref = this.breakSpots.find(
         (b) => b.cubeId === citizen.preferredVenueCubeId
       );
-      if (pref) return { kind: 'venue', spot: pref };
+      if (pref && this.venueOccupancy(pref, agent) * this.sociabilityCrowdPenalty(agent) < 18)
+        return { kind: 'venue', spot: pref };
     }
     if (citizen && this.driveStateView) {
       const weights = explainCitizenDrive(citizen, this.driveStateView)
@@ -2561,19 +2604,29 @@ export class PeopleAgentsManager {
         const pool = this.breakSpotsForPlace(place);
         if (pool.length === 0) continue;
         let best = pool[0];
-        let bestD = Infinity;
+        let bestScore = Infinity;
         for (const s of pool) {
-          const d = Math.hypot(
+          const score = Math.hypot(
             s.doorstep.x - agent.x,
             s.doorstep.z - agent.z
-          );
-          if (d < bestD) {
-            bestD = d;
+          ) + this.venueOccupancy(s, agent) * this.sociabilityCrowdPenalty(agent);
+          if (score < bestScore) {
+            bestScore = score;
             best = s;
           }
         }
+        // Saturated place: his next drive / a street stroll beats
+        // joining a standing crowd.
+        if (this.venueOccupancy(best, agent) >= 8) {
+          const stroll = this.pickStreetStrollPoint(agent);
+          if (stroll) return { kind: 'street', point: stroll };
+        }
         return { kind: 'venue', spot: best };
       }
+    }
+    if (this.venueOccupancy(this.palaceSpot, agent) >= 7) {
+      const stroll = this.pickStreetStrollPoint(agent);
+      if (stroll) return { kind: 'street', point: stroll };
     }
     return { kind: 'venue', spot: this.palaceSpot };
   }
@@ -2611,12 +2664,27 @@ export class PeopleAgentsManager {
     const centers = this.freeStreetCenters;
     if (centers.length === 0) return null;
     const used = this.outingsUsedToday(agent);
-    const idx =
-      Math.floor(
-        deterministicUnit(agent.id * 37 + this.gameDay * 11 + used * 17) *
-          centers.length
-      ) % centers.length;
-    return centers[idx];
+    const start = Math.floor(
+      deterministicUnit(agent.id * 37 + this.gameDay * 11 + used * 17) *
+        centers.length
+    ) % centers.length;
+    // V1.3: stroll to an unoccupied street center — occupancy of
+    // each candidate (bodies within 3.2u) plus his sociability
+    // crowd penalty decides, deterministic order breaks ties.
+    let best = centers[start];
+    let bestScore = Infinity;
+    for (let k = 0; k < centers.length; k++) {
+      const c = centers[(start + k) % centers.length];
+      let occupancy = 0;
+      for (const o of this.agents) {
+        if (o === agent || !o.group.visible || o.insideBuilding) continue;
+        if (Math.hypot(o.x - c.x, o.z - c.z) < 3.2) occupancy++;
+      }
+      const score = occupancy * this.sociabilityCrowdPenalty(agent) + k * 0.01;
+      if (score < bestScore) { bestScore = score; best = c; }
+      if (occupancy === 0) break;
+    }
+    return best;
   }
 
   /** Routes a citizen out on a leisure outing (venue or street). */
