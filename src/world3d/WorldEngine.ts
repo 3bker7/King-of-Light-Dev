@@ -106,6 +106,8 @@ import {
   getSeaBasinBlendAt,
   getSeaShoreDistAt,
   getTerrainHeightAt,
+  horizonWarpCoordinate,
+  terrainWorldUv,
   getKingdomTerrainPatternIndex,
   setKingdomTerrainSeed,
   KINGDOM_TERRAIN_PATTERNS,
@@ -957,6 +959,15 @@ export class WorldEngine {
       TERRAIN_SEGMENTS
     );
     this.terrainGeometry.rotateX(-Math.PI / 2);
+    // V3.11: world-space UV shared with horizon chunk (no seam).
+    {
+      const p = this.terrainGeometry.attributes.position as THREE.BufferAttribute;
+      const uv = this.terrainGeometry.attributes.uv as THREE.BufferAttribute;
+      for (let i = 0; i < p.count; i++) {
+        const w = terrainWorldUv(p.getX(i), p.getZ(i));
+        uv.setXY(i, w.u, w.v);
+      }
+    }
     const vertCount = this.terrainGeometry.attributes.position.count;
     this.terrainGeometry.setAttribute(
       'color',
@@ -1035,10 +1046,22 @@ export class WorldEngine {
     // same shore field, heights and colours — edges dissolve into
     // fog/horizon instead of showing a sandbox rectangle.
     this.horizonTerrainGeometry = new THREE.PlaneGeometry(
-      WORLD_HORIZON * 2, WORLD_HORIZON * 2, 128, 128);
+      WORLD_HORIZON * 2, WORLD_HORIZON * 2, 160, 160);
     this.horizonTerrainGeometry.rotateX(-Math.PI / 2);
-    const hUv = this.horizonTerrainGeometry.attributes.uv as THREE.BufferAttribute;
-    for (let i = 0; i < hUv.count; i++) hUv.setXY(i, hUv.getX(i) * 48, hUv.getY(i) * 48);
+    // V3.11: warp vertices toward the detailed seam and use the
+    // SAME world-space UV, so neither facet size nor texture
+    // scale/phase changes where the detailed chunk ends.
+    {
+      const p = this.horizonTerrainGeometry.attributes.position as THREE.BufferAttribute;
+      const uv = this.horizonTerrainGeometry.attributes.uv as THREE.BufferAttribute;
+      for (let i = 0; i < p.count; i++) {
+        const x = horizonWarpCoordinate(p.getX(i) / WORLD_HORIZON);
+        const z = horizonWarpCoordinate(p.getZ(i) / WORLD_HORIZON);
+        p.setX(i, x); p.setZ(i, z);
+        const w = terrainWorldUv(x, z);
+        uv.setXY(i, w.u, w.v);
+      }
+    }
     const hCount = this.horizonTerrainGeometry.attributes.position.count;
     this.horizonTerrainGeometry.setAttribute('color',
       new THREE.BufferAttribute(new Float32Array(hCount * 3), 3));
@@ -1058,7 +1081,8 @@ export class WorldEngine {
     this.horizonTerrainMesh = new THREE.Mesh(
       this.horizonTerrainGeometry, this.horizonTerrainMaterial);
     this.horizonTerrainMesh.renderOrder = -1;
-    this.horizonTerrainMesh.position.y = -0.08;
+    // V3.11: no height drop — backdrop depth rules already keep
+    // brick floor on top; a drop drew a cliff line at the seam.
     this.horizonTerrainMesh.receiveShadow = false;
     this.scene.add(this.horizonTerrainMesh);
 
@@ -2763,6 +2787,85 @@ export class WorldEngine {
     this.embassyFlagDisposables.length = 0;
   }
 
+  // V3.11: ONE wilderness colour field for detailed + horizon
+  // chunks. Separate formulas made the detailed square read light
+  // against darker flat horizon — the geometric sandbox seam.
+  private terrainPalette() {
+    const pharaonic = this.groundSkinId === 'pharaonic_stone';
+    const pattern = KINGDOM_TERRAIN_PATTERNS[getKingdomTerrainPatternIndex()];
+    return {
+      ownedTint: new THREE.Color(0xe2c491),
+      desertTint: new THREE.Color(pharaonic ? 0xd3ae6e : pattern.desert),
+      plainTint: new THREE.Color(pharaonic ? 0x7aa25c : pattern.plain),
+      plateauTint: new THREE.Color(pharaonic ? 0xa67a55 : pattern.plateau),
+      plateauTopTint: new THREE.Color(0xc4a075),
+      plateauStrataTint: new THREE.Color(0x9a7355),
+      outerTint: new THREE.Color(0xb08d5f),
+      seaBedTint: new THREE.Color(0x5f8f96),
+      shoreSandTint: new THREE.Color(0xcbb083),
+      beachSandTint: new THREE.Color(0xe6cd9a),
+      wetSandTint: new THREE.Color(0x9a7f57),
+      wornTint: new THREE.Color(pharaonic ? 0xa98f63 : 0xa8895c),
+      wornFactor: pharaonic ? 0.3 : 0.15,
+    };
+  }
+
+  private wildernessColourAt(
+    x: number, z: number, y: number,
+    nx: number, ny: number, nz: number,
+    seaCoords: Array<{ x: number; z: number }>,
+    ownedBlend: number,
+    pal: ReturnType<WorldEngine['terrainPalette']>,
+    c: THREE.Color, basinTint: THREE.Color
+  ): { lf: ReturnType<typeof getLandformWeightsAt>; basinBlend: number } {
+    const wild = 1 - ownedBlend;
+    const dist = Math.max(Math.abs(x), Math.abs(z));
+    const outerFactor = THREE.MathUtils.smoothstep(dist, 55, 130);
+    const lf = getLandformWeightsAt(x, z);
+    c.setRGB(
+      pal.desertTint.r * lf.desert + pal.plainTint.r * lf.plain + pal.plateauTint.r * lf.plateau,
+      pal.desertTint.g * lf.desert + pal.plainTint.g * lf.plain + pal.plateauTint.g * lf.plateau,
+      pal.desertTint.b * lf.desert + pal.plainTint.b * lf.plain + pal.plateauTint.b * lf.plateau
+    ).lerp(pal.outerTint, outerFactor * 0.22 * wild);
+    if (lf.plateau > 0.05 && wild > 0) {
+      const topT = THREE.MathUtils.smoothstep(ny, 0.9, 0.99) *
+        THREE.MathUtils.smoothstep(y, 1.2, 3.2);
+      c.lerp(pal.plateauTopTint, lf.plateau * topT * 0.55 * wild);
+      const strataBand = 0.5 + 0.5 * Math.sin(y * 2.1 + Math.sin(x * 0.05 + z * 0.04));
+      const slopeT = 1 - THREE.MathUtils.smoothstep(ny, 0.82, 0.97);
+      c.lerp(pal.plateauStrataTint, lf.plateau * slopeT * strataBand * 0.35 * wild);
+    }
+    c.lerp(pal.ownedTint, ownedBlend * 0.92);
+    const basinBlend = getSeaBasinBlendAt(x, z, seaCoords) * (1 - ownedBlend);
+    if (basinBlend > 0) {
+      const sd = getSeaShoreDistAt(x, z, seaCoords);
+      if (sd < 0) {
+        const depthT = THREE.MathUtils.clamp(-sd / 1.5, 0, 1);
+        basinTint.copy(pal.wetSandTint).lerp(pal.seaBedTint, depthT);
+      } else if (sd < 4.5) {
+        const dryT = THREE.MathUtils.clamp(sd / 0.6, 0, 1);
+        basinTint.copy(pal.wetSandTint).lerp(pal.beachSandTint, dryT);
+      } else {
+        basinTint.copy(pal.shoreSandTint);
+      }
+      c.lerp(basinTint, basinBlend);
+    }
+    if (ownedBlend > 0) c.lerp(pal.wornTint, ownedBlend * pal.wornFactor);
+    const slopeShade = 0.9 + 0.16 * THREE.MathUtils.clamp(
+      nx * -0.42 + ny * 0.82 + nz * 0.34, 0, 1);
+    const wildMottle = 0.985 +
+      0.012 * Math.sin(x * 0.07 + Math.sin(z * 0.05) * 1.6) +
+      0.01 * Math.sin(z * 0.09 + Math.sin(x * 0.04) * 1.3) +
+      0.038 * fbmNoise(x * 0.16 + 19.4, z * 0.16 - 13.7);
+    const ownedMottle = 0.92 +
+      0.07 * Math.sin(x * 0.31 + Math.sin(z * 0.23) * 2.1) +
+      0.05 * Math.sin(z * 0.47 + Math.sin(x * 0.19) * 1.7);
+    const shade = (1 + (slopeShade - 1) * wild) *
+      (ownedMottle * ownedBlend + wildMottle * wild);
+    c.multiplyScalar(shade);
+    return { lf, basinBlend };
+  }
+
   private rebuildTerrainVerticesAndColors(
     seaCoords: Array<{ x: number; z: number }>,
     ownedCoords: Array<{ x: number; z: number }>
@@ -2770,27 +2873,7 @@ export class WorldEngine {
     const pos = this.terrainGeometry.attributes.position as THREE.BufferAttribute;
     const col = this.terrainGeometry.attributes.color as THREE.BufferAttribute;
     const biomeAttr = this.terrainGeometry.attributes.aBiome as THREE.BufferAttribute;
-
-    // V2.4 (owner 14:06-14:08): whole ground harmonious/natural,
-    // brick-drawn kingdom left alone. Owned tint/texture/height are
-    // unchanged; wilderness palette is one calm family, slope and
-    // plateau-strata shading are baked into vertex colours (basic
-    // material has no lighting, so flat colour read as dirt stains).
-    const pharaonic = this.groundSkinId === 'pharaonic_stone';
-    const ownedTint = new THREE.Color(pharaonic ? 0xe2c491 : 0xe2c491); // purchased: flat, normal, pale sand (unchanged)
-    const pattern = KINGDOM_TERRAIN_PATTERNS[getKingdomTerrainPatternIndex()];
-    const desertTint = new THREE.Color(pharaonic ? 0xd3ae6e : pattern.desert);
-    const plainTint = new THREE.Color(pharaonic ? 0x7aa25c : pattern.plain);
-    const plateauTint = new THREE.Color(pharaonic ? 0xa67a55 : pattern.plateau);
-    const plateauTopTint = new THREE.Color(0xc4a075); // sunlit flat top
-    const plateauStrataTint = new THREE.Color(0x9a7355); // calm rock strata
-    const outerTint = new THREE.Color(pharaonic ? 0xb08d5f : 0xb08d5f);
-    const seaBedTint = new THREE.Color(0x5f8f96); // V2.9 deeper blue-green: pale 0x7fa8a0 read as a green halo strip at the platform/sand meeting
-    const shoreSandTint = new THREE.Color(0xcbb083); // V2.6 shore close to desert (no pale halo ring)
-    const beachSandTint = new THREE.Color(0xe6cd9a); // V2.8 dry beach sand, lighter than desert so the beach reads
-    const wetSandTint = new THREE.Color(0x9a7f57);
-    const wornTint = new THREE.Color(pharaonic ? 0xa98f63 : 0xa8895c);
-    const wornFactor = pharaonic ? 0.3 : 0.15;
+    const pal = this.terrainPalette();
     const c = new THREE.Color();
     const basinTint = new THREE.Color();
 
@@ -2806,83 +2889,13 @@ export class WorldEngine {
     this.terrainGeometry.computeVertexNormals();
     const nor = this.terrainGeometry.attributes.normal as THREE.BufferAttribute;
 
-    // Pass 2: colours.
+    // Pass 2: colours (shared field, V3.11).
     for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i);
-      const z = pos.getZ(i);
-      const y = pos.getY(i);
-      const ownedBlend = ownedBlends[i];
-      const wild = 1 - ownedBlend;
-      const dist = Math.max(Math.abs(x), Math.abs(z));
-      const outerFactor = THREE.MathUtils.smoothstep(dist, 55, 130);
-
-      const lf = getLandformWeightsAt(x, z);
-      c.setRGB(
-        desertTint.r * lf.desert + plainTint.r * lf.plain + plateauTint.r * lf.plateau,
-        desertTint.g * lf.desert + plainTint.g * lf.plain + plateauTint.g * lf.plateau,
-        desertTint.b * lf.desert + plainTint.b * lf.plain + plateauTint.b * lf.plateau
-      ).lerp(outerTint, outerFactor * 0.22 * wild);
-
-      // Plateau read: sunlit flat top, calm strata bands on slopes.
-      if (lf.plateau > 0.05 && wild > 0) {
-        const ny = nor.getY(i);
-        const topT = THREE.MathUtils.smoothstep(ny, 0.9, 0.99) *
-          THREE.MathUtils.smoothstep(y, 1.2, 3.2);
-        c.lerp(plateauTopTint, lf.plateau * topT * 0.55 * wild);
-        const strataBand = 0.5 + 0.5 * Math.sin(y * 2.1 + Math.sin(x * 0.05 + z * 0.04));
-        const slopeT = 1 - THREE.MathUtils.smoothstep(ny, 0.82, 0.97);
-        c.lerp(plateauStrataTint, lf.plateau * slopeT * strataBand * 0.35 * wild);
-      }
-
-      c.lerp(ownedTint, ownedBlend * 0.92);
-
-      // V2.3: sea basin/shore colour fully replaces landform colour.
-      // V2.8: colour follows the ONE shoreline distance — seabed
-      // inside, a narrow wet-sand line at the water edge, then a
-      // dry light beach band, releasing to land only after it.
-      // V3.2 hard ownership gate before the sea mask: purchased
-      // plots never take sea/beach colour (ChatGPT direction).
-      const basinBlend = getSeaBasinBlendAt(x, z, seaCoords) * (1 - ownedBlend);
-      if (basinBlend > 0) {
-        const sd = getSeaShoreDistAt(x, z, seaCoords);
-        if (sd < 0) {
-          const depthT = THREE.MathUtils.clamp(-sd / 1.5, 0, 1);
-          basinTint.copy(wetSandTint).lerp(seaBedTint, depthT);
-        } else if (sd < 4.5) { // V2.9 wider dry beach band
-          const dryT = THREE.MathUtils.clamp(sd / 0.6, 0, 1);
-          basinTint.copy(wetSandTint).lerp(beachSandTint, dryT);
-        } else {
-          basinTint.copy(shoreSandTint);
-        }
-        c.lerp(basinTint, basinBlend);
-      }
-      if (ownedBlend > 0) {
-        c.lerp(wornTint, ownedBlend * wornFactor);
-      }
-
-      // Fake sun slope shading outside the kingdom only: slopes
-      // facing the light lift, away slopes settle — landform form
-      // reads without lighting cost. Kingdom ground unchanged.
-      const slopeShade = 0.9 + 0.16 * THREE.MathUtils.clamp(
-        nor.getX(i) * -0.42 + nor.getY(i) * 0.82 + nor.getZ(i) * 0.34, 0, 1);
-      // Gentle large-scale tonal drift in the wilderness; the old
-      // high-frequency mottling stays only on owned kingdom ground.
-      // V2.5: two-scale wilderness mottling — broad drift plus
-      // ground-scale tonal grain, so vertex colour never reads as
-      // smooth airbrushed patches (V2.4 live failure).
-      const wildMottle = 0.985 +
-        0.012 * Math.sin(x * 0.07 + Math.sin(z * 0.05) * 1.6) +
-        0.01 * Math.sin(z * 0.09 + Math.sin(x * 0.04) * 1.3) +
-        0.038 * fbmNoise(x * 0.16 + 19.4, z * 0.16 - 13.7);
-      const ownedMottle =
-        0.92 +
-        0.07 * Math.sin(x * 0.31 + Math.sin(z * 0.23) * 2.1) +
-        0.05 * Math.sin(z * 0.47 + Math.sin(x * 0.19) * 1.7);
-      const shade = (1 + (slopeShade - 1) * wild) *
-        (ownedMottle * ownedBlend + wildMottle * wild);
-      c.multiplyScalar(shade);
+      const x = pos.getX(i), z = pos.getZ(i), y = pos.getY(i);
+      const { lf, basinBlend } = this.wildernessColourAt(
+        x, z, y, nor.getX(i), nor.getY(i), nor.getZ(i),
+        seaCoords, ownedBlends[i], pal, c, basinTint);
       col.setXYZ(i, c.r, c.g, c.b);
-      // V2.6 atlas weights: shore quadrant takes over in the basin.
       const landW = 1 - basinBlend;
       biomeAttr.setXYZW(i,
         lf.desert * landW, lf.plain * landW, lf.plateau * landW, basinBlend);
@@ -2919,25 +2932,23 @@ export class WorldEngine {
     const pos = this.horizonTerrainGeometry.attributes.position as THREE.BufferAttribute;
     const col = this.horizonTerrainGeometry.attributes.color as THREE.BufferAttribute;
     const biome = this.horizonTerrainGeometry.attributes.aBiome as THREE.BufferAttribute;
-    const pattern = KINGDOM_TERRAIN_PATTERNS[getKingdomTerrainPatternIndex()];
-    const desert = new THREE.Color(pattern.desert), plain = new THREE.Color(pattern.plain);
-    const plateau = new THREE.Color(pattern.plateau), seaBed = new THREE.Color(0x5f8f96);
-    const beach = new THREE.Color(0xe6cd9a), c = new THREE.Color();
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i), z = pos.getZ(i);
-      pos.setY(i, getTerrainHeightAt(x, z, seaCoords));
-      const lf = getLandformWeightsAt(x, z);
-      c.setRGB(desert.r*lf.desert+plain.r*lf.plain+plateau.r*lf.plateau,
-        desert.g*lf.desert+plain.g*lf.plain+plateau.g*lf.plateau,
-        desert.b*lf.desert+plain.b*lf.plain+plateau.b*lf.plateau);
-      const basin = getSeaBasinBlendAt(x, z, seaCoords);
-      if (basin > 0) c.lerp(getSeaShoreDistAt(x,z,seaCoords) < 0 ? seaBed : beach, basin);
-      col.setXYZ(i, c.r, c.g, c.b);
-      const landW = 1 - basin;
-      biome.setXYZW(i, lf.desert*landW, lf.plain*landW, lf.plateau*landW, basin);
-    }
-    pos.needsUpdate = true; col.needsUpdate = true; biome.needsUpdate = true;
+    const pal = this.terrainPalette();
+    const c = new THREE.Color(), basinTint = new THREE.Color();
+    for (let i = 0; i < pos.count; i++)
+      pos.setY(i, getTerrainHeightAt(pos.getX(i), pos.getZ(i), seaCoords));
+    pos.needsUpdate = true;
     this.horizonTerrainGeometry.computeVertexNormals();
+    const nor = this.horizonTerrainGeometry.attributes.normal as THREE.BufferAttribute;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), z = pos.getZ(i), y = pos.getY(i);
+      const { lf, basinBlend } = this.wildernessColourAt(
+        x, z, y, nor.getX(i), nor.getY(i), nor.getZ(i),
+        seaCoords, 0, pal, c, basinTint);
+      col.setXYZ(i, c.r, c.g, c.b);
+      const landW = 1 - basinBlend;
+      biome.setXYZW(i, lf.desert*landW, lf.plain*landW, lf.plateau*landW, basinBlend);
+    }
+    col.needsUpdate = true; biome.needsUpdate = true;
   }
 
   private rebuildOwnedBoundaryRibbon(ownedSet: Set<string>): void {

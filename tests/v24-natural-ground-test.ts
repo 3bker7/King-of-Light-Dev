@@ -19,7 +19,7 @@ import {
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
 
-ok(GAME_VERSION === 'V3.10', `plain version is V3.10 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.11', `plain version is V3.11 (got ${GAME_VERSION})`);
 ok(TERRAIN_SEGMENTS <= 144, 'terrain mesh not heavier');
 
 // Smooth harmonious transitions: no hard dirt-patch borders and no
@@ -122,7 +122,7 @@ ok(/grain/.test(natFn), 'ground grain detail present (V2.5)');
 // Calm harmonious palette, biomes still distinct day and night.
 const hex = (v: string) => [0, 2, 4].map((i) => parseInt(v.slice(i, i + 2), 16));
 const tint = (name: string) => {
-  const m = engine.match(new RegExp(`${name} = new THREE\\.Color\\((?:pharaonic \\? )?0x([0-9a-fA-F]{6})`));
+  const m = engine.match(new RegExp(`${name}[:=] new THREE\\.Color\\((?:pharaonic \\? )?0x([0-9a-fA-F]{6})`));
   assert.ok(m, `${name} found`);
   return hex(m[1]);
 };

@@ -54,7 +54,7 @@ setOwnedCoordsForTerrain([]);
 // require pairwise colour distance and a green-dominant plain.
 const engine = readFileSync('src/world3d/WorldEngine.ts', 'utf8');
 const tint = (name: string) => {
-  const m = engine.match(new RegExp(`${name} = new THREE.Color\\((?:pharaonic \\? )?0x([0-9a-fA-F]{6})`));
+  const m = engine.match(new RegExp(`${name}[:=] new THREE.Color\\((?:pharaonic \\? )?0x([0-9a-fA-F]{6})`));
   assert.ok(m, `${name} found`);
   const n = parseInt(m[1], 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];

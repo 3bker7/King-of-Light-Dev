@@ -20,7 +20,7 @@ const engine = readFileSync('src/world3d/WorldEngine.ts', 'utf8');
 const textures = readFileSync('src/world3d/textures.ts', 'utf8');
 const hex = (s: string) => [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16));
 const tint = (name: string) => {
-  const m = engine.match(new RegExp(`${name} = new THREE.Color\\((?:pharaonic \\? )?0x([0-9a-fA-F]{6})`));
+  const m = engine.match(new RegExp(`${name}[:=] new THREE.Color\\((?:pharaonic \\? )?0x([0-9a-fA-F]{6})`));
   assert.ok(m, `${name} found`); return hex(m[1]);
 };
 // Sand map base colour (multiplies every vertex colour in the shader).

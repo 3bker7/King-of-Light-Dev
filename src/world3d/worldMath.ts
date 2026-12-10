@@ -10,6 +10,40 @@ export const TERRAIN_SEGMENTS = 144;
 // horizon chunk sampled from the SAME shore/height/colour field.
 // No fixed sandbox patch edge can enter the camera frustum.
 export const WORLD_HORIZON = 1600;
+// V3.11 (V3.10 simulation seam far from kingdom): detailed and
+// horizon chunks must share ONE world-space UV scale/phase. The
+// old detailed UV spanned 340u while horizon UV was multiplied
+// by 48 across 3200u, so texture/pattern scale jumped at the
+// square detailed edge and drew the sandbox border.
+export function terrainWorldUv(x: number, z: number): { u: number; v: number } {
+  return { u: x / TERRAIN_SIZE + 0.5, v: 0.5 - z / TERRAIN_SIZE };
+}
+// Concentrate horizon vertices near the detailed chunk seam
+// (piecewise Hermite warp): ~5u spacing at |x|=170 instead of
+// uniform 25u facets, relaxing only into fog. 45% of indices
+// live inside the detailed square; the rest dissolve outward.
+export function horizonWarpCoordinate(t: number): number {
+  const u = Math.min(1, Math.abs(t));
+  const seamU = 0.5, seamF = (TERRAIN_SIZE / 2) / WORLD_HORIZON;
+  const hermite = (s: number, f0: number, f1: number, m0: number, m1: number) => {
+    const s2 = s * s, s3 = s2 * s;
+    return (2 * s3 - 3 * s2 + 1) * f0 + (s3 - 2 * s2 + s) * m0 +
+      (-2 * s3 + 3 * s2) * f1 + (s3 - s2) * m1;
+  };
+  let f: number;
+  if (u <= seamU) {
+    f = hermite(u / seamU, 0, seamF, 0.16 * seamU, 0.22 * seamU);
+  } else if (u <= 0.78) {
+    const w = 0.78 - seamU;
+    f = hermite((u - seamU) / w, seamF, TERRAIN_SIZE / WORLD_HORIZON,
+      0.22 * w, 0.5 * w);
+  } else {
+    const w = 1 - 0.78;
+    f = hermite((u - 0.78) / w, TERRAIN_SIZE / WORLD_HORIZON, 1,
+      0.5 * w, 5 * w);
+  }
+  return Math.sign(t) * WORLD_HORIZON * f;
+}
 export const WATER_SURFACE_Y = -0.32;
 export const SEA_DEPTH = -2.25;
 
