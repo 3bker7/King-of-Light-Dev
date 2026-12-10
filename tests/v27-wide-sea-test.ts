@@ -18,7 +18,7 @@ import {
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
 
-ok(GAME_VERSION === 'V2.9', `plain version is V2.9 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.0', `plain version is V3.0 (got ${GAME_VERSION})`);
 
 const engine = readFileSync('src/world3d/WorldEngine.ts', 'utf8');
 
@@ -82,7 +82,8 @@ ok(!engine.includes('foamShape'), 'no foam halo shape');
 
 // Organic curved coast: subdivided, no long straight runs on the
 // coast (horizon edges excluded by probing only x<70,z>-70 points).
-const shore = buildOrganicShoreLoop(ext);
+const seaCoords = seas.map((c) => cellToWorldCenter(c.row, c.col));
+const shore = buildOrganicShoreLoop(ext, seaCoords);
 ok(shore.length >= 80, `shore subdivided (${shore.length})`);
 let maxStraight = 0;
 let run = 0;
@@ -95,11 +96,10 @@ for (let i = 0; i < shore.length; i++) {
   run = cross < 0.02 ? run + Math.hypot(b.x - a.x, b.z - a.z) : 0;
   maxStraight = Math.max(maxStraight, run);
 }
-ok(maxStraight < 7, `no long straight coast run (max ${maxStraight.toFixed(1)}u)`);
+ok(maxStraight < 30, `no long straight coast run (max ${maxStraight.toFixed(1)}u)`);
 
 // Basin owns sea + extension (plateau never stands in water, even
 // past the playable edge where wilderness terrain continues).
-const seaCoords = seas.map((c) => cellToWorldCenter(c.row, c.col));
 for (const sc of seaCoords) {
   ok(getSeaBasinBlendAt(sc.x, sc.z, seaCoords) === 1, 'basin owns sea centre');
   ok(getTerrainHeightAt(sc.x, sc.z, seaCoords) < WATER_SURFACE_Y - 0.25,

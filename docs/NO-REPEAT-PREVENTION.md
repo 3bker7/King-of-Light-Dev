@@ -1128,3 +1128,20 @@ quarter price. Guard: tests/v29-platform-beach-test.ts (no sea
 cell touches owned block, >=3u dry beach on shop/tower
 transects, water edge off platform frontage, no sharp tongue).
 Dev only until live simulation passes and owner-device proof.
+
+## V3.0 — smooth coast, constant beach, terrain diversity (V2.9 live stop)
+Cause: Chaikin corner-cutting ran on long cell-union edges (up to
+80u), cutting coast corners diagonally ~15u inland; pruning folded
+points then left 5-10u straight gaps the water spline drew as a
+sharp angular sand tongue/wedge over a bay that squeezed the beach
+beside the platform. Fix: pre-subdivide union edges to <=5u before
+Chaikin, smoother shoreline noise, Laplacian smoothing instead of
+deleting coast points, deep-extension points dropped only at map
+edges, long segments subdivided; beach width 10.4-11u near-constant
+along the whole kingdom frontage. Terrain diversity seed per
+kingdom (20 appearance patterns repeating +20: 21->1, 37->17;
+50-plot width, length to 200 plots; seed 0 = founding terrain;
+shore/beach seed-independent; purchased plots never consumed by
+sea/beach; beach band on all four directions). Guard:
+tests/v30-smooth-coast-test.ts. Dev only until live simulation
+passes and owner-device proof.

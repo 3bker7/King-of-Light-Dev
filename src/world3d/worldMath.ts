@@ -121,6 +121,69 @@ export function worldToCell(
 // cubes ever, same terrain mesh, rebuild-time colour (speed kept).
 export interface LandformWeights { desert: number; plain: number; plateau: number }
 
+// V3.0 (owner: diversify the rest of the map randomly for all
+// players; every new player appears on land, the map expands
+// dynamically, each kingdom's terrain differs — ~20% similarity
+// only): one deterministic terrain seed per kingdom. The seed
+// only offsets/rotates the landform noise fields; terrain stays
+// a continuous function of world coordinates, so expanding the
+// map generates new terrain seamlessly with no extra cost.
+// Default seed 0 = the founding kingdom's current terrain,
+// byte-identical; shore/beach, purchased-flat and basin rules
+// are seed-independent so the beach can never break.
+let terrainSeedOffsets = { ox: 0, oz: 0, rot: 0, perm: [0, 1, 2], scale: 1, bias: 0, amp: 1 };
+export function deriveKingdomTerrainSeed(identity: string): number {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < identity.length; i++) {
+    h ^= identity.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h;
+}
+// Owner: map grows to hold 20 distinct neighbouring kingdoms,
+// then appearance patterns repeat for the next 20 (21-40, ...).
+export const KINGDOM_TERRAIN_PATTERN_COUNT = 20;
+// Owner: each player owns at most 50 plots of width, infinite length.
+export const KINGDOM_MAX_WIDTH_PLOTS = 50;
+// Owner: length expands dynamically up to 200 plots, with terrain
+// diversity in the middle too (seeded fields are continuous along
+// the strip, so the middle is never a copy of the ends).
+export const KINGDOM_MAX_LENGTH_PLOTS = 200;
+export function isWithinKingdomStrip(
+  widthOffsetFromCentre: number,
+  lengthOffsetFromStart = 0
+): boolean {
+  return Math.abs(widthOffsetFromCentre) < KINGDOM_MAX_WIDTH_PLOTS / 2 &&
+    lengthOffsetFromStart >= 0 &&
+    lengthOffsetFromStart < KINGDOM_MAX_LENGTH_PLOTS;
+}
+export function kingdomTerrainPatternIndex(seed: number): number {
+  return ((seed % KINGDOM_TERRAIN_PATTERN_COUNT) + KINGDOM_TERRAIN_PATTERN_COUNT) % KINGDOM_TERRAIN_PATTERN_COUNT;
+}
+export function setKingdomTerrainSeed(seed: number): void {
+  if (!seed) { terrainSeedOffsets = { ox: 0, oz: 0, rot: 0, perm: [0, 1, 2], scale: 1, bias: 0, amp: 1 }; return; }
+  const pat = kingdomTerrainPatternIndex(seed) + 1;
+  const a = hash2D(pat * 131.7, 17.31), b = hash2D(43.77, pat * 197.3);
+  terrainSeedOffsets = {
+    ox: (a - 0.5) * 4000,
+    oz: (b - 0.5) * 4000,
+    rot: hash2D(pat * 269.1, 91.13) * Math.PI * 2,
+    // Biome permutation per kingdom: which landform dominates
+    // where differs, not just where the noise falls.
+    perm: [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]][pat % 6],
+    scale: 0.75 + hash2D(pat * 337.9, 53.71) * 0.6,
+    bias: (hash2D(pat * 421.3, 67.19) - 0.5) * 0.5,
+    amp: 0.55 + hash2D(pat * 509.7, 79.23) * 0.95,
+  };
+}
+function seededPoint(x: number, z: number): { x: number; z: number } {
+  const { ox, oz, rot, scale } = terrainSeedOffsets;
+  if (rot === 0 && ox === 0 && oz === 0) return { x, z };
+  const dx = (x - 45) * scale, dz = (z - 45) * scale;
+  const c = Math.cos(rot), sn = Math.sin(rot);
+  return { x: 45 + dx * c - dz * sn + ox, z: 45 + dx * sn + dz * c + oz };
+}
+
 export function getLandformWeightsAt(x: number, z: number): LandformWeights {
   // V2.0: V1.8/V1.9 guards sampled the ring around (0,0), but the
   // founding kingdom sits at world (45,45) (rows/cols 9..11), where
@@ -139,18 +202,21 @@ export function getLandformWeightsAt(x: number, z: number): LandformWeights {
   // boundaries wander organically instead of forming smooth
   // airbrush blobs, and sharpen gently so ecotones mix like real
   // ground instead of patch cores with dissolving edges.
-  const warpX = fbmNoise(x * 0.016 + 11.3, z * 0.016 - 7.1) * 13;
-  const warpZ = fbmNoise(x * 0.016 - 4.6, z * 0.016 + 9.8) * 13;
-  const wx = x + warpX;
-  const wz = z + warpZ;
+  const sp = seededPoint(x, z);
+  const warpX = fbmNoise(sp.x * 0.016 + 11.3, sp.z * 0.016 - 7.1) * 13;
+  const warpZ = fbmNoise(sp.x * 0.016 - 4.6, sp.z * 0.016 + 9.8) * 13;
+  const wx = sp.x + warpX;
+  const wz = sp.z + warpZ;
   const plateauNoise = fbmNoise((wx - 45) * 0.019 + (45 * 0.03 - 16), (wz - 45) * 0.019 + (45 * 0.03 + 20));
   const plainNoise = fbmNoise((wx - 45) * 0.021 + (45 * 0.034 - 4.8), (wz - 45) * 0.021 + (45 * 0.034 + 9.1));
-  const plateau = THREE.MathUtils.smoothstep(plateauNoise, -0.18, 0.34);
-  const plain = THREE.MathUtils.smoothstep(plainNoise, -0.18, 0.34) * (1 - plateau);
+  const plateau = THREE.MathUtils.smoothstep(plateauNoise + terrainSeedOffsets.bias, -0.18, 0.34);
+  const plain = THREE.MathUtils.smoothstep(plainNoise - terrainSeedOffsets.bias, -0.18, 0.34) * (1 - plateau);
   const desert = Math.max(0.08, 1 - plateau - plain);
   const d2 = desert ** 1.25, p2 = plain ** 1.25, t2 = plateau ** 1.25;
   const sum = d2 + p2 + t2;
-  return { desert: d2 / sum, plain: p2 / sum, plateau: t2 / sum };
+  const w = [d2 / sum, p2 / sum, t2 / sum];
+  const perm = terrainSeedOffsets.perm;
+  return { desert: w[perm[0]], plain: w[perm[1]], plateau: w[perm[2]] };
 }
 
 // Purchased-land registry: one scene, set on every state sync, so
@@ -187,17 +253,18 @@ export function getBaseDesertHeight(x: number, z: number): number {
   // centre (45,45), not from world origin — the old origin-based
   // relief put full outer dunes on one side of the kingdom only.
   const distKingdom = Math.hypot(x - 45, z - 45);
+  const sp = seededPoint(x, z);
   const edgeFactor = THREE.MathUtils.smoothstep(distKingdom, 46, 125);
   const relief = 0.35 + 0.65 * THREE.MathUtils.smoothstep(distKingdom, 24, 75);
   const w = getLandformWeightsAt(x, z);
-  const gentleCenter = fbmNoise(x * 0.025, z * 0.025) * 0.22;
+  const gentleCenter = fbmNoise(sp.x * 0.025, sp.z * 0.025) * 0.22;
   const outerDunes =
     edgeFactor === 0
       ? 0
-      : (fbmNoise(x * 0.01 + 7.3, z * 0.01 - 4.1) * 0.5 + 0.5) * 5.2 * edgeFactor +
+      : (fbmNoise(sp.x * 0.01 + 7.3, sp.z * 0.01 - 4.1) * 0.5 + 0.5) * 5.2 * edgeFactor +
         Math.sin(x * 0.032 + z * 0.021) * 0.9 * edgeFactor;
   const desertH = gentleCenter + outerDunes;
-  const plainH = 0.25 + fbmNoise(x * 0.016 + 3.1, z * 0.016 - 8.6) * 0.28;
+  const plainH = 0.25 + fbmNoise(sp.x * 0.016 + 3.1, sp.z * 0.016 - 8.6) * 0.28;
   // V2.4 plateau form: broad flat top with readable slopes — height
   // saturates across the plateau core (smoothstep of the same
   // weight that paints it) with a whisper of terracing, instead of
@@ -207,9 +274,9 @@ export function getBaseDesertHeight(x: number, z: number): number {
   // unevenly, instead of a sharp-edged geometric slab.
   const slopeBand = plateauCore * (1 - plateauCore) * 4;
   const plateauRaw = (0.7 + 5.9 * plateauCore) * relief +
-    fbmNoise(x * 0.03, z * 0.03) * 0.08 +
-    fbmNoise(x * 0.022 + 5.2, z * 0.022 - 3.4) * 0.38 * plateauCore +
-    fbmNoise(x * 0.055 - 8.1, z * 0.055 + 6.3) * 0.22 * slopeBand;
+    fbmNoise(sp.x * 0.03, sp.z * 0.03) * 0.08 +
+    fbmNoise(sp.x * 0.022 + 5.2, sp.z * 0.022 - 3.4) * 0.38 * plateauCore +
+    fbmNoise(sp.x * 0.055 - 8.1, sp.z * 0.055 + 6.3) * 0.22 * slopeBand;
   // Gentle terracing via smooth sine, never round(): rounding
   // stepped the height and re-created cliff edges on the slopes.
   const plateauH = plateauRaw +
@@ -220,14 +287,14 @@ export function getBaseDesertHeight(x: number, z: number): number {
     ridgeFactor === 0
       ? 0
       : ridgeFactor *
-        ((fbmNoise(x * 0.006 - 3.7, z * 0.006 + 9.2) * 0.5 + 0.5) * 6.5 +
+        ((fbmNoise(sp.x * 0.006 - 3.7, sp.z * 0.006 + 9.2) * 0.5 + 0.5) * 6.5 +
           Math.max(0, Math.sin(x * 0.016 + z * 0.01 + 1.7)) * 2.6);
   // Plains stay low, but V2.4 blends linearly with a soft height
   // cap: the old squared suppression multiplied tall far relief
   // into 2.7/unit cliffs where a plain met a dune ridge.
   const landH = w.desert * desertH + w.plateau * plateauH + duneRidge * w.desert;
   const cappedLandH = 5.8 * Math.tanh(landH / 5.8);
-  return w.plain * plainH + (1 - w.plain) * cappedLandH;
+  return (w.plain * plainH + (1 - w.plain) * cappedLandH) * terrainSeedOffsets.amp;
 }
 
 // Signed distance to the sea-cell UNION (negative inside).
@@ -327,11 +394,11 @@ export function getSeaShoreDistAt(
     // that edge it is deep water, never a beach sliver inside the
     // extension (V2.8 preview caught sand lines at x≈59).
     if (eastMaxZ !== null && x >= PLAYABLE_HALF - 7 &&
-        z <= eastMaxZ + CELL_SIZE / 2 &&
+        z <= eastMaxZ + 2 &&
         (z >= -PLAYABLE_HALF || x >= PLAYABLE_HALF))
       return -10;
     if (northMinX !== null && z <= -PLAYABLE_HALF + 7 &&
-        x >= northMinX - CELL_SIZE / 2 &&
+        x >= northMinX - 2 &&
         (x <= PLAYABLE_HALF || z <= -PLAYABLE_HALF))
       return -10;
   }
@@ -340,7 +407,9 @@ export function getSeaShoreDistAt(
   // inside), otherwise the dist=0 contour is not where the water
   // polygon — offset by the same noise — actually sits.
   const w = THREE.MathUtils.clamp((d + 6) / 3, 0, 1);
-  return d + fbmNoise(x * 0.07 + 31.7, z * 0.07 - 17.3) * 2.6 * w;
+  // V3.0: lower frequency/amplitude — 0.07/2.6 bent the coast
+  // into a sharp tongue + bay that squeezed the beach (V2.9 live).
+  return d + fbmNoise(x * 0.055 + 31.7, z * 0.055 - 17.3) * 2.2 * w;
 }
 
 export function getSeaBasinBlendAt(
@@ -401,7 +470,10 @@ export function getTerrainHeightAt(
   if (seaCoords.length === 0) return base;
   // V2.3: basin replaces (never merely dents) landform height, so
   // no plateau can stand in the water or on the shore.
-  const basin = getSeaBasinBlendAt(x, z, seaCoords);
+  // Owner: the ready sea must not consume purchased empty plots
+  // or turn them into sea/beach — owned land stays flat/normal
+  // even directly beside the water.
+  const basin = getSeaBasinBlendAt(x, z, seaCoords) * (1 - ownedBlend);
   if (basin === 0) return base;
   const basinH = getSeaBasinHeightAt(getSeaShoreDistAt(x, z, seaCoords));
   return base * (1 - basin) + basinH * basin;
@@ -607,7 +679,17 @@ export function buildOrganicShoreLoop(
   // V2.7: Chaikin corner-cutting on the cell-union vertices first,
   // so staircase coast corners become a curve instead of straight
   // angular edges (the V2.6 live wedge).
-  let smooth = loop;
+  // V3.0: pre-subdivide long cell-union edges first — Chaikin on
+  // an 80u edge cut the coast corner diagonally 15u inland,
+  // folding the shore into the angular tongue/bay of V2.9 live.
+  let smooth: Array<{ x: number; z: number }> = [];
+  for (let i = 0; i < loop.length; i++) {
+    const a = loop[i];
+    const b = loop[(i + 1) % loop.length];
+    const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 5));
+    for (let k = 0; k < steps; k++)
+      smooth.push({ x: a.x + (b.x - a.x) * (k / steps), z: a.z + (b.z - a.z) * (k / steps) });
+  }
   for (let iter = 0; iter < 2 && smooth.length >= 4; iter++) {
     const cut: Array<{ x: number; z: number }> = [];
     for (let i = 0; i < smooth.length; i++) {
@@ -624,7 +706,7 @@ export function buildOrganicShoreLoop(
     const a = smooth[i];
     const b = smooth[(i + 1) % n];
     const len = Math.hypot(b.x - a.x, b.z - a.z) || 1;
-    const steps = Math.max(2, Math.round(len / 1.6));
+    const steps = Math.max(2, Math.round(len / 2));
     // Outward normal for clockwise XZ loop: (dz, -dx).
     const nx = (b.z - a.z) / len;
     const nz = -(b.x - a.x) / len;
@@ -636,7 +718,7 @@ export function buildOrganicShoreLoop(
       // the water edge sits on the dist=0 shoreline contour where
       // terrain crosses the water level and the beach begins —
       // one decisive coast line, no water over land/beach.
-      const off = -fbmNoise(px * 0.07 + 31.7, pz * 0.07 - 17.3) * 2.6;
+      const off = -fbmNoise(px * 0.055 + 31.7, pz * 0.055 - 17.3) * 2.2;
       let qx = px + nx * off;
       let qz = pz + nz * off;
       // Chaikin cuts convex corners inward; project coast points
@@ -658,27 +740,68 @@ export function buildOrganicShoreLoop(
       pts.push({ x: qx, z: qz });
     }
   }
-  // V2.9: contour projection can fold a point back on itself at
-  // coast corners, drawing a sharp angular sand tongue cut by
-  // water (V2.8 live check, north of the signal tower). Prune
-  // backtracking coast points (horizon run untouched) instead of
-  // moving them, so surviving points stay on the dist=0 contour.
-  for (let iter = 0; iter < 24; iter++) {
-    let folded = -1;
-    for (let i = 0; i < pts.length; i++) {
+  // V3.0: V2.9 pruned folded points, leaving 5-10u straight gaps
+  // the water spline drew as an angular tongue/wedge over a bay
+  // (live stop NE of the tower). Never delete coast points:
+  // Laplacian-smooth them (horizon run untouched), reproject to
+  // the dist=0 contour, and subdivide any long segment so the
+  // rendered coast is one dense gentle curve.
+  const isHorizon = (p: { x: number; z: number }) =>
+    p.x >= PLAYABLE_HALF || p.z <= -PLAYABLE_HALF;
+  // Smoothing must not drag the coast toward horizon vertices.
+  const nearHorizon = (p: { x: number; z: number }) =>
+    p.x > PLAYABLE_HALF - 7 || p.z < -PLAYABLE_HALF + 7;
+  if (seaCoords) {
+    // East/north edge points offset into the deep-water extension
+    // (dist=-10, zero gradient) can never project to the contour
+    // and dent the polygon into a bay; the horizon run replaces
+    // them. Coast points (dist~0) are never dropped.
+    for (let i = pts.length - 1; i >= 0; i--) {
       const p = pts[i];
-      if (p.x >= PLAYABLE_HALF || p.z <= -PLAYABLE_HALF) continue;
-      const a = pts[(i - 1 + pts.length) % pts.length];
-      const b = pts[(i + 1) % pts.length];
-      const v1x = p.x - a.x, v1z = p.z - a.z;
-      const v2x = b.x - p.x, v2z = b.z - p.z;
-      const l1 = Math.hypot(v1x, v1z), l2 = Math.hypot(v2x, v2z);
-      if (l1 < 0.2 || l2 < 0.2) continue;
-      if ((v1x * v2x + v1z * v2z) / (l1 * l2) <= -0.1) { folded = i; break; }
+      if (!isHorizon(p) && getSeaShoreDistAt(p.x, p.z, seaCoords) < -3)
+        pts.splice(i, 1);
     }
-    if (folded < 0) break;
-    pts.splice(folded, 1);
+    for (const p of pts) {
+      if (isHorizon(p)) continue;
+      for (let iter = 0; iter < 3; iter++) {
+        const d = getSeaShoreDistAt(p.x, p.z, seaCoords);
+        if (Math.abs(d) < 0.05) break;
+        const e = 0.6;
+        const gx = getSeaShoreDistAt(p.x + e, p.z, seaCoords) -
+          getSeaShoreDistAt(p.x - e, p.z, seaCoords);
+        const gz = getSeaShoreDistAt(p.x, p.z + e, seaCoords) -
+          getSeaShoreDistAt(p.x, p.z - e, seaCoords);
+        const gl = Math.hypot(gx, gz) || 1;
+        p.x -= (gx / gl) * d * 0.7;
+        p.z -= (gz / gl) * d * 0.7;
+      }
+    }
   }
+  for (let pass = 0; pass < 2; pass++) {
+    const prev = pts.map((p) => ({ ...p }));
+    for (let i = 0; i < pts.length; i++) {
+      if (nearHorizon(pts[i])) continue;
+      const a = prev[(i - 1 + pts.length) % pts.length];
+      const b = prev[(i + 1) % pts.length];
+      if (nearHorizon(a) || nearHorizon(b)) continue;
+      pts[i].x += ((a.x + b.x) / 2 - pts[i].x) * 0.3;
+      pts[i].z += ((a.z + b.z) / 2 - pts[i].z) * 0.3;
+    }
+  }
+  const dense: Array<{ x: number; z: number }> = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i];
+    const b = pts[(i + 1) % pts.length];
+    dense.push(a);
+    const len = Math.hypot(b.x - a.x, b.z - a.z);
+    if (!isHorizon(a) && !isHorizon(b) && len > 2.0) {
+      const steps = Math.ceil(len / 1.4);
+      for (let k = 1; k < steps; k++)
+        dense.push({ x: a.x + (b.x - a.x) * (k / steps), z: a.z + (b.z - a.z) * (k / steps) });
+    }
+  }
+  pts.length = 0;
+  pts.push(...dense);
   return pts;
 }
 

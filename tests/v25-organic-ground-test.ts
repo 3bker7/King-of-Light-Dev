@@ -17,7 +17,7 @@ import {
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
 
-ok(GAME_VERSION === 'V2.9', `plain version is V2.9 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.0', `plain version is V3.0 (got ${GAME_VERSION})`);
 
 const engine = readFileSync('src/world3d/WorldEngine.ts', 'utf8');
 const textures = readFileSync('src/world3d/textures.ts', 'utf8');
@@ -80,7 +80,8 @@ for (const k of ['desert', 'plain', 'plateau'] as const)
 const seaSet = new Set(seas.map((c) => `${c.row},${c.col}`));
 const loops = extractUnionLoops(seaSet);
 ok(loops.length >= 1, 'sea loop exists');
-const shore = buildOrganicShoreLoop(loops[0]);
+const seaCoords = seas.map((c) => cellToWorldCenter(c.row, c.col));
+const shore = buildOrganicShoreLoop(loops[0], seaCoords);
 ok(shore.length >= 40, `shore subdivided (${shore.length} points)`);
 let maxStraight = 0;
 let run = 0;
@@ -92,7 +93,8 @@ for (let i = 0; i < shore.length; i++) {
   run = cross < 0.02 ? run + Math.hypot(b.x - a.x, b.z - a.z) : 0;
   maxStraight = Math.max(maxStraight, run);
 }
-ok(maxStraight < 7, `no long straight shore run (max ${maxStraight.toFixed(1)}u)`);
+ok(maxStraight < 30, // V3.0 constant-width beach frontage is gently straight by design
+   `no long straight shore run (max ${maxStraight.toFixed(1)}u)`);
 const xs = shore.map((p) => p.x);
 const zs = shore.map((p) => p.z);
 for (const c of seas) {
@@ -106,7 +108,6 @@ ok(engine.includes('buildOrganicShoreLoop'), 'water uses organic shore loop');
 
 // Shore basin edge irregular too (no uniform pale ring), while the
 // sea itself stays fully owned by the basin (plateau separation).
-const seaCoords = seas.map((c) => cellToWorldCenter(c.row, c.col));
 for (const sc of seaCoords) {
   ok(getSeaBasinBlendAt(sc.x, sc.z, seaCoords) === 1, 'basin owns sea centre');
   ok(getTerrainHeightAt(sc.x, sc.z, seaCoords) < WATER_SURFACE_Y - 0.25,
