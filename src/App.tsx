@@ -231,7 +231,7 @@ import {
   requestDissolveEmbassy,
   settleEmbassyPricesDue,
 } from './net/worldEmbassies';
-import { fetchKingdomShape, fetchWorldKingdomsNearest, mergeWorldKingdoms, upsertWorldKingdomShape } from './net/worldMap';
+import { applyVisitedKingdomUpdate, fetchKingdomShape, fetchWorldKingdomsNearest, mergeWorldKingdoms, subscribeVisitedKingdom, upsertWorldKingdomShape } from './net/worldMap';
 import {
   buyListing,
   cancelListing,
@@ -768,6 +768,23 @@ export default function App() {
         worldKingdoms.find((k) => k.uid === visitingKingdom.uid)?.shape)
       || visitingKingdom.buildingsAr
     : '';
+  // V3.44 (owner): the visit is live/dynamic — everything the
+  // owner does (build/demolish/skin/people/terrain) is heard in
+  // its moment. One bounded listener pair on his docs, only
+  // while visiting; leaving unsubscribes (Firestore quota).
+  const visitingUid = visitingKingdom?.uid ?? null;
+  useEffect(() => {
+    if (!visitingUid) return;
+    let unsub: (() => void) | null = null;
+    let cancelled = false;
+    void subscribeVisitedKingdom(visitingUid, (kingdom) => {
+      setWorldKingdoms((prev) => applyVisitedKingdomUpdate(prev, kingdom));
+    }).then((fn) => {
+      if (cancelled) fn();
+      else unsub = fn;
+    }).catch(() => { /* minute refresh remains the fallback */ });
+    return () => { cancelled = true; unsub?.(); };
+  }, [visitingUid]);
   // Focus once his placement actually reaches the engine (the click
   // fires before React re-renders placements for a far kingdom).
   useEffect(() => {

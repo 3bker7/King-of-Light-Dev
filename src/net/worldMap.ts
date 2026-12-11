@@ -267,3 +267,78 @@ export function upsertWorldKingdomShape(
   }
   return prev.map((k) => (k.uid === kingdom.uid ? { ...k, shape: mergedShape } : k));
 }
+
+/**
+ * V3.44 (owner: «زيارة حقيقية وديناميكية وكل حاجه تحصل بتسمع
+ * ف ساعتها»): apply one live snapshot of the visited kingdom.
+ * Build/demolish/skin/people/position/name replace the visitor's
+ * copy instantly; a stale snapshot never rewinds the visit, and
+ * a genesis fallback never hides his real published buildings.
+ */
+export function applyVisitedKingdomUpdate(
+  prev: readonly WorldKingdom[],
+  kingdom: WorldKingdom
+): WorldKingdom[] {
+  const idx = prev.findIndex((k) => k.uid === kingdom.uid);
+  if (idx < 0) return [...prev, kingdom];
+  const old = prev[idx];
+  if (kingdom.updatedAt < old.updatedAt) return [...prev];
+  const next = [...prev];
+  next[idx] = {
+    ...kingdom,
+    shape: pickNewerKingdomShape(old.shape, kingdom.shape),
+  };
+  return next;
+}
+
+/**
+ * V3.44: live visit listener — bounded to the visited kingdom's
+ * two docs (registry with embedded shape + kingdomShapes) and
+ * only while the visit is open. Every owner publish (build,
+ * demolish, skin, population) fires here in its moment; no
+ * polling, no manual refresh. Quota: one read per changed doc
+ * per visitor, listeners die on leaving the visit.
+ */
+export async function subscribeVisitedKingdom(
+  uid: string,
+  onKingdom: (kingdom: WorldKingdom) => void
+): Promise<() => void> {
+  if (!isOnlineWorldEnabled() || !uid) return () => {};
+  const services = await getFirebaseServices();
+  if (!services) return () => {};
+  const { doc, onSnapshot } = await import('firebase/firestore');
+  let cancelled = false;
+  let lastKingdom: WorldKingdom | null = null;
+  let lastShape: WorldKingdom['shape'] = null;
+  const emit = () => {
+    if (cancelled || !lastKingdom) return;
+    onKingdom({
+      ...lastKingdom,
+      shape: pickNewerKingdomShape(lastKingdom.shape, lastShape),
+    });
+  };
+  const unsubRegistry = onSnapshot(
+    doc(services.db, 'worldKingdoms', uid),
+    (snap) => {
+      if (!snap.exists()) return;
+      const parsed = parseWorldKingdomSummary(
+        snap.id, snap.data() as Record<string, unknown>);
+      if (parsed) { lastKingdom = parsed; emit(); }
+    },
+    () => { /* visit keeps last known; minute refresh is fallback */ }
+  );
+  const unsubShape = onSnapshot(
+    doc(services.db, 'kingdomShapes', uid),
+    (snap) => {
+      if (!snap.exists()) return;
+      lastShape = sanitizeKingdomShape(snap.data());
+      emit();
+    },
+    () => { /* embedded registry shape still streams */ }
+  );
+  return () => {
+    cancelled = true;
+    unsubRegistry();
+    unsubShape();
+  };
+}
