@@ -289,7 +289,7 @@ const CAM_FORWARD = new THREE.Vector3(-1, 0, -1).normalize();
 
 const MIN_FRUSTUM_HEIGHT = 40; // ~5 cells across (Round-1 graphics: closer default) — the TALL-viewport zoom floor; the wide-viewport floor (26) and both framing rules live in framingCamera.ts (FRAMING_MIN_TALL mirrors this value).
 const MAX_FRUSTUM_HEIGHT = 136; // full island view
-const PAN_LIMIT = 155; // V3.7 open world: visit adjacent kingdoms
+const PAN_LIMIT = 280; // V3.7 open world: visit adjacent kingdoms
 
 function detectSoftwareWebGL(): boolean {
   try {
@@ -633,13 +633,11 @@ export class WorldEngine {
   private readonly embassyGroup = new THREE.Group();
   private readonly neighbourGroup = new THREE.Group();
   private neighbourSignature = '';
-  // V3.31: the kingdom being VISITED renders full scale exactly
-  // like my own (owner V3.30: compressed visit = simple blocks,
-  // not Mohamed's real kingdom). Others stay glance silhouettes.
-  private visitingUid: string | null = null;
-  private lastNeighbourList: NeighbourPlacement[] = [];
-  private ownTerrainSeed = 0;
   private neighbourPositions = new Map<string,{x:number;z:number}>();
+  // V3.33 live neighbour people: real population count, walking
+  // between his real buildings every frame — alive, not a picture.
+  private myTerrainIdentity: string | null = null;
+  private neighbourPeople: Array<{ root: THREE.Group; from: THREE.Vector3; to: THREE.Vector3; t: number; speed: number; phase: number }> = [];
   private readonly embassyBuildingHandles: BuildingVisualHandle[] = [];
   private readonly embassyFlagDisposables: Array<{
     geo: THREE.BufferGeometry;
@@ -1594,168 +1592,188 @@ export class WorldEngine {
   // plots of border in world logic; compressed here to the terrain
   // edge so neighbours read at a glance without heavy geometry).
   private syncNeighbourKingdoms(list: NeighbourPlacement[]): void {
-    this.lastNeighbourList = list;
-    const sig = `${this.visitingUid ?? ''}#` + list.map((n) => `${n.uid}:${n.dx},${n.dy}:${n.patternIndex}:${n.shape?.updatedAt ?? 0}:${(n.shape?.cells ?? []).map((c) => `${c.r},${c.c}:${c.theme}`).join(',')}`).join('|');
+    // V3.33 (owner): kingdom 1 and kingdom 2 SEE each other for
+    // real — same engine, full scale, his skins, his terrain, his
+    // people moving. No compressed miniature, no fallback blocks,
+    // no static picture. Read-only: nothing here touches my save.
+    const sig = list.map((n) => `${n.uid}:${n.dx},${n.dy}:${n.patternIndex}:${n.population}:${n.shape?.updatedAt ?? 0}:${n.shape?.cells.map((c) => `${c.r},${c.c},${c.s ?? ''},${c.theme},${c.p ?? ''}`).join(';') ?? ''}`).join('|');
     if (sig === this.neighbourSignature) return;
     this.neighbourSignature = sig;
     this.neighbourPositions.clear();
+    this.neighbourPeople = [];
     for (const child of [...this.neighbourGroup.children]) {
       this.neighbourGroup.remove(child);
       child.traverse((o) => {
-        // V3.26: real building visuals share the building library's
-        // geometries/materials with my own kingdom — never dispose.
         if (o.userData.sharedBuildingLib) return;
         const m = o as THREE.Mesh;
         m.geometry?.dispose?.();
         const mat = m.material as THREE.Material | undefined;
-        mat?.dispose?.();
+        if (mat && !(mat as THREE.MeshBasicMaterial).map) mat.dispose?.();
       });
     }
+    const mySeedIdentity = this.latestState?.cubes ? null : null;
+    void mySeedIdentity;
     for (const n of list) {
-      // V3.31: visited kingdom = FULL scale like my own kingdom
-      // (scale 1, CELL_SIZE spacing, real slot positions, brick
-      // texture, full-height terrain). Compressed glance scale
-      // read as simple blocks on the owner's phone (V3.30).
-      const visiting = n.uid === this.visitingUid;
-      const S = visiting ? 1 : 0.63;
-      const spacing = 10 * S;
       const pat = KINGDOM_TERRAIN_PATTERNS[n.patternIndex % KINGDOM_TERRAIN_PATTERNS.length];
-      const x = 45 + n.dx * 90, z = 45 + n.dy * 90;
+      // Full kingdom beside mine: centre-to-centre 155 (120 playable
+      // + border), so both kingdoms stand whole and see each other.
+      const x = 45 + n.dx * 155, z = 45 + n.dy * 155;
       this.neighbourPositions.set(n.uid, { x, z });
       const g = new THREE.Group();
-      // V3.8: no separate neighbour ground disc — capital stands
-      // on the one continuous terrain, so no sandbox border ring.
-      const roofMat = new THREE.MeshBasicMaterial({ color: pat.plateau, fog: false });
-      // V3.20: HIS real buildings in HIS real layout (kingdom shape),
-      // themed colours/heights — never the old generic white castle.
-      // No published shape yet: a silhouette scaled by his real
-      // population, still coloured by his terrain pattern.
-      // V3.26: HIS real buildings with the game's own models,
-      // colours and shapes (createBuildingVisual, compressed to the
-      // neighbour scale) — never generic white/pale boxes. Themes
-      // missing from the old style table (diamond_shop, signal_tower,
-      // cemetery, farm…) fell back to pale plateau colour: the white
-      // shapes the owner saw while the banner named real buildings.
-      // V3.27 (owner: visit like the real thing — same terrain and
-      // interface/look of his kingdom, not buildings only): sample
-      // HIS terrain seed + pattern colours/heights on a patch under
-      // his kingdom, brick paving under his building cells, then
-      // restore my own seed so my terrain never changes.
-      {
-        setKingdomTerrainSeed(n.seed);
-        const SEG = visiting ? 64 : 44, SIZE = visiting ? 190 : 112;
-        const geo = new THREE.PlaneGeometry(SIZE, SIZE, SEG, SEG);
-        geo.rotateX(-Math.PI / 2);
-        const pos = geo.attributes.position;
-        const colors = new Float32Array(pos.count * 3);
-        const cDesert = new THREE.Color(pat.desert);
-        const cPlain = new THREE.Color(pat.plain);
-        const cPlateau = new THREE.Color(pat.plateau);
-        const tmp = new THREE.Color();
-        for (let i = 0; i < pos.count; i++) {
-          const lx = pos.getX(i), lz = pos.getZ(i);
-          const wx = 45 + lx / S, wz = 45 + lz / S;
-          const w = getLandformWeightsAt(wx, wz);
-          tmp.copy(cDesert).multiplyScalar(w.desert)
-            .add(cPlain.clone().multiplyScalar(w.plain))
-            .add(cPlateau.clone().multiplyScalar(w.plateau));
-          colors[i * 3] = tmp.r; colors[i * 3 + 1] = tmp.g; colors[i * 3 + 2] = tmp.b;
-          pos.setY(i, getBaseDesertHeight(wx, wz) * S - 0.06);
-        }
-        geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-        geo.computeVertexNormals();
-        const patch = new THREE.Mesh(geo,
-          new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }));
-        g.add(patch);
-        setKingdomTerrainSeed(this.ownTerrainSeed);
-        // Brick kingdom paving under his real building cells — the
-        // same brick interface his own kingdom floor shows.
-        const paved = new Set<string>();
-        for (const cell of n.shape?.cells ?? []) {
-          const k = `${cell.r},${cell.c}`;
-          if (paved.has(k) || cell.theme === 'sea') continue;
-          paved.add(k);
-          const tile = new THREE.Mesh(
-            new THREE.BoxGeometry(spacing, 0.18, spacing),
-            visiting
-              ? new THREE.MeshBasicMaterial({ map: this.brickTexture, fog: false })
-              : new THREE.MeshBasicMaterial({ color: 0xc8a165, fog: false })
-          );
-          tile.position.set((cell.c - 5.5) * spacing, 0.09, (cell.r - 5.5) * spacing);
-          tile.name = 'visitBrickPaving';
-          g.add(tile);
-        }
-      }
+      g.position.set(x - 45, 0, z - 45);
       const cells = n.shape?.cells ?? [];
-      if (cells.length > 0) {
-        const seen = new Map<string, number>();
-        for (const cell of cells) {
-          const key = `${cell.r},${cell.c}`;
-          const stack = seen.get(key) ?? 0;
-          seen.set(key, stack + 1);
-          // Real slot position exactly as in his own kingdom
-          // (cellSlotToWorld), scaled only for glance neighbours.
-          const slotPos = cellSlotToWorld(cell.r, cell.c, THEMES[cell.theme].footprint, (stack ? 1 : 0) as 0 | 1);
-          const bx = slotPos.x * S;
-          const bz = slotPos.z * S;
-          if (cell.theme === 'sea') {
-            const water = new THREE.Mesh(
-              new THREE.BoxGeometry(spacing, 0.5, spacing),
-              new THREE.MeshBasicMaterial({ color: 0x2e7fa8, fog: false })
-            );
-            water.position.set(bx, 0.25, bz);
-            g.add(water);
-            continue;
-          }
-          const handle = createBuildingVisual(
-            this.buildingLib,
-            `visit-${n.uid}-${cell.r}-${cell.c}-${stack}-${cell.theme}`,
-            cell.r * 12 + cell.c,
-            (stack ? 1 : 0) as 0 | 1,
-            cell.theme,
-            false,
-            'base',
-            { mergeBodies: false, touchSafe: this.coarsePointer }
-          );
-          handle.root.scale.setScalar(S); // V3.31 visit = full real scale
-          handle.root.position.set(bx, 0, bz);
-          handle.bodyGroup.scale.set(1, 1, 1);
-          handle.root.traverse((o) => { o.userData.sharedBuildingLib = true; });
-          g.add(handle.root);
-        }
-      } else {
-        // V3.24 honest fallback (shape not published yet): a small
-        // coloured town in HIS terrain colours scaled by population
-        // — never the old generic white castle. His real buildings
-        // replace this the moment his shape is published.
-        const scale = Math.max(0.6, Math.min(1.6, 0.6 + (n.population ?? 0) / 120));
-        const blocks: Array<[number,number,number,number,number]> = [
-          [0,0,9,11,pat.plateau],[-13,8,6,6,0xc9962e],[13,8,6,7,0x7fae4c],
-          [-11,-11,5,5,0xd9a05b],[11,-11,5,6,0x5b8db8],[0,14,5,4,0xa8c686],
-        ];
-        for (const [bx,bz,w,h,color] of blocks) {
-          const body = new THREE.Mesh(new THREE.BoxGeometry(w * scale, h * scale, w * scale),
-            new THREE.MeshBasicMaterial({ color, fog: false }));
-          body.position.set(bx * scale, (h * scale) / 2, bz * scale); g.add(body);
-          const roof = new THREE.Mesh(new THREE.ConeGeometry(w * scale * 0.72, w * scale * 0.55, 4), roofMat);
-          roof.position.set(bx * scale, h * scale + w * scale * 0.27, bz * scale); roof.rotation.y = Math.PI / 4; g.add(roof);
-        }
+      // His terrain: his seed + pattern colours + real heights,
+      // brick kingdom floor under his buildings (pharaonic ground
+      // tint when his skin package is pharaonic).
+      setKingdomTerrainSeed(n.seed);
+      const seg = 44, size = 150;
+      const geo = new THREE.PlaneGeometry(size, size, seg, seg);
+      geo.rotateX(-Math.PI / 2);
+      const posAttr = geo.attributes.position as THREE.BufferAttribute;
+      const colors = new Float32Array(posAttr.count * 3);
+      const cDesert = new THREE.Color(pat.desert);
+      const cPlain = new THREE.Color(pat.plain);
+      const cPlateau = new THREE.Color(pat.plateau);
+      const tmpC = new THREE.Color();
+      for (let i = 0; i < posAttr.count; i++) {
+        const lx = posAttr.getX(i) + 45, lz = posAttr.getZ(i) + 45;
+        const w = getLandformWeightsAt(lx, lz);
+        const h = Math.max(0, getBaseDesertHeight(lx, lz)) * 0.55;
+        posAttr.setY(i, h - 0.06);
+        tmpC.copy(cDesert).multiplyScalar(w.desert)
+          .add(cPlain.clone().multiplyScalar(w.plain))
+          .add(cPlateau.clone().multiplyScalar(w.plateau));
+        colors[i * 3] = tmpC.r; colors[i * 3 + 1] = tmpC.g; colors[i * 3 + 2] = tmpC.b;
       }
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.18,16,6), roofMat);
-      pole.position.y = 8; g.add(pole);
-      const flag = new THREE.Mesh(new THREE.PlaneGeometry(5,2.6),
+      geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      geo.computeVertexNormals();
+      const terrain = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }));
+      terrain.position.set(45, 0, 45);
+      g.add(terrain);
+      // Brick floor over his owned cells, same brickTexture as mine.
+      const ownedKeys = new Set(cells.map((c) => `${c.r},${c.c}`));
+      const brickMat = new THREE.MeshBasicMaterial({
+        map: this.brickTexture, fog: false,
+        color: n.shape?.visual?.packageId === 'pharaonic' ? 0xf5e3ba : 0xffffff,
+      });
+      for (const key of ownedKeys) {
+        const [r, c] = key.split(',').map(Number);
+        const ctr = cellToWorldCenter(r, c);
+        const tile = new THREE.Mesh(new THREE.PlaneGeometry(CELL_SIZE, CELL_SIZE), brickMat);
+        tile.rotation.x = -Math.PI / 2;
+        tile.position.set(ctr.x + 45, 0.04, ctr.z + 45);
+        g.add(tile);
+      }
+      // His real buildings, full scale, his skins, real slots.
+      const doorsteps: THREE.Vector3[] = [];
+      const seen = new Map<string, number>();
+      for (const cell of cells) {
+        const key = `${cell.r},${cell.c}`;
+        const stack = seen.get(key) ?? 0;
+        seen.set(key, stack + 1);
+        const slot = (cell.s ?? (stack ? 1 : 0)) as 0 | 1;
+        if (cell.theme === 'sea') {
+          const ctr = cellToWorldCenter(cell.r, cell.c);
+          const water = new THREE.Mesh(
+            new THREE.BoxGeometry(CELL_SIZE, 0.5, CELL_SIZE),
+            new THREE.MeshBasicMaterial({ color: 0x2e7fa8, fog: false })
+          );
+          water.position.set(ctr.x + 45, 0.2, ctr.z + 45);
+          g.add(water);
+          continue;
+        }
+        const def = THEMES[cell.theme];
+        const pos = cellSlotToWorld(cell.r, cell.c, def.footprint, slot);
+        const handle = createBuildingVisual(
+          this.buildingLib,
+          `live-${n.uid}-${cell.r}-${cell.c}-${slot}-${cell.theme}-${cell.p ?? 'base'}`,
+          cell.r * 12 + cell.c,
+          slot,
+          cell.theme,
+          false,
+          cell.p ?? 'base',
+          {
+            pastureAnimal: cell.theme === 'pasture' ? (cell.a ?? 'sheep') : undefined,
+            mergeBodies: false,
+            touchSafe: this.coarsePointer,
+          }
+        );
+        handle.root.scale.setScalar(1);
+        handle.root.position.set(pos.x + 45, 0, pos.z + 45);
+        handle.bodyGroup.scale.set(1, 1, 1);
+        handle.root.traverse((o) => { o.userData.sharedBuildingLib = true; });
+        g.add(handle.root);
+        doorsteps.push(new THREE.Vector3(pos.x + 45, 0, pos.z + 45));
+      }
+      // His people, alive: count from his real population (capped
+      // for weak phones), pharaonic linen when his skin is
+      // pharaonic, walking between his real buildings.
+      const pop = Math.max(0, n.shape?.visual?.population ?? n.population ?? 0);
+      const peopleCount = doorsteps.length ? Math.min(pop, 28) : 0;
+      const linen = n.shape?.visual?.packageId === 'pharaonic';
+      let rng = (n.seed ^ 0x9e3779b9) >>> 0;
+      const rand = () => { rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0; return rng / 4294967296; };
+      const skinTones = [0xc68642, 0xa0662c, 0xe0ac69, 0x8d5524];
+      const clothes = linen ? [0xf5ead2, 0xe8d8ae, 0xd4af37] : [0x3f6fb5, 0xb5533c, 0x4c956c, 0x7d5ba6, 0xd9a05b];
+      for (let i = 0; i < peopleCount; i++) {
+        const person = new THREE.Group();
+        const body = new THREE.Mesh(
+          new THREE.CapsuleGeometry(0.42, 1.1, 3, 8),
+          new THREE.MeshBasicMaterial({ color: clothes[i % clothes.length], fog: false })
+        );
+        body.position.y = 1.15;
+        const head = new THREE.Mesh(
+          new THREE.SphereGeometry(0.38, 10, 8),
+          new THREE.MeshBasicMaterial({ color: skinTones[i % skinTones.length], fog: false })
+        );
+        head.position.y = 2.25;
+        person.add(body, head);
+        const from = doorsteps[Math.floor(rand() * doorsteps.length)].clone();
+        const to = doorsteps[Math.floor(rand() * doorsteps.length)].clone();
+        from.x += (rand() - 0.5) * 6; from.z += (rand() - 0.5) * 6;
+        to.x += (rand() - 0.5) * 6; to.z += (rand() - 0.5) * 6;
+        person.position.copy(from);
+        g.add(person);
+        this.neighbourPeople.push({
+          root: person,
+          from: from.clone().add(g.position),
+          to: to.clone().add(g.position),
+          t: rand(), speed: 0.05 + rand() * 0.07, phase: rand() * Math.PI * 2,
+        });
+        // store local walk in group space
+        const rec = this.neighbourPeople[this.neighbourPeople.length - 1];
+        rec.from.copy(from); rec.to.copy(to);
+      }
+      const roofMat = new THREE.MeshBasicMaterial({ color: pat.plateau, fog: false });
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 16, 6), roofMat);
+      pole.position.set(45, 8, 45); g.add(pole);
+      const flag = new THREE.Mesh(new THREE.PlaneGeometry(5, 2.6),
         new THREE.MeshBasicMaterial({ color: 0xd4af37, side: THREE.DoubleSide, fog: false }));
-      flag.position.set(2.6,14.6,0); g.add(flag);
-      // V3.19: the neighbour's name readable on the ground beside me,
-      // no search and no map needed to know whose kingdom this is.
-      g.add(makeNeighbourNameSprite(n.nameAr));
-      g.position.set(x,0,z);
+      flag.position.set(47.6, 14.6, 45); g.add(flag);
+      const name = makeNeighbourNameSprite(n.nameAr);
+      name.position.set(45, 19, 45);
+      g.add(name);
       this.neighbourGroup.add(g);
     }
+    // Restore MY terrain seed so my kingdom never inherits his.
+    if (this.myTerrainIdentity) setKingdomTerrainSeed(terrainSeedForIdentity(this.myTerrainIdentity));
   }
+
+  private updateNeighbourPeople(dt: number): void {
+    for (const p of this.neighbourPeople) {
+      p.t += dt * p.speed;
+      if (p.t >= 1) { p.t = 0; const tmp = p.from; p.from = p.to; p.to = tmp; }
+      const e = p.t;
+      p.root.position.lerpVectors(p.from, p.to, e);
+      p.root.position.y = Math.abs(Math.sin(this.elapsedTime * 7 + p.phase)) * 0.22;
+      const dx = p.to.x - p.from.x, dz = p.to.z - p.from.z;
+      if (dx * dx + dz * dz > 0.01) p.root.rotation.y = Math.atan2(dx, dz);
+    }
+  }
+
   public applyTerrainIdentity(identity: string): void {
-    this.ownTerrainSeed = terrainSeedForIdentity(identity);
-    setKingdomTerrainSeed(this.ownTerrainSeed);
+    this.myTerrainIdentity = identity;
+    setKingdomTerrainSeed(terrainSeedForIdentity(identity));
     const cubes = this.latestState?.cubes;
     if (!cubes) return;
     const sea = cubes.filter((c) => (c.owner === 'player' && c.themeId === 'sea') || (c.naturalFeature === 'sea' && c.owner !== 'player'))
@@ -1770,17 +1788,11 @@ export class WorldEngine {
   public focusNeighbourKingdom(uid: string): boolean {
     const pos = this.neighbourPositions.get(uid);
     if (!pos) return false;
-    // V3.31: rebuild his kingdom at full real scale for the visit.
-    this.visitingUid = uid;
-    this.syncNeighbourKingdoms(this.lastNeighbourList);
     this.followAgentId = null; this.panVelocityX = 0; this.panVelocityY = 0;
     this.desiredTarget.set(pos.x, 0, pos.z);
-    this.desiredFrustumHeight = 64; // frame his whole real kingdom
     return true;
   }
   public focusHomeKingdom(): void {
-    this.visitingUid = null;
-    this.syncNeighbourKingdoms(this.lastNeighbourList);
     this.followAgentId = null; this.panVelocityX = 0; this.panVelocityY = 0;
     this.desiredTarget.set(45, 0, 45);
   }
@@ -4144,6 +4156,7 @@ export class WorldEngine {
     // throttling people to every 3rd/4th frame made motion look weak
     // even when the FPS counter read 32.
     this.peopleAgents.update(dt);
+    this.updateNeighbourPeople(dt);
     // V5 Prompt 7: carried goods walk their street routes in real time
     this.transportVisuals.update();
 

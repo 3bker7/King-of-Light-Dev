@@ -724,12 +724,12 @@ export default function App() {
     const sig = state.cubes
       .filter((c) => c.owner === 'player')
       .map((c) => `${c.row},${c.col}:${c.themeId ?? ''}/${c.secondThemeId ?? ''}`)
-      .join('|');
+      .join('|') + `#${state.visualSelection.packageId}:${JSON.stringify(state.visualSelection.overrides)}:${state.population}`;
     if (sig === shapeSignatureRef.current) return;
     shapeSignatureRef.current = sig;
     void publishKingdomShape(worldUser.uid, state);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [worldUser, state.cubes]);
+  }, [worldUser, state.cubes, state.visualSelection, state.population]);
   const neighbourKingdoms = useMemo(() => neighbourPlacements(
     { ...(myWorldKingdom ? { wx: myWorldKingdom.wx, wy: myWorldKingdom.wy } : state.myWorldPos ?? { wx: 0, wy: 0 }), uid: worldUser?.uid ?? null },
     worldKingdoms), [myWorldKingdom, state.myWorldPos, worldKingdoms, worldUser?.uid]);
