@@ -480,6 +480,12 @@ export function playerAuthErrorAr(err: unknown, fallbackAr: string): string {
   if (raw.includes('auth/account-exists-with-different-credential')) {
     return 'هذا البريد مسجّل بطريقة دخول مختلفة — جرّب الطريقة التي سجّلت بها أول مرة';
   }
+  if (raw.includes('auth/unauthorized-domain')) {
+    return 'الدخول بحساب Google غير مفعّل على هذا الرابط بعد — العب كضيف أو جرّب رابط الجمهور';
+  }
+  if (raw.includes('auth/popup-blocked')) {
+    return 'المتصفح منع نافذة الدخول — اسمح بالنوافذ المنبثقة لهذا الموقع وحاول مجدداً';
+  }
   if (
     raw.includes('auth/popup-closed-by-user') ||
     raw.includes('auth/cancelled-popup-request')

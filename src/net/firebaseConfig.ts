@@ -21,7 +21,11 @@ export interface FirebaseWebConfig {
  * http://localhost:3000/*, https://3bker7.github.io/*,
  * https://king-of-light-5f457.firebaseapp.com/* and
  * https://nourelsh3b.pages.dev/*. nourelsh3b.pages.dev is likewise in
- * Firebase Auth's authorized domains. The authDomain below is Firebase's
+ * Firebase Auth's authorized domains. V3.22: dev-elsh3b.pages.dev
+ * (development domain, created 2026-12-10) MUST also be added to BOTH
+ * Firebase Auth authorized domains AND the API-key HTTP-referrer list,
+ * or Google sign-in fails there with auth/unauthorized-domain while
+ * guest play keeps working — code cannot grant itself that domain. The authDomain below is Firebase's
  * standard handler domain for THIS project — not a site of ours.
  *
  * GUEST MODE IS SACRED: a player who never signs in plays 100% locally,
