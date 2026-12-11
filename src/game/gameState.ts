@@ -3304,7 +3304,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
 
           if (mp.summary.landRequestsGenerated > 0) {
             newToasts.push(
-              createToast('وصل طلب جديد لشراء أرض في قصر الشعب', 'info')
+              createToast('وصل طلب استثمار جديد — عند المستشار وفي قصر الشعب', 'info')
             );
           }
         }

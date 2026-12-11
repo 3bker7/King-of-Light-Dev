@@ -1166,6 +1166,19 @@ export function Inspector({
     };
   }, [isPalaceSelected, state.citizens, state.totalMonths, state.policeRecords]);
 
+  // V3.57: alert derivation memoized on the live state slices it
+  // reads — recomputes the instant requests/cubes/citizens change,
+  // never on unrelated ticks, never stale.
+  const buildingAlerts = useMemo(
+    () =>
+      deriveBuildingAlerts({
+        cubes: state.cubes,
+        citizens: state.citizens,
+        landRequests: state.landRequests,
+      }),
+    [state.cubes, state.citizens, state.landRequests]
+  );
+
   // Element 1.3: Unmount completely when nothing is selected — the map breathes
   if (!selectedCitizen && !selectedCube && !kingdomOpen) {
     return null;
@@ -2414,14 +2427,7 @@ export function Inspector({
           {/* V3.56: yellow "!" card — exactly what is wanted inside,
               derived live from state; solved = card gone. */}
           {(() => {
-            const alert = alertForCube(
-              deriveBuildingAlerts({
-                cubes: state.cubes,
-                citizens: state.citizens,
-                landRequests: state.landRequests,
-              }),
-              selectedCube.id
-            );
+            const alert = alertForCube(buildingAlerts, selectedCube.id);
             if (!alert) return null;
             return (
               <div className="p-3 rounded-xl bg-[#FFF3D6] border-2 border-[#E8A33D] space-y-1">

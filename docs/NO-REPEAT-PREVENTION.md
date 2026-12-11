@@ -1274,3 +1274,15 @@ them, sprite tagged cubeId and raycast before ground, Inspector
 renders the live alert card for the selected cube. Nothing stored:
 solved in state = badge and card gone next derivation/sync.
 Guard: tests/v356-yellow-alert-card-test.ts (12 checks, fail-first).
+
+## V3.57 — live dynamism (owner list 2026-12-11)
+Gap: advisor badge ignored pending investment requests; alert
+derivation ran unmemoized in Inspector. Fix: advisor badge =
+faxes + daily + landRequests.length (live), Inspector alerts
+memoized on cubes/citizens/landRequests slices, generation toast
+names the advisor, liveSignalSignature proves any request/grant/
+treasury/alert change is detectable instantly. World sync effect
+already depends on cubes/citizens/landRequests; engine badge sync
+is signature-gated. Guard: tests/v357-live-dynamism-test.ts.
+Rule: no surface may store a copy of requests/alerts — derive
+from state or it will go stale.

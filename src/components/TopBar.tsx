@@ -272,7 +272,9 @@ export function TopBar({
   // Daily secretary: unread daily briefings join the same badge, so
   // the king sees the new report without hunting for it.
   const unreadDaily = countUnreadDailyBriefings(state.advisorDailyBriefings);
-  const advisorBadge = unreadFaxes + unreadDaily;
+  // V3.57: pending investment/land requests join the advisor badge
+  // live — a new request is visible the moment it is generated.
+  const advisorBadge = unreadFaxes + unreadDaily + state.landRequests.length;
   // Honest sum shown on the folded side-menu pill so folding never
   // masks the fact that something awaits the king (each count keeps its own
   // badge inside the expanded menu too).

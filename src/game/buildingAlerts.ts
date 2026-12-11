@@ -138,3 +138,22 @@ export function alertForCube(
 ): BuildingAlert | null {
   return alerts.find((a) => a.cubeId === cubeId) ?? null;
 }
+
+/** V3.57 — live signal signature: any change in requests, grant
+ *  asks, treasury (grant affordability) or building alerts changes
+ *  this string, so every surface can re-derive the instant state
+ *  moves — no stored copies, no manual refresh anywhere. */
+export function liveSignalSignature(input: {
+  cubes: readonly Cube[];
+  citizens: readonly Citizen[];
+  landRequests: readonly LandRequest[];
+  gold: number;
+}): string {
+  const req = input.landRequests
+    .map((r) => `${r.id}:${r.citizenId}:${r.cubeId}:${r.grantAsk ?? 0}`)
+    .join(',');
+  const alerts = deriveBuildingAlerts(input)
+    .map((a) => `${a.cubeId}:${a.slot}:${a.kind}`)
+    .join(',');
+  return `${Math.floor(input.gold)}|${req}|${alerts}`;
+}
