@@ -115,3 +115,63 @@ export function stepNeighbourWalkers(
     w.heading = Math.atan2(dx, dz);
   }
 }
+
+/**
+ * V3.47 — live-loop dt truth. The engine caps sim dt at 0.1s
+ * (planSimulationSteps) to avoid a spiral of death; at the
+ * presented pace of a weak phone / software GL during a visit
+ * (a frame every 1-3s+) that cap starves neighbour people to a
+ * fraction of wall-clock pace — statues for 35s while game time
+ * (App interval) advanced normally. Neighbour people are pure
+ * presentation, so they advance by WALL-CLOCK dt, clamped to 2s
+ * so returning from a hidden tab never teleports anyone.
+ */
+export function neighbourPeopleStepDt(
+  rawDtSec: number,
+  simDtSec: number,
+): number {
+  if (!Number.isFinite(rawDtSec) || rawDtSec <= 0) return simDtSec;
+  return Math.min(Math.max(rawDtSec, simDtSec), 2);
+}
+
+export interface NeighbourStructuralInput {
+  uid: string;
+  dx: number;
+  dy: number;
+  patternIndex: number;
+  nameAr: string;
+  shape: {
+    updatedAt?: number;
+    cells: Array<{
+      r: number; c: number; theme: string;
+      s?: number; p?: string; a?: string;
+    }>;
+    land?: unknown;
+    visual?: { packageId?: string; population?: number };
+  } | null;
+}
+
+/**
+ * V3.47 — rebuild signature for the neighbour scene. Population
+ * and shape.updatedAt change on every live snapshot the owner
+ * publishes; including them rebuilt his whole terrain (112x112
+ * patch + wilderness + buildings) on the visitor's main thread,
+ * blocking frames and — with capped dt — freezing his people.
+ * Only structural facts rebuild: slot, pattern, name, building
+ * cells/skins, land masks, visual package. Population changes
+ * adjust walker count in place (engine), heard instantly with
+ * no terrain rebuild. Build/demolish/skin/land still rebuild
+ * the moment they are heard (V3.44 law).
+ */
+export function neighbourStructuralSignature(
+  list: readonly NeighbourStructuralInput[],
+): string {
+  return list.map((n) => [
+    n.uid, n.dx, n.dy, n.patternIndex, n.nameAr,
+    n.shape?.visual?.packageId ?? '',
+    n.shape?.cells.map((c) =>
+      `${c.r},${c.c},${c.s ?? ''},${c.theme},${c.p ?? ''},${c.a ?? ''}`,
+    ).join(';') ?? '',
+    JSON.stringify(n.shape?.land ?? null),
+  ].join(':')).join('|');
+}

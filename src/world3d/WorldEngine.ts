@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { visualRandom } from './visualRng';
 import {
   createNeighbourWalkers, stepNeighbourWalkers,
+  neighbourPeopleStepDt, neighbourStructuralSignature,
   type NeighbourDoorstep, type NeighbourWalker,
 } from './neighbourPeopleWalk';
 import { shouldRenderFrame } from './renderThrottle';
@@ -652,7 +653,16 @@ export class WorldEngine {
   private myTerrainIdentity: string | null = null;
   private neighbourWalkState = new Map<string, NeighbourWalker[]>();
   private neighbourDoorsteps = new Map<string, NeighbourDoorstep[]>();
-  private neighbourPeople: Array<{ root: THREE.Group; walker: NeighbourWalker }> = [];
+  private neighbourPeople: Array<{ uid: string; root: THREE.Group; walker: NeighbourWalker }> = [];
+  // V3.47: per-kingdom scene group + linen flag so a population
+  // snapshot adjusts people in place, no terrain rebuild.
+  private neighbourGroupsByUid = new Map<string, THREE.Group>();
+  private neighbourLinenByUid = new Map<string, boolean>();
+  private neighbourSeedByUid = new Map<string, number>();
+  // V3.47: wall-clock frame dt (uncapped) + neighbour-local clock
+  // for the walk bob — capped sim dt starved visit people.
+  private lastRawDtSec = 0;
+  private neighbourElapsed = 0;
   private readonly embassyBuildingHandles: BuildingVisualHandle[] = [];
   private readonly embassyFlagDisposables: Array<{
     geo: THREE.BufferGeometry;
@@ -1628,11 +1638,20 @@ export class WorldEngine {
       this.rebuildTerrainVerticesAndColors(this.seaCoords, this.lastOwnedCoords);
       if (this.latestState?.cubes) this.wilderness.sync(this.latestState.cubes, this.seaCoords);
     }
-    const sig = list.map((n) => `${n.uid}:${n.dx},${n.dy}:${n.patternIndex}:${n.population}:${n.shape?.updatedAt ?? 0}:${n.shape?.cells.map((c) => `${c.r},${c.c},${c.s ?? ''},${c.theme},${c.p ?? ''}`).join(';') ?? ''}:${JSON.stringify(n.shape?.land ?? null)}`).join('|');
-    if (sig === this.neighbourSignature) return;
+    // V3.47: structural signature only — population/updatedAt
+    // snapshots must not rebuild his terrain on the visitor's
+    // main thread (blocked frames + capped dt = statues).
+    const sig = neighbourStructuralSignature(list);
+    if (sig === this.neighbourSignature) {
+      this.adjustNeighbourPeopleCounts(list);
+      return;
+    }
     this.neighbourSignature = sig;
     this.neighbourPositions.clear();
     this.neighbourPeople = [];
+    this.neighbourGroupsByUid.clear();
+    this.neighbourLinenByUid.clear();
+    this.neighbourSeedByUid.clear();
     for (const child of [...this.neighbourGroup.children]) {
       this.neighbourGroup.remove(child);
       child.traverse((o) => {
@@ -1923,34 +1942,21 @@ export class WorldEngine {
       }
       const peopleCount = doorsteps.length ? Math.min(pop, 28) : 0;
       const linen = n.shape?.visual?.packageId === 'pharaonic';
-      const skinTones = [0xc68642, 0xa0662c, 0xe0ac69, 0x8d5524];
-      const clothes = linen ? [0xf5ead2, 0xe8d8ae, 0xd4af37] : [0x3f6fb5, 0xb5533c, 0x4c956c, 0x7d5ba6, 0xd9a05b];
       // V3.46: resume persistent walkers — a rebuild (live
       // snapshot / refresh) must not reseed people to statues.
       const steps: NeighbourDoorstep[] = doorsteps.map((d) => ({ x: d.x, z: d.z }));
       this.neighbourDoorsteps.set(n.uid, steps);
+      this.neighbourGroupsByUid.set(n.uid, g);
+      this.neighbourLinenByUid.set(n.uid, linen);
+      this.neighbourSeedByUid.set(n.uid, n.seed);
       const walkers = createNeighbourWalkers(
         n.uid, n.seed, peopleCount, steps, this.neighbourWalkState.get(n.uid));
       this.neighbourWalkState.set(n.uid, walkers);
       for (let i = 0; i < walkers.length; i++) {
         const walker = walkers[i];
-        const person = new THREE.Group();
-        const body = new THREE.Mesh(
-          new THREE.CapsuleGeometry(0.42, 1.1, 3, 8),
-          new THREE.MeshBasicMaterial({ color: clothes[i % clothes.length], fog: false })
-        );
-        body.position.y = 1.15;
-        const head = new THREE.Mesh(
-          new THREE.SphereGeometry(0.38, 10, 8),
-          new THREE.MeshBasicMaterial({ color: skinTones[i % skinTones.length], fog: false })
-        );
-        head.position.y = 2.25;
-        person.add(body, head);
-        person.scale.setScalar(1.4);
-        person.position.set(walker.x, 0.06, walker.z);
-        person.rotation.y = walker.heading;
+        const person = this.makeNeighbourPerson(walker, i, linen);
         g.add(person);
-        this.neighbourPeople.push({ root: person, walker });
+        this.neighbourPeople.push({ uid: n.uid, root: person, walker });
       }
       // V3.42: modest capital marker inside his kingdom — the old
       // 16u pole + 15u depth-exempt sign towered past the terrain.
@@ -1969,20 +1975,86 @@ export class WorldEngine {
     if (this.myTerrainIdentity) setKingdomTerrainSeed(terrainSeedForIdentity(this.myTerrainIdentity));
   }
 
+  private makeNeighbourPerson(
+    walker: NeighbourWalker, i: number, linen: boolean,
+  ): THREE.Group {
+    const skinTones = [0xc68642, 0xa0662c, 0xe0ac69, 0x8d5524];
+    const clothes = linen
+      ? [0xf5ead2, 0xe8d8ae, 0xd4af37]
+      : [0x3f6fb5, 0xb5533c, 0x4c956c, 0x7d5ba6, 0xd9a05b];
+    const person = new THREE.Group();
+    const body = new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.42, 1.1, 3, 8),
+      new THREE.MeshBasicMaterial({ color: clothes[i % clothes.length], fog: false })
+    );
+    body.position.y = 1.15;
+    const head = new THREE.Mesh(
+      new THREE.SphereGeometry(0.38, 10, 8),
+      new THREE.MeshBasicMaterial({ color: skinTones[i % skinTones.length], fog: false })
+    );
+    head.position.y = 2.25;
+    person.add(body, head);
+    person.scale.setScalar(1.4);
+    person.position.set(walker.x, 0.06, walker.z);
+    person.rotation.y = walker.heading;
+    return person;
+  }
+
+  /**
+   * V3.47: a population snapshot is heard instantly by adjusting
+   * walker count/roots in place — never by rebuilding terrain.
+   * Existing walkers keep position/target/RNG (no snap-back).
+   */
+  private adjustNeighbourPeopleCounts(list: NeighbourPlacement[]): void {
+    for (const n of list) {
+      const g = this.neighbourGroupsByUid.get(n.uid);
+      const steps = this.neighbourDoorsteps.get(n.uid);
+      if (!g || !steps) continue;
+      const pop = Math.max(n.shape?.visual?.population ?? 0, n.population ?? 0);
+      const peopleCount = steps.length ? Math.min(pop, 28) : 0;
+      const prev = this.neighbourWalkState.get(n.uid) ?? [];
+      if (prev.length === peopleCount) continue;
+      const walkers = createNeighbourWalkers(
+        n.uid, this.neighbourSeedByUid.get(n.uid) ?? n.seed,
+        peopleCount, steps, prev);
+      this.neighbourWalkState.set(n.uid, walkers);
+      const linen = this.neighbourLinenByUid.get(n.uid) ?? false;
+      this.neighbourPeople = this.neighbourPeople.filter((p) => {
+        if (p.uid !== n.uid) return true;
+        g.remove(p.root);
+        p.root.traverse((o) => {
+          const m = o as THREE.Mesh;
+          m.geometry?.dispose?.();
+          (m.material as THREE.Material | undefined)?.dispose?.();
+        });
+        return false;
+      });
+      for (let i = 0; i < walkers.length; i++) {
+        const person = this.makeNeighbourPerson(walkers[i], i, linen);
+        g.add(person);
+        this.neighbourPeople.push({ uid: n.uid, root: person, walker: walkers[i] });
+      }
+    }
+  }
+
   private updateNeighbourPeople(dt: number): void {
     // V3.46: step persistent walkers at owner-citizen pace
     // (units/second), then place their roots. Runs every frame
     // from stepSimulation, same as my own peopleAgents.
+    // V3.47: step by WALL-CLOCK dt — capped sim dt (0.1s) at a
+    // rare presented frame rate starved them into statues.
+    const stepDt = neighbourPeopleStepDt(this.lastRawDtSec, dt);
+    this.neighbourElapsed += stepDt;
     for (const [uid, walkers] of this.neighbourWalkState) {
       const steps = this.neighbourDoorsteps.get(uid);
-      if (steps?.length) stepNeighbourWalkers(walkers, dt, steps);
+      if (steps?.length) stepNeighbourWalkers(walkers, stepDt, steps);
     }
     for (const p of this.neighbourPeople) {
       const w = p.walker;
       p.root.position.set(w.x, 0.06, w.z);
       if (w.pause <= 0) {
         p.root.position.y =
-          0.06 + Math.abs(Math.sin(this.elapsedTime * 7 + w.phase)) * 0.22;
+          0.06 + Math.abs(Math.sin(this.neighbourElapsed * 7 + w.phase)) * 0.22;
         p.root.rotation.y = w.heading;
       }
     }
@@ -4836,6 +4908,9 @@ export class WorldEngine {
     this.lastRenderAtMs = now;
     const rawDt = (now - this.lastTickNowMs) / 1000;
     this.lastTickNowMs = now;
+    // V3.47: neighbour people step by wall clock (see
+    // neighbourPeopleStepDt) — sim dt below stays capped.
+    this.lastRawDtSec = rawDt;
 
     const simStart = performance.now();
     for (const dt of planSimulationSteps(rawDt)) this.stepSimulation(dt);
