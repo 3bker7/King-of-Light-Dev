@@ -1,3 +1,7 @@
+> **Every figure below is per household, and a model household is a clan that can hold a thousand adults, so one rich
+> household can be a thousand people who own nothing. Counted by the person the same kingdom's wealth inequality is
+> 0.94, not 0.42: see COUNTED-BY-THE-PERSON-THE-KINGDOM-IS-FAR-MORE-UNEQUAL. The numbers below are unchanged.**
+
 # The model crosses the king's own target for the rich
 
 The target is recorded in the game's own wage file, dated the eighth of December, in the note that explains the wage

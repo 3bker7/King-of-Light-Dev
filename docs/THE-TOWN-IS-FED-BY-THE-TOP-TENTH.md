@@ -1,3 +1,7 @@
+> **Every figure below is per household, and a model household is a clan that can hold a thousand adults, so one rich
+> household can be a thousand people who own nothing. Counted by the person the same kingdom's wealth inequality is
+> 0.94, not 0.42: see COUNTED-BY-THE-PERSON-THE-KINGDOM-IS-FAR-MORE-UNEQUAL. The numbers below are unchanged.**
+
 # The town is fed by the top tenth: the middle adult never holds any cash at all
 
 Measured 2026-12-10 in the mode the game's shadow runs, seeds 5 and 13, years one to a hundred and
