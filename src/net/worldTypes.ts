@@ -4,6 +4,7 @@ import type {
   TradedResourceKey,
   TradeVolumeMap,
 } from '../game/types';
+import type { KingdomShape } from '../game/kingdomShape';
 
 // Prompt 8 Shared World Hard Caps
 export const MAX_LISTINGS_PER_KINGDOM = 20;
@@ -42,6 +43,8 @@ export interface WorldKingdom {
   provincesCount: number;
   goldBand: GoldBand;
   updatedAt: number;
+  /** V3.20: real buildings/layout for visits (kingdomShapes merge). */
+  shape?: KingdomShape | null;
 }
 
 export interface WorldCellLock {

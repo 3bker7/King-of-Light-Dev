@@ -318,6 +318,19 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // V3.20: public kingdom shape (real buildings/layout for visits).
+    // Building themes + positions only — never gold/citizens.
+    match /kingdomShapes/{uid} {
+      allow read: if isSignedIn();
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['uid', 'cells', 'counts', 'updatedAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.cells is list
+        && request.resource.data.cells.size() <= 288
+        && request.resource.data.updatedAt is int;
+      allow delete: if false;
+    }
+
     // 2. Atomic World Spawn Cell Locks (prevents position squatting)
     match /worldCells/{cellKey} {
       allow read: if isSignedIn();

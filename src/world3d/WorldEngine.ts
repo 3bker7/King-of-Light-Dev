@@ -1587,7 +1587,7 @@ export class WorldEngine {
   // plots of border in world logic; compressed here to the terrain
   // edge so neighbours read at a glance without heavy geometry).
   private syncNeighbourKingdoms(list: NeighbourPlacement[]): void {
-    const sig = list.map((n) => `${n.uid}:${n.dx},${n.dy}:${n.patternIndex}`).join('|');
+    const sig = list.map((n) => `${n.uid}:${n.dx},${n.dy}:${n.patternIndex}:${n.shape?.cells.length ?? 0}:${n.shape?.updatedAt ?? 0}`).join('|');
     if (sig === this.neighbourSignature) return;
     this.neighbourSignature = sig;
     this.neighbourPositions.clear();
@@ -1609,12 +1609,53 @@ export class WorldEngine {
       // on the one continuous terrain, so no sandbox border ring.
       const wallMat = new THREE.MeshBasicMaterial({ color: 0xf3e2c2, fog: false });
       const roofMat = new THREE.MeshBasicMaterial({ color: pat.plateau, fog: false });
-      const blocks: Array<[number,number,number,number]> = [[0,0,10,12],[-14,8,6,6],[14,8,6,6],[-12,-12,5,5],[12,-12,5,5]];
-      for (const [bx,bz,w,h] of blocks) {
-        const body = new THREE.Mesh(new THREE.BoxGeometry(w,h,w), wallMat);
-        body.position.set(bx,h/2,bz); g.add(body);
-        const roof = new THREE.Mesh(new THREE.ConeGeometry(w*0.72,w*0.55,4), roofMat);
-        roof.position.set(bx,h+w*0.27,bz); roof.rotation.y = Math.PI/4; g.add(roof);
+      // V3.20: HIS real buildings in HIS real layout (kingdom shape),
+      // themed colours/heights — never the old generic white castle.
+      // No published shape yet: a silhouette scaled by his real
+      // population, still coloured by his terrain pattern.
+      const THEME_STYLE: Record<string, { color: number; h: number }> = {
+        palace: { color: 0xf3e2c2, h: 13 }, house: { color: 0xe8d3ac, h: 5 },
+        farm: { color: 0x7fae4c, h: 2 }, wheat_farm: { color: 0xd9b84a, h: 2 },
+        sea: { color: 0x2e7fa8, h: 1 }, orchard: { color: 0x4c8a3f, h: 3 },
+        pasture: { color: 0xa8c686, h: 2 }, shop: { color: 0xc9962e, h: 6 },
+        grand_market: { color: 0xb8860b, h: 8 }, bakery: { color: 0xd9a05b, h: 5 },
+        clinic: { color: 0xfbf3df, h: 7 }, mosque: { color: 0x14524a, h: 10 },
+        school: { color: 0x8ab4d6, h: 6 }, theater: { color: 0x9b59b6, h: 7 },
+        well: { color: 0x5b8db8, h: 3 },
+      };
+      const cells = n.shape?.cells ?? [];
+      if (cells.length > 0) {
+        const seen = new Map<string, number>();
+        for (const cell of cells) {
+          const style = THEME_STYLE[cell.theme] ?? { color: pat.plateau, h: 5 };
+          const key = `${cell.r},${cell.c}`;
+          const stack = seen.get(key) ?? 0;
+          seen.set(key, stack + 1);
+          const bx = (cell.c - 5.5) * 4.2 + (stack ? 1.1 : -1.1);
+          const bz = (cell.r - 5.5) * 4.2;
+          const w = cell.theme === 'palace' ? 7 : 3.4;
+          const body = new THREE.Mesh(
+            new THREE.BoxGeometry(w, style.h, w),
+            new THREE.MeshBasicMaterial({ color: style.color, fog: false })
+          );
+          body.position.set(bx, style.h / 2, bz);
+          g.add(body);
+          if (style.h >= 5) {
+            const roof = new THREE.Mesh(new THREE.ConeGeometry(w * 0.72, w * 0.55, 4), roofMat);
+            roof.position.set(bx, style.h + w * 0.27, bz);
+            roof.rotation.y = Math.PI / 4;
+            g.add(roof);
+          }
+        }
+      } else {
+        const scale = Math.max(0.6, Math.min(1.6, 0.6 + (n.population ?? 0) / 120));
+        const blocks: Array<[number,number,number,number]> = [[0,0,10,12],[-14,8,6,6],[14,8,6,6],[-12,-12,5,5],[12,-12,5,5]];
+        for (const [bx,bz,w,h] of blocks) {
+          const body = new THREE.Mesh(new THREE.BoxGeometry(w * scale, h * scale, w * scale), wallMat);
+          body.position.set(bx * scale, (h * scale) / 2, bz * scale); g.add(body);
+          const roof = new THREE.Mesh(new THREE.ConeGeometry(w * scale * 0.72, w * scale * 0.55, 4), roofMat);
+          roof.position.set(bx * scale, h * scale + w * scale * 0.27, bz * scale); roof.rotation.y = Math.PI / 4; g.add(roof);
+        }
       }
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.18,16,6), roofMat);
       pole.position.y = 8; g.add(pole);

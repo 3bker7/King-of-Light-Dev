@@ -1,4 +1,5 @@
 import { getFirebaseServices, isOnlineWorldEnabled } from './firebase';
+import { sanitizeKingdomShape } from '../game/kingdomShape';
 import { chebyshevWorldDistance } from './worldSpawn';
 import {
   MAX_KINGDOM_NAME_LENGTH,
@@ -156,5 +157,22 @@ export async function fetchWorldKingdomsNearest(
     if (item) parsed.push(item);
   });
 
-  return selectNearestKingdoms(parsed, myPos, cap);
+  const nearest = selectNearestKingdoms(parsed, myPos, cap);
+  // V3.20: merge each neighbour's real buildings/layout (best-effort;
+  // a missing shape doc or undeployed rules leave shape null and the
+  // visit falls back to a population-scaled silhouette, honestly).
+  try {
+    const { doc, getDoc } = await import('firebase/firestore');
+    await Promise.all(
+      nearest
+        .filter((k) => Math.max(Math.abs(k.wx - myPos.wx), Math.abs(k.wy - myPos.wy)) <= 2)
+        .map(async (k) => {
+          try {
+            const snap = await getDoc(doc(services.db, 'kingdomShapes', k.uid));
+            if (snap.exists()) k.shape = sanitizeKingdomShape(snap.data());
+          } catch { /* shape stays null */ }
+        })
+    );
+  } catch { /* shapes are best-effort */ }
+  return nearest;
 }

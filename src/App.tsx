@@ -57,6 +57,7 @@ const WorldCanvas = lazy(() =>
 );
 import { WorldMapOverlay } from './components/WorldMapOverlay';
 import { localPlayerId, neighbourPlacements } from './game/openWorld';
+import { shapeBuildingSummaryAr } from './game/kingdomShape';
 import { playAudioCue } from './game/audio';
 import { isDeveloperAccount } from './game/developer';
 import {
@@ -712,7 +713,7 @@ export default function App() {
     Partial<Record<TradedResourceKey, number>>
   >({});
   const [worldKingdoms, setWorldKingdoms] = useState<WorldKingdom[]>([]);
-  const [visitingKingdom, setVisitingKingdom] = useState<{ uid: string; nameAr: string } | null>(null);
+  const [visitingKingdom, setVisitingKingdom] = useState<{ uid: string; nameAr: string; buildingsAr: string } | null>(null);
   const myPlayerId = worldUser?.uid ?? localPlayerId();
   const neighbourKingdoms = useMemo(() => neighbourPlacements(
     { ...(myWorldKingdom ? { wx: myWorldKingdom.wx, wy: myWorldKingdom.wy } : state.myWorldPos ?? { wx: 0, wy: 0 }), uid: worldUser?.uid ?? null },
@@ -3611,7 +3612,7 @@ export default function App() {
             {visitingKingdom && (
               <div className="absolute top-3 inset-x-0 z-30 flex justify-center pointer-events-none px-3">
                 <div className="pointer-events-auto flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[#14524A]/95 border border-[#C9962E] shadow-xl text-white text-xs font-extrabold">
-                  <span>زيارة: {visitingKingdom.nameAr}</span>
+                  <span>زيارة: {visitingKingdom.nameAr}{visitingKingdom.buildingsAr ? ` — ${visitingKingdom.buildingsAr}` : ''}</span>
                   <button type="button" className="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25"
                     onClick={() => { setVisitingKingdom(null); worldRef.current?.focusHomeKingdom(); }}>
                     عودة لمملكتي
@@ -3895,7 +3896,7 @@ export default function App() {
           }
           kingdoms={worldKingdoms}
           myPlayerId={myPlayerId}
-          onVisitKingdom={(kingdom) => { setWorldMapOpen(false); setVisitingKingdom({ uid: kingdom.uid, nameAr: kingdom.nameAr }); worldRef.current?.focusNeighbourKingdom(kingdom.uid); }}
+          onVisitKingdom={(kingdom) => { setWorldMapOpen(false); setVisitingKingdom({ uid: kingdom.uid, nameAr: kingdom.nameAr, buildingsAr: shapeBuildingSummaryAr(kingdom.shape) }); worldRef.current?.focusNeighbourKingdom(kingdom.uid); }}
           agreements={embassyAgreements}
           loading={worldPanelBusy}
           onRefresh={() => void refreshEmbassyAndMapState()}

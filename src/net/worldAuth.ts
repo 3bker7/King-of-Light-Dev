@@ -1,4 +1,5 @@
 import { computeProvinces } from '../game/provinces';
+import { buildKingdomShape } from '../game/kingdomShape';
 import type { GameState } from '../game/types';
 import { getFirebaseServices, isOnlineWorldEnabled } from './firebase';
 import { pickSpawnCellBFS } from './worldSpawn';
@@ -71,6 +72,22 @@ export function buildWorldKingdomPayload(
     goldBand: computeGoldBand(state.gold),
     updatedAt: Math.trunc(now),
   };
+}
+
+/** V3.20: publish my real buildings/layout to kingdomShapes/{uid} so
+ *  visitors see my actual kingdom. Best-effort: any failure (rules not
+ *  yet deployed, offline) is swallowed — sign-in never blocks on it. */
+export async function publishKingdomShape(uid: string, state: GameState): Promise<void> {
+  try {
+    if (!isOnlineWorldEnabled()) return;
+    const services = await getFirebaseServices();
+    if (!services) return;
+    const { doc, setDoc } = await import('firebase/firestore');
+    await setDoc(doc(services.db, 'kingdomShapes', uid), {
+      uid,
+      ...buildKingdomShape(state.cubes),
+    });
+  } catch { /* best-effort by design */ }
 }
 
 export async function subscribeAuthState(
@@ -314,6 +331,7 @@ export async function registerOrLoadWorldKingdom(
       user.displayName
     );
     await setDoc(kingdomRef, refreshed, { merge: false });
+    void publishKingdomShape(user.uid, state);
     return { kingdom: refreshed, isNew: false };
   }
 
@@ -418,6 +436,7 @@ export async function updateWorldKingdomRegistry(
     fallbackRulerName
   );
   await setDoc(kingdomRef, payload, { merge: false });
+  void publishKingdomShape(uid, state);
   return payload;
 }
 

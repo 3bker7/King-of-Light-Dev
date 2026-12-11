@@ -8,6 +8,7 @@
 // only — rendering/UI consume this, so expansion is deterministic and
 // old kingdoms never move when new players arrive.
 import type { WorldKingdom, WorldPos } from '../net/worldTypes';
+import type { KingdomShape } from './kingdomShape';
 
 export const OPEN_WORLD_WIDTH_PLOTS = 50;
 export const OPEN_WORLD_FRONT_PLOTS = 100;
@@ -68,6 +69,9 @@ export interface NeighbourPlacement {
   borderPlots: number;
   patternIndex: number;
   seed: number;
+  /** V3.20: his real buildings/layout, when published. */
+  shape: KingdomShape | null;
+  population: number;
 }
 
 /** Adjacent kingdoms (Chebyshev 1) placed on the ground around me. */
@@ -87,6 +91,8 @@ export function neighbourPlacements(
       borderPlots: OPEN_WORLD_BORDER_PLOTS,
       patternIndex: terrainPatternForKingdomIndex(kingdomIndexForPos(k)),
       seed: terrainSeedForIdentity(k.uid),
+      shape: k.shape ?? null,
+      population: k.population ?? 0,
     });
   }
   return out.sort((a, b) => a.dy - b.dy || a.dx - b.dx || a.uid.localeCompare(b.uid));
