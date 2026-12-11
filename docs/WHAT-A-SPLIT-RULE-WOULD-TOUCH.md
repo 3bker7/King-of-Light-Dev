@@ -1,46 +1,51 @@
 # What a split rule would touch
 
-Measured 2026-12-11 with the economy built the way the game builds it, seeds 5 and 13, at year 120, counting households by
-how many adults they hold. Nothing in the working copy was changed.
+## Correction
 
-## Households by size, in adults
+The first version of this note said twenty one households hold fifty six percent of the adults and fifty two hold
+seventy two, and that a split rule would break up a hundred and seventy three and three hundred and sixty four
+households. Those figures were wrong. The measurement buckets households by adult-equivalents, not by a count of adults,
+and the buckets therefore do not add up to the number of households. The correct figures are below, and the counts of
+households a split rule would break up are not something this measurement can give. The commit that carried the wrong
+numbers is the one before this note's current version, and it stands in the history.
 
-| adults in the household | seed 5 households | seed 13 households |
-|---|---|---|
-| 1 | 72 | 162 |
-| 2 to 5 | 113 | 171 |
-| 6 to 10 | 24 | 43 |
-| 11 to 50 | 15 | 45 |
-| 51 to 200 | 6 | 5 |
-| more than 200 | 0 | 2 |
+Measured 2026-12-11 with the economy built the way the game builds it, seeds 5 and 13, at year 120, bucketing households
+by their adult-equivalents. Nothing in the working copy was changed.
+
+## Households by adult-equivalents
+
+| adult-equivalents | seed 5 households | adult-equivalents | seed 13 households | adult-equivalents |
+|---|---|---|---|---|
+| 1 | 72 | 72 | 162 | 162 |
+| 2 to 5 | 113 | 374 | 171 | 551 |
+| 6 to 10 | 24 | 180 | 43 | 317 |
+| 11 to 50 | 15 | 354 | 45 | 923 |
+| 51 to 200 | 6 | 456 | 5 | 479 |
+| more than 200 | 0 | 0 | 2 | 768 |
+| **all households in these buckets** | **230** | **1,436** | **428** | **3,200** |
+
+The kingdom has four hundred and forty seven households on seed 5 and eight hundred and forty seven on seed 13, so the
+buckets cover two hundred and thirty and four hundred and twenty eight of them: the rest hold less than one
+adult-equivalent each, which is a household of children or of adults with almost nothing.
 
 ## What it says
 
-**A quarter of households are already family sized.** A hundred and thirteen of four hundred and forty seven on one
-kingdom, a hundred and seventy one of eight hundred and forty seven on the other.
+**The few largest households hold most of the adult-equivalents.** Twenty one households hold nine hundred and ninety of
+the one thousand four hundred and thirty six adult-equivalents on seed 5, sixty nine percent; fifty two hold two thousand
+four hundred and eighty seven of three thousand two hundred on seed 13, seventy eight percent.
 
-**Most of the adults are in the few largest.** Twenty one households hold fifty six percent of all the adults on one
-kingdom; fifty two hold seventy two percent on the other.
+**A quarter of households sit at a family's size.** A hundred and thirteen and a hundred and seventy one households hold
+two to five adult-equivalents.
 
-**So a split rule would touch a lot of households and most of the people.** Cutting every household down to five adults
-would break up a hundred and seventy three households on one kingdom and three hundred and sixty four on the other, and
-move the adults in them into new ones.
-
-## What a split rule would change, in order
-
-- **The number of households.** From four hundred and forty seven to well over six hundred on one kingdom.
-- **The crown's ground.** Every new household falls short of what its adults need and claims a homestead, so the crown
-  would give away more: of the order of a few hundred units against the hundred and thirty thousand it holds, which is
-  small.
-- **The tax base.** Each new household is taxed on its own income rather than the clan's average, so the crown would
-  collect more, because the clan's averaging is what shelters the rich.
+**What a split rule would touch cannot be read from this table.** The table counts adult-equivalents, so it cannot say how
+many adults live in each household, and a split rule would be written in adults. That measurement is the next one, not
+this one.
 
 ## What it means
 
-A split rule is the one change that would make the model's unit match the game's, and it is a change to the model's own
-mechanics, not a setting. It would raise the crown's income, raise the number of households, and change every
-per-household number in this series.
+The clan finding stands: a few households hold most of the kingdom's people and most of its wealth, and every
+per-household figure in this series is a figure about them.
 
-Whether to make it is Ahmed's call, and nothing has been changed.
+What is not yet measured is the exact shape a split rule would have to cut, and this note no longer claims to know it.
 
 Nothing in the working copy was changed and nothing was tuned.
