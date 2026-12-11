@@ -4,22 +4,28 @@ import { REFRESH_HINT_AR, REFRESH_LABEL_AR, refreshNow } from './loadingRefresh'
 
 /**
  * V3.15 shared loading-screen refresh: moderate size, owner's exact
- * hint, ONE tap works immediately. data-no-fullscreen keeps the tap
- * from being consumed by first-tap fullscreen (the old two-tap bug).
+ * hint, ONE tap works immediately, at the bottom of the loading card.
+ * V3.28: animation starts on pointerdown (instant feedback, before
+ * click), state is set before reload, icon spins + button pulses.
  */
 export function LoadingRefreshButton({ dark = true }: { dark?: boolean }) {
   const [refreshing, setRefreshing] = useState(false);
+  const start = () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    refreshNow();
+  };
   return (
     <div className="mt-4 flex flex-col items-center gap-2 text-center">
       <button
         type="button"
         data-no-fullscreen="true"
         aria-label={REFRESH_LABEL_AR}
+        aria-busy={refreshing}
         disabled={refreshing}
-        onClick={() => {
-          if (refreshNow()) setRefreshing(true);
-        }}
-        className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-extrabold shadow transition active:scale-95 disabled:opacity-60 ${
+        onPointerDown={start}
+        onClick={start}
+        className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-extrabold shadow transition-transform duration-75 active:scale-90 ${refreshing ? 'animate-pulse' : ''} ${
           dark
             ? 'bg-[#C9962E] text-[#2B2118] hover:brightness-110'
             : 'bg-emerald-800 text-amber-50 hover:bg-emerald-700'

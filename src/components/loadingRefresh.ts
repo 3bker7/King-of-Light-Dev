@@ -1,13 +1,14 @@
 /**
  * V3.15 — one-tap refresh for every loading screen (owner order).
- * Cause of the previous defect: the refresh affordance only appeared
- * late (boot watchdog) / was absent on React loading states, and the
- * first tap could be spent by the first-tap-fullscreen handler, so the
- * player had to tap twice. Fix: a shared, moderate-size button present
- * from the first moment on every loading surface, excluded from
- * fullscreen capture (data-no-fullscreen), whose FIRST click reloads
- * immediately (cache-busted). Prevention: tests/v315-refresh-button-test.ts
- * pins the exact owner text, presence, size and one-tap wiring.
+ * V3.28 — owner: refresh took ~4s before any visible action. Cause:
+ * state was set AFTER refreshNow() started navigation, so the spin
+ * never painted, and the cache-bust query forced a cold navigation.
+ * Fix: caller animates on pointerdown first; reload fires after one
+ * painted frame (double rAF) and uses plain location.reload() —
+ * entry HTML is served must-revalidate and assets are content-hashed,
+ * so reload is cache-warm yet fresh. Prevention:
+ * tests/v328-refresh-instant-test.ts pins pointerdown animation,
+ * paint-before-reload and no cache-bust param.
  */
 export const REFRESH_HINT_AR =
   'لو طال اكتر من 30 ثانية اضغط على زر الريفريش لتأكيد الاتصال بالانترنت ودخول مملكتك';
@@ -15,16 +16,19 @@ export const REFRESH_LABEL_AR = 'ريفريش';
 
 let refreshGuard = false;
 
-/** Reload once, immediately, cache-busted. Returns false if a refresh
- *  is already in flight (repeat taps are ignored, never required). */
+/** Reload once, fast. Returns false if already in flight. Deferred
+ *  two animation frames so the spin/pulse paints before navigation. */
 export function refreshNow(
-  loc: { href: string; replace: (url: string) => void } =
+  loc: { reload: () => void } =
     typeof window !== 'undefined' ? window.location : (undefined as never),
 ): boolean {
   if (refreshGuard || !loc) return false;
   refreshGuard = true;
-  const u = new URL(loc.href);
-  u.searchParams.set('refresh', String(Date.now()));
-  loc.replace(u.toString());
+  const go = () => loc.reload();
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(() => requestAnimationFrame(go));
+  } else {
+    go();
+  }
   return true;
 }

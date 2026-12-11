@@ -14,7 +14,7 @@ check('exact owner hint in boot fallback', index.includes(HINT));
 check('exact owner hint shared by React loading screens', shared.includes(HINT));
 check('boot refresh button exists from first moment (static HTML, not watchdog-created)', /id="boot-refresh"/.test(index) && index.indexOf('id="boot-refresh"') < index.indexOf('bootWatchdog'));
 check('boot button moderate size (not huge)', /id="boot-refresh"[^>]*font-size:14px/.test(index) && /padding:8px 18px/.test(index));
-check('boot button one click reloads immediately with cache-bust', /boot-refresh[\s\S]{0,600}location\.replace/.test(index));
+check('boot button one tap reloads fast (V3.28 cache-warm reload)', /boot-refresh[\s\S]{0,1200}location\.reload\(\)/.test(index));
 check('React loading state shows refresh button', entry.includes('entry-state-loading') && entry.includes('LoadingRefreshButton'));
 check('classifying (account loading) state shows refresh button', (entry.match(/LoadingRefreshButton/g) || []).length >= 3);
 check('EntryScreen loading surface shows refresh button', entryScreen.includes('LoadingRefreshButton'));
