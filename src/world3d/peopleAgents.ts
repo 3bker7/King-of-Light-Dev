@@ -1437,7 +1437,11 @@ export class PeopleAgentsManager {
     shoeColor?: number | null,
     // V3.51: neighbour body wears his PUBLISHED robe exactly,
     // even for work-uniform roles / pharaonic linen.
-    garmentOverride: THREE.Material | null = null
+    garmentOverride: THREE.Material | null = null,
+    // V3.52: unpublished neighbour — neutral scheme that still
+    // reads as a citizen (skin arms, dark headgear, separated
+    // arm pivots), never one white mass, never guessed colours.
+    neutralNeighbour = false
   ): {
     root: THREE.Group;
     bodyPivot: THREE.Group;
@@ -1593,7 +1597,8 @@ export class PeopleAgentsManager {
         garmentMat =
           effectiveRobeOverride ?? this.manMats[variantIdx % this.manMats.length];
         addPart(this.headGeo, skinMat);
-        addPart(this.turbanGeo, this.bakerMat);
+        addPart(this.turbanGeo, neutralNeighbour
+          ? this.wardrobeMaterial(0x6b5a44) : this.bakerMat);
         break;
     }
 
@@ -1643,10 +1648,13 @@ export class PeopleAgentsManager {
     // hands in the citizen's skin tone
     const makeArm = (side: -1 | 1): THREE.Group => {
       const pivot = new THREE.Group();
-      pivot.position.set(side * 0.27, 1.1, 0);
+      pivot.position.set(side * (neutralNeighbour ? 0.34 : 0.27), 1.1, 0);
       pivot.userData.agentId = agentId;
       bodyPivot.add(pivot);
-      addPart(this.armGeo, garmentMat, pivot);
+      // V3.52: unpublished neighbour arms are bare skin, visibly
+      // separate from the neutral robe (sleeves in robe colour
+      // inside the robe silhouette read as no arms at all).
+      addPart(this.armGeo, neutralNeighbour ? skinMat : garmentMat, pivot);
       addPart(this.handGeo, skinMat, pivot);
       return pivot;
     };
@@ -1785,7 +1793,7 @@ export class PeopleAgentsManager {
     limbs: AgentLimbs;
     role: CitizenRoleId;
   } {
-    const NEUTRAL_CLOTH = 0xcfc4ae;
+    const NEUTRAL_CLOTH = 0xa08b6d; // V3.52 mid neutral, not near-white
     const role = (appearance?.role ?? 'man') as CitizenRoleId;
     const skinTones = [0xd2a47c, 0xbd8c5f, 0x8a5f3d];
     const variant = appearance
@@ -1795,15 +1803,19 @@ export class PeopleAgentsManager {
     const robeMat = this.wardrobeMaterial(appearance?.robe ?? NEUTRAL_CLOTH);
     const built = this.createAgentMesh(
       -1, role, variant, robeMat,
-      appearance ? appearance.shoes : NEUTRAL_CLOTH,
+      appearance ? appearance.shoes : 0x5a4632,
       robeMat,
+      !appearance,
     );
-    if (appearance) {
+    {
+      // Published: his real accent. Unpublished: dark neutral
+      // trim separating head from torso (declared, not guessed).
+      const accent = appearance ? appearance.accent : 0x6b5a44;
       const collar = new THREE.Mesh(
         this.collarGeo,
         this.touchSafe
-          ? new THREE.MeshBasicMaterial({ color: appearance.accent, side: THREE.DoubleSide })
-          : this.wardrobeMaterial(appearance.accent),
+          ? new THREE.MeshBasicMaterial({ color: accent, side: THREE.DoubleSide })
+          : this.wardrobeMaterial(accent),
       );
       collar.name = 'neighbourAccent';
       built.bodyPivot.add(collar);
