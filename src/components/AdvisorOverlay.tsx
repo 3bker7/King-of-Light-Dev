@@ -65,6 +65,14 @@ interface AdvisorOverlayProps {
   // overlay keep working read-only).
   onSetSalarySystem?: (mode: SalarySystemMode) => void;
   onSetMinimumWage?: (amount: number) => void;
+  // V3.55: investment/land requests decided here by the king —
+  // approve pays the grant ask from the treasury and starts the
+  // project; reject is recorded on the citizen (cooldown + memory).
+  onResolveLandRequest?: (
+    requestId: string,
+    approve: boolean,
+    rejectReason?: string
+  ) => void;
 }
 
 const SEVERITY_META: Record<
@@ -376,6 +384,7 @@ export function AdvisorOverlay({
   onSetSalarySystem,
   onSetMinimumWage,
   onMarkDailyBriefingsRead,
+  onResolveLandRequest,
 }: AdvisorOverlayProps) {
   const unreadCount = useMemo(
     () => countUnreadFaxes(state.officeFaxes),
@@ -609,6 +618,67 @@ export function AdvisorOverlay({
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto parchment-scroll p-3.5 space-y-3 text-xs">
+          {/* V3.55: investment requests — who, how much in total, why,
+              and the land/project/grant/reserve breakdown, decided
+              here. Derived live from state.landRequests every render,
+              so a new/resolved request updates instantly. */}
+          {state.landRequests.length > 0 && (
+            <div className="space-y-2">
+              <div className="font-extrabold text-[#2B2118]">
+                طلبات استثمار المواطنين ({state.landRequests.length})
+              </div>
+              {state.landRequests.map((req) => {
+                const applicant = state.citizens.find((c) => c.id === req.citizenId);
+                const grantAsk = req.grantAsk ?? 0;
+                const projectCost = req.projectCost ?? Math.max(0, req.totalCost - req.price);
+                const reserveGold = req.reserveGold ?? 0;
+                const planTotal = req.planTotal ?? req.price + projectCost + reserveGold;
+                const treasuryShort = grantAsk > state.gold;
+                return (
+                  <div key={req.id} className="p-2.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] space-y-1.5 text-[11px]">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-extrabold text-[#2B2118] truncate">
+                        {applicant?.name ?? 'مواطن'} — {STRINGS.themes[req.businessThemeId].name}
+                      </span>
+                      <span className="font-extrabold text-[#8A5F12] shrink-0 tabular-nums-latin">
+                        الإجمالي {planTotal} ذهب
+                      </span>
+                    </div>
+                    <div className="text-[#14524A] font-extrabold">{req.reasonAr}</div>
+                    <div className="text-[#4F3F2B] font-bold tabular-nums-latin">
+                      الأرض {req.price} + المشروع {projectCost} + احتياطي {reserveGold}
+                      {' '}· يمتلك {req.selfContribution} · يطلب منحة {grantAsk} ذهب
+                      {' '}· الخزينة {state.gold}
+                    </div>
+                    {treasuryShort && (
+                      <div className="text-[#A83629] font-extrabold">
+                        الخزينة لا تكفي المنحة الآن — القبول محظور حتى تتوفر، والطلب باقٍ.
+                      </div>
+                    )}
+                    {onResolveLandRequest && (
+                      <div className="grid grid-cols-2 gap-1.5 pt-1">
+                        <button
+                          type="button"
+                          disabled={treasuryShort}
+                          onClick={() => onResolveLandRequest(req.id, true)}
+                          className="py-1.5 px-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-[11px] font-extrabold transition-colors"
+                        >
+                          {grantAsk > 0 ? `قبول ومنح ${grantAsk}` : 'قبول'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onResolveLandRequest(req.id, false, 'not_needed')}
+                          className="py-1.5 px-2 rounded-lg border border-[#DFB9B3] bg-[#FBF0EE] hover:bg-[#F5DDD9] text-[#A83629] text-[11px] font-extrabold transition-colors"
+                        >
+                          رفض
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
           {activeTab === 'daily' && (
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">

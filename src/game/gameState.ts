@@ -4762,6 +4762,17 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       });
 
       if (!res.resolved) {
+        // V3.55: honest block (treasury cannot cover the grant) —
+        // request stays pending, king reads the real reason.
+        if (res.blockedReasonAr) {
+          return {
+            ...state,
+            toasts: appendToasts(state.toasts, [
+              createToast(res.blockedReasonAr, 'warning'),
+            ]),
+            pendingAudioCue: makeCue('error'),
+          };
+        }
         if (res.landRequests === state.landRequests) {
           return state;
         }
@@ -4776,13 +4787,17 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       }
 
       let nextLedger = state.ledger;
-      if (res.ledgerItem) {
+      for (const item of res.ledgerItems.length > 0
+        ? res.ledgerItems
+        : res.ledgerItem
+          ? [res.ledgerItem]
+          : []) {
         nextLedger = appendLedger(
           nextLedger,
           state.day,
-          res.ledgerItem.kind,
-          res.ledgerItem.amount,
-          res.ledgerItem.labelAr
+          item.kind,
+          item.amount,
+          item.labelAr
         );
       }
 
@@ -4792,8 +4807,11 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             month: state.totalMonths,
             kind: 'land_sale',
             labelAr: 'الموافقة على بيع أرض لمواطن',
-            projectedAr: `إيراد فوري +${saleAmount} ذهب وضريبة أعمال 10% مستقبلاً`,
-            projectedValue: saleAmount,
+            projectedAr:
+              res.grantPaid > 0
+                ? `منحة استثمار -${res.grantPaid} ذهب وإيراد أرض +${saleAmount} ذهب وضريبة أعمال 10% مستقبلاً`
+                : `إيراد فوري +${saleAmount} ذهب وضريبة أعمال 10% مستقبلاً`,
+            projectedValue: saleAmount - res.grantPaid,
           })
         : logDecree(state.decrees, {
             month: state.totalMonths,
@@ -4804,7 +4822,9 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           });
 
       const toastMsg = res.approved
-        ? `تم بيع الأرض بنجاح (+${res.ledgerItem?.amount ?? 0} ذهب)`
+        ? res.grantPaid > 0
+          ? `مُنح الاستثمار (-${res.grantPaid} ذهب) وبيعت الأرض (+${res.ledgerItem?.amount ?? 0} ذهب) — مشروعه يبدأ`
+          : `تم بيع الأرض بنجاح (+${res.ledgerItem?.amount ?? 0} ذهب)`
         : 'تم رفض طلب شراء الأرض';
 
       const updated: GameState = {

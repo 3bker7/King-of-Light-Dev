@@ -380,6 +380,7 @@ const VALID_MEMORY_KINDS: ReadonlySet<string> = new Set<CitizenMemoryKind>([
   'death_in_family',
   'land_bought',
   'land_denied',
+  'investment_grant',
   // V5 Prompt 12: illness enters the citizen's own memory.
   'fell_ill',
   'recovered',
@@ -489,6 +490,10 @@ export function memoryTextAr(memory: CitizenMemory): string {
         : 'اشترى أرضاً';
     case 'land_denied':
       return 'رُفض طلبه لشراء أرض';
+    case 'investment_grant':
+      return memory.amount !== null && memory.amount > 0
+        ? `منحه الملك ${memory.amount} ذهب ليستثمر`
+        : 'منحه الملك منحة استثمار';
     case 'fell_ill':
       return 'أصابه المرض';
     case 'recovered':
@@ -556,6 +561,8 @@ function memoryOpinionWeight(
       return 5;
     case 'land_denied':
       return -5;
+    case 'investment_grant':
+      return 8;
     // V5 Prompt 12: illness under this king's roof colours his view a
     // little — sickness saddens, recovery under a working clinic lifts.
     case 'fell_ill':

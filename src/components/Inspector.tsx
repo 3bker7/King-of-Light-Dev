@@ -1945,6 +1945,13 @@ export function Inspector({
                           {req.crewNeeded}
                         </span>
                       </div>
+                      {(req.grantAsk ?? 0) > 0 && (
+                        <div className="text-[#8A5F12] font-extrabold tabular-nums-latin">
+                          يطلب منحة استثمار {req.grantAsk} ذهب · احتياطي بعد
+                          الاستثمار {req.reserveGold ?? 0} · إجمالي الخطة{' '}
+                          {req.planTotal ?? req.totalCost}
+                        </div>
+                      )}
                       <div className="text-[#7C684C]">
                         إن تعذّر البناء 3 أشهر تعود الأرض للتاج.
                       </div>

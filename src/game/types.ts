@@ -910,6 +910,8 @@ export type CitizenMemoryKind =
   | 'death_in_family'
   | 'land_bought'
   | 'land_denied'
+  // V3.55: royal investment grant received (amount = grant gold).
+  | 'investment_grant'
   // V5 Prompt 12: the citizen's own illness story enters his memory —
   // falling ill saddens him, recovery lifts him (decisions.ts weights).
   | 'fell_ill'
@@ -1835,6 +1837,16 @@ export interface LandRequest {
   selfContribution: number;
   totalCost: number;
   crewNeeded: number;
+  /** V3.55 investment plan (absent on pre-V3.55 / self-funded legacy
+   *  requests): grantAsk = deficit the king is asked to grant from
+   *  the treasury; reserveGold = extra reserve kept after investing
+   *  (a plot price or half, raised to the real class-score gap);
+   *  projectCost = derived build + materials estimate; planTotal =
+   *  land price + projectCost + reserveGold. */
+  grantAsk?: number;
+  reserveGold?: number;
+  projectCost?: number;
+  planTotal?: number;
 }
 
 /** Chain Step 3, element 2: priority class of a business signal. */

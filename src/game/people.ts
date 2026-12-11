@@ -298,6 +298,7 @@ export const INFLUENCE_REPUTATION_PULL = 0.05;
 
 const NOTABLE_MEMORY_KINDS: ReadonlySet<string> = new Set([
   'land_bought',
+  'investment_grant',
   'child_born',
   'job_gained',
   'got_housing',

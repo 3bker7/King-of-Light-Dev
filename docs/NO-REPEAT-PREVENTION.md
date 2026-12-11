@@ -1248,3 +1248,18 @@ really feed) plus unstaffed/degraded clinic and degraded shop+well
 negatives, so a future "fix" cannot pass by disabling the real
 chain, and no treatment line can appear when treated=0. Guard runs
 with tsx/bun directly; keep it in every clinic/shop change.
+
+## V3.55 — NPC investment grant (owner list 2026-12-11)
+Gap: land requests existed only for citizens who could pay land+
+build in full cash; no grant ask, no reserve, advisor never showed
+applicants. Fix: computeInvestmentPlan (land + project incl.
+materials at live prices + reserve = plot/half-plot by ambition,
+raised to the real classes.ts investor-score gap; grantAsk =
+deficit), generation gate = self-fund >=50% of land+project,
+approval moves treasury->citizen grant then citizen->treasury land
+price (gold conserved, ledger lines for both, memory
+investment_grant), poor treasury blocks honestly keeping the
+request, advisor + inspector show who/total/why/breakdown with real
+approve/reject. Guard: tests/v355-npc-investment-grant-test.ts
+(20 checks, fail-first). Never reintroduce a full-cash-only gate
+or a silent lapse for a grant the treasury cannot cover.

@@ -3925,6 +3925,14 @@ export default function App() {
           onMarkDailyBriefingsRead={() =>
             dispatch({ type: 'MARK_DAILY_BRIEFINGS_READ' })
           }
+          onResolveLandRequest={(requestId, approve, rejectReason) =>
+            dispatch({
+              type: 'RESOLVE_LAND_REQUEST',
+              requestId,
+              approve,
+              rejectReason,
+            })
+          }
           onClose={() => setAdvisorOverlayOpen(false)}
         />
       )}

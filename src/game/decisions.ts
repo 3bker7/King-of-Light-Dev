@@ -72,6 +72,7 @@ export const MOOD_MEMORY_WEIGHTS: Record<CitizenMemoryKind, number> = {
   prayer_attended: 5,
   job_lost: -20,
   land_denied: -12,
+  investment_grant: 18,
   death_in_family: -40,
   // V5 Prompt 12: falling ill weighs on the mood; recovery lifts it.
   fell_ill: -15,

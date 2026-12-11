@@ -1,4 +1,9 @@
-import { BASE_BUY_PRICES, THEMES } from './constants';
+import { BASE_BUY_PRICES, THEMES, WAGE_BY_THEME } from './constants';
+import {
+  CLASS_BANDS,
+  CLASS_SCORE_INCOME_MONTHS,
+  CLASS_SCORE_PER_BUSINESS,
+} from './classes';
 import { derivedBuildCost } from './pricing';
 import {
   computeBusinessSignals,
@@ -402,6 +407,71 @@ export function selfContributionThreshold(
  * real practised skill in the theme's own profession. Skill is an
  * eligibility condition that cannot be bought.
  */
+/** V3.55 — the intending investor's own arithmetic (owner spec):
+ *  land price + project price + grant ask (his deficit, asked of the
+ *  king) + extra reserve. The reserve is a full plot price for the
+ *  driven, half a plot for the ambitious / skilled, raised when
+ *  needed to the REAL class-score gap (classes.ts: investor enter
+ *  band minus one business' score minus 3 months of the theme's real
+ *  wage) so that after investing he is counted among the rich /
+ *  investors instead of being drained by his own project. Project
+ *  price = derived build cost + materials at live prices with the
+ *  same 1.25 import factor processPrivateConstruction charges, so
+ *  the reserve is not silently eaten by construction. No invented
+ *  numbers: every term reads a live game price or band. */
+export interface InvestmentPlan {
+  landPrice: number;
+  projectCost: number;
+  reserveGold: number;
+  planTotal: number;
+  grantAsk: number;
+  selfContribution: number;
+}
+export function computeInvestmentPlan(input: {
+  citizen: Citizen;
+  landPrice: number;
+  crownPlotPrice: number;
+  themeId: ThemeId;
+  prices?: PriceMap;
+}): InvestmentPlan {
+  const landPrice = Math.max(0, Math.floor(input.landPrice));
+  const def = THEMES[input.themeId];
+  let materials = 0;
+  if (def?.materialCosts) {
+    for (const [res, needed] of Object.entries(def.materialCosts) as Array<
+      [TradedResourceKey, number]
+    >) {
+      if (needed <= 0) continue;
+      const unit = input.prices?.[res] ?? BASE_BUY_PRICES[res] ?? 1;
+      materials += needed * unit * 1.25;
+    }
+  }
+  const projectCost =
+    derivedBuildCost(input.themeId, input.prices) + Math.ceil(materials);
+  const crownPlot = Math.max(0, Math.floor(input.crownPlotPrice));
+  const ambition = input.citizen.traits?.ambition;
+  const plotReserve =
+    ambition === 'driven' ? crownPlot : Math.ceil(crownPlot / 2);
+  const classGap = Math.max(
+    0,
+    CLASS_BANDS.investor.enter -
+      CLASS_SCORE_PER_BUSINESS -
+      CLASS_SCORE_INCOME_MONTHS * (WAGE_BY_THEME[input.themeId] ?? 0)
+  );
+  const crew = def?.workers ?? 1;
+  const reserveGold = Math.max(plotReserve, classGap, crew);
+  const planTotal = landPrice + projectCost + reserveGold;
+  const selfContribution = Math.max(0, Math.floor(input.citizen.wealth));
+  return {
+    landPrice,
+    projectCost,
+    reserveGold,
+    planTotal,
+    grantAsk: Math.max(0, planTotal - selfContribution),
+    selfContribution,
+  };
+}
+
 export function meetsBusinessRequesterTraits(
   citizen: Citizen,
   themeId: ThemeId
@@ -562,6 +632,7 @@ export function runMonthlyLandRequests(input: {
       targetCube: Cube;
       price: number;
       skill: number;
+      plan: InvestmentPlan;
     }
     const candidates: Candidate[] = [];
     for (const c of input.citizens) {
@@ -622,11 +693,22 @@ export function runMonthlyLandRequests(input: {
       );
       if (!targetCube) continue;
 
-      const price = Math.ceil(
-        PRIVATE_LAND_PRICE_MULTIPLIER * getCubePurchasePrice(input.cubes, targetCube)
-      );
-      // Self-contribution: 50% of (land price + derived build cost).
-      if (c.wealth + (c.wageSilver ?? 0) / 100 < selfContributionThreshold(price, theme, input.prices) * Math.max(0.7, Math.min(1.6, input.founderThresholdMultiplier ?? 1))) {
+      const crownPlotPrice = getCubePurchasePrice(input.cubes, targetCube);
+      const price = Math.ceil(PRIVATE_LAND_PRICE_MULTIPLIER * crownPlotPrice);
+      // V3.55: the intending investor computes his whole plan —
+      // land + project + reserve — and asks the king only for his
+      // deficit (grantAsk). He must still self-fund at least
+      // SELF_CONTRIBUTION_SHARE of land+project: the grant tops up a
+      // real stake, it never replaces it. A citizen who can fund the
+      // whole plan asks grant 0 exactly as before.
+      const plan = computeInvestmentPlan({
+        citizen: c,
+        landPrice: price,
+        crownPlotPrice,
+        themeId: theme,
+        prices: input.prices,
+      });
+      if (c.wealth + (c.wageSilver ?? 0) / 100 < SELF_CONTRIBUTION_SHARE * (price + plan.projectCost) * Math.max(0.7, Math.min(1.6, input.founderThresholdMultiplier ?? 1))) {
         continue;
       }
 
@@ -635,6 +717,7 @@ export function runMonthlyLandRequests(input: {
         targetCube,
         price,
         skill: skillLevelFor(c, theme),
+        plan,
       });
     }
 
@@ -652,7 +735,6 @@ export function runMonthlyLandRequests(input: {
 
     const best = candidates[0];
     landRequestSeq += 1;
-    const buildCost = derivedBuildCost(theme, input.prices);
     const newReq: LandRequest = {
       id: `lreq-${currentMonth}-${best.citizen.id}-${landRequestSeq}`,
       citizenId: best.citizen.id,
@@ -663,9 +745,13 @@ export function runMonthlyLandRequests(input: {
       signal: signal.kind,
       source: signal.source,
       reasonAr: signal.reasonAr,
-      selfContribution: best.citizen.wealth,
-      totalCost: best.price + buildCost,
+      selfContribution: best.plan.selfContribution,
+      totalCost: best.price + best.plan.projectCost,
       crewNeeded: THEMES[theme]?.workers ?? 1,
+      grantAsk: best.plan.grantAsk,
+      reserveGold: best.plan.reserveGold,
+      projectCost: best.plan.projectCost,
+      planTotal: best.plan.planTotal,
     };
     generated.push(newReq);
     pendingCitizenIds.add(best.citizen.id);
@@ -713,6 +799,12 @@ export function resolveLandRequest(input: {
   resolved: boolean;
   approved: boolean;
   ledgerItem: PrivateLandLedgerItem | null;
+  /** V3.55: every ledger line this resolution moves (grant + sale). */
+  ledgerItems: PrivateLandLedgerItem[];
+  /** V3.55: set when approval is honestly blocked (treasury cannot
+   *  cover the grant ask) — the request stays pending. */
+  blockedReasonAr: string | null;
+  grantPaid: number;
 } {
   const reqIndex = input.landRequests.findIndex((r) => r.id === input.requestId);
   if (reqIndex === -1) {
@@ -726,6 +818,9 @@ export function resolveLandRequest(input: {
       resolved: false,
       approved: false,
       ledgerItem: null,
+      ledgerItems: [],
+      blockedReasonAr: null,
+      grantPaid: 0,
     };
   }
 
@@ -770,6 +865,9 @@ export function resolveLandRequest(input: {
       resolved: true,
       approved: false,
       ledgerItem: null,
+      ledgerItems: [],
+      blockedReasonAr: null,
+      grantPaid: 0,
     };
   }
 
@@ -783,9 +881,30 @@ export function resolveLandRequest(input: {
   const capReached =
     countPrivatePlots(input.cubes) >= getPrivatePlotCap(input.cubes);
 
+  // V3.55: the grant ask is part of the request; a treasury that
+  // cannot cover it blocks approval honestly — the request stays
+  // pending and no gold moves, instead of lapsing silently.
+  const grantAsk = Math.max(0, Math.floor(req.grantAsk ?? 0));
+  if (grantAsk > 0 && Math.floor(input.gold) < grantAsk) {
+    return {
+      cubes: input.cubes,
+      citizens: input.citizens,
+      landRequests: input.landRequests,
+      policeRecords: input.policeRecords,
+      gold: input.gold,
+      citizenWealth: sumCitizenWealth(input.citizens),
+      resolved: false,
+      approved: false,
+      ledgerItem: null,
+      ledgerItems: [],
+      blockedReasonAr: `الخزينة لا تكفي منحة الاستثمار المطلوبة (${grantAsk} ذهب) — الطلب باقٍ حتى تتوفر`,
+      grantPaid: 0,
+    };
+  }
+
   const isValid =
     Boolean(citizen) &&
-    citizen!.wealth + (citizen!.wageSilver ?? 0) / 100 >= req.price &&
+    citizen!.wealth + grantAsk + (citizen!.wageSilver ?? 0) / 100 >= req.price &&
     !alreadyOwnsPlot &&
     Boolean(cube) &&
     (cube.owner === 'player' || isPurchasableNeutralCube(input.cubes, cube)) &&
@@ -815,6 +934,9 @@ export function resolveLandRequest(input: {
       resolved: true,
       approved: false,
       ledgerItem: null,
+      ledgerItems: [],
+      blockedReasonAr: null,
+      grantPaid: 0,
     };
   }
 
@@ -833,8 +955,41 @@ export function resolveLandRequest(input: {
     ledger: [],
     day: 0,
   };
+  // V3.55: grant first (treasury -> citizen, real gold, no minting),
+  // then the land sale (citizen -> treasury) on the topped-up slice.
+  let grantSlice = slice;
+  let grantMoved = 0;
+  if (grantAsk > 0) {
+    const gtx = transferGold(slice, {
+      from: 'treasury',
+      to: 'citizens',
+      citizenId: citizen.id,
+      amount: grantAsk,
+      kind: 'gift',
+      labelAr: `منحة استثمار للمواطن ${citizen.name}`,
+      exact: true,
+    });
+    if (!gtx.ok) {
+      return {
+        cubes: input.cubes,
+        citizens: input.citizens,
+        landRequests: input.landRequests,
+        policeRecords: input.policeRecords,
+        gold: input.gold,
+        citizenWealth: sumCitizenWealth(input.citizens),
+        resolved: false,
+        approved: false,
+        ledgerItem: null,
+        ledgerItems: [],
+        blockedReasonAr: 'تعذّر صرف منحة الاستثمار من الخزينة — الطلب باقٍ',
+        grantPaid: 0,
+      };
+    }
+    grantSlice = gtx.state;
+    grantMoved = gtx.moved;
+  }
   const saleLabel = `بيع أرض للمواطن ${citizen.name}`;
-  const tx = transferGold(slice, {
+  const tx = transferGold(grantSlice, {
     from: 'citizens',
     to: 'treasury',
     citizenId: citizen.id,
@@ -854,6 +1009,9 @@ export function resolveLandRequest(input: {
       resolved: true,
       approved: false,
       ledgerItem: null,
+      ledgerItems: [],
+      blockedReasonAr: null,
+      grantPaid: 0,
     };
   }
 
@@ -875,15 +1033,24 @@ export function resolveLandRequest(input: {
         amount: req.price,
       }
     );
+    const withGrantMemory =
+      grantMoved > 0
+        ? addCitizenMemory(withMemory, {
+            month: currentMonth,
+            kind: 'investment_grant',
+            cubeId: cube.id,
+            amount: grantMoved,
+          })
+        : withMemory;
     // Politics substrate: an approval won under a declared rule is a
     // royal act the citizen remembers — it is part of why the next
     // founder trusts the gate (note §1).
     return input.politicsEnabled === true
       ? {
-          ...withMemory,
-          royalMemory: recordRoyalAct(withMemory.royalMemory, currentMonth, 'land_approved', req.price),
+          ...withGrantMemory,
+          royalMemory: recordRoyalAct(withGrantMemory.royalMemory, currentMonth, 'land_approved', req.price),
         }
-      : withMemory;
+      : withGrantMemory;
   });
 
   const nextCubes = input.cubes.map((c) =>
@@ -924,6 +1091,22 @@ export function resolveLandRequest(input: {
       amount: tx.moved,
       labelAr: formatTransferLabelAr('citizens', 'treasury', saleLabel),
     },
+    ledgerItems: [
+      ...(grantMoved > 0
+        ? [{
+            kind: 'gift' as LedgerKind,
+            amount: -grantMoved,
+            labelAr: formatTransferLabelAr('treasury', 'citizens', `منحة استثمار للمواطن ${citizen.name}`),
+          }]
+        : []),
+      {
+        kind: 'land' as LedgerKind,
+        amount: tx.moved,
+        labelAr: formatTransferLabelAr('citizens', 'treasury', saleLabel),
+      },
+    ],
+    blockedReasonAr: null,
+    grantPaid: grantMoved,
   };
 }
 
@@ -1055,6 +1238,15 @@ export function sanitizePrivateLandOnHydrate(
           Number.isFinite(rawSignal.crewNeeded)
             ? Math.max(0, Math.floor(rawSignal.crewNeeded))
             : THEMES[r.businessThemeId]?.workers ?? 1,
+        // V3.55 plan fields: floored/clamped; absent stays absent.
+        ...(typeof rawSignal.grantAsk === 'number' && Number.isFinite(rawSignal.grantAsk)
+          ? { grantAsk: Math.max(0, Math.floor(rawSignal.grantAsk)) } : {}),
+        ...(typeof rawSignal.reserveGold === 'number' && Number.isFinite(rawSignal.reserveGold)
+          ? { reserveGold: Math.max(0, Math.floor(rawSignal.reserveGold)) } : {}),
+        ...(typeof rawSignal.projectCost === 'number' && Number.isFinite(rawSignal.projectCost)
+          ? { projectCost: Math.max(0, Math.floor(rawSignal.projectCost)) } : {}),
+        ...(typeof rawSignal.planTotal === 'number' && Number.isFinite(rawSignal.planTotal)
+          ? { planTotal: Math.max(0, Math.floor(rawSignal.planTotal)) } : {}),
       });
     }
   }
