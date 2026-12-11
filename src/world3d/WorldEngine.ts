@@ -100,6 +100,7 @@ import {
   cellToWorldCenter,
   extractUnionLoops,
   fbmNoise,
+  getBaseDesertHeight,
   getLandformWeightsAt,
   getOwnedBlendAt,
   getOwnedTerritoryBounds,
@@ -632,6 +633,7 @@ export class WorldEngine {
   private readonly embassyGroup = new THREE.Group();
   private readonly neighbourGroup = new THREE.Group();
   private neighbourSignature = '';
+  private ownTerrainSeed = 0;
   private neighbourPositions = new Map<string,{x:number;z:number}>();
   private readonly embassyBuildingHandles: BuildingVisualHandle[] = [];
   private readonly embassyFlagDisposables: Array<{
@@ -1621,6 +1623,54 @@ export class WorldEngine {
       // missing from the old style table (diamond_shop, signal_tower,
       // cemetery, farm…) fell back to pale plateau colour: the white
       // shapes the owner saw while the banner named real buildings.
+      // V3.27 (owner: visit like the real thing — same terrain and
+      // interface/look of his kingdom, not buildings only): sample
+      // HIS terrain seed + pattern colours/heights on a patch under
+      // his kingdom, brick paving under his building cells, then
+      // restore my own seed so my terrain never changes.
+      {
+        setKingdomTerrainSeed(n.seed);
+        const SEG = 44, SIZE = 76;
+        const geo = new THREE.PlaneGeometry(SIZE, SIZE, SEG, SEG);
+        geo.rotateX(-Math.PI / 2);
+        const pos = geo.attributes.position;
+        const colors = new Float32Array(pos.count * 3);
+        const cDesert = new THREE.Color(pat.desert);
+        const cPlain = new THREE.Color(pat.plain);
+        const cPlateau = new THREE.Color(pat.plateau);
+        const tmp = new THREE.Color();
+        for (let i = 0; i < pos.count; i++) {
+          const lx = pos.getX(i), lz = pos.getZ(i);
+          const wx = 45 + lx / 0.42, wz = 45 + lz / 0.42;
+          const w = getLandformWeightsAt(wx, wz);
+          tmp.copy(cDesert).multiplyScalar(w.desert)
+            .add(cPlain.clone().multiplyScalar(w.plain))
+            .add(cPlateau.clone().multiplyScalar(w.plateau));
+          colors[i * 3] = tmp.r; colors[i * 3 + 1] = tmp.g; colors[i * 3 + 2] = tmp.b;
+          pos.setY(i, getBaseDesertHeight(wx, wz) * 0.42 - 0.06);
+        }
+        geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        geo.computeVertexNormals();
+        const patch = new THREE.Mesh(geo,
+          new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }));
+        g.add(patch);
+        setKingdomTerrainSeed(this.ownTerrainSeed);
+        // Brick kingdom paving under his real building cells — the
+        // same brick interface his own kingdom floor shows.
+        const paved = new Set<string>();
+        for (const cell of n.shape?.cells ?? []) {
+          const k = `${cell.r},${cell.c}`;
+          if (paved.has(k) || cell.theme === 'sea') continue;
+          paved.add(k);
+          const tile = new THREE.Mesh(
+            new THREE.BoxGeometry(4.2, 0.18, 4.2),
+            new THREE.MeshBasicMaterial({ color: 0xc8a165, fog: false })
+          );
+          tile.position.set((cell.c - 5.5) * 4.2, 0.09, (cell.r - 5.5) * 4.2);
+          tile.name = 'visitBrickPaving';
+          g.add(tile);
+        }
+      }
       const cells = n.shape?.cells ?? [];
       if (cells.length > 0) {
         const seen = new Map<string, number>();
@@ -1686,7 +1736,8 @@ export class WorldEngine {
     }
   }
   public applyTerrainIdentity(identity: string): void {
-    setKingdomTerrainSeed(terrainSeedForIdentity(identity));
+    this.ownTerrainSeed = terrainSeedForIdentity(identity);
+    setKingdomTerrainSeed(this.ownTerrainSeed);
     const cubes = this.latestState?.cubes;
     if (!cubes) return;
     const sea = cubes.filter((c) => (c.owner === 'player' && c.themeId === 'sea') || (c.naturalFeature === 'sea' && c.owner !== 'player'))

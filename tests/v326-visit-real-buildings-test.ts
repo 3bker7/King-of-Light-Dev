@@ -13,5 +13,5 @@ check('visit uses real building visuals', /createBuildingVisual\(/.test(seg));
 check('no generic pale box style table', !seg.includes('THEME_STYLE'));
 check('no plateau-colour fallback for unknown themes', !/color: pat\.plateau, h: 5/.test(seg));
 check('sea rendered blue water, not white shape', /sea/.test(seg) && /0x2e7fa8|water/.test(seg));
-check('version V3.26', read('src/game/updateGuard.ts').includes("GAME_VERSION = 'V3.26'"));
+check('version V3.26', read('src/game/updateGuard.ts').includes("GAME_VERSION = 'V3.27'"));
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail?1:0);
