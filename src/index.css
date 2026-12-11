@@ -668,3 +668,7 @@
     }
   }
 }
+
+/* V3.32 refresh spinner: real keyframes, no Tailwind dependency. */
+@keyframes refresh-spin { to { transform: rotate(360deg); } }
+.refresh-spin { animation: refresh-spin .6s linear infinite; }

@@ -10,7 +10,7 @@
  * tests/v328-refresh-instant-test.ts pins pointerdown animation,
  * paint-before-reload and no cache-bust param.
  * V3.30: one painted frame was too fast to see — hold the dark
- * spinner feedback 350ms, then the same fast cache-warm reload.
+ * spinner feedback 600ms (V3.32: clearly seen on phone), then the same fast cache-warm reload.
  */
 export const REFRESH_HINT_AR =
   'لو طال اكتر من 30 ثانية اضغط على زر الريفريش لتأكيد الاتصال بالانترنت ودخول مملكتك';
@@ -28,9 +28,9 @@ export function refreshNow(
   refreshGuard = true;
   const go = () => loc.reload();
   if (typeof requestAnimationFrame === 'function') {
-    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go, 350)));
+    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go, 600)));
   } else {
-    setTimeout(go, 350);
+    setTimeout(go, 600);
   }
   return true;
 }
