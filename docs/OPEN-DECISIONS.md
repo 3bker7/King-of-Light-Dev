@@ -119,3 +119,15 @@ ever reports a death into it. Measured over a hundred and twenty years on two ki
 - Every note in the series was measured in the no-death kingdom, because that is the kingdom the game runs.
 - To close: Ahmed says whether the shadow should carry the model's own mortality or stay as it is. It is one
   option in the runtime, and it changes the size of the kingdom more than any other number found.
+
+## 11. Does the crown keep giving ground away to households that fall short?
+
+Any household holding less ground than its adults need is granted crown ground up to fifteen percent above that
+need, every year, for nothing. Nobody has proposed changing it; it is listed because it turned out to carry the
+whole shape of the kingdom.
+
+- Measured with the grant switched off, seeds 5 and 13, year 120: households with no ground 0.051 and 0.072 become
+  0.348 and 0.272, households under one basket 0.051 and 0.072 become 0.922 and 0.781, wealth inequality 0.423 and
+  0.402 becomes 0.956 and 0.727, population 6,705 and 15,343 becomes 72,321 and 42,532, and the crown's treasury
+  748 and 846 becomes nothing at all.
+- To close: Ahmed says whether the grant stays as it is. Nothing needs to change for it to stay.
