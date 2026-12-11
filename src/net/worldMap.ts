@@ -200,14 +200,17 @@ export async function fetchKingdomShape(uid: string) {
   if (!services) return null;
   try {
     const { doc, getDoc } = await import('firebase/firestore');
-    const [reg, legacy] = await Promise.all([
+    // V3.35: allSettled — one source rejecting (rules/offline) must
+    // never discard the other source's real buildings.
+    const [reg, legacy] = await Promise.allSettled([
       getDoc(doc(services.db, 'worldKingdoms', uid)),
       getDoc(doc(services.db, 'kingdomShapes', uid)),
     ]);
-    const embedded = reg.exists()
-      ? sanitizeKingdomShape((reg.data() as Record<string, unknown>).shape)
+    const embedded = reg.status === 'fulfilled' && reg.value.exists()
+      ? sanitizeKingdomShape((reg.value.data() as Record<string, unknown>).shape)
       : null;
-    const legacyShape = legacy.exists() ? sanitizeKingdomShape(legacy.data()) : null;
+    const legacyShape = legacy.status === 'fulfilled' && legacy.value.exists()
+      ? sanitizeKingdomShape(legacy.value.data()) : null;
     return pickNewerKingdomShape(embedded, legacyShape);
   } catch { /* visit falls back honestly */ }
   return null;

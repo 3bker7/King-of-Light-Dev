@@ -74,18 +74,23 @@ export interface NeighbourPlacement {
   population: number;
 }
 
-/** Adjacent kingdoms (Chebyshev 1) placed on the ground around me. */
+/** Adjacent kingdoms (Chebyshev 1) placed on the ground around me.
+ *  V3.35: the kingdom being VISITED is always placed, wherever it
+ *  sits in the world — before, visiting a non-adjacent brother
+ *  rendered nothing (empty land/grey blocks) because placements
+ *  dropped him and camera focus found no kingdom. He stands in the
+ *  adjacent slot toward his real direction (free slot on clash),
+ *  full scale with his buildings/skins/people; his world position
+ *  itself never moves. */
 export function neighbourPlacements(
   me: WorldPos & { uid?: string | null },
-  kingdoms: readonly WorldKingdom[]
+  kingdoms: readonly WorldKingdom[],
+  visitingUid?: string | null
 ): NeighbourPlacement[] {
   const out: NeighbourPlacement[] = [];
-  for (const k of kingdoms) {
-    if (!k || (me.uid && k.uid === me.uid)) continue;
-    const dx = Math.trunc(k.wx) - Math.trunc(me.wx);
-    const dy = Math.trunc(k.wy) - Math.trunc(me.wy);
-    if (dx === 0 && dy === 0) continue;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) !== 1) continue;
+  const taken = new Set<string>();
+  const place = (k: WorldKingdom, dx: number, dy: number) => {
+    taken.add(`${dx},${dy}`);
     out.push({
       uid: k.uid, nameAr: k.nameAr, dx, dy,
       borderPlots: OPEN_WORLD_BORDER_PLOTS,
@@ -94,6 +99,27 @@ export function neighbourPlacements(
       shape: k.shape ?? null,
       population: k.population ?? 0,
     });
+  };
+  for (const k of kingdoms) {
+    if (!k || (me.uid && k.uid === me.uid)) continue;
+    const dx = Math.trunc(k.wx) - Math.trunc(me.wx);
+    const dy = Math.trunc(k.wy) - Math.trunc(me.wy);
+    if (dx === 0 && dy === 0) continue;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) !== 1) continue;
+    place(k, dx, dy);
+  }
+  if (visitingUid && !out.some((n) => n.uid === visitingUid)) {
+    const k = kingdoms.find((x) => x && x.uid === visitingUid && x.uid !== me.uid);
+    if (k) {
+      const sx = Math.sign(Math.trunc(k.wx) - Math.trunc(me.wx));
+      const sy = Math.sign(Math.trunc(k.wy) - Math.trunc(me.wy));
+      const slots: Array<[number, number]> = [
+        [sx || 1, sy], [sx || 1, 0], [0, sy || 1], [1, 0], [0, 1], [-1, 0],
+        [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1],
+      ];
+      const slot = slots.find(([dx, dy]) => (dx || dy) && !taken.has(`${dx},${dy}`));
+      if (slot) place(k, slot[0], slot[1]);
+    }
   }
   return out.sort((a, b) => a.dy - b.dy || a.dx - b.dx || a.uid.localeCompare(b.uid));
 }

@@ -755,9 +755,16 @@ export default function App() {
     return () => clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [worldUser, myWorldKingdom?.wx, myWorldKingdom?.wy]);
+  // V3.35: visited kingdom always placed/rendered, any distance.
   const neighbourKingdoms = useMemo(() => neighbourPlacements(
     { ...(myWorldKingdom ? { wx: myWorldKingdom.wx, wy: myWorldKingdom.wy } : state.myWorldPos ?? { wx: 0, wy: 0 }), uid: worldUser?.uid ?? null },
-    worldKingdoms), [myWorldKingdom, state.myWorldPos, worldKingdoms, worldUser?.uid]);
+    worldKingdoms, visitingKingdom?.uid ?? null),
+  [myWorldKingdom, state.myWorldPos, worldKingdoms, worldUser?.uid, visitingKingdom?.uid]);
+  // Focus once his placement actually reaches the engine (the click
+  // fires before React re-renders placements for a far kingdom).
+  useEffect(() => {
+    if (visitingKingdom) worldRef.current?.focusNeighbourKingdom(visitingKingdom.uid);
+  }, [visitingKingdom, neighbourKingdoms]);
   const [marketListings, setMarketListings] = useState<MarketListing[]>([]);
   const [myMarketListings, setMyMarketListings] = useState<MarketListing[]>([]);
   const [pendingMarketClaimSilver, setPendingMarketClaimSilver] = useState(0);
