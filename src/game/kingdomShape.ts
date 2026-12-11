@@ -16,10 +16,12 @@ import { STRINGS } from './strings';
 import {
   DEFAULT_VISUAL_SELECTION,
   resolveBuildingPackage,
+  resolveOutfitPaletteId,
   type PackageId,
   type VisualSelection,
 } from './themePackages';
-import type { Cube, ThemeId } from './types';
+import type { Citizen, Cube, ThemeId } from './types';
+import { getCitizenRenderWardrobe } from './wardrobe';
 
 export interface KingdomShapeCell {
   r: number;
@@ -35,7 +37,112 @@ export interface KingdomShapeCell {
 export interface KingdomShapeVisual {
   packageId: PackageId;
   population: number;
+  /**
+   * V3.48 (owner: «اللبس مش زي المملكه انا عاوز ع الوقاع الحقيقي
+   * في نفس الوقت مش توليد حاجة تخمين»): the REAL appearance of
+   * the owner's citizens as they render in his own kingdom —
+   * robe/accent/skin/shoes colours + role, per citizen. Absent
+   * on old publishes: declared unknown, never guessed.
+   */
+  appearances?: CitizenAppearance[];
 }
+export type CitizenAppearanceRole =
+  | 'man' | 'woman' | 'child' | 'elder' | 'farmer' | 'fisher'
+  | 'miner' | 'woodcutter' | 'baker' | 'miller' | 'shopkeeper'
+  | 'manager' | 'police';
+export interface CitizenAppearance {
+  robe: number;
+  accent: number;
+  skin: number;
+  shoes: number | null;
+  role: CitizenAppearanceRole;
+}
+/** Owner skin tones (peopleAgents skinMats, variant = citizen id). */
+export const CITIZEN_SKIN_TONES = [0xd2a47c, 0xbd8c5f, 0x8a5f3d] as const;
+const APPEARANCE_ROLES: CitizenAppearanceRole[] = [
+  'man', 'woman', 'child', 'elder', 'farmer', 'fisher', 'miner',
+  'woodcutter', 'baker', 'miller', 'shopkeeper', 'manager', 'police',
+];
+/** Work-uniform garment colours exactly as the owner's view renders
+ *  them (peopleAgents role materials + pharaonic linen palette). */
+const ROLE_GARMENT: Record<string, { base: number; pharaonic: number }> = {
+  farmer: { base: 0x5c7a44, pharaonic: 0xe6d7b4 },
+  fisher: { base: 0x2f6d94, pharaonic: 0xdccfae },
+  miner: { base: 0x6b635a, pharaonic: 0xd8c9a4 },
+  woodcutter: { base: 0x7b502c, pharaonic: 0xe2d2ac },
+  baker: { base: 0xeee2c4, pharaonic: 0xf7efdd },
+  shopkeeper: { base: 0xe3cca0, pharaonic: 0xefe0bc },
+  manager: { base: 0x243b55, pharaonic: 0xf2e6c8 },
+  elder: { base: 0xd5d0c4, pharaonic: 0xf5eedd },
+  police: { base: 0x1d3557, pharaonic: 0x2c56a8 },
+};
+const PHARAONIC_MAN = [0xf2e8d5, 0xe9dcc0, 0xdfcfa8];
+const PHARAONIC_WOMAN = [0xf5eedd, 0x2c56a8, 0xe8d9b8, 0xf0e2c4];
+const PHARAONIC_CHILD = [0xf7efdd, 0xefe3c2, 0xe9d9ae, 0xf3e8ce];
+const CHILD_MATS = [0xe8ab3d, 0x52a674, 0xd96b52, 0x4b93ba];
+function workerRole(theme: ThemeId | null): CitizenAppearanceRole | null {
+  switch (theme) {
+    case 'palace': return 'police';
+    case 'farm': case 'wheat_farm': case 'cotton_farm':
+    case 'flax_farm': case 'orchard': case 'pasture': return 'farmer';
+    case 'sea': return 'fisher';
+    case 'quarry': case 'iron_mine': case 'copper_mine':
+    case 'gold_mine': case 'gem_mine': case 'oil_well': return 'miner';
+    case 'forest': return 'woodcutter';
+    case 'bakery': case 'restaurant': case 'cafe': return 'baker';
+    case 'mill': return 'miller';
+    case 'shop': case 'grand_market': case 'jeweler': case 'workshop':
+    case 'weaver': case 'clothing_factory': case 'clothing_shop':
+    case 'tannery': case 'shoe_workshop': case 'blacksmith':
+    case 'carpenter': return 'shopkeeper';
+    case 'trade_office': case 'hotel': case 'warehouse_bldg':
+    case 'clinic': case 'school': case 'theater': return 'manager';
+    default: return null;
+  }
+}
+/**
+ * The exact clothes this citizen wears in his owner's kingdom right
+ * now — same pure wardrobe mapping + same role uniforms + same
+ * pharaonic linen the owner view uses. No generation, no guessing.
+ */
+export function citizenAppearance(
+  citizen: Citizen,
+  totalMonths: number,
+  pharaonic: boolean,
+): CitizenAppearance {
+  const age = Math.trunc(totalMonths) - Math.trunc(citizen.birthMonth);
+  const role: CitizenAppearanceRole =
+    age < 14 ? 'child'
+    : (citizen.jobThemeId ? workerRole(citizen.jobThemeId) : null)
+      ?? (age >= 55 ? 'elder' : citizen.gender === 'f' ? 'woman' : 'man');
+  const render = getCitizenRenderWardrobe(citizen);
+  const variant = Math.abs(Math.trunc(citizen.id));
+  let robe: number;
+  let accent = render.accentColor;
+  if (pharaonic) {
+    // Complete pharaonic package suppresses the wardrobe override in
+    // the owner's view; linen palette by role/variant is his truth.
+    robe = role === 'woman' ? PHARAONIC_WOMAN[variant % PHARAONIC_WOMAN.length]
+      : role === 'child' ? PHARAONIC_CHILD[variant % PHARAONIC_CHILD.length]
+      : role === 'man' ? PHARAONIC_MAN[variant % PHARAONIC_MAN.length]
+      : ROLE_GARMENT[role].pharaonic;
+    accent = 0xd8ab3d; // gold collar band
+  } else if (role === 'child') {
+    robe = CHILD_MATS[variant % CHILD_MATS.length];
+  } else if (ROLE_GARMENT[role] && role !== 'elder'
+    && role !== 'shopkeeper' && role !== 'manager') {
+    robe = ROLE_GARMENT[role].base; // work uniform stays while working
+  } else {
+    robe = render.robeColor; // civilian: clothes he actually owns
+  }
+  return {
+    robe, accent,
+    skin: CITIZEN_SKIN_TONES[variant % CITIZEN_SKIN_TONES.length],
+    shoes: render.shoesColor,
+    role,
+  };
+}
+export const MAX_PUBLISHED_APPEARANCES = 28;
 /**
  * V3.45 — his REAL land, cell by cell (owner: «الارضية وتضاريس
  * اللاعب المجاور مش حقيقية»). Row bitmasks over the 12x12 grid:
@@ -70,7 +177,7 @@ const VALID_THEMES = new Set(Object.keys(STRINGS.themes));
 export function buildKingdomShape(
   cubes: readonly Pick<Cube, 'owner' | 'row' | 'col' | 'themeId' | 'secondThemeId' | 'pastureAnimal' | 'naturalFeature'>[],
   now = Date.now(),
-  opts?: { visualSelection?: VisualSelection; population?: number; terrainSeed?: number }
+  opts?: { visualSelection?: VisualSelection; population?: number; terrainSeed?: number; citizens?: readonly Citizen[]; totalMonths?: number }
 ): KingdomShape {
   const selection = opts?.visualSelection ?? DEFAULT_VISUAL_SELECTION;
   const cells: KingdomShapeCell[] = [];
@@ -120,11 +227,31 @@ export function buildKingdomShape(
   counts._pat = land.pattern === null ? 0 : land.pattern + 1;
   counts._pkg = selection.packageId === 'pharaonic' ? 1 : 0;
   counts._pop = Math.max(0, Math.min(100000, Math.floor(opts?.population ?? 0)));
+  // V3.48: real citizen clothes in counts sentinels (rules-safe).
+  // _a{i} = robe + accent*2^24 (exact < 2^48); _b{i} packs skin
+  // index, role index and shoes colour+1 (0 = barefoot).
+  const pharaonic = resolveOutfitPaletteId(selection) === 'pharaonic_linen';
+  const appearances = (opts?.citizens ?? [])
+    .slice(0, MAX_PUBLISHED_APPEARANCES)
+    .map((c) => citizenAppearance(c, opts?.totalMonths ?? 0, pharaonic));
+  if (opts?.citizens) {
+    counts._an = appearances.length;
+    appearances.forEach((a, i) => {
+      counts[`_a${i}`] = a.robe + a.accent * 16777216;
+      const skinIdx = Math.max(0, CITIZEN_SKIN_TONES.indexOf(a.skin as never));
+      counts[`_b${i}`] = skinIdx
+        + APPEARANCE_ROLES.indexOf(a.role) * 4
+        + ((a.shoes === null ? 0 : a.shoes + 1)) * 64;
+    });
+  }
   return {
     cells,
     counts: counts as Partial<Record<ThemeId, number>>,
     updatedAt: Math.trunc(now),
-    visual: { packageId: selection.packageId, population: counts._pop },
+    visual: {
+      packageId: selection.packageId, population: counts._pop,
+      ...(opts?.citizens ? { appearances } : {}),
+    },
     land,
   };
 }
@@ -201,6 +328,29 @@ export function sanitizeKingdomShape(raw: unknown): KingdomShape {
     population: typeof rawCounts._pop === 'number' && Number.isFinite(rawCounts._pop)
       ? Math.max(0, Math.min(100000, Math.floor(rawCounts._pop))) : 0,
   };
+  // V3.48: real citizen appearances. Absent (old publish) stays
+  // absent — the visitor declares it, never invents clothes.
+  if (typeof rawCounts._an === 'number' && Number.isFinite(rawCounts._an)) {
+    const n = Math.max(0, Math.min(MAX_PUBLISHED_APPEARANCES, Math.floor(rawCounts._an)));
+    const appearances: CitizenAppearance[] = [];
+    for (let i = 0; i < n; i++) {
+      const a = rawCounts[`_a${i}`];
+      const b = rawCounts[`_b${i}`];
+      if (typeof a !== 'number' || !Number.isFinite(a) || a < 0
+        || typeof b !== 'number' || !Number.isFinite(b) || b < 0) break;
+      const packed = Math.floor(a);
+      const meta = Math.floor(b);
+      const shoesPacked = Math.floor(meta / 64);
+      appearances.push({
+        robe: packed % 16777216,
+        accent: Math.floor(packed / 16777216) % 16777216,
+        skin: CITIZEN_SKIN_TONES[meta % 4] ?? CITIZEN_SKIN_TONES[0],
+        shoes: shoesPacked === 0 ? null : shoesPacked - 1,
+        role: APPEARANCE_ROLES[Math.floor(meta / 4) % 16] ?? 'man',
+      });
+    }
+    if (appearances.length === n) out.visual.appearances = appearances;
+  }
   out.updatedAt =
     typeof rec.updatedAt === 'number' && Number.isFinite(rec.updatedAt)
       ? Math.trunc(rec.updatedAt)

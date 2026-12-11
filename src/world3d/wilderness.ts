@@ -52,7 +52,7 @@ export function generateWorldBeautyPlacements(): WorldBeautyPlacement[] {
       out.push({
         kind, x, z,
         rotY: hash2D(gx + 7, gz + 9) * Math.PI * 2,
-        scale: (kind === 'spire' ? 1.6 : 1) * (0.85 + hash2D(gx * 3, gz * 5) * 0.9),
+        scale: (kind === 'spire' ? 0.8 : 0.85) * (0.8 + hash2D(gx * 3, gz * 5) * 0.55), // V3.48: never giant shards
         tint: list[Math.floor(hash2D(gx + 21, gz + 23) * list.length)],
       });
     }
@@ -133,6 +133,11 @@ interface PropPlacement {
 
 export class WildernessProps {
   public readonly group = new THREE.Group();
+  // V3.48: a neighbour's wilderness is HIS cells only. The world-
+  // beauty scatter + outer ring belong to my world view; duplicating
+  // them inside his group stood giant shards over his desert and
+  // cost a full beauty generation on every neighbour rebuild.
+  private readonly includeBeauty: boolean;
 
   private readonly rockPlacements: PropPlacement[] = [];
   private readonly bushPlacements: PropPlacement[] = [];
@@ -155,11 +160,14 @@ export class WildernessProps {
     this.neighbourCenters = centers.map((c) => ({ x: c.x, z: c.z }));
   }
   private insideNeighbourKingdom(x: number, z: number): boolean {
+    // V3.48: exclusion covers his WHOLE terrain patch (half 92.5)
+    // plus prop radius — at 66 my grey spires stood on his desert
+    // as giant floating shards beside his buildings.
     return this.neighbourCenters.some(
-      (c) => Math.abs(x - c.x) <= 66 && Math.abs(z - c.z) <= 66
+      (c) => Math.abs(x - c.x) <= 102 && Math.abs(z - c.z) <= 102
     );
   }
-  private readonly beautyPlacements = generateWorldBeautyPlacements();
+  private beautyPlacements: WorldBeautyPlacement[] = [];
   private readonly beautyMeshes: Array<{
     mesh: THREE.InstancedMesh; items: WorldBeautyPlacement[]; yOffset: number;
   }> = [];
@@ -167,7 +175,8 @@ export class WildernessProps {
 
   private readonly dummy = new THREE.Object3D();
 
-  constructor() {
+  constructor(opts?: { neighbour?: boolean }) {
+    this.includeBeauty = !opts?.neighbour;
     this.generateSeededPlacements();
 
     // Rocks (low-poly sandstone/grey dodecahedrons)
@@ -268,7 +277,10 @@ export class WildernessProps {
       this.forestTrunksMesh,
       this.forestCanopiesMesh
     );
-    this.buildBeautyMeshes();
+    if (this.includeBeauty) {
+      this.beautyPlacements = generateWorldBeautyPlacements();
+      this.buildBeautyMeshes();
+    }
   }
 
   // V3.10 world beauty: one instanced basic-material draw per part,
@@ -360,6 +372,7 @@ export class WildernessProps {
     }
 
     // Outer wilderness ring beyond playable 12x12 (fading naturally into fog)
+    if (!this.includeBeauty) return;
     for (let i = 0; i < 84; i++) {
       const angle = (i / 84) * Math.PI * 2 + hash2D(i, 41) * 0.22;
       const radius = PLAYABLE_HALF + 14 + hash2D(i * 3, 71) * 46;
@@ -432,7 +445,10 @@ export class WildernessProps {
     ) => {
       for (let i = 0; i < placements.length; i++) {
         const p = placements[i];
-        const hidden = (p.cellId !== null && ownedIds.has(p.cellId)) || this.insideNeighbourKingdom(p.x, p.z);
+        const actualCell = worldToCell(p.x, p.z);
+        const hidden = (p.cellId !== null && ownedIds.has(p.cellId))
+          || (actualCell !== null && ownedIds.has(actualCell.id))
+          || this.insideNeighbourKingdom(p.x, p.z);
         if (hidden) {
           this.dummy.position.set(0, -50, 0);
           this.dummy.scale.setScalar(0.0001);

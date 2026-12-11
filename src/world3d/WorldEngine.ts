@@ -135,6 +135,7 @@ import {
 // the headless test measures the shipped numbers; the engine below
 // applies them to its damped camera target.
 import { terrainSeedForIdentity, type NeighbourPlacement } from '../game/openWorld';
+import type { CitizenAppearance } from '../game/kingdomShape';
 import {
   decayPanVelocity,
   dragPans,
@@ -663,6 +664,11 @@ export class WorldEngine {
   // for the walk bob — capped sim dt starved visit people.
   private lastRawDtSec = 0;
   private neighbourElapsed = 0;
+  // V3.48 live movement proof for diag: accumulated root travel +
+  // tick errors, so a simulation reads movement, not screenshots.
+  private neighbourMoved = 0;
+  private tickErrorCount = 0;
+  private neighbourAppearanceSig = new Map<string, string>();
   private readonly embassyBuildingHandles: BuildingVisualHandle[] = [];
   private readonly embassyFlagDisposables: Array<{
     geo: THREE.BufferGeometry;
@@ -1882,7 +1888,7 @@ export class WorldEngine {
             isVillage: false,
           });
         }
-        const hisWilderness = new WildernessProps();
+        const hisWilderness = new WildernessProps({ neighbour: true });
         hisWilderness.sync(syntheticCubes as never, seaCoordsHis);
         g.add(hisWilderness.group);
       }
@@ -1952,9 +1958,11 @@ export class WorldEngine {
       const walkers = createNeighbourWalkers(
         n.uid, n.seed, peopleCount, steps, this.neighbourWalkState.get(n.uid));
       this.neighbourWalkState.set(n.uid, walkers);
+      const appearances = n.shape?.visual?.appearances;
+      this.neighbourAppearanceSig.set(n.uid, JSON.stringify(appearances ?? null));
       for (let i = 0; i < walkers.length; i++) {
         const walker = walkers[i];
-        const person = this.makeNeighbourPerson(walker, i, linen);
+        const person = this.makeNeighbourPerson(walker, appearances?.[i] ?? null);
         g.add(person);
         this.neighbourPeople.push({ uid: n.uid, root: person, walker });
       }
@@ -1976,25 +1984,45 @@ export class WorldEngine {
   }
 
   private makeNeighbourPerson(
-    walker: NeighbourWalker, i: number, linen: boolean,
+    walker: NeighbourWalker, appearance: CitizenAppearance | null,
   ): THREE.Group {
-    const skinTones = [0xc68642, 0xa0662c, 0xe0ac69, 0x8d5524];
-    const clothes = linen
-      ? [0xf5ead2, 0xe8d8ae, 0xd4af37]
-      : [0x3f6fb5, 0xb5533c, 0x4c956c, 0x7d5ba6, 0xd9a05b];
+    // V3.48 (owner): his citizens wear their REAL published clothes
+    // — robe/accent/skin/shoes exactly as in his own kingdom, heard
+    // instantly on change. No appearance data (old publish) =
+    // one plain undyed tone for all + banner declaration, never
+    // invented colours guessed per person.
     const person = new THREE.Group();
+    const robe = appearance?.robe ?? 0xcfc4ae;
+    const accent = appearance?.accent ?? 0xcfc4ae;
+    const skin = appearance?.skin ?? 0xd2a47c;
     const body = new THREE.Mesh(
       new THREE.CapsuleGeometry(0.42, 1.1, 3, 8),
-      new THREE.MeshBasicMaterial({ color: clothes[i % clothes.length], fog: false })
+      new THREE.MeshBasicMaterial({ color: robe, fog: false })
     );
     body.position.y = 1.15;
+    const collar = new THREE.Mesh(
+      new THREE.TorusGeometry(0.3, 0.09, 6, 12),
+      new THREE.MeshBasicMaterial({ color: accent, fog: false })
+    );
+    collar.position.y = 1.82;
+    collar.rotation.x = Math.PI / 2;
     const head = new THREE.Mesh(
       new THREE.SphereGeometry(0.38, 10, 8),
-      new THREE.MeshBasicMaterial({ color: skinTones[i % skinTones.length], fog: false })
+      new THREE.MeshBasicMaterial({ color: skin, fog: false })
     );
     head.position.y = 2.25;
-    person.add(body, head);
-    person.scale.setScalar(1.4);
+    person.add(body, collar, head);
+    if (appearance?.shoes !== null && appearance?.shoes !== undefined) {
+      for (const side of [-1, 1]) {
+        const shoe = new THREE.Mesh(
+          new THREE.BoxGeometry(0.24, 0.16, 0.42),
+          new THREE.MeshBasicMaterial({ color: appearance.shoes, fog: false })
+        );
+        shoe.position.set(side * 0.18, 0.1, 0.08);
+        person.add(shoe);
+      }
+    }
+    person.scale.setScalar(appearance?.role === 'child' ? 0.95 : 1.4);
     person.position.set(walker.x, 0.06, walker.z);
     person.rotation.y = walker.heading;
     return person;
@@ -2013,12 +2041,22 @@ export class WorldEngine {
       const pop = Math.max(n.shape?.visual?.population ?? 0, n.population ?? 0);
       const peopleCount = steps.length ? Math.min(pop, 28) : 0;
       const prev = this.neighbourWalkState.get(n.uid) ?? [];
-      if (prev.length === peopleCount) continue;
+      // V3.48: a clothes change is heard in its moment too —
+      // re-dress roots in place, no terrain rebuild, no snap-back.
+      const appearanceSig = JSON.stringify(n.shape?.visual?.appearances ?? null);
+      const clothesChanged =
+        this.neighbourAppearanceSig.get(n.uid) !== appearanceSig
+        // a stale shape without appearances never undresses real clothes
+        && !(appearanceSig === 'null'
+          && this.neighbourAppearanceSig.get(n.uid) !== 'null'
+          && this.neighbourAppearanceSig.get(n.uid) !== undefined);
+      if (prev.length === peopleCount && !clothesChanged) continue;
+      this.neighbourAppearanceSig.set(n.uid, appearanceSig);
       const walkers = createNeighbourWalkers(
         n.uid, this.neighbourSeedByUid.get(n.uid) ?? n.seed,
         peopleCount, steps, prev);
       this.neighbourWalkState.set(n.uid, walkers);
-      const linen = this.neighbourLinenByUid.get(n.uid) ?? false;
+      const appearances = n.shape?.visual?.appearances;
       this.neighbourPeople = this.neighbourPeople.filter((p) => {
         if (p.uid !== n.uid) return true;
         g.remove(p.root);
@@ -2030,7 +2068,7 @@ export class WorldEngine {
         return false;
       });
       for (let i = 0; i < walkers.length; i++) {
-        const person = this.makeNeighbourPerson(walkers[i], i, linen);
+        const person = this.makeNeighbourPerson(walkers[i], appearances?.[i] ?? null);
         g.add(person);
         this.neighbourPeople.push({ uid: n.uid, root: person, walker: walkers[i] });
       }
@@ -2051,6 +2089,8 @@ export class WorldEngine {
     }
     for (const p of this.neighbourPeople) {
       const w = p.walker;
+      this.neighbourMoved += Math.hypot(
+        w.x - p.root.position.x, w.z - p.root.position.z);
       p.root.position.set(w.x, 0.06, w.z);
       if (w.pause <= 0) {
         p.root.position.y =
@@ -3635,6 +3675,13 @@ export class WorldEngine {
       coarsePointer: this.coarsePointer,
       qualityTier: this.qualityTier,
       softwareGl: this.isSoftwareGl,
+      neighbourPeople: this.neighbourPeople.length,
+      neighbourMoved: this.neighbourMoved,
+      neighbourRoot0: this.neighbourPeople[0]
+        ? [this.neighbourPeople[0].root.position.x,
+           this.neighbourPeople[0].root.position.z] as [number, number]
+        : null,
+      tickErrors: this.tickErrorCount,
       publishedAtMs: nowMs,
     });
   }
@@ -4445,8 +4492,8 @@ export class WorldEngine {
     // Animation must match the rendered frame rate at every tier:
     // throttling people to every 3rd/4th frame made motion look weak
     // even when the FPS counter read 32.
-    this.peopleAgents.update(dt);
     this.updateNeighbourPeople(dt);
+    this.peopleAgents.update(dt);
     // V5 Prompt 7: carried goods walk their street routes in real time
     this.transportVisuals.update();
 
@@ -4898,6 +4945,11 @@ export class WorldEngine {
       this.frameId = requestAnimationFrame(this.tick);
       return;
     }
+    // V3.48: one exception in sim/render must NEVER kill the RAF
+    // loop — a dead loop froze the visit scene (people statues)
+    // while App game-time kept advancing. Count it in diag, keep
+    // presenting; neighbour people step first in stepSimulation.
+    try {
     const frameStampMs =
       typeof rafTimestampMs === 'number' && rafTimestampMs > 0
         ? rafTimestampMs
@@ -4971,8 +5023,12 @@ export class WorldEngine {
       }
     }
     this.secondaryWork.runSlice();
-
-    this.frameId = requestAnimationFrame(this.tick);
+    } catch (err) {
+      this.tickErrorCount++;
+      if (this.tickErrorCount <= 3) console.warn('[noor] tick error (loop kept alive)', err);
+    } finally {
+      if (!this.disposed) this.frameId = requestAnimationFrame(this.tick);
+    }
   };
 
   private gpuTimer(): { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number } | null {

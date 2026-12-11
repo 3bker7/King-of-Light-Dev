@@ -726,7 +726,12 @@ export default function App() {
     // is in the signature and republishes live to visitors.
     const sig = state.cubes
       .map((c) => `${c.owner}:${c.naturalFeature ?? ''}:${c.themeId ?? ''}/${c.secondThemeId ?? ''}`)
-      .join('|') + `#${state.visualSelection.packageId}:${JSON.stringify(state.visualSelection.overrides)}:${state.population}`;
+      .join('|') + `#${state.visualSelection.packageId}:${JSON.stringify(state.visualSelection.overrides)}:${state.population}`
+      // V3.48: real citizen clothes republish the moment they change
+      // (wardrobe/class/job/age), so a visitor hears them instantly.
+      + `#${state.totalMonths}:` + state.citizens.slice(0, 28)
+        .map((c) => `${c.id},${c.gender},${c.birthMonth},${c.jobThemeId ?? ''},${c.wealthClass ?? ''},${JSON.stringify(c.wardrobe ?? null)}`)
+        .join(';');
     if (sig === shapeSignatureRef.current) return;
     shapeSignatureRef.current = sig;
     void publishKingdomShape(worldUser.uid, state);
@@ -3684,9 +3689,9 @@ export default function App() {
               </div>
             )}
             {visitingKingdom && (
-              <div className="absolute top-3 inset-x-0 z-30 flex justify-center pointer-events-none px-3">
-                <div className="pointer-events-auto flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[#14524A]/95 border border-[#C9962E] shadow-xl text-white text-xs font-extrabold">
-                  <span>زيارة: {visitingKingdom.nameAr}{visitingBuildingsAr ? ` — ${visitingBuildingsAr}` : ''}</span>
+              <div className="absolute bottom-24 sm:bottom-20 inset-x-0 z-30 flex justify-center pointer-events-none px-3">
+                <div className="pointer-events-auto flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[#14524A]/95 border border-[#C9962E] shadow-xl text-white text-xs font-extrabold max-w-full">
+                  <span className="min-w-0 truncate">زيارة: {visitingKingdom.nameAr}{visitingBuildingsAr ? ` — ${visitingBuildingsAr}` : ''}{worldKingdoms.find((k) => k.uid === visitingKingdom.uid)?.shape?.visual?.appearances ? '' : ' · لبس مواطنيه غير منشور بعد'}</span>
                   <button type="button" className="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25"
                     onClick={() => { setVisitingKingdom(null); worldRef.current?.focusHomeKingdom(); }}>
                     عودة لمملكتي

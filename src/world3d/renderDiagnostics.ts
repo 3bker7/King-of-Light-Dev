@@ -30,6 +30,10 @@ export interface RenderDiagnostics {
   coarsePointer?: boolean;
   qualityTier?: number;
   softwareGl?: boolean;
+  neighbourPeople?: number;
+  neighbourMoved?: number;
+  neighbourRoot0?: [number, number] | null;
+  tickErrors?: number;
   publishedAtMs: number;
 }
 
@@ -61,6 +65,9 @@ export function formatRenderDiagnostics(
     ` obr=${snap.onBeforeRenderLastFrame} obr/s=${snap.onBeforeRenderPerSecond}` +
     `${first} env=${snap.environmentPresent ? 1 : 0}@${r2(snap.environmentIntensity)}` +
     ` shadow=${snap.shadowEnabled ? 1 : 0}/auto${snap.shadowAutoUpdate ? 1 : 0}` +
-    ` touch=${snap.coarsePointer ? 1 : 0} tier=${snap.qualityTier ?? '-'} soft=${snap.softwareGl ? 1 : 0}`
+    ` touch=${snap.coarsePointer ? 1 : 0} tier=${snap.qualityTier ?? '-'} soft=${snap.softwareGl ? 1 : 0}` +
+    ` nb=${snap.neighbourPeople ?? 0} mv=${r2(snap.neighbourMoved ?? 0)}` +
+    ` p0=${snap.neighbourRoot0 ? snap.neighbourRoot0.map(r2).join(',') : '-'}` +
+    ` err=${snap.tickErrors ?? 0}`
   );
 }
