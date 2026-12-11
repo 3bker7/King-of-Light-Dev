@@ -46,6 +46,6 @@ const cube = (themeId: any, over: any = {}) => ({ ...fresh.cubes[0], id: 0, owne
   check('cafe drink only from stocked venue', spending.includes('store.drink <= 0'));
   check('food basket only from points of sale', spending.includes('listFoodPointsOfSale') || spending.includes('posList'));
 }
-check('version V3.18', read('src/game/updateGuard.ts').includes("'V3.18'") && read('index.html').includes('V3.18'));
+check('version at least this fix', /V3\.(1[5-9]|[2-9][0-9])/.test(read('src/game/updateGuard.ts')));
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

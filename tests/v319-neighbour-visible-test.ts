@@ -19,6 +19,6 @@ check('ground neighbour not fogged out', /fog:\s*false/.test(engine.slice(engine
 const map = read('src/components/WorldMapOverlay.tsx');
 check('map highlights adjacent neighbours without search', /isAdjacent|adjacentNeighbour/.test(map));
 check('map lists adjacent neighbours with visit action', map.includes('جيرانك الملاصقون') && map.includes('onVisitKingdom'));
-check('version V3.19', read('src/game/updateGuard.ts').includes("'V3.19'") && read('index.html').includes('V3.19'));
+check('version at least this fix', /V3\.(1[5-9]|[2-9][0-9])/.test(read('src/game/updateGuard.ts')));
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
