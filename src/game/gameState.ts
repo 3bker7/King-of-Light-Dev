@@ -33,6 +33,8 @@ import {
   STARTING_REPUTATION,
   STARTING_SHOP_COL,
   STARTING_SHOP_ROW,
+  STARTING_MOSQUE_COL,
+  STARTING_MOSQUE_ROW,
   STARTING_SIGNAL_COL,
   STARTING_SIGNAL_ROW,
   GENESIS_MINIMUM_WAGE_GOLD,
@@ -532,7 +534,8 @@ export function createInitialCubes(now: number): Cube[] {
       const id = row * GRID_SIZE + col;
       const key = `${row},${col}`;
       const isOwned =
-        row >= START_OWNED_MIN_ROW && col >= START_OWNED_MIN_COL;
+        (row >= START_OWNED_MIN_ROW && col >= START_OWNED_MIN_COL) ||
+        (row === STARTING_MOSQUE_ROW && col === STARTING_MOSQUE_COL);
       const isPalace =
         row === STARTING_PALACE_ROW && col === STARTING_PALACE_COL;
       const isStartingHouses =
@@ -547,6 +550,8 @@ export function createInitialCubes(now: number): Cube[] {
       // the palace — save migration alone left new kingdoms without it.
       const isSignalTower =
         row === STARTING_SIGNAL_ROW && col === STARTING_SIGNAL_COL;
+      const isMosque =
+        row === STARTING_MOSQUE_ROW && col === STARTING_MOSQUE_COL;
       const villageName = !isOwned ? villageMap.get(key) ?? null : null;
 
       cubes.push({
@@ -562,9 +567,11 @@ export function createInitialCubes(now: number): Cube[] {
               ? 'diamond_shop'
               : isSignalTower
                 ? 'signal_tower'
-                : null,
+                : isMosque
+                  ? 'mosque'
+                  : null,
         secondThemeId: isStartingHouses ? 'house' : null,
-        builtAt: isPalace || isStartingHouses || isDiamondShop || isSignalTower ? now : null,
+        builtAt: isPalace || isStartingHouses || isDiamondShop || isSignalTower || isMosque ? now : null,
         secondBuiltAt: isStartingHouses ? now : null,
         progress: 0,
         secondProgress: 0,

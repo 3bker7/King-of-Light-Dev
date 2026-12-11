@@ -1300,3 +1300,11 @@ vertices in one secondary slice; PMREM blocked constructor. Fix:
 every terrain build chunks, neighbour build is a generator sliced
 by runChunkSlice, PMREM deferred. Guard: tests/v359-*. Never exempt
 a first build from chunking again.
+
+## V3.60 mosque ready at founding (2026-12-11)
+Owner: no mosque, isn't it a ready building? It was buildable-only.
+Now genesis + old-save migration (founding plot 8,11 granted if
+neutral/empty, nothing evicted; measured every 3x3 empty cube kills
+first farm+sea). Fresh satisfaction 85 -> 90 honestly (welfare).
+Guard: tests/v360-*. Ready buildings must be in createInitialCubes
+AND migration, never migration-only (signal tower lesson).

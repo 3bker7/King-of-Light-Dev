@@ -76,6 +76,14 @@ export const STARTING_SHOP_COL = 10;
 // both stay lawful on 129/141/142 and no door is unreachable.
 export const STARTING_SIGNAL_ROW = 9;
 export const STARTING_SIGNAL_COL = 11;
+// V3.60 (owner: «ليه مفيش مسجد مش ده مبني جاهز»): the mosque is a
+// ready founding building like palace/shop/tower. Measured: every
+// empty cube inside the 3x3 owned block kills the first farm+sea
+// pair (clearance law), so the mosque stands on its own founding
+// plot at (8,11), north of the signal tower — doors reachable and
+// farm+sea stay lawful on 129/141/142 exactly as before.
+export const STARTING_MOSQUE_ROW = 8;
+export const STARTING_MOSQUE_COL = 11;
 
 // Expansion & Distance Pricing (WP3)
 export const CUBE_PURCHASE_BASE_COST = 30;

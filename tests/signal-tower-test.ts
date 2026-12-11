@@ -66,8 +66,8 @@ check(
 );
 const fresh = createFreshGameState(now);
 check(
-  'fresh satisfaction stays exactly 85 with the tower standing',
-  fresh.satisfaction === 85,
+  'fresh satisfaction is 90 with tower + ready mosque standing (V3.60)',
+  fresh.satisfaction === 90,
   `got ${fresh.satisfaction}`
 );
 check(
