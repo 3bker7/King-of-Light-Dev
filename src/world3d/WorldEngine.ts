@@ -78,7 +78,10 @@ import {
   signalBlinkOn,
   updateProgressRing,
 } from './buildings';
-import { type CitizenInfo, PeopleAgentsManager } from './peopleAgents';
+import {
+  type AgentLimbs, type CitizenInfo, type CitizenRoleId,
+  PeopleAgentsManager,
+} from './peopleAgents';
 import { TransportVisualsManager } from './transportVisuals';
 import { CemeteryVisualsManager } from './cemeteryVisuals';
 import {
@@ -654,7 +657,11 @@ export class WorldEngine {
   private myTerrainIdentity: string | null = null;
   private neighbourWalkState = new Map<string, NeighbourWalker[]>();
   private neighbourDoorsteps = new Map<string, NeighbourDoorstep[]>();
-  private neighbourPeople: Array<{ uid: string; root: THREE.Group; walker: NeighbourWalker }> = [];
+  private neighbourPeople: Array<{
+    uid: string; root: THREE.Group; walker: NeighbourWalker;
+    limbs: AgentLimbs; role: CitizenRoleId;
+    walkPhase: number; prevX: number; prevZ: number;
+  }> = [];
   // V3.47: per-kingdom scene group + linen flag so a population
   // snapshot adjusts people in place, no terrain rebuild.
   private neighbourGroupsByUid = new Map<string, THREE.Group>();
@@ -1972,9 +1979,9 @@ export class WorldEngine {
       this.neighbourAppearanceSig.set(n.uid, JSON.stringify(appearances ?? null));
       for (let i = 0; i < walkers.length; i++) {
         const walker = walkers[i];
-        const person = this.makeNeighbourPerson(walker, appearances?.[i] ?? null);
-        g.add(person);
-        this.neighbourPeople.push({ uid: n.uid, root: person, walker });
+        const person = this.makeNeighbourPerson(walker, appearances?.[i] ?? null, i);
+        g.add(person.root);
+        this.neighbourPeople.push({ uid: n.uid, walker, ...person });
       }
       // V3.42: modest capital marker inside his kingdom — the old
       // 16u pole + 15u depth-exempt sign towered past the terrain.
@@ -1995,47 +2002,26 @@ export class WorldEngine {
 
   private makeNeighbourPerson(
     walker: NeighbourWalker, appearance: CitizenAppearance | null,
-  ): THREE.Group {
-    // V3.48 (owner): his citizens wear their REAL published clothes
-    // — robe/accent/skin/shoes exactly as in his own kingdom, heard
-    // instantly on change. No appearance data (old publish) =
-    // one plain undyed tone for all + banner declaration, never
-    // invented colours guessed per person.
-    const person = new THREE.Group();
-    const robe = appearance?.robe ?? 0xcfc4ae;
-    const accent = appearance?.accent ?? 0xcfc4ae;
-    const skin = appearance?.skin ?? 0xd2a47c;
-    const body = new THREE.Mesh(
-      new THREE.CapsuleGeometry(0.42, 1.1, 3, 8),
-      new THREE.MeshBasicMaterial({ color: robe, fog: false })
-    );
-    body.position.y = 1.15;
-    const collar = new THREE.Mesh(
-      new THREE.TorusGeometry(0.3, 0.09, 6, 12),
-      new THREE.MeshBasicMaterial({ color: accent, fog: false })
-    );
-    collar.position.y = 1.82;
-    collar.rotation.x = Math.PI / 2;
-    const head = new THREE.Mesh(
-      new THREE.SphereGeometry(0.38, 10, 8),
-      new THREE.MeshBasicMaterial({ color: skin, fog: false })
-    );
-    head.position.y = 2.25;
-    person.add(body, collar, head);
-    if (appearance?.shoes !== null && appearance?.shoes !== undefined) {
-      for (const side of [-1, 1]) {
-        const shoe = new THREE.Mesh(
-          new THREE.BoxGeometry(0.24, 0.16, 0.42),
-          new THREE.MeshBasicMaterial({ color: appearance.shoes, fog: false })
-        );
-        shoe.position.set(side * 0.18, 0.1, 0.08);
-        person.add(shoe);
-      }
-    }
-    person.scale.setScalar(appearance?.role === 'child' ? 0.95 : 1.4);
-    person.position.set(walker.x, 0.06, walker.z);
-    person.rotation.y = walker.heading;
-    return person;
+    index = 0,
+  ): {
+    root: THREE.Group; limbs: AgentLimbs; role: CitizenRoleId;
+    walkPhase: number; prevX: number; prevZ: number;
+  } {
+    // V3.51 (owner screenshot V3.50: white featureless capsules,
+    // not walking like the real thing): the SAME citizen body
+    // builder + walk animation as my own peopleAgents — head/
+    // skin/arms/legs/shoes/headgear/tools at owner scale.
+    // Published appearance = his REAL robe/accent/skin/shoes/
+    // role exactly, heard instantly on change. No appearance
+    // data (old publish) = one neutral undyed cloth on the same
+    // full body + banner declaration, never guessed colours.
+    const built = this.peopleAgents.createNeighbourBody(appearance, index);
+    built.root.position.set(walker.x, 0.06, walker.z);
+    built.root.rotation.y = walker.heading;
+    return {
+      root: built.root, limbs: built.limbs, role: built.role,
+      walkPhase: walker.phase, prevX: walker.x, prevZ: walker.z,
+    };
   }
 
   /**
@@ -2078,9 +2064,9 @@ export class WorldEngine {
         return false;
       });
       for (let i = 0; i < walkers.length; i++) {
-        const person = this.makeNeighbourPerson(walkers[i], appearances?.[i] ?? null);
-        g.add(person);
-        this.neighbourPeople.push({ uid: n.uid, root: person, walker: walkers[i] });
+        const person = this.makeNeighbourPerson(walkers[i], appearances?.[i] ?? null, i);
+        g.add(person.root);
+        this.neighbourPeople.push({ uid: n.uid, walker: walkers[i], ...person });
       }
     }
   }
@@ -2129,12 +2115,19 @@ export class WorldEngine {
     }
     for (const p of this.neighbourPeople) {
       const w = p.walker;
-      p.root.position.set(w.x, 0.06, w.z);
-      if (w.pause <= 0) {
-        p.root.position.y =
-          0.06 + Math.abs(Math.sin(this.neighbourElapsed * 7 + w.phase)) * 0.22;
-        p.root.rotation.y = w.heading;
-      }
+      // V3.51: walk like the owner's citizens — phase advances
+      // with DISTANCE travelled (feet match ground), limbs swing
+      // in counterphase, subtle step bob, heading while moving;
+      // limbs settle to rest on pause. No capsule glide.
+      const moved = Math.hypot(w.x - p.prevX, w.z - p.prevZ);
+      p.prevX = w.x; p.prevZ = w.z;
+      const moving = w.pause <= 0 && moved > 0.0001;
+      if (moving) p.walkPhase += moved * (7.4 / 2.0);
+      this.peopleAgents.swingNeighbourLimbs(p.limbs, p.role, p.walkPhase, moving);
+      const bob = moving
+        ? Math.abs(Math.sin(p.walkPhase)) * 0.12 * 0.6 : 0;
+      p.root.position.set(w.x, 0.06 + bob, w.z);
+      if (w.pause <= 0) p.root.rotation.y = w.heading;
     }
   }
 

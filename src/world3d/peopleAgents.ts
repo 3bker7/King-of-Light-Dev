@@ -36,6 +36,7 @@ import {
   wardrobeRenderKey,
 } from '../game/wardrobe';
 import { findPalaceCube, makeSlotKey } from '../game/production';
+import type { CitizenAppearance } from '../game/kingdomShape';
 import {
   formatWorkplaceNameAr,
   isOwnWorkplace,
@@ -1433,7 +1434,10 @@ export class PeopleAgentsManager {
     // of the pair the citizen bought (a number), null = barefoot (the
     // feet render in his skin tone), undefined = the legacy leather
     // (agents with no citizen: the advisor, the camp crowd).
-    shoeColor?: number | null
+    shoeColor?: number | null,
+    // V3.51: neighbour body wears his PUBLISHED robe exactly,
+    // even for work-uniform roles / pharaonic linen.
+    garmentOverride: THREE.Material | null = null
   ): {
     root: THREE.Group;
     bodyPivot: THREE.Group;
@@ -1593,6 +1597,7 @@ export class PeopleAgentsManager {
         break;
     }
 
+    if (garmentOverride) garmentMat = garmentOverride;
     // Torso clothing mass + waist belt (robe wearers; not dresses/children)
     addPart(garmentGeo, garmentMat);
     if (garmentGeo === this.robeGeo && role !== 'child') {
@@ -1760,6 +1765,59 @@ export class PeopleAgentsManager {
     return { root, bodyPivot, castingPivot, limbs };
   }
 
+
+  /**
+   * V3.51 (owner screenshot V3.50: neighbour people were white
+   * featureless capsules, only his own kingdom worked right):
+   * a neighbour citizen is built by the SAME createAgentMesh as
+   * the owner's citizens — head/skin/arms/legs/shoes/headgear/
+   * tools, same scale. Published appearance = his real robe/
+   * accent/skin/shoes/role exactly. Unpublished = one neutral
+   * undyed cloth on the same full body for everyone (declared
+   * in the visit banner), never per-person guessed colours.
+   */
+  public createNeighbourBody(
+    appearance: CitizenAppearance | null,
+    variantIdx: number,
+  ): {
+    root: THREE.Group;
+    bodyPivot: THREE.Group;
+    limbs: AgentLimbs;
+    role: CitizenRoleId;
+  } {
+    const NEUTRAL_CLOTH = 0xcfc4ae;
+    const role = (appearance?.role ?? 'man') as CitizenRoleId;
+    const skinTones = [0xd2a47c, 0xbd8c5f, 0x8a5f3d];
+    const variant = appearance
+      ? Math.max(0, skinTones.indexOf(appearance.skin))
+      : 0;
+    void variantIdx;
+    const robeMat = this.wardrobeMaterial(appearance?.robe ?? NEUTRAL_CLOTH);
+    const built = this.createAgentMesh(
+      -1, role, variant, robeMat,
+      appearance ? appearance.shoes : NEUTRAL_CLOTH,
+      robeMat,
+    );
+    if (appearance) {
+      const collar = new THREE.Mesh(
+        this.collarGeo,
+        this.touchSafe
+          ? new THREE.MeshBasicMaterial({ color: appearance.accent, side: THREE.DoubleSide })
+          : this.wardrobeMaterial(appearance.accent),
+      );
+      collar.name = 'neighbourAccent';
+      built.bodyPivot.add(collar);
+    }
+    return { root: built.root, bodyPivot: built.bodyPivot, limbs: built.limbs, role };
+  }
+
+  /** V3.51: neighbour walk animation = owner's limb swing. */
+  public swingNeighbourLimbs(
+    limbs: AgentLimbs, role: CitizenRoleId, phase: number, moving: boolean,
+  ): void {
+    if (moving) this.swingLimbs(limbs, role, phase);
+    else this.resetLimbs(limbs, role);
+  }
 
   // Round-1 (E6): walk-cycle limb swing in counterphase. The fisher's rod arm
   // and the elder's cane arm keep their built pose; all other arms swing.
