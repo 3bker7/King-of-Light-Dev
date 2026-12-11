@@ -36,10 +36,65 @@ export function awaitMilestone(
   });
 }
 
-export type BootStepId = 'fonts' | 'save' | 'world' | 'auth' | 'page';
+export type BootStepId = 'fonts' | 'save' | 'world' | 'auth' | 'page' | 'settings';
 
 export const ESSENTIAL_BOOT_STEPS: BootStepId[] = ['save', 'world'];
-export const OPTIONAL_BOOT_STEPS: BootStepId[] = ['fonts', 'auth', 'page'];
+export const OPTIONAL_BOOT_STEPS: BootStepId[] = ['fonts', 'auth', 'page', 'settings'];
+
+/**
+ * V3.16 realistic entry progress (owner order): five REAL stages —
+ * download / internal settings / account preparation / save / world.
+ * The percent is the weighted sum of genuinely settled milestones
+ * only: no timer, no fake jump to 100 (save+world alone = 45%).
+ * 100 means every real step settled. While the bar is up the game
+ * actually prepares internal settings (prepareInternalSettings) and
+ * the account session (auth restore) in parallel.
+ */
+export interface BootStage {
+  id: 'download' | 'settings' | 'account' | 'save' | 'world';
+  label: string;
+  steps: BootStepId[];
+  weight: number;
+}
+export const BOOT_STAGES: BootStage[] = [
+  { id: 'download', label: 'تحميل اللعبة', steps: ['page', 'fonts'], weight: 20 },
+  { id: 'settings', label: 'إعدادات داخلية', steps: ['settings'], weight: 15 },
+  { id: 'account', label: 'تجهيز حسابك', steps: ['auth'], weight: 20 },
+  { id: 'save', label: 'قراءة مملكتك المحفوظة', steps: ['save'], weight: 20 },
+  { id: 'world', label: 'بناء مشهد العالم', steps: ['world'], weight: 25 },
+];
+/** Per-step share of 100 (sums to 100 across all real milestones). */
+export const BOOT_STEP_WEIGHTS: Record<BootStepId, number> = {
+  page: 12, fonts: 8, settings: 15, auth: 20, save: 20, world: 25,
+};
+
+/**
+ * Real internal-settings preparation done DURING loading: read,
+ * validate and repair the persisted player settings so the game opens
+ * with sane values (invalid quality/perf values are normalised, a
+ * corrupt pending-identity is dropped). Returns what was prepared.
+ */
+export function prepareInternalSettings(
+  storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null =
+    typeof localStorage !== 'undefined' ? localStorage : null,
+): { qualityMode: string; perfOverlay: boolean; identityReady: boolean } {
+  const out = { qualityMode: 'auto', perfOverlay: false, identityReady: false };
+  if (!storage) return out;
+  try {
+    const q = storage.getItem('noor:quality-mode');
+    if (q === 'high' || q === 'medium' || q === 'low' || q === 'auto') out.qualityMode = q;
+    else if (q !== null) storage.setItem('noor:quality-mode', 'auto');
+    const perf = storage.getItem('noor:perf-overlay');
+    out.perfOverlay = perf === '1';
+    if (perf !== null && perf !== '0' && perf !== '1') storage.setItem('noor:perf-overlay', '0');
+    const identity = storage.getItem('noor:pending-identity');
+    if (identity) {
+      try { JSON.parse(identity); out.identityReady = true; }
+      catch { storage.removeItem('noor:pending-identity'); }
+    }
+  } catch { /* storage unavailable: defaults, never block entry */ }
+  return out;
+}
 
 /** Per-step caps. Essential steps get enough room for a weak phone's
  *  first frame; optional steps can never hold the door at all. */
@@ -49,16 +104,20 @@ export const BOOT_STEP_CAPS_MS: Record<BootStepId, number> = {
   world: 2500,
   auth: 2500,
   page: 1200,
+  settings: 1200,
 };
 
 export function isEntryReady(done: Record<BootStepId, boolean>): boolean {
   return ESSENTIAL_BOOT_STEPS.every((id) => done[id]);
 }
 
-/** Real progress: settled essential milestones only, never a timer. */
+/** V3.16 real progress: weighted settled milestones only, never a
+ *  timer and never a fake 100 — every point is a step that happened. */
 export function entryProgressPercent(
   done: Partial<Record<BootStepId, boolean>>,
 ): number {
-  const settled = ESSENTIAL_BOOT_STEPS.filter((id) => done[id]).length;
-  return Math.round((settled / ESSENTIAL_BOOT_STEPS.length) * 100);
+  const total = (Object.keys(BOOT_STEP_WEIGHTS) as BootStepId[])
+    .filter((id) => done[id])
+    .reduce((sum, id) => sum + BOOT_STEP_WEIGHTS[id], 0);
+  return Math.min(100, Math.round(total));
 }

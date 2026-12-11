@@ -7,3 +7,4 @@
 - Sync rule: each time احمد says publish to public, take development **in full, all files at once** to public — only after he says so and after trial/testing in development, so the same problems do not appear in public.
 - NoorBrain (Instinct) stays development-only and is never part of a public sync.
 - Development **V3.15** (2026-12-11): one-tap moderate refresh button + owner's exact 30-second hint on every loading screen (boot fallback from first moment, EntryExperience loading/account, EntryScreen). V3.12–V3.14 numbers are not reused.
+- Development **V3.16** (2026-12-11): realistic animated entry progress — five real stages (download/internal settings/account/save/world), weighted settled milestones only, no fake 100; settings and account are actually prepared during loading.

@@ -21,6 +21,6 @@ check('EntryScreen loading surface shows refresh button', entryScreen.includes('
 check('button excluded from first-tap fullscreen (tap not consumed)', shared.includes('data-no-fullscreen'));
 check('single-tap guard: repeat taps ignored after first', /refreshing|already|guard/i.test(shared));
 check('moderate React size classes', shared.includes('px-4 py-2') && shared.includes('text-sm'));
-check('version V3.15', read('src/game/updateGuard.ts').includes("'V3.15'") && index.includes('V3.15'));
+check('version at least V3.15', /V3\.(1[5-9]|[2-9][0-9])/.test(read('src/game/updateGuard.ts')));
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -23,7 +23,7 @@ const check = (name: string, cond: boolean) => {
 check('only save+world gate entry', ESSENTIAL_BOOT_STEPS.join(',') === 'save,world');
 check(
   'fonts/auth/page are background-only',
-  OPTIONAL_BOOT_STEPS.join(',') === 'fonts,auth,page',
+  OPTIONAL_BOOT_STEPS.join(',') === 'fonts,auth,page,settings',
 );
 check(
   'entry ready without fonts/auth/page',
@@ -34,9 +34,9 @@ check(
   !isEntryReady({ save: true, world: false, fonts: true, auth: true, page: true }),
 );
 check(
-  'progress counts essential real milestones only',
-  entryProgressPercent({ save: true, world: false }) === 50 &&
-    entryProgressPercent({ save: true, world: true }) === 100,
+  'V3.16: progress is weighted real milestones, no fake 100',
+  entryProgressPercent({ save: true, world: false }) === 20 &&
+    entryProgressPercent({ save: true, world: true }) === 45,
 );
 check(
   'no boot wait can hold the green page for 7s',

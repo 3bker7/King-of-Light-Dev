@@ -10,11 +10,12 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import {
+  BOOT_STAGES,
   BOOT_STEP_CAPS_MS,
-  ESSENTIAL_BOOT_STEPS,
   awaitMilestone,
   entryProgressPercent,
   isEntryReady,
+  prepareInternalSettings,
   type BootStepId,
 } from './bootMilestone';
 import { GAME_VERSION } from '../game/updateGuard';
@@ -100,11 +101,10 @@ const STEP_LABELS: Record<StepId, string> = {
   fonts: 'تحميل خطوط اللعبة',
   save: 'قراءة مملكتك المحفوظة',
   world: 'بناء مشهد العالم',
-  auth: 'استعادة جلسة الدخول',
-  page: 'اكتمال تحميل الصفحة',
+  auth: 'تجهيز حسابك',
+  page: 'تحميل اللعبة',
+  settings: 'إعدادات داخلية',
 };
-
-const STEP_ORDER: StepId[] = ESSENTIAL_BOOT_STEPS;
 const PENDING_IDENTITY_KEY = 'noor:pending-identity';
 
 /** Player-visible note shown next to a step that completed by cap instead
@@ -157,6 +157,7 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
     world: false,
     auth: false,
     page: false,
+    settings: false,
   });
   const [user, setUser] = useState<OnlineWorldUser | null>(null);
   const [accountKind, setAccountKind] = useState<AccountKind>('unknown');
@@ -205,6 +206,9 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
       new Promise<void>((resolve) => {
         window.addEventListener(event, () => resolve(), { once: true });
       });
+
+    // V3.16: actually prepare internal settings while loading shows.
+    settle('settings', Promise.resolve().then(() => prepareInternalSettings()));
 
     // 1. Fonts
     settle(
@@ -556,41 +560,55 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
                 aria-label="تقدم التحميل"
               >
                 <div
-                  className="h-full rounded-full bg-gradient-to-l from-[#C9962E] to-[#F5C04E] transition-[width] duration-500 ease-out"
+                  className="entry-progress-fill relative h-full overflow-hidden rounded-full bg-gradient-to-l from-[#C9962E] to-[#F5C04E] transition-[width] duration-700 ease-out"
                   style={{ width: `${progress}%` }}
-                />
+                >
+                  <span className="absolute inset-0 animate-pulse bg-white/25" aria-hidden="true" />
+                </div>
               </div>
               <ul className="mt-4 space-y-2">
-                {STEP_ORDER.map((id) => (
-                  <li
-                    key={id}
-                    className={`flex items-center gap-2 text-sm font-semibold ${
-                      done[id] ? 'text-[#FBF3DF]' : 'text-[#FBF3DF]/45'
-                    }`}
-                  >
-                    {done[id] ? (
-                      <Check className="h-4 w-4 shrink-0 text-[#F5C04E]" />
-                    ) : (
-                      <span className="h-4 w-4 shrink-0 animate-pulse rounded-full border-2 border-[#C9962E]/50" />
-                    )}
-                    {STEP_LABELS[id]}
-                    {id === 'auth' && done[id] && !onlineEnabled && (
-                      <span className="text-xs text-[#FBF3DF]/50">
-                        (لا حساب في هذه النسخة)
-                      </span>
-                    )}
-                    {id === 'auth' && authTimedOut && !user && (
-                      <span className="text-xs text-[#F5C04E]">
-                        (تعذر الاتصال — المتابعة محلياً متاحة)
-                      </span>
-                    )}
-                    {id !== 'auth' && timedOutSteps[id] && (
-                      <span className="text-xs text-[#F5C04E]">
-                        ({STEP_TIMEOUT_NOTES[id]})
-                      </span>
-                    )}
-                  </li>
-                ))}
+                {BOOT_STAGES.map((stage, stageIndex) => {
+                  const stageDone = stage.steps.every((id) => done[id]);
+                  const isCurrent =
+                    !stageDone &&
+                    BOOT_STAGES.slice(0, stageIndex).every((s) =>
+                      s.steps.every((id) => done[id]),
+                    );
+                  return (
+                    <li
+                      key={stage.id}
+                      className={`flex items-center gap-2 text-sm font-semibold transition-all duration-500 ${
+                        stageDone
+                          ? 'text-[#FBF3DF]'
+                          : isCurrent
+                            ? 'scale-[1.02] text-[#FFE9A8]'
+                            : 'text-[#FBF3DF]/45'
+                      }`}
+                    >
+                      {stageDone ? (
+                        <Check className="h-4 w-4 shrink-0 text-[#F5C04E]" />
+                      ) : (
+                        <span
+                          className={`h-4 w-4 shrink-0 rounded-full border-2 border-[#C9962E]/60 ${
+                            isCurrent ? 'animate-ping' : 'animate-pulse'
+                          }`}
+                        />
+                      )}
+                      {stage.label}
+                      {stage.id === 'account' && stageDone && !onlineEnabled && (
+                        <span className="text-xs text-[#FBF3DF]/50">(لا حساب في هذه النسخة)</span>
+                      )}
+                      {stage.id === 'account' && authTimedOut && !user && (
+                        <span className="text-xs text-[#F5C04E]">(تعذر الاتصال — المتابعة محلياً متاحة)</span>
+                      )}
+                      {stage.steps.some((id) => timedOutSteps[id]) && (
+                        <span className="text-xs text-[#F5C04E]">
+                          ({stage.steps.map((id) => STEP_TIMEOUT_NOTES[id]).find(Boolean)})
+                        </span>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
               <LoadingRefreshButton />
             </div>
