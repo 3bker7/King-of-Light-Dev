@@ -114,6 +114,7 @@ import {
   setKingdomTerrainSeed,
   KINGDOM_TERRAIN_PATTERNS,
   setOwnedCoordsForTerrain,
+  setNeighbourKingdomCenters,
   PLAYABLE_HALF,
   sampleRoundedLoopPoints3D,
   TERRAIN_SEGMENTS,
@@ -634,6 +635,8 @@ export class WorldEngine {
   private readonly embassyGroup = new THREE.Group();
   private readonly neighbourGroup = new THREE.Group();
   private neighbourSignature = '';
+  private neighbourCentersSignature = '';
+  private lastOwnedCoords: Array<{ x: number; z: number }> = [];
   private neighbourPositions = new Map<string,{x:number;z:number}>();
   // V3.33 live neighbour people: real population count, walking
   // between his real buildings every frame — alive, not a picture.
@@ -1597,6 +1600,18 @@ export class WorldEngine {
     // real — same engine, full scale, his skins, his terrain, his
     // people moving. No compressed miniature, no fallback blocks,
     // no static picture. Read-only: nothing here touches my save.
+    // V3.41: clear MY terrain + wilderness props out of every
+    // neighbour kingdom before judging his buildings — my grey
+    // plateau/spire must never stand وسط مبانيه.
+    const centers = list.map((n) => ({ x: 45 + n.dx * 155, z: 45 + n.dy * 155 }));
+    const centersSig = centers.map((c) => `${c.x},${c.z}`).join('|');
+    if (centersSig !== this.neighbourCentersSignature) {
+      this.neighbourCentersSignature = centersSig;
+      setNeighbourKingdomCenters(centers);
+      this.wilderness.setNeighbourCenters(centers);
+      this.rebuildTerrainVerticesAndColors(this.seaCoords, this.lastOwnedCoords);
+      if (this.latestState?.cubes) this.wilderness.sync(this.latestState.cubes, this.seaCoords);
+    }
     const sig = list.map((n) => `${n.uid}:${n.dx},${n.dy}:${n.patternIndex}:${n.population}:${n.shape?.updatedAt ?? 0}:${n.shape?.cells.map((c) => `${c.r},${c.c},${c.s ?? ''},${c.theme},${c.p ?? ''}`).join(';') ?? ''}`).join('|');
     if (sig === this.neighbourSignature) return;
     this.neighbourSignature = sig;
@@ -1945,6 +1960,7 @@ export class WorldEngine {
         .filter((c) => c.themeId !== 'sea' && c.naturalFeature !== 'sea')
         .map((c) => cellToWorldCenter(c.row, c.col));
       setOwnedCoordsForTerrain(ownedCoords);
+      this.lastOwnedCoords = ownedCoords;
 
       this.rebuildTerrainVerticesAndColors(this.seaCoords, ownedCoords);
       this.wilderness.sync(payload.cubes, this.seaCoords);

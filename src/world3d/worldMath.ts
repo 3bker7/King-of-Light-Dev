@@ -570,6 +570,33 @@ export function getSeaDepressionAt(
   return SEA_DEPTH * t;
 }
 
+// V3.41 (V3.40 sim: huge flat grey block وسط مباني Mohamed Nasr
+// يحجب البيتين ومتجر الماس): MY horizon/detailed terrain relief
+// (plateau/dunes up to ~5.8u at the 155u neighbour distance) was
+// never cleared under neighbour kingdoms, so my grey plateau
+// stood through his flat kingdom and hid his houses/diamond shop.
+// Neighbour capitals are registered here; my terrain sinks below
+// his patch across his whole playable kingdom and eases back to
+// wilderness relief outside it. His own terrain/buildings/people
+// (neighbourTerrainHeightAt, y>=0) are untouched.
+let neighbourKingdomCenters: Array<{ x: number; z: number }> = [];
+export function setNeighbourKingdomCenters(
+  centers: Array<{ x: number; z: number }>
+): void {
+  neighbourKingdomCenters = centers.map((c) => ({ x: c.x, z: c.z }));
+}
+export function neighbourClearanceAt(x: number, z: number): number {
+  let best = 0;
+  for (const c of neighbourKingdomCenters) {
+    const dx = Math.max(Math.abs(x - c.x) - 62, 0);
+    const dz = Math.max(Math.abs(z - c.z) - 62, 0);
+    const d = Math.hypot(dx, dz);
+    const v = 1 - THREE.MathUtils.smoothstep(d, 0, 28);
+    if (v > best) best = v;
+  }
+  return best;
+}
+
 export function getTerrainHeightAt(
   x: number,
   z: number,
@@ -579,6 +606,16 @@ export function getTerrainHeightAt(
   // desert/plains/plateaus shape only what surrounds it.
   const ownedBlend = getPurchasedBlendAt(x, z);
   const base = getBaseDesertHeight(x, z) * (1 - ownedBlend);
+  const clearance = neighbourClearanceAt(x, z);
+  if (clearance > 0) {
+    // Below his terrain patch (y>=-0.06) everywhere it covers.
+    const cleared = base * (1 - clearance) + -0.25 * clearance;
+    if (seaCoords.length === 0) return cleared;
+    const basin0 = getSeaBasinBlendAt(x, z, seaCoords) * (1 - ownedBlend);
+    if (basin0 === 0) return cleared;
+    const basinH0 = getSeaBasinHeightAt(getSeaShoreDistAt(x, z, seaCoords));
+    return cleared * (1 - basin0) + basinH0 * basin0;
+  }
   if (seaCoords.length === 0) return base;
   // V2.3: basin replaces (never merely dents) landform height, so
   // no plateau can stand in the water or on the shore.

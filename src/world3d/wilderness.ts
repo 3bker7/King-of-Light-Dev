@@ -147,6 +147,18 @@ export class WildernessProps {
   private readonly forestTrunkMat: THREE.MeshBasicMaterial;
   private readonly forestCanopyMat: THREE.MeshBasicMaterial;
   private forestSignature = '';
+  // V3.41: world-beauty spires/rocks scatter across the whole
+  // world; without neighbour exclusion a grey spire can stand
+  // وسط مباني الجار. Centres registered by the engine.
+  private neighbourCenters: Array<{ x: number; z: number }> = [];
+  public setNeighbourCenters(centers: Array<{ x: number; z: number }>): void {
+    this.neighbourCenters = centers.map((c) => ({ x: c.x, z: c.z }));
+  }
+  private insideNeighbourKingdom(x: number, z: number): boolean {
+    return this.neighbourCenters.some(
+      (c) => Math.abs(x - c.x) <= 66 && Math.abs(z - c.z) <= 66
+    );
+  }
   private readonly beautyPlacements = generateWorldBeautyPlacements();
   private readonly beautyMeshes: Array<{
     mesh: THREE.InstancedMesh; items: WorldBeautyPlacement[]; yOffset: number;
@@ -420,7 +432,7 @@ export class WildernessProps {
     ) => {
       for (let i = 0; i < placements.length; i++) {
         const p = placements[i];
-        const hidden = p.cellId !== null && ownedIds.has(p.cellId);
+        const hidden = (p.cellId !== null && ownedIds.has(p.cellId)) || this.insideNeighbourKingdom(p.x, p.z);
         if (hidden) {
           this.dummy.position.set(0, -50, 0);
           this.dummy.scale.setScalar(0.0001);
@@ -444,7 +456,7 @@ export class WildernessProps {
     // in sea/shore, so coast, beach and purchased sea stay true.
     for (const { mesh, items, yOffset } of this.beautyMeshes) {
       items.forEach((p, i) => {
-        if (getSeaShoreDistAt(p.x, p.z, seaCoords) < 3) {
+        if (this.insideNeighbourKingdom(p.x, p.z) || getSeaShoreDistAt(p.x, p.z, seaCoords) < 3) {
           this.dummy.position.set(0, -60, 0);
           this.dummy.scale.setScalar(0.0001);
         } else {
