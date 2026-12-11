@@ -40,6 +40,7 @@ export function buildWorldKingdomPayload(
     | 'totalMonths'
     | 'cubes'
     | 'visualSelection'
+    | 'bridges'
   >,
   pos: WorldPos,
   now: number,
@@ -76,7 +77,7 @@ export function buildWorldKingdomPayload(
     updatedAt: Math.trunc(now),
     // V3.24: embed the real buildings/layout in the registry doc so
     // a visit reads it in the same fetch (themes+positions only).
-    shape: kingdomShapeWire(buildKingdomShape(state.cubes, now, { visualSelection: state.visualSelection, population: state.population, terrainSeed: terrainSeedForIdentity(uid), citizens: state.citizens, totalMonths: state.totalMonths })),
+    shape: kingdomShapeWire(buildKingdomShape(state.cubes, now, { visualSelection: state.visualSelection, population: state.population, terrainSeed: terrainSeedForIdentity(uid), citizens: state.citizens, totalMonths: state.totalMonths, bridges: state.bridges ?? [] })),
   };
 }
 
@@ -114,7 +115,7 @@ export async function publishKingdomShape(uid: string, state: GameState): Promis
   const services = await getFirebaseServices();
   if (!services) return false;
   const { doc, getDoc, setDoc } = await import('firebase/firestore');
-  const wire = kingdomShapeWire(buildKingdomShape(state.cubes, Date.now(), { visualSelection: state.visualSelection, population: state.population, terrainSeed: terrainSeedForIdentity(uid), citizens: state.citizens, totalMonths: state.totalMonths }));
+  const wire = kingdomShapeWire(buildKingdomShape(state.cubes, Date.now(), { visualSelection: state.visualSelection, population: state.population, terrainSeed: terrainSeedForIdentity(uid), citizens: state.citizens, totalMonths: state.totalMonths, bridges: state.bridges ?? [] }));
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const ref = doc(services.db, 'kingdomShapes', uid);

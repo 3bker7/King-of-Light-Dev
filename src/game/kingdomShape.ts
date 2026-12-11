@@ -21,6 +21,7 @@ import {
   type VisualSelection,
 } from './themePackages';
 import type { Citizen, Cube, ThemeId } from './types';
+import { sanitizeBridges, type Bridge } from './bridges';
 import { getCitizenRenderWardrobe } from './wardrobe';
 
 export interface KingdomShapeCell {
@@ -169,6 +170,8 @@ export interface KingdomShape {
   visual?: KingdomShapeVisual;
   /** V3.45: parsed from counts sentinels; never a top-level key. */
   land?: KingdomShapeLand;
+  /** V3.53: his real bridges, parsed from counts sentinels. */
+  bridges?: Bridge[];
 }
 
 const MAX_CELLS = 288; // 12x12 grid, two slots per cube
@@ -177,7 +180,7 @@ const VALID_THEMES = new Set(Object.keys(STRINGS.themes));
 export function buildKingdomShape(
   cubes: readonly Pick<Cube, 'owner' | 'row' | 'col' | 'themeId' | 'secondThemeId' | 'pastureAnimal' | 'naturalFeature'>[],
   now = Date.now(),
-  opts?: { visualSelection?: VisualSelection; population?: number; terrainSeed?: number; citizens?: readonly Citizen[]; totalMonths?: number }
+  opts?: { visualSelection?: VisualSelection; population?: number; terrainSeed?: number; citizens?: readonly Citizen[]; totalMonths?: number; bridges?: readonly Bridge[] }
 ): KingdomShape {
   const selection = opts?.visualSelection ?? DEFAULT_VISUAL_SELECTION;
   const cells: KingdomShapeCell[] = [];
@@ -244,9 +247,20 @@ export function buildKingdomShape(
         + ((a.shoes === null ? 0 : a.shoes + 1)) * 64;
     });
   }
+  // V3.53: bridges in counts sentinels (rules-safe, old clients
+  // ignore): _brn count, _br{i} = row + col*12 + dir*144 + kind*288.
+  const bridges = sanitizeBridges(opts?.bridges ? [...opts.bridges] : []);
+  if (opts?.bridges) {
+    counts._brn = bridges.length;
+    bridges.forEach((b, i) => {
+      counts[`_br${i}`] = b.row + b.col * 12
+        + (b.dir === 'S' ? 144 : 0) + (b.kind === 'stone' ? 288 : 0);
+    });
+  }
   return {
     cells,
     counts: counts as Partial<Record<ThemeId, number>>,
+    ...(opts?.bridges ? { bridges } : {}),
     updatedAt: Math.trunc(now),
     visual: {
       packageId: selection.packageId, population: counts._pop,
@@ -350,6 +364,24 @@ export function sanitizeKingdomShape(raw: unknown): KingdomShape {
       });
     }
     if (appearances.length === n) out.visual.appearances = appearances;
+  }
+  // V3.53: bridges from sentinels; absent = none published.
+  if (typeof rawCounts._brn === 'number' && Number.isFinite(rawCounts._brn)) {
+    const n = Math.max(0, Math.min(24, Math.floor(rawCounts._brn)));
+    const list: Bridge[] = [];
+    for (let i = 0; i < n; i++) {
+      const v = rawCounts[`_br${i}`];
+      if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) break;
+      const packed = Math.floor(v);
+      list.push({
+        id: i + 1,
+        row: packed % 12,
+        col: Math.floor(packed / 12) % 12,
+        dir: Math.floor(packed / 144) % 2 ? 'S' : 'E',
+        kind: Math.floor(packed / 288) % 2 ? 'stone' : 'wooden',
+      });
+    }
+    if (list.length === n) out.bridges = sanitizeBridges(list);
   }
   out.updatedAt =
     typeof rec.updatedAt === 'number' && Number.isFinite(rec.updatedAt)

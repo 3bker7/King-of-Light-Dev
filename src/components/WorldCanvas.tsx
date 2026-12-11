@@ -30,6 +30,7 @@ import type { CitizenInfo } from './CitizenCard';
 import { WorldEngine } from '../world3d/WorldEngine';
 import { terrainSeedForIdentity, type NeighbourPlacement } from '../game/openWorld';
 import { setKingdomTerrainSeed } from '../world3d/worldMath';
+import type { Bridge, BridgeKind } from '../game/bridges';
 
 export interface WorldCanvasHandle {
   focusOnCube: (cubeId: number) => void;
@@ -82,6 +83,8 @@ interface WorldCanvasProps {
   resetSignal: number;
   playerIdentity?: string;
   neighbourKingdoms?: NeighbourPlacement[];
+  bridges?: Bridge[];
+  activeBridgeKind?: BridgeKind | null;
   /** Dynamic quality scaling (owner ruling 2026-12-05 23:09): the
    * effective rendering tier decided by the governor in App. The
    * engine applies it; this component only forwards it. */
@@ -137,6 +140,8 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
       resetSignal,
       playerIdentity = 'guest',
       neighbourKingdoms,
+      bridges,
+      activeBridgeKind = null,
       qualityTier = 0,
       renderSuspended = false,
       onCubeClick,
@@ -191,6 +196,8 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
       eternalRecord,
       visualSelection,
       neighbourKingdoms,
+      bridges,
+      activeBridgeKind,
     });
 
     const initialQualityTierRef = useRef(qualityTier);
@@ -317,6 +324,8 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
         warehouse,
         eternalRecord,
         neighbourKingdoms,
+        bridges,
+        activeBridgeKind,
       });
     }, [
       cubes,
@@ -353,6 +362,8 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
       warehouse,
       eternalRecord,
       neighbourKingdoms,
+      bridges,
+      activeBridgeKind,
     ]);
 
     // Amendment B1(a): Camera stays completely still on land purchases (BUY_CUBE / BUY_CUBES_BULK).

@@ -26,6 +26,7 @@ import { MaterialRequirementsCard } from './MaterialRequirementsCard';
 import { useState } from 'react';
 import { resolveLevelGate } from '../game/developerMode';
 import { ThemeIcon } from './ResourceIcon';
+import { BRIDGE_DEFS, type BridgeKind } from '../game/bridges';
 
 interface BuildDockProps {
   gold: number;
@@ -61,6 +62,9 @@ interface BuildDockProps {
   /** Developer mode (owner ruling 2026-12-05 22:01): every building
       unlock level reads as satisfied for the developer's account. */
   isDeveloper?: boolean;
+  /** V3.53: bridge placement mode (wooden 1 cell / stone 2). */
+  activeBridgeKind?: BridgeKind | null;
+  onSelectBridge?: (kind: BridgeKind | null) => void;
 }
 
 function CategoryIcon({
@@ -109,6 +113,8 @@ export function BuildDock({
   onSetPayWithCoins,
   isDeveloper = false,
   onOpenInfo,
+  activeBridgeKind = null,
+  onSelectBridge,
 }: BuildDockProps) {
   // Developer mode: every building unlock level reads as satisfied —
   // the gate below is the same isLevelGateOpen predicate, with the
@@ -133,6 +139,54 @@ export function BuildDock({
   // A locked category is tappable and NAMES its condition (a disabled
   // button with a hover title says nothing on a phone).
   const [lockedNotice, setLockedNotice] = useState<string | null>(null);
+
+
+  // V3.53 (owner: «اعمل خيار بناء كوبري... في كوبرين تختار منهم
+  // واحد»): two bridge kinds, sea-only, people cross on the deck.
+  const renderBridgeCards = () => (
+    <div className="space-y-1.5 mt-2">
+      <div className="text-[11px] font-extrabold text-[#6F5528] px-1">
+        كباري فوق البحر
+      </div>
+      {(Object.values(BRIDGE_DEFS)).map((def) => {
+        const affordable = gold >= def.cost;
+        const selected = activeBridgeKind === def.kind;
+        return (
+          <button
+            key={def.kind}
+            type="button"
+            disabled={!affordable}
+            aria-pressed={selected}
+            onClick={() => onSelectBridge?.(selected ? null : def.kind)}
+            className={`w-full text-right rounded-xl border p-2.5 transition-all ${
+              selected
+                ? 'bg-[#F3E2BD] border-[#C9962E] ring-2 ring-[#C9962E]/60'
+                : affordable
+                  ? 'bg-[#FDF8EC] border-[#E3D3AC] hover:border-[#C9962E]'
+                  : 'bg-[#EFE6D2] border-[#DFD2B6] opacity-55 grayscale'
+            }`}
+          >
+            <span className="flex items-center justify-between gap-2">
+              <span className="text-xs font-extrabold text-[#2B2118]">
+                {def.kind === 'wooden' ? '🪵' : '🧱'} {def.nameAr}
+              </span>
+              <span className="text-[11px] font-extrabold text-[#8A5F12]">
+                {def.cost} ذهب
+              </span>
+            </span>
+            <span className="block text-[11px] text-[#6F5528] mt-1">
+              {def.descAr} — يتبني على البحر بس بين ضفتين
+            </span>
+          </button>
+        );
+      })}
+      {activeBridgeKind && (
+        <div className="text-[11px] font-bold text-[#14524A] px-1">
+          اختر مكعب بحر مضيئًا بين ضفتين لبناء الكوبري
+        </div>
+      )}
+    </div>
+  );
 
   const renderThemeCards = () => (
     <div className="space-y-1.5">
@@ -416,6 +470,7 @@ export function BuildDock({
           </div>
           <div className="flex-1 overflow-y-auto parchment-scroll p-2.5">
             {renderThemeCards()}
+            {renderBridgeCards()}
           </div>
         </aside>
       )}
@@ -445,6 +500,7 @@ export function BuildDock({
             </div>
             <div className="flex-1 overflow-y-auto parchment-scroll p-2.5">
               {renderThemeCards()}
+              {renderBridgeCards()}
             </div>
           </div>
         </div>

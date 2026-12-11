@@ -1,3 +1,5 @@
+import type { Bridge } from './bridges';
+
 export type CubeOwner = 'player' | 'neutral' | 'bank';
 
 export type ThemeCategory =
@@ -2434,6 +2436,8 @@ export interface GameState {
   // achieves them. OPTIONAL and absent until the first milestone, so a
   // kingdom that has earned none stays byte-identical (soak law).
   chronicle?: ChronicleEntry[];
+  /** V3.53 bridges over sea cells; absent until first built (flag law). */
+  bridges?: Bridge[];
   villagesJoined: number;
   lastJoinedVillageCubeId: number | null;
   lastJoinedVillageSeq: number;
@@ -2694,6 +2698,7 @@ export interface PersistedSaveData {
   personalGoal?: PersonalGoalState;
   // Event-driven registration: persisted only once a milestone exists.
   chronicle?: ChronicleEntry[];
+  bridges?: Bridge[];
   villagesJoined?: number;
   level2CompletedShown: boolean;
   // Decision 136 (optional; written only once the grant is credited).

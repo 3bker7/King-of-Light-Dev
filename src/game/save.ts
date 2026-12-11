@@ -234,6 +234,10 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     ...(state.chronicle && state.chronicle.length > 0
       ? { chronicle: state.chronicle }
       : {}),
+    // V3.53: bridges persist only once built (flag law).
+    ...(state.bridges && state.bridges.length > 0
+      ? { bridges: state.bridges }
+      : {}),
     villagesJoined: state.villagesJoined,
     level2CompletedShown: state.level2CompletedShown,
     // Decision 136: serialized ONLY once credited / once a notice

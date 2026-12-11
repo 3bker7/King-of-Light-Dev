@@ -26,6 +26,8 @@ export interface NeighbourWalker {
   pause: number;
   rngState: number;
   heading: number;
+  /** V3.53: lawful waypoints (around sea / over bridge deck). */
+  route?: NeighbourDoorstep[];
 }
 
 function nextRand(w: { rngState: number }): number {
@@ -33,7 +35,14 @@ function nextRand(w: { rngState: number }): number {
   return w.rngState / 4294967296;
 }
 
-function pickTarget(w: NeighbourWalker, doorsteps: NeighbourDoorstep[]): void {
+export type NeighbourRoutePlanner = (
+  from: NeighbourDoorstep, to: NeighbourDoorstep,
+) => NeighbourDoorstep[] | null;
+
+function pickTarget(
+  w: NeighbourWalker, doorsteps: NeighbourDoorstep[],
+  planner?: NeighbourRoutePlanner,
+): void {
   // A different doorstep than the nearest one, with jitter so
   // people spread over his land instead of clumping on one point.
   let best = doorsteps[0];
@@ -44,10 +53,26 @@ function pickTarget(w: NeighbourWalker, doorsteps: NeighbourDoorstep[]): void {
   }
   w.toX = best.x + (nextRand(w) - 0.5) * 7;
   w.toZ = best.z + (nextRand(w) - 0.5) * 7;
+  // V3.53 (owner: people walked ON the sea): route lawfully —
+  // around the water, or over his bridge deck. No lawful route
+  // (sealed sea, no bridge) = stay at this bank, never swim.
+  if (planner) {
+    const route = planner({ x: w.x, z: w.z }, { x: w.toX, z: w.toZ });
+    if (!route || route.length === 0) {
+      w.route = [];
+      w.toX = w.x; w.toZ = w.z;
+      w.pause = 1 + nextRand(w) * 2;
+      return;
+    }
+    w.route = route.slice(1);
+    const first = w.route.shift();
+    if (first) { w.toX = first.x; w.toZ = first.z; }
+  }
 }
 
 function makeWalker(
   uid: string, seed: number, index: number, doorsteps: NeighbourDoorstep[],
+  planner?: NeighbourRoutePlanner,
 ): NeighbourWalker {
   const w: NeighbourWalker = {
     uid, index, x: 45, z: 45, toX: 45, toZ: 45,
@@ -59,8 +84,11 @@ function makeWalker(
   w.z = from.z + (nextRand(w) - 0.5) * 7;
   w.speed = 1.6 + nextRand(w) * 0.8; // 1.6..2.4 u/s, owner pace
   w.phase = nextRand(w) * Math.PI * 2;
-  pickTarget(w, doorsteps);
-  // Start mid-leg so the kingdom is already alive on first sight.
+  pickTarget(w, doorsteps, planner);
+  // Start mid-leg only on a direct lawful leg (no route = the
+  // straight line may cross sea; routed walkers start at bank).
+  if (w.route && w.route.length) return w; // routed: start at bank
+  // else start mid-leg so the kingdom is already alive on first sight.
   const t = nextRand(w) * 0.7;
   w.x += (w.toX - w.x) * t;
   w.z += (w.toZ - w.z) * t;
@@ -78,6 +106,7 @@ export function createNeighbourWalkers(
   count: number,
   doorsteps: NeighbourDoorstep[],
   previous?: NeighbourWalker[],
+  planner?: NeighbourRoutePlanner,
 ): NeighbourWalker[] {
   if (!doorsteps.length || count <= 0) return [];
   const out: NeighbourWalker[] = [];
@@ -86,7 +115,7 @@ export function createNeighbourWalkers(
     if (prev && prev.uid === uid) {
       out.push(prev);
     } else {
-      out.push(makeWalker(uid, seed, i, doorsteps));
+      out.push(makeWalker(uid, seed, i, doorsteps, planner));
     }
   }
   return out;
@@ -97,6 +126,7 @@ export function stepNeighbourWalkers(
   walkers: NeighbourWalker[],
   dt: number,
   doorsteps: NeighbourDoorstep[],
+  planner?: NeighbourRoutePlanner,
 ): number {
   // V3.50: wall-clock catch-up in substeps. A rare presented frame
   // (software GL / occluded tab, tick every 10-60s) must still move
@@ -115,8 +145,10 @@ export function stepNeighbourWalkers(
       const dx = w.toX - w.x, dz = w.toZ - w.z;
       const dist = Math.hypot(dx, dz);
       if (dist < 0.35) {
+        const next = w.route?.shift();
+        if (next) { w.toX = next.x; w.toZ = next.z; continue; }
         w.pause = 0.4 + nextRand(w) * 1.6;
-        pickTarget(w, doorsteps);
+        pickTarget(w, doorsteps, planner);
         continue;
       }
       const step = Math.min(dist, w.speed * slice);
@@ -202,5 +234,6 @@ export function neighbourStructuralSignature(
       `${c.r},${c.c},${c.s ?? ''},${c.theme},${c.p ?? ''},${c.a ?? ''}`,
     ).join(';') ?? '',
     JSON.stringify(n.shape?.land ?? null),
+    JSON.stringify((n.shape as { bridges?: unknown } | null)?.bridges ?? null),
   ].join(':')).join('|');
 }

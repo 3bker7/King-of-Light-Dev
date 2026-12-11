@@ -150,6 +150,7 @@ import {
   evaluatePlacement,
   type PlacementContext,
 } from './game/placementValidity';
+import type { BridgeKind } from './game/bridges';
 import {
   loadPersistedSaveWithStatus,
   saveGameToStorage,
@@ -434,6 +435,8 @@ export default function App() {
   const [infoReturnCategory, setInfoReturnCategory] =
     useState<ThemeCategory | null>(null);
   const [activeBuildTheme, setActiveBuildTheme] = useState<ThemeId | null>(null);
+  // V3.53: bridge placement mode (wooden/stone), sea-only.
+  const [activeBridgeKind, setActiveBridgeKind] = useState<BridgeKind | null>(null);
   // Chain Step 3, element 9: herd choice for the pasture being placed.
   const [pastureAnimalChoice, setPastureAnimalChoice] = useState<'sheep' | 'cattle'>('sheep');
   // S1 — King's Currency: pay part of the next placement in coins.
@@ -732,7 +735,9 @@ export default function App() {
       // (wardrobe/class/job/age), so a visitor hears them instantly.
       + `#${state.totalMonths}:` + state.citizens.slice(0, 28)
         .map((c) => `${c.id},${c.gender},${c.birthMonth},${c.jobThemeId ?? ''},${c.wealthClass ?? ''},${JSON.stringify(c.wardrobe ?? null)}`)
-        .join(';');
+        .join(';')
+      // V3.53: building a bridge republishes live to visitors.
+      + `#bridges:${JSON.stringify(state.bridges ?? [])}`;
     if (sig === shapeSignatureRef.current) return;
     shapeSignatureRef.current = sig;
     void publishKingdomShape(worldUser.uid, state);
@@ -744,7 +749,7 @@ export default function App() {
       : state.myWorldPos;
     if (pos) void updateWorldKingdomRegistry(worldUser.uid, state, pos);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [worldUser, state.cubes, state.visualSelection, state.population]);
+  }, [worldUser, state.cubes, state.visualSelection, state.population, state.bridges]);
   // V3.34 live mutual visibility: kingdom 2 logging in / building /
   // changing skins appears beside kingdom 1 without a reload.
   // Bounded: one nearest-fetch per minute while the tab is visible.
@@ -1908,6 +1913,12 @@ export default function App() {
       });
       return;
     }
+    if (activeBridgeKind) {
+      dispatch({ type: 'BUILD_BRIDGE', cubeId, kind: activeBridgeKind });
+      setActiveBridgeKind(null);
+      setOpenBuildCategory(null);
+      return;
+    }
     if (activeBuildTheme) {
       // Dynamic land+build: tapping an unowned-but-purchasable plot
       // while placing does NOT refuse — it opens the combined
@@ -2010,6 +2021,7 @@ export default function App() {
       setBulkSelectedCubeIds([]);
     }
     setActiveBuildTheme(themeId);
+    if (themeId !== null) setActiveBridgeKind(null);
     // A new building pick drops any pending land+build offer (the
     // render guard would drop it anyway; this keeps no stale offer).
     setPendingLandBuild(null);
@@ -3493,6 +3505,15 @@ export default function App() {
             payWithCoins={payWithCoins}
             onSetPayWithCoins={setPayWithCoins}
             isDeveloper={isDeveloperModeActive}
+            activeBridgeKind={activeBridgeKind}
+            onSelectBridge={(kind) => {
+              setActiveBridgeKind(kind);
+              if (kind !== null) {
+                setActiveBuildTheme(null);
+                setOpenBuildCategory(null);
+                setSelectedCubeId(null);
+              }
+            }}
           />
         </div>
 
@@ -3511,6 +3532,8 @@ export default function App() {
             selectedCitizenId={selectedCitizenId}
             followCitizenId={followCitizenId}
             activeBuildTheme={activeBuildTheme}
+            bridges={state.bridges ?? []}
+            activeBridgeKind={activeBridgeKind}
             staffedSlots={staffing.staffedSlots}
             provinces={state.provinces}
             camp={state.camp}

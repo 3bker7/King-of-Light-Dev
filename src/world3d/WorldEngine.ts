@@ -3,8 +3,12 @@ import { visualRandom } from './visualRng';
 import {
   createNeighbourWalkers, stepNeighbourWalkers,
   neighbourPeopleStepDt, neighbourFrameStepDt, neighbourStructuralSignature,
-  type NeighbourDoorstep, type NeighbourWalker,
+  type NeighbourDoorstep, type NeighbourWalker, type NeighbourRoutePlanner,
 } from './neighbourPeopleWalk';
+import {
+  BRIDGE_DEFS, bridgeAtCell, bridgeCells, planCellRoute, validBridgeCells,
+  type Bridge, type BridgeKind,
+} from '../game/bridges';
 import { shouldRenderFrame } from './renderThrottle';
 import { isSoftwareRendererName } from './softwareGl';
 import { mergeGroundDecals } from './mergeStatic';
@@ -210,6 +214,9 @@ export interface WorldSyncPayload {
   eternalRecord?: DeceasedRecord[];
   estates?: EstateRecord[];
   neighbourKingdoms?: NeighbourPlacement[];
+  /** V3.53: my bridges over sea + bridge placement mode. */
+  bridges?: Bridge[];
+  activeBridgeKind?: BridgeKind | null;
 }
 
 /** Mega-audit Tier 1 (V7): decree pennant colours — the banner over
@@ -667,6 +674,9 @@ export class WorldEngine {
   private neighbourGroupsByUid = new Map<string, THREE.Group>();
   private neighbourLinenByUid = new Map<string, boolean>();
   private neighbourSeedByUid = new Map<string, number>();
+  private neighbourPlannerByUid = new Map<string, NeighbourRoutePlanner>();
+  private readonly bridgeGroup = new THREE.Group();
+  private bridgeSignature = '';
   // V3.47: wall-clock frame dt (uncapped) + neighbour-local clock
   // for the walk bob — capped sim dt starved visit people.
   private lastRawDtSec = 0;
@@ -1259,6 +1269,7 @@ export class WorldEngine {
       this.bankPennantGroup,
       this.embassyGroup,
       this.neighbourGroup,
+      this.bridgeGroup,
       this.streetLamps.group,
       this.peopleAgents.group,
       this.transportVisuals.group,
@@ -1644,6 +1655,91 @@ export class WorldEngine {
   // capital silhouettes in their own terrain-pattern colours, ~50
   // plots of border in world logic; compressed here to the terrain
   // edge so neighbours read at a glance without heavy geometry).
+
+  /** V3.53: bridge deck over sea — wooden planks+posts (1 cell)
+   * or wider stone deck+rails (2 cells). Deck top y=0.42 so
+   * people read as ON the bridge, above the water. */
+  private makeBridgeMesh(bridge: Bridge): THREE.Group {
+    const g = new THREE.Group();
+    const cells = bridgeCells(bridge);
+    const first = cellToWorldCenter(cells[0].r, cells[0].c);
+    const last = cellToWorldCenter(cells[cells.length - 1].r, cells[cells.length - 1].c);
+    const cx = (first.x + last.x) / 2, cz = (first.z + last.z) / 2;
+    const span = BRIDGE_DEFS[bridge.kind].span;
+    const length = span * 10 + 5; // land on both banks
+    const width = bridge.kind === 'stone' ? 4.6 : 3.2;
+    const deckMat = new THREE.MeshBasicMaterial({
+      color: bridge.kind === 'stone' ? 0xb8a888 : 0x9a6b3f });
+    const railMat = new THREE.MeshBasicMaterial({
+      color: bridge.kind === 'stone' ? 0x8d7c5c : 0x6e4a26 });
+    const deck = new THREE.Mesh(
+      new THREE.BoxGeometry(length, 0.5, width), deckMat);
+    deck.position.y = 0.17;
+    g.add(deck);
+    for (const side of [-1, 1]) {
+      const rail = new THREE.Mesh(
+        new THREE.BoxGeometry(length, 0.28, 0.28), railMat);
+      rail.position.set(0, 1.15, side * (width / 2 - 0.14));
+      g.add(rail);
+      const posts = Math.max(3, span * 3);
+      for (let i = 0; i < posts; i++) {
+        const post = new THREE.Mesh(
+          new THREE.BoxGeometry(0.3, 1.15, 0.3), railMat);
+        post.position.set(
+          -length / 2 + (i / (posts - 1)) * length, 0.6,
+          side * (width / 2 - 0.14));
+        g.add(post);
+      }
+    }
+    for (const cell of cells) {
+      const c = cellToWorldCenter(cell.r, cell.c);
+      for (const side of [-1, 1]) {
+        const pier = new THREE.Mesh(
+          new THREE.BoxGeometry(0.7, 1.6, 0.7), railMat);
+        pier.position.set(
+          bridge.dir === 'E' ? c.x - cx : side * (width / 2 - 0.4),
+          -0.5,
+          bridge.dir === 'E' ? side * (width / 2 - 0.4) : c.z - cz);
+        g.add(pier);
+      }
+    }
+    g.position.set(cx, 0, cz);
+    if (bridge.dir === 'S') g.rotation.y = Math.PI / 2;
+    g.traverse((o) => { o.castShadow = true; o.receiveShadow = true; });
+    return g;
+  }
+
+  private syncBridges(bridges: Bridge[]): void {
+    const sig = JSON.stringify(bridges);
+    if (sig === this.bridgeSignature) return;
+    this.bridgeSignature = sig;
+    for (const child of [...this.bridgeGroup.children]) {
+      this.bridgeGroup.remove(child);
+      child.traverse((o) => {
+        const m = o as THREE.Mesh;
+        m.geometry?.dispose?.();
+        (m.material as THREE.Material | undefined)?.dispose?.();
+      });
+    }
+    for (const bridge of bridges) this.bridgeGroup.add(this.makeBridgeMesh(bridge));
+  }
+
+  /** V3.53: lawful neighbour route — around his sea, or over his
+   * bridge deck; null when sealed (stay at the bank). */
+  private neighbourPlanner(
+    seaSet: ReadonlySet<string>, bridges: Bridge[],
+  ): NeighbourRoutePlanner {
+    return (from, to) => {
+      const cellOf = (p: NeighbourDoorstep) => ({
+        r: Math.max(0, Math.min(11, Math.round(p.z / 10 + 5.5))),
+        c: Math.max(0, Math.min(11, Math.round(p.x / 10 + 5.5))),
+      });
+      const route = planCellRoute(seaSet, bridges, cellOf(from), cellOf(to));
+      if (!route) return null;
+      return route.map((cell) => cellToWorldCenter(cell.r, cell.c));
+    };
+  }
+
   private syncNeighbourKingdoms(list: NeighbourPlacement[]): void {
     // V3.33 (owner): kingdom 1 and kingdom 2 SEE each other for
     // real — same engine, full scale, his skins, his terrain, his
@@ -1967,13 +2063,20 @@ export class WorldEngine {
       const linen = n.shape?.visual?.packageId === 'pharaonic';
       // V3.46: resume persistent walkers — a rebuild (live
       // snapshot / refresh) must not reseed people to statues.
+      // V3.53: his real bridges drawn; his people route around
+      // his sea or over the deck — never on the water.
+      const hisBridges = n.shape?.bridges ?? [];
+      for (const bridge of hisBridges) g.add(this.makeBridgeMesh(bridge));
+      const planner = this.neighbourPlanner(seaSetHis, hisBridges);
+      this.neighbourPlannerByUid.set(n.uid, planner);
       const steps: NeighbourDoorstep[] = doorsteps.map((d) => ({ x: d.x, z: d.z }));
       this.neighbourDoorsteps.set(n.uid, steps);
       this.neighbourGroupsByUid.set(n.uid, g);
       this.neighbourLinenByUid.set(n.uid, linen);
       this.neighbourSeedByUid.set(n.uid, n.seed);
       const walkers = createNeighbourWalkers(
-        n.uid, n.seed, peopleCount, steps, this.neighbourWalkState.get(n.uid));
+        n.uid, n.seed, peopleCount, steps, this.neighbourWalkState.get(n.uid),
+        planner);
       this.neighbourWalkState.set(n.uid, walkers);
       const appearances = n.shape?.visual?.appearances;
       this.neighbourAppearanceSig.set(n.uid, JSON.stringify(appearances ?? null));
@@ -2050,7 +2153,7 @@ export class WorldEngine {
       this.neighbourAppearanceSig.set(n.uid, appearanceSig);
       const walkers = createNeighbourWalkers(
         n.uid, this.neighbourSeedByUid.get(n.uid) ?? n.seed,
-        peopleCount, steps, prev);
+        peopleCount, steps, prev, this.neighbourPlannerByUid.get(n.uid));
       this.neighbourWalkState.set(n.uid, walkers);
       const appearances = n.shape?.visual?.appearances;
       this.neighbourPeople = this.neighbourPeople.filter((p) => {
@@ -2110,7 +2213,7 @@ export class WorldEngine {
       // V3.50: mv = true path travelled (substepped catch-up),
       // not net root displacement after a long dt.
       if (steps?.length) {
-        this.neighbourMoved += stepNeighbourWalkers(walkers, stepDt, steps);
+        this.neighbourMoved += stepNeighbourWalkers(walkers, stepDt, steps, this.neighbourPlannerByUid.get(uid));
       }
     }
     for (const p of this.neighbourPeople) {
@@ -2355,6 +2458,7 @@ export class WorldEngine {
     this.syncArrivalCampVisuals(payload);
     this.syncEmbassyPlots(payload, seaChanged);
     this.syncNeighbourKingdoms(payload.neighbourKingdoms ?? []);
+    this.syncBridges(payload.bridges ?? []);
     this.streetLamps.sync(
       payload.cubes,
       this.seaCoords,
@@ -2362,12 +2466,21 @@ export class WorldEngine {
       this.currentTarget.z
     );
     this.streetLamps.updateGlow(this.currentLampGlow);
+    // V3.53: bridge deck cells are walkable for my people (the
+    // water still renders under the deck); every other sea cell
+    // stays never-walkable exactly as before.
+    const deckCenters = new Set(
+      (payload.bridges ?? []).flatMap((b) => bridgeCells(b))
+        .map((c) => { const w = cellToWorldCenter(c.r, c.c); return `${w.x},${w.z}`; }));
+    const seaForPeople = deckCenters.size
+      ? this.seaCoords.filter((sc) => !deckCenters.has(`${sc.x},${sc.z}`))
+      : this.seaCoords;
     this.peopleAgents.sync(
       payload.cubes,
       payload.population,
       payload.satisfaction,
       payload.staffedSlots,
-      this.seaCoords,
+      seaForPeople,
       payload.camp,
       payload.citizens,
       payload.clockSecondsOfDay,
@@ -3969,6 +4082,36 @@ export class WorldEngine {
    */
   private updateValidPlacementHighlight(): void {
     const state = this.latestState;
+    // V3.53: bridge placement preview — ring every sea cell where
+    // the chosen kind lawfully spans between two banks.
+    if (state?.activeBridgeKind) {
+      const kind = state.activeBridgeKind;
+      const sig = `bridge:${kind}:${JSON.stringify(state.bridges ?? [])}:`
+        + state.cubes.map((c) => `${c.owner}:${c.themeId ?? ''}:${c.naturalFeature ?? ''}`).join('|');
+      if (sig === this.lastValidPlotsSignature) return;
+      this.lastValidPlotsSignature = sig;
+      const matrix = new THREE.Matrix4();
+      const posVec = new THREE.Vector3();
+      const scaleVec = new THREE.Vector3(0.96, 0.96, 0.96);
+      const green = new THREE.Color(0x2ee59d);
+      let count = 0;
+      for (const cell of validBridgeCells(state.cubes, state.bridges ?? [], kind)) {
+        if (count >= 144) break;
+        const pos = cellToWorldCenter(cell.r, cell.c);
+        posVec.set(pos.x, WATER_SURFACE_Y + 0.55, pos.z);
+        matrix.compose(posVec, new THREE.Quaternion(), scaleVec);
+        this.validPlotsMesh.setMatrixAt(count, matrix);
+        this.validPlotsMesh.setColorAt(count, green);
+        count += 1;
+      }
+      this.validPlotsMesh.count = count;
+      this.validPlotsMesh.visible = count > 0;
+      this.validPlotsMesh.instanceMatrix.needsUpdate = true;
+      if (this.validPlotsMesh.instanceColor) {
+        this.validPlotsMesh.instanceColor.needsUpdate = true;
+      }
+      return;
+    }
     if (!state || !state.activeBuildTheme) {
       this.validPlotsMesh.visible = false;
       this.validPlotsMesh.count = 0;
@@ -4055,6 +4198,20 @@ export class WorldEngine {
       return;
     }
 
+    if (state.activeBridgeKind) {
+      const verdict = bridgeAtCell(
+        state.cubes, state.bridges ?? [], state.activeBridgeKind,
+        cube.row, cube.col);
+      this.emitPlacementHover({
+        cubeId: cube.id, valid: verdict.ok, messageAr: verdict.messageAr,
+      });
+      const pos = cellToWorldCenter(cube.row, cube.col);
+      this.hoverDecalMesh.position.set(pos.x, WATER_SURFACE_Y + 0.5, pos.z);
+      this.hoverDecalMesh.scale.setScalar(0.96);
+      this.hoverDecalMat.color.setHex(verdict.ok ? 0xfff0b8 : 0xe05848);
+      this.hoverDecalMesh.visible = true;
+      return;
+    }
     if (state.activeBuildTheme) {
       // ONE placement verdict (placementValidity.ts): the ghost,
       // the valid-plot rings, the offer and execution all judge

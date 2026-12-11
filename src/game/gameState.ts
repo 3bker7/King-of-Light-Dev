@@ -47,6 +47,7 @@ import {
   VILLAGE_JOIN_REQUIRED_DAYS,
   VILLAGE_NAMES,
 } from './constants';
+import { BRIDGE_DEFS, bridgeAtCell, sanitizeBridges, validateBridge, type BridgeKind } from './bridges';
 import {
   appendOrMergeFaxes,
   computeDailyBriefing,
@@ -1498,6 +1499,9 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     ...(sanitizeChronicleOnHydrate(saved.chronicle)
       ? { chronicle: sanitizeChronicleOnHydrate(saved.chronicle) }
       : {}),
+    ...(sanitizeBridges(saved.bridges).length > 0
+      ? { bridges: sanitizeBridges(saved.bridges) }
+      : {}),
     villagesJoined: cleanVillagesJoined(saved.villagesJoined),
     lastJoinedVillageCubeId: null,
     lastJoinedVillageSeq: 0,
@@ -2183,6 +2187,7 @@ export type GameAction =
       now?: number;
     }
   | { type: 'DEMOLISH_THEME'; cubeId: number; slot: SlotIndex }
+  | { type: 'BUILD_BRIDGE'; cubeId: number; kind: BridgeKind }
   | { type: 'BUY_CUBE'; cubeId: number }
   | { type: 'BUY_CUBES_BULK'; cubeIds: number[] }
   | { type: 'BUY_CUBES_MULTI'; cubeIds: number[] }
@@ -3735,6 +3740,50 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       return evaluateObjectivesAndProgression(updated);
     }
 
+    case 'BUILD_BRIDGE': {
+      // V3.53: bridge over sea between two banks — same verdict
+      // the preview judged by (bridges.ts), gold charged once.
+      const cube = state.cubes[action.cubeId];
+      if (!cube) return state;
+      const verdict = bridgeAtCell(
+        state.cubes, state.bridges ?? [], action.kind, cube.row, cube.col);
+      const def = BRIDGE_DEFS[action.kind];
+      if (!verdict.ok || !verdict.bridge) {
+        return {
+          ...state,
+          toasts: appendToasts(state.toasts, [
+            createToast(verdict.messageAr, 'warning'),
+          ]),
+          pendingAudioCue: makeCue('error'),
+        };
+      }
+      // Re-validate the exact span (defence in depth, same law).
+      const exact = validateBridge(state.cubes, state.bridges ?? [],
+        action.kind, verdict.bridge.row, verdict.bridge.col, verdict.bridge.dir);
+      if (!exact.ok) return state;
+      if (state.gold < def.cost) {
+        return {
+          ...state,
+          toasts: appendToasts(state.toasts, [
+            createToast(`ذهبك لا يكفي — ${def.nameAr} يحتاج ${def.cost} ذهب`, 'warning'),
+          ]),
+          pendingAudioCue: makeCue('error'),
+        };
+      }
+      const bridges = [...(state.bridges ?? []), {
+        ...verdict.bridge,
+        id: Math.max(0, ...(state.bridges ?? []).map((b) => b.id)) + 1,
+      }];
+      return {
+        ...state,
+        gold: state.gold - def.cost,
+        bridges,
+        toasts: appendToasts(state.toasts, [
+          createToast(`اتبنى ${def.nameAr} — الناس هتعبر عليه بدل البحر`, 'success'),
+        ]),
+        pendingAudioCue: makeCue('build'),
+      };
+    }
     case 'PLACE_THEME': {
       const cube = state.cubes[action.cubeId];
       if (!cube) return state;
