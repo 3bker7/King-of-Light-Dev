@@ -1,5 +1,9 @@
 import * as THREE from 'three';
 import { visualRandom } from './visualRng';
+import {
+  createNeighbourWalkers, stepNeighbourWalkers,
+  type NeighbourDoorstep, type NeighbourWalker,
+} from './neighbourPeopleWalk';
 import { shouldRenderFrame } from './renderThrottle';
 import { isSoftwareRendererName } from './softwareGl';
 import { mergeGroundDecals } from './mergeStatic';
@@ -642,8 +646,13 @@ export class WorldEngine {
   private neighbourPositions = new Map<string,{x:number;z:number}>();
   // V3.33 live neighbour people: real population count, walking
   // between his real buildings every frame — alive, not a picture.
+  // V3.46: walker state persists per uid across scene rebuilds —
+  // reseeding on every live snapshot snapped people back to the
+  // same spots and they read as statues for 25s+.
   private myTerrainIdentity: string | null = null;
-  private neighbourPeople: Array<{ root: THREE.Group; from: THREE.Vector3; to: THREE.Vector3; t: number; speed: number; phase: number }> = [];
+  private neighbourWalkState = new Map<string, NeighbourWalker[]>();
+  private neighbourDoorsteps = new Map<string, NeighbourDoorstep[]>();
+  private neighbourPeople: Array<{ root: THREE.Group; walker: NeighbourWalker }> = [];
   private readonly embassyBuildingHandles: BuildingVisualHandle[] = [];
   private readonly embassyFlagDisposables: Array<{
     geo: THREE.BufferGeometry;
@@ -1914,11 +1923,17 @@ export class WorldEngine {
       }
       const peopleCount = doorsteps.length ? Math.min(pop, 28) : 0;
       const linen = n.shape?.visual?.packageId === 'pharaonic';
-      let rng = (n.seed ^ 0x9e3779b9) >>> 0;
-      const rand = () => { rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0; return rng / 4294967296; };
       const skinTones = [0xc68642, 0xa0662c, 0xe0ac69, 0x8d5524];
       const clothes = linen ? [0xf5ead2, 0xe8d8ae, 0xd4af37] : [0x3f6fb5, 0xb5533c, 0x4c956c, 0x7d5ba6, 0xd9a05b];
-      for (let i = 0; i < peopleCount; i++) {
+      // V3.46: resume persistent walkers — a rebuild (live
+      // snapshot / refresh) must not reseed people to statues.
+      const steps: NeighbourDoorstep[] = doorsteps.map((d) => ({ x: d.x, z: d.z }));
+      this.neighbourDoorsteps.set(n.uid, steps);
+      const walkers = createNeighbourWalkers(
+        n.uid, n.seed, peopleCount, steps, this.neighbourWalkState.get(n.uid));
+      this.neighbourWalkState.set(n.uid, walkers);
+      for (let i = 0; i < walkers.length; i++) {
+        const walker = walkers[i];
         const person = new THREE.Group();
         const body = new THREE.Mesh(
           new THREE.CapsuleGeometry(0.42, 1.1, 3, 8),
@@ -1931,22 +1946,11 @@ export class WorldEngine {
         );
         head.position.y = 2.25;
         person.add(body, head);
-        const from = doorsteps[Math.floor(rand() * doorsteps.length)].clone();
-        const to = doorsteps[Math.floor(rand() * doorsteps.length)].clone();
-        from.x += (rand() - 0.5) * 6; from.z += (rand() - 0.5) * 6;
-        to.x += (rand() - 0.5) * 6; to.z += (rand() - 0.5) * 6;
         person.scale.setScalar(1.4);
-        person.position.copy(from);
+        person.position.set(walker.x, 0.06, walker.z);
+        person.rotation.y = walker.heading;
         g.add(person);
-        this.neighbourPeople.push({
-          root: person,
-          from: from.clone().add(g.position),
-          to: to.clone().add(g.position),
-          t: rand(), speed: 0.05 + rand() * 0.07, phase: rand() * Math.PI * 2,
-        });
-        // store local walk in group space
-        const rec = this.neighbourPeople[this.neighbourPeople.length - 1];
-        rec.from.copy(from); rec.to.copy(to);
+        this.neighbourPeople.push({ root: person, walker });
       }
       // V3.42: modest capital marker inside his kingdom — the old
       // 16u pole + 15u depth-exempt sign towered past the terrain.
@@ -1966,14 +1970,21 @@ export class WorldEngine {
   }
 
   private updateNeighbourPeople(dt: number): void {
+    // V3.46: step persistent walkers at owner-citizen pace
+    // (units/second), then place their roots. Runs every frame
+    // from stepSimulation, same as my own peopleAgents.
+    for (const [uid, walkers] of this.neighbourWalkState) {
+      const steps = this.neighbourDoorsteps.get(uid);
+      if (steps?.length) stepNeighbourWalkers(walkers, dt, steps);
+    }
     for (const p of this.neighbourPeople) {
-      p.t += dt * p.speed;
-      if (p.t >= 1) { p.t = 0; const tmp = p.from; p.from = p.to; p.to = tmp; }
-      const e = p.t;
-      p.root.position.lerpVectors(p.from, p.to, e);
-      p.root.position.y = 0.06 + Math.abs(Math.sin(this.elapsedTime * 7 + p.phase)) * 0.22;
-      const dx = p.to.x - p.from.x, dz = p.to.z - p.from.z;
-      if (dx * dx + dz * dz > 0.01) p.root.rotation.y = Math.atan2(dx, dz);
+      const w = p.walker;
+      p.root.position.set(w.x, 0.06, w.z);
+      if (w.pause <= 0) {
+        p.root.position.y =
+          0.06 + Math.abs(Math.sin(this.elapsedTime * 7 + w.phase)) * 0.22;
+        p.root.rotation.y = w.heading;
+      }
     }
   }
 
