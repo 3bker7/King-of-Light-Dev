@@ -460,7 +460,13 @@ export function processDayRolloverPeople(
   );
 
   const capacity = getHouseCapacity(cubes);
-  const clinicExists = hasThemeBuilt(cubes, 'clinic');
+  // V3.17: a degraded clinic is not operating — it halves nothing.
+  const clinicExists = cubes.some(
+    (cube) =>
+      cube.owner === 'player' &&
+      !cube.degraded &&
+      (cube.themeId === 'clinic' || cube.secondThemeId === 'clinic')
+  );
   const schoolExists = hasThemeBuilt(cubes, 'school');
 
   let nextPopulation = population;

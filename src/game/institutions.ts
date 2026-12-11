@@ -13,7 +13,13 @@ export function applyMonthlyInstitutions(
   totalMonths: number
 ): Citizen[] {
   const schoolExists = hasThemeBuilt(cubes, 'school');
-  const clinicExists = hasThemeBuilt(cubes, 'clinic');
+  // V3.17: only a built, operating (non-degraded) clinic helps anyone.
+  const clinicExists = cubes.some(
+    (cube) =>
+      cube.owner === 'player' &&
+      !cube.degraded &&
+      (cube.themeId === 'clinic' || cube.secondThemeId === 'clinic')
+  );
 
   return citizens.map((c) => {
     const age = ageYears(c, totalMonths);

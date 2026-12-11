@@ -198,8 +198,10 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
                 <Heart className="w-4 h-4 text-[#B03A2E] shrink-0 mt-0.5" />
                 <span className="tabular-nums-latin">
                   الصحة أثناء غيابك: {report.health.newCases} إصابة جديدة ·{' '}
-                  {report.health.recovered} تعافوا · عالجت العيادات{' '}
-                  {report.health.treated} مريض
+                  {report.health.recovered} تعافوا
+                  {report.health.treated > 0
+                    ? ` · عالجت العيادات ${report.health.treated} مريض`
+                    : ''}
                   {report.health.deaths > 0
                     ? ` · توفي ${report.health.deaths} بمرض`
                     : ''}

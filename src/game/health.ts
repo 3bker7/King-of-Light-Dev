@@ -752,6 +752,9 @@ export interface HealthMonthStats {
   recovered: number;
   treated: number;
   waiting: number;
+  /** V3.17: medicine-requiring patients left untreated because NO
+   *  built, operating clinic exists — the complaint count. */
+  untreatedNoClinic: number;
   feesCollected: number;
   feesWaived: number;
   medicineUsed: number;
@@ -797,6 +800,7 @@ export function runHealthPass<S extends HealthPassSlice>(
     recovered: 0,
     treated: 0,
     waiting: 0,
+    untreatedNoClinic: 0,
     feesCollected: 0,
     feesWaived: 0,
     medicineUsed: 0,
@@ -963,6 +967,13 @@ export function runHealthPass<S extends HealthPassSlice>(
     );
     if (!clinic) {
       stats.waiting += 1;
+      // V3.17: no operating clinic at all (none built, or every clinic
+      // unstaffed/degraded/empty) — this patient is untreated BECAUSE
+      // there is nowhere real to treat him. Counted for the complaint.
+      const anyOperating = clinicRuntime.some(
+        (rt) => rt.staffed && !rt.degraded && rt.stock > 0
+      );
+      if (!anyOperating) stats.untreatedNoClinic += 1;
       const firstStaffed = clinicRuntime.find((rt) => rt.staffed && !rt.degraded);
       if (firstStaffed) clinicLastMonth[firstStaffed.key].waiting += 1;
       continue;
@@ -1069,6 +1080,15 @@ export function runHealthPass<S extends HealthPassSlice>(
     let recoveryP: number;
     if (treated) {
       recoveryP = (TREATED_RECOVERY[def.severity] ?? 0.5) + constitutionAdj;
+    } else if (def.medicineUnits > 0 && def.id !== 'malnutrition') {
+      // V3.17 (owner: no injured treated by an unbuilt clinic): a
+      // medicine-requiring case without real clinic treatment does
+      // NOT recover inside its expected duration — the injury stays,
+      // may worsen (complication below), and the patient waits and
+      // complains. Only long past the expected duration can the body
+      // slowly mend on its own (5%/month) — that is nature, never
+      // reported as clinic treatment.
+      recoveryP = illness.monthsSick > def.durationMonths[1] ? 0.05 : 0;
     } else if (def.id === 'malnutrition') {
       // Untreated malnutrition recovers only if the citizen actually
       // eats now — his real recent food history decides, not a dice
@@ -1078,7 +1098,7 @@ export function runHealthPass<S extends HealthPassSlice>(
     } else {
       recoveryP = (NATURAL_RECOVERY[def.severity] ?? 0.3) + constitutionAdj;
     }
-    if (illness.monthsSick > def.durationMonths[1]) {
+    if (illness.monthsSick > def.durationMonths[1] && (treated || def.medicineUnits === 0)) {
       recoveryP += treated ? 0.3 : 0.05;
     }
     recoveryP = Math.max(0, Math.min(0.98, recoveryP));

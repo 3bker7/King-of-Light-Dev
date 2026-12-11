@@ -1007,13 +1007,13 @@ export function computeAdvisorBriefing(
         textAr: `مات ${stats.diseaseDeaths} من الشعب بمرض هذا الشهر — المرض المهمل يقتل، والعيادة بدوائها وطبيبها هي الجواب`,
         action: { type: 'none' },
       });
-    } else if (sick >= 3 && !clinicBuilt) {
+    } else if (sick >= 1 && !clinicBuilt) {
       lines.push({
         severity: 'high',
         textAr: `${sick} مرضى في المملكة ولا عيادة فيها — ابنِ عيادة قبل أن يتحول المرض إلى وفيات`,
         action: { type: 'none' },
       });
-    } else if (sick >= 3 && clinicBuilt && !doctorWorking) {
+    } else if (sick >= 1 && clinicBuilt && !doctorWorking) {
       lines.push({
         severity: 'high',
         textAr: `${sick} مرضى والعيادة بلا طبيب — الدواء وحده لا يعالج أحدًا`,
