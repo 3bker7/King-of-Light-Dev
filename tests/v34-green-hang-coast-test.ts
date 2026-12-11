@@ -12,11 +12,11 @@ import { cellToWorldCenter, getSeaShoreDistAt } from '../src/world3d/worldMath';
 
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
-ok(GAME_VERSION === 'V3.12', `plain version V3.12 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.13', `plain version V3.13 (got ${GAME_VERSION})`);
 
 const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 ok(index.includes('id="boot-fallback"'), 'fallback identifiable');
-ok(index.includes('V3.12'), 'version visible on green page');
+ok(index.includes('V3.13'), 'version visible on green page');
 ok(/bootWatchdog|BOOT_CAP_MS/.test(index), 'inline boot watchdog independent of bundle');
 ok(index.includes('6000') || index.includes('6_000'), 'strict 6s cap on green page');
 ok(index.includes('ريفريش'), 'safe exit retry shown on hang');

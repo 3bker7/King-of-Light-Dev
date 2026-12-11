@@ -1,4 +1,4 @@
-// V3.12: Flow twenty terrain identities inspected before overlay
+// V3.13: Flow twenty terrain identities inspected before overlay
 // (opaque, no text/buildings/borders; 6/7/14/17/18/19 rejected
 // for obvious repeat, slots reuse calm accepted tinted tiles).
 import assert from 'node:assert/strict';
@@ -11,7 +11,7 @@ import {
 } from '../src/world3d/worldMath';
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
-ok(GAME_VERSION === 'V3.12', `plain version V3.12 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.13', `plain version V3.13 (got ${GAME_VERSION})`);
 ok(KINGDOM_TERRAIN_PATTERNS.length === 20 && KINGDOM_TERRAIN_PATTERN_COUNT === 20, '20 patterns');
 ok(new Set(KINGDOM_TERRAIN_PATTERNS.map(p => p.name)).size === 20, 'distinct identities');
 for (const p of KINGDOM_TERRAIN_PATTERNS)

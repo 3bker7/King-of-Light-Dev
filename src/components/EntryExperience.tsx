@@ -591,12 +591,18 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
                   </li>
                 ))}
               </ul>
+              <p className="mt-4 text-center text-sm font-semibold leading-relaxed text-[#FBF3DF]/85">
+                لو طال اكتر من 30 ثانية اضغط على زر الريفريش لتأكيد الاتصال بالانترنت ودخول مملكتك
+              </p>
             </div>
           ) : user && accountKind === 'unknown' ? (
             <div className="entry-state-classifying py-4 text-center">
               <div className="text-base font-bold text-[#FBF3DF]">
                 جارٍ فتح حسابك…
               </div>
+              <p className="mt-3 text-sm font-semibold leading-relaxed text-[#FBF3DF]/85">
+                لو طال اكتر من 30 ثانية اضغط على زر الريفريش لتأكيد الاتصال بالانترنت ودخول مملكتك
+              </p>
               {classifyStuck && (
                 <>
                   <p className="mt-2 text-sm font-semibold leading-relaxed text-[#F5C04E]">
