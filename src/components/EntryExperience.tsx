@@ -18,6 +18,7 @@ import {
   type BootStepId,
 } from './bootMilestone';
 import { GAME_VERSION } from '../game/updateGuard';
+import { LoadingRefreshButton } from './LoadingRefreshButton';
 import { installFirstTapFullscreen } from './fullscreen';
 import { getFirebaseServices, isOnlineWorldEnabled } from '../net/firebase';
 import {
@@ -591,12 +592,14 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
                   </li>
                 ))}
               </ul>
+              <LoadingRefreshButton />
             </div>
           ) : user && accountKind === 'unknown' ? (
             <div className="entry-state-classifying py-4 text-center">
               <div className="text-base font-bold text-[#FBF3DF]">
                 جارٍ فتح حسابك…
               </div>
+              <LoadingRefreshButton />
               {classifyStuck && (
                 <>
                   <p className="mt-2 text-sm font-semibold leading-relaxed text-[#F5C04E]">

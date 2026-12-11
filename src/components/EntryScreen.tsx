@@ -8,6 +8,7 @@
 // that the engine keys on an account are listed up front, honestly).
 
 import { STRINGS } from '../game/strings';
+import { LoadingRefreshButton } from './LoadingRefreshButton';
 import {
   GUEST_LOCKS,
   bootComplete,
@@ -181,6 +182,7 @@ export default function EntryScreen({ scene, progress, hasSave, onEnter }: Entry
           {ready && (
             <p className="entry-fade-up mt-2 text-center text-sm font-extrabold text-emerald-800">{e.readyLine}</p>
           )}
+          {!ready && <LoadingRefreshButton dark={false} />}
 
           <div className="mt-4 flex flex-col gap-2.5">
             {hasSave && (

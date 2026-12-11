@@ -1,0 +1,40 @@
+import { useState } from 'react';
+import { RefreshCw } from 'lucide-react';
+import { REFRESH_HINT_AR, REFRESH_LABEL_AR, refreshNow } from './loadingRefresh';
+
+/**
+ * V3.15 shared loading-screen refresh: moderate size, owner's exact
+ * hint, ONE tap works immediately. data-no-fullscreen keeps the tap
+ * from being consumed by first-tap fullscreen (the old two-tap bug).
+ */
+export function LoadingRefreshButton({ dark = true }: { dark?: boolean }) {
+  const [refreshing, setRefreshing] = useState(false);
+  return (
+    <div className="mt-4 flex flex-col items-center gap-2 text-center">
+      <button
+        type="button"
+        data-no-fullscreen="true"
+        aria-label={REFRESH_LABEL_AR}
+        disabled={refreshing}
+        onClick={() => {
+          if (refreshNow()) setRefreshing(true);
+        }}
+        className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-extrabold shadow transition active:scale-95 disabled:opacity-60 ${
+          dark
+            ? 'bg-[#C9962E] text-[#2B2118] hover:brightness-110'
+            : 'bg-emerald-800 text-amber-50 hover:bg-emerald-700'
+        }`}
+      >
+        <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
+        {refreshing ? 'جارٍ الريفريش…' : REFRESH_LABEL_AR}
+      </button>
+      <p
+        className={`max-w-xs text-xs font-semibold leading-relaxed ${
+          dark ? 'text-[#FBF3DF]/70' : 'text-stone-600'
+        }`}
+      >
+        {REFRESH_HINT_AR}
+      </p>
+    </div>
+  );
+}
