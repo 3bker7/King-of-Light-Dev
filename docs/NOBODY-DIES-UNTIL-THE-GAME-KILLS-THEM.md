@@ -1,3 +1,13 @@
+> **Correction, same day. This note presents as new something the series already knew, and that is wrong.** Two notes
+> written earlier on 2026-12-11 measured exactly this: `NOBODY-DIES-IN-THE-SHADOW` recorded the same comparison (6,705
+> and 15,343 against 803 and 1,458, the treasury, the wage, the inequality) and `DOES-THE-CONCENTRATION-STORY-SURVIVE-DEATH`
+> measured what it does to the concentration numbers, and the choice is item 10 on `OPEN-DECISIONS.md`, "Does the shadow
+> kill its own people?". `THERE-IS-A-HUNDRED-AND-FIFTY-YEAR-OLD-IN-THE-KINGDOM` and `THE-BIRTH-RATE-IS-NORMAL-NOBODY-DIES`
+> say it again from the age structure and the birth rate. What is actually new here is narrower: fifteen notes written
+> after those two report population-scale numbers without saying which kingdom they came from, and this note's own
+> arithmetic was checked against the model's source rather than taken on from the earlier note. The rest of this note
+> stands as a re-measurement, not as a discovery.
+
 # Nobody dies until the game kills them
 
 **This is a correction to the whole series.** Every number measured so far was measured on a kingdom where nobody dies,
