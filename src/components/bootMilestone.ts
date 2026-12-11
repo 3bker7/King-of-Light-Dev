@@ -121,3 +121,63 @@ export function entryProgressPercent(
     .reduce((sum, id) => sum + BOOT_STEP_WEIGHTS[id], 0);
   return Math.min(100, Math.round(total));
 }
+
+/**
+ * V3.21 (owner: progress still felt fake — stuck at a coarse %):
+ * progress is now counted in granular REAL units, each one a piece of
+ * work that genuinely settles during loading: page, fonts, three
+ * internal-settings checks, account restore, save read, world first
+ * frame, and the three terrain textures actually preloaded (so the
+ * world opens with them cached). Percent = floor(done/total*100):
+ * exact, monotonic, 100 only when every unit settled. A stall names
+ * the pending step honestly instead of freezing on a number.
+ */
+export interface BootUnit { id: string; label: string }
+export const BOOT_UNITS: BootUnit[] = [
+  { id: 'page', label: 'تحميل اللعبة' },
+  { id: 'fonts', label: 'خطوط اللعبة' },
+  { id: 'settings-quality', label: 'إعداد الجودة' },
+  { id: 'settings-perf', label: 'إعداد الأداء' },
+  { id: 'settings-identity', label: 'بيانات مملكتك' },
+  { id: 'auth', label: 'تجهيز حسابك' },
+  { id: 'save', label: 'قراءة مملكتك المحفوظة' },
+  { id: 'world', label: 'بناء مشهد العالم' },
+  { id: 'tex-ground', label: 'أرض المملكة' },
+  { id: 'tex-terrain', label: 'تضاريس العالم' },
+  { id: 'tex-water', label: 'مياه البحر' },
+];
+export function entryProgressDetail(done: Partial<Record<string, boolean>>) {
+  const totalUnits = BOOT_UNITS.length;
+  const doneUnits = BOOT_UNITS.filter((u) => done[u.id]).length;
+  const pending = BOOT_UNITS.filter((u) => !done[u.id]).map((u) => u.label);
+  return { doneUnits, totalUnits, pending, percent: Math.floor((doneUnits / totalUnits) * 100) };
+}
+/** Honest stall note: after 8s, name what is actually still pending. */
+export function loadingStallNote(elapsedMs: number, pendingLabels: string[]): string | null {
+  if (elapsedMs < 8000 || pendingLabels.length === 0) return null;
+  return `لسه بنجهّز: ${pendingLabels[0]} — ده بياخد وقت على حسب اتصالك، واللعبة مش واقفة.`;
+}
+
+/** V3.21 Wild-Rift-style loading tips: short, rotating, random, from
+ *  this game's real systems (shop/clinic/sea/forest/bourse/neighbours). */
+export const LOADING_TIPS_AR: string[] = [
+  'نصيحة: من غير محل، شعبك مش هيلاقي أكل ولا لبس — ابنِ المحل بدري.',
+  'نصيحة: العيادة بتعالج المصابين فعلاً، بس لازم تبنيها الأول.',
+  'نصيحة: البحر الجاهز أرخص من الأرض وبيفضل بحر للصيد.',
+  'نصيحة: الغابة على السهل الأخضر مصدر خشبك — قرّب منها.',
+  'نصيحة: شعبك بيختار حاكمه؛ الرضا العالي بيجيب ناس جداد لمملكتك.',
+  'نصيحة: راقب أسعار البورصة كل يوم — الشراء وقت الرخص مكسب.',
+  'نصيحة: زور مملكة جارك من الخريطة وشوف هو بنى إيه قبلك.',
+  'نصيحة: المزرعة محتاجة أرض مناسبة، والبئر بيروي اللي حواليه.',
+  'نصيحة: الضريبة العالية بتغني الخزنة بس بتزعّل الشعب — وازِن.',
+  'نصيحة: أرضك المشتراة بتفضل مستوية وجاهزة للبناء فوراً.',
+  'نصيحة: كل قرار بيفرق، ومملكتك هتختلف عن أي ملك تاني مع الوقت.',
+  'نصيحة: لو الشاشة طولت، زر الريفريش تحت بيأكد اتصالك ويدخّلك.',
+];
+/** Random tip index, never repeating the previous one. */
+export function pickLoadingTip(randomValue: number, previousIndex: number): number {
+  const n = LOADING_TIPS_AR.length;
+  let idx = Math.min(n - 1, Math.max(0, Math.floor(randomValue * n)));
+  if (idx === previousIndex) idx = (idx + 1) % n;
+  return idx;
+}

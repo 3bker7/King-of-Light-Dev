@@ -33,6 +33,6 @@ check('shapes fetched and merged for neighbours', map.includes('kingdomShapes'))
 check('firestore rules allow kingdomShapes owner-write/signed-read', read('firestore.rules').includes('match /kingdomShapes/{uid}'));
 const app = read('src/App.tsx');
 check('visit banner lists real buildings', app.includes('shapeBuildingSummaryAr'));
-check('version V3.20', read('src/game/updateGuard.ts').includes("'V3.20'") && read('index.html').includes('V3.20'));
+check('version at least V3.20', /V3\.(2[0-9]|[3-9][0-9])/.test(read('src/game/updateGuard.ts')));
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

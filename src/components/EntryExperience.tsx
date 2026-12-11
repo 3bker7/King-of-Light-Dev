@@ -13,8 +13,11 @@ import {
   BOOT_STAGES,
   BOOT_STEP_CAPS_MS,
   awaitMilestone,
-  entryProgressPercent,
+  entryProgressDetail,
   isEntryReady,
+  loadingStallNote,
+  LOADING_TIPS_AR,
+  pickLoadingTip,
   prepareInternalSettings,
   type BootStepId,
 } from './bootMilestone';
@@ -165,6 +168,10 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
     Partial<Record<StepId, boolean>>
   >({});
   const [classifyStuck, setClassifyStuck] = useState(false);
+  // V3.21 granular real units (textures/settings sub-checks) + tips.
+  const [units, setUnits] = useState<Partial<Record<string, boolean>>>({});
+  const [tipIndex, setTipIndex] = useState(() => pickLoadingTip(Math.random(), -1));
+  const [loadElapsedMs, setLoadElapsedMs] = useState(0);
   const [redirectLost, setRedirectLost] = useState(false);
   const [authTimedOut, setAuthTimedOut] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
@@ -207,8 +214,20 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
         window.addEventListener(event, () => resolve(), { once: true });
       });
 
-    // V3.16: actually prepare internal settings while loading shows.
-    settle('settings', Promise.resolve().then(() => prepareInternalSettings()));
+    // V3.16/V3.21: prepare internal settings; each real sub-check is
+    // a counted unit. Textures preload for real (world opens cached).
+    settle('settings', Promise.resolve().then(() => {
+      prepareInternalSettings();
+      if (!cancelled) setUnits((u) => ({ ...u, 'settings-quality': true, 'settings-perf': true, 'settings-identity': true }));
+    }));
+    const preload = (id: string, src: string) => {
+      const img = new Image();
+      const doneUnit = () => { if (!cancelled) setUnits((u) => (u[id] ? u : { ...u, [id]: true })); };
+      img.onload = doneUnit; img.onerror = doneUnit; img.src = src;
+    };
+    preload('tex-ground', '/textures/ground-atlas.jpg');
+    preload('tex-terrain', '/textures/terrain-patterns.jpg');
+    preload('tex-water', '/textures/water-flow.jpg');
 
     // 1. Fonts
     settle(
@@ -363,7 +382,17 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
     setRulerName(user.displayName ?? DEFAULT_RULER_NAME_AR);
   }, [accountKind, user]);
 
-  const progress = entryProgressPercent(done);
+  useEffect(() => {
+    const started = Date.now();
+    const t = window.setInterval(() => {
+      setLoadElapsedMs(Date.now() - started);
+      setTipIndex((prev) => pickLoadingTip(Math.random(), prev));
+    }, 4000);
+    return () => window.clearInterval(t);
+  }, []);
+  const detail = entryProgressDetail({ ...units, page: done.page, fonts: done.fonts, auth: done.auth, save: done.save, world: done.world });
+  const progress = detail.percent;
+  const stallNote = loadingStallNote(loadElapsedMs, detail.pending);
   const loaded = isEntryReady(done);
   const authPending = onlineEnabled && !done.auth && !user;
 
@@ -610,7 +639,18 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
                   );
                 })}
               </ul>
-              <LoadingRefreshButton />
+              <p className="mt-3 text-center text-xs font-bold text-[#FBF3DF]/70">
+                اكتمل {detail.doneUnits} من {detail.totalUnits} خطوة حقيقية
+              </p>
+              {stallNote && (
+                <p className="mt-2 text-center text-xs font-bold leading-relaxed text-[#F5C04E]">{stallNote}</p>
+              )}
+              <p className="loading-tip mt-4 rounded-xl bg-black/25 px-4 py-3 text-center text-sm font-semibold leading-relaxed text-[#FFE9A8]">
+                {LOADING_TIPS_AR[tipIndex]}
+              </p>
+              <div className="entry-refresh-bottom mt-5 border-t border-[#C9962E]/25 pt-1">
+                <LoadingRefreshButton />
+              </div>
             </div>
           ) : user && accountKind === 'unknown' ? (
             <div className="entry-state-classifying py-4 text-center">
