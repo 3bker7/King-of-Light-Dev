@@ -9,3 +9,4 @@
 - Development **V3.15** (2026-12-11): one-tap moderate refresh button + owner's exact 30-second hint on every loading screen (boot fallback from first moment, EntryExperience loading/account, EntryScreen). V3.12–V3.14 numbers are not reused.
 - Development **V3.16** (2026-12-11): realistic animated entry progress — five real stages (download/internal settings/account/save/world), weighted settled milestones only, no fake 100; settings and account are actually prepared during loading.
 - Development **V3.17** (2026-12-11): no treatment and no treatment message without a built, operating clinic — untreated medicine-requiring cases stay/worsen/complain; degraded clinic gives no health/population benefit.
+- Development **V3.18** (2026-12-11): no fake life — daily eating/drinking only through a real shop/producer/well; otherwise shortage, hunger and a named complaint. Clothes/cafe/food-basket gates pinned by test.

@@ -402,6 +402,36 @@ export interface DayRolloverPeopleResult {
   satisfaction: number;
   needs: NeedsBreakdown;
   reputation: number;
+  /** V3.18: named complaint when food/water could not be consumed
+   *  because no real shop/source stands; null when sources exist. */
+  sourceComplaintAr: string | null;
+}
+
+/**
+ * V3.18 (owner: no fake life) — a real food source is a standing,
+ * non-degraded distribution point (shop / grand market / bakery) or
+ * a real producer the people can actually get food from (farm, sea,
+ * orchard, pasture). Drinking water needs a real well. Warehouse
+ * stock alone is NOT a source: nobody eats or drinks from a locked
+ * storehouse with no shop and no producer.
+ */
+export function hasRealFoodSource(cubes: readonly Cube[]): boolean {
+  const sources = new Set(['shop', 'grand_market', 'bakery', 'farm', 'sea', 'orchard', 'pasture']);
+  return cubes.some(
+    (cube) =>
+      cube.owner === 'player' &&
+      !cube.degraded &&
+      ((cube.themeId !== null && sources.has(cube.themeId)) ||
+        (cube.secondThemeId !== null && sources.has(cube.secondThemeId)))
+  );
+}
+export function hasRealWaterSource(cubes: readonly Cube[]): boolean {
+  return cubes.some(
+    (cube) =>
+      cube.owner === 'player' &&
+      !cube.degraded &&
+      (cube.themeId === 'well' || cube.secondThemeId === 'well')
+  );
 }
 
 export function processDayRolloverPeople(
@@ -422,11 +452,29 @@ export function processDayRolloverPeople(
     citizens,
     totalMonths,
   });
+  // V3.18: without a real source there is no eating/drinking at all —
+  // shortage and a named complaint instead of fake life.
+  const foodSource = hasRealFoodSource(cubes);
+  const waterSource = hasRealWaterSource(cubes);
+  const sourceComplaintAr =
+    population <= 0
+      ? null
+      : !foodSource && !waterSource
+        ? 'لا محل أكل ولا مصدر إنتاج ولا بئر ماء في المملكة — الشعب لا يأكل ولا يشرب من مخزن مقفل، ابنِ محلًا أو مزرعة وبئرًا.'
+        : !foodSource
+          ? 'لا محل أكل ولا مصدر إنتاج في المملكة — الشعب جائع رغم مخزون المخزن، ابنِ محلًا أو مزرعة.'
+          : !waterSource
+            ? 'لا بئر ماء في المملكة — الشعب عطشان، ابنِ بئرًا ليصل الماء للناس.'
+            : null;
   const hungerFlag =
-    population > 0 && preConsumeFood.avgScore < HUNGER_AVG_SCORE_THRESHOLD;
+    population > 0 &&
+    (!foodSource || preConsumeFood.avgScore < HUNGER_AVG_SCORE_THRESHOLD);
 
-  // Consume 1 food unit per person evenly from available food types.
-  let remainingFoodToEat = Math.max(0, population * FOOD_PER_PERSON_PER_DAY);
+  // Consume 1 food unit per person evenly from available food types —
+  // only through a real source (V3.18).
+  let remainingFoodToEat = foodSource
+    ? Math.max(0, population * FOOD_PER_PERSON_PER_DAY)
+    : 0;
   while (remainingFoodToEat > 0) {
     const availableKeys: FoodResourceKey[] = FOOD_RESOURCES.filter(
       (k) => (nextWarehouse[k] ?? 0) > 0
@@ -445,8 +493,11 @@ export function processDayRolloverPeople(
     }
   }
 
-  // Consume 1 Water per 2 people at day rollover.
-  const waterNeeded = Math.floor(population / PEOPLE_PER_WATER_PER_DAY);
+  // Consume 1 Water per 2 people at day rollover — only with a real
+  // well to draw it from (V3.18).
+  const waterNeeded = waterSource
+    ? Math.floor(population / PEOPLE_PER_WATER_PER_DAY)
+    : 0;
   nextWarehouse.water = Math.max(0, nextWarehouse.water - waterNeeded);
 
   const preGrowthEval = computeNeedsAndSatisfaction(
@@ -556,5 +607,6 @@ export function processDayRolloverPeople(
     satisfaction: finalEval.satisfaction,
     needs: finalEval.needs,
     reputation: nextReputation,
+    sourceComplaintAr,
   };
 }

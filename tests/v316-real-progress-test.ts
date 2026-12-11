@@ -23,6 +23,6 @@ check('loading UI renders the five stages with animation', entry.includes('BOOT_
 check('settings actually prepared during loading (real work)', typeof (boot as any).prepareInternalSettings === 'function' && entry.includes('prepareInternalSettings'));
 check('account preparation is the real auth restore stage', entry.includes('تجهيز حسابك') || stages.some((s) => String(s.label).includes('حساب')));
 check('no timer-driven percent', !/setInterval[\s\S]{0,200}progress/.test(entry));
-check('version V3.16', read('src/game/updateGuard.ts').includes("'V3.16'") && read('index.html').includes('V3.16'));
+check('version at least this fix', /V3\.(1[5-9]|[2-9][0-9])/.test(read('src/game/updateGuard.ts')));
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

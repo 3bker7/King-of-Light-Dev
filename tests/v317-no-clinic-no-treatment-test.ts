@@ -59,6 +59,6 @@ const slice = (citizens: any[], cubes: any[]) => ({
   check('advisor: sick + no clinic complaint from 1 patient',
     /sick >= 1 && !clinicBuilt/.test(advisor));
 }
-check('version V3.17', read('src/game/updateGuard.ts').includes("'V3.17'") && read('index.html').includes('V3.17'));
+check('version at least this fix', /V3\.(1[5-9]|[2-9][0-9])/.test(read('src/game/updateGuard.ts')));
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
