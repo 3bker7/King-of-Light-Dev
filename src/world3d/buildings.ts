@@ -152,6 +152,8 @@ export interface BuildingVisualHandle {
   riseAge: number;
   isUnstaffedVisual: boolean;
   unstaffedSprite: THREE.Sprite | null;
+  /** V3.56: yellow "!" badge currently shown (unstaffed/degraded/shortage). */
+  alertBadgeVisible?: boolean;
   progressArcMesh: THREE.Mesh | null;
   progressTrackMesh: THREE.Mesh | null;
   lastProgressBucket: number;
@@ -5489,12 +5491,16 @@ const _greyTarget = new THREE.Color(0x88847c);
 export function applyUnstaffedVisual(
   handle: BuildingVisualHandle,
   lib: BuildingLibrary,
-  unstaffed: boolean
+  unstaffed: boolean,
+  showBadge: boolean = unstaffed
 ): void {
-  if (handle.isUnstaffedVisual === unstaffed) return;
+  const greyChanged = handle.isUnstaffedVisual !== unstaffed;
+  const badgeChanged = (handle.alertBadgeVisible ?? false) !== showBadge;
+  if (!greyChanged && !badgeChanged) return;
   handle.isUnstaffedVisual = unstaffed;
+  handle.alertBadgeVisible = showBadge;
 
-  if (unstaffed) {
+  if (greyChanged && unstaffed) {
     handle.bodyGroup.traverse((child) => {
       if ((child as THREE.Mesh).isMesh) {
         const mesh = child as THREE.Mesh;
@@ -5513,6 +5519,8 @@ export function applyUnstaffedVisual(
       }
     });
 
+  }
+  if (showBadge) {
     if (!handle.unstaffedSprite) {
       const mat = new THREE.SpriteMaterial({
         map: lib.unstaffedTexture,
@@ -5523,10 +5531,20 @@ export function applyUnstaffedVisual(
       sprite.scale.set(2.1, 2.1, 1);
       sprite.position.set(0, 5.1, 0);
       sprite.renderOrder = 25;
+      // V3.56: pressing the badge opens this cube's alert card.
+      sprite.userData.cubeId = handle.cubeId;
+      sprite.userData.alertBadge = true;
       handle.root.add(sprite);
       handle.unstaffedSprite = sprite;
     }
-  } else {
+  } else if (badgeChanged) {
+    if (handle.unstaffedSprite) {
+      handle.root.remove(handle.unstaffedSprite);
+      handle.unstaffedSprite.material.dispose();
+      handle.unstaffedSprite = null;
+    }
+  }
+  if (greyChanged && !unstaffed) {
     handle.bodyGroup.traverse((child) => {
       if ((child as THREE.Mesh).isMesh) {
         const mesh = child as THREE.Mesh;
@@ -5537,12 +5555,6 @@ export function applyUnstaffedVisual(
     });
     handle.clonedMaterials.forEach((m) => m.dispose());
     handle.clonedMaterials = [];
-
-    if (handle.unstaffedSprite) {
-      handle.root.remove(handle.unstaffedSprite);
-      handle.unstaffedSprite.material.dispose();
-      handle.unstaffedSprite = null;
-    }
   }
 }
 

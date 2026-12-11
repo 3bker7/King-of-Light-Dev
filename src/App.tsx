@@ -3534,6 +3534,7 @@ export default function App() {
             activeBuildTheme={activeBuildTheme}
             bridges={state.bridges ?? []}
             activeBridgeKind={activeBridgeKind}
+            landRequests={state.landRequests}
             staffedSlots={staffing.staffedSlots}
             provinces={state.provinces}
             camp={state.camp}

@@ -21,6 +21,7 @@ import type {
   DeceasedRecord,
   EmbassyPlotMarker,
   EstateRecord,
+  LandRequest,
   Province,
   ThemeId,
   TransportJob,
@@ -85,6 +86,7 @@ interface WorldCanvasProps {
   neighbourKingdoms?: NeighbourPlacement[];
   bridges?: Bridge[];
   activeBridgeKind?: BridgeKind | null;
+  landRequests?: LandRequest[];
   /** Dynamic quality scaling (owner ruling 2026-12-05 23:09): the
    * effective rendering tier decided by the governor in App. The
    * engine applies it; this component only forwards it. */
@@ -142,6 +144,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
       neighbourKingdoms,
       bridges,
       activeBridgeKind = null,
+      landRequests,
       qualityTier = 0,
       renderSuspended = false,
       onCubeClick,
@@ -326,6 +329,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
         neighbourKingdoms,
         bridges,
         activeBridgeKind,
+        landRequests,
       });
     }, [
       cubes,
@@ -364,6 +368,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
       neighbourKingdoms,
       bridges,
       activeBridgeKind,
+      landRequests,
     ]);
 
     // Amendment B1(a): Camera stays completely still on land purchases (BUY_CUBE / BUY_CUBES_BULK).

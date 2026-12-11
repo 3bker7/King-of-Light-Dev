@@ -1263,3 +1263,14 @@ request, advisor + inspector show who/total/why/breakdown with real
 approve/reject. Guard: tests/v355-npc-investment-grant-test.ts
 (20 checks, fail-first). Never reintroduce a full-cash-only gate
 or a silent lapse for a grant the treasury cannot cover.
+
+## V3.56 — yellow "!" alert card (owner list 2026-12-11)
+Gap: the amber badge meant only "unstaffed", carried no cubeId, and
+was not pressable; degraded/shortage/request plots had no badge and
+no card naming the want. Fix: pure deriveBuildingAlerts (unstaffed
+crew count / degraded upkeep / named shortage input / investment
+applicant+grant / private owner waiting), badge shown for all of
+them, sprite tagged cubeId and raycast before ground, Inspector
+renders the live alert card for the selected cube. Nothing stored:
+solved in state = badge and card gone next derivation/sync.
+Guard: tests/v356-yellow-alert-card-test.ts (12 checks, fail-first).

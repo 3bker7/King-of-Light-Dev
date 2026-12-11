@@ -39,6 +39,7 @@ import {
 } from '../game/constants';
 import { ageYears, LAND_REJECTION_REASONS } from '../game/citizens';
 import { getBankCubeAskPrice } from '../game/bank';
+import { alertForCube, deriveBuildingAlerts } from '../game/buildingAlerts';
 import {
   CLASS_LABELS_AR,
   computeClassDistribution,
@@ -2409,6 +2410,30 @@ export function Inspector({
               <X className="w-4 h-4" />
             </button>
           </div>
+
+          {/* V3.56: yellow "!" card — exactly what is wanted inside,
+              derived live from state; solved = card gone. */}
+          {(() => {
+            const alert = alertForCube(
+              deriveBuildingAlerts({
+                cubes: state.cubes,
+                citizens: state.citizens,
+                landRequests: state.landRequests,
+              }),
+              selectedCube.id
+            );
+            if (!alert) return null;
+            return (
+              <div className="p-3 rounded-xl bg-[#FFF3D6] border-2 border-[#E8A33D] space-y-1">
+                <div className="flex items-center gap-2">
+                  <span className="w-6 h-6 rounded-full bg-[#E8A33D] border-2 border-[#2B2118] text-[#2B2118] font-black flex items-center justify-center shrink-0">!</span>
+                  <span className="text-xs font-extrabold text-[#2B2118]">{alert.titleAr}</span>
+                </div>
+                <p className="text-[11px] font-bold text-[#4F3F2B]">{alert.detailAr}</p>
+                <p className="text-[11px] font-extrabold text-[#14524A]">{alert.remedyAr}</p>
+              </div>
+            );
+          })()}
 
           {selectedCube.owner === 'neutral' ? (
             renderNeutralCube(selectedCube)

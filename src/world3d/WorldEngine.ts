@@ -20,6 +20,7 @@ import { FramePacingRecorder, planSimulationSteps, publishFramePacingStats } fro
 import { SecondaryWorkScheduler } from '../game/secondaryWork';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { THEMES } from '../game/constants';
+import { deriveBuildingAlerts } from '../game/buildingAlerts';
 import {
   getCubePurchasePrice,
   isPurchasableNeutralCube,
@@ -41,6 +42,7 @@ import type {
   DeceasedRecord,
   EmbassyPlotMarker,
   EstateRecord,
+  LandRequest,
   Province,
   SlotIndex,
   ThemeId,
@@ -217,6 +219,8 @@ export interface WorldSyncPayload {
   /** V3.53: my bridges over sea + bridge placement mode. */
   bridges?: Bridge[];
   activeBridgeKind?: BridgeKind | null;
+  /** V3.56: pending investment requests — yellow "!" over their plots. */
+  landRequests?: LandRequest[];
 }
 
 /** Mega-audit Tier 1 (V7): decree pennant colours — the banner over
@@ -648,6 +652,9 @@ export class WorldEngine {
   private readonly provinceDressGroup = new THREE.Group();
   private readonly campGroup = new THREE.Group();
   private readonly purchasableGroup = new THREE.Group();
+  private readonly alertBadgeGroup = new THREE.Group();
+  private alertBadgeSprites: PurchasableTagItem[] = [];
+  private lastAlertBadgeSignature = '';
   private readonly privatePennantGroup = new THREE.Group();
   private readonly bankPennantGroup = new THREE.Group();
   private readonly embassyGroup = new THREE.Group();
@@ -1262,6 +1269,7 @@ export class WorldEngine {
       this.fadingFxGroup,
       this.boundaryGroup,
       this.purchasableGroup,
+      this.alertBadgeGroup,
       this.buildingsGroup,
       this.provinceDressGroup,
       this.campGroup,
@@ -2441,6 +2449,11 @@ export class WorldEngine {
       this.lastPrivateSignature = privateSignature;
     }
 
+    // V3.56: yellow "!" over empty plots that want something (pending
+    // investment request / private project waiting). Signature-gated
+    // rebuild: solving the request removes the badge on next sync.
+    this.syncAlertBadges(payload);
+
     const bankSigParts: string[] = [];
     for (const c of payload.cubes) {
       if (c.owner === 'bank') {
@@ -3135,6 +3148,45 @@ export class WorldEngine {
     const created = createPriceTagTexture(price, affordable);
     this.priceTagCache.set(key, created);
     return created;
+  }
+
+  private syncAlertBadges(payload: WorldSyncPayload): void {
+    const alerts = deriveBuildingAlerts({
+      cubes: payload.cubes,
+      citizens: payload.citizens ?? [],
+      landRequests: payload.landRequests ?? [],
+    }).filter((a) => a.kind === 'land_request' || a.kind === 'project_waiting');
+    const signature = alerts.map((a) => `${a.cubeId}:${a.kind}`).join(',');
+    if (signature === this.lastAlertBadgeSignature) return;
+    this.lastAlertBadgeSignature = signature;
+    while (this.alertBadgeGroup.children.length > 0) {
+      const child = this.alertBadgeGroup.children[0];
+      this.alertBadgeGroup.remove(child);
+      if ((child as THREE.Sprite).isSprite) {
+        (child as THREE.Sprite).material.dispose();
+      }
+    }
+    this.alertBadgeSprites = [];
+    for (const alert of alerts) {
+      const cube = payload.cubes[alert.cubeId];
+      if (!cube) continue;
+      const pos = cellToWorldCenter(cube.row, cube.col);
+      const groundY = getTerrainHeightAt(pos.x, pos.z, this.seaCoords);
+      const mat = new THREE.SpriteMaterial({
+        map: this.buildingLib.unstaffedTexture,
+        transparent: true,
+        depthTest: false,
+      });
+      const sprite = new THREE.Sprite(mat);
+      const baseY = groundY + 3.4;
+      sprite.position.set(pos.x, baseY, pos.z);
+      sprite.scale.set(2.1, 2.1, 1);
+      sprite.renderOrder = 25;
+      sprite.userData.cubeId = cube.id;
+      sprite.userData.alertBadge = true;
+      this.alertBadgeGroup.add(sprite);
+      this.alertBadgeSprites.push({ sprite, baseY, phase: cube.id * 0.75 });
+    }
   }
 
   private rebuildPurchasableMarkers(cubes: Cube[], gold = Number.POSITIVE_INFINITY): void {
@@ -3951,7 +4003,11 @@ export class WorldEngine {
           makeSlotKey(cube.id, entry.slot)
         );
         const unstaffed = def.workers > 0 && !isStaffed;
-        applyUnstaffedVisual(handle, this.buildingLib, unstaffed);
+        // V3.56: the yellow "!" also stands for degraded (unpaid
+        // upkeep) and shortage (missing input), not only unstaffed.
+        const slotShortage = entry.slot === 0 ? cube.shortage : cube.secondShortage;
+        const showBadge = unstaffed || cube.degraded === true || slotShortage !== null;
+        applyUnstaffedVisual(handle, this.buildingLib, unstaffed, showBadge);
       }
     }
 
@@ -4377,6 +4433,25 @@ export class WorldEngine {
     return null;
   }
 
+  /** V3.56: pressing a yellow "!" opens that cube's alert card. */
+  private raycastAlertBadgeAtClient(
+    clientX: number,
+    clientY: number
+  ): number | null {
+    const sprites: THREE.Sprite[] = [];
+    for (const handle of this.buildingsMap.values()) {
+      if (handle.unstaffedSprite) sprites.push(handle.unstaffedSprite);
+    }
+    for (const item of this.alertBadgeSprites) sprites.push(item.sprite);
+    if (sprites.length === 0) return null;
+    if (!this.setRayFromClient(clientX, clientY)) return null;
+    const hits = this.raycaster.intersectObjects(sprites, false);
+    if (hits.length > 0 && typeof hits[0].object.userData.cubeId === 'number') {
+      return hits[0].object.userData.cubeId;
+    }
+    return null;
+  }
+
   private raycastCellAtClient(clientX: number, clientY: number): number | null {
     if (!this.setRayFromClient(clientX, clientY)) return null;
     const hit = this.raycaster.ray.intersectPlane(
@@ -4564,6 +4639,14 @@ export class WorldEngine {
         const agentId = this.raycastCitizenAtClient(e.clientX, e.clientY);
         if (agentId !== null) {
           this.onCitizenClick(agentId);
+          return;
+        }
+      }
+
+      if (!this.latestState?.activeBuildTheme) {
+        const alertCubeId = this.raycastAlertBadgeAtClient(e.clientX, e.clientY);
+        if (alertCubeId !== null) {
+          this.onCubeClick(alertCubeId);
           return;
         }
       }
@@ -4989,6 +5072,11 @@ export class WorldEngine {
         item.sprite.position.y =
           item.baseY + Math.sin(this.elapsedTime * 2.1 + item.phase) * 0.16;
       }
+    }
+
+    for (const item of this.alertBadgeSprites) {
+      item.sprite.position.y =
+        item.baseY + Math.sin(this.elapsedTime * 3.4 + item.phase) * 0.3;
     }
 
     // Element 5.2: Subtle breeze flutter on built private-business golden pennants
