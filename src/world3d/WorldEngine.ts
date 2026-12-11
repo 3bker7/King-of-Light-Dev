@@ -1781,11 +1781,17 @@ export class WorldEngine {
       // His real buildings, full scale, his skins, real slots.
       const doorsteps: THREE.Vector3[] = [];
       const seen = new Map<string, number>();
+      // V3.43: never draw one physical slot twice — a duplicated
+      // cell stood as a 6th building the banner never announced.
+      const renderedSlots = new Set<string>();
       for (const cell of cells) {
         const key = `${cell.r},${cell.c}`;
         const stack = seen.get(key) ?? 0;
         seen.set(key, stack + 1);
         const slot = (cell.s ?? (stack ? 1 : 0)) as 0 | 1;
+        const slotKey = `${cell.r},${cell.c},${slot}`;
+        if (renderedSlots.has(slotKey)) continue;
+        renderedSlots.add(slotKey);
         if (cell.theme === 'sea') {
           const ctr = cellToWorldCenter(cell.r, cell.c);
           const water = new THREE.Mesh(

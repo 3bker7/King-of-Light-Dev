@@ -96,6 +96,10 @@ export function sanitizeKingdomShape(raw: unknown): KingdomShape {
   if (!raw || typeof raw !== 'object') return out;
   const rec = raw as Record<string, unknown>;
   const rawCells = Array.isArray(rec.cells) ? rec.cells : [];
+  // V3.43: one building per physical slot. A duplicated house cell
+  // in a published shape rendered a 6th building (3 red houses)
+  // while counts announced 5 — dedupe here so rendered == announced.
+  const seenSlots = new Set<string>();
   for (const cell of rawCells) {
     if (out.cells.length >= MAX_CELLS) break;
     if (!cell || typeof cell !== 'object') continue;
@@ -107,6 +111,10 @@ export function sanitizeKingdomShape(raw: unknown): KingdomShape {
       typeof theme !== 'string' || !VALID_THEMES.has(theme)
     ) continue;
     const t = theme as ThemeId;
+    const slotKey = (s === 0 || s === 1)
+      ? `${r},${c},${s}` : `${r},${c},-,${t}`;
+    if (seenSlots.has(slotKey)) continue;
+    seenSlots.add(slotKey);
     const clean: KingdomShapeCell = { r, c, theme: t };
     if (s === 0 || s === 1) clean.s = s;
     if (p === 'base' || p === 'pharaonic') clean.p = p;
@@ -234,7 +242,12 @@ export function shapeFromGenesisKingdom(population: number): KingdomShape {
 /** «قصر الحاكم · ٤ بيوت · عيادة · مزرعة…» — the real buildings, named. */
 export function shapeBuildingSummaryAr(shape: KingdomShape | null | undefined): string {
   if (!shape || shape.cells.length === 0) return '';
-  const parts = Object.entries(shape.counts)
+  // V3.43: announce the rendered cells themselves, never a stale
+  // counts field — announced must equal drawn, no نقص/زيادة.
+  const cellCounts: Partial<Record<ThemeId, number>> = {};
+  for (const cell of shape.cells)
+    cellCounts[cell.theme] = (cellCounts[cell.theme] ?? 0) + 1;
+  const parts = Object.entries(cellCounts)
     .filter(([theme]) => !theme.startsWith('_'))
     .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))
     .slice(0, 8)

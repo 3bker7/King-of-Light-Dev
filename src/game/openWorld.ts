@@ -100,12 +100,22 @@ export function neighbourPlacements(
       population: k.population ?? 0,
     });
   };
-  for (const k of kingdoms) {
+  // V3.43: one kingdom per uid and per slot — a duplicated entry
+  // or two kingdoms claiming one slot rendered overlapping
+  // buildings (the extra red house). The visited kingdom wins
+  // its slot so the visit always shows him, never a leak.
+  const seenUids = new Set<string>();
+  const ordered = [...kingdoms].sort((a, b) =>
+    Number(b?.uid === visitingUid) - Number(a?.uid === visitingUid));
+  for (const k of ordered) {
     if (!k || (me.uid && k.uid === me.uid)) continue;
+    if (seenUids.has(k.uid)) continue;
     const dx = Math.trunc(k.wx) - Math.trunc(me.wx);
     const dy = Math.trunc(k.wy) - Math.trunc(me.wy);
     if (dx === 0 && dy === 0) continue;
     if (Math.max(Math.abs(dx), Math.abs(dy)) !== 1) continue;
+    if (taken.has(`${dx},${dy}`)) continue;
+    seenUids.add(k.uid);
     place(k, dx, dy);
   }
   if (visitingUid && !out.some((n) => n.uid === visitingUid)) {
