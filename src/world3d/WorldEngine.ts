@@ -633,6 +633,11 @@ export class WorldEngine {
   private readonly embassyGroup = new THREE.Group();
   private readonly neighbourGroup = new THREE.Group();
   private neighbourSignature = '';
+  // V3.31: the kingdom being VISITED renders full scale exactly
+  // like my own (owner V3.30: compressed visit = simple blocks,
+  // not Mohamed's real kingdom). Others stay glance silhouettes.
+  private visitingUid: string | null = null;
+  private lastNeighbourList: NeighbourPlacement[] = [];
   private ownTerrainSeed = 0;
   private neighbourPositions = new Map<string,{x:number;z:number}>();
   private readonly embassyBuildingHandles: BuildingVisualHandle[] = [];
@@ -1589,7 +1594,8 @@ export class WorldEngine {
   // plots of border in world logic; compressed here to the terrain
   // edge so neighbours read at a glance without heavy geometry).
   private syncNeighbourKingdoms(list: NeighbourPlacement[]): void {
-    const sig = list.map((n) => `${n.uid}:${n.dx},${n.dy}:${n.patternIndex}:${n.shape?.updatedAt ?? 0}:${(n.shape?.cells ?? []).map((c) => `${c.r},${c.c}:${c.theme}`).join(',')}`).join('|');
+    this.lastNeighbourList = list;
+    const sig = `${this.visitingUid ?? ''}#` + list.map((n) => `${n.uid}:${n.dx},${n.dy}:${n.patternIndex}:${n.shape?.updatedAt ?? 0}:${(n.shape?.cells ?? []).map((c) => `${c.r},${c.c}:${c.theme}`).join(',')}`).join('|');
     if (sig === this.neighbourSignature) return;
     this.neighbourSignature = sig;
     this.neighbourPositions.clear();
@@ -1606,6 +1612,13 @@ export class WorldEngine {
       });
     }
     for (const n of list) {
+      // V3.31: visited kingdom = FULL scale like my own kingdom
+      // (scale 1, CELL_SIZE spacing, real slot positions, brick
+      // texture, full-height terrain). Compressed glance scale
+      // read as simple blocks on the owner's phone (V3.30).
+      const visiting = n.uid === this.visitingUid;
+      const S = visiting ? 1 : 0.63;
+      const spacing = 10 * S;
       const pat = KINGDOM_TERRAIN_PATTERNS[n.patternIndex % KINGDOM_TERRAIN_PATTERNS.length];
       const x = 45 + n.dx * 90, z = 45 + n.dy * 90;
       this.neighbourPositions.set(n.uid, { x, z });
@@ -1630,7 +1643,7 @@ export class WorldEngine {
       // restore my own seed so my terrain never changes.
       {
         setKingdomTerrainSeed(n.seed);
-        const SEG = 44, SIZE = 112;
+        const SEG = visiting ? 64 : 44, SIZE = visiting ? 190 : 112;
         const geo = new THREE.PlaneGeometry(SIZE, SIZE, SEG, SEG);
         geo.rotateX(-Math.PI / 2);
         const pos = geo.attributes.position;
@@ -1641,13 +1654,13 @@ export class WorldEngine {
         const tmp = new THREE.Color();
         for (let i = 0; i < pos.count; i++) {
           const lx = pos.getX(i), lz = pos.getZ(i);
-          const wx = 45 + lx / 0.63, wz = 45 + lz / 0.63;
+          const wx = 45 + lx / S, wz = 45 + lz / S;
           const w = getLandformWeightsAt(wx, wz);
           tmp.copy(cDesert).multiplyScalar(w.desert)
             .add(cPlain.clone().multiplyScalar(w.plain))
             .add(cPlateau.clone().multiplyScalar(w.plateau));
           colors[i * 3] = tmp.r; colors[i * 3 + 1] = tmp.g; colors[i * 3 + 2] = tmp.b;
-          pos.setY(i, getBaseDesertHeight(wx, wz) * 0.63 - 0.06);
+          pos.setY(i, getBaseDesertHeight(wx, wz) * S - 0.06);
         }
         geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
         geo.computeVertexNormals();
@@ -1663,10 +1676,12 @@ export class WorldEngine {
           if (paved.has(k) || cell.theme === 'sea') continue;
           paved.add(k);
           const tile = new THREE.Mesh(
-            new THREE.BoxGeometry(6.3, 0.18, 6.3),
-            new THREE.MeshBasicMaterial({ color: 0xc8a165, fog: false })
+            new THREE.BoxGeometry(spacing, 0.18, spacing),
+            visiting
+              ? new THREE.MeshBasicMaterial({ map: this.brickTexture, fog: false })
+              : new THREE.MeshBasicMaterial({ color: 0xc8a165, fog: false })
           );
-          tile.position.set((cell.c - 5.5) * 6.3, 0.09, (cell.r - 5.5) * 6.3);
+          tile.position.set((cell.c - 5.5) * spacing, 0.09, (cell.r - 5.5) * spacing);
           tile.name = 'visitBrickPaving';
           g.add(tile);
         }
@@ -1678,11 +1693,14 @@ export class WorldEngine {
           const key = `${cell.r},${cell.c}`;
           const stack = seen.get(key) ?? 0;
           seen.set(key, stack + 1);
-          const bx = (cell.c - 5.5) * 6.3 + (stack ? 1.65 : -1.65);
-          const bz = (cell.r - 5.5) * 6.3;
+          // Real slot position exactly as in his own kingdom
+          // (cellSlotToWorld), scaled only for glance neighbours.
+          const slotPos = cellSlotToWorld(cell.r, cell.c, THEMES[cell.theme].footprint, (stack ? 1 : 0) as 0 | 1);
+          const bx = slotPos.x * S;
+          const bz = slotPos.z * S;
           if (cell.theme === 'sea') {
             const water = new THREE.Mesh(
-              new THREE.BoxGeometry(6.3, 0.5, 6.3),
+              new THREE.BoxGeometry(spacing, 0.5, spacing),
               new THREE.MeshBasicMaterial({ color: 0x2e7fa8, fog: false })
             );
             water.position.set(bx, 0.25, bz);
@@ -1699,7 +1717,7 @@ export class WorldEngine {
             'base',
             { mergeBodies: false, touchSafe: this.coarsePointer }
           );
-          handle.root.scale.setScalar(0.63); // V3.29 readable real models, own-kingdom proportion
+          handle.root.scale.setScalar(S); // V3.31 visit = full real scale
           handle.root.position.set(bx, 0, bz);
           handle.bodyGroup.scale.set(1, 1, 1);
           handle.root.traverse((o) => { o.userData.sharedBuildingLib = true; });
@@ -1752,12 +1770,17 @@ export class WorldEngine {
   public focusNeighbourKingdom(uid: string): boolean {
     const pos = this.neighbourPositions.get(uid);
     if (!pos) return false;
+    // V3.31: rebuild his kingdom at full real scale for the visit.
+    this.visitingUid = uid;
+    this.syncNeighbourKingdoms(this.lastNeighbourList);
     this.followAgentId = null; this.panVelocityX = 0; this.panVelocityY = 0;
     this.desiredTarget.set(pos.x, 0, pos.z);
-    this.desiredFrustumHeight = 58; // V3.29 frame his whole kingdom
+    this.desiredFrustumHeight = 64; // frame his whole real kingdom
     return true;
   }
   public focusHomeKingdom(): void {
+    this.visitingUid = null;
+    this.syncNeighbourKingdoms(this.lastNeighbourList);
     this.followAgentId = null; this.panVelocityX = 0; this.panVelocityY = 0;
     this.desiredTarget.set(45, 0, 45);
   }
