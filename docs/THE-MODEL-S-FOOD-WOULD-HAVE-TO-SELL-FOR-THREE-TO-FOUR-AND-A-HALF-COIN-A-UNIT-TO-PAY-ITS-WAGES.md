@@ -30,7 +30,8 @@ A bourse in the model, or a transfer funded from outside it, has to be sized at 
 a tenth of a coin a unit changes nothing**, and one that pays four coin a unit makes the model's farm work without
 touching its harvest, its wage or its households.
 
-That is the first concrete number the model needs from this series, and it is the number the game's own bourse pays
-without effort: the game's crops sell for the equivalent of about seventy units of its own coin a batch.
+That is the first concrete number the model needs from this series. For comparison inside the game's own units: a crop
+sells for nine silver, which is a twelfth of a month's minimum wage, so the game's buyer pays a farm hand's month for a
+hundred and thirty-three crops, while the model's buyer pays his year for forty units.
 
 Nothing in the working copy was changed and nothing was tuned.
