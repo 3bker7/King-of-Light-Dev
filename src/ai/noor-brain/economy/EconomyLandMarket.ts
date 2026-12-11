@@ -26,11 +26,27 @@ export interface LandMarketRule {
   buyer_share_of_purse: number;
   /** How many rounds of bisection to find the clearing price. Fifty is exact to a part in a million million. */
   rounds: number;
+  /**
+   * The price at which a landowner who owes nothing will sell anyway, as a share of his holding. Zero means he never
+   * sells: with no interest on coin, ground paying six percent is better than any alternative, so only a man in debt
+   * has a reason to sell. The caller sets this from the harvest the ground actually returns.
+   */
+  reservation_price: number;
+  /** The share of his holding a willing seller offers when the price reaches his reservation. */
+  willing_seller_share: number;
+  /**
+   * A willing seller must also be short of coin: his purse below this figure. Zero means every holder sells whenever the
+   * price is good enough, which offers a quarter of the whole map every year and churns the kingdom for no reason.
+   */
+  liquidity_floor: number;
 }
 
 export const LAND_MARKET_DEFAULTS: LandMarketRule = {
   buyer_share_of_purse: 0.5,
   rounds: 60,
+  reservation_price: 0,
+  willing_seller_share: 0.25,
+  liquidity_floor: 0,
 };
 
 export interface MarketWorld {
@@ -85,6 +101,14 @@ export function clearLandMarket(w: MarketWorld, rule: LandMarketRule = LAND_MARK
     if (!(p > 0)) return 0;
     let s = 0;
     for (const i of sellers) s += Math.min(Number(w.land[i]), -Number(w.cash[i]) / p);
+    if (rule.reservation_price > 0 && p >= rule.reservation_price) {
+      // a man who owes nothing still sells if the price beats what the ground earns him
+      for (let i = 0; i < n; i++) {
+        if (Number(w.cash[i]) < 0) continue;
+        if (rule.liquidity_floor > 0 && Number(w.cash[i]) >= rule.liquidity_floor) continue;
+        s += Number(w.land[i]) * rule.willing_seller_share;
+      }
+    }
     return s;
   };
   // the excess demand falls as the price rises: bisect on it
@@ -105,13 +129,22 @@ export function clearLandMarket(w: MarketWorld, rule: LandMarketRule = LAND_MARK
     return { price: 0, units: 0, coin: 0, still_in_the_red: red, still_owed: owed, crown_price: crown };
   }
   const coin = units * price;
-  // sellers sell in proportion to what they offered
-  const offerTotal = supply(price);
-  for (const i of sellers) {
-    const offer = Math.min(Number(w.land[i]), -Number(w.cash[i]) / price);
-    const sold = offerTotal > 0 ? units * (offer / offerTotal) : 0;
-    w.land[i] = Number(w.land[i]) - sold;
-    w.cash[i] = Number(w.cash[i]) + sold * price;
+  // who is offering, and how much
+  const offers: { i: number; units: number }[] = [];
+  for (const i of sellers) offers.push({ i, units: Math.min(Number(w.land[i]), -Number(w.cash[i]) / price) });
+  if (rule.reservation_price > 0 && price >= rule.reservation_price) {
+    for (let i = 0; i < n; i++) {
+      if (Number(w.cash[i]) < 0) continue;
+      if (rule.liquidity_floor > 0 && Number(w.cash[i]) >= rule.liquidity_floor) continue;
+      const offer = Number(w.land[i]) * rule.willing_seller_share;
+      if (offer > 0) offers.push({ i, units: offer });
+    }
+  }
+  const offerTotal = offers.reduce((t, o) => t + o.units, 0);
+  for (const o of offers) {
+    const sold = offerTotal > 0 ? units * (o.units / offerTotal) : 0;
+    w.land[o.i] = Number(w.land[o.i]) - sold;
+    w.cash[o.i] = Number(w.cash[o.i]) + sold * price;
   }
   // buyers pay in proportion to what they asked for
   const wantTotal = demand(price);
