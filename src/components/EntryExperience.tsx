@@ -4,7 +4,6 @@ import {
   LogIn,
   LogOut,
   Play,
-  RotateCw,
   Save,
   UserRound,
   Users,
@@ -146,26 +145,6 @@ function GoogleMark() {
         d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"
       />
     </svg>
-  );
-}
-
-/**
- * V3.14 (احمد: «ليه ماعملتش زر الرفريش عشان فيه ناس متعرفش زر
- * رفريش»): a big, clear «ريفريش» button on EVERY loading screen
- * from the first moment — not only after a timeout — so anyone can
- * reload without knowing the browser's own refresh control.
- */
-function RefreshButton() {
-  return (
-    <button
-      type="button"
-      data-no-fullscreen="true"
-      onClick={() => window.location.reload()}
-      className="refresh-button mx-auto mt-4 flex min-h-[56px] items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#F5C04E] to-[#C9962E] px-10 py-3 text-xl font-extrabold text-[#2B2118] shadow-lg transition hover:brightness-110 active:scale-95"
-    >
-      <RotateCw className="h-6 w-6" />
-      ريفريش
-    </button>
   );
 }
 
@@ -612,20 +591,12 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
                   </li>
                 ))}
               </ul>
-              <p className="mt-4 text-center text-sm font-semibold leading-relaxed text-[#FBF3DF]/85">
-                لو طال اكتر من 30 ثانية اضغط على زر الريفريش لتأكيد الاتصال بالانترنت ودخول مملكتك
-              </p>
-              <RefreshButton />
             </div>
           ) : user && accountKind === 'unknown' ? (
             <div className="entry-state-classifying py-4 text-center">
               <div className="text-base font-bold text-[#FBF3DF]">
                 جارٍ فتح حسابك…
               </div>
-              <p className="mt-3 text-sm font-semibold leading-relaxed text-[#FBF3DF]/85">
-                لو طال اكتر من 30 ثانية اضغط على زر الريفريش لتأكيد الاتصال بالانترنت ودخول مملكتك
-              </p>
-              <RefreshButton />
               {classifyStuck && (
                 <>
                   <p className="mt-2 text-sm font-semibold leading-relaxed text-[#F5C04E]">

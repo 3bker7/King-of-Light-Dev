@@ -45,44 +45,33 @@
     <div id="root">
       <div id="boot-fallback" style="min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#FBF3DF;font-family:system-ui,sans-serif;text-align:center;padding:24px">
         <div style="font-size:22px;font-weight:800">جارٍ تحميل نور الشعب…</div>
-        <div id="boot-note" style="font-size:14px;opacity:.85">لو طال اكتر من 30 ثانية اضغط على زر الريفريش لتأكيد الاتصال بالانترنت ودخول مملكتك</div>
-        <button id="boot-refresh" type="button" style="font-size:20px;font-weight:800;padding:14px 44px;min-height:56px;border:0;border-radius:999px;background:#C9962E;color:#2B2118;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.35)">ريفريش</button>
-        <div style="font-size:12px;opacity:.7">إصدار V3.14</div>
+        <div id="boot-note" style="font-size:14px;opacity:.85">لو طال التحميل، تأكد من الاتصال ثم حدّث الصفحة.</div>
+        <div style="font-size:12px;opacity:.7">إصدار V3.11</div>
       </div>
     </div>
     <script>
-      // Boot watchdog (V3.4 green hang >35s; V3.12 احمد public
-      // V0.01 phone: green page does not open; V3.14 احمد: «ليه
-      // ماعملتش زر الرفريش عشان فيه ناس متعرفش زر رفريش»).
-      // Pre-React fallback: a big «ريفريش» button is in the HTML
-      // from the first moment and wired immediately below; if the
-      // bundle itself fails (stale/missing hashed asset after a
-      // deploy), one guarded cache-bust reload fires immediately
-      // instead of hanging forever. His exact 30s instruction stays
-      // on screen the whole time.
+      // V3.7 boot watchdog (V3.3 live: green page hung >35s, no
+      // version): this fallback is pre-React, so if the bundle is
+      // slow/stale/fails, EntryExperience caps never run. Inline
+      // watchdog independent of the bundle: strict 6s cap, then a
+      // safe exit (retry with cache-bust) instead of hanging.
       (function bootWatchdog() {
-        function refresh() {
-          var u = new URL(location.href);
-          u.searchParams.set('boot-retry', String(Date.now()));
-          location.replace(u.toString());
-        }
-        var bootBtn = document.getElementById('boot-refresh');
-        if (bootBtn) bootBtn.onclick = refresh;
-        window.addEventListener('error', function (e) {
-          var t = e && e.target;
-          if (!t || (t.tagName !== 'SCRIPT' && t.tagName !== 'LINK')) return;
-          if (!document.getElementById('boot-fallback')) return;
-          try {
-            if (sessionStorage.getItem('boot-auto-retry')) return;
-            sessionStorage.setItem('boot-auto-retry', '1');
-          } catch (err) { return; }
-          refresh();
-        }, true);
+        var BOOT_CAP_MS = 6000;
         setTimeout(function () {
+          var fb = document.getElementById('boot-fallback');
+          if (!fb) return; // React mounted — all good.
           var note = document.getElementById('boot-note');
-          if (note && document.getElementById('boot-fallback'))
-            note.style.fontWeight = '800';
-        }, 30000);
+          if (note) note.textContent = 'تأخر التحميل — اضغط إعادة المحاولة.';
+          var btn = document.createElement('button');
+          btn.textContent = 'إعادة المحاولة';
+          btn.style.cssText = 'font-size:16px;font-weight:800;padding:10px 28px;border:0;border-radius:999px;background:#C9962E;color:#2B2118;cursor:pointer';
+          btn.onclick = function () {
+            var u = new URL(location.href);
+            u.searchParams.set('boot-retry', String(Date.now()));
+            location.replace(u.toString());
+          };
+          fb.appendChild(btn);
+        }, BOOT_CAP_MS);
       })();
     </script>
     <script type="module" src="/src/main.tsx"></script>

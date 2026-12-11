@@ -1,4 +1,4 @@
-// V3.14 open world: identity-bound terrain seed, adjacent visible
+// V3.11 open world: identity-bound terrain seed, adjacent visible
 // kingdoms (~50-plot border), visit, search by kingdom name or ID,
 // own ID on map top + settings with copy, dynamic expansion,
 // 50 width / 200 length / castle 100-100, 20 patterns repeating.
@@ -15,7 +15,7 @@ import {
 import { pickSpawnCellBFS } from '../src/net/worldSpawn';
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
-ok(GAME_VERSION === 'V3.14', `plain version V3.14 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.11', `plain version V3.11 (got ${GAME_VERSION})`);
 ok(OPEN_WORLD_WIDTH_PLOTS === 50 && OPEN_WORLD_LENGTH_PLOTS === 200, '50x200');
 ok(OPEN_WORLD_FRONT_PLOTS === 100 && OPEN_WORLD_BACK_PLOTS === 100, 'castle 100/100');
 ok(OPEN_WORLD_BORDER_PLOTS === 50, '~50 plot border');

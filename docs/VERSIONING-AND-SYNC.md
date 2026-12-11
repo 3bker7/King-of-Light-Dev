@@ -1,0 +1,8 @@
+# Versioning and dev → public sync (owner rule, احمد, 2026-12-11)
+
+- Development baseline reset literally to **V3.11** (`5cfcc564`) on 2026-12-11 by owner choice, without V3.12–V3.14 loading fixes. Development proceeds from V3.11.
+- Every new thing in development carries its version number (V3.12, V3.13, … from this baseline), so it is always known which development version the public last took.
+- Public versions: V0.01, V0.02, V0.03… — increment with every public push.
+- Last public take known: **V0.05** took development V3.14 in full (V0.01 = V3.11; V0.02–V0.04 were loading fixes). Public is not touched by the development reset.
+- Sync rule: each time احمد says publish to public, take development **in full, all files at once** to public — only after he says so and after trial/testing in development, so the same problems do not appear in public.
+- NoorBrain (Instinct) stays development-only and is never part of a public sync.
