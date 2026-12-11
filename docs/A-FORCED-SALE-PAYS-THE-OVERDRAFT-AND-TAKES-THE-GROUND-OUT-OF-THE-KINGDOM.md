@@ -1,3 +1,12 @@
+> **Correction at the head, before this note is relied on.** The note says the sold ground leaves the kingdom. It does
+> not, and that was my error. The sale takes the ground from the man and puts it back in the crown's unsold pool, which
+> is how the model already handles a distress sale (`SELLING-GROUND-TO-EAT-CREATES-COIN` says the same). Measured to
+> check it: the crown holds 139,149 and 138,879 units of ground against 140,000 arable at year 120 as things stand, and
+> 139,525 and 139,195 with the forced sale, so the people of the two kingdoms hold between 0.3 and 0.8 percent of the
+> map either way. Nothing is lost; a household that sells is a household that holds less, and the ground goes back to a
+> crown that already holds almost all of it. The title overstates: what the rule takes is not the ground out of the
+> kingdom, it is the ground out of the household. The coin it mints from the market stands as measured.
+
 # A forced sale pays the overdraft and takes the ground out of the kingdom
 
 Measured 2026-12-11, seeds 5 and 13, a hundred and twenty years, **with the model's own mortality on**, both runs
@@ -35,9 +44,10 @@ before.
 | share held by the rich class | 0.210 | 0.176 | 0.146 | 0.048 |
 | crown's purse | 55 | 43 | 100 | 44 |
 
-**The ground does not go to another household. It leaves the kingdom.** Over the century the rule sold 1,906 and 3,070
-units of ground, and the people of the two kingdoms end holding 376 and 316 units fewer than they started with at year
-120. The buyer of last resort in this model is the market, and the market is a sink: ground sold into it is gone.
+**The ground does not go to another household. It goes back to the crown.** Over the century the rule sold 1,906 and
+3,070 units of ground, and the people of the two kingdoms end holding 376 and 316 units fewer than they started with at
+year 120. See the correction at the head: the ground is not destroyed, it returns to a pool that already holds more than
+ninety nine percent of the map.
 
 **And it makes 13,182 and 20,865 coin over the century.** That is the market paying for the ground, and the market is a
 coin source in this model, so every unit sold this way mints coin. The coin created is between seventeen and twenty six
