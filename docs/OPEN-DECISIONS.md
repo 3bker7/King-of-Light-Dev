@@ -107,3 +107,15 @@ rather than taken from the owner's purse.
   what is left after an expense the owner never paid.
 - To close: Ahmed says whether wages should come out of the owner's purse. It is one line, and it would change
   who ends up with the coin more than any other number found so far.
+
+## 10. Does the shadow kill its own people?
+
+The shadow the game runs builds the economy in live mode, which defaults to the game owning death, and nothing
+ever reports a death into it. Measured over a hundred and twenty years on two kingdoms: zero deaths.
+
+- Measured: with the model's own mortality switched on, the same seeds and the same settings give 803 and 1,458
+  people at year 120 instead of 6,705 and 15,343, 13 and 24 workshops instead of 108 and 444, a town wage of 1.882
+  and 1.520 instead of 3.042 and 2.343, and a crown's treasury of 55 and 100 instead of 748 and 846.
+- Every note in the series was measured in the no-death kingdom, because that is the kingdom the game runs.
+- To close: Ahmed says whether the shadow should carry the model's own mortality or stay as it is. It is one
+  option in the runtime, and it changes the size of the kingdom more than any other number found.
