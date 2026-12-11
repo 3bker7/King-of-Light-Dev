@@ -86,6 +86,10 @@ export function parseWorldKingdomSummary(
     provincesCount,
     goldBand: sanitizeGoldBand(raw.goldBand),
     updatedAt,
+    // V3.24: real buildings/layout embedded in the registry doc
+    // itself — readable in this same fetch at any distance, no
+    // separate collection/rules dependency for the visit.
+    shape: raw.shape ? sanitizeKingdomShape(raw.shape) : null,
   };
 }
 
@@ -158,21 +162,41 @@ export async function fetchWorldKingdomsNearest(
   });
 
   const nearest = selectNearestKingdoms(parsed, myPos, cap);
-  // V3.20: merge each neighbour's real buildings/layout (best-effort;
-  // a missing shape doc or undeployed rules leave shape null and the
-  // visit falls back to a population-scaled silhouette, honestly).
+  // V3.24: embedded shape (parsed above) is the primary source.
+  // Legacy kingdomShapes docs fill only kingdoms still missing a
+  // shape, nearest first, bounded reads — never a distance-2 gate
+  // that left a searched/visited brother as a white castle.
+  const missing = nearest.filter((k) => !k.shape?.cells.length).slice(0, 24);
+  if (missing.length) {
+    try {
+      const { doc, getDoc } = await import('firebase/firestore');
+      await Promise.all(missing.map(async (k) => {
+        try {
+          const snap = await getDoc(doc(services.db, 'kingdomShapes', k.uid));
+          if (snap.exists()) k.shape = sanitizeKingdomShape(snap.data());
+        } catch { /* shape stays null */ }
+      }));
+    } catch { /* shapes are best-effort */ }
+  }
+  return nearest;
+}
+
+/** V3.24: fetch one kingdom's real shape on visit, any distance:
+ *  embedded registry shape first, legacy kingdomShapes doc second. */
+export async function fetchKingdomShape(uid: string) {
+  if (!isOnlineWorldEnabled() || !uid) return null;
+  const services = await getFirebaseServices();
+  if (!services) return null;
   try {
     const { doc, getDoc } = await import('firebase/firestore');
-    await Promise.all(
-      nearest
-        .filter((k) => Math.max(Math.abs(k.wx - myPos.wx), Math.abs(k.wy - myPos.wy)) <= 2)
-        .map(async (k) => {
-          try {
-            const snap = await getDoc(doc(services.db, 'kingdomShapes', k.uid));
-            if (snap.exists()) k.shape = sanitizeKingdomShape(snap.data());
-          } catch { /* shape stays null */ }
-        })
-    );
-  } catch { /* shapes are best-effort */ }
-  return nearest;
+    const reg = await getDoc(doc(services.db, 'worldKingdoms', uid));
+    const embedded = reg.exists() ? sanitizeKingdomShape((reg.data() as Record<string, unknown>).shape) : null;
+    if (embedded?.cells.length) return embedded;
+    const legacy = await getDoc(doc(services.db, 'kingdomShapes', uid));
+    if (legacy.exists()) {
+      const shape = sanitizeKingdomShape(legacy.data());
+      if (shape.cells.length) return shape;
+    }
+  } catch { /* visit falls back honestly */ }
+  return null;
 }

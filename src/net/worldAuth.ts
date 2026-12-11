@@ -30,7 +30,6 @@ export function buildWorldKingdomPayload(
   uid: string,
   state: Pick<
     GameState,
-    | 'cubes'
     | 'citizens'
     | 'population'
     | 'reputation'
@@ -38,6 +37,7 @@ export function buildWorldKingdomPayload(
     | 'kingdomNameAr'
     | 'rulerName'
     | 'totalMonths'
+    | 'cubes'
   >,
   pos: WorldPos,
   now: number,
@@ -72,12 +72,31 @@ export function buildWorldKingdomPayload(
     provincesCount: Math.max(0, Math.min(6, provincesCount)),
     goldBand: computeGoldBand(state.gold),
     updatedAt: Math.trunc(now),
+    // V3.24: embed the real buildings/layout in the registry doc so
+    // a visit reads it in the same fetch (themes+positions only).
+    shape: buildKingdomShape(state.cubes, now),
   };
 }
 
 /** V3.20: publish my real buildings/layout to kingdomShapes/{uid} so
  *  visitors see my actual kingdom. Best-effort: any failure (rules not
  *  yet deployed, offline) is swallowed — sign-in never blocks on it. */
+/** V3.24: write the registry doc with embedded shape; if the live
+ *  rules predate the shape field they reject it — retry without the
+ *  shape so registration/registry NEVER breaks before rules deploy. */
+async function writeWorldKingdomDoc(
+  ref: unknown,
+  payload: WorldKingdom,
+  setDocFn: (ref: never, data: Record<string, unknown>, opts: { merge: boolean }) => Promise<unknown>
+): Promise<void> {
+  try {
+    await setDocFn(ref as never, payload as unknown as Record<string, unknown>, { merge: false });
+  } catch {
+    const { shape: _shape, ...omitShape } = payload;
+    await setDocFn(ref as never, omitShape as unknown as Record<string, unknown>, { merge: false });
+  }
+}
+
 export async function publishKingdomShape(uid: string, state: GameState): Promise<void> {
   try {
     if (!isOnlineWorldEnabled()) return;
@@ -366,7 +385,7 @@ export async function registerOrLoadWorldKingdom(
       now,
       user.displayName
     );
-    await setDoc(kingdomRef, refreshed, { merge: false });
+    await writeWorldKingdomDoc(kingdomRef, refreshed, setDoc as never);
     void publishKingdomShape(user.uid, state);
     return { kingdom: refreshed, isNew: false };
   }
@@ -431,10 +450,12 @@ export async function registerOrLoadWorldKingdom(
         );
 
         tx.set(cellRef, lockDoc);
-        tx.set(kingdomRef, kingdomDoc);
+        const { shape: _txShape, ...kingdomDocOmitShape } = kingdomDoc;
+        tx.set(kingdomRef, kingdomDocOmitShape);
         return kingdomDoc;
       });
 
+      void publishKingdomShape(user.uid, state);
       return { kingdom: registered, isNew: true };
     } catch (err) {
       if (err instanceof Error && err.message === CELL_TAKEN_ERROR) {
@@ -471,7 +492,7 @@ export async function updateWorldKingdomRegistry(
     Date.now(),
     fallbackRulerName
   );
-  await setDoc(kingdomRef, payload, { merge: false });
+  await writeWorldKingdomDoc(kingdomRef, payload, setDoc as never);
   void publishKingdomShape(uid, state);
   return payload;
 }

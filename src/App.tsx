@@ -202,6 +202,7 @@ import {
   DEFAULT_KINGDOM_NAME_AR,
   DEFAULT_RULER_NAME_AR,
   playerAuthErrorAr,
+  publishKingdomShape,
   registerOrLoadWorldKingdom,
   signInWithEmail,
   signInWithGoogle,
@@ -230,7 +231,7 @@ import {
   requestDissolveEmbassy,
   settleEmbassyPricesDue,
 } from './net/worldEmbassies';
-import { fetchWorldKingdomsNearest } from './net/worldMap';
+import { fetchKingdomShape, fetchWorldKingdomsNearest } from './net/worldMap';
 import {
   buyListing,
   cancelListing,
@@ -715,6 +716,20 @@ export default function App() {
   const [worldKingdoms, setWorldKingdoms] = useState<WorldKingdom[]>([]);
   const [visitingKingdom, setVisitingKingdom] = useState<{ uid: string; nameAr: string; buildingsAr: string } | null>(null);
   const myPlayerId = worldUser?.uid ?? localPlayerId();
+  // V3.24: visitors must see my CURRENT buildings — republish my
+  // shape whenever the building signature actually changes.
+  const shapeSignatureRef = useRef('');
+  useEffect(() => {
+    if (!worldUser) return;
+    const sig = state.cubes
+      .filter((c) => c.owner === 'player')
+      .map((c) => `${c.row},${c.col}:${c.themeId ?? ''}/${c.secondThemeId ?? ''}`)
+      .join('|');
+    if (sig === shapeSignatureRef.current) return;
+    shapeSignatureRef.current = sig;
+    void publishKingdomShape(worldUser.uid, state);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [worldUser, state.cubes]);
   const neighbourKingdoms = useMemo(() => neighbourPlacements(
     { ...(myWorldKingdom ? { wx: myWorldKingdom.wx, wy: myWorldKingdom.wy } : state.myWorldPos ?? { wx: 0, wy: 0 }), uid: worldUser?.uid ?? null },
     worldKingdoms), [myWorldKingdom, state.myWorldPos, worldKingdoms, worldUser?.uid]);
@@ -3896,7 +3911,20 @@ export default function App() {
           }
           kingdoms={worldKingdoms}
           myPlayerId={myPlayerId}
-          onVisitKingdom={(kingdom) => { setWorldMapOpen(false); setVisitingKingdom({ uid: kingdom.uid, nameAr: kingdom.nameAr, buildingsAr: shapeBuildingSummaryAr(kingdom.shape) }); worldRef.current?.focusNeighbourKingdom(kingdom.uid); }}
+          onVisitKingdom={(kingdom) => {
+            setWorldMapOpen(false);
+            setVisitingKingdom({ uid: kingdom.uid, nameAr: kingdom.nameAr, buildingsAr: shapeBuildingSummaryAr(kingdom.shape) });
+            worldRef.current?.focusNeighbourKingdom(kingdom.uid);
+            // V3.24: his REAL buildings, fetched on visit at any
+            // distance (embedded shape, then legacy doc), merged in
+            // so the ground rendering + banner update in place.
+            void fetchKingdomShape(kingdom.uid).then((shape) => {
+              if (!shape?.cells.length) return;
+              setWorldKingdoms((prev) => prev.map((k) => k.uid === kingdom.uid ? { ...k, shape } : k));
+              setVisitingKingdom((prev) => prev && prev.uid === kingdom.uid
+                ? { ...prev, buildingsAr: shapeBuildingSummaryAr(shape) } : prev);
+            });
+          }}
           agreements={embassyAgreements}
           loading={worldPanelBusy}
           onRefresh={() => void refreshEmbassyAndMapState()}

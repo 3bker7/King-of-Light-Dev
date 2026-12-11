@@ -1607,7 +1607,6 @@ export class WorldEngine {
       const g = new THREE.Group();
       // V3.8: no separate neighbour ground disc — capital stands
       // on the one continuous terrain, so no sandbox border ring.
-      const wallMat = new THREE.MeshBasicMaterial({ color: 0xf3e2c2, fog: false });
       const roofMat = new THREE.MeshBasicMaterial({ color: pat.plateau, fog: false });
       // V3.20: HIS real buildings in HIS real layout (kingdom shape),
       // themed colours/heights — never the old generic white castle.
@@ -1648,10 +1647,18 @@ export class WorldEngine {
           }
         }
       } else {
+        // V3.24 honest fallback (shape not published yet): a small
+        // coloured town in HIS terrain colours scaled by population
+        // — never the old generic white castle. His real buildings
+        // replace this the moment his shape is published.
         const scale = Math.max(0.6, Math.min(1.6, 0.6 + (n.population ?? 0) / 120));
-        const blocks: Array<[number,number,number,number]> = [[0,0,10,12],[-14,8,6,6],[14,8,6,6],[-12,-12,5,5],[12,-12,5,5]];
-        for (const [bx,bz,w,h] of blocks) {
-          const body = new THREE.Mesh(new THREE.BoxGeometry(w * scale, h * scale, w * scale), wallMat);
+        const blocks: Array<[number,number,number,number,number]> = [
+          [0,0,9,11,pat.plateau],[-13,8,6,6,0xc9962e],[13,8,6,7,0x7fae4c],
+          [-11,-11,5,5,0xd9a05b],[11,-11,5,6,0x5b8db8],[0,14,5,4,0xa8c686],
+        ];
+        for (const [bx,bz,w,h,color] of blocks) {
+          const body = new THREE.Mesh(new THREE.BoxGeometry(w * scale, h * scale, w * scale),
+            new THREE.MeshBasicMaterial({ color, fog: false }));
           body.position.set(bx * scale, (h * scale) / 2, bz * scale); g.add(body);
           const roof = new THREE.Mesh(new THREE.ConeGeometry(w * scale * 0.72, w * scale * 0.55, 4), roofMat);
           roof.position.set(bx * scale, h * scale + w * scale * 0.27, bz * scale); roof.rotation.y = Math.PI / 4; g.add(roof);

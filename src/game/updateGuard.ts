@@ -39,7 +39,7 @@
 
 /** Plain owner-facing version (2026-12-10: «خلي الاصدار برقم عادي زي V1.1»).
  *  Bundle stamp stays internal for the update guard only. */
-export const GAME_VERSION = 'V3.23';
+export const GAME_VERSION = 'V3.24';
 
 /** Hidden longer than this before a visibility-return check runs. */
 export const UPDATE_GUARD_HIDDEN_THRESHOLD_MS = 5 * 60_000;

@@ -286,7 +286,7 @@ service cloud.firestore {
       allow create: if isOwner(uid)
         && request.resource.data.keys().hasOnly([
           'uid', 'nameAr', 'rulerName', 'wx', 'wy',
-          'reputation', 'population', 'provincesCount', 'goldBand', 'updatedAt'
+          'reputation', 'population', 'provincesCount', 'goldBand', 'updatedAt', 'shape'
         ])
         && request.resource.data.uid == uid
         && request.resource.data.nameAr is string && request.resource.data.nameAr.size() >= 1 && request.resource.data.nameAr.size() <= 40
@@ -297,12 +297,16 @@ service cloud.firestore {
         && isIntInRange(request.resource.data.population, 0, 100000)
         && isIntInRange(request.resource.data.provincesCount, 0, 6)
         && request.resource.data.goldBand in ['poor', 'mid', 'rich']
-        && request.resource.data.updatedAt is int;
+        && request.resource.data.updatedAt is int
+        && (!('shape' in request.resource.data)
+            || (request.resource.data.shape is map
+                && request.resource.data.shape.cells is list
+                && request.resource.data.shape.cells.size() <= 288));
 
       allow update: if isOwner(uid)
         && request.resource.data.keys().hasOnly([
           'uid', 'nameAr', 'rulerName', 'wx', 'wy',
-          'reputation', 'population', 'provincesCount', 'goldBand', 'updatedAt'
+          'reputation', 'population', 'provincesCount', 'goldBand', 'updatedAt', 'shape'
         ])
         && request.resource.data.uid == uid
         && request.resource.data.wx == resource.data.wx
@@ -313,7 +317,11 @@ service cloud.firestore {
         && isIntInRange(request.resource.data.population, 0, 100000)
         && isIntInRange(request.resource.data.provincesCount, 0, 6)
         && request.resource.data.goldBand in ['poor', 'mid', 'rich']
-        && request.resource.data.updatedAt is int;
+        && request.resource.data.updatedAt is int
+        && (!('shape' in request.resource.data)
+            || (request.resource.data.shape is map
+                && request.resource.data.shape.cells is list
+                && request.resource.data.shape.cells.size() <= 288));
 
       allow delete: if false;
     }
