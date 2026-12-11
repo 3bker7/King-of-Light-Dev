@@ -3962,6 +3962,21 @@ export class WorldEngine {
 
   private syncBuildings(payload: WorldSyncPayload): void {
     const activeKeys = new Set<string>();
+    // V3.61: ONE derivation for badge and Inspector card — the badge
+    // exists exactly where deriveBuildingAlerts says something is
+    // wanted, so pressing it always opens a card naming that want.
+    const alertSlotKeys = new Set(
+      deriveBuildingAlerts({
+        cubes: payload.cubes,
+        citizens: payload.citizens ?? [],
+        landRequests: payload.landRequests ?? [],
+        gold: payload.gold,
+        population: payload.population,
+        totalMonths: payload.totalMonths,
+        warehouse: payload.warehouse,
+        staffedSlots: payload.staffedSlots,
+      }).map((a) => `${a.cubeId}:${a.slot}`)
+    );
 
     for (const cube of payload.cubes) {
       if (cube.owner !== 'player') continue;
@@ -4079,10 +4094,8 @@ export class WorldEngine {
           makeSlotKey(cube.id, entry.slot)
         );
         const unstaffed = def.workers > 0 && !isStaffed;
-        // V3.56: the yellow "!" also stands for degraded (unpaid
-        // upkeep) and shortage (missing input), not only unstaffed.
-        const slotShortage = entry.slot === 0 ? cube.shortage : cube.secondShortage;
-        const showBadge = unstaffed || cube.degraded === true || slotShortage !== null;
+        // V3.61: badge = the shared alert derivation, nothing else.
+        const showBadge = alertSlotKeys.has(`${cube.id}:${entry.slot}`);
         applyUnstaffedVisual(handle, this.buildingLib, unstaffed, showBadge);
       }
     }

@@ -1166,17 +1166,27 @@ export function Inspector({
     };
   }, [isPalaceSelected, state.citizens, state.totalMonths, state.policeRecords]);
 
-  // V3.57: alert derivation memoized on the live state slices it
-  // reads — recomputes the instant requests/cubes/citizens change,
-  // never on unrelated ticks, never stale.
+  // V3.57/V3.61: alert derivation memoized on the live state slices
+  // it reads — recomputes the instant requests/cubes/citizens/gold
+  // change, never stale. Gold/population/months/warehouse/staffing
+  // feed the exact wanted amounts the card states inside.
   const buildingAlerts = useMemo(
     () =>
       deriveBuildingAlerts({
         cubes: state.cubes,
         citizens: state.citizens,
         landRequests: state.landRequests,
+        gold: state.gold,
+        population: state.population,
+        totalMonths: state.totalMonths,
+        warehouse: state.warehouse,
+        staffedSlots: staffing.staffedSlots,
       }),
-    [state.cubes, state.citizens, state.landRequests]
+    [
+      state.cubes, state.citizens, state.landRequests, state.gold,
+      state.population, state.totalMonths, state.warehouse,
+      staffing.staffedSlots,
+    ]
   );
 
   // Element 1.3: Unmount completely when nothing is selected — the map breathes

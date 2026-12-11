@@ -1,15 +1,26 @@
 // V3.56 — yellow "!" alerts, derived live from real state.
-//
-// One pure derivation feeds every surface: the floating badge in the
-// 3D world, the card that opens when the king presses it, and (V3.57)
-// any live list. Nothing is stored: solve the problem in state and
-// the alert — badge and card alike — is gone on the next derivation.
-// Every alert names exactly what is wanted inside: the missing crew
-// count, the missing input, the unpaid upkeep, the applicant and his
-// grant ask, or the private owner waiting to build.
+// V3.61 — ONE derivation for badge AND card, with exact wanted amounts:
+// the 3D badge (WorldEngine) and the Inspector card both read this, so
+// a badge can never stand silent inside (owner V3.60 mosque photo) and
+// a card never appears without its badge. Every alert states exactly
+// what is wanted from real logic: unpaid upkeep in gold against the
+// live treasury, crew needed/have/missing (partial crew included),
+// the named missing input with cycle need vs warehouse stock, the
+// investment applicant with land/project/reserve/grant breakdown, or
+// the private owner with build cost vs his wealth. Nothing is stored:
+// solve the problem in state and badge + card vanish together.
 import { THEMES } from './constants';
+import { computeUpkeepDue } from './classes';
+import { derivedBuildCost } from './pricing';
 import { STRINGS } from './strings';
-import type { Citizen, Cube, LandRequest, ShortageReason, ThemeId } from './types';
+import type {
+  Citizen,
+  Cube,
+  LandRequest,
+  ShortageReason,
+  ThemeId,
+  Warehouse,
+} from './types';
 
 export type BuildingAlertKind =
   | 'unstaffed'
@@ -45,10 +56,32 @@ const SHORTAGE_LABEL_AR: Record<Exclude<ShortageReason, null>, string> = {
   no_surplus_food: 'لا يوجد فائض طعام فوق حاجة السكان',
 };
 
+const RESOURCE_AR: Record<string, string> = {
+  water: 'مياه', crops: 'محاصيل', wheat: 'قمح', flour: 'دقيق',
+  cotton: 'قطن', flax: 'كتان', cloth: 'قماش', hide: 'جلد خام',
+  leather: 'جلد مدبوغ', iron: 'حديد', wood: 'خشب', bread: 'خبز',
+  fish: 'سمك', fruit: 'فاكهة', lamb: 'لحم ضأن', beef: 'لحم بقر',
+  stone: 'حجر', copper: 'نحاس', clothes: 'ملابس', shoes: 'أحذية',
+};
+
+/** Exact gold figure, no rounding theatre: 0.5 stays 0.5, 12 stays 12. */
+function fmtGold(n: number): string {
+  const v = Math.round(n * 100) / 100;
+  return Number.isInteger(v) ? String(v) : String(v);
+}
+
 export function deriveBuildingAlerts(input: {
   cubes: readonly Cube[];
   citizens: readonly Citizen[];
   landRequests: readonly LandRequest[];
+  /** Live treasury, for the exact degraded-upkeep wanted amount. */
+  gold?: number;
+  population?: number;
+  totalMonths?: number;
+  warehouse?: Warehouse;
+  /** computeStaffing's staffed slots (`cubeId:slot`); when present the
+   *  unstaffed verdict is the engine's own, not a second guess. */
+  staffedSlots?: ReadonlySet<string>;
 }): BuildingAlert[] {
   const alerts: BuildingAlert[] = [];
   const citizenById = new Map(input.citizens.map((c) => [c.id, c]));
@@ -61,6 +94,13 @@ export function deriveBuildingAlerts(input: {
     }
   }
   const requestByCube = new Map(input.landRequests.map((r) => [r.cubeId, r]));
+  // Exact per-cube upkeep from the same function settlement charges.
+  const upkeep = computeUpkeepDue(
+    input.cubes as Cube[],
+    input.population ?? input.citizens.length,
+    input.totalMonths
+  );
+  const treasury = typeof input.gold === 'number' ? Math.floor(input.gold) : null;
 
   for (const cube of input.cubes) {
     if (cube.owner !== 'player') continue;
@@ -75,30 +115,52 @@ export function deriveBuildingAlerts(input: {
       const workers = THEMES[themeId]?.workers ?? 0;
       const staffed = crew.get(`${cube.id}:${themeId}`) ?? 0;
       if (cube.degraded) {
+        const due = upkeep.perCube.get(cube.id) ?? 0;
+        const treasuryAr = treasury !== null ? ` والخزينة ${treasury} ذهب` : '';
+        const shortfall = treasury !== null ? Math.max(0, due - treasury) : due;
         alerts.push({
           cubeId: cube.id, slot, themeId, kind: 'degraded',
           titleAr: `${name} متوقف عن العمل`,
-          detailAr: `${name}: صيانة المبنى غير مدفوعة، فهو خارج الإنتاج حتى تُدفع.`,
-          remedyAr: 'ادفع صيانة المبنى من خزينة المملكة ليعود للعمل.',
+          detailAr: `${name}: صيانة المبنى غير مدفوعة — المطلوب بالضبط ${fmtGold(due)} ذهب صيانة شهرية${treasuryAr}، فهو خارج الخدمة حتى تُدفع.`,
+          remedyAr: shortfall > 0
+            ? `وفّر ${fmtGold(shortfall)} ذهب على الأقل في الخزينة لتُدفع صيانة ${name} (${fmtGold(due)} ذهب) مع صيانة الشهر القادم ويعود للعمل.`
+            : `الخزينة تكفي الآن — تُدفع صيانة ${name} (${fmtGold(due)} ذهب) مع صيانة الشهر القادم ويعود للعمل.`,
         });
         alerted = true;
         continue;
       }
-      if (workers > 0 && staffed === 0) {
+      const poolUnstaffed = input.staffedSlots
+        ? !input.staffedSlots.has(`${cube.id}:${slot}`)
+        : staffed < workers;
+      if (workers > 0 && poolUnstaffed) {
+        const missing = Math.max(0, workers - staffed);
         alerts.push({
           cubeId: cube.id, slot, themeId, kind: 'unstaffed',
-          titleAr: `${name} بلا طاقم`,
-          detailAr: `${name} يحتاج ${workers} عامل ليعمل، ولا يعمل فيه أحد الآن — من جوه عايز طاقم.`,
-          remedyAr: 'وفّر سكاناً بالغين بلا عمل أو مساكن جديدة ليُعيَّن طاقمه.',
+          titleAr: `${name} بلا طاقم كامل`,
+          detailAr: missing > 0
+            ? `${name} يحتاج ${workers} عامل ليعمل، ويعمل فيه ${staffed} الآن — من جوه ينقص ${missing} عامل بالضبط.`
+            : `${name} يحتاج ${workers} عامل ومعيّن فيه ${staffed}، لكن توزيع العمالة لم يعتمد طاقمه كاملاً بعد — من جوه عايز اعتماد الطاقم.`,
+          remedyAr: 'وفّر سكاناً بالغين بلا عمل أو مساكن جديدة ليُعيَّن طاقمه كاملاً.',
         });
         alerted = true;
         continue;
       }
       if (shortage) {
+        const inputs = THEMES[themeId]?.inputs ?? [];
+        const exact = input.warehouse && inputs.length > 0
+          ? inputs
+              .map((inp) => {
+                const stock = Math.max(0, Math.floor(input.warehouse![inp.resource] ?? 0));
+                return `يحتاج ${inp.amount} ${RESOURCE_AR[inp.resource] ?? inp.resource} في الدورة وبالمخزن ${stock} — ينقص ${Math.max(0, inp.amount - stock)}`;
+              })
+              .join('؛ ')
+          : null;
         alerts.push({
           cubeId: cube.id, slot, themeId, kind: 'shortage',
           titleAr: `${name} متوقف لنقص مدخل`,
-          detailAr: `${name}: ${SHORTAGE_LABEL_AR[shortage]} — الإنتاج متوقف حتى يتوفر.`,
+          detailAr: exact
+            ? `${name}: ${SHORTAGE_LABEL_AR[shortage]} — ${exact}. الإنتاج متوقف حتى يتوفر.`
+            : `${name}: ${SHORTAGE_LABEL_AR[shortage]} — الإنتاج متوقف حتى يتوفر.`,
           remedyAr: 'وفّر المدخل الناقص من منتجه أو من السوق.',
         });
         alerted = true;
@@ -111,20 +173,24 @@ export function deriveBuildingAlerts(input: {
     if (req && !cube.themeId) {
       const applicant = citizenById.get(req.citizenId);
       const grantAsk = req.grantAsk ?? 0;
+      const projectCost = req.projectCost ?? Math.max(0, req.totalCost - req.price);
+      const reserveGold = req.reserveGold ?? 0;
       alerts.push({
         cubeId: cube.id, slot: 0, themeId: req.businessThemeId, kind: 'land_request',
         titleAr: 'طلب استثمار ينتظر قرارك',
-        detailAr: `${applicant?.name ?? 'مواطن'} يريد بناء ${STRINGS.themes[req.businessThemeId]?.name ?? req.businessThemeId} هنا — ${req.reasonAr}${grantAsk > 0 ? ` ويطلب منحة ${grantAsk} ذهب` : ''}.`,
-        remedyAr: 'اقبل أو ارفض من بطاقة المستشار أو من هذه البطاقة في القصر.',
+        detailAr: `${applicant?.name ?? 'مواطن'} يريد بناء ${STRINGS.themes[req.businessThemeId]?.name ?? req.businessThemeId} هنا — ${req.reasonAr}. الأرض ${req.price} + المشروع ${projectCost} + احتياطي ${reserveGold} ذهب، يمتلك ${req.selfContribution}${grantAsk > 0 ? ` ويطلب منحة ${grantAsk} ذهب بالضبط` : ' ولا يطلب منحة'}.`,
+        remedyAr: 'اقبل أو ارفض من قسم «طلبات استثمار المواطنين» في المستشار.',
       });
       continue;
     }
     if (!cube.themeId && typeof cube.privateOwnerId === 'number' && cube.privateIntendedTheme) {
       const owner = citizenById.get(cube.privateOwnerId);
+      const buildCost = derivedBuildCost(cube.privateIntendedTheme);
+      const wealth = owner ? Math.max(0, Math.floor(owner.wealth)) : null;
       alerts.push({
         cubeId: cube.id, slot: 0, themeId: cube.privateIntendedTheme, kind: 'project_waiting',
         titleAr: 'مشروع خاص ينتظر البناء',
-        detailAr: `${owner?.name ?? 'مواطن'} اشترى هذه الأرض لبناء ${STRINGS.themes[cube.privateIntendedTheme]?.name ?? cube.privateIntendedTheme} ولم يُبنَ بعد.`,
+        detailAr: `${owner?.name ?? 'مواطن'} اشترى هذه الأرض لبناء ${STRINGS.themes[cube.privateIntendedTheme]?.name ?? cube.privateIntendedTheme} ولم يُبنَ بعد — تكلفة البناء الأساسية ${buildCost} ذهب${wealth !== null ? ` ويمتلك ${wealth} ذهب${wealth < buildCost ? ` — ينقصه ${buildCost - wealth} ذهب على الأقل` : ''}` : ''}.`,
         remedyAr: 'يُبنى تلقائياً متى قدر صاحبه على تكلفة البناء والخامات.',
       });
     }

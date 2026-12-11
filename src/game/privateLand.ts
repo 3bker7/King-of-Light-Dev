@@ -64,6 +64,25 @@ export const LAND_REQUESTS_PER_THEME_PER_MONTH = 2;
  * not claimed here.
  */
 export const SELF_CONTRIBUTION_SHARE = 0.5;
+/** V3.61 — the ordinary citizen's earned path to a grant request:
+ *  balanced ambition and no theme skill used to be a life sentence —
+ *  however much he saved, the trait gate refused him. Now a citizen
+ *  who really worked (this many practice months in any profession,
+ *  skills.ts) AND saved his full self-contribution may ask the king
+ *  for the deficit grant like anyone else. Idle wealth alone still
+ *  cannot: the gate is earned by work + saving, never free, and the
+ *  named-need signal, plot cap and per-theme flood limit still bind. */
+export const SAVER_PRACTICE_MONTHS = 3;
+export function totalPracticeMonths(citizen: Citizen): number {
+  if (!citizen.skills) return 0;
+  let total = 0;
+  for (const months of Object.values(citizen.skills)) {
+    if (typeof months === 'number' && Number.isFinite(months)) {
+      total += Math.max(0, Math.floor(months));
+    }
+  }
+  return total;
+}
 // Silver-price correction (2026-12-08): a citizen founder buys the
 // plot at the same cube price the king pays — the old 3x multiplier
 // put land+build at 125-310 gold against a 12-gold wage floor, so the
@@ -481,6 +500,147 @@ export function meetsBusinessRequesterTraits(
   return skillLevelFor(citizen, themeId) > 0;
 }
 
+/** V3.61 — the advisor's always-on investment outlook. When no
+ *  request is pending the king still sees the nearest real candidate:
+ *  the adult closest to his self-contribution gate for the cheapest
+ *  lawful project, with land/project/reserve/grant arithmetic from
+ *  the same computeInvestmentPlan generation uses, his exact
+ *  progress, and the named blocker (money, work practice, cooldown,
+ *  land/cap, or simply awaiting a real need signal). Pure read. */
+export interface InvestmentOutlookNearest {
+  citizenId: number;
+  name: string;
+  themeId: ThemeId;
+  wealth: number;
+  gateGold: number;
+  remainingGold: number;
+  progressPct: number;
+  landPrice: number;
+  projectCost: number;
+  reserveGold: number;
+  planTotal: number;
+  grantAsk: number;
+  practiceMonths: number;
+  eligibleNow: boolean;
+  blockerAr: string;
+}
+export function deriveInvestmentOutlook(input: {
+  cubes: Cube[];
+  citizens: Citizen[];
+  landRequests: LandRequest[];
+  totalMonths: number;
+  prices?: PriceMap;
+  campCubeId?: number | null;
+  embassyCubeIds?: ReadonlySet<number>;
+}): {
+  requestCount: number;
+  nearest: InvestmentOutlookNearest | null;
+  privatePlots: number;
+  privatePlotCap: number;
+} {
+  const currentMonth = Math.max(0, Math.trunc(input.totalMonths));
+  const privatePlots = countPrivatePlots(input.cubes);
+  const privatePlotCap = getPrivatePlotCap(input.cubes);
+  const pendingCitizenIds = new Set(input.landRequests.map((r) => r.citizenId));
+  const pendingCubeIds = new Set(input.landRequests.map((r) => r.cubeId));
+  const ownedPlotByCitizen = new Set<number>();
+  for (const cube of input.cubes) {
+    if (cube.owner === 'player' && typeof cube.privateOwnerId === 'number') {
+      ownedPlotByCitizen.add(cube.privateOwnerId);
+    }
+  }
+  const palace = findPalaceCube(input.cubes);
+  const eligibleCubes = input.cubes.filter((cube) =>
+    isEligiblePrivateTargetCube(
+      input.cubes, cube, pendingCubeIds,
+      palace ? palace.id : null, input.campCubeId ?? null, input.embassyCubeIds
+    )
+  );
+  // Cheapest lawful target per theme, once — generation's own choice
+  // rule (cheapest free-space-valid plot), shared by every candidate.
+  const targetByTheme = new Map<ThemeId, { cube: Cube; crownPrice: number; landPrice: number }>();
+  const priceByCubeId = new Map(
+    eligibleCubes.map((c) => [c.id, getCubePurchasePrice(input.cubes, c)])
+  );
+  const sortedEligible = [...eligibleCubes].sort(
+    (a, b) => (priceByCubeId.get(a.id) ?? 0) - (priceByCubeId.get(b.id) ?? 0) || a.id - b.id
+  );
+  for (const theme of getRequestableBusinessThemes()) {
+    const cube = sortedEligible.find(
+      (t) => validateFreeSpaceForCandidate(input.cubes, t, theme, 0).ok
+    );
+    if (!cube) continue;
+    const crownPrice = getCubePurchasePrice(input.cubes, cube);
+    targetByTheme.set(theme, {
+      cube, crownPrice,
+      landPrice: Math.ceil(PRIVATE_LAND_PRICE_MULTIPLIER * crownPrice),
+    });
+  }
+
+  let nearest: InvestmentOutlookNearest | null = null;
+  for (const c of input.citizens) {
+    if (ageYears(c, currentMonth) < 18) continue;
+    if (ownedPlotByCitizen.has(c.id) || pendingCitizenIds.has(c.id)) continue;
+    const wealth = Math.max(0, Math.floor(c.wealth));
+    const practiceMonths = totalPracticeMonths(c);
+    for (const [theme, target] of targetByTheme) {
+      const plan = computeInvestmentPlan({
+        citizen: c, landPrice: target.landPrice,
+        crownPlotPrice: target.crownPrice, themeId: theme, prices: input.prices,
+      });
+      const gateGold = SELF_CONTRIBUTION_SHARE * (target.landPrice + plan.projectCost);
+      const remainingGold = Math.max(0, Math.ceil(gateGold - wealth));
+      const progressPct = gateGold > 0
+        ? Math.min(100, Math.floor((wealth / gateGold) * 100))
+        : 100;
+      const cooldownLeft =
+        typeof c.deniedLandMonth === 'number' &&
+        currentMonth - c.deniedLandMonth < LAND_DENIAL_COOLDOWN_MONTHS &&
+        (c.deniedLandTheme == null || c.deniedLandTheme === theme)
+          ? LAND_DENIAL_COOLDOWN_MONTHS - (currentMonth - c.deniedLandMonth)
+          : 0;
+      const earned =
+        meetsBusinessRequesterTraits(c, theme) ||
+        practiceMonths >= SAVER_PRACTICE_MONTHS;
+      const capFull = privatePlots >= privatePlotCap;
+      const eligibleNow = remainingGold === 0 && earned && cooldownLeft === 0 && !capFull;
+      const blockers: string[] = [];
+      if (remainingGold > 0) {
+        blockers.push(`ينقصه ${remainingGold} ذهب ليبلغ مساهمته الذاتية (${Math.ceil(gateGold)} ذهب، نصف الأرض والمشروع)`);
+      }
+      if (!earned) {
+        blockers.push(`يحتاج ${SAVER_PRACTICE_MONTHS} أشهر عمل حقيقي (عنده ${practiceMonths}) أو مهارة في المشروع أو طموحاً عالياً`);
+      }
+      if (cooldownLeft > 0) blockers.push(`في فترة تهدئة بعد رفض سابق — باقٍ ${cooldownLeft} شهر`);
+      if (capFull) blockers.push(`سقف الأراضي الخاصة ممتلئ (${privatePlots}/${privatePlotCap})`);
+      const candidate: InvestmentOutlookNearest = {
+        citizenId: c.id, name: c.name, themeId: theme, wealth,
+        gateGold, remainingGold, progressPct,
+        landPrice: target.landPrice, projectCost: plan.projectCost,
+        reserveGold: plan.reserveGold, planTotal: plan.planTotal,
+        grantAsk: plan.grantAsk, practiceMonths, eligibleNow,
+        blockerAr: blockers.length > 0
+          ? blockers.join('؛ ')
+          : 'جاهز مالياً ومهنياً — ينتظر إشارة حاجة حقيقية في المملكة (نقص أو بطالة) ليولد طلبه ويعرضه المستشار عليك',
+      };
+      if (
+        !nearest ||
+        candidate.progressPct > nearest.progressPct ||
+        (candidate.progressPct === nearest.progressPct &&
+          (candidate.remainingGold < nearest.remainingGold ||
+            (candidate.remainingGold === nearest.remainingGold &&
+              candidate.wealth > nearest.wealth)))
+      ) {
+        nearest = candidate;
+      }
+    }
+  }
+  return {
+    requestCount: input.landRequests.length,
+    nearest, privatePlots, privatePlotCap,
+  };
+}
+
 export function runMonthlyLandRequests(input: {
   cubes: Cube[];
   citizens: Citizen[];
@@ -663,7 +823,9 @@ export function runMonthlyLandRequests(input: {
       // outside a full crown crew creates the jobs; the full-crew
       // exclusion above still protects crown production, and private
       // employees may found their own business too.
-      if (!meetsBusinessRequesterTraits(c, theme)) continue;
+      // V3.61: trait/skill is one path; the ordinary worker-saver
+      // path is judged below once his real plan + saved gate are
+      // known (practice months + full self-contribution).
       // §1 security gate: through the candidate's OWN memory only —
       // no kingdom-level field is consulted, and a citizen with no
       // royal history is never gated (royalMemory.founderDefers).
@@ -709,6 +871,15 @@ export function runMonthlyLandRequests(input: {
         prices: input.prices,
       });
       if (c.wealth + (c.wageSilver ?? 0) / 100 < SELF_CONTRIBUTION_SHARE * (price + plan.projectCost) * Math.max(0.7, Math.min(1.6, input.founderThresholdMultiplier ?? 1))) {
+        continue;
+      }
+      // V3.61 earned gate: ambitious/driven or theme-skilled as
+      // before, OR an ordinary citizen who worked >=
+      // SAVER_PRACTICE_MONTHS real months and saved the gate above.
+      if (
+        !meetsBusinessRequesterTraits(c, theme) &&
+        totalPracticeMonths(c) < SAVER_PRACTICE_MONTHS
+      ) {
         continue;
       }
 

@@ -31,6 +31,7 @@ import { STRINGS, nameOrFallbackAr } from '../game/strings';
 import { OFFICE_TAB_LABELS, briefingLineRemedies } from '../game/remedies';
 import { RemedyText } from './RemedyText';
 import { computeSalaryChoiceFigures, validateWageFloorDecree } from '../game/payroll';
+import { deriveInvestmentOutlook } from '../game/privateLand';
 import { computeTaxMoodDelta } from '../game/taxPolicy';
 import type {
   AdvisorAction,
@@ -394,6 +395,21 @@ export function AdvisorOverlay({
     () => countUnreadDailyBriefings(state.advisorDailyBriefings),
     [state.advisorDailyBriefings]
   );
+  // V3.61: investment section is ALWAYS present — with no pending
+  // request it shows the nearest real candidate and his progress.
+  const investmentOutlook = useMemo(
+    () =>
+      state.landRequests.length > 0
+        ? null
+        : deriveInvestmentOutlook({
+            cubes: state.cubes,
+            citizens: state.citizens,
+            landRequests: state.landRequests,
+            totalMonths: state.totalMonths,
+            prices: state.prices,
+          }),
+    [state.cubes, state.citizens, state.landRequests, state.totalMonths, state.prices]
+  );
 
   const [activeTab, setActiveTab] = useState<AdvisorTab>(
     initialTab ??
@@ -618,11 +634,12 @@ export function AdvisorOverlay({
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto parchment-scroll p-3.5 space-y-3 text-xs">
-          {/* V3.55: investment requests — who, how much in total, why,
-              and the land/project/grant/reserve breakdown, decided
-              here. Derived live from state.landRequests every render,
-              so a new/resolved request updates instantly. */}
-          {state.landRequests.length > 0 && (
+          {/* V3.55/V3.61: investment requests — ALWAYS shown. With
+              requests: who, how much, why, land/project/grant/reserve
+              breakdown, accept/reject here. With none: the nearest
+              real candidate and his exact progress toward the gate.
+              Derived live every render; nothing stored. */}
+          {(
             <div className="space-y-2">
               <div className="font-extrabold text-[#2B2118]">
                 طلبات استثمار المواطنين ({state.landRequests.length})
@@ -677,6 +694,40 @@ export function AdvisorOverlay({
                   </div>
                 );
               })}
+              {state.landRequests.length === 0 && (
+                investmentOutlook?.nearest ? (
+                  <div className="p-2.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] space-y-1.5 text-[11px]">
+                    <div className="font-extrabold text-[#2B2118]">
+                      لا طلبات استثمار الآن — أقرب مرشح: {investmentOutlook.nearest.name}
+                      {' '}({STRINGS.themes[investmentOutlook.nearest.themeId].name})
+                    </div>
+                    <div className="h-2 rounded-full bg-[#E5D5B2] overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-[#14524A] transition-[width] duration-300"
+                        style={{ width: `${investmentOutlook.nearest.progressPct}%` }}
+                      />
+                    </div>
+                    <div className="text-[#4F3F2B] font-bold tabular-nums-latin">
+                      تقدمه {investmentOutlook.nearest.progressPct}% — يمتلك {investmentOutlook.nearest.wealth}
+                      {' '}من مساهمته الذاتية {Math.ceil(investmentOutlook.nearest.gateGold)} ذهب
+                      {investmentOutlook.nearest.remainingGold > 0
+                        ? ` · ينقصه ${investmentOutlook.nearest.remainingGold} ذهب`
+                        : ' · بلغها'}
+                      {' '}· الأرض {investmentOutlook.nearest.landPrice} + المشروع {investmentOutlook.nearest.projectCost}
+                      {' '}+ احتياطي {investmentOutlook.nearest.reserveGold} = {investmentOutlook.nearest.planTotal}
+                      {' '}· منحة سيطلبها {investmentOutlook.nearest.grantAsk} ذهب
+                    </div>
+                    <div className="text-[#14524A] font-extrabold">
+                      {investmentOutlook.nearest.blockerAr}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="p-2.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] text-[11px] font-bold text-[#4F3F2B]">
+                    لا طلبات استثمار الآن، ولا مرشح بالغ قريب من بوابة المساهمة الذاتية بعد —
+                    يحتاج مواطن بالغ يعمل ويدّخر نصف الأرض والمشروع، وإشارة حاجة حقيقية في المملكة.
+                  </div>
+                )
+              )}
             </div>
           )}
           {activeTab === 'daily' && (
