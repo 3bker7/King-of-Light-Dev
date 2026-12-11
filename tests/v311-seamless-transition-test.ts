@@ -1,4 +1,4 @@
-// V3.13: V3.10 simulation stopped far from the kingdom at a clear
+// V3.14: V3.10 simulation stopped far from the kingdom at a clear
 // geometric sandbox seam: light detailed terrain ended in two
 // diagonal lines and a sharp corner, darker flat terrain outside.
 // Cause: detailed/horizon chunks used different UV scales/phases,
@@ -14,7 +14,7 @@ import {
 } from '../src/world3d/worldMath';
 
 let n = 0; const ok = (c: boolean, m: string) => { assert.ok(c, m); n++; };
-ok(GAME_VERSION === 'V3.13', `V3.13 got ${GAME_VERSION}`);
+ok(GAME_VERSION === 'V3.14', `V3.14 got ${GAME_VERSION}`);
 
 // One UV field: identical scale/phase on both sides of detailed edge.
 const edge = TERRAIN_SIZE / 2;
@@ -48,5 +48,5 @@ ok(engine.includes('depthWrite = false') && engine.includes('renderOrder = -1'),
   'brick kingdom backdrop protection kept');
 ok(engine.includes('brickTexture'), 'brick kingdom kept');
 const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-ok(index.includes('V3.13'), 'version on green page');
+ok(index.includes('V3.14'), 'version on green page');
 console.log(`v311-seamless-transition ${n}/${n}`);

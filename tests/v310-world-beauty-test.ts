@@ -1,4 +1,4 @@
-// V3.13: احمد V3.9 phone — no aesthetic terrain features, and they
+// V3.14: احمد V3.9 phone — no aesthetic terrain features, and they
 // need not sit beside the kingdom: the rest of the world must have
 // them too. Cause: wilderness props stopped at the playable grid
 // plus one near ring, leaving the horizon world bare sand.
@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { GAME_VERSION } from '../src/game/updateGuard';
 import { generateWorldBeautyPlacements, WORLD_BEAUTY_CAP } from '../src/world3d/wilderness';
 let n = 0; const ok = (c: boolean, m: string) => { assert.ok(c, m); n++; };
-ok(GAME_VERSION === 'V3.13', `V3.13 got ${GAME_VERSION}`);
+ok(GAME_VERSION === 'V3.14', `V3.14 got ${GAME_VERSION}`);
 const p = generateWorldBeautyPlacements();
 ok(p.length > 120 && p.length <= WORLD_BEAUTY_CAP, `capped beauty count ${p.length}`);
 const kinds = new Set(p.map((x) => x.kind));
@@ -28,5 +28,5 @@ ok(/MeshBasicMaterial/.test(src) && !/beauty[\s\S]{0,200}castShadow = true/.test
 const engine = readFileSync(new URL('../src/world3d/WorldEngine.ts', import.meta.url), 'utf8');
 ok(engine.includes('WORLD_HORIZON') && engine.includes('brickTexture'), 'horizon+brick kept');
 const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-ok(index.includes('V3.13'), 'version on green page');
+ok(index.includes('V3.14'), 'version on green page');
 console.log(`v310-world-beauty ${n}/${n}`);
