@@ -18,6 +18,7 @@ import {
 } from './renderDiagnostics';
 import { FramePacingRecorder, planSimulationSteps, publishFramePacingStats } from '../game/framePacing';
 import { SecondaryWorkScheduler } from '../game/secondaryWork';
+import { runChunkSlice } from '../game/frameChunk';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { THEMES } from '../game/constants';
 import { deriveBuildingAlerts } from '../game/buildingAlerts';
@@ -660,6 +661,11 @@ export class WorldEngine {
   private readonly embassyGroup = new THREE.Group();
   private readonly neighbourGroup = new THREE.Group();
   private neighbourSignature = '';
+  // V3.58 anti-freeze: heavy rebuilds chunked across frames.
+  private terrainBuiltOnce = false;
+  private terrainRebuildGen: Generator<void, void, void> | null = null;
+  private neighbourBuildQueue: NeighbourPlacement[] = [];
+  private neighbourLatestList: NeighbourPlacement[] = [];
   private neighbourCentersSignature = '';
   private lastOwnedCoords: Array<{ x: number; z: number }> = [];
   private neighbourPositions = new Map<string,{x:number;z:number}>();
@@ -1763,7 +1769,7 @@ export class WorldEngine {
       setNeighbourKingdomCenters(centers);
       this.wilderness.setNeighbourCenters(centers);
       this.rebuildTerrainVerticesAndColors(this.seaCoords, this.lastOwnedCoords);
-      if (this.latestState?.cubes) this.wilderness.sync(this.latestState.cubes, this.seaCoords);
+      if (this.latestState?.cubes) this.scheduleWildernessSync(this.latestState.cubes, this.seaCoords);
     }
     // V3.47: structural signature only — population/updatedAt
     // snapshots must not rebuild his terrain on the visitor's
@@ -1791,7 +1797,29 @@ export class WorldEngine {
     }
     const mySeedIdentity = this.latestState?.cubes ? null : null;
     void mySeedIdentity;
-    for (const n of list) {
+    // V3.58: one neighbour kingdom per frame slice — building all
+    // (12,769-vertex patch + buildings + people each) in one call
+    // froze the screen for seconds on the owner's phone.
+    this.neighbourLatestList = list;
+    this.neighbourBuildQueue = [...list];
+    this.scheduleNeighbourBuild();
+  }
+
+  private scheduleNeighbourBuild(): void {
+    this.secondaryWork.enqueue('neighbour:build', () => {
+      const queued = this.neighbourBuildQueue.shift();
+      if (queued) {
+        const n = this.neighbourLatestList.find((x) => x.uid === queued.uid) ?? queued;
+        this.buildNeighbourKingdom(n);
+        if (this.myTerrainIdentity) setKingdomTerrainSeed(terrainSeedForIdentity(this.myTerrainIdentity));
+        setOwnedCoordsForTerrain(this.lastOwnedCoords);
+      }
+      if (this.neighbourBuildQueue.length) this.scheduleNeighbourBuild();
+    });
+  }
+
+  private buildNeighbourKingdom(n: NeighbourPlacement): void {
+    {
       const pat = KINGDOM_TERRAIN_PATTERNS[n.patternIndex % KINGDOM_TERRAIN_PATTERNS.length];
       // Full kingdom beside mine: centre-to-centre 155 (120 playable
       // + border), so both kingdoms stand whole and see each other.
@@ -2254,7 +2282,7 @@ export class WorldEngine {
     this.seaCoords = sea;
     setOwnedCoordsForTerrain(owned);
     this.rebuildTerrainVerticesAndColors(sea, owned);
-    this.wilderness.sync(cubes, sea);
+    this.scheduleWildernessSync(cubes, sea);
   }
   public focusNeighbourKingdom(uid: string): boolean {
     const pos = this.neighbourPositions.get(uid);
@@ -2402,7 +2430,7 @@ export class WorldEngine {
       this.lastOwnedCoords = ownedCoords;
 
       this.rebuildTerrainVerticesAndColors(this.seaCoords, ownedCoords);
-      this.wilderness.sync(payload.cubes, this.seaCoords);
+      this.scheduleWildernessSync(payload.cubes, this.seaCoords);
 
       if (seaChanged) {
         this.rebuildMergedSeas(seaSet);
@@ -3566,10 +3594,44 @@ export class WorldEngine {
     return { lf, basinBlend };
   }
 
+  private scheduleWildernessSync(
+    cubes: Cube[], seaCoords: Array<{ x: number; z: number }>,
+  ): void {
+    this.secondaryWork.enqueue('terrain:wilderness', () => {
+      if (this.myTerrainIdentity) setKingdomTerrainSeed(terrainSeedForIdentity(this.myTerrainIdentity));
+      this.wilderness.sync(cubes, seaCoords);
+    });
+  }
+
+  // V3.58: first build synchronous (entry gate shows real ground);
+  // later rebuilds (land purchase / neighbour centres / identity)
+  // chunk across frames — 46,946 vertices of height+colour fields
+  // in one call froze the owner's screen for seconds.
   private rebuildTerrainVerticesAndColors(
     seaCoords: Array<{ x: number; z: number }>,
     ownedCoords: Array<{ x: number; z: number }>
   ): void {
+    const gen = this.rebuildTerrainGen(seaCoords, ownedCoords);
+    if (!this.terrainBuiltOnce) {
+      this.terrainBuiltOnce = true;
+      while (!gen.next().done) { /* first build: complete now */ }
+      return;
+    }
+    this.terrainRebuildGen = gen;
+    const step = () => {
+      if (this.terrainRebuildGen !== gen) return; // superseded
+      if (this.myTerrainIdentity) setKingdomTerrainSeed(terrainSeedForIdentity(this.myTerrainIdentity));
+      setOwnedCoordsForTerrain(ownedCoords);
+      if (!runChunkSlice(gen)) this.secondaryWork.enqueue('terrain:rebuild', step);
+      else this.terrainRebuildGen = null;
+    };
+    this.secondaryWork.enqueue('terrain:rebuild', step);
+  }
+
+  private *rebuildTerrainGen(
+    seaCoords: Array<{ x: number; z: number }>,
+    ownedCoords: Array<{ x: number; z: number }>
+  ): Generator<void, void, void> {
     const pos = this.terrainGeometry.attributes.position as THREE.BufferAttribute;
     const col = this.terrainGeometry.attributes.color as THREE.BufferAttribute;
     const biomeAttr = this.terrainGeometry.attributes.aBiome as THREE.BufferAttribute;
@@ -3584,6 +3646,7 @@ export class WorldEngine {
       const z = pos.getZ(i);
       pos.setY(i, getTerrainHeightAt(x, z, seaCoords));
       ownedBlends[i] = getOwnedBlendAt(x, z, ownedCoords);
+      if (i % 1024 === 1023) yield;
     }
     pos.needsUpdate = true;
     this.terrainGeometry.computeVertexNormals();
@@ -3599,6 +3662,7 @@ export class WorldEngine {
       const landW = 1 - basinBlend;
       biomeAttr.setXYZW(i,
         lf.desert * landW, lf.plain * landW, lf.plateau * landW, basinBlend);
+      if (i % 1024 === 1023) yield;
     }
     col.needsUpdate = true;
     biomeAttr.needsUpdate = true;
@@ -3625,17 +3689,19 @@ export class WorldEngine {
       this.terrainGeometry.addGroup(0, wildIdx.length, 0);
       this.terrainGeometry.addGroup(wildIdx.length, ownedIdx.length, 1);
     }
-    this.rebuildHorizonTerrain(seaCoords);
+    yield* this.rebuildHorizonTerrain(seaCoords);
   }
 
-  private rebuildHorizonTerrain(seaCoords: Array<{x:number;z:number}>): void {
+  private *rebuildHorizonTerrain(seaCoords: Array<{x:number;z:number}>): Generator<void, void, void> {
     const pos = this.horizonTerrainGeometry.attributes.position as THREE.BufferAttribute;
     const col = this.horizonTerrainGeometry.attributes.color as THREE.BufferAttribute;
     const biome = this.horizonTerrainGeometry.attributes.aBiome as THREE.BufferAttribute;
     const pal = this.terrainPalette();
     const c = new THREE.Color(), basinTint = new THREE.Color();
-    for (let i = 0; i < pos.count; i++)
+    for (let i = 0; i < pos.count; i++) {
       pos.setY(i, getTerrainHeightAt(pos.getX(i), pos.getZ(i), seaCoords));
+      if (i % 1024 === 1023) yield;
+    }
     pos.needsUpdate = true;
     this.horizonTerrainGeometry.computeVertexNormals();
     const nor = this.horizonTerrainGeometry.attributes.normal as THREE.BufferAttribute;
@@ -3647,6 +3713,7 @@ export class WorldEngine {
       col.setXYZ(i, c.r, c.g, c.b);
       const landW = 1 - basinBlend;
       biome.setXYZW(i, lf.desert*landW, lf.plain*landW, lf.plateau*landW, basinBlend);
+      if (i % 1024 === 1023) yield;
     }
     col.needsUpdate = true; biome.needsUpdate = true;
   }
@@ -5225,6 +5292,9 @@ export class WorldEngine {
       // the covered interval must not pollute frame-time stats.
       this.lastFrameStampMs = 0;
       this.lastTickNowMs = now;
+      // V3.58: chunked rebuilds keep progressing under a heavy
+      // window too — one bounded slice, never a freeze.
+      try { this.secondaryWork.runSlice(); } catch { this.tickErrorCount++; }
       this.frameId = requestAnimationFrame(this.tick);
       return;
     }

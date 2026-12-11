@@ -1286,3 +1286,7 @@ already depends on cubes/citizens/landRequests; engine badge sync
 is signature-gated. Guard: tests/v357-live-dynamism-test.ts.
 Rule: no surface may store a copy of requests/alerts — derive
 from state or it will go stale.
+
+## V3.58 — screen freezes seconds (owner 2026-12-11)
+Cause: own terrain+horizon rebuild (21,025+25,921 vertices, height+landform+sea fields each, ~550ms fast desktop / seconds on Redmi) ran in ONE synchronous call on land purchase / neighbour-centre change / identity; neighbour rebuild built every neighbour (12,769-vertex patch each) in one call; wilderness sync rode the same path. Tick reducer (median 0.28ms) and save (~14ms, idle) measured innocent.
+Fix: terrain+horizon rebuild is a generator chunked across frames (6ms slices via secondary work, first build synchronous for entry gate, superseded rebuilds abandoned); one neighbour kingdom per slice; wilderness sync deferred/coalesced. Same final geometry/colours — no quality/detail removed. Guard: tests/v358-no-freeze-chunked-rebuild-test.ts.
