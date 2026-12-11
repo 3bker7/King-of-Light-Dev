@@ -728,8 +728,33 @@ export default function App() {
     if (sig === shapeSignatureRef.current) return;
     shapeSignatureRef.current = sig;
     void publishKingdomShape(worldUser.uid, state);
+    // V3.34: keep the EMBEDDED registry shape current too, not
+    // only at registration/month boundary — visitors read it in
+    // the same fetch, so a stale embedded copy hid new skins.
+    const pos = myWorldKingdom
+      ? { wx: myWorldKingdom.wx, wy: myWorldKingdom.wy }
+      : state.myWorldPos;
+    if (pos) void updateWorldKingdomRegistry(worldUser.uid, state, pos);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [worldUser, state.cubes, state.visualSelection, state.population]);
+  // V3.34 live mutual visibility: kingdom 2 logging in / building /
+  // changing skins appears beside kingdom 1 without a reload.
+  // Bounded: one nearest-fetch per minute while the tab is visible.
+  useEffect(() => {
+    if (!worldUser) return;
+    const tick = () => {
+      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+      const pos = myWorldKingdom
+        ? { wx: myWorldKingdom.wx, wy: myWorldKingdom.wy }
+        : state.myWorldPos ?? { wx: 0, wy: 0 };
+      void fetchWorldKingdomsNearest(pos, 200)
+        .then((kingdoms) => { if (kingdoms.length) setWorldKingdoms(kingdoms); })
+        .catch(() => { /* next minute retries */ });
+    };
+    const id = setInterval(tick, 60000);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [worldUser, myWorldKingdom?.wx, myWorldKingdom?.wy]);
   const neighbourKingdoms = useMemo(() => neighbourPlacements(
     { ...(myWorldKingdom ? { wx: myWorldKingdom.wx, wy: myWorldKingdom.wy } : state.myWorldPos ?? { wx: 0, wy: 0 }), uid: worldUser?.uid ?? null },
     worldKingdoms), [myWorldKingdom, state.myWorldPos, worldKingdoms, worldUser?.uid]);

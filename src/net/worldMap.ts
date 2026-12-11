@@ -1,5 +1,9 @@
 import { getFirebaseServices, isOnlineWorldEnabled } from './firebase';
-import { sanitizeKingdomShape } from '../game/kingdomShape';
+import {
+  pickNewerKingdomShape,
+  sanitizeKingdomShape,
+  shapeFromPublishedCounts,
+} from '../game/kingdomShape';
 import { chebyshevWorldDistance } from './worldSpawn';
 import {
   MAX_KINGDOM_NAME_LENGTH,
@@ -89,7 +93,9 @@ export function parseWorldKingdomSummary(
     // V3.24: real buildings/layout embedded in the registry doc
     // itself — readable in this same fetch at any distance, no
     // separate collection/rules dependency for the visit.
-    shape: raw.shape ? sanitizeKingdomShape(raw.shape) : null,
+    // V3.34: counts-only publishes materialise his real buildings
+    // instead of fake empty land before his next login.
+    shape: raw.shape ? shapeFromPublishedCounts(sanitizeKingdomShape(raw.shape)) : null,
   };
 }
 
@@ -173,7 +179,9 @@ export async function fetchWorldKingdomsNearest(
       await Promise.all(missing.map(async (k) => {
         try {
           const snap = await getDoc(doc(services.db, 'kingdomShapes', k.uid));
-          if (snap.exists()) k.shape = sanitizeKingdomShape(snap.data());
+          if (snap.exists()) {
+            k.shape = pickNewerKingdomShape(k.shape, sanitizeKingdomShape(snap.data()));
+          }
         } catch { /* shape stays null */ }
       }));
     } catch { /* shapes are best-effort */ }
@@ -181,22 +189,26 @@ export async function fetchWorldKingdomsNearest(
   return nearest;
 }
 
-/** V3.24: fetch one kingdom's real shape on visit, any distance:
- *  embedded registry shape first, legacy kingdomShapes doc second. */
+/** V3.24/V3.34: fetch one kingdom's real shape on visit, any
+ *  distance: BOTH embedded registry shape and legacy kingdomShapes
+ *  doc, newest real layout wins; published counts materialise his
+ *  real buildings before his next login. Never fake empty land
+ *  while published data exists. */
 export async function fetchKingdomShape(uid: string) {
   if (!isOnlineWorldEnabled() || !uid) return null;
   const services = await getFirebaseServices();
   if (!services) return null;
   try {
     const { doc, getDoc } = await import('firebase/firestore');
-    const reg = await getDoc(doc(services.db, 'worldKingdoms', uid));
-    const embedded = reg.exists() ? sanitizeKingdomShape((reg.data() as Record<string, unknown>).shape) : null;
-    if (embedded?.cells.length) return embedded;
-    const legacy = await getDoc(doc(services.db, 'kingdomShapes', uid));
-    if (legacy.exists()) {
-      const shape = sanitizeKingdomShape(legacy.data());
-      if (shape.cells.length) return shape;
-    }
+    const [reg, legacy] = await Promise.all([
+      getDoc(doc(services.db, 'worldKingdoms', uid)),
+      getDoc(doc(services.db, 'kingdomShapes', uid)),
+    ]);
+    const embedded = reg.exists()
+      ? sanitizeKingdomShape((reg.data() as Record<string, unknown>).shape)
+      : null;
+    const legacyShape = legacy.exists() ? sanitizeKingdomShape(legacy.data()) : null;
+    return pickNewerKingdomShape(embedded, legacyShape);
   } catch { /* visit falls back honestly */ }
   return null;
 }

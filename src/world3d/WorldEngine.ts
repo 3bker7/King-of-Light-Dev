@@ -1709,6 +1709,15 @@ export class WorldEngine {
       // for weak phones), pharaonic linen when his skin is
       // pharaonic, walking between his real buildings.
       const pop = Math.max(0, n.shape?.visual?.population ?? n.population ?? 0);
+      // V3.34: his published population walks his terrain even
+      // before any building layout is published — alive, not an
+      // empty fake plot. Ring around his capital centre.
+      if (!doorsteps.length && pop > 0) {
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          doorsteps.push(new THREE.Vector3(45 + Math.cos(a) * 14, 0, 45 + Math.sin(a) * 14));
+        }
+      }
       const peopleCount = doorsteps.length ? Math.min(pop, 28) : 0;
       const linen = n.shape?.visual?.packageId === 'pharaonic';
       let rng = (n.seed ^ 0x9e3779b9) >>> 0;

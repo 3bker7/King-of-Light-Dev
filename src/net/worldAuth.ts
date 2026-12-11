@@ -104,17 +104,28 @@ async function writeWorldKingdomDoc(
   }
 }
 
-export async function publishKingdomShape(uid: string, state: GameState): Promise<void> {
-  try {
-    if (!isOnlineWorldEnabled()) return;
-    const services = await getFirebaseServices();
-    if (!services) return;
-    const { doc, setDoc } = await import('firebase/firestore');
-    await setDoc(doc(services.db, 'kingdomShapes', uid), {
-      uid,
-      ...kingdomShapeWire(buildKingdomShape(state.cubes, Date.now(), { visualSelection: state.visualSelection, population: state.population })),
-    });
-  } catch { /* best-effort by design */ }
+export async function publishKingdomShape(uid: string, state: GameState): Promise<boolean> {
+  // V3.34: publish is VERIFIED by read-back with one retry — a
+  // silently swallowed failure left visitors staring at empty
+  // land while the owner believed his kingdom was published.
+  // Still never blocks sign-in; failure is named in the console.
+  if (!isOnlineWorldEnabled()) return false;
+  const services = await getFirebaseServices();
+  if (!services) return false;
+  const { doc, getDoc, setDoc } = await import('firebase/firestore');
+  const wire = kingdomShapeWire(buildKingdomShape(state.cubes, Date.now(), { visualSelection: state.visualSelection, population: state.population }));
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const ref = doc(services.db, 'kingdomShapes', uid);
+      await setDoc(ref, { uid, ...wire });
+      const back = await getDoc(ref);
+      const cells = back.exists() ? (back.data() as { cells?: unknown[] }).cells : null;
+      if (Array.isArray(cells) && cells.length === wire.cells.length) return true;
+    } catch (err) {
+      console.warn('[noor] kingdom shape publish failed', err);
+    }
+  }
+  return false;
 }
 
 export async function subscribeAuthState(

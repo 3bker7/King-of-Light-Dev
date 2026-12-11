@@ -116,6 +116,16 @@ export function sanitizeKingdomShape(raw: unknown): KingdomShape {
   }
   const rawCounts = (rec.counts && typeof rec.counts === 'object')
     ? rec.counts as Record<string, unknown> : {};
+  // V3.34: published counts are his real buildings too. When cells
+  // are absent (older/partial publish), keep the counts instead of
+  // discarding them and showing fake empty land on visit.
+  if (out.cells.length === 0) {
+    for (const [theme, n] of Object.entries(rawCounts)) {
+      if (!VALID_THEMES.has(theme)) continue;
+      if (typeof n !== 'number' || !Number.isFinite(n) || n <= 0) continue;
+      out.counts[theme as ThemeId] = Math.min(MAX_CELLS, Math.floor(n));
+    }
+  }
   out.visual = {
     packageId: rawCounts._pkg === 1 ? 'pharaonic' : 'base',
     population: typeof rawCounts._pop === 'number' && Number.isFinite(rawCounts._pop)
@@ -126,6 +136,68 @@ export function sanitizeKingdomShape(raw: unknown): KingdomShape {
       ? Math.trunc(rec.updatedAt)
       : 0;
   return out;
+}
+
+/**
+ * V3.34: materialise his REAL published buildings when only counts
+ * were published (owner has not logged in again to publish cell
+ * layout). Building types/counts/skins are his published data,
+ * rendered through the same real models; positions spiral from
+ * his palace centre until his next login publishes exact layout,
+ * which then replaces this untouched (cells always win).
+ */
+export function shapeFromPublishedCounts(shape: KingdomShape): KingdomShape {
+  if (shape.cells.length > 0) return shape;
+  const entries = Object.entries(shape.counts)
+    .filter(([theme, n]) => VALID_THEMES.has(theme) && (n ?? 0) > 0)
+    .map(([theme, n]) => [theme as ThemeId, Math.min(MAX_CELLS, Math.floor(n ?? 0))] as [ThemeId, number]);
+  if (!entries.length) return shape;
+  const pkg = shape.visual?.packageId ?? 'base';
+  // Spiral slots around the capital centre (5,5); sea goes outermost.
+  const positions: Array<{ r: number; c: number; s: 0 | 1 }> = [];
+  const cubes: Array<{ r: number; c: number; d: number }> = [];
+  for (let r = 0; r < 12; r++) for (let c = 0; c < 12; c++) {
+    cubes.push({ r, c, d: Math.max(Math.abs(r - 5), Math.abs(c - 5)) * 100 + Math.abs(r - 5) + Math.abs(c - 5) });
+  }
+  cubes.sort((a, b) => a.d - b.d || a.r - b.r || a.c - b.c);
+  for (const cube of cubes) positions.push({ r: cube.r, c: cube.c, s: 0 }, { r: cube.r, c: cube.c, s: 1 });
+  const ordered = [
+    ...entries.filter(([t]) => t === 'palace'),
+    ...entries.filter(([t]) => t !== 'palace' && t !== 'sea').sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])),
+    ...entries.filter(([t]) => t === 'sea'),
+  ];
+  const cells: KingdomShapeCell[] = [];
+  let head = 0;
+  let tail = positions.length - 1;
+  for (const [theme, n] of ordered) {
+    for (let i = 0; i < n && cells.length < MAX_CELLS; i++) {
+      const pos = theme === 'sea' ? positions[tail--] : positions[head++];
+      if (!pos) break;
+      const cell: KingdomShapeCell = { r: pos.r, c: pos.c, theme, s: pos.s, p: pkg };
+      if (theme === 'pasture') cell.a = 'sheep';
+      cells.push(cell);
+    }
+  }
+  return { ...shape, cells };
+}
+
+/**
+ * V3.34: newest shape across embedded registry + legacy doc.
+ * Real published layout beats counts-only; within the same class
+ * the newer updatedAt wins, so a stale embedded shape can never
+ * hide his current skins/people, nor an empty newer doc hide his
+ * real buildings.
+ */
+export function pickNewerKingdomShape(
+  a: KingdomShape | null | undefined,
+  b: KingdomShape | null | undefined
+): KingdomShape | null {
+  const cand = [a, b].filter((s): s is KingdomShape => !!s);
+  if (!cand.length) return null;
+  const real = cand.filter((s) => s.cells.length > 0);
+  const pool = real.length ? real : cand;
+  const chosen = pool.reduce((best, s) => (s.updatedAt > best.updatedAt ? s : best), pool[0]);
+  return shapeFromPublishedCounts(chosen);
 }
 
 /** «قصر الحاكم · ٤ بيوت · عيادة · مزرعة…» — the real buildings, named. */
