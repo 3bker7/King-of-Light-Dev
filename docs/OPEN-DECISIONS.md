@@ -131,3 +131,12 @@ whole shape of the kingdom.
   0.402 becomes 0.956 and 0.727, population 6,705 and 15,343 becomes 72,321 and 42,532, and the crown's treasury
   748 and 846 becomes nothing at all.
 - To close: Ahmed says whether the grant stays as it is. Nothing needs to change for it to stay.
+## 12. Should the farm wage still stop at four?
+
+The farm wage is the town wage times seven tenths, scaled by how many hands the farms want against how many there
+are, and then held between a floor and four. Both kingdoms reach the ceiling and stay there.
+
+- Measured, seeds 5 and 13, year 120: farm wage 4.000 and 4.000 against a town wage of 3.042 and 2.343, so the
+  countryside pays thirty one and seventy one percent more than the town. The ceiling is reached by year 100 on
+  both kingdoms and never left.
+- To close: Ahmed says whether four stays, or whether the ceiling should move and where.
