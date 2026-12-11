@@ -126,6 +126,22 @@ export function stepNeighbourWalkers(
  * presentation, so they advance by WALL-CLOCK dt, clamped to 2s
  * so returning from a hidden tab never teleports anyone.
  */
+/** V3.49 (ChatGPT proposal, inspected): elapsed wall time since
+ * the LAST ACTUAL neighbour movement update, not since the last
+ * RAF callback. renderThrottle skips callbacks under a heavy
+ * window and tick reset the shared clock on each skipped callback,
+ * so neighbour people kept ~16ms of every 250ms heartbeat (~6.5%
+ * speed). This independent clock is never consumed by a skipped
+ * callback. Clamp 2s: hidden-tab return must not teleport. */
+export function neighbourFrameStepDt(
+  lastStepAtMs: number,
+  nowMs: number,
+): number {
+  if (!Number.isFinite(lastStepAtMs) || !Number.isFinite(nowMs) ||
+      nowMs <= lastStepAtMs) return 0;
+  return Math.min((nowMs - lastStepAtMs) / 1000, 2);
+}
+
 export function neighbourPeopleStepDt(
   rawDtSec: number,
   simDtSec: number,

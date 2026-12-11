@@ -41,6 +41,7 @@ import { DevNewsPanel } from './components/DevNewsPanel';
 import { PerfOverlayChip } from './components/perf';
 import { GAME_VERSION, installUpdateGuard, setUpdateGuardBusy } from './game/updateGuard';
 import { getLastFramePacingStats } from './game/framePacing';
+import { getRenderDiagnostics } from './world3d/renderDiagnostics';
 import {
   createQualityGovernor,
   initialTierForDevice,
@@ -780,6 +781,23 @@ export default function App() {
   // its moment. One bounded listener pair on his docs, only
   // while visiting; leaving unsubscribes (Firestore quota).
   const visitingUid = visitingKingdom?.uid ?? null;
+  // V3.49: visible movement counter INSIDE the visit banner
+  // (mv/fr/susp/p0), refreshed 2x/s only while visiting, so a
+  // live visit settles people-movement by numbers in the scene
+  // itself — diag hidden in settings proved nothing in V3.48.
+  const [, setVisitDiagTick] = useState(0);
+  useEffect(() => {
+    if (!visitingUid) return;
+    const id = setInterval(() => setVisitDiagTick((n) => n + 1), 500);
+    return () => clearInterval(id);
+  }, [visitingUid]);
+  const visitDiag = visitingKingdom ? getRenderDiagnostics() : null;
+  const visitDiagText = visitDiag
+    ? `mv=${Math.round((visitDiag.neighbourMoved ?? 0) * 10) / 10}` +
+      ` fr=${visitDiag.presentedFrames ?? 0}` +
+      ` susp=${visitDiag.renderSuspended ? 1 : 0}` +
+      ` p0=${visitDiag.neighbourRoot0 ? visitDiag.neighbourRoot0.map((v) => Math.round(v * 10) / 10).join(',') : '-'}`
+    : 'mv=- fr=- susp=- p0=-';
   useEffect(() => {
     if (!visitingUid) return;
     let unsub: (() => void) | null = null;
@@ -3691,7 +3709,7 @@ export default function App() {
             {visitingKingdom && (
               <div className="absolute bottom-24 sm:bottom-20 inset-x-0 z-30 flex justify-center pointer-events-none px-3">
                 <div className="pointer-events-auto flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[#14524A]/95 border border-[#C9962E] shadow-xl text-white text-xs font-extrabold max-w-full">
-                  <span className="min-w-0 truncate">زيارة: {visitingKingdom.nameAr}{visitingBuildingsAr ? ` — ${visitingBuildingsAr}` : ''}{worldKingdoms.find((k) => k.uid === visitingKingdom.uid)?.shape?.visual?.appearances ? '' : ' · لبس مواطنيه غير منشور بعد'}</span>
+                  <span className="min-w-0 truncate">زيارة: {visitingKingdom.nameAr}{visitingBuildingsAr ? ` — ${visitingBuildingsAr}` : ''}{worldKingdoms.find((k) => k.uid === visitingKingdom.uid)?.shape?.visual?.appearances ? '' : ' · لبس مواطنيه غير منشور بعد'} <span dir="ltr" className="opacity-80">{visitDiagText}</span></span>
                   <button type="button" className="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25"
                     onClick={() => { setVisitingKingdom(null); worldRef.current?.focusHomeKingdom(); }}>
                     عودة لمملكتي

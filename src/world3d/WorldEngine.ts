@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { visualRandom } from './visualRng';
 import {
   createNeighbourWalkers, stepNeighbourWalkers,
-  neighbourPeopleStepDt, neighbourStructuralSignature,
+  neighbourPeopleStepDt, neighbourFrameStepDt, neighbourStructuralSignature,
   type NeighbourDoorstep, type NeighbourWalker,
 } from './neighbourPeopleWalk';
 import { shouldRenderFrame } from './renderThrottle';
@@ -668,6 +668,11 @@ export class WorldEngine {
   // tick errors, so a simulation reads movement, not screenshots.
   private neighbourMoved = 0;
   private tickErrorCount = 0;
+  // V3.49: independent neighbour movement clock + presented-frame
+  // count, published to the visit banner counter (mv/fr/susp/p0)
+  // so a live visit settles movement by numbers, not screenshots.
+  private lastNeighbourStepAtMs = performance.now();
+  private presentedFrames = 0;
   private neighbourAppearanceSig = new Map<string, string>();
   private readonly embassyBuildingHandles: BuildingVisualHandle[] = [];
   private readonly embassyFlagDisposables: Array<{
@@ -2075,13 +2080,22 @@ export class WorldEngine {
     }
   }
 
+  /** V3.49: step neighbour people from their OWN clock, called
+   * at the top of tick BEFORE the renderThrottle gate returns, so
+   * skipped RAF callbacks under a heavy window cannot steal their
+   * time, and once per tick (never per capped sim step). The
+   * timestamp advances only after a successful step. */
+  private stepNeighbourPeopleAt(nowMs: number): void {
+    const dt = neighbourFrameStepDt(this.lastNeighbourStepAtMs, nowMs);
+    this.updateNeighbourPeople(dt);
+    this.lastNeighbourStepAtMs = nowMs;
+  }
+
   private updateNeighbourPeople(dt: number): void {
-    // V3.46: step persistent walkers at owner-citizen pace
-    // (units/second), then place their roots. Runs every frame
-    // from stepSimulation, same as my own peopleAgents.
-    // V3.47: step by WALL-CLOCK dt — capped sim dt (0.1s) at a
-    // rare presented frame rate starved them into statues.
-    const stepDt = neighbourPeopleStepDt(this.lastRawDtSec, dt);
+    // V3.46: persistent walkers at owner-citizen pace, roots placed.
+    // V3.49: dt is wall time since the last ACTUAL neighbour step
+    // (neighbourFrameStepDt, clamped 2s) — owner sim dt unchanged.
+    const stepDt = neighbourPeopleStepDt(dt, dt);
     this.neighbourElapsed += stepDt;
     for (const [uid, walkers] of this.neighbourWalkState) {
       const steps = this.neighbourDoorsteps.get(uid);
@@ -3682,6 +3696,8 @@ export class WorldEngine {
            this.neighbourPeople[0].root.position.z] as [number, number]
         : null,
       tickErrors: this.tickErrorCount,
+      presentedFrames: this.presentedFrames,
+      renderSuspended: this.renderSuspended,
       publishedAtMs: nowMs,
     });
   }
@@ -4492,7 +4508,8 @@ export class WorldEngine {
     // Animation must match the rendered frame rate at every tier:
     // throttling people to every 3rd/4th frame made motion look weak
     // even when the FPS counter read 32.
-    this.updateNeighbourPeople(dt);
+    // V3.49: neighbour people step in tick from their own clock
+    // (stepNeighbourPeopleAt) — not here, never double-stepped.
     this.peopleAgents.update(dt);
     // V5 Prompt 7: carried goods walk their street routes in real time
     this.transportVisuals.update();
@@ -4924,7 +4941,7 @@ export class WorldEngine {
     if (this.renderSuspended === suspended) return;
     this.renderSuspended = suspended;
     this.framePacing.setRuntimeState(this.renderSuspended, this.isSoftwareGl);
-    if (!suspended) { this.lastTickNowMs = performance.now(); this.lastFrameStampMs = 0; }
+    if (!suspended) { const r = performance.now(); this.lastTickNowMs = r; this.lastNeighbourStepAtMs = r; this.lastFrameStampMs = 0; }
     // Publish the suspension/resume state immediately: the FPS
     // readout must switch to «معلّق بسبب نافذة» (and back) at
     // once, not at the next heartbeat publish.
@@ -4936,6 +4953,10 @@ export class WorldEngine {
     if (this.disposed) return;
 
     const now = performance.now();
+    // V3.49: neighbour people first, BEFORE the gate below can
+    // return — their clock must survive skipped callbacks.
+    try { this.stepNeighbourPeopleAt(now); }
+    catch { this.tickErrorCount++; }
     if (!shouldRenderFrame(this.renderSuspended, now, this.lastRenderAtMs)) {
       // Covered by a heavy window: keep the loop alive cheaply and
       // draw only on the heartbeat (renderThrottle.ts). No baseline:
@@ -4974,6 +4995,7 @@ export class WorldEngine {
     const gpuQuery = this.beginGpuTimer();
     this.diagOnBeforeRenderThisFrame = 0;
     this.renderer.render(this.scene, this.camera);
+    this.presentedFrames++;
     if (this.diagWindowStartMs === 0) this.diagWindowStartMs = now;
     this.diagOnBeforeRenderWindow += this.diagOnBeforeRenderThisFrame;
     if (now - this.diagWindowStartMs >= 1000) {

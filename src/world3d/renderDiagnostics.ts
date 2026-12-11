@@ -34,6 +34,8 @@ export interface RenderDiagnostics {
   neighbourMoved?: number;
   neighbourRoot0?: [number, number] | null;
   tickErrors?: number;
+  presentedFrames?: number;
+  renderSuspended?: boolean;
   publishedAtMs: number;
 }
 
@@ -68,6 +70,7 @@ export function formatRenderDiagnostics(
     ` touch=${snap.coarsePointer ? 1 : 0} tier=${snap.qualityTier ?? '-'} soft=${snap.softwareGl ? 1 : 0}` +
     ` nb=${snap.neighbourPeople ?? 0} mv=${r2(snap.neighbourMoved ?? 0)}` +
     ` p0=${snap.neighbourRoot0 ? snap.neighbourRoot0.map(r2).join(',') : '-'}` +
-    ` err=${snap.tickErrors ?? 0}`
+    ` err=${snap.tickErrors ?? 0}` +
+    ` fr=${snap.presentedFrames ?? 0} susp=${snap.renderSuspended ? 1 : 0}`
   );
 }
