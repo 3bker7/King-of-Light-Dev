@@ -7,7 +7,7 @@ not, so the decision is taken with its edges visible.
 
 | | today | at a batch a day |
 |---|---|---|
-| a building's payback in real play | two to a hundred and eight hours | five days to four months |
+| a building's payback in real play | two to a hundred and eight hours | four days to three months |
 | the plots fifty people need to eat | three | fifty-six |
 | the map's population ceiling | seven hundred and twenty, set by housing | about four hundred and thirty, set by food |
 | the kingdom's growth to its ceiling | one game year | longer, and it stops at the food |
