@@ -89,3 +89,21 @@ The two numbers that make births follow income (-0.28) and skill (-0.18) are the
 - Measured: with both set to zero the kingdom is about six times bigger at year 300.
 - They are authored values, not measured results, and they are Ahmed's.
 - To close: Ahmed says keep or change. Any change should be re-measured on both kingdoms.
+
+## 8. Should the harvest create coin?
+
+Farm sales are the largest single source of new coin in the model: 88,323 and 142,554 over the window, put into
+purses without taking anything out of any other purse.
+
+- Who receives it is who holds the ground, and the top tenth of households holds two thirds of the ground.
+- To close: Ahmed says whether the harvest should be paid for out of someone's purse rather than created.
+
+## 9. Should a wage bill be created or paid by the owner?
+
+A workshop's wage bill is subtracted from its owner's profit, but the wages themselves are created for the hands
+rather than taken from the owner's purse.
+
+- Measured over the window: wages put 34,810 and 36,185 into purses; profit put 795 and 8,080, because profit is
+  what is left after an expense the owner never paid.
+- To close: Ahmed says whether wages should come out of the owner's purse. It is one line, and it would change
+  who ends up with the coin more than any other number found so far.
