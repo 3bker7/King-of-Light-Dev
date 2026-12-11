@@ -1290,3 +1290,13 @@ from state or it will go stale.
 ## V3.58 — screen freezes seconds (owner 2026-12-11)
 Cause: own terrain+horizon rebuild (21,025+25,921 vertices, height+landform+sea fields each, ~550ms fast desktop / seconds on Redmi) ran in ONE synchronous call on land purchase / neighbour-centre change / identity; neighbour rebuild built every neighbour (12,769-vertex patch each) in one call; wilderness sync rode the same path. Tick reducer (median 0.28ms) and save (~14ms, idle) measured innocent.
 Fix: terrain+horizon rebuild is a generator chunked across frames (6ms slices via secondary work, first build synchronous for entry gate, superseded rebuilds abandoned); one neighbour kingdom per slice; wilderness sync deferred/coalesced. Same final geometry/colours — no quality/detail removed. Guard: tests/v358-no-freeze-chunked-rebuild-test.ts.
+
+## V3.59 startup/recurring freeze (2026-12-11)
+Owner: screen always freezes, slow at start. Measured: sim tick avg
+0.19ms/max 49ms desktop, save stringify 0.65ms — innocent. Causes:
+V3.58 exempted the FIRST terrain+horizon build (46,946 vertices)
+synchronous, and each neighbour kingdom built 3 passes x 12,769
+vertices in one secondary slice; PMREM blocked constructor. Fix:
+every terrain build chunks, neighbour build is a generator sliced
+by runChunkSlice, PMREM deferred. Guard: tests/v359-*. Never exempt
+a first build from chunking again.

@@ -565,7 +565,7 @@ export class WorldEngine {
   private readonly camera: THREE.OrthographicCamera;
   private readonly hemiLight: THREE.HemisphereLight;
   private readonly sunLight: THREE.DirectionalLight;
-  private readonly envTexture: THREE.Texture;
+  private envTexture: THREE.Texture | null = null;
   private readonly skyBgColor = new THREE.Color(HORIZON_COLOR);
   private readonly skyDome: THREE.Mesh;
   private readonly skyDomeMat: THREE.ShaderMaterial;
@@ -662,9 +662,9 @@ export class WorldEngine {
   private readonly neighbourGroup = new THREE.Group();
   private neighbourSignature = '';
   // V3.58 anti-freeze: heavy rebuilds chunked across frames.
-  private terrainBuiltOnce = false;
   private terrainRebuildGen: Generator<void, void, void> | null = null;
   private neighbourBuildQueue: NeighbourPlacement[] = [];
+  private neighbourBuildGen: Generator<void, void, void> | null = null;
   private neighbourLatestList: NeighbourPlacement[] = [];
   private neighbourCentersSignature = '';
   private lastOwnedCoords: Array<{ x: number; z: number }> = [];
@@ -983,11 +983,17 @@ export class WorldEngine {
     this.skyDome.frustumCulled = false;
     this.scene.add(this.skyDome);
 
-    // Procedural Studio Environment Map for crisp PBR reflections
-    const pmremGenerator = new THREE.PMREMGenerator(this.renderer);
-    this.envTexture = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.scene.environment = this.envTexture;
-    pmremGenerator.dispose();
+    // Procedural Studio Environment Map for crisp PBR reflections.
+    // V3.59: deferred off the constructor/startup path — PMREM
+    // generation blocked first paint; reflections arrive a frame
+    // later with identical result.
+    this.secondaryWork.enqueue('env:pmrem', () => {
+      if (this.disposed) return;
+      const pmremGenerator = new THREE.PMREMGenerator(this.renderer);
+      this.envTexture = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+      this.scene.environment = this.envTexture;
+      pmremGenerator.dispose();
+    });
 
     // Fixed Orthographic Isometric Camera
     this.camera = new THREE.OrthographicCamera(-50, 50, 50, -50, 1, 600);
@@ -1807,18 +1813,23 @@ export class WorldEngine {
 
   private scheduleNeighbourBuild(): void {
     this.secondaryWork.enqueue('neighbour:build', () => {
-      const queued = this.neighbourBuildQueue.shift();
-      if (queued) {
+      if (!this.neighbourBuildGen) {
+        const queued = this.neighbourBuildQueue.shift();
+        if (!queued) return;
         const n = this.neighbourLatestList.find((x) => x.uid === queued.uid) ?? queued;
-        this.buildNeighbourKingdom(n);
-        if (this.myTerrainIdentity) setKingdomTerrainSeed(terrainSeedForIdentity(this.myTerrainIdentity));
-        setOwnedCoordsForTerrain(this.lastOwnedCoords);
+        this.neighbourBuildGen = this.buildNeighbourKingdomGen(n);
       }
-      if (this.neighbourBuildQueue.length) this.scheduleNeighbourBuild();
+      // V3.59: one neighbour = 3 passes x 12,769 vertices; slice it
+      // by the frame budget instead of one multi-second call.
+      const done = runChunkSlice(this.neighbourBuildGen);
+      if (this.myTerrainIdentity) setKingdomTerrainSeed(terrainSeedForIdentity(this.myTerrainIdentity));
+      setOwnedCoordsForTerrain(this.lastOwnedCoords);
+      if (done) this.neighbourBuildGen = null;
+      if (this.neighbourBuildGen || this.neighbourBuildQueue.length) this.scheduleNeighbourBuild();
     });
   }
 
-  private buildNeighbourKingdom(n: NeighbourPlacement): void {
+  private *buildNeighbourKingdomGen(n: NeighbourPlacement): Generator<void, void, void> {
     {
       const pat = KINGDOM_TERRAIN_PATTERNS[n.patternIndex % KINGDOM_TERRAIN_PATTERNS.length];
       // Full kingdom beside mine: centre-to-centre 155 (120 playable
@@ -1894,6 +1905,7 @@ export class WorldEngine {
           surroundBiome[i * 4 + 3] = basinBlend;
           const w = terrainWorldUv(wx, wz);
           uvAttr.setXY(i, w.u, w.v);
+          if (i % 1024 === 1023) yield;
         }
       }
       setKingdomTerrainSeed(n.seed);
@@ -1911,9 +1923,11 @@ export class WorldEngine {
         const px = posAttr.getX(i), pz = posAttr.getZ(i);
         posAttr.setY(i, neighbourPatchHeightAt(px, pz, ownedCenters, surroundH[i], seaCoordsHis));
         ownedBlendsHis[i] = getOwnedBlendAt(px + 45, pz + 45, ownedCenters);
+        if (i % 1024 === 1023) yield;
       }
       geo.computeVertexNormals();
       const norAttr = geo.attributes.normal as THREE.BufferAttribute;
+      setKingdomTerrainSeed(n.seed); setOwnedCoordsForTerrain(ownedCenters);
       // Pass 2: owner colour field with his sea + owned blend, so
       // beach/shore/brick tint are his, not a bare patch.
       {
@@ -1933,6 +1947,7 @@ export class WorldEngine {
           const hb = [lf.desert * landW, lf.plain * landW, lf.plateau * landW, basinBlend];
           for (let k = 0; k < 4; k++)
             biome[i * 4 + k] = surroundBiome[i * 4 + k] * (1 - blend) + hb[k] * blend;
+          if (i % 1024 === 1023) yield;
         }
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
@@ -3603,20 +3618,14 @@ export class WorldEngine {
     });
   }
 
-  // V3.58: first build synchronous (entry gate shows real ground);
-  // later rebuilds (land purchase / neighbour centres / identity)
-  // chunk across frames — 46,946 vertices of height+colour fields
-  // in one call froze the owner's screen for seconds.
+  // V3.59: EVERY build chunks across frames, first included — the
+  // V3.58 synchronous first build (46,946 vertices) was the owner's
+  // startup freeze. Ground fills in over the first frames instead.
   private rebuildTerrainVerticesAndColors(
     seaCoords: Array<{ x: number; z: number }>,
     ownedCoords: Array<{ x: number; z: number }>
   ): void {
     const gen = this.rebuildTerrainGen(seaCoords, ownedCoords);
-    if (!this.terrainBuiltOnce) {
-      this.terrainBuiltOnce = true;
-      while (!gen.next().done) { /* first build: complete now */ }
-      return;
-    }
     this.terrainRebuildGen = gen;
     const step = () => {
       if (this.terrainRebuildGen !== gen) return; // superseded
@@ -5635,7 +5644,7 @@ export class WorldEngine {
     this.blobShadowTexture.dispose();
     this.privatePennantTexture.dispose();
     this.bankPennantTexture.dispose();
-    this.envTexture.dispose();
+    this.envTexture?.dispose();
 
     this.renderer.dispose();
     if (this.renderer.domElement.parentNode === this.container) {
