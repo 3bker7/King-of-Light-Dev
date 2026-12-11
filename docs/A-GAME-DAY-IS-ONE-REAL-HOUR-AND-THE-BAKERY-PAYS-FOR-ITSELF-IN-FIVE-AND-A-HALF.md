@@ -1,5 +1,10 @@
 # A game day is one real hour, and the bakery pays for itself in five and a half
 
+**Correction, made the same night this note was written**: the table below first said a batch takes twenty-four real
+minutes. It takes **one real minute** at normal speed: a batch is sixty ticks and a tick is one real second, so sixty
+ticks are sixty real seconds, while the same sixty ticks are twenty-four game-minutes of the game's own clock. Every
+other figure in the note is unchanged, because the paybacks are counted in game days and a game day is one real hour.
+
 Computed 2026-12-12 from the game's clock, following from the note that the calendar is the mint. This note puts that
 calendar on the player's own clock, because that is the clock the game is actually played on.
 
@@ -10,7 +15,7 @@ seconds: one real hour**. A game year of 360 days is **fifteen real days of cont
 
 | | game time | real time at normal speed | at four times speed |
 |---|---|---|---|
-| a batch | 24 game-minutes | 24 real minutes | 6 real minutes |
+| a batch | 24 game-minutes | **1 real minute** | 15 real seconds |
 | a game day | 1 day | 1 hour | 15 minutes |
 | a game year | 1 year | 15 days | 3 days and 18 hours |
 
