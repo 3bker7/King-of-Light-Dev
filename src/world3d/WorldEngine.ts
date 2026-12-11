@@ -103,6 +103,7 @@ import {
   getBaseDesertHeight,
   getLandformWeightsAt,
   getOwnedBlendAt,
+  neighbourTerrainHeightAt,
   getOwnedTerritoryBounds,
   getSeaBasinBlendAt,
   getSeaShoreDistAt,
@@ -425,7 +426,7 @@ function makeNeighbourNameSprite(nameAr: string): THREE.Sprite {
   const sprite = new THREE.Sprite(
     new THREE.SpriteMaterial({ map: tex, transparent: true, fog: false, depthTest: false })
   );
-  sprite.scale.set(26, 6.5, 1);
+  sprite.scale.set(15, 3.75, 1);
   sprite.position.y = 21;
   sprite.renderOrder = 20;
   return sprite;
@@ -1632,7 +1633,7 @@ export class WorldEngine {
       // brick kingdom floor under his buildings (pharaonic ground
       // tint when his skin package is pharaonic).
       setKingdomTerrainSeed(n.seed);
-      const seg = 52, size = 185;
+      const seg = 112, size = 185;
       const geo = new THREE.PlaneGeometry(size, size, seg, seg);
       geo.rotateX(-Math.PI / 2);
       const posAttr = geo.attributes.position as THREE.BufferAttribute;
@@ -1644,8 +1645,7 @@ export class WorldEngine {
       for (let i = 0; i < posAttr.count; i++) {
         const lx = posAttr.getX(i) + 45, lz = posAttr.getZ(i) + 45;
         const w = getLandformWeightsAt(lx, lz);
-        const ownedBlend = getOwnedBlendAt(lx, lz, ownedCenters);
-        const h = Math.max(0, getBaseDesertHeight(lx, lz)) * 0.55 * (1 - ownedBlend);
+        const h = neighbourTerrainHeightAt(lx, lz, ownedCenters);
         posAttr.setY(i, h - 0.06);
         tmpC.copy(cDesert).multiplyScalar(w.desert)
           .add(cPlain.clone().multiplyScalar(w.plain))
@@ -1706,7 +1706,7 @@ export class WorldEngine {
           }
         );
         handle.root.scale.setScalar(1);
-        handle.root.position.set(pos.x, 0, pos.z);
+        handle.root.position.set(pos.x, 0.08, pos.z);
         handle.bodyGroup.scale.set(1, 1, 1);
         handle.root.traverse((o) => { o.userData.sharedBuildingLib = true; });
         g.add(handle.root);
@@ -1748,6 +1748,7 @@ export class WorldEngine {
         const to = doorsteps[Math.floor(rand() * doorsteps.length)].clone();
         from.x += (rand() - 0.5) * 6; from.z += (rand() - 0.5) * 6;
         to.x += (rand() - 0.5) * 6; to.z += (rand() - 0.5) * 6;
+        person.scale.setScalar(1.4);
         person.position.copy(from);
         g.add(person);
         this.neighbourPeople.push({
@@ -1762,12 +1763,12 @@ export class WorldEngine {
       }
       const roofMat = new THREE.MeshBasicMaterial({ color: pat.plateau, fog: false });
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 16, 6), roofMat);
-      pole.position.set(45, 8, 45); g.add(pole);
+      pole.position.set(73, 8, 45); g.add(pole);
       const flag = new THREE.Mesh(new THREE.PlaneGeometry(5, 2.6),
         new THREE.MeshBasicMaterial({ color: 0xd4af37, side: THREE.DoubleSide, fog: false }));
-      flag.position.set(47.6, 14.6, 45); g.add(flag);
+      flag.position.set(75.6, 14.6, 45); g.add(flag);
       const name = makeNeighbourNameSprite(n.nameAr);
-      name.position.set(45, 19, 45);
+      name.position.set(73, 17.5, 45);
       g.add(name);
       this.neighbourGroup.add(g);
     }

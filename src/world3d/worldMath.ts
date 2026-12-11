@@ -616,6 +616,35 @@ export function getOwnedBlendAt(
   return 1 - THREE.MathUtils.smoothstep(minDist, 0, 3.2);
 }
 
+// V3.40 (V3.39 sim: houses flat patch, diamond shop red slab, huge
+// grey mass over palace, no people): neighbour patch relief was
+// uncapped — plateau+dunes+ridge stack to ~9u at patch edges, a
+// grey mountain in front of his palace — and flattening ended
+// 3.2u past owned cells, so coarse-patch slopes crossed his short
+// buildings and people. His owned land + a full margin is dead
+// flat like mine, relief eases in over 16u and is capped at 1.5u:
+// his terrain identity (seed/pattern colours) stays, nothing can
+// bury or obscure his buildings, skins or people.
+export function neighbourTerrainHeightAt(
+  x: number,
+  z: number,
+  ownedCoords: Array<{ x: number; z: number }>
+): number {
+  const half = CELL_SIZE * 0.5;
+  let minDist = Infinity;
+  for (const oc of ownedCoords) {
+    const dx = Math.max(Math.abs(x - oc.x) - half, 0);
+    const dz = Math.max(Math.abs(z - oc.z) - half, 0);
+    const d = Math.hypot(dx, dz);
+    if (d < minDist) minDist = d;
+  }
+  const flat = ownedCoords.length === 0
+    ? 0
+    : 1 - THREE.MathUtils.smoothstep(minDist, 6, 22);
+  const relief = Math.min(1.5, Math.max(0, getBaseDesertHeight(x, z)) * 0.35);
+  return relief * (1 - flat);
+}
+
 // Traces exact outer perimeter loops of an arbitrary set of grid cells.
 // Interior shared edges cancel automatically; produces smooth organic rounded polygons.
 export function extractUnionLoops(cellSet: Set<string>): Array<Array<{ x: number; z: number }>> {
