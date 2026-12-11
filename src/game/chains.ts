@@ -651,6 +651,7 @@ export function createEmptyChainTotals(): ChainTotals {
     toolsDeliveredToWarehouse: 0,
     prayerBonusTools: 0,
     foodUnitsRestocked: 0,
+    wholesaleToTreasuryGold: 0,
     prayerBonusCotton: 0,
     prayerBonusFlax: 0,
     prayerBonusCloth: 0,
@@ -940,6 +941,7 @@ export function sanitizeChainStateOnHydrate(
       toolsDeliveredToWarehouse: sanitizeTotal(t.toolsDeliveredToWarehouse),
       prayerBonusTools: sanitizeTotal(t.prayerBonusTools),
       foodUnitsRestocked: sanitizeTotal(t.foodUnitsRestocked),
+      wholesaleToTreasuryGold: sanitizeTotal(t.wholesaleToTreasuryGold),
       prayerBonusCotton: sanitizeTotal(t.prayerBonusCotton),
       prayerBonusFlax: sanitizeTotal(t.prayerBonusFlax),
       prayerBonusCloth: sanitizeTotal(t.prayerBonusCloth),
@@ -2019,6 +2021,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       });
       if (!tx.ok) return false;
       recordBookPurchase(job.toCubeId, price / 100);
+      totals.wholesaleToTreasuryGold = (totals.wholesaleToTreasuryGold ?? 0) + price / 100;
       goldSlice = tx.state;
       return true;
     }

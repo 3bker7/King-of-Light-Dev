@@ -1,7 +1,6 @@
 // V3.55 — NPC investment grant: an intending citizen computes
 // land + project + grant ask (his deficit) + extra reserve (a plot
-// price or half, by ambition, raised to the real class-score gap so
-// he counts among the rich/investors after investing). The advisor
+// price or half, by ambition; V3.62 decoupled from class band). The advisor
 // shows who / how much / why / breakdown; approve moves real treasury
 // gold to him and starts his project plot; reject is recorded.
 // Run: bun tests/v355-npc-investment-grant-test.ts
@@ -36,10 +35,11 @@ const citizen = (wealth: number, ambition: string) => ({
   check('plan: ambitious reserve <= driven reserve', half.reserveGold <= plan.reserveGold);
   const rich: any = computeInvestmentPlan({ citizen: citizen(100000, 'driven') as any, landPrice, crownPlotPrice: crownPlot, themeId: 'shop' });
   check('plan: self-funded citizen asks grant 0', rich.grantAsk === 0);
-  // After investing he keeps the reserve and owns a business: class
-  // derivation must count him at rich rank or above (investor).
+  // V3.62: reserve is half-to-one plot (owner rule), decoupled from
+  // the investor band — elite status is earned, not grant-made.
+  check('plan: reserve <= one plot price', plan.reserveGold <= crownPlot, JSON.stringify(plan));
   const cls = deriveClassFromInputs({ wealth: plan.reserveGold, monthlyIncome: 12, employed: true, ownedBusinesses: 1, outfitBand: null, score: plan.reserveGold + 36 + 60 }, null);
-  check('post-investment class >= rich rank', CLASS_RANK[cls] >= CLASS_RANK.rich, cls);
+  check('post-investment class honest (not manufactured elite)', CLASS_RANK[cls] < CLASS_RANK.investor, cls);
 }
 
 // Approve: treasury pays grant, citizen pays land, plot is his with

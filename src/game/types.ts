@@ -565,6 +565,11 @@ export interface ChainTotals {
    * restock legs carried from the central warehouse onto shop shelves
    * and into venue kitchens — the wholesale channel's own ledger line. */
   foodUnitsRestocked: number;
+  /** Cumulative gold citizens paid the treasury buying crown stock at
+   * wholesale (R12 leg): chain restock/input orders settled to the
+   * treasury + the monthly shelf-restock wholesale in spending.ts.
+   * Meter only — the transfers themselves predate this counter. */
+  wholesaleToTreasuryGold: number;
   prayerBonusCotton: number;
   prayerBonusFlax: number;
   prayerBonusCloth: number;

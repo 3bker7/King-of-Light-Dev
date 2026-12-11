@@ -1308,3 +1308,19 @@ neutral/empty, nothing evicted; measured every 3x3 empty cube kills
 first farm+sea). Fresh satisfaction 85 -> 90 honestly (welfare).
 Guard: tests/v360-*. Ready buildings must be in createInitialCubes
 AND migration, never migration-only (signal tower lesson).
+
+## V3.62 economy transfer (2026-12-12)
+Matched world trade is price-neutral (matched export/import never
+injected as net bought/sold pressure); retail scarcity counts only
+money-backed unmet need against empty shelves AND empty warehouse
+(affordability is not scarcity); wholesale gold to treasury is
+metered (wholesaleToTreasuryGold, meter only). Investor band
+calibrated above rich (enter 520/exit 420 vs rich 420/330): rank-4
+band must never enter below rank-3. Compatibility trap found and
+fixed in the same version: investment reserve was coupled to the
+investor band (classGap), so calibration inflated reserve to 424
+gold = 10.6 plots, violating the owner half-to-one-plot reserve
+rule; reserve is now plot-based only, elite status is earned.
+Guard: tests/v362-economy-transfer-test.ts (fail-first). Rule:
+when a class band changes, grep every consumer of CLASS_BANDS
+before measuring; a descriptive band must not size money flows.

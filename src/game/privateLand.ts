@@ -1,9 +1,4 @@
-import { BASE_BUY_PRICES, THEMES, WAGE_BY_THEME } from './constants';
-import {
-  CLASS_BANDS,
-  CLASS_SCORE_INCOME_MONTHS,
-  CLASS_SCORE_PER_BUSINESS,
-} from './classes';
+import { BASE_BUY_PRICES, THEMES } from './constants';
 import { derivedBuildCost } from './pricing';
 import {
   computeBusinessSignals,
@@ -471,14 +466,13 @@ export function computeInvestmentPlan(input: {
   const ambition = input.citizen.traits?.ambition;
   const plotReserve =
     ambition === 'driven' ? crownPlot : Math.ceil(crownPlot / 2);
-  const classGap = Math.max(
-    0,
-    CLASS_BANDS.investor.enter -
-      CLASS_SCORE_PER_BUSINESS -
-      CLASS_SCORE_INCOME_MONTHS * (WAGE_BY_THEME[input.themeId] ?? 0)
-  );
+  // Owner rule: extra reserve is half to one plot price beyond
+  // land+project — never the class-score gap. Coupling reserve to
+  // the investor band (V3.55) made the V3.62 band calibration
+  // inflate reserve to 424 gold (10.6 plots); elite status is
+  // earned after investing, not manufactured by the grant.
   const crew = def?.workers ?? 1;
-  const reserveGold = Math.max(plotReserve, classGap, crew);
+  const reserveGold = Math.max(plotReserve, crew);
   const planTotal = landPrice + projectCost + reserveGold;
   const selfContribution = Math.max(0, Math.floor(input.citizen.wealth));
   return {

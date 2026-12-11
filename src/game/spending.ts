@@ -678,6 +678,8 @@ export function runCitizenSpending(
           });
           if (!tx.ok) continue;
           goldSlice = tx.state;
+          nextChains.totals.wholesaleToTreasuryGold =
+            (nextChains.totals.wholesaleToTreasuryGold ?? 0) + dueSilver / 100;
         }
         nextWarehouse[good] = Math.max(0, (nextWarehouse[good] ?? 0) - move);
         store[good] = (store[good] ?? 0) + move;
@@ -799,7 +801,12 @@ export function runCitizenSpending(
           });
         }
       }
-      demandVolumes.crops = (demandVolumes.crops ?? 0) + householdFoodNeed;
+      // Matched import is price-neutral (same law as matched world
+      // trade, 2026-12-10): only units actually bought count as
+      // demand against the imported supply. The unmet remainder here
+      // is purse-limited, not scarcity — counting it as crops demand
+      // ratcheted the price while food sat unsold.
+      demandVolumes.crops = (demandVolumes.crops ?? 0) + importedThisHousehold;
       supplyVolumes.crops = (supplyVolumes.crops ?? 0) + importedThisHousehold;
       // Same retail split as a shelf sale: 70% seller (the treasury as
       // importer of record), 30% palace fee. Without this the import
@@ -883,8 +890,32 @@ export function runCitizenSpending(
       demandVolumes[good] = (demandVolumes[good] ?? 0) + legs.reduce((a, l) => a + l.units, 0);
     }
     if (remainingNeed > 0) {
-      const demandGood = stockedGoods[0] ?? 'crops';
-      demandVolumes[demandGood] = (demandVolumes[demandGood] ?? 0) + remainingNeed;
+      // Only MONEY-BACKED unmet need against EMPTY shelves is price
+      // demand (real scarcity). Unmet need while food remains on the
+      // shelf is affordability, not scarcity: attributing it all to
+      // the cheapest good ratcheted crops to 17.5-23.5 silver (anchor
+      // 9) by month 36 despite 400-1136 units in the warehouse
+      // (measured 4x6x36, 2026-12-10, after matched-trade fix).
+      const shelfNow = (Object.keys(RETAIL_FOOD_AR) as RetailFoodKey[])
+        .reduce((sum, g) => sum + totalShelfStock(nextChains, posList, g), 0);
+      const leftoverAfterBasket = shelfNow - boughtUnits;
+      // Warehouse food is real available supply too: an empty shelf
+      // beside a full warehouse is a shelf-capacity/logistics limit
+      // (600/store), not scarcity — v1 of this gate (shelf only)
+      // still left crops at 18-19 by month 36 with 408-488 units
+      // warehoused (measured balanced 1-3, 2026-12-10).
+      const warehouseFood = (Object.keys(RETAIL_FOOD_AR) as RetailFoodKey[])
+        .reduce((sum, g) => sum + Math.max(0, Math.floor(nextWarehouse[g] ?? 0)), 0);
+      if (leftoverAfterBasket <= 0 && warehouseFood <= 0 && remainingMoney > 0) {
+        const demandGood = stockedGoods[0] ?? 'crops';
+        const moneyBacked = Math.min(
+          remainingNeed,
+          Math.floor(remainingMoney / Math.max(0.5, retailPrice(demandGood)))
+        );
+        if (moneyBacked > 0) {
+          demandVolumes[demandGood] = (demandVolumes[demandGood] ?? 0) + moneyBacked;
+        }
+      }
     }
     if (boughtUnits <= 0 || totalDue <= 0) {
       stats.unmetFood += householdSize;

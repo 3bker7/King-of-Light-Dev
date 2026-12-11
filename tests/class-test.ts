@@ -104,7 +104,8 @@ const sumWealth = (cs: readonly Citizen[]) => cs.reduce((a, c) => a + c.wealth, 
   check('band: wealth 200 employed = middle (enter 140)', deriveClassFromInputs(inputs({ wealth: 200, employed: true }), null) === 'middle');
   check('band: wealth 500 = rich (enter 420)', deriveClassFromInputs(inputs({ wealth: 500 }), null) === 'rich');
   check('band: investor needs a business: wealth 900 alone = rich', deriveClassFromInputs(inputs({ wealth: 900 }), null) === 'rich');
-  check('band: wealth 300 + 1 business = investor (300+60=360 >= 220)', deriveClassFromInputs(inputs({ wealth: 300, ownedBusinesses: 1 }), null) === 'investor');
+  check('band: wealth 300 + 1 business = middle (360 < rich 420; V3.62 investor enter 520)', deriveClassFromInputs(inputs({ wealth: 300, ownedBusinesses: 1 }), null) === 'middle');
+  check('band: wealth 460 + 1 business = investor (460+60=520)', deriveClassFromInputs(inputs({ wealth: 460, ownedBusinesses: 1 }), null) === 'investor');
 
   // Hysteresis: a rich citizen whose score dips to 350 (below the 420
   // entry bar, above the 330 exit bar) STAYS rich; a middle citizen at

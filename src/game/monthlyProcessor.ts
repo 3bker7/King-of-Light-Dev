@@ -2118,18 +2118,17 @@ export function runMonthlyProcessor(
   for (const [good, units] of Object.entries(spendRes.supplyVolumes ?? {})) {
     nextDailySold[good] = (nextDailySold[good] ?? 0) + Math.round(units / 30);
   }
-  // World-demand trade volumes move the shared price by their real
-  // market meaning: exports are neighboring kingdoms' DEMAND buying
-  // our surplus (price support/up), imports are neighboring supply
-  // entering our market (price down). Counting matched export demand
-  // as unmatched local supply crashed fish/crops/water to the 1-silver
-  // floor in measurement, destroying export and food revenue.
-  for (const [good, units] of Object.entries(tradeSoldVolumes)) {
-    nextDailyBought[good] = (nextDailyBought[good] ?? 0) + Math.round((units ?? 0) / 300);
-  }
-  for (const [good, units] of Object.entries(tradeBoughtVolumes)) {
-    nextDailySold[good] = (nextDailySold[good] ?? 0) + Math.round((units ?? 0) / 300);
-  }
+  // Matched world-demand trade is price-NEUTRAL: an export is neighbor
+  // demand already met by our surplus supply, an import is neighbor
+  // supply already met by our deficit demand. Injecting matched export
+  // volume as net bought pressure ratcheted crops to 25 silver (anchor
+  // 9) by month 36 despite 538-828 units in stock (measured 4x6x36,
+  // 2026-12-09/10) and inflated the basket to 133-142. Counting it as
+  // unmatched supply crashed prices to the floor in earlier measurement.
+  // Only UNMATCHED pressure (citizen net demand/supply above) moves the
+  // silver price — supply/demand balance per owner ruling 2026-12-08.
+  void tradeSoldVolumes;
+  void tradeBoughtVolumes;
   const nextBankNetWorthWarnMonth = bankRes.lastBankNetWorthWarnMonth;
   for (const item of bankRes.ledgerItems) {
     pushLedger(item.kind, item.amount, item.labelAr);

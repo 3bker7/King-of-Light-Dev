@@ -76,7 +76,7 @@ export const CLASS_SCORE_BAND_BONUS: Record<0 | 1 | 2, number> = {
 
 /** Enter/exit score bands (exit < enter = the hysteresis gap). */
 export const CLASS_BANDS = {
-  investor: { enter: 220, exit: 150 },
+  investor: { enter: 520, exit: 420 },
   rich: { enter: 420, exit: 330 },
   middle: { enter: 140, exit: 105 },
 } as const;
