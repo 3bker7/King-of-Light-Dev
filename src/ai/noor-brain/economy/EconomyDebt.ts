@@ -43,7 +43,12 @@ export interface DebtRule {
 }
 
 export const DEBT_DEFAULTS: DebtRule = {
-  interest_rate: 0.10,
+  // No interest by default. Charging interest is a design choice with no source behind it, and it is the one part of
+  // this rule that can run away: measured at 10% a year, the stock of debt at year 120 was 21,693 against 13,592 with
+  // no interest on seed 5, and 50,649 against 12,085 on seed 13, and in a kingdom where nobody dies it reached 3.5
+  // million coin for 117 people, because a balance that can never be collected compounds with nothing to collect it
+  // from. A number that has to be capped to stay sane is not yet a mechanism.
+  interest_rate: 0,
   repay_share_of_income: 0.25,
 };
 
