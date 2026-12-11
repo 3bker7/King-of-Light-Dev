@@ -16,8 +16,8 @@ import {
   entryProgressDetail,
   isEntryReady,
   loadingStallNote,
-  LOADING_TIPS_AR,
-  pickLoadingTip,
+  pickSmartLoadingTip,
+  readKingdomSnapshot,
   prepareInternalSettings,
   type BootStepId,
 } from './bootMilestone';
@@ -101,12 +101,12 @@ import {
 type StepId = BootStepId;
 
 const STEP_LABELS: Record<StepId, string> = {
-  fonts: 'تحميل خطوط اللعبة',
-  save: 'قراءة مملكتك المحفوظة',
-  world: 'بناء مشهد العالم',
-  auth: 'تجهيز حسابك',
-  page: 'تحميل اللعبة',
-  settings: 'إعدادات داخلية',
+  fonts: 'رايات المملكة',
+  save: 'نستعيد آخر عهدك',
+  world: 'تستيقظ المدينة',
+  auth: 'نستعيد صلتك بالمملكة',
+  page: 'نفتح أبواب المملكة',
+  settings: 'نرتب شؤون المملكة',
 };
 const PENDING_IDENTITY_KEY = 'noor:pending-identity';
 
@@ -170,7 +170,15 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
   const [classifyStuck, setClassifyStuck] = useState(false);
   // V3.21 granular real units (textures/settings sub-checks) + tips.
   const [units, setUnits] = useState<Partial<Record<string, boolean>>>({});
-  const [tipIndex, setTipIndex] = useState(() => pickLoadingTip(Math.random(), -1));
+  const [tip] = useState(() => {
+    let recent: string[] = [];
+    try { recent = JSON.parse(localStorage.getItem('noor:recent-loading-tips') ?? '[]') as string[]; } catch { recent = []; }
+    const chosen = pickSmartLoadingTip(readKingdomSnapshot(), Array.isArray(recent) ? recent : [], Math.random());
+    if (chosen) {
+      try { localStorage.setItem('noor:recent-loading-tips', JSON.stringify([...recent.slice(-9), chosen.id])); } catch { /* best effort */ }
+    }
+    return chosen;
+  });
   const [loadElapsedMs, setLoadElapsedMs] = useState(0);
   const [redirectLost, setRedirectLost] = useState(false);
   const [authTimedOut, setAuthTimedOut] = useState(false);
@@ -386,11 +394,10 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
     const started = Date.now();
     const t = window.setInterval(() => {
       setLoadElapsedMs(Date.now() - started);
-      setTipIndex((prev) => pickLoadingTip(Math.random(), prev));
     }, 4000);
     return () => window.clearInterval(t);
   }, []);
-  const detail = entryProgressDetail({ ...units, page: done.page, fonts: done.fonts, auth: done.auth, save: done.save, world: done.world });
+  const detail = entryProgressDetail({ ...units, page: done.page && !timedOutSteps.page, fonts: done.fonts && !timedOutSteps.fonts, auth: done.auth && !authTimedOut, save: done.save && !timedOutSteps.save, world: done.world && !timedOutSteps.world });
   const progress = detail.percent;
   const stallNote = loadingStallNote(loadElapsedMs, detail.pending);
   const loaded = isEntryReady(done);
@@ -574,7 +581,7 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
             <div className="entry-state-loading">
               <div className="flex items-end justify-between">
                 <div className="text-sm font-bold text-[#FBF3DF]">
-                  جارٍ تجهيز المملكة…
+                  مملكتك تستيقظ لاستقبالك…
                 </div>
                 <div className="tabular-nums-latin text-2xl font-extrabold text-[#F5C04E]">
                   {progress}%
@@ -597,7 +604,7 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
               </div>
               <ul className="mt-4 space-y-2">
                 {BOOT_STAGES.map((stage, stageIndex) => {
-                  const stageDone = stage.steps.every((id) => done[id]);
+                  const stageDone = stage.steps.every((id) => done[id] && !timedOutSteps[id] && !(id === 'auth' && authTimedOut));
                   const isCurrent =
                     !stageDone &&
                     BOOT_STAGES.slice(0, stageIndex).every((s) =>
@@ -640,13 +647,13 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
                 })}
               </ul>
               <p className="mt-3 text-center text-xs font-bold text-[#FBF3DF]/70">
-                اكتمل {detail.doneUnits} من {detail.totalUnits} خطوة حقيقية
+                أنجزنا {detail.doneUnits} من {detail.totalUnits} من شؤون الاستقبال
               </p>
               {stallNote && (
                 <p className="mt-2 text-center text-xs font-bold leading-relaxed text-[#F5C04E]">{stallNote}</p>
               )}
               <p className="loading-tip mt-4 rounded-xl bg-black/25 px-4 py-3 text-center text-sm font-semibold leading-relaxed text-[#FFE9A8]">
-                {LOADING_TIPS_AR[tipIndex]}
+                {tip?.text}
               </p>
               <div className="entry-refresh-bottom mt-5 border-t border-[#C9962E]/25 pt-1">
                 <LoadingRefreshButton />
@@ -891,7 +898,7 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
         </div>
 
         <div className="entry-footer mt-4 text-center text-xs font-semibold text-[#FBF3DF]/55">
-          التقدم الحقيقي فقط: كل خطوة في الشريط حدثت فعلاً على جهازك.
+          مملكتك تستعد لاستقبالك كما يليق بملكها.
         </div>
       </div>
       {/* Owner 2026-12-10 09:30: published build identifiable before

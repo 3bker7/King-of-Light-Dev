@@ -57,11 +57,11 @@ export interface BootStage {
   weight: number;
 }
 export const BOOT_STAGES: BootStage[] = [
-  { id: 'download', label: 'تحميل اللعبة', steps: ['page', 'fonts'], weight: 20 },
-  { id: 'settings', label: 'إعدادات داخلية', steps: ['settings'], weight: 15 },
-  { id: 'account', label: 'تجهيز حسابك', steps: ['auth'], weight: 20 },
-  { id: 'save', label: 'قراءة مملكتك المحفوظة', steps: ['save'], weight: 20 },
-  { id: 'world', label: 'بناء مشهد العالم', steps: ['world'], weight: 25 },
+  { id: 'download', label: 'نفتح أبواب المملكة', steps: ['page', 'fonts'], weight: 20 },
+  { id: 'settings', label: 'نرتب شؤون المملكة', steps: ['settings'], weight: 15 },
+  { id: 'account', label: 'نستعيد صلتك بالمملكة', steps: ['auth'], weight: 20 },
+  { id: 'save', label: 'نستعيد آخر عهدك', steps: ['save'], weight: 20 },
+  { id: 'world', label: 'تستيقظ المدينة', steps: ['world'], weight: 25 },
 ];
 /** Per-step share of 100 (sums to 100 across all real milestones). */
 export const BOOT_STEP_WEIGHTS: Record<BootStepId, number> = {
@@ -134,17 +134,17 @@ export function entryProgressPercent(
  */
 export interface BootUnit { id: string; label: string }
 export const BOOT_UNITS: BootUnit[] = [
-  { id: 'page', label: 'تحميل اللعبة' },
-  { id: 'fonts', label: 'خطوط اللعبة' },
-  { id: 'settings-quality', label: 'إعداد الجودة' },
-  { id: 'settings-perf', label: 'إعداد الأداء' },
-  { id: 'settings-identity', label: 'بيانات مملكتك' },
-  { id: 'auth', label: 'تجهيز حسابك' },
-  { id: 'save', label: 'قراءة مملكتك المحفوظة' },
-  { id: 'world', label: 'بناء مشهد العالم' },
-  { id: 'tex-ground', label: 'أرض المملكة' },
-  { id: 'tex-terrain', label: 'تضاريس العالم' },
-  { id: 'tex-water', label: 'مياه البحر' },
+  { id: 'page', label: 'نفتح أبواب المملكة' },
+  { id: 'fonts', label: 'رايات المملكة' },
+  { id: 'settings-quality', label: 'نرتب شؤون المملكة' },
+  { id: 'settings-perf', label: 'نوقظ حراس الأبواب' },
+  { id: 'settings-identity', label: 'سجل مملكتك' },
+  { id: 'auth', label: 'نستعيد صلتك بالمملكة' },
+  { id: 'save', label: 'نستعيد آخر عهدك' },
+  { id: 'world', label: 'تستيقظ المدينة' },
+  { id: 'tex-ground', label: 'أرض مملكتك' },
+  { id: 'tex-terrain', label: 'جبال وسهول حولك' },
+  { id: 'tex-water', label: 'بحر مملكتك' },
 ];
 export function entryProgressDetail(done: Partial<Record<string, boolean>>) {
   const totalUnits = BOOT_UNITS.length;
@@ -180,4 +180,74 @@ export function pickLoadingTip(randomValue: number, previousIndex: number): numb
   let idx = Math.min(n - 1, Math.max(0, Math.floor(randomValue * n)));
   if (idx === previousIndex) idx = (idx + 1) % n;
   return idx;
+}
+
+/** ChatGPT opening guidance: the loading screen is a message from the
+ *  kingdom to its king — belonging/curiosity/reassurance, no technical
+ *  words. ONE smart tip per opening, chosen from the kingdom's REAL
+ *  saved state, never repeating the last 10, never inapplicable. */
+export interface KingdomSnapshot {
+  hasSave: boolean; hasShop: boolean; hasClinic: boolean; hasFarm: boolean;
+  hasSea: boolean; population: number; satisfaction: number; gold: number; hunger: boolean;
+}
+export function readKingdomSnapshot(
+  storage: Pick<Storage, 'getItem'> | null = typeof localStorage !== 'undefined' ? localStorage : null,
+): KingdomSnapshot {
+  const empty: KingdomSnapshot = { hasSave: false, hasShop: false, hasClinic: false, hasFarm: false, hasSea: false, population: 0, satisfaction: 0, gold: 0, hunger: false };
+  if (!storage) return empty;
+  try {
+    const raw = storage.getItem('noor-alshaab-save-v1');
+    if (!raw) return empty;
+    const save = JSON.parse(raw) as Record<string, unknown>;
+    const cubes = Array.isArray(save.cubes) ? (save.cubes as Record<string, unknown>[]) : [];
+    const themes = new Set<string>();
+    for (const c of cubes) { if (typeof c.themeId === 'string') themes.add(c.themeId); if (typeof c.secondThemeId === 'string') themes.add(c.secondThemeId); }
+    const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+    return {
+      hasSave: true,
+      hasShop: themes.has('shop') || themes.has('grand_market'),
+      hasClinic: themes.has('clinic'),
+      hasFarm: themes.has('farm') || themes.has('wheat_farm'),
+      hasSea: themes.has('sea'),
+      population: num(save.population), satisfaction: num(save.satisfaction),
+      gold: num(save.gold), hunger: save.hungerFlag === true,
+    };
+  } catch { return empty; }
+}
+export type TipFamily = 'life' | 'build' | 'economy' | 'rule' | 'world';
+export interface LoadingTip { id: string; family: TipFamily; text: string; when: (k: KingdomSnapshot) => boolean }
+export const LOADING_TIP_CATALOG: LoadingTip[] = [
+  { id: 'build-shop', family: 'build', text: 'شعبك ينتظر محلًا يجد فيه طعامه ولباسه — ابنِه اليوم وستدب الحياة في السوق.', when: (k) => k.hasSave && !k.hasShop },
+  { id: 'build-clinic', family: 'build', text: 'لا عيادة في مملكتك بعد؛ المصاب ينتظر رحمتك قبل علاجه.', when: (k) => k.hasSave && !k.hasClinic },
+  { id: 'build-farm', family: 'build', text: 'أرضك تنادي من يزرعها — مزرعة واحدة تبدأ بها خزائن القمح.', when: (k) => k.hasSave && !k.hasFarm },
+  { id: 'life-hunger', family: 'life', text: 'في مملكتك جوعى الآن؛ قرب الطعام من الناس قبل أن يبعدوا عنك.', when: (k) => k.hunger },
+  { id: 'life-shop', family: 'life', text: 'سوقك يعمل وشعبك يشتري منه — كلما تنوعت البضاعة ازداد الرضا.', when: (k) => k.hasShop },
+  { id: 'life-clinic', family: 'life', text: 'عيادتك تعالج مصابيك فعلًا؛ صحة الشعب جزء من قوة المملكة.', when: (k) => k.hasClinic },
+  { id: 'economy-rich', family: 'economy', text: 'خزنتك عامرة يا مولاي؛ مالٌ يُستثمر في الشعب يعود أضعافًا.', when: (k) => k.gold >= 1000 },
+  { id: 'economy-poor', family: 'economy', text: 'الخزنة خفيفة هذه الأيام؛ راقب البورصة واشترِ وقت الرخص.', when: (k) => k.hasSave && k.gold < 200 },
+  { id: 'economy-bourse', family: 'economy', text: 'أسعار البورصة تتحرك كل يوم، والملك اليقظ يسبق السوق بخطوة.', when: () => true },
+  { id: 'rule-low-satisfaction', family: 'rule', text: 'رضا شعبك منخفض؛ اسمع شكواهم قبل أن يختاروا حاكمًا غيرك.', when: (k) => k.hasSave && k.satisfaction > 0 && k.satisfaction < 50 },
+  { id: 'rule-high-satisfaction', family: 'rule', text: 'شعبك راضٍ عنك، وسمعتك تجذب عائلات جديدة إلى أبوابك.', when: (k) => k.satisfaction >= 70 },
+  { id: 'rule-decisions', family: 'rule', text: 'كل قرار تتخذه يترك أثرًا، ومملكتك لا تشبه أي مملكة أخرى.', when: () => true },
+  { id: 'world-sea', family: 'world', text: 'بحرك يطعم شعبك سمكًا ويبقى بحرًا كما هو — نعمة لا تُردم.', when: (k) => k.hasSea },
+  { id: 'world-neighbours', family: 'world', text: 'جيرانك بجوارك على الخريطة؛ زُر ملكًا ترَ ما بناه قبلك.', when: () => true },
+  { id: 'world-new', family: 'world', text: 'مملكة جديدة تولد اليوم على يديك — ابدأ بالطعام والسوق والعدل.', when: (k) => !k.hasSave },
+  { id: 'life-people', family: 'life', text: 'ناسك يعيشون يومهم في مملكتك؛ قرب بيوتهم من عملهم وسوقهم.', when: (k) => k.population > 0 },
+  { id: 'economy-tax', family: 'economy', text: 'الضريبة العادلة تملأ الخزنة دون أن تفرغ بيوت الشعب.', when: () => true },
+  { id: 'rule-reputation', family: 'rule', text: 'سمعة الحاكم تسبقه إلى الممالك المجاورة قبل جيوشه وأمواله.', when: () => true },
+  { id: 'world-forest', family: 'world', text: 'الغابة على السهل الأخضر خشب مملكتك، وسعرها ربع الأرض.', when: () => true },
+  { id: 'world-coast', family: 'world', text: 'بين البحر واليابسة شاطئ رملي يليق بمملكة عظيمة.', when: () => true },
+  { id: 'life-family', family: 'life', text: 'حين يرضى الشعب تتزوج العائلات وتكبر المملكة من داخلها.', when: () => true },
+  { id: 'build-land', family: 'build', text: 'الأرض التي تشتريها تبقى مستوية جاهزة للبناء فورًا.', when: () => true },
+];
+export function applicableLoadingTips(k: KingdomSnapshot): LoadingTip[] {
+  return LOADING_TIP_CATALOG.filter((t) => t.when(k));
+}
+/** One tip, excluding the last 10 shown; falls back only if pool exhausted. */
+export function pickSmartLoadingTip(k: KingdomSnapshot, recentIds: string[], randomValue: number): LoadingTip | null {
+  const pool = applicableLoadingTips(k);
+  if (pool.length === 0) return null;
+  const fresh = pool.filter((t) => !recentIds.slice(-10).includes(t.id));
+  const choices = fresh.length > 0 ? fresh : pool;
+  return choices[Math.min(choices.length - 1, Math.max(0, Math.floor(randomValue * choices.length)))];
 }
