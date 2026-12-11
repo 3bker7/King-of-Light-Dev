@@ -2,6 +2,7 @@ import { computeProvinces } from '../game/provinces';
 import { buildKingdomShape } from '../game/kingdomShape';
 import type { GameState } from '../game/types';
 import { getFirebaseServices, isOnlineWorldEnabled } from './firebase';
+import { firebaseConfig } from './firebaseConfig';
 import { pickSpawnCellBFS } from './worldSpawn';
 import {
   computeGoldBand,
@@ -188,7 +189,7 @@ const POPUP_FALLBACK_CODES = [
 ] as const;
 
 function isPopupFallbackError(err: unknown): boolean {
-  const raw = err instanceof Error ? err.message : '';
+  const raw = authErrorText(err);
   return POPUP_FALLBACK_CODES.some((code) => raw.includes(code));
 }
 
@@ -239,6 +240,40 @@ export function consumeRedirectSignInPending(maxAgeMs: number): boolean {
   }
 }
 
+/** V3.23: Firebase errors carry the code on err.code; message alone
+ *  hid the real reason behind a generic player message. */
+export function authErrorText(err: unknown): string {
+  const e = err as { code?: unknown; message?: unknown } | null;
+  const code = typeof e?.code === 'string' ? e.code : '';
+  const msg = err instanceof Error ? err.message : typeof e?.message === 'string' ? e.message : '';
+  return `${code} ${msg}`;
+}
+
+const API_KEY_REFERRER_BLOCKED = 'NOOR_API_KEY_REFERRER_BLOCKED';
+
+/** V3.23 preflight, root cause proven live 2026-12-11: the dev domain
+ *  was in Firebase authorizedDomains yet identitytoolkit returned 403
+ *  from its referer (200 from the public domain) — the web API key's
+ *  HTTP referrer restrictions in Google Cloud Console did not include
+ *  it. Probe first so the player/owner sees that exact reason instead
+ *  of a generic failure. Network failure never blocks sign-in. */
+async function assertApiKeyAllowsThisDomain(): Promise<void> {
+  if (!firebaseConfig?.apiKey || typeof fetch !== 'function') return;
+  let res: Response;
+  try {
+    res = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/projects?key=${encodeURIComponent(firebaseConfig.apiKey)}`,
+    );
+  } catch {
+    return; // offline/CORS: let the real sign-in attempt decide
+  }
+  if (res.status === 403) {
+    throw new Error(
+      `${API_KEY_REFERRER_BLOCKED} ${typeof location !== 'undefined' ? location.hostname : ''}`,
+    );
+  }
+}
+
 export async function signInWithGoogle(): Promise<OnlineWorldUser | null> {
   const services = await getFirebaseServices();
   if (!services) {
@@ -247,6 +282,7 @@ export async function signInWithGoogle(): Promise<OnlineWorldUser | null> {
   const { GoogleAuthProvider, signInWithPopup, signInWithRedirect } =
     await import('firebase/auth');
   const provider = new GoogleAuthProvider();
+  await assertApiKeyAllowsThisDomain();
   try {
     const cred = await signInWithPopup(services.auth, provider);
     clearRedirectSignInPending();
@@ -448,7 +484,7 @@ export async function updateWorldKingdomRegistry(
  * plumbing, not something a player can act on.
  */
 export function playerAuthErrorAr(err: unknown, fallbackAr: string): string {
-  const raw = err instanceof Error ? err.message : '';
+  const raw = authErrorText(err);
   if (raw.includes('غير مُفعّل')) {
     return 'العالم المشترك غير مفعّل في هذه النسخة بعد';
   }
@@ -479,6 +515,16 @@ export function playerAuthErrorAr(err: unknown, fallbackAr: string): string {
   }
   if (raw.includes('auth/account-exists-with-different-credential')) {
     return 'هذا البريد مسجّل بطريقة دخول مختلفة — جرّب الطريقة التي سجّلت بها أول مرة';
+  }
+  if (
+    raw.includes(API_KEY_REFERRER_BLOCKED) ||
+    raw.includes('auth/api-key-not-valid') ||
+    raw.includes('API_KEY_HTTP_REFERRER_BLOCKED') ||
+    raw.includes('requests-from-referer')
+  ) {
+    const host =
+      typeof location !== 'undefined' ? location.hostname : 'هذا الرابط';
+    return `الدخول بحساب Google محجوب على ${host} بقيود مفتاح API (HTTP referrer) — أضف https://${host}/* إلى قيود المفتاح في Google Cloud Console، أو العب كضيف الآن`;
   }
   if (raw.includes('auth/unauthorized-domain')) {
     return 'الدخول بحساب Google غير مفعّل على هذا الرابط بعد — العب كضيف أو جرّب رابط الجمهور';

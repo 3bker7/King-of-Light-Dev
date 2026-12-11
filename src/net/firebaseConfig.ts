@@ -24,7 +24,9 @@ export interface FirebaseWebConfig {
  * Firebase Auth's authorized domains. V3.22: dev-elsh3b.pages.dev
  * (development domain, created 2026-12-10) MUST also be added to BOTH
  * Firebase Auth authorized domains AND the API-key HTTP-referrer list,
- * or Google sign-in fails there with auth/unauthorized-domain while
+ * or Google sign-in fails there (proven 2026-12-11: authorizedDomains alone
+ * was NOT enough — identitytoolkit 403 until https://dev-elsh3b.pages.dev/*
+ * is also in the API-key HTTP referrer list) while
  * guest play keeps working — code cannot grant itself that domain. The authDomain below is Firebase's
  * standard handler domain for THIS project — not a site of ours.
  *
