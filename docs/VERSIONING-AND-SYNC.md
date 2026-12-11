@@ -10,3 +10,4 @@
 - Development **V3.16** (2026-12-11): realistic animated entry progress — five real stages (download/internal settings/account/save/world), weighted settled milestones only, no fake 100; settings and account are actually prepared during loading.
 - Development **V3.17** (2026-12-11): no treatment and no treatment message without a built, operating clinic — untreated medicine-requiring cases stay/worsen/complain; degraded clinic gives no health/population benefit.
 - Development **V3.18** (2026-12-11): no fake life — daily eating/drinking only through a real shop/producer/well; otherwise shortage, hunger and a named complaint. Clothes/cafe/food-basket gates pinned by test.
+- Development **V3.19** (2026-12-11): brother/neighbours visible beside me — kingdoms fetched around the registered position (not stale origin), neighbour name label on the ground (unfogged), gold ring + adjacent-neighbours list with visit on the map, no search needed.

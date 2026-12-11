@@ -144,6 +144,14 @@ export function WorldMapOverlay({
   }, [agreements, myUid]);
 
   const selectedKingdom = selectedUid ? kingdomByUid.get(selectedUid) ?? null : null;
+  // V3.19: kingdoms directly beside me (Chebyshev 1), listed without search.
+  const adjacentNeighbours = useMemo(
+    () =>
+      nearestOtherKingdoms.filter(
+        (k) => Math.max(Math.abs(k.wx - myPos.wx), Math.abs(k.wy - myPos.wy)) === 1
+      ),
+    [nearestOtherKingdoms, myPos.wx, myPos.wy]
+  );
 
   const selectedAgreements = useMemo(() => {
     if (!myUid || !selectedKingdom || selectedKingdom.uid === myUid) return [];
@@ -277,6 +285,20 @@ export function WorldMapOverlay({
 
       const r = populationRadius(k.population) * Math.max(0.75, Math.min(1.25, zoom));
       const isMine = myUid !== null && k.uid === myUid;
+      // V3.19: adjacent neighbours (the brother beside me) are ringed
+      // in gold on the map — visible at a glance, no search needed.
+      const isAdjacent =
+        !isMine &&
+        Math.max(Math.abs(k.wx - myPos.wx), Math.abs(k.wy - myPos.wy)) === 1;
+      if (isAdjacent) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, r + 7, 0, Math.PI * 2);
+        ctx.strokeStyle = '#C9962E';
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+        ctx.restore();
+      }
       const isSelected = selectedUid === k.uid;
 
       if (isMine) {
@@ -447,6 +469,21 @@ export function WorldMapOverlay({
             <span className="shrink-0">ID اللاعب:</span>
             <span className="truncate tabular-nums-latin" dir="ltr">{myPlayerId}</span>
             <button type="button" onClick={() => void copyMyId()} className="ms-auto shrink-0 px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25">{idCopied ? 'تم النسخ' : 'نسخ'}</button>
+          </div>
+        )}
+        {adjacentNeighbours.length > 0 && (
+          <div className="px-4 py-2 bg-[#FFF3D6] border-b border-[#E3D3AC] shrink-0">
+            <div className="text-[11px] font-extrabold text-[#6F4E12] mb-1.5">جيرانك الملاصقون — بجانبك مباشرة:</div>
+            <div className="flex flex-wrap gap-1.5">
+              {adjacentNeighbours.map((k) => (
+                <span key={k.uid} className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#C9962E] px-2.5 py-1 text-[11px] font-extrabold text-[#2B2118]">
+                  {k.nameAr} · {k.rulerName}
+                  {onVisitKingdom && (
+                    <button type="button" className="text-[#14524A] underline underline-offset-2" onClick={() => onVisitKingdom(k)}>زيارة</button>
+                  )}
+                </span>
+              ))}
+            </div>
           </div>
         )}
         <div className="px-4 py-2 bg-[#FDF8EC] border-b border-[#E3D3AC] shrink-0">

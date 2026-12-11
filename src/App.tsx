@@ -1011,6 +1011,11 @@ export default function App() {
         writeCloudSlotOwnerUid(worldUser.uid);
       }
 
+      // V3.19: neighbours must be fetched around my REGISTERED
+      // position — the pre-registration state pos can be null/stale,
+      // which fetched kingdoms around the origin and hid the brother
+      // standing right beside me.
+      let registeredPos = workingState.myWorldPos ?? { wx: 0, wy: 0 };
       // Element 1.2: Register or refresh worldKingdoms/{uid} with deterministic BFS spawn
       try {
         const { kingdom } = await registerOrLoadWorldKingdom(
@@ -1018,6 +1023,7 @@ export default function App() {
           workingState
         );
         if (!active) return;
+        registeredPos = { wx: kingdom.wx, wy: kingdom.wy };
         setMyWorldKingdom(kingdom);
         dispatch({
           type: 'SET_WORLD_PROFILE',
@@ -1070,7 +1076,7 @@ export default function App() {
 
       if (active) {
         // Hydrate Shared World directory, market, embassies, visas & daily newsletter
-        const myPosNow = workingState.myWorldPos ?? { wx: 0, wy: 0 };
+        const myPosNow = registeredPos;
         const epochDay = getWorldEpochDay(Date.now());
         const [
           nearestKingdoms,

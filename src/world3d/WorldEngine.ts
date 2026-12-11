@@ -403,6 +403,33 @@ function createBankPennantTexture(): THREE.CanvasTexture {
 }
 
 // V5 Prompt 1 Element 2: Procedural glowing moon disc texture (zero external assets)
+/** V3.19: floating name label over a neighbouring capital. */
+function makeNeighbourNameSprite(nameAr: string): THREE.Sprite {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512; canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = 'rgba(10,42,37,0.88)';
+    const r = 28;
+    ctx.beginPath();
+    ctx.roundRect(6, 22, 500, 84, r);
+    ctx.fill();
+    ctx.strokeStyle = '#C9962E'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.fillStyle = '#FBF3DF';
+    ctx.font = '800 44px Cairo, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(nameAr.slice(0, 24), 256, 66, 470);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  const sprite = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: tex, transparent: true, fog: false, depthTest: false })
+  );
+  sprite.scale.set(26, 6.5, 1);
+  sprite.position.y = 21;
+  sprite.renderOrder = 20;
+  return sprite;
+}
+
 function createMoonDiscTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 128;
@@ -1580,8 +1607,8 @@ export class WorldEngine {
       const g = new THREE.Group();
       // V3.8: no separate neighbour ground disc — capital stands
       // on the one continuous terrain, so no sandbox border ring.
-      const wallMat = new THREE.MeshBasicMaterial({ color: 0xf3e2c2 });
-      const roofMat = new THREE.MeshBasicMaterial({ color: pat.plateau });
+      const wallMat = new THREE.MeshBasicMaterial({ color: 0xf3e2c2, fog: false });
+      const roofMat = new THREE.MeshBasicMaterial({ color: pat.plateau, fog: false });
       const blocks: Array<[number,number,number,number]> = [[0,0,10,12],[-14,8,6,6],[14,8,6,6],[-12,-12,5,5],[12,-12,5,5]];
       for (const [bx,bz,w,h] of blocks) {
         const body = new THREE.Mesh(new THREE.BoxGeometry(w,h,w), wallMat);
@@ -1592,8 +1619,11 @@ export class WorldEngine {
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.18,16,6), roofMat);
       pole.position.y = 8; g.add(pole);
       const flag = new THREE.Mesh(new THREE.PlaneGeometry(5,2.6),
-        new THREE.MeshBasicMaterial({ color: 0xd4af37, side: THREE.DoubleSide }));
+        new THREE.MeshBasicMaterial({ color: 0xd4af37, side: THREE.DoubleSide, fog: false }));
       flag.position.set(2.6,14.6,0); g.add(flag);
+      // V3.19: the neighbour's name readable on the ground beside me,
+      // no search and no map needed to know whose kingdom this is.
+      g.add(makeNeighbourNameSprite(n.nameAr));
       g.position.set(x,0,z);
       this.neighbourGroup.add(g);
     }
