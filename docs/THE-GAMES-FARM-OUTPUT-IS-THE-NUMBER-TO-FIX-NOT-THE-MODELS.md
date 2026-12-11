@@ -1,3 +1,10 @@
+> **Correction at the head.** The last line of this note says a ten-year payback would mean about a hundred and thirty
+> crops a year. That figure ignored the farm's wage bill, which is two hundred and forty gold a year against a thirty gold
+> build: the wage bill, not the build, is what the output has to cover. Counted properly, a ten-year payback needs revenue
+> of two hundred and forty three gold a year, which is **two thousand seven hundred crops a year, not a hundred and
+> thirty**, a cut of sixteen times rather than three hundred. The argument of the note is unaffected: the game's farm
+> output is still the implausible number. The arithmetic was mine and it was wrong.
+
 # The game's farm output is the number to fix, not the model's
 
 Written 2026-12-11 as a recommendation with its reasons, from the four measurements before it. A design opinion, not a
