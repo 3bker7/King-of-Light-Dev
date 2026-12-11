@@ -1594,6 +1594,9 @@ export class WorldEngine {
     for (const child of [...this.neighbourGroup.children]) {
       this.neighbourGroup.remove(child);
       child.traverse((o) => {
+        // V3.26: real building visuals share the building library's
+        // geometries/materials with my own kingdom — never dispose.
+        if (o.userData.sharedBuildingLib) return;
         const m = o as THREE.Mesh;
         m.geometry?.dispose?.();
         const mat = m.material as THREE.Material | undefined;
@@ -1612,39 +1615,45 @@ export class WorldEngine {
       // themed colours/heights — never the old generic white castle.
       // No published shape yet: a silhouette scaled by his real
       // population, still coloured by his terrain pattern.
-      const THEME_STYLE: Record<string, { color: number; h: number }> = {
-        palace: { color: 0xf3e2c2, h: 13 }, house: { color: 0xe8d3ac, h: 5 },
-        farm: { color: 0x7fae4c, h: 2 }, wheat_farm: { color: 0xd9b84a, h: 2 },
-        sea: { color: 0x2e7fa8, h: 1 }, orchard: { color: 0x4c8a3f, h: 3 },
-        pasture: { color: 0xa8c686, h: 2 }, shop: { color: 0xc9962e, h: 6 },
-        grand_market: { color: 0xb8860b, h: 8 }, bakery: { color: 0xd9a05b, h: 5 },
-        clinic: { color: 0xfbf3df, h: 7 }, mosque: { color: 0x14524a, h: 10 },
-        school: { color: 0x8ab4d6, h: 6 }, theater: { color: 0x9b59b6, h: 7 },
-        well: { color: 0x5b8db8, h: 3 },
-      };
+      // V3.26: HIS real buildings with the game's own models,
+      // colours and shapes (createBuildingVisual, compressed to the
+      // neighbour scale) — never generic white/pale boxes. Themes
+      // missing from the old style table (diamond_shop, signal_tower,
+      // cemetery, farm…) fell back to pale plateau colour: the white
+      // shapes the owner saw while the banner named real buildings.
       const cells = n.shape?.cells ?? [];
       if (cells.length > 0) {
         const seen = new Map<string, number>();
         for (const cell of cells) {
-          const style = THEME_STYLE[cell.theme] ?? { color: pat.plateau, h: 5 };
           const key = `${cell.r},${cell.c}`;
           const stack = seen.get(key) ?? 0;
           seen.set(key, stack + 1);
           const bx = (cell.c - 5.5) * 4.2 + (stack ? 1.1 : -1.1);
           const bz = (cell.r - 5.5) * 4.2;
-          const w = cell.theme === 'palace' ? 7 : 3.4;
-          const body = new THREE.Mesh(
-            new THREE.BoxGeometry(w, style.h, w),
-            new THREE.MeshBasicMaterial({ color: style.color, fog: false })
-          );
-          body.position.set(bx, style.h / 2, bz);
-          g.add(body);
-          if (style.h >= 5) {
-            const roof = new THREE.Mesh(new THREE.ConeGeometry(w * 0.72, w * 0.55, 4), roofMat);
-            roof.position.set(bx, style.h + w * 0.27, bz);
-            roof.rotation.y = Math.PI / 4;
-            g.add(roof);
+          if (cell.theme === 'sea') {
+            const water = new THREE.Mesh(
+              new THREE.BoxGeometry(4.2, 0.5, 4.2),
+              new THREE.MeshBasicMaterial({ color: 0x2e7fa8, fog: false })
+            );
+            water.position.set(bx, 0.25, bz);
+            g.add(water);
+            continue;
           }
+          const handle = createBuildingVisual(
+            this.buildingLib,
+            `visit-${n.uid}-${cell.r}-${cell.c}-${stack}-${cell.theme}`,
+            cell.r * 12 + cell.c,
+            (stack ? 1 : 0) as 0 | 1,
+            cell.theme,
+            false,
+            'base',
+            { mergeBodies: false, touchSafe: this.coarsePointer }
+          );
+          handle.root.scale.setScalar(0.42);
+          handle.root.position.set(bx, 0, bz);
+          handle.bodyGroup.scale.set(1, 1, 1);
+          handle.root.traverse((o) => { o.userData.sharedBuildingLib = true; });
+          g.add(handle.root);
         }
       } else {
         // V3.24 honest fallback (shape not published yet): a small

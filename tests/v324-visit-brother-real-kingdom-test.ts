@@ -36,7 +36,7 @@ check('rules keep kingdomShapes owner-write/signed-read', rules.includes('match 
 
 const engine = read('src/world3d/WorldEngine.ts');
 check('fallback is not the old white castle blocks', !engine.includes('wallMat'));
-check('real shape rendered themed in place', engine.includes('n.shape?.cells') && engine.includes('THEME_STYLE'));
+check('real shape rendered themed in place', engine.includes('n.shape?.cells') && engine.includes('createBuildingVisual'));
 
 check('version V3.24', read('src/game/updateGuard.ts').includes("GAME_VERSION = 'V3.24'"));
 check('deploy doc exact', read('docs/V3.24-visit-brother-real-kingdom.md').includes('Firebase Console'));

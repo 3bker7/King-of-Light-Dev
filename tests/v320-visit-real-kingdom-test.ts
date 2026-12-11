@@ -25,7 +25,7 @@ if (shape) {
 }
 const engine = read('src/world3d/WorldEngine.ts');
 check('engine renders neighbour from real shape, not fixed white blocks',
-  engine.includes('n.shape?.cells') && engine.includes('THEME_STYLE'));
+  engine.includes('n.shape?.cells') && engine.includes('createBuildingVisual'));
 const auth = read('src/net/worldAuth.ts');
 check('shape published best-effort (never blocks sign-in)', auth.includes('kingdomShapes') && /publishKingdomShape/.test(auth));
 const map = read('src/net/worldMap.ts');
