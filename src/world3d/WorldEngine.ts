@@ -1622,6 +1622,12 @@ export class WorldEngine {
       const g = new THREE.Group();
       g.position.set(x - 45, 0, z - 45);
       const cells = n.shape?.cells ?? [];
+      // V3.39: his owned land is flat/normal exactly like mine —
+      // before, full relief stood under his buildings/people at
+      // y=0, burying houses to their roofs, the diamond shop to a
+      // platform, and all his people underground.
+      const ownedCenters = [...new Set(cells.map((c) => `${c.r},${c.c}`))]
+        .map((key) => { const [r, c] = key.split(',').map(Number); return cellToWorldCenter(r, c); });
       // His terrain: his seed + pattern colours + real heights,
       // brick kingdom floor under his buildings (pharaonic ground
       // tint when his skin package is pharaonic).
@@ -1638,7 +1644,8 @@ export class WorldEngine {
       for (let i = 0; i < posAttr.count; i++) {
         const lx = posAttr.getX(i) + 45, lz = posAttr.getZ(i) + 45;
         const w = getLandformWeightsAt(lx, lz);
-        const h = Math.max(0, getBaseDesertHeight(lx, lz)) * 0.55;
+        const ownedBlend = getOwnedBlendAt(lx, lz, ownedCenters);
+        const h = Math.max(0, getBaseDesertHeight(lx, lz)) * 0.55 * (1 - ownedBlend);
         posAttr.setY(i, h - 0.06);
         tmpC.copy(cDesert).multiplyScalar(w.desert)
           .add(cPlain.clone().multiplyScalar(w.plain))
@@ -1774,7 +1781,7 @@ export class WorldEngine {
       if (p.t >= 1) { p.t = 0; const tmp = p.from; p.from = p.to; p.to = tmp; }
       const e = p.t;
       p.root.position.lerpVectors(p.from, p.to, e);
-      p.root.position.y = Math.abs(Math.sin(this.elapsedTime * 7 + p.phase)) * 0.22;
+      p.root.position.y = 0.06 + Math.abs(Math.sin(this.elapsedTime * 7 + p.phase)) * 0.22;
       const dx = p.to.x - p.from.x, dz = p.to.z - p.from.z;
       if (dx * dx + dz * dz > 0.01) p.root.rotation.y = Math.atan2(dx, dz);
     }
