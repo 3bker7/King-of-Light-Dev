@@ -639,8 +639,8 @@ export function WorldMapOverlay({
                 <div className="flex items-center gap-2 pt-0.5">
                   <button
                     type="button"
-                    disabled={!onVisitKingdom || chebyshevWorldDistance(selectedKingdom, myPos) > 1}
-                    title={chebyshevWorldDistance(selectedKingdom, myPos) > 1 ? 'الزيارة للممالك المجاورة على الأرض' : 'زيارة المملكة'}
+                    disabled={!onVisitKingdom}
+                    title={'زيارة المملكة'}
                     onClick={() => onVisitKingdom?.(selectedKingdom)}
                     className="flex-1 py-2 px-3 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-45 text-white font-extrabold flex items-center justify-center gap-1.5 transition-colors"
                   >

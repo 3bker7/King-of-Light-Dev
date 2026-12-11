@@ -1708,7 +1708,7 @@ export class WorldEngine {
       // His people, alive: count from his real population (capped
       // for weak phones), pharaonic linen when his skin is
       // pharaonic, walking between his real buildings.
-      const pop = Math.max(0, n.shape?.visual?.population ?? n.population ?? 0);
+      const pop = Math.max(n.shape?.visual?.population ?? 0, n.population ?? 0);
       // V3.34: his published population walks his terrain even
       // before any building layout is published — alive, not an
       // empty fake plot. Ring around his capital centre.

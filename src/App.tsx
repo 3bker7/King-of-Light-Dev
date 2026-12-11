@@ -231,7 +231,7 @@ import {
   requestDissolveEmbassy,
   settleEmbassyPricesDue,
 } from './net/worldEmbassies';
-import { fetchKingdomShape, fetchWorldKingdomsNearest } from './net/worldMap';
+import { fetchKingdomShape, fetchWorldKingdomsNearest, mergeWorldKingdoms, upsertWorldKingdomShape } from './net/worldMap';
 import {
   buyListing,
   cancelListing,
@@ -748,7 +748,7 @@ export default function App() {
         ? { wx: myWorldKingdom.wx, wy: myWorldKingdom.wy }
         : state.myWorldPos ?? { wx: 0, wy: 0 };
       void fetchWorldKingdomsNearest(pos, 200)
-        .then((kingdoms) => { if (kingdoms.length) setWorldKingdoms(kingdoms); })
+        .then((kingdoms) => { if (kingdoms.length) setWorldKingdoms((prev) => mergeWorldKingdoms(prev, kingdoms)); })
         .catch(() => { /* next minute retries */ });
     };
     const id = setInterval(tick, 60000);
@@ -1143,7 +1143,7 @@ export default function App() {
         ]);
         if (!active) return;
 
-        setWorldKingdoms(nearestKingdoms);
+        setWorldKingdoms((prev) => mergeWorldKingdoms(prev, nearestKingdoms));
         setEmbassyAgreements(agreements);
         setMarketListings(activeListings);
         setMyMarketListings(mineListings);
@@ -2927,7 +2927,7 @@ export default function App() {
         fetchMyEmbassyAgreements(worldUser.uid),
         fetchMyEmbassyPayment(worldUser.uid),
       ]);
-      setWorldKingdoms(kingdoms);
+      setWorldKingdoms((prev) => mergeWorldKingdoms(prev, kingdoms));
       setEmbassyAgreements(agreements);
       setPendingEmbassyPaymentGold(payGold);
       const nextPlots = reconcileEmbassyPlots(
@@ -3952,7 +3952,7 @@ export default function App() {
             // so the ground rendering + banner update in place.
             void fetchKingdomShape(kingdom.uid).then((shape) => {
               if (!shape?.cells.length) return;
-              setWorldKingdoms((prev) => prev.map((k) => k.uid === kingdom.uid ? { ...k, shape } : k));
+              setWorldKingdoms((prev) => upsertWorldKingdomShape(prev, kingdom, shape));
               setVisitingKingdom((prev) => prev && prev.uid === kingdom.uid
                 ? { ...prev, buildingsAr: shapeBuildingSummaryAr(shape) } : prev);
             });

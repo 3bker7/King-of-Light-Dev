@@ -215,3 +215,43 @@ export async function fetchKingdomShape(uid: string) {
   } catch { /* visit falls back honestly */ }
   return null;
 }
+
+/**
+ * V3.36: merge a neighbour refresh into the current list WITHOUT
+ * wiping shapes already fetched (e.g. merged on visit from the
+ * legacy kingdomShapes doc). The per-minute refresh used to
+ * replace the list wholesale; when the embedded registry shape
+ * was absent, Mohamed's buildings vanished and the visit showed
+ * empty land. Newest real shape per kingdom always wins.
+ */
+export function mergeWorldKingdoms(
+  prev: readonly WorldKingdom[],
+  next: readonly WorldKingdom[]
+): WorldKingdom[] {
+  const prevByUid = new Map(prev.map((k) => [k.uid, k]));
+  return next.map((k) => {
+    const old = prevByUid.get(k.uid);
+    if (!old?.shape?.cells.length) return k;
+    return { ...k, shape: pickNewerKingdomShape(old.shape, k.shape) };
+  });
+}
+
+/**
+ * V3.36: insert/refresh the visited kingdom with its fetched
+ * shape even when it is absent from the current nearest list,
+ * so the renderer always receives his real buildings.
+ */
+export function upsertWorldKingdomShape(
+  prev: readonly WorldKingdom[],
+  kingdom: WorldKingdom,
+  shape: WorldKingdom['shape']
+): WorldKingdom[] {
+  const mergedShape = pickNewerKingdomShape(
+    prev.find((k) => k.uid === kingdom.uid)?.shape ?? kingdom.shape,
+    shape
+  );
+  if (!prev.some((k) => k.uid === kingdom.uid)) {
+    return [...prev, { ...kingdom, shape: mergedShape }];
+  }
+  return prev.map((k) => (k.uid === kingdom.uid ? { ...k, shape: mergedShape } : k));
+}
