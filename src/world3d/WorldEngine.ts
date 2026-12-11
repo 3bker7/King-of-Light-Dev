@@ -104,6 +104,8 @@ import {
   getLandformWeightsAt,
   getOwnedBlendAt,
   neighbourTerrainHeightAt,
+  neighbourPatchEdgeBlend,
+  neighbourPatchHeightAt,
   getOwnedTerritoryBounds,
   getSeaBasinBlendAt,
   getSeaShoreDistAt,
@@ -425,10 +427,10 @@ function makeNeighbourNameSprite(nameAr: string): THREE.Sprite {
   }
   const tex = new THREE.CanvasTexture(canvas);
   const sprite = new THREE.Sprite(
-    new THREE.SpriteMaterial({ map: tex, transparent: true, fog: false, depthTest: false })
+    new THREE.SpriteMaterial({ map: tex, transparent: true })
   );
-  sprite.scale.set(15, 3.75, 1);
-  sprite.position.y = 21;
+  sprite.scale.set(9, 2.25, 1);
+  sprite.position.y = 10.4;
   sprite.renderOrder = 20;
   return sprite;
 }
@@ -1028,43 +1030,7 @@ export class WorldEngine {
     // the brick-drawn kingdom's owned ground keeps its original
     // sand texture/material untouched (owner 14:08: leave it).
     // One mesh, two draw groups partitioned on rebuild.
-    this.terrainMaterial = new THREE.MeshBasicMaterial({
-      map: this.naturalGroundTexture,
-      vertexColors: true,
-    });
-    // V2.6: sample the Gemini atlas quadrant per biome weight
-    // (desert TL, plain TR, plateau BL, shore BR in image space;
-    // texture v is flipped, so desert/plain are v-high quadrants).
-    // Atlas is bright detail only — vertex colour carries the tint,
-    // so overlaying it cannot darken the screen.
-    this.terrainMaterial.onBeforeCompile = (shader) => {
-      shader.uniforms.uPatternAtlas = { value: this.terrainPatternsTexture };
-      shader.uniforms.uPatternIndex = { value: getKingdomTerrainPatternIndex() };
-      shader.vertexShader = shader.vertexShader
-        .replace('#include <common>',
-          '#include <common>\nattribute vec4 aBiome;\nvarying vec4 vBiome;')
-        .replace('#include <begin_vertex>',
-          '#include <begin_vertex>\nvBiome = aBiome;');
-      shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>',
-          '#include <common>\nvarying vec4 vBiome;\nuniform sampler2D uPatternAtlas;\nuniform float uPatternIndex;')
-        .replace('#include <map_fragment>', `
-          vec2 tileUv = fract(vMapUv);
-          vec2 qUv = 0.02 + tileUv * 0.46;
-          vec4 atlasSample =
-            texture2D(map, qUv + vec2(0.0, 0.5)) * vBiome.x +
-            texture2D(map, qUv + vec2(0.5, 0.5)) * vBiome.y +
-            texture2D(map, qUv + vec2(0.0, 0.0)) * vBiome.z +
-            texture2D(map, qUv + vec2(0.5, 0.0)) * vBiome.w;
-          float pCol = mod(uPatternIndex, 5.0);
-          float pRow = floor(uPatternIndex / 5.0);
-          vec2 pUv = vec2((pCol + fract(vMapUv.x * 0.45)) / 5.0,
-                          1.0 - (pRow + 1.0 - fract(vMapUv.y * 0.45)) / 4.0);
-          vec4 patternSample = texture2D(uPatternAtlas, pUv);
-          float landW = 1.0 - vBiome.w;
-          diffuseColor *= mix(atlasSample, patternSample, 0.38 * landW);`);
-    };
-    this.terrainMaterial.customProgramCacheKey = () => 'v36-flow-patterns';
+    this.terrainMaterial = this.makeTerrainMaterial(getKingdomTerrainPatternIndex());
     this.ownedTerrainMaterial = new THREE.MeshBasicMaterial({
       map: this.brickTexture,
       vertexColors: true,
@@ -1591,6 +1557,47 @@ export class WorldEngine {
     for (const sp of this.seaSparkles) sp.sprite.visible = false;
   }
 
+  // V3.42: ONE natural terrain material for my kingdom AND every
+  // neighbour kingdom — same Gemini atlas, same biome shader,
+  // same Flow pattern tile (his pattern index for his kingdom),
+  // same fog. A bare vertex-colour patch read as a pale floating
+  // slab in the V3.41 visit sim.
+  private makeTerrainMaterial(patternIndex: number): THREE.MeshBasicMaterial {
+    const mat = new THREE.MeshBasicMaterial({
+      map: this.naturalGroundTexture,
+      vertexColors: true,
+    });
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.uPatternAtlas = { value: this.terrainPatternsTexture };
+      shader.uniforms.uPatternIndex = { value: patternIndex };
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>',
+          '#include <common>\nattribute vec4 aBiome;\nvarying vec4 vBiome;')
+        .replace('#include <begin_vertex>',
+          '#include <begin_vertex>\nvBiome = aBiome;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>',
+          '#include <common>\nvarying vec4 vBiome;\nuniform sampler2D uPatternAtlas;\nuniform float uPatternIndex;')
+        .replace('#include <map_fragment>', `
+          vec2 tileUv = fract(vMapUv);
+          vec2 qUv = 0.02 + tileUv * 0.46;
+          vec4 atlasSample =
+            texture2D(map, qUv + vec2(0.0, 0.5)) * vBiome.x +
+            texture2D(map, qUv + vec2(0.5, 0.5)) * vBiome.y +
+            texture2D(map, qUv + vec2(0.0, 0.0)) * vBiome.z +
+            texture2D(map, qUv + vec2(0.5, 0.0)) * vBiome.w;
+          float pCol = mod(uPatternIndex, 5.0);
+          float pRow = floor(uPatternIndex / 5.0);
+          vec2 pUv = vec2((pCol + fract(vMapUv.x * 0.45)) / 5.0,
+                          1.0 - (pRow + 1.0 - fract(vMapUv.y * 0.45)) / 4.0);
+          vec4 patternSample = texture2D(uPatternAtlas, pUv);
+          float landW = 1.0 - vBiome.w;
+          diffuseColor *= mix(atlasSample, patternSample, 0.38 * landW);`);
+    };
+    mat.customProgramCacheKey = () => 'v36-flow-patterns';
+    return mat;
+  }
+
   // V3.7: adjacent kingdoms visible on the ground (lightweight
   // capital silhouettes in their own terrain-pattern colours, ~50
   // plots of border in world logic; compressed here to the terrain
@@ -1644,34 +1651,119 @@ export class WorldEngine {
       // platform, and all his people underground.
       const ownedCenters = [...new Set(cells.map((c) => `${c.r},${c.c}`))]
         .map((key) => { const [r, c] = key.split(',').map(Number); return cellToWorldCenter(r, c); });
-      // His terrain: his seed + pattern colours + real heights,
-      // brick kingdom floor under his buildings (pharaonic ground
-      // tint when his skin package is pharaonic).
-      setKingdomTerrainSeed(n.seed);
+      // His terrain (V3.42): SAME natural ground as mine — atlas,
+      // biome shader, his Flow pattern, fog, wilderness colour
+      // field — with his seed/relief inside and a rim that blends
+      // height+colour+biome into the surrounding world terrain, so
+      // no pale floating slab and no visible border. Surrounding
+      // samples are taken under MY seed before switching to his.
+      if (this.myTerrainIdentity) setKingdomTerrainSeed(terrainSeedForIdentity(this.myTerrainIdentity));
       const seg = 112, size = 185;
       const geo = new THREE.PlaneGeometry(size, size, seg, seg);
       geo.rotateX(-Math.PI / 2);
       const posAttr = geo.attributes.position as THREE.BufferAttribute;
+      const uvAttr = geo.attributes.uv as THREE.BufferAttribute;
+      const myPal = this.terrainPalette();
+      const surroundH = new Float32Array(posAttr.count);
+      const surroundCol = new Float32Array(posAttr.count * 3);
+      const surroundBiome = new Float32Array(posAttr.count * 4);
+      {
+        const c = new THREE.Color(), bt = new THREE.Color();
+        for (let i = 0; i < posAttr.count; i++) {
+          const wx = x + posAttr.getX(i), wz = z + posAttr.getZ(i);
+          const h = getTerrainHeightAt(wx, wz, this.seaCoords);
+          surroundH[i] = h;
+          const { lf, basinBlend } = this.wildernessColourAt(
+            wx, wz, h, 0, 1, 0, this.seaCoords, 0, myPal, c, bt);
+          surroundCol[i * 3] = c.r; surroundCol[i * 3 + 1] = c.g; surroundCol[i * 3 + 2] = c.b;
+          const landW = 1 - basinBlend;
+          surroundBiome[i * 4] = lf.desert * landW;
+          surroundBiome[i * 4 + 1] = lf.plain * landW;
+          surroundBiome[i * 4 + 2] = lf.plateau * landW;
+          surroundBiome[i * 4 + 3] = basinBlend;
+          const w = terrainWorldUv(wx, wz);
+          uvAttr.setXY(i, w.u, w.v);
+        }
+      }
+      setKingdomTerrainSeed(n.seed);
+      const hisPal = this.terrainPalette();
       const colors = new Float32Array(posAttr.count * 3);
-      const cDesert = new THREE.Color(pat.desert);
-      const cPlain = new THREE.Color(pat.plain);
-      const cPlateau = new THREE.Color(pat.plateau);
-      const tmpC = new THREE.Color();
-      for (let i = 0; i < posAttr.count; i++) {
-        const lx = posAttr.getX(i) + 45, lz = posAttr.getZ(i) + 45;
-        const w = getLandformWeightsAt(lx, lz);
-        const h = neighbourTerrainHeightAt(lx, lz, ownedCenters);
-        posAttr.setY(i, h - 0.06);
-        tmpC.copy(cDesert).multiplyScalar(w.desert)
-          .add(cPlain.clone().multiplyScalar(w.plain))
-          .add(cPlateau.clone().multiplyScalar(w.plateau));
-        colors[i * 3] = tmpC.r; colors[i * 3 + 1] = tmpC.g; colors[i * 3 + 2] = tmpC.b;
+      const biome = new Float32Array(posAttr.count * 4);
+      {
+        const c = new THREE.Color(), bt = new THREE.Color();
+        for (let i = 0; i < posAttr.count; i++) {
+          const px = posAttr.getX(i), pz = posAttr.getZ(i);
+          const lx = px + 45, lz = pz + 45;
+          const blend = neighbourPatchEdgeBlend(px, pz);
+          const h = neighbourPatchHeightAt(px, pz, ownedCenters, surroundH[i]);
+          posAttr.setY(i, h);
+          const { lf, basinBlend } = this.wildernessColourAt(
+            lx, lz, neighbourTerrainHeightAt(lx, lz, ownedCenters),
+            0, 1, 0, [], 0, hisPal, c, bt);
+          colors[i * 3] = surroundCol[i * 3] * (1 - blend) + c.r * blend;
+          colors[i * 3 + 1] = surroundCol[i * 3 + 1] * (1 - blend) + c.g * blend;
+          colors[i * 3 + 2] = surroundCol[i * 3 + 2] * (1 - blend) + c.b * blend;
+          const landW = 1 - basinBlend;
+          const hb = [lf.desert * landW, lf.plain * landW, lf.plateau * landW, basinBlend];
+          for (let k = 0; k < 4; k++)
+            biome[i * 4 + k] = surroundBiome[i * 4 + k] * (1 - blend) + hb[k] * blend;
+        }
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      geo.setAttribute('aBiome', new THREE.BufferAttribute(biome, 4));
       geo.computeVertexNormals();
-      const terrain = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }));
+      const terrain = new THREE.Mesh(geo, this.makeTerrainMaterial(n.patternIndex % KINGDOM_TERRAIN_PATTERNS.length));
       terrain.position.set(45, 0, 45);
+      terrain.receiveShadow = true;
       g.add(terrain);
+      // His wilderness life (V3.42): instanced trees on his plains,
+      // rocks on his plateaus, scrub on his desert — seeded by his
+      // identity, never on his owned cells/buildings, sitting on
+      // his terrain height. Three draw calls per neighbour.
+      {
+        let prng = (n.seed ^ 0x51ab3c9d) >>> 0;
+        const prand = () => { prng = (Math.imul(prng, 1664525) + 1013904223) >>> 0; return prng / 4294967296; };
+        const trees: Array<{ x: number; z: number; s: number; r: number }> = [];
+        const rocks: typeof trees = [];
+        const scrub: typeof trees = [];
+        for (let i = 0; i < 260 && trees.length + rocks.length + scrub.length < 110; i++) {
+          const a = prand() * Math.PI * 2;
+          const dist = 20 + prand() * 58;
+          const lx = 45 + Math.cos(a) * dist, lz = 45 + Math.sin(a) * dist;
+          if (ownedCenters.some((oc) => Math.hypot(oc.x - lx, oc.z - lz) < 15)) continue;
+          const w = getLandformWeightsAt(lx, lz);
+          const item = { x: lx, z: lz, s: 0.8 + prand() * 0.7, r: prand() * Math.PI * 2 };
+          if (w.plain >= w.plateau && w.plain >= w.desert) trees.push(item);
+          else if (w.plateau >= w.desert) rocks.push(item);
+          else scrub.push(item);
+        }
+        const dummy = new THREE.Object3D();
+        const place = (mesh: THREE.InstancedMesh, items: typeof trees, yOff: number) => {
+          items.forEach((it, idx) => {
+            dummy.position.set(it.x, neighbourTerrainHeightAt(it.x, it.z, ownedCenters) + yOff * it.s, it.z);
+            dummy.rotation.set(0, it.r, 0);
+            dummy.scale.setScalar(it.s);
+            dummy.updateMatrix();
+            mesh.setMatrixAt(idx, dummy.matrix);
+          });
+          mesh.count = items.length;
+          mesh.instanceMatrix.needsUpdate = true;
+          mesh.frustumCulled = false;
+          g.add(mesh);
+        };
+        const canopyGeo = new THREE.ConeGeometry(1.7, 4.4, 7); canopyGeo.translate(0, 3.4, 0);
+        place(new THREE.InstancedMesh(canopyGeo,
+          new THREE.MeshBasicMaterial({ color: 0x5d7f45 }), Math.max(1, trees.length)), trees, 0);
+        const trunkGeo = new THREE.CylinderGeometry(0.22, 0.32, 1.8, 6); trunkGeo.translate(0, 0.9, 0);
+        place(new THREE.InstancedMesh(trunkGeo,
+          new THREE.MeshBasicMaterial({ color: 0x7a5a3a }), Math.max(1, trees.length)), trees, 0);
+        const rockGeo = new THREE.DodecahedronGeometry(1.25, 0); rockGeo.scale(1.25, 0.72, 1);
+        place(new THREE.InstancedMesh(rockGeo,
+          new THREE.MeshBasicMaterial({ color: 0xa99b83 }), Math.max(1, rocks.length)), rocks, 0.4);
+        const scrubGeo = new THREE.DodecahedronGeometry(0.9, 1); scrubGeo.scale(1.15, 0.65, 1.15);
+        place(new THREE.InstancedMesh(scrubGeo,
+          new THREE.MeshBasicMaterial({ color: 0x7c7444 }), Math.max(1, scrub.length)), scrub, 0.3);
+      }
       // Brick floor over his owned cells, same brickTexture as mine.
       const ownedKeys = new Set(cells.map((c) => `${c.r},${c.c}`));
       const brickMat = new THREE.MeshBasicMaterial({
@@ -1776,14 +1868,16 @@ export class WorldEngine {
         const rec = this.neighbourPeople[this.neighbourPeople.length - 1];
         rec.from.copy(from); rec.to.copy(to);
       }
-      const roofMat = new THREE.MeshBasicMaterial({ color: pat.plateau, fog: false });
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 16, 6), roofMat);
-      pole.position.set(73, 8, 45); g.add(pole);
-      const flag = new THREE.Mesh(new THREE.PlaneGeometry(5, 2.6),
-        new THREE.MeshBasicMaterial({ color: 0xd4af37, side: THREE.DoubleSide, fog: false }));
-      flag.position.set(75.6, 14.6, 45); g.add(flag);
+      // V3.42: modest capital marker inside his kingdom — the old
+      // 16u pole + 15u depth-exempt sign towered past the terrain.
+      const roofMat = new THREE.MeshBasicMaterial({ color: pat.plateau });
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 9, 6), roofMat);
+      pole.position.set(66, 4.5, 45); g.add(pole);
+      const flag = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.7),
+        new THREE.MeshBasicMaterial({ color: 0xd4af37, side: THREE.DoubleSide }));
+      flag.position.set(67.7, 8.1, 45); g.add(flag);
       const name = makeNeighbourNameSprite(n.nameAr);
-      name.position.set(73, 17.5, 45);
+      name.position.set(66, 10.4, 45);
       g.add(name);
       this.neighbourGroup.add(g);
     }

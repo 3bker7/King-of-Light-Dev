@@ -682,6 +682,28 @@ export function neighbourTerrainHeightAt(
   return relief * (1 - flat);
 }
 
+// V3.42 (V3.41 sim: his terrain a pale flat diamond slab floating
+// over fog, no natural ground): the neighbour patch ended in a
+// hard square edge meeting nothing. The patch now blends into the
+// surrounding world terrain across its rim — fully his terrain
+// inside 68u of his centre, exactly the surrounding ground height
+// at the 92.5u border — so his kingdom sits IN the world, never
+// on a floating plate. px/pz are patch-local (centre 0,0).
+export function neighbourPatchEdgeBlend(px: number, pz: number): number {
+  const borderDist = Math.max(Math.abs(px), Math.abs(pz));
+  return 1 - THREE.MathUtils.smoothstep(borderDist, 68, 90);
+}
+export function neighbourPatchHeightAt(
+  px: number,
+  pz: number,
+  ownedCoords: Array<{ x: number; z: number }>,
+  surroundingHeight: number
+): number {
+  const blend = neighbourPatchEdgeBlend(px, pz);
+  const his = neighbourTerrainHeightAt(px + 45, pz + 45, ownedCoords) - 0.06;
+  return (surroundingHeight - 0.04) * (1 - blend) + his * blend;
+}
+
 // Traces exact outer perimeter loops of an arbitrary set of grid cells.
 // Interior shared edges cancel automatically; produces smooth organic rounded polygons.
 export function extractUnionLoops(cellSet: Set<string>): Array<Array<{ x: number; z: number }>> {
