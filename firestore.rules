@@ -300,8 +300,11 @@ service cloud.firestore {
         && request.resource.data.updatedAt is int
         && (!('shape' in request.resource.data)
             || (request.resource.data.shape is map
+                && request.resource.data.shape.keys().hasOnly(['cells', 'counts', 'updatedAt'])
                 && request.resource.data.shape.cells is list
-                && request.resource.data.shape.cells.size() <= 288));
+                && request.resource.data.shape.cells.size() <= 288
+                && request.resource.data.shape.counts is map
+                && request.resource.data.shape.updatedAt is int));
 
       allow update: if isOwner(uid)
         && request.resource.data.keys().hasOnly([
@@ -320,8 +323,11 @@ service cloud.firestore {
         && request.resource.data.updatedAt is int
         && (!('shape' in request.resource.data)
             || (request.resource.data.shape is map
+                && request.resource.data.shape.keys().hasOnly(['cells', 'counts', 'updatedAt'])
                 && request.resource.data.shape.cells is list
-                && request.resource.data.shape.cells.size() <= 288));
+                && request.resource.data.shape.cells.size() <= 288
+                && request.resource.data.shape.counts is map
+                && request.resource.data.shape.updatedAt is int));
 
       allow delete: if false;
     }
@@ -335,6 +341,7 @@ service cloud.firestore {
         && request.resource.data.uid == uid
         && request.resource.data.cells is list
         && request.resource.data.cells.size() <= 288
+        && request.resource.data.counts is map
         && request.resource.data.updatedAt is int;
       allow delete: if false;
     }

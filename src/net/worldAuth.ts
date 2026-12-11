@@ -81,7 +81,7 @@ export function buildWorldKingdomPayload(
 /** V3.20: publish my real buildings/layout to kingdomShapes/{uid} so
  *  visitors see my actual kingdom. Best-effort: any failure (rules not
  *  yet deployed, offline) is swallowed — sign-in never blocks on it. */
-/** V3.24: write the registry doc with embedded shape; if the live
+/** V3.24/V3.25: write the registry doc with embedded shape; if the live
  *  rules predate the shape field they reject it — retry without the
  *  shape so registration/registry NEVER breaks before rules deploy. */
 async function writeWorldKingdomDoc(
@@ -91,7 +91,13 @@ async function writeWorldKingdomDoc(
 ): Promise<void> {
   try {
     await setDocFn(ref as never, payload as unknown as Record<string, unknown>, { merge: false });
-  } catch {
+  } catch (err) {
+    // V3.25: live rules (2026-12-08) haveOnly the 10 registry keys, so
+    // embedded shape is permission-denied until the safe live+shape
+    // rules publish. Retry without shape ONLY for that denial; any
+    // other error (offline/auth) must surface, never be masked.
+    const code = (err as { code?: string } | null)?.code ?? '';
+    if (!code.includes('permission-denied')) throw err;
     const { shape: _shape, ...omitShape } = payload;
     await setDocFn(ref as never, omitShape as unknown as Record<string, unknown>, { merge: false });
   }
@@ -455,6 +461,10 @@ export async function registerOrLoadWorldKingdom(
         return kingdomDoc;
       });
 
+      // V3.25: transaction created the doc shape-free (live-safe);
+      // now best-effort embed shape (works once live+shape rules
+      // publish, permission-denied retry keeps registry intact).
+      void writeWorldKingdomDoc(kingdomRef, registered, setDoc as never).catch(() => {});
       void publishKingdomShape(user.uid, state);
       return { kingdom: registered, isNew: true };
     } catch (err) {
