@@ -4,7 +4,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 import { WORLD_HORIZON, extendSeaLoopToHorizon, getSeaShoreDistAt, getTerrainHeightAt } from '../src/world3d/worldMath';
 import { expandWorldSlots, neighbourPlacements, searchKingdoms } from '../src/game/openWorld';
 let n=0; const ok=(c:boolean,m:string)=>{assert.ok(c,m);n++};
-ok(GAME_VERSION==='V3.11',`V3.11 got ${GAME_VERSION}`);
+ok(GAME_VERSION==='V3.12',`V3.12 got ${GAME_VERSION}`);
 ok(WORLD_HORIZON>=1200,'horizon far beyond pan/camera, no sandbox edge');
 const ext=extendSeaLoopToHorizon([{x:60,z:0},{x:0,z:-60}]);
 ok(ext[0].x===WORLD_HORIZON&&ext[1].z===-WORLD_HORIZON,'sea dissolves to horizon');

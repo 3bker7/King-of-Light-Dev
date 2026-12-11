@@ -18,7 +18,7 @@ import {
 
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
-ok(GAME_VERSION === 'V3.11', `plain version is V3.11 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.12', `plain version is V3.12 (got ${GAME_VERSION})`);
 ok(TERRAIN_SEGMENTS <= 144, 'terrain mesh not heavier');
 
 // Real visible annulus around the founding kingdom centre (45,45):
