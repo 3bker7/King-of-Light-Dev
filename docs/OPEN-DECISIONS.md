@@ -140,3 +140,24 @@ are, and then held between a floor and four. Both kingdoms reach the ceiling and
   countryside pays thirty one and seventy one percent more than the town. The ceiling is reached by year 100 on
   both kingdoms and never left.
 - To close: Ahmed says whether four stays, or whether the ceiling should move and where.
+
+## 13. Who holds the levers: the player, or whoever sets the model up?
+
+The model carries fourteen settings across three seams: how thrifty people are, how much they value schooling, how far
+they trust strangers and how much they respect each trade; the tax rate, the income a household keeps before tax, the
+share of the treasury paid out as relief, which classes are protected, how firmly property is enforced and how far the
+crown favours the rich; and whether people may move, may own ground, may open a workshop, what a permit costs and which
+trades are forbidden.
+
+The game gives a player decrees, a rate that changes the burden of building taxes, where a building may stand, a wage
+floor by decree, and what the crown builds. It gives him none of the model's fourteen.
+
+- Measured: three of the fourteen are the settings this series found to be cliffs rather than dials. Trade respect at
+  0.999 behaved exactly like 0.75; the homestead rule did nothing between nought and twice the need and everything at
+  zero; the wage setting helped two kingdoms and ruined two.
+- Measured: the crown's purse is 748 and 846, fifteen times the treasury its own politics advisor requires before it will
+  offer any option, so the model's politics is held back by this decision and not by money.
+- The question: is the player meant to hold those levers, or is the model's kingdom a world the player walks through with
+  its levers set by whoever builds it? In the game the player is the king. As the model stands, the king is a
+  configuration file.
+- To close: Ahmed says which of the two the game is. Nothing needs to change for the levers to stay where they are.
