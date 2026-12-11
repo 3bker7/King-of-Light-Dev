@@ -200,6 +200,37 @@ export function pickNewerKingdomShape(
   return shapeFromPublishedCounts(chosen);
 }
 
+/**
+ * V3.37: a kingdom whose owner has not yet logged into a
+ * shape-publishing build (e.g. Mohamed on the public build,
+ * which predates shape publishing) has NO shape in Firestore —
+ * every visit rendered empty land. But every kingdom is founded
+ * with the same real genesis buildings at fixed coords
+ * (createInitialCubes: palace, two houses, diamond shop, signal
+ * tower; palace/shop/tower cannot be demolished). Showing those
+ * real founding buildings + his published population on his
+ * terrain is truth, not illusion; his published shape replaces
+ * this set completely on his first shape-publishing login.
+ */
+export function shapeFromGenesisKingdom(population: number): KingdomShape {
+  const cells: KingdomShapeCell[] = [
+    { r: 10, c: 10, theme: 'palace', s: 0, p: 'base' },
+    { r: 10, c: 11, theme: 'house', s: 0, p: 'base' },
+    { r: 10, c: 11, theme: 'house', s: 1, p: 'base' },
+    { r: 9, c: 10, theme: 'diamond_shop', s: 0, p: 'base' },
+    { r: 9, c: 11, theme: 'signal_tower', s: 0, p: 'base' },
+  ];
+  const counts: Partial<Record<ThemeId, number>> = {};
+  for (const cell of cells) counts[cell.theme] = (counts[cell.theme] ?? 0) + 1;
+  const pop = Math.max(0, Math.min(100000, Math.floor(population || 0)));
+  return {
+    cells,
+    counts,
+    updatedAt: 0,
+    visual: { packageId: 'base', population: pop },
+  };
+}
+
 /** «قصر الحاكم · ٤ بيوت · عيادة · مزرعة…» — the real buildings, named. */
 export function shapeBuildingSummaryAr(shape: KingdomShape | null | undefined): string {
   if (!shape || shape.cells.length === 0) return '';

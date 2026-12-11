@@ -2,6 +2,7 @@ import { getFirebaseServices, isOnlineWorldEnabled } from './firebase';
 import {
   pickNewerKingdomShape,
   sanitizeKingdomShape,
+  shapeFromGenesisKingdom,
   shapeFromPublishedCounts,
 } from '../game/kingdomShape';
 import { chebyshevWorldDistance } from './worldSpawn';
@@ -95,7 +96,18 @@ export function parseWorldKingdomSummary(
     // separate collection/rules dependency for the visit.
     // V3.34: counts-only publishes materialise his real buildings
     // instead of fake empty land before his next login.
-    shape: raw.shape ? shapeFromPublishedCounts(sanitizeKingdomShape(raw.shape)) : null,
+    // V3.37: no published shape (owner on a pre-shape build) ->
+    // his real genesis founding buildings + published people,
+    // never empty land. Published shape replaces it completely
+    // (genesis updatedAt=0 always loses to a real publish).
+    shape: (() => {
+      const published = raw.shape
+        ? shapeFromPublishedCounts(sanitizeKingdomShape(raw.shape))
+        : null;
+      return published?.cells.length
+        ? published
+        : shapeFromGenesisKingdom(population);
+    })(),
   };
 }
 
