@@ -1239,3 +1239,12 @@ return banner; settings shows player ID with copy. Guest ID is a
 persistent local ID. Guard: tests/v37-open-world-test.ts (fail-first
 confirmed). Dev only until live simulation + owner proof; coast,
 beach, brick kingdom, purchased-sea rules untouched.
+
+## V3.54 — clinic/shop confirmation (owner list 2026-12-11)
+Ran tests/v317 (10/10) and tests/v318 (14/14) on the V3.53 code:
+both pass. Added tests/v354-clinic-shop-confirmation-test.ts with
+positive controls (staffed clinic really treats; real shop+well
+really feed) plus unstaffed/degraded clinic and degraded shop+well
+negatives, so a future "fix" cannot pass by disabling the real
+chain, and no treatment line can appear when treated=0. Guard runs
+with tsx/bun directly; keep it in every clinic/shop change.
