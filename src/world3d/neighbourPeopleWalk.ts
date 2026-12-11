@@ -97,23 +97,36 @@ export function stepNeighbourWalkers(
   walkers: NeighbourWalker[],
   dt: number,
   doorsteps: NeighbourDoorstep[],
-): void {
-  if (!doorsteps.length || dt <= 0) return;
-  for (const w of walkers) {
-    if (w.pause > 0) { w.pause -= dt; continue; }
-    const dx = w.toX - w.x, dz = w.toZ - w.z;
-    const dist = Math.hypot(dx, dz);
-    if (dist < 0.35) {
-      // Arrived: short varied pause, then a new doorstep leg.
-      w.pause = 0.4 + nextRand(w) * 1.6;
-      pickTarget(w, doorsteps);
-      continue;
+): number {
+  // V3.50: wall-clock catch-up in substeps. A rare presented frame
+  // (software GL / occluded tab, tick every 10-60s) must still move
+  // people at owner pace for the WHOLE elapsed time — the old 2s
+  // clamp collapsed speed to 0.06-0.24 u/s (measured). Substeps let
+  // legs/pauses consume a long dt honestly. Returns total path
+  // travelled (mv truth), not net displacement.
+  if (!doorsteps.length || dt <= 0) return 0;
+  let path = 0;
+  let remaining = Math.min(dt, 120);
+  while (remaining > 0) {
+    const slice = Math.min(remaining, 0.25);
+    remaining -= slice;
+    for (const w of walkers) {
+      if (w.pause > 0) { w.pause -= slice; continue; }
+      const dx = w.toX - w.x, dz = w.toZ - w.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist < 0.35) {
+        w.pause = 0.4 + nextRand(w) * 1.6;
+        pickTarget(w, doorsteps);
+        continue;
+      }
+      const step = Math.min(dist, w.speed * slice);
+      w.x += (dx / dist) * step;
+      w.z += (dz / dist) * step;
+      w.heading = Math.atan2(dx, dz);
+      path += step;
     }
-    const step = Math.min(dist, w.speed * dt);
-    w.x += (dx / dist) * step;
-    w.z += (dz / dist) * step;
-    w.heading = Math.atan2(dx, dz);
   }
+  return path;
 }
 
 /**
@@ -139,7 +152,7 @@ export function neighbourFrameStepDt(
 ): number {
   if (!Number.isFinite(lastStepAtMs) || !Number.isFinite(nowMs) ||
       nowMs <= lastStepAtMs) return 0;
-  return Math.min((nowMs - lastStepAtMs) / 1000, 2);
+  return Math.min((nowMs - lastStepAtMs) / 1000, 120); // V3.50 catch-up, substepped
 }
 
 export function neighbourPeopleStepDt(
@@ -147,7 +160,7 @@ export function neighbourPeopleStepDt(
   simDtSec: number,
 ): number {
   if (!Number.isFinite(rawDtSec) || rawDtSec <= 0) return simDtSec;
-  return Math.min(Math.max(rawDtSec, simDtSec), 2);
+  return Math.min(Math.max(rawDtSec, simDtSec), 120);
 }
 
 export interface NeighbourStructuralInput {

@@ -36,8 +36,8 @@ check('rare frame 3.3s steps people by wall time (clamped)',
   neighbourPeopleStepDt(3.3, 0.1) > 1);
 check('normal frame 16ms steps ~16ms',
   Math.abs(neighbourPeopleStepDt(0.016, 0.016) - 0.016) < 0.001);
-check('hidden-tab return clamps to <=2s (no teleport)',
-  neighbourPeopleStepDt(600, 0.1) <= 2);
+check('hidden-tab return catch-up capped 120s substepped (V3.50)',
+  neighbourPeopleStepDt(600, 0.1) <= 120);
 check('bad raw dt falls back to sim dt',
   neighbourPeopleStepDt(Number.NaN, 0.05) === 0.05);
 

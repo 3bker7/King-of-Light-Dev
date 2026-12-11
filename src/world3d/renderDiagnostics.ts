@@ -40,9 +40,46 @@ export interface RenderDiagnostics {
 }
 
 let latest: RenderDiagnostics | null = null;
+// V3.50: mv is monotonic within the page session — an engine
+// remount or stale publish must never reset the visit counter
+// (live readings appeared to fall 9 -> 1).
+let neighbourMovedFloor = 0;
 
 export function publishRenderDiagnostics(snap: RenderDiagnostics): void {
-  latest = snap;
+  neighbourMovedFloor = Math.max(
+    neighbourMovedFloor, snap.neighbourMoved ?? 0);
+  latest = { ...snap, neighbourMoved: neighbourMovedFloor };
+}
+
+/** V3.50: light neighbour-only publish from the movement
+ * heartbeat, so the visit banner stays fresh even when presented
+ * frames are rare (full publish only ran after a rendered frame). */
+export function publishNeighbourDiag(patch: {
+  neighbourPeople: number;
+  neighbourMoved: number;
+  neighbourRoot0: [number, number] | null;
+  tickErrors: number;
+  presentedFrames: number;
+  renderSuspended: boolean;
+  publishedAtMs: number;
+}): void {
+  neighbourMovedFloor = Math.max(neighbourMovedFloor, patch.neighbourMoved);
+  latest = {
+    buildings: latest?.buildings ?? 0,
+    bodyMeshes: latest?.bodyMeshes ?? 0,
+    onBeforeRenderLastFrame: latest?.onBeforeRenderLastFrame ?? 0,
+    onBeforeRenderPerSecond: latest?.onBeforeRenderPerSecond ?? 0,
+    firstBody: latest?.firstBody ?? null,
+    environmentPresent: latest?.environmentPresent ?? false,
+    environmentIntensity: latest?.environmentIntensity ?? 0,
+    shadowEnabled: latest?.shadowEnabled ?? false,
+    shadowAutoUpdate: latest?.shadowAutoUpdate ?? false,
+    coarsePointer: latest?.coarsePointer,
+    qualityTier: latest?.qualityTier,
+    softwareGl: latest?.softwareGl,
+    ...patch,
+    neighbourMoved: neighbourMovedFloor,
+  };
 }
 
 export function getRenderDiagnostics(): RenderDiagnostics | null {

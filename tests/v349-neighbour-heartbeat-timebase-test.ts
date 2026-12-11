@@ -29,8 +29,8 @@ check('250ms heartbeat accumulates 250ms, not 16ms',
 check('negative elapsed rejected', neighbourFrameStepDt(250, 200) === 0);
 check('invalid timestamp rejected',
   neighbourFrameStepDt(Number.NaN, 250) === 0);
-check('hidden-tab elapsed capped at 2s',
-  neighbourFrameStepDt(0, 600_000) === 2);
+check('hidden-tab elapsed catch-up capped 120s (V3.50)',
+  neighbourFrameStepDt(0, 600_000) === 120);
 
 // Same walkers, same seed: correct clock vs stolen clock, and the
 // owner's people (sim dt, unchanged) as the same-session comparison.

@@ -9,7 +9,7 @@ import { shouldRenderFrame } from './renderThrottle';
 import { isSoftwareRendererName } from './softwareGl';
 import { mergeGroundDecals } from './mergeStatic';
 import {
-  publishRenderDiagnostics,
+  publishRenderDiagnostics, publishNeighbourDiag,
   type FirstBodyDiagnostics,
 } from './renderDiagnostics';
 import { FramePacingRecorder, planSimulationSteps, publishFramePacingStats } from '../game/framePacing';
@@ -673,6 +673,11 @@ export class WorldEngine {
   // so a live visit settles movement by numbers, not screenshots.
   private lastNeighbourStepAtMs = performance.now();
   private presentedFrames = 0;
+  // V3.50: neighbour heartbeat independent of RAF — movement and
+  // the banner counter advance even when presented frames are
+  // rare (software GL / occluded tab starved RAF-only stepping).
+  private neighbourHeartbeat: ReturnType<typeof setInterval> | null = null;
+  private neighbourDiagLastPublishMs = 0;
   private neighbourAppearanceSig = new Map<string, string>();
   private readonly embassyBuildingHandles: BuildingVisualHandle[] = [];
   private readonly embassyFlagDisposables: Array<{
@@ -2089,6 +2094,23 @@ export class WorldEngine {
     const dt = neighbourFrameStepDt(this.lastNeighbourStepAtMs, nowMs);
     this.updateNeighbourPeople(dt);
     this.lastNeighbourStepAtMs = nowMs;
+    // V3.50: banner numbers fresh from the heartbeat itself, not
+    // only after a rendered frame (rare frames = stale counter).
+    if (nowMs - this.neighbourDiagLastPublishMs >= 500) {
+      this.neighbourDiagLastPublishMs = nowMs;
+      publishNeighbourDiag({
+        neighbourPeople: this.neighbourPeople.length,
+        neighbourMoved: this.neighbourMoved,
+        neighbourRoot0: this.neighbourPeople[0]
+          ? [this.neighbourPeople[0].root.position.x,
+             this.neighbourPeople[0].root.position.z] as [number, number]
+          : null,
+        tickErrors: this.tickErrorCount,
+        presentedFrames: this.presentedFrames,
+        renderSuspended: this.renderSuspended,
+        publishedAtMs: nowMs,
+      });
+    }
   }
 
   private updateNeighbourPeople(dt: number): void {
@@ -2099,12 +2121,14 @@ export class WorldEngine {
     this.neighbourElapsed += stepDt;
     for (const [uid, walkers] of this.neighbourWalkState) {
       const steps = this.neighbourDoorsteps.get(uid);
-      if (steps?.length) stepNeighbourWalkers(walkers, stepDt, steps);
+      // V3.50: mv = true path travelled (substepped catch-up),
+      // not net root displacement after a long dt.
+      if (steps?.length) {
+        this.neighbourMoved += stepNeighbourWalkers(walkers, stepDt, steps);
+      }
     }
     for (const p of this.neighbourPeople) {
       const w = p.walker;
-      this.neighbourMoved += Math.hypot(
-        w.x - p.root.position.x, w.z - p.root.position.z);
       p.root.position.set(w.x, 0.06, w.z);
       if (w.pause <= 0) {
         p.root.position.y =
@@ -5170,11 +5194,24 @@ export class WorldEngine {
     } catch { this.longTaskObserver = null; }
     this.lastTickNowMs = performance.now();
     this.lastFrameStampMs = 0;
+    this.lastNeighbourStepAtMs = performance.now();
+    // V3.50: 250ms neighbour heartbeat, independent of RAF.
+    if (this.neighbourHeartbeat === null) {
+      this.neighbourHeartbeat = setInterval(() => {
+        if (this.disposed) return;
+        try { this.stepNeighbourPeopleAt(performance.now()); }
+        catch { this.tickErrorCount++; }
+      }, 250);
+    }
     this.tick();
   }
 
   public dispose(): void {
     this.disposed = true;
+    if (this.neighbourHeartbeat !== null) {
+      clearInterval(this.neighbourHeartbeat);
+      this.neighbourHeartbeat = null;
+    }
     this.releaseGpuQueries();
     this.longTaskObserver?.disconnect();
     this.longTaskObserver = null;
