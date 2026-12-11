@@ -9,6 +9,8 @@
  * so reload is cache-warm yet fresh. Prevention:
  * tests/v328-refresh-instant-test.ts pins pointerdown animation,
  * paint-before-reload and no cache-bust param.
+ * V3.30: one painted frame was too fast to see — hold the dark
+ * spinner feedback 350ms, then the same fast cache-warm reload.
  */
 export const REFRESH_HINT_AR =
   'لو طال اكتر من 30 ثانية اضغط على زر الريفريش لتأكيد الاتصال بالانترنت ودخول مملكتك';
@@ -26,9 +28,9 @@ export function refreshNow(
   refreshGuard = true;
   const go = () => loc.reload();
   if (typeof requestAnimationFrame === 'function') {
-    requestAnimationFrame(() => requestAnimationFrame(go));
+    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go, 350)));
   } else {
-    go();
+    setTimeout(go, 350);
   }
   return true;
 }

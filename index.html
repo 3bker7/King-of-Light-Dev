@@ -46,7 +46,7 @@
       <div id="boot-fallback" style="min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#FBF3DF;font-family:system-ui,sans-serif;text-align:center;padding:24px">
         <div style="font-size:22px;font-weight:800">جارٍ تحميل نور الشعب…</div>
         <div id="boot-note" style="font-size:13px;opacity:.85;max-width:320px;line-height:1.7">لو طال اكتر من 30 ثانية اضغط على زر الريفريش لتأكيد الاتصال بالانترنت ودخول مملكتك</div>
-        <div style="font-size:12px;opacity:.7">إصدار V3.29</div>
+        <div style="font-size:12px;opacity:.7">إصدار V3.30</div>
         <button id="boot-refresh" type="button" style="margin-top:18px;font-size:14px;font-weight:800;padding:8px 18px;border:0;border-radius:999px;background:#C9962E;color:#2B2118;cursor:pointer">ريفريش</button>
       </div>
     </div>
@@ -60,19 +60,21 @@
         // V3.15: refresh works on the FIRST click from the first moment.
         var refreshing = false;
         var btn = document.getElementById('boot-refresh');
-        // V3.29: instant animation on pointerdown + fast cache-warm
-        // reload after one painted frame (was ~4s of no feedback).
+        // V3.30: on press instantly DARK + small spinner inside,
+        // held 350ms so it is seen, then fast cache-warm reload.
         var style = document.createElement('style');
-        style.textContent = '@keyframes boot-spin{to{transform:rotate(360deg)}}@keyframes boot-pulse{50%{opacity:.55}}#boot-refresh.refreshing{animation:boot-pulse .6s ease-in-out infinite}#boot-refresh .boot-spin{display:inline-block;animation:boot-spin .7s linear infinite}';
+        style.textContent = '@keyframes boot-spin{to{transform:rotate(360deg)}}#boot-refresh.refreshing{background:#5C3D10;color:#FBF3DF}#boot-refresh .boot-spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(251,243,223,.4);border-top-color:#FBF3DF;border-radius:50%;animation:boot-spin .6s linear infinite;vertical-align:-2px}';
         document.head.appendChild(style);
         function startRefresh() {
           if (refreshing) return;
           refreshing = true;
           btn.disabled = true;
           btn.classList.add('refreshing');
-          btn.innerHTML = '<span class="boot-spin">↻</span> جارٍ الريفريش…';
+          btn.innerHTML = '<span class="boot-spin"></span> جارٍ الريفريش…';
           requestAnimationFrame(function () {
-            requestAnimationFrame(function () { location.reload(); });
+            requestAnimationFrame(function () {
+              setTimeout(function () { location.reload(); }, 350);
+            });
           });
         }
         if (btn) { btn.addEventListener('pointerdown', startRefresh); btn.onclick = startRefresh; }
