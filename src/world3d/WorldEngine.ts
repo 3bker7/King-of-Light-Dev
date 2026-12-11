@@ -1589,7 +1589,7 @@ export class WorldEngine {
   // plots of border in world logic; compressed here to the terrain
   // edge so neighbours read at a glance without heavy geometry).
   private syncNeighbourKingdoms(list: NeighbourPlacement[]): void {
-    const sig = list.map((n) => `${n.uid}:${n.dx},${n.dy}:${n.patternIndex}:${n.shape?.cells.length ?? 0}:${n.shape?.updatedAt ?? 0}`).join('|');
+    const sig = list.map((n) => `${n.uid}:${n.dx},${n.dy}:${n.patternIndex}:${n.shape?.updatedAt ?? 0}:${(n.shape?.cells ?? []).map((c) => `${c.r},${c.c}:${c.theme}`).join(',')}`).join('|');
     if (sig === this.neighbourSignature) return;
     this.neighbourSignature = sig;
     this.neighbourPositions.clear();
@@ -1630,7 +1630,7 @@ export class WorldEngine {
       // restore my own seed so my terrain never changes.
       {
         setKingdomTerrainSeed(n.seed);
-        const SEG = 44, SIZE = 76;
+        const SEG = 44, SIZE = 112;
         const geo = new THREE.PlaneGeometry(SIZE, SIZE, SEG, SEG);
         geo.rotateX(-Math.PI / 2);
         const pos = geo.attributes.position;
@@ -1641,13 +1641,13 @@ export class WorldEngine {
         const tmp = new THREE.Color();
         for (let i = 0; i < pos.count; i++) {
           const lx = pos.getX(i), lz = pos.getZ(i);
-          const wx = 45 + lx / 0.42, wz = 45 + lz / 0.42;
+          const wx = 45 + lx / 0.63, wz = 45 + lz / 0.63;
           const w = getLandformWeightsAt(wx, wz);
           tmp.copy(cDesert).multiplyScalar(w.desert)
             .add(cPlain.clone().multiplyScalar(w.plain))
             .add(cPlateau.clone().multiplyScalar(w.plateau));
           colors[i * 3] = tmp.r; colors[i * 3 + 1] = tmp.g; colors[i * 3 + 2] = tmp.b;
-          pos.setY(i, getBaseDesertHeight(wx, wz) * 0.42 - 0.06);
+          pos.setY(i, getBaseDesertHeight(wx, wz) * 0.63 - 0.06);
         }
         geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
         geo.computeVertexNormals();
@@ -1663,10 +1663,10 @@ export class WorldEngine {
           if (paved.has(k) || cell.theme === 'sea') continue;
           paved.add(k);
           const tile = new THREE.Mesh(
-            new THREE.BoxGeometry(4.2, 0.18, 4.2),
+            new THREE.BoxGeometry(6.3, 0.18, 6.3),
             new THREE.MeshBasicMaterial({ color: 0xc8a165, fog: false })
           );
-          tile.position.set((cell.c - 5.5) * 4.2, 0.09, (cell.r - 5.5) * 4.2);
+          tile.position.set((cell.c - 5.5) * 6.3, 0.09, (cell.r - 5.5) * 6.3);
           tile.name = 'visitBrickPaving';
           g.add(tile);
         }
@@ -1678,11 +1678,11 @@ export class WorldEngine {
           const key = `${cell.r},${cell.c}`;
           const stack = seen.get(key) ?? 0;
           seen.set(key, stack + 1);
-          const bx = (cell.c - 5.5) * 4.2 + (stack ? 1.1 : -1.1);
-          const bz = (cell.r - 5.5) * 4.2;
+          const bx = (cell.c - 5.5) * 6.3 + (stack ? 1.65 : -1.65);
+          const bz = (cell.r - 5.5) * 6.3;
           if (cell.theme === 'sea') {
             const water = new THREE.Mesh(
-              new THREE.BoxGeometry(4.2, 0.5, 4.2),
+              new THREE.BoxGeometry(6.3, 0.5, 6.3),
               new THREE.MeshBasicMaterial({ color: 0x2e7fa8, fog: false })
             );
             water.position.set(bx, 0.25, bz);
@@ -1699,7 +1699,7 @@ export class WorldEngine {
             'base',
             { mergeBodies: false, touchSafe: this.coarsePointer }
           );
-          handle.root.scale.setScalar(0.42);
+          handle.root.scale.setScalar(0.63); // V3.29 readable real models, own-kingdom proportion
           handle.root.position.set(bx, 0, bz);
           handle.bodyGroup.scale.set(1, 1, 1);
           handle.root.traverse((o) => { o.userData.sharedBuildingLib = true; });
@@ -1754,6 +1754,7 @@ export class WorldEngine {
     if (!pos) return false;
     this.followAgentId = null; this.panVelocityX = 0; this.panVelocityY = 0;
     this.desiredTarget.set(pos.x, 0, pos.z);
+    this.desiredFrustumHeight = 58; // V3.29 frame his whole kingdom
     return true;
   }
   public focusHomeKingdom(): void {
