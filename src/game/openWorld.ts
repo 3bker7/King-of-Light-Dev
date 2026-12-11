@@ -94,7 +94,11 @@ export function neighbourPlacements(
     out.push({
       uid: k.uid, nameAr: k.nameAr, dx, dy,
       borderPlots: OPEN_WORLD_BORDER_PLOTS,
-      patternIndex: terrainPatternForKingdomIndex(kingdomIndexForPos(k)),
+      // V3.45: his pattern is bound to his IDENTITY (owner view:
+      // kingdomTerrainPatternIndex(seed)), never to his world
+      // position — position pattern made his colours not his.
+      patternIndex: k.shape?.land?.pattern
+        ?? (terrainSeedForIdentity(k.uid) % OPEN_WORLD_PATTERN_COUNT),
       seed: terrainSeedForIdentity(k.uid),
       shape: k.shape ?? null,
       population: k.population ?? 0,

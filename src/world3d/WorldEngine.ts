@@ -1619,7 +1619,7 @@ export class WorldEngine {
       this.rebuildTerrainVerticesAndColors(this.seaCoords, this.lastOwnedCoords);
       if (this.latestState?.cubes) this.wilderness.sync(this.latestState.cubes, this.seaCoords);
     }
-    const sig = list.map((n) => `${n.uid}:${n.dx},${n.dy}:${n.patternIndex}:${n.population}:${n.shape?.updatedAt ?? 0}:${n.shape?.cells.map((c) => `${c.r},${c.c},${c.s ?? ''},${c.theme},${c.p ?? ''}`).join(';') ?? ''}`).join('|');
+    const sig = list.map((n) => `${n.uid}:${n.dx},${n.dy}:${n.patternIndex}:${n.population}:${n.shape?.updatedAt ?? 0}:${n.shape?.cells.map((c) => `${c.r},${c.c},${c.s ?? ''},${c.theme},${c.p ?? ''}`).join(';') ?? ''}:${JSON.stringify(n.shape?.land ?? null)}`).join('|');
     if (sig === this.neighbourSignature) return;
     this.neighbourSignature = sig;
     this.neighbourPositions.clear();
@@ -1649,7 +1649,35 @@ export class WorldEngine {
       // before, full relief stood under his buildings/people at
       // y=0, burying houses to their roofs, the diamond shop to a
       // platform, and all his people underground.
-      const ownedCenters = [...new Set(cells.map((c) => `${c.r},${c.c}`))]
+      // V3.45: his REAL land from the published masks — every owned
+      // cell (empty bought land included), his sea, his forest.
+      // Fallback (pre-V3.45 publish): building cells only, declared
+      // incomplete by absence of land, never invented beyond that.
+      const land = n.shape?.land;
+      const maskCells = (mask: number[] | undefined) => {
+        const out: Array<{ r: number; c: number }> = [];
+        (mask ?? []).forEach((rowBits, r) => {
+          for (let c = 0; c < 12; c++) if (rowBits & (1 << c)) out.push({ r, c });
+        });
+        return out;
+      };
+      const ownedSetHis = new Set<string>();
+      const seaSetHis = new Set<string>();
+      if (land) {
+        for (const { r, c } of maskCells(land.owned)) ownedSetHis.add(`${r},${c}`);
+        for (const { r, c } of maskCells(land.sea)) seaSetHis.add(`${r},${c}`);
+      } else {
+        for (const c of cells) {
+          ownedSetHis.add(`${c.r},${c.c}`);
+          if (c.theme === 'sea') seaSetHis.add(`${c.r},${c.c}`);
+        }
+      }
+      // Owner partition: owned LAND feeds flatten/brick; owned sea
+      // stays water (V3.5 law), exactly as in his own view.
+      const ownedCenters = [...ownedSetHis]
+        .filter((key) => !seaSetHis.has(key))
+        .map((key) => { const [r, c] = key.split(',').map(Number); return cellToWorldCenter(r, c); });
+      const seaCoordsHis = [...seaSetHis]
         .map((key) => { const [r, c] = key.split(',').map(Number); return cellToWorldCenter(r, c); });
       // His terrain (V3.42): SAME natural ground as mine — atlas,
       // biome shader, his Flow pattern, fog, wilderness colour
@@ -1686,20 +1714,35 @@ export class WorldEngine {
         }
       }
       setKingdomTerrainSeed(n.seed);
+      // V3.45: sample HIS kingdom exactly as his own view does —
+      // his seed/pattern, his owned coords in the purchased-land
+      // registry, his sea coords for basin/shore/beach. Restored
+      // to mine after his patch + wilderness are built.
+      setOwnedCoordsForTerrain(ownedCenters);
       const hisPal = this.terrainPalette();
       const colors = new Float32Array(posAttr.count * 3);
       const biome = new Float32Array(posAttr.count * 4);
+      const ownedBlendsHis = new Float32Array(posAttr.count);
+      // Pass 1: owner height field (full relief, no invented cap).
+      for (let i = 0; i < posAttr.count; i++) {
+        const px = posAttr.getX(i), pz = posAttr.getZ(i);
+        posAttr.setY(i, neighbourPatchHeightAt(px, pz, ownedCenters, surroundH[i], seaCoordsHis));
+        ownedBlendsHis[i] = getOwnedBlendAt(px + 45, pz + 45, ownedCenters);
+      }
+      geo.computeVertexNormals();
+      const norAttr = geo.attributes.normal as THREE.BufferAttribute;
+      // Pass 2: owner colour field with his sea + owned blend, so
+      // beach/shore/brick tint are his, not a bare patch.
       {
         const c = new THREE.Color(), bt = new THREE.Color();
         for (let i = 0; i < posAttr.count; i++) {
           const px = posAttr.getX(i), pz = posAttr.getZ(i);
           const lx = px + 45, lz = pz + 45;
           const blend = neighbourPatchEdgeBlend(px, pz);
-          const h = neighbourPatchHeightAt(px, pz, ownedCenters, surroundH[i]);
-          posAttr.setY(i, h);
           const { lf, basinBlend } = this.wildernessColourAt(
-            lx, lz, neighbourTerrainHeightAt(lx, lz, ownedCenters),
-            0, 1, 0, [], 0, hisPal, c, bt);
+            lx, lz, getTerrainHeightAt(lx, lz, seaCoordsHis),
+            norAttr.getX(i), norAttr.getY(i), norAttr.getZ(i),
+            seaCoordsHis, ownedBlendsHis[i], hisPal, c, bt);
           colors[i * 3] = surroundCol[i * 3] * (1 - blend) + c.r * blend;
           colors[i * 3 + 1] = surroundCol[i * 3 + 1] * (1 - blend) + c.g * blend;
           colors[i * 3 + 2] = surroundCol[i * 3 + 2] * (1 - blend) + c.b * blend;
@@ -1711,73 +1754,113 @@ export class WorldEngine {
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
       geo.setAttribute('aBiome', new THREE.BufferAttribute(biome, 4));
-      geo.computeVertexNormals();
-      const terrain = new THREE.Mesh(geo, this.makeTerrainMaterial(n.patternIndex % KINGDOM_TERRAIN_PATTERNS.length));
+      // Brick floor = owner partition: triangles over ALL his owned
+      // land take the brick material group, wilderness the natural
+      // material — one mesh, same rule as rebuildTerrainVerticesAndColors.
+      {
+        const index = geo.index;
+        if (index) {
+          const idx = index.array as Uint32Array;
+          const wildIdx: number[] = [];
+          const ownedIdx: number[] = [];
+          for (let t = 0; t < idx.length; t += 3) {
+            const a = idx[t], b = idx[t + 1], d = idx[t + 2];
+            const blend = (ownedBlendsHis[a] + ownedBlendsHis[b] + ownedBlendsHis[d]) / 3;
+            (blend > 0.5 ? ownedIdx : wildIdx).push(a, b, d);
+          }
+          const merged = new Uint32Array(idx.length);
+          merged.set(wildIdx, 0);
+          merged.set(ownedIdx, wildIdx.length);
+          index.array = merged;
+          index.needsUpdate = true;
+          geo.clearGroups();
+          geo.addGroup(0, wildIdx.length, 0);
+          geo.addGroup(wildIdx.length, ownedIdx.length, 1);
+        }
+      }
+      const brickMatHis = new THREE.MeshBasicMaterial({
+        map: this.brickTexture, vertexColors: true,
+        color: n.shape?.visual?.packageId === 'pharaonic' ? 0xf5e3ba : 0xffffff,
+      });
+      const terrain = new THREE.Mesh(geo, [
+        this.makeTerrainMaterial(n.patternIndex % KINGDOM_TERRAIN_PATTERNS.length),
+        brickMatHis,
+      ]);
       terrain.position.set(45, 0, 45);
       terrain.receiveShadow = true;
       g.add(terrain);
-      // His wilderness life (V3.42): instanced trees on his plains,
-      // rocks on his plateaus, scrub on his desert — seeded by his
-      // identity, never on his owned cells/buildings, sitting on
-      // his terrain height. Three draw calls per neighbour.
-      {
-        let prng = (n.seed ^ 0x51ab3c9d) >>> 0;
-        const prand = () => { prng = (Math.imul(prng, 1664525) + 1013904223) >>> 0; return prng / 4294967296; };
-        const trees: Array<{ x: number; z: number; s: number; r: number }> = [];
-        const rocks: typeof trees = [];
-        const scrub: typeof trees = [];
-        for (let i = 0; i < 260 && trees.length + rocks.length + scrub.length < 110; i++) {
-          const a = prand() * Math.PI * 2;
-          const dist = 20 + prand() * 58;
-          const lx = 45 + Math.cos(a) * dist, lz = 45 + Math.sin(a) * dist;
-          if (ownedCenters.some((oc) => Math.hypot(oc.x - lx, oc.z - lz) < 15)) continue;
-          const w = getLandformWeightsAt(lx, lz);
-          const item = { x: lx, z: lz, s: 0.8 + prand() * 0.7, r: prand() * Math.PI * 2 };
-          if (w.plain >= w.plateau && w.plain >= w.desert) trees.push(item);
-          else if (w.plateau >= w.desert) rocks.push(item);
-          else scrub.push(item);
-        }
-        const dummy = new THREE.Object3D();
-        const place = (mesh: THREE.InstancedMesh, items: typeof trees, yOff: number) => {
-          items.forEach((it, idx) => {
-            dummy.position.set(it.x, neighbourTerrainHeightAt(it.x, it.z, ownedCenters) + yOff * it.s, it.z);
-            dummy.rotation.set(0, it.r, 0);
-            dummy.scale.setScalar(it.s);
-            dummy.updateMatrix();
-            mesh.setMatrixAt(idx, dummy.matrix);
-          });
-          mesh.count = items.length;
-          mesh.instanceMatrix.needsUpdate = true;
-          mesh.frustumCulled = false;
-          g.add(mesh);
+      // His real merged water + organic shore (owner construction),
+      // never a blue box. Sea reaching his map edge extends out.
+      if (seaSetHis.size > 0) {
+        const signedAreaXZ = (pts: Array<{ x: number; z: number }>) => {
+          let area = 0;
+          for (let i = 0; i < pts.length; i++) {
+            const a = pts[i];
+            const b = pts[(i + 1) % pts.length];
+            area += a.x * b.z - b.x * a.z;
+          }
+          return area * 0.5;
         };
-        const canopyGeo = new THREE.ConeGeometry(1.7, 4.4, 7); canopyGeo.translate(0, 3.4, 0);
-        place(new THREE.InstancedMesh(canopyGeo,
-          new THREE.MeshBasicMaterial({ color: 0x5d7f45 }), Math.max(1, trees.length)), trees, 0);
-        const trunkGeo = new THREE.CylinderGeometry(0.22, 0.32, 1.8, 6); trunkGeo.translate(0, 0.9, 0);
-        place(new THREE.InstancedMesh(trunkGeo,
-          new THREE.MeshBasicMaterial({ color: 0x7a5a3a }), Math.max(1, trees.length)), trees, 0);
-        const rockGeo = new THREE.DodecahedronGeometry(1.25, 0); rockGeo.scale(1.25, 0.72, 1);
-        place(new THREE.InstancedMesh(rockGeo,
-          new THREE.MeshBasicMaterial({ color: 0xa99b83 }), Math.max(1, rocks.length)), rocks, 0.4);
-        const scrubGeo = new THREE.DodecahedronGeometry(0.9, 1); scrubGeo.scale(1.15, 0.65, 1.15);
-        place(new THREE.InstancedMesh(scrubGeo,
-          new THREE.MeshBasicMaterial({ color: 0x7c7444 }), Math.max(1, scrub.length)), scrub, 0.3);
+        const loops = extractUnionLoops(seaSetHis);
+        for (const outer of loops.filter((l) => signedAreaXZ(l) > 0)) {
+          const waterShape = buildOrganicLoopShape(
+            buildOrganicShoreLoop(extendSeaLoopToHorizon(outer), seaCoordsHis));
+          const waterGeo = new THREE.ShapeGeometry(waterShape, 18);
+          waterGeo.rotateX(-Math.PI / 2);
+          const waterMesh = new THREE.Mesh(waterGeo, this.waterMaterial);
+          waterMesh.position.y = WATER_SURFACE_Y;
+          waterMesh.receiveShadow = true;
+          waterMesh.renderOrder = 3;
+          g.add(waterMesh);
+        }
       }
-      // Brick floor over his owned cells, same brickTexture as mine.
-      const ownedKeys = new Set(cells.map((c) => `${c.r},${c.c}`));
-      const brickMat = new THREE.MeshBasicMaterial({
-        map: this.brickTexture, fog: false,
-        color: n.shape?.visual?.packageId === 'pharaonic' ? 0xf5e3ba : 0xffffff,
-      });
-      for (const key of ownedKeys) {
-        const [r, c] = key.split(',').map(Number);
-        const ctr = cellToWorldCenter(r, c);
-        const tile = new THREE.Mesh(new THREE.PlaneGeometry(CELL_SIZE, CELL_SIZE), brickMat);
-        tile.rotation.x = -Math.PI / 2;
-        tile.position.set(ctr.x, 0.04, ctr.z);
-        g.add(tile);
+      // His owned-boundary ribbon, same golden loop as his own view.
+      if (land && ownedSetHis.size > 0) {
+        for (const loop of extractUnionLoops(ownedSetHis)) {
+          const points = sampleRoundedLoopPoints3D(loop, seaCoordsHis, 0.24, 2.7);
+          if (points.length < 3) continue;
+          const curve = new THREE.CatmullRomCurve3(points, true, 'catmullrom', 0.25);
+          const tube = new THREE.Mesh(
+            new THREE.TubeGeometry(curve, Math.max(64, points.length * 2), 0.2, 8, true),
+            new THREE.MeshStandardMaterial({
+              color: 0xf2c95e, emissive: 0xc9962e,
+              emissiveIntensity: 0.55, roughness: 0.35, metalness: 0.35,
+            }));
+          g.add(tube);
+        }
       }
+      // V3.45: his wilderness from HIS cells through the owner
+      // WildernessProps — forest trees dense on his forest cells,
+      // rocks/bushes/palms/beauty seeded under his terrain seed,
+      // hidden on his owned/sea cells. No invented random ring.
+      {
+        const forestSetHis = new Set<string>();
+        if (land) for (const { r, c } of maskCells(land.forest))
+          forestSetHis.add(`${r},${c}`);
+        const themeByCell = new Map<string, string>();
+        for (const c of cells) if (!themeByCell.has(`${c.r},${c.c}`))
+          themeByCell.set(`${c.r},${c.c}`, c.theme);
+        const syntheticCubes = [];
+        for (let r = 0; r < 12; r++) for (let c = 0; c < 12; c++) {
+          const key = `${r},${c}`;
+          syntheticCubes.push({
+            id: r * 12 + c, row: r, col: c,
+            owner: ownedSetHis.has(key) ? 'player' : 'neutral',
+            themeId: themeByCell.get(key) ?? null,
+            secondThemeId: null,
+            naturalFeature: seaSetHis.has(key) && !ownedSetHis.has(key)
+              ? 'sea'
+              : forestSetHis.has(key) ? 'forest' : null,
+            isVillage: false,
+          });
+        }
+        const hisWilderness = new WildernessProps();
+        hisWilderness.sync(syntheticCubes as never, seaCoordsHis);
+        g.add(hisWilderness.group);
+      }
+      // His owned registry restored to mine before buildings/people
+      // and the next neighbour's surrounding sampling.
+      setOwnedCoordsForTerrain(this.lastOwnedCoords);
       // His real buildings, full scale, his skins, real slots.
       const doorsteps: THREE.Vector3[] = [];
       const seen = new Map<string, number>();
@@ -1792,16 +1875,7 @@ export class WorldEngine {
         const slotKey = `${cell.r},${cell.c},${slot}`;
         if (renderedSlots.has(slotKey)) continue;
         renderedSlots.add(slotKey);
-        if (cell.theme === 'sea') {
-          const ctr = cellToWorldCenter(cell.r, cell.c);
-          const water = new THREE.Mesh(
-            new THREE.BoxGeometry(CELL_SIZE, 0.5, CELL_SIZE),
-            new THREE.MeshBasicMaterial({ color: 0x2e7fa8, fog: false })
-          );
-          water.position.set(ctr.x, 0.2, ctr.z);
-          g.add(water);
-          continue;
-        }
+        if (cell.theme === 'sea') continue; // V3.45: merged water above
         const def = THEMES[cell.theme];
         const pos = cellSlotToWorld(cell.r, cell.c, def.footprint, slot);
         const handle = createBuildingVisual(

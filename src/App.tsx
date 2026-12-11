@@ -721,9 +721,11 @@ export default function App() {
   const shapeSignatureRef = useRef('');
   useEffect(() => {
     if (!worldUser) return;
+    // V3.45: land too — buying empty land/sea/forest changes his
+    // published floor/terrain, so every cube's owner/feature/theme
+    // is in the signature and republishes live to visitors.
     const sig = state.cubes
-      .filter((c) => c.owner === 'player')
-      .map((c) => `${c.row},${c.col}:${c.themeId ?? ''}/${c.secondThemeId ?? ''}`)
+      .map((c) => `${c.owner}:${c.naturalFeature ?? ''}:${c.themeId ?? ''}/${c.secondThemeId ?? ''}`)
       .join('|') + `#${state.visualSelection.packageId}:${JSON.stringify(state.visualSelection.overrides)}:${state.population}`;
     if (sig === shapeSignatureRef.current) return;
     shapeSignatureRef.current = sig;

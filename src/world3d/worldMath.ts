@@ -697,10 +697,19 @@ export function neighbourPatchHeightAt(
   px: number,
   pz: number,
   ownedCoords: Array<{ x: number; z: number }>,
-  surroundingHeight: number
+  surroundingHeight: number,
+  seaCoords: Array<{ x: number; z: number }> = []
 ): number {
   const blend = neighbourPatchEdgeBlend(px, pz);
-  const his = neighbourTerrainHeightAt(px + 45, pz + 45, ownedCoords) - 0.06;
+  // V3.45 (owner: neighbour terrain «مش حقيقية»): inside the patch
+  // his height is the OWNER height field itself — full relief, his
+  // sea basin/shore, his owned-land flattening — never the old
+  // invented x0.35 relief capped at 1.5. Caller sets his seed and
+  // his owned coords (setOwnedCoordsForTerrain) before sampling,
+  // exactly as his own view does. Only the rim blends into the
+  // surrounding world so kingdoms sit in one connected ground.
+  void ownedCoords;
+  const his = getTerrainHeightAt(px + 45, pz + 45, seaCoords) - 0.06;
   return (surroundingHeight - 0.04) * (1 - blend) + his * blend;
 }
 

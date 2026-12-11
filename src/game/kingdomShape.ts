@@ -36,21 +36,41 @@ export interface KingdomShapeVisual {
   packageId: PackageId;
   population: number;
 }
+/**
+ * V3.45 — his REAL land, cell by cell (owner: «الارضية وتضاريس
+ * اللاعب المجاور مش حقيقية»). Row bitmasks over the 12x12 grid:
+ * owned = every player cube (empty bought land included — the
+ * brick floor stands on ALL of it, not only building cells);
+ * sea = owner-view water (bought sea + natural ready sea);
+ * forest = natural forest cells. pattern = his identity terrain
+ * pattern (seed % 20), the same one his own view renders.
+ * partial = genesis fallback: founding land only, purchases
+ * unknown and never invented until he publishes.
+ */
+export interface KingdomShapeLand {
+  owned: number[];
+  sea: number[];
+  forest: number[];
+  pattern: number | null;
+  partial?: boolean;
+}
 export interface KingdomShape {
   cells: KingdomShapeCell[];
   counts: Partial<Record<ThemeId, number>>;
   updatedAt: number;
   /** Parsed from counts sentinels; never written as a top-level key. */
   visual?: KingdomShapeVisual;
+  /** V3.45: parsed from counts sentinels; never a top-level key. */
+  land?: KingdomShapeLand;
 }
 
 const MAX_CELLS = 288; // 12x12 grid, two slots per cube
 const VALID_THEMES = new Set(Object.keys(STRINGS.themes));
 
 export function buildKingdomShape(
-  cubes: readonly Pick<Cube, 'owner' | 'row' | 'col' | 'themeId' | 'secondThemeId' | 'pastureAnimal'>[],
+  cubes: readonly Pick<Cube, 'owner' | 'row' | 'col' | 'themeId' | 'secondThemeId' | 'pastureAnimal' | 'naturalFeature'>[],
   now = Date.now(),
-  opts?: { visualSelection?: VisualSelection; population?: number }
+  opts?: { visualSelection?: VisualSelection; population?: number; terrainSeed?: number }
 ): KingdomShape {
   const selection = opts?.visualSelection ?? DEFAULT_VISUAL_SELECTION;
   const cells: KingdomShapeCell[] = [];
@@ -72,6 +92,32 @@ export function buildKingdomShape(
       counts[theme] = (counts[theme] ?? 0) + 1;
     }
   }
+  // V3.45: publish his real land inside counts sentinels — live
+  // Firestore rules pin shape keys to cells/counts/updatedAt and
+  // counts is an unrestricted map, so this needs NO rules change
+  // and old public clients simply ignore the unknown keys.
+  const land: KingdomShapeLand = {
+    owned: new Array(12).fill(0),
+    sea: new Array(12).fill(0),
+    forest: new Array(12).fill(0),
+    pattern: typeof opts?.terrainSeed === 'number' && opts.terrainSeed
+      ? ((Math.trunc(opts.terrainSeed) % 20) + 20) % 20 : null,
+  };
+  for (const cube of cubes) {
+    if (cube.row < 0 || cube.row > 11 || cube.col < 0 || cube.col > 11) continue;
+    const bit = 1 << cube.col;
+    if (cube.owner === 'player') land.owned[cube.row] |= bit;
+    if ((cube.owner === 'player' && cube.themeId === 'sea')
+      || (cube.naturalFeature === 'sea' && cube.owner !== 'player'))
+      land.sea[cube.row] |= bit;
+    if (cube.naturalFeature === 'forest') land.forest[cube.row] |= bit;
+  }
+  for (let r = 0; r < 12; r++) {
+    counts[`_o${r}`] = land.owned[r];
+    counts[`_s${r}`] = land.sea[r];
+    counts[`_f${r}`] = land.forest[r];
+  }
+  counts._pat = land.pattern === null ? 0 : land.pattern + 1;
   counts._pkg = selection.packageId === 'pharaonic' ? 1 : 0;
   counts._pop = Math.max(0, Math.min(100000, Math.floor(opts?.population ?? 0)));
   return {
@@ -79,6 +125,7 @@ export function buildKingdomShape(
     counts: counts as Partial<Record<ThemeId, number>>,
     updatedAt: Math.trunc(now),
     visual: { packageId: selection.packageId, population: counts._pop },
+    land,
   };
 }
 
@@ -133,6 +180,21 @@ export function sanitizeKingdomShape(raw: unknown): KingdomShape {
       if (typeof n !== 'number' || !Number.isFinite(n) || n <= 0) continue;
       out.counts[theme as ThemeId] = Math.min(MAX_CELLS, Math.floor(n));
     }
+  }
+  // V3.45: land sentinels. Absent (old publish) => no land; the
+  // visitor declares that instead of inventing his floor.
+  if ('_pat' in rawCounts || '_o0' in rawCounts) {
+    const mask = (prefix: string) => Array.from({ length: 12 }, (_, r) => {
+      const v = rawCounts[`${prefix}${r}`];
+      return typeof v === 'number' && Number.isFinite(v)
+        ? Math.trunc(v) & 0xfff : 0;
+    });
+    const pat = rawCounts._pat;
+    out.land = {
+      owned: mask('_o'), sea: mask('_s'), forest: mask('_f'),
+      pattern: typeof pat === 'number' && pat >= 1 && pat <= 20
+        ? Math.trunc(pat) - 1 : null,
+    };
   }
   out.visual = {
     packageId: rawCounts._pkg === 1 ? 'pharaonic' : 'base',
@@ -231,11 +293,23 @@ export function shapeFromGenesisKingdom(population: number): KingdomShape {
   const counts: Partial<Record<ThemeId, number>> = {};
   for (const cell of cells) counts[cell.theme] = (counts[cell.theme] ?? 0) + 1;
   const pop = Math.max(0, Math.min(100000, Math.floor(population || 0)));
+  // V3.45: founding land is real for every kingdom (rows/cols
+  // 9..11); his purchases/sea/forest are unknown until he enters
+  // a publishing build — declared partial, never invented.
+  const owned = new Array(12).fill(0);
+  owned[9] = owned[10] = owned[11] = 7 << 9;
   return {
     cells,
     counts,
     updatedAt: 0,
     visual: { packageId: 'base', population: pop },
+    land: {
+      owned,
+      sea: new Array(12).fill(0),
+      forest: new Array(12).fill(0),
+      pattern: null,
+      partial: true,
+    },
   };
 }
 
