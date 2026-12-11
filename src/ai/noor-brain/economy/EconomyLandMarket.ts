@@ -88,8 +88,11 @@ export function clearLandMarket(w: MarketWorld, rule: LandMarketRule = LAND_MARK
     return s;
   };
   // the excess demand falls as the price rises: bisect on it
+  // the crown's price is not a ceiling: a market with few sellers and many buyers clears above it, and capping the
+  // search at the crown's price would report the cap instead of the price. Ten times the crown's price is the search
+  // bound, not a rule.
   let lo = crown * 1e-9;
-  let hi = crown;
+  let hi = crown * 10;
   for (let r = 0; r < rule.rounds; r++) {
     const mid = 0.5 * (lo + hi);
     if (demand(mid) > supply(mid)) lo = mid; else hi = mid;
