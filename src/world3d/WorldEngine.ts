@@ -1626,7 +1626,7 @@ export class WorldEngine {
       // brick kingdom floor under his buildings (pharaonic ground
       // tint when his skin package is pharaonic).
       setKingdomTerrainSeed(n.seed);
-      const seg = 44, size = 150;
+      const seg = 52, size = 185;
       const geo = new THREE.PlaneGeometry(size, size, seg, seg);
       geo.rotateX(-Math.PI / 2);
       const posAttr = geo.attributes.position as THREE.BufferAttribute;
@@ -1661,7 +1661,7 @@ export class WorldEngine {
         const ctr = cellToWorldCenter(r, c);
         const tile = new THREE.Mesh(new THREE.PlaneGeometry(CELL_SIZE, CELL_SIZE), brickMat);
         tile.rotation.x = -Math.PI / 2;
-        tile.position.set(ctr.x + 45, 0.04, ctr.z + 45);
+        tile.position.set(ctr.x, 0.04, ctr.z);
         g.add(tile);
       }
       // His real buildings, full scale, his skins, real slots.
@@ -1678,7 +1678,7 @@ export class WorldEngine {
             new THREE.BoxGeometry(CELL_SIZE, 0.5, CELL_SIZE),
             new THREE.MeshBasicMaterial({ color: 0x2e7fa8, fog: false })
           );
-          water.position.set(ctr.x + 45, 0.2, ctr.z + 45);
+          water.position.set(ctr.x, 0.2, ctr.z);
           g.add(water);
           continue;
         }
@@ -1699,11 +1699,11 @@ export class WorldEngine {
           }
         );
         handle.root.scale.setScalar(1);
-        handle.root.position.set(pos.x + 45, 0, pos.z + 45);
+        handle.root.position.set(pos.x, 0, pos.z);
         handle.bodyGroup.scale.set(1, 1, 1);
         handle.root.traverse((o) => { o.userData.sharedBuildingLib = true; });
         g.add(handle.root);
-        doorsteps.push(new THREE.Vector3(pos.x + 45, 0, pos.z + 45));
+        doorsteps.push(new THREE.Vector3(pos.x, 0, pos.z));
       }
       // His people, alive: count from his real population (capped
       // for weak phones), pharaonic linen when his skin is
