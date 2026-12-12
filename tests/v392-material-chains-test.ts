@@ -292,25 +292,28 @@ for (const [name, ledger0] of [['clothes', l], ['leather', ll], ['tools', lt],
   ok(audit.ok, `${name} ledger conservation audit (${audit.problems.join(';')})`);
 }
 const fresh = createFreshGameState(1_700_000_000_000, 42);
+// V3.96 one authority: a hand-built ledger with no operational position
+// is NOT stock — serialize/hydrate reconcile it away, never resurrect.
 const withLedger = { ...fresh, materialLedger: ls };
 const save = serializeGameState(withLedger, 1_700_000_000_000);
 ok(!!save.materialLedger, 'material ledger serialized into save');
 const hydrated = hydrateGameState(save);
 ok(!!hydrated.materialLedger
-  && qtyOf(hydrated.materialLedger, 'clothes', 'home-1') === 6,
-  'material ledger survives save/hydrate with batches intact');
-ok(provenanceAr(hydrated.materialLedger!, batchOf(hydrated.materialLedger!, 'clothes', 'home-1').id)
-  .includes('خياط الحي'), 'source identity survives save');
-// forged ledger dropped whole, game still hydrates
+  && qtyOf(hydrated.materialLedger, 'clothes', 'home-1') === 0,
+  'ledger-only stock reconciled away (one authority)');
+ok(provenanceAr(ls, batchOf(ls, 'clothes', 'home-1').id)
+  .includes('خياط الحي'), 'source identity intact in batch library');
+// forged ledger rebuilt from operational stock, game still hydrates
 const forged = hydrateGameState({
   ...save,
   materialLedger: { batches: { x: { id: 'x', resource: 'clothes', quantity: 999, remaining: 999, ownerId: 'a', locationId: 'b', custodyId: 'c', qualityPermille: 1000, createdTick: 1, parentBatchIds: [], origin: 'opening_stock' } }, movements: [], movementKeys: {}, runs: {}, reservations: {}, nextBatchNumber: 2, nextMovementNumber: 1 } as never,
 });
-ok(forged.materialLedger === undefined, 'forged material ledger dropped on hydrate');
-// old save without ledger stays absent (flag law)
+ok(!!forged.materialLedger
+  && !Object.values(forged.materialLedger.batches).some((b) => b.remaining === 999),
+  'forged material ledger rebuilt on hydrate');
+// V3.96: every save carries the reconciled authority ledger.
 const oldSave = serializeGameState(fresh, 1_700_000_000_000);
-ok(oldSave.materialLedger === undefined
-  && hydrateGameState(oldSave).materialLedger === undefined,
-  'ledger-free save byte-shape unchanged');
+ok(!!oldSave.materialLedger && !!hydrateGameState(oldSave).materialLedger,
+  'authority ledger always present after V3.96');
 
 console.log(`RESULT: ${checks} passed, 0 failed`);

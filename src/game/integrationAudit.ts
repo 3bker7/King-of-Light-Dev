@@ -334,3 +334,66 @@ export function buildLaunchManifest(input: {
       : `رفض ختم manifest: ${red.length ? `بوابات حمراء (${red.map((g) => g.id).join('، ')})` : 'نسخة/commit غير صالحين'} — لا إطلاق بلا دليل.`,
   };
 }
+
+/**
+ * V3.96 — complete save fingerprint. Canonical JSON (sorted keys at
+ * every depth, arrays in order) over the WHOLE persisted save —
+ * material ledger, kingsCoin, decrees, receipts included — so key
+ * order can never fake a difference and no slice can hide from the
+ * same-seed rerun/resume proof. `firstSaveDifference` names the first
+ * differing path instead of a bare mismatch.
+ */
+export function canonicalSaveJson(value: unknown): string {
+  if (value === null || typeof value !== 'object') {
+    return JSON.stringify(value) ?? 'null';
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map(canonicalSaveJson).join(',')}]`;
+  }
+  const entries = Object.entries(value as Record<string, unknown>)
+    .filter(([, v]) => v !== undefined)
+    .sort(([a], [b]) => a.localeCompare(b));
+  return `{${entries
+    .map(([k, v]) => `${JSON.stringify(k)}:${canonicalSaveJson(v)}`)
+    .join(',')}}`;
+}
+
+export function saveFingerprint(save: unknown): string {
+  const json = canonicalSaveJson(save);
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < json.length; i++) {
+    hash ^= json.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash.toString(16).padStart(8, '0');
+}
+
+export function firstSaveDifference(
+  a: unknown, b: unknown, path = '$',
+): string | null {
+  if (Object.is(a, b)) return null;
+  if (typeof a !== typeof b || a === null || b === null
+    || typeof a !== 'object') {
+    return `${path}: ${JSON.stringify(a)} !== ${JSON.stringify(b)}`;
+  }
+  if (Array.isArray(a) || Array.isArray(b)) {
+    if (!Array.isArray(a) || !Array.isArray(b)) return `${path}: array !== object`;
+    if (a.length !== b.length) return `${path}.length: ${a.length} !== ${b.length}`;
+    for (let i = 0; i < a.length; i++) {
+      const diff = firstSaveDifference(a[i], b[i], `${path}[${i}]`);
+      if (diff) return diff;
+    }
+    return null;
+  }
+  const keys = [...new Set([
+    ...Object.keys(a as object), ...Object.keys(b as object),
+  ])].sort();
+  for (const key of keys) {
+    const diff = firstSaveDifference(
+      (a as Record<string, unknown>)[key],
+      (b as Record<string, unknown>)[key],
+      `${path}.${key}`);
+    if (diff) return diff;
+  }
+  return null;
+}

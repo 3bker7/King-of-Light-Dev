@@ -34,6 +34,7 @@ import { marketHHIFromOwners, monopolyShareFromSlots } from '../src/game/pathMem
 import { BASE_BUY_PRICES, createEmptyTradeVolumes, TRADED_RESOURCES, WAGE_BY_THEME } from '../src/game/constants';
 import { rolloverBoursePrices } from '../src/game/economy';
 import { ageYears } from '../src/game/citizens';
+import { canonicalSaveJson, firstSaveDifference, saveFingerprint } from '../src/game/integrationAudit';
 import type { GameState, TaxPolicyMode } from '../src/game/types';
 
 let pass = 0; let fail = 0;
@@ -179,9 +180,8 @@ function runCell(seed: number, pattern: string, resumeAtMonth = -1): RunResult {
       windowMonths++;
     }
   }
-  const finalSaveJson = JSON.stringify(persisted);
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < finalSaveJson.length; i++) { hash ^= finalSaveJson.charCodeAt(i); hash = Math.imul(hash, 0x01000193) >>> 0; }
+  // V3.96 complete fingerprint: canonical whole-save (ledger included).
+  const finalSaveJson = canonicalSaveJson(persisted);
   const adults = s.citizens.filter((c) => ageYears(c, s.totalMonths) >= 18);
   // Valid seat: adult matched to a real cube/theme seat or employer.
   const cubeById = new Map(s.cubes.map((c) => [c.id, c]));
@@ -235,7 +235,7 @@ function runCell(seed: number, pattern: string, resumeAtMonth = -1): RunResult {
     goldNeverNegative, citizensMatchPop,
     priceMinChar: Math.min(...charPrices), priceMaxChar: Math.max(...charPrices),
     pathMonopoly: s.kingdomPath ? r2(s.kingdomPath.institutions.monopoly) : null,
-    fingerprint: hash.toString(16).padStart(8, '0'), finalSaveJson, ms: Date.now() - t0,
+    fingerprint: saveFingerprint(persisted), finalSaveJson, ms: Date.now() - t0,
   };
 }
 
@@ -290,12 +290,12 @@ if (PATTERN_NAMES.length > 1) {
   console.log(`RERUN ${first.seed}/${first.pattern} fingerprint ${rerun.fingerprint} ms ${rerun.ms}`);
   check('same seed + same schedule -> identical final save',
     rerun.finalSaveJson === first.finalSaveJson && rerun.fingerprint === first.fingerprint,
-    `${first.fingerprint} vs ${rerun.fingerprint}`);
+    `${first.fingerprint} vs ${rerun.fingerprint} first-diff ${firstSaveDifference(JSON.parse(first.finalSaveJson), JSON.parse(rerun.finalSaveJson))}`);
   const resumed = runCell(first.seed, first.pattern, Math.floor(MONTHS / 2));
   console.log(`RESUME ${first.seed}/${first.pattern} at month ${Math.floor(MONTHS / 2)} fingerprint ${resumed.fingerprint} ms ${resumed.ms}`);
   check('resume from serialized mid save -> identical final save',
     resumed.finalSaveJson === first.finalSaveJson && resumed.fingerprint === first.fingerprint,
-    `${first.fingerprint} vs ${resumed.fingerprint}`);
+    `${first.fingerprint} vs ${resumed.fingerprint} first-diff ${firstSaveDifference(JSON.parse(first.finalSaveJson), JSON.parse(resumed.finalSaveJson))}`);
 }
 
 // Market scenario (separate from the 24-cell matrix): a real shop

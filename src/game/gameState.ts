@@ -110,6 +110,7 @@ import {
   buildSeededFoundingSpecs,
   generateInitialCitizens,
   reconcileCitizens,
+  reseedPoliceRecordSeq,
   sanitizeCitizensOnHydrate,
   sumCitizenWealth,
 } from './citizens';
@@ -136,6 +137,7 @@ import {
 } from './economy';
 import { applyInstantTrades, netInstantTrades } from './liveBourse';
 import { sanitizeMaterialLedgerOnHydrate } from './materialChains';
+import { reconcileMaterialLedger } from './inventoryAuthority';
 import { recordBourseReceipts } from './houses';
 import {
   appendMarketStory,
@@ -259,6 +261,7 @@ import {
 } from './prayer';
 import {
   cleanupEmigratedPrivateOwners,
+  reseedPrivateAdSeq,
   syncPrivateAds,
 } from './privateJobs';
 import {
@@ -684,6 +687,8 @@ export function createFreshGameState(
   // A fresh kingdom's ledger ids must not depend on how many entries
   // a previous kingdom in this process minted (same-seed rerun proof).
   reseedGoldLedgerCounter(undefined);
+  reseedPoliceRecordSeq(undefined);
+  reseedPrivateAdSeq(undefined);
   const politicsOptions = typeof options === 'object' ? options : undefined;
   const endowment =
     typeof genesisSeed === 'number' && Number.isFinite(genesisSeed)
@@ -735,7 +740,7 @@ export function createFreshGameState(
     0
   );
 
-  return {
+  const freshState: GameState = {
     cubes,
     warehouse,
     gold: endowment.treasuryGold,
@@ -921,6 +926,11 @@ export function createFreshGameState(
     reservedByResource: {},
     appliedMarketReceiptIds: [],
   };
+  // V3.96 one inventory authority from genesis.
+  return {
+    ...freshState,
+    materialLedger: reconcileMaterialLedger(freshState, undefined, 0),
+  };
 }
 
 export function hydrateGameState(saved: PersistedSaveData): GameState {
@@ -975,7 +985,11 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
   // Tier 3 (E3): the board is sanitized BEFORE anything reads it —
   // citizens, private land, health and provinces all validate against
   // the cleaned board, never the raw claim.
-  const sanitizedCubes = sanitizeCubesOnHydrate(saved.cubes, Date.now());
+  const sanitizedCubes = sanitizeCubesOnHydrate(
+    saved.cubes,
+    typeof saved.lastSavedAt === 'number' && Number.isFinite(saved.lastSavedAt)
+      ? saved.lastSavedAt : 0
+  );
   const safePop = capPopulationForHydrate(
     saved.population,
     sanitizedCubes,
@@ -1520,6 +1534,17 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
         ? saved.bourseReceipts
         : undefined,
     materialLedger: sanitizeMaterialLedgerOnHydrate(saved.materialLedger),
+    offlineRngState: typeof saved.offlineRngState === 'number'
+      && Number.isFinite(saved.offlineRngState)
+      ? saved.offlineRngState >>> 0 : undefined,
+    counterHighWater: saved.counterHighWater
+      && typeof saved.counterHighWater === 'object'
+      ? {
+          police: Math.max(1, Math.floor(saved.counterHighWater.police) || 1),
+          goldLedger: Math.max(1, Math.floor(saved.counterHighWater.goldLedger) || 1),
+          privateAd: Math.max(1, Math.floor(saved.counterHighWater.privateAd) || 1),
+        }
+      : undefined,
     liveInstantToday: saved.liveInstantToday && typeof saved.liveInstantToday === 'object'
       ? { bought: sanitizeTradeVolumesOnHydrate(saved.liveInstantToday.bought), sold: sanitizeTradeVolumesOnHydrate(saved.liveInstantToday.sold) }
       : undefined,
@@ -1750,9 +1775,19 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
   // Emergent milestones the world already shows are recorded too.
   // When nothing is newly satisfied, evaluation completes nothing and
   // the hydrated values pass through unchanged.
-  return recordEmergentMilestones(
+  reseedPoliceRecordSeq(hydratedState.policeRecords, hydratedState.counterHighWater?.police);
+  reseedGoldLedgerCounter(hydratedState.ledger, hydratedState.counterHighWater?.goldLedger);
+  reseedPrivateAdSeq(hydratedState.privateAds, hydratedState.counterHighWater?.privateAd);
+  const evaluated = recordEmergentMilestones(
     evaluateObjectivesAndProgression(grantedState)
   );
+  // V3.96: hydrate is a reconciliation gate — a forged/divergent ledger
+  // is rebuilt from operational positions, never trusted as extra stock.
+  return {
+    ...evaluated,
+    materialLedger: reconcileMaterialLedger(
+      evaluated, evaluated.materialLedger, evaluated.chains.tick),
+  };
 }
 
 function isObjectiveSatisfied(state: GameState, objectiveId: string): boolean {
@@ -2209,7 +2244,7 @@ function sanitizeChronicleOnHydrate(
   return out.length > 0 ? out.slice(-MAX_CHRONICLE_ENTRIES) : undefined;
 }
 
-export type GameAction =
+type GameActionBase =
   | { type: 'TICK'; skipLocalBourseRoll?: boolean }
   | {
       type: 'PLACE_THEME';
@@ -2444,6 +2479,11 @@ export type GameAction =
   | { type: 'TOGGLE_MUTE' }
   | { type: 'NEW_GAME' };
 
+/** Every action may carry the caller's real clock. The reducer never
+ * reads wall time itself: live UI stamps `now`, deterministic
+ * harnesses omit it (or pin it) and replay byte-identically. */
+export type GameAction = GameActionBase & { now?: number };
+
 function makeCue(cue: AudioCue) {
   audioCounter += 1;
   return { id: audioCounter, cue };
@@ -2556,12 +2596,24 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       }
     }
   }
-  const now = ('now' in action && typeof action.now === 'number' ? action.now : Date.now());
+  // V3.96 transaction bridge: EVERY action (production tick, sale,
+  // transport, monthly settlement inside TICK) reconciles the one
+  // inventory authority before the state is observable again.
+  if (next !== state) {
+    const materialLedger = reconcileMaterialLedger(
+      next, next.materialLedger, next.chains.tick);
+    if (materialLedger !== next.materialLedger) {
+      next = { ...next, materialLedger };
+    }
+  }
+  const now = typeof action.now === 'number' && Number.isFinite(action.now)
+    ? action.now : null;
   if (action.type === 'TICK') {
+    if (now === null) return next;
     const accrued = accruePlayTick(next.kingsCoin, now);
     return accrued === next.kingsCoin ? next : { ...next, kingsCoin: accrued };
   }
-  if (next === state) return next;
+  if (next === state || now === null) return next;
   const signed = signPlayAction(next.kingsCoin, action.type, now);
   return signed === next.kingsCoin ? next : { ...next, kingsCoin: signed };
 }
@@ -3585,7 +3637,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         }
 
         // WP3 Independent Village Loyalty Check at Day Rollover
-        const now = Date.now();
+        const now = action.now ?? 0;
         let villageJoinedThisDay = false;
         nextCubes = nextCubes.map((cube) => {
           if (!cube.isVillage || cube.owner === 'player') return cube;
@@ -4070,7 +4122,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         }
       }
 
-      const now = action.now ?? Date.now();
+      const now = action.now ?? 0;
       const nextCubes = baseState.cubes.map((c) => {
         if (c.id !== action.cubeId) return c;
         // Build-time herd choice: stamped only on a pasture placement,
@@ -4330,7 +4382,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         }
       }
 
-      const now = action.now ?? Date.now();
+      const now = action.now ?? 0;
       const nextCubes = baseState.cubes.map((c) => {
         if (c.id !== action.cubeId) return c;
         // Build-time herd choice: stamped only on a pasture placement,
@@ -4517,7 +4569,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
 
       const nextCubes = applied.state.cubes.map((c) =>
         c.id === action.cubeId
-          ? activateNaturalFeatureOnPurchase(c, Date.now())
+          ? activateNaturalFeatureOnPurchase(c, action.now ?? 0)
           : c
       );
 
@@ -4686,7 +4738,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         current = {
           ...applied.state,
           cubes: applied.state.cubes.map((c) =>
-            c.id === cubeId ? activateNaturalFeatureOnPurchase(c, Date.now()) : c
+            c.id === cubeId ? activateNaturalFeatureOnPurchase(c, action.now ?? 0) : c
           ),
         };
         bought.push({ cubeId, price });
@@ -6391,7 +6443,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       clearSavedGame();
       // S7: a real new game rolls its genesis endowment from the moment
       // it starts — every reign begins under different circumstances.
-      const newGameNow = Date.now();
+      const newGameNow = action.now ?? Date.now();
       return createFreshGameState(newGameNow, newGameNow);
     }
 

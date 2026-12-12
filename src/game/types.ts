@@ -2658,6 +2658,11 @@ export interface GameState {
   /** V3.93 material-chain batch ledger (clothes/leather/tools/fish/
    * wood/stone with source identity). Absent until first use. */
   materialLedger?: ProductionLedger;
+  /** V3.96: persisted offline RNG state + id-counter high-water marks,
+   * so split absence equals whole absence and trimmed records can
+   * never cause id reuse. Absent on pre-V3.96 saves. */
+  offlineRngState?: number;
+  counterHighWater?: { police: number; goldLedger: number; privateAd: number };
   tickerMessage: string;
   level: 1 | 2;
   objectives: ObjectiveState[];
@@ -2945,6 +2950,11 @@ export interface PersistedSaveData {
   bourseReceipts?: BourseReceiptBook;
   /** V3.93 material-chain batch ledger; absent on old saves. */
   materialLedger?: ProductionLedger;
+  /** V3.96: persisted offline RNG state + id-counter high-water marks,
+   * so split absence equals whole absence and trimmed records can
+   * never cause id reuse. Absent on pre-V3.96 saves. */
+  offlineRngState?: number;
+  counterHighWater?: { police: number; goldLedger: number; privateAd: number };
   tickerMessage: string;
   level: 1 | 2;
   objectives: ObjectiveState[];

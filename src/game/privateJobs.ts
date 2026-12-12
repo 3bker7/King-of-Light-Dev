@@ -22,8 +22,11 @@ let privateAdSeq = 1;
  * sets the counter to EXACTLY the highest suffix among the ads being
  * restored, so a replayed restore mints identical ids.
  */
-export function reseedPrivateAdSeq(ads: readonly PrivateAd[] | undefined): void {
-  let max = 1;
+export function privateAdSeqHighWater(): number { return privateAdSeq; }
+export function reseedPrivateAdSeq(
+  ads: readonly PrivateAd[] | undefined, floor = 1
+): void {
+  let max = Math.max(1, Math.floor(floor) || 1);
   if (Array.isArray(ads)) {
     for (const ad of ads) {
       if (ad && typeof ad.id === 'string') {

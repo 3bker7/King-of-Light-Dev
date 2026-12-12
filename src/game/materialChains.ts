@@ -325,3 +325,141 @@ export const MATERIAL_RECIPE_IDS: readonly string[] =
   MATERIAL_CHAINS.flatMap(c => c.recipeIds);
 export const materialRecipe = (id: string) =>
   PRODUCTION_RECIPES.find(r => r.id === id);
+
+/**
+ * V3.96 — material chains on the citizen pulse (read-only derivation).
+ *
+ * The six chains already live in chains.ts/production.ts/spending.ts:
+ * real workers gate every cycle, a real carrier walks every leg, and
+ * citizens buy clothes/shoes/food monthly with real money. This pulse
+ * is the ONE Arabic reading of that live engine per chain — buildings,
+ * staffed seats, stock by the one inventory authority (warehouse +
+ * stores + in-transit, counted once), real sales/consumption counters,
+ * unmet citizen demand, and the first named blocker. Ledger-only
+ * goods (planks, charcoal, cut stone, smoked fish…) are declared
+ * «وصفة جاهزة — لا مبنى لها بعد», never given invented numbers.
+ */
+import { getChainBuildingStatus } from './chains';
+import { computeStaffing, makeSlotKey } from './production';
+import {
+  deriveInventoryPositions, inventoryAuthorityLineAr,
+} from './inventoryAuthority';
+import type { GameState, ThemeId } from './types';
+
+const CHAIN_THEMES: Record<string, readonly ThemeId[]> = {
+  clothes: ['cotton_farm', 'flax_farm', 'weaver', 'clothing_factory', 'clothing_shop'],
+  leather: ['pasture', 'tannery', 'shoe_workshop', 'clothing_shop'],
+  tools: ['iron_mine', 'forest', 'blacksmith', 'carpenter'],
+  fish: ['sea', 'shop'],
+  wood: ['forest'],
+  stone: ['quarry'],
+};
+const CHAIN_GOODS: Record<string, readonly string[]> = {
+  clothes: ['cotton', 'flax', 'cloth', 'clothes'],
+  leather: ['hide', 'leather', 'shoes'],
+  tools: ['iron', 'wood', 'tools'],
+  fish: ['fish'],
+  wood: ['wood'],
+  stone: ['stone'],
+};
+const LEDGER_ONLY_AR: Record<string, string> = {
+  clothes: 'بذور القطن/الكتان والقصاصات: وصفة جاهزة — لا مبنى لها بعد',
+  leather: 'قصاصات الجلد: وصفة جاهزة — لا مبنى لها بعد',
+  tools: 'خام الحديد والخردة والخبث: وصفة جاهزة — لا مبنى لها بعد',
+  fish: 'السمك المدخّن وزيت السمك: وصفة جاهزة — لا مبنى لها بعد',
+  wood: 'الألواح والفحم: وصفة جاهزة — لا مبنى لها بعد',
+  stone: 'الحجر المقطوع والحصى: وصفة جاهزة — لا مبنى لها بعد',
+};
+
+export interface MaterialChainPulse {
+  id: string;
+  nameAr: string;
+  buildings: number;
+  staffedSeats: number;
+  stockUnits: number;
+  inTransitUnits: number;
+  salesAr: string;
+  unmetAr: string;
+  blockerAr: string | null;
+  lineAr: string;
+}
+
+export function deriveMaterialChainPulse(state: GameState): {
+  authorityLineAr: string;
+  chains: MaterialChainPulse[];
+} {
+  const positions = deriveInventoryPositions(state);
+  const staffing = computeStaffing(state.cubes, state.population, state.citizens);
+  const totals = state.chains.totals;
+  const noOutfit = state.citizens.filter((c) =>
+    !c.wardrobe || c.wardrobe.current < 0
+    || (c.wardrobe.outfits[c.wardrobe.current]?.wear ?? 100) >= 100).length;
+  const noShoes = state.citizens.filter((c) =>
+    !c.wardrobe?.shoes || c.wardrobe.shoes.wear >= 100).length;
+  const salesAr: Record<string, string> = {
+    clothes: `بيع للمواطنين ${totals.clothesSoldToCitizens} قطعة`,
+    leather: `بيع أحذية للمواطنين ${totals.shoesSoldToCitizens} زوجًا`,
+    tools: `صيانة أدوات الشهر الماضي: خُدم ${state.lastMonthStats.toolRepairsServed ?? 0}`,
+    fish: `أسماك بيعت من الرفوف الشهر الماضي ضمن ${state.lastMonthStats.shelfFoodUnitsSold ?? 0} وحدة غذاء`,
+    wood: `استهلك النجار ${totals.woodConsumedByCarpenter} خشبًا`,
+    stone: 'يُستهلك في البناء من المخزن المركزي',
+  };
+  const unmetAr: Record<string, string> = {
+    clothes: `بلا لباس صالح ${noOutfit} مواطنًا`,
+    leather: `بلا حذاء صالح ${noShoes} مواطنًا`,
+    tools: `صيانة غير ملباة ${(state.lastMonthStats.toolRepairsUnmet ?? 0)
+      + (state.lastMonthStats.toolConsumablesUnmet ?? 0)}`,
+    fish: `غذاء غير ملبّى الشهر الماضي ${state.lastMonthStats.unmetFood}`,
+    wood: `مخزون الخشب ${state.warehouse.wood}`,
+    stone: `مخزون الحجر ${state.warehouse.stone}`,
+  };
+
+  const chains = MATERIAL_CHAINS.map((chain) => {
+    const themes = CHAIN_THEMES[chain.id] ?? [];
+    const goods = new Set(CHAIN_GOODS[chain.id] ?? []);
+    let buildings = 0;
+    let staffedSeats = 0;
+    let blockerAr: string | null = null;
+    for (const cube of state.cubes) {
+      if (cube.owner !== 'player') continue;
+      const slots = [
+        { slot: 0 as const, themeId: cube.themeId },
+        { slot: 1 as const, themeId: cube.secondThemeId },
+      ];
+      for (const { slot, themeId } of slots) {
+        if (!themeId || !themes.includes(themeId)) continue;
+        buildings++;
+        if (staffing.staffedSlots.has(makeSlotKey(cube.id, slot))) staffedSeats++;
+        if (!blockerAr) {
+          const status = getChainBuildingStatus(
+            state.cubes, state.chains, state.warehouse,
+            cube.id, slot, staffing.staffedSlots, state.prices);
+          if (status?.blockerAr) blockerAr = status.blockerAr;
+        }
+      }
+    }
+    let stockUnits = 0;
+    let inTransitUnits = 0;
+    for (const p of positions) {
+      if (!goods.has(p.resource)) continue;
+      if (p.locationId.startsWith('in-transit:')) inTransitUnits += p.quantity;
+      else stockUnits += p.quantity;
+    }
+    const pulse: MaterialChainPulse = {
+      id: chain.id, nameAr: chain.nameAr, buildings, staffedSeats,
+      stockUnits, inTransitUnits,
+      salesAr: salesAr[chain.id] ?? 'غير معروف',
+      unmetAr: unmetAr[chain.id] ?? 'غير معروف',
+      blockerAr,
+      lineAr: '',
+    };
+    pulse.lineAr = buildings === 0
+      ? `${chain.nameAr}: لا مبنى قائمًا بعد — ${pulse.unmetAr}. ${LEDGER_ONLY_AR[chain.id] ?? ''}`
+      : `${chain.nameAr}: ${buildings} مبنى، مقاعد عاملة ${staffedSeats}، مخزون ${stockUnits}`
+        + `${inTransitUnits ? ` وفي الطريق ${inTransitUnits}` : ''} — ${pulse.salesAr}؛ ${pulse.unmetAr}`
+        + `${blockerAr ? `؛ العائق: ${blockerAr}` : '؛ لا يوجد توقف'}`
+        + `. ${LEDGER_ONLY_AR[chain.id] ?? ''}`;
+    return pulse;
+  });
+  return { authorityLineAr: inventoryAuthorityLineAr(state), chains };
+}

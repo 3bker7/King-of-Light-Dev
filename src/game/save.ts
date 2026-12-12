@@ -65,6 +65,7 @@ import {
 } from './clock';
 import {
   reconcileCitizens,
+  policeRecordSeqHighWater,
   reseedPoliceRecordSeq,
   sanitizeCitizensOnHydrate,
   sumCitizenWealth,
@@ -86,10 +87,11 @@ import {
   sanitizeMarketStoryOnHydrate,
 } from './marketStory';
 import { runDailySolvencyPass } from './insolvency';
-import { createSeededRng, hashSeedString } from './rng';
-import { reseedGoldLedgerCounter, transferGold } from './goldLedger';
+import { createSeededRngWithState, hashSeedString } from './rng';
+import { goldLedgerSeqHighWater, reseedGoldLedgerCounter, transferGold } from './goldLedger';
 import { advanceEconomyShadow, sanitizeEconomyShadow } from './economyRuntime';
 import { runMonthlyProcessor } from './monthlyProcessor';
+import { reconcileMaterialLedger } from './inventoryAuthority';
 import { sanitizeWorldDemandState } from './worldDemand';
 import { sanitizeWageIndexState } from './wageIndex';
 import { createKingdomPathState, sanitizeKingdomPathState } from './pathMemory';
@@ -160,6 +162,7 @@ import {
 } from './people';
 import {
   cleanupEmigratedPrivateOwners,
+  privateAdSeqHighWater,
   reseedPrivateAdSeq,
   syncPrivateAds,
 } from './privateJobs';
@@ -241,8 +244,17 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     dailyBought: state.dailyBought,
     dailySold: state.dailySold,
     ...(state.livePressure ? { livePressure: state.livePressure } : {}),
-    // V3.93: material ledger persists only once it exists (flag law).
-    ...(state.materialLedger ? { materialLedger: state.materialLedger } : {}),
+    // V3.96: serialize is a reconciliation gate — the saved ledger is
+    // the one authority over warehouse/stores/jobs/escrow, always.
+    materialLedger: reconcileMaterialLedger(
+      state, state.materialLedger, state.chains.tick),
+    ...(typeof state.offlineRngState === 'number'
+      ? { offlineRngState: state.offlineRngState >>> 0 } : {}),
+    counterHighWater: {
+      police: Math.max(state.counterHighWater?.police ?? 1, policeRecordSeqHighWater()),
+      goldLedger: Math.max(state.counterHighWater?.goldLedger ?? 1, goldLedgerSeqHighWater()),
+      privateAd: Math.max(state.counterHighWater?.privateAd ?? 1, privateAdSeqHighWater()),
+    },
     ...(state.liveInstantToday ? { liveInstantToday: state.liveInstantToday } : {}),
     tickerMessage: state.tickerMessage,
     level: state.level,
@@ -1016,10 +1028,13 @@ export function simulateOfflineProgress(
             0
           )
         : 0,
-      elapsedSeconds,
     ].join('|')
   );
-  const offlineRng = createSeededRng(offlineSeed);
+  const offlineStream = createSeededRngWithState(
+    typeof saved.offlineRngState === 'number' && Number.isFinite(saved.offlineRngState)
+      ? saved.offlineRngState >>> 0
+      : offlineSeed);
+  const offlineRng = offlineStream.next;
 
   // Mega-audit Tier 6 (F4, second half): the engine's id counters are
   // module-level (police records, ledger entries, decrees, private
@@ -1027,10 +1042,10 @@ export function simulateOfflineProgress(
   // from wherever the first restore stopped and mint different ids
   // for identical events. Reseed each counter to EXACTLY the highest
   // suffix in the save being restored, before anything below mints.
-  reseedPoliceRecordSeq(saved.policeRecords);
-  reseedGoldLedgerCounter(saved.ledger);
+  reseedPoliceRecordSeq(saved.policeRecords, saved.counterHighWater?.police);
+  reseedGoldLedgerCounter(saved.ledger, saved.counterHighWater?.goldLedger);
   reseedDecreeCounter(saved.decrees);
-  reseedPrivateAdSeq(saved.privateAds);
+  reseedPrivateAdSeq(saved.privateAds, saved.counterHighWater?.privateAd);
 
   // Mega-audit Tier 3 (E2/E3/E4/E8): the offline restore used to spread
   // the raw save's warehouse/prices/volumes verbatim and trust its
@@ -2409,6 +2424,20 @@ export function simulateOfflineProgress(
     departureRecord: nextDepartureRecord,
     lastDeathMonth: nextLastDeathMonth,
     chains: nextChains,
+    // V3.96: absence production/transport/sale reconciles into the one
+    // authority before the restored save exists — no bypass.
+    materialLedger: reconcileMaterialLedger(
+      {
+        cubes: nextCubes, warehouse: nextWarehouse, chains: nextChains,
+        reservedByResource: sanitizeReservedOnHydrate(saved.reservedByResource),
+      },
+      saved.materialLedger, nextChains.tick),
+    offlineRngState: offlineStream.state(),
+    counterHighWater: {
+      police: Math.max(saved.counterHighWater?.police ?? 1, policeRecordSeqHighWater()),
+      goldLedger: Math.max(saved.counterHighWater?.goldLedger ?? 1, goldLedgerSeqHighWater()),
+      privateAd: Math.max(saved.counterHighWater?.privateAd ?? 1, privateAdSeqHighWater()),
+    },
     populationLedger: nextPopulationLedger,
     estates: nextEstates,
     cemetery: nextCemetery,

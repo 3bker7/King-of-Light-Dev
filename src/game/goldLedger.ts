@@ -76,10 +76,12 @@ export function syncGoldLedgerCounter(ledger: ReadonlyArray<LedgerEntry>): void 
  * sets the counter to EXACTLY the highest suffix in the ledger being
  * restored, so a replayed restore mints identical entry ids.
  */
+export function goldLedgerSeqHighWater(): number { return goldLedgerSeq; }
 export function reseedGoldLedgerCounter(
-  ledger: ReadonlyArray<LedgerEntry> | undefined
+  ledger: ReadonlyArray<LedgerEntry> | undefined,
+  floor = 1
 ): void {
-  let max = 1;
+  let max = Math.max(1, Math.floor(floor) || 1);
   if (Array.isArray(ledger)) {
     for (const entry of ledger) {
       if (!entry || typeof entry.id !== 'string') continue;

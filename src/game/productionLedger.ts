@@ -1,9 +1,9 @@
 /**
  * V3.80 candidate — productionLedger: ChatGPT's draft, audited against
  * the live repo (V3.78 + V3.79 capacity work in flight) and merged
- * only where it adds value. Development only; not wired into
- * chains.ts yet (one inventory authority migration is its own step —
- * see docs/PRODUCTION-LEDGER-V380.md).
+ * only where it adds value. V3.96: wired as the one inventory
+ * authority (inventoryAuthority.ts reconciles every operational
+ * position into this ledger on genesis/reducer/hydrate/save/absence).
  *
  * KEPT from the draft (hardened): batch provenance with direct
  * parents only, owner/location/CUSTODY on every batch, idempotent
@@ -82,6 +82,17 @@ export const PRODUCTION_RESOURCES: Readonly<Record<ResourceId, ResourceDefinitio
   flax: fromPhysical('flax'),
   crops: fromPhysical('crops'),
   lamb: fromPhysical('lamb'),
+  // V3.96 one-authority: every warehouse/store good has a definition,
+  // so no operational unit is ever dropped for lacking a ledger name.
+  fruit: fromPhysical('fruit'),
+  beef: fromPhysical('beef'),
+  copper: fromPhysical('copper'),
+  goldOre: fromPhysical('goldOre'),
+  gem: fromPhysical('gem'),
+  jewelry: fromPhysical('jewelry'),
+  oil: fromPhysical('oil'),
+  meal: fromPhysical('meal'),
+  drink: fromPhysical('drink'),
   straw: { id: 'straw', nameAr: 'قش', massGramsPerUnit: 200, volumeMlPerUnit: 800 },
   bran: { id: 'bran', nameAr: 'نخالة', massGramsPerUnit: 150, volumeMlPerUnit: 300 },
   fertilizer: { id: 'fertilizer', nameAr: 'سماد', massGramsPerUnit: 500, volumeMlPerUnit: 600 },

@@ -91,10 +91,12 @@ let policeRecordSeq = 1;
  * same ids as the first run. Uniqueness is preserved: new ids start
  * above every id in the restored list itself.
  */
+export function policeRecordSeqHighWater(): number { return policeRecordSeq; }
 export function reseedPoliceRecordSeq(
-  records: readonly PoliceRecord[] | undefined
+  records: readonly PoliceRecord[] | undefined,
+  floor = 1
 ): void {
-  let max = 1;
+  let max = Math.max(1, Math.floor(floor) || 1);
   if (Array.isArray(records)) {
     for (const rec of records) {
       if (rec && typeof rec.id === 'string') {

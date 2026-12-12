@@ -12,14 +12,13 @@ import type {
 export const MAX_DECREES = 40;
 export const LONG_TERM_ACTUAL_AR = 'أثر طويل الأمد — يُقاس بميزان المملكة';
 
-let decreeCounter = 1;
 
 /**
  * Mega-audit Tier 6 (F4): deterministic reseed for the offline path —
  * sets the counter to EXACTLY the highest suffix among the decrees
  * being restored, so a replayed restore mints identical ids.
  */
-export function reseedDecreeCounter(decrees: readonly Decree[] | undefined): void {
+function maxDecreeSeq(decrees: readonly Decree[] | undefined): number {
   let max = 1;
   if (Array.isArray(decrees)) {
     for (const d of decrees) {
@@ -32,8 +31,12 @@ export function reseedDecreeCounter(decrees: readonly Decree[] | undefined): voi
       }
     }
   }
-  decreeCounter = max;
+  return max;
 }
+
+/** Kept for save-path compatibility; ids now derive from the decree
+ * list itself, so no module counter can leak across kingdoms/reruns. */
+export function reseedDecreeCounter(_decrees: readonly Decree[] | undefined): void {}
 
 export interface LogDecreeInput {
   month: number;
@@ -51,9 +54,8 @@ export function logDecree(
   existing: Decree[],
   input: LogDecreeInput
 ): Decree[] {
-  decreeCounter += 1;
   const entry: Decree = {
-    id: `dec-${input.month}-${decreeCounter}`,
+    id: `dec-${input.month}-${maxDecreeSeq(existing) + 1}`,
     month: Math.max(0, Math.trunc(input.month)),
     kind: input.kind,
     labelAr: input.labelAr,
@@ -120,17 +122,7 @@ export function trimDecrees(
 
 export function sanitizeDecreesOnHydrate(raw: Decree[] | undefined): Decree[] {
   if (!Array.isArray(raw)) return [];
-  for (const d of raw) {
-    if (d && typeof d.id === 'string') {
-      const match = /^dec-\d+-(\d+)/.exec(d.id);
-      if (match) {
-        const seq = Number(match[1]);
-        if (Number.isFinite(seq) && seq > decreeCounter) {
-          decreeCounter = seq;
-        }
-      }
-    }
-  }
+  let nextSeq = maxDecreeSeq(raw);
   const seenIds = new Set<string>();
   const cleaned: Decree[] = [];
   for (const d of raw) {
@@ -141,8 +133,8 @@ export function sanitizeDecreesOnHydrate(raw: Decree[] | undefined): Decree[] {
         : 0;
     let id = d.id;
     if (!id || seenIds.has(id)) {
-      decreeCounter += 1;
-      id = `dec-${month}-${decreeCounter}`;
+      nextSeq += 1;
+      id = `dec-${month}-${nextSeq}`;
     }
     seenIds.add(id);
     cleaned.push({

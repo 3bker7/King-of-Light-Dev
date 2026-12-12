@@ -368,10 +368,16 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
 
   const worldRef = useRef<WorldCanvasHandle | null>(null);
 
-  const [state, dispatch] = useReducer(
+  const [state, rawDispatch] = useReducer(
     gameReducer,
     initRef.current.initialState
   );
+  // Live UI is the one place real time enters an action; the reducer
+  // itself is clock-free so seeded reruns/resumes stay identical.
+  const dispatch = (action: Parameters<typeof gameReducer>[1]) =>
+    rawDispatch(
+      typeof action.now === 'number' ? action : { ...action, now: Date.now() }
+    );
   const [awayReport, setAwayReport] = useState<AwayReportData | null>(
     initRef.current.initialAwayReport
   );

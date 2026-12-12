@@ -38,6 +38,7 @@ import {
 } from '../game/investmentFinance';
 import { computeTaxMoodDelta } from '../game/taxPolicy';
 import { observatorySnapshot } from '../game/integrationAudit';
+import { deriveMaterialChainPulse } from '../game/materialChains';
 import type {
   AdvisorAction,
   BriefLine,
@@ -421,6 +422,9 @@ export function AdvisorOverlay({
   // V3.95 observatory (read-only): one measurement, explicit
   // denominators, extraction gate and the causal policy chain.
   const observatory = useMemo(() => observatorySnapshot(state), [state]);
+  // V3.96: six material chains on the real citizen pulse + one
+  // inventory authority verdict, derived live, nothing stored.
+  const materialPulse = useMemo(() => deriveMaterialChainPulse(state), [state]);
 
   const [activeTab, setActiveTab] = useState<AdvisorTab>(
     initialTab ??
@@ -661,6 +665,13 @@ export function AdvisorOverlay({
             <div className="text-[#4F3F2B] font-bold">{observatory.policy.lineAr}</div>
             {observatory.activeDetectorsAr.map((line) => (
               <div key={line} className="text-[#A83629] font-bold">{line}</div>
+            ))}
+          </div>
+          <div className="space-y-1.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] p-2.5 text-[11px]">
+            <div className="font-extrabold text-[#2B2118]">سلاسل المواد الست — نبض المواطنين</div>
+            <div className="text-[#14524A] font-bold">{materialPulse.authorityLineAr}</div>
+            {materialPulse.chains.map((chain) => (
+              <div key={chain.id} className="text-[#4F3F2B] font-bold">{chain.lineAr}</div>
             ))}
           </div>
           {(
