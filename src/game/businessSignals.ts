@@ -152,6 +152,12 @@ function countThemeSlots(cubes: readonly Cube[], themeId: ThemeId): number {
   return n;
 }
 
+/** V3.110: cycles of input stock a first downstream link needs
+ *  before it may be born from warehouse stock alone (~a season of
+ *  running at absence pace); below it the upstream producer is the
+ *  real missing link. */
+export const STOCK_COVER_CYCLES = 150;
+
 function cycleOf(themeId: ThemeId): number {
   const c = THEMES[themeId]?.cycleSeconds;
   return typeof c === 'number' && c > 0 ? c : 90;
@@ -193,11 +199,24 @@ function bottleneckFor(
     ((countThemeSlots(cubes, themeId) + extra) * recipe.inputAmount) /
     cycleOf(themeId);
   if (supply + 1e-9 < demand) {
-    // First link from real stock: stocked input, no building yet.
+    // First link from real stock: stocked input, no building yet —
+    // but only when the stock COVERS real running time. V3.110
+    // measured seed11: genesis fiber (50 flax + 50 cotton) passed
+    // the old any-stock exception, the weaver was born month9, ate
+    // both fibers within a month, and closed no-sale month13 with
+    // no fiber farm ever signalled in time. A downstream link born
+    // on a few weeks of stock is born to starve; below the cover
+    // floor the bottleneck upstream is named first, so the fiber
+    // farm precedes the weaver. Cover counts main + alt input.
+    const stockedCover =
+      Math.max(0, Math.floor(warehouse[recipe.inputResource as ResourceKey] ?? 0)) +
+      (recipe.altInputResource
+        ? Math.max(0, Math.floor(warehouse[recipe.altInputResource as ResourceKey] ?? 0))
+        : 0);
     if (
       extra === 1 &&
       countThemeSlots(cubes, themeId) === 0 &&
-      Math.max(0, Math.floor(warehouse[recipe.inputResource as ResourceKey] ?? 0)) > 0
+      stockedCover >= recipe.inputAmount * STOCK_COVER_CYCLES
     ) {
       return null;
     }
@@ -637,7 +656,54 @@ export function computeBusinessSignals(input: {
   // cannot feed standing + proposed demand is redirected to the
   // bottleneck upstream theme (the need is real; the missing link
   // comes first). Dedupe after redirection, highest priority wins.
-  const gated = [...byTheme.values()].map((s) => {
+  // V3.110 duplicate-upstream redirect (measured seed11): a second
+  // wheat farm was born month10 before any mill stood; two farms
+  // flooded wheat to 1309 units, price pinned at the 1-silver
+  // floor, and the second owner went illiquid and died — while the
+  // bakery chain waited. An intermediate producer (its output is
+  // consumed only downstream: wheat/flour/fiber/cloth/leather)
+  // whose standing supply already covers downstream demand twice
+  // over is not the missing link; the signal names the downstream
+  // consumer instead. Final goods people eat/wear directly
+  // (bread/clothes/shoes/drink/meal/tools) are exempt — population
+  // is their demand. First-of-theme foundation is never gated.
+  const INTERMEDIATE_OUTPUTS = new Set(['wheat', 'flour', 'cotton', 'flax', 'cloth', 'leather']);
+  const downstreamThemes = (themeId: ThemeId): ThemeId[] => {
+    const out = CHAIN_RECIPES[themeId]?.outputResource;
+    if (!out) return [];
+    const res: ThemeId[] = [];
+    for (const [t, r] of Object.entries(CHAIN_RECIPES) as Array<[ThemeId, (typeof CHAIN_RECIPES)[ThemeId]]>) {
+      if (r && (r.inputResource === out || r.altInputResource === out)) res.push(t);
+    }
+    return res;
+  };
+  const duplicateRedirect = (s: BusinessSignal): BusinessSignal => {
+    const recipe = CHAIN_RECIPES[s.themeId];
+    if (!recipe || !INTERMEDIATE_OUTPUTS.has(recipe.outputResource)) return s;
+    const standing = countThemeSlots(input.cubes, s.themeId);
+    if (standing < 1) return s;
+    const downs = downstreamThemes(s.themeId);
+    if (downs.length === 0) return s;
+    const supplyAfter = ((standing + 1) * recipe.outputAmount) / cycleOf(s.themeId);
+    const demand = downs.reduce((sum, d) => {
+      const r = CHAIN_RECIPES[d];
+      const amt = r?.inputResource === recipe.outputResource
+        ? r.inputAmount
+        : (r?.altInputAmount ?? r?.inputAmount ?? 0);
+      return sum + (countThemeSlots(input.cubes, d) * amt) / cycleOf(d);
+    }, 0);
+    if (supplyAfter <= demand * 2 + 1e-9) return s;
+    const missing = downs.find((d) => countThemeSlots(input.cubes, d) === 0) ?? downs[0];
+    return {
+      ...s,
+      themeId: missing,
+      kind: missing === 'mill' || missing === 'bakery' ? 'food' : s.kind,
+      reasonAr: `${s.reasonAr} — لكن ${themeAr(s.themeId)} القائمة تكفي الطلب الحالي، والحلقة الناقصة هي ${themeAr(missing)} أولًا`,
+    };
+  };
+
+  const gated = [...byTheme.values()].map((s0) => {
+    const s = duplicateRedirect(s0);
     // V3.70 profitability: a loss-making chain link is redirected
     // upstream before the balance gate reads the redirected theme.
     let signal = s;
@@ -677,8 +743,16 @@ export function computeBusinessSignals(input: {
   // a downstream link born before its broker is born to die. When
   // no shop exists its signal therefore outranks chain links; once
   // a shop stands, normal food > work > service priority resumes.
+  // V3.110: a STALLED standing business (real capital starving,
+  // measured weaver month10-13) outranks hypothetical new links —
+  // its missing upstream is named before unemployment/leisure
+  // signals, below only unmet food and the missing broker.
   const brokerRank = (s: BusinessSignal) =>
-    s.themeId === 'shop' && s.source === 'missing_service' ? -1 : SIGNAL_PRIORITY[s.kind];
+    s.themeId === 'shop' && s.source === 'missing_service'
+      ? -1
+      : s.source === 'stall'
+        ? 0.5
+        : SIGNAL_PRIORITY[s.kind];
   const sorted = gated.sort((a, b) => {
     const p = brokerRank(a) - brokerRank(b);
     if (p !== 0) return p;

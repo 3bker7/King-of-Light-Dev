@@ -56,10 +56,12 @@ const wh = (o: Record<string, number> = {}) => new Proxy(o, { get: (t, k) => (t 
   check('9th bakery gated to mill when wheat has surplus', chainBalanceGate('bakery', cubes3, wh()).bottleneckTheme === 'mill');
 }
 // First link from real stock: flour in warehouse, no mill, no bakery
-// — the missing-link bakery is allowed (stock is real supply).
+// — allowed only with real cover (V3.110: 150 cycles; thin stock
+// births a link that starves, measured weaver seed11).
 {
   const cubes = kingdom({ wheat_farm: 1 });
-  check('first bakery from stocked flour allowed', chainBalanceGate('bakery', cubes, wh({ flour: 40 })).ok);
+  check('first bakery from deep stocked flour allowed', chainBalanceGate('bakery', cubes, wh({ flour: 200 })).ok);
+  check('first bakery on thin flour gated to mill', chainBalanceGate('bakery', cubes, wh({ flour: 40 })).bottleneckTheme === 'mill');
   check('first bakery with no flour and no mill gated to mill', chainBalanceGate('bakery', cubes, wh()).bottleneckTheme === 'mill');
 }
 // Clothing chain: weaver demand 2/75; cotton farm supply 3/90,

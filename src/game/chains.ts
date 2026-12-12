@@ -89,6 +89,9 @@ export function incomingStamp(resource: ChainResourceKey, amount: number): {
 // 50-person kingdom eating 1 unit/person/day across several foods;
 // 40 units made monthly retail quantity impossible at silver prices.
 export const STORE_CAPACITY_PER_GOOD = 600;
+/** V3.110: per-good cap on producer overflow into the central
+ *  palace reserve (see dispatchOverflow). */
+export const CENTRAL_OVERFLOW_CAP_PER_GOOD = 240;
 export const CARRY_BATCH = 4;
 export const BREAD_DISPATCH_MIN = 2;
 /** Delivered Prompt 7 spec: a carried leg costs 6 game-seconds per cell. */
@@ -3298,7 +3301,21 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       if (qty > 0 && dispatch(fromKey, fromCube, resource, qty, whKey, wh.cube)) return true;
     }
     if (palace && palaceCubeId >= 0) {
-      return dispatch(fromKey, fromCube, resource, amount, 'warehouse', palace);
+      // V3.110 measured seed11: the central reserve accepted
+      // UNLIMITED producer overflow (flour 1323, flax 722, wheat
+      // 1309 units), so producers never filled their own store,
+      // never stalled, and flooded every price to the 1-silver
+      // floor while owners went illiquid paying wages. The palace
+      // reserve is a month-scale buffer, not an infinite sink:
+      // beyond the per-good cap the surplus stays in the
+      // producer's store, storage_full stalls production honestly,
+      // and downstream drain restarts it. Genesis/other stocks
+      // already above the cap simply receive no new overflow.
+      const held = Math.max(0, Math.floor(warehouse[resource as TradedResourceKey] ?? 0));
+      const inbound = inboundReserved('warehouse', resource);
+      const room = CENTRAL_OVERFLOW_CAP_PER_GOOD - held - inbound;
+      if (room <= 0) return false;
+      return dispatch(fromKey, fromCube, resource, Math.min(amount, room), 'warehouse', palace);
     }
     return false;
   };
