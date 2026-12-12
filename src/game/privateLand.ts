@@ -24,6 +24,7 @@ import { makeSlotKey } from './production';
 import { skillLevelFor } from './skills';
 import { addCitizenMemory } from './personality';
 import { founderDefers, recordRoyalAct } from './royalMemory';
+import { economicPathShares } from './pathMemory';
 import { findPalaceCube, getCubePurchasePrice } from './production';
 import { validateFreeSpaceForCandidate } from '../world3d/freeSpace';
 import {
@@ -37,6 +38,7 @@ import type {
   BusinessSignalKind,
   BusinessSignalSource,
   ChainState,
+  KingdomPathState,
   Citizen,
   InvestmentContract,
   InvestmentFinanceKind,
@@ -874,6 +876,8 @@ export function runMonthlyLandRequests(input: {
   payrollDueGold?: number;
   /** V3.111 standing owners' wage-bill protection. */
   privateAds?: readonly PrivateAd[];
+  /** V3.118 path shares order equal-need founding signals. */
+  kingdomPath?: KingdomPathState;
 }): {
   landRequests: LandRequest[];
   generated: LandRequest[];
@@ -972,6 +976,7 @@ export function runMonthlyLandRequests(input: {
           // Chain-plan element 4 (flax): the weaver's stall names the
           // cheaper fiber's farm by live bourse price.
           prices: input.prices,
+          pathShares: input.kingdomPath ? economicPathShares(input.kingdomPath) : undefined,
         })
       : [];
   if (signals.length === 0) {

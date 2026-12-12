@@ -1954,6 +1954,7 @@ export function runMonthlyProcessor(
     staffedSlots: staffingForLandRequests.staffedSlots,
     politicsEnabled: input.politicsEnabled === true,
     founderThresholdMultiplier: pathFx.founderThresholdMultiplier,
+    kingdomPath: kingdomPathAtStart,
     // V3.64 grant rhythm: cap sized by live treasury surplus.
     treasuryGold: gold,
     payrollDueGold: wageRes.dueSilver / 100,

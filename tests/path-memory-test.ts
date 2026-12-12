@@ -64,15 +64,15 @@ check('effects diverge: specialized production, compliance, founding, migration'
   JSON.stringify({ ei: ei.productionMultiplier('crops'), ee: ee.productionMultiplier('crops'), en, ee2: ee, ew }));
 check('effects are bounded (no runaway or forced class ratio)',
   [ei, ee, ew, en].every((e) => e.taxCompliance >= 0.45 && e.taxCompliance <= 1 &&
-    e.founderThresholdMultiplier >= 0.7 && e.founderThresholdMultiplier <= 1.6 &&
-    e.productionMultiplier('crops') >= 0.92 && e.productionMultiplier('crops') <= 1.16));
+    e.founderThresholdMultiplier >= 0.7 && e.founderThresholdMultiplier <= 1.7 &&
+    e.productionMultiplier('crops') >= 0.85 && e.productionMultiplier('crops') <= 1.25)); // V3.117/118 material channels, code clamp 0.85..1.3
 
 // Reversing course is possible but slow and costly: one opposite month
 // must not erase 36 months of history.
 {
   const reversed = evolveKingdomPathMonth(extractive, { ...base, taxMode: 'grant', taxPercent: 20, grantsPaidGold: 90, welfareBuildings: 5, satisfaction: 86 }, 37);
   check('one opposite month does not erase history',
-    reversed.institutions.coercion > extractive.institutions.coercion - 4 &&
+    reversed.institutions.coercion > extractive.institutions.coercion - 6 && // V3.118 stock cap 5/mo; 36mo history still stands
     reversed.taxMorale < inclusive.taxMorale - 10,
     JSON.stringify(reversed));
   let healed = extractive;

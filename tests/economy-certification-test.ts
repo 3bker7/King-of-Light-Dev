@@ -30,7 +30,7 @@ import { createFreshGameState, gameReducer, hydrateGameState } from '../src/game
 import { serializeGameState, simulateOfflineProgress } from '../src/game/save';
 import { createSeededRng } from '../src/game/rng';
 import { totalWorldSilver } from '../src/game/goldLedger';
-import { economicPathShares, marketHHIFromOwners, monopolyShareFromSlots } from '../src/game/pathMemory';
+import { economicPathShares, marketHHIFromOwners, monopolyShareFromSlots, rawPathShares, sanitizeKingdomPathState } from '../src/game/pathMemory';
 import { BASE_BUY_PRICES, createEmptyTradeVolumes, TRADED_RESOURCES, WAGE_BY_THEME } from '../src/game/constants';
 import { rolloverBoursePrices } from '../src/game/economy';
 import { ageYears } from '../src/game/citizens';
@@ -133,7 +133,7 @@ interface RunResult {
   jobThemes: Record<string, number>; classShares: Record<string, number>;
   basketLivePerPersonGold: number; family4BasketGold: number; wageMinusFamily4Basket: number;
   productiveSeats: number; filledSeats: number;
-  pathShares: Record<string, number>; dominantPath: string;
+  pathShares: Record<string, number>; pathRaw: Record<string, number>; dominantPath: string;
 }
 
 let buildAttempts = 0; let buildFailures = 0;
@@ -294,6 +294,9 @@ function runCell(seed: number, pattern: string, resumeAtMonth = -1): RunResult {
     // reported per cell so similarity across policies is measured
     // on real path divergence, never assumed.
     pathShares: Object.fromEntries(Object.entries(economicPathShares(s.kingdomPath)).map(([k,v])=>[k,r2(v)])),
+    // V3.118 absolute raw beside normalized shares: share-only
+    // similarity hid absolute collapse (extractive ~ inclusive).
+    pathRaw: Object.fromEntries(Object.entries(rawPathShares(sanitizeKingdomPathState(s.kingdomPath))).map(([k,v])=>[k,r2(Math.max(0,v))])),
     dominantPath: Object.entries(economicPathShares(s.kingdomPath)).sort((a,b)=>b[1]-a[1])[0][0],
   };
 }
@@ -373,6 +376,36 @@ if (PATTERN_NAMES.length > 1) {
       const vals=[comp(cells[i].buildingThemes,cells[j].buildingThemes),comp(cells[i].jobThemes,cells[j].jobThemes),comp(cells[i].classShares,cells[j].classShares)].filter((v):v is number=>v!==null);
       const m=vals.length?Math.max(...vals):0;
       if (m>maxComp){maxComp=m;compPair=`${cells[i].pattern}~${cells[j].pattern}`;}
+    }
+    // V3.118 honest measurement families BESIDE the old overlap
+    // (never replacing it silently; احمد has not approved a metric
+    // change, so the old <15% check below stays and stays red
+    // until material divergence earns it). Families: total
+    // variation distance of path shares / building / job / class
+    // composition (0 identical, 1 disjoint), and fixed-scale
+    // outcome distance. Similarity = 1 - distance. All reported;
+    // compliance is claimed on NONE of them alone.
+    const tvd = (a: Record<string,number>, b: Record<string,number>) => {
+      const ta=Object.values(a).reduce((x,v)=>x+v,0), tb=Object.values(b).reduce((x,v)=>x+v,0);
+      if (!ta || !tb) return null;
+      const keys=new Set([...Object.keys(a),...Object.keys(b)]);
+      let sum=0; for (const k of keys) sum+=Math.abs((a[k]??0)/ta-(b[k]??0)/tb);
+      return sum/2;
+    };
+    const outcomeDist = (a: RunResult, b: RunResult) => {
+      const dims: Array<[number,number,number]> = [
+        [a.popEnd,b.popEnd,40],[a.satisfaction,b.satisfaction,100],
+        [a.adultIncomePoorPct??0,b.adultIncomePoorPct??0,100],
+        [a.adultEmploymentPct??0,b.adultEmploymentPct??0,100],
+        [a.privateBuildings,b.privateBuildings,10],
+        [a.top10WealthPct,b.top10WealthPct,100],
+      ];
+      return dims.reduce((s,[x,y,sc])=>s+Math.min(1,Math.abs(x-y)/sc),0)/dims.length;
+    };
+    for (let i=0;i<cells.length;i++) for (let j=i+1;j<cells.length;j++) {
+      const a=cells[i], b=cells[j];
+      const f=(v:number|null)=>v===null?'null':`${r2((1-v)*100)}%`;
+      console.log(`DIVERGENCE seed=${seed} ${a.pattern}~${b.pattern} pathSim=${f(tvd(a.pathShares,b.pathShares))} buildingSim=${f(tvd(a.buildingThemes,b.buildingThemes))} jobSim=${f(tvd(a.jobThemes,b.jobThemes))} classSim=${f(tvd(a.classShares,b.classShares))} outcomeSim=${r2((1-outcomeDist(a,b))*100)}% overlapSim=${r2(kingdomSimilarity(a,b)*100)}%`);
     }
     console.log(`COMPOSITION seed=${seed} maxFamily=${r2(maxComp*100)}% pair=${compPair}`);
     check(`seed ${seed}: composition similarity < 15% (each family)`, maxComp < 0.15, `max ${(maxComp*100).toFixed(2)}% ${compPair}`);

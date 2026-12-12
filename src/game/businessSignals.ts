@@ -28,6 +28,7 @@ import {
 import { makeSlotKey } from './production';
 import { ageYears } from './citizens';
 import { getActiveCVs, scoreCitizenForTheme } from './laborOffice';
+import type { EconomicPathKind } from './pathMemory';
 import type {
   BusinessSignalKind,
   BusinessSignalSource,
@@ -436,6 +437,12 @@ export function computeBusinessSignals(input: {
    * stall names the cheaper fiber's farm. Optional: absent prices fall
    * back to the anchors (flax 7 < cotton 8). */
   prices?: PriceMap;
+  /** V3.118 (احمد anti-similarity paths): real path shares break
+   *  ties INSIDE one priority class only — a craft kingdom founds
+   *  its weaver before a second raw farm, a sustenance kingdom its
+   *  bakery first. Broker/food/stall ranks are never overridden:
+   *  need still names the project, path only orders equal needs. */
+  pathShares?: Record<EconomicPathKind, number>;
 }): BusinessSignal[] {
   const byTheme = new Map<ThemeId, BusinessSignal>();
   const put = (s: BusinessSignal): void => {
@@ -753,9 +760,25 @@ export function computeBusinessSignals(input: {
       : s.source === 'stall'
         ? 0.5
         : SIGNAL_PRIORITY[s.kind];
+  const THEME_PATH: Partial<Record<ThemeId, EconomicPathKind>> = {
+    wheat_farm: 'sustenance', mill: 'sustenance', bakery: 'sustenance',
+    pasture: 'sustenance', restaurant: 'sustenance', cafe: 'sustenance',
+    weaver: 'craft', clothing_factory: 'craft', clothing_shop: 'craft',
+    tannery: 'craft', shoe_workshop: 'craft', blacksmith: 'craft',
+    carpenter: 'craft',
+    shop: 'trade', hotel: 'trade', cotton_farm: 'trade', flax_farm: 'trade',
+  };
+  const pathDev = (s: BusinessSignal) => {
+    const fam = THEME_PATH[s.themeId];
+    if (!fam || !input.pathShares) return 0;
+    const v = input.pathShares[fam];
+    return Number.isFinite(v) ? v - 1 / 3 : 0;
+  };
   const sorted = gated.sort((a, b) => {
     const p = brokerRank(a) - brokerRank(b);
     if (p !== 0) return p;
+    const d = pathDev(b) - pathDev(a);
+    if (Math.abs(d) > 1e-9) return d;
     return a.themeId < b.themeId ? -1 : a.themeId > b.themeId ? 1 : 0;
   });
   const seen = new Set<ThemeId>();

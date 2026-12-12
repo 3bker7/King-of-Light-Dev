@@ -119,10 +119,14 @@ const clamp = (v: number, lo = 0, hi = 100) =>
   Math.max(lo, Math.min(hi, Number.isFinite(v) ? v : lo));
 const round1 = (v: number) => Math.round(v * 10) / 10;
 
-/** Slow stock movement: at most ~3.5 points/month toward evidence. */
-function moveStock(current: number, target: number, rate = 0.09): number {
+/** V3.118: institutions form within about a year of consistent
+ *  evidence (was ~3.5/mo at 0.09 — after 12 months of opposite
+ *  rule kingdoms still read near-identical stocks, measured
+ *  overlap 92.86%). Still slow: one decree never flips a kingdom,
+ *  reversal takes months, and transition friction remains. */
+function moveStock(current: number, target: number, rate = 0.14): number {
   const delta = (clamp(target) - clamp(current)) * rate;
-  return round1(clamp(current + Math.max(-3.5, Math.min(3.5, delta))));
+  return round1(clamp(current + Math.max(-5, Math.min(5, delta))));
 }
 
 export function createKingdomPathState(): KingdomPathState {
@@ -397,12 +401,17 @@ const PATH_FAMILY: Record<string, EconomicPathKind> = {
   goldOre: 'trade', gem: 'trade',
 };
 
-function rawPathShares(s: KingdomPathState): Record<EconomicPathKind, number> {
+export function rawPathShares(s: KingdomPathState): Record<EconomicPathKind, number> {
   const strongestSpec = Math.max(0, ...Object.values(s.specialization));
   return {
     // Warrior: endurance — welfare, solidarity, low coercion.
-    sustenance: s.institutions.welfareCapacity * 0.45
-      + s.culture.solidarity * 0.3 + (100 - s.institutions.coercion) * 0.25,
+    // V3.118 genesis-equal raws (~40 each): earlier coefficients
+    // born-converged (sustenance/trade ~41% each, craft 18%) and
+    // extractive read trade-dominant at month 6 because coercion
+    // never subtracted from trade raw. Coercion/monopoly now tax
+    // trade raw directly; enterprise carries craft at genesis.
+    sustenance: s.institutions.welfareCapacity * 0.4
+      + s.culture.solidarity * 0.25 + (100 - s.institutions.coercion) * 0.2,
     // Mage: value density — specialization depth + enterprise.
     // V3.116 calibration (measured): 0.65/0.35 left craft at 14% at
     // genesis and trade dominant in every pattern (44% flat seed11
@@ -413,10 +422,11 @@ function rawPathShares(s: KingdomPathState): Record<EconomicPathKind, number> {
     // no specialization yet) vs ~41% others — born converged.
     // 0.3/0.75 levels genesis (~25%) while a pushed craft kingdom
     // (spec95/enterprise95) still dominates (~55%).
-    craft: strongestSpec * 0.3 + s.culture.enterprise * 0.75,
+    craft: strongestSpec * 0.5 + s.culture.enterprise * 0.35 + s.institutions.administrativeCapacity * 0.25,
     // Swordsman: speed/liquidity — openness, trust, reputation.
-    trade: s.institutions.openness * 0.4
-      + s.institutions.marketTrust * 0.35 + s.externalReputation * 0.25,
+    trade: s.institutions.openness * 0.35
+      + s.institutions.marketTrust * 0.3 + s.externalReputation * 0.2
+      - s.institutions.coercion * 0.15 - s.institutions.monopoly * 0.08,
   };
 }
 
@@ -424,7 +434,14 @@ export function economicPathShares(
   raw: KingdomPathState | undefined
 ): Record<EconomicPathKind, number> {
   const s = sanitizeKingdomPathState(raw);
-  const rawShares = rawPathShares(s);
+  const rr = rawPathShares(s);
+  // A collapsed path reads zero, never negative (coercion tax can
+  // drive trade raw below 0; negative shares broke zero-sum).
+  const rawShares = {
+    sustenance: Math.max(0, rr.sustenance),
+    craft: Math.max(0, rr.craft),
+    trade: Math.max(0, rr.trade),
+  };
   const total = rawShares.sustenance + rawShares.craft + rawShares.trade;
   if (total <= 0) return { sustenance: 1 / 3, craft: 1 / 3, trade: 1 / 3 };
   return {
@@ -442,6 +459,16 @@ function computePathEffects(raw: KingdomPathState | undefined): KingdomPathEffec
     .sort((a, b) => b[1] - a[1])[0][0]) as EconomicPathKind;
   // Equal total power: deviation from an even third is the budget.
   const dev = (k: EconomicPathKind) => pathShares[k] - 1 / 3;
+  // V3.118 absolute-strength gate on EVERY positive channel (was
+  // production only): share normalization hid absolute collapse —
+  // extractive month6 read trade 39% like inclusive while its raw
+  // stocks were far lower, and earned trade/founder bonuses from
+  // relative share alone. Positive deviation now scales by raw
+  // strength above 45; costs (negative dev) always apply.
+  const raws = rawPathShares(s);
+  const gateOf = (k: EconomicPathKind) =>
+    Math.max(0, Math.min(1, (Math.max(0, raws[k]) - 45) / 25));
+  const devG = (k: EconomicPathKind) => dev(k) > 0 ? dev(k) * gateOf(k) : dev(k);
   return {
     pathShares,
     dominantPath,
@@ -457,19 +484,29 @@ function computePathEffects(raw: KingdomPathState | undefined): KingdomPathEffec
     founderThresholdMultiplier: Math.max(0.8, Math.min(1.7,
       1.05 - s.investmentClimate / 260 - s.culture.enterprise / 500 +
       s.institutions.coercion / 360 + s.institutions.monopoly / 420 + transitionFriction
-      - dev('trade') * 0.35 - dev('craft') * 0.15 + dev('sustenance') * 0.15)),
+      - devG('trade') * 0.35 - devG('craft') * 0.15 + devG('sustenance') * 0.15)),
     migrationPull: Math.max(-0.7, Math.min(0.9,
       (s.externalReputation - 50) / 110 + (s.institutions.welfareCapacity - 40) / 180 -
       (s.institutions.coercion - 25) / 130
-      + dev('sustenance') * 0.7 - dev('trade') * 0.2)),
+      // V3.118 extractive survival, different in kind not in
+      // strength: high obedience under high coercion retains
+      // people (exit is controlled) while satisfactionPull below
+      // stays deeply negative and enterprise/trust collapse —
+      // measured extractive pop fell to 8 survivors, a collapse
+      // no ruler path should mean. Retention is not contentment:
+      // it buys population at the price of satisfaction, founder
+      // threshold and trade demand, so it cannot dominate.
+      + Math.max(0, s.culture.obedience - 45) / 160
+        * Math.max(0, Math.min(1, (s.institutions.coercion - 40) / 30))
+      + devG('sustenance') * 0.7 - devG('trade') * 0.2)),
     satisfactionPull: Math.max(-7, Math.min(7,
       (s.institutions.welfareCapacity - 40) / 14 + (s.culture.solidarity - 45) / 22 -
       (s.institutions.coercion - 25) / 11 - transitionFriction * 8
-      + dev('sustenance') * 9 - dev('trade') * 4 + dev('craft') * 2)),
+      + devG('sustenance') * 9 - devG('trade') * 4 + devG('craft') * 2)),
     tradeDemandMultiplier: Math.max(0.65, Math.min(1.4,
       0.79 + s.institutions.openness / 360 + s.externalReputation / 520 -
       s.institutions.monopoly / 650
-      + dev('trade') * 0.45 - dev('sustenance') * 0.15)),
+      + devG('trade') * 0.45 - devG('sustenance') * 0.15)),
     transitionFriction,
     productionMultiplier: (() => {
       const strongest = Math.max(0, ...Object.values(s.specialization));
