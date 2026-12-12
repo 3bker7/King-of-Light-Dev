@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { THEMES } from '../game/constants';
-import type { Cube, TransportJob } from '../game/types';
+import type { Citizen, Cube, TransportJob } from '../game/types';
 import { bridgeCells, type Bridge } from '../game/bridges';
+import { citizenAppearance } from '../game/kingdomShape';
+import { CITIZEN_HAIR_COLORS, ELDER_HAIR_COLOR } from '../game/citizenLook';
 import { cubeFieldTheme, getBuildingAnchors } from './anchors';
 import { buildStreetGrid, computeStreetPath } from './streetPathing';
 import { cellToWorldCenter, getTerrainHeightAt } from './worldMath';
@@ -49,6 +51,8 @@ const RESOURCE_COLORS: Record<TransportJob['resource'], number> = {
 
 interface ActiveVisual {
   jobId: number;
+  /** V3.88: the real citizen this body IS (carrierCitizenId). */
+  carrierCitizenId: number;
   group: THREE.Group;
   points: THREE.Vector3[];
   totalLength: number;
@@ -58,6 +62,12 @@ interface ActiveVisual {
   sack: THREE.Object3D;
   legL: THREE.Mesh;
   legR: THREE.Mesh;
+  /** Layout fingerprint the points were built under. */
+  routeSig: string;
+  /** Sealed route: body holds position, never walks the old line. */
+  held: boolean;
+  displayFraction: number;
+  lastNowTick: number | null;
 }
 
 export class TransportVisualsManager {
@@ -149,18 +159,92 @@ export class TransportVisualsManager {
     out.copy(points[points.length - 1]);
   }
 
-  sync(jobs: TransportJob[], cubes: Cube[], chainTick: number, bridges: readonly Bridge[] = []): void {
+  /** Layout fingerprint: bridge built/removed or road blocked/opened
+   * changes it, forcing a route rebuild (mirrors chains.ts law). */
+  private static routeSig(cubes: Cube[], bridges: readonly Bridge[]): string {
+    let h = 2166136261;
+    const mix = (s: string) => {
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+    };
+    for (const c of [...cubes].sort((a, b) => a.id - b.id)) {
+      mix(`${c.id}:${c.owner}:${c.themeId ?? ''}:${c.secondThemeId ?? ''};`);
+    }
+    for (const b of [...bridges].sort((a, b) => a.id - b.id)) {
+      mix(`B${b.id}:${b.kind}:${b.row},${b.col}:${b.dir};`);
+    }
+    return (h >>> 0).toString(36);
+  }
+
+  private static targetFraction(
+    phase: TransportJob['phase'], departTick: number,
+    arriveTick: number, nowTick: number,
+  ): number {
+    const span = Math.max(1, arriveTick - departTick);
+    const raw = THREE.MathUtils.clamp((nowTick - departTick) / span, 0, 1);
+    return phase === 'to_source' || phase === 'returning' ? 1 - raw
+      : phase === 'loading' || phase === 'return_blocked' ? 0
+      : phase === 'unloading' ? 1
+      : raw;
+  }
+
+  sync(
+    jobs: TransportJob[], cubes: Cube[], chainTick: number,
+    bridges: readonly Bridge[] = [],
+    // V3.88 identity: the living registry. A job whose carrier is
+    // absent/null draws NOTHING — no substitute body, ever.
+    citizens: readonly Citizen[] = [],
+    totalMonths = 0,
+    pharaonic = false,
+  ): void {
     this.lastTick = chainTick;
     this.lastSyncAtMs = performance.now();
+    const citizenById = new Map(citizens.map((c) => [c.id, c]));
+    const routeSig = TransportVisualsManager.routeSig(cubes, bridges);
     const seen = new Set<number>();
     for (const job of jobs) {
+      const citizen = job.carrierCitizenId !== null
+        ? citizenById.get(job.carrierCitizenId) : undefined;
+      if (!citizen) continue; // waiting leg: no fake body
       seen.add(job.id);
-      const existing = this.visuals.get(job.id);
+      let existing = this.visuals.get(job.id);
+      if (existing && existing.carrierCitizenId !== citizen.id) {
+        // Takeover by another real citizen: rebuild as HIM.
+        this.group.remove(existing.group);
+        this.visuals.delete(job.id);
+        existing = undefined;
+      }
       if (existing) {
         existing.phase = job.phase;
         existing.departTick = job.departTick;
         existing.arriveTick = job.arriveTick;
         existing.sack.visible = job.phase !== 'to_source';
+        if (existing.routeSig !== routeSig) {
+          // Bridge/road changed under him: rebuild the walked line.
+          const points = this.buildPoints(cubes, job, bridges);
+          if (points) {
+            const totalLength = TransportVisualsManager.pathLength(points);
+            // Remap to the nearest point of the new route: he walks
+            // on from where he stands, never teleports.
+            const pos = existing.group.position;
+            const tmp = new THREE.Vector3();
+            let bestF = existing.displayFraction, bestD = Infinity;
+            for (let i = 0; i <= 100; i++) {
+              TransportVisualsManager.pointAt(points, totalLength, i / 100, tmp);
+              const d = Math.hypot(tmp.x - pos.x, tmp.z - pos.z);
+              if (d < bestD) { bestD = d; bestF = i / 100; }
+            }
+            existing.points = points;
+            existing.totalLength = totalLength;
+            existing.displayFraction = bestF;
+            existing.held = false;
+          } else {
+            existing.held = true; // sealed: hold, do not cross
+          }
+          existing.routeSig = routeSig;
+        }
         continue;
       }
       const points = this.buildPoints(cubes, job, bridges);
@@ -180,21 +264,52 @@ export class TransportVisualsManager {
       sackGroup.add(sack);
       sackGroup.visible = job.phase !== 'to_source';
       group.add(sackGroup);
-      // V3.78: the carrier is a visible worker, not a floating sack —
-      // body, head and swinging legs; empty-handed to the warehouse,
-      // loaded on the way back.
-      const skin = this.materialFor(0xc98d5e);
-      const cloth = this.materialFor(0x5a6e8c);
+      // V3.78/V3.88: the carrier body IS the carrierCitizenId citizen
+      // — his real robe/skin/accent/hair/beard/stature from the same
+      // citizenAppearance the owner view and visits render. Empty-
+      // handed to the warehouse, loaded on the way back.
+      const appearance = citizenAppearance(citizen, totalMonths, pharaonic);
+      const skin = this.materialFor(appearance.skin);
+      const cloth = this.materialFor(appearance.robe);
+      const accent = this.materialFor(appearance.accent);
+      const hairColor = appearance.role === 'elder'
+        ? ELDER_HAIR_COLOR
+        : CITIZEN_HAIR_COLORS[appearance.look?.hairIdx ?? 0];
+      const hair = this.materialFor(hairColor);
       const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.42, 3, 8), cloth);
       body.position.y = 0.08; body.castShadow = true;
+      const sash = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.09, 0.38), accent);
+      sash.position.y = 0.02;
       const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), skin);
       head.position.y = 0.52; head.castShadow = true;
+      const hairCap = new THREE.Mesh(
+        new THREE.SphereGeometry(0.165, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.55),
+        hair);
+      hairCap.position.y = 0.545;
+      group.add(body, sash, head, hairCap);
+      if ((appearance.look?.beard ?? 0) > 0) {
+        const beard = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.18, 0.08), hair);
+        beard.position.set(0, 0.42, 0.13);
+        group.add(beard);
+      }
       const legGeo = new THREE.CapsuleGeometry(0.07, 0.34, 3, 6);
       const legL = new THREE.Mesh(legGeo, cloth);
       legL.position.set(-0.1, -0.42, 0);
       const legR = new THREE.Mesh(legGeo, cloth);
       legR.position.set(0.1, -0.42, 0);
-      group.add(body, head, legL, legR);
+      group.add(legL, legR);
+      group.scale.set(
+        appearance.look?.buildScale ?? 1,
+        appearance.look?.heightScale ?? 1,
+        appearance.look?.buildScale ?? 1);
+      group.name = `carrier:${citizen.id}`;
+      group.userData = {
+        carrierCitizenId: citizen.id,
+        carrierName: citizen.name,
+        robeColor: appearance.robe,
+        skinColor: appearance.skin,
+        accentColor: appearance.accent,
+      };
       // A second smaller sack when the load is a full batch — the load
       // shown matches the amount carried (1 sack < 4, 2 sacks = 4).
       if (job.amount >= 4) {
@@ -204,16 +319,27 @@ export class TransportVisualsManager {
         sackGroup.add(sack2);
       }
       this.group.add(group);
+      const totalLength = TransportVisualsManager.pathLength(points);
+      const displayFraction = TransportVisualsManager.targetFraction(
+        job.phase, job.departTick, job.arriveTick, chainTick);
+      const start = new THREE.Vector3();
+      TransportVisualsManager.pointAt(points, totalLength, displayFraction, start);
+      group.position.copy(start);
       this.visuals.set(job.id, {
         jobId: job.id,
+        carrierCitizenId: citizen.id,
         group,
         points,
-        totalLength: TransportVisualsManager.pathLength(points),
+        totalLength,
         departTick: job.departTick,
         arriveTick: job.arriveTick,
         phase: job.phase,
         sack: sackGroup,
         legL, legR,
+        routeSig,
+        held: false,
+        displayFraction,
+        lastNowTick: null,
       });
     }
     for (const [id, visual] of this.visuals) {
@@ -231,15 +357,25 @@ export class TransportVisualsManager {
     const tmp = new THREE.Vector3();
     for (const visual of this.visuals.values()) {
       const span = Math.max(1, visual.arriveTick - visual.departTick);
-      const raw = THREE.MathUtils.clamp((nowTick - visual.departTick) / span, 0, 1);
       // to_source: worker walks shop->warehouse (route reversed);
       // loading waits at warehouse; to_dest loaded; unloading at shop.
-      const fraction = visual.phase === 'to_source' || visual.phase === 'returning' ? 1 - raw
-        : visual.phase === 'loading' || visual.phase === 'return_blocked' ? 0
-        : visual.phase === 'unloading' ? 1
-        : raw;
+      const target = TransportVisualsManager.targetFraction(
+        visual.phase, visual.departTick, visual.arriveTick, nowTick);
+      // V3.88: display walks toward the economy fraction (catch-up
+      // capped) — a route rebuild can never teleport the carrier;
+      // a sealed route holds him exactly where he stands.
+      if (visual.lastNowTick === null) {
+        visual.displayFraction = target;
+      } else if (!visual.held) {
+        const dtTicks = Math.max(0, nowTick - visual.lastNowTick);
+        const maxDelta = (dtTicks / span) * 2.5;
+        visual.displayFraction += THREE.MathUtils.clamp(
+          target - visual.displayFraction, -maxDelta, maxDelta);
+      }
+      visual.lastNowTick = nowTick;
+      const fraction = visual.displayFraction;
       TransportVisualsManager.pointAt(visual.points, visual.totalLength, fraction, tmp);
-      const walking = visual.phase !== 'loading' && visual.phase !== 'unloading' && visual.phase !== 'return_blocked';
+      const walking = !visual.held && visual.phase !== 'loading' && visual.phase !== 'unloading' && visual.phase !== 'return_blocked';
       tmp.y += walking ? Math.abs(Math.sin(nowTick * Math.PI * 2)) * 0.05 : 0;
       visual.group.position.copy(tmp);
       const swing = walking ? Math.sin(nowTick * Math.PI * 4) * 0.55 : 0;

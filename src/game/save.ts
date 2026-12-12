@@ -1388,7 +1388,7 @@ export function simulateOfflineProgress(
   // the SAME shared constant (constants.ts) — one offline
   // production convention for the whole engine.
   const OFFLINE_CHAIN_MAX_TICKS = OFFLINE_PRODUCTION_WINDOW_SECONDS;
-  let nextChains = sanitizeChainStateOnHydrate(saved.chains, nextCubes);
+  let nextChains = sanitizeChainStateOnHydrate(saved.chains, nextCubes, nextCitizens);
   const nextBridges = sanitizeBridges(saved.bridges);
   // V5 Prompt 10 (E3): the population-cause ledger + the away window's
   // own cause totals. Offline uses the SAME rules as live play (the

@@ -4989,7 +4989,10 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     // V3.84 P0: the kingdom's bridges. The owner street grid is
     // built WITH them, so his citizens route over the deck (the
     // drawn mesh alone never made the sea cell walkable).
-    bridges: readonly Bridge[] = []
+    bridges: readonly Bridge[] = [],
+    // V3.88: citizens carrying a transport leg right now — drawn by
+    // the transport layer as themselves; never duplicated here.
+    carrierCitizenIds: ReadonlySet<number> = new Set()
   ): void {
     // Safe deferred removal: a bridge removed under a citizen's
     // feet stays in the grid (retiring) until the deck empties;
@@ -5263,7 +5266,8 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       Math.max(0, Math.floor(effectivePopulation))
     );
     const campSet = new Set<number>(camp?.residentIds ?? []);
-    const availableCitizens = (citizens ?? []).filter((c) => !campSet.has(c.id));
+    const availableCitizens = (citizens ?? []).filter(
+      (c) => !campSet.has(c.id) && !carrierCitizenIds.has(c.id));
     const claimedCitizenIds = new Set<number>();
     // V1.2 (owner: people appear/disappear suddenly): roster claim
     // prefers citizens already rendered, so a sync never swaps a

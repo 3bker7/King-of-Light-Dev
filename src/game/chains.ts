@@ -825,7 +825,12 @@ function sanitizeTotal(value: unknown): number {
  */
 export function sanitizeChainStateOnHydrate(
   raw: unknown,
-  cubes: Cube[]
+  cubes: Cube[],
+  // V3.88: when the living registry is known (live + offline load
+  // always pass it), a carrier id must name a real eligible citizen
+  // and may carry only ONE leg — forged/dead/duplicate carriers turn
+  // the leg into an honest wait, goods preserved, never a substitute.
+  citizens?: Citizen[]
 ): ChainState {
   const base = createEmptyChainState();
   if (!raw || typeof raw !== 'object') return base;
@@ -862,6 +867,10 @@ export function sanitizeChainStateOnHydrate(
   }
 
   if (Array.isArray(data.jobs)) {
+    const claimedCarriers = new Set<number>();
+    const citizenById = citizens
+      ? new Map(citizens.map((c) => [c.id, c]))
+      : null;
     for (const rawJob of data.jobs) {
       if (!rawJob || typeof rawJob !== 'object') continue;
       const j = rawJob as Partial<TransportJob>;
@@ -874,6 +883,29 @@ export function sanitizeChainStateOnHydrate(
       if (amount <= 0) continue;
       const depart = sanitizeTotal(j.departTick);
       const arrive = sanitizeTotal(j.arriveTick);
+      // V3.88 identity gate at the save boundary.
+      const rawCarrierId =
+        typeof j.carrierCitizenId === 'number' && Number.isFinite(j.carrierCitizenId)
+          ? Math.floor(j.carrierCitizenId)
+          : null;
+      let carrierCitizenId: number | null = rawCarrierId;
+      let carrierWaitReasonAr: string | undefined =
+        typeof j.carrierWaitReasonAr === 'string' && j.carrierWaitReasonAr.length <= 300
+          ? j.carrierWaitReasonAr : undefined;
+      if (citizenById) {
+        const citizen = rawCarrierId !== null
+          ? citizenById.get(rawCarrierId) : undefined;
+        if (!citizen || !isEligibleCarrier(citizen)
+          || claimedCarriers.has(rawCarrierId as number)) {
+          carrierCitizenId = null;
+          carrierWaitReasonAr = CARRIER_WAIT_REASON_AR;
+        } else {
+          claimedCarriers.add(rawCarrierId as number);
+          carrierWaitReasonAr = undefined;
+        }
+      } else if (carrierCitizenId === null && !carrierWaitReasonAr) {
+        carrierWaitReasonAr = CARRIER_WAIT_REASON_AR;
+      }
       base.jobs.push({
         id: sanitizeTotal(j.id),
         resource: j.resource as ChainResourceKey,
@@ -891,10 +923,12 @@ export function sanitizeChainStateOnHydrate(
           : (j.toCubeId as number),
         departTick: depart,
         arriveTick: Math.max(depart, arrive),
-        carrierCitizenId:
-          typeof j.carrierCitizenId === 'number' && Number.isFinite(j.carrierCitizenId)
-            ? Math.floor(j.carrierCitizenId)
-            : null,
+        carrierCitizenId,
+        ...(carrierWaitReasonAr ? { carrierWaitReasonAr } : {}),
+        ...(typeof j.routeWaitReasonAr === 'string' && j.routeWaitReasonAr.length <= 300
+          ? { routeWaitReasonAr: j.routeWaitReasonAr } : {}),
+        ...(typeof j.routeSignature === 'string' && j.routeSignature.length <= 32
+          ? { routeSignature: j.routeSignature } : {}),
         pathCells: Math.max(1, sanitizeTotal(j.pathCells)),
         ...(j.phase === 'to_source' || j.phase === 'loading' || j.phase === 'to_dest' || j.phase === 'unloading' || j.phase === 'returning' || j.phase === 'return_blocked'
           ? { phase: j.phase } : {}),
@@ -1052,6 +1086,22 @@ export function sanitizeChainStateOnHydrate(
         base.specializationByProvince[id] = value;
       }
     }
+  }
+
+  // V3.88: the no-carrier wait survives a reload with its reason.
+  const tw = data.transportWait;
+  if (tw && typeof tw === 'object'
+    && typeof tw.reasonAr === 'string' && tw.reasonAr.length <= 300
+    && typeof tw.resource === 'string'
+    && (CHAIN_RESOURCE_KEYS as readonly string[]).includes(tw.resource)
+    && typeof tw.fromKey === 'string' && typeof tw.toKey === 'string') {
+    base.transportWait = {
+      reasonAr: tw.reasonAr,
+      sinceTick: sanitizeTotal(tw.sinceTick),
+      resource: tw.resource as ChainResourceKey,
+      fromKey: tw.fromKey,
+      toKey: tw.toKey,
+    };
   }
 
   return base;
@@ -1273,6 +1323,59 @@ export function findChainPathCells(
   return list ? list.length : null;
 }
 
+/**
+ * V3.88 route fingerprint: bridges + every cell's transit-blocking
+ * layout (owner/theme/second theme). Building/demolishing on the road,
+ * painting sea, or building/removing a bridge all change it — that is
+ * the signal an in-flight leg recomputes its route instead of walking
+ * the line it was dispatched on.
+ */
+export function transportRouteSignature(
+  cubes: Cube[],
+  bridges?: readonly Bridge[]
+): string {
+  let h = 2166136261;
+  const mix = (s: string) => {
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+  };
+  const sorted = [...cubes].sort((a, b) => a.id - b.id);
+  for (const c of sorted) {
+    mix(`${c.id}:${c.owner}:${c.themeId ?? ''}:${c.secondThemeId ?? ''};`);
+  }
+  const bs = [...(bridges ?? [])].sort((a, b) => a.id - b.id);
+  for (const b of bs) mix(`B${b.id}:${b.kind}:${b.row},${b.col}:${b.dir};`);
+  return (h >>> 0).toString(36);
+}
+
+/**
+ * V3.88 carrier eligibility: a real registry citizen old enough to
+ * work. cvFiled is the registry's own work-seeking stamp (adults);
+ * ageYears covers a grown citizen whose stamp lags; a citizen already
+ * employed at a building is by definition working. Children never carry.
+ */
+export function isEligibleCarrier(
+  citizen: Citizen,
+  totalMonths?: number
+): boolean {
+  if (!citizen || !Number.isFinite(citizen.id)) return false;
+  // Arrival-camp residents are not yet kingdom workers, and a
+  // critically ill citizen does not carry loads.
+  if (citizen.inCamp) return false;
+  if ((citizen.illness?.stage ?? 0) >= 3) return false;
+  if (citizen.cvFiled) return true;
+  if (citizen.jobCubeId !== null && citizen.jobCubeId !== undefined) return true;
+  const age = Math.trunc(totalMonths ?? 0) - Math.trunc(citizen.birthMonth);
+  return age >= 18;
+}
+
+export const CARRIER_WAIT_REASON_AR =
+  'النقل ينتظر مواطنًا حقيقيًا حرًّا يحمله — لا يوجد عامل متاح الآن، والبضاعة باقية مكانها حتى يفرغ مواطن، بلا بديل وهمي.';
+export const ROUTE_WAIT_REASON_AR =
+  'النقل متوقف: لا طريق قانوني الآن (جسر أُزيل أو طريق أُغلق) — الحمّال ينتظر مكانه حتى يعود مسار، ولا يعبر الماء ولا يمشي على خط قديم.';
+
 export function travelTicksForPath(pathCells: number): number {
   return Math.max(
     1,
@@ -1323,6 +1426,9 @@ export interface ChainBuildingStatus {
   progressPct: number;
   inbound: BuildingStore;
   outbound: BuildingStore;
+  /** V3.88: Arabic transport wait touching this building (no free
+   * real carrier, or route sealed), or null when legs move. */
+  transportWaitAr: string | null;
 }
 
 export const BLOCKER_SENTENCES: Record<string, string> = {
@@ -1808,7 +1914,19 @@ export function getChainBuildingStatus(
   // farm_no_workers, restaurant_no_inputs, storage-full drains) yield []
   // and honestly stay plain text.
   const blockerKey: string | null = first ? first.blockerKey : null;
-  return { themeId, state, blockerAr, conditionsAr, remedies: blockerKey ? remediesForBlocker(blockerKey, prices) : [], store, progressPct, inbound, outbound };
+  // V3.88: a leg waiting for a citizen/route that touches this
+  // building, or a dispatch that could not leave/enter it for lack
+  // of a carrier, is named on its panel — never silent.
+  const waitingJob = chains.jobs.find(
+    (j) => (j.fromKey === key || j.toKey === key)
+      && (j.carrierWaitReasonAr || j.routeWaitReasonAr));
+  const transportWaitAr = waitingJob
+    ? (waitingJob.carrierWaitReasonAr ?? waitingJob.routeWaitReasonAr ?? null)
+    : chains.transportWait
+      && (chains.transportWait.fromKey === key || chains.transportWait.toKey === key)
+      ? chains.transportWait.reasonAr
+      : null;
+  return { themeId, state, blockerAr, conditionsAr, remedies: blockerKey ? remediesForBlocker(blockerKey, prices) : [], store, progressPct, inbound, outbound, transportWaitAr };
 }
 
 export interface ClothingShopStatus {
@@ -1859,7 +1977,10 @@ export interface ChainTickInput {
   warehouse: Warehouse;
   chains: ChainState;
   population: number;
-  citizens?: Citizen[];
+  /** V3.88: the living registry — every leg is carried by one real
+   * citizen from this list, reserved exclusively. Live + offline
+   * always pass it; an empty list honestly waits, never invents. */
+  citizens: Citizen[];
   /** Prompt 2 prayer-bonus plumbing (same pool as the production tick). */
   prayerBonusPool?: Record<number, number>;
   nowTotalGameMinutes?: number;
@@ -2028,6 +2149,55 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
 
   const cubeById = new Map(cubes.map((c) => [c.id, c]));
   const validKeys = chainSlotKeys(cubes);
+
+  // ── V3.88 transport identity ─────────────────────────────────────
+  // One leg = one real eligible citizen, reserved exclusively for
+  // the whole reservation/loading/walking/unloading cycle. No free
+  // citizen = the goods stay at the source and transportWait names
+  // why in Arabic; a drawn substitute body never exists.
+  const routeSignature = transportRouteSignature(cubes, input.bridges);
+  const citizenById = new Map((citizens ?? []).map((c) => [c.id, c]));
+  const reservedCarriers = new Set<number>();
+  let transportWait: ChainState['transportWait'] =
+    input.chains.transportWait ?? null;
+  const noteCarrierWait = (
+    resource: ChainResourceKey, fromKey: string, toKey: string
+  ): void => {
+    transportWait = {
+      reasonAr: CARRIER_WAIT_REASON_AR,
+      sinceTick: transportWait?.sinceTick ?? tick,
+      resource, fromKey, toKey,
+    };
+  };
+  /** Claim + reserve a real carrier, or null when none is free.
+   * Preference: destination staff, source staff, unemployed adults,
+   * then any eligible citizen — always a registry person. */
+  const claimCarrier = (fromCubeId: number, toCubeId: number): Citizen | null => {
+    if (!citizens) return null;
+    const tiers: Array<(c: Citizen) => boolean> = [
+      (c) => c.jobCubeId === toCubeId,
+      (c) => c.jobCubeId === fromCubeId,
+      (c) => c.jobCubeId === null,
+      () => true,
+    ];
+    for (const tier of tiers) {
+      const found = citizens.find((c) =>
+        tier(c) && !reservedCarriers.has(c.id)
+        && isEligibleCarrier(c, input.totalMonths));
+      if (found) {
+        reservedCarriers.add(found.id);
+        return found;
+      }
+    }
+    return null;
+  };
+  /** Freeze a leg in place this tick (carrier/route wait): progress
+   * fraction is preserved, delivery cannot fire while waiting. */
+  const freezeJob = (job: TransportJob): void => {
+    const newArrive = Math.max(job.arriveTick + 1, tick + 1);
+    job.departTick += newArrive - job.arriveTick;
+    job.arriveTick = newArrive;
+  };
 
   // ── V3.77 physical storage capacity (20 kg/40 L shop, 40 kg/80 L warehouse) ──
   // Inbound jobs reserve room at the destination from dispatch, so a
@@ -2317,6 +2487,70 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     ledgerWarehouseDelivery(job.resource, job.amount);
     return false;
   });
+
+  // 0b) V3.88 identity + route truth for in-flight legs, BEFORE any
+  // delivery can fire: a carrier who died/left/was forged/duplicated
+  // is replaced only by another real free citizen (takeover), else
+  // the leg freezes with its Arabic reason; a bridge built/removed
+  // or a road blocked/opened (routeSignature changed) recomputes
+  // pathCells + remaining arrival, and a sealed route freezes the
+  // carrier where he stands — never the old line, never the sea.
+  if (citizens) {
+    // First pass: valid carriers keep their leg (first claim wins).
+    for (const job of jobs) {
+      const citizen = job.carrierCitizenId !== null
+        ? citizenById.get(job.carrierCitizenId) : undefined;
+      if (citizen && isEligibleCarrier(citizen, input.totalMonths)
+        && !reservedCarriers.has(citizen.id)) {
+        reservedCarriers.add(citizen.id);
+        delete job.carrierWaitReasonAr;
+      } else {
+        job.carrierCitizenId = null;
+      }
+    }
+    // Second pass: waiting legs take a real free citizen or freeze.
+    for (const job of jobs) {
+      if (job.carrierCitizenId !== null) continue;
+      const takeover = claimCarrier(job.fromCubeId, job.toCubeId);
+      if (takeover) {
+        job.carrierCitizenId = takeover.id;
+        delete job.carrierWaitReasonAr;
+      } else {
+        job.carrierWaitReasonAr = CARRIER_WAIT_REASON_AR;
+        freezeJob(job);
+      }
+    }
+  }
+  for (const job of jobs) {
+    if (job.routeSignature === routeSignature && !job.routeWaitReasonAr) {
+      continue;
+    }
+    const fromCube = cubeById.get(job.fromCubeId);
+    const toCube = cubeById.get(job.toCubeId);
+    if (!fromCube || !toCube) continue;
+    const newPath = findChainPathCells(cubes, fromCube, toCube, input.bridges);
+    if (newPath === null) {
+      // Sealed: freeze every phase except unloading (already at the
+      // destination door) and return_blocked (already holding).
+      job.routeWaitReasonAr = ROUTE_WAIT_REASON_AR;
+      if (job.phase !== 'unloading' && job.phase !== 'return_blocked'
+        && !job.carrierWaitReasonAr) {
+        freezeJob(job);
+      }
+      continue; // signature NOT adopted: recheck every tick
+    }
+    const walking = job.phase === undefined || job.phase === 'to_source'
+      || job.phase === 'to_dest' || job.phase === 'returning';
+    if (walking && job.arriveTick > tick && job.pathCells > 0
+      && newPath !== job.pathCells) {
+      const remaining = job.arriveTick - tick;
+      job.arriveTick = tick + Math.max(
+        1, Math.round((remaining * newPath) / job.pathCells));
+    }
+    job.pathCells = newPath;
+    job.routeSignature = routeSignature;
+    delete job.routeWaitReasonAr;
+  }
 
   // 1) Deliveries: goods enter the destination only at arriveTick.
   const stillFlying: TransportJob[] = [];
@@ -2850,13 +3084,8 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     return sum;
   };
 
-  const findCarrier = (fromCubeId: number, toCubeId: number): number | null => {
-    if (!citizens) return null;
-    const atDest = citizens.find((c) => c.jobCubeId === toCubeId);
-    if (atDest) return atDest.id;
-    const atSrc = citizens.find((c) => c.jobCubeId === fromCubeId);
-    return atSrc ? atSrc.id : null;
-  };
+  // V3.88: claimCarrier (above) replaced findCarrier — a leg is
+  // dispatched only with a real citizen reserved exclusively for it.
 
   const dispatch = (
     fromKey: string,
@@ -2874,6 +3103,13 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     if (pathCells === null) return false; // no legal street/bridge route: goods wait, never sea
     const source = storeOf(fromKey);
     if (source[resource] < amount) return false;
+    // V3.88 identity gate: reserve the carrier BEFORE stock moves.
+    // No free real citizen = goods wait at source with the reason.
+    const carrier = claimCarrier(fromCube.id, destCube.id);
+    if (citizens && !carrier) {
+      noteCarrierWait(resource, fromKey, destKey);
+      return false;
+    }
     source[resource] -= amount;
     // Chain Step 3 (element 2 M4/M5): a leg between two different
     // owners is a purchase order — the receiver buys at the wholesale
@@ -2967,7 +3203,8 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       departTick: tick,
       // Loaded walk is slower than empty; congestion queues honestly.
       arriveTick: tick + walkTicks(pathCells, loadKg) + queueDelay,
-      carrierCitizenId: findCarrier(fromCube.id, destCube.id),
+      carrierCitizenId: carrier?.id ?? null,
+      routeSignature,
       pathCells,
       weightGrams: amount * phys.weightGrams,
       volumeMl: amount * phys.volumeMl,
@@ -2977,6 +3214,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       queueDelayTicks: queueDelay,
       ...(order ? { order } : {}),
     });
+    transportWait = null;
     return true;
   };
 
@@ -3119,6 +3357,11 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         if (amount <= 0) continue;
         const pathCells = findChainPathCells(cubes, palace, entry.cube, input.bridges);
         if (pathCells === null) continue;
+        const carrier = claimCarrier(palace.id, entry.cube.id);
+        if (citizens && !carrier) {
+          noteCarrierWait(want.resource, 'warehouse', destKey);
+          continue;
+        }
         warehouse[want.resource] = stocked - amount;
         let order: TransportOrder | undefined;
         if (goldSlice) {
@@ -3141,11 +3384,13 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
           toCubeId: entry.cube.id,
           departTick: tick,
           arriveTick: tick + travelTicksForPath(pathCells),
-          carrierCitizenId: findCarrier(palace.id, entry.cube.id),
+          carrierCitizenId: carrier?.id ?? null,
+          routeSignature,
           pathCells,
           ...incomingStamp(want.resource, amount),
           ...(order ? { order } : {}),
         });
+        transportWait = null;
       }
     }
   }
@@ -3337,19 +3582,24 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         if (jobs.length >= MAX_ACTIVE_JOBS) break;
         const destCube = cubeById.get(Number(t.toKey.split(':')[0]));
         if (!destCube) continue;
-        // V3.78: a real worker (shop staff first, then warehouse
-        // staff) walks empty to the warehouse, loads, walks back.
-        // No worker standing = legacy carried leg (economy never
-        // deadlocks waiting for a body that does not exist).
-        const carrier = citizens?.find((c) => c.jobCubeId === destCube.id)
-          ?? citizens?.find((c) => c.jobCubeId === whCube.id)
-          ?? null;
-        const pathCells = carrier
-          ? findChainPathCells(cubes, destCube, whCube, input.bridges)
+        // V3.78/V3.88: a real worker (shop staff first, then
+        // warehouse staff, then any free eligible citizen) walks
+        // empty to the warehouse, loads, walks back — the SAME
+        // citizen reserved for the whole cycle. No free citizen =
+        // the transfer waits at the warehouse with its reason;
+        // never a legacy leg carried by nobody.
+        const pathCells = findChainPathCells(cubes, destCube, whCube, input.bridges);
+        const carrier = pathCells !== null
+          && storeOf(wh.key)[t.good] >= t.qty
+          && physicalRoomFor(t.toKey, t.good, t.qty)
+          ? claimCarrier(whCube.id, destCube.id)
           : null;
-        if (carrier && pathCells !== null
+        if (citizens && pathCells !== null && !carrier
           && storeOf(wh.key)[t.good] >= t.qty
           && physicalRoomFor(t.toKey, t.good, t.qty)) {
+          noteCarrierWait(t.good, wh.key, t.toKey);
+        }
+        if (carrier && pathCells !== null) {
           storeOf(wh.key)[t.good] -= t.qty; // reserve: available falls now
           const phys = GOOD_PHYSICAL[t.good];
           const loadKg = (t.qty * phys.weightGrams) / 1000;
@@ -3363,6 +3613,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
             departTick: tick,
             arriveTick: tick + walkTicks(pathCells, 0) + queueDelay,
             carrierCitizenId: carrier.id,
+            routeSignature,
             pathCells,
             phase: 'to_source',
             requestId: `req-${tick}-${wh.key}-${t.toKey}-${t.good}`,
@@ -3374,7 +3625,9 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
             queueDelayTicks: queueDelay,
           });
           distributed.add(`${t.toKey}:${t.good}`);
-        } else if (dispatch(wh.key, whCube, t.good, t.qty, t.toKey, destCube)) {
+          transportWait = null;
+        } else if (!citizens
+          && dispatch(wh.key, whCube, t.good, t.qty, t.toKey, destCube)) {
           distributed.add(`${t.toKey}:${t.good}`);
         }
       }
@@ -3398,6 +3651,11 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
           if (amount <= 0) continue;
           const pathCells = findChainPathCells(cubes, palace, whCube, input.bridges);
           if (pathCells === null) continue;
+          const carrier = claimCarrier(palace.id, wh.cubeId);
+          if (citizens && !carrier) {
+            noteCarrierWait(good, 'warehouse', wh.key);
+            continue;
+          }
           warehouse[good] = Math.floor(warehouse[good] ?? 0) - amount;
           let order: TransportOrder | undefined;
           if (goldSlice && wh.owner !== 'treasury') {
@@ -3413,7 +3671,8 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
             fromCubeId: palace.id, toCubeId: wh.cubeId,
             departTick: tick,
             arriveTick: tick + walkTicks(pathCells, loadKg),
-            carrierCitizenId: findCarrier(palace.id, wh.cubeId),
+            carrierCitizenId: carrier?.id ?? null,
+            routeSignature,
             pathCells,
             weightGrams: amount * phys.weightGrams,
             volumeMl: amount * phys.volumeMl,
@@ -3422,6 +3681,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
             carrierFatigue: fatigueForLeg(pathCells, loadKg),
             ...(order ? { order } : {}),
           });
+          transportWait = null;
         }
       }
     }
@@ -3468,15 +3728,21 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       if (amount <= 0) continue;
       const pathCells = findChainPathCells(cubes, palace, entry.cube, input.bridges);
       if (pathCells === null) continue;
+      const carrier = claimCarrier(palace.id, entry.cube.id);
+      if (citizens && !carrier) {
+        noteCarrierWait('seeds', 'warehouse', destKey);
+        continue;
+      }
       warehouse.seeds = (warehouse.seeds ?? 0) - amount;
       jobs.push({
         id: nextJobId++, resource: 'seeds', amount,
         fromKey: 'warehouse', toKey: destKey,
         fromCubeId: palace.id, toCubeId: entry.cube.id,
         departTick: tick, arriveTick: tick + travelTicksForPath(pathCells),
-        carrierCitizenId: findCarrier(palace.id, entry.cube.id), pathCells,
+        carrierCitizenId: carrier?.id ?? null, routeSignature, pathCells,
         ...incomingStamp('seeds', amount),
       });
+      transportWait = null;
       tradeEvents.push({ resource: 'seeds', qty: amount, side: 'demand', stock: warehouse.seeds });
     }
   }
@@ -3517,6 +3783,11 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         if (amount <= 0) continue;
         const pathCells = findChainPathCells(cubes, palace, entry.cube, input.bridges);
         if (pathCells === null) continue; // no street route: goods wait
+        const carrier = claimCarrier(palace.id, entry.cube.id);
+        if (citizens && !carrier) {
+          noteCarrierWait(good as ChainResourceKey, 'warehouse', destKey);
+          continue;
+        }
         warehouse[good] = (warehouse[good] ?? 0) - amount;
         let order: TransportOrder | undefined;
         if (goldSlice) {
@@ -3542,11 +3813,13 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
           toCubeId: entry.cube.id,
           departTick: tick,
           arriveTick: tick + travelTicksForPath(pathCells),
-          carrierCitizenId: findCarrier(palace.id, entry.cube.id),
+          carrierCitizenId: carrier?.id ?? null,
+          routeSignature,
           pathCells,
           ...incomingStamp(good as ChainResourceKey, amount),
           ...(order ? { order } : {}),
         });
+        transportWait = null;
         totals.foodUnitsRestocked += amount;
       }
     }
@@ -3582,6 +3855,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       ...(input.chains.storageAgreements?.length
         ? { storageAgreements: input.chains.storageAgreements }
         : {}),
+      transportWait,
     },
     prayerBonusPool,
     gold: goldSlice,

@@ -2534,6 +2534,14 @@ export class WorldEngine {
     // citizens route over the deck strip and never the sea beside
     // it. (V3.53 only filtered deck centres out of seaCoords; the
     // sea cube stayed blocked in the A*, crossing unproven.)
+    // V3.88: citizens currently carrying a transport leg are drawn
+    // by the transport layer as themselves — the people layer must
+    // not draw a second copy of the same man at his workplace.
+    const carrierCitizenIds = new Set<number>(
+      (payload.transportJobs ?? [])
+        .map((j) => j.carrierCitizenId)
+        .filter((id): id is number =>
+          id !== null && (payload.citizens ?? []).some((c) => c.id === id)));
     this.peopleAgents.sync(
       payload.cubes,
       payload.population,
@@ -2547,7 +2555,8 @@ export class WorldEngine {
       payload.activePrayer,
       payload.gameDay,
       payload.estates,
-      payload.bridges ?? []
+      payload.bridges ?? [],
+      carrierCitizenIds
     );
     this.applyCitizenShadowTier();
     // Citizen-life round 2: hand the AI decision layer its live
@@ -2579,7 +2588,11 @@ export class WorldEngine {
       payload.transportJobs ?? [],
       payload.cubes,
       payload.chainTick ?? 0,
-      payload.bridges ?? []
+      payload.bridges ?? [],
+      payload.citizens ?? [],
+      payload.totalMonths ?? 0,
+      resolveOutfitPaletteId(payload.visualSelection ?? DEFAULT_VISUAL_SELECTION) ===
+        'pharaonic_linen'
     );
     // V5 Prompt 11: headstones exist exactly where grave records say.
     this.cemeteryVisuals.sync(payload.cemetery, payload.cubes);

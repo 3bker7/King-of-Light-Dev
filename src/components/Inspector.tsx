@@ -876,6 +876,12 @@ function SlotCard({
               )}
             </div>
           )}
+          {chainStatus.transportWaitAr && (
+            <div className="flex items-start gap-1.5 text-[#8E2A1F]">
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+              <span>{chainStatus.transportWaitAr}</span>
+            </div>
+          )}
           {chainHelpOpen && introCard && (
             <div className="p-2 rounded-lg bg-white/70 border border-[#B9D6C3] text-[#234434] space-y-1">
               <div className="font-extrabold text-[#14524A]">{introCard.titleAr}</div>

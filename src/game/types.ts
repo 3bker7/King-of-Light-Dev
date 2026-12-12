@@ -483,7 +483,25 @@ export interface TransportJob {
   toCubeId: number;
   departTick: number;
   arriveTick: number;
+  /**
+   * V3.88 transport identity: the ONE real registry citizen carrying
+   * this leg, reserved exclusively (never two legs at once). Null
+   * ONLY while the leg honestly WAITS for a citizen (legacy/forged/
+   * dead carrier at hydrate) — carrierWaitReasonAr then names why,
+   * the leg does not move and no substitute body is drawn.
+   */
   carrierCitizenId: number | null;
+  /** Arabic reason this leg waits for a real carrier (null/absent = moving). */
+  carrierWaitReasonAr?: string;
+  /** Arabic reason this leg waits for a lawful route (bridge/road gone). */
+  routeWaitReasonAr?: string;
+  /**
+   * V3.88 route fingerprint (bridges + transit-blocking layout) the
+   * pathCells were computed under. A changed fingerprint on a later
+   * tick recomputes the route + arrival; a sealed route freezes the
+   * leg with routeWaitReasonAr instead of walking the old line.
+   */
+  routeSignature?: string;
   /** Street-path length in cells (A* over the transit grid); >= Manhattan. */
   pathCells: number;
   /** Frozen purchase order, or absent when the leg is an internal move. */
@@ -661,6 +679,18 @@ export interface ChainState {
   storageLinks?: Record<string, string[]>;
   /** V3.77: priced storage agreements between different owners. */
   storageAgreements?: StorageAgreement[];
+  /**
+   * V3.88: the latest dispatch that could NOT move because no real
+   * citizen was free to carry it — goods stayed at the source, this
+   * Arabic reason is what the player reads. Cleared when a leg moves.
+   */
+  transportWait?: {
+    reasonAr: string;
+    sinceTick: number;
+    resource: ChainResourceKey;
+    fromKey: string;
+    toKey: string;
+  } | null;
 }
 
 export type PriceMap = Record<ResourceKey, number>;
