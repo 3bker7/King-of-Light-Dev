@@ -91,8 +91,14 @@ export function computeBusinessMetrics(input: {
   day: number;
 }): BusinessLedgerMetrics {
   const { cube, owner, ads, chains, prices } = input;
+  // V3.116: sales settle in silver, so the owner's cash is the whole
+  // purse (gold + silver/100). Judging gold alone liquidated mills
+  // whose owners held real silver (measured seed11: mills vanished
+  // m15/m17 with positive margin; same root as V3.111/V3.115).
   const cash = owner
-    ? Math.max(0, Math.floor(Number.isFinite(owner.wealth) ? owner.wealth : 0))
+    ? Math.max(0,
+        (Number.isFinite(owner.wealth) ? owner.wealth : 0)
+        + Math.max(0, owner.wageSilver ?? 0) / 100)
     : 0;
 
   let wageBill = 0;

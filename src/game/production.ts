@@ -1488,7 +1488,15 @@ export function sanitizeCubesOnHydrate(rawCubes: unknown, now: number): Cube[] {
     while (grew) {
       grew = false;
       for (const cube of out) {
-        if (keepSet.has(cube.id) || cube.owner !== 'player' || typeof cube.privateOwnerId !== 'number') continue;
+        // V3.116: an empty owned plot is frontier bridge land even
+        // after its private owner emigrated and the plot reverted
+        // (measured seed11: empty plot 5,8 bridged mill 4,8 to the
+        // kingdom; owner loss broke the chain and hydrate stripped
+        // the solvent mill). Built crown cubes still need orthogonal
+        // connection or a private owner — forgery strip unchanged.
+        const bridgeLand = typeof cube.privateOwnerId === 'number'
+          || (cube.themeId === null && cube.secondThemeId === null);
+        if (keepSet.has(cube.id) || cube.owner !== 'player' || !bridgeLand) continue;
         const touches = [...keepSet].some((id) => {
           const k = out[id];
           return Math.max(Math.abs(k.row - cube.row), Math.abs(k.col - cube.col)) === 1;

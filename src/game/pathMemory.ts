@@ -407,7 +407,12 @@ export function economicPathShares(
     sustenance: s.institutions.welfareCapacity * 0.45
       + s.culture.solidarity * 0.3 + (100 - s.institutions.coercion) * 0.25,
     // Mage: value density — specialization depth + enterprise.
-    craft: strongestSpec * 0.65 + s.culture.enterprise * 0.35,
+    // V3.116 calibration (measured): 0.65/0.35 left craft at 14% at
+    // genesis and trade dominant in every pattern (44% flat seed11
+    // m1-m18) — convergence, not equal-strength paths. 0.5/0.5 puts
+    // typical stocks (spec~30, enterprise~60) level with the other
+    // paths (~45 raw each); a pushed craft kingdom still dominates.
+    craft: strongestSpec * 0.5 + s.culture.enterprise * 0.5,
     // Swordsman: speed/liquidity — openness, trust, reputation.
     trade: s.institutions.openness * 0.4
       + s.institutions.marketTrust * 0.35 + s.externalReputation * 0.25,
