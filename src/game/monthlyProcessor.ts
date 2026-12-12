@@ -2,7 +2,7 @@ import { runAgingAndMilestones } from './aging';
 import { computeUpkeepDue, runClassMonthlyPass, runUpkeep, CLOSURE_NO_SALE_MONTHS } from './classes';
 import { sellClosedBusinessStock } from './closureSale';
 import { addToPrivateBooks, snapshotPrivateBooks } from './privateBooks';
-import { pickPartnerSyndicate, settleInvestmentContractsMonth } from './investmentFinance';
+import { pickPartnerSyndicate, settleInvestmentContractsMonth, wageBillProtectionByCitizen } from './investmentFinance';
 import { runMonthlyToolService, type ToolServiceStats } from './toolService';
 import {
   runLivingAllowance,
@@ -1412,6 +1412,9 @@ export function runMonthlyProcessor(
   };
 
   // (g2) Private Payroll (owners pay exact gross w; tax/grant transform settled via transferGold)
+  // V3.111: advance payroll stays (worker spends this month), but
+  // the owner's wage float is now protected before he finances
+  // others and held at founding — see investmentFinance/privateLand.
   const prePrivateCitizenWealth = sumCitizenWealth(citizens);
   const privPayRes = runPrivatePayroll({
     citizens,
@@ -1931,6 +1934,11 @@ export function runMonthlyProcessor(
     warehouse,
     staffingForLandRequests.staffedSlots
   );
+  const emptyPrivateBeforeApprovals = new Set(
+    cubes
+      .filter((c) => typeof c.privateOwnerId === 'number' && c.themeId === null)
+      .map((c) => c.id)
+  );
   const landReqRes = runMonthlyLandRequests({
     cubes,
     citizens,
@@ -1949,6 +1957,7 @@ export function runMonthlyProcessor(
     // V3.64 grant rhythm: cap sized by live treasury surplus.
     treasuryGold: gold,
     payrollDueGold: wageRes.dueSilver / 100,
+    privateAds,
   });
   let nextLandRequests = landReqRes.landRequests;
   let absenceInvestmentContracts: InvestmentContract[] = [
@@ -1975,6 +1984,7 @@ export function runMonthlyProcessor(
               founderId: req.citizenId,
               amountGold: grantAsk,
               reserveGold,
+              protectedByCitizen: wageBillProtectionByCitizen(privateAds),
             })
           : null;
       let approve = false;
@@ -2010,6 +2020,7 @@ export function runMonthlyProcessor(
         partnerCitizenId: null, // V3.104 resolve pools the syndicate itself
         prices: input.prices,
         payrollDueGold: wageRes.dueSilver / 100,
+        privateAds,
       });
       if (!res.resolved) continue;
       cubes = res.cubes;
@@ -2022,6 +2033,50 @@ export function runMonthlyProcessor(
       for (const item of res.ledgerItems) {
         pushLedger(item.kind, item.amount, item.labelAr);
       }
+    }
+  }
+
+  // (j3) V3.111 build newly approved projects in the SAME boundary.
+  // Measured seed11: weaver founder held reserve + construction
+  // advance for a month, personal spending ate the advance, then
+  // construction left him 0 gold + 14 silver and illiquid at birth.
+  // Financing is for the asset: it is spent on the asset at once,
+  // leaving the founder's reserve as real wage float. Only plots
+  // approved in this boundary run here, so old plots never retry
+  // twice in one month.
+  const newlyApprovedCubeIds = new Set(
+    cubes
+      .filter(
+        (c) =>
+          typeof c.privateOwnerId === 'number' &&
+          c.themeId === null &&
+          c.privateIntendedTheme != null &&
+          !emptyPrivateBeforeApprovals.has(c.id)
+      )
+      .map((c) => c.id)
+  );
+  if (newlyApprovedCubeIds.size > 0) {
+    const immediateConstructRes = processPrivateConstruction({
+      cubes,
+      citizens,
+      warehouse,
+      prices: input.prices,
+      gold,
+      treasurySilver,
+      palaceOfPeople,
+      now: input.now,
+      onlyCubeIds: newlyApprovedCubeIds,
+    });
+    cubes = immediateConstructRes.cubes;
+    citizens = immediateConstructRes.citizens;
+    warehouse = immediateConstructRes.warehouse;
+    gold = immediateConstructRes.gold;
+    treasurySilver = immediateConstructRes.treasurySilver;
+    citizenWealth = immediateConstructRes.citizenWealth;
+    palaceOfPeople = immediateConstructRes.palaceOfPeople;
+    lastMonthStats.importSink += immediateConstructRes.importSink;
+    for (const item of immediateConstructRes.ledgerItems) {
+      pushLedger(item.kind, item.amount, item.labelAr);
     }
   }
 

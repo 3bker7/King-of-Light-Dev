@@ -266,6 +266,7 @@ import {
   syncPrivateAds,
 } from './privateJobs';
 import {
+  processPrivateConstruction,
   resolveLandRequest,
   sanitizePrivateLandOnHydrate,
 } from './privateLand';
@@ -5009,6 +5010,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         partnerCitizenId: action.partnerCitizenId,
         prices: state.prices,
         payrollDueGold: state.lastPayroll?.due ?? 0,
+        privateAds: state.privateAds,
         politicsEnabled: state.politicsEnabled === true,
       });
 
@@ -5037,6 +5039,21 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         };
       }
 
+      // V3.111: build at approval, before a month of personal
+      // spending can eat the construction advance + reserve.
+      const immediateConstructRes = res.approved && targetRequest
+        ? processPrivateConstruction({
+            cubes: res.cubes,
+            citizens: res.citizens,
+            warehouse: state.warehouse,
+            prices: state.prices,
+            gold: res.gold,
+            treasurySilver: state.treasurySilver,
+            palaceOfPeople: state.palaceOfPeople,
+            now: action.now,
+            onlyCubeIds: new Set([targetRequest.cubeId]),
+          })
+        : null;
       let nextLedger = state.ledger;
       for (const item of res.ledgerItems.length > 0
         ? res.ledgerItems
@@ -5078,12 +5095,24 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           : `تم بيع الأرض بنجاح (+${res.ledgerItem?.amount ?? 0} ذهب)`
         : 'تم رفض طلب شراء الأرض';
 
+      if (immediateConstructRes) {
+        for (const item of immediateConstructRes.ledgerItems) {
+          nextLedger = appendLedger(
+            nextLedger, state.day, item.kind, item.amount, item.labelAr
+          );
+        }
+      }
       const updated: GameState = {
         ...state,
-        cubes: res.cubes,
-        citizens: res.citizens,
-        gold: res.gold,
-        citizenWealth: res.citizenWealth,
+        cubes: immediateConstructRes?.cubes ?? res.cubes,
+        citizens: immediateConstructRes?.citizens ?? res.citizens,
+        warehouse: immediateConstructRes?.warehouse ?? state.warehouse,
+        gold: immediateConstructRes?.gold ?? res.gold,
+        treasurySilver:
+          immediateConstructRes?.treasurySilver ?? state.treasurySilver,
+        palaceOfPeople:
+          immediateConstructRes?.palaceOfPeople ?? state.palaceOfPeople,
+        citizenWealth: immediateConstructRes?.citizenWealth ?? res.citizenWealth,
         landRequests: res.landRequests,
         ...(res.contract
           ? {

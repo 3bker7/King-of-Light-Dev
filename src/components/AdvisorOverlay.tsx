@@ -35,6 +35,7 @@ import { deriveInvestmentOutlook } from '../game/privateLand';
 import {
   citizenFinanceView,
   computeFinancingAlternatives,
+  wageBillProtectionByCitizen,
 } from '../game/investmentFinance';
 import { computeTaxMoodDelta } from '../game/taxPolicy';
 import { observatorySnapshot } from '../game/integrationAudit';
@@ -752,6 +753,7 @@ export function AdvisorOverlay({
                       citizens: state.citizens,
                       founderId: req.citizenId,
                       reserveGold: req.partnerReserveGold ?? Math.ceil(reserveGold / 2),
+                      protectedByCitizen: wageBillProtectionByCitizen(state.privateAds),
                     })
                   : [];
                 const financeView = citizenFinanceView({

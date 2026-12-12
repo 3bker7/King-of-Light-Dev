@@ -4,6 +4,7 @@ import { scoreCitizenForTheme } from './laborOffice';
 import { wageFactorFor } from './wagePressure';
 import { applyWageTaxTransform, DEFAULT_TAX_POLICY } from './taxPolicy';
 import { recordRoyalAct, taxCompliance } from './royalMemory';
+import { purseAdd, purseValueSilver } from './silver';
 import type {
   Citizen,
   Cube,
@@ -420,8 +421,22 @@ export function runPrivatePayroll(input: {
     }
 
     const wage = Math.max(0, Math.floor(ad.wage));
-    if (owner.wealth >= wage) {
-      owner.wealth -= wage;
+    // V3.111: sales settle into the owner's silver purse, so payroll
+    // must judge the TOTAL purse (gold wealth + wageSilver), not gold
+    // alone. Measured seed11 m14-m16: owners with real sales and
+    // silver in hand still missed wages because only `wealth` was
+    // checked. Deduct exact silver value and renormalize; no mint.
+    const ownerPurseSilver = purseValueSilver({
+      gold: owner.wealth,
+      silver: owner.wageSilver ?? 0,
+    });
+    if (ownerPurseSilver >= wage * 100) {
+      const afterWage = purseAdd(
+        { gold: owner.wealth, silver: owner.wageSilver ?? 0 },
+        -wage * 100
+      );
+      owner.wealth = afterWage.gold;
+      owner.wageSilver = afterWage.silver;
       const tr = applyWageTaxTransform(wage, policy, remainingGrantGold, worker.wealth);
       worker.wealth += tr.credit;
       if (input.politicsEnabled === true && tr.withheld > 0) {
@@ -432,7 +447,12 @@ export function runPrivatePayroll(input: {
         // owner Δ + worker Δ + remitted == 0 for every ad.
         const remitted = Math.round(tr.withheld * taxCompliance(owner, currentMonth));
         const pocketed = tr.withheld - remitted;
-        owner.wealth += pocketed;
+        const afterPocket = purseAdd(
+          { gold: owner.wealth, silver: owner.wageSilver ?? 0 },
+          pocketed * 100
+        );
+        owner.wealth = afterPocket.gold;
+        owner.wageSilver = afterPocket.silver;
         taxWithheld += remitted;
         taxEvaded += pocketed;
         worker.royalMemory = recordRoyalAct(worker.royalMemory, currentMonth, 'take_suffered', tr.withheld);

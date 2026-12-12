@@ -30,6 +30,7 @@ import {
   createInvestmentContract,
   pickPartnerSyndicate,
   pickRichPartner,
+  wageBillProtectionByCitizen,
   type PartnerContribution,
 } from './investmentFinance';
 import type {
@@ -46,6 +47,7 @@ import type {
   PalaceOfPeople,
   PoliceRecord,
   PriceMap,
+  PrivateAd,
   ThemeId,
   TradedResourceKey,
   Warehouse,
@@ -248,6 +250,8 @@ export function processPrivateConstruction(input: {
   treasurySilver?: number;
   palaceOfPeople?: PalaceOfPeople;
   now?: number;
+  /** V3.111: build only these newly approved plots in a second pass. */
+  onlyCubeIds?: ReadonlySet<number>;
 }): {
   cubes: Cube[];
   citizens: Citizen[];
@@ -301,6 +305,7 @@ export function processPrivateConstruction(input: {
     if (cube.owner !== 'player') continue;
     if (typeof cube.privateOwnerId !== 'number') continue;
     if (cube.themeId !== null || cube.secondThemeId !== null) continue;
+    if (input.onlyCubeIds && !input.onlyCubeIds.has(cube.id)) continue;
 
     const owner = getOwner(cube.privateOwnerId);
     if (!owner) {
@@ -548,13 +553,20 @@ export function computeInvestmentPlan(input: {
   // inflate reserve to 424 gold (10.6 plots); elite status is
   // earned after investing, not manufactured by the grant.
   const crew = def?.workers ?? 1;
-  const reserveGold = Math.max(plotReserve, crew);
+  const crewWageMonth = crew * (WAGE_BY_THEME[input.themeId] ?? 12);
+  // V3.111: احمد's half-to-one-plot reserve stays, but it is also a
+  // real operating float. Private wages fall due before the new
+  // month's sales are collected, so a multi-worker founder whose
+  // wage bill exceeds half a plot must actually hold one month of
+  // crew wages. Measured seed11: weaver founded at 0 gold + 14
+  // silver and was illiquid immediately. This raises only the
+  // founder-held floor; financing still never funds the reserve.
+  const reserveGold = Math.max(plotReserve, crewWageMonth);
   // V3.69 working capital (ChatGPT summary): the money the project
   // burns before its first sales — two months of crew wages at the
   // theme's real wage plus the first input stock at anchor prices.
   // It is the PROJECT's float, named separately from the owner's
   // half-to-one-plot reserve (his safety), which is unchanged.
-  const crewWageMonth = crew * (WAGE_BY_THEME[input.themeId] ?? 12);
   const workingCapitalGold = 2 * crewWageMonth + crew;
   const planTotal = landPrice + projectCost + workingCapitalGold + reserveGold;
   // V3.104: the silver wage purse is real money (candidate gate
@@ -860,6 +872,8 @@ export function runMonthlyLandRequests(input: {
    *  the one-per-month rhythm still binds. */
   treasuryGold?: number;
   payrollDueGold?: number;
+  /** V3.111 standing owners' wage-bill protection. */
+  privateAds?: readonly PrivateAd[];
 }): {
   landRequests: LandRequest[];
   generated: LandRequest[];
@@ -1126,6 +1140,7 @@ export function runMonthlyLandRequests(input: {
           founderId: cand.citizen.id,
           amountGold: cand.plan.grantAsk,
           reserveGold: cand.plan.partnerReserveGold,
+          protectedByCitizen: wageBillProtectionByCitizen(input.privateAds),
         }) !== null)
     );
     if (!best) continue;
@@ -1199,6 +1214,8 @@ export function resolveLandRequest(input: {
   /** V3.77: live prices + payroll for the approval recompute. */
   prices?: PriceMap;
   payrollDueGold?: number;
+  /** V3.111 standing owners' wage-bill protection. */
+  privateAds?: readonly PrivateAd[];
 }): {
   cubes: Cube[];
   citizens: Citizen[];
@@ -1371,6 +1388,7 @@ export function resolveLandRequest(input: {
           founderId: req.citizenId,
           amountGold: grantAsk,
           reserveGold: livePlan?.partnerReserveGold ?? req.partnerReserveGold ?? Math.ceil((req.reserveGold ?? 0) / 2),
+          protectedByCitizen: wageBillProtectionByCitizen(input.privateAds),
         })
       : null;
   const partner =
@@ -1382,7 +1400,12 @@ export function resolveLandRequest(input: {
     financeKind === 'rich_musharaka' && grantAsk > 0 &&
     (!partner || partner.id === req.citizenId ||
       (explicitPartner !== null &&
-        Math.floor(partner.wealth) < grantAsk + (req.reserveGold ?? 0)))
+        Math.floor(partner.wealth) <
+          grantAsk +
+            Math.max(
+              livePlan?.partnerReserveGold ?? req.partnerReserveGold ?? Math.ceil((req.reserveGold ?? 0) / 2),
+              wageBillProtectionByCitizen(input.privateAds).get(partner.id) ?? 0
+            )))
   ) {
     return {
       cubes: input.cubes,
