@@ -27,7 +27,7 @@ import {
 } from '../src/game/production';
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
-ok(GAME_VERSION === 'V3.89', `plain version V3.89 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.92', `plain version V3.92 (got ${GAME_VERSION})`);
 
 // --- 20 patterns, similarity ~20% target on EVERY pair ---
 ok(KINGDOM_TERRAIN_PATTERNS.length === 20

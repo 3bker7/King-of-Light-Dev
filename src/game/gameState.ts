@@ -135,6 +135,7 @@ import {
   sanitizeCoverDaysOnHydrate,
 } from './economy';
 import { applyInstantTrades, netInstantTrades } from './liveBourse';
+import { sanitizeMaterialLedgerOnHydrate } from './materialChains';
 import { recordBourseReceipts } from './houses';
 import {
   appendMarketStory,
@@ -1513,6 +1514,7 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
       && saved.bourseReceipts.volumeToday && typeof saved.bourseReceipts.volumeToday === 'object'
         ? saved.bourseReceipts
         : undefined,
+    materialLedger: sanitizeMaterialLedgerOnHydrate(saved.materialLedger),
     liveInstantToday: saved.liveInstantToday && typeof saved.liveInstantToday === 'object'
       ? { bought: sanitizeTradeVolumesOnHydrate(saved.liveInstantToday.bought), sold: sanitizeTradeVolumesOnHydrate(saved.liveInstantToday.sold) }
       : undefined,

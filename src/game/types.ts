@@ -1,4 +1,5 @@
 import type { Bridge } from './bridges';
+import type { ProductionLedger } from './productionLedger';
 
 export type CubeOwner = 'player' | 'neutral' | 'bank';
 
@@ -2628,6 +2629,9 @@ export interface GameState {
   liveInstantToday?: { bought: TradeVolumeMap; sold: TradeVolumeMap };
   /** Houses unification: instant receipt book (absent on old saves). */
   bourseReceipts?: BourseReceiptBook;
+  /** V3.92 material-chain batch ledger (clothes/leather/tools/fish/
+   * wood/stone with source identity). Absent until first use. */
+  materialLedger?: ProductionLedger;
   tickerMessage: string;
   level: 1 | 2;
   objectives: ObjectiveState[];
@@ -2905,6 +2909,8 @@ export interface PersistedSaveData {
   liveInstantToday?: { bought: TradeVolumeMap; sold: TradeVolumeMap };
   /** Houses unification: instant receipt book (absent on old saves). */
   bourseReceipts?: BourseReceiptBook;
+  /** V3.92 material-chain batch ledger; absent on old saves. */
+  materialLedger?: ProductionLedger;
   tickerMessage: string;
   level: 1 | 2;
   objectives: ObjectiveState[];

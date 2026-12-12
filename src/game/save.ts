@@ -232,6 +232,8 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     dailyBought: state.dailyBought,
     dailySold: state.dailySold,
     ...(state.livePressure ? { livePressure: state.livePressure } : {}),
+    // V3.92: material ledger persists only once it exists (flag law).
+    ...(state.materialLedger ? { materialLedger: state.materialLedger } : {}),
     ...(state.liveInstantToday ? { liveInstantToday: state.liveInstantToday } : {}),
     tickerMessage: state.tickerMessage,
     level: state.level,

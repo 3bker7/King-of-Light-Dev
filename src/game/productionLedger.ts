@@ -77,10 +77,33 @@ export const PRODUCTION_RESOURCES: Readonly<Record<ResourceId, ResourceDefinitio
   wood: fromPhysical('wood'),
   iron: fromPhysical('iron'),
   // Declared calibration for chain goods not yet in GOOD_PHYSICAL.
+  fish: fromPhysical('fish'),
+  stone: fromPhysical('stone'),
+  flax: fromPhysical('flax'),
+  crops: fromPhysical('crops'),
+  lamb: fromPhysical('lamb'),
   straw: { id: 'straw', nameAr: 'قش', massGramsPerUnit: 200, volumeMlPerUnit: 800 },
   bran: { id: 'bran', nameAr: 'نخالة', massGramsPerUnit: 150, volumeMlPerUnit: 300 },
   fertilizer: { id: 'fertilizer', nameAr: 'سماد', massGramsPerUnit: 500, volumeMlPerUnit: 600 },
   manure: { id: 'manure', nameAr: 'روث/سماد عضوي', massGramsPerUnit: 600, volumeMlPerUnit: 700 },
+  // V3.92 material chains: manufactured goods + declared byproducts.
+  // Ledger resources (mass/volume truth) — promoting any of them to a
+  // warehouse ResourceKey stays its own version, never a half-good.
+  cottonseed: { id: 'cottonseed', nameAr: 'بذور قطن', massGramsPerUnit: 25, volumeMlPerUnit: 35 },
+  flaxseed: { id: 'flaxseed', nameAr: 'بذور كتان', massGramsPerUnit: 25, volumeMlPerUnit: 35 },
+  rags: { id: 'rags', nameAr: 'قصاصات قماش', massGramsPerUnit: 200, volumeMlPerUnit: 600 },
+  leatherScraps: { id: 'leatherScraps', nameAr: 'قصاصات جلد', massGramsPerUnit: 300, volumeMlPerUnit: 500 },
+  ironOre: { id: 'ironOre', nameAr: 'خام حديد', massGramsPerUnit: 2500, volumeMlPerUnit: 900 },
+  ironScrap: { id: 'ironScrap', nameAr: 'خردة حديد', massGramsPerUnit: 1000, volumeMlPerUnit: 400 },
+  slag: { id: 'slag', nameAr: 'خبث صهر', massGramsPerUnit: 1000, volumeMlPerUnit: 700 },
+  charcoal: { id: 'charcoal', nameAr: 'فحم نباتي', massGramsPerUnit: 500, volumeMlPerUnit: 1200 },
+  ash: { id: 'ash', nameAr: 'رماد', massGramsPerUnit: 500, volumeMlPerUnit: 800 },
+  smokedFish: { id: 'smokedFish', nameAr: 'سمك مدخّن', massGramsPerUnit: 350, volumeMlPerUnit: 450 },
+  fishOil: { id: 'fishOil', nameAr: 'زيت سمك', massGramsPerUnit: 200, volumeMlPerUnit: 220 },
+  planks: { id: 'planks', nameAr: 'ألواح خشب', massGramsPerUnit: 1000, volumeMlPerUnit: 1600 },
+  woodChips: { id: 'woodChips', nameAr: 'نشارة/رقائق خشب', massGramsPerUnit: 400, volumeMlPerUnit: 900 },
+  cutStone: { id: 'cutStone', nameAr: 'حجر مقطوع', massGramsPerUnit: 2500, volumeMlPerUnit: 1000 },
+  gravel: { id: 'gravel', nameAr: 'حصى/ركام', massGramsPerUnit: 1000, volumeMlPerUnit: 650 },
 };
 
 export interface RecipeInputGroup {
@@ -180,6 +203,128 @@ export const PRODUCTION_RECIPES: readonly RecipeDefinition[] = [
     minSoilFertility: 0, soilFertilityCost: 0, environmentalInputGrams: 0,
     baseYieldPermille: 1000, qualityInputResources: ['flour'],
   },
+  // ── V3.92 material chains (data): alternatives never mixed,
+  // byproducts declared, loss = baseYield<1000 + mass remainder,
+  // quality driven by the named input batches. Every chain stands
+  // alone: fish/wood/stone manufacture without the others.
+  { id: 'grow_cotton', nameAr: 'زراعة القطن وحصاده', version: 1,
+    inputs: [{ required: true, alternatives: [{ resource: 'cottonseed', amount: 2 }] },
+      { required: true, alternatives: [{ resource: 'water', amount: 1 }] },
+      { required: false, optionalBonusPermille: 100, alternatives: [{ resource: 'manure', amount: 1 }, { resource: 'fertilizer', amount: 1 }] }],
+    outputs: [{ resource: 'cotton', amount: 6, role: 'main' }, { resource: 'cottonseed', amount: 3, role: 'byproduct' }],
+    tools: [{ resource: 'tools', amount: 1, wearPermille: 40 }], workersRequired: 2, cycleSeconds: 120,
+    allowedSeasons: ['spring', 'summer'], minSoilFertility: 10, soilFertilityCost: 5,
+    environmentalInputGrams: 800, baseYieldPermille: 900, qualityInputResources: ['cottonseed'] },
+  { id: 'grow_flax', nameAr: 'زراعة الكتان وحصاده', version: 1,
+    inputs: [{ required: true, alternatives: [{ resource: 'flaxseed', amount: 2 }] },
+      { required: true, alternatives: [{ resource: 'water', amount: 1 }] }],
+    outputs: [{ resource: 'flax', amount: 6, role: 'main' }, { resource: 'flaxseed', amount: 3, role: 'byproduct' }],
+    tools: [{ resource: 'tools', amount: 1, wearPermille: 40 }], workersRequired: 2, cycleSeconds: 100,
+    allowedSeasons: ['spring', 'winter'], minSoilFertility: 10, soilFertilityCost: 4,
+    environmentalInputGrams: 800, baseYieldPermille: 900, qualityInputResources: ['flaxseed'] },
+  { id: 'weave_cloth', nameAr: 'نسج القماش', version: 1,
+    inputs: [{ required: true, alternatives: [{ resource: 'cotton', amount: 2 }, { resource: 'flax', amount: 2 }] }],
+    outputs: [{ resource: 'cloth', amount: 1, role: 'main' }, { resource: 'rags', amount: 0.2, role: 'byproduct' }],
+    tools: [{ resource: 'tools', amount: 1, wearPermille: 20 }], workersRequired: 1, cycleSeconds: 90,
+    minSoilFertility: 0, soilFertilityCost: 0, environmentalInputGrams: 0,
+    baseYieldPermille: 950, qualityInputResources: ['cotton', 'flax'] },
+  { id: 'sew_clothes', nameAr: 'خياطة الملابس', version: 1,
+    inputs: [{ required: true, alternatives: [{ resource: 'cloth', amount: 2 }] },
+      { required: false, optionalBonusPermille: 50, alternatives: [{ resource: 'leatherScraps', amount: 0.5 }, { resource: 'rags', amount: 0.5 }] }],
+    outputs: [{ resource: 'clothes', amount: 1, role: 'main' }, { resource: 'rags', amount: 0.5, role: 'byproduct' }],
+    tools: [{ resource: 'tools', amount: 1, wearPermille: 15 }], workersRequired: 1, cycleSeconds: 90,
+    minSoilFertility: 0, soilFertilityCost: 0, environmentalInputGrams: 0,
+    baseYieldPermille: 960, qualityInputResources: ['cloth'] },
+  { id: 'raise_livestock', nameAr: 'تربية وذبح (لحم وجلد خام)', version: 1,
+    inputs: [{ required: true, alternatives: [{ resource: 'crops', amount: 2 }, { resource: 'bran', amount: 4 }] },
+      { required: true, alternatives: [{ resource: 'water', amount: 1 }] }],
+    outputs: [{ resource: 'lamb', amount: 1, role: 'main' }, { resource: 'hide', amount: 1, role: 'byproduct' }, { resource: 'manure', amount: 1, role: 'byproduct' }],
+    tools: [], workersRequired: 1, cycleSeconds: 180,
+    minSoilFertility: 0, soilFertilityCost: 0, environmentalInputGrams: 1500,
+    baseYieldPermille: 920, qualityInputResources: ['crops', 'bran'] },
+  { id: 'tan_leather', nameAr: 'دباغة الجلد', version: 1,
+    inputs: [{ required: true, alternatives: [{ resource: 'hide', amount: 0.9 }] },
+      { required: true, alternatives: [{ resource: 'water', amount: 0.5 }] },
+      { required: false, optionalBonusPermille: 50, alternatives: [{ resource: 'woodChips', amount: 1 }, { resource: 'straw', amount: 1 }] }],
+    outputs: [{ resource: 'leather', amount: 1, role: 'main' }, { resource: 'leatherScraps', amount: 0.3, role: 'byproduct' }],
+    tools: [{ resource: 'tools', amount: 1, wearPermille: 25 }], workersRequired: 1, cycleSeconds: 120,
+    minSoilFertility: 0, soilFertilityCost: 0, environmentalInputGrams: 0,
+    baseYieldPermille: 920, qualityInputResources: ['hide'] },
+  { id: 'make_shoes', nameAr: 'صناعة الأحذية', version: 1,
+    inputs: [{ required: true, alternatives: [{ resource: 'leather', amount: 0.9 }, { resource: 'cloth', amount: 1.8 }] }],
+    outputs: [{ resource: 'shoes', amount: 0.8, role: 'main' }, { resource: 'leatherScraps', amount: 0.2, role: 'byproduct' }],
+    tools: [{ resource: 'tools', amount: 1, wearPermille: 20 }], workersRequired: 1, cycleSeconds: 90,
+    minSoilFertility: 0, soilFertilityCost: 0, environmentalInputGrams: 0,
+    baseYieldPermille: 950, qualityInputResources: ['leather', 'cloth'] },
+  { id: 'mine_iron_ore', nameAr: 'استخراج خام الحديد', version: 1,
+    inputs: [{ required: true, alternatives: [{ resource: 'water', amount: 0.5 }] }],
+    outputs: [{ resource: 'ironOre', amount: 2, role: 'main' }, { resource: 'gravel', amount: 1, role: 'byproduct' }],
+    tools: [{ resource: 'tools', amount: 1, wearPermille: 80 }], workersRequired: 2, cycleSeconds: 150,
+    minSoilFertility: 0, soilFertilityCost: 0, environmentalInputGrams: 6000,
+    baseYieldPermille: 950, qualityInputResources: ['water'] },
+  { id: 'smelt_iron', nameAr: 'صهر الحديد', version: 1,
+    inputs: [{ required: true, alternatives: [{ resource: 'ironOre', amount: 1.9 }, { resource: 'ironScrap', amount: 3 }] },
+      { required: true, alternatives: [{ resource: 'charcoal', amount: 1 }, { resource: 'wood', amount: 1 }] }],
+    outputs: [{ resource: 'iron', amount: 1, role: 'main' }, { resource: 'slag', amount: 0.4, role: 'byproduct' }],
+    tools: [{ resource: 'tools', amount: 1, wearPermille: 60 }], workersRequired: 2, cycleSeconds: 150,
+    minSoilFertility: 0, soilFertilityCost: 0, environmentalInputGrams: 0,
+    baseYieldPermille: 900, qualityInputResources: ['ironOre', 'ironScrap'] },
+  { id: 'forge_tools', nameAr: 'حدادة الأدوات', version: 1,
+    inputs: [{ required: true, alternatives: [{ resource: 'iron', amount: 0.9 }] },
+      { required: false, optionalBonusPermille: 50, alternatives: [{ resource: 'wood', amount: 0.2 }, { resource: 'planks', amount: 0.4 }] }],
+    outputs: [{ resource: 'tools', amount: 2, role: 'main' }, { resource: 'ironScrap', amount: 1, role: 'byproduct' }],
+    tools: [{ resource: 'tools', amount: 1, wearPermille: 50 }], workersRequired: 1, cycleSeconds: 120,
+    minSoilFertility: 0, soilFertilityCost: 0, environmentalInputGrams: 0,
+    baseYieldPermille: 940, qualityInputResources: ['iron'] },
+  { id: 'carpenter_tools', nameAr: 'نجارة الأدوات الخشبية', version: 1,
+    inputs: [{ required: true, alternatives: [{ resource: 'wood', amount: 0.95 }, { resource: 'planks', amount: 1.4 }] }],
+    outputs: [{ resource: 'tools', amount: 1.5, role: 'main' }, { resource: 'woodChips', amount: 0.5, role: 'byproduct' }],
+    tools: [{ resource: 'tools', amount: 1, wearPermille: 40 }], workersRequired: 1, cycleSeconds: 100,
+    minSoilFertility: 0, soilFertilityCost: 0, environmentalInputGrams: 0,
+    baseYieldPermille: 950, qualityInputResources: ['wood', 'planks'] },
+  { id: 'catch_fish', nameAr: 'صيد السمك', version: 1,
+    inputs: [{ required: true, alternatives: [{ resource: 'crops', amount: 0.5 }, { resource: 'bran', amount: 1 }] }],
+    outputs: [{ resource: 'fish', amount: 2, role: 'main' }],
+    tools: [{ resource: 'tools', amount: 1, wearPermille: 30 }], workersRequired: 1, cycleSeconds: 90,
+    minSoilFertility: 0, soilFertilityCost: 0, environmentalInputGrams: 900,
+    baseYieldPermille: 920, qualityInputResources: ['crops', 'bran'] },
+  { id: 'smoke_fish', nameAr: 'تدخين السمك وحفظه', version: 1,
+    inputs: [{ required: true, alternatives: [{ resource: 'fish', amount: 1.8 }] },
+      { required: true, alternatives: [{ resource: 'straw', amount: 1 }, { resource: 'woodChips', amount: 0.5 }, { resource: 'wood', amount: 0.2 }] }],
+    outputs: [{ resource: 'smokedFish', amount: 1.5, role: 'main' }, { resource: 'fishOil', amount: 0.2, role: 'byproduct' }],
+    tools: [], workersRequired: 1, cycleSeconds: 80,
+    minSoilFertility: 0, soilFertilityCost: 0, environmentalInputGrams: 0,
+    baseYieldPermille: 900, qualityInputResources: ['fish'] },
+  { id: 'log_wood', nameAr: 'قطع الخشب', version: 1,
+    inputs: [{ required: true, alternatives: [{ resource: 'water', amount: 1 }] }],
+    outputs: [{ resource: 'wood', amount: 1, role: 'main' }, { resource: 'woodChips', amount: 0.5, role: 'byproduct' }],
+    tools: [{ resource: 'tools', amount: 1, wearPermille: 50 }], workersRequired: 1, cycleSeconds: 100,
+    minSoilFertility: 0, soilFertilityCost: 0, environmentalInputGrams: 2500,
+    baseYieldPermille: 950, qualityInputResources: ['water'] },
+  { id: 'saw_planks', nameAr: 'نشر الألواح', version: 1,
+    inputs: [{ required: true, alternatives: [{ resource: 'wood', amount: 0.95 }] }],
+    outputs: [{ resource: 'planks', amount: 1.5, role: 'main' }, { resource: 'woodChips', amount: 0.5, role: 'byproduct' }],
+    tools: [{ resource: 'tools', amount: 1, wearPermille: 35 }], workersRequired: 1, cycleSeconds: 80,
+    minSoilFertility: 0, soilFertilityCost: 0, environmentalInputGrams: 0,
+    baseYieldPermille: 960, qualityInputResources: ['wood'] },
+  { id: 'make_charcoal', nameAr: 'صناعة الفحم النباتي', version: 1,
+    inputs: [{ required: true, alternatives: [{ resource: 'wood', amount: 0.95 }, { resource: 'woodChips', amount: 3.8 }] }],
+    outputs: [{ resource: 'charcoal', amount: 2, role: 'main' }, { resource: 'ash', amount: 0.2, role: 'byproduct' }],
+    tools: [], workersRequired: 1, cycleSeconds: 120,
+    minSoilFertility: 0, soilFertilityCost: 0, environmentalInputGrams: 0,
+    baseYieldPermille: 900, qualityInputResources: ['wood', 'woodChips'] },
+  { id: 'quarry_stone', nameAr: 'استخراج الحجر', version: 1,
+    inputs: [{ required: true, alternatives: [{ resource: 'water', amount: 0.5 }] }],
+    outputs: [{ resource: 'stone', amount: 1, role: 'main' }, { resource: 'gravel', amount: 0.5, role: 'byproduct' }],
+    tools: [{ resource: 'tools', amount: 1, wearPermille: 70 }], workersRequired: 2, cycleSeconds: 140,
+    minSoilFertility: 0, soilFertilityCost: 0, environmentalInputGrams: 5500,
+    baseYieldPermille: 960, qualityInputResources: ['water'] },
+  { id: 'cut_stone', nameAr: 'قطع الحجر وتجهيزه للبناء', version: 1,
+    inputs: [{ required: true, alternatives: [{ resource: 'stone', amount: 0.95 }] }],
+    outputs: [{ resource: 'cutStone', amount: 1.5, role: 'main' }, { resource: 'gravel', amount: 1, role: 'byproduct' }],
+    tools: [{ resource: 'tools', amount: 1, wearPermille: 45 }], workersRequired: 1, cycleSeconds: 100,
+    minSoilFertility: 0, soilFertilityCost: 0, environmentalInputGrams: 0,
+    baseYieldPermille: 970, qualityInputResources: ['stone'] },
 ];
 
 export interface Batch {
@@ -195,6 +340,11 @@ export interface Batch {
   /** Direct parents only — provenance storage stays proportional. */
   parentBatchIds: BatchId[];
   origin: 'opening_stock' | 'production' | 'transfer' | 'purchase' | 'merge';
+  /** V3.92 source identity (Arabic): who/where this batch truly came
+   * from (farm/weaver/tannery/mine + owner). Inherited through
+   * split/merge/production — cloth/leather/cotton/iron never lose
+   * their origin. Absent only on pre-V3.92 batches. */
+  sourceAr?: string;
 }
 
 export type MovementKind = 'opening' | 'transfer' | 'sale' | 'consume' | 'produce' | 'spoil' | 'merge';
@@ -280,6 +430,8 @@ export interface ProductionContext {
   soilYieldPermille: number;
   seasonYieldPermille: number;
   labourYieldPermille: number;
+  /** V3.92: source identity stamped on output batches. */
+  sourceAr?: string;
 }
 
 export interface ProductionError {
@@ -357,6 +509,7 @@ export function addOpeningBatch(
     resource: ResourceId; quantity: number; ownerId: OwnerId;
     locationId: LocationId; custodyId: CustodyId; qualityPermille: number;
     tick: number; reason: 'genesis' | 'migration' | 'import'; openingReference: string;
+    sourceAr?: string;
   },
   resources: Readonly<Record<ResourceId, ResourceDefinition>> = PRODUCTION_RESOURCES,
 ): Result<{ ledger: ProductionLedger; batch: Batch }> {
@@ -377,6 +530,7 @@ export function addOpeningBatch(
     ownerId: input.ownerId, locationId: input.locationId, custodyId: input.custodyId,
     qualityPermille: input.qualityPermille, createdTick: input.tick,
     parentBatchIds: [], origin: 'opening_stock',
+    ...(isName(input.sourceAr) ? { sourceAr: input.sourceAr } : {}),
   };
   next.batches[id] = batch;
   const mv = addMovement(next, {
@@ -404,6 +558,7 @@ function splitBatch(
     ownerId: to.ownerId, locationId: to.locationId, custodyId: to.custodyId,
     qualityPermille: source.qualityPermille, createdTick: tick,
     parentBatchIds: [source.id], origin,
+    ...(source.sourceAr ? { sourceAr: source.sourceAr } : {}),
   };
   next.batches[id] = batch;
   return batch;
@@ -493,6 +648,7 @@ export function mergeBatches(
     ownerId: first.ownerId, locationId: first.locationId, custodyId: first.custodyId,
     qualityPermille: quality, createdTick: input.tick,
     parentBatchIds: [...input.sourceBatchIds], origin: 'merge',
+    ...(first.sourceAr ? { sourceAr: first.sourceAr } : {}),
   };
   next.batches[id] = batch;
   const mv = addMovement(next, {
@@ -943,6 +1099,11 @@ export function executeRecipe(
       ownerId: ctx.ownerId, locationId: ctx.locationId, custodyId: ctx.custodyId,
       qualityPermille: outputQuality, createdTick: ctx.tick,
       parentBatchIds: [...new Set(consumedBatchIds)], origin: 'production',
+      ...((isName(ctx.sourceAr) ? ctx.sourceAr
+        : consumedBatchIds.map(id => ledger.batches[id]?.sourceAr).find(Boolean))
+        ? { sourceAr: isName(ctx.sourceAr) ? ctx.sourceAr
+            : consumedBatchIds.map(id => ledger.batches[id]?.sourceAr).find(Boolean) }
+        : {}),
     };
     outputBatchIds.push(id);
     const mv = addMovement(next, {
@@ -1086,6 +1247,8 @@ export function deserializeLedger(json: string): Result<ProductionLedger> {
       return fail('INVALID_SAVE', `Save holds unknown/corrupt resource ${String((b as Batch)?.resource)}`);
     if (!isName(b.ownerId) || !isName(b.locationId) || !isName(b.custodyId))
       return fail('INVALID_SAVE', `Batch ${String(b.id)} lacks owner/location/custody`);
+    if (b.sourceAr !== undefined && !isName(b.sourceAr))
+      return fail('INVALID_SAVE', `Batch ${String(b.id)} has a corrupt source identity`);
   }
   for (const r of Object.values(l.runs)) {
     if (!r || typeof r !== 'object' || !isName(r.id) || !isName(r.recipeId)
