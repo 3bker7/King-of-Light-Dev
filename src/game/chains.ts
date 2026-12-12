@@ -2583,6 +2583,103 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       Math.abs(a.cube.row - from.row) + Math.abs(a.cube.col - from.col) -
       (Math.abs(b.cube.row - from.row) + Math.abs(b.cube.col - from.col));
 
+  // V3.65 crown wholesale priority: before producer-push dispatch, a
+  // PRIVATE chain consumer whose input store runs low buys from the
+  // crown warehouse FIRST, on a real carried leg at the wholesale
+  // price (payer = the private owner, payee = treasury). Measured
+  // V3.62: warehouse wheat/flour had no leg into a chain consumer at
+  // all — crown stock sat stranded (or exported raw) while private
+  // mills and bakeries starved beside it, and wholesale to treasury
+  // read only ~27 gold/month. Crown consumers keep producer-push
+  // sourcing (an internal move is not a sale). No stock, no leg.
+  if (palace && palaceCubeId >= 0) {
+    const pullSlots: Array<{ cube: Cube; slot: SlotIndex; themeId: ThemeId }> = [];
+    for (const cube of cubes) {
+      if (cube.owner !== 'player') continue;
+      if (typeof cube.privateOwnerId !== 'number') continue;
+      for (const slot of [0, 1] as SlotIndex[]) {
+        const themeId = slotTheme(cube, slot);
+        if (isChainTheme(themeId) || themeId === 'clothing_shop') {
+          pullSlots.push({ cube, slot, themeId });
+        }
+      }
+    }
+    for (const entry of pullSlots) {
+      if (jobs.length >= MAX_ACTIVE_JOBS) break;
+      const recipe = CHAIN_RECIPES[entry.themeId];
+      // Chain consumers pull their recipe input (the weaver pulls
+      // whichever fiber the crown actually stocks, cheaper first);
+      // the clothing shop pulls its two shelf goods. Venues already
+      // restock from the warehouse in section 3b below.
+      const wants: Array<{ resource: ChainResourceKey; need: number }> =
+        entry.themeId === 'clothing_shop'
+          ? [
+              { resource: 'clothes', need: 8 },
+              { resource: 'shoes', need: 8 },
+            ]
+          : recipe?.inputResource &&
+              entry.themeId !== 'cafe' &&
+              entry.themeId !== 'restaurant'
+            ? [
+                {
+                  resource: (recipe.altInputResource &&
+                  (warehouse[recipe.altInputResource] ?? 0) > 0 &&
+                  ((warehouse[recipe.inputResource] ?? 0) <= 0 ||
+                    wholesalePrice(recipe.altInputResource, input.prices) <
+                      wholesalePrice(recipe.inputResource, input.prices))
+                    ? recipe.altInputResource
+                    : recipe.inputResource) as ChainResourceKey,
+                  need: Math.max(8, recipe.inputAmount * 4),
+                },
+              ]
+            : [];
+      const destKey = makeSlotKey(entry.cube.id, entry.slot);
+      const store = storeOf(destKey);
+      for (const want of wants) {
+        if (jobs.length >= MAX_ACTIVE_JOBS) break;
+        const have = store[want.resource] + inboundReserved(destKey, want.resource);
+        if (have >= want.need) continue;
+        const stocked = Math.max(0, Math.floor(warehouse[want.resource] ?? 0));
+        if (stocked <= 0) continue;
+        const amount = Math.min(
+          CARRY_BATCH,
+          stocked,
+          want.need - have,
+          STORE_CAPACITY_PER_GOOD - have
+        );
+        if (amount <= 0) continue;
+        const pathCells = findChainPathCells(cubes, palace, entry.cube);
+        if (pathCells === null) continue;
+        warehouse[want.resource] = stocked - amount;
+        let order: TransportOrder | undefined;
+        if (goldSlice) {
+          order = {
+            payer: ownerOfCube(entry.cube),
+            payee: 'treasury',
+            priceSilver: Math.max(
+              0.5,
+              Math.round(amount * wholesalePrice(want.resource, input.prices) * 2) / 2
+            ),
+          };
+        }
+        jobs.push({
+          id: nextJobId++,
+          resource: want.resource,
+          amount,
+          fromKey: 'warehouse',
+          toKey: destKey,
+          fromCubeId: palace.id,
+          toCubeId: entry.cube.id,
+          departTick: tick,
+          arriveTick: tick + travelTicksForPath(pathCells),
+          carrierCitizenId: findCarrier(palace.id, entry.cube.id),
+          pathCells,
+          ...(order ? { order } : {}),
+        });
+      }
+    }
+  }
+
   // Farms: wheat → nearest mill with room, overflow → central warehouse.
   for (const entry of chainSlots) {
     if (entry.themeId !== 'wheat_farm') continue;
