@@ -56,6 +56,21 @@ import type {
 } from './types';
 
 export const LEISURE_VENUE_MONTHLY_CAP = 20;
+/** V3.121 retail-split root (measured seed11 no-tax m13-m18): every
+ * citizen retail sale confiscated 30% to the palace and paid the
+ * seller 70% of the live price, while a broker shop buys at its bid
+ * (~87% of mid) — a guaranteed ~17% loss on every retail unit, on
+ * top of the real business tax and wage tax policy. The crown was
+ * whole (70% treasury + 30% palace) while the private intermediary
+ * bled to death (owner 33->6 gold m13-m17, shop/mill/bakery gone
+ * m18) and citizen wealth drained 514->302 into a 5902-gold hoard
+ * until no founder could pass the 49-gold shop gate (richest 46).
+ * The seller now receives the full price he sold at; taxation is
+ * the ruler's declared policy (wage tax + business tax), never a
+ * hidden retail confiscation. Money conserved exactly. */
+export function retailSellerShare(spendSilver: number): number {
+  return Math.max(0, spendSilver);
+}
 /** One food unit per person per day, aggregated by the monthly pass. */
 export const FOOD_UNITS_PER_PERSON_MONTH = 30;
 
@@ -825,7 +840,7 @@ export function runCitizenSpending(
       // channel starved the treasury and the king could never afford
       // the shop that replaces imports.
       if (importPaidThisHousehold > 0) {
-        const sellerShare = Math.floor(importPaidThisHousehold * 0.7 * 2) / 2;
+        const sellerShare = retailSellerShare(importPaidThisHousehold);
         if (sellerShare > 0) {
           const txSeller = transferSilverExact(goldSlice, {
             from: 'palace', to: 'treasury', amountSilver: sellerShare,
@@ -1032,7 +1047,7 @@ export function runCitizenSpending(
         if (due <= 0) continue;
         const store = chainStoreOf(leg.pos.storeKey);
         if (!store || store[good] < leg.units) continue; // re-verified at payment
-        const ownerShare = Math.floor(due * 0.7 * 2) / 2;
+        const ownerShare = retailSellerShare(due);
         const sinkShare = due - ownerShare;
         let ok = true;
         if (sinkShare > 0) {
@@ -1181,7 +1196,7 @@ export function runCitizenSpending(
     const spend = Math.min(purseValueSilver({ gold: citizen.wealth, silver: citizen.wageSilver ?? 0 }), price);
     if (spend < price || spend <= 0) return false;
 
-    const ownerShare = Math.floor(spend * 0.7 * 2) / 2;
+    const ownerShare = retailSellerShare(spend);
     const sinkShare = spend - ownerShare;
     const ownerExists =
       venue.ownerId !== null && getCitizens().some((c) => c.id === venue.ownerId);
@@ -1625,7 +1640,7 @@ export function runCitizenSpending(
         // the palace, 70% to the shop owner (private) or treasury (royal),
         // all through the audited transferGold — no gold is minted.
         const spend = clothingPrice;
-        const ownerShare = Math.floor(spend * 0.7 * 2) / 2;
+        const ownerShare = retailSellerShare(spend);
         const sinkShare = spend - ownerShare;
         let nextSlice = goldSlice;
         let ok = true;
@@ -1748,7 +1763,7 @@ export function runCitizenSpending(
         if (!shop) break;
 
         const spend = shoesPrice;
-        const ownerShare = Math.floor(spend * 0.7 * 2) / 2;
+        const ownerShare = retailSellerShare(spend);
         const sinkShare = spend - ownerShare;
         let nextSlice = goldSlice;
         let ok = true;
