@@ -23,6 +23,14 @@ import {
 import type { Citizen, Cube, ThemeId } from './types';
 import { sanitizeBridges, type Bridge } from './bridges';
 import { getCitizenRenderWardrobe } from './wardrobe';
+import {
+  CITIZEN_SKIN_TONES,
+  citizenLook,
+  packCitizenLook,
+  unpackCitizenLook,
+  type CitizenLook,
+} from './citizenLook';
+export type { CitizenLook };
 
 export interface KingdomShapeCell {
   r: number;
@@ -57,9 +65,11 @@ export interface CitizenAppearance {
   skin: number;
   shoes: number | null;
   role: CitizenAppearanceRole;
+  /** V3.74 real face: hair colour/style, beard, stature. Absent on
+   *  old publishes — visitor renders anatomy only, never guesses. */
+  look?: CitizenLook;
 }
-/** Owner skin tones (peopleAgents skinMats, variant = citizen id). */
-export const CITIZEN_SKIN_TONES = [0xd2a47c, 0xbd8c5f, 0x8a5f3d] as const;
+export { CITIZEN_SKIN_TONES };
 const APPEARANCE_ROLES: CitizenAppearanceRole[] = [
   'man', 'woman', 'child', 'elder', 'farmer', 'fisher', 'miner',
   'woodcutter', 'baker', 'miller', 'shopkeeper', 'manager', 'police',
@@ -136,11 +146,13 @@ export function citizenAppearance(
   } else {
     robe = render.robeColor; // civilian: clothes he actually owns
   }
+  const look = citizenLook(citizen.id, role);
   return {
     robe, accent,
-    skin: CITIZEN_SKIN_TONES[variant % CITIZEN_SKIN_TONES.length],
+    skin: CITIZEN_SKIN_TONES[look.skinIdx],
     shoes: render.shoesColor,
     role,
+    look,
   };
 }
 export const MAX_PUBLISHED_APPEARANCES = 28;
@@ -245,6 +257,9 @@ export function buildKingdomShape(
       counts[`_b${i}`] = skinIdx
         + APPEARANCE_ROLES.indexOf(a.role) * 4
         + ((a.shoes === null ? 0 : a.shoes + 1)) * 64;
+      // V3.74: his real face rides its own sentinel; old clients
+      // ignore it, old publishes lack it (declared, not guessed).
+      if (a.look) counts[`_c${i}`] = packCitizenLook(a.look);
     });
   }
   // V3.53: bridges in counts sentinels (rules-safe, old clients
@@ -355,12 +370,14 @@ export function sanitizeKingdomShape(raw: unknown): KingdomShape {
       const packed = Math.floor(a);
       const meta = Math.floor(b);
       const shoesPacked = Math.floor(meta / 64);
+      const look = unpackCitizenLook(rawCounts[`_c${i}`]);
       appearances.push({
         robe: packed % 16777216,
         accent: Math.floor(packed / 16777216) % 16777216,
         skin: CITIZEN_SKIN_TONES[meta % 4] ?? CITIZEN_SKIN_TONES[0],
         shoes: shoesPacked === 0 ? null : shoesPacked - 1,
         role: APPEARANCE_ROLES[Math.floor(meta / 4) % 16] ?? 'man',
+        ...(look ? { look } : {}),
       });
     }
     if (appearances.length === n) out.visual.appearances = appearances;

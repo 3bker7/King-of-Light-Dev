@@ -38,6 +38,13 @@ import {
 import { findPalaceCube, makeSlotKey } from '../game/production';
 import type { CitizenAppearance } from '../game/kingdomShape';
 import {
+  CITIZEN_HAIR_COLORS,
+  CITIZEN_SKIN_TONES,
+  ELDER_HAIR_COLOR,
+  citizenLook,
+  type CitizenLook,
+} from '../game/citizenLook';
+import {
   formatWorkplaceNameAr,
   isOwnWorkplace,
 } from '../game/workplaceNaming';
@@ -884,6 +891,20 @@ export class PeopleAgentsManager {
   private readonly handGeo: THREE.SphereGeometry;
   private readonly beltGeo: THREE.CylinderGeometry;
   private readonly hairGeo: THREE.SphereGeometry;
+  // V3.74 living face parts (shared geos; merged on desktop,
+  // one cached vertex-coloured mesh on touch — see addFace).
+  private readonly eyeGeo: THREE.SphereGeometry;
+  private readonly browGeo: THREE.BoxGeometry;
+  private readonly noseGeo: THREE.BoxGeometry;
+  private readonly mouthGeo: THREE.BoxGeometry;
+  private readonly beardGeo: THREE.SphereGeometry;
+  private readonly hairBackGeo: THREE.SphereGeometry;
+  private readonly eyeMat: THREE.MeshStandardMaterial;
+  private readonly mouthMat: THREE.MeshStandardMaterial;
+  private readonly noseMats: THREE.MeshStandardMaterial[];
+  private readonly elderHairMat: THREE.MeshStandardMaterial;
+  private readonly faceBasicMat: THREE.MeshBasicMaterial;
+  private readonly faceGeoCache = new Map<string, THREE.BufferGeometry>();
   private readonly toolHandleGeo: THREE.CylinderGeometry;
   private readonly hoeBladeGeo: THREE.BoxGeometry;
   private readonly pickHeadGeo: THREE.BoxGeometry;
@@ -1150,6 +1171,12 @@ export class PeopleAgentsManager {
       Math.PI * 0.55
     );
     this.hairGeo.translate(0, 1.145, -0.012);
+    this.eyeGeo = new THREE.SphereGeometry(0.03, 6, 5);
+    this.browGeo = new THREE.BoxGeometry(0.075, 0.02, 0.02);
+    this.noseGeo = new THREE.BoxGeometry(0.045, 0.095, 0.055);
+    this.mouthGeo = new THREE.BoxGeometry(0.07, 0.016, 0.02);
+    this.beardGeo = new THREE.SphereGeometry(0.19, 8, 6);
+    this.hairBackGeo = new THREE.SphereGeometry(0.2, 8, 6);
     // Profession tools (work tools only — strictly zero weapons)
     this.toolHandleGeo = new THREE.CylinderGeometry(0.02, 0.024, 0.62, 6);
     this.hoeBladeGeo = new THREE.BoxGeometry(0.17, 0.035, 0.06);
@@ -1198,6 +1225,12 @@ export class PeopleAgentsManager {
       this.handGeo,
       this.beltGeo,
       this.hairGeo,
+      this.eyeGeo,
+      this.browGeo,
+      this.noseGeo,
+      this.mouthGeo,
+      this.beardGeo,
+      this.hairBackGeo,
       this.toolHandleGeo,
       this.hoeBladeGeo,
       this.pickHeadGeo,
@@ -1268,16 +1301,34 @@ export class PeopleAgentsManager {
 
     // Round-1 (E6): varied skin tones, hair colours and trouser shades, chosen
     // deterministically per citizen variant so a crowd reads as individuals.
-    this.skinMats = [
-      this.skinMat,
-      new THREE.MeshStandardMaterial({ color: 0xbd8c5f, roughness: 0.85 }),
-      new THREE.MeshStandardMaterial({ color: 0x8a5f3d, roughness: 0.85 }),
-    ];
-    this.hairMats = [
-      new THREE.MeshStandardMaterial({ color: 0x2b2019, roughness: 0.92 }),
-      new THREE.MeshStandardMaterial({ color: 0x5a3d24, roughness: 0.92 }),
-      new THREE.MeshStandardMaterial({ color: 0x9a938a, roughness: 0.92 }),
-    ];
+    this.skinMats = CITIZEN_SKIN_TONES.map((color, i) =>
+      i === 0 ? this.skinMat
+        : new THREE.MeshStandardMaterial({ color, roughness: 0.85 }));
+    // V3.74: hair colour is hashed independently of skin tone.
+    this.hairMats = CITIZEN_HAIR_COLORS.map((color) =>
+      new THREE.MeshStandardMaterial({ color, roughness: 0.92 }));
+    this.elderHairMat = new THREE.MeshStandardMaterial({
+      color: ELDER_HAIR_COLOR, roughness: 0.92,
+    });
+    this.eyeMat = new THREE.MeshStandardMaterial({ color: 0x1a120c, roughness: 0.6 });
+    this.mouthMat = new THREE.MeshStandardMaterial({ color: 0x7a463c, roughness: 0.85 });
+    this.noseMats = CITIZEN_SKIN_TONES.map((color) =>
+      new THREE.MeshStandardMaterial({
+        color: new THREE.Color(color).multiplyScalar(0.8), roughness: 0.85,
+      }));
+    // Touch face: ONE vertex-coloured basic mesh per person (the
+    // parts would cost ~7 draws each on Redmi-class GPUs); night
+    // tint rides basicPeopleMaterials like every touch material.
+    // Colour is a neutral multiplier under the baked vertex
+    // colours (never a near-white part on an unpublished body).
+    this.faceBasicMat = new THREE.MeshBasicMaterial({
+      color: 0xbcbcbc, vertexColors: true, side: THREE.DoubleSide,
+    });
+    if (this.touchSafe) {
+      this.basicPeopleMaterials.push({
+        mat: this.faceBasicMat, base: new THREE.Color(0xbcbcbc),
+      });
+    }
     this.legMats = [
       new THREE.MeshStandardMaterial({ color: 0x4f4237, roughness: 0.9 }),
       new THREE.MeshStandardMaterial({ color: 0x37414d, roughness: 0.9 }),
@@ -1354,6 +1405,11 @@ export class PeopleAgentsManager {
       this.caneMat,
       ...this.skinMats.slice(1),
       ...this.hairMats,
+      this.elderHairMat,
+      this.eyeMat,
+      this.mouthMat,
+      ...this.noseMats,
+      this.faceBasicMat,
       ...this.legMats,
       this.breadMat,
       this.lanternGlowMat,
@@ -1419,6 +1475,139 @@ export class PeopleAgentsManager {
     return this.wardrobeMaterial(render.robeColor);
   }
 
+  /** V3.74: class trim — gold for the rich, grey for the fallen —
+   *  worn on the belt (men) or scarf (women), zero extra parts. */
+  private wardrobeAccentMaterial(
+    citizen: Citizen | undefined,
+    role: CitizenRoleId
+  ): THREE.Material | null {
+    if (!this.wardrobeRobeMaterial(citizen, role) || !citizen) return null;
+    return this.wardrobeMaterial(getCitizenRenderWardrobe(citizen).accentColor);
+  }
+
+  /**
+   * V3.74 living face. One spec list drives both render paths:
+   * desktop adds standard-material parts that mergeVertexColored
+   * folds into the body (zero extra draws); touch adds ONE cached
+   * vertex-coloured mesh. look=null (unpublished neighbour) =
+   * anatomy only — eyes/nose/mouth, no guessed hair or beard.
+   * Women keep hair under the scarf; elders go grey.
+   */
+  private addFace(
+    bodyPivot: THREE.Group,
+    agentId: number,
+    role: CitizenRoleId,
+    look: CitizenLook | null,
+    skinIdx: number,
+  ): void {
+    const hairColor = role === 'elder'
+      ? ELDER_HAIR_COLOR
+      : CITIZEN_HAIR_COLORS[look?.hairIdx ?? 0];
+    const skin = CITIZEN_SKIN_TONES[skinIdx];
+    type Part = {
+      geo: THREE.BufferGeometry; x: number; y: number; z: number;
+      sx: number; sy: number; sz: number; color: number;
+      mat: THREE.Material;
+    };
+    const hairMat = role === 'elder'
+      ? this.elderHairMat : this.hairMats[look?.hairIdx ?? 0];
+    const parts: Part[] = [
+      { geo: this.eyeGeo, x: -0.075, y: 1.16, z: 0.19, sx: 1, sy: 1.25, sz: 0.7, color: 0x1a120c, mat: this.eyeMat },
+      { geo: this.eyeGeo, x: 0.075, y: 1.16, z: 0.19, sx: 1, sy: 1.25, sz: 0.7, color: 0x1a120c, mat: this.eyeMat },
+      { geo: this.noseGeo, x: 0, y: 1.08, z: 0.205, sx: 1, sy: 1, sz: 1,
+        color: new THREE.Color(skin).multiplyScalar(0.8).getHex(), mat: this.noseMats[skinIdx] },
+      { geo: this.mouthGeo, x: 0, y: 0.995, z: 0.195, sx: 1, sy: 1, sz: 1, color: 0x7a463c, mat: this.mouthMat },
+    ];
+    if (look) {
+      parts.push(
+        { geo: this.browGeo, x: -0.078, y: 1.215, z: 0.185, sx: 1, sy: 1, sz: 1, color: hairColor, mat: hairMat },
+        { geo: this.browGeo, x: 0.078, y: 1.215, z: 0.185, sx: 1, sy: 1, sz: 1, color: hairColor, mat: hairMat },
+      );
+      if (role !== 'woman') {
+        const full = look.hairStyle === 1;
+        parts.push({ geo: this.hairGeo, x: 0, y: full ? 0.02 : 0, z: 0,
+          sx: full ? 1.07 : 1, sy: full ? 1.18 : 1, sz: full ? 1.07 : 1,
+          color: hairColor, mat: hairMat });
+        if (look.hairStyle === 2) {
+          parts.push({ geo: this.hairBackGeo, x: 0, y: 0.94, z: -0.15,
+            sx: 0.92, sy: 1.45, sz: 0.55, color: hairColor, mat: hairMat });
+        }
+      }
+      if (look.beard > 0 && role !== 'woman' && role !== 'child') {
+        const fullBeard = look.beard === 2;
+        parts.push({ geo: this.beardGeo, x: 0, y: fullBeard ? 0.93 : 0.98,
+          z: 0.06, sx: 0.88, sy: fullBeard ? 1.2 : 0.8, sz: 0.75,
+          color: hairColor, mat: hairMat });
+      }
+    }
+    if (!this.touchSafe) {
+      for (const part of parts) {
+        const m = new THREE.Mesh(part.geo, part.mat);
+        m.position.set(part.x, part.y, part.z);
+        m.scale.set(part.sx, part.sy, part.sz);
+        m.castShadow = true; // uniform flags so the body merge folds it in
+        m.userData.agentId = agentId;
+        bodyPivot.add(m);
+      }
+      return;
+    }
+    const key = look
+      ? `${role === 'elder' ? 'e' : role === 'woman' ? 'w' : 'm'}:${skinIdx}:${look.hairIdx}:${look.hairStyle}:${look.beard}`
+      : `n:${skinIdx}`;
+    let geo = this.faceGeoCache.get(key);
+    if (!geo) {
+      let verts = 0; let idx = 0;
+      const baked = parts.map((part) => {
+        const g = part.geo.clone();
+        g.applyMatrix4(new THREE.Matrix4().compose(
+          new THREE.Vector3(part.x, part.y, part.z),
+          new THREE.Quaternion(),
+          new THREE.Vector3(part.sx, part.sy, part.sz),
+        ));
+        verts += g.attributes.position.count;
+        idx += g.index ? g.index.count : g.attributes.position.count;
+        return { g, color: new THREE.Color(part.color) };
+      });
+      const position = new Float32Array(verts * 3);
+      const normal = new Float32Array(verts * 3);
+      const color = new Float32Array(verts * 3);
+      const index = new Uint32Array(idx);
+      let vOff = 0; let iOff = 0;
+      for (const { g, color: c } of baked) {
+        const n = g.attributes.position.count;
+        position.set(g.attributes.position.array as Float32Array, vOff * 3);
+        if (g.attributes.normal) {
+          normal.set(g.attributes.normal.array as Float32Array, vOff * 3);
+        }
+        for (let i = 0; i < n; i++) {
+          color[(vOff + i) * 3] = c.r;
+          color[(vOff + i) * 3 + 1] = c.g;
+          color[(vOff + i) * 3 + 2] = c.b;
+        }
+        const gi = g.index;
+        for (let i = 0; i < (gi ? gi.count : n); i++) {
+          index[iOff + i] = (gi ? gi.getX(i) : i) + vOff;
+        }
+        iOff += gi ? gi.count : n;
+        vOff += n;
+        g.dispose();
+      }
+      geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(position, 3));
+      geo.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(color, 3));
+      geo.setIndex(new THREE.BufferAttribute(index, 1));
+      geo.computeBoundingSphere();
+      this.faceGeoCache.set(key, geo);
+    }
+    const face = new THREE.Mesh(geo, this.faceBasicMat);
+    face.name = 'citizenFace';
+    face.castShadow = false;
+    face.frustumCulled = false;
+    face.userData.agentId = agentId;
+    bodyPivot.add(face);
+  }
+
   /** Perf68: merged per-body geometries must be freed on removal. */
   private removeAgentGroup(group: THREE.Group): void {
     disposeMergedGeometries(group);
@@ -1441,7 +1630,12 @@ export class PeopleAgentsManager {
     // V3.52: unpublished neighbour — neutral scheme that still
     // reads as a citizen (skin arms, dark headgear, separated
     // arm pivots), never one white mass, never guessed colours.
-    neutralNeighbour = false
+    neutralNeighbour = false,
+    // V3.74: class-trim material (belt/scarf) + the citizen's real
+    // face. lookOverride undefined = derive from variantIdx (own
+    // kingdom), null = unpublished neighbour (anatomy only).
+    accentOverride: THREE.Material | null = null,
+    lookOverride?: CitizenLook | null
   ): {
     root: THREE.Group;
     bodyPivot: THREE.Group;
@@ -1466,9 +1660,13 @@ export class PeopleAgentsManager {
 
     const bodyPivot = new THREE.Group();
     bodyPivot.userData.agentId = agentId;
-    // Element 5.1: Scale every agent mesh x1.6 (child keeps 0.6 relative scale on top)
+    const look = lookOverride === undefined
+      ? citizenLook(variantIdx, role) : lookOverride;
+    // Element 5.1: Scale every agent mesh x1.6 (child keeps 0.6 relative
+    // scale on top); V3.74 adult stature varies per citizen.
     bodyPivot.scale.setScalar(
-      role === 'child' ? ADULT_MESH_SCALE * CHILD_RELATIVE_SCALE : ADULT_MESH_SCALE
+      (role === 'child' ? ADULT_MESH_SCALE * CHILD_RELATIVE_SCALE : ADULT_MESH_SCALE)
+      * (look?.heightScale ?? 1)
     );
     root.add(bodyPivot);
 
@@ -1487,10 +1685,12 @@ export class PeopleAgentsManager {
       return m;
     };
 
-    // Round-1 (E6): per-citizen skin tone — head and hands always share it
-    const skinMat = this.skinMats[variantIdx % this.skinMats.length];
-    const legMat = this.legMats[variantIdx % this.legMats.length];
-    const hairMat = this.hairMats[variantIdx % this.hairMats.length];
+    // Round-1 (E6): per-citizen skin tone — head and hands always share it.
+    // V3.74: skin/hair/trousers hash independently (no 3-person crowd).
+    const skinIdx = look?.skinIdx
+      ?? Math.abs(variantIdx) % this.skinMats.length;
+    const skinMat = this.skinMats[skinIdx];
+    const legMat = this.legMats[Math.abs(variantIdx * 7 + 1) % this.legMats.length];
 
     // Garment (torso clothing mass) per role; headgear/accessories per role.
     // The torso itself is added after the switch so arms can reuse its cloth.
@@ -1549,7 +1749,7 @@ export class PeopleAgentsManager {
       case 'miller':
         // Flour-dusted apron + grain basket: the miller's visible kit.
         addPart(this.robeGeo, this.manMats[variantIdx % this.manMats.length]);
-        addPart(this.headGeo, this.skinMat);
+        addPart(this.headGeo, skinMat);
         addPart(this.apronGeo, this.apronWhiteMat);
         addPart(this.basketGeo, this.strawMat);
         break;
@@ -1570,13 +1770,13 @@ export class PeopleAgentsManager {
         garmentMat =
           effectiveRobeOverride ?? this.womanMats[variantIdx % this.womanMats.length];
         addPart(this.headGeo, skinMat);
-        addPart(this.headscarfGeo, this.scarfMats[variantIdx % this.scarfMats.length]);
+        addPart(this.headscarfGeo, accentOverride
+          ?? this.scarfMats[Math.abs(variantIdx) % this.scarfMats.length]);
         addPart(this.basketGeo, this.strawMat);
         break;
       case 'child':
-        garmentMat = this.childMats[variantIdx % this.childMats.length];
+        garmentMat = this.childMats[Math.abs(variantIdx) % this.childMats.length];
         addPart(this.headGeo, skinMat);
-        addPart(this.hairGeo, hairMat);
         break;
       case 'elder':
         garmentMat = effectiveRobeOverride ?? this.elderMat;
@@ -1603,11 +1803,18 @@ export class PeopleAgentsManager {
     }
 
     if (garmentOverride) garmentMat = garmentOverride;
-    // Torso clothing mass + waist belt (robe wearers; not dresses/children)
-    addPart(garmentGeo, garmentMat);
-    if (garmentGeo === this.robeGeo && role !== 'child') {
-      addPart(this.beltGeo, this.leatherMat);
+    // Torso clothing mass + waist belt (robe wearers; not dresses/children).
+    // V3.74: torso breadth varies per citizen; the belt carries his
+    // class trim (gold rich / grey fallen) at zero extra parts.
+    const torso = addPart(garmentGeo, garmentMat);
+    if (look && role !== 'child') {
+      torso.scale.x = look.buildScale;
+      torso.scale.z = look.buildScale;
     }
+    if (garmentGeo === this.robeGeo && role !== 'child') {
+      addPart(this.beltGeo, accentOverride ?? this.leatherMat);
+    }
+    this.addFace(bodyPivot, agentId, role, look, skinIdx);
 
     // Graphics Round 2 (E5): gold collar band of the Pharaonic linen outfit.
     // Built for every robe/dress wearer but VISIBLE only while the complete
@@ -1806,6 +2013,10 @@ export class PeopleAgentsManager {
       appearance ? appearance.shoes : 0x5a4632,
       robeMat,
       !appearance,
+      null,
+      // V3.74: his published face exactly; an old publish without
+      // a look (or no publish) renders anatomy only, never guessed.
+      appearance?.look ? { ...appearance.look, skinIdx: variant } : null,
     );
     {
       // Published: his real accent. Unpublished: dark neutral
@@ -4563,7 +4774,10 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         agent.role,
         agent.id,
         this.wardrobeRobeMaterial(citizen, agent.role),
-        citizen ? getCitizenRenderWardrobe(citizen).shoesColor : undefined
+        citizen ? getCitizenRenderWardrobe(citizen).shoesColor : undefined,
+        null, false,
+        this.wardrobeAccentMaterial(citizen, agent.role),
+        citizen ? citizenLook(citizen.id, agent.role) : undefined
       );
       // The status marker is a child of the old root; carry it over
       // (its geometries are shared and must not be disposed).
@@ -4583,7 +4797,10 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         campAgent.role,
         campAgent.citizenId,
         this.wardrobeRobeMaterial(citizen, campAgent.role),
-        citizen ? getCitizenRenderWardrobe(citizen).shoesColor : undefined
+        citizen ? getCitizenRenderWardrobe(citizen).shoesColor : undefined,
+        null, false,
+        this.wardrobeAccentMaterial(citizen, campAgent.role),
+        citizen ? citizenLook(citizen.id, campAgent.role) : undefined
       );
       swapBody(campAgent, built);
     }
@@ -5159,7 +5376,10 @@ this.workSpotPoint(agent, agent.workSpotIdx);
               this.wardrobeRobeMaterial(spec.citizen ?? undefined, spec.role),
               // Chain-plan element 5: the citizen's shoes colour (or
               // barefoot) rides the same rebuild as his robe.
-              spec.citizen ? getCitizenRenderWardrobe(spec.citizen).shoesColor : undefined
+              spec.citizen ? getCitizenRenderWardrobe(spec.citizen).shoesColor : undefined,
+              null, false,
+              this.wardrobeAccentMaterial(spec.citizen ?? undefined, spec.role),
+              spec.citizen ? citizenLook(spec.citizen.id, spec.role) : undefined
             );
             const y = this.getLandHeight(existing.x, existing.z);
             built.root.position.set(existing.x, y, existing.z);
@@ -5186,7 +5406,10 @@ this.workSpotPoint(agent, agent.workSpotIdx);
               existing.role,
               existing.id,
               this.wardrobeRobeMaterial(spec.citizen, existing.role),
-              spec.citizen ? getCitizenRenderWardrobe(spec.citizen).shoesColor : undefined
+              spec.citizen ? getCitizenRenderWardrobe(spec.citizen).shoesColor : undefined,
+              null, false,
+              this.wardrobeAccentMaterial(spec.citizen, existing.role),
+              citizenLook(spec.citizen.id, existing.role)
             );
             const y = this.getLandHeight(existing.x, existing.z);
             built.root.position.set(existing.x, y, existing.z);
@@ -5263,7 +5486,10 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             spec.role,
             id,
             this.wardrobeRobeMaterial(spec.citizen ?? undefined, spec.role),
-            spec.citizen ? getCitizenRenderWardrobe(spec.citizen).shoesColor : undefined
+            spec.citizen ? getCitizenRenderWardrobe(spec.citizen).shoesColor : undefined,
+            null, false,
+            this.wardrobeAccentMaterial(spec.citizen ?? undefined, spec.role),
+            spec.citizen ? citizenLook(spec.citizen.id, spec.role) : undefined
           );
           const startY = this.getLandHeight(startAnchor.x, startAnchor.z);
           built.root.position.set(startAnchor.x, startY, startAnchor.z);
@@ -6067,7 +6293,10 @@ this.workSpotPoint(agent, agent.workSpotIdx);
               role,
               citId,
               this.wardrobeRobeMaterial(cit, role),
-              cit ? getCitizenRenderWardrobe(cit).shoesColor : undefined
+              cit ? getCitizenRenderWardrobe(cit).shoesColor : undefined,
+              null, false,
+              this.wardrobeAccentMaterial(cit, role),
+              cit ? citizenLook(cit.id, role) : undefined
             );
             built.root.position.set(wx, wy, wz);
             built.root.rotation.y = Math.atan2(firePos.x - wx, firePos.z - wz);

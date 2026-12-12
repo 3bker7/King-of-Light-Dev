@@ -3733,7 +3733,7 @@ export default function App() {
             {visitingKingdom && (
               <div className="absolute bottom-24 sm:bottom-20 inset-x-0 z-30 flex justify-center pointer-events-none px-3">
                 <div className="pointer-events-auto flex flex-col items-center gap-1 px-3.5 py-2 rounded-2xl bg-[#14524A]/95 border border-[#C9962E] shadow-xl text-white text-xs font-extrabold max-w-full">
-                  <span className="min-w-0 max-w-full truncate">زيارة: {visitingKingdom.nameAr}{visitingBuildingsAr ? ` — ${visitingBuildingsAr}` : ''}{worldKingdoms.find((k) => k.uid === visitingKingdom.uid)?.shape?.visual?.appearances ? '' : ' · لبس مواطنيه غير منشور بعد'}</span>
+                  <span className="min-w-0 max-w-full truncate">زيارة: {visitingKingdom.nameAr}{visitingBuildingsAr ? ` — ${visitingBuildingsAr}` : ''}{(() => { const apps = worldKingdoms.find((k) => k.uid === visitingKingdom.uid)?.shape?.visual?.appearances; return !apps ? ' · لبس مواطنيه غير منشور بعد' : apps.some((a) => !a.look) ? ' · ملامح مواطنيه غير منشورة بعد' : ''; })()}</span>
                   {/* V3.50: counter on its OWN unclipped line — at the
                       end of the truncate line above, fr/susp/p0 (and
                       mv digits) were cut off the page entirely. */}
