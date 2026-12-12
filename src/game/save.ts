@@ -168,6 +168,7 @@ import {
 } from './privateJobs';
 import { sanitizePrivateLandOnHydrate } from './privateLand';
 import { sanitizeInvestmentContractsOnHydrate } from './investmentFinance';
+import { sanitizeSupplyContractsOnHydrate } from './supplyContracts';
 import {
   findPalaceCube,
   isAdjacentToOwned,
@@ -322,6 +323,9 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     landRequests: state.landRequests,
     ...(state.investmentContracts?.length
       ? { investmentContracts: state.investmentContracts }
+      : {}),
+    ...(state.supplyContracts?.length
+      ? { supplyContracts: state.supplyContracts }
       : {}),
     privateAds: state.privateAds,
     lastSpentMonth: state.lastSpentMonth,
@@ -2403,6 +2407,9 @@ export function simulateOfflineProgress(
     landRequests: nextLandRequests,
     ...(nextInvestmentContracts.length
       ? { investmentContracts: nextInvestmentContracts }
+      : {}),
+    ...(saved.supplyContracts?.length
+      ? { supplyContracts: sanitizeSupplyContractsOnHydrate(saved.supplyContracts, new Set(nextCitizens.map((c) => c.id))) }
       : {}),
     privateAds: nextPrivateAds,
     lastSpentMonth: nextLastSpentMonth,

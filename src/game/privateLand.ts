@@ -24,7 +24,7 @@ import { makeSlotKey } from './production';
 import { skillLevelFor } from './skills';
 import { addCitizenMemory } from './personality';
 import { founderDefers, recordRoyalAct } from './royalMemory';
-import { findPalaceCube, getCubePurchasePrice, isPurchasableNeutralCube } from './production';
+import { findPalaceCube, getCubePurchasePrice } from './production';
 import { validateFreeSpaceForCandidate } from '../world3d/freeSpace';
 import {
   createInvestmentContract,
@@ -148,6 +148,19 @@ export function getPrivatePlotCap(cubes: Cube[]): number {
   return Math.floor(getOwnedCubeCount(cubes) * PRIVATE_LAND_MAX_SHARE);
 }
 
+/** V3.99 root fix (measured seed11): the only lawful private plot
+ * was besieged in month 1 by joining village houses, so no request
+ * was ever born and productive seats froze at 6. Private targets may
+ * sit on neutral frontier depth <=2 from owned land (never village/
+ * rocky/natural — checked by caller); free-space law, 25% cap and
+ * every finance gate stay exactly as they were. One eligibility
+ * function for generation, pruning, approval and hydrate. */
+export function isPrivateFrontierCube(cubes: Cube[], cube: Cube): boolean {
+  if (cube.owner !== 'neutral' || cube.isVillage) return false;
+  return cubes.some((c) => c.owner === 'player'
+    && Math.abs(c.row - cube.row) + Math.abs(c.col - cube.col) <= 2);
+}
+
 export function isEligiblePrivateTargetCube(
   cubes: Cube[],
   cube: Cube,
@@ -164,7 +177,7 @@ export function isEligiblePrivateTargetCube(
   // frontier plot that passes the same free-space law is the honest
   // place for a new private business; approval transfers it into the
   // kingdom as the founder's private plot, paid in cash.
-  if (cube.owner !== 'player' && !isPurchasableNeutralCube(cubes, cube)) return false;
+  if (cube.owner !== 'player' && !isPrivateFrontierCube(cubes, cube)) return false;
   if (cube.privateOwnerId != null) return false;
   if (cube.collateralLoanId != null) return false;
   if (cube.themeId !== null || cube.secondThemeId !== null) return false;
@@ -852,7 +865,7 @@ export function runMonthlyLandRequests(input: {
       !cit ||
       ownedPlotByCitizen.has(cit.id) ||
       !cube ||
-      (cube.owner !== 'player' && !isPurchasableNeutralCube(input.cubes, cube)) ||
+      (cube.owner !== 'player' && !isPrivateFrontierCube(input.cubes, cube)) ||
       cube.privateOwnerId != null ||
       cube.themeId !== null ||
       cube.secondThemeId !== null ||
@@ -1360,7 +1373,7 @@ export function resolveLandRequest(input: {
     citizen!.wealth + grantAsk + (citizen!.wageSilver ?? 0) / 100 >= req.price &&
     !alreadyOwnsPlot &&
     Boolean(cube) &&
-    (cube.owner === 'player' || isPurchasableNeutralCube(input.cubes, cube)) &&
+    (cube.owner === 'player' || isPrivateFrontierCube(input.cubes, cube)) &&
     cube.privateOwnerId == null &&
     cube.collateralLoanId == null &&
     cube.themeId === null &&
@@ -1666,7 +1679,7 @@ export function sanitizePrivateLandOnHydrate(
       }
       if (!livingIds.has(r.citizenId) || seenOwners.has(r.citizenId)) continue;
       const cube = cleanCubes[r.cubeId];
-      if (!cube || (cube.owner !== 'player' && !isPurchasableNeutralCube(cleanCubes, cube)) || cube.privateOwnerId != null) continue;
+      if (!cube || (cube.owner !== 'player' && !isPrivateFrontierCube(cleanCubes, cube)) || cube.privateOwnerId != null) continue;
       if (cube.themeId !== null || cube.secondThemeId !== null || cube.isRocky) continue;
       if (usedCubes.has(r.cubeId) || usedCitizens.has(r.citizenId)) continue;
       usedCubes.add(r.cubeId);

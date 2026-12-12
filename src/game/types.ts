@@ -2015,6 +2015,36 @@ export type BusinessSignalSource =
   | 'missing_service'
   | 'legacy';
 
+/** V3.99 one contract law for the five interdependence tasks:
+ * specialization is derived from settled deliveries; supply/state/
+ * rescue move real stock; labor guarantees a filled seat. Promise,
+ * execution and settlement are separate states, escrow is real silver
+ * held in the contract, and settlement/breach can happen once only.
+ * counterpartyUid is reserved for a real player when network play
+ * exists — absent means a named citizen counterparty, never invented. */
+export type SupplyContractKind = 'supply' | 'state_supply' | 'rescue' | 'labor_shift';
+export interface SupplyContract {
+  id: string;
+  kind: SupplyContractKind;
+  counterpartyCitizenId: number;
+  counterpartyUid?: string;
+  cubeId: number;
+  slot: 0 | 1;
+  adId?: string;
+  workerCitizenId?: number;
+  resource: ChainResourceKey;
+  quantity: number;
+  deliveredQuantity: number;
+  unitPriceSilver: number;
+  escrowSilver: number;
+  compensationCapSilver: number;
+  createdMonth: number;
+  dueMonth: number;
+  status: 'promised' | 'delivered' | 'settled' | 'breached';
+  settledMonth?: number;
+  reasonAr: string;
+}
+
 export interface PrivateAd {
   id: string;
   ownerId: number;
@@ -2757,6 +2787,8 @@ export interface GameState {
   landRequests: LandRequest[];
   /** V3.75 investment finance contracts; absent until first financing. */
   investmentContracts?: InvestmentContract[];
+  /** V3.99 interdependence contracts; absent until first promise. */
+  supplyContracts?: SupplyContract[];
   privateAds: PrivateAd[];
   lastSpentMonth: number;
   // Prompt 5 Bank & Palace of the People fields
@@ -3009,6 +3041,7 @@ export interface PersistedSaveData {
   monthlyBusinessTax?: number;
   landRequests?: LandRequest[];
   investmentContracts?: InvestmentContract[];
+  supplyContracts?: SupplyContract[];
   privateAds?: PrivateAd[];
   lastSpentMonth?: number;
   // Prompt 5 optional persisted fields

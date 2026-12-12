@@ -270,6 +270,10 @@ import {
   sanitizePrivateLandOnHydrate,
 } from './privateLand';
 import {
+  acceptSupplyOffer, deliverSupplyContract, sanitizeSupplyContractsOnHydrate,
+  settleSupplyContract,
+} from './supplyContracts';
+import {
   activateNaturalFeatureOnPurchase,
   advanceProductionTick,
   BULK_BUY_MAX_CUBES,
@@ -1657,6 +1661,10 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
       saved.investmentContracts,
       new Set(sanitized.citizens.map((c) => c.id))
     ),
+    supplyContracts: sanitizeSupplyContractsOnHydrate(
+      saved.supplyContracts,
+      new Set(sanitized.citizens.map((c) => c.id))
+    ),
     privateAds: syncedAds.privateAds,
     lastSpentMonth:
       typeof saved.lastSpentMonth === 'number' &&
@@ -2310,6 +2318,9 @@ type GameActionBase =
   // Chain Step 3 (B29): heir share trading under shuf'a — the king
   // brokers the act; the engine (assetShares.ts) enforces adulthood,
   // real holdings, the co-heir window and the protected home.
+  | { type: 'ACCEPT_SUPPLY_OFFER'; offerId: string }
+  | { type: 'DELIVER_SUPPLY_CONTRACT'; contractId: string }
+  | { type: 'SETTLE_SUPPLY_CONTRACT'; contractId: string }
   | {
       type: 'CREATE_SHARE_OFFER';
       sellerId: number;
@@ -5092,6 +5103,24 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       };
 
       return evaluateObjectivesAndProgression(updated);
+    }
+
+    case 'ACCEPT_SUPPLY_OFFER':
+    case 'DELIVER_SUPPLY_CONTRACT':
+    case 'SETTLE_SUPPLY_CONTRACT': {
+      const res = action.type === 'ACCEPT_SUPPLY_OFFER'
+        ? acceptSupplyOffer(state, action.offerId)
+        : action.type === 'DELIVER_SUPPLY_CONTRACT'
+          ? deliverSupplyContract(state, action.contractId)
+          : settleSupplyContract(state, action.contractId);
+      return evaluateObjectivesAndProgression({
+        ...res.state,
+        ledger: appendLedger(state.ledger, state.day, 'trade', 0, res.toastAr),
+        toasts: appendToasts(state.toasts, [
+          createToast(res.toastAr, res.ok ? 'success' : 'warning'),
+        ]),
+        pendingAudioCue: makeCue(res.ok ? 'trade' : 'error'),
+      });
     }
 
     // Chain Step 3 (B29): share trading. The engine mutates a working

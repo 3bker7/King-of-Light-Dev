@@ -34,6 +34,7 @@ import { marketHHIFromOwners, monopolyShareFromSlots } from '../src/game/pathMem
 import { BASE_BUY_PRICES, createEmptyTradeVolumes, TRADED_RESOURCES, WAGE_BY_THEME } from '../src/game/constants';
 import { rolloverBoursePrices } from '../src/game/economy';
 import { ageYears } from '../src/game/citizens';
+import { flooredWage } from '../src/game/payroll';
 import { canonicalSaveJson, firstSaveDifference, saveFingerprint } from '../src/game/integrationAudit';
 import type { GameState, TaxPolicyMode } from '../src/game/types';
 
@@ -211,7 +212,7 @@ function runCell(seed: number, pattern: string, resumeAtMonth = -1): RunResult {
     if (c.jobCubeId === null) return 0;
     const cube = cubeById.get(c.jobCubeId);
     if (!cube || !(cube.themeId || cube.secondThemeId)) return 0;
-    return WAGE_BY_THEME[c.jobThemeId as keyof typeof WAGE_BY_THEME] ?? s.minimumWageGold;
+    return flooredWage(WAGE_BY_THEME[c.jobThemeId as keyof typeof WAGE_BY_THEME] ?? s.minimumWageGold, s.minimumWageGold);
   };
   const employedAdults = adults.filter((c) => seatWage(c) > 0).length;
   // Poverty counts the silver purse too (wealth + wageSilver/100).

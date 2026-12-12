@@ -39,6 +39,8 @@ import {
 import { computeTaxMoodDelta } from '../game/taxPolicy';
 import { observatorySnapshot } from '../game/integrationAudit';
 import { deriveMaterialChainPulse } from '../game/materialChains';
+import { deriveInterdependenceLines, deriveSupplyOffers } from '../game/supplyContracts';
+import { deriveDailyBond } from '../game/dailyBond';
 import type {
   AdvisorAction,
   BriefLine,
@@ -83,6 +85,8 @@ interface AdvisorOverlayProps {
     financeKind?: InvestmentFinanceKind,
     partnerCitizenId?: number | null
   ) => void;
+  // V3.99 daily interdependence: real offers/contracts, no fake rewards.
+  onSupplyContract?: (action: 'accept' | 'deliver' | 'settle', id: string) => void;
 }
 
 const SEVERITY_META: Record<
@@ -395,6 +399,7 @@ export function AdvisorOverlay({
   onSetMinimumWage,
   onMarkDailyBriefingsRead,
   onResolveLandRequest,
+  onSupplyContract,
 }: AdvisorOverlayProps) {
   const unreadCount = useMemo(
     () => countUnreadFaxes(state.officeFaxes),
@@ -425,6 +430,11 @@ export function AdvisorOverlay({
   // V3.96: six material chains on the real citizen pulse + one
   // inventory authority verdict, derived live, nothing stored.
   const materialPulse = useMemo(() => deriveMaterialChainPulse(state), [state]);
+  const supplyOffers = useMemo(() => deriveSupplyOffers(state), [state]);
+  const interdependenceLines = useMemo(() => deriveInterdependenceLines(state), [state]);
+  // V3.100 daily bond: shared project, relations, return summary,
+  // stewardship, emergent events — real state, no fake rewards.
+  const dailyBond = useMemo(() => deriveDailyBond(state), [state]);
 
   const [activeTab, setActiveTab] = useState<AdvisorTab>(
     initialTab ??
@@ -672,6 +682,47 @@ export function AdvisorOverlay({
             <div className="text-[#14524A] font-bold">{materialPulse.authorityLineAr}</div>
             {materialPulse.chains.map((chain) => (
               <div key={chain.id} className="text-[#4F3F2B] font-bold">{chain.lineAr}</div>
+            ))}
+          </div>
+          <div className="space-y-1.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] p-2.5 text-[11px]">
+            <div className="font-extrabold text-[#2B2118]">اعتماد متبادل اليوم — عقود حقيقية بلا جوائز وهمية</div>
+            {interdependenceLines.map((line) => (
+              <div key={line} className="text-[#4F3F2B] font-bold">{line}</div>
+            ))}
+            {supplyOffers.length === 0 && (
+              <div className="text-[#4F3F2B] font-bold">لا عرض اليوم: لا نقص/فائض/مقعد حقيقي يولّد عقدًا الآن — غير منشور لا مخترع.</div>
+            )}
+            {supplyOffers.map((offer) => (
+              <div key={offer.id} className="rounded-lg bg-white/50 border border-[#DFC996] p-2 space-y-1">
+                <div className="text-[#14524A] font-extrabold">{offer.lineAr}</div>
+                {onSupplyContract && (
+                  <button type="button" onClick={() => onSupplyContract('accept', offer.id)}
+                    className="w-full py-1.5 px-2 rounded-lg bg-[#14524A] text-white text-[11px] font-extrabold">
+                    قبول الوعد وحجز الضمان
+                  </button>
+                )}
+              </div>
+            ))}
+            {(state.supplyContracts ?? []).filter((c) => c.status === 'promised' || c.status === 'delivered').map((c) => (
+              <div key={c.id} className="rounded-lg bg-white/50 border border-[#DFC996] p-2 space-y-1">
+                <div className="text-[#4F3F2B] font-bold">{c.reasonAr} — سُلّم {c.deliveredQuantity}/{c.quantity}، ضمان {c.escrowSilver} فضة، استحقاق شهر {c.dueMonth}</div>
+                {onSupplyContract && (
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button type="button" onClick={() => onSupplyContract('deliver', c.id)}
+                      className="py-1.5 px-2 rounded-lg bg-[#14524A] text-white text-[11px] font-extrabold">تنفيذ التسليم</button>
+                    <button type="button" onClick={() => onSupplyContract('settle', c.id)}
+                      className="py-1.5 px-2 rounded-lg border border-[#DFC996] text-[#2B2118] text-[11px] font-extrabold">تسوية/إخلال</button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+          <div className="space-y-1.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] p-2.5 text-[11px]">
+            <div className="font-extrabold text-[#2B2118]">ربط يومي حقيقي — مشروع وعلاقات وعودة ورعاية وأحداث</div>
+            {[...dailyBond.sharedProjectAr, ...dailyBond.relationsAr,
+              ...dailyBond.returnSummaryAr, ...dailyBond.stewardshipAr,
+              ...dailyBond.emergentAr].map((line) => (
+              <div key={line} className="text-[#4F3F2B] font-bold">{line}</div>
             ))}
           </div>
           {(

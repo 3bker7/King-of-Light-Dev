@@ -4238,6 +4238,13 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               partnerCitizenId,
             })
           }
+          onSupplyContract={(action, id) =>
+            dispatch(action === 'accept'
+              ? { type: 'ACCEPT_SUPPLY_OFFER', offerId: id }
+              : action === 'deliver'
+                ? { type: 'DELIVER_SUPPLY_CONTRACT', contractId: id }
+                : { type: 'SETTLE_SUPPLY_CONTRACT', contractId: id })
+          }
           onClose={() => setAdvisorOverlayOpen(false)}
         />
       )}
