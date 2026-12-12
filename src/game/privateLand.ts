@@ -1063,10 +1063,21 @@ export function runMonthlyLandRequests(input: {
       return a.citizen.id - b.citizen.id;
     });
 
+    // V3.95 citizen decision: proceed inside the treasury grant
+    // cap/slot, OR partner — a rich citizen covering the deficit
+    // (treasury pays zero) is not blocked by the grant cap. Wait /
+    // smaller / decline stay silent this month (advisor outlook
+    // names the nearest candidate's exact blocker).
     const best = candidates.find((cand) =>
       cand.plan.reserveShortfallGold <= 0 &&
       (cand.plan.grantAsk <= 0 ||
-        (grantSlotUsed < GRANT_REQUESTS_PER_MONTH && cand.plan.grantAsk <= grantCap))
+        (grantSlotUsed < GRANT_REQUESTS_PER_MONTH && cand.plan.grantAsk <= grantCap) ||
+        pickRichPartner({
+          citizens: input.citizens,
+          founderId: cand.citizen.id,
+          amountGold: cand.plan.grantAsk,
+          reserveGold: cand.plan.reserveGold,
+        }) !== null)
     );
     if (!best) continue;
     const newReq: LandRequest = {

@@ -147,7 +147,7 @@ check('tip applicable to real kingdom (no-shop tip possible, clinic-build imposs
   && !boot.applicableLoadingTips(snap).some((t) => t.id === 'build-clinic'));
 
 // --- independent version ---
-check('version checkpoint V3.94 stamped', read('src/game/updateGuard.ts').includes("GAME_VERSION = 'V3.94'") && html.includes('V3.94'));
+check('version checkpoint V3.94+ stamped', /GAME_VERSION = 'V3\.(9[4-9]|\d{3,})'/.test(read('src/game/updateGuard.ts')) && /إصدار V3\.(9[4-9]|\d{3,})/.test(html));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

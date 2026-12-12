@@ -321,8 +321,8 @@ check('engine passes kingdom bridges to peopleAgents.sync',
   /peopleAgents\.sync\([\s\S]{0,600}payload\.bridges/.test(engine));
 check('peopleAgents builds street grid with bridges',
   /buildStreetGrid\(cubes, seaCoords, bridges\)/.test(people));
-check('version stamped checkpoint V3.94',
-  /V3\.94/.test(readFileSync(new URL('../src/game/updateGuard.ts', import.meta.url), 'utf8')));
+check('version stamped checkpoint V3.94+',
+  /V3\.(9[4-9]|\d{3,})/.test(readFileSync(new URL('../src/game/updateGuard.ts', import.meta.url), 'utf8')));
 
 console.log(`v384 bridge owner crossing: ${pass}/${pass + fail}`);
 if (fail) process.exit(1);

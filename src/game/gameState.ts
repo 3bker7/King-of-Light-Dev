@@ -2137,9 +2137,11 @@ function withEventRegistration(prev: GameState, next: GameState): GameState {
   // Infinite personal level: completion opens the next level, always.
   const pg = out.personalGoal;
   if (pg?.chosen && personalGoalMetric(out, pg.chosen.category) >= pg.chosen.target) {
+    // V3.95: a formal/personal level is shape only — it never grants
+    // reputation. Reputation moves solely by satisfaction + citizens'
+    // standing (people.ts) and defection consequences.
     out = {
       ...out,
-      reputation: Math.min(100, out.reputation + 1),
       personalGoal: {
         level: pg.level + 1,
         chosen: null,

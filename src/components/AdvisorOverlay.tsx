@@ -37,6 +37,7 @@ import {
   computeFinancingAlternatives,
 } from '../game/investmentFinance';
 import { computeTaxMoodDelta } from '../game/taxPolicy';
+import { observatorySnapshot } from '../game/integrationAudit';
 import type {
   AdvisorAction,
   BriefLine,
@@ -417,6 +418,9 @@ export function AdvisorOverlay({
           }),
     [state.cubes, state.citizens, state.landRequests, state.totalMonths, state.prices]
   );
+  // V3.95 observatory (read-only): one measurement, explicit
+  // denominators, extraction gate and the causal policy chain.
+  const observatory = useMemo(() => observatorySnapshot(state), [state]);
 
   const [activeTab, setActiveTab] = useState<AdvisorTab>(
     initialTab ??
@@ -646,6 +650,19 @@ export function AdvisorOverlay({
               breakdown, accept/reject here. With none: the nearest
               real candidate and his exact progress toward the gate.
               Derived live every render; nothing stored. */}
+          <div className="space-y-1.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] p-2.5 text-[11px]">
+            <div className="font-extrabold text-[#2B2118]">مرصد المملكة — قياس واحد بمقامات صريحة</div>
+            {observatory.measurement.linesAr.map((line) => (
+              <div key={line} className="text-[#4F3F2B] font-bold">{line}</div>
+            ))}
+            <div className={observatory.extraction.blocked ? 'text-[#A83629] font-extrabold' : 'text-[#14524A] font-bold'}>
+              {observatory.extraction.reasonAr}
+            </div>
+            <div className="text-[#4F3F2B] font-bold">{observatory.policy.lineAr}</div>
+            {observatory.activeDetectorsAr.map((line) => (
+              <div key={line} className="text-[#A83629] font-bold">{line}</div>
+            ))}
+          </div>
           {(
             <div className="space-y-2">
               <div className="font-extrabold text-[#2B2118]">

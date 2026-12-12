@@ -498,10 +498,9 @@ check('publish signature watches citizens + exact cube positions',
   && appSrc.includes('${c.id},${c.row},${c.col}'));
 check('publish read-back verifies whole sanitized shape',
   authSrc.includes('canonical(actual) === canonical(expected)'));
-check('version stamped checkpoint V3.94',
-  readFileSync('src/game/updateGuard.ts', 'utf8')
-    .includes("GAME_VERSION = 'V3.94'")
-  && readFileSync('index.html', 'utf8').includes('إصدار V3.94'));
+check('version stamped checkpoint V3.94+',
+  /GAME_VERSION = 'V3\.(9[4-9]|\d{3,})'/.test(readFileSync('src/game/updateGuard.ts', 'utf8'))
+  && /إصدار V3\.(9[4-9]|\d{3,})/.test(readFileSync('index.html', 'utf8')));
 
 console.log(`v386 visit truth: ${pass}/${pass + fail}`);
 if (fail) process.exit(1);

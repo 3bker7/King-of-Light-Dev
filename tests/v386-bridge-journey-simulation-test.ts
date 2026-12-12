@@ -355,8 +355,8 @@ function runCarrier(removeMode: 'none' | 'before' | 'on' | 'restore' | 'capacity
     JSON.stringify(restored.finalPos));
 }
 
-check('version stamped checkpoint V3.94',
-  /V3\.94/.test(readFileSync(
+check('version stamped checkpoint V3.94+',
+  /V3\.(9[4-9]|\d{3,})/.test(readFileSync(
     new URL('../src/game/updateGuard.ts', import.meta.url), 'utf8')));
 
 console.log(`v386 bridge journey simulation: ${pass}/${pass + fail}`);

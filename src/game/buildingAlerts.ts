@@ -104,7 +104,10 @@ export function deriveBuildingAlerts(input: {
   const treasury = typeof input.gold === 'number' ? Math.floor(input.gold) : null;
 
   for (const cube of input.cubes) {
-    if (cube.owner !== 'player') continue;
+    // V3.95: a pending investment request may target a NEUTRAL
+    // purchasable plot — its yellow "!" must still stand there (the
+    // owner saw requests in the advisor with no badge on the land).
+    if (cube.owner !== 'player' && !requestByCube.has(cube.id)) continue;
     const slots: Array<{ slot: 0 | 1; themeId: ThemeId | null; shortage: ShortageReason }> = [
       { slot: 0, themeId: cube.themeId, shortage: cube.shortage },
       { slot: 1, themeId: cube.secondThemeId, shortage: cube.secondShortage },

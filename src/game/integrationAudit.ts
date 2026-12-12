@@ -1,0 +1,336 @@
+/**
+ * V3.95 — integration audit home (read-only).
+ *
+ * Connects systems that already exist; it creates no new economy and
+ * writes nothing: every function derives a verdict from live state
+ * (classes, defection assessment, tax policy, mizan detectors, save
+ * slices) so the advisor, the launch gate and the tests read ONE
+ * measurement with explicit denominators instead of each surface
+ * dividing by a different population.
+ *
+ * Denominators (the historical bug class): poverty is per HOUSEHOLD,
+ * unemployment is per ADULT, rich share is per CITIZEN, and every
+ * share carries its numerator/denominator so a reader can audit it.
+ * An empty denominator yields share=null — never 0%, never NaN.
+ */
+import { ageYears } from './citizens';
+import { computeClassDistribution } from './classes';
+import { assessHouseholds, DEFECTION_RISK_SCORE } from './defection';
+import { runMizanDetectors } from './mizanDetectors';
+import { computeTaxMoodDelta } from './taxPolicy';
+import type { Citizen, Cube, GameState, TaxPolicy } from './types';
+
+export interface Share {
+  numerator: number;
+  denominator: number;
+  /** 0..1, or null when the denominator is empty (declared, not 0). */
+  share: number | null;
+}
+
+const shareOf = (numerator: number, denominator: number): Share => ({
+  numerator,
+  denominator,
+  share: denominator > 0 ? numerator / denominator : null,
+});
+
+export interface KingdomMeasurement {
+  citizens: number;
+  households: number;
+  adults: number;
+  /** Poor households (wealth/member < 20, the defection line) / households. */
+  poverty: Share;
+  /** Rich+investor citizens / all citizens. Owner ceiling: 30%. */
+  rich: Share;
+  /** Unemployed adults / adults (children never inflate it). */
+  unemployment: Share;
+  arrearsGold: number;
+  treasuryGold: number;
+  privateProjects: number;
+  pendingInvestmentRequests: number;
+  pendingGrantAskGold: number;
+  /** Households at/below the defection risk score right now. */
+  defectionRiskHouseholds: number;
+  linesAr: string[];
+}
+
+export type MeasurementState = Pick<
+  GameState,
+  | 'citizens' | 'cubes' | 'totalMonths' | 'gold' | 'arrears'
+  | 'landRequests' | 'taxPolicy' | 'satisfaction' | 'reputation'
+> & { investmentContracts?: GameState['investmentContracts'] };
+
+export function measureKingdom(state: MeasurementState): KingdomMeasurement {
+  const citizens = state.citizens;
+  const byHousehold = new Map<number, Citizen[]>();
+  for (const c of citizens) {
+    const list = byHousehold.get(c.householdId);
+    if (list) list.push(c);
+    else byHousehold.set(c.householdId, [c]);
+  }
+  const adults = citizens.filter((c) => ageYears(c, state.totalMonths) >= 18);
+  const poorHouseholds = [...byHousehold.values()].filter((members) => {
+    const wealth = members.reduce((a, c) => a + Math.max(0, c.wealth || 0), 0);
+    return wealth / Math.max(1, members.length) < 20;
+  }).length;
+  const dist = computeClassDistribution(
+    citizens, state.cubes, state.totalMonths, undefined, state.investmentContracts
+  );
+  const privateProjects = state.cubes.filter(
+    (c) => c.owner === 'player' && typeof c.privateOwnerId === 'number' &&
+      (c.themeId !== null || c.secondThemeId !== null)
+  ).length;
+  const risk = assessHouseholds(citizens, {
+    totalMonths: state.totalMonths,
+    satisfaction: state.satisfaction,
+    reputation: state.reputation,
+    taxPolicy: state.taxPolicy,
+    arrears: state.arrears,
+  }).filter((a) => a.score <= DEFECTION_RISK_SCORE).length;
+
+  const m: KingdomMeasurement = {
+    citizens: citizens.length,
+    households: byHousehold.size,
+    adults: adults.length,
+    poverty: shareOf(poorHouseholds, byHousehold.size),
+    rich: shareOf(dist.rich + dist.investor, citizens.length),
+    unemployment: shareOf(
+      adults.filter((c) => c.jobCubeId === null && typeof c.employerId !== 'number').length,
+      adults.length
+    ),
+    arrearsGold: Math.max(0, Math.floor(state.arrears || 0)),
+    treasuryGold: Math.max(0, Math.floor(state.gold || 0)),
+    privateProjects,
+    pendingInvestmentRequests: state.landRequests.length,
+    pendingGrantAskGold: state.landRequests.reduce(
+      (a, r) => a + Math.max(0, r.grantAsk ?? 0), 0
+    ),
+    defectionRiskHouseholds: risk,
+    linesAr: [],
+  };
+  const pct = (s: Share) =>
+    s.share === null ? 'غير مقاس (لا مقام)' : `${Math.round(s.share * 100)}٪ (${s.numerator} من ${s.denominator})`;
+  m.linesAr = [
+    `الفقر: ${pct(m.poverty)} أسرة`,
+    `الأغنياء: ${pct(m.rich)} مواطن (سقف المالك ٣٠٪)`,
+    `البطالة: ${pct(m.unemployment)} بالغ`,
+    `مشاريع خاصة قائمة: ${m.privateProjects} · طلبات استثمار معلقة: ${m.pendingInvestmentRequests} (تمويل مطلوب ${m.pendingGrantAskGold} ذهب)`,
+    `متأخرات رواتب: ${m.arrearsGold} ذهب · أسر في خطر انشقاق: ${m.defectionRiskHouseholds} من ${m.households}`,
+  ];
+  return m;
+}
+
+/**
+ * Extraction gate: taking from wages (or owing arrears) while ZERO
+ * private projects exist means extraction with no productive base to
+ * extract from — the verdict blocks the policy reading and names the
+ * remedy (found projects first). It never edits the policy itself.
+ */
+export interface ExtractionGate {
+  blocked: boolean;
+  reasonAr: string;
+}
+export function extractionGate(
+  taxPolicy: TaxPolicy,
+  arrearsGold: number,
+  privateProjects: number
+): ExtractionGate {
+  const extracting = taxPolicy.mode === 'take' && taxPolicy.percent > 0;
+  if (privateProjects <= 0 && (extracting || arrearsGold > 0)) {
+    return {
+      blocked: true,
+      reasonAr: extracting
+        ? `بوابة الاستخلاص مغلقة: اقتطاع ${taxPolicy.percent}٪ من الأجور ولا مشروع خاص واحد قائم — ابنِ/موّل مشاريع أولًا ثم اقتطع من دخل حقيقي.`
+        : `بوابة الاستخلاص مغلقة: متأخرات رواتب ${Math.floor(arrearsGold)} ذهب ولا مشروع خاص واحد قائم — سدّد وموّل مشاريع قبل أي اقتطاع.`,
+    };
+  }
+  return { blocked: false, reasonAr: 'بوابة الاستخلاص مفتوحة: يوجد قاعدة مشاريع أو لا اقتطاع ولا متأخرات.' };
+}
+
+/**
+ * Causal policy chain, read from the same functions the engine runs:
+ * decision (tax/arrears) -> mood/opinion pressure -> reputation is a
+ * drift toward satisfaction+standing (people.ts), never a level gift
+ * -> household defection risk (defection.ts assessment).
+ */
+export interface PolicyChain {
+  taxMoodDelta: number;
+  defectionRiskHouseholds: number;
+  households: number;
+  lineAr: string;
+}
+export function policyChain(state: MeasurementState): PolicyChain {
+  const citizenWealth = state.citizens.reduce((a, c) => a + Math.max(0, c.wealth || 0), 0);
+  const taxMoodDelta = computeTaxMoodDelta(
+    state.taxPolicy, citizenWealth, Math.max(1, state.citizens.length)
+  );
+  const m = measureKingdom(state);
+  const decisionAr =
+    state.taxPolicy.mode === 'take' && state.taxPolicy.percent > 0
+      ? `اقتطاع ${state.taxPolicy.percent}٪`
+      : state.taxPolicy.mode === 'grant' && state.taxPolicy.percent > 0
+        ? `منحة أجر ${state.taxPolicy.percent}٪`
+        : 'لا اقتطاع ولا منحة أجر';
+  return {
+    taxMoodDelta,
+    defectionRiskHouseholds: m.defectionRiskHouseholds,
+    households: m.households,
+    lineAr: `سلسلة القرار: ${decisionAr} ومتأخرات ${m.arrearsGold} ذهب ← أثر مزاج ${taxMoodDelta} ← سمعة ${Math.round(state.reputation)} تتحرك بالرضا ورأي الناس لا بالمستويات ← أسر في خطر انشقاق ${m.defectionRiskHouseholds} من ${m.households}.`,
+  };
+}
+
+/**
+ * Citizen investment decision — the five real outcomes, in order.
+ * Pure: the caller (privateLand generation / advisor outlook) acts.
+ *  proceed: reserve intact and financing inside the grant cap/slot
+ *  partner: deficit beyond the treasury cap but a rich partner covers it
+ *  smaller: a smaller plan fits his own funds + cap
+ *  wait:    temporary block (grant slot/cap this month, small reserve gap)
+ *  decline: self-contribution below the stake gate, or no path at all
+ */
+export type CitizenDecisionKind = 'proceed' | 'partner' | 'smaller' | 'wait' | 'decline';
+export interface CitizenDecision {
+  kind: CitizenDecisionKind;
+  reasonAr: string;
+}
+export function decideCitizenInvestment(input: {
+  selfContributionGold: number;
+  stakeGateGold: number;
+  grantAskGold: number;
+  grantCapGold: number;
+  grantSlotFree: boolean;
+  reserveShortfallGold: number;
+  richPartnerCovers: boolean;
+  smallerPlanGrantAskGold?: number | null;
+}): CitizenDecision {
+  const ask = Math.max(0, input.grantAskGold);
+  if (input.selfContributionGold < input.stakeGateGold) {
+    return { kind: 'decline', reasonAr: `يمتنع: مساهمته ${Math.floor(input.selfContributionGold)} دون بوابة المساهمة الذاتية ${Math.ceil(input.stakeGateGold)} ذهب.` };
+  }
+  if (input.reserveShortfallGold <= 0 && (ask <= 0 || (input.grantSlotFree && ask <= input.grantCapGold))) {
+    return { kind: 'proceed', reasonAr: ask > 0 ? `يمضي: احتياطيه سليم وتمويله ${ask} ذهب داخل سقف الشهر.` : 'يمضي: يموّل مشروعه كاملًا من ماله واحتياطيه سليم.' };
+  }
+  if (ask > 0 && input.richPartnerCovers) {
+    return { kind: 'partner', reasonAr: `يشارك: عجزه ${ask} ذهب فوق سقف الخزينة، ومواطن غني يغطيه شراكةً والخزينة تدفع صفرًا.` };
+  }
+  const smaller = input.smallerPlanGrantAskGold;
+  if (typeof smaller === 'number' && smaller >= 0 && smaller < ask &&
+      input.reserveShortfallGold <= 0 && input.grantSlotFree && smaller <= input.grantCapGold) {
+    return { kind: 'smaller', reasonAr: `يصغّر: مشروع أصغر بعجز ${smaller} ذهب داخل السقف بدل ${ask}.` };
+  }
+  if (input.reserveShortfallGold > 0 || !input.grantSlotFree || ask > input.grantCapGold) {
+    return { kind: 'wait', reasonAr: input.reserveShortfallGold > 0
+      ? `ينتظر: احتياطيه ناقص ${Math.ceil(input.reserveShortfallGold)} ذهب — يدّخر ثم يعود، لا يُرفض نهائيًا.`
+      : `ينتظر: عجزه ${ask} ذهب فوق سقف/خانة منحة هذا الشهر — يعاد النظر الشهر القادم.` };
+  }
+  return { kind: 'decline', reasonAr: 'يمتنع: لا مسار تمويل ولا شريك ولا مشروع أصغر الآن.' };
+}
+
+/**
+ * Self-purchase teaching (never a ban): buying from your own shop is
+ * lawful and full-price; the lesson names where the money actually
+ * went (palace fee leaves, owner share stays) so the citizen/king
+ * learns instead of being blocked.
+ */
+export function selfPurchaseLessonAr(input: {
+  buyerNameAr: string;
+  dueSilver: number;
+  palaceFeeSilver: number;
+}): string {
+  const stays = Math.max(0, input.dueSilver - input.palaceFeeSilver);
+  return `${input.buyerNameAr} اشترى من محله بسعر كامل بلا خصم قرابة: رسم القصر ${input.palaceFeeSilver} فضة خرج، وحصة المالك ${stays} فضة بقيت في محفظة أسرته — الشراء الذاتي مسموح ويُعلَّم لا يُحظر.`;
+}
+
+/**
+ * NoorBrain observatory — READ ONLY by construction: mizan detectors
+ * + kingdom measurement, deep-frozen input safe, no writer imported.
+ */
+export function observatorySnapshot(state: GameState): {
+  measurement: KingdomMeasurement;
+  activeDetectorsAr: string[];
+  extraction: ExtractionGate;
+  policy: PolicyChain;
+} {
+  const measurement = measureKingdom(state);
+  return {
+    measurement,
+    activeDetectorsAr: runMizanDetectors(state.mizanSnapshots ?? [])
+      .filter((d) => d.active)
+      .map((d) => d.detailAr),
+    extraction: extractionGate(state.taxPolicy, state.arrears, measurement.privateProjects),
+    policy: policyChain(state),
+  };
+}
+
+/**
+ * Save-migration audit: one read over the slices that must survive a
+ * save/load round-trip together — material batches, applied market
+ * receipts, chain stock vs shop/warehouse capacity, land requests.
+ * Reports declared gaps; the hydrate sanitizers remain the writers.
+ */
+export interface SaveAudit {
+  materialBatches: number | null;
+  appliedMarketReceipts: number;
+  landRequests: number;
+  investmentContracts: number;
+  gapsAr: string[];
+}
+export function auditSaveSlices(state: GameState): SaveAudit {
+  const gaps: string[] = [];
+  const ledger = state.materialLedger;
+  const materialBatches = ledger
+    ? ledger.batches && typeof ledger.batches === 'object'
+      ? Object.keys(ledger.batches).length : null
+    : null;
+  if (ledger && materialBatches === null) {
+    gaps.push('دفتر دفعات الخامات موجود بلا دفعات قابلة للقراءة — يُسقَط عند الترحيل ولا يُخترع بديل.');
+  }
+  if (!Array.isArray(state.appliedMarketReceiptIds)) {
+    gaps.push('إيصالات السوق المطبقة غير مقروءة — خطر تنفيذ مزدوج عند إعادة المحاولة.');
+  }
+  if (!Array.isArray(state.landRequests)) gaps.push('طلبات الاستثمار غير مقروءة في الحفظ.');
+  return {
+    materialBatches,
+    appliedMarketReceipts: Array.isArray(state.appliedMarketReceiptIds)
+      ? state.appliedMarketReceiptIds.length : 0,
+    landRequests: Array.isArray(state.landRequests) ? state.landRequests.length : 0,
+    investmentContracts: state.investmentContracts?.length ?? 0,
+    gapsAr: gaps,
+  };
+}
+
+/**
+ * Launch manifest + gates. A manifest is only sealed when every gate
+ * is green with evidence; an unverified manifest is refused, never
+ * stamped (the baseline-work lesson). Public stays owner-gated.
+ */
+export interface LaunchGate {
+  id: string;
+  labelAr: string;
+  green: boolean;
+  evidenceAr: string;
+}
+export interface LaunchManifest {
+  version: string;
+  commit: string;
+  gates: LaunchGate[];
+  sealed: boolean;
+  refusalAr: string | null;
+}
+export function buildLaunchManifest(input: {
+  version: string;
+  commit: string;
+  gates: LaunchGate[];
+}): LaunchManifest {
+  const red = input.gates.filter((g) => !g.green);
+  const sealed = red.length === 0 && input.gates.length > 0 &&
+    /^[0-9a-f]{7,40}$/i.test(input.commit) && /^V\d+\.\d+$/.test(input.version);
+  return {
+    version: input.version,
+    commit: input.commit,
+    gates: input.gates,
+    sealed,
+    refusalAr: sealed
+      ? null
+      : `رفض ختم manifest: ${red.length ? `بوابات حمراء (${red.map((g) => g.id).join('، ')})` : 'نسخة/commit غير صالحين'} — لا إطلاق بلا دليل.`,
+  };
+}
