@@ -509,6 +509,32 @@ export function computeInvestmentPlan(input: {
   };
 }
 
+/**
+ * V3.66 — business tax only above the owner's reserve. The reserve
+ * is the investment plan's own half-plot reserve, read live from the
+ * project plot's crown price. A tax that drains the operating
+ * reserve every month prevents the accumulation it taxes (measured
+ * V3.62: citizen wealth collapsed, rich 2.3%).
+ */
+export function ownerReserveGold(cubes: Cube[], cube: Cube): number {
+  return Math.ceil(Math.max(0, getCubePurchasePrice(cubes, cube)) / 2);
+}
+
+export function businessTaxPayable(input: {
+  dueTax: number;
+  ownerWealth: number;
+  reserveGold: number;
+  compliance: number;
+}): number {
+  const due = Number.isFinite(input.dueTax) ? Math.max(0, Math.floor(input.dueTax)) : 0;
+  const wealth = Number.isFinite(input.ownerWealth) ? Math.max(0, Math.floor(input.ownerWealth)) : 0;
+  const reserve = Number.isFinite(input.reserveGold) ? Math.max(0, Math.floor(input.reserveGold)) : 0;
+  const compliance = Number.isFinite(input.compliance)
+    ? Math.max(0, Math.min(1, input.compliance)) : 0;
+  const compliantDue = Math.floor(due * compliance);
+  return Math.min(compliantDue, Math.max(0, wealth - reserve));
+}
+
 export function meetsBusinessRequesterTraits(
   citizen: Citizen,
   themeId: ThemeId

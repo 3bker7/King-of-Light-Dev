@@ -106,6 +106,8 @@ import {
   syncPrivateAds,
 } from './privateJobs';
 import {
+  businessTaxPayable,
+  ownerReserveGold,
   processPrivateConstruction,
   runMonthlyLandRequests,
 } from './privateLand';
@@ -1460,8 +1462,15 @@ export function runMonthlyProcessor(
           (c) => c.employerId === cube.privateOwnerId && c.jobCubeId === cube.id
         ).length;
         const dueTax = 8 + employees * 2;
-        const compliantDue = Math.floor(dueTax * pathFx.taxCompliance);
-        const pay = Math.min(compliantDue, Math.max(0, Math.floor(owner?.wealth ?? 0)));
+        // V3.66: payable only from wealth above the owner's reserve
+        // (half-plot operating reserve); the shortfall stays reported
+        // uncollected below, never forced out of the reserve.
+        const pay = businessTaxPayable({
+          dueTax,
+          ownerWealth: owner?.wealth ?? 0,
+          reserveGold: ownerReserveGold(cubes, cube),
+          compliance: pathFx.taxCompliance,
+        });
         projectTaxUncollected += dueTax - pay;
         if (pay <= 0 || !owner) continue;
         const tx = transferGold(taxSlice, {
