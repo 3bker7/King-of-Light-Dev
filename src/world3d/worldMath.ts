@@ -235,21 +235,55 @@ export function isWithinKingdomStrip(
 export function kingdomTerrainPatternIndex(seed: number): number {
   return ((seed % KINGDOM_TERRAIN_PATTERN_COUNT) + KINGDOM_TERRAIN_PATTERN_COUNT) % KINGDOM_TERRAIN_PATTERN_COUNT;
 }
+// V3.89 (owner target: ~20% terrain similarity, not 30%): the
+// hash-derived perm/bias/amp/scale left 25 of 190 pattern pairs
+// above 20% same dominant+tier+relief band (mean 11.0%, worst
+// pair 36.8%). Each of the 20 patterns now carries a designed
+// row, chosen by measured search over the same annulus metric
+// (shares kept sane, no single-biome kingdom): mean 7.5%, worst
+// pair 14.0%, zero pairs above 20%. Layout offsets/rotation
+// stay hash-derived per pattern; seed 0 founding terrain and
+// the seed-independent shore are untouched.
+const TERRAIN_PATTERN_FIELDS: ReadonlyArray<{
+  perm: number[]; bias: number; amp: number; scale: number;
+}> = [
+  { perm: [0, 1, 2], bias: 0.186, amp: 0.572, scale: 1.362 },
+  { perm: [1, 0, 2], bias: 0.02, amp: 1.4, scale: 1 },
+  { perm: [1, 2, 0], bias: -0.18, amp: 0.9, scale: 0.5 },
+  { perm: [1, 0, 2], bias: -0.001, amp: 0.525, scale: 1.428 },
+  { perm: [0, 2, 1], bias: -0.18, amp: 1.15, scale: 1.5 },
+  { perm: [1, 2, 0], bias: 0.12, amp: 0.9, scale: 1.25 },
+  { perm: [1, 2, 0], bias: -0.08, amp: 1.15, scale: 1.5 },
+  { perm: [1, 0, 2], bias: 0.02, amp: 0.9, scale: 1.7 },
+  { perm: [0, 1, 2], bias: 0.02, amp: 0.9, scale: 1.7 },
+  { perm: [2, 0, 1], bias: 0.02, amp: 1.15, scale: 1 },
+  { perm: [1, 0, 2], bias: 0.12, amp: 1.4, scale: 0.5 },
+  { perm: [0, 2, 1], bias: -0.28, amp: 1.15, scale: 0.75 },
+  { perm: [0, 2, 1], bias: -0.18, amp: 0.65, scale: 0.75 },
+  { perm: [2, 0, 1], bias: -0.08, amp: 0.9, scale: 0.5 },
+  { perm: [2, 1, 0], bias: 0.22, amp: 1.4, scale: 0.5 },
+  { perm: [2, 1, 0], bias: -0.08, amp: 1.7, scale: 1.7 },
+  { perm: [1, 2, 0], bias: -0.08, amp: 1.7, scale: 0.5 },
+  { perm: [0, 1, 2], bias: 0.02, amp: 1.7, scale: 1.7 },
+  { perm: [2, 1, 0], bias: 0.02, amp: 1.7, scale: 1.7 },
+  { perm: [1, 0, 2], bias: 0.22, amp: 0.4, scale: 1.25 },
+];
 export function setKingdomTerrainSeed(seed: number): void {
   if (!seed) { terrainSeedOffsets = { ox: 0, oz: 0, rot: 0, perm: [0, 1, 2], scale: 1, bias: 0, amp: 1 }; currentTerrainPattern = 0; return; }
   currentTerrainPattern = kingdomTerrainPatternIndex(seed);
   const pat = currentTerrainPattern + 1;
   const a = hash2D(pat * 131.7, 17.31), b = hash2D(43.77, pat * 197.3);
+  const field = TERRAIN_PATTERN_FIELDS[currentTerrainPattern];
   terrainSeedOffsets = {
     ox: (a - 0.5) * 4000,
     oz: (b - 0.5) * 4000,
     rot: hash2D(pat * 269.1, 91.13) * Math.PI * 2,
     // Biome permutation per kingdom: which landform dominates
     // where differs, not just where the noise falls.
-    perm: [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]][Math.floor(hash2D(pat * 613.3, 31.7) * 6) % 6],
-    scale: 0.55 + hash2D(pat * 337.9, 53.71) * 1.1,
-    bias: (hash2D(pat * 421.3, 67.19) - 0.5) * 0.5,
-    amp: 0.4 + hash2D(pat * 509.7, 79.23) * 1.3,
+    perm: field.perm,
+    scale: field.scale,
+    bias: field.bias,
+    amp: field.amp,
   };
 }
 function seededPoint(x: number, z: number): { x: number; z: number } {

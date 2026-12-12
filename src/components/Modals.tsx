@@ -37,6 +37,7 @@ import {
   playerAuthErrorAr,
 } from '../net/worldAuth';
 import { getFirebaseServices } from '../net/firebase';
+import { copyTextToClipboard } from '../game/openWorld';
 import { BoursePanel } from './BoursePanel';
 import { FullscreenSettingsRow } from './FullscreenControls';
 import { PerfSection, type FpsDisplay } from './perf';
@@ -432,7 +433,7 @@ export function SettingsModal({
   );
   const [profileSaved, setProfileSaved] = useState(false);
   const [idCopied, setIdCopied] = useState(false);
-  const copyPlayerId = async () => { if (!playerId) return; try { await navigator.clipboard.writeText(playerId); setIdCopied(true); window.setTimeout(() => setIdCopied(false), 1600); } catch { /* clipboard unavailable */ } };
+  const copyPlayerId = async () => { if (!playerId) return; if (await copyTextToClipboard(playerId)) { setIdCopied(true); window.setTimeout(() => setIdCopied(false), 1600); } };
 
   // تغيير البيانات: the same sanitize + save path as the entry naming
   // step and the Shared World identity editor (sanitizeDisplayText with

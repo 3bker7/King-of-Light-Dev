@@ -138,19 +138,89 @@ export function neighbourPlacements(
   return out.sort((a, b) => a.dy - b.dy || a.dx - b.dx || a.uid.localeCompare(b.uid));
 }
 
-/** Search a king by kingdom name, ruler name, or ID. */
+/** Arabic-insensitive fold for search: ة/ه, ى/ي, hamza forms,
+ *  diacritics and tatweel never hide a kingdom from its name. */
+export function normalizeKingdomSearch(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[ً-ٰٟ]/g, '')
+    .replace(/ـ/g, '')
+    .replace(/[إأآ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .replace(/ؤ/g, 'و')
+    .replace(/ئ/g, 'ي')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const foldedKingdomNames = new WeakMap<WorldKingdom, {
+  nameAr: string; rulerName: string; name: string; ruler: string;
+}>();
+
+/** Search a king by kingdom name, ruler name, or ID. Exact ID
+ *  (then exact name) ranks first so the 8-result UI slice can
+ *  never bury the kingdom actually searched for. */
 export function searchKingdoms(
   kingdoms: readonly WorldKingdom[],
   query: string,
   excludeUid?: string | null
 ): WorldKingdom[] {
-  const q = query.trim().toLowerCase();
+  const q = normalizeKingdomSearch(query);
   const pool = kingdoms.filter((k) => k && k.uid !== excludeUid);
   if (!q) return pool;
-  return pool.filter((k) =>
-    k.nameAr.toLowerCase().includes(q) ||
-    k.rulerName.toLowerCase().includes(q) ||
-    k.uid.toLowerCase().includes(q));
+  const fold = (k: WorldKingdom) => {
+    let f = foldedKingdomNames.get(k);
+    if (!f || f.nameAr !== k.nameAr || f.rulerName !== k.rulerName) {
+      f = {
+        nameAr: k.nameAr, rulerName: k.rulerName,
+        name: normalizeKingdomSearch(k.nameAr),
+        ruler: normalizeKingdomSearch(k.rulerName),
+      };
+      foldedKingdomNames.set(k, f);
+    }
+    return f;
+  };
+  const rank = (k: WorldKingdom): number => {
+    if (k.uid.toLowerCase() === q) return 0;
+    if (fold(k).name === q) return 1;
+    if (fold(k).ruler === q) return 2;
+    if (k.uid.toLowerCase().startsWith(q)) return 3;
+    return 4;
+  };
+  return pool
+    .filter((k) =>
+      fold(k).name.includes(q) ||
+      fold(k).ruler.includes(q) ||
+      k.uid.toLowerCase().includes(q))
+    .sort((a, b) => rank(a) - rank(b));
+}
+
+/** Copy text with a legacy fallback: navigator.clipboard is
+ *  absent in insecure contexts / older webviews, where the old
+ *  silent catch left the owner ID copy button dead. */
+export async function copyTextToClipboard(text: string): Promise<boolean> {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch { /* fall through to legacy path */ }
+  try {
+    if (typeof document === 'undefined') return false;
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    const done = document.execCommand('copy');
+    document.body.removeChild(area);
+    return done;
+  } catch {
+    return false;
+  }
 }
 
 const GUEST_ID_KEY = 'noor:player-id';

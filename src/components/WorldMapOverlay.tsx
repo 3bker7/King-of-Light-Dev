@@ -18,7 +18,7 @@ import {
   type WheelEvent as ReactWheelEvent,
 } from 'react';
 import { GOLD_BAND_LABELS_AR, selectNearestKingdoms } from '../net/worldMap';
-import { searchKingdoms } from '../game/openWorld';
+import { copyTextToClipboard, searchKingdoms } from '../game/openWorld';
 import { chebyshevWorldDistance } from '../net/worldSpawn';
 import type {
   EmbassyAgreement,
@@ -93,7 +93,7 @@ export function WorldMapOverlay({
   const [searchQuery, setSearchQuery] = useState('');
   const [idCopied, setIdCopied] = useState(false);
   const searchResults = useMemo(() => searchQuery.trim() ? searchKingdoms(kingdoms, searchQuery, myUid).slice(0, 8) : [], [kingdoms, searchQuery, myUid]);
-  const copyMyId = async () => { if (!myPlayerId) return; try { await navigator.clipboard.writeText(myPlayerId); setIdCopied(true); window.setTimeout(() => setIdCopied(false), 1600); } catch { /* clipboard unavailable */ } };
+  const copyMyId = async () => { if (!myPlayerId) return; if (await copyTextToClipboard(myPlayerId)) { setIdCopied(true); window.setTimeout(() => setIdCopied(false), 1600); } };
   const [canvasSize, setCanvasSize] = useState<{ w: number; h: number }>({
     w: 560,
     h: 360,
