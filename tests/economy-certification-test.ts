@@ -43,7 +43,7 @@ function check(name: string, ok: boolean, detail = '') {
   else { fail++; console.log(`FAIL - ${name} ${detail}`); }
 }
 const r2 = (v: number) => Math.round(v * 100) / 100;
-const pct = (v: number) => r2(v * 100);
+const pct = (v: number | null) => (v === null ? null : r2(v * 100));
 
 // --- monopolyShare truth table (regression: old fallback invented 0.3) ---
 check('monopoly 0 slots -> 0 (no market, no evidence)', monopolyShareFromSlots(0, 0) === 0);
@@ -112,17 +112,25 @@ interface RunResult {
   seed: number; pattern: string; months: number;
   popStart: number; popEnd: number; goldEnd: number; treasuryDeltaLast12: number;
   satisfaction: number; arrears: number; minWageGold: number;
-  richPct: number; investorPct: number; wealthyPct: number; wealthyMaxMonthPct: number;
+  richPct: number | null; investorPct: number | null; wealthyPct: number | null; wealthyMaxMonthPct: number;
+  // V3.96 audit fix: survivor denominators never hide exits; every
+  // share carries numerator/denominator; zero denominator = null.
+  deaths: number; emigrated: number; births: number; arrivals: number;
+  cohortStart: number; cohortSurvivors: number;
+  adultPoorNum: number; adultDenominator: number;
+  buildAttempts: number; buildFailures: number;
+  basketIndex: number; realGoldEnd: number; realCitizenWealth: number;
   top10WealthPct: number; top10Count: number; citizenWealthTotal: number;
   marketHHI: number; crownMarketShare: number; marketSlots: number;
-  unemployedPct: number; adultEmploymentPct: number; adultPoorPct: number;
-  adultIncomePoorPct: number; validSeatPct: number;
+  unemployedPct: number | null; adultEmploymentPct: number | null; adultPoorPct: number | null;
+  adultIncomePoorPct: number | null; validSeatPct: number | null;
   incomeLast12PerMonth: number; outgoLast12PerMonth: number; payrollLast12PerMonth: number;
   silverDelta: number; goldNeverNegative: boolean; citizensMatchPop: boolean;
   priceMinChar: number; priceMaxChar: number; pathMonopoly: number | null;
   fingerprint: string; finalSaveJson: string; ms: number;
 }
 
+let buildAttempts = 0; let buildFailures = 0;
 function buildKingdom(seed: number, pattern: string): GameState {
   let s = createFreshGameState(BASE, seed, createSeededRng(seed));
   const at = (st: GameState, col: number, row: number) => st.cubes.find((c) => c.col === col && c.row === row)!;
@@ -131,10 +139,12 @@ function buildKingdom(seed: number, pattern: string): GameState {
     [9, 9, 'well'], [9, 10, 'sea'], [9, 11, 'farm'], [11, 11, 'house'],
   ];
   for (const [col, row, themeId] of builds) {
+    buildAttempts++;
     s = gameReducer(s, { type: 'PLACE_THEME', cubeId: at(s, col, row).id, themeId, now: BASE });
     // A silently refused build would certify a different kingdom
     // than the one named — fail loudly instead.
     if (at(s, col, row).themeId !== themeId && at(s, col, row).secondThemeId !== themeId) {
+      buildFailures++;
       throw new Error(`harness build refused: ${themeId} at ${col},${row} (seed ${seed})`);
     }
   }
@@ -147,6 +157,9 @@ function runCell(seed: number, pattern: string, resumeAtMonth = -1): RunResult {
   const t0 = Date.now();
   let s = buildKingdom(seed, pattern);
   const popStart = s.population;
+  const cohortIds = new Set(s.citizens.map((c) => c.id));
+  let deaths = 0; let emigrated = 0; let births = 0; let arrivals = 0;
+  const attemptsAtStart = buildAttempts; const failuresAtStart = buildFailures;
   const silver0 = totalWorldSilver(s);
   let savedAt = BASE;
   let persisted = serializeGameState(s, savedAt);
@@ -159,6 +172,10 @@ function runCell(seed: number, pattern: string, resumeAtMonth = -1): RunResult {
   for (let m = 1; m <= MONTHS; m++) {
     if (m === windowStart) goldAtWindowStart = s.gold;
     const { restored, awayReport } = simulateOfflineProgress(persisted, savedAt + STEP_MS);
+    deaths += awayReport?.populationCauses?.deaths ?? 0;
+    emigrated += awayReport?.populationCauses?.emigrated ?? 0;
+    births += awayReport?.populationCauses?.births ?? 0;
+    arrivals += awayReport?.populationCauses?.arrivals ?? 0;
     s = hydrateGameState(restored);
     savedAt += STEP_MS;
     persisted = serializeGameState(s, savedAt);
@@ -200,7 +217,7 @@ function runCell(seed: number, pattern: string, resumeAtMonth = -1): RunResult {
   const incomePoorAdults = adults.filter(
     (c) => seatWage(c) + purseGold(c) / 12 < s.minimumWageGold
   ).length;
-  const share = (n: number, d: number) => (d > 0 ? n / d : 0);
+  const share = (n: number, d: number) => (d > 0 ? n / d : null);
   const charPrices = characterGoods.map((r) => s.prices[r]);
   const top10 = topDecileWealthShare(s.citizens.map((c) => c.wealth + (c.wageSilver ?? 0) / 100));
   const marketOwners: (string | number)[] = [];
@@ -211,8 +228,19 @@ function runCell(seed: number, pattern: string, resumeAtMonth = -1): RunResult {
       }
     }
   }
+  const basketIndex = characterGoods.reduce((a, r) => a + s.prices[r], 0)
+    / characterGoods.reduce((a, r) => a + BASE_BUY_PRICES[r], 0);
   return {
     seed, pattern, months: MONTHS, popStart, popEnd: s.population, goldEnd: s.gold,
+    deaths, emigrated, births, arrivals,
+    cohortStart: cohortIds.size,
+    cohortSurvivors: s.citizens.filter((c) => cohortIds.has(c.id)).length,
+    adultPoorNum: poorAdults, adultDenominator: adults.length,
+    buildAttempts: buildAttempts - attemptsAtStart,
+    buildFailures: buildFailures - failuresAtStart,
+    basketIndex: r2(basketIndex),
+    realGoldEnd: r2(s.gold / basketIndex),
+    realCitizenWealth: r2(top10.total / basketIndex),
     treasuryDeltaLast12: s.gold - goldAtWindowStart,
     satisfaction: r2(s.satisfaction), arrears: s.arrears, minWageGold: r2(s.minimumWageGold),
     richPct: pct(share(s.citizens.filter((c) => c.wealthClass === 'rich').length, s.population)),
@@ -221,7 +249,7 @@ function runCell(seed: number, pattern: string, resumeAtMonth = -1): RunResult {
     wealthyMaxMonthPct: pct(wealthyMax),
     top10WealthPct: pct(top10.share), top10Count: top10.k, citizenWealthTotal: r2(top10.total),
     marketHHI: r2(marketHHIFromOwners(marketOwners)),
-    crownMarketShare: r2(share(marketOwners.filter((o) => o === 'crown').length, marketOwners.length)),
+    crownMarketShare: r2(share(marketOwners.filter((o) => o === 'crown').length, marketOwners.length) ?? 0),
     marketSlots: marketOwners.length,
     unemployedPct: pct(share(s.citizens.filter((c) => c.wealthClass === 'unemployed').length, s.population)),
     adultEmploymentPct: pct(share(employedAdults, adults.length)),
@@ -256,20 +284,20 @@ for (const r of results) {
   check(`${id}: silver conserved exactly`, r.silverDelta === 0, `delta ${r.silverDelta}`);
   check(`${id}: treasury never negative`, r.goldNeverNegative);
   check(`${id}: rich+investor <= 30% (final and every month)`,
-    r.wealthyPct <= 30 && r.wealthyMaxMonthPct <= 30,
+    r.wealthyPct !== null && r.wealthyPct <= 30 && r.wealthyMaxMonthPct <= 30,
     `final ${r.wealthyPct}% maxMonth ${r.wealthyMaxMonthPct}%`);
   // Employment/poverty are success conditions, not just reports.
   // Conditional by ruler pattern (no single fixed balance value):
   // extractive rule may impoverish more, never collapse employment.
-  check(`${id}: adult employment >= 50%`, r.adultEmploymentPct >= 50,
+  check(`${id}: adult employment >= 50%`, r.adultEmploymentPct !== null && r.adultEmploymentPct >= 50,
     `${r.adultEmploymentPct}%`);
-  check(`${id}: unemployment <= 50%`, r.unemployedPct <= 50,
+  check(`${id}: unemployment <= 50%`, r.unemployedPct !== null && r.unemployedPct <= 50,
     `${r.unemployedPct}%`);
   const poorCap = r.pattern === 'extractive' ? 65 : 35;
   check(`${id}: adult poverty (incl. silver purse) <= ${poorCap}%`,
-    r.adultPoorPct <= poorCap, `${r.adultPoorPct}%`);
+    r.adultPoorPct !== null && r.adultPoorPct <= poorCap, `${r.adultPoorPct}% (${r.adultPoorNum}/${r.adultDenominator}, deaths ${r.deaths}, emigrated ${r.emigrated})`);
   check(`${id}: adult income poverty <= ${poorCap}%`,
-    r.adultIncomePoorPct <= poorCap, `${r.adultIncomePoorPct}%`);
+    r.adultIncomePoorPct !== null && r.adultIncomePoorPct <= poorCap, `${r.adultIncomePoorPct}%`);
 }
 
 // Divergence, not a fixed balance value: same seed, different rulers
@@ -324,8 +352,10 @@ if (PATTERN_NAMES.length > 1) {
   check('market scenario: silver conserved', totalWorldSilver(s) - silver0 === 0);
 }
 
-const range = (f: (r: RunResult) => number) =>
-  `${Math.min(...results.map(f))}..${Math.max(...results.map(f))}`;
+const range = (f: (r: RunResult) => number | null) => {
+  const vals = results.map(f).filter((v): v is number => v !== null);
+  return vals.length ? `${Math.min(...vals)}..${Math.max(...vals)}` : 'null(no denominator)';
+};
 console.log(`SUMMARY cells=${results.length} popEnd=${range((r) => r.popEnd)} goldEnd=${range((r) => r.goldEnd)} ` +
   `satisfaction=${range((r) => r.satisfaction)} arrears=${range((r) => r.arrears)} minWage=${range((r) => r.minWageGold)} ` +
   `wealthyPct=${range((r) => r.wealthyPct)} top10WealthPct=${range((r) => r.top10WealthPct)} ` +
