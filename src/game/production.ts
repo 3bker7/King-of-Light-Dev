@@ -1423,6 +1423,24 @@ export function sanitizeCubesOnHydrate(rawCubes: unknown, now: number): Cube[] {
       keep = components.reduce((a, b) => (b.length > a.length ? b : a));
     }
     const keepSet = new Set(keep);
+    // V3.102: a citizen's approved private plot touching the kingdom
+    // even only at a corner is part of the kingdom (frontier law);
+    // orthogonal-only connectivity stripped it on hydrate and erased
+    // every approved private project. Crown/bank land still needs
+    // orthogonal connection; a forged private plot not touching the
+    // kept component (8-neighbour) is still stripped below.
+    let grew = true;
+    while (grew) {
+      grew = false;
+      for (const cube of out) {
+        if (keepSet.has(cube.id) || cube.owner !== 'player' || typeof cube.privateOwnerId !== 'number') continue;
+        const touches = [...keepSet].some((id) => {
+          const k = out[id];
+          return Math.max(Math.abs(k.row - cube.row), Math.abs(k.col - cube.col)) === 1;
+        });
+        if (touches) { keepSet.add(cube.id); grew = true; }
+      }
+    }
     for (const cube of out) {
       if ((cube.owner === 'player' || cube.owner === 'bank') && !keepSet.has(cube.id)) {
         cube.owner = 'neutral';

@@ -573,6 +573,31 @@ export function computeBusinessSignals(input: {
     }
   }
 
+  // V3.102 root fix (measured seed11): a kingdom with people and
+  // food spending but NO shop generated no private project at all —
+  // the broker every chain needs was invisible to the signal engine,
+  // so privateBuildings stayed 0 and kingdoms converged. A missing
+  // shop with real population demand is a named missing service.
+  if (!hasThemeBuilding(input.cubes, 'shop') && input.citizens.length > 0) {
+    put({
+      kind: 'service', source: 'missing_service', themeId: 'shop',
+      reasonAr: `${input.citizens.length} مواطنًا يعيشون ويشترون بلا محل وسيط في المملكة — المملكة تحتاج محلًا`,
+    });
+  }
+
+  // V3.102 foundation signal: crown farm/sea/shop exist, but the
+  // wheat->flour->bread chain has no first link and its inputs are
+  // never stocked, so missing-link signals could never fire and no
+  // private project was born (measured seed11, eligible founder
+  // waiting 8 months). Population food demand + no chain link is a
+  // named foundation need: wheat farm first.
+  if (!hasThemeBuilding(input.cubes,'wheat_farm') && !hasThemeBuilding(input.cubes,'mill')
+      && !hasThemeBuilding(input.cubes,'bakery') && input.citizens.length>0
+      && (w('crops')>0 || Math.max(0,Math.floor(input.lastMonthStats.foodRevenue??0))>0)) {
+    put({kind:'food',source:'missing_link',themeId:'wheat_farm',
+      reasonAr:`${input.citizens.length} مواطنًا يأكلون ولا توجد سلسلة قمح ودقيق وخبز في المملكة — أول حلقة مطلوبة مزرعة قمح`});
+  }
+
   // ── 6. Leisure: proven leisure spending with no leisure venue at all.
   const leisureRevenue = Math.max(
     0,

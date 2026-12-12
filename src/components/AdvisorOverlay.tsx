@@ -718,10 +718,11 @@ export function AdvisorOverlay({
             ))}
           </div>
           <div className="space-y-1.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] p-2.5 text-[11px]">
-            <div className="font-extrabold text-[#2B2118]">ربط يومي حقيقي — مشروع وعلاقات وعودة ورعاية وأحداث</div>
+            <div className="font-extrabold text-[#2B2118]">ربط يومي حقيقي — مشروع وعلاقات وعودة ورعاية وأحداث وانتخابات ولور إنجوبيا</div>
             {[...dailyBond.sharedProjectAr, ...dailyBond.relationsAr,
               ...dailyBond.returnSummaryAr, ...dailyBond.stewardshipAr,
-              ...dailyBond.emergentAr, ...dailyBond.councilAr, ...dailyBond.historyAr].map((line) => (
+              ...dailyBond.emergentAr, ...dailyBond.councilAr, ...dailyBond.historyAr,
+              ...dailyBond.loreAr, ...dailyBond.electionAr].map((line) => (
               <div key={line} className="text-[#4F3F2B] font-bold">{line}</div>
             ))}
           </div>

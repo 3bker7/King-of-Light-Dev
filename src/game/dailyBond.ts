@@ -7,6 +7,7 @@
 // «غير منشور», never an invented reason to return.
 import type { GameState } from './types';
 import { deriveSupplyOffers } from './supplyContracts';
+import { deriveIngobiaElection, deriveLoreChapters } from './ingobiaLore';
 
 export interface DailyBond {
   sharedProjectAr: string[];
@@ -16,6 +17,8 @@ export interface DailyBond {
   emergentAr: string[];
   councilAr: string[];
   historyAr: string[];
+  loreAr: string[];
+  electionAr: string[];
 }
 
 const nameOf = (s: GameState, id: number) =>
@@ -116,5 +119,6 @@ export function deriveDailyBond(state: GameState): DailyBond {
     historyAr.push(`تاريخ عالم: عقد مع ${nameOf(state, c.counterpartyCitizenId)} ${c.status === 'settled' ? 'سُوّي' : 'أُخلّ به'} — ${c.reasonAr}`);
   }
   if (!historyAr.length) historyAr.push('تاريخ عالم: غير منشور — لا حدث مسجل بعد');
-  return { sharedProjectAr, relationsAr, returnSummaryAr, stewardshipAr, emergentAr, councilAr, historyAr };
+  const ingobia = deriveIngobiaElection(state);
+  return { sharedProjectAr, relationsAr, returnSummaryAr, stewardshipAr, emergentAr, councilAr, historyAr, loreAr: [...ingobia.loreAr, ...deriveLoreChapters(state).flatMap(ch=>[`${ch.titleAr} — مستوى ${ch.level}، ${ch.pages.length} صفحات`,...ch.pages.map((pg,i)=>`صفحة ${i+1}: ${pg.textAr} [صورة: ${pg.captionAr}]`)])], electionAr: ingobia.electionAr };
 }

@@ -158,7 +158,7 @@ export function getPrivatePlotCap(cubes: Cube[]): number {
 export function isPrivateFrontierCube(cubes: Cube[], cube: Cube): boolean {
   if (cube.owner !== 'neutral' || cube.isVillage) return false;
   return cubes.some((c) => c.owner === 'player'
-    && Math.abs(c.row - cube.row) + Math.abs(c.col - cube.col) <= 2);
+    && Math.max(Math.abs(c.row - cube.row), Math.abs(c.col - cube.col)) === 1); // V3.102: frontier = touching kingdom incl. corner; orthogonal-only plots all fail free-space seam in genesis, diagonal passes and hydrate now keeps corner-touching private plots
 }
 
 export function isEligiblePrivateTargetCube(
@@ -514,7 +514,7 @@ export function computeInvestmentPlan(input: {
     }
   }
   const projectCost =
-    derivedBuildCost(input.themeId, input.prices) + Math.ceil(materials);
+    derivedBuildCost(input.themeId, input.prices) + Math.ceil(materials / 100); // V3.102: materials are silver, projectCost is gold — adding silver as gold inflated every plan ~100x on materials and starved private founding
   const crownPlot = Math.max(0, Math.floor(input.crownPlotPrice));
   const ambition = input.citizen.traits?.ambition;
   const plotReserve =
