@@ -122,6 +122,129 @@ function hasThemeBuilding(cubes: readonly Cube[], themeId: ThemeId): boolean {
 }
 
 /**
+ * V3.63 — chain-balance gate (measured V3.62: 21 mills + 25 bakeries
+ * against 13 wheat farms; downstream projects were signalled while
+ * their upstream could not feed the buildings already standing, so
+ * grants fathered starved projects). Throughput is read from the
+ * real recipes and cycle times: upstream supply (units/sec) must
+ * cover downstream demand including the proposed building, and the
+ * check is transitive — a bakery whose flour link balances but whose
+ * wheat link starves is gated to the wheat farm, the real bottleneck.
+ * The one exception is the first link built from real warehouse
+ * stock (flour stocked, no bakery yet): stock is real supply.
+ * Pure read; a gated signal is redirected, never deleted — the need
+ * is real, it just names the missing upstream first.
+ */
+export interface ChainBalanceGate {
+  ok: boolean;
+  bottleneckTheme: ThemeId | null;
+  supplyPerSec: number;
+  demandPerSec: number;
+}
+
+function countThemeSlots(cubes: readonly Cube[], themeId: ThemeId): number {
+  let n = 0;
+  for (const cube of cubes) {
+    if (cube.owner !== 'player') continue;
+    if (slotTheme(cube, 0) === themeId) n += 1;
+    if (slotTheme(cube, 1) === themeId) n += 1;
+  }
+  return n;
+}
+
+function cycleOf(themeId: ThemeId): number {
+  const c = THEMES[themeId]?.cycleSeconds;
+  return typeof c === 'number' && c > 0 ? c : 90;
+}
+
+/** Themes whose recipe output feeds `themeId`'s input (both fibers
+ *  for the weaver), derived from CHAIN_RECIPES — never hardcoded. */
+function upstreamThemes(themeId: ThemeId): ThemeId[] {
+  const recipe = CHAIN_RECIPES[themeId];
+  if (!recipe?.inputResource) return [];
+  const inputs = new Set<string>([recipe.inputResource]);
+  if (recipe.altInputResource) inputs.add(recipe.altInputResource);
+  const out: ThemeId[] = [];
+  for (const [t, r] of Object.entries(CHAIN_RECIPES) as Array<
+    [ThemeId, (typeof CHAIN_RECIPES)[ThemeId]]
+  >) {
+    if (r && inputs.has(r.outputResource)) out.push(t);
+  }
+  return out;
+}
+
+function bottleneckFor(
+  themeId: ThemeId,
+  extra: number,
+  cubes: readonly Cube[],
+  warehouse: Warehouse,
+  depth: number
+): ThemeId | null {
+  if (depth > 6) return null;
+  const recipe = CHAIN_RECIPES[themeId];
+  if (!recipe?.inputResource || recipe.inputAmount <= 0) return null;
+  const ups = upstreamThemes(themeId);
+  if (ups.length === 0) return null;
+  const supply = ups.reduce((sum, u) => {
+    const r = CHAIN_RECIPES[u];
+    return sum + (countThemeSlots(cubes, u) * (r?.outputAmount ?? 0)) / cycleOf(u);
+  }, 0);
+  const demand =
+    ((countThemeSlots(cubes, themeId) + extra) * recipe.inputAmount) /
+    cycleOf(themeId);
+  if (supply + 1e-9 < demand) {
+    // First link from real stock: stocked input, no building yet.
+    if (
+      extra === 1 &&
+      countThemeSlots(cubes, themeId) === 0 &&
+      Math.max(0, Math.floor(warehouse[recipe.inputResource] ?? 0)) > 0
+    ) {
+      return null;
+    }
+    // Name the strongest upstream producer (flax over cotton for the
+    // weaver: same output, faster cycle), unless its own upstream is
+    // the deeper bottleneck.
+    const bestUp = [...ups].sort((a, b) => {
+      const pa = (CHAIN_RECIPES[a]?.outputAmount ?? 0) / cycleOf(a);
+      const pb = (CHAIN_RECIPES[b]?.outputAmount ?? 0) / cycleOf(b);
+      return pb - pa || (a < b ? -1 : 1);
+    })[0];
+    return bottleneckFor(bestUp, 1, cubes, warehouse, depth + 1) ?? bestUp;
+  }
+  // This link balances; a starved link above it still gates.
+  for (const u of ups) {
+    const b = bottleneckFor(u, 0, cubes, warehouse, depth + 1);
+    if (b) return b;
+  }
+  return null;
+}
+
+export function chainBalanceGate(
+  themeId: ThemeId,
+  cubes: readonly Cube[],
+  warehouse: Warehouse
+): ChainBalanceGate {
+  const recipe = CHAIN_RECIPES[themeId];
+  const ups = upstreamThemes(themeId);
+  const supplyPerSec = ups.reduce((sum, u) => {
+    const r = CHAIN_RECIPES[u];
+    return sum + (countThemeSlots(cubes, u) * (r?.outputAmount ?? 0)) / cycleOf(u);
+  }, 0);
+  const demandPerSec =
+    recipe?.inputResource && recipe.inputAmount > 0
+      ? ((countThemeSlots(cubes, themeId) + 1) * recipe.inputAmount) /
+        cycleOf(themeId)
+      : 0;
+  const bottleneckTheme = bottleneckFor(themeId, 1, cubes, warehouse, 0);
+  return {
+    ok: bottleneckTheme === null,
+    bottleneckTheme,
+    supplyPerSec,
+    demandPerSec,
+  };
+}
+
+/**
  * Which upstream theme would unblock a stalled building, from the
  * SHORTAGE ITSELF (not a guess): read the building's own store and
  * the warehouse to see which input is actually missing, or which
@@ -440,9 +563,30 @@ export function computeBusinessSignals(input: {
     });
   }
 
-  return [...byTheme.values()].sort((a, b) => {
+  // V3.63 chain-balance gate: a downstream signal whose upstream
+  // cannot feed standing + proposed demand is redirected to the
+  // bottleneck upstream theme (the need is real; the missing link
+  // comes first). Dedupe after redirection, highest priority wins.
+  const gated = [...byTheme.values()].map((s) => {
+    const gate = chainBalanceGate(s.themeId, input.cubes, input.warehouse);
+    if (gate.ok || !gate.bottleneckTheme || gate.bottleneckTheme === s.themeId) {
+      return s;
+    }
+    return {
+      ...s,
+      themeId: gate.bottleneckTheme,
+      reasonAr: `${s.reasonAr} — لكن سلسلة الإنتاج مختنقة عند ${themeAr(gate.bottleneckTheme)} أولًا، فهو المشروع المطلوب قبل ${themeAr(s.themeId)}`,
+    };
+  });
+  const sorted = gated.sort((a, b) => {
     const p = SIGNAL_PRIORITY[a.kind] - SIGNAL_PRIORITY[b.kind];
     if (p !== 0) return p;
     return a.themeId < b.themeId ? -1 : a.themeId > b.themeId ? 1 : 0;
+  });
+  const seen = new Set<ThemeId>();
+  return sorted.filter((s) => {
+    if (seen.has(s.themeId)) return false;
+    seen.add(s.themeId);
+    return true;
   });
 }
