@@ -1,4 +1,4 @@
-// V3.100 — daily bond (احمد: players return daily for real fun,
+// V3.101 — daily bond + district council + world history (احمد: players return daily for real fun,
 // not fake temporary rewards, and not build-and-leave).
 // Five derived views over REAL state only: shared project,
 // relationship ledger, return summary, facility stewardship and
@@ -14,6 +14,8 @@ export interface DailyBond {
   returnSummaryAr: string[];
   stewardshipAr: string[];
   emergentAr: string[];
+  councilAr: string[];
+  historyAr: string[];
 }
 
 const nameOf = (s: GameState, id: number) =>
@@ -100,5 +102,19 @@ export function deriveDailyBond(state: GameState): DailyBond {
     emergentAr.push('أحداث ناشئة: غير منشور — لا نقص ولا فائض ولا جوع مسجل الآن');
   }
 
-  return { sharedProjectAr, relationsAr, returnSummaryAr, stewardshipAr, emergentAr };
+  // 6) District council: public decisions are the recorded decrees
+  // with projected vs actual effect; no invented votes/members.
+  const councilAr = state.decrees.length
+    ? state.decrees.slice(-3).map((d) =>
+        `مجلس حي — قرار شهر ${d.month}: ${d.labelAr}؛ المتوقع ${d.projectedAr}؛ الفعلي ${d.actualAr ?? 'غير منشور بعد'}`)
+    : ['مجلس حي: غير منشور — لا قرار عام مسجل بعد، ولا أصوات مخترعة'];
+  // 7) World history: only recorded market story + settled/breached
+  // contracts, objective events with cause; absence never erases it.
+  const historyAr: string[] = [];
+  for (const e of state.marketStory.slice(-3)) historyAr.push(`تاريخ عالم يوم ${e.day}: ${e.textAr}`);
+  for (const c of contracts.filter((x) => x.status === 'settled' || x.status === 'breached').slice(-3)) {
+    historyAr.push(`تاريخ عالم: عقد مع ${nameOf(state, c.counterpartyCitizenId)} ${c.status === 'settled' ? 'سُوّي' : 'أُخلّ به'} — ${c.reasonAr}`);
+  }
+  if (!historyAr.length) historyAr.push('تاريخ عالم: غير منشور — لا حدث مسجل بعد');
+  return { sharedProjectAr, relationsAr, returnSummaryAr, stewardshipAr, emergentAr, councilAr, historyAr };
 }

@@ -1,0 +1,16 @@
+import { createFreshGameState } from '../src/game/gameState';
+import { createSeededRng } from '../src/game/rng';
+import { deriveDailyBond } from '../src/game/dailyBond';
+let pass=0,fail=0; const check=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(c?'ok -':'FAIL -',n,d)};
+const s=createFreshGameState(1767225600000,11,createSeededRng(11));
+let b=deriveDailyBond(s);
+check('council unpublished no invented votes', b.councilAr.join(' ').includes('غير منشور'));
+check('history unpublished no invented event', b.historyAr.join(' ').includes('غير منشور'));
+s.decrees.push({id:'d1',month:2,kind:'tax',labelAr:'ضريبة معتدلة',projectedAr:'دخل أعلى',projectedValue:10,actualValue:null,actualAr:null} as never);
+s.marketStory.push({day:3,month:1,kind:'price_up',causes:['طلب حقيقي'],textAr:'ارتفع القمح لطلب حقيقي'} as never);
+const before=JSON.stringify({p:s.prices,w:s.warehouse,g:s.gold});
+b=deriveDailyBond(s);
+check('council from recorded decree', b.councilAr.join(' ').includes('ضريبة معتدلة'));
+check('history from recorded story', b.historyAr.join(' ').includes('ارتفع القمح'));
+check('emergent mirror creates no demand price supplier', JSON.stringify({p:s.prices,w:s.warehouse,g:s.gold})===before);
+console.log(`v3101-council-history: ${pass}/${pass+fail}`); if(fail)process.exit(1);

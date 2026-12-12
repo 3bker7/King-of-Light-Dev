@@ -721,7 +721,7 @@ export function AdvisorOverlay({
             <div className="font-extrabold text-[#2B2118]">ربط يومي حقيقي — مشروع وعلاقات وعودة ورعاية وأحداث</div>
             {[...dailyBond.sharedProjectAr, ...dailyBond.relationsAr,
               ...dailyBond.returnSummaryAr, ...dailyBond.stewardshipAr,
-              ...dailyBond.emergentAr].map((line) => (
+              ...dailyBond.emergentAr, ...dailyBond.councilAr, ...dailyBond.historyAr].map((line) => (
               <div key={line} className="text-[#4F3F2B] font-bold">{line}</div>
             ))}
           </div>
