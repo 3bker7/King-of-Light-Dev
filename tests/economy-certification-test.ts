@@ -30,7 +30,7 @@ import { createFreshGameState, gameReducer, hydrateGameState } from '../src/game
 import { serializeGameState, simulateOfflineProgress } from '../src/game/save';
 import { createSeededRng } from '../src/game/rng';
 import { totalWorldSilver } from '../src/game/goldLedger';
-import { marketHHIFromOwners, monopolyShareFromSlots } from '../src/game/pathMemory';
+import { economicPathShares, marketHHIFromOwners, monopolyShareFromSlots } from '../src/game/pathMemory';
 import { BASE_BUY_PRICES, createEmptyTradeVolumes, TRADED_RESOURCES, WAGE_BY_THEME } from '../src/game/constants';
 import { rolloverBoursePrices } from '../src/game/economy';
 import { ageYears } from '../src/game/citizens';
@@ -133,6 +133,7 @@ interface RunResult {
   jobThemes: Record<string, number>; classShares: Record<string, number>;
   basketLivePerPersonGold: number; family4BasketGold: number; wageMinusFamily4Basket: number;
   productiveSeats: number; filledSeats: number;
+  pathShares: Record<string, number>; dominantPath: string;
 }
 
 let buildAttempts = 0; let buildFailures = 0;
@@ -289,6 +290,11 @@ function runCell(seed: number, pattern: string, resumeAtMonth = -1): RunResult {
     basketLivePerPersonGold, family4BasketGold: basketLivePerPersonGold * 4,
     wageMinusFamily4Basket: r2(s.minimumWageGold - basketLivePerPersonGold * 4),
     productiveSeats: Object.values(jobThemes).reduce((a,v)=>a+v,0), filledSeats: employedAdults,
+    // V3.117: which economic path this ruler's decisions built —
+    // reported per cell so similarity across policies is measured
+    // on real path divergence, never assumed.
+    pathShares: Object.fromEntries(Object.entries(economicPathShares(s.kingdomPath)).map(([k,v])=>[k,r2(v)])),
+    dominantPath: Object.entries(economicPathShares(s.kingdomPath)).sort((a,b)=>b[1]-a[1])[0][0],
   };
 }
 

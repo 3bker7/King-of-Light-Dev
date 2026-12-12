@@ -346,7 +346,7 @@ export function runWorldDemandMonth(input: {
     const unitPrice = getSellPrice(priceOf(res));
     if (unitPrice <= 0) continue;
     const deficits = kingdoms.map((k) =>
-      Math.max(0, Math.floor(targetStock(k, res, input.prices) * Math.max(0.72, Math.min(1.28, input.tradeDemandMultiplier ?? 1)) - (k.stock[res] ?? 0)))
+      Math.max(0, Math.floor(targetStock(k, res, input.prices) * Math.max(0.65, Math.min(1.4, input.tradeDemandMultiplier ?? 1)) - (k.stock[res] ?? 0)))
     );
     let remaining = Math.min(surplus, deficits.reduce((a, b) => a + b, 0));
     if (remaining <= 0) continue;
