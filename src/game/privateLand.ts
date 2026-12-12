@@ -1321,7 +1321,12 @@ export function resolveLandRequest(input: {
       `مساهمة المؤسس الذاتية أقل من 65٪ من الأرض والمشروع الآن — الطلب باقٍ حتى يدّخر حصته`
     );
   }
-  if (grantAsk > 0 && input.payrollDueGold !== undefined) {
+  // V3.105: wage-cover cap guards TREASURY money only. Partner
+  // musharaka pays treasury zero (measured bakery ask 87-91 blocked
+  // by cap though syndicate covered it) — cap must not block it.
+  const financeKindEarly: InvestmentFinanceKind =
+    grantAsk > 0 ? input.financeKind ?? 'qard_hasan' : 'qard_hasan';
+  if (grantAsk > 0 && financeKindEarly !== 'rich_musharaka' && input.payrollDueGold !== undefined) {
     const cap = grantCapGold({
       treasuryGold: input.gold,
       payrollDueGold: input.payrollDueGold,
@@ -1334,8 +1339,7 @@ export function resolveLandRequest(input: {
   }
   // V3.75: the deficit is financed, never gifted. Default qard hasan;
   // a rich partner advances his own liquidity instead of the treasury.
-  const financeKind: InvestmentFinanceKind =
-    grantAsk > 0 ? input.financeKind ?? 'qard_hasan' : 'qard_hasan';
+  const financeKind: InvestmentFinanceKind = financeKindEarly;
   const explicitPartner =
     financeKind === 'rich_musharaka' && grantAsk > 0 && input.partnerCitizenId != null
       ? input.citizens.find((c) => c.id === input.partnerCitizenId) ?? null
