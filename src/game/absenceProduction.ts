@@ -112,7 +112,8 @@ function keyHash(k: string): [number, number] {
   KEY_HASH_CACHE.set(k, hit);
   return hit;
 }
-function hashPair(value: unknown, h: [number, number]): void {
+const HASH_SLOTS: Array<[number, number]> = Array.from({ length: 256 }, () => [0, 0]);
+function hashPair(value: unknown, h: [number, number], depth = 0): void {
   if (value === null || value === undefined) {
     h[0] = Math.imul(h[0] ^ 0x6e, 16777619);
     h[1] = Math.imul(h[1] ^ 0x6e, 33);
@@ -155,7 +156,7 @@ function hashPair(value: unknown, h: [number, number]): void {
   if (Array.isArray(value)) {
     h[0] = Math.imul(h[0] ^ (0x5b + value.length), 16777619);
     h[1] = Math.imul(h[1] ^ (0x5b + value.length), 33);
-    for (const item of value) hashPair(item, h);
+    for (const item of value) hashPair(item, h, depth + 1);
     h[0] = Math.imul(h[0] ^ 0x5d, 16777619);
     h[1] = Math.imul(h[1] ^ 0x5d, 33);
     return;
@@ -165,8 +166,10 @@ function hashPair(value: unknown, h: [number, number]): void {
   for (const k of Object.keys(obj)) {
     if (obj[k] === undefined) continue;
     const kh = keyHash(k);
-    const e: [number, number] = [kh[0], kh[1]];
-    hashPair(obj[k], e);
+    const slot = (depth % 256) * 2;
+    const e = HASH_SLOTS[slot / 2];
+    e[0] = kh[0]; e[1] = kh[1];
+    hashPair(obj[k], e, depth + 1);
     sum0 = (sum0 + e[0]) | 0;
     sum1 = (sum1 + e[1]) | 0;
     count++;

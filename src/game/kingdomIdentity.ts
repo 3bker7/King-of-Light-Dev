@@ -169,3 +169,73 @@ export function describeKingdomIdentityAr(
   const pct = Math.round((shares[dominantPath] ?? 0) * 100);
   return `هوية مملكتك الاقتصادية (${pct}%): مشكلتها المركزية ${cp.problemAr}، و${cp.bottleneckAr}، و${cp.recoveryAr}، ومعرفتها ${cp.knowledgeAr}. هوية وصفية تتجدد بقراراتك — لا تُفرض عليك ولا تُعاقب عليها، وحقوق الناس ومحاسبتهم واحدة في كل الطرق.`;
 }
+
+/** Minimal structural views so the audit reads REAL kingdom data
+ *  (map slice 1) without importing the whole state. */
+export interface DependenceCubeView {
+  id: number;
+  owner: string;
+  privateOwnerId?: number | null;
+  themeId: string | null;
+  secondThemeId: string | null;
+}
+export interface DependenceContractView {
+  counterpartyCitizenId: number;
+  quantity: number;
+  deliveredQuantity: number;
+  status: string;
+}
+const INTERMEDIARY_THEMES = new Set(['shop', 'grand_market', 'clothing_shop']);
+
+/** R-067/081 on real data: every private intermediary slot is a
+ *  dependence edge grouped by its real owner; every open supply
+ *  contract is an edge weighted by undelivered quantity. Crown
+ *  slots are the king's own — dependence on oneself is not a
+ *  network risk and is excluded, never counted as an alternative. */
+export function buildDependenceEdges(
+  cubes: readonly DependenceCubeView[],
+  contracts: readonly DependenceContractView[] = []
+): DependenceEdge[] {
+  const edges: DependenceEdge[] = [];
+  for (const c of cubes) {
+    if (c.privateOwnerId == null) continue;
+    for (const theme of [c.themeId, c.secondThemeId]) {
+      if (theme && INTERMEDIARY_THEMES.has(theme)) {
+        edges.push({ from: 'kingdom', to: `cube:${c.id}`, share: 1, beneficialOwner: `citizen:${c.privateOwnerId}` });
+      }
+    }
+  }
+  for (const k of contracts) {
+    if (k.status !== 'promised') continue;
+    const open = Math.max(0, k.quantity - k.deliveredQuantity);
+    if (open > 0) edges.push({ from: 'kingdom', to: 'contract', share: open, beneficialOwner: `citizen:${k.counterpartyCitizenId}` });
+  }
+  return edges;
+}
+
+/** Share of private productive slots held by the single largest
+ *  owner (R-088 seat capture signal, real slots only). */
+export function seatCaptureShare(cubes: readonly DependenceCubeView[]): number {
+  const byOwner = new Map<number, number>();
+  let total = 0;
+  for (const c of cubes) {
+    if (c.privateOwnerId == null) continue;
+    for (const theme of [c.themeId, c.secondThemeId]) {
+      if (!theme) continue;
+      total++;
+      byOwner.set(c.privateOwnerId, (byOwner.get(c.privateOwnerId) ?? 0) + 1);
+    }
+  }
+  if (total === 0) return 0;
+  return Math.max(...byOwner.values()) / total;
+}
+
+export function describeDependenceAr(audit: DependenceAudit): string {
+  if (audit.distinctOwners === 0) {
+    return 'شبكة الاعتماد: لا وسطاء خاصين ولا عقود توريد مفتوحة بعد — غير منشور، لا يُخترع بديل.';
+  }
+  const pct = Math.round(audit.topOwnerShare * 100);
+  return audit.singlePointOfFailure
+    ? `شبكة الاعتماد: مالك واحد يمسك ${pct}% من الوسطاء والعقود المفتوحة (${audit.distinctOwners} مالك حقيقي) — نقطة ارتكاز واحدة، إزالته تفقد المملكة ${pct}% من اعتمادها. البديل الحقيقي مورد آخر بمالك آخر، لا واجهة ثانية لنفس المالك.`
+    : `شبكة الاعتماد: ${audit.distinctOwners} مالك حقيقي للوسطاء والعقود، أكبرهم ${pct}% — لا نقطة ارتكاز واحدة.`;
+}

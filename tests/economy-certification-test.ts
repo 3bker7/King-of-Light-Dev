@@ -37,6 +37,7 @@ import { ageYears } from '../src/game/citizens';
 import { flooredWage } from '../src/game/payroll';
 import { canonicalSaveJson, firstSaveDifference, saveFingerprint } from '../src/game/integrationAudit';
 import type { GameState, TaxPolicyMode } from '../src/game/types';
+import { judgeSimilarityFamilies, judgeJusticeStop } from '../src/game/kingdomIdentity';
 
 let pass = 0; let fail = 0;
 function check(name: string, ok: boolean, detail = '') {
@@ -406,6 +407,25 @@ if (PATTERN_NAMES.length > 1) {
       const a=cells[i], b=cells[j];
       const f=(v:number|null)=>v===null?'null':`${r2((1-v)*100)}%`;
       console.log(`DIVERGENCE seed=${seed} ${a.pattern}~${b.pattern} pathSim=${f(tvd(a.pathShares,b.pathShares))} buildingSim=${f(tvd(a.buildingThemes,b.buildingThemes))} jobSim=${f(tvd(a.jobThemes,b.jobThemes))} classSim=${f(tvd(a.classShares,b.classShares))} outcomeSim=${r2((1-outcomeDist(a,b))*100)}% overlapSim=${r2(kingdomSimilarity(a,b)*100)}%`);
+    }
+    // R-048/049/074/088: per-family raw verdict, no averaging;
+    // justice stop independent of similarity.
+    {
+      const fam: Record<string, number[]> = { path: [], building: [], job: [], class: [], outcome: [], overlap: [] };
+      for (let i=0;i<cells.length;i++) for (let j=i+1;j<cells.length;j++) {
+        const a=cells[i], b=cells[j];
+        const push=(k:string,v:number|null)=>{ if(v!==null) fam[k].push((1-v)*100); };
+        push('path',tvd(a.pathShares,b.pathShares)); push('building',tvd(a.buildingThemes,b.buildingThemes));
+        push('job',tvd(a.jobThemes,b.jobThemes)); push('class',tvd(a.classShares,b.classShares));
+        fam.outcome.push((1-outcomeDist(a,b))*100); fam.overlap.push(kingdomSimilarity(a,b)*100);
+      }
+      const verdict = judgeSimilarityFamilies(Object.entries(fam).map(([family,readingsPct])=>({family,readingsPct})));
+      console.log(`FAMILY-VERDICT seed=${seed} pass=${verdict.pass} worst=${JSON.stringify(Object.fromEntries(Object.entries(verdict.worstByFamily).map(([k,v])=>[k,r2(v)])))}`);
+      check(`seed ${seed}: similarity <15% every family (R-092)`, verdict.pass, verdict.crossingFamilies.join(','));
+      for (const c of cells) {
+        const j = judgeJusticeStop({ arrearsGold: c.arrears, seatCaptureShare: 0, informationCaptureShare: 0, classImpoverished: false });
+        check(`seed ${seed} ${c.pattern}: justice stop clear (arrears)`, !j.stop, j.reasonsAr.join(','));
+      }
     }
     console.log(`COMPOSITION seed=${seed} maxFamily=${r2(maxComp*100)}% pair=${compPair}`);
     check(`seed ${seed}: composition similarity < 15% (each family)`, maxComp < 0.15, `max ${(maxComp*100).toFixed(2)}% ${compPair}`);

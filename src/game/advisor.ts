@@ -37,7 +37,7 @@ import {
 import { buildThemeRemedy, remedyLabelForAction } from './remedies';
 import { STRINGS } from './strings';
 import { describeKingdomPath, economicPathShares, pathEffects } from './pathMemory';
-import { describeKingdomIdentityAr } from './kingdomIdentity';
+import { auditDependenceNetwork, buildDependenceEdges, describeDependenceAr, describeKingdomIdentityAr, judgeJusticeStop, seatCaptureShare } from './kingdomIdentity';
 import type {
   AdvisorAction,
   AdvisorBriefing,
@@ -612,6 +612,7 @@ export interface AdvisorBriefingInput {
   // direct callers.
   constructionIstisna?: ConstructionIstisna;
   kingdomPath?: KingdomPathState;
+  supplyContracts?: GameState['supplyContracts'];
 }
 
 // Element 1.3 & H1: Pure, deterministic monthly briefing computed once per month boundary.
@@ -694,6 +695,14 @@ export function computeAdvisorBriefing(
       ),
       action: { type: 'none' },
     });
+  }
+  // R-067/081/088: real dependence network + justice stop, from
+  // actual private intermediaries, open contracts and arrears.
+  {
+    const audit = auditDependenceNetwork(buildDependenceEdges(input.cubes, input.supplyContracts ?? []));
+    lines.push({ severity: audit.singlePointOfFailure ? 'high' : 'info', textAr: describeDependenceAr(audit), action: { type: 'none' } });
+    const justice = judgeJusticeStop({ arrearsGold: input.arrears, seatCaptureShare: seatCaptureShare(input.cubes), informationCaptureShare: 0, classImpoverished: false });
+    if (justice.stop) lines.push({ severity: 'high', textAr: `شرط عدالة موقِف: ${justice.reasonsAr.join('، ')} — الاختلاف لا يُحفظ بظلم، وهذا يُصلح قبل أي احتفال بالتميز.`, action: { type: 'none' } });
   }
 
   // 2. active loan && missedCount >= 2 -> critical
@@ -1268,6 +1277,8 @@ export function advisorBriefing(state: GameState): AdvisorBriefing {
     minimumWageGold: state.minimumWageGold,
     wagePressure: state.wagePressure.factors,
     constructionIstisna: state.constructionIstisna,
+    kingdomPath: state.kingdomPath,
+    supplyContracts: state.supplyContracts,
   });
 }
 
