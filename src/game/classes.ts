@@ -1,4 +1,11 @@
-import { FOOD_RESOURCES, WAGE_BY_THEME } from './constants';
+import {
+  CUBE_DISTANCE_PRICE_STEP,
+  CUBE_PRICE_ROUND_STEP,
+  CUBE_PURCHASE_BASE_COST,
+  FOOD_RESOURCES,
+  THEMES,
+  WAGE_BY_THEME,
+} from './constants';
 import { ageYears } from './citizens';
 import { HUNGER_AVG_SCORE_THRESHOLD, meanNeedHistory7 } from './needs';
 import { addCitizenMemory } from './personality';
@@ -66,6 +73,9 @@ export const CLASS_HISTORY_CAP = 12;
 
 /** Score = wealth + 3 months of income + business capital + dress signal. */
 export const CLASS_SCORE_INCOME_MONTHS = 3;
+/** Legacy flat capital per business — superseded V3.67 by real
+ *  capital (land-equivalent price + build cost, below). Kept only
+ *  as the documented floor a business plot can never read below. */
 export const CLASS_SCORE_PER_BUSINESS = 60;
 /** Purchase band of the worn outfit: 0 plain, 1 dressed, 2 fine. */
 export const CLASS_SCORE_BAND_BONUS: Record<0 | 1 | 2, number> = {
@@ -86,6 +96,9 @@ export interface ClassInputs {
   monthlyIncome: number;
   employed: boolean;
   ownedBusinesses: number;
+  /** V3.67 real capital: land-equivalent price of owned project
+   *  plot(s) + build cost of owned business building(s). */
+  capitalGold: number;
   /** Purchase band of the outfit actually worn (null = default dress). */
   outfitBand: 0 | 1 | 2 | null;
   score: number;
@@ -94,6 +107,19 @@ export interface ClassInputs {
 export interface ClassContext {
   ownedBusinessesByCitizen: Map<number, number>;
   incomeByCitizen: Map<number, number>;
+  capitalByCitizen: Map<number, number>;
+}
+
+/** Land-equivalent price of a plot — the same distance formula the
+ *  crown charges (production.getLandEquivalentPrice), read from the
+ *  shared constants so class standing tracks real land value. */
+function landEquivalentPrice(cubes: readonly Cube[], cube: Cube): number {
+  const palace = cubes.find((c) => c.owner === 'player' && c.themeId === 'palace');
+  const dist = palace
+    ? Math.abs(cube.row - palace.row) + Math.abs(cube.col - palace.col)
+    : 1;
+  const raw = CUBE_PURCHASE_BASE_COST * (1 + CUBE_DISTANCE_PRICE_STEP * dist);
+  return Math.round(raw / CUBE_PRICE_ROUND_STEP) * CUBE_PRICE_ROUND_STEP;
 }
 
 function isBusinessTheme(themeId: string | null): boolean {
@@ -110,16 +136,28 @@ export function buildClassContext(
   privateAds?: readonly PrivateAd[]
 ): ClassContext {
   const ownedBusinessesByCitizen = new Map<number, number>();
+  const capitalByCitizen = new Map<number, number>();
   for (const cube of cubes) {
     if (cube.owner !== 'player') continue;
     if (typeof cube.privateOwnerId !== 'number') continue;
     let count = 0;
-    if (isBusinessTheme(cube.themeId)) count += 1;
-    if (isBusinessTheme(cube.secondThemeId)) count += 1;
+    let capital = 0;
+    for (const themeId of [cube.themeId, cube.secondThemeId]) {
+      if (!isBusinessTheme(themeId)) continue;
+      count += 1;
+      // Real build cost at anchor (standing, not price speculation).
+      capital += Math.max(0, Math.floor(THEMES[themeId as keyof typeof THEMES]?.cost ?? 0));
+    }
     if (count > 0) {
+      // Land counted once per plot, however many slots it carries.
+      capital += landEquivalentPrice(cubes, cube);
       ownedBusinessesByCitizen.set(
         cube.privateOwnerId,
         (ownedBusinessesByCitizen.get(cube.privateOwnerId) ?? 0) + count
+      );
+      capitalByCitizen.set(
+        cube.privateOwnerId,
+        (capitalByCitizen.get(cube.privateOwnerId) ?? 0) + capital
       );
     }
   }
@@ -146,7 +184,7 @@ export function buildClassContext(
     incomeByCitizen.set(c.id, income);
   }
 
-  return { ownedBusinessesByCitizen, incomeByCitizen };
+  return { ownedBusinessesByCitizen, incomeByCitizen, capitalByCitizen };
 }
 
 export function classInputsFor(
@@ -156,19 +194,21 @@ export function classInputsFor(
   const wealth = Math.max(0, Math.floor(citizen.wealth));
   const monthlyIncome = ctx.incomeByCitizen.get(citizen.id) ?? 0;
   const ownedBusinesses = ctx.ownedBusinessesByCitizen.get(citizen.id) ?? 0;
+  const capitalGold = Math.max(0, Math.floor(ctx.capitalByCitizen.get(citizen.id) ?? 0));
   const employed = citizen.jobCubeId !== null;
   const outfit = currentOutfit(citizen);
   const outfitBand = outfit ? outfit.band : null;
   const score =
     wealth +
     monthlyIncome * CLASS_SCORE_INCOME_MONTHS +
-    ownedBusinesses * CLASS_SCORE_PER_BUSINESS +
+    capitalGold +
     (outfitBand !== null ? CLASS_SCORE_BAND_BONUS[outfitBand] : 0);
   return {
     wealth,
     monthlyIncome,
     employed,
     ownedBusinesses,
+    capitalGold,
     outfitBand,
     score,
   };

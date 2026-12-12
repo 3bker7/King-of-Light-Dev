@@ -2611,25 +2611,29 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       // whichever fiber the crown actually stocks, cheaper first);
       // the clothing shop pulls its two shelf goods. Venues already
       // restock from the warehouse in section 3b below.
-      const wants: Array<{ resource: ChainResourceKey; need: number }> =
+      type PullResource = Exclude<ChainResourceKey, 'meal' | 'drink'>;
+      const inputRes = recipe?.inputResource as PullResource | undefined;
+      const altRes = recipe?.altInputResource as PullResource | undefined;
+      const wants: Array<{ resource: PullResource; need: number }> =
         entry.themeId === 'clothing_shop'
           ? [
               { resource: 'clothes', need: 8 },
               { resource: 'shoes', need: 8 },
             ]
-          : recipe?.inputResource &&
+          : inputRes &&
               entry.themeId !== 'cafe' &&
               entry.themeId !== 'restaurant'
             ? [
                 {
-                  resource: (recipe.altInputResource &&
-                  (warehouse[recipe.altInputResource] ?? 0) > 0 &&
-                  ((warehouse[recipe.inputResource] ?? 0) <= 0 ||
-                    wholesalePrice(recipe.altInputResource, input.prices) <
-                      wholesalePrice(recipe.inputResource, input.prices))
-                    ? recipe.altInputResource
-                    : recipe.inputResource) as ChainResourceKey,
-                  need: Math.max(8, recipe.inputAmount * 4),
+                  resource:
+                    altRes &&
+                    (warehouse[altRes] ?? 0) > 0 &&
+                    ((warehouse[inputRes] ?? 0) <= 0 ||
+                      wholesalePrice(altRes, input.prices) <
+                        wholesalePrice(inputRes, input.prices))
+                      ? altRes
+                      : inputRes,
+                  need: Math.max(8, (recipe?.inputAmount ?? 1) * 4),
                 },
               ]
             : [];

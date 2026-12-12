@@ -197,7 +197,7 @@ function bottleneckFor(
     if (
       extra === 1 &&
       countThemeSlots(cubes, themeId) === 0 &&
-      Math.max(0, Math.floor(warehouse[recipe.inputResource] ?? 0)) > 0
+      Math.max(0, Math.floor(warehouse[recipe.inputResource as ResourceKey] ?? 0)) > 0
     ) {
       return null;
     }
