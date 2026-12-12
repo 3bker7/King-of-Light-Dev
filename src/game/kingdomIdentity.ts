@@ -275,3 +275,37 @@ export function describeDependenceAr(audit: DependenceAudit): string {
     ? `شبكة الاعتماد: مالك واحد يمسك ${pct}% من الوسطاء والعقود المفتوحة (${audit.distinctOwners} مالك حقيقي) — نقطة ارتكاز واحدة، إزالته تفقد المملكة ${pct}% من اعتمادها. البديل الحقيقي مورد آخر بمالك آخر، لا واجهة ثانية لنفس المالك.`
     : `شبكة الاعتماد: ${audit.distinctOwners} مالك حقيقي للوسطاء والعقود، أكبرهم ${pct}% — لا نقطة ارتكاز واحدة.`;
 }
+
+export interface DifferenceStrategyInput {
+  similarity: SimilarityFamilySeries[];
+  justice: JusticeSignals;
+  pathCells: PathCellOutcome[];
+  dependence: DependenceAudit;
+  /** Design flags: difference must never be forced (R-034/087). */
+  forcedDifference: boolean;
+  playerPunishedForConvergence: boolean;
+}
+export interface DifferenceStrategyVerdict {
+  pass: boolean;
+  /** Each lens separately — a pass in one never hides a fail. */
+  lenses: { freedom: boolean; justice: boolean; measurement: boolean; imitation: boolean };
+  reasonsAr: string[];
+}
+/** R-034: test difference against freedom, justice, measurement
+ *  and imitation resistance together. Missing data fails closed
+ *  (unpublished, never a pass); convergence is design failure. */
+export function judgeDifferenceStrategy(i: DifferenceStrategyInput): DifferenceStrategyVerdict {
+  const reasonsAr: string[] = [];
+  const freedom = !i.forcedDifference && !i.playerPunishedForConvergence;
+  if (!freedom) reasonsAr.push('اختلاف مفروض أو عقاب لاعب على التقارب — مرفوض');
+  const justice = !judgeJusticeStop(i.justice).stop;
+  if (!justice) reasonsAr.push(...judgeJusticeStop(i.justice).reasonsAr);
+  const measurement = judgeSimilarityFamilies(i.similarity).pass;
+  if (!measurement) reasonsAr.push(judgeSimilarityFamilies(i.similarity).verdictAr);
+  const eq = judgePathEquivalence(i.pathCells);
+  const imitation = eq.dominantPath === null && !eq.verdictAr.includes('غير منشور')
+    && i.dependence.distinctOwners >= 2 && !i.dependence.singlePointOfFailure;
+  if (!imitation) reasonsAr.push('مقاومة التقليد غير مثبتة: طريق مهيمن أو نقطة ارتكاز واحدة أو بيانات غير منشورة');
+  const lenses = { freedom, justice, measurement, imitation };
+  return { pass: freedom && justice && measurement && imitation, lenses, reasonsAr };
+}

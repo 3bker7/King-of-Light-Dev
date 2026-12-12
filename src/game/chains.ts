@@ -2312,7 +2312,15 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   // citizen = the goods stay at the source and transportWait names
   // why in Arabic; a drawn substitute body never exists.
   const routeSignature = input.routeSignatureHint ?? transportRouteSignature(cubes, input.bridges);
-  const citizenById = new Map((citizens ?? []).map((c) => [c.id, c]));
+  // V3.125 perf: citizen index built lazily on first carrier lookup
+  // (welfare ticks often have no arriving carrier to resolve).
+  let citizenByIdCache: Map<number, Citizen> | null = null;
+  const citizenById = {
+    get: (id: number): Citizen | undefined => {
+      if (!citizenByIdCache) citizenByIdCache = new Map((citizens ?? []).map((c) => [c.id, c]));
+      return citizenByIdCache.get(id);
+    },
+  };
   const reservedCarriers = new Set<number>();
   let transportWait: ChainState['transportWait'] =
     input.chains.transportWait ?? null;
@@ -2328,18 +2336,32 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   /** Claim + reserve a real carrier, or null when none is free.
    * Preference: destination staff, source staff, unemployed adults,
    * then any eligible citizen — always a registry person. */
+  // V3.125 perf: eligible carriers indexed once per tick (welfare
+  // profile: claimCarrier rescanned every citizen per dispatch).
+  // Preference order and citizens order are preserved exactly:
+  // destination staff, source staff, unemployed, then any eligible.
+  let eligibleByJob: Map<number | null, Citizen[]> | null = null;
+  let eligibleAll: Citizen[] = [];
   const claimCarrier = (fromCubeId: number, toCubeId: number): Citizen | null => {
     if (!citizens) return null;
-    const tiers: Array<(c: Citizen) => boolean> = [
-      (c) => c.jobCubeId === toCubeId,
-      (c) => c.jobCubeId === fromCubeId,
-      (c) => c.jobCubeId === null,
-      () => true,
+    if (!eligibleByJob) {
+      eligibleByJob = new Map();
+      eligibleAll = [];
+      for (const c of citizens) {
+        if (!isEligibleCarrier(c, input.totalMonths)) continue;
+        eligibleAll.push(c);
+        const list = eligibleByJob.get(c.jobCubeId);
+        if (list) list.push(c); else eligibleByJob.set(c.jobCubeId, [c]);
+      }
+    }
+    const tiers = [
+      eligibleByJob.get(toCubeId) ?? [],
+      eligibleByJob.get(fromCubeId) ?? [],
+      eligibleByJob.get(null) ?? [],
+      eligibleAll,
     ];
     for (const tier of tiers) {
-      const found = citizens.find((c) =>
-        tier(c) && !reservedCarriers.has(c.id)
-        && isEligibleCarrier(c, input.totalMonths));
+      const found = tier.find((c) => !reservedCarriers.has(c.id));
       if (found) {
         reservedCarriers.add(found.id);
         return found;
