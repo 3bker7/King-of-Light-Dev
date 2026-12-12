@@ -16,6 +16,9 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { SharesPanel } from './SharesPanel';
+import {
+  PEOPLE_FILTERS_AR, peopleHouseView, type PeopleFilter,
+} from '../game/houses';
 import { ADULT_AGE_YEARS, ageYears } from '../game/citizens';
 import { CHAIN_INTRO_CARDS } from '../game/chains';
 import { kingsCoinLines } from '../game/kingsCoin';
@@ -140,7 +143,8 @@ const POLICE_KIND_LABELS: Record<PoliceRecordKind, { label: string; cls: string 
   },
 };
 
-const MAX_CITIZEN_ROWS = 50;
+// Houses unification: no silent citizen cut — search/filter/pagination.
+const PEOPLE_PAGE_SIZE = 20;
 
 const POSSESSIONS_INTRO_SEEN_KEY = 'noor-possessions-intro-seen-v1';
 
@@ -567,11 +571,16 @@ export function PalaceOfficesOverlay({
     [policeRecords]
   );
 
-  const visibleCitizens = useMemo(
-    () => citizens.slice(0, MAX_CITIZEN_ROWS),
-    [citizens]
+  const [peopleQuery, setPeopleQuery] = useState('');
+  const [peopleFilter, setPeopleFilter] = useState<PeopleFilter>('all');
+  const [peoplePage, setPeoplePage] = useState(0);
+  const peopleHouse = useMemo(
+    () => peopleHouseView(citizens, state.cubes, {
+      query: peopleQuery, filter: peopleFilter, page: peoplePage,
+      pageSize: PEOPLE_PAGE_SIZE, totalMonths,
+    }),
+    [citizens, state.cubes, peopleQuery, peopleFilter, peoplePage, totalMonths]
   );
-  const remainingCitizensCount = Math.max(0, citizens.length - MAX_CITIZEN_ROWS);
 
   const visaApplicants = useMemo(() => {
     if (!isOnlineWorld) return [];
@@ -1215,18 +1224,35 @@ export function PalaceOfficesOverlay({
                   {citizens.length} مواطن
                 </span>
               </div>
+              {/* بيت الشعب: بحث عربي + فلترة + ترقيم — لا قصّ صامت */}
+              <input
+                type="search"
+                value={peopleQuery}
+                onChange={(e) => { setPeopleQuery(e.target.value); setPeoplePage(0); }}
+                placeholder="ابحث بالاسم…"
+                aria-label="بحث في الشعب بالاسم"
+                className="w-full px-2.5 py-1.5 rounded-lg bg-white/80 border border-[#DFC996] text-[12px] font-bold text-[#2B2118]"
+              />
+              <div className="flex flex-wrap gap-1">
+                {PEOPLE_FILTERS_AR.map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => { setPeopleFilter(f.id); setPeoplePage(0); }}
+                    className={`px-2 py-1 rounded-lg border text-[10px] font-extrabold ${peopleFilter === f.id ? 'bg-[#14524A] text-white border-[#14524A]' : 'bg-[#F7EED8] text-[#4F3F2B] border-[#E7D8B4]'}`}
+                  >
+                    {f.labelAr}
+                  </button>
+                ))}
+              </div>
+              <p className="text-[10px] font-extrabold text-[#6F5C43] tabular-nums-latin">
+                {peopleHouse.rangeAr}
+              </p>
               <div className="space-y-1">
-                {visibleCitizens.map((c) => {
-                  const age = ageYears(c, totalMonths);
-                  const statusLabel = c.jobThemeId
-                    ? `${STRINGS.themes[c.jobThemeId].name}${
-                        c.employerId != null ? ' (خاص)' : ''
-                      }`
-                    : age < ADULT_AGE_YEARS
-                      ? 'قاصر — لا يبحث عن عمل'
-                      : age >= 60
-                        ? 'متقاعد'
-                        : 'يبحث عن عمل';
+                {peopleHouse.rows.map((row) => {
+                  const c = row.citizen;
+                  const age = row.age;
+                  const statusLabel = row.statusAr;
                   const { deceasedParents, deceasedSpouse } =
                     resolveDeceasedFamilyForCitizen(c, eternalById, eternalRecord);
                   const hasDeceasedFamily =
@@ -1259,6 +1285,9 @@ export function PalaceOfficesOverlay({
                             {opinionBandAr(c.opinionOfKing)}
                           </span>
                         </div>
+                        <div className="text-[10px] font-extrabold text-[#14524A]">
+                          {row.ownershipAr}
+                        </div>
                         {hasDeceasedFamily && (
                           <div className="text-[10px] font-bold text-[#7A6B58]">
                             {deceasedParents.length > 0 && (
@@ -1285,11 +1314,32 @@ export function PalaceOfficesOverlay({
                   );
                 })}
               </div>
-              {remainingCitizensCount > 0 && (
-                <p className="pt-1 text-center text-[11px] font-extrabold text-[#6F5C43] tabular-nums-latin">
-                  و {remainingCitizensCount} آخرون
+              {peopleHouse.rows.length === 0 && (
+                <p className="py-3 text-center text-[11px] font-extrabold text-[#6F5C43]">
+                  لا مواطن يطابق البحث/الفلتر — الشعب كله {peopleHouse.total}
                 </p>
               )}
+              <div className="flex items-center justify-between pt-1">
+                <button
+                  type="button"
+                  disabled={peopleHouse.page <= 0}
+                  onClick={() => setPeoplePage(peopleHouse.page - 1)}
+                  className="px-3 py-1.5 rounded-lg bg-[#14524A] disabled:opacity-40 text-white text-[11px] font-extrabold"
+                >
+                  السابق
+                </button>
+                <span className="text-[11px] font-extrabold text-[#6F5C43] tabular-nums-latin">
+                  صفحة {peopleHouse.page + 1} من {peopleHouse.pageCount}
+                </span>
+                <button
+                  type="button"
+                  disabled={peopleHouse.page >= peopleHouse.pageCount - 1}
+                  onClick={() => setPeoplePage(peopleHouse.page + 1)}
+                  className="px-3 py-1.5 rounded-lg bg-[#14524A] disabled:opacity-40 text-white text-[11px] font-extrabold"
+                >
+                  التالي
+                </button>
+              </div>
             </div>
           )}
 

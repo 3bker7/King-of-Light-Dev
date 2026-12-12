@@ -143,7 +143,8 @@ export const CAPACITY_CALIBRATION = {
    *  27-material heavy-unit table (stone 8 kg, wood 6 kg, wheat/iron
    *  5 kg per unit) are NOT adopted — heavy units would break
    *  recipes/prices and a 20 kg shop. Base units stay small. */
-  adoptedTestVolumeMl: { shop: 40_000, warehouse: 80_000 },
+  // Derived from the single capacity source above — never re-typed.
+  adoptedTestVolumeMl: { shop: SHOP_CAPACITY.volumeMl, warehouse: WAREHOUSE_CAPACITY.volumeMl },
   rejectedVolumeMl: { shop: 65_000, warehouse: 140_000 },
   basisAr: 'اقتراح معايرة لعب لا ثابت مالك: وسيط مرجح للمواد 1.5 مل/جم (محل 30 لتر/مخزن 60) حتى 2 مل/جم قيمة الاختبار الحالية (40/80 لتر) فوق 20/40 كجم — ليست مشتقة من أكبر ml/g',
 } as const;

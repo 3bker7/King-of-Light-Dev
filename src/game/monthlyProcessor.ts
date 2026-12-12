@@ -1569,6 +1569,16 @@ export function runMonthlyProcessor(
     movementLayerEnabled: input.movementLayerEnabled,
   });
   if (spendRes.chains) chains = spendRes.chains;
+  // Houses unification: retail citizen deals enter the private
+  // shop's books in the same month they were paid (real sales only).
+  if (spendRes.shopSalesByCube) {
+    cubes = cubes.map((c) => {
+      const sales = spendRes.shopSalesByCube?.[c.id];
+      return sales && typeof c.privateOwnerId === 'number'
+        ? addToPrivateBooks(c, { sales })
+        : c;
+    });
+  }
   warehouse = spendRes.warehouse;
   gold = spendRes.gold;
   treasurySilver = spendRes.treasurySilver;

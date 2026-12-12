@@ -26,7 +26,6 @@ import {
   PASTURE_SPECS,
   POPULATION_CHANGE_STEP,
   SCHOOL_REPUTATION_MULTIPLIER,
-  STORAGE_PER_WAREHOUSE_BLDG,
   THEMES,
   TRADE_OFFICE_BUY_DISCOUNT,
   WAGE_BY_THEME,
@@ -192,8 +191,10 @@ check(
 // ── 4. Capacity numbers ──
 check('house shelters == HOUSE_CAPACITY', getBuildingInfo('house')!.shelters === HOUSE_CAPACITY);
 check(
-  'warehouse_bldg storage == STORAGE_PER_WAREHOUSE_BLDG',
-  getBuildingInfo('warehouse_bldg')!.storageBonus === STORAGE_PER_WAREHOUSE_BLDG,
+  'warehouse_bldg is 40kg/80L owner facility, no palace-reserve bonus',
+  getBuildingInfo('warehouse_bldg')!.storageCapacityKg === 40 &&
+    getBuildingInfo('warehouse_bldg')!.storageCapacityLitres === 80 &&
+    !('storageBonus' in getBuildingInfo('warehouse_bldg')!),
 );
 check(
   'cemetery graves == GRAVES_PER_CEMETERY_PLOT',

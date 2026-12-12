@@ -115,6 +115,7 @@ import type {
 } from '../game/types';
 import type { AdvisorTab } from './AdvisorOverlay';
 import { BoursePanel } from './BoursePanel';
+import { ShopHousePanel, WarehouseHousePanel } from './HousePanels';
 import { RemedyText } from './RemedyText';
 import { CitizenCard, type CitizenInfo } from './CitizenCard';
 import { MaterialRequirementsCard } from './MaterialRequirementsCard';
@@ -989,7 +990,7 @@ function SlotCard({
               <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
               <span>
                 لا أكل على الرفّ — المواطنون لا يستطيعون الشراء حتى تصل
-                طلبات النقل من مخزن المملكة (المخزن بالجملة فقط).
+                طلبات النقل من مخزن مالك المحل أو احتياطي القصر (بالجملة فقط — لا بيع مباشر للأسرة).
               </span>
             </div>
           )}
@@ -1001,6 +1002,15 @@ function SlotCard({
             </div>
           )}
         </div>
+      )}
+
+      {/* Houses unification: independent house slice per building —
+          shop ledger/capacity/owner, warehouse batches/surplus/owner. */}
+      {gameState && (themeId === 'shop' || themeId === 'grand_market' || themeId === 'clothing_shop') && (
+        <ShopHousePanel state={gameState} cube={cube} slot={slot} />
+      )}
+      {gameState && themeId === 'warehouse_bldg' && (
+        <WarehouseHousePanel state={gameState} cube={cube} slot={slot} />
       )}
 
       {/* V5 Prompt 12: clinic panel — medicine stock, doctor, last

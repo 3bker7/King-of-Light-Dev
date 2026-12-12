@@ -28,6 +28,9 @@ import { detectorRemedies } from '../game/remedies';
 import type { AdvisorAction, GameState, TradedResourceKey } from '../game/types';
 import { type WorldNewsletter } from '../net/worldTypes';
 import { ResourceIcon } from './ResourceIcon';
+import { bourseHouseView } from '../game/houses';
+import { makeSlotKey } from '../game/production';
+import { deriveStorageFacilities, type OwnerSeat } from '../game/storageDistribution';
 import { RemedyText } from './RemedyText';
 
 interface BoursePanelProps {
@@ -121,6 +124,17 @@ export function BoursePanel({
       </div>
     );
   }
+
+  // Houses unification: standing offers/requests read live shop
+  // shelves; last deal/volume read the instant receipt book.
+  const houseFacilities = deriveStorageFacilities(state.cubes, state.chains.stores, makeSlotKey);
+  const cashSilverOf = (owner: OwnerSeat): number =>
+    owner === 'treasury'
+      ? Math.max(0, state.gold) * 100 + Math.max(0, state.treasurySilver ?? 0)
+      : (() => {
+          const c = state.citizens.find((x) => x.id === owner);
+          return c ? Math.max(0, c.wealth) * 100 + Math.max(0, c.wageSilver ?? 0) : 0;
+        })();
 
   return (
     <div className="space-y-2.5">
@@ -492,6 +506,32 @@ export function BoursePanel({
                   </div>
                 </div>
               </div>
+
+              {/* Houses unification: بيت البورصة — last instant receipt,
+                  real volume, shelf offers/requests, movement reason. */}
+              {!isWorldBourse && (() => {
+                const house = bourseHouseView({
+                  resource,
+                  priceSilver: state.prices[resource],
+                  previousPriceSilver: prevPrice,
+                  receipts: state.bourseReceipts,
+                  facilities: houseFacilities,
+                  cashSilverOf,
+                  dailyBought: state.dailyBought[resource] ?? 0,
+                  dailySold: state.dailySold[resource] ?? 0,
+                  livePressure: state.livePressure?.[resource] ?? 0,
+                  marketStoryAr:
+                    [...(state.marketStory ?? [])].reverse().find((e) => e.resource === resource)?.textAr ?? null,
+                });
+                return (
+                  <div className="p-2 rounded-lg bg-[#FBF6E9] border border-[#E7D9AE] text-[10px] font-bold text-[#4F3F2B] space-y-0.5 tabular-nums-latin">
+                    <div>{house.lastDealAr}</div>
+                    <div>{house.volumeAr}</div>
+                    <div>{house.offersAr} · {house.requestsAr}</div>
+                    <div>{house.movementReasonAr}</div>
+                  </div>
+                );
+              })()}
 
               {/* Buy row */}
               <div className="flex items-center gap-1">

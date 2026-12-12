@@ -787,7 +787,11 @@ function chainSlotKeys(cubes: Cube[]): Set<string> {
 
 function sanitizeAmount(value: unknown): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return 0;
-  return Math.max(0, Math.min(STORE_CAPACITY_PER_GOOD, Math.floor(value)));
+  // Anti-forgery ceiling ONLY. The legacy 600/good count must not
+  // silently delete a shop/warehouse stock the physical 20/40 kg law
+  // allows (600 seeds = 15 kg in a 20 kg shop); storage inflow stops
+  // by weight/volume, non-storage stores by STORE_CAPACITY_PER_GOOD.
+  return Math.max(0, Math.min(100_000, Math.floor(value)));
 }
 
 // Chain Step 3 (element 2 M4/M5): a frozen purchase order is whole
@@ -2058,6 +2062,9 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       - (inboundStockOf(key)[resource] ?? 0);
     const capacity = capacityForTheme(themeOfSlotKey(key));
     if (!capacity) return Math.max(0, perGood);
+    // Houses unification: a shop/warehouse stops by weight/volume
+    // alone — the legacy 600 count never contradicts the actual
+    // capacity stop reason (capacityStop in houses.ts names it).
     const effective = effectiveStockOf(key);
     // Broker reserve: finished/retail goods may not evict the chain
     // inputs (seeds/wheat/flour minimums) from a 20 kg shop — without
@@ -2078,7 +2085,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         volumeMl: Math.max(0, capacity.volumeMl - reserveV),
       };
     }
-    return Math.max(0, Math.min(perGood, maxAdditionalUnits(effective, resource, cap)));
+    return Math.max(0, maxAdditionalUnits(effective, resource, cap));
   };
   const physicalRoomFor = (key: string, resource: ChainResourceKey, amount: number): boolean =>
     freeUnitsFor(key, resource) >= amount;
@@ -2236,7 +2243,8 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   const returnCargoToSender = (job: TransportJob): boolean => {
     if (job.fromKey === 'warehouse') return false;
     const src = storeOf(job.fromKey);
-    if (src[job.resource] + job.amount > STORE_CAPACITY_PER_GOOD) return false;
+    if (!capacityForTheme(themeOfSlotKey(job.fromKey))
+      && src[job.resource] + job.amount > STORE_CAPACITY_PER_GOOD) return false;
     // V3.77/V3.83: returning cargo may not push a shop/warehouse past
     // 20/40 kg — counting stock AND other shipments' incomingReservedKg
     // claims on the sender shelf, not stock alone.
@@ -2430,7 +2438,8 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       continue;
     }
     const dest = storeOf(job.toKey);
-    if (dest[job.resource] + job.amount > STORE_CAPACITY_PER_GOOD) {
+    if (!capacityForTheme(themeOfSlotKey(job.toKey))
+      && dest[job.resource] + job.amount > STORE_CAPACITY_PER_GOOD) {
       // Lossless safety: wait one more tick rather than overflow/vanish.
       job.arriveTick = tick + 1;
       stillFlying.push(job);

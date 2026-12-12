@@ -2058,6 +2058,34 @@ export interface MarketStoryEntry {
   textAr: string;
 }
 
+/** Houses unification: last instant bourse receipt per good
+ * (hash-chained) + today's real traded volume. Bounded: one receipt
+ * per good, never a growing log in the save. */
+export interface BourseReceiptRecord {
+  id: string;
+  seq: number;
+  tick: number;
+  resource: TradedResourceKey;
+  qty: number;
+  priceSilver: number;
+  buyer: string;
+  seller: string;
+  prevHash: string;
+  hash: string;
+  side: 'demand' | 'supply';
+  unitPriceSilver: number;
+  day: number;
+  sourceAr: string;
+}
+
+export interface BourseReceiptBook {
+  seq: number;
+  headHash: string;
+  day: number;
+  lastByResource: Partial<Record<TradedResourceKey, BourseReceiptRecord>>;
+  volumeToday: Partial<Record<TradedResourceKey, number>>;
+}
+
 export interface GameClock {
   secondsOfDay: number; // 0..86399
   totalGameSeconds: number;
@@ -2562,6 +2590,8 @@ export interface GameState {
    * Optional/absent on old saves. */
   livePressure?: Partial<Record<TradedResourceKey, number>>;
   liveInstantToday?: { bought: TradeVolumeMap; sold: TradeVolumeMap };
+  /** Houses unification: instant receipt book (absent on old saves). */
+  bourseReceipts?: BourseReceiptBook;
   tickerMessage: string;
   level: 1 | 2;
   objectives: ObjectiveState[];
@@ -2832,6 +2862,8 @@ export interface PersistedSaveData {
   dailySold: TradeVolumeMap;
   livePressure?: Partial<Record<TradedResourceKey, number>>;
   liveInstantToday?: { bought: TradeVolumeMap; sold: TradeVolumeMap };
+  /** Houses unification: instant receipt book (absent on old saves). */
+  bourseReceipts?: BourseReceiptBook;
   tickerMessage: string;
   level: 1 | 2;
   objectives: ObjectiveState[];

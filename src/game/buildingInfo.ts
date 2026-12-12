@@ -26,7 +26,6 @@ import {
   PASTURE_SPECS,
   POPULATION_CHANGE_STEP,
   SCHOOL_REPUTATION_MULTIPLIER,
-  STORAGE_PER_WAREHOUSE_BLDG,
   THEMES,
   TRADE_OFFICE_BUY_DISCOUNT,
   WAGE_BY_THEME,
@@ -77,8 +76,6 @@ export interface BuildingInfo {
   sells: readonly ResourceKey[] | null;
   /** HOUSE_CAPACITY for a house, 0 for the hotel, else null. */
   shelters: number | null;
-  /** STORAGE_PER_WAREHOUSE_BLDG for the city warehouse, else null. */
-  storageBonus: number | null;
   /** V3.77 physical storage: 20 kg/40 L shop, 40 kg/80 L warehouse. */
   storageCapacityKg: number | null;
   storageCapacityLitres: number | null;
@@ -346,7 +343,6 @@ export function getBuildingInfo(themeId: ThemeId): BuildingInfo | null {
     flowNote,
     sells,
     shelters: def.shelters ?? null,
-    storageBonus: themeId === 'warehouse_bldg' ? STORAGE_PER_WAREHOUSE_BLDG : null,
     storageCapacityKg: capacityForTheme(themeId) ? Math.round(capacityForTheme(themeId)!.weightGrams / 1000) : null,
     storageCapacityLitres: capacityForTheme(themeId) ? Math.round(capacityForTheme(themeId)!.volumeMl / 1000) : null,
     graves: themeId === 'cemetery' ? GRAVES_PER_CEMETERY_PLOT : null,

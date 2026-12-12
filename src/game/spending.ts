@@ -180,6 +180,12 @@ export interface CitizenSpendingResult {
    *  trips — who went, to which point of sale, what was carried home,
    *  and the family's internal funding transfers (head → wife). */
   foodTrips?: FoodTripRecord[];
+  /** Houses unification: retail sales actually received by each
+   * PRIVATE shop cube this month (gold = owner share / 100), booked
+   * at the payment second so the shop ledger/profit reads real
+   * deals — wholesale settlements already booked in chains.ts.
+   * Own-family purchases excluded (no fake internal profit). */
+  shopSalesByCube?: Record<number, number>;
 }
 
 /**
@@ -490,6 +496,12 @@ export function runCitizenSpending(
   // clothes-only, so the ledger names what was actually sold).
   let treasuryShoesGain = 0;
   let privateOwnerGains = 0;
+  const shopSalesByCube: Record<number, number> = {};
+  const bookShopSale = (cubeId: number, ownerShareSilver: number): void => {
+    if (ownerShareSilver > 0) {
+      shopSalesByCube[cubeId] = (shopSalesByCube[cubeId] ?? 0) + ownerShareSilver / 100;
+    }
+  };
   let foodUnitsSold = 0;
   let importedFoodUnits = 0;
   const demandVolumes: Record<string, number> = {};
@@ -1064,6 +1076,9 @@ export function runCitizenSpending(
           }
         }
         if (!ok) continue;
+        if (leg.pos.ownerId !== null && leg.pos.ownerId !== buyer.id) {
+          bookShopSale(leg.pos.cubeId, ownerShare);
+        }
         store[good] -= leg.units;
         // Own-shop purchase: only the palace fee actually left the
         // family wallet; the owner's share stayed with the buyer.
@@ -1666,6 +1681,7 @@ export function runCitizenSpending(
         const store = chainStoreOf(shop.key);
         if (!store || store.clothes <= 0) continue;
         goldSlice = nextSlice;
+        if (shop.ownerId !== null && shop.ownerId !== cid) bookShopSale(shop.cubeId, ownerShare);
         store.clothes -= 1;
         nextChains.totals.clothesSoldToCitizens += 1;
         totalCitizenSpent += spend;
@@ -1788,6 +1804,7 @@ export function runCitizenSpending(
         const store = chainStoreOf(shop.key);
         if (!store || store.shoes <= 0) continue;
         goldSlice = nextSlice;
+        if (shop.ownerId !== null && shop.ownerId !== cid) bookShopSale(shop.cubeId, ownerShare);
         store.shoes -= 1;
         nextChains.totals.shoesSoldToCitizens += 1;
         totalCitizenSpent += spend;
@@ -1877,6 +1894,7 @@ export function runCitizenSpending(
     chains: nextChains ?? undefined,
     decisionRecords,
     foodTrips,
+    shopSalesByCube,
   };
 }
 

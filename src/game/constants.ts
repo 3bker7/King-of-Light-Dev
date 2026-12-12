@@ -1315,8 +1315,12 @@ export const WORKER_PRIORITY_ORDER: ThemeId[] = [
 // 1,000 the same trio lands ~1,228/month (surplus, stockpiling
 // possible), while the audit's absurdity stays dead: total food is
 // bounded near 6,000 + warehouse room, not 312,852 for 36 people.
+// Houses unification: this is the PALACE RESERVE (owner: the king /
+// treasury), a legacy per-good inflow cap — NOT a built warehouse.
+// A built warehouse_bldg is an owner facility of 40 kg / 80 L serving
+// only its owner's shops; it never expands the palace reserve by a
+// per-good unit bonus (the old +1000/good claim contradicted 40 kg).
 export const STORAGE_BASE_PER_GOOD = 3000;
-export const STORAGE_PER_WAREHOUSE_BLDG = 1000;
 
 // Objectives & Rewards
 // Tier 4 (D1): the food-stockpile target rises 30 -> 150 so the
@@ -1404,9 +1408,10 @@ export const SEEDED_VILLAGE_COORDS: ReadonlyArray<[number, number]> = [
 ];
 
 /**
- * Mega-audit Tier 4 (D3): gameplay storage capacity for ONE warehouse
- * good. Base room for a founding village plus room per built
- * warehouse building (either slot). Every production/purchase inflow
+ * Mega-audit Tier 4 (D3) + houses unification: gameplay storage
+ * capacity for ONE palace-reserve good (owner: the king/treasury).
+ * Built warehouse buildings add nothing — they are 40 kg owner
+ * facilities. Every production/purchase inflow
  * stops at this cap; stock already held is never confiscated — the
  * cap binds inflows only, so an honest hoard built before this rule
  * (or by deliberate paid purchases) drains by consumption, it is not
@@ -1414,22 +1419,11 @@ export const SEEDED_VILLAGE_COORDS: ReadonlyArray<[number, number]> = [
  * goods are never silently destroyed.
  */
 export function getStorageCapacityPerGood(
-  cubes: readonly Cube[]
+  _cubes: readonly Cube[]
 ): number {
-  let warehouseSlots = 0;
-  for (const cube of cubes) {
-    if (cube.owner !== 'player') continue;
-    // V3.77 ownership: a CITIZEN warehouse (40 kg, linked to her own
-    // shops) never inflates the KING's central reserve, and the king
-    // neither draws from it nor stores in it. Only crown warehouses
-    // expand the crown store.
-    if (typeof cube.privateOwnerId === 'number') continue;
-    if (cube.themeId === 'warehouse_bldg') warehouseSlots += 1;
-    if (cube.secondThemeId === 'warehouse_bldg') warehouseSlots += 1;
-  }
-  return (
-    STORAGE_BASE_PER_GOOD + warehouseSlots * STORAGE_PER_WAREHOUSE_BLDG
-  );
+  // Palace reserve only (owner: treasury). Built warehouses — crown
+  // or citizen — are 40 kg owner facilities and add NOTHING here.
+  return STORAGE_BASE_PER_GOOD;
 }
 
 /** Room left for one good under the storage capacity (never negative). */

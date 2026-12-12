@@ -84,7 +84,7 @@ const warehouse = (key: string, owner: 'treasury' | number, stock: StorageFacili
   cube.themeId = 'warehouse_bldg'; cube.privateOwnerId = 77;
   check('citizen warehouse does not expand king central store', getStorageCapacityPerGood(state.cubes) === before);
   cube.privateOwnerId = null;
-  check('king warehouse expands king central store', getStorageCapacityPerGood(state.cubes) > before);
+  check('king warehouse is 40kg owner facility, never expands palace reserve +1000/good', getStorageCapacityPerGood(state.cubes) === before);
 }
 
 // 3) Replenishment: priorities, minimums, distance/time/cost, capacity, no rival.

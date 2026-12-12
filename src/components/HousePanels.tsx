@@ -1,0 +1,95 @@
+/**
+ * Houses unification — smallest independent Arabic UI slice per house.
+ * Every number reads the houses.ts view-models (engine truth), never
+ * a hand-typed claim: بيت المحل 20كجم/40لتر + دفتر صفقات حقيقية،
+ * بيت المخزن 40كجم/80لتر مالك صريح + دفعات + فائض خروج فقط.
+ */
+import { shopHouseView, warehouseHouseView } from '../game/houses';
+import { makeSlotKey } from '../game/production';
+import {
+  deriveStorageFacilities, type StockMap,
+} from '../game/storageDistribution';
+import type { Cube, GameState, SlotIndex } from '../game/types';
+
+const box =
+  'p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1.5 text-[11px] font-bold text-[#4F3F2B]';
+const title = 'text-xs font-extrabold text-[#14524A]';
+
+export function ShopHousePanel({
+  state, cube, slot,
+}: { state: GameState; cube: Cube; slot: SlotIndex }) {
+  const stock = (state.chains.stores[makeSlotKey(cube.id, slot)] ?? {}) as StockMap;
+  const ownerName =
+    typeof cube.privateOwnerId === 'number'
+      ? state.citizens.find((c) => c.id === cube.privateOwnerId)?.name ?? null
+      : null;
+  const view = shopHouseView({ cube, stock, ownerNameAr: ownerName });
+  const line = (label: string, l: typeof view.ledger.running) => (
+    <div className="tabular-nums-latin">
+      {label}: مبيعات {l.sales} · مشتريات {l.purchases} · أجور {l.wages} ·
+      صيانة {l.upkeep} · ضريبة {l.tax} ·{' '}
+      <span className={l.net >= 0 ? 'text-[#2E7D43] font-extrabold' : 'text-[#A83629] font-extrabold'}>
+        صافي الربح {l.net} ذهب
+      </span>
+    </div>
+  );
+  return (
+    <div className={box} dir="rtl">
+      <div className={title}>بيت المحل — دفتر المبيعات والربح</div>
+      <div>{view.ownerAr}</div>
+      <div className="tabular-nums-latin">
+        السعة {view.capacityKg} كجم/{view.capacityLitres} لتر — المستخدم{' '}
+        {view.usedKg} كجم/{view.usedLitres} لتر · {view.remainingAr}
+      </div>
+      {view.stockLinesAr.length > 0 && <div>على الرف: {view.stockLinesAr.join(' · ')}</div>}
+      {view.isPrivate ? (
+        <>
+          {line('الشهر الجاري', view.ledger.running)}
+          {view.ledger.lastMonth && line('الشهر الماضي', view.ledger.lastMonth)}
+        </>
+      ) : null}
+      <div className="text-[10px] text-[#6F5C43]">{view.ledger.sourceAr}</div>
+    </div>
+  );
+}
+
+export function WarehouseHousePanel({
+  state, cube, slot,
+}: { state: GameState; cube: Cube; slot: SlotIndex }) {
+  const key = makeSlotKey(cube.id, slot);
+  const facilities = deriveStorageFacilities(state.cubes, state.chains.stores, makeSlotKey);
+  const warehouse = facilities.find((f) => f.key === key);
+  if (!warehouse) return null;
+  const ownerName =
+    warehouse.owner !== 'treasury'
+      ? state.citizens.find((c) => c.id === warehouse.owner)?.name ?? null
+      : null;
+  const view = warehouseHouseView({
+    warehouse,
+    facilities,
+    inbound: state.chains.jobs
+      .filter((j) => j.toKey === key)
+      .map((j) => ({ resource: j.resource, amount: j.amount, fromKey: j.fromKey, phase: j.phase })),
+    ownerNameAr: ownerName,
+  });
+  return (
+    <div className={box} dir="rtl">
+      <div className={title}>بيت المخزن — دفعات وملكية</div>
+      <div>{view.ownerAr}</div>
+      <div className="tabular-nums-latin">
+        السعة {view.capacityKg} كجم/{view.capacityLitres} لتر — المستخدم{' '}
+        {view.usedKg} كجم/{view.usedLitres} لتر · {view.remainingAr}
+      </div>
+      <div className={view.surplusExitOnly ? 'text-[#A83629] font-extrabold' : ''}>
+        {view.surplusAr}
+      </div>
+      {view.batches.length === 0 ? (
+        <div>لا دفعات: المخزن فارغ</div>
+      ) : (
+        view.batches.map((b, i) => <div key={`${b.good}-${i}`}>{b.labelAr}</div>)
+      )}
+      <div>{view.ownerShopsAr}</div>
+      <div className="text-[10px] text-[#6F5C43]">{view.kingWithdrawAr}</div>
+    </div>
+  );
+}

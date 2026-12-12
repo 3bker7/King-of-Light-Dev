@@ -1,0 +1,495 @@
+/**
+ * Houses unification (توحيد البيوت) — development only, over V3.84.
+ *
+ * One view-model source for the four independent Arabic houses, so the
+ * engine and the interface can never tell two stories again:
+ *  - بيت الشعب: every citizen reachable — Arabic-normalized search,
+ *    filter, pagination with an explicit range. The old silent
+ *    first-50 cut («و X آخرون») is abolished; ownership is explicit
+ *    (يملك مشروعًا / يعمل عند مالك / لا يملك).
+ *  - بيت المحل: 20 kg / 40 L, explicit owner, sales/profit ledger read
+ *    from the real private books (wholesale settlements + retail
+ *    citizen deals booked at payment — never reconstructed).
+ *  - بيت المخزن: 40 kg / 80 L owner warehouse, batches (shelf stock +
+ *    inbound jobs), surplus over capacity is exit-only (drain, never
+ *    seized, no new inflow), serves ONLY its owner's shops, and the
+ *    king may not withdraw from a citizen's warehouse. A built
+ *    warehouse never expands the palace reserve (the old +1000/good
+ *    kingdom-warehouse claim contradicted the 40 kg owner law).
+ *  - بيت البورصة: last INSTANT receipt (hash-chained, minted in the
+ *    same second as the real trade), today's real traded volume,
+ *    standing offers (shelf stock at ask) and requests (shop shelf
+ *    deficit at bid), and a movement reason composed only from
+ *    recorded numbers — no recorded trade, no invented reason.
+ *
+ * Capacity law: SHOP_CAPACITY / WAREHOUSE_CAPACITY in
+ * storageDistribution.ts are the SINGLE source (20/40 kg, 40/80 L).
+ * The legacy per-good count (600) binds only non-storage building
+ * stores; where it alone stops a shop/warehouse inflow the reason
+ * names it as a legacy count, never as weight/volume fullness.
+ */
+import { ADULT_AGE_YEARS, ageYears } from './citizens';
+import { brokerQuote, createReceipt, type TradeReceipt } from './liveBourse';
+import { privateBooksNet } from './privateBooks';
+import {
+  GOOD_PHYSICAL, SHOP_CAPACITY, WAREHOUSE_CAPACITY, authorizeStorageUse,
+  maxAdditionalUnits, remainingCapacity, signedCapacityAr, storageUsage,
+  type OwnerSeat, type StockMap, type StorageFacility, type StorageGood,
+} from './storageDistribution';
+import { STRINGS } from './strings';
+import type {
+  BourseReceiptBook, Citizen, Cube, ThemeId, TradedResourceKey,
+} from './types';
+
+// ── بيت الشعب ────────────────────────────────────────────────────────
+
+/** Arabic search normalization: hamza/alef, ة/ه, ى/ي, diacritics, tatweel. */
+export function normalizeArabic(text: string): string {
+  return (text ?? '')
+    .replace(/[ً-ٰٟ]/g, '')
+    .replace(/ـ/g, '')
+    .replace(/[إأآ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .replace(/ؤ/g, 'و')
+    .replace(/ئ/g, 'ي')
+    .trim()
+    .toLowerCase();
+}
+
+export type PeopleFilter =
+  | 'all' | 'working' | 'seeking' | 'retired' | 'minor' | 'homeless' | 'owner';
+
+export const PEOPLE_FILTERS_AR: Array<{ id: PeopleFilter; labelAr: string }> = [
+  { id: 'all', labelAr: 'الكل' },
+  { id: 'working', labelAr: 'يعمل' },
+  { id: 'seeking', labelAr: 'يبحث عن عمل' },
+  { id: 'retired', labelAr: 'متقاعد' },
+  { id: 'minor', labelAr: 'قاصر' },
+  { id: 'homeless', labelAr: 'بلا سكن' },
+  { id: 'owner', labelAr: 'يملك مشروعًا' },
+];
+
+export interface PeopleRow {
+  citizen: Citizen;
+  age: number;
+  statusAr: string;
+  /** Explicit ownership — never implied by working somewhere. */
+  ownershipAr: string;
+  ownedThemes: ThemeId[];
+}
+
+export interface PeopleHouseView {
+  rows: PeopleRow[];
+  total: number;
+  filteredTotal: number;
+  page: number;
+  pageCount: number;
+  pageSize: number;
+  /** «عرض 61–73 من 73» — the range is always declared, never silent. */
+  rangeAr: string;
+}
+
+function ownedThemesOf(citizenId: number, cubes: readonly Cube[]): ThemeId[] {
+  const themes: ThemeId[] = [];
+  for (const cube of cubes) {
+    if (cube.privateOwnerId !== citizenId) continue;
+    if (cube.themeId) themes.push(cube.themeId);
+    if (cube.secondThemeId) themes.push(cube.secondThemeId);
+  }
+  return themes;
+}
+
+export function peopleHouseView(
+  citizens: readonly Citizen[],
+  cubes: readonly Cube[],
+  opts: { query: string; filter: PeopleFilter; page: number; pageSize: number; totalMonths: number }
+): PeopleHouseView {
+  const pageSize = Math.max(1, Math.floor(opts.pageSize) || 20);
+  const query = normalizeArabic(opts.query);
+  const rowsAll: PeopleRow[] = citizens.map((citizen) => {
+    const age = ageYears(citizen, opts.totalMonths);
+    const ownedThemes = ownedThemesOf(citizen.id, cubes);
+    const statusAr = citizen.jobThemeId
+      ? `${STRINGS.themes[citizen.jobThemeId]?.name ?? citizen.jobThemeId}${citizen.employerId != null ? ' (خاص)' : ''}`
+      : age < ADULT_AGE_YEARS
+        ? 'قاصر — لا يبحث عن عمل'
+        : age >= 60
+          ? 'متقاعد'
+          : 'يبحث عن عمل';
+    const ownershipAr = ownedThemes.length > 0
+      ? `يملك: ${ownedThemes.map((t) => STRINGS.themes[t]?.name ?? t).join('، ')}`
+      : citizen.employerId != null
+        ? 'لا يملك مشروعًا — يعمل عند مالك خاص'
+        : 'لا يملك مشروعًا خاصًا';
+    return { citizen, age, statusAr, ownershipAr, ownedThemes };
+  });
+  const filtered = rowsAll.filter((row) => {
+    if (query && !normalizeArabic(row.citizen.name).includes(query)) return false;
+    switch (opts.filter) {
+      case 'working': return row.citizen.jobThemeId !== null;
+      case 'seeking':
+        return row.citizen.jobThemeId === null && row.age >= ADULT_AGE_YEARS && row.age < 60;
+      case 'retired': return row.age >= 60 && row.citizen.jobThemeId === null;
+      case 'minor': return row.age < ADULT_AGE_YEARS;
+      case 'homeless': return row.citizen.homeCubeId === null;
+      case 'owner': return row.ownedThemes.length > 0;
+      default: return true;
+    }
+  });
+  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const page = Math.min(Math.max(0, Math.floor(opts.page) || 0), pageCount - 1);
+  const rows = filtered.slice(page * pageSize, page * pageSize + pageSize);
+  const from = filtered.length === 0 ? 0 : page * pageSize + 1;
+  const to = page * pageSize + rows.length;
+  return {
+    rows,
+    total: citizens.length,
+    filteredTotal: filtered.length,
+    page,
+    pageCount,
+    pageSize,
+    rangeAr: `عرض ${from}–${to} من ${filtered.length} (كل الشعب ${citizens.length}) — صفحة ${page + 1} من ${pageCount}`,
+  };
+}
+
+// ── سبب التوقف: سعة وزن/حجم أم حدّ 600 القديم ───────────────────────
+
+export const LEGACY_PER_GOOD_LIMIT = 600;
+
+export interface CapacityStop {
+  /** null = room exists; 'legacy600' = count alone, honestly named. */
+  binding: 'weight' | 'volume' | 'both' | 'legacy600' | null;
+  physicalRoomUnits: number;
+  legacyRoomUnits: number;
+  reasonAr: string;
+}
+
+/**
+ * Why an inflow of `good` stops at a shop/warehouse. The physical
+ * weight/volume law is checked first and named when it binds; the
+ * legacy 600-per-good count may never masquerade as fullness.
+ */
+export function capacityStop(args: {
+  stock: StockMap;
+  reserved: StockMap;
+  good: StorageGood;
+  kind: 'shop' | 'warehouse';
+}): CapacityStop {
+  const capacity = args.kind === 'shop' ? SHOP_CAPACITY : WAREHOUSE_CAPACITY;
+  const facilityAr = args.kind === 'shop' ? 'المحل' : 'المخزن';
+  const effective: StockMap = { ...args.stock };
+  for (const [good, qty] of Object.entries(args.reserved)) {
+    effective[good as StorageGood] = (effective[good as StorageGood] ?? 0) + (qty ?? 0);
+  }
+  const physicalRoomUnits = maxAdditionalUnits(effective, args.good, capacity);
+  const current = Math.floor(effective[args.good] ?? 0);
+  const legacyRoomUnits = Math.max(0, LEGACY_PER_GOOD_LIMIT - current);
+  const phys = GOOD_PHYSICAL[args.good];
+  if (physicalRoomUnits <= 0) {
+    const rem = remainingCapacity(effective, capacity);
+    const byWeight = Math.floor(rem.weightGrams / phys.weightGrams);
+    const byVolume = Math.floor(rem.volumeMl / phys.volumeMl);
+    const binding = byWeight === byVolume ? 'both' : byWeight < byVolume ? 'weight' : 'volume';
+    const bindingAr = binding === 'both' ? 'الوزن والحجم معًا' : binding === 'weight' ? 'الوزن' : 'الحجم';
+    return {
+      binding, physicalRoomUnits, legacyRoomUnits,
+      reasonAr: `${facilityAr} ممتلئ فعلًا بسعة ${capacity.weightGrams / 1000} كجم/${capacity.volumeMl / 1000} لتر — القيد ${bindingAr}، ${signedCapacityAr(rem)}`,
+    };
+  }
+  if (legacyRoomUnits <= 0) {
+    return {
+      binding: 'legacy600', physicalRoomUnits, legacyRoomUnits,
+      reasonAr: `توقف عند حدّ العدد القديم ${LEGACY_PER_GOOD_LIMIT} وحدة من ${phys.nameAr} — هذا ليس امتلاء وزن/حجم: ما زال في ${facilityAr} مكان فعلي لـ${physicalRoomUnits} وحدة ضمن ${capacity.weightGrams / 1000} كجم/${capacity.volumeMl / 1000} لتر`,
+    };
+  }
+  return { binding: null, physicalRoomUnits, legacyRoomUnits, reasonAr: '' };
+}
+
+// ── بيت المحل ────────────────────────────────────────────────────────
+
+export interface ShopLedgerLine {
+  sales: number; purchases: number; wages: number; upkeep: number; tax: number; net: number;
+}
+
+export interface ShopHouseView {
+  ownerAr: string;
+  isPrivate: boolean;
+  capacityKg: number;
+  capacityLitres: number;
+  usedKg: number;
+  usedLitres: number;
+  remainingAr: string;
+  stockLinesAr: string[];
+  ledger: {
+    running: ShopLedgerLine;
+    lastMonth: ShopLedgerLine | null;
+    sourceAr: string;
+  };
+}
+
+const ledgerLine = (books: Cube['privateBooks']): ShopLedgerLine => ({
+  sales: books?.sales ?? 0,
+  purchases: books?.purchases ?? 0,
+  wages: books?.wages ?? 0,
+  upkeep: books?.upkeep ?? 0,
+  tax: books?.tax ?? 0,
+  net: privateBooksNet(books),
+});
+
+export function shopHouseView(args: {
+  cube: Cube;
+  stock: StockMap;
+  ownerNameAr: string | null;
+}): ShopHouseView {
+  const isPrivate = typeof args.cube.privateOwnerId === 'number';
+  const used = storageUsage(args.stock);
+  return {
+    ownerAr: isPrivate
+      ? `مالك المحل: ${args.ownerNameAr ?? 'شخصية من الشعب'} (ملكية صريحة)`
+      : 'مالك المحل: الملك (محل تاج)',
+    isPrivate,
+    capacityKg: SHOP_CAPACITY.weightGrams / 1000,
+    capacityLitres: SHOP_CAPACITY.volumeMl / 1000,
+    usedKg: Math.round((used.weightGrams / 1000) * 10) / 10,
+    usedLitres: Math.round((used.volumeMl / 1000) * 10) / 10,
+    remainingAr: signedCapacityAr(remainingCapacity(args.stock, SHOP_CAPACITY)),
+    stockLinesAr: Object.entries(args.stock)
+      .filter(([, qty]) => (qty ?? 0) > 0)
+      .map(([good, qty]) => `${GOOD_PHYSICAL[good as StorageGood]?.nameAr ?? good}: ${qty}`),
+    ledger: {
+      running: ledgerLine(args.cube.privateBooks),
+      lastMonth: args.cube.privateBooksLastMonth ? ledgerLine(args.cube.privateBooksLastMonth) : null,
+      sourceAr: isPrivate
+        ? 'دفتر من صفقات حقيقية فقط: مبيعات الجملة عند التسليم ومبيعات التجزئة للمواطنين عند الدفع، ناقص المشتريات والأجور والصيانة والضريبة'
+        : 'محل تاج: مبيعاته تدخل الخزينة مباشرة عند كل صفقة — لا دفتر ربح خاص يُخترع له',
+    },
+  };
+}
+
+// ── بيت المخزن ───────────────────────────────────────────────────────
+
+export interface WarehouseBatchLine {
+  good: StorageGood;
+  qty: number;
+  inbound: boolean;
+  labelAr: string;
+}
+
+export interface WarehouseHouseView {
+  ownerAr: string;
+  isPrivate: boolean;
+  capacityKg: number;
+  capacityLitres: number;
+  usedKg: number;
+  usedLitres: number;
+  remainingAr: string;
+  batches: WarehouseBatchLine[];
+  surplusExitOnly: boolean;
+  surplusAr: string;
+  ownerShopKeys: string[];
+  ownerShopsAr: string;
+  kingWithdrawAr: string;
+}
+
+export function warehouseHouseView(args: {
+  warehouse: StorageFacility;
+  facilities: readonly StorageFacility[];
+  inbound: readonly { resource: StorageGood; amount: number; fromKey: string; phase?: string }[];
+  ownerNameAr: string | null;
+}): WarehouseHouseView {
+  const wh = args.warehouse;
+  const isPrivate = wh.owner !== 'treasury';
+  const used = storageUsage(wh.stock);
+  const remaining = remainingCapacity(wh.stock, WAREHOUSE_CAPACITY);
+  const surplusExitOnly = remaining.weightGrams < 0 || remaining.volumeMl < 0;
+  const ownerShops = args.facilities.filter(
+    (f) => f.kind === 'shop' && f.owner === wh.owner
+  );
+  const batches: WarehouseBatchLine[] = [
+    ...Object.entries(wh.stock)
+      .filter(([, qty]) => (qty ?? 0) > 0)
+      .map(([good, qty]) => ({
+        good: good as StorageGood,
+        qty: qty ?? 0,
+        inbound: false,
+        labelAr: `دفعة على الرف: ${GOOD_PHYSICAL[good as StorageGood]?.nameAr ?? good} × ${qty}`,
+      })),
+    ...args.inbound.map((job) => ({
+      good: job.resource,
+      qty: job.amount,
+      inbound: true,
+      labelAr: `دفعة واردة في الطريق: ${GOOD_PHYSICAL[job.resource]?.nameAr ?? job.resource} × ${job.amount} من ${job.fromKey}${job.phase === 'return_blocked' ? ' (عودة محتجزة حتى يفرغ مكان)' : ''}`,
+    })),
+  ];
+  const kingAuth = authorizeStorageUse({ actorOwner: 'treasury', facility: wh, tick: 0 });
+  return {
+    ownerAr: isPrivate
+      ? `مالك المخزن: ${args.ownerNameAr ?? 'شخصية من الشعب'} (ملكية صريحة — ليس مخزن مملكة بلا مالك)`
+      : 'مالك المخزن: الملك (مخزن تاج يخدم محلات الملك فقط)',
+    isPrivate,
+    capacityKg: WAREHOUSE_CAPACITY.weightGrams / 1000,
+    capacityLitres: WAREHOUSE_CAPACITY.volumeMl / 1000,
+    usedKg: Math.round((used.weightGrams / 1000) * 10) / 10,
+    usedLitres: Math.round((used.volumeMl / 1000) * 10) / 10,
+    remainingAr: signedCapacityAr(remaining),
+    batches,
+    surplusExitOnly,
+    surplusAr: surplusExitOnly
+      ? 'فائض فوق السعة: خروج فقط — يُصرَّف بالبيع/التوزيع لمحلات المالك ولا يدخل جديد حتى يعود داخل 40 كجم/80 لتر، ولا يُصادَر'
+      : 'داخل السعة: الدخول والخروج بحدّ الوزن والحجم معًا',
+    ownerShopKeys: ownerShops.map((s) => s.key),
+    ownerShopsAr: ownerShops.length > 0
+      ? `يخدم محلات مالكه فقط: ${ownerShops.map((s) => s.key).join('، ')}`
+      : 'لا محلات لنفس المالك بعد — لا يخدم محل غيره مجانًا',
+    kingWithdrawAr: isPrivate
+      ? `سحب الملك من مخزن الشخصية ممنوع: ${kingAuth.reasonAr}`
+      : 'مخزن الملك: سحبه لمحلات الملك استخدام داخلي لمالك واحد',
+  };
+}
+
+// ── بيت البورصة: إيصال لحظي وحجم حقيقي ───────────────────────────────
+
+export interface BourseDealInput {
+  resource: TradedResourceKey;
+  qty: number;
+  side: 'demand' | 'supply';
+  /** Silver per unit actually paid / market price at the trade second. */
+  priceSilver: number;
+  day: number;
+  sourceAr: string;
+}
+
+/**
+ * Mint hash-chained receipts for real trades in the same second they
+ * happen. Only the last receipt per good + today's real volume are
+ * kept (bounded save); the chain head proves nothing was rewritten.
+ */
+export function recordBourseReceipts(
+  book: BourseReceiptBook | undefined,
+  deals: readonly BourseDealInput[]
+): BourseReceiptBook {
+  const next: BourseReceiptBook = {
+    seq: book?.seq ?? 0,
+    headHash: book?.headHash ?? 'GENESIS',
+    day: book?.day ?? (deals[0]?.day ?? 0),
+    lastByResource: { ...(book?.lastByResource ?? {}) },
+    volumeToday: { ...(book?.volumeToday ?? {}) },
+  };
+  for (const deal of deals) {
+    const qty = Math.floor(deal.qty);
+    if (qty <= 0 || !Number.isFinite(deal.priceSilver) || deal.priceSilver < 0) continue;
+    if (deal.day !== next.day) {
+      next.day = deal.day;
+      next.volumeToday = {};
+    }
+    next.seq += 1;
+    const receipt: TradeReceipt = createReceipt(
+      next.headHash === 'GENESIS' ? null : ({ hash: next.headHash } as TradeReceipt),
+      {
+        id: `deal-${next.seq}`,
+        seq: next.seq,
+        tick: deal.day,
+        resource: deal.resource,
+        qty,
+        priceSilver: Math.round(deal.priceSilver * qty * 2) / 2,
+        buyer: deal.side === 'demand' ? deal.sourceAr : 'السوق/المحل',
+        seller: deal.side === 'supply' ? deal.sourceAr : 'السوق/المحل',
+      }
+    );
+    next.headHash = receipt.hash;
+    next.lastByResource[deal.resource] = {
+      ...receipt,
+      side: deal.side,
+      unitPriceSilver: deal.priceSilver,
+      day: deal.day,
+      sourceAr: deal.sourceAr,
+    };
+    next.volumeToday[deal.resource] = (next.volumeToday[deal.resource] ?? 0) + qty;
+  }
+  return next;
+}
+
+export interface BourseHouseView {
+  lastDealAr: string;
+  volumeAr: string;
+  offersQty: number;
+  offersAr: string;
+  requestsQty: number;
+  requestsAr: string;
+  movementReasonAr: string;
+}
+
+export function bourseHouseView(args: {
+  resource: TradedResourceKey;
+  priceSilver: number;
+  previousPriceSilver: number;
+  receipts: BourseReceiptBook | undefined;
+  facilities: readonly StorageFacility[];
+  cashSilverOf: (owner: OwnerSeat) => number;
+  dailyBought: number;
+  dailySold: number;
+  livePressure: number;
+  marketStoryAr: string | null;
+}): BourseHouseView {
+  const good = args.resource as StorageGood;
+  const phys = GOOD_PHYSICAL[good];
+  const last = args.receipts?.lastByResource[args.resource];
+  const volumeToday = args.receipts?.volumeToday[args.resource] ?? 0;
+  // Standing offers = real shelf stock in shops, priced at broker ask.
+  // Standing requests = real shelf deficit below target, bounded by
+  // the shop's cash + physical room (broker bid side). Neither is an
+  // invented order book: both read live shelves.
+  let offersQty = 0;
+  let requestsQty = 0;
+  let bestAsk: number | null = null;
+  let bestBid: number | null = null;
+  if (phys) {
+    for (const shop of args.facilities) {
+      if (shop.kind !== 'shop') continue;
+      const stock = Math.max(0, Math.floor(shop.stock[good] ?? 0));
+      const room = maxAdditionalUnits(shop.stock, good, SHOP_CAPACITY);
+      const quote = brokerQuote({
+        resource: args.resource,
+        midSilver: args.priceSilver,
+        stock,
+        capacity: Math.max(1, stock + room),
+        cashSilver: Math.max(0, args.cashSilverOf(shop.owner)),
+        reputation: 50,
+        competitors: Math.max(0, args.facilities.filter((f) => f.kind === 'shop').length - 1),
+      });
+      if (stock > 0) {
+        offersQty += stock;
+        bestAsk = bestAsk === null ? quote.askSilver : Math.min(bestAsk, quote.askSilver);
+      }
+      const deficit = Math.max(0, phys.targetStock - stock);
+      const request = Math.min(deficit, quote.maxBuyQty, room);
+      if (request > 0) {
+        requestsQty += request;
+        bestBid = bestBid === null ? quote.bidSilver : Math.max(bestBid, quote.bidSilver);
+      }
+    }
+  }
+  const diff = Math.round((args.priceSilver - args.previousPriceSilver) * 2) / 2;
+  const recorded = volumeToday > 0 || args.dailyBought > 0 || args.dailySold > 0 || !!last;
+  const movementReasonAr = args.marketStoryAr
+    ? `سبب الحركة المسجل: ${args.marketStoryAr}`
+    : !recorded
+      ? 'لا حركة مسجلة بعد — لا سبب مخترع'
+      : `سبب الحركة من صفقات مسجلة: طلب شراء ${args.dailyBought} وعرض بيع ${args.dailySold} اليوم، وحجم صفقات حقيقية ${volumeToday} وحدة، وضغط لحظي ${Math.round(args.livePressure * 100) / 100} فضة${diff !== 0 ? ` — السعر ${diff > 0 ? 'صعد' : 'هبط'} ${Math.abs(diff)} فضة عن إغلاق أمس` : ' — السعر ثابت عن إغلاق أمس'}`;
+  return {
+    lastDealAr: last
+      ? `آخر صفقة لحظية: ${last.qty} وحدة بسعر ${last.unitPriceSilver} فضة للوحدة (إجمالي ${last.priceSilver} فضة) — ${last.sourceAr}، يوم ${last.day}، إيصال #${last.seq} ${last.hash.slice(0, 8)}`
+      : 'لا صفقة مسجلة بعد لهذه السلعة — أول صفقة حقيقية تصدر إيصالها في نفس الثانية',
+    volumeAr: `حجم صفقات حقيقية اليوم: ${volumeToday} وحدة (طلب ${args.dailyBought} / عرض ${args.dailySold})`,
+    offersQty,
+    offersAr: offersQty > 0
+      ? `عروض بيع على رفوف المحلات: ${offersQty} وحدة${bestAsk !== null ? ` من ${bestAsk} فضة` : ''}`
+      : 'لا عروض بيع: رفوف المحلات فارغة من هذه السلعة',
+    requestsQty,
+    requestsAr: requestsQty > 0
+      ? `طلبات شراء المحلات (عجز الرف): ${requestsQty} وحدة${bestBid !== null ? ` حتى ${bestBid} فضة` : ''}`
+      : 'لا طلبات شراء: رفوف المحلات عند المستهدف أو بلا سيولة/مكان',
+    movementReasonAr,
+  };
+}

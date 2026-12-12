@@ -190,11 +190,6 @@ export function BuildingInfoCard({
               سعة التخزين: {info.storageCapacityKg} كجم / {info.storageCapacityLitres} لتر — لكل سلعة وزن وحجم، والمخزن يخدم محلات مالكه فقط
             </p>
           )}
-          {info.storageBonus !== null && (
-            <p className="text-xs font-bold leading-5 text-[#4F3F2B]">
-              يوسّع مخزن المملكة: +{info.storageBonus} لكل سلعة
-            </p>
-          )}
           {info.graves !== null && (
             <p className="text-xs font-bold leading-5 text-[#4F3F2B]">
               قبور: {info.graves} قبراً في القطعة الواحدة

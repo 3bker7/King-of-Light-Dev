@@ -238,10 +238,9 @@ export function baseUnitChangeImpact(good: StorageGood, newWeightGrams: number):
 export const VOLUME_CALIBRATION_DECISION = {
   /** Adopted test volume stays (owner weight 20/40 kg untouched). */
   adopted: { shop: SHOP_CAPACITY, warehouse: WAREHOUSE_CAPACITY },
-  /** Gemini proposal 45/90 L (median 1.5 ml/g x 1.5 margin): a
-   *  proposal, not a decision — NOT adopted without a composed
-   *  real play basket that fails 40/80 and passes 45/90. */
-  proposalVolumeMl: { shop: 45_000, warehouse: 90_000 },
+  /** The larger-volume proposal is REJECTED (houses unification):
+   *  volume has ONE source — SHOP/WAREHOUSE_CAPACITY 40/80 L. No
+   *  competing proposal numbers live in the code to drift back. */
   proposalAdopted: false,
   /** Draft baskets as received: no composition declared, so they
    *  cannot prove 45/90. Shop basket fits 40 L already; warehouse

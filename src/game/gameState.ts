@@ -134,6 +134,7 @@ import {
   sanitizeCoverDaysOnHydrate,
 } from './economy';
 import { applyInstantTrades, netInstantTrades } from './liveBourse';
+import { recordBourseReceipts } from './houses';
 import {
   appendMarketStory,
   buildPriceMoveEntries,
@@ -1501,6 +1502,14 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     dailyBought: sanitizeTradeVolumesOnHydrate(saved.dailyBought),
     dailySold: sanitizeTradeVolumesOnHydrate(saved.dailySold),
     livePressure: saved.livePressure && typeof saved.livePressure === 'object' ? saved.livePressure : undefined,
+    bourseReceipts:
+      saved.bourseReceipts && typeof saved.bourseReceipts === 'object'
+      && Number.isInteger(saved.bourseReceipts.seq) && saved.bourseReceipts.seq >= 0
+      && typeof saved.bourseReceipts.headHash === 'string'
+      && saved.bourseReceipts.lastByResource && typeof saved.bourseReceipts.lastByResource === 'object'
+      && saved.bourseReceipts.volumeToday && typeof saved.bourseReceipts.volumeToday === 'object'
+        ? saved.bourseReceipts
+        : undefined,
     liveInstantToday: saved.liveInstantToday && typeof saved.liveInstantToday === 'object'
       ? { bought: sanitizeTradeVolumesOnHydrate(saved.liveInstantToday.bought), sold: sanitizeTradeVolumesOnHydrate(saved.liveInstantToday.sold) }
       : undefined,
@@ -2569,6 +2578,20 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       );
       // V3.76 live bourse: chain trades move prices in the SAME second.
       const instantRes = applyInstantTrades(state.prices, state.livePressure ?? {}, netInstantTrades(chainRes.tradeEvents));
+      // Houses unification: every real chain deal mints its instant
+      // receipt in this same second (gross qty = real volume; the
+      // price impact above nets matched legs, the receipt book does
+      // not hide either side).
+      const nextBourseReceipts = chainRes.tradeEvents.length > 0
+        ? recordBourseReceipts(state.bourseReceipts, chainRes.tradeEvents.map((t) => ({
+            resource: t.resource,
+            qty: t.qty,
+            side: t.side,
+            priceSilver: state.prices[t.resource] ?? 0,
+            day: state.day,
+            sourceAr: t.side === 'demand' ? 'طلب شراء سلسلة/محل' : 'عرض بيع سلسلة/محل',
+          })))
+        : state.bourseReceipts;
       let nextPrices = instantRes.prices;
       let nextLivePressure = instantRes.pressure;
       let nextLiveInstantToday = state.liveInstantToday;
@@ -3698,6 +3721,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         dailySold: nextDailySold,
         livePressure: nextLivePressure,
         liveInstantToday: nextLiveInstantToday,
+        bourseReceipts: nextBourseReceipts,
         tickerMessage: nextTicker,
         villagesJoined: nextVillagesJoined,
         lastJoinedVillageCubeId,
@@ -4707,6 +4731,14 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         prices: kingInstant.prices,
         livePressure: kingInstant.pressure,
         liveInstantToday: instantToday,
+        bourseReceipts: recordBourseReceipts(state.bourseReceipts, [{
+          resource: action.resource,
+          qty: result.tradedQty,
+          side: action.side === 'buy' ? 'demand' : 'supply',
+          priceSilver: result.tradedQty > 0 ? result.totalSilverMoved / result.tradedQty : 0,
+          day: state.day,
+          sourceAr: action.side === 'buy' ? 'الملك اشترى من البورصة' : 'الملك باع في البورصة',
+        }]),
         dailyBought: result.dailyBought,
         dailySold: result.dailySold,
         satisfaction: applyArrearsCap(evalNeeds.satisfaction, arrearsWithIstisna(state.arrears, state.constructionIstisna), state.population),
