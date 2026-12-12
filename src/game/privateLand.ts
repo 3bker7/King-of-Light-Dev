@@ -545,6 +545,55 @@ export function businessTaxPayable(input: {
   return Math.min(compliantDue, Math.max(0, wealth - reserve));
 }
 
+/**
+ * V3.72 — founder persona: motivations, memory, risk (ChatGPT
+ * summary). Derived at read time, never stored: motivation from
+ * ambition, memory from the citizen's OWN royal record (grants and
+ * approvals warm him, takes and a recent denial cool him, decaying
+ * with age), risk appetite from ambition, generosity and his cash
+ * buffer. Candidate ranking reads skill first, then persona — two
+ * equally skilled citizens are no longer separated by raw wealth
+ * alone, so different peoples found different kingdoms.
+ */
+export interface FounderPersona {
+  motivation: number;
+  memory: number;
+  risk: number;
+  score: number;
+}
+
+const AMBITION_MOTIVATION: Record<string, number> = {
+  driven: 90, ambitious: 75, balanced: 50, easygoing: 35, content: 20,
+};
+
+export function founderPersona(citizen: Citizen, currentMonth: number): FounderPersona {
+  const motivation = AMBITION_MOTIVATION[citizen.traits?.ambition ?? ''] ?? 50;
+  let memory = 0;
+  for (const e of citizen.royalMemory ?? []) {
+    const age = Math.max(0, currentMonth - e.month);
+    const decay = Math.pow(0.5, age / 4);
+    const weight = Math.min(24, 6 + Math.floor(Math.max(0, e.amount) / 4)) * decay;
+    if (e.kind === 'grant_received' || e.kind === 'land_approved' || e.kind === 'covenant_kept' || e.kind === 'rate_eased') {
+      memory += weight;
+    } else if (e.kind === 'take_suffered' || e.kind === 'covenant_broken' || e.kind === 'rate_raised' || e.kind === 'inspection_suffered') {
+      memory -= weight;
+    }
+  }
+  if (typeof citizen.deniedLandMonth === 'number') {
+    const age = Math.max(0, currentMonth - citizen.deniedLandMonth);
+    memory -= 20 * Math.pow(0.5, age / 4);
+  }
+  memory = Math.max(-50, Math.min(50, Math.round(memory)));
+  const wealth = Math.max(0, Math.floor(citizen.wealth));
+  const buffer = wealth >= 300 ? 30 : wealth >= 150 ? 20 : wealth >= 75 ? 10 : wealth < 25 ? -10 : 0;
+  const generosity = citizen.traits?.generosity;
+  const guard = generosity === 'stingy' ? -12 : generosity === 'tight' ? -6
+    : generosity === 'generous' ? 6 : generosity === 'giving' ? 3 : 0;
+  const risk = Math.max(0, Math.min(100, Math.round(motivation * 0.6 + buffer + guard)));
+  const score = Math.max(-100, Math.min(100, Math.round(motivation + memory + risk / 2 - 50)));
+  return { motivation, memory, risk, score };
+}
+
 export function meetsBusinessRequesterTraits(
   citizen: Citizen,
   themeId: ThemeId
@@ -966,9 +1015,13 @@ export function runMonthlyLandRequests(input: {
     if (candidates.length === 0) continue;
 
     // The skilled unemployed outranks the rich unskilled: skill first,
-    // then wealth, then id (deterministic).
+    // then founder persona (V3.72 motivation/memory/risk), then
+    // wealth, then id (deterministic).
     candidates.sort((a, b) => {
       if (b.skill !== a.skill) return b.skill - a.skill;
+      const pa = founderPersona(a.citizen, currentMonth).score;
+      const pb = founderPersona(b.citizen, currentMonth).score;
+      if (pb !== pa) return pb - pa;
       if (b.citizen.wealth !== a.citizen.wealth) {
         return b.citizen.wealth - a.citizen.wealth;
       }
