@@ -109,6 +109,51 @@ export function pickRichPartner(input: {
   return best;
 }
 
+export interface PartnerContribution {
+  citizenId: number;
+  amountGold: number;
+}
+
+/**
+ * V3.104 — citizen syndicate (measured seed11 no-tax: mill plan 131,
+ * founder self ~57, deficit ~74; no single citizen held deficit +
+ * reserve, so the chain stopped at wheat for 36 months while the
+ * treasury sat on thousands a no-tax kingdom may not spend). Citizens
+ * pool real surplus above their own reserve as musharaka partners —
+ * each contribution is his own money at real risk, distributions
+ * pro-rata, nobody drained below reserve, no treasury gold, no mint.
+ * A single sufficient partner is still preferred (smallest sufficient,
+ * V3.97); pooling only when no one citizen can carry it alone.
+ * Smallest surpluses first so many citizens share the stake and the
+ * unique value; deterministic by surplus then id.
+ */
+export function pickPartnerSyndicate(input: {
+  citizens: readonly Citizen[];
+  founderId: number;
+  amountGold: number;
+  reserveGold: number;
+}): PartnerContribution[] | null {
+  const amount = clean(input.amountGold);
+  if (amount <= 0) return null;
+  const reserve = clean(input.reserveGold);
+  const single = pickRichPartner(input);
+  if (single) return [{ citizenId: single.id, amountGold: amount }];
+  const pool = input.citizens
+    .filter((c) => c.id !== input.founderId)
+    .map((c) => ({ id: c.id, surplus: clean(c.wealth) - reserve }))
+    .filter((e) => e.surplus > 0)
+    .sort((a, b) => a.surplus - b.surplus || a.id - b.id);
+  const out: PartnerContribution[] = [];
+  let remaining = amount;
+  for (const e of pool) {
+    if (remaining <= 0) break;
+    const give = Math.min(e.surplus, remaining);
+    out.push({ citizenId: e.id, amountGold: give });
+    remaining -= give;
+  }
+  return remaining <= 0 && out.length > 1 ? out : null;
+}
+
 export function computeFinancingAlternatives(input: {
   plan: FinancingPlanLike;
   treasuryGold: number;
@@ -129,6 +174,14 @@ export function computeFinancingAlternatives(input: {
     amountGold: amount,
     reserveGold: input.reserveGold,
   });
+  const syndicate = partner
+    ? null
+    : pickPartnerSyndicate({
+        citizens: input.citizens,
+        founderId: input.founderId,
+        amountGold: amount,
+        reserveGold: input.reserveGold,
+      });
   const crownBlocked = amount > 0 && treasury < amount;
   const crownBlockedAr = crownBlocked
     ? `الخزينة (${treasury}) لا تكفي التمويل (${amount} ذهب)`
@@ -196,13 +249,15 @@ export function computeFinancingAlternatives(input: {
       monthlyInstallmentGold: 0,
       partnerCitizenId: partner ? partner.id : null,
       partnerNameAr: partner ? partner.name : null,
-      eligible: partner !== null,
-      blockedAr: partner
+      eligible: partner !== null || syndicate !== null,
+      blockedAr: partner || syndicate
         ? ''
-        : 'لا مواطن غني سيولته تكفي التمويل فوق احتياطيه الآن',
+        : 'لا مواطن ولا مجموعة مواطنين فائضهم فوق احتياطيهم يكفي التمويل الآن',
       costAr: partner
         ? `يدفع ${partner.name} ${amount} ذهب من ماله مقابل حصة ${sharePct}٪ من صافي الربح — الخزينة تدفع صفراً`
-        : 'الخزينة تدفع صفراً؛ الغني يموّل من ماله',
+        : syndicate
+          ? `يتشارك ${syndicate.length} مواطنين من فائضهم فوق احتياطيهم بمبلغ ${amount} ذهب مقابل حصة ${sharePct}٪ من صافي الربح توزع عليهم بنسبة مساهمة كل منهم — الخزينة تدفع صفراً`
+          : 'الخزينة تدفع صفراً؛ المواطنون يموّلون من مالهم',
       riskAr: 'الغني يتحمل مخاطرة الشراكة: شهر الخسارة بلا توزيع، وثروته تعمل بدل أن ترقد',
     },
   ];
@@ -213,6 +268,7 @@ export function createInvestmentContract(input: {
   kind: InvestmentFinanceKind;
   founderId: number;
   partnerCitizenId?: number | null;
+  partners?: PartnerContribution[];
   cubeId: number;
   amountGold: number;
   planTotal: number;
@@ -232,7 +288,12 @@ export function createInvestmentContract(input: {
     kind: input.kind,
     founderId: input.founderId,
     partnerCitizenId:
-      input.kind === 'rich_musharaka' ? input.partnerCitizenId ?? null : null,
+      input.kind === 'rich_musharaka'
+        ? input.partnerCitizenId ?? input.partners?.[0]?.citizenId ?? null
+        : null,
+    ...(input.kind === 'rich_musharaka' && input.partners && input.partners.length > 1
+      ? { partners: input.partners.map((p) => ({ ...p })) }
+      : {}),
     cubeId: input.cubeId,
     amountGold: amount,
     marginGold: margin,
@@ -321,15 +382,26 @@ export function settleInvestmentContractsMonth(input: {
     }
     wealthById.set(contract.founderId, founderWealth - paid);
     if (contract.kind === 'rich_musharaka' && contract.partnerCitizenId != null) {
-      const partnerWealth = wealthById.get(contract.partnerCitizenId);
-      if (partnerWealth !== undefined) {
-        wealthById.set(contract.partnerCitizenId, partnerWealth + paid);
-      } else {
-        // Partner gone (death/emigration): distribution falls to the
-        // treasury rather than vanishing — gold is conserved.
-        gold += paid;
-        collectedGold += paid;
-      }
+      // V3.104 syndicate: distribution pro-rata to real contributions,
+      // deterministic remainder to the first partner; a gone partner's
+      // share falls to the treasury — gold is conserved exactly.
+      const shares =
+        contract.partners && contract.partners.length > 1
+          ? contract.partners
+          : [{ citizenId: contract.partnerCitizenId, amountGold: contract.amountGold }];
+      const totalShares = shares.reduce((a, p) => a + clean(p.amountGold), 0) || 1;
+      let distributed = 0;
+      shares.forEach((p, i) => {
+        const part =
+          i === shares.length - 1
+            ? paid - distributed
+            : Math.floor((paid * clean(p.amountGold)) / totalShares);
+        distributed += part;
+        if (part <= 0) return;
+        const w = wealthById.get(p.citizenId);
+        if (w !== undefined) wealthById.set(p.citizenId, w + part);
+        else { gold += part; collectedGold += part; }
+      });
     } else {
       gold += paid;
       collectedGold += paid;
@@ -381,7 +453,14 @@ export function citizenFinanceView(input: {
   for (const c of input.contracts) {
     if (c.status !== 'active') continue;
     if (c.founderId === input.citizenId) outstandingGold += clean(c.outstandingGold);
-    if (c.partnerCitizenId === input.citizenId) {
+    if (c.partners && c.partners.length > 1) {
+      const mine = c.partners.find((p) => p.citizenId === input.citizenId);
+      if (mine && c.amountGold > 0) {
+        partnerCapitalGold += Math.floor(
+          (clean(c.outstandingGold) * clean(mine.amountGold)) / c.amountGold
+        );
+      }
+    } else if (c.partnerCitizenId === input.citizenId) {
       partnerCapitalGold += clean(c.outstandingGold);
     }
   }
@@ -423,11 +502,40 @@ export function sanitizeInvestmentContractsOnHydrate(
       livingCitizenIds.has(c.partnerCitizenId)
         ? c.partnerCitizenId
         : null;
+    // V3.104 syndicate hydrate law: living partners only, deduped,
+    // founder never his own partner, contributions rescaled to sum
+    // exactly amountGold (forged sums cannot mint distribution).
+    let partners: PartnerContribution[] | undefined;
+    if (c.kind === 'rich_musharaka' && Array.isArray(c.partners)) {
+      const seen = new Set<number>();
+      const raw = c.partners
+        .filter(
+          (p): p is PartnerContribution =>
+            !!p && typeof p.citizenId === 'number' &&
+            livingCitizenIds.has(p.citizenId) && p.citizenId !== c.founderId &&
+            clean(p.amountGold) > 0 && !seen.has(p.citizenId) &&
+            (seen.add(p.citizenId), true)
+        )
+        .map((p) => ({ citizenId: p.citizenId, amountGold: clean(p.amountGold) }));
+      const sum = raw.reduce((a, p) => a + p.amountGold, 0);
+      if (raw.length > 1 && sum > 0) {
+        let acc = 0;
+        partners = raw.map((p, i) => {
+          const v = i === raw.length - 1
+            ? amountGold - acc
+            : Math.floor((amountGold * p.amountGold) / sum);
+          acc += v;
+          return { citizenId: p.citizenId, amountGold: Math.max(0, v) };
+        }).filter((p) => p.amountGold > 0);
+        if (partners.length <= 1) partners = undefined;
+      }
+    }
     out.push({
       id: c.id,
       kind: c.kind as InvestmentFinanceKind,
       founderId: c.founderId,
-      partnerCitizenId,
+      partnerCitizenId: partners ? partners[0].citizenId : partnerCitizenId,
+      ...(partners ? { partners } : {}),
       cubeId: typeof c.cubeId === 'number' ? Math.trunc(c.cubeId) : -1,
       amountGold,
       marginGold,

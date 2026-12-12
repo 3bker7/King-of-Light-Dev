@@ -1957,6 +1957,10 @@ export interface LandRequest {
   assetFinancingGold?: number;
   workingCapitalFinancingGold?: number;
   reserveGold?: number;
+  /** V3.104 partner safety reserve = half crown plot (owner reserve law);
+   *  founder reserve may be a full plot for the driven — partners are
+   *  never gated by the founder's larger reserve. */
+  partnerReserveGold?: number;
   /** V3.69 working capital — crew wages + first input stock, named
    *  separately from the half-to-one-plot owner reserve. */
   workingCapitalGold?: number;
@@ -1982,8 +1986,12 @@ export interface InvestmentContract {
   id: string;
   kind: InvestmentFinanceKind;
   founderId: number;
-  /** Rich partner citizen for rich_musharaka; null = the treasury. */
+  /** Rich partner citizen for rich_musharaka; null = the treasury.
+   *  V3.104: first/largest syndicate partner (legacy readers). */
   partnerCitizenId: number | null;
+  /** V3.104 citizen syndicate: every partner's real contribution.
+   *  Sum === amountGold for rich_musharaka. Absent = single partner. */
+  partners?: Array<{ citizenId: number; amountGold: number }>;
   cubeId: number;
   /** Capital advanced to the founder at approval. */
   amountGold: number;

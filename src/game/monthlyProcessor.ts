@@ -2,7 +2,7 @@ import { runAgingAndMilestones } from './aging';
 import { computeUpkeepDue, runClassMonthlyPass, runUpkeep, CLOSURE_NO_SALE_MONTHS } from './classes';
 import { sellClosedBusinessStock } from './closureSale';
 import { addToPrivateBooks, snapshotPrivateBooks } from './privateBooks';
-import { pickRichPartner, settleInvestmentContractsMonth } from './investmentFinance';
+import { pickPartnerSyndicate, settleInvestmentContractsMonth } from './investmentFinance';
 import { runMonthlyToolService, type ToolServiceStats } from './toolService';
 import {
   runLivingAllowance,
@@ -1967,10 +1967,10 @@ export function runMonthlyProcessor(
   if (isOffline) {
     for (const req of [...nextLandRequests]) {
       const grantAsk = Math.max(0, Math.floor(req.grantAsk ?? 0));
-      const reserveGold = Math.max(0, Math.floor(req.reserveGold ?? 0));
+      const reserveGold = Math.max(0, Math.floor(req.partnerReserveGold ?? Math.ceil((req.reserveGold ?? 0) / 2)));
       const partner =
         grantAsk > 0
-          ? pickRichPartner({
+          ? pickPartnerSyndicate({
               citizens,
               founderId: req.citizenId,
               amountGold: grantAsk,
@@ -2007,7 +2007,7 @@ export function runMonthlyProcessor(
         approve,
         rejectReason: 'cost_too_high',
         financeKind,
-        partnerCitizenId: partner?.id ?? null,
+        partnerCitizenId: null, // V3.104 resolve pools the syndicate itself
         prices: input.prices,
         payrollDueGold: wageRes.dueSilver / 100,
       });

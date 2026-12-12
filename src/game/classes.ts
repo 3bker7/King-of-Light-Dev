@@ -209,7 +209,15 @@ export function buildClassContext(
       contract.founderId,
       (debtByCitizen.get(contract.founderId) ?? 0) + outstanding
     );
-    if (contract.partnerCitizenId != null) {
+    if (contract.partners && contract.partners.length > 1 && contract.amountGold > 0) {
+      for (const p of contract.partners) {
+        partnerCapitalByCitizen.set(
+          p.citizenId,
+          (partnerCapitalByCitizen.get(p.citizenId) ?? 0) +
+            Math.floor((outstanding * Math.max(0, Math.floor(p.amountGold))) / contract.amountGold)
+        );
+      }
+    } else if (contract.partnerCitizenId != null) {
       partnerCapitalByCitizen.set(
         contract.partnerCitizenId,
         (partnerCapitalByCitizen.get(contract.partnerCitizenId) ?? 0) + outstanding

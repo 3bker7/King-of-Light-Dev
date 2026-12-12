@@ -28,7 +28,9 @@ import { findPalaceCube, getCubePurchasePrice } from './production';
 import { validateFreeSpaceForCandidate } from '../world3d/freeSpace';
 import {
   createInvestmentContract,
+  pickPartnerSyndicate,
   pickRichPartner,
+  type PartnerContribution,
 } from './investmentFinance';
 import type {
   BusinessSignalKind,
@@ -499,6 +501,8 @@ export interface InvestmentPlan {
   reserveSelfGold: number;
   /** Reserve he cannot yet hold — named, never financed. */
   reserveShortfallGold: number;
+  /** V3.104 half-plot partner safety reserve. */
+  partnerReserveGold: number;
 }
 export function computeInvestmentPlan(input: {
   citizen: Citizen;
@@ -540,7 +544,12 @@ export function computeInvestmentPlan(input: {
   const crewWageMonth = crew * (WAGE_BY_THEME[input.themeId] ?? 12);
   const workingCapitalGold = 2 * crewWageMonth + crew;
   const planTotal = landPrice + projectCost + workingCapitalGold + reserveGold;
-  const selfContribution = Math.max(0, Math.floor(input.citizen.wealth));
+  // V3.104: the silver wage purse is real money (candidate gate
+  // already counted it); ignoring it here inflated every deficit.
+  const selfContribution = Math.max(
+    0,
+    Math.floor(input.citizen.wealth + (input.citizen.wageSilver ?? 0) / 100)
+  );
   // V3.77 grant separation (ChatGPT HOLD): financing funds the
   // productive asset and the working capital, NEVER the founder's
   // reserve. His wealth covers the reserve first; only what remains
@@ -570,6 +579,7 @@ export function computeInvestmentPlan(input: {
     workingCapitalFinancingGold,
     reserveSelfGold,
     reserveShortfallGold,
+    partnerReserveGold: Math.ceil(crownPlot / 2),
   };
 }
 
@@ -1091,11 +1101,11 @@ export function runMonthlyLandRequests(input: {
       cand.plan.reserveShortfallGold <= 0 &&
       (cand.plan.grantAsk <= 0 ||
         (grantSlotUsed < GRANT_REQUESTS_PER_MONTH && cand.plan.grantAsk <= grantCap) ||
-        pickRichPartner({
+        pickPartnerSyndicate({
           citizens: input.citizens,
           founderId: cand.citizen.id,
           amountGold: cand.plan.grantAsk,
-          reserveGold: cand.plan.reserveGold,
+          reserveGold: cand.plan.partnerReserveGold,
         }) !== null)
     );
     if (!best) continue;
@@ -1119,6 +1129,7 @@ export function runMonthlyLandRequests(input: {
       assetFinancingGold: best.plan.assetFinancingGold,
       workingCapitalFinancingGold: best.plan.workingCapitalFinancingGold,
       reserveGold: best.plan.reserveGold,
+      partnerReserveGold: best.plan.partnerReserveGold,
       workingCapitalGold: best.plan.workingCapitalGold,
       projectCost: best.plan.projectCost,
       planTotal: best.plan.planTotal,
@@ -1325,20 +1336,29 @@ export function resolveLandRequest(input: {
   // a rich partner advances his own liquidity instead of the treasury.
   const financeKind: InvestmentFinanceKind =
     grantAsk > 0 ? input.financeKind ?? 'qard_hasan' : 'qard_hasan';
-  const partner =
-    financeKind === 'rich_musharaka' && grantAsk > 0
-      ? input.citizens.find((c) => c.id === input.partnerCitizenId) ??
-        pickRichPartner({
+  const explicitPartner =
+    financeKind === 'rich_musharaka' && grantAsk > 0 && input.partnerCitizenId != null
+      ? input.citizens.find((c) => c.id === input.partnerCitizenId) ?? null
+      : null;
+  const syndicate: PartnerContribution[] | null =
+    financeKind === 'rich_musharaka' && grantAsk > 0 && !explicitPartner
+      ? pickPartnerSyndicate({
           citizens: input.citizens,
           founderId: req.citizenId,
           amountGold: grantAsk,
-          reserveGold: livePlan?.reserveGold ?? req.reserveGold ?? 0,
+          reserveGold: livePlan?.partnerReserveGold ?? req.partnerReserveGold ?? Math.ceil((req.reserveGold ?? 0) / 2),
         })
       : null;
+  const partner =
+    explicitPartner ??
+    (syndicate
+      ? input.citizens.find((c) => c.id === syndicate[0].citizenId) ?? null
+      : null);
   if (
     financeKind === 'rich_musharaka' && grantAsk > 0 &&
     (!partner || partner.id === req.citizenId ||
-      Math.floor(partner.wealth) < grantAsk + (req.reserveGold ?? 0))
+      (explicitPartner !== null &&
+        Math.floor(partner.wealth) < grantAsk + (req.reserveGold ?? 0)))
   ) {
     return {
       cubes: input.cubes,
@@ -1436,22 +1456,28 @@ export function resolveLandRequest(input: {
       : financeKind === 'istisna'
         ? `استصناع مشروع المواطن ${citizen.name}`
         : financeKind === 'rich_musharaka'
-          ? `شراكة المواطن الغني ${partner?.name ?? ''} في مشروع ${citizen.name}`
+          ? syndicate && syndicate.length > 1
+            ? `شراكة ${syndicate.length} مواطنين في مشروع ${citizen.name}`
+            : `شراكة المواطن الغني ${partner?.name ?? ''} في مشروع ${citizen.name}`
           : `قرض حسن استثماري للمواطن ${citizen.name} (يُسدد أصله فقط)`;
   let grantSlice = slice;
   let grantMoved = 0;
   if (grantAsk > 0 && financeKind === 'rich_musharaka' && partner) {
-    // Rich partner's own liquidity moves to the founder; the treasury
-    // is untouched and citizen wealth in total is conserved.
+    // Partners' own liquidity moves to the founder (V3.104 syndicate:
+    // each pays exactly his recorded contribution); the treasury is
+    // untouched and citizen wealth in total is conserved.
+    const contributions: PartnerContribution[] =
+      syndicate ?? [{ citizenId: partner.id, amountGold: grantAsk }];
+    const byId = new Map(contributions.map((p) => [p.citizenId, p.amountGold]));
     grantSlice = {
       ...slice,
-      citizens: input.citizens.map((c) =>
-        c.id === partner.id
-          ? { ...c, wealth: Math.floor(c.wealth) - grantAsk }
-          : c.id === citizen.id
-            ? { ...c, wealth: Math.floor(c.wealth) + grantAsk }
-            : c
-      ),
+      citizens: input.citizens.map((c) => {
+        const give = byId.get(c.id) ?? 0;
+        if (give > 0) return { ...c, wealth: Math.floor(c.wealth) - give };
+        if (c.id === citizen.id)
+          return { ...c, wealth: Math.floor(c.wealth) + grantAsk };
+        return c;
+      }),
     };
     grantMoved = grantAsk;
   } else if (grantAsk > 0) {
@@ -1611,6 +1637,7 @@ export function resolveLandRequest(input: {
             kind: financeKind,
             founderId: citizen.id,
             partnerCitizenId: partner ? partner.id : null,
+            partners: syndicate ?? undefined,
             cubeId: cube.id,
             amountGold: grantMoved,
             planTotal: livePlan?.planTotal ?? req.planTotal ?? req.price + (req.projectCost ?? 0),
@@ -1754,6 +1781,8 @@ export function sanitizePrivateLandOnHydrate(
           ? { grantAsk: Math.max(0, Math.floor(rawSignal.grantAsk)) } : {}),
         ...(typeof rawSignal.reserveGold === 'number' && Number.isFinite(rawSignal.reserveGold)
           ? { reserveGold: Math.max(0, Math.floor(rawSignal.reserveGold)) } : {}),
+        ...(typeof rawSignal.partnerReserveGold === 'number' && Number.isFinite(rawSignal.partnerReserveGold)
+          ? { partnerReserveGold: Math.max(0, Math.floor(rawSignal.partnerReserveGold)) } : {}),
         ...(typeof rawSignal.projectCost === 'number' && Number.isFinite(rawSignal.projectCost)
           ? { projectCost: Math.max(0, Math.floor(rawSignal.projectCost)) } : {}),
         ...(typeof rawSignal.planTotal === 'number' && Number.isFinite(rawSignal.planTotal)

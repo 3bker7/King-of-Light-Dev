@@ -751,7 +751,7 @@ export function AdvisorOverlay({
                       treasuryGold: state.gold,
                       citizens: state.citizens,
                       founderId: req.citizenId,
-                      reserveGold,
+                      reserveGold: req.partnerReserveGold ?? Math.ceil(reserveGold / 2),
                     })
                   : [];
                 const financeView = citizenFinanceView({
