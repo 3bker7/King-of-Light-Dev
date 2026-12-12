@@ -116,7 +116,13 @@ export function totalPracticeMonths(citizen: Citizen): number {
 // a financing remainder that never existed. Full land + full build are
 // still paid in cash by the founder; nothing is granted or minted.
 export const PRIVATE_LAND_PRICE_MULTIPLIER = 0.25; // silver-scale balance: citizen project land below crown price so private founding remains reachable at silver material prices
-export const PRIVATE_LAND_MAX_SHARE = 0.25;
+// V3.103 measured root (seed11): 0.25 of owned cubes (private plots
+// count as owned) equilibria at 3 private plots forever while pop
+// grows 7->24, so seats/poverty/similarity were structurally capped.
+// The guard's own rationale is only "never majority-private": 0.5
+// keeps private <= crown, one plot per owner and every finance gate
+// unchanged.
+export const PRIVATE_LAND_MAX_SHARE = 0.5;
 export const PRIVATE_BUILD_MAX_RETRIES = 3;
 
 export interface PrivateLandLedgerItem {
@@ -152,7 +158,7 @@ export function getPrivatePlotCap(cubes: Cube[]): number {
  * was besieged in month 1 by joining village houses, so no request
  * was ever born and productive seats froze at 6. Private targets may
  * sit on neutral frontier depth <=2 from owned land (never village/
- * rocky/natural — checked by caller); free-space law, 25% cap and
+ * rocky/natural — checked by caller); free-space law, majority cap and
  * every finance gate stay exactly as they were. One eligibility
  * function for generation, pruning, approval and hydrate. */
 export function isPrivateFrontierCube(cubes: Cube[], cube: Cube): boolean {

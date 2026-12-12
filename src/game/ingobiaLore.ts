@@ -100,15 +100,20 @@ export function deriveIngobiaElection(state: GameState): IngobiaElection {
 }
 
 export interface LorePage { textAr: string; image: string; captionAr: string; imagePromptAr: string }
-export interface LoreChapter { level: number; titleAr: string; pages: LorePage[] }
+export interface LoreChapter { level: number; titleAr: string; pages: LorePage[]; locked: boolean; lockAr: string }
+// احمد corrected structure 2026-12-12: chapter 1 part 1 only on
+// new-account registration; chapter 1 part 2 at player level 2;
+// chapter 3 (monopoly) at level 3; level 4 follow-up later.
+// Locked chapters never leak their text — required level named.
 const IMG='/textures/terrain-patterns.jpg';
 export function deriveLoreChapters(state: GameState): LoreChapter[] {
   const shops=state.cubes.filter(c=>c.themeId==='shop'||c.secondThemeId==='shop');
   const privateShops=shops.filter(c=>typeof c.privateOwnerId==='number').length;
   const rumor=state.marketStory.at(-1)?.textAr ?? 'غير منشور — لا إشاعة سوق مسجلة بعد';
+  const playerLevel=Math.max(1,Math.floor(state.personalGoal?.level ?? 1));
   const page=(textAr:string,captionAr:string):LorePage=>({textAr,image:IMG,captionAr,imagePromptAr:`صورة قوية من عصور إنجوبيا نفسها: ${captionAr}، بلا لوجو وبلا علامة AI`});
-  return [
-   {level:1,titleAr:'الفصل 1: إمبراطور الثمانية عشر عامًا',pages:[
+  const all: Array<Omit<LoreChapter,'locked'|'lockAr'>>=[
+   {level:1,titleAr:'الفصل 1 — الجزء 1: إمبراطور الثمانية عشر عامًا (حساب جديد)',pages:[
     page('قامت إنجوبيا على عهد واضح: إمبراطور واحد يحكم 18 سنة فقط.','أرض إنجوبيا الأولى'),
     page('لا يورث الحكم بالدم وحده؛ الكفاءة هي الباب.','باب القصر'),
     page('يختبر الإمبراطور أبناءه واحدًا واحدًا من الأكبر إلى الأصغر.','اختبار الأبناء'),
@@ -116,20 +121,25 @@ export function deriveLoreChapters(state: GameState): LoreChapter[] {
     page('ثم يختار الشعب الأكثر نشاطًا وثقة من المرشحين.','اختيار الشعب'),
     page('لكن الإمبراطور أصابه العقم، فلم يرزق بولي عهد.','العرش بلا وريث'),
     page('وفي الوقت نفسه قامت ثورات داخلية من النبلاء… والقصة مستمرة.','ثورة النبلاء')]},
-   {level:2,titleAr:'الفصل 2: اختبار الأبناء واختيار الشعب',pages:[
-    page('يبدأ الاختبار من الابن الأكبر كما جرى العهد.','الابن الأكبر'),
-    page('لكل ابن 3 سنين كاملة لا تنقص.','ثلاث سنين'),
-    page('ثم يأتي الأصغر فالأصغر حتى آخر المرشحين.','حتى الأصغر'),
-    page('النشاط يظهر في العمل لا في الوعود.','نشاط حقيقي'),
-    page('الثقة تظهر في العقود والتسليم وحفظ الحقوق.','ثقة موثقة'),
-    page('الشعب يختار الأكثر نشاطًا وثقة.','صوت الشعب'),
-    page('لكن لا وريث هذه المرة، فصار الاختيار مصير إنجوبيا كلها.','لا وريث')]},
-   {level:3,titleAr:'الفصل 3: إشاعات واحتكار',pages:[
-    page(`إشاعة السوق المسجلة: ${rumor}`,'سوق إنجوبيا'),
-    page(`محلات المملكة ${shops.length}، منها خاصة ${privateShops} — الاحتكار يقرأ من الملكية الحقيقية.`,'ملكية المحلات'),
-    page('حين تتركز السلعة بيد واحدة ترتفع الإشاعة قبل السعر.','تركز السلعة'),
-    page('النبلاء يهمسون أن العرش الخالي فرصة للسيطرة على الخبز والماء.','همس النبلاء'),
-    page('الشعب لا يصدق كل همسة؛ يطلب عقدًا وتسليمًا وسجلًا.','سجل الشعب'),
-    page('البديل الحقيقي يكسر الاحتكار، والوعد وحده لا يكسره.','بديل حقيقي'),
-    page('قرارك القادم يكتب الصفحة التالية من الفصل.','صفحة لم تكتب بعد')]}];
+   {level:2,titleAr:'الفصل 1 — الجزء 2: لا وريث (المستوى 2)',pages:[
+    page('مرت السنين ولم يولد وريث للعرش.','سنين بلا وريث'),
+    page('النبلاء يتحركون في الظل ويقسمون الولاءات.','تحرك النبلاء'),
+    page('الشعب يسأل: من يحكم بعد الإمبراطور؟','سؤال الشعب'),
+    page('العهد القديم يقول: الاختبار ثم اختيار الشعب.','العهد القديم'),
+    page('لكن لا أبناء يختبرون هذه المرة.','لا مرشحين'),
+    page('صار النشاط والثقة طريق كل مواطن إلى القيادة.','طريق المواطن'),
+    page('ومملكتك نفسها صارت جزءًا من الاختبار.','مملكتك في الاختبار')]},
+   {level:3,titleAr:'الفصل 3: إشاعات واحتكار (المستوى 3)',pages:[
+    page(`النبلاء نشروا إشاعات أن أسعار الموارد سترتفع. المسجل في سوقك: ${rumor}`,'إشاعة السوق'),
+    page('خاف الناس فاشتروا كل المنتجات بكل ثروتهم، فوقعوا في الفخ.','شراء الخوف'),
+    page(`انتهز النبلاء الفرصة واحتكروا السلع بحجة نفادها. محلات مملكتك ${shops.length}، منها خاصة ${privateShops}.`,'احتكار السلع'),
+    page('اشتكى النبلاء للملك أنهم لا يقدرون على السيطرة على المنتجات.','شكوى النبلاء'),
+    page('واشتكى الشعب إلى الملك من الغلاء والندرة.','شكوى الشعب'),
+    page('قدرات الملك لم تعد سليمة، فاضطر لطلب مساعدة النبلاء.','الملك يستعين بالنبلاء'),
+    page('فزاد الاحتكار، وعجز الملك والشعب عن المقاومة… يكمل في المستوى التالي.','زيادة الاحتكار')]}];
+  return all.map(ch=>{
+    const locked=playerLevel<ch.level;
+    return {...ch,locked,pages:locked?[]:ch.pages,
+      lockAr:locked?`مقفل — يفتح عند المستوى ${ch.level} (مستواك ${playerLevel})`:`مفتوح — مستوى ${ch.level}`};
+  });
 }

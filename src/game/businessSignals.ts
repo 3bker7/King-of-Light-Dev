@@ -598,6 +598,23 @@ export function computeBusinessSignals(input: {
       reasonAr:`${input.citizens.length} مواطنًا يأكلون ولا توجد سلسلة قمح ودقيق وخبز في المملكة — أول حلقة مطلوبة مزرعة قمح`});
   }
 
+  // V3.103 chain continuation (measured seed11): wheat_farm was
+  // born but mill/bakery never signalled because wheat never stocked
+  // in the warehouse (shop broker moves it), so chains stopped at
+  // link 1 and kingdoms converged on shop+wheat only. An existing
+  // upstream producer + missing downstream consumer + real
+  // population is a named missing link, derived from recipes.
+  if (input.citizens.length > 0) {
+    for (const [theme, recipe] of Object.entries(CHAIN_RECIPES) as Array<[ThemeId,(typeof CHAIN_RECIPES)[ThemeId]]>) {
+      if (!recipe?.inputResource || hasThemeBuilding(input.cubes, theme)) continue;
+      const ups = upstreamThemes(theme).filter((u) => hasThemeBuilding(input.cubes, u));
+      if (ups.length === 0) continue;
+      put({ kind: theme === 'mill' || theme === 'bakery' ? 'food' : 'work',
+        source: 'missing_link', themeId: theme,
+        reasonAr: `توجد ${themeAr(ups[0])} ولا توجد ${themeAr(theme)} تكمل السلسلة لـ${input.citizens.length} مواطنًا — الحلقة التالية مطلوبة` });
+    }
+  }
+
   // ── 6. Leisure: proven leisure spending with no leisure venue at all.
   const leisureRevenue = Math.max(
     0,

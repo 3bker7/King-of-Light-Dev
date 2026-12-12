@@ -120,5 +120,5 @@ export function deriveDailyBond(state: GameState): DailyBond {
   }
   if (!historyAr.length) historyAr.push('تاريخ عالم: غير منشور — لا حدث مسجل بعد');
   const ingobia = deriveIngobiaElection(state);
-  return { sharedProjectAr, relationsAr, returnSummaryAr, stewardshipAr, emergentAr, councilAr, historyAr, loreAr: [...ingobia.loreAr, ...deriveLoreChapters(state).flatMap(ch=>[`${ch.titleAr} — مستوى ${ch.level}، ${ch.pages.length} صفحات`,...ch.pages.map((pg,i)=>`صفحة ${i+1}: ${pg.textAr} [صورة: ${pg.captionAr}]`)])], electionAr: ingobia.electionAr };
+  return { sharedProjectAr, relationsAr, returnSummaryAr, stewardshipAr, emergentAr, councilAr, historyAr, loreAr: [...ingobia.loreAr, ...deriveLoreChapters(state).flatMap(ch=>[`${ch.titleAr} — ${ch.lockAr}${ch.locked?'':`، ${ch.pages.length} صفحات`}`,...ch.pages.map((pg,i)=>`صفحة ${i+1}: ${pg.textAr} [صورة: ${pg.captionAr}]`)])], electionAr: ingobia.electionAr };
 }
