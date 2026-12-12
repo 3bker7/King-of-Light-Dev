@@ -53,12 +53,36 @@ export const LAND_REQUESTS_PER_THEME_PER_MONTH = 2;
 /**
  * Chain Step 3, element 2: the self-contribution threshold — a
  * requester must own at least this share of (land price + derived
- * build cost). 50%, borrowed from the istisna' self-contribution
+ * build cost). 65% since V3.64 (was 50%), borrowed from the istisna' self-contribution
  * logic (25% there; higher here because this is full ownership, not
  * financing). Reachability is VERIFIED in the element-10 simulation,
  * not claimed here.
  */
-export const SELF_CONTRIBUTION_SHARE = 0.5;
+export const SELF_CONTRIBUTION_SHARE = 0.65;
+/**
+ * V3.64 — investment-grant rhythm (measured V3.62: grant requests
+ * flooded with no rhythm, draining the treasury at -61 gold/month net
+ * of land sales in balanced months 25-36). At most one grant-bearing
+ * request is generated per month and none while a grant request is
+ * still pending the king's decision; a grant is capped at a share of
+ * the treasury surplus above payroll cover, so the grant programme
+ * can never eat the wage fund. Self-funded requests (grant 0) are
+ * never rhythm-limited — the rhythm governs the king's money only.
+ */
+export const GRANT_REQUESTS_PER_MONTH = 1;
+export const GRANT_SURPLUS_SHARE = 0.25;
+export const GRANT_PAYROLL_COVER_MONTHS = 3;
+export function grantCapGold(input: {
+  treasuryGold: number;
+  payrollDueGold: number;
+}): number {
+  const treasury = Number.isFinite(input.treasuryGold)
+    ? Math.max(0, Math.floor(input.treasuryGold)) : 0;
+  const payroll = Number.isFinite(input.payrollDueGold)
+    ? Math.max(0, Math.floor(input.payrollDueGold)) : 0;
+  const surplus = Math.max(0, treasury - GRANT_PAYROLL_COVER_MONTHS * payroll);
+  return Math.floor(GRANT_SURPLUS_SHARE * surplus);
+}
 /** V3.61 — the ordinary citizen's earned path to a grant request:
  *  balanced ambition and no theme skill used to be a life sentence —
  *  however much he saved, the trait gate refused him. Now a citizen
@@ -600,7 +624,7 @@ export function deriveInvestmentOutlook(input: {
       const eligibleNow = remainingGold === 0 && earned && cooldownLeft === 0 && !capFull;
       const blockers: string[] = [];
       if (remainingGold > 0) {
-        blockers.push(`ينقصه ${remainingGold} ذهب ليبلغ مساهمته الذاتية (${Math.ceil(gateGold)} ذهب، نصف الأرض والمشروع)`);
+        blockers.push(`ينقصه ${remainingGold} ذهب ليبلغ مساهمته الذاتية (${Math.ceil(gateGold)} ذهب، ${Math.round(SELF_CONTRIBUTION_SHARE * 100)}٪ من الأرض والمشروع)`);
       }
       if (!earned) {
         blockers.push(`يحتاج ${SAVER_PRACTICE_MONTHS} أشهر عمل حقيقي (عنده ${practiceMonths}) أو مهارة في المشروع أو طموحاً عالياً`);
@@ -660,6 +684,11 @@ export function runMonthlyLandRequests(input: {
   politicsEnabled?: boolean;
   /** Path-memory founder capital threshold multiplier (bounded). */
   founderThresholdMultiplier?: number;
+  /** V3.64 grant rhythm: live treasury + payroll due size the grant
+   *  cap. Absent (direct callers) = uncapped legacy generation, but
+   *  the one-per-month rhythm still binds. */
+  treasuryGold?: number;
+  payrollDueGold?: number;
 }): {
   landRequests: LandRequest[];
   generated: LandRequest[];
@@ -765,6 +794,16 @@ export function runMonthlyLandRequests(input: {
   }
 
   const generated: LandRequest[] = [];
+  // V3.64: one grant decision at a time — a pending grant request
+  // holds the month's slot until the king answers it.
+  let grantSlotUsed = kept.some((r) => (r.grantAsk ?? 0) > 0)
+    ? GRANT_REQUESTS_PER_MONTH : 0;
+  const grantCap = input.treasuryGold === undefined
+    ? Number.POSITIVE_INFINITY
+    : grantCapGold({
+        treasuryGold: input.treasuryGold,
+        payrollDueGold: input.payrollDueGold ?? 0,
+      });
   const themeMonthCount = new Map<ThemeId, number>();
   for (const r of kept) {
     if (r.month === currentMonth) {
@@ -898,7 +937,11 @@ export function runMonthlyLandRequests(input: {
       return a.citizen.id - b.citizen.id;
     });
 
-    const best = candidates[0];
+    const best = candidates.find((cand) =>
+      cand.plan.grantAsk <= 0 ||
+      (grantSlotUsed < GRANT_REQUESTS_PER_MONTH && cand.plan.grantAsk <= grantCap)
+    );
+    if (!best) continue;
     landRequestSeq += 1;
     const newReq: LandRequest = {
       id: `lreq-${currentMonth}-${best.citizen.id}-${landRequestSeq}`,
@@ -919,6 +962,7 @@ export function runMonthlyLandRequests(input: {
       planTotal: best.plan.planTotal,
     };
     generated.push(newReq);
+    if (newReq.grantAsk && newReq.grantAsk > 0) grantSlotUsed += 1;
     pendingCitizenIds.add(best.citizen.id);
     pendingCubeIds.add(best.targetCube.id);
     themeMonthCount.set(theme, (themeMonthCount.get(theme) ?? 0) + 1);
