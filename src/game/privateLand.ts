@@ -52,7 +52,20 @@ import type {
 } from './types';
 
 export const LAND_DENIAL_COOLDOWN_MONTHS = 3;
-export const LAND_REQUEST_EXPIRY_MONTHS = 2;
+/**
+ * V3.108 request life (measured seed11 no-tax): at 2 months every
+ * request died while the founder was still saving toward his live
+ * recomputed ask (wheat founder 36->46->55 gold over m5-m7, ask
+ * shrinking monthly) and the citizen syndicate was still pooling;
+ * expiry reset the founder each time, the bakery never born in
+ * 36 months and population collapsed 35->25. A founder saving
+ * ~9 gold/month from wages needs ~5 months to close a ~40-gold
+ * deficit, so a request lives 6 months — the ask is recomputed
+ * live at approval (V3.77), so a longer life never approves stale
+ * numbers, and invalid founder/plot requests still prune at once.
+ * Measured after: bakery born m14, population stable ~30.
+ */
+export const LAND_REQUEST_EXPIRY_MONTHS = 6;
 /**
  * Chain Step 3, element 2: one signal may father at most two requests
  * for the same theme in one month (flood limit, plan §4).
@@ -438,7 +451,7 @@ export function processPrivateConstruction(input: {
   };
 }
 
-// Element 3.2 & 3.3: Expire unanswered requests (>2 months) & generate at most 1 new request per month
+// Element 3.2 & 3.3: Expire unanswered requests (LAND_REQUEST_EXPIRY_MONTHS) & generate at most 1 new request per month
 /**
  * Chain Step 3, element 2: the self-contribution threshold — the
  * wealth a requester must hold to ask for a theme on a plot.
@@ -870,7 +883,7 @@ export function runMonthlyLandRequests(input: {
     }
   }
 
-  // 1. Prune expired (>= 2 months old) or invalidated requests
+  // 1. Prune expired (>= LAND_REQUEST_EXPIRY_MONTHS old) or invalidated requests
   const kept: LandRequest[] = [];
   const pendingCubeIds = new Set<number>();
   const pendingCitizenIds = new Set<number>();

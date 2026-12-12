@@ -1919,7 +1919,7 @@ export function runMonthlyProcessor(
     ),
   };
 
-  // (j2) Land Requests: expire old unanswered (>2 months) & generate
+  // (j2) Land Requests: expire old unanswered (LAND_REQUEST_EXPIRY_MONTHS, V3.108) & generate
   // new ones — one per live shortage SIGNAL (element 2), never from a
   // generic motive. The stall snapshot for THIS month's end is
   // recorded first: next month's engine reads it, so a slot stalled
