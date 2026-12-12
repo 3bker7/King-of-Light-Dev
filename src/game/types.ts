@@ -1850,6 +1850,9 @@ export interface LandRequest {
    *  land price + projectCost + reserveGold. */
   grantAsk?: number;
   reserveGold?: number;
+  /** V3.69 working capital — crew wages + first input stock, named
+   *  separately from the half-to-one-plot owner reserve. */
+  workingCapitalGold?: number;
   projectCost?: number;
   planTotal?: number;
 }

@@ -29,7 +29,7 @@ const citizen = (wealth: number, ambition: string) => ({
   const plan: any = computeInvestmentPlan({ citizen: citizen(80, 'driven') as any, landPrice, crownPlotPrice: crownPlot, themeId: 'shop' });
   check('plan: project >= derived build cost', plan.projectCost >= derivedBuildCost('shop'), JSON.stringify(plan));
   check('plan: reserve >= full plot price for driven', plan.reserveGold >= crownPlot, JSON.stringify(plan));
-  check('plan: total = land + project + reserve', plan.planTotal === landPrice + plan.projectCost + plan.reserveGold);
+  check('plan: total = land + project + working capital + reserve (V3.69)', plan.planTotal === landPrice + plan.projectCost + plan.workingCapitalGold + plan.reserveGold);
   check('plan: grant ask = deficit (total - own wealth)', plan.grantAsk === Math.max(0, plan.planTotal - 80), JSON.stringify(plan));
   const half: any = computeInvestmentPlan({ citizen: citizen(80, 'ambitious') as any, landPrice, crownPlotPrice: crownPlot, themeId: 'shop' });
   check('plan: ambitious reserve <= driven reserve', half.reserveGold <= plan.reserveGold);

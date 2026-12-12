@@ -72,7 +72,7 @@ const mkCitizen = (over: any = {}) => ({
   check('outlook: nearest candidate is the saver', outlook?.nearest?.citizenId === 777, JSON.stringify(outlook?.nearest));
   const n = outlook?.nearest;
   check('outlook: progress is real arithmetic', !!n && n.gateGold > 0 && n.remainingGold === Math.max(0, Math.ceil(n.gateGold - n.wealth)) && n.progressPct === Math.min(100, Math.floor((n.wealth / n.gateGold) * 100)), JSON.stringify(n));
-  check('outlook: plan breakdown land+project+reserve=total, grant=deficit', !!n && n.landPrice + n.projectCost + n.reserveGold === n.planTotal && n.grantAsk === Math.max(0, n.planTotal - n.wealth), JSON.stringify(n));
+  check('outlook: plan breakdown land+project+workingCapital+reserve=total, grant=deficit', !!n && n.landPrice + n.projectCost + n.workingCapitalGold + n.reserveGold === n.planTotal && n.grantAsk === Math.max(0, n.planTotal - n.wealth), JSON.stringify(n));
   check('outlook: blocker named in Arabic', !!n && typeof n.blockerAr === 'string' && n.blockerAr.length > 5, n?.blockerAr);
   const adv = read('src/components/AdvisorOverlay.tsx');
   check('advisor section always rendered (not gated on requests>0)', adv.includes('طلبات استثمار المواطنين') && !adv.includes('{state.landRequests.length > 0 && ('));

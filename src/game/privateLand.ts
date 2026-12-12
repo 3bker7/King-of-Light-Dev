@@ -1,4 +1,4 @@
-import { BASE_BUY_PRICES, THEMES } from './constants';
+import { BASE_BUY_PRICES, THEMES, WAGE_BY_THEME } from './constants';
 import { derivedBuildCost } from './pricing';
 import {
   computeBusinessSignals,
@@ -461,6 +461,8 @@ export interface InvestmentPlan {
   landPrice: number;
   projectCost: number;
   reserveGold: number;
+  /** V3.69: working capital, separate from the owner reserve. */
+  workingCapitalGold: number;
   planTotal: number;
   grantAsk: number;
   selfContribution: number;
@@ -497,12 +499,20 @@ export function computeInvestmentPlan(input: {
   // earned after investing, not manufactured by the grant.
   const crew = def?.workers ?? 1;
   const reserveGold = Math.max(plotReserve, crew);
-  const planTotal = landPrice + projectCost + reserveGold;
+  // V3.69 working capital (ChatGPT summary): the money the project
+  // burns before its first sales — two months of crew wages at the
+  // theme's real wage plus the first input stock at anchor prices.
+  // It is the PROJECT's float, named separately from the owner's
+  // half-to-one-plot reserve (his safety), which is unchanged.
+  const crewWageMonth = crew * (WAGE_BY_THEME[input.themeId] ?? 12);
+  const workingCapitalGold = 2 * crewWageMonth + crew;
+  const planTotal = landPrice + projectCost + workingCapitalGold + reserveGold;
   const selfContribution = Math.max(0, Math.floor(input.citizen.wealth));
   return {
     landPrice,
     projectCost,
     reserveGold,
+    workingCapitalGold,
     planTotal,
     grantAsk: Math.max(0, planTotal - selfContribution),
     selfContribution,
@@ -562,6 +572,7 @@ export interface InvestmentOutlookNearest {
   landPrice: number;
   projectCost: number;
   reserveGold: number;
+  workingCapitalGold: number;
   planTotal: number;
   grantAsk: number;
   practiceMonths: number;
@@ -661,7 +672,8 @@ export function deriveInvestmentOutlook(input: {
         citizenId: c.id, name: c.name, themeId: theme, wealth,
         gateGold, remainingGold, progressPct,
         landPrice: target.landPrice, projectCost: plan.projectCost,
-        reserveGold: plan.reserveGold, planTotal: plan.planTotal,
+        reserveGold: plan.reserveGold, workingCapitalGold: plan.workingCapitalGold,
+        planTotal: plan.planTotal,
         grantAsk: plan.grantAsk, practiceMonths, eligibleNow,
         blockerAr: blockers.length > 0
           ? blockers.join('؛ ')
@@ -984,6 +996,7 @@ export function runMonthlyLandRequests(input: {
       crewNeeded: THEMES[theme]?.workers ?? 1,
       grantAsk: best.plan.grantAsk,
       reserveGold: best.plan.reserveGold,
+      workingCapitalGold: best.plan.workingCapitalGold,
       projectCost: best.plan.projectCost,
       planTotal: best.plan.planTotal,
     };
