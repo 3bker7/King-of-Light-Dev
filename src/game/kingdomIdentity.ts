@@ -161,6 +161,42 @@ export function judgeJusticeStop(s: JusticeSignals): JusticeVerdict {
   return { stop: reasonsAr.length > 0, reasonsAr };
 }
 
+export interface PathCellOutcome {
+  path: EconomicPathKind;
+  /** Worker-without-a-project lens (R-071): the ordinary worker's
+   *  employment and income poverty in a kingdom on this path. */
+  adultEmploymentPct: number | null;
+  adultIncomePoorPct: number | null;
+  arrearsGold: number;
+}
+export interface PathEquivalenceVerdict {
+  /** A path dominating every worker outcome, or null. Dominance can
+   *  be detected; exact equal strength is never declared (R-085). */
+  dominantPath: EconomicPathKind | null;
+  verdictAr: string;
+}
+/** R-068/069/071/085: paths are equivalent in kind only if no path
+ *  wins the worker-without-a-project outcomes everywhere. Missing
+ *  data never counts as a win. */
+export function judgePathEquivalence(cells: PathCellOutcome[]): PathEquivalenceVerdict {
+  const usable = cells.filter((c) => c.adultEmploymentPct !== null && c.adultIncomePoorPct !== null);
+  if (usable.length < 2) {
+    return { dominantPath: null, verdictAr: 'تكافؤ الطرق غير منشور — بيانات عامل بلا مشروع غير كافية' };
+  }
+  for (const c of usable) {
+    const dominates = usable.every((o) => o === c
+      || (c.adultEmploymentPct! >= o.adultEmploymentPct!
+        && c.adultIncomePoorPct! <= o.adultIncomePoorPct!
+        && c.arrearsGold <= o.arrearsGold
+        && (c.adultEmploymentPct! > o.adultEmploymentPct!
+          || c.adultIncomePoorPct! < o.adultIncomePoorPct!)));
+    if (dominates) {
+      return { dominantPath: c.path, verdictAr: `طريق مهيمن على نتائج العامل بلا مشروع: ${c.path} — فشل تكافؤ يُسجَّل ويُحلَّل` };
+    }
+  }
+  return { dominantPath: null, verdictAr: 'لا طريق مهيمن على نتائج العامل بلا مشروع — تكافؤ في النوعية لا تساوي نتائج' };
+}
+
 export function describeKingdomIdentityAr(
   dominantPath: EconomicPathKind,
   shares: Record<EconomicPathKind, number>

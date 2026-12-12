@@ -2365,13 +2365,28 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     const cube = cubeById.get(cubeId);
     return cube ? slotTheme(cube, (slot || 0) as SlotIndex) : null;
   };
+  // V3.124 perf (welfare slowness profile): inboundStockOf rescanned
+  // every transport job on every capacity check. Cache the whole
+  // inbound map per jobs state; the stamp (count + total amount +
+  // nextJobId) changes on dispatch, delivery and partial-accept
+  // amount mutation, so the cached values are exact, never stale.
+  // Callers only read the returned map.
+  let inboundCache: Map<string, StockMap> | null = null;
+  let inboundStamp = '';
   const inboundStockOf = (key: string): StockMap => {
-    const out: StockMap = {};
-    for (const job of jobs) {
-      if (job.toKey !== key) continue;
-      out[job.resource] = (out[job.resource] ?? 0) + job.amount;
+    let totalAmount = 0;
+    for (const job of jobs) totalAmount += job.amount;
+    const stamp = `${jobs.length}:${totalAmount}:${nextJobId}`;
+    if (!inboundCache || stamp !== inboundStamp) {
+      inboundCache = new Map();
+      inboundStamp = stamp;
+      for (const job of jobs) {
+        let out = inboundCache.get(job.toKey);
+        if (!out) { out = {}; inboundCache.set(job.toKey, out); }
+        out[job.resource] = (out[job.resource] ?? 0) + job.amount;
+      }
     }
-    return out;
+    return inboundCache.get(key) ?? {};
   };
   const effectiveStockOf = (key: string): StockMap => {
     const out: StockMap = { ...storeOf(key) };
