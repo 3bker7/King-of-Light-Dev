@@ -299,13 +299,19 @@ export function evolveKingdomPathMonth(
   // builds openness/trade and pays welfare capacity; moderate
   // tax funds administration/craft and pays some openness.
   // Equal strength, different kind — no policy wins everywhere.
+  // V3.127: V3.126 bundle (±8..15) was swamped by common
+  // evidence raising every stock (exports/private/satisfaction);
+  // unit shares stayed 24-45% and no-tax read craft-dominant.
+  // Bundle is now material and near zero-sum across domains:
+  // each policy wins its field, pays outside it, raw totals stay
+  // comparable (equal strength, different kind).
   const bundle = evidence.taxMode === 'grant'
-    ? { welfare: 10, openness: -15, enterprise: -12, admin: 0 }
+    ? { welfare: 24, openness: -28, enterprise: -22, admin: -4, trust: -10, solidarity: 18, reputation: -12 }
     : evidence.taxMode === 'none'
-      ? { welfare: -8, openness: 12, enterprise: 4, admin: -6 }
+      ? { welfare: -20, openness: 26, enterprise: -6, admin: -14, trust: 16, solidarity: -14, reputation: 18 }
       : evidence.taxPercent <= 20
-        ? { welfare: 0, openness: -4, enterprise: 10, admin: 10 }
-        : { welfare: -4, openness: -12, enterprise: -8, admin: 4 };
+        ? { welfare: -8, openness: -14, enterprise: 24, admin: 24, trust: 2, solidarity: -6, reputation: -10 }
+        : { welfare: -12, openness: -24, enterprise: -18, admin: 10, trust: -18, solidarity: -10, reputation: -20 };
   const welfareTarget = clamp(24 + evidence.welfareBuildings * 9 + grantStrength * 1.2 + bundle.welfare); // V3.117 decision moves path
   const coercionTarget = clamp(
     8 + taxBurden * 1.35 + evidence.coerciveBuildings * 14 +
@@ -324,7 +330,7 @@ export function evolveKingdomPathMonth(
   const marketTrustTarget = clamp(
     42 + privateStrength * 0.32 + evidence.landApprovals * 7 -
     taxBurden * 0.55 - concentration * 24 - grantStrength * 0.3 -
-    Math.min(18, Math.max(0, evidence.arrearsGold) / 25)
+    Math.min(18, Math.max(0, evidence.arrearsGold) / 25) + bundle.trust
   );
   const adminTarget = clamp(
     34 + Math.min(28, Math.max(0, evidence.taxWithheldGold) / 8) +
@@ -342,7 +348,7 @@ export function evolveKingdomPathMonth(
   };
   const culture = {
     enterprise: moveStock(state.culture.enterprise, clamp(28 + privateStrength * 0.62 + evidence.landApprovals * 8 - evidence.landRejections * 10 + bundle.enterprise)),
-    solidarity: moveStock(state.culture.solidarity, clamp(30 + grantStrength * 1.2 + evidence.welfareBuildings * 4 + (evidence.satisfaction - 50) * 0.25)),
+    solidarity: moveStock(state.culture.solidarity, clamp(30 + grantStrength * 1.2 + evidence.welfareBuildings * 4 + (evidence.satisfaction - 50) * 0.25 + bundle.solidarity)),
     obedience: moveStock(state.culture.obedience, clamp(24 + institutions.coercion * 0.72 - grantStrength * 0.18)),
   };
   const taxMorale = moveStock(state.taxMorale, clamp(
@@ -356,7 +362,7 @@ export function evolveKingdomPathMonth(
   ));
   const externalReputation = moveStock(state.externalReputation, clamp(
     34 + institutions.openness * 0.42 + tradeStrength * 0.3 +
-    (evidence.satisfaction - 50) * 0.22 - institutions.coercion * 0.18
+    (evidence.satisfaction - 50) * 0.22 - institutions.coercion * 0.18 + bundle.reputation
   ));
 
   const specialization: KingdomPathState['specialization'] = {};
