@@ -219,6 +219,34 @@ function bottleneckFor(
   return null;
 }
 
+/**
+ * V3.70 — profitability of each chain (ChatGPT summary): margin per
+ * production cycle at live prices, output value minus input value
+ * from the real recipe amounts (the weaver is judged on his cheaper
+ * fiber, the one he would actually weave). A downstream theme whose
+ * margin is not positive loses money on every cycle; its signal is
+ * redirected upstream, where the dear input says supply is scarce.
+ */
+export function chainMarginSilver(themeId: ThemeId, prices?: PriceMap): number {
+  const recipe = CHAIN_RECIPES[themeId];
+  if (!recipe) return 0;
+  const price = (r: string) =>
+    prices?.[r as ResourceKey] ?? BASE_BUY_PRICES[r as ResourceKey] ?? 0;
+  const outValue = recipe.outputAmount * price(recipe.outputResource);
+  let inValue = 0;
+  if (recipe.inputResource && recipe.inputAmount > 0) {
+    const main = recipe.inputAmount * price(recipe.inputResource);
+    const alt = recipe.altInputResource
+      ? (recipe.altInputAmount ?? recipe.inputAmount) * price(recipe.altInputResource)
+      : Number.POSITIVE_INFINITY;
+    inValue = Math.min(main, alt);
+  }
+  for (const inp of recipe.warehouseInputs ?? []) {
+    inValue += inp.amount * price(inp.resource);
+  }
+  return Math.round((outValue - inValue) * 100) / 100;
+}
+
 export function chainBalanceGate(
   themeId: ThemeId,
   cubes: readonly Cube[],
@@ -568,14 +596,33 @@ export function computeBusinessSignals(input: {
   // bottleneck upstream theme (the need is real; the missing link
   // comes first). Dedupe after redirection, highest priority wins.
   const gated = [...byTheme.values()].map((s) => {
-    const gate = chainBalanceGate(s.themeId, input.cubes, input.warehouse);
-    if (gate.ok || !gate.bottleneckTheme || gate.bottleneckTheme === s.themeId) {
-      return s;
+    // V3.70 profitability: a loss-making chain link is redirected
+    // upstream before the balance gate reads the redirected theme.
+    let signal = s;
+    if (chainMarginSilver(s.themeId, input.prices) <= 0) {
+      const ups = upstreamThemes(s.themeId);
+      if (ups.length > 0) {
+        const up = [...ups].sort((a, b) => {
+          const pa = (CHAIN_RECIPES[a]?.outputAmount ?? 0) / cycleOf(a);
+          const pb = (CHAIN_RECIPES[b]?.outputAmount ?? 0) / cycleOf(b);
+          return pb - pa || (a < b ? -1 : 1);
+        })[0];
+        signal = {
+          ...s,
+          themeId: up,
+          reasonAr: `${s.reasonAr} — لكن ${themeAr(s.themeId)} يخسر عند الأسعار الحالية، فالمطلوب ${themeAr(up)} أولًا`,
+        };
+      }
+    }
+    const gate = chainBalanceGate(signal.themeId, input.cubes, input.warehouse);
+    const s2 = signal;
+    if (gate.ok || !gate.bottleneckTheme || gate.bottleneckTheme === s2.themeId) {
+      return s2;
     }
     return {
-      ...s,
+      ...s2,
       themeId: gate.bottleneckTheme,
-      reasonAr: `${s.reasonAr} — لكن سلسلة الإنتاج مختنقة عند ${themeAr(gate.bottleneckTheme)} أولًا، فهو المشروع المطلوب قبل ${themeAr(s.themeId)}`,
+      reasonAr: `${s2.reasonAr} — لكن سلسلة الإنتاج مختنقة عند ${themeAr(gate.bottleneckTheme)} أولًا، فهو المشروع المطلوب قبل ${themeAr(s2.themeId)}`,
     };
   });
   const sorted = gated.sort((a, b) => {
