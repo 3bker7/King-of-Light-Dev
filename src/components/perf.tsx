@@ -21,6 +21,13 @@ import {
   type FramePacingStats,
   type FpsDisplay,
 } from '../game/framePacing';
+import {
+  buildPerfExport,
+  evaluate30FpsBudget,
+  getPerfRecorder,
+  readMemorySnapshot,
+  startPerfRecorder,
+} from '../game/perfRecorder';
 
 export type { FpsDisplay };
 
@@ -152,6 +159,54 @@ export function PerfSection({
   }, []);
   const diagLine = formatRenderDiagnostics(getRenderDiagnostics());
   const modes: QualityMode[] = ['auto', 'high', 'medium', 'low'];
+  // V3.90 independent measurement (presented frames via double-rAF,
+  // long tasks, memory when the browser exposes it). Started here
+  // too so Settings alone is enough; App also starts it at mount.
+  startPerfRecorder();
+  const rec = getPerfRecorder();
+  const presented = rec.presentedStats();
+  const longTasks = rec.longTaskStats();
+  const memory = readMemorySnapshot();
+  const budget = evaluate30FpsBudget(presented);
+  const [exportMsg, setExportMsg] = useState('');
+  const exportPerfJson = () => {
+    const payload = buildPerfExport(rec, {
+      gameVersion: GAME_VERSION,
+      exportedAtIso: new Date().toISOString(),
+      userAgent: navigator.userAgent,
+      viewport: {
+        width: window.innerWidth,
+        height: window.innerHeight,
+        devicePixelRatio: window.devicePixelRatio || 1,
+        coarsePointer:
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(pointer: coarse)').matches,
+      },
+      enginePacing: getLastFramePacingStats(performance.now())?.stats ?? null,
+      qualityMode: qualityMode ?? 'auto',
+      qualityTier: effectiveTier ?? -1,
+    });
+    const json = JSON.stringify(payload, null, 2);
+    try {
+      localStorage.setItem('noor:perf-last-export', json);
+    } catch {
+      // Storage full/blocked: the download below still saves it.
+    }
+    try {
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `noor-perf-${GAME_VERSION}-${Date.now()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+      setExportMsg('تم حفظ ملف قياس JSON على الجهاز.');
+    } catch {
+      setExportMsg('حُفظ القياس داخل اللعبة؛ تعذّر تنزيل الملف في هذا المتصفح.');
+    }
+  };
 
   return (
     <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2.5">
@@ -178,6 +233,48 @@ export function PerfSection({
         dir="ltr"
       >
         {diagLine}
+      </div>
+
+      {/* V3.90: presented-frame measurement, independent of the
+          engine JS tick. 30 FPS is a proposed budget, not a claim. */}
+      <div className="pt-1 border-t border-[#E3D3AC] space-y-1.5">
+        <div className="flex items-center justify-between text-[11px] font-bold text-[#2B2118]">
+          <span>إطارات معروضة فعليًا</span>
+          <span dir="ltr">
+            {presented.presentedFrames > 0
+              ? `${presented.presentedFps} FPS · p95 ${presented.p95Ms}ms`
+              : 'جارٍ القياس…'}
+          </span>
+        </div>
+        <div className="text-[10px] leading-relaxed font-bold text-[#8A7759]">
+          تجميدات فوق 100ms: {presented.freezesOver100Ms} (الأطول{' '}
+          {presented.longestFreezeMs}ms) · مهام طويلة:{' '}
+          {longTasks.available
+            ? `${longTasks.count} (الأطول ${longTasks.worstMs}ms)`
+            : 'غير متاحة في هذا المتصفح'}{' '}
+          · ذاكرة JS:{' '}
+          {memory.available
+            ? `${memory.usedJsHeapMb}MB`
+            : 'غير متاحة في هذا المتصفح'}
+        </div>
+        <p className="text-[10px] leading-relaxed font-bold text-[#8A7759]">
+          {budget.noteAr}
+          {budget.meetsP95 === null
+            ? ' العينة لم تكتمل بعد (120 إطارًا).'
+            : budget.meetsP95
+              ? ' هذا الجهاز داخل الميزانية المقترحة حاليًا.'
+              : ' هذا الجهاز خارج الميزانية المقترحة حاليًا.'}
+        </p>
+        <button
+          type="button"
+          onClick={exportPerfJson}
+          className="w-full py-1.5 rounded-xl text-[11px] font-extrabold bg-[#14524A] text-white hover:bg-[#1B685E] transition-colors"
+        >
+          حفظ قياس الأداء JSON
+        </button>
+        {exportMsg && (
+          <p className="text-[10px] font-bold text-[#14524A]">{exportMsg}</p>
+        )}
       </div>
 
       {qualityMode && onQualityModeChange && effectiveTier !== undefined && (

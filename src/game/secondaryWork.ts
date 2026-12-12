@@ -49,7 +49,11 @@ export class SecondaryWorkScheduler {
     private readonly budgetMs: number = SECONDARY_WORK_BUDGET_MS,
     private readonly maxPendingCap: number = SECONDARY_WORK_MAX_PENDING,
     private readonly now: () => number = () =>
-      typeof performance !== 'undefined' ? performance.now() : Date.now()
+      typeof performance !== 'undefined' ? performance.now() : Date.now(),
+    /** Optional per-task timing sink (V3.90 perf measurement):
+     *  label + measured ms of every executed slice task, so heavy
+     *  work is evidence in the export, not a guess. */
+    private readonly onTask?: (label: string, ms: number) => void
   ) {}
 
   get pending(): number {
@@ -80,6 +84,25 @@ export class SecondaryWorkScheduler {
   }
 
   /**
+   * Split one heavy job into ordered steps, each its own slice
+   * task (V3.90): step i+1 is enqueued only after step i ran, so
+   * no single slice carries the whole job and ordering is exact.
+   * Used for PMREM (create -> generate -> assign/dispose). If a
+   * step throws, later steps still run (cleanup must not starve)
+   * and the error is rethrown to the slice caller after enqueue.
+   */
+  enqueueChunked(key: string, steps: (() => void)[]): boolean {
+    if (!steps.length) return true;
+    const runStep = (i: number) => () => {
+      let err: unknown = null;
+      try { steps[i](); } catch (e) { err = e; }
+      if (i + 1 < steps.length) this.enqueue(`${key}#${i + 1}`, runStep(i + 1));
+      if (err) throw err;
+    };
+    return this.enqueue(`${key}#0`, runStep(0));
+  }
+
+  /**
    * Run FIFO tasks until the 1.5ms budget is spent. Always runs at
    * least one task (progress guarantee). Remaining tasks stay
    * queued for the next slice — never dropped, never reordered.
@@ -103,7 +126,12 @@ export class SecondaryWorkScheduler {
       else this.queue.splice(pick, 1);
       this.byKey.delete(task.key);
       lastGroup = task.key.split(':', 1)[0];
-      task.run();
+      if (this.onTask) {
+        const t0 = this.now();
+        try { task.run(); } finally { this.onTask(task.key, this.now() - t0); }
+      } else {
+        task.run();
+      }
       ran += 1;
       this.completed += 1;
     }

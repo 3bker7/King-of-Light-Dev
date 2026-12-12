@@ -41,6 +41,7 @@ import { DevNewsPanel } from './components/DevNewsPanel';
 import { PerfOverlayChip } from './components/perf';
 import { GAME_VERSION, installUpdateGuard, setUpdateGuardBusy } from './game/updateGuard';
 import { getLastFramePacingStats } from './game/framePacing';
+import { getPerfRecorder, startPerfRecorder } from './game/perfRecorder';
 import { getRenderDiagnostics } from './world3d/renderDiagnostics';
 import {
   createQualityGovernor,
@@ -569,10 +570,21 @@ export default function App() {
   // governor sampler below feeds logic only, no React state.
   const qualityGovernorRef = useRef<QualityGovernor | null>(null);
   useEffect(() => {
+    // V3.90 independent perf measurement: presented-frame probe +
+    // long-task/LoAF observers run outside React state (no
+    // rerender cost) so a JSON export is ready whenever Settings
+    // opens. Zero network; nothing uploads.
+    startPerfRecorder();
+    getPerfRecorder().recordQuality(
+      tierForMode(qualityMode) ?? initialQualityTier, qualityMode, 'initial'
+    );
     const governor = createQualityGovernor({
       mode: qualityMode,
       initialTier: initialQualityTier,
-      onTierChange: (tier) => setQualityTier(tier),
+      onTierChange: (tier, reason) => {
+        setQualityTier(tier);
+        getPerfRecorder().recordQuality(tier, governor.getMode(), reason);
+      },
     });
     qualityGovernorRef.current = governor;
     // ONE FPS source: the engine's presented-frame pacing (the old
@@ -602,6 +614,9 @@ export default function App() {
       // Storage unavailable: the mode still applies for the session.
     }
     qualityGovernorRef.current?.setMode(mode);
+    getPerfRecorder().recordQuality(
+      qualityGovernorRef.current?.getTier() ?? qualityTier, mode, 'mode-change'
+    );
   };
   const [showLevel2Modal, setShowLevel2Modal] = useState(false);
   const [showLevel3Modal, setShowLevel3Modal] = useState(false);

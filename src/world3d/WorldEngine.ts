@@ -18,6 +18,7 @@ import {
 } from './renderDiagnostics';
 import { FramePacingRecorder, planSimulationSteps, publishFramePacingStats } from '../game/framePacing';
 import { SecondaryWorkScheduler } from '../game/secondaryWork';
+import { getPerfRecorder } from '../game/perfRecorder';
 import { runChunkSlice } from '../game/frameChunk';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { THEMES } from '../game/constants';
@@ -851,7 +852,12 @@ export class WorldEngine {
   private framePacing = new FramePacingRecorder();
   // Secondary diagnostic work (pacing publish) runs in a bounded
   // 1.5ms fair slice, coalesced by key: never dropped, never piled.
-  private secondaryWork = new SecondaryWorkScheduler();
+  // V3.90: every slice task is timed into the independent perf
+  // recorder, so heavy work appears in the JSON export by label.
+  private secondaryWork = new SecondaryWorkScheduler(
+    undefined, undefined, undefined,
+    (label, ms) => getPerfRecorder().recordHeavyWork(label, ms)
+  );
   private longTaskObserver: PerformanceObserver | null = null;
   private lastPacingPublishAt = 0;
   // Backpressure: a rejected pacing publish is retried next frame,
@@ -987,13 +993,34 @@ export class WorldEngine {
     // V3.59: deferred off the constructor/startup path — PMREM
     // generation blocked first paint; reflections arrive a frame
     // later with identical result.
-    this.secondaryWork.enqueue('env:pmrem', () => {
-      if (this.disposed) return;
-      const pmremGenerator = new THREE.PMREMGenerator(this.renderer);
-      this.envTexture = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
-      this.scene.environment = this.envTexture;
-      pmremGenerator.dispose();
-    });
+    // V3.90: split into ordered slices (create -> generate ->
+    // assign/dispose) so no single frame carries the whole job;
+    // each slice is timed into the perf recorder by label. The
+    // generate step itself is one GPU call and cannot be sliced
+    // internally — it is measured, not hidden. Identical result.
+    let pmremGenerator: THREE.PMREMGenerator | null = null;
+    let pmremTexture: THREE.Texture | null = null;
+    this.secondaryWork.enqueueChunked('env:pmrem', [
+      () => {
+        if (this.disposed) return;
+        pmremGenerator = new THREE.PMREMGenerator(this.renderer);
+      },
+      () => {
+        if (this.disposed || !pmremGenerator) return;
+        pmremTexture = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+      },
+      () => {
+        if (!this.disposed && pmremTexture) {
+          this.envTexture = pmremTexture;
+          this.scene.environment = this.envTexture;
+        } else if (pmremTexture) {
+          pmremTexture.dispose();
+        }
+        pmremGenerator?.dispose();
+        pmremGenerator = null;
+        pmremTexture = null;
+      },
+    ]);
 
     // Fixed Orthographic Isometric Camera
     this.camera = new THREE.OrthographicCamera(-50, 50, 50, -50, 1, 600);
