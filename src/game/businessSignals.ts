@@ -51,6 +51,18 @@ export const SIGNAL_PRIORITY: Record<BusinessSignalKind, number> = {
   leisure: 3,
 };
 
+/** V3.119 (احمد paths): theme -> economic path family. Equal
+ * strength, different kind: sustenance/craft/trade founding and
+ * job themes diverge materially by the kingdom's real path. */
+export const THEME_PATH: Partial<Record<ThemeId, EconomicPathKind>> = {
+  wheat_farm: 'sustenance', mill: 'sustenance', bakery: 'sustenance',
+  pasture: 'sustenance', restaurant: 'sustenance', cafe: 'sustenance',
+  weaver: 'craft', clothing_factory: 'craft', clothing_shop: 'craft',
+  tannery: 'craft', shoe_workshop: 'craft', blacksmith: 'craft',
+  carpenter: 'craft',
+  shop: 'trade', hotel: 'trade', cotton_farm: 'trade', flax_farm: 'trade',
+};
+
 export interface BusinessSignal {
   kind: BusinessSignalKind;
   source: BusinessSignalSource;
@@ -527,7 +539,15 @@ export function computeBusinessSignals(input: {
     let bestTheme: ThemeId = pool[0] ?? 'shop';
     let bestScore = -1;
     for (const theme of pool) {
-      const score = scoreCitizenForTheme(longest.citizen!, theme, currentMonth);
+      // V3.119: the kingdom's real path materially steers WHICH
+      // job theme waiting adults found (craft kingdom -> craft
+      // workshop, sustenance -> food, trade -> shop/hotel).
+      // Deviation-from-third is zero-sum, so no path is stronger;
+      // a large real skill gap (>~15 pts) still wins.
+      const fam = THEME_PATH[theme];
+      const dev = fam && input.pathShares && Number.isFinite(input.pathShares[fam])
+        ? input.pathShares[fam] - 1 / 3 : 0;
+      const score = scoreCitizenForTheme(longest.citizen!, theme, currentMonth) + dev * 60;
       if (score > bestScore || (score === bestScore && theme < bestTheme)) {
         bestScore = score;
         bestTheme = theme;
@@ -760,23 +780,28 @@ export function computeBusinessSignals(input: {
       : s.source === 'stall'
         ? 0.5
         : SIGNAL_PRIORITY[s.kind];
-  const THEME_PATH: Partial<Record<ThemeId, EconomicPathKind>> = {
-    wheat_farm: 'sustenance', mill: 'sustenance', bakery: 'sustenance',
-    pasture: 'sustenance', restaurant: 'sustenance', cafe: 'sustenance',
-    weaver: 'craft', clothing_factory: 'craft', clothing_shop: 'craft',
-    tannery: 'craft', shoe_workshop: 'craft', blacksmith: 'craft',
-    carpenter: 'craft',
-    shop: 'trade', hotel: 'trade', cotton_farm: 'trade', flax_farm: 'trade',
-  };
   const pathDev = (s: BusinessSignal) => {
     const fam = THEME_PATH[s.themeId];
     if (!fam || !input.pathShares) return 0;
     const v = input.pathShares[fam];
     return Number.isFinite(v) ? v - 1 / 3 : 0;
   };
+  // V3.119: path deviation moves a signal across adjacent
+  // priority classes (measured composition convergence: within-
+  // class tie-breaks never changed WHAT got founded, every
+  // kingdom founded shop->wheat->mill in the same order).
+  // Protected ranks never move: missing broker (-1), stalled
+  // standing business (0.5) and unmet-food demand (0) are real
+  // starvation, not path preference. Others: rank - 4*dev,
+  // floored at 0.6 so path can never beat starvation.
+  const effectiveRank = (s: BusinessSignal) => {
+    const r = brokerRank(s);
+    if (r <= 0.5) return r;
+    return Math.max(0.6, r - pathDev(s) * 4);
+  };
   const sorted = gated.sort((a, b) => {
-    const p = brokerRank(a) - brokerRank(b);
-    if (p !== 0) return p;
+    const p = effectiveRank(a) - effectiveRank(b);
+    if (Math.abs(p) > 1e-9) return p;
     const d = pathDev(b) - pathDev(a);
     if (Math.abs(d) > 1e-9) return d;
     return a.themeId < b.themeId ? -1 : a.themeId > b.themeId ? 1 : 0;
