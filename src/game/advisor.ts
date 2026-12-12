@@ -36,7 +36,8 @@ import {
 } from './construction';
 import { buildThemeRemedy, remedyLabelForAction } from './remedies';
 import { STRINGS } from './strings';
-import { describeKingdomPath } from './pathMemory';
+import { describeKingdomPath, economicPathShares, pathEffects } from './pathMemory';
+import { describeKingdomIdentityAr } from './kingdomIdentity';
 import type {
   AdvisorAction,
   AdvisorBriefing,
@@ -680,6 +681,17 @@ export function computeAdvisorBriefing(
     lines.push({
       severity: 'info',
       textAr: describeKingdomPath(input.kingdomPath),
+      action: { type: 'none' },
+    });
+    // R-092 amended strategy: identity is descriptive — central
+    // problem, dependence network, recovery, knowledge — never
+    // forced difference, never player punishment.
+    lines.push({
+      severity: 'info',
+      textAr: describeKingdomIdentityAr(
+        pathEffects(input.kingdomPath).dominantPath,
+        economicPathShares(input.kingdomPath)
+      ),
       action: { type: 'none' },
     });
   }
