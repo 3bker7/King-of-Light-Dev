@@ -667,8 +667,20 @@ export function computeBusinessSignals(input: {
       reasonAr: `${s2.reasonAr} — لكن سلسلة الإنتاج مختنقة عند ${themeAr(gate.bottleneckTheme)} أولًا، فهو المشروع المطلوب قبل ${themeAr(s2.themeId)}`,
     };
   });
+  // V3.107 broker-first (measured seed11 no-tax): food signals
+  // (mill/bakery, priority 0) always beat the missing-shop service
+  // signal (priority 2), so the mill was born with NO shop broker to
+  // sell its flour through — owner cash ~0-7 gold, equity negative,
+  // forced liquidation month 12; the bakery request then expired
+  // unfunded. The shop is the broker every chain stage returns to
+  // (farmer -> shop -> mill -> shop -> bakery -> shop -> people);
+  // a downstream link born before its broker is born to die. When
+  // no shop exists its signal therefore outranks chain links; once
+  // a shop stands, normal food > work > service priority resumes.
+  const brokerRank = (s: BusinessSignal) =>
+    s.themeId === 'shop' && s.source === 'missing_service' ? -1 : SIGNAL_PRIORITY[s.kind];
   const sorted = gated.sort((a, b) => {
-    const p = SIGNAL_PRIORITY[a.kind] - SIGNAL_PRIORITY[b.kind];
+    const p = brokerRank(a) - brokerRank(b);
     if (p !== 0) return p;
     return a.themeId < b.themeId ? -1 : a.themeId > b.themeId ? 1 : 0;
   });
