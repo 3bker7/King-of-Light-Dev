@@ -99,6 +99,10 @@ export interface ClassInputs {
   /** V3.67 real capital: land-equivalent price of owned project
    *  plot(s) + build cost of owned business building(s). */
   capitalGold: number;
+  /** V3.71 net worth (cash + real capital) and liquidity (cash),
+   *  read separately: rich standing needs both. */
+  netWorthGold: number;
+  liquidityGold: number;
   /** Purchase band of the outfit actually worn (null = default dress). */
   outfitBand: 0 | 1 | 2 | null;
   score: number;
@@ -209,23 +213,38 @@ export function classInputsFor(
     employed,
     ownedBusinesses,
     capitalGold,
+    netWorthGold: wealth + capitalGold,
+    liquidityGold: wealth,
     outfitBand,
     score,
   };
 }
+
+/** V3.71 liquidity floors (gold cash): rich needs the half-plot
+ *  reserve scale in hand, investor a full plot scale; exit floors
+ *  are half the entry floors (hysteresis, no flicker). */
+export const CLASS_LIQUIDITY_FLOOR = {
+  rich: { enter: 20, exit: 10 },
+  investor: { enter: 40, exit: 20 },
+} as const;
 
 function highestBand(
   inputs: ClassInputs,
   mode: 'enter' | 'exit'
 ): CitizenClassId {
   const band = (id: keyof typeof CLASS_BANDS) => CLASS_BANDS[id][mode];
+  const liquidity = Math.max(0, Math.floor(inputs.liquidityGold ?? inputs.wealth ?? 0));
   if (
     inputs.ownedBusinesses >= 1 &&
-    inputs.score >= band('investor')
+    inputs.score >= band('investor') &&
+    liquidity >= CLASS_LIQUIDITY_FLOOR.investor[mode]
   ) {
     return 'investor';
   }
-  if (inputs.score >= band('rich')) return 'rich';
+  if (
+    inputs.score >= band('rich') &&
+    liquidity >= CLASS_LIQUIDITY_FLOOR.rich[mode]
+  ) return 'rich';
   if (inputs.score >= band('middle')) return 'middle';
   if (inputs.employed || inputs.ownedBusinesses >= 1) return 'working';
   return 'unemployed';
