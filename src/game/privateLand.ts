@@ -26,11 +26,17 @@ import { addCitizenMemory } from './personality';
 import { founderDefers, recordRoyalAct } from './royalMemory';
 import { findPalaceCube, getCubePurchasePrice, isPurchasableNeutralCube } from './production';
 import { validateFreeSpaceForCandidate } from '../world3d/freeSpace';
+import {
+  createInvestmentContract,
+  pickRichPartner,
+} from './investmentFinance';
 import type {
   BusinessSignalKind,
   BusinessSignalSource,
   ChainState,
   Citizen,
+  InvestmentContract,
+  InvestmentFinanceKind,
   Cube,
   LandRequest,
   LastMonthStats,
@@ -1090,6 +1096,11 @@ export function resolveLandRequest(input: {
    * element-9 UI pass; until then the default is recorded honestly.
    */
   rejectReason?: string;
+  /** V3.75: how the founder's deficit is financed. Absent = qard
+   *  hasan from the treasury (repayable principal, never free money).
+   *  rich_musharaka advances a rich citizen's own liquidity. */
+  financeKind?: InvestmentFinanceKind;
+  partnerCitizenId?: number | null;
 }): {
   cubes: Cube[];
   citizens: Citizen[];
@@ -1106,6 +1117,9 @@ export function resolveLandRequest(input: {
    *  cover the grant ask) — the request stays pending. */
   blockedReasonAr: string | null;
   grantPaid: number;
+  /** V3.75: the financing contract created on approval (null when
+   *  self-funded or not approved). */
+  contract: InvestmentContract | null;
 } {
   const reqIndex = input.landRequests.findIndex((r) => r.id === input.requestId);
   if (reqIndex === -1) {
@@ -1122,6 +1136,7 @@ export function resolveLandRequest(input: {
       ledgerItems: [],
       blockedReasonAr: null,
       grantPaid: 0,
+      contract: null,
     };
   }
 
@@ -1169,6 +1184,7 @@ export function resolveLandRequest(input: {
       ledgerItems: [],
       blockedReasonAr: null,
       grantPaid: 0,
+      contract: null,
     };
   }
 
@@ -1186,7 +1202,25 @@ export function resolveLandRequest(input: {
   // cannot cover it blocks approval honestly — the request stays
   // pending and no gold moves, instead of lapsing silently.
   const grantAsk = Math.max(0, Math.floor(req.grantAsk ?? 0));
-  if (grantAsk > 0 && Math.floor(input.gold) < grantAsk) {
+  // V3.75: the deficit is financed, never gifted. Default qard hasan;
+  // a rich partner advances his own liquidity instead of the treasury.
+  const financeKind: InvestmentFinanceKind =
+    grantAsk > 0 ? input.financeKind ?? 'qard_hasan' : 'qard_hasan';
+  const partner =
+    financeKind === 'rich_musharaka' && grantAsk > 0
+      ? input.citizens.find((c) => c.id === input.partnerCitizenId) ??
+        pickRichPartner({
+          citizens: input.citizens,
+          founderId: req.citizenId,
+          amountGold: grantAsk,
+          reserveGold: req.reserveGold ?? 0,
+        })
+      : null;
+  if (
+    financeKind === 'rich_musharaka' && grantAsk > 0 &&
+    (!partner || partner.id === req.citizenId ||
+      Math.floor(partner.wealth) < grantAsk + (req.reserveGold ?? 0))
+  ) {
     return {
       cubes: input.cubes,
       citizens: input.citizens,
@@ -1198,8 +1232,26 @@ export function resolveLandRequest(input: {
       approved: false,
       ledgerItem: null,
       ledgerItems: [],
-      blockedReasonAr: `الخزينة لا تكفي منحة الاستثمار المطلوبة (${grantAsk} ذهب) — الطلب باقٍ حتى تتوفر`,
+      blockedReasonAr: 'لا مواطن غني سيولته تكفي شراكة هذا المشروع فوق احتياطيه — الطلب باقٍ، جرّب صيغة أخرى',
       grantPaid: 0,
+      contract: null,
+    };
+  }
+  if (grantAsk > 0 && financeKind !== 'rich_musharaka' && Math.floor(input.gold) < grantAsk) {
+    return {
+      cubes: input.cubes,
+      citizens: input.citizens,
+      landRequests: input.landRequests,
+      policeRecords: input.policeRecords,
+      gold: input.gold,
+      citizenWealth: sumCitizenWealth(input.citizens),
+      resolved: false,
+      approved: false,
+      ledgerItem: null,
+      ledgerItems: [],
+      blockedReasonAr: `الخزينة لا تكفي تمويل الاستثمار المطلوب (${grantAsk} ذهب) — الطلب باقٍ حتى تتوفر أو اختر شريكاً غنياً`,
+      grantPaid: 0,
+      contract: null,
     };
   }
 
@@ -1238,6 +1290,7 @@ export function resolveLandRequest(input: {
       ledgerItems: [],
       blockedReasonAr: null,
       grantPaid: 0,
+      contract: null,
     };
   }
 
@@ -1256,18 +1309,40 @@ export function resolveLandRequest(input: {
     ledger: [],
     day: 0,
   };
-  // V3.55: grant first (treasury -> citizen, real gold, no minting),
-  // then the land sale (citizen -> treasury) on the topped-up slice.
+  // V3.75: financing first (treasury or rich partner -> founder,
+  // real gold, no minting), then the land sale on the topped-up slice.
+  const financeLabelAr =
+    financeKind === 'musharaka'
+      ? `شراكة الخزينة في مشروع المواطن ${citizen.name}`
+      : financeKind === 'istisna'
+        ? `استصناع مشروع المواطن ${citizen.name}`
+        : financeKind === 'rich_musharaka'
+          ? `شراكة المواطن الغني ${partner?.name ?? ''} في مشروع ${citizen.name}`
+          : `قرض حسن استثماري للمواطن ${citizen.name} (يُسدد أصله فقط)`;
   let grantSlice = slice;
   let grantMoved = 0;
-  if (grantAsk > 0) {
+  if (grantAsk > 0 && financeKind === 'rich_musharaka' && partner) {
+    // Rich partner's own liquidity moves to the founder; the treasury
+    // is untouched and citizen wealth in total is conserved.
+    grantSlice = {
+      ...slice,
+      citizens: input.citizens.map((c) =>
+        c.id === partner.id
+          ? { ...c, wealth: Math.floor(c.wealth) - grantAsk }
+          : c.id === citizen.id
+            ? { ...c, wealth: Math.floor(c.wealth) + grantAsk }
+            : c
+      ),
+    };
+    grantMoved = grantAsk;
+  } else if (grantAsk > 0) {
     const gtx = transferGold(slice, {
       from: 'treasury',
       to: 'citizens',
       citizenId: citizen.id,
       amount: grantAsk,
       kind: 'gift',
-      labelAr: `منحة استثمار للمواطن ${citizen.name}`,
+      labelAr: financeLabelAr,
       exact: true,
     });
     if (!gtx.ok) {
@@ -1282,8 +1357,9 @@ export function resolveLandRequest(input: {
         approved: false,
         ledgerItem: null,
         ledgerItems: [],
-        blockedReasonAr: 'تعذّر صرف منحة الاستثمار من الخزينة — الطلب باقٍ',
+        blockedReasonAr: 'تعذّر صرف تمويل الاستثمار من الخزينة — الطلب باقٍ',
         grantPaid: 0,
+        contract: null,
       };
     }
     grantSlice = gtx.state;
@@ -1313,6 +1389,7 @@ export function resolveLandRequest(input: {
       ledgerItems: [],
       blockedReasonAr: null,
       grantPaid: 0,
+      contract: null,
     };
   }
 
@@ -1393,11 +1470,11 @@ export function resolveLandRequest(input: {
       labelAr: formatTransferLabelAr('citizens', 'treasury', saleLabel),
     },
     ledgerItems: [
-      ...(grantMoved > 0
+      ...(grantMoved > 0 && financeKind !== 'rich_musharaka'
         ? [{
             kind: 'gift' as LedgerKind,
             amount: -grantMoved,
-            labelAr: formatTransferLabelAr('treasury', 'citizens', `منحة استثمار للمواطن ${citizen.name}`),
+            labelAr: formatTransferLabelAr('treasury', 'citizens', financeLabelAr),
           }]
         : []),
       {
@@ -1408,6 +1485,20 @@ export function resolveLandRequest(input: {
     ],
     blockedReasonAr: null,
     grantPaid: grantMoved,
+    contract:
+      grantMoved > 0
+        ? createInvestmentContract({
+            id: `fin-${currentMonth}-${citizen.id}-${cube.id}`,
+            kind: financeKind,
+            founderId: citizen.id,
+            partnerCitizenId: partner ? partner.id : null,
+            cubeId: cube.id,
+            amountGold: grantMoved,
+            planTotal: req.planTotal ?? req.price + (req.projectCost ?? 0),
+            projectCost: req.projectCost ?? Math.max(0, req.totalCost - req.price),
+            month: currentMonth,
+          })
+        : null,
   };
 }
 

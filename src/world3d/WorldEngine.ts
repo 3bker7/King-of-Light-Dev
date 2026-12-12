@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import { visualRandom } from './visualRng';
 import {
-  createNeighbourWalkers, stepNeighbourWalkers,
+  createNeighbourWalkers, stepNeighbourWalkers, makeNeighbourStreetPlanner,
   neighbourPeopleStepDt, neighbourFrameStepDt, neighbourStructuralSignature,
   type NeighbourDoorstep, type NeighbourWalker, type NeighbourRoutePlanner,
 } from './neighbourPeopleWalk';
 import {
-  BRIDGE_DEFS, bridgeAtCell, bridgeCells, planCellRoute, validBridgeCells,
+  BRIDGE_DEFS, bridgeAtCell, bridgeCells, validBridgeCells,
   type Bridge, type BridgeKind,
 } from '../game/bridges';
 import { shouldRenderFrame } from './renderThrottle';
@@ -1744,22 +1744,6 @@ export class WorldEngine {
     for (const bridge of bridges) this.bridgeGroup.add(this.makeBridgeMesh(bridge));
   }
 
-  /** V3.53: lawful neighbour route — around his sea, or over his
-   * bridge deck; null when sealed (stay at the bank). */
-  private neighbourPlanner(
-    seaSet: ReadonlySet<string>, bridges: Bridge[],
-  ): NeighbourRoutePlanner {
-    return (from, to) => {
-      const cellOf = (p: NeighbourDoorstep) => ({
-        r: Math.max(0, Math.min(11, Math.round(p.z / 10 + 5.5))),
-        c: Math.max(0, Math.min(11, Math.round(p.x / 10 + 5.5))),
-      });
-      const route = planCellRoute(seaSet, bridges, cellOf(from), cellOf(to));
-      if (!route) return null;
-      return route.map((cell) => cellToWorldCenter(cell.r, cell.c));
-    };
-  }
-
   private syncNeighbourKingdoms(list: NeighbourPlacement[]): void {
     // V3.33 (owner): kingdom 1 and kingdom 2 SEE each other for
     // real — same engine, full scale, his skins, his terrain, his
@@ -2118,7 +2102,30 @@ export class WorldEngine {
       // his sea or over the deck — never on the water.
       const hisBridges = n.shape?.bridges ?? [];
       for (const bridge of hisBridges) g.add(this.makeBridgeMesh(bridge));
-      const planner = this.neighbourPlanner(seaSetHis, hisBridges);
+      // V3.84 unified movement law: his people route on the same
+      // street grid as mine (deck strips, sea/field/pinch law),
+      // built from his published cells/land — never invented.
+      // Pre-land publishes (no masks) keep the old whole-grid
+      // reachability: every cell owned, themes as published.
+      const cubesHis = [];
+      for (let r = 0; r < 12; r++) for (let c = 0; c < 12; c++) {
+        const key = `${r},${c}`;
+        const slotThemes: Array<string | null> = [null, null];
+        for (const cell of cells) {
+          if (cell.r === r && cell.c === c) {
+            slotThemes[(cell.s ?? 0) as 0 | 1] = cell.theme;
+          }
+        }
+        if (seaSetHis.has(key) && !slotThemes[0]) slotThemes[0] = 'sea';
+        cubesHis.push({
+          id: r * 12 + c, row: r, col: c,
+          owner: !land || ownedSetHis.has(key) ? 'player' : 'neutral',
+          themeId: slotThemes[0], secondThemeId: slotThemes[1],
+          naturalFeature: seaSetHis.has(key) ? 'sea' : null,
+        });
+      }
+      const planner = makeNeighbourStreetPlanner(
+        cubesHis as never, seaCoordsHis, hisBridges);
       this.neighbourPlannerByUid.set(n.uid, planner);
       const steps: NeighbourDoorstep[] = doorsteps.map((d) => ({ x: d.x, z: d.z }));
       this.neighbourDoorsteps.set(n.uid, steps);
@@ -2522,28 +2529,25 @@ export class WorldEngine {
       this.currentTarget.z
     );
     this.streetLamps.updateGlow(this.currentLampGlow);
-    // V3.53: bridge deck cells are walkable for my people (the
-    // water still renders under the deck); every other sea cell
-    // stays never-walkable exactly as before.
-    const deckCenters = new Set(
-      (payload.bridges ?? []).flatMap((b) => bridgeCells(b))
-        .map((c) => { const w = cellToWorldCenter(c.r, c.c); return `${w.x},${w.z}`; }));
-    const seaForPeople = deckCenters.size
-      ? this.seaCoords.filter((sc) => !deckCenters.has(`${sc.x},${sc.z}`))
-      : this.seaCoords;
+    // V3.84 P0: hand the kingdom's bridges themselves to the
+    // owner people layer — its street grid is built with them, so
+    // citizens route over the deck strip and never the sea beside
+    // it. (V3.53 only filtered deck centres out of seaCoords; the
+    // sea cube stayed blocked in the A*, crossing unproven.)
     this.peopleAgents.sync(
       payload.cubes,
       payload.population,
       payload.satisfaction,
       payload.staffedSlots,
-      seaForPeople,
+      this.seaCoords,
       payload.camp,
       payload.citizens,
       payload.clockSecondsOfDay,
       payload.totalMonths,
       payload.activePrayer,
       payload.gameDay,
-      payload.estates
+      payload.estates,
+      payload.bridges ?? []
     );
     this.applyCitizenShadowTier();
     // Citizen-life round 2: hand the AI decision layer its live
@@ -2574,7 +2578,8 @@ export class WorldEngine {
     this.transportVisuals.sync(
       payload.transportJobs ?? [],
       payload.cubes,
-      payload.chainTick ?? 0
+      payload.chainTick ?? 0,
+      payload.bridges ?? []
     );
     // V5 Prompt 11: headstones exist exactly where grave records say.
     this.cemeteryVisuals.sync(payload.cemetery, payload.cubes);

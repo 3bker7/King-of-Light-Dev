@@ -40,6 +40,7 @@ import type {
 } from './types';
 
 const CLOSURE_RESOURCE_AR: Record<ChainResourceKey, string> = {
+  seeds: 'بذور قمح',
   wheat: 'قمح',
   flour: 'دقيق',
   bread: 'خبز',

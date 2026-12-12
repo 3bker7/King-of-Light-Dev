@@ -676,6 +676,7 @@ function hasInputsForTheme(
 /** Arabic nouns for the goods a production cycle can be short of (the
  * panel's named operating conditions). Shared with the chain engine. */
 export const OPERATING_GOOD_AR: Record<string, string> = {
+  seeds: 'بذور قمح',
   wheat: 'قمح',
   flour: 'دقيق',
   bread: 'خبز',

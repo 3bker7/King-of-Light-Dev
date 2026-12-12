@@ -185,6 +185,11 @@ export function BuildingInfoCard({
               يؤوي: {info.shelters === 0 ? 'لا يؤوي أحداً' : `${info.shelters} من السكان`}
             </p>
           )}
+          {info.storageCapacityKg !== null && (
+            <p className="text-xs font-bold leading-5 text-[#4F3F2B]">
+              سعة التخزين: {info.storageCapacityKg} كجم / {info.storageCapacityLitres} لتر — لكل سلعة وزن وحجم، والمخزن يخدم محلات مالكه فقط
+            </p>
+          )}
           {info.storageBonus !== null && (
             <p className="text-xs font-bold leading-5 text-[#4F3F2B]">
               يوسّع مخزن المملكة: +{info.storageBonus} لكل سلعة

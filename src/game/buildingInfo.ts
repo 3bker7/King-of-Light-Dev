@@ -34,6 +34,7 @@ import {
 import { GRAVES_PER_CEMETERY_PLOT } from './inheritance';
 import { SHELF_FOOD_KEYS } from './foodChannel';
 import { STRINGS } from './strings';
+import { capacityForTheme } from './storageDistribution';
 import type { ChainResourceKey, ResourceKey, ThemeId, TradedResourceKey } from './types';
 
 export interface BuildingFlowItem {
@@ -78,6 +79,9 @@ export interface BuildingInfo {
   shelters: number | null;
   /** STORAGE_PER_WAREHOUSE_BLDG for the city warehouse, else null. */
   storageBonus: number | null;
+  /** V3.77 physical storage: 20 kg/40 L shop, 40 kg/80 L warehouse. */
+  storageCapacityKg: number | null;
+  storageCapacityLitres: number | null;
   /** GRAVES_PER_CEMETERY_PLOT for a cemetery, else null. */
   graves: number | null;
   /** Entertainment bonus from the live constants, or null. */
@@ -343,6 +347,8 @@ export function getBuildingInfo(themeId: ThemeId): BuildingInfo | null {
     sells,
     shelters: def.shelters ?? null,
     storageBonus: themeId === 'warehouse_bldg' ? STORAGE_PER_WAREHOUSE_BLDG : null,
+    storageCapacityKg: capacityForTheme(themeId) ? Math.round(capacityForTheme(themeId)!.weightGrams / 1000) : null,
+    storageCapacityLitres: capacityForTheme(themeId) ? Math.round(capacityForTheme(themeId)!.volumeMl / 1000) : null,
     graves: themeId === 'cemetery' ? GRAVES_PER_CEMETERY_PLOT : null,
     entertainment,
     entertainmentNote,

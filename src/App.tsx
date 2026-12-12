@@ -3806,12 +3806,14 @@ export default function App() {
           dispatch({ type: 'SET_TAX_POLICY', mode, percent })
         }
         onBuybackCube={(cubeId) => dispatch({ type: 'BUYBACK_CUBE', cubeId })}
-        onResolveLandRequest={(requestId, approve, rejectReason) =>
+        onResolveLandRequest={(requestId, approve, rejectReason, financeKind, partnerCitizenId) =>
           dispatch({
             type: 'RESOLVE_LAND_REQUEST',
             requestId,
             approve,
             rejectReason,
+            financeKind,
+            partnerCitizenId,
           })
         }
         isWorldBourse={isWorldBourseActive}
@@ -3926,12 +3928,14 @@ export default function App() {
           onMarkDailyBriefingsRead={() =>
             dispatch({ type: 'MARK_DAILY_BRIEFINGS_READ' })
           }
-          onResolveLandRequest={(requestId, approve, rejectReason) =>
+          onResolveLandRequest={(requestId, approve, rejectReason, financeKind, partnerCitizenId) =>
             dispatch({
               type: 'RESOLVE_LAND_REQUEST',
               requestId,
               approve,
               rejectReason,
+              financeKind,
+              partnerCitizenId,
             })
           }
           onClose={() => setAdvisorOverlayOpen(false)}

@@ -97,7 +97,7 @@ check('elders mostly bearded',
   const app = readFileSync('src/App.tsx', 'utf8');
   check('banner declares unpublished faces', app.includes('ملامح مواطنيه غير منشورة بعد'));
   const guard = readFileSync('src/game/updateGuard.ts', 'utf8');
-  check('version is V3.74', guard.includes("GAME_VERSION = 'V3.74'"));
+  check('version is V3.74 or later', /GAME_VERSION = 'V3\.(7[4-9]|[8-9]\d)'/.test(guard));
 }
 console.log(`\n${pass} pass, ${fail} fail`);
 process.exit(fail ? 1 : 0);

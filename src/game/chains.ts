@@ -7,6 +7,14 @@ import {
   POPULATION_REMEDY,
 } from './remedies';
 import { wholesalePrice } from './pricing';
+import { brokerQuote, type InstantTrade } from './liveBourse';
+import {
+  GOOD_PHYSICAL, WAREHOUSE_CAPACITY, capacityForTheme, deriveStorageFacilities, handlingTicks,
+  maxAdditionalUnits, ownerSeatOfCube, planReplenishment, resolveLinkedShops,
+  storagePressure, storageUsage, transportCostSilver, fatigueForLeg, walkTicks,
+  congestionDelayTicks, type StorageCapacity, type StorageFacility, type StockMap,
+} from './storageDistribution';
+import { bridgeCells, type Bridge } from './bridges';
 import { pathEffects } from './pathMemory';
 import { mergePrivateBooks } from './privateBooks';
 import {
@@ -41,6 +49,22 @@ import type {
   TransportOrder,
   Warehouse,
 } from './types';
+
+/**
+ * V3.83 destination claim stamped on every dispatched job: the load's
+ * kg/ml reserved on the destination shelf from dispatch, so two
+ * inbound shipments can never promise past destination capacity.
+ */
+export function incomingStamp(resource: ChainResourceKey, amount: number): {
+  incomingReservedKg: number; incomingReservedVolumeMl: number;
+} {
+  const phys = GOOD_PHYSICAL[resource];
+  return {
+    incomingReservedKg: (amount * phys.weightGrams) / 1000,
+    incomingReservedVolumeMl: amount * phys.volumeMl,
+  };
+}
+
 
 /**
  * V5 Prompt 7 — Production Chains 1 (Food).
@@ -115,8 +139,10 @@ export interface ChainRecipe {
 /** Recipes as a data table — the single source of truth for conversion. */
 export const CHAIN_RECIPES: Partial<Record<ThemeId, ChainRecipe>> = {
   wheat_farm: {
-    inputResource: null,
-    inputAmount: 0,
+    // V3.76: sowing comes before harvest — 1 seed unit bought from the
+    // nearest broker shop (selected there from real wheat) + 1 water.
+    inputResource: 'seeds',
+    inputAmount: 1,
     usesWarehouseWater: 1,
     outputResource: 'wheat',
     outputAmount: 3,
@@ -283,6 +309,9 @@ export const CHAIN_STORE_THEME_IDS: readonly ThemeId[] = [
   // SHELF store — households buy only what physically sits on it.
   'shop',
   'grand_market',
+  // V3.77: a built warehouse holds its OWN 40 kg stock and serves only
+  // its owner's linked shops — it needs a real persisted store.
+  'warehouse_bldg',
 ];
 
 export function isChainStoreTheme(themeId: ThemeId | null): themeId is ThemeId {
@@ -291,6 +320,7 @@ export function isChainStoreTheme(themeId: ThemeId | null): themeId is ThemeId {
 
 /** E5 tools foundation: goods families at data level. */
 export const GOODS_FAMILY_BY_RESOURCE: Partial<Record<ResourceKey, string>> = {
+  seeds: 'raw_material',
   wheat: 'intermediate',
   flour: 'intermediate',
   bread: 'final_food',
@@ -658,6 +688,9 @@ export function createEmptyChainTotals(): ChainTotals {
     prayerBonusClothes: 0,
     prayerBonusMeal: 0,
     prayerBonusDrink: 0,
+    seedsSelected: 0,
+    seedsConsumedByFarm: 0,
+    wheatToSeed: 0,
   };
 }
 
@@ -674,6 +707,7 @@ export function createEmptyChainState(): ChainState {
 }
 
 export const CHAIN_RESOURCE_KEYS: readonly ChainResourceKey[] = [
+  'seeds',
   'wheat',
   'flour',
   'bread',
@@ -698,6 +732,7 @@ export const CHAIN_RESOURCE_KEYS: readonly ChainResourceKey[] = [
 
 function emptyStore(): BuildingStore {
   return {
+    seeds: 0,
     wheat: 0,
     flour: 0,
     bread: 0,
@@ -799,6 +834,7 @@ export function sanitizeChainStateOnHydrate(
       if (!validKeys.has(key) || !store || typeof store !== 'object') continue;
       const s = store as Partial<BuildingStore>;
       base.stores[key] = {
+        seeds: sanitizeAmount(s.seeds),
         wheat: sanitizeAmount(s.wheat),
         flour: sanitizeAmount(s.flour),
         bread: sanitizeAmount(s.bread),
@@ -839,9 +875,16 @@ export function sanitizeChainStateOnHydrate(
         resource: j.resource as ChainResourceKey,
         amount,
         fromKey: typeof j.fromKey === 'string' ? j.fromKey : 'warehouse',
-        toKey: typeof j.toKey === 'string' ? j.toKey : 'warehouse',
+        // V3.83: a returning/return_blocked load is bound HOME by
+        // construction — a forged save pointing it at the shop is
+        // corrected, never honoured as a delivery.
+        toKey: (j.phase === 'returning' || j.phase === 'return_blocked')
+          ? (typeof j.fromKey === 'string' ? j.fromKey : 'warehouse')
+          : (typeof j.toKey === 'string' ? j.toKey : 'warehouse'),
         fromCubeId: j.fromCubeId as number,
-        toCubeId: j.toCubeId as number,
+        toCubeId: (j.phase === 'returning' || j.phase === 'return_blocked')
+          ? (j.fromCubeId as number)
+          : (j.toCubeId as number),
         departTick: depart,
         arriveTick: Math.max(depart, arrive),
         carrierCitizenId:
@@ -849,6 +892,19 @@ export function sanitizeChainStateOnHydrate(
             ? Math.floor(j.carrierCitizenId)
             : null,
         pathCells: Math.max(1, sanitizeTotal(j.pathCells)),
+        ...(j.phase === 'to_source' || j.phase === 'loading' || j.phase === 'to_dest' || j.phase === 'unloading' || j.phase === 'returning' || j.phase === 'return_blocked'
+          ? { phase: j.phase } : {}),
+        ...(typeof j.requestId === 'string' && j.requestId.length <= 80 ? { requestId: j.requestId } : {}),
+        weightGrams: amount * GOOD_PHYSICAL[j.resource as ChainResourceKey].weightGrams,
+        volumeMl: amount * GOOD_PHYSICAL[j.resource as ChainResourceKey].volumeMl,
+        // V3.83: destination claim recomputed, never trusted from save.
+        ...incomingStamp(j.resource as ChainResourceKey, amount),
+        ...(typeof j.transportCostSilver === 'number' && Number.isFinite(j.transportCostSilver)
+          ? { transportCostSilver: Math.max(0, j.transportCostSilver) } : {}),
+        ...(typeof j.carrierFatigue === 'number' && Number.isFinite(j.carrierFatigue)
+          ? { carrierFatigue: Math.max(0, Math.min(100, j.carrierFatigue)) } : {}),
+        ...(typeof j.queueDelayTicks === 'number' && Number.isFinite(j.queueDelayTicks)
+          ? { queueDelayTicks: Math.max(0, Math.min(60, Math.floor(j.queueDelayTicks))) } : {}),
         // Chain Step 3 (element 2 M4/M5): a frozen purchase order
         // survives a load only when it is whole — both seats known,
         // a finite non-negative price. A forged or half-written order
@@ -948,7 +1004,41 @@ export function sanitizeChainStateOnHydrate(
       prayerBonusClothes: sanitizeTotal(t.prayerBonusClothes),
       prayerBonusMeal: sanitizeTotal(t.prayerBonusMeal),
       prayerBonusDrink: sanitizeTotal(t.prayerBonusDrink),
+      seedsSelected: sanitizeTotal(t.seedsSelected),
+      wheatToSeed: sanitizeTotal(t.wheatToSeed),
+      seedsConsumedByFarm: sanitizeTotal(t.seedsConsumedByFarm),
     };
+  }
+
+  // V3.77: warehouse->shop links survive only same-owner; a forged
+  // cross-owner link is dropped at the gate, never served.
+  if (data.storageLinks && typeof data.storageLinks === 'object') {
+    const facilities = deriveStorageFacilities(cubes, base.stores, makeSlotKey);
+    const links: Record<string, string[]> = {};
+    for (const [whKey, shopKeys] of Object.entries(data.storageLinks)) {
+      const wh = facilities.find((f) => f.key === whKey && f.kind === 'warehouse');
+      if (!wh || !Array.isArray(shopKeys)) continue;
+      const resolved = resolveLinkedShops(
+        wh, facilities, shopKeys.filter((k): k is string => typeof k === 'string')
+      );
+      links[whKey] = resolved.shops.map((x) => x.key);
+    }
+    if (Object.keys(links).length > 0) base.storageLinks = links;
+  }
+  if (Array.isArray(data.storageAgreements)) {
+    const seatOk = (v: unknown): boolean =>
+      v === 'treasury' || (typeof v === 'number' && Number.isFinite(v) && Math.floor(v) === v);
+    const agreements = data.storageAgreements.filter((a) =>
+      a && typeof a === 'object'
+      && typeof a.id === 'string' && a.id.length <= 80
+      && (a.kind === 'partnership' || a.kind === 'rent' || a.kind === 'supply' || a.kind === 'sale')
+      && seatOk(a.grantorOwner) && seatOk(a.granteeOwner)
+      && a.grantorOwner !== a.granteeOwner
+      && typeof a.facilityKey === 'string' && validKeys.has(a.facilityKey)
+      && Number.isFinite(a.startsTick) && Number.isFinite(a.expiresTick)
+      && a.expiresTick >= a.startsTick
+    ).slice(0, 64);
+    if (agreements.length > 0) base.storageAgreements = agreements;
   }
 
   if (data.specializationByProvince && typeof data.specializationByProvince === 'object') {
@@ -1055,8 +1145,15 @@ const WALKABLE_FIELD_THEMES_MIRROR: ReadonlySet<ThemeId> = new Set<ThemeId>([
   'forest',
 ]);
 
-export function isCellBlockedForChainTransit(cube: Cube | undefined): boolean {
-  if (!cube || cube.owner !== 'player') return true;
+export function isCellBlockedForChainTransit(
+  cube: Cube | undefined,
+  bridgeCellKeys?: ReadonlySet<string>
+): boolean {
+  if (!cube) return true;
+  // V3.77: a bridge deck over sea is walkable (never the water itself);
+  // without a bridge sea stays blocked and goods wait / detour.
+  if (bridgeCellKeys?.has(`${cube.row},${cube.col}`)) return false;
+  if (cube.owner !== 'player') return true;
   if (cube.themeId === 'sea' || cube.secondThemeId === 'sea') return true;
   if (cube.themeId !== null) {
     const def = THEMES[cube.themeId];
@@ -1088,21 +1185,25 @@ export interface ChainPathCell {
 export function findChainPathCellList(
   cubes: Cube[],
   fromCube: Cube,
-  toCube: Cube
+  toCube: Cube,
+  bridges?: readonly Bridge[]
 ): ChainPathCell[] | null {
+  const bridgeCellKeys = new Set<string>(
+    (bridges ?? []).flatMap((b) => bridgeCells(b).map((c) => `${c.r},${c.c}`))
+  );
   if (fromCube.id === toCube.id) return [{ row: fromCube.row, col: fromCube.col }];
   const byId = new Map(cubes.map((c) => [c.id, c]));
   const key = (row: number, col: number) => row * GRID_SIZE + col;
 
   const doorsteps = (cube: Cube): ChainPathCell[] => {
-    if (!isCellBlockedForChainTransit(cube)) return [{ row: cube.row, col: cube.col }];
+    if (!isCellBlockedForChainTransit(cube, bridgeCellKeys)) return [{ row: cube.row, col: cube.col }];
     const cells: ChainPathCell[] = [];
     for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]] as const) {
       const nr = cube.row + dr;
       const nc = cube.col + dc;
       if (nr < 0 || nc < 0 || nr >= GRID_SIZE || nc >= GRID_SIZE) continue;
       const n = byId.get(key(nr, nc));
-      if (n && !isCellBlockedForChainTransit(n)) cells.push({ row: nr, col: nc });
+      if (n && !isCellBlockedForChainTransit(n, bridgeCellKeys)) cells.push({ row: nr, col: nc });
     }
     return cells;
   };
@@ -1139,7 +1240,7 @@ export function findChainPathCellList(
       const nk = key(nr, nc);
       if (dist.has(nk)) continue;
       const cell = byId.get(nk);
-      if (!cell || isCellBlockedForChainTransit(cell)) continue;
+      if (!cell || isCellBlockedForChainTransit(cell, bridgeCellKeys)) continue;
       dist.set(nk, d + 1);
       cameFrom.set(nk, curKey);
       queue.push({ row: nr, col: nc });
@@ -1161,9 +1262,10 @@ export function findChainPathCellList(
 export function findChainPathCells(
   cubes: Cube[],
   fromCube: Cube,
-  toCube: Cube
+  toCube: Cube,
+  bridges?: readonly Bridge[]
 ): number | null {
-  const list = findChainPathCellList(cubes, fromCube, toCube);
+  const list = findChainPathCellList(cubes, fromCube, toCube, bridges);
   return list ? list.length : null;
 }
 
@@ -1236,6 +1338,8 @@ export const BLOCKER_SENTENCES: Record<string, string> = {
     'المخبز واقف: لا يوجد خبّاز يعمل فيه — زِد عدد السكان أو حرّر عاملاً من عمل آخر.',
   bakery_storage_full:
     'المخبز واقف: مخزن خبزه ممتلئ حتى يفرغه الحمّالون إلى مخزن المملكة.',
+  farm_no_seeds:
+    'مزرعة القمح واقفة: لا بذور عند الفلاح — يشتري بذور القمح من أقرب محل، والمحل ينتقيها من قمح حقيقي.',
   farm_no_water:
     'مزرعة القمح واقفة: لا توجد مياه كافية في مخزن المملكة — ابنِ بئراً.',
   farm_storage_full:
@@ -1354,6 +1458,7 @@ const BLOCKER_REMEDY_CANDIDATES: Record<string, BlockerRemedyFn> = {
   bakery_no_input: () => [buildThemeRemedy('mill')],
   bakery_no_water: () => [buildThemeRemedy('well')],
   bakery_no_workers: () => [POPULATION_REMEDY, ...freeWorkerRemedies()],
+  farm_no_seeds: () => [buildThemeRemedy('shop')],
   farm_no_water: () => [buildThemeRemedy('well')],
   farm_storage_full: () => [buildThemeRemedy('mill')],
   cotton_no_water: () => [buildThemeRemedy('well')],
@@ -1468,6 +1573,9 @@ export function getChainOperatingConditions(args: {
   warehouse: Warehouse;
   staffed: boolean;
   degraded: boolean;
+  /** V3.76: a broker shop standing means seed is bought there; without
+   * one, saved wheat in the farm store satisfies sowing. */
+  hasBroker?: boolean;
 }): ChainOperatingCondition[] {
   const { themeId, store, warehouse, staffed, degraded } = args;
   const recipe = CHAIN_RECIPES[themeId];
@@ -1535,7 +1643,8 @@ export function getChainOperatingConditions(args: {
     }
   } else if (
     recipe.inputResource &&
-    store[recipe.inputResource] < recipe.inputAmount
+    store[recipe.inputResource] < recipe.inputAmount &&
+    !(themeId === 'wheat_farm' && !args.hasBroker && (store.wheat >= 1 || (warehouse.seeds ?? 0) >= 1))
   ) {
     conditions.push({
       labelAr: `${OPERATING_GOOD_AR[recipe.inputResource]} في مخزن المبنى`,
@@ -1574,6 +1683,7 @@ export function getChainOperatingConditions(args: {
  * stamped the moment the stall starts instead of after a cycle that
  * never should have run. */
 const CHAIN_BLOCKER_SHORTAGE: Record<string, ShortageReason> = {
+  farm_no_seeds: 'no_seeds',
   mill_no_input: 'no_wheat',
   bakery_no_input: 'no_flour',
   bakery_no_water: 'no_water',
@@ -1613,6 +1723,7 @@ const CHAIN_STORAGE_BLOCKER: Record<string, string> = {
   restaurant: 'restaurant_storage_full',
 };
 const CHAIN_INPUT_BLOCKER: Record<string, string> = {
+  wheat_farm: 'farm_no_seeds',
   mill: 'mill_no_input',
   bakery: 'bakery_no_input',
   weaver: 'weaver_no_input',
@@ -1764,6 +1875,8 @@ export interface ChainTickInput {
    * no cross-owner leg is ever free. */
   gold?: GoldStateSlice;
   kingdomPath?: KingdomPathState;
+  /** V3.77: bridges make their sea cells walkable for carriers. */
+  bridges?: readonly Bridge[];
 }
 
 /**
@@ -1814,6 +1927,11 @@ export interface ChainTickResult {
   cubes: Cube[];
   warehouse: Warehouse;
   chains: ChainState;
+  /** V3.76 live bourse: real dispatched trades this tick (broker buys =
+   * supply, broker sells / consumer pulls = demand). The caller applies
+   * them to prices in the SAME second via applyInstantTrades; these
+   * units must NOT also enter daily bought/sold (double count). */
+  tradeEvents: InstantTrade[];
   prayerBonusPool: Record<number, number>;
   /** The gold slice after purchase-order settlements (present exactly
    * when the input carried one; the caller adopts it wholesale). */
@@ -1830,6 +1948,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   const progress: Record<string, number> = { ...input.chains.progress };
   const totals: ChainTotals = { ...input.chains.totals };
   let jobs: TransportJob[] = input.chains.jobs.map((j) => ({ ...j }));
+  const tradeEvents: InstantTrade[] = [];
   let nextJobId = input.chains.nextJobId;
   let prayerBonusPool: Record<number, number> = input.prayerBonusPool
     ? { ...input.prayerBonusPool }
@@ -1906,6 +2025,64 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   const cubeById = new Map(cubes.map((c) => [c.id, c]));
   const validKeys = chainSlotKeys(cubes);
 
+  // ── V3.77 physical storage capacity (20 kg/40 L shop, 40 kg/80 L warehouse) ──
+  // Inbound jobs reserve room at the destination from dispatch, so a
+  // shop can never be promised beyond weight OR volume, and in-transit
+  // goods count exactly once (job, not source, not destination).
+  const themeOfSlotKey = (key: string): ThemeId | null => {
+    if (key === 'warehouse') return null;
+    const [cubeId, slot] = key.split(':').map(Number);
+    const cube = cubeById.get(cubeId);
+    return cube ? slotTheme(cube, (slot || 0) as SlotIndex) : null;
+  };
+  const inboundStockOf = (key: string): StockMap => {
+    const out: StockMap = {};
+    for (const job of jobs) {
+      if (job.toKey !== key) continue;
+      out[job.resource] = (out[job.resource] ?? 0) + job.amount;
+    }
+    return out;
+  };
+  const effectiveStockOf = (key: string): StockMap => {
+    const out: StockMap = { ...storeOf(key) };
+    for (const [good, qty] of Object.entries(inboundStockOf(key))) {
+      const g = good as ChainResourceKey;
+      out[g] = (out[g] ?? 0) + (qty ?? 0);
+    }
+    return out;
+  };
+  /** Units of `resource` that may still be dispatched INTO `key`. */
+  const freeUnitsFor = (key: string, resource: ChainResourceKey): number => {
+    const perGood = STORE_CAPACITY_PER_GOOD
+      - (storeOf(key)[resource] ?? 0)
+      - (inboundStockOf(key)[resource] ?? 0);
+    const capacity = capacityForTheme(themeOfSlotKey(key));
+    if (!capacity) return Math.max(0, perGood);
+    const effective = effectiveStockOf(key);
+    // Broker reserve: finished/retail goods may not evict the chain
+    // inputs (seeds/wheat/flour minimums) from a 20 kg shop — without
+    // this a bread glut deadlocks the mill/farm behind a full shelf
+    // (measured: bread 234 -> 52). Inputs themselves use full room.
+    const theme = themeOfSlotKey(key);
+    let cap = capacity;
+    if ((theme === 'shop' || theme === 'grand_market')
+      && resource !== 'seeds' && resource !== 'wheat' && resource !== 'flour') {
+      let reserveW = 0, reserveV = 0;
+      for (const input of ['seeds', 'wheat', 'flour'] as ChainResourceKey[]) {
+        const deficit = Math.max(0, GOOD_PHYSICAL[input].minStock - (effective[input] ?? 0));
+        reserveW += deficit * GOOD_PHYSICAL[input].weightGrams;
+        reserveV += deficit * GOOD_PHYSICAL[input].volumeMl;
+      }
+      cap = {
+        weightGrams: Math.max(0, capacity.weightGrams - reserveW),
+        volumeMl: Math.max(0, capacity.volumeMl - reserveV),
+      };
+    }
+    return Math.max(0, Math.min(perGood, maxAdditionalUnits(effective, resource, cap)));
+  };
+  const physicalRoomFor = (key: string, resource: ChainResourceKey, amount: number): boolean =>
+    freeUnitsFor(key, resource) >= amount;
+
   // Chain Step 3 (element 2 M4/M5): purchase-order settlement.
   //
   // Every leg between two different owners is a SALE at the wholesale
@@ -1922,6 +2099,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   // every treasury-involving move, and every leg here involves the
   // treasury on at least one side (the clearing house).
   const ORDER_RESOURCE_AR: Record<ChainResourceKey, string> = {
+    seeds: 'بذور قمح',
     wheat: 'قمح',
     flour: 'دقيق',
     bread: 'خبز',
@@ -2059,6 +2237,17 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     if (job.fromKey === 'warehouse') return false;
     const src = storeOf(job.fromKey);
     if (src[job.resource] + job.amount > STORE_CAPACITY_PER_GOOD) return false;
+    // V3.77/V3.83: returning cargo may not push a shop/warehouse past
+    // 20/40 kg — counting stock AND other shipments' incomingReservedKg
+    // claims on the sender shelf, not stock alone.
+    const capacity = capacityForTheme(themeOfSlotKey(job.fromKey));
+    if (capacity) {
+      const used = storageUsage(src);
+      const inbound = storageUsage(inboundStockOf(job.fromKey));
+      const phys = GOOD_PHYSICAL[job.resource];
+      if (used.weightGrams + inbound.weightGrams + job.amount * phys.weightGrams > capacity.weightGrams
+        || used.volumeMl + inbound.volumeMl + job.amount * phys.volumeMl > capacity.volumeMl) return false;
+    }
     src[job.resource] += job.amount;
     return true;
   };
@@ -2128,6 +2317,92 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       stillFlying.push(job);
       continue;
     }
+    // ── V3.78 visible replenishment cycle ──
+    // Worker walked empty shop->warehouse (to_source), loads
+    // (loading), walks loaded warehouse->shop (to_dest), unloads
+    // (unloading); destination stock rises ONLY after unloading.
+    // Reserved goods live in the job alone through every phase.
+    if (job.phase && job.phase !== 'unloading') {
+      const phys = GOOD_PHYSICAL[job.resource];
+      const loadKg = (job.amount * phys.weightGrams) / 1000;
+      if (job.phase === 'to_source') {
+        job.phase = 'loading';
+        job.departTick = tick;
+        job.arriveTick = tick + handlingTicks(job.amount, job.resource)
+          + congestionDelayTicks(jobs.filter((j) => j !== job && j.phase === 'loading' && j.fromKey === job.fromKey).length);
+      } else if (job.phase === 'loading') {
+        job.phase = 'to_dest';
+        job.departTick = tick;
+        job.arriveTick = tick + walkTicks(job.pathCells, loadKg, job.carrierFatigue ?? 0);
+      } else if (job.phase === 'return_blocked') {
+        // V3.83: cancelled after loading with no return room. The
+        // carrier holds the load and its incomingReservedKg claim on
+        // the return shelf (toKey already points home); each tick it
+        // retries — earlier inbound claims keep priority (FIFO by id,
+        // so the queue always drains and never deadlocks).
+        const dest = storeOf(job.toKey);
+        const capacity = capacityForTheme(themeOfSlotKey(job.toKey));
+        const earlierOnly = jobs
+          .filter((j) => j !== job && j.toKey === job.toKey && j.id < job.id)
+          .reduce((acc, j) => {
+            const jp = GOOD_PHYSICAL[j.resource];
+            return {
+              weightGrams: acc.weightGrams + j.amount * jp.weightGrams,
+              volumeMl: acc.volumeMl + j.amount * jp.volumeMl,
+            };
+          }, { weightGrams: 0, volumeMl: 0 });
+        const used = storageUsage(dest);
+        if (capacity
+          && (used.weightGrams + earlierOnly.weightGrams + job.amount * phys.weightGrams > capacity.weightGrams
+            || used.volumeMl + earlierOnly.volumeMl + job.amount * phys.volumeMl > capacity.volumeMl)) {
+          job.arriveTick = tick + 1; // still no return room: hold, lossless
+          stillFlying.push(job);
+          continue;
+        }
+        job.phase = 'returning';
+        job.departTick = tick;
+        job.arriveTick = tick + walkTicks(job.pathCells, loadKg, job.carrierFatigue ?? 0);
+      } else if (job.phase === 'to_dest' || job.phase === 'returning') {
+        const dest = storeOf(job.toKey);
+        const capacity = capacityForTheme(themeOfSlotKey(job.toKey));
+        if (capacity) {
+          const used = storageUsage(dest);
+          // V3.83 FIFO: earlier dispatched claims on this shelf land
+          // first — a later load may not jump them into overfill.
+          const earlierOnly = jobs
+            .filter((j) => j !== job && j.toKey === job.toKey && j.id < job.id)
+            .reduce((acc, j) => {
+              const jp = GOOD_PHYSICAL[j.resource];
+              return {
+                weightGrams: acc.weightGrams + j.amount * jp.weightGrams,
+                volumeMl: acc.volumeMl + j.amount * jp.volumeMl,
+              };
+            }, { weightGrams: 0, volumeMl: 0 });
+          if (used.weightGrams + earlierOnly.weightGrams + job.amount * phys.weightGrams > capacity.weightGrams
+            || used.volumeMl + earlierOnly.volumeMl + job.amount * phys.volumeMl > capacity.volumeMl) {
+            job.arriveTick = tick + 1; // full shop: worker waits with load, lossless
+            stillFlying.push(job);
+            continue;
+          }
+        }
+        job.phase = 'unloading';
+        job.departTick = tick;
+        job.arriveTick = tick + handlingTicks(job.amount, job.resource);
+      }
+      stillFlying.push(job);
+      continue;
+    }
+    if (job.phase === 'unloading') {
+      const dest = storeOf(job.toKey);
+      if (!settleOrder(job)) {
+        if (returnCargoToSender(job)) continue;
+        job.arriveTick = tick + 1;
+        stillFlying.push(job);
+        continue;
+      }
+      dest[job.resource] += job.amount; // delivery: stock rises now, not before
+      continue;
+    }
     if (job.toKey === 'warehouse') {
       // Tier 4 (D3): the central warehouse has a capacity too — a
       // delivery that does not fit WAITS (the same lossless pattern
@@ -2160,6 +2435,31 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       job.arriveTick = tick + 1;
       stillFlying.push(job);
       continue;
+    }
+    // V3.77/V3.83: delivery may not exceed 20 kg shop / 40 kg warehouse
+    // in weight or volume, counting earlier inbound claims first
+    // (FIFO) — the carrier waits (lossless) until room frees.
+    {
+      const capacity = capacityForTheme(themeOfSlotKey(job.toKey));
+      if (capacity) {
+        const used = storageUsage(dest);
+        const phys = GOOD_PHYSICAL[job.resource];
+        const earlierOnly = jobs
+          .filter((j) => j !== job && j.toKey === job.toKey && j.id < job.id)
+          .reduce((acc, j) => {
+            const jp = GOOD_PHYSICAL[j.resource];
+            return {
+              weightGrams: acc.weightGrams + j.amount * jp.weightGrams,
+              volumeMl: acc.volumeMl + j.amount * jp.volumeMl,
+            };
+          }, { weightGrams: 0, volumeMl: 0 });
+        if (used.weightGrams + earlierOnly.weightGrams + job.amount * phys.weightGrams > capacity.weightGrams
+          || used.volumeMl + earlierOnly.volumeMl + job.amount * phys.volumeMl > capacity.volumeMl) {
+          job.arriveTick = tick + 1;
+          stillFlying.push(job);
+          continue;
+        }
+      }
     }
     if (!settleOrder(job)) {
       if (returnCargoToSender(job)) continue;
@@ -2236,6 +2536,11 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         warehouse,
         staffed: staffing.staffedSlots.has(key),
         degraded: cube.degraded ?? false,
+        hasBroker: cubes.some(
+          (c) => c.owner === 'player' &&
+            (c.themeId === 'shop' || c.themeId === 'grand_market' ||
+             c.secondThemeId === 'shop' || c.secondThemeId === 'grand_market')
+        ),
       });
       if (conditions.length > 0) {
         // Keep the cube's shortage stamp truthful while starved: the
@@ -2289,10 +2594,41 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         if (store.wheat + recipe.outputAmount > STORE_CAPACITY_PER_GOOD) {
           continue; // storage full
         }
+        if (store.seeds < recipe.inputAmount) {
+          // Saved-seed fallback: with NO broker standing the farmer
+          // sows from his own saved wheat (1 wheat held back as seed).
+          // With a shop standing he buys seed there instead — the
+          // broker chain is the living path, this is only the floor.
+          const hasBroker = cubes.some(
+            (c) => c.owner === 'player' &&
+              (c.themeId === 'shop' || c.themeId === 'grand_market' ||
+               c.secondThemeId === 'shop' || c.secondThemeId === 'grand_market')
+          );
+          if (!hasBroker && (store.wheat >= 1 || (warehouse.seeds ?? 0) >= 1) && (warehouse.water ?? 0) >= recipe.usesWarehouseWater) {
+            // Crown seed stock is a utility draw (like water) until a
+            // broker exists; saved wheat is the floor after it runs out.
+            if ((warehouse.seeds ?? 0) >= 1) warehouse.seeds -= 1;
+            else { store.wheat -= 1; totals.wheatToSeed += 1; }
+            totals.seedsConsumedByFarm += recipe.inputAmount;
+            warehouse.water -= recipe.usesWarehouseWater;
+            totals.waterConsumed += recipe.usesWarehouseWater;
+            store.wheat += recipe.outputAmount;
+            totals.wheatHarvested += recipe.outputAmount;
+            applyChainPrayerBonus(cube.id, slot, 'wheat', recipe.outputAmount, store);
+            progress[key] = 0;
+            setProgressMirror(0);
+            setShortage(null);
+            continue;
+          }
+          setShortage('no_seeds');
+          continue;
+        }
         if ((warehouse.water ?? 0) < recipe.usesWarehouseWater) {
           setShortage('no_water');
           continue;
         }
+        store.seeds -= recipe.inputAmount;
+        totals.seedsConsumedByFarm += recipe.inputAmount;
         warehouse.water -= recipe.usesWarehouseWater;
         totals.waterConsumed += recipe.usesWarehouseWater;
         store.wheat += recipe.outputAmount;
@@ -2522,8 +2858,11 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     destCube: Cube
   ): boolean => {
     if (amount <= 0 || jobs.length >= MAX_ACTIVE_JOBS) return false;
-    const pathCells = findChainPathCells(cubes, fromCube, destCube);
-    if (pathCells === null) return false; // no legal street route: goods wait
+    // V3.77: destination physical room (20/40 kg, 40/80 L, inbound reserved)
+    // is a hard gate at dispatch — never promise beyond capacity.
+    if (destKey !== 'warehouse' && !physicalRoomFor(destKey, resource, amount)) return false;
+    const pathCells = findChainPathCells(cubes, fromCube, destCube, input.bridges);
+    if (pathCells === null) return false; // no legal street/bridge route: goods wait, never sea
     const source = storeOf(fromKey);
     if (source[resource] < amount) return false;
     source[resource] -= amount;
@@ -2533,6 +2872,42 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     // internal move, free. Meal/drink never ride a leg (no bourse
     // price), so they never carry an order. No gold plumbing (a bare
     // test harness) = no order frozen, delivery runs free.
+    // V3.76 broker margin: a shop/grand-market leg prices at the
+    // broker's own quote — it BUYS at its bid (stock/liquidity/
+    // competition/reputation/risk) and SELLS at its ask; the spread is
+    // its living and its risk. Non-broker legs keep the wholesale law.
+    const themeOfKey = (key: string, cube: Cube): ThemeId | null =>
+      key === 'warehouse' ? null : slotTheme(cube, (Number(key.split(':')[1]) || 0) as SlotIndex);
+    const fromTheme = themeOfKey(fromKey, fromCube);
+    const destTheme = themeOfKey(destKey, destCube);
+    const isBroker = (t: ThemeId | null) => t === 'shop' || t === 'grand_market';
+    const brokerUnitPrice = (brokerKey: string, brokerCube: Cube, side: 'bid' | 'ask'): number => {
+      const owner = ownerOfCube(brokerCube);
+      const citizen = typeof owner === 'number' ? citizens?.find((c) => c.id === owner) : undefined;
+      const cashSilver = citizen
+        ? citizen.wealth * 100 + (citizen.wageSilver ?? 0)
+        : goldSlice
+          ? goldSlice.gold * 100 + (goldSlice.treasurySilver ?? 0)
+          : 0;
+      let competitors = 0;
+      for (const c of cubes) {
+        if (c.id === brokerCube.id || c.owner !== 'player') continue;
+        if (isBroker(c.themeId) || isBroker(c.secondThemeId)) competitors += 1;
+      }
+      const brokerStock = storeOf(brokerKey)[resource];
+      const q = brokerQuote({
+        resource: resource as TradedResourceKey,
+        midSilver: input.prices?.[resource as TradedResourceKey] ?? wholesalePrice(resource as TradedResourceKey, input.prices) / 0.8,
+        stock: brokerStock,
+        // V3.77: fill is PHYSICAL — a shop full by weight/volume bids
+        // down and stops buying even at low unit counts.
+        capacity: Math.max(1, brokerStock + freeUnitsFor(brokerKey, resource)),
+        cashSilver,
+        reputation: 50,
+        competitors,
+      });
+      return side === 'bid' ? q.bidSilver : q.askSilver;
+    };
     let order: TransportOrder | undefined;
     if (goldSlice) {
       const payee = ownerOfCube(fromCube);
@@ -2542,16 +2917,36 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         resource !== 'meal' &&
         resource !== 'drink'
       ) {
+        const unit = isBroker(destTheme)
+          ? brokerUnitPrice(destKey, destCube, 'bid')
+          : isBroker(fromTheme)
+            ? brokerUnitPrice(fromKey, fromCube, 'ask')
+            : wholesalePrice(resource, input.prices);
         order = {
           payer,
           payee,
-          priceSilver: Math.max(
-            0.5,
-            Math.round(amount * wholesalePrice(resource, input.prices) * 2) / 2
-          ),
+          priceSilver: Math.max(0.5, Math.round(amount * unit * 2) / 2),
         };
       }
     }
+    // V3.76 live-bourse event: broker buying = supply arriving;
+    // broker selling / consumer pulling = demand leaving the market.
+    // Internal same-owner transport is NOT a market trade: no bourse
+    // volume, no price impact (only cross-owner deals move the bourse).
+    if (resource !== 'meal' && resource !== 'drink'
+      && ownerOfCube(fromCube) !== ownerOfCube(destCube)) {
+      tradeEvents.push({
+        resource: resource as TradedResourceKey,
+        qty: amount,
+        side: isBroker(destTheme) || destKey === 'warehouse' ? 'supply' : 'demand',
+        stock: destKey === 'warehouse'
+          ? Math.max(0, Math.floor(warehouse[resource as TradedResourceKey] ?? 0))
+          : storeOf(destKey)[resource],
+      });
+    }
+    const phys = GOOD_PHYSICAL[resource];
+    const loadKg = (amount * phys.weightGrams) / 1000;
+    const queueDelay = congestionDelayTicks(jobs.filter((j) => j.toKey === destKey).length);
     jobs.push({
       id: nextJobId++,
       resource,
@@ -2561,9 +2956,16 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       fromCubeId: fromCube.id,
       toCubeId: destCube.id,
       departTick: tick,
-      arriveTick: tick + travelTicksForPath(pathCells),
+      // Loaded walk is slower than empty; congestion queues honestly.
+      arriveTick: tick + walkTicks(pathCells, loadKg) + queueDelay,
       carrierCitizenId: findCarrier(fromCube.id, destCube.id),
       pathCells,
+      weightGrams: amount * phys.weightGrams,
+      volumeMl: amount * phys.volumeMl,
+      ...incomingStamp(resource, amount),
+      transportCostSilver: transportCostSilver(pathCells, amount, resource),
+      carrierFatigue: fatigueForLeg(pathCells, loadKg),
+      queueDelayTicks: queueDelay,
       ...(order ? { order } : {}),
     });
     return true;
@@ -2578,10 +2980,62 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     }
   }
 
+  // V3.76 broker slots: shops/grand markets are the intermediary every
+  // good passes through (nearest first). No shop standing = the legacy
+  // direct producer->consumer flow, byte-for-byte the old economy.
+  const brokerSlots: Array<{ cube: Cube; slot: SlotIndex; themeId: ThemeId }> = [];
+  for (const cube of cubes) {
+    if (cube.owner !== 'player') continue;
+    for (const slot of [0, 1] as SlotIndex[]) {
+      const themeId = slotTheme(cube, slot);
+      if (themeId === 'shop' || themeId === 'grand_market') brokerSlots.push({ cube, slot, themeId });
+    }
+  }
+
   const byDistance = (from: Cube) =>
-    (a: { cube: Cube }, b: { cube: Cube }) =>
-      Math.abs(a.cube.row - from.row) + Math.abs(a.cube.col - from.col) -
-      (Math.abs(b.cube.row - from.row) + Math.abs(b.cube.col - from.col));
+    (a: { cube: Cube; slot?: SlotIndex }, b: { cube: Cube; slot?: SlotIndex }) => {
+      const dist = (e: { cube: Cube }) =>
+        Math.abs(e.cube.row - from.row) + Math.abs(e.cube.col - from.col);
+      // V3.77: a physically full shop yields to an emptier one —
+      // distribution by remaining kg/litre, not geometry alone.
+      const fillPenalty = (e: { cube: Cube; slot?: SlotIndex }) => {
+        if (e.slot === undefined) return 0;
+        const key = makeSlotKey(e.cube.id, e.slot);
+        const theme = themeOfSlotKey(key);
+        const cap = capacityForTheme(theme);
+        if (!cap) return 0;
+        const used = storageUsage(effectiveStockOf(key));
+        return Math.max(used.weightGrams / cap.weightGrams, used.volumeMl / cap.volumeMl) * 8;
+      };
+      return dist(a) + fillPenalty(a) - (dist(b) + fillPenalty(b));
+    };
+
+  // V3.77 overflow: producer surplus goes to a SAME-OWNER warehouse
+  // (40 kg, linked to his shops) before the palace central reserve —
+  // a citizen's surplus is never dumped free into the king's store
+  // when her own warehouse has room, and vice versa.
+  const dispatchOverflow = (
+    fromKey: string, fromCube: Cube, resource: ChainResourceKey, amount: number
+  ): boolean => {
+    const owner = ownerOfCube(fromCube);
+    const warehouses: Array<{ cube: Cube; slot: SlotIndex }> = [];
+    for (const cube of cubes) {
+      if (cube.owner !== 'player' || ownerOfCube(cube) !== owner) continue;
+      for (const slot of [0, 1] as SlotIndex[]) {
+        if (slotTheme(cube, slot) === 'warehouse_bldg') warehouses.push({ cube, slot });
+      }
+    }
+    warehouses.sort(byDistance(fromCube));
+    for (const wh of warehouses) {
+      const whKey = makeSlotKey(wh.cube.id, wh.slot);
+      const qty = Math.min(amount, freeUnitsFor(whKey, resource));
+      if (qty > 0 && dispatch(fromKey, fromCube, resource, qty, whKey, wh.cube)) return true;
+    }
+    if (palace && palaceCubeId >= 0) {
+      return dispatch(fromKey, fromCube, resource, amount, 'warehouse', palace);
+    }
+    return false;
+  };
 
   // V3.65 crown wholesale priority: before producer-push dispatch, a
   // PRIVATE chain consumer whose input store runs low buys from the
@@ -2615,7 +3069,9 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       const inputRes = recipe?.inputResource as PullResource | undefined;
       const altRes = recipe?.altInputResource as PullResource | undefined;
       const wants: Array<{ resource: PullResource; need: number }> =
-        entry.themeId === 'clothing_shop'
+        entry.themeId === 'wheat_farm' && brokerSlots.length > 0
+          ? [] // V3.76: the farmer buys seed from the shop, not the crown store
+          : entry.themeId === 'clothing_shop'
           ? [
               { resource: 'clothes', need: 8 },
               { resource: 'shoes', need: 8 },
@@ -2649,10 +3105,10 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
           CARRY_BATCH,
           stocked,
           want.need - have,
-          STORE_CAPACITY_PER_GOOD - have
+          freeUnitsFor(destKey, want.resource)
         );
         if (amount <= 0) continue;
-        const pathCells = findChainPathCells(cubes, palace, entry.cube);
+        const pathCells = findChainPathCells(cubes, palace, entry.cube, input.bridges);
         if (pathCells === null) continue;
         warehouse[want.resource] = stocked - amount;
         let order: TransportOrder | undefined;
@@ -2678,76 +3134,80 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
           arriveTick: tick + travelTicksForPath(pathCells),
           carrierCitizenId: findCarrier(palace.id, entry.cube.id),
           pathCells,
+          ...incomingStamp(want.resource, amount),
           ...(order ? { order } : {}),
         });
       }
     }
   }
 
-  // Farms: wheat → nearest mill with room, overflow → central warehouse.
+  // Farms: wheat → nearest broker shop (V3.76; legacy: nearest mill), overflow → central warehouse.
   for (const entry of chainSlots) {
     if (entry.themeId !== 'wheat_farm') continue;
     const key = makeSlotKey(entry.cube.id, entry.slot);
     const store = storeOf(key);
     if (store.wheat <= 0) continue;
-    let remaining = Math.min(CARRY_BATCH, store.wheat);
-    const mills = chainSlots
-      .filter((e) => e.themeId === 'mill')
-      .sort(byDistance(entry.cube));
+    // No broker: hold back 1 wheat as saved seed for the next sowing.
+    const seedReserve = brokerSlots.length === 0 && store.seeds < 4 ? 1 : 0;
+    let remaining = Math.min(CARRY_BATCH, Math.max(0, store.wheat - seedReserve));
+    const mills = (brokerSlots.length > 0
+      ? brokerSlots
+      : chainSlots.filter((e) => e.themeId === 'mill')
+    ).sort(byDistance(entry.cube));
     for (const mill of mills) {
       if (remaining <= 0) break;
       const millKey = makeSlotKey(mill.cube.id, mill.slot);
-      const free =
-        STORE_CAPACITY_PER_GOOD -
-        storeOf(millKey).wheat -
-        inboundReserved(millKey, 'wheat');
+      const free = freeUnitsFor(millKey, 'wheat');
       if (free <= 0) continue;
       const amount = Math.min(remaining, free);
       if (dispatch(key, entry.cube, 'wheat', amount, millKey, mill.cube)) {
         remaining -= amount;
       }
     }
-    if (remaining > 0 && palace && palaceCubeId >= 0) {
-      dispatch(key, entry.cube, 'wheat', remaining, 'warehouse', palace);
-    }
+    if (remaining > 0) dispatchOverflow(key, entry.cube, 'wheat', remaining);
   }
 
-  // Mills: flour → nearest bakery with room, overflow → central warehouse.
+  // Mills: flour → nearest broker shop (V3.76; legacy: nearest bakery), overflow → central warehouse.
   for (const entry of chainSlots) {
     if (entry.themeId !== 'mill') continue;
     const key = makeSlotKey(entry.cube.id, entry.slot);
     const store = storeOf(key);
     if (store.flour <= 0) continue;
     let remaining = Math.min(CARRY_BATCH, store.flour);
-    const bakeries = chainSlots
-      .filter((e) => e.themeId === 'bakery')
-      .sort(byDistance(entry.cube));
+    const bakeries = (brokerSlots.length > 0
+      ? brokerSlots
+      : chainSlots.filter((e) => e.themeId === 'bakery')
+    ).sort(byDistance(entry.cube));
     for (const bakery of bakeries) {
       if (remaining <= 0) break;
       const bakeryKey = makeSlotKey(bakery.cube.id, bakery.slot);
-      const free =
-        STORE_CAPACITY_PER_GOOD -
-        storeOf(bakeryKey).flour -
-        inboundReserved(bakeryKey, 'flour');
+      const free = freeUnitsFor(bakeryKey, 'flour');
       if (free <= 0) continue;
       const amount = Math.min(remaining, free);
       if (dispatch(key, entry.cube, 'flour', amount, bakeryKey, bakery.cube)) {
         remaining -= amount;
       }
     }
-    if (remaining > 0 && palace && palaceCubeId >= 0) {
-      dispatch(key, entry.cube, 'flour', remaining, 'warehouse', palace);
-    }
+    if (remaining > 0) dispatchOverflow(key, entry.cube, 'flour', remaining);
   }
 
-  // Bakeries: bread → central warehouse (the only place it is eaten/traded).
+  // Bakeries: bread → nearest broker shop shelf (V3.76: shops sell
+  // bread to people); no shop standing = central warehouse (legacy).
   for (const entry of chainSlots) {
     if (entry.themeId !== 'bakery') continue;
     const key = makeSlotKey(entry.cube.id, entry.slot);
     const store = storeOf(key);
-    if (store.bread < BREAD_DISPATCH_MIN || !palace || palaceCubeId < 0) continue;
-    const amount = Math.min(CARRY_BATCH, store.bread);
-    dispatch(key, entry.cube, 'bread', amount, 'warehouse', palace);
+    if (store.bread < BREAD_DISPATCH_MIN) continue;
+    let remaining = Math.min(CARRY_BATCH, store.bread);
+    for (const broker of [...brokerSlots].sort(byDistance(entry.cube))) {
+      if (remaining <= 0) break;
+      const brokerKey = makeSlotKey(broker.cube.id, broker.slot);
+      const free = freeUnitsFor(brokerKey, 'bread');
+      if (free <= 0) continue;
+      const amount = Math.min(remaining, free);
+      if (dispatch(key, entry.cube, 'bread', amount, brokerKey, broker.cube)) remaining -= amount;
+    }
+    if (remaining > 0) dispatchOverflow(key, entry.cube, 'bread', remaining);
   }
 
   // V5 Prompt 8: clothing flows — identical carried-leg discipline:
@@ -2779,18 +3239,15 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       for (const target of targets) {
         if (remaining <= 0) break;
         const targetKey = makeSlotKey(target.cube.id, target.slot);
-        const free =
-          STORE_CAPACITY_PER_GOOD -
-          storeOf(targetKey)[resource] -
-          inboundReserved(targetKey, resource);
+        const free = freeUnitsFor(targetKey, resource);
         if (free <= 0) continue;
         const amount = Math.min(remaining, free);
         if (dispatch(key, entry.cube, resource, amount, targetKey, target.cube)) {
           remaining -= amount;
         }
       }
-      if (remaining > 0 && overflowToWarehouse && palace && palaceCubeId >= 0) {
-        dispatch(key, entry.cube, resource, remaining, 'warehouse', palace);
+      if (remaining > 0 && overflowToWarehouse) {
+        dispatchOverflow(key, entry.cube, resource, remaining);
       }
     }
   };
@@ -2812,6 +3269,208 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   // central warehouse — the one fungible tools stock lives there.
   dispatchFlow('blacksmith', 'tools', [], true);
   dispatchFlow('carpenter', 'tools', [], true);
+  // V3.76 broker onward legs: the shop sells wheat to the nearest mill
+  // and flour to the nearest bakery (at its ask). Bread stays on the
+  // shelf for people. No overflow: unsold broker stock is its risk.
+  // V3.76 seed selection (أصل البذور): a broker shop selects seed from
+  // its real wheat stock — 1 wheat -> 2 seed units, ledgered, only
+  // while its seed shelf runs low, reserving seed wheat BEFORE the
+  // mill leg drains the shelf (1 seed sows 3 wheat: selection sustains). This is the recycling loop that keeps sowing alive
+  // after the genesis seed stock is spent; no seed from nothing.
+  for (const broker of brokerSlots) {
+    const key = makeSlotKey(broker.cube.id, broker.slot);
+    const store = storeOf(key);
+    if (store.seeds >= 8 || store.wheat < 3) continue;
+    const convert = Math.min(2, store.wheat - 2, Math.ceil((8 - store.seeds) / 2));
+    if (convert <= 0) continue;
+    store.wheat -= convert;
+    totals.wheatToSeed += convert;
+    store.seeds += convert * 2;
+    totals.seedsSelected += convert * 2;
+    tradeEvents.push({ resource: 'seeds', qty: convert * 2, side: 'supply', stock: store.seeds });
+    tradeEvents.push({ resource: 'wheat', qty: convert, side: 'demand', stock: store.wheat });
+  }
+  dispatchFlow('shop', 'seeds', ['wheat_farm'], false);
+  dispatchFlow('grand_market', 'seeds', ['wheat_farm'], false);
+  dispatchFlow('shop', 'wheat', ['mill'], false);
+  dispatchFlow('grand_market', 'wheat', ['mill'], false);
+  dispatchFlow('shop', 'flour', ['bakery'], false);
+  dispatchFlow('grand_market', 'flour', ['bakery'], false);
+
+  // ── V3.77 warehouse distribution (40 kg -> owner's shops at shortage) ──
+  // The warehouse serves ONLY its owner's linked shops (explicit group
+  // or all same-owner). Priorities/minimums/distance/cost come from
+  // planReplenishment; every leg is a real carried job, stock counted
+  // once (warehouse-available -> job -> shop at delivery only).
+  {
+    const facilities = deriveStorageFacilities(cubes, stores, makeSlotKey);
+    const shopFacilities = facilities.filter((f) => f.kind === 'shop');
+    const distributed = new Set<string>();
+    for (const wh of facilities.filter((f) => f.kind === 'warehouse')) {
+      if (jobs.length >= MAX_ACTIVE_JOBS) break;
+      // Owner shop list is mandatory at the API (V3.81): no explicit
+      // group means the owner declares all his own shops, explicitly.
+      const explicit = input.chains.storageLinks?.[wh.key]
+        ?? shopFacilities.filter((x) => x.owner === wh.owner).map((x) => x.key);
+      const linked = resolveLinkedShops(wh, shopFacilities, explicit).shops
+        .map((shop) => ({ ...shop, stock: effectiveStockOf(shop.key) }));
+      if (linked.length === 0) continue;
+      const whCube = cubeById.get(wh.cubeId);
+      if (!whCube) continue;
+      const plan = planReplenishment({
+        warehouse: { ...wh, stock: { ...storeOf(wh.key) } },
+        shops: linked,
+        tick,
+        agreements: input.chains.storageAgreements,
+        carryBatch: CARRY_BATCH,
+      });
+      for (const t of plan.transfers) {
+        if (jobs.length >= MAX_ACTIVE_JOBS) break;
+        const destCube = cubeById.get(Number(t.toKey.split(':')[0]));
+        if (!destCube) continue;
+        // V3.78: a real worker (shop staff first, then warehouse
+        // staff) walks empty to the warehouse, loads, walks back.
+        // No worker standing = legacy carried leg (economy never
+        // deadlocks waiting for a body that does not exist).
+        const carrier = citizens?.find((c) => c.jobCubeId === destCube.id)
+          ?? citizens?.find((c) => c.jobCubeId === whCube.id)
+          ?? null;
+        const pathCells = carrier
+          ? findChainPathCells(cubes, destCube, whCube, input.bridges)
+          : null;
+        if (carrier && pathCells !== null
+          && storeOf(wh.key)[t.good] >= t.qty
+          && physicalRoomFor(t.toKey, t.good, t.qty)) {
+          storeOf(wh.key)[t.good] -= t.qty; // reserve: available falls now
+          const phys = GOOD_PHYSICAL[t.good];
+          const loadKg = (t.qty * phys.weightGrams) / 1000;
+          const queueDelay = congestionDelayTicks(
+            jobs.filter((j) => j.toKey === t.toKey || (j.phase === 'loading' && j.fromKey === wh.key)).length
+          );
+          jobs.push({
+            id: nextJobId++, resource: t.good, amount: t.qty,
+            fromKey: wh.key, toKey: t.toKey,
+            fromCubeId: whCube.id, toCubeId: destCube.id,
+            departTick: tick,
+            arriveTick: tick + walkTicks(pathCells, 0) + queueDelay,
+            carrierCitizenId: carrier.id,
+            pathCells,
+            phase: 'to_source',
+            requestId: `req-${tick}-${wh.key}-${t.toKey}-${t.good}`,
+            weightGrams: t.qty * phys.weightGrams,
+            volumeMl: t.qty * phys.volumeMl,
+            ...incomingStamp(t.good, t.qty),
+            transportCostSilver: transportCostSilver(pathCells, t.qty, t.good),
+            carrierFatigue: fatigueForLeg(pathCells, loadKg),
+            queueDelayTicks: queueDelay,
+          });
+          distributed.add(`${t.toKey}:${t.good}`);
+        } else if (dispatch(wh.key, whCube, t.good, t.qty, t.toKey, destCube)) {
+          distributed.add(`${t.toKey}:${t.good}`);
+        }
+      }
+      // Stock the warehouse itself from the palace central reserve
+      // when a linked shop is short and the warehouse is empty: crown
+      // warehouse = internal move; citizen warehouse = wholesale SALE
+      // (she buys, the king never gives free and never draws hers).
+      if (palace && palaceCubeId >= 0) {
+        for (const good of ['seeds', 'bread', 'wheat', 'flour'] as const) {
+          if (jobs.length >= MAX_ACTIVE_JOBS) break;
+          const phys = GOOD_PHYSICAL[good];
+          const whHave = storeOf(wh.key)[good] + inboundReserved(wh.key, good);
+          const shopShort = linked.some(
+            (shop) => (effectiveStockOf(shop.key)[good] ?? 0) < phys.minStock
+          );
+          if (!shopShort || whHave >= phys.minStock) continue;
+          const amount = Math.min(
+            CARRY_BATCH, Math.max(0, Math.floor(warehouse[good] ?? 0)),
+            phys.targetStock - whHave, freeUnitsFor(wh.key, good)
+          );
+          if (amount <= 0) continue;
+          const pathCells = findChainPathCells(cubes, palace, whCube, input.bridges);
+          if (pathCells === null) continue;
+          warehouse[good] = Math.floor(warehouse[good] ?? 0) - amount;
+          let order: TransportOrder | undefined;
+          if (goldSlice && wh.owner !== 'treasury') {
+            order = {
+              payer: wh.owner, payee: 'treasury',
+              priceSilver: Math.max(0.5, Math.round(amount * wholesalePrice(good, input.prices) * 2) / 2),
+            };
+          }
+          const loadKg = (amount * phys.weightGrams) / 1000;
+          jobs.push({
+            id: nextJobId++, resource: good, amount,
+            fromKey: 'warehouse', toKey: wh.key,
+            fromCubeId: palace.id, toCubeId: wh.cubeId,
+            departTick: tick,
+            arriveTick: tick + walkTicks(pathCells, loadKg),
+            carrierCitizenId: findCarrier(palace.id, wh.cubeId),
+            pathCells,
+            weightGrams: amount * phys.weightGrams,
+            volumeMl: amount * phys.volumeMl,
+            ...incomingStamp(good, amount),
+            transportCostSilver: transportCostSilver(pathCells, amount, good),
+            carrierFatigue: fatigueForLeg(pathCells, loadKg),
+            ...(order ? { order } : {}),
+          });
+        }
+      }
+    }
+    // Surplus relief: a tight/full shop sheds above-target stock to
+    // its owner's warehouse, freeing 20 kg shelf for essentials.
+    for (const shop of shopFacilities) {
+      if (jobs.length >= MAX_ACTIVE_JOBS) break;
+      const pressure = storagePressure(
+        { ...shop, stock: effectiveStockOf(shop.key) },
+        shopFacilities.filter((x) => x.owner === shop.owner).length
+      );
+      if (pressure.state === 'normal') continue;
+      const shopCube = cubeById.get(shop.cubeId);
+      if (!shopCube) continue;
+      const ownWarehouses = facilities.filter(
+        (f) => f.kind === 'warehouse' && f.owner === shop.owner
+          && resolveLinkedShops(f, [shop],
+            input.chains.storageLinks?.[f.key] ?? (f.owner === shop.owner ? [shop.key] : [])).shops.length > 0
+      );
+      for (const good of ['bread', 'crops', 'fruit', 'fish', 'clothes', 'shoes'] as ChainResourceKey[]) {
+        if (distributed.has(`${shop.key}:${good}`)) continue;
+        const excess = Math.floor(storeOf(shop.key)[good] ?? 0) - GOOD_PHYSICAL[good].targetStock;
+        if (excess <= 0) continue;
+        for (const wh of ownWarehouses) {
+          const whCube = cubeById.get(wh.cubeId);
+          if (!whCube) continue;
+          const qty = Math.min(CARRY_BATCH, excess, freeUnitsFor(wh.key, good));
+          if (qty > 0 && dispatch(shop.key, shopCube, good, qty, wh.key, whCube)) break;
+        }
+      }
+    }
+  }
+
+  // No broker standing: genesis/warehouse seed reaches the farm on a
+  // real leg (legacy fallback, exactly like direct farm->mill). With a
+  // shop standing the farmer buys from the shop instead — never both.
+  if (brokerSlots.length === 0 && palace && palaceCubeId >= 0) {
+    for (const entry of chainSlots) {
+      if (entry.themeId !== 'wheat_farm') continue;
+      const destKey = makeSlotKey(entry.cube.id, entry.slot);
+      const have = storeOf(destKey).seeds + inboundReserved(destKey, 'seeds');
+      if (have >= 8 || (warehouse.seeds ?? 0) <= 0) continue;
+      const amount = Math.min(CARRY_BATCH, warehouse.seeds ?? 0, 8 - have);
+      if (amount <= 0) continue;
+      const pathCells = findChainPathCells(cubes, palace, entry.cube, input.bridges);
+      if (pathCells === null) continue;
+      warehouse.seeds = (warehouse.seeds ?? 0) - amount;
+      jobs.push({
+        id: nextJobId++, resource: 'seeds', amount,
+        fromKey: 'warehouse', toKey: destKey,
+        fromCubeId: palace.id, toCubeId: entry.cube.id,
+        departTick: tick, arriveTick: tick + travelTicksForPath(pathCells),
+        carrierCitizenId: findCarrier(palace.id, entry.cube.id), pathCells,
+        ...incomingStamp('seeds', amount),
+      });
+      tradeEvents.push({ resource: 'seeds', qty: amount, side: 'demand', stock: warehouse.seeds });
+    }
+  }
 
   // 3b) Restock (chain-plan element 7, B23): the central warehouse is
   // WHOLESALE ONLY — raw food reaches a shop's shelf or a venue's
@@ -2823,10 +3482,10 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   // path, no leg — the shelf stays empty and the shortage cause chain
   // (foodChannel.ts) says exactly that.
   if (palace && palaceCubeId >= 0) {
-    type RestockKey = 'fish' | 'crops' | 'fruit' | 'lamb' | 'beef' | 'bread';
+    type RestockKey = 'fish' | 'crops' | 'fruit' | 'lamb' | 'beef' | 'bread' | 'seeds';
     const RESTOCK_GOODS: Partial<Record<ThemeId, readonly RestockKey[]>> = {
-      shop: ['fish', 'crops', 'fruit', 'lamb', 'beef'],
-      grand_market: ['fish', 'crops', 'fruit', 'lamb', 'beef'],
+      shop: ['fish', 'crops', 'fruit', 'lamb', 'beef', 'bread', 'seeds'],
+      grand_market: ['fish', 'crops', 'fruit', 'lamb', 'beef', 'bread', 'seeds'],
       restaurant: ['bread', 'lamb', 'beef'],
       cafe: ['crops'],
     };
@@ -2844,10 +3503,10 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         const amount = Math.min(
           CARRY_BATCH,
           warehouse[good] ?? 0,
-          STORE_CAPACITY_PER_GOOD - have
+          freeUnitsFor(destKey, good)
         );
         if (amount <= 0) continue;
-        const pathCells = findChainPathCells(cubes, palace, entry.cube);
+        const pathCells = findChainPathCells(cubes, palace, entry.cube, input.bridges);
         if (pathCells === null) continue; // no street route: goods wait
         warehouse[good] = (warehouse[good] ?? 0) - amount;
         let order: TransportOrder | undefined;
@@ -2876,6 +3535,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
           arriveTick: tick + travelTicksForPath(pathCells),
           carrierCitizenId: findCarrier(palace.id, entry.cube.id),
           pathCells,
+          ...incomingStamp(good as ChainResourceKey, amount),
           ...(order ? { order } : {}),
         });
         totals.foodUnitsRestocked += amount;
@@ -2900,8 +3560,120 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       tick,
       totals,
       specializationByProvince: { ...input.chains.specializationByProvince },
+      ...(input.chains.storageLinks
+        ? { storageLinks: Object.fromEntries(
+            Object.entries(input.chains.storageLinks).map(([whKey, shopKeys]) => {
+              const facilities = deriveStorageFacilities(cubes, stores, makeSlotKey);
+              const wh = facilities.find((f) => f.key === whKey && f.kind === 'warehouse');
+              return [whKey, wh ? resolveLinkedShops(wh, facilities,
+                Array.isArray(shopKeys) ? shopKeys.filter((k): k is string => typeof k === 'string') : []).shops.map((x) => x.key) : []];
+            })
+          ) }
+        : {}),
+      ...(input.chains.storageAgreements?.length
+        ? { storageAgreements: input.chains.storageAgreements }
+        : {}),
     },
     prayerBonusPool,
     gold: goldSlice,
+    tradeEvents,
+  };
+}
+
+/**
+ * V3.78/V3.83 cancel a replenishment leg without losing goods:
+ * before loading the reservation releases back to the warehouse
+ * available stock; after loading the worker RETURNS with the load
+ * (phase 'returning') — but only when the return shelf truly has
+ * room for stock + other shipments' incomingReservedKg claims +
+ * this load. With no return room the job becomes 'return_blocked':
+ * the carrier holds the load, its destination claim transfers to
+ * the return warehouse with priority, and the tick retries until
+ * room frees. Never vanish, never fake-deliver, never overfill.
+ * `returnCapacity` defaults to the warehouse law (40 kg/80 L) —
+ * a replenishment leg's source is a warehouse_bldg; a caller
+ * cancelling a shop-sourced leg must declare the shop capacity.
+ */
+export function cancelReplenishmentJob(
+  chains: ChainState, jobId: number,
+  opts?: { returnCapacity?: StorageCapacity }
+): { chains: ChainState; ok: boolean; blocked: boolean; reasonAr: string } {
+  const job = chains.jobs.find((j) => j.id === jobId);
+  if (!job || !job.phase) {
+    return { chains, ok: false, blocked: false, reasonAr: 'لا طلب تموين بهذا الرقم' };
+  }
+  if (job.phase === 'unloading') {
+    return { chains, ok: false, blocked: false, reasonAr: 'التفريغ بدأ — الإلغاء الآن يكسر التسليم، انتظر اكتماله' };
+  }
+  const capacity = opts?.returnCapacity ?? WAREHOUSE_CAPACITY;
+  const phys = GOOD_PHYSICAL[job.resource];
+  const srcStock = normalizeStore(chains.stores[job.fromKey]);
+  const used = storageUsage(srcStock);
+  // Other inbound claims on the return shelf (this job excluded: its
+  // claim currently sits on the shop, or on home while blocked).
+  const others = chains.jobs
+    .filter((j) => j.id !== jobId && j.toKey === job.fromKey)
+    .reduce((acc, j) => {
+      const jp = GOOD_PHYSICAL[j.resource];
+      return {
+        weightGrams: acc.weightGrams + j.amount * jp.weightGrams,
+        volumeMl: acc.volumeMl + j.amount * jp.volumeMl,
+      };
+    }, { weightGrams: 0, volumeMl: 0 });
+  const returnFits =
+    used.weightGrams + others.weightGrams + job.amount * phys.weightGrams <= capacity.weightGrams
+    && used.volumeMl + others.volumeMl + job.amount * phys.volumeMl <= capacity.volumeMl;
+  const stamp = incomingStamp(job.resource, job.amount);
+  if (!returnFits) {
+    const jobs = chains.jobs.map((j) => j.id === jobId
+      ? { ...j, phase: 'return_blocked' as const, toKey: j.fromKey, toCubeId: j.fromCubeId,
+          departTick: chains.tick, arriveTick: chains.tick + 1, ...stamp }
+      : j);
+    return {
+      chains: { ...chains, jobs }, ok: true, blocked: true,
+      reasonAr: `return_blocked: إلغاء بعد التحميل ولا مكان عودة — مخزن المالك ${capacity.weightGrams / 1000} كجم/${capacity.volumeMl / 1000} لتر ومخزونه + المحجوز الوارد (${(others.weightGrams / 1000).toFixed(1)} كجم) لا يتركان مكانًا للحمل ${stamp.incomingReservedKg} كجم؛ الحمل يبقى مع العامل وحجزه (incomingReservedKg) بأولوية على رف العودة حتى يفرغ مكان — لا اختفاء ولا تسليم وهمي`,
+    };
+  }
+  if (job.phase === 'to_source' || job.phase === 'loading') {
+    const stores = { ...chains.stores };
+    const src = normalizeStore(stores[job.fromKey]);
+    src[job.resource] += job.amount;
+    stores[job.fromKey] = src;
+    return {
+      chains: { ...chains, stores, jobs: chains.jobs.filter((j) => j.id !== jobId) },
+      ok: true, blocked: false,
+      reasonAr: 'إلغاء قبل التحميل: فُك حجز سعة الوجهة (incomingReservedKg) وعادت البضاعة متاحة في مخزن مالكها',
+    };
+  }
+  const jobs = chains.jobs.map((j) => j.id === jobId
+    ? { ...j, phase: 'returning' as const, toKey: j.fromKey, toCubeId: j.fromCubeId,
+        departTick: chains.tick, arriveTick: chains.tick + walkTicks(j.pathCells, (j.amount * phys.weightGrams) / 1000),
+        ...stamp }
+    : j);
+  return {
+    chains: { ...chains, jobs }, ok: true, blocked: false,
+    reasonAr: 'إلغاء بعد التحميل: العامل يعود بالحمل لمخزن المالك وحجز سعته منقول لرف العودة — لا اختفاء ولا تسليم وهمي',
+  };
+}
+
+/** Damage in transit: declared loss deducted from the load, never delivered. */
+export function applyTransportDamage(
+  chains: ChainState, jobId: number, damagedQty: number
+): { chains: ChainState; ok: boolean; lostQty: number; reasonAr: string } {
+  const job = chains.jobs.find((j) => j.id === jobId);
+  if (!job) return { chains, ok: false, lostQty: 0, reasonAr: 'لا شحنة بهذا الرقم' };
+  const lostQty = Math.max(0, Math.min(job.amount, Math.floor(damagedQty)));
+  if (lostQty <= 0) return { chains, ok: false, lostQty: 0, reasonAr: 'لا تلف' };
+  const remaining = job.amount - lostQty;
+  const phys = GOOD_PHYSICAL[job.resource];
+  const jobs = remaining <= 0
+    ? chains.jobs.filter((j) => j.id !== jobId)
+    : chains.jobs.map((j) => j.id === jobId
+      ? { ...j, amount: remaining, weightGrams: remaining * phys.weightGrams, volumeMl: remaining * phys.volumeMl,
+          ...incomingStamp(j.resource, remaining) }
+      : j);
+  return {
+    chains: { ...chains, jobs }, ok: true, lostQty,
+    reasonAr: `تلف معلن: خُصم ${lostQty} من الحمل وسُجل خسارة — لا يصل للمحل`,
   };
 }

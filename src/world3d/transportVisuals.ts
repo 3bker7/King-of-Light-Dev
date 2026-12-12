@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { THEMES } from '../game/constants';
 import type { Cube, TransportJob } from '../game/types';
+import { bridgeCells, type Bridge } from '../game/bridges';
 import { cubeFieldTheme, getBuildingAnchors } from './anchors';
 import { buildStreetGrid, computeStreetPath } from './streetPathing';
 import { cellToWorldCenter, getTerrainHeightAt } from './worldMath';
@@ -15,6 +16,7 @@ import { cellToWorldCenter, getTerrainHeightAt } from './worldMath';
  */
 
 const RESOURCE_COLORS: Record<TransportJob['resource'], number> = {
+  seeds: 0x8a6d2f, // seed sack, darker than grain
   wheat: 0xd9a441, // golden grain sack
   flour: 0xf2ead8, // pale flour sack
   bread: 0xb06a32, // baked-bread crate
@@ -52,6 +54,10 @@ interface ActiveVisual {
   totalLength: number;
   departTick: number;
   arriveTick: number;
+  phase?: TransportJob['phase'];
+  sack: THREE.Object3D;
+  legL: THREE.Mesh;
+  legR: THREE.Mesh;
 }
 
 export class TransportVisualsManager {
@@ -72,12 +78,13 @@ export class TransportVisualsManager {
     return mat;
   }
 
-  private buildPoints(cubes: Cube[], job: TransportJob): THREE.Vector3[] | null {
+  private buildPoints(cubes: Cube[], job: TransportJob, bridges: readonly Bridge[] = []): THREE.Vector3[] | null {
     const from = cubes.find((c) => c.id === job.fromCubeId);
     const to = cubes.find((c) => c.id === job.toCubeId);
     if (!from || !to) return null;
+    const bridgeKeys = new Set(bridges.flatMap((b) => bridgeCells(b).map((c) => `${c.r},${c.c}`)));
     const seaCoords = cubes
-      .filter((c) => c.themeId === 'sea' || c.secondThemeId === 'sea')
+      .filter((c) => (c.themeId === 'sea' || c.secondThemeId === 'sea') && !bridgeKeys.has(`${c.row},${c.col}`))
       .map((c) => cellToWorldCenter(c.row, c.col));
     // Farm law: the carried sack is walked by a person — the visual
     // route goes around cultivated land. It may EXIT the source
@@ -94,7 +101,7 @@ export class TransportVisualsManager {
         })
       : null;
     const dest = toAnchors ? toAnchors.doorstep : toCentre;
-    const grid = buildStreetGrid(cubes, seaCoords);
+    const grid = buildStreetGrid(cubes, seaCoords, bridges);
     const path = computeStreetPath(grid, fromCentre.x, fromCentre.z, dest, {
       destCubeId: to.id,
       destThemeId: to.themeId,
@@ -142,14 +149,21 @@ export class TransportVisualsManager {
     out.copy(points[points.length - 1]);
   }
 
-  sync(jobs: TransportJob[], cubes: Cube[], chainTick: number): void {
+  sync(jobs: TransportJob[], cubes: Cube[], chainTick: number, bridges: readonly Bridge[] = []): void {
     this.lastTick = chainTick;
     this.lastSyncAtMs = performance.now();
     const seen = new Set<number>();
     for (const job of jobs) {
       seen.add(job.id);
-      if (this.visuals.has(job.id)) continue;
-      const points = this.buildPoints(cubes, job);
+      const existing = this.visuals.get(job.id);
+      if (existing) {
+        existing.phase = job.phase;
+        existing.departTick = job.departTick;
+        existing.arriveTick = job.arriveTick;
+        existing.sack.visible = job.phase !== 'to_source';
+        continue;
+      }
+      const points = this.buildPoints(cubes, job, bridges);
       if (!points) continue;
       const group = new THREE.Group();
       const color = RESOURCE_COLORS[job.resource];
@@ -161,14 +175,33 @@ export class TransportVisualsManager {
       );
       if (!isCrate) sack.scale.set(1, 0.82, 1);
       sack.castShadow = true;
-      group.add(sack);
+      sack.position.set(0.34, 0.18, 0);
+      const sackGroup = new THREE.Group();
+      sackGroup.add(sack);
+      sackGroup.visible = job.phase !== 'to_source';
+      group.add(sackGroup);
+      // V3.78: the carrier is a visible worker, not a floating sack —
+      // body, head and swinging legs; empty-handed to the warehouse,
+      // loaded on the way back.
+      const skin = this.materialFor(0xc98d5e);
+      const cloth = this.materialFor(0x5a6e8c);
+      const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.42, 3, 8), cloth);
+      body.position.y = 0.08; body.castShadow = true;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), skin);
+      head.position.y = 0.52; head.castShadow = true;
+      const legGeo = new THREE.CapsuleGeometry(0.07, 0.34, 3, 6);
+      const legL = new THREE.Mesh(legGeo, cloth);
+      legL.position.set(-0.1, -0.42, 0);
+      const legR = new THREE.Mesh(legGeo, cloth);
+      legR.position.set(0.1, -0.42, 0);
+      group.add(body, head, legL, legR);
       // A second smaller sack when the load is a full batch — the load
       // shown matches the amount carried (1 sack < 4, 2 sacks = 4).
       if (job.amount >= 4) {
         const sack2 = new THREE.Mesh(this.sackGeo, this.materialFor(color));
         sack2.scale.set(0.8, 0.66, 0.8);
-        sack2.position.set(0.42, -0.08, 0.18);
-        group.add(sack2);
+        sack2.position.set(0.42, 0.02, 0.18);
+        sackGroup.add(sack2);
       }
       this.group.add(group);
       this.visuals.set(job.id, {
@@ -178,6 +211,9 @@ export class TransportVisualsManager {
         totalLength: TransportVisualsManager.pathLength(points),
         departTick: job.departTick,
         arriveTick: job.arriveTick,
+        phase: job.phase,
+        sack: sackGroup,
+        legL, legR,
       });
     }
     for (const [id, visual] of this.visuals) {
@@ -195,11 +231,20 @@ export class TransportVisualsManager {
     const tmp = new THREE.Vector3();
     for (const visual of this.visuals.values()) {
       const span = Math.max(1, visual.arriveTick - visual.departTick);
-      const fraction = (nowTick - visual.departTick) / span;
+      const raw = THREE.MathUtils.clamp((nowTick - visual.departTick) / span, 0, 1);
+      // to_source: worker walks shop->warehouse (route reversed);
+      // loading waits at warehouse; to_dest loaded; unloading at shop.
+      const fraction = visual.phase === 'to_source' || visual.phase === 'returning' ? 1 - raw
+        : visual.phase === 'loading' || visual.phase === 'return_blocked' ? 0
+        : visual.phase === 'unloading' ? 1
+        : raw;
       TransportVisualsManager.pointAt(visual.points, visual.totalLength, fraction, tmp);
-      // Gentle carrying bob — the load is being walked, not gliding.
-      tmp.y += Math.abs(Math.sin(nowTick * Math.PI * 2)) * 0.05;
+      const walking = visual.phase !== 'loading' && visual.phase !== 'unloading' && visual.phase !== 'return_blocked';
+      tmp.y += walking ? Math.abs(Math.sin(nowTick * Math.PI * 2)) * 0.05 : 0;
       visual.group.position.copy(tmp);
+      const swing = walking ? Math.sin(nowTick * Math.PI * 4) * 0.55 : 0;
+      visual.legL.rotation.x = swing;
+      visual.legR.rotation.x = -swing;
     }
   }
 

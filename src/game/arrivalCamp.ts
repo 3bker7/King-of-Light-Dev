@@ -2,6 +2,7 @@ import { GRID_SIZE, THEMES } from './constants';
 import { getHousingQueue } from './housingOffice';
 import { findPalaceCube } from './production';
 import { isSeaCube } from './provinces';
+import type { Bridge } from './bridges';
 import type { ArrivalCamp, Citizen, Cube, SlotIndex } from './types';
 import { type AnchorPoint, getBuildingAnchors } from '../world3d/anchors';
 import {
@@ -204,7 +205,8 @@ export function computeCampToHouseWalk(
   cubes: Cube[],
   seaCoords: AnchorPoint[],
   campCubeId: number,
-  houseCubeId: number
+  houseCubeId: number,
+  bridges: readonly Bridge[] = []
 ): StreetPathResult {
   const campCube = cubes[campCubeId];
   const houseCube = cubes[houseCubeId];
@@ -232,7 +234,7 @@ export function computeCampToHouseWalk(
     row: houseCube.row,
     col: houseCube.col,
   });
-  const grid = buildStreetGrid(cubes, seaCoords);
+  const grid = buildStreetGrid(cubes, seaCoords, bridges);
 
   return computeStreetPath(grid, campCenter.x, campCenter.z, anchors.doorstep, {
     destCubeId: houseCube.id,

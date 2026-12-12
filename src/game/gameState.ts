@@ -133,6 +133,7 @@ import {
   sanitizeBourseHistoryOnHydrate,
   sanitizeCoverDaysOnHydrate,
 } from './economy';
+import { applyInstantTrades, netInstantTrades } from './liveBourse';
 import {
   appendMarketStory,
   buildPriceMoveEntries,
@@ -329,6 +330,7 @@ import type {
   Cube,
   EmbassyPlotMarker,
   GameState,
+  InvestmentFinanceKind,
   LastMonthStats,
   LedgerEntry,
   LedgerKind,
@@ -1498,6 +1500,10 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     marketStory: sanitizeMarketStoryOnHydrate(saved.marketStory),
     dailyBought: sanitizeTradeVolumesOnHydrate(saved.dailyBought),
     dailySold: sanitizeTradeVolumesOnHydrate(saved.dailySold),
+    livePressure: saved.livePressure && typeof saved.livePressure === 'object' ? saved.livePressure : undefined,
+    liveInstantToday: saved.liveInstantToday && typeof saved.liveInstantToday === 'object'
+      ? { bought: sanitizeTradeVolumesOnHydrate(saved.liveInstantToday.bought), sold: sanitizeTradeVolumesOnHydrate(saved.liveInstantToday.sold) }
+      : undefined,
     tickerMessage: saved.tickerMessage || STRINGS.bourse.defaultTicker,
     level: safeLevel,
     objectives: mergedObjectives,
@@ -2215,6 +2221,9 @@ export type GameAction =
       approve: boolean;
       /** Chain Step 3, element 2: the king's ready-made rejection reason. */
       rejectReason?: string;
+      /** V3.75: financing form for the founder's deficit. */
+      financeKind?: InvestmentFinanceKind;
+      partnerCitizenId?: number | null;
     }
   // Chain Step 3 (B29): heir share trading under shuf'a — the king
   // brokers the act; the engine (assetShares.ts) enforces adulthood,
@@ -2505,6 +2514,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         totalMonths: state.totalMonths,
         prices: state.prices,
         kingdomPath: state.kingdomPath,
+        bridges: state.bridges,
         // Chain Step 3 (element 2 M4/M5): purchase-order settlements
         // move through the gold slice — the live game always threads
         // it, so no cross-owner leg is ever free in play.
@@ -2557,7 +2567,11 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       let nextTickInDay = Math.floor(
         nextClock.secondsOfDay / CLOCK_CONSTANTS.GAME_SECONDS_PER_TICK
       );
-      let nextPrices = state.prices;
+      // V3.76 live bourse: chain trades move prices in the SAME second.
+      const instantRes = applyInstantTrades(state.prices, state.livePressure ?? {}, netInstantTrades(chainRes.tradeEvents));
+      let nextPrices = instantRes.prices;
+      let nextLivePressure = instantRes.pressure;
+      let nextLiveInstantToday = state.liveInstantToday;
       let nextPreviousPrices = state.previousPrices;
       let nextPriceHistory = state.priceHistory;
       let nextStockHistory = state.stockHistory;
@@ -2596,6 +2610,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       let nextPoliceRecords = state.policeRecords;
       let nextLastMonthStats = state.lastMonthStats;
       let nextLandRequests = state.landRequests;
+      let nextInvestmentContracts = state.investmentContracts;
       let nextPrivateAds = state.privateAds;
       let nextLastSpentMonth = state.lastSpentMonth;
       let nextPalaceOfPeople = state.palaceOfPeople;
@@ -3020,10 +3035,18 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             population: nextPopulation,
             soldHistory: nextSoldHistory,
           });
+          const rollBought = { ...nextDailyBought };
+          const rollSold = { ...nextDailySold };
+          if (nextLiveInstantToday) {
+            for (const k of Object.keys(rollBought) as TradedResourceKey[]) {
+              rollBought[k] = Math.max(0, (rollBought[k] ?? 0) - (nextLiveInstantToday.bought[k] ?? 0));
+              rollSold[k] = Math.max(0, (rollSold[k] ?? 0) - (nextLiveInstantToday.sold[k] ?? 0));
+            }
+          }
           const bourseRes = rolloverBoursePrices(
             nextPrices,
-            nextDailyBought,
-            nextDailySold,
+            rollBought,
+            rollSold,
             state.level,
             Math.random,
             coverDays
@@ -3067,9 +3090,11 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           ]);
           nextDailyBought = createEmptyTradeVolumes();
           nextDailySold = createEmptyTradeVolumes();
+          nextLiveInstantToday = undefined;
         } else {
           nextDailyBought = createEmptyTradeVolumes();
           nextDailySold = createEmptyTradeVolumes();
+          nextLiveInstantToday = undefined;
         }
 
         // «السوق يعضّ» 4-أ: the daily solvency pass — every private
@@ -3170,6 +3195,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             policeRecords: nextPoliceRecords,
             monthlyBusinessTax: nextMonthlyBusinessTax,
             landRequests: nextLandRequests,
+            investmentContracts: nextInvestmentContracts,
             privateAds: nextPrivateAds,
             lastSpentMonth: nextLastSpentMonth,
             lastMonthStats: nextLastMonthStats,
@@ -3238,6 +3264,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           nextLastMonthStats = mp.lastMonthStats;
           nextMonthlyBusinessTax = mp.monthlyBusinessTax;
           nextLandRequests = mp.landRequests;
+          nextInvestmentContracts =
+            mp.investmentContracts ?? nextInvestmentContracts;
           nextPrivateAds = mp.privateAds;
           nextLastSpentMonth = mp.lastSpentMonth;
           nextPalaceOfPeople = mp.palaceOfPeople;
@@ -3668,6 +3696,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         marketStory: nextMarketStory,
         dailyBought: nextDailyBought,
         dailySold: nextDailySold,
+        livePressure: nextLivePressure,
+        liveInstantToday: nextLiveInstantToday,
         tickerMessage: nextTicker,
         villagesJoined: nextVillagesJoined,
         lastJoinedVillageCubeId,
@@ -3695,6 +3725,9 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         lastMonthStats: nextLastMonthStats,
         monthlyBusinessTax: nextMonthlyBusinessTax,
         landRequests: nextLandRequests,
+        ...(nextInvestmentContracts?.length
+          ? { investmentContracts: nextInvestmentContracts }
+          : {}),
         privateAds: nextPrivateAds,
         lastSpentMonth: nextLastSpentMonth,
         palaceOfPeople: nextPalaceOfPeople,
@@ -4654,9 +4687,26 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         state.totalMonths
       );
 
+      // V3.76: the king's trade moves the price in the same second;
+      // its units are recorded so the daily rollover does not recount.
+      const kingInstant = applyInstantTrades(state.prices, state.livePressure ?? {}, [{
+        resource: action.resource,
+        qty: result.tradedQty,
+        side: action.side === 'buy' ? 'demand' : 'supply',
+        stock: Math.max(0, Math.floor(result.warehouse[action.resource] ?? 0)),
+      }]);
+      const instantToday = {
+        bought: { ...(state.liveInstantToday?.bought ?? createEmptyTradeVolumes()) },
+        sold: { ...(state.liveInstantToday?.sold ?? createEmptyTradeVolumes()) },
+      };
+      if (action.side === 'buy') instantToday.bought[action.resource] = (instantToday.bought[action.resource] ?? 0) + result.tradedQty;
+      else instantToday.sold[action.resource] = (instantToday.sold[action.resource] ?? 0) + result.tradedQty;
       const updated: GameState = {
         ...afterTransfer,
         warehouse: result.warehouse,
+        prices: kingInstant.prices,
+        livePressure: kingInstant.pressure,
+        liveInstantToday: instantToday,
         dailyBought: result.dailyBought,
         dailySold: result.dailySold,
         satisfaction: applyArrearsCap(evalNeeds.satisfaction, arrearsWithIstisna(state.arrears, state.constructionIstisna), state.population),
@@ -4765,6 +4815,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         requestId: action.requestId,
         approve: action.approve,
         rejectReason: action.rejectReason,
+        financeKind: action.financeKind,
+        partnerCitizenId: action.partnerCitizenId,
         politicsEnabled: state.politicsEnabled === true,
       });
 
@@ -4816,7 +4868,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             labelAr: 'الموافقة على بيع أرض لمواطن',
             projectedAr:
               res.grantPaid > 0
-                ? `منحة استثمار -${res.grantPaid} ذهب وإيراد أرض +${saleAmount} ذهب وضريبة أعمال 10% مستقبلاً`
+                ? `تمويل استثمار ${res.grantPaid} ذهب (${res.contract?.kind === 'rich_musharaka' ? 'من شريك غني، الخزينة صفر' : 'يُسدد للخزينة'}) وإيراد أرض +${saleAmount} ذهب وضريبة أعمال 10% مستقبلاً`
                 : `إيراد فوري +${saleAmount} ذهب وضريبة أعمال 10% مستقبلاً`,
             projectedValue: saleAmount - res.grantPaid,
           })
@@ -4830,7 +4882,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
 
       const toastMsg = res.approved
         ? res.grantPaid > 0
-          ? `مُنح الاستثمار (-${res.grantPaid} ذهب) وبيعت الأرض (+${res.ledgerItem?.amount ?? 0} ذهب) — مشروعه يبدأ`
+          ? `مُوّل الاستثمار (${res.grantPaid} ذهب، ${res.contract?.kind === 'qard_hasan' ? 'قرض حسن يُسدد أصله' : res.contract?.kind === 'istisna' ? 'استصناع بثمن مؤجل معلن' : 'شراكة في الربح الحقيقي'}) وبيعت الأرض (+${res.ledgerItem?.amount ?? 0} ذهب) — مشروعه يبدأ`
           : `تم بيع الأرض بنجاح (+${res.ledgerItem?.amount ?? 0} ذهب)`
         : 'تم رفض طلب شراء الأرض';
 
@@ -4841,6 +4893,14 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         gold: res.gold,
         citizenWealth: res.citizenWealth,
         landRequests: res.landRequests,
+        ...(res.contract
+          ? {
+              investmentContracts: [
+                ...(state.investmentContracts ?? []),
+                res.contract,
+              ],
+            }
+          : {}),
         policeRecords: res.policeRecords,
         ledger: nextLedger,
         decrees: nextDecrees,

@@ -16,6 +16,7 @@ import type {
   CitizenClassId,
   ClassTransition,
   Cube,
+  InvestmentContract,
   OfficeFax,
   PrivateAd,
   Warehouse,
@@ -112,6 +113,10 @@ export interface ClassContext {
   ownedBusinessesByCitizen: Map<number, number>;
   incomeByCitizen: Map<number, number>;
   capitalByCitizen: Map<number, number>;
+  /** V3.75: outstanding investment financing owed / partner capital
+   *  placed — net worth reads assets minus debt, liquidity is cash. */
+  debtByCitizen: Map<number, number>;
+  partnerCapitalByCitizen: Map<number, number>;
 }
 
 /** Land-equivalent price of a plot — the same distance formula the
@@ -137,7 +142,8 @@ function isBusinessTheme(themeId: string | null): boolean {
 export function buildClassContext(
   citizens: readonly Citizen[],
   cubes: readonly Cube[],
-  privateAds?: readonly PrivateAd[]
+  privateAds?: readonly PrivateAd[],
+  investmentContracts?: readonly InvestmentContract[]
 ): ClassContext {
   const ownedBusinessesByCitizen = new Map<number, number>();
   const capitalByCitizen = new Map<number, number>();
@@ -188,7 +194,26 @@ export function buildClassContext(
     incomeByCitizen.set(c.id, income);
   }
 
-  return { ownedBusinessesByCitizen, incomeByCitizen, capitalByCitizen };
+  const debtByCitizen = new Map<number, number>();
+  const partnerCapitalByCitizen = new Map<number, number>();
+  for (const contract of investmentContracts ?? []) {
+    if (contract.status !== 'active') continue;
+    const outstanding = Math.max(0, Math.floor(contract.outstandingGold));
+    debtByCitizen.set(
+      contract.founderId,
+      (debtByCitizen.get(contract.founderId) ?? 0) + outstanding
+    );
+    if (contract.partnerCitizenId != null) {
+      partnerCapitalByCitizen.set(
+        contract.partnerCitizenId,
+        (partnerCapitalByCitizen.get(contract.partnerCitizenId) ?? 0) + outstanding
+      );
+    }
+  }
+  return {
+    ownedBusinessesByCitizen, incomeByCitizen, capitalByCitizen,
+    debtByCitizen, partnerCapitalByCitizen,
+  };
 }
 
 export function classInputsFor(
@@ -202,10 +227,16 @@ export function classInputsFor(
   const employed = citizen.jobCubeId !== null;
   const outfit = currentOutfit(citizen);
   const outfitBand = outfit ? outfit.band : null;
+  const debtGold = Math.max(0, Math.floor(ctx.debtByCitizen?.get(citizen.id) ?? 0));
+  const partnerCapitalGold = Math.max(
+    0, Math.floor(ctx.partnerCapitalByCitizen?.get(citizen.id) ?? 0)
+  );
   const score =
     wealth +
     monthlyIncome * CLASS_SCORE_INCOME_MONTHS +
     capitalGold +
+    partnerCapitalGold -
+    debtGold +
     (outfitBand !== null ? CLASS_SCORE_BAND_BONUS[outfitBand] : 0);
   return {
     wealth,
@@ -213,7 +244,7 @@ export function classInputsFor(
     employed,
     ownedBusinesses,
     capitalGold,
-    netWorthGold: wealth + capitalGold,
+    netWorthGold: wealth + capitalGold + partnerCapitalGold - debtGold,
     liquidityGold: wealth,
     outfitBand,
     score,
@@ -278,9 +309,10 @@ export function deriveCitizenClasses(
   citizens: readonly Citizen[],
   cubes: readonly Cube[],
   totalMonths: number,
-  privateAds?: readonly PrivateAd[]
+  privateAds?: readonly PrivateAd[],
+  investmentContracts?: readonly InvestmentContract[]
 ): Map<number, CitizenClassId> {
-  const ctx = buildClassContext(citizens, cubes, privateAds);
+  const ctx = buildClassContext(citizens, cubes, privateAds, investmentContracts);
   const result = new Map<number, CitizenClassId>();
   const adultBestByHousehold = new Map<number, number>();
 
@@ -320,9 +352,12 @@ export function applyDerivedClasses(
   citizens: Citizen[],
   cubes: readonly Cube[],
   totalMonths: number,
-  privateAds?: readonly PrivateAd[]
+  privateAds?: readonly PrivateAd[],
+  investmentContracts?: readonly InvestmentContract[]
 ): { citizens: Citizen[]; changed: number } {
-  const derived = deriveCitizenClasses(citizens, cubes, totalMonths, privateAds);
+  const derived = deriveCitizenClasses(
+    citizens, cubes, totalMonths, privateAds, investmentContracts
+  );
   let changed = 0;
   const next = citizens.map((c) => {
     const cls = derived.get(c.id);
@@ -341,9 +376,12 @@ export function computeClassDistribution(
   citizens: readonly Citizen[],
   cubes: readonly Cube[],
   totalMonths: number,
-  privateAds?: readonly PrivateAd[]
+  privateAds?: readonly PrivateAd[],
+  investmentContracts?: readonly InvestmentContract[]
 ): Record<CitizenClassId, number> {
-  const derived = deriveCitizenClasses(citizens, cubes, totalMonths, privateAds);
+  const derived = deriveCitizenClasses(
+    citizens, cubes, totalMonths, privateAds, investmentContracts
+  );
   const dist: Record<CitizenClassId, number> = {
     unemployed: 0,
     working: 0,

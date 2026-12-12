@@ -1347,3 +1347,20 @@ wages full; silver drift exactly 80000 in all 12. Honest caveats:
 surplus mean is carried by strong seeds (ranges -117..+311), poverty
 rose vs V3.62 — distribution is the next cause, not certification.
 Guards: tests/v363-*.ts .. tests/v372-*.ts (all fail-first).
+
+## V3.75 investment finance depth (2026-12-12)
+Founder deficit is financed, never gifted by default: qard hasan
+(principal only, deferral free), musharaka (share of real book
+profit, loss on capital, write-off at 36 months), istisna' (declared
+margin on commissioned project part only), rich-citizen musharaka
+(his liquidity above reserve, treasury pays 0). Settlement only from
+founder cash above owner reserve. Net worth = liquidity + capital +
+partner capital - outstanding; liquidity stays cash. Working capital
+now shown in advisor card (was in plan, missing in UI line). Rent:
+no housing-ownership substrate exists, so no rent system invented;
+rich hires via privateAds and partners/invests via contracts.
+Measured 3 seeds x 36 months, flows 25-36 (economy-v375-2026-12-12):
+balanced surplus +30.4/mo, rich 9.1%, poverty 44.6, arrears 0;
+investor surplus +45.8/mo, rich 7.7%, poverty 39.8, arrears 0;
+wages full, silverDrift 80000 all runs. Guard:
+tests/v375-investment-finance-depth-test.ts (fail-first, 19 checks).

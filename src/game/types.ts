@@ -119,7 +119,9 @@ export type ResourceKey =
   // leather is the tannery's output, shoes the shoe workshop's.
   | 'hide'
   | 'leather'
-  | 'shoes';
+  | 'shoes'
+  // V3.76: wheat seeds — the farmer buys them from the shop before sowing.
+  | 'seeds';
 
 export type TradedResourceKey =
   | 'fish'
@@ -159,7 +161,8 @@ export type TradedResourceKey =
   // exactly like the outfit price since element 4.
   | 'hide'
   | 'leather'
-  | 'shoes';
+  | 'shoes'
+  | 'seeds';
 
 export type FoodResourceKey =
   | 'fish'
@@ -176,6 +179,7 @@ export type ShortageReason =
   | 'no_water'
   | 'no_crops'
   | 'no_wheat'
+  | 'no_seeds'
   | 'no_flour'
   | 'no_cotton'
   | 'no_cloth'
@@ -380,6 +384,7 @@ export type Warehouse = Record<ResourceKey, number>;
 // Only the central warehouse stock is eaten or traded; local stock is an
 // intermediate good that must physically travel between buildings.
 export interface BuildingStore {
+  seeds: number;
   wheat: number;
   flour: number;
   bread: number;
@@ -419,6 +424,7 @@ export interface BuildingStore {
 }
 
 export type ChainResourceKey =
+  | 'seeds'
   | 'wheat'
   | 'flour'
   | 'bread'
@@ -482,6 +488,55 @@ export interface TransportJob {
   pathCells: number;
   /** Frozen purchase order, or absent when the leg is an internal move. */
   order?: TransportOrder;
+  /**
+   * V3.77 visible replenishment cycle (warehouse -> own shop): the shop
+   * worker first walks EMPTY to the warehouse ('to_source'), loads
+   * ('loading'), walks back loaded ('to_dest'), then unloads
+   * ('unloading'); shop stock rises only after unloading completes.
+   * Absent = legacy one-way leg (already loaded at dispatch).
+   * departTick/arriveTick always bound the CURRENT phase.
+   */
+  phase?: 'to_source' | 'loading' | 'to_dest' | 'unloading' | 'returning' | 'return_blocked';
+  /** Replenishment request id that fathered this job (audit/queue). */
+  requestId?: string;
+  /** Physical load actually carried (anti capacity-evasion record). */
+  weightGrams?: number;
+  volumeMl?: number;
+  /**
+   * V3.83 destination claim stamped at dispatch: this load's kg/ml
+   * reserved on the destination shelf (toKey — the return warehouse
+   * while returning/return_blocked) so two inbound shipments can
+   * never promise past destination weight/volume. Recomputed from
+   * amount at hydrate; a forged stamp is never trusted.
+   */
+  incomingReservedKg?: number;
+  incomingReservedVolumeMl?: number;
+  /** Operating wage share of the carrier for this leg (silver). */
+  transportCostSilver?: number;
+  /** Carrier fatigue accrued by load x distance (0..100 scale). */
+  carrierFatigue?: number;
+  /** Congestion/queue delay ticks added at dispatch (declared). */
+  queueDelayTicks?: number;
+}
+
+/**
+ * V3.77 — a storage-use agreement between two DIFFERENT owners.
+ * Own storage is internal and free of payment; another owner's
+ * warehouse/shop is NEVER free: partnership (profit share), rent
+ * (fee), supply/sale (priced goods) are distinct contracts.
+ */
+export interface StorageAgreement {
+  id: string;
+  kind: 'partnership' | 'rent' | 'supply' | 'sale';
+  grantorOwner: PurchaseOwner;
+  granteeOwner: PurchaseOwner;
+  facilityKey: string;
+  feeSilver?: number;
+  profitSharePct?: number;
+  priceSilverPerUnit?: number;
+  startsTick: number;
+  expiresTick: number;
+  active: boolean;
 }
 
 // Lifetime conservation counters: every unit of flour/bread in existence
@@ -576,6 +631,11 @@ export interface ChainTotals {
   prayerBonusClothes: number;
   prayerBonusMeal: number;
   prayerBonusDrink: number;
+  /** V3.76 seed ledger: selected at the broker from real wheat, sown by farms. */
+  seedsSelected: number;
+  seedsConsumedByFarm: number;
+  /** Wheat units turned into seed (broker selection + saved seed). */
+  wheatToSeed: number;
 }
 
 export interface ChainState {
@@ -591,6 +651,16 @@ export interface ChainState {
   totals: ChainTotals;
   /** B7 roots: optional specialization tag per province id (data only). */
   specializationByProvince: Record<number, string>;
+  /**
+   * V3.77: explicit warehouse -> shops links chosen by the owner
+   * (warehouse slot key -> shop slot keys). Absent warehouse entry =
+   * auto-link to ALL shops of the SAME owner. Cross-owner entries are
+   * forged and dropped at hydrate/dispatch — a warehouse only ever
+   * serves its owner's shops (or a priced agreement, never free).
+   */
+  storageLinks?: Record<string, string[]>;
+  /** V3.77: priced storage agreements between different owners. */
+  storageAgreements?: StorageAgreement[];
 }
 
 export type PriceMap = Record<ResourceKey, number>;
@@ -1857,6 +1927,42 @@ export interface LandRequest {
   planTotal?: number;
 }
 
+/**
+ * V3.75 — investment finance depth. The founder's deficit
+ * (LandRequest.grantAsk, the plan total minus his own stake) is
+ * financed, never gifted by default: qard hasan (principal only),
+ * musharaka (profit share from the project's real books), istisna'
+ * (declared sale margin on the commissioned project part), or a rich
+ * citizen partner putting his own liquidity to work.
+ */
+export type InvestmentFinanceKind =
+  | 'qard_hasan'
+  | 'musharaka'
+  | 'istisna'
+  | 'rich_musharaka';
+
+export interface InvestmentContract {
+  id: string;
+  kind: InvestmentFinanceKind;
+  founderId: number;
+  /** Rich partner citizen for rich_musharaka; null = the treasury. */
+  partnerCitizenId: number | null;
+  cubeId: number;
+  /** Capital advanced to the founder at approval. */
+  amountGold: number;
+  /** Istisna' declared sale margin (0 for every other kind). */
+  marginGold: number;
+  /** Musharaka profit share, percent of positive monthly book net. */
+  sharePct: number;
+  /** Still owed (qard/istisna) or capital not yet recovered through
+   *  profit distributions (musharaka). Never grows: deferral is free. */
+  outstandingGold: number;
+  paidGold: number;
+  startMonth: number;
+  deferredMonths: number;
+  status: 'active' | 'settled' | 'written_off';
+}
+
 /** Chain Step 3, element 2: priority class of a business signal. */
 export type BusinessSignalKind = 'food' | 'work' | 'service' | 'leisure';
 
@@ -2450,6 +2556,12 @@ export interface GameState {
   marketStory: MarketStoryEntry[];
   dailyBought: TradeVolumeMap;
   dailySold: TradeVolumeMap;
+  /** V3.76 live bourse: fractional silver pressure carried between
+   * instant trades, and today's king-trade units already applied
+   * instantly (excluded from the daily rollover to avoid double count).
+   * Optional/absent on old saves. */
+  livePressure?: Partial<Record<TradedResourceKey, number>>;
+  liveInstantToday?: { bought: TradeVolumeMap; sold: TradeVolumeMap };
   tickerMessage: string;
   level: 1 | 2;
   objectives: ObjectiveState[];
@@ -2534,6 +2646,8 @@ export interface GameState {
   lastMonthStats: LastMonthStats;
   monthlyBusinessTax: number;
   landRequests: LandRequest[];
+  /** V3.75 investment finance contracts; absent until first financing. */
+  investmentContracts?: InvestmentContract[];
   privateAds: PrivateAd[];
   lastSpentMonth: number;
   // Prompt 5 Bank & Palace of the People fields
@@ -2716,6 +2830,8 @@ export interface PersistedSaveData {
   previousPrices: PriceMap;
   dailyBought: TradeVolumeMap;
   dailySold: TradeVolumeMap;
+  livePressure?: Partial<Record<TradedResourceKey, number>>;
+  liveInstantToday?: { bought: TradeVolumeMap; sold: TradeVolumeMap };
   tickerMessage: string;
   level: 1 | 2;
   objectives: ObjectiveState[];
@@ -2762,6 +2878,7 @@ export interface PersistedSaveData {
   lastMonthStats?: LastMonthStats;
   monthlyBusinessTax?: number;
   landRequests?: LandRequest[];
+  investmentContracts?: InvestmentContract[];
   privateAds?: PrivateAd[];
   lastSpentMonth?: number;
   // Prompt 5 optional persisted fields

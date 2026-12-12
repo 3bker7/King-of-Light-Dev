@@ -14,6 +14,14 @@
  * is in world units/second at owner-citizen pace, doorstep to
  * doorstep with jitter and short varied pauses — no static crowd.
  */
+import type { Bridge } from '../game/bridges';
+import type { Cube } from '../game/types';
+import type { AnchorPoint } from './anchors';
+import {
+  buildStreetGrid, computeStreetPath, isCellWalkable,
+} from './streetPathing';
+import { worldToCell } from './worldMath';
+
 export interface NeighbourDoorstep { x: number; z: number }
 export interface NeighbourWalker {
   uid: string;
@@ -38,6 +46,42 @@ function nextRand(w: { rngState: number }): number {
 export type NeighbourRoutePlanner = (
   from: NeighbourDoorstep, to: NeighbourDoorstep,
 ) => NeighbourDoorstep[] | null;
+
+/**
+ * Unified movement law (V3.84, ChatGPT design adopted): visitor
+ * people route on the SAME street grid as the owner's citizens
+ * and transport carriers — bridge deck strips walkable, sea /
+ * farm fields / corridor pinch cells never transited. The old
+ * visitor-only cell BFS knew sea+bridges but walked through
+ * buildings and fields. Null = no lawful route (stay at bank).
+ * Safe deferred removal: a walker already standing on a removed
+ * bridge's deck cell gets the fallback exit route to the nearest
+ * lawful bank instead of being stranded on sea.
+ */
+export function makeNeighbourStreetPlanner(
+  cubes: Cube[],
+  seaCoords: AnchorPoint[],
+  bridges: readonly Bridge[],
+): NeighbourRoutePlanner {
+  const grid = buildStreetGrid(cubes, seaCoords, bridges);
+  return (from, to) => {
+    const path = computeStreetPath(grid, from.x, from.z, to, {
+      respectCorridors: true,
+      respectFields: true,
+    });
+    if (path.reachable) {
+      return [{ x: from.x, z: from.z }, ...path.waypoints];
+    }
+    const startCell = worldToCell(from.x, from.z);
+    const strandedOnBlocked = !!startCell
+      && !isCellWalkable(grid, startCell.row, startCell.col);
+    if (strandedOnBlocked && path.waypoints.length > 0) {
+      // Exit-only: walk off the removed deck to lawful ground.
+      return [{ x: from.x, z: from.z }, ...path.waypoints];
+    }
+    return null;
+  };
+}
 
 function pickTarget(
   w: NeighbourWalker, doorsteps: NeighbourDoorstep[],
@@ -113,6 +157,28 @@ export function createNeighbourWalkers(
   for (let i = 0; i < count; i++) {
     const prev = previous?.[i];
     if (prev && prev.uid === uid) {
+      // V3.84: a resumed walker re-plans his remaining route with
+      // the CURRENT planner — if his bridge was removed (or built)
+      // since his route was laid, he reroutes around the sea or
+      // waits at the bank; a stale deck route never walks him
+      // onto water. Position/target/RNG are preserved (no snap).
+      if (planner && (prev.route?.length || prev.pause <= 0)) {
+        const final = prev.route?.length
+          ? prev.route[prev.route.length - 1]
+          : { x: prev.toX, z: prev.toZ };
+        if (Math.hypot(final.x - prev.x, final.z - prev.z) > 0.35) {
+          const route = planner({ x: prev.x, z: prev.z }, final);
+          if (!route || route.length === 0) {
+            prev.route = [];
+            prev.toX = prev.x; prev.toZ = prev.z;
+            prev.pause = Math.max(prev.pause, 1);
+          } else {
+            prev.route = route.slice(1);
+            const first = prev.route.shift();
+            if (first) { prev.toX = first.x; prev.toZ = first.z; }
+          }
+        }
+      }
       out.push(prev);
     } else {
       out.push(makeWalker(uid, seed, i, doorsteps, planner));

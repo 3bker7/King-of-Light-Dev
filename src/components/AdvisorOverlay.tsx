@@ -32,6 +32,10 @@ import { OFFICE_TAB_LABELS, briefingLineRemedies } from '../game/remedies';
 import { RemedyText } from './RemedyText';
 import { computeSalaryChoiceFigures, validateWageFloorDecree } from '../game/payroll';
 import { deriveInvestmentOutlook } from '../game/privateLand';
+import {
+  citizenFinanceView,
+  computeFinancingAlternatives,
+} from '../game/investmentFinance';
 import { computeTaxMoodDelta } from '../game/taxPolicy';
 import type {
   AdvisorAction,
@@ -40,6 +44,7 @@ import type {
   DailyBriefing,
   DecreeKind,
   GameState,
+  InvestmentFinanceKind,
   OfficeFax,
   OfficeFaxStatus,
   SalarySystemMode,
@@ -72,7 +77,9 @@ interface AdvisorOverlayProps {
   onResolveLandRequest?: (
     requestId: string,
     approve: boolean,
-    rejectReason?: string
+    rejectReason?: string,
+    financeKind?: InvestmentFinanceKind,
+    partnerCitizenId?: number | null
   ) => void;
 }
 
@@ -649,8 +656,30 @@ export function AdvisorOverlay({
                 const grantAsk = req.grantAsk ?? 0;
                 const projectCost = req.projectCost ?? Math.max(0, req.totalCost - req.price);
                 const reserveGold = req.reserveGold ?? 0;
-                const planTotal = req.planTotal ?? req.price + projectCost + reserveGold;
+                const workingCapitalGold = req.workingCapitalGold ?? 0;
+                const planTotal = req.planTotal ?? req.price + projectCost + workingCapitalGold + reserveGold;
                 const treasuryShort = grantAsk > state.gold;
+                // V3.75: financing alternatives with cost + risk, and
+                // the applicant's net worth vs liquidity (debt named).
+                const alternatives = grantAsk > 0
+                  ? computeFinancingAlternatives({
+                      plan: {
+                        landPrice: req.price, projectCost, workingCapitalGold,
+                        reserveGold, planTotal,
+                        selfContribution: req.selfContribution, grantAsk,
+                      },
+                      treasuryGold: state.gold,
+                      citizens: state.citizens,
+                      founderId: req.citizenId,
+                      reserveGold,
+                    })
+                  : [];
+                const financeView = citizenFinanceView({
+                  citizenId: req.citizenId,
+                  liquidityGold: applicant?.wealth ?? req.selfContribution,
+                  capitalGold: 0,
+                  contracts: state.investmentContracts ?? [],
+                });
                 return (
                   <div key={req.id} className="p-2.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] space-y-1.5 text-[11px]">
                     <div className="flex items-center justify-between gap-2">
@@ -663,25 +692,53 @@ export function AdvisorOverlay({
                     </div>
                     <div className="text-[#14524A] font-extrabold">{req.reasonAr}</div>
                     <div className="text-[#4F3F2B] font-bold tabular-nums-latin">
-                      الأرض {req.price} + المشروع {projectCost} + احتياطي {reserveGold}
-                      {' '}· يمتلك {req.selfContribution} · يطلب منحة {grantAsk} ذهب
+                      الأرض {req.price} + المشروع {projectCost} + رأس مال عامل {workingCapitalGold}
+                      {' '}+ احتياطي {reserveGold}
+                      {' '}· يمتلك {req.selfContribution} · عجزه {grantAsk} ذهب يُموَّل لا يُمنح
                       {' '}· الخزينة {state.gold}
                     </div>
-                    {treasuryShort && (
-                      <div className="text-[#A83629] font-extrabold">
-                        الخزينة لا تكفي المنحة الآن — القبول محظور حتى تتوفر، والطلب باقٍ.
+                    <div className="text-[#4F3F2B] font-bold tabular-nums-latin">
+                      سيولته {financeView.liquidityGold} ذهب · صافي ثروته {financeView.netWorthGold}
+                      {financeView.outstandingGold > 0
+                        ? ` · عليه تمويل قائم ${financeView.outstandingGold}`
+                        : ' · لا دين تمويل عليه'}
+                    </div>
+                    {alternatives.map((alt) => (
+                      <div key={alt.kind} className="rounded-lg bg-white/50 border border-[#DFC996] p-2 space-y-1">
+                        <div className="font-extrabold text-[#14524A]">{alt.labelAr}</div>
+                        <div className="text-[#4F3F2B] font-bold">{alt.costAr}</div>
+                        <div className="text-[#7C684C] font-bold">المخاطرة: {alt.riskAr}</div>
+                        {!alt.eligible && (
+                          <div className="text-[#A83629] font-extrabold">{alt.blockedAr}</div>
+                        )}
+                        {onResolveLandRequest && (
+                          <button
+                            type="button"
+                            disabled={!alt.eligible}
+                            onClick={() =>
+                              onResolveLandRequest(
+                                req.id, true, undefined,
+                                alt.kind, alt.partnerCitizenId
+                              )
+                            }
+                            className="w-full py-1.5 px-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-[11px] font-extrabold transition-colors"
+                          >
+                            قبول بـ{alt.labelAr}
+                          </button>
+                        )}
                       </div>
-                    )}
+                    ))}
                     {onResolveLandRequest && (
                       <div className="grid grid-cols-2 gap-1.5 pt-1">
-                        <button
-                          type="button"
-                          disabled={treasuryShort}
-                          onClick={() => onResolveLandRequest(req.id, true)}
-                          className="py-1.5 px-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-[11px] font-extrabold transition-colors"
-                        >
-                          {grantAsk > 0 ? `قبول ومنح ${grantAsk}` : 'قبول'}
-                        </button>
+                        {grantAsk <= 0 && (
+                          <button
+                            type="button"
+                            onClick={() => onResolveLandRequest(req.id, true)}
+                            className="py-1.5 px-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold transition-colors"
+                          >
+                            قبول (تمويل ذاتي كامل)
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => onResolveLandRequest(req.id, false, 'not_needed')}
@@ -714,8 +771,8 @@ export function AdvisorOverlay({
                         ? ` · ينقصه ${investmentOutlook.nearest.remainingGold} ذهب`
                         : ' · بلغها'}
                       {' '}· الأرض {investmentOutlook.nearest.landPrice} + المشروع {investmentOutlook.nearest.projectCost}
-                      {' '}+ احتياطي {investmentOutlook.nearest.reserveGold} = {investmentOutlook.nearest.planTotal}
-                      {' '}· منحة سيطلبها {investmentOutlook.nearest.grantAsk} ذهب
+                      {' '}+ رأس مال عامل {investmentOutlook.nearest.workingCapitalGold} + احتياطي {investmentOutlook.nearest.reserveGold} = {investmentOutlook.nearest.planTotal}
+                      {' '}· عجز سيُموَّل (قرض حسن/شراكة/استصناع) {investmentOutlook.nearest.grantAsk} ذهب
                     </div>
                     <div className="text-[#14524A] font-extrabold">
                       {investmentOutlook.nearest.blockerAr}

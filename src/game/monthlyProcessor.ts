@@ -2,6 +2,7 @@ import { runAgingAndMilestones } from './aging';
 import { computeUpkeepDue, runClassMonthlyPass, runUpkeep, CLOSURE_NO_SALE_MONTHS } from './classes';
 import { sellClosedBusinessStock } from './closureSale';
 import { addToPrivateBooks, snapshotPrivateBooks } from './privateBooks';
+import { settleInvestmentContractsMonth } from './investmentFinance';
 import { runMonthlyToolService, type ToolServiceStats } from './toolService';
 import {
   runLivingAllowance,
@@ -151,6 +152,7 @@ import type {
   WagePressureState,
   SlotIndex,
   ThemeId,
+  InvestmentContract,
   LandRequest,
   LedgerEntry,
   OfficeFax,
@@ -243,6 +245,8 @@ export interface MonthlyProcessorInput {
   policeRecords: PoliceRecord[];
   monthlyBusinessTax: number;
   landRequests: LandRequest[];
+  /** V3.75 investment finance contracts (absent = none). */
+  investmentContracts?: InvestmentContract[];
   privateAds: PrivateAd[];
   lastSpentMonth: number;
   /**
@@ -370,6 +374,7 @@ export interface MonthlyProcessorResult {
   lastMonthStats: LastMonthStats;
   monthlyBusinessTax: number;
   landRequests: LandRequest[];
+  investmentContracts?: InvestmentContract[];
   privateAds: PrivateAd[];
   lastSpentMonth: number;
   palaceOfPeople: PalaceOfPeople;
@@ -2501,6 +2506,34 @@ export function runMonthlyProcessor(
     typeof c.privateOwnerId === 'number' ? snapshotPrivateBooks(c) : c
   );
 
+  // V3.75: investment finance settlement on the just-closed books —
+  // qard/istisna installments and musharaka profit shares, only from
+  // founder cash above his owner reserve; deferral adds nothing.
+  let nextInvestmentContracts = input.investmentContracts;
+  if (nextInvestmentContracts && nextInvestmentContracts.length > 0) {
+    const reserveByCitizen = new Map<number, number>();
+    for (const cube of cubes) {
+      if (typeof cube.privateOwnerId === 'number') {
+        reserveByCitizen.set(cube.privateOwnerId, ownerReserveGold(cubes, cube));
+      }
+    }
+    const finRes = settleInvestmentContractsMonth({
+      contracts: nextInvestmentContracts,
+      citizens,
+      cubes,
+      gold,
+      totalMonths: nextTotalMonths,
+      reserveByCitizen,
+    });
+    nextInvestmentContracts = finRes.contracts;
+    citizens = finRes.citizens;
+    gold = finRes.gold;
+    citizenWealth = sumCitizenWealth(citizens);
+    for (const item of finRes.ledgerItems) {
+      pushLedger(item.kind, item.amount, item.labelAr);
+    }
+  }
+
   // Chain Step 3, element 7 (Mizan م7): the month-boundary balance
   // snapshot + the read-only detectors. Every number is measured
   // from the state this boundary actually produced; the detectors'
@@ -2751,6 +2784,9 @@ export function runMonthlyProcessor(
     lastMonthStats,
     monthlyBusinessTax: 0,
     landRequests: nextLandRequests,
+    ...(nextInvestmentContracts
+      ? { investmentContracts: nextInvestmentContracts }
+      : {}),
     privateAds,
     lastSpentMonth: nextLastSpentMonth,
     palaceOfPeople,

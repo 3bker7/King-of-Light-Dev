@@ -167,7 +167,7 @@ function sumJobs(chains: ChainState): { wheat: number; flour: number; bread: num
   check(
     'conservation: every harvested wheat unit is accounted for',
     t.wheatHarvested ===
-      stores.wheat + inFlight.wheat + t.wheatConsumedByMill + whWheat,
+      stores.wheat + inFlight.wheat + t.wheatConsumedByMill + whWheat + t.wheatToSeed,
     `harvested=${t.wheatHarvested} stores=${stores.wheat} flight=${inFlight.wheat} milled=${t.wheatConsumedByMill} warehouse=${whWheat}`
   );
   check(

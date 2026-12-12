@@ -104,6 +104,7 @@ import type {
   ChainResourceKey,
   Cube,
   GameState,
+  InvestmentFinanceKind,
   PastureAnimalType,
   ShortageReason,
   SlotIndex,
@@ -163,7 +164,9 @@ interface InspectorProps {
   onResolveLandRequest?: (
     requestId: string,
     approve: boolean,
-    rejectReason?: string
+    rejectReason?: string,
+    financeKind?: InvestmentFinanceKind,
+    partnerCitizenId?: number | null
   ) => void;
   isWorldBourse?: boolean;
   worldBourseDay?: number | null;
@@ -197,6 +200,8 @@ function getShortageResource(
       return 'crops';
     case 'no_wheat':
       return 'wheat';
+    case 'no_seeds':
+      return 'seeds';
     case 'no_flour':
       return 'flour';
     case 'no_cotton':
@@ -1436,7 +1441,9 @@ export function Inspector({
             const dist = computeClassDistribution(
               state.citizens,
               state.cubes,
-              state.totalMonths
+              state.totalMonths,
+              state.privateAds,
+              state.investmentContracts
             );
             const upkeep = crownUpkeepDue(
               state.cubes,
@@ -1971,7 +1978,7 @@ export function Inspector({
                       </div>
                       {(req.grantAsk ?? 0) > 0 && (
                         <div className="text-[#8A5F12] font-extrabold tabular-nums-latin">
-                          يطلب منحة استثمار {req.grantAsk} ذهب · احتياطي بعد
+                          عجزه {req.grantAsk} ذهب يُموَّل قرضاً حسناً أو شراكة أو استصناعاً من المستشار · احتياطي بعد
                           الاستثمار {req.reserveGold ?? 0} · إجمالي الخطة{' '}
                           {req.planTotal ?? req.totalCost}
                         </div>

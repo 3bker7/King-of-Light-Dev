@@ -1,4 +1,7 @@
 import { GRID_SIZE, THEMES } from '../game/constants';
+import {
+  bridgeCells, validateBridge, type Bridge, type BridgeKind,
+} from '../game/bridges';
 import type { Cube, SlotIndex, ThemeId } from '../game/types';
 import {
   type AnchorPoint,
@@ -54,6 +57,64 @@ export interface StreetGrid {
   footprintRectsByCell?: Array<Array<{
     rect: FootprintRect; cubeId: number; isField: boolean;
   }>>;
+  /**
+   * V3.84 P0: the kingdom's real bridges, handed to the OWNER street
+   * grid (before this only the drawn mesh + visitor planner knew
+   * them, so the sea cube under the deck stayed blocked in the A*
+   * and owner crossing was unproven). Only bridges that re-validate
+   * against these cubes (all-sea span, dry banks, no overlap) earn
+   * deck cells — a forged/land bridge opens nothing.
+   */
+  bridges: Bridge[];
+  /** bridgeDeckCells[idx] === 1: this sea cell carries a deck strip. */
+  bridgeDeckCells: Uint8Array;
+  /** Deck identity per cell index (queue admission + strip law). */
+  bridgeDeckByCell: Array<{
+    bridgeId: number; kind: BridgeKind; dir: 'E' | 'S';
+  } | undefined>;
+}
+
+/** Deck widths = the drawn mesh widths (WorldEngine.makeBridgeMesh). */
+export const BRIDGE_DECK_WIDTH: Record<BridgeKind, number> = {
+  wooden: 3.2, stone: 4.6,
+};
+/** Bodies allowed on one deck at once; the rest queue at the bank. */
+export const BRIDGE_DECK_CAPACITY: Record<BridgeKind, number> = {
+  wooden: 2, stone: 4,
+};
+/**
+ * Narrow-deck queue law: an entrant is admitted when the bodies
+ * already on the deck plus the waiters ahead of him (queueRank,
+ * nearest-to-deck first) leave a free slot. Pure; the movement
+ * layer holds a refused entrant at the bank instead of crowding
+ * the deck or stepping into the sea beside it.
+ */
+export function bridgeAdmission(
+  kind: BridgeKind, occupants: number, queueRank: number,
+): boolean {
+  return occupants + queueRank < BRIDGE_DECK_CAPACITY[kind];
+}
+
+/**
+ * Safe deferred bridge removal (ChatGPT design, adopted): a bridge
+ * that disappears from the kingdom while a body is physically on
+ * its deck is RETIRING, not gone — it stays in the movement grid
+ * (occupants finish crossing, no teleport, no stranded-on-sea)
+ * while admission holds every new entrant at the bank. Once the
+ * deck is empty it drops on the next sync and routes detour/wait.
+ */
+export function bridgesToRetire(
+  previous: readonly Bridge[],
+  next: readonly Bridge[],
+  previousGrid: StreetGrid,
+  occupantPoints: ReadonlyArray<{ x: number; z: number }>,
+): Bridge[] {
+  const nextIds = new Set(next.map((b) => b.id));
+  return previous.filter((b) => !nextIds.has(b.id)
+    && occupantPoints.some((pt) => {
+      const deck = bridgeDeckAtPoint(previousGrid, pt.x, pt.z);
+      return deck?.bridgeId === b.id;
+    }));
 }
 
 /**
@@ -373,7 +434,8 @@ export function isCellBlockedForTransit(cube: Cube | undefined): boolean {
 
 export function buildStreetGrid(
   cubes: Cube[],
-  seaCoords: AnchorPoint[]
+  seaCoords: AnchorPoint[],
+  bridges: readonly Bridge[] = []
 ): StreetGrid {
   const blocked = new Uint8Array(GRID_SIZE * GRID_SIZE);
   const fieldCells = new Uint8Array(GRID_SIZE * GRID_SIZE);
@@ -388,6 +450,43 @@ export function buildStreetGrid(
       fieldCells[c.row * GRID_SIZE + c.col] = 1;
     }
   }
+  // V3.84: deck cells. Every bridge re-validates against THESE
+  // cubes (sea span + dry banks + no overlap with an accepted
+  // bridge); only then does its sea cell become transit-walkable.
+  // Removing a bridge and rebuilding therefore re-blocks the cell
+  // and the next route detours or waits at the bank — never sea.
+  const acceptedBridges: Bridge[] = [];
+  const bridgeDeckCells = new Uint8Array(GRID_SIZE * GRID_SIZE);
+  const bridgeDeckByCell: StreetGrid['bridgeDeckByCell'] =
+    new Array(GRID_SIZE * GRID_SIZE).fill(undefined);
+  for (const bridge of bridges) {
+    const verdict = validateBridge(
+      cubes, acceptedBridges, bridge.kind, bridge.row, bridge.col, bridge.dir);
+    if (!verdict.ok) continue;
+    acceptedBridges.push(bridge);
+    for (const cell of bridgeCells(bridge)) {
+      const idx = cell.r * GRID_SIZE + cell.c;
+      bridgeDeckCells[idx] = 1;
+      bridgeDeckByCell[idx] = {
+        bridgeId: bridge.id, kind: bridge.kind, dir: bridge.dir,
+      };
+      blocked[idx] = 0;
+      fieldCells[idx] = 0;
+    }
+  }
+  // Effective sea for water checks: deck centres are not water
+  // (the strip law in isPointOverWaterForGrid still refuses the
+  // sea beside the deck inside the same cell).
+  const deckCenters = new Set<string>();
+  for (let idx = 0; idx < bridgeDeckCells.length; idx++) {
+    if (bridgeDeckCells[idx] !== 1) continue;
+    const cc = cellToWorldCenter(
+      Math.floor(idx / GRID_SIZE), idx % GRID_SIZE);
+    deckCenters.add(`${cc.x},${cc.z}`);
+  }
+  const effectiveSeaCoords = deckCenters.size
+    ? seaCoords.filter((sc) => !deckCenters.has(`${sc.x},${sc.z}`))
+    : seaCoords;
   // Corridor measurement: solid obstacles are building footprints
   // AND field rects (farm law: crops are a wall to everyone except
   // their own farmer, so a corridor beside a field is measured
@@ -402,12 +501,35 @@ export function buildStreetGrid(
   for (const c of cubes) {
     const cc = cellToWorldCenter(c.row, c.col);
     if (c.themeId === 'sea' || c.secondThemeId === 'sea') {
-      obstacleRects.push({
-        minX: cc.x - CELL_SIZE / 2 - pad,
-        maxX: cc.x + CELL_SIZE / 2 + pad,
-        minZ: cc.z - CELL_SIZE / 2 - pad,
-        maxZ: cc.z + CELL_SIZE / 2 + pad,
-      });
+      const deck = bridgeDeckByCell[c.row * GRID_SIZE + c.col];
+      if (deck) {
+        // V3.84: water BESIDE the deck is the obstacle; the deck
+        // strip itself is the corridor (centre span = deck width
+        // minus two body radii — two abreast on wood and stone).
+        const halfW = BRIDGE_DECK_WIDTH[deck.kind] / 2;
+        if (deck.dir === 'E') {
+          obstacleRects.push(
+            { minX: cc.x - CELL_SIZE / 2 - pad, maxX: cc.x + CELL_SIZE / 2 + pad,
+              minZ: cc.z - CELL_SIZE / 2 - pad, maxZ: cc.z - halfW + pad },
+            { minX: cc.x - CELL_SIZE / 2 - pad, maxX: cc.x + CELL_SIZE / 2 + pad,
+              minZ: cc.z + halfW - pad, maxZ: cc.z + CELL_SIZE / 2 + pad },
+          );
+        } else {
+          obstacleRects.push(
+            { minX: cc.x - CELL_SIZE / 2 - pad, maxX: cc.x - halfW + pad,
+              minZ: cc.z - CELL_SIZE / 2 - pad, maxZ: cc.z + CELL_SIZE / 2 + pad },
+            { minX: cc.x + halfW - pad, maxX: cc.x + CELL_SIZE / 2 + pad,
+              minZ: cc.z - CELL_SIZE / 2 - pad, maxZ: cc.z + CELL_SIZE / 2 + pad },
+          );
+        }
+      } else {
+        obstacleRects.push({
+          minX: cc.x - CELL_SIZE / 2 - pad,
+          maxX: cc.x + CELL_SIZE / 2 + pad,
+          minZ: cc.z - CELL_SIZE / 2 - pad,
+          maxZ: cc.z + CELL_SIZE / 2 + pad,
+        });
+      }
       continue;
     }
     if (c.themeId !== null) {
@@ -471,12 +593,15 @@ export function buildStreetGrid(
   const grid: StreetGrid = {
     blocked,
     cubes,
-    seaCoords,
+    seaCoords: effectiveSeaCoords,
     pinchCells: new Uint8Array(GRID_SIZE * GRID_SIZE),
     fieldCells,
     obstacleRects,
     obstacleRectsByCell,
     footprintRectsByCell,
+    bridges: acceptedBridges,
+    bridgeDeckCells,
+    bridgeDeckByCell,
   };
   for (let i = 0; i < cubes.length; i++) {
     const c = cubes[i];
@@ -497,6 +622,47 @@ export function isCellWalkable(
 ): boolean {
   if (row < 0 || row >= GRID_SIZE || col < 0 || col >= GRID_SIZE) return false;
   return grid.blocked[row * GRID_SIZE + col] === 0;
+}
+
+/**
+ * V3.84: is this point ON a bridge deck strip (body fully on the
+ * deck: centre within half-width minus body radius of the deck
+ * centreline)? The sea beside the deck in the same cell is not.
+ */
+export function isPointOnBridgeDeck(
+  grid: StreetGrid, x: number, z: number,
+): boolean {
+  const cell = worldToCell(x, z);
+  if (!cell) return false;
+  const deck = grid.bridgeDeckByCell?.[cell.id];
+  if (!deck) return false;
+  const cc = cellToWorldCenter(cell.row, cell.col);
+  const lateral = deck.dir === 'E' ? Math.abs(z - cc.z) : Math.abs(x - cc.x);
+  return lateral <= BRIDGE_DECK_WIDTH[deck.kind] / 2 - CITIZEN_BODY_RADIUS;
+}
+
+/** Deck identity at a point, or undefined off-deck. */
+export function bridgeDeckAtPoint(
+  grid: StreetGrid, x: number, z: number,
+): { bridgeId: number; kind: BridgeKind; dir: 'E' | 'S' } | undefined {
+  const cell = worldToCell(x, z);
+  if (!cell || !isPointOnBridgeDeck(grid, x, z)) return undefined;
+  return grid.bridgeDeckByCell?.[cell.id];
+}
+
+/**
+ * Water law with bridges: on the deck strip = dry; inside a deck
+ * cell but off the strip = sea; everywhere else the historic
+ * isPointOverWater against the grid's effective sea coords.
+ */
+export function isPointOverWaterForGrid(
+  grid: StreetGrid, x: number, z: number,
+): boolean {
+  const cell = worldToCell(x, z);
+  if (cell && grid.bridgeDeckCells?.[cell.id] === 1) {
+    return !isPointOnBridgeDeck(grid, x, z);
+  }
+  return isPointOverWater(x, z, grid.seaCoords);
 }
 
 /**
@@ -622,15 +788,20 @@ export function isSegmentClear(
     const px = ax + (bx - ax) * t;
     const pz = az + (bz - az) * t;
 
-    if (isPointOverWater(px, pz, grid.seaCoords)) {
+    if (isPointOverWaterForGrid(grid, px, pz)) {
       return false;
     }
 
     const cell = worldToCell(px, pz);
     if (!cell) return false;
     const cube = grid.cubes[cell.id];
-    if (!cube || cube.owner !== 'player') return false;
-    if (cube.themeId === 'sea' || cube.secondThemeId === 'sea') return false;
+    if (!cube) return false;
+    // V3.84: a sea cell is crossable ONLY on its bridge deck strip.
+    const onDeck = isPointOnBridgeDeck(grid, px, pz);
+    if (cube.owner !== 'player' && !onDeck) return false;
+    if ((cube.themeId === 'sea' || cube.secondThemeId === 'sea') && !onDeck) {
+      return false;
+    }
 
     if (grid.blocked[cell.id] === 1 && cell.id !== allowedDoorstepCubeId) {
       return false;
@@ -832,7 +1003,7 @@ function corridorSegmentLawful(
     if (!cell) return false;
     const cube = grid.cubes[cell.id];
     if (!cube || cube.owner !== 'player') return false;
-    if (isPointOverWater(px, pz, grid.seaCoords)) return false;
+    if (isPointOverWaterForGrid(grid, px, pz)) return false;
   }
   return true;
 }
@@ -1028,7 +1199,7 @@ function marginCorridorAttempt(
     // segment between two lawful lattice neighbours cannot clip
     // a rect — precomputed exactly in the corridor context.
     if (ok && ctx.blockedLattice[idx] === 1) ok = false;
-    if (ok && isPointOverWater(x, z, grid.seaCoords)) ok = false;
+    if (ok && isPointOverWaterForGrid(grid, x, z)) ok = false;
     lawfulCache[idx] = ok ? 1 : 2;
     return ok;
   };
@@ -1128,7 +1299,7 @@ function marginCorridorAttempt(
           const mCell = worldToCell(mx, mz);
           const mCube = mCell ? grid.cubes[mCell.id] : undefined;
           if (!mCell || !mCube || mCube.owner !== 'player') continue;
-          if (isPointOverWater(mx, mz, grid.seaCoords)) continue;
+          if (isPointOverWaterForGrid(grid, mx, mz)) continue;
         }
         const g = gScore[current] + STEP * Math.hypot(dx, dz);
         if (g < gScore[nIdx]) {
@@ -1339,7 +1510,7 @@ export function computeStreetPath(
         if (!exitCube || exitCube.owner !== 'player') continue;
         if (grid.blocked[exitCell.id] === 1) continue;
         if (grid.fieldCells?.[exitCell.id] === 1) continue;
-        if (isPointOverWater(exit.x, exit.z, grid.seaCoords)) continue;
+        if (isPointOverWaterForGrid(grid, exit.x, exit.z)) continue;
         if (
           isPointInsideAnyBuildingFootprint(exit.x, exit.z, grid.cubes)
         ) {
@@ -1842,7 +2013,7 @@ export function offsetStreetWaypoints(
     // the lane-offset waypoint itself, so a walking line could be
     // routed through a building footprint / over water.
     const endpointLawful =
-      !isPointOverWater(cand.x, cand.z, grid.seaCoords) &&
+      !isPointOverWaterForGrid(grid, cand.x, cand.z) &&
       !isPointInsideAnyBuildingFootprint(
         cand.x, cand.z, grid.cubes, allowedFieldCubeId, false
       );

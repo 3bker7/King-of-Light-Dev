@@ -27,7 +27,7 @@ import type {
   Warehouse,
 } from './types';
 
-/** The raw foods a shop shelf stocks (bread sells at the bakery). */
+/** The raw foods a shop shelf stocks (V3.76: bread too — bakery sells to the shop, shop sells to people). */
 export const SHELF_FOOD_KEYS = ['fish', 'crops', 'fruit', 'lamb', 'beef'] as const;
 export type ShelfFoodKey = (typeof SHELF_FOOD_KEYS)[number];
 export type RetailFoodKey = ShelfFoodKey | 'bread';
@@ -89,9 +89,9 @@ export function listFoodPointsOfSale(
 }
 
 /** What a point of sale sells: the bakery sells its bread; shops sell
- * the five raw foods. Nothing else is food retail. */
+ * the five raw foods plus bread (V3.76 broker chain). */
 export function posGoods(pos: FoodPointOfSale): readonly RetailFoodKey[] {
-  return pos.themeId === 'bakery' ? ['bread'] : SHELF_FOOD_KEYS;
+  return pos.themeId === 'bakery' ? ['bread'] : [...SHELF_FOOD_KEYS, 'bread'];
 }
 
 export function shelfStockOf(

@@ -343,6 +343,9 @@ export const BASE_BUY_PRICES: PriceMap = {
   hide: 6,
   leather: 14,
   shoes: 20,
+  // V3.76 seeds: 1 wheat (9) selects into 2 seed units at the broker;
+  // anchor 6 = half the wheat + sorting/storage margin.
+  seeds: 6,
 };
 
 export const ALL_RESOURCES: ResourceKey[] = [
@@ -374,6 +377,7 @@ export const ALL_RESOURCES: ResourceKey[] = [
   'hide',
   'leather',
   'shoes',
+  'seeds',
 ];
 
 export const TRADED_RESOURCES: TradedResourceKey[] = [
@@ -414,6 +418,7 @@ export const TRADED_RESOURCES: TradedResourceKey[] = [
   'hide',
   'leather',
   'shoes',
+  'seeds',
 ];
 
 // Food strictly counts Fish + Crops + Wheat + Fruit + Meat + Bread (Water NEVER counts as food)
@@ -1225,6 +1230,7 @@ export const MATERIAL_PRODUCER_THEME: Partial<Record<TradedResourceKey, ThemeId>
   hide: 'pasture',
   leather: 'tannery',
   shoes: 'shoe_workshop',
+  seeds: 'shop',
 };
 
 /**
@@ -1413,6 +1419,11 @@ export function getStorageCapacityPerGood(
   let warehouseSlots = 0;
   for (const cube of cubes) {
     if (cube.owner !== 'player') continue;
+    // V3.77 ownership: a CITIZEN warehouse (40 kg, linked to her own
+    // shops) never inflates the KING's central reserve, and the king
+    // neither draws from it nor stores in it. Only crown warehouses
+    // expand the crown store.
+    if (typeof cube.privateOwnerId === 'number') continue;
     if (cube.themeId === 'warehouse_bldg') warehouseSlots += 1;
     if (cube.secondThemeId === 'warehouse_bldg') warehouseSlots += 1;
   }
@@ -1460,12 +1471,14 @@ export function createEmptyWarehouse(): Warehouse {
     hide: 0,
     leather: 0,
     shoes: 0,
+    seeds: 0,
   };
 }
 
 export function createInitialWarehouse(): Warehouse {
   const warehouse = createEmptyWarehouse();
   warehouse.crops = STARTING_CROPS;
+  warehouse.seeds = 30; // V3.76 genesis seed stock: shops stock it, farmers buy it
   warehouse.water = STARTING_WATER;
   return warehouse;
 }
@@ -1497,6 +1510,7 @@ export function createEmptyTradeVolumes(): TradeVolumeMap {
     hide: 0,
     leather: 0,
     shoes: 0,
+    seeds: 0,
   };
 }
 

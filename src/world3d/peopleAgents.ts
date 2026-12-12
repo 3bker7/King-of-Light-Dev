@@ -12,6 +12,7 @@ import {
   computeCampToHouseWalk,
 } from '../game/arrivalCamp';
 import { ageYears } from '../game/citizens';
+import type { Bridge } from '../game/bridges';
 import { CLOCK_CONSTANTS } from '../game/clock';
 import { THEMES } from '../game/constants';
 import {
@@ -75,12 +76,17 @@ import {
   WALKABLE_FIELD_THEMES,
 } from './anchors';
 import {
+  bridgeAdmission,
+  bridgeDeckAtPoint,
+  bridgesToRetire,
   buildStreetGrid,
   computeStreetPath,
   computeVisionSteer,
   CONVERSATION_SPEAKING_DISTANCE,
   isCellWalkable,
   isCorridorPinchPoint,
+  isPointOnBridgeDeck,
+  isPointOverWaterForGrid,
   isSegmentClear,
   pointInFootprintBucket,
   offsetStreetWaypoints,
@@ -979,6 +985,10 @@ export class PeopleAgentsManager {
   // rects). Cleared on every sync — the kingdom may have changed.
   private workSpotPointCache = new Map<string, AnchorPoint>();
   private streetGrid: StreetGrid | null = null;
+  /** V3.84: kingdom bridges feeding the owner street grid. */
+  private bridges: Bridge[] = [];
+  /** V3.84 deferred removal: deck kept until occupants leave. */
+  private retiringBridgeIds = new Set<number>();
   private streetGridSignature = '';
   private lastCubes: Cube[] = [];
   private lastSatisfaction = 60;
@@ -2783,7 +2793,69 @@ export class PeopleAgentsManager {
       }
     }
   }
+  /** Water law with bridges (deck strip dry, beside it sea). */
+  private overWater(x: number, z: number): boolean {
+    return this.streetGrid
+      ? isPointOverWaterForGrid(this.streetGrid, x, z)
+      : isPointOverWater(x, z, this.seaCoords);
+  }
+
+  /**
+   * V3.84 narrow-deck queue: a citizen whose next waypoints enter
+   * a bridge deck within one cell, while the deck already holds
+   * its capacity of bodies (wooden 2 / stone 4) counting nearer
+   * waiters ahead of him, holds at the bank — a queue forms
+   * instead of a crowd shoving on the deck or into the sea.
+   * Bodies already on the deck always finish crossing.
+   */
+  private bridgeQueueHold(a: LivingAgent): boolean {
+    if (!this.streetGrid || this.bridges.length === 0) return false;
+    if (bridgeDeckAtPoint(this.streetGrid, a.x, a.z)) return false;
+    let deckWp: { x: number; z: number } | null = null;
+    let deckInfo: ReturnType<typeof bridgeDeckAtPoint>;
+    for (let i = a.waypointIdx; i < a.waypoints.length; i++) {
+      const info = bridgeDeckAtPoint(
+        this.streetGrid, a.waypoints[i].x, a.waypoints[i].z);
+      if (info) { deckWp = a.waypoints[i]; deckInfo = info; break; }
+    }
+    if (!deckWp || !deckInfo) return false;
+    const myDist = Math.hypot(deckWp.x - a.x, deckWp.z - a.z);
+    if (myDist > 11) return false;
+    // Retiring deck (deferred removal): no new entrants at all —
+    // he queues at the bank, then reroutes once it drops.
+    if (this.retiringBridgeIds.has(deckInfo.bridgeId)) return true;
+    let occupants = 0;
+    let queueRank = 0;
+    for (const o of this.agents) {
+      if (o === a || !o.group.visible || o.insideBuilding) continue;
+      const on = bridgeDeckAtPoint(this.streetGrid, o.x, o.z);
+      if (on?.bridgeId === deckInfo.bridgeId) { occupants++; continue; }
+      // A nearer waiter for the same deck is ahead in the queue.
+      for (let i = o.waypointIdx; i < o.waypoints.length; i++) {
+        const info = bridgeDeckAtPoint(
+          this.streetGrid, o.waypoints[i].x, o.waypoints[i].z);
+        if (!info) continue;
+        if (info.bridgeId === deckInfo.bridgeId) {
+          const d = Math.hypot(o.waypoints[i].x - o.x, o.waypoints[i].z - o.z);
+          if (d <= 11 && (d < myDist - 0.01
+            || (Math.abs(d - myDist) <= 0.01 && o.id < a.id))) queueRank++;
+        }
+        break;
+      }
+    }
+    for (const c of this.campAgents.values()) {
+      const on = bridgeDeckAtPoint(this.streetGrid, c.x, c.z);
+      if (on?.bridgeId === deckInfo.bridgeId) occupants++;
+    }
+    return !bridgeAdmission(deckInfo.kind, occupants, queueRank);
+  }
+
   private getLandHeight(x: number, z: number): number {
+    // V3.84: on a bridge deck the citizen stands on the deck top
+    // (mesh deck top y=0.42), visibly above the water he crosses.
+    if (this.streetGrid && isPointOnBridgeDeck(this.streetGrid, x, z)) {
+      return 0.42;
+    }
     // Element 2.4: Land height everywhere on valid walkable paths (never dip into seabed)
     return Math.max(WATER_SURFACE_Y + 0.08, getTerrainHeightAt(x, z, this.seaCoords));
   }
@@ -4830,13 +4902,49 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     gameDay?: number,
     // Mega-audit Tier 1 (V5): settled estates, for staging the
     // inheritance moment in the world during its settlement month.
-    estates?: EstateRecord[]
+    estates?: EstateRecord[],
+    // V3.84 P0: the kingdom's bridges. The owner street grid is
+    // built WITH them, so his citizens route over the deck (the
+    // drawn mesh alone never made the sea cell walkable).
+    bridges: readonly Bridge[] = []
   ): void {
+    // Safe deferred removal: a bridge removed under a citizen's
+    // feet stays in the grid (retiring) until the deck empties;
+    // admission holds new entrants at the bank meanwhile.
+    if (this.streetGrid && this.bridges.length > 0) {
+      const occupantPoints = [
+        ...this.agents.filter((a) => a.group.visible && !a.insideBuilding)
+          .map((a) => ({ x: a.x, z: a.z })),
+        ...[...this.campAgents.values()].map((c) => ({ x: c.x, z: c.z })),
+      ];
+      const retiring = bridgesToRetire(
+        this.bridges, bridges, this.streetGrid, occupantPoints);
+      this.retiringBridgeIds = new Set(retiring.map((b) => b.id));
+      if (retiring.length > 0) bridges = [...bridges, ...retiring];
+    } else {
+      this.retiringBridgeIds = new Set();
+    }
+    this.bridges = [...bridges];
     this.lastCubes = cubes;
     this.workSpotPointCache.clear();
     this.lastPopulation = population;
     this.lastSatisfaction = satisfaction;
     this.lastStaffedSlots = staffedSlots;
+    // Effective sea for people: deck centres are dry strip, every
+    // other sea cell (and the sea beside a deck) stays water.
+    const deckCenters = new Set(
+      bridges.flatMap((b) => {
+        const span = b.kind === 'stone' ? 2 : 1;
+        return Array.from({ length: span }, (_, i) => {
+          const c = cellToWorldCenter(
+            b.dir === 'S' ? b.row + i : b.row,
+            b.dir === 'E' ? b.col + i : b.col);
+          return `${c.x},${c.z}`;
+        });
+      }));
+    seaCoords = deckCenters.size
+      ? seaCoords.filter((sc) => !deckCenters.has(`${sc.x},${sc.z}`))
+      : seaCoords;
     this.seaCoords = seaCoords;
     if (typeof clockSecondsOfDay === 'number' && Number.isFinite(clockSecondsOfDay)) {
       this.clockSecondsOfDay = clockSecondsOfDay;
@@ -4873,14 +4981,14 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     // ~1/s and a full rebuild (rects + buckets + pinch scan) was a
     // recurring hitch with an unchanged kingdom. Cube/sea references
     // still refresh so readers never see stale objects.
-    let layoutSig = `${seaCoords.length}|`;
+    let layoutSig = `${seaCoords.length}|${JSON.stringify(bridges)}|`;
     for (let i = 0; i < cubes.length; i++) {
       const c = cubes[i];
       layoutSig += `${c.owner === 'player' ? 1 : 0}${c.themeId ?? ''}/${c.secondThemeId ?? ''};`;
     }
     for (const sc of seaCoords) layoutSig += `${sc.x},${sc.z};`;
     if (!this.streetGrid || layoutSig !== this.streetGridSignature) {
-      this.streetGrid = buildStreetGrid(cubes, seaCoords);
+      this.streetGrid = buildStreetGrid(cubes, seaCoords, bridges);
       this.streetGridSignature = layoutSig;
     } else {
       this.streetGrid.cubes = cubes;
@@ -5322,7 +5430,9 @@ this.workSpotPoint(agent, agent.workSpotIdx);
           existing.workSpot = spec.workSpot;
 
           // If a new building or sea was built under an agent, nudge cleanly to doorstep
-          const strandedOnWater = isPointOverWater(existing.x, existing.z, seaCoords);
+          const strandedOnWater = this.streetGrid
+            ? isPointOverWaterForGrid(this.streetGrid, existing.x, existing.z)
+            : isPointOverWater(existing.x, existing.z, seaCoords);
           const allowedFieldId =
             existing.state === 'WORKING' &&
             existing.workSpot &&
@@ -6172,7 +6282,8 @@ this.workSpotPoint(agent, agent.workSpotIdx);
           cubes,
           seaCoords,
           agent.campCubeId,
-          cit.homeCubeId
+          cit.homeCubeId,
+          this.bridges
         );
         const houseCube = cubes[cit.homeCubeId];
         const houseCenter = cellToWorldCenter(houseCube.row, houseCube.col);
@@ -7619,7 +7730,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
                   !this.pointInFootprintNear(
                     (a.x + nx) / 2, (a.z + nz) / 2, this.ownFieldCubeId(a)
                   ) &&
-                  !isPointOverWater(nx, nz, this.seaCoords)
+                  !this.overWater(nx, nz)
                 ) {
                   moveX = steer.x;
                   moveZ = steer.z;
@@ -7643,7 +7754,8 @@ this.workSpotPoint(agent, agent.workSpotIdx);
                 return (
                   !this.pointInFootprintNear(nx, nz, ownField) &&
                   !this.pointInFootprintNear(nx + a.sepX, nz + a.sepZ, ownField) &&
-                  !isPointOverWater(nx, nz, this.seaCoords)
+                  !this.overWater(nx, nz) &&
+                  !this.overWater(nx + a.sepX, nz + a.sepZ)
                 );
               };
               if (!lawfulStep(moveX, moveZ)) {
@@ -7668,6 +7780,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
                 }
               }
             }
+            if (effStep > 0 && this.bridgeQueueHold(a)) effStep = 0;
             a.x += moveX * effStep;
             a.z += moveZ * effStep;
             a.walkPhase += effStep * gaitPhasePerUnit(a.role) * a.gaitStride;

@@ -151,6 +151,7 @@ import {
   syncPrivateAds,
 } from './privateJobs';
 import { sanitizePrivateLandOnHydrate } from './privateLand';
+import { sanitizeInvestmentContractsOnHydrate } from './investmentFinance';
 import {
   CHAIN_MANAGED_THEMES,
   computeStaffing,
@@ -165,6 +166,7 @@ import {
   advanceChainTick,
   sanitizeChainStateOnHydrate,
 } from './chains';
+import { sanitizeBridges } from './bridges';
 import {
   computeProvinces,
   createProvinceEvent,
@@ -228,6 +230,8 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     stockHistory: state.stockHistory,
     dailyBought: state.dailyBought,
     dailySold: state.dailySold,
+    ...(state.livePressure ? { livePressure: state.livePressure } : {}),
+    ...(state.liveInstantToday ? { liveInstantToday: state.liveInstantToday } : {}),
     tickerMessage: state.tickerMessage,
     level: state.level,
     objectives: state.objectives,
@@ -275,6 +279,9 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     lastMonthStats: state.lastMonthStats,
     monthlyBusinessTax: state.monthlyBusinessTax,
     landRequests: state.landRequests,
+    ...(state.investmentContracts?.length
+      ? { investmentContracts: state.investmentContracts }
+      : {}),
     privateAds: state.privateAds,
     lastSpentMonth: state.lastSpentMonth,
     palaceOfPeople: state.palaceOfPeople,
@@ -982,6 +989,10 @@ export function simulateOfflineProgress(
   );
   nextCubes = sanitizeBankCubesOnHydrate(cleanPrivate.cubes, startTotalMonths);
   let nextLandRequests = cleanPrivate.landRequests;
+  let nextInvestmentContracts = sanitizeInvestmentContractsOnHydrate(
+    saved.investmentContracts,
+    new Set(nextCitizens.map((c) => c.id))
+  );
 
   const initialPrivateAds: PrivateAd[] = Array.isArray(saved.privateAds)
     ? saved.privateAds
@@ -1378,6 +1389,7 @@ export function simulateOfflineProgress(
   // production convention for the whole engine.
   const OFFLINE_CHAIN_MAX_TICKS = OFFLINE_PRODUCTION_WINDOW_SECONDS;
   let nextChains = sanitizeChainStateOnHydrate(saved.chains, nextCubes);
+  const nextBridges = sanitizeBridges(saved.bridges);
   // V5 Prompt 10 (E3): the population-cause ledger + the away window's
   // own cause totals. Offline uses the SAME rules as live play (the
   // daily people rollover, the clamped materializing reconcile, and the
@@ -1475,6 +1487,7 @@ export function simulateOfflineProgress(
         citizens: nextCitizens,
         prices: nextPrices,
         kingdomPath: nextKingdomPath,
+        bridges: nextBridges,
         // Chain Step 3 (element 2 M4/M5): the away window's production
         // settles purchase orders by the identical live rules — the
         // same gold slice rides every offline tick, so a private mill
@@ -1601,10 +1614,18 @@ export function simulateOfflineProgress(
       population: nextPopulation,
       soldHistory: nextSoldHistory,
     });
+    const rollBoughtOff = { ...nextDailyBought };
+    const rollSoldOff = { ...nextDailySold };
+    if (d === 0 && saved.liveInstantToday) {
+      for (const k of Object.keys(rollBoughtOff) as TradedResourceKey[]) {
+        rollBoughtOff[k] = Math.max(0, (rollBoughtOff[k] ?? 0) - (saved.liveInstantToday.bought?.[k] ?? 0));
+        rollSoldOff[k] = Math.max(0, (rollSoldOff[k] ?? 0) - (saved.liveInstantToday.sold?.[k] ?? 0));
+      }
+    }
     const bourseRes = rolloverBoursePrices(
       nextPrices,
-      nextDailyBought,
-      nextDailySold,
+      rollBoughtOff,
+      rollSoldOff,
       saved.level,
       offlineRng,
       coverDaysOffline
@@ -1897,6 +1918,7 @@ export function simulateOfflineProgress(
       policeRecords: nextPoliceRecords,
       monthlyBusinessTax: nextMonthlyBusinessTax,
       landRequests: nextLandRequests,
+      investmentContracts: nextInvestmentContracts,
       privateAds: nextPrivateAds,
       lastSpentMonth: nextLastSpentMonth,
       lastMonthStats: nextLastMonthStats,
@@ -2002,6 +2024,7 @@ export function simulateOfflineProgress(
     nextLastMonthStats = mp.lastMonthStats;
     nextMonthlyBusinessTax = mp.monthlyBusinessTax;
     nextLandRequests = mp.landRequests;
+    nextInvestmentContracts = mp.investmentContracts ?? nextInvestmentContracts;
     nextPrivateAds = mp.privateAds;
     nextLastSpentMonth = mp.lastSpentMonth;
     nextPalaceOfPeople = mp.palaceOfPeople;
@@ -2241,6 +2264,7 @@ export function simulateOfflineProgress(
     marketStory: nextMarketStory,
     dailyBought: nextDailyBought,
     dailySold: nextDailySold,
+    liveInstantToday: undefined,
     tickerMessage: nextTicker,
     villagesJoined: nextVillagesJoined,
     citizenWealth: nextCitizenWealth,
@@ -2266,6 +2290,9 @@ export function simulateOfflineProgress(
     lastMonthStats: nextLastMonthStats,
     monthlyBusinessTax: nextMonthlyBusinessTax,
     landRequests: nextLandRequests,
+    ...(nextInvestmentContracts.length
+      ? { investmentContracts: nextInvestmentContracts }
+      : {}),
     privateAds: nextPrivateAds,
     lastSpentMonth: nextLastSpentMonth,
     palaceOfPeople: nextPalaceOfPeople,

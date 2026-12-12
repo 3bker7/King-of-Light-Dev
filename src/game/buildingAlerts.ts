@@ -43,6 +43,7 @@ const SHORTAGE_LABEL_AR: Record<Exclude<ShortageReason, null>, string> = {
   no_water: 'لا توجد مياه كافية',
   no_crops: 'لا توجد محاصيل كافية',
   no_wheat: 'لا يوجد قمح كافٍ',
+  no_seeds: 'لا بذور قمح — يشتريها الفلاح من أقرب محل',
   no_flour: 'لا يوجد دقيق كافٍ',
   no_cotton: 'لا يوجد قطن كافٍ',
   no_cloth: 'لا يوجد قماش كافٍ',
