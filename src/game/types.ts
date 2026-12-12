@@ -1891,6 +1891,10 @@ export interface PrivateBooks {
   purchases: number;
   wages: number;
   upkeep: number;
+  /** V3.68 unified ledger: business tax paid, recorded at settlement
+   *  in the same book as every other project money line. Optional on
+   *  read for pre-V3.68 saves (absent = 0, never reconstructed). */
+  tax?: number;
 }
 
 // «السوق يعضّ بالدفتر» (4-أ): a private business's declared solvency

@@ -1486,6 +1486,11 @@ export function runMonthlyProcessor(
           taxSlice = tx.state;
           projectLandTaxCollected += pay;
           projectLandsTaxed += 1;
+          // V3.68 unified ledger: the tax lands in the project's own
+          // book at settlement, beside sales/purchases/wages/upkeep.
+          cubes = cubes.map((c) =>
+            c.id === cube.id ? addToPrivateBooks(c, { tax: pay }) : c
+          );
         } else {
           projectTaxUncollected += pay;
         }
