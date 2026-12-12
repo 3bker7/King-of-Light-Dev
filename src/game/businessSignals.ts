@@ -676,7 +676,7 @@ export function computeBusinessSignals(input: {
   // selling. Real demand gate: waiting adults; standing>=1 proves
   // the family already serves this kingdom. Margin/balance gates
   // below still redirect a loss-making or starved duplicate.
-  if (input.pathShares && waiting.length >= 2) {
+  if (input.pathShares && waiting.length >= 1) {
     const fams = Object.entries(input.pathShares) as Array<[EconomicPathKind, number]>;
     const [domFam, domShare] = fams.sort((a, b) => b[1] - a[1])[0];
     // Threshold 0.03: path shares are compressed (raw stocks
@@ -848,8 +848,19 @@ export function computeBusinessSignals(input: {
   // floored at 0.6 so path can never beat starvation.
   const effectiveRank = (s: BusinessSignal) => {
     const r = brokerRank(s);
-    if (r <= 0.5) return r;
-    return Math.max(0.6, r - pathDev(s) * 8);
+    // V3.128 root (measured seed11 12mo mixes): missing-link FOOD
+    // signals (mill/bakery chain continuation) sat at protected
+    // rank 0 in EVERY kingdom, so every kingdom completed the
+    // same food chain first in the same order whatever its path.
+    // Real starvation stays protected (unmet_demand, stall,
+    // missing broker); a hypothetical missing link is path
+    // preference and moves materially (16*dev): sustenance
+    // kingdoms complete food first, trade/craft kingdoms deepen
+    // their own family first and complete food later. Floor 0.6
+    // keeps it behind real starvation.
+    if (r <= 0.5 && s.source !== 'missing_link') return r;
+    const coef = s.source === 'missing_link' ? 16 : 8;
+    return Math.max(0.6, r - pathDev(s) * coef);
   };
   const sorted = gated.sort((a, b) => {
     const p = effectiveRank(a) - effectiveRank(b);
