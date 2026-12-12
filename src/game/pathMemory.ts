@@ -291,7 +291,22 @@ export function evolveKingdomPathMonth(
   const tradeVolume = Math.max(0, evidence.exportUnits) + Math.max(0, evidence.importUnits);
   const tradeStrength = Math.min(100, tradeVolume / 30);
   const privateStrength = Math.min(100, evidence.privateBusinesses * 9 + evidence.privateEmployees * 2.2);
-  const welfareTarget = clamp(24 + evidence.welfareBuildings * 9 + grantStrength * 1.2); // V3.117 decision moves path
+  // V3.126 institutional-bundle tradeoffs (research R-092/B-088):
+  // measured 18mo seed11 path shares all sat near a third
+  // (pathSim 89-97%) because every policy raised every stock.
+  // Bundles now pay outside their domain: grant rule builds
+  // welfare/solidarity and pays openness/enterprise; no-tax
+  // builds openness/trade and pays welfare capacity; moderate
+  // tax funds administration/craft and pays some openness.
+  // Equal strength, different kind — no policy wins everywhere.
+  const bundle = evidence.taxMode === 'grant'
+    ? { welfare: 10, openness: -15, enterprise: -12, admin: 0 }
+    : evidence.taxMode === 'none'
+      ? { welfare: -8, openness: 12, enterprise: 4, admin: -6 }
+      : evidence.taxPercent <= 20
+        ? { welfare: 0, openness: -4, enterprise: 10, admin: 10 }
+        : { welfare: -4, openness: -12, enterprise: -8, admin: 4 };
+  const welfareTarget = clamp(24 + evidence.welfareBuildings * 9 + grantStrength * 1.2 + bundle.welfare); // V3.117 decision moves path
   const coercionTarget = clamp(
     8 + taxBurden * 1.35 + evidence.coerciveBuildings * 14 +
     evidence.landRejections * 9 + clamp(evidence.monopolyShare, 0, 1) * 28 +
@@ -305,7 +320,7 @@ export function evolveKingdomPathMonth(
     clamp(evidence.marketHHI ?? evidence.monopolyShare, 0, 1)
   );
   const monopolyTarget = clamp(8 + concentration * 82 + evidence.landRejections * 5);
-  const opennessTarget = clamp((evidence.borderOpen ? 42 : 12) + tradeStrength * 0.48 - (evidence.taxMode === 'grant' ? 15 : 0));
+  const opennessTarget = clamp((evidence.borderOpen ? 42 : 12) + tradeStrength * 0.48 + bundle.openness);
   const marketTrustTarget = clamp(
     42 + privateStrength * 0.32 + evidence.landApprovals * 7 -
     taxBurden * 0.55 - concentration * 24 - grantStrength * 0.3 -
@@ -314,6 +329,7 @@ export function evolveKingdomPathMonth(
   const adminTarget = clamp(
     34 + Math.min(28, Math.max(0, evidence.taxWithheldGold) / 8) +
     privateStrength * 0.18 - Math.min(20, Math.max(0, evidence.arrearsGold) / 20)
+    + bundle.admin
   );
 
   const institutions = {
@@ -325,7 +341,7 @@ export function evolveKingdomPathMonth(
     administrativeCapacity: moveStock(state.institutions.administrativeCapacity, adminTarget),
   };
   const culture = {
-    enterprise: moveStock(state.culture.enterprise, clamp(28 + privateStrength * 0.62 + evidence.landApprovals * 8 - evidence.landRejections * 10 + (evidence.taxMode === 'take' && evidence.taxPercent <= 20 ? 10 : 0))),
+    enterprise: moveStock(state.culture.enterprise, clamp(28 + privateStrength * 0.62 + evidence.landApprovals * 8 - evidence.landRejections * 10 + bundle.enterprise)),
     solidarity: moveStock(state.culture.solidarity, clamp(30 + grantStrength * 1.2 + evidence.welfareBuildings * 4 + (evidence.satisfaction - 50) * 0.25)),
     obedience: moveStock(state.culture.obedience, clamp(24 + institutions.coercion * 0.72 - grantStrength * 0.18)),
   };

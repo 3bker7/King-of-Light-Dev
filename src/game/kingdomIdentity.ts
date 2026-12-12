@@ -108,6 +108,9 @@ export interface SimilarityVerdict {
   pass: boolean;
   /** Worst raw reading per family — never averaged away. */
   worstByFamily: Record<string, number>;
+  /** B-001..: first reading index at/above 15 per family (-1 none).
+   *  Display rounding never decides: 14.999 passes, 15.000 fails. */
+  firstCrossingByFamily: Record<string, number>;
   crossingFamilies: string[];
   /** R-086: convergence is design failure, never player fault. */
   verdictAr: string;
@@ -117,18 +120,22 @@ export function judgeSimilarityFamilies(
   series: SimilarityFamilySeries[]
 ): SimilarityVerdict {
   const worstByFamily: Record<string, number> = {};
+  const firstCrossingByFamily: Record<string, number> = {};
   const crossingFamilies: string[] = [];
   for (const s of series) {
     const worst = s.readingsPct.length
       ? Math.max(...s.readingsPct.filter((v) => Number.isFinite(v)))
       : Number.NaN;
     worstByFamily[s.family] = worst;
+    firstCrossingByFamily[s.family] =
+      s.readingsPct.findIndex((v) => !Number.isFinite(v) || v >= 15);
     if (!Number.isFinite(worst) || worst >= 15) crossingFamilies.push(s.family);
   }
   const pass = series.length > 0 && crossingFamilies.length === 0;
   return {
     pass,
     worstByFamily,
+    firstCrossingByFamily,
     crossingFamilies,
     verdictAr: pass
       ? 'التشابه تحت 15% في كل عائلة وكل قراءة'
@@ -308,4 +315,22 @@ export function judgeDifferenceStrategy(i: DifferenceStrategyInput): DifferenceS
   if (!imitation) reasonsAr.push('مقاومة التقليد غير مثبتة: طريق مهيمن أو نقطة ارتكاز واحدة أو بيانات غير منشورة');
   const lenses = { freedom, justice, measurement, imitation };
   return { pass: freedom && justice && measurement && imitation, lenses, reasonsAr };
+}
+
+/** B-088../R-070 name-removal anti-cosmetic test: strip path names;
+ *  if every path's worker outcomes are identical, the difference
+ *  is a label, not a kind. Missing data = unpublished, not pass. */
+export function judgeCosmeticDifference(cells: PathCellOutcome[]): {
+  cosmetic: boolean | null; verdictAr: string;
+} {
+  const usable = cells.filter((c) => c.adultEmploymentPct !== null && c.adultIncomePoorPct !== null);
+  if (usable.length < 2) return { cosmetic: null, verdictAr: 'اختبار إزالة الأسماء غير منشور — بيانات غير كافية' };
+  const key = (c: PathCellOutcome) => `${c.adultEmploymentPct}|${c.adultIncomePoorPct}|${c.arrearsGold}`;
+  const cosmetic = usable.every((c) => key(c) === key(usable[0]));
+  return {
+    cosmetic,
+    verdictAr: cosmetic
+      ? 'بعد إزالة الأسماء النتائج متطابقة — اختلاف تجميلي مرفوض'
+      : 'بعد إزالة الأسماء النتائج تختلف — اختلاف في النوعية لا في الاسم',
+  };
 }

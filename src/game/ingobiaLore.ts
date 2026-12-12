@@ -94,9 +94,37 @@ export function deriveIngobiaElection(state: GameState): IngobiaElection {
           ? `الأقرب لاختيار الشعب الآن: ${winner.name} بـ${winner.votes}/${adults.length} صوتًا — نتيجة حية تتغير بفعل الناس، لا لقب وهمي`
           : 'انتخابات: غير منشور — لا أصوات مسجلة بعد',
         revoltRiskAr,
+        successionCalendarGate(null).verdictAr,
       ]
-    : ['انتخابات إنجوبيا: غير منشور — لا مرشح نشط مسجل بعد', revoltRiskAr];
+    : ['انتخابات إنجوبيا: غير منشور — لا مرشح نشط مسجل بعد', revoltRiskAr,
+       successionCalendarGate(null).verdictAr];
   return { loreAr, electionAr, candidates, winner, nobles, revoltRiskAr };
+}
+
+/** B-146../احمد canon: emperor reigns 18 years, each child tested
+ *  3 years eldest to youngest, people choose activity+trust.
+ *  6 children fill 18 exactly with no transition time; 7 need 21.
+ *  Overflow / no-heir / reject-all are UNRESOLVED gates for احمد —
+ *  the game stops and declares, never invents a solution, never
+ *  extends the reign, never grants nobles extra votes or veto. */
+export function successionCalendarGate(children: number | null): {
+  status: 'fits' | 'exact_no_transition' | 'overflow_unresolved' | 'no_heir_unresolved' | 'unpublished';
+  yearsNeeded: number | null; verdictAr: string;
+} {
+  if (children === null || !Number.isFinite(children)) {
+    return { status: 'unpublished', yearsNeeded: null,
+      verdictAr: 'تقويم الخلافة: عدد الأبناء غير منشور — الحكم 18 سنة واختبار كل ابن 3 سنين من الأكبر للأصغر والشعب يختار النشاط والثقة' };
+  }
+  const n = Math.max(0, Math.trunc(children));
+  if (n === 0) return { status: 'no_heir_unresolved', yearsNeeded: 0,
+    verdictAr: 'لا ولي عهد — بوابة غير محسومة بانتظار قرار احمد، لا يُخترع وريث ولا وصي ولا صلاحيات طوارئ' };
+  const years = n * 3;
+  if (years > 18) return { status: 'overflow_unresolved', yearsNeeded: years,
+    verdictAr: `${n} أبناء يحتاجون ${years} سنة اختبار والحكم 18 فقط — بوابة غير محسومة بانتظار قرار احمد، لا تمديد للحكم ولا اختراع حل` };
+  if (years === 18) return { status: 'exact_no_transition', yearsNeeded: 18,
+    verdictAr: '6 أبناء × 3 سنين = 18 بالضبط بلا زمن انتقال منفصل — يُعلن كما هو بانتظار قرار احمد' };
+  return { status: 'fits', yearsNeeded: years,
+    verdictAr: `${n} أبناء × 3 سنين = ${years} من 18 سنة حكم، والشعب يختار الأكثر نشاطًا وثقة` };
 }
 
 export interface LorePage { textAr: string; image: string; captionAr: string; imagePromptAr: string }
