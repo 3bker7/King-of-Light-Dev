@@ -406,6 +406,9 @@ export interface DayRolloverPeopleResult {
   /** V3.18: named complaint when food/water could not be consumed
    *  because no real shop/source stands; null when sources exist. */
   sourceComplaintAr: string | null;
+  /** People who would have defected today but were held by the
+   * declared absence shield (0 in ordinary live play). */
+  shieldedDefections: number;
 }
 
 /**
@@ -443,7 +446,8 @@ export function processDayRolloverPeople(
   level: 1 | 2,
   taxMoodDelta = 0,
   citizens?: readonly Citizen[],
-  totalMonths = 0
+  totalMonths = 0,
+  options?: { defectionShieldFloor?: number }
 ): DayRolloverPeopleResult {
   const nextWarehouse: Warehouse = { ...warehouse };
   // V5 Prompt 6 Element 2: Hunger triggers when aggregated citizen daily food score < 25
@@ -523,6 +527,7 @@ export function processDayRolloverPeople(
 
   let nextPopulation = population;
   let popEvent: 'grow' | 'shrink' | 'none' = 'none';
+  let shieldedDefections = 0;
 
   // Newcomers are attracted by work as well as housing: growth
   // requires a real vacant job seat (crown + private themes).
@@ -549,7 +554,14 @@ export function processDayRolloverPeople(
     const loss = clinicExists
       ? Math.floor(POPULATION_CHANGE_STEP / 2)
       : POPULATION_CHANGE_STEP;
-    const candidate = Math.max(popFloor, population - loss);
+    const unshieldedCandidate = Math.max(popFloor, population - loss);
+    const shieldFloor =
+      typeof options?.defectionShieldFloor === 'number' &&
+      Number.isFinite(options.defectionShieldFloor)
+        ? Math.max(popFloor, Math.floor(options.defectionShieldFloor))
+        : popFloor;
+    const candidate = Math.max(shieldFloor, unshieldedCandidate);
+    shieldedDefections = Math.max(0, candidate - unshieldedCandidate);
     if (candidate < population) {
       nextPopulation = candidate;
       popEvent = 'shrink';
@@ -609,5 +621,6 @@ export function processDayRolloverPeople(
     needs: finalEval.needs,
     reputation: nextReputation,
     sourceComplaintAr,
+    shieldedDefections,
   };
 }

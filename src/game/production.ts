@@ -964,6 +964,11 @@ export interface ProductionTickResult {
    * cycles completed on this tick, by animal — the TICK reducer counts
    * them into the chain ledger's slaughter-cycle counters. */
   pastureCycles: { sheep: number; cattle: number };
+  /** Gross units completed this tick, prayer bonus included. The
+   * absence report aggregates this; it is never inferred from net
+   * warehouse movement (inputs consumed in the same tick would hide
+   * real production). */
+  producedByResource: Partial<Record<TradedResourceKey, number>>;
 }
 
 export function advanceProductionTick(
@@ -998,6 +1003,17 @@ export function advanceProductionTick(
   // cycles completed on this tick, by animal — counted here (both
   // slots) and adopted into the chain ledger by the TICK reducer.
   const pastureCycles = { sheep: 0, cattle: 0 };
+  const producedByResource: Partial<Record<TradedResourceKey, number>> = {};
+  const recordProduced = (
+    produced: { resource: TradedResourceKey; amount: number } | null | undefined,
+    extraUnits = 0
+  ) => {
+    if (!produced || produced.amount <= 0) return;
+    producedByResource[produced.resource] =
+      (producedByResource[produced.resource] ?? 0) +
+      produced.amount +
+      Math.max(0, extraUnits);
+  };
 
   // V5 Prompt 2 Element 3 (Single buff application site): +28% efficiency on resource outputs ONLY
   // Never touches gold. Accumulates fractional remainder per cube.
@@ -1008,7 +1024,7 @@ export function advanceProductionTick(
     slot: SlotIndex,
     produced: { resource: TradedResourceKey; amount: number } | null | undefined
   ) => {
-    if (!produced || produced.amount <= 0) return;
+    if (!produced || produced.amount <= 0) return 0;
     const res = accumulatePrayerBonus(
       nextPrayerBonusPool,
       cubeId,
@@ -1022,6 +1038,7 @@ export function advanceProductionTick(
       nextWarehouse[produced.resource] =
         (nextWarehouse[produced.resource] ?? 0) + res.extraUnits;
     }
+    return res.extraUnits;
   };
 
   // V5 Prompt 9 (plan §3: productivity ↔ living standard): a slot's pace
@@ -1143,7 +1160,8 @@ export function advanceProductionTick(
                 population
               );
               if (res.pastureCycle) pastureCycles[res.pastureCycle] += 1;
-              applyPrayerResourceBonus(cube.id, 0, res.resourceProduced);
+              recordProduced(res.resourceProduced, applyPrayerResourceBonus(cube.id, 0, res.resourceProduced));
+              if (res.pastureCycle) recordProduced({ resource: 'hide', amount: pastureSpecFor(cube).hidePerCycle });
               // A completion that produced nothing because its inputs
               // or its output room vanished mid-tick is NOT a spent
               // cycle — hold at completion (chain semantics) so it
@@ -1200,7 +1218,8 @@ export function advanceProductionTick(
                 population
               );
               if (res.pastureCycle) pastureCycles[res.pastureCycle] += 1;
-              applyPrayerResourceBonus(cube.id, 1, res.resourceProduced);
+              recordProduced(res.resourceProduced, applyPrayerResourceBonus(cube.id, 1, res.resourceProduced));
+              if (res.pastureCycle) recordProduced({ resource: 'hide', amount: pastureSpecFor(cube).hidePerCycle });
               // A completion that produced nothing holds at completion
               // (chain semantics) instead of silently burning a cycle.
               if (
@@ -1241,6 +1260,7 @@ export function advanceProductionTick(
     gold,
     prayerBonusPool: nextPrayerBonusPool,
     pastureCycles,
+    producedByResource,
   };
 }
 

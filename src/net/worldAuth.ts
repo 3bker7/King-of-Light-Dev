@@ -90,19 +90,61 @@ export function buildWorldKingdomPayload(
 async function writeWorldKingdomDoc(
   ref: unknown,
   payload: WorldKingdom,
-  setDocFn: (ref: never, data: Record<string, unknown>, opts: { merge: boolean }) => Promise<unknown>
+  setDocFn: (ref: never, data: Record<string, unknown>, opts: { merge: boolean }) => Promise<unknown>,
+  presenceStamp?: unknown
 ): Promise<void> {
+  const { presenceAt: _parsedPresence, ...base } = payload;
+  const attempts: Record<string, unknown>[] = [
+    presenceStamp
+      ? { ...base, presenceAt: presenceStamp }
+      : { ...base },
+  ];
+  if (presenceStamp) attempts.push({ ...base });
+  const { shape: _shape, ...omitShape } = base;
+  attempts.push({ ...omitShape });
+  let lastError: unknown = null;
+  for (const attempt of attempts) {
+    try {
+      await setDocFn(ref as never, attempt, { merge: false });
+      return;
+    } catch (err) {
+      // Older live rules reject fields they predate (shape, then
+      // presenceAt). Retry shedding only those fields so registry
+      // never breaks before rules deploy; any other error surfaces.
+      const code = (err as { code?: string } | null)?.code ?? '';
+      if (!code.includes('permission-denied')) throw err;
+      lastError = err;
+    }
+  }
+  throw lastError;
+}
+
+/** V3.93: server-stamped presence heartbeat. Merge-only, best
+ *  effort: old rules reject it and the visit honestly declares
+ *  "no trusted presence" until the new rules publish. */
+export async function heartbeatPresence(uid: string): Promise<boolean> {
+  if (!isOnlineWorldEnabled() || !uid) return false;
+  const services = await getFirebaseServices();
+  if (!services) return false;
   try {
-    await setDocFn(ref as never, payload as unknown as Record<string, unknown>, { merge: false });
-  } catch (err) {
-    // V3.25: live rules (2026-12-08) haveOnly the 10 registry keys, so
-    // embedded shape is permission-denied until the safe live+shape
-    // rules publish. Retry without shape ONLY for that denial; any
-    // other error (offline/auth) must surface, never be masked.
-    const code = (err as { code?: string } | null)?.code ?? '';
-    if (!code.includes('permission-denied')) throw err;
-    const { shape: _shape, ...omitShape } = payload;
-    await setDocFn(ref as never, omitShape as unknown as Record<string, unknown>, { merge: false });
+    const { doc, serverTimestamp, setDoc } = await import(
+      'firebase/firestore'
+    );
+    const results = await Promise.allSettled([
+      setDoc(
+        doc(services.db, 'worldKingdoms', uid),
+        { presenceAt: serverTimestamp() },
+        { merge: true }
+      ),
+      setDoc(
+        doc(services.db, 'kingdomShapes', uid),
+        { uid, presenceAt: serverTimestamp() },
+        { merge: true }
+      ),
+    ]);
+    return results.some((r) => r.status === 'fulfilled');
+  } catch {
+    return false;
   }
 }
 
@@ -114,12 +156,18 @@ export async function publishKingdomShape(uid: string, state: GameState): Promis
   if (!isOnlineWorldEnabled()) return false;
   const services = await getFirebaseServices();
   if (!services) return false;
-  const { doc, getDoc, setDoc } = await import('firebase/firestore');
+  const { doc, getDoc, serverTimestamp, setDoc } = await import('firebase/firestore');
   const wire = kingdomShapeWire(buildKingdomShape(state.cubes, Date.now(), { visualSelection: state.visualSelection, population: state.population, terrainSeed: terrainSeedForIdentity(uid), citizens: state.citizens, totalMonths: state.totalMonths, bridges: state.bridges ?? [] }));
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const ref = doc(services.db, 'kingdomShapes', uid);
-      await setDoc(ref, { uid, ...wire });
+      try {
+        await setDoc(ref, { uid, ...wire, presenceAt: serverTimestamp() });
+      } catch (err) {
+        const code = (err as { code?: string } | null)?.code ?? '';
+        if (!code.includes('permission-denied')) throw err;
+        await setDoc(ref, { uid, ...wire });
+      }
       const back = await getDoc(ref);
       const cells = back.exists() ? (back.data() as { cells?: unknown[] }).cells : null;
       if (Array.isArray(cells) && cells.length === wire.cells.length) return true;
@@ -388,8 +436,15 @@ export async function registerOrLoadWorldKingdom(
     throw new Error('العالم المشترك غير مُفعّل في هذه النسخة');
   }
 
-  const { collection, doc, getDoc, getDocs, runTransaction, setDoc } =
-    await import('firebase/firestore');
+  const {
+    collection,
+    doc,
+    getDoc,
+    getDocs,
+    runTransaction,
+    serverTimestamp,
+    setDoc,
+  } = await import('firebase/firestore');
 
   const kingdomRef = doc(services.db, 'worldKingdoms', user.uid);
   const existingSnap = await getDoc(kingdomRef);
@@ -405,7 +460,7 @@ export async function registerOrLoadWorldKingdom(
       now,
       user.displayName
     );
-    await writeWorldKingdomDoc(kingdomRef, refreshed, setDoc as never);
+    await writeWorldKingdomDoc(kingdomRef, refreshed, setDoc as never, serverTimestamp());
     void publishKingdomShape(user.uid, state);
     return { kingdom: refreshed, isNew: false };
   }
@@ -478,7 +533,7 @@ export async function registerOrLoadWorldKingdom(
       // V3.25: transaction created the doc shape-free (live-safe);
       // now best-effort embed shape (works once live+shape rules
       // publish, permission-denied retry keeps registry intact).
-      void writeWorldKingdomDoc(kingdomRef, registered, setDoc as never).catch(() => {});
+      void writeWorldKingdomDoc(kingdomRef, registered, setDoc as never, serverTimestamp()).catch(() => {});
       void publishKingdomShape(user.uid, state);
       return { kingdom: registered, isNew: true };
     } catch (err) {
@@ -507,7 +562,9 @@ export async function updateWorldKingdomRegistry(
   const services = await getFirebaseServices();
   if (!services) return null;
 
-  const { doc, setDoc } = await import('firebase/firestore');
+  const { doc, serverTimestamp, setDoc } = await import(
+    'firebase/firestore'
+  );
   const kingdomRef = doc(services.db, 'worldKingdoms', uid);
   const payload = buildWorldKingdomPayload(
     uid,
@@ -516,7 +573,7 @@ export async function updateWorldKingdomRegistry(
     Date.now(),
     fallbackRulerName
   );
-  await writeWorldKingdomDoc(kingdomRef, payload, setDoc as never);
+  await writeWorldKingdomDoc(kingdomRef, payload, setDoc as never, serverTimestamp());
   void publishKingdomShape(uid, state);
   return payload;
 }

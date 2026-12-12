@@ -2115,7 +2115,7 @@ export interface BourseReceiptBook {
   day: number;
   lastByResource: Partial<Record<TradedResourceKey, BourseReceiptRecord>>;
   volumeToday: Partial<Record<TradedResourceKey, number>>;
-  /** V3.91 aggregated ledger totals (absent on pre-V3.91 saves):
+  /** V3.93 aggregated ledger totals (absent on pre-V3.93 saves):
    *  lifetime deals/qty/silver, so the book is auditable in
    *  aggregate and never rests on the hash chain alone. */
   totalDeals?: number;
@@ -2213,6 +2213,26 @@ export interface AwayReportData {
     treated: number;
     deaths: number;
     sickNow: number;
+  };
+  /** V3.93 aggregated absence truth: clock provenance, declared
+   * limits, chronological settlement counts and the defection
+   * shield. One summary for the whole window, never a flood. */
+  absence?: {
+    clockTrust: string;
+    trusted: boolean;
+    declarationAr: string;
+    limitsAr: string;
+    rawElapsedSeconds: number;
+    productionSeconds: number;
+    dailySettlements: number;
+    monthlySettlements: number;
+    dailyWagePaidSilver: number;
+    chainTradeQty: number;
+    shieldedDefections: number;
+    shieldFloor: number;
+    shieldUntilDay: number;
+    goldDelta: number;
+    reputationDelta: number;
   };
 }
 
@@ -2629,7 +2649,7 @@ export interface GameState {
   liveInstantToday?: { bought: TradeVolumeMap; sold: TradeVolumeMap };
   /** Houses unification: instant receipt book (absent on old saves). */
   bourseReceipts?: BourseReceiptBook;
-  /** V3.92 material-chain batch ledger (clothes/leather/tools/fish/
+  /** V3.93 material-chain batch ledger (clothes/leather/tools/fish/
    * wood/stone with source identity). Absent until first use. */
   materialLedger?: ProductionLedger;
   tickerMessage: string;
@@ -2661,6 +2681,12 @@ export interface GameState {
   level2GrantCheckResult?: Level2GrantCheckResult;
   muted: boolean;
   lastSavedAt: number;
+  /** V3.93 post-absence defection shield: daily satisfaction shrink
+   * may not carry population below this floor until this day, giving
+   * the returned king a declared grace period to repair causes. */
+  trustedSavedAt?: number;
+  absenceShieldFloor?: number;
+  absenceShieldUntilDay?: number;
   toasts: ToastItem[];
   pendingAudioCue: { id: number; cue: AudioCue } | null;
   // Prompt 2 Economic Spine fields
@@ -2882,7 +2908,7 @@ export interface GameState {
   // holds; before this field the reducer paid out payload quantities
   // with no local proof (100,000 fish from nothing). Hydrate default {}.
   reservedByResource: Partial<Record<TradedResourceKey, number>>;
-  // V3.91: permanent market receipt ids already applied locally —
+  // V3.93: permanent market receipt ids already applied locally —
   // the exactly-once guard for buy/collect/deposit/reserve/return.
   // Bounded ring (last 300); the server receipt + aggregated ledger
   // remain the permanent record beyond the ring.
@@ -2909,7 +2935,7 @@ export interface PersistedSaveData {
   liveInstantToday?: { bought: TradeVolumeMap; sold: TradeVolumeMap };
   /** Houses unification: instant receipt book (absent on old saves). */
   bourseReceipts?: BourseReceiptBook;
-  /** V3.92 material-chain batch ledger; absent on old saves. */
+  /** V3.93 material-chain batch ledger; absent on old saves. */
   materialLedger?: ProductionLedger;
   tickerMessage: string;
   level: 1 | 2;
@@ -2925,6 +2951,11 @@ export interface PersistedSaveData {
   systemNotices?: SystemNoticeRecord[];
   muted: boolean;
   lastSavedAt: number;
+  /** V3.93 external-time anchor for this save. Absent = the save
+   * cannot prove when it was written and grants no absence. */
+  trustedSavedAt?: number;
+  absenceShieldFloor?: number;
+  absenceShieldUntilDay?: number;
   // Prompt 2 optional persisted fields (backward-compatible with v1/v2 saves)
   citizenWealth?: number;
   arrears?: number;
@@ -3037,7 +3068,7 @@ export interface PersistedSaveData {
   health?: HealthState;
   // Mega-audit Tier 3 (E5) optional persisted market escrow
   reservedByResource?: Partial<Record<TradedResourceKey, number>>;
-  // V3.91 optional persisted exactly-once market receipt ring
+  // V3.93 optional persisted exactly-once market receipt ring
   appliedMarketReceiptIds?: string[];
   // Mega-audit Tier 6 (F5) optional persisted bourse memory
   priceHistory?: BourseHistoryMap;

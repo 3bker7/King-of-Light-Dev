@@ -43,6 +43,10 @@ export interface WorldKingdom {
   provincesCount: number;
   goldBand: GoldBand;
   updatedAt: number;
+  /** V3.93: server-stamped owner presence (ms), parsed from a
+   *  Firestore Timestamp. Null/absent = no trusted presence proof;
+   *  a visit must then be declared last-published, never live. */
+  presenceAt?: number | null;
   /** V3.20: real buildings/layout for visits (kingdomShapes merge). */
   shape?: KingdomShape | null;
 }
@@ -100,7 +104,7 @@ export interface MarketListing {
   expiresDay: number;
   embassyOnly: boolean;
   sellerReputation?: number;
-  /** V3.91: last receipt that moved this listing (rules linkage). */
+  /** V3.93: last receipt that moved this listing (rules linkage). */
   lastReceiptId?: string;
 }
 
@@ -113,7 +117,7 @@ export interface MarketClaimDoc {
   pendingSilver: number;
   pendingGold: number;
   updatedAt: number;
-  /** V3.91: buy/collect receipt that last moved this claim. */
+  /** V3.93: buy/collect receipt that last moved this claim. */
   lastReceiptId?: string;
 }
 
@@ -126,7 +130,7 @@ export interface MarketStatsDoc {
   largestSaleAmount: number;
   largestSaleSellerNameAr: string;
   updatedAt: number;
-  /** V3.91: buy receipt that last moved these stats. */
+  /** V3.93: buy receipt that last moved these stats. */
   lastReceiptId?: string;
 }
 
@@ -235,4 +239,74 @@ export function sanitizeDisplayText(
 
 export function formatWorldCellKey(wx: number, wy: number): string {
   return `${Math.trunc(wx)}_${Math.trunc(wy)}`;
+}
+
+
+/** V3.93 presence honesty: a visit is "live" only with a recent
+ *  server-stamped heartbeat. Anything older — or unprovable — is
+ *  declared as the last published picture, never a live stream. */
+export const PRESENCE_LIVE_WINDOW_MS = 10 * 60_000;
+
+export function parsePresenceAtMs(raw: unknown): number | null {
+  if (typeof raw === 'number' && Number.isFinite(raw) && raw > 0) {
+    return Math.floor(raw);
+  }
+  if (raw && typeof raw === 'object') {
+    const obj = raw as Record<string, unknown>;
+    if (typeof obj.toMillis === 'function') {
+      const ms = (obj.toMillis as () => unknown)();
+      return typeof ms === 'number' && Number.isFinite(ms) && ms > 0
+        ? Math.floor(ms)
+        : null;
+    }
+    const seconds =
+      typeof obj.seconds === 'number'
+        ? obj.seconds
+        : typeof obj._seconds === 'number'
+          ? obj._seconds
+          : null;
+    if (seconds !== null && Number.isFinite(seconds) && seconds > 0) {
+      const nanos =
+        typeof obj.nanoseconds === 'number'
+          ? obj.nanoseconds
+          : typeof obj._nanoseconds === 'number'
+            ? obj._nanoseconds
+            : 0;
+      return Math.floor(seconds * 1000 + nanos / 1_000_000);
+    }
+  }
+  return null;
+}
+
+export function presenceStatusAr(
+  presenceAt: number | null | undefined,
+  trustedNow: number | null
+): { live: boolean; labelAr: string } {
+  if (!presenceAt) {
+    return {
+      live: false,
+      labelAr: 'لا يوجد ختم حضور موثوق لصاحبها — آخر صورة منشورة، ليست بثاً حياً',
+    };
+  }
+  if (trustedNow === null) {
+    return {
+      live: false,
+      labelAr: 'لا ساعة موثوقة للتحقق من حداثة حضور صاحبها — آخر صورة منشورة، ليست مؤكدة حية',
+    };
+  }
+  const ageMs = trustedNow - presenceAt;
+  if (ageMs >= -60_000 && ageMs <= PRESENCE_LIVE_WINDOW_MS) {
+    return { live: true, labelAr: 'صاحبها حاضر الآن — زيارة حية' };
+  }
+  const minutes = Math.max(1, Math.floor(Math.abs(ageMs) / 60_000));
+  const ageAr =
+    minutes < 60
+      ? `منذ ${minutes} دقيقة`
+      : minutes < 60 * 24
+        ? `منذ ${Math.floor(minutes / 60)} ساعة`
+        : `منذ ${Math.floor(minutes / (60 * 24))} يوم`;
+  return {
+    live: false,
+    labelAr: `صاحبها غائب — آخر صورة منشورة ${ageAr}، ليست بثاً حياً`,
+  };
 }

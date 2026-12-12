@@ -10,6 +10,7 @@ import {
   MAX_KINGDOM_NAME_LENGTH,
   MAX_RULER_NAME_LENGTH,
   MAX_WORLD_MAP_KINGDOMS,
+  parsePresenceAtMs,
   sanitizeDisplayText,
   type GoldBand,
   type WorldKingdom,
@@ -18,7 +19,7 @@ import {
 
 /**
  * Element N2.1 & Harden N2 Privacy Contract:
- * The World Map reads ONLY these 10 summary fields from `worldKingdoms`.
+ * The World Map reads ONLY these summary fields from `worldKingdoms`.
  * It NEVER reads `cloudKingdoms`, exact treasury `gold`, `warehouse`, or `citizens`.
  */
 export const WORLD_MAP_READ_FIELDS = [
@@ -32,6 +33,8 @@ export const WORLD_MAP_READ_FIELDS = [
   'provincesCount',
   'goldBand',
   'updatedAt',
+  'shape',
+  'presenceAt',
 ] as const;
 
 export const GOLD_BAND_LABELS_AR: Record<GoldBand, string> = {
@@ -91,6 +94,7 @@ export function parseWorldKingdomSummary(
     provincesCount,
     goldBand: sanitizeGoldBand(raw.goldBand),
     updatedAt,
+    presenceAt: parsePresenceAtMs(raw.presenceAt),
     // V3.24: real buildings/layout embedded in the registry doc
     // itself — readable in this same fetch at any distance, no
     // separate collection/rules dependency for the visit.
@@ -192,7 +196,12 @@ export async function fetchWorldKingdomsNearest(
         try {
           const snap = await getDoc(doc(services.db, 'kingdomShapes', k.uid));
           if (snap.exists()) {
-            k.shape = pickNewerKingdomShape(k.shape, sanitizeKingdomShape(snap.data()));
+            const data = snap.data() as Record<string, unknown>;
+            k.shape = pickNewerKingdomShape(k.shape, sanitizeKingdomShape(data));
+            const shapePresence = parsePresenceAtMs(data.presenceAt);
+            if (shapePresence && (!k.presenceAt || shapePresence > k.presenceAt)) {
+              k.presenceAt = shapePresence;
+            }
           }
         } catch { /* shape stays null */ }
       }));
@@ -243,8 +252,14 @@ export function mergeWorldKingdoms(
   const prevByUid = new Map(prev.map((k) => [k.uid, k]));
   return next.map((k) => {
     const old = prevByUid.get(k.uid);
-    if (!old?.shape?.cells.length) return k;
-    return { ...k, shape: pickNewerKingdomShape(old.shape, k.shape) };
+    const presenceAt =
+      Math.max(old?.presenceAt ?? 0, k.presenceAt ?? 0) || null;
+    if (!old?.shape?.cells.length) return { ...k, presenceAt };
+    return {
+      ...k,
+      presenceAt,
+      shape: pickNewerKingdomShape(old.shape, k.shape),
+    };
   });
 }
 
@@ -286,6 +301,8 @@ export function applyVisitedKingdomUpdate(
   const next = [...prev];
   next[idx] = {
     ...kingdom,
+    presenceAt:
+      Math.max(old.presenceAt ?? 0, kingdom.presenceAt ?? 0) || null,
     shape: pickNewerKingdomShape(old.shape, kingdom.shape),
   };
   return next;
@@ -310,10 +327,14 @@ export async function subscribeVisitedKingdom(
   let cancelled = false;
   let lastKingdom: WorldKingdom | null = null;
   let lastShape: WorldKingdom['shape'] = null;
+  let lastShapePresence: number | null = null;
   const emit = () => {
     if (cancelled || !lastKingdom) return;
     onKingdom({
       ...lastKingdom,
+      presenceAt:
+        Math.max(lastKingdom.presenceAt ?? 0, lastShapePresence ?? 0) ||
+        null,
       shape: pickNewerKingdomShape(lastKingdom.shape, lastShape),
     });
   };
@@ -331,7 +352,9 @@ export async function subscribeVisitedKingdom(
     doc(services.db, 'kingdomShapes', uid),
     (snap) => {
       if (!snap.exists()) return;
-      lastShape = sanitizeKingdomShape(snap.data());
+      const data = snap.data() as Record<string, unknown>;
+      lastShape = sanitizeKingdomShape(data);
+      lastShapePresence = parsePresenceAtMs(data.presenceAt);
       emit();
     },
     () => { /* embedded registry shape still streams */ }

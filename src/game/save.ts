@@ -4,14 +4,10 @@ import {
   createEmptyTradeVolumes,
   createEmptyWarehouse,
   GRID_SIZE,
-  getStorageHeadroom,
   LEVEL_1_POPULATION_FLOOR,
   MAX_LEDGER_ENTRIES,
   ISTISNA_COLLATERAL_ID,
-  MAX_OFFLINE_POP_DELTA,
   MAX_OFFLINE_SECONDS,
-  OFFLINE_PRODUCTION_WINDOW_SECONDS,
-  pastureSpecFor,
   MONTH_DAYS,
   SAVE_KEY,
   SAVE_VERSION,
@@ -34,6 +30,7 @@ import {
 import {
   appendOrMergeFaxes,
   sanitizeOfficeFaxesOnHydrate,
+  takeAdvisorDaySnapshot,
 } from './advisor';
 import {
   sanitizeArrivalCampOnHydrate,
@@ -95,7 +92,7 @@ import { advanceEconomyShadow, sanitizeEconomyShadow } from './economyRuntime';
 import { runMonthlyProcessor } from './monthlyProcessor';
 import { sanitizeWorldDemandState } from './worldDemand';
 import { sanitizeWageIndexState } from './wageIndex';
-import { createKingdomPathState, sanitizeKingdomPathState, pathEffects } from './pathMemory';
+import { createKingdomPathState, sanitizeKingdomPathState } from './pathMemory';
 import { createPersonalGoalState, sanitizePersonalGoalState } from './personalGoals';
 import { runDailyLaborMatching } from './dailyMatching';
 import {
@@ -103,8 +100,22 @@ import {
   sanitizeSalarySystemOnHydrate,
 } from './payroll';
 import { sanitizeConstructionIstisnaOnHydrate } from './construction';
-import { sanitizeKingsCoinOnHydrate } from './kingsCoin';
-import { sweepExitedCitizenSilver } from './wageSettlement';
+import { applyWageLevy, sanitizeKingsCoinOnHydrate } from './kingsCoin';
+import {
+  settleDailyWageDay,
+  sweepExitedCitizenSilver,
+} from './wageSettlement';
+import {
+  absenceLimitsAr,
+  resolveAbsenceWindow,
+  trustedNowMs,
+  type AbsenceWindow,
+  type TrustedTimeSample,
+} from './absenceClock';
+import { advanceAbsenceProduction } from './absenceProduction';
+import { computeKingdomCulturePressure } from './personality';
+import { sanitizePrayerBonusPoolOnHydrate } from './prayer';
+import { recordLevyLine } from './scenarioFund';
 import { purseAdd, SILVER_PER_GOLD } from './silver';
 import {
   appendDepartureRecords,
@@ -154,19 +165,12 @@ import {
 import { sanitizePrivateLandOnHydrate } from './privateLand';
 import { sanitizeInvestmentContractsOnHydrate } from './investmentFinance';
 import {
-  CHAIN_MANAGED_THEMES,
-  computeStaffing,
   findPalaceCube,
-  getSeaFishOutput,
   isAdjacentToOwned,
-  makeSlotKey,
   sanitizeCubesOnHydrate,
   seedNaturalFeatures,
 } from './production';
-import {
-  advanceChainTick,
-  sanitizeChainStateOnHydrate,
-} from './chains';
+import { sanitizeChainStateOnHydrate } from './chains';
 import { sanitizeBridges } from './bridges';
 import {
   computeProvinces,
@@ -207,10 +211,10 @@ import type {
 } from './types';
 import { validateFreeSpaceForCandidate } from '../world3d/freeSpace';
 
-// Anti-cheat (Mega-audit Tier 3): every serialized save carries an
-// HMAC integrity stamp (saveIntegrity.ts) verified before any load
-// applies it; production timestamps still derive from Date.now deltas,
-// and server time remains the multiplayer-era hardening.
+// Anti-cheat (Mega-audit Tier 3 + V3.93 absence clock): every save
+// carries an HMAC integrity stamp, and a player save written after a
+// server-time sample also carries `trustedSavedAt` extrapolated only
+// by monotonic time. Device-clock deltas never grant absence.
 
 export function serializeGameState(state: GameState, now: number): PersistedSaveData {
   const save: PersistedSaveData = {
@@ -229,10 +233,14 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     previousPrices: state.previousPrices,
     priceHistory: state.priceHistory,
     stockHistory: state.stockHistory,
+    soldHistory: state.soldHistory,
+    bourseCoverDays: state.bourseCoverDays,
+    marketStory: state.marketStory,
+    ...(state.bourseReceipts ? { bourseReceipts: state.bourseReceipts } : {}),
     dailyBought: state.dailyBought,
     dailySold: state.dailySold,
     ...(state.livePressure ? { livePressure: state.livePressure } : {}),
-    // V3.92: material ledger persists only once it exists (flag law).
+    // V3.93: material ledger persists only once it exists (flag law).
     ...(state.materialLedger ? { materialLedger: state.materialLedger } : {}),
     ...(state.liveInstantToday ? { liveInstantToday: state.liveInstantToday } : {}),
     tickerMessage: state.tickerMessage,
@@ -257,6 +265,22 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
       : {}),
     muted: state.muted,
     lastSavedAt: now,
+    // V3.93: stamp external time only for a real present-tense save.
+    // Internal simulations serialize at manufactured timestamps far
+    // from Date.now(); they must not inherit the player's anchor.
+    ...(Math.abs(now - Date.now()) <= 10 * 60_000 && trustedNowMs() !== null
+      ? { trustedSavedAt: trustedNowMs() as number }
+      : typeof state.trustedSavedAt === 'number' &&
+          Number.isFinite(state.trustedSavedAt)
+        ? { trustedSavedAt: Math.trunc(state.trustedSavedAt) }
+        : {}),
+    ...((state.absenceShieldUntilDay ?? 0) >= state.day &&
+    typeof state.absenceShieldFloor === 'number'
+      ? {
+          absenceShieldFloor: state.absenceShieldFloor,
+          absenceShieldUntilDay: state.absenceShieldUntilDay,
+        }
+      : {}),
     citizenWealth: state.citizenWealth,
     arrears: state.arrears,
     lastPayroll: state.lastPayroll,
@@ -844,19 +868,116 @@ function sanitizeLastMonthStats(raw: Partial<LastMonthStats> | undefined): LastM
   };
 }
 
+export interface SimulateOfflineOptions {
+  /** Fresh external-time sample at return; null = disconnected. */
+  trustedSample?: TrustedTimeSample | null;
+  /** Device wall clock at return (diagnosis / lastSavedAt only). */
+  deviceNowMs?: number;
+  /**
+   * Internal deterministic simulations only. The player boot path
+   * must pass false explicitly; omitting options keeps the historic
+   * simulation harness contract and is never used by App.
+   */
+  legacySimulation?: boolean;
+}
+
+function zeroAwayReport(window: AbsenceWindow): AwayReportData {
+  return {
+    elapsedSeconds: 0,
+    daysElapsed: 0,
+    wasCapped: false,
+    goldEarnedByShops: 0,
+    resourcesProduced: {},
+    populationDelta: 0,
+    biggestPriceMove: null,
+    payrollPaid: 0,
+    arrearsAdded: 0,
+    births: 0,
+    cvsFiled: 0,
+    marriages: 0,
+    housingGranted: 0,
+    faxesSent: 0,
+    absence: {
+      clockTrust: window.trust,
+      trusted: window.trusted,
+      declarationAr: window.declarationAr,
+      limitsAr: absenceLimitsAr(),
+      rawElapsedSeconds: window.rawElapsedSeconds,
+      productionSeconds: 0,
+      dailySettlements: 0,
+      monthlySettlements: 0,
+      dailyWagePaidSilver: 0,
+      chainTradeQty: 0,
+      shieldedDefections: 0,
+      shieldFloor: 0,
+      shieldUntilDay: 0,
+      goldDelta: 0,
+      reputationDelta: 0,
+    },
+  };
+}
+
 export function simulateOfflineProgress(
   saved: PersistedSaveData,
-  now: number
-): { restored: PersistedSaveData; awayReport: AwayReportData | null } {
-  const rawElapsedSeconds = Math.max(0, Math.floor((now - saved.lastSavedAt) / 1000));
-  const wasCapped = rawElapsedSeconds > MAX_OFFLINE_SECONDS;
-  const elapsedSeconds = Math.min(MAX_OFFLINE_SECONDS, rawElapsedSeconds);
+  now: number,
+  options?: SimulateOfflineOptions
+): {
+  restored: PersistedSaveData;
+  awayReport: AwayReportData | null;
+  absenceWindow: AbsenceWindow;
+} {
+  const deviceNowMs = Math.trunc(options?.deviceNowMs ?? now);
+  const legacySimulation = options?.legacySimulation ?? options === undefined;
+  const absenceWindow = resolveAbsenceWindow({
+    lastSavedAtMs: saved.lastSavedAt,
+    trustedSavedAtMs: saved.trustedSavedAt,
+    deviceNowMs,
+    trustedSample: options?.trustedSample ?? null,
+    legacySimulation,
+  });
+  const rawElapsedSeconds = absenceWindow.rawElapsedSeconds;
+  const wasCapped = absenceWindow.wasCapped;
+  const elapsedSeconds = absenceWindow.elapsedSeconds;
+  const settlementNowMs = absenceWindow.trusted
+    ? (options?.trustedSample?.serverNowMs ?? deviceNowMs)
+    : deviceNowMs;
 
   if (elapsedSeconds <= 0) {
-    // Tier 3: even the no-op restore is system-produced — restamp it.
+    if (absenceWindow.pending) {
+      // Untrusted/disconnected: grant nothing and, crucially, do not
+      // advance either anchor. The same window can still be settled
+      // honestly when connectivity returns; advancing lastSavedAt
+      // here would erase it or reward a moved device clock.
+      return {
+        restored: stampSaveIntegrity({ ...saved }),
+        awayReport: zeroAwayReport(absenceWindow),
+        absenceWindow,
+      };
+    }
+    const restored: PersistedSaveData = {
+      ...saved,
+      lastSavedAt: deviceNowMs,
+    };
+    if (absenceWindow.trusted && options?.trustedSample) {
+      restored.trustedSavedAt = options.trustedSample.serverNowMs;
+    } else if (
+      absenceWindow.trust === 'untrusted-no-anchor' &&
+      options?.trustedSample
+    ) {
+      // Migration anchor: prove future absences from now on, grant
+      // nothing for the unprovable past window.
+      restored.trustedSavedAt = options.trustedSample.serverNowMs;
+    } else if (legacySimulation) {
+      delete restored.trustedSavedAt;
+    }
     return {
-      restored: stampSaveIntegrity({ ...saved, lastSavedAt: now }),
-      awayReport: null,
+      restored: stampSaveIntegrity(restored),
+      awayReport:
+        absenceWindow.trust === 'untrusted-no-anchor' &&
+        absenceWindow.deviceElapsedSeconds >= AWAY_MODAL_MIN_SECONDS
+          ? zeroAwayReport(absenceWindow)
+          : null,
+      absenceWindow,
     };
   }
 
@@ -872,7 +993,7 @@ export function simulateOfflineProgress(
   // this stream; its defaults stay Math.random.
   const offlineSeed = hashSeedString(
     [
-      saved.lastSavedAt,
+      saved.trustedSavedAt ?? saved.lastSavedAt,
       saved.day,
       saved.totalMonths ?? 0,
       saved.nextCitizenId ?? 0,
@@ -909,7 +1030,7 @@ export function simulateOfflineProgress(
   // hydrateGameState.
   const cleanedDayMonths = cleanDayAndMonths(saved.day, saved.totalMonths);
   const startDay = cleanedDayMonths.day;
-  let nextCubes: Cube[] = sanitizeCubesOnHydrate(saved.cubes, now);
+  let nextCubes: Cube[] = sanitizeCubesOnHydrate(saved.cubes, settlementNowMs);
   let nextWarehouse = sanitizeWarehouseOnHydrate(saved.warehouse);
   let nextGold = cleanAmount(saved.gold);
   const startPopulation = capPopulationForHydrate(
@@ -1174,226 +1295,48 @@ export function simulateOfflineProgress(
 
   const pricesBeforeAway = { ...nextPrices };
   const resourcesProduced: Partial<Record<TradedResourceKey, number>> = {};
-  const goldEarnedByShops = 0;
-
-  // Element 6.2: Pass nextCitizens so unfilled private businesses produce 0 offline
-  const staffing = computeStaffing(nextCubes, nextPopulation, nextCitizens);
-
-  interface OfflineSlotTask {
-    cube: Cube;
-    slot: SlotIndex;
-    themeId: ThemeId;
-    cycles: number;
-    remainder: number;
-  }
-
-  const tasks: OfflineSlotTask[] = [];
-  for (const cube of nextCubes) {
-    if (cube.owner !== 'player') continue;
-    const slots: Array<{ slot: SlotIndex; themeId: ThemeId | null; progress: number }> = [
-      { slot: 0, themeId: cube.themeId, progress: cube.progress },
-      { slot: 1, themeId: cube.secondThemeId, progress: cube.secondProgress },
-    ];
-    for (const s of slots) {
-      if (!s.themeId) continue;
-      // V5 Prompt 7: chain buildings are NOT batch-produced offline —
-      // they run through the real chain engine below (physical stores
-      // and carried legs), never the warehouse-teleport batch path.
-      if (CHAIN_MANAGED_THEMES.has(s.themeId)) continue;
-      const def = THEMES[s.themeId];
-      if (def.cycleSeconds === null) continue;
-      if (!staffing.staffedSlots.has(makeSlotKey(cube.id, s.slot))) continue;
-
-      // Mega-audit Tier 2-C: the sea fishes with its seated crew, offline
-      // exactly as live (production.ts seaCrewPaceFactor). The batch
-      // window's elapsed time is scaled by the crew share seated at save
-      // time: a full crew fishes the whole window, an empty boat catches
-      // nothing while the king is away — "offline = survival, not
-      // growth" now holds for fish too. Same inherited convention as
-      // live: before the labor office has ever seated a crown worker
-      // (a new kingdom's first month), the abstract staffing gate alone
-      // decides — matching cannot seat anyone before the first
-      // month-end, and a kingdom must not starve on that technicality.
-      // Board queue #2: the batch window is capped at the chain
-      // engine's shared 12-real-hour production window — one
-      // offline month used to land ~3,600 fish from a single
-      // staffed sea (uncapped elapsed cycles) against ~500 eaten,
-      // flattening every food divergence between kingdoms. The
-      // sea crew scaling below applies on top of the capped
-      // window, exactly as before; the live path is untouched.
-      let effectiveElapsed = Math.min(
-        elapsedSeconds,
-        OFFLINE_PRODUCTION_WINDOW_SECONDS
-      );
-      if (s.themeId === 'sea' && THEMES.sea.workers > 0) {
-        let seated = 0;
-        let anyCrownJob = false;
-        for (const c of nextCitizens) {
-          if (c.jobCubeId !== null && c.employerId == null) anyCrownJob = true;
-          if (
-            c.jobCubeId === cube.id &&
-            (c.jobSlot ?? 0) === s.slot &&
-            c.jobThemeId === 'sea'
-          ) {
-            seated += 1;
-          }
-        }
-        if (anyCrownJob) {
-          effectiveElapsed =
-            effectiveElapsed * Math.min(1, seated / THEMES.sea.workers);
-        }
+  const startGold = nextGold;
+  const startReputation = nextReputation;
+  let nextLivePressure: Partial<Record<TradedResourceKey, number>> = {};
+  if (saved.livePressure && typeof saved.livePressure === 'object') {
+    for (const key of TRADED_RESOURCES) {
+      const value = saved.livePressure[key];
+      if (typeof value === 'number' && Number.isFinite(value)) {
+        nextLivePressure[key] = Math.max(-10, Math.min(10, value));
       }
-      effectiveElapsed *= pathEffects(nextKingdomPath).productionMultiplier(def.outputResource as never);
-      const totalProg = s.progress + effectiveElapsed;
-      // Chain element 0: a cattle pasture's offline cycle is its own
-      // (240s), exactly as live — the animal kind is one fact.
-      const cycleSeconds =
-        s.themeId === 'pasture'
-          ? pastureSpecFor(cube).cycleSeconds
-          : def.cycleSeconds;
-      const cycles = Math.floor(totalProg / cycleSeconds);
-      const remainder = totalProg % cycleSeconds;
-      tasks.push({ cube, slot: s.slot, themeId: s.themeId, cycles, remainder });
     }
   }
-
-  const addProduced = (key: TradedResourceKey, amount: number) => {
-    if (amount <= 0) return;
-    nextWarehouse[key] = (nextWarehouse[key] ?? 0) + amount;
-    resourcesProduced[key] = (resourcesProduced[key] ?? 0) + amount;
-  };
-
-  const setSlotProgress = (t: OfflineSlotTask, shortage: Cube['shortage']) => {
-    if (t.slot === 0) {
-      t.cube.progress = t.remainder;
-      t.cube.shortage = shortage;
-    } else {
-      t.cube.secondProgress = t.remainder;
-      t.cube.secondShortage = shortage;
-    }
-  };
-
-  // Phase 1: independent producers (no inputs)
-  // Tier 4 (D3): every batch inflow stops at the storage capacity —
-  // the audit's 312,852 food for 36 people was produced HERE, one
-  // uncapped offline batch at a time. Surplus cycles simply do not
-  // produce (the slot keeps its remainder progress as before).
-  for (const t of tasks) {
-    const def = THEMES[t.themeId];
-    if (t.themeId === 'sea') {
-      const perCycle = getSeaFishOutput(nextCubes, t.cube).amount;
-      const fishCycles =
-        perCycle > 0
-          ? Math.min(
-              t.cycles,
-              Math.floor(
-                getStorageHeadroom(nextCubes, nextWarehouse, 'fish') /
-                  perCycle
-              )
-            )
-          : 0;
-      addProduced('fish', fishCycles * perCycle);
-      setSlotProgress(t, null);
-    } else if (!def.inputs || def.inputs.length === 0) {
-      if (def.outputResource && def.outputAmount) {
-        const cappedCycles = Math.min(
-          t.cycles,
-          Math.floor(
-            getStorageHeadroom(
-              nextCubes,
-              nextWarehouse,
-              def.outputResource
-            ) / def.outputAmount
-          )
-        );
-        addProduced(def.outputResource, cappedCycles * def.outputAmount);
-      }
-      setSlotProgress(t, null);
-    }
-  }
-
-  // Phase 2: input-consuming resource producers (farms, pastures, bakeries, workshops, jewelers)
-  const orderedConsumers: ThemeId[] = [
-    'wheat_farm',
-    'farm',
-    'pasture',
-    'bakery',
-    'workshop',
-    'jeweler',
-  ];
-
-  for (const targetTheme of orderedConsumers) {
-    for (const t of tasks) {
-      if (t.themeId !== targetTheme) continue;
-      const themeDef = THEMES[t.themeId];
-      // Chain element 0: pasture consumes/produces by its animal spec.
-      const spec = t.themeId === 'pasture' ? pastureSpecFor(t.cube) : null;
-      const def = spec
-        ? {
-            ...themeDef,
-            inputs: [{ resource: 'crops' as const, amount: spec.inputCrops }],
-            outputResource: spec.outputResource,
-            outputAmount: spec.outputAmount,
-          }
-        : themeDef;
-      const inputs = def.inputs ?? [];
-      let affordable = t.cycles;
-      for (const inp of inputs) {
-        affordable = Math.min(
-          affordable,
-          Math.floor((nextWarehouse[inp.resource] ?? 0) / inp.amount)
-        );
-      }
-      // Tier 4 (D3): output room binds too — inputs are only consumed
-      // for cycles whose output actually fits in storage.
-      if (def.outputResource && def.outputAmount) {
-        affordable = Math.min(
-          affordable,
-          Math.floor(
-            getStorageHeadroom(
-              nextCubes,
-              nextWarehouse,
-              def.outputResource
-            ) / def.outputAmount
-          )
-        );
-      }
-      for (const inp of inputs) {
-        nextWarehouse[inp.resource] = Math.max(
-          0,
-          (nextWarehouse[inp.resource] ?? 0) - affordable * inp.amount
-        );
-      }
-      if (def.outputResource && def.outputAmount) {
-        addProduced(def.outputResource, affordable * def.outputAmount);
-      }
-      const shortage: Cube['shortage'] =
-        affordable < t.cycles
-          ? t.themeId === 'pasture'
-            ? 'no_crops'
-            : t.themeId === 'bakery'
-              ? 'no_wheat'
-              : t.themeId === 'workshop'
-                ? 'no_iron_wood'
-                : t.themeId === 'jeweler'
-                  ? 'no_gold_gem'
-                  : 'no_water'
-          : null;
-      setSlotProgress(t, shortage);
-    }
-  }
+  let nextBourseReceipts = saved.bourseReceipts;
+  let nextPrayerBonusPool = sanitizePrayerBonusPoolOnHydrate(
+    saved.prayerBonusPool
+  );
+  // V3.93 defection shield: satisfaction-driven shrink during the
+  // whole absence may take at most max(1, 10% of the starting
+  // population). Deaths are not defections and are never shielded;
+  // growth is not clamped. A still-active shield from a previous
+  // return can only raise the floor.
+  const absenceShieldAllowance = Math.max(
+    1,
+    Math.floor(startPopulation * 0.1)
+  );
+  const absenceShieldFloor = Math.max(
+    saved.level === 1 ? LEVEL_1_POPULATION_FLOOR : 0,
+    startPopulation - absenceShieldAllowance,
+    (saved.absenceShieldUntilDay ?? 0) >= startDay
+      ? Math.floor(saved.absenceShieldFloor ?? 0)
+      : 0
+  );
+  let shieldedDefections = 0;
+  let dailySettlements = 0;
+  let monthlySettlements = 0;
+  let dailyWagePaidSilver = 0;
+  let chainTradeQty = 0;
 
   nextCitizenWealth = sumCitizenWealth(nextCitizens);
 
-  // V5 Prompt 7: offline chain simulation runs the SAME chain engine as
-  // live play (per-building stores, carried legs, recipes) — bounded to a
-  // maintenance window of 12 real hours of ticks, per the locked decision
-  // "offline = survival, not growth": beyond the window the chain honestly
-  // pauses with its stock intact; nothing is created from nothing.
-  // Board queue #2: the chain window and the batch window are now
-  // the SAME shared constant (constants.ts) — one offline
-  // production convention for the whole engine.
-  const OFFLINE_CHAIN_MAX_TICKS = OFFLINE_PRODUCTION_WINDOW_SECONDS;
+  // V3.93: chain + non-chain production run the same live tick
+  // sequence for the whole bounded absence, interleaved with daily
+  // and monthly settlement below. No 12-hour stop, no batch path.
   let nextChains = sanitizeChainStateOnHydrate(saved.chains, nextCubes, nextCitizens);
   const nextBridges = sanitizeBridges(saved.bridges);
   // V5 Prompt 10 (E3): the population-cause ledger + the away window's
@@ -1482,308 +1425,12 @@ export function simulateOfflineProgress(
   let nextHealth = sanitizeHealthStateOnHydrate(saved.health, nextCubes);
   const offlineHealth = { newCases: 0, recovered: 0, treated: 0, deaths: 0 };
   const offlineCauses = { births: 0, arrivals: 0, deaths: 0, emigrated: 0 };
-  {
-    const chainTicks = Math.min(elapsedSeconds, OFFLINE_CHAIN_MAX_TICKS);
-    for (let i = 0; i < chainTicks; i++) {
-      const res = advanceChainTick({
-        cubes: nextCubes,
-        warehouse: nextWarehouse,
-        chains: nextChains,
-        population: nextPopulation,
-        citizens: nextCitizens,
-        prices: nextPrices,
-        kingdomPath: nextKingdomPath,
-        bridges: nextBridges,
-        // Chain Step 3 (element 2 M4/M5): the away window's production
-        // settles purchase orders by the identical live rules — the
-        // same gold slice rides every offline tick, so a private mill
-        // selling flour while the king is away is paid exactly like a
-        // live sale. The ledger day is the day the king left (the
-        // compressed production window has no finer day clock).
-        gold: {
-          gold: nextGold,
-          treasurySilver: nextTreasurySilver,
-          citizenWealth: nextCitizenWealth,
-          palaceOfPeople: nextPalaceOfPeople,
-          peoplesBank: nextPeoplesBank,
-          ledger: nextLedger,
-          day: startDay,
-          citizens: nextCitizens,
-        },
-      });
-      nextCubes = res.cubes;
-      nextWarehouse = res.warehouse;
-      nextChains = res.chains;
-      if (res.gold) {
-        nextGold = res.gold.gold;
-        nextTreasurySilver = res.gold.treasurySilver ?? nextTreasurySilver;
-        nextCitizenWealth = res.gold.citizenWealth;
-        nextPalaceOfPeople = res.gold.palaceOfPeople;
-        nextPeoplesBank = res.gold.peoplesBank;
-        if (res.gold.citizens) nextCitizens = res.gold.citizens;
-        // Adopt the slice's ledger wholesale (it is nextLedger plus
-        // the settlements, cap-applied) so the paper trail survives
-        // the away window exactly as the live trail does.
-        nextLedger.length = 0;
-        nextLedger.push(...res.gold.ledger);
-      }
-    }
-  }
-
-  // Proportional day rollovers driven by the living clock (1 real sec = 24 game sec, capped at 90 game days)
-  const startClock = sanitizeClockOnHydrate(saved.clock);
-  const offlineClockStep = advanceClock(startClock, elapsedSeconds);
-  const nextClock = offlineClockStep.clock;
-  const daysElapsed = offlineClockStep.daysWrapped;
-  const nextTickInDay = Math.floor(
-    nextClock.secondsOfDay / CLOCK_CONSTANTS.GAME_SECONDS_PER_TICK
-  );
-  const nextDay = startDay + daysElapsed;
-
-  for (let d = 0; d < daysElapsed; d++) {
-    const dayTaxMoodDelta = computeTaxMoodDelta(
-      nextTaxPolicy,
-      nextCitizenWealth,
-      nextPopulation
-    );
-    const peopleRes = processDayRolloverPeople(
-      nextCubes,
-      nextWarehouse,
-      nextPopulation,
-      nextReputation,
-      saved.level,
-      dayTaxMoodDelta,
-      nextCitizens,
-      nextTotalMonths
-    );
-    nextWarehouse = peopleRes.warehouse;
-    nextPopulation = peopleRes.population;
-    nextReputation = peopleRes.reputation;
-    nextHungerFlag = peopleRes.hungerFlag;
-
-    // Update independent villages loyalty across offline days
-    for (let i = 0; i < nextCubes.length; i++) {
-      const c = nextCubes[i];
-      if (!c.isVillage || c.owner === 'player') continue;
-      if (isAdjacentToOwned(nextCubes, c) && nextReputation >= VILLAGE_JOIN_MIN_REPUTATION) {
-        c.villageLoyaltyDays += 1;
-        if (c.villageLoyaltyDays >= VILLAGE_JOIN_REQUIRED_DAYS) {
-          c.owner = 'player';
-          c.isVillage = false;
-          c.themeId = 'house';
-          c.secondThemeId = 'house';
-          c.builtAt = now;
-          c.secondBuiltAt = now;
-          nextVillagesJoined += 1;
-          if (c.villageName) {
-            nextTicker = STRINGS.bourse.tickerVillageJoined(c.villageName);
-          }
-
-          // Prompt 7 Element 5.3: Record offline village join & any resulting province formation idempotently
-          const curDay = startDay + d + 1;
-          const curEventMonth =
-            Math.floor((Math.max(1, curDay) - 1) / MONTH_DAYS) + 1;
-          const prevProvs = currentProvinces;
-          currentProvinces = computeProvinces({
-            cubes: nextCubes,
-            citizens: nextCitizens,
-            population: nextPopulation,
-            totalMonths: nextTotalMonths,
-          });
-          const joinedProv = findProvinceForCube(currentProvinces, c.id);
-          const provTitle = formatProvinceTitle(
-            joinedProv ? joinedProv.nameAr : PALACE_PROVINCE_NAME
-          );
-          const joinLabel = c.villageName
-            ? `انضمت قرية ${c.villageName} إلى ${provTitle}`
-            : `انضمت قرية جديدة إلى ${provTitle}`;
-          const joinAdditions: ProvinceEvent[] = [
-            createProvinceEvent('village_joined', curEventMonth, c.id, joinLabel),
-            ...diffProvincesForEvents(prevProvs, currentProvinces, curEventMonth),
-          ];
-          const recEv = recordProvinceEvents(nextProvinceEvents, joinAdditions);
-          nextProvinceEvents = recEv.events;
-          if (recEv.added.length > 0) {
-            offlineProvinceEvents.push(...recEv.added);
-          }
-        }
-      } else {
-        c.villageLoyaltyDays = 0;
-      }
-    }
-
-    // «السوق يعضّ» 12-أ: the offline close measures cover and widens
-    // the scarcity ceiling exactly like a live one — one law everywhere.
-    const prevCoverDaysOffline = nextBourseCoverDays;
-    const coverDaysOffline = computeBourseCoverDays({
-      warehouse: nextWarehouse,
-      population: nextPopulation,
-      soldHistory: nextSoldHistory,
-    });
-    const rollBoughtOff = { ...nextDailyBought };
-    const rollSoldOff = { ...nextDailySold };
-    if (d === 0 && saved.liveInstantToday) {
-      for (const k of Object.keys(rollBoughtOff) as TradedResourceKey[]) {
-        rollBoughtOff[k] = Math.max(0, (rollBoughtOff[k] ?? 0) - (saved.liveInstantToday.bought?.[k] ?? 0));
-        rollSoldOff[k] = Math.max(0, (rollSoldOff[k] ?? 0) - (saved.liveInstantToday.sold?.[k] ?? 0));
-      }
-    }
-    const bourseRes = rolloverBoursePrices(
-      nextPrices,
-      rollBoughtOff,
-      rollSoldOff,
-      saved.level,
-      offlineRng,
-      coverDaysOffline
-    );
-    nextPrices = bourseRes.prices;
-    nextPreviousPrices = bourseRes.previousPrices;
-    nextTicker = bourseRes.tickerMessage;
-    nextInflationIndex = bourseRes.inflationIndex;
-    // Mega-audit Tier 6 (F5): the offline day's close is remembered
-    // exactly like a live one.
-    const histRes = pushBourseDayHistory(
-      nextPriceHistory,
-      nextStockHistory,
-      nextPrices,
-      nextWarehouse
-    );
-    nextPriceHistory = histRes.priceHistory;
-    nextStockHistory = histRes.stockHistory;
-    nextSoldHistory = pushBourseSoldHistory(nextSoldHistory, nextDailySold);
-    nextBourseCoverDays = coverDaysOffline;
-    const storyCtxOffline = {
-      day: startDay + d + 1,
-      month: nextTotalMonths,
-      stockOf: (resource: TradedResourceKey) =>
-        Math.max(0, Math.floor(nextWarehouse[resource] ?? 0)),
-    };
-    nextMarketStory = appendMarketStory(nextMarketStory, [
-      ...buildPriceMoveEntries(bourseRes.moves, storyCtxOffline),
-      ...buildScarcityEntries(
-        prevCoverDaysOffline,
-        coverDaysOffline,
-        saved.level,
-        storyCtxOffline
-      ),
-    ]);
-    nextDailyBought = createEmptyTradeVolumes();
-    nextDailySold = createEmptyTradeVolumes();
-
-    // «السوق يعضّ» 4-أ: the offline day runs the same solvency pass —
-    // a business can go insolvent while the king is away, and its
-    // liquidation is settled by the same closure sale, then reported
-    // in the same story log the king reads on return.
-    {
-      const solvency = runDailySolvencyPass({
-        citizens: nextCitizens,
-        cubes: nextCubes,
-        privateAds: nextPrivateAds,
-        chains: nextChains,
-        warehouse: nextWarehouse,
-        prices: nextPrices,
-        gold: {
-          gold: nextGold,
-          treasurySilver: nextTreasurySilver,
-          citizenWealth: nextCitizenWealth,
-          palaceOfPeople: nextPalaceOfPeople,
-          peoplesBank: nextPeoplesBank,
-          ledger: nextLedger,
-          day: startDay + d + 1,
-          citizens: nextCitizens,
-        },
-        day: startDay + d + 1,
-        totalMonths: nextTotalMonths,
-      });
-      nextCitizens = solvency.citizens;
-      nextCitizenWealth = solvency.gold.citizenWealth;
-      nextCubes = solvency.cubes;
-      nextPrivateAds = solvency.privateAds;
-      nextChains = solvency.chains;
-      nextWarehouse = solvency.warehouse;
-      nextGold = solvency.gold.gold;
-      nextTreasurySilver = solvency.gold.treasurySilver ?? nextTreasurySilver;
-      nextPalaceOfPeople = solvency.gold.palaceOfPeople;
-      nextPeoplesBank = solvency.gold.peoplesBank;
-      nextLedger = solvency.gold.ledger;
-      if (solvency.faxes.length > 0) {
-        nextOfficeFaxes = appendOrMergeFaxes(
-          nextOfficeFaxes,
-          solvency.faxes,
-          true
-        );
-      }
-      if (solvency.story.length > 0) {
-        nextMarketStory = appendMarketStory(nextMarketStory, solvency.story);
-      }
-    }
-
-    // Complaints FIX 5: the offline day runs the same daily matching
-    // as the live path, so an offline month behaves like a live one —
-    // a bakery built while the king is away still gets its baker
-    // within a day, and a 14th birthday files its CV on the day.
-    // Payroll/wages stay monthly (the monthly processor below).
-    const dailyMatch = runDailyLaborMatching({
-      citizens: nextCitizens,
-      cubes: nextCubes,
-      population: nextPopulation,
-      totalMonths: nextTotalMonths,
-      privateAds: nextPrivateAds,
-      minimumWageGold: nextMinimumWageGold,
-      wagePressure: nextWagePressure.factors,
-    });
-    nextCitizens = dailyMatch.citizens;
-    nextPrivateAds = dailyMatch.privateAds;
-
-    // Scenario S2 — the offline day observes the same nightly
-    // facts as live play (offline is survival: windows can reset
-    // while the king is away, exactly as the records say).
-    if (nextScenario) {
-      let homelessResidents = 0;
-      for (const c of nextCitizens) {
-        if (c.homeCubeId == null && !c.inCamp) homelessResidents++;
-      }
-      let business: { cubeId: number; solvent: boolean } | null = null;
-      for (const cube of nextCubes) {
-        if (
-          cube.owner === 'player' &&
-          typeof cube.privateOwnerId === 'number' &&
-          cube.themeId &&
-          cube.themeId !== 'house'
-        ) {
-          business = {
-            cubeId: cube.id,
-            solvent: cube.privateSolvency?.state !== 'illiquid' &&
-              cube.privateSolvency?.state !== 'insolvent',
-          };
-          break;
-        }
-      }
-      const obs = observeScenarioDay(nextScenario, nextKingsCoin, {
-        day: startDay + d + 1,
-        totalMonths: nextTotalMonths,
-        level: saved.level,
-        homelessResidents,
-        business,
-        kingTransferToBusinessSilver: 0,
-      });
-      nextScenario = obs.scenario;
-      nextKingsCoin = obs.coin;
-    }
-  }
-
-  // Clamp offline population before running monthly processor so all offices see final population
-  const rawPopDelta = nextPopulation - startPopulation;
-  const clampedPopDelta = Math.max(
-    -MAX_OFFLINE_POP_DELTA,
-    Math.min(MAX_OFFLINE_POP_DELTA, rawPopDelta)
-  );
-  const popFloor = saved.level === 1 ? LEVEL_1_POPULATION_FLOOR : 0;
-  nextPopulation = Math.max(popFloor, startPopulation + clampedPopDelta);
-
-  const targetTotalMonths = Math.floor((Math.max(1, nextDay) - 1) / MONTH_DAYS);
-  const monthsToRun = Math.min(3, Math.max(0, targetTotalMonths - startTotalMonths));
-
+  // ── V3.93 chronological absence equation ─────────────────────────
+  // Segment by segment to each midnight: live production/chain/
+  // instant-bourse ticks for that segment, then the live day
+  // rollover in live order, then the monthly processor exactly at
+  // its boundary, then that day's daily wage. Nothing is produced
+  // for the whole window first and settled afterwards.
   let births = 0;
   let cvsFiled = 0;
   let marriages = 0;
@@ -1794,110 +1441,21 @@ export function simulateOfflineProgress(
   let loanInstallmentsPaid = 0;
   let loanDeferredAdded = 0;
   let bankTradesCount = 0;
-
-  // Reconcile offline population delta into citizens before monthly ticks (and for sub-month away periods)
-  if (nextCitizens.length !== nextPopulation) {
-    const prevBeforeRec = nextCitizens;
-    const rec = reconcileCitizens({
-      citizens: nextCitizens,
-      nextCitizenId,
-      population: nextPopulation,
-      totalMonths: nextTotalMonths,
-      citizenWealth: nextCitizenWealth,
-      policeRecords: nextPoliceRecords,
-      rng: offlineRng,
-      // Board repair V1: offline arrivals enter on the return day.
-      currentDay: nextDay,
-    });
-    nextCitizens = rec.citizens;
-    nextCitizenId = rec.nextCitizenId;
-    nextCitizenWealth = rec.citizenWealth;
-    nextPoliceRecords = rec.policeRecords;
-    // First-session fix S3: offline emigrants are recorded too —
-    // nobody vanishes while the king is away either.
-    if (rec.departedCitizens.length > 0) {
-      nextDepartureRecord = appendDepartureRecords(
-        nextDepartureRecord,
-        rec.departedCitizens.map((c) =>
-          buildDepartureRecord(c, prevBeforeRec, nextTotalMonths, 'conditions')
-        )
-      );
-    }
-    if (rec.localEmigratedWealth > 0) {
-      const emigTx = transferGold(
-        {
-          gold: nextGold,
-          citizenWealth: nextCitizenWealth + rec.localEmigratedWealth,
-          palaceOfPeople: nextPalaceOfPeople,
-          peoplesBank: nextPeoplesBank,
-          ledger: nextLedger,
-          day: nextDay,
-        },
-        {
-          from: 'citizens',
-          to: 'palace',
-          amount: rec.localEmigratedWealth,
-          kind: 'gift',
-          labelAr: 'تصفية تركة مهاجر',
-          exact: true,
-        }
-      );
-      if (emigTx.ok) {
-        nextPalaceOfPeople = emigTx.state.palaceOfPeople;
-      }
-    }
-    births += rec.birthsCount;
-    cvsFiled += rec.cvsFiledCount;
-    // V5 Prompt 10 (E3): the clamped offline delta materializes HERE —
-    // name its causes and record them under the month in progress.
-    offlineCauses.births += rec.birthsCount;
-    offlineCauses.arrivals += rec.arrivalsCount;
-    offlineCauses.emigrated += rec.emigratedCount;
-    nextPopulationLedger = recordPopulationCauses(
-      nextPopulationLedger,
-      nextTotalMonths,
-      {
-        births: rec.birthsCount,
-        arrivals: rec.arrivalsCount,
-        emigrated: rec.emigratedCount,
-      }
-    );
-
-    const emig = cleanupEmigratedPrivateOwners({
-      cubes: nextCubes,
-      previousCitizens: prevBeforeRec,
-      citizens: nextCitizens,
-      privateAds: nextPrivateAds,
-      policeRecords: nextPoliceRecords,
-      totalMonths: nextTotalMonths,
-    });
-    nextCubes = emig.cubes;
-    nextCitizens = emig.citizens;
-    nextPrivateAds = emig.privateAds;
-    nextPoliceRecords = emig.policeRecords;
-
-    // Board repair V1 (mint rule): citizens who left while the king
-    // was away settle their held silver fractions into the purse.
-    const exitedOfflineSilver = sweepExitedCitizenSilver(
-      prevBeforeRec,
-      nextCitizens
-    );
-    if (exitedOfflineSilver > 0) {
-      const swept = purseAdd(
-        { gold: nextGold, silver: nextTreasurySilver },
-        exitedOfflineSilver
-      );
-      nextGold = swept.gold;
-      nextTreasurySilver = swept.silver;
-    }
-  }
-
-  // Element 6.1: Run the SAME unified monthly processor for each full month crossed (cap 3).
-  // Land requests may generate or expire offline, and are NEVER auto-approved.
   let payrollPaid = 0;
   const offlineDeaths: DeceasedRecord[] = [];
-  for (let m = 0; m < monthsToRun; m++) {
-    const monthBoundaryDay = (startTotalMonths + m + 1) * MONTH_DAYS + 1;
+  const startClock = sanitizeClockOnHydrate(saved.clock);
+  const offlineClockStep = advanceClock(startClock, elapsedSeconds);
+  let nextClock = startClock;
+  const daysElapsed = offlineClockStep.daysWrapped;
+  let nextDay = startDay;
+  const startWholesaleToTreasuryGold =
+    nextChains.totals.wholesaleToTreasuryGold ?? 0;
+
+  const runAbsenceMonth = (
+    monthBoundaryDay: number,
+    skipBriefing: boolean
+  ) => {
+    monthlySettlements += 1;
     const mp = runMonthlyProcessor({
       cubes: nextCubes,
       warehouse: nextWarehouse,
@@ -1940,13 +1498,24 @@ export function simulateOfflineProgress(
       politicsEnabled: nextPoliticsEnabled,
       decrees: nextDecrees,
       advisorBriefing: nextAdvisorBriefing,
+    ...(saved.advisorDailySnapshot
+      ? {
+          advisorDailySnapshot: takeAdvisorDaySnapshot(
+            nextDay,
+            cleanAmount(nextGold),
+            nextPopulation,
+            nextCubes
+          ),
+        }
+      : {}),
       provinces: currentProvinces,
       camp: nextCamp,
       provinceEvents: nextProvinceEvents,
       embassyCubeIds: savedEmbassyCubeIds.size > 0 ? savedEmbassyCubeIds : undefined,
       hungerFlag: nextHungerFlag,
-      skipBriefing: m < monthsToRun - 1,
+      skipBriefing,
       isOffline: true,
+      dailySettlement: 'live',
       eternalRecord: nextEternalRecord,
       departureRecord: nextDepartureRecord,
       lastDeathMonth: nextLastDeathMonth,
@@ -1969,7 +1538,7 @@ export function simulateOfflineProgress(
       chains: nextChains,
       populationLedger: nextPopulationLedger,
       day: monthBoundaryDay,
-      now,
+      now: settlementNowMs,
       rng: offlineRng,
       priceHistory: nextPriceHistory,
       stockHistory: nextStockHistory,
@@ -2010,7 +1579,7 @@ export function simulateOfflineProgress(
     nextEconomyShadow = advanceEconomyShadow(
       nextEconomyShadow,
       nextTotalMonths,
-      `${saved.lastSavedAt}|${saved.nextCitizenId ?? 0}|${Array.isArray(saved.citizens) ? saved.citizens.map((c) => c.id ?? 0).join(',') : ''}`
+      `${saved.trustedSavedAt ?? saved.lastSavedAt}|${saved.nextCitizenId ?? 0}|${Array.isArray(saved.citizens) ? saved.citizens.map((c) => c.id ?? 0).join(',') : ''}`
     );
     nextPopulation = mp.population;
     nextCubes = mp.cubes;
@@ -2079,7 +1648,7 @@ export function simulateOfflineProgress(
         citizenWealth: nextCitizenWealth,
         policeRecords: nextPoliceRecords,
         rng: offlineRng,
-        currentDay: nextDay,
+        currentDay: monthBoundaryDay,
       });
       nextCitizens = recFloor.citizens;
       nextCitizenId = recFloor.nextCitizenId;
@@ -2111,7 +1680,513 @@ export function simulateOfflineProgress(
     businessTaxTotal += mp.businessTaxCollected;
 
     nextLedger.push(...mp.ledgerItems);
+  };
+
+  let absenceElapsed = 0;
+  let firstDayRollover = true;
+  while (absenceElapsed < elapsedSeconds) {
+    const secondsToMidnight = Math.max(
+      1,
+      Math.ceil(
+        (CLOCK_CONSTANTS.GAME_SECONDS_PER_DAY - nextClock.secondsOfDay) /
+          CLOCK_CONSTANTS.GAME_SECONDS_PER_TICK
+      )
+    );
+    const segmentSeconds = Math.min(
+      elapsedSeconds - absenceElapsed,
+      secondsToMidnight
+    );
+    const segment = advanceAbsenceProduction({
+      cubes: nextCubes,
+      warehouse: nextWarehouse,
+      chains: nextChains,
+      population: nextPopulation,
+      citizens: nextCitizens,
+      prices: nextPrices,
+      livePressure: nextLivePressure,
+      bourseReceipts: nextBourseReceipts,
+      prayerBonusPool: nextPrayerBonusPool,
+      gold: {
+        gold: nextGold,
+        treasurySilver: nextTreasurySilver,
+        citizenWealth: nextCitizenWealth,
+        palaceOfPeople: nextPalaceOfPeople,
+        peoplesBank: nextPeoplesBank,
+        ledger: nextLedger,
+        day: nextDay,
+        citizens: nextCitizens,
+      },
+      kingdomPath: nextKingdomPath,
+      bridges: nextBridges,
+      day: nextDay,
+      totalMonths: nextTotalMonths,
+      startTotalGameMinutes:
+        (startClock.totalGameSeconds +
+          absenceElapsed * CLOCK_CONSTANTS.GAME_SECONDS_PER_TICK) /
+        60,
+      seconds: segmentSeconds,
+    });
+    nextCubes = segment.cubes;
+    nextWarehouse = segment.warehouse;
+    nextChains = segment.chains;
+    nextCitizens = segment.citizens;
+    nextPrices = segment.prices;
+    nextLivePressure = segment.livePressure;
+    nextBourseReceipts = segment.bourseReceipts;
+    nextPrayerBonusPool = segment.prayerBonusPool;
+    nextGold = segment.gold.gold;
+    nextTreasurySilver = segment.gold.treasurySilver ?? nextTreasurySilver;
+    nextCitizenWealth = segment.gold.citizenWealth;
+    nextPalaceOfPeople = segment.gold.palaceOfPeople;
+    nextPeoplesBank = segment.gold.peoplesBank;
+    nextLedger = segment.gold.ledger;
+    chainTradeQty += segment.chainTradeQty;
+    for (const key of TRADED_RESOURCES) {
+      const amount = segment.producedByResource[key] ?? 0;
+      if (amount > 0) {
+        resourcesProduced[key] = (resourcesProduced[key] ?? 0) + amount;
+      }
+    }
+    absenceElapsed += segmentSeconds;
+    nextClock = advanceClock(nextClock, segmentSeconds).clock;
+    if (segmentSeconds < secondsToMidnight) break;
+
+    // Midnight crossed: the live day rollover, in live order.
+    nextDay += 1;
+    dailySettlements += 1;
+    const dayTaxMoodDelta = computeTaxMoodDelta(
+      nextTaxPolicy,
+      nextCitizenWealth,
+      nextPopulation
+    );
+    const peopleRes = processDayRolloverPeople(
+      nextCubes,
+      nextWarehouse,
+      nextPopulation,
+      nextReputation,
+      saved.level,
+      dayTaxMoodDelta,
+      nextCitizens,
+      nextTotalMonths,
+      { defectionShieldFloor: absenceShieldFloor }
+    );
+    nextWarehouse = peopleRes.warehouse;
+    nextPopulation = peopleRes.population;
+    nextReputation = peopleRes.reputation;
+    nextHungerFlag = peopleRes.hungerFlag;
+    shieldedDefections += peopleRes.shieldedDefections;
+
+    // Materialise today's population change today (live order), so
+    // tomorrow's staffing, food, wages and prices read real people.
+    if (nextCitizens.length !== nextPopulation) {
+      const prevBeforeRec = nextCitizens;
+      const rec = reconcileCitizens({
+        citizens: nextCitizens,
+        nextCitizenId,
+        population: nextPopulation,
+        totalMonths: nextTotalMonths,
+        citizenWealth: nextCitizenWealth,
+        policeRecords: nextPoliceRecords,
+        rng: offlineRng,
+        currentDay: nextDay,
+        culturePressure: computeKingdomCulturePressure(
+          nextCitizens,
+          nextCubes
+        ),
+      });
+      nextCitizens = rec.citizens;
+      nextCitizenId = rec.nextCitizenId;
+      nextCitizenWealth = rec.citizenWealth;
+      nextPoliceRecords = rec.policeRecords;
+      if (rec.departedCitizens.length > 0) {
+        nextDepartureRecord = appendDepartureRecords(
+          nextDepartureRecord,
+          rec.departedCitizens.map((c) =>
+            buildDepartureRecord(c, prevBeforeRec, nextTotalMonths, 'conditions')
+          )
+        );
+      }
+      if (rec.localEmigratedWealth > 0) {
+        const emigTx = transferGold(
+          {
+            gold: nextGold,
+            citizenWealth: nextCitizenWealth + rec.localEmigratedWealth,
+            palaceOfPeople: nextPalaceOfPeople,
+            peoplesBank: nextPeoplesBank,
+            ledger: nextLedger,
+            day: nextDay,
+          },
+          {
+            from: 'citizens',
+            to: 'palace',
+            amount: rec.localEmigratedWealth,
+            kind: 'gift',
+            labelAr: 'تصفية تركة مهاجر',
+            exact: true,
+          }
+        );
+        if (emigTx.ok) nextPalaceOfPeople = emigTx.state.palaceOfPeople;
+      }
+      births += rec.birthsCount;
+      cvsFiled += rec.cvsFiledCount;
+      offlineCauses.births += rec.birthsCount;
+      offlineCauses.arrivals += rec.arrivalsCount;
+      offlineCauses.emigrated += rec.emigratedCount;
+      nextPopulationLedger = recordPopulationCauses(
+        nextPopulationLedger,
+        nextTotalMonths,
+        {
+          births: rec.birthsCount,
+          arrivals: rec.arrivalsCount,
+          emigrated: rec.emigratedCount,
+        }
+      );
+      const emig = cleanupEmigratedPrivateOwners({
+        cubes: nextCubes,
+        previousCitizens: prevBeforeRec,
+        citizens: nextCitizens,
+        privateAds: nextPrivateAds,
+        policeRecords: nextPoliceRecords,
+        totalMonths: nextTotalMonths,
+      });
+      nextCubes = emig.cubes;
+      nextCitizens = emig.citizens;
+      nextPrivateAds = emig.privateAds;
+      nextPoliceRecords = emig.policeRecords;
+      const exitedSilver = sweepExitedCitizenSilver(
+        prevBeforeRec,
+        nextCitizens
+      );
+      if (exitedSilver > 0) {
+        const swept = purseAdd(
+          { gold: nextGold, silver: nextTreasurySilver },
+          exitedSilver
+        );
+        nextGold = swept.gold;
+        nextTreasurySilver = swept.silver;
+      }
+    }
+
+    const dailyMatch = runDailyLaborMatching({
+      citizens: nextCitizens,
+      cubes: nextCubes,
+      population: nextPopulation,
+      totalMonths: nextTotalMonths,
+      privateAds: nextPrivateAds,
+      minimumWageGold: nextMinimumWageGold,
+      wagePressure: nextWagePressure.factors,
+    });
+    nextCitizens = dailyMatch.citizens;
+    nextPrivateAds = dailyMatch.privateAds;
+
+    // Daily bourse close. Instant chain trades already moved prices
+    // in their own seconds and are not fed into daily volumes again.
+    const prevCoverDaysOffline = nextBourseCoverDays;
+    const coverDaysOffline = computeBourseCoverDays({
+      warehouse: nextWarehouse,
+      population: nextPopulation,
+      soldHistory: nextSoldHistory,
+    });
+    const rollBoughtOff = { ...nextDailyBought };
+    const rollSoldOff = { ...nextDailySold };
+    if (firstDayRollover && saved.liveInstantToday) {
+      for (const k of Object.keys(rollBoughtOff) as TradedResourceKey[]) {
+        rollBoughtOff[k] = Math.max(
+          0,
+          (rollBoughtOff[k] ?? 0) - (saved.liveInstantToday.bought?.[k] ?? 0)
+        );
+        rollSoldOff[k] = Math.max(
+          0,
+          (rollSoldOff[k] ?? 0) - (saved.liveInstantToday.sold?.[k] ?? 0)
+        );
+      }
+    }
+    firstDayRollover = false;
+    const bourseRes = rolloverBoursePrices(
+      nextPrices,
+      rollBoughtOff,
+      rollSoldOff,
+      saved.level,
+      offlineRng,
+      coverDaysOffline
+    );
+    nextPrices = bourseRes.prices;
+    nextPreviousPrices = bourseRes.previousPrices;
+    nextTicker = bourseRes.tickerMessage;
+    nextInflationIndex = bourseRes.inflationIndex;
+    const histRes = pushBourseDayHistory(
+      nextPriceHistory,
+      nextStockHistory,
+      nextPrices,
+      nextWarehouse
+    );
+    nextPriceHistory = histRes.priceHistory;
+    nextStockHistory = histRes.stockHistory;
+    nextSoldHistory = pushBourseSoldHistory(nextSoldHistory, nextDailySold);
+    nextBourseCoverDays = coverDaysOffline;
+    const storyCtxOffline = {
+      day: nextDay,
+      month: nextTotalMonths,
+      stockOf: (resource: TradedResourceKey) =>
+        Math.max(0, Math.floor(nextWarehouse[resource] ?? 0)),
+    };
+    nextMarketStory = appendMarketStory(nextMarketStory, [
+      ...buildPriceMoveEntries(bourseRes.moves, storyCtxOffline),
+      ...buildScarcityEntries(
+        prevCoverDaysOffline,
+        coverDaysOffline,
+        saved.level,
+        storyCtxOffline
+      ),
+    ]);
+    nextDailyBought = createEmptyTradeVolumes();
+    nextDailySold = createEmptyTradeVolumes();
+
+    const solvency = runDailySolvencyPass({
+      citizens: nextCitizens,
+      cubes: nextCubes,
+      privateAds: nextPrivateAds,
+      chains: nextChains,
+      warehouse: nextWarehouse,
+      prices: nextPrices,
+      gold: {
+        gold: nextGold,
+        treasurySilver: nextTreasurySilver,
+        citizenWealth: nextCitizenWealth,
+        palaceOfPeople: nextPalaceOfPeople,
+        peoplesBank: nextPeoplesBank,
+        ledger: nextLedger,
+        day: nextDay,
+        citizens: nextCitizens,
+      },
+      day: nextDay,
+      totalMonths: nextTotalMonths,
+    });
+    nextCitizens = solvency.citizens;
+    nextCitizenWealth = solvency.gold.citizenWealth;
+    nextCubes = solvency.cubes;
+    nextPrivateAds = solvency.privateAds;
+    nextChains = solvency.chains;
+    nextWarehouse = solvency.warehouse;
+    nextGold = solvency.gold.gold;
+    nextTreasurySilver = solvency.gold.treasurySilver ?? nextTreasurySilver;
+    nextPalaceOfPeople = solvency.gold.palaceOfPeople;
+    nextPeoplesBank = solvency.gold.peoplesBank;
+    nextLedger = solvency.gold.ledger;
+    if (solvency.faxes.length > 0) {
+      nextOfficeFaxes = appendOrMergeFaxes(
+        nextOfficeFaxes,
+        solvency.faxes,
+        true
+      );
+    }
+    if (solvency.story.length > 0) {
+      nextMarketStory = appendMarketStory(nextMarketStory, solvency.story);
+    }
+
+    // Monthly heartbeat exactly at its boundary, before the new
+    // month's first daily wage — the live order.
+    if ((nextDay - 1) % MONTH_DAYS === 0 && nextDay > 1) {
+      const finalDay = startDay + daysElapsed;
+      const laterBoundary =
+        Math.floor((finalDay - 1) / MONTH_DAYS) >
+        Math.floor((nextDay - 1) / MONTH_DAYS);
+      runAbsenceMonth(nextDay, laterBoundary);
+    }
+
+    // Daily wages settle on their own day, never compressed into a
+    // future month at the boundary.
+    if (nextSalarySystem.mode === 'daily') {
+      const dayOfMonth = ((nextDay - 1) % MONTH_DAYS) + 1;
+      const citizensBeforeDaily = nextCitizens;
+      const dailyRes = settleDailyWageDay({
+        citizens: nextCitizens,
+        cubes: nextCubes,
+        population: nextPopulation,
+        minimumWageGold: nextMinimumWageGold,
+        taxPolicy: nextTaxPolicy,
+        wagePressure: nextWagePressure.factors,
+        treasury: { gold: nextGold, silver: nextTreasurySilver },
+        palaceGold: nextPalaceOfPeople.gold,
+        arrears: {
+          gold: nextArrears,
+          silver: nextSalarySystem.unpaidSilver ?? 0,
+        },
+        dayOfMonth,
+      });
+      nextCitizens = dailyRes.citizens;
+      nextGold = dailyRes.treasury.gold;
+      nextTreasurySilver = dailyRes.treasury.silver;
+      nextPalaceOfPeople = {
+        ...nextPalaceOfPeople,
+        gold: dailyRes.palaceGold,
+      };
+      nextArrears = dailyRes.arrears.gold;
+      nextCitizenWealth = sumCitizenWealth(nextCitizens);
+      nextSalarySystem = {
+        ...nextSalarySystem,
+        unpaidSilver: dailyRes.arrears.silver,
+        monthDueSilver:
+          (nextSalarySystem.monthDueSilver ?? 0) + dailyRes.dueSilver,
+        monthPaidSilver:
+          (nextSalarySystem.monthPaidSilver ?? 0) + dailyRes.paidSilver,
+      };
+      dailyWagePaidSilver += dailyRes.paidSilver;
+      if (nextKingsCoin.unlocked) {
+        const lev = applyWageLevy(
+          citizensBeforeDaily,
+          nextCitizens,
+          nextKingsCoin,
+          nextKingsCoin.deductionRatePct
+        );
+        if (lev.leviedSilver > 0) {
+          nextCitizens = lev.citizens;
+          nextKingsCoin = lev.coin;
+          nextCitizenWealth = sumCitizenWealth(nextCitizens);
+          if (nextScenario) {
+            nextScenario = recordLevyLine(
+              nextScenario,
+              nextTotalMonths,
+              nextDay,
+              lev.leviedSilver
+            );
+          }
+        }
+      }
+      for (const item of dailyRes.ledgerItems) {
+        nextLedger = [
+          ...nextLedger,
+          {
+            id: `absence-wage-${nextDay}-${nextLedger.length + 1}`,
+            day: nextDay,
+            kind: item.kind,
+            amount: item.amount,
+            labelAr: item.labelAr,
+          },
+        ];
+      }
+    }
+
+    if (nextScenario) {
+      let homelessResidents = 0;
+      for (const c of nextCitizens) {
+        if (c.homeCubeId == null && !c.inCamp) homelessResidents++;
+      }
+      let business: { cubeId: number; solvent: boolean } | null = null;
+      for (const cube of nextCubes) {
+        if (
+          cube.owner === 'player' &&
+          typeof cube.privateOwnerId === 'number' &&
+          cube.themeId &&
+          cube.themeId !== 'house'
+        ) {
+          business = {
+            cubeId: cube.id,
+            solvent:
+              cube.privateSolvency?.state !== 'illiquid' &&
+              cube.privateSolvency?.state !== 'insolvent',
+          };
+          break;
+        }
+      }
+      const obs = observeScenarioDay(nextScenario, nextKingsCoin, {
+        day: nextDay,
+        totalMonths: nextTotalMonths,
+        level: saved.level,
+        homelessResidents,
+        business,
+        kingTransferToBusinessSilver: 0,
+      });
+      nextScenario = obs.scenario;
+      nextKingsCoin = obs.coin;
+    }
+
+    // Independent-village loyalty, after the day's real reputation.
+    for (let i = 0; i < nextCubes.length; i++) {
+      const c = nextCubes[i];
+      if (!c.isVillage || c.owner === 'player') continue;
+      if (
+        isAdjacentToOwned(nextCubes, c) &&
+        nextReputation >= VILLAGE_JOIN_MIN_REPUTATION
+      ) {
+        c.villageLoyaltyDays += 1;
+        if (c.villageLoyaltyDays >= VILLAGE_JOIN_REQUIRED_DAYS) {
+          c.owner = 'player';
+          c.isVillage = false;
+          c.themeId = 'house';
+          c.secondThemeId = 'house';
+          c.builtAt = settlementNowMs;
+          c.secondBuiltAt = settlementNowMs;
+          nextVillagesJoined += 1;
+          if (c.villageName) {
+            nextTicker = STRINGS.bourse.tickerVillageJoined(c.villageName);
+          }
+          const curEventMonth =
+            Math.floor((Math.max(1, nextDay) - 1) / MONTH_DAYS) + 1;
+          const prevProvs = currentProvinces;
+          currentProvinces = computeProvinces({
+            cubes: nextCubes,
+            citizens: nextCitizens,
+            population: nextPopulation,
+            totalMonths: nextTotalMonths,
+          });
+          const joinedProv = findProvinceForCube(currentProvinces, c.id);
+          const provTitle = formatProvinceTitle(
+            joinedProv ? joinedProv.nameAr : PALACE_PROVINCE_NAME
+          );
+          const joinLabel = c.villageName
+            ? `انضمت قرية ${c.villageName} إلى ${provTitle}`
+            : `انضمت قرية جديدة إلى ${provTitle}`;
+          const joinAdditions: ProvinceEvent[] = [
+            createProvinceEvent(
+              'village_joined',
+              curEventMonth,
+              c.id,
+              joinLabel
+            ),
+            ...diffProvincesForEvents(
+              prevProvs,
+              currentProvinces,
+              curEventMonth
+            ),
+          ];
+          const recEv = recordProvinceEvents(
+            nextProvinceEvents,
+            joinAdditions
+          );
+          nextProvinceEvents = recEv.events;
+          if (recEv.added.length > 0) {
+            offlineProvinceEvents.push(...recEv.added);
+          }
+        }
+      } else {
+        c.villageLoyaltyDays = 0;
+      }
+    }
+
+    // Daily food-need history, one real entry per settled day.
+    const dayFoodAgg = aggregateDailyFood({
+      warehouse: nextWarehouse,
+      population: nextPopulation,
+      citizens: nextCitizens,
+      totalMonths: nextTotalMonths,
+    });
+    nextCitizens = nextCitizens.map((c) => {
+      const score = dayFoodAgg.scores.get(c.id);
+      return score === undefined
+        ? c
+        : { ...c, needHistory7: appendNeedHistory7(c.needHistory7, score) };
+    });
   }
+  const nextTickInDay = Math.floor(
+    nextClock.secondsOfDay / CLOCK_CONSTANTS.GAME_SECONDS_PER_TICK
+  );
+  const goldEarnedByShops = Math.max(
+    0,
+    (nextChains.totals.wholesaleToTreasuryGold ?? 0) -
+      startWholesaleToTreasuryGold
+  );
+
   const arrearsAdded = Math.max(0, nextArrears - startArrears);
   nextCitizenWealth = sumCitizenWealth(nextCitizens);
 
@@ -2164,7 +2239,7 @@ export function simulateOfflineProgress(
 
   // Element 6.1 & H5: On return, if deferredDue > 0 after offline months, warn king (merged via offline flood control)
   const activeLoanOnReturn = nextBankLoans.find((l) => l.status === 'active');
-  if (activeLoanOnReturn && activeLoanOnReturn.deferredDue > 0 && monthsToRun > 0) {
+  if (activeLoanOnReturn && activeLoanOnReturn.deferredDue > 0 && monthlySettlements > 0) {
     nextOfficeFaxes = appendOrMergeFaxes(
       nextOfficeFaxes,
       [
@@ -2187,24 +2262,6 @@ export function simulateOfflineProgress(
     nextLedger.length > MAX_LEDGER_ENTRIES
       ? nextLedger.slice(nextLedger.length - MAX_LEDGER_ENTRIES)
       : nextLedger;
-
-  // V5 Prompt 6 Element 3: On offline return, append ONE entry per living citizen from restored state access
-  if (daysElapsed > 0 && nextCitizens.length > 0) {
-    const returnFoodAgg = aggregateDailyFood({
-      warehouse: nextWarehouse,
-      population: nextPopulation,
-      citizens: nextCitizens,
-      totalMonths: nextTotalMonths,
-    });
-    nextCitizens = nextCitizens.map((c) => {
-      const score = returnFoodAgg.scores.get(c.id);
-      if (score === undefined) return c;
-      return {
-        ...c,
-        needHistory7: appendNeedHistory7(c.needHistory7, score),
-      };
-    });
-  }
 
   const finalTaxMoodDelta = computeTaxMoodDelta(
     nextTaxPolicy,
@@ -2248,6 +2305,15 @@ export function simulateOfflineProgress(
     }
   }
 
+  const returnShieldAllowance = Math.max(
+    1,
+    Math.floor(nextPopulation * 0.1)
+  );
+  const returnShieldFloor = Math.max(
+    saved.level === 1 ? LEVEL_1_POPULATION_FLOOR : 0,
+    nextPopulation - returnShieldAllowance
+  );
+  const returnShieldUntilDay = nextDay + (daysElapsed >= 1 ? 7 : 2);
   const restored: PersistedSaveData = {
     ...saved,
     version: SAVE_VERSION,
@@ -2270,6 +2336,10 @@ export function simulateOfflineProgress(
     marketStory: nextMarketStory,
     dailyBought: nextDailyBought,
     dailySold: nextDailySold,
+    livePressure: nextLivePressure,
+    ...(nextBourseReceipts ? { bourseReceipts: nextBourseReceipts } : {}),
+    prayerBonusPool: nextPrayerBonusPool,
+    bridges: nextBridges,
     liveInstantToday: undefined,
     tickerMessage: nextTicker,
     villagesJoined: nextVillagesJoined,
@@ -2344,8 +2414,15 @@ export function simulateOfflineProgress(
           ),
         }
       : {}),
-    lastSavedAt: now,
+    lastSavedAt: deviceNowMs,
+    absenceShieldFloor: returnShieldFloor,
+    absenceShieldUntilDay: returnShieldUntilDay,
   };
+  if (absenceWindow.trusted && options?.trustedSample) {
+    restored.trustedSavedAt = options.trustedSample.serverNowMs;
+  } else if (legacySimulation) {
+    delete restored.trustedSavedAt;
+  }
   if (!nextEconomyShadow) delete restored.economyShadow;
   // H5: Ensure derived `provinces` is NEVER carried through into persisted save data
   delete (restored as unknown as Record<string, unknown>).provinces;
@@ -2412,8 +2489,25 @@ export function simulateOfflineProgress(
                 },
               }
             : {}),
+          absence: {
+            clockTrust: absenceWindow.trust,
+            trusted: absenceWindow.trusted,
+            declarationAr: absenceWindow.declarationAr,
+            limitsAr: absenceLimitsAr(),
+            rawElapsedSeconds,
+            productionSeconds: elapsedSeconds,
+            dailySettlements,
+            monthlySettlements,
+            dailyWagePaidSilver,
+            chainTradeQty,
+            shieldedDefections,
+            shieldFloor: returnShieldFloor,
+            shieldUntilDay: returnShieldUntilDay,
+            goldDelta: cleanAmount(nextGold) - startGold,
+            reputationDelta: Math.round(nextReputation - startReputation),
+          },
         }
       : null;
 
-  return { restored, awayReport };
+  return { restored, awayReport, absenceWindow };
 }

@@ -20,6 +20,11 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
   );
   // Honesty rule (S3): true ONLY when raw real absence strictly exceeded 90 game days (never on an exact 90-day absence)
   const wasCapped = report.wasCapped === true;
+  const absence = report.absence;
+  const provinceGroups = new Map<string, number>();
+  for (const ev of report.provinceEvents ?? []) {
+    provinceGroups.set(ev.kind, (provinceGroups.get(ev.kind) ?? 0) + 1);
+  }
   const kingdomDaysLineAr =
     report.daysElapsed > 0
       ? `غبتَ ${report.daysElapsed} من أيام المملكة`
@@ -62,6 +67,30 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
 
         <div className="flex-1 overflow-y-auto parchment-scroll px-5 py-4 space-y-4">
         <div className="space-y-3 text-xs">
+          {absence && (
+            <div className="p-3 rounded-xl bg-[#E6F2EF] border border-[#8CC3B8] space-y-1.5 font-bold text-[#1E4B44] leading-relaxed">
+              <div>{absence.declarationAr}</div>
+              <div className="text-[11px]">{absence.limitsAr}</div>
+              <div className="tabular-nums-latin text-[11px]">
+                إنتاج محسوب: {formatDurationArabic(absence.productionSeconds)} · تسويات يومية {absence.dailySettlements} · شهرية {absence.monthlySettlements}
+                {absence.dailyWagePaidSilver > 0
+                  ? ` · أجور يومية ${absence.dailyWagePaidSilver} فضة`
+                  : ''}
+                {absence.chainTradeQty > 0
+                  ? ` · صفقات سلاسل ${absence.chainTradeQty}`
+                  : ''}
+              </div>
+              <div className="tabular-nums-latin text-[11px]">
+                الذهب {absence.goldDelta >= 0 ? '+' : ''}{absence.goldDelta} · السمعة {absence.reputationDelta >= 0 ? '+' : ''}{absence.reputationDelta}
+                {absence.shieldedDefections > 0
+                  ? ` · منع درع الانشقاق مغادرة ${absence.shieldedDefections}`
+                  : ''}
+                {absence.shieldUntilDay
+                  ? ` · درع العودة حتى اليوم ${absence.shieldUntilDay} بأرضية ${absence.shieldFloor} نسمة`
+                  : ''}
+              </div>
+            </div>
+          )}
           {/* Legacy shop gold row (only shown if non-zero) */}
           {report.goldEarnedByShops > 0 && (
             <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC]">
@@ -80,7 +109,7 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
             <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC]">
               <div className="flex items-center gap-2 font-bold text-[#2B2118]">
                 <Wallet className="w-4 h-4 text-[#14524A]" />
-                <span>رواتب دُفعت أثناء غيابك: {report.payrollPaid}</span>
+                <span>رواتب حدود الشهور أثناء غيابك: {report.payrollPaid}</span>
               </div>
               <span className="text-sm font-extrabold text-[#A83629] tabular-nums-latin">
                 -{report.payrollPaid}
@@ -152,7 +181,10 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
             <div className="flex items-start gap-2 p-2.5 rounded-xl bg-[#F3ECE0] border border-[#C5B8A2] font-bold text-[#3F352A] leading-relaxed">
               <BookOpen className="w-4 h-4 text-[#6B5B47] shrink-0 mt-0.5" />
               <span className="tabular-nums-latin">
-                {formatAwayDeathsLineAr(report.deaths)}
+                {formatAwayDeathsLineAr(report.deaths.slice(0, 12))}
+                {report.deaths.length > 12
+                  ? ` · و${report.deaths.length - 12} آخرون في السجل`
+                  : ''}
               </span>
             </div>
           )}
@@ -164,7 +196,10 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
             <div className="flex items-start gap-2 p-2.5 rounded-xl bg-[#F3ECE0] border border-[#C5B8A2] font-bold text-[#3F352A] leading-relaxed">
               <BookOpen className="w-4 h-4 text-[#6B5B47] shrink-0 mt-0.5" />
               <span className="tabular-nums-latin">
-                {formatAwayEmigrationsLineAr(report.emigrated)}
+                {formatAwayEmigrationsLineAr(report.emigrated.slice(0, 12))}
+                {report.emigrated.length > 12
+                  ? ` · و${report.emigrated.length - 12} آخرون في السجل`
+                  : ''}
               </span>
             </div>
           )}
@@ -292,8 +327,14 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
                 <Flag className="w-4 h-4 text-[#14524A] shrink-0" />
                 <span>أحداث الولايات أثناء غيابك</span>
               </div>
+              <div className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
+                {report.provinceEvents.length} حدثاً مجمعاً
+                {provinceGroups.size > 0
+                  ? ` في ${provinceGroups.size} أنواع`
+                  : ''}
+              </div>
               <ul className="space-y-1 max-h-28 overflow-y-auto pr-0.5">
-                {report.provinceEvents.map((ev) => (
+                {report.provinceEvents.slice(0, 8).map((ev) => (
                   <li
                     key={ev.id}
                     className="flex items-center justify-between gap-2 text-[11px] font-bold text-[#4F3F2B]"
@@ -304,6 +345,11 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
                     </span>
                   </li>
                 ))}
+                {report.provinceEvents.length > 8 && (
+                  <li className="text-[11px] font-bold text-[#7A674D] tabular-nums-latin">
+                    و{report.provinceEvents.length - 8} أحداث أخرى في السجل
+                  </li>
+                )}
               </ul>
             </div>
           )}

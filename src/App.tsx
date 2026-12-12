@@ -159,6 +159,13 @@ import {
   simulateOfflineProgress,
 } from './game/save';
 import {
+  currentTrustedTimeSample,
+  fetchTrustedTimeSample,
+  noteTrustedTimeSample,
+  trustedNowMs,
+  type TrustedTimeSample,
+} from './game/absenceClock';
+import {
   DEFAULT_TIME_SPEED,
   planIntervalTicks,
   type TimeSpeed,
@@ -181,6 +188,7 @@ import type {
   AwayReportData,
   Cube,
   GameState,
+  PersistedSaveData,
   SlotIndex,
   ThemeCategory,
   ThemeId,
@@ -203,6 +211,7 @@ import { readLastSavedAtMarker } from './game/saveIndicator';
 import { isOnlineWorldEnabled } from './net/firebase';
 import {
   DEFAULT_KINGDOM_NAME_AR,
+  heartbeatPresence,
   DEFAULT_RULER_NAME_AR,
   playerAuthErrorAr,
   publishKingdomShape,
@@ -254,7 +263,7 @@ import {
   newIdempotencyKey,
 } from './net/marketReceipts';
 
-// V3.91: a market operation's idempotency key is persisted BEFORE
+// V3.93: a market operation's idempotency key is persisted BEFORE
 // the first network attempt and cleared only after local apply, so
 // a lost response, reload or double tap retries the SAME operation
 // (same permanent receipt) instead of executing a second one.
@@ -286,6 +295,7 @@ import {
   receiveGrantedVisas,
 } from './net/worldVisas';
 import {
+  presenceStatusAr,
   type CloudSyncStatus,
   type EmbassyAgreement,
   type MarketListing,
@@ -298,6 +308,7 @@ import {
 function initializeGame(): {
   initialState: GameState;
   initialAwayReport: AwayReportData | null;
+  pendingAbsenceSave: PersistedSaveData | null;
   /** B71: the entry screen needs to know whether a kingdom already
    * existed on this device (drives «لقد عدت» and the returning scene). */
   hadSave: boolean;
@@ -319,13 +330,22 @@ function initializeGame(): {
       // plain-language notice explaining why it restarted.
       initialState: tampered ? appendSaveTamperNotice(fresh) : fresh,
       initialAwayReport: null,
+      pendingAbsenceSave: null,
       hadSave: false,
     };
   }
-  const { restored, awayReport } = simulateOfflineProgress(saved, Date.now());
+  // V3.93: never settle an absence from the device clock at boot.
+  // Hydrate the save exactly as stored; the trusted-time gate below
+  // settles it once an external clock sample exists, or declares it
+  // untrusted and grants nothing. Tick/save/cloud stay frozen until
+  // then, so no anchor can be overwritten while waiting.
   return {
-    initialState: hydrateGameState(restored),
-    initialAwayReport: awayReport,
+    initialState: hydrateGameState(saved),
+    initialAwayReport: null,
+    // Always gate a stored kingdom: a device clock moved back to
+    // near lastSavedAt must not hide a long real absence. The gate
+    // is silent while checking; only an untrusted result declares.
+    pendingAbsenceSave: saved,
     hadSave: true,
   };
 }
@@ -383,6 +403,7 @@ export default function App() {
   const initRef = useRef<{
     initialState: GameState;
     initialAwayReport: AwayReportData | null;
+    pendingAbsenceSave: PersistedSaveData | null;
     hadSave: boolean;
   } | null>(null);
   if (!initRef.current) {
@@ -398,6 +419,21 @@ export default function App() {
   const [awayReport, setAwayReport] = useState<AwayReportData | null>(
     initRef.current.initialAwayReport
   );
+  const [absenceGate, setAbsenceGate] = useState<{
+    saved: PersistedSaveData;
+    status: 'checking' | 'untrusted';
+    report: AwayReportData | null;
+  } | null>(
+    initRef.current.pendingAbsenceSave
+      ? {
+          saved: initRef.current.pendingAbsenceSave,
+          status: 'checking',
+          report: null,
+        }
+      : null
+  );
+  const absenceGateRef = useRef(absenceGate);
+  absenceGateRef.current = absenceGate;
 
   // B71 — dynamic entry / loading screen (فريق التصميم). The game boots
   // underneath exactly as before; the entry screen reports the real boot
@@ -433,7 +469,7 @@ export default function App() {
   );
   const entryProgress: BootProgress = {
     saveDone: true, // initializeGame has run by construction
-    absenceDone: true, // offline simulation is part of initializeGame
+    absenceDone: absenceGate === null,
     worldReady,
   };
   const handleEnter = (mode: EntryMode) => {
@@ -770,7 +806,7 @@ export default function App() {
   // shape whenever the building signature actually changes.
   const shapeSignatureRef = useRef('');
   useEffect(() => {
-    if (!worldUser) return;
+    if (!worldUser || absenceGateRef.current) return;
     // V3.45: land too — buying empty land/sea/forest changes his
     // published floor/terrain, so every cube's owner/feature/theme
     // is in the signature and republishes live to visitors.
@@ -798,6 +834,24 @@ export default function App() {
     if (pos) void updateWorldKingdomRegistry(worldUser.uid, state, pos);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [worldUser, state.cubes, state.visualSelection, state.population, state.bridges, state.citizens, state.totalMonths]);
+  // V3.93: server-stamped presence heartbeat while signed in and
+  // visible, so a visitor can tell a live kingdom from a stale
+  // published picture. Frozen while the absence gate is pending.
+  useEffect(() => {
+    if (!worldUser) return;
+    const beat = () => {
+      if (absenceGateRef.current) return;
+      if (document.visibilityState !== 'visible') return;
+      void heartbeatPresence(worldUser.uid);
+    };
+    beat();
+    const id = window.setInterval(beat, 5 * 60_000);
+    document.addEventListener('visibilitychange', beat);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', beat);
+    };
+  }, [worldUser]);
   // V3.34 live mutual visibility: kingdom 2 logging in / building /
   // changing skins appears beside kingdom 1 without a reload.
   // Bounded: one nearest-fetch per minute while the tab is visible.
@@ -1045,6 +1099,7 @@ export default function App() {
   // TICKs each real second carries — 0 at pause, so the world waits.
   useEffect(() => {
     const timer = window.setInterval(() => {
+      if (absenceGateRef.current) return;
       const ticks = planIntervalTicks(timeSpeedRef.current);
       for (let i = 0; i < ticks; i += 1) {
         dispatch({
@@ -1055,6 +1110,81 @@ export default function App() {
     }, TICK_MS);
     return () => window.clearInterval(timer);
   }, []);
+
+  // V3.93 trusted absence gate. The stored save settles only from
+  // an external clock sample + its own trusted anchor; a moved
+  // device clock grants nothing. While pending, tick/save/cloud
+  // above stay frozen so the anchor cannot be overwritten.
+  const settleAbsenceGate = (sample: TrustedTimeSample | null) => {
+    const gate = absenceGateRef.current;
+    if (!gate) return;
+    const result = simulateOfflineProgress(gate.saved, Date.now(), {
+      trustedSample: sample,
+      deviceNowMs: Date.now(),
+      legacySimulation: false,
+    });
+    if (result.absenceWindow.pending) {
+      setAbsenceGate({ ...gate, status: 'untrusted', report: result.awayReport });
+      return;
+    }
+    absenceGateRef.current = null;
+    setAbsenceGate(null);
+    dispatch({
+      type: 'APPLY_CLOUD_SAVE',
+      save: result.restored,
+      toastMessage: 'حُسبت غيبتك بساعة موثوقة',
+    });
+    if (result.awayReport) setAwayReport(result.awayReport);
+    saveGameToStorage(hydrateGameState(result.restored));
+  };
+  const refreshTrustedClock = async (settleGate: boolean) => {
+    const sample = await fetchTrustedTimeSample();
+    if (sample) noteTrustedTimeSample(sample);
+    if (settleGate && absenceGateRef.current) settleAbsenceGate(sample);
+    return sample;
+  };
+  useEffect(() => {
+    void refreshTrustedClock(true);
+    const id = window.setInterval(() => {
+      void refreshTrustedClock(true);
+    }, 5 * 60_000);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void refreshTrustedClock(true);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const handleAbsenceRetry = () => {
+    setAbsenceGate((gate) =>
+      gate ? { ...gate, status: 'checking' } : gate
+    );
+    void refreshTrustedClock(true);
+  };
+  const handleAbsenceForfeit = () => {
+    const gate = absenceGateRef.current;
+    if (!gate) return;
+    absenceGateRef.current = null;
+    setAbsenceGate(null);
+    if (gate.report) {
+      setAwayReport({
+        ...gate.report,
+        absence: gate.report.absence
+          ? {
+              ...gate.report.absence,
+              declarationAr:
+                'دخلت دون احتساب الغيبة بقرارك، ولن تُحتسب هذه المدة لاحقاً. من الآن تُختم حفظاتك بساعة موثوقة عند الاتصال.',
+            }
+          : gate.report.absence,
+      });
+    }
+    saveGameToStorage(latestStateRef.current);
+  };
 
   // Element 1.1: Subscribe to Firebase Auth ONLY when firebaseConfig is non-null
   useEffect(() => {
@@ -1091,7 +1221,7 @@ export default function App() {
 
   // Elements 1.2, 2.1, 3.1-3.2: On sign-in -> cloud download check, kingdom register/BFS spawn, world bourse subscribe
   useEffect(() => {
-    if (!onlineConfigEnabled || !worldUser) return;
+    if (!onlineConfigEnabled || !worldUser || absenceGate) return;
     let active = true;
     let unsubBourse: (() => void) | null = null;
 
@@ -1113,12 +1243,26 @@ export default function App() {
         const ownCloud = await downloadCloudSave(worldUser.uid);
         if (!active) return;
         if (ownCloud) {
-          const hydrated = hydrateGameState(ownCloud.save);
+          const settledCloud = simulateOfflineProgress(
+            ownCloud.save,
+            Date.now(),
+            {
+              trustedSample: currentTrustedTimeSample(),
+              deviceNowMs: Date.now(),
+              legacySimulation: false,
+            }
+          );
+          if (settledCloud.absenceWindow.pending) {
+            setCloudSyncStatus('local-only');
+            return;
+          }
+          if (settledCloud.awayReport) setAwayReport(settledCloud.awayReport);
+          const hydrated = hydrateGameState(settledCloud.restored);
           workingState = hydrated;
           lastSyncedMonthRef.current = hydrated.totalMonths;
           dispatch({
             type: 'APPLY_CLOUD_SAVE',
-            save: ownCloud.save,
+            save: settledCloud.restored,
             toastMessage: CLOUD_SYNC_TOAST_AR,
           });
           saveGameToStorage(hydrated);
@@ -1146,12 +1290,26 @@ export default function App() {
         });
         if (!active) return;
         if (cloudDownload) {
-          const hydrated = hydrateGameState(cloudDownload.save);
+          const settledCloud = simulateOfflineProgress(
+            cloudDownload.save,
+            Date.now(),
+            {
+              trustedSample: currentTrustedTimeSample(),
+              deviceNowMs: Date.now(),
+              legacySimulation: false,
+            }
+          );
+          if (settledCloud.absenceWindow.pending) {
+            setCloudSyncStatus('local-only');
+            return;
+          }
+          if (settledCloud.awayReport) setAwayReport(settledCloud.awayReport);
+          const hydrated = hydrateGameState(settledCloud.restored);
           workingState = hydrated;
           lastSyncedMonthRef.current = hydrated.totalMonths;
           dispatch({
             type: 'APPLY_CLOUD_SAVE',
-            save: cloudDownload.save,
+            save: settledCloud.restored,
             toastMessage: CLOUD_SYNC_TOAST_AR,
           });
           saveGameToStorage(hydrated);
@@ -1346,7 +1504,7 @@ export default function App() {
       active = false;
       if (unsubBourse) unsubBourse();
     };
-  }, [onlineConfigEnabled, worldUser]);
+  }, [onlineConfigEnabled, worldUser, absenceGate]);
 
   // Element N5.1: Online-only monthly append order AFTER local monthly processor completes
   // 1. Citizen living-demand market import (M1.4)
@@ -1357,7 +1515,7 @@ export default function App() {
   // 6. Market returns-due (M1.2)
   // 7. Cloud sync + registry update + People's Bank volume push (Part 1) + newsletter refresh
   useEffect(() => {
-    if (!onlineConfigEnabled || !worldUser) {
+    if (!onlineConfigEnabled || !worldUser || absenceGateRef.current) {
       lastSyncedMonthRef.current = state.totalMonths;
       return;
     }
@@ -1584,11 +1742,13 @@ export default function App() {
   // Periodic persistence is synchronous JSON + localStorage; defer it
   // to idle time so it cannot steal a rendered frame and dip FPS.
   useEffect(() => {
+    if (absenceGateRef.current) return;
     const now = Date.now();
     if (now - lastSavedTimeRef.current < SAVE_THROTTLE_MS) return;
     if (idleSaveHandleRef.current !== null) return;
     const scheduleIdleSave = () => {
       idleSaveHandleRef.current = null;
+      if (absenceGateRef.current) return;
       saveGameToStorage(latestStateRef.current);
       lastSavedTimeRef.current = Date.now();
     };
@@ -1607,13 +1767,14 @@ export default function App() {
   // ever replaced by a strictly later month (never mid-month), and a
   // manual pin is never overwritten.
   useEffect(() => {
-    maybeAutoGoldenSave(state, Date.now());
+    if (!absenceGateRef.current) maybeAutoGoldenSave(state, Date.now());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.totalMonths]);
 
   // Immediate flush on visibilitychange and beforeunload
   useEffect(() => {
     const flushSave = () => {
+      if (absenceGateRef.current) return;
       saveGameToStorage(latestStateRef.current);
       lastSavedTimeRef.current = Date.now();
     };
@@ -3024,7 +3185,7 @@ export default function App() {
       setMarketListings(activeL);
       setMyMarketListings(mineL);
       setPendingMarketClaimSilver(claimSilver);
-      // V3.91 recovery: any permanent receipt not yet applied
+      // V3.93 recovery: any permanent receipt not yet applied
       // locally (interruption after commit) lands exactly once.
       const receipts = await fetchMyMarketReceipts(worldUser.uid);
       const applied = new Set(
@@ -3891,6 +4052,12 @@ export default function App() {
                   {/* V3.50: counter on its OWN unclipped line — at the
                       end of the truncate line above, fr/susp/p0 (and
                       mv digits) were cut off the page entirely. */}
+                  <span className="min-w-0 max-w-full text-center opacity-95">
+                    {presenceStatusAr(
+                      worldKingdoms.find((k) => k.uid === visitingKingdom.uid)?.presenceAt,
+                      trustedNowMs()
+                    ).labelAr}
+                  </span>
                   <span dir="ltr" className="whitespace-nowrap opacity-90">{visitDiagText}</span>
                   <button type="button" className="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25"
                     onClick={() => { setVisitingKingdom(null); worldRef.current?.focusHomeKingdom(); }}>
@@ -4233,6 +4400,38 @@ export default function App() {
       {/* Non-pausing Parchment Modals */}
       {awayReport && (
         <AwayReport report={awayReport} onClose={() => setAwayReport(null)} />
+      )}
+
+      {absenceGate && absenceGate.status === 'untrusted' && (
+        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/70 p-4" dir="rtl">
+          <div className="w-full max-w-md rounded-2xl border border-amber-300/40 bg-[#10251f] p-5 text-amber-50 shadow-2xl">
+            <h2 className="text-lg font-bold">التحقق من زمن الغيبة</h2>
+            <p className="mt-3 text-sm leading-7">
+              {absenceGate.report?.absence?.declarationAr ??
+                'الوقت غير موثوق الآن، ولم تُحتسب أي غيبة.'}
+            </p>
+            <p className="mt-2 text-xs leading-6 text-amber-100/80">
+              {absenceGate.report?.absence?.limitsAr ??
+                'الحد الأقصى المحسوب 90 يوم مملكة، والإنتاج يعمل طوال المدة المحسوبة.'}
+            </p>
+            <div className="mt-5 flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={handleAbsenceRetry}
+                className="rounded-xl bg-amber-400 px-4 py-3 font-bold text-[#10251f] disabled:opacity-50"
+              >
+                إعادة محاولة الاتصال
+              </button>
+              <button
+                type="button"
+                onClick={handleAbsenceForfeit}
+                className="rounded-xl border border-amber-200/40 px-4 py-3 font-bold text-amber-50"
+              >
+                الدخول دون احتساب الغيبة
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {bourseModalOpen && (state.level >= 2 || isDeveloperModeActive) && (

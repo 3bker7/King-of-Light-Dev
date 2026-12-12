@@ -112,16 +112,17 @@ export const SAVE_THROTTLE_MS = 2000;
 export const MAX_OFFLINE_GAME_DAYS = 90;
 export const MAX_OFFLINE_SECONDS = MAX_OFFLINE_GAME_DAYS * TICKS_PER_DAY; // 90 game days cap (324,000 real seconds = 90 real hours)
 export const AWAY_MODAL_MIN_SECONDS = 60;
+/** @deprecated V3.93: absence population is no longer compressed by
+ * a flat ±6 clamp; daily growth/shrink runs chronologically under
+ * the declared defection shield in save.ts. Kept for old imports. */
 export const MAX_OFFLINE_POP_DELTA = 6;
 export const READY_PULSE_WINDOW_SECONDS = 5;
-// Board queue #2: ONE offline production window for every offline
-// producer — the chain engine's locked 12-real-hour maintenance
-// window ("offline = survival, not growth"). The save batch path
-// (sea and the other non-chain producers) used to run the full
-// elapsed window (up to 90 days), so one staffed sea landed ~3,600
-// fish per offline month against ~500 eaten; both paths now share
-// this cap, in ticks/seconds (1 tick = 1 real second).
-export const OFFLINE_PRODUCTION_WINDOW_SECONDS = 43_200;
+// V3.93: production runs for the WHOLE externally-bounded absence,
+// exactly as it would live, up to the one declared 90-game-day cap.
+// The old 12-real-hour maintenance window silently stopped every
+// producer while daily/monthly settlements kept running — a
+// different equation from live play, now abolished.
+export const OFFLINE_PRODUCTION_WINDOW_SECONDS = MAX_OFFLINE_SECONDS;
 
 // Board queue #2 — construction funding (صمام البناء + استصناع البناء).
 // The palace release valve may fund CONSTRUCTION only down to this

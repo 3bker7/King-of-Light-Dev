@@ -244,7 +244,7 @@ service cloud.firestore {
       return rise * 5 >= totalSilver * 4 - 4 && rise <= totalSilver;
     }
 
-    // §17 MARKET RECEIPTS + AGGREGATED LEDGER + ESCROW (V3.91,
+    // §17 MARKET RECEIPTS + AGGREGATED LEDGER + ESCROW (V3.93,
     // staged 2026-12-12 — NOT PUBLISHED by the builder; see
     // FIRESTORE_RULES.md §17 for publish order and the public-client
     // impact). Every market mutation must mint ONE permanent,
@@ -510,7 +510,7 @@ service cloud.firestore {
       allow create: if isOwner(uid)
         && request.resource.data.keys().hasOnly([
           'uid', 'nameAr', 'rulerName', 'wx', 'wy',
-          'reputation', 'population', 'provincesCount', 'goldBand', 'updatedAt', 'shape'
+          'reputation', 'population', 'provincesCount', 'goldBand', 'updatedAt', 'shape', 'presenceAt'
         ])
         && request.resource.data.uid == uid
         && request.resource.data.nameAr is string && request.resource.data.nameAr.size() >= 1 && request.resource.data.nameAr.size() <= 40
@@ -522,6 +522,8 @@ service cloud.firestore {
         && isIntInRange(request.resource.data.provincesCount, 0, 6)
         && request.resource.data.goldBand in ['poor', 'mid', 'rich']
         && request.resource.data.updatedAt is int
+        && (!('presenceAt' in request.resource.data)
+            || request.resource.data.presenceAt == request.time)
         && (!('shape' in request.resource.data)
             || (request.resource.data.shape is map
                 && request.resource.data.shape.keys().hasOnly(['cells', 'counts', 'updatedAt'])
@@ -533,7 +535,7 @@ service cloud.firestore {
       allow update: if isOwner(uid)
         && request.resource.data.keys().hasOnly([
           'uid', 'nameAr', 'rulerName', 'wx', 'wy',
-          'reputation', 'population', 'provincesCount', 'goldBand', 'updatedAt', 'shape'
+          'reputation', 'population', 'provincesCount', 'goldBand', 'updatedAt', 'shape', 'presenceAt'
         ])
         && request.resource.data.uid == uid
         && request.resource.data.wx == resource.data.wx
@@ -545,6 +547,8 @@ service cloud.firestore {
         && isIntInRange(request.resource.data.provincesCount, 0, 6)
         && request.resource.data.goldBand in ['poor', 'mid', 'rich']
         && request.resource.data.updatedAt is int
+        && (!('presenceAt' in request.resource.data)
+            || request.resource.data.presenceAt == request.time)
         && (!('shape' in request.resource.data)
             || (request.resource.data.shape is map
                 && request.resource.data.shape.keys().hasOnly(['cells', 'counts', 'updatedAt'])
@@ -558,15 +562,18 @@ service cloud.firestore {
 
     // V3.20: public kingdom shape (real buildings/layout for visits).
     // Building themes + positions only — never gold/citizens.
+    // V3.93: presenceAt is accepted only as the server's own time.
     match /kingdomShapes/{uid} {
       allow read: if isSignedIn();
       allow create, update: if isOwner(uid)
-        && request.resource.data.keys().hasOnly(['uid', 'cells', 'counts', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['uid', 'cells', 'counts', 'updatedAt', 'presenceAt'])
         && request.resource.data.uid == uid
         && request.resource.data.cells is list
         && request.resource.data.cells.size() <= 288
         && request.resource.data.counts is map
-        && request.resource.data.updatedAt is int;
+        && request.resource.data.updatedAt is int
+        && (!('presenceAt' in request.resource.data)
+            || request.resource.data.presenceAt == request.time);
       allow delete: if false;
     }
 
@@ -1540,7 +1547,7 @@ silver (`src/net/marketCurrency.ts` is the client law):
   remain gold-denominated by their own contracts.
 
 
-## §17. MARKET RECEIPTS + LEDGER + ESCROW amendment — STAGED TEXT, **NOT PUBLISHED** (2026-12-12, V3.91 dev only)
+## §17. MARKET RECEIPTS + LEDGER + ESCROW amendment — STAGED TEXT, **NOT PUBLISHED** (2026-12-12, V3.93 dev only)
 
 Defects fixed: buy/collect had no permanent receipt (a network retry
 could buy twice; an interrupted collect zeroed the claim and lost
@@ -1583,11 +1590,11 @@ edit could even raise listing qty). The client law is
   sellers should cancel + relist to gain escrow backing.
 - **Publish order / impact (parent/browser stage — NOT done here)**:
   these rules are stricter than the live ones. Until published,
-  the V3.91 dev client's market mutations fail closed
+  the V3.93 dev client's market mutations fail closed
   (permission-denied, nothing deducted locally). Publishing them
   makes the OLD public client (V0.06) fail closed on market
   mutations too — no money or stock is lost either way, but the
-  public market stops until the public sync carries V3.91. Publish
+  public market stops until the public sync carries V3.93. Publish
   only on the owner's word, ideally together with that sync, then
   live-verify: deposit, list, buy, collect, cancel, retry-after-
   lost-response, and a forged-write denial.

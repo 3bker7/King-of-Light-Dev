@@ -119,8 +119,6 @@ export const PRIVATE_LAND_PRICE_MULTIPLIER = 0.25; // silver-scale balance: citi
 export const PRIVATE_LAND_MAX_SHARE = 0.25;
 export const PRIVATE_BUILD_MAX_RETRIES = 3;
 
-let landRequestSeq = 1;
-
 export interface PrivateLandLedgerItem {
   kind: LedgerKind;
   amount: number;
@@ -1039,9 +1037,11 @@ export function runMonthlyLandRequests(input: {
       (grantSlotUsed < GRANT_REQUESTS_PER_MONTH && cand.plan.grantAsk <= grantCap)
     );
     if (!best) continue;
-    landRequestSeq += 1;
     const newReq: LandRequest = {
-      id: `lreq-${currentMonth}-${best.citizen.id}-${landRequestSeq}`,
+      // Deterministic id (V3.93): a module counter leaked across
+      // kingdoms/reruns and broke absence determinism once the
+      // chronological equation started generating requests.
+      id: `lreq-${currentMonth}-${best.citizen.id}-${best.targetCube.id}-${theme}`,
       citizenId: best.citizen.id,
       cubeId: best.targetCube.id,
       price: best.price,

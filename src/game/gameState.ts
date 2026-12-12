@@ -1541,6 +1541,21 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     ...(hydratedSystemNotices ? { systemNotices: hydratedSystemNotices } : {}),
     muted: Boolean(saved.muted),
     lastSavedAt: saved.lastSavedAt,
+    trustedSavedAt:
+      typeof saved.trustedSavedAt === 'number' &&
+      Number.isFinite(saved.trustedSavedAt)
+        ? Math.trunc(saved.trustedSavedAt)
+        : undefined,
+    absenceShieldFloor:
+      typeof saved.absenceShieldFloor === 'number' &&
+      Number.isFinite(saved.absenceShieldFloor)
+        ? Math.max(0, Math.floor(saved.absenceShieldFloor))
+        : undefined,
+    absenceShieldUntilDay:
+      typeof saved.absenceShieldUntilDay === 'number' &&
+      Number.isFinite(saved.absenceShieldUntilDay)
+        ? Math.max(0, Math.floor(saved.absenceShieldUntilDay))
+        : undefined,
     toasts: [],
     pendingAudioCue: null,
     citizenWealth: hydratedCitizenWealth,
@@ -2326,7 +2341,7 @@ export type GameAction =
       type: 'RESERVE_MARKET_LISTING';
       resource: TradedResourceKey;
       qty: number;
-      /** V3.91 depositStock receipt id — reserve applies once. */
+      /** V3.93 depositStock receipt id — reserve applies once. */
       receiptId?: string;
     }
   | {
@@ -2334,7 +2349,7 @@ export type GameAction =
       resource: TradedResourceKey;
       qty: number;
       toastMessage?: string;
-      /** V3.91 withdrawStock/cancel receipt id — return applies once. */
+      /** V3.93 withdrawStock/cancel receipt id — return applies once. */
       receiptId?: string;
     }
   | {
@@ -2346,7 +2361,7 @@ export type GameAction =
       buyerPaysSilver?: number;
       buyerPays?: number;
       sellerNameAr: string;
-      /** V3.91 buy receipt id — goods credit applies once. With a
+      /** V3.93 buy receipt id — goods credit applies once. With a
        *  receipt, payment already left the proven market wallet, so
        *  the treasury is NOT debited again here. */
       receiptId?: string;
@@ -2354,7 +2369,7 @@ export type GameAction =
   | {
       type: 'APPLY_MARKET_WALLET_DEPOSIT';
       amountSilver: number;
-      /** V3.91 depositSilver receipt id — treasury debit applies once. */
+      /** V3.93 depositSilver receipt id — treasury debit applies once. */
       receiptId: string;
     }
   | {
@@ -2362,7 +2377,7 @@ export type GameAction =
       collectedSilver?: number;
       collectedGold?: number;
       claimUpdatedAt: number;
-      /** V3.91 withdrawSilver receipt id — credit applies once. */
+      /** V3.93 withdrawSilver receipt id — credit applies once. */
       receiptId?: string;
     }
   | {
@@ -2449,7 +2464,7 @@ function placementContext(state: GameState): PlacementContext {
  * processing never passes through here, so it can never accrue play.
  * A rejected/no-op action (same state reference back) signs nothing.
  */
-/** V3.91 exactly-once local market apply: a receipt id already in
+/** V3.93 exactly-once local market apply: a receipt id already in
  *  the ring means this buy/collect/deposit/reserve/return already
  *  landed locally — replaying it (retry, reload recovery, double
  *  dispatch) is a no-op. No receipt id = legacy path, unchanged. */
@@ -2888,7 +2903,13 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           state.level,
           dayTaxMoodDelta,
           nextCitizens,
-          nextTotalMonths
+          nextTotalMonths,
+          {
+            defectionShieldFloor:
+              (state.absenceShieldUntilDay ?? 0) >= nextDay
+                ? state.absenceShieldFloor
+                : undefined,
+          }
         );
         nextWarehouse = peopleRes.warehouse;
         nextPopulation = peopleRes.population;
