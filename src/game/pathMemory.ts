@@ -360,7 +360,25 @@ export function evolveKingdomPathMonth(
   };
 }
 
+// V3.113 perf: path state is immutable between monthly evolutions;
+// cache effects by object identity (production + chain ticks asked
+// twice per absence tick). A new state object misses and recomputes.
+const pathEffectsCache = new WeakMap<object, KingdomPathEffects>();
+let pathEffectsUndefined: KingdomPathEffects | null = null;
+
 export function pathEffects(raw: KingdomPathState | undefined): KingdomPathEffects {
+  if (!raw) {
+    if (!pathEffectsUndefined) pathEffectsUndefined = computePathEffects(raw);
+    return pathEffectsUndefined;
+  }
+  const hit = pathEffectsCache.get(raw);
+  if (hit) return hit;
+  const fx = computePathEffects(raw);
+  pathEffectsCache.set(raw, fx);
+  return fx;
+}
+
+function computePathEffects(raw: KingdomPathState | undefined): KingdomPathEffects {
   const s = sanitizeKingdomPathState(raw);
   const transitionFriction = Math.min(0.3, s.transitionMonths * 0.05);
   return {

@@ -1259,7 +1259,30 @@ export interface ChainPathCell {
  * intermediate cell is transit-legal (never water, never through a
  * building). Used both for travel time and for the in-world carrier visual.
  */
+// V3.113 perf: layout-static path cache. Key = transport route
+// signature (owner/theme/second-theme of every cell + bridges) and
+// endpoints, so a cached route is exactly the BFS result for that
+// layout; any building/bridge change changes the signature.
+// Bounded: cleared whole when full, never stale.
+const chainPathCache = new Map<string, ChainPathCell[] | null>();
+
 export function findChainPathCellList(
+  cubes: Cube[],
+  fromCube: Cube,
+  toCube: Cube,
+  bridges?: readonly Bridge[],
+  knownSignature?: string
+): ChainPathCell[] | null {
+  const cacheKey = `${knownSignature ?? transportRouteSignature(cubes, bridges)}|${fromCube.id}|${toCube.id}`;
+  const cached = chainPathCache.get(cacheKey);
+  if (cached !== undefined) return cached;
+  const result = findChainPathCellListUncached(cubes, fromCube, toCube, bridges);
+  if (chainPathCache.size >= 4096) chainPathCache.clear();
+  chainPathCache.set(cacheKey, result);
+  return result;
+}
+
+function findChainPathCellListUncached(
   cubes: Cube[],
   fromCube: Cube,
   toCube: Cube,
@@ -1340,9 +1363,10 @@ export function findChainPathCells(
   cubes: Cube[],
   fromCube: Cube,
   toCube: Cube,
-  bridges?: readonly Bridge[]
+  bridges?: readonly Bridge[],
+  knownSignature?: string
 ): number | null {
-  const list = findChainPathCellList(cubes, fromCube, toCube, bridges);
+  const list = findChainPathCellList(cubes, fromCube, toCube, bridges, knownSignature);
   return list ? list.length : null;
 }
 
@@ -1357,19 +1381,48 @@ export function transportRouteSignature(
   cubes: Cube[],
   bridges?: readonly Bridge[]
 ): string {
+  // V3.113 perf: identical FNV-1a over the identical character
+  // sequence, fed char-by-char without building template strings or
+  // sorting an already id-ordered cube list (the normal layout).
   let h = 2166136261;
-  const mix = (s: string) => {
-    for (let i = 0; i < s.length; i++) {
-      h ^= s.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
+  const mixChar = (code: number) => {
+    h ^= code;
+    h = Math.imul(h, 16777619);
   };
-  const sorted = [...cubes].sort((a, b) => a.id - b.id);
-  for (const c of sorted) {
-    mix(`${c.id}:${c.owner}:${c.themeId ?? ''}:${c.secondThemeId ?? ''};`);
+  const mixStr = (str: string) => {
+    for (let i = 0; i < str.length; i++) mixChar(str.charCodeAt(i));
+  };
+  const mixInt = (n: number) => mixStr(String(n));
+  let ordered = true;
+  for (let i = 1; i < cubes.length; i++) {
+    if (cubes[i].id < cubes[i - 1].id) { ordered = false; break; }
   }
-  const bs = [...(bridges ?? [])].sort((a, b) => a.id - b.id);
-  for (const b of bs) mix(`B${b.id}:${b.kind}:${b.row},${b.col}:${b.dir};`);
+  const sorted = ordered ? cubes : [...cubes].sort((a, b) => a.id - b.id);
+  for (const c of sorted) {
+    mixInt(c.id); mixChar(58); // :
+    mixStr(c.owner); mixChar(58);
+    if (c.themeId) mixStr(c.themeId);
+    mixChar(58);
+    if (c.secondThemeId) mixStr(c.secondThemeId);
+    mixChar(58);
+    // V3.113: natural blockers are part of the route layout too —
+    // a painted sea / village cell must change the signature (and
+    // the path-cache key), not only built themes.
+    if (c.isVillage) mixChar(118); // v
+    if (c.naturalFeature) mixStr(c.naturalFeature);
+    mixChar(59); // ;
+  }
+  const bs = bridges && bridges.length > 1
+    ? [...bridges].sort((a, b) => a.id - b.id)
+    : bridges ?? [];
+  for (const b of bs) {
+    mixChar(66); // B
+    mixInt(b.id); mixChar(58);
+    mixStr(b.kind); mixChar(58);
+    mixInt(b.row); mixChar(44); // ,
+    mixInt(b.col); mixChar(58);
+    mixStr(b.dir); mixChar(59);
+  }
   return (h >>> 0).toString(36);
 }
 
@@ -2586,7 +2639,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     const fromCube = cubeById.get(job.fromCubeId);
     const toCube = cubeById.get(job.toCubeId);
     if (!fromCube || !toCube) continue;
-    const newPath = findChainPathCells(cubes, fromCube, toCube, input.bridges);
+    const newPath = findChainPathCells(cubes, fromCube, toCube, input.bridges, routeSignature);
     if (newPath === null) {
       // Sealed: freeze every phase except unloading (already at the
       // destination door) and return_blocked (already holding).
@@ -2786,6 +2839,12 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     }
     return value;
   };
+  // V3.113 perf: broker presence cannot change inside one tick.
+  const hasBrokerOnce = cubes.some(
+    (c) => c.owner === 'player' &&
+      (c.themeId === 'shop' || c.themeId === 'grand_market' ||
+       c.secondThemeId === 'shop' || c.secondThemeId === 'grand_market')
+  );
   const nextCubes = cubes.map((cube) => ({ ...cube }));
   const nextCubeById = new Map(nextCubes.map((c) => [c.id, c]));
 
@@ -2837,11 +2896,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         warehouse,
         staffed: staffing.staffedSlots.has(key),
         degraded: cube.degraded ?? false,
-        hasBroker: cubes.some(
-          (c) => c.owner === 'player' &&
-            (c.themeId === 'shop' || c.themeId === 'grand_market' ||
-             c.secondThemeId === 'shop' || c.secondThemeId === 'grand_market')
-        ),
+        hasBroker: hasBrokerOnce,
       });
       if (conditions.length > 0) {
         // Keep the cube's shortage stamp truthful while starved: the
@@ -2900,11 +2955,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
           // sows from his own saved wheat (1 wheat held back as seed).
           // With a shop standing he buys seed there instead — the
           // broker chain is the living path, this is only the floor.
-          const hasBroker = cubes.some(
-            (c) => c.owner === 'player' &&
-              (c.themeId === 'shop' || c.themeId === 'grand_market' ||
-               c.secondThemeId === 'shop' || c.secondThemeId === 'grand_market')
-          );
+          const hasBroker = hasBrokerOnce;
           if (!hasBroker && (store.wheat >= 1 || (warehouse.seeds ?? 0) >= 1) && (warehouse.water ?? 0) >= recipe.usesWarehouseWater) {
             // Crown seed stock is a utility draw (like water) until a
             // broker exists; saved wheat is the floor after it runs out.
@@ -3157,7 +3208,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     // V3.77: destination physical room (20/40 kg, 40/80 L, inbound reserved)
     // is a hard gate at dispatch — never promise beyond capacity.
     if (destKey !== 'warehouse' && !physicalRoomFor(destKey, resource, amount)) return false;
-    const pathCells = findChainPathCells(cubes, fromCube, destCube, input.bridges);
+    const pathCells = findChainPathCells(cubes, fromCube, destCube, input.bridges, routeSignature);
     if (pathCells === null) return false; // no legal street/bridge route: goods wait, never sea
     const source = storeOf(fromKey);
     if (source[resource] < amount) return false;
@@ -3427,7 +3478,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
           freeUnitsFor(destKey, want.resource)
         );
         if (amount <= 0) continue;
-        const pathCells = findChainPathCells(cubes, palace, entry.cube, input.bridges);
+        const pathCells = findChainPathCells(cubes, palace, entry.cube, input.bridges, routeSignature);
         if (pathCells === null) continue;
         const carrier = claimCarrier(palace.id, entry.cube.id);
         if (citizens && !carrier) {
@@ -3660,7 +3711,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         // citizen reserved for the whole cycle. No free citizen =
         // the transfer waits at the warehouse with its reason;
         // never a legacy leg carried by nobody.
-        const pathCells = findChainPathCells(cubes, destCube, whCube, input.bridges);
+        const pathCells = findChainPathCells(cubes, destCube, whCube, input.bridges, routeSignature);
         const carrier = pathCells !== null
           && storeOf(wh.key)[t.good] >= t.qty
           && physicalRoomFor(t.toKey, t.good, t.qty)
@@ -3721,7 +3772,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
             phys.targetStock - whHave, freeUnitsFor(wh.key, good)
           );
           if (amount <= 0) continue;
-          const pathCells = findChainPathCells(cubes, palace, whCube, input.bridges);
+          const pathCells = findChainPathCells(cubes, palace, whCube, input.bridges, routeSignature);
           if (pathCells === null) continue;
           const carrier = claimCarrier(palace.id, wh.cubeId);
           if (citizens && !carrier) {
@@ -3798,7 +3849,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       if (have >= 8 || (warehouse.seeds ?? 0) <= 0) continue;
       const amount = Math.min(CARRY_BATCH, warehouse.seeds ?? 0, 8 - have);
       if (amount <= 0) continue;
-      const pathCells = findChainPathCells(cubes, palace, entry.cube, input.bridges);
+      const pathCells = findChainPathCells(cubes, palace, entry.cube, input.bridges, routeSignature);
       if (pathCells === null) continue;
       const carrier = claimCarrier(palace.id, entry.cube.id);
       if (citizens && !carrier) {
@@ -3853,7 +3904,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
           freeUnitsFor(destKey, good)
         );
         if (amount <= 0) continue;
-        const pathCells = findChainPathCells(cubes, palace, entry.cube, input.bridges);
+        const pathCells = findChainPathCells(cubes, palace, entry.cube, input.bridges, routeSignature);
         if (pathCells === null) continue; // no street route: goods wait
         const carrier = claimCarrier(palace.id, entry.cube.id);
         if (citizens && !carrier) {

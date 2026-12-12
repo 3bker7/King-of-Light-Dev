@@ -40,6 +40,11 @@ import {
   type FreeSpaceViolation,
 } from '../world3d/freeSpace';
 
+
+// V3.113 perf: priority lookup without linear scan per candidate.
+const WORKER_PRIORITY_INDEX = new Map<ThemeId, number>(
+  WORKER_PRIORITY_ORDER.map((t, i) => [t, i] as [ThemeId, number])
+);
 export function makeSlotKey(cubeId: number, slot: SlotIndex): string {
   return `${cubeId}:${slot}`;
 }
@@ -491,7 +496,45 @@ interface WorkerCandidate {
   priorityIndex: number;
 }
 
+// V3.113 perf: staffing depends only on cube layout (owner/themes/
+// builtAt/private owner), population, and the citizens array.
+// Production and chain ticks both ask every absence tick with the
+// same inputs; cache by citizens identity + layout fingerprint.
+// Any layout/citizen-array change misses and recomputes exactly.
+const staffingCache = new WeakMap<Citizen[], Map<string, StaffingStatus>>();
+
 export function computeStaffing(
+  cubes: Cube[],
+  population: number,
+  citizens?: Citizen[]
+): StaffingStatus {
+  if (citizens && citizens.length > 0) {
+    let h = 2166136261;
+    for (const c of cubes) {
+      h = Math.imul(h ^ c.id, 16777619);
+      h = Math.imul(h ^ (c.owner === 'player' ? 1 : c.owner === 'neutral' ? 2 : 3), 16777619);
+      const t0 = c.themeId ?? ''; const t1 = c.secondThemeId ?? '';
+      for (let i = 0; i < t0.length; i++) h = Math.imul(h ^ t0.charCodeAt(i), 16777619);
+      h = Math.imul(h ^ 58, 16777619);
+      for (let i = 0; i < t1.length; i++) h = Math.imul(h ^ t1.charCodeAt(i), 16777619);
+      h = Math.imul(h ^ (c.builtAt ?? 0), 16777619);
+      h = Math.imul(h ^ (c.secondBuiltAt ?? 0), 16777619);
+      h = Math.imul(h ^ (typeof c.privateOwnerId === 'number' ? c.privateOwnerId + 7 : 0), 16777619);
+    }
+    const key = `${population}|${citizens.length}|${h >>> 0}`;
+    let byKey = staffingCache.get(citizens);
+    const hit = byKey?.get(key);
+    if (hit) return hit;
+    const result = computeStaffingUncached(cubes, population, citizens);
+    if (!byKey) { byKey = new Map(); staffingCache.set(citizens, byKey); }
+    if (byKey.size >= 64) byKey.clear();
+    byKey.set(key, result);
+    return result;
+  }
+  return computeStaffingUncached(cubes, population, citizens);
+}
+
+function computeStaffingUncached(
   cubes: Cube[],
   population: number,
   citizens?: Citizen[]
@@ -541,7 +584,7 @@ export function computeStaffing(
         }
       } else {
         // Frozen crown priority staffing
-        const idx = WORKER_PRIORITY_ORDER.indexOf(entry.themeId);
+        const idx = WORKER_PRIORITY_INDEX.get(entry.themeId) ?? -1;
         candidates.push({
           cubeId: cube.id,
           slot: entry.slot,

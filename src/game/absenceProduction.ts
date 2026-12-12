@@ -85,19 +85,69 @@ export interface AbsenceProductionResult {
   skippedTicks: number;
 }
 
-function canonical(value: unknown): string {
-  if (value === null || typeof value !== 'object') {
-    return JSON.stringify(value) ?? 'null';
+// V3.113 perf: unchanged-detection snapshot. The old canonical
+// JSON stringify (sorted keys, full string build) ran on stores/
+// jobs/warehouse every absence tick and dominated long simulations
+// once trade events made most ticks eventful. This is an
+// order-independent dual 32-bit structural hash over the same
+// values: same equality decision, no string building, no sorting.
+// Two independent hashes make a false "unchanged" ~2^-64.
+function hashPair(value: unknown, h: [number, number]): void {
+  if (value === null || value === undefined) {
+    h[0] = Math.imul(h[0] ^ 0x6e, 16777619);
+    h[1] = Math.imul(h[1] ^ 0x6e, 33);
+    return;
+  }
+  const t = typeof value;
+  if (t === 'number') {
+    const str = String(value);
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i);
+      h[0] = Math.imul(h[0] ^ c, 16777619);
+      h[1] = Math.imul(h[1] ^ c, 33);
+    }
+    h[0] = Math.imul(h[0] ^ 0x23, 16777619);
+    h[1] = Math.imul(h[1] ^ 0x23, 33);
+    return;
+  }
+  if (t === 'string' || t === 'boolean') {
+    const str = String(value);
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i);
+      h[0] = Math.imul(h[0] ^ c, 16777619);
+      h[1] = Math.imul(h[1] ^ c, 33);
+    }
+    h[0] = Math.imul(h[0] ^ 0x24, 16777619);
+    h[1] = Math.imul(h[1] ^ 0x24, 33);
+    return;
   }
   if (Array.isArray(value)) {
-    return `[${value.map(canonical).join(',')}]`;
+    h[0] = Math.imul(h[0] ^ (0x5b + value.length), 16777619);
+    h[1] = Math.imul(h[1] ^ (0x5b + value.length), 33);
+    for (const item of value) hashPair(item, h);
+    h[0] = Math.imul(h[0] ^ 0x5d, 16777619);
+    h[1] = Math.imul(h[1] ^ 0x5d, 33);
+    return;
   }
   const obj = value as Record<string, unknown>;
-  return `{${Object.keys(obj)
-    .sort()
-    .filter((k) => obj[k] !== undefined)
-    .map((k) => `${JSON.stringify(k)}:${canonical(obj[k])}`)
-    .join(',')}}`;
+  let sum0 = 0; let sum1 = 0; let count = 0;
+  for (const k of Object.keys(obj)) {
+    if (obj[k] === undefined) continue;
+    const e: [number, number] = [2166136261, 5381];
+    hashPair(k, e);
+    hashPair(obj[k], e);
+    sum0 = (sum0 + e[0]) | 0;
+    sum1 = (sum1 + e[1]) | 0;
+    count++;
+  }
+  h[0] = Math.imul(h[0] ^ (sum0 + count), 16777619);
+  h[1] = Math.imul(h[1] ^ (sum1 + count), 33);
+}
+
+function canonical(value: unknown): string {
+  const h: [number, number] = [2166136261, 5381];
+  hashPair(value, h);
+  return `${h[0] >>> 0}:${h[1] >>> 0}`;
 }
 
 function cycleSecondsFor(cube: Cube, slot: SlotIndex): number {
@@ -144,24 +194,41 @@ export function advanceAbsenceProduction(
 
   const totalSeconds = Math.max(0, Math.floor(input.seconds));
   let elapsed = 0;
+  // V3.113 perf: canonical snapshots are reused across ticks — the
+  // after-state of tick N is the before-state of tick N+1, so each
+  // state is stringified once, not twice. Exact same comparisons.
+  let snapWarehouse: string | null = null;
+  let snapStores: string | null = null;
+  let snapTotals: string | null = null;
+  let snapJobs: string | null = null;
+  let snapGold: string | null = null;
+  // V3.113 perf: a tick with trade events can never be skipped, so
+  // snapshotting around it is pure waste (the dominant cost once a
+  // kingdom trades most ticks). Snapshots are taken only when the
+  // previous tick was trade-free; skipping a jump is always exact,
+  // it only runs the next tick normally. First quiet tick after
+  // trading runs unsnapshotted, the second resumes jumping.
+  let prevTradeFree = true;
+  const goldSnap = () => canonical({
+    gold: gold.gold,
+    treasurySilver: gold.treasurySilver ?? 0,
+    citizenWealth: gold.citizenWealth,
+    palaceGold: gold.palaceOfPeople.gold,
+    palaceSilver: gold.palaceOfPeople.silver ?? 0,
+    bankGold: gold.peoplesBank.gold,
+    ledgerLength: gold.ledger.length,
+  });
 
   while (elapsed < totalSeconds) {
-    const beforeWarehouse = canonical(warehouse);
-    const beforeStores = canonical(chains.stores);
-    const beforeTotals = canonical(chains.totals);
-    const beforeJobs = canonical(chains.jobs);
-    const beforeGold = canonical({
-      gold: gold.gold,
-      treasurySilver: gold.treasurySilver ?? 0,
-      citizenWealth: gold.citizenWealth,
-      palaceGold: gold.palaceOfPeople.gold,
-      palaceSilver: gold.palaceOfPeople.silver ?? 0,
-      bankGold: gold.peoplesBank.gold,
-      ledgerLength: gold.ledger.length,
-    });
-    const beforeCubeProgress = new Map(
-      cubes.map((c) => [c.id, [c.progress, c.secondProgress] as const])
-    );
+    const doSnap = prevTradeFree;
+    const beforeWarehouse = doSnap ? (snapWarehouse ?? canonical(warehouse)) : null;
+    const beforeStores = doSnap ? (snapStores ?? canonical(chains.stores)) : null;
+    const beforeTotals = doSnap ? (snapTotals ?? canonical(chains.totals)) : null;
+    const beforeJobs = doSnap ? (snapJobs ?? canonical(chains.jobs)) : null;
+    const beforeGold = doSnap ? (snapGold ?? goldSnap()) : null;
+    const beforeCubeIds = cubes.map((c) => c.id);
+    const beforeProgress = cubes.map((c) => c.progress);
+    const beforeSecondProgress = cubes.map((c) => c.secondProgress);
     const beforeChainProgress = { ...chains.progress };
     const beforeTotalsByKey = { ...chains.totals };
     const nowTotalGameMinutes =
@@ -267,30 +334,32 @@ export function advanceAbsenceProduction(
     const remaining = totalSeconds - elapsed;
     if (remaining <= 0) break;
 
+    prevTradeFree = chain.tradeEvents.length === 0;
+    if (!doSnap || !prevTradeFree) {
+      snapWarehouse = snapStores = snapTotals = snapJobs = snapGold = null;
+      continue;
+    }
+    snapWarehouse = canonical(warehouse);
+    snapStores = canonical(chains.stores);
+    snapTotals = canonical(chains.totals);
+    snapJobs = canonical(chains.jobs);
+    snapGold = goldSnap();
     const unchanged =
-      chain.tradeEvents.length === 0 &&
-      canonical(warehouse) === beforeWarehouse &&
-      canonical(chains.stores) === beforeStores &&
-      canonical(chains.totals) === beforeTotals &&
-      canonical(chains.jobs) === beforeJobs &&
-      canonical({
-        gold: gold.gold,
-        treasurySilver: gold.treasurySilver ?? 0,
-        citizenWealth: gold.citizenWealth,
-        palaceGold: gold.palaceOfPeople.gold,
-        palaceSilver: gold.palaceOfPeople.silver ?? 0,
-        bankGold: gold.peoplesBank.gold,
-        ledgerLength: gold.ledger.length,
-      }) === beforeGold;
+      snapWarehouse === beforeWarehouse &&
+      snapStores === beforeStores &&
+      snapTotals === beforeTotals &&
+      snapJobs === beforeJobs &&
+      snapGold === beforeGold;
     if (!unchanged) continue;
 
     let jump = remaining;
     const productionDeltas = new Map<string, number>();
     const chainDeltas = new Map<string, number>();
 
-    for (const cube of cubes) {
-      const before = beforeCubeProgress.get(cube.id);
-      if (!before) continue;
+    for (let ci = 0; ci < cubes.length; ci++) {
+      const cube = cubes[ci];
+      if (beforeCubeIds[ci] !== cube.id) continue;
+      const before = [beforeProgress[ci], beforeSecondProgress[ci]] as const;
       for (const slot of [0, 1] as SlotIndex[]) {
         const themeId = slot === 0 ? cube.themeId : cube.secondThemeId;
         if (!themeId) continue;
