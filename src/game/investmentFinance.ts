@@ -96,9 +96,12 @@ export function pickRichPartner(input: {
     const bestRank = best
       ? best.wealthClass === 'investor' ? 2 : best.wealthClass === 'rich' ? 1 : 0
       : -1;
+    // V3.97: smallest sufficient partner, not richest every time —
+    // spreads financing opportunity/risk and prevents repeated
+    // concentration in one citizen.
     if (
       !best || rank > bestRank ||
-      (rank === bestRank && wealth > clean(best.wealth))
+      (rank === bestRank && wealth < clean(best.wealth))
     ) {
       best = c;
     }

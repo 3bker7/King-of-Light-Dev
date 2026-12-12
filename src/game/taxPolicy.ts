@@ -61,7 +61,8 @@ export interface WageTaxTransformResult {
 export function applyWageTaxTransform(
   grossWage: number,
   policy: TaxPolicy,
-  availableTreasuryGold: number = Infinity
+  availableTreasuryGold: number = Infinity,
+  citizenWealthGold: number = 0
 ): WageTaxTransformResult {
   const w = Math.max(0, Math.floor(grossWage));
   if (w === 0 || policy.mode === 'none' || policy.percent <= 0) {
@@ -83,7 +84,12 @@ export function applyWageTaxTransform(
       w,
       Math.round(w * (1 + safePolicy.percent / 100))
     );
-    const desiredBonus = desiredCredit - w;
+    // V3.97 need taper: a wage grant is support, not a universal
+    // top-up for the already-rich. Full below middle band (140),
+    // linearly to zero at rich entry (420) — same bands as classes.
+    const wealth = Math.max(0, citizenWealthGold);
+    const taper = wealth <= 140 ? 1 : wealth >= 420 ? 0 : (420 - wealth) / 280;
+    const desiredBonus = Math.floor((desiredCredit - w) * taper);
     const cap = Number.isFinite(availableTreasuryGold)
       ? Math.max(0, Math.floor(availableTreasuryGold))
       : desiredBonus;

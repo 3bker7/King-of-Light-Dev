@@ -626,7 +626,7 @@ export function distributePayrollToCitizens(
   let remainingGrantGold = availableGrantGold;
 
   for (const alloc of grossAllocations) {
-    const tr = applyWageTaxTransform(alloc.gross, taxPolicy, remainingGrantGold);
+    const tr = applyWageTaxTransform(alloc.gross, taxPolicy, remainingGrantGold, alloc.citizen.wealth);
     alloc.citizen.wealth += tr.credit;
     totalCredited += tr.credit;
     taxWithheld += tr.withheld;

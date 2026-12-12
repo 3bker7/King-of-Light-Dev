@@ -422,7 +422,7 @@ export function runPrivatePayroll(input: {
     const wage = Math.max(0, Math.floor(ad.wage));
     if (owner.wealth >= wage) {
       owner.wealth -= wage;
-      const tr = applyWageTaxTransform(wage, policy, remainingGrantGold);
+      const tr = applyWageTaxTransform(wage, policy, remainingGrantGold, worker.wealth);
       worker.wealth += tr.credit;
       if (input.politicsEnabled === true && tr.withheld > 0) {
         // §5 collection gap: the worker is withheld in full (his pay

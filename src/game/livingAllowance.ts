@@ -163,7 +163,7 @@ export function measureHouseholdIncome(input: {
       // not the gross table wage. A 45% take leaves 55% in hand; a 25%
       // grant bonus is real income and must not be paid twice.
       income += input.taxPolicy
-        ? applyWageTaxTransform(wage, input.taxPolicy).credit
+        ? applyWageTaxTransform(wage, input.taxPolicy, Infinity, m.wealth).credit
         : wage;
     }
   }
@@ -290,22 +290,30 @@ export function runLivingAllowance(input: {
       paidGold: 0,
     };
     recipients.push(record);
-    const payable = Math.min(dueGold, remainingCap, Math.max(0, goldSlice.gold));
-    if (payable <= 0) continue;
-    const tx = transferGold(goldSlice, {
-      from: 'treasury',
-      to: 'citizens',
-      citizenId: head.id,
-      amount: payable,
-      kind: 'gift',
-      labelAr: 'معونة معيشة',
+  }
+  // V3.97 fairness: when cap binds, allocate proportionally to measured
+  // due — household-id order must not starve later households entirely.
+  const budget = Math.min(remainingCap, Math.max(0, goldSlice.gold), totalDue);
+  if (budget > 0 && totalDue > 0) {
+    let allocated = 0;
+    const shares = recipients.map((r) => {
+      const exact = (budget * r.dueGold) / totalDue;
+      const base = Math.min(r.dueGold, Math.floor(exact));
+      allocated += base;
+      return { r, base, frac: exact - Math.floor(exact) };
     });
-    if (!tx.ok) continue;
-    goldSlice = tx.state;
-    remainingCap -= payable;
-    totalPaid += payable;
-    record.paidGold = payable;
-    ledgerItems.push({ kind: 'gift', amount: payable, labelAr: 'معونة معيشة' });
+    shares.sort((a,b)=>b.frac-a.frac || a.r.householdId-b.r.householdId);
+    for (const sh of shares) {
+      if (allocated >= budget) break;
+      if (sh.base < sh.r.dueGold) { sh.base++; allocated++; }
+    }
+    for (const { r, base: payable } of shares) {
+      if (payable <= 0) continue;
+      const tx = transferGold(goldSlice, { from:'treasury', to:'citizens', citizenId:r.headId, amount:payable, kind:'gift', labelAr:'معونة معيشة' });
+      if (!tx.ok) continue;
+      goldSlice = tx.state; totalPaid += payable; r.paidGold = payable;
+      ledgerItems.push({ kind:'gift', amount:payable, labelAr:'معونة معيشة' });
+    }
   }
 
   return {

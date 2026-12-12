@@ -300,14 +300,36 @@ for (const r of results) {
     r.adultIncomePoorPct !== null && r.adultIncomePoorPct <= poorCap, `${r.adultIncomePoorPct}%`);
 }
 
-// Divergence, not a fixed balance value: same seed, different rulers
-// must not land on identical kingdoms.
+// Divergence + احمد dissimilarity rule (2026-12-12): kingdom
+// similarity must not reach 15%. Similarity = mean per-dimension
+// overlap (1 - capped relative difference) over decision-linked
+// economy/movement outcomes: population, treasury, satisfaction,
+// wealthy, income-poverty, employment, deaths, emigration, basket
+// index, top-10 share. Same seed, different rulers.
+function kingdomSimilarity(a: RunResult, b: RunResult): number {
+  const dims: Array<[number, number]> = [
+    [a.popEnd,b.popEnd],[a.goldEnd,b.goldEnd],[a.satisfaction,b.satisfaction],
+    [a.wealthyPct??0,b.wealthyPct??0],[a.adultIncomePoorPct??0,b.adultIncomePoorPct??0],
+    [a.adultEmploymentPct??0,b.adultEmploymentPct??0],[a.deaths,b.deaths],
+    [a.emigrated,b.emigrated],[a.basketIndex,b.basketIndex],[a.top10WealthPct,b.top10WealthPct],
+  ];
+  const overlaps = dims.map(([x,y]) => {
+    const scale = Math.max(Math.abs(x), Math.abs(y), 1);
+    return 1 - Math.min(1, Math.abs(x-y)/scale);
+  });
+  return overlaps.reduce((t,v)=>t+v,0)/overlaps.length;
+}
 if (PATTERN_NAMES.length > 1) {
   for (const seed of SEEDS) {
     const cells = results.filter((r) => r.seed === seed);
-    const distinct = new Set(cells.map((r) => `${r.popEnd}/${r.goldEnd}/${r.satisfaction}`));
-    check(`seed ${seed}: ruling patterns diverge`, distinct.size > 1,
-      cells.map((r) => `${r.pattern}:${r.popEnd}/${r.goldEnd}/${r.satisfaction}`).join(' '));
+    let maxSim = 0; let pair = '';
+    for (let i=0;i<cells.length;i++) for (let j=i+1;j<cells.length;j++) {
+      const sim = kingdomSimilarity(cells[i], cells[j]);
+      if (sim > maxSim) { maxSim = sim; pair = `${cells[i].pattern}~${cells[j].pattern}`; }
+    }
+    console.log(`SIMILARITY seed=${seed} max=${r2(maxSim*100)}% pair=${pair}`);
+    check(`seed ${seed}: kingdom similarity < 15%`, maxSim < 0.15,
+      `max ${(maxSim*100).toFixed(2)}% ${pair}`);
   }
 }
 
