@@ -22,7 +22,7 @@
  */
 import { THEMES, pastureSpecFor } from './constants';
 import type { Bridge } from './bridges';
-import { advanceChainTick, isChainTheme } from './chains';
+import { advanceChainTick, chainSlotKeys, isChainTheme, transportRouteSignature } from './chains';
 import type { GoldStateSlice } from './goldLedger';
 import { recordBourseReceipts } from './houses';
 import {
@@ -92,6 +92,26 @@ export interface AbsenceProductionResult {
 // order-independent dual 32-bit structural hash over the same
 // values: same equality decision, no string building, no sorting.
 // Two independent hashes make a false "unchanged" ~2^-64.
+// V3.114 perf: allocation-free hash. Integer fast path (no String
+// build), cached key hashes, no per-entry array. Internal equality
+// check only — never persisted — so the hash values may differ from
+// V3.113 while the unchanged/changed decision stays exact up to the
+// same dual-32-bit collision bound.
+const KEY_HASH_CACHE = new Map<string, [number, number]>();
+function keyHash(k: string): [number, number] {
+  let hit = KEY_HASH_CACHE.get(k);
+  if (hit) return hit;
+  let a = 2166136261; let b = 5381;
+  for (let i = 0; i < k.length; i++) {
+    const c = k.charCodeAt(i);
+    a = Math.imul(a ^ c, 16777619);
+    b = Math.imul(b ^ c, 33);
+  }
+  hit = [a, b];
+  if (KEY_HASH_CACHE.size >= 512) KEY_HASH_CACHE.clear();
+  KEY_HASH_CACHE.set(k, hit);
+  return hit;
+}
 function hashPair(value: unknown, h: [number, number]): void {
   if (value === null || value === undefined) {
     h[0] = Math.imul(h[0] ^ 0x6e, 16777619);
@@ -100,11 +120,22 @@ function hashPair(value: unknown, h: [number, number]): void {
   }
   const t = typeof value;
   if (t === 'number') {
-    const str = String(value);
-    for (let i = 0; i < str.length; i++) {
-      const c = str.charCodeAt(i);
-      h[0] = Math.imul(h[0] ^ c, 16777619);
-      h[1] = Math.imul(h[1] ^ c, 33);
+    const n = value as number;
+    if (Number.isInteger(n)) {
+      h[0] = Math.imul(h[0] ^ (n | 0), 16777619);
+      h[1] = Math.imul(h[1] ^ (n | 0), 33);
+      const hi = Math.floor(n / 4294967296);
+      if (hi !== 0) {
+        h[0] = Math.imul(h[0] ^ hi, 16777619);
+        h[1] = Math.imul(h[1] ^ hi, 33);
+      }
+    } else {
+      const str = String(n);
+      for (let i = 0; i < str.length; i++) {
+        const c = str.charCodeAt(i);
+        h[0] = Math.imul(h[0] ^ c, 16777619);
+        h[1] = Math.imul(h[1] ^ c, 33);
+      }
     }
     h[0] = Math.imul(h[0] ^ 0x23, 16777619);
     h[1] = Math.imul(h[1] ^ 0x23, 33);
@@ -133,8 +164,8 @@ function hashPair(value: unknown, h: [number, number]): void {
   let sum0 = 0; let sum1 = 0; let count = 0;
   for (const k of Object.keys(obj)) {
     if (obj[k] === undefined) continue;
-    const e: [number, number] = [2166136261, 5381];
-    hashPair(k, e);
+    const kh = keyHash(k);
+    const e: [number, number] = [kh[0], kh[1]];
     hashPair(obj[k], e);
     sum0 = (sum0 + e[0]) | 0;
     sum1 = (sum1 + e[1]) | 0;
@@ -219,6 +250,9 @@ export function advanceAbsenceProduction(
     ledgerLength: gold.ledger.length,
   });
 
+  // V3.114 perf: layout-static hints, computed once per segment.
+  const routeSignatureHint = transportRouteSignature(cubes, input.bridges);
+  const validSlotKeysHint = chainSlotKeys(cubes);
   while (elapsed < totalSeconds) {
     const doSnap = prevTradeFree;
     const beforeWarehouse = doSnap ? (snapWarehouse ?? canonical(warehouse)) : null;
@@ -226,10 +260,12 @@ export function advanceAbsenceProduction(
     const beforeTotals = doSnap ? (snapTotals ?? canonical(chains.totals)) : null;
     const beforeJobs = doSnap ? (snapJobs ?? canonical(chains.jobs)) : null;
     const beforeGold = doSnap ? (snapGold ?? goldSnap()) : null;
-    const beforeCubeIds = cubes.map((c) => c.id);
-    const beforeProgress = cubes.map((c) => c.progress);
-    const beforeSecondProgress = cubes.map((c) => c.secondProgress);
-    const beforeChainProgress = { ...chains.progress };
+    // V3.114 perf: progress mirrors are only read by the jump
+    // calculation, which requires a snapshot tick — allocate only then.
+    const beforeCubeIds = doSnap ? cubes.map((c) => c.id) : null;
+    const beforeProgress = doSnap ? cubes.map((c) => c.progress) : null;
+    const beforeSecondProgress = doSnap ? cubes.map((c) => c.secondProgress) : null;
+    const beforeChainProgress = doSnap ? { ...chains.progress } : null;
     const beforeTotalsByKey = { ...chains.totals };
     const nowTotalGameMinutes =
       input.startTotalGameMinutes + elapsed * 0.4;
@@ -283,6 +319,8 @@ export function advanceAbsenceProduction(
       bridges: input.bridges,
       privateAds: input.privateAds,
       gold: { ...gold, citizens },
+      routeSignatureHint,
+      validSlotKeysHint,
     });
     cubes = chain.cubes;
     warehouse = chain.warehouse;
@@ -358,8 +396,8 @@ export function advanceAbsenceProduction(
 
     for (let ci = 0; ci < cubes.length; ci++) {
       const cube = cubes[ci];
-      if (beforeCubeIds[ci] !== cube.id) continue;
-      const before = [beforeProgress[ci], beforeSecondProgress[ci]] as const;
+      if (beforeCubeIds![ci] !== cube.id) continue;
+      const before = [beforeProgress![ci], beforeSecondProgress![ci]] as const;
       for (const slot of [0, 1] as SlotIndex[]) {
         const themeId = slot === 0 ? cube.themeId : cube.secondThemeId;
         if (!themeId) continue;
@@ -385,7 +423,7 @@ export function advanceAbsenceProduction(
       }
     }
     for (const [key, current] of Object.entries(chains.progress)) {
-      const before = beforeChainProgress[key] ?? 0;
+      const before = beforeChainProgress![key] ?? 0;
       const delta = current - before;
       if (delta < 0) jump = 0;
       else if (delta > 0 && !chainDeltas.has(key)) chainDeltas.set(key, delta);

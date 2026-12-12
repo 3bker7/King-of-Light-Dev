@@ -502,6 +502,19 @@ interface WorkerCandidate {
 // same inputs; cache by citizens identity + layout fingerprint.
 // Any layout/citizen-array change misses and recomputes exactly.
 const staffingCache = new WeakMap<Citizen[], Map<string, StaffingStatus>>();
+// V3.114 perf: cached theme codes for the layout fingerprint
+// (internal cache key only; staffing result unchanged).
+const THEME_CODE_CACHE = new Map<string, number>();
+function themeCode(themeId: string | null | undefined): number {
+  if (!themeId) return 0;
+  let hit = THEME_CODE_CACHE.get(themeId);
+  if (hit === undefined) {
+    hit = 2166136261;
+    for (let i = 0; i < themeId.length; i++) hit = Math.imul(hit ^ themeId.charCodeAt(i), 16777619);
+    THEME_CODE_CACHE.set(themeId, hit);
+  }
+  return hit;
+}
 
 export function computeStaffing(
   cubes: Cube[],
@@ -513,10 +526,9 @@ export function computeStaffing(
     for (const c of cubes) {
       h = Math.imul(h ^ c.id, 16777619);
       h = Math.imul(h ^ (c.owner === 'player' ? 1 : c.owner === 'neutral' ? 2 : 3), 16777619);
-      const t0 = c.themeId ?? ''; const t1 = c.secondThemeId ?? '';
-      for (let i = 0; i < t0.length; i++) h = Math.imul(h ^ t0.charCodeAt(i), 16777619);
+      h = Math.imul(h ^ themeCode(c.themeId), 16777619);
       h = Math.imul(h ^ 58, 16777619);
-      for (let i = 0; i < t1.length; i++) h = Math.imul(h ^ t1.charCodeAt(i), 16777619);
+      h = Math.imul(h ^ themeCode(c.secondThemeId), 16777619);
       h = Math.imul(h ^ (c.builtAt ?? 0), 16777619);
       h = Math.imul(h ^ (c.secondBuiltAt ?? 0), 16777619);
       h = Math.imul(h ^ (typeof c.privateOwnerId === 'number' ? c.privateOwnerId + 7 : 0), 16777619);

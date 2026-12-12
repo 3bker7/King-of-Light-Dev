@@ -764,8 +764,21 @@ function emptyStore(): BuildingStore {
  * arithmetic must never see undefined.
  */
 export function normalizeStore(store: Partial<BuildingStore> | undefined): BuildingStore {
+  if (!store) return emptyStore();
+  // V3.114 perf: a complete, already-normalized store (the tick-to-
+  // tick common case) clones by spread; anything partial/forged
+  // takes the exact rebuild path below, extra keys dropped as before.
+  let complete = Object.keys(store).length === CHAIN_RESOURCE_KEYS.length;
+  if (complete) {
+    for (const key of CHAIN_RESOURCE_KEYS) {
+      const value = store[key];
+      if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || Math.floor(value) !== value) {
+        complete = false; break;
+      }
+    }
+  }
+  if (complete) return { ...(store as BuildingStore) };
   const out = emptyStore();
-  if (!store) return out;
   for (const key of CHAIN_RESOURCE_KEYS) {
     const value = store[key];
     out[key] =
@@ -778,7 +791,7 @@ export function slotTheme(cube: Cube, slot: SlotIndex): ThemeId | null {
   return slot === 0 ? cube.themeId : cube.secondThemeId;
 }
 
-function chainSlotKeys(cubes: Cube[]): Set<string> {
+export function chainSlotKeys(cubes: Cube[]): Set<string> {
   const keys = new Set<string>();
   for (const cube of cubes) {
     if (cube.owner !== 'player') continue;
@@ -2081,6 +2094,15 @@ export interface ChainTickInput {
   /** V3.112: filled private seats whose next wage bill is protected
    * from input purchases (working-capital priority). */
   privateAds?: readonly PrivateAd[];
+  /** V3.114 perf: layout-static hints from the absence segment.
+   * Layout (owner/themes/natural/village/bridges) cannot change
+   * inside one absence segment — production/chain ticks mutate
+   * progress/stores/jobs only — so the segment computes the route
+   * signature and valid slot keys once and passes them in. Values
+   * are identical to recomputing every tick; live callers omit
+   * them and recompute as before. */
+  routeSignatureHint?: string;
+  validSlotKeysHint?: ReadonlySet<string>;
 }
 
 /**
@@ -2141,6 +2163,29 @@ export interface ChainTickResult {
    * when the input carried one; the caller adopts it wholesale). */
   gold?: GoldStateSlice;
 }
+
+// V3.114 perf: static label record, built once not per tick.
+const ORDER_RESOURCE_AR: Record<ChainResourceKey, string> = {
+  seeds: 'بذور قمح',
+  wheat: 'قمح',
+  flour: 'دقيق',
+  bread: 'خبز',
+  cotton: 'قطن',
+  flax: 'كتان',
+  cloth: 'قماش',
+  clothes: 'ملابس',
+  hide: 'جلد خام',
+  leather: 'جلد مدبوغ',
+  shoes: 'حذاء',
+  tools: 'أدوات',
+  meal: 'وجبة',
+  drink: 'مشروب',
+  fish: 'سمك',
+  crops: 'خضروات',
+  fruit: 'فاكهة',
+  lamb: 'لحم ضأن',
+  beef: 'لحم بقر',
+};
 
 export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   const { cubes, population, citizens } = input;
@@ -2227,14 +2272,14 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   };
 
   const cubeById = new Map(cubes.map((c) => [c.id, c]));
-  const validKeys = chainSlotKeys(cubes);
+  const validKeys = input.validSlotKeysHint ?? chainSlotKeys(cubes);
 
   // ── V3.88 transport identity ─────────────────────────────────────
   // One leg = one real eligible citizen, reserved exclusively for
   // the whole reservation/loading/walking/unloading cycle. No free
   // citizen = the goods stay at the source and transportWait names
   // why in Arabic; a drawn substitute body never exists.
-  const routeSignature = transportRouteSignature(cubes, input.bridges);
+  const routeSignature = input.routeSignatureHint ?? transportRouteSignature(cubes, input.bridges);
   const citizenById = new Map((citizens ?? []).map((c) => [c.id, c]));
   const reservedCarriers = new Set<number>();
   let transportWait: ChainState['transportWait'] =
@@ -2354,27 +2399,6 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   // No transfer ever runs without its ledger entry: transferGold logs
   // every treasury-involving move, and every leg here involves the
   // treasury on at least one side (the clearing house).
-  const ORDER_RESOURCE_AR: Record<ChainResourceKey, string> = {
-    seeds: 'بذور قمح',
-    wheat: 'قمح',
-    flour: 'دقيق',
-    bread: 'خبز',
-    cotton: 'قطن',
-    flax: 'كتان',
-    cloth: 'قماش',
-    clothes: 'ملابس',
-    hide: 'جلد خام',
-    leather: 'جلد مدبوغ',
-    shoes: 'حذاء',
-    tools: 'أدوات',
-    meal: 'وجبة',
-    drink: 'مشروب',
-    fish: 'سمك',
-    crops: 'خضروات',
-    fruit: 'فاكهة',
-    lamb: 'لحم ضأن',
-    beef: 'لحم بقر',
-  };
   let goldSlice: GoldStateSlice | undefined = input.gold;
   // The books' sales/purchases lines for this tick, keyed by business
   // cube. Recorded at settlement time, applied to the tick's output
