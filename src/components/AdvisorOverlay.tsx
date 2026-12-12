@@ -774,7 +774,8 @@ export function AdvisorOverlay({
                     <div className="text-[#4F3F2B] font-bold tabular-nums-latin">
                       الأرض {req.price} + المشروع {projectCost} + رأس مال عامل {workingCapitalGold}
                       {' '}+ احتياطي {reserveGold}
-                      {' '}· يمتلك {req.selfContribution} · عجزه {grantAsk} ذهب يُموَّل لا يُمنح
+                      {' '}· يمتلك {req.selfContribution} · عجز الأصل {grantAsk} ذهب يُموَّل لا يُمنح
+                      {workingCapitalGold > 0 ? ` · رأس المال العامل ${workingCapitalGold} التزام شهري من المبيعات واحتياطيه، لا يُطلب مقدمًا` : ''}
                       {' '}· الخزينة {state.gold}
                     </div>
                     <div className="text-[#4F3F2B] font-bold tabular-nums-latin">

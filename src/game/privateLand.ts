@@ -562,17 +562,24 @@ export function computeInvestmentPlan(input: {
   const reserveShortfallGold = reserveGold - reserveSelfGold;
   const selfForAssetAndCapital = Math.max(0, selfContribution - reserveGold);
   const assetFinancingGold = Math.max(0, assetCostGold - selfForAssetAndCapital);
-  const workingCapitalFinancingGold = Math.max(
-    0,
-    workingCapitalGold - Math.max(0, selfForAssetAndCapital - assetCostGold)
-  );
+  // V3.106 staged working capital (measured seed11 no-tax): the
+  // bakery ask was 87-91 of which 25 was two months of crew wages
+  // demanded upfront, while the citizen syndicate pool above the
+  // partner reserve reached only ~49-86 — the chain's last link
+  // never born in 36 months. Wages are a monthly obligation paid
+  // from real sales with the founder's own reserve as float; they
+  // are not an upfront asset. Financing therefore covers the
+  // asset deficit only; the working-capital need stays named in
+  // the plan/advisor (workingCapitalGold) and is met month by
+  // month, never minted or gifted.
+  const workingCapitalFinancingGold = 0;
   return {
     landPrice,
     projectCost,
     reserveGold,
     workingCapitalGold,
     planTotal,
-    grantAsk: assetFinancingGold + workingCapitalFinancingGold,
+    grantAsk: assetFinancingGold,
     selfContribution,
     assetCostGold,
     assetFinancingGold,
@@ -1791,6 +1798,12 @@ export function sanitizePrivateLandOnHydrate(
           ? { projectCost: Math.max(0, Math.floor(rawSignal.projectCost)) } : {}),
         ...(typeof rawSignal.planTotal === 'number' && Number.isFinite(rawSignal.planTotal)
           ? { planTotal: Math.max(0, Math.floor(rawSignal.planTotal)) } : {}),
+        ...(typeof rawSignal.workingCapitalGold === 'number' && Number.isFinite(rawSignal.workingCapitalGold)
+          ? { workingCapitalGold: Math.max(0, Math.floor(rawSignal.workingCapitalGold)) } : {}),
+        ...(typeof rawSignal.assetFinancingGold === 'number' && Number.isFinite(rawSignal.assetFinancingGold)
+          ? { assetFinancingGold: Math.max(0, Math.floor(rawSignal.assetFinancingGold)) } : {}),
+        ...(typeof rawSignal.workingCapitalFinancingGold === 'number' && Number.isFinite(rawSignal.workingCapitalFinancingGold)
+          ? { workingCapitalFinancingGold: Math.max(0, Math.floor(rawSignal.workingCapitalFinancingGold)) } : {}),
       });
     }
   }
