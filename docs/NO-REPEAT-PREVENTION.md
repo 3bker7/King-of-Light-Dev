@@ -1324,3 +1324,26 @@ rule; reserve is now plot-based only, elite status is earned.
 Guard: tests/v362-economy-transfer-test.ts (fail-first). Rule:
 when a class band changes, grep every consumer of CLASS_BANDS
 before measuring; a descriptive band must not size money flows.
+
+## V3.63-V3.72 economy causes (2026-12-12)
+V3.62 measured negative (balanced -16.3, investor -27.2, rich 2.3%).
+Causes fixed one version each, fail-first: V3.63 chain-balance gate
+(downstream signal redirected to bottleneck upstream by recipe
+throughput, transitive); V3.64 grant rhythm (one grant request per
+month, none while pending, cap 25% of treasury surplus above 3
+months payroll, self-contribution 65%); V3.65 crown wholesale
+priority (private chain consumers buy warehouse stock first on paid
+legs); V3.66 business tax only above owner half-plot reserve; V3.67
+real capital score (land-equivalent + build cost, not flat 60);
+V3.68 unified project ledger (tax line in books, profit vs liquidity
+separate); V3.69 working capital separate from reserve; V3.70 chain
+profitability margin gate; V3.71 rich = net worth AND liquidity
+floor; V3.72 founder personas (motivation/memory/risk). NoorBrain
+shadow NOT merged into the live economy.
+Measured 6 seeds x 36 months, flows 25-36 (economy-v372-2026-12-12):
+balanced surplus +33.7/mo, rich 7.9%, poverty 47.6, arrears 0, wages
+full; investor surplus +36.6/mo, rich 8.9%, poverty 38.0, arrears 0,
+wages full; silver drift exactly 80000 in all 12. Honest caveats:
+surplus mean is carried by strong seeds (ranges -117..+311), poverty
+rose vs V3.62 — distribution is the next cause, not certification.
+Guards: tests/v363-*.ts .. tests/v372-*.ts (all fail-first).
