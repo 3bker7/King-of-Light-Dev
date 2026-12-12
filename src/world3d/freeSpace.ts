@@ -360,11 +360,15 @@ export function validateFreeSpaceForCandidate(
     beforeDoorsteps.map((d) => [d.key, d.lawful] as const)
   );
 
+  // V3.98: the trial building stands as a player building even when
+  // the target plot is still neutral — otherwise seams/doorsteps
+  // (player-only lists) never see it, approval passes a plot that
+  // construction then rejects forever (measured: tannery reverted).
   const trial = cubes.map((c) =>
     c.id === targetCube.id
       ? slot === 0
-        ? { ...c, themeId }
-        : { ...c, secondThemeId: themeId }
+        ? { ...c, owner: 'player' as const, themeId }
+        : { ...c, owner: 'player' as const, secondThemeId: themeId }
       : c
   );
 

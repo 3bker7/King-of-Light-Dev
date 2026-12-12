@@ -2,7 +2,7 @@ import { runAgingAndMilestones } from './aging';
 import { computeUpkeepDue, runClassMonthlyPass, runUpkeep, CLOSURE_NO_SALE_MONTHS } from './classes';
 import { sellClosedBusinessStock } from './closureSale';
 import { addToPrivateBooks, snapshotPrivateBooks } from './privateBooks';
-import { settleInvestmentContractsMonth } from './investmentFinance';
+import { pickRichPartner, settleInvestmentContractsMonth } from './investmentFinance';
 import { runMonthlyToolService, type ToolServiceStats } from './toolService';
 import {
   runLivingAllowance,
@@ -110,6 +110,7 @@ import {
   businessTaxPayable,
   ownerReserveGold,
   processPrivateConstruction,
+  resolveLandRequest,
   runMonthlyLandRequests,
 } from './privateLand';
 import { snapshotStalledChainSlots } from './businessSignals';
@@ -1949,7 +1950,80 @@ export function runMonthlyProcessor(
     treasuryGold: gold,
     payrollDueGold: wageRes.dueSilver / 100,
   });
-  const nextLandRequests = landReqRes.landRequests;
+  let nextLandRequests = landReqRes.landRequests;
+  let absenceInvestmentContracts: InvestmentContract[] = [
+    ...(input.investmentContracts ?? []),
+  ];
+  // V3.98 absence decision loop: while the king is away, pending
+  // citizen projects are decided by the kingdom's OWN declared tax
+  // policy through the same resolveLandRequest path the king uses —
+  // never a parallel approval. Grant kingdoms finance from treasury
+  // musharaka; moderate-take kingdoms use a rich partner first, then
+  // qard; no-tax kingdoms approve only self-funded or rich-partner
+  // projects (no treasury finance); extractive kingdoms approve only
+  // strongly self-funded projects and reject finance-dependent ones
+  // with a recorded reason/cooldown. Live play is untouched: there
+  // the king himself decides.
+  if (isOffline) {
+    for (const req of [...nextLandRequests]) {
+      const grantAsk = Math.max(0, Math.floor(req.grantAsk ?? 0));
+      const reserveGold = Math.max(0, Math.floor(req.reserveGold ?? 0));
+      const partner =
+        grantAsk > 0
+          ? pickRichPartner({
+              citizens,
+              founderId: req.citizenId,
+              amountGold: grantAsk,
+              reserveGold,
+            })
+          : null;
+      let approve = false;
+      let financeKind: 'qard_hasan' | 'musharaka' | 'rich_musharaka' =
+        'qard_hasan';
+      let reject = false;
+      if (taxPolicy.mode === 'grant') {
+        approve = true;
+        financeKind = 'musharaka';
+      } else if (taxPolicy.mode === 'take' && taxPolicy.percent <= 20) {
+        approve = true;
+        financeKind = partner ? 'rich_musharaka' : 'qard_hasan';
+      } else if (taxPolicy.mode === 'none') {
+        approve = grantAsk <= 0 || partner !== null;
+        financeKind = 'rich_musharaka';
+      } else {
+        const planTotal = Math.max(1, Math.floor(req.planTotal ?? req.totalCost ?? 1));
+        approve = grantAsk <= 0 && req.selfContribution >= planTotal * 0.8;
+        reject = !approve;
+      }
+      if (!approve && !reject) continue;
+      const res = resolveLandRequest({
+        cubes,
+        citizens,
+        landRequests: nextLandRequests,
+        policeRecords,
+        gold,
+        totalMonths: nextTotalMonths,
+        requestId: req.id,
+        approve,
+        rejectReason: 'cost_too_high',
+        financeKind,
+        partnerCitizenId: partner?.id ?? null,
+        prices: input.prices,
+        payrollDueGold: wageRes.dueSilver / 100,
+      });
+      if (!res.resolved) continue;
+      cubes = res.cubes;
+      citizens = res.citizens;
+      nextLandRequests = res.landRequests;
+      policeRecords = res.policeRecords;
+      gold = res.gold;
+      citizenWealth = res.citizenWealth;
+      if (res.contract) absenceInvestmentContracts.push(res.contract);
+      for (const item of res.ledgerItems) {
+        pushLedger(item.kind, item.amount, item.labelAr);
+      }
+    }
+  }
 
   // (k) Private Job Ads sync & Private Labor Matching (after crown matching & construction)
   const prevPrivJobById = new Map<number, number | null>();
@@ -2603,7 +2677,10 @@ export function runMonthlyProcessor(
   // V3.75: investment finance settlement on the just-closed books —
   // qard/istisna installments and musharaka profit shares, only from
   // founder cash above his owner reserve; deferral adds nothing.
-  let nextInvestmentContracts = input.investmentContracts;
+  let nextInvestmentContracts =
+    absenceInvestmentContracts.length > 0
+      ? absenceInvestmentContracts
+      : input.investmentContracts;
   if (nextInvestmentContracts && nextInvestmentContracts.length > 0) {
     const reserveByCitizen = new Map<number, number>();
     for (const cube of cubes) {

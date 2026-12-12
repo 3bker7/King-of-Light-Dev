@@ -128,6 +128,10 @@ interface RunResult {
   silverDelta: number; goldNeverNegative: boolean; citizensMatchPop: boolean;
   priceMinChar: number; priceMaxChar: number; pathMonopoly: number | null;
   fingerprint: string; finalSaveJson: string; ms: number;
+  privateBuildings: number; buildingThemes: Record<string, number>;
+  jobThemes: Record<string, number>; classShares: Record<string, number>;
+  basketLivePerPersonGold: number; family4BasketGold: number; wageMinusFamily4Basket: number;
+  productiveSeats: number; filledSeats: number;
 }
 
 let buildAttempts = 0; let buildFailures = 0;
@@ -228,6 +232,22 @@ function runCell(seed: number, pattern: string, resumeAtMonth = -1): RunResult {
       }
     }
   }
+  const buildingThemes: Record<string, number> = {};
+  const jobThemes: Record<string, number> = {};
+  const classShares: Record<string, number> = {};
+  let privateBuildings = 0; let productiveSeats = 0;
+  for (const cube of s.cubes) {
+    for (const t of [cube.themeId, cube.secondThemeId]) if (t) buildingThemes[t]=(buildingThemes[t]??0)+1;
+    if (typeof cube.privateOwnerId === 'number' && (cube.themeId || cube.secondThemeId)) privateBuildings++;
+  }
+  for (const c of s.citizens) {
+    classShares[c.wealthClass]=(classShares[c.wealthClass]??0)+1;
+    if (c.jobThemeId) jobThemes[c.jobThemeId]=(jobThemes[c.jobThemeId]??0)+1;
+  }
+  // Live basket (ChatGPT correction): 30 units x 1.5 no-shelf channel
+  // at live crops price, ceil to gold = 5 gold/person at genesis 9
+  // silver — not the stale 2-gold rod. Family of 4 = 20 vs wage 12.
+  const basketLivePerPersonGold = Math.ceil((30 * 1.5 * (s.prices.crops ?? 9)) / 100);
   const basketIndex = characterGoods.reduce((a, r) => a + s.prices[r], 0)
     / characterGoods.reduce((a, r) => a + BASE_BUY_PRICES[r], 0);
   return {
@@ -264,6 +284,10 @@ function runCell(seed: number, pattern: string, resumeAtMonth = -1): RunResult {
     priceMinChar: Math.min(...charPrices), priceMaxChar: Math.max(...charPrices),
     pathMonopoly: s.kingdomPath ? r2(s.kingdomPath.institutions.monopoly) : null,
     fingerprint: saveFingerprint(persisted), finalSaveJson, ms: Date.now() - t0,
+    privateBuildings, buildingThemes, jobThemes, classShares,
+    basketLivePerPersonGold, family4BasketGold: basketLivePerPersonGold * 4,
+    wageMinusFamily4Basket: r2(s.minimumWageGold - basketLivePerPersonGold * 4),
+    productiveSeats: Object.values(jobThemes).reduce((a,v)=>a+v,0), filledSeats: employedAdults,
   };
 }
 
@@ -327,6 +351,24 @@ if (PATTERN_NAMES.length > 1) {
       const sim = kingdomSimilarity(cells[i], cells[j]);
       if (sim > maxSim) { maxSim = sim; pair = `${cells[i].pattern}~${cells[j].pattern}`; }
     }
+    // V3.98 composition similarity (reported beside, never replacing
+    // the old overlap silently): sum of min shares over building
+    // themes, job themes (movement destinations), and class shares.
+    const comp = (a: Record<string,number>, b: Record<string,number>) => {
+      const ta=Object.values(a).reduce((x,v)=>x+v,0), tb=Object.values(b).reduce((x,v)=>x+v,0);
+      if (!ta || !tb) return null;
+      const keys=new Set([...Object.keys(a),...Object.keys(b)]);
+      let sum=0; for (const k of keys) sum+=Math.min((a[k]??0)/ta,(b[k]??0)/tb);
+      return sum;
+    };
+    let maxComp=0; let compPair='';
+    for (let i=0;i<cells.length;i++) for (let j=i+1;j<cells.length;j++) {
+      const vals=[comp(cells[i].buildingThemes,cells[j].buildingThemes),comp(cells[i].jobThemes,cells[j].jobThemes),comp(cells[i].classShares,cells[j].classShares)].filter((v):v is number=>v!==null);
+      const m=vals.length?Math.max(...vals):0;
+      if (m>maxComp){maxComp=m;compPair=`${cells[i].pattern}~${cells[j].pattern}`;}
+    }
+    console.log(`COMPOSITION seed=${seed} maxFamily=${r2(maxComp*100)}% pair=${compPair}`);
+    check(`seed ${seed}: composition similarity < 15% (each family)`, maxComp < 0.15, `max ${(maxComp*100).toFixed(2)}% ${compPair}`);
     console.log(`SIMILARITY seed=${seed} max=${r2(maxSim*100)}% pair=${pair}`);
     check(`seed ${seed}: kingdom similarity < 15%`, maxSim < 0.15,
       `max ${(maxSim*100).toFixed(2)}% ${pair}`);

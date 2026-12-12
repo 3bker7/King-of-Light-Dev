@@ -49,6 +49,7 @@ import {
   VILLAGE_JOIN_REQUIRED_DAYS,
   VILLAGE_NAMES,
 } from './constants';
+import { sanitizeInvestmentContractsOnHydrate } from './investmentFinance';
 import { BRIDGE_DEFS, bridgeAtCell, sanitizeBridges, validateBridge, type BridgeKind } from './bridges';
 import {
   appendOrMergeFaxes,
@@ -1650,6 +1651,12 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
         ? Math.max(0, Math.floor(saved.monthlyBusinessTax))
         : 0,
     landRequests: cleanPrivate.landRequests,
+    // V3.98: financing contracts survive hydrate — dropping them turned
+    // musharaka/qard advances into free money and erased founder debt.
+    investmentContracts: sanitizeInvestmentContractsOnHydrate(
+      saved.investmentContracts,
+      new Set(sanitized.citizens.map((c) => c.id))
+    ),
     privateAds: syncedAds.privateAds,
     lastSpentMonth:
       typeof saved.lastSpentMonth === 'number' &&
