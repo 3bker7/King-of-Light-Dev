@@ -240,12 +240,43 @@ import {
   cancelListing,
   checkMarketReturnsDue,
   collectClaims,
+  depositMarketSilver,
   executeOnlineCitizenFoodImport,
   fetchActiveMarketListings,
+  fetchMarketWalletSilver,
   fetchMyMarketClaimSilver,
   fetchMyMarketListings,
+  fetchMyMarketReceipts,
   listResource,
 } from './net/worldMarket';
+import {
+  isValidIdempotencyKey,
+  newIdempotencyKey,
+} from './net/marketReceipts';
+
+// V3.91: a market operation's idempotency key is persisted BEFORE
+// the first network attempt and cleared only after local apply, so
+// a lost response, reload or double tap retries the SAME operation
+// (same permanent receipt) instead of executing a second one.
+function pendingMarketKey(uid: string, op: string): string {
+  const storeKey = `noor-market-pending:v1:${uid}:${op}`;
+  try {
+    const existing = localStorage.getItem(storeKey);
+    if (isValidIdempotencyKey(existing)) return existing;
+    const fresh = newIdempotencyKey();
+    localStorage.setItem(storeKey, fresh);
+    return fresh;
+  } catch {
+    return newIdempotencyKey();
+  }
+}
+function clearPendingMarketKey(uid: string, op: string): void {
+  try {
+    localStorage.removeItem(`noor-market-pending:v1:${uid}:${op}`);
+  } catch {
+    // A stale key only makes the next retry return the same receipt.
+  }
+}
 import {
   buildLocalFromWorldLines,
   fetchOrCreateDailyWorldNewsletter,
@@ -1237,19 +1268,18 @@ export default function App() {
         const expiredReturns = await checkMarketReturnsDue(worldUser.uid, epochDay);
         if (!active) return;
         let returnedUnitsTotal = 0;
-        for (const [resKey, qty] of Object.entries(
-          expiredReturns.returned
-        ) as Array<[TradedResourceKey, number | undefined]>) {
-          if (!qty || qty <= 0) continue;
-          returnedUnitsTotal += qty;
+        for (const item of expiredReturns.items) {
+          if (item.qty <= 0) continue;
+          returnedUnitsTotal += item.qty;
           dispatch({
             type: 'RETURN_MARKET_STOCK',
-            resource: resKey,
-            qty,
-            toastMessage: `استرداد ${qty} ${STRINGS.resources[resKey]} بعد انتهاء العرض`,
+            resource: item.resource,
+            qty: item.qty,
+            receiptId: item.receiptId,
+            toastMessage: `استرداد ${item.qty} ${STRINGS.resources[item.resource]} بعد انتهاء العرض`,
           });
           awayWorldLines.push(
-            `عادت ${qty} وحدة ${STRINGS.resources[resKey]} من عرض منتهي في السوق العالمي`
+            `عادت ${item.qty} وحدة ${STRINGS.resources[item.resource]} من عرض منتهي في السوق العالمي`
           );
         }
 
@@ -1351,23 +1381,32 @@ export default function App() {
         (snapshot.lastImportedFoodUnits ?? 0) > 0 &&
         snapshot.lastMonthStats.importSink > 0
       ) {
+        const importOp = `citizenImport:${snapshot.totalMonths}`;
         const importRes = await executeOnlineCitizenFoodImport({
           buyerUid: worldUser.uid,
           myReputation: snapshot.reputation,
           neededUnits: snapshot.lastImportedFoodUnits ?? 0,
           availableCitizenImportSilver: snapshot.lastMonthStats.importSink * 100,
           currentWorldDay: epochDay,
+          idempotencyKey: pendingMarketKey(worldUser.uid, importOp),
         });
         if (
           !cancelled &&
           importRes.boughtQty > 0 &&
-          importRes.buyerPaysSilver > 0
+          importRes.buyerPaysSilver > 0 &&
+          !(
+            importRes.receiptId &&
+            latestStateRef.current.appliedMarketReceiptIds.includes(
+              importRes.receiptId
+            )
+          )
         ) {
           dispatch({
             type: 'SETTLE_CITIZEN_MARKET_IMPORT',
             buyerPaysSilver: importRes.buyerPaysSilver,
             boughtQty: importRes.boughtQty,
           });
+          clearPendingMarketKey(worldUser.uid, importOp);
         }
       }
 
@@ -1471,15 +1510,14 @@ export default function App() {
       // (6) Market returns-due (M1.2)
       const returns = await checkMarketReturnsDue(worldUser.uid, epochDay);
       if (!cancelled) {
-        for (const [resKey, qty] of Object.entries(
-          returns.returned
-        ) as Array<[TradedResourceKey, number | undefined]>) {
-          if (!qty || qty <= 0) continue;
+        for (const item of returns.items) {
+          if (item.qty <= 0) continue;
           dispatch({
             type: 'RETURN_MARKET_STOCK',
-            resource: resKey,
-            qty,
-            toastMessage: `عادت ${qty} ${STRINGS.resources[resKey]} بعد انتهاء مدة العرض`,
+            resource: item.resource,
+            qty: item.qty,
+            receiptId: item.receiptId,
+            toastMessage: `عادت ${item.qty} ${STRINGS.resources[item.resource]} بعد انتهاء مدة العرض`,
           });
         }
       }
@@ -2986,6 +3024,64 @@ export default function App() {
       setMarketListings(activeL);
       setMyMarketListings(mineL);
       setPendingMarketClaimSilver(claimSilver);
+      // V3.91 recovery: any permanent receipt not yet applied
+      // locally (interruption after commit) lands exactly once.
+      const receipts = await fetchMyMarketReceipts(worldUser.uid);
+      const applied = new Set(
+        latestStateRef.current.appliedMarketReceiptIds
+      );
+      // A cancel + its escrow withdraw are ONE return: apply the
+      // withdraw when it exists, the cancel only for legacy listings.
+      const withdrawnListings = new Set(
+        receipts
+          .filter((r) => r.kind === 'withdrawStock' && r.listingId)
+          .map((r) => r.listingId)
+      );
+      for (const r of receipts) {
+        if (applied.has(r.id)) continue;
+        if (r.kind === 'buy' && r.resource) {
+          dispatch({
+            type: 'APPLY_MARKET_PURCHASE',
+            resource: r.resource,
+            qty: r.qty,
+            buyerPaysSilver: r.amountSilver,
+            sellerNameAr: 'مملكة مجاورة',
+            receiptId: r.id,
+          });
+        } else if (r.kind === 'withdrawSilver') {
+          dispatch({
+            type: 'COLLECT_MARKET_CLAIMS',
+            collectedSilver: r.amountSilver,
+            claimUpdatedAt: r.createdAtMs,
+            receiptId: r.id,
+          });
+        } else if (r.kind === 'depositSilver') {
+          dispatch({
+            type: 'APPLY_MARKET_WALLET_DEPOSIT',
+            amountSilver: r.amountSilver,
+            receiptId: r.id,
+          });
+        } else if (r.kind === 'depositStock' && r.resource) {
+          dispatch({
+            type: 'RESERVE_MARKET_LISTING',
+            resource: r.resource,
+            qty: r.qty,
+            receiptId: r.id,
+          });
+        } else if (
+          r.resource &&
+          (r.kind === 'withdrawStock' ||
+            (r.kind === 'cancelList' &&
+              !(r.listingId && withdrawnListings.has(r.listingId))))
+        ) {
+          dispatch({
+            type: 'RETURN_MARKET_STOCK',
+            resource: r.resource,
+            qty: r.qty,
+            receiptId: r.id,
+          });
+        }
+      }
     } catch {
       setWorldPanelError('تعذر تحديث بيانات السوق العالمي');
     } finally {
@@ -3045,6 +3141,7 @@ export default function App() {
     setWorldPanelError(null);
     try {
       const cur = latestStateRef.current;
+      const opKey = pendingMarketKey(worldUser.uid, `list:${resource}`);
       const res = await listResource({
         uid: worldUser.uid,
         sellerNameAr: cur.kingdomNameAr ?? STRINGS.appName,
@@ -3054,11 +3151,18 @@ export default function App() {
         unitPriceSilver: unitPrice,
         embassyOnly,
         localWarehouseStock: cur.warehouse[resource] ?? 0,
+        idempotencyKey: opKey,
       });
       if (!res.ok) {
         setWorldPanelError(res.errorAr ?? 'تعذر نشر العرض');
       } else {
-        dispatch({ type: 'RESERVE_MARKET_LISTING', resource, qty });
+        dispatch({
+          type: 'RESERVE_MARKET_LISTING',
+          resource,
+          qty,
+          receiptId: res.depositReceiptId,
+        });
+        clearPendingMarketKey(worldUser.uid, `list:${resource}`);
         await refreshMarketState();
       }
     } finally {
@@ -3071,7 +3175,8 @@ export default function App() {
     setWorldPanelBusy(true);
     setWorldPanelError(null);
     try {
-      const res = await cancelListing(worldUser.uid, listingId);
+      const opKey = pendingMarketKey(worldUser.uid, `cancel:${listingId}`);
+      const res = await cancelListing(worldUser.uid, listingId, opKey);
       if (!res.ok) {
         setWorldPanelError(res.errorAr ?? 'تعذر إلغاء العرض');
       } else {
@@ -3080,9 +3185,11 @@ export default function App() {
             type: 'RETURN_MARKET_STOCK',
             resource: res.resource,
             qty: res.returnedQty,
+            receiptId: res.withdrawReceiptId ?? res.receiptId,
             toastMessage: `تم إلغاء العرض واسترداد ${res.returnedQty} ${STRINGS.resources[res.resource]}`,
           });
         }
+        clearPendingMarketKey(worldUser.uid, `cancel:${listingId}`);
         await refreshMarketState();
       }
     } finally {
@@ -3106,6 +3213,28 @@ export default function App() {
     setWorldPanelError(null);
     try {
       const cur = latestStateRef.current;
+      const opKey = pendingMarketKey(worldUser.uid, `buy:${listingId}`);
+      const listing = marketListings.find((l) => l.id === listingId);
+      const estimateSilver = listing
+        ? Math.min(qty, listing.qty) * listing.unitPriceSilver
+        : 0;
+      const walletSilver = await fetchMarketWalletSilver(worldUser.uid);
+      if (estimateSilver > walletSilver) {
+        const dep = await depositMarketSilver({
+          uid: worldUser.uid,
+          amountSilver: estimateSilver - walletSilver,
+          idempotencyKey: `${opKey.slice(0, 60)}_d`,
+        });
+        if (!dep.ok || !dep.receiptId) {
+          setWorldPanelError(dep.errorAr ?? 'تعذر إيداع الفضة في محفظة السوق');
+          return;
+        }
+        dispatch({
+          type: 'APPLY_MARKET_WALLET_DEPOSIT',
+          amountSilver: dep.amountSilver ?? estimateSilver - walletSilver,
+          receiptId: dep.receiptId,
+        });
+      }
       const res = await buyListing({
         buyerUid: worldUser.uid,
         listingId,
@@ -3113,6 +3242,7 @@ export default function App() {
         availableSilver: Math.floor(
           purseValueSilver({ gold: cur.gold, silver: cur.treasurySilver ?? 0 })
         ),
+        idempotencyKey: opKey,
       });
       if (!res.ok || !res.resource || !res.boughtQty || res.buyerPaysSilver === undefined) {
         setWorldPanelError(res.errorAr ?? 'تعذر إتمام الشراء');
@@ -3123,7 +3253,9 @@ export default function App() {
           qty: res.boughtQty,
           buyerPaysSilver: res.buyerPaysSilver,
           sellerNameAr: res.sellerNameAr ?? 'مملكة',
+          receiptId: res.receiptId,
         });
+        clearPendingMarketKey(worldUser.uid, `buy:${listingId}`);
         await refreshMarketState();
       }
     } finally {
@@ -3136,7 +3268,8 @@ export default function App() {
     setWorldPanelBusy(true);
     setWorldPanelError(null);
     try {
-      const res = await collectClaims(worldUser.uid);
+      const opKey = pendingMarketKey(worldUser.uid, 'collect');
+      const res = await collectClaims(worldUser.uid, opKey);
       if (!res.ok) {
         setWorldPanelError(res.errorAr ?? 'تعذر تحصيل المستحقات');
       } else if (res.collectedSilver > 0) {
@@ -3144,8 +3277,12 @@ export default function App() {
           type: 'COLLECT_MARKET_CLAIMS',
           collectedSilver: res.collectedSilver,
           claimUpdatedAt: res.claimUpdatedAt,
+          receiptId: res.receiptId,
         });
+        clearPendingMarketKey(worldUser.uid, 'collect');
         setPendingMarketClaimSilver(0);
+      } else {
+        clearPendingMarketKey(worldUser.uid, 'collect');
       }
     } finally {
       setWorldPanelBusy(false);

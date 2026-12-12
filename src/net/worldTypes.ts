@@ -100,6 +100,8 @@ export interface MarketListing {
   expiresDay: number;
   embassyOnly: boolean;
   sellerReputation?: number;
+  /** V3.91: last receipt that moved this listing (rules linkage). */
+  lastReceiptId?: string;
 }
 
 export interface MarketClaimDoc {
@@ -111,6 +113,8 @@ export interface MarketClaimDoc {
   pendingSilver: number;
   pendingGold: number;
   updatedAt: number;
+  /** V3.91: buy/collect receipt that last moved this claim. */
+  lastReceiptId?: string;
 }
 
 export interface MarketStatsDoc {
@@ -122,6 +126,8 @@ export interface MarketStatsDoc {
   largestSaleAmount: number;
   largestSaleSellerNameAr: string;
   updatedAt: number;
+  /** V3.91: buy receipt that last moved these stats. */
+  lastReceiptId?: string;
 }
 
 export type EmbassyStatus = 'pending' | 'active' | 'suspended' | 'dissolved';

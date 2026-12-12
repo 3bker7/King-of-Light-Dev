@@ -785,3 +785,18 @@ checks / 0 failures, anchor 85. ADDENDUM: shadow integration
 re-run completed 12/12 on main; the shadow battery re-run
 reached month 120/167, drift 0 at every gate, retirement
 executed, before a runtime restart stopped it.
+
+[2026-12-12] [بيرو — market receipts] V3.91 (dev only) over V3.90/8f2ec69:
+shared-market permanent idempotent receipts (marketReceipts, create-only,
+caller-persisted key) for deposit/withdraw/list/cancel/buy/collect;
+aggregated marketLedger wallet (buy debits proven money, collect credits
+it, withdraw pays treasury) + marketEscrow stock (list debits
+available->listed, buy consumes listed, cancel returns); exactly-once
+local apply by receipt id + recovery of unapplied receipts; listing qty
+immutable on edit, listings never deleted (qty 0 + receipt id); local
+bourse book SHA-256 + aggregated totals (FNV alone retired); firestore
+rules §17 staged NOT published — dev market fails closed until publish,
+publishing also fails old public V0.06 market closed until public sync,
+owner word required; deposit origin remains client-asserted (declared
+Firestore limit). Tests: market-receipts ALL PASS, live-bourse 43,
+market-silver ALL PASS, houses 8, storage 71; tsc/build green.

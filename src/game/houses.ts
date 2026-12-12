@@ -375,6 +375,9 @@ export function recordBourseReceipts(
     day: book?.day ?? (deals[0]?.day ?? 0),
     lastByResource: { ...(book?.lastByResource ?? {}) },
     volumeToday: { ...(book?.volumeToday ?? {}) },
+    totalDeals: book?.totalDeals ?? book?.seq ?? 0,
+    totalQty: book?.totalQty ?? 0,
+    totalSilver: book?.totalSilver ?? 0,
   };
   for (const deal of deals) {
     const qty = Math.floor(deal.qty);
@@ -406,6 +409,9 @@ export function recordBourseReceipts(
       sourceAr: deal.sourceAr,
     };
     next.volumeToday[deal.resource] = (next.volumeToday[deal.resource] ?? 0) + qty;
+    next.totalDeals = (next.totalDeals ?? 0) + 1;
+    next.totalQty = (next.totalQty ?? 0) + qty;
+    next.totalSilver = (next.totalSilver ?? 0) + receipt.priceSilver;
   }
   return next;
 }

@@ -16,6 +16,9 @@ Copy and paste the rules block below into **Firebase Console → Firestore Datab
 | `worldPalace/current` | Any signed-in user | Signed-in user (`create`, `update` monotonic add only) | §16 dual-shape: v2 `silver` authoritative + `gold` mirror, legacy v1 `gold` converts x100. Fees flow IN only; v2 delta `<= 1100000` silver. Legacy shape refused once v2. |
 | `marketListings/{listingId}` | Any signed-in user | Seller (`create`/`update`/`delete`) OR Buyer (`update` qty decrease + seller-claim credit, same tx) | §16: v2 `unitPriceSilver` whole silver in `[1, basePrice * 10]`, `unitPrice` equal mirror; legacy v1 `unitPrice` gold keeps value x100. Version/resource/dates immutable on edit; buyer diff is `qty` only and claim rise is bounded to the sale split. |
 | `marketClaims/{uid}` | Owner `uid` only (or buyer tx read) | Signed-in buyer (`create`/`update` monotonic) OR Owner `uid` (zero on collect) | §16 dual-shape: v2 `pendingSilver` + `pendingGold` mirror; legacy v1 `pendingGold` gold x100, refused once v2. Buyer delta `<= 22000000` silver. |
+| `marketReceipts/{receiptId}` | Any signed-in user | Signed-in actor (`create` only; no `update`/`delete`) | §17 permanent idempotent receipt: id = kind+actor+idempotencyKey, exact split, and every money/stock movement cross-checked before/after in the same transaction. |
+| `marketLedger/{uid}` | Any signed-in user | Receipt actor/seller tx only | §17 aggregated ledger: proven wallet + lifetime totals, writable only as a fresh receipt's exact delta; wallet conservation invariant. |
+| `marketEscrow/{uid}_{resource}` | Any signed-in user | Receipt actor/seller tx only | §17 stock escrow: available vs listed qty, writable only as a fresh receipt's exact delta; listing unowned stock refused. |
 | `marketStats/{day}` | Any signed-in user | Signed-in user (`create`/`update` monotonic volume add inside buy tx) | §16 dual-shape largest sale (`largestSaleAmountSilver` + mirror; legacy gold x100). `totalVolume` monotonic, delta `<= 10000`. |
 | `embassyAgreements/{agreementId}` | Signed-in user | `hostUid` or `guestUid` only (`create`, `update`; no `delete`) | `agreementId == hostUid + '__' + guestUid`, `hostUid != guestUid`, `status in ['pending','active','suspended','dissolved']`, `priceAgreed in [100, 100000]`, `feeArrearsMonths in [0, 3]`, immutable `hostUid`/`guestUid`. |
 | `embassyPayments/{uid}` | Owner `uid` (or guest tx read) | Signed-in guest (`create`/`update` monotonic increase `<= 100000`) OR Owner `uid` (`update` to `pendingGold == 0` on collect) | Only the host `uid` may zero `embassyPayments/{uid}.pendingGold` inside `collectEmbassyPayments`. |
@@ -241,6 +244,197 @@ service cloud.firestore {
       return rise * 5 >= totalSilver * 4 - 4 && rise <= totalSilver;
     }
 
+    // §17 MARKET RECEIPTS + AGGREGATED LEDGER + ESCROW (V3.91,
+    // staged 2026-12-12 — NOT PUBLISHED by the builder; see
+    // FIRESTORE_RULES.md §17 for publish order and the public-client
+    // impact). Every market mutation must mint ONE permanent,
+    // create-only marketReceipts doc in the SAME transaction, keyed
+    // by a client idempotency key chosen before the first attempt:
+    // a network retry re-reads the same receipt instead of buying /
+    // collecting twice. Buyer silver is debited from the proven
+    // marketLedger wallet; seller stock is debited from
+    // marketEscrow listed qty. Monopoly/cornering stays allowed in
+    // full (no volume cap); forgery — unbacked money/stock, replay,
+    // split tampering, qty minting on edit — is rejected. Honest
+    // boundary: a deposit's ORIGIN (local treasury/warehouse) is
+    // client-asserted because the local save is client-owned and
+    // rules cannot audit it; everything after deposit is conserved.
+    function receiptPath(id) {
+      return /databases/$(database)/documents/marketReceipts/$(id);
+    }
+    function freshReceipt(id) {
+      return id is string && id.size() <= 220
+        && !exists(receiptPath(id)) && existsAfter(receiptPath(id));
+    }
+    function receiptAfter(id) {
+      return getAfter(receiptPath(id)).data;
+    }
+    function ledgerPath(uid) {
+      return /databases/$(database)/documents/marketLedger/$(uid);
+    }
+    function escrowPath(uid, resource) {
+      return /databases/$(database)/documents/marketEscrow/$(uid + '_' + resource);
+    }
+    function zeroLedger(uid) {
+      return {
+        'uid': uid, 'walletSilver': 0, 'depositCount': 0,
+        'depositedSilver': 0, 'withdrawCount': 0, 'withdrawnSilver': 0,
+        'buyCount': 0, 'buySilver': 0, 'sellCount': 0, 'sellSilver': 0,
+        'collectCount': 0, 'collectedSilver': 0, 'updatedAt': 0,
+        'lastReceiptId': ''
+      };
+    }
+    function ledgerBefore(uid) {
+      return exists(ledgerPath(uid))
+        ? get(ledgerPath(uid)).data : zeroLedger(uid);
+    }
+    function ledgerShapeOk(d, uid) {
+      return d.keys().hasOnly([
+          'uid', 'walletSilver', 'depositCount', 'depositedSilver',
+          'withdrawCount', 'withdrawnSilver', 'buyCount', 'buySilver',
+          'sellCount', 'sellSilver', 'collectCount', 'collectedSilver',
+          'updatedAt', 'lastReceiptId'
+        ])
+        && d.uid == uid
+        && isIntInRange(d.walletSilver, 0, 1000000000000)
+        && isIntInRange(d.depositCount, 0, 1000000000)
+        && isIntInRange(d.depositedSilver, 0, 1000000000000)
+        && isIntInRange(d.withdrawCount, 0, 1000000000)
+        && isIntInRange(d.withdrawnSilver, 0, 1000000000000)
+        && isIntInRange(d.buyCount, 0, 1000000000)
+        && isIntInRange(d.buySilver, 0, 1000000000000)
+        && isIntInRange(d.sellCount, 0, 1000000000)
+        && isIntInRange(d.sellSilver, 0, 1000000000000)
+        && isIntInRange(d.collectCount, 0, 1000000000)
+        && isIntInRange(d.collectedSilver, 0, 1000000000000)
+        && d.updatedAt is int
+        && d.lastReceiptId is string && d.lastReceiptId.size() <= 220
+        // Wallet conservation: proven flows only, always.
+        && d.walletSilver == d.depositedSilver + d.collectedSilver
+             - d.buySilver - d.withdrawnSilver;
+    }
+    // Exact ledger delta for one receipt, from uid's perspective.
+    function ledgerDeltaOk(before, after, r, uid) {
+      return after.lastReceiptId == r.id
+        && (
+          (r.kind == 'depositSilver' && r.actorUid == uid
+            && after.walletSilver == before.walletSilver + r.amountSilver
+            && after.depositCount == before.depositCount + 1
+            && after.depositedSilver == before.depositedSilver + r.amountSilver
+            && after.withdrawCount == before.withdrawCount
+            && after.withdrawnSilver == before.withdrawnSilver
+            && after.buyCount == before.buyCount
+            && after.buySilver == before.buySilver
+            && after.sellCount == before.sellCount
+            && after.sellSilver == before.sellSilver
+            && after.collectCount == before.collectCount
+            && after.collectedSilver == before.collectedSilver)
+          || (r.kind == 'withdrawSilver' && r.actorUid == uid
+            && before.walletSilver >= r.amountSilver
+            && after.walletSilver == before.walletSilver - r.amountSilver
+            && after.withdrawCount == before.withdrawCount + 1
+            && after.withdrawnSilver == before.withdrawnSilver + r.amountSilver
+            && after.depositCount == before.depositCount
+            && after.depositedSilver == before.depositedSilver
+            && after.buyCount == before.buyCount
+            && after.buySilver == before.buySilver
+            && after.sellCount == before.sellCount
+            && after.sellSilver == before.sellSilver
+            && after.collectCount == before.collectCount
+            && after.collectedSilver == before.collectedSilver)
+          || (r.kind == 'collect' && r.actorUid == uid
+            && after.walletSilver == before.walletSilver + r.amountSilver
+            && after.collectCount == before.collectCount + 1
+            && after.collectedSilver == before.collectedSilver + r.amountSilver
+            && after.depositCount == before.depositCount
+            && after.depositedSilver == before.depositedSilver
+            && after.withdrawCount == before.withdrawCount
+            && after.withdrawnSilver == before.withdrawnSilver
+            && after.buyCount == before.buyCount
+            && after.buySilver == before.buySilver
+            && after.sellCount == before.sellCount
+            && after.sellSilver == before.sellSilver)
+          || (r.kind == 'buy' && r.actorUid == uid
+            && before.walletSilver >= r.amountSilver
+            && after.walletSilver == before.walletSilver - r.amountSilver
+            && after.buyCount == before.buyCount + 1
+            && after.buySilver == before.buySilver + r.amountSilver
+            && after.depositCount == before.depositCount
+            && after.depositedSilver == before.depositedSilver
+            && after.withdrawCount == before.withdrawCount
+            && after.withdrawnSilver == before.withdrawnSilver
+            && after.sellCount == before.sellCount
+            && after.sellSilver == before.sellSilver
+            && after.collectCount == before.collectCount
+            && after.collectedSilver == before.collectedSilver)
+          || (r.kind == 'buy' && r.sellerUid == uid && r.actorUid != uid
+            && after.walletSilver == before.walletSilver
+            && after.sellCount == before.sellCount + 1
+            && after.sellSilver == before.sellSilver + r.sellerGetsSilver
+            && after.depositCount == before.depositCount
+            && after.depositedSilver == before.depositedSilver
+            && after.withdrawCount == before.withdrawCount
+            && after.withdrawnSilver == before.withdrawnSilver
+            && after.buyCount == before.buyCount
+            && after.buySilver == before.buySilver
+            && after.collectCount == before.collectCount
+            && after.collectedSilver == before.collectedSilver)
+        );
+    }
+    function zeroEscrow(uid, resource) {
+      return {
+        'uid': uid, 'resource': resource, 'availableQty': 0,
+        'listedQty': 0, 'updatedAt': 0, 'lastReceiptId': ''
+      };
+    }
+    function escrowBefore(uid, resource) {
+      return exists(escrowPath(uid, resource))
+        ? get(escrowPath(uid, resource)).data
+        : zeroEscrow(uid, resource);
+    }
+    function escrowShapeOk(d, uid, resource) {
+      return d.keys().hasOnly([
+          'uid', 'resource', 'availableQty', 'listedQty',
+          'updatedAt', 'lastReceiptId'
+        ])
+        && d.uid == uid && d.resource == resource
+        && isIntInRange(d.availableQty, 0, 1000000000)
+        && isIntInRange(d.listedQty, 0, 1000000000)
+        && d.updatedAt is int
+        && d.lastReceiptId is string && d.lastReceiptId.size() <= 220;
+    }
+    function escrowDeltaOk(before, after, r, uid) {
+      return after.lastReceiptId == r.id && r.resource == after.resource
+        && (
+          (r.kind == 'depositStock' && r.actorUid == uid
+            && after.availableQty == before.availableQty + r.qty
+            && after.listedQty == before.listedQty)
+          || (r.kind == 'withdrawStock' && r.actorUid == uid
+            && before.availableQty >= r.qty
+            && after.availableQty == before.availableQty - r.qty
+            && after.listedQty == before.listedQty)
+          || (r.kind == 'list' && r.actorUid == uid
+            && before.availableQty >= r.qty
+            && after.availableQty == before.availableQty - r.qty
+            && after.listedQty == before.listedQty + r.qty)
+          || (r.kind == 'cancelList' && r.actorUid == uid
+            && before.listedQty >= r.qty
+            && after.listedQty == before.listedQty - r.qty
+            && after.availableQty == before.availableQty + r.qty)
+          || (r.kind == 'buy' && r.sellerUid == uid
+            && before.listedQty >= r.qty
+            && after.listedQty == before.listedQty - r.qty
+            && after.availableQty == before.availableQty)
+        );
+    }
+    function listingUnitSilver(d) {
+      return d.get('currencyVersion', 1) == 2
+        ? d.unitPriceSilver : d.unitPrice * 100;
+    }
+    function claimBeforeSilver(uid) {
+      return marketClaimBeforeSilver(uid);
+    }
+
     function allBoursePricesValid(prices) {
       return prices is map
         && prices.keys().hasOnly([
@@ -316,7 +510,7 @@ service cloud.firestore {
       allow create: if isOwner(uid)
         && request.resource.data.keys().hasOnly([
           'uid', 'nameAr', 'rulerName', 'wx', 'wy',
-          'reputation', 'population', 'provincesCount', 'goldBand', 'updatedAt'
+          'reputation', 'population', 'provincesCount', 'goldBand', 'updatedAt', 'shape'
         ])
         && request.resource.data.uid == uid
         && request.resource.data.nameAr is string && request.resource.data.nameAr.size() >= 1 && request.resource.data.nameAr.size() <= 40
@@ -327,12 +521,19 @@ service cloud.firestore {
         && isIntInRange(request.resource.data.population, 0, 100000)
         && isIntInRange(request.resource.data.provincesCount, 0, 6)
         && request.resource.data.goldBand in ['poor', 'mid', 'rich']
-        && request.resource.data.updatedAt is int;
+        && request.resource.data.updatedAt is int
+        && (!('shape' in request.resource.data)
+            || (request.resource.data.shape is map
+                && request.resource.data.shape.keys().hasOnly(['cells', 'counts', 'updatedAt'])
+                && request.resource.data.shape.cells is list
+                && request.resource.data.shape.cells.size() <= 288
+                && request.resource.data.shape.counts is map
+                && request.resource.data.shape.updatedAt is int));
 
       allow update: if isOwner(uid)
         && request.resource.data.keys().hasOnly([
           'uid', 'nameAr', 'rulerName', 'wx', 'wy',
-          'reputation', 'population', 'provincesCount', 'goldBand', 'updatedAt'
+          'reputation', 'population', 'provincesCount', 'goldBand', 'updatedAt', 'shape'
         ])
         && request.resource.data.uid == uid
         && request.resource.data.wx == resource.data.wx
@@ -343,8 +544,29 @@ service cloud.firestore {
         && isIntInRange(request.resource.data.population, 0, 100000)
         && isIntInRange(request.resource.data.provincesCount, 0, 6)
         && request.resource.data.goldBand in ['poor', 'mid', 'rich']
-        && request.resource.data.updatedAt is int;
+        && request.resource.data.updatedAt is int
+        && (!('shape' in request.resource.data)
+            || (request.resource.data.shape is map
+                && request.resource.data.shape.keys().hasOnly(['cells', 'counts', 'updatedAt'])
+                && request.resource.data.shape.cells is list
+                && request.resource.data.shape.cells.size() <= 288
+                && request.resource.data.shape.counts is map
+                && request.resource.data.shape.updatedAt is int));
 
+      allow delete: if false;
+    }
+
+    // V3.20: public kingdom shape (real buildings/layout for visits).
+    // Building themes + positions only — never gold/citizens.
+    match /kingdomShapes/{uid} {
+      allow read: if isSignedIn();
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['uid', 'cells', 'counts', 'updatedAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.cells is list
+        && request.resource.data.cells.size() <= 288
+        && request.resource.data.counts is map
+        && request.resource.data.updatedAt is int;
       allow delete: if false;
     }
 
@@ -445,42 +667,32 @@ service cloud.firestore {
     //    v2 silver authoritative + gold mirror, legacy v1 gold x100)
     match /worldPalace/current {
       allow read: if isSignedIn();
-      allow create: if isSignedIn() && (
-        // v2 silver shape (first fee after migration)
-        (request.resource.data.keys().hasOnly(['currencyVersion', 'silver', 'gold'])
-          && request.resource.data.currencyVersion == 2
-          && isIntInRange(request.resource.data.silver, 0, 1100000)
-          && silverMirrorOk(request.resource.data.silver, request.resource.data.gold))
-        ||
-        // legacy v1 gold shape (old client, pre-migration)
-        (request.resource.data.keys().hasOnly(['gold'])
-          && isIntInRange(request.resource.data.gold, 0, 100000))
-      );
-      allow update: if isSignedIn() && (
-        // v2: silver monotonic vs the previous value in silver
-        // (legacy gold converts x100), delta bounded by the largest
-        // possible 5% fee (22,000,000 silver sale -> 1,100,000).
-        (request.resource.data.keys().hasOnly(['currencyVersion', 'silver', 'gold'])
-          && request.resource.data.currencyVersion == 2
-          && request.resource.data.silver is int
-          && silverMirrorOk(request.resource.data.silver, request.resource.data.gold)
-          && request.resource.data.silver >=
-               (resource.data.get('currencyVersion', 1) == 2
+      // §17: fees land ONLY as a fresh buy receipt's exact palace
+      // share. Legacy gold balance converts x100 on first touch.
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly(['currencyVersion', 'silver', 'gold', 'lastReceiptId'])
+        && request.resource.data.currencyVersion == 2
+        && isIntInRange(request.resource.data.silver, 0, 110000000)
+        && silverMirrorOk(request.resource.data.silver, request.resource.data.gold)
+        && freshReceipt(request.resource.data.get('lastReceiptId', ''))
+        && receiptAfter(request.resource.data.lastReceiptId).kind == 'buy'
+        && receiptAfter(request.resource.data.lastReceiptId).actorUid == request.auth.uid
+        && request.resource.data.silver
+             == receiptAfter(request.resource.data.lastReceiptId).palaceGetsSilver;
+      allow update: if isSignedIn()
+        && request.resource.data.keys().hasOnly(['currencyVersion', 'silver', 'gold', 'lastReceiptId'])
+        && request.resource.data.currencyVersion == 2
+        && request.resource.data.silver is int
+        && request.resource.data.silver >= 0
+        && silverMirrorOk(request.resource.data.silver, request.resource.data.gold)
+        && freshReceipt(request.resource.data.get('lastReceiptId', ''))
+        && receiptAfter(request.resource.data.lastReceiptId).kind == 'buy'
+        && receiptAfter(request.resource.data.lastReceiptId).actorUid == request.auth.uid
+        && request.resource.data.silver
+             - (resource.data.get('currencyVersion', 1) == 2
                  ? resource.data.silver
                  : resource.data.gold * 100)
-          && (request.resource.data.silver -
-               (resource.data.get('currencyVersion', 1) == 2
-                 ? resource.data.silver
-                 : resource.data.gold * 100)) <= 1100000)
-        ||
-        // legacy gold shape ONLY while the doc is still legacy —
-        // once v2, an old client cannot rewrite it in gold.
-        (resource.data.get('currencyVersion', 1) == 1
-          && request.resource.data.keys().hasOnly(['gold'])
-          && request.resource.data.gold is int
-          && request.resource.data.gold >= resource.data.gold
-          && (request.resource.data.gold - resource.data.gold) <= 100000)
-      );
+             == receiptAfter(request.resource.data.lastReceiptId).palaceGetsSilver;
       allow delete: if false;
     }
 
@@ -490,12 +702,15 @@ service cloud.firestore {
     //    in the same transaction)
     match /marketListings/{listingId} {
       allow read: if isSignedIn();
+      // §17: creation ONLY as the escrow-backed list receipt's twin
+      // (deterministic id, proven stock). Legacy unbacked creation
+      // is refused once these rules publish.
       allow create: if isSignedIn()
         && request.resource.data.sellerUid == request.auth.uid
         && request.resource.data.keys().hasOnly([
           'sellerUid', 'sellerNameAr', 'resource', 'qty', 'unitPrice',
           'unitPriceSilver', 'currencyVersion', 'createdDay',
-          'expiresDay', 'embassyOnly', 'sellerReputation'
+          'expiresDay', 'embassyOnly', 'sellerReputation', 'lastReceiptId'
         ])
         && request.resource.data.sellerNameAr is string
         && request.resource.data.sellerNameAr.size() <= 40
@@ -505,19 +720,17 @@ service cloud.firestore {
         && request.resource.data.expiresDay is int
         && request.resource.data.expiresDay >= request.resource.data.createdDay
         && (request.resource.data.expiresDay - request.resource.data.createdDay) <= 30
-        && (
-          // v2 silver listing (new client)
-          (request.resource.data.currencyVersion == 2
-            && isValidMarketResourceV2(request.resource.data.resource)
-            && request.resource.data.unitPrice == request.resource.data.unitPriceSilver
-            && isValidMarketUnitPriceSilver(request.resource.data.resource, request.resource.data.unitPriceSilver))
-          ||
-          // legacy v1 gold listing (old client, pre-migration)
-          (!('currencyVersion' in request.resource.data)
-            && !('unitPriceSilver' in request.resource.data)
-            && isValidResource(request.resource.data.resource)
-            && isValidMarketUnitPrice(request.resource.data.resource, request.resource.data.unitPrice))
-        );
+        && request.resource.data.currencyVersion == 2
+        && isValidMarketResourceV2(request.resource.data.resource)
+        && request.resource.data.unitPrice == request.resource.data.unitPriceSilver
+        && isValidMarketUnitPriceSilver(request.resource.data.resource, request.resource.data.unitPriceSilver)
+        && freshReceipt(request.resource.data.get('lastReceiptId', ''))
+        && receiptAfter(request.resource.data.lastReceiptId).kind == 'list'
+        && receiptAfter(request.resource.data.lastReceiptId).actorUid == request.auth.uid
+        && receiptAfter(request.resource.data.lastReceiptId).listingId == listingId
+        && receiptAfter(request.resource.data.lastReceiptId).qty == request.resource.data.qty
+        && receiptAfter(request.resource.data.lastReceiptId).resource == request.resource.data.resource
+        && receiptAfter(request.resource.data.lastReceiptId).unitPriceSilver == request.resource.data.unitPriceSilver;
 
       allow update: if isSignedIn() && (
         // Seller edit: identity/resource/dates immutable, currency
@@ -531,7 +744,11 @@ service cloud.firestore {
           && request.resource.data.expiresDay == resource.data.expiresDay
           && request.resource.data.get('currencyVersion', 1)
                == resource.data.get('currencyVersion', 1)
-          && isIntInRange(request.resource.data.qty, 0, 10000)
+          // §17: qty is IMMUTABLE on edit — raising it minted
+          // unbacked stock. Cancel + relist through escrow instead.
+          && request.resource.data.qty == resource.data.qty
+          && request.resource.data.get('lastReceiptId', '')
+               == resource.data.get('lastReceiptId', '')
           && (
             (resource.data.get('currencyVersion', 1) == 2
               && request.resource.data.unitPrice == request.resource.data.unitPriceSilver
@@ -550,10 +767,19 @@ service cloud.firestore {
         // old gold-settling client is denied atomically.
         (
           resource.data.sellerUid != request.auth.uid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['qty'])
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['qty', 'lastReceiptId'])
           && request.resource.data.qty is int
           && request.resource.data.qty >= 0
           && request.resource.data.qty < resource.data.qty
+          && freshReceipt(request.resource.data.get('lastReceiptId', ''))
+          && receiptAfter(request.resource.data.lastReceiptId).kind == 'buy'
+          && receiptAfter(request.resource.data.lastReceiptId).actorUid == request.auth.uid
+          && receiptAfter(request.resource.data.lastReceiptId).listingId == listingId
+          && receiptAfter(request.resource.data.lastReceiptId).qty
+               == resource.data.qty - request.resource.data.qty
+          && receiptAfter(request.resource.data.lastReceiptId).sellerUid
+               == resource.data.sellerUid
           && buyerClaimCreditOk(
                resource.data.sellerUid,
                (resource.data.qty - request.resource.data.qty)
@@ -563,9 +789,26 @@ service cloud.firestore {
           && (resource.data.get('currencyVersion', 1) == 1
                || marketClaimAfterData(resource.data.sellerUid).get('currencyVersion', 1) == 2)
         )
+        ||
+        // §17 seller cancel: qty -> 0 only with the fresh cancelList
+        // receipt for exactly the remaining qty.
+        (
+          resource.data.sellerUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['qty', 'lastReceiptId'])
+          && request.resource.data.qty == 0
+          && resource.data.qty > 0
+          && freshReceipt(request.resource.data.get('lastReceiptId', ''))
+          && receiptAfter(request.resource.data.lastReceiptId).kind == 'cancelList'
+          && receiptAfter(request.resource.data.lastReceiptId).actorUid == request.auth.uid
+          && receiptAfter(request.resource.data.lastReceiptId).listingId == listingId
+          && receiptAfter(request.resource.data.lastReceiptId).qty == resource.data.qty
+        )
       );
 
-      allow delete: if isSignedIn() && resource.data.sellerUid == request.auth.uid;
+      // §17: listings are never deleted — cancel/buy set qty 0 with
+      // the receipt id, which rules CAN link; a deletion they cannot.
+      allow delete: if false;
     }
 
     // 8. Seller Market Claims (§16 dual-shape; buyers may only add;
@@ -574,48 +817,43 @@ service cloud.firestore {
     //    wipe nor gold-settle a migrated balance)
     match /marketClaims/{uid} {
       allow read: if isSignedIn();
+      // §17: a claim moves ONLY as a fresh buy receipt's seller
+      // credit (exact rise) or a fresh collect receipt's zeroing
+      // (exact amount) — no monotonic-only minting, no silent wipe.
       allow create: if isSignedIn()
         && request.resource.data.uid == uid
         && request.resource.data.updatedAt is int
-        && (
-          (request.resource.data.keys().hasOnly(['uid', 'currencyVersion', 'pendingSilver', 'pendingGold', 'updatedAt'])
-            && request.resource.data.currencyVersion == 2
-            && isIntInRange(request.resource.data.pendingSilver, 0, 22000000)
-            && silverMirrorOk(request.resource.data.pendingSilver, request.resource.data.pendingGold))
-          ||
-          (request.resource.data.keys().hasOnly(['uid', 'pendingGold', 'updatedAt'])
-            && isIntInRange(request.resource.data.pendingGold, 0, 1000000))
-        );
+        && request.resource.data.keys().hasOnly(['uid', 'currencyVersion', 'pendingSilver', 'pendingGold', 'updatedAt', 'lastReceiptId'])
+        && request.resource.data.currencyVersion == 2
+        && isIntInRange(request.resource.data.pendingSilver, 0, 2200000000)
+        && silverMirrorOk(request.resource.data.pendingSilver, request.resource.data.pendingGold)
+        && freshReceipt(request.resource.data.get('lastReceiptId', ''))
+        && receiptAfter(request.resource.data.lastReceiptId).kind == 'buy'
+        && receiptAfter(request.resource.data.lastReceiptId).sellerUid == uid
+        && request.resource.data.pendingSilver
+             == receiptAfter(request.resource.data.lastReceiptId).sellerGetsSilver;
       allow update: if isSignedIn()
         && request.resource.data.uid == uid
         && request.resource.data.updatedAt is int
+        && request.resource.data.keys().hasOnly(['uid', 'currencyVersion', 'pendingSilver', 'pendingGold', 'updatedAt', 'lastReceiptId'])
+        && request.resource.data.currencyVersion == 2
+        && request.resource.data.pendingSilver is int
+        && request.resource.data.pendingSilver >= 0
+        && silverMirrorOk(request.resource.data.pendingSilver, request.resource.data.pendingGold)
+        && freshReceipt(request.resource.data.get('lastReceiptId', ''))
         && (
-          // v2 shape: buyer credit (silver monotonic vs previous
-          // value either shape, delta <= largest sale) OR owner
-          // collect (zero both fields).
-          (request.resource.data.keys().hasOnly(['uid', 'currencyVersion', 'pendingSilver', 'pendingGold', 'updatedAt'])
-            && request.resource.data.currencyVersion == 2
-            && request.resource.data.pendingSilver is int
-            && silverMirrorOk(request.resource.data.pendingSilver, request.resource.data.pendingGold)
-            && (
-              (request.resource.data.pendingSilver >= claimSilverValue(resource.data)
-                && (request.resource.data.pendingSilver - claimSilverValue(resource.data)) <= 22000000)
-              ||
-              (isOwner(uid)
-                && request.resource.data.pendingSilver == 0
-                && request.resource.data.pendingGold == 0)
-            ))
-          ||
-          // legacy gold shape ONLY while the claim is still legacy
-          (resource.data.get('currencyVersion', 1) == 1
-            && request.resource.data.keys().hasOnly(['uid', 'pendingGold', 'updatedAt'])
-            && (
-              (request.resource.data.pendingGold is int
-                && request.resource.data.pendingGold >= resource.data.pendingGold
-                && (request.resource.data.pendingGold - resource.data.pendingGold) <= 1000000)
-              ||
-              (isOwner(uid) && request.resource.data.pendingGold == 0)
-            ))
+          (receiptAfter(request.resource.data.lastReceiptId).kind == 'buy'
+            && receiptAfter(request.resource.data.lastReceiptId).sellerUid == uid
+            && receiptAfter(request.resource.data.lastReceiptId).actorUid == request.auth.uid
+            && request.resource.data.pendingSilver - claimSilverValue(resource.data)
+                 == receiptAfter(request.resource.data.lastReceiptId).sellerGetsSilver)
+          || (receiptAfter(request.resource.data.lastReceiptId).kind == 'collect'
+            && isOwner(uid)
+            && receiptAfter(request.resource.data.lastReceiptId).actorUid == uid
+            && request.resource.data.pendingSilver == 0
+            && request.resource.data.pendingGold == 0
+            && receiptAfter(request.resource.data.lastReceiptId).amountSilver
+                 == claimSilverValue(resource.data))
         );
       allow delete: if false;
     }
@@ -623,59 +861,316 @@ service cloud.firestore {
     // 9. Daily Market Aggregate Stats (§16 dual-shape largest sale)
     match /marketStats/{day} {
       allow read: if isSignedIn();
+      // §17: stats move ONLY as a fresh buy receipt's exact volume
+      // and largest-sale update for that receipt's world day.
       allow create: if isSignedIn()
         && request.resource.data.day is int && request.resource.data.day >= 0
         && day == string(request.resource.data.day)
-        && isIntInRange(request.resource.data.totalVolume, 0, 10000)
+        && request.resource.data.keys().hasOnly([
+          'day', 'totalVolume', 'currencyVersion',
+          'largestSaleAmountSilver', 'largestSaleAmount',
+          'largestSaleSellerNameAr', 'updatedAt', 'lastReceiptId'
+        ])
+        && request.resource.data.currencyVersion == 2
+        && isIntInRange(request.resource.data.largestSaleAmountSilver, 0, 2200000000)
+        && silverMirrorOk(request.resource.data.largestSaleAmountSilver, request.resource.data.largestSaleAmount)
         && request.resource.data.largestSaleSellerNameAr is string
         && request.resource.data.largestSaleSellerNameAr.size() <= 40
         && request.resource.data.updatedAt is int
-        && (
-          (request.resource.data.keys().hasOnly([
-              'day', 'totalVolume', 'currencyVersion',
-              'largestSaleAmountSilver', 'largestSaleAmount',
-              'largestSaleSellerNameAr', 'updatedAt'
-            ])
-            && request.resource.data.currencyVersion == 2
-            && isIntInRange(request.resource.data.largestSaleAmountSilver, 0, 22000000)
-            && silverMirrorOk(request.resource.data.largestSaleAmountSilver, request.resource.data.largestSaleAmount))
-          ||
-          (request.resource.data.keys().hasOnly([
-              'day', 'totalVolume', 'largestSaleAmount',
-              'largestSaleSellerNameAr', 'updatedAt'
-            ])
-            && isIntInRange(request.resource.data.largestSaleAmount, 0, 1000000))
-        );
+        && freshReceipt(request.resource.data.get('lastReceiptId', ''))
+        && receiptAfter(request.resource.data.lastReceiptId).kind == 'buy'
+        && receiptAfter(request.resource.data.lastReceiptId).actorUid == request.auth.uid
+        && receiptAfter(request.resource.data.lastReceiptId).worldDay == request.resource.data.day
+        && request.resource.data.totalVolume
+             == receiptAfter(request.resource.data.lastReceiptId).qty
+        && request.resource.data.largestSaleAmountSilver
+             == receiptAfter(request.resource.data.lastReceiptId).amountSilver;
       allow update: if isSignedIn()
         && request.resource.data.day == resource.data.day
-        && request.resource.data.totalVolume is int
-        && request.resource.data.totalVolume >= resource.data.totalVolume
-        && (request.resource.data.totalVolume - resource.data.totalVolume) <= 10000
+        && day == string(request.resource.data.day)
+        && request.resource.data.keys().hasOnly([
+          'day', 'totalVolume', 'currencyVersion',
+          'largestSaleAmountSilver', 'largestSaleAmount',
+          'largestSaleSellerNameAr', 'updatedAt', 'lastReceiptId'
+        ])
+        && request.resource.data.currencyVersion == 2
+        && isIntInRange(request.resource.data.largestSaleAmountSilver, 0, 2200000000)
+        && silverMirrorOk(request.resource.data.largestSaleAmountSilver, request.resource.data.largestSaleAmount)
         && request.resource.data.largestSaleSellerNameAr is string
         && request.resource.data.largestSaleSellerNameAr.size() <= 40
         && request.resource.data.updatedAt is int
+        && freshReceipt(request.resource.data.get('lastReceiptId', ''))
+        && receiptAfter(request.resource.data.lastReceiptId).kind == 'buy'
+        && receiptAfter(request.resource.data.lastReceiptId).actorUid == request.auth.uid
+        && receiptAfter(request.resource.data.lastReceiptId).worldDay == request.resource.data.day
+        && request.resource.data.totalVolume - resource.data.totalVolume
+             == receiptAfter(request.resource.data.lastReceiptId).qty
+        && request.resource.data.largestSaleAmountSilver
+             == (receiptAfter(request.resource.data.lastReceiptId).amountSilver
+                   > (resource.data.get('currencyVersion', 1) == 2
+                       ? resource.data.largestSaleAmountSilver
+                       : resource.data.largestSaleAmount * 100)
+                 ? receiptAfter(request.resource.data.lastReceiptId).amountSilver
+                 : (resource.data.get('currencyVersion', 1) == 2
+                       ? resource.data.largestSaleAmountSilver
+                       : resource.data.largestSaleAmount * 100));
+      allow delete: if false;
+    }
+
+    // 9b. Market Receipts (§17: permanent, create-only, idempotent;
+    //     the receipt and every money/stock movement it proves must
+    //     land in ONE transaction — each branch cross-checks the
+    //     before/after state of listing, claim, ledgers, escrow,
+    //     palace and stats against the receipt's exact numbers)
+    match /marketReceipts/{receiptId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly([
+          'id', 'kind', 'actorUid', 'idempotencyKey', 'resource', 'qty',
+          'amountSilver', 'listingId', 'sellerUid', 'unitPriceSilver',
+          'totalSilver', 'sellerGetsSilver', 'palaceGetsSilver',
+          'allied', 'worldDay', 'createdAtMs'
+        ])
+        && request.resource.data.id == receiptId
+        && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.idempotencyKey is string
+        && request.resource.data.idempotencyKey.matches('^[A-Za-z0-9_-]{8,64}$')
+        && receiptId == request.resource.data.kind + '_'
+             + request.resource.data.actorUid + '_'
+             + request.resource.data.idempotencyKey
+        && request.resource.data.kind in [
+          'depositSilver', 'withdrawSilver', 'depositStock',
+          'withdrawStock', 'list', 'cancelList', 'buy', 'collect'
+        ]
+        && (request.resource.data.resource == null
+            || isValidMarketResourceV2(request.resource.data.resource))
+        && isIntInRange(request.resource.data.qty, 0, 1000000)
+        && isIntInRange(request.resource.data.amountSilver, 0, 2200000000)
+        && (request.resource.data.listingId == null
+            || (request.resource.data.listingId is string
+                && request.resource.data.listingId.size() <= 220))
+        && (request.resource.data.sellerUid == null
+            || request.resource.data.sellerUid is string)
+        && isIntInRange(request.resource.data.unitPriceSilver, 0, 220000)
+        && isIntInRange(request.resource.data.totalSilver, 0, 2200000000)
+        && isIntInRange(request.resource.data.sellerGetsSilver, 0, 2200000000)
+        && isIntInRange(request.resource.data.palaceGetsSilver, 0, 2200000000)
+        && request.resource.data.allied is bool
+        && request.resource.data.worldDay is int
+        && request.resource.data.worldDay >= 0
+        && request.resource.data.createdAtMs is int
         && (
-          (request.resource.data.keys().hasOnly([
-              'day', 'totalVolume', 'currencyVersion',
-              'largestSaleAmountSilver', 'largestSaleAmount',
-              'largestSaleSellerNameAr', 'updatedAt'
-            ])
-            && request.resource.data.currencyVersion == 2
-            && request.resource.data.largestSaleAmountSilver is int
-            && silverMirrorOk(request.resource.data.largestSaleAmountSilver, request.resource.data.largestSaleAmount)
-            && request.resource.data.largestSaleAmountSilver >=
-                 (resource.data.get('currencyVersion', 1) == 2
-                   ? resource.data.largestSaleAmountSilver
-                   : resource.data.largestSaleAmount * 100))
-          ||
-          (resource.data.get('currencyVersion', 1) == 1
-            && request.resource.data.keys().hasOnly([
-              'day', 'totalVolume', 'largestSaleAmount',
-              'largestSaleSellerNameAr', 'updatedAt'
-            ])
-            && request.resource.data.largestSaleAmount is int
-            && request.resource.data.largestSaleAmount >= resource.data.largestSaleAmount)
+          // depositSilver: wallet rises by exactly the amount
+          (request.resource.data.kind == 'depositSilver'
+            && request.resource.data.amountSilver >= 1
+            && request.resource.data.amountSilver <= 100000000
+            && existsAfter(ledgerPath(request.auth.uid))
+            && ledgerShapeOk(getAfter(ledgerPath(request.auth.uid)).data, request.auth.uid)
+            && ledgerDeltaOk(ledgerBefore(request.auth.uid),
+                 getAfter(ledgerPath(request.auth.uid)).data,
+                 request.resource.data, request.auth.uid))
+          // withdrawSilver: proven wallet covers it, then falls
+          || (request.resource.data.kind == 'withdrawSilver'
+            && request.resource.data.amountSilver >= 1
+            && request.resource.data.amountSilver <= 100000000
+            && existsAfter(ledgerPath(request.auth.uid))
+            && ledgerShapeOk(getAfter(ledgerPath(request.auth.uid)).data, request.auth.uid)
+            && ledgerDeltaOk(ledgerBefore(request.auth.uid),
+                 getAfter(ledgerPath(request.auth.uid)).data,
+                 request.resource.data, request.auth.uid))
+          // collect: claim before == amount, claim after == 0,
+          // wallet rises by exactly the amount (settled once)
+          || (request.resource.data.kind == 'collect'
+            && request.resource.data.amountSilver >= 1
+            && claimBeforeSilver(request.auth.uid)
+                 == request.resource.data.amountSilver
+            && existsAfter(/databases/$(database)/documents/marketClaims/$(request.auth.uid))
+            && claimSilverValue(getAfter(/databases/$(database)/documents/marketClaims/$(request.auth.uid)).data) == 0
+            && getAfter(/databases/$(database)/documents/marketClaims/$(request.auth.uid)).data.get('lastReceiptId', '') == receiptId
+            && existsAfter(ledgerPath(request.auth.uid))
+            && ledgerShapeOk(getAfter(ledgerPath(request.auth.uid)).data, request.auth.uid)
+            && ledgerDeltaOk(ledgerBefore(request.auth.uid),
+                 getAfter(ledgerPath(request.auth.uid)).data,
+                 request.resource.data, request.auth.uid))
+          // depositStock / withdrawStock: escrow moves exactly
+          || ((request.resource.data.kind == 'depositStock'
+               || request.resource.data.kind == 'withdrawStock')
+            && request.resource.data.resource != null
+            && request.resource.data.qty >= 1
+            && existsAfter(escrowPath(request.auth.uid, request.resource.data.resource))
+            && escrowShapeOk(getAfter(escrowPath(request.auth.uid, request.resource.data.resource)).data,
+                 request.auth.uid, request.resource.data.resource)
+            && escrowDeltaOk(escrowBefore(request.auth.uid, request.resource.data.resource),
+                 getAfter(escrowPath(request.auth.uid, request.resource.data.resource)).data,
+                 request.resource.data, request.auth.uid))
+          // list: escrow available->listed AND the deterministic-id
+          // listing is created fresh with matching fields
+          || (request.resource.data.kind == 'list'
+            && request.resource.data.resource != null
+            && request.resource.data.qty >= 1
+            && request.resource.data.qty <= 10000
+            && request.resource.data.sellerUid == request.auth.uid
+            && request.resource.data.listingId
+                 == 'lst_' + request.auth.uid + '_'
+                    + request.resource.data.idempotencyKey
+            && request.resource.data.totalSilver
+                 == request.resource.data.qty * request.resource.data.unitPriceSilver
+            && isValidMarketUnitPriceSilver(request.resource.data.resource,
+                 request.resource.data.unitPriceSilver)
+            && existsAfter(escrowPath(request.auth.uid, request.resource.data.resource))
+            && escrowShapeOk(getAfter(escrowPath(request.auth.uid, request.resource.data.resource)).data,
+                 request.auth.uid, request.resource.data.resource)
+            && escrowDeltaOk(escrowBefore(request.auth.uid, request.resource.data.resource),
+                 getAfter(escrowPath(request.auth.uid, request.resource.data.resource)).data,
+                 request.resource.data, request.auth.uid)
+            && !exists(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId))
+            && existsAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId))
+            && getAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.sellerUid == request.auth.uid
+            && getAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.resource == request.resource.data.resource
+            && getAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.qty == request.resource.data.qty
+            && getAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.unitPriceSilver == request.resource.data.unitPriceSilver
+            && getAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.get('lastReceiptId', '') == receiptId)
+          // cancelList: listing existed, is gone after, escrow (when
+          // present) returns listed->available; legacy listings with
+          // no escrow doc cancel receipt-only during migration
+          || (request.resource.data.kind == 'cancelList'
+            && request.resource.data.resource != null
+            && request.resource.data.qty >= 1
+            && request.resource.data.sellerUid == request.auth.uid
+            && request.resource.data.listingId != null
+            && exists(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId))
+            && get(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.sellerUid == request.auth.uid
+            && get(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.resource == request.resource.data.resource
+            && get(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.qty == request.resource.data.qty
+            && existsAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId))
+            && getAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.qty == 0
+            && getAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.get('lastReceiptId', '') == receiptId
+            && (
+              (!exists(escrowPath(request.auth.uid, request.resource.data.resource))
+                && !existsAfter(escrowPath(request.auth.uid, request.resource.data.resource)))
+              || (existsAfter(escrowPath(request.auth.uid, request.resource.data.resource))
+                && escrowShapeOk(getAfter(escrowPath(request.auth.uid, request.resource.data.resource)).data,
+                     request.auth.uid, request.resource.data.resource)
+                && escrowDeltaOk(escrowBefore(request.auth.uid, request.resource.data.resource),
+                     getAfter(escrowPath(request.auth.uid, request.resource.data.resource)).data,
+                     request.resource.data, request.auth.uid))
+            ))
+          // buy: exact split, listing decrement, claim rise, wallet
+          // debit, seller ledger, escrow consume, palace + stats
+          || (request.resource.data.kind == 'buy'
+            && request.resource.data.resource != null
+            && request.resource.data.qty >= 1
+            && request.resource.data.qty <= 10000
+            && request.resource.data.sellerUid != null
+            && request.resource.data.sellerUid != request.auth.uid
+            && request.resource.data.listingId != null
+            && request.resource.data.totalSilver
+                 == request.resource.data.qty * request.resource.data.unitPriceSilver
+            && request.resource.data.amountSilver
+                 == request.resource.data.sellerGetsSilver
+                    + request.resource.data.palaceGetsSilver
+            && (
+              (request.resource.data.allied == true
+                && request.resource.data.palaceGetsSilver == 0
+                && request.resource.data.amountSilver
+                     == (request.resource.data.totalSilver * 8 + 5) / 10)
+              || (request.resource.data.allied == false
+                && request.resource.data.amountSilver == request.resource.data.totalSilver
+                && request.resource.data.sellerGetsSilver
+                     == request.resource.data.totalSilver * 95 / 100)
+            )
+            && exists(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId))
+            && get(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.sellerUid == request.resource.data.sellerUid
+            && get(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.resource == request.resource.data.resource
+            && listingUnitSilver(get(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data)
+                 == request.resource.data.unitPriceSilver
+            && get(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.qty
+                 >= request.resource.data.qty
+            && existsAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId))
+            && getAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.qty
+                 == get(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.qty
+                    - request.resource.data.qty
+            && getAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.get('lastReceiptId', '') == receiptId
+            && existsAfter(/databases/$(database)/documents/marketClaims/$(request.resource.data.sellerUid))
+            && claimSilverValue(getAfter(/databases/$(database)/documents/marketClaims/$(request.resource.data.sellerUid)).data)
+                 - claimBeforeSilver(request.resource.data.sellerUid)
+                 == request.resource.data.sellerGetsSilver
+            && getAfter(/databases/$(database)/documents/marketClaims/$(request.resource.data.sellerUid)).data.get('lastReceiptId', '') == receiptId
+            && existsAfter(ledgerPath(request.auth.uid))
+            && ledgerShapeOk(getAfter(ledgerPath(request.auth.uid)).data, request.auth.uid)
+            && ledgerDeltaOk(ledgerBefore(request.auth.uid),
+                 getAfter(ledgerPath(request.auth.uid)).data,
+                 request.resource.data, request.auth.uid)
+            && existsAfter(ledgerPath(request.resource.data.sellerUid))
+            && ledgerShapeOk(getAfter(ledgerPath(request.resource.data.sellerUid)).data,
+                 request.resource.data.sellerUid)
+            && ledgerDeltaOk(ledgerBefore(request.resource.data.sellerUid),
+                 getAfter(ledgerPath(request.resource.data.sellerUid)).data,
+                 request.resource.data, request.resource.data.sellerUid)
+            && (
+              (!exists(escrowPath(request.resource.data.sellerUid, request.resource.data.resource))
+                && !existsAfter(escrowPath(request.resource.data.sellerUid, request.resource.data.resource)))
+              || (existsAfter(escrowPath(request.resource.data.sellerUid, request.resource.data.resource))
+                && escrowShapeOk(getAfter(escrowPath(request.resource.data.sellerUid, request.resource.data.resource)).data,
+                     request.resource.data.sellerUid, request.resource.data.resource)
+                && escrowDeltaOk(escrowBefore(request.resource.data.sellerUid, request.resource.data.resource),
+                     getAfter(escrowPath(request.resource.data.sellerUid, request.resource.data.resource)).data,
+                     request.resource.data, request.resource.data.sellerUid))
+            )
+            && (
+              (request.resource.data.palaceGetsSilver == 0)
+              || (existsAfter(/databases/$(database)/documents/worldPalace/current)
+                && getAfter(/databases/$(database)/documents/worldPalace/current).data.get('lastReceiptId', '') == receiptId)
+            )
+            && existsAfter(/databases/$(database)/documents/marketStats/$(string(request.resource.data.worldDay)))
+            && getAfter(/databases/$(database)/documents/marketStats/$(string(request.resource.data.worldDay))).data.get('lastReceiptId', '') == receiptId)
         );
+      allow update, delete: if false;
+    }
+
+    // 9c. Aggregated Market Ledger (§17: wallet + lifetime totals;
+    //     writable ONLY as the exact delta of a fresh receipt)
+    match /marketLedger/{uid} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && ledgerShapeOk(request.resource.data, uid)
+        && freshReceipt(request.resource.data.lastReceiptId)
+        && ledgerDeltaOk(zeroLedger(uid), request.resource.data,
+             receiptAfter(request.resource.data.lastReceiptId), uid);
+      allow update: if isSignedIn()
+        && ledgerShapeOk(request.resource.data, uid)
+        && freshReceipt(request.resource.data.lastReceiptId)
+        && ledgerDeltaOk(resource.data, request.resource.data,
+             receiptAfter(request.resource.data.lastReceiptId), uid);
+      allow delete: if false;
+    }
+
+    // 9d. Market Stock Escrow (§17: available vs listed qty per
+    //     kingdom+resource; writable ONLY as a fresh receipt delta)
+    match /marketEscrow/{escrowId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && escrowId == request.resource.data.uid + '_'
+             + request.resource.data.resource
+        && escrowShapeOk(request.resource.data,
+             request.resource.data.uid, request.resource.data.resource)
+        && freshReceipt(request.resource.data.lastReceiptId)
+        && escrowDeltaOk(
+             zeroEscrow(request.resource.data.uid, request.resource.data.resource),
+             request.resource.data,
+             receiptAfter(request.resource.data.lastReceiptId),
+             request.resource.data.uid);
+      allow update: if isSignedIn()
+        && escrowId == request.resource.data.uid + '_'
+             + request.resource.data.resource
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.resource == resource.data.resource
+        && escrowShapeOk(request.resource.data,
+             request.resource.data.uid, request.resource.data.resource)
+        && freshReceipt(request.resource.data.lastReceiptId)
+        && escrowDeltaOk(resource.data, request.resource.data,
+             receiptAfter(request.resource.data.lastReceiptId),
+             request.resource.data.uid);
       allow delete: if false;
     }
 
@@ -1043,3 +1538,56 @@ silver (`src/net/marketCurrency.ts` is the client law):
   old-shape denial against v2) is owed after publish.
 - Embassy payments, visas, and PRO/promo (§15) are untouched: they
   remain gold-denominated by their own contracts.
+
+
+## §17. MARKET RECEIPTS + LEDGER + ESCROW amendment — STAGED TEXT, **NOT PUBLISHED** (2026-12-12, V3.91 dev only)
+
+Defects fixed: buy/collect had no permanent receipt (a network retry
+could buy twice; an interrupted collect zeroed the claim and lost
+the money), and ownership / buyer money were client-asserted
+(listings needed no proven stock, buys no proven silver; seller
+edit could even raise listing qty). The client law is
+`src/net/marketReceipts.ts` + `src/net/worldMarket.ts`:
+
+- **Permanent idempotent receipts** (`marketReceipts/{kind}_{actorUid}_{key}`,
+  create-only): the caller persists the idempotency key BEFORE the
+  first attempt; every mutation (deposit/withdraw silver, deposit/
+  withdraw stock, list, cancel, buy, collect) mints its receipt in
+  the SAME transaction as the movement. Retry / lost response /
+  reload re-reads the same receipt and executes nothing twice;
+  local apply is exactly-once by receipt id
+  (`appliedMarketReceiptIds` ring in the save), and unapplied
+  receipts are recovered on market refresh.
+- **Trusted aggregated ledger** (`marketLedger/{uid}`): proven
+  wallet + lifetime totals, updated atomically with each receipt
+  and delta-checked by rules against that receipt. A buy debits
+  the wallet; collect credits it; withdraw pays the treasury.
+  Trust rests on server-enforced aggregates + permanent receipts,
+  never on a client hash alone (the local bourse book moved from
+  FNV-1a to SHA-256 + aggregated totals in the same version).
+- **Proven stock** (`marketEscrow/{uid}_{resource}`): listing debits
+  available->listed, buy consumes listed, cancel/expire returns
+  listed->available, withdraw pays the warehouse. Listing qty is
+  immutable on seller edit; listings are never deleted (cancel/buy
+  set qty 0 with the receipt id, which rules can link).
+- **Monopoly stays legal**: no volume cap, no anti-monopoly rule;
+  cornering executes in full at the listed price. Only forgery is
+  rejected: unbacked money/stock, replay, split tampering,
+  self-buy, qty minting.
+- **Honest Firestore limit**: a deposit's ORIGIN (local treasury
+  silver / warehouse stock) remains client-asserted — the local
+  simulation save is client-owned and rules cannot audit it.
+  Deposits are receipted, bounded and exactly-once locally;
+  everything after deposit is conserved by rules. Legacy listings
+  without an escrow doc settle receipt-only during migration;
+  sellers should cancel + relist to gain escrow backing.
+- **Publish order / impact (parent/browser stage — NOT done here)**:
+  these rules are stricter than the live ones. Until published,
+  the V3.91 dev client's market mutations fail closed
+  (permission-denied, nothing deducted locally). Publishing them
+  makes the OLD public client (V0.06) fail closed on market
+  mutations too — no money or stock is lost either way, but the
+  public market stops until the public sync carries V3.91. Publish
+  only on the owner's word, ideally together with that sync, then
+  live-verify: deposit, list, buy, collect, cancel, retry-after-
+  lost-response, and a forged-write denial.

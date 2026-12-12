@@ -25,12 +25,17 @@
  *    at once; it does not ratchet a fake full copper step (the exact
  *    rounding-inflation the daily law was written to avoid).
  *  - Every trade can mint a hash-chained receipt (tamper-evident,
- *    replay-detectable). Sync is BATCHED (one Firestore doc per flush,
- *    never a write per second) for Firebase Spark + phone battery;
- *    the local price/quote feel is instant, the cloud copy lags by
- *    design and says so.
+ *    replay-detectable). V3.91: the chain hash is SHA-256 and the
+ *    receipt book carries AGGREGATED totals — a client hash alone
+ *    (the old FNV-1a) is never the trust anchor; for the shared
+ *    market that anchor is the permanent Firestore receipt +
+ *    aggregated marketLedger (net/marketReceipts.ts, rules §17).
+ *    Sync is BATCHED (one Firestore doc per flush, never a write
+ *    per second) for Firebase Spark + phone battery; the local
+ *    price/quote feel is instant, the cloud copy lags by design.
  */
 import { BASE_BUY_PRICES } from './constants';
+import { sha256Hex } from './saveIntegrity';
 import { roundToCopperStep } from './silver';
 import type { PriceMap, TradedResourceKey } from './types';
 
@@ -228,7 +233,7 @@ export function chooseBroker(
   return best;
 }
 
-// ── Receipts: hash-chained, tamper-evident, replay-detectable ───────
+// ── Receipts: SHA-256-chained, tamper-evident, replay-detectable ───
 
 export interface TradeReceipt {
   id: string;
@@ -244,8 +249,16 @@ export interface TradeReceipt {
   hash: string;
 }
 
-/** FNV-1a 64-bit over the canonical receipt string (sync, phone-cheap). */
+/** SHA-256 over the canonical receipt string (sync, phone-cheap).
+ *  V3.91 replaces FNV-1a: a 64-bit non-cryptographic hash was
+ *  forgeable by construction and must never stand alone as proof. */
 export function receiptHash(r: Omit<TradeReceipt, 'hash'>): string {
+  const s = [r.prevHash, r.id, r.seq, r.tick, r.resource, r.qty, r.priceSilver, r.buyer, r.seller].join('|');
+  return sha256Hex(s);
+}
+
+/** Legacy FNV-1a, kept ONLY to verify pre-V3.91 receipt chains. */
+export function legacyReceiptHash(r: Omit<TradeReceipt, 'hash'>): string {
   const s = [r.prevHash, r.id, r.seq, r.tick, r.resource, r.qty, r.priceSilver, r.buyer, r.seller].join('|');
   let h = 0xcbf29ce484222325n;
   for (let i = 0; i < s.length; i++) {
@@ -274,7 +287,8 @@ export function verifyReceiptChain(
     if (prev && r.seq !== prev.seq + 1) return { ok: false, reasonAr: `تسلسل مكسور عند ${r.id}` };
     if (r.prevHash !== (prev ? prev.hash : 'GENESIS'))
       return { ok: false, reasonAr: `رابط هاش مكسور عند ${r.id}` };
-    if (receiptHash(r) !== r.hash) return { ok: false, reasonAr: `إيصال مزوّر: ${r.id}` };
+    if (receiptHash(r) !== r.hash && legacyReceiptHash(r) !== r.hash)
+      return { ok: false, reasonAr: `إيصال مزوّر: ${r.id}` };
     prev = r;
   }
   return { ok: true, reasonAr: '' };

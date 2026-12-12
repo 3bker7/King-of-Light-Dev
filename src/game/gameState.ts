@@ -93,6 +93,7 @@ import {
   cleanSignedAmount,
   cleanVillagesJoined,
   sanitizePricesOnHydrate,
+  sanitizeAppliedReceiptIdsOnHydrate,
   sanitizeReservedOnHydrate,
   sanitizeTradeVolumesOnHydrate,
   sanitizeWarehouseOnHydrate,
@@ -916,6 +917,7 @@ export function createFreshGameState(
     wagePressure: genesisWagePressure(),
     health: createEmptyHealthState(),
     reservedByResource: {},
+    appliedMarketReceiptIds: [],
   };
 }
 
@@ -1707,6 +1709,9 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     wagePressure: sanitizeWagePressureOnHydrate(saved.wagePressure),
     health: hydratedHealth,
     reservedByResource: sanitizeReservedOnHydrate(saved.reservedByResource),
+    appliedMarketReceiptIds: sanitizeAppliedReceiptIdsOnHydrate(
+      saved.appliedMarketReceiptIds
+    ),
   };
   // Decision 136 — RETROACTIVE migration on load: a kingdom already
   // at level 2 whose real record lacks the grant is credited here,
@@ -2319,12 +2324,16 @@ export type GameAction =
       type: 'RESERVE_MARKET_LISTING';
       resource: TradedResourceKey;
       qty: number;
+      /** V3.91 depositStock receipt id — reserve applies once. */
+      receiptId?: string;
     }
   | {
       type: 'RETURN_MARKET_STOCK';
       resource: TradedResourceKey;
       qty: number;
       toastMessage?: string;
+      /** V3.91 withdrawStock/cancel receipt id — return applies once. */
+      receiptId?: string;
     }
   | {
       type: 'APPLY_MARKET_PURCHASE';
@@ -2335,12 +2344,24 @@ export type GameAction =
       buyerPaysSilver?: number;
       buyerPays?: number;
       sellerNameAr: string;
+      /** V3.91 buy receipt id — goods credit applies once. With a
+       *  receipt, payment already left the proven market wallet, so
+       *  the treasury is NOT debited again here. */
+      receiptId?: string;
+    }
+  | {
+      type: 'APPLY_MARKET_WALLET_DEPOSIT';
+      amountSilver: number;
+      /** V3.91 depositSilver receipt id — treasury debit applies once. */
+      receiptId: string;
     }
   | {
       type: 'COLLECT_MARKET_CLAIMS';
       collectedSilver?: number;
       collectedGold?: number;
       claimUpdatedAt: number;
+      /** V3.91 withdrawSilver receipt id — credit applies once. */
+      receiptId?: string;
     }
   | {
       type: 'SETTLE_CITIZEN_MARKET_IMPORT';
@@ -2426,6 +2447,31 @@ function placementContext(state: GameState): PlacementContext {
  * processing never passes through here, so it can never accrue play.
  * A rejected/no-op action (same state reference back) signs nothing.
  */
+/** V3.91 exactly-once local market apply: a receipt id already in
+ *  the ring means this buy/collect/deposit/reserve/return already
+ *  landed locally — replaying it (retry, reload recovery, double
+ *  dispatch) is a no-op. No receipt id = legacy path, unchanged. */
+function marketReceiptAlreadyApplied(
+  state: GameState,
+  receiptId: string | undefined
+): boolean {
+  return (
+    typeof receiptId === 'string' &&
+    receiptId.length > 0 &&
+    state.appliedMarketReceiptIds.includes(receiptId)
+  );
+}
+
+function withMarketReceiptApplied(
+  state: GameState,
+  receiptId: string | undefined
+): string[] {
+  if (typeof receiptId !== 'string' || receiptId.length === 0) {
+    return state.appliedMarketReceiptIds;
+  }
+  return [...state.appliedMarketReceiptIds, receiptId].slice(-300);
+}
+
 export function gameReducer(state: GameState, action: GameAction): GameState {
   // Event-driven registration (owner, 2026-12-05 21:05): EVERY action
   // passes through the registration pass — the completing action
@@ -5657,6 +5703,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
     }
 
     case 'RESERVE_MARKET_LISTING': {
+      if (marketReceiptAlreadyApplied(state, action.receiptId)) return state;
       const qty = cleanStock(action.qty);
       if (qty <= 0) return state;
       const cur = Math.max(0, state.warehouse[action.resource] ?? 0);
@@ -5675,6 +5722,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           [action.resource]:
             (state.reservedByResource[action.resource] ?? 0) + deducted,
         },
+        appliedMarketReceiptIds: withMarketReceiptApplied(state, action.receiptId),
         toasts: appendToasts(state.toasts, [
           createToast(
             `تم عرض ${deducted} ${STRINGS.resources[action.resource]} في السوق العالمي`,
@@ -5691,6 +5739,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // conjured 100,000 fish from nothing. A return may now release
       // at most what this kingdom's own escrow actually holds for
       // that resource (recorded by RESERVE_MARKET_LISTING).
+      if (marketReceiptAlreadyApplied(state, action.receiptId)) return state;
       const qty = cleanStock(action.qty);
       if (qty <= 0) return state;
       const escrow = state.reservedByResource[action.resource] ?? 0;
@@ -5707,6 +5756,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           ...state.reservedByResource,
           [action.resource]: escrow - returned,
         },
+        appliedMarketReceiptIds: withMarketReceiptApplied(state, action.receiptId),
         ...(action.toastMessage
           ? {
               toasts: appendToasts(state.toasts, [
@@ -5718,6 +5768,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
     }
 
     case 'APPLY_MARKET_PURCHASE': {
+      if (marketReceiptAlreadyApplied(state, action.receiptId)) return state;
       const qty = cleanStock(action.qty);
       const costSilver = cleanAmount(
         action.buyerPaysSilver ?? (action.buyerPays ?? 0) * SILVER_PER_GOLD
@@ -5728,7 +5779,13 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // and a cost above the treasury was silently forgiven down to 0
       // by Math.max(0, gold - cost) while the goods still arrived.
       // Now: no payment or an unpayable price rejects the purchase.
-      if (costSilver <= 0 || costSilver > state.gold * SILVER_PER_GOLD + (state.treasurySilver ?? 0)) {
+      const walletPaid =
+        typeof action.receiptId === 'string' && action.receiptId.length > 0;
+      if (
+        costSilver <= 0 ||
+        (!walletPaid &&
+          costSilver > state.gold * SILVER_PER_GOLD + (state.treasurySilver ?? 0))
+      ) {
         return {
           ...state,
           toasts: appendToasts(state.toasts, [
@@ -5737,10 +5794,12 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           pendingAudioCue: makeCue('error'),
         };
       }
-      const purse = purseAdd(
-        { gold: state.gold, silver: state.treasurySilver ?? 0 },
-        -costSilver
-      );
+      const purse = walletPaid
+        ? { gold: state.gold, silver: state.treasurySilver ?? 0 }
+        : purseAdd(
+            { gold: state.gold, silver: state.treasurySilver ?? 0 },
+            -costSilver
+          );
       const nextLedger = appendLedger(
         state.ledger,
         state.day,
@@ -5760,6 +5819,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           ),
         },
         ledger: nextLedger,
+        appliedMarketReceiptIds: withMarketReceiptApplied(state, action.receiptId),
         toasts: appendToasts(state.toasts, [
           createToast(
             `تم شراء ${qty} ${STRINGS.resources[action.resource]} مقابل ${costSilver} فضة`,
@@ -5770,7 +5830,36 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       });
     }
 
+    case 'APPLY_MARKET_WALLET_DEPOSIT': {
+      if (marketReceiptAlreadyApplied(state, action.receiptId)) return state;
+      const amountSilver = cleanAmount(action.amountSilver);
+      if (amountSilver <= 0) return state;
+      if (
+        amountSilver >
+        state.gold * SILVER_PER_GOLD + (state.treasurySilver ?? 0)
+      ) {
+        return {
+          ...state,
+          toasts: appendToasts(state.toasts, [
+            createToast(STRINGS.toasts.notEnoughGold, 'warning'),
+          ]),
+          pendingAudioCue: makeCue('error'),
+        };
+      }
+      const purse = purseAdd(
+        { gold: state.gold, silver: state.treasurySilver ?? 0 },
+        -amountSilver
+      );
+      return {
+        ...state,
+        gold: purse.gold,
+        treasurySilver: purse.silver,
+        appliedMarketReceiptIds: withMarketReceiptApplied(state, action.receiptId),
+      };
+    }
+
     case 'COLLECT_MARKET_CLAIMS': {
+      if (marketReceiptAlreadyApplied(state, action.receiptId)) return state;
       // Tier 3 (E5, RED-03): the amount is cleaned (NaN used to sail
       // past `amount <= 0` and poison the treasury) and capped at the
       // same per-write bound the Firestore rules enforce; the claim
@@ -5792,6 +5881,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         return state;
       }
       if (
+        !action.receiptId &&
         state.lastMarketClaimAt !== undefined &&
         action.claimUpdatedAt <= state.lastMarketClaimAt
       ) {
@@ -5813,7 +5903,11 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         gold: purse.gold,
         treasurySilver: purse.silver,
         ledger: nextLedger,
-        lastMarketClaimAt: action.claimUpdatedAt,
+        appliedMarketReceiptIds: withMarketReceiptApplied(state, action.receiptId),
+        lastMarketClaimAt: Math.max(
+          state.lastMarketClaimAt ?? 0,
+          action.claimUpdatedAt
+        ),
         toasts: appendToasts(state.toasts, [
           createToast(`تم تحصيل ${amountSilver} فضة من مبيعات السوق العالمي`, 'success'),
         ]),

@@ -53,6 +53,7 @@ import {
   cleanAmount,
   cleanDayAndMonths,
   cleanVillagesJoined,
+  sanitizeAppliedReceiptIdsOnHydrate,
   sanitizePricesOnHydrate,
   sanitizeReservedOnHydrate,
   sanitizeTradeVolumesOnHydrate,
@@ -357,6 +358,9 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     wagePressure: state.wagePressure,
     health: state.health,
     reservedByResource: state.reservedByResource,
+    ...(state.appliedMarketReceiptIds.length > 0
+      ? { appliedMarketReceiptIds: state.appliedMarketReceiptIds }
+      : {}),
   };
   // The stamp is computed LAST, over the finished object.
   return stampSaveIntegrity(save);
@@ -2331,6 +2335,13 @@ export function simulateOfflineProgress(
     wagePressure: nextWagePressure,
     health: nextHealth,
     reservedByResource: sanitizeReservedOnHydrate(saved.reservedByResource),
+    ...(saved.appliedMarketReceiptIds && saved.appliedMarketReceiptIds.length > 0
+      ? {
+          appliedMarketReceiptIds: sanitizeAppliedReceiptIdsOnHydrate(
+            saved.appliedMarketReceiptIds
+          ),
+        }
+      : {}),
     lastSavedAt: now,
   };
   if (!nextEconomyShadow) delete restored.economyShadow;

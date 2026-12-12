@@ -246,7 +246,7 @@ check('rules: mirror law present', rulesBlock.includes('function silverMirrorOk'
 check(
   'rules: buyer must credit seller claim (bounded)',
   rulesBlock.includes('buyerClaimCreditOk(') &&
-    rulesBlock.includes("affectedKeys().hasOnly(['qty'])")
+    rulesBlock.includes(".hasOnly(['qty', 'lastReceiptId'])")
 );
 check(
   'rules: v2 listing requires v2 claim after-state',

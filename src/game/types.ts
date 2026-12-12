@@ -2114,6 +2114,12 @@ export interface BourseReceiptBook {
   day: number;
   lastByResource: Partial<Record<TradedResourceKey, BourseReceiptRecord>>;
   volumeToday: Partial<Record<TradedResourceKey, number>>;
+  /** V3.91 aggregated ledger totals (absent on pre-V3.91 saves):
+   *  lifetime deals/qty/silver, so the book is auditable in
+   *  aggregate and never rests on the hash chain alone. */
+  totalDeals?: number;
+  totalQty?: number;
+  totalSilver?: number;
 }
 
 export interface GameClock {
@@ -2872,6 +2878,11 @@ export interface GameState {
   // holds; before this field the reducer paid out payload quantities
   // with no local proof (100,000 fish from nothing). Hydrate default {}.
   reservedByResource: Partial<Record<TradedResourceKey, number>>;
+  // V3.91: permanent market receipt ids already applied locally —
+  // the exactly-once guard for buy/collect/deposit/reserve/return.
+  // Bounded ring (last 300); the server receipt + aggregated ledger
+  // remain the permanent record beyond the ring.
+  appliedMarketReceiptIds: string[];
 }
 
 export interface PersistedSaveData {
@@ -3020,6 +3031,8 @@ export interface PersistedSaveData {
   health?: HealthState;
   // Mega-audit Tier 3 (E5) optional persisted market escrow
   reservedByResource?: Partial<Record<TradedResourceKey, number>>;
+  // V3.91 optional persisted exactly-once market receipt ring
+  appliedMarketReceiptIds?: string[];
   // Mega-audit Tier 6 (F5) optional persisted bourse memory
   priceHistory?: BourseHistoryMap;
   stockHistory?: BourseHistoryMap;

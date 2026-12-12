@@ -13,6 +13,22 @@ import {
   statsLargestSaleSilver,
   type SaleSplitSilver,
 } from './marketCurrency';
+import {
+  applyReceiptToEscrow,
+  applyReceiptToLedger,
+  escrowDocId,
+  isValidIdempotencyKey,
+  listingDocId,
+  newIdempotencyKey,
+  normalizeMarketEscrow,
+  normalizeMarketLedger,
+  receiptDocId,
+  validateMarketReceipt,
+  type MarketEscrow,
+  type MarketLedger,
+  type MarketReceipt,
+  type MarketReceiptKind,
+} from './marketReceipts';
 import { getWorldEpochDay } from './worldBourse';
 import {
   makeEmbassyAgreementId,
@@ -300,6 +316,8 @@ function normalizeMarketListing(
     createdDay,
     expiresDay,
     embassyOnly: Boolean(raw.embassyOnly),
+    lastReceiptId:
+      typeof raw.lastReceiptId === 'string' ? raw.lastReceiptId : undefined,
     sellerReputation:
       typeof raw.sellerReputation === 'number' &&
       Number.isFinite(raw.sellerReputation)
@@ -396,6 +414,336 @@ export async function fetchMyMarketClaimSilver(uid: string): Promise<number> {
   }
 }
 
+// ── V3.91: permanent idempotent receipts + proven wallet/escrow ─────
+// Every mutation below mints ONE create-only marketReceipts doc in
+// the SAME transaction as the money/stock movement, keyed by a
+// caller-persisted idempotency key. A retry after a lost response
+// (or a reload mid-operation) re-reads that receipt and returns it
+// instead of executing twice. Buyer silver is debited from the
+// proven marketLedger wallet; seller stock is debited from
+// marketEscrow listed qty. Rules §17 enforces the same equalities
+// server-side; until those rules are published these collections
+// are default-denied and market mutations fail closed (no local
+// deduction happens, because local apply runs only after success).
+
+type FirestoreDb = Awaited<ReturnType<typeof getFirebaseServices>> extends
+  | { db: infer D }
+  | null
+  ? D
+  : never;
+
+interface ReceiptBuild<T> {
+  fields: Omit<
+    MarketReceipt,
+    'id' | 'kind' | 'actorUid' | 'idempotencyKey' | 'createdAtMs'
+  >;
+  extra: T;
+  /** Writes only — every read must already have happened in build. */
+  apply: (tx: TxLike) => void;
+}
+
+// Structural subset of the Firestore Transaction API we use; the SDK
+// types are loaded dynamically to keep the offline bundle lean.
+interface TxLike {
+  get: (ref: unknown) => Promise<{
+    exists: () => boolean;
+    id: string;
+    data: () => Record<string, unknown>;
+  }>;
+  set: (ref: unknown, data: unknown) => void;
+  update: (ref: unknown, data: unknown) => void;
+  delete: (ref: unknown) => void;
+}
+
+async function docRef(db: FirestoreDb, col: string, id: string) {
+  const { doc } = await import('firebase/firestore');
+  return doc(db as never, col, id);
+}
+
+/**
+ * Execute one receipted mutation exactly once. If the receipt doc
+ * already exists (retry / lost response / reload), it is validated
+ * and returned with alreadyApplied=true and NOTHING re-executes.
+ * If the transaction promise rejects (network), the receipt is read
+ * back once: a committed-but-unacknowledged transaction is thus
+ * recovered, never repeated.
+ */
+async function executeReceiptTx<T>(args: {
+  kind: MarketReceiptKind;
+  actorUid: string;
+  idempotencyKey: string;
+  build: (tx: TxLike, db: FirestoreDb, nowMs: number) => Promise<ReceiptBuild<T>>;
+}): Promise<{ receipt: MarketReceipt; alreadyApplied: boolean; extra: T | null }> {
+  const services = await getFirebaseServices();
+  if (!services) throw new Error('OFFLINE');
+  const db = services.db as FirestoreDb;
+  const { doc, getDoc, runTransaction } = await import('firebase/firestore');
+  const receiptId = receiptDocId(args.kind, args.actorUid, args.idempotencyKey);
+  const receiptRef = doc(db as never, 'marketReceipts', receiptId);
+  const readExisting = async (): Promise<MarketReceipt | null> => {
+    const snap = await getDoc(receiptRef);
+    if (!snap.exists()) return null;
+    const valid = validateMarketReceipt({ id: snap.id, ...snap.data() });
+    if (!valid) throw new Error('CORRUPT_RECEIPT');
+    return valid;
+  };
+  try {
+    return await runTransaction(db as never, async (txRaw) => {
+      const tx = txRaw as unknown as TxLike;
+      const existingSnap = await tx.get(receiptRef);
+      if (existingSnap.exists()) {
+        const valid = validateMarketReceipt({
+          id: existingSnap.id,
+          ...existingSnap.data(),
+        });
+        if (!valid) throw new Error('CORRUPT_RECEIPT');
+        return { receipt: valid, alreadyApplied: true, extra: null };
+      }
+      const nowMs = Math.trunc(Date.now());
+      const built = await args.build(tx, db, nowMs);
+      const receipt: MarketReceipt = {
+        id: receiptId,
+        kind: args.kind,
+        actorUid: args.actorUid,
+        idempotencyKey: args.idempotencyKey,
+        createdAtMs: nowMs,
+        ...built.fields,
+      };
+      if (!validateMarketReceipt({ ...receipt })) {
+        throw new Error('CORRUPT_RECEIPT');
+      }
+      built.apply(tx);
+      tx.set(receiptRef, receipt);
+      return { receipt, alreadyApplied: false, extra: built.extra };
+    });
+  } catch (err) {
+    // Lost-response recovery: the commit may have landed even though
+    // the promise rejected. A present receipt proves it — return it
+    // instead of letting the caller retry into a duplicate.
+    const code = err instanceof Error ? err.message : '';
+    const known = [
+      'OFFLINE', 'CORRUPT_RECEIPT', 'CORRUPT_MONEY_DOC', 'LISTING_GONE',
+      'LISTING_EXPIRED', 'LISTING_UNBACKED', 'EMBASSY_ONLY',
+      'INSUFFICIENT_SILVER', 'INSUFFICIENT_WALLET', 'INSUFFICIENT_STOCK',
+      'MAX_LISTINGS_REACHED', 'NOT_FOUND', 'FORBIDDEN', 'SELF_BUY',
+      'NOTHING_TO_COLLECT',
+    ];
+    if (!known.includes(code)) {
+      const recovered = await readExisting().catch(() => null);
+      if (recovered) {
+        return { receipt: recovered, alreadyApplied: true, extra: null };
+      }
+    }
+    throw err;
+  }
+}
+
+function receiptFields(
+  partial: Partial<MarketReceipt>
+): ReceiptBuild<never>['fields'] {
+  return {
+    resource: null,
+    qty: 0,
+    amountSilver: 0,
+    listingId: null,
+    sellerUid: null,
+    unitPriceSilver: 0,
+    totalSilver: 0,
+    sellerGetsSilver: 0,
+    palaceGetsSilver: 0,
+    allied: false,
+    worldDay: getWorldEpochDay(),
+    ...partial,
+  };
+}
+
+async function readLedger(
+  tx: TxLike,
+  db: FirestoreDb,
+  uid: string
+): Promise<{ ref: unknown; ledger: MarketLedger }> {
+  const ref = await docRef(db, 'marketLedger', uid);
+  const snap = await tx.get(ref);
+  const ledger = normalizeMarketLedger(
+    uid,
+    snap.exists() ? snap.data() : null
+  );
+  if (!ledger) throw new Error('CORRUPT_MONEY_DOC');
+  return { ref, ledger };
+}
+
+async function readEscrow(
+  tx: TxLike,
+  db: FirestoreDb,
+  uid: string,
+  resource: TradedResourceKey
+): Promise<{ ref: unknown; escrow: MarketEscrow; exists: boolean }> {
+  const ref = await docRef(db, 'marketEscrow', escrowDocId(uid, resource));
+  const snap = await tx.get(ref);
+  const escrow = normalizeMarketEscrow(
+    uid,
+    resource,
+    snap.exists() ? snap.data() : null
+  );
+  if (!escrow) throw new Error('CORRUPT_MONEY_DOC');
+  return { ref, escrow, exists: snap.exists() };
+}
+
+export interface WalletResult {
+  ok: boolean;
+  receiptId?: string;
+  amountSilver?: number;
+  alreadyApplied?: boolean;
+  errorAr?: string;
+}
+
+function keyOrNew(key?: string): string {
+  return isValidIdempotencyKey(key) ? key : newIdempotencyKey();
+}
+
+/** Treasury -> proven market wallet. Local debit applies once, by receipt id. */
+export async function depositMarketSilver(params: {
+  uid: string;
+  amountSilver: number;
+  idempotencyKey?: string;
+}): Promise<WalletResult> {
+  const amountSilver = Math.floor(params.amountSilver);
+  if (!isOnlineWorldEnabled() || !params.uid || amountSilver < 1) {
+    return { ok: false, errorAr: 'مبلغ الإيداع غير صالح' };
+  }
+  const key = keyOrNew(params.idempotencyKey);
+  try {
+    const out = await executeReceiptTx({
+      kind: 'depositSilver',
+      actorUid: params.uid,
+      idempotencyKey: key,
+      build: async (tx, db, nowMs) => {
+        const { ref, ledger } = await readLedger(tx, db, params.uid);
+        const receipt: MarketReceipt = {
+          id: receiptDocId('depositSilver', params.uid, key),
+          kind: 'depositSilver', actorUid: params.uid,
+          idempotencyKey: key, resource: null, qty: 0, amountSilver,
+          listingId: null, sellerUid: null, unitPriceSilver: 0,
+          totalSilver: 0, sellerGetsSilver: 0, palaceGetsSilver: 0,
+          allied: false, worldDay: getWorldEpochDay(), createdAtMs: nowMs,
+        };
+        const next = applyReceiptToLedger(ledger, receipt, nowMs);
+        if (!next) throw new Error('CORRUPT_MONEY_DOC');
+        return {
+          fields: receiptFields({ amountSilver }),
+          extra: null,
+          apply: (t) => t.set(ref, next),
+        };
+      },
+    });
+    return {
+      ok: true,
+      receiptId: out.receipt.id,
+      amountSilver: out.receipt.amountSilver,
+      alreadyApplied: out.alreadyApplied,
+    };
+  } catch {
+    return { ok: false, errorAr: 'تعذر إيداع الفضة في محفظة السوق — لم يُخصم شيء' };
+  }
+}
+
+/** Proven market wallet -> treasury. Local credit applies once, by receipt id. */
+export async function withdrawMarketSilver(params: {
+  uid: string;
+  amountSilver: number;
+  idempotencyKey?: string;
+}): Promise<WalletResult> {
+  const amountSilver = Math.floor(params.amountSilver);
+  if (!isOnlineWorldEnabled() || !params.uid || amountSilver < 1) {
+    return { ok: false, errorAr: 'مبلغ السحب غير صالح' };
+  }
+  const key = keyOrNew(params.idempotencyKey);
+  try {
+    const out = await executeReceiptTx({
+      kind: 'withdrawSilver',
+      actorUid: params.uid,
+      idempotencyKey: key,
+      build: async (tx, db, nowMs) => {
+        const { ref, ledger } = await readLedger(tx, db, params.uid);
+        const receipt: MarketReceipt = {
+          id: receiptDocId('withdrawSilver', params.uid, key),
+          kind: 'withdrawSilver', actorUid: params.uid, idempotencyKey: key,
+          resource: null, qty: 0, amountSilver, listingId: null,
+          sellerUid: null, unitPriceSilver: 0, totalSilver: 0,
+          sellerGetsSilver: 0, palaceGetsSilver: 0, allied: false,
+          worldDay: getWorldEpochDay(), createdAtMs: nowMs,
+        };
+        const next = applyReceiptToLedger(ledger, receipt, nowMs);
+        if (!next) throw new Error('INSUFFICIENT_WALLET');
+        return {
+          fields: receiptFields({ amountSilver }),
+          extra: null,
+          apply: (t) => t.set(ref, next),
+        };
+      },
+    });
+    return {
+      ok: true,
+      receiptId: out.receipt.id,
+      amountSilver: out.receipt.amountSilver,
+      alreadyApplied: out.alreadyApplied,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      errorAr:
+        err instanceof Error && err.message === 'INSUFFICIENT_WALLET'
+          ? 'رصيد محفظة السوق لا يكفي لهذا السحب'
+          : 'تعذر سحب الفضة من محفظة السوق',
+    };
+  }
+}
+
+/** Current proven wallet balance (0 when no ledger yet / unreadable). */
+export async function fetchMarketWalletSilver(uid: string): Promise<number> {
+  if (!isOnlineWorldEnabled() || !uid) return 0;
+  try {
+    const services = await getFirebaseServices();
+    if (!services) return 0;
+    const { doc, getDoc } = await import('firebase/firestore');
+    const snap = await getDoc(doc(services.db, 'marketLedger', uid));
+    if (!snap.exists()) return 0;
+    return normalizeMarketLedger(uid, snap.data())?.walletSilver ?? 0;
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * All permanent receipts this kingdom executed — the recovery source
+ * after an interruption. Caller filters out ids already applied
+ * locally (appliedMarketReceiptIds) and applies the rest once.
+ */
+export async function fetchMyMarketReceipts(
+  uid: string
+): Promise<MarketReceipt[]> {
+  if (!isOnlineWorldEnabled() || !uid) return [];
+  try {
+    const services = await getFirebaseServices();
+    if (!services) return [];
+    const { collection, getDocs, query, where } = await import(
+      'firebase/firestore'
+    );
+    const snap = await getDocs(
+      query(collection(services.db, 'marketReceipts'), where('actorUid', '==', uid))
+    );
+    const out: MarketReceipt[] = [];
+    snap.forEach((d) => {
+      const valid = validateMarketReceipt({ id: d.id, ...d.data() });
+      if (valid) out.push(valid);
+    });
+    out.sort((a, b) => a.createdAtMs - b.createdAtMs);
+    return out;
+  } catch {
+    return [];
+  }
+}
+
 export interface ListResourceParams {
   uid: string;
   sellerNameAr: string;
@@ -406,21 +754,28 @@ export interface ListResourceParams {
   localWarehouseStock: number;
   embassyOnly?: boolean;
   currentWorldDay?: number;
+  /** Persisted by caller before first attempt; retry reuses it. */
+  idempotencyKey?: string;
 }
 
 export interface ListResourceResult {
   ok: boolean;
   listing?: MarketListing;
+  /** Stock-deposit receipt: local reserve applies once under this id. */
+  depositReceiptId?: string;
+  listReceiptId?: string;
+  alreadyApplied?: boolean;
   errorAr?: string;
 }
 
 /**
- * Element M1.2:
- * Create a MarketListing in ONE Firestore transaction after verifying:
- * - qty in 1..localWarehouseStock
- * - unitPriceSilver in 1..10x silver base (written as currencyVersion 2)
- * - Seller currently has < 20 active listings (re-verified inside transaction)
- * Local warehouse deduction happens ONLY after this returns { ok: true }.
+ * Publish a listing backed by PROVEN stock: first deposit the qty
+ * into marketEscrow (receipted, exactly-once), then in one tx debit
+ * escrow available->listed, create the deterministic-id listing and
+ * mint the list receipt. A retry with the same key finds the same
+ * deposit, the same listing and the same receipts — never a second
+ * unbacked listing. Local warehouse deduction applies once, keyed
+ * by depositReceiptId.
  */
 export async function listResource(
   params: ListResourceParams
@@ -444,72 +799,140 @@ export async function listResource(
       errorAr: `السعر يجب أن يكون بين ${bounds.min} و${bounds.max} فضة`,
     };
   }
-
+  const key = keyOrNew(params.idempotencyKey);
+  const worldDay = params.currentWorldDay ?? getWorldEpochDay();
   try {
-    const services = await getFirebaseServices();
-    if (!services) {
-      return { ok: false, errorAr: 'تعذر الاتصال بالسوق العالمي' };
+    // 1) Deposit stock into escrow (idempotent under key+'_d' shape:
+    //    derived key stays within the key alphabet).
+    const depositKey = `${key.slice(0, 60)}_d`;
+    const deposit = await executeReceiptTx({
+      kind: 'depositStock',
+      actorUid: params.uid,
+      idempotencyKey: depositKey,
+      build: async (tx, db, nowMs) => {
+        const { ref, escrow } = await readEscrow(tx, db, params.uid, params.resource);
+        const receipt: MarketReceipt = {
+          id: receiptDocId('depositStock', params.uid, depositKey),
+          kind: 'depositStock', actorUid: params.uid,
+          idempotencyKey: depositKey, resource: params.resource, qty,
+          amountSilver: 0, listingId: null, sellerUid: null,
+          unitPriceSilver: 0, totalSilver: 0, sellerGetsSilver: 0,
+          palaceGetsSilver: 0, allied: false, worldDay, createdAtMs: nowMs,
+        };
+        const next = applyReceiptToEscrow(escrow, receipt, nowMs);
+        if (!next) throw new Error('CORRUPT_MONEY_DOC');
+        return {
+          fields: receiptFields({ resource: params.resource, qty, worldDay }),
+          extra: null,
+          apply: (t) => t.set(ref, next),
+        };
+      },
+    });
+    if (deposit.receipt.qty !== qty || deposit.receipt.resource !== params.resource) {
+      return { ok: false, errorAr: 'مفتاح عملية مستخدم لعرض مختلف — حدّث وحاول مجددًا' };
     }
-    const { collection, doc, getDocs, query, runTransaction, where } =
-      await import('firebase/firestore');
 
-    // Pre-fetch seller's existing listing IDs so the transaction can verify live count <= 20
+    // 2) List from escrow. Pre-fetch candidate ids for the cap check.
+    const services = await getFirebaseServices();
+    if (!services) return { ok: false, errorAr: 'تعذر الاتصال بالسوق العالمي' };
+    const { collection, getDocs, query, where } = await import('firebase/firestore');
     const existingSnap = await getDocs(
-      query(
-        collection(services.db, 'marketListings'),
-        where('sellerUid', '==', params.uid)
-      )
+      query(collection(services.db, 'marketListings'), where('sellerUid', '==', params.uid))
     );
     const candidateIds: string[] = [];
     existingSnap.forEach((d) => candidateIds.push(d.id));
-
-    const worldDay = params.currentWorldDay ?? getWorldEpochDay();
-    const newDocRef = doc(collection(services.db, 'marketListings'));
+    const listingId = listingDocId(params.uid, key);
     const safeName = sanitizeDisplayText(
-      params.sellerNameAr,
-      'مملكة نور الشعب',
-      MAX_KINGDOM_NAME_LENGTH
+      params.sellerNameAr, 'مملكة نور الشعب', MAX_KINGDOM_NAME_LENGTH
     );
     const safeRep = Math.max(0, Math.min(100, Math.round(params.sellerReputation)));
 
-    const createdListing = await runTransaction(services.db, async (tx) => {
-      let activeCount = 0;
-      for (const existingId of candidateIds) {
-        const snap = await tx.get(doc(services.db, 'marketListings', existingId));
-        if (!snap.exists()) continue;
-        const d = snap.data() as Partial<MarketListing>;
-        if ((d.qty ?? 0) > 0 && (d.expiresDay ?? 0) > worldDay) {
-          activeCount += 1;
+    const out = await executeReceiptTx({
+      kind: 'list',
+      actorUid: params.uid,
+      idempotencyKey: key,
+      build: async (tx, db, nowMs) => {
+        let activeCount = 0;
+        for (const existingId of candidateIds) {
+          if (existingId === listingId) continue;
+          const snap = await tx.get(await docRef(db, 'marketListings', existingId));
+          if (!snap.exists()) continue;
+          const d = snap.data() as Partial<MarketListing>;
+          if ((d.qty ?? 0) > 0 && (d.expiresDay ?? 0) > worldDay) activeCount += 1;
         }
-      }
-      if (activeCount >= MAX_LISTINGS_PER_KINGDOM) {
-        throw new Error('MAX_LISTINGS_REACHED');
-      }
-
-      const payload: Omit<MarketListing, 'id'> = {
+        if (activeCount >= MAX_LISTINGS_PER_KINGDOM) {
+          throw new Error('MAX_LISTINGS_REACHED');
+        }
+        const { ref: escrowRef, escrow } = await readEscrow(
+          tx, db, params.uid, params.resource
+        );
+        const receipt: MarketReceipt = {
+          id: receiptDocId('list', params.uid, key),
+          kind: 'list', actorUid: params.uid, idempotencyKey: key,
+          resource: params.resource, qty, amountSilver: 0,
+          listingId, sellerUid: params.uid, unitPriceSilver,
+          totalSilver: qty * unitPriceSilver, sellerGetsSilver: 0,
+          palaceGetsSilver: 0, allied: false, worldDay, createdAtMs: nowMs,
+        };
+        const nextEscrow = applyReceiptToEscrow(escrow, receipt, nowMs);
+        if (!nextEscrow) throw new Error('INSUFFICIENT_STOCK');
+        const payload: Omit<MarketListing, 'id'> = {
+          sellerUid: params.uid,
+          sellerNameAr: safeName,
+          resource: params.resource,
+          qty,
+          ...encodeListingMoney(unitPriceSilver),
+          createdDay: worldDay,
+          expiresDay: worldDay + MARKET_LISTING_TTL_DAYS,
+          embassyOnly: Boolean(params.embassyOnly),
+          sellerReputation: safeRep,
+          lastReceiptId: receiptDocId('list', params.uid, key),
+        };
+        const listingRef = await docRef(db, 'marketListings', listingId);
+        return {
+          fields: receiptFields({
+            resource: params.resource, qty, listingId,
+            sellerUid: params.uid, unitPriceSilver,
+            totalSilver: qty * unitPriceSilver, worldDay,
+          }),
+          extra: { id: listingId, ...payload } as MarketListing,
+          apply: (t) => {
+            t.set(escrowRef, nextEscrow);
+            t.set(listingRef, payload);
+          },
+        };
+      },
+    });
+    const listing: MarketListing =
+      out.extra ??
+      ({
+        id: listingId,
         sellerUid: params.uid,
         sellerNameAr: safeName,
         resource: params.resource,
-        qty,
-        ...encodeListingMoney(unitPriceSilver),
+        qty: out.receipt.qty,
+        ...encodeListingMoney(out.receipt.unitPriceSilver),
         createdDay: worldDay,
         expiresDay: worldDay + MARKET_LISTING_TTL_DAYS,
         embassyOnly: Boolean(params.embassyOnly),
         sellerReputation: safeRep,
-      };
-      tx.set(newDocRef, payload);
-      return { id: newDocRef.id, ...payload };
-    });
-
-    return { ok: true, listing: createdListing };
+      } as MarketListing);
+    return {
+      ok: true,
+      listing,
+      depositReceiptId: deposit.receipt.id,
+      listReceiptId: out.receipt.id,
+      alreadyApplied: out.alreadyApplied && deposit.alreadyApplied,
+    };
   } catch (err) {
-    if (err instanceof Error && err.message === 'MAX_LISTINGS_REACHED') {
-      return {
-        ok: false,
-        errorAr: `الحد الأقصى ${MAX_LISTINGS_PER_KINGDOM} عرضاً نشطاً لكل مملكة`,
-      };
+    const code = err instanceof Error ? err.message : '';
+    if (code === 'MAX_LISTINGS_REACHED') {
+      return { ok: false, errorAr: `الحد الأقصى ${MAX_LISTINGS_PER_KINGDOM} عرضاً نشطاً لكل مملكة` };
     }
-    return { ok: false, errorAr: 'تعذر إنشاء العرض في السوق العالمي' };
+    if (code === 'INSUFFICIENT_STOCK') {
+      return { ok: false, errorAr: 'المخزون المضمون في السوق لا يكفي لهذا العرض' };
+    }
+    return { ok: false, errorAr: 'تعذر إنشاء العرض في السوق العالمي — لم يُخصم من مخزنك شيء' };
   }
 }
 
@@ -517,54 +940,142 @@ export interface CancelListingResult {
   ok: boolean;
   resource?: TradedResourceKey;
   returnedQty?: number;
+  /** Cancel receipt id; withdraw receipt id when escrow-backed. */
+  receiptId?: string;
+  withdrawReceiptId?: string;
+  alreadyApplied?: boolean;
   errorAr?: string;
 }
 
 /**
- * Element M1.2: Cancel own listing in one transaction and return exact remaining live qty to local warehouse.
+ * Cancel/expire own listing exactly once: one tx deletes the
+ * listing, moves escrow listed->available and mints the cancel
+ * receipt; then the available qty is withdrawn to the warehouse
+ * under its own receipt. A lost response retries into the same
+ * receipts — stock returns once, never twice, never stranded.
+ * Legacy (pre-escrow) listings cancel by receipt only and return
+ * through the local reserved escrow bound.
  */
 export async function cancelListing(
   uid: string,
-  listingId: string
+  listingId: string,
+  idempotencyKey?: string
 ): Promise<CancelListingResult> {
   if (!isOnlineWorldEnabled() || !uid || !listingId) {
     return { ok: false, errorAr: 'العملية غير متاحة حالياً' };
   }
+  const key = keyOrNew(idempotencyKey);
   try {
-    const services = await getFirebaseServices();
-    if (!services) return { ok: false, errorAr: 'تعذر الاتصال بالسوق' };
-    const { doc, runTransaction } = await import('firebase/firestore');
-    const listingRef = doc(services.db, 'marketListings', listingId);
-
-    const res = await runTransaction(services.db, async (tx) => {
-      const snap = await tx.get(listingRef);
-      if (!snap.exists()) {
-        throw new Error('NOT_FOUND');
-      }
-      const data = normalizeMarketListing(
-        snap.id,
-        snap.data() as Partial<MarketListing>
-      );
-      if (!data || data.sellerUid !== uid) {
-        throw new Error('FORBIDDEN');
-      }
-      tx.delete(listingRef);
-      return { resource: data.resource, returnedQty: data.qty };
+    const out = await executeReceiptTx({
+      kind: 'cancelList',
+      actorUid: uid,
+      idempotencyKey: key,
+      build: async (tx, db, nowMs) => {
+        const listingRef = await docRef(db, 'marketListings', listingId);
+        const snap = await tx.get(listingRef);
+        if (!snap.exists()) throw new Error('NOT_FOUND');
+        const live = normalizeMarketListing(
+          snap.id, snap.data() as Partial<MarketListing>
+        );
+        if (!live || live.sellerUid !== uid) throw new Error('FORBIDDEN');
+        const { ref: escrowRef, escrow, exists: escrowExists } =
+          await readEscrow(tx, db, uid, live.resource);
+        const receipt: MarketReceipt = {
+          id: receiptDocId('cancelList', uid, key),
+          kind: 'cancelList', actorUid: uid, idempotencyKey: key,
+          resource: live.resource, qty: live.qty, amountSilver: 0,
+          listingId, sellerUid: uid, unitPriceSilver: live.unitPriceSilver,
+          totalSilver: live.qty * live.unitPriceSilver,
+          sellerGetsSilver: 0, palaceGetsSilver: 0, allied: false,
+          worldDay: getWorldEpochDay(), createdAtMs: nowMs,
+        };
+        // Escrow-backed listings must return through escrow; a
+        // short escrow means the listing was never backed — refuse
+        // rather than mint warehouse stock. No escrow doc at all =
+        // legacy listing, receipt-only return.
+        const nextEscrow = escrowExists
+          ? applyReceiptToEscrow(escrow, receipt, nowMs)
+          : null;
+        if (escrowExists && !nextEscrow) throw new Error('LISTING_UNBACKED');
+        return {
+          fields: receiptFields({
+            resource: live.resource, qty: live.qty, listingId,
+            sellerUid: uid, unitPriceSilver: live.unitPriceSilver,
+            totalSilver: live.qty * live.unitPriceSilver,
+          }),
+          extra: { resource: live.resource, escrowBacked: escrowExists },
+          apply: (t) => {
+            // qty 0 + receipt id, never delete: rules cannot link a
+            // deletion to its receipt, but they can link this update.
+            t.update(listingRef, { qty: 0, lastReceiptId: receipt.id });
+            if (nextEscrow) t.set(escrowRef, nextEscrow);
+          },
+        };
+      },
     });
-
-    return { ok: true, resource: res.resource, returnedQty: res.returnedQty };
+    const resource = out.receipt.resource as TradedResourceKey;
+    const returnedQty = out.receipt.qty;
+    // Withdraw the freed escrow qty to the warehouse (own receipt).
+    // On an already-applied cancel the withdraw may or may not have
+    // happened; its derived key makes the retry safe either way.
+    let withdrawReceiptId: string | undefined;
+    if (returnedQty > 0) {
+      const wKey = `${key.slice(0, 60)}_w`;
+      try {
+        const w = await executeReceiptTx({
+          kind: 'withdrawStock',
+          actorUid: uid,
+          idempotencyKey: wKey,
+          build: async (tx, db, nowMs) => {
+            const { ref, escrow, exists } = await readEscrow(tx, db, uid, resource);
+            if (!exists) throw new Error('NOT_FOUND');
+            const receipt: MarketReceipt = {
+              id: receiptDocId('withdrawStock', uid, wKey),
+              kind: 'withdrawStock', actorUid: uid, idempotencyKey: wKey,
+              resource, qty: returnedQty, amountSilver: 0,
+              listingId, sellerUid: uid, unitPriceSilver: 0,
+              totalSilver: 0, sellerGetsSilver: 0, palaceGetsSilver: 0,
+              allied: false, worldDay: getWorldEpochDay(), createdAtMs: nowMs,
+            };
+            const next = applyReceiptToEscrow(escrow, receipt, nowMs);
+            if (!next) throw new Error('INSUFFICIENT_STOCK');
+            return {
+              fields: receiptFields({ resource, qty: returnedQty, listingId, sellerUid: uid }),
+              extra: null,
+              apply: (t) => t.set(ref, next),
+            };
+          },
+        });
+        withdrawReceiptId = w.receipt.id;
+      } catch (err) {
+        // Legacy listing (no escrow): local reserved-escrow return.
+        if (!(err instanceof Error && err.message === 'NOT_FOUND')) throw err;
+      }
+    }
+    return {
+      ok: true,
+      resource,
+      returnedQty,
+      receiptId: out.receipt.id,
+      withdrawReceiptId,
+      alreadyApplied: out.alreadyApplied,
+    };
   } catch (err) {
-    if (err instanceof Error && err.message === 'NOT_FOUND') {
+    const code = err instanceof Error ? err.message : '';
+    if (code === 'NOT_FOUND') {
       return { ok: false, errorAr: 'العرض لم يعد موجوداً (ربما تم شراؤه بالكامل)' };
+    }
+    if (code === 'LISTING_UNBACKED') {
+      return { ok: false, errorAr: 'تعذر الإلغاء: مخزون هذا العرض غير مضمون في السوق' };
     }
     return { ok: false, errorAr: 'تعذر إلغاء العرض' };
   }
 }
 
 /**
- * Element M1.2 & Harden M1:
- * Returns-due check for expired (30-world-day) listings owned by this kingdom.
- * Never auto-sells; deletes expired listings transactionally and returns exact unbought qty to local warehouse.
+ * Returns-due check for expired listings. Each reclaim goes through
+ * the same receipted cancel path with a deterministic per-listing
+ * key, so a repeated check (or a lost response) returns stock once.
  */
 export async function checkMarketReturnsDue(
   uid: string,
@@ -572,21 +1083,18 @@ export async function checkMarketReturnsDue(
 ): Promise<{
   returned: Partial<Record<TradedResourceKey, number>>;
   expiredCount: number;
+  receiptIds: string[];
+  items: Array<{ resource: TradedResourceKey; qty: number; receiptId?: string }>;
 }> {
   if (!isOnlineWorldEnabled() || !uid) {
-    return { returned: {}, expiredCount: 0 };
+    return { returned: {}, expiredCount: 0, receiptIds: [], items: [] };
   }
   try {
     const services = await getFirebaseServices();
-    if (!services) return { returned: {}, expiredCount: 0 };
-    const { collection, doc, getDocs, query, runTransaction, where } =
-      await import('firebase/firestore');
-
+    if (!services) return { returned: {}, expiredCount: 0, receiptIds: [], items: [] };
+    const { collection, getDocs, query, where } = await import('firebase/firestore');
     const mySnap = await getDocs(
-      query(
-        collection(services.db, 'marketListings'),
-        where('sellerUid', '==', uid)
-      )
+      query(collection(services.db, 'marketListings'), where('sellerUid', '==', uid))
     );
     const expiredIds: string[] = [];
     mySnap.forEach((d) => {
@@ -595,48 +1103,26 @@ export async function checkMarketReturnsDue(
         expiredIds.push(d.id);
       }
     });
-
-    if (expiredIds.length === 0) {
-      return { returned: {}, expiredCount: 0 };
-    }
-
     const returned: Partial<Record<TradedResourceKey, number>> = {};
+    const receiptIds: string[] = [];
+    const items: Array<{ resource: TradedResourceKey; qty: number; receiptId?: string }> = [];
     let expiredCount = 0;
-
     for (const id of expiredIds) {
-      const listingRef = doc(services.db, 'marketListings', id);
-      try {
-        const reclaimed = await runTransaction(services.db, async (tx) => {
-          const snap = await tx.get(listingRef);
-          if (!snap.exists()) return null;
-          const live = normalizeMarketListing(
-            snap.id,
-            snap.data() as Partial<MarketListing>
-          );
-          if (
-            !live ||
-            live.sellerUid !== uid ||
-            live.expiresDay > currentWorldDay ||
-            live.qty <= 0
-          ) {
-            return null;
-          }
-          tx.delete(listingRef);
-          return { resource: live.resource, qty: live.qty };
-        });
-        if (reclaimed) {
-          returned[reclaimed.resource] =
-            (returned[reclaimed.resource] ?? 0) + reclaimed.qty;
-          expiredCount += 1;
-        }
-      } catch {
-        // Skip contended doc; next check will reclaim safely
+      // Deterministic key per listing: reclaiming the same expired
+      // listing twice is the same operation, by construction.
+      const key = `expire_${id.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 48)}`;
+      const res = await cancelListing(uid, id, key);
+      if (res.ok && res.resource && (res.returnedQty ?? 0) > 0) {
+        returned[res.resource] = (returned[res.resource] ?? 0) + (res.returnedQty ?? 0);
+        expiredCount += 1;
+        const rid = res.withdrawReceiptId ?? res.receiptId;
+        if (rid) receiptIds.push(rid);
+        items.push({ resource: res.resource, qty: res.returnedQty ?? 0, receiptId: rid });
       }
     }
-
-    return { returned, expiredCount };
+    return { returned, expiredCount, receiptIds, items };
   } catch {
-    return { returned: {}, expiredCount: 0 };
+    return { returned: {}, expiredCount: 0, receiptIds: [], items: [] };
   }
 }
 
@@ -644,9 +1130,12 @@ export interface BuyListingParams {
   buyerUid: string;
   listingId: string;
   qty: number;
-  /** Buyer's treasury value in integer SILVER (gold x100 + silver). */
+  /** Buyer's treasury value in integer SILVER (gold x100 + silver);
+   *  advisory only — settlement debits the proven market wallet. */
   availableSilver: number;
   currentWorldDay?: number;
+  /** Persisted by caller before first attempt; retry reuses it. */
+  idempotencyKey?: string;
 }
 
 export interface BuyListingResult {
@@ -657,30 +1146,26 @@ export interface BuyListingResult {
   buyerPaysSilver?: number;
   sellerGetsSilver?: number;
   palaceGetsSilver?: number;
-  /** Aliases of the *Silver fields (same silver values). */
   unitPrice?: number;
   buyerPays?: number;
   sellerGets?: number;
   palaceGets?: number;
   allied?: boolean;
   sellerNameAr?: string;
+  receiptId?: string;
+  alreadyApplied?: boolean;
   errorAr?: string;
 }
 
 /**
- * Element M1.3 & M1.4 & Harden M1:
- * Purchase from a global MarketListing in ONE Firestore transaction:
- * - Re-reads live listing price and qty (never trusts client price/split)
- * - Checks active EmbassyAgreement between buyer and seller inside the transaction
- * - Applies computeSaleSplit(liveTotal, allied)
- * - Decrements listing qty (deletes doc at 0)
- * - Credits marketClaims/{sellerUid} sellerGetsSilver (v2 dual-shape;
- *   a legacy v1 claim converts x100 and upgrades in the same tx)
- * - Credits worldPalace/current palaceGetsSilver (same law)
- * - Increments daily marketStats/{epochDay} for the World Newsletter (M5)
- * A corrupt claim/palace/stats doc aborts the whole transaction —
- * money is never settled against an unreadable balance.
- * Local treasury/warehouse update runs ONLY after this succeeds.
+ * Purchase in ONE receipted transaction: re-reads live listing,
+ * debits buyer wallet (proven money — insufficient wallet refuses
+ * whole), consumes seller escrow listed qty (proven stock; legacy
+ * listings without an escrow doc settle receipt-only during the
+ * migration window), credits seller claim + palace + stats, updates
+ * both aggregated ledgers and mints the permanent buy receipt.
+ * Monopoly/cornering is allowed in full; only forgery is refused.
+ * Local goods credit applies once, keyed by receiptId.
  */
 export async function buyListing(
   params: BuyListingParams
@@ -689,149 +1174,166 @@ export async function buyListing(
     return { ok: false, errorAr: 'السوق العالمي غير متاح في الوضع المحلي' };
   }
   const requestedQty = Math.floor(params.qty);
-  const availableSilver = Math.max(0, Math.floor(params.availableSilver));
   if (!Number.isInteger(requestedQty) || requestedQty < 1) {
     return { ok: false, errorAr: 'الكمية غير صالحة' };
   }
-
+  const key = keyOrNew(params.idempotencyKey);
+  const worldDay = params.currentWorldDay ?? getWorldEpochDay();
   try {
-    const services = await getFirebaseServices();
-    if (!services) return { ok: false, errorAr: 'تعذر الاتصال بالسوق' };
-    const { doc, runTransaction } = await import('firebase/firestore');
+    const out = await executeReceiptTx({
+      kind: 'buy',
+      actorUid: params.buyerUid,
+      idempotencyKey: key,
+      build: async (tx, db, nowMs) => {
+        const listingRef = await docRef(db, 'marketListings', params.listingId);
+        const listingSnap = await tx.get(listingRef);
+        if (!listingSnap.exists()) throw new Error('LISTING_GONE');
+        const live = normalizeMarketListing(
+          listingSnap.id, listingSnap.data() as Partial<MarketListing>
+        );
+        if (!live || live.qty <= 0 || live.expiresDay <= worldDay) {
+          throw new Error('LISTING_EXPIRED');
+        }
+        if (live.sellerUid === params.buyerUid) throw new Error('SELF_BUY');
 
-    const listingRef = doc(services.db, 'marketListings', params.listingId);
-    const palaceRef = doc(services.db, 'worldPalace', 'current');
-    const worldDay = params.currentWorldDay ?? getWorldEpochDay();
-    const statsRef = doc(services.db, 'marketStats', String(worldDay));
-
-    const result = await runTransaction(services.db, async (tx) => {
-      const listingSnap = await tx.get(listingRef);
-      if (!listingSnap.exists()) {
-        throw new Error('LISTING_GONE');
-      }
-      const live = normalizeMarketListing(
-        listingSnap.id,
-        listingSnap.data() as Partial<MarketListing>
-      );
-      if (!live || live.qty <= 0 || live.expiresDay <= worldDay) {
-        throw new Error('LISTING_EXPIRED');
-      }
-
-      // Check active EmbassyAgreement between buyer and seller (either direction)
-      let allied = false;
-      if (live.sellerUid !== params.buyerUid) {
-        const embRefA = doc(
-          services.db,
-          'embassyAgreements',
+        let allied = false;
+        const embRefA = await docRef(
+          db, 'embassyAgreements',
           makeEmbassyAgreementId(params.buyerUid, live.sellerUid)
         );
-        const embRefB = doc(
-          services.db,
-          'embassyAgreements',
+        const embRefB = await docRef(
+          db, 'embassyAgreements',
           makeEmbassyAgreementId(live.sellerUid, params.buyerUid)
         );
         const [embA, embB] = await Promise.all([tx.get(embRefA), tx.get(embRefB)]);
-        const statusA = embA.exists()
-          ? (embA.data() as Partial<EmbassyAgreement>).status
+        allied =
+          (embA.exists() &&
+            (embA.data() as Partial<EmbassyAgreement>).status === 'active') ||
+          (embB.exists() &&
+            (embB.data() as Partial<EmbassyAgreement>).status === 'active');
+        if (live.embassyOnly && !allied) throw new Error('EMBASSY_ONLY');
+
+        const boughtQty = Math.min(requestedQty, live.qty);
+        const totalSilver = boughtQty * live.unitPriceSilver;
+        const split = computeSaleSplit(totalSilver, allied);
+
+        const claimRef = await docRef(db, 'marketClaims', live.sellerUid);
+        const palaceRef = await docRef(db, 'worldPalace', 'current');
+        const statsRef = await docRef(db, 'marketStats', String(worldDay));
+        const [claimSnap, palaceSnap, statsSnap] = await Promise.all([
+          tx.get(claimRef), tx.get(palaceRef), tx.get(statsRef),
+        ]);
+        const buyerLedger = await readLedger(tx, db, params.buyerUid);
+        const sellerLedger = await readLedger(tx, db, live.sellerUid);
+        const sellerEscrow = await readEscrow(tx, db, live.sellerUid, live.resource);
+
+        const receipt: MarketReceipt = {
+          id: receiptDocId('buy', params.buyerUid, key),
+          kind: 'buy', actorUid: params.buyerUid, idempotencyKey: key,
+          resource: live.resource, qty: boughtQty,
+          amountSilver: split.buyerPaysSilver, listingId: params.listingId,
+          sellerUid: live.sellerUid, unitPriceSilver: live.unitPriceSilver,
+          totalSilver, sellerGetsSilver: split.sellerGetsSilver,
+          palaceGetsSilver: split.palaceGetsSilver, allied,
+          worldDay, createdAtMs: nowMs,
+        };
+        const nextBuyerLedger = applyReceiptToLedger(buyerLedger.ledger, receipt, nowMs);
+        if (!nextBuyerLedger) throw new Error('INSUFFICIENT_WALLET');
+        const nextSellerLedger = applyReceiptToLedger(sellerLedger.ledger, receipt, nowMs);
+        if (!nextSellerLedger) throw new Error('CORRUPT_MONEY_DOC');
+        const nextEscrow = sellerEscrow.exists
+          ? applyReceiptToEscrow(sellerEscrow.escrow, receipt, nowMs)
           : null;
-        const statusB = embB.exists()
-          ? (embB.data() as Partial<EmbassyAgreement>).status
-          : null;
-        allied = statusA === 'active' || statusB === 'active';
-      }
+        if (sellerEscrow.exists && !nextEscrow) {
+          throw new Error('LISTING_UNBACKED');
+        }
 
-      if (live.embassyOnly && !allied && live.sellerUid !== params.buyerUid) {
-        throw new Error('EMBASSY_ONLY');
-      }
-
-      const boughtQty = Math.min(requestedQty, live.qty);
-      const liveTotalSilver = boughtQty * live.unitPriceSilver;
-      const split = computeSaleSplit(liveTotalSilver, allied);
-
-      if (split.buyerPaysSilver > availableSilver) {
-        throw new Error('INSUFFICIENT_SILVER');
-      }
-
-      const claimRef = doc(services.db, 'marketClaims', live.sellerUid);
-      const [claimSnap, palaceSnap, statsSnap] = await Promise.all([
-        tx.get(claimRef),
-        tx.get(palaceRef),
-        tx.get(statsRef),
-      ]);
-
-      const nowMs = Math.trunc(Date.now());
-      const remainingQty = live.qty - boughtQty;
-      if (remainingQty <= 0) {
-        tx.delete(listingRef);
-      } else {
-        tx.update(listingRef, { qty: remainingQty });
-      }
-
-      const prevClaimSilver = claimSnap.exists()
-        ? claimPendingSilver(claimSnap.data())
-        : 0;
-      if (prevClaimSilver === null) throw new Error('CORRUPT_MONEY_DOC');
-      const nextClaim: MarketClaimDoc = {
-        uid: live.sellerUid,
-        ...encodeClaimMoney(prevClaimSilver + split.sellerGetsSilver),
-        updatedAt: nowMs,
-      };
-      tx.set(claimRef, nextClaim);
-
-      if (split.palaceGetsSilver > 0) {
-        const prevPalaceSilver = palaceSnap.exists()
-          ? palaceSilver(palaceSnap.data())
+        const prevClaimSilver = claimSnap.exists()
+          ? claimPendingSilver(claimSnap.data())
           : 0;
-        if (prevPalaceSilver === null) throw new Error('CORRUPT_MONEY_DOC');
-        tx.set(
-          palaceRef,
-          encodePalaceMoney(prevPalaceSilver + split.palaceGetsSilver)
-        );
-      }
-
-      const prevStats = statsSnap.exists()
-        ? (statsSnap.data() as Partial<MarketStatsDoc>)
-        : null;
-      const prevVolume = Math.max(0, Math.floor(prevStats?.totalVolume ?? 0));
-      const prevLargestSilver = prevStats
-        ? statsLargestSaleSilver(prevStats as Record<string, unknown>)
-        : 0;
-      if (prevLargestSilver === null) throw new Error('CORRUPT_MONEY_DOC');
-      const isNewLargest = split.buyerPaysSilver > prevLargestSilver;
-      const nextStats: MarketStatsDoc = {
-        day: worldDay,
-        totalVolume: prevVolume + boughtQty,
-        ...encodeStatsMoney(
-          isNewLargest ? split.buyerPaysSilver : prevLargestSilver
-        ),
-        largestSaleSellerNameAr: isNewLargest
-          ? live.sellerNameAr
-          : sanitizeDisplayText(
-              prevStats?.largestSaleSellerNameAr,
-              live.sellerNameAr,
-              MAX_KINGDOM_NAME_LENGTH
-            ),
-        updatedAt: nowMs,
-      };
-      tx.set(statsRef, nextStats);
-
-      return {
-        resource: live.resource,
-        boughtQty,
-        unitPriceSilver: live.unitPriceSilver,
-        buyerPaysSilver: split.buyerPaysSilver,
-        sellerGetsSilver: split.sellerGetsSilver,
-        palaceGetsSilver: split.palaceGetsSilver,
-        unitPrice: live.unitPriceSilver,
-        buyerPays: split.buyerPaysSilver,
-        sellerGets: split.sellerGetsSilver,
-        palaceGets: split.palaceGetsSilver,
-        allied,
-        sellerNameAr: live.sellerNameAr,
-      };
+        if (prevClaimSilver === null) throw new Error('CORRUPT_MONEY_DOC');
+        const nextClaim: MarketClaimDoc = {
+          uid: live.sellerUid,
+          ...encodeClaimMoney(prevClaimSilver + split.sellerGetsSilver),
+          updatedAt: nowMs,
+          lastReceiptId: receipt.id,
+        };
+        let nextPalace: (ReturnType<typeof encodePalaceMoney> & { lastReceiptId: string }) | null = null;
+        if (split.palaceGetsSilver > 0) {
+          const prevPalaceSilver = palaceSnap.exists()
+            ? palaceSilver(palaceSnap.data())
+            : 0;
+          if (prevPalaceSilver === null) throw new Error('CORRUPT_MONEY_DOC');
+          nextPalace = {
+            ...encodePalaceMoney(prevPalaceSilver + split.palaceGetsSilver),
+            lastReceiptId: receipt.id,
+          };
+        }
+        const prevStats = statsSnap.exists()
+          ? (statsSnap.data() as Partial<MarketStatsDoc>)
+          : null;
+        const prevVolume = Math.max(0, Math.floor(prevStats?.totalVolume ?? 0));
+        const prevLargestSilver = prevStats
+          ? statsLargestSaleSilver(prevStats as Record<string, unknown>)
+          : 0;
+        if (prevLargestSilver === null) throw new Error('CORRUPT_MONEY_DOC');
+        const isNewLargest = split.buyerPaysSilver > prevLargestSilver;
+        const nextStats: MarketStatsDoc = {
+          day: worldDay,
+          totalVolume: prevVolume + boughtQty,
+          ...encodeStatsMoney(isNewLargest ? split.buyerPaysSilver : prevLargestSilver),
+          largestSaleSellerNameAr: isNewLargest
+            ? live.sellerNameAr
+            : sanitizeDisplayText(
+                prevStats?.largestSaleSellerNameAr, live.sellerNameAr,
+                MAX_KINGDOM_NAME_LENGTH
+              ),
+          updatedAt: nowMs,
+          lastReceiptId: receipt.id,
+        };
+        const remainingQty = live.qty - boughtQty;
+        return {
+          fields: receiptFields({
+            resource: live.resource, qty: boughtQty,
+            amountSilver: split.buyerPaysSilver, listingId: params.listingId,
+            sellerUid: live.sellerUid, unitPriceSilver: live.unitPriceSilver,
+            totalSilver, sellerGetsSilver: split.sellerGetsSilver,
+            palaceGetsSilver: split.palaceGetsSilver, allied, worldDay,
+          }),
+          extra: { sellerNameAr: live.sellerNameAr },
+          apply: (t) => {
+            t.update(listingRef, {
+              qty: Math.max(0, remainingQty),
+              lastReceiptId: receipt.id,
+            });
+            t.set(claimRef, nextClaim);
+            if (nextPalace) t.set(palaceRef, nextPalace);
+            t.set(statsRef, nextStats);
+            t.set(buyerLedger.ref, nextBuyerLedger);
+            t.set(sellerLedger.ref, nextSellerLedger);
+            if (nextEscrow) t.set(sellerEscrow.ref, nextEscrow);
+          },
+        };
+      },
     });
-
-    return { ok: true, ...result };
+    const r = out.receipt;
+    return {
+      ok: true,
+      resource: r.resource as TradedResourceKey,
+      boughtQty: r.qty,
+      unitPriceSilver: r.unitPriceSilver,
+      buyerPaysSilver: r.amountSilver,
+      sellerGetsSilver: r.sellerGetsSilver,
+      palaceGetsSilver: r.palaceGetsSilver,
+      unitPrice: r.unitPriceSilver,
+      buyerPays: r.amountSilver,
+      sellerGets: r.sellerGetsSilver,
+      palaceGets: r.palaceGetsSilver,
+      allied: r.allied,
+      sellerNameAr: out.extra?.sellerNameAr ?? 'مملكة مجاورة',
+      receiptId: r.id,
+      alreadyApplied: out.alreadyApplied,
+    };
   } catch (err) {
     const code = err instanceof Error ? err.message : '';
     if (code === 'LISTING_GONE' || code === 'LISTING_EXPIRED') {
@@ -840,14 +1342,20 @@ export async function buyListing(
     if (code === 'EMBASSY_ONLY') {
       return { ok: false, errorAr: 'هذا العرض مخصص لحلفاء السفارات فقط' };
     }
-    if (code === 'INSUFFICIENT_SILVER') {
-      return { ok: false, errorAr: 'الفضة غير كافية لإتمام الشراء بالسعر الحالي' };
+    if (code === 'SELF_BUY') {
+      return { ok: false, errorAr: 'لا يمكنك شراء عرضك أنت' };
     }
-    if (code === 'CORRUPT_MONEY_DOC') {
+    if (code === 'INSUFFICIENT_WALLET') {
       return {
         ok: false,
-        errorAr: 'تعذر الشراء: سجل مالي في السوق غير مقروء — لم يُخصم شيء',
+        errorAr: 'رصيد محفظة السوق لا يكفي — أودع فضة من خزينتك أولًا',
       };
+    }
+    if (code === 'LISTING_UNBACKED') {
+      return { ok: false, errorAr: 'تعذر الشراء: مخزون هذا العرض غير مضمون في السوق' };
+    }
+    if (code === 'CORRUPT_MONEY_DOC' || code === 'CORRUPT_RECEIPT') {
+      return { ok: false, errorAr: 'تعذر الشراء: سجل مالي في السوق غير مقروء — لم يُخصم شيء' };
     }
     return { ok: false, errorAr: 'تعذر إتمام عملية الشراء' };
   }
@@ -857,53 +1365,104 @@ export interface CollectClaimsResult {
   ok: boolean;
   collectedSilver: number;
   claimUpdatedAt: number;
+  receiptId?: string;
+  collectReceiptId?: string;
+  alreadyApplied?: boolean;
   errorAr?: string;
 }
 
 /**
- * Element M1.5 & Harden M1:
- * Collect pending market sale proceeds in ONE transaction:
- * reads the claim silver value (legacy v1 gold converts x100), zeroes
- * it as v2 dual-shape atomically, returns exact silver + timestamp.
- * A corrupt claim is refused, never zeroed unread.
+ * Collect sale proceeds exactly once, in two receipted steps:
+ * claim -> proven wallet (collect receipt; claim zeroed in the same
+ * tx), then wallet -> treasury (withdraw receipt; local credit
+ * applies once under its id). An interruption between the steps
+ * leaves the silver in the wallet — visible and recoverable, never
+ * vanished. A retry with the same key returns the same receipts.
  */
-export async function collectClaims(uid: string): Promise<CollectClaimsResult> {
+export async function collectClaims(
+  uid: string,
+  idempotencyKey?: string
+): Promise<CollectClaimsResult> {
   if (!isOnlineWorldEnabled() || !uid) {
     return { ok: false, collectedSilver: 0, claimUpdatedAt: 0 };
   }
+  const key = keyOrNew(idempotencyKey);
   try {
-    const services = await getFirebaseServices();
-    if (!services) {
+    let collectReceipt: MarketReceipt | null = null;
+    try {
+      const out = await executeReceiptTx({
+        kind: 'collect',
+        actorUid: uid,
+        idempotencyKey: key,
+        build: async (tx, db, nowMs) => {
+          const claimRef = await docRef(db, 'marketClaims', uid);
+          const claimSnap = await tx.get(claimRef);
+          const pendingSilver = claimSnap.exists()
+            ? claimPendingSilver(claimSnap.data())
+            : 0;
+          if (pendingSilver === null) throw new Error('CORRUPT_MONEY_DOC');
+          if (pendingSilver <= 0) throw new Error('NOTHING_TO_COLLECT');
+          const { ref: ledgerRef, ledger } = await readLedger(tx, db, uid);
+          const receipt: MarketReceipt = {
+            id: receiptDocId('collect', uid, key),
+            kind: 'collect', actorUid: uid, idempotencyKey: key,
+            resource: null, qty: 0, amountSilver: pendingSilver,
+            listingId: null, sellerUid: null, unitPriceSilver: 0,
+            totalSilver: 0, sellerGetsSilver: 0, palaceGetsSilver: 0,
+            allied: false, worldDay: getWorldEpochDay(), createdAtMs: nowMs,
+          };
+          const nextLedger = applyReceiptToLedger(ledger, receipt, nowMs);
+          if (!nextLedger) throw new Error('CORRUPT_MONEY_DOC');
+          return {
+            fields: receiptFields({ amountSilver: pendingSilver }),
+            extra: null,
+            apply: (t) => {
+              t.set(claimRef, {
+                uid, ...encodeClaimMoney(0), updatedAt: nowMs,
+                lastReceiptId: receipt.id,
+              } satisfies MarketClaimDoc);
+              t.set(ledgerRef, nextLedger);
+            },
+          };
+        },
+      });
+      collectReceipt = out.receipt;
+    } catch (err) {
+      if (!(err instanceof Error && err.message === 'NOTHING_TO_COLLECT')) {
+        throw err;
+      }
+    }
+    // Withdraw exactly what was collected; if the claim was already
+    // collected in an interrupted earlier attempt, withdraw the
+    // wallet balance that attempt left behind.
+    const amount =
+      collectReceipt?.amountSilver ?? (await fetchMarketWalletSilver(uid));
+    if (amount <= 0) {
+      return { ok: true, collectedSilver: 0, claimUpdatedAt: 0 };
+    }
+    const w = await withdrawMarketSilver({
+      uid,
+      amountSilver: amount,
+      idempotencyKey: `${key.slice(0, 60)}_w`,
+    });
+    if (!w.ok || !w.receiptId) {
       return {
         ok: false,
         collectedSilver: 0,
         claimUpdatedAt: 0,
-        errorAr: 'تعذر الاتصال بالسوق العالمي',
+        collectReceiptId: collectReceipt?.id,
+        errorAr:
+          'وصلت مستحقاتك إلى محفظة السوق لكن تعذر سحبها للخزينة — حاول التحصيل مجددًا ولن تضيع',
       };
     }
-    const { doc, runTransaction } = await import('firebase/firestore');
-    const claimRef = doc(services.db, 'marketClaims', uid);
-
-    const out = await runTransaction(services.db, async (tx) => {
-      const snap = await tx.get(claimRef);
-      if (!snap.exists()) {
-        return { collectedSilver: 0, claimUpdatedAt: 0 };
-      }
-      const pendingSilver = claimPendingSilver(snap.data());
-      if (pendingSilver === null) throw new Error('CORRUPT_MONEY_DOC');
-      if (pendingSilver <= 0) {
-        return { collectedSilver: 0, claimUpdatedAt: 0 };
-      }
-      const nowMs = Math.trunc(Date.now());
-      tx.set(claimRef, {
-        uid,
-        ...encodeClaimMoney(0),
-        updatedAt: nowMs,
-      } satisfies MarketClaimDoc);
-      return { collectedSilver: pendingSilver, claimUpdatedAt: nowMs };
-    });
-
-    return { ok: true, ...out };
+    return {
+      ok: true,
+      collectedSilver: w.amountSilver ?? amount,
+      claimUpdatedAt: Date.now(),
+      receiptId: w.receiptId,
+      collectReceiptId: collectReceipt?.id,
+      alreadyApplied: w.alreadyApplied,
+    };
   } catch (err) {
     return {
       ok: false,
@@ -918,33 +1477,30 @@ export async function collectClaims(uid: string): Promise<CollectClaimsResult> {
 }
 
 const FOOD_RESOURCES: readonly FoodResourceKey[] = [
-  'fish',
-  'crops',
-  'wheat',
-  'fruit',
-  'lamb',
-  'beef',
-  'bread',
+  'fish', 'crops', 'wheat', 'fruit', 'lamb', 'beef', 'bread',
 ];
 
 /**
- * Element M1.4:
- * Online citizen living-demand import execution.
- * Fetches active food listings (excluding own kingdom so citizens import from the world),
- * selects via pickCitizenListing(listings, myReputation), and buys min(needed, listed, affordable)
- * using the exact M1.3 transaction. Unmet remainder stays in the local Palace x1.5 import sink.
+ * Online citizen living-demand import: deposit the citizen budget
+ * into the proven wallet (receipted), then buy through the same
+ * receipted transaction. The caller persists the idempotency key
+ * across retries; derived deposit/buy keys keep the pair atomic in
+ * effect — a retry never imports or pays twice.
  */
 export async function executeOnlineCitizenFoodImport(params: {
   buyerUid: string;
   myReputation: number;
   neededUnits: number;
-  /** Citizen import budget in integer SILVER (palace sink value). */
   availableCitizenImportSilver: number;
   currentWorldDay?: number;
+  idempotencyKey?: string;
 }): Promise<{
   boughtQty: number;
   buyerPaysSilver: number;
   sellerNameAr?: string;
+  receiptId?: string;
+  depositReceiptId?: string;
+  alreadyApplied?: boolean;
 }> {
   if (
     !isOnlineWorldEnabled() ||
@@ -954,7 +1510,6 @@ export async function executeOnlineCitizenFoodImport(params: {
   ) {
     return { boughtQty: 0, buyerPaysSilver: 0 };
   }
-
   const worldDay = params.currentWorldDay ?? getWorldEpochDay();
   const allActive = await fetchActiveMarketListings(worldDay);
   const foodListings = allActive.filter(
@@ -964,27 +1519,42 @@ export async function executeOnlineCitizenFoodImport(params: {
   );
   const chosen = pickCitizenListing(foodListings, params.myReputation);
   if (!chosen) return { boughtQty: 0, buyerPaysSilver: 0 };
-
   const maxAffordable = Math.floor(
     params.availableCitizenImportSilver / Math.max(1, chosen.unitPriceSilver)
   );
   const buyQty = Math.min(params.neededUnits, chosen.qty, maxAffordable);
   if (buyQty <= 0) return { boughtQty: 0, buyerPaysSilver: 0 };
 
+  const key = keyOrNew(params.idempotencyKey);
+  const budget = buyQty * chosen.unitPriceSilver;
+  const wallet = await fetchMarketWalletSilver(params.buyerUid);
+  let depositReceiptId: string | undefined;
+  if (wallet < budget) {
+    const dep = await depositMarketSilver({
+      uid: params.buyerUid,
+      amountSilver: budget - wallet,
+      idempotencyKey: `${key.slice(0, 60)}_d`,
+    });
+    if (!dep.ok) return { boughtQty: 0, buyerPaysSilver: 0 };
+    depositReceiptId = dep.receiptId;
+  }
   const res = await buyListing({
     buyerUid: params.buyerUid,
     listingId: chosen.id,
     qty: buyQty,
     availableSilver: params.availableCitizenImportSilver,
     currentWorldDay: worldDay,
+    idempotencyKey: key,
   });
-
   if (!res.ok || !res.boughtQty || !res.buyerPaysSilver) {
-    return { boughtQty: 0, buyerPaysSilver: 0 };
+    return { boughtQty: 0, buyerPaysSilver: 0, depositReceiptId };
   }
   return {
     boughtQty: res.boughtQty,
     buyerPaysSilver: res.buyerPaysSilver,
     sellerNameAr: res.sellerNameAr,
+    receiptId: res.receiptId,
+    depositReceiptId,
+    alreadyApplied: res.alreadyApplied,
   };
 }

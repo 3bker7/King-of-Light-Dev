@@ -211,3 +211,18 @@ export function capPopulationForHydrate(
 export function cleanVillagesJoined(v: unknown): number {
   return cleanCounter(v, TOTAL_CUBES, 0);
 }
+
+/** V3.91: exactly-once market receipt ring — strings only, deduped,
+ *  bounded to the last 300. Anything else hydrates to empty. */
+export function sanitizeAppliedReceiptIdsOnHydrate(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const v of raw) {
+    if (typeof v !== 'string' || v.length === 0 || v.length > 200) continue;
+    if (seen.has(v)) continue;
+    seen.add(v);
+    out.push(v);
+  }
+  return out.slice(-300);
+}
