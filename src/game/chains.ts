@@ -37,6 +37,7 @@ import type {
   Citizen,
   Cube,
   PriceMap,
+  PrivateAd,
   PrivateBooks,
   PurchaseOwner,
   Remedy,
@@ -2024,6 +2025,9 @@ export interface ChainTickInput {
   kingdomPath?: KingdomPathState;
   /** V3.77: bridges make their sea cells walkable for carriers. */
   bridges?: readonly Bridge[];
+  /** V3.112: filled private seats whose next wage bill is protected
+   * from input purchases (working-capital priority). */
+  privateAds?: readonly PrivateAd[];
 }
 
 /**
@@ -2367,8 +2371,40 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         : liveOrderParty(job.toCubeId, order.payer);
     const payee: PurchaseOwner = liveOrderParty(job.fromCubeId, order.payee);
     if (payer === payee) return true;
-    const price = Math.max(0, Math.round(order.priceSilver * 2) / 2);
+    let price = Math.max(0, Math.round(order.priceSilver * 2) / 2);
     if (price <= 0) return true;
+    // V3.112 working-capital priority (measured seed11: mill sales82
+    // then input buys114 left wage0 and the crew stopped). A private
+    // buyer may spend only the purse ABOVE one month of his filled
+    // crew's real wage bill on inputs; the affordable part of the
+    // load settles at the frozen unit price and the remainder
+    // returns to the seller. Wages already owed outrank new inputs;
+    // no credit, no riba, no minted money, no goods from nothing.
+    if (payer !== 'treasury' && input.privateAds) {
+      const wageFloatGold = input.privateAds.reduce((sum, ad) =>
+        ad && ad.ownerId === payer && ad.filledBy != null
+          ? sum + Math.max(0, Math.floor(ad.wage || 0)) : sum, 0);
+      if (wageFloatGold > 0) {
+        const buyer = (goldSlice.citizens ?? citizens ?? [])
+          .find((c) => c.id === payer);
+        const purseSilver = buyer
+          ? Math.max(0, Math.floor(buyer.wealth || 0)) * 100
+            + Math.max(0, buyer.wageSilver || 0)
+          : 0;
+        const spendable = Math.max(0, purseSilver - wageFloatGold * 100);
+        if (price > spendable) {
+          const unitSilver = price / Math.max(1, job.amount);
+          const accepted = Math.floor(spendable / unitSilver);
+          if (accepted <= 0) return false;
+          const remainder = job.amount - accepted;
+          if (remainder > 0 && !returnCargoToSender(job, remainder)) return false;
+          job.amount = accepted;
+          price = Math.floor((unitSilver * accepted) * 2) / 2;
+          order.priceSilver = price;
+          if (price <= 0) return true;
+        }
+      }
+    }
     if (payer === 'treasury') {
       // The crown buys: treasury → the selling citizen.
       const tx = transferSilverExact(goldSlice, {
@@ -2432,11 +2468,11 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   // A delivery the payer cannot cover returns the cargo to the
   // sender's store (the sender keeps his goods); when the store has
   // no room the carrier holds the cargo and retries next tick.
-  const returnCargoToSender = (job: TransportJob): boolean => {
+  const returnCargoToSender = (job: TransportJob, amount = job.amount): boolean => {
     if (job.fromKey === 'warehouse') return false;
     const src = storeOf(job.fromKey);
     if (!capacityForTheme(themeOfSlotKey(job.fromKey))
-      && src[job.resource] + job.amount > STORE_CAPACITY_PER_GOOD) return false;
+      && src[job.resource] + amount > STORE_CAPACITY_PER_GOOD) return false;
     // V3.77/V3.83: returning cargo may not push a shop/warehouse past
     // 20/40 kg — counting stock AND other shipments' incomingReservedKg
     // claims on the sender shelf, not stock alone.
@@ -2445,10 +2481,10 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       const used = storageUsage(src);
       const inbound = storageUsage(inboundStockOf(job.fromKey));
       const phys = GOOD_PHYSICAL[job.resource];
-      if (used.weightGrams + inbound.weightGrams + job.amount * phys.weightGrams > capacity.weightGrams
-        || used.volumeMl + inbound.volumeMl + job.amount * phys.volumeMl > capacity.volumeMl) return false;
+      if (used.weightGrams + inbound.weightGrams + amount * phys.weightGrams > capacity.weightGrams
+        || used.volumeMl + inbound.volumeMl + amount * phys.volumeMl > capacity.volumeMl) return false;
     }
-    src[job.resource] += job.amount;
+    src[job.resource] += amount;
     return true;
   };
 

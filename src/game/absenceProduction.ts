@@ -41,6 +41,7 @@ import type {
   Cube,
   KingdomPathState,
   PriceMap,
+  PrivateAd,
   SlotIndex,
   TradedResourceKey,
   Warehouse,
@@ -59,6 +60,7 @@ export interface AbsenceProductionInput {
   gold: GoldStateSlice;
   kingdomPath?: KingdomPathState;
   bridges?: readonly Bridge[];
+  privateAds?: readonly PrivateAd[];
   day: number;
   totalMonths: number;
   /** Absolute game minutes at segment start (prayer-buff expiry). */
@@ -212,6 +214,7 @@ export function advanceAbsenceProduction(
       prices,
       kingdomPath: input.kingdomPath,
       bridges: input.bridges,
+      privateAds: input.privateAds,
       gold: { ...gold, citizens },
     });
     cubes = chain.cubes;

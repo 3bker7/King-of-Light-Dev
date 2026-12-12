@@ -1756,6 +1756,7 @@ export function simulateOfflineProgress(
       },
       kingdomPath: nextKingdomPath,
       bridges: nextBridges,
+      privateAds: nextPrivateAds,
       day: nextDay,
       totalMonths: nextTotalMonths,
       startTotalGameMinutes:

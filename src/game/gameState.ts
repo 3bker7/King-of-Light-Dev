@@ -2667,6 +2667,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         prices: state.prices,
         kingdomPath: state.kingdomPath,
         bridges: state.bridges,
+        privateAds: state.privateAds,
         // Chain Step 3 (element 2 M4/M5): purchase-order settlements
         // move through the gold slice — the live game always threads
         // it, so no cross-owner leg is ever free in play.
