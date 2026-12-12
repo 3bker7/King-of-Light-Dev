@@ -280,6 +280,38 @@ export const CHAIN_RECIPES: Partial<Record<ThemeId, ChainRecipe>> = {
   },
 };
 
+
+/** V3.115: one margin law for production, dispatch and crown pull.
+ *  True when a private cycle's output is worth no more than its
+ *  priced inputs at live prices (measured bakery: flour 24.5 in,
+ *  2 bread worth 15-20 out, owner drained and died). Unpriced
+ *  outputs (meal/drink) never pause on this law. */
+export function chainCycleLossMaking(
+  themeId: ThemeId,
+  prices?: PriceMap
+): boolean {
+  const recipe = CHAIN_RECIPES[themeId];
+  if (!recipe || !prices) return false;
+  const priceOf = (r: string) =>
+    (prices as Record<string, number>)[r] ?? 0;
+  const outValue = priceOf(recipe.outputResource) * recipe.outputAmount;
+  let inCost = 0;
+  if (recipe.inputResource) {
+    inCost += priceOf(recipe.inputResource) * recipe.inputAmount;
+    if (recipe.altInputResource) {
+      inCost = Math.min(inCost,
+        priceOf(recipe.altInputResource) * (recipe.altInputAmount ?? recipe.inputAmount));
+    }
+  }
+  for (const inp of recipe.warehouseInputs ?? []) {
+    inCost += priceOf(inp.resource) * inp.amount;
+  }
+  // Warehouse water is a utility draw, not a purchase the owner
+  // pays for — counting it paused every wheat farm at wheat 3.5
+  // (out 10.5 = seeds 6.5 + water 4) and collapsed the chain m15.
+  return outValue > 0 && inCost > 0 && outValue <= inCost;
+}
+
 export const CHAIN_THEME_IDS: readonly ThemeId[] = [
   'wheat_farm',
   'mill',
@@ -2940,6 +2972,23 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         }
         continue; // honestly idle: progress frozen, nothing consumed
       }
+      // V3.115 margin pause (measured seed11 m13-m16): flour rose to
+      // 24.5 silver while bread fell to 7.5-10, so every bakery cycle
+      // bought 1 flour to sell 2 bread worth less than the flour —
+      // yet production never paused, the owner drained to 4 gold and
+      // the bakery died m16 while wheat farms multiplied. A real
+      // private owner stops a loss-making cycle and resumes when the
+      // margin returns; crown buildings keep serving the kingdom.
+      // Sunk input stock is held (resaleable), nothing is consumed.
+      if (typeof cube.privateOwnerId === 'number'
+        && chainCycleLossMaking(themeId, input.prices)) {
+        setShortage('loss_making');
+        if ((progress[key] ?? 0) > cycle) {
+          progress[key] = cycle;
+          setProgressMirror(cycle);
+        }
+        continue;
+      }
       // V5 Prompt 9 (plan §3): the crew's recent living standard bends
       // the pace — exactly +1 when no worker has a recorded history.
       // V5 Prompt 12: the same combined factor also carries the crew's
@@ -3229,6 +3278,19 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     destCube: Cube
   ): boolean => {
     if (amount <= 0 || jobs.length >= MAX_ACTIVE_JOBS) return false;
+    // V3.115: a paused loss-making private consumer does not buy
+    // more of its recipe input (the bakery must not keep purchasing
+    // 24.5-silver flour while its cycle is stopped).
+    if (destKey !== 'warehouse'
+      && typeof destCube.privateOwnerId === 'number') {
+      const destTheme0 = slotTheme(destCube,
+        (Number(destKey.split(':')[1]) || 0) as SlotIndex);
+      const destRecipe = destTheme0 ? CHAIN_RECIPES[destTheme0] : undefined;
+      if (destTheme0 && destRecipe
+        && (destRecipe.inputResource === resource
+          || destRecipe.altInputResource === resource)
+        && chainCycleLossMaking(destTheme0, input.prices)) return false;
+    }
     // V3.77: destination physical room (20/40 kg, 40/80 L, inbound reserved)
     // is a hard gate at dispatch — never promise beyond capacity.
     if (destKey !== 'warehouse' && !physicalRoomFor(destKey, resource, amount)) return false;
@@ -3487,6 +3549,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
                 },
               ]
             : [];
+      if (chainCycleLossMaking(entry.themeId, input.prices)) continue;
       const destKey = makeSlotKey(entry.cube.id, entry.slot);
       const store = storeOf(destKey);
       for (const want of wants) {

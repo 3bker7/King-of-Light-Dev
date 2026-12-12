@@ -228,6 +228,8 @@ function getShortageResource(
       return 'goldOre';
     case 'no_surplus_food':
       return 'crops';
+    case 'loss_making':
+      return null;
   }
 }
 

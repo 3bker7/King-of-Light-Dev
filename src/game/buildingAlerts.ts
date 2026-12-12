@@ -55,6 +55,7 @@ const SHORTAGE_LABEL_AR: Record<Exclude<ShortageReason, null>, string> = {
   no_bread_protein: 'ينقص الخبز أو اللحم',
   no_gold_gem: 'ينقص خام الذهب أو الأحجار الكريمة',
   no_surplus_food: 'لا يوجد فائض طعام فوق حاجة السكان',
+  loss_making: 'متوقف بقرار صاحبه — المدخلات أغلى من المنتج الآن',
 };
 
 const RESOURCE_AR: Record<string, string> = {

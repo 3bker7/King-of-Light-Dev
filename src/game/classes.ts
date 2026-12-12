@@ -965,7 +965,11 @@ export function runClassMonthlyPass(
     }
     const minWage = Math.min(...ads.map((a) => Math.max(0, Math.floor(a.wage))));
     const ownerNow = mutableById.get(cube.privateOwnerId);
-    const ownerWealth = ownerNow ? ownerNow.wealth : owner.wealth;
+    // V3.115: sales settle in silver; closure judged gold alone and
+    // killed owners holding real silver (same root as V3.111 payroll).
+    const ownerWealth = ownerNow
+      ? ownerNow.wealth + (ownerNow.wageSilver ?? 0) / 100
+      : owner.wealth + (owner.wageSilver ?? 0) / 100;
     if (ownerWealth >= minWage) {
       return cube.privateIdleMonths ? { ...cube, privateIdleMonths: 0 } : cube;
     }

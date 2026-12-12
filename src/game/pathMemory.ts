@@ -57,7 +57,15 @@ export interface KingdomPathDecision {
   magnitude: number;
 }
 
+export type EconomicPathKind = 'sustenance' | 'craft' | 'trade';
+
 export interface KingdomPathEffects {
+  /** V3.115 (احمد): equal-strength paths, different in kind — like
+   *  swordsman/mage/warrior. Shares sum to 1; each path is strong in
+   *  its own domain and pays a bounded cost outside it, so no path
+   *  dominates. Derived from real stocks, never a chosen class. */
+  pathShares: Record<EconomicPathKind, number>;
+  dominantPath: EconomicPathKind;
   taxCompliance: number;
   founderThresholdMultiplier: number;
   migrationPull: number;
@@ -378,32 +386,79 @@ export function pathEffects(raw: KingdomPathState | undefined): KingdomPathEffec
   return fx;
 }
 
+const PATH_FAMILY: Record<string, EconomicPathKind> = {
+  fish: 'sustenance', crops: 'sustenance', wheat: 'sustenance',
+  flour: 'sustenance', bread: 'sustenance', fruit: 'sustenance',
+  lamb: 'sustenance', beef: 'sustenance', water: 'sustenance',
+  cloth: 'craft', clothes: 'craft', leather: 'craft',
+  shoes: 'craft', tools: 'craft', jewelry: 'craft',
+  wood: 'trade', stone: 'trade', cotton: 'trade', flax: 'trade',
+  hide: 'trade', iron: 'trade', copper: 'trade', oil: 'trade',
+  goldOre: 'trade', gem: 'trade',
+};
+
+export function economicPathShares(
+  raw: KingdomPathState | undefined
+): Record<EconomicPathKind, number> {
+  const s = sanitizeKingdomPathState(raw);
+  const strongestSpec = Math.max(0, ...Object.values(s.specialization));
+  const rawShares = {
+    // Warrior: endurance — welfare, solidarity, low coercion.
+    sustenance: s.institutions.welfareCapacity * 0.45
+      + s.culture.solidarity * 0.3 + (100 - s.institutions.coercion) * 0.25,
+    // Mage: value density — specialization depth + enterprise.
+    craft: strongestSpec * 0.65 + s.culture.enterprise * 0.35,
+    // Swordsman: speed/liquidity — openness, trust, reputation.
+    trade: s.institutions.openness * 0.4
+      + s.institutions.marketTrust * 0.35 + s.externalReputation * 0.25,
+  };
+  const total = rawShares.sustenance + rawShares.craft + rawShares.trade;
+  if (total <= 0) return { sustenance: 1 / 3, craft: 1 / 3, trade: 1 / 3 };
+  return {
+    sustenance: rawShares.sustenance / total,
+    craft: rawShares.craft / total,
+    trade: rawShares.trade / total,
+  };
+}
+
 function computePathEffects(raw: KingdomPathState | undefined): KingdomPathEffects {
   const s = sanitizeKingdomPathState(raw);
   const transitionFriction = Math.min(0.3, s.transitionMonths * 0.05);
+  const pathShares = economicPathShares(s);
+  const dominantPath = (Object.entries(pathShares)
+    .sort((a, b) => b[1] - a[1])[0][0]) as EconomicPathKind;
+  // Equal total power: deviation from an even third is the budget.
+  const dev = (k: EconomicPathKind) => pathShares[k] - 1 / 3;
   return {
+    pathShares,
+    dominantPath,
     taxCompliance: Math.max(0.45, Math.min(1,
       0.72 + s.taxMorale / 220 + s.institutions.administrativeCapacity / 500 -
       s.institutions.coercion / 450 - transitionFriction * 0.25)),
     founderThresholdMultiplier: Math.max(0.85, Math.min(1.6,
       1.05 - s.investmentClimate / 260 - s.culture.enterprise / 500 +
-      s.institutions.coercion / 360 + s.institutions.monopoly / 420 + transitionFriction)),
+      s.institutions.coercion / 360 + s.institutions.monopoly / 420 + transitionFriction
+      - dev('trade') * 0.12 + dev('sustenance') * 0.05)),
     migrationPull: Math.max(-0.6, Math.min(0.8,
       (s.externalReputation - 50) / 110 + (s.institutions.welfareCapacity - 40) / 180 -
-      (s.institutions.coercion - 25) / 130)),
+      (s.institutions.coercion - 25) / 130 + dev('sustenance') * 0.3)),
     satisfactionPull: Math.max(-6, Math.min(6,
       (s.institutions.welfareCapacity - 40) / 14 + (s.culture.solidarity - 45) / 22 -
-      (s.institutions.coercion - 25) / 11 - transitionFriction * 8)),
+      (s.institutions.coercion - 25) / 11 - transitionFriction * 8
+      + dev('sustenance') * 4 - dev('trade') * 1.5)),
     tradeDemandMultiplier: Math.max(0.72, Math.min(1.28,
       0.79 + s.institutions.openness / 360 + s.externalReputation / 520 -
-      s.institutions.monopoly / 650)),
+      s.institutions.monopoly / 650 + dev('trade') * 0.18 - dev('sustenance') * 0.06)),
     transitionFriction,
     productionMultiplier: (() => {
       const strongest = Math.max(0, ...Object.values(s.specialization));
       return (resource) => {
       const own = s.specialization[resource] ?? 0;
       const focusCost = strongest > own + 35 ? 0.025 : 0;
-      return Math.max(0.97, Math.min(1.16, 1 + Math.max(0, own - 25) / 75 * 0.16 - focusCost));
+      const family = PATH_FAMILY[resource];
+      const familyBonus = family ? dev(family) * 0.12 : 0;
+      return Math.max(0.92, Math.min(1.2,
+        1 + Math.max(0, own - 25) / 75 * 0.16 - focusCost + familyBonus));
       };
     })(),
   };
@@ -413,5 +468,11 @@ export function describeKingdomPath(raw: KingdomPathState | undefined): string {
   const s = sanitizeKingdomPathState(raw);
   const top = Object.entries(s.specialization).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))[0];
   const spec = top && (top[1] ?? 0) >= 35 ? ` التخصص الأقوى ${top[0]} (${Math.round(top[1] ?? 0)}).` : '';
-  return `${s.lastReasonAr}${spec} ثقة السوق ${Math.round(s.institutions.marketTrust)}، الرعاية ${Math.round(s.institutions.welfareCapacity)}، الإكراه ${Math.round(s.institutions.coercion)}، أخلاق الضريبة ${Math.round(s.taxMorale)}.`;
+  const fx = pathEffects(s);
+  const pathAr = fx.dominantPath === 'sustenance'
+    ? 'طريق القوت والثبات: قوي في الغذاء والرعاية وجذب الناس، أبطأ في التجارة'
+    : fx.dominantPath === 'craft'
+      ? 'طريق الحرفة والقيمة: قوي في الصناعة والتخصص، أضعف في القوت الواسع'
+      : 'طريق التجارة والسيولة: قوي في السوق والتأسيس والطلب الخارجي، أضعف في الثبات';
+  return `${s.lastReasonAr} ${pathAr} — طرق متكافئة القوة مختلفة النوعية، وقراراتك تنقلك بينها ببطء.${spec} ثقة السوق ${Math.round(s.institutions.marketTrust)}، الرعاية ${Math.round(s.institutions.welfareCapacity)}، الإكراه ${Math.round(s.institutions.coercion)}، أخلاق الضريبة ${Math.round(s.taxMorale)}.`;
 }

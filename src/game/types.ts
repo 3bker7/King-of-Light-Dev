@@ -197,6 +197,7 @@ export type ShortageReason =
   | 'no_iron_wood'
   | 'no_gold_gem'
   | 'no_surplus_food'
+  | 'loss_making'
   | null;
 
 export interface Cube {
