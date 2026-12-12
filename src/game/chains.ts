@@ -1180,10 +1180,17 @@ export function capHideToDocumentedCycles(
 }
 
 // ── Street transit paths (truth layer) ───────────────────────────────────
-// Mirrors isCellBlockedForTransit in src/world3d/streetPathing.ts exactly:
-// a cell is blocked for transit if it is not player-owned, is sea, or holds
-// a full-footprint building that is not a walkable field. The chains
-// harness cross-checks this mirror against the real function.
+// Mirrors isCellBlockedForTransit in src/world3d/streetPathing.ts for owned
+// land: sea and full-footprint buildings (except walkable fields) block.
+// V3.109 divergence, measured seed11 no-tax: a citizen's frontier plot
+// touches the kingdom only at a corner (V3.102), so the owned-only law
+// gave palace->shop path null forever — genesis seeds never left the
+// warehouse, wheat farms starved no_seeds, and every chain project died
+// no-sale at age 2 months while its owner still held cash. A goods
+// carrier walks open desert: neutral EMPTY land (no village, no theme,
+// no natural feature, not rocky) is walkable wilderness, exactly as the
+// crew already reaches its frontier job. Village/sea/buildings/rock and
+// other owners' land still block; goods never teleport.
 
 const WALKABLE_FIELD_THEMES_MIRROR: ReadonlySet<ThemeId> = new Set<ThemeId>([
   'farm',
@@ -1207,6 +1214,18 @@ export function isCellBlockedForChainTransit(
   // V3.77: a bridge deck over sea is walkable (never the water itself);
   // without a bridge sea stays blocked and goods wait / detour.
   if (bridgeCellKeys?.has(`${cube.row},${cube.col}`)) return false;
+  if (cube.owner === 'neutral') {
+    // Open desert wilderness is walkable for a carrier (V3.109 above);
+    // anything standing or growing on it is not.
+    // Rocky is desert terrain (mine plots) and natural forest is
+    // crossed on foot like the woodcutters who work it — the seeded
+    // rocky/forest ring must not wall the kingdom in. Village, ready
+    // sea (water) and buildings still block.
+    return cube.isVillage === true
+      || cube.themeId !== null
+      || cube.secondThemeId !== null
+      || cube.naturalFeature === 'sea';
+  }
   if (cube.owner !== 'player') return true;
   if (cube.themeId === 'sea' || cube.secondThemeId === 'sea') return true;
   if (cube.themeId !== null) {

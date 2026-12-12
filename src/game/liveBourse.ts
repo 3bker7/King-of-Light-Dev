@@ -108,8 +108,29 @@ export function applyInstantTrades(
     if (qty <= 0) continue;
     appliedQty += qty;
     const sign = trade.side === 'demand' ? 1 : -1;
-    const raw =
-      sign * (qty / 30) * difficultyFactor(trade.resource) * coverFactor(trade);
+    // V3.109 measured seed11: once carrier routes opened, chain legs
+    // trade thousands of units a month and the undamped additive step
+    // (calibrated for 30 citizen requests/day) drove seeds 6->400 and
+    // flax 12->400 silver — the treasury was drained 5211->339 gold
+    // buying flax at the ceiling, then flax crashed to 1. Two real
+    // market forces bound it without a price cap: (1) impact damping —
+    // the further price already sits from its anchor in the trade's
+    // direction, the less each further unit moves it (substitution /
+    // refusal); (2) cover equilibrium pull — price is drawn toward
+    // anchor x scarcity(stock cover), so persistent surplus eases it
+    // back and genuine scarcity holds it up. A cornering trade still
+    // moves price hard in the same second; volume is never clipped.
+    const anchor0 = BASE_BUY_PRICES[trade.resource];
+    const before0 = next[trade.resource] ?? anchor0;
+    const deviation = Math.max(0, sign * (before0 / anchor0 - 1));
+    const impact =
+      sign * (qty / 30) * difficultyFactor(trade.resource) * coverFactor(trade)
+      / ((1 + deviation) * (1 + deviation));
+    const demandRate = trade.dailyDemand && trade.dailyDemand > 0 ? trade.dailyDemand : 30;
+    const cover = Math.max(0, trade.stock) / demandRate;
+    const equilibrium = anchor0 * Math.max(0.2, Math.min(2.67, 1.6 / (0.6 + cover)));
+    const pull = (equilibrium - before0) * Math.min(1, qty / 600);
+    const raw = impact + pull;
     const acc = (pressure[trade.resource] ?? 0) + raw;
     // Emit whole copper steps only; keep the remainder as pressure.
     const steps = Math.trunc(acc * 2) / 2;
@@ -510,18 +531,28 @@ export function validateChainRegistry(
  */
 export function netInstantTrades(trades: readonly InstantTrade[]): InstantTrade[] {
   const net = new Map<TradedResourceKey, number>();
+  // V3.109: carry the quantity-weighted real stock of the netted legs;
+  // stock 0 read as permanent famine cover and pulled every chain
+  // price toward its scarcity ceiling regardless of real shelves.
+  const stockWeight = new Map<TradedResourceKey, { sum: number; qty: number }>();
   for (const t of trades) {
-    const signed = (t.side === 'demand' ? 1 : -1) * Math.max(0, Math.floor(t.qty));
+    const q = Math.max(0, Math.floor(t.qty));
+    const signed = (t.side === 'demand' ? 1 : -1) * q;
     net.set(t.resource, (net.get(t.resource) ?? 0) + signed);
+    const w = stockWeight.get(t.resource) ?? { sum: 0, qty: 0 };
+    w.sum += Math.max(0, t.stock) * q;
+    w.qty += q;
+    stockWeight.set(t.resource, w);
   }
   const out: InstantTrade[] = [];
   for (const [resource, signed] of net) {
     if (signed === 0) continue;
+    const w = stockWeight.get(resource);
     out.push({
       resource,
       qty: Math.abs(signed),
       side: signed > 0 ? 'demand' : 'supply',
-      stock: 0,
+      stock: w && w.qty > 0 ? Math.round(w.sum / w.qty) : 0,
       // Internal matched flow is a weaker signal than an open-market
       // trade: quarter weight, so a filling shelf eases the price
       // over days, not a same-day crash before retail demand arrives.
