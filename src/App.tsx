@@ -731,10 +731,12 @@ export default function App() {
     const sig = state.cubes
       .map((c) => `${c.owner}:${c.naturalFeature ?? ''}:${c.themeId ?? ''}/${c.secondThemeId ?? ''}`)
       .join('|') + `#${state.visualSelection.packageId}:${JSON.stringify(state.visualSelection.overrides)}:${state.population}`
-      // V3.48: real citizen clothes republish the moment they change
-      // (wardrobe/class/job/age), so a visitor hears them instantly.
+      // V3.48/V3.87: real citizen clothes republish the moment they
+      // change (wardrobe/class/wealth/job/age/gender identity) — the
+      // effect watches citizens+totalMonths, signature-gated so an
+      // unchanged kingdom never republishes.
       + `#${state.totalMonths}:` + state.citizens.slice(0, 28)
-        .map((c) => `${c.id},${c.gender},${c.birthMonth},${c.jobThemeId ?? ''},${c.wealthClass ?? ''},${JSON.stringify(c.wardrobe ?? null)}`)
+        .map((c) => `${c.id},${c.gender},${c.birthMonth},${c.jobThemeId ?? ''},${c.wealth},${c.wealthClass ?? ''},${JSON.stringify(c.wardrobe ?? null)}`)
         .join(';')
       // V3.53: building a bridge republishes live to visitors.
       + `#bridges:${JSON.stringify(state.bridges ?? [])}`;
@@ -749,7 +751,7 @@ export default function App() {
       : state.myWorldPos;
     if (pos) void updateWorldKingdomRegistry(worldUser.uid, state, pos);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [worldUser, state.cubes, state.visualSelection, state.population, state.bridges]);
+  }, [worldUser, state.cubes, state.visualSelection, state.population, state.bridges, state.citizens, state.totalMonths]);
   // V3.34 live mutual visibility: kingdom 2 logging in / building /
   // changing skins appears beside kingdom 1 without a reload.
   // Bounded: one nearest-fetch per minute while the tab is visible.

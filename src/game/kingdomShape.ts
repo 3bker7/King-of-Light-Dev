@@ -25,12 +25,23 @@ import { sanitizeBridges, type Bridge } from './bridges';
 import { getCitizenRenderWardrobe } from './wardrobe';
 import {
   CITIZEN_SKIN_TONES,
+  citizenLegColor,
   citizenLook,
+  displayRoleForIdentity,
+  lookFitsIdentity,
+  packCitizenIdentity,
   packCitizenLook,
+  unpackCitizenIdentity,
   unpackCitizenLook,
+  visualIdentityForCitizen,
+  type CitizenAgeBand,
+  type CitizenGender,
   type CitizenLook,
+  type CitizenProfession,
 } from './citizenLook';
-export type { CitizenLook };
+export type {
+  CitizenAgeBand, CitizenGender, CitizenLook, CitizenProfession,
+};
 
 export interface KingdomShapeCell {
   r: number;
@@ -64,7 +75,22 @@ export interface CitizenAppearance {
   accent: number;
   skin: number;
   shoes: number | null;
+  /** Trouser colour exactly as the owner renders it (V3.87).
+   *  Absent on old publishes — declared, never guessed. */
+  legs?: number;
   role: CitizenAppearanceRole;
+  /** V3.87 explicit identity axes, from the citizen's own record.
+   *  Gender is NEVER derived from profession: a female farmer
+   *  publishes gender 'f' + profession 'farmer'. Absent on old
+   *  publishes, where only man/woman roles prove gender. */
+  gender?: CitizenGender;
+  ageBand?: CitizenAgeBand;
+  profession?: CitizenProfession | null;
+  /** Owner's outfit package at publish time — the visitor renders
+   *  THIS package (linen/kohl/gold), not his own kingdom setting. */
+  pharaonic?: boolean;
+  /** Outfit style variant 0..2, rendered on belt/scarf/collar. */
+  style?: number;
   /** V3.74 real face: hair colour/style, beard, stature. Absent on
    *  old publishes — visitor renders anatomy only, never guesses. */
   look?: CitizenLook;
@@ -82,6 +108,7 @@ const ROLE_GARMENT: Record<string, { base: number; pharaonic: number }> = {
   miner: { base: 0x6b635a, pharaonic: 0xd8c9a4 },
   woodcutter: { base: 0x7b502c, pharaonic: 0xe2d2ac },
   baker: { base: 0xeee2c4, pharaonic: 0xf7efdd },
+  miller: { base: 0x8a6244, pharaonic: 0xe9dcc0 },
   shopkeeper: { base: 0xe3cca0, pharaonic: 0xefe0bc },
   manager: { base: 0x243b55, pharaonic: 0xf2e6c8 },
   elder: { base: 0xd5d0c4, pharaonic: 0xf5eedd },
@@ -91,67 +118,67 @@ const PHARAONIC_MAN = [0xf2e8d5, 0xe9dcc0, 0xdfcfa8];
 const PHARAONIC_WOMAN = [0xf5eedd, 0x2c56a8, 0xe8d9b8, 0xf0e2c4];
 const PHARAONIC_CHILD = [0xf7efdd, 0xefe3c2, 0xe9d9ae, 0xf3e8ce];
 const CHILD_MATS = [0xe8ab3d, 0x52a674, 0xd96b52, 0x4b93ba];
-function workerRole(theme: ThemeId | null): CitizenAppearanceRole | null {
-  switch (theme) {
-    case 'palace': return 'police';
-    case 'farm': case 'wheat_farm': case 'cotton_farm':
-    case 'flax_farm': case 'orchard': case 'pasture': return 'farmer';
-    case 'sea': return 'fisher';
-    case 'quarry': case 'iron_mine': case 'copper_mine':
-    case 'gold_mine': case 'gem_mine': case 'oil_well': return 'miner';
-    case 'forest': return 'woodcutter';
-    case 'bakery': case 'restaurant': case 'cafe': return 'baker';
-    case 'mill': return 'miller';
-    case 'shop': case 'grand_market': case 'jeweler': case 'workshop':
-    case 'weaver': case 'clothing_factory': case 'clothing_shop':
-    case 'tannery': case 'shoe_workshop': case 'blacksmith':
-    case 'carpenter': return 'shopkeeper';
-    case 'trade_office': case 'hotel': case 'warehouse_bldg':
-    case 'clinic': case 'school': case 'theater': return 'manager';
-    default: return null;
-  }
-}
+/** Professions whose work uniform replaces the civilian robe
+ *  while working (shopkeeper/manager wear their own clothes +
+ *  apron/collar, exactly as the owner's body renders them). */
+const UNIFORM_PROFESSIONS: ReadonlySet<string> = new Set([
+  'farmer', 'fisher', 'miner', 'woodcutter', 'baker', 'miller',
+  'police',
+]);
+
 /**
  * The exact clothes this citizen wears in his owner's kingdom right
- * now — same pure wardrobe mapping + same role uniforms + same
- * pharaonic linen the owner view uses. No generation, no guessing.
+ * now — same identity (gender/age/profession from his own record),
+ * same pure wardrobe mapping, same role uniforms, same pharaonic
+ * linen the owner view uses. No generation, no guessing: gender
+ * comes from citizen.gender, never from the job.
  */
 export function citizenAppearance(
   citizen: Citizen,
   totalMonths: number,
   pharaonic: boolean,
 ): CitizenAppearance {
-  const age = Math.trunc(totalMonths) - Math.trunc(citizen.birthMonth);
-  const role: CitizenAppearanceRole =
-    age < 14 ? 'child'
-    : (citizen.jobThemeId ? workerRole(citizen.jobThemeId) : null)
-      ?? (age >= 55 ? 'elder' : citizen.gender === 'f' ? 'woman' : 'man');
+  const identity = visualIdentityForCitizen(citizen, totalMonths);
+  const role = displayRoleForIdentity(identity) as CitizenAppearanceRole;
   const render = getCitizenRenderWardrobe(citizen);
   const variant = Math.abs(Math.trunc(citizen.id));
   let robe: number;
-  let accent = render.accentColor;
+  // Class trim rides the belt (men/children) or scarf (women) for
+  // EVERY role — uniform workers included (V3.87: it used to vanish
+  // on uniform bodies). Pharaonic accent is the gold collar/scarf.
+  const accent = pharaonic ? 0xd8ab3d : render.accentColor;
   if (pharaonic) {
     // Complete pharaonic package suppresses the wardrobe override in
-    // the owner's view; linen palette by role/variant is his truth.
-    robe = role === 'woman' ? PHARAONIC_WOMAN[variant % PHARAONIC_WOMAN.length]
-      : role === 'child' ? PHARAONIC_CHILD[variant % PHARAONIC_CHILD.length]
-      : role === 'man' ? PHARAONIC_MAN[variant % PHARAONIC_MAN.length]
-      : ROLE_GARMENT[role].pharaonic;
-    accent = 0xd8ab3d; // gold collar band
-  } else if (role === 'child') {
+    // the owner's view; linen palette by identity/variant is truth.
+    robe = identity.profession
+      ? ROLE_GARMENT[identity.profession].pharaonic
+      : identity.ageBand === 'child'
+        ? PHARAONIC_CHILD[variant % PHARAONIC_CHILD.length]
+        : identity.ageBand === 'elder'
+          ? ROLE_GARMENT.elder.pharaonic
+          : identity.gender === 'f'
+            ? PHARAONIC_WOMAN[variant % PHARAONIC_WOMAN.length]
+            : PHARAONIC_MAN[variant % PHARAONIC_MAN.length];
+  } else if (identity.ageBand === 'child') {
     robe = CHILD_MATS[variant % CHILD_MATS.length];
-  } else if (ROLE_GARMENT[role] && role !== 'elder'
-    && role !== 'shopkeeper' && role !== 'manager') {
-    robe = ROLE_GARMENT[role].base; // work uniform stays while working
+  } else if (identity.profession
+    && UNIFORM_PROFESSIONS.has(identity.profession)) {
+    robe = ROLE_GARMENT[identity.profession].base; // work uniform
   } else {
     robe = render.robeColor; // civilian: clothes he actually owns
   }
-  const look = citizenLook(citizen.id, role);
+  const look = citizenLook(citizen.id, identity);
   return {
     robe, accent,
     skin: CITIZEN_SKIN_TONES[look.skinIdx],
     shoes: render.shoesColor,
+    legs: citizenLegColor(citizen.id, pharaonic),
     role,
+    gender: identity.gender,
+    ageBand: identity.ageBand,
+    profession: identity.profession,
+    pharaonic,
+    style: render.styleVariant % 3,
     look,
   };
 }
@@ -260,6 +287,17 @@ export function buildKingdomShape(
       // V3.74: his real face rides its own sentinel; old clients
       // ignore it, old publishes lack it (declared, not guessed).
       if (a.look) counts[`_c${i}`] = packCitizenLook(a.look);
+      // V3.87: explicit gender/age/profession + trouser colour, so
+      // the visitor never has to infer gender from the job.
+      if (a.gender && a.ageBand) {
+        counts[`_d${i}`] = packCitizenIdentity({
+          gender: a.gender, ageBand: a.ageBand,
+          profession: a.profession ?? null,
+        });
+      }
+      if (typeof a.legs === 'number') counts[`_e${i}`] = a.legs + 1;
+      if (a.pharaonic) counts[`_f${i}`] = 1;
+      if (typeof a.style === 'number') counts[`_g${i}`] = (a.style % 3) + 1;
     });
   }
   // V3.53: bridges in counts sentinels (rules-safe, old clients
@@ -370,13 +408,49 @@ export function sanitizeKingdomShape(raw: unknown): KingdomShape {
       const packed = Math.floor(a);
       const meta = Math.floor(b);
       const shoesPacked = Math.floor(meta / 64);
-      const look = unpackCitizenLook(rawCounts[`_c${i}`]);
+      const role = APPEARANCE_ROLES[Math.floor(meta / 4) % 16] ?? 'man';
+      let look = unpackCitizenLook(rawCounts[`_c${i}`]);
+      let identity = unpackCitizenIdentity(rawCounts[`_d${i}`]);
+      // Identity must agree with the published role; a forged or
+      // inconsistent pair proves nothing, so the face is dropped.
+      if (identity && displayRoleForIdentity(identity) !== role) {
+        identity = null;
+      }
+      if (!identity && (role === 'man' || role === 'woman')) {
+        // Old publish: only these two roles prove gender+adult.
+        // Profession/elder/child roles cannot prove gender (the old
+        // bearded-female-farmer bug), so their faces stay declared
+        // unpublished until the owner republishes with identity.
+        identity = {
+          gender: role === 'woman' ? 'f' : 'm',
+          ageBand: 'adult', profession: null,
+        };
+      }
+      if (look && (!identity || !lookFitsIdentity(look, identity))) {
+        look = null; // e.g. a forged beard on a published woman
+      }
+      const legsPacked = rawCounts[`_e${i}`];
+      const legs = typeof legsPacked === 'number'
+        && Number.isFinite(legsPacked) && legsPacked >= 1
+        && legsPacked <= 16777216
+        ? Math.floor(legsPacked) - 1 : undefined;
       appearances.push({
         robe: packed % 16777216,
         accent: Math.floor(packed / 16777216) % 16777216,
         skin: CITIZEN_SKIN_TONES[meta % 4] ?? CITIZEN_SKIN_TONES[0],
         shoes: shoesPacked === 0 ? null : shoesPacked - 1,
-        role: APPEARANCE_ROLES[Math.floor(meta / 4) % 16] ?? 'man',
+        ...(legs !== undefined ? { legs } : {}),
+        role,
+        ...(identity ? {
+          gender: identity.gender,
+          ageBand: identity.ageBand,
+          profession: identity.profession,
+        } : {}),
+        ...(identity ? { pharaonic: rawCounts[`_f${i}`] === 1 } : {}),
+        ...(typeof rawCounts[`_g${i}`] === 'number'
+          && (rawCounts[`_g${i}`] as number) >= 1
+          && (rawCounts[`_g${i}`] as number) <= 3
+          ? { style: Math.floor(rawCounts[`_g${i}`] as number) - 1 } : {}),
         ...(look ? { look } : {}),
       });
     }

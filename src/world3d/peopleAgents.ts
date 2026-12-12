@@ -43,7 +43,13 @@ import {
   CITIZEN_SKIN_TONES,
   ELDER_HAIR_COLOR,
   citizenLook,
+  displayRoleForIdentity,
+  identityKey,
+  professionForTheme,
+  visualIdentityForCitizen,
   type CitizenLook,
+  type CitizenProfession,
+  type CitizenVisualIdentity,
 } from '../game/citizenLook';
 import {
   formatWorkplaceNameAr,
@@ -364,6 +370,9 @@ interface CampAgent {
   citizenId: number;
   name: string;
   role: CitizenRoleId;
+  /** V3.87: wardrobe+identity render key — a clothes/age change
+   *  rebuilds the camp body too (it used to freeze at spawn). */
+  wardrobeKey: string;
   group: THREE.Group;
   bodyPivot: THREE.Group;
   limbs: AgentLimbs;
@@ -416,6 +425,26 @@ const ROLE_LABELS_AR: Record<CitizenRoleId, string> = {
   elder: 'شيخ كبير',
   police: 'حارس أمن داخلي',
 };
+/** V3.87: profession labels agree with the citizen's real gender —
+ *  a female farmer is «مزارعة», never «مزارع» with a beard. */
+const ROLE_LABELS_AR_FEMALE: Record<CitizenRoleId, string> = {
+  farmer: 'مزارعة',
+  fisher: 'صيادة',
+  miner: 'عاملة منجم',
+  woodcutter: 'حطّابة',
+  baker: 'خبّازة',
+  miller: 'طحّانة',
+  shopkeeper: 'تاجرة',
+  manager: 'إدارية',
+  man: 'مواطنة',
+  woman: 'مواطنة',
+  child: 'طفلة',
+  elder: 'شيخة كبيرة',
+  police: 'حارسة أمن داخلي',
+};
+function roleLabelAr(role: CitizenRoleId, isFemale: boolean): string {
+  return isFemale ? ROLE_LABELS_AR_FEMALE[role] : ROLE_LABELS_AR[role];
+}
 
 // Element 4.1 & 4.2: Complete per-theme truthful text tables for ALL 29 ThemeIds (zero generic fallback)
 export const WAITING_NO_PATH_TEXT = 'ينتظر — لا يوجد طريق سالك الآن';
@@ -698,64 +727,10 @@ const BREAK_ARRIVED_TEXT: Record<BreakThemeId, string> = {
 };
 
 export function themeToWorkerRole(themeId: ThemeId): CitizenRoleId | null {
-  switch (themeId) {
-    // Guards-as-citizens (2026-12-06): a citizen employed at the palace
-    // IS the palace guard — he renders in the police uniform, bound to
-    // his registry record like every other worker.
-    case 'palace':
-      return 'police';
-    case 'farm':
-    case 'wheat_farm':
-    case 'cotton_farm':
-    case 'flax_farm':
-    case 'orchard':
-    case 'pasture':
-      return 'farmer';
-    case 'sea':
-      return 'fisher';
-    case 'quarry':
-    case 'iron_mine':
-    case 'copper_mine':
-    case 'gold_mine':
-    case 'gem_mine':
-    case 'oil_well':
-      return 'miner';
-    case 'forest':
-      return 'woodcutter';
-    case 'bakery':
-    case 'restaurant':
-    case 'cafe':
-      return 'baker';
-    case 'mill':
-      return 'miller';
-    case 'shop':
-    case 'grand_market':
-    case 'jeweler':
-    case 'workshop':
-    // V5 Prompt 8: weaver, tailor and clothing-shop keeper read as
-    // craftsmen/merchants (cream robe + accent apron) in the world.
-    case 'weaver':
-    case 'clothing_factory':
-    case 'clothing_shop':
-    // Chain Step 3, chain-plan element 5 (leather → shoes): the tanner
-    // and the shoemaker are craftsmen too — same robe, same apron.
-    case 'tannery':
-    case 'shoe_workshop':
-    // Chain Step 3, chain-plan element 6 (iron/tools): the smith and
-    // the carpenter are craftsmen — same robe, same apron.
-    case 'blacksmith':
-    case 'carpenter':
-      return 'shopkeeper';
-    case 'trade_office':
-    case 'hotel':
-    case 'warehouse_bldg':
-    case 'clinic':
-    case 'school':
-    case 'theater':
-      return 'manager';
-    default:
-      return null;
-  }
+  // Guards-as-citizens (2026-12-06): a citizen employed at the palace
+  // IS the palace guard. One mapping (citizenLook.professionForTheme)
+  // serves owner, publisher and visitor — they can never disagree.
+  return professionForTheme(themeId) as CitizenRoleId | null;
 }
 
 function getBaseSpeedForRole(role: CitizenRoleId): number {
@@ -1479,20 +1454,45 @@ export class PeopleAgentsManager {
       role === 'miller' ||
       role === 'baker'
     ) {
-      return null;
+      return null; // work uniform stays while working
     }
     const render = getCitizenRenderWardrobe(citizen);
     return this.wardrobeMaterial(render.robeColor);
   }
 
-  /** V3.74: class trim — gold for the rich, grey for the fallen —
-   *  worn on the belt (men) or scarf (women), zero extra parts. */
+  /** V3.74/V3.87: class trim — gold for the rich, grey for the
+   *  fallen — worn on the belt (men/children) or scarf (women) for
+   *  EVERY role, uniform workers included, zero extra parts. It is
+   *  exactly the accent published to visitors. */
   private wardrobeAccentMaterial(
     citizen: Citizen | undefined,
-    role: CitizenRoleId
+    _role: CitizenRoleId
   ): THREE.Material | null {
-    if (!this.wardrobeRobeMaterial(citizen, role) || !citizen) return null;
+    if (!citizen) return null;
     return this.wardrobeMaterial(getCitizenRenderWardrobe(citizen).accentColor);
+  }
+
+  /** V3.87: identity from the citizen's own record (gender/age/
+   *  profession independent axes) — never from the display role. */
+  private identityOf(
+    citizen: Citizen | null | undefined
+  ): CitizenVisualIdentity | undefined {
+    return citizen
+      ? visualIdentityForCitizen(citizen, this.totalMonths) : undefined;
+  }
+  private lookOf(
+    citizen: Citizen | null | undefined
+  ): CitizenLook | undefined {
+    const identity = this.identityOf(citizen);
+    return citizen && identity ? citizenLook(citizen.id, identity) : undefined;
+  }
+  private styleOf(citizen: Citizen | null | undefined): number | undefined {
+    return citizen ? getCitizenRenderWardrobe(citizen).styleVariant % 3 : undefined;
+  }
+  /** Rebuild key: clothes cycle + identity (age band crossing,
+   *  profession change) both re-dress the body in the same sync. */
+  private renderKeyOf(citizen: Citizen): string {
+    return `${wardrobeRenderKey(citizen)}:${identityKey(this.identityOf(citizen)!)}`;
   }
 
   /**
@@ -1509,18 +1509,30 @@ export class PeopleAgentsManager {
     role: CitizenRoleId,
     look: CitizenLook | null,
     skinIdx: number,
+    identity: CitizenVisualIdentity | null = null,
+    pharaonic = false,
   ): void {
-    const hairColor = role === 'elder'
+    // Grey follows the real age band (an elder farmer is grey too),
+    // never the display role alone.
+    const grey = identity ? identity.ageBand === 'elder' : role === 'elder';
+    // Pharaonic package darkens hair to kohl (owner's palette),
+    // independent of the visitor kingdom's own package setting.
+    const hairColor = grey
       ? ELDER_HAIR_COLOR
-      : CITIZEN_HAIR_COLORS[look?.hairIdx ?? 0];
+      : pharaonic
+        ? [0x17110c, 0x1f150d, 0x120d09][(look?.hairIdx ?? 0) % 3]
+        : CITIZEN_HAIR_COLORS[look?.hairIdx ?? 0];
     const skin = CITIZEN_SKIN_TONES[skinIdx];
     type Part = {
       geo: THREE.BufferGeometry; x: number; y: number; z: number;
       sx: number; sy: number; sz: number; color: number;
       mat: THREE.Material;
     };
-    const hairMat = role === 'elder'
-      ? this.elderHairMat : this.hairMats[look?.hairIdx ?? 0];
+    const hairMat = grey
+      ? this.elderHairMat
+      : pharaonic
+        ? this.wardrobeMaterial(hairColor)
+        : this.hairMats[look?.hairIdx ?? 0];
     const parts: Part[] = [
       { geo: this.eyeGeo, x: -0.075, y: 1.16, z: 0.19, sx: 1, sy: 1.25, sz: 0.7, color: 0x1a120c, mat: this.eyeMat },
       { geo: this.eyeGeo, x: 0.075, y: 1.16, z: 0.19, sx: 1, sy: 1.25, sz: 0.7, color: 0x1a120c, mat: this.eyeMat },
@@ -1533,17 +1545,24 @@ export class PeopleAgentsManager {
         { geo: this.browGeo, x: -0.078, y: 1.215, z: 0.185, sx: 1, sy: 1, sz: 1, color: hairColor, mat: hairMat },
         { geo: this.browGeo, x: 0.078, y: 1.215, z: 0.185, sx: 1, sy: 1, sz: 1, color: hairColor, mat: hairMat },
       );
-      if (role !== 'woman') {
+      // Adult/elder women: hair long under the scarf (back shows,
+      // top covered). Girls and men/boys show the hair cap.
+      const adultWoman = identity?.gender === 'f'
+        && identity.ageBand !== 'child';
+      if (!adultWoman) {
         const full = look.hairStyle === 1;
         parts.push({ geo: this.hairGeo, x: 0, y: full ? 0.02 : 0, z: 0,
           sx: full ? 1.07 : 1, sy: full ? 1.18 : 1, sz: full ? 1.07 : 1,
           color: hairColor, mat: hairMat });
-        if (look.hairStyle === 2) {
-          parts.push({ geo: this.hairBackGeo, x: 0, y: 0.94, z: -0.15,
-            sx: 0.92, sy: 1.45, sz: 0.55, color: hairColor, mat: hairMat });
-        }
       }
-      if (look.beard > 0 && role !== 'woman' && role !== 'child') {
+      if (look.hairStyle === 2) {
+        parts.push({ geo: this.hairBackGeo, x: 0, y: 0.94, z: -0.15,
+          sx: 0.92, sy: 1.45, sz: 0.55, color: hairColor, mat: hairMat });
+      }
+      // Beard law, defence in depth at render time: explicit
+      // adult/elder MAN only — profession can never grant a beard.
+      if (look.beard > 0 && identity?.gender === 'm'
+        && identity.ageBand !== 'child') {
         const fullBeard = look.beard === 2;
         parts.push({ geo: this.beardGeo, x: 0, y: fullBeard ? 0.93 : 0.98,
           z: 0.06, sx: 0.88, sy: fullBeard ? 1.2 : 0.8, sz: 0.75,
@@ -1562,7 +1581,7 @@ export class PeopleAgentsManager {
       return;
     }
     const key = look
-      ? `${role === 'elder' ? 'e' : role === 'woman' ? 'w' : 'm'}:${skinIdx}:${look.hairIdx}:${look.hairStyle}:${look.beard}`
+      ? `${identity ? `${identity.gender}:${identity.ageBand}` : role}:${skinIdx}:${look.hairIdx}:${look.hairStyle}:${look.beard}`
       : `n:${skinIdx}`;
     let geo = this.faceGeoCache.get(key);
     if (!geo) {
@@ -1645,7 +1664,18 @@ export class PeopleAgentsManager {
     // face. lookOverride undefined = derive from variantIdx (own
     // kingdom), null = unpublished neighbour (anatomy only).
     accentOverride: THREE.Material | null = null,
-    lookOverride?: CitizenLook | null
+    lookOverride?: CitizenLook | null,
+    // V3.87 explicit identity: undefined = derive from role (own
+    // anonymous figures: advisor), null = unknown (unpublished /
+    // old-publish neighbour — no gender is guessed, no beard/hair).
+    identityOverride?: CitizenVisualIdentity | null,
+    // Published trouser colour for a visitor body; undefined =
+    // owner's own leg palette by citizen variant.
+    legColorOverride?: number | null,
+    // Visitor body: owner's published package/style, independent
+    // of this kingdom's own package toggle.
+    packageOverride?: boolean,
+    outfitStyle?: number
   ): {
     root: THREE.Group;
     bodyPivot: THREE.Group;
@@ -1670,8 +1700,21 @@ export class PeopleAgentsManager {
 
     const bodyPivot = new THREE.Group();
     bodyPivot.userData.agentId = agentId;
+    const WORKER_ROLES: ReadonlySet<string> = new Set([
+      'farmer', 'fisher', 'miner', 'woodcutter', 'baker', 'miller',
+      'shopkeeper', 'manager', 'police',
+    ]);
+    const identity: CitizenVisualIdentity | null =
+      identityOverride !== undefined ? identityOverride
+      : role === 'woman' ? { gender: 'f', ageBand: 'adult', profession: null }
+      : role === 'child' ? { gender: 'm', ageBand: 'child', profession: null }
+      : role === 'elder' ? { gender: 'm', ageBand: 'elder', profession: null }
+      : WORKER_ROLES.has(role)
+        ? { gender: 'm', ageBand: 'adult', profession: role as CitizenProfession }
+        : { gender: 'm', ageBand: 'adult', profession: null };
     const look = lookOverride === undefined
-      ? citizenLook(variantIdx, role) : lookOverride;
+      ? (identity ? citizenLook(variantIdx, identity) : null)
+      : lookOverride;
     // Element 5.1: Scale every agent mesh x1.6 (child keeps 0.6 relative
     // scale on top); V3.74 adult stature varies per citizen.
     bodyPivot.scale.setScalar(
@@ -1700,7 +1743,9 @@ export class PeopleAgentsManager {
     const skinIdx = look?.skinIdx
       ?? Math.abs(variantIdx) % this.skinMats.length;
     const skinMat = this.skinMats[skinIdx];
-    const legMat = this.legMats[Math.abs(variantIdx * 7 + 1) % this.legMats.length];
+    const legMat = legColorOverride !== undefined && legColorOverride !== null
+      ? this.wardrobeMaterial(legColorOverride)
+      : this.legMats[Math.abs(variantIdx * 7 + 1) % this.legMats.length];
 
     // Garment (torso clothing mass) per role; headgear/accessories per role.
     // The torso itself is added after the switch so arms can reuse its cloth.
@@ -1719,19 +1764,64 @@ export class PeopleAgentsManager {
     // and the body wears the shared
     // (linen) material. When no complete package is active, the override
     // differentiates citizens exactly as Prompt 8 built it.
-    const effectiveRobeOverride = this.pharaonicOutfits ? null : robeOverride;
+    const pharaonic = packageOverride ?? this.pharaonicOutfits;
+    const effectiveRobeOverride = pharaonic ? null : robeOverride;
+    // Pharaonic accent is gold (collar/scarf/belt), matching the
+    // published accent; base accent is the citizen's class trim.
+    // A visitor body keeps the owner's published accent material.
+    const effectiveAccent = packageOverride !== undefined
+      ? accentOverride
+      : pharaonic ? this.goldTrimMat : accentOverride;
 
-    switch (role) {
+    // V3.87: garment/headgear from the three identity axes, not one
+    // role. An adult/elder woman ALWAYS wears dress + scarf (her
+    // class trim); her profession adds its uniform colour, kit and
+    // tools on top — a female farmer is a scarfed woman in farmer
+    // green with a straw hat and hoe, never a bearded man. An elder
+    // worker keeps grey hair; a child never wears a uniform.
+    const isWoman = identity?.gender === 'f' && identity.ageBand !== 'child';
+    const isChild = identity ? identity.ageBand === 'child' : role === 'child';
+    const profession: CitizenProfession | null = identity
+      ? identity.profession
+      : WORKER_ROLES.has(role) ? role as CitizenProfession : null;
+    if (isWoman) garmentGeo = this.dressConeGeo;
+    garmentMat =
+      profession === 'farmer' ? this.farmerMat
+      : profession === 'fisher' ? this.fisherMat
+      : profession === 'miner' ? this.minerMat
+      : profession === 'woodcutter' ? this.woodcutterMat
+      : profession === 'baker' ? this.bakerMat
+      // Miller uniform: fixed flour-dusted robe (manMats[1] =
+      // 0x8a6244, pharaonic linen 0xe9dcc0) — the exact colour
+      // published to visitors, same for women and men.
+      : profession === 'miller' ? this.manMats[1]
+      : profession === 'police' ? this.policeMat
+      : profession === 'shopkeeper'
+        ? effectiveRobeOverride ?? this.shopkeeperMat
+      : profession === 'manager'
+        ? effectiveRobeOverride ?? this.managerMat
+      : isChild
+        ? this.childMats[Math.abs(variantIdx) % this.childMats.length]
+      : identity?.ageBand === 'elder' || role === 'elder'
+        ? effectiveRobeOverride ?? this.elderMat
+      : isWoman
+        ? effectiveRobeOverride
+          ?? this.womanMats[Math.abs(variantIdx) % this.womanMats.length]
+        : effectiveRobeOverride
+          ?? this.manMats[Math.abs(variantIdx) % this.manMats.length];
+
+    addPart(this.headGeo, skinMat);
+    if (isWoman) {
+      addPart(this.headscarfGeo, effectiveAccent
+        ?? this.scarfMats[Math.abs(variantIdx) % this.scarfMats.length]);
+    }
+    switch (profession) {
       case 'farmer':
-        garmentMat = this.farmerMat;
-        addPart(this.headGeo, skinMat);
         addPart(this.strawHatBrimGeo, this.strawMat);
         addPart(this.strawHatTopGeo, this.strawMat);
         break;
       case 'fisher': {
-        garmentMat = this.fisherMat;
-        addPart(this.headGeo, skinMat);
-        addPart(this.turbanGeo, this.strawMat);
+        if (!isWoman) addPart(this.turbanGeo, this.strawMat);
         addPart(this.basketGeo, this.strawMat);
         castingPivot = new THREE.Group();
         castingPivot.position.set(0.28, 0.72, 0.14);
@@ -1741,74 +1831,48 @@ export class PeopleAgentsManager {
         break;
       }
       case 'miner':
-        garmentMat = this.minerMat;
-        addPart(this.headGeo, skinMat);
         addPart(this.helmetGeo, this.helmetMat);
         break;
       case 'woodcutter':
-        garmentMat = this.woodcutterMat;
-        addPart(this.headGeo, skinMat);
         addPart(this.packGeo, this.leatherMat);
         break;
       case 'baker':
-        garmentMat = this.bakerMat;
-        addPart(this.headGeo, skinMat);
         addPart(this.apronGeo, this.apronWhiteMat);
-        addPart(this.turbanGeo, this.apronWhiteMat);
+        if (!isWoman) addPart(this.turbanGeo, this.apronWhiteMat);
         break;
       case 'miller':
         // Flour-dusted apron + grain basket: the miller's visible kit.
-        addPart(this.robeGeo, this.manMats[variantIdx % this.manMats.length]);
-        addPart(this.headGeo, skinMat);
         addPart(this.apronGeo, this.apronWhiteMat);
         addPart(this.basketGeo, this.strawMat);
         break;
       case 'shopkeeper':
-        garmentMat = effectiveRobeOverride ?? this.shopkeeperMat;
-        addPart(this.headGeo, skinMat);
-        addPart(this.apronGeo, this.apronAccentMat);
-        addPart(this.turbanGeo, this.bakerMat);
+        addPart(this.apronGeo, packageOverride !== undefined
+          ? this.wardrobeMaterial(pharaonic ? 0x2fa3a0 : 0x9c4636)
+          : this.apronAccentMat);
+        if (!isWoman) addPart(this.turbanGeo, this.bakerMat);
         break;
       case 'manager':
-        garmentMat = effectiveRobeOverride ?? this.managerMat;
-        addPart(this.headGeo, skinMat);
         addPart(this.collarGeo, this.goldTrimMat);
-        addPart(this.turbanGeo, this.bakerMat);
-        break;
-      case 'woman':
-        garmentGeo = this.dressConeGeo;
-        garmentMat =
-          effectiveRobeOverride ?? this.womanMats[variantIdx % this.womanMats.length];
-        addPart(this.headGeo, skinMat);
-        addPart(this.headscarfGeo, accentOverride
-          ?? this.scarfMats[Math.abs(variantIdx) % this.scarfMats.length]);
-        addPart(this.basketGeo, this.strawMat);
-        break;
-      case 'child':
-        garmentMat = this.childMats[Math.abs(variantIdx) % this.childMats.length];
-        addPart(this.headGeo, skinMat);
-        break;
-      case 'elder':
-        garmentMat = effectiveRobeOverride ?? this.elderMat;
-        addPart(this.headGeo, skinMat);
-        addPart(this.turbanGeo, this.apronWhiteMat);
-        addPart(this.caneGeo, this.caneMat);
-        bodyPivot.rotation.x = 0.14;
+        if (!isWoman) addPart(this.turbanGeo, this.bakerMat);
         break;
       case 'police':
-        garmentMat = this.policeMat;
-        addPart(this.headGeo, skinMat);
         addPart(this.policeCapGeo, this.policeCapMat);
         addPart(this.capVisorGeo, this.policeCapMat);
         addPart(this.collarGeo, this.goldTrimMat);
         break;
-      case 'man':
       default:
-        garmentMat =
-          effectiveRobeOverride ?? this.manMats[variantIdx % this.manMats.length];
-        addPart(this.headGeo, skinMat);
-        addPart(this.turbanGeo, neutralNeighbour
-          ? this.wardrobeMaterial(0x6b5a44) : this.bakerMat);
+        if (isChild) {
+          // Hair only; class trim rides the belt below.
+        } else if (identity?.ageBand === 'elder' || role === 'elder') {
+          if (!isWoman) addPart(this.turbanGeo, this.apronWhiteMat);
+          addPart(this.caneGeo, this.caneMat);
+          bodyPivot.rotation.x = 0.14;
+        } else if (isWoman) {
+          addPart(this.basketGeo, this.strawMat);
+        } else {
+          addPart(this.turbanGeo, neutralNeighbour
+            ? this.wardrobeMaterial(0x6b5a44) : this.bakerMat);
+        }
         break;
     }
 
@@ -1817,14 +1881,17 @@ export class PeopleAgentsManager {
     // V3.74: torso breadth varies per citizen; the belt carries his
     // class trim (gold rich / grey fallen) at zero extra parts.
     const torso = addPart(garmentGeo, garmentMat);
-    if (look && role !== 'child') {
+    if (look) {
       torso.scale.x = look.buildScale;
       torso.scale.z = look.buildScale;
     }
-    if (garmentGeo === this.robeGeo && role !== 'child') {
-      addPart(this.beltGeo, accentOverride ?? this.leatherMat);
+    // Belt carries the class trim on robe bodies (men, children,
+    // unknown neighbours); dress bodies carry it on the scarf.
+    if (garmentGeo === this.robeGeo) {
+      const belt = addPart(this.beltGeo, effectiveAccent ?? this.leatherMat);
+      if (outfitStyle === 2) belt.scale.y = 1.7; // wide sash style
     }
-    this.addFace(bodyPivot, agentId, role, look, skinIdx);
+    this.addFace(bodyPivot, agentId, role, look, skinIdx, identity, pharaonic);
 
     // Graphics Round 2 (E5): gold collar band of the Pharaonic linen outfit.
     // Built for every robe/dress wearer but VISIBLE only while the complete
@@ -1836,9 +1903,13 @@ export class PeopleAgentsManager {
       role !== 'police' &&
       (garmentGeo === this.robeGeo || garmentGeo === this.dressConeGeo)
     ) {
-      const collar = addPart(this.collarGeo, this.goldTrimMat);
+      const collar = addPart(this.collarGeo,
+        outfitStyle === 1 && !pharaonic
+          ? effectiveAccent ?? this.goldTrimMat : this.goldTrimMat);
       collar.name = 'pharaonicCollar';
-      collar.visible = this.pharaonicOutfits;
+      // Visible for the pharaonic package, or as outfit style 1's
+      // accent collar in the base package.
+      collar.visible = pharaonic || outfitStyle === 1;
     }
 
     // Articulated legs: hip pivots at y=0.58, geometry hangs down from them
@@ -2018,29 +2089,34 @@ export class PeopleAgentsManager {
       : 0;
     void variantIdx;
     const robeMat = this.wardrobeMaterial(appearance?.robe ?? NEUTRAL_CLOTH);
+    // V3.87: his published identity exactly (female farmer =
+    // scarf + dress + uniform, no beard). No identity published =
+    // unknown: profession kit + neutral anatomy, gender unguessed.
+    const identity: CitizenVisualIdentity | null =
+      appearance?.gender && appearance.ageBand
+        ? {
+            gender: appearance.gender,
+            ageBand: appearance.ageBand,
+            profession: appearance.profession ?? null,
+          }
+        : null;
     const built = this.createAgentMesh(
       -1, role, variant, robeMat,
       appearance ? appearance.shoes : 0x5a4632,
       robeMat,
       !appearance,
-      null,
-      // V3.74: his published face exactly; an old publish without
-      // a look (or no publish) renders anatomy only, never guessed.
+      // Published accent exactly, on belt/scarf as the owner wears
+      // it (no extra visitor-only collar). Unpublished: dark
+      // neutral trim separating head from torso, declared.
+      this.wardrobeMaterial(appearance ? appearance.accent : 0x6b5a44),
+      // His published face exactly; an old publish without a lawful
+      // look renders anatomy only, never guessed.
       appearance?.look ? { ...appearance.look, skinIdx: variant } : null,
+      identity,
+      appearance?.legs ?? 0x4f4237,
+      appearance ? appearance.pharaonic === true : undefined,
+      appearance?.style,
     );
-    {
-      // Published: his real accent. Unpublished: dark neutral
-      // trim separating head from torso (declared, not guessed).
-      const accent = appearance ? appearance.accent : 0x6b5a44;
-      const collar = new THREE.Mesh(
-        this.collarGeo,
-        this.touchSafe
-          ? new THREE.MeshBasicMaterial({ color: accent, side: THREE.DoubleSide })
-          : this.wardrobeMaterial(accent),
-      );
-      collar.name = 'neighbourAccent';
-      built.bodyPivot.add(collar);
-    }
     return { root: built.root, bodyPivot: built.bodyPivot, limbs: built.limbs, role };
   }
 
@@ -4844,12 +4920,14 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       const built = this.createAgentMesh(
         agent.id,
         agent.role,
-        agent.id,
+        citizen?.id ?? agent.id,
         this.wardrobeRobeMaterial(citizen, agent.role),
         citizen ? getCitizenRenderWardrobe(citizen).shoesColor : undefined,
         null, false,
         this.wardrobeAccentMaterial(citizen, agent.role),
-        citizen ? citizenLook(citizen.id, agent.role) : undefined
+        this.lookOf(citizen),
+        this.identityOf(citizen), undefined, undefined,
+        this.styleOf(citizen)
       );
       // The status marker is a child of the old root; carry it over
       // (its geometries are shared and must not be disposed).
@@ -4860,7 +4938,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       if (marker) agent.group.remove(marker);
       swapBody(agent, built);
       if (marker) agent.group.add(marker);
-      agent.wardrobeKey = citizen ? wardrobeRenderKey(citizen) : '';
+      agent.wardrobeKey = citizen ? this.renderKeyOf(citizen) : '';
     }
     for (const campAgent of this.campAgents.values()) {
       const citizen = this.citizenById.get(campAgent.citizenId);
@@ -4872,16 +4950,21 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         citizen ? getCitizenRenderWardrobe(citizen).shoesColor : undefined,
         null, false,
         this.wardrobeAccentMaterial(citizen, campAgent.role),
-        citizen ? citizenLook(citizen.id, campAgent.role) : undefined
+        this.lookOf(citizen),
+        this.identityOf(citizen), undefined, undefined,
+        this.styleOf(citizen)
       );
       swapBody(campAgent, built);
+      campAgent.wardrobeKey = citizen ? this.renderKeyOf(citizen) : '';
     }
     if (this.advisorAgent) {
       const built = this.createAgentMesh(
         ADVISOR_AGENT_ID,
         'manager',
         ADVISOR_AGENT_ID,
-        this.wardrobeMaterial(0x14524a)
+        this.wardrobeMaterial(0x14524a),
+        undefined, null, false, null, undefined,
+        { gender: 'm', ageBand: 'adult', profession: 'manager' }
       );
       swapBody(this.advisorAgent, built);
       this.advisorAgent.wardrobeKey = '';
@@ -5277,43 +5360,22 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       }
 
       let resolvedWorkSpot: WorkAnchorSpot | null = null;
-      if (!bound) {
-        bound = claimCitizen((c) => c.jobCubeId === null);
-        if (bound) {
-          const age = ageYears(bound, this.totalMonths);
-          resolvedRole =
-            age < 14
-              ? 'child'
-              : age >= 55
-                ? 'elder'
-                : bound.gender === 'f'
-                  ? 'woman'
-                  : 'man';
-        }
-      }
-
+      if (!bound) bound = claimCitizen((c) => c.jobCubeId === null);
       if (!bound) {
         bound = claimCitizen(() => true);
-        if (bound) {
-          const age = ageYears(bound, this.totalMonths);
-          const jobRole = bound.jobThemeId
-            ? themeToWorkerRole(bound.jobThemeId)
-            : null;
-          resolvedRole =
-            jobRole ??
-            (age < 14
-              ? 'child'
-              : age >= 55
-                ? 'elder'
-                : bound.gender === 'f'
-                  ? 'woman'
-                  : 'man');
-          if (bound.jobCubeId !== null && bound.jobThemeId !== null) {
-            resolvedWorkSpot =
-              workSpotByCubeTheme.get(`${bound.jobCubeId}:${bound.jobThemeId}`) ??
-              null;
-          }
+        if (bound && bound.jobCubeId !== null && bound.jobThemeId !== null) {
+          resolvedWorkSpot =
+            workSpotByCubeTheme.get(`${bound.jobCubeId}:${bound.jobThemeId}`) ??
+            null;
         }
+      }
+      if (bound) {
+        // V3.87: role is derived from his explicit identity, so an
+        // elder woman is 'elder' (scarf+grey, no beard), a child
+        // with a stale job theme is 'child', a worker keeps his
+        // profession role with his real gender/age on the body.
+        resolvedRole = displayRoleForIdentity(
+          this.identityOf(bound)!) as CitizenRoleId;
       }
 
       // Every visible townsfolk figure is a real registry citizen. When
@@ -5344,7 +5406,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
           // the signature — a class change (which re-dresses the body)
           // or a wardrobe change alone must re-run the stable matching
           // pass so the body is rebuilt, even when nothing else moved.
-          `${s.role}:${s.citizen ? s.citizen.id : '-'}:${s.workSpot ? `${s.workSpot.cubeId}:${s.workSpot.doorstep.x.toFixed(1)},${s.workSpot.doorstep.z.toFixed(1)}` : '-'}:${s.citizen ? wardrobeRenderKey(s.citizen) : ''}`
+          `${s.role}:${s.citizen ? s.citizen.id : '-'}:${s.workSpot ? `${s.workSpot.cubeId}:${s.workSpot.doorstep.x.toFixed(1)},${s.workSpot.doorstep.z.toFixed(1)}` : '-'}:${s.citizen ? this.renderKeyOf(s.citizen) : ''}`
       )
       .join('|');
     const gridSig = `${seaCoords.length}:${this.houseSpots.length}:${this.freeStreetCenters.length}`;
@@ -5477,19 +5539,21 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             existing.speed = baseSpeed * speedVar;
 
             existing.wardrobeKey = spec.citizen
-              ? wardrobeRenderKey(spec.citizen)
+              ? this.renderKeyOf(spec.citizen)
               : '';
             const built = this.createAgentMesh(
               existing.id,
               spec.role,
-              existing.id,
+              spec.citizen?.id ?? existing.id,
               this.wardrobeRobeMaterial(spec.citizen ?? undefined, spec.role),
               // Chain-plan element 5: the citizen's shoes colour (or
               // barefoot) rides the same rebuild as his robe.
               spec.citizen ? getCitizenRenderWardrobe(spec.citizen).shoesColor : undefined,
               null, false,
               this.wardrobeAccentMaterial(spec.citizen ?? undefined, spec.role),
-              spec.citizen ? citizenLook(spec.citizen.id, spec.role) : undefined
+              this.lookOf(spec.citizen),
+              this.identityOf(spec.citizen), undefined, undefined,
+              this.styleOf(spec.citizen)
             );
             const y = this.getLandHeight(existing.x, existing.z);
             built.root.position.set(existing.x, y, existing.z);
@@ -5505,21 +5569,23 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             existing.limbs = built.limbs;
           } else if (
             spec.citizen &&
-            existing.wardrobeKey !== wardrobeRenderKey(spec.citizen)
+            existing.wardrobeKey !== this.renderKeyOf(spec.citizen)
           ) {
             // V5 Prompt 8: wardrobe changed (bought clothes, outfit wore
             // out, wealth tier moved) — swap the body only; the citizen
             // keeps walking his current routine uninterrupted.
-            existing.wardrobeKey = wardrobeRenderKey(spec.citizen);
+            existing.wardrobeKey = this.renderKeyOf(spec.citizen);
             const built = this.createAgentMesh(
               existing.id,
               existing.role,
-              existing.id,
+              spec.citizen.id,
               this.wardrobeRobeMaterial(spec.citizen, existing.role),
               spec.citizen ? getCitizenRenderWardrobe(spec.citizen).shoesColor : undefined,
               null, false,
               this.wardrobeAccentMaterial(spec.citizen, existing.role),
-              citizenLook(spec.citizen.id, existing.role)
+              this.lookOf(spec.citizen),
+              this.identityOf(spec.citizen), undefined, undefined,
+              this.styleOf(spec.citizen)
             );
             const y = this.getLandHeight(existing.x, existing.z);
             built.root.position.set(existing.x, y, existing.z);
@@ -5594,12 +5660,14 @@ this.workSpotPoint(agent, agent.workSpotIdx);
           const built = this.createAgentMesh(
             id,
             spec.role,
-            id,
+            spec.citizen?.id ?? id,
             this.wardrobeRobeMaterial(spec.citizen ?? undefined, spec.role),
             spec.citizen ? getCitizenRenderWardrobe(spec.citizen).shoesColor : undefined,
             null, false,
             this.wardrobeAccentMaterial(spec.citizen ?? undefined, spec.role),
-            spec.citizen ? citizenLook(spec.citizen.id, spec.role) : undefined
+            this.lookOf(spec.citizen),
+            this.identityOf(spec.citizen), undefined, undefined,
+            this.styleOf(spec.citizen)
           );
           const startY = this.getLandHeight(startAnchor.x, startAnchor.z);
           built.root.position.set(startAnchor.x, startY, startAnchor.z);
@@ -5611,7 +5679,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             name,
             isFemale,
             role: spec.role,
-            wardrobeKey: spec.citizen ? wardrobeRenderKey(spec.citizen) : '',
+            wardrobeKey: spec.citizen ? this.renderKeyOf(spec.citizen) : '',
             group: built.root,
             bodyPivot: built.bodyPivot,
             castingPivot: built.castingPivot,
@@ -6063,7 +6131,9 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       ADVISOR_AGENT_ID,
       'manager',
       ADVISOR_AGENT_ID,
-      this.wardrobeMaterial(0x14524a)
+      this.wardrobeMaterial(0x14524a),
+      undefined, null, false, null, undefined,
+      { gender: 'm', ageBand: 'adult', profession: 'manager' }
     );
     const y = this.getLandHeight(px, pz);
     built.root.position.set(px, y, pz);
@@ -6361,6 +6431,33 @@ this.workSpotPoint(agent, agent.workSpotIdx);
           const wy = this.getLandHeight(wx, wz);
 
           const existing = this.campAgents.get(citId);
+          if (existing && cit
+            && existing.wardrobeKey !== this.renderKeyOf(cit)) {
+            // V3.87 clothing cycle in camp too: bought/worn-out
+            // clothes, class move or age-band crossing re-dresses
+            // the body in place, routine untouched.
+            existing.role = displayRoleForIdentity(
+              this.identityOf(cit)!) as CitizenRoleId;
+            existing.wardrobeKey = this.renderKeyOf(cit);
+            const rebuilt = this.createAgentMesh(
+              existing.agentId, existing.role, cit.id,
+              this.wardrobeRobeMaterial(cit, existing.role),
+              getCitizenRenderWardrobe(cit).shoesColor,
+              null, false,
+              this.wardrobeAccentMaterial(cit, existing.role),
+              this.lookOf(cit), this.identityOf(cit), undefined,
+              undefined, this.styleOf(cit)
+            );
+            rebuilt.root.position.copy(existing.group.position);
+            rebuilt.root.rotation.copy(existing.group.rotation);
+            rebuilt.root.scale.copy(existing.group.scale);
+            rebuilt.root.visible = existing.group.visible;
+            this.removeAgentGroup(existing.group);
+            this.group.add(rebuilt.root);
+            existing.group = rebuilt.root;
+            existing.bodyPivot = rebuilt.bodyPivot;
+            existing.limbs = rebuilt.limbs;
+          }
           if (existing) {
             // Genesis-camp fix (owner, 2026-12-05): NEVER teleport a
             // resident who is living his routine. The old code
@@ -6386,10 +6483,9 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             }
           } else {
             const agentId = CAMP_AGENT_ID_OFFSET + citId;
+            // Camp children/elders render their real age band too.
             const role: CitizenRoleId = cit
-              ? cit.gender === 'f'
-                ? 'woman'
-                : 'man'
+              ? displayRoleForIdentity(this.identityOf(cit)!) as CitizenRoleId
               : idx % 2 === 0
                 ? 'man'
                 : 'woman';
@@ -6407,7 +6503,9 @@ this.workSpotPoint(agent, agent.workSpotIdx);
               cit ? getCitizenRenderWardrobe(cit).shoesColor : undefined,
               null, false,
               this.wardrobeAccentMaterial(cit, role),
-              cit ? citizenLook(cit.id, role) : undefined
+              this.lookOf(cit),
+              this.identityOf(cit), undefined, undefined,
+              this.styleOf(cit)
             );
             built.root.position.set(wx, wy, wz);
             built.root.rotation.y = Math.atan2(firePos.x - wx, firePos.z - wz);
@@ -6418,6 +6516,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
               citizenId: citId,
               name,
               role,
+              wardrobeKey: cit ? this.renderKeyOf(cit) : '',
               group: built.root,
               bodyPivot: built.bodyPivot,
               limbs: built.limbs,
@@ -7156,7 +7255,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         citizenId: a.citizenId,
         name: a.name,
         role: a.role,
-        roleLabelAr: ROLE_LABELS_AR[a.role],
+        roleLabelAr: roleLabelAr(a.role, a.isFemale),
         destinationAr,
         moodAr: mood.moodAr,
         moodTone: mood.moodTone,
@@ -7176,7 +7275,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         citizenId: c.citizenId,
         name: c.name,
         role: c.role,
-        roleLabelAr: ROLE_LABELS_AR[c.role],
+        roleLabelAr: roleLabelAr(c.role, this.citizenById.get(c.citizenId)?.gender === 'f'),
         destinationAr:
           c.mode === 'CAMPING'
             ? CAMP_CITIZEN_CARD_TEXT_AR
