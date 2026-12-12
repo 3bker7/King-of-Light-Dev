@@ -547,7 +547,11 @@ export function computeBusinessSignals(input: {
       const fam = THEME_PATH[theme];
       const dev = fam && input.pathShares && Number.isFinite(input.pathShares[fam])
         ? input.pathShares[fam] - 1 / 3 : 0;
-      const score = scoreCitizenForTheme(longest.citizen!, theme, currentMonth) + dev * 60;
+      // V3.120 longer-horizon mixes: +60 left job themes converged
+      // (skill gaps ~10-20 swamped dev~0.1). +140*dev makes the
+      // kingdom's real path name the job family; a very large
+      // skill gap (>~28 pts at dev 0.2) still wins.
+      const score = scoreCitizenForTheme(longest.citizen!, theme, currentMonth) + dev * 140;
       if (score > bestScore || (score === bestScore && theme < bestTheme)) {
         bestScore = score;
         bestTheme = theme;
@@ -658,6 +662,52 @@ export function computeBusinessSignals(input: {
       put({ kind: theme === 'mill' || theme === 'bakery' ? 'food' : 'work',
         source: 'missing_link', themeId: theme,
         reasonAr: `توجد ${themeAr(ups[0])} ولا توجد ${themeAr(theme)} تكمل السلسلة لـ${input.citizens.length} مواطنًا — الحلقة التالية مطلوبة` });
+    }
+  }
+
+  // V3.120 path-depth founding (احمد paths, longer horizon):
+  // chain continuation eventually completes EVERY chain in every
+  // kingdom, so mixes reconverge by month ~12-18. A kingdom whose
+  // real path materially dominates (dev>=0.05) and has adults
+  // waiting for work deepens its proven family — a second final-
+  // goods building of the dominant kind — instead of only ever
+  // founding first-of-theme links. Equal strength different kind:
+  // sustenance deepens food, craft deepens making, trade deepens
+  // selling. Real demand gate: waiting adults; standing>=1 proves
+  // the family already serves this kingdom. Margin/balance gates
+  // below still redirect a loss-making or starved duplicate.
+  if (input.pathShares && waiting.length >= 2) {
+    const fams = Object.entries(input.pathShares) as Array<[EconomicPathKind, number]>;
+    const [domFam, domShare] = fams.sort((a, b) => b[1] - a[1])[0];
+    // Threshold 0.03: path shares are compressed (raw stocks
+    // ~40-60), measured no-tax trade dominant 38% (dev 0.047)
+    // never triggered depth at 0.05 in 18 months.
+    if (Number.isFinite(domShare) && domShare - 1 / 3 >= 0.03) {
+      const DEPTH_THEMES: Record<EconomicPathKind, ThemeId[]> = {
+        sustenance: ['bakery', 'restaurant', 'cafe'],
+        craft: ['clothing_factory', 'shoe_workshop', 'weaver', 'clothing_shop'],
+        trade: ['shop', 'hotel'],
+      };
+      const standing = DEPTH_THEMES[domFam]
+        .map((t) => ({ t, n: countThemeSlots(input.cubes, t) }))
+        // Fed duplicate only: upstream link stands (or no recipe
+        // input) — an unfed duplicate is born to starve and the
+        // balance gate would just rename it upstream anyway.
+        .filter((e) => e.n >= 1 && (upstreamThemes(e.t).length === 0
+          || upstreamThemes(e.t).some((u) => countThemeSlots(input.cubes, u) >= 1))
+          && chainBalanceGate(e.t, input.cubes, input.warehouse).ok
+          && chainMarginSilver(e.t, input.prices) > 0)
+        .sort((a, b) => b.n - a.n || (a.t < b.t ? -1 : 1));
+      if (standing.length > 0) {
+        const theme = standing[0].t;
+        put({
+          kind: 'work',
+          source: 'unemployment',
+          themeId: theme,
+          reasonAr: `${waiting.length} بالغًا ينتظرون عملًا وطريق المملكة الغالب يحتاج تعميق ${themeAr(theme)} القائمة بدل تشتيت التأسيس`,
+          waitingAdults: waiting.length,
+        });
+      }
     }
   }
 
@@ -792,12 +842,14 @@ export function computeBusinessSignals(input: {
   // kingdom founded shop->wheat->mill in the same order).
   // Protected ranks never move: missing broker (-1), stalled
   // standing business (0.5) and unmet-food demand (0) are real
-  // starvation, not path preference. Others: rank - 4*dev,
+  // starvation, not path preference. Others: rank - 8*dev
+  // (V3.120: -4*dev still founded the same mix over 9 months;
+  // off-path first-of-theme now defers behind dominant depth),
   // floored at 0.6 so path can never beat starvation.
   const effectiveRank = (s: BusinessSignal) => {
     const r = brokerRank(s);
     if (r <= 0.5) return r;
-    return Math.max(0.6, r - pathDev(s) * 4);
+    return Math.max(0.6, r - pathDev(s) * 8);
   };
   const sorted = gated.sort((a, b) => {
     const p = effectiveRank(a) - effectiveRank(b);
