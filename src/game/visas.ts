@@ -8,6 +8,7 @@ import {
 import { recordPopulationCauses } from './family';
 import { purseAdd } from './silver';
 import { pathEffects } from './pathMemory';
+import { readyDefectionHouseholds } from './defection';
 import type { Citizen, CitizenAttrs, GameState } from './types';
 import { chebyshevWorldDistance } from '../net/worldSpawn';
 import {
@@ -111,7 +112,13 @@ export function sanitizeCitizenSnapshot(
 export function pickVisaApplicants(
   state: Pick<
     GameState,
-    'citizens' | 'totalMonths' | 'satisfaction' | 'reputation' | 'borderOpen' | 'kingdomPath'
+    | 'citizens'
+    | 'totalMonths'
+    | 'satisfaction'
+    | 'reputation'
+    | 'borderOpen'
+    | 'kingdomPath'
+    | 'defection'
   >,
   neighbors: readonly WorldKingdom[],
   myPos: WorldPos = { wx: 0, wy: 0 },
@@ -140,11 +147,15 @@ export function pickVisaApplicants(
       if (n.reputation < state.reputation + VISA_MIN_REP_ADVANTAGE) return false;
       return true;
     })
+    // V3.89: the NEAREST better king, not merely the most reputable —
+    // a defecting household goes to the closest kingdom that is
+    // genuinely better (reputation gates above), reputation breaking
+    // distance ties.
     .sort((a, b) => {
-      if (b.reputation !== a.reputation) return b.reputation - a.reputation;
       const da = chebyshevWorldDistance(a, myPos);
       const db = chebyshevWorldDistance(b, myPos);
       if (da !== db) return da - db;
+      if (b.reputation !== a.reputation) return b.reputation - a.reputation;
       return a.uid.localeCompare(b.uid);
     });
 
@@ -179,9 +190,21 @@ export function pickVisaApplicants(
       continue;
     }
 
-    const lowSatisfaction =
-      leaveMotivationOf?.(c) ?? (state.satisfaction + pathEffects(state.kingdomPath).migrationPull * 10 < VISA_SATISFACTION_TRIGGER);
+    // V3.89: once the defection book exists, departure is bound to it —
+    // only a household that climbed the graded warnings to stage 4
+    // (ready) may seek the nearest better king; the flat kingdom
+    // average and the bare unemployment trigger no longer send anyone
+    // out unwarned. Before the first monthly assessment (no book)
+    // the legacy triggers decide exactly as before.
+    const readyHouseholds = state.defection
+      ? readyDefectionHouseholds(state.defection)
+      : null;
+    const householdReady = readyHouseholds?.has(c.householdId) ?? false;
+    const lowSatisfaction = readyHouseholds
+      ? householdReady
+      : leaveMotivationOf?.(c) ?? (state.satisfaction + pathEffects(state.kingdomPath).migrationPull * 10 < VISA_SATISFACTION_TRIGGER);
     const longUnemployed =
+      !readyHouseholds &&
       c.jobCubeId === null &&
       c.cvFiled &&
       c.cvFiledMonth != null &&
@@ -200,9 +223,12 @@ export function pickVisaApplicants(
 
     const cvSortKey =
       c.cvFiled && c.cvFiledMonth != null ? c.cvFiledMonth : Number.MAX_SAFE_INTEGER;
-    const reasonAr = longUnemployed
-      ? `يبحث عن عمل منذ ${state.totalMonths - (c.cvFiledMonth ?? state.totalMonths)} شهر`
-      : `تراجع الرضا (${Math.round(state.satisfaction)}%)`;
+    const defectionReasons = state.defection?.households[c.householdId]?.reasonsAr;
+    const reasonAr = householdReady
+      ? `انشقاق تدريجي بعد تحذيرات: ${defectionReasons?.length ? defectionReasons.join('؛ ') : 'تراكم أسباب المعيشة'}`
+      : longUnemployed
+        ? `يبحث عن عمل منذ ${state.totalMonths - (c.cvFiledMonth ?? state.totalMonths)} شهر`
+        : `تراجع الرضا (${Math.round(state.satisfaction)}%)`;
 
     eligibleCitizens.push({ citizen: c, cvSortKey, reasonAr });
   }

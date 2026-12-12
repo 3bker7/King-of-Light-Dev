@@ -7,16 +7,17 @@
  * entry page for up to the old 7s cap on a slow phone/network. The auth
  * entry milestones did not — a ready event that never fired froze the
  * loading bar forever. Every awaited milestone now goes through this
- * one helper: it resolves 'ready' when the milestone genuinely settles
- * (a rejection counts as settled — the wait is over either way) and
- * 'timeout' when the cap elapses first, so the caller can complete the
- * step with its local fallback and show the player a note. It never
- * rejects and never leaves the caller hanging.
+ * one helper: it resolves 'ready' ONLY when the milestone genuinely
+ * succeeds, 'failed' when it rejects (V3.86: a failure is never
+ * counted as an achievement), and 'timeout' when the cap elapses
+ * first, so the caller can open the gate with its local fallback and
+ * show the player a note — without claiming the step succeeded. It
+ * never rejects and never leaves the caller hanging.
  */
 export function awaitMilestone(
   ready: Promise<unknown>,
   capMs: number,
-): Promise<'ready' | 'timeout'> {
+): Promise<'ready' | 'timeout' | 'failed'> {
   return new Promise((resolve) => {
     let settled = false;
     const timer = setTimeout(() => {
@@ -25,14 +26,14 @@ export function awaitMilestone(
         resolve('timeout');
       }
     }, capMs);
-    const onSettled = () => {
+    const finish = (r: 'ready' | 'failed') => {
       if (!settled) {
         settled = true;
         clearTimeout(timer);
-        resolve('ready');
+        resolve(r);
       }
     };
-    void Promise.resolve(ready).then(onSettled, onSettled);
+    void Promise.resolve(ready).then(() => finish('ready'), () => finish('failed'));
   });
 }
 
@@ -74,26 +75,67 @@ export const BOOT_STEP_WEIGHTS: Record<BootStepId, number> = {
  * with sane values (invalid quality/perf values are normalised, a
  * corrupt pending-identity is dropped). Returns what was prepared.
  */
+export interface PreparedSettings {
+  qualityMode: string;
+  perfOverlay: boolean;
+  identityReady: boolean;
+  /** V3.86: true only when EVERY sub-check genuinely succeeded. A
+   *  storage throw (blocked/quota) is a failure, never a success —
+   *  entry still opens with defaults, but progress must not claim it. */
+  ok: boolean;
+  units: Record<'settings-quality' | 'settings-perf' | 'settings-identity', boolean>;
+}
 export function prepareInternalSettings(
   storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null =
     typeof localStorage !== 'undefined' ? localStorage : null,
-): { qualityMode: string; perfOverlay: boolean; identityReady: boolean } {
-  const out = { qualityMode: 'auto', perfOverlay: false, identityReady: false };
+): PreparedSettings {
+  const units = { 'settings-quality': false, 'settings-perf': false, 'settings-identity': false };
+  const out: PreparedSettings = { qualityMode: 'auto', perfOverlay: false, identityReady: false, ok: false, units };
   if (!storage) return out;
+  // Each sub-check is isolated: one storage failure fails only its
+  // own unit, the others are still honestly counted.
   try {
     const q = storage.getItem('noor:quality-mode');
-    if (q === 'high' || q === 'medium' || q === 'low' || q === 'auto') out.qualityMode = q;
-    else if (q !== null) storage.setItem('noor:quality-mode', 'auto');
+    if (q === 'high' || q === 'medium' || q === 'low' || q === 'auto') { out.qualityMode = q; units['settings-quality'] = true; }
+    else if (q === null) units['settings-quality'] = true;
+    else { storage.setItem('noor:quality-mode', 'auto'); units['settings-quality'] = storage.getItem('noor:quality-mode') === 'auto'; }
+  } catch { units['settings-quality'] = false; }
+  try {
     const perf = storage.getItem('noor:perf-overlay');
     out.perfOverlay = perf === '1';
-    if (perf !== null && perf !== '0' && perf !== '1') storage.setItem('noor:perf-overlay', '0');
+    if (perf === null || perf === '0' || perf === '1') units['settings-perf'] = true;
+    else { storage.setItem('noor:perf-overlay', '0'); units['settings-perf'] = storage.getItem('noor:perf-overlay') === '0'; }
+  } catch { units['settings-perf'] = false; }
+  try {
     const identity = storage.getItem('noor:pending-identity');
-    if (identity) {
-      try { JSON.parse(identity); out.identityReady = true; }
-      catch { storage.removeItem('noor:pending-identity'); }
+    if (!identity) units['settings-identity'] = true;
+    else {
+      try { JSON.parse(identity); out.identityReady = true; units['settings-identity'] = true; }
+      catch { storage.removeItem('noor:pending-identity'); units['settings-identity'] = !storage.getItem('noor:pending-identity'); }
     }
-  } catch { /* storage unavailable: defaults, never block entry */ }
+  } catch { units['settings-identity'] = false; }
+  out.ok = Object.values(units).every(Boolean);
   return out;
+}
+
+/** V3.86: preload one terrain texture; resolves true ONLY on a real
+ *  load, false on error — a failed texture is never counted done. */
+export function preloadTextureUnit(
+  src: string,
+  ImageCtor: new () => { onload: ((...args: never[]) => void) | null; onerror: ((...args: never[]) => void) | null; src: string } =
+    typeof Image !== 'undefined' ? Image : (undefined as never),
+): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (!ImageCtor) { resolve(false); return; }
+    let settled = false;
+    const finish = (ok: boolean) => { if (!settled) { settled = true; resolve(ok); } };
+    try {
+      const img = new ImageCtor();
+      img.onload = () => finish(true);
+      img.onerror = () => finish(false);
+      img.src = src;
+    } catch { finish(false); }
+  });
 }
 
 /** Per-step caps. Essential steps get enough room for a weak phone's
@@ -134,23 +176,34 @@ export function entryProgressPercent(
  */
 export interface BootUnit { id: string; label: string }
 export const BOOT_UNITS: BootUnit[] = [
+  { id: 'screen', label: 'شاشة استقبال الملك' },
+  { id: 'app', label: 'حراس المملكة يفتحون الباب' },
   { id: 'page', label: 'نفتح أبواب المملكة' },
   { id: 'fonts', label: 'رايات المملكة' },
   { id: 'settings-quality', label: 'نرتب شؤون المملكة' },
   { id: 'settings-perf', label: 'نوقظ حراس الأبواب' },
   { id: 'settings-identity', label: 'سجل مملكتك' },
   { id: 'auth', label: 'نستعيد صلتك بالمملكة' },
+  { id: 'save-read', label: 'نفتح سجل مملكتك' },
   { id: 'save', label: 'نستعيد آخر عهدك' },
   { id: 'world', label: 'تستيقظ المدينة' },
   { id: 'tex-ground', label: 'أرض مملكتك' },
   { id: 'tex-terrain', label: 'جبال وسهول حولك' },
   { id: 'tex-water', label: 'بحر مملكتك' },
 ];
-export function entryProgressDetail(done: Partial<Record<string, boolean>>) {
+/** Exact progress: percent = floor(completed/total*100). Failed
+ *  units are neither completed nor pending, so any failure keeps the
+ *  percent honestly below 100. */
+export function entryProgressDetail(
+  done: Partial<Record<string, boolean>>,
+  failedIds: Iterable<string> = [],
+) {
+  const failed = new Set(failedIds);
   const totalUnits = BOOT_UNITS.length;
-  const doneUnits = BOOT_UNITS.filter((u) => done[u.id]).length;
-  const pending = BOOT_UNITS.filter((u) => !done[u.id]).map((u) => u.label);
-  return { doneUnits, totalUnits, pending, percent: Math.floor((doneUnits / totalUnits) * 100) };
+  const doneUnits = BOOT_UNITS.filter((u) => done[u.id] && !failed.has(u.id)).length;
+  const failedUnits = BOOT_UNITS.filter((u) => failed.has(u.id)).length;
+  const pending = BOOT_UNITS.filter((u) => !done[u.id] && !failed.has(u.id)).map((u) => u.label);
+  return { doneUnits, totalUnits, failedUnits, pending, percent: Math.floor((doneUnits / totalUnits) * 100) };
 }
 /** Honest stall note: after 8s, name what is actually still pending. */
 export function loadingStallNote(elapsedMs: number, pendingLabels: string[]): string | null {
@@ -250,4 +303,17 @@ export function pickSmartLoadingTip(k: KingdomSnapshot, recentIds: string[], ran
   const fresh = pool.filter((t) => !recentIds.slice(-10).includes(t.id));
   const choices = fresh.length > 0 ? fresh : pool;
   return choices[Math.min(choices.length - 1, Math.max(0, Math.floor(randomValue * choices.length)))];
+}
+
+/** Yield one painted frame (capped, so a stalled frame cannot hang
+ *  boot). V3.86: screen-first boot splits heavy work with this. */
+export function yieldToScreen(): Promise<void> {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = () => { if (!done) { done = true; resolve(); } };
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => requestAnimationFrame(finish));
+    }
+    setTimeout(finish, 100);
+  });
 }

@@ -156,6 +156,7 @@ import { runMonthlyProcessor } from './monthlyProcessor';
 import { createWorldDemandState, sanitizeWorldDemandState } from './worldDemand';
 import { createWageIndexState, sanitizeWageIndexState } from './wageIndex';
 import { createKingdomPathState, recordKingdomPathDecision, sanitizeKingdomPathState } from './pathMemory';
+import { sanitizeDefectionBookOnHydrate } from './defection';
 import { advanceEconomyShadow, sanitizeEconomyShadow } from './economyRuntime';
 import { LEVEL_1_PREREQS } from './objectiveDisplay';
 import {
@@ -1267,6 +1268,10 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
           ...(typeof rawStats.projectLandTaxCollected === 'number' && Number.isFinite(rawStats.projectLandTaxCollected) ? { projectLandTaxCollected: Math.max(0, Math.floor(rawStats.projectLandTaxCollected)) } : {}),
           ...(typeof rawStats.projectLandsTaxed === 'number' && Number.isFinite(rawStats.projectLandsTaxed) ? { projectLandsTaxed: Math.max(0, Math.floor(rawStats.projectLandsTaxed)) } : {}),
           ...(typeof rawStats.projectTaxUncollected === 'number' && Number.isFinite(rawStats.projectTaxUncollected) ? { projectTaxUncollected: Math.max(0, Math.floor(rawStats.projectTaxUncollected)) } : {}),
+          // V3.76: allowance lines preserved on hydrate, mirroring save.ts.
+          ...(typeof rawStats.livingAllowancePaid === 'number' && Number.isFinite(rawStats.livingAllowancePaid) ? { livingAllowancePaid: Math.max(0, Math.floor(rawStats.livingAllowancePaid)) } : {}),
+          ...(typeof rawStats.livingAllowanceHouseholds === 'number' && Number.isFinite(rawStats.livingAllowanceHouseholds) ? { livingAllowanceHouseholds: Math.max(0, Math.floor(rawStats.livingAllowanceHouseholds)) } : {}),
+          ...(typeof rawStats.livingAllowanceDue === 'number' && Number.isFinite(rawStats.livingAllowanceDue) ? { livingAllowanceDue: Math.max(0, Math.floor(rawStats.livingAllowanceDue)) } : {}),
           ...(Array.isArray(rawStats.stalledChainSlots)
             ? {
                 stalledChainSlots: rawStats.stalledChainSlots.filter(
@@ -1591,6 +1596,7 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     worldDemand: sanitizeWorldDemandState(saved.worldDemand),
     wageIndex: sanitizeWageIndexState(saved.wageIndex),
     kingdomPath: sanitizeKingdomPathState(saved.kingdomPath),
+    defection: saved.defection ? sanitizeDefectionBookOnHydrate(saved.defection) : undefined,
     economyShadow: sanitizeEconomyShadow(saved.economyShadow),
     personalGoal: sanitizePersonalGoalState(saved.personalGoal) ?? createPersonalGoalState(),
     // The treasury's silver purse: a bounded fraction (0-99);
@@ -2681,6 +2687,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       let nextWorldDemand = state.worldDemand ?? createWorldDemandState();
       let nextWageIndex = state.wageIndex ?? createWageIndexState();
       let nextKingdomPath = state.kingdomPath ?? createKingdomPathState();
+      let nextDefection = state.defection;
       let nextEconomyShadow = state.economyShadow;
       // Scenario S2: the fund book + mission progress ride the tick
       // only when the flag is on (absent = the pre-S2 tick exactly).
@@ -3279,6 +3286,10 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             worldDemand: nextWorldDemand,
             wageIndex: nextWageIndex,
             kingdomPath: nextKingdomPath,
+            defection: nextDefection,
+            satisfaction: state.satisfaction,
+            reputation: nextReputation,
+            absenceShield: false,
             borderOpen: state.borderOpen,
             citizenWealth: nextCitizenWealth,
             citizens: nextCitizens,
@@ -3393,6 +3404,10 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           nextWorldDemand = mp.worldDemand;
           nextWageIndex = mp.wageIndex;
           nextKingdomPath = mp.kingdomPath;
+          nextDefection = mp.defection;
+          if (mp.defectionReputationDelta !== 0) {
+            nextReputation = Math.max(0, Math.min(100, nextReputation + mp.defectionReputationDelta));
+          }
           nextMinimumWageGold = mp.minimumWageGold;
           nextHealth = mp.health;
           nextLastImportedFoodUnits = mp.importedFoodUnits;
@@ -3804,6 +3819,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         worldDemand: nextWorldDemand,
         wageIndex: nextWageIndex,
         kingdomPath: nextKingdomPath,
+        defection: nextDefection,
         economyShadow: nextEconomyShadow,
         treasurySilver: nextTreasurySilver,
         lastPayroll: nextLastPayroll,
@@ -4919,6 +4935,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         rejectReason: action.rejectReason,
         financeKind: action.financeKind,
         partnerCitizenId: action.partnerCitizenId,
+        prices: state.prices,
+        payrollDueGold: state.lastPayroll?.due ?? 0,
         politicsEnabled: state.politicsEnabled === true,
       });
 

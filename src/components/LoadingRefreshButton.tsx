@@ -15,6 +15,9 @@ import { REFRESH_HINT_AR, REFRESH_LABEL_AR, refreshNow } from './loadingRefresh'
  * animation from a real @keyframes in index.css. No state, no
  * generated-class dependency. Prevention:
  * tests/v332-refresh-works-test.ts.
+ * V3.86: moderate bottom button, small spinner + instant darkening
+ * on the first press, and the once-guard re-arms if the page is
+ * still alive (blocked reload) — it can never hang dead.
  */
 export function LoadingRefreshButton({ dark = true }: { dark?: boolean }) {
   const started = useRef(false);
@@ -31,7 +34,19 @@ export function LoadingRefreshButton({ dark = true }: { dark?: boolean }) {
     if (icon) icon.style.display = 'none';
     const label = btn.querySelector<HTMLElement>('[data-refresh-label]');
     if (label) label.textContent = 'جارٍ الريفريش…';
-    refreshNow();
+    const restore = () => {
+      started.current = false;
+      btn.style.background = '';
+      btn.style.color = '';
+      btn.removeAttribute('aria-busy');
+      if (spinner) spinner.style.display = 'none';
+      if (icon) icon.style.display = 'inline-flex';
+      if (label) label.textContent = REFRESH_LABEL_AR;
+    };
+    if (!refreshNow()) { restore(); return; }
+    // Still on this page after the guard window => reload never
+    // happened; give the king his button back instead of a dead one.
+    window.setTimeout(restore, 3200);
   };
   return (
     <div className="mt-4 flex flex-col items-center gap-2 text-center">
@@ -53,8 +68,8 @@ export function LoadingRefreshButton({ dark = true }: { dark?: boolean }) {
           className="refresh-spin"
           style={{
             display: 'none',
-            width: 16,
-            height: 16,
+            width: 14,
+            height: 14,
             borderRadius: '50%',
             border: '2px solid rgba(251,243,223,.4)',
             borderTopColor: '#FBF3DF',

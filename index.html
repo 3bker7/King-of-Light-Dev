@@ -43,11 +43,13 @@
          JS bundle is slow, cached-stale, or fails to load, the
          player sees an honest loading note, never a blank screen. -->
     <div id="root">
-      <div id="boot-fallback" style="min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#FBF3DF;font-family:system-ui,sans-serif;text-align:center;padding:24px">
-        <div style="font-size:22px;font-weight:800">جارٍ تحميل نور الشعب…</div>
+      <div id="boot-fallback" style="min-height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:12px;color:#FBF3DF;font-family:system-ui,sans-serif;text-align:center;padding:24px">
+        <div style="font-size:28px;font-weight:800;margin-top:32px">نور الشعب</div>
+        <div style="font-size:15px;font-weight:700">مملكتك تستيقظ لاستقبالك يا مولاي…</div>
+        <div style="font-size:13px;opacity:.9;max-width:320px;line-height:1.7">نصيحة: من غير محل، شعبك مش هيلاقي أكل ولا لبس — ابنِ المحل بدري.</div>
         <div id="boot-note" style="font-size:13px;opacity:.85;max-width:320px;line-height:1.7">لو طال اكتر من 30 ثانية اضغط على زر الريفريش لتأكيد الاتصال بالانترنت ودخول مملكتك</div>
-        <div style="font-size:12px;opacity:.7">إصدار V3.93</div>
-        <button id="boot-refresh" type="button" style="margin-top:18px;font-size:14px;font-weight:800;padding:8px 18px;border:0;border-radius:999px;background:#C9962E;color:#2B2118;cursor:pointer">ريفريش</button>
+        <div style="font-size:12px;opacity:.7">إصدار V3.94</div>
+        <button id="boot-refresh" type="button" style="margin-top:auto;margin-bottom:12px;font-size:14px;font-weight:800;padding:8px 18px;border:0;border-radius:999px;background:#C9962E;color:#2B2118;cursor:pointer">ريفريش</button>
       </div>
     </div>
     <script>
@@ -60,22 +62,35 @@
         // V3.15: refresh works on the FIRST click from the first moment.
         var refreshing = false;
         var btn = document.getElementById('boot-refresh');
-        // V3.30: on press instantly DARK + small spinner inside,
-        // held 350ms so it is seen, then fast cache-warm reload.
+        // V3.86: on press instantly DARK + small spinner inside,
+        // then fast cache-warm reload with no artificial hold.
         var style = document.createElement('style');
         style.textContent = '@keyframes boot-spin{to{transform:rotate(360deg)}}#boot-refresh.refreshing{background:#5C3D10;color:#FBF3DF}#boot-refresh .boot-spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(251,243,223,.4);border-top-color:#FBF3DF;border-radius:50%;animation:boot-spin .6s linear infinite;vertical-align:-2px}';
         document.head.appendChild(style);
         function startRefresh() {
           if (refreshing) return;
           refreshing = true;
-          btn.disabled = true;
+          btn.setAttribute('aria-busy', 'true');
           btn.style.background='#5C3D10'; btn.style.color='#FBF3DF';
           btn.innerHTML = '<span class="boot-spin"></span> جارٍ الريفريش…';
-          requestAnimationFrame(function () {
-            requestAnimationFrame(function () {
-              setTimeout(function () { location.reload(); }, 600);
-            });
-          });
+          var fired = false;
+          function go() {
+            if (fired) return;
+            fired = true;
+            try { location.reload(); } catch (e) { restore(); return; }
+            // Still here => reload never happened; re-arm the button.
+            setTimeout(restore, 3000);
+          }
+          function restore() {
+            refreshing = false;
+            btn.removeAttribute('aria-busy');
+            btn.style.background=''; btn.style.color='';
+            btn.textContent = 'ريفريش';
+          }
+          // Painted spinner first, short fallback caps the wait —
+          // no artificial hold, and a stalled frame cannot hang it.
+          requestAnimationFrame(function () { requestAnimationFrame(go); });
+          setTimeout(go, 120);
         }
         if (btn) { btn.addEventListener('touchstart', startRefresh, {passive:true}); btn.addEventListener('pointerdown', startRefresh); btn.addEventListener('click', startRefresh); }
       })();

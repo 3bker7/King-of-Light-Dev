@@ -19,6 +19,7 @@ import {
   pickSmartLoadingTip,
   readKingdomSnapshot,
   prepareInternalSettings,
+  preloadTextureUnit,
   type BootStepId,
 } from './bootMilestone';
 import { GAME_VERSION } from '../game/updateGuard';
@@ -126,6 +127,8 @@ declare global {
   interface Window {
     __noorStateReady?: boolean;
     __noorWorldReady?: boolean;
+    __noorBootUnits?: Record<string, boolean>;
+    __noorBootTip?: { id: string; text: string } | null;
   }
 }
 
@@ -156,7 +159,8 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
   const onlineEnabled = isOnlineWorldEnabled();
   const [done, setDone] = useState<Record<StepId, boolean>>({
     fonts: false,
-    save: false,
+    // V3.86: phased boot already prepared the save before App mounted.
+    save: typeof window !== 'undefined' && !!window.__noorBootUnits?.save,
     world: false,
     auth: false,
     page: false,
@@ -169,8 +173,15 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
   >({});
   const [classifyStuck, setClassifyStuck] = useState(false);
   // V3.21 granular real units (textures/settings sub-checks) + tips.
-  const [units, setUnits] = useState<Partial<Record<string, boolean>>>({});
+  // V3.86: continue the exact unit count the first screen started.
+  const [units, setUnits] = useState<Partial<Record<string, boolean>>>(() =>
+    typeof window !== 'undefined' ? { ...(window.__noorBootUnits ?? {}) } : {},
+  );
+  const [failedUnits, setFailedUnits] = useState<string[]>([]);
+  const [failedSteps, setFailedSteps] = useState<Partial<Record<StepId, boolean>>>({});
   const [tip] = useState(() => {
+    // Same tip the first screen showed — one tip per opening.
+    if (typeof window !== 'undefined' && window.__noorBootTip) return window.__noorBootTip;
     let recent: string[] = [];
     try { recent = JSON.parse(localStorage.getItem('noor:recent-loading-tips') ?? '[]') as string[]; } catch { recent = []; }
     const chosen = pickSmartLoadingTip(readKingdomSnapshot(), Array.isArray(recent) ? recent : [], Math.random());
@@ -211,8 +222,13 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
     const settle = (id: StepId, ready: Promise<unknown>) => {
       void awaitMilestone(ready, BOOT_STEP_CAPS_MS[id]).then((result) => {
         if (cancelled) return;
+        // Timeout/failure opens the gate with its fallback but is
+        // NEVER counted as a completed unit (V3.86 honesty).
         if (result === 'timeout') {
           setTimedOutSteps((prev) => ({ ...prev, [id]: true }));
+        } else if (result === 'failed') {
+          setFailedSteps((prev) => ({ ...prev, [id]: true }));
+          setFailedUnits((prev) => (prev.includes(id) ? prev : [...prev, id]));
         }
         markDone(id);
       });
@@ -222,16 +238,30 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
         window.addEventListener(event, () => resolve(), { once: true });
       });
 
-    // V3.16/V3.21: prepare internal settings; each real sub-check is
-    // a counted unit. Textures preload for real (world opens cached).
-    settle('settings', Promise.resolve().then(() => {
-      prepareInternalSettings();
-      if (!cancelled) setUnits((u) => ({ ...u, 'settings-quality': true, 'settings-perf': true, 'settings-identity': true }));
-    }));
+    // V3.86: settings sub-checks count ONLY when storage genuinely
+    // succeeded; a failed check is recorded failed, not done.
+    // Textures likewise: a failed load is never an achievement.
+    void Promise.resolve().then(() => {
+      const prepared = prepareInternalSettings();
+      if (cancelled) return;
+      setUnits((u) => {
+        const next = { ...u };
+        for (const [id, ok] of Object.entries(prepared.units)) if (ok) next[id] = true;
+        return next;
+      });
+      const failed = Object.entries(prepared.units).filter(([, ok]) => !ok).map(([id]) => id);
+      if (failed.length) {
+        setFailedUnits((prev) => [...new Set([...prev, ...failed])]);
+        setFailedSteps((prev) => ({ ...prev, settings: true }));
+      }
+      markDone('settings');
+    });
     const preload = (id: string, src: string) => {
-      const img = new Image();
-      const doneUnit = () => { if (!cancelled) setUnits((u) => (u[id] ? u : { ...u, [id]: true })); };
-      img.onload = doneUnit; img.onerror = doneUnit; img.src = src;
+      void preloadTextureUnit(src).then((ok) => {
+        if (cancelled) return;
+        if (ok) setUnits((u) => (u[id] ? u : { ...u, [id]: true }));
+        else setFailedUnits((prev) => (prev.includes(id) ? prev : [...prev, id]));
+      });
     };
     preload('tex-ground', '/textures/ground-atlas.jpg');
     preload('tex-terrain', '/textures/terrain-patterns.jpg');
@@ -397,7 +427,10 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
     }, 4000);
     return () => window.clearInterval(t);
   }, []);
-  const detail = entryProgressDetail({ ...units, page: done.page && !timedOutSteps.page, fonts: done.fonts && !timedOutSteps.fonts, auth: done.auth && !authTimedOut, save: done.save && !timedOutSteps.save, world: done.world && !timedOutSteps.world });
+  const detail = entryProgressDetail(
+    { ...units, page: done.page && !timedOutSteps.page && !failedSteps.page, fonts: done.fonts && !timedOutSteps.fonts && !failedSteps.fonts, auth: done.auth && !authTimedOut, save: done.save && !timedOutSteps.save && !failedSteps.save, world: done.world && !timedOutSteps.world && !failedSteps.world },
+    failedUnits,
+  );
   const progress = detail.percent;
   const stallNote = loadingStallNote(loadElapsedMs, detail.pending);
   const loaded = isEntryReady(done);
@@ -596,7 +629,7 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
                 aria-label="تقدم التحميل"
               >
                 <div
-                  className="entry-progress-fill relative h-full overflow-hidden rounded-full bg-gradient-to-l from-[#C9962E] to-[#F5C04E] transition-[width] duration-700 ease-out"
+                  className="entry-progress-fill relative h-full overflow-hidden rounded-full bg-gradient-to-l from-[#C9962E] to-[#F5C04E] transition-[width] duration-200 ease-out"
                   style={{ width: `${progress}%` }}
                 >
                   <span className="absolute inset-0 animate-pulse bg-white/25" aria-hidden="true" />
@@ -604,7 +637,7 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
               </div>
               <ul className="mt-4 space-y-2">
                 {BOOT_STAGES.map((stage, stageIndex) => {
-                  const stageDone = stage.steps.every((id) => done[id] && !timedOutSteps[id] && !(id === 'auth' && authTimedOut));
+                  const stageDone = stage.steps.every((id) => done[id] && !timedOutSteps[id] && !failedSteps[id] && !(id === 'auth' && authTimedOut));
                   const isCurrent =
                     !stageDone &&
                     BOOT_STAGES.slice(0, stageIndex).every((s) =>
@@ -649,6 +682,11 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
               <p className="mt-3 text-center text-xs font-bold text-[#FBF3DF]/70">
                 أنجزنا {detail.doneUnits} من {detail.totalUnits} من شؤون الاستقبال
               </p>
+              {detail.failedUnits > 0 && (
+                <p className="mt-2 text-center text-xs font-bold leading-relaxed text-[#F5C04E]">
+                  بعض شؤون الاستقبال تعثرت، والدخول متاح — مملكتك لن تنتظرها.
+                </p>
+              )}
               {stallNote && (
                 <p className="mt-2 text-center text-xs font-bold leading-relaxed text-[#F5C04E]">{stallNote}</p>
               )}

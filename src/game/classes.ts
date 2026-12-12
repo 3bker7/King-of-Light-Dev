@@ -104,6 +104,10 @@ export interface ClassInputs {
    *  read separately: rich standing needs both. */
   netWorthGold: number;
   liquidityGold: number;
+  /** V3.77: realizable assets and liabilities, named separately. */
+  realizableAssetsGold: number;
+  debtGold: number;
+  partnerCapitalGold: number;
   /** Purchase band of the outfit actually worn (null = default dress). */
   outfitBand: 0 | 1 | 2 | null;
   score: number;
@@ -158,18 +162,20 @@ export function buildClassContext(
       // Real build cost at anchor (standing, not price speculation).
       capital += Math.max(0, Math.floor(THEMES[themeId as keyof typeof THEMES]?.cost ?? 0));
     }
+    // V3.77 realizable assets: the plot itself is an asset whether it
+    // carries a business or his house; build cost counts for business
+    // buildings. Land counted once per plot, however many slots.
+    capital += landEquivalentPrice(cubes, cube);
     if (count > 0) {
-      // Land counted once per plot, however many slots it carries.
-      capital += landEquivalentPrice(cubes, cube);
       ownedBusinessesByCitizen.set(
         cube.privateOwnerId,
         (ownedBusinessesByCitizen.get(cube.privateOwnerId) ?? 0) + count
       );
-      capitalByCitizen.set(
-        cube.privateOwnerId,
-        (capitalByCitizen.get(cube.privateOwnerId) ?? 0) + capital
-      );
     }
+    capitalByCitizen.set(
+      cube.privateOwnerId,
+      (capitalByCitizen.get(cube.privateOwnerId) ?? 0) + capital
+    );
   }
 
   const adWageByWorker = new Map<number, number>();
@@ -231,23 +237,28 @@ export function classInputsFor(
   const partnerCapitalGold = Math.max(
     0, Math.floor(ctx.partnerCapitalByCitizen?.get(citizen.id) ?? 0)
   );
-  const score =
-    wealth +
-    monthlyIncome * CLASS_SCORE_INCOME_MONTHS +
-    capitalGold +
-    partnerCapitalGold -
-    debtGold +
-    (outfitBand !== null ? CLASS_SCORE_BAND_BONUS[outfitBand] : 0);
+  // V3.77 net-worth HOLD: score IS net worth — realizable assets
+  // (cash + silver purse + plot/building capital + partner
+  // receivable) minus debts. Future income and the outfit he wears
+  // are not assets; they stay readable fields, never score. Liquidity
+  // (cash in hand) is separate and still gates rich/investor.
+  const liquidityGold =
+    wealth + Math.floor(Math.max(0, citizen.wageSilver ?? 0) / 100);
+  const realizableAssetsGold = liquidityGold + capitalGold + partnerCapitalGold;
+  const netWorthGold = realizableAssetsGold - debtGold;
   return {
     wealth,
     monthlyIncome,
     employed,
     ownedBusinesses,
     capitalGold,
-    netWorthGold: wealth + capitalGold + partnerCapitalGold - debtGold,
-    liquidityGold: wealth,
+    netWorthGold,
+    liquidityGold,
+    realizableAssetsGold,
+    debtGold,
+    partnerCapitalGold,
     outfitBand,
-    score,
+    score: netWorthGold,
   };
 }
 
@@ -399,11 +410,13 @@ export function explainClassAr(
   citizens: readonly Citizen[],
   cubes: readonly Cube[],
   totalMonths: number,
-  privateAds?: readonly PrivateAd[]
+  privateAds?: readonly PrivateAd[],
+  investmentContracts?: readonly InvestmentContract[]
 ): { classId: CitizenClassId; labelAr: string; reasonsAr: string[] } {
-  const ctx = buildClassContext(citizens, cubes, privateAds);
+  // V3.77: the explanation reads the SAME contracts as derivation.
+  const ctx = buildClassContext(citizens, cubes, privateAds, investmentContracts);
   const inputs = classInputsFor(citizen, ctx);
-  const derived = deriveCitizenClasses(citizens, cubes, totalMonths, privateAds);
+  const derived = deriveCitizenClasses(citizens, cubes, totalMonths, privateAds, investmentContracts);
   const classId = derived.get(citizen.id) ?? 'unemployed';
   const reasons: string[] = [];
   if (inputs.ownedBusinesses > 0) {
@@ -419,7 +432,15 @@ export function explainClassAr(
   } else if (inputs.ownedBusinesses === 0) {
     reasons.push('بلا عمل وبلا مشروع في الوقت الحالي');
   }
-  reasons.push(`ثروته الحالية ${inputs.wealth} ذهب`);
+  reasons.push(
+    `صافي ثروته ${inputs.netWorthGold} ذهب (أصول قابلة للتحقق ${inputs.realizableAssetsGold}، سيولة نقدية ${inputs.liquidityGold})`
+  );
+  if (inputs.debtGold > 0) {
+    reasons.push(`عليه تمويل قائم ${inputs.debtGold} ذهب يُخصم من صافي ثروته`);
+  }
+  if (inputs.partnerCapitalGold > 0) {
+    reasons.push(`له رأس مال شراكة قائم ${inputs.partnerCapitalGold} ذهب عند مشروع شريك`);
+  }
   if (inputs.outfitBand === 2) {
     reasons.push('يرتدي ملابس فاخرة اشتراها بنفسه');
   } else if (inputs.outfitBand === 1) {

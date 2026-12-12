@@ -57,10 +57,11 @@ const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
 ok(app.includes('mergeWorldKingdoms'), 'App merges refresh instead of replacing');
 ok(app.includes('upsertWorldKingdomShape'), 'App upserts visited shape');
 const engine = readFileSync(new URL('../src/world3d/WorldEngine.ts', import.meta.url), 'utf8');
-ok(engine.includes('Math.max(n.shape?.visual?.population ?? 0, n.population ?? 0)'),
-  'people use published population even when shape pop is 0');
+ok(engine.includes('registryPopulation: n.population')
+  && engine.includes('truth.displayedPeople'),
+  'V3.86 people use newer published population source, declared cap');
 const guard = readFileSync(new URL('../src/game/updateGuard.ts', import.meta.url), 'utf8');
-ok(guard.includes("'V3.36'"), 'version stamped V3.36');
+ok(guard.includes("'V3.86'"), 'version stamped V3.86');
 
 console.log(`\nv336: ${pass} pass, ${fail} fail`);
 if (fail) process.exit(1);

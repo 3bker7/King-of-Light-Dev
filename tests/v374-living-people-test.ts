@@ -102,7 +102,7 @@ check('elder men mostly bearded',
     people.includes('effectiveAccent ?? this.leatherMat')
     && people.includes('wardrobeAccentMaterial'));
   const app = readFileSync('src/App.tsx', 'utf8');
-  check('banner declares unpublished faces', app.includes('ملامح مواطنيه غير منشورة بعد'));
+  check('banner declares unpublished faces', app.includes('visitingTruth.noticesAr') && readFileSync('src/game/kingdomShape.ts', 'utf8').includes('ملامح بعض المواطنين غير منشورة'));
   const guard = readFileSync('src/game/updateGuard.ts', 'utf8');
   check('version is V3.74 or later', /GAME_VERSION = 'V3\.(7[4-9]|[8-9]\d)'/.test(guard));
 }

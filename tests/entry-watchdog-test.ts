@@ -66,8 +66,8 @@ check(
 
 // D
 check(
-  "D: rejecting milestone settles as 'ready' (no hang)",
-  (await awaitMilestone(Promise.reject(new Error('boom')), CAP)) === 'ready',
+  "D: rejecting milestone settles as 'failed', never success (V3.86)",
+  (await awaitMilestone(Promise.reject(new Error('boom')), CAP)) === 'failed',
 );
 
 // E — source scans pin the component wiring.

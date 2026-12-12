@@ -1042,10 +1042,11 @@ export const MAX_DEPARTURE_RECORD_ENTRIES = MAX_ETERNAL_RECORD_ENTRIES;
 export const DEPARTURE_REASON_LABELS_AR: Record<DepartureReason, string> = {
   conditions: 'غادر لسوء الأحوال',
   visa: 'غادر بتأشيرة',
+  defection: 'انشق بعد تحذيرات متدرجة',
 };
 
 const VALID_DEPARTURE_REASONS: ReadonlySet<string> =
-  new Set<DepartureReason>(['conditions', 'visa']);
+  new Set<DepartureReason>(['conditions', 'visa', 'defection']);
 
 /**
  * Freezes a departing citizen into his permanent record. MUST be built

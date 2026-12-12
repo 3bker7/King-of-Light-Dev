@@ -146,7 +146,7 @@ import {
 // the headless test measures the shipped numbers; the engine below
 // applies them to its damped camera target.
 import { terrainSeedForIdentity, type NeighbourPlacement } from '../game/openWorld';
-import type { CitizenAppearance } from '../game/kingdomShape';
+import { visitTruth, type CitizenAppearance } from '../game/kingdomShape';
 import {
   decayPanVelocity,
   dragPans,
@@ -2072,26 +2072,28 @@ export class WorldEngine {
       setOwnedCoordsForTerrain(this.lastOwnedCoords);
       // His real buildings, full scale, his skins, real slots.
       const doorsteps: THREE.Vector3[] = [];
-      const seen = new Map<string, number>();
-      // V3.43: never draw one physical slot twice — a duplicated
-      // cell stood as a 6th building the banner never announced.
+      // Never draw one physical slot twice. V3.86: an old cell
+      // without s proves its cube, not its exact slot — render at
+      // the published cube centre and let the banner declare the
+      // exact slot unpublished; never assign slot 0/1 as fact.
       const renderedSlots = new Set<string>();
       for (const cell of cells) {
-        const key = `${cell.r},${cell.c}`;
-        const stack = seen.get(key) ?? 0;
-        seen.set(key, stack + 1);
-        const slot = (cell.s ?? (stack ? 1 : 0)) as 0 | 1;
-        const slotKey = `${cell.r},${cell.c},${slot}`;
+        const slot = cell.s;
+        const slotKey = slot === undefined
+          ? `${cell.r},${cell.c},unknown,${cell.theme}`
+          : `${cell.r},${cell.c},${slot}`;
         if (renderedSlots.has(slotKey)) continue;
         renderedSlots.add(slotKey);
-        if (cell.theme === 'sea') continue; // V3.45: merged water above
+        if (cell.theme === 'sea') continue; // merged water above
         const def = THEMES[cell.theme];
-        const pos = cellSlotToWorld(cell.r, cell.c, def.footprint, slot);
+        const pos = slot === undefined
+          ? cellToWorldCenter(cell.r, cell.c)
+          : cellSlotToWorld(cell.r, cell.c, def.footprint, slot);
         const handle = createBuildingVisual(
           this.buildingLib,
-          `live-${n.uid}-${cell.r}-${cell.c}-${slot}-${cell.theme}-${cell.p ?? 'base'}`,
+          `live-${n.uid}-${cell.r}-${cell.c}-${slot ?? 'unknown'}-${cell.theme}-${cell.p ?? 'base'}`,
           cell.r * 12 + cell.c,
-          slot,
+          slot ?? 0,
           cell.theme,
           false,
           cell.p ?? 'base',
@@ -2108,20 +2110,24 @@ export class WorldEngine {
         g.add(handle.root);
         doorsteps.push(new THREE.Vector3(pos.x, 0, pos.z));
       }
-      // His people, alive: count from his real population (capped
-      // for weak phones), pharaonic linen when his skin is
-      // pharaonic, walking between his real buildings.
-      const pop = Math.max(n.shape?.visual?.population ?? 0, n.population ?? 0);
-      // V3.34: his published population walks his terrain even
-      // before any building layout is published — alive, not an
-      // empty fake plot. Ring around his capital centre.
-      if (!doorsteps.length && pop > 0) {
-        for (let i = 0; i < 8; i++) {
-          const a = (i / 8) * Math.PI * 2;
-          doorsteps.push(new THREE.Vector3(45 + Math.cos(a) * 14, 0, 45 + Math.sin(a) * 14));
+      // V3.86: people anchors come only from positioned buildings
+      // or published owned dry land. Counts-only with published
+      // land can still show declared simulated movement on that
+      // land; counts-only without land gets no invented ring.
+      if (!doorsteps.length && land) {
+        for (const key of ownedSetHis) {
+          if (seaSetHis.has(key)) continue;
+          const [r, c] = key.split(',').map(Number);
+          const centre = cellToWorldCenter(r, c);
+          doorsteps.push(new THREE.Vector3(centre.x, 0, centre.z));
         }
       }
-      const peopleCount = doorsteps.length ? Math.min(pop, 28) : 0;
+      const truth = visitTruth(n.shape, {
+        registryPopulation: n.population,
+        registryUpdatedAt: n.updatedAt,
+        patternPublished: n.patternPublished,
+      });
+      const peopleCount = doorsteps.length ? truth.displayedPeople : 0;
       const linen = n.shape?.visual?.packageId === 'pharaonic';
       // V3.46: resume persistent walkers — a rebuild (live
       // snapshot / refresh) must not reseed people to statues.
@@ -2129,26 +2135,30 @@ export class WorldEngine {
       // his sea or over the deck — never on the water.
       const hisBridges = n.shape?.bridges ?? [];
       for (const bridge of hisBridges) g.add(this.makeBridgeMesh(bridge));
-      // V3.84 unified movement law: his people route on the same
-      // street grid as mine (deck strips, sea/field/pinch law),
-      // built from his published cells/land — never invented.
-      // Pre-land publishes (no masks) keep the old whole-grid
-      // reachability: every cell owned, themes as published.
+      // Unified movement law on the same street grid as mine.
+      // V3.86: without published land, only positioned building
+      // cubes are known-owned; the rest is not invented as his
+      // land for routing. Unknown exact slots occupy a free grid
+      // slot only inside this declared movement simulation.
+      const positionedKeys = new Set(cells.map((cell) => `${cell.r},${cell.c}`));
       const cubesHis = [];
       for (let r = 0; r < 12; r++) for (let c = 0; c < 12; c++) {
         const key = `${r},${c}`;
         const slotThemes: Array<string | null> = [null, null];
         for (const cell of cells) {
-          if (cell.r === r && cell.c === c) {
-            slotThemes[(cell.s ?? 0) as 0 | 1] = cell.theme;
-          }
+          if (cell.r !== r || cell.c !== c) continue;
+          const slot = cell.s ?? (slotThemes[0] ? 1 : 0);
+          if (!slotThemes[slot]) slotThemes[slot] = cell.theme;
         }
         if (seaSetHis.has(key) && !slotThemes[0]) slotThemes[0] = 'sea';
         cubesHis.push({
           id: r * 12 + c, row: r, col: c,
-          owner: !land || ownedSetHis.has(key) ? 'player' : 'neutral',
+          owner: land
+            ? ownedSetHis.has(key) ? 'player' : 'neutral'
+            : positionedKeys.has(key) ? 'player' : 'neutral',
           themeId: slotThemes[0], secondThemeId: slotThemes[1],
-          naturalFeature: seaSetHis.has(key) ? 'sea' : null,
+          naturalFeature: seaSetHis.has(key) && !positionedKeys.has(key)
+            ? 'sea' : null,
         });
       }
       const planner = makeNeighbourStreetPlanner(
@@ -2222,8 +2232,12 @@ export class WorldEngine {
       const g = this.neighbourGroupsByUid.get(n.uid);
       const steps = this.neighbourDoorsteps.get(n.uid);
       if (!g || !steps) continue;
-      const pop = Math.max(n.shape?.visual?.population ?? 0, n.population ?? 0);
-      const peopleCount = steps.length ? Math.min(pop, 28) : 0;
+      const truth = visitTruth(n.shape, {
+        registryPopulation: n.population,
+        registryUpdatedAt: n.updatedAt,
+        patternPublished: n.patternPublished,
+      });
+      const peopleCount = steps.length ? truth.displayedPeople : 0;
       const prev = this.neighbourWalkState.get(n.uid) ?? [];
       // V3.48: a clothes change is heard in its moment too —
       // re-dress roots in place, no terrain rebuild, no snap-back.
@@ -2314,7 +2328,9 @@ export class WorldEngine {
       this.peopleAgents.swingNeighbourLimbs(p.limbs, p.role, p.walkPhase, moving);
       const bob = moving
         ? Math.abs(Math.sin(p.walkPhase)) * 0.12 * 0.6 : 0;
-      p.root.position.set(w.x, 0.06 + bob, w.z);
+      const deckY = this.neighbourPlannerByUid.get(p.uid)
+        ?.deckHeightAt?.(w.x, w.z) ?? 0.06;
+      p.root.position.set(w.x, deckY + bob, w.z);
       if (w.pause <= 0) p.root.rotation.y = w.heading;
     }
   }
@@ -2548,7 +2564,6 @@ export class WorldEngine {
     this.syncArrivalCampVisuals(payload);
     this.syncEmbassyPlots(payload, seaChanged);
     this.syncNeighbourKingdoms(payload.neighbourKingdoms ?? []);
-    this.syncBridges(payload.bridges ?? []);
     this.streetLamps.sync(
       payload.cubes,
       this.seaCoords,
@@ -2583,7 +2598,9 @@ export class WorldEngine {
       payload.gameDay,
       payload.estates,
       payload.bridges ?? [],
-      carrierCitizenIds
+      carrierCitizenIds,
+      // V3.86: carriers on a deck count toward its capacity.
+      this.transportVisuals.deckOccupantPoints()
     );
     this.applyCitizenShadowTier();
     // Citizen-life round 2: hand the AI decision layer its live
@@ -2619,8 +2636,23 @@ export class WorldEngine {
       payload.citizens ?? [],
       payload.totalMonths ?? 0,
       resolveOutfitPaletteId(payload.visualSelection ?? DEFAULT_VISUAL_SELECTION) ===
-        'pharaonic_linen'
+        'pharaonic_linen',
+      // V3.86: citizens on a deck count toward its capacity.
+      this.peopleAgents.deckOccupantPoints()
     );
+    // V3.86 deferred removal, visible truth: a bridge removed
+    // under a citizen/carrier keeps its DECK MESH until he
+    // finishes crossing — the movement grid already kept it
+    // (retiring), but the mesh vanished instantly and he walked
+    // on air over the sea. Sync bridges last, unioned with every
+    // retiring deck; it drops on the first sync after he clears.
+    {
+      const byId = new Map<number, Bridge>();
+      for (const b of payload.bridges ?? []) byId.set(b.id, b);
+      for (const b of this.peopleAgents.retiringBridges()) byId.set(b.id, b);
+      for (const b of this.transportVisuals.retiringBridges()) byId.set(b.id, b);
+      this.syncBridges([...byId.values()]);
+    }
     // V5 Prompt 11: headstones exist exactly where grave records say.
     this.cemeteryVisuals.sync(payload.cemetery, payload.cubes);
     this.followAgentId = payload.followCitizenId;

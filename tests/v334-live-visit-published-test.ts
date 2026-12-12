@@ -24,13 +24,10 @@ ok(countsOnly.counts.house === 9 && countsOnly.counts.palace === 1, 'published c
 ok(countsOnly.visual?.packageId === 'pharaonic' && countsOnly.visual?.population === 42, 'skin+population sentinels preserved');
 
 const derived = shapeFromPublishedCounts(countsOnly);
-ok(derived.cells.length === 16, 'his real buildings materialise from published counts');
-ok(derived.cells.filter((c) => c.theme === 'house').length === 9, 'exact published house count');
-ok(derived.cells.every((c) => c.p === 'pharaonic'), 'his skin package on derived buildings');
-const palace = derived.cells.find((c) => c.theme === 'palace');
-ok(!!palace && palace.r >= 4 && palace.r <= 7 && palace.c >= 4 && palace.c <= 7, 'palace centred like a capital');
-ok(new Set(derived.cells.map((c) => `${c.r},${c.c},${c.s}`)).size === derived.cells.length, 'no two buildings share a slot');
-ok(derived.cells.every((c) => c.r >= 0 && c.r <= 11 && c.c >= 0 && c.c <= 11), 'all derived cells inside his grid');
+ok(derived.cells.length === 0, 'V3.86 counts-only never materialises generated positions');
+ok(derived.publishedCounts?.house === 9, 'exact published house count preserved');
+ok(derived.visual?.packageId === 'pharaonic', 'his published skin package preserved');
+ok(derived.publishedCounts?.palace === 1, 'palace count published without invented centre');
 
 // Real layout always beats derived: cells present -> unchanged.
 const real = sanitizeKingdomShape({
@@ -49,16 +46,18 @@ ok(pickNewerKingdomShape(older, newer)?.cells[0].theme === 'palace', 'newer lega
 ok(pickNewerKingdomShape(newer, older)?.cells[0].theme === 'palace', 'newer embedded shape wins over stale legacy');
 ok(pickNewerKingdomShape(null, newer)?.cells.length === 1, 'one source missing still yields shape');
 const emptyNewer = sanitizeKingdomShape({ cells: [], counts: { house: 5 }, updatedAt: 300 });
-ok((pickNewerKingdomShape(newer, emptyNewer)?.cells.length ?? 0) >= 1, 'empty newer never hides real buildings');
+ok(pickNewerKingdomShape(newer, emptyNewer)?.publishedCounts?.house === 5
+  && pickNewerKingdomShape(newer, emptyNewer)?.cells.length === 0,
+  'V3.86 newer counts-only wins; stale positions not presented as current');
 
 const map = readFileSync(new URL('../src/net/worldMap.ts', import.meta.url), 'utf8');
 ok(map.includes('pickNewerKingdomShape'), 'visit fetch resolves newest shape across sources');
-ok(map.includes('shapeFromPublishedCounts'), 'fetch materialises published counts');
+ok(map.includes('hasPublishedKingdomShapeData'), 'fetch preserves counts-only publish as published truth');
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
 ok(app.includes('setInterval') && app.includes('fetchWorldKingdomsNearest'), 'neighbours refresh live without reload');
 const eng = readFileSync(new URL('../src/world3d/WorldEngine.ts', import.meta.url), 'utf8');
 const nb = eng.slice(eng.indexOf('syncNeighbourKingdoms'), eng.indexOf('applyTerrainIdentity'));
-ok(nb.includes('createBuildingVisual'), 'derived cells render through real building models');
+ok(nb.includes('createBuildingVisual'), 'positioned cells render through real building models');
 ok(nb.includes('neighbourPeople'), 'his people walk his kingdom');
 const auth = readFileSync(new URL('../src/net/worldAuth.ts', import.meta.url), 'utf8');
 ok(auth.includes('publishKingdomShape') && auth.includes('getDoc'), 'shape publish verified by read-back, not swallowed blind');

@@ -964,6 +964,23 @@ export class PeopleAgentsManager {
   private bridges: Bridge[] = [];
   /** V3.84 deferred removal: deck kept until occupants leave. */
   private retiringBridgeIds = new Set<number>();
+  /** V3.86: carrier bodies on a deck count toward its capacity. */
+  private externalDeckOccupants: Array<{ x: number; z: number }> = [];
+
+  /** V3.86: decks removed from the kingdom but kept (mesh + grid)
+   * until the citizen on them finishes crossing. */
+  public retiringBridges(): Bridge[] {
+    return this.bridges.filter((b) => this.retiringBridgeIds.has(b.id));
+  }
+
+  /** V3.86: citizen bodies currently on a deck (carrier queue law). */
+  public deckOccupantPoints(): Array<{ x: number; z: number }> {
+    if (!this.streetGrid) return [];
+    return this.agents
+      .filter((a) => a.group.visible && !a.insideBuilding
+        && bridgeDeckAtPoint(this.streetGrid!, a.x, a.z))
+      .map((a) => ({ x: a.x, z: a.z }));
+  }
   private streetGridSignature = '';
   private lastCubes: Cube[] = [];
   private lastSatisfaction = 60;
@@ -2340,7 +2357,7 @@ export class PeopleAgentsManager {
         // Stay at his place: milling is local, never a drift away
         // from the workplace / venue / doorstep he belongs to.
         if (Math.hypot(cx - a.millAnchor.x, cz - a.millAnchor.z) > (crowdedEscape ? 5.2 : 3.4)) continue;
-        if (isPointOverWater(cx, cz, this.seaCoords)) continue;
+        if (this.overWater(cx, cz)) continue;
         if (this.pointInFootprintNear(cx, cz, this.ownFieldCubeId(a))) continue;
         if (isCorridorPinchPoint(this.streetGrid, cx, cz)) continue;
         if (
@@ -2355,7 +2372,7 @@ export class PeopleAgentsManager {
           const mz = a.z + (cz - a.z) * f;
           if (
             this.pointInFootprintNear(mx, mz, this.ownFieldCubeId(a)) ||
-            isPointOverWater(mx, mz, this.seaCoords)
+            this.overWater(mx, mz)
           ) {
             cutsFootprint = true;
             break;
@@ -2789,11 +2806,28 @@ export class PeopleAgentsManager {
         // Cheap rect-distance water test (same 1.9u margin the
         // candidate law below uses; isPointOverWater's terrain
         // sampling per body per pass cost ~0.25ms/step measured).
-        let currentOverWater = false;
-        for (const sc of this.seaCoords) {
-          const ddx = Math.max(Math.abs(myX + mySepX - sc.x) - 5, 0);
-          const ddz = Math.max(Math.abs(myZ + mySepZ - sc.z) - 5, 0);
-          if (ddx * ddx + ddz * ddz < 3.61) { currentOverWater = true; break; }
+        // V3.86: sea-centre margin PLUS deck-strip law — a rendered
+        // body pushed beside the deck strip is over water even
+        // though the deck cell centre is filtered out of seaCoords
+        // (measured: 90 rendered sea samples). Cheap cell test, no
+        // terrain sampling per body per pass.
+        const hasBridges = this.streetGrid.bridges.length > 0;
+        const logicalOnDeck = hasBridges
+          && !!bridgeDeckAtPoint(this.streetGrid, myX, myZ);
+        const offDeckStrip = (px: number, pz: number) => {
+          if (!hasBridges) return false;
+          const cell = worldToCell(px, pz);
+          return !!cell
+            && this.streetGrid!.bridgeDeckCells[cell.id] === 1
+            && !isPointOnBridgeDeck(this.streetGrid!, px, pz);
+        };
+        let currentOverWater = offDeckStrip(myX + mySepX, myZ + mySepZ);
+        if (!currentOverWater) {
+          for (const sc of this.seaCoords) {
+            const ddx = Math.max(Math.abs(myX + mySepX - sc.x) - 5, 0);
+            const ddz = Math.max(Math.abs(myZ + mySepZ - sc.z) - 5, 0);
+            if (ddx * ddx + ddz * ddz < 3.61) { currentOverWater = true; break; }
+          }
         }
         const escaping =
           (currentInFootprint || currentOverWater) &&
@@ -2822,13 +2856,22 @@ export class PeopleAgentsManager {
           ) {
             continue;
           }
-          let overWater = false;
-          for (const sc of this.seaCoords) {
-            const ddx = Math.max(Math.abs(myX + cx - sc.x) - 5, 0);
-            const ddz = Math.max(Math.abs(myZ + cz - sc.z) - 5, 0);
-            if (Math.hypot(ddx, ddz) < 1.9) { overWater = true; break; }
+          let overWater = offDeckStrip(myX + cx, myZ + cz);
+          if (!overWater) {
+            for (const sc of this.seaCoords) {
+              const ddx = Math.max(Math.abs(myX + cx - sc.x) - 5, 0);
+              const ddz = Math.max(Math.abs(myZ + cz - sc.z) - 5, 0);
+              if (Math.hypot(ddx, ddz) < 1.9) { overWater = true; break; }
+            }
           }
           if (overWater) continue;
+          // V3.86 queue truth: separation may not push a waiting
+          // body ONTO the deck (visual capacity breach) — only a
+          // body whose logical point is admitted stands there.
+          if (hasBridges && !logicalOnDeck
+            && bridgeDeckAtPoint(this.streetGrid, myX + cx, myZ + cz)) {
+            continue;
+          }
           if (
             isSegmentClear(
               this.streetGrid,
@@ -2921,6 +2964,10 @@ export class PeopleAgentsManager {
     }
     for (const c of this.campAgents.values()) {
       const on = bridgeDeckAtPoint(this.streetGrid, c.x, c.z);
+      if (on?.bridgeId === deckInfo.bridgeId) occupants++;
+    }
+    for (const pt of this.externalDeckOccupants) {
+      const on = bridgeDeckAtPoint(this.streetGrid, pt.x, pt.z);
       if (on?.bridgeId === deckInfo.bridgeId) occupants++;
     }
     return !bridgeAdmission(deckInfo.kind, occupants, queueRank);
@@ -3257,7 +3304,7 @@ export class PeopleAgentsManager {
           const ang = baseAngle + (k * Math.PI) / 8;
           const cx = anchor.x + Math.cos(ang) * r;
           const cz = anchor.z + Math.sin(ang) * r;
-          if (isPointOverWater(cx, cz, this.seaCoords)) continue;
+          if (this.overWater(cx, cz)) continue;
           if (isCorridorPinchPoint(this.streetGrid, cx, cz)) continue;
           if (
             this.pointInFootprintNear(cx, cz)
@@ -3322,7 +3369,7 @@ export class PeopleAgentsManager {
           const ang = baseAngle + (k * Math.PI) / 8;
           const cx = anchor.x + Math.cos(ang) * radius * 1.8;
           const cz = anchor.z + Math.sin(ang) * radius * 1.8;
-          if (isPointOverWater(cx, cz, this.seaCoords)) continue;
+          if (this.overWater(cx, cz)) continue;
           if (isCorridorPinchPoint(this.streetGrid, cx, cz)) continue;
           if (
             this.pointInFootprintNear(cx, cz)
@@ -3524,7 +3571,7 @@ export class PeopleAgentsManager {
         const ang = baseAngle + (k * Math.PI) / 8;
         const cx = spot.faceTarget.x + Math.cos(ang) * ringR;
         const cz = spot.faceTarget.z + Math.sin(ang) * ringR;
-        if (isPointOverWater(cx, cz, this.seaCoords)) continue;
+        if (this.overWater(cx, cz)) continue;
         if (this.pointInFootprintNear(cx, cz)) continue;
         if (isCorridorPinchPoint(this.streetGrid, cx, cz)) continue;
         const clearance = this.dwellNearestOccupantDistance(agent, key, cx, cz);
@@ -3649,6 +3696,59 @@ export class PeopleAgentsManager {
       }
     }
     return { x: raw.x, z: raw.z };
+  }
+
+  /**
+   * V3.86: the ORIGINAL destination of a trip, for revalidation /
+   * stuck reroutes. A partial fallback route's last waypoint is a
+   * waiting bank cell, NOT the destination — re-routing to it
+   * marked it reachable and arrival flipped TO_WORK -> WORKING on
+   * the wrong bank. Falls back to the last waypoint when the trip
+   * purpose names no anchor.
+   */
+  private routeDestination(
+    agent: LivingAgent,
+  ): { dest: AnchorPoint; destCubeId?: number } | null {
+    const lastWp = agent.waypoints[agent.waypoints.length - 1];
+    if (!agent.pathReachable) {
+      if (agent.state === 'TO_WORK' && agent.workSpot) {
+        return {
+          dest: this.workSpotPoint(agent, agent.workSpotIdx),
+          destCubeId: agent.workSpot.cubeId,
+        };
+      }
+      if (agent.state === 'TO_HOME') {
+        return {
+          dest: this.doorstepDwellPoint(agent),
+          destCubeId: agent.homeSpot.cubeId,
+        };
+      }
+      if (agent.state === 'TO_BREAK' && agent.activeBreakSpot) {
+        return {
+          dest: agent.activeBreakSpot.doorstep,
+          destCubeId: agent.activeBreakSpot.cubeId,
+        };
+      }
+      if (agent.state === 'TO_PRAYER' && agent.prayerMosqueSpot) {
+        return {
+          dest: agent.prayerMosqueSpot.doorstep,
+          destCubeId: agent.prayerMosqueSpot.cubeId,
+        };
+      }
+      if (agent.state === 'TO_CLINIC' && agent.clinicSpot) {
+        return {
+          dest: agent.clinicSpot.doorstep,
+          destCubeId: agent.clinicSpot.cubeId,
+        };
+      }
+    }
+    if (!lastWp) return null;
+    return {
+      dest: lastWp,
+      destCubeId: agent.state === 'TO_PRAYER'
+        ? agent.prayerMosqueSpot?.cubeId
+        : agent.workSpot?.cubeId,
+    };
   }
 
   private routeAgentTo(
@@ -4992,8 +5092,10 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     bridges: readonly Bridge[] = [],
     // V3.88: citizens carrying a transport leg right now — drawn by
     // the transport layer as themselves; never duplicated here.
-    carrierCitizenIds: ReadonlySet<number> = new Set()
+    carrierCitizenIds: ReadonlySet<number> = new Set(),
+    externalDeckOccupants: readonly { x: number; z: number }[] = []
   ): void {
+    this.externalDeckOccupants = [...externalDeckOccupants];
     // Safe deferred removal: a bridge removed under a citizen's
     // feet stays in the grid (retiring) until the deck empties;
     // admission holds new entrants at the bank meanwhile.
@@ -5073,10 +5175,24 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       layoutSig += `${c.owner === 'player' ? 1 : 0}${c.themeId ?? ''}/${c.secondThemeId ?? ''};`;
     }
     for (const sc of seaCoords) layoutSig += `${sc.x},${sc.z};`;
-    if (!this.streetGrid || layoutSig !== this.streetGridSignature) {
+    const layoutChanged = !this.streetGrid
+      || layoutSig !== this.streetGridSignature;
+    if (layoutChanged) {
       this.streetGrid = buildStreetGrid(cubes, seaCoords, bridges);
       this.streetGridSignature = layoutSig;
-    } else {
+      // V3.86: the world changed (bridge built/removed, sea or
+      // building placed) — a destination that failed under the old
+      // layout is retryable now, and a citizen waiting on a
+      // partial route retries promptly instead of sitting out a
+      // 30s failure memory after his bridge is restored.
+      for (const a of this.agents) {
+        a.failedDestKey = null;
+        a.failedDestDay = -1;
+        if (a.state === 'WAITING' && !a.pathReachable) {
+          a.stateTimer = Math.min(a.stateTimer, 0.5);
+        }
+      }
+    } else if (this.streetGrid) {
       this.streetGrid.cubes = cubes;
       this.streetGrid.seaCoords = seaCoords;
     }
@@ -5119,7 +5235,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       // strollers and patrols dwelled at the centre of someone's
       // house plot, stacked with its residents.
       if (
-        isCellWalkable(this.streetGrid, c.row, c.col) &&
+        isCellWalkable(this.streetGrid!, c.row, c.col) &&
         c.themeId === null &&
         c.secondThemeId === null
       ) {
@@ -5496,9 +5612,23 @@ this.workSpotPoint(agent, agent.workSpotIdx);
           existing.workSpot = spec.workSpot;
 
           // If a new building or sea was built under an agent, nudge cleanly to doorstep
-          const strandedOnWater = this.streetGrid
+          // V3.86: the water SAFE MARGIN around a sea cell is not
+          // the sea. A citizen who just exited a removed bridge
+          // stands on the land bank inside that margin; resetting
+          // him to his home doorstep teleported him across the
+          // sealed sea (measured 38-40u in one sync). Only a body
+          // actually in a sea cell (sea built under him / off the
+          // deck strip) is stranded; a margin body walks out under
+          // the step-law escape below.
+          const strandedCell = worldToCell(existing.x, existing.z);
+          const strandedCube = strandedCell && this.streetGrid
+            ? this.streetGrid.cubes[strandedCell.id] : undefined;
+          const inSeaCell = !!strandedCube
+            && (strandedCube.themeId === 'sea'
+              || strandedCube.secondThemeId === 'sea');
+          const strandedOnWater = inSeaCell && (this.streetGrid
             ? isPointOverWaterForGrid(this.streetGrid, existing.x, existing.z)
-            : isPointOverWater(existing.x, existing.z, seaCoords);
+            : isPointOverWater(existing.x, existing.z, seaCoords));
           const allowedFieldId =
             existing.state === 'WORKING' &&
             existing.workSpot &&
@@ -5626,19 +5756,27 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             !existing.insideBuilding &&
             existing.stateTimer <= 0
           ) {
-            // Re-validate active path against updated street grid (e.g. player just built a sea or building)
-            const lastWp = existing.waypoints[existing.waypoints.length - 1];
-            if (lastWp) {
-              const destCubeId =
-                existing.state === 'TO_PRAYER'
-                  ? existing.prayerMosqueSpot?.cubeId
-                  : existing.workSpot?.cubeId;
+            // Re-validate active path against updated street grid
+            // (e.g. player just built a sea or building, or removed
+            // a bridge). V3.86: when the current route is a PARTIAL
+            // fallback (pathReachable=false, walking to the nearest
+            // reachable bank cell), revalidate against the ORIGINAL
+            // destination — never the partial waypoint. The old
+            // code re-routed to that bank cell, marked it reachable,
+            // and arrival flipped TO_WORK -> WORKING on the wrong
+            // bank; the field-work rotation then walked him in a
+            // straight line through the sea to his farm (measured
+            // 90 rendered sea samples). A layout change also clears
+            // the failed-destination memory: the world changed, so
+            // a restored bridge is retryable the same day.
+            const target = this.routeDestination(existing);
+            if (target) {
               this.routeAgentTo(
                 existing,
-                lastWp,
+                target.dest,
                 existing.targetThemeId,
                 existing.activeFaceTarget,
-                destCubeId
+                target.destCubeId
               );
             }
           }
@@ -6099,7 +6237,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             spot.doorstep.z - (dz / len) * outward -
             (dx / len) * sideDist * sideSign;
           if (this.pointInFootprintNear(cx, cz)) continue;
-          if (isPointOverWater(cx, cz, this.seaCoords)) continue;
+          if (this.overWater(cx, cz)) continue;
           if (
             this.streetGrid &&
             isCorridorPinchPoint(this.streetGrid, cx, cz)
@@ -6587,6 +6725,11 @@ this.workSpotPoint(agent, agent.workSpotIdx);
 
   /** Walk one camp agent along his waypoints; true when he arrived. */
   private stepCampWalk(c: CampAgent, dt: number): boolean {
+    // V3.86: camp walkers obey the same narrow-deck queue law.
+    if (this.bridgeQueueHold({
+      id: c.agentId, x: c.x, z: c.z,
+      waypoints: c.waypoints, waypointIdx: c.waypointIdx,
+    } as LivingAgent)) return false;
     const wp = c.waypoints[c.waypointIdx];
     if (!wp) return true;
     const dx = wp.x - c.x;
@@ -6615,11 +6758,17 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       if (
         !this.pointInFootprintNear(nx, nz) &&
         !this.pointInFootprintNear((c.x + nx) / 2, (c.z + nz) / 2) &&
-        !isPointOverWater(nx, nz, this.seaCoords)
+        !this.overWater(nx, nz)
       ) {
         moveX = steer.x;
         moveZ = steer.z;
       }
+    }
+    // V3.86 step law: never step into water/deck-side sea; a body
+    // already in the land margin may walk out of it.
+    if (this.overWater(c.x + moveX * step, c.z + moveZ * step)
+      && !this.overWater(c.x, c.z)) {
+      return false;
     }
     c.x += moveX * step;
     c.z += moveZ * step;
@@ -6689,7 +6838,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         const ang = baseAngle + (k * Math.PI) / 6;
         const cx = anchor.x + Math.cos(ang) * r;
         const cz = anchor.z + Math.sin(ang) * r;
-        if (isPointOverWater(cx, cz, this.seaCoords)) continue;
+        if (this.overWater(cx, cz)) continue;
         if (this.pointInFootprintNear(cx, cz)) continue;
         if (this.streetGrid && isCorridorPinchPoint(this.streetGrid, cx, cz)) continue;
         if (
@@ -7445,8 +7594,17 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             const dSpotZ = currentSpot.z - a.z;
             const dSpot = Math.hypot(dSpotX, dSpotZ);
 
-            if (dSpot > 0.25) {
-              const step = Math.min(dSpot, a.speed * 0.65 * a.paceFactor * dt);
+            // V3.86 step law: field rotation is a straight line to
+            // the next work spot — it must never cross water or a
+            // footprint (a farmer stranded on the wrong bank by a
+            // removed bridge walked through the sea this way).
+            const spotStep = Math.min(dSpot, a.speed * 0.65 * a.paceFactor * dt);
+            const spotNx = dSpot > 0 ? a.x + (dSpotX / dSpot) * spotStep : a.x;
+            const spotNz = dSpot > 0 ? a.z + (dSpotZ / dSpot) * spotStep : a.z;
+            const spotLawful = !this.overWater(spotNx, spotNz)
+              || this.overWater(a.x, a.z);
+            if (dSpot > 0.25 && spotLawful) {
+              const step = spotStep;
               a.x += (dSpotX / dSpot) * step;
               a.z += (dSpotZ / dSpot) * step;
               // Citizen-life round 2: phase follows the distance
@@ -7793,12 +7951,21 @@ this.workSpotPoint(agent, agent.workSpotIdx);
               a.stuckTimer = 0;
               a.stuckAnchorX = a.x;
               a.stuckAnchorZ = a.z;
-              if (net < 0.35 && destDist > 1.2 && a.rerouteCooldown <= 0 && dest) {
-                a.rerouteCooldown = 8;
-                a.laneOffset = a.laneOffset >= 0 ? -1.6 : 1.6;
-                a.yieldFactor = 1;
-                this.routeAgentTo(a, dest, a.targetThemeId, a.activeFaceTarget);
-                a.speedBlend = 0.6;
+              // V3.86: a queue-held citizen is waiting by law, not
+              // jammed; and a partial fallback route reroutes to
+              // its ORIGINAL destination, never its bank waypoint.
+              if (net < 0.35 && destDist > 1.2 && a.rerouteCooldown <= 0
+                && dest && !this.bridgeQueueHold(a)) {
+                const target = this.routeDestination(a);
+                if (target) {
+                  a.rerouteCooldown = 8;
+                  a.laneOffset = a.laneOffset >= 0 ? -1.6 : 1.6;
+                  a.yieldFactor = 1;
+                  this.routeAgentTo(
+                    a, target.dest, a.targetThemeId,
+                    a.activeFaceTarget, target.destCubeId);
+                  a.speedBlend = 0.6;
+                }
               }
             }
             a.speedBlend = Math.min(1, a.speedBlend + dt / 0.45);
@@ -7851,14 +8018,29 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             let effStep = step;
             {
               const ownField = this.ownFieldCubeId(a);
+              const inSeaCellAt = (px: number, pz: number) => {
+                const cell = worldToCell(px, pz);
+                const cube = cell && this.streetGrid
+                  ? this.streetGrid.cubes[cell.id] : undefined;
+                return !!cube && (cube.themeId === 'sea'
+                  || cube.secondThemeId === 'sea');
+              };
+              // V3.86 escape: already inside the water margin on
+              // land (just exited a removed deck), a step that
+              // stays on land cells is lawful even while still in
+              // the margin — otherwise every endpoint is refused
+              // and the citizen freezes on the bank forever.
+              const waterOk = (px: number, pz: number) =>
+                !this.overWater(px, pz)
+                || (this.overWater(a.x, a.z) && !inSeaCellAt(px, pz));
               const lawfulStep = (mx: number, mz: number) => {
                 const nx = a.x + mx * step;
                 const nz = a.z + mz * step;
                 return (
                   !this.pointInFootprintNear(nx, nz, ownField) &&
                   !this.pointInFootprintNear(nx + a.sepX, nz + a.sepZ, ownField) &&
-                  !this.overWater(nx, nz) &&
-                  !this.overWater(nx + a.sepX, nz + a.sepZ)
+                  waterOk(nx, nz) &&
+                  waterOk(nx + a.sepX, nz + a.sepZ)
                 );
               };
               if (!lawfulStep(moveX, moveZ)) {

@@ -113,12 +113,12 @@ check('rendered buildings on visited slot = announced 5',
 // 7. Engine + banner guards wired in source.
 const engine = readFileSync('src/world3d/WorldEngine.ts', 'utf8');
 check('engine skips duplicate building slot',
-  engine.includes('V3.43') && engine.includes('renderedSlots'));
+  engine.includes('renderedSlots') && engine.includes('unknown,${cell.theme}'));
 const app = readFileSync('src/App.tsx', 'utf8');
 check('banner derives live from rendered kingdom shape',
   app.includes('visitingBuildingsAr'));
 const guard = readFileSync('src/game/updateGuard.ts', 'utf8');
-check('version stamp V3.43', guard.includes("'V3.43'"));
+check('version stamp V3.86', guard.includes("'V3.86'"));
 
 console.log(`v343 ${pass}/${pass + fail}`);
 if (fail) process.exit(1);

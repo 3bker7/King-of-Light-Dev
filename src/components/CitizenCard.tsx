@@ -24,6 +24,7 @@ import { formatRelationshipCircle } from '../game/personality';
 import { formatCitizenCardSkills } from '../game/skills';
 import { getInheritanceReceivedBy } from '../game/inheritance';
 import { citizenSatisfactionView, formatCitizenCardNeeds } from '../game/needs';
+import { DEFECTION_STAGE_AR } from '../game/defection';
 import { formatWorkplaceNameAr } from '../game/workplaceNaming';
 import {
   formatCitizenCardPersonality,
@@ -118,6 +119,11 @@ export function CitizenCard({
   const satisfactionView =
     registryCitizen && state
       ? citizenSatisfactionView(registryCitizen, state)
+      : null;
+  // V3.89: this citizen's household defection stage + Arabic reasons.
+  const defectionView =
+    registryCitizen && state?.defection
+      ? state.defection.households[registryCitizen.householdId] ?? null
       : null;
   const moodValue =
     registryCitizen && state
@@ -222,7 +228,9 @@ export function CitizenCard({
           registryCitizen,
           state.citizens,
           state.cubes,
-          state.totalMonths
+          state.totalMonths,
+          state.privateAds,
+          state.investmentContracts
         )
       : null;
 
@@ -528,6 +536,19 @@ export function CitizenCard({
               </div>
             )}
           </div>
+          {defectionView && defectionView.stage > 0 && (
+            <div className="pt-1.5 border-t border-[#EFE3C5] space-y-0.5 text-[11px]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[#9E2E22]">ولاء أسرته</span>
+                <span className="font-extrabold text-[#9E2E22]">
+                  {DEFECTION_STAGE_AR[defectionView.stage]} ({defectionView.score})
+                </span>
+              </div>
+              {defectionView.reasonsAr.length > 0 && (
+                <div className="text-[#6F5C43]">{defectionView.reasonsAr.join('؛ ')}</div>
+              )}
+            </div>
+          )}
           {workplaceView && (
             <div className="pt-1.5 border-t border-[#EFE3C5] space-y-0.5 text-[11px]">
               <div className="flex items-center justify-between gap-2">

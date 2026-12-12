@@ -5,7 +5,10 @@ import { bridgeCells, type Bridge } from '../game/bridges';
 import { citizenAppearance } from '../game/kingdomShape';
 import { CITIZEN_HAIR_COLORS, ELDER_HAIR_COLOR } from '../game/citizenLook';
 import { cubeFieldTheme, getBuildingAnchors } from './anchors';
-import { buildStreetGrid, computeStreetPath } from './streetPathing';
+import {
+  BRIDGE_DECK_CAPACITY, bridgeDeckAtPoint, buildStreetGrid,
+  computeStreetPath, isPointOnBridgeDeck, type StreetGrid,
+} from './streetPathing';
 import { cellToWorldCenter, getTerrainHeightAt } from './worldMath';
 
 /**
@@ -68,6 +71,20 @@ interface ActiveVisual {
   held: boolean;
   displayFraction: number;
   lastNowTick: number | null;
+  // V3.86 bridge journey law: the route remembers which bridges it
+  // was built with, where its deck span sits along the fraction,
+  // and a display fraction that walks (never teleports) toward the
+  // economy tick fraction — holding at the bank when the bridge is
+  // removed before him or the deck is full, finishing across a
+  // retiring deck when it is removed under his feet.
+  bridgesSig: string;
+  routeBridges: Bridge[];
+  grid: StreetGrid;
+  deckBridgeId: number | null;
+  deckKind: Bridge['kind'] | null;
+  deckEntryFraction: number;
+  deckExitFraction: number;
+  retiring: Bridge[];
 }
 
 export class TransportVisualsManager {
@@ -78,6 +95,86 @@ export class TransportVisualsManager {
   private readonly materials = new Map<number, THREE.MeshStandardMaterial>();
   private lastTick = 0;
   private lastSyncAtMs = 0;
+  /** V3.86: citizen bodies on a deck count toward its capacity. */
+  private externalDeckOccupants: Array<{ x: number; z: number }> = [];
+
+  /** V3.86: decks removed under a carrier, kept visible until he
+   * finishes crossing. */
+  retiringBridges(): Bridge[] {
+    const byId = new Map<number, Bridge>();
+    for (const v of this.visuals.values()) {
+      for (const b of v.retiring) byId.set(b.id, b);
+    }
+    return [...byId.values()];
+  }
+
+  /** V3.86: carrier bodies currently on a deck (citizen queue law). */
+  deckOccupantPoints(): Array<{ x: number; z: number }> {
+    const pts: Array<{ x: number; z: number }> = [];
+    for (const v of this.visuals.values()) {
+      const pos = v.group.position;
+      if (bridgeDeckAtPoint(v.grid, pos.x, pos.z)) {
+        pts.push({ x: pos.x, z: pos.z });
+      }
+    }
+    return pts;
+  }
+
+  private seaCoordsFor(cubes: Cube[], bridges: readonly Bridge[]) {
+    const bridgeKeys = new Set(
+      bridges.flatMap((b) => bridgeCells(b).map((c) => `${c.r},${c.c}`)));
+    return cubes
+      .filter((c) => (c.themeId === 'sea' || c.secondThemeId === 'sea')
+        && !bridgeKeys.has(`${c.row},${c.col}`))
+      .map((c) => cellToWorldCenter(c.row, c.col));
+  }
+
+  /** Deck span along the route fraction (entry/exit), sampled
+   * per segment at ~0.5u so a carrier creation stays cheap. */
+  private deckSpan(
+    points: THREE.Vector3[], totalLength: number, grid: StreetGrid,
+  ): Pick<ActiveVisual, 'deckBridgeId' | 'deckKind'
+    | 'deckEntryFraction' | 'deckExitFraction'> {
+    let entry = -1, exit = -1;
+    let deckBridgeId: number | null = null;
+    let deckKind: Bridge['kind'] | null = null;
+    if (grid.bridges.length === 0 || totalLength <= 0) {
+      return { deckBridgeId, deckKind, deckEntryFraction: entry, deckExitFraction: exit };
+    }
+    let travelled = 0;
+    for (let i = 1; i < points.length; i++) {
+      const seg = points[i].distanceTo(points[i - 1]);
+      const steps = Math.max(1, Math.ceil(seg / 0.5));
+      for (let k = 0; k <= steps; k++) {
+        const t = k / steps;
+        const x = points[i - 1].x + (points[i].x - points[i - 1].x) * t;
+        const z = points[i - 1].z + (points[i].z - points[i - 1].z) * t;
+        const deck = bridgeDeckAtPoint(grid, x, z);
+        if (deck) {
+          const f = (travelled + seg * t) / totalLength;
+          if (entry < 0) { entry = f; deckBridgeId = deck.bridgeId; deckKind = deck.kind; }
+          exit = f;
+        }
+      }
+      travelled += seg;
+    }
+    return {
+      deckBridgeId, deckKind,
+      deckEntryFraction: entry, deckExitFraction: exit,
+    };
+  }
+
+  private static targetFraction(
+    phase: TransportJob['phase'], departTick: number,
+    arriveTick: number, nowTick: number,
+  ): number {
+    const span = Math.max(1, arriveTick - departTick);
+    const raw = THREE.MathUtils.clamp((nowTick - departTick) / span, 0, 1);
+    return phase === 'to_source' || phase === 'returning' ? 1 - raw
+      : phase === 'loading' || phase === 'return_blocked' ? 0
+      : phase === 'unloading' ? 1
+      : raw;
+  }
 
   private materialFor(color: number): THREE.MeshStandardMaterial {
     let mat = this.materials.get(color);
@@ -88,14 +185,11 @@ export class TransportVisualsManager {
     return mat;
   }
 
-  private buildPoints(cubes: Cube[], job: TransportJob, bridges: readonly Bridge[] = []): THREE.Vector3[] | null {
+  private buildPoints(cubes: Cube[], job: TransportJob, bridges: readonly Bridge[] = []): { points: THREE.Vector3[]; grid: StreetGrid } | null {
     const from = cubes.find((c) => c.id === job.fromCubeId);
     const to = cubes.find((c) => c.id === job.toCubeId);
     if (!from || !to) return null;
-    const bridgeKeys = new Set(bridges.flatMap((b) => bridgeCells(b).map((c) => `${c.r},${c.c}`)));
-    const seaCoords = cubes
-      .filter((c) => (c.themeId === 'sea' || c.secondThemeId === 'sea') && !bridgeKeys.has(`${c.row},${c.col}`))
-      .map((c) => cellToWorldCenter(c.row, c.col));
+    const seaCoords = this.seaCoordsFor(cubes, bridges);
     // Farm law: the carried sack is walked by a person — the visual
     // route goes around cultivated land. It may EXIT the source
     // field (either slot) by the nearest edge — the harvest
@@ -123,10 +217,15 @@ export class TransportVisualsManager {
     });
     if (!path.reachable || path.waypoints.length === 0) return null;
     const pts = [fromCentre, ...path.waypoints];
-    return pts.map((pt) => {
-      const y = getTerrainHeightAt(pt.x, pt.z, seaCoords) + 0.55;
+    const points = pts.map((pt) => {
+      // V3.86: on the deck the carrier's feet stand on the deck top
+      // (y=0.42; group origin sits 0.66 above his feet).
+      const y = isPointOnBridgeDeck(grid, pt.x, pt.z)
+        ? 0.42 + 0.66
+        : getTerrainHeightAt(pt.x, pt.z, seaCoords) + 0.55;
       return new THREE.Vector3(pt.x, y, pt.z);
     });
+    return { points, grid };
   }
 
   private static pathLength(points: THREE.Vector3[]): number {
@@ -178,17 +277,6 @@ export class TransportVisualsManager {
     return (h >>> 0).toString(36);
   }
 
-  private static targetFraction(
-    phase: TransportJob['phase'], departTick: number,
-    arriveTick: number, nowTick: number,
-  ): number {
-    const span = Math.max(1, arriveTick - departTick);
-    const raw = THREE.MathUtils.clamp((nowTick - departTick) / span, 0, 1);
-    return phase === 'to_source' || phase === 'returning' ? 1 - raw
-      : phase === 'loading' || phase === 'return_blocked' ? 0
-      : phase === 'unloading' ? 1
-      : raw;
-  }
 
   sync(
     jobs: TransportJob[], cubes: Cube[], chainTick: number,
@@ -198,11 +286,14 @@ export class TransportVisualsManager {
     citizens: readonly Citizen[] = [],
     totalMonths = 0,
     pharaonic = false,
+    externalDeckOccupants: readonly { x: number; z: number }[] = [],
   ): void {
     this.lastTick = chainTick;
     this.lastSyncAtMs = performance.now();
     const citizenById = new Map(citizens.map((c) => [c.id, c]));
     const routeSig = TransportVisualsManager.routeSig(cubes, bridges);
+    this.externalDeckOccupants = [...externalDeckOccupants];
+    const bridgesSig = JSON.stringify(bridges);
     const seen = new Set<number>();
     for (const job of jobs) {
       const citizen = job.carrierCitizenId !== null
@@ -221,34 +312,64 @@ export class TransportVisualsManager {
         existing.departTick = job.departTick;
         existing.arriveTick = job.arriveTick;
         existing.sack.visible = job.phase !== 'to_source';
-        if (existing.routeSig !== routeSig) {
-          // Bridge/road changed under him: rebuild the walked line.
-          const points = this.buildPoints(cubes, job, bridges);
-          if (points) {
-            const totalLength = TransportVisualsManager.pathLength(points);
-            // Remap to the nearest point of the new route: he walks
-            // on from where he stands, never teleports.
-            const pos = existing.group.position;
-            const tmp = new THREE.Vector3();
-            let bestF = existing.displayFraction, bestD = Infinity;
-            for (let i = 0; i <= 100; i++) {
-              TransportVisualsManager.pointAt(points, totalLength, i / 100, tmp);
-              const d = Math.hypot(tmp.x - pos.x, tmp.z - pos.z);
-              if (d < bestD) { bestD = d; bestF = i / 100; }
-            }
-            existing.points = points;
-            existing.totalLength = totalLength;
-            existing.displayFraction = bestF;
+        if (existing.bridgesSig !== bridgesSig || existing.routeSig !== routeSig) {
+          // V3.86: bridges changed under a moving carrier. On the
+          // removed deck: finish across it (retiring, mesh kept).
+          // Already past it: keep walking the lawful far segment.
+          // Before it: rebuild the route; sealed sea = hold at
+          // this bank, visible, never cross the ghost deck.
+          const pos = existing.group.position;
+          const removed = existing.routeBridges.filter(
+            (b) => !bridges.some((n) => n.id === b.id));
+          const underFeet = removed.filter(
+            (b) => bridgeDeckAtPoint(existing.grid, pos.x, pos.z)?.bridgeId === b.id);
+          const decreasing = job.phase === 'to_source'
+            || job.phase === 'returning';
+          const pastDeck = existing.deckEntryFraction >= 0 && (decreasing
+            ? existing.displayFraction < existing.deckEntryFraction
+            : existing.displayFraction > existing.deckExitFraction);
+          if (underFeet.length > 0) {
+            existing.retiring = underFeet;
+            existing.held = false;
+          } else if (pastDeck && removed.length > 0) {
+            existing.retiring = [];
             existing.held = false;
           } else {
-            existing.held = true; // sealed: hold, do not cross
+            const built = this.buildPoints(cubes, job, bridges);
+            if (built) {
+              const { points } = built;
+              const totalLength = TransportVisualsManager.pathLength(points);
+              // Remap to the nearest point of the new route: the
+              // carrier walks on from where he stands, no teleport.
+              const tmp = new THREE.Vector3();
+              let bestF = 0, bestD = Infinity;
+              for (let i = 0; i <= 100; i++) {
+                TransportVisualsManager.pointAt(points, totalLength, i / 100, tmp);
+                const d = Math.hypot(tmp.x - pos.x, tmp.z - pos.z);
+                if (d < bestD) { bestD = d; bestF = i / 100; }
+              }
+              existing.points = points;
+              existing.totalLength = totalLength;
+              existing.displayFraction = bestF;
+              existing.grid = built.grid;
+              existing.routeBridges = [...bridges];
+              Object.assign(existing,
+                this.deckSpan(points, totalLength, existing.grid));
+              existing.retiring = [];
+              existing.held = false;
+            } else {
+              existing.held = true;
+              existing.retiring = [];
+            }
           }
+          existing.bridgesSig = bridgesSig;
           existing.routeSig = routeSig;
         }
         continue;
       }
-      const points = this.buildPoints(cubes, job, bridges);
-      if (!points) continue;
+      const built = this.buildPoints(cubes, job, bridges);
+      if (!built) continue;
+      const { points, grid } = built;
       const group = new THREE.Group();
       const color = RESOURCE_COLORS[job.resource];
       const isCrate =
@@ -320,12 +441,7 @@ export class TransportVisualsManager {
       }
       this.group.add(group);
       const totalLength = TransportVisualsManager.pathLength(points);
-      const displayFraction = TransportVisualsManager.targetFraction(
-        job.phase, job.departTick, job.arriveTick, chainTick);
-      const start = new THREE.Vector3();
-      TransportVisualsManager.pointAt(points, totalLength, displayFraction, start);
-      group.position.copy(start);
-      this.visuals.set(job.id, {
+      const visual: ActiveVisual = {
         jobId: job.id,
         carrierCitizenId: citizen.id,
         group,
@@ -337,10 +453,21 @@ export class TransportVisualsManager {
         sack: sackGroup,
         legL, legR,
         routeSig,
-        held: false,
-        displayFraction,
+        bridgesSig,
+        routeBridges: [...bridges],
+        grid,
+        ...this.deckSpan(points, totalLength, grid),
+        displayFraction: TransportVisualsManager.targetFraction(
+          job.phase, job.departTick, job.arriveTick, chainTick),
         lastNowTick: null,
-      });
+        held: false,
+        retiring: [],
+      };
+      const start = new THREE.Vector3();
+      TransportVisualsManager.pointAt(
+        points, totalLength, visual.displayFraction, start);
+      group.position.copy(start);
+      this.visuals.set(job.id, visual);
     }
     for (const [id, visual] of this.visuals) {
       if (seen.has(id)) continue;
@@ -357,30 +484,78 @@ export class TransportVisualsManager {
     const tmp = new THREE.Vector3();
     for (const visual of this.visuals.values()) {
       const span = Math.max(1, visual.arriveTick - visual.departTick);
-      // to_source: worker walks shop->warehouse (route reversed);
-      // loading waits at warehouse; to_dest loaded; unloading at shop.
       const target = TransportVisualsManager.targetFraction(
         visual.phase, visual.departTick, visual.arriveTick, nowTick);
-      // V3.88: display walks toward the economy fraction (catch-up
-      // capped) — a route rebuild can never teleport the carrier;
-      // a sealed route holds him exactly where he stands.
+      // V3.86: the display fraction WALKS toward the economy
+      // fraction at walking pace (catching up at most 2.5x after a
+      // hold) — a bridge removal/restore or a tick jump can never
+      // teleport the carrier.
+      const prevFraction = visual.displayFraction;
+      let moved = false;
       if (visual.lastNowTick === null) {
         visual.displayFraction = target;
+        moved = true;
       } else if (!visual.held) {
         const dtTicks = Math.max(0, nowTick - visual.lastNowTick);
-        const maxDelta = (dtTicks / span) * 2.5;
-        visual.displayFraction += THREE.MathUtils.clamp(
+        let maxDelta = dtTicks / span;
+        if (Math.abs(target - visual.displayFraction) > maxDelta * 2) {
+          maxDelta *= 2.5;
+        }
+        const delta = THREE.MathUtils.clamp(
           target - visual.displayFraction, -maxDelta, maxDelta);
+        visual.displayFraction += delta;
+        moved = Math.abs(delta) > 1e-6;
       }
       visual.lastNowTick = nowTick;
+      // V3.86 narrow-deck queue: before the deck, a full deck
+      // (citizens + other carriers) holds him at the bank.
+      if (!visual.held && visual.deckBridgeId !== null && visual.deckKind) {
+        const pos = visual.group.position;
+        const onDeck = bridgeDeckAtPoint(visual.grid, pos.x, pos.z)
+          ?.bridgeId === visual.deckBridgeId;
+        if (!onDeck) {
+          let occupants = 0;
+          for (const pt of this.externalDeckOccupants) {
+            if (bridgeDeckAtPoint(visual.grid, pt.x, pt.z)?.bridgeId
+              === visual.deckBridgeId) occupants++;
+          }
+          for (const other of this.visuals.values()) {
+            if (other === visual) continue;
+            const op = other.group.position;
+            if (bridgeDeckAtPoint(other.grid, op.x, op.z)?.bridgeId
+              === visual.deckBridgeId) occupants++;
+          }
+          if (occupants >= BRIDGE_DECK_CAPACITY[visual.deckKind]) {
+            const decreasing = visual.phase === 'to_source'
+              || visual.phase === 'returning';
+            if (!decreasing
+              && prevFraction < visual.deckEntryFraction) {
+              visual.displayFraction = Math.min(
+                visual.displayFraction, visual.deckEntryFraction - 0.01);
+            } else if (decreasing
+              && prevFraction > visual.deckExitFraction) {
+              visual.displayFraction = Math.max(
+                visual.displayFraction, visual.deckExitFraction + 0.01);
+            }
+          }
+        }
+      }
       const fraction = visual.displayFraction;
       TransportVisualsManager.pointAt(visual.points, visual.totalLength, fraction, tmp);
-      const walking = !visual.held && visual.phase !== 'loading' && visual.phase !== 'unloading' && visual.phase !== 'return_blocked';
+      const walking = !visual.held
+        && visual.phase !== 'loading' && visual.phase !== 'unloading'
+        && visual.phase !== 'return_blocked'
+        && moved;
       tmp.y += walking ? Math.abs(Math.sin(nowTick * Math.PI * 2)) * 0.05 : 0;
       visual.group.position.copy(tmp);
       const swing = walking ? Math.sin(nowTick * Math.PI * 4) * 0.55 : 0;
       visual.legL.rotation.x = swing;
       visual.legR.rotation.x = -swing;
+      // Retiring deck drops once the carrier is off it.
+      if (visual.retiring.length > 0) {
+        visual.retiring = visual.retiring.filter((b) =>
+          bridgeDeckAtPoint(visual.grid, tmp.x, tmp.z)?.bridgeId === b.id);
+      }
     }
   }
 

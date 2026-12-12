@@ -1,9 +1,9 @@
 import { getFirebaseServices, isOnlineWorldEnabled } from './firebase';
 import {
+  hasPublishedKingdomShapeData,
   pickNewerKingdomShape,
   sanitizeKingdomShape,
   shapeFromGenesisKingdom,
-  shapeFromPublishedCounts,
 } from '../game/kingdomShape';
 import { chebyshevWorldDistance } from './worldSpawn';
 import {
@@ -104,11 +104,16 @@ export function parseWorldKingdomSummary(
     // his real genesis founding buildings + published people,
     // never empty land. Published shape replaces it completely
     // (genesis updatedAt=0 always loses to a real publish).
+    // V3.86 visit truth: an embedded owner publish is kept exactly
+    // as published — exact cells, counts-only, partial land, or
+    // partial people alike. Counts are never materialised into
+    // generated positions. Only a kingdom with no owner publish at
+    // all falls back to labelled genesis inference.
     shape: (() => {
       const published = raw.shape
-        ? shapeFromPublishedCounts(sanitizeKingdomShape(raw.shape))
+        ? sanitizeKingdomShape(raw.shape)
         : null;
-      return published?.cells.length
+      return hasPublishedKingdomShapeData(published)
         ? published
         : shapeFromGenesisKingdom(population);
     })(),
@@ -188,7 +193,9 @@ export async function fetchWorldKingdomsNearest(
   // Legacy kingdomShapes docs fill only kingdoms still missing a
   // shape, nearest first, bounded reads — never a distance-2 gate
   // that left a searched/visited brother as a white castle.
-  const missing = nearest.filter((k) => !k.shape?.cells.length).slice(0, 24);
+  const missing = nearest
+    .filter((k) => !hasPublishedKingdomShapeData(k.shape))
+    .slice(0, 24);
   if (missing.length) {
     try {
       const { doc, getDoc } = await import('firebase/firestore');
@@ -210,11 +217,10 @@ export async function fetchWorldKingdomsNearest(
   return nearest;
 }
 
-/** V3.24/V3.34: fetch one kingdom's real shape on visit, any
- *  distance: BOTH embedded registry shape and legacy kingdomShapes
- *  doc, newest real layout wins; published counts materialise his
- *  real buildings before his next login. Never fake empty land
- *  while published data exists. */
+/** Fetch one kingdom's shape on visit, any distance: BOTH embedded
+ *  registry shape and legacy kingdomShapes doc; newest owner
+ *  publish wins exactly as published, including counts-only and
+ *  partial old publishes. No generated layout is ever substituted. */
 export async function fetchKingdomShape(uid: string) {
   if (!isOnlineWorldEnabled() || !uid) return null;
   const services = await getFirebaseServices();
@@ -254,11 +260,13 @@ export function mergeWorldKingdoms(
     const old = prevByUid.get(k.uid);
     const presenceAt =
       Math.max(old?.presenceAt ?? 0, k.presenceAt ?? 0) || null;
-    if (!old?.shape?.cells.length) return { ...k, presenceAt };
+    if (!hasPublishedKingdomShapeData(old?.shape)) {
+      return { ...k, presenceAt };
+    }
     return {
       ...k,
       presenceAt,
-      shape: pickNewerKingdomShape(old.shape, k.shape),
+      shape: pickNewerKingdomShape(old?.shape, k.shape),
     };
   });
 }

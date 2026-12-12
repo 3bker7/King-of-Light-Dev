@@ -93,6 +93,7 @@ import { runMonthlyProcessor } from './monthlyProcessor';
 import { sanitizeWorldDemandState } from './worldDemand';
 import { sanitizeWageIndexState } from './wageIndex';
 import { createKingdomPathState, sanitizeKingdomPathState } from './pathMemory';
+import { sanitizeDefectionBookOnHydrate } from './defection';
 import { createPersonalGoalState, sanitizePersonalGoalState } from './personalGoals';
 import { runDailyLaborMatching } from './dailyMatching';
 import {
@@ -290,6 +291,7 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     worldDemand: state.worldDemand,
     wageIndex: state.wageIndex,
     kingdomPath: state.kingdomPath,
+    ...(state.defection ? { defection: state.defection } : {}),
     // Shadow bridge: serialized only once it exists (flag law).
     ...(state.economyShadow ? { economyShadow: state.economyShadow } : {}),
     personalGoal: state.personalGoal,
@@ -817,6 +819,11 @@ function sanitizeLastMonthStats(raw: Partial<LastMonthStats> | undefined): LastM
     ...(opt(raw.recoveredCitizens) !== undefined ? { recoveredCitizens: opt(raw.recoveredCitizens) } : {}),
     ...(opt(raw.diseaseDeaths) !== undefined ? { diseaseDeaths: opt(raw.diseaseDeaths) } : {}),
     ...(opt(raw.clinicFeesCollected) !== undefined ? { clinicFeesCollected: opt(raw.clinicFeesCollected) } : {}),
+    // V3.76: the allowance's own lines — dropping them made the panel
+    // and every probe read a permanent zero while the money moved.
+    ...(opt(raw.livingAllowancePaid) !== undefined ? { livingAllowancePaid: opt(raw.livingAllowancePaid) } : {}),
+    ...(opt(raw.livingAllowanceHouseholds) !== undefined ? { livingAllowanceHouseholds: opt(raw.livingAllowanceHouseholds) } : {}),
+    ...(opt(raw.livingAllowanceDue) !== undefined ? { livingAllowanceDue: opt(raw.livingAllowanceDue) } : {}),
     ...(opt(raw.clinicFeesWaived) !== undefined ? { clinicFeesWaived: opt(raw.clinicFeesWaived) } : {}),
     ...(opt(raw.medicineUsed) !== undefined ? { medicineUsed: opt(raw.medicineUsed) } : {}),
     ...(opt(raw.medicineStockTotal) !== undefined ? { medicineStockTotal: opt(raw.medicineStockTotal) } : {}),
@@ -879,6 +886,9 @@ export interface SimulateOfflineOptions {
    * simulation harness contract and is never used by App.
    */
   legacySimulation?: boolean;
+  /** V3.89 defection absence shield: true (default) for the
+   * player's own away months; a caretaker shadow passes false. */
+  absenceShield?: boolean;
 }
 
 function zeroAwayReport(window: AbsenceWindow): AwayReportData {
@@ -1259,6 +1269,7 @@ export function simulateOfflineProgress(
   let nextWorldDemand = sanitizeWorldDemandState(saved.worldDemand);
   let nextWageIndex = sanitizeWageIndexState(saved.wageIndex);
   let nextKingdomPath = sanitizeKingdomPathState(saved.kingdomPath);
+  let nextDefection = saved.defection ? sanitizeDefectionBookOnHydrate(saved.defection) : undefined;
   let nextEconomyShadow = sanitizeEconomyShadow(saved.economyShadow);
   let nextDecrees: Decree[] = sanitizeDecreesOnHydrate(saved.decrees);
   let nextAdvisorBriefing: AdvisorBriefing | null = saved.advisorBriefing ?? null;
@@ -1473,6 +1484,10 @@ export function simulateOfflineProgress(
       worldDemand: nextWorldDemand,
       wageIndex: nextWageIndex,
       kingdomPath: nextKingdomPath,
+      defection: nextDefection,
+      satisfaction: saved.satisfaction,
+      reputation: nextReputation,
+      absenceShield: options?.absenceShield !== false,
       borderOpen: saved.borderOpen !== false,
       citizenWealth: nextCitizenWealth,
       citizens: nextCitizens,
@@ -1559,6 +1574,10 @@ export function simulateOfflineProgress(
     nextWorldDemand = mp.worldDemand;
     nextWageIndex = mp.wageIndex;
     nextKingdomPath = mp.kingdomPath;
+    nextDefection = mp.defection;
+    if (mp.defectionReputationDelta !== 0) {
+      nextReputation = Math.max(0, Math.min(100, nextReputation + mp.defectionReputationDelta));
+    }
     nextMinimumWageGold = mp.minimumWageGold;
     nextHealth = mp.health;
     offlineHealth.newCases += mp.summary.health.newCases;
@@ -2351,6 +2370,7 @@ export function simulateOfflineProgress(
     worldDemand: nextWorldDemand,
     wageIndex: nextWageIndex,
     kingdomPath: nextKingdomPath,
+    ...(nextDefection ? { defection: nextDefection } : {}),
     ...(nextEconomyShadow ? { economyShadow: nextEconomyShadow } : {}),
     personalGoal: sanitizePersonalGoalState(saved.personalGoal) ?? createPersonalGoalState(),
     treasurySilver: nextTreasurySilver,

@@ -72,6 +72,10 @@ export interface NeighbourPlacement {
   /** V3.20: his real buildings/layout, when published. */
   shape: KingdomShape | null;
   population: number;
+  /** Registry timestamp, so visit truth can choose the newer of
+   *  registry population vs shape population instead of max(). */
+  updatedAt: number;
+  patternPublished: boolean;
 }
 
 /** Adjacent kingdoms (Chebyshev 1) placed on the ground around me.
@@ -102,6 +106,9 @@ export function neighbourPlacements(
       seed: terrainSeedForIdentity(k.uid),
       shape: k.shape ?? null,
       population: k.population ?? 0,
+      updatedAt: k.updatedAt ?? 0,
+      patternPublished: k.shape?.land?.pattern !== null
+        && k.shape?.land?.pattern !== undefined,
     });
   };
   // V3.43: one kingdom per uid and per slot — a duplicated entry

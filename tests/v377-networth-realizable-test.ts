@@ -1,0 +1,44 @@
+// V3.77 — net worth HOLD: class score is realizable assets minus
+// debts, liquidity separate. Three months of future income and the
+// outfit on his back are not assets and no longer inflate the score.
+// The class explanation reads the same contracts the derivation does.
+// Run: bun tests/v377-networth-realizable-test.ts
+import {
+  buildClassContext, classInputsFor, deriveClassFromInputs, explainClassAr,
+} from '../src/game/classes';
+import { createFreshGameState } from '../src/game/gameState';
+
+let pass = 0, fail = 0;
+const check = (n: string, c: boolean, d = '') => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'}  ${n} ${c ? '' : d}`); };
+
+const s: any = createFreshGameState(3);
+// Wage earner: wealth 380 + income 15x3 + outfit would cross rich 420
+// under the old score; net worth 380 must not.
+{
+  const cit = { ...s.citizens[0], wealth: 380, wageSilver: 0, jobCubeId: s.cubes[10].id, jobThemeId: 'sea', employerId: null };
+  const ctx = buildClassContext([cit, ...s.citizens.slice(1)], s.cubes);
+  const inputs: any = classInputsFor(cit, ctx);
+  check('score = net worth, no future income / outfit inflation',
+    inputs.score === inputs.netWorthGold && inputs.netWorthGold === 380,
+    JSON.stringify(inputs));
+  check('380 net worth is not rich', deriveClassFromInputs(inputs, null) !== 'rich');
+}
+// Debt subtracts, partner receivable adds, silver purse is liquidity.
+{
+  const cit = { ...s.citizens[0], wealth: 100, wageSilver: 250, jobCubeId: null, jobThemeId: null, employerId: null };
+  const contracts: any = [
+    { id: 'a', kind: 'qard_hasan', founderId: cit.id, partnerCitizenId: null, cubeId: 1, amountGold: 80, outstandingGold: 80, paidGold: 0, sharePct: 0, marginGold: 0, startMonth: 0, deferredMonths: 0, status: 'active' },
+    { id: 'b', kind: 'rich_musharaka', founderId: 999, partnerCitizenId: cit.id, cubeId: 2, amountGold: 60, outstandingGold: 60, paidGold: 0, sharePct: 10, marginGold: 0, startMonth: 0, deferredMonths: 0, status: 'active' },
+  ];
+  const ctx = buildClassContext([cit, ...s.citizens.slice(1)], s.cubes, undefined, contracts);
+  const inputs: any = classInputsFor(cit, ctx);
+  check('net worth = liquidity(102) + receivable(60) - debt(80) = 82',
+    inputs.liquidityGold === 102 && inputs.netWorthGold === 82 &&
+    inputs.debtGold === 80 && inputs.partnerCapitalGold === 60,
+    JSON.stringify(inputs));
+  const ex: any = explainClassAr(cit, [cit, ...s.citizens.slice(1)], s.cubes, 36, undefined, contracts);
+  check('explanation matches contracts (debt named)',
+    ex.reasonsAr.some((r: string) => r.includes('80')), JSON.stringify(ex.reasonsAr));
+}
+console.log(`\n${pass} pass, ${fail} fail`);
+process.exit(fail ? 1 : 0);

@@ -127,6 +127,11 @@ import {
   sanitizePopulationLedgerOnHydrate,
 } from './family';
 import { computeTaxMoodDelta, DEFAULT_TAX_POLICY } from './taxPolicy';
+import {
+  executeReadyDefectionExits,
+  runDefectionMonth,
+  type DefectionBook,
+} from './defection';
 import { createEmptyChainState, CHAIN_RESOURCE_KEYS } from './chains';
 import type {
   AdvisorBriefing,
@@ -289,6 +294,16 @@ export interface MonthlyProcessorInput {
   hungerFlag?: boolean;
   skipBriefing?: boolean;
   isOffline?: boolean;
+  /** V3.89 gradual defection: the book threaded through the month,
+   * the kingdom satisfaction/reputation the household assessment
+   * reads as small shared terms, and the absence shield (true only
+   * for the player's own offline months — a caretaker shadow month
+   * is present, not shielded). Absent satisfaction/reputation read
+   * as neutral 55 for legacy direct callers. */
+  defection?: DefectionBook;
+  satisfaction?: number;
+  reputation?: number;
+  absenceShield?: boolean;
   eternalRecord?: DeceasedRecord[];
   /** First-session fix S3: the departure record threaded through the
    * month (absent = starts empty, the pre-fix behaviour for direct
@@ -386,6 +401,10 @@ export interface MonthlyProcessorResult {
   dailySold: Record<string, number>;
   lastBankNetWorthWarnMonth: number;
   advisorBriefing: AdvisorBriefing | null;
+  /** V3.89: defection book after this month + reputation delta from
+   * households that left (the caller applies it to reputation). */
+  defection: DefectionBook;
+  defectionReputationDelta: number;
   decrees: Decree[];
   provinces: Province[];
   camp: ArrivalCamp;
@@ -450,6 +469,14 @@ export interface MonthlyProcessorResult {
       arrivals: number;
       deaths: number;
       emigrated: number;
+    };
+    /** V3.89: this month's gradual-defection truth. */
+    defection: {
+      warnedHouseholds: number;
+      readyHouseholds: number;
+      departedHouseholds: number;
+      departedCitizens: number;
+      shielded: boolean;
     };
     /** V5 Prompt 11: this month's inheritance truth, named with amounts. */
     inheritance: {
@@ -731,6 +758,43 @@ export function runMonthlyProcessor(
   );
   let citizens = agingRes.citizens;
   const citizensBeforeDeaths = citizens;
+
+  // V3.89 gradual defection — exit execution FIRST, before health,
+  // deaths, labor and payroll, so a departed household is paid no wage
+  // and eats no food this month. Only households that became ready in
+  // an earlier month (the visa path to the nearest better king had its
+  // chance) and are still suffering leave, whole, at most two a month.
+  // The absence shield blocks execution entirely.
+  const defectionCtx = {
+    totalMonths: nextTotalMonths,
+    satisfaction: input.satisfaction ?? 55,
+    reputation: input.reputation ?? 55,
+    taxPolicy,
+    arrears: Math.max(0, Math.floor(input.arrears)),
+  };
+  const defectionShield = input.absenceShield === true;
+  const defectionExit = executeReadyDefectionExits(
+    input.defection,
+    citizens,
+    defectionCtx,
+    defectionShield
+  );
+  let defectionBook: DefectionBook = defectionExit.book;
+  if (defectionExit.departed.length > 0) {
+    departureRecord = appendDepartureRecords(
+      departureRecord,
+      defectionExit.departed.map((c) =>
+        buildDepartureRecord(c, citizens, nextTotalMonths, 'defection')
+      )
+    );
+    population = Math.max(0, population - defectionExit.departed.length);
+    citizenWealth = Math.max(
+      0,
+      citizenWealth -
+        defectionExit.departed.reduce((a, c) => a + Math.max(0, Math.floor(c.wealth)), 0)
+    );
+    citizens = defectionExit.remaining;
+  }
 
   // (a1.5) HEALTH & DISEASE (V5 Prompt 12): after aging, BEFORE deaths.
   // Clinics restock and treat, diseases progress/recover/spread from
@@ -1037,7 +1101,7 @@ export function runMonthlyProcessor(
     births: recRes.birthsCount,
     arrivals: recRes.arrivalsCount,
     deaths: deathRes.deaths.length,
-    emigrated: recRes.emigratedCount,
+    emigrated: recRes.emigratedCount + defectionExit.departed.length,
   };
   populationLedger = recordPopulationCauses(
     populationLedger,
@@ -1537,6 +1601,7 @@ export function runMonthlyProcessor(
       lastMonthRevenueGold: capBase,
       wagePressure: wagePressureFactors,
       privateAds,
+      taxPolicy,
       prices: input.prices,
     });
     gold = allowanceRes.gold;
@@ -1827,6 +1892,7 @@ export function runMonthlyProcessor(
     toolConsumablesUnmet: toolServiceRes.stats.consumablesUnmet,
     toolRepairCollected: toolServiceRes.stats.repairCollected,
     livingAllowancePaid: allowanceRes?.totalPaid ?? 0,
+    livingAllowanceDue: allowanceRes?.totalDue ?? 0,
     livingAllowanceHouseholds:
       allowanceRes?.recipients.filter((r) => r.paidGold > 0).length ?? 0,
     // V5 Prompt 9: upkeep truth for the advisor briefing & panels.
@@ -2458,7 +2524,18 @@ export function runMonthlyProcessor(
   // (m) Advisor briefing (pure observer at end; runs once per month boundary; skipped on non-final offline months)
   const shouldComputeBriefing =
     !input.skipBriefing && input.advisorBriefing?.month !== nextTotalMonths;
-  const advisorBriefing: AdvisorBriefing | null = shouldComputeBriefing
+  // V3.89 gradual defection — the stage step on the month's final
+  // citizens (post opinion drift), BEFORE the briefing so the graded
+  // Arabic warnings ride this month's advisor lines. Observed
+  // satisfaction is the shared term; each household's own life decides.
+  const defectionMonth = runDefectionMonth(
+    defectionBook,
+    citizens,
+    { ...defectionCtx, satisfaction: observedSatisfaction, arrears: nextArrears },
+    defectionShield
+  );
+  defectionBook = defectionMonth.book;
+  const advisorBriefingBase: AdvisorBriefing | null = shouldComputeBriefing
     ? computeAdvisorBriefing({
         month: nextTotalMonths,
         arrears: nextArrears,
@@ -2488,6 +2565,13 @@ export function runMonthlyProcessor(
         kingdomPath: kingdomPathState,
       })
     : (input.advisorBriefing ?? null);
+  const advisorBriefing: AdvisorBriefing | null =
+    advisorBriefingBase && defectionMonth.lines.length > 0
+      ? {
+          ...advisorBriefingBase,
+          lines: [...defectionMonth.lines, ...advisorBriefingBase.lines],
+        }
+      : advisorBriefingBase;
 
   // (n) Decree actuals -> trim (measure FIRST, trim AFTER so unmeasured decrees are never dropped)
   const monthJustEnded = nextTotalMonths - 1;
@@ -2808,6 +2892,8 @@ export function runMonthlyProcessor(
     dailySold: nextDailySold,
     lastBankNetWorthWarnMonth: nextBankNetWorthWarnMonth,
     advisorBriefing,
+    defection: defectionBook,
+    defectionReputationDelta: defectionExit.reputationDelta,
     decrees,
     provinces: nextProvinces,
     camp: nextCamp,
@@ -2859,6 +2945,13 @@ export function runMonthlyProcessor(
       privateWagesPaid: privPayRes.privateWagesPaid,
       projectsClosed: classRes.projectsClosed,
       populationCauses: monthCauses,
+      defection: {
+        warnedHouseholds: defectionMonth.warnedHouseholds,
+        readyHouseholds: defectionMonth.readyHouseholds,
+        departedHouseholds: defectionExit.departedHouseholds.length,
+        departedCitizens: defectionExit.departed.length,
+        shielded: defectionMonth.shielded,
+      },
       inheritance: {
         settled: inheritanceRes.settled.length,
         toHeirs: inheritanceRes.totalToHeirs,

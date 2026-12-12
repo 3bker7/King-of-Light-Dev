@@ -57,6 +57,10 @@ export interface KingdomShapeCell {
 export interface KingdomShapeVisual {
   packageId: PackageId;
   population: number;
+  /** V3.86: false/absent on old publishes without _pkg/_pop, so a
+   *  default base/0 is never mistaken for owner-published truth. */
+  packagePublished?: boolean;
+  populationPublished?: boolean;
   /**
    * V3.48 (owner: «اللبس مش زي المملكه انا عاوز ع الوقاع الحقيقي
    * في نفس الوقت مش توليد حاجة تخمين»): the REAL appearance of
@@ -65,6 +69,15 @@ export interface KingdomShapeVisual {
    * on old publishes: declared unknown, never guessed.
    */
   appearances?: CitizenAppearance[];
+  /** V3.86 truth: citizens offered by the owner before the declared
+   *  performance cap; absent on old publishes (total then unknown). */
+  appearanceTotal?: number;
+  /** V3.86: declared visit-performance cap used by the publisher. */
+  appearanceLimit?: number;
+  /** V3.86: appearance records the wire claimed (_an), so a truncated
+   *  or malformed old publish is declared incomplete, not silently
+   *  treated as the whole published set. */
+  appearanceExpected?: number;
 }
 export type CitizenAppearanceRole =
   | 'man' | 'woman' | 'child' | 'elder' | 'farmer' | 'fisher'
@@ -200,11 +213,23 @@ export interface KingdomShapeLand {
   forest: number[];
   pattern: number | null;
   partial?: boolean;
+  /** V3.86: every owned/sea/forest row mask was present on the wire.
+   *  Missing rows are unknown land, never proof of empty land. */
+  complete?: boolean;
 }
+export type KingdomShapeProvenance = 'published' | 'genesis-inferred';
 export interface KingdomShape {
   cells: KingdomShapeCell[];
   counts: Partial<Record<ThemeId, number>>;
+  /** V3.86: building counts exactly as published, kept separately
+   *  from counts derived from positioned cells. A surplus means
+   *  buildings exist whose original positions were not published. */
+  publishedCounts?: Partial<Record<ThemeId, number>>;
   updatedAt: number;
+  /** Client-side provenance only; never written to Firestore. */
+  provenance?: KingdomShapeProvenance;
+  /** V3.86: bridge records claimed by the wire (_brn). */
+  bridgesExpected?: number;
   /** Parsed from counts sentinels; never written as a top-level key. */
   visual?: KingdomShapeVisual;
   /** V3.45: parsed from counts sentinels; never a top-level key. */
@@ -251,6 +276,7 @@ export function buildKingdomShape(
     forest: new Array(12).fill(0),
     pattern: typeof opts?.terrainSeed === 'number' && opts.terrainSeed
       ? ((Math.trunc(opts.terrainSeed) % 20) + 20) % 20 : null,
+    complete: true,
   };
   for (const cube of cubes) {
     if (cube.row < 0 || cube.row > 11 || cube.col < 0 || cube.col > 11) continue;
@@ -278,6 +304,8 @@ export function buildKingdomShape(
     .map((c) => citizenAppearance(c, opts?.totalMonths ?? 0, pharaonic));
   if (opts?.citizens) {
     counts._an = appearances.length;
+    counts._at = Math.max(0, Math.min(100000, opts.citizens.length));
+    counts._al = MAX_PUBLISHED_APPEARANCES;
     appearances.forEach((a, i) => {
       counts[`_a${i}`] = a.robe + a.accent * 16777216;
       const skinIdx = Math.max(0, CITIZEN_SKIN_TONES.indexOf(a.skin as never));
@@ -313,11 +341,21 @@ export function buildKingdomShape(
   return {
     cells,
     counts: counts as Partial<Record<ThemeId, number>>,
-    ...(opts?.bridges ? { bridges } : {}),
+    ...(opts?.bridges ? { bridges, bridgesExpected: bridges.length } : {}),
+    publishedCounts: Object.fromEntries(
+      Object.entries(counts).filter(([theme]) => VALID_THEMES.has(theme)),
+    ) as Partial<Record<ThemeId, number>>,
     updatedAt: Math.trunc(now),
+    provenance: 'published',
     visual: {
       packageId: selection.packageId, population: counts._pop,
-      ...(opts?.citizens ? { appearances } : {}),
+      packagePublished: true, populationPublished: true,
+      ...(opts?.citizens ? {
+        appearances,
+        appearanceTotal: counts._at,
+        appearanceLimit: MAX_PUBLISHED_APPEARANCES,
+        appearanceExpected: appearances.length,
+      } : {}),
     },
     land,
   };
@@ -335,6 +373,7 @@ export function kingdomShapeWire(shape: KingdomShape): {
 export function sanitizeKingdomShape(raw: unknown): KingdomShape {
   const out: KingdomShape = { cells: [], counts: {}, updatedAt: 0 };
   if (!raw || typeof raw !== 'object') return out;
+  out.provenance = 'published';
   const rec = raw as Record<string, unknown>;
   const rawCells = Array.isArray(rec.cells) ? rec.cells : [];
   // V3.43: one building per physical slot. A duplicated house cell
@@ -365,35 +404,52 @@ export function sanitizeKingdomShape(raw: unknown): KingdomShape {
   }
   const rawCounts = (rec.counts && typeof rec.counts === 'object')
     ? rec.counts as Record<string, unknown> : {};
-  // V3.34: published counts are his real buildings too. When cells
-  // are absent (older/partial publish), keep the counts instead of
-  // discarding them and showing fake empty land on visit.
-  if (out.cells.length === 0) {
-    for (const [theme, n] of Object.entries(rawCounts)) {
-      if (!VALID_THEMES.has(theme)) continue;
-      if (typeof n !== 'number' || !Number.isFinite(n) || n <= 0) continue;
-      out.counts[theme as ThemeId] = Math.min(MAX_CELLS, Math.floor(n));
-    }
+  // V3.86: keep the owner's published counts separately from the
+  // positioned cells. Counts prove types/numbers only; they never
+  // prove an original position and must not be turned into cells.
+  const publishedCounts: Partial<Record<ThemeId, number>> = {};
+  for (const [theme, n] of Object.entries(rawCounts)) {
+    if (!VALID_THEMES.has(theme)) continue;
+    if (typeof n !== 'number' || !Number.isFinite(n) || n <= 0) continue;
+    publishedCounts[theme as ThemeId] =
+      Math.min(MAX_CELLS, Math.floor(n));
   }
+  if (Object.keys(publishedCounts).length) {
+    out.publishedCounts = publishedCounts;
+  }
+  if (out.cells.length === 0) out.counts = { ...publishedCounts };
   // V3.45: land sentinels. Absent (old publish) => no land; the
   // visitor declares that instead of inventing his floor.
-  if ('_pat' in rawCounts || '_o0' in rawCounts) {
+  const landPrefixes = ['_o', '_s', '_f'] as const;
+  const hasLandSentinel = '_pat' in rawCounts || landPrefixes.some(
+    (prefix) => Array.from({ length: 12 }, (_, r) => r)
+      .some((r) => `${prefix}${r}` in rawCounts),
+  );
+  if (hasLandSentinel) {
     const mask = (prefix: string) => Array.from({ length: 12 }, (_, r) => {
       const v = rawCounts[`${prefix}${r}`];
       return typeof v === 'number' && Number.isFinite(v)
         ? Math.trunc(v) & 0xfff : 0;
     });
+    const complete = landPrefixes.every((prefix) =>
+      Array.from({ length: 12 }, (_, r) => rawCounts[`${prefix}${r}`])
+        .every((v) => typeof v === 'number' && Number.isFinite(v)));
     const pat = rawCounts._pat;
     out.land = {
       owned: mask('_o'), sea: mask('_s'), forest: mask('_f'),
       pattern: typeof pat === 'number' && pat >= 1 && pat <= 20
         ? Math.trunc(pat) - 1 : null,
+      complete,
+      partial: !complete,
     };
   }
   out.visual = {
     packageId: rawCounts._pkg === 1 ? 'pharaonic' : 'base',
+    packagePublished: rawCounts._pkg === 0 || rawCounts._pkg === 1,
     population: typeof rawCounts._pop === 'number' && Number.isFinite(rawCounts._pop)
       ? Math.max(0, Math.min(100000, Math.floor(rawCounts._pop))) : 0,
+    populationPublished:
+      typeof rawCounts._pop === 'number' && Number.isFinite(rawCounts._pop),
   };
   // V3.48: real citizen appearances. Absent (old publish) stays
   // absent — the visitor declares it, never invents clothes.
@@ -404,11 +460,17 @@ export function sanitizeKingdomShape(raw: unknown): KingdomShape {
       const a = rawCounts[`_a${i}`];
       const b = rawCounts[`_b${i}`];
       if (typeof a !== 'number' || !Number.isFinite(a) || a < 0
+        || a >= 281474976710656
         || typeof b !== 'number' || !Number.isFinite(b) || b < 0) break;
       const packed = Math.floor(a);
       const meta = Math.floor(b);
+      const skinIdx = meta % 4;
+      const roleIdx = Math.floor(meta / 4) % 16;
       const shoesPacked = Math.floor(meta / 64);
-      const role = APPEARANCE_ROLES[Math.floor(meta / 4) % 16] ?? 'man';
+      if (skinIdx >= CITIZEN_SKIN_TONES.length
+        || roleIdx >= APPEARANCE_ROLES.length
+        || shoesPacked > 16777216) break;
+      const role = APPEARANCE_ROLES[roleIdx] ?? 'man';
       let look = unpackCitizenLook(rawCounts[`_c${i}`]);
       let identity = unpackCitizenIdentity(rawCounts[`_d${i}`]);
       // Identity must agree with the published role; a forged or
@@ -437,7 +499,7 @@ export function sanitizeKingdomShape(raw: unknown): KingdomShape {
       appearances.push({
         robe: packed % 16777216,
         accent: Math.floor(packed / 16777216) % 16777216,
-        skin: CITIZEN_SKIN_TONES[meta % 4] ?? CITIZEN_SKIN_TONES[0],
+        skin: CITIZEN_SKIN_TONES[skinIdx],
         shoes: shoesPacked === 0 ? null : shoesPacked - 1,
         ...(legs !== undefined ? { legs } : {}),
         role,
@@ -454,7 +516,18 @@ export function sanitizeKingdomShape(raw: unknown): KingdomShape {
         ...(look ? { look } : {}),
       });
     }
-    if (appearances.length === n) out.visual.appearances = appearances;
+    // Keep the valid published prefix; visitTruth declares the gap
+    // when it is shorter than the claimed _an record count.
+    out.visual.appearances = appearances;
+    out.visual.appearanceExpected = n;
+    if (typeof rawCounts._at === 'number' && Number.isFinite(rawCounts._at)) {
+      out.visual.appearanceTotal =
+        Math.max(0, Math.min(100000, Math.floor(rawCounts._at)));
+    }
+    if (typeof rawCounts._al === 'number' && Number.isFinite(rawCounts._al)) {
+      out.visual.appearanceLimit =
+        Math.max(1, Math.min(1000, Math.floor(rawCounts._al)));
+    }
   }
   // V3.53: bridges from sentinels; absent = none published.
   if (typeof rawCounts._brn === 'number' && Number.isFinite(rawCounts._brn)) {
@@ -472,7 +545,8 @@ export function sanitizeKingdomShape(raw: unknown): KingdomShape {
         kind: Math.floor(packed / 288) % 2 ? 'stone' : 'wooden',
       });
     }
-    if (list.length === n) out.bridges = sanitizeBridges(list);
+    out.bridges = sanitizeBridges(list);
+    out.bridgesExpected = n;
   }
   out.updatedAt =
     typeof rec.updatedAt === 'number' && Number.isFinite(rec.updatedAt)
@@ -482,54 +556,54 @@ export function sanitizeKingdomShape(raw: unknown): KingdomShape {
 }
 
 /**
- * V3.34: materialise his REAL published buildings when only counts
- * were published (owner has not logged in again to publish cell
- * layout). Building types/counts/skins are his published data,
- * rendered through the same real models; positions spiral from
- * his palace centre until his next login publishes exact layout,
- * which then replaces this untouched (cells always win).
+ * V3.86 visit-truth law. Published counts prove building types and
+ * numbers only. They do NOT prove original positions, so this
+ * compatibility entry point deliberately returns the shape unchanged:
+ * no spiral, ring, centre placement, or other generated layout may
+ * be drawn as the owner's kingdom. Exact cells are the only source
+ * of original building positions; genesis cells are labelled
+ * inferred; counts-only buildings stay unpositioned and declared.
  */
 export function shapeFromPublishedCounts(shape: KingdomShape): KingdomShape {
-  if (shape.cells.length > 0) return shape;
-  const entries = Object.entries(shape.counts)
-    .filter(([theme, n]) => VALID_THEMES.has(theme) && (n ?? 0) > 0)
-    .map(([theme, n]) => [theme as ThemeId, Math.min(MAX_CELLS, Math.floor(n ?? 0))] as [ThemeId, number]);
-  if (!entries.length) return shape;
-  const pkg = shape.visual?.packageId ?? 'base';
-  // Spiral slots around the capital centre (5,5); sea goes outermost.
-  const positions: Array<{ r: number; c: number; s: 0 | 1 }> = [];
-  const cubes: Array<{ r: number; c: number; d: number }> = [];
-  for (let r = 0; r < 12; r++) for (let c = 0; c < 12; c++) {
-    cubes.push({ r, c, d: Math.max(Math.abs(r - 5), Math.abs(c - 5)) * 100 + Math.abs(r - 5) + Math.abs(c - 5) });
-  }
-  cubes.sort((a, b) => a.d - b.d || a.r - b.r || a.c - b.c);
-  for (const cube of cubes) positions.push({ r: cube.r, c: cube.c, s: 0 }, { r: cube.r, c: cube.c, s: 1 });
-  const ordered = [
-    ...entries.filter(([t]) => t === 'palace'),
-    ...entries.filter(([t]) => t !== 'palace' && t !== 'sea').sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])),
-    ...entries.filter(([t]) => t === 'sea'),
-  ];
-  const cells: KingdomShapeCell[] = [];
-  let head = 0;
-  let tail = positions.length - 1;
-  for (const [theme, n] of ordered) {
-    for (let i = 0; i < n && cells.length < MAX_CELLS; i++) {
-      const pos = theme === 'sea' ? positions[tail--] : positions[head++];
-      if (!pos) break;
-      const cell: KingdomShapeCell = { r: pos.r, c: pos.c, theme, s: pos.s, p: pkg };
-      if (theme === 'pasture') cell.a = 'sheep';
-      cells.push(cell);
-    }
-  }
-  return { ...shape, cells };
+  return shape;
+}
+
+function publishedBuildingTotal(
+  shape: KingdomShape | null | undefined,
+): number | null {
+  const counts = shape?.publishedCounts;
+  if (!counts || !Object.keys(counts).length) return null;
+  return Object.values(counts).reduce((sum, n) => sum + (n ?? 0), 0);
+}
+
+/** Any owner-published evidence at all (as opposed to genesis). */
+export function hasPublishedKingdomShapeData(
+  shape: KingdomShape | null | undefined,
+): boolean {
+  if (!shape || shape.provenance === 'genesis-inferred') return false;
+  return shape.cells.length > 0
+    || publishedBuildingTotal(shape) !== null
+    || !!shape.land
+    || shape.visual?.appearances !== undefined
+    || shape.bridges !== undefined
+    || shape.updatedAt > 0;
+}
+
+function shapeEvidenceScore(shape: KingdomShape): number {
+  return (shape.cells.length ? 16 : 0)
+    + (publishedBuildingTotal(shape) !== null ? 8 : 0)
+    + (shape.land?.complete ? 4 : shape.land ? 2 : 0)
+    + (shape.visual?.appearances !== undefined ? 2 : 0)
+    + (shape.bridges !== undefined ? 1 : 0);
 }
 
 /**
- * V3.34: newest shape across embedded registry + legacy doc.
- * Real published layout beats counts-only; within the same class
- * the newer updatedAt wins, so a stale embedded shape can never
- * hide his current skins/people, nor an empty newer doc hide his
- * real buildings.
+ * Newest owner publish wins across embedded registry + legacy doc.
+ * A newer counts-only publish therefore replaces older exact cells:
+ * presenting stale positions as current would be invention. On an
+ * exact timestamp tie, the shape carrying more published evidence
+ * wins. Genesis inference is used only when neither source has an
+ * owner publish.
  */
 export function pickNewerKingdomShape(
   a: KingdomShape | null | undefined,
@@ -537,23 +611,21 @@ export function pickNewerKingdomShape(
 ): KingdomShape | null {
   const cand = [a, b].filter((s): s is KingdomShape => !!s);
   if (!cand.length) return null;
-  const real = cand.filter((s) => s.cells.length > 0);
-  const pool = real.length ? real : cand;
-  const chosen = pool.reduce((best, s) => (s.updatedAt > best.updatedAt ? s : best), pool[0]);
-  return shapeFromPublishedCounts(chosen);
+  const published = cand.filter(hasPublishedKingdomShapeData);
+  const pool = published.length ? published : cand;
+  return pool.reduce((best, s) => {
+    if (s.updatedAt !== best.updatedAt) {
+      return s.updatedAt > best.updatedAt ? s : best;
+    }
+    return shapeEvidenceScore(s) > shapeEvidenceScore(best) ? s : best;
+  }, pool[0]);
 }
 
 /**
- * V3.37: a kingdom whose owner has not yet logged into a
- * shape-publishing build (e.g. Mohamed on the public build,
- * which predates shape publishing) has NO shape in Firestore —
- * every visit rendered empty land. But every kingdom is founded
- * with the same real genesis buildings at fixed coords
- * (createInitialCubes: palace, two houses, diamond shop, signal
- * tower; palace/shop/tower cannot be demolished). Showing those
- * real founding buildings + his published population on his
- * terrain is truth, not illusion; his published shape replaces
- * this set completely on his first shape-publishing login.
+ * A kingdom whose owner has not yet entered a shape-publishing
+ * build has no published shape. The founding layout is a system
+ * inference, not owner-published current truth: it may be shown
+ * only with that label, and any owner publish replaces it whole.
  */
 export function shapeFromGenesisKingdom(population: number): KingdomShape {
   const cells: KingdomShapeCell[] = [
@@ -566,41 +638,285 @@ export function shapeFromGenesisKingdom(population: number): KingdomShape {
   const counts: Partial<Record<ThemeId, number>> = {};
   for (const cell of cells) counts[cell.theme] = (counts[cell.theme] ?? 0) + 1;
   const pop = Math.max(0, Math.min(100000, Math.floor(population || 0)));
-  // V3.45: founding land is real for every kingdom (rows/cols
-  // 9..11); his purchases/sea/forest are unknown until he enters
-  // a publishing build — declared partial, never invented.
   const owned = new Array(12).fill(0);
   owned[9] = owned[10] = owned[11] = 7 << 9;
   return {
     cells,
     counts,
     updatedAt: 0,
-    visual: { packageId: 'base', population: pop },
+    provenance: 'genesis-inferred',
+    visual: {
+      packageId: 'base', population: pop,
+      packagePublished: false, populationPublished: false,
+    },
     land: {
       owned,
       sea: new Array(12).fill(0),
       forest: new Array(12).fill(0),
       pattern: null,
       partial: true,
+      complete: false,
     },
   };
 }
 
-/** «قصر الحاكم · ٤ بيوت · عيادة · مزرعة…» — the real buildings, named. */
-export function shapeBuildingSummaryAr(shape: KingdomShape | null | undefined): string {
-  if (!shape || shape.cells.length === 0) return '';
-  // V3.43: announce the rendered cells themselves, never a stale
-  // counts field — announced must equal drawn, no نقص/زيادة.
-  const cellCounts: Partial<Record<ThemeId, number>> = {};
-  for (const cell of shape.cells)
-    cellCounts[cell.theme] = (cellCounts[cell.theme] ?? 0) + 1;
-  const parts = Object.entries(cellCounts)
-    .filter(([theme]) => !theme.startsWith('_'))
-    .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))
-    .slice(0, 8)
-    .map(([theme, n]) => {
-      const name = STRINGS.themes[theme as ThemeId]?.name ?? theme;
-      return (n ?? 0) > 1 ? `${name} ×${n}` : name;
-    });
-  return parts.join(' · ');
+export type VisitTruthState =
+  | 'published' | 'inferred' | 'unpublished' | 'partial';
+
+export interface VisitTruth {
+  provenance: KingdomShapeProvenance | 'unpublished';
+  buildings: VisitTruthState;
+  buildingPositions: VisitTruthState;
+  land: VisitTruthState;
+  peopleCount: VisitTruthState;
+  clothes: VisitTruthState;
+  faces: VisitTruthState;
+  bridges: VisitTruthState;
+  /** Visitor walking is always a declared simulation, never the
+   *  owner's live citizen coordinates. */
+  movement: 'inferred';
+  population: number;
+  displayedPeople: number;
+  publishedAppearances: number;
+  appearanceTotal: number | null;
+  positionedBuildings: number;
+  publishedBuildingTotal: number | null;
+  unpositionedBuildings: number;
+  noticesAr: string[];
+}
+
+function shapeCanPlacePeople(shape: KingdomShape | null | undefined): boolean {
+  if (!shape) return false;
+  if (shape.cells.some((cell) => cell.theme !== 'sea')) return true;
+  if (!shape.land) return false;
+  return shape.land.owned.some((owned, r) =>
+    (owned & ~(shape.land!.sea[r] ?? 0) & 0xfff) !== 0);
+}
+
+/** The one displayed-people law shared by banner and renderer. */
+export function visitDisplayedPeopleCount(
+  shape: KingdomShape | null | undefined,
+  population: number,
+): number {
+  if (!shapeCanPlacePeople(shape)) return 0;
+  return Math.min(
+    Math.max(0, Math.floor(population || 0)),
+    MAX_PUBLISHED_APPEARANCES,
+  );
+}
+
+export function visitTruth(
+  shape: KingdomShape | null | undefined,
+  opts?: {
+    registryPopulation?: number;
+    registryUpdatedAt?: number;
+    patternPublished?: boolean;
+  },
+): VisitTruth {
+  const genesis = shape?.provenance === 'genesis-inferred';
+  const published = hasPublishedKingdomShapeData(shape);
+  const registryPopulation = Math.max(
+    0, Math.floor(opts?.registryPopulation ?? 0));
+  const shapePopulation = shape?.visual?.populationPublished
+    ? Math.max(0, Math.floor(shape.visual.population || 0)) : null;
+  const population = shapePopulation !== null && published
+    && (opts?.registryUpdatedAt === undefined
+      || (shape?.updatedAt ?? 0) >= opts.registryUpdatedAt)
+    ? shapePopulation
+    : registryPopulation;
+  const displayedPeople = visitDisplayedPeopleCount(shape, population);
+  const appearances = shape?.visual?.appearances;
+  const publishedAppearances = appearances?.length ?? 0;
+  const appearanceTotal = shape?.visual?.appearanceTotal
+    ?? (appearances ? Math.max(population, publishedAppearances) : null);
+  const buildingTotal = publishedBuildingTotal(shape);
+  const positionedBuildings = shape?.cells.length ?? 0;
+  const unpositionedBuildings = buildingTotal === null
+    ? 0 : Math.max(0, buildingTotal - positionedBuildings);
+  const missingSlots = shape?.cells.filter((cell) =>
+    cell.theme !== 'sea' && cell.s === undefined).length ?? 0;
+  const missingPackages = shape?.cells.filter((cell) =>
+    cell.theme !== 'sea' && cell.p === undefined).length ?? 0;
+  const missingHerds = shape?.cells.filter((cell) =>
+    cell.theme === 'pasture' && cell.a === undefined).length ?? 0;
+
+  const buildings: VisitTruthState = genesis
+    ? 'inferred'
+    : positionedBuildings > 0
+      ? unpositionedBuildings > 0 ? 'partial' : 'published'
+      : buildingTotal !== null ? 'published' : 'unpublished';
+  const buildingPositions: VisitTruthState = genesis
+    ? 'inferred'
+    : positionedBuildings > 0
+      ? unpositionedBuildings > 0 || missingSlots > 0
+        ? 'partial' : 'published'
+      : 'unpublished';
+  const land: VisitTruthState = genesis
+    ? 'inferred'
+    : !shape?.land
+      ? 'unpublished'
+      : shape.land.complete && !shape.land.partial
+        ? 'published' : 'partial';
+  const clothes: VisitTruthState = !appearances
+    ? 'unpublished'
+    : (shape?.visual?.appearanceExpected ?? publishedAppearances)
+        > publishedAppearances
+      || (appearanceTotal ?? 0) > publishedAppearances
+      || displayedPeople > publishedAppearances
+      ? 'partial' : 'published';
+  const faces: VisitTruthState = !appearances
+    ? 'unpublished'
+    : appearances.some((a) => !a.look)
+      || displayedPeople > publishedAppearances
+      ? 'partial' : 'published';
+  const bridges: VisitTruthState = shape?.bridges === undefined
+    ? 'unpublished'
+    : (shape.bridgesExpected ?? shape.bridges.length)
+        > shape.bridges.length
+      ? 'partial' : 'published';
+
+  const noticesAr: string[] = [];
+  if (genesis) {
+    noticesAr.push(
+      'المباني والأرض الظاهرة تأسيسية مستنتجة؛ حالته الحالية غير منشورة بعد',
+    );
+  } else if (!published) {
+    noticesAr.push('شكل المملكة غير منشور بعد؛ لا تُخترع مبانٍ أو أرض');
+  } else if (positionedBuildings === 0 && buildingTotal !== null) {
+    noticesAr.push(
+      'أعداد المباني منشورة، لكن مواقعها الأصلية غير منشورة فلا تُرسم في أماكن مولّدة',
+    );
+  } else if (unpositionedBuildings > 0) {
+    noticesAr.push(
+      `${unpositionedBuildings} مبنى منشور العدد بلا موقع أصلي منشور فلا يُرسم`,
+    );
+  } else if (positionedBuildings > 0) {
+    noticesAr.push('مواقع المباني الظاهرة منشورة كما هي');
+  } else {
+    noticesAr.push('المباني غير منشورة بعد');
+  }
+  if (missingSlots > 0 && !genesis) {
+    noticesAr.push(
+      `الموضع الدقيق داخل القطعة غير منشور لـ${missingSlots} مبنى؛ النموذج في مركز قطعته المنشورة فقط`,
+    );
+  }
+  if (missingPackages > 0 && !genesis) {
+    noticesAr.push(`جلد ${missingPackages} مبنى غير منشور`);
+  }
+  if (missingHerds > 0 && !genesis) {
+    noticesAr.push(`نوع قطيع ${missingHerds} مرعى غير منشور`);
+  }
+  if (!genesis && published && !shape?.visual?.packagePublished) {
+    noticesAr.push('حزمة جلد المملكة غير منشورة في هذا الشكل القديم');
+  }
+  if (!genesis && published && shapePopulation === null) {
+    noticesAr.push('عدد السكان داخل الشكل غير منشور؛ العدد الظاهر من سجل المملكة');
+  }
+  if (!genesis && published) {
+    if (opts?.patternPublished === false) {
+      noticesAr.push('نمط التضاريس مستنتج من هوية المملكة لا منشور في الشكل');
+    }
+    if (land === 'published') noticesAr.push('الأرض والبحر والغابة منشورة');
+    else if (land === 'partial') {
+      noticesAr.push('بيانات الأرض المنشورة ناقصة؛ الجزء الناقص غير معروف ولا يُخترع');
+    } else {
+      noticesAr.push('الأرض الكاملة غير منشورة؛ الظاهر من قطع المباني المنشورة فقط');
+    }
+  }
+  if (population > 0 && displayedPeople === 0) {
+    noticesAr.push(
+      `السكان ${population}، لكن لا توجد أرض أو مبانٍ منشورة المواضع لوضعهم عليها فلا يُرسمون في أماكن مخترعة`,
+    );
+  } else if (population > displayedPeople) {
+    noticesAr.push(
+      `يظهر ${displayedPeople} من ${population} مواطنًا لحد أداء الزيارة (${MAX_PUBLISHED_APPEARANCES})؛ الباقي لا يُمثَّل بصمت`,
+    );
+  } else if (population > 0) {
+    noticesAr.push(`يظهر كل السكان المنشور عددهم (${population})`);
+  }
+  if (!appearances) {
+    noticesAr.push('لبس المواطنين وملامحهم غير منشورة بعد؛ الجسم محايد معلن لا لبس مخترع');
+  } else {
+    if ((appearanceTotal ?? 0) > publishedAppearances) {
+      noticesAr.push(
+        `اللبس الحقيقي منشور لـ${publishedAppearances} من ${appearanceTotal} مواطنًا لحد أداء النشر والزيارة؛ لبس الباقي غير منشور`,
+      );
+    } else if (displayedPeople > publishedAppearances) {
+      noticesAr.push(
+        `اللبس الحقيقي منشور لـ${publishedAppearances} فقط؛ باقي الظاهرين بلبس محايد معلن`,
+      );
+    } else if (publishedAppearances > 0) {
+      noticesAr.push('لبس الظاهرين منشور حقيقي كما عند صاحبه');
+    }
+    if (appearances.some((a) => !a.look)) {
+      noticesAr.push('ملامح بعض المواطنين غير منشورة بعد');
+    }
+  }
+  if (bridges === 'unpublished') {
+    noticesAr.push('الجسور غير منشورة بعد؛ الحركة لا تخترع عبورًا فوق الماء');
+  } else if (bridges === 'partial') {
+    noticesAr.push('بيانات الجسور المنشورة ناقصة؛ الناقص لا يُخترع');
+  }
+  noticesAr.push('حركة السكان محاكاة زيارة على الأرض والجسور المنشورة، وليست إحداثياتهم الحية عند صاحبهم');
+
+  return {
+    provenance: genesis
+      ? 'genesis-inferred' : published ? 'published' : 'unpublished',
+    buildings,
+    buildingPositions,
+    land,
+    peopleCount: population > 0 || shapePopulation !== null
+      ? 'published' : 'unpublished',
+    clothes,
+    faces,
+    bridges,
+    movement: 'inferred',
+    population,
+    displayedPeople,
+    publishedAppearances,
+    appearanceTotal,
+    positionedBuildings,
+    publishedBuildingTotal: buildingTotal,
+    unpositionedBuildings,
+    noticesAr,
+  };
+}
+
+function buildingCountsSummaryAr(
+  counts: Partial<Record<ThemeId, number>>,
+): string {
+  const entries = Object.entries(counts)
+    .filter(([theme, n]) => VALID_THEMES.has(theme) && (n ?? 0) > 0)
+    .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0)
+      || a[0].localeCompare(b[0]));
+  const shown = entries.slice(0, 8).map(([theme, n]) => {
+    const name = STRINGS.themes[theme as ThemeId]?.name ?? theme;
+    return (n ?? 0) > 1 ? `${name} ×${n}` : name;
+  });
+  if (entries.length > shown.length) {
+    shown.push(`و${entries.length - shown.length} أنواع أخرى`);
+  }
+  return shown.join(' · ');
+}
+
+/** Building summary with its truth class attached, never bare
+ *  counts or genesis cells presented as current published fact. */
+export function shapeBuildingSummaryAr(
+  shape: KingdomShape | null | undefined,
+): string {
+  if (!shape) return '';
+  if (shape.provenance === 'genesis-inferred') {
+    const summary = buildingCountsSummaryAr(shape.counts);
+    return summary ? `تأسيس مستنتج: ${summary}` : '';
+  }
+  if (shape.cells.length > 0) {
+    const cellCounts: Partial<Record<ThemeId, number>> = {};
+    for (const cell of shape.cells) {
+      cellCounts[cell.theme] = (cellCounts[cell.theme] ?? 0) + 1;
+    }
+    return buildingCountsSummaryAr(cellCounts);
+  }
+  const counts = shape.publishedCounts ?? shape.counts;
+  const summary = buildingCountsSummaryAr(counts);
+  return summary ? `أعداد منشورة بلا مواقع: ${summary}` : '';
 }

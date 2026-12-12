@@ -26,7 +26,9 @@ ok(neighbourPlacements(me, [mohamed]).length === 0, 'far kingdom not rendered wh
 const visiting = neighbourPlacements(me, [mohamed], 'mohamed');
 ok(visiting.length === 1, 'visited far kingdom is placed on the ground');
 ok(visiting[0]?.dx === 1 && visiting[0]?.dy === -1, 'placed toward his real world direction');
-ok((visiting[0]?.shape?.cells.length ?? 0) === 5, 'his published buildings reach the renderer');
+ok(visiting[0]?.shape?.cells.length === 0
+  && visiting[0]?.shape?.publishedCounts?.house === 4,
+  'V3.86 counts reach visit without invented building positions');
 ok(visiting[0]?.population === 5, 'his published population reaches the renderer');
 // Adjacent visited kingdom unchanged, no duplicate.
 const adj = { ...mohamed, wx: 1, wy: 0 };

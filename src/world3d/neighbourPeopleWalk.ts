@@ -18,7 +18,8 @@ import type { Bridge } from '../game/bridges';
 import type { Cube } from '../game/types';
 import type { AnchorPoint } from './anchors';
 import {
-  buildStreetGrid, computeStreetPath, isCellWalkable,
+  bridgeAdmission, bridgeDeckAtPoint, buildStreetGrid,
+  computeStreetPath, isCellWalkable, isPointOverWaterForGrid,
 } from './streetPathing';
 import { worldToCell } from './worldMath';
 
@@ -43,9 +44,21 @@ function nextRand(w: { rngState: number }): number {
   return w.rngState / 4294967296;
 }
 
-export type NeighbourRoutePlanner = (
-  from: NeighbourDoorstep, to: NeighbourDoorstep,
-) => NeighbourDoorstep[] | null;
+export interface NeighbourDeckInfo {
+  bridgeId: number;
+  kind: 'wooden' | 'stone';
+  dir: 'E' | 'S';
+}
+export interface NeighbourRoutePlanner {
+  (from: NeighbourDoorstep, to: NeighbourDoorstep):
+    NeighbourDoorstep[] | null;
+  /** V3.86: same narrow-deck law as owner/transport movement. */
+  deckAt?: (x: number, z: number) => NeighbourDeckInfo | undefined;
+  /** Feet height: deck top on a bridge, ground elsewhere. */
+  deckHeightAt?: (x: number, z: number) => number;
+  /** Dry lawful standing point (never sea beside a deck). */
+  dryPoint?: (x: number, z: number) => boolean;
+}
 
 /**
  * Unified movement law (V3.84, ChatGPT design adopted): visitor
@@ -64,7 +77,7 @@ export function makeNeighbourStreetPlanner(
   bridges: readonly Bridge[],
 ): NeighbourRoutePlanner {
   const grid = buildStreetGrid(cubes, seaCoords, bridges);
-  return (from, to) => {
+  const planner: NeighbourRoutePlanner = (from, to) => {
     const path = computeStreetPath(grid, from.x, from.z, to, {
       respectCorridors: true,
       respectFields: true,
@@ -81,6 +94,12 @@ export function makeNeighbourStreetPlanner(
     }
     return null;
   };
+  planner.deckAt = (x, z) => bridgeDeckAtPoint(grid, x, z);
+  planner.deckHeightAt = (x, z) =>
+    bridgeDeckAtPoint(grid, x, z) ? 0.42 : 0.06;
+  planner.dryPoint = (x, z) => !!worldToCell(x, z)
+    && !isPointOverWaterForGrid(grid, x, z);
+  return planner;
 }
 
 function pickTarget(
@@ -95,8 +114,15 @@ function pickTarget(
     best = cand;
     if (Math.hypot(cand.x - w.x, cand.z - w.z) > 6) break;
   }
-  w.toX = best.x + (nextRand(w) - 0.5) * 7;
-  w.toZ = best.z + (nextRand(w) - 0.5) * 7;
+  w.toX = best.x;
+  w.toZ = best.z;
+  for (let tries = 0; tries < 8; tries++) {
+    const tx = best.x + (nextRand(w) - 0.5) * 7;
+    const tz = best.z + (nextRand(w) - 0.5) * 7;
+    if (!planner?.dryPoint || planner.dryPoint(tx, tz)) {
+      w.toX = tx; w.toZ = tz; break;
+    }
+  }
   // V3.53 (owner: people walked ON the sea): route lawfully —
   // around the water, or over his bridge deck. No lawful route
   // (sealed sea, no bridge) = stay at this bank, never swim.
@@ -124,8 +150,15 @@ function makeWalker(
     rngState: ((seed ^ 0x9e3779b9) + Math.imul(index + 1, 2654435761)) >>> 0,
   };
   const from = doorsteps[Math.floor(nextRand(w) * doorsteps.length)];
-  w.x = from.x + (nextRand(w) - 0.5) * 7;
-  w.z = from.z + (nextRand(w) - 0.5) * 7;
+  w.x = from.x;
+  w.z = from.z;
+  for (let tries = 0; tries < 8; tries++) {
+    const sx = from.x + (nextRand(w) - 0.5) * 7;
+    const sz = from.z + (nextRand(w) - 0.5) * 7;
+    if (!planner?.dryPoint || planner.dryPoint(sx, sz)) {
+      w.x = sx; w.z = sz; break;
+    }
+  }
   w.speed = 1.6 + nextRand(w) * 0.8; // 1.6..2.4 u/s, owner pace
   w.phase = nextRand(w) * Math.PI * 2;
   pickTarget(w, doorsteps, planner);
@@ -187,6 +220,53 @@ export function createNeighbourWalkers(
   return out;
 }
 
+function enteringDeck(
+  w: NeighbourWalker,
+  planner?: NeighbourRoutePlanner,
+): { deck: NeighbourDeckInfo; x: number; z: number } | null {
+  if (!planner?.deckAt || planner.deckAt(w.x, w.z)) return null;
+  const dx = w.toX - w.x;
+  const dz = w.toZ - w.z;
+  const dist = Math.hypot(dx, dz);
+  const samples = Math.max(1, Math.ceil(dist / 0.5));
+  for (let i = 1; i <= samples; i++) {
+    const x = w.x + dx * i / samples;
+    const z = w.z + dz * i / samples;
+    const deck = planner.deckAt(x, z);
+    if (deck) return { deck, x, z };
+  }
+  return null;
+}
+
+function bridgeQueueHold(
+  w: NeighbourWalker,
+  walkers: readonly NeighbourWalker[],
+  planner?: NeighbourRoutePlanner,
+): boolean {
+  const entry = enteringDeck(w, planner);
+  if (!entry || !planner?.deckAt) return false;
+  let occupants = 0;
+  let queueRank = 0;
+  const myDistance = Math.hypot(entry.x - w.x, entry.z - w.z);
+  for (const other of walkers) {
+    if (other === w) continue;
+    const on = planner.deckAt(other.x, other.z);
+    if (on?.bridgeId === entry.deck.bridgeId) {
+      occupants++;
+      continue;
+    }
+    if (other.pause > 0) continue;
+    const otherEntry = enteringDeck(other, planner);
+    if (otherEntry?.deck.bridgeId !== entry.deck.bridgeId) continue;
+    const otherDistance = Math.hypot(
+      otherEntry.x - other.x, otherEntry.z - other.z);
+    if (otherDistance < myDistance - 1e-9
+      || (Math.abs(otherDistance - myDistance) <= 1e-9
+        && other.index < w.index)) queueRank++;
+  }
+  return !bridgeAdmission(entry.deck.kind, occupants, queueRank);
+}
+
 /** Advance walkers by dt seconds (engine dt, already capped). */
 export function stepNeighbourWalkers(
   walkers: NeighbourWalker[],
@@ -208,6 +288,9 @@ export function stepNeighbourWalkers(
     remaining -= slice;
     for (const w of walkers) {
       if (w.pause > 0) { w.pause -= slice; continue; }
+      // Narrow deck full: wait at the bank, exactly as the owner's
+      // citizens and carriers do; occupants already on it finish.
+      if (bridgeQueueHold(w, walkers, planner)) continue;
       const dx = w.toX - w.x, dz = w.toZ - w.z;
       const dist = Math.hypot(dx, dz);
       if (dist < 0.35) {
@@ -274,6 +357,8 @@ export interface NeighbourStructuralInput {
       s?: number; p?: string; a?: string;
     }>;
     land?: unknown;
+    provenance?: string;
+    publishedCounts?: unknown;
     visual?: { packageId?: string; population?: number };
   } | null;
 }
@@ -296,6 +381,10 @@ export function neighbourStructuralSignature(
   return list.map((n) => [
     n.uid, n.dx, n.dy, n.patternIndex, n.nameAr,
     n.shape?.visual?.packageId ?? '',
+    (n.shape as { provenance?: string } | null)?.provenance ?? '',
+    JSON.stringify(
+      (n.shape as { publishedCounts?: unknown } | null)
+        ?.publishedCounts ?? null),
     n.shape?.cells.map((c) =>
       `${c.r},${c.c},${c.s ?? ''},${c.theme},${c.p ?? ''},${c.a ?? ''}`,
     ).join(';') ?? '',

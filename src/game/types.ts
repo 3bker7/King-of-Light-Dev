@@ -1495,7 +1495,7 @@ export type DeceasedCause = 'old_age' | 'health' | 'disease';
  * conditions pushed him out (the reconcile shrink path); 'visa' = he
  * left through the visa/departure machinery to another kingdom.
  */
-export type DepartureReason = 'conditions' | 'visa';
+export type DepartureReason = 'conditions' | 'visa' | 'defection';
 
 /**
  * First-session fix S3: the permanent record of a citizen who EMIGRATED.
@@ -1854,6 +1854,8 @@ export interface LastMonthStats {
   toolRepairCollected?: number;
   livingAllowancePaid?: number;
   livingAllowanceHouseholds?: number;
+  /** V3.76: measured allowance gap before cap (due - paid = unmet). */
+  livingAllowanceDue?: number;
   foodShortageCauses?: string[];
   // Causes-UI sandbox (Chain-4 follow-up #2, defect ع-3): the root
   // theme of each recorded cause, index-aligned with
@@ -1950,6 +1952,10 @@ export interface LandRequest {
    *  projectCost = derived build + materials estimate; planTotal =
    *  land price + projectCost + reserveGold. */
   grantAsk?: number;
+  /** V3.77: financing split — asset leg / working-capital leg. The
+   *  reserve is never inside grantAsk. */
+  assetFinancingGold?: number;
+  workingCapitalFinancingGold?: number;
   reserveGold?: number;
   /** V3.69 working capital — crew wages + first input stock, named
    *  separately from the half-to-one-plot owner reserve. */
@@ -2720,6 +2726,8 @@ export interface GameState {
   worldDemand?: WorldDemandState;
   wageIndex?: WageIndexState;
   kingdomPath?: KingdomPathState;
+  /** V3.89 gradual defection book (defection.ts); absent until the first monthly assessment. */
+  defection?: import('./defection').DefectionBook;
   // Economy Runtime Bridge v1 Shadow (optional; absent until the
   // first 12-month offline crossing, so younger saves are unchanged).
   economyShadow?: EconomyShadowState;
@@ -2968,6 +2976,8 @@ export interface PersistedSaveData {
   worldDemand?: WorldDemandState;
   wageIndex?: WageIndexState;
   kingdomPath?: KingdomPathState;
+  /** V3.89 gradual defection book (defection.ts); absent until the first monthly assessment. */
+  defection?: import('./defection').DefectionBook;
   economyShadow?: EconomyShadowState;
   // Politics substrate flag (optional; written only when true, so
   // pre-substrate saves and OFF saves carry no trace of it).

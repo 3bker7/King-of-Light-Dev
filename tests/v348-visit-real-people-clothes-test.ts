@@ -87,9 +87,11 @@ check('visit banner at bottom, not top-3 over menu/time',
   banner.slice(0, 400).includes('bottom-') &&
   !banner.slice(0, 400).includes('top-3'));
 check('banner declares unpublished clothes honestly',
-  appTsx.includes('لبس مواطنيه غير منشور'));
-check('version V3.48',
-  readFileSync('src/game/updateGuard.ts', 'utf8').includes("GAME_VERSION = 'V3.48'"));
+  appTsx.includes('visitingTruth.noticesAr')
+  && readFileSync('src/game/kingdomShape.ts', 'utf8')
+    .includes('لبس المواطنين وملامحهم غير منشورة'));
+check('version V3.86',
+  readFileSync('src/game/updateGuard.ts', 'utf8').includes("GAME_VERSION = 'V3.86'"));
 
 console.log(`\nv348 ${pass}/${pass + fail}`);
 if (fail) process.exit(1);

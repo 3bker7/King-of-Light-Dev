@@ -45,9 +45,10 @@ import { privateBooksNet } from './privateBooks';
 import { flooredWage } from './payroll';
 import { getPrivateAdWage } from './privateJobs';
 import { wageFactorFor } from './wagePressure';
+import { applyWageTaxTransform } from './taxPolicy';
 import { computeFoodUnitCost } from './spending';
 import { ageYears } from './citizens';
-import type { Citizen, Cube, PalaceOfPeople, PrivateAd, ThemeId } from './types';
+import type { Citizen, Cube, PalaceOfPeople, PrivateAd, TaxPolicy, ThemeId } from './types';
 
 /**
  * Cap share of last month's treasury operating revenue — FIXED by the
@@ -86,6 +87,9 @@ export interface LivingAllowanceResult {
   palaceOfPeople: PalaceOfPeople;
   recipients: LivingAllowanceRecipient[];
   totalPaid: number;
+  /** V3.76: total measured gap before the cap — due vs paid is the
+   *  honest unmet-need line (cap/treasury shortfall), never hidden. */
+  totalDue: number;
   /** The cap that bound this month (0 when last month had no revenue). */
   capGold: number;
   ledgerItems: Array<{ kind: 'gift'; amount: number; labelAr: string }>;
@@ -124,6 +128,11 @@ export function measureHouseholdIncome(input: {
   /** Mizan م4: the market factor map + the live private ads. */
   wagePressure?: Partial<Record<ThemeId, number>>;
   privateAds?: readonly PrivateAd[];
+  /** V3.76: the king's wage tax/grant decree. When present, wage income
+   *  is measured NET — the amount actually credited after the transform
+   *  (take withholds, grant adds its bonus). Absent = gross, exactly as
+   *  legacy callers measured it. */
+  taxPolicy?: TaxPolicy;
 }): number {
   const cubeById = new Map(input.cubes.map((c) => [c.id, c]));
   let income = 0;
@@ -133,9 +142,10 @@ export function measureHouseholdIncome(input: {
     if (theme) {
       const themeId = theme as ThemeId;
       const base = (WAGE_BY_THEME as Record<string, number>)[theme] ?? 0;
+      let wage: number;
       if (m.employerId != null) {
         const ad = input.privateAds?.find((a) => a.filledBy === m.id);
-        income += ad
+        wage = ad
           ? Math.max(0, Math.floor(ad.wage))
           : getPrivateAdWage(
               themeId,
@@ -143,22 +153,38 @@ export function measureHouseholdIncome(input: {
               wageFactorFor(input.wagePressure, themeId)
             );
       } else {
-        income += flooredWage(
+        wage = flooredWage(
           base,
           input.minimumWageGold,
           wageFactorFor(input.wagePressure, themeId)
         );
       }
+      // V3.76 net cash income: the household lives on the credited wage,
+      // not the gross table wage. A 45% take leaves 55% in hand; a 25%
+      // grant bonus is real income and must not be paid twice.
+      income += input.taxPolicy
+        ? applyWageTaxTransform(wage, input.taxPolicy).credit
+        : wage;
     }
   }
   const ownerIds = new Set(input.members.map((m) => m.id));
+  const cashByOwner = new Map(
+    input.members.map((m) => [m.id, Math.max(0, Math.floor(m.wealth))])
+  );
   for (const cube of input.cubes) {
     if (
       typeof cube.privateOwnerId === 'number' &&
       ownerIds.has(cube.privateOwnerId) &&
       cube.privateBooksLastMonth
     ) {
-      income += Math.max(0, privateBooksNet(cube.privateBooksLastMonth));
+      // V3.76 profit is not liquidity (V3.68 separation): book profit
+      // tied in stock cannot buy this month's food. Count it only up
+      // to the cash the owner actually holds.
+      const bookNet = Math.max(0, privateBooksNet(cube.privateBooksLastMonth));
+      const cash = cashByOwner.get(cube.privateOwnerId) ?? 0;
+      const counted = Math.min(bookNet, cash);
+      income += counted;
+      cashByOwner.set(cube.privateOwnerId, cash - counted);
     }
   }
   return income;
@@ -179,6 +205,8 @@ export function runLivingAllowance(input: {
    * income at the wage actually paid (D5/C6). */
   wagePressure?: Partial<Record<ThemeId, number>>;
   privateAds?: readonly PrivateAd[];
+  /** V3.76: wage decree for net-income measurement (see above). */
+  taxPolicy?: TaxPolicy;
   /** Live silver prices: basket measured at the real food channel
    * cost (30 units/person at 1.5x crops when no shelf exists),
    * not the stale 2-gold index rod. Absent = legacy rod. */
@@ -223,6 +251,7 @@ export function runLivingAllowance(input: {
   const ledgerItems: LivingAllowanceResult['ledgerItems'] = [];
   let remainingCap = capGold;
   let totalPaid = 0;
+  let totalDue = 0;
 
   for (const householdId of householdIds) {
     const members = byHousehold.get(householdId) ?? [];
@@ -235,9 +264,11 @@ export function runLivingAllowance(input: {
       totalMonths: input.totalMonths,
       wagePressure: input.wagePressure,
       privateAds: input.privateAds,
+      taxPolicy: input.taxPolicy,
     });
     const dueGold = Math.max(0, basketGold - incomeGold);
     if (dueGold <= 0) continue;
+    totalDue += dueGold;
     // The head receives: the eldest adult (age, then id — the family's
     // own seniority order).
     const adults = members
@@ -284,6 +315,7 @@ export function runLivingAllowance(input: {
     palaceOfPeople: goldSlice.palaceOfPeople,
     recipients,
     totalPaid,
+    totalDue,
     capGold,
     ledgerItems,
   };

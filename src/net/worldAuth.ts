@@ -1,5 +1,9 @@
 import { computeProvinces } from '../game/provinces';
-import { buildKingdomShape, kingdomShapeWire } from '../game/kingdomShape';
+import {
+  buildKingdomShape,
+  kingdomShapeWire,
+  sanitizeKingdomShape,
+} from '../game/kingdomShape';
 import { terrainSeedForIdentity } from '../game/openWorld';
 import type { GameState } from '../game/types';
 import { getFirebaseServices, isOnlineWorldEnabled } from './firebase';
@@ -169,8 +173,26 @@ export async function publishKingdomShape(uid: string, state: GameState): Promis
         await setDoc(ref, { uid, ...wire });
       }
       const back = await getDoc(ref);
-      const cells = back.exists() ? (back.data() as { cells?: unknown[] }).cells : null;
-      if (Array.isArray(cells) && cells.length === wire.cells.length) return true;
+      if (!back.exists()) continue;
+      // V3.86: verify the whole published truth, not only cell
+      // count — land, counts, clothes cap/total, faces and bridges
+      // must survive the round trip before publish is called done.
+      const expected = sanitizeKingdomShape(wire);
+      const actual = sanitizeKingdomShape(back.data());
+      const canonical = (value: unknown): string => {
+        if (Array.isArray(value)) {
+          return `[${value.map(canonical).join(',')}]`;
+        }
+        if (value && typeof value === 'object') {
+          return `{${Object.entries(value as Record<string, unknown>)
+            .filter(([, v]) => v !== undefined)
+            .sort(([a], [b]) => a.localeCompare(b))
+            .map(([k, v]) => `${JSON.stringify(k)}:${canonical(v)}`)
+            .join(',')}}`;
+        }
+        return JSON.stringify(value) ?? 'null';
+      };
+      if (canonical(actual) === canonical(expected)) return true;
     } catch (err) {
       console.warn('[noor] kingdom shape publish failed', err);
     }

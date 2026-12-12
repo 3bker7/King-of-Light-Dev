@@ -470,6 +470,16 @@ export interface InvestmentPlan {
   planTotal: number;
   grantAsk: number;
   selfContribution: number;
+  /** V3.77 separation: productive asset (land + project). */
+  assetCostGold: number;
+  /** Financing asked for the asset leg only. */
+  assetFinancingGold: number;
+  /** Financing asked for the working-capital leg only. */
+  workingCapitalFinancingGold: number;
+  /** Reserve the founder holds from his OWN wealth. */
+  reserveSelfGold: number;
+  /** Reserve he cannot yet hold — named, never financed. */
+  reserveShortfallGold: number;
 }
 export function computeInvestmentPlan(input: {
   citizen: Citizen;
@@ -512,14 +522,35 @@ export function computeInvestmentPlan(input: {
   const workingCapitalGold = 2 * crewWageMonth + crew;
   const planTotal = landPrice + projectCost + workingCapitalGold + reserveGold;
   const selfContribution = Math.max(0, Math.floor(input.citizen.wealth));
+  // V3.77 grant separation (ChatGPT HOLD): financing funds the
+  // productive asset and the working capital, NEVER the founder's
+  // reserve. His wealth covers the reserve first; only what remains
+  // counts toward asset + working capital, and the ask is the deficit
+  // of those two legs alone. A reserve he cannot hold is a named
+  // shortfall and an honest block — not a grant manufacturing his
+  // safety cushion, and never automatic debt.
+  const assetCostGold = landPrice + projectCost;
+  const reserveSelfGold = Math.min(selfContribution, reserveGold);
+  const reserveShortfallGold = reserveGold - reserveSelfGold;
+  const selfForAssetAndCapital = Math.max(0, selfContribution - reserveGold);
+  const assetFinancingGold = Math.max(0, assetCostGold - selfForAssetAndCapital);
+  const workingCapitalFinancingGold = Math.max(
+    0,
+    workingCapitalGold - Math.max(0, selfForAssetAndCapital - assetCostGold)
+  );
   return {
     landPrice,
     projectCost,
     reserveGold,
     workingCapitalGold,
     planTotal,
-    grantAsk: Math.max(0, planTotal - selfContribution),
+    grantAsk: assetFinancingGold + workingCapitalFinancingGold,
     selfContribution,
+    assetCostGold,
+    assetFinancingGold,
+    workingCapitalFinancingGold,
+    reserveSelfGold,
+    reserveShortfallGold,
   };
 }
 
@@ -1033,8 +1064,9 @@ export function runMonthlyLandRequests(input: {
     });
 
     const best = candidates.find((cand) =>
-      cand.plan.grantAsk <= 0 ||
-      (grantSlotUsed < GRANT_REQUESTS_PER_MONTH && cand.plan.grantAsk <= grantCap)
+      cand.plan.reserveShortfallGold <= 0 &&
+      (cand.plan.grantAsk <= 0 ||
+        (grantSlotUsed < GRANT_REQUESTS_PER_MONTH && cand.plan.grantAsk <= grantCap))
     );
     if (!best) continue;
     const newReq: LandRequest = {
@@ -1054,6 +1086,8 @@ export function runMonthlyLandRequests(input: {
       totalCost: best.price + best.plan.projectCost,
       crewNeeded: THEMES[theme]?.workers ?? 1,
       grantAsk: best.plan.grantAsk,
+      assetFinancingGold: best.plan.assetFinancingGold,
+      workingCapitalFinancingGold: best.plan.workingCapitalFinancingGold,
       reserveGold: best.plan.reserveGold,
       workingCapitalGold: best.plan.workingCapitalGold,
       projectCost: best.plan.projectCost,
@@ -1101,6 +1135,9 @@ export function resolveLandRequest(input: {
    *  rich_musharaka advances a rich citizen's own liquidity. */
   financeKind?: InvestmentFinanceKind;
   partnerCitizenId?: number | null;
+  /** V3.77: live prices + payroll for the approval recompute. */
+  prices?: PriceMap;
+  payrollDueGold?: number;
 }): {
   cubes: Cube[];
   citizens: Citizen[];
@@ -1198,10 +1235,62 @@ export function resolveLandRequest(input: {
   const capReached =
     countPrivatePlots(input.cubes) >= getPrivatePlotCap(input.cubes);
 
-  // V3.55: the grant ask is part of the request; a treasury that
-  // cannot cover it blocks approval honestly — the request stays
-  // pending and no gold moves, instead of lapsing silently.
-  const grantAsk = Math.max(0, Math.floor(req.grantAsk ?? 0));
+  // V3.77 approval recompute (ChatGPT HOLD): the stored ask is stale
+  // the moment wealth or prices move. Recompute the whole plan from
+  // live state — founder wealth, live crown plot price, live prices —
+  // and re-apply every gate: reserve held from his own money, 65%
+  // self share of land+project, and the wage-cover cap. Any failure
+  // blocks honestly with the request pending; no automatic debt.
+  const livePlan = citizen && cube
+    ? computeInvestmentPlan({
+        citizen,
+        landPrice: req.price,
+        crownPlotPrice: getCubePurchasePrice(input.cubes, cube),
+        themeId: req.businessThemeId,
+        prices: input.prices,
+      })
+    : null;
+  const grantAsk = livePlan ? livePlan.grantAsk : Math.max(0, Math.floor(req.grantAsk ?? 0));
+  const blocked = (reasonAr: string) => ({
+    cubes: input.cubes,
+    citizens: input.citizens,
+    landRequests: input.landRequests,
+    policeRecords: input.policeRecords,
+    gold: input.gold,
+    citizenWealth: sumCitizenWealth(input.citizens),
+    resolved: false,
+    approved: false,
+    ledgerItem: null,
+    ledgerItems: [],
+    blockedReasonAr: reasonAr,
+    grantPaid: 0,
+    contract: null,
+  });
+  if (livePlan && livePlan.reserveShortfallGold > 0) {
+    return blocked(
+      `احتياطي المؤسس (${livePlan.reserveGold} ذهب) يجب أن يكون من ماله — ينقصه ${livePlan.reserveShortfallGold} ذهب، والتمويل لا يموّل الاحتياطي أبداً. الطلب باقٍ حتى يدّخره`
+    );
+  }
+  if (
+    livePlan && citizen &&
+    citizen.wealth + (citizen.wageSilver ?? 0) / 100 <
+      SELF_CONTRIBUTION_SHARE * (req.price + livePlan.projectCost)
+  ) {
+    return blocked(
+      `مساهمة المؤسس الذاتية أقل من 65٪ من الأرض والمشروع الآن — الطلب باقٍ حتى يدّخر حصته`
+    );
+  }
+  if (grantAsk > 0 && input.payrollDueGold !== undefined) {
+    const cap = grantCapGold({
+      treasuryGold: input.gold,
+      payrollDueGold: input.payrollDueGold,
+    });
+    if (grantAsk > cap) {
+      return blocked(
+        `التمويل المطلوب الآن (${grantAsk} ذهب) يتجاوز سقف فائض الخزينة فوق تغطية الرواتب (${cap} ذهب) — الطلب باقٍ، لا يُمسّ صندوق الأجور`
+      );
+    }
+  }
   // V3.75: the deficit is financed, never gifted. Default qard hasan;
   // a rich partner advances his own liquidity instead of the treasury.
   const financeKind: InvestmentFinanceKind =
@@ -1213,7 +1302,7 @@ export function resolveLandRequest(input: {
           citizens: input.citizens,
           founderId: req.citizenId,
           amountGold: grantAsk,
-          reserveGold: req.reserveGold ?? 0,
+          reserveGold: livePlan?.reserveGold ?? req.reserveGold ?? 0,
         })
       : null;
   if (
@@ -1494,8 +1583,8 @@ export function resolveLandRequest(input: {
             partnerCitizenId: partner ? partner.id : null,
             cubeId: cube.id,
             amountGold: grantMoved,
-            planTotal: req.planTotal ?? req.price + (req.projectCost ?? 0),
-            projectCost: req.projectCost ?? Math.max(0, req.totalCost - req.price),
+            planTotal: livePlan?.planTotal ?? req.planTotal ?? req.price + (req.projectCost ?? 0),
+            projectCost: livePlan?.projectCost ?? req.projectCost ?? Math.max(0, req.totalCost - req.price),
             month: currentMonth,
           })
         : null,

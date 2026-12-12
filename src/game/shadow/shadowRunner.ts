@@ -144,7 +144,7 @@ function runOneMonth(rec: ShadowKingdomRecord, worldSeed: number, policy: KingPo
   const { restored } = simulateOfflineProgress(
     persisted,
     rec.nowMs + SHADOW_MONTH_MS,
-    { legacySimulation: true }
+    { legacySimulation: true, absenceShield: false }
   );
   next = hydrateGameState(restored);
   next = driftReputationMonthly(next);

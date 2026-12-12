@@ -23,7 +23,7 @@ import { serializeGameState } from '../src/game/save';
 
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
-ok(GAME_VERSION === 'V3.92', `plain version V3.92 (got ${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.94', `plain version checkpoint V3.94 (got ${GAME_VERSION})`);
 
 const ctx = (over: Partial<ProductionContext> = {}): ProductionContext => ({
   tick: 10, locationId: 'work-1', ownerId: 'maker-1', custodyId: 'maker-1',

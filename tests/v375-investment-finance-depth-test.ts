@@ -176,8 +176,8 @@ check('treasury too thin -> crown alternatives blocked honestly, rich still open
   });
   check('default approval creates a repayable qard contract (no free money)',
     res.approved && res.contract?.kind === 'qard_hasan' &&
-    res.contract.outstandingGold === 50 &&
-    res.gold === gold0 - 50 + landPrice, JSON.stringify(res.contract));
+    res.contract.outstandingGold === res.grantPaid && res.grantPaid > 0 &&
+    res.gold === gold0 - res.grantPaid + landPrice, JSON.stringify(res.contract));
   const res2: any = resolveLandRequest({
     cubes: s.cubes, citizens, landRequests: [req], policeRecords: [],
     gold: gold0, totalMonths: s.totalMonths, requestId: req.id, approve: true,
@@ -186,7 +186,7 @@ check('treasury too thin -> crown alternatives blocked honestly, rich still open
   const partnerAfter = res2.citizens.find((c: any) => c.id === partner.id);
   check('rich partner funds deficit from his own wealth; treasury gains land only',
     res2.approved && res2.contract?.kind === 'rich_musharaka' &&
-    partnerAfter.wealth === 350 && res2.gold === gold0 + landPrice,
+    partnerAfter.wealth === 400 - res2.grantPaid && res2.gold === gold0 + landPrice,
     `partner=${partnerAfter?.wealth} gold=${res2.gold}`);
 }
 

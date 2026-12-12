@@ -40,6 +40,7 @@ import { StockOverlay } from './components/StockOverlay';
 import { DevNewsPanel } from './components/DevNewsPanel';
 import { PerfOverlayChip } from './components/perf';
 import { GAME_VERSION, installUpdateGuard, setUpdateGuardBusy } from './game/updateGuard';
+import { initializeGame, type InitializedGame } from './game/initializeGame';
 import { getLastFramePacingStats } from './game/framePacing';
 import { getPerfRecorder, startPerfRecorder } from './game/perfRecorder';
 import { getRenderDiagnostics } from './world3d/renderDiagnostics';
@@ -59,7 +60,12 @@ const WorldCanvas = lazy(() =>
 );
 import { WorldMapOverlay } from './components/WorldMapOverlay';
 import { localPlayerId, neighbourPlacements } from './game/openWorld';
-import { shapeBuildingSummaryAr } from './game/kingdomShape';
+import {
+  hasPublishedKingdomShapeData,
+  MAX_PUBLISHED_APPEARANCES,
+  shapeBuildingSummaryAr,
+  visitTruth,
+} from './game/kingdomShape';
 import { playAudioCue } from './game/audio';
 import { isDeveloperAccount } from './game/developer';
 import {
@@ -130,7 +136,6 @@ import {
   planConstructionFunding,
 } from './game/construction';
 import {
-  appendSaveTamperNotice,
   createFreshGameState,
   gameReducer,
   hydrateGameState,
@@ -153,7 +158,6 @@ import {
 } from './game/placementValidity';
 import type { BridgeKind } from './game/bridges';
 import {
-  loadPersistedSaveWithStatus,
   saveGameToStorage,
   serializeGameState,
   simulateOfflineProgress,
@@ -305,51 +309,6 @@ import {
   type WorldNewsletter,
 } from './net/worldTypes';
 
-function initializeGame(): {
-  initialState: GameState;
-  initialAwayReport: AwayReportData | null;
-  pendingAbsenceSave: PersistedSaveData | null;
-  /** B71: the entry screen needs to know whether a kingdom already
-   * existed on this device (drives «لقد عدت» and the returning scene). */
-  hadSave: boolean;
-} {
-  const { save: saved, tampered } = loadPersistedSaveWithStatus();
-  if (!saved) {
-    // S7: first launch is a real new game — roll the genesis endowment.
-    const freshNow = Date.now();
-    // Complaints FIX 4: the learning flag is ON for live kingdoms — the
-    // chain-5 adoption (ADOPT-WITH-CONDITIONS, S1–S12) approved the
-    // model as the live conversation layer, and both live fresh-kingdom
-    // paths used to drop the flag (absent = OFF), so the approved model
-    // never reached the player. Saved kingdoms keep their stored flag;
-    // shadow/test geneses stay OFF deliberately (untouched).
-    const fresh = createFreshGameState(freshNow, freshNow, undefined, true);
-    return {
-      // Mega-audit Tier 3 anti-cheat: a hand-edited save was rejected
-      // and quarantined by the loader — the fresh kingdom carries the
-      // plain-language notice explaining why it restarted.
-      initialState: tampered ? appendSaveTamperNotice(fresh) : fresh,
-      initialAwayReport: null,
-      pendingAbsenceSave: null,
-      hadSave: false,
-    };
-  }
-  // V3.93: never settle an absence from the device clock at boot.
-  // Hydrate the save exactly as stored; the trusted-time gate below
-  // settles it once an external clock sample exists, or declares it
-  // untrusted and grants nothing. Tick/save/cloud stay frozen until
-  // then, so no anchor can be overwritten while waiting.
-  return {
-    initialState: hydrateGameState(saved),
-    initialAwayReport: null,
-    // Always gate a stored kingdom: a device clock moved back to
-    // near lastSavedAt must not hide a long real absence. The gate
-    // is silent while checking; only an untrusted result declares.
-    pendingAbsenceSave: saved,
-    hadSave: true,
-  };
-}
-
 function findNearestCube(
   cubes: Cube[],
   predicate: (cube: Cube) => boolean
@@ -399,15 +358,12 @@ function placementContextOf(state: {
   };
 }
 
-export default function App() {
-  const initRef = useRef<{
-    initialState: GameState;
-    initialAwayReport: AwayReportData | null;
-    pendingAbsenceSave: PersistedSaveData | null;
-    hadSave: boolean;
-  } | null>(null);
+export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
+  const initRef = useRef<InitializedGame | null>(null);
   if (!initRef.current) {
-    initRef.current = initializeGame();
+    // V3.86: boot passes the phased initialization (screen painted
+    // first); a direct mount still initializes synchronously.
+    initRef.current = bootInit ?? initializeGame();
   }
 
   const worldRef = useRef<WorldCanvasHandle | null>(null);
@@ -811,13 +767,14 @@ export default function App() {
     // published floor/terrain, so every cube's owner/feature/theme
     // is in the signature and republishes live to visitors.
     const sig = state.cubes
-      .map((c) => `${c.owner}:${c.naturalFeature ?? ''}:${c.themeId ?? ''}/${c.secondThemeId ?? ''}`)
+      .map((c) => `${c.id},${c.row},${c.col}:${c.owner}:${c.naturalFeature ?? ''}:${c.themeId ?? ''}/${c.secondThemeId ?? ''}:${c.pastureAnimal ?? ''}`)
       .join('|') + `#${state.visualSelection.packageId}:${JSON.stringify(state.visualSelection.overrides)}:${state.population}`
-      // V3.48/V3.87: real citizen clothes republish the moment they
-      // change (wardrobe/class/wealth/job/age/gender identity) — the
-      // effect watches citizens+totalMonths, signature-gated so an
-      // unchanged kingdom never republishes.
-      + `#${state.totalMonths}:` + state.citizens.slice(0, 28)
+      // Real citizen clothes republish the moment they change.
+      // V3.86: citizens/totalMonths are effect dependencies below;
+      // before, wardrobe-only changes never reran this effect.
+      // The declared performance cap is named in the shape itself.
+      + `#${state.totalMonths}:${state.citizens.length}:`
+      + state.citizens.slice(0, MAX_PUBLISHED_APPEARANCES)
         .map((c) => `${c.id},${c.gender},${c.birthMonth},${c.jobThemeId ?? ''},${c.wealth},${c.wealthClass ?? ''},${JSON.stringify(c.wardrobe ?? null)}`)
         .join(';')
       // V3.53: building a bridge republishes live to visitors.
@@ -878,11 +835,22 @@ export default function App() {
   // V3.43: banner announces the SAME shape the engine renders,
   // live — a click-time snapshot went stale when a merge/fetch
   // updated his buildings, so announced != drawn.
+  const visitingRecord = visitingKingdom
+    ? worldKingdoms.find((k) => k.uid === visitingKingdom.uid)
+    : undefined;
   const visitingBuildingsAr = visitingKingdom
-    ? shapeBuildingSummaryAr(
-        worldKingdoms.find((k) => k.uid === visitingKingdom.uid)?.shape)
+    ? shapeBuildingSummaryAr(visitingRecord?.shape)
       || visitingKingdom.buildingsAr
     : '';
+  const visitingTruth = visitingKingdom
+    ? visitTruth(visitingRecord?.shape, {
+        registryPopulation: visitingRecord?.population,
+        registryUpdatedAt: visitingRecord?.updatedAt,
+        patternPublished:
+          visitingRecord?.shape?.land?.pattern !== null
+          && visitingRecord?.shape?.land?.pattern !== undefined,
+      })
+    : null;
   // V3.44 (owner): the visit is live/dynamic — everything the
   // owner does (build/demolish/skin/people/terrain) is heard in
   // its moment. One bounded listener pair on his docs, only
@@ -4047,8 +4015,13 @@ export default function App() {
             )}
             {visitingKingdom && (
               <div className="absolute bottom-24 sm:bottom-20 inset-x-0 z-30 flex justify-center pointer-events-none px-3">
-                <div className="pointer-events-auto flex flex-col items-center gap-1 px-3.5 py-2 rounded-2xl bg-[#14524A]/95 border border-[#C9962E] shadow-xl text-white text-xs font-extrabold max-w-full">
-                  <span className="min-w-0 max-w-full truncate">زيارة: {visitingKingdom.nameAr}{visitingBuildingsAr ? ` — ${visitingBuildingsAr}` : ''}{(() => { const apps = worldKingdoms.find((k) => k.uid === visitingKingdom.uid)?.shape?.visual?.appearances; return !apps ? ' · لبس مواطنيه غير منشور بعد' : apps.some((a) => !a.look) ? ' · ملامح مواطنيه غير منشورة بعد' : ''; })()}</span>
+                <div className="pointer-events-auto flex max-h-[48vh] w-full max-w-xl flex-col items-center gap-1 overflow-y-auto px-3.5 py-2 rounded-2xl bg-[#14524A]/95 border border-[#C9962E] shadow-xl text-white text-xs font-extrabold">
+                  <span className="min-w-0 max-w-full text-center leading-5">زيارة: {visitingKingdom.nameAr}{visitingBuildingsAr ? ` — ${visitingBuildingsAr}` : ''}</span>
+                  {visitingTruth && (
+                    <span className="max-w-full text-center text-[11px] font-bold leading-5 opacity-95">
+                      {visitingTruth.noticesAr.join(' · ')}
+                    </span>
+                  )}
                   {/* V3.50: counter on its OWN unclipped line — at the
                       end of the truncate line above, fr/susp/p0 (and
                       mv digits) were cut off the page entirely. */}
@@ -4362,7 +4335,7 @@ export default function App() {
             // distance (embedded shape, then legacy doc), merged in
             // so the ground rendering + banner update in place.
             void fetchKingdomShape(kingdom.uid).then((shape) => {
-              if (!shape?.cells.length) return;
+              if (!hasPublishedKingdomShapeData(shape)) return;
               setWorldKingdoms((prev) => upsertWorldKingdomShape(prev, kingdom, shape));
               setVisitingKingdom((prev) => prev && prev.uid === kingdom.uid
                 ? { ...prev, buildingsAr: shapeBuildingSummaryAr(shape) } : prev);

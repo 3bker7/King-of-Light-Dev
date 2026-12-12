@@ -1364,3 +1364,20 @@ balanced surplus +30.4/mo, rich 9.1%, poverty 44.6, arrears 0;
 investor surplus +45.8/mo, rich 7.7%, poverty 39.8, arrears 0;
 wages full, silverDrift 80000 all runs. Guard:
 tests/v375-investment-finance-depth-test.ts (fail-first, 19 checks).
+
+## V3.76 living allowance net income + silver-drift truth (2026-12-12)
+Silver drift 80000 resolved: it is the probe's own external injection,
+not a mint. The probe adds +400 gold to two citizens' wealth before
+capturing silver0, but totalWorldSilver reads the citizenWealth
+AGGREGATE, which the probe set before the injection; the first monthly
+processor pass recomputes the aggregate from citizens, so the meter
+jumps exactly 800 gold = 80000 silver in month 1 and stays constant.
+Certification silverDelta=0 stands (no such injection there).
+Living allowance now measures NET cash income: wage after the king's
+tax/grant transform (a 45% take no longer reads as full wage; a grant
+bonus is not paid twice), and owner book profit counts only up to cash
+in hand (profit is not liquidity; capital/asset value is not income).
+totalDue recorded beside totalPaid (due-paid = unmet gap), and both
+save sanitizers preserve livingAllowancePaid/Households/Due — dropping
+them made panel and probe read a permanent zero while money moved.
+Guard: tests/v376-living-allowance-net-income-test.ts (fail-first).

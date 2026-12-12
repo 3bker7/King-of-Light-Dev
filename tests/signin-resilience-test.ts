@@ -84,9 +84,9 @@ if (boot) {
     );
   }
   check(
-    "A4: rejecting milestone still settles ('ready')",
+    "A4: rejecting milestone settles as 'failed', never success (V3.86)",
     (await awaitMilestone(Promise.reject(new Error('blocked')), CAP)) ===
-      'ready',
+      'failed',
   );
   {
     const steps = ['fonts', 'save', 'world', 'auth', 'page'] as const;
