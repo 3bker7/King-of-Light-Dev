@@ -1,5 +1,30 @@
 # A concession leaves no mark until the authority sets a rate
 
+> ## CORRECTION, added after the fact: the title and the "before" table below are wrong
+>
+> **A concession does land on a default kingdom.** The claim that it had no handle was my reading, not the model's
+> behaviour, and it came from a mismatch: the experiment ran the model out of a copy taken before the concession was
+> wired into the tax, and called the newer concession module from the repo outside that copy. The module wrote a field the
+> copy never read. Run again from one source tree, the concession bites exactly as designed.
+>
+> The corrected measurement, three seeds, sixty years, a quarter of the crown's take given up every year, the repo's own
+> model with no relief patch in it:
+>
+> | seed | effective rate at year one | first divergence | treasury at year sixty |
+> |---|---|---|---|
+> | 5 | 0.1350 against 0.1800 | treasury, income and the tax take at year 2; prices at 3; poverty at 31 | 146.6 against 124.9 |
+> | 13 | 0.1350 against 0.1800 | treasury, income and the tax take at year 6; prices at 7; poverty at 59 | 100.1 against 84.5 |
+> | 17 | 0.1350 against 0.1800 | treasury, income and the tax take at year 6; prices at 7; poverty at 31; firms at 41 | 245.5 against 197.7 |
+>
+> And the setting makes no difference: an authority with no rate falls back to the settings' eighteen percent, so
+> "unset" and "eighteen percent" give the same numbers, seed for seed.
+>
+> What survives from the pass: the trace module, its tests, and the finding that a concession does leave a permanent mark
+> and in a readable order. What does not survive: the title, the "nothing diverged" row, and the paragraph explaining why
+> a default kingdom could not feel a concession. They are left below as written, not deleted, because a wrong claim that
+> is quietly removed is a wrong claim that will be made again. The treasury figures in the table below are also from the
+> older copy, which carried the relief patch, so they are not comparable with the corrected ones above.
+
 The second of the six ranked candidates from the outside pass, turned into a measured improvement. Every figure is
 measured in the repo.
 
