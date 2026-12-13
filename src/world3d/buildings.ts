@@ -5050,6 +5050,8 @@ export const BUILDING_MODEL_THEMES: ReadonlySet<ThemeId> = new Set<ThemeId>([
   'glass_furnace',
   'coal_mine',
   'steel_furnace',
+  'rubber_grove',
+  'gear_workshop',
   'forest',
   'quarry',
   'iron_mine',
@@ -5232,6 +5234,8 @@ export function createBuildingVisual(
     case 'glass_furnace':
     case 'coal_mine':
     case 'steel_furnace':
+    case 'rubber_grove':
+    case 'gear_workshop':
       bodyGroup = buildWorkshop(lib);
       break;
     case 'forest':
@@ -5321,6 +5325,8 @@ export function createBuildingVisual(
     themeId === 'glass_furnace' ||
     themeId === 'coal_mine' ||
     themeId === 'steel_furnace' ||
+    themeId === 'rubber_grove' ||
+    themeId === 'gear_workshop' ||
     themeId === 'pasture' ||
     themeId === 'bakery' ||
     themeId === 'restaurant' ||

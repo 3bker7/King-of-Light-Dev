@@ -237,6 +237,8 @@ export const CHAIN_RECIPES: Partial<Record<ThemeId, ChainRecipe>> = {
   shoe_workshop: {
     inputResource: 'leather',
     inputAmount: 2,
+    altInputResource: 'rubber',
+    altInputAmount: 2,
     usesWarehouseWater: 0,
     outputResource: 'shoes',
     outputAmount: 2,
@@ -264,6 +266,8 @@ export const CHAIN_RECIPES: Partial<Record<ThemeId, ChainRecipe>> = {
     inputAmount: 0,
     usesWarehouseWater: 0,
     warehouseInputs: [{ resource: 'wood', amount: 2 }],
+    altWarehouseInputs: [{ resource: 'gears', amount: 1 }],
+    altOutputAmount: 3,
     outputResource: 'tools',
     outputAmount: 1,
   },
@@ -315,6 +319,11 @@ export const CHAIN_RECIPES: Partial<Record<ThemeId, ChainRecipe>> = {
   // blacksmith prefers steel (3 tools) over iron (2 tools).
   coal_mine: { inputResource: null, inputAmount: 0, usesWarehouseWater: 0, outputResource: 'coal', outputAmount: 2 },
   steel_furnace: { inputResource: null, inputAmount: 0, usesWarehouseWater: 0, warehouseInputs: [{ resource: 'iron', amount: 1 }, { resource: 'coal', amount: 1 }], outputResource: 'steel', outputAmount: 2 },
+  // V3.146 rubber+gears: grove 2 water -> 2 rubber/240s (shoe
+  // soles substitute leather); workshop 1 steel + 1 copper ->
+  // 2 gears/240s (carpenter mechanized 3 tools vs 1 wood).
+  rubber_grove: { inputResource: null, inputAmount: 0, usesWarehouseWater: 2, outputResource: 'rubber', outputAmount: 2 },
+  gear_workshop: { inputResource: null, inputAmount: 0, usesWarehouseWater: 0, warehouseInputs: [{ resource: 'steel', amount: 1 }, { resource: 'copper', amount: 1 }], outputResource: 'gears', outputAmount: 3 },
   cafe: {
     inputResource: 'crops',
     inputAmount: 1,
@@ -510,6 +519,8 @@ export const CHAIN_THEME_IDS: readonly ThemeId[] = [
   'glass_furnace',
   'coal_mine',
   'steel_furnace',
+  'rubber_grove',
+  'gear_workshop',
 ];
 
 export function isChainTheme(themeId: ThemeId | null): themeId is ThemeId {
@@ -534,8 +545,10 @@ export const CHAIN_STORE_THEME_IDS: readonly ThemeId[] = [
   'warehouse_bldg',
 ];
 
+const CHAIN_STORE_THEME_SET = new Set<ThemeId>(CHAIN_STORE_THEME_IDS);
 export function isChainStoreTheme(themeId: ThemeId | null): themeId is ThemeId {
-  return themeId !== null && CHAIN_STORE_THEME_IDS.includes(themeId);
+  // V3.146 cert-speed: hot tick path, O(1) set vs linear scan.
+  return themeId !== null && CHAIN_STORE_THEME_SET.has(themeId);
 }
 
 /** E5 tools foundation: goods families at data level. */
@@ -549,6 +562,8 @@ export const GOODS_FAMILY_BY_RESOURCE: Partial<Record<ResourceKey, string>> = {
   glass: 'intermediate',
   coal: 'intermediate',
   steel: 'intermediate',
+  rubber: 'intermediate',
+  gears: 'intermediate',
   wheat: 'intermediate',
   flour: 'intermediate',
   bread: 'final_food',
@@ -646,6 +661,14 @@ export const PROFESSION_TOOL_SLOTS: Partial<Record<ThemeId, ProfessionToolSlot[]
   steel_furnace: [
     { toolId: 'crucible', nameAr: 'بوتقة الصلب', family: 'tools', consumable: false },
     { toolId: 'steel_tongs', nameAr: 'ملقط الصلب', family: 'tools', consumable: false },
+  ],
+  rubber_grove: [
+    { toolId: 'tapping_knife', nameAr: 'سكين شق المطاط', family: 'tools', consumable: false },
+    { toolId: 'latex_cups', nameAr: 'أوعية العصارة', family: 'tools', consumable: true },
+  ],
+  gear_workshop: [
+    { toolId: 'lathe', nameAr: 'مخرطة التروس', family: 'tools', consumable: false },
+    { toolId: 'calipers', nameAr: 'فرجار قياس', family: 'tools', consumable: false },
   ],
   cafe: [
     { toolId: 'coffee_pot', nameAr: 'ركوة / إبريق تحضير', family: 'tools', consumable: false },
@@ -995,6 +1018,8 @@ export const CHAIN_RESOURCE_KEYS: readonly ChainResourceKey[] = [
   'glass',
   'coal',
   'steel',
+  'rubber',
+  'gears',
   'lamb',
   'beef',
 ];
@@ -1026,6 +1051,8 @@ function emptyStore(): BuildingStore {
     glass: 0,
     coal: 0,
     steel: 0,
+    rubber: 0,
+    gears: 0,
     lamb: 0,
     beef: 0,
   };
@@ -1158,6 +1185,8 @@ export function sanitizeChainStateOnHydrate(
         glass: sanitizeAmount(s.glass),
         coal: sanitizeAmount(s.coal),
         steel: sanitizeAmount(s.steel),
+        rubber: sanitizeAmount(s.rubber),
+        gears: sanitizeAmount(s.gears),
         lamb: sanitizeAmount(s.lamb),
         beef: sanitizeAmount(s.beef),
       };
@@ -2490,6 +2519,8 @@ const ORDER_RESOURCE_AR: Record<ChainResourceKey, string> = {
   glass: 'زجاج',
   coal: 'فحم',
   steel: 'صلب',
+  rubber: 'مطاط',
+  gears: 'تروس',
   lamb: 'لحم ضأن',
   beef: 'لحم بقر',
 };
@@ -3509,6 +3540,13 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
               : kind === 'wool'
                 ? (recipe.alt2InputAmount ?? recipe.inputAmount)
                 : recipe.inputAmount;
+        } else if (themeId === 'shoe_workshop' && recipe.altInputResource) {
+          // V3.146 rubber soles: leather preferred, rubber stocked
+          // substitute; never mixed, citizens wear either shoe.
+          if (store.leather < recipe.inputAmount && store.rubber >= (recipe.altInputAmount ?? 2)) {
+            chosenInput = 'rubber';
+            chosenAmount = recipe.altInputAmount ?? 2;
+          }
         } else if (themeId === 'cafe' && recipe.altInputResource) {
           const kind = pickCafeInputKind(store, input.prices);
           if (!kind) { setShortage('no_crops'); continue; }
@@ -4186,7 +4224,9 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   dispatchFlow('brick_kiln', 'brick', ['shop', 'grand_market'], true);
   dispatchFlow('glass_furnace', 'glass', ['shop', 'grand_market'], true);
   dispatchFlow('coal_mine', 'coal', ['steel_furnace', 'shop', 'grand_market'], true);
-  dispatchFlow('steel_furnace', 'steel', ['shop', 'grand_market'], true);
+  dispatchFlow('steel_furnace', 'steel', ['gear_workshop', 'shop', 'grand_market'], true);
+  dispatchFlow('rubber_grove', 'rubber', ['shoe_workshop', 'shop', 'grand_market'], true);
+  dispatchFlow('gear_workshop', 'gears', ['shop', 'grand_market'], true);
   dispatchFlow('shop', 'tea', ['cafe'], false);
   dispatchFlow('grand_market', 'tea', ['cafe'], false);
   dispatchFlow('shop', 'wool', ['weaver'], false);
@@ -4401,10 +4441,10 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   // path, no leg — the shelf stays empty and the shortage cause chain
   // (foodChannel.ts) says exactly that.
   if (palace && palaceCubeId >= 0) {
-    type RestockKey = 'fish' | 'crops' | 'fruit' | 'dates' | 'honey' | 'tea' | 'wool' | 'brick' | 'glass' | 'coal' | 'steel' | 'lamb' | 'beef' | 'bread' | 'seeds';
+    type RestockKey = 'fish' | 'crops' | 'fruit' | 'dates' | 'honey' | 'tea' | 'wool' | 'brick' | 'glass' | 'coal' | 'steel' | 'rubber' | 'gears' | 'lamb' | 'beef' | 'bread' | 'seeds';
     const RESTOCK_GOODS: Partial<Record<ThemeId, readonly RestockKey[]>> = {
-      shop: ['fish', 'crops', 'fruit', 'dates', 'honey', 'tea', 'wool', 'brick', 'glass', 'coal', 'steel', 'lamb', 'beef', 'bread', 'seeds'],
-      grand_market: ['fish', 'crops', 'fruit', 'dates', 'honey', 'tea', 'wool', 'brick', 'glass', 'coal', 'steel', 'lamb', 'beef', 'bread', 'seeds'],
+      shop: ['fish', 'crops', 'fruit', 'dates', 'honey', 'tea', 'wool', 'brick', 'glass', 'coal', 'steel', 'rubber', 'gears', 'lamb', 'beef', 'bread', 'seeds'],
+      grand_market: ['fish', 'crops', 'fruit', 'dates', 'honey', 'tea', 'wool', 'brick', 'glass', 'coal', 'steel', 'rubber', 'gears', 'lamb', 'beef', 'bread', 'seeds'],
       restaurant: ['bread', 'lamb', 'beef'],
       cafe: ['crops', 'tea'],
     };

@@ -47,6 +47,8 @@ export type ThemeId =
   | 'glass_furnace'
   | 'coal_mine'
   | 'steel_furnace'
+  | 'rubber_grove'
+  | 'gear_workshop'
   | 'pasture'
   | 'sea'
   | 'well'
@@ -112,6 +114,8 @@ export type ResourceKey =
   | 'glass'
   | 'coal'
   | 'steel'
+  | 'rubber'
+  | 'gears'
   | 'lamb'
   | 'beef'
   | 'bread'
@@ -154,6 +158,8 @@ export type TradedResourceKey =
   | 'glass'
   | 'coal'
   | 'steel'
+  | 'rubber'
+  | 'gears'
   | 'lamb'
   | 'beef'
   | 'bread'
@@ -456,6 +462,8 @@ export interface BuildingStore {
   glass: number;
   coal: number;
   steel: number;
+  rubber: number;
+  gears: number;
   lamb: number;
   beef: number;
 }
@@ -493,6 +501,8 @@ export type ChainResourceKey =
   | 'glass'
   | 'coal'
   | 'steel'
+  | 'rubber'
+  | 'gears'
   | 'lamb'
   | 'beef';
 

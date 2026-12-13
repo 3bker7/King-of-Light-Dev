@@ -326,6 +326,8 @@ export const BASE_BUY_PRICES: PriceMap = {
   glass: 20,
   coal: 12,
   steel: 20,
+  rubber: 16,
+  gears: 20,
   lamb: 16,
   beef: 20,
   bread: 20,
@@ -371,6 +373,8 @@ export const ALL_RESOURCES: ResourceKey[] = [
   'glass',
   'coal',
   'steel',
+  'rubber',
+  'gears',
   'lamb',
   'beef',
   'bread',
@@ -411,6 +415,8 @@ export const TRADED_RESOURCES: TradedResourceKey[] = [
   'glass',
   'coal',
   'steel',
+  'rubber',
+  'gears',
   'lamb',
   'beef',
   'bread',
@@ -679,6 +685,23 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
     id: 'steel_furnace', category: 'industry', footprint: 'full', cost: 110,
     materialCosts: { stone: 2, iron: 1 }, cycleSeconds: 240, outputResource: 'steel',
     outputAmount: 2, inputs: [{ resource: 'iron', amount: 1 }, { resource: 'coal', amount: 1 }],
+    workers: 2, unlockLevel: 2,
+  },
+  // V3.146 rubber+gears closes the 10: grove 2 water -> 2 rubber
+  // /240s (difficulty 4, thirsty trees); gear workshop 1 steel +
+  // 1 copper -> 2 gears/240s (difficulty 5, two chains). Rubber
+  // soles substitute leather in shoes; gears mechanize carpentry
+  // (3 tools vs 1 wood); leather/wood/manual alternatives remain.
+  rubber_grove: {
+    id: 'rubber_grove', category: 'food', footprint: 'full', cost: 80,
+    materialCosts: { wood: 2 }, cycleSeconds: 240, outputResource: 'rubber',
+    outputAmount: 2, inputs: [{ resource: 'water', amount: 2 }],
+    workers: 2, unlockLevel: 2,
+  },
+  gear_workshop: {
+    id: 'gear_workshop', category: 'industry', footprint: 'full', cost: 120,
+    materialCosts: { stone: 2, iron: 1 }, cycleSeconds: 240, outputResource: 'gears',
+    outputAmount: 3, inputs: [{ resource: 'steel', amount: 1 }, { resource: 'copper', amount: 1 }],
     workers: 2, unlockLevel: 2,
   },
   pasture: {
@@ -1240,6 +1263,8 @@ export const WAGE_BY_THEME: Partial<Record<ThemeId, number>> = {
   glass_furnace: 14,
   coal_mine: 12,
   steel_furnace: 16,
+  rubber_grove: 12,
+  gear_workshop: 16,
   pasture: 10,
   forest: 10,
   warehouse_bldg: 10,
@@ -1291,6 +1316,8 @@ export const CATEGORY_THEMES: Record<ThemeCategory, ThemeId[]> = {
     'glass_furnace',
     'coal_mine',
     'steel_furnace',
+    'rubber_grove',
+    'gear_workshop',
     'pasture',
     'sea',
     'well',
@@ -1310,7 +1337,7 @@ export const CATEGORY_THEMES: Record<ThemeCategory, ThemeId[]> = {
     'gem_mine',
     'oil_well',
   ],
-  industry: ['house', 'warehouse_bldg', 'workshop', 'jeweler', 'weaver', 'clothing_factory', 'tannery', 'shoe_workshop', 'blacksmith', 'carpenter', 'brick_kiln', 'glass_furnace', 'coal_mine', 'steel_furnace'],
+  industry: ['house', 'warehouse_bldg', 'workshop', 'jeweler', 'weaver', 'clothing_factory', 'tannery', 'shoe_workshop', 'blacksmith', 'carpenter', 'brick_kiln', 'glass_furnace', 'coal_mine', 'steel_furnace', 'rubber_grove', 'gear_workshop'],
   trade: ['shop', 'grand_market', 'trade_office', 'hotel', 'clothing_shop'],
   welfare: ['mosque', 'theater', 'garden', 'clinic', 'school', 'cemetery'],
 };
@@ -1346,6 +1373,8 @@ export const MATERIAL_PRODUCER_THEME: Partial<Record<TradedResourceKey, ThemeId>
   glass: 'glass_furnace',
   coal: 'coal_mine',
   steel: 'steel_furnace',
+  rubber: 'rubber_grove',
+  gears: 'gear_workshop',
 };
 
 /**
@@ -1572,6 +1601,8 @@ export function createEmptyWarehouse(): Warehouse {
     glass: 0,
     coal: 0,
     steel: 0,
+    rubber: 0,
+    gears: 0,
     lamb: 0,
     beef: 0,
     bread: 0,
@@ -1619,6 +1650,8 @@ export function createEmptyTradeVolumes(): TradeVolumeMap {
     glass: 0,
     coal: 0,
     steel: 0,
+    rubber: 0,
+    gears: 0,
     lamb: 0,
     beef: 0,
     bread: 0,
@@ -1668,6 +1701,8 @@ export const THEME_PROFESSION_AR: Partial<Record<ThemeId, string>> = {
   glass_furnace: 'الزجّاج',
   coal_mine: 'عامل منجم الفحم',
   steel_furnace: 'صانع الصلب',
+  rubber_grove: 'جامع المطاط',
+  gear_workshop: 'صانع التروس',
   cotton_farm: 'المزارع',
   flax_farm: 'المزارع',
   pasture: 'الراعي',

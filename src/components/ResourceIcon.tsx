@@ -60,6 +60,8 @@ export function ResourceIcon({
     case 'glass':
     case 'coal':
     case 'steel':
+    case 'rubber':
+    case 'gears':
       return <Apple className={className} />;
     case 'lamb':
     case 'beef':
@@ -113,6 +115,8 @@ export function ThemeIcon({ themeId, className = 'w-5 h-5' }: ThemeIconProps) {
     case 'glass_furnace':
     case 'coal_mine':
     case 'steel_furnace':
+    case 'rubber_grove':
+    case 'gear_workshop':
       return <Apple className={className} />;
     case 'pasture':
       return <Beef className={className} />;
@@ -184,6 +188,8 @@ export const THEME_ICON_REGISTERED: ReadonlySet<ThemeId> = new Set<ThemeId>([
   'glass_furnace',
   'coal_mine',
   'steel_furnace',
+  'rubber_grove',
+  'gear_workshop',
   'pasture',
   'sea',
   'well',

@@ -87,6 +87,8 @@ const POSSESSIVE_BY_THEME: Partial<Record<ThemeId, string>> = {
   glass_furnace: 'فرن زجاجه',
   coal_mine: 'منجم فحمه',
   steel_furnace: 'فرن صلبه',
+  rubber_grove: 'بستان مطاطه',
+  gear_workshop: 'ورشة تروسه',
   shop: 'محله',
   clothing_shop: 'محله',
   grand_market: 'سوقه',

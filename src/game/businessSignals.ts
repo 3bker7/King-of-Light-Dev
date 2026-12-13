@@ -56,7 +56,7 @@ export const SIGNAL_PRIORITY: Record<BusinessSignalKind, number> = {
  * job themes diverge materially by the kingdom's real path. */
 export const THEME_PATH: Partial<Record<ThemeId, EconomicPathKind>> = {
   wheat_farm: 'sustenance', mill: 'sustenance', bakery: 'sustenance',
-  pasture: 'sustenance', restaurant: 'sustenance', cafe: 'sustenance', orchard: 'sustenance', palm_grove: 'sustenance', apiary: 'sustenance', tea_farm: 'sustenance', sheep_pasture: 'craft', brick_kiln: 'craft', glass_furnace: 'craft', coal_mine: 'craft', steel_furnace: 'craft',
+  pasture: 'sustenance', restaurant: 'sustenance', cafe: 'sustenance', orchard: 'sustenance', palm_grove: 'sustenance', apiary: 'sustenance', tea_farm: 'sustenance', sheep_pasture: 'craft', brick_kiln: 'craft', glass_furnace: 'craft', coal_mine: 'craft', steel_furnace: 'craft', rubber_grove: 'craft', gear_workshop: 'craft',
   weaver: 'craft', clothing_factory: 'craft', clothing_shop: 'craft',
   tannery: 'craft', shoe_workshop: 'craft', blacksmith: 'craft',
   carpenter: 'craft',
@@ -104,6 +104,8 @@ const THEME_AR: Partial<Record<ThemeId, string>> = {
   glass_furnace: 'فرن الزجاج',
   coal_mine: 'منجم الفحم',
   steel_furnace: 'فرن الصلب',
+  rubber_grove: 'بستان المطاط',
+  gear_workshop: 'ورشة التروس',
 };
 
 const RESOURCE_AR: Record<string, string> = {
@@ -124,6 +126,8 @@ const RESOURCE_AR: Record<string, string> = {
   glass: 'زجاج',
   coal: 'فحم',
   steel: 'صلب',
+  rubber: 'مطاط',
+  gears: 'تروس',
 };
 
 /**
@@ -659,6 +663,8 @@ export function computeBusinessSignals(input: {
     { theme: 'brick_kiln', input: 'stone' },
     { theme: 'glass_furnace', input: 'stone' },
     { theme: 'steel_furnace', input: 'coal' },
+    { theme: 'shoe_workshop', input: 'rubber' },
+    { theme: 'gear_workshop', input: 'steel' },
   ];
   for (const { theme, input: res } of LINK_INPUTS) {
     if (hasThemeBuilding(input.cubes, theme)) continue;
@@ -1066,4 +1072,16 @@ export const RESOURCE_SPECIALIZATION_PROFILES: readonly ResourceSpecializationPr
     futureNeedAr: 'أدوات ومكن وعجل صلب محدد يستخدمه المواطن',
     futureEffectAr: 'إنتاج ونقل أسرع وطلب شراء للأدوات القوية',
     substituteAr: 'أدوات حديد أو خشب الحالية أضعف' },
+  { resource: 'rubber', theme: 'rubber_grove', difficulty: 4,
+    conditionsAr: 'مستوى 2، أشجار عطشى ماء مضاعف كل دورة، جامعون ومعالجة عصارة',
+    limitedAvailabilityAr: 'ماء وحجم 1500مل ودورة بطيئة؛ مملكة عطشى تستورده',
+    futureNeedAr: 'إطارات عجل وعربيات ونعال محددة يستخدمها المواطن',
+    futureEffectAr: 'نقل أسرع وأحذية أمتن وطلب شراء متكرر',
+    substituteAr: 'جلد للأحذية وخشب للعجلات أبطأ' },
+  { resource: 'gears', theme: 'gear_workshop', difficulty: 5,
+    conditionsAr: 'مستوى 2، صلب ونحاس معًا، مخرطة وصانع تروس دقيق',
+    limitedAvailabilityAr: 'يحتاج سلسلتي صلب ونحاس؛ قلة تجمعهما',
+    futureNeedAr: 'مكن وعجل وعربيات محددة يشغلها المواطن',
+    futureEffectAr: 'إنتاج ونقل أسرع وطلب شراء للمكن',
+    substituteAr: 'عمل يدوي وأدوات خشب الحالية أبطأ' },
 ];
