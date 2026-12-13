@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+let n=0; const ok=(c:boolean,m:string)=>{assert.ok(c,m);n++};
+const app=readFileSync('src/App.tsx','utf8');
+const dock=readFileSync('src/components/BuildDock.tsx','utf8');
+ok(app.includes('Keep activeBuildTheme armed for the next identical building'),'repeat placement stays armed');
+ok(!/placementSucceeded[\s\S]{0,300}setActiveBuildTheme\(null\)/.test(app),'success does not disarm');
+ok(app.includes('Cancel active build theme if gold or materials'),'unaffordable next copy disarms');
+ok(dock.includes('إلغاء وضع البناء') && dock.includes('animate-bounce'),'big animated cancel X');
+ok(dock.includes('h-10 w-10 animate-pulse'),'large pulsing X icon');
+ok(dock.includes('top-[max(0.75rem,env(safe-area-inset-top))]'),'top safe-area placement');
+console.log(`v3197-repeat-build-cancel ${n}/${n}`);

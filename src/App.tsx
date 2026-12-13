@@ -487,11 +487,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     pendingLandBuild !== null && pendingLandBuild.themeId === activeBuildTheme
       ? pendingLandBuild
       : null;
-  // Playtest law (2026-12-09): placement mode exits after an ACTUAL
-  // successful build only (placementOutcome.ts). The tap records a
-  // snapshot of the target cube; when the reducer's real result shows
-  // the building built, placement ends. A refusal leaves cubes
-  // untouched, so the king stays armed and can tap another plot.
+  // V3.197 (احمد): after placing, keep the SAME building selected so
+  // houses etc. can be placed repeatedly without reselecting. The big
+  // animated X at the top cancels instantly; affordability effect
+  // below disarms when the next copy is no longer affordable.
   const pendingPlacementRef = useRef<PlacementSnapshot | null>(null);
   useEffect(() => {
     const snapshot = pendingPlacementRef.current;
@@ -504,9 +503,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     }
     if (placementSucceeded(snapshot, state.cubes[snapshot.cubeId])) {
       pendingPlacementRef.current = null;
-      setActiveBuildTheme(null);
-      setPulsingTheme(null);
-      setOpenBuildCategory(null);
+      // Keep activeBuildTheme armed for the next identical building.
       setPendingLandBuild(null);
       setPayWithCoins(false);
     }

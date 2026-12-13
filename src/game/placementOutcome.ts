@@ -1,12 +1,9 @@
 import type { Cube, ThemeId } from './types';
 
 /**
- * Playtest law (2026-12-09): placement mode exits after an ACTUAL
- * successful build only. A refused tap (occupied, spacing, clearance,
+ * Playtest law (2026-12-09): placement success is detected from an ACTUAL build. A refused tap (occupied, spacing, clearance,
  * materials, funding, land leg — every reducer gate) keeps the king
- * in placement mode so he can tap another plot; a built building
- * ends placement instead of leaving him armed for an accidental
- * second build. Success is read from the real cube the reducer
+ * in placement mode so he can tap another plot; V3.197 keeps the same building armed for repeat placement, guarded by the big animated cancel X and affordability disarm. Success is read from the real cube the reducer
  * produced — never predicted by re-checking a subset of the gates
  * in the UI, which would drift from the reducer's own rules.
  */
