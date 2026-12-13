@@ -2902,21 +2902,23 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   };
   /** Units of `resource` that may still be dispatched INTO `key`. */
   const freeUnitsFor = (key: string, resource: ChainResourceKey): number => {
+    // V3.185 perf: read store/inbound once (was 3x each plus a
+    // re-read inside effectiveUsageOf). Same objects, same sums.
+    const store = readStoreOf(key);
+    const inbound = inboundStockOf(key);
     const perGood = STORE_CAPACITY_PER_GOOD
-      - (readStoreOf(key)[resource] ?? 0)
-      - (inboundStockOf(key)[resource] ?? 0);
-    const capacity = capacityForTheme(themeOfSlotKey(key));
+      - (store[resource] ?? 0)
+      - (inbound[resource] ?? 0);
+    const theme = themeOfSlotKey(key);
+    const capacity = capacityForTheme(theme);
     if (!capacity) return Math.max(0, perGood);
     // Houses unification: a shop/warehouse stops by weight/volume
     // alone — the legacy 600 count never contradicts the actual
     // capacity stop reason (capacityStop in houses.ts names it).
-    const store = readStoreOf(key);
-    const inbound = inboundStockOf(key);
     // Broker reserve: finished/retail goods may not evict the chain
     // inputs (seeds/wheat/flour minimums) from a 20 kg shop — without
     // this a bread glut deadlocks the mill/farm behind a full shelf
     // (measured: bread 234 -> 52). Inputs themselves use full room.
-    const theme = themeOfSlotKey(key);
     let cap = capacity;
     if ((theme === 'shop' || theme === 'grand_market')
       && resource !== 'seeds' && resource !== 'wheat' && resource !== 'flour') {
@@ -2932,11 +2934,20 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         volumeMl: Math.max(0, capacity.volumeMl - reserveV),
       };
     }
-    const used = effectiveUsageOf(key);
+    // V3.185: effective usage inline over the already-read
+    // store/inbound — identical loop to effectiveUsageOf.
+    let usedW = 0, usedV = 0;
+    for (let i = 0; i < PHYSICAL_GOODS.length; i++) {
+      const good = PHYSICAL_GOODS[i];
+      const qty = (store[good] ?? 0) + (inbound[good] ?? 0);
+      if (!qty || qty <= 0) continue;
+      usedW += PHYSICAL_WEIGHTS[i] * qty;
+      usedV += PHYSICAL_VOLUMES[i] * qty;
+    }
     const phys = GOOD_PHYSICAL[resource];
     return Math.max(0, Math.min(
-      Math.floor((cap.weightGrams - used.weightGrams) / phys.weightGrams),
-      Math.floor((cap.volumeMl - used.volumeMl) / phys.volumeMl)
+      Math.floor((cap.weightGrams - usedW) / phys.weightGrams),
+      Math.floor((cap.volumeMl - usedV) / phys.volumeMl)
     ));
   };
   const physicalRoomFor = (key: string, resource: ChainResourceKey, amount: number): boolean =>
