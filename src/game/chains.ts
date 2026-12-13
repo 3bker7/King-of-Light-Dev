@@ -3230,7 +3230,12 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     delete progress[key];
   }
   // Jobs whose endpoints vanished mid-flight: cargo returns to warehouse.
-  jobsVersion++; jobCounts = null; jobs = jobs.filter((job) => {
+  // V3.181 cert speed, exact-preserving: only allocate the filtered
+  // jobs array when a leg actually vanished; the salvage side
+  // effects below run for exactly the same invalid legs.
+  jobsVersion++; jobCounts = null;
+  if (jobs.some((job) => !((job.fromKey === 'warehouse' || validKeys.has(job.fromKey))
+    && (job.toKey === 'warehouse' || validKeys.has(job.toKey))))) jobs = jobs.filter((job) => {
     const fromOk = job.fromKey === 'warehouse' || validKeys.has(job.fromKey);
     const toOk = job.toKey === 'warehouse' || validKeys.has(job.toKey);
     if (fromOk && toOk) return true;
@@ -3338,16 +3343,26 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     const a = jobsByToKey.get(j.toKey); if (a) a.push(j); else jobsByToKey.set(j.toKey, [j]);
     const b = jobsByFromKey.get(j.fromKey); if (b) b.push(j); else jobsByFromKey.set(j.fromKey, [j]);
   }
-  const earlierClaims = (job: TransportJob) =>
-    (jobsByToKey.get(job.toKey) ?? [])
-      .filter((j) => j !== job && j.id < job.id)
-      .reduce((acc, j) => {
-        const jp = GOOD_PHYSICAL[j.resource];
-        return {
-          weightGrams: acc.weightGrams + j.amount * jp.weightGrams,
-          volumeMl: acc.volumeMl + j.amount * jp.volumeMl,
-        };
-      }, { weightGrams: 0, volumeMl: 0 });
+  // V3.181 cert speed, exact-preserving: one loop, no filtered
+  // array or per-leg accumulator objects; same FIFO earlier set,
+  // same sums in the same order.
+  const earlierClaims = (job: TransportJob) => {
+    let weightGrams = 0; let volumeMl = 0;
+    for (const j of jobsByToKey.get(job.toKey) ?? []) {
+      if (j === job || j.id >= job.id) continue;
+      const jp = GOOD_PHYSICAL[j.resource];
+      weightGrams += j.amount * jp.weightGrams;
+      volumeMl += j.amount * jp.volumeMl;
+    }
+    return { weightGrams, volumeMl };
+  };
+  const loadingCongestion = (job: TransportJob) => {
+    let n = 0;
+    for (const j of jobsByFromKey.get(job.fromKey) ?? []) {
+      if (j !== job && j.phase === 'loading') n++;
+    }
+    return n;
+  };
   const stillFlying: TransportJob[] = [];
   for (const job of jobs) {
     if (job.arriveTick > tick) {
@@ -3366,7 +3381,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         job.phase = 'loading';
         job.departTick = tick;
         job.arriveTick = tick + handlingTicks(job.amount, job.resource)
-          + congestionDelayTicks((jobsByFromKey.get(job.fromKey) ?? []).filter((j) => j !== job && j.phase === 'loading').length);
+          + congestionDelayTicks(loadingCongestion(job));
       } else if (job.phase === 'loading') {
         job.phase = 'to_dest';
         job.departTick = tick;
