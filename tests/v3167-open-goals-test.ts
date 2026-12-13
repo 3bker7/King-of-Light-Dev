@@ -11,26 +11,33 @@ eq(Math.round(r.reward.coins * 100), 50, 'play10+30 fractional coins');
 // collect calibrated
 r = recordOpenGoalEvent(createOpenGoalsState(), { collected: 50, employed: 0 }, T);
 eq(r.reward.coins, 0.5, 'collect50 coin'); eq(r.reward.silverPerCitizen, 50, 'login+collect25+50 silver');
-r = recordOpenGoalEvent(createOpenGoalsState(), { collected: 2000, employed: 0 }, T);
-eq(r.reward.coins, 2.5, 'day+week coins'); eq(r.reward.goldPerCitizen, 1, 'week gold anti-inflation');
+let g = createOpenGoalsState(); for (let i = 0; i < 4; i++) { r = recordOpenGoalEvent(g, { collected: 500, employed: 0 }, T); g = r.goals; }
+eq(r.reward.coins, 2, 'week coins on final chunk'); eq(r.reward.goldPerCitizen, 1, 'week gold anti-inflation');
 // month needs 22 login days
-let g = createOpenGoalsState(); let last = r;
-for (let d = 1; d <= 22; d++) { last = recordOpenGoalEvent(g, { collected: d === 22 ? 15000 : 0, employed: 0 }, Date.UTC(2026, 11, d, 12)); g = last.goals; }
-eq(last.reward.diamonds, 2, 'month15 diamonds'); assert.ok(last.reward.coins >= 10, 'month coins'); n++;
+ g = createOpenGoalsState(); let last = r;
+let monthDiamonds = 0; for (let d = 1; d <= 22; d++) { for (let i = 0; i < 2; i++) { last = recordOpenGoalEvent(g, { collected: 500, employed: 0 }, Date.UTC(2026, 11, d, 12)); g = last.goals; monthDiamonds += last.reward.diamonds; } }
+eq(monthDiamonds, 2, 'month15 diamonds'); assert.ok(g.claimed.some((c) => c.startsWith('collect-month15')), 'month15 claimed'); n++;
 eq(employmentGoalTarget(0), 20, 'employ min'); eq(employmentGoalTarget(40), 50, 'employ +25%');
 r = recordOpenGoalEvent(createOpenGoalsState(), { employed: 16 }, T); r = recordOpenGoalEvent(r.goals, { employed: 20 }, T);
 eq(r.reward.coins, 2, 'employ coins'); eq(r.reward.goldPerCitizen, 1, 'employ gold');
 // trade / alliance / market / invest / build
-r = recordOpenGoalEvent(createOpenGoalsState(), { tradePlayerId: 'p0', worldSell: true, worldBuy: true, buildingsBuilt: 1, employed: 0 }, T);
+r = recordOpenGoalEvent(createOpenGoalsState(), { tradePlayerId: 'p0', receiptId: 'r-p0', worldSell: true, worldBuy: true, buildingsBuilt: 1, employed: 0 }, T);
 eq(Math.round(r.reward.coins * 100), 80, 'trade+world sell coins');
-r = recordOpenGoalEvent(createOpenGoalsState(), { allianceMembers: 4, investGold: 2000, employed: 0 }, T);
+r = recordOpenGoalEvent(createOpenGoalsState(), { allianceMembers: 4, receiptId: 'r-alliance', investGold: 2000, employed: 0 }, T);
 eq(r.reward.diamonds, 4, 'alliance3+invest1 diamonds'); eq(r.reward.coins, 2.3, 'invest500+day coins');
 // 15+ daily goals reachable in one rich day, no double claim
 g = createOpenGoalsState();
 for (let i = 0; i < 30; i++) { last = recordOpenGoalEvent(g, { actionKind: `A${i % 5}`, employed: 10 }, T); g = last.goals; }
-last = recordOpenGoalEvent(g, { collected: 50, localTrade: true, tradePlayerId: 'x', worldSell: true, worldBuy: true, buildingsBuilt: 1, investGold: 100, contractAction: true, playedMsToday: 1800000, employed: 11 }, T);
+last = recordOpenGoalEvent(g, { collected: 50, localTrade: true, tradePlayerId: 'x', receiptId: 'r-x', worldSell: true, worldBuy: true, buildingsBuilt: 1, investGold: 100, contractAction: true, playedMsToday: 1800000, employed: 11 }, T);
 assert.ok(last.goals.claimed.filter((c) => c.endsWith('2026-12-13')).length >= 15, 'at least 15 daily goals claimed'); n++;
 const again = recordOpenGoalEvent(last.goals, { collected: 50, employed: 11 }, T);
 eq(again.reward.coins, 0, 'no double claim');
 eq(sanitizeOpenGoalsOnHydrate({ collectedDay: -5 }).collectedDay, 0, 'hydrate clamp');
+// anti-cheat: no receipt / replayed receipt rejected
+r = recordOpenGoalEvent(createOpenGoalsState(), { tradePlayerId: 'fake', allianceMembers: 9, employed: 0 }, T);
+eq(r.reward.coins, 0, 'forged trade no receipt'); eq(r.reward.diamonds, 0, 'forged alliance no receipt');
+r = recordOpenGoalEvent(r.goals, { tradePlayerId: 'real', receiptId: 'rc1', employed: 0 }, T);
+eq(r.reward.coins, 0.5, 'receipt trade counts');
+r = recordOpenGoalEvent(r.goals, { tradePlayerId: 'other', receiptId: 'rc1', employed: 0 }, T);
+eq(r.goals.tradePlayersDay.length, 1, 'replayed receipt rejected');
 console.log(`v3167-open-goals ${n}/${n}`);

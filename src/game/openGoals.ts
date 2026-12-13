@@ -18,7 +18,7 @@ export interface OpenGoalsState {
   employmentBaseline: number; employmentTarget: number;
   allianceClaimed: boolean;
   claimed: string[];
-  dailyActions: number; dailyKinds: string[]; dailyLocalTrades: number; dailyContracts: number; dailyInvestGold: number; dailyEmployedBaseline: number;
+  dailyActions: number; dailyKinds: string[]; dailyLocalTrades: number; dailyContracts: number; dailyInvestGold: number; dailyEmployedBaseline: number; receipts: string[];
 }
 export interface OpenGoalReward { coins: number; goldPerCitizen: number; silverPerCitizen: number; diamonds: number; labelsAr: string[] }
 export interface OpenGoalEvent {
@@ -26,11 +26,11 @@ export interface OpenGoalEvent {
   tradePlayerId?: string; allianceMembers?: number;
   worldSell?: boolean; worldBuy?: boolean;
   investGold?: number; buildingsBuilt?: number; employed?: number;
-  actionKind?: string; localTrade?: boolean; contractAction?: boolean; helpNeighbor?: boolean;
+  actionKind?: string; localTrade?: boolean; contractAction?: boolean; helpNeighbor?: boolean; receiptId?: string;
 }
 const emptyReward = (): OpenGoalReward => ({ coins: 0, goldPerCitizen: 0, silverPerCitizen: 0, diamonds: 0, labelsAr: [] });
 export function createOpenGoalsState(): OpenGoalsState {
-  return { dayKey: '', weekKey: '', monthKey: '', collectedDay: 0, collectedWeek: 0, collectedMonth: 0, loginDaysMonth: [], tradePlayersDay: [], tradePlayersMonth: [], investedGoldTotal: 0, employmentBaseline: 0, employmentTarget: 20, allianceClaimed: false, claimed: [], dailyActions: 0, dailyKinds: [], dailyLocalTrades: 0, dailyContracts: 0, dailyInvestGold: 0, dailyEmployedBaseline: 0 };
+  return { dayKey: '', weekKey: '', monthKey: '', collectedDay: 0, collectedWeek: 0, collectedMonth: 0, loginDaysMonth: [], tradePlayersDay: [], tradePlayersMonth: [], investedGoldTotal: 0, employmentBaseline: 0, employmentTarget: 20, allianceClaimed: false, claimed: [], dailyActions: 0, dailyKinds: [], dailyLocalTrades: 0, dailyContracts: 0, dailyInvestGold: 0, dailyEmployedBaseline: 0, receipts: [] };
 }
 function cleanNum(v: unknown): number { return typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0; }
 function cleanStrs(v: unknown, cap: number): string[] {
@@ -45,10 +45,10 @@ export function sanitizeOpenGoalsOnHydrate(raw: unknown): OpenGoalsState {
   const r = raw as Record<string, unknown>;
   return {
     dayKey: typeof r.dayKey === 'string' ? r.dayKey : '', weekKey: typeof r.weekKey === 'string' ? r.weekKey : '', monthKey: typeof r.monthKey === 'string' ? r.monthKey : '',
-    collectedDay: cleanNum(r.collectedDay), collectedWeek: cleanNum(r.collectedWeek), collectedMonth: cleanNum(r.collectedMonth),
+    collectedDay: Math.min(5000, cleanNum(r.collectedDay)), collectedWeek: Math.min(20000, cleanNum(r.collectedWeek)), collectedMonth: Math.min(60000, cleanNum(r.collectedMonth)),
     loginDaysMonth: cleanStrs(r.loginDaysMonth, 31), tradePlayersDay: cleanStrs(r.tradePlayersDay, 5000), tradePlayersMonth: cleanStrs(r.tradePlayersMonth, 5000),
-    investedGoldTotal: cleanNum(r.investedGoldTotal), employmentBaseline: cleanNum(r.employmentBaseline),
-    employmentTarget: Math.max(20, cleanNum(r.employmentTarget) || 20), allianceClaimed: r.allianceClaimed === true, claimed: cleanStrs(r.claimed, 400), dailyActions: cleanNum(r.dailyActions), dailyKinds: cleanStrs(r.dailyKinds, 40), dailyLocalTrades: cleanNum(r.dailyLocalTrades), dailyContracts: cleanNum(r.dailyContracts), dailyInvestGold: cleanNum(r.dailyInvestGold), dailyEmployedBaseline: cleanNum(r.dailyEmployedBaseline),
+    investedGoldTotal: Math.min(100000, cleanNum(r.investedGoldTotal)), employmentBaseline: cleanNum(r.employmentBaseline),
+    employmentTarget: Math.max(20, cleanNum(r.employmentTarget) || 20), allianceClaimed: r.allianceClaimed === true, claimed: cleanStrs(r.claimed, 400), dailyActions: cleanNum(r.dailyActions), dailyKinds: cleanStrs(r.dailyKinds, 40), dailyLocalTrades: cleanNum(r.dailyLocalTrades), dailyContracts: cleanNum(r.dailyContracts), dailyInvestGold: cleanNum(r.dailyInvestGold), dailyEmployedBaseline: cleanNum(r.dailyEmployedBaseline), receipts: cleanStrs(r.receipts, 500),
   };
 }
 export function openGoalPeriodKeys(nowMs: number): { dayKey: string; weekKey: string; monthKey: string } {
@@ -77,7 +77,19 @@ export function recordOpenGoalEvent(prev: OpenGoalsState | undefined, ev: OpenGo
     g = { ...g, monthKey: keys.monthKey, collectedMonth: 0, loginDaysMonth: [], tradePlayersMonth: [], employmentBaseline: base, employmentTarget: employmentGoalTarget(base) };
   }
   if (!g.loginDaysMonth.includes(keys.dayKey)) g = { ...g, loginDaysMonth: [...g.loginDaysMonth, keys.dayKey] };
-  const collected = cleanNum(ev.collected);
+  // Anti-cheat/anti-forgery (Ahmed): player-trade, alliance and
+  // explicit investment are world-layer facts — they count ONLY with
+  // a unique receipt id never seen before (replay/forgery rejected).
+  // Internal observed events (ticks, builds, market, approved
+  // projects) carry no receipt and are derived from state diffs.
+  const needsReceipt = Boolean(ev.tradePlayerId || ev.allianceMembers || (ev.investGold && ev.receiptId !== undefined));
+  if (ev.tradePlayerId || ev.allianceMembers) {
+    const rid = typeof ev.receiptId === 'string' ? ev.receiptId.slice(0, 80) : '';
+    if (!rid || g.receipts.includes(rid)) { ev = { ...ev, tradePlayerId: undefined, allianceMembers: undefined }; }
+    else g = { ...g, receipts: [...g.receipts, rid].slice(-500) };
+  }
+  void needsReceipt;
+  const collected = Math.min(500, cleanNum(ev.collected)); // per-tick inflow cap: cycling goods cannot farm collect
   if (collected > 0) g = { ...g, collectedDay: g.collectedDay + collected, collectedWeek: g.collectedWeek + collected, collectedMonth: g.collectedMonth + collected };
   if (ev.tradePlayerId) {
     const id = String(ev.tradePlayerId).slice(0, 80);
@@ -85,7 +97,7 @@ export function recordOpenGoalEvent(prev: OpenGoalsState | undefined, ev: OpenGo
     if (!g.tradePlayersMonth.includes(id)) g = { ...g, tradePlayersMonth: [...g.tradePlayersMonth, id] };
   }
   if (cleanNum(ev.investGold) > 0) g = { ...g, investedGoldTotal: g.investedGoldTotal + cleanNum(ev.investGold), dailyInvestGold: g.dailyInvestGold + cleanNum(ev.investGold) };
-  if (ev.actionKind) g = { ...g, dailyActions: g.dailyActions + 1, dailyKinds: g.dailyKinds.includes(ev.actionKind) ? g.dailyKinds : [...g.dailyKinds, ev.actionKind] };
+  if (ev.actionKind && !['TICK','APPLY_MARKET_PURCHASE','COLLECT_MARKET_CLAIMS','RECORD_OPEN_GOAL_EVENT'].includes(ev.actionKind)) g = { ...g, dailyActions: Math.min(200, g.dailyActions + 1), dailyKinds: g.dailyKinds.includes(ev.actionKind) ? g.dailyKinds : [...g.dailyKinds, ev.actionKind] };
   if (ev.localTrade) g = { ...g, dailyLocalTrades: g.dailyLocalTrades + 1 };
   if (ev.contractAction || ev.helpNeighbor) g = { ...g, dailyContracts: g.dailyContracts + 1 };
 

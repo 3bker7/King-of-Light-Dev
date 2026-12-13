@@ -2638,7 +2638,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const themeCount = (st: GameState) => st.cubes.reduce((n, c) => n + (c.themeId ? 1 : 0) + (c.secondThemeId ? 1 : 0), 0);
       if (action.type === 'PLACE_THEME' || action.type === 'PLACE_THEME_WITH_LAND') ev.buildingsBuilt = Math.max(0, themeCount(next) - themeCount(state));
       if (action.type === 'RESERVE_MARKET_LISTING') ev.worldSell = true;
-      if (action.type === 'APPLY_MARKET_PURCHASE') { ev.worldBuy = true; ev.tradePlayerId = action.sellerNameAr; }
+      if (action.type === 'APPLY_MARKET_PURCHASE') { ev.worldBuy = true; if (action.receiptId) { ev.tradePlayerId = action.sellerNameAr; ev.receiptId = action.receiptId; } }
       if (action.type === 'RESOLVE_LAND_REQUEST' && action.approve && next.decrees.length > state.decrees.length) {
         const req = state.landRequests.find((r) => r.id === action.requestId);
         if (req) ev.investGold = req.totalCost;
