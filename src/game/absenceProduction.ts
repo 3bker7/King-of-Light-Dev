@@ -137,12 +137,21 @@ function storesEqual(
   }
   return true;
 }
-type JobSnapshot = TransportJob[];
+// V3.186 cert speed, exact-preserving: jobs are cloned per tick
+// by the chain tick, so before-state job objects are never mutated
+// in place — the snapshot can hold the references and capture only
+// the one shared nested value that can be rewritten, the frozen
+// order's priceSilver (payer/payee are never rewritten). This
+// drops a spread clone of every job on every quiet absence tick;
+// jobsEqual compares exactly the same fields and values.
+interface JobSnapshot {
+  jobs: ChainState['jobs'];
+  orderPrices: Array<number | undefined>;
+}
 function snapshotJobs(jobs: ChainState['jobs']): JobSnapshot {
-  return jobs.map((j) => ({
-    ...j,
-    order: j.order ? { ...j.order } : undefined,
-  }));
+  const orderPrices = new Array<number | undefined>(jobs.length);
+  for (let i = 0; i < jobs.length; i++) orderPrices[i] = jobs[i].order?.priceSilver;
+  return { jobs, orderPrices };
 }
 // V3.179 cert speed, exact-preserving: direct field comparison
 // instead of allocating Object.keys arrays for every job on every
@@ -150,9 +159,9 @@ function snapshotJobs(jobs: ChainState['jobs']): JobSnapshot {
 // extra field is never read by the engine, so it cannot change a
 // tick outcome. Order fields compared exactly as before.
 function jobsEqual(before: JobSnapshot, jobs: ChainState['jobs']): boolean {
-  if (before.length !== jobs.length) return false;
+  if (before.jobs.length !== jobs.length) return false;
   for (let i = 0; i < jobs.length; i++) {
-    const a = before[i]; const b = jobs[i];
+    const a = before.jobs[i]; const b = jobs[i];
     if (a.id !== b.id || a.resource !== b.resource || a.amount !== b.amount
       || a.fromKey !== b.fromKey || a.toKey !== b.toKey
       || a.fromCubeId !== b.fromCubeId || a.toCubeId !== b.toCubeId
@@ -172,7 +181,7 @@ function jobsEqual(before: JobSnapshot, jobs: ChainState['jobs']): boolean {
     const ao = a.order; const bo = b.order;
     if (!ao || !bo) { if (ao !== bo) return false; continue; }
     if (ao.payer !== bo.payer || ao.payee !== bo.payee
-      || ao.priceSilver !== bo.priceSilver) return false;
+      || before.orderPrices[i] !== bo.priceSilver) return false;
   }
   return true;
 }
