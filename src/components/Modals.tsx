@@ -394,6 +394,8 @@ interface SettingsModalProps {
   qualityTier?: QualityTier;
   qualityFps?: FpsDisplay;
   playerId?: string;
+  inviteBoxOpen?: boolean;
+  onRedeemInviteCode?: (code: string) => void;
 }
 
 export function SettingsModal({
@@ -418,6 +420,8 @@ export function SettingsModal({
   qualityTier,
   qualityFps,
   playerId,
+  inviteBoxOpen,
+  onRedeemInviteCode,
 }: SettingsModalProps) {
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [confirmingGoldenRestore, setConfirmingGoldenRestore] =
@@ -433,6 +437,7 @@ export function SettingsModal({
   );
   const [profileSaved, setProfileSaved] = useState(false);
   const [idCopied, setIdCopied] = useState(false);
+  const [inviteInput, setInviteInput] = useState('');
   const copyPlayerId = async () => { if (!playerId) return; if (await copyTextToClipboard(playerId)) { setIdCopied(true); window.setTimeout(() => setIdCopied(false), 1600); } };
 
   // تغيير البيانات: the same sanitize + save path as the entry naming
@@ -508,6 +513,16 @@ export function SettingsModal({
             <span className="shrink-0">ID اللاعب:</span>
             <span className="truncate tabular-nums-latin" dir="ltr">{playerId}</span>
             <button type="button" onClick={() => void copyPlayerId()} className="ms-auto shrink-0 px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25">{idCopied ? 'تم النسخ' : 'نسخ'}</button>
+          </div>
+        )}
+        {inviteBoxOpen && onRedeemInviteCode && (
+          <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2">
+            <div className="text-xs font-extrabold text-[#2B2118]">كود دعوة صديق (للحساب الجديد أول 10 ساعات فقط، ثم يغلق للأبد)</div>
+            <div className="text-[11px] text-stone-500">المكافأة: 3 ماس + 300 ذهب + 3 عملات ملكية + 3 ذهب لكل مواطن. كودك للدعوة هو ID اللاعب أعلاه — كل صديق يدخل 15 يوماً ويكمل مهمة الساعة اليومية يكسبك 7 ماس + 10 ذهب لكل مواطن، بلا نهاية.</div>
+            <div className="flex items-center gap-2">
+              <input value={inviteInput} onChange={(e) => setInviteInput(e.target.value)} placeholder="كود صديقك" dir="ltr" className="flex-1 min-w-0 px-2 py-1.5 rounded-lg border border-[#E3D3AC] text-xs" />
+              <button type="button" onClick={() => { if (inviteInput.trim()) onRedeemInviteCode(inviteInput.trim()); }} className="shrink-0 px-3 py-1.5 rounded-xl bg-[#14524A] text-white text-xs font-extrabold">استخدام الكود</button>
+            </div>
           </div>
         )}
         {/* Fullscreen: true state + deliberate re-entry (defect 4) */}

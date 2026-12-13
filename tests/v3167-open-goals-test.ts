@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createOpenGoalsState, employmentGoalTarget, recordOpenGoalEvent, sanitizeOpenGoalsOnHydrate, openGoalLines } from '../src/game/openGoals';
 const T = Date.UTC(2026, 11, 13, 12); let n = 0;
 const eq = (a: unknown, b: unknown, m: string) => { assert.equal(a, b, m); n++; };
-assert.ok(openGoalLines(undefined, 0)[0].includes('17')); n++;
+assert.ok(openGoalLines(undefined, 0)[0].includes('20')); n++;
 // login counts without forced hour; 10/30 optional tiers
 let r = recordOpenGoalEvent(createOpenGoalsState(), { employed: 0 }, T);
 eq(r.reward.silverPerCitizen, 10, 'login silver'); eq(r.reward.coins, 0, 'no forced hour coin');
@@ -15,8 +15,10 @@ let g = createOpenGoalsState(); for (let i = 0; i < 4; i++) { r = recordOpenGoal
 eq(r.reward.coins, 2, 'week coins on final chunk'); eq(r.reward.goldPerCitizen, 1, 'week gold anti-inflation');
 // month needs 22 login days
  g = createOpenGoalsState(); let last = r;
-let monthDiamonds = 0; for (let d = 1; d <= 22; d++) { for (let i = 0; i < 2; i++) { last = recordOpenGoalEvent(g, { collected: 500, employed: 0 }, Date.UTC(2026, 11, d, 12)); g = last.goals; monthDiamonds += last.reward.diamonds; } }
-eq(monthDiamonds, 2, 'month15 diamonds'); assert.ok(g.claimed.some((c) => c.startsWith('collect-month15')), 'month15 claimed'); n++;
+let monthDiamonds = 0; let monthGold = 0; for (let d = 1; d <= 22; d++) { for (let i = 0; i < 6; i++) { last = recordOpenGoalEvent(g, { collected: 500, employed: 0 }, Date.UTC(2026, 11, d, 12)); g = last.goals; monthDiamonds += last.reward.diamonds; monthGold += last.reward.goldPerCitizen; } }
+eq(monthDiamonds, 2, 'month50 diamonds at 18 login days'); assert.ok(g.claimed.some((c) => c.startsWith('collect-month50')), 'month50 claimed'); n++;
+assert.ok(g.claimed.some((c) => c.startsWith('collect-month35')), 'month35 claimed at 22 login days'); n++;
+assert.ok(monthGold >= 90, 'month35+50 45+45 gold'); n++;
 eq(employmentGoalTarget(0), 20, 'employ min'); eq(employmentGoalTarget(40), 50, 'employ +25%');
 r = recordOpenGoalEvent(createOpenGoalsState(), { employed: 16 }, T); r = recordOpenGoalEvent(r.goals, { employed: 20 }, T);
 eq(r.reward.coins, 2, 'employ coins'); eq(r.reward.goldPerCitizen, 1, 'employ gold');

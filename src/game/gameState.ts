@@ -2648,6 +2648,11 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         if (typeof e.tradePlayerId === 'string' && e.tradePlayerId) ev.tradePlayerId = e.tradePlayerId;
         if (typeof e.allianceMembers === 'number' && Number.isFinite(e.allianceMembers)) ev.allianceMembers = e.allianceMembers;
         if (e.helpNeighbor === true) ev.helpNeighbor = true;
+        if (typeof e.inviteCode === 'string' && e.inviteCode) ev.inviteCode = e.inviteCode.slice(0, 80);
+        if (typeof e.ownPlayerId === 'string' && e.ownPlayerId) ev.ownPlayerId = e.ownPlayerId.slice(0, 80);
+        if (typeof e.inviteFriendId === 'string' && e.inviteFriendId) ev.inviteFriendId = e.inviteFriendId.slice(0, 80);
+        if (typeof e.inviteFriendLoginDay === 'string') ev.inviteFriendLoginDay = e.inviteFriendLoginDay;
+        if (e.inviteFriendHourDone === true) ev.inviteFriendHourDone = true;
         if (typeof e.receiptId === 'string' && e.receiptId) ev.receiptId = e.receiptId;
       }
       if (action.type === 'TICK') {
@@ -2683,7 +2688,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const treasuryValueSilver = Math.floor(next.gold * SILVER_PER_GOLD) + Math.max(0, Math.floor(next.treasurySilver ?? 0));
       if (costSilver > treasuryValueSilver) {
         goals = { ...goals, claimed: goals.claimed.filter((id) => prevClaimed.has(id)), allianceClaimed: prevAlliance };
-        reward = { coins: 0, goldPerCitizen: 0, silverPerCitizen: 0, diamonds: 0, labelsAr: ['هدف مفتوح جاهز لكن الخزينة لا تغطي مكافأته الآن — مؤجل بلا خلق مال'] };
+        reward = { coins: 0, goldPerCitizen: 0, silverPerCitizen: 0, diamonds: 0, goldFlat: 0, labelsAr: ['هدف مفتوح جاهز لكن الخزينة لا تغطي مكافأته الآن — مؤجل بلا خلق مال'] };
       }
       const paidPerCitizenSilver = reward === recorded.reward ? Math.round(perCitizenGold * SILVER_PER_GOLD) : 0;
       const paidCoinCents = reward === recorded.reward ? coinCents : 0;
@@ -2699,7 +2704,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const citizens = paidPerCitizenSilver > 0 ? next.citizens.map((c) => ({ ...c, wageSilver: (c.wageSilver ?? 0) + paidPerCitizenSilver })) : next.citizens;
       next = {
         ...next, openGoals: goals, citizens,
-        gold: next.gold - goldBroken,
+        gold: next.gold - goldBroken + (reward === recorded.reward ? Math.floor(reward.goldFlat) : 0),
         treasurySilver: silverOnHand + goldBroken * SILVER_PER_GOLD - paidCostSilver,
         citizenWealth: next.citizenWealth,
         adminDiamondCredit: (next.adminDiamondCredit ?? 0) + reward.diamonds,
