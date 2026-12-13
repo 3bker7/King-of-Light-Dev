@@ -1092,6 +1092,46 @@ export function runMonthlyProcessor(
     }
   }
 
+  // V3.156 seat integration: crown matching at (b) runs BEFORE
+  // reconcile, so this month's arrivals (wealth 0, CV filed) could
+  // never take an open crown seat until next month — a full month
+  // of zero income beside empty seats, spiking wallet poverty on
+  // every arrival wave. Private matching already runs after
+  // reconcile; crown seats now get the same second pass, only when
+  // the population actually changed hands (arrivals/emigration),
+  // under the identical competence/crew-cap law. Payroll at (g)
+  // then covers whoever is seated at this boundary.
+  if (recRes.arrivalsCount > 0 || recRes.emigratedCount > 0) {
+    const prevSeatById = new Map<number, number | null>();
+    for (const c of citizens) prevSeatById.set(c.id, c.jobCubeId);
+    const seatRes = runLaborMatching(
+      citizens,
+      cubes,
+      population,
+      nextTotalMonths
+    );
+    citizens = seatRes.citizens.map((c) => {
+      const prevJob = prevSeatById.get(c.id) ?? null;
+      if (prevJob === null && c.jobCubeId !== null) {
+        return addCitizenMemory(c, {
+          month: nextTotalMonths,
+          kind: 'job_gained',
+          cubeId: c.jobCubeId,
+          amount: null,
+        });
+      }
+      if (prevJob !== null && c.jobCubeId === null) {
+        return addCitizenMemory(c, {
+          month: nextTotalMonths,
+          kind: 'job_lost',
+          cubeId: prevJob,
+          amount: null,
+        });
+      }
+      return c;
+    });
+  }
+
   // V5 Prompt 10 (E3): this month's population change is now fully
   // determined — deaths happened at (a2), births/arrivals/emigration at
   // (f) — so name every cause and record it in the ledger. Nothing else
