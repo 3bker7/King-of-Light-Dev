@@ -1927,6 +1927,10 @@ export interface LastMonthStats {
   humanNeedSubstituteBought?: number;
   humanNeedDelivered?: number;
   humanNeedCompostSeeds?: number;
+  /** V3.149 wider loops: ash/scrap/breakage/worn/packaging returns. */
+  humanNeedLoopReturns?: Record<string, number>;
+  /** V3.149 production-wheel guaranteed recurring demand share. */
+  humanNeedWheelShare?: number;
   foodShortageCauses?: string[];
   // Causes-UI sandbox (Chain-4 follow-up #2, defect ع-3): the root
   // theme of each recorded cause, index-aligned with

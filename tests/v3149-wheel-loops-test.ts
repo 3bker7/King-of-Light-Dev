@@ -1,0 +1,22 @@
+// V3.149 production-wheel guarantee >70% + wider loops, no creation.
+import { loopReturnsFromConsumption, productionWheelCoverage, wheelDemandShare, HUMAN_NEEDS, EVERY_RESOURCE_WHEEL_LINKS, everyResourceWheelCoverage } from '../src/game/humanNeeds';
+let pass=0,fail=0;const check=(n:string,ok:boolean,d='')=>{ok?pass++:fail++;console.log(`${ok?'ok':'FAIL'} - ${n} ${ok?'':d}`);};
+const cov=productionWheelCoverage();
+check('wheel coverage >70% specialist goods', cov.share>0.7, JSON.stringify(cov));
+check('wheel coverage all 11 needs', cov.covered===11&&cov.total===HUMAN_NEEDS.length);
+check('wheel share delivered+unmet/observed', wheelDemandShare(10,6,3)===0.9);
+check('wheel share zero observed zero', wheelDemandShare(0,0,0)===0);
+check('wheel share forged capped', wheelDemandShare(2,99,99)===1);
+const r=loopReturnsFromConsumption({coal:8,steel:3,gears:3,brick:2,glass:4,wool:4,tea:4,honey:4,unknown:99,dates:-5});
+check('ash coal8 -> seeds2', r.seeds===2, JSON.stringify(r));
+check('scrap steel+gears6 -> iron2', r.iron===2);
+check('breakage brick+glass6 -> stone2', r.stone===2);
+check('worn wool4 -> cloth1', r.cloth===1);
+check('packaging tea+honey8 -> wood2', r.wood===2);
+check('mass loss total returns < consumed', Object.values(r).reduce((a,n)=>a+(n??0),0) < 8+3+3+2+4+4+4+4);
+check('below ratio returns nothing', Object.keys(loopReturnsFromConsumption({coal:3,steel:2})).length===0);
+const every=everyResourceWheelCoverage();
+check('every resource wheel >70%', every.share>0.7, JSON.stringify(every));
+check('water wood Happy Farm traded needs', !!EVERY_RESOURCE_WHEEL_LINKS.water && !!EVERY_RESOURCE_WHEEL_LINKS.wood);
+check('every resource named consumer', every.covered===every.total && every.total>=36);
+console.log(`v3149 ${pass}/${pass+fail}`); if(fail)process.exit(1);

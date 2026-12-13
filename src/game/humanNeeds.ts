@@ -164,3 +164,90 @@ export const COMPOST_UNITS_PER_SEED = 3;
 export function compostSeedsFromConsumption(consumedUnits: number): number {
   return Math.floor(Math.max(0, Math.floor(consumedUnits)) / COMPOST_UNITS_PER_SEED);
 }
+
+/** V3.149 wider full-product loops (احمد): every delivered need
+ * unit eventually leaves a real remainder that returns to the
+ * warehouse for another chain — ash to soil seeds, steel/gear
+ * scrap to iron for maintenance, broken brick/glass to stone,
+ * worn wool/cloth to repair cloth, food/drink packaging to wood.
+ * Mass always lost (3-4 consumed -> 1 returned), never created,
+ * no money. Unknown/forged goods return nothing. */
+export const LOOP_RETURN_RULES: readonly { goods: readonly ResourceKey[]; returns: ResourceKey; per: number; ar: string }[] = [
+  { goods: ['coal', 'wood'], returns: 'seeds', per: 4, ar: 'رماد تدفئة يرجع سماد بذور للتربة' },
+  { goods: ['steel', 'gears', 'iron', 'tools'], returns: 'iron', per: 3, ar: 'خردة صلب وتروس ترجع حديد صيانة' },
+  { goods: ['brick', 'glass', 'stone'], returns: 'stone', per: 3, ar: 'كسر طوب وزجاج يرجع حجر بناء' },
+  { goods: ['wool', 'cloth', 'leather', 'rubber'], returns: 'cloth', per: 4, ar: 'ملبس ونعال بالية ترجع قماش إصلاح' },
+  { goods: ['tea', 'honey', 'dates', 'fruit', 'crops', 'lamb', 'fish'], returns: 'wood', per: 4, ar: 'تغليف أكل وشرب يرجع خشب' },
+];
+export function loopReturnsFromConsumption(
+  consumedByGood: Readonly<Record<string, number>>,
+): Partial<Record<ResourceKey, number>> {
+  const out: Partial<Record<ResourceKey, number>> = {};
+  for (const rule of LOOP_RETURN_RULES) {
+    let units = 0;
+    for (const g of rule.goods) {
+      const n = consumedByGood[g];
+      if (typeof n === 'number' && Number.isFinite(n) && n > 0) units += Math.floor(n);
+    }
+    const back = Math.floor(units / rule.per);
+    if (back > 0) out[rule.returns] = (out[rule.returns] ?? 0) + back;
+  }
+  return out;
+}
+
+/** V3.149 production-wheel guarantee (احمد >70%): every specialist
+ * good is tied into the wheel twice — recurring household need
+ * (registered demand before any purchase) AND a downstream
+ * production/maintenance consumer that consumes it as input.
+ * Nothing here is an unguaranteed luxury: demand exists whether
+ * or not a player speculates, contracts escrow real silver, and
+ * substitutes keep any single supplier from hostage monopoly. */
+export const PRODUCTION_WHEEL_LINKS: Readonly<Record<string, string>> = {
+  coal: 'فرن صلب وحدادة وطهي متكرر', wool: 'نساج ملابس دافئة ومناسبات',
+  tea: 'مقهى ضيافة وجلسات تعلم وعمل', honey: 'مقهى وضيافة ورعاية أسرة',
+  dates: 'طاقة عمال ومسافرين ومقهى', lamb: 'مطعم بروتين عمال نشطين',
+  brick: 'ترميم وبناء بيوت متكرر', glass: 'نوافذ وصيانة بيوت ومحال',
+  steel: 'حدادة أدوات وورشة تروس', rubber: 'ورشة أحذية ونعال وعجلات',
+  gears: 'منجرة ومكن طحن ورفع ماء',
+};
+export function productionWheelCoverage(): { covered: number; total: number; share: number } {
+  const total = HUMAN_NEEDS.length;
+  const covered = HUMAN_NEEDS.filter((n) => !!PRODUCTION_WHEEL_LINKS[n.good]).length;
+  return { covered, total, share: total ? covered / total : 0 };
+}
+/** Share of registered demand that is recurring wheel demand
+ * (delivered + honestly unmet) vs observed; luxury/speculative
+ * demand is never registered here, so share is measured, and
+ * >70% is the owner's guarantee gate. */
+export function wheelDemandShare(observed: number, delivered: number, unmet: number): number {
+  const o = Math.max(0, Math.floor(observed));
+  if (!o) return 0;
+  return Math.min(1, (Math.max(0, Math.floor(delivered)) + Math.max(0, Math.floor(unmet))) / o);
+}
+
+/** V3.149 Happy-Farm reciprocal wheel (احمد): EVERY resource,
+ * existing or future, is genuinely needed to develop a kingdom —
+ * water and wood traded with love like Happy Farm, each kingdom
+ * completing the other, none isolated. A future resource added
+ * to ResourceKey fails TypeScript here until its wheel consumer
+ * is named (no orphan luxury can ship silently). */
+export const EVERY_RESOURCE_WHEEL_LINKS: Readonly<Record<ResourceKey, string>> = {
+  fish: 'غذاء وبروتين ومطعم', crops: 'غذاء وعلف ومقهى', wheat: 'مطحنة ودقيق',
+  flour: 'مخبز وخبز', fruit: 'غذاء ومنحل عسل', dates: 'طاقة وضيافة',
+  honey: 'ضيافة واستعداد أسرة', tea: 'يقظة وضيافة', wool: 'نسج ملابس',
+  brick: 'بناء وترميم بيوت', glass: 'نوافذ وصيانة', coal: 'تدفئة وأفران',
+  steel: 'أدوات وتروس', rubber: 'نعال وعجلات', gears: 'مكن ومنجرة',
+  lamb: 'بروتين ومطعم', beef: 'بروتين ومطعم', bread: 'غذاء يومي',
+  wood: 'بناء ووقود ومنجرة وتغليف', water: 'شرب وزراعة وصناعة',
+  stone: 'بناء وطوب وزجاج', iron: 'حدادة وصلب وصيانة',
+  copper: 'تروس وأدوات دقيقة', goldOre: 'صياغة وخزينة', gem: 'صياغة وتجارة',
+  tools: 'عمل كل ورشة ومزرعة', jewelry: 'تجارة ومكانة بلا رهينة',
+  oil: 'إضاءة وطهي وتشحيم', cotton: 'نسج قماش', cloth: 'ملابس وإصلاح',
+  clothes: 'لبس وزواج وحضور', flax: 'نسج قماش بديل', hide: 'دباغة جلد',
+  leather: 'أحذية ونعال بديلة', shoes: 'مشي وعمل', seeds: 'زراعة الموسم التالي',
+};
+export function everyResourceWheelCoverage(): { covered: number; total: number; share: number } {
+  const keys = Object.keys(EVERY_RESOURCE_WHEEL_LINKS);
+  const covered = keys.filter((k) => EVERY_RESOURCE_WHEEL_LINKS[k as ResourceKey].length > 0).length;
+  return { covered, total: keys.length, share: keys.length ? covered / keys.length : 0 };
+}

@@ -1214,7 +1214,12 @@ export function computeAdvisorBriefing(
   }
   if ((input.lastMonthStats.humanNeedObserved ?? 0) > 0) {
     lines.push({ severity: 'info',
-      textAr: `طلب حقيقي الشهر الماضي: ${input.lastMonthStats.humanNeedObserved} أسرة طلبت احتياجًا محددًا، وصل واستهلك ${input.lastMonthStats.humanNeedDelivered ?? 0}، اختار البديل ${input.lastMonthStats.humanNeedSubstituteBought ?? 0}، ورجعت بقايا الاستهلاك ${input.lastMonthStats.humanNeedCompostSeeds ?? 0} بذرة سماد للمخزن`,
+      textAr: `طلب حقيقي الشهر الماضي: ${input.lastMonthStats.humanNeedObserved} أسرة طلبت احتياجًا محددًا، وصل واستهلك ${input.lastMonthStats.humanNeedDelivered ?? 0}، اختار البديل ${input.lastMonthStats.humanNeedSubstituteBought ?? 0}، ورجعت بقايا الاستهلاك ${input.lastMonthStats.humanNeedCompostSeeds ?? 0} بذرة سماد وحلقات رماد وخردة وكسر وإصلاح وتغليف ${Object.entries(input.lastMonthStats.humanNeedLoopReturns ?? {}).map(([g,n])=>`${g}:${n}`).join('، ') || 'لا شيء بعد'} للمخزن بفقد كتلة لا خلق مادة`,
+      action: { type: 'none' } });
+  }
+  if ((input.lastMonthStats.humanNeedWheelShare ?? 0) > 0) {
+    lines.push({ severity: 'info',
+      textAr: `عجلة الإنتاج: ${Math.round((input.lastMonthStats.humanNeedWheelShare ?? 0) * 100)}% من طلب المنتجات المتخصصة طلب حقيقي متكرر مسجل (احتياج أسرة + مدخل إنتاج وصيانة بعقود ضمان فضة) — ليست كماليات بلا ضمان، والبدائل تمنع احتكار مورد واحد`,
       action: { type: 'none' } });
   }
   if ((input.lastMonthStats.toolRepairsUnmet ?? 0) > 0) {

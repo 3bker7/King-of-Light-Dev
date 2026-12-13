@@ -23,12 +23,18 @@ export interface SupplyOffer {
 
 const RESOURCES: ChainResourceKey[] = [
   'crops', 'fish', 'flour', 'bread', 'clothes', 'shoes', 'tools', 'meal', 'drink', 'wheat',
+  // V3.149 production wheel: specialist goods are recurring inputs,
+  // contracted with real escrow, never unguaranteed luxuries.
+  'dates', 'honey', 'tea', 'wool', 'brick', 'glass', 'coal', 'steel', 'rubber', 'gears', 'lamb',
 ];
 const FOOD: ChainResourceKey[] = ['bread', 'crops', 'fish', 'meal'];
 const NEED_BY_THEME: Record<string, ChainResourceKey[]> = {
   bakery: ['flour'], mill: ['wheat'], shop: ['crops', 'fish', 'bread'],
   grand_market: ['crops', 'fish'], clothing_shop: ['clothes', 'shoes'],
-  restaurant: ['bread', 'crops'], cafe: ['crops', 'drink'],
+  restaurant: ['bread', 'crops', 'lamb'], cafe: ['crops', 'drink', 'tea', 'honey', 'dates'],
+  steel_furnace: ['coal'], gear_workshop: ['steel'], blacksmith: ['steel', 'coal'],
+  carpenter: ['gears'], shoe_workshop: ['rubber'], weaver: ['wool'],
+  brick_kiln: ['coal'], glass_furnace: ['coal'],
 };
 const storeKey = (cubeId: number, slot: number) => `${cubeId}:${slot}`;
 const citizenSilver = (c: Citizen) =>

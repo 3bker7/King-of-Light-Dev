@@ -37,7 +37,7 @@ import {
   type GoldStateSlice,
 } from './goldLedger';
 import { getTotalFood } from './people';
-import { householdNeedThisMonth, chooseNeedGood, groupBuyPrice, compostSeedsFromConsumption } from './humanNeeds';
+import { householdNeedThisMonth, chooseNeedGood, groupBuyPrice, compostSeedsFromConsumption, loopReturnsFromConsumption, wheelDemandShare } from './humanNeeds';
 import { closenessOf } from './personality';
 import { evaluateVenueChoice } from './modelWiring';
 import { computeStaffing, makeSlotKey } from './production';
@@ -1867,8 +1867,9 @@ export function runCitizenSpending(
     stats.humanNeedBought = {};
     stats.humanNeedGroupBuys = 0;
     stats.humanNeedObserved = 0; stats.humanNeedSubstituteBought = 0;
-    stats.humanNeedDelivered = 0; stats.humanNeedCompostSeeds = 0;
+    stats.humanNeedDelivered = 0; stats.humanNeedCompostSeeds = 0; stats.humanNeedLoopReturns = {};
     let consumedFoodDrinkUnits = 0;
+    const consumedByGood: Record<string, number> = {};
     // V3.148 cooperative group buying: count fed households needing
     // each specific good first; >=3 form one cooperative contract
     // at a capped 10% bulk price (anti-inflation, limited). Seller
@@ -1924,6 +1925,7 @@ export function runCitizenSpending(
       if (choice.isSubstitute) stats.humanNeedSubstituteBought = (stats.humanNeedSubstituteBought ?? 0) + 1;
       stats.humanNeedDelivered = (stats.humanNeedDelivered ?? 0) + 1;
       if (need.kind === 'food' || need.kind === 'drink') consumedFoodDrinkUnits += 1;
+      consumedByGood[choice.good] = (consumedByGood[choice.good] ?? 0) + 1;
       goldSlice = { ...goldSlice, citizens: getCitizens().map((c) => c.householdId === citizen.householdId
         ? { ...c, needComfortMonth: currentMonth, needComfortPoints: choice.comfort, needComfortGoodAr: need.needAr, needEffectKind: need.effectKind } : c) };
     }
@@ -1932,6 +1934,16 @@ export function runCitizenSpending(
       nextWarehouse.seeds = (nextWarehouse.seeds ?? 0) + compostSeeds;
       stats.humanNeedCompostSeeds = compostSeeds;
     }
+    // V3.149 wider loops: ash/scrap/breakage/worn/packaging return
+    // at mass loss to warehouse chains (maintenance/building/repair).
+    const loopReturns = loopReturnsFromConsumption(consumedByGood);
+    for (const [good, units] of Object.entries(loopReturns)) {
+      if (!units) continue;
+      (nextWarehouse as any)[good] = ((nextWarehouse as any)[good] ?? 0) + units;
+    }
+    stats.humanNeedLoopReturns = loopReturns as Record<string, number>;
+    const unmetTotal = Object.values(stats.humanNeedUnmet ?? {}).reduce((a, n) => a + n, 0);
+    stats.humanNeedWheelShare = wheelDemandShare(stats.humanNeedObserved ?? 0, stats.humanNeedDelivered ?? 0, unmetTotal);
   }
 
   // Internal price flows above are SILVER; stats/gains/ledger report
