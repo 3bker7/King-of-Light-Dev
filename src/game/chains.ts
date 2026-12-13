@@ -2745,6 +2745,42 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     }
     return inboundCache.get(key) ?? {};
   };
+  // V3.155 perf: dispatch congestion counts. The old filters
+  // rescanned every job per dispatch (O(jobs^2) per tick once
+  // many legs fly). Counts are built once after the delivery
+  // loop (phases no longer mutate) and maintained incrementally
+  // by pushJob; job reassignment invalidates. Exact same counts.
+  let jobCounts: {
+    byTo: Map<string, number>;
+    loadingByFrom: Map<string, number>;
+    loadingByFromTo: Map<string, number>;
+  } | null = null;
+  const ensureJobCounts = () => {
+    if (!jobCounts) {
+      jobCounts = { byTo: new Map(), loadingByFrom: new Map(), loadingByFromTo: new Map() };
+      for (const j of jobs) {
+        jobCounts.byTo.set(j.toKey, (jobCounts.byTo.get(j.toKey) ?? 0) + 1);
+        if (j.phase === 'loading') {
+          jobCounts.loadingByFrom.set(j.fromKey, (jobCounts.loadingByFrom.get(j.fromKey) ?? 0) + 1);
+          const k = `${j.fromKey}|${j.toKey}`;
+          jobCounts.loadingByFromTo.set(k, (jobCounts.loadingByFromTo.get(k) ?? 0) + 1);
+        }
+      }
+    }
+    return jobCounts;
+  };
+  const pushJob = (job: TransportJob): void => {
+    jobsVersion++;
+    jobs.push(job);
+    if (jobCounts) {
+      jobCounts.byTo.set(job.toKey, (jobCounts.byTo.get(job.toKey) ?? 0) + 1);
+      if (job.phase === 'loading') {
+        jobCounts.loadingByFrom.set(job.fromKey, (jobCounts.loadingByFrom.get(job.fromKey) ?? 0) + 1);
+        const k = `${job.fromKey}|${job.toKey}`;
+        jobCounts.loadingByFromTo.set(k, (jobCounts.loadingByFromTo.get(k) ?? 0) + 1);
+      }
+    }
+  };
   const effectiveStockOf = (key: string): StockMap => {
     const out: StockMap = { ...storeOf(key) };
     for (const [good, qty] of Object.entries(inboundStockOf(key))) {
@@ -3088,7 +3124,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     delete progress[key];
   }
   // Jobs whose endpoints vanished mid-flight: cargo returns to warehouse.
-  jobsVersion++; jobs = jobs.filter((job) => {
+  jobsVersion++; jobCounts = null; jobs = jobs.filter((job) => {
     const fromOk = job.fromKey === 'warehouse' || validKeys.has(job.fromKey);
     const toOk = job.toKey === 'warehouse' || validKeys.has(job.toKey);
     if (fromOk && toOk) return true;
@@ -3185,6 +3221,27 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   }
 
   // 1) Deliveries: goods enter the destination only at arriveTick.
+  // V3.155 perf: per-destination / per-source job lists so the
+  // FIFO earlier-claims and loading-congestion checks scan only
+  // legs sharing the shelf/source, not every flying job. Lists
+  // hold live job references: phase/amount mutations during the
+  // loop are read exactly as the old full filters read them.
+  const jobsByToKey = new Map<string, TransportJob[]>();
+  const jobsByFromKey = new Map<string, TransportJob[]>();
+  for (const j of jobs) {
+    const a = jobsByToKey.get(j.toKey); if (a) a.push(j); else jobsByToKey.set(j.toKey, [j]);
+    const b = jobsByFromKey.get(j.fromKey); if (b) b.push(j); else jobsByFromKey.set(j.fromKey, [j]);
+  }
+  const earlierClaims = (job: TransportJob) =>
+    (jobsByToKey.get(job.toKey) ?? [])
+      .filter((j) => j !== job && j.id < job.id)
+      .reduce((acc, j) => {
+        const jp = GOOD_PHYSICAL[j.resource];
+        return {
+          weightGrams: acc.weightGrams + j.amount * jp.weightGrams,
+          volumeMl: acc.volumeMl + j.amount * jp.volumeMl,
+        };
+      }, { weightGrams: 0, volumeMl: 0 });
   const stillFlying: TransportJob[] = [];
   for (const job of jobs) {
     if (job.arriveTick > tick) {
@@ -3203,7 +3260,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         job.phase = 'loading';
         job.departTick = tick;
         job.arriveTick = tick + handlingTicks(job.amount, job.resource)
-          + congestionDelayTicks(jobs.filter((j) => j !== job && j.phase === 'loading' && j.fromKey === job.fromKey).length);
+          + congestionDelayTicks((jobsByFromKey.get(job.fromKey) ?? []).filter((j) => j !== job && j.phase === 'loading').length);
       } else if (job.phase === 'loading') {
         job.phase = 'to_dest';
         job.departTick = tick;
@@ -3216,15 +3273,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         // so the queue always drains and never deadlocks).
         const dest = storeOf(job.toKey);
         const capacity = capacityForTheme(themeOfSlotKey(job.toKey));
-        const earlierOnly = jobs
-          .filter((j) => j !== job && j.toKey === job.toKey && j.id < job.id)
-          .reduce((acc, j) => {
-            const jp = GOOD_PHYSICAL[j.resource];
-            return {
-              weightGrams: acc.weightGrams + j.amount * jp.weightGrams,
-              volumeMl: acc.volumeMl + j.amount * jp.volumeMl,
-            };
-          }, { weightGrams: 0, volumeMl: 0 });
+        const earlierOnly = earlierClaims(job);
         const used = storageUsage(dest);
         if (capacity
           && (used.weightGrams + earlierOnly.weightGrams + job.amount * phys.weightGrams > capacity.weightGrams
@@ -3243,15 +3292,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
           const used = storageUsage(dest);
           // V3.83 FIFO: earlier dispatched claims on this shelf land
           // first — a later load may not jump them into overfill.
-          const earlierOnly = jobs
-            .filter((j) => j !== job && j.toKey === job.toKey && j.id < job.id)
-            .reduce((acc, j) => {
-              const jp = GOOD_PHYSICAL[j.resource];
-              return {
-                weightGrams: acc.weightGrams + j.amount * jp.weightGrams,
-                volumeMl: acc.volumeMl + j.amount * jp.volumeMl,
-              };
-            }, { weightGrams: 0, volumeMl: 0 });
+          const earlierOnly = earlierClaims(job);
           if (used.weightGrams + earlierOnly.weightGrams + job.amount * phys.weightGrams > capacity.weightGrams
             || used.volumeMl + earlierOnly.volumeMl + job.amount * phys.volumeMl > capacity.volumeMl) {
             job.arriveTick = tick + 1; // full shop: worker waits with load, lossless
@@ -3319,15 +3360,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       if (capacity) {
         const used = storageUsage(dest);
         const phys = GOOD_PHYSICAL[job.resource];
-        const earlierOnly = jobs
-          .filter((j) => j !== job && j.toKey === job.toKey && j.id < job.id)
-          .reduce((acc, j) => {
-            const jp = GOOD_PHYSICAL[j.resource];
-            return {
-              weightGrams: acc.weightGrams + j.amount * jp.weightGrams,
-              volumeMl: acc.volumeMl + j.amount * jp.volumeMl,
-            };
-          }, { weightGrams: 0, volumeMl: 0 });
+        const earlierOnly = earlierClaims(job);
         if (used.weightGrams + earlierOnly.weightGrams + job.amount * phys.weightGrams > capacity.weightGrams
           || used.volumeMl + earlierOnly.volumeMl + job.amount * phys.volumeMl > capacity.volumeMl) {
           job.arriveTick = tick + 1;
@@ -3344,7 +3377,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     }
     dest[job.resource] += job.amount;
   }
-  jobsVersion++; jobs = stillFlying;
+  jobsVersion++; jobCounts = null; jobs = stillFlying;
 
   // 2) Production.
   const staffing = computeStaffing(cubes, population, citizens);
@@ -3925,8 +3958,8 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     }
     const phys = GOOD_PHYSICAL[resource];
     const loadKg = (amount * phys.weightGrams) / 1000;
-    const queueDelay = congestionDelayTicks(jobs.filter((j) => j.toKey === destKey).length);
-    jobsVersion++; jobs.push({
+    const queueDelay = congestionDelayTicks(ensureJobCounts().byTo.get(destKey) ?? 0);
+    pushJob({
       id: nextJobId++,
       resource,
       amount,
@@ -4127,7 +4160,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
             ),
           };
         }
-        jobsVersion++; jobs.push({
+        pushJob({
           id: nextJobId++,
           resource: want.resource,
           amount,
@@ -4379,10 +4412,13 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
           storeOf(wh.key)[t.good] -= t.qty; // reserve: available falls now
           const phys = GOOD_PHYSICAL[t.good];
           const loadKg = (t.qty * phys.weightGrams) / 1000;
+          const jc = ensureJobCounts();
           const queueDelay = congestionDelayTicks(
-            jobs.filter((j) => j.toKey === t.toKey || (j.phase === 'loading' && j.fromKey === wh.key)).length
+            (jc.byTo.get(t.toKey) ?? 0)
+            + (jc.loadingByFrom.get(wh.key) ?? 0)
+            - (jc.loadingByFromTo.get(`${wh.key}|${t.toKey}`) ?? 0)
           );
-          jobsVersion++; jobs.push({
+          pushJob({
             id: nextJobId++, resource: t.good, amount: t.qty,
             fromKey: wh.key, toKey: t.toKey,
             fromCubeId: whCube.id, toCubeId: destCube.id,
@@ -4442,7 +4478,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
             };
           }
           const loadKg = (amount * phys.weightGrams) / 1000;
-          jobsVersion++; jobs.push({
+          pushJob({
             id: nextJobId++, resource: good, amount,
             fromKey: 'warehouse', toKey: wh.key,
             fromCubeId: palace.id, toCubeId: wh.cubeId,
@@ -4515,7 +4551,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         continue;
       }
       warehouse.seeds = (warehouse.seeds ?? 0) - amount;
-      jobsVersion++; jobs.push({
+      pushJob({
         id: nextJobId++, resource: 'seeds', amount,
         fromKey: 'warehouse', toKey: destKey,
         fromCubeId: palace.id, toCubeId: entry.cube.id,
@@ -4584,7 +4620,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
             };
           }
         }
-        jobsVersion++; jobs.push({
+        pushJob({
           id: nextJobId++,
           resource: good as ChainResourceKey,
           amount,

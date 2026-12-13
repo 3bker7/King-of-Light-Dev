@@ -184,6 +184,49 @@ function canonical(value: unknown): string {
   return `${h[0] >>> 0}:${h[1] >>> 0}`;
 }
 
+// V3.129 perf: warehouse/stores/totals are numeric maps; hash them
+// directly without generic object recursion. Same equality decision
+// up to the same dual-32-bit bound; internal only, never persisted.
+// V3.155 perf: module-level walk/mix (no per-call closures).
+// Identical hash arithmetic and traversal order; single-threaded
+// and never reentrant, so module state is exact.
+let cnA = 0; let cnB = 0;
+function cnMix(n: number): void {
+  cnA = Math.imul(cnA ^ (n | 0), 16777619);
+  cnB = Math.imul(cnB ^ (n | 0), 33);
+  if (!Number.isInteger(n)) {
+    const str = String(n);
+    for (let i = 0; i < str.length; i++) {
+      cnA = Math.imul(cnA ^ str.charCodeAt(i), 16777619);
+      cnB = Math.imul(cnB ^ str.charCodeAt(i), 33);
+    }
+  }
+}
+function cnWalk(v: unknown): void {
+  if (typeof v === 'number') { cnMix(v); return; }
+  if (v && typeof v === 'object') {
+    const obj = v as Record<string, unknown>;
+    let sumA = 0; let sumB = 0; let count = 0;
+    for (const k of Object.keys(obj)) {
+      if (obj[k] === undefined) continue;
+      const kh = keyHash(k);
+      const savedA = cnA; const savedB = cnB;
+      cnA = kh[0]; cnB = kh[1];
+      cnWalk(obj[k]);
+      sumA = (sumA + cnA) | 0; sumB = (sumB + cnB) | 0; count++;
+      cnA = savedA; cnB = savedB;
+    }
+    cnMix(sumA + count); cnMix(sumB);
+    return;
+  }
+  cnMix(v === null || v === undefined ? 0x6e : 0x24);
+}
+function canonicalNumeric(value: unknown): string {
+  cnA = 2166136261; cnB = 5381;
+  cnWalk(value);
+  return `${cnA >>> 0}:${cnB >>> 0}`;
+}
+
 function cycleSecondsFor(cube: Cube, slot: SlotIndex): number {
   const themeId = slot === 0 ? cube.themeId : cube.secondThemeId;
   if (!themeId) return 0;
@@ -258,9 +301,9 @@ export function advanceAbsenceProduction(
   const validSlotKeysHint = chainSlotKeys(cubes);
   while (elapsed < totalSeconds) {
     const doSnap = prevTradeFree;
-    const beforeWarehouse = doSnap ? (snapWarehouse ?? canonical(warehouse)) : null;
-    const beforeStores = doSnap ? (snapStores ?? canonical(chains.stores)) : null;
-    const beforeTotals = doSnap ? (snapTotals ?? canonical(chains.totals)) : null;
+    const beforeWarehouse = doSnap ? (snapWarehouse ?? canonicalNumeric(warehouse)) : null;
+    const beforeStores = doSnap ? (snapStores ?? canonicalNumeric(chains.stores)) : null;
+    const beforeTotals = doSnap ? (snapTotals ?? canonicalNumeric(chains.totals)) : null;
     const beforeJobs = doSnap ? (snapJobs ?? canonical(chains.jobs)) : null;
     const beforeGold = doSnap ? (snapGold ?? goldSnap()) : null;
     // V3.114 perf: progress mirrors are only read by the jump
@@ -380,9 +423,9 @@ export function advanceAbsenceProduction(
       snapWarehouse = snapStores = snapTotals = snapJobs = snapGold = null;
       continue;
     }
-    snapWarehouse = canonical(warehouse);
-    snapStores = canonical(chains.stores);
-    snapTotals = canonical(chains.totals);
+    snapWarehouse = canonicalNumeric(warehouse);
+    snapStores = canonicalNumeric(chains.stores);
+    snapTotals = canonicalNumeric(chains.totals);
     snapJobs = canonical(chains.jobs);
     snapGold = goldSnap();
     const unchanged =
