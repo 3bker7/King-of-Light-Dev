@@ -101,3 +101,5 @@
 - تعميق التجارة أُصلح (محل/فندق بلا وصفة كانا ممنوعين صامتًا)، تشابه قرار 82.86→62.86% شهر12، أسر مقاعد قياسه أُصلح، فقر welfare 36.84% أحمر: المقاعد تلحق نمو السكان هو التالي، ثم تشابه <15%، اعتماد اقتصاد، خاص بقاء. العامة V0.06.
 
 - V3.133: depth batch by waiting adults; welfare wallet poverty 36.84%->0% (denominator changed, declared), decision similarity 62.86%->53.33% still FAIL >15%. Next: similarity root continues (off-path chain completion), economy cert, Flow, phone.
+
+- V3.134: depth breadth (least-duplicated family theme first) + bump tool placeholder fix; sim cell unchanged honestly (decision similarity 53.33% FAIL), welfare pop verified 7+20 births+8 arrivals=35, adults 15, poverty 0/15. Off-path deferral measured and rejected. Next: similarity root (common chain core founding), economy cert, Flow, phone. Public V0.06.

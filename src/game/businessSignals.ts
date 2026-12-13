@@ -704,7 +704,16 @@ export function computeBusinessSignals(input: {
           || upstreamThemes(e.t).some((u) => countThemeSlots(input.cubes, u) >= 1))
           && chainBalanceGate(e.t, input.cubes, input.warehouse).ok
           && (CHAIN_RECIPES[e.t] ? chainMarginSilver(e.t, input.prices) > 0 : true))
-        .sort((a, b) => b.n - a.n || DEPTH_THEMES[domFam].indexOf(a.t) - DEPTH_THEMES[domFam].indexOf(b.t));
+        // V3.134: depth breadth, not monoculture. Sorting by count
+        // DESC re-deepened the already-most-duplicated theme every
+        // month (measured seed11 welfare month12: wheat_farm x3,
+        // 6 wheat jobs, decision similarity still 53.33%) — the
+        // V3.110 intermediate-flood shape inside the depth path.
+        // Least-duplicated proven family theme first (final-goods
+        // order breaks ties): the family deepens in breadth, seats
+        // spread across its kinds, and kingdoms' mixes diverge by
+        // their own path. Same fed/margin/balance gates above.
+        .sort((a, b) => a.n - b.n || DEPTH_THEMES[domFam].indexOf(a.t) - DEPTH_THEMES[domFam].indexOf(b.t));
       // V3.133: one depth project per month could not keep seats
       // ahead of population growth (welfare pop 43 vs 34, wallet
       // poverty 36.84% month12) nor move mixes enough (decision
@@ -889,9 +898,10 @@ export function computeBusinessSignals(input: {
     return a.themeId < b.themeId ? -1 : a.themeId > b.themeId ? 1 : 0;
   });
   const seen = new Set<ThemeId>();
-  return sorted.filter((s) => {
+  const deduped = sorted.filter((s) => {
     if (seen.has(s.themeId)) return false;
     seen.add(s.themeId);
     return true;
   });
+  return deduped;
 }

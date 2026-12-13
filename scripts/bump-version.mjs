@@ -14,6 +14,9 @@ export function nextVersion(v) {
  *  V3.47 while GAME_VERSION moved on — fixed 2026-12-12, V3.82). */
 export function syncIndexVersion(html, version) {
   if (!/^V\d+\.\d+$/.test(version)) throw new Error(`bad version: ${version}`);
+  // V3.134: index.html carries the __GAME_VERSION__ placeholder
+  // (V3.129 single-source stamp, injected at build) — that IS synced.
+  if (html.includes('إصدار __GAME_VERSION__')) return html;
   const out = html.replace(/إصدار V\d+\.\d+/, `إصدار ${version}`);
   if (out === html && !html.includes(`إصدار ${version}`)) {
     throw new Error('index.html boot version stamp not found');
