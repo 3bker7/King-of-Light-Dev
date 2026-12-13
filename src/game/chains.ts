@@ -3331,15 +3331,35 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       (c.themeId === 'shop' || c.themeId === 'grand_market' ||
        c.secondThemeId === 'shop' || c.secondThemeId === 'grand_market')
   );
-  const nextCubes = cubes.map((cube) => ({ ...cube }));
-  const nextCubeById = cubeLookup(nextCubes);
+  // V3.153 perf: copy-on-write cubes. The old map cloned all 144
+  // cubes every chain tick although only three sites mutate a cube
+  // (books, shortage stamp, progress mirror). Unchanged cubes keep
+  // their identity (production.ts already returns them as-is);
+  // values are identical, fingerprint-proven.
+  const nextCubes = cubes.slice();
+  const clonedCubes = new Map<number, Cube>();
+  const mutableNextCube = (cubeId: number): Cube | undefined => {
+    const hit = clonedCubes.get(cubeId);
+    if (hit) return hit;
+    const orig = cubeById.get(cubeId);
+    if (!orig) return undefined;
+    const copy = { ...orig };
+    clonedCubes.set(cubeId, copy);
+    const idx = nextCubes[cubeId]?.id === cubeId
+      ? cubeId
+      : nextCubes.findIndex((c) => c.id === cubeId);
+    if (idx >= 0) nextCubes[idx] = copy;
+    return copy;
+  };
+  const peekNextCube = (cubeId: number): Cube | undefined =>
+    clonedCubes.get(cubeId) ?? cubeById.get(cubeId);
 
   // Chain Step 3 (element 2 M4/M5): the settlements this tick made
   // land on the businesses' books. In place on the mapped cubes —
   // the production loop below mutates through the same map, so the
   // books must ride the same objects, not replacements.
   for (const [cubeId, delta] of bookDeltas) {
-    const target = nextCubeById.get(cubeId);
+    const target = mutableNextCube(cubeId);
     if (!target) continue;
     target.privateBooks = mergePrivateBooks(target.privateBooks, delta);
   }
@@ -3354,8 +3374,11 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       const key = makeSlotKey(cube.id, slot);
       const cycle = THEMES[themeId].cycleSeconds ?? 0;
       if (cycle <= 0) continue;
-      const nextCube = nextCubeById.get(cube.id);
       const setShortage = (value: ShortageReason) => {
+        const cur = peekNextCube(cube.id);
+        if (!cur) return;
+        if ((slot === 0 ? cur.shortage : cur.secondShortage) === value) return;
+        const nextCube = mutableNextCube(cube.id);
         if (!nextCube) return;
         if (slot === 0) nextCube.shortage = value;
         else nextCube.secondShortage = value;
@@ -3363,6 +3386,10 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       // Mirror progress onto the cube so the world's ground progress ring
       // (which reads cube.progress) shows the chain cycle truthfully.
       const setProgressMirror = (value: number) => {
+        const cur = peekNextCube(cube.id);
+        if (!cur) return;
+        if ((slot === 0 ? cur.progress : cur.secondProgress) === value) return;
+        const nextCube = mutableNextCube(cube.id);
         if (!nextCube) return;
         if (slot === 0) nextCube.progress = value;
         else nextCube.secondProgress = value;
