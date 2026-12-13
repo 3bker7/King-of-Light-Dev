@@ -5,7 +5,7 @@ returned, and the one thing about it that is still unproven. Every test count is
 
 | # | candidate | gate, written before the run | result | verdict |
 |---|---|---|---|---|
-| 1 | a balance sheet per household | two kingdoms with the same total wealth and different distributions should behave differently | run since: two kingdoms 1.9% apart in total net wealth (579 and 591 coin) collect tax 10.2x apart (35.10 and 3.43); the pass itself measured the tax base instead (cash 0.6 against net wealth 94.0 coin at year forty) | **adopted; its gate passes, its reason is undiagnosed** |
+| 1 | a balance sheet per household | two kingdoms with the same total wealth and different distributions should behave differently | run since: two kingdoms 1.9% apart in total net wealth (579 and 591 coin) collected tax 10.2x apart over forty years (35.10 and 3.43) while nearly equal in the fortieth year (4.03 and 3.74); the pass itself measured the tax base instead (cash 0.6 against net wealth 94.0 coin at year forty) | **adopted; its gate passes on the record, not the year** |
 | 2 | political decisions leave a permanent mark | matched kingdoms, and the year each variable first diverges | passes: the concession moves the effective rate 0.1800 to 0.1350, treasury at year two or six, prices at three or seven, poverty at thirty-one or fifty-nine | **adopted; its first "before" was wrong and is corrected** |
 | 3 | a household welfare reading instead of one poverty number | two kingdoms the headline calls the same must be different societies | passes: 1.19 points apart on the headline, 8.3 points apart in chronic poverty, 4.7 in hunger | **adopted** |
 | 4 | a memory for each social group | two groups identical today, different records | passes: same two landless households today, 14 against 16 years of need and 5 against 8 in the longest run | **adopted** |
@@ -27,9 +27,9 @@ hundred and twenty, with one seed of ten at 18.5% at year forty because the line
 
 ## The one thing unproven in each
 
-1. **The balance sheet's gate passes but its reason is undiagnosed.** Two kingdoms 1.9% apart in total wealth collect
-   tax 10.2x apart, which is the difference the candidate asked for; why, when their cash shares are nearly equal, is
-   not decomposed yet.
+1. **The balance sheet's gate passes on the record, not the year.** Two kingdoms 1.9% apart in total wealth collected
+   tax 10.2x apart over forty years and are nearly equal in the fortieth; why one taxed steadily and the other barely
+   taxed at all is not diagnosed yet.
 2. **The trace is a reading, not a cause.** It says which variable moved first; it does not say the concession caused it,
    and its first "before" came from a stale copy and was corrected.
 3. **The asset-poor category counts nobody** in this model: zero households in every seed at year forty.
