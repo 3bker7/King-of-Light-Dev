@@ -19,8 +19,9 @@ export interface OpenGoalsState {
   allianceClaimed: boolean;
   claimed: string[];
   dailyActions: number; dailyKinds: string[]; dailyKindCounts: Record<string, number>; dailyLocalTrades: number; dailyContracts: number; dailyInvestGold: number; dailyEmployedBaseline: number; receipts: string[]; lastGoalMs: number;
-  accountCreatedMs: number; inviteFriends: Record<string, { loginDays: string[]; hourDays: string[] }>;
+  accountCreatedMs: number; dailyGoalIds: string[]; inviteFriends: Record<string, { loginDays: string[]; hourDays: string[] }>;
 }
+export type OpenGoalRewardKind = 'coins' | 'goldPerCitizen' | 'silverPerCitizen' | 'diamonds';
 export interface OpenGoalReward { coins: number; goldPerCitizen: number; silverPerCitizen: number; diamonds: number; goldFlat: number; labelsAr: string[] }
 export interface OpenGoalEvent {
   collected?: number; playedMsToday?: number;
@@ -37,7 +38,7 @@ export function inviteCodeBoxOpen(g: OpenGoalsState | undefined, nowMs: number):
   return nowMs - g.accountCreatedMs <= INVITE_CODE_WINDOW_MS && !g.claimed.includes('invite-code');
 }
 export function createOpenGoalsState(): OpenGoalsState {
-  return { dayKey: '', weekKey: '', monthKey: '', collectedDay: 0, collectedWeek: 0, collectedMonth: 0, loginDaysMonth: [], tradePlayersDay: [], tradePlayersMonth: [], investedGoldTotal: 0, employmentBaseline: 0, employmentTarget: 20, allianceClaimed: false, claimed: [], dailyActions: 0, dailyKinds: [], dailyKindCounts: {}, dailyLocalTrades: 0, dailyContracts: 0, dailyInvestGold: 0, dailyEmployedBaseline: 0, receipts: [], lastGoalMs: 0, accountCreatedMs: 0, inviteFriends: {} };
+  return { dayKey: '', weekKey: '', monthKey: '', collectedDay: 0, collectedWeek: 0, collectedMonth: 0, loginDaysMonth: [], tradePlayersDay: [], tradePlayersMonth: [], investedGoldTotal: 0, employmentBaseline: 0, employmentTarget: 20, allianceClaimed: false, claimed: [], dailyActions: 0, dailyKinds: [], dailyKindCounts: {}, dailyLocalTrades: 0, dailyContracts: 0, dailyInvestGold: 0, dailyEmployedBaseline: 0, receipts: [], lastGoalMs: 0, accountCreatedMs: 0, dailyGoalIds: [], inviteFriends: {} };
 }
 function cleanNum(v: unknown): number { return typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0; }
 function cleanStrs(v: unknown, cap: number): string[] {
@@ -73,6 +74,7 @@ export function sanitizeOpenGoalsOnHydrate(raw: unknown): OpenGoalsState {
     dailyInvestGold: cleanNum(r.dailyInvestGold), dailyEmployedBaseline: Math.floor(cleanNum(r.dailyEmployedBaseline)),
     receipts: cleanStrs(r.receipts, 500), lastGoalMs: cleanNum(r.lastGoalMs),
     accountCreatedMs: cleanNum(r.accountCreatedMs),
+    dailyGoalIds: cleanStrs(r.dailyGoalIds, 20).filter((id) => /^[a-z0-9-]{2,30}$/.test(id)),
     inviteFriends: (() => { const out: Record<string, { loginDays: string[]; hourDays: string[] }> = {}; if (r.inviteFriends && typeof r.inviteFriends === 'object') for (const [k, v] of Object.entries(r.inviteFriends as Record<string, unknown>)) { if (!k || k.length > 80 || !v || typeof v !== 'object') continue; const f = v as Record<string, unknown>; const days = (x: unknown) => cleanStrs(x, 366).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)); out[k] = { loginDays: days(f.loginDays), hourDays: days(f.hourDays) }; } return out; })(),
   };
 }
@@ -88,6 +90,143 @@ export function openGoalPeriodKeys(nowMs: number): { dayKey: string; weekKey: st
   const week = 1 + Math.round((t.getTime() - firstThu.getTime()) / (7 * 86400000));
   return { dayKey, monthKey, weekKey: `${t.getUTCFullYear()}-W${String(week).padStart(2, '0')}` };
 }
+
+const REWARD_LABEL: Record<OpenGoalRewardKind, (n: number) => string> = {
+  coins: (n) => `+${n} عملة ملكية`,
+  goldPerCitizen: (n) => `+${n} ذهب لكل مواطن`,
+  silverPerCitizen: (n) => `+${n} فضة لكل مواطن`,
+  diamonds: (n) => `+${n} ماس`,
+};
+/** V3.195 (احمد): daily goals are NOT fixed — a larger pool rotates
+ *  every day (20 shown: login + optional hour anchored, 18 drawn
+ *  across categories so effort/value stay comparable). Selection is
+ *  deterministic for the day+account and stored, so reloading can
+ *  never re-roll an easier set; only selected goals can claim, and
+ *  progress still comes only from real observed events above. */
+export interface DailyGoalDef {
+  id: string; category: string; labelAr: string; target: number;
+  rewards: Array<[OpenGoalRewardKind, number]>; optional?: boolean;
+  progress: (s: OpenGoalsState, ctx: DailyGoalCtx) => number | null;
+}
+export interface DailyGoalCtx {
+  employed: number; playedMin: number | null;
+  worldSell?: boolean; worldBuy?: boolean; buildingsBuilt?: number;
+}
+const silver = (n: number): Array<[OpenGoalRewardKind, number]> => [['silverPerCitizen', n]];
+const coins = (n: number): Array<[OpenGoalRewardKind, number]> => [['coins', n]];
+export const DAILY_GOAL_POOL: DailyGoalDef[] = [
+  { id: 'login', category: 'anchor', labelAr: 'دخول المملكة اليوم', target: 1, rewards: silver(10), progress: () => 1 },
+  { id: 'play60', category: 'anchor', labelAr: 'دخول ولعب ساعة على الأقل', target: 60, rewards: coins(1), optional: true, progress: (_s, c) => c.playedMin },
+  { id: 'play5', category: 'play', labelAr: 'لعب 5 دقائق', target: 5, rewards: coins(0.1), optional: true, progress: (_s, c) => c.playedMin },
+  { id: 'play10', category: 'play', labelAr: 'لعب 10 دقائق', target: 10, rewards: coins(0.2), optional: true, progress: (_s, c) => c.playedMin },
+  { id: 'play30', category: 'play', labelAr: 'لعب 30 دقيقة', target: 30, rewards: coins(0.3), optional: true, progress: (_s, c) => c.playedMin },
+  { id: 'play45', category: 'play', labelAr: 'لعب 45 دقيقة', target: 45, rewards: coins(0.5), optional: true, progress: (_s, c) => c.playedMin },
+  { id: 'actions5', category: 'manage', labelAr: '5 أفعال إدارة', target: 5, rewards: silver(10), progress: (s) => s.dailyActions },
+  { id: 'actions10', category: 'manage', labelAr: '10 أفعال إدارة', target: 10, rewards: silver(10), progress: (s) => s.dailyActions },
+  { id: 'actions20', category: 'manage', labelAr: '20 فعل إدارة', target: 20, rewards: silver(20), progress: (s) => s.dailyActions },
+  { id: 'actions30', category: 'manage', labelAr: '30 فعل إدارة', target: 30, rewards: coins(0.2), progress: (s) => s.dailyActions },
+  { id: 'actions50', category: 'manage', labelAr: '50 فعل إدارة', target: 50, rewards: coins(0.5), progress: (s) => s.dailyActions },
+  { id: 'kinds3', category: 'manage', labelAr: '3 أنواع أفعال مختلفة', target: 3, rewards: silver(10), progress: (s) => s.dailyKinds.length },
+  { id: 'kinds5', category: 'manage', labelAr: '5 أنواع أفعال مختلفة', target: 5, rewards: silver(15), progress: (s) => s.dailyKinds.length },
+  { id: 'kinds7', category: 'manage', labelAr: '7 أنواع أفعال مختلفة', target: 7, rewards: coins(0.3), progress: (s) => s.dailyKinds.length },
+  { id: 'kinds10', category: 'manage', labelAr: '10 أنواع أفعال مختلفة', target: 10, rewards: coins(0.5), progress: (s) => s.dailyKinds.length },
+  { id: 'collect10', category: 'collect', labelAr: 'جمع 10 موارد — أي مورد', target: 10, rewards: silver(10), progress: (s) => s.collectedDay },
+  { id: 'collect25', category: 'collect', labelAr: 'جمع 25 مورداً — أي مورد', target: 25, rewards: silver(15), progress: (s) => s.collectedDay },
+  { id: 'collect-day', category: 'collect', labelAr: 'جمع 50 مورداً — أي مورد', target: 50, rewards: [['coins', 0.5], ['silverPerCitizen', 25]], progress: (s) => s.collectedDay },
+  { id: 'collect75', category: 'collect', labelAr: 'جمع 75 مورداً — أي مورد', target: 75, rewards: coins(0.7), progress: (s) => s.collectedDay },
+  { id: 'collect100', category: 'collect', labelAr: 'جمع 100 مورد — أي مورد', target: 100, rewards: [['coins', 0.7], ['silverPerCitizen', 25]], progress: (s) => s.collectedDay },
+  { id: 'local-trade', category: 'trade', labelAr: 'تجارة محلية واحدة', target: 1, rewards: silver(15), progress: (s) => s.dailyLocalTrades },
+  { id: 'local-trade2', category: 'trade', labelAr: 'تجارتان محليتان', target: 2, rewards: silver(25), progress: (s) => s.dailyLocalTrades },
+  { id: 'local-trade3', category: 'trade', labelAr: '3 تجارات محلية', target: 3, rewards: coins(0.3), progress: (s) => s.dailyLocalTrades },
+  { id: 'local-trade5', category: 'trade', labelAr: '5 تجارات محلية', target: 5, rewards: coins(0.5), progress: (s) => s.dailyLocalTrades },
+  { id: 'trade-player-day', category: 'trade', labelAr: 'تجارة مع لاعب', target: 1, rewards: coins(0.5), progress: (s) => s.tradePlayersDay.length },
+  { id: 'trade-3-day', category: 'trade', labelAr: 'تجارة مع 3 لاعبين', target: 3, rewards: coins(0.5), progress: (s) => s.tradePlayersDay.length },
+  { id: 'trade-5-day', category: 'trade', labelAr: 'تجارة مع 5 لاعبين', target: 5, rewards: silver(50), progress: (s) => s.tradePlayersDay.length },
+  { id: 'world-sell', category: 'world', labelAr: 'بيع مرة في السوق العالمي', target: 1, rewards: coins(0.3), progress: (_s, c) => c.worldSell ? 1 : 0 },
+  { id: 'world-buy', category: 'world', labelAr: 'شراء مرة من السوق العالمي', target: 1, rewards: silver(25), progress: (_s, c) => c.worldBuy ? 1 : 0 },
+  { id: 'build-day', category: 'build', labelAr: 'بناء أي مبنى', target: 1, rewards: silver(25), progress: (_s, c) => Math.min(1, c.buildingsBuilt ?? 0) },
+  { id: 'invest50', category: 'invest', labelAr: 'استثمار 50 ذهب في شعبك', target: 50, rewards: silver(25), progress: (s) => s.dailyInvestGold },
+  { id: 'invest-day', category: 'invest', labelAr: 'استثمار 100 ذهب في شعبك', target: 100, rewards: coins(0.3), progress: (s) => s.dailyInvestGold },
+  { id: 'invest250', category: 'invest', labelAr: 'استثمار 250 ذهب في شعبك', target: 250, rewards: coins(0.5), progress: (s) => s.dailyInvestGold },
+  { id: 'employ-plus', category: 'people', labelAr: 'توظيف مواطن إضافي', target: 1, rewards: silver(25),
+    progress: (s, c) => c.employed > s.dailyEmployedBaseline && s.dailyEmployedBaseline > 0 ? 1 : 0 },
+  { id: 'contract-day', category: 'people', labelAr: 'عقد أو مساعدة جار', target: 1, rewards: coins(0.3), progress: (s) => s.dailyContracts },
+  { id: 'contract2', category: 'people', labelAr: 'عقدان أو مساعدتان لجيران', target: 2, rewards: silver(25), progress: (s) => s.dailyContracts },
+  { id: 'contract3', category: 'people', labelAr: '3 عقود أو مساعدات لجيران', target: 3, rewards: coins(0.5), progress: (s) => s.dailyContracts },
+];
+export const DAILY_GOALS_PER_DAY = 20;
+function goalHash(text: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+export function dailyGoalSelection(dayKey: string, accountCreatedMs: number): string[] {
+  const seed = `${dayKey}|${Math.floor(accountCreatedMs) || 0}`;
+  const anchors = ['login', 'play60'];
+  const rest = DAILY_GOAL_POOL.filter((d) => !anchors.includes(d.id));
+  const byCategory = new Map<string, DailyGoalDef[]>();
+  for (const d of rest) byCategory.set(d.category, [...(byCategory.get(d.category) ?? []), d]);
+  for (const list of byCategory.values())
+    list.sort((a, b) => goalHash(`${seed}|${a.id}`) - goalHash(`${seed}|${b.id}`));
+  const categories = [...byCategory.keys()]
+    .sort((a, b) => goalHash(`${seed}|cat|${a}`) - goalHash(`${seed}|cat|${b}`));
+  const picked: string[] = [];
+  while (picked.length < DAILY_GOALS_PER_DAY - anchors.length) {
+    let progressed = false;
+    for (const cat of categories) {
+      const next = byCategory.get(cat)?.shift();
+      if (next) { picked.push(next.id); progressed = true; }
+      if (picked.length >= DAILY_GOALS_PER_DAY - anchors.length) break;
+    }
+    if (!progressed) break;
+  }
+  // Equal value/effort law (احمد): balance the drawn set to the
+  // same total reward score every day by same-category swaps, so
+  // no day is a jackpot and no day is poor — category mix (effort
+  // kinds) is preserved while the total converges to the target.
+  const score = (id: string) => dailyGoalRewardScore(
+    DAILY_GOAL_POOL.find((d) => d.id === id)!);
+  const TARGET = 700;
+  let total = [...anchors, ...picked].reduce((sum, id) => sum + score(id), 0);
+  for (let iter = 0; iter < 60 && Math.abs(total - TARGET) > 25; iter++) {
+    let best: { out: string; into: string; total: number } | null = null;
+    for (const outId of picked) {
+      const outDef = DAILY_GOAL_POOL.find((d) => d.id === outId)!;
+      for (const inDef of rest) {
+        if (inDef.category !== outDef.category || picked.includes(inDef.id)) continue;
+        const nextTotal = total - score(outId) + score(inDef.id);
+        if (Math.abs(nextTotal - TARGET) < Math.abs(total - TARGET)
+          && (!best || Math.abs(nextTotal - TARGET) < Math.abs(best.total - TARGET))) {
+          best = { out: outId, into: inDef.id, total: nextTotal };
+        }
+      }
+    }
+    if (!best) break;
+    picked[picked.indexOf(best.out)] = best.into;
+    total = best.total;
+  }
+  return [...anchors, ...picked];
+}
+/** Reward score in silver-equivalents: 1 royal coin ≈ 100, 1 gold
+ *  per citizen = 100 silver per citizen. Used only to balance the
+ *  daily draw to equal value/effort across days. */
+export function dailyGoalRewardScore(def: DailyGoalDef): number {
+  return def.rewards.reduce((sum, [kind, amount]) =>
+    sum + (kind === 'silverPerCitizen' ? amount : amount * 100), 0);
+}
+export function validDailyGoalIds(ids: string[] | undefined): boolean {
+  if (!ids || ids.length !== DAILY_GOALS_PER_DAY) return false;
+  const known = new Set(DAILY_GOAL_POOL.map((d) => d.id));
+  return new Set(ids).size === ids.length
+    && ids.includes('login') && ids.includes('play60')
+    && ids.every((id) => known.has(id));
+}
+export function todaysDailyGoalIds(s: OpenGoalsState, dayKey: string): string[] {
+  return s.dayKey === dayKey && validDailyGoalIds(s.dailyGoalIds)
+    ? s.dailyGoalIds
+    : dailyGoalSelection(dayKey, s.accountCreatedMs);
+}
+
 /** Employment target: at least 20, else +25% over the month-start crew. */
 export function employmentGoalTarget(currentEmployed: number): number {
   return Math.max(20, Math.ceil(Math.max(0, currentEmployed) * 1.25));
@@ -99,9 +238,11 @@ export function recordOpenGoalEvent(prev: OpenGoalsState | undefined, ev: OpenGo
   // clock moved back to an unclaimed past day claims nothing (small
   // 5-minute tolerance for timezone/clock correction jitter).
   if (g.lastGoalMs > 0 && nowMs < g.lastGoalMs - 300000) return { goals: g, reward: emptyReward() };
+  const seedAccountMs = g.accountCreatedMs;
   if (!g.accountCreatedMs && g.lastGoalMs === 0 && g.claimed.length === 0 && g.loginDaysMonth.length === 0) g = { ...g, accountCreatedMs: nowMs };
   g = { ...g, lastGoalMs: Math.max(g.lastGoalMs, nowMs) };
-  if (g.dayKey !== keys.dayKey) { g = { ...g, dayKey: keys.dayKey, collectedDay: 0, tradePlayersDay: [], dailyActions: 0, dailyKinds: [], dailyKindCounts: {}, dailyLocalTrades: 0, dailyContracts: 0, dailyInvestGold: 0, dailyEmployedBaseline: Math.max(0, Math.floor(ev.employed ?? 0)) }; }
+  if (g.dayKey !== keys.dayKey) { g = { ...g, dayKey: keys.dayKey, collectedDay: 0, tradePlayersDay: [], dailyActions: 0, dailyKinds: [], dailyKindCounts: {}, dailyLocalTrades: 0, dailyContracts: 0, dailyInvestGold: 0, dailyEmployedBaseline: Math.max(0, Math.floor(ev.employed ?? 0)), dailyGoalIds: dailyGoalSelection(keys.dayKey, seedAccountMs) }; }
+  else if (!validDailyGoalIds(g.dailyGoalIds)) g = { ...g, dailyGoalIds: dailyGoalSelection(keys.dayKey, seedAccountMs) };
   if (g.weekKey !== keys.weekKey) { g = { ...g, weekKey: keys.weekKey, collectedWeek: 0 }; }
   if (g.monthKey !== keys.monthKey) {
     const base = Math.max(0, Math.floor(ev.employed ?? g.employmentBaseline ?? 0));
@@ -156,27 +297,22 @@ export function recordOpenGoalEvent(prev: OpenGoalsState | undefined, ev: OpenGo
   // and stay for the rare monthly/alliance/invest goals. Login itself
   // counts; 10/30-minute tiers stay optional below it.
   // >=15 OPEN daily goals (any resource/building/player/action):
-  claim(`login:${D}`, true, () => { reward.silverPerCitizen += 10; }, 'هدف يومي: دخول المملكة — +10 فضة لكل مواطن');
-  claim(`play10:${D}`, (ev.playedMsToday ?? 0) >= 600000, () => { reward.coins += 0.2; }, 'هدف يومي: لعب 10 دقائق — +0.2 عملة ملكية');
-  claim(`play30:${D}`, (ev.playedMsToday ?? 0) >= 1800000, () => { reward.coins += 0.3; }, 'هدف يومي اختياري: لعب 30 دقيقة — +0.3 عملة ملكية');
-  claim(`play60:${D}`, (ev.playedMsToday ?? 0) >= 3600000, () => { reward.coins += 1; }, 'هدف يومي اختياري: دخول ولعب ساعة على الأقل — +1 عملة ملكية، غير إجباري');
-  claim(`actions10:${D}`, g.dailyActions >= 10, () => { reward.silverPerCitizen += 10; }, 'هدف يومي: 10 أفعال إدارة — +10 فضة لكل مواطن');
-  claim(`actions30:${D}`, g.dailyActions >= 30, () => { reward.coins += 0.2; }, 'هدف يومي: 30 فعل إدارة — +0.2 عملة ملكية');
-  claim(`kinds5:${D}`, g.dailyKinds.length >= 5, () => { reward.silverPerCitizen += 15; }, 'هدف يومي: 5 أنواع أفعال مختلفة — +15 فضة لكل مواطن');
-  claim(`collect25:${D}`, g.collectedDay >= 25, () => { reward.silverPerCitizen += 15; }, 'هدف يومي: جمع 25 مورداً — +15 فضة لكل مواطن');
-  claim(`collect-day:${D}`, g.collectedDay >= 50, () => { reward.coins += 0.5; reward.silverPerCitizen += 25; }, 'هدف يومي: جمع 50 مورداً — +0.5 عملة ملكية و+25 فضة لكل مواطن');
-  claim(`local-trade:${D}`, g.dailyLocalTrades >= 1, () => { reward.silverPerCitizen += 15; }, 'هدف يومي: تجارة محلية — +15 فضة لكل مواطن');
-  claim(`trade-player-day:${D}`, g.tradePlayersDay.length >= 1, () => { reward.coins += 0.5; }, 'هدف يومي: تجارة مع لاعب — +0.5 عملة ملكية');
-  claim(`trade-5-day:${D}`, g.tradePlayersDay.length >= 5, () => { reward.silverPerCitizen += 50; }, 'هدف يومي: تجارة مع 5 لاعبين — +50 فضة لكل مواطن');
-  claim(`world-sell:${D}`, ev.worldSell === true, () => { reward.coins += 0.3; }, 'هدف يومي: بيع بالسوق العالمي — +0.3 عملة ملكية');
-  claim(`world-buy:${D}`, ev.worldBuy === true, () => { reward.silverPerCitizen += 25; }, 'هدف يومي: شراء بالسوق العالمي — +25 فضة لكل مواطن');
-  claim(`build-day:${D}`, (ev.buildingsBuilt ?? 0) >= 1, () => { reward.silverPerCitizen += 25; }, 'هدف يومي: بناء أي مبنى — +25 فضة لكل مواطن');
-  claim(`invest-day:${D}`, g.dailyInvestGold >= 100, () => { reward.coins += 0.3; }, 'هدف يومي: استثمار 100 ذهب في شعبك — +0.3 عملة ملكية');
-  claim(`employ-plus:${D}`, (ev.employed ?? 0) > g.dailyEmployedBaseline && g.dailyEmployedBaseline > 0, () => { reward.silverPerCitizen += 25; }, 'هدف يومي: توظيف مواطن إضافي — +25 فضة لكل مواطن');
-  claim(`contract-day:${D}`, g.dailyContracts >= 1, () => { reward.coins += 0.3; }, 'هدف يومي: عقد/مساعدة جار — +0.3 عملة ملكية');
-  // Our own added goals (valuable, balanced, cooperation-leaning):
-  claim(`local-trade3:${D}`, g.dailyLocalTrades >= 3, () => { reward.coins += 0.3; }, 'هدف يومي: 3 تجارات محلية — +0.3 عملة ملكية');
-  claim(`contract2:${D}`, g.dailyContracts >= 2, () => { reward.silverPerCitizen += 25; }, 'هدف يومي: عقدان/مساعدتان لجيران — +25 فضة لكل مواطن');
+  // Rotating daily set (V3.195): only today's selected goals can
+  // claim — unselected pool goals earn nothing today, so there is
+  // no farming the whole pool and no re-roll for an easier set.
+  const dailyCtx: DailyGoalCtx = {
+    employed: Math.max(0, Math.floor(ev.employed ?? 0)),
+    playedMin: ev.playedMsToday === undefined ? null : Math.floor(ev.playedMsToday / 60000),
+    worldSell: ev.worldSell, worldBuy: ev.worldBuy,
+    buildingsBuilt: ev.buildingsBuilt,
+  };
+  for (const def of DAILY_GOAL_POOL) {
+    if (!g.dailyGoalIds.includes(def.id)) continue;
+    const progress = def.progress(g, dailyCtx);
+    claim(`${def.id}:${D}`, progress !== null && progress >= def.target, () => {
+      for (const [kind, amount] of def.rewards) reward[kind] += amount;
+    }, `هدف يومي${def.optional ? ' اختياري' : ''}: ${def.labelAr} — ${def.rewards.map(([k, n]) => REWARD_LABEL[k](n)).join(' و')}${def.id === 'play60' ? '، غير إجباري' : ''}`);
+  }
   // Weekly / monthly (calibrated targets, valuable whole coins):
   claim(`collect-week:${W}`, g.collectedWeek >= 2000, () => { reward.coins += 2; reward.goldPerCitizen += 1; }, 'هدف أسبوعي: جمع 2000 مورد — +2 عملة ملكية و+1 ذهب لكل مواطن');
   // Ahmed exact monthly table (2026-12-13), mixed with valuable
@@ -216,7 +352,7 @@ export function recordOpenGoalEvent(prev: OpenGoalsState | undefined, ev: OpenGo
 export function openGoalLines(g: OpenGoalsState | undefined, employed: number): string[] {
   const s = g ? sanitizeOpenGoalsOnHydrate(g) : createOpenGoalsState();
   return [
-    'أهداف مفتوحة (20 هدفاً يومياً + أسبوعي/شهري) — أي مورد وأي مبنى وأي لاعب، وساعة اللعب اختيارية غير إجبارية:',
+    'أهداف مفتوحة متجددة: 20 هدفاً يومياً يتدور عشوائياً كل يوم من مجموعة أكبر بنفس القيمة والجهد تقريباً + أسبوعي/شهري — أي مورد وأي مبنى وأي لاعب، وساعة اللعب اختيارية غير إجبارية:',
     `يومي: دخول · لعب 10/30 دقيقة اختياري · دخول ولعب ساعة على الأقل اختياري = 1 عملة ملكية · 10/30 فعل إدارة (${s.dailyActions}) · 5 أنواع أفعال (${s.dailyKinds.length}/5) · جمع 25/50 مورداً (${Math.floor(s.collectedDay)}/50) · تجارة محلية · تجارة لاعب/5 لاعبين (${s.tradePlayersDay.length}/5) · بيع/شراء عالمي · بناء أي مبنى · استثمار 100 ذهب · توظيف إضافي · عقد/مساعدة — المكافآت فضة لكل مواطن وأجزاء عملة ملكية قيّمة بلا تضخم`,
     `أسبوعي: جمع 2000 مورد (${Math.floor(s.collectedWeek)}/2000) = 2 عملة + 1 ذهب لكل مواطن`,
     `شهري: جمع 35000 (${Math.floor(s.collectedMonth)}/35000) ودخول 22 يوماً (${s.loginDaysMonth.length}/22) = 5 عملات + 45 ذهب لكل مواطن · 50000 ودخول 18 يوماً (${s.loginDaysMonth.length}/18) = 5 عملات + 45 ذهب + 2 ماس · توظيف ${s.employmentTarget} (${employed}/${s.employmentTarget}، +25% كل شهر) = 2 عملة + 1 ذهب لكل مواطن · تجارة 250 لاعباً (${s.tradePlayersMonth.length}/250) = 3 ماس`,
@@ -225,65 +361,109 @@ export function openGoalLines(g: OpenGoalsState | undefined, employed: number): 
   ];
 }
 
-/** V3.194 (احمد): UI/UX cards for daily/weekly/monthly goals +
- *  challenge missions. Pure view over real recorded progress and
- *  real claims — no new rewards, no invented progress. Play-time
- *  goals show no fake minutes (not stored): claimed or optional. */
+/** V3.195 (احمد): every mission gets a FULL progress bar and a
+ *  clear reward UI. Pure view over real recorded progress/rewards:
+ *  percent + remaining + each requirement bar (compound monthly /
+ *  invite goals show every gate), structured reward chips, and
+ *  real played minutes only when the caller passes the recorded
+ *  play clock (never invented). No new rewards or state. */
 export type OpenGoalPeriod = 'daily' | 'weekly' | 'monthly' | 'challenge';
+export interface OpenGoalRewardChip {
+  kind: OpenGoalRewardKind; amount: number; labelAr: string;
+}
+export interface OpenGoalRequirement {
+  labelAr: string; progress: number; target: number;
+  percent: number; remaining: number;
+}
 export interface OpenGoalCard {
   id: string; period: OpenGoalPeriod; labelAr: string;
   progress: number | null; target: number; rewardAr: string;
   claimed: boolean; optional?: boolean;
+  /** 0..100, bottleneck of all requirements; null only when the
+   *  real progress source was not supplied (play clock). */
+  percent: number | null;
+  remaining: number | null;
+  statusAr: string;
+  rewards: OpenGoalRewardChip[];
+  requirements: OpenGoalRequirement[];
 }
+const pct = (progress: number, target: number) =>
+  Math.max(0, Math.min(100, Math.floor((progress / Math.max(1, target)) * 100)));
+const req = (labelAr: string, progress: number, target: number): OpenGoalRequirement => {
+  const p = Math.min(Math.max(0, Math.floor(progress)), target);
+  return { labelAr, progress: p, target, percent: pct(p, target), remaining: Math.max(0, target - p) };
+};
 export function openGoalCards(
-  g: OpenGoalsState | undefined, employed: number, nowMs: number
+  g: OpenGoalsState | undefined, employed: number, nowMs: number,
+  playedMsToday?: number
 ): OpenGoalCard[] {
   const s = g ? sanitizeOpenGoalsOnHydrate(g) : createOpenGoalsState();
   const { dayKey: D, weekKey: W, monthKey: M } = openGoalPeriodKeys(nowMs);
   const has = (id: string) => s.claimed.includes(id);
+  const playedMin = playedMsToday === undefined
+    ? null : Math.floor(Math.max(0, playedMsToday) / 60000);
   const card = (
     id: string, period: OpenGoalPeriod, labelAr: string,
-    progress: number | null, target: number, rewardAr: string,
-    optional = false
-  ): OpenGoalCard => ({
-    id, period, labelAr,
-    progress: progress === null ? null : Math.min(Math.floor(progress), target),
-    target, rewardAr, claimed: has(id), optional,
-  });
+    progress: number | null, target: number,
+    rewards: Array<[OpenGoalRewardKind, number]>,
+    optional = false,
+    extraRequirements: OpenGoalRequirement[] = [],
+    progressLabelAr = 'التقدم'
+  ): OpenGoalCard => {
+    const claimed = has(id);
+    const shown = claimed ? target
+      : progress === null ? null : Math.min(Math.floor(progress), target);
+    const requirements = shown === null ? []
+      : [req(progressLabelAr, shown, target), ...extraRequirements];
+    const percent = claimed ? 100
+      : requirements.length ? Math.min(...requirements.map((r) => r.percent)) : null;
+    const remaining = shown === null ? null : Math.max(0, target - shown);
+    const chips = rewards.map(([kind, amount]) => ({
+      kind, amount, labelAr: REWARD_LABEL[kind](amount),
+    }));
+    return {
+      id, period, labelAr, progress: shown, target,
+      rewardAr: chips.map((c) => c.labelAr).join(' و'),
+      claimed, optional, percent, remaining,
+      statusAr: claimed ? 'تمت المكافأة ✓'
+        : percent === null ? 'اختياري — يبدأ مع لعبك اليوم'
+        : percent >= 100 ? 'اكتمل — المكافأة بانتظار تغطية الخزينة'
+        : percent > 0 ? 'جارٍ الآن' : 'لم يبدأ بعد',
+      rewards: chips, requirements,
+    };
+  };
   const inviteDone = Object.keys(s.inviteFriends).filter((fid) =>
     has(`invite-friend:${fid}`)).length;
   const inviteBest = Math.max(0, ...Object.values(s.inviteFriends).map((f) =>
     Math.min(f.loginDays.length, f.hourDays.filter((d) => f.loginDays.includes(d)).length)));
+  const loginReq = (days: number) =>
+    req(`أيام الدخول هذا الشهر`, s.loginDaysMonth.length, days);
+  const selectedDaily = todaysDailyGoalIds(s, D);
+  const dailyCards = DAILY_GOAL_POOL
+    .filter((def) => selectedDaily.includes(def.id))
+    .sort((a, b) => selectedDaily.indexOf(a.id) - selectedDaily.indexOf(b.id))
+    .map((def) => card(
+      `${def.id}:${D}`, 'daily', def.labelAr,
+      def.progress(s, { employed, playedMin }),
+      def.target, def.rewards, def.optional ?? false, [],
+      def.category === 'play' || def.id === 'play60' ? 'دقائق اللعب اليوم' : 'التقدم اليومي'
+    ));
   return [
-    card(`login:${D}`, 'daily', 'دخول المملكة اليوم', has(`login:${D}`) ? 1 : 0, 1, '+10 فضة لكل مواطن'),
-    card(`play10:${D}`, 'daily', 'لعب 10 دقائق', null, 10, '+0.2 عملة ملكية', true),
-    card(`play30:${D}`, 'daily', 'لعب 30 دقيقة', null, 30, '+0.3 عملة ملكية', true),
-    card(`play60:${D}`, 'daily', 'دخول ولعب ساعة على الأقل', null, 60, '+1 عملة ملكية', true),
-    card(`actions10:${D}`, 'daily', '10 أفعال إدارة', s.dailyActions, 10, '+10 فضة لكل مواطن'),
-    card(`actions30:${D}`, 'daily', '30 فعل إدارة', s.dailyActions, 30, '+0.2 عملة ملكية'),
-    card(`kinds5:${D}`, 'daily', '5 أنواع أفعال مختلفة', s.dailyKinds.length, 5, '+15 فضة لكل مواطن'),
-    card(`collect25:${D}`, 'daily', 'جمع 25 مورداً — أي مورد', s.collectedDay, 25, '+15 فضة لكل مواطن'),
-    card(`collect-day:${D}`, 'daily', 'جمع 50 مورداً — أي مورد', s.collectedDay, 50, '+0.5 عملة و+25 فضة لكل مواطن'),
-    card(`local-trade:${D}`, 'daily', 'تجارة محلية واحدة', s.dailyLocalTrades, 1, '+15 فضة لكل مواطن'),
-    card(`local-trade3:${D}`, 'daily', '3 تجارات محلية', s.dailyLocalTrades, 3, '+0.3 عملة ملكية'),
-    card(`trade-player-day:${D}`, 'daily', 'تجارة مع لاعب', s.tradePlayersDay.length, 1, '+0.5 عملة ملكية'),
-    card(`trade-5-day:${D}`, 'daily', 'تجارة مع 5 لاعبين', s.tradePlayersDay.length, 5, '+50 فضة لكل مواطن'),
-    card(`world-sell:${D}`, 'daily', 'بيع مرة في السوق العالمي', has(`world-sell:${D}`) ? 1 : 0, 1, '+0.3 عملة ملكية'),
-    card(`world-buy:${D}`, 'daily', 'شراء مرة من السوق العالمي', has(`world-buy:${D}`) ? 1 : 0, 1, '+25 فضة لكل مواطن'),
-    card(`build-day:${D}`, 'daily', 'بناء أي مبنى', has(`build-day:${D}`) ? 1 : 0, 1, '+25 فضة لكل مواطن'),
-    card(`invest-day:${D}`, 'daily', 'استثمار 100 ذهب في شعبك', s.dailyInvestGold, 100, '+0.3 عملة ملكية'),
-    card(`employ-plus:${D}`, 'daily', 'توظيف مواطن إضافي', has(`employ-plus:${D}`) ? 1 : 0, 1, '+25 فضة لكل مواطن'),
-    card(`contract-day:${D}`, 'daily', 'عقد أو مساعدة جار', s.dailyContracts, 1, '+0.3 عملة ملكية'),
-    card(`contract2:${D}`, 'daily', 'عقدان أو مساعدتان لجيران', s.dailyContracts, 2, '+25 فضة لكل مواطن'),
-    card(`collect-week:${W}`, 'weekly', 'جمع 2000 مورد — أي مورد', s.collectedWeek, 2000, '+2 عملة و+1 ذهب لكل مواطن'),
-    card(`collect-month35:${M}`, 'monthly', 'جمع 35000 مورد ودخول 22 يوماً', s.collectedMonth, 35000, '+5 عملات و+45 ذهب لكل مواطن'),
-    card(`employ:${M}`, 'monthly', `توظيف ${s.employmentTarget} مواطناً (+25% شهرياً)`, employed, s.employmentTarget, '+2 عملة و+1 ذهب لكل مواطن'),
-    card('invest-500', 'monthly', 'استثمار 500 ذهب في شعبك', s.investedGoldTotal, 500, '+2 عملة ملكية'),
+    ...dailyCards,
+    card(`collect-week:${W}`, 'weekly', 'جمع 2000 مورد — أي مورد', s.collectedWeek, 2000, [['coins', 2], ['goldPerCitizen', 1]]),
+    card(`collect-month35:${M}`, 'monthly', 'جمع 35000 مورد ودخول 22 يوماً', s.collectedMonth, 35000, [['coins', 5], ['goldPerCitizen', 45]], false, [loginReq(22)], 'الموارد المجموعة'),
+    card(`employ:${M}`, 'monthly', `توظيف ${s.employmentTarget} مواطناً (+25% شهرياً)`, employed, s.employmentTarget, [['coins', 2], ['goldPerCitizen', 1]]),
+    card('invest-500', 'monthly', 'استثمار 500 ذهب في شعبك', s.investedGoldTotal, 500, [['coins', 2]]),
     // Challenge missions: the hard, rare ones — same real claims.
-    card(`collect-month50:${M}`, 'challenge', 'تحدي الشهر: جمع 50000 مورد ودخول 18 يوماً', s.collectedMonth, 50000, '+5 عملات و+45 ذهب لكل مواطن و+2 ماس'),
-    card(`trade-250-month:${M}`, 'challenge', 'تحدي الشهر: تجارة مع 250 لاعباً', s.tradePlayersMonth.length, 250, '+3 ماس'),
-    card('invest-2000', 'challenge', 'تحدي الاستثمار: 2000 ذهب في شعبك', s.investedGoldTotal, 2000, '+1 ماس'),
-    { id: 'alliance', period: 'challenge', labelAr: 'تحدي التحالف: انضمام لتحالف فيه أكثر من 3 لاعبين', progress: s.allianceClaimed ? 1 : 0, target: 1, rewardAr: '+3 ماس — مرة واحدة', claimed: s.allianceClaimed },
-    { id: 'invite-friend', period: 'challenge', labelAr: `تحدي دعوة صديق: يدخل 15 يوماً ويكمل مهمة الساعة (أنجزت ${inviteDone})`, progress: Math.min(inviteBest, 15), target: 15, rewardAr: '+7 ماس و+10 ذهب لكل مواطن — بلا نهاية', claimed: false },
+    card(`collect-month50:${M}`, 'challenge', 'تحدي الشهر: جمع 50000 مورد ودخول 18 يوماً', s.collectedMonth, 50000, [['coins', 5], ['goldPerCitizen', 45], ['diamonds', 2]], false, [loginReq(18)], 'الموارد المجموعة'),
+    card(`trade-250-month:${M}`, 'challenge', 'تحدي الشهر: تجارة مع 250 لاعباً', s.tradePlayersMonth.length, 250, [['diamonds', 3]]),
+    card('invest-2000', 'challenge', 'تحدي الاستثمار: 2000 ذهب في شعبك', s.investedGoldTotal, 2000, [['diamonds', 1]]),
+    { ...card('alliance-once', 'challenge', 'تحدي التحالف: انضمام لتحالف فيه أكثر من 3 لاعبين', s.allianceClaimed ? 1 : 0, 1, [['diamonds', 3]]),
+      id: 'alliance', claimed: s.allianceClaimed,
+      percent: s.allianceClaimed ? 100 : 0,
+      statusAr: s.allianceClaimed ? 'تمت المكافأة ✓ — مرة واحدة' : 'مرة واحدة' },
+    { ...card('invite-friend-progress', 'challenge', `تحدي دعوة صديق: يدخل 15 يوماً ويكمل مهمة الساعة (أنجزت ${inviteDone})`, inviteBest, 15, [['diamonds', 7], ['goldPerCitizen', 10]], false, [], 'أيام الصديق مع مهمة الساعة'),
+      id: 'invite-friend', claimed: false,
+      statusAr: inviteDone > 0 ? `أنجزت ${inviteDone} — بلا نهاية، كررها مع صديق جديد` : 'بلا نهاية — كل صديق يكملها له مكافأة' },
   ];
 }

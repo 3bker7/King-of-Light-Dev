@@ -1,6 +1,7 @@
-import { CalendarDays, CalendarRange, CheckCircle2, ChevronDown, Circle, Coins, Lock, Swords, Target, X } from 'lucide-react';
+import { CalendarDays, CalendarRange, CheckCircle2, ChevronDown, Circle, Coins, Gem, Gift, Lock, Sparkles, Swords, Target, Trophy, X } from 'lucide-react';
 import { useState } from 'react';
-import { openGoalCards, type OpenGoalPeriod } from '../game/openGoals';
+import { openGoalCards, type OpenGoalPeriod, type OpenGoalRewardKind } from '../game/openGoals';
+import { realDayKey } from '../game/kingsCoin';
 import { objectiveDisplay } from '../game/objectiveDisplay';
 import { STRINGS, nameOrFallbackAr } from '../game/strings';
 import type { GameState } from '../game/types';
@@ -69,7 +70,12 @@ export function Objectives({
   const employed = state.citizens.filter(
     (c) => c.jobCubeId !== null && c.jobThemeId !== null
   ).length;
-  const goalCards = openGoalCards(state.openGoals, employed, Date.now());
+  const nowMs = Date.now();
+  const playedMsToday = state.kingsCoin.play.dayKey === realDayKey(nowMs)
+    ? state.kingsCoin.play.playedMs : 0;
+  const goalCards = openGoalCards(state.openGoals, employed, nowMs, playedMsToday);
+  const rewardIcon = (kind: OpenGoalRewardKind) =>
+    kind === 'diamonds' ? Gem : kind === 'coins' ? Trophy : kind === 'goldPerCitizen' ? Coins : Sparkles;
   const tabCards = goalCards.filter((c) => c.period === tab);
   const tabDone = tabCards.filter((c) => c.claimed).length;
   const TABS: Array<{ id: OpenGoalPeriod; labelAr: string; Icon: typeof CalendarDays }> = [
@@ -116,37 +122,84 @@ export function Objectives({
       </div>
       <div className="flex-1 overflow-y-auto parchment-scroll px-3 py-2">
       <div className="text-[11px] font-bold text-[#6F5C43] pb-1.5">
-        {tab === 'daily' && 'أهداف مفتوحة: أي مورد وأي مبنى وأي لاعب — ساعة اللعب اختيارية غير إجبارية'}
+        {tab === 'daily' && 'أهداف اليوم متجددة وعشوائية من مجموعة أكبر بنفس القيمة والجهد تقريباً — ساعة اللعب اختيارية'}
         {tab === 'weekly' && 'هدف الأسبوع المفتوح — التقدم من جمعك الحقيقي'}
         {tab === 'monthly' && 'أهداف الشهر — المكافآت من خزينة المملكة بلا تضخم'}
         {tab === 'challenge' && 'مهمات تحدي نادرة بمكافآت ماس — وأهداف مستواك وهدفك الشخصي تحتها'}
         <span className="tabular-nums-latin"> · {tabDone}/{tabCards.length}</span>
       </div>
+      {(() => {
+        const overall = tabCards.length
+          ? Math.floor(tabCards.reduce((sum, c) => sum + (c.percent ?? (c.claimed ? 100 : 0)), 0) / tabCards.length)
+          : 0;
+        return (
+          <div className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
+            <div className="flex items-center justify-between text-[11px] font-extrabold text-[#2B2118]">
+              <span>تقدم مهمات {tab === 'daily' ? 'اليوم المتجددة' : tab === 'weekly' ? 'الأسبوع' : tab === 'monthly' ? 'الشهر' : 'التحدي'} بالكامل</span>
+              <span className="tabular-nums-latin text-[#14524A]">{overall}%</span>
+            </div>
+            <div className="h-3 mt-1.5 rounded-full bg-[#E8D9B5] overflow-hidden" role="progressbar" aria-valuenow={overall} aria-valuemin={0} aria-valuemax={100}>
+              <div className="h-full rounded-full bg-[#14524A] transition-all duration-500" style={{ width: `${overall}%` }} />
+            </div>
+          </div>
+        );
+      })()}
       <ul className="space-y-1.5 pb-2">
         {tabCards.map((c) => (
-          <li key={c.id} className={`rounded-xl border px-2.5 py-2 ${c.claimed ? 'bg-[#E9F3E4] border-[#C6DFBC]' : 'bg-[#FDF8EC] border-[#E8D9B5]'}`}>
+          <li key={c.id} className={`rounded-2xl border px-3 py-2.5 shadow-sm ${c.claimed ? 'bg-[#E9F3E4] border-[#A9D69A]' : 'bg-[#FDF8EC] border-[#E8D9B5]'}`}>
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-start gap-1.5 min-w-0">
                 {c.claimed
-                  ? <CheckCircle2 className="w-4 h-4 text-[#3E9B4F] shrink-0 mt-0.5" />
-                  : <Circle className="w-4 h-4 text-[#B89F72] shrink-0 mt-0.5" />}
+                  ? <CheckCircle2 className="w-5 h-5 text-[#3E9B4F] shrink-0 mt-0.5" />
+                  : <Circle className="w-5 h-5 text-[#B89F72] shrink-0 mt-0.5" />}
                 <div className="min-w-0">
-                  <div className={`text-xs font-bold leading-snug text-[#2B2118] ${c.claimed ? 'line-through opacity-80' : ''}`}>
+                  <div className={`text-[13px] font-extrabold leading-snug text-[#2B2118] ${c.claimed ? 'line-through opacity-80' : ''}`}>
                     {c.labelAr}{c.optional && <span className="text-[#8A5F12]"> — اختياري</span>}
                   </div>
-                  <div className="text-[11px] font-extrabold text-[#8A5F12]">{c.claimed ? 'تمت المكافأة ✓ ' : ''}{c.rewardAr}</div>
+                  <div className={`text-[11px] font-bold ${c.claimed ? 'text-[#285E33]' : 'text-[#6F5C43]'}`}>{c.statusAr}</div>
                 </div>
               </div>
-              {c.progress !== null && (
-                <span className="text-[11px] font-extrabold tabular-nums-latin text-[#14524A] shrink-0">{c.progress}/{c.target}</span>
+              {c.percent !== null && (
+                <span className={`text-sm font-black tabular-nums-latin shrink-0 ${c.claimed ? 'text-[#285E33]' : 'text-[#14524A]'}`}>{c.percent}%</span>
               )}
             </div>
-            {c.progress !== null && (
-              <div className="h-1.5 mt-1.5 rounded-full bg-[#E8D9B5] overflow-hidden">
-                <div className={`h-full rounded-full ${c.claimed ? 'bg-[#3E9B4F]' : 'bg-[#C9962E]'}`}
-                  style={{ width: `${Math.min(100, (c.progress / Math.max(1, c.target)) * 100)}%` }} />
-              </div>
-            )}
+            {/* Full-width progress bar for every mission (احمد) */}
+            <div className="mt-2">
+              {c.requirements.length > 0 ? c.requirements.map((r) => (
+                <div key={r.labelAr} className="mt-1.5 first:mt-0">
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-[#6F5C43]">
+                    <span>{r.labelAr}</span>
+                    <span className="tabular-nums-latin text-[#14524A]">
+                      {r.progress.toLocaleString('en-US')}/{r.target.toLocaleString('en-US')}
+                      {r.remaining > 0 ? ` · باقي ${r.remaining.toLocaleString('en-US')}` : ' · اكتمل ✓'}
+                    </span>
+                  </div>
+                  <div className="h-3 mt-1 rounded-full bg-[#E8D9B5] overflow-hidden" role="progressbar"
+                    aria-label={r.labelAr} aria-valuenow={r.percent} aria-valuemin={0} aria-valuemax={100}>
+                    <div className={`h-full rounded-full transition-all duration-500 ${c.claimed || r.percent >= 100 ? 'bg-[#3E9B4F]' : 'bg-gradient-to-l from-[#C9962E] to-[#14524A]'}`}
+                      style={{ width: `${r.percent}%` }} />
+                  </div>
+                </div>
+              )) : (
+                <div className="h-3 rounded-full bg-[#E8D9B5] overflow-hidden" role="progressbar" aria-valuenow={0} aria-valuemin={0} aria-valuemax={100}>
+                  <div className="h-full w-0 bg-[#C9962E]" />
+                </div>
+              )}
+            </div>
+            {/* Reward UI: one chip per real reward part */}
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+              <span className={`inline-flex items-center gap-1 text-[11px] font-black ${c.claimed ? 'text-[#285E33]' : 'text-[#8A5F12]'}`}>
+                <Gift className="w-3.5 h-3.5" />{c.claimed ? 'الجائزة وصلت' : 'الجائزة'}
+              </span>
+              {c.rewards.map((r) => {
+                const Icon = rewardIcon(r.kind);
+                return (
+                  <span key={r.kind} className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[11px] font-extrabold ${c.claimed ? 'bg-white/60 border-[#A9D69A] text-[#285E33]' : 'bg-[#FFF3D6] border-[#E3C878] text-[#7A5410]'}`}>
+                    <Icon className="w-3.5 h-3.5" />{r.labelAr}
+                  </span>
+                );
+              })}
+            </div>
           </li>
         ))}
       </ul>
@@ -191,9 +244,9 @@ export function Objectives({
                     {display.progressText && (
                       <>
                         <div className="text-[11px] text-[#6F5C43] tabular-nums-latin mt-0.5">
-                          {display.progressText}
+                          {display.progressText} · {Math.floor(display.progressFraction * 100)}%
                         </div>
-                        <div className="h-1.5 mt-1 rounded-full bg-[#E8D9B5] overflow-hidden">
+                        <div className="h-3 mt-1 rounded-full bg-[#E8D9B5] overflow-hidden" role="progressbar" aria-valuenow={Math.floor(display.progressFraction * 100)} aria-valuemin={0} aria-valuemax={100}>
                           <div
                             className={`h-full rounded-full ${locked ? 'bg-[#C9B586]' : 'bg-[#3E9B4F]'}`}
                             style={{ width: `${display.progressFraction * 100}%` }}
@@ -240,6 +293,13 @@ export function Objectives({
                 {pg.chosen.labelAr}
                 <div className="text-[11px] text-[#6F5C43] tabular-nums-latin">
                   {Math.min(personalGoalMetric(state, pg.chosen.category), pg.chosen.target)} / {pg.chosen.target}
+                  {' · '}{Math.min(100, Math.floor((personalGoalMetric(state, pg.chosen.category) / Math.max(1, pg.chosen.target)) * 100))}%
+                </div>
+                <div className="h-3 mt-1.5 rounded-full bg-[#C6DFBC] overflow-hidden" role="progressbar"
+                  aria-valuenow={Math.min(100, Math.floor((personalGoalMetric(state, pg.chosen.category) / Math.max(1, pg.chosen.target)) * 100))}
+                  aria-valuemin={0} aria-valuemax={100}>
+                  <div className="h-full rounded-full bg-[#3E9B4F] transition-all duration-500"
+                    style={{ width: `${Math.min(100, (personalGoalMetric(state, pg.chosen.category) / Math.max(1, pg.chosen.target)) * 100)}%` }} />
                 </div>
               </div>
             )}
