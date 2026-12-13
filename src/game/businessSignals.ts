@@ -676,6 +676,19 @@ export function computeBusinessSignals(input: {
   // selling. Real demand gate: waiting adults; standing>=1 proves
   // the family already serves this kingdom. Margin/balance gates
   // below still redirect a loss-making or starved duplicate.
+  // V3.135: material dominant family + real waiting crew demand.
+  // Probe seed11: dev is material from month1 (trade .387 / sust
+  // .408) but depth signals often fail gates and waiting CVs are
+  // zero in core-founding months, so gating on either changed
+  // nothing (sim fingerprint identical twice). Material
+  // specialization itself is the opportunity cost; the link
+  // returns when the path balances or real need names it.
+  let depthDominantFamily: EconomicPathKind | null = null;
+  if (input.pathShares) {
+    const fams0 = Object.entries(input.pathShares) as Array<[EconomicPathKind, number]>;
+    const [dom0, share0] = fams0.sort((a, b) => b[1] - a[1])[0];
+    if (Number.isFinite(share0) && share0 - 1 / 3 >= 0.03) depthDominantFamily = dom0;
+  }
   if (input.pathShares && waiting.length >= 1) {
     const fams = Object.entries(input.pathShares) as Array<[EconomicPathKind, number]>;
     const [domFam, domShare] = fams.sort((a, b) => b[1] - a[1])[0];
@@ -903,5 +916,24 @@ export function computeBusinessSignals(input: {
     seen.add(s.themeId);
     return true;
   });
+  // V3.135 shared-core root (measured seed11 month12: private mixes
+  // share flax+weaver+shop+wheat core, decision similarity 53.33%
+  // despite opposite dominant paths trade 46% / sustenance 48%).
+  // Rank deferral (V3.119/V3.128) never stopped founding: privateLand
+  // iterates EVERY signal and each funded founder builds, so every
+  // kingdom completes every chain. Founder capital is the scarce
+  // resource: while the dominant family has real depth demand
+  // (waiting adults to crew it), hypothetical off-path chain
+  // completion waits — opportunity cost, not forced difference.
+  // Real need never waits: unmet_demand, stall and the missing
+  // broker are untouched, and the missing link returns the month
+  // depth demand is crewed. Equal strength, different kind.
+  if (depthDominantFamily) {
+    return deduped.filter((s) =>
+      (s.source !== 'missing_link' && s.source !== 'unemployment')
+      || countThemeSlots(input.cubes, s.themeId) >= 1
+      || !THEME_PATH[s.themeId]
+      || THEME_PATH[s.themeId] === depthDominantFamily);
+  }
   return deduped;
 }
