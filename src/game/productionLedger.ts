@@ -91,6 +91,8 @@ export const PRODUCTION_RESOURCES: Readonly<Record<ResourceId, ResourceDefinitio
   wool: fromPhysical('wool'),
   brick: fromPhysical('brick'),
   glass: fromPhysical('glass'),
+  coal: fromPhysical('coal'),
+  steel: fromPhysical('steel'),
   beef: fromPhysical('beef'),
   copper: fromPhysical('copper'),
   goldOre: fromPhysical('goldOre'),

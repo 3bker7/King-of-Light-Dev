@@ -56,7 +56,7 @@ export const SIGNAL_PRIORITY: Record<BusinessSignalKind, number> = {
  * job themes diverge materially by the kingdom's real path. */
 export const THEME_PATH: Partial<Record<ThemeId, EconomicPathKind>> = {
   wheat_farm: 'sustenance', mill: 'sustenance', bakery: 'sustenance',
-  pasture: 'sustenance', restaurant: 'sustenance', cafe: 'sustenance', orchard: 'sustenance', palm_grove: 'sustenance', apiary: 'sustenance', tea_farm: 'sustenance', sheep_pasture: 'craft', brick_kiln: 'craft', glass_furnace: 'craft',
+  pasture: 'sustenance', restaurant: 'sustenance', cafe: 'sustenance', orchard: 'sustenance', palm_grove: 'sustenance', apiary: 'sustenance', tea_farm: 'sustenance', sheep_pasture: 'craft', brick_kiln: 'craft', glass_furnace: 'craft', coal_mine: 'craft', steel_furnace: 'craft',
   weaver: 'craft', clothing_factory: 'craft', clothing_shop: 'craft',
   tannery: 'craft', shoe_workshop: 'craft', blacksmith: 'craft',
   carpenter: 'craft',
@@ -102,6 +102,8 @@ const THEME_AR: Partial<Record<ThemeId, string>> = {
   sheep_pasture: 'مرعى أغنام الصوف',
   brick_kiln: 'فرن الطوب',
   glass_furnace: 'فرن الزجاج',
+  coal_mine: 'منجم الفحم',
+  steel_furnace: 'فرن الصلب',
 };
 
 const RESOURCE_AR: Record<string, string> = {
@@ -120,6 +122,8 @@ const RESOURCE_AR: Record<string, string> = {
   wool: 'صوف',
   brick: 'طوب',
   glass: 'زجاج',
+  coal: 'فحم',
+  steel: 'صلب',
 };
 
 /**
@@ -654,6 +658,7 @@ export function computeBusinessSignals(input: {
     { theme: 'weaver', input: 'wool' },
     { theme: 'brick_kiln', input: 'stone' },
     { theme: 'glass_furnace', input: 'stone' },
+    { theme: 'steel_furnace', input: 'coal' },
   ];
   for (const { theme, input: res } of LINK_INPUTS) {
     if (hasThemeBuilding(input.cubes, theme)) continue;
@@ -1049,4 +1054,16 @@ export const RESOURCE_SPECIALIZATION_PROFILES: readonly ResourceSpecializationPr
     futureNeedAr: 'نوافذ زجاج محددة لبيت المواطن ضد البرد والغبار',
     futureEffectAr: 'إضاءة ودفء وصحة ورضا وطلب شراء للنوافذ',
     substituteAr: 'بناء بلا زجاج برضا أقل أو استيراد أغلى' },
+  { resource: 'coal', theme: 'coal_mine', difficulty: 4,
+    conditionsAr: 'مستوى 2، أرض صخرية فقط، عمال منجم وعربات ووزن نقل',
+    limitedAvailabilityAr: 'عروق فحم محدودة في الصخر؛ مملكة بلا صخر تستورده',
+    futureNeedAr: 'وقود تدفئة وطهي محدد لبيت المواطن في البرد',
+    futureEffectAr: 'دفء وصحة وطلب شراء موسمي متكرر',
+    substituteAr: 'خشب وقود أبطأ أو استيراد الفحم أغلى' },
+  { resource: 'steel', theme: 'steel_furnace', difficulty: 5,
+    conditionsAr: 'مستوى 2، حديد وفحم معًا، فرن عالي الحرارة وصانع صلب',
+    limitedAvailabilityAr: 'يحتاج سلسلتين معًا؛ قلة من الممالك تجمعهما',
+    futureNeedAr: 'أدوات ومكن وعجل صلب محدد يستخدمه المواطن',
+    futureEffectAr: 'إنتاج ونقل أسرع وطلب شراء للأدوات القوية',
+    substituteAr: 'أدوات حديد أو خشب الحالية أضعف' },
 ];

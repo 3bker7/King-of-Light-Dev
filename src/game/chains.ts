@@ -129,6 +129,10 @@ export interface ChainRecipe {
    * cafe/restaurant kitchens whose full input lists live in the warehouse.
    */
   warehouseInputs?: Array<{ resource: ResourceKey; amount: number }>;
+  /** V3.145: alternative warehouse input set (blacksmith steel
+   * instead of iron, stronger output); never mixed in one cycle. */
+  altWarehouseInputs?: Array<{ resource: ResourceKey; amount: number }>;
+  altOutputAmount?: number;
   /**
    * Chain Step 3, chain-plan element 0: the recipe also draws ONE unit
    * of red meat, choosing between lamb and beef at cook time —
@@ -250,6 +254,8 @@ export const CHAIN_RECIPES: Partial<Record<ThemeId, ChainRecipe>> = {
     inputAmount: 0,
     usesWarehouseWater: 0,
     warehouseInputs: [{ resource: 'iron', amount: 1 }],
+    altWarehouseInputs: [{ resource: 'steel', amount: 1 }],
+    altOutputAmount: 3,
     outputResource: 'tools',
     outputAmount: 2,
   },
@@ -304,6 +310,11 @@ export const CHAIN_RECIPES: Partial<Record<ThemeId, ChainRecipe>> = {
   // 1 brick + 1 glass, missing stock imports 1.25x (no hostage).
   brick_kiln: { inputResource: null, inputAmount: 0, usesWarehouseWater: 1, warehouseInputs: [{ resource: 'stone', amount: 2 }], outputResource: 'brick', outputAmount: 3 },
   glass_furnace: { inputResource: null, inputAmount: 0, usesWarehouseWater: 0, warehouseInputs: [{ resource: 'stone', amount: 1 }, { resource: 'wood', amount: 2 }], outputResource: 'glass', outputAmount: 2 },
+  // V3.145 coal+steel: mine yields 2 coal/180s; steel furnace
+  // 1 iron + 1 coal (warehouse) -> 2 steel/240s, carried to shop;
+  // blacksmith prefers steel (3 tools) over iron (2 tools).
+  coal_mine: { inputResource: null, inputAmount: 0, usesWarehouseWater: 0, outputResource: 'coal', outputAmount: 2 },
+  steel_furnace: { inputResource: null, inputAmount: 0, usesWarehouseWater: 0, warehouseInputs: [{ resource: 'iron', amount: 1 }, { resource: 'coal', amount: 1 }], outputResource: 'steel', outputAmount: 2 },
   cafe: {
     inputResource: 'crops',
     inputAmount: 1,
@@ -400,9 +411,18 @@ export function chainCycleLossMaking(
         * (recipe.alt2InputAmount ?? recipe.inputAmount));
     }
   }
+  let whCost = 0;
   for (const inp of recipe.warehouseInputs ?? []) {
-    inCost += priceOf(inp.resource) * inp.amount;
+    whCost += priceOf(inp.resource) * inp.amount;
   }
+  if (recipe.altWarehouseInputs?.length) {
+    let altCost = 0;
+    for (const inp of recipe.altWarehouseInputs) {
+      altCost += priceOf(inp.resource) * inp.amount;
+    }
+    whCost = Math.min(whCost, altCost);
+  }
+  inCost += whCost;
   // Warehouse water is a utility draw, not a purchase the owner
   // pays for — counting it paused every wheat farm at wheat 3.5
   // (out 10.5 = seeds 6.5 + water 4) and collapsed the chain m15.
@@ -488,6 +508,8 @@ export const CHAIN_THEME_IDS: readonly ThemeId[] = [
   'sheep_pasture',
   'brick_kiln',
   'glass_furnace',
+  'coal_mine',
+  'steel_furnace',
 ];
 
 export function isChainTheme(themeId: ThemeId | null): themeId is ThemeId {
@@ -525,6 +547,8 @@ export const GOODS_FAMILY_BY_RESOURCE: Partial<Record<ResourceKey, string>> = {
   wool: 'raw_material',
   brick: 'intermediate',
   glass: 'intermediate',
+  coal: 'intermediate',
+  steel: 'intermediate',
   wheat: 'intermediate',
   flour: 'intermediate',
   bread: 'final_food',
@@ -614,6 +638,14 @@ export const PROFESSION_TOOL_SLOTS: Partial<Record<ThemeId, ProfessionToolSlot[]
   glass_furnace: [
     { toolId: 'blowpipe', nameAr: 'أنبوب نفخ الزجاج', family: 'tools', consumable: false },
     { toolId: 'glass_tongs', nameAr: 'ملقط الزجاج الساخن', family: 'tools', consumable: false },
+  ],
+  coal_mine: [
+    { toolId: 'pickaxe', nameAr: 'معول المنجم', family: 'tools', consumable: false },
+    { toolId: 'mine_cart', nameAr: 'عربة المنجم', family: 'tools', consumable: false },
+  ],
+  steel_furnace: [
+    { toolId: 'crucible', nameAr: 'بوتقة الصلب', family: 'tools', consumable: false },
+    { toolId: 'steel_tongs', nameAr: 'ملقط الصلب', family: 'tools', consumable: false },
   ],
   cafe: [
     { toolId: 'coffee_pot', nameAr: 'ركوة / إبريق تحضير', family: 'tools', consumable: false },
@@ -961,6 +993,8 @@ export const CHAIN_RESOURCE_KEYS: readonly ChainResourceKey[] = [
   'wool',
   'brick',
   'glass',
+  'coal',
+  'steel',
   'lamb',
   'beef',
 ];
@@ -990,6 +1024,8 @@ function emptyStore(): BuildingStore {
     wool: 0,
     brick: 0,
     glass: 0,
+    coal: 0,
+    steel: 0,
     lamb: 0,
     beef: 0,
   };
@@ -1120,6 +1156,8 @@ export function sanitizeChainStateOnHydrate(
         wool: sanitizeAmount(s.wool),
         brick: sanitizeAmount(s.brick),
         glass: sanitizeAmount(s.glass),
+        coal: sanitizeAmount(s.coal),
+        steel: sanitizeAmount(s.steel),
         lamb: sanitizeAmount(s.lamb),
         beef: sanitizeAmount(s.beef),
       };
@@ -2450,6 +2488,8 @@ const ORDER_RESOURCE_AR: Record<ChainResourceKey, string> = {
   wool: 'صوف',
   brick: 'طوب',
   glass: 'زجاج',
+  coal: 'فحم',
+  steel: 'صلب',
   lamb: 'لحم ضأن',
   beef: 'لحم بقر',
 };
@@ -3491,7 +3531,13 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
           );
           continue;
         }
-        const whInputs = recipe.warehouseInputs ?? [];
+        // V3.145: alt warehouse set (steel) preferred when stocked.
+        const useAltWh = !!recipe.altWarehouseInputs?.length
+          && recipe.altWarehouseInputs.every(
+            (inp) => (warehouse[inp.resource] ?? 0) >= inp.amount);
+        const whInputs = useAltWh
+          ? recipe.altWarehouseInputs!
+          : recipe.warehouseInputs ?? [];
         let whShortage: ShortageReason = null;
         for (const inp of whInputs) {
           if ((warehouse[inp.resource] ?? 0) < inp.amount) {
@@ -3580,7 +3626,8 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
           warehouse.water -= recipe.usesWarehouseWater;
           totals.waterConsumed += recipe.usesWarehouseWater;
         }
-        store[out] += recipe.outputAmount;
+        store[out] += useAltWh && recipe.altOutputAmount
+          ? recipe.altOutputAmount : recipe.outputAmount;
         if (themeId === 'cotton_farm') totals.cottonHarvested += recipe.outputAmount;
         if (themeId === 'flax_farm') totals.flaxHarvested += recipe.outputAmount;
         if (themeId === 'weaver') totals.clothProduced += recipe.outputAmount;
@@ -4138,6 +4185,8 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   dispatchFlow('sheep_pasture', 'wool', ['weaver', 'shop', 'grand_market'], true);
   dispatchFlow('brick_kiln', 'brick', ['shop', 'grand_market'], true);
   dispatchFlow('glass_furnace', 'glass', ['shop', 'grand_market'], true);
+  dispatchFlow('coal_mine', 'coal', ['steel_furnace', 'shop', 'grand_market'], true);
+  dispatchFlow('steel_furnace', 'steel', ['shop', 'grand_market'], true);
   dispatchFlow('shop', 'tea', ['cafe'], false);
   dispatchFlow('grand_market', 'tea', ['cafe'], false);
   dispatchFlow('shop', 'wool', ['weaver'], false);
@@ -4352,10 +4401,10 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   // path, no leg — the shelf stays empty and the shortage cause chain
   // (foodChannel.ts) says exactly that.
   if (palace && palaceCubeId >= 0) {
-    type RestockKey = 'fish' | 'crops' | 'fruit' | 'dates' | 'honey' | 'tea' | 'wool' | 'brick' | 'glass' | 'lamb' | 'beef' | 'bread' | 'seeds';
+    type RestockKey = 'fish' | 'crops' | 'fruit' | 'dates' | 'honey' | 'tea' | 'wool' | 'brick' | 'glass' | 'coal' | 'steel' | 'lamb' | 'beef' | 'bread' | 'seeds';
     const RESTOCK_GOODS: Partial<Record<ThemeId, readonly RestockKey[]>> = {
-      shop: ['fish', 'crops', 'fruit', 'dates', 'honey', 'tea', 'wool', 'brick', 'glass', 'lamb', 'beef', 'bread', 'seeds'],
-      grand_market: ['fish', 'crops', 'fruit', 'dates', 'honey', 'tea', 'wool', 'brick', 'glass', 'lamb', 'beef', 'bread', 'seeds'],
+      shop: ['fish', 'crops', 'fruit', 'dates', 'honey', 'tea', 'wool', 'brick', 'glass', 'coal', 'steel', 'lamb', 'beef', 'bread', 'seeds'],
+      grand_market: ['fish', 'crops', 'fruit', 'dates', 'honey', 'tea', 'wool', 'brick', 'glass', 'coal', 'steel', 'lamb', 'beef', 'bread', 'seeds'],
       restaurant: ['bread', 'lamb', 'beef'],
       cafe: ['crops', 'tea'],
     };

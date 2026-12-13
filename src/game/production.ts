@@ -762,6 +762,8 @@ export const OPERATING_GOOD_AR: Record<string, string> = {
   wool: 'صوف',
   brick: 'طوب',
   glass: 'زجاج',
+  coal: 'فحم',
+  steel: 'صلب',
   lamb: 'لحم ضأن',
   beef: 'لحم بقر',
   iron: 'حديد',

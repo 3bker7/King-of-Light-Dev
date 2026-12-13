@@ -324,6 +324,8 @@ export const BASE_BUY_PRICES: PriceMap = {
   wool: 10,
   brick: 14,
   glass: 20,
+  coal: 12,
+  steel: 20,
   lamb: 16,
   beef: 20,
   bread: 20,
@@ -367,6 +369,8 @@ export const ALL_RESOURCES: ResourceKey[] = [
   'wool',
   'brick',
   'glass',
+  'coal',
+  'steel',
   'lamb',
   'beef',
   'bread',
@@ -405,6 +409,8 @@ export const TRADED_RESOURCES: TradedResourceKey[] = [
   'wool',
   'brick',
   'glass',
+  'coal',
+  'steel',
   'lamb',
   'beef',
   'bread',
@@ -658,6 +664,21 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
     id: 'glass_furnace', category: 'industry', footprint: 'full', cost: 85,
     materialCosts: { stone: 2, iron: 1 }, cycleSeconds: 210, outputResource: 'glass',
     outputAmount: 2, inputs: [{ resource: 'stone', amount: 1 }, { resource: 'wood', amount: 2 }],
+    workers: 2, unlockLevel: 2,
+  },
+  // V3.145 coal+steel: coal mine rockyOnly 2 coal/180s (difficulty
+  // 4, limited seams); steel furnace 1 iron + 1 coal -> 2 steel
+  // /240s (difficulty 5). Steel feeds blacksmith (3 tools vs iron
+  // 2); wood/iron tools substitute, no hostage.
+  coal_mine: {
+    id: 'coal_mine', category: 'mines', footprint: 'full', cost: 90,
+    materialCosts: { wood: 3 }, cycleSeconds: 180, outputResource: 'coal',
+    outputAmount: 2, workers: 3, unlockLevel: 2, rockyOnly: true,
+  },
+  steel_furnace: {
+    id: 'steel_furnace', category: 'industry', footprint: 'full', cost: 110,
+    materialCosts: { stone: 2, iron: 1 }, cycleSeconds: 240, outputResource: 'steel',
+    outputAmount: 2, inputs: [{ resource: 'iron', amount: 1 }, { resource: 'coal', amount: 1 }],
     workers: 2, unlockLevel: 2,
   },
   pasture: {
@@ -1217,6 +1238,8 @@ export const WAGE_BY_THEME: Partial<Record<ThemeId, number>> = {
   sheep_pasture: 10,
   brick_kiln: 12,
   glass_furnace: 14,
+  coal_mine: 12,
+  steel_furnace: 16,
   pasture: 10,
   forest: 10,
   warehouse_bldg: 10,
@@ -1266,6 +1289,8 @@ export const CATEGORY_THEMES: Record<ThemeCategory, ThemeId[]> = {
     'sheep_pasture',
     'brick_kiln',
     'glass_furnace',
+    'coal_mine',
+    'steel_furnace',
     'pasture',
     'sea',
     'well',
@@ -1285,7 +1310,7 @@ export const CATEGORY_THEMES: Record<ThemeCategory, ThemeId[]> = {
     'gem_mine',
     'oil_well',
   ],
-  industry: ['house', 'warehouse_bldg', 'workshop', 'jeweler', 'weaver', 'clothing_factory', 'tannery', 'shoe_workshop', 'blacksmith', 'carpenter', 'brick_kiln', 'glass_furnace'],
+  industry: ['house', 'warehouse_bldg', 'workshop', 'jeweler', 'weaver', 'clothing_factory', 'tannery', 'shoe_workshop', 'blacksmith', 'carpenter', 'brick_kiln', 'glass_furnace', 'coal_mine', 'steel_furnace'],
   trade: ['shop', 'grand_market', 'trade_office', 'hotel', 'clothing_shop'],
   welfare: ['mosque', 'theater', 'garden', 'clinic', 'school', 'cemetery'],
 };
@@ -1319,6 +1344,8 @@ export const MATERIAL_PRODUCER_THEME: Partial<Record<TradedResourceKey, ThemeId>
   wool: 'sheep_pasture',
   brick: 'brick_kiln',
   glass: 'glass_furnace',
+  coal: 'coal_mine',
+  steel: 'steel_furnace',
 };
 
 /**
@@ -1543,6 +1570,8 @@ export function createEmptyWarehouse(): Warehouse {
     wool: 0,
     brick: 0,
     glass: 0,
+    coal: 0,
+    steel: 0,
     lamb: 0,
     beef: 0,
     bread: 0,
@@ -1588,6 +1617,8 @@ export function createEmptyTradeVolumes(): TradeVolumeMap {
     wool: 0,
     brick: 0,
     glass: 0,
+    coal: 0,
+    steel: 0,
     lamb: 0,
     beef: 0,
     bread: 0,
@@ -1635,6 +1666,8 @@ export const THEME_PROFESSION_AR: Partial<Record<ThemeId, string>> = {
   sheep_pasture: 'جزّاز الصوف',
   brick_kiln: 'الطوّاب',
   glass_furnace: 'الزجّاج',
+  coal_mine: 'عامل منجم الفحم',
+  steel_furnace: 'صانع الصلب',
   cotton_farm: 'المزارع',
   flax_farm: 'المزارع',
   pasture: 'الراعي',

@@ -424,6 +424,8 @@ function SlotCard({
     sheep_pasture: 'سلسلة الصوف — مخزن المبنى',
     brick_kiln: 'سلسلة الطوب — مخزن المبنى',
     glass_furnace: 'سلسلة الزجاج — مخزن المبنى',
+    coal_mine: 'سلسلة الفحم — مخزن المبنى',
+    steel_furnace: 'سلسلة الصلب — مخزن المبنى',
     restaurant: 'مطبخ المطعم — مخزن المبنى',
   };
   const chainPanelTitle = CHAIN_PANEL_TITLE[themeId] ?? 'مخزن المبنى';
@@ -450,6 +452,8 @@ function SlotCard({
     { key: 'wool', label: 'صوف' },
     { key: 'brick', label: 'طوب' },
     { key: 'glass', label: 'زجاج' },
+    { key: 'coal', label: 'فحم' },
+    { key: 'steel', label: 'صلب' },
   ];
   const toolSlots = PROFESSION_TOOL_SLOTS[themeId];
   // Chain Step 3, chain-plan element 6: the crew's skill factor — the
