@@ -57,7 +57,13 @@ import type {
  * inbound shipments can never promise past destination capacity.
  */
 // V3.154 perf: precomputed physical rows for effective-usage sums.
+// V3.163 perf: flat parallel arrays — profile seed11 welfare had
+// effectiveUsageOf at 6.1% self time destructuring entry pairs on
+// every capacity check. Same goods, same order, same arithmetic.
 const PHYSICAL_ROWS = Object.entries(GOOD_PHYSICAL);
+const PHYSICAL_GOODS = PHYSICAL_ROWS.map(([good]) => good as ChainResourceKey);
+const PHYSICAL_WEIGHTS = PHYSICAL_ROWS.map(([, phys]) => phys.weightGrams);
+const PHYSICAL_VOLUMES = PHYSICAL_ROWS.map(([, phys]) => phys.volumeMl);
 
 export function incomingStamp(resource: ChainResourceKey, amount: number): {
   incomingReservedKg: number; incomingReservedVolumeMl: number;
@@ -2607,10 +2613,14 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   // door) clones it once; untouched stores keep identity across
   // ticks, exactly like V3.153 cubes. Partial/forged stores still
   // normalize eagerly, and input stores are never written.
-  const ownedStoreKeys = new Set<string>();
+  // V3.163 perf: ownership by store identity (WeakSet), not key
+  // strings — storeOf was ~3.4% self time in the seed11 welfare
+  // profile. A store object shared under two keys still clones
+  // per key: only the clone is owned, the shared original is not.
+  const ownedStores = new WeakSet<object>();
   for (const [k, v] of Object.entries(input.chains.stores)) {
     if (v && isNormalizedStore(v)) stores[k] = v;
-    else { stores[k] = normalizeStore(v); ownedStoreKeys.add(k); }
+    else { const n = normalizeStore(v); stores[k] = n; ownedStores.add(n); }
   }
   const progress: Record<string, number> = { ...input.chains.progress };
   const totals: ChainTotals = { ...input.chains.totals };
@@ -2687,14 +2697,19 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   };
 
   const storeOf = (key: string): BuildingStore => {
-    if (!stores[key]) { stores[key] = normalizeStore(undefined); ownedStoreKeys.add(key); }
-    else if (!ownedStoreKeys.has(key)) {
-      const clone = { ...stores[key] };
-      NORMALIZED_STORES.add(clone);
-      stores[key] = clone;
-      ownedStoreKeys.add(key);
+    const existing = stores[key];
+    if (!existing) {
+      const created = normalizeStore(undefined);
+      stores[key] = created;
+      ownedStores.add(created);
+      return created;
     }
-    return stores[key];
+    if (ownedStores.has(existing)) return existing;
+    const clone = { ...existing };
+    NORMALIZED_STORES.add(clone);
+    stores[key] = clone;
+    ownedStores.add(clone);
+    return clone;
   };
   // Read-only door: never clones, never creates. Missing = zeros.
   const readStoreOf = (key: string): BuildingStore =>
@@ -2866,12 +2881,12 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     const store = readStoreOf(key);
     const inbound = inboundStockOf(key);
     let weightGrams = 0, volumeMl = 0;
-    for (const [good, phys] of PHYSICAL_ROWS) {
-      const qty = (store[good as ChainResourceKey] ?? 0)
-        + (inbound[good as ChainResourceKey] ?? 0);
+    for (let i = 0; i < PHYSICAL_GOODS.length; i++) {
+      const good = PHYSICAL_GOODS[i];
+      const qty = (store[good] ?? 0) + (inbound[good] ?? 0);
       if (!qty || qty <= 0) continue;
-      weightGrams += phys.weightGrams * qty;
-      volumeMl += phys.volumeMl * qty;
+      weightGrams += PHYSICAL_WEIGHTS[i] * qty;
+      volumeMl += PHYSICAL_VOLUMES[i] * qty;
     }
     return { weightGrams, volumeMl };
   };
