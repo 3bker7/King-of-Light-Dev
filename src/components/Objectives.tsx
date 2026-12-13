@@ -1,4 +1,6 @@
-import { CheckCircle2, ChevronDown, Circle, Coins, Lock, Target, X } from 'lucide-react';
+import { CalendarDays, CalendarRange, CheckCircle2, ChevronDown, Circle, Coins, Lock, Swords, Target, X } from 'lucide-react';
+import { useState } from 'react';
+import { openGoalCards, type OpenGoalPeriod } from '../game/openGoals';
 import { objectiveDisplay } from '../game/objectiveDisplay';
 import { STRINGS, nameOrFallbackAr } from '../game/strings';
 import type { GameState } from '../game/types';
@@ -61,9 +63,24 @@ export function Objectives({
     (obj) => obj.level === state.level
   );
   const completedCount = currentObjectives.filter((o) => o.completed).length;
+  // V3.194 (احمد): daily/weekly/monthly goals + challenge missions
+  // as real cards with tabs — phone-first, 44px targets.
+  const [tab, setTab] = useState<OpenGoalPeriod>('daily');
+  const employed = state.citizens.filter(
+    (c) => c.jobCubeId !== null && c.jobThemeId !== null
+  ).length;
+  const goalCards = openGoalCards(state.openGoals, employed, Date.now());
+  const tabCards = goalCards.filter((c) => c.period === tab);
+  const tabDone = tabCards.filter((c) => c.claimed).length;
+  const TABS: Array<{ id: OpenGoalPeriod; labelAr: string; Icon: typeof CalendarDays }> = [
+    { id: 'daily', labelAr: 'يومية', Icon: CalendarDays },
+    { id: 'weekly', labelAr: 'أسبوعية', Icon: CalendarRange },
+    { id: 'monthly', labelAr: 'شهرية', Icon: Target },
+    { id: 'challenge', labelAr: 'تحدي', Icon: Swords },
+  ];
 
   const card = isOpen ? (
-    <section className="panel-rise mt-1.5 w-[275px] max-w-[calc(100vw-24px)] max-h-[calc(100dvh-176px)] parchment-panel border border-[#C9962E] shadow-2xl flex flex-col overflow-hidden">
+    <section className="panel-rise mt-1.5 w-[340px] max-w-[calc(100vw-24px)] max-h-[calc(100dvh-176px)] parchment-panel border border-[#C9962E] shadow-2xl flex flex-col overflow-hidden">
       <div className="flex items-center justify-between px-3 pt-3 pb-1.5 border-b border-[#E3D3AC] panel-pinned-header">
         <span className="text-xs font-extrabold text-[#2B2118]">
           {STRINGS.levelTitles[state.level]}
@@ -83,7 +100,58 @@ export function Objectives({
         </div>
       </div>
 
+      <div className="grid grid-cols-4 gap-1 px-3 pt-2" role="tablist" aria-label="الأهداف">
+        {TABS.map(({ id, labelAr, Icon }) => {
+          const cards = goalCards.filter((c) => c.period === id);
+          const done = cards.filter((c) => c.claimed).length;
+          return (
+            <button key={id} type="button" role="tab" aria-selected={tab === id}
+              onClick={() => setTab(id)}
+              className={`min-h-[44px] rounded-xl border text-[11px] font-extrabold flex flex-col items-center justify-center gap-0.5 transition-colors ${tab === id ? 'bg-[#14524A] border-[#14524A] text-white' : 'bg-[#FDF8EC] border-[#E8D9B5] text-[#2B2118] hover:border-[#C9962E]'}`}>
+              <span className="inline-flex items-center gap-1"><Icon className="w-3.5 h-3.5" />{labelAr}</span>
+              <span className="tabular-nums-latin opacity-80">{done}/{cards.length}</span>
+            </button>
+          );
+        })}
+      </div>
       <div className="flex-1 overflow-y-auto parchment-scroll px-3 py-2">
+      <div className="text-[11px] font-bold text-[#6F5C43] pb-1.5">
+        {tab === 'daily' && 'أهداف مفتوحة: أي مورد وأي مبنى وأي لاعب — ساعة اللعب اختيارية غير إجبارية'}
+        {tab === 'weekly' && 'هدف الأسبوع المفتوح — التقدم من جمعك الحقيقي'}
+        {tab === 'monthly' && 'أهداف الشهر — المكافآت من خزينة المملكة بلا تضخم'}
+        {tab === 'challenge' && 'مهمات تحدي نادرة بمكافآت ماس — وأهداف مستواك وهدفك الشخصي تحتها'}
+        <span className="tabular-nums-latin"> · {tabDone}/{tabCards.length}</span>
+      </div>
+      <ul className="space-y-1.5 pb-2">
+        {tabCards.map((c) => (
+          <li key={c.id} className={`rounded-xl border px-2.5 py-2 ${c.claimed ? 'bg-[#E9F3E4] border-[#C6DFBC]' : 'bg-[#FDF8EC] border-[#E8D9B5]'}`}>
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-start gap-1.5 min-w-0">
+                {c.claimed
+                  ? <CheckCircle2 className="w-4 h-4 text-[#3E9B4F] shrink-0 mt-0.5" />
+                  : <Circle className="w-4 h-4 text-[#B89F72] shrink-0 mt-0.5" />}
+                <div className="min-w-0">
+                  <div className={`text-xs font-bold leading-snug text-[#2B2118] ${c.claimed ? 'line-through opacity-80' : ''}`}>
+                    {c.labelAr}{c.optional && <span className="text-[#8A5F12]"> — اختياري</span>}
+                  </div>
+                  <div className="text-[11px] font-extrabold text-[#8A5F12]">{c.claimed ? 'تمت المكافأة ✓ ' : ''}{c.rewardAr}</div>
+                </div>
+              </div>
+              {c.progress !== null && (
+                <span className="text-[11px] font-extrabold tabular-nums-latin text-[#14524A] shrink-0">{c.progress}/{c.target}</span>
+              )}
+            </div>
+            {c.progress !== null && (
+              <div className="h-1.5 mt-1.5 rounded-full bg-[#E8D9B5] overflow-hidden">
+                <div className={`h-full rounded-full ${c.claimed ? 'bg-[#3E9B4F]' : 'bg-[#C9962E]'}`}
+                  style={{ width: `${Math.min(100, (c.progress / Math.max(1, c.target)) * 100)}%` }} />
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      {tab === 'challenge' && (<>
+      <div className="text-xs font-extrabold text-[#2B2118] pb-1.5">أهداف المستوى</div>
       <ul className="space-y-1.5">
         {currentObjectives.map((obj) => {
           const label = nameOrFallbackAr(STRINGS.objectives.items[obj.id], 'objective');
@@ -154,8 +222,9 @@ export function Objectives({
           );
         })}
       </ul>
+      </>)}
 
-      {(() => {
+      {tab === 'challenge' && (() => {
         const pg = state.personalGoal;
         const choices = personalGoalChoices(state);
         return (
@@ -199,7 +268,7 @@ export function Objectives({
         );
       })()}
 
-      {state.chronicle && state.chronicle.length > 0 && (
+      {tab === 'challenge' && state.chronicle && state.chronicle.length > 0 && (
         <div className="pt-1.5 border-t border-[#E3D3AC]">
           <div className="text-xs font-extrabold text-[#2B2118] pb-1.5">
             سجل الإنجازات

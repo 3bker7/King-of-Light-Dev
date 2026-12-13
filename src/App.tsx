@@ -4131,6 +4131,13 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           setBankOverlayOpen(true);
         }}
         onOpenAdvisor={handleOpenAdvisor}
+        onGoToAlertCube={(cubeId) => {
+          setSelectedCubeId(cubeId);
+          worldRef.current?.focusOnCube(cubeId);
+        }}
+        onPublishMaterialRequest={handlePublishMaterialRequest}
+        onOpenAlliance={() => setEmbassyOverlayOpen(true)}
+        alliedCount={alliedUids.size}
         onSetTaxPolicy={(mode, percent) =>
           dispatch({ type: 'SET_TAX_POLICY', mode, percent })
         }

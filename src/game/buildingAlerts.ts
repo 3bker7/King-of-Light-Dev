@@ -19,6 +19,7 @@ import type {
   LandRequest,
   ShortageReason,
   ThemeId,
+  TradedResourceKey,
   Warehouse,
 } from './types';
 
@@ -37,6 +38,93 @@ export interface BuildingAlert {
   titleAr: string;
   detailAr: string;
   remedyAr: string;
+  /** V3.194: the real missing input for a shortage alert, so the
+   *  "!" route boxes can build/buy/request exactly that — never a
+   *  generic or impossible route (residents are not for sale). */
+  missingResource?: TradedResourceKey | null;
+  missingQty?: number;
+}
+
+/** V3.194 (احمد): tapping "!" opens four choice boxes whose routes
+ *  depend on the case — shortage offers build/buy/request for the
+ *  missing input; unstaffed offers housing/advisor (never "buy
+ *  residents"); upkeep offers treasury/bourse/advisor. Every route
+ *  is a real surface/action, first box always goes to the place. */
+export type AlertRouteId =
+  | 'go' | 'build' | 'bourse' | 'request'
+  | 'house' | 'advisor' | 'embassy' | 'kingdom';
+
+export interface AlertRoute {
+  id: AlertRouteId;
+  labelAr: string;
+  hintAr: string;
+  resource?: TradedResourceKey;
+  quantity?: number;
+  themeId?: ThemeId;
+}
+
+const SHORTAGE_RESOURCE: Record<Exclude<ShortageReason, null>, TradedResourceKey | null> = {
+  no_water: 'water', no_crops: 'crops', no_wheat: 'wheat',
+  no_seeds: 'seeds', no_flour: 'flour', no_cotton: null,
+  no_fruit: 'fruit', no_cloth: null, no_hide: 'hide',
+  no_leather: 'leather', no_iron: 'iron', no_wood: 'wood',
+  no_iron_wood: 'iron',
+  no_bread_protein: 'bread', no_gold_gem: 'goldOre',
+  no_surplus_food: 'crops', loss_making: null,
+};
+
+export function alertRoutes(alert: BuildingAlert): AlertRoute[] {
+  const go: AlertRoute = {
+    id: 'go', labelAr: 'الذهاب للمكان المقصود',
+    hintAr: 'الكاميرا تتحرك للمبنى نفسه',
+  };
+  const res = alert.missingResource ?? null;
+  const qty = Math.max(1, alert.missingQty ?? 1);
+  const resAr = res ? (RESOURCE_AR[res] ?? res) : '';
+  switch (alert.kind) {
+    case 'shortage':
+      if (res) return [
+        go,
+        { id: 'build', labelAr: `بناء مصدر ${resAr}`, hintAr: 'منتج المدخل الناقص نفسه', resource: res },
+        { id: 'bourse', labelAr: 'شراء من البورصة', hintAr: `شراء ${qty} ${resAr} الناقص بسعر البورصة`, resource: res, quantity: qty },
+        { id: 'request', labelAr: 'نشر طلب شراء', hintAr: 'في السوق أو من التحالف بضمان فضة', resource: res, quantity: qty },
+      ];
+      return [
+        go,
+        { id: 'advisor', labelAr: 'فتح المستشار', hintAr: 'سبب التوقف والحل من واقع المملكة' },
+        { id: 'bourse', labelAr: 'فتح البورصة', hintAr: 'أسعار المدخلات والمنتج الآن' },
+        { id: 'embassy', labelAr: 'التحالف والسفارات', hintAr: 'طلب مساعدة من الحلفاء' },
+      ];
+    case 'unstaffed':
+      // Residents cannot be bought — housing, jobs and advice only.
+      return [
+        go,
+        { id: 'house', labelAr: 'بناء بيت', hintAr: 'سكن جديد يجذب سكاناً بالغين', themeId: 'house' },
+        { id: 'advisor', labelAr: 'فتح المستشار', hintAr: 'طلبات الاستثمار والوظائف الشاغرة' },
+        { id: 'build', labelAr: 'بناء محل', hintAr: 'أكل وخدمات تثبّت السكان وتجذبهم', themeId: 'shop' },
+      ];
+    case 'degraded':
+      return [
+        go,
+        { id: 'kingdom', labelAr: 'خزينة المملكة', hintAr: 'الصيانة تُدفع من الخزينة' },
+        { id: 'bourse', labelAr: 'فتح البورصة', hintAr: 'بيع فائض لتوفير ذهب الصيانة' },
+        { id: 'advisor', labelAr: 'فتح المستشار', hintAr: 'حالة المال والالتزامات' },
+      ];
+    case 'land_request':
+      return [
+        go,
+        { id: 'advisor', labelAr: 'قرار الاستثمار', hintAr: 'قبول أو رفض من المستشار' },
+        { id: 'build', labelAr: 'بناء المشروع بنفسك', hintAr: 'نفس المشروع المطلوب هنا', themeId: alert.themeId ?? undefined },
+        { id: 'embassy', labelAr: 'التحالف والسفارات', hintAr: 'شركاء وحلفاء من الخارج' },
+      ];
+    case 'project_waiting':
+      return [
+        go,
+        { id: 'advisor', labelAr: 'فتح المستشار', hintAr: 'حالة المشروع الخاص وصاحبه' },
+        { id: 'bourse', labelAr: 'فتح البورصة', hintAr: 'أسعار خامات البناء الآن' },
+        { id: 'embassy', labelAr: 'التحالف والسفارات', hintAr: 'طلب مساعدة من الحلفاء' },
+      ];
+  }
 }
 
 const SHORTAGE_LABEL_AR: Record<Exclude<ShortageReason, null>, string> = {
@@ -161,8 +249,19 @@ export function deriveBuildingAlerts(input: {
               })
               .join('؛ ')
           : null;
+        const missingResource = SHORTAGE_RESOURCE[shortage];
+        const matchInput = missingResource
+          ? inputs.find((i) => i.resource === missingResource)
+          : undefined;
+        const matchStock = missingResource && input.warehouse
+          ? Math.max(0, Math.floor(input.warehouse[missingResource] ?? 0))
+          : 0;
         alerts.push({
           cubeId: cube.id, slot, themeId, kind: 'shortage',
+          missingResource,
+          missingQty: matchInput
+            ? Math.max(1, matchInput.amount - matchStock)
+            : 1,
           titleAr: `${name} متوقف لنقص مدخل`,
           detailAr: exact
             ? `${name}: ${SHORTAGE_LABEL_AR[shortage]} — ${exact}. الإنتاج متوقف حتى يتوفر.`

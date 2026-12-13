@@ -4825,6 +4825,10 @@ export class WorldEngine {
       if (!this.latestState?.activeBuildTheme) {
         const alertCubeId = this.raycastAlertBadgeAtClient(e.clientX, e.clientY);
         if (alertCubeId !== null) {
+          // V3.194 (احمد): tapping "!" takes the player to the
+          // intended area — camera flies to that building and its
+          // card opens with the contextual solution boxes.
+          this.focusOnCube(alertCubeId);
           this.onCubeClick(alertCubeId);
           return;
         }

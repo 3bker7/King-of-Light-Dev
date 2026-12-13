@@ -81,7 +81,7 @@ export const FAMILY_NAMES = [
   'الحلواني',
   'الوراق',
   'الصيرفي',
-  'البزاز',
+  'الحريري',
   'السراج',
   'الحطاب',
   'الغواص',
@@ -139,4 +139,25 @@ export function givenNameOf(fullName: string): string {
 /** Compose a full name from a given name and a family name. */
 export function fullName(givenName: string, familyName: string): string {
   return familyName ? `${givenName} ${familyName}` : givenName;
+}
+
+/** V3.194 (احمد): name-pool audit — every given/family name reviewed
+ *  for Arabic meaning and Egyptian-slang misreading. «البزاز» (a
+ *  historic cloth merchant) reads obscene in modern slang and was
+ *  removed, replaced by «الحريري» (silk merchant) in the same slot
+ *  so seeded households keep their index. Blocked tokens never
+ *  enter a pool again and are cleaned out of old saves on hydrate. */
+export const BLOCKED_NAME_TOKENS = ['البزاز'] as const;
+
+const BLOCKED_REPLACEMENT: Record<string, string> = {
+  'البزاز': 'الحريري',
+};
+
+/** Replace any blocked token in a stored full name (old saves). */
+export function cleanCitizenName(fullName: string): string {
+  return fullName
+    .trim()
+    .split(/\s+/)
+    .map((token) => BLOCKED_REPLACEMENT[token] ?? token)
+    .join(' ');
 }

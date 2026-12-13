@@ -224,3 +224,66 @@ export function openGoalLines(g: OpenGoalsState | undefined, employed: number): 
     `استثمر في شعبك: ${Math.floor(s.investedGoldTotal)}/500 ذهب = 2 عملة · 2000 = 1 ماس · تحالف أكثر من 3 لاعبين مرة واحدة = 3 ماس${s.allianceClaimed ? ' (تم)' : ''}`,
   ];
 }
+
+/** V3.194 (احمد): UI/UX cards for daily/weekly/monthly goals +
+ *  challenge missions. Pure view over real recorded progress and
+ *  real claims — no new rewards, no invented progress. Play-time
+ *  goals show no fake minutes (not stored): claimed or optional. */
+export type OpenGoalPeriod = 'daily' | 'weekly' | 'monthly' | 'challenge';
+export interface OpenGoalCard {
+  id: string; period: OpenGoalPeriod; labelAr: string;
+  progress: number | null; target: number; rewardAr: string;
+  claimed: boolean; optional?: boolean;
+}
+export function openGoalCards(
+  g: OpenGoalsState | undefined, employed: number, nowMs: number
+): OpenGoalCard[] {
+  const s = g ? sanitizeOpenGoalsOnHydrate(g) : createOpenGoalsState();
+  const { dayKey: D, weekKey: W, monthKey: M } = openGoalPeriodKeys(nowMs);
+  const has = (id: string) => s.claimed.includes(id);
+  const card = (
+    id: string, period: OpenGoalPeriod, labelAr: string,
+    progress: number | null, target: number, rewardAr: string,
+    optional = false
+  ): OpenGoalCard => ({
+    id, period, labelAr,
+    progress: progress === null ? null : Math.min(Math.floor(progress), target),
+    target, rewardAr, claimed: has(id), optional,
+  });
+  const inviteDone = Object.keys(s.inviteFriends).filter((fid) =>
+    has(`invite-friend:${fid}`)).length;
+  const inviteBest = Math.max(0, ...Object.values(s.inviteFriends).map((f) =>
+    Math.min(f.loginDays.length, f.hourDays.filter((d) => f.loginDays.includes(d)).length)));
+  return [
+    card(`login:${D}`, 'daily', 'دخول المملكة اليوم', has(`login:${D}`) ? 1 : 0, 1, '+10 فضة لكل مواطن'),
+    card(`play10:${D}`, 'daily', 'لعب 10 دقائق', null, 10, '+0.2 عملة ملكية', true),
+    card(`play30:${D}`, 'daily', 'لعب 30 دقيقة', null, 30, '+0.3 عملة ملكية', true),
+    card(`play60:${D}`, 'daily', 'دخول ولعب ساعة على الأقل', null, 60, '+1 عملة ملكية', true),
+    card(`actions10:${D}`, 'daily', '10 أفعال إدارة', s.dailyActions, 10, '+10 فضة لكل مواطن'),
+    card(`actions30:${D}`, 'daily', '30 فعل إدارة', s.dailyActions, 30, '+0.2 عملة ملكية'),
+    card(`kinds5:${D}`, 'daily', '5 أنواع أفعال مختلفة', s.dailyKinds.length, 5, '+15 فضة لكل مواطن'),
+    card(`collect25:${D}`, 'daily', 'جمع 25 مورداً — أي مورد', s.collectedDay, 25, '+15 فضة لكل مواطن'),
+    card(`collect-day:${D}`, 'daily', 'جمع 50 مورداً — أي مورد', s.collectedDay, 50, '+0.5 عملة و+25 فضة لكل مواطن'),
+    card(`local-trade:${D}`, 'daily', 'تجارة محلية واحدة', s.dailyLocalTrades, 1, '+15 فضة لكل مواطن'),
+    card(`local-trade3:${D}`, 'daily', '3 تجارات محلية', s.dailyLocalTrades, 3, '+0.3 عملة ملكية'),
+    card(`trade-player-day:${D}`, 'daily', 'تجارة مع لاعب', s.tradePlayersDay.length, 1, '+0.5 عملة ملكية'),
+    card(`trade-5-day:${D}`, 'daily', 'تجارة مع 5 لاعبين', s.tradePlayersDay.length, 5, '+50 فضة لكل مواطن'),
+    card(`world-sell:${D}`, 'daily', 'بيع مرة في السوق العالمي', has(`world-sell:${D}`) ? 1 : 0, 1, '+0.3 عملة ملكية'),
+    card(`world-buy:${D}`, 'daily', 'شراء مرة من السوق العالمي', has(`world-buy:${D}`) ? 1 : 0, 1, '+25 فضة لكل مواطن'),
+    card(`build-day:${D}`, 'daily', 'بناء أي مبنى', has(`build-day:${D}`) ? 1 : 0, 1, '+25 فضة لكل مواطن'),
+    card(`invest-day:${D}`, 'daily', 'استثمار 100 ذهب في شعبك', s.dailyInvestGold, 100, '+0.3 عملة ملكية'),
+    card(`employ-plus:${D}`, 'daily', 'توظيف مواطن إضافي', has(`employ-plus:${D}`) ? 1 : 0, 1, '+25 فضة لكل مواطن'),
+    card(`contract-day:${D}`, 'daily', 'عقد أو مساعدة جار', s.dailyContracts, 1, '+0.3 عملة ملكية'),
+    card(`contract2:${D}`, 'daily', 'عقدان أو مساعدتان لجيران', s.dailyContracts, 2, '+25 فضة لكل مواطن'),
+    card(`collect-week:${W}`, 'weekly', 'جمع 2000 مورد — أي مورد', s.collectedWeek, 2000, '+2 عملة و+1 ذهب لكل مواطن'),
+    card(`collect-month35:${M}`, 'monthly', 'جمع 35000 مورد ودخول 22 يوماً', s.collectedMonth, 35000, '+5 عملات و+45 ذهب لكل مواطن'),
+    card(`employ:${M}`, 'monthly', `توظيف ${s.employmentTarget} مواطناً (+25% شهرياً)`, employed, s.employmentTarget, '+2 عملة و+1 ذهب لكل مواطن'),
+    card('invest-500', 'monthly', 'استثمار 500 ذهب في شعبك', s.investedGoldTotal, 500, '+2 عملة ملكية'),
+    // Challenge missions: the hard, rare ones — same real claims.
+    card(`collect-month50:${M}`, 'challenge', 'تحدي الشهر: جمع 50000 مورد ودخول 18 يوماً', s.collectedMonth, 50000, '+5 عملات و+45 ذهب لكل مواطن و+2 ماس'),
+    card(`trade-250-month:${M}`, 'challenge', 'تحدي الشهر: تجارة مع 250 لاعباً', s.tradePlayersMonth.length, 250, '+3 ماس'),
+    card('invest-2000', 'challenge', 'تحدي الاستثمار: 2000 ذهب في شعبك', s.investedGoldTotal, 2000, '+1 ماس'),
+    { id: 'alliance', period: 'challenge', labelAr: 'تحدي التحالف: انضمام لتحالف فيه أكثر من 3 لاعبين', progress: s.allianceClaimed ? 1 : 0, target: 1, rewardAr: '+3 ماس — مرة واحدة', claimed: s.allianceClaimed },
+    { id: 'invite-friend', period: 'challenge', labelAr: `تحدي دعوة صديق: يدخل 15 يوماً ويكمل مهمة الساعة (أنجزت ${inviteDone})`, progress: Math.min(inviteBest, 15), target: 15, rewardAr: '+7 ماس و+10 ذهب لكل مواطن — بلا نهاية', claimed: false },
+  ];
+}

@@ -43,6 +43,7 @@ import {
   fullName,
   givenNameOf,
   hasFamilyName,
+  cleanCitizenName,
   pickCitizenName,
   pickFamilyName,
 } from './names';
@@ -1800,7 +1801,7 @@ export function sanitizeCitizensOnHydrate(
       id,
       name:
         typeof raw.name === 'string' && raw.name.trim().length > 0
-          ? raw.name.trim()
+          ? cleanCitizenName(raw.name.trim())
           : fullName(
               pickCitizenName(gender, id * 7),
               pickFamilyName(id * 31 + householdId * 7)

@@ -39,7 +39,7 @@ import {
 } from '../game/constants';
 import { ageYears, LAND_REJECTION_REASONS } from '../game/citizens';
 import { getBankCubeAskPrice } from '../game/bank';
-import { alertForCube, deriveBuildingAlerts } from '../game/buildingAlerts';
+import { alertForCube, alertRoutes, deriveBuildingAlerts, type AlertRoute } from '../game/buildingAlerts';
 import {
   CLASS_LABELS_AR,
   computeClassDistribution,
@@ -160,6 +160,12 @@ interface InspectorProps {
    * store's own overlay, homed in its own building beside the palace. */
   onOpenDesignsStore?: () => void;
   onOpenAdvisor?: (tab?: AdvisorTab) => void;
+  /** V3.194: "!" route boxes — go to the place, publish a real
+   *  market/alliance request, or open embassies. */
+  onGoToAlertCube?: (cubeId: number) => void;
+  onPublishMaterialRequest?: (channel: 'market' | 'alliance', resource: TradedResourceKey, quantity: number) => void;
+  onOpenAlliance?: () => void;
+  alliedCount?: number;
   onSetTaxPolicy?: (mode: TaxPolicyMode, percent: number) => void;
   onBuybackCube?: (cubeId: number) => void;
   onResolveLandRequest?: (
@@ -1144,6 +1150,10 @@ export function Inspector({
   onOpenBank,
   onOpenDesignsStore,
   onOpenAdvisor,
+  onGoToAlertCube,
+  onPublishMaterialRequest,
+  onOpenAlliance,
+  alliedCount = 0,
   onSetTaxPolicy,
   onBuybackCube,
   onResolveLandRequest,
@@ -1155,6 +1165,9 @@ export function Inspector({
   onTrade,
 }: InspectorProps) {
   const [upkeepHelpOpen, setUpkeepHelpOpen] = useState(false);
+  // V3.194: which cube's "!" route boxes are open + request channel picker.
+  const [alertRoutesFor, setAlertRoutesFor] = useState<number | null>(null);
+  const [alertRequestOpen, setAlertRequestOpen] = useState(false);
   // Chain Step 3, element 2: the business-requests advisor card.
   const [businessReqHelpOpen, setBusinessReqHelpOpen] = useState(false);
   // Causes-UI sandbox (Chain-4 defect ع-4): which land request's
@@ -2482,14 +2495,73 @@ export function Inspector({
           {(() => {
             const alert = alertForCube(buildingAlerts, selectedCube.id);
             if (!alert) return null;
+            const routesOpen = alertRoutesFor === selectedCube.id;
+            const runRoute = (route: AlertRoute) => {
+              switch (route.id) {
+                case 'go': onGoToAlertCube?.(alert.cubeId); break;
+                case 'build':
+                  if (route.resource) onBuildProducer?.(route.resource);
+                  else if (route.themeId) onFixHint?.(route.themeId);
+                  break;
+                case 'house': onFixHint?.('house'); break;
+                case 'bourse':
+                  if (route.resource && route.quantity) {
+                    onBuyMaterials?.({ [route.resource]: route.quantity });
+                  } else onChangeTab('bourse');
+                  break;
+                case 'request': setAlertRequestOpen((v) => !v); break;
+                case 'advisor': onOpenAdvisor?.(); break;
+                case 'embassy': onOpenAlliance?.(); break;
+                case 'kingdom': onOpenAdvisor?.(); break;
+              }
+            };
+            const requestRoute = alertRoutes(alert).find((r) => r.id === 'request');
             return (
               <div className="p-3 rounded-xl bg-[#FFF3D6] border-2 border-[#E8A33D] space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-full bg-[#E8A33D] border-2 border-[#2B2118] text-[#2B2118] font-black flex items-center justify-center shrink-0">!</span>
-                  <span className="text-xs font-extrabold text-[#2B2118]">{alert.titleAr}</span>
-                </div>
+                <button
+                  type="button"
+                  aria-expanded={routesOpen}
+                  aria-label={`${alert.titleAr} — اختر طريقة الحل`}
+                  onClick={() => { setAlertRoutesFor(routesOpen ? null : selectedCube.id); setAlertRequestOpen(false); }}
+                  className="w-full min-h-[44px] flex items-center gap-2 text-right active:scale-[0.99] transition-transform"
+                >
+                  <span className="w-8 h-8 rounded-full bg-[#E8A33D] border-2 border-[#2B2118] text-[#2B2118] font-black flex items-center justify-center shrink-0">!</span>
+                  <span className="text-xs font-extrabold text-[#2B2118] flex-1">{alert.titleAr}</span>
+                  <span className="text-[11px] font-extrabold text-[#14524A] shrink-0">{routesOpen ? 'إخفاء الحلول' : 'اضغط للحلول ▾'}</span>
+                </button>
                 <p className="text-[11px] font-bold text-[#4F3F2B]">{alert.detailAr}</p>
                 <p className="text-[11px] font-extrabold text-[#14524A]">{alert.remedyAr}</p>
+                {routesOpen && (
+                  <div className="grid grid-cols-2 gap-1.5 pt-1">
+                    {alertRoutes(alert).map((route) => (
+                      <button
+                        key={route.id}
+                        type="button"
+                        onClick={() => runRoute(route)}
+                        className="min-h-[52px] rounded-xl border border-[#C9962E] bg-[#FDF8EC] hover:bg-[#F7EBD0] px-2 py-1.5 text-right active:scale-95 transition-transform"
+                      >
+                        <span className="block text-xs font-extrabold text-[#2B2118] leading-snug">{route.labelAr}</span>
+                        <span className="block text-[10px] font-bold text-[#6F5C43] leading-snug">{route.hintAr}</span>
+                      </button>
+                    ))}
+                    {alertRequestOpen && requestRoute?.resource && (
+                      <div className="col-span-2 grid grid-cols-2 gap-1.5">
+                        <button type="button"
+                          onClick={() => onPublishMaterialRequest?.('market', requestRoute.resource!, requestRoute.quantity ?? 1)}
+                          className="min-h-[44px] rounded-xl bg-[#14524A] text-white text-xs font-extrabold active:scale-95 transition-transform">
+                          نشر طلب في السوق
+                        </button>
+                        <button type="button"
+                          onClick={() => alliedCount > 0
+                            ? onPublishMaterialRequest?.('alliance', requestRoute.resource!, requestRoute.quantity ?? 1)
+                            : onOpenAlliance?.()}
+                          className="min-h-[44px] rounded-xl border border-[#14524A] text-[#14524A] text-xs font-extrabold active:scale-95 transition-transform">
+                          {alliedCount > 0 ? 'طلب من التحالف' : 'التحالف والسفارات'}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             );
           })()}
