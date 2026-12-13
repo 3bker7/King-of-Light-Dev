@@ -182,7 +182,7 @@ export interface BrokerQuote {
 
 /** Shelf life in game days (1 day = 3600 ticks) — spoilage risk input. */
 export const SHELF_LIFE_DAYS: Partial<Record<TradedResourceKey, number>> = {
-  bread: 3, fish: 2, lamb: 3, beef: 3, fruit: 7, dates: 180, honey: 730, tea: 365, wool: 730, brick: 3650, glass: 3650, coal: 3650, steel: 3650, crops: 14,
+  bread: 3, fish: 2, lamb: 3, beef: 3, fruit: 7, dates: 180, honey: 730, tea: 365, wool: 730, brick: 3650, glass: 3650, coal: 3650, steel: 3650, rubber: 730, gears: 3650, crops: 14,
   flour: 30, wheat: 90, cotton: 120, flax: 120, cloth: 365,
   clothes: 730, hide: 14, leather: 365, shoes: 730, wood: 730,
   stone: 3650, iron: 3650, copper: 3650, goldOre: 3650, gem: 3650,
@@ -429,6 +429,8 @@ export const FUTURE_GOODS_CATALOG: readonly FutureGood[] = [
   { id: 'glass', nameAr: 'زجاج', stage: 'intermediate', producerAr: 'مصنع زجاج', buyerAr: 'البنّاء/المحل', inputsAr: 'رمل+فحم', shelfLifeDays: 3650 },
   { id: 'coal', nameAr: 'فحم', stage: 'raw', producerAr: 'منجم فحم', buyerAr: 'فرن الصلب/المحل', inputsAr: 'أرض صخرية', shelfLifeDays: 3650 },
   { id: 'steel', nameAr: 'صلب', stage: 'intermediate', producerAr: 'فرن صلب', buyerAr: 'الحداد/المحل', inputsAr: 'حديد+فحم', shelfLifeDays: 3650 },
+  { id: 'rubber', nameAr: 'مطاط', stage: 'raw', producerAr: 'بستان مطاط', buyerAr: 'ورشة أحذية/المحل', inputsAr: 'أشجار+ماء مضاعف', shelfLifeDays: 730 },
+  { id: 'gears', nameAr: 'تروس', stage: 'intermediate', producerAr: 'ورشة تروس', buyerAr: 'منجرة/المحل', inputsAr: 'صلب+نحاس', shelfLifeDays: 3650 },
   { id: 'paper', nameAr: 'ورق', stage: 'intermediate', producerAr: 'الورّاق', buyerAr: 'المدرسة/المحل', inputsAr: 'كتان/خشب', shelfLifeDays: 730 },
   { id: 'soap', nameAr: 'صابون', stage: 'final', producerAr: 'المصبنة', buyerAr: 'المحل ثم الناس/العيادة', inputsAr: 'زيت+رماد', shelfLifeDays: 365 },
   { id: 'manure', nameAr: 'سماد عضوي', stage: 'byproduct', producerAr: 'المرعى (جانبي)', buyerAr: 'المزارع/المحل', inputsAr: 'روث الحيوان', shelfLifeDays: 60 },

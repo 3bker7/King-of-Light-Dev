@@ -93,6 +93,8 @@ export const PRODUCTION_RESOURCES: Readonly<Record<ResourceId, ResourceDefinitio
   glass: fromPhysical('glass'),
   coal: fromPhysical('coal'),
   steel: fromPhysical('steel'),
+  rubber: fromPhysical('rubber'),
+  gears: fromPhysical('gears'),
   beef: fromPhysical('beef'),
   copper: fromPhysical('copper'),
   goldOre: fromPhysical('goldOre'),

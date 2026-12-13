@@ -764,6 +764,8 @@ export const OPERATING_GOOD_AR: Record<string, string> = {
   glass: 'زجاج',
   coal: 'فحم',
   steel: 'صلب',
+  rubber: 'مطاط',
+  gears: 'تروس',
   lamb: 'لحم ضأن',
   beef: 'لحم بقر',
   iron: 'حديد',

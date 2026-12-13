@@ -56,6 +56,8 @@ const RESOURCE_COLORS: Record<TransportJob['resource'], number> = {
   glass: 0x9fd4d8, // glass panes
   coal: 0x2b2b2b, // coal lumps
   steel: 0xb8c4cc, // steel ingots
+  rubber: 0x3a3a3a,
+  gears: 0xc9a227,
   lamb: 0xc25e6e, // rose lamb crate
   beef: 0x8e3b46, // deep-red beef crate
 };

@@ -86,6 +86,8 @@ export const GOOD_PHYSICAL: Record<StorageGood, PhysicalGood> = {
   glass:   { nameAr: 'زجاج',     weightGrams: 800, volumeMl: 1000, priority: 3, minStock: 4, targetStock: 8 },
   coal:   { nameAr: 'فحم',      weightGrams: 1500, volumeMl: 1200, priority: 3, minStock: 6, targetStock: 12 },
   steel:  { nameAr: 'صلب',      weightGrams: 2000, volumeMl: 800, priority: 3, minStock: 4, targetStock: 8 },
+  rubber: { nameAr: 'مطاط',     weightGrams: 800, volumeMl: 1500, priority: 3, minStock: 4, targetStock: 8 },
+  gears:  { nameAr: 'تروس',     weightGrams: 1500, volumeMl: 700, priority: 3, minStock: 4, targetStock: 8 },
   lamb:    { nameAr: 'لحم ضأن',  weightGrams: 600,  volumeMl: 700,  priority: 2, minStock: 6,  targetStock: 12 },
   beef:    { nameAr: 'لحم بقر',  weightGrams: 800,  volumeMl: 900,  priority: 2, minStock: 6,  targetStock: 12 },
   water:   { nameAr: 'ماء',      weightGrams: 1000, volumeMl: 1000, priority: 1, minStock: 10, targetStock: 20 },
@@ -527,7 +529,7 @@ export function planReplenishment(args: {
   goods?: readonly ChainResourceKey[];
   carryBatch?: number;
 }): { transfers: ReplenishmentTransfer[]; refusedAr: string[] } {
-  const goods = args.goods ?? (['seeds', 'bread', 'wheat', 'flour', 'fish', 'crops', 'fruit', 'dates', 'honey', 'tea', 'wool', 'brick', 'glass', 'coal', 'steel', 'lamb', 'beef', 'clothes', 'shoes'] as ChainResourceKey[]);
+  const goods = args.goods ?? (['seeds', 'bread', 'wheat', 'flour', 'fish', 'crops', 'fruit', 'dates', 'honey', 'tea', 'wool', 'brick', 'glass', 'coal', 'steel', 'rubber', 'gears', 'lamb', 'beef', 'clothes', 'shoes'] as ChainResourceKey[]);
   const carryBatch = args.carryBatch ?? 4;
   const available: StockMap = { ...args.warehouse.stock };
   const refusedAr: string[] = [];
