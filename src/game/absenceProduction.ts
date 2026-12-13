@@ -85,146 +85,76 @@ export interface AbsenceProductionResult {
   skippedTicks: number;
 }
 
-// V3.113 perf: unchanged-detection snapshot. The old canonical
-// JSON stringify (sorted keys, full string build) ran on stores/
-// jobs/warehouse every absence tick and dominated long simulations
-// once trade events made most ticks eventful. This is an
-// order-independent dual 32-bit structural hash over the same
-// values: same equality decision, no string building, no sorting.
-// Two independent hashes make a false "unchanged" ~2^-64.
-// V3.114 perf: allocation-free hash. Integer fast path (no String
-// build), cached key hashes, no per-entry array. Internal equality
-// check only — never persisted — so the hash values may differ from
-// V3.113 while the unchanged/changed decision stays exact up to the
-// same dual-32-bit collision bound.
-const KEY_HASH_CACHE = new Map<string, [number, number]>();
-function keyHash(k: string): [number, number] {
-  let hit = KEY_HASH_CACHE.get(k);
-  if (hit) return hit;
-  let a = 2166136261; let b = 5381;
-  for (let i = 0; i < k.length; i++) {
-    const c = k.charCodeAt(i);
-    a = Math.imul(a ^ c, 16777619);
-    b = Math.imul(b ^ c, 33);
-  }
-  hit = [a, b];
-  if (KEY_HASH_CACHE.size >= 512) KEY_HASH_CACHE.clear();
-  KEY_HASH_CACHE.set(k, hit);
-  return hit;
-}
-const HASH_SLOTS: Array<[number, number]> = Array.from({ length: 256 }, () => [0, 0]);
-function hashPair(value: unknown, h: [number, number], depth = 0): void {
-  if (value === null || value === undefined) {
-    h[0] = Math.imul(h[0] ^ 0x6e, 16777619);
-    h[1] = Math.imul(h[1] ^ 0x6e, 33);
-    return;
-  }
-  const t = typeof value;
-  if (t === 'number') {
-    const n = value as number;
-    if (Number.isInteger(n)) {
-      h[0] = Math.imul(h[0] ^ (n | 0), 16777619);
-      h[1] = Math.imul(h[1] ^ (n | 0), 33);
-      const hi = Math.floor(n / 4294967296);
-      if (hi !== 0) {
-        h[0] = Math.imul(h[0] ^ hi, 16777619);
-        h[1] = Math.imul(h[1] ^ hi, 33);
-      }
-    } else {
-      const str = String(n);
-      for (let i = 0; i < str.length; i++) {
-        const c = str.charCodeAt(i);
-        h[0] = Math.imul(h[0] ^ c, 16777619);
-        h[1] = Math.imul(h[1] ^ c, 33);
-      }
-    }
-    h[0] = Math.imul(h[0] ^ 0x23, 16777619);
-    h[1] = Math.imul(h[1] ^ 0x23, 33);
-    return;
-  }
-  if (t === 'string' || t === 'boolean') {
-    const str = String(value);
-    for (let i = 0; i < str.length; i++) {
-      const c = str.charCodeAt(i);
-      h[0] = Math.imul(h[0] ^ c, 16777619);
-      h[1] = Math.imul(h[1] ^ c, 33);
-    }
-    h[0] = Math.imul(h[0] ^ 0x24, 16777619);
-    h[1] = Math.imul(h[1] ^ 0x24, 33);
-    return;
-  }
-  if (Array.isArray(value)) {
-    h[0] = Math.imul(h[0] ^ (0x5b + value.length), 16777619);
-    h[1] = Math.imul(h[1] ^ (0x5b + value.length), 33);
-    for (const item of value) hashPair(item, h, depth + 1);
-    h[0] = Math.imul(h[0] ^ 0x5d, 16777619);
-    h[1] = Math.imul(h[1] ^ 0x5d, 33);
-    return;
-  }
-  const obj = value as Record<string, unknown>;
-  let sum0 = 0; let sum1 = 0; let count = 0;
-  for (const k of Object.keys(obj)) {
-    if (obj[k] === undefined) continue;
-    const kh = keyHash(k);
-    const slot = (depth % 256) * 2;
-    const e = HASH_SLOTS[slot / 2];
-    e[0] = kh[0]; e[1] = kh[1];
-    hashPair(obj[k], e, depth + 1);
-    sum0 = (sum0 + e[0]) | 0;
-    sum1 = (sum1 + e[1]) | 0;
+// V3.173 perf: unchanged detection by direct equality with early
+// exit, replacing the dual-hash snapshot of warehouse/stores/
+// totals/jobs/gold on every quiet absence tick (hashPair/cnWalk
+// were ~8% of the seed11 welfare profile). Exactness: before-state
+// objects are never mutated by a tick — production and chain ticks
+// clone the warehouse, chain stores are copy-on-write through the
+// storeOf door, totals are cloned, and jobs are cloned per tick.
+// The one shared nested object, a job's frozen order, can have its
+// priceSilver rewritten in place, so the snapshot clones orders.
+// A false "changed" (e.g. NaN) only runs the next tick normally;
+// a false "unchanged" cannot occur, so jumps stay proven.
+function numericMapEqual(
+  a: Record<string, number | undefined>,
+  b: Record<string, number | undefined>
+): boolean {
+  if (a === b) return true;
+  let count = 0;
+  for (const k of Object.keys(a)) {
+    const v = a[k];
+    if (v === undefined) continue;
+    if (b[k] !== v) return false;
     count++;
   }
-  h[0] = Math.imul(h[0] ^ (sum0 + count), 16777619);
-  h[1] = Math.imul(h[1] ^ (sum1 + count), 33);
+  let other = 0;
+  for (const k of Object.keys(b)) if (b[k] !== undefined) other++;
+  return count === other;
 }
-
-function canonical(value: unknown): string {
-  const h: [number, number] = [2166136261, 5381];
-  hashPair(value, h);
-  return `${h[0] >>> 0}:${h[1] >>> 0}`;
+function storesEqual(
+  a: ChainState['stores'], b: ChainState['stores']
+): boolean {
+  if (a === b) return true;
+  const keys = Object.keys(a);
+  if (keys.length !== Object.keys(b).length) return false;
+  for (const k of keys) {
+    const sb = b[k];
+    if (!sb || !numericMapEqual(
+      a[k] as unknown as Record<string, number>,
+      sb as unknown as Record<string, number>
+    )) return false;
+  }
+  return true;
 }
-
-// V3.129 perf: warehouse/stores/totals are numeric maps; hash them
-// directly without generic object recursion. Same equality decision
-// up to the same dual-32-bit bound; internal only, never persisted.
-// V3.155 perf: module-level walk/mix (no per-call closures).
-// Identical hash arithmetic and traversal order; single-threaded
-// and never reentrant, so module state is exact.
-let cnA = 0; let cnB = 0;
-function cnMix(n: number): void {
-  cnA = Math.imul(cnA ^ (n | 0), 16777619);
-  cnB = Math.imul(cnB ^ (n | 0), 33);
-  if (!Number.isInteger(n)) {
-    const str = String(n);
-    for (let i = 0; i < str.length; i++) {
-      cnA = Math.imul(cnA ^ str.charCodeAt(i), 16777619);
-      cnB = Math.imul(cnB ^ str.charCodeAt(i), 33);
+type JobSnapshot = Array<Record<string, unknown>>;
+function snapshotJobs(jobs: ChainState['jobs']): JobSnapshot {
+  return jobs.map((j) => ({
+    ...(j as unknown as Record<string, unknown>),
+    order: j.order ? { ...j.order } : undefined,
+  }));
+}
+function jobsEqual(before: JobSnapshot, jobs: ChainState['jobs']): boolean {
+  if (before.length !== jobs.length) return false;
+  for (let i = 0; i < jobs.length; i++) {
+    const a = before[i];
+    const b = jobs[i] as unknown as Record<string, unknown>;
+    for (const k of Object.keys(a)) {
+      if (k === 'order') continue;
+      if (a[k] !== b[k]) return false;
+    }
+    for (const k of Object.keys(b)) {
+      if (k !== 'order' && !(k in a) && b[k] !== undefined) return false;
+    }
+    const ao = a.order as Record<string, unknown> | undefined;
+    const bo = b.order as Record<string, unknown> | undefined;
+    if (!ao || !bo) { if (ao !== bo) return false; continue; }
+    for (const k of Object.keys(ao)) if (ao[k] !== bo[k]) return false;
+    for (const k of Object.keys(bo)) {
+      if (!(k in ao) && bo[k] !== undefined) return false;
     }
   }
-}
-function cnWalk(v: unknown): void {
-  if (typeof v === 'number') { cnMix(v); return; }
-  if (v && typeof v === 'object') {
-    const obj = v as Record<string, unknown>;
-    let sumA = 0; let sumB = 0; let count = 0;
-    for (const k of Object.keys(obj)) {
-      if (obj[k] === undefined) continue;
-      const kh = keyHash(k);
-      const savedA = cnA; const savedB = cnB;
-      cnA = kh[0]; cnB = kh[1];
-      cnWalk(obj[k]);
-      sumA = (sumA + cnA) | 0; sumB = (sumB + cnB) | 0; count++;
-      cnA = savedA; cnB = savedB;
-    }
-    cnMix(sumA + count); cnMix(sumB);
-    return;
-  }
-  cnMix(v === null || v === undefined ? 0x6e : 0x24);
-}
-function canonicalNumeric(value: unknown): string {
-  cnA = 2166136261; cnB = 5381;
-  cnWalk(value);
-  return `${cnA >>> 0}:${cnB >>> 0}`;
+  return true;
 }
 
 function cycleSecondsFor(cube: Cube, slot: SlotIndex): number {
@@ -274,11 +204,11 @@ export function advanceAbsenceProduction(
   // V3.113 perf: canonical snapshots are reused across ticks — the
   // after-state of tick N is the before-state of tick N+1, so each
   // state is stringified once, not twice. Exact same comparisons.
-  let snapWarehouse: string | null = null;
-  let snapStores: string | null = null;
-  let snapTotals: string | null = null;
-  let snapJobs: string | null = null;
-  let snapGold: string | null = null;
+  let snapWarehouse: Warehouse | null = null;
+  let snapStores: ChainState['stores'] | null = null;
+  let snapTotals: ChainState['totals'] | null = null;
+  let snapJobs: JobSnapshot | null = null;
+  let snapGold: number[] | null = null;
   // V3.113 perf: a tick with trade events can never be skipped, so
   // snapshotting around it is pure waste (the dominant cost once a
   // kingdom trades most ticks). Snapshots are taken only when the
@@ -286,25 +216,25 @@ export function advanceAbsenceProduction(
   // it only runs the next tick normally. First quiet tick after
   // trading runs unsnapshotted, the second resumes jumping.
   let prevTradeFree = true;
-  const goldSnap = () => canonical({
-    gold: gold.gold,
-    treasurySilver: gold.treasurySilver ?? 0,
-    citizenWealth: gold.citizenWealth,
-    palaceGold: gold.palaceOfPeople.gold,
-    palaceSilver: gold.palaceOfPeople.silver ?? 0,
-    bankGold: gold.peoplesBank.gold,
-    ledgerLength: gold.ledger.length,
-  });
+  const goldSnap = (): number[] => [
+    gold.gold,
+    gold.treasurySilver ?? 0,
+    gold.citizenWealth,
+    gold.palaceOfPeople.gold,
+    gold.palaceOfPeople.silver ?? 0,
+    gold.peoplesBank.gold,
+    gold.ledger.length,
+  ];
 
   // V3.114 perf: layout-static hints, computed once per segment.
   const routeSignatureHint = transportRouteSignature(cubes, input.bridges);
   const validSlotKeysHint = chainSlotKeys(cubes);
   while (elapsed < totalSeconds) {
     const doSnap = prevTradeFree;
-    const beforeWarehouse = doSnap ? (snapWarehouse ?? canonicalNumeric(warehouse)) : null;
-    const beforeStores = doSnap ? (snapStores ?? canonicalNumeric(chains.stores)) : null;
-    const beforeTotals = doSnap ? (snapTotals ?? canonicalNumeric(chains.totals)) : null;
-    const beforeJobs = doSnap ? (snapJobs ?? canonical(chains.jobs)) : null;
+    const beforeWarehouse = doSnap ? (snapWarehouse ?? warehouse) : null;
+    const beforeStores = doSnap ? (snapStores ?? chains.stores) : null;
+    const beforeTotals = doSnap ? (snapTotals ?? chains.totals) : null;
+    const beforeJobs = doSnap ? (snapJobs ?? snapshotJobs(chains.jobs)) : null;
     const beforeGold = doSnap ? (snapGold ?? goldSnap()) : null;
     // V3.114 perf: progress mirrors are only read by the jump
     // calculation, which requires a snapshot tick — allocate only then.
@@ -423,17 +353,20 @@ export function advanceAbsenceProduction(
       snapWarehouse = snapStores = snapTotals = snapJobs = snapGold = null;
       continue;
     }
-    snapWarehouse = canonicalNumeric(warehouse);
-    snapStores = canonicalNumeric(chains.stores);
-    snapTotals = canonicalNumeric(chains.totals);
-    snapJobs = canonical(chains.jobs);
+    snapWarehouse = warehouse;
+    snapStores = chains.stores;
+    snapTotals = chains.totals;
+    snapJobs = snapshotJobs(chains.jobs);
     snapGold = goldSnap();
     const unchanged =
-      snapWarehouse === beforeWarehouse &&
-      snapStores === beforeStores &&
-      snapTotals === beforeTotals &&
-      snapJobs === beforeJobs &&
-      snapGold === beforeGold;
+      numericMapEqual(beforeWarehouse!, warehouse) &&
+      storesEqual(beforeStores!, chains.stores) &&
+      numericMapEqual(
+        beforeTotals as unknown as Record<string, number>,
+        chains.totals as unknown as Record<string, number>
+      ) &&
+      jobsEqual(beforeJobs!, chains.jobs) &&
+      snapGold.every((v, i) => v === beforeGold![i]);
     if (!unchanged) continue;
 
     let jump = remaining;
