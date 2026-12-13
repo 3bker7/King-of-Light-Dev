@@ -89,13 +89,22 @@ const FOOD_SHARES: Record<string, Partial<Record<TradedResourceKey, number>>> = 
 /** Production per worker per month, by specialty. Difficult/rare
  * goods yield little — production difficulty is in the quantity. */
 const YIELD_PER_WORKER: Record<string, Partial<Record<TradedResourceKey, number>>> = {
+  // V3.165: plain wheat 13 -> 16/worker. At 13 the farming
+  // specialty produced less wheat than its own people ate
+  // (107 workers x 13 = 1391 vs need 1530), so no neighbor ever
+  // held an exportable food surplus and the reciprocal import
+  // alternative was not executable in the need period (measured
+  // V3.164: imports 0 units every month). At 16 plain is a genuine
+  // wheat-surplus kingdom (~182/month above its own need), which
+  // is what a farming specialty means; every other yield is
+  // unchanged and neighbors remain net importers of most goods.
   // Calibrated against monthly need (measured: the old yields made
   // every neighbor self-sufficient within months — fish stock 19k —
   // and export demand vanished). Specialty production covers most of
   // its own need with a modest surplus; non-specialty goods stay in
   // genuine deficit, which is the player's export market.
   coast: { fish: 25, water: 30, crops: 5, wood: 2, oil: 2 },
-  plain: { crops: 22, wheat: 13, fruit: 8, cotton: 3, flax: 3, lamb: 2.5, water: 18 },
+  plain: { crops: 22, wheat: 16, fruit: 8, cotton: 3, flax: 3, lamb: 2.5, water: 18 },
   mountain: { stone: 7, iron: 2.5, copper: 2, wood: 8, oil: 4, tools: 1, cloth: 2, water: 18 },
 };
 
@@ -405,9 +414,20 @@ export function runWorldDemandMonth(input: {
     let movedHere = 0;
     for (const k of kingdoms) {
       if (want <= 0) break;
+      // V3.165: food surplus is stock above ONE month of the
+      // neighbor's own need (next month's production is already
+      // coming), not above its 2.5-month buying target — the
+      // target is how deep it stocks when BUYING, and using it as
+      // the selling floor meant a specialty kingdom could never
+      // sell food it genuinely produces above its people's need.
+      // Non-food keeps the target-stock floor. The neighbor
+      // always retains a full month of food cover; nothing is
+      // created and silver/stock move together.
       const surplus = Math.max(
         0,
-        Math.floor((k.stock[res] ?? 0) - targetStock(k, res, input.prices))
+        Math.floor((k.stock[res] ?? 0) - (FOOD_GOODS.includes(res)
+          ? monthlyNeed(k, res)
+          : targetStock(k, res, input.prices)))
       );
       const affordable = Math.floor(treasurySilver / unitPrice);
       const qty = Math.min(want, surplus, affordable);

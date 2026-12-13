@@ -240,16 +240,20 @@ export function meanNeedHistory7(
  *   real drag on production, visible in slower cycles.
  * - Abundance (mean > 100) -> at most +5%: luxury barely helps.
  */
-export function livingEfficiencyFactor(
-  citizen: Pick<Citizen, 'needHistory7'>
-): number {
-  const mean = meanNeedHistory7(citizen.needHistory7);
-  if (mean === null) return 1;
+function livingFactorFromMean(mean: number): number {
   if (mean < 60) return Math.max(0.7, Math.min(1, 0.7 + mean / 200));
   if (mean < 90) return 1;
   // Genuinely thriving (mean 90..100 — scores are capped at 100):
   // a small bonus, hard-capped at +5%.
   return Math.min(1.05, 1 + (mean - 90) / 200);
+}
+
+export function livingEfficiencyFactor(
+  citizen: Pick<Citizen, 'needHistory7'>
+): number {
+  const mean = meanNeedHistory7(citizen.needHistory7);
+  if (mean === null) return 1;
+  return livingFactorFromMean(mean);
 }
 
 /**
@@ -263,8 +267,11 @@ export function livingFactorForWorkers(
   let sum = 0;
   let count = 0;
   for (const w of workers) {
-    if (meanNeedHistory7(w.needHistory7) === null) continue;
-    sum += livingEfficiencyFactor(w);
+    // V3.165 cert speed, exact-preserving: the mean was computed
+    // twice per worker per tick (existence check + factor).
+    const mean = meanNeedHistory7(w.needHistory7);
+    if (mean === null) continue;
+    sum += livingFactorFromMean(mean);
     count += 1;
   }
   if (count === 0) return 1;
