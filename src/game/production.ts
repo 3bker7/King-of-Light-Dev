@@ -517,9 +517,20 @@ interface WorkerCandidate {
 const staffingCache = new Map<string, StaffingStatus>();
 // V3.114 perf: cached theme codes for the layout fingerprint
 // (internal cache key only; staffing result unchanged).
+// V3.175 cert speed, exact-preserving: every lawful theme's code is
+// precomputed once into a plain record (same FNV values); unknown
+// forged theme strings keep the exact cached-hash fallback.
 const THEME_CODE_CACHE = new Map<string, number>();
+const THEME_CODES: Record<string, number> = {};
+for (const themeId of Object.keys(THEMES)) {
+  let hit = 2166136261;
+  for (let i = 0; i < themeId.length; i++) hit = Math.imul(hit ^ themeId.charCodeAt(i), 16777619);
+  THEME_CODES[themeId] = hit;
+}
 function themeCode(themeId: string | null | undefined): number {
   if (!themeId) return 0;
+  const known = THEME_CODES[themeId];
+  if (known !== undefined) return known;
   let hit = THEME_CODE_CACHE.get(themeId);
   if (hit === undefined) {
     hit = 2166136261;

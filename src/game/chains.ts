@@ -64,6 +64,7 @@ const PHYSICAL_ROWS = Object.entries(GOOD_PHYSICAL);
 const PHYSICAL_GOODS = PHYSICAL_ROWS.map(([good]) => good as ChainResourceKey);
 const PHYSICAL_WEIGHTS = PHYSICAL_ROWS.map(([, phys]) => phys.weightGrams);
 const PHYSICAL_VOLUMES = PHYSICAL_ROWS.map(([, phys]) => phys.volumeMl);
+const EMPTY_CARRIERS: Citizen[] = [];
 
 export function incomingStamp(resource: ChainResourceKey, amount: number): {
   incomingReservedKg: number; incomingReservedVolumeMl: number;
@@ -2760,6 +2761,17 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   // destination staff, source staff, unemployed, then any eligible.
   let eligibleByJob: Map<number | null, Citizen[]> | null = null;
   let eligibleAll: Citizen[] = [];
+  // V3.175 cert speed, exact-preserving: reserved carriers never
+  // un-reserve inside a tick, so each preference list's first
+  // unreserved index only moves forward. The pointer skips exactly
+  // the citizens the old find() would skip; choice order unchanged.
+  const carrierPtr = new Map<Citizen[], number>();
+  const firstFreeCarrier = (list: Citizen[]): Citizen | null => {
+    let i = carrierPtr.get(list) ?? 0;
+    while (i < list.length && reservedCarriers.has(list[i].id)) i++;
+    carrierPtr.set(list, i);
+    return i < list.length ? list[i] : null;
+  };
   const claimCarrier = (fromCubeId: number, toCubeId: number): Citizen | null => {
     if (!citizens) return null;
     if (!eligibleByJob) {
@@ -2772,20 +2784,13 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         if (list) list.push(c); else eligibleByJob.set(c.jobCubeId, [c]);
       }
     }
-    const tiers = [
-      eligibleByJob.get(toCubeId) ?? [],
-      eligibleByJob.get(fromCubeId) ?? [],
-      eligibleByJob.get(null) ?? [],
-      eligibleAll,
-    ];
-    for (const tier of tiers) {
-      const found = tier.find((c) => !reservedCarriers.has(c.id));
-      if (found) {
-        reservedCarriers.add(found.id);
-        return found;
-      }
-    }
-    return null;
+    const found =
+      firstFreeCarrier(eligibleByJob.get(toCubeId) ?? EMPTY_CARRIERS)
+      ?? firstFreeCarrier(eligibleByJob.get(fromCubeId) ?? EMPTY_CARRIERS)
+      ?? firstFreeCarrier(eligibleByJob.get(null) ?? EMPTY_CARRIERS)
+      ?? firstFreeCarrier(eligibleAll);
+    if (found) reservedCarriers.add(found.id);
+    return found;
   };
   /** Freeze a leg in place this tick (carrier/route wait): progress
    * fraction is preserved, delivery cannot fire while waiting. */
@@ -4358,19 +4363,28 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
 
   // V5 Prompt 8: clothing flows — identical carried-leg discipline:
   // nearest consumer with room first, durable overflow to the warehouse.
+  // V3.175 cert speed, exact-preserving: the target list for a
+  // theme set is layout-static this tick; cache the filtered list
+  // (same storeSlots order) and copy it before the in-place sort.
+  const dispatchTargetsCache = new Map<string, SlotEntry[]>();
   const dispatchFlow = (
     fromTheme: ThemeId,
     resource: ChainResourceKey,
     targetThemes: readonly ThemeId[],
     overflowToWarehouse: boolean
   ): void => {
+    const cacheKey = targetThemes.join('|');
+    let baseTargets = dispatchTargetsCache.get(cacheKey);
+    if (!baseTargets) {
+      baseTargets = storeSlots.filter((e) => targetThemes.includes(e.themeId));
+      dispatchTargetsCache.set(cacheKey, baseTargets);
+    }
     for (const entry of storeSlotsByTheme.get(fromTheme) ?? []) {
       const key = makeSlotKey(entry.cube.id, entry.slot);
       const store = storeOf(key);
       if (store[resource] <= 0) continue;
       let remaining = Math.min(CARRY_BATCH, store[resource]);
-      const targets = sortByDistance(storeSlots
-        .filter((e) => targetThemes.includes(e.themeId)), entry.cube);
+      const targets = sortByDistance([...baseTargets], entry.cube);
       for (const target of targets) {
         if (remaining <= 0) break;
         const targetKey = makeSlotKey(target.cube.id, target.slot);
