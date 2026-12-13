@@ -276,6 +276,10 @@ import {
   settleSupplyContract,
 } from './supplyContracts';
 import {
+  cancelMaterialRequest, publishMaterialRequest,
+  sanitizeMaterialRequestsOnHydrate,
+} from './materialRequests';
+import {
   activateNaturalFeatureOnPurchase,
   advanceProductionTick,
   BULK_BUY_MAX_CUBES,
@@ -1669,6 +1673,7 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
       saved.supplyContracts,
       new Set(sanitized.citizens.map((c) => c.id))
     ),
+    materialRequests: sanitizeMaterialRequestsOnHydrate(saved.materialRequests),
     privateAds: syncedAds.privateAds,
     lastSpentMonth:
       typeof saved.lastSpentMonth === 'number' &&
@@ -2309,6 +2314,14 @@ type GameActionBase =
       type: 'BUY_MATERIALS';
       items: Partial<Record<TradedResourceKey, number>>;
     }
+  | {
+      type: 'PUBLISH_MATERIAL_REQUEST';
+      channel: 'market' | 'alliance';
+      resource: TradedResourceKey;
+      quantity: number;
+      alliedCount: number;
+    }
+  | { type: 'CANCEL_MATERIAL_REQUEST'; requestId: string }
   | {
       type: 'RESOLVE_LAND_REQUEST';
       requestId: string;
@@ -5013,6 +5026,27 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       return evaluateObjectivesAndProgression(updated);
     }
 
+    case 'PUBLISH_MATERIAL_REQUEST': {
+      const res = publishMaterialRequest(
+        state, action.channel, action.resource, action.quantity, action.alliedCount
+      );
+      return {
+        ...res.state,
+        toasts: appendToasts(res.state.toasts, [
+          createToast(res.messageAr, res.ok ? 'success' : 'warning'),
+        ]),
+        pendingAudioCue: makeCue(res.ok ? 'trade' : 'error'),
+      };
+    }
+    case 'CANCEL_MATERIAL_REQUEST': {
+      const res = cancelMaterialRequest(state, action.requestId);
+      return {
+        ...res.state,
+        toasts: appendToasts(res.state.toasts, [
+          createToast(res.messageAr, res.ok ? 'success' : 'warning'),
+        ]),
+      };
+    }
     case 'BUY_MATERIALS': {
       // Mega-audit Tier 3 (E8, RED-12): quantities are cleaned BEFORE
       // pricing — the old filter kept fractional (0.5 wood bought for

@@ -2455,6 +2455,28 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     dispatch({ type: 'BUY_MATERIALS', items });
   };
 
+  // V3.193 four routes per material chip: market/alliance requests
+  // escrow real silver; alliance count is the live allied uid list.
+  const handlePublishMaterialRequest = (
+    channel: 'market' | 'alliance',
+    resource: TradedResourceKey,
+    quantity: number
+  ) => {
+    dispatch({
+      type: 'PUBLISH_MATERIAL_REQUEST',
+      channel,
+      resource,
+      quantity,
+      alliedCount: getActiveAlliedUids(
+        embassyAgreementsRef.current,
+        worldUser?.uid ?? null
+      ).size,
+    });
+  };
+  const handleCancelMaterialRequest = (requestId: string) => {
+    dispatch({ type: 'CANCEL_MATERIAL_REQUEST', requestId });
+  };
+
   const handleDemolish = (cubeId: number, slot: SlotIndex) => {
     dispatch({ type: 'DEMOLISH_THEME', cubeId, slot });
   };
@@ -3789,6 +3811,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             onInspectShortTheme={setInspectedShortTheme}
             onBuyMaterials={handleBuyMaterials}
             onBuildProducer={handleBuildProducer}
+            materialRequests={state.materialRequests}
+            alliedCount={alliedUids.size}
+            onPublishMaterialRequest={handlePublishMaterialRequest}
+            onCancelMaterialRequest={handleCancelMaterialRequest}
+            onOpenAlliance={() => setEmbassyOverlayOpen(true)}
             onToggleKingdom={handleToggleKingdom}
             pastureAnimal={pastureAnimalChoice}
             onSetPastureAnimal={setPastureAnimalChoice}

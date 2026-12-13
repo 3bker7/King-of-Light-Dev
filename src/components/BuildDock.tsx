@@ -19,6 +19,7 @@ import type {
   PriceMap,
   ThemeCategory,
   ThemeId,
+  MaterialRequest,
   TradedResourceKey,
   Warehouse,
 } from '../game/types';
@@ -48,6 +49,11 @@ interface BuildDockProps {
   onOpenInfo: (themeId: ThemeId) => void;
   onBuyMaterials: (items: Partial<Record<TradedResourceKey, number>>) => void;
   onBuildProducer: (resource: TradedResourceKey) => void;
+  materialRequests?: MaterialRequest[];
+  alliedCount?: number;
+  onPublishMaterialRequest?: (channel: 'market' | 'alliance', resource: TradedResourceKey, quantity: number) => void;
+  onCancelMaterialRequest?: (requestId: string) => void;
+  onOpenAlliance?: () => void;
   onToggleKingdom: () => void;
   // Chain Step 3, element 9: the herd choice for a pasture being
   // placed (element 6 built the engine mechanism; this is its picker).
@@ -105,6 +111,11 @@ export function BuildDock({
   onInspectShortTheme,
   onBuyMaterials,
   onBuildProducer,
+  materialRequests,
+  alliedCount,
+  onPublishMaterialRequest,
+  onCancelMaterialRequest,
+  onOpenAlliance,
   onToggleKingdom,
   pastureAnimal = 'sheep',
   onSetPastureAnimal,
@@ -291,6 +302,11 @@ export function BuildDock({
                   showActions={isInspectedShort}
                   onBuyMaterials={onBuyMaterials}
                   onBuildProducer={onBuildProducer}
+                  materialRequests={materialRequests}
+                  alliedCount={alliedCount}
+                  onPublishMaterialRequest={onPublishMaterialRequest}
+                  onCancelMaterialRequest={onCancelMaterialRequest}
+                  onOpenAlliance={onOpenAlliance}
                 />
               </div>
             )}

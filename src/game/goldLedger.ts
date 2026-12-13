@@ -252,7 +252,7 @@ export function totalWorldSilver(
   state: Pick<
     GoldStateSlice,
     'gold' | 'citizenWealth' | 'palaceOfPeople' | 'peoplesBank' | 'citizens'
-  > & { treasurySilver?: number; kingsCoin?: KingsCoinState; worldDemand?: WorldDemandState; supplyContracts?: Array<{ escrowSilver: number }> }
+  > & { treasurySilver?: number; kingsCoin?: KingsCoinState; worldDemand?: WorldDemandState; supplyContracts?: Array<{ escrowSilver: number }>; materialRequests?: Array<{ escrowSilver: number; status: string }> }
 ): number {
   const silverOf = (v: number | undefined): number =>
     typeof v === 'number' && Number.isFinite(v) ? roundToCopperStep(v) : 0;
@@ -271,6 +271,10 @@ export function totalWorldSilver(
   }
   // V3.99 contract escrow is real silver held outside every purse.
   for (const c of state.supplyContracts ?? []) total += silverOf(c.escrowSilver);
+  // V3.193 open material-request escrow is likewise real held silver.
+  for (const r of state.materialRequests ?? []) {
+    if (r.status === 'open') total += silverOf(r.escrowSilver);
+  }
   if (Array.isArray(state.citizens)) {
     for (const c of state.citizens) {
       if (c) total += silverOf(c.wageSilver);

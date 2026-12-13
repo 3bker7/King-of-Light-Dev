@@ -2128,6 +2128,27 @@ export interface SupplyContract {
   reasonAr: string;
 }
 
+/** V3.193 (احمد): tapping a material chip in the build menu offers
+ * four real routes — build its producer, buy from the bourse,
+ * publish a buy request in the market, or request it from the
+ * alliance (friends/alliance/embassies). A published/requested
+ * route escrows real treasury silver at the bourse price; cancel
+ * refunds it whole; a market request can be fulfilled from a real
+ * private store's stock (goods to warehouse, escrow to its owner).
+ * An alliance request is only recorded when a real ally/embassy
+ * exists — never invented. */
+export interface MaterialRequest {
+  id: string;
+  channel: 'market' | 'alliance';
+  resource: TradedResourceKey;
+  quantity: number;
+  unitPriceSilver: number;
+  escrowSilver: number;
+  createdDay: number;
+  status: 'open' | 'fulfilled' | 'cancelled';
+  fulfilledByCitizenId?: number;
+}
+
 export interface PrivateAd {
   id: string;
   ownerId: number;
@@ -2874,6 +2895,8 @@ export interface GameState {
   investmentContracts?: InvestmentContract[];
   /** V3.99 interdependence contracts; absent until first promise. */
   supplyContracts?: SupplyContract[];
+  /** V3.193 material buy/alliance requests; absent until first. */
+  materialRequests?: MaterialRequest[];
   privateAds: PrivateAd[];
   lastSpentMonth: number;
   // Prompt 5 Bank & Palace of the People fields
@@ -3128,6 +3151,7 @@ export interface PersistedSaveData {
   landRequests?: LandRequest[];
   investmentContracts?: InvestmentContract[];
   supplyContracts?: SupplyContract[];
+  materialRequests?: MaterialRequest[];
   privateAds?: PrivateAd[];
   lastSpentMonth?: number;
   // Prompt 5 optional persisted fields

@@ -1,0 +1,201 @@
+// V3.193 — material chip four routes (احمد, screenshot 2026-12-13):
+// build producer / buy from bourse (existing real actions) /
+// publish a buy request in the market / request from the alliance
+// (friends — alliance — embassies). The two request routes live
+// here: real escrow silver leaves the treasury at publish, cancel
+// refunds it whole, and a market request fulfils only from a real
+// private store's stock (goods -> warehouse, escrow -> owner).
+// An alliance request records only when a real ally exists; the
+// caller passes the live allied count and zero refuses honestly.
+import type { GameState, MaterialRequest, TradedResourceKey } from './types';
+import { getEffectiveBuyPrice } from './economy';
+
+export interface MaterialRequestResult {
+  state: GameState;
+  ok: boolean;
+  messageAr: string;
+}
+
+const treasurySilverTotal = (s: GameState) =>
+  Math.max(0, Math.floor(s.gold) * 100 + Math.floor(s.treasurySilver ?? 0));
+const withTreasurySilver = (s: GameState, total: number) => ({
+  gold: Math.floor(Math.max(0, total) / 100),
+  treasurySilver: Math.max(0, total) % 100,
+});
+
+export function openMaterialRequest(
+  state: GameState,
+  channel: 'market' | 'alliance',
+  resource: TradedResourceKey
+): MaterialRequest | undefined {
+  return (state.materialRequests ?? []).find(
+    (r) => r.channel === channel && r.resource === resource && r.status === 'open'
+  );
+}
+
+export function publishMaterialRequest(
+  state: GameState,
+  channel: 'market' | 'alliance',
+  resource: TradedResourceKey,
+  quantity: number,
+  alliedCount: number
+): MaterialRequestResult {
+  const qty = Math.floor(quantity);
+  if (!Number.isFinite(qty) || qty < 1) {
+    return { state, ok: false, messageAr: 'الكمية لازم تكون واحدة على الأقل' };
+  }
+  if (channel === 'alliance' && alliedCount < 1) {
+    return {
+      state,
+      ok: false,
+      messageAr: 'لا يوجد حليف أو سفارة بعد — الطلب لا يُسجَّل على فراغ',
+    };
+  }
+  if (openMaterialRequest(state, channel, resource)) {
+    return { state, ok: false, messageAr: 'يوجد طلب مفتوح لنفس الخامة في نفس الجهة' };
+  }
+  const unitPriceSilver = Math.max(
+    1,
+    Math.round(getEffectiveBuyPrice(state.prices[resource], state.cubes))
+  );
+  const escrowSilver = unitPriceSilver * qty;
+  const treasury = treasurySilverTotal(state);
+  if (treasury < escrowSilver) {
+    return { state, ok: false, messageAr: 'الخزنة لا تكفي ضمان الطلب' };
+  }
+  const request: MaterialRequest = {
+    id: `matreq:${channel}:${resource}:${state.day}:${(state.materialRequests ?? []).length}`,
+    channel,
+    resource,
+    quantity: qty,
+    unitPriceSilver,
+    escrowSilver,
+    createdDay: state.day,
+    status: 'open',
+  };
+  const published: GameState = {
+    ...state,
+    ...withTreasurySilver(state, treasury - escrowSilver),
+    materialRequests: [...(state.materialRequests ?? []), request],
+  };
+  // A market request meets real local supply at once when a private
+  // store actually holds the goods; otherwise it stays open (and
+  // cancellable) — never fulfilled from thin air.
+  if (channel === 'market') {
+    const fulfilled = tryFulfillFromPrivateStore(published, request.id);
+    if (fulfilled.ok) return fulfilled;
+  }
+  return {
+    state: published,
+    ok: true,
+    messageAr:
+      channel === 'market'
+        ? `نُشر طلب الشراء في السوق بضمان ${escrowSilver} فضة`
+        : `أُرسل الطلب إلى التحالف بضمان ${escrowSilver} فضة`,
+  };
+}
+
+export function tryFulfillFromPrivateStore(
+  state: GameState,
+  requestId: string
+): MaterialRequestResult {
+  const request = (state.materialRequests ?? []).find((r) => r.id === requestId);
+  if (!request || request.status !== 'open' || request.channel !== 'market') {
+    return { state, ok: false, messageAr: 'لا طلب سوق مفتوح بهذا الرقم' };
+  }
+  for (const cube of state.cubes) {
+    if (typeof cube.privateOwnerId !== 'number') continue;
+    for (const slot of [0, 1] as const) {
+      const key = `${cube.id}:${slot}`;
+      const store = state.chains.stores[key];
+      const stock = store?.[request.resource as keyof typeof store] as number | undefined;
+      if (!store || !stock || stock < request.quantity) continue;
+      const owner = state.citizens.find((c) => c.id === cube.privateOwnerId);
+      if (!owner) continue;
+      const ownerSilver =
+        Math.max(0, Math.floor(owner.wealth) * 100 + Math.floor(owner.wageSilver ?? 0)) +
+        request.escrowSilver;
+      return {
+        ok: true,
+        messageAr: `نُفّذ طلب السوق من مخزون خاص حقيقي: ${request.quantity} وصلت المخزن`,
+        state: {
+          ...state,
+          warehouse: {
+            ...state.warehouse,
+            [request.resource]: (state.warehouse[request.resource] ?? 0) + request.quantity,
+          },
+          citizens: state.citizens.map((c) =>
+            c.id === owner.id
+              ? { ...c, wealth: Math.floor(ownerSilver / 100), wageSilver: ownerSilver % 100 }
+              : c
+          ),
+          chains: {
+            ...state.chains,
+            stores: {
+              ...state.chains.stores,
+              [key]: { ...store, [request.resource]: stock - request.quantity },
+            },
+          },
+          materialRequests: (state.materialRequests ?? []).map((r) =>
+            r.id === request.id
+              ? { ...r, status: 'fulfilled' as const, fulfilledByCitizenId: owner.id }
+              : r
+          ),
+        },
+      };
+    }
+  }
+  return { state, ok: false, messageAr: 'لا مخزون خاص يكفي الطلب بعد' };
+}
+
+export function cancelMaterialRequest(
+  state: GameState,
+  requestId: string
+): MaterialRequestResult {
+  const request = (state.materialRequests ?? []).find((r) => r.id === requestId);
+  if (!request || request.status !== 'open') {
+    return { state, ok: false, messageAr: 'لا طلب مفتوح بهذا الرقم' };
+  }
+  return {
+    ok: true,
+    messageAr: `أُلغي الطلب ورجع الضمان ${request.escrowSilver} فضة للخزنة`,
+    state: {
+      ...state,
+      ...withTreasurySilver(state, treasurySilverTotal(state) + request.escrowSilver),
+      materialRequests: (state.materialRequests ?? []).map((r) =>
+        r.id === request.id ? { ...r, status: 'cancelled' as const } : r
+      ),
+    },
+  };
+}
+
+export function sanitizeMaterialRequestsOnHydrate(
+  raw: unknown
+): MaterialRequest[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const out: MaterialRequest[] = [];
+  for (const r of raw as Array<Partial<MaterialRequest>>) {
+    if (
+      !r || typeof r.id !== 'string' ||
+      (r.channel !== 'market' && r.channel !== 'alliance') ||
+      typeof r.resource !== 'string' ||
+      !Number.isFinite(r.quantity) || (r.quantity as number) < 1 ||
+      !Number.isFinite(r.escrowSilver) || (r.escrowSilver as number) < 0 ||
+      (r.status !== 'open' && r.status !== 'fulfilled' && r.status !== 'cancelled')
+    ) continue;
+    out.push({
+      id: r.id,
+      channel: r.channel,
+      resource: r.resource as TradedResourceKey,
+      quantity: Math.floor(r.quantity as number),
+      unitPriceSilver: Math.max(1, Math.floor(r.unitPriceSilver ?? 1)),
+      escrowSilver: Math.floor(r.escrowSilver as number),
+      createdDay: Math.floor(r.createdDay ?? 0),
+      status: r.status,
+      ...(typeof r.fulfilledByCitizenId === 'number'
+        ? { fulfilledByCitizenId: r.fulfilledByCitizenId }
+        : {}),
+    });
+  }
+  return out.length ? out : undefined;
+}
