@@ -101,13 +101,22 @@ function numericMapEqual(
   b: Record<string, number | undefined>
 ): boolean {
   if (a === b) return true;
+  // V3.178 cert speed, exact-preserving: one keys array for the
+  // common all-defined equal-length case (warehouse/stores/totals
+  // every quiet tick). Equal length + every a value defined and
+  // matched in b proves b has no extra defined key (an extra key
+  // would displace a matched one). Any undefined in a falls back
+  // to the exact defined-count comparison.
+  const keys = Object.keys(a);
   let count = 0;
-  for (const k of Object.keys(a)) {
+  let sawUndefined = false;
+  for (const k of keys) {
     const v = a[k];
-    if (v === undefined) continue;
+    if (v === undefined) { sawUndefined = true; continue; }
     if (b[k] !== v) return false;
     count++;
   }
+  if (!sawUndefined) return keys.length === Object.keys(b).length;
   let other = 0;
   for (const k of Object.keys(b)) if (b[k] !== undefined) other++;
   return count === other;
