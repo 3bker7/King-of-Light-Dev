@@ -135,15 +135,15 @@ ok(!/borderMesh|worldBorder|boundaryWall/.test(engine),
   'no visible world border mesh');
 
 // --- 50 width / 200 length / castle centred ---
-ok(OPEN_WORLD_WIDTH_PLOTS === 50 && OPEN_WORLD_LENGTH_PLOTS === 200
-  && OPEN_WORLD_FRONT_PLOTS === 100 && OPEN_WORLD_BACK_PLOTS === 100,
-  '50x200, castle 100 front / 100 behind');
-ok(isWithinKingdomStrip(-24.9, 0) && isWithinKingdomStrip(24.9, 0)
-  && !isWithinKingdomStrip(-25, 0) && !isWithinKingdomStrip(25, 0),
+ok(OPEN_WORLD_WIDTH_PLOTS === 200 && OPEN_WORLD_LENGTH_PLOTS === 700
+  && OPEN_WORLD_FRONT_PLOTS === 300 && OPEN_WORLD_BACK_PLOTS === 400,
+  '200x700, castle 300 front / 400 behind V3.196');
+ok(isWithinKingdomStrip(-99.9, 0) && isWithinKingdomStrip(99.9, 0)
+  && !isWithinKingdomStrip(-100, 0) && !isWithinKingdomStrip(100, 0),
   'width exactly 50 plots');
-ok(isWithinKingdomStrip(0, -100) && isWithinKingdomStrip(0, 99)
-  && !isWithinKingdomStrip(0, -101) && !isWithinKingdomStrip(0, 100),
-  'length exactly 200, castle centred');
+ok(isWithinKingdomStrip(0, -400) && isWithinKingdomStrip(0, 299)
+  && !isWithinKingdomStrip(0, -401) && !isWithinKingdomStrip(0, 300),
+  'length exactly 700 V3.196');
 
 // --- Search by name/ID + owner ID copy ---
 const slots = expandWorldSlots(200);

@@ -28,17 +28,17 @@ const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
 ok(GAME_VERSION === 'V3.11', `plain version is V3.11 (got ${GAME_VERSION})`);
 
 // Castle centred: 100 front + 100 back, width 50.
-ok(KINGDOM_LENGTH_FRONT_PLOTS === 100, '100 plots in front of castle');
-ok(KINGDOM_LENGTH_BACK_PLOTS === 100, '100 plots behind castle');
-ok(KINGDOM_MAX_LENGTH_PLOTS === 200, 'total length 200');
-ok(KINGDOM_MAX_WIDTH_PLOTS === 50, 'width 50');
-ok(isWithinKingdomStrip(0, -100) && isWithinKingdomStrip(0, -1) &&
-   isWithinKingdomStrip(0, 0) && isWithinKingdomStrip(0, 99),
+ok(KINGDOM_LENGTH_FRONT_PLOTS === 300, '300 plots in front of castle V3.196');
+ok(KINGDOM_LENGTH_BACK_PLOTS === 400, '400 plots behind castle V3.196');
+ok(KINGDOM_MAX_LENGTH_PLOTS === 700, 'total length 700 V3.196');
+ok(KINGDOM_MAX_WIDTH_PLOTS === 200, 'width 200 V3.196');
+ok(isWithinKingdomStrip(0, -400) && isWithinKingdomStrip(0, -1) &&
+   isWithinKingdomStrip(0, 0) && isWithinKingdomStrip(0, 299),
   'castle at centre: -100..+99 inside');
-ok(!isWithinKingdomStrip(0, -101) && !isWithinKingdomStrip(0, 100),
+ok(!isWithinKingdomStrip(0, -401) && !isWithinKingdomStrip(0, 300),
   'beyond 100 front/back outside');
-ok(isWithinKingdomStrip(24, 0) && isWithinKingdomStrip(-24, 0) &&
-   !isWithinKingdomStrip(25, 0) && !isWithinKingdomStrip(-25, 0),
+ok(isWithinKingdomStrip(99, 0) && isWithinKingdomStrip(-99, 0) &&
+   !isWithinKingdomStrip(100, 0) && !isWithinKingdomStrip(-100, 0),
   'width exactly 50');
 for (let k = 0; k < 20; k++)
   ok(kingdomTerrainPatternIndex(k) === kingdomTerrainPatternIndex(k + 20),

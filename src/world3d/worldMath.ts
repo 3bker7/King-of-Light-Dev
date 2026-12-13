@@ -214,14 +214,15 @@ export const KINGDOM_TERRAIN_PATTERNS: KingdomTerrainPattern[] = [
   { name: 'limestone', desert: 0xe2d4ae, plain: 0xa8b184, plateau: 0xc9bd9c },
   { name: 'coastal-pine', desert: 0xe0c491, plain: 0x7da06a, plateau: 0xa98a63 },
 ];
-// Owner: each player owns at most 50 plots of width.
-export const KINGDOM_MAX_WIDTH_PLOTS = 50;
-// Owner (V3.1): length 100 plots in front of the king's castle
-// and 100 behind it — castle centred like a capital. Terrain
-// diversity through the middle too (seeded fields are continuous
-// along the strip, so the middle is never a copy of the ends).
-export const KINGDOM_LENGTH_FRONT_PLOTS = 100;
-export const KINGDOM_LENGTH_BACK_PLOTS = 100;
+// Owner (2026-12-13): each kingdom up to 200 plots wide (was 50),
+// length 300 plots in front of the king's castle and 400 behind
+// it (was 100/100) so the map is bigger. Terrain diversity in
+// every direction: seeded fields are continuous along the whole
+// strip and a regional octave (below) rebalances biomes far from
+// the centre, so no direction is one fixed terrain.
+export const KINGDOM_MAX_WIDTH_PLOTS = 200;
+export const KINGDOM_LENGTH_FRONT_PLOTS = 300;
+export const KINGDOM_LENGTH_BACK_PLOTS = 400;
 export const KINGDOM_MAX_LENGTH_PLOTS =
   KINGDOM_LENGTH_FRONT_PLOTS + KINGDOM_LENGTH_BACK_PLOTS;
 export function isWithinKingdomStrip(
@@ -326,7 +327,28 @@ export function getLandformWeightsAt(x: number, z: number): LandformWeights {
   const sum = d2 + p2 + t2;
   const w = [d2 / sum, p2 / sum, t2 / sum];
   const perm = terrainSeedOffsets.perm;
-  return { desert: w[perm[0]], plain: w[perm[1]], plateau: w[perm[2]] };
+  const base = { desert: w[perm[0]], plain: w[perm[1]], plateau: w[perm[2]] };
+  // V3.196 (احمد: terrain diversity in all directions, dynamic and
+  // flexible, same terrain types in varied places): far from the
+  // founding centre a slow regional field (seeded, so each kingdom
+  // differs) rotates biome emphasis, so travelling any direction
+  // crosses desert/plain/plateau in changing order instead of one
+  // fixed biome. Fade starts beyond the founding annulus, so the
+  // centre, beach and purchased land are byte-identical; cost is
+  // two fbm samples only where the fade is active (rebuild-time).
+  const distC = Math.hypot(x - 45, z - 45);
+  if (distC <= 120) return base;
+  const fade = Math.min(1, (distC - 120) / 480) * 0.45;
+  const r1 = fbmNoise(sp.x * 0.004 + 31.7, sp.z * 0.004 - 17.9);
+  const r2 = fbmNoise(sp.x * 0.004 - 23.1, sp.z * 0.004 + 41.3);
+  const reg = [Math.max(0.12, 0.34 + r1 * 0.55), Math.max(0.12, 0.33 + r2 * 0.55),
+    Math.max(0.12, 0.33 - (r1 + r2) * 0.28)];
+  const rs = reg[0] + reg[1] + reg[2];
+  return {
+    desert: base.desert * (1 - fade) + (reg[perm[0]] / rs) * fade,
+    plain: base.plain * (1 - fade) + (reg[perm[1]] / rs) * fade,
+    plateau: base.plateau * (1 - fade) + (reg[perm[2]] / rs) * fade,
+  };
 }
 
 // Purchased-land registry: one scene, set on every state sync, so

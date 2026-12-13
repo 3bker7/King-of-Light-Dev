@@ -2,17 +2,17 @@
 // each other visible on the ground and the map, ~50 plots of border,
 // brother adjacent without search, visit a kingdom, search a king by
 // kingdom name or ID, own ID atop the map (copy) and in settings.
-// Each kingdom: at most 50 plots wide, 200 long, castle centred
-// 100 front / 100 behind. Terrain patterns: 20 distinct neighbouring
+// Each kingdom (احمد 2026-12-13): at most 200 plots wide, 700 long,
+// 300 in front of the castle / 400 behind it. Terrain patterns: 20 distinct neighbouring
 // identities repeating every 20 (21 takes 1, 37 takes 17). Pure logic
 // only — rendering/UI consume this, so expansion is deterministic and
 // old kingdoms never move when new players arrive.
 import type { WorldKingdom, WorldPos } from '../net/worldTypes';
 import type { KingdomShape } from './kingdomShape';
 
-export const OPEN_WORLD_WIDTH_PLOTS = 50;
-export const OPEN_WORLD_FRONT_PLOTS = 100;
-export const OPEN_WORLD_BACK_PLOTS = 100;
+export const OPEN_WORLD_WIDTH_PLOTS = 200;
+export const OPEN_WORLD_FRONT_PLOTS = 300;
+export const OPEN_WORLD_BACK_PLOTS = 400;
 export const OPEN_WORLD_LENGTH_PLOTS =
   OPEN_WORLD_FRONT_PLOTS + OPEN_WORLD_BACK_PLOTS;
 export const OPEN_WORLD_BORDER_PLOTS = 50;

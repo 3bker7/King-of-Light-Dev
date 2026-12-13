@@ -159,12 +159,12 @@ ok(Math.abs(getSeaShoreDistAt(50, 25, seaCoords) -
 
 // Owner details: 50-plot width, infinite length; 20 appearance
 // patterns repeat for the next 20 kingdoms.
-ok(isWithinKingdomStrip(24) && isWithinKingdomStrip(-24) &&
-   !isWithinKingdomStrip(25) && !isWithinKingdomStrip(-25),
+ok(isWithinKingdomStrip(99) && isWithinKingdomStrip(-99) &&
+   !isWithinKingdomStrip(100) && !isWithinKingdomStrip(-100),
   'kingdom strip width exactly 50 plots');
-ok(KINGDOM_MAX_LENGTH_PLOTS === 200 && isWithinKingdomStrip(0, 99) &&
-   isWithinKingdomStrip(0, -100) && !isWithinKingdomStrip(0, 100) &&
-   !isWithinKingdomStrip(0, -101),
+ok(KINGDOM_MAX_LENGTH_PLOTS === 700 && isWithinKingdomStrip(0, 299) &&
+   isWithinKingdomStrip(0, -400) && !isWithinKingdomStrip(0, 300) &&
+   !isWithinKingdomStrip(0, -401),
   'V3.1: length 100 front + 100 back of centred castle');
 for (let k = 0; k < 20; k++)
   ok(kingdomTerrainPatternIndex(k) === kingdomTerrainPatternIndex(k + 20) &&

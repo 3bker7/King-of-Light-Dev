@@ -20,9 +20,9 @@ import {
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
 ok(GAME_VERSION === 'V3.11', `plain version is V3.11 (got ${GAME_VERSION})`);
-ok(KINGDOM_MAX_WIDTH_PLOTS === 50, 'width 50');
-ok(isWithinKingdomStrip(0, -100) && isWithinKingdomStrip(0, 99) &&
-   !isWithinKingdomStrip(0, -101) && !isWithinKingdomStrip(0, 100),
+ok(KINGDOM_MAX_WIDTH_PLOTS === 200, 'width 200 V3.196');
+ok(isWithinKingdomStrip(0, -400) && isWithinKingdomStrip(0, 299) &&
+   !isWithinKingdomStrip(0, -401) && !isWithinKingdomStrip(0, 300),
   'castle centred 100/100');
 ok(kingdomTerrainPatternIndex(21) === kingdomTerrainPatternIndex(1) &&
    kingdomTerrainPatternIndex(37) === kingdomTerrainPatternIndex(17),
