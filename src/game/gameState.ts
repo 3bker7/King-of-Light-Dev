@@ -194,7 +194,7 @@ import {
   spendCoins,
 } from './kingsCoin';
 import { recordLevyLine } from './scenarioFund';
-import { createOpenGoalsState, recordOpenGoalEvent, sanitizeOpenGoalsOnHydrate, type OpenGoalEvent } from './openGoals';
+import { createOpenGoalsState, openGoalPeriodKeys, recordOpenGoalEvent, sanitizeOpenGoalsOnHydrate, type OpenGoalEvent } from './openGoals';
 import {
   createScenarioState,
   observeScenarioDay,
@@ -2264,7 +2264,7 @@ function sanitizeChronicleOnHydrate(
 }
 
 type GameActionBase =
-  | { type: 'TICK'; skipLocalBourseRoll?: boolean }
+  | { type: 'TICK'; skipLocalBourseRoll?: boolean; now?: number }
   | {
       type: 'PLACE_THEME';
       cubeId: number;
@@ -2625,7 +2625,11 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
   // world-market buy/sell, approved citizen project cost.
   {
     const goalNow = typeof action.now === 'number' && Number.isFinite(action.now) ? action.now : null;
-    if (goalNow !== null && next !== state) {
+    // Session gate (anti-cheat): goals start only from a live tick
+    // or an explicit world-layer event; actions timestamped by a
+    // harness/offline path before any session claim nothing.
+    const sessionActive = goalNow !== null && (action.type === 'TICK' || action.type === 'RECORD_OPEN_GOAL_EVENT' || (next.openGoals?.loginDaysMonth ?? []).includes(openGoalPeriodKeys(goalNow).dayKey));
+    if (goalNow !== null && next !== state && sessionActive) {
       const employed = next.citizens.filter((c) => c.jobCubeId !== null && c.jobThemeId !== null).length;
       const ev: OpenGoalEvent = { employed, actionKind: action.type === 'TICK' ? undefined : action.type, localTrade: action.type === 'TRADE_RESOURCE', contractAction: ['ACCEPT_SUPPLY_OFFER','DELIVER_SUPPLY_CONTRACT','SETTLE_SUPPLY_CONTRACT'].includes(action.type) };
       if (action.type === 'RECORD_OPEN_GOAL_EVENT') Object.assign(ev, action.event);
@@ -2643,15 +2647,45 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         const req = state.landRequests.find((r) => r.id === action.requestId);
         if (req) ev.investGold = req.totalCost;
       }
-      const { goals, reward } = recordOpenGoalEvent(next.openGoals, ev, goalNow);
+      const prevClaimed = new Set((next.openGoals?.claimed ?? []));
+      const prevAlliance = next.openGoals?.allianceClaimed === true;
+      const recorded = recordOpenGoalEvent(next.openGoals, ev, goalNow);
+      let goals = recorded.goals; let reward = recorded.reward;
       const perCitizenGold = reward.goldPerCitizen + reward.silverPerCitizen / SILVER_PER_GOLD;
-      const citizens = perCitizenGold > 0 ? next.citizens.map((c) => ({ ...c, wealth: c.wealth + perCitizenGold })) : next.citizens;
       const coinCents = Math.round(reward.coins * 100);
+      const coinReserveSilver = coinCents > 0 ? Math.ceil(coinCents * next.kingsCoin.priceSilver / 100) : 0;
+      // V3.169 anti-inflation/anti-mint: every silver of reward is
+      // PAID from the treasury (citizen grants + coin reserve
+      // backing). Nothing is created; if the treasury cannot cover
+      // the full reward the claim is deferred (un-claimed), never
+      // minted and never driving the treasury negative.
+      const costSilver = Math.round(perCitizenGold * SILVER_PER_GOLD) * next.citizens.length + coinReserveSilver;
+      const treasuryValueSilver = Math.floor(next.gold * SILVER_PER_GOLD) + Math.max(0, Math.floor(next.treasurySilver ?? 0));
+      if (costSilver > treasuryValueSilver) {
+        goals = { ...goals, claimed: goals.claimed.filter((id) => prevClaimed.has(id)), allianceClaimed: prevAlliance };
+        reward = { coins: 0, goldPerCitizen: 0, silverPerCitizen: 0, diamonds: 0, labelsAr: ['هدف مفتوح جاهز لكن الخزينة لا تغطي مكافأته الآن — مؤجل بلا خلق مال'] };
+      }
+      const paidPerCitizenSilver = reward === recorded.reward ? Math.round(perCitizenGold * SILVER_PER_GOLD) : 0;
+      const paidCoinCents = reward === recorded.reward ? coinCents : 0;
+      const paidCostSilver = reward === recorded.reward ? costSilver : 0;
+      // Gold accounts are integer-only (cleanAmount floors on save):
+      // break whole gold into treasury silver first, pay exact
+      // silver, keep the remainder as treasury silver. Fractional
+      // gold debit would burn value at the next hydrate.
+      const silverOnHand = Math.max(0, Math.floor(next.treasurySilver ?? 0));
+      const goldBroken = paidCostSilver > silverOnHand ? Math.ceil((paidCostSilver - silverOnHand) / SILVER_PER_GOLD) : 0;
+      // Grants land in the silver purse (exact, hydrate-safe);
+      // fractional gold wealth would floor away in citizenWealth.
+      const citizens = paidPerCitizenSilver > 0 ? next.citizens.map((c) => ({ ...c, wageSilver: (c.wageSilver ?? 0) + paidPerCitizenSilver })) : next.citizens;
       next = {
         ...next, openGoals: goals, citizens,
-        citizenWealth: perCitizenGold > 0 ? sumCitizenWealth(citizens) : next.citizenWealth,
+        gold: next.gold - goldBroken,
+        treasurySilver: silverOnHand + goldBroken * SILVER_PER_GOLD - paidCostSilver,
+        citizenWealth: next.citizenWealth,
         adminDiamondCredit: (next.adminDiamondCredit ?? 0) + reward.diamonds,
-        kingsCoin: coinCents > 0 ? { ...next.kingsCoin, unlocked: true, coinCents: next.kingsCoin.coinCents + coinCents, reserveSilver: next.kingsCoin.reserveSilver + Math.ceil(coinCents * next.kingsCoin.priceSilver / 100), lifetimeIssuedCents: next.kingsCoin.lifetimeIssuedCents + coinCents } : next.kingsCoin,
+        // No forced unlock: the wage levy starts only when the
+        // village stands (monthly boundary rank), not on a goal.
+        kingsCoin: paidCoinCents > 0 ? { ...next.kingsCoin, coinCents: next.kingsCoin.coinCents + paidCoinCents, reserveSilver: next.kingsCoin.reserveSilver + coinReserveSilver, lifetimeIssuedCents: next.kingsCoin.lifetimeIssuedCents + paidCoinCents } : next.kingsCoin,
         toasts: reward.labelsAr.length ? appendToasts(next.toasts, reward.labelsAr.map((t) => createToast(t, 'success'))) : next.toasts,
       };
     }

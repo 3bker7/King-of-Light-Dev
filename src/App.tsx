@@ -1079,6 +1079,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         dispatch({
           type: 'TICK',
           skipLocalBourseRoll: isWorldBourseActiveRef.current,
+          now: Date.now(),
         });
       }
     }, TICK_MS);
