@@ -388,7 +388,32 @@ export function brokerSidePrice(
  *  broker basis gates only NEW input purchases (dispatch);
  *  production with stocked (sunk) input and crown wholesale
  *  pull keep the live-mid basis. */
+// V3.159 perf: the loss law is a pure read of (theme, prices,
+// basis) and the same prices object serves every slot of a tick
+// (applyInstantTrades spreads, never mutates), so verdicts memoize
+// by prices identity. A custom brokerPrice function bypasses the
+// memo — its answers are not a function of prices alone.
+const LOSS_MEMO = new WeakMap<PriceMap, Map<string, boolean>>();
 export function chainCycleLossMaking(
+  themeId: ThemeId,
+  prices?: PriceMap,
+  basis: 'mid' | 'broker' = 'mid',
+  brokerPrice?: (resource: string, side: 'bid' | 'ask') => number
+): boolean {
+  if (prices && !brokerPrice) {
+    let byKey = LOSS_MEMO.get(prices);
+    if (!byKey) { byKey = new Map(); LOSS_MEMO.set(prices, byKey); }
+    const key = `${themeId}|${basis}`;
+    const hit = byKey.get(key);
+    if (hit !== undefined) return hit;
+    const verdict = chainCycleLossMakingCompute(themeId, prices, basis, brokerPrice);
+    byKey.set(key, verdict);
+    return verdict;
+  }
+  return chainCycleLossMakingCompute(themeId, prices, basis, brokerPrice);
+}
+
+function chainCycleLossMakingCompute(
   themeId: ThemeId,
   prices?: PriceMap,
   basis: 'mid' | 'broker' = 'mid',
@@ -526,8 +551,12 @@ export const CHAIN_THEME_IDS: readonly ThemeId[] = [
   'gear_workshop',
 ];
 
+// V3.159 perf: Set membership instead of `in` prototype walk on
+// every slot of every tick (keys proven identical to
+// CHAIN_RECIPES, 24/24).
+const CHAIN_THEME_SET: ReadonlySet<string> = new Set(CHAIN_THEME_IDS);
 export function isChainTheme(themeId: ThemeId | null): themeId is ThemeId {
-  return themeId !== null && themeId in CHAIN_RECIPES;
+  return themeId !== null && CHAIN_THEME_SET.has(themeId);
 }
 
 /**
@@ -1077,6 +1106,16 @@ export function isNormalizedStore(store: BuildingStore): boolean {
 }
 export function normalizeStore(store: Partial<BuildingStore> | undefined): BuildingStore {
   if (!store) { const e = emptyStore(); NORMALIZED_STORES.add(e); return e; }
+  // V3.159 perf: a store already proven normalized (V3.158 identity
+  // set) clones by spread directly — revalidating every key on
+  // every read was ~2s of the welfare cert cell. Exact: the COW
+  // tick already shares marked stores without revalidation, and
+  // mutations only enter through the storeOf clone door.
+  if (NORMALIZED_STORES.has(store as BuildingStore)) {
+    const c = { ...(store as BuildingStore) };
+    NORMALIZED_STORES.add(c);
+    return c;
+  }
   // V3.114 perf: a complete, already-normalized store (the tick-to-
   // tick common case) clones by spread; anything partial/forged
   // takes the exact rebuild path below, extra keys dropped as before.
