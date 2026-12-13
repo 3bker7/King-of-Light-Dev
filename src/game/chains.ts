@@ -281,26 +281,69 @@ export const CHAIN_RECIPES: Partial<Record<ThemeId, ChainRecipe>> = {
 };
 
 
+/** V3.139 broker-side price for the margin law: a private producer
+ *  SELLS its output to the broker shop at the shop's BID and BUYS
+ *  its input from the shop at its ASK (dispatch pricing below) —
+ *  never at the live mid price. Neutral quote (half-full shelf,
+ *  one competitor, reputation 50 as dispatch hardcodes) so the
+ *  law reads the spread every cycle actually pays. Unpriced goods
+ *  stay 0 (brokerQuote's 0.5 floor must not invent a price). */
+export function brokerSidePrice(
+  resource: string,
+  midSilver: number,
+  side: 'bid' | 'ask'
+): number {
+  if (!(midSilver > 0)) return 0;
+  const q = brokerQuote({
+    resource: resource as TradedResourceKey,
+    midSilver,
+    stock: 50,
+    capacity: 100,
+    cashSilver: Number.MAX_SAFE_INTEGER,
+    reputation: 50,
+    competitors: 1,
+  });
+  return side === 'bid' ? q.bidSilver : q.askSilver;
+}
+
 /** V3.115: one margin law for production, dispatch and crown pull.
  *  True when a private cycle's output is worth no more than its
- *  priced inputs at live prices (measured bakery: flour 24.5 in,
- *  2 bread worth 15-20 out, owner drained and died). Unpriced
- *  outputs (meal/drink) never pause on this law. */
+ *  priced inputs (measured bakery: flour 24.5 in, 2 bread worth
+ *  15-20 out, owner drained and died). Unpriced outputs
+ *  (meal/drink) never pause on this law.
+ *  V3.139 basis: 'broker' values output at bid / input at ask.
+ *  Measured seed11 wheat seed buys 43.285 gold > sales 42.165
+ *  while the live-mid law read the cycle profitable, so the
+ *  owner kept buying seeds into liquidation — but applying the
+ *  broker basis to PRODUCTION pause measured worse (welfare
+ *  employment 100 -> 86.67, similarity 27.78 -> 29.17): a paused
+ *  crew still draws wages and the owner liquidates idle. So the
+ *  broker basis gates only NEW input purchases (dispatch);
+ *  production with stocked (sunk) input and crown wholesale
+ *  pull keep the live-mid basis. */
 export function chainCycleLossMaking(
   themeId: ThemeId,
-  prices?: PriceMap
+  prices?: PriceMap,
+  basis: 'mid' | 'broker' = 'mid'
 ): boolean {
   const recipe = CHAIN_RECIPES[themeId];
   if (!recipe || !prices) return false;
   const priceOf = (r: string) =>
     (prices as Record<string, number>)[r] ?? 0;
-  const outValue = priceOf(recipe.outputResource) * recipe.outputAmount;
+  const outPrice = basis === 'broker'
+    ? brokerSidePrice(recipe.outputResource, priceOf(recipe.outputResource), 'bid')
+    : priceOf(recipe.outputResource);
+  const inPrice = (r: string) => basis === 'broker'
+    ? brokerSidePrice(r, priceOf(r), 'ask')
+    : priceOf(r);
+  const outValue = outPrice * recipe.outputAmount;
   let inCost = 0;
   if (recipe.inputResource) {
-    inCost += priceOf(recipe.inputResource) * recipe.inputAmount;
+    inCost += inPrice(recipe.inputResource) * recipe.inputAmount;
     if (recipe.altInputResource) {
       inCost = Math.min(inCost,
-        priceOf(recipe.altInputResource) * (recipe.altInputAmount ?? recipe.inputAmount));
+        inPrice(recipe.altInputResource)
+        * (recipe.altInputAmount ?? recipe.inputAmount));
     }
   }
   for (const inp of recipe.warehouseInputs ?? []) {
@@ -3371,15 +3414,25 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     // V3.115: a paused loss-making private consumer does not buy
     // more of its recipe input (the bakery must not keep purchasing
     // 24.5-silver flour while its cycle is stopped).
+    // V3.139: when the source is a broker shop the purchase pays
+    // the shop's ASK and the output will sell at its BID, so the
+    // buy gate reads the broker basis; crown wholesale legs keep
+    // the live-mid basis they actually price at.
     if (destKey !== 'warehouse'
       && typeof destCube.privateOwnerId === 'number') {
       const destTheme0 = slotTheme(destCube,
         (Number(destKey.split(':')[1]) || 0) as SlotIndex);
       const destRecipe = destTheme0 ? CHAIN_RECIPES[destTheme0] : undefined;
+      const fromTheme0 = fromKey === 'warehouse'
+        ? null
+        : slotTheme(fromCube, (Number(fromKey.split(':')[1]) || 0) as SlotIndex);
+      const basis = fromTheme0 === 'shop' || fromTheme0 === 'grand_market'
+        ? 'broker' as const
+        : 'mid' as const;
       if (destTheme0 && destRecipe
         && (destRecipe.inputResource === resource
           || destRecipe.altInputResource === resource)
-        && chainCycleLossMaking(destTheme0, input.prices)) return false;
+        && chainCycleLossMaking(destTheme0, input.prices, basis)) return false;
     }
     // V3.77: destination physical room (20/40 kg, 40/80 L, inbound reserved)
     // is a hard gate at dispatch — never promise beyond capacity.
