@@ -11,6 +11,7 @@
 // The kingdom is reached through its own economy object. That is a reading seam, and the only one in this file: nothing
 // here writes to the kingdom.
 import { Economy } from './Economy';
+import { effectiveTaxRate } from './EconomyTax';
 import { KINDS } from './EconomyRulers';
 import { unit, normPpf } from './EconomyTraits';
 import { Pcg64, choiceNoReplace } from './NumpyRandom';
@@ -89,7 +90,7 @@ export function yearRecord(k: KingdomView, y: number, widx: number[], seed: numb
       ruler: rs.name, ruler_kind: rs.kind, favour: KINDS[rs.kind].favour,
       war: KINDS[rs.kind].war, build: KINDS[rs.kind].build,
       property_rights: s.authority.property_rights,
-      tax_rate: s.authority.tax_rate ?? cfg.tax_rate,
+      tax_rate: effectiveTaxRate(s.authority, cfg.tax_rate), // V3.129 effective, concession included
       tax_threshold: s.authority.tax_threshold ?? cfg.tax_threshold,
       permit_cost: s.freedom.permit_cost, may_open: s.freedom.may_open_workshop,
       trust_strangers: s.culture.trust_strangers,

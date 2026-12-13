@@ -14,6 +14,7 @@
  * Nothing here decides anything. It is a number the crown holds, and a function that puts it on the kingdom.
  */
 import type { Economy } from './Economy';
+import { clampConcession, effectiveTaxRate } from './EconomyTax';
 
 export interface ConcessionState {
   /** share of the king's own take the crown has given up, 0 to CONCESSION_MAX */
@@ -31,7 +32,7 @@ export function concede(state: ConcessionState, step = CONCESSION_STEP): Concess
   return { share: Math.min(CONCESSION_MAX, state.share + step) };
 }
 
-interface Seam { k: { society?: { authority?: { tax_rate?: number } } } }
+interface Seam { k: { society?: { authority?: { tax_rate?: number | null; tax_concession?: number } }; cfg?: { tax_rate: number } } }
 
 /**
  * Put the concession on the kingdom for this year. The ruler writes his own take at the start of every year, so this has
@@ -41,7 +42,10 @@ interface Seam { k: { society?: { authority?: { tax_rate?: number } } } }
 export function applyConcession(eco: Economy, state: ConcessionState): number {
   const s = eco as unknown as Seam;
   const a = s.k.society?.authority;
-  if (!a || typeof a.tax_rate !== 'number') return 0;
-  a.tax_rate = a.tax_rate * (1 - state.share);
-  return a.tax_rate;
+  if (!a) return 0;
+  // V3.129: record the standing share; EconomyTax.effectiveTaxRate
+  // applies R_nominal x (1 - C) at every reading. Idempotent and
+  // effective even when tax_rate is null (cfg rate is nominal).
+  a.tax_concession = clampConcession(state.share);
+  return effectiveTaxRate(a, s.k.cfg?.tax_rate ?? 0);
 }

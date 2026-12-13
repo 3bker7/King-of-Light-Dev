@@ -13,6 +13,7 @@
  */
 
 import { makeConfig, type EconomyConfig } from './EconomyConfig';
+import { effectiveTaxRate } from './EconomyTax';
 import {
   Pcg64, choiceNoReplace, integers, normal, poisson, randomBoundedUint64, shuffle, uniform,
 } from './NumpyRandom';
@@ -724,7 +725,7 @@ export class Kingdom {
     for (let i = 0; i < n; i++) incH[h.inv[i]] += w.income[i];
     const auth = this.society.authority;
     const threshold = auth.tax_threshold === null ? c.tax_threshold : auth.tax_threshold;
-    const rate = auth.tax_rate === null ? c.tax_rate : auth.tax_rate;
+    const rate = effectiveTaxRate(auth, c.tax_rate); // V3.129 single tax source
     const cashH = new Float64Array(m);
     for (let i = 0; i < n; i++) cashH[h.inv[i]] += w.cash[i];
     const rateH = new Float64Array(m).fill(rate);

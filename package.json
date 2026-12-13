@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "node scripts/check-lock-sync.mjs && node scripts/check-import-closure.mjs && vite build",
+    "build": "node scripts/check-lock-sync.mjs && node scripts/check-import-closure.mjs && vite build && node scripts/check-version-gate.mjs",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
@@ -13,7 +13,8 @@
     "check:deploy": "node scripts/check-lock-sync.mjs --full",
     "check:live": "node scripts/check-live-bundle.mjs",
     "check:closure": "node scripts/check-import-closure.mjs",
-    "version:bump": "node scripts/bump-version.mjs"
+    "version:bump": "node scripts/bump-version.mjs",
+    "check:version": "node scripts/check-version-gate.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

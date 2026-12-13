@@ -29,6 +29,8 @@ export interface Culture {
 export interface Authority {
   /** null: take the plain economy's rate */
   tax_rate: number | null;
+  /** standing share of the crown take given up, 0..0.75; optional: old saves omit it (V3.129) */
+  tax_concession?: number;
   tax_threshold: number | null;
   /** multiplies the relief a class receives: who the law protects */
   protected: Record<string, number>;

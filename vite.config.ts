@@ -8,6 +8,18 @@ export default defineConfig(() => {
   return {
     plugins: [
       react(),
+      // V3.129: boot stamp from the ONE version source
+      // (src/game/updateGuard.ts GAME_VERSION). index.html carries
+      // __GAME_VERSION__; build injects it, gate verifies dist.
+      {
+        name: 'inject-game-version',
+        transformIndexHtml(html: string): string {
+          const src = fs.readFileSync(path.resolve(__dirname, 'src/game/updateGuard.ts'), 'utf8');
+          const m = src.match(/GAME_VERSION = '(V[0-9.]+)'/);
+          if (!m) throw new Error('GAME_VERSION not found in updateGuard.ts');
+          return html.replaceAll('__GAME_VERSION__', m[1]);
+        },
+      },
       tailwindcss(),
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
