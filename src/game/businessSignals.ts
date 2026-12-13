@@ -551,7 +551,31 @@ export function computeBusinessSignals(input: {
   const unmetFood = Math.max(0, Math.floor(input.lastMonthStats.unmetFood ?? 0));
   if (unmetFood > 0) {
     let theme: ThemeId;
-    if (w('bread') === 0 && w('flour') > 0) theme = 'bakery';
+    // V3.183 alternative income seats (Instinct: equivalent
+    // seats/wages first): stocked crops + a standing broker shop
+    // mean food exists and is purchasable/importable, so recorded
+    // unmet food at the foundation stage (no wheat/mill/bakery
+    // chain standing, no flour/bread output) is an INCOME gap,
+    // not a production gap. A materially trade-dominant kingdom
+    // therefore names cotton_farm — exactly wheat_farm's seats
+    // and wage (2 workers, 10 gold) in its own trade kind, feeding
+    // the weaver chain — instead of copying the sustenance
+    // kingdom's wheat chain. True production shortage (no crops
+    // stocked, no broker, or a standing chain link to complete)
+    // still names bakery/mill/wheat exactly as before.
+    const domFam = input.pathShares
+      ? (Object.entries(input.pathShares) as Array<[EconomicPathKind, number]>)
+          .sort((a, b) => b[1] - a[1])[0]
+      : null;
+    const incomeAlternative = domFam && domFam[0] === 'trade'
+      && domFam[1] - 1 / 3 >= 0.03
+      && w('crops') > 0 && w('bread') === 0 && w('flour') === 0
+      && hasThemeBuilding(input.cubes, 'shop')
+      && !hasThemeBuilding(input.cubes, 'wheat_farm')
+      && !hasThemeBuilding(input.cubes, 'mill')
+      && !hasThemeBuilding(input.cubes, 'bakery');
+    if (incomeAlternative) theme = 'cotton_farm';
+    else if (w('bread') === 0 && w('flour') > 0) theme = 'bakery';
     else if (w('flour') === 0 && w('wheat') > 0) theme = 'mill';
     else if (w('wheat') === 0) theme = 'wheat_farm';
     else theme = 'restaurant';
@@ -559,7 +583,9 @@ export function computeBusinessSignals(input: {
       kind: 'food',
       source: 'unmet_demand',
       themeId: theme,
-      reasonAr: `${unmetFood} فردًا من الأسر لم يجدوا طعامًا الشهر الماضي — المملكة تحتاج ${themeAr(theme)}`,
+      reasonAr: incomeAlternative
+        ? `${unmetFood} فردًا من الأسر لم يجدوا طعامًا الشهر الماضي والمحاصيل موجودة والمحل قائم — الفجوة دخل لا إنتاج، والمملكة تحتاج مقاعد دخل ${themeAr(theme)} بأجر يشتري الغذاء`
+        : `${unmetFood} فردًا من الأسر لم يجدوا طعامًا الشهر الماضي — المملكة تحتاج ${themeAr(theme)}`,
     });
   }
 
