@@ -437,6 +437,26 @@ export function snapshotStalledChainSlots(
   return out;
 }
 
+/** V3.136 wheat-flood pipeline: standing intermediate supply
+ * already exceeds downstream demand (seed11 welfare m12 wheat x4,
+ * warehouse at 240 cap, supply 2.5x mill demand). Pending duplicate
+ * requests generated in earlier months must not keep founding. */
+export function intermediateOversupplied(cubes: readonly Cube[], themeId: ThemeId): boolean {
+  const recipe = CHAIN_RECIPES[themeId];
+  if (!recipe || !['wheat','flour','cotton','flax','cloth','leather'].includes(recipe.outputResource)) return false;
+  const standing = countThemeSlots(cubes, themeId);
+  if (standing < 1) return false;
+  const supply = (standing * recipe.outputAmount) / cycleOf(themeId);
+  let demand = 0;
+  for (const [d, dr] of Object.entries(CHAIN_RECIPES) as Array<[ThemeId,(typeof CHAIN_RECIPES)[ThemeId]]>) {
+    if (!dr) continue;
+    const amt = dr.inputResource === recipe.outputResource ? dr.inputAmount
+      : dr.altInputResource === recipe.outputResource ? (dr.altInputAmount ?? dr.inputAmount) : 0;
+    if (amt > 0) demand += (countThemeSlots(cubes, d) * amt) / cycleOf(d);
+  }
+  return demand > 0 && supply > demand;
+}
+
 export function computeBusinessSignals(input: {
   cubes: Cube[];
   chains: ChainState;
@@ -930,8 +950,8 @@ export function computeBusinessSignals(input: {
   // depth demand is crewed. Equal strength, different kind.
   if (depthDominantFamily) {
     return deduped.filter((s) =>
-      (s.source !== 'missing_link' && s.source !== 'unemployment')
-      || countThemeSlots(input.cubes, s.themeId) >= 1
+      (s.source !== 'missing_link' && s.source !== 'unemployment' && s.source !== 'missing_service')
+      || s.themeId === 'shop'
       || !THEME_PATH[s.themeId]
       || THEME_PATH[s.themeId] === depthDominantFamily);
   }

@@ -3,6 +3,7 @@ import { derivedBuildCost } from './pricing';
 import {
   computeBusinessSignals,
   getRequestableBusinessThemes,
+  intermediateOversupplied,
   type BusinessSignal,
 } from './businessSignals';
 import {
@@ -917,6 +918,7 @@ export function runMonthlyLandRequests(input: {
     const cit = citizenById.get(req.citizenId);
     const cube = input.cubes[req.cubeId];
     if (
+      intermediateOversupplied(input.cubes, req.businessThemeId) ||
       !cit ||
       ownedPlotByCitizen.has(cit.id) ||
       !cube ||
