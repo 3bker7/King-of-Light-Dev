@@ -41,6 +41,8 @@ export type ThemeId =
   | 'orchard'
   | 'palm_grove'
   | 'apiary'
+  | 'tea_farm'
+  | 'sheep_pasture'
   | 'pasture'
   | 'sea'
   | 'well'
@@ -100,6 +102,8 @@ export type ResourceKey =
   | 'fruit'
   | 'dates'
   | 'honey'
+  | 'tea'
+  | 'wool'
   | 'lamb'
   | 'beef'
   | 'bread'
@@ -136,6 +140,8 @@ export type TradedResourceKey =
   | 'fruit'
   | 'dates'
   | 'honey'
+  | 'tea'
+  | 'wool'
   | 'lamb'
   | 'beef'
   | 'bread'
@@ -432,6 +438,8 @@ export interface BuildingStore {
   fruit: number;
   dates: number;
   honey: number;
+  tea: number;
+  wool: number;
   lamb: number;
   beef: number;
 }
@@ -463,6 +471,8 @@ export type ChainResourceKey =
   | 'fruit'
   | 'dates'
   | 'honey'
+  | 'tea'
+  | 'wool'
   | 'lamb'
   | 'beef';
 

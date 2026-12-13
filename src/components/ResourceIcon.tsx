@@ -54,6 +54,8 @@ export function ResourceIcon({
     case 'fruit':
     case 'dates':
     case 'honey':
+    case 'tea':
+    case 'wool':
       return <Apple className={className} />;
     case 'lamb':
     case 'beef':
@@ -101,6 +103,8 @@ export function ThemeIcon({ themeId, className = 'w-5 h-5' }: ThemeIconProps) {
     case 'orchard':
     case 'palm_grove':
     case 'apiary':
+    case 'tea_farm':
+    case 'sheep_pasture':
       return <Apple className={className} />;
     case 'pasture':
       return <Beef className={className} />;
@@ -166,6 +170,8 @@ export const THEME_ICON_REGISTERED: ReadonlySet<ThemeId> = new Set<ThemeId>([
   'orchard',
   'palm_grove',
   'apiary',
+  'tea_farm',
+  'sheep_pasture',
   'pasture',
   'sea',
   'well',

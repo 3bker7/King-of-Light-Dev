@@ -66,7 +66,7 @@ export function professionForTheme(
   switch (theme) {
     case 'palace': return 'police';
     case 'farm': case 'wheat_farm': case 'cotton_farm':
-    case 'flax_farm': case 'orchard': case 'pasture': return 'farmer';
+    case 'flax_farm': case 'orchard': case 'pasture': case 'tea_farm': case 'sheep_pasture': return 'farmer';
     case 'sea': return 'fisher';
     case 'quarry': case 'iron_mine': case 'copper_mine':
     case 'gold_mine': case 'gem_mine': case 'oil_well': return 'miner';

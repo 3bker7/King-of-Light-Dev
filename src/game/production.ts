@@ -758,6 +758,8 @@ export const OPERATING_GOOD_AR: Record<string, string> = {
   fruit: 'فاكهة',
   dates: 'تمر',
   honey: 'عسل',
+  tea: 'شاي',
+  wool: 'صوف',
   lamb: 'لحم ضأن',
   beef: 'لحم بقر',
   iron: 'حديد',

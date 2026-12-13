@@ -116,6 +116,9 @@ export interface ChainRecipe {
    */
   altInputResource?: ChainResourceKey;
   altInputAmount?: number;
+  /** V3.143 third alternative (weaver wool beside cotton/flax). */
+  alt2InputResource?: ChainResourceKey;
+  alt2InputAmount?: number;
   usesWarehouseWater: number;
   outputResource: ChainResourceKey;
   outputAmount: number;
@@ -199,6 +202,8 @@ export const CHAIN_RECIPES: Partial<Record<ThemeId, ChainRecipe>> = {
     // day) is made per cycle by pickWeaverFiberKind.
     altInputResource: 'flax',
     altInputAmount: 2,
+    alt2InputResource: 'wool',
+    alt2InputAmount: 2,
     usesWarehouseWater: 0,
     outputResource: 'cloth',
     outputAmount: 2,
@@ -287,9 +292,17 @@ export const CHAIN_RECIPES: Partial<Record<ThemeId, ChainRecipe>> = {
   // requires dates/honey, so dependence is chosen not hostage.
   palm_grove: { inputResource: null, inputAmount: 0, usesWarehouseWater: 1, outputResource: 'dates', outputAmount: 3 },
   apiary: { inputResource: 'fruit', inputAmount: 1, usesWarehouseWater: 0, outputResource: 'honey', outputAmount: 2 },
+  // V3.143 tea+wool: tea farm 2 water -> 3 tea/180s, cafe brews
+  // tea OR crops into drink citizens buy; sheep pasture 1 crops
+  // -> 3 wool/180s, weaver third fiber -> cloth -> clothes worn.
+  // Crops drink + cotton/flax cloth substitute: chosen dependence.
+  tea_farm: { inputResource: null, inputAmount: 0, usesWarehouseWater: 2, outputResource: 'tea', outputAmount: 3 },
+  sheep_pasture: { inputResource: 'crops', inputAmount: 1, usesWarehouseWater: 0, outputResource: 'wool', outputAmount: 3 },
   cafe: {
     inputResource: 'crops',
     inputAmount: 1,
+    altInputResource: 'tea',
+    altInputAmount: 1,
     usesWarehouseWater: 1,
     outputResource: 'drink',
     outputAmount: 2,
@@ -375,6 +388,11 @@ export function chainCycleLossMaking(
         inPrice(recipe.altInputResource)
         * (recipe.altInputAmount ?? recipe.inputAmount));
     }
+    if (recipe.alt2InputResource) {
+      inCost = Math.min(inCost,
+        inPrice(recipe.alt2InputResource)
+        * (recipe.alt2InputAmount ?? recipe.inputAmount));
+    }
   }
   for (const inp of recipe.warehouseInputs ?? []) {
     inCost += priceOf(inp.resource) * inp.amount;
@@ -434,7 +452,9 @@ export function firstCycleInputAllowance(
       ? recipe.inputAmount
       : recipe.altInputResource === resource
         ? recipe.altInputAmount ?? recipe.inputAmount
-        : 0;
+        : recipe.alt2InputResource === resource
+          ? recipe.alt2InputAmount ?? recipe.inputAmount
+          : 0;
   if (need <= 0) return 0;
   return Math.max(0, need - Math.max(0, Math.floor(haveUnits || 0)));
 }
@@ -458,6 +478,8 @@ export const CHAIN_THEME_IDS: readonly ThemeId[] = [
   'orchard',
   'palm_grove',
   'apiary',
+  'tea_farm',
+  'sheep_pasture',
 ];
 
 export function isChainTheme(themeId: ThemeId | null): themeId is ThemeId {
@@ -491,6 +513,8 @@ export const GOODS_FAMILY_BY_RESOURCE: Partial<Record<ResourceKey, string>> = {
   seeds: 'raw_material',
   dates: 'final_food',
   honey: 'final_food',
+  tea: 'raw_material',
+  wool: 'raw_material',
   wheat: 'intermediate',
   flour: 'intermediate',
   bread: 'final_food',
@@ -564,6 +588,14 @@ export const PROFESSION_TOOL_SLOTS: Partial<Record<ThemeId, ProfessionToolSlot[]
     { toolId: 'smoker', nameAr: 'مدخنة النحل', family: 'tools', consumable: false },
     { toolId: 'hive_tool', nameAr: 'عتلة خلية النحل', family: 'tools', consumable: false },
     { toolId: 'honey_jars', nameAr: 'قوارير العسل', family: 'tools', consumable: true },
+  ],
+  tea_farm: [
+    { toolId: 'tea_basket', nameAr: 'سلة قطاف الشاي', family: 'tools', consumable: false },
+    { toolId: 'drying_tray', nameAr: 'صينية تجفيف الأوراق', family: 'tools', consumable: false },
+  ],
+  sheep_pasture: [
+    { toolId: 'shears', nameAr: 'مقص جز الصوف', family: 'tools', consumable: false },
+    { toolId: 'wool_sacks', nameAr: 'أكياس الصوف', family: 'tools', consumable: true },
   ],
   cafe: [
     { toolId: 'coffee_pot', nameAr: 'ركوة / إبريق تحضير', family: 'tools', consumable: false },
@@ -907,6 +939,8 @@ export const CHAIN_RESOURCE_KEYS: readonly ChainResourceKey[] = [
   'fruit',
   'dates',
   'honey',
+  'tea',
+  'wool',
   'lamb',
   'beef',
 ];
@@ -932,6 +966,8 @@ function emptyStore(): BuildingStore {
     fruit: 0,
     dates: 0,
     honey: 0,
+    tea: 0,
+    wool: 0,
     lamb: 0,
     beef: 0,
   };
@@ -1058,6 +1094,8 @@ export function sanitizeChainStateOnHydrate(
         fruit: sanitizeAmount(s.fruit),
         dates: sanitizeAmount(s.dates),
         honey: sanitizeAmount(s.honey),
+        tea: sanitizeAmount(s.tea),
+        wool: sanitizeAmount(s.wool),
         lamb: sanitizeAmount(s.lamb),
         beef: sanitizeAmount(s.beef),
       };
@@ -1400,6 +1438,8 @@ const WALKABLE_FIELD_THEMES_MIRROR: ReadonlySet<ThemeId> = new Set<ThemeId>([
   // cross-checks the two lists.
   'flax_farm',
   'orchard',
+  'tea_farm',
+  'sheep_pasture',
   'pasture',
   'forest',
 ]);
@@ -1742,7 +1782,7 @@ export const BLOCKER_SENTENCES: Record<string, string> = {
   flax_no_workers:
     'مزرعة الكتان واقفة: لا يوجد عمال يعملون فيها.',
   weaver_no_input:
-    'ورشة النسيج واقفة: لا يوجد قطن ولا كتان في مخزنها — ازرع القطن أو الكتان وانتظر الحمّالين.',
+    'ورشة النسيج واقفة: لا يوجد قطن ولا كتان ولا صوف في مخزنها — ازرع القطن أو الكتان أو جزّ الصوف وانتظر الحمّالين.',
   weaver_storage_full:
     'ورشة النسيج واقفة: مخزن قماشها ممتلئ — ابنِ مصنع ملابس يستهلك القماش.',
   weaver_no_workers:
@@ -1785,7 +1825,7 @@ export const BLOCKER_SENTENCES: Record<string, string> = {
   carpenter_no_workers:
     'المنجرة واقفة: لا يوجد نجّار يعمل فيها — زِد عدد السكان أو حرّر عاملاً من عمل آخر.',
   cafe_no_crops:
-    'المقهى واقف: مخزن مطبخه بلا خضروات — تصل الخضروات من مخزن المملكة بطلب شراء مدفوع، فانظر مخزن المملكة وسلسلة المزارع.',
+    'المقهى واقف: مخزن مطبخه بلا خضروات ولا شاي — يصلان من مخزن المملكة بطلب شراء مدفوع، فانظر مخزن المملكة وسلسلة المزارع.',
   cafe_no_water:
     'المقهى واقف: لا توجد مياه كافية في مخزن المملكة — ابنِ بئراً.',
   cafe_storage_full:
@@ -1995,14 +2035,18 @@ export function getChainOperatingConditions(args: {
   }
   // The building store's own input (weaver: either fiber; restaurant:
   // bread AND a meat kind — each named separately).
-  if (themeId === 'weaver' && recipe.altInputResource) {
-    if (
-      store.cotton < recipe.inputAmount &&
-      store.flax < (recipe.altInputAmount ?? recipe.inputAmount)
-    ) {
+  if (recipe.altInputResource && recipe.inputResource) {
+    const alts: Array<[ChainResourceKey, number]> = [
+      [recipe.inputResource, recipe.inputAmount],
+      [recipe.altInputResource, recipe.altInputAmount ?? recipe.inputAmount],
+      ...(recipe.alt2InputResource
+        ? [[recipe.alt2InputResource, recipe.alt2InputAmount ?? recipe.inputAmount] as [ChainResourceKey, number]]
+        : []),
+    ];
+    if (alts.every(([r, n]) => store[r] < n)) {
       conditions.push({
-        labelAr: 'قطن أو كتان في مخزن المبنى',
-        blockerKey: 'weaver_no_input',
+        labelAr: `${alts.map(([r]) => OPERATING_GOOD_AR[r]).join(' أو ')} في مخزن المبنى`,
+        blockerKey: CHAIN_INPUT_BLOCKER[themeId],
         state: 'no_input',
       });
     }
@@ -2318,16 +2362,28 @@ export function pickWeaverFiberKind(
   store: BuildingStore,
   needCotton: number,
   needFlax: number,
-  prices?: PriceMap
-): 'cotton' | 'flax' | null {
-  const cotton = store.cotton ?? 0;
-  const flax = store.flax ?? 0;
-  if (cotton < needCotton && flax < needFlax) return null;
-  if (cotton < needCotton) return 'flax';
-  if (flax < needFlax) return 'cotton';
-  const cottonPrice = prices?.cotton ?? BASE_BUY_PRICES.cotton;
-  const flaxPrice = prices?.flax ?? BASE_BUY_PRICES.flax;
-  return flaxPrice < cottonPrice ? 'flax' : 'cotton';
+  prices?: PriceMap,
+  needWool = 2
+): 'cotton' | 'flax' | 'wool' | null {
+  const kinds = ([
+    ['cotton', store.cotton ?? 0, needCotton, prices?.cotton ?? BASE_BUY_PRICES.cotton],
+    ['flax', store.flax ?? 0, needFlax, prices?.flax ?? BASE_BUY_PRICES.flax],
+    ['wool', store.wool ?? 0, needWool, prices?.wool ?? BASE_BUY_PRICES.wool],
+  ] as const).filter(([, have, need]) => have >= need);
+  if (!kinds.length) return null;
+  return [...kinds].sort((a, b) => a[3] - b[3])[0][0];
+}
+
+/** V3.143 cafe: cheaper stocked drink input (crops or tea). */
+export function pickCafeInputKind(
+  store: BuildingStore, prices?: PriceMap
+): 'crops' | 'tea' | null {
+  const kinds = ([
+    ['crops', store.crops ?? 0, prices?.crops ?? BASE_BUY_PRICES.crops],
+    ['tea', store.tea ?? 0, prices?.tea ?? BASE_BUY_PRICES.tea],
+  ] as const).filter(([, have]) => have >= 1);
+  if (!kinds.length) return null;
+  return [...kinds].sort((a, b) => a[2] - b[2])[0][0];
 }
 
 export interface ChainTickResult {
@@ -2366,6 +2422,8 @@ const ORDER_RESOURCE_AR: Record<ChainResourceKey, string> = {
   fruit: 'فاكهة',
   dates: 'تمر',
   honey: 'عسل',
+  tea: 'شاي',
+  wool: 'صوف',
   lamb: 'لحم ضأن',
   beef: 'لحم بقر',
 };
@@ -3371,7 +3429,8 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
             store,
             recipe.inputAmount,
             recipe.altInputAmount ?? recipe.inputAmount,
-            input.prices
+            input.prices,
+            recipe.alt2InputAmount ?? recipe.inputAmount
           );
           if (!kind) {
             setShortage('no_cotton');
@@ -3381,7 +3440,14 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
           chosenAmount =
             kind === 'flax'
               ? (recipe.altInputAmount ?? recipe.inputAmount)
-              : recipe.inputAmount;
+              : kind === 'wool'
+                ? (recipe.alt2InputAmount ?? recipe.inputAmount)
+                : recipe.inputAmount;
+        } else if (themeId === 'cafe' && recipe.altInputResource) {
+          const kind = pickCafeInputKind(store, input.prices);
+          if (!kind) { setShortage('no_crops'); continue; }
+          chosenInput = kind;
+          chosenAmount = 1;
         }
         if (chosenInput && store[chosenInput] < chosenAmount) {
           setShortage(
@@ -3549,7 +3615,8 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         || fromTheme0 === 'grand_market';
       if (destTheme0 && destRecipe
         && (destRecipe.inputResource === resource
-          || destRecipe.altInputResource === resource)) {
+          || destRecipe.altInputResource === resource
+          || destRecipe.alt2InputResource === resource)) {
         if (!isBrokerSource) {
           if (chainCycleLossMaking(destTheme0, input.prices)) return false;
         } else if (chainCycleLossMaking(destTheme0, input.prices, 'broker')) {
@@ -3795,6 +3862,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       type PullResource = Exclude<ChainResourceKey, 'meal' | 'drink'>;
       const inputRes = recipe?.inputResource as PullResource | undefined;
       const altRes = recipe?.altInputResource as PullResource | undefined;
+      const alt2Res = recipe?.alt2InputResource as PullResource | undefined;
       const wants: Array<{ resource: PullResource; need: number }> =
         entry.themeId === 'wheat_farm' && brokerSlots.length > 0
           ? [] // V3.76: the farmer buys seed from the shop, not the crown store
@@ -3808,14 +3876,10 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
               entry.themeId !== 'restaurant'
             ? [
                 {
-                  resource:
-                    altRes &&
-                    (warehouse[altRes] ?? 0) > 0 &&
-                    ((warehouse[inputRes] ?? 0) <= 0 ||
-                      wholesalePrice(altRes, input.prices) <
-                        wholesalePrice(inputRes, input.prices))
-                      ? altRes
-                      : inputRes,
+                  resource: ([inputRes, altRes, alt2Res]
+                    .filter((r): r is PullResource => !!r && (warehouse[r] ?? 0) > 0)
+                    .sort((a, b) => wholesalePrice(a, input.prices) - wholesalePrice(b, input.prices))[0]
+                    ?? inputRes),
                   need: Math.max(8, (recipe?.inputAmount ?? 1) * 4),
                 },
               ]
@@ -4041,6 +4105,17 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   dispatchFlow('apiary', 'honey', ['shop', 'grand_market'], true);
   dispatchFlow('shop', 'fruit', ['apiary'], false);
   dispatchFlow('grand_market', 'fruit', ['apiary'], false);
+  // V3.143 tea+wool carried legs: tea farm -> broker shop/cafe,
+  // shop sells tea onward to cafe; sheep pasture -> weaver/shop,
+  // shop sells wool onward to weaver. Overflow warehouse.
+  dispatchFlow('tea_farm', 'tea', ['shop', 'grand_market', 'cafe'], true);
+  dispatchFlow('sheep_pasture', 'wool', ['weaver', 'shop', 'grand_market'], true);
+  dispatchFlow('shop', 'tea', ['cafe'], false);
+  dispatchFlow('grand_market', 'tea', ['cafe'], false);
+  dispatchFlow('shop', 'wool', ['weaver'], false);
+  dispatchFlow('grand_market', 'wool', ['weaver'], false);
+  dispatchFlow('shop', 'crops', ['sheep_pasture'], false);
+  dispatchFlow('grand_market', 'crops', ['sheep_pasture'], false);
   dispatchFlow('grand_market', 'flour', ['bakery'], false);
 
   // ── V3.77 warehouse distribution (40 kg -> owner's shops at shortage) ──
@@ -4249,12 +4324,12 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   // path, no leg — the shelf stays empty and the shortage cause chain
   // (foodChannel.ts) says exactly that.
   if (palace && palaceCubeId >= 0) {
-    type RestockKey = 'fish' | 'crops' | 'fruit' | 'dates' | 'honey' | 'lamb' | 'beef' | 'bread' | 'seeds';
+    type RestockKey = 'fish' | 'crops' | 'fruit' | 'dates' | 'honey' | 'tea' | 'wool' | 'lamb' | 'beef' | 'bread' | 'seeds';
     const RESTOCK_GOODS: Partial<Record<ThemeId, readonly RestockKey[]>> = {
-      shop: ['fish', 'crops', 'fruit', 'dates', 'honey', 'lamb', 'beef', 'bread', 'seeds'],
-      grand_market: ['fish', 'crops', 'fruit', 'dates', 'honey', 'lamb', 'beef', 'bread', 'seeds'],
+      shop: ['fish', 'crops', 'fruit', 'dates', 'honey', 'tea', 'wool', 'lamb', 'beef', 'bread', 'seeds'],
+      grand_market: ['fish', 'crops', 'fruit', 'dates', 'honey', 'tea', 'wool', 'lamb', 'beef', 'bread', 'seeds'],
       restaurant: ['bread', 'lamb', 'beef'],
-      cafe: ['crops'],
+      cafe: ['crops', 'tea'],
     };
     for (const entry of storeSlots) {
       const goods = RESTOCK_GOODS[entry.themeId];

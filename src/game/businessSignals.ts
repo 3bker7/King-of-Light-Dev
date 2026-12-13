@@ -56,7 +56,7 @@ export const SIGNAL_PRIORITY: Record<BusinessSignalKind, number> = {
  * job themes diverge materially by the kingdom's real path. */
 export const THEME_PATH: Partial<Record<ThemeId, EconomicPathKind>> = {
   wheat_farm: 'sustenance', mill: 'sustenance', bakery: 'sustenance',
-  pasture: 'sustenance', restaurant: 'sustenance', cafe: 'sustenance', orchard: 'sustenance', palm_grove: 'sustenance', apiary: 'sustenance',
+  pasture: 'sustenance', restaurant: 'sustenance', cafe: 'sustenance', orchard: 'sustenance', palm_grove: 'sustenance', apiary: 'sustenance', tea_farm: 'sustenance', sheep_pasture: 'craft',
   weaver: 'craft', clothing_factory: 'craft', clothing_shop: 'craft',
   tannery: 'craft', shoe_workshop: 'craft', blacksmith: 'craft',
   carpenter: 'craft',
@@ -98,6 +98,8 @@ const THEME_AR: Partial<Record<ThemeId, string>> = {
   orchard: 'بستان فاكهة',
   palm_grove: 'بستان نخيل',
   apiary: 'منحل',
+  tea_farm: 'مزرعة شاي',
+  sheep_pasture: 'مرعى أغنام الصوف',
 };
 
 const RESOURCE_AR: Record<string, string> = {
@@ -112,6 +114,8 @@ const RESOURCE_AR: Record<string, string> = {
   fruit: 'فاكهة',
   dates: 'تمر',
   honey: 'عسل',
+  tea: 'شاي',
+  wool: 'صوف',
 };
 
 /**
@@ -642,6 +646,8 @@ export function computeBusinessSignals(input: {
     { theme: 'shoe_workshop', input: 'leather' },
     // V3.142: stocked fruit with no apiary names the honey link.
     { theme: 'apiary', input: 'fruit' },
+    { theme: 'cafe', input: 'tea' },
+    { theme: 'weaver', input: 'wool' },
   ];
   for (const { theme, input: res } of LINK_INPUTS) {
     if (hasThemeBuilding(input.cubes, theme)) continue;
@@ -996,3 +1002,33 @@ export function computeBusinessSignals(input: {
   }
   return deduped;
 }
+
+/** V3.143 احمد: every new resource carries difficulty, conditions
+ * and limited availability (not every kingdom can make it), designed
+ * now for the NEXT stage of specific human needs/effects that make
+ * citizens truly need to buy — architecture first, needs stage only
+ * after resources/tasks finish, no endless rework. */
+export interface ResourceSpecializationProfile {
+  resource: ResourceKey;
+  theme: ThemeId;
+  difficulty: 1 | 2 | 3 | 4 | 5;
+  conditionsAr: string;
+  limitedAvailabilityAr: string;
+  futureNeedAr: string;
+  futureEffectAr: string;
+  substituteAr: string;
+}
+export const RESOURCE_SPECIALIZATION_PROFILES: readonly ResourceSpecializationProfile[] = [
+  { resource: 'tea', theme: 'tea_farm', difficulty: 3,
+    conditionsAr: 'مستوى 2، ماء مضاعف كل دورة، عمال قطاف وتجفيف',
+    limitedAvailabilityAr: 'ماء كثير ومساحة كاملة؛ مملكة عطشى لا تتخصص فيه',
+    futureNeedAr: 'مشروب شاي محدد في المقهى وطلب ضيافة/تركيز',
+    futureEffectAr: 'رضا ونشاط عامل عند الشرب، طلب شراء متكرر',
+    substituteAr: 'مشروب المحاصيل في المقهى نفسه' },
+  { resource: 'wool', theme: 'sheep_pasture', difficulty: 3,
+    conditionsAr: 'مستوى 2، علف محاصيل كل دورة، جزّازون ومخزن حجمه كبير',
+    limitedAvailabilityAr: 'علف وحجم تخزين 1800مل؛ بلا محاصيل يتوقف القطيع',
+    futureNeedAr: 'ملابس شتوية دافئة محددة عند البرد',
+    futureEffectAr: 'دفء وصحة ورضا عند اللبس، طلب موسمي حقيقي',
+    substituteAr: 'قماش قطن أو كتان من النسّاج نفسه' },
+];

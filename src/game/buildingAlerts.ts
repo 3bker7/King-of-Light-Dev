@@ -63,7 +63,7 @@ const RESOURCE_AR: Record<string, string> = {
   water: 'مياه', crops: 'محاصيل', wheat: 'قمح', flour: 'دقيق',
   cotton: 'قطن', flax: 'كتان', cloth: 'قماش', hide: 'جلد خام',
   leather: 'جلد مدبوغ', iron: 'حديد', wood: 'خشب', bread: 'خبز',
-  fish: 'سمك', fruit: 'فاكهة', dates: 'تمر', honey: 'عسل', lamb: 'لحم ضأن', beef: 'لحم بقر',
+  fish: 'سمك', fruit: 'فاكهة', dates: 'تمر', honey: 'عسل', tea: 'شاي', wool: 'صوف', lamb: 'لحم ضأن', beef: 'لحم بقر',
   stone: 'حجر', copper: 'نحاس', clothes: 'ملابس', shoes: 'أحذية',
 };
 

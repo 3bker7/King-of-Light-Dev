@@ -182,7 +182,7 @@ export interface BrokerQuote {
 
 /** Shelf life in game days (1 day = 3600 ticks) — spoilage risk input. */
 export const SHELF_LIFE_DAYS: Partial<Record<TradedResourceKey, number>> = {
-  bread: 3, fish: 2, lamb: 3, beef: 3, fruit: 7, dates: 180, honey: 730, crops: 14,
+  bread: 3, fish: 2, lamb: 3, beef: 3, fruit: 7, dates: 180, honey: 730, tea: 365, wool: 730, crops: 14,
   flour: 30, wheat: 90, cotton: 120, flax: 120, cloth: 365,
   clothes: 730, hide: 14, leather: 365, shoes: 730, wood: 730,
   stone: 3650, iron: 3650, copper: 3650, goldOre: 3650, gem: 3650,

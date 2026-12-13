@@ -81,6 +81,8 @@ const POSSESSIVE_BY_THEME: Partial<Record<ThemeId, string>> = {
   flax_farm: 'مزرعته',
   orchard: 'بستانه',
   pasture: 'مرعاه',
+  tea_farm: 'مزرعة شايه',
+  sheep_pasture: 'مرعى صوفه',
   shop: 'محله',
   clothing_shop: 'محله',
   grand_market: 'سوقه',
