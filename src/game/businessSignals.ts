@@ -56,7 +56,7 @@ export const SIGNAL_PRIORITY: Record<BusinessSignalKind, number> = {
  * job themes diverge materially by the kingdom's real path. */
 export const THEME_PATH: Partial<Record<ThemeId, EconomicPathKind>> = {
   wheat_farm: 'sustenance', mill: 'sustenance', bakery: 'sustenance',
-  pasture: 'sustenance', restaurant: 'sustenance', cafe: 'sustenance', orchard: 'sustenance', palm_grove: 'sustenance', apiary: 'sustenance', tea_farm: 'sustenance', sheep_pasture: 'craft',
+  pasture: 'sustenance', restaurant: 'sustenance', cafe: 'sustenance', orchard: 'sustenance', palm_grove: 'sustenance', apiary: 'sustenance', tea_farm: 'sustenance', sheep_pasture: 'craft', brick_kiln: 'craft', glass_furnace: 'craft',
   weaver: 'craft', clothing_factory: 'craft', clothing_shop: 'craft',
   tannery: 'craft', shoe_workshop: 'craft', blacksmith: 'craft',
   carpenter: 'craft',
@@ -100,6 +100,8 @@ const THEME_AR: Partial<Record<ThemeId, string>> = {
   apiary: 'منحل',
   tea_farm: 'مزرعة شاي',
   sheep_pasture: 'مرعى أغنام الصوف',
+  brick_kiln: 'فرن الطوب',
+  glass_furnace: 'فرن الزجاج',
 };
 
 const RESOURCE_AR: Record<string, string> = {
@@ -116,6 +118,8 @@ const RESOURCE_AR: Record<string, string> = {
   honey: 'عسل',
   tea: 'شاي',
   wool: 'صوف',
+  brick: 'طوب',
+  glass: 'زجاج',
 };
 
 /**
@@ -648,6 +652,8 @@ export function computeBusinessSignals(input: {
     { theme: 'apiary', input: 'fruit' },
     { theme: 'cafe', input: 'tea' },
     { theme: 'weaver', input: 'wool' },
+    { theme: 'brick_kiln', input: 'stone' },
+    { theme: 'glass_furnace', input: 'stone' },
   ];
   for (const { theme, input: res } of LINK_INPUTS) {
     if (hasThemeBuilding(input.cubes, theme)) continue;
@@ -1031,4 +1037,16 @@ export const RESOURCE_SPECIALIZATION_PROFILES: readonly ResourceSpecializationPr
     futureNeedAr: 'ملابس شتوية دافئة محددة عند البرد',
     futureEffectAr: 'دفء وصحة ورضا عند اللبس، طلب موسمي حقيقي',
     substituteAr: 'قماش قطن أو كتان من النسّاج نفسه' },
+  { resource: 'brick', theme: 'brick_kiln', difficulty: 4,
+    conditionsAr: 'مستوى 2، حجر وماء كل دورة، طوّابون وفرن ووزن نقل ثقيل',
+    limitedAvailabilityAr: 'حجر ووزن 2500جم؛ بلا محجر/ماء لا تتخصص المملكة فيه',
+    futureNeedAr: 'بيت طوبي محدد أقوى وأدفأ لأسرة المواطن',
+    futureEffectAr: 'سكن وصحة ورضا أعلى وطلب بناء متكرر',
+    substituteAr: 'حجر وخشب أو استيراد الطوب بسعر أعلى' },
+  { resource: 'glass', theme: 'glass_furnace', difficulty: 5,
+    conditionsAr: 'مستوى 2، حجر ووقود خشب مضاعف، زجّاجون وفرن عالي الحرارة',
+    limitedAvailabilityAr: 'وقود ومعرفة ومستوى أعلى؛ ممالك كثيرة تستورده ولا تصنعه',
+    futureNeedAr: 'نوافذ زجاج محددة لبيت المواطن ضد البرد والغبار',
+    futureEffectAr: 'إضاءة ودفء وصحة ورضا وطلب شراء للنوافذ',
+    substituteAr: 'بناء بلا زجاج برضا أقل أو استيراد أغلى' },
 ];

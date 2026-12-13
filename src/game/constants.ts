@@ -322,6 +322,8 @@ export const BASE_BUY_PRICES: PriceMap = {
   honey: 20,
   tea: 14,
   wool: 10,
+  brick: 14,
+  glass: 20,
   lamb: 16,
   beef: 20,
   bread: 20,
@@ -363,6 +365,8 @@ export const ALL_RESOURCES: ResourceKey[] = [
   'honey',
   'tea',
   'wool',
+  'brick',
+  'glass',
   'lamb',
   'beef',
   'bread',
@@ -399,6 +403,8 @@ export const TRADED_RESOURCES: TradedResourceKey[] = [
   'honey',
   'tea',
   'wool',
+  'brick',
+  'glass',
   'lamb',
   'beef',
   'bread',
@@ -634,6 +640,24 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
     id: 'sheep_pasture', category: 'food', footprint: 'full', cost: 55,
     materialCosts: { wood: 2 }, cycleSeconds: 180, outputResource: 'wool',
     outputAmount: 3, inputs: [{ resource: 'crops', amount: 1 }],
+    workers: 2, unlockLevel: 2,
+  },
+  // V3.144 brick+glass (احمد 10 chains): brick kiln burns
+  // 2 stone + water -> 3 brick/180s; glass furnace melts
+  // 1 stone + 2 wood fuel -> 2 glass/210s. Both ride carried
+  // legs to broker shop/warehouse and enter house material
+  // costs (citizens live in them); missing stock imports at
+  // 1.25x, so housing is never hostage to either specialty.
+  brick_kiln: {
+    id: 'brick_kiln', category: 'industry', footprint: 'full', cost: 70,
+    materialCosts: { stone: 2, wood: 1 }, cycleSeconds: 180, outputResource: 'brick',
+    outputAmount: 3, inputs: [{ resource: 'stone', amount: 2 }, { resource: 'water', amount: 1 }],
+    workers: 2, unlockLevel: 2,
+  },
+  glass_furnace: {
+    id: 'glass_furnace', category: 'industry', footprint: 'full', cost: 85,
+    materialCosts: { stone: 2, iron: 1 }, cycleSeconds: 210, outputResource: 'glass',
+    outputAmount: 2, inputs: [{ resource: 'stone', amount: 1 }, { resource: 'wood', amount: 2 }],
     workers: 2, unlockLevel: 2,
   },
   pasture: {
@@ -980,7 +1004,7 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
     category: 'industry',
     footprint: 'half',
     cost: 25,
-    materialCosts: { wood: 2 },
+    materialCosts: { wood: 2, brick: 1, glass: 1 },
     cycleSeconds: null,
     shelters: HOUSE_CAPACITY,
     workers: 0,
@@ -1191,6 +1215,8 @@ export const WAGE_BY_THEME: Partial<Record<ThemeId, number>> = {
   apiary: 12,
   tea_farm: 10,
   sheep_pasture: 10,
+  brick_kiln: 12,
+  glass_furnace: 14,
   pasture: 10,
   forest: 10,
   warehouse_bldg: 10,
@@ -1238,6 +1264,8 @@ export const CATEGORY_THEMES: Record<ThemeCategory, ThemeId[]> = {
     'apiary',
     'tea_farm',
     'sheep_pasture',
+    'brick_kiln',
+    'glass_furnace',
     'pasture',
     'sea',
     'well',
@@ -1257,7 +1285,7 @@ export const CATEGORY_THEMES: Record<ThemeCategory, ThemeId[]> = {
     'gem_mine',
     'oil_well',
   ],
-  industry: ['house', 'warehouse_bldg', 'workshop', 'jeweler', 'weaver', 'clothing_factory', 'tannery', 'shoe_workshop', 'blacksmith', 'carpenter'],
+  industry: ['house', 'warehouse_bldg', 'workshop', 'jeweler', 'weaver', 'clothing_factory', 'tannery', 'shoe_workshop', 'blacksmith', 'carpenter', 'brick_kiln', 'glass_furnace'],
   trade: ['shop', 'grand_market', 'trade_office', 'hotel', 'clothing_shop'],
   welfare: ['mosque', 'theater', 'garden', 'clinic', 'school', 'cemetery'],
 };
@@ -1289,6 +1317,8 @@ export const MATERIAL_PRODUCER_THEME: Partial<Record<TradedResourceKey, ThemeId>
   honey: 'apiary',
   tea: 'tea_farm',
   wool: 'sheep_pasture',
+  brick: 'brick_kiln',
+  glass: 'glass_furnace',
 };
 
 /**
@@ -1511,6 +1541,8 @@ export function createEmptyWarehouse(): Warehouse {
     honey: 0,
     tea: 0,
     wool: 0,
+    brick: 0,
+    glass: 0,
     lamb: 0,
     beef: 0,
     bread: 0,
@@ -1554,6 +1586,8 @@ export function createEmptyTradeVolumes(): TradeVolumeMap {
     honey: 0,
     tea: 0,
     wool: 0,
+    brick: 0,
+    glass: 0,
     lamb: 0,
     beef: 0,
     bread: 0,
@@ -1599,6 +1633,8 @@ export const THEME_PROFESSION_AR: Partial<Record<ThemeId, string>> = {
   apiary: 'النحّال',
   tea_farm: 'زارع الشاي',
   sheep_pasture: 'جزّاز الصوف',
+  brick_kiln: 'الطوّاب',
+  glass_furnace: 'الزجّاج',
   cotton_farm: 'المزارع',
   flax_farm: 'المزارع',
   pasture: 'الراعي',

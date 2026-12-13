@@ -89,6 +89,8 @@ export const PRODUCTION_RESOURCES: Readonly<Record<ResourceId, ResourceDefinitio
   honey: fromPhysical('honey'),
   tea: fromPhysical('tea'),
   wool: fromPhysical('wool'),
+  brick: fromPhysical('brick'),
+  glass: fromPhysical('glass'),
   beef: fromPhysical('beef'),
   copper: fromPhysical('copper'),
   goldOre: fromPhysical('goldOre'),

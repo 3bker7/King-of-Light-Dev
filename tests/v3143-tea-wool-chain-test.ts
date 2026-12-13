@@ -22,6 +22,6 @@ check('cycles not loss-making', !chainCycleLossMaking('tea_farm', BASE_BUY_PRICE
 const s1 = normalizeStore({ tea: 2 }); check('cafe picks tea when only tea', pickCafeInputKind(s1) === 'tea');
 const s2 = normalizeStore({ wool: 4 }); check('weaver picks wool when only wool', pickWeaverFiberKind(s2, 2, 2, BASE_BUY_PRICES, 2) === 'wool');
 check('substitutes exist (never hostage)', CHAIN_RECIPES.cafe?.inputResource === 'crops' && CHAIN_RECIPES.weaver?.inputResource === 'cotton' && CHAIN_RECIPES.weaver?.altInputResource === 'flax');
-check('difficulty/limits/future-need profiles', RESOURCE_SPECIALIZATION_PROFILES.length===2 && RESOURCE_SPECIALIZATION_PROFILES.every(x=>x.difficulty===3 && x.conditionsAr.length>5 && x.futureNeedAr.length>5 && x.substituteAr.length>5));
+check('difficulty/limits/future-need profiles', RESOURCE_SPECIALIZATION_PROFILES.length>=2 && RESOURCE_SPECIALIZATION_PROFILES.slice(0,2).every(x=>x.difficulty===3 && x.conditionsAr.length>5 && x.futureNeedAr.length>5 && x.substituteAr.length>5));
 console.log(`v3143 ${pass}/${pass + fail}`);
 if (fail) process.exit(1);

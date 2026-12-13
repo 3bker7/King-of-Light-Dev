@@ -5046,6 +5046,8 @@ export const BUILDING_MODEL_THEMES: ReadonlySet<ThemeId> = new Set<ThemeId>([
   'apiary',
   'tea_farm',
   'sheep_pasture',
+  'brick_kiln',
+  'glass_furnace',
   'forest',
   'quarry',
   'iron_mine',
@@ -5222,6 +5224,12 @@ export function createBuildingVisual(
       animals = built.animals;
       break;
     }
+    case 'brick_kiln':
+      bodyGroup = buildQuarry(lib);
+      break;
+    case 'glass_furnace':
+      bodyGroup = buildWorkshop(lib);
+      break;
     case 'forest':
       bodyGroup = buildForest(lib, seed);
       break;
@@ -5305,6 +5313,8 @@ export function createBuildingVisual(
     themeId === 'apiary' ||
     themeId === 'tea_farm' ||
     themeId === 'sheep_pasture' ||
+    themeId === 'brick_kiln' ||
+    themeId === 'glass_furnace' ||
     themeId === 'pasture' ||
     themeId === 'bakery' ||
     themeId === 'restaurant' ||

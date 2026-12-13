@@ -298,6 +298,12 @@ export const CHAIN_RECIPES: Partial<Record<ThemeId, ChainRecipe>> = {
   // Crops drink + cotton/flax cloth substitute: chosen dependence.
   tea_farm: { inputResource: null, inputAmount: 0, usesWarehouseWater: 2, outputResource: 'tea', outputAmount: 3 },
   sheep_pasture: { inputResource: 'crops', inputAmount: 1, usesWarehouseWater: 0, outputResource: 'wool', outputAmount: 3 },
+  // V3.144 brick+glass: kiln 2 stone (warehouse) + 1 water -> 3
+  // brick/180s; furnace 1 stone + 2 wood fuel -> 2 glass/210s.
+  // Carried to broker shop/warehouse; house material costs use
+  // 1 brick + 1 glass, missing stock imports 1.25x (no hostage).
+  brick_kiln: { inputResource: null, inputAmount: 0, usesWarehouseWater: 1, warehouseInputs: [{ resource: 'stone', amount: 2 }], outputResource: 'brick', outputAmount: 3 },
+  glass_furnace: { inputResource: null, inputAmount: 0, usesWarehouseWater: 0, warehouseInputs: [{ resource: 'stone', amount: 1 }, { resource: 'wood', amount: 2 }], outputResource: 'glass', outputAmount: 2 },
   cafe: {
     inputResource: 'crops',
     inputAmount: 1,
@@ -480,6 +486,8 @@ export const CHAIN_THEME_IDS: readonly ThemeId[] = [
   'apiary',
   'tea_farm',
   'sheep_pasture',
+  'brick_kiln',
+  'glass_furnace',
 ];
 
 export function isChainTheme(themeId: ThemeId | null): themeId is ThemeId {
@@ -515,6 +523,8 @@ export const GOODS_FAMILY_BY_RESOURCE: Partial<Record<ResourceKey, string>> = {
   honey: 'final_food',
   tea: 'raw_material',
   wool: 'raw_material',
+  brick: 'intermediate',
+  glass: 'intermediate',
   wheat: 'intermediate',
   flour: 'intermediate',
   bread: 'final_food',
@@ -596,6 +606,14 @@ export const PROFESSION_TOOL_SLOTS: Partial<Record<ThemeId, ProfessionToolSlot[]
   sheep_pasture: [
     { toolId: 'shears', nameAr: 'مقص جز الصوف', family: 'tools', consumable: false },
     { toolId: 'wool_sacks', nameAr: 'أكياس الصوف', family: 'tools', consumable: true },
+  ],
+  brick_kiln: [
+    { toolId: 'brick_mould', nameAr: 'قالب الطوب', family: 'tools', consumable: false },
+    { toolId: 'kiln_shovel', nameAr: 'جاروف الفرن', family: 'tools', consumable: false },
+  ],
+  glass_furnace: [
+    { toolId: 'blowpipe', nameAr: 'أنبوب نفخ الزجاج', family: 'tools', consumable: false },
+    { toolId: 'glass_tongs', nameAr: 'ملقط الزجاج الساخن', family: 'tools', consumable: false },
   ],
   cafe: [
     { toolId: 'coffee_pot', nameAr: 'ركوة / إبريق تحضير', family: 'tools', consumable: false },
@@ -941,6 +959,8 @@ export const CHAIN_RESOURCE_KEYS: readonly ChainResourceKey[] = [
   'honey',
   'tea',
   'wool',
+  'brick',
+  'glass',
   'lamb',
   'beef',
 ];
@@ -968,6 +988,8 @@ function emptyStore(): BuildingStore {
     honey: 0,
     tea: 0,
     wool: 0,
+    brick: 0,
+    glass: 0,
     lamb: 0,
     beef: 0,
   };
@@ -1096,6 +1118,8 @@ export function sanitizeChainStateOnHydrate(
         honey: sanitizeAmount(s.honey),
         tea: sanitizeAmount(s.tea),
         wool: sanitizeAmount(s.wool),
+        brick: sanitizeAmount(s.brick),
+        glass: sanitizeAmount(s.glass),
         lamb: sanitizeAmount(s.lamb),
         beef: sanitizeAmount(s.beef),
       };
@@ -2424,6 +2448,8 @@ const ORDER_RESOURCE_AR: Record<ChainResourceKey, string> = {
   honey: 'عسل',
   tea: 'شاي',
   wool: 'صوف',
+  brick: 'طوب',
+  glass: 'زجاج',
   lamb: 'لحم ضأن',
   beef: 'لحم بقر',
 };
@@ -4110,6 +4136,8 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   // shop sells wool onward to weaver. Overflow warehouse.
   dispatchFlow('tea_farm', 'tea', ['shop', 'grand_market', 'cafe'], true);
   dispatchFlow('sheep_pasture', 'wool', ['weaver', 'shop', 'grand_market'], true);
+  dispatchFlow('brick_kiln', 'brick', ['shop', 'grand_market'], true);
+  dispatchFlow('glass_furnace', 'glass', ['shop', 'grand_market'], true);
   dispatchFlow('shop', 'tea', ['cafe'], false);
   dispatchFlow('grand_market', 'tea', ['cafe'], false);
   dispatchFlow('shop', 'wool', ['weaver'], false);
@@ -4324,10 +4352,10 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   // path, no leg — the shelf stays empty and the shortage cause chain
   // (foodChannel.ts) says exactly that.
   if (palace && palaceCubeId >= 0) {
-    type RestockKey = 'fish' | 'crops' | 'fruit' | 'dates' | 'honey' | 'tea' | 'wool' | 'lamb' | 'beef' | 'bread' | 'seeds';
+    type RestockKey = 'fish' | 'crops' | 'fruit' | 'dates' | 'honey' | 'tea' | 'wool' | 'brick' | 'glass' | 'lamb' | 'beef' | 'bread' | 'seeds';
     const RESTOCK_GOODS: Partial<Record<ThemeId, readonly RestockKey[]>> = {
-      shop: ['fish', 'crops', 'fruit', 'dates', 'honey', 'tea', 'wool', 'lamb', 'beef', 'bread', 'seeds'],
-      grand_market: ['fish', 'crops', 'fruit', 'dates', 'honey', 'tea', 'wool', 'lamb', 'beef', 'bread', 'seeds'],
+      shop: ['fish', 'crops', 'fruit', 'dates', 'honey', 'tea', 'wool', 'brick', 'glass', 'lamb', 'beef', 'bread', 'seeds'],
+      grand_market: ['fish', 'crops', 'fruit', 'dates', 'honey', 'tea', 'wool', 'brick', 'glass', 'lamb', 'beef', 'bread', 'seeds'],
       restaurant: ['bread', 'lamb', 'beef'],
       cafe: ['crops', 'tea'],
     };

@@ -68,6 +68,8 @@ export const WALKABLE_FIELD_THEMES = new Set<ThemeId>([
   'palm_grove',
   'tea_farm',
   'sheep_pasture',
+  'brick_kiln',
+  'glass_furnace',
   'pasture',
   'forest',
 ]);
@@ -197,6 +199,8 @@ export function getBuildingFootprintHalfExtents(
     case 'palm_grove':
     case 'tea_farm':
     case 'sheep_pasture':
+    case 'brick_kiln':
+    case 'glass_furnace':
     case 'pasture':
     case 'forest':
       return { halfW: 3.6, halfD: 3.6 };

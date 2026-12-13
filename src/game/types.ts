@@ -43,6 +43,8 @@ export type ThemeId =
   | 'apiary'
   | 'tea_farm'
   | 'sheep_pasture'
+  | 'brick_kiln'
+  | 'glass_furnace'
   | 'pasture'
   | 'sea'
   | 'well'
@@ -104,6 +106,8 @@ export type ResourceKey =
   | 'honey'
   | 'tea'
   | 'wool'
+  | 'brick'
+  | 'glass'
   | 'lamb'
   | 'beef'
   | 'bread'
@@ -142,6 +146,8 @@ export type TradedResourceKey =
   | 'honey'
   | 'tea'
   | 'wool'
+  | 'brick'
+  | 'glass'
   | 'lamb'
   | 'beef'
   | 'bread'
@@ -440,6 +446,8 @@ export interface BuildingStore {
   honey: number;
   tea: number;
   wool: number;
+  brick: number;
+  glass: number;
   lamb: number;
   beef: number;
 }
@@ -473,6 +481,8 @@ export type ChainResourceKey =
   | 'honey'
   | 'tea'
   | 'wool'
+  | 'brick'
+  | 'glass'
   | 'lamb'
   | 'beef';
 

@@ -32,6 +32,8 @@ export const MATCH_WEIGHTS: Partial<Record<ThemeId, MatchWeightRow>> = {
   pasture: { physical: 0.45, professional: 0.35, health: 0.2 },
   tea_farm: { physical: 0.45, professional: 0.35, health: 0.2 },
   sheep_pasture: { physical: 0.45, professional: 0.35, health: 0.2 },
+  brick_kiln: { physical: 0.55, professional: 0.3, health: 0.15 },
+  glass_furnace: { physical: 0.4, professional: 0.45, health: 0.15 },
   forest: { physical: 0.45, professional: 0.35, health: 0.2 },
   sea: { physical: 0.45, professional: 0.35, health: 0.2 },
   // Crafts & baking

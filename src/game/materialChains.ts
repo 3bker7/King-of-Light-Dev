@@ -56,7 +56,7 @@ export const MATERIAL_ANCHORS_SILVER: Readonly<Record<string, number>> = {
 };
 
 const TRADED = new Set<string>([
-  'fish', 'crops', 'wheat', 'flour', 'fruit', 'dates', 'honey', 'tea', 'wool', 'lamb', 'beef', 'bread',
+  'fish', 'crops', 'wheat', 'flour', 'fruit', 'dates', 'honey', 'tea', 'wool', 'brick', 'glass', 'lamb', 'beef', 'bread',
   'wood', 'water', 'stone', 'iron', 'copper', 'goldOre', 'gem', 'tools',
   'jewelry', 'oil', 'cotton', 'cloth', 'clothes', 'flax', 'hide',
   'leather', 'shoes', 'seeds',

@@ -760,6 +760,8 @@ export const OPERATING_GOOD_AR: Record<string, string> = {
   honey: 'عسل',
   tea: 'شاي',
   wool: 'صوف',
+  brick: 'طوب',
+  glass: 'زجاج',
   lamb: 'لحم ضأن',
   beef: 'لحم بقر',
   iron: 'حديد',

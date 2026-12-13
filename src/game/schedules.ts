@@ -61,6 +61,8 @@ export const EARLY_SHIFT_THEMES: ReadonlySet<ThemeId> = new Set<ThemeId>([
   'orchard',
   'tea_farm',
   'sheep_pasture',
+  'brick_kiln',
+  'glass_furnace',
   'sea',
   'grand_market',
   'shop',

@@ -52,6 +52,8 @@ const RESOURCE_COLORS: Record<TransportJob['resource'], number> = {
   honey: 0xe0a81c, // golden honey jars
   tea: 0x3f6b35, // tea leaf sacks
   wool: 0xe8e0cc, // pale wool bales
+  brick: 0xa84f32, // fired bricks
+  glass: 0x9fd4d8, // glass panes
   lamb: 0xc25e6e, // rose lamb crate
   beef: 0x8e3b46, // deep-red beef crate
 };
