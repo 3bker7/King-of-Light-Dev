@@ -334,3 +334,52 @@ export function judgeCosmeticDifference(cells: PathCellOutcome[]): {
       : 'بعد إزالة الأسماء النتائج تختلف — اختلاف في النوعية لا في الاسم',
   };
 }
+
+/** DeepSeek council objection (2026-12-13): composition similarity
+ *  counts shared founding constants (houses/palace/mosque/well/sea)
+ *  every kingdom must have, inflating similarity regardless of the
+ *  king's choices. Decision composition = PRIVATE slots only (what
+ *  citizens/king actually chose to found), reported BESIDE the old
+ *  families, never replacing them; compliance claimed on neither
+ *  alone until احمد approves the official metric. */
+export interface PrivateEvidence {
+  privateSlots: number;
+  privateThemes: Record<string, number>;
+  distinctOwners: number;
+  /** Largest single owner's share of private slots, 0..1. */
+  topOwnerShare: number;
+}
+export function privateEvidence(cubes: readonly DependenceCubeView[]): PrivateEvidence {
+  const themes: Record<string, number> = {};
+  const byOwner = new Map<number, number>();
+  let slots = 0;
+  for (const c of cubes) {
+    if (c.privateOwnerId == null) continue;
+    for (const t of [c.themeId, c.secondThemeId]) {
+      if (!t) continue;
+      themes[t] = (themes[t] ?? 0) + 1;
+      slots++;
+      byOwner.set(c.privateOwnerId, (byOwner.get(c.privateOwnerId) ?? 0) + 1);
+    }
+  }
+  const top = byOwner.size ? Math.max(...byOwner.values()) : 0;
+  return {
+    privateSlots: slots,
+    privateThemes: themes,
+    distinctOwners: byOwner.size,
+    topOwnerShare: slots > 0 ? top / slots : 0,
+  };
+}
+/** TVD similarity (1 - distance) of two compositions; null when
+ *  either side has no slots — unpublished, never 0 or 100. */
+export function compositionSimilarity(
+  a: Record<string, number>, b: Record<string, number>
+): number | null {
+  const ta = Object.values(a).reduce((x, v) => x + v, 0);
+  const tb = Object.values(b).reduce((x, v) => x + v, 0);
+  if (!ta || !tb) return null;
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  let sum = 0;
+  for (const k of keys) sum += Math.abs((a[k] ?? 0) / ta - (b[k] ?? 0) / tb);
+  return 1 - sum / 2;
+}

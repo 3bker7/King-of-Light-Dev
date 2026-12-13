@@ -10,7 +10,7 @@ import { applyConcession, concede, newConcession } from '../src/ai/noor-brain/ec
 let pass=0,fail=0;const check=(n:string,ok:boolean,d='')=>{ok?pass++:fail++;console.log(`${ok?'ok':'FAIL'} - ${n} ${ok?'':d}`);};
 const html=fs.readFileSync('index.html','utf8');
 check('index placeholder, no stale stamp',html.includes('إصدار __GAME_VERSION__')&&!/إصدار V3\.\d+/.test(html));
-check('GAME_VERSION is V3.129',GAME_VERSION==='V3.129',GAME_VERSION);
+check('GAME_VERSION is V3.130',GAME_VERSION==='V3.130',GAME_VERSION);
 const a=neutralAuthority();
 check('null rate -> cfg nominal 6%',nominalTaxRate(a,0.06)===0.06);
 check('no concession -> effective = nominal',effectiveTaxRate(a,0.06)===0.06);

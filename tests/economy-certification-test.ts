@@ -37,7 +37,7 @@ import { ageYears } from '../src/game/citizens';
 import { flooredWage } from '../src/game/payroll';
 import { canonicalSaveJson, firstSaveDifference, saveFingerprint } from '../src/game/integrationAudit';
 import type { GameState, TaxPolicyMode } from '../src/game/types';
-import { judgeSimilarityFamilies, judgeJusticeStop } from '../src/game/kingdomIdentity';
+import { judgeSimilarityFamilies, judgeJusticeStop, privateEvidence, compositionSimilarity } from '../src/game/kingdomIdentity';
 
 let pass = 0; let fail = 0;
 function check(name: string, ok: boolean, detail = '') {
@@ -131,6 +131,7 @@ interface RunResult {
   priceMinChar: number; priceMaxChar: number; pathMonopoly: number | null;
   fingerprint: string; finalSaveJson: string; ms: number;
   privateBuildings: number; buildingThemes: Record<string, number>;
+  privateThemes: Record<string, number>; privateOwners: number; privateTopOwnerShare: number;
   jobThemes: Record<string, number>; classShares: Record<string, number>;
   basketLivePerPersonGold: number; family4BasketGold: number; wageMinusFamily4Basket: number;
   productiveSeats: number; filledSeats: number;
@@ -288,6 +289,9 @@ function runCell(seed: number, pattern: string, resumeAtMonth = -1): RunResult {
     pathMonopoly: s.kingdomPath ? r2(s.kingdomPath.institutions.monopoly) : null,
     fingerprint: saveFingerprint(persisted), finalSaveJson, ms: Date.now() - t0,
     privateBuildings, buildingThemes, jobThemes, classShares,
+    privateThemes: privateEvidence(s.cubes).privateThemes,
+    privateOwners: privateEvidence(s.cubes).distinctOwners,
+    privateTopOwnerShare: r2(privateEvidence(s.cubes).privateSlots / Math.max(1, Object.values(jobThemes).reduce((a,v)=>a+v,0))), // seat capture = top private slots / productive seats, not /private (1 shop != capture)
     basketLivePerPersonGold, family4BasketGold: basketLivePerPersonGold * 4,
     wageMinusFamily4Basket: r2(s.minimumWageGold - basketLivePerPersonGold * 4),
     productiveSeats: Object.values(jobThemes).reduce((a,v)=>a+v,0), filledSeats: employedAdults,
@@ -406,7 +410,7 @@ if (PATTERN_NAMES.length > 1) {
     for (let i=0;i<cells.length;i++) for (let j=i+1;j<cells.length;j++) {
       const a=cells[i], b=cells[j];
       const f=(v:number|null)=>v===null?'null':`${r2((1-v)*100)}%`;
-      console.log(`DIVERGENCE seed=${seed} ${a.pattern}~${b.pattern} pathSim=${f(tvd(a.pathShares,b.pathShares))} buildingSim=${f(tvd(a.buildingThemes,b.buildingThemes))} jobSim=${f(tvd(a.jobThemes,b.jobThemes))} classSim=${f(tvd(a.classShares,b.classShares))} outcomeSim=${r2((1-outcomeDist(a,b))*100)}% overlapSim=${r2(kingdomSimilarity(a,b)*100)}%`);
+      console.log(`DIVERGENCE seed=${seed} ${a.pattern}~${b.pattern} pathSim=${f(tvd(a.pathShares,b.pathShares))} buildingSim=${f(tvd(a.buildingThemes,b.buildingThemes))} jobSim=${f(tvd(a.jobThemes,b.jobThemes))} classSim=${f(tvd(a.classShares,b.classShares))} outcomeSim=${r2((1-outcomeDist(a,b))*100)}% overlapSim=${r2(kingdomSimilarity(a,b)*100)}% decisionPrivateSim=${(()=>{const v=compositionSimilarity(a.privateThemes,b.privateThemes);return v===null?'null':r2(v*100)+'%';})()} privateOwners=${a.privateOwners}/${b.privateOwners} topOwner=${a.privateTopOwnerShare}/${b.privateTopOwnerShare}`);
     }
     // R-048/049/074/088: per-family raw verdict, no averaging;
     // justice stop independent of similarity.
@@ -423,7 +427,7 @@ if (PATTERN_NAMES.length > 1) {
       console.log(`FAMILY-VERDICT seed=${seed} pass=${verdict.pass} worst=${JSON.stringify(Object.fromEntries(Object.entries(verdict.worstByFamily).map(([k,v])=>[k,r2(v)])))}`);
       check(`seed ${seed}: similarity <15% every family (R-092)`, verdict.pass, verdict.crossingFamilies.join(','));
       for (const c of cells) {
-        const j = judgeJusticeStop({ arrearsGold: c.arrears, seatCaptureShare: 0, informationCaptureShare: 0, classImpoverished: false });
+        const j = judgeJusticeStop({ arrearsGold: c.arrears, seatCaptureShare: c.privateTopOwnerShare, informationCaptureShare: 0, classImpoverished: false });
         check(`seed ${seed} ${c.pattern}: justice stop clear (arrears)`, !j.stop, j.reasonsAr.join(','));
       }
     }
