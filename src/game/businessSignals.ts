@@ -56,7 +56,7 @@ export const SIGNAL_PRIORITY: Record<BusinessSignalKind, number> = {
  * job themes diverge materially by the kingdom's real path. */
 export const THEME_PATH: Partial<Record<ThemeId, EconomicPathKind>> = {
   wheat_farm: 'sustenance', mill: 'sustenance', bakery: 'sustenance',
-  pasture: 'sustenance', restaurant: 'sustenance', cafe: 'sustenance',
+  pasture: 'sustenance', restaurant: 'sustenance', cafe: 'sustenance', orchard: 'sustenance',
   weaver: 'craft', clothing_factory: 'craft', clothing_shop: 'craft',
   tannery: 'craft', shoe_workshop: 'craft', blacksmith: 'craft',
   carpenter: 'craft',
@@ -95,6 +95,7 @@ const THEME_AR: Partial<Record<ThemeId, string>> = {
   shop: 'محل',
   hotel: 'فندق',
   pasture: 'مرعى',
+  orchard: 'بستان فاكهة',
 };
 
 const RESOURCE_AR: Record<string, string> = {
@@ -106,13 +107,18 @@ const RESOURCE_AR: Record<string, string> = {
   clothes: 'ملابس',
   bread: 'خبز',
   crops: 'محاصيل',
+  fruit: 'فاكهة',
 };
 
 /**
  * Themes a citizen may request land for: every chain producer theme
  * (their recipes are the kingdom's real businesses) plus the two
- * classic private trades. Computed live — flax_farm, tannery and
- * shoe_workshop enter the pool the moment elements 4–6 register them.
+ * classic private trades. V3.141 measured expanding this pool to all
+ * THEME_PATH themes (cafe/restaurant/pasture/clothing_shop/carpenter):
+ * pasture founded then died, welfare employment 100 -> 80%, wallet
+ * poverty 6.67 -> 20%, decision similarity 27.78 -> 29.17% — rejected.
+ * Those themes need survival economics first, not pool entry alone.
+ * Orchard enters via its chain recipe (V3.141 fruit chain).
  */
 export function getRequestableBusinessThemes(): ThemeId[] {
   const pool = new Set<ThemeId>(Object.keys(CHAIN_RECIPES) as ThemeId[]);

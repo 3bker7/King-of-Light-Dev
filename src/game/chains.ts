@@ -263,6 +263,23 @@ export const CHAIN_RECIPES: Partial<Record<ThemeId, ChainRecipe>> = {
   // draw is abolished, so a venue with an empty kitchen store and an
   // empty warehouse stalls honestly instead of cooking from air.
   // Water stays a warehouse utility draw, like every chain building.
+  // V3.141 fruit chain (احمد 2026-12-13: many new resource chains,
+  // kingdoms specialize in certain resources, not everything):
+  // orchard 1 water -> 3 fruit / 150s (THEMES.orchard cycle), fruit
+  // travels by carried leg to the nearest broker shop (300g/550ml,
+  // shop 20kg cap binds), people buy it there, fruit price moves on
+  // the bourse (TRADED_RESOURCES). Sustenance-path specialization:
+  // a welfare kingdom founds orchards; a trade kingdom that does not
+  // still eats — crops/bread/fish substitute, and fruit can be
+  // imported through the shop/bourse at the live price (costly
+  // alternative, never hostage: no recipe requires fruit).
+  orchard: {
+    inputResource: null,
+    inputAmount: 0,
+    usesWarehouseWater: 1,
+    outputResource: 'fruit',
+    outputAmount: 3,
+  },
   cafe: {
     inputResource: 'crops',
     inputAmount: 1,
