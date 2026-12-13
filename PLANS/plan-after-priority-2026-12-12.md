@@ -106,3 +106,8 @@
 - V3.135: shared chain core broken by material-specialization deferral of hypothetical off-path completion (real need protected); decision similarity 53.33%->31.11% seed11 m12, still >15% FAIL all families; welfare poverty 1/15 declared, employment 100%. Next: similarity root continues (no-tax core born of real need; wheat x4 monoculture watch), economy cert, Flow, phone. Public V0.06.
 - V3.136: wheat-flood pipeline guard (intermediateOversupplied pending prune) + deferral extension; seed11 identical honestly, decision similarity 31.11% FAIL. Public V0.06.
 - V3.137: stale duplicate intermediate pending prune (first producer stands, no downstream consumer) + partner-financed requests do not consume treasury grant rhythm; decision similarity 31.11%->27.78% seed11 m12 still >15% FAIL all families, no-tax private 5->6 employment 14/17 income poverty 17.65%, wallet poverty 6/17=35.29% declared worse; partner-reserve cuts measured and rejected (similarity 48.61-61.90%). Next: founder capital without reserve weakening/convergence, wheat-owner liquidity, wheat flood horizon, economy cert, Flow, phone. Public V0.06.
+
+## تحديث V3.140 (2026-12-13)
+- إعفاء مالك قادر من بوابة شراء الوسيط: محفظة >= شهرين أجر طاقم ممتلئ، والتسوية ما زالت فوق شهر الأجر المحمي فقط؛ نفس المالك تحويل داخلي بلا فرق. قياس seed11: welfare تشغيل 86.67->100%، فقر محفظة 13.33->6.67%، فقر دخل صفر؛ no-tax مطابق V3.139؛ تشابه قرار خاص 26.67->27.78% معلن أسوأ ولسه فوق 15%.
+- تجارب مرفوضة بالقياس: سعر وسيط فعلي كامل/طلب فقط، إعفاء عند فراغ المدخل فقط.
+- لسه أحمر: تشابه <15% كل العائلات، رأس مال مؤسس no-tax، اعتماد اقتصاد، صور Flow، هاتف احمد، S17. العامة V0.06.

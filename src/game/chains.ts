@@ -291,17 +291,18 @@ export const CHAIN_RECIPES: Partial<Record<ThemeId, ChainRecipe>> = {
 export function brokerSidePrice(
   resource: string,
   midSilver: number,
-  side: 'bid' | 'ask'
+  side: 'bid' | 'ask',
+  quote?: { stock: number; capacity: number; competitors: number; cashSilver?: number }
 ): number {
   if (!(midSilver > 0)) return 0;
   const q = brokerQuote({
     resource: resource as TradedResourceKey,
     midSilver,
-    stock: 50,
-    capacity: 100,
-    cashSilver: Number.MAX_SAFE_INTEGER,
+    stock: quote?.stock ?? 50,
+    capacity: quote?.capacity ?? 100,
+    cashSilver: quote?.cashSilver ?? Number.MAX_SAFE_INTEGER,
     reputation: 50,
-    competitors: 1,
+    competitors: quote?.competitors ?? 1,
   });
   return side === 'bid' ? q.bidSilver : q.askSilver;
 }
@@ -324,17 +325,22 @@ export function brokerSidePrice(
 export function chainCycleLossMaking(
   themeId: ThemeId,
   prices?: PriceMap,
-  basis: 'mid' | 'broker' = 'mid'
+  basis: 'mid' | 'broker' = 'mid',
+  brokerPrice?: (resource: string, side: 'bid' | 'ask') => number
 ): boolean {
   const recipe = CHAIN_RECIPES[themeId];
   if (!recipe || !prices) return false;
   const priceOf = (r: string) =>
     (prices as Record<string, number>)[r] ?? 0;
   const outPrice = basis === 'broker'
-    ? brokerSidePrice(recipe.outputResource, priceOf(recipe.outputResource), 'bid')
+    ? brokerPrice
+      ? brokerPrice(recipe.outputResource, 'bid')
+      : brokerSidePrice(recipe.outputResource, priceOf(recipe.outputResource), 'bid')
     : priceOf(recipe.outputResource);
   const inPrice = (r: string) => basis === 'broker'
-    ? brokerSidePrice(r, priceOf(r), 'ask')
+    ? brokerPrice
+      ? brokerPrice(r, 'ask')
+      : brokerSidePrice(r, priceOf(r), 'ask')
     : priceOf(r);
   const outValue = outPrice * recipe.outputAmount;
   let inCost = 0;
@@ -353,6 +359,28 @@ export function chainCycleLossMaking(
   // pays for — counting it paused every wheat farm at wheat 3.5
   // (out 10.5 = seeds 6.5 + water 4) and collapsed the chain m15.
   return outValue > 0 && inCost > 0 && outValue <= inCost;
+}
+
+/** V3.140 solvent-owner broker-gate exemption. Measured seed11:
+ * V3.139's broker buy gate restored no-tax poverty but cut
+ * welfare employment 100 -> 86.67% (seats 15 -> 13): solvent
+ * welfare owners were blocked from cycles their purse could
+ * carry while keeping a full extra month of crew wages beyond
+ * the protected float. An owner holding at least TWO months of
+ * his filled crew's wage bill may choose the cycle; settlement
+ * still spends only above the one-month float (V3.112), so no
+ * wage money is risked and no money is created. A same-owner
+ * shop->producer leg pays no spread at all. Actual-stock ask
+ * variants were measured and rejected (welfare poverty and/or
+ * no-tax poverty and similarity all worsened). */
+export function brokerBuyGateExempt(
+  sameOwner: boolean,
+  ownerPurseSilver: number,
+  wageFloatGold: number
+): boolean {
+  return sameOwner
+    || (wageFloatGold > 0
+      && ownerPurseSilver >= wageFloatGold * 200);
 }
 
 /**
@@ -2569,6 +2597,47 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     typeof cube?.privateOwnerId === 'number'
       ? cube.privateOwnerId
       : 'treasury';
+  // V3.140: actual broker quote for ORDER pricing, extracted so
+  // competitor counts are tick-cached (stock/cash stay live).
+  // The margin gate keeps V3.139's neutral quote: actual-stock
+  // ask variants measured worse on poverty/similarity.
+  const brokerCompetitors = new Map<number, number>();
+  const brokerUnitPriceFor = (
+    brokerKey: string,
+    brokerCube: Cube,
+    resource: ChainResourceKey,
+    side: 'bid' | 'ask',
+    fallbackMid = 0
+  ): number => {
+    const mid = input.prices?.[resource as TradedResourceKey] ?? fallbackMid;
+    if (!(mid > 0)) return 0;
+    const owner = ownerOfCube(brokerCube);
+    const citizen = typeof owner === 'number'
+      ? citizens?.find((c) => c.id === owner) : undefined;
+    const cashSilver = citizen
+      ? citizen.wealth * 100 + (citizen.wageSilver ?? 0)
+      : goldSlice
+        ? goldSlice.gold * 100 + (goldSlice.treasurySilver ?? 0)
+        : 0;
+    let competitors = brokerCompetitors.get(brokerCube.id);
+    if (competitors === undefined) {
+      competitors = 0;
+      for (const c of cubes) {
+        if (c.id === brokerCube.id || c.owner !== 'player') continue;
+        if (c.themeId === 'shop' || c.themeId === 'grand_market'
+          || c.secondThemeId === 'shop'
+          || c.secondThemeId === 'grand_market') competitors += 1;
+      }
+      brokerCompetitors.set(brokerCube.id, competitors);
+    }
+    const brokerStock = storeOf(brokerKey)[resource];
+    return brokerSidePrice(resource, mid, side, {
+      stock: brokerStock,
+      capacity: Math.max(1, brokerStock + freeUnitsFor(brokerKey, resource)),
+      competitors,
+      cashSilver,
+    });
+  };
   // The owner SEAT is resolved live at delivery: the frozen order keeps
   // the price and the direction, but an inheritance hands the operator
   // seat to the heir, so the citizen id frozen at dispatch may already
@@ -3426,13 +3495,39 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       const fromTheme0 = fromKey === 'warehouse'
         ? null
         : slotTheme(fromCube, (Number(fromKey.split(':')[1]) || 0) as SlotIndex);
-      const basis = fromTheme0 === 'shop' || fromTheme0 === 'grand_market'
-        ? 'broker' as const
-        : 'mid' as const;
+      const isBrokerSource = fromTheme0 === 'shop'
+        || fromTheme0 === 'grand_market';
       if (destTheme0 && destRecipe
         && (destRecipe.inputResource === resource
-          || destRecipe.altInputResource === resource)
-        && chainCycleLossMaking(destTheme0, input.prices, basis)) return false;
+          || destRecipe.altInputResource === resource)) {
+        if (!isBrokerSource) {
+          if (chainCycleLossMaking(destTheme0, input.prices)) return false;
+        } else if (chainCycleLossMaking(destTheme0, input.prices, 'broker')) {
+          // Only a cycle the broker basis would block pays the
+          // exemption lookup (ads/citizen scan) — hot-path guard.
+          const destOwner = ownerOfCube(destCube);
+          const wageFloatGold = typeof destOwner === 'number'
+            ? (input.privateAds ?? []).reduce((sum, ad) =>
+              ad && ad.ownerId === destOwner && ad.filledBy != null
+                ? sum + Math.max(0, Math.floor(ad.wage || 0)) : sum, 0)
+            : 0;
+          const destCitizen = typeof destOwner === 'number'
+            ? citizens?.find((c) => c.id === destOwner) : undefined;
+          const destPurseSilver = destCitizen
+            ? Math.max(0, Math.floor(destCitizen.wealth || 0)) * 100
+              + Math.max(0, destCitizen.wageSilver || 0)
+            : 0;
+          const exempt = brokerBuyGateExempt(
+            ownerOfCube(fromCube) === destOwner,
+            destPurseSilver,
+            wageFloatGold
+          );
+          // Exempt owners still obey the live-mid margin law: a
+          // cycle losing even before the spread never buys.
+          if (!exempt
+            || chainCycleLossMaking(destTheme0, input.prices)) return false;
+        }
+      }
     }
     // V3.77: destination physical room (20/40 kg, 40/80 L, inbound reserved)
     // is a hard gate at dispatch — never promise beyond capacity.
@@ -3464,33 +3559,11 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     const fromTheme = themeOfKey(fromKey, fromCube);
     const destTheme = themeOfKey(destKey, destCube);
     const isBroker = (t: ThemeId | null) => t === 'shop' || t === 'grand_market';
-    const brokerUnitPrice = (brokerKey: string, brokerCube: Cube, side: 'bid' | 'ask'): number => {
-      const owner = ownerOfCube(brokerCube);
-      const citizen = typeof owner === 'number' ? citizens?.find((c) => c.id === owner) : undefined;
-      const cashSilver = citizen
-        ? citizen.wealth * 100 + (citizen.wageSilver ?? 0)
-        : goldSlice
-          ? goldSlice.gold * 100 + (goldSlice.treasurySilver ?? 0)
-          : 0;
-      let competitors = 0;
-      for (const c of cubes) {
-        if (c.id === brokerCube.id || c.owner !== 'player') continue;
-        if (isBroker(c.themeId) || isBroker(c.secondThemeId)) competitors += 1;
-      }
-      const brokerStock = storeOf(brokerKey)[resource];
-      const q = brokerQuote({
-        resource: resource as TradedResourceKey,
-        midSilver: input.prices?.[resource as TradedResourceKey] ?? wholesalePrice(resource as TradedResourceKey, input.prices) / 0.8,
-        stock: brokerStock,
-        // V3.77: fill is PHYSICAL — a shop full by weight/volume bids
-        // down and stops buying even at low unit counts.
-        capacity: Math.max(1, brokerStock + freeUnitsFor(brokerKey, resource)),
-        cashSilver,
-        reputation: 50,
-        competitors,
-      });
-      return side === 'bid' ? q.bidSilver : q.askSilver;
-    };
+    const brokerUnitPrice = (brokerKey: string, brokerCube: Cube, side: 'bid' | 'ask'): number =>
+      // Order pricing historically falls back to wholesale/0.8 when
+      // no live price exists; the margin gate above never does.
+      brokerUnitPriceFor(brokerKey, brokerCube, resource, side,
+        wholesalePrice(resource as TradedResourceKey, input.prices) / 0.8);
     let order: TransportOrder | undefined;
     if (goldSlice) {
       const payee = ownerOfCube(fromCube);
