@@ -2631,8 +2631,25 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     const sessionActive = goalNow !== null && (action.type === 'TICK' || action.type === 'RECORD_OPEN_GOAL_EVENT' || (next.openGoals?.loginDaysMonth ?? []).includes(openGoalPeriodKeys(goalNow).dayKey));
     if (goalNow !== null && next !== state && sessionActive) {
       const employed = next.citizens.filter((c) => c.jobCubeId !== null && c.jobThemeId !== null).length;
-      const ev: OpenGoalEvent = { employed, actionKind: action.type === 'TICK' ? undefined : action.type, localTrade: action.type === 'TRADE_RESOURCE', contractAction: ['ACCEPT_SUPPLY_OFFER','DELIVER_SUPPLY_CONTRACT','SETTLE_SUPPLY_CONTRACT'].includes(action.type) };
-      if (action.type === 'RECORD_OPEN_GOAL_EVENT') Object.assign(ev, action.event);
+      // Anti-cheat (Ahmed): goals count only OBSERVED success diffs,
+      // never the mere dispatch of an action. A failed trade/contract/
+      // market action (toast-only state change) earns nothing.
+      const localTradeMoved = action.type === 'TRADE_RESOURCE' && (next.warehouse[action.resource] ?? 0) !== (state.warehouse[action.resource] ?? 0);
+      const contractMoved = ['ACCEPT_SUPPLY_OFFER','DELIVER_SUPPLY_CONTRACT','SETTLE_SUPPLY_CONTRACT'].includes(action.type)
+        && JSON.stringify(next.supplyContracts ?? []) !== JSON.stringify(state.supplyContracts ?? []);
+      const ev: OpenGoalEvent = { employed, actionKind: action.type === 'TICK' ? undefined : action.type, localTrade: localTradeMoved, contractAction: contractMoved };
+      if (action.type === 'RECORD_OPEN_GOAL_EVENT') {
+        // World-layer events are whitelisted: only receipt-backed
+        // player-trade / alliance / neighbor-help facts may enter.
+        // Internal facts (collected, playedMs, buildings, invest,
+        // world buy/sell, employed, actionKind) are derived from
+        // state diffs above/below and can never be injected.
+        const e = action.event;
+        if (typeof e.tradePlayerId === 'string' && e.tradePlayerId) ev.tradePlayerId = e.tradePlayerId;
+        if (typeof e.allianceMembers === 'number' && Number.isFinite(e.allianceMembers)) ev.allianceMembers = e.allianceMembers;
+        if (e.helpNeighbor === true) ev.helpNeighbor = true;
+        if (typeof e.receiptId === 'string' && e.receiptId) ev.receiptId = e.receiptId;
+      }
       if (action.type === 'TICK') {
         let inflow = 0;
         for (const k of Object.keys(next.warehouse)) inflow += Math.max(0, (next.warehouse[k as keyof typeof next.warehouse] ?? 0) - (state.warehouse[k as keyof typeof state.warehouse] ?? 0));
@@ -2641,8 +2658,11 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       }
       const themeCount = (st: GameState) => st.cubes.reduce((n, c) => n + (c.themeId ? 1 : 0) + (c.secondThemeId ? 1 : 0), 0);
       if (action.type === 'PLACE_THEME' || action.type === 'PLACE_THEME_WITH_LAND') ev.buildingsBuilt = Math.max(0, themeCount(next) - themeCount(state));
-      if (action.type === 'RESERVE_MARKET_LISTING') ev.worldSell = true;
-      if (action.type === 'APPLY_MARKET_PURCHASE') { ev.worldBuy = true; if (action.receiptId) { ev.tradePlayerId = action.sellerNameAr; ev.receiptId = action.receiptId; } }
+      const receiptApplied = typeof (action as { receiptId?: unknown }).receiptId === 'string'
+        && (next.appliedMarketReceiptIds ?? []).includes((action as { receiptId: string }).receiptId)
+        && !(state.appliedMarketReceiptIds ?? []).includes((action as { receiptId: string }).receiptId);
+      if (action.type === 'RESERVE_MARKET_LISTING' && receiptApplied) ev.worldSell = true;
+      if (action.type === 'APPLY_MARKET_PURCHASE' && receiptApplied) { ev.worldBuy = true; ev.tradePlayerId = action.sellerNameAr; ev.receiptId = action.receiptId; }
       if (action.type === 'RESOLVE_LAND_REQUEST' && action.approve && next.decrees.length > state.decrees.length) {
         const req = state.landRequests.find((r) => r.id === action.requestId);
         if (req) ev.investGold = req.totalCost;
