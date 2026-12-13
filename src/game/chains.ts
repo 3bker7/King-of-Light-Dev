@@ -1066,8 +1066,17 @@ function emptyStore(): BuildingStore {
  * injected by harnesses) may carry only the Prompt 7 fields, and chain
  * arithmetic must never see undefined.
  */
+// V3.158 perf: identity set of stores already proven complete and
+// normalized, so a chain tick can share them copy-on-write instead
+// of validating + cloning every store every second. A store enters
+// only through normalizeStore/emptyStore output below; any forged
+// or partial object misses the set and takes the exact rebuild.
+const NORMALIZED_STORES = new WeakSet<BuildingStore>();
+export function isNormalizedStore(store: BuildingStore): boolean {
+  return NORMALIZED_STORES.has(store);
+}
 export function normalizeStore(store: Partial<BuildingStore> | undefined): BuildingStore {
-  if (!store) return emptyStore();
+  if (!store) { const e = emptyStore(); NORMALIZED_STORES.add(e); return e; }
   // V3.114 perf: a complete, already-normalized store (the tick-to-
   // tick common case) clones by spread; anything partial/forged
   // takes the exact rebuild path below, extra keys dropped as before.
@@ -1080,15 +1089,18 @@ export function normalizeStore(store: Partial<BuildingStore> | undefined): Build
       }
     }
   }
-  if (complete) return { ...(store as BuildingStore) };
+  if (complete) { const c = { ...(store as BuildingStore) }; NORMALIZED_STORES.add(c); return c; }
   const out = emptyStore();
   for (const key of CHAIN_RESOURCE_KEYS) {
     const value = store[key];
     out[key] =
       typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0;
   }
+  NORMALIZED_STORES.add(out);
   return out;
 }
+
+const EMPTY_STORE_READ: BuildingStore = emptyStore();
 
 export function slotTheme(cube: Cube, slot: SlotIndex): ThemeId | null {
   return slot === 0 ? cube.themeId : cube.secondThemeId;
@@ -2551,7 +2563,16 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   const tick = input.chains.tick + 1;
 
   const stores: Record<string, BuildingStore> = {};
-  for (const [k, v] of Object.entries(input.chains.stores)) stores[k] = normalizeStore(v);
+  // V3.158 perf: copy-on-write stores. A proven-normalized input
+  // store is shared by reference until storeOf (the only mutation
+  // door) clones it once; untouched stores keep identity across
+  // ticks, exactly like V3.153 cubes. Partial/forged stores still
+  // normalize eagerly, and input stores are never written.
+  const ownedStoreKeys = new Set<string>();
+  for (const [k, v] of Object.entries(input.chains.stores)) {
+    if (v && isNormalizedStore(v)) stores[k] = v;
+    else { stores[k] = normalizeStore(v); ownedStoreKeys.add(k); }
+  }
   const progress: Record<string, number> = { ...input.chains.progress };
   const totals: ChainTotals = { ...input.chains.totals };
   let jobs: TransportJob[] = input.chains.jobs.map((j) => ({ ...j }));
@@ -2627,9 +2648,18 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   };
 
   const storeOf = (key: string): BuildingStore => {
-    if (!stores[key]) stores[key] = emptyStore();
+    if (!stores[key]) { stores[key] = normalizeStore(undefined); ownedStoreKeys.add(key); }
+    else if (!ownedStoreKeys.has(key)) {
+      const clone = { ...stores[key] };
+      NORMALIZED_STORES.add(clone);
+      stores[key] = clone;
+      ownedStoreKeys.add(key);
+    }
     return stores[key];
   };
+  // Read-only door: never clones, never creates. Missing = zeros.
+  const readStoreOf = (key: string): BuildingStore =>
+    stores[key] ?? EMPTY_STORE_READ;
 
   const cubeById = cubeLookup(cubes);
   const validKeys = input.validSlotKeysHint ?? chainSlotKeys(cubes);
@@ -2782,7 +2812,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     }
   };
   const effectiveStockOf = (key: string): StockMap => {
-    const out: StockMap = { ...storeOf(key) };
+    const out: StockMap = { ...readStoreOf(key) };
     for (const [good, qty] of Object.entries(inboundStockOf(key))) {
       const g = good as ChainResourceKey;
       out[g] = (out[g] ?? 0) + (qty ?? 0);
@@ -2794,7 +2824,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   // same per-good summed quantity, non-positive sums skipped,
   // unknown inbound goods ignored, integer weights/volumes.
   const effectiveUsageOf = (key: string): StorageCapacity => {
-    const store = storeOf(key);
+    const store = readStoreOf(key);
     const inbound = inboundStockOf(key);
     let weightGrams = 0, volumeMl = 0;
     for (const [good, phys] of PHYSICAL_ROWS) {
@@ -2809,14 +2839,14 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   /** Units of `resource` that may still be dispatched INTO `key`. */
   const freeUnitsFor = (key: string, resource: ChainResourceKey): number => {
     const perGood = STORE_CAPACITY_PER_GOOD
-      - (storeOf(key)[resource] ?? 0)
+      - (readStoreOf(key)[resource] ?? 0)
       - (inboundStockOf(key)[resource] ?? 0);
     const capacity = capacityForTheme(themeOfSlotKey(key));
     if (!capacity) return Math.max(0, perGood);
     // Houses unification: a shop/warehouse stops by weight/volume
     // alone — the legacy 600 count never contradicts the actual
     // capacity stop reason (capacityStop in houses.ts names it).
-    const store = storeOf(key);
+    const store = readStoreOf(key);
     const inbound = inboundStockOf(key);
     // Broker reserve: finished/retail goods may not evict the chain
     // inputs (seeds/wheat/flour minimums) from a 20 kg shop — without
@@ -2929,7 +2959,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       }
     }
     const competitors = brokerCubeTotal - (brokerCubesById.get(brokerCube.id) ?? 0);
-    const brokerStock = storeOf(brokerKey)[resource];
+    const brokerStock = readStoreOf(brokerKey)[resource];
     return brokerSidePrice(resource, mid, side, {
       stock: brokerStock,
       capacity: Math.max(1, brokerStock + freeUnitsFor(brokerKey, resource)),
@@ -2996,7 +3026,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
               : firstCycleInputAllowance(
                   themeOfSlotKey(job.toKey),
                   job.resource,
-                  storeOf(job.toKey)[job.resource] ?? 0
+                  readStoreOf(job.toKey)[job.resource] ?? 0
                 );
           const accepted = Math.min(
             job.amount,
@@ -3953,7 +3983,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         side: isBroker(destTheme) || destKey === 'warehouse' ? 'supply' : 'demand',
         stock: destKey === 'warehouse'
           ? Math.max(0, Math.floor(warehouse[resource as TradedResourceKey] ?? 0))
-          : storeOf(destKey)[resource],
+          : readStoreOf(destKey)[resource],
       });
     }
     const phys = GOOD_PHYSICAL[resource];
@@ -4381,7 +4411,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       const whCube = cubeById.get(wh.cubeId);
       if (!whCube) continue;
       const plan = planReplenishment({
-        warehouse: { ...wh, stock: { ...storeOf(wh.key) } },
+        warehouse: { ...wh, stock: { ...readStoreOf(wh.key) } },
         shops: linked,
         tick,
         agreements: input.chains.storageAgreements,
@@ -4399,12 +4429,12 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         // never a legacy leg carried by nobody.
         const pathCells = findChainPathCells(cubes, destCube, whCube, input.bridges, routeSignature);
         const carrier = pathCells !== null
-          && storeOf(wh.key)[t.good] >= t.qty
+          && readStoreOf(wh.key)[t.good] >= t.qty
           && physicalRoomFor(t.toKey, t.good, t.qty)
           ? claimCarrier(whCube.id, destCube.id)
           : null;
         if (citizens && pathCells !== null && !carrier
-          && storeOf(wh.key)[t.good] >= t.qty
+          && readStoreOf(wh.key)[t.good] >= t.qty
           && physicalRoomFor(t.toKey, t.good, t.qty)) {
           noteCarrierWait(t.good, wh.key, t.toKey);
         }
@@ -4451,9 +4481,9 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         for (const good of ['seeds', 'bread', 'wheat', 'flour'] as const) {
           if (jobs.length >= MAX_ACTIVE_JOBS) break;
           const phys = GOOD_PHYSICAL[good];
-          const whHave = storeOf(wh.key)[good] + inboundReserved(wh.key, good);
+          const whHave = readStoreOf(wh.key)[good] + inboundReserved(wh.key, good);
           const shopShort = linked.some(
-            (shop) => ((storeOf(shop.key)[good] ?? 0)
+            (shop) => ((readStoreOf(shop.key)[good] ?? 0)
               + (inboundStockOf(shop.key)[good] ?? 0)) < phys.minStock
           );
           if (!shopShort || whHave >= phys.minStock) continue;
@@ -4520,7 +4550,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       );
       for (const good of ['bread', 'crops', 'fruit', 'dates', 'honey', 'fish', 'clothes', 'shoes'] as ChainResourceKey[]) {
         if (distributed.has(`${shop.key}:${good}`)) continue;
-        const excess = Math.floor(storeOf(shop.key)[good] ?? 0) - GOOD_PHYSICAL[good].targetStock;
+        const excess = Math.floor(readStoreOf(shop.key)[good] ?? 0) - GOOD_PHYSICAL[good].targetStock;
         if (excess <= 0) continue;
         for (const wh of ownWarehouses) {
           const whCube = cubeById.get(wh.cubeId);
@@ -4539,7 +4569,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     for (const entry of chainSlots) {
       if (entry.themeId !== 'wheat_farm') continue;
       const destKey = makeSlotKey(entry.cube.id, entry.slot);
-      const have = storeOf(destKey).seeds + inboundReserved(destKey, 'seeds');
+      const have = readStoreOf(destKey).seeds + inboundReserved(destKey, 'seeds');
       if (have >= 8 || (warehouse.seeds ?? 0) <= 0) continue;
       const amount = Math.min(CARRY_BATCH, warehouse.seeds ?? 0, 8 - have);
       if (amount <= 0) continue;
