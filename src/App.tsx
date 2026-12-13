@@ -36,6 +36,8 @@ import { Ticker } from './components/Ticker';
 import { Toasts } from './components/Toasts';
 import { FullscreenRetryChip } from './components/FullscreenControls';
 import { TopBar } from './components/TopBar';
+import { HudDetailsPanel, type HudDetailKind } from './components/HudDetailsPanel';
+import type { SatisfactionFixTarget } from './game/hudDetails';
 import { StockOverlay } from './components/StockOverlay';
 import { DevNewsPanel } from './components/DevNewsPanel';
 import { PerfOverlayChip } from './components/perf';
@@ -452,6 +454,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // Single coherent UI overlay state — ALL panels closed by default on load
   const [selectedCubeId, setSelectedCubeId] = useState<number | null>(null);
   const [selectedCitizenId, setSelectedCitizenId] = useState<number | null>(null);
+  // V3.198 (احمد): HUD vital details panel (gold/population/satisfaction/stars).
+  const [hudDetail, setHudDetail] = useState<HudDetailKind | null>(null);
   const [followCitizenId, setFollowCitizenId] = useState<number | null>(null);
   const [citizenInfo, setCitizenInfo] = useState<CitizenInfo | null>(null);
   const [kingdomCardOpen, setKingdomCardOpen] = useState(false);
@@ -3713,6 +3717,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           void refreshEmbassyAndMapState();
         }}
         onOpenAdvisor={() => handleOpenAdvisor()}
+        onOpenHudDetail={(kind) => setHudDetail(kind)}
         onOpenBourse={() => {
           closeScenePanelsOnPhone();
           setBourseModalOpen(true);
@@ -3725,6 +3730,33 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           setSettingsModalOpen(true);
         }}
       />
+
+      {hudDetail && (
+        <HudDetailsPanel
+          kind={hudDetail}
+          state={state}
+          onClose={() => setHudDetail(null)}
+          onOpenCitizen={(citizenId) => {
+            setHudDetail(null);
+            setSelectedCitizenId(citizenId);
+          }}
+          onFix={(target: SatisfactionFixTarget) => {
+            if (target.kind === 'gold') {
+              setHudDetail('gold');
+              return;
+            }
+            setHudDetail(null);
+            if (target.kind === 'cube') {
+              setSelectedCubeId(target.cubeId);
+              worldRef.current?.focusOnCube(target.cubeId);
+            } else if (target.kind === 'build') {
+              handleFixHint(target.themeId as ThemeId);
+            } else {
+              handleOpenAdvisor();
+            }
+          }}
+        />
+      )}
 
       {/* Gold Bourse News Ticker */}
       <Ticker

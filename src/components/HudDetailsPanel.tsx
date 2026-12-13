@@ -1,0 +1,258 @@
+import { Star, X } from 'lucide-react';
+import {
+  goldLedgerSummary,
+  kingdomStars,
+  satisfactionReasons,
+  type SatisfactionFixTarget,
+} from '../game/hudDetails';
+import type { GameState } from '../game/types';
+
+export type HudDetailKind = 'gold' | 'population' | 'satisfaction' | 'stars';
+
+const TITLES: Record<HudDetailKind, string> = {
+  gold: 'سجل الذهب — الوارد والصادر',
+  population: 'السجل المدني',
+  satisfaction: 'ليه الرضا كده؟ الأسباب والإصلاح',
+  stars: 'نجوم المملكة — تأثيرها في العالم',
+};
+
+/**
+ * V3.198 (احمد): tapping a HUD vital opens its real details.
+ * Gold -> in/out ledger; satisfaction -> real reasons, tapping a
+ * reason fixes/guides to the required place with advice; population
+ * -> civil registry; stars -> world impact across all aspects of
+ * life (every kingdom starts at 0).
+ */
+export function HudDetailsPanel({
+  kind,
+  state,
+  onClose,
+  onFix,
+  onOpenCitizen,
+}: {
+  kind: HudDetailKind;
+  state: GameState;
+  onClose: () => void;
+  onFix: (target: SatisfactionFixTarget) => void;
+  onOpenCitizen: (citizenId: number) => void;
+}) {
+  return (
+    <div
+      dir="rtl"
+      className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-black/45 p-2"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-md max-h-[86dvh] overflow-y-auto rounded-2xl bg-[#FBF3DF] border-2 border-[#C9962E] shadow-2xl p-4 text-[#2B2118]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <h2 className="text-base font-black">{TITLES[kind]}</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="إغلاق"
+            className="min-w-11 min-h-11 flex items-center justify-center rounded-xl bg-[#14524A] text-white"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {kind === 'gold' && <GoldBody state={state} />}
+        {kind === 'population' && (
+          <RegistryBody state={state} onOpenCitizen={onOpenCitizen} />
+        )}
+        {kind === 'satisfaction' && (
+          <SatisfactionBody state={state} onFix={onFix} />
+        )}
+        {kind === 'stars' && <StarsBody state={state} />}
+      </div>
+    </div>
+  );
+}
+
+function GoldBody({ state }: { state: GameState }) {
+  const summary = goldLedgerSummary(state.ledger);
+  return (
+    <div>
+      <div className="grid grid-cols-3 gap-2 text-center mb-3">
+        <div className="rounded-xl bg-[#E3F3E6] border border-[#9CD0A7] p-2">
+          <div className="text-[11px] font-bold">الوارد</div>
+          <div className="font-black tabular-nums-latin text-[#2D6E3B]">
+            +{summary.inTotal}
+          </div>
+        </div>
+        <div className="rounded-xl bg-[#FBE7E3] border border-[#E5A79B] p-2">
+          <div className="text-[11px] font-bold">الصادر</div>
+          <div className="font-black tabular-nums-latin text-[#9C3A2B]">
+            −{summary.outTotal}
+          </div>
+        </div>
+        <div className="rounded-xl bg-[#EFE2C2] border border-[#C9962E] p-2">
+          <div className="text-[11px] font-bold">خزينة الآن</div>
+          <div className="font-black tabular-nums-latin">{state.gold}</div>
+        </div>
+      </div>
+      {summary.recent.length === 0 ? (
+        <p className="text-sm font-bold">لا حركات مسجلة بعد.</p>
+      ) : (
+        <ul className="space-y-1.5">
+          {summary.recent.map((e) => (
+            <li
+              key={e.id}
+              className="flex items-center justify-between gap-2 rounded-lg bg-white/60 border border-[#E2D3AC] px-2.5 py-2 text-[13px]"
+            >
+              <span className="font-bold leading-snug">
+                {e.labelAr}
+                <span className="block text-[11px] text-[#8A7759] tabular-nums-latin">
+                  يوم {e.day}
+                </span>
+              </span>
+              <span
+                className={`font-black tabular-nums-latin shrink-0 ${
+                  e.amount >= 0 ? 'text-[#2D6E3B]' : 'text-[#9C3A2B]'
+                }`}
+              >
+                {e.amount >= 0 ? '+' : '−'}
+                {Math.abs(e.amount)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function RegistryBody({
+  state,
+  onOpenCitizen,
+}: {
+  state: GameState;
+  onOpenCitizen: (citizenId: number) => void;
+}) {
+  const citizens = state.citizens ?? [];
+  return (
+    <div>
+      <p className="text-sm font-bold mb-2">
+        السكان المسجلون: <span className="tabular-nums-latin">{state.population}</span>
+        {' — '}اضغط أي مواطن لفتح بطاقته.
+      </p>
+      {citizens.length === 0 ? (
+        <p className="text-sm font-bold">لا مواطنين مسجلين بعد.</p>
+      ) : (
+        <ul className="space-y-1.5">
+          {citizens.map((c) => (
+            <li key={c.id}>
+              <button
+                type="button"
+                onClick={() => onOpenCitizen(c.id)}
+                className="w-full min-h-11 flex items-center justify-between gap-2 rounded-lg bg-white/60 border border-[#E2D3AC] px-2.5 py-2 text-right text-[13px] font-bold"
+              >
+                <span>{c.name}</span>
+                <span className="text-[11px] text-[#8A7759]">
+                  {c.jobThemeId ? 'يعمل' : 'بلا عمل'} ·{' '}
+                  {c.homeCubeId !== null ? 'مسكن' : 'بلا مسكن'}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function SatisfactionBody({
+  state,
+  onFix,
+}: {
+  state: GameState;
+  onFix: (target: SatisfactionFixTarget) => void;
+}) {
+  const reasons = satisfactionReasons(state);
+  return (
+    <div>
+      <p className="text-sm font-bold mb-2">
+        الرضا الآن <span className="tabular-nums-latin">{state.satisfaction}</span> —
+        الأساسيات بتكمل بعض، وأضعف أساس بيقفل الرضا. اضغط السبب عشان تروح
+        لمكان الإصلاح.
+      </p>
+      <ul className="space-y-2">
+        {reasons.map((r) => (
+          <li key={r.id}>
+            <button
+              type="button"
+              onClick={() => onFix(r.fix)}
+              className="w-full text-right rounded-xl bg-white/70 border border-[#E2D3AC] p-3 min-h-11"
+            >
+              <span className="flex items-center justify-between gap-2">
+                <span className="font-black">{r.labelAr}</span>
+                <span className="font-black tabular-nums-latin">{r.score}/100</span>
+              </span>
+              <span className="block h-2 rounded-full bg-[#E8DEC8] overflow-hidden my-1.5">
+                <span
+                  className={`block h-full ${r.score >= 60 ? 'bg-[#4C9A5B]' : r.score >= 35 ? 'bg-[#E0A83C]' : 'bg-[#D95F4B]'}`}
+                  style={{ width: `${Math.max(0, Math.min(100, r.score))}%` }}
+                />
+              </span>
+              <span className="block text-[13px] font-bold leading-snug">{r.reasonAr}</span>
+              <span className="block text-[12px] text-[#6F5C43] leading-snug mt-1">
+                💡 {r.adviceAr}
+              </span>
+              <span className="block text-[12px] font-black text-[#14524A] mt-1">
+                اضغط للإصلاح والذهاب للمكان المطلوب ←
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function StarsBody({ state }: { state: GameState }) {
+  const { stars, aspects } = kingdomStars(state);
+  return (
+    <div>
+      <div className="flex items-center justify-center gap-1 mb-1" aria-label={`${stars} نجوم`}>
+        {[0, 1, 2, 3, 4].map((i) => (
+          <Star
+            key={i}
+            className={`w-8 h-8 ${
+              stars >= i + 1
+                ? 'text-[#E6B64B] fill-[#E6B64B]'
+                : stars >= i + 0.5
+                  ? 'text-[#E6B64B] fill-[#E6B64B]/40'
+                  : 'text-[#C9B98F]'
+            }`}
+          />
+        ))}
+      </div>
+      <p className="text-center text-sm font-bold mb-3">
+        <span className="tabular-nums-latin">{stars}</span> نجمة — كل مملكة تبدأ من
+        صفر، والنجوم بتتكسب بتأثير حقيقي في العالم في كل نواحي الحياة. السمعة{' '}
+        <span className="tabular-nums-latin">{Math.round(state.reputation)}</span>.
+      </p>
+      <ul className="space-y-2">
+        {aspects.map((a) => (
+          <li key={a.id} className="rounded-xl bg-white/70 border border-[#E2D3AC] p-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-black">{a.labelAr}</span>
+              <span className="font-black tabular-nums-latin">
+                {Math.round(a.value * 100)}%
+              </span>
+            </div>
+            <div className="h-2 rounded-full bg-[#E8DEC8] overflow-hidden my-1.5">
+              <div
+                className="h-full bg-[#C9962E]"
+                style={{ width: `${Math.round(a.value * 100)}%` }}
+              />
+            </div>
+            <div className="text-[12px] font-bold text-[#6F5C43]">{a.detailAr}</div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

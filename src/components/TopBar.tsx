@@ -60,6 +60,8 @@ import type { CloudSyncStatus, OnlineWorldUser } from '../net/worldTypes';
 import { compactHeaderNumber } from './headerLayout';
 import { FpsChip } from './perf';
 import { ResourceIcon } from './ResourceIcon';
+import { kingdomStars } from '../game/hudDetails';
+import type { HudDetailKind } from './HudDetailsPanel';
 
 interface TopBarProps {
   state: GameState;
@@ -76,6 +78,8 @@ interface TopBarProps {
   onOpenAdvisor: () => void;
   onOpenBourse: () => void;
   onOpenSettings: () => void;
+  /** V3.198 (احمد): tapping a HUD vital opens its real details. */
+  onOpenHudDetail?: (kind: HudDetailKind) => void;
   /** Combined unread count (dev-news unread + actionable items) from the
       last fetch / live local state — never triggers a fetch itself. */
   notificationsUnread?: number;
@@ -218,6 +222,7 @@ export function TopBar({
   onOpenAdvisor,
   onOpenBourse,
   onOpenSettings,
+  onOpenHudDetail,
   notificationsUnread = 0,
   onOpenNotifications,
   fps: fpsProp,
@@ -301,7 +306,9 @@ export function TopBar({
     )
   );
   const roundedRep = Math.round(state.reputation);
-  const filledStars = Math.round((roundedRep / 100) * 5);
+  // V3.198 (احمد): stars = kingdom impact on the whole world, starts 0.
+  const stars = kingdomStars(state).stars;
+  const filledStars = Math.floor(stars);
 
   const SatisfactionIcon =
     state.satisfaction >= 60 ? Smile : state.satisfaction >= 35 ? Meh : Frown;
@@ -347,7 +354,10 @@ export function TopBar({
         </div>
 
         {/* Gold chip */}
-        <div
+        <button
+          type="button"
+          onClick={() => onOpenHudDetail?.('gold')}
+          aria-label="الذهب — اضغط لسجل الوارد والصادر"
           className={`${chipCls} bg-[#0E3A34]/80 text-[#F6D377]`}
           title={STRINGS.goldLabel}
         >
@@ -356,10 +366,13 @@ export function TopBar({
             <span className="max-sm:hidden">{state.gold}</span>
             <span className="sm:hidden">{compactNum(state.gold)}</span>
           </span>
-        </div>
+        </button>
 
         {/* Population chip */}
-        <div
+        <button
+          type="button"
+          onClick={() => onOpenHudDetail?.('population')}
+          aria-label="السكان — اضغط للسجل المدني"
           className={`${chipCls} bg-[#0E3A34]/65 text-[#FBF3DF]`}
           title={STRINGS.populationLabel}
         >
@@ -368,10 +381,13 @@ export function TopBar({
             <span className="max-sm:hidden">{state.population}</span>
             <span className="sm:hidden">{compactNum(state.population)}</span>
           </span>
-        </div>
+        </button>
 
         {/* Satisfaction Face Meter — visible at EVERY width (B10 vital) */}
-        <div
+        <button
+          type="button"
+          onClick={() => onOpenHudDetail?.('satisfaction')}
+          aria-label="الرضا — اضغط لمعرفة السبب والإصلاح"
           className={`${chipCls} bg-[#0E3A34]/65`}
           title={STRINGS.satisfactionLabel}
         >
@@ -379,13 +395,16 @@ export function TopBar({
           <span className="text-xs font-extrabold tabular-nums-latin text-[#FBF3DF]">
             {state.satisfaction}
           </span>
-        </div>
+        </button>
 
         {/* Reputation — star + value at every width; the full five-star
             row joins on xl screens where the line has room for it. */}
-        <div
+        <button
+          type="button"
+          onClick={() => onOpenHudDetail?.('stars')}
+          aria-label={`نجوم المملكة ${stars} — اضغط لتفاصيل تأثيرها في العالم`}
           className={`${chipCls} bg-[#0E3A34]/65`}
-          title={`${STRINGS.reputationLabel}: ${roundedRep}`}
+          title={`نجوم المملكة: ${stars} — تأثيرها في العالم (السمعة ${roundedRep})`}
         >
           <Star className="2xl:hidden w-3.5 h-3.5 text-[#E6B64B] fill-[#E6B64B]" />
           <div className="hidden 2xl:flex items-center gap-0.5">
@@ -401,9 +420,9 @@ export function TopBar({
             ))}
           </div>
           <span className="text-xs font-bold tabular-nums-latin text-[#C9E2DC]">
-            {roundedRep}
+            {stars}
           </span>
-        </div>
+        </button>
 
       </div>
 
