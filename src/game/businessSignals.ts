@@ -563,18 +563,28 @@ export function computeBusinessSignals(input: {
     // kingdom's wheat chain. True production shortage (no crops
     // stocked, no broker, or a standing chain link to complete)
     // still names bakery/mill/wheat exactly as before.
+    // V3.184 craft equivalent: a materially craft-dominant kingdom
+    // names sheep_pasture — also exactly wheat_farm's seats and
+    // wage (2 workers, 10 gold), wool feeding the weaver in its
+    // own craft kind. Equal strength, different kind (احمد paths):
+    // no path is forced to copy the sustenance wheat chain to
+    // pay its people, and no path gets extra seats/wages either.
     const domFam = input.pathShares
       ? (Object.entries(input.pathShares) as Array<[EconomicPathKind, number]>)
           .sort((a, b) => b[1] - a[1])[0]
       : null;
-    const incomeAlternative = domFam && domFam[0] === 'trade'
+    const incomeGap = domFam
       && domFam[1] - 1 / 3 >= 0.03
       && w('crops') > 0 && w('bread') === 0 && w('flour') === 0
       && hasThemeBuilding(input.cubes, 'shop')
       && !hasThemeBuilding(input.cubes, 'wheat_farm')
       && !hasThemeBuilding(input.cubes, 'mill')
       && !hasThemeBuilding(input.cubes, 'bakery');
-    if (incomeAlternative) theme = 'cotton_farm';
+    const incomeAlternative = incomeGap
+      && (domFam[0] === 'trade' || domFam[0] === 'craft');
+    if (incomeAlternative) {
+      theme = domFam[0] === 'craft' ? 'sheep_pasture' : 'cotton_farm';
+    }
     else if (w('bread') === 0 && w('flour') > 0) theme = 'bakery';
     else if (w('flour') === 0 && w('wheat') > 0) theme = 'mill';
     else if (w('wheat') === 0) theme = 'wheat_farm';
