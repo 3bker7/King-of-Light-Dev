@@ -1091,6 +1091,23 @@ export function slotTheme(cube: Cube, slot: SlotIndex): ThemeId | null {
   return slot === 0 ? cube.themeId : cube.secondThemeId;
 }
 
+// V3.152 perf: cube ids are dense grid indices (0..143, forced by
+// sanitizeCubesOnHydrate), so a tick lookup is a direct array read
+// verified by id; building a Map of every cube per chain tick was
+// ~7% of the welfare cert cell. Any non-dense layout falls back to
+// the exact Map semantics (missing id = undefined).
+export function cubeLookup(cubes: Cube[]): { get: (id: number) => Cube | undefined } {
+  let fallback: Map<number, Cube> | null = null;
+  return {
+    get: (id: number): Cube | undefined => {
+      const direct = cubes[id];
+      if (direct && direct.id === id) return direct;
+      if (!fallback) fallback = new Map(cubes.map((c) => [c.id, c]));
+      return fallback.get(id);
+    },
+  };
+}
+
 export function chainSlotKeys(cubes: Cube[]): Set<string> {
   const keys = new Set<string>();
   for (const cube of cubes) {
@@ -2611,7 +2628,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     return stores[key];
   };
 
-  const cubeById = new Map(cubes.map((c) => [c.id, c]));
+  const cubeById = cubeLookup(cubes);
   const validKeys = input.validSlotKeysHint ?? chainSlotKeys(cubes);
 
   // ── V3.88 transport identity ─────────────────────────────────────
@@ -2690,12 +2707,19 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   // Inbound jobs reserve room at the destination from dispatch, so a
   // shop can never be promised beyond weight OR volume, and in-transit
   // goods count exactly once (job, not source, not destination).
+  // V3.152 perf: input cube themes cannot change during this tick
+  // (mutations land on nextCubes), so cache per slot key.
+  const themeBySlotKey = new Map<string, ThemeId | null>();
   const themeOfSlotKey = (key: string): ThemeId | null => {
     if (key === 'warehouse') return null;
+    const cached = themeBySlotKey.get(key);
+    if (cached !== undefined) return cached;
     // V3.129 perf: parse without split/map allocations (hot path).
     const sep = key.indexOf(':');
     const cube = cubeById.get(Number(key.slice(0, sep)));
-    return cube ? slotTheme(cube, (Number(key.slice(sep + 1)) || 0) as SlotIndex) : null;
+    const theme = cube ? slotTheme(cube, (Number(key.slice(sep + 1)) || 0) as SlotIndex) : null;
+    themeBySlotKey.set(key, theme);
+    return theme;
   };
   // V3.124 perf (welfare slowness profile): inboundStockOf rescanned
   // every transport job on every capacity check. Cache the whole
@@ -3308,7 +3332,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
        c.secondThemeId === 'shop' || c.secondThemeId === 'grand_market')
   );
   const nextCubes = cubes.map((cube) => ({ ...cube }));
-  const nextCubeById = new Map(nextCubes.map((c) => [c.id, c]));
+  const nextCubeById = cubeLookup(nextCubes);
 
   // Chain Step 3 (element 2 M4/M5): the settlements this tick made
   // land on the businesses' books. In place on the mapped cubes —
