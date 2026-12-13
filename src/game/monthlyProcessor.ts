@@ -1950,7 +1950,20 @@ export function runMonthlyProcessor(
     prices: input.prices,
     chains,
     warehouse,
-    lastMonthStats: input.lastMonthStats ?? createZeroLastMonthStats(),
+    // V3.148: land requests read last month's stall snapshot (a
+    // full month stalled) but THIS month's recorded human-need
+    // demand — an extra month of lag lost the seasonal window and
+    // the specialist was never founded from the need that named it.
+    lastMonthStats: {
+      ...(input.lastMonthStats ?? createZeroLastMonthStats()),
+      humanNeedUnmet: lastMonthStats.humanNeedUnmet,
+      humanNeedBought: lastMonthStats.humanNeedBought,
+      humanNeedGroupBuys: lastMonthStats.humanNeedGroupBuys,
+      humanNeedObserved: lastMonthStats.humanNeedObserved,
+      humanNeedSubstituteBought: lastMonthStats.humanNeedSubstituteBought,
+      humanNeedDelivered: lastMonthStats.humanNeedDelivered,
+      humanNeedCompostSeeds: lastMonthStats.humanNeedCompostSeeds,
+    },
     staffedSlots: staffingForLandRequests.staffedSlots,
     politicsEnabled: input.politicsEnabled === true,
     founderThresholdMultiplier: pathFx.founderThresholdMultiplier,

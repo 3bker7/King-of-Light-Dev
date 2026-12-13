@@ -4,6 +4,7 @@ import {
   MAX_VISA_CARRIED_WEALTH,
   THEMES,
 } from './constants';
+import { needEffectPoints } from './humanNeeds';
 
 // Chain Step 3, chain-plan element 2 (B20): the king's ready-made
 // land-request rejection reasons. A rejection is recorded with one of
@@ -798,6 +799,8 @@ interface BirthCoupleCandidate {
   father: Citizen;
   mother: Citizen;
   marriedMonth: number;
+  /** V3.148 honey bought recently by either spouse (capped). */
+  fertilityPoints: number;
   keyId: number;
   // Set once the couple's dynamic limits (children / house capacity)
   // are exhausted. Counts only ever grow inside one reconcile, so an
@@ -884,14 +887,20 @@ function buildBirthCoupleIndex(
       father: husband,
       mother: wife,
       marriedMonth: mMonth,
+      fertilityPoints:
+        needEffectPoints(husband, totalMonths, 'family_readiness') +
+        needEffectPoints(wife, totalMonths, 'family_readiness'),
       keyId: a,
       exhausted: false,
     });
   }
 
-  // Element 6.1: longest-married first, deterministic tie-break by lower id
+  // Element 6.1: longest-married first; V3.148 honey family-readiness is
+  // only a tie-break inside the same married month (it never
+  // creates population, housing or eligibility), then lower id.
   candidates.sort((x, y) => {
     if (x.marriedMonth !== y.marriedMonth) return x.marriedMonth - y.marriedMonth;
+    if (y.fertilityPoints !== x.fertilityPoints) return y.fertilityPoints - x.fertilityPoints;
     return x.keyId - y.keyId;
   });
 
@@ -1820,6 +1829,26 @@ export function sanitizeCitizensOnHydrate(
       traits: sanitizeTraitsOnHydrate(raw.traits, id, birthMonth),
       memories: sanitizeMemoriesOnHydrate(raw.memories, safeTotalMonths),
       opinionOfKing: sanitizeOpinionOnHydrate(raw.opinionOfKing),
+      // V3.148: bought-need comfort/effect survives save/load,
+      // clamped and whitelisted — forged points/kind are dropped.
+      needComfortMonth:
+        typeof raw.needComfortMonth === 'number' && Number.isFinite(raw.needComfortMonth)
+          ? Math.min(safeTotalMonths, Math.max(0, Math.trunc(raw.needComfortMonth)))
+          : undefined,
+      needComfortPoints:
+        typeof raw.needComfortPoints === 'number' && Number.isFinite(raw.needComfortPoints)
+          ? Math.max(0, Math.min(5, Math.floor(raw.needComfortPoints)))
+          : undefined,
+      needComfortGoodAr:
+        typeof raw.needComfortGoodAr === 'string' ? raw.needComfortGoodAr.slice(0, 120) : undefined,
+      needEffectKind:
+        typeof raw.needEffectKind === 'string' &&
+        ['warmth','social_marriage','alertness_learning','family_readiness','work_energy','protein_muscles','housing_health','housing_light','production_tools','mobility','production_machine'].includes(raw.needEffectKind)
+          ? raw.needEffectKind
+          : raw.needEffectKind==='fertility_birth' ? 'family_readiness'
+          : raw.needEffectKind==='ambition_intelligence' ? 'alertness_learning'
+          : raw.needEffectKind==='muscles' ? 'work_energy'
+          : undefined,
       needHistory7: sanitizeNeedHistory7OnHydrate(raw.needHistory7),
       preferredVenueCubeId:
         typeof raw.preferredVenueCubeId === 'number' &&

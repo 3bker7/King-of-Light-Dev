@@ -1,6 +1,7 @@
 import { ageYears } from './citizens';
 import { hasThemeBuilt } from './people';
 import type { Citizen, Cube } from './types';
+import { needEffectPoints } from './humanNeeds';
 
 export const INSTITUTION_STAT_CAP = 90;
 export const ELDER_PHYSICAL_FLOOR = 10;
@@ -45,6 +46,28 @@ export function applyMonthlyInstitutions(
     if (clinicExists && attrs.health < INSTITUTION_STAT_CAP) {
       attrs.health = Math.min(INSTITUTION_STAT_CAP, attrs.health + 1);
     }
+
+    // V3.148 distinct bought-need effects (limited, capped 90,
+    // recent real purchase only): dates->work energy, protein+activity->muscles,
+    // tea->bounded alertness in learning/work, wool clothing->social, coal/brick/glass->health,
+    // steel/gears->production skill, rubber->mobility. One stored
+    // effect per citizen, +1 at most — culture/social/education/
+    // production move together without a stat fountain.
+    const eff = (kind: Parameters<typeof needEffectPoints>[2]) =>
+      needEffectPoints(c, totalMonths, kind) >= 3;
+    const bump = (key: keyof typeof attrs) => {
+      if (attrs[key] < INSTITUTION_STAT_CAP) attrs[key] = Math.min(INSTITUTION_STAT_CAP, attrs[key] + 1);
+    };
+    if (eff('protein_muscles') && age < 60 && c.jobCubeId !== null) bump('physical');
+    if (eff('work_energy') && c.jobCubeId !== null) bump('professional');
+    if (eff('mobility')) bump(c.jobCubeId !== null ? 'professional' : 'physical');
+    if (eff('social_marriage')) bump('social');
+    if (eff('alertness_learning')) {
+      if (schoolExists && age >= 6 && age <= 13) bump('intelligence');
+      else if (age >= 14) bump('professional');
+    }
+    if (eff('warmth') || eff('housing_health') || eff('housing_light')) bump('health');
+    if ((eff('production_tools') || eff('production_machine')) && c.jobCubeId !== null) bump('professional');
 
     // Aging: citizens aged 60+ lose 1 physical per month (floor 10)
     if (age >= 60 && attrs.physical > ELDER_PHYSICAL_FLOOR) {

@@ -73,6 +73,8 @@ export interface BusinessSignal {
   stalledCubeId?: number | null;
   /** Adults waiting without work behind a work signal, if any. */
   waitingAdults?: number;
+  /** V3.148 households whose specific human need went unmet. */
+  demandHouseholds?: number;
 }
 
 /** Arabic names for the themes/resources this engine names in reasons. */
@@ -719,14 +721,20 @@ export function computeBusinessSignals(input: {
   }
 
 
-  // V3.147 human needs -> specialization founding: households whose
-  // specific need went unmet last month name the missing producer.
-  // Real demand (recorded unmet), path deferral still applies to
-  // off-path missing links, so kingdoms specialize differently.
+  // V3.148 human needs -> specialization founding: households whose
+  // specific need went unmet name the missing producer. This is
+  // RECORDED unmet demand, not a hypothetical missing link, so it
+  // is source 'unmet_demand': the V3.135 off-path deferral (which
+  // waits hypothetical chain completion) must not delete it, or a
+  // trade/craft kingdom could never found the specialist its own
+  // people asked for. Path still orders it (effectiveRank), capital
+  // and the grant rhythm still bind, and demand size breaks ties —
+  // kingdoms specialize by their own unmet needs, not by copying.
   for (const need of HUMAN_NEEDS) {
     const unmet = Math.max(0, Math.floor(input.lastMonthStats.humanNeedUnmet?.[need.good] ?? 0));
     if (unmet <= 0 || hasThemeBuilding(input.cubes, need.producerTheme)) continue;
-    put({ kind: 'service', source: 'missing_link', themeId: need.producerTheme,
+    put({ kind: 'service', source: 'unmet_demand', themeId: need.producerTheme,
+      demandHouseholds: unmet,
       reasonAr: `${unmet} أسرة احتاجت ${need.needAr} ولم تجده — المملكة تحتاج ${themeAr(need.producerTheme)}` });
   }
 
@@ -996,13 +1004,18 @@ export function computeBusinessSignals(input: {
     // keeps it behind real starvation.
     if (r <= 0.5 && s.source !== 'missing_link') return r;
     const coef = s.source === 'missing_link' ? 16 : 8;
-    return Math.max(0.6, r - pathDev(s) * coef);
+    // Recorded household demand strengthens a service signal by at
+    // most half a class — real need counts, never beats starvation.
+    const demandBoost = Math.min(0.5, Math.max(0, s.demandHouseholds ?? 0) * 0.05);
+    return Math.max(0.6, r - pathDev(s) * coef - demandBoost);
   };
   const sorted = gated.sort((a, b) => {
     const p = effectiveRank(a) - effectiveRank(b);
     if (Math.abs(p) > 1e-9) return p;
     const d = pathDev(b) - pathDev(a);
     if (Math.abs(d) > 1e-9) return d;
+    const dem = (b.demandHouseholds ?? 0) - (a.demandHouseholds ?? 0);
+    if (dem !== 0) return dem;
     return a.themeId < b.themeId ? -1 : a.themeId > b.themeId ? 1 : 0;
   });
   const seen = new Set<ThemeId>();

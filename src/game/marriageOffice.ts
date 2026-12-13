@@ -7,6 +7,7 @@ import {
 } from './citizens';
 import { addCitizenMemory } from './personality';
 import type { Citizen, PoliceRecord } from './types';
+import { needEffectPoints } from './humanNeeds';
 
 export const MAX_MARRIAGES_PER_MONTH = 3;
 
@@ -292,7 +293,9 @@ export function runMarriageOffice(
         maleId: m.id,
         femaleId: f.id,
         ageGap: Math.abs(mAge - fAge),
-        combinedSocial: m.attrs.social + f.attrs.social,
+        combinedSocial: m.attrs.social + f.attrs.social
+          + needEffectPoints(m, totalMonths, 'social_marriage')
+          + needEffectPoints(f, totalMonths, 'social_marriage'), // V3.148 wool clothing -> social/marriage, capped recent purchase
         minId: Math.min(m.id, f.id),
         maxId: Math.max(m.id, f.id),
       });

@@ -28,6 +28,7 @@ import { addCitizenMemory } from './personality';
 import { founderDefers, recordRoyalAct } from './royalMemory';
 import { purseAdd } from './silver';
 import { economicPathShares } from './pathMemory';
+import { needEffectPoints } from './humanNeeds';
 import { findPalaceCube, getCubePurchasePrice } from './production';
 import { validateFreeSpaceForCandidate } from '../world3d/freeSpace';
 import {
@@ -189,6 +190,14 @@ export function isPrivateFrontierCube(cubes: Cube[], cube: Cube): boolean {
     && Math.max(Math.abs(c.row - cube.row), Math.abs(c.col - cube.col)) === 1); // V3.102: frontier = touching kingdom incl. corner; orthogonal-only plots all fail free-space seam in genesis, diagonal passes and hydrate now keeps corner-touching private plots
 }
 
+/** V3.148 terrain fit: rockyOnly mines (coal/iron/copper) MUST
+ * sit on rocky land; every other private theme must not. The old
+ * blanket `isRocky -> ineligible` made a private coal mine
+ * impossible to found at all, however real the unmet need. */
+export function themeFitsTerrain(cube: Cube, themeId: ThemeId): boolean {
+  return THEMES[themeId]?.rockyOnly ? cube.isRocky : !cube.isRocky;
+}
+
 export function isEligiblePrivateTargetCube(
   cubes: Cube[],
   cube: Cube,
@@ -209,7 +218,8 @@ export function isEligiblePrivateTargetCube(
   if (cube.privateOwnerId != null) return false;
   if (cube.collateralLoanId != null) return false;
   if (cube.themeId !== null || cube.secondThemeId !== null) return false;
-  if (cube.isRocky) return false;
+  // Rocky cubes stay eligible here; themeFitsTerrain decides per
+  // theme at target choice (coal mine needs rock, others refuse it).
   // V2.2 ready forest/sea is the crown's quarter-price use right,
   // never a private plot at quarter-of-quarter.
   if (cube.naturalFeature) return false;
@@ -668,7 +678,8 @@ const AMBITION_MOTIVATION: Record<string, number> = {
 };
 
 export function founderPersona(citizen: Citizen, currentMonth: number): FounderPersona {
-  const motivation = AMBITION_MOTIVATION[citizen.traits?.ambition ?? ''] ?? 50;
+  const motivation = Math.min(100, (AMBITION_MOTIVATION[citizen.traits?.ambition ?? ''] ?? 50)
+    + needEffectPoints(citizen, currentMonth, 'alertness_learning')); // V3.148 tea -> alertness/readiness, capped recent purchase
   let memory = 0;
   for (const e of citizen.royalMemory ?? []) {
     const age = Math.max(0, currentMonth - e.month);
@@ -772,7 +783,7 @@ export function deriveInvestmentOutlook(input: {
   );
   for (const theme of getRequestableBusinessThemes()) {
     const cube = sortedEligible.find(
-      (t) => validateFreeSpaceForCandidate(input.cubes, t, theme, 0).ok
+      (t) => themeFitsTerrain(t, theme) && validateFreeSpaceForCandidate(input.cubes, t, theme, 0).ok
     );
     if (!cube) continue;
     const crownPrice = getCubePurchasePrice(input.cubes, cube);
@@ -928,7 +939,7 @@ export function runMonthlyLandRequests(input: {
       cube.privateOwnerId != null ||
       cube.themeId !== null ||
       cube.secondThemeId !== null ||
-      cube.isRocky ||
+      !themeFitsTerrain(cube, req.businessThemeId) ||
       (palaceCubeId !== null && cube.id === palaceCubeId) ||
       (campCubeId !== null && cube.id === campCubeId) ||
       (embassyCubeIds && embassyCubeIds.has(cube.id)) ||
@@ -964,6 +975,34 @@ export function runMonthlyLandRequests(input: {
   if (eligibleCubes.length === 0) {
     return { landRequests: kept, generated: [], expiredCount };
   }
+  // V3.148 cert speed (exact-preserving): target choice used to
+  // re-sort every eligible cube and re-run free-space validation
+  // for EVERY citizen x signal. Prices and per-theme valid targets
+  // are layout-static inside this call, so compute them once; the
+  // choice rule is unchanged (cheapest price tier first, then
+  // nearest home, then id) — same target, no repeated work.
+  const priceByCubeId = new Map(eligibleCubes.map((c) => [c.id, getCubePurchasePrice(input.cubes, c)]));
+  const validTargetsByTheme = new Map<ThemeId, Cube[]>();
+  const targetFor = (theme: ThemeId, refCube: Cube | null): Cube | undefined => {
+    let valid = validTargetsByTheme.get(theme);
+    if (!valid) {
+      valid = eligibleCubes
+        .filter((t) => themeFitsTerrain(t, theme) && validateFreeSpaceForCandidate(input.cubes, t, theme, 0).ok)
+        .sort((a, b) => (priceByCubeId.get(a.id) ?? 0) - (priceByCubeId.get(b.id) ?? 0) || a.id - b.id);
+      validTargetsByTheme.set(theme, valid);
+    }
+    if (valid.length === 0) return undefined;
+    const cheapest = priceByCubeId.get(valid[0].id) ?? 0;
+    let best = valid[0];
+    for (const t of valid) {
+      if ((priceByCubeId.get(t.id) ?? 0) !== cheapest) break;
+      if (!refCube) break;
+      const d = manhattanDistance(t, refCube);
+      const bd = manhattanDistance(best, refCube);
+      if (d < bd || (d === bd && t.id < best.id)) best = t;
+    }
+    return best;
+  };
 
   // 3. Chain Step 3, element 2: signals first — a request is born
   // from a named real shortage, never from a generic motive. With no
@@ -1067,23 +1106,10 @@ export function runMonthlyLandRequests(input: {
       // ties broken by distance to his home.
       const refCube =
         (c.homeCubeId !== null ? input.cubes[c.homeCubeId] : null) ?? palace;
-      const sortedTargets = [...eligibleCubes].sort((a, b) => {
-        const pa = getCubePurchasePrice(input.cubes, a);
-        const pb = getCubePurchasePrice(input.cubes, b);
-        if (pa !== pb) return pa - pb;
-        if (refCube) {
-          const da = manhattanDistance(a, refCube);
-          const db = manhattanDistance(b, refCube);
-          if (da !== db) return da - db;
-        }
-        return a.id - b.id;
-      });
-      const targetCube = sortedTargets.find(
-        (t) => validateFreeSpaceForCandidate(input.cubes, t, theme, 0).ok
-      );
+      const targetCube = targetFor(theme, refCube);
       if (!targetCube) continue;
 
-      const crownPlotPrice = getCubePurchasePrice(input.cubes, targetCube);
+      const crownPlotPrice = priceByCubeId.get(targetCube.id) ?? getCubePurchasePrice(input.cubes, targetCube);
       const price = Math.ceil(PRIVATE_LAND_PRICE_MULTIPLIER * crownPlotPrice);
       // V3.55: the intending investor computes his whole plan —
       // land + project + reserve — and asks the king only for his
@@ -1471,7 +1497,7 @@ export function resolveLandRequest(input: {
     cube.collateralLoanId == null &&
     cube.themeId === null &&
     cube.secondThemeId === null &&
-    !cube.isRocky &&
+    themeFitsTerrain(cube, req.businessThemeId) &&
     (!palace || cube.id !== palace.id) &&
     (input.campCubeId == null || cube.id !== input.campCubeId) &&
     !capReached &&
@@ -1789,7 +1815,7 @@ export function sanitizePrivateLandOnHydrate(
       if (!livingIds.has(r.citizenId) || seenOwners.has(r.citizenId)) continue;
       const cube = cleanCubes[r.cubeId];
       if (!cube || (cube.owner !== 'player' && !isPrivateFrontierCube(cleanCubes, cube)) || cube.privateOwnerId != null) continue;
-      if (cube.themeId !== null || cube.secondThemeId !== null || cube.isRocky) continue;
+      if (cube.themeId !== null || cube.secondThemeId !== null || !themeFitsTerrain(cube, r.businessThemeId)) continue;
       if (usedCubes.has(r.cubeId) || usedCitizens.has(r.citizenId)) continue;
       usedCubes.add(r.cubeId);
       usedCitizens.add(r.citizenId);

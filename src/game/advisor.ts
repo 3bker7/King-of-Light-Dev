@@ -1204,6 +1204,19 @@ export function computeAdvisorBriefing(
       });
     }
   }
+  // V3.148 cooperative group buying + distinct effects, named.
+  if ((input.lastMonthStats.humanNeedGroupBuys ?? 0) > 0) {
+    lines.push({
+      severity: 'info',
+      textAr: `${input.lastMonthStats.humanNeedGroupBuys} شراء تعاوني جماعي الشهر الماضي بسعر جملة محدود ضد الغلاء — العسل لاستعداد الأسرة، التمر لطاقة العمل، البروتين مع النشاط للعضلات، الشاي ليقظة التعلم، الصوف لحضور اجتماعي وفرصة زواج`,
+      action: { type: 'none' },
+    });
+  }
+  if ((input.lastMonthStats.humanNeedObserved ?? 0) > 0) {
+    lines.push({ severity: 'info',
+      textAr: `طلب حقيقي الشهر الماضي: ${input.lastMonthStats.humanNeedObserved} أسرة طلبت احتياجًا محددًا، وصل واستهلك ${input.lastMonthStats.humanNeedDelivered ?? 0}، اختار البديل ${input.lastMonthStats.humanNeedSubstituteBought ?? 0}، ورجعت بقايا الاستهلاك ${input.lastMonthStats.humanNeedCompostSeeds ?? 0} بذرة سماد للمخزن`,
+      action: { type: 'none' } });
+  }
   if ((input.lastMonthStats.toolRepairsUnmet ?? 0) > 0) {
     lines.push({
       severity: 'medium',

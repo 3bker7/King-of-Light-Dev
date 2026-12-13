@@ -37,7 +37,7 @@ import {
   type GoldStateSlice,
 } from './goldLedger';
 import { getTotalFood } from './people';
-import { householdNeedThisMonth, chooseNeedGood } from './humanNeeds';
+import { householdNeedThisMonth, chooseNeedGood, groupBuyPrice, compostSeedsFromConsumption } from './humanNeeds';
 import { closenessOf } from './personality';
 import { evaluateVenueChoice } from './modelWiring';
 import { computeStaffing, makeSlotKey } from './production';
@@ -1865,6 +1865,20 @@ export function runCitizenSpending(
     }
     stats.humanNeedUnmet = {};
     stats.humanNeedBought = {};
+    stats.humanNeedGroupBuys = 0;
+    stats.humanNeedObserved = 0; stats.humanNeedSubstituteBought = 0;
+    stats.humanNeedDelivered = 0; stats.humanNeedCompostSeeds = 0;
+    let consumedFoodDrinkUnits = 0;
+    // V3.148 cooperative group buying: count fed households needing
+    // each specific good first; >=3 form one cooperative contract
+    // at a capped 10% bulk price (anti-inflation, limited). Seller
+    // receives the agreed price, stock/demand stay unit-honest.
+    const needGroupSize = new Map<string, number>();
+    for (const head of heads.values()) {
+      if (householdUnmet.has(head.householdId)) continue;
+      const g = householdNeedThisMonth(head.householdId, currentMonth).good;
+      needGroupSize.set(g, (needGroupSize.get(g) ?? 0) + 1);
+    }
     for (const head of [...heads.values()].sort((a, b) => a.id - b.id)) {
       if (householdUnmet.has(head.householdId)) continue;
       const citizen = getCitizens().find((c) => c.id === head.id);
@@ -1872,8 +1886,10 @@ export function runCitizenSpending(
       const need = householdNeedThisMonth(citizen.householdId, currentMonth);
       const purse = purseValueSilver({ gold: citizen.wealth, silver: citizen.wageSilver ?? 0 });
       const stockOf = (good: string) => needShops.reduce((sum, pos) => sum + Math.max(0, (chainStoreOf(pos.storeKey) as any)?.[good] ?? 0), 0);
-      const priceOf = (good: string) => Math.max(0, Math.round((input.prices as any)?.[good] ?? (BASE_BUY_PRICES as any)[good] ?? 0));
+      const rawPriceOf = (good: string) => Math.max(0, Math.round((input.prices as any)?.[good] ?? (BASE_BUY_PRICES as any)[good] ?? 0));
+      const priceOf = (good: string) => groupBuyPrice(rawPriceOf(good), needGroupSize.get(need.good) ?? 0);
       const choice = chooseNeedGood(need, stockOf as any, priceOf as any, purse, 200);
+      stats.humanNeedObserved = (stats.humanNeedObserved ?? 0) + 1;
       demandVolumes[need.good] = (demandVolumes[need.good] ?? 0) + 1;
       if (!choice) {
         stats.humanNeedUnmet[need.good] = (stats.humanNeedUnmet[need.good] ?? 0) + 1;
@@ -1904,8 +1920,17 @@ export function runCitizenSpending(
       totalCitizenSpent += price;
       if (shop.ownerId !== null && shop.ownerId !== citizen.id) bookShopSale(shop.cubeId, price);
       stats.humanNeedBought[choice.good] = (stats.humanNeedBought[choice.good] ?? 0) + 1;
+      if (price < rawPriceOf(choice.good)) stats.humanNeedGroupBuys = (stats.humanNeedGroupBuys ?? 0) + 1;
+      if (choice.isSubstitute) stats.humanNeedSubstituteBought = (stats.humanNeedSubstituteBought ?? 0) + 1;
+      stats.humanNeedDelivered = (stats.humanNeedDelivered ?? 0) + 1;
+      if (need.kind === 'food' || need.kind === 'drink') consumedFoodDrinkUnits += 1;
       goldSlice = { ...goldSlice, citizens: getCitizens().map((c) => c.householdId === citizen.householdId
-        ? { ...c, needComfortMonth: currentMonth, needComfortPoints: choice.comfort, needComfortGoodAr: need.needAr } : c) };
+        ? { ...c, needComfortMonth: currentMonth, needComfortPoints: choice.comfort, needComfortGoodAr: need.needAr, needEffectKind: need.effectKind } : c) };
+    }
+    const compostSeeds = compostSeedsFromConsumption(consumedFoodDrinkUnits);
+    if (compostSeeds > 0) {
+      nextWarehouse.seeds = (nextWarehouse.seeds ?? 0) + compostSeeds;
+      stats.humanNeedCompostSeeds = compostSeeds;
     }
   }
 

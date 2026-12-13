@@ -1248,6 +1248,8 @@ export interface Citizen {
   needComfortMonth?: number;
   needComfortPoints?: number;
   needComfortGoodAr?: string;
+  /** V3.148 distinct effect kind of the bought need good. */
+  needEffectKind?: string;
   // V5 Prompt 6 Element 3: Citizen's own daily food scores, newest last, capped at 7 (hydrate default [])
   needHistory7: number[];
   // V5 Prompt 6 Element 4: Last visited leisure venue cube id (hydrate default null)
@@ -1917,6 +1919,14 @@ export interface LastMonthStats {
   /** V3.147: households whose specific need went unmet, by good. */
   humanNeedUnmet?: Record<string, number>;
   humanNeedBought?: Record<string, number>;
+  /** V3.148 cooperative group purchases (capped bulk price). */
+  humanNeedGroupBuys?: number;
+  /** V3.148 real demand chain: observed needs, substitute choices,
+   * delivered/consumed units, compost seeds returned to warehouse. */
+  humanNeedObserved?: number;
+  humanNeedSubstituteBought?: number;
+  humanNeedDelivered?: number;
+  humanNeedCompostSeeds?: number;
   foodShortageCauses?: string[];
   // Causes-UI sandbox (Chain-4 follow-up #2, defect ع-3): the root
   // theme of each recorded cause, index-aligned with
