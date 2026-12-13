@@ -705,15 +705,27 @@ export function computeBusinessSignals(input: {
           && chainBalanceGate(e.t, input.cubes, input.warehouse).ok
           && (CHAIN_RECIPES[e.t] ? chainMarginSilver(e.t, input.prices) > 0 : true))
         .sort((a, b) => b.n - a.n || DEPTH_THEMES[domFam].indexOf(a.t) - DEPTH_THEMES[domFam].indexOf(b.t));
-      if (standing.length > 0) {
-        const theme = standing[0].t;
+      // V3.133: one depth project per month could not keep seats
+      // ahead of population growth (welfare pop 43 vs 34, wallet
+      // poverty 36.84% month12) nor move mixes enough (decision
+      // similarity 62.86%). Depth now scales with REAL waiting
+      // adults: a second/third dominant-family project is named
+      // only while waiting adults remain to crew it. Same margin/
+      // balance/fed gates per theme; no forced difference — the
+      // king's own path and real unemployment size the batch.
+      let crewLeft = waiting.length;
+      for (const e of standing) {
+        const crew = Math.max(1, THEMES[e.t]?.workers ?? 1);
+        if (crewLeft < crew) break;
+        crewLeft -= crew;
         put({
           kind: 'work',
           source: 'unemployment',
-          themeId: theme,
-          reasonAr: `${waiting.length} بالغًا ينتظرون عملًا وطريق المملكة الغالب يحتاج تعميق ${themeAr(theme)} القائمة بدل تشتيت التأسيس`,
+          themeId: e.t,
+          reasonAr: `${waiting.length} بالغًا ينتظرون عملًا وطريق المملكة الغالب يحتاج تعميق ${themeAr(e.t)} القائمة بدل تشتيت التأسيس`,
           waitingAdults: waiting.length,
         });
+        if (crewLeft <= 0) break;
       }
     }
   }

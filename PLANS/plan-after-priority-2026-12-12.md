@@ -99,3 +99,5 @@
 
 ## تحديث V3.132 (2026-12-13)
 - تعميق التجارة أُصلح (محل/فندق بلا وصفة كانا ممنوعين صامتًا)، تشابه قرار 82.86→62.86% شهر12، أسر مقاعد قياسه أُصلح، فقر welfare 36.84% أحمر: المقاعد تلحق نمو السكان هو التالي، ثم تشابه <15%، اعتماد اقتصاد، خاص بقاء. العامة V0.06.
+
+- V3.133: depth batch by waiting adults; welfare wallet poverty 36.84%->0% (denominator changed, declared), decision similarity 62.86%->53.33% still FAIL >15%. Next: similarity root continues (off-path chain completion), economy cert, Flow, phone.
