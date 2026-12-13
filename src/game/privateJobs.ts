@@ -388,12 +388,13 @@ export function runPrivatePayroll(input: {
 
   let privateWagesPaid = 0;
   const wagesByCube: Record<number, number> = {};
-  // V3.161: recorded overdue wages are settled by a later payroll
-  // once the owner can cover the debt AND the filled seat's current
-  // wage — old creditor first, never only at closure while the
-  // business keeps trading. Gross settlement mirrors the closure
-  // sale; exact purse deduction, no mint. If the creditor is gone,
-  // the claim ends with him (same rule as closure).
+  // V3.161/V3.190: recorded overdue wages are settled by a later
+  // payroll, old creditor first, never only at closure while the
+  // business keeps trading — in full when the owner covers debt +
+  // current wage, partially (above the current-wage reserve) when
+  // he cannot. Gross settlement mirrors the closure sale; exact
+  // purse deduction, no mint. If the creditor is gone, the claim
+  // ends with him (same rule as closure).
   for (const ad of nextAds) {
     const debt = Math.max(0, Math.floor(ad.unpaidWage ?? 0));
     if (debt <= 0) continue;
@@ -412,18 +413,31 @@ export function runPrivatePayroll(input: {
       gold: owner.wealth,
       silver: owner.wageSilver ?? 0,
     });
-    if (ownerPurseSilver < (debt + currentWage) * 100) continue;
+    // V3.190: partial settlement of recorded wage debt. The old
+    // all-or-nothing gate (owner must cover debt + current wage)
+    // left a creditor at an empty purse for months while the owner
+    // held real gold below the combined threshold and the debt kept
+    // growing (seed42 welfare: palm/orchard/apiary debts 14-42 gold
+    // beside wallet poverty 45.83%). Pay what the owner can above
+    // the filled seat's current-wage reserve, oldest claim first;
+    // the remainder stays recorded on the ad. Exact purse
+    // deduction, no mint, current wage still protected.
+    const payable = Math.min(
+      debt,
+      Math.floor(ownerPurseSilver / 100) - currentWage
+    );
+    if (payable <= 0) continue;
     const afterDebt = purseAdd(
       { gold: owner.wealth, silver: owner.wageSilver ?? 0 },
-      -debt * 100
+      -payable * 100
     );
     owner.wealth = afterDebt.gold;
     owner.wageSilver = afterDebt.silver;
-    creditor.wealth += debt;
-    ad.unpaidWage = 0;
-    ad.unpaidWorkerId = null;
-    privateWagesPaid += debt;
-    wagesByCube[ad.cubeId] = (wagesByCube[ad.cubeId] ?? 0) + debt;
+    creditor.wealth += payable;
+    ad.unpaidWage = debt - payable;
+    if (ad.unpaidWage <= 0) ad.unpaidWorkerId = null;
+    privateWagesPaid += payable;
+    wagesByCube[ad.cubeId] = (wagesByCube[ad.cubeId] ?? 0) + payable;
   }
   let releasedWorkers = 0;
   let taxWithheld = 0;
@@ -507,9 +521,9 @@ export function runPrivatePayroll(input: {
     } else {
       // Insolvent owner: pay nothing, RECORD the debt on the ad (one
       // ad = one crew seat, so the creditor is one worker), release
-      // the worker. V3.161: the ad does not refill until the owner
-      // covers debt + next wage, and a later payroll settles the
-      // recorded debt before closure once he can cover both.
+      // the worker. A later payroll settles the recorded debt before
+      // closure, in full or partially above the current-wage
+      // reserve (V3.161/V3.190).
       ad.unpaidWage = (ad.unpaidWage ?? 0) + wage;
       ad.unpaidWorkerId = worker.id;
       worker.jobCubeId = null;

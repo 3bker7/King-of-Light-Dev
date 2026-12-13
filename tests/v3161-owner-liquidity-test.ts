@@ -39,6 +39,8 @@ const mk=(ownerWealth:number,ownerSilver=0)=>{
 {
  const {citizens,ads}=mk(13);
  const r=runPrivatePayroll({citizens,privateAds:ads as never,totalMonths:12});
- check('short owner pays nothing, debt preserved',r.privateWagesPaid===0&&r.privateAds[0].unpaidWage===14&&r.privateAds[0].unpaidWorkerId===7,JSON.stringify(r.privateAds));
+ // V3.190 partial settlement supersedes all-or-nothing: owner 13
+ // against debt 14 (unfilled, no current reserve) pays 13, remainder 1.
+ check('short owner pays partial, remainder preserved',r.privateWagesPaid===13&&r.privateAds[0].unpaidWage===1&&r.privateAds[0].unpaidWorkerId===7,JSON.stringify(r.privateAds));
 }
 console.log(`v3161 ${pass}/${pass+fail}`);if(fail)process.exit(1);
