@@ -238,9 +238,21 @@ export function advanceAbsenceProduction(
     const beforeGold = doSnap ? (snapGold ?? goldSnap()) : null;
     // V3.114 perf: progress mirrors are only read by the jump
     // calculation, which requires a snapshot tick — allocate only then.
-    const beforeCubeIds = doSnap ? cubes.map((c) => c.id) : null;
-    const beforeProgress = doSnap ? cubes.map((c) => c.progress) : null;
-    const beforeSecondProgress = doSnap ? cubes.map((c) => c.secondProgress) : null;
+    // V3.176 cert speed, exact-preserving: one pass fills the
+    // three progress mirrors (was three map callbacks per tick).
+    let beforeCubeIds: number[] | null = null;
+    let beforeProgress: number[] | null = null;
+    let beforeSecondProgress: number[] | null = null;
+    if (doSnap) {
+      beforeCubeIds = new Array(cubes.length);
+      beforeProgress = new Array(cubes.length);
+      beforeSecondProgress = new Array(cubes.length);
+      for (let ci = 0; ci < cubes.length; ci++) {
+        beforeCubeIds[ci] = cubes[ci].id;
+        beforeProgress[ci] = cubes[ci].progress;
+        beforeSecondProgress[ci] = cubes[ci].secondProgress;
+      }
+    }
     const beforeChainProgress = doSnap ? { ...chains.progress } : null;
     const beforeTotalsByKey = { ...chains.totals };
     const nowTotalGameMinutes =
@@ -372,6 +384,10 @@ export function advanceAbsenceProduction(
     let jump = remaining;
     const productionDeltas = new Map<string, number>();
     const chainDeltas = new Map<string, number>();
+    // V3.176 cert speed, exact-preserving: remember which cube
+    // indices actually gained progress, so the jump copy below
+    // touches only those instead of mapping every cube.
+    const changedCubeIdx: number[] = [];
 
     for (let ci = 0; ci < cubes.length; ci++) {
       const cube = cubes[ci];
@@ -398,6 +414,9 @@ export function advanceAbsenceProduction(
         } else {
           productionDeltas.set(key, delta);
         }
+        if (changedCubeIdx[changedCubeIdx.length - 1] !== ci) {
+          changedCubeIdx.push(ci);
+        }
         jump = Math.min(jump, Math.ceil((cycle - current) / delta) - 1);
       }
     }
@@ -405,7 +424,15 @@ export function advanceAbsenceProduction(
       const before = beforeChainProgress![key] ?? 0;
       const delta = current - before;
       if (delta < 0) jump = 0;
-      else if (delta > 0 && !chainDeltas.has(key)) chainDeltas.set(key, delta);
+      else if (delta > 0 && !chainDeltas.has(key)) {
+        chainDeltas.set(key, delta);
+        // Exactness vs the old full map: a progress-only delta
+        // (cube slot theme-less or id-mismatched above) still
+        // moved that cube's progress in the jump copy.
+        const cubeId = Number(key.slice(0, key.indexOf(':')));
+        const ci = cubes.findIndex((c) => c.id === cubeId);
+        if (ci >= 0 && !changedCubeIdx.includes(ci)) changedCubeIdx.push(ci);
+      }
     }
     for (const job of chains.jobs) {
       if (job.arriveTick <= chains.tick) jump = 0;
@@ -414,8 +441,12 @@ export function advanceAbsenceProduction(
     jump = Math.max(0, Math.min(remaining, Math.floor(jump)));
     if (jump <= 0) continue;
 
-    if (productionDeltas.size > 0 || chainDeltas.size > 0) {
-      cubes = cubes.map((cube) => {
+    if (changedCubeIdx.length > 0) {
+      // Same result as the old full map: unchanged cubes keep
+      // their object identity, changed cubes spread identically.
+      const nextCubes = cubes.slice();
+      for (const ci of changedCubeIdx) {
+        const cube = cubes[ci];
         const d0 =
           productionDeltas.get(`${cube.id}:0`) ??
           chainDeltas.get(`${cube.id}:0`) ??
@@ -424,13 +455,14 @@ export function advanceAbsenceProduction(
           productionDeltas.get(`${cube.id}:1`) ??
           chainDeltas.get(`${cube.id}:1`) ??
           0;
-        if (d0 === 0 && d1 === 0) return cube;
-        return {
+        if (d0 === 0 && d1 === 0) continue;
+        nextCubes[ci] = {
           ...cube,
           progress: cube.progress + d0 * jump,
           secondProgress: cube.secondProgress + d1 * jump,
         };
-      });
+      }
+      cubes = nextCubes;
     }
     if (chainDeltas.size > 0) {
       const progress = { ...chains.progress };
