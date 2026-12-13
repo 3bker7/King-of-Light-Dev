@@ -288,7 +288,6 @@ export function runPrivateLaborMatching(input: {
       if (!ad) continue;
       const owner = citizenById.get(ad.ownerId);
       if (!owner) continue;
-
       let bestCandidate: Citizen | null = null;
       let bestScore = -Infinity;
 
@@ -388,11 +387,48 @@ export function runPrivatePayroll(input: {
   }
 
   let privateWagesPaid = 0;
+  const wagesByCube: Record<number, number> = {};
+  // V3.161: recorded overdue wages are settled by a later payroll
+  // once the owner can cover the debt AND the filled seat's current
+  // wage — old creditor first, never only at closure while the
+  // business keeps trading. Gross settlement mirrors the closure
+  // sale; exact purse deduction, no mint. If the creditor is gone,
+  // the claim ends with him (same rule as closure).
+  for (const ad of nextAds) {
+    const debt = Math.max(0, Math.floor(ad.unpaidWage ?? 0));
+    if (debt <= 0) continue;
+    const owner = citizenById.get(ad.ownerId);
+    if (!owner) continue;
+    const creditor = typeof ad.unpaidWorkerId === 'number'
+      ? citizenById.get(ad.unpaidWorkerId)
+      : undefined;
+    if (!creditor) {
+      ad.unpaidWage = 0;
+      ad.unpaidWorkerId = null;
+      continue;
+    }
+    const currentWage = ad.filledBy !== null ? Math.max(0, Math.floor(ad.wage)) : 0;
+    const ownerPurseSilver = purseValueSilver({
+      gold: owner.wealth,
+      silver: owner.wageSilver ?? 0,
+    });
+    if (ownerPurseSilver < (debt + currentWage) * 100) continue;
+    const afterDebt = purseAdd(
+      { gold: owner.wealth, silver: owner.wageSilver ?? 0 },
+      -debt * 100
+    );
+    owner.wealth = afterDebt.gold;
+    owner.wageSilver = afterDebt.silver;
+    creditor.wealth += debt;
+    ad.unpaidWage = 0;
+    ad.unpaidWorkerId = null;
+    privateWagesPaid += debt;
+    wagesByCube[ad.cubeId] = (wagesByCube[ad.cubeId] ?? 0) + debt;
+  }
   let releasedWorkers = 0;
   let taxWithheld = 0;
   let taxEvaded = 0;
   let grantsPaid = 0;
-  const wagesByCube: Record<number, number> = {};
 
   for (const ad of nextAds) {
     if (ad.filledBy === null) continue;
@@ -471,11 +507,9 @@ export function runPrivatePayroll(input: {
     } else {
       // Insolvent owner: pay nothing, RECORD the debt on the ad (one
       // ad = one crew seat, so the creditor is one worker), release
-      // the worker, reopen the ad. The debt is paid FIRST from a
-      // closure sale — before any profit distribution and before the
-      // owner sees a dinar of it (the closure sale settles it). It is
-      // not repaid by later payrolls: the plan's rule settles overdue
-      // wages at closure, and the worker has already left the seat.
+      // the worker. V3.161: the ad does not refill until the owner
+      // covers debt + next wage, and a later payroll settles the
+      // recorded debt before closure once he can cover both.
       ad.unpaidWage = (ad.unpaidWage ?? 0) + wage;
       ad.unpaidWorkerId = worker.id;
       worker.jobCubeId = null;
