@@ -9,9 +9,9 @@ import {
 import { wholesalePrice } from './pricing';
 import { brokerQuote, type InstantTrade } from './liveBourse';
 import {
-  GOOD_PHYSICAL, WAREHOUSE_CAPACITY, capacityForTheme, deriveStorageFacilities, handlingTicks,
-  maxAdditionalUnits, ownerSeatOfCube, planReplenishment, resolveLinkedShops,
-  storagePressure, storageUsage, transportCostSilver, fatigueForLeg, walkTicks,
+  GOOD_PHYSICAL, SHOP_CAPACITY, WAREHOUSE_CAPACITY, capacityForTheme, deriveStorageFacilities, handlingTicks,
+  ownerSeatOfCube, planReplenishment, resolveLinkedShops,
+  storageUsage, transportCostSilver, fatigueForLeg, walkTicks,
   congestionDelayTicks, type StorageCapacity, type StorageFacility, type StockMap,
 } from './storageDistribution';
 import { bridgeCells, type Bridge } from './bridges';
@@ -56,6 +56,9 @@ import type {
  * kg/ml reserved on the destination shelf from dispatch, so two
  * inbound shipments can never promise past destination capacity.
  */
+// V3.154 perf: precomputed physical rows for effective-usage sums.
+const PHYSICAL_ROWS = Object.entries(GOOD_PHYSICAL);
+
 export function incomingStamp(resource: ChainResourceKey, amount: number): {
   incomingReservedKg: number; incomingReservedVolumeMl: number;
 } {
@@ -2750,6 +2753,23 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     }
     return out;
   };
+  // V3.154 perf: physical usage of store+inbound without building
+  // the effective-stock object. Exact vs storageUsage(effective):
+  // same per-good summed quantity, non-positive sums skipped,
+  // unknown inbound goods ignored, integer weights/volumes.
+  const effectiveUsageOf = (key: string): StorageCapacity => {
+    const store = storeOf(key);
+    const inbound = inboundStockOf(key);
+    let weightGrams = 0, volumeMl = 0;
+    for (const [good, phys] of PHYSICAL_ROWS) {
+      const qty = (store[good as ChainResourceKey] ?? 0)
+        + (inbound[good as ChainResourceKey] ?? 0);
+      if (!qty || qty <= 0) continue;
+      weightGrams += phys.weightGrams * qty;
+      volumeMl += phys.volumeMl * qty;
+    }
+    return { weightGrams, volumeMl };
+  };
   /** Units of `resource` that may still be dispatched INTO `key`. */
   const freeUnitsFor = (key: string, resource: ChainResourceKey): number => {
     const perGood = STORE_CAPACITY_PER_GOOD
@@ -2760,7 +2780,8 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     // Houses unification: a shop/warehouse stops by weight/volume
     // alone — the legacy 600 count never contradicts the actual
     // capacity stop reason (capacityStop in houses.ts names it).
-    const effective = effectiveStockOf(key);
+    const store = storeOf(key);
+    const inbound = inboundStockOf(key);
     // Broker reserve: finished/retail goods may not evict the chain
     // inputs (seeds/wheat/flour minimums) from a 20 kg shop — without
     // this a bread glut deadlocks the mill/farm behind a full shelf
@@ -2771,7 +2792,8 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       && resource !== 'seeds' && resource !== 'wheat' && resource !== 'flour') {
       let reserveW = 0, reserveV = 0;
       for (const input of ['seeds', 'wheat', 'flour'] as ChainResourceKey[]) {
-        const deficit = Math.max(0, GOOD_PHYSICAL[input].minStock - (effective[input] ?? 0));
+        const deficit = Math.max(0, GOOD_PHYSICAL[input].minStock
+          - ((store[input] ?? 0) + (inbound[input] ?? 0)));
         reserveW += deficit * GOOD_PHYSICAL[input].weightGrams;
         reserveV += deficit * GOOD_PHYSICAL[input].volumeMl;
       }
@@ -2780,7 +2802,12 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         volumeMl: Math.max(0, capacity.volumeMl - reserveV),
       };
     }
-    return Math.max(0, maxAdditionalUnits(effective, resource, cap));
+    const used = effectiveUsageOf(key);
+    const phys = GOOD_PHYSICAL[resource];
+    return Math.max(0, Math.min(
+      Math.floor((cap.weightGrams - used.weightGrams) / phys.weightGrams),
+      Math.floor((cap.volumeMl - used.volumeMl) / phys.volumeMl)
+    ));
   };
   const physicalRoomFor = (key: string, resource: ChainResourceKey, amount: number): boolean =>
     freeUnitsFor(key, resource) >= amount;
@@ -2829,7 +2856,12 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   // competitor counts are tick-cached (stock/cash stay live).
   // The margin gate keeps V3.139's neutral quote: actual-stock
   // ask variants measured worse on poverty/similarity.
-  const brokerCompetitors = new Map<number, number>();
+  // V3.154 perf: competitor count is layout-static within a tick.
+  // One scan builds total broker cubes + count by cube id; the old
+  // per-broker scan excluded every cube sharing the broker's id,
+  // and that exact semantics is preserved below.
+  let brokerCubeTotal: number | null = null;
+  let brokerCubesById: Map<number, number> | null = null;
   const brokerUnitPriceFor = (
     brokerKey: string,
     brokerCube: Cube,
@@ -2847,17 +2879,20 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       : goldSlice
         ? goldSlice.gold * 100 + (goldSlice.treasurySilver ?? 0)
         : 0;
-    let competitors = brokerCompetitors.get(brokerCube.id);
-    if (competitors === undefined) {
-      competitors = 0;
+    if (brokerCubeTotal === null || !brokerCubesById) {
+      brokerCubeTotal = 0;
+      brokerCubesById = new Map();
       for (const c of cubes) {
-        if (c.id === brokerCube.id || c.owner !== 'player') continue;
+        if (c.owner !== 'player') continue;
         if (c.themeId === 'shop' || c.themeId === 'grand_market'
           || c.secondThemeId === 'shop'
-          || c.secondThemeId === 'grand_market') competitors += 1;
+          || c.secondThemeId === 'grand_market') {
+          brokerCubeTotal += 1;
+          brokerCubesById.set(c.id, (brokerCubesById.get(c.id) ?? 0) + 1);
+        }
       }
-      brokerCompetitors.set(brokerCube.id, competitors);
     }
+    const competitors = brokerCubeTotal - (brokerCubesById.get(brokerCube.id) ?? 0);
     const brokerStock = storeOf(brokerKey)[resource];
     return brokerSidePrice(resource, mid, side, {
       stock: brokerStock,
@@ -3917,24 +3952,43 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     return true;
   };
 
-  const chainSlots: Array<{ cube: Cube; slot: SlotIndex; themeId: ThemeId }> = [];
-  for (const cube of cubes) {
-    if (cube.owner !== 'player') continue;
-    for (const slot of [0, 1] as SlotIndex[]) {
-      const themeId = slotTheme(cube, slot);
-      if (isChainTheme(themeId)) chainSlots.push({ cube, slot, themeId });
-    }
-  }
-
+  // V3.154 perf: one pass builds every slot index this tick needs
+  // (chain, broker, store, private-pull, warehouses by owner, and
+  // store slots by theme). Input cube themes cannot change during
+  // the tick (mutations land on nextCubes), and every list keeps
+  // the exact cube-then-slot order the separate scans produced.
   // V3.76 broker slots: shops/grand markets are the intermediary every
   // good passes through (nearest first). No shop standing = the legacy
   // direct producer->consumer flow, byte-for-byte the old economy.
-  const brokerSlots: Array<{ cube: Cube; slot: SlotIndex; themeId: ThemeId }> = [];
+  type SlotEntry = { cube: Cube; slot: SlotIndex; themeId: ThemeId };
+  const chainSlots: SlotEntry[] = [];
+  const brokerSlots: SlotEntry[] = [];
+  const storeSlots: SlotEntry[] = [];
+  const pullSlots: SlotEntry[] = [];
+  const storeSlotsByTheme = new Map<ThemeId, SlotEntry[]>();
+  const warehousesByOwner = new Map<PurchaseOwner, Array<{ cube: Cube; slot: SlotIndex }>>();
   for (const cube of cubes) {
     if (cube.owner !== 'player') continue;
     for (const slot of [0, 1] as SlotIndex[]) {
       const themeId = slotTheme(cube, slot);
-      if (themeId === 'shop' || themeId === 'grand_market') brokerSlots.push({ cube, slot, themeId });
+      if (!themeId) continue;
+      const entry: SlotEntry = { cube, slot, themeId };
+      if (isChainTheme(themeId)) chainSlots.push(entry);
+      if (themeId === 'shop' || themeId === 'grand_market') brokerSlots.push(entry);
+      if (isChainStoreTheme(themeId)) {
+        storeSlots.push(entry);
+        const byTheme = storeSlotsByTheme.get(themeId);
+        if (byTheme) byTheme.push(entry); else storeSlotsByTheme.set(themeId, [entry]);
+      }
+      if (typeof cube.privateOwnerId === 'number'
+        && (isChainTheme(themeId) || themeId === 'clothing_shop')) {
+        pullSlots.push(entry);
+      }
+      if (themeId === 'warehouse_bldg') {
+        const owner = ownerOfCube(cube);
+        const list = warehousesByOwner.get(owner);
+        if (list) list.push({ cube, slot }); else warehousesByOwner.set(owner, [{ cube, slot }]);
+      }
     }
   }
 
@@ -3952,7 +4006,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         const key = makeSlotKey(e.cube.id, e.slot);
         const cap = capacityForTheme(themeOfSlotKey(key));
         if (cap) {
-          const used = storageUsage(effectiveStockOf(key));
+          const used = effectiveUsageOf(key);
           fillPenalty = Math.max(used.weightGrams / cap.weightGrams, used.volumeMl / cap.volumeMl) * 8;
         }
       }
@@ -3969,13 +4023,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     fromKey: string, fromCube: Cube, resource: ChainResourceKey, amount: number
   ): boolean => {
     const owner = ownerOfCube(fromCube);
-    const warehouses: Array<{ cube: Cube; slot: SlotIndex }> = [];
-    for (const cube of cubes) {
-      if (cube.owner !== 'player' || ownerOfCube(cube) !== owner) continue;
-      for (const slot of [0, 1] as SlotIndex[]) {
-        if (slotTheme(cube, slot) === 'warehouse_bldg') warehouses.push({ cube, slot });
-      }
-    }
+    const warehouses = [...(warehousesByOwner.get(owner) ?? [])];
     sortByDistance(warehouses, fromCube);
     for (const wh of warehouses) {
       const whKey = makeSlotKey(wh.cube.id, wh.slot);
@@ -4012,17 +4060,6 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   // read only ~27 gold/month. Crown consumers keep producer-push
   // sourcing (an internal move is not a sale). No stock, no leg.
   if (palace && palaceCubeId >= 0) {
-    const pullSlots: Array<{ cube: Cube; slot: SlotIndex; themeId: ThemeId }> = [];
-    for (const cube of cubes) {
-      if (cube.owner !== 'player') continue;
-      if (typeof cube.privateOwnerId !== 'number') continue;
-      for (const slot of [0, 1] as SlotIndex[]) {
-        const themeId = slotTheme(cube, slot);
-        if (isChainTheme(themeId) || themeId === 'clothing_shop') {
-          pullSlots.push({ cube, slot, themeId });
-        }
-      }
-    }
     for (const entry of pullSlots) {
       if (jobs.length >= MAX_ACTIVE_JOBS) break;
       const recipe = CHAIN_RECIPES[entry.themeId];
@@ -4111,9 +4148,14 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     }
   }
 
-  // Farms: wheat → nearest broker shop (V3.76; legacy: nearest mill), overflow → central warehouse.
+  const chainSlotsByTheme = new Map<ThemeId, SlotEntry[]>();
   for (const entry of chainSlots) {
-    if (entry.themeId !== 'wheat_farm') continue;
+    const list = chainSlotsByTheme.get(entry.themeId);
+    if (list) list.push(entry); else chainSlotsByTheme.set(entry.themeId, [entry]);
+  }
+
+  // Farms: wheat → nearest broker shop (V3.76; legacy: nearest mill), overflow → central warehouse.
+  for (const entry of chainSlotsByTheme.get('wheat_farm') ?? []) {
     const key = makeSlotKey(entry.cube.id, entry.slot);
     const store = storeOf(key);
     if (store.wheat <= 0) continue;
@@ -4122,7 +4164,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     let remaining = Math.min(CARRY_BATCH, Math.max(0, store.wheat - seedReserve));
     const mills = (brokerSlots.length > 0
       ? brokerSlots
-      : chainSlots.filter((e) => e.themeId === 'mill')
+      : [...(chainSlotsByTheme.get('mill') ?? [])]
     );
     sortByDistance(mills, entry.cube);
     for (const mill of mills) {
@@ -4139,15 +4181,14 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   }
 
   // Mills: flour → nearest broker shop (V3.76; legacy: nearest bakery), overflow → central warehouse.
-  for (const entry of chainSlots) {
-    if (entry.themeId !== 'mill') continue;
+  for (const entry of chainSlotsByTheme.get('mill') ?? []) {
     const key = makeSlotKey(entry.cube.id, entry.slot);
     const store = storeOf(key);
     if (store.flour <= 0) continue;
     let remaining = Math.min(CARRY_BATCH, store.flour);
     const bakeries = (brokerSlots.length > 0
       ? brokerSlots
-      : chainSlots.filter((e) => e.themeId === 'bakery')
+      : [...(chainSlotsByTheme.get('bakery') ?? [])]
     );
     sortByDistance(bakeries, entry.cube);
     for (const bakery of bakeries) {
@@ -4165,8 +4206,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
 
   // Bakeries: bread → nearest broker shop shelf (V3.76: shops sell
   // bread to people); no shop standing = central warehouse (legacy).
-  for (const entry of chainSlots) {
-    if (entry.themeId !== 'bakery') continue;
+  for (const entry of chainSlotsByTheme.get('bakery') ?? []) {
     const key = makeSlotKey(entry.cube.id, entry.slot);
     const store = storeOf(key);
     if (store.bread < BREAD_DISPATCH_MIN) continue;
@@ -4184,23 +4224,13 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
 
   // V5 Prompt 8: clothing flows — identical carried-leg discipline:
   // nearest consumer with room first, durable overflow to the warehouse.
-  const storeSlots: Array<{ cube: Cube; slot: SlotIndex; themeId: ThemeId }> = [];
-  for (const cube of cubes) {
-    if (cube.owner !== 'player') continue;
-    for (const slot of [0, 1] as SlotIndex[]) {
-      const themeId = slotTheme(cube, slot);
-      if (isChainStoreTheme(themeId)) storeSlots.push({ cube, slot, themeId });
-    }
-  }
-
   const dispatchFlow = (
     fromTheme: ThemeId,
     resource: ChainResourceKey,
     targetThemes: readonly ThemeId[],
     overflowToWarehouse: boolean
   ): void => {
-    for (const entry of storeSlots) {
-      if (entry.themeId !== fromTheme) continue;
+    for (const entry of storeSlotsByTheme.get(fromTheme) ?? []) {
       const key = makeSlotKey(entry.cube.id, entry.slot);
       const store = storeOf(key);
       if (store[resource] <= 0) continue;
@@ -4300,8 +4330,10 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   // or all same-owner). Priorities/minimums/distance/cost come from
   // planReplenishment; every leg is a real carried job, stock counted
   // once (warehouse-available -> job -> shop at delivery only).
+  let tickFacilities: StorageFacility[] | null = null;
   {
     const facilities = deriveStorageFacilities(cubes, stores, makeSlotKey);
+    tickFacilities = facilities;
     const shopFacilities = facilities.filter((f) => f.kind === 'shop');
     const distributed = new Set<string>();
     for (const wh of facilities.filter((f) => f.kind === 'warehouse')) {
@@ -4385,7 +4417,8 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
           const phys = GOOD_PHYSICAL[good];
           const whHave = storeOf(wh.key)[good] + inboundReserved(wh.key, good);
           const shopShort = linked.some(
-            (shop) => (effectiveStockOf(shop.key)[good] ?? 0) < phys.minStock
+            (shop) => ((storeOf(shop.key)[good] ?? 0)
+              + (inboundStockOf(shop.key)[good] ?? 0)) < phys.minStock
           );
           if (!shopShort || whHave >= phys.minStock) continue;
           const amount = Math.min(
@@ -4433,11 +4466,15 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     // its owner's warehouse, freeing 20 kg shelf for essentials.
     for (const shop of shopFacilities) {
       if (jobs.length >= MAX_ACTIVE_JOBS) break;
-      const pressure = storagePressure(
-        { ...shop, stock: effectiveStockOf(shop.key) },
-        shopFacilities.filter((x) => x.owner === shop.owner).length
+      // V3.154 perf: same fill/state as storagePressure on the
+      // effective stock, without building that object or paying
+      // its second usage sum for the signed remainder.
+      const usedEff = effectiveUsageOf(shop.key);
+      const fillRatio = Math.max(
+        usedEff.weightGrams / SHOP_CAPACITY.weightGrams,
+        usedEff.volumeMl / SHOP_CAPACITY.volumeMl
       );
-      if (pressure.state === 'normal') continue;
+      if (fillRatio < 0.8) continue;
       const shopCube = cubeById.get(shop.cubeId);
       if (!shopCube) continue;
       const ownWarehouses = facilities.filter(
@@ -4589,7 +4626,10 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       ...(input.chains.storageLinks
         ? { storageLinks: Object.fromEntries(
             Object.entries(input.chains.storageLinks).map(([whKey, shopKeys]) => {
-              const facilities = deriveStorageFacilities(cubes, stores, makeSlotKey);
+              // Link resolution reads key/kind/owner only (layout-
+              // static this tick); reuse the distribution facilities.
+              const facilities = tickFacilities
+                ?? deriveStorageFacilities(cubes, stores, makeSlotKey);
               const wh = facilities.find((f) => f.key === whKey && f.kind === 'warehouse');
               return [whKey, wh ? resolveLinkedShops(wh, facilities,
                 Array.isArray(shopKeys) ? shopKeys.filter((k): k is string => typeof k === 'string') : []).shops.map((x) => x.key) : []];
