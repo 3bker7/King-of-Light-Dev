@@ -43,6 +43,7 @@ import type {
   PriceMap,
   PrivateAd,
   SlotIndex,
+  TransportJob,
   TradedResourceKey,
   Warehouse,
 } from './types';
@@ -136,32 +137,42 @@ function storesEqual(
   }
   return true;
 }
-type JobSnapshot = Array<Record<string, unknown>>;
+type JobSnapshot = TransportJob[];
 function snapshotJobs(jobs: ChainState['jobs']): JobSnapshot {
   return jobs.map((j) => ({
-    ...(j as unknown as Record<string, unknown>),
+    ...j,
     order: j.order ? { ...j.order } : undefined,
   }));
 }
+// V3.179 cert speed, exact-preserving: direct field comparison
+// instead of allocating Object.keys arrays for every job on every
+// quiet absence tick. Every TransportJob field is named; a forged
+// extra field is never read by the engine, so it cannot change a
+// tick outcome. Order fields compared exactly as before.
 function jobsEqual(before: JobSnapshot, jobs: ChainState['jobs']): boolean {
   if (before.length !== jobs.length) return false;
   for (let i = 0; i < jobs.length; i++) {
-    const a = before[i];
-    const b = jobs[i] as unknown as Record<string, unknown>;
-    for (const k of Object.keys(a)) {
-      if (k === 'order') continue;
-      if (a[k] !== b[k]) return false;
-    }
-    for (const k of Object.keys(b)) {
-      if (k !== 'order' && !(k in a) && b[k] !== undefined) return false;
-    }
-    const ao = a.order as Record<string, unknown> | undefined;
-    const bo = b.order as Record<string, unknown> | undefined;
+    const a = before[i]; const b = jobs[i];
+    if (a.id !== b.id || a.resource !== b.resource || a.amount !== b.amount
+      || a.fromKey !== b.fromKey || a.toKey !== b.toKey
+      || a.fromCubeId !== b.fromCubeId || a.toCubeId !== b.toCubeId
+      || a.departTick !== b.departTick || a.arriveTick !== b.arriveTick
+      || a.carrierCitizenId !== b.carrierCitizenId
+      || a.carrierWaitReasonAr !== b.carrierWaitReasonAr
+      || a.routeWaitReasonAr !== b.routeWaitReasonAr
+      || a.routeSignature !== b.routeSignature
+      || a.pathCells !== b.pathCells || a.phase !== b.phase
+      || a.requestId !== b.requestId || a.weightGrams !== b.weightGrams
+      || a.volumeMl !== b.volumeMl
+      || a.incomingReservedKg !== b.incomingReservedKg
+      || a.incomingReservedVolumeMl !== b.incomingReservedVolumeMl
+      || a.transportCostSilver !== b.transportCostSilver
+      || a.carrierFatigue !== b.carrierFatigue
+      || a.queueDelayTicks !== b.queueDelayTicks) return false;
+    const ao = a.order; const bo = b.order;
     if (!ao || !bo) { if (ao !== bo) return false; continue; }
-    for (const k of Object.keys(ao)) if (ao[k] !== bo[k]) return false;
-    for (const k of Object.keys(bo)) {
-      if (!(k in ao) && bo[k] !== undefined) return false;
-    }
+    if (ao.payer !== bo.payer || ao.payee !== bo.payee
+      || ao.priceSilver !== bo.priceSilver) return false;
   }
   return true;
 }
