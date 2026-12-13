@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { Star, X } from 'lucide-react';
 import {
   goldLedgerSummary,
   kingdomStars,
+  populationDashboard,
   satisfactionReasons,
   type SatisfactionFixTarget,
 } from '../game/hudDetails';
@@ -11,7 +13,7 @@ export type HudDetailKind = 'gold' | 'population' | 'satisfaction' | 'stars';
 
 const TITLES: Record<HudDetailKind, string> = {
   gold: 'سجل الذهب — الوارد والصادر',
-  population: 'السجل المدني',
+  population: 'لوحة السكان',
   satisfaction: 'ليه الرضا كده؟ الأسباب والإصلاح',
   stars: 'نجوم المملكة — تأثيرها في العالم',
 };
@@ -60,7 +62,7 @@ export function HudDetailsPanel({
 
         {kind === 'gold' && <GoldBody state={state} />}
         {kind === 'population' && (
-          <RegistryBody state={state} onOpenCitizen={onOpenCitizen} />
+          <PopulationBody state={state} onOpenCitizen={onOpenCitizen} onFix={onFix} />
         )}
         {kind === 'satisfaction' && (
           <SatisfactionBody state={state} onFix={onFix} />
@@ -124,41 +126,107 @@ function GoldBody({ state }: { state: GameState }) {
   );
 }
 
-function RegistryBody({
+function PopulationBody({
   state,
   onOpenCitizen,
+  onFix,
 }: {
   state: GameState;
   onOpenCitizen: (citizenId: number) => void;
+  onFix: (target: SatisfactionFixTarget) => void;
 }) {
+  // V3.199 (احمد): dashboard first, civil registry is a choice inside.
+  const [showRegistry, setShowRegistry] = useState(false);
+  const { stats, adviceAr } = populationDashboard(state);
   const citizens = state.citizens ?? [];
+
+  if (showRegistry) {
+    return (
+      <div>
+        <button
+          type="button"
+          onClick={() => setShowRegistry(false)}
+          className="min-h-11 mb-2 px-3 rounded-xl bg-[#14524A] text-white font-black text-sm"
+        >
+          ← رجوع للوحة السكان
+        </button>
+        <p className="text-sm font-bold mb-2">
+          السجل المدني — المسجلون:{' '}
+          <span className="tabular-nums-latin">{state.population}</span>، اضغط أي
+          مواطن لفتح بطاقته.
+        </p>
+        {citizens.length === 0 ? (
+          <p className="text-sm font-bold">لا مواطنين مسجلين بعد.</p>
+        ) : (
+          <ul className="space-y-1.5">
+            {citizens.map((c) => (
+              <li key={c.id}>
+                <button
+                  type="button"
+                  onClick={() => onOpenCitizen(c.id)}
+                  className="w-full min-h-11 flex items-center justify-between gap-2 rounded-lg bg-white/60 border border-[#E2D3AC] px-2.5 py-2 text-right text-[13px] font-bold"
+                >
+                  <span>{c.name}</span>
+                  <span className="text-[11px] text-[#8A7759]">
+                    {c.jobThemeId ? 'يعمل' : 'بلا عمل'} ·{' '}
+                    {c.homeCubeId !== null ? 'مسكن' : 'بلا مسكن'}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div>
-      <p className="text-sm font-bold mb-2">
-        السكان المسجلون: <span className="tabular-nums-latin">{state.population}</span>
-        {' — '}اضغط أي مواطن لفتح بطاقته.
-      </p>
-      {citizens.length === 0 ? (
-        <p className="text-sm font-bold">لا مواطنين مسجلين بعد.</p>
-      ) : (
-        <ul className="space-y-1.5">
-          {citizens.map((c) => (
-            <li key={c.id}>
-              <button
-                type="button"
-                onClick={() => onOpenCitizen(c.id)}
-                className="w-full min-h-11 flex items-center justify-between gap-2 rounded-lg bg-white/60 border border-[#E2D3AC] px-2.5 py-2 text-right text-[13px] font-bold"
-              >
-                <span>{c.name}</span>
-                <span className="text-[11px] text-[#8A7759]">
-                  {c.jobThemeId ? 'يعمل' : 'بلا عمل'} ·{' '}
-                  {c.homeCubeId !== null ? 'مسكن' : 'بلا مسكن'}
+      <div className="grid grid-cols-2 gap-2 mb-3">
+        {stats.map((stat) => {
+          const card = (
+            <>
+              <span className="block text-[12px] font-bold text-[#6F5C43]">
+                {stat.labelAr}
+              </span>
+              <span className="block text-xl font-black tabular-nums-latin">
+                {stat.value}
+              </span>
+              {stat.adviceAr && (
+                <span className="block text-[11px] font-bold text-[#14524A] leading-snug mt-1">
+                  💡 {stat.adviceAr} اضغط للإرشاد ←
                 </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+              )}
+            </>
+          );
+          const cls =
+            'rounded-xl bg-white/70 border border-[#E2D3AC] p-2.5 text-right w-full';
+          return stat.fix ? (
+            <button
+              key={stat.id}
+              type="button"
+              onClick={() => onFix(stat.fix!)}
+              className={`${cls} min-h-11`}
+            >
+              {card}
+            </button>
+          ) : (
+            <div key={stat.id} className={cls}>
+              {card}
+            </div>
+          );
+        })}
+      </div>
+      <p className="text-sm font-bold rounded-xl bg-[#EFE2C2] border border-[#C9962E] p-2.5 mb-3">
+        💡 {adviceAr}
+      </p>
+      <button
+        type="button"
+        onClick={() => setShowRegistry(true)}
+        className="w-full min-h-11 rounded-xl bg-[#14524A] text-white font-black"
+      >
+        السجل المدني — أسماء المواطنين
+      </button>
     </div>
   );
 }

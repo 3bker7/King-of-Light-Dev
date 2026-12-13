@@ -4,6 +4,7 @@ import { createFreshGameState } from '../src/game/gameState';
 import {
   goldLedgerSummary,
   kingdomStars,
+  populationDashboard,
   satisfactionReasons,
 } from '../src/game/hudDetails';
 
@@ -49,7 +50,13 @@ for (const kind of ['gold', 'population', 'satisfaction', 'stars']) {
   ok(top.includes(`onOpenHudDetail?.('${kind}')`), `HUD chip opens ${kind}`);
 }
 const panel = readFileSync('src/components/HudDetailsPanel.tsx', 'utf8');
-ok(panel.includes('السجل المدني'), 'population opens civil registry');
+ok(panel.includes('لوحة السكان'), 'population opens dashboard first');
+ok(panel.includes('السجل المدني — أسماء المواطنين'), 'civil registry is a choice inside dashboard');
+const dash = populationDashboard(fresh);
+for (const id of ['workers','unemployed','children','pensioners','deceased','homeless','married','singles']) {
+  ok(dash.stats.some((x) => x.id === id), `dashboard stat ${id}`);
+}
+ok(dash.adviceAr.length > 0, 'dashboard short advice');
 ok(panel.includes('الوارد') && panel.includes('الصادر'), 'gold ledger in/out shown');
 ok(panel.includes('اضغط للإصلاح'), 'reason tap fixes/guides');
 const app = readFileSync('src/App.tsx', 'utf8');

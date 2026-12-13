@@ -262,3 +262,87 @@ export function kingdomStars(state: GameState): KingdomStars {
   const stars = Math.round(avg * 5 * 2) / 2;
   return { stars, aspects };
 }
+
+// ── Population dashboard (before civil registry) ────────────────────
+export interface PopulationStat {
+  id: string;
+  labelAr: string;
+  value: number;
+  adviceAr?: string;
+  fix?: SatisfactionFixTarget;
+}
+
+export interface PopulationDashboard {
+  stats: PopulationStat[];
+  adviceAr: string;
+}
+
+/**
+ * V3.199 (احمد): tapping population opens a dashboard first; the
+ * civil registry is a choice inside it. Real counts from the citizen
+ * registry: workers, unemployed, children, pensioners, deceased,
+ * homeless, households, married, sick — with short advice and a
+ * guide to the required place when a stat needs action.
+ */
+export function populationDashboard(state: GameState): PopulationDashboard {
+  const citizens = state.citizens ?? [];
+  const age = (c: (typeof citizens)[number]) =>
+    Math.trunc(state.totalMonths) - Math.trunc(c.birthMonth);
+  const workers = citizens.filter(
+    (c) => c.jobCubeId !== null || typeof c.employerId === 'number'
+  ).length;
+  const unemployed = citizens.filter(
+    (c) => age(c) >= 18 && age(c) < 65 && c.jobCubeId === null && typeof c.employerId !== 'number'
+  ).length;
+  const children = citizens.filter((c) => age(c) < 18).length;
+  const pensioners = citizens.filter((c) => age(c) >= 65).length;
+  const deceased = state.eternalRecord?.length ?? 0;
+  const homeless = citizens.filter((c) => c.homeCubeId === null).length;
+  const households = new Set(citizens.map((c) => c.householdId)).size;
+  const married = citizens.filter((c) => c.spouseId !== null).length;
+  const singles = citizens.filter((c) => age(c) >= 18 && c.spouseId === null).length;
+  const sick = citizens.filter((c) => c.illness).length;
+
+  const stats: PopulationStat[] = [
+    { id: 'total', labelAr: 'إجمالي السكان', value: state.population },
+    { id: 'workers', labelAr: 'العمال', value: workers },
+    {
+      id: 'unemployed',
+      labelAr: 'العاطلون',
+      value: unemployed,
+      adviceAr: unemployed > 0 ? 'افتح مشاريع ومحلات تخلق مقاعد شغل، ووافق على استثمار المواطنين.' : undefined,
+      fix: unemployed > 0 ? { kind: 'advisor' } : undefined,
+    },
+    { id: 'children', labelAr: 'الأطفال', value: children },
+    { id: 'pensioners', labelAr: 'أصحاب المعاشات (65+)', value: pensioners },
+    { id: 'deceased', labelAr: 'المتوفون (السجل الأبدي)', value: deceased },
+    {
+      id: 'homeless',
+      labelAr: 'بلا سكن',
+      value: homeless,
+      adviceAr: homeless > 0 ? 'ابنِ بيوتًا جديدة؛ السكن أساس الرضا وبقاء الناس.' : undefined,
+      fix: homeless > 0 ? placeOrBuild(state.cubes, ['house'], 'house') : undefined,
+    },
+    { id: 'households', labelAr: 'الأسر', value: households },
+    { id: 'married', labelAr: 'المتزوجون', value: married },
+    { id: 'singles', labelAr: 'العزّاب (بالغون بلا زواج)', value: singles },
+    {
+      id: 'sick',
+      labelAr: 'المرضى',
+      value: sick,
+      adviceAr: sick > 0 ? 'العيادة تعالج المرضى قبل ما يتحول المرض لوفيات.' : undefined,
+      fix: sick > 0 ? placeOrBuild(state.cubes, ['clinic'], 'clinic') : undefined,
+    },
+  ];
+
+  const adviceAr =
+    homeless > 0
+      ? `فيه ${homeless} بلا سكن — البيوت أولوية قبل أي توسع.`
+      : unemployed > 0
+        ? `فيه ${unemployed} عاطل — مقاعد الشغل هترفع الرضا والاقتصاد معًا.`
+        : sick > 0
+          ? `فيه ${sick} مريض — تابع العيادة والعلاج.`
+          : 'الناس مسكنة وبتشتغل — حافظ على الأكل والماء والسكن مع نمو السكان.';
+
+  return { stats, adviceAr };
+}
