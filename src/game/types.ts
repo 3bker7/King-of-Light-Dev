@@ -2831,6 +2831,8 @@ export interface GameState {
   // S1 — King's Currency with two funds (kingsCoin.ts). Genesis:
   // locked and zeroed; unlocks when the village stands (level 2).
   kingsCoin: KingsCoinState;
+  /** V3.167 Ahmed open daily/weekly/monthly goals; absent on old saves. */
+  openGoals?: import('./openGoals').OpenGoalsState;
   // Wage floor: the royal minimum wage (gold/month), LIVE from
   // genesis at GENESIS_MINIMUM_WAGE_GOLD (12 — the owner's 1,000 at
   // the current economy's measured scale; see constants.ts for the
@@ -3097,6 +3099,7 @@ export interface PersistedSaveData {
   salarySystem?: SalarySystemState;
   // S1 — King's Currency (optional for pre-S1 saves).
   kingsCoin?: KingsCoinState;
+  openGoals?: import('./openGoals').OpenGoalsState;
   minimumWageGold?: number;
   worldDemand?: WorldDemandState;
   wageIndex?: WageIndexState;

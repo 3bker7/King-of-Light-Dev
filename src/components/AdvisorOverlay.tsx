@@ -42,6 +42,7 @@ import { observatorySnapshot } from '../game/integrationAudit';
 import { deriveMaterialChainPulse } from '../game/materialChains';
 import { deriveInterdependenceLines, deriveSupplyOffers } from '../game/supplyContracts';
 import { deriveDailyBond } from '../game/dailyBond';
+import { openGoalLines } from '../game/openGoals';
 import type {
   AdvisorAction,
   BriefLine,
@@ -1258,6 +1259,13 @@ export function AdvisorOverlay({
                     </div>
                   )}
                 </div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#C9962E] space-y-1.5">
+                {openGoalLines(state.openGoals, state.citizens.filter((c) => c.jobCubeId !== null && c.jobThemeId !== null).length).map((line, i) => (
+                  <div key={i} className={i === 0 ? 'font-extrabold text-[#2B2118]' : 'text-[11px] font-bold text-[#4F3F2B] leading-relaxed'}>{line}</div>
+                ))}
+                <div className="text-[11px] font-bold text-[#4F3F2B]">رصيدك: {(state.kingsCoin.coinCents / 100).toFixed(2)} عملة ملكية · {state.adminDiamondCredit ?? 0} ماس</div>
               </div>
 
               {/* Monthly Advisor Briefing */}
