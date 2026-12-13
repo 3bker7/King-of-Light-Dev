@@ -3,6 +3,7 @@ import { derivedBuildCost } from './pricing';
 import {
   computeBusinessSignals,
   getRequestableBusinessThemes,
+  duplicateIntermediateWithoutDownstream,
   intermediateOversupplied,
   type BusinessSignal,
 } from './businessSignals';
@@ -919,6 +920,7 @@ export function runMonthlyLandRequests(input: {
     const cube = input.cubes[req.cubeId];
     if (
       intermediateOversupplied(input.cubes, req.businessThemeId) ||
+      duplicateIntermediateWithoutDownstream(input.cubes, req.businessThemeId) ||
       !cit ||
       ownedPlotByCitizen.has(cit.id) ||
       !cube ||
@@ -1139,18 +1141,28 @@ export function runMonthlyLandRequests(input: {
     // (treasury pays zero) is not blocked by the grant cap. Wait /
     // smaller / decline stay silent this month (advisor outlook
     // names the nearest candidate's exact blocker).
-    const best = candidates.find((cand) =>
-      cand.plan.reserveShortfallGold <= 0 &&
-      (cand.plan.grantAsk <= 0 ||
-        (grantSlotUsed < GRANT_REQUESTS_PER_MONTH && cand.plan.grantAsk <= grantCap) ||
-        pickPartnerSyndicate({
-          citizens: input.citizens,
-          founderId: cand.citizen.id,
-          amountGold: cand.plan.grantAsk,
-          reserveGold: cand.plan.partnerReserveGold,
-          protectedByCitizen: wageBillProtectionByCitizen(input.privateAds),
-        }) !== null)
-    );
+    // V3.137: a partner-financed request (treasury pays zero) must
+    // not consume the treasury grant rhythm — it only bypasses the
+    // slot when the slot/cap actually blocks it; when the treasury
+    // path is open the request still counts against the rhythm.
+    let bestPartnerFinanced = false;
+    const best = candidates.find((cand) => {
+      if (cand.plan.reserveShortfallGold > 0) return false;
+      if (cand.plan.grantAsk <= 0) { bestPartnerFinanced = false; return true; }
+      if (grantSlotUsed < GRANT_REQUESTS_PER_MONTH && cand.plan.grantAsk <= grantCap) {
+        bestPartnerFinanced = false;
+        return true;
+      }
+      const partner = pickPartnerSyndicate({
+        citizens: input.citizens,
+        founderId: cand.citizen.id,
+        amountGold: cand.plan.grantAsk,
+        reserveGold: cand.plan.partnerReserveGold,
+        protectedByCitizen: wageBillProtectionByCitizen(input.privateAds),
+      }) !== null;
+      bestPartnerFinanced = partner;
+      return partner;
+    });
     if (!best) continue;
     const newReq: LandRequest = {
       // Deterministic id (V3.93): a module counter leaked across
@@ -1178,7 +1190,7 @@ export function runMonthlyLandRequests(input: {
       planTotal: best.plan.planTotal,
     };
     generated.push(newReq);
-    if (newReq.grantAsk && newReq.grantAsk > 0) grantSlotUsed += 1;
+    if (newReq.grantAsk && newReq.grantAsk > 0 && !bestPartnerFinanced) grantSlotUsed += 1;
     pendingCitizenIds.add(best.citizen.id);
     pendingCubeIds.add(best.targetCube.id);
     themeMonthCount.set(theme, (themeMonthCount.get(theme) ?? 0) + 1);

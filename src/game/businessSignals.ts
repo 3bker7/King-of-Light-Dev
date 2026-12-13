@@ -457,6 +457,33 @@ export function intermediateOversupplied(cubes: readonly Cube[], themeId: ThemeI
   return demand > 0 && supply > demand;
 }
 
+/** V3.137 stale duplicate intermediate: a pending request for an
+ * intermediate whose first producer already stands while NO
+ * downstream consumer stands names the wrong link — the missing
+ * consumer is the need (seed11 no-tax: pending second wheat from
+ * month8 blocked the grant slot/founder through month12 after the
+ * first wheat founded month10 and no mill stood; the live signal
+ * already redirected to mill). Pruning it frees the founder and
+ * the grant rhythm for the named downstream link. First-of-theme
+ * and final goods are never touched. */
+export function duplicateIntermediateWithoutDownstream(
+  cubes: readonly Cube[],
+  themeId: ThemeId
+): boolean {
+  const recipe = CHAIN_RECIPES[themeId];
+  if (!recipe || !['wheat','flour','cotton','flax','cloth','leather'].includes(recipe.outputResource)) return false;
+  if (countThemeSlots(cubes, themeId) < 1) return false;
+  let hasDownstream = false;
+  for (const [d, dr] of Object.entries(CHAIN_RECIPES) as Array<[ThemeId,(typeof CHAIN_RECIPES)[ThemeId]]>) {
+    if (!dr) continue;
+    if (dr.inputResource === recipe.outputResource || dr.altInputResource === recipe.outputResource) {
+      hasDownstream = true;
+      if (countThemeSlots(cubes, d) > 0) return false;
+    }
+  }
+  return hasDownstream;
+}
+
 export function computeBusinessSignals(input: {
   cubes: Cube[];
   chains: ChainState;
