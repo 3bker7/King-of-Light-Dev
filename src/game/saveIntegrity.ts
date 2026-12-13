@@ -143,40 +143,48 @@ export function hmacSha256Hex(key: string, message: string): string {
 // ---------------------------------------------------------------------------
 
 export function canonicalizeSaveValue(value: unknown): string {
-  if (value === null) return 'null';
-  const t = typeof value;
-  if (t === 'number') {
-    return Number.isFinite(value as number) ? JSON.stringify(value) : 'null';
-  }
-  if (t === 'string') return JSON.stringify(value);
-  if (t === 'boolean') return value ? 'true' : 'false';
-  if (Array.isArray(value)) {
-    return (
-      '[' +
-      value
-        .map((item) =>
-          item === undefined || typeof item === 'function'
-            ? 'null'
-            : canonicalizeSaveValue(item)
-        )
-        .join(',') +
-      ']'
-    );
-  }
-  if (t === 'object') {
-    const obj = value as Record<string, unknown>;
-    const keys = Object.keys(obj)
-      .filter((k) => obj[k] !== undefined && typeof obj[k] !== 'function')
-      .sort();
-    return (
-      '{' +
-      keys
-        .map((k) => JSON.stringify(k) + ':' + canonicalizeSaveValue(obj[k]))
-        .join(',') +
-      '}'
-    );
-  }
-  return 'null';
+  // V3.166 cert speed, exact-preserving: append fragments to one
+  // parts array and join once instead of building a joined string
+  // at every nesting level. Output is byte-identical.
+  const parts: string[] = [];
+  const walk = (v: unknown): void => {
+    if (v === null) { parts.push('null'); return; }
+    const t = typeof v;
+    if (t === 'number') {
+      parts.push(Number.isFinite(v as number) ? JSON.stringify(v) : 'null');
+      return;
+    }
+    if (t === 'string') { parts.push(JSON.stringify(v)); return; }
+    if (t === 'boolean') { parts.push(v ? 'true' : 'false'); return; }
+    if (Array.isArray(v)) {
+      parts.push('[');
+      for (let i = 0; i < v.length; i++) {
+        if (i > 0) parts.push(',');
+        const item = v[i];
+        if (item === undefined || typeof item === 'function') parts.push('null');
+        else walk(item);
+      }
+      parts.push(']');
+      return;
+    }
+    if (t === 'object') {
+      const obj = v as Record<string, unknown>;
+      const keys = Object.keys(obj)
+        .filter((k) => obj[k] !== undefined && typeof obj[k] !== 'function')
+        .sort();
+      parts.push('{');
+      for (let i = 0; i < keys.length; i++) {
+        if (i > 0) parts.push(',');
+        parts.push(JSON.stringify(keys[i]) + ':');
+        walk(obj[keys[i]]);
+      }
+      parts.push('}');
+      return;
+    }
+    parts.push('null');
+  };
+  walk(value);
+  return parts.join('');
 }
 
 /** The stamp for a save object (its own `integrity` field excluded). */
