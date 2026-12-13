@@ -983,6 +983,34 @@ export function runMonthlyLandRequests(input: {
   // nearest home, then id) — same target, no repeated work.
   const priceByCubeId = new Map(eligibleCubes.map((c) => [c.id, getCubePurchasePrice(input.cubes, c)]));
   const validTargetsByTheme = new Map<ThemeId, Cube[]>();
+  // V3.157 seat integration (measured seed11): generation named
+  // several founders a month, but target choice read a static
+  // eligible list — every signal could pick the same cheapest cube
+  // (or a neighbour the free-space law would refuse once the first
+  // build stood), so approvals lapsed silently and exactly one
+  // project founded a month beside jobless adults. A target is now
+  // reserved the moment a request names it: later signals in the
+  // same month choose a different lawful plot, with the reserved
+  // buildings counted in the free-space validation. Signals,
+  // founder capital, grant rhythm and the plot cap still bind.
+  const reservedPlots: Array<{ cubeId: number; themeId: ThemeId }> =
+    kept.map((r) => ({ cubeId: r.cubeId, themeId: r.businessThemeId }));
+  let reservedCubesCache: { count: number; cubes: Cube[] } | null = null;
+  const lawfulTargetsCache = new Map<string, boolean>();
+  const cubesWithReserved = (): Cube[] => {
+    if (reservedCubesCache && reservedCubesCache.count === reservedPlots.length) {
+      return reservedCubesCache.cubes;
+    }
+    const byId = new Map(reservedPlots.map((r) => [r.cubeId, r.themeId]));
+    const cubes = input.cubes.map((c) => {
+      const themeId = byId.get(c.id);
+      return themeId && c.themeId === null && c.secondThemeId === null
+        ? { ...c, owner: 'player' as const, themeId }
+        : c;
+    });
+    reservedCubesCache = { count: reservedPlots.length, cubes };
+    return cubes;
+  };
   const targetFor = (theme: ThemeId, refCube: Cube | null): Cube | undefined => {
     let valid = validTargetsByTheme.get(theme);
     if (!valid) {
@@ -991,11 +1019,30 @@ export function runMonthlyLandRequests(input: {
         .sort((a, b) => (priceByCubeId.get(a.id) ?? 0) - (priceByCubeId.get(b.id) ?? 0) || a.id - b.id);
       validTargetsByTheme.set(theme, valid);
     }
-    if (valid.length === 0) return undefined;
-    const cheapest = priceByCubeId.get(valid[0].id) ?? 0;
-    let best = valid[0];
+    // Lazy lawful choice (cert speed, exact same result): valid is
+    // price-sorted, so the first lawful cube fixes the cheapest
+    // lawful tier; only that tier needs validating for the
+    // nearest-home tie-break. Validation verdicts are cached per
+    // reservation count — reservations change only when a request
+    // is generated.
+    const reserved = cubesWithReserved();
+    const lawfulOf = (t: Cube): boolean => {
+      if (pendingCubeIds.has(t.id)) return false;
+      const key = `${theme}:${reservedPlots.length}:${t.id}`;
+      let v = lawfulTargetsCache.get(key);
+      if (v === undefined) {
+        v = validateFreeSpaceForCandidate(reserved, t, theme, 0).ok;
+        lawfulTargetsCache.set(key, v);
+      }
+      return v;
+    };
+    let best: Cube | undefined;
+    let cheapest = Number.POSITIVE_INFINITY;
     for (const t of valid) {
-      if ((priceByCubeId.get(t.id) ?? 0) !== cheapest) break;
+      const price = priceByCubeId.get(t.id) ?? 0;
+      if (price > cheapest) break;
+      if (!lawfulOf(t)) continue;
+      if (!best) { best = t; cheapest = price; continue; }
       if (!refCube) break;
       const d = manhattanDistance(t, refCube);
       const bd = manhattanDistance(best, refCube);
@@ -1049,6 +1096,9 @@ export function runMonthlyLandRequests(input: {
   }
 
   for (const signal of signals) {
+    // The plot cap binds the batch too: generating past it only
+    // manufactures requests whose approval must lapse.
+    if (privatePlots + generated.length >= cap) break;
     const theme = signal.themeId;
     if ((themeMonthCount.get(theme) ?? 0) >= LAND_REQUESTS_PER_THEME_PER_MONTH) {
       continue;
@@ -1216,6 +1266,7 @@ export function runMonthlyLandRequests(input: {
       planTotal: best.plan.planTotal,
     };
     generated.push(newReq);
+    reservedPlots.push({ cubeId: best.targetCube.id, themeId: theme });
     if (newReq.grantAsk && newReq.grantAsk > 0 && !bestPartnerFinanced) grantSlotUsed += 1;
     pendingCitizenIds.add(best.citizen.id);
     pendingCubeIds.add(best.targetCube.id);
