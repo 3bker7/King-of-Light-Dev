@@ -1003,6 +1003,16 @@ export function computeBusinessSignals(input: {
     // their own family first and complete food later. Floor 0.6
     // keeps it behind real starvation.
     if (r <= 0.5 && s.source !== 'missing_link') return r;
+    // V3.150 measured seed11 12mo: recorded household unmet need
+    // was kind 'service' rank ~2.3-2.7 off-path, so hypothetical
+    // links and dominant duplicates consumed founder capital and
+    // the one grant slot every month and NO specialist founded in
+    // either cell (similarity stayed 29.17%). Recorded demand is
+    // real, not hypothetical: it ranks at the 0.6 floor — below
+    // starvation/broker/stall, above missing_link/depth — while
+    // path deviation and demand size order specialists against
+    // each other, so kingdoms found by their own people's needs.
+    if (s.source === 'unmet_demand') return Math.min(r, 0.55);
     const coef = s.source === 'missing_link' ? 16 : 8;
     // Recorded household demand strengthens a service signal by at
     // most half a class — real need counts, never beats starvation.

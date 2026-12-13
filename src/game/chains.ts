@@ -2816,7 +2816,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     if (!(mid > 0)) return 0;
     const owner = ownerOfCube(brokerCube);
     const citizen = typeof owner === 'number'
-      ? citizens?.find((c) => c.id === owner) : undefined;
+      ? citizenById.get(owner) : undefined;
     const cashSilver = citizen
       ? citizen.wealth * 100 + (citizen.wageSilver ?? 0)
       : goldSlice
@@ -3740,7 +3740,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
                 ? sum + Math.max(0, Math.floor(ad.wage || 0)) : sum, 0)
             : 0;
           const destCitizen = typeof destOwner === 'number'
-            ? citizens?.find((c) => c.id === destOwner) : undefined;
+            ? citizenById.get(destOwner) : undefined;
           const destPurseSilver = destCitizen
             ? Math.max(0, Math.floor(destCitizen.wealth || 0)) * 100
               + Math.max(0, destCitizen.wageSilver || 0)
