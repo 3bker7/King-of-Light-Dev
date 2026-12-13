@@ -1124,11 +1124,22 @@ export function advanceProductionTick(
     typeof totalMonths === 'number' && Number.isFinite(totalMonths)
       ? Math.max(0, Math.trunc(totalMonths))
       : monthsFromGameMinutes(nowTotalGameMinutes ?? 0);
+  // V3.151 perf: workers indexed by slot once per tick (was a full
+  // citizen scan per slot per tick); order preserved, exact result.
+  let workersBySlot: Map<string, Citizen[]> | null = null;
+  let anyCrownJobCache: boolean | null = null;
   const livingFactor = (cubeId: number, slot: SlotIndex): number => {
     if (!citizens || citizens.length === 0) return 1;
-    const workers = citizens.filter(
-      (c) => c.jobCubeId === cubeId && (c.jobSlot ?? 0) === slot
-    );
+    if (!workersBySlot) {
+      workersBySlot = new Map();
+      for (const c of citizens) {
+        if (c.jobCubeId === null) continue;
+        const k = `${c.jobCubeId}:${c.jobSlot ?? 0}`;
+        const list = workersBySlot.get(k);
+        if (list) list.push(c); else workersBySlot.set(k, [c]);
+      }
+    }
+    const workers = workersBySlot.get(`${cubeId}:${slot}`) ?? [];
     if (workers.length === 0) return 1;
     // Mega-audit Tier 6 (F1): the slot's own theme names the trade the
     // crew's earned skill is measured in.
@@ -1168,9 +1179,12 @@ export function advanceProductionTick(
     const crewSize = THEMES.sea.workers;
     if (crewSize <= 0) return 1;
     let seated = 0;
-    let anyCrownJob = false;
+    if (anyCrownJobCache === null) {
+      anyCrownJobCache = citizens.some(
+        (c) => c.jobCubeId !== null && c.employerId == null);
+    }
+    const anyCrownJob = anyCrownJobCache;
     for (const c of citizens) {
-      if (c.jobCubeId !== null && c.employerId == null) anyCrownJob = true;
       if (
         c.jobCubeId === cubeId &&
         (c.jobSlot ?? 0) === slot &&

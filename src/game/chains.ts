@@ -2623,6 +2623,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   // V3.125 perf: citizen index built lazily on first carrier lookup
   // (welfare ticks often have no arriving carrier to resolve).
   let citizenByIdCache: Map<number, Citizen> | null = null;
+  let workersBySlot: Map<string, Citizen[]> | null = null;
   const citizenById = {
     get: (id: number): Citizen | undefined => {
       if (!citizenByIdCache) citizenByIdCache = new Map((citizens ?? []).map((c) => [c.id, c]));
@@ -3400,9 +3401,17 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       // illness (healthy crew = Prompt 9 pace bit-for-bit).
       let pace = 1;
       if (citizens && citizens.length > 0) {
-        const workers = citizens.filter(
-          (c) => c.jobCubeId === cube.id && (c.jobSlot ?? 0) === slot
-        );
+        // V3.151 perf: slot workers from the tick index (exact order).
+        if (!workersBySlot) {
+          workersBySlot = new Map();
+          for (const c of citizens) {
+            if (c.jobCubeId === null) continue;
+            const k = `${c.jobCubeId}:${c.jobSlot ?? 0}`;
+            const list = workersBySlot.get(k);
+            if (list) list.push(c); else workersBySlot.set(k, [c]);
+          }
+        }
+        const workers = workersBySlot.get(`${cube.id}:${slot}`) ?? [];
         if (workers.length > 0) {
           const paceMonths =
             typeof input.totalMonths === 'number' &&

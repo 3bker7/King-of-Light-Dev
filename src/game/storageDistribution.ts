@@ -224,13 +224,20 @@ export function validateStockMap(
   return { ok: errorsAr.length === 0, errorsAr };
 }
 
+// V3.151 perf: precomputed physical rows; storageUsage was the top
+// profiled cost via Object.entries allocation per call. Same sums:
+// unknown goods ignored, non-positive quantities skipped, integer
+// weights/volumes so addition order cannot change the result.
+const PHYSICAL_ROWS: ReadonlyArray<readonly [StorageGood, number, number]> =
+  (Object.entries(GOOD_PHYSICAL) as Array<[StorageGood, PhysicalGood]>)
+    .map(([good, phys]) => [good, phys.weightGrams, phys.volumeMl] as const);
 export function storageUsage(stock: StockMap): StorageCapacity {
   let weightGrams = 0, volumeMl = 0;
-  for (const [good, qty] of Object.entries(stock)) {
-    const phys = GOOD_PHYSICAL[good as StorageGood];
-    if (!phys || !qty || qty <= 0) continue;
-    weightGrams += phys.weightGrams * qty;
-    volumeMl += phys.volumeMl * qty;
+  for (const [good, w, v] of PHYSICAL_ROWS) {
+    const qty = stock[good];
+    if (!qty || qty <= 0) continue;
+    weightGrams += w * qty;
+    volumeMl += v * qty;
   }
   return { weightGrams, volumeMl };
 }
