@@ -2933,6 +2933,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   // every treasury-involving move, and every leg here involves the
   // treasury on at least one side (the clearing house).
   let goldSlice: GoldStateSlice | undefined = input.gold;
+  let wageFloatByOwner: Map<number, number> | null = null;
   // The books' sales/purchases lines for this tick, keyed by business
   // cube. Recorded at settlement time, applied to the tick's output
   // cubes once production maps them (below). Only PRIVATE cubes keep
@@ -3040,9 +3041,20 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     // returns to the seller. Wages already owed outrank new inputs;
     // no credit, no riba, no minted money, no goods from nothing.
     if (payer !== 'treasury' && input.privateAds) {
-      const wageFloatGold = input.privateAds.reduce((sum, ad) =>
-        ad && ad.ownerId === payer && ad.filledBy != null
-          ? sum + Math.max(0, Math.floor(ad.wage || 0)) : sum, 0);
+      // V3.162 perf: filled-crew wage float by owner is static for
+      // this tick (privateAds never change inside it); build once
+      // instead of reducing every ad on every settlement.
+      if (!wageFloatByOwner) {
+        wageFloatByOwner = new Map<number, number>();
+        for (const ad of input.privateAds) {
+          if (ad && ad.filledBy != null) {
+            wageFloatByOwner.set(ad.ownerId,
+              (wageFloatByOwner.get(ad.ownerId) ?? 0)
+              + Math.max(0, Math.floor(ad.wage || 0)));
+          }
+        }
+      }
+      const wageFloatGold = wageFloatByOwner.get(payer) ?? 0;
       if (wageFloatGold > 0) {
         const buyer = (goldSlice.citizens ?? citizens ?? [])
           .find((c) => c.id === payer);

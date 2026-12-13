@@ -352,11 +352,15 @@ export function transferGold<S extends GoldStateSlice>(
     }
 
     moved = totalApplied;
-    nextCitizens = state.citizens.map((c) => {
+    // V3.162 perf: slice+replace matching indexes (duplicate ids
+    // included, exactly as the old map) instead of a callback map
+    // over every citizen per transfer.
+    nextCitizens = state.citizens.slice();
+    for (let i = 0; i < nextCitizens.length; i++) {
+      const c = nextCitizens[i];
       const dec = appliedByCitizen.get(c.id);
-      if (!dec) return c;
-      return { ...c, wealth: Math.max(0, c.wealth - dec) };
-    });
+      if (dec) nextCitizens[i] = { ...c, wealth: Math.max(0, c.wealth - dec) };
+    }
   } else if (to === 'citizens' && hasShares) {
     if (!state.citizens) {
       return { state, moved: 0, ok: false };
@@ -406,11 +410,12 @@ export function transferGold<S extends GoldStateSlice>(
     }
 
     moved = totalApplied;
-    nextCitizens = state.citizens.map((c) => {
+    nextCitizens = state.citizens.slice();
+    for (let i = 0; i < nextCitizens.length; i++) {
+      const c = nextCitizens[i];
       const inc = appliedByCitizen.get(c.id);
-      if (!inc) return c;
-      return { ...c, wealth: c.wealth + inc };
-    });
+      if (inc) nextCitizens[i] = { ...c, wealth: c.wealth + inc };
+    }
   } else if ((from === 'citizens' || to === 'citizens') && hasSingleCitizen) {
     const cid = params.citizenId!;
     let targetIdx = -1;
@@ -439,11 +444,10 @@ export function transferGold<S extends GoldStateSlice>(
     }
 
     if (state.citizens && targetIdx >= 0) {
-      nextCitizens = state.citizens.map((c, idx) => {
-        if (idx !== targetIdx) return c;
-        const nextW = from === 'citizens' ? Math.max(0, c.wealth - moved) : c.wealth + moved;
-        return { ...c, wealth: nextW };
-      });
+      nextCitizens = state.citizens.slice();
+      const c = nextCitizens[targetIdx];
+      const nextW = from === 'citizens' ? Math.max(0, c.wealth - moved) : c.wealth + moved;
+      nextCitizens[targetIdx] = { ...c, wealth: nextW };
     }
   } else {
     const payerAvail = readAccountBalance(state, from);
@@ -614,12 +618,18 @@ export function transferSilverExact<S extends GoldStateSlice>(
   let nextCitizens = state.citizens;
   let citizenWealthDelta = 0;
   const applyCitizen = (id: number, deltaSilver: number) => {
-    nextCitizens = (nextCitizens ?? []).map((c) => {
-      if (c.id !== id) return c;
+    // V3.162 perf: slice+replace every matching index (forged
+    // duplicate ids keep the old map semantics exactly); untouched
+    // citizens keep identity, input array is never written.
+    const next = (nextCitizens ?? []).slice();
+    for (let i = 0; i < next.length; i++) {
+      const c = next[i];
+      if (c.id !== id) continue;
       const purse = purseAdd({ gold: c.wealth, silver: c.wageSilver ?? 0 }, deltaSilver);
       citizenWealthDelta += purse.gold - c.wealth;
-      return { ...c, wealth: purse.gold, wageSilver: purse.silver };
-    });
+      next[i] = { ...c, wealth: purse.gold, wageSilver: purse.silver };
+    }
+    nextCitizens = next;
   };
   if (from === 'citizens') {
     let remaining = moved;
