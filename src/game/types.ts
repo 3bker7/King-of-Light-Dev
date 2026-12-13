@@ -1244,6 +1244,10 @@ export interface Citizen {
   memories: CitizenMemory[];
   // V5 Prompt 5 Element 3: Opinion of the king (-100..+100, integer, hydrate default 0)
   opinionOfKing: number;
+  /** V3.147 human needs: last month household bought a specific need good + comfort points. */
+  needComfortMonth?: number;
+  needComfortPoints?: number;
+  needComfortGoodAr?: string;
   // V5 Prompt 6 Element 3: Citizen's own daily food scores, newest last, capped at 7 (hydrate default [])
   needHistory7: number[];
   // V5 Prompt 6 Element 4: Last visited leisure venue cube id (hydrate default null)
@@ -1910,6 +1914,9 @@ export interface LastMonthStats {
   livingAllowanceHouseholds?: number;
   /** V3.76: measured allowance gap before cap (due - paid = unmet). */
   livingAllowanceDue?: number;
+  /** V3.147: households whose specific need went unmet, by good. */
+  humanNeedUnmet?: Record<string, number>;
+  humanNeedBought?: Record<string, number>;
   foodShortageCauses?: string[];
   // Causes-UI sandbox (Chain-4 follow-up #2, defect ع-3): the root
   // theme of each recorded cause, index-aligned with

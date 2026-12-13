@@ -31,6 +31,7 @@ import {
 } from './constants';
 import { aggregateDailyFood, HUNGER_AVG_SCORE_THRESHOLD } from './needs';
 import { CHAIN_RECIPES } from './chains';
+import { needComfortBonus } from './humanNeeds';
 import { CLASS_RANK } from './classes';
 import type { Citizen, Cube, FoodResourceKey, NeedsBreakdown, ThemeId, Warehouse } from './types';
 
@@ -215,7 +216,7 @@ export function computeNeedsAndSatisfaction(
     WEIGHT_ENTERTAINMENT * entertainmentScore;
 
   const baseFormula = Math.round(Math.max(0, Math.min(100, weighted)));
-  const withMood = Math.max(0, Math.min(100, baseFormula + taxMoodDelta));
+  const withMood = Math.max(0, Math.min(100, baseFormula + taxMoodDelta + needComfortBonus(citizens ?? [], totalMonths)));
   // Active hunger cap: triggers when hungerFlag is set OR avg food score < 25 (caps satisfaction at 30).
   const effectiveHunger =
     hungerFlag || (population > 0 && foodScore < HUNGER_AVG_SCORE_THRESHOLD);

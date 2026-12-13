@@ -37,6 +37,7 @@ import {
   type GoldStateSlice,
 } from './goldLedger';
 import { getTotalFood } from './people';
+import { householdNeedThisMonth, chooseNeedGood } from './humanNeeds';
 import { closenessOf } from './personality';
 import { evaluateVenueChoice } from './modelWiring';
 import { computeStaffing, makeSlotKey } from './production';
@@ -1841,6 +1842,70 @@ export function runCitizenSpending(
           };
         }
       }
+    }
+  }
+
+
+  // 2.6 V3.147 HUMAN NEEDS: each fed household has ONE specific need
+  // this month (coal warmth, wool clothing, tea, honey, brick/glass
+  // housing, steel/rubber/gears tools). It buys 1 unit from a real
+  // staffed shop shelf at the live price, above a reserve, preferring
+  // the named good and falling back to its substitute; hungry
+  // households buy food only. Unmet needs are recorded by good so the
+  // signal engine can found the missing specialization producer.
+  // Money and stock move together; seller receives full price.
+  if (nextChains) {
+    const needShops = listFoodPointsOfSale(input.cubes, staffedSlots, citizenIdSet)
+      .filter((pos) => pos.themeId === 'shop' || pos.themeId === 'grand_market');
+    const heads = new Map<number, Citizen>();
+    for (const c of getCitizens()) {
+      if (ageYears(c, currentMonth) < 15) continue;
+      const cur = heads.get(c.householdId);
+      if (!cur || c.id < cur.id) heads.set(c.householdId, c);
+    }
+    stats.humanNeedUnmet = {};
+    stats.humanNeedBought = {};
+    for (const head of [...heads.values()].sort((a, b) => a.id - b.id)) {
+      if (householdUnmet.has(head.householdId)) continue;
+      const citizen = getCitizens().find((c) => c.id === head.id);
+      if (!citizen) continue;
+      const need = householdNeedThisMonth(citizen.householdId, currentMonth);
+      const purse = purseValueSilver({ gold: citizen.wealth, silver: citizen.wageSilver ?? 0 });
+      const stockOf = (good: string) => needShops.reduce((sum, pos) => sum + Math.max(0, (chainStoreOf(pos.storeKey) as any)?.[good] ?? 0), 0);
+      const priceOf = (good: string) => Math.max(0, Math.round((input.prices as any)?.[good] ?? (BASE_BUY_PRICES as any)[good] ?? 0));
+      const choice = chooseNeedGood(need, stockOf as any, priceOf as any, purse, 200);
+      demandVolumes[need.good] = (demandVolumes[need.good] ?? 0) + 1;
+      if (!choice) {
+        stats.humanNeedUnmet[need.good] = (stats.humanNeedUnmet[need.good] ?? 0) + 1;
+        continue;
+      }
+      const shop = needShops.find((pos) => ((chainStoreOf(pos.storeKey) as any)?.[choice.good] ?? 0) >= 1);
+      if (!shop) { stats.humanNeedUnmet[need.good] = (stats.humanNeedUnmet[need.good] ?? 0) + 1; continue; }
+      const price = priceOf(choice.good);
+      let nextSlice = goldSlice; let ok = true;
+      if (shop.ownerId !== null && getCitizens().some((c) => c.id === shop.ownerId)) {
+        if (shop.ownerId !== citizen.id) {
+          nextSlice = { ...nextSlice, citizens: (nextSlice.citizens ?? []).map((c) => {
+            if (c.id === citizen.id) { const q = purseAdd({ gold: c.wealth, silver: c.wageSilver ?? 0 }, -price); return { ...c, wealth: q.gold, wageSilver: q.silver }; }
+            if (c.id === shop.ownerId) { const q = purseAdd({ gold: c.wealth, silver: c.wageSilver ?? 0 }, price); return { ...c, wealth: q.gold, wageSilver: q.silver }; }
+            return c;
+          }) };
+        }
+        privateOwnerGains += price;
+      } else {
+        const tx = transferSilverExact(nextSlice, { from: 'citizens', to: 'treasury', citizenId: citizen.id, amountSilver: price, kind: 'shop', labelAr: `احتياج إنسان: ${need.needAr}`, exact: true });
+        if (!tx.ok) ok = false; else { nextSlice = tx.state; treasuryFoodGain += price; }
+      }
+      if (!ok) { stats.humanNeedUnmet[need.good] = (stats.humanNeedUnmet[need.good] ?? 0) + 1; continue; }
+      const store = chainStoreOf(shop.storeKey) as any;
+      if (!store || (store[choice.good] ?? 0) < 1) { stats.humanNeedUnmet[need.good] = (stats.humanNeedUnmet[need.good] ?? 0) + 1; continue; }
+      goldSlice = nextSlice;
+      store[choice.good] -= 1;
+      totalCitizenSpent += price;
+      if (shop.ownerId !== null && shop.ownerId !== citizen.id) bookShopSale(shop.cubeId, price);
+      stats.humanNeedBought[choice.good] = (stats.humanNeedBought[choice.good] ?? 0) + 1;
+      goldSlice = { ...goldSlice, citizens: getCitizens().map((c) => c.householdId === citizen.householdId
+        ? { ...c, needComfortMonth: currentMonth, needComfortPoints: choice.comfort, needComfortGoodAr: need.needAr } : c) };
     }
   }
 

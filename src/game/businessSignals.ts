@@ -25,6 +25,7 @@ import {
   isChainTheme,
   slotTheme,
 } from './chains';
+import { HUMAN_NEEDS } from './humanNeeds';
 import { makeSlotKey } from './production';
 import { ageYears } from './citizens';
 import { getActiveCVs, scoreCitizenForTheme } from './laborOffice';
@@ -715,6 +716,18 @@ export function computeBusinessSignals(input: {
       kind: 'service', source: 'missing_service', themeId: 'shop',
       reasonAr: `${input.citizens.length} مواطنًا يعيشون ويشترون بلا محل وسيط في المملكة — المملكة تحتاج محلًا`,
     });
+  }
+
+
+  // V3.147 human needs -> specialization founding: households whose
+  // specific need went unmet last month name the missing producer.
+  // Real demand (recorded unmet), path deferral still applies to
+  // off-path missing links, so kingdoms specialize differently.
+  for (const need of HUMAN_NEEDS) {
+    const unmet = Math.max(0, Math.floor(input.lastMonthStats.humanNeedUnmet?.[need.good] ?? 0));
+    if (unmet <= 0 || hasThemeBuilding(input.cubes, need.producerTheme)) continue;
+    put({ kind: 'service', source: 'missing_link', themeId: need.producerTheme,
+      reasonAr: `${unmet} أسرة احتاجت ${need.needAr} ولم تجده — المملكة تحتاج ${themeAr(need.producerTheme)}` });
   }
 
   // V3.102 foundation signal: crown farm/sea/shop exist, but the

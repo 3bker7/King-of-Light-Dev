@@ -1191,6 +1191,19 @@ export function computeAdvisorBriefing(
   // not claim to know); unmet consumables mean the warehouse ran out
   // of tool stock. Both lines carry their measured counts, and the
   // repair line deep-links to arming a blacksmith (B8).
+  // V3.147 human needs: unmet specific needs named with producer.
+  {
+    const unmet = input.lastMonthStats.humanNeedUnmet ?? {};
+    const entries = Object.entries(unmet).filter(([, n]) => n > 0);
+    if (entries.length > 0) {
+      const total = entries.reduce((a, [, n]) => a + n, 0);
+      lines.push({
+        severity: 'medium',
+        textAr: `${total} أسرة لم تجد احتياجها المحدد الشهر الماضي (${entries.map(([g, n]) => `${g}: ${n}`).join('، ')}) — التخصص المحلي أو الاستيراد يغطيه، والبديل موجود فلا رهينة`,
+        action: { type: 'none' },
+      });
+    }
+  }
   if ((input.lastMonthStats.toolRepairsUnmet ?? 0) > 0) {
     lines.push({
       severity: 'medium',
