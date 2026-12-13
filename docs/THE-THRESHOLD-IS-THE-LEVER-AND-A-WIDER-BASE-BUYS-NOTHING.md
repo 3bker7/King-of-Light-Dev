@@ -56,3 +56,18 @@ is the number that does move: 77 at one basket, 99 at two, 101 at three.
   is the kingdom.
 
 Nothing in the working copy was changed and nothing was tuned.
+
+## Why the wide base leaves a smaller kingdom
+
+Population at year forty, and where it came from, medians over five seeds, relief on:
+
+| threshold | population | births | deaths | migrated out | settlers in | poverty |
+|---|---|---|---|---|---|---|
+| 1 basket | 77 | 76 | 48 | 0 | 44 | 4.8% |
+| 2 baskets | 99 | 86 | 40 | 0 | 44 | 4.2% |
+| 3 baskets | 101 | 91 | 43 | 0 | 43 | 7.7% |
+
+Nobody leaves and the same number of settlers arrive, so the difference is made inside the kingdom: **ten fewer births
+and eight more deaths over forty years** at the wide threshold. A tax that takes a fifth of every household's surplus
+leaves less for the next generation and less for a bad year, and the loss shows up as people who were never born and
+people who died, not as people who left.
