@@ -1676,6 +1676,7 @@ export function runMonthlyProcessor(
     chains,
     citizenLearningEnabled: input.citizenLearningEnabled,
     movementLayerEnabled: input.movementLayerEnabled,
+    privateAds,
   });
   if (spendRes.chains) chains = spendRes.chains;
   // Houses unification: retail citizen deals enter the private

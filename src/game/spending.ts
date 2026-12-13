@@ -163,6 +163,11 @@ export interface CitizenSpendingInput {
   /** NoorBrain link study S1: the movement-layer wiring switch,
    *  threaded the same way (absent = OFF); no consumer here. */
   movementLayerEnabled?: boolean;
+  /** V3.191: live private ads — an owner's next wage bill + recorded
+   * wage debt is project capital, not household spending money.
+   * Discretionary gates measure wealth ABOVE that reserve. Absent =
+   * legacy (no reserve known). */
+  privateAds?: readonly { ownerId: number; wage: number; filledBy: number | null; unpaidWage?: number }[];
 }
 
 export interface CitizenSpendingResult {
@@ -426,6 +431,17 @@ export function runCitizenSpending(
   };
 
   // Identify private plot owners (used for Element 2.4 smart-saver check)
+  // V3.191 owner-liquidity accuracy: separate household purse from
+  // project capital. An owner whose filled seats owe next month's
+  // wages (plus any recorded wage debt) does not spend that reserve
+  // on leisure/clothes/shoes; food buying is untouched (essential).
+  const wageReserveByOwner = new Map<number, number>();
+  for (const ad of input.privateAds ?? []) {
+    const owed = (ad.filledBy != null ? Math.max(0, ad.wage) : 0) + Math.max(0, ad.unpaidWage ?? 0);
+    if (owed > 0) wageReserveByOwner.set(ad.ownerId, (wageReserveByOwner.get(ad.ownerId) ?? 0) + owed);
+  }
+  const discretionaryWealth = (c: { id: number; wealth: number }) =>
+    c.wealth - (wageReserveByOwner.get(c.id) ?? 0);
   const privateOwnerSet = new Set<number>();
   for (const cube of input.cubes) {
     if (
@@ -1401,16 +1417,16 @@ export function runCitizenSpending(
       const prefTheater = pickPreferredVenue('theater');
       const prefHotel = pickPreferredVenue('hotel');
 
-      if (prefRest && citizen.wealth >= 30) {
+      if (prefRest && discretionaryWealth(citizen) >= 30) {
         spent = applyLeisureSpend(citizen.id, prefRest, 6);
-      } else if (prefCafe && citizen.wealth >= 30) {
+      } else if (prefCafe && discretionaryWealth(citizen) >= 30) {
         spent = applyLeisureSpend(citizen.id, prefCafe, 4);
       } else if (
         prefTheater &&
         !householdHungry &&
         !isSmartSaver &&
         !isStingy &&
-        citizen.wealth >= 20
+        discretionaryWealth(citizen) >= 20
       ) {
         spent = applyLeisureSpend(citizen.id, prefTheater, 3);
       } else if (
@@ -1418,7 +1434,7 @@ export function runCitizenSpending(
         !householdHungry &&
         !isSmartSaver &&
         !isStingy &&
-        citizen.wealth >= hotelMinWealth
+        discretionaryWealth(citizen) >= hotelMinWealth
       ) {
         triedHotel = true;
         for (let attempt = 0; attempt < leisureAttempts; attempt++) {
@@ -1440,7 +1456,7 @@ export function runCitizenSpending(
     // FIRST at its real price. No flip — or a failed attempt —
     // leaves the legacy block below fully in charge, and with the
     // wiring OFF this whole block is skipped: legacy bit-for-bit.
-    if (!spent && citizen.wealth >= 30 && input.citizenLearningEnabled === true) {
+    if (!spent && discretionaryWealth(citizen) >= 30 && input.citizenLearningEnabled === true) {
       let legacyFirst: 'restaurant' | 'cafe' | null = null;
       let alternative: 'restaurant' | 'cafe' | null = null;
       if (cls === 'rich' || cls === 'investor') {
@@ -1487,7 +1503,7 @@ export function runCitizenSpending(
     // working & unemployed protect their coins at the café unless they
     // are truly comfortable (>= 60) and no café can serve them; the
     // middle class keeps the social-based choice it always had.
-    if (!spent && citizen.wealth >= 30) {
+    if (!spent && discretionaryWealth(citizen) >= 30) {
       if (cls === 'rich' || cls === 'investor') {
         const rest = pickAvailableVenue('restaurant', citizen, homeCube);
         if (rest) {
@@ -1502,7 +1518,7 @@ export function runCitizenSpending(
         const cafe = pickAvailableVenue('cafe', citizen, homeCube);
         if (cafe) {
           spent = applyLeisureSpend(citizen.id, cafe, 4);
-        } else if (citizen.wealth >= 60) {
+        } else if (discretionaryWealth(citizen) >= 60) {
           const rest = pickAvailableVenue('restaurant', citizen, homeCube);
           if (rest) {
             spent = applyLeisureSpend(citizen.id, rest, 6);
@@ -1536,7 +1552,7 @@ export function runCitizenSpending(
       !householdHungry &&
       !isSmartSaver &&
       !isStingy &&
-      citizen.wealth >= theaterMinWealth
+      discretionaryWealth(citizen) >= theaterMinWealth
     ) {
       const theater = pickAvailableVenue('theater', citizen, homeCube);
       if (theater) {
@@ -1552,7 +1568,7 @@ export function runCitizenSpending(
       !householdHungry &&
       !isSmartSaver &&
       !isStingy &&
-      citizen.wealth >= hotelMinWealth
+      discretionaryWealth(citizen) >= hotelMinWealth
     ) {
       const hotel = pickAvailableVenue('hotel', citizen, homeCube);
       if (hotel) {
@@ -1626,7 +1642,7 @@ export function runCitizenSpending(
         // B22: the outfit costs the LIVE bourse price of clothes at
         // purchase time — never the abolished fixed 15.
         const clothingPrice = derivedClothingPrice(input.prices);
-        if (purseValueSilver({ gold: citizen.wealth, silver: citizen.wageSilver ?? 0 }) < clothingPrice + CLOTHING_BUY_RESERVE * 100) continue;
+        if (purseValueSilver({ gold: citizen.wealth, silver: citizen.wageSilver ?? 0 }) < clothingPrice + (CLOTHING_BUY_RESERVE + (wageReserveByOwner.get(citizen.id) ?? 0)) * 100) continue;
         // R14: the NEAREST stocked clothing shop serves him — same
         // destination comparator as food and leisure.
         const outfitHomeCube = cubeByIdForFood.get(citizen.homeCubeId ?? -1);
@@ -1753,7 +1769,7 @@ export function runCitizenSpending(
         // R4: a hungry household buys food, never shoes.
         if (householdUnmet.has(citizen.householdId)) continue;
         const shoesPrice = derivedShoesPrice(input.prices);
-        if (purseValueSilver({ gold: citizen.wealth, silver: citizen.wageSilver ?? 0 }) < shoesPrice + CLOTHING_BUY_RESERVE * 100) continue;
+        if (purseValueSilver({ gold: citizen.wealth, silver: citizen.wageSilver ?? 0 }) < shoesPrice + (CLOTHING_BUY_RESERVE + (wageReserveByOwner.get(citizen.id) ?? 0)) * 100) continue;
         // R14: the NEAREST stocked clothing shop serves him.
         const shoesHomeCube = cubeByIdForFood.get(citizen.homeCubeId ?? -1);
         const shop = clothingShops
