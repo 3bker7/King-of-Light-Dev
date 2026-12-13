@@ -82,6 +82,8 @@ const FOOD_BASKET_KEYS: readonly TradedResourceKey[] = [
   'lamb',
   'beef',
   'fruit',
+  'dates',
+  'honey',
 ];
 
 const ASSET_BASKET_KEYS: readonly TradedResourceKey[] = [

@@ -19,9 +19,10 @@ check('orchard requestable', getRequestableBusinessThemes().includes('orchard'))
 check('fruit traded on bourse', TRADED_RESOURCES.includes('fruit'));
 check('fruit anchor 14 silver in 1-20 start range', BASE_BUY_PRICES.fruit === 14);
 check('orchard cycle not loss-making at anchors', !chainCycleLossMaking('orchard', BASE_BUY_PRICES));
-// No recipe requires fruit: alternative foods exist, never hostage.
-check('no recipe requires fruit input',
-  Object.values(CHAIN_RECIPES).every((x) => x?.inputResource !== 'fruit' && x?.altInputResource !== 'fruit'));
+// V3.142: apiary chooses fruit (dependence by choice); no other
+// recipe requires fruit, alternative foods exist, never hostage.
+check('only apiary requires fruit input',
+  Object.entries(CHAIN_RECIPES).every(([t, x]) => t === 'apiary' || (x?.inputResource !== 'fruit' && x?.altInputResource !== 'fruit')));
 // Rejected pool expansion stays rejected until survival economics.
 for (const t of ['pasture', 'clothing_shop'] as const) {
   check(`${t} not yet requestable (measured rejection)`, !getRequestableBusinessThemes().includes(t));

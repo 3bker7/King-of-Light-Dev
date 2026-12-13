@@ -56,7 +56,7 @@ export const SIGNAL_PRIORITY: Record<BusinessSignalKind, number> = {
  * job themes diverge materially by the kingdom's real path. */
 export const THEME_PATH: Partial<Record<ThemeId, EconomicPathKind>> = {
   wheat_farm: 'sustenance', mill: 'sustenance', bakery: 'sustenance',
-  pasture: 'sustenance', restaurant: 'sustenance', cafe: 'sustenance', orchard: 'sustenance',
+  pasture: 'sustenance', restaurant: 'sustenance', cafe: 'sustenance', orchard: 'sustenance', palm_grove: 'sustenance', apiary: 'sustenance',
   weaver: 'craft', clothing_factory: 'craft', clothing_shop: 'craft',
   tannery: 'craft', shoe_workshop: 'craft', blacksmith: 'craft',
   carpenter: 'craft',
@@ -96,6 +96,8 @@ const THEME_AR: Partial<Record<ThemeId, string>> = {
   hotel: 'فندق',
   pasture: 'مرعى',
   orchard: 'بستان فاكهة',
+  palm_grove: 'بستان نخيل',
+  apiary: 'منحل',
 };
 
 const RESOURCE_AR: Record<string, string> = {
@@ -108,6 +110,8 @@ const RESOURCE_AR: Record<string, string> = {
   bread: 'خبز',
   crops: 'محاصيل',
   fruit: 'فاكهة',
+  dates: 'تمر',
+  honey: 'عسل',
 };
 
 /**
@@ -636,6 +640,8 @@ export function computeBusinessSignals(input: {
     // overflow leg when no workshop drains it.
     { theme: 'tannery', input: 'hide' },
     { theme: 'shoe_workshop', input: 'leather' },
+    // V3.142: stocked fruit with no apiary names the honey link.
+    { theme: 'apiary', input: 'fruit' },
   ];
   for (const { theme, input: res } of LINK_INPUTS) {
     if (hasThemeBuilding(input.cubes, theme)) continue;

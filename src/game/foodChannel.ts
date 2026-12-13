@@ -28,7 +28,7 @@ import type {
 } from './types';
 
 /** The raw foods a shop shelf stocks (V3.76: bread too — bakery sells to the shop, shop sells to people). */
-export const SHELF_FOOD_KEYS = ['fish', 'crops', 'fruit', 'lamb', 'beef'] as const;
+export const SHELF_FOOD_KEYS = ['fish', 'crops', 'fruit', 'dates', 'honey', 'lamb', 'beef'] as const;
 export type ShelfFoodKey = (typeof SHELF_FOOD_KEYS)[number];
 export type RetailFoodKey = ShelfFoodKey | 'bread';
 
@@ -36,6 +36,8 @@ export const RETAIL_FOOD_AR: Record<RetailFoodKey, string> = {
   fish: 'سمك',
   crops: 'خضروات',
   fruit: 'فاكهة',
+  dates: 'تمر',
+  honey: 'عسل',
   lamb: 'لحم ضأن',
   beef: 'لحم بقر',
   bread: 'خبز',
@@ -154,6 +156,8 @@ const PRODUCER_THEME: Record<RetailFoodKey, ThemeId> = {
   fish: 'sea',
   crops: 'farm',
   fruit: 'orchard',
+  dates: 'palm_grove',
+  honey: 'apiary',
   lamb: 'pasture',
   beef: 'pasture',
   bread: 'bakery',
@@ -163,6 +167,8 @@ const PRODUCER_AR: Record<RetailFoodKey, string> = {
   fish: 'المنطقة البحرية',
   crops: 'المزرعة',
   fruit: 'البستان',
+  dates: 'بستان النخيل',
+  honey: 'المنحل',
   lamb: 'المرعى',
   beef: 'المرعى',
   bread: 'المخبز',

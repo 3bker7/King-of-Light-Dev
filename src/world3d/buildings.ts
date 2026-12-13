@@ -5042,6 +5042,8 @@ export const BUILDING_MODEL_THEMES: ReadonlySet<ThemeId> = new Set<ThemeId>([
   'clothing_factory',
   'clothing_shop',
   'orchard',
+  'palm_grove',
+  'apiary',
   'forest',
   'quarry',
   'iron_mine',
@@ -5205,7 +5207,11 @@ export function createBuildingVisual(
       bodyGroup = buildClothingShop(lib);
       break;
     case 'orchard':
+    case 'palm_grove':
       bodyGroup = buildOrchard(lib);
+      break;
+    case 'apiary':
+      bodyGroup = buildGarden(lib);
       break;
     case 'forest':
       bodyGroup = buildForest(lib, seed);
@@ -5286,6 +5292,8 @@ export function createBuildingVisual(
   const usesGroundRing =
     themeId === 'well' ||
     themeId === 'orchard' ||
+    themeId === 'palm_grove' ||
+    themeId === 'apiary' ||
     themeId === 'pasture' ||
     themeId === 'bakery' ||
     themeId === 'restaurant' ||

@@ -152,7 +152,7 @@ export function createKingdomPathState(): KingdomPathState {
 }
 
 const RESOURCE_KEYS: TradedResourceKey[] = [
-  'fish', 'crops', 'wheat', 'flour', 'bread', 'fruit', 'lamb', 'beef', 'water',
+  'fish', 'crops', 'wheat', 'flour', 'bread', 'fruit', 'dates', 'honey', 'lamb', 'beef', 'water',
   'wood', 'stone', 'cotton', 'cloth', 'leather', 'oil', 'goldOre', 'gem',
   'jewelry', 'tools', 'iron', 'copper', 'clothes', 'flax', 'hide', 'shoes',
 ];
@@ -414,7 +414,7 @@ export function pathEffects(raw: KingdomPathState | undefined): KingdomPathEffec
 
 const PATH_FAMILY: Record<string, EconomicPathKind> = {
   fish: 'sustenance', crops: 'sustenance', wheat: 'sustenance',
-  flour: 'sustenance', bread: 'sustenance', fruit: 'sustenance',
+  flour: 'sustenance', bread: 'sustenance', fruit: 'sustenance', dates: 'sustenance', honey: 'sustenance',
   lamb: 'sustenance', beef: 'sustenance', water: 'sustenance',
   cloth: 'craft', clothes: 'craft', leather: 'craft',
   shoes: 'craft', tools: 'craft', jewelry: 'craft',

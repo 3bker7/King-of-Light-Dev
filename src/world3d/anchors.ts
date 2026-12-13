@@ -65,6 +65,7 @@ export const WALKABLE_FIELD_THEMES = new Set<ThemeId>([
   'cotton_farm',
   'flax_farm',
   'orchard',
+  'palm_grove',
   'pasture',
   'forest',
 ]);
@@ -191,6 +192,7 @@ export function getBuildingFootprintHalfExtents(
     case 'cotton_farm':
     case 'flax_farm':
     case 'orchard':
+    case 'palm_grove':
     case 'pasture':
     case 'forest':
       return { halfW: 3.6, halfD: 3.6 };
@@ -572,6 +574,7 @@ export function getBuildingAnchors(
     case 'cotton_farm':
     case 'flax_farm':
     case 'orchard':
+    case 'palm_grove':
       // Explicitly allowed inside the field plot: field rows offset (±1.8, ±1.2) from center
       workSpots = [
         { x: slotCenter.x - 1.8, z: slotCenter.z - 1.2 },

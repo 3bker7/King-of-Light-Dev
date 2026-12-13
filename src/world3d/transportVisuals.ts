@@ -48,6 +48,8 @@ const RESOURCE_COLORS: Record<TransportJob['resource'], number> = {
   fish: 0x4a7d9b, // blue-grey fish crate
   crops: 0x5e9e4a, // green vegetable crate
   fruit: 0xd97b2f, // orange fruit crate
+  dates: 0x7a3b1e, // dark date crate
+  honey: 0xe0a81c, // golden honey jars
   lamb: 0xc25e6e, // rose lamb crate
   beef: 0x8e3b46, // deep-red beef crate
 };

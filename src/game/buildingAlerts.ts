@@ -46,6 +46,7 @@ const SHORTAGE_LABEL_AR: Record<Exclude<ShortageReason, null>, string> = {
   no_seeds: 'لا بذور قمح — يشتريها الفلاح من أقرب محل',
   no_flour: 'لا يوجد دقيق كافٍ',
   no_cotton: 'لا يوجد قطن كافٍ',
+  no_fruit: 'لا توجد فاكهة كافية للمنحل',
   no_cloth: 'لا يوجد قماش كافٍ',
   no_hide: 'لا يوجد جلد خام كافٍ',
   no_leather: 'لا يوجد جلد مدبوغ كافٍ',
@@ -62,7 +63,7 @@ const RESOURCE_AR: Record<string, string> = {
   water: 'مياه', crops: 'محاصيل', wheat: 'قمح', flour: 'دقيق',
   cotton: 'قطن', flax: 'كتان', cloth: 'قماش', hide: 'جلد خام',
   leather: 'جلد مدبوغ', iron: 'حديد', wood: 'خشب', bread: 'خبز',
-  fish: 'سمك', fruit: 'فاكهة', lamb: 'لحم ضأن', beef: 'لحم بقر',
+  fish: 'سمك', fruit: 'فاكهة', dates: 'تمر', honey: 'عسل', lamb: 'لحم ضأن', beef: 'لحم بقر',
   stone: 'حجر', copper: 'نحاس', clothes: 'ملابس', shoes: 'أحذية',
 };
 

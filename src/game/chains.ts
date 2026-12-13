@@ -280,6 +280,13 @@ export const CHAIN_RECIPES: Partial<Record<ThemeId, ChainRecipe>> = {
     outputResource: 'fruit',
     outputAmount: 3,
   },
+  // V3.142 dates+honey (احمد 10 chains): palm grove 1 water -> 3 dates
+  // /180s; apiary 1 fruit (orchard blossom/fruit, bought via broker
+  // shop or carried leg) -> 2 honey /180s. Both travel to broker shop,
+  // citizens buy/eat them; substitutes fruit/crops/bread, no recipe
+  // requires dates/honey, so dependence is chosen not hostage.
+  palm_grove: { inputResource: null, inputAmount: 0, usesWarehouseWater: 1, outputResource: 'dates', outputAmount: 3 },
+  apiary: { inputResource: 'fruit', inputAmount: 1, usesWarehouseWater: 0, outputResource: 'honey', outputAmount: 2 },
   cafe: {
     inputResource: 'crops',
     inputAmount: 1,
@@ -446,6 +453,11 @@ export const CHAIN_THEME_IDS: readonly ThemeId[] = [
   'carpenter',
   'cafe',
   'restaurant',
+  // V3.142: orchard/palm/apiary stores persist (fruit/dates/honey
+  // must survive save/hydrate and ride carried legs, not vanish).
+  'orchard',
+  'palm_grove',
+  'apiary',
 ];
 
 export function isChainTheme(themeId: ThemeId | null): themeId is ThemeId {
@@ -477,6 +489,8 @@ export function isChainStoreTheme(themeId: ThemeId | null): themeId is ThemeId {
 /** E5 tools foundation: goods families at data level. */
 export const GOODS_FAMILY_BY_RESOURCE: Partial<Record<ResourceKey, string>> = {
   seeds: 'raw_material',
+  dates: 'final_food',
+  honey: 'final_food',
   wheat: 'intermediate',
   flour: 'intermediate',
   bread: 'final_food',
@@ -541,6 +555,15 @@ export const PROFESSION_TOOL_SLOTS: Partial<Record<ThemeId, ProfessionToolSlot[]
     { toolId: 'balance_scale', nameAr: 'ميزان كفّتين وأوزان', family: 'tools', consumable: false },
     { toolId: 'ledger', nameAr: 'قلم ومحبرة ودفتر حسابات', family: 'tools', consumable: true },
     { toolId: 'wrapping_bags', nameAr: 'أكياس ولفائف تغليف', family: 'tools', consumable: true },
+  ],
+  palm_grove: [
+    { toolId: 'palm_sickle', nameAr: 'منجل النخيل', family: 'tools', consumable: false },
+    { toolId: 'date_basket', nameAr: 'سلة التمر', family: 'tools', consumable: false },
+  ],
+  apiary: [
+    { toolId: 'smoker', nameAr: 'مدخنة النحل', family: 'tools', consumable: false },
+    { toolId: 'hive_tool', nameAr: 'عتلة خلية النحل', family: 'tools', consumable: false },
+    { toolId: 'honey_jars', nameAr: 'قوارير العسل', family: 'tools', consumable: true },
   ],
   cafe: [
     { toolId: 'coffee_pot', nameAr: 'ركوة / إبريق تحضير', family: 'tools', consumable: false },
@@ -882,6 +905,8 @@ export const CHAIN_RESOURCE_KEYS: readonly ChainResourceKey[] = [
   'fish',
   'crops',
   'fruit',
+  'dates',
+  'honey',
   'lamb',
   'beef',
 ];
@@ -905,6 +930,8 @@ function emptyStore(): BuildingStore {
     fish: 0,
     crops: 0,
     fruit: 0,
+    dates: 0,
+    honey: 0,
     lamb: 0,
     beef: 0,
   };
@@ -1029,6 +1056,8 @@ export function sanitizeChainStateOnHydrate(
         fish: sanitizeAmount(s.fish),
         crops: sanitizeAmount(s.crops),
         fruit: sanitizeAmount(s.fruit),
+        dates: sanitizeAmount(s.dates),
+        honey: sanitizeAmount(s.honey),
         lamb: sanitizeAmount(s.lamb),
         beef: sanitizeAmount(s.beef),
       };
@@ -2335,6 +2364,8 @@ const ORDER_RESOURCE_AR: Record<ChainResourceKey, string> = {
   fish: 'سمك',
   crops: 'خضروات',
   fruit: 'فاكهة',
+  dates: 'تمر',
+  honey: 'عسل',
   lamb: 'لحم ضأن',
   beef: 'لحم بقر',
 };
@@ -3362,7 +3393,9 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
                   ? 'no_crops'
                   : themeId === 'restaurant'
                     ? 'no_bread_protein'
-                    : null
+                    : themeId === 'apiary'
+                      ? 'no_fruit'
+                      : null
           );
           continue;
         }
@@ -3998,6 +4031,16 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   dispatchFlow('shop', 'wheat', ['mill'], false);
   dispatchFlow('grand_market', 'wheat', ['mill'], false);
   dispatchFlow('shop', 'flour', ['bakery'], false);
+  // V3.142 dates/honey + orchard repair: fruit/dates/honey ride real
+  // carried legs to the broker shop shelf (citizens buy there);
+  // orchard fruit may also feed an apiary directly, and a shop sells
+  // fruit onward to an apiary (ask-gated private purchase). Overflow
+  // to warehouse only when no broker shelf has room.
+  dispatchFlow('orchard', 'fruit', ['shop', 'grand_market', 'apiary'], true);
+  dispatchFlow('palm_grove', 'dates', ['shop', 'grand_market'], true);
+  dispatchFlow('apiary', 'honey', ['shop', 'grand_market'], true);
+  dispatchFlow('shop', 'fruit', ['apiary'], false);
+  dispatchFlow('grand_market', 'fruit', ['apiary'], false);
   dispatchFlow('grand_market', 'flour', ['bakery'], false);
 
   // ── V3.77 warehouse distribution (40 kg -> owner's shops at shortage) ──
@@ -4150,7 +4193,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
           && resolveLinkedShops(f, [shop],
             input.chains.storageLinks?.[f.key] ?? (f.owner === shop.owner ? [shop.key] : [])).shops.length > 0
       );
-      for (const good of ['bread', 'crops', 'fruit', 'fish', 'clothes', 'shoes'] as ChainResourceKey[]) {
+      for (const good of ['bread', 'crops', 'fruit', 'dates', 'honey', 'fish', 'clothes', 'shoes'] as ChainResourceKey[]) {
         if (distributed.has(`${shop.key}:${good}`)) continue;
         const excess = Math.floor(storeOf(shop.key)[good] ?? 0) - GOOD_PHYSICAL[good].targetStock;
         if (excess <= 0) continue;
@@ -4206,10 +4249,10 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   // path, no leg — the shelf stays empty and the shortage cause chain
   // (foodChannel.ts) says exactly that.
   if (palace && palaceCubeId >= 0) {
-    type RestockKey = 'fish' | 'crops' | 'fruit' | 'lamb' | 'beef' | 'bread' | 'seeds';
+    type RestockKey = 'fish' | 'crops' | 'fruit' | 'dates' | 'honey' | 'lamb' | 'beef' | 'bread' | 'seeds';
     const RESTOCK_GOODS: Partial<Record<ThemeId, readonly RestockKey[]>> = {
-      shop: ['fish', 'crops', 'fruit', 'lamb', 'beef', 'bread', 'seeds'],
-      grand_market: ['fish', 'crops', 'fruit', 'lamb', 'beef', 'bread', 'seeds'],
+      shop: ['fish', 'crops', 'fruit', 'dates', 'honey', 'lamb', 'beef', 'bread', 'seeds'],
+      grand_market: ['fish', 'crops', 'fruit', 'dates', 'honey', 'lamb', 'beef', 'bread', 'seeds'],
       restaurant: ['bread', 'lamb', 'beef'],
       cafe: ['crops'],
     };

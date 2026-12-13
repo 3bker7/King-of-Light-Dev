@@ -501,7 +501,10 @@ interface WorkerCandidate {
 // Production and chain ticks both ask every absence tick with the
 // same inputs; cache by citizens identity + layout fingerprint.
 // Any layout/citizen-array change misses and recomputes exactly.
-const staffingCache = new WeakMap<Citizen[], Map<string, StaffingStatus>>();
+// V3.129 perf: citizens array identity changes on every silver
+// settlement, so identity-keyed cache missed most ticks. Key by
+// the exact staffing-relevant fingerprint instead (bounded map).
+const staffingCache = new Map<string, StaffingStatus>();
 // V3.114 perf: cached theme codes for the layout fingerprint
 // (internal cache key only; staffing result unchanged).
 const THEME_CODE_CACHE = new Map<string, number>();
@@ -524,23 +527,28 @@ export function computeStaffing(
   if (citizens && citizens.length > 0) {
     let h = 2166136261;
     for (const c of cubes) {
+      if (c.owner !== 'player' && typeof c.privateOwnerId !== 'number') continue;
       h = Math.imul(h ^ c.id, 16777619);
-      h = Math.imul(h ^ (c.owner === 'player' ? 1 : c.owner === 'neutral' ? 2 : 3), 16777619);
+      h = Math.imul(h ^ (c.owner === 'player' ? 1 : 2), 16777619);
       h = Math.imul(h ^ themeCode(c.themeId), 16777619);
-      h = Math.imul(h ^ 58, 16777619);
       h = Math.imul(h ^ themeCode(c.secondThemeId), 16777619);
       h = Math.imul(h ^ (c.builtAt ?? 0), 16777619);
       h = Math.imul(h ^ (c.secondBuiltAt ?? 0), 16777619);
       h = Math.imul(h ^ (typeof c.privateOwnerId === 'number' ? c.privateOwnerId + 7 : 0), 16777619);
     }
-    const key = `${population}|${citizens.length}|${h >>> 0}`;
-    let byKey = staffingCache.get(citizens);
-    const hit = byKey?.get(key);
+    let ch = 2166136261;
+    for (const c of citizens) {
+      ch = Math.imul(ch ^ c.id, 16777619);
+      ch = Math.imul(ch ^ (c.jobCubeId ?? -1), 16777619);
+      ch = Math.imul(ch ^ (typeof c.employerId === 'number' ? c.employerId + 7 : 0), 16777619);
+      ch = Math.imul(ch ^ (c.cvFiled ? 1 : 0), 16777619);
+    }
+    const key = `${population}|${citizens.length}|${h >>> 0}|${ch >>> 0}`;
+    const hit = staffingCache.get(key);
     if (hit) return hit;
     const result = computeStaffingUncached(cubes, population, citizens);
-    if (!byKey) { byKey = new Map(); staffingCache.set(citizens, byKey); }
-    if (byKey.size >= 64) byKey.clear();
-    byKey.set(key, result);
+    if (staffingCache.size >= 256) staffingCache.clear();
+    staffingCache.set(key, result);
     return result;
   }
   return computeStaffingUncached(cubes, population, citizens);
@@ -748,6 +756,8 @@ export const OPERATING_GOOD_AR: Record<string, string> = {
   fish: 'سمك',
   crops: 'خضروات',
   fruit: 'فاكهة',
+  dates: 'تمر',
+  honey: 'عسل',
   lamb: 'لحم ضأن',
   beef: 'لحم بقر',
   iron: 'حديد',

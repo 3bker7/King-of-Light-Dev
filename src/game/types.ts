@@ -39,6 +39,8 @@ export type ThemeId =
   | 'wheat_farm'
   | 'farm'
   | 'orchard'
+  | 'palm_grove'
+  | 'apiary'
   | 'pasture'
   | 'sea'
   | 'well'
@@ -96,6 +98,8 @@ export type ResourceKey =
   | 'wheat'
   | 'flour'
   | 'fruit'
+  | 'dates'
+  | 'honey'
   | 'lamb'
   | 'beef'
   | 'bread'
@@ -130,6 +134,8 @@ export type TradedResourceKey =
   | 'wheat'
   | 'flour'
   | 'fruit'
+  | 'dates'
+  | 'honey'
   | 'lamb'
   | 'beef'
   | 'bread'
@@ -170,6 +176,8 @@ export type FoodResourceKey =
   | 'crops'
   | 'wheat'
   | 'fruit'
+  | 'dates'
+  | 'honey'
   | 'lamb'
   | 'beef'
   | 'bread';
@@ -183,6 +191,7 @@ export type ShortageReason =
   | 'no_seeds'
   | 'no_flour'
   | 'no_cotton'
+  | 'no_fruit'
   | 'no_cloth'
   // Chain Step 3, chain-plan element 5 (leather → shoes): the tannery
   // stalls for lack of raw hide, the shoe workshop for lack of leather.
@@ -421,6 +430,8 @@ export interface BuildingStore {
   fish: number;
   crops: number;
   fruit: number;
+  dates: number;
+  honey: number;
   lamb: number;
   beef: number;
 }
@@ -450,6 +461,8 @@ export type ChainResourceKey =
   | 'fish'
   | 'crops'
   | 'fruit'
+  | 'dates'
+  | 'honey'
   | 'lamb'
   | 'beef';
 

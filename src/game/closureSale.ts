@@ -57,6 +57,8 @@ const CLOSURE_RESOURCE_AR: Record<ChainResourceKey, string> = {
   fish: 'سمك',
   crops: 'خضروات',
   fruit: 'فاكهة',
+  dates: 'تمر',
+  honey: 'عسل',
   lamb: 'لحم ضأن',
   beef: 'لحم بقر',
 };

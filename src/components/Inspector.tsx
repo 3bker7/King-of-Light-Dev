@@ -205,6 +205,8 @@ function getShortageResource(
       return 'seeds';
     case 'no_flour':
       return 'flour';
+    case 'no_fruit':
+      return 'fruit';
     case 'no_cotton':
     case 'no_cloth':
       // Chain goods (not bourse-traded): no producer shortcut — the

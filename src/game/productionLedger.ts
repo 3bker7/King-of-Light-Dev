@@ -85,6 +85,8 @@ export const PRODUCTION_RESOURCES: Readonly<Record<ResourceId, ResourceDefinitio
   // V3.96 one-authority: every warehouse/store good has a definition,
   // so no operational unit is ever dropped for lacking a ledger name.
   fruit: fromPhysical('fruit'),
+  dates: fromPhysical('dates'),
+  honey: fromPhysical('honey'),
   beef: fromPhysical('beef'),
   copper: fromPhysical('copper'),
   goldOre: fromPhysical('goldOre'),
