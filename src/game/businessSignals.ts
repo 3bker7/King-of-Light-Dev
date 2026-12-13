@@ -683,10 +683,17 @@ export function computeBusinessSignals(input: {
     // ~40-60), measured no-tax trade dominant 38% (dev 0.047)
     // never triggered depth at 0.05 in 18 months.
     if (Number.isFinite(domShare) && domShare - 1 / 3 >= 0.03) {
+      // V3.132: depth covers the whole proven family, and retail/
+      // service themes with no recipe (shop/hotel/clothing_shop)
+      // earn broker spread, not recipe margin — chainMarginSilver
+      // returns 0 for them, so the old >0 gate silently barred the
+      // entire trade path from ever deepening (measured seed11
+      // month12: trade-dominant no-tax mix reconverged, decision
+      // similarity 82.86%). Recipe themes still need margin > 0.
       const DEPTH_THEMES: Record<EconomicPathKind, ThemeId[]> = {
-        sustenance: ['bakery', 'restaurant', 'cafe'],
-        craft: ['clothing_factory', 'shoe_workshop', 'weaver', 'clothing_shop'],
-        trade: ['shop', 'hotel'],
+        sustenance: ['bakery', 'restaurant', 'cafe', 'mill', 'wheat_farm', 'pasture'],
+        craft: ['clothing_factory', 'shoe_workshop', 'weaver', 'clothing_shop', 'tannery', 'blacksmith', 'carpenter'],
+        trade: ['shop', 'hotel', 'cotton_farm', 'flax_farm'],
       };
       const standing = DEPTH_THEMES[domFam]
         .map((t) => ({ t, n: countThemeSlots(input.cubes, t) }))
@@ -696,8 +703,8 @@ export function computeBusinessSignals(input: {
         .filter((e) => e.n >= 1 && (upstreamThemes(e.t).length === 0
           || upstreamThemes(e.t).some((u) => countThemeSlots(input.cubes, u) >= 1))
           && chainBalanceGate(e.t, input.cubes, input.warehouse).ok
-          && chainMarginSilver(e.t, input.prices) > 0)
-        .sort((a, b) => b.n - a.n || (a.t < b.t ? -1 : 1));
+          && (CHAIN_RECIPES[e.t] ? chainMarginSilver(e.t, input.prices) > 0 : true))
+        .sort((a, b) => b.n - a.n || DEPTH_THEMES[domFam].indexOf(a.t) - DEPTH_THEMES[domFam].indexOf(b.t));
       if (standing.length > 0) {
         const theme = standing[0].t;
         put({

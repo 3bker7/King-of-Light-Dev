@@ -291,7 +291,7 @@ function runCell(seed: number, pattern: string, resumeAtMonth = -1): RunResult {
     privateBuildings, buildingThemes, jobThemes, classShares,
     privateThemes: privateEvidence(s.cubes).privateThemes,
     privateOwners: privateEvidence(s.cubes).distinctOwners,
-    privateTopOwnerShare: r2(privateEvidence(s.cubes).privateSlots / Math.max(1, Object.values(jobThemes).reduce((a,v)=>a+v,0))), // seat capture = top private slots / productive seats, not /private (1 shop != capture)
+    privateTopOwnerShare: r2((privateEvidence(s.cubes).topOwnerShare * privateEvidence(s.cubes).privateSlots) / Math.max(1, Object.values(jobThemes).reduce((a,v)=>a+v,0))), // V3.132 seat capture = TOP owner's private slots / productive seats (was total private slots: 7 owners x1 read 0.7 capture)
     basketLivePerPersonGold, family4BasketGold: basketLivePerPersonGold * 4,
     wageMinusFamily4Basket: r2(s.minimumWageGold - basketLivePerPersonGold * 4),
     productiveSeats: Object.values(jobThemes).reduce((a,v)=>a+v,0), filledSeats: employedAdults,
