@@ -399,7 +399,10 @@ export function brokerSidePrice(
 // (applyInstantTrades spreads, never mutates), so verdicts memoize
 // by prices identity. A custom brokerPrice function bypasses the
 // memo — its answers are not a function of prices alone.
-const LOSS_MEMO = new WeakMap<PriceMap, Map<string, boolean>>();
+// V3.174 perf: verdicts keyed by theme with a [mid, broker] pair —
+// no template-string key allocated per call (profile: this law was
+// ~2.3% self time despite the V3.159 memo). Same verdicts.
+const LOSS_MEMO = new WeakMap<PriceMap, Map<ThemeId, [boolean | undefined, boolean | undefined]>>();
 export function chainCycleLossMaking(
   themeId: ThemeId,
   prices?: PriceMap,
@@ -407,13 +410,15 @@ export function chainCycleLossMaking(
   brokerPrice?: (resource: string, side: 'bid' | 'ask') => number
 ): boolean {
   if (prices && !brokerPrice) {
-    let byKey = LOSS_MEMO.get(prices);
-    if (!byKey) { byKey = new Map(); LOSS_MEMO.set(prices, byKey); }
-    const key = `${themeId}|${basis}`;
-    const hit = byKey.get(key);
+    let byTheme = LOSS_MEMO.get(prices);
+    if (!byTheme) { byTheme = new Map(); LOSS_MEMO.set(prices, byTheme); }
+    let pair = byTheme.get(themeId);
+    if (!pair) { pair = [undefined, undefined]; byTheme.set(themeId, pair); }
+    const slot = basis === 'broker' ? 1 : 0;
+    const hit = pair[slot];
     if (hit !== undefined) return hit;
     const verdict = chainCycleLossMakingCompute(themeId, prices, basis, brokerPrice);
-    byKey.set(key, verdict);
+    pair[slot] = verdict;
     return verdict;
   }
   return chainCycleLossMakingCompute(themeId, prices, basis, brokerPrice);
