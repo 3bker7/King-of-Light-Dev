@@ -586,12 +586,21 @@ function computeStaffingUncached(
   let totalWorkersEmployed = 0;
 
   // Element 4.4: Pre-count living private workers per cube+owner for O(N) lookup
-  const privateWorkersByCube = new Map<string, number>();
+  // V3.180 cert speed, exact-preserving: nested numeric maps instead
+  // of a template-string key per private worker / private slot, and
+  // the two slots are walked by index instead of allocating a slots
+  // array with two entry objects per player cube. Same counts, same
+  // slot order (0 then 1), same candidates.
+  const privateWorkersByCube = new Map<number, Map<number, number>>();
   if (citizens && citizens.length > 0) {
     for (const c of citizens) {
       if (c.jobCubeId !== null && typeof c.employerId === 'number') {
-        const key = `${c.jobCubeId}:${c.employerId}`;
-        privateWorkersByCube.set(key, (privateWorkersByCube.get(key) ?? 0) + 1);
+        let byOwner = privateWorkersByCube.get(c.jobCubeId);
+        if (!byOwner) {
+          byOwner = new Map<number, number>();
+          privateWorkersByCube.set(c.jobCubeId, byOwner);
+        }
+        byOwner.set(c.employerId, (byOwner.get(c.employerId) ?? 0) + 1);
       }
     }
   }
@@ -600,16 +609,13 @@ function computeStaffingUncached(
     if (cube.owner !== 'player') continue;
     const isPrivate = typeof cube.privateOwnerId === 'number';
 
-    const slots: Array<{ slot: SlotIndex; themeId: ThemeId | null; builtAt: number | null }> = [
-      { slot: 0, themeId: cube.themeId, builtAt: cube.builtAt },
-      { slot: 1, themeId: cube.secondThemeId, builtAt: cube.secondBuiltAt },
-    ];
-
-    for (const entry of slots) {
-      if (!entry.themeId) continue;
-      const def = THEMES[entry.themeId];
+    for (let slotIndex = 0; slotIndex < 2; slotIndex++) {
+      const slot = slotIndex as SlotIndex;
+      const themeId = slotIndex === 0 ? cube.themeId : cube.secondThemeId;
+      if (!themeId) continue;
+      const def = THEMES[themeId];
       if (def.workers === 0) {
-        staffedSlots.add(makeSlotKey(cube.id, entry.slot));
+        staffedSlots.add(makeSlotKey(cube.id, slot));
         continue;
       }
 
@@ -618,20 +624,20 @@ function computeStaffingUncached(
       if (isPrivate) {
         // Permitted amendment (Element 4.4): private buildings are staffed ONLY by living ad-filled holders
         const filled =
-          privateWorkersByCube.get(`${cube.id}:${cube.privateOwnerId}`) ?? 0;
+          privateWorkersByCube.get(cube.id)?.get(cube.privateOwnerId as number) ?? 0;
         totalWorkersEmployed += Math.min(def.workers, filled);
         if (filled >= def.workers) {
-          staffedSlots.add(makeSlotKey(cube.id, entry.slot));
+          staffedSlots.add(makeSlotKey(cube.id, slot));
         }
       } else {
         // Frozen crown priority staffing
-        const idx = WORKER_PRIORITY_INDEX.get(entry.themeId) ?? -1;
+        const idx = WORKER_PRIORITY_INDEX.get(themeId) ?? -1;
         candidates.push({
           cubeId: cube.id,
-          slot: entry.slot,
-          themeId: entry.themeId,
+          slot,
+          themeId,
           workersNeeded: def.workers,
-          builtAt: entry.builtAt ?? 0,
+          builtAt: (slotIndex === 0 ? cube.builtAt : cube.secondBuiltAt) ?? 0,
           priorityIndex: idx === -1 ? 999 : idx,
         });
       }
@@ -653,18 +659,20 @@ function computeStaffingUncached(
   // wages to the palace for workers who did not exist.
   let remainingWorkers = Math.max(0, population);
   if (citizens && citizens.length > 0) {
-    const privateOwners = new Set(
-      cubes
-        .map((c) => c.privateOwnerId)
-        .filter((id): id is number => typeof id === 'number')
-    );
+    const privateOwners = new Set<number>();
+    for (const c of cubes) {
+      if (typeof c.privateOwnerId === 'number') privateOwners.add(c.privateOwnerId);
+    }
+    let eligibleWorkers = 0;
+    for (const c of citizens) {
+      if (
+        c.employerId == null &&
+        !privateOwners.has(c.id) &&
+        (c.cvFiled || c.jobCubeId !== null)
+      ) eligibleWorkers++;
+    }
     remainingWorkers =
-      citizens.filter(
-        (c) =>
-          c.employerId == null &&
-          !privateOwners.has(c.id) &&
-          (c.cvFiled || c.jobCubeId !== null)
-      ).length +
+      eligibleWorkers +
       // Callers with a partial citizen list still describe the rest
       // of the population; in live state the list is complete, so
       // this term is zero and the pool is exactly the eligible people.
