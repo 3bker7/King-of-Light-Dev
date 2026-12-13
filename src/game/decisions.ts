@@ -239,6 +239,7 @@ export function explainCitizenDrive(
     population: state.population,
     citizens: state.citizens,
     totalMonths,
+    cubes: state.cubes,
   });
   const foodScore = foodAgg.scores.get(citizen.id) ?? 100;
 

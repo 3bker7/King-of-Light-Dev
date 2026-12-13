@@ -125,6 +125,24 @@ export interface DailyFoodAggregateInput {
   population: number;
   citizens?: readonly Citizen[];
   totalMonths?: number;
+  /** V3.192 (احمد defect): when cubes are supplied, warehouse stock
+   *  alone feeds nobody — without a real food source (shop / market /
+   *  bakery / producer) every food score is 0, however full the
+   *  storehouse. Omitted only by legacy callers with no cube access. */
+  cubes?: readonly Cube[];
+}
+
+/** Real food source: standing non-degraded distribution point or
+ *  producer. Single definition; people.ts re-exports it. */
+export function hasRealFoodSource(cubes: readonly Cube[]): boolean {
+  const sources = new Set(['shop', 'grand_market', 'bakery', 'farm', 'sea', 'orchard', 'pasture']);
+  return cubes.some(
+    (cube) =>
+      cube.owner === 'player' &&
+      !cube.degraded &&
+      ((cube.themeId !== null && sources.has(cube.themeId)) ||
+        (cube.secondThemeId !== null && sources.has(cube.secondThemeId)))
+  );
 }
 
 /**
@@ -142,6 +160,11 @@ export function aggregateDailyFood(
       : 0;
   const access = computeFoodAccess(state.warehouse, state.population);
   const scores = new Map<number, number>();
+  // V3.192: no real source => nobody eats from a locked storehouse.
+  if (state.cubes !== undefined && state.population > 0 && !hasRealFoodSource(state.cubes)) {
+    for (const c of state.citizens ?? []) scores.set(c.id, 0);
+    return { avgScore: 0, scores, access };
+  }
 
   if (state.citizens !== undefined) {
     if (state.citizens.length === 0) {
@@ -329,6 +352,7 @@ export function formatCitizenCardNeeds(
     population: state.population,
     citizens: state.citizens,
     totalMonths: state.totalMonths,
+    cubes: state.cubes,
   });
   const todayFoodScore =
     agg.scores.get(citizen.id) ??
@@ -384,13 +408,14 @@ export interface CitizenSatisfactionView {
  */
 export function citizenSatisfactionView(
   citizen: Citizen,
-  state: Pick<GameState, 'warehouse' | 'population' | 'citizens' | 'totalMonths' | 'needs'>
+  state: Pick<GameState, 'warehouse' | 'population' | 'citizens' | 'totalMonths' | 'needs' | 'cubes'>
 ): CitizenSatisfactionView {
   const agg = aggregateDailyFood({
     warehouse: state.warehouse,
     population: state.population,
     citizens: state.citizens,
     totalMonths: state.totalMonths,
+    cubes: state.cubes,
   });
   const foodScore =
     agg.scores.get(citizen.id) ??

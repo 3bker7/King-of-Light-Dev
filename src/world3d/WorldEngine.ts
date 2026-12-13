@@ -932,7 +932,12 @@ export class WorldEngine {
     this.qualityShadowUpdateEveryFrames = initialQuality.shadowUpdateEveryFrames;
     this.qualityViewportScale = initialQuality.viewportScale;
 
+    // V3.192 (owner defect): a cleared/unpainted canvas must read as
+    // desert haze, never black — clear colour + CSS background match
+    // the horizon so resize/context-loss gaps are invisible.
+    this.renderer.setClearColor(HORIZON_COLOR, 1);
     const canvas = this.renderer.domElement;
+    canvas.style.background = '#e8d9b0';
     canvas.style.display = 'block';
     canvas.style.width = '100%';
     canvas.style.height = '100%';
@@ -4529,6 +4534,14 @@ export class WorldEngine {
     }
     this.wideAspect = wide;
     this.updateCameraProjection();
+    // V3.192: setSize clears the drawing buffer. Under the entry
+    // gate / heavy-window heartbeat the next scheduled frame can be
+    // seconds away on a busy phone — that was the black kingdom.
+    // Repaint synchronously after every real resize once the loop
+    // has presented a frame.
+    if (this.presentedFrames > 0 && !this.disposed) {
+      try { this.renderer.render(this.scene, this.camera); } catch { this.tickErrorCount++; }
+    }
   }
 
   private updateCameraProjection(): void {
@@ -4879,6 +4892,14 @@ export class WorldEngine {
     this.pointerOnCanvas = false;
   };
 
+  private handleContextRestored = () => {
+    // V3.192: context back — resize + repaint now, never leave the
+    // restored (blank) canvas waiting for the heartbeat.
+    if (this.disposed) return;
+    this.updateSize();
+    try { this.renderer.render(this.scene, this.camera); } catch { this.tickErrorCount++; }
+  };
+
   private handleContextLost = (e: Event) => {
     e.preventDefault();
     // Context gone: pending queries can never resolve — release
@@ -4899,6 +4920,7 @@ export class WorldEngine {
     canvas.addEventListener('wheel', this.handleWheel, { passive: false });
     canvas.addEventListener('contextmenu', this.handleContextMenu);
     canvas.addEventListener('webglcontextlost', this.handleContextLost);
+    canvas.addEventListener('webglcontextrestored', this.handleContextRestored);
     window.addEventListener('keydown', this.handleKeyDown);
     window.addEventListener('keyup', this.handleKeyUp);
     window.addEventListener('blur', this.handleWindowBlur);
@@ -4914,6 +4936,7 @@ export class WorldEngine {
     canvas.removeEventListener('wheel', this.handleWheel);
     canvas.removeEventListener('contextmenu', this.handleContextMenu);
     canvas.removeEventListener('webglcontextlost', this.handleContextLost);
+    canvas.removeEventListener('webglcontextrestored', this.handleContextRestored);
     window.removeEventListener('keydown', this.handleKeyDown);
     window.removeEventListener('keyup', this.handleKeyUp);
     window.removeEventListener('blur', this.handleWindowBlur);

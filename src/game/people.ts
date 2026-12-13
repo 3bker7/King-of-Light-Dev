@@ -29,7 +29,8 @@ import {
   WEIGHT_HOUSING,
   WEIGHT_WATER,
 } from './constants';
-import { aggregateDailyFood, HUNGER_AVG_SCORE_THRESHOLD } from './needs';
+import { aggregateDailyFood, hasRealFoodSource, HUNGER_AVG_SCORE_THRESHOLD } from './needs';
+export { hasRealFoodSource };
 import { CHAIN_RECIPES } from './chains';
 import { needComfortBonus } from './humanNeeds';
 import { CLASS_RANK } from './classes';
@@ -158,7 +159,7 @@ export function getEntertainmentBreakdown(cubes: Cube[], warehouse: Warehouse) {
   const shopOrMarket = hasAnyShopOrMarket(cubes);
   const theater = hasThemeBuilt(cubes, 'theater');
   const mosque = hasThemeBuilt(cubes, 'mosque');
-  const foodVariety = getFoodVarietyCount(warehouse) >= ENTERTAINMENT_VARIETY_MIN_TYPES;
+  const foodVariety = hasRealFoodSource(cubes) && getFoodVarietyCount(warehouse) >= ENTERTAINMENT_VARIETY_MIN_TYPES;
   const cafe = hasThemeBuilt(cubes, 'cafe');
   const restaurant = hasThemeBuilt(cubes, 'restaurant');
 
@@ -204,8 +205,12 @@ export function computeNeedsAndSatisfaction(
     population,
     citizens,
     totalMonths,
+    cubes,
   }).avgScore;
-  const waterScore = Math.min(100, (Math.max(0, warehouse.water) / denom) * 100);
+  // V3.192: stored water nobody can draw (no well) satisfies no one.
+  const waterScore = hasRealWaterSource(cubes)
+    ? Math.min(100, (Math.max(0, warehouse.water) / denom) * 100)
+    : 0;
   const housingScore = Math.min(100, (houseCapacity / denom) * 100);
   const entertainmentScore = getEntertainmentBreakdown(cubes, warehouse).score;
 
@@ -220,9 +225,32 @@ export function computeNeedsAndSatisfaction(
   // Active hunger cap: triggers when hungerFlag is set OR avg food score < 25 (caps satisfaction at 30).
   const effectiveHunger =
     hungerFlag || (population > 0 && foodScore < HUNGER_AVG_SCORE_THRESHOLD);
-  const capped = effectiveHunger
+  const hungerCapped = effectiveHunger
     ? Math.min(HUNGER_SATISFACTION_CAP, withMood)
     : withMood;
+  // V3.192 (احمد): basics complement each other — no floor under
+  // satisfaction; it can fall to 1. A kingdom that does not feed,
+  // water, house or employ its people cannot be "satisfied" because
+  // a mosque or a full locked storehouse exists: satisfaction is
+  // capped by the weakest basic need per person. Employment counts
+  // when the citizen registry is known (adults with a real seat).
+  let weakestBasic = Math.min(foodScore, waterScore, housingScore);
+  if (citizens && citizens.length > 0) {
+    const adults = citizens.filter((c) => {
+      const ageMonths = totalMonths - c.birthMonth;
+      return ageMonths >= 14 * 12 && ageMonths < 65 * 12;
+    });
+    if (adults.length > 0) {
+      const employed = adults.filter(
+        (c) => c.jobCubeId !== null || typeof c.employerId === 'number'
+      ).length;
+      weakestBasic = Math.min(weakestBasic, (employed / adults.length) * 100);
+    }
+  }
+  const capped =
+    population > 0
+      ? Math.min(hungerCapped, Math.max(1, Math.round(weakestBasic)))
+      : hungerCapped;
 
   return {
     needs: {
@@ -420,16 +448,6 @@ export interface DayRolloverPeopleResult {
  * stock alone is NOT a source: nobody eats or drinks from a locked
  * storehouse with no shop and no producer.
  */
-export function hasRealFoodSource(cubes: readonly Cube[]): boolean {
-  const sources = new Set(['shop', 'grand_market', 'bakery', 'farm', 'sea', 'orchard', 'pasture']);
-  return cubes.some(
-    (cube) =>
-      cube.owner === 'player' &&
-      !cube.degraded &&
-      ((cube.themeId !== null && sources.has(cube.themeId)) ||
-        (cube.secondThemeId !== null && sources.has(cube.secondThemeId)))
-  );
-}
 export function hasRealWaterSource(cubes: readonly Cube[]): boolean {
   return cubes.some(
     (cube) =>
@@ -457,6 +475,7 @@ export function processDayRolloverPeople(
     population,
     citizens,
     totalMonths,
+    cubes,
   });
   // V3.18: without a real source there is no eating/drinking at all —
   // shortage and a named complaint instead of fake life.

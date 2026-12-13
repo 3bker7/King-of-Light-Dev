@@ -3930,6 +3930,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           population: nextPopulation,
           citizens: nextCitizens,
           totalMonths: nextTotalMonths,
+          cubes: nextCubes,
         });
         nextCitizens = nextCitizens.map((c) => {
           const score = dayFoodAgg.scores.get(c.id);
