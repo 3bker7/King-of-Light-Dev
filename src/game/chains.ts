@@ -312,6 +312,38 @@ export function chainCycleLossMaking(
   return outValue > 0 && inCost > 0 && outValue <= inCost;
 }
 
+/**
+ * V3.138 first-cycle input allowance (measured seed11 no-tax):
+ * a new wheat farm held no seeds while both broker shops held 12
+ * each; the owner's purse (3.12 gold) sat below his filled crew's
+ * one-month wage float (28 gold), so V3.112 wage protection
+ * blocked EVERY seed purchase — no sowing, no sales, wage arrears,
+ * liquidation in month 11. The founder reserve is one month of
+ * crew wages by design, so spendable-above-wage-float is zero
+ * until first sales, yet first sales need the first input: a
+ * structural deadlock for every input-fed private producer.
+ * The allowance is exactly the units missing for ONE recipe cycle
+ * at the destination store — never bulk stocking, which keeps
+ * V3.112's protection against input buys draining the wage fund.
+ */
+export function firstCycleInputAllowance(
+  themeId: ThemeId | null,
+  resource: ChainResourceKey,
+  haveUnits: number
+): number {
+  if (!themeId) return 0;
+  const recipe = CHAIN_RECIPES[themeId];
+  if (!recipe) return 0;
+  const need =
+    recipe.inputResource === resource
+      ? recipe.inputAmount
+      : recipe.altInputResource === resource
+        ? recipe.altInputAmount ?? recipe.inputAmount
+        : 0;
+  if (need <= 0) return 0;
+  return Math.max(0, need - Math.max(0, Math.floor(haveUnits || 0)));
+}
+
 export const CHAIN_THEME_IDS: readonly ThemeId[] = [
   'wheat_farm',
   'mill',
@@ -2229,6 +2261,8 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   const progress: Record<string, number> = { ...input.chains.progress };
   const totals: ChainTotals = { ...input.chains.totals };
   let jobs: TransportJob[] = input.chains.jobs.map((j) => ({ ...j }));
+  // V3.129 perf: inbound cache stamp without rescanning jobs.
+  let jobsVersion = 0;
   const tradeEvents: InstantTrade[] = [];
   let nextJobId = input.chains.nextJobId;
   let prayerBonusPool: Record<number, number> = input.prayerBonusPool
@@ -2383,9 +2417,10 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   // goods count exactly once (job, not source, not destination).
   const themeOfSlotKey = (key: string): ThemeId | null => {
     if (key === 'warehouse') return null;
-    const [cubeId, slot] = key.split(':').map(Number);
-    const cube = cubeById.get(cubeId);
-    return cube ? slotTheme(cube, (slot || 0) as SlotIndex) : null;
+    // V3.129 perf: parse without split/map allocations (hot path).
+    const sep = key.indexOf(':');
+    const cube = cubeById.get(Number(key.slice(0, sep)));
+    return cube ? slotTheme(cube, (Number(key.slice(sep + 1)) || 0) as SlotIndex) : null;
   };
   // V3.124 perf (welfare slowness profile): inboundStockOf rescanned
   // every transport job on every capacity check. Cache the whole
@@ -2394,11 +2429,9 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   // amount mutation, so the cached values are exact, never stale.
   // Callers only read the returned map.
   let inboundCache: Map<string, StockMap> | null = null;
-  let inboundStamp = '';
+  let inboundStamp = -1;
   const inboundStockOf = (key: string): StockMap => {
-    let totalAmount = 0;
-    for (const job of jobs) totalAmount += job.amount;
-    const stamp = `${jobs.length}:${totalAmount}:${nextJobId}`;
+    const stamp = jobsVersion;
     if (!inboundCache || stamp !== inboundStamp) {
       inboundCache = new Map();
       inboundStamp = stamp;
@@ -2540,11 +2573,31 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         const spendable = Math.max(0, purseSilver - wageFloatGold * 100);
         if (price > spendable) {
           const unitSilver = price / Math.max(1, job.amount);
-          const accepted = Math.floor(spendable / unitSilver);
+          // V3.138: one cycle's missing input may dip into the wage
+          // float (paid from the real purse, never credit) — without
+          // it a new producer can never make the first sale the
+          // float is waiting for. Bulk beyond one cycle stays
+          // protected exactly as V3.112 measured.
+          const destCube = cubeById.get(job.toCubeId);
+          const allowance =
+            (destCube?.privateBooksLastMonth?.sales ?? 0) > 0
+              ? 0 // established seller: V3.112 protection stands in full
+              : firstCycleInputAllowance(
+                  themeOfSlotKey(job.toKey),
+                  job.resource,
+                  storeOf(job.toKey)[job.resource] ?? 0
+                );
+          const accepted = Math.min(
+            job.amount,
+            Math.max(
+              Math.floor(spendable / unitSilver),
+              Math.min(allowance, Math.floor(purseSilver / unitSilver))
+            )
+          );
           if (accepted <= 0) return false;
           const remainder = job.amount - accepted;
           if (remainder > 0 && !returnCargoToSender(job, remainder)) return false;
-          job.amount = accepted;
+          job.amount = accepted; jobsVersion++;
           price = Math.floor((unitSilver * accepted) * 2) / 2;
           order.priceSilver = price;
           if (price <= 0) return true;
@@ -2660,7 +2713,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     delete progress[key];
   }
   // Jobs whose endpoints vanished mid-flight: cargo returns to warehouse.
-  jobs = jobs.filter((job) => {
+  jobsVersion++; jobs = jobs.filter((job) => {
     const fromOk = job.fromKey === 'warehouse' || validKeys.has(job.fromKey);
     const toOk = job.toKey === 'warehouse' || validKeys.has(job.toKey);
     if (fromOk && toOk) return true;
@@ -2916,7 +2969,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     }
     dest[job.resource] += job.amount;
   }
-  jobs = stillFlying;
+  jobsVersion++; jobs = stillFlying;
 
   // 2) Production.
   const staffing = computeStaffing(cubes, population, citizens);
@@ -3424,7 +3477,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     const phys = GOOD_PHYSICAL[resource];
     const loadKg = (amount * phys.weightGrams) / 1000;
     const queueDelay = congestionDelayTicks(jobs.filter((j) => j.toKey === destKey).length);
-    jobs.push({
+    jobsVersion++; jobs.push({
       id: nextJobId++,
       resource,
       amount,
@@ -3471,23 +3524,28 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     }
   }
 
-  const byDistance = (from: Cube) =>
-    (a: { cube: Cube; slot?: SlotIndex }, b: { cube: Cube; slot?: SlotIndex }) => {
-      const dist = (e: { cube: Cube }) =>
-        Math.abs(e.cube.row - from.row) + Math.abs(e.cube.col - from.col);
-      // V3.77: a physically full shop yields to an emptier one —
-      // distribution by remaining kg/litre, not geometry alone.
-      const fillPenalty = (e: { cube: Cube; slot?: SlotIndex }) => {
-        if (e.slot === undefined) return 0;
+  // V3.129 perf: fill penalty was recomputed inside every sort
+  // comparison (each one rescanning inbound jobs). Scores cannot
+  // change during a sort, so compute once per entry — same order.
+  const sortByDistance = <T extends { cube: Cube; slot?: SlotIndex }>(
+    list: T[], from: Cube
+  ): T[] => {
+    const score = new Map<T, number>();
+    for (const e of list) {
+      const dist = Math.abs(e.cube.row - from.row) + Math.abs(e.cube.col - from.col);
+      let fillPenalty = 0;
+      if (e.slot !== undefined) {
         const key = makeSlotKey(e.cube.id, e.slot);
-        const theme = themeOfSlotKey(key);
-        const cap = capacityForTheme(theme);
-        if (!cap) return 0;
-        const used = storageUsage(effectiveStockOf(key));
-        return Math.max(used.weightGrams / cap.weightGrams, used.volumeMl / cap.volumeMl) * 8;
-      };
-      return dist(a) + fillPenalty(a) - (dist(b) + fillPenalty(b));
-    };
+        const cap = capacityForTheme(themeOfSlotKey(key));
+        if (cap) {
+          const used = storageUsage(effectiveStockOf(key));
+          fillPenalty = Math.max(used.weightGrams / cap.weightGrams, used.volumeMl / cap.volumeMl) * 8;
+        }
+      }
+      score.set(e, dist + fillPenalty);
+    }
+    return list.sort((a, b) => (score.get(a) ?? 0) - (score.get(b) ?? 0));
+  };
 
   // V3.77 overflow: producer surplus goes to a SAME-OWNER warehouse
   // (40 kg, linked to his shops) before the palace central reserve —
@@ -3504,7 +3562,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         if (slotTheme(cube, slot) === 'warehouse_bldg') warehouses.push({ cube, slot });
       }
     }
-    warehouses.sort(byDistance(fromCube));
+    sortByDistance(warehouses, fromCube);
     for (const wh of warehouses) {
       const whKey = makeSlotKey(wh.cube.id, wh.slot);
       const qty = Math.min(amount, freeUnitsFor(whKey, resource));
@@ -3621,7 +3679,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
             ),
           };
         }
-        jobs.push({
+        jobsVersion++; jobs.push({
           id: nextJobId++,
           resource: want.resource,
           amount,
@@ -3654,7 +3712,8 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     const mills = (brokerSlots.length > 0
       ? brokerSlots
       : chainSlots.filter((e) => e.themeId === 'mill')
-    ).sort(byDistance(entry.cube));
+    );
+    sortByDistance(mills, entry.cube);
     for (const mill of mills) {
       if (remaining <= 0) break;
       const millKey = makeSlotKey(mill.cube.id, mill.slot);
@@ -3678,7 +3737,8 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     const bakeries = (brokerSlots.length > 0
       ? brokerSlots
       : chainSlots.filter((e) => e.themeId === 'bakery')
-    ).sort(byDistance(entry.cube));
+    );
+    sortByDistance(bakeries, entry.cube);
     for (const bakery of bakeries) {
       if (remaining <= 0) break;
       const bakeryKey = makeSlotKey(bakery.cube.id, bakery.slot);
@@ -3700,7 +3760,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     const store = storeOf(key);
     if (store.bread < BREAD_DISPATCH_MIN) continue;
     let remaining = Math.min(CARRY_BATCH, store.bread);
-    for (const broker of [...brokerSlots].sort(byDistance(entry.cube))) {
+    for (const broker of sortByDistance([...brokerSlots], entry.cube)) {
       if (remaining <= 0) break;
       const brokerKey = makeSlotKey(broker.cube.id, broker.slot);
       const free = freeUnitsFor(brokerKey, 'bread');
@@ -3734,9 +3794,8 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       const store = storeOf(key);
       if (store[resource] <= 0) continue;
       let remaining = Math.min(CARRY_BATCH, store[resource]);
-      const targets = storeSlots
-        .filter((e) => targetThemes.includes(e.themeId))
-        .sort(byDistance(entry.cube));
+      const targets = sortByDistance(storeSlots
+        .filter((e) => targetThemes.includes(e.themeId)), entry.cube);
       for (const target of targets) {
         if (remaining <= 0) break;
         const targetKey = makeSlotKey(target.cube.id, target.slot);
@@ -3853,7 +3912,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
           const queueDelay = congestionDelayTicks(
             jobs.filter((j) => j.toKey === t.toKey || (j.phase === 'loading' && j.fromKey === wh.key)).length
           );
-          jobs.push({
+          jobsVersion++; jobs.push({
             id: nextJobId++, resource: t.good, amount: t.qty,
             fromKey: wh.key, toKey: t.toKey,
             fromCubeId: whCube.id, toCubeId: destCube.id,
@@ -3912,7 +3971,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
             };
           }
           const loadKg = (amount * phys.weightGrams) / 1000;
-          jobs.push({
+          jobsVersion++; jobs.push({
             id: nextJobId++, resource: good, amount,
             fromKey: 'warehouse', toKey: wh.key,
             fromCubeId: palace.id, toCubeId: wh.cubeId,
@@ -3981,7 +4040,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         continue;
       }
       warehouse.seeds = (warehouse.seeds ?? 0) - amount;
-      jobs.push({
+      jobsVersion++; jobs.push({
         id: nextJobId++, resource: 'seeds', amount,
         fromKey: 'warehouse', toKey: destKey,
         fromCubeId: palace.id, toCubeId: entry.cube.id,
@@ -4050,7 +4109,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
             };
           }
         }
-        jobs.push({
+        jobsVersion++; jobs.push({
           id: nextJobId++,
           resource: good as ChainResourceKey,
           amount,
