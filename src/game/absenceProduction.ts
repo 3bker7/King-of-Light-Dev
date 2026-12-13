@@ -202,6 +202,12 @@ const CHAIN_TOTAL_PRODUCED: Array<
   ['seedsSelected', 'seeds'],
 ];
 
+function goldSnapEqual(a: number[], b: number[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+
 export function advanceAbsenceProduction(
   input: AbsenceProductionInput
 ): AbsenceProductionResult {
@@ -274,7 +280,14 @@ export function advanceAbsenceProduction(
       }
     }
     const beforeChainProgress = doSnap ? { ...chains.progress } : null;
-    const beforeTotalsByKey = { ...chains.totals };
+    // V3.182 cert speed, exact-preserving: only the 13 produced
+    // totals are read back below, so capture those values in an
+    // aligned array instead of spreading the whole totals object
+    // on every absence tick. Same values, same deltas.
+    const beforeProducedTotals = new Array<number>(CHAIN_TOTAL_PRODUCED.length);
+    for (let ti = 0; ti < CHAIN_TOTAL_PRODUCED.length; ti++) {
+      beforeProducedTotals[ti] = chains.totals[CHAIN_TOTAL_PRODUCED[ti][0]] ?? 0;
+    }
     const nowTotalGameMinutes =
       input.startTotalGameMinutes + elapsed * 0.4;
 
@@ -338,9 +351,10 @@ export function advanceAbsenceProduction(
       gold = chain.gold;
       if (chain.gold.citizens) citizens = chain.gold.citizens;
     }
-    for (const [totalKey, resource] of CHAIN_TOTAL_PRODUCED) {
+    for (let ti = 0; ti < CHAIN_TOTAL_PRODUCED.length; ti++) {
+      const [totalKey, resource] = CHAIN_TOTAL_PRODUCED[ti];
       const delta =
-        (chains.totals[totalKey] ?? 0) - (beforeTotalsByKey[totalKey] ?? 0);
+        (chains.totals[totalKey] ?? 0) - beforeProducedTotals[ti];
       if (delta > 0) {
         producedByResource[resource] =
           (producedByResource[resource] ?? 0) + delta;
@@ -348,10 +362,9 @@ export function advanceAbsenceProduction(
     }
 
     if (chain.tradeEvents.length > 0) {
-      chainTradeQty += chain.tradeEvents.reduce(
-        (sum, t) => sum + Math.max(0, Math.floor(t.qty)),
-        0
-      );
+      for (const t of chain.tradeEvents) {
+        chainTradeQty += Math.max(0, Math.floor(t.qty));
+      }
       bourseReceipts = recordBourseReceipts(
         bourseReceipts,
         chain.tradeEvents.map((t) => ({
@@ -398,7 +411,7 @@ export function advanceAbsenceProduction(
         chains.totals as unknown as Record<string, number>
       ) &&
       jobsEqual(beforeJobs!, chains.jobs) &&
-      snapGold.every((v, i) => v === beforeGold![i]);
+      goldSnapEqual(snapGold, beforeGold!);
     if (!unchanged) continue;
 
     let jump = remaining;
