@@ -8,6 +8,11 @@
 > above the line in the one and 20 of 23 in the other, one household in each capped by its cash, and the top four payers
 > carrying 51.5% and 54.1% of the year's tax.
 >
+> **And the year-forty figures in this block are themselves wrong.** 4.03 and 3.74 were recomputed with a one-basket
+> threshold; the model's threshold is two. The real fortieth-year tax is 0.92 against 0.52, and the diagnosis is in
+> `THE-TAX-COMES-FROM-THE-ONE-HOUSEHOLD-ABOVE-TWO-BASKETS.md`. The gate still passes on the forty-year totals, which are
+> read from the payments the model made.
+>
 > So the gate still passes and it passes for a sharper reason: two kingdoms that end forty years with the same wealth,
 > 579 and 591 coin, have collected **ten times different tax over the forty years** - 35.10 against 3.43 - and are almost
 > identical in the fortieth year. One taxed steadily and the other barely taxed at all until the end. The wealth a
