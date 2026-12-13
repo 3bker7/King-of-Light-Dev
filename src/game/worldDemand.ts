@@ -390,12 +390,18 @@ export function runWorldDemandMonth(input: {
       Math.max(50, Math.floor(input.population * 2))
     );
     if (want <= 0) continue;
-    const unitPrice = priceOf(res);
+    const liveUnitPrice = priceOf(res);
     // Price guard: never auto-import a good trading far above its
     // anchor — measured buy-backs of wheat/fruit at 3-4x anchor
     // drained the treasury the export had just filled. Scarcity is
     // answered by production and price signals, not dear imports.
-    if (unitPrice > (BASE_BUY_PRICES[res] ?? unitPrice) * 1.5) continue;
+    if (liveUnitPrice > (BASE_BUY_PRICES[res] ?? liveUnitPrice) * 1.5) continue;
+    // V3.164 reciprocal wholesale: a neighbor selling its genuine
+    // surplus receives the same sell-side price this kingdom
+    // receives when it exports surplus. Paying full retail here
+    // made every imported unit lose money before the local shop's
+    // wholesale/retail margin could stay in the kingdom.
+    const unitPrice = getSellPrice(liveUnitPrice);
     let movedHere = 0;
     for (const k of kingdoms) {
       if (want <= 0) break;

@@ -94,10 +94,17 @@ export function sha256Bytes(input: Uint8Array): Uint8Array {
   return out;
 }
 
+// V3.164 cert speed, exact-preserving: precomputed byte->hex table
+// instead of toString/padStart per byte in every save-integrity and
+// bourse-receipt hash. Same lowercase two-digit output.
+const HEX_BYTES: string[] = Array.from(
+  { length: 256 },
+  (_, i) => i.toString(16).padStart(2, '0')
+);
 function bytesToHex(bytes: Uint8Array): string {
-  return Array.from(bytes)
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
+  let out = '';
+  for (let i = 0; i < bytes.length; i++) out += HEX_BYTES[bytes[i]];
+  return out;
 }
 
 export function sha256Hex(message: string): string {

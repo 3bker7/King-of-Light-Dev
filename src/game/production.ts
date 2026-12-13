@@ -45,7 +45,17 @@ import {
 const WORKER_PRIORITY_INDEX = new Map<ThemeId, number>(
   WORKER_PRIORITY_ORDER.map((t, i) => [t, i] as [ThemeId, number])
 );
+// V3.164 cert speed, exact-preserving: dense cube ids reuse the
+// same immutable slot-key strings instead of allocating a template
+// string on every staffing/chain lookup (profile: makeSlotKey
+// ~1.5% self time). Forged/out-of-range ids keep template semantics.
+const SLOT_KEYS: string[] = Array.from(
+  { length: TOTAL_CUBES * 2 },
+  (_, i) => `${Math.floor(i / 2)}:${i % 2}`
+);
 export function makeSlotKey(cubeId: number, slot: SlotIndex): string {
+  if (Number.isInteger(cubeId) && cubeId >= 0 && cubeId < TOTAL_CUBES
+    && (slot === 0 || slot === 1)) return SLOT_KEYS[cubeId * 2 + slot];
   return `${cubeId}:${slot}`;
 }
 
@@ -1134,12 +1144,14 @@ export function advanceProductionTick(
       workersBySlot = new Map();
       for (const c of citizens) {
         if (c.jobCubeId === null) continue;
-        const k = `${c.jobCubeId}:${c.jobSlot ?? 0}`;
+        const k = c.jobSlot === undefined || c.jobSlot === 0 || c.jobSlot === 1
+          ? makeSlotKey(c.jobCubeId, c.jobSlot === 1 ? 1 : 0)
+          : `${c.jobCubeId}:${c.jobSlot}`;
         const list = workersBySlot.get(k);
         if (list) list.push(c); else workersBySlot.set(k, [c]);
       }
     }
-    const workers = workersBySlot.get(`${cubeId}:${slot}`) ?? [];
+    const workers = workersBySlot.get(makeSlotKey(cubeId, slot)) ?? [];
     if (workers.length === 0) return 1;
     // Mega-audit Tier 6 (F1): the slot's own theme names the trade the
     // crew's earned skill is measured in.
