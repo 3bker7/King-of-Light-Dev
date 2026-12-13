@@ -38,3 +38,14 @@ people and pays them nothing.** At half a percent of a basket the same model pay
   before he is choosing how much.
 
 Nothing in the working copy was changed and nothing was tuned.
+
+## The employment count that does not move, answered
+
+At a floor of zero, in one kingdom at eighty years: **twenty-four people are matched to firms, none of them is paid
+anything**, firms ask for 90.1 units of labour against 24 units available, and the town wage is 0.000. At the setting
+today: twenty-five matched, twenty-eight people with a wage above zero, and 88.02 coin paid.
+
+So the labour market here is not cleared by the wage at all. Firms take every hand available at whatever the wage is,
+including nothing, and the demand that goes unmet, 90.1 against 24, does not raise the wage because the wage is set by
+the floor and not by the shortage. **That is a design fault, not a measurement artefact**: a market where the price
+neither allocates the work nor answers a shortage is a rationing rule wearing a wage.
