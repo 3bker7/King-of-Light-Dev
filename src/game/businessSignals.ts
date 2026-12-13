@@ -733,6 +733,25 @@ export function computeBusinessSignals(input: {
   for (const need of HUMAN_NEEDS) {
     const unmet = Math.max(0, Math.floor(input.lastMonthStats.humanNeedUnmet?.[need.good] ?? 0));
     if (unmet <= 0 || hasThemeBuilding(input.cubes, need.producerTheme)) continue;
+    // V3.160 off-path alternative (measured seed11): a trade/craft
+    // kingdom with a standing broker shop meets a sustenance need
+    // through the shop's substitute/import alternative instead of
+    // founding the same orchard/palm/tea chain as the sustenance
+    // kingdom — opportunity cost, not forced difference: the signal
+    // returns when no shop stands or the path balances, craft
+    // specialists (coal etc.) are untouched, and the unmet need
+    // stays honestly recorded (no comfort invented). Measured:
+    // no-tax orchard -> weaver, poor 4/17 -> 2/15, jobless 3 -> 2,
+    // decision similarity 36.36% -> 27.27%; welfare identical.
+    // Rejected: general 1.25x imported substitute in spending
+    // (similarity 51.1%, no-tax poor 3/15) — reverted.
+    const domFam = input.pathShares
+      ? (Object.entries(input.pathShares) as Array<[EconomicPathKind, number]>)
+          .sort((a, b) => b[1] - a[1])[0]
+      : null;
+    if (domFam && domFam[1] - 1 / 3 >= 0.03
+      && THEME_PATH[need.producerTheme] && THEME_PATH[need.producerTheme] === 'sustenance' && domFam[0] !== 'sustenance'
+      && hasThemeBuilding(input.cubes, 'shop')) continue;
     put({ kind: 'service', source: 'unmet_demand', themeId: need.producerTheme,
       demandHouseholds: unmet,
       reasonAr: `${unmet} أسرة احتاجت ${need.needAr} ولم تجده — المملكة تحتاج ${themeAr(need.producerTheme)}` });
