@@ -24,6 +24,7 @@ import { makeSlotKey } from './production';
 import { skillLevelFor } from './skills';
 import { addCitizenMemory } from './personality';
 import { founderDefers, recordRoyalAct } from './royalMemory';
+import { purseAdd } from './silver';
 import { economicPathShares } from './pathMemory';
 import { findPalaceCube, getCubePurchasePrice } from './production';
 import { validateFreeSpaceForCandidate } from '../world3d/freeSpace';
@@ -1525,7 +1526,16 @@ export function resolveLandRequest(input: {
       ...slice,
       citizens: input.citizens.map((c) => {
         const give = byId.get(c.id) ?? 0;
-        if (give > 0) return { ...c, wealth: Math.floor(c.wealth) - give };
+        if (give > 0) {
+          // V3.131: deduct from the whole purse (gold+silver) that
+          // eligibility judged — never drive gold wealth negative
+          // while silver sits untouched, never mint the difference.
+          const after = purseAdd(
+            { gold: Math.floor(c.wealth), silver: c.wageSilver ?? 0 },
+            -give * 100
+          );
+          return { ...c, wealth: after.gold, wageSilver: after.silver };
+        }
         if (c.id === citizen.id)
           return { ...c, wealth: Math.floor(c.wealth) + grantAsk };
         return c;

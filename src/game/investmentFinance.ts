@@ -45,6 +45,14 @@ export const MUSHARAKA_MAX_MONTHS = 36;
 const clean = (v: unknown): number =>
   typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0;
 
+/** V3.131: partner liquidity is the whole purse. Sales settle into
+ * wageSilver, so judging partners by gold wealth alone (the founder
+ * gate was fixed in V3.104, payroll in V3.111) starved syndicates in
+ * no-tax kingdoms while real silver sat idle — private founding
+ * stalled at one shop and decision mixes converged on it. */
+export const purseGold = (c: Pick<Citizen, 'wealth' | 'wageSilver'>): number =>
+  Math.max(0, Math.floor(clean(c.wealth) + clean(c.wageSilver) / 100));
+
 /**
  * V3.111 owner-liquidity protection. Measured seed11 no-tax: a
  * standing owner could finance another project down to the half-plot
@@ -125,7 +133,7 @@ export function pickRichPartner(input: {
   let best: Citizen | null = null;
   for (const c of input.citizens) {
     if (c.id === input.founderId) continue;
-    const wealth = clean(c.wealth);
+    const wealth = purseGold(c);
     if (wealth < amount + protectedReserve(reserve, input.protectedByCitizen, c.id)) continue;
     const rank = c.wealthClass === 'investor' ? 2 : c.wealthClass === 'rich' ? 1 : 0;
     const bestRank = best
@@ -136,7 +144,7 @@ export function pickRichPartner(input: {
     // concentration in one citizen.
     if (
       !best || rank > bestRank ||
-      (rank === bestRank && wealth < clean(best.wealth))
+      (rank === bestRank && wealth < purseGold(best))
     ) {
       best = c;
     }
@@ -176,7 +184,7 @@ export function pickPartnerSyndicate(input: {
   if (single) return [{ citizenId: single.id, amountGold: amount }];
   const pool = input.citizens
     .filter((c) => c.id !== input.founderId)
-    .map((c) => ({ id: c.id, surplus: clean(c.wealth) - protectedReserve(reserve, input.protectedByCitizen, c.id) }))
+    .map((c) => ({ id: c.id, surplus: purseGold(c) - protectedReserve(reserve, input.protectedByCitizen, c.id) }))
     .filter((e) => e.surplus > 0)
     .sort((a, b) => a.surplus - b.surplus || a.id - b.id);
   const out: PartnerContribution[] = [];
