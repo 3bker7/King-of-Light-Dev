@@ -4137,6 +4137,11 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   const sortByDistance = <T extends { cube: Cube; slot?: SlotIndex }>(
     list: T[], from: Cube
   ): T[] => {
+    // V3.177 cert speed, exact-preserving: a 0/1-entry list is
+    // already in distance order; building the score Map and
+    // reading effective usage (pure reads, no side effects) for
+    // it changed nothing. Most dispatch target lists are singletons.
+    if (list.length <= 1) return list;
     const score = new Map<T, number>();
     for (const e of list) {
       const dist = Math.abs(e.cube.row - from.row) + Math.abs(e.cube.col - from.col);
@@ -4373,18 +4378,30 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     targetThemes: readonly ThemeId[],
     overflowToWarehouse: boolean
   ): void => {
-    const cacheKey = targetThemes.join('|');
+    // V3.177 cert speed, exact-preserving: ~35 flows are named
+    // every tick and most source themes do not stand in a given
+    // kingdom — return before the cache-key join and target
+    // filter. Single-theme keys skip the join; a 0/1-target list
+    // needs no copy before the (now no-op) sort, and the loop
+    // below never mutates the target list it iterates.
+    const sources = storeSlotsByTheme.get(fromTheme);
+    if (!sources || sources.length === 0) return;
+    const cacheKey = targetThemes.length === 1
+      ? targetThemes[0]
+      : targetThemes.join('|');
     let baseTargets = dispatchTargetsCache.get(cacheKey);
     if (!baseTargets) {
       baseTargets = storeSlots.filter((e) => targetThemes.includes(e.themeId));
       dispatchTargetsCache.set(cacheKey, baseTargets);
     }
-    for (const entry of storeSlotsByTheme.get(fromTheme) ?? []) {
+    for (const entry of sources) {
       const key = makeSlotKey(entry.cube.id, entry.slot);
       const store = storeOf(key);
       if (store[resource] <= 0) continue;
       let remaining = Math.min(CARRY_BATCH, store[resource]);
-      const targets = sortByDistance([...baseTargets], entry.cube);
+      const targets = baseTargets.length <= 1
+        ? baseTargets
+        : sortByDistance([...baseTargets], entry.cube);
       for (const target of targets) {
         if (remaining <= 0) break;
         const targetKey = makeSlotKey(target.cube.id, target.slot);
