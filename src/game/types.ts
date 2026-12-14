@@ -788,6 +788,8 @@ export interface PersonalGoalChoice {
   reasonAr: string;
   current: number;
   target: number;
+  /** XP this goal grants on completion, sized by its strength/size. */
+  xp?: number;
 }
 
 export interface PersonalGoalState {
@@ -801,6 +803,10 @@ export interface PersonalGoalState {
   interests?: Partial<Record<PersonalGoalCategory, number>>;
   /** Month the current goal was accepted (state snapshot stamp). */
   chosenMonth?: number;
+  /** XP earned inside the current level (Ahmed 2026-12-14: levels are
+   *  linked to goals through XP, each goal sized by strength/size). */
+  xp?: number;
+  totalXp?: number;
 }
 
 /** One emergent accomplishment in the kingdom chronicle (السجل):

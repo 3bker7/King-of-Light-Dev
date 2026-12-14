@@ -20,7 +20,7 @@ export const PERSONAL_GOAL_CATEGORIES: PersonalGoalCategory[] = [
 const WELFARE_THEMES = ['clinic', 'school', 'mosque', 'garden', 'theater', 'cemetery'];
 
 export function createPersonalGoalState(): PersonalGoalState {
-  return { level: 1, chosen: null, deferred: false, history: [], completed: 0 };
+  return { level: 1, chosen: null, deferred: false, history: [], completed: 0, xp: 0, totalXp: 0 };
 }
 
 /** The real current number behind each goal category. */
@@ -143,13 +143,14 @@ export function personalGoalChoices(state: GameState): PersonalGoalChoice[] {
   return ordered.slice(0, 4).map((category) => {
     const current = personalGoalMetric(state, category);
     const target = adaptiveTarget(category, current, pg.level);
-    return {
+    const choice = {
       category,
       labelAr: LABELS[category](target),
       reasonAr: `${REASONS[category]} الآن ${current} والهدف ${target} — محسوب من أرقام مملكتك ومسارها.`,
       current,
       target,
     };
+    return { ...choice, xp: personalGoalXp(choice) };
   });
 }
 
@@ -182,6 +183,7 @@ export function sanitizePersonalGoalState(
         current: clamp(c.current, 1e9),
         target,
       };
+      chosen = { ...chosen, xp: personalGoalXp(chosen) };
     }
   }
   const interests: PersonalGoalState['interests'] = {};
@@ -201,5 +203,45 @@ export function sanitizePersonalGoalState(
     completed: clamp(r.completed, 100000),
     interests,
     chosenMonth: clamp(r.chosenMonth, 100000),
+    xp: Math.min(xpForLevel(level) - 1, clamp(r.xp, 100000)),
+    totalXp: clamp(r.totalXp, 100000000),
+  };
+}
+
+/** XP curve (Ahmed 2026-12-14): levels are earned from goal XP.
+ *  Level 1->2 needs 100 XP, each next level +50 — daily goals are
+ *  small (5-15), weekly ~40, monthly/personal big (60-150), so a
+ *  level takes real mixed play, never one tiny goal alone. */
+export function xpForLevel(level: number): number {
+  return 100 + Math.max(0, Math.floor(level) - 1) * 50;
+}
+/** Personal-goal XP sized by strength/size: the real gap to close,
+ *  scaled per category kind so a +5 satisfaction climb and a +500
+ *  food stockpile are comparable effort, capped against farming. */
+export function personalGoalXp(choice: PersonalGoalChoice): number {
+  const gap = Math.max(1, choice.target - choice.current);
+  const pct = ['satisfaction', 'reputation', 'specialization', 'path'];
+  const count = ['welfare', 'buildings', 'housing', 'work', 'population'];
+  const raw = pct.includes(choice.category)
+    ? 30 + gap * 4
+    : count.includes(choice.category)
+      ? 35 + gap * 5
+      : 35 + Math.log10(gap + 1) * 25;
+  return Math.max(30, Math.min(90, Math.round(raw)));
+}
+/** Grant XP, carrying over as many level-ups as earned. Level never
+ *  drops; existing players keep their level and start XP at 0. */
+export function grantGoalXp(
+  pg: PersonalGoalState,
+  amount: number,
+): { pg: PersonalGoalState; levelsGained: number } {
+  const gain = Math.max(0, Math.floor(amount));
+  let level = Math.max(1, Math.floor(pg.level) || 1);
+  let xp = Math.max(0, Math.floor(pg.xp ?? 0)) + gain;
+  let levelsGained = 0;
+  while (xp >= xpForLevel(level)) { xp -= xpForLevel(level); level += 1; levelsGained += 1; }
+  return {
+    pg: { ...pg, level, xp, totalXp: Math.max(0, Math.floor(pg.totalXp ?? 0)) + gain },
+    levelsGained,
   };
 }

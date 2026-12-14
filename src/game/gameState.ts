@@ -164,8 +164,10 @@ import { advanceEconomyShadow, sanitizeEconomyShadow } from './economyRuntime';
 import { LEVEL_1_PREREQS } from './objectiveDisplay';
 import {
   createPersonalGoalState,
+  grantGoalXp,
   personalGoalChoices,
   personalGoalMetric,
+  personalGoalXp,
   sanitizePersonalGoalState,
 } from './personalGoals';
 import { runDailyLaborMatching } from './dailyMatching';
@@ -194,7 +196,7 @@ import {
   spendCoins,
 } from './kingsCoin';
 import { recordLevyLine } from './scenarioFund';
-import { createOpenGoalsState, openGoalPeriodKeys, recordOpenGoalEvent, sanitizeOpenGoalsOnHydrate, type OpenGoalEvent } from './openGoals';
+import { ALLIANCE_GOAL_XP, createOpenGoalsState, openGoalPeriodKeys, recordOpenGoalEvent, sanitizeOpenGoalsOnHydrate, xpForClaimedGoal, type OpenGoalEvent } from './openGoals';
 import {
   createScenarioState,
   observeScenarioDay,
@@ -2200,10 +2202,12 @@ function withEventRegistration(prev: GameState, next: GameState): GameState {
     // V3.95: a formal/personal level is shape only — it never grants
     // reputation. Reputation moves solely by satisfaction + citizens'
     // standing (people.ts) and defection consequences.
+    const xpGain = pg.chosen.xp ?? personalGoalXp(pg.chosen);
+    const granted = grantGoalXp(pg, xpGain);
     out = {
       ...out,
       personalGoal: {
-        level: pg.level + 1,
+        ...granted.pg,
         chosen: null,
         deferred: false,
         history: [...pg.history, pg.chosen.category].slice(-24),
@@ -2215,7 +2219,9 @@ function withEventRegistration(prev: GameState, next: GameState): GameState {
       },
       toasts: appendToasts(out.toasts, [
         createToast(
-          `أنجزت هدفك الشخصي: ${pg.chosen.labelAr} — فتح المستوى الشخصي ${pg.level + 1}، اختر هدفك التالي أو العب بحرية`,
+          granted.levelsGained > 0
+            ? `أنجزت هدفك الشخصي: ${pg.chosen.labelAr} — +${xpGain} خبرة وفتح المستوى ${granted.pg.level}، اختر هدفك التالي أو العب بحرية`
+            : `أنجزت هدفك الشخصي: ${pg.chosen.labelAr} — +${xpGain} خبرة نحو المستوى ${granted.pg.level + 1}، اختر هدفك التالي أو العب بحرية`,
           'success'
         ),
       ]),
@@ -2716,8 +2722,19 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       // Grants land in the silver purse (exact, hydrate-safe);
       // fractional gold wealth would floor away in citizenWealth.
       const citizens = paidPerCitizenSilver > 0 ? next.citizens.map((c) => ({ ...c, wageSilver: (c.wageSilver ?? 0) + paidPerCitizenSilver })) : next.citizens;
+      // XP linked to goals by size/strength (Ahmed 2026-12-14):
+      // only PAID claims earn XP; a deferred claim earns nothing
+      // until it actually pays. XP is level progress, never money.
+      const newClaimIds = reward === recorded.reward
+        ? goals.claimed.filter((id) => !prevClaimed.has(id)) : [];
+      const allianceXp = reward === recorded.reward && goals.allianceClaimed && !prevAlliance
+        ? ALLIANCE_GOAL_XP : 0;
+      const goalXp = newClaimIds.reduce((sum, id) => sum + xpForClaimedGoal(id), 0) + allianceXp;
+      const xpGranted = goalXp > 0
+        ? grantGoalXp(next.personalGoal ?? createPersonalGoalState(), goalXp) : null;
       next = {
         ...next, openGoals: goals, citizens,
+        ...(xpGranted ? { personalGoal: xpGranted.pg } : {}),
         gold: next.gold - goldBroken + (reward === recorded.reward ? Math.floor(reward.goldFlat) : 0),
         treasurySilver: silverOnHand + goldBroken * SILVER_PER_GOLD - paidCostSilver,
         citizenWealth: next.citizenWealth,
@@ -2725,7 +2742,12 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         // No forced unlock: the wage levy starts only when the
         // village stands (monthly boundary rank), not on a goal.
         kingsCoin: paidCoinCents > 0 ? { ...next.kingsCoin, coinCents: next.kingsCoin.coinCents + paidCoinCents, reserveSilver: next.kingsCoin.reserveSilver + coinReserveSilver, lifetimeIssuedCents: next.kingsCoin.lifetimeIssuedCents + paidCoinCents } : next.kingsCoin,
-        toasts: reward.labelsAr.length ? appendToasts(next.toasts, reward.labelsAr.map((t) => createToast(t, 'success'))) : next.toasts,
+        toasts: reward.labelsAr.length || goalXp > 0 ? appendToasts(next.toasts, [
+          ...reward.labelsAr.map((t) => createToast(t, 'success')),
+          ...(goalXp > 0 ? [createToast(xpGranted && xpGranted.levelsGained > 0
+            ? `+${goalXp} خبرة من أهدافك — فتح المستوى ${xpGranted.pg.level}`
+            : `+${goalXp} خبرة من أهدافك نحو المستوى ${(xpGranted?.pg.level ?? 1) + 1}`, 'success')] : []),
+        ]) : next.toasts,
       };
     }
   }

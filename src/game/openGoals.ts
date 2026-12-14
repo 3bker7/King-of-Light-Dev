@@ -467,3 +467,23 @@ export function openGoalCards(
       statusAr: inviteDone > 0 ? `أنجزت ${inviteDone} — بلا نهاية، كررها مع صديق جديد` : 'بلا نهاية — كل صديق يكملها له مكافأة' },
   ];
 }
+
+/** XP per claimed open goal, sized by strength/size (Ahmed
+ *  2026-12-14): daily small and scaled by reward value, weekly
+ *  medium, monthly/rare big. XP is level progress only — it never
+ *  creates money or resources. */
+export function xpForClaimedGoal(claimId: string): number {
+  const id = claimId.split(':')[0];
+  const daily = DAILY_GOAL_POOL.find((d) => d.id === id);
+  if (daily) return Math.max(5, Math.min(15, Math.round(5 + dailyGoalRewardScore(daily) / 20)));
+  const table: Record<string, number> = {
+    'collect-week': 40,
+    'collect-month35': 120, 'collect-month50': 150,
+    'employ': 80, 'trade-250-month': 150,
+    'invest-500': 60, 'invest-2000': 120,
+    'invite-code': 30,
+  };
+  if (id === 'invite-friend') return 150;
+  return table[id] ?? 10;
+}
+export const ALLIANCE_GOAL_XP = 80;

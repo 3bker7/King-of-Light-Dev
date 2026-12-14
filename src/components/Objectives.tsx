@@ -5,7 +5,7 @@ import { realDayKey } from '../game/kingsCoin';
 import { objectiveDisplay } from '../game/objectiveDisplay';
 import { STRINGS, nameOrFallbackAr } from '../game/strings';
 import type { GameState } from '../game/types';
-import { personalGoalChoices, personalGoalMetric } from '../game/personalGoals';
+import { personalGoalChoices, personalGoalMetric, xpForLevel } from '../game/personalGoals';
 
 interface ObjectivesProps {
   state: GameState;
@@ -278,7 +278,18 @@ export function Objectives({
               مستواك الشخصي {pg?.level ?? 1} — أهداف اختيارية لا نهائية
             </div>
             <div className="text-[11px] text-[#6F5C43] pb-1.5">
-              اختر ما يناسب مملكتك، غيّره أو أجّله في أي وقت — اللعب الحر لا يُقفل أبدًا.
+              كل هدف يعطيك خبرة على قد قوته وحجمه، والخبرة ترفع مستواك. اختر ما يناسب مملكتك — اللعب الحر لا يُقفل أبدًا.
+            </div>
+            <div className="mb-1.5">
+              <div className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
+                خبرة المستوى: {pg?.xp ?? 0} / {xpForLevel(pg?.level ?? 1)}
+              </div>
+              <div className="h-3 mt-1 rounded-full bg-[#E8D9B5] overflow-hidden" role="progressbar"
+                aria-valuenow={Math.min(100, Math.floor(((pg?.xp ?? 0) / xpForLevel(pg?.level ?? 1)) * 100))}
+                aria-valuemin={0} aria-valuemax={100} aria-label="خبرة المستوى">
+                <div className="h-full rounded-full bg-[#C9962E] transition-all duration-500"
+                  style={{ width: `${Math.min(100, ((pg?.xp ?? 0) / xpForLevel(pg?.level ?? 1)) * 100)}%` }} />
+              </div>
             </div>
             {pg?.chosen && (
               <div className="text-xs font-bold text-[#14524A] bg-[#E9F3E4] border border-[#C6DFBC] rounded-xl px-2.5 py-2 mb-1.5">
@@ -303,7 +314,7 @@ export function Objectives({
                     onClick={() => onChoosePersonalGoal?.(c.category)}
                     className="w-full text-right text-xs py-2 px-2.5 rounded-xl border bg-[#FDF8EC] border-[#E8D9B5] text-[#2B2118] hover:border-[#C9962E] hover:bg-[#F7EBD0]"
                   >
-                    <div className="font-bold leading-snug">{c.labelAr}</div>
+                    <div className="font-bold leading-snug">{c.labelAr} <span className="text-[#C9962E]">+{c.xp ?? 0} خبرة</span></div>
                     <div className="text-[11px] text-[#6F5C43] leading-snug">{c.reasonAr}</div>
                   </button>
                 </li>

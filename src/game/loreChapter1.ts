@@ -129,8 +129,26 @@ export function lorePartDue(
 // v2 key: the v1 flag could be set by the broken V3.209 showing
 // (story auto-started from a restored session before login), so that
 // exposure must not count as seen — one correct showing is owed.
+// v3 for ch1p2/ch3 (Ahmed defect 2026-12-14, level 2): part 2 never
+// showed on his device yet the story claimed completeness up to his
+// level, so any part-2/monopoly flag from that first broken release
+// must not count as seen either — a correct showing is owed.
 export const loreSeenKey = (uid: string, part: LorePartId = 'ch1p1') =>
-  `noor:lore-v2-${part}-seen:${uid}`;
+  part === 'ch1p1'
+    ? `noor:lore-v2-${part}-seen:${uid}`
+    : `noor:lore-v3-${part}-seen:${uid}`;
+/** Next part still locked above the player's level (motivation:
+ *  «ارفع مستواك علشان تعرف كامل القصة» — Ahmed 2026-12-14).
+ *  Null when every written part is already unlocked. */
+export function nextLockedLorePart(playerLevel: number): LorePartId | null {
+  const level = Math.floor(playerLevel);
+  return LORE_PART_ORDER.find((part) => LORE_PART_LEVELS[part] > level) ?? null;
+}
+export function loreMotivationText(playerLevel: number): string | null {
+  const next = nextLockedLorePart(playerLevel);
+  if (!next) return null;
+  return `ارفع مستواك للمستوى ${LORE_PART_LEVELS[next]} علشان تعرف كامل القصة`;
+}
 export function shouldShowLorePart(input: {
   uid: string | null;
   /** Explicit login this entry, or «دخول المملكة» pressed while

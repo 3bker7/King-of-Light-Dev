@@ -33,6 +33,7 @@ import {
   LORE_PART_SLIDES,
   LORE_PART_TITLES,
   START_PLAY_TEXT,
+  loreMotivationText,
   lorePartsDueUpToLevel,
   loreSeenKey,
   type LorePartId,
@@ -231,6 +232,11 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
   const [storyIdx, setStoryIdx] = useState(0);
   const [awaitStartPlay, setAwaitStartPlay] = useState(false);
   const enterTimerRef = useRef(0);
+  // Ahmed defect 2026-12-14 (level 2, part 2 never showed): the level
+  // captured at press time can be stale — the cloud save settles after
+  // sign-in and raises it. Always read the LATEST level at check time.
+  const playerLevelRef = useRef(playerLevel);
+  playerLevelRef.current = playerLevel;
   const loreDoneRef = useRef<string | null>(null);
   const [gone, setGone] = useState(false);
   const authStepSettledRef = useRef(false);
@@ -520,7 +526,7 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
       setEntering(false);
       // Internal code checks the player level quickly and queues the
       // FULL story up to that level limit, in order.
-      const due = uid ? lorePartsDueUpToLevel(playerLevel, seenLoreParts(uid)) : [];
+      const due = uid ? lorePartsDueUpToLevel(playerLevelRef.current, seenLoreParts(uid)) : [];
       if (uid && due.length > 0) {
         setLoreRequestedFor(uid);
         setEnterAfterLore(true);
@@ -538,6 +544,15 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
     try { localStorage.setItem(loreSeenKey(user.uid, part), '1'); } catch { /* best effort */ }
     if (storyIdx + 1 < storyQueue.length) {
       setStoryIdx(storyIdx + 1);
+      return;
+    }
+    // Re-check with the latest level: a part that unlocked while the
+    // story played (or whose level arrived late from the cloud) is
+    // still due BEFORE «بدء اللعب» — never claim completeness early.
+    const stillDue = lorePartsDueUpToLevel(playerLevelRef.current, [...seenLoreParts(user.uid), part]);
+    if (stillDue.length > 0) {
+      setStoryQueue(stillDue);
+      setStoryIdx(0);
       return;
     }
     // Story finished up to the level limit: «بدء اللعب» appears next
@@ -566,6 +581,20 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, user, signedInThisEntry, playerLevel]);
+
+  // If the real level arrives while «بدء اللعب» waits, the newly due
+  // part plays first — the start screen never hides an owed part.
+  useEffect(() => {
+    if (!awaitStartPlay || !user || storyQueue) return;
+    const due = lorePartsDueUpToLevel(playerLevel, seenLoreParts(user.uid));
+    if (due.length > 0) {
+      setAwaitStartPlay(false);
+      setEnterAfterLore(true);
+      setStoryQueue(due);
+      setStoryIdx(0);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [awaitStartPlay, user, playerLevel]);
 
   const handleGoogle = async () => {
     setAuthBusy(true);
@@ -834,6 +863,11 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
               <div className="mt-2 text-lg font-extrabold text-[#FBF3DF]">
                 اكتملت القصة حتى مستواك
               </div>
+              {loreMotivationText(playerLevel) && (
+                <div className="entry-lore-motivation mt-2 text-base font-bold leading-relaxed text-[#FFE9A8]">
+                  {loreMotivationText(playerLevel)}
+                </div>
+              )}
               <button
                 type="button"
                 onClick={() => { setAwaitStartPlay(false); doEnter(); }}
