@@ -1,3 +1,29 @@
+# CORRECTION, same hour: the daily pay path, and the recorded 59.7 does not reproduce
+
+Two things measured after this note was first written, both of which change what it says. The numbers below stand as
+measured; what follows corrects the reading.
+
+**1. The daily pay path gives 40.8, not 36.7.** This note used the monthly harness. The game's own pay path is daily
+settlement (`sandbox-tests/chain5-trading-kingdom-daily.ts`, the harness the round-eight report names for the honest
+counter). On it, the six certification seeds settle at **40.8%**: 22.2, 66.7, 28.6, 33.3, 41.1, 52.8, one seed in the
+band. So the monthly harness understates the settled share by about four points and the shape is the same.
+
+**2. The recorded 59.7 does not reproduce today, and it is not my work that moved it.** The Dec-7 seed set
+(4242, 777, 13, 17, 5, 20261205) run today on that same harness gives **37.1%** (33.3, 50, 25.6, 20, 38.1, 55.6). Run at
+`e48e732`, the baseline that predates this session's two economy changes, it also gives 37.1. Run at `ebf15c0`, the Dec-7
+commit that recorded 59.7, the same harness and seeds give 53.4 and the construction is visibly different: no private
+shop sales at all (0 against 720 today) and no shop share taken (574 gold of crown takings against 2,796). So the Dec-7
+figure came from a trading kingdom that was not building the shop this harness builds now. **59.7 and today's 37 are not
+the same measurement, and the honest counter's reading today is 37 to 41, not 59.7.**
+
+What that does to the band: the gap is 25 to 30 points, not 30 to 40, and it is a gap against a historical reference
+from a dying kingdom rather than against a live figure. The band is not what this model should be measured on from here;
+today's 37 to 41 on the honest counter is the number to hold, and any future run is compared to that.
+
+Nothing was tuned. The monthly harness's one honest limit is worth stating plainly: it pays at month boundaries and counts
+only money that arrived, so it can express arrears only as absence, never as a promise. The daily harness settles through
+the game's own engine, so it can. Use the daily one for anything about his band.
+
 # Round eight measured again: the band is nowhere near
 
 His round eight, as he set it: recurring crown revenue, a share of the shop, measured on six seeds across thirty-six months
