@@ -40,6 +40,7 @@ import {
 import { getTotalFood } from './people';
 import { householdNeedThisMonth, chooseNeedGood, groupBuyPrice, compostSeedsFromConsumption, loopReturnsFromConsumption, wheelDemandShare } from './humanNeeds';
 import { closenessOf } from './personality';
+import { ambitionSavingProfile } from './ambitionSaving';
 import { evaluateVenueChoice } from './modelWiring';
 import { computeStaffing, makeSlotKey } from './production';
 import type {
@@ -441,8 +442,39 @@ export function runCitizenSpending(
     const owed = (ad.filledBy != null ? Math.max(0, ad.wage) : 0) + Math.max(0, ad.unpaidWage ?? 0);
     if (owed > 0) wageReserveByOwner.set(ad.ownerId, (wageReserveByOwner.get(ad.ownerId) ?? 0) + owed);
   }
-  const discretionaryWealth = (c: { id: number; wealth: number }) =>
-    c.wealth - (wageReserveByOwner.get(c.id) ?? 0);
+  // V3.206 (Ahmed) ambition saving: who wants rich from zero saves
+  // for future/projects and skips best food/drink/leisure until his
+  // ambition target is met (ambitious repeats project after project;
+  // driven satisfied at 2, balanced at 1, easygoing/content spend).
+  // Only the reserve is protected — surplus above it is spendable,
+  // and essentials are never gated.
+  const ownedProjectsByCitizen = new Map<number, number>();
+  for (const cube of input.cubes) {
+    if (cube.owner === 'player' && typeof cube.privateOwnerId === 'number') {
+      ownedProjectsByCitizen.set(
+        cube.privateOwnerId,
+        (ownedProjectsByCitizen.get(cube.privateOwnerId) ?? 0) + 1,
+      );
+    }
+  }
+  const householdSizeById = new Map<number, number>();
+  for (const c of initialCitizens) {
+    householdSizeById.set(c.householdId, (householdSizeById.get(c.householdId) ?? 0) + 1);
+  }
+  const ambitionProfileOf = (c: Citizen) =>
+    ambitionSavingProfile(c.traits, ownedProjectsByCitizen.get(c.id) ?? 0, {
+      citizenId: c.id,
+      householdSize: householdSizeById.get(c.householdId) ?? 1,
+      married: c.spouseId !== null,
+      intelligence: c.attrs.intelligence,
+      mood: computeCitizenMood(c, currentMonth),
+      recentEvents: (c.memories ?? []).map((m) => m.kind),
+      eventMonths: (c.memories ?? []).map((m) => m.month),
+      currentMonth,
+    });
+  const ambitionReserveOf = (c: Citizen) => ambitionProfileOf(c).reserveGold;
+  const discretionaryWealth = (c: Citizen) =>
+    c.wealth - (wageReserveByOwner.get(c.id) ?? 0) - ambitionReserveOf(c);
   const privateOwnerSet = new Set<number>();
   for (const cube of input.cubes) {
     if (
@@ -1878,7 +1910,10 @@ export function runCitizenSpending(
       const stockOf = (good: string) => needShops.reduce((sum, pos) => sum + Math.max(0, (chainStoreOf(pos.storeKey) as any)?.[good] ?? 0), 0);
       const rawPriceOf = (good: string) => Math.max(0, Math.round((input.prices as any)?.[good] ?? (BASE_BUY_PRICES as any)[good] ?? 0));
       const priceOf = (good: string) => groupBuyPrice(rawPriceOf(good), needGroupSize.get(need.good) ?? 0);
-      const choice = chooseNeedGood(need, stockOf as any, priceOf as any, purse, 200);
+      const ambition = ambitionProfileOf(citizen);
+      const choice = chooseNeedGood(need, stockOf as any, priceOf as any, purse, 200, {
+        substituteOnly: ambition.saving && citizen.wealth < ambition.reserveGold,
+      });
       stats.humanNeedObserved = (stats.humanNeedObserved ?? 0) + 1;
       demandVolumes[need.good] = (demandVolumes[need.good] ?? 0) + 1;
       if (!choice) {

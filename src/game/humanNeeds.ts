@@ -114,8 +114,14 @@ export function chooseNeedGood(
   priceOf: (good: ResourceKey) => number,
   purseSilver: number,
   reserveSilver: number,
+  opts?: { substituteOnly?: boolean },
 ): NeedChoice | null {
-  for (const [good, isSub] of [[need.good, false], [need.substitute, true]] as const) {
+  // V3.206 ambition saving: a citizen saving for his future/project
+  // does not buy the best food/drink — the cheaper substitute only.
+  const options = opts?.substituteOnly
+    ? [[need.substitute, true]] as const
+    : [[need.good, false], [need.substitute, true]] as const;
+  for (const [good, isSub] of options) {
     const price = priceOf(good);
     if (!(price > 0) || !Number.isFinite(price)) continue;
     if (stockOf(good) < 1) continue;
