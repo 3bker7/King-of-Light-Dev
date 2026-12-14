@@ -1327,7 +1327,7 @@ export function Inspector({
           </div>
 
           <p className="text-[11px] text-[#4A5568] leading-relaxed">
-            اشترى بنك الشعب هذه الأرض بسعر السوق بعد تعثّر سداد قرض حسن، وسُدّد الدين من ثمنها ورجع الفائض للخزنة. يتناقص سعر بيعها تدريجياً على مدار 12 شهراً حتى السعر الأساسي.
+            أرض اشتراها البنك بعد تعثر قرض. سعرها بينزل تدريجيًا.
           </p>
 
           <div className="p-2.5 rounded-lg bg-[#F7FAFC] border border-[#E2E8F0] space-y-1 text-xs">

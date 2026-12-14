@@ -1,0 +1,12 @@
+import { readFileSync } from 'node:fs';
+let pass = 0, fail = 0;
+const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
+const read = (f: string) => readFileSync(f, 'utf8');
+const perf = read('src/components/perf.tsx');
+ok(!perf.includes('(FPS)') && perf.includes('سرعة اللعبة'), 'no FPS word player-facing');
+ok(!read('src/components/Modals.tsx').includes('ID اللاعب'), 'no ID word');
+ok(!read('src/game/dailyBond.ts').split('\n').filter(l => !l.trim().startsWith('//')).join('\n').includes('غير منشور'), 'plain empty words');
+ok(read('src/index.css').includes('button:active'), 'menu motion');
+ok(read('src/components/AdvisorOverlay.tsx').includes('مفيش عرض النهاردة.'), 'short explanation');
+console.log(`v3208 ${pass}/${pass + fail}`);
+if (fail) process.exit(1);

@@ -772,7 +772,7 @@ export function TopBar({
               {qualityMode === 'auto' ? ' (تلقائي)' : ' (يدوي)'}
               {' · '}
               <span className="tabular-nums-latin">
-                {typeof fps === 'number' ? `${fps} FPS` : fps === 'suspended' ? 'معلّق بسبب نافذة' : '— FPS'}
+                {typeof fps === 'number' ? `سرعة ${fps}` : fps === 'suspended' ? 'معلّق بسبب نافذة' : 'سرعة —'}
               </span>
             </div>
             <div className="mt-1 grid grid-cols-2 gap-1">

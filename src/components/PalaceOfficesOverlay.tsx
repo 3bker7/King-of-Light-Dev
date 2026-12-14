@@ -1113,7 +1113,7 @@ export function PalaceOfficesOverlay({
                 </div>
                 {!state.borderOpen && (
                   <p className="text-[11px] font-bold text-[#8E2B20] bg-[#FBE2DF] border border-[#E5ABA3] rounded-lg px-2.5 py-1.5 leading-relaxed">
-                    الحدود مغلقة حالياً: لا تُصدر تأشيرات سفر جديدة، ويبقى المواطنون المستاؤون داخل المملكة مع استمرار أثر الاستياء على الرضا العام.
+                    الحدود مقفولة. مفيش تأشيرات جديدة.
                   </p>
                 )}
               </div>

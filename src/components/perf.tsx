@@ -218,7 +218,7 @@ export function PerfSection({
       <div className="flex items-center justify-between text-[11px] font-bold text-[#2B2118]">
         <span className="flex items-center gap-1.5">
           <Gauge className="w-3.5 h-3.5 text-[#8A7759]" />
-          معدل الإطارات (FPS)
+          سرعة اللعبة
         </span>
         <span>
           {typeof fps === 'number' ? fps : '—'} · {fpsBandLabel(fps)}
@@ -242,7 +242,7 @@ export function PerfSection({
           <span>إطارات معروضة فعليًا</span>
           <span dir="ltr">
             {presented.presentedFrames > 0
-              ? `${presented.presentedFps} FPS · p95 ${presented.p95Ms}ms`
+              ? `${presented.presentedFps}`
               : 'جارٍ القياس…'}
           </span>
         </div>
@@ -413,7 +413,7 @@ export function FpsChip({
         aria-haspopup="listbox"
         aria-expanded={menuOpen}
         aria-label={`معدل الإطارات: ${typeof fps === 'number' ? fps : fpsBandLabel(fps)} — جودة الرسوم: ${QUALITY_MODE_NAMES_AR[qualityMode]}`}
-        title="معدل الإطارات (FPS) — اضغط لاختيار جودة الرسوم"
+        title="سرعة اللعبة — اضغط لاختيار جودة الرسوم"
         className="flex items-center justify-center gap-0.5 sm:gap-1 min-w-8 h-8 px-0.5 min-[400px]:px-1 sm:px-1.5 max-lg:landscape:h-[36px] max-lg:landscape:min-w-11 relative after:absolute after:inset-x-0 max-lg:landscape:after:-top-[4px] max-lg:landscape:after:-bottom-[4px] rounded-lg bg-[#0E3A34]/65 hover:bg-[#0B2E29] border border-[#2C7268]/70 text-[#FBF3DF] transition-colors"
       >
         <Gauge className="w-3.5 h-3.5 text-[#A7D8CE]" aria-hidden="true" />
@@ -484,7 +484,7 @@ export function PerfOverlayChip({ fps: fpsProp, pacing: pacingProp }: {
   return (
     <div className="fixed right-2 bottom-[70px] sm:bottom-3 z-30 px-2 py-1 rounded-lg bg-black/55 text-white text-[10px] font-bold flex items-center gap-1.5 pointer-events-none">
       <Gauge className="w-3 h-3" />
-      <span>{typeof fps === 'number' ? `${fps} FPS` : fps === 'suspended' ? 'معلّق FPS' : '— FPS'}</span>
+      <span>{typeof fps === 'number' ? `سرعة ${fps}` : fps === 'suspended' ? 'متوقفة' : 'سرعة —'}</span>
       {pacing ? (
         <span className="opacity-90" dir="ltr">
           {`avg ${pacing.avgMs} p50 ${pacing.p50Ms} p95 ${pacing.p95Ms} p99 ${pacing.p99Ms} worst ${pacing.worstMs}ms 1%low ${pacing.onePercentLowFps}fps · >16.7:${pacing.over167} >33.3:${pacing.over333} >50:${pacing.over50} · sim ${pacing.simAvgMs}/${pacing.simP95Ms} render ${pacing.renderAvgMs}/${pacing.renderP95Ms} unattributed ${pacing.unattributedAvgMs} bottleneck ${pacing.bottleneck}/${pacing.bottleneckConfidence} gpu ${pacing.gpuMeasured ? pacing.gpuP95Ms + 'ms' : 'unmeasured'}(${pacing.gpuSamples}) transition ${pacing.qualityTransitionApplyMs}+${pacing.qualityTransitionFirstRenderMs}ms draws ${pacing.drawCalls} long ${pacing.longTaskCount}/${pacing.longTaskWorstMs}ms suspended ${pacing.renderSuspended} softwareGl ${pacing.isSoftwareGl}`}

@@ -22,7 +22,7 @@ export interface DailyBond {
 }
 
 const nameOf = (s: GameState, id: number) =>
-  s.citizens.find((c) => c.id === id)?.name ?? 'غير معروف';
+  s.citizens.find((c) => c.id === id)?.name ?? 'لسه مش معروف';
 
 export function deriveDailyBond(state: GameState): DailyBond {
   const contracts = state.supplyContracts ?? [];
@@ -43,7 +43,7 @@ export function deriveDailyBond(state: GameState): DailyBond {
       ]
     : due.length
       ? [`مشروع مشترك قائم: ${due.length} عقد مستحق مع ${[...new Set(due.map((c) => nameOf(state, c.counterpartyCitizenId)))].join('، ')} — نتيجته تغير غدًا`]
-      : ['مشروع مشترك: غير منشور — لا طلب مشروع ولا عقد قائم بعد'];
+      : ['مشروع مشترك: لسه مفيش — لا طلب مشروع ولا عقد قائم بعد'];
 
   // 2) Relationship ledger: documented dealings per named person.
   const byPerson = new Map<number, { settled: number; breached: number; due: number }>();
@@ -57,7 +57,7 @@ export function deriveDailyBond(state: GameState): DailyBond {
   const relationsAr = byPerson.size
     ? [...byPerson.entries()].slice(0, 6).map(([id, r]) =>
         `علاقة موثقة مع ${nameOf(state, id)}: مسوّاة ${r.settled}، مخلّة ${r.breached}، قائمة ${r.due}`)
-    : ['سجل علاقات: غير منشور — أول عقد يبني أول علاقة موثقة'];
+    : ['سجل علاقات: لسه مفيش — أول عقد يبني أول علاقة موثقة'];
 
   // 3) Return summary: what changed, who is affected, what
   // decision matters now — from the recorded absence aggregate.
@@ -70,7 +70,7 @@ export function deriveDailyBond(state: GameState): DailyBond {
       ? `قرار يهم الآن: ${due.length} عقد مستحق أوله مع ${nameOf(state, due[0].counterpartyCitizenId)}`
       : offers.length
         ? `قرار يهم الآن: ${offers.length} عرض اعتماد حقيقي أوله: ${offers[0].reasonAr}`
-        : 'قرار يهم الآن: لا عقد ولا عرض قائم — غير منشور لا مخترع',
+        : 'قرار يهم الآن: لا عقد ولا عرض قائم — لسه مفيش',
   ];
 
   // 4) Stewardship: private facilities, their real stock and
@@ -91,7 +91,7 @@ export function deriveDailyBond(state: GameState): DailyBond {
     if (stewardshipAr.length >= 5) break;
   }
   if (!stewardshipAr.length) {
-    stewardshipAr.push('رعاية منشآت: غير منشور — لا منشأة خاصة قائمة بعد');
+    stewardshipAr.push('رعاية منشآت: لسه مفيش — لا منشأة خاصة قائمة بعد');
   }
 
   // 5) Emergent events: causes from real shortage/surplus/hunger,
@@ -102,15 +102,15 @@ export function deriveDailyBond(state: GameState): DailyBond {
   }
   for (const offer of offers.slice(0, 3)) emergentAr.push(`حدث ناشئ: ${offer.reasonAr}`);
   if (!emergentAr.length) {
-    emergentAr.push('أحداث ناشئة: غير منشور — لا نقص ولا فائض ولا جوع مسجل الآن');
+    emergentAr.push('أحداث ناشئة: لسه مفيش — لا نقص ولا فائض ولا جوع مسجل الآن');
   }
 
   // 6) District council: public decisions are the recorded decrees
   // with projected vs actual effect; no invented votes/members.
   const councilAr = state.decrees.length
     ? state.decrees.slice(-3).map((d) =>
-        `مجلس حي — قرار شهر ${d.month}: ${d.labelAr}؛ المتوقع ${d.projectedAr}؛ الفعلي ${d.actualAr ?? 'غير منشور بعد'}`)
-    : ['مجلس حي: غير منشور — لا قرار عام مسجل بعد، ولا أصوات مخترعة'];
+        `مجلس حي — قرار شهر ${d.month}: ${d.labelAr}؛ المتوقع ${d.projectedAr}؛ الفعلي ${d.actualAr ?? 'لسه ما حصلش'}`)
+    : ['مجلس حي: لسه مفيش — لا قرار عام مسجل بعد، ولا أصوات مخترعة'];
   // 7) World history: only recorded market story + settled/breached
   // contracts, objective events with cause; absence never erases it.
   const historyAr: string[] = [];
@@ -118,7 +118,7 @@ export function deriveDailyBond(state: GameState): DailyBond {
   for (const c of contracts.filter((x) => x.status === 'settled' || x.status === 'breached').slice(-3)) {
     historyAr.push(`تاريخ عالم: عقد مع ${nameOf(state, c.counterpartyCitizenId)} ${c.status === 'settled' ? 'سُوّي' : 'أُخلّ به'} — ${c.reasonAr}`);
   }
-  if (!historyAr.length) historyAr.push('تاريخ عالم: غير منشور — لا حدث مسجل بعد');
+  if (!historyAr.length) historyAr.push('تاريخ عالم: لسه مفيش — لا حدث مسجل بعد');
   const ingobia = deriveIngobiaElection(state);
   return { sharedProjectAr, relationsAr, returnSummaryAr, stewardshipAr, emergentAr, councilAr, historyAr, loreAr: [...ingobia.loreAr, ...deriveLoreChapters(state).flatMap(ch=>[`${ch.titleAr} — ${ch.lockAr}${ch.locked?'':`، ${ch.pages.length} صفحات`}`,...ch.pages.map((pg,i)=>`صفحة ${i+1}: ${pg.textAr} [صورة: ${pg.captionAr}]`)])], electionAr: ingobia.electionAr };
 }

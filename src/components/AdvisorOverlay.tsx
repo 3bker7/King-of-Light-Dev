@@ -692,7 +692,7 @@ export function AdvisorOverlay({
               <div key={line} className="text-[#4F3F2B] font-bold">{line}</div>
             ))}
             {supplyOffers.length === 0 && (
-              <div className="text-[#4F3F2B] font-bold">لا عرض اليوم: لا نقص/فائض/مقعد حقيقي يولّد عقدًا الآن — غير منشور لا مخترع.</div>
+              <div className="text-[#4F3F2B] font-bold">مفيش عرض النهاردة.</div>
             )}
             {supplyOffers.map((offer) => (
               <div key={offer.id} className="rounded-lg bg-white/50 border border-[#DFC996] p-2 space-y-1">
@@ -1283,7 +1283,7 @@ export function AdvisorOverlay({
 
                 {!state.advisorBriefing ? (
                   <div className="p-3 rounded-lg bg-[#F7EED8] border border-[#E7D8B4] text-[#4F3F2B] font-bold leading-relaxed">
-                    يُعدّ المستشار الملكي موجز المملكة تلقائياً في مطلع كل شهر (كل 30 يوماً) لتحليل الخزنة والرواتب والغلاء والإسكان وبنك الشعب.
+                    ملخص المملكة بيجهز أول كل شهر.
                   </div>
                 ) : filterStaleAdvisorLines(state.advisorBriefing.lines, state.cubes, state.population, state.citizens).length === 0 ? (
                   <div className="p-3 rounded-lg bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] font-extrabold flex items-center gap-2">
@@ -1467,7 +1467,7 @@ export function AdvisorOverlay({
 
               {reversedDecrees.length === 0 ? (
                 <div className="p-4 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] text-center text-[#8A7759] font-bold">
-                  لم تصدر قرارات ملكية بعد — تُسجَّل هنا قرارات الضرائب والمنح وبيع الأراضي والتمويل وتوصيات المستشار وتُقاس نتائجها عند نهاية الشهر.
+                  لسه مفيش قرارات ملكية.
                 </div>
               ) : (
                 <div className="space-y-2">

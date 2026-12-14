@@ -466,7 +466,7 @@ export function WorldMapOverlay({
 
         {myPlayerId && (
           <div className="flex items-center gap-2 px-4 py-2 bg-[#14524A] text-white text-[11px] font-extrabold shrink-0">
-            <span className="shrink-0">ID اللاعب:</span>
+            <span className="shrink-0">رقمك:</span>
             <span className="truncate tabular-nums-latin" dir="ltr">{myPlayerId}</span>
             <button type="button" onClick={() => void copyMyId()} className="ms-auto shrink-0 px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25">{idCopied ? 'تم النسخ' : 'نسخ'}</button>
           </div>
@@ -488,7 +488,7 @@ export function WorldMapOverlay({
         )}
         <div className="px-4 py-2 bg-[#FDF8EC] border-b border-[#E3D3AC] shrink-0">
           <input type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="ابحث باسم المملكة أو ID" aria-label="ابحث باسم المملكة أو ID"
+            placeholder="ابحث باسم المملكة أو رقمها" aria-label="ابحث باسم المملكة أو رقمها"
             className="w-full px-3 py-2 rounded-lg bg-white border border-[#D8C59B] text-xs font-bold text-[#2B2118] focus:outline-none focus:border-[#14524A]" />
           {searchQuery.trim() && (
             <div className="mt-1.5 flex flex-col gap-1 max-h-32 overflow-y-auto">

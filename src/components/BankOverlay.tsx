@@ -399,7 +399,7 @@ export function BankOverlay({
 
                   {eligibleCubes.length === 0 ? (
                     <p className="text-[11px] text-[#8E2A1F] font-bold p-2 rounded-lg bg-[#FBE2DF] border border-[#E5ABA3]">
-                      لا توجد أراضٍ مؤهلة للرهن حالياً — الرهن لملكك غير المرهون، عدا القصر ومتجر الألماس والمقبرة والمخيم والسفارات والأملاك الخاصة والبيوت المحمية بحق سكن.
+                      مفيش أرض تنفع للرهن دلوقتي.
                     </p>
                   ) : (
                     <div className="max-h-32 overflow-y-auto p-1.5 rounded-lg bg-[#FAF4E4] border border-[#DFC996] grid grid-cols-2 sm:grid-cols-3 gap-1.5">
