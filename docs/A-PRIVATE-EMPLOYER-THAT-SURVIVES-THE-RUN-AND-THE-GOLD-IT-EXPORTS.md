@@ -1,3 +1,32 @@
+# The leak, located: it is inside the monthly processor, and it is not proportional to sales
+
+Split the month into its two phases and measure the world total at each boundary, on seed 4242, twelve months, then
+thirty-six months across three seeds.
+
+**The daily wage settlement conserves gold exactly: 0.000 lost in every month measured.** Whatever this is, it is not the
+crown's payroll or my restocking, which round by a few tenths and no more.
+
+**The monthly processor loses 0.39 gold a month on average while a private business is trading**, 42.14 gold over 108
+seed-months, and only 0.033 a month when there is no trading business. It is not proportional to the shop's sales: the
+correlation between a month's loss and that month's sales is 0.19 across those 108 months. So it is a cost of the business
+being alive, roughly one and a third silver a day, not a slice of each sale.
+
+**Checked and cleared on the way through:** the chain's private sale path transfers an exact silver amount from the
+treasury to the seller (`transferSilverExact`, `chains.ts`), so the half-silver floor on a sale price shortens what the
+buyer pays and does not destroy the difference.
+
+## Named as an open defect, not closed
+
+**A trading private business costs the world about 1.3 silver a day that no purse receives.** With a business alive the
+monthly processor loses 0.39 gold a month; without one, 0.033. That is the statement I can defend from the runs, and it is
+a defect against the law that nothing is absorbed, not a harness caveat, because the loss is inside the game's own monthly
+processor and not in my construction.
+
+What is ruled out by run: arrears, the people's bank, the silver cap in the check, payroll settlement frequency, private
+upkeep, advertising as the whole cause, the chain's sale transfer, and my restocking. What is left to do is instrument one
+month's processor ledger against the actual purse deltas and find the line where the difference appears. That is the next
+run, and until it is found, the number above is the size of the defect and not its location.
+
 # Correction: it is not the upkeep, and four other explanations are ruled out
 
 I followed the upkeep line and it is not the leak. A private building's upkeep is transferred from the owner's purse to
