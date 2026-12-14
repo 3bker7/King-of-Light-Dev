@@ -6,8 +6,8 @@
 // TRUTH LAW: every briefing line must be derivable from real game
 // state. The probe is failing-first: on pristine the import below
 // fails (no daily secretary exists); on the branch every check passes.
-import { createFreshGameState, gameReducer, hydrateGameState } from '../repo/src/game/gameState';
-import { serializeGameState, simulateOfflineProgress } from '../repo/src/game/save';
+import { createFreshGameState, gameReducer, hydrateGameState } from '../src/game/gameState';
+import { serializeGameState, simulateOfflineProgress } from '../src/game/save';
 import {
   computeDailyBriefing,
   countBuiltThemes,
@@ -19,14 +19,14 @@ import {
   sanitizeDailyBriefingsOnHydrate,
   takeAdvisorDaySnapshot,
   type DailyBriefingInput,
-} from '../repo/src/game/advisor';
-import { briefingLineRemedies, splitTextByRemedies } from '../repo/src/game/remedies';
+} from '../src/game/advisor';
+import { briefingLineRemedies, splitTextByRemedies } from '../src/game/remedies';
 import type {
   DailyBriefing,
   GameState,
   LedgerEntry,
   MarketStoryEntry,
-} from '../repo/src/game/types';
+} from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

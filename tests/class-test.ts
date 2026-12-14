@@ -4,7 +4,7 @@ import {
   createFreshGameState,
   gameReducer,
   hydrateGameState,
-} from '../repo/src/game/gameState';
+} from '../src/game/gameState';
 import {
   applyDerivedClasses,
   CLASS_LABELS_AR,
@@ -15,16 +15,16 @@ import {
   runClassMonthlyPass,
   runUpkeep,
   type ClassInputs,
-} from '../repo/src/game/classes';
-import { livingEfficiencyFactor } from '../repo/src/game/needs';
-import { computeNeedsAndSatisfaction } from '../repo/src/game/people';
-import { advanceChainTick, getChainBuildingStatus } from '../repo/src/game/chains';
-import { advanceProductionTick } from '../repo/src/game/production';
-import { totalWorldGold, totalWorldSilver } from '../repo/src/game/goldLedger';
-import { createSeededRng } from '../repo/src/game/rng';
-import { serializeGameState, simulateOfflineProgress } from '../repo/src/game/save';
-import { stampSaveIntegrity } from '../repo/src/game/saveIntegrity';
-import type { Citizen, CitizenTraits, Cube, GameState, WarehouseState } from '../repo/src/game/types';
+} from '../src/game/classes';
+import { livingEfficiencyFactor } from '../src/game/needs';
+import { computeNeedsAndSatisfaction } from '../src/game/people';
+import { advanceChainTick, getChainBuildingStatus } from '../src/game/chains';
+import { advanceProductionTick } from '../src/game/production';
+import { totalWorldGold, totalWorldSilver } from '../src/game/goldLedger';
+import { createSeededRng } from '../src/game/rng';
+import { serializeGameState, simulateOfflineProgress } from '../src/game/save';
+import { stampSaveIntegrity } from '../src/game/saveIntegrity';
+import type { Citizen, CitizenTraits, Cube, GameState, WarehouseState } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

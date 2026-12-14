@@ -1,13 +1,13 @@
 // Noor Al-Shaab — V5 Prompt 1 (living clock) verification
 // Run: bun tests/clock-test.ts
-import { createFreshGameState, gameReducer, hydrateGameState } from '../repo/src/game/gameState';
-import { serializeGameState, simulateOfflineProgress } from '../repo/src/game/save';
-import { runLaborMatching } from '../repo/src/game/laborOffice';
+import { createFreshGameState, gameReducer, hydrateGameState } from '../src/game/gameState';
+import { serializeGameState, simulateOfflineProgress } from '../src/game/save';
+import { runLaborMatching } from '../src/game/laborOffice';
 import {
   CLOCK_CONSTANTS, createInitialClock, advanceClock, sanitizeClockOnHydrate,
   minuteOfDayOf, formatClock, isNightMinute, sunProgressOf,
-} from '../repo/src/game/clock';
-import { computeStreetLampPlacements, MAX_STREET_LAMP_POINT_LIGHTS } from '../repo/src/world3d/streetLamps';
+} from '../src/game/clock';
+import { computeStreetLampPlacements, MAX_STREET_LAMP_POINT_LIGHTS } from '../src/world3d/streetLamps';
 
 let pass = 0;
 let fail = 0;

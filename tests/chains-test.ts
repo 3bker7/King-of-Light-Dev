@@ -17,23 +17,23 @@ import {
   CHAIN_RECIPES,
   PROFESSION_TOOL_SLOTS,
   STORE_CAPACITY_PER_GOOD,
-} from '../repo/src/game/chains';
-import { sanitizeWarehouseOnHydrate } from '../repo/src/game/cleanAmounts';
-import { THEMES } from '../repo/src/game/constants';
+} from '../src/game/chains';
+import { sanitizeWarehouseOnHydrate } from '../src/game/cleanAmounts';
+import { THEMES } from '../src/game/constants';
 import {
   createFreshGameState,
   gameReducer,
   hydrateGameState,
-} from '../repo/src/game/gameState';
-import { computeStaffing, makeSlotKey, resolveCycleOutput } from '../repo/src/game/production';
-import { serializeGameState } from '../repo/src/game/save';
+} from '../src/game/gameState';
+import { computeStaffing, makeSlotKey, resolveCycleOutput } from '../src/game/production';
+import { serializeGameState } from '../src/game/save';
 import type {
   ChainState,
   Cube,
   GameState,
   Warehouse,
-} from '../repo/src/game/types';
-import { isCellBlockedForTransit } from '../repo/src/world3d/streetPathing';
+} from '../src/game/types';
+import { isCellBlockedForTransit } from '../src/world3d/streetPathing';
 
 let pass = 0;
 let fail = 0;

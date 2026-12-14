@@ -1,20 +1,20 @@
 // Noor Al-Shaab — Prompt 6 (advisor / taxes / decrees) verification harness
 // Run: bun tests/advisor-test.ts
-import { createFreshGameState, gameReducer } from '../repo/src/game/gameState';
+import { createFreshGameState, gameReducer } from '../src/game/gameState';
 import {
   applyWageTaxTransform,
   computeTaxMoodDelta,
   normalizeTaxPolicy,
   projectTaxPolicyMonthlyImpact,
-} from '../repo/src/game/taxPolicy';
+} from '../src/game/taxPolicy';
 import {
   LONG_TERM_ACTUAL_AR,
   logDecree,
   measureDecreeActuals,
   trimDecrees,
-} from '../repo/src/game/decrees';
-import { adviseFax, appendOrMergeFaxes, computeAdvisorBriefing } from '../repo/src/game/advisor';
-import type { GameState } from '../repo/src/game/types';
+} from '../src/game/decrees';
+import { adviseFax, appendOrMergeFaxes, computeAdvisorBriefing } from '../src/game/advisor';
+import type { GameState } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

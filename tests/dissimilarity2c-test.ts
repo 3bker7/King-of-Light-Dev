@@ -23,26 +23,26 @@ import {
   createFreshGameState,
   gameReducer,
   hydrateGameState,
-} from '../repo/src/game/gameState';
+} from '../src/game/gameState';
 import {
   getStaffedWorkplaceSlots,
   runLaborMatching,
-} from '../repo/src/game/laborOffice';
-import { computeMonthlyPayroll } from '../repo/src/game/payroll';
+} from '../src/game/laborOffice';
+import { computeMonthlyPayroll } from '../src/game/payroll';
 import {
   advanceProductionTick,
   computeStaffing,
   makeSlotKey,
-} from '../repo/src/game/production';
-import { serializeGameState, simulateOfflineProgress } from '../repo/src/game/save';
-import { THEMES, WAGE_BY_THEME } from '../repo/src/game/constants';
+} from '../src/game/production';
+import { serializeGameState, simulateOfflineProgress } from '../src/game/save';
+import { THEMES, WAGE_BY_THEME } from '../src/game/constants';
 import {
   computeKingdomCulturePressure,
   inheritTraits,
   inheritTraitsWithCulture,
   CULTURE_DRIFT_MAX_PROB,
-} from '../repo/src/game/personality';
-import type { Citizen, CitizenTraits, Cube, GameState } from '../repo/src/game/types';
+} from '../src/game/personality';
+import type { Citizen, CitizenTraits, Cube, GameState } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

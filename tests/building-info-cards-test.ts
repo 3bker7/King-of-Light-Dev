@@ -9,11 +9,11 @@
 // disambiguated from each other in plain words. FAILING-FIRST: this
 // test was written before src/game/buildingInfo.ts existed.
 import { existsSync, readFileSync } from 'node:fs';
-import { CHAIN_RECIPES } from '../repo/src/game/chains';
+import { CHAIN_RECIPES } from '../src/game/chains';
 import {
   CLINIC_MEDICINE_CAPACITY,
   CLINIC_PATIENTS_PER_MONTH,
-} from '../repo/src/game/health';
+} from '../src/game/health';
 import {
   ENTERTAINMENT_CAFE_BONUS,
   ENTERTAINMENT_MOSQUE_BONUS,
@@ -29,15 +29,15 @@ import {
   THEMES,
   TRADE_OFFICE_BUY_DISCOUNT,
   WAGE_BY_THEME,
-} from '../repo/src/game/constants';
-import { GRAVES_PER_CEMETERY_PLOT } from '../repo/src/game/inheritance';
-import { SHELF_FOOD_KEYS } from '../repo/src/game/foodChannel';
-import { STRINGS } from '../repo/src/game/strings';
+} from '../src/game/constants';
+import { GRAVES_PER_CEMETERY_PLOT } from '../src/game/inheritance';
+import { SHELF_FOOD_KEYS } from '../src/game/foodChannel';
+import { STRINGS } from '../src/game/strings';
 import {
   BUILDABLE_THEME_IDS,
   getBuildingInfo,
-} from '../repo/src/game/buildingInfo';
-import type { ThemeId } from '../repo/src/game/types';
+} from '../src/game/buildingInfo';
+import type { ThemeId } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

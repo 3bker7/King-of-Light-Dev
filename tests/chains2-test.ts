@@ -13,30 +13,30 @@ import {
   pickRestaurantMeatKind,
   CHAIN_INTRO_CARDS,
   PROFESSION_TOOL_SLOTS,
-} from '../repo/src/game/chains';
-import { THEMES, createInitialPrices } from '../repo/src/game/constants';
+} from '../src/game/chains';
+import { THEMES, createInitialPrices } from '../src/game/constants';
 import {
   createFreshGameState,
   hydrateGameState,
-} from '../repo/src/game/gameState';
-import { computeStaffing, makeSlotKey } from '../repo/src/game/production';
-import { validatePlacementClearance } from '../repo/src/world3d/streetPathing';
-import { validateFreeSpaceForCandidate } from '../repo/src/world3d/freeSpace';
-import { serializeGameState } from '../repo/src/game/save';
-import { runCitizenSpending } from '../repo/src/game/spending';
+} from '../src/game/gameState';
+import { computeStaffing, makeSlotKey } from '../src/game/production';
+import { validatePlacementClearance } from '../src/world3d/streetPathing';
+import { validateFreeSpaceForCandidate } from '../src/world3d/freeSpace';
+import { serializeGameState } from '../src/game/save';
+import { runCitizenSpending } from '../src/game/spending';
 import {
   currentOutfit,
   getCitizenRenderWardrobe,
   wardrobeRenderKey,
-} from '../repo/src/game/wardrobe';
-import { derivedClothingPrice } from '../repo/src/game/pricing';
+} from '../src/game/wardrobe';
+import { derivedClothingPrice } from '../src/game/pricing';
 import type {
   ChainState,
   Citizen,
   Cube,
   GameState,
   ThemeId,
-} from '../repo/src/game/types';
+} from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

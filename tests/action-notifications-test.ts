@@ -21,13 +21,13 @@ import {
   buildActionNotifications,
   totalNotificationCount,
   type ActionNotificationItem,
-} from '../repo/src/game/actionNotifications';
+} from '../src/game/actionNotifications';
 import {
   fetchOnlineActionState,
   type OnlineActionStore,
-} from '../repo/src/net/actionNotifications';
-import type { EmbassyAgreement } from '../repo/src/net/worldTypes';
-import type { OfficeFax } from '../repo/src/game/types';
+} from '../src/net/actionNotifications';
+import type { EmbassyAgreement } from '../src/net/worldTypes';
+import type { OfficeFax } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

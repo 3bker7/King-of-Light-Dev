@@ -4,15 +4,15 @@
 // DISTINCTIVELY COLOURED LINK; tapping it jumps straight into that action.
 // Objectives are first-class deep-link sources (no objective is a dead label).
 // Failing-first: written before src/game/remedies.ts existed.
-import { createFreshGameState } from '../repo/src/game/gameState';
-import { adviseFax, computeAdvisorBriefing } from '../repo/src/game/advisor';
+import { createFreshGameState } from '../src/game/gameState';
+import { adviseFax, computeAdvisorBriefing } from '../src/game/advisor';
 import {
   BLOCKER_SENTENCES,
   getChainBuildingStatus,
   remediesForBlocker,
-} from '../repo/src/game/chains';
-import { BASE_BUY_PRICES, THEMES, TRADED_RESOURCES } from '../repo/src/game/constants';
-import { computeStaffing, makeSlotKey } from '../repo/src/game/production';
+} from '../src/game/chains';
+import { BASE_BUY_PRICES, THEMES, TRADED_RESOURCES } from '../src/game/constants';
+import { computeStaffing, makeSlotKey } from '../src/game/production';
 import {
   OBJECTIVE_BUILD_THEME,
   POPULATION_REMEDY,
@@ -24,9 +24,9 @@ import {
   freeWorkerRemedies,
   remedyLabelForAction,
   splitTextByRemedies,
-} from '../repo/src/game/remedies';
-import { STRINGS } from '../repo/src/game/strings';
-import type { GameState, ThemeId } from '../repo/src/game/types';
+} from '../src/game/remedies';
+import { STRINGS } from '../src/game/strings';
+import type { GameState, ThemeId } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

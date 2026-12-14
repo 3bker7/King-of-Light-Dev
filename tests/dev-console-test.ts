@@ -3,15 +3,15 @@
 // Run: bun tests/dev-console-test.ts
 // Failing-first: on pristine 38814c2 every import below is absent.
 import { readFileSync } from 'node:fs';
-import { createFreshGameState, gameReducer } from '../repo/src/game/gameState';
+import { createFreshGameState, gameReducer } from '../src/game/gameState';
 import {
   isDeveloperActive,
   isDeveloperMarketBlocked,
   isLevelGateOpen,
   sanitizeDeveloperMode,
   DEV_MARKET_BLOCK_REASON_AR,
-} from '../repo/src/game/developerMode';
-import { isProTier } from '../repo/src/game/timeSpeed';
+} from '../src/game/developerMode';
+import { isProTier } from '../src/game/timeSpeed';
 import {
   applyRecordedGrant,
   checkPromoEligibility,
@@ -23,7 +23,7 @@ import {
   searchKingdomRows,
   type AdminGrant,
   type PromoCode,
-} from '../repo/src/game/adminConsole';
+} from '../src/game/adminConsole';
 
 let pass = 0;
 let fail = 0;
@@ -43,17 +43,17 @@ const NOW = 1_800_000_000_000;
   check('gate: guest is never developer-active', !isDeveloperActive(null, 'developer'));
   check('gate: non-dev level gate stays shut at level 1', !isLevelGateOpen(2, 1, OTHER, 'developer'));
   check('gate: non-dev gets no PRO from the seam', isProTier(OTHER, 'developer') === false);
-  const topBar = readFileSync(new URL('../repo/src/components/TopBar.tsx', import.meta.url), 'utf8');
+  const topBar = readFileSync(new URL('../src/components/TopBar.tsx', import.meta.url), 'utf8');
   check('gate: toggle renders only behind the identity check', topBar.includes('isDevIdentity &&') && topBar.includes('DEVELOPER_MODE_LABELS_AR'));
-  const app = readFileSync(new URL('../repo/src/App.tsx', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
   check('gate: console renders only when developer mode is active', app.includes('adminConsoleOpen && isDeveloperModeActive'));
-  const net = readFileSync(new URL('../repo/src/net/adminConsole.ts', import.meta.url), 'utf8');
+  const net = readFileSync(new URL('../src/net/adminConsole.ts', import.meta.url), 'utf8');
   check('gate: every admin net path re-checks the developer identity', (net.match(/requireDeveloper\(actor\)/g) ?? []).length >= 5);
   // Item 2 rebuild (owner 2026-12-07: dashboard must LISTEN to the DB):
   // listeners exist only inside the two subscribe functions, bounded
   // and cleaned up by their returned unsubscribe.
   check('gate: listeners only inside subscribe functions', net.includes('subscribeOwnAdminState') && net.includes('subscribeAdminDashboard') && net.includes('for (const u of unsubs) u()'));
-  const rules = readFileSync(new URL('../repo/FIRESTORE_RULES.md', import.meta.url), 'utf8');
+  const rules = readFileSync(new URL('../FIRESTORE_RULES.md', import.meta.url), 'utf8');
   check('rules: §15 admin payload staged', rules.includes('§15. ADMIN CONSOLE') && rules.includes('adminSubscriptions') && rules.includes('adminLog') && rules.includes('claims'));
 }
 
@@ -69,7 +69,7 @@ const NOW = 1_800_000_000_000;
   check('mode: player mode keeps the level gate open at level 2 (as any player)', isLevelGateOpen(2, 2, DEV, 'player'));
   check('mode: player mode removes PRO from the seam', isProTier(DEV, 'player') === false);
   check('mode: developer mode restores PRO from the seam', isProTier(DEV, 'developer') === true);
-  check('mode: no daily-cap predicate exists (bourse abolished 15:06 — nothing left to lift)', !readFileSync(new URL('../repo/src/game/developerMode.ts', import.meta.url), 'utf8').includes('export function isDailyCapLifted'));
+  check('mode: no daily-cap predicate exists (bourse abolished 15:06 — nothing left to lift)', !readFileSync(new URL('../src/game/developerMode.ts', import.meta.url), 'utf8').includes('export function isDailyCapLifted'));
   check('mode: a real subscription PRO survives player mode (as any player)', isProTier({ email: OTHER.email, proActive: true }, 'player') === true);
 }
 
@@ -80,7 +80,7 @@ const NOW = 1_800_000_000_000;
   check('market: normal account is NOT blocked', !isDeveloperMarketBlocked(OTHER));
   check('market: guest is NOT blocked', !isDeveloperMarketBlocked(null));
   check('market: honest reason text', DEV_MARKET_BLOCK_REASON_AR === 'حساب المطوّر — الإدارة فقط');
-  const app = readFileSync(new URL('../repo/src/App.tsx', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
   check('market: bourse handler refuses the dev account', app.includes('devMarketBlocked') && app.includes('DEV_MARKET_BLOCK_REASON_AR'));
   check('market: list + buy handlers refuse the dev account', (app.match(/devMarketBlocked/g) ?? []).length >= 4);
 }

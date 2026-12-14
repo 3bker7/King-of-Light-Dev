@@ -20,13 +20,13 @@ import {
   writeDevNewsSnapshot,
   type DevNewsItem,
   type DevNewsSnapshot,
-} from '../repo/src/game/devNews';
-import { isDeveloperAccount } from '../repo/src/game/developer';
+} from '../src/game/devNews';
+import { isDeveloperAccount } from '../src/game/developer';
 import {
   fetchDevNewsItems,
   publishDevNews,
   type DevNewsStore,
-} from '../repo/src/net/devNews';
+} from '../src/net/devNews';
 
 // Bun has no localStorage: give the snapshot section an explicit in-memory
 // stand-in (test-only shim — the module itself guards with typeof checks).

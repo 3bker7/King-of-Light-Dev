@@ -14,18 +14,18 @@
 //     he opens LOCKS, he never rewrites prices. The fresh-kingdom
 //     satisfaction anchor stays exactly 85.
 import { readFileSync } from 'node:fs';
-import { createFreshGameState } from '../repo/src/game/gameState';
+import { createFreshGameState } from '../src/game/gameState';
 import {
   DEVELOPER_ACCOUNT_EMAIL,
   isDeveloperAccount,
   isDeveloperMode,
   isLevelGateOpen,
-} from '../repo/src/game/developerMode';
-import { isProTier, planIntervalTicks, sanitizeTimeSpeed, TIME_SPEED_NAME_AR, TIME_SPEED_OPTIONS } from '../repo/src/game/timeSpeed';
+} from '../src/game/developerMode';
+import { isProTier, planIntervalTicks, sanitizeTimeSpeed, TIME_SPEED_NAME_AR, TIME_SPEED_OPTIONS } from '../src/game/timeSpeed';
 import {
   applyVolumeDeltas,
   createInitialWorldBourse,
-} from '../repo/src/net/worldBourse';
+} from '../src/net/worldBourse';
 
 let pass = 0;
 let fail = 0;
@@ -150,13 +150,13 @@ const OTHER = { uid: 'other-uid', email: 'player@gmail.com', displayName: null }
   );
   check(
     'cap: no cap constant remains in worldTypes',
-    !readFileSync(new URL('../repo/src/net/worldTypes.ts', import.meta.url), 'utf8').includes(
+    !readFileSync(new URL('../src/net/worldTypes.ts', import.meta.url), 'utf8').includes(
       'export const ONLINE_BOURSE_DAILY_KINGDOM_CAP'
     )
   );
   check(
     'cap: the volume applier takes no identity parameter',
-    !readFileSync(new URL('../repo/src/net/worldBourse.ts', import.meta.url), 'utf8').includes(
+    !readFileSync(new URL('../src/net/worldBourse.ts', import.meta.url), 'utf8').includes(
       'isDeveloper'
     )
   );
@@ -166,11 +166,11 @@ const OTHER = { uid: 'other-uid', email: 'player@gmail.com', displayName: null }
 // No storage key, no URL parameter, no debug menu can enable it.
 {
   const devSrc = readFileSync(
-    new URL('../repo/src/game/developerMode.ts', import.meta.url),
+    new URL('../src/game/developerMode.ts', import.meta.url),
     'utf8'
   );
   const speedSrc = readFileSync(
-    new URL('../repo/src/game/timeSpeed.ts', import.meta.url),
+    new URL('../src/game/timeSpeed.ts', import.meta.url),
     'utf8'
   );
   for (const [label, src] of [
@@ -204,7 +204,7 @@ const OTHER = { uid: 'other-uid', email: 'player@gmail.com', displayName: null }
       !speedSrc.includes(DEVELOPER_ACCOUNT_EMAIL)
   );
   const modalsSrc = readFileSync(
-    new URL('../repo/src/components/Modals.tsx', import.meta.url),
+    new URL('../src/components/Modals.tsx', import.meta.url),
     'utf8'
   );
   check(
@@ -215,7 +215,7 @@ const OTHER = { uid: 'other-uid', email: 'player@gmail.com', displayName: null }
   );
   check(
     'gate: TopBar renders the developer badge only behind isDeveloperAccount',
-    readFileSync(new URL('../repo/src/components/TopBar.tsx', import.meta.url), 'utf8').includes(
+    readFileSync(new URL('../src/components/TopBar.tsx', import.meta.url), 'utf8').includes(
       'isDeveloperAccount'
     )
   );
@@ -232,7 +232,7 @@ const OTHER = { uid: 'other-uid', email: 'player@gmail.com', displayName: null }
 // must still be present in the doc.
 {
   const rulesDoc = readFileSync(
-    new URL('../repo/FIRESTORE_RULES.md', import.meta.url),
+    new URL('../FIRESTORE_RULES.md', import.meta.url),
     'utf8'
   );
   check(

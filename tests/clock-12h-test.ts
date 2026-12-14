@@ -6,19 +6,19 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 // Path of a file inside the game checkout the tests run against:
-// tests/ live beside repo/ (a symlink to the checkout root).
-const repoPath = (rel: string) => fileURLToPath(new URL(`../repo/${rel}`, import.meta.url));
-import { createFreshGameState } from '../repo/src/game/gameState';
+// tests/ live inside the checkout; paths are relative to the repo root.
+const repoPath = (rel: string) => fileURLToPath(new URL(`../${rel}`, import.meta.url));
+import { createFreshGameState } from '../src/game/gameState';
 import {
   CLOCK_CONSTANTS,
   formatClock,
   minuteOfDayOf,
-} from '../repo/src/game/clock';
-import { getNextPrayer, getPrayerTimesForDay } from '../repo/src/game/prayer';
+} from '../src/game/clock';
+import { getNextPrayer, getPrayerTimesForDay } from '../src/game/prayer';
 import {
   formatCitizenScheduleLineAr,
   SCHEDULE_CONSTANTS,
-} from '../repo/src/game/schedules';
+} from '../src/game/schedules';
 
 let pass = 0;
 let fail = 0;

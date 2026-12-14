@@ -1,8 +1,8 @@
 // Noor Al-Shaab — Prompt 5 (bank) numeric verification harness
 // Run: bun tests/bank-test.ts
-import { createFreshGameState } from '../repo/src/game/gameState';
-import { getCubePurchasePrice } from '../repo/src/game/production';
-import { BASE_BUY_PRICES } from '../repo/src/game/constants';
+import { createFreshGameState } from '../src/game/gameState';
+import { getCubePurchasePrice } from '../src/game/production';
+import { BASE_BUY_PRICES } from '../src/game/constants';
 import {
   bankLoanMigrationRefundDue,
   computeRepayable,
@@ -15,9 +15,9 @@ import {
   isEligibleCollateralCube,
   processBankMonth,
   sanitizeBankLoansOnHydrate,
-} from '../repo/src/game/bank';
+} from '../src/game/bank';
 import { readFileSync } from 'node:fs';
-import type { GameState } from '../repo/src/game/types';
+import type { GameState } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;
@@ -337,16 +337,16 @@ if (sDef && defaultedCubes.length > 0) {
 // 14. Vocabulary truth gate: the retired facility's naming is gone from the surface
 {
   const files = [
-    '../repo/src/game/bank.ts',
-    '../repo/src/game/gameState.ts',
-    '../repo/src/game/save.ts',
-    '../repo/src/game/monthlyProcessor.ts',
-    '../repo/src/game/advisor.ts',
-    '../repo/src/game/types.ts',
-    '../repo/src/components/BankOverlay.tsx',
-    '../repo/src/components/AdvisorOverlay.tsx',
-    '../repo/src/components/Inspector.tsx',
-    '../repo/src/components/AwayReport.tsx',
+    '../src/game/bank.ts',
+    '../src/game/gameState.ts',
+    '../src/game/save.ts',
+    '../src/game/monthlyProcessor.ts',
+    '../src/game/advisor.ts',
+    '../src/game/types.ts',
+    '../src/components/BankOverlay.tsx',
+    '../src/components/AdvisorOverlay.tsx',
+    '../src/components/Inspector.tsx',
+    '../src/components/AwayReport.tsx',
   ];
   for (const f of files) {
     const text = readFileSync(new URL(f, import.meta.url), 'utf8');
@@ -356,7 +356,7 @@ if (sDef && defaultedCubes.length > 0) {
     check(`truth: no «ائتمان» naming in ${base}`, !text.includes('ائتمان'));
     check(`truth: no "interest" in ${base}`, !/interest/i.test(text));
   }
-  const bankSrc = readFileSync(new URL('../repo/src/game/bank.ts', import.meta.url), 'utf8');
+  const bankSrc = readFileSync(new URL('../src/game/bank.ts', import.meta.url), 'utf8');
   check('truth: the facility is named qard hasan in code', bankSrc.includes('قرض حسن') && bankSrc.includes('QARD HASAN'));
 }
 

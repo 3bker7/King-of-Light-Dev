@@ -11,9 +11,9 @@ import {
   createFreshGameState,
   gameReducer,
   hydrateGameState,
-} from '../repo/src/game/gameState';
-import { serializeGameState, simulateOfflineProgress } from '../repo/src/game/save';
-import { stampSaveIntegrity } from '../repo/src/game/saveIntegrity';
+} from '../src/game/gameState';
+import { serializeGameState, simulateOfflineProgress } from '../src/game/save';
+import { stampSaveIntegrity } from '../src/game/saveIntegrity';
 import {
   applyConstructionFunding,
   computeIstisnaCapacity,
@@ -22,16 +22,16 @@ import {
   createConstructionIstisna,
   planConstructionFunding,
   processIstisnaMonth,
-} from '../repo/src/game/construction';
+} from '../src/game/construction';
 import {
   ISTISNA_TERM_MONTHS,
   PALACE_CONSTRUCTION_RESERVE,
   THEMES,
   VALVE_CONSTRUCTION_MONTHLY_CAP,
-} from '../repo/src/game/constants';
-import { runLaborMatching } from '../repo/src/game/laborOffice';
-import { getSeaFishOutput } from '../repo/src/game/production';
-import type { ConstructionIstisna, GameState } from '../repo/src/game/types';
+} from '../src/game/constants';
+import { runLaborMatching } from '../src/game/laborOffice';
+import { getSeaFishOutput } from '../src/game/production';
+import type { ConstructionIstisna, GameState } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;
@@ -515,11 +515,11 @@ function contractState(over: Partial<GameState> = {}): GameState {
 // ── 10. Truth gate: no riba vocabulary in the product surface ─────
 {
   const files = [
-    '../repo/src/game/construction.ts',
-    '../repo/src/game/constants.ts',
-    '../repo/src/game/types.ts',
-    '../repo/src/game/advisor.ts',
-    '../repo/src/components/BankOverlay.tsx',
+    '../src/game/construction.ts',
+    '../src/game/constants.ts',
+    '../src/game/types.ts',
+    '../src/game/advisor.ts',
+    '../src/components/BankOverlay.tsx',
   ];
   for (const f of files) {
     const text = readFileSync(new URL(f, import.meta.url), 'utf8');
@@ -527,7 +527,7 @@ function contractState(over: Partial<GameState> = {}): GameState {
     check(`truth: no «فائدة» in ${f.split('/').pop()}`, !text.includes('فائدة'));
     check(`truth: no «ائتمان» naming in ${f.split('/').pop()}`, !text.includes('ائتمان'));
   }
-  const construction = readFileSync(new URL('../repo/src/game/construction.ts', import.meta.url), 'utf8');
+  const construction = readFileSync(new URL('../src/game/construction.ts', import.meta.url), 'utf8');
   check('truth: the mechanism is named istisna in code', construction.includes('Istisna') && construction.includes('استصناع'));
 }
 
@@ -535,9 +535,9 @@ function contractState(over: Partial<GameState> = {}): GameState {
 import {
   evaluateIstisnaEligibility,
   istisnaTierCap,
-} from '../repo/src/game/construction';
-import { ISTISNA_COLLATERAL_ID } from '../repo/src/game/constants';
-import { getCubePurchasePrice } from '../repo/src/game/production';
+} from '../src/game/construction';
+import { ISTISNA_COLLATERAL_ID } from '../src/game/constants';
+import { getCubePurchasePrice } from '../src/game/production';
 
 function richReady(over: Partial<GameState> = {}): GameState {
   return base({

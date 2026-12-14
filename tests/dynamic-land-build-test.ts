@@ -7,16 +7,16 @@
 import {
   createFreshGameState,
   gameReducer,
-} from '../repo/src/game/gameState';
-import { derivedBuildCost } from '../repo/src/game/pricing';
+} from '../src/game/gameState';
+import { derivedBuildCost } from '../src/game/pricing';
 import {
   canPlaceThemeOnCube,
   getCubePurchasePrice,
   isAdjacentToOwned,
   isPurchasableNeutralCube,
-} from '../repo/src/game/production';
-import { totalWorldSilver } from '../repo/src/game/goldLedger';
-import type { Cube, GameState } from '../repo/src/game/types';
+} from '../src/game/production';
+import { totalWorldSilver } from '../src/game/goldLedger';
+import type { Cube, GameState } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

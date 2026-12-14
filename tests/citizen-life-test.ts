@@ -628,9 +628,9 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
 // ===========================================================================
 {
   const { placeOfNeeds, gather } = await import(
-    '../repo/src/game/localModel/townPlaces'
+    '../src/game/localModel/townPlaces'
   );
-  const { explainCitizenDrive } = await import('../repo/src/game/decisions');
+  const { explainCitizenDrive } = await import('../src/game/decisions');
   check('A5 AI seam: prayer need -> mosque place', placeOfNeeds([{ key: 'prayer', level: 90 }]) === 'mosque');
   check('A5 AI seam: food/work needs -> market place',
     placeOfNeeds([{ key: 'food', level: 90 }]) === 'market' &&

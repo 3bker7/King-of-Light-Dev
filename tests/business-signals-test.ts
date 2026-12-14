@@ -11,27 +11,27 @@ import {
   CHAIN_INTRO_CARDS,
   createEmptyChainState,
   getChainBuildingStatus,
-} from '../repo/src/game/chains';
+} from '../src/game/chains';
 import {
   computeBusinessSignals,
   getRequestableBusinessThemes,
   snapshotStalledChainSlots,
-} from '../repo/src/game/businessSignals';
-import { THEMES, createInitialPrices } from '../repo/src/game/constants';
+} from '../src/game/businessSignals';
+import { THEMES, createInitialPrices } from '../src/game/constants';
 import {
   createFreshGameState,
   hydrateGameState,
-} from '../repo/src/game/gameState';
-import { makeSlotKey } from '../repo/src/game/production';
+} from '../src/game/gameState';
+import { makeSlotKey } from '../src/game/production';
 import {
   resolveLandRequest,
   runMonthlyLandRequests,
   sanitizePrivateLandOnHydrate,
   selfContributionThreshold,
   meetsBusinessRequesterTraits,
-} from '../repo/src/game/privateLand';
-import { serializeGameState } from '../repo/src/game/save';
-import { createZeroLastMonthStats } from '../repo/src/game/spending';
+} from '../src/game/privateLand';
+import { serializeGameState } from '../src/game/save';
+import { createZeroLastMonthStats } from '../src/game/spending';
 import type {
   Citizen,
   CitizenTraits,
@@ -40,7 +40,7 @@ import type {
   LandRequest,
   LastMonthStats,
   ThemeId,
-} from '../repo/src/game/types';
+} from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

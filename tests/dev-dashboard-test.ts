@@ -8,7 +8,7 @@
 // promoProExpiresAt=null, which the player side reads as "no PRO";
 // (c) the verified-result API + injectable DB adapter do not exist.
 import { readFileSync } from 'node:fs';
-import { createFreshGameState, gameReducer } from '../repo/src/game/gameState';
+import { createFreshGameState, gameReducer } from '../src/game/gameState';
 import {
   parseOptionalPositiveInt,
   sanitizeGrantReward,
@@ -17,7 +17,7 @@ import {
   adminActionLabelAr,
   isPromoProLive,
   type AdminGrant,
-} from '../repo/src/game/adminConsole';
+} from '../src/game/adminConsole';
 import {
   setKingdomPro,
   setKingdomSuspended,
@@ -37,7 +37,7 @@ import {
   subscribeOwnAdminState,
   type AdminDbAdapter,
   type AdminQuerySpec,
-} from '../repo/src/net/adminConsole';
+} from '../src/net/adminConsole';
 
 let pass = 0;
 let fail = 0;
@@ -283,14 +283,14 @@ class FakeDb implements AdminDbAdapter {
 
 // E. Dashboard UI source contract.
 {
-  const panel = readFileSync(new URL('../repo/src/components/AdminConsolePanel.tsx', import.meta.url), 'utf8');
+  const panel = readFileSync(new URL('../src/components/AdminConsolePanel.tsx', import.meta.url), 'utf8');
   for (const tab of ['نظرة عامة', 'الممالك', 'الاشتراكات', 'الأكواد', 'المنح', 'الأسعار', 'البث', 'السجل']) {
     check(`ui: tab «${tab}» exists`, panel.includes(tab));
   }
   check('ui: no meaningless technical pack field text', !panel.includes('اسم الحقل: pack'));
   check('ui: destructive actions ask confirmation', panel.includes('تأكيد'));
   check('ui: search present', panel.includes('ابحث'));
-  const app = readFileSync(new URL('../repo/src/App.tsx', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
   check('app: player admin state is listened, not one-shot', app.includes('subscribeOwnAdminState'));
   check('app: admin action clears stale message first', /adminAct[\s\S]{0,400}setAdminMessage\(null\)/.test(app));
 }
@@ -300,7 +300,7 @@ class FakeDb implements AdminDbAdapter {
 // fake-rules model mirroring that text. This is NOT the Firebase
 // emulator — live rules proof is the publish-stage gate.
 {
-  const rules = readFileSync(new URL('../repo/FIRESTORE_RULES.md', import.meta.url), 'utf8');
+  const rules = readFileSync(new URL('../FIRESTORE_RULES.md', import.meta.url), 'utf8');
   const codesBlock = rules.slice(rules.indexOf('match /codes/{code} {'), rules.indexOf('match /codes/{code}/claims'));
   check('rules: codes get-only for players, list developer-only',
     codesBlock.includes('allow get: if isSignedIn();') && codesBlock.includes('allow list: if isDeveloper();') &&
@@ -438,7 +438,7 @@ class FakeDb implements AdminDbAdapter {
   const later = await claimMyGrants(PLAYER.uid, NOW + 2, db2);
   check('redeem-pending: promo delivered once by later claim',
     later.ok && later.value.length === 1 && later.value[0].reward.gold === 50);
-  const app = readFileSync(new URL('../repo/src/App.tsx', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
   const handler = app.slice(app.indexOf('handleRedeemPromo'), app.indexOf('handlePublishDevNews'));
   check('redeem-pending: App dispatches res.grants before the ok branch',
     handler.indexOf('for (const grant of res.grants)') >= 0 &&
@@ -517,21 +517,21 @@ class FakeDb implements AdminDbAdapter {
   const good = parseOptionalPositiveInt('30', 'المدة');
   check('validate: parser rejects negative/junk, empty=null, 30=30',
     !neg.ok && !junk.ok && empty.ok && empty.value === null && good.ok && good.value === 30);
-  const panel = readFileSync(new URL('../repo/src/components/AdminConsolePanel.tsx', import.meta.url), 'utf8');
+  const panel = readFileSync(new URL('../src/components/AdminConsolePanel.tsx', import.meta.url), 'utf8');
   check('validate: permanent/unlimited are explicit checkboxes in panel',
     panel.includes('دائم (اختيار صريح)') && panel.includes('بلا حد (اختيار صريح)') && panel.includes('بلا انتهاء (اختيار صريح)'));
 }
 
 // J. Dead controls honest (blocker 4) + dashboard reflection (blocker 6).
 {
-  const panel = readFileSync(new URL('../repo/src/components/AdminConsolePanel.tsx', import.meta.url), 'utf8');
+  const panel = readFileSync(new URL('../src/components/AdminConsolePanel.tsx', import.meta.url), 'utf8');
   check('dead: no diamond-pack price input presented as a control',
     !panel.includes('diamondPackPrice') && panel.includes('لا يوجد تحكّم في «سعر حزمة الماس»'));
   check('dead: skin prices honestly labelled under TESTING_FREE',
     panel.includes('فترة التجربة المجانية فعّالة') && panel.includes('لا يُخصم حاليًا'));
   check('dead: diamond grant labelled unspendable in-form',
     panel.includes('غير قابل للصرف حاليًا'));
-  const store = readFileSync(new URL('../repo/src/components/DesignsStoreOverlay.tsx', import.meta.url), 'utf8');
+  const store = readFileSync(new URL('../src/components/DesignsStoreOverlay.tsx', import.meta.url), 'utf8');
   check('dead: store shows free-testing label, not admin price, while TESTING_FREE',
     /TESTING_FREE\s*\n?\s*\? getPackagePriceLabelAr/.test(store));
   check('dash: overview stats qualified as loaded-capped',
@@ -539,10 +539,10 @@ class FakeDb implements AdminDbAdapter {
   const header = panel.slice(panel.indexOf('<header'), panel.indexOf('</header>'));
   check('dash: message/confirm inside sticky header', header.includes('{message &&') && header.includes('{confirm &&'));
   check('dash: selected detail scrolls into view', panel.includes('scrollIntoView'));
-  const net = readFileSync(new URL('../repo/src/net/adminConsole.ts', import.meta.url), 'utf8');
+  const net = readFileSync(new URL('../src/net/adminConsole.ts', import.meta.url), 'utf8');
   check('dash: subscriptions listener ordered by updatedAt desc',
     net.includes("collection: 'adminSubscriptions', orderBy: { field: 'updatedAt', direction: 'desc' }"));
-  const app = readFileSync(new URL('../repo/src/App.tsx', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
   check('dash: verified action return merged into view', app.includes('mergeVerifiedSubscription'));
   check('dash: redeem dispatches every claimed grant', app.includes('for (const grant of res.grants)'));
 }
@@ -570,7 +570,7 @@ class FakeDb implements AdminDbAdapter {
     isPromoProLive(s4, NOW + 86400000));
   const alien = await revokePromoPro(PLAYER, PLAYER.uid, NOW + 30, db);
   check('revoke: non-developer refused', !alien.ok);
-  const panel = readFileSync(new URL('../repo/src/components/AdminConsolePanel.tsx', import.meta.url), 'utf8');
+  const panel = readFileSync(new URL('../src/components/AdminConsolePanel.tsx', import.meta.url), 'utf8');
   check('revoke: grants tab identifies claimed permanent PRO + re-grant guidance',
     panel.includes('منح PRO الدائم المستلمة') && panel.includes('أعد منحه'));
 }

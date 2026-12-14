@@ -11,19 +11,19 @@
 // an open book. This suite proves: co-location -> record from real
 // state -> relationship moved -> log readable -> forged logs die at
 // hydrate -> seeded replay is deterministic.
-import { createFreshGameState } from '../repo/src/game/gameState';
+import { createFreshGameState } from '../src/game/gameState';
 import {
   formatConversationBook,
   generateMonthlyConversations,
   sanitizeConversationLogOnHydrate,
   MAX_CONVERSATIONS_PER_MONTH,
   MAX_CONVERSATION_LOG,
-} from '../repo/src/game/conversations';
-import { affinityScoreBetween, runPeerContactsPass } from '../repo/src/game/personality';
-import { createSeededRng } from '../repo/src/game/rng';
-import { BASE_BUY_PRICES } from '../repo/src/game/constants';
-import { STRINGS } from '../repo/src/game/strings';
-import type { Citizen, ConversationRecord } from '../repo/src/game/types';
+} from '../src/game/conversations';
+import { affinityScoreBetween, runPeerContactsPass } from '../src/game/personality';
+import { createSeededRng } from '../src/game/rng';
+import { BASE_BUY_PRICES } from '../src/game/constants';
+import { STRINGS } from '../src/game/strings';
+import type { Citizen, ConversationRecord } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

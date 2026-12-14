@@ -15,17 +15,17 @@
 //  F.   Source scans pin the UI wiring (picker, readback, panel).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createFreshGameState, gameReducer, hydrateGameState } from '../repo/src/game/gameState';
-import { createInitialPrices } from '../repo/src/game/constants';
-import { makeSlotKey } from '../repo/src/game/production';
-import { explainFoodShortage, listFoodPointsOfSale } from '../repo/src/game/foodChannel';
-import { runCitizenSpending, type CitizenSpendingResult } from '../repo/src/game/spending';
-import { computeAdvisorBriefing } from '../repo/src/game/advisor';
-import { LAND_REJECTION_REASONS } from '../repo/src/game/citizens';
-import { runMizanDetectors } from '../repo/src/game/mizanDetectors';
-import { STRINGS, translateQuotedThemeIds } from '../repo/src/game/strings';
-import { serializeGameState } from '../repo/src/game/save';
-import type { Citizen, Cube, GameState, LandRequest, MizanMonthSnapshot, ThemeId } from '../repo/src/game/types';
+import { createFreshGameState, gameReducer, hydrateGameState } from '../src/game/gameState';
+import { createInitialPrices } from '../src/game/constants';
+import { makeSlotKey } from '../src/game/production';
+import { explainFoodShortage, listFoodPointsOfSale } from '../src/game/foodChannel';
+import { runCitizenSpending, type CitizenSpendingResult } from '../src/game/spending';
+import { computeAdvisorBriefing } from '../src/game/advisor';
+import { LAND_REJECTION_REASONS } from '../src/game/citizens';
+import { runMizanDetectors } from '../src/game/mizanDetectors';
+import { STRINGS, translateQuotedThemeIds } from '../src/game/strings';
+import { serializeGameState } from '../src/game/save';
+import type { Citizen, Cube, GameState, LandRequest, MizanMonthSnapshot, ThemeId } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

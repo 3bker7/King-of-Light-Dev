@@ -18,25 +18,25 @@ import {
   hydrateGameState,
   classicGenesisEndowment,
   rollGenesisEndowment,
-} from '../repo/src/game/gameState';
-import { serializeGameState, simulateOfflineProgress } from '../repo/src/game/save';
-import { stampSaveIntegrity } from '../repo/src/game/saveIntegrity';
-import { computeUpkeepDue, runUpkeep, upkeepAgeFactor } from '../repo/src/game/classes';
-import { computeMonthlyPayroll, crewAdvanceGold } from '../repo/src/game/payroll';
-import { evolveWagePressure, genesisWagePressure } from '../repo/src/game/wagePressure';
+} from '../src/game/gameState';
+import { serializeGameState, simulateOfflineProgress } from '../src/game/save';
+import { stampSaveIntegrity } from '../src/game/saveIntegrity';
+import { computeUpkeepDue, runUpkeep, upkeepAgeFactor } from '../src/game/classes';
+import { computeMonthlyPayroll, crewAdvanceGold } from '../src/game/payroll';
+import { evolveWagePressure, genesisWagePressure } from '../src/game/wagePressure';
 import {
   dailyWageSilver,
   formatSilverAr,
   goldToSilver,
   monthlyAdvanceSilver,
   splitSilver,
-} from '../repo/src/game/silver';
-import { resolveCycleOutput } from '../repo/src/game/production';
-import { executeTrade } from '../repo/src/game/economy';
-import { advisorBriefing } from '../repo/src/game/advisor';
-import { getTotalFood } from '../repo/src/game/people';
-import { reconcileCitizens } from '../repo/src/game/citizens';
-import { totalWorldGold, totalWorldSilver } from '../repo/src/game/goldLedger';
+} from '../src/game/silver';
+import { resolveCycleOutput } from '../src/game/production';
+import { executeTrade } from '../src/game/economy';
+import { advisorBriefing } from '../src/game/advisor';
+import { getTotalFood } from '../src/game/people';
+import { reconcileCitizens } from '../src/game/citizens';
+import { totalWorldGold, totalWorldSilver } from '../src/game/goldLedger';
 import {
   createEmptyWarehouse,
   getStorageCapacityPerGood,
@@ -44,8 +44,8 @@ import {
   STARTING_CROPS,
   STARTING_GOLD,
   STARTING_WATER,
-} from '../repo/src/game/constants';
-import type { GameState, ThemeId } from '../repo/src/game/types';
+} from '../src/game/constants';
+import type { GameState, ThemeId } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

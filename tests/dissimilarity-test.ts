@@ -8,32 +8,32 @@ import {
   createFreshGameState,
   hydrateGameState,
   rollGenesisEndowment,
-} from '../repo/src/game/gameState';
-import { generateTraits } from '../repo/src/game/personality';
+} from '../src/game/gameState';
+import { generateTraits } from '../src/game/personality';
 import {
   FAMILY_NAMES,
   familyNameOf,
   givenNameOf,
   hasFamilyName,
-} from '../repo/src/game/names';
+} from '../src/game/names';
 import {
   applyArrearsPenalty,
   arrearsSatisfactionPenalty,
-} from '../repo/src/game/people';
+} from '../src/game/people';
 import {
   runLaborMatching,
   scoreCitizenCompetence,
-} from '../repo/src/game/laborOffice';
-import { runMonthlyProcessor } from '../repo/src/game/monthlyProcessor';
+} from '../src/game/laborOffice';
+import { runMonthlyProcessor } from '../src/game/monthlyProcessor';
 import {
   MAX_PROVINCES,
   PROVINCE_COLORS,
   PROVINCE_NAME_TABLE,
-} from '../repo/src/game/provinces';
-import { serializeGameState } from '../repo/src/game/save';
-import { stampSaveIntegrity } from '../repo/src/game/saveIntegrity';
-import { sumCitizenWealth } from '../repo/src/game/citizens';
-import type { Citizen, Cube, GameState } from '../repo/src/game/types';
+} from '../src/game/provinces';
+import { serializeGameState } from '../src/game/save';
+import { stampSaveIntegrity } from '../src/game/saveIntegrity';
+import { sumCitizenWealth } from '../src/game/citizens';
+import type { Citizen, Cube, GameState } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;
