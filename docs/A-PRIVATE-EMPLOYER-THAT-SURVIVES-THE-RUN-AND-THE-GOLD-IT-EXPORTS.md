@@ -19,9 +19,15 @@ Ruled out since, each by a run:
 runs. So it grows with the shop's activity and then flattens, which points at a fixed monthly cost of the shop being
 trading rather than at anything proportional to each sale.
 
-**The next test, named:** a run where the shop trades but its advertising is switched off, since advertising is the one
-recurring private cost in the model that does not appear as a line in the shop's books. If the leak follows the ads, it is
-a private ad payment leaving the counted purses, which is either a design decision to be written down or a defect.
+**Advertising, tested: it is about three gold of the sixteen, not the answer.** With the kingdom's private ads cleared at
+the top of every month the leak is 13.00 instead of 15.78 on the same seed. So ads account for roughly three gold and about
+thirteen remain.
+
+**Where that leaves it.** The shop's own books balance to the copper; the leak is outside them, it grows with the shop's
+trading, and it saturates around sixteen gold over three years. Ruled out by run: arrears, the bank, the silver cap,
+payroll settlement frequency, upkeep, and now ads as the whole cause. What remains unexamined: the chain tick's sale
+rounding, and any purse the world-gold check does not know about at all. That list is the next run's work, and until one of
+them closes it, no poverty figure from this harness is the model's.
 
 **Nothing about this changes what the harness is good for in the meantime**: the shop survives and employs people, and its
 own books balance to the copper. It is the world total that does not, and until it does, no poverty figure from this
