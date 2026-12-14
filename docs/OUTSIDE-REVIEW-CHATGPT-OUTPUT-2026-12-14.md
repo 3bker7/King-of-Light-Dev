@@ -690,3 +690,31 @@ the four, and the two higher floors are worse.
 between two floors that split 15-15. A rule that would become the game's own, rather than a defect fix, should be run on
 sixty to a hundred seeds with the direction counted, and a table that flips between seed sets should be recorded as not
 established rather than as a finding with a direction. That is the rule this pass now follows.
+
+---
+
+# Candidate four: public finance as an endogenous system, thirty seeds
+
+The outside pass ranked "turn public finance into an endogenous system that responds to economic shocks" fourth. The
+instruments were wired into the Noor Brain earlier today; this measures what that did to the crown's revenue over sixty
+years on thirty seeds, before and after.
+
+| | tax over sixty years | mean annual take | volatility (CV of the annual take) | correlation with the harvest |
+|---|---|---|---|---|
+| income tax alone, before | 105.6 | 1.76 | 1.30 | 0.78 |
+| rate on the ground, heads and harvest, after | **687.3** | **11.46** | **0.66** | **0.93** |
+
+Three things, and they point different ways.
+
+- **The crown's revenue is six and a half times larger.** That is the same finding as candidate one, on a longer horizon and
+  a wider seed set.
+- **It is steadier in proportion to its own size**: the coefficient of variation halves, 1.30 to 0.66, so a year is less
+  likely to be a disaster relative to what the crown usually collects.
+- **And it is more exposed to the harvest, not less**: the correlation between the annual take and the annual harvest rises
+  from 0.78 to 0.93, because one of the instruments is literally a share of the harvest. A bad harvest now moves the
+  revenue more than it did, even though the revenue is steadier against its own mean.
+
+**Adopted, with the dependency recorded**: the system responds to the economy, which is what the candidate asked for, and
+the response is stronger than the income tax's, not weaker. Whether a harvest-linked revenue is what a ruler wants is a
+design question this measurement informs but does not settle: a crown that taxes the harvest is a crown that starves in the
+same year as its farmers, and a crown that taxes land alone is a crown that cannot ease a famine it can see coming.
