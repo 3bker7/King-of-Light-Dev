@@ -24,33 +24,33 @@ import {
   createFreshGameState,
   gameReducer,
   hydrateGameState,
-} from '../repo/src/game/gameState';
+} from '../src/game/gameState';
 import {
   totalWorldGold,
   totalWorldSilver,
   transferGold,
-} from '../repo/src/game/goldLedger';
+} from '../src/game/goldLedger';
 import {
   runInheritancePass,
   INHERITANCE_ADULT_AGE,
   type InheritanceStateSlice,
-} from '../repo/src/game/inheritance';
-import { createSeededRng } from '../repo/src/game/rng';
-import { ageYears, sumCitizenWealth } from '../repo/src/game/citizens';
-import { purseAdd } from '../repo/src/game/silver';
-import { sweepExitedCitizenSilver } from '../repo/src/game/wageSettlement';
-import { runLaborMatching } from '../repo/src/game/laborOffice';
+} from '../src/game/inheritance';
+import { createSeededRng } from '../src/game/rng';
+import { ageYears, sumCitizenWealth } from '../src/game/citizens';
+import { purseAdd } from '../src/game/silver';
+import { sweepExitedCitizenSilver } from '../src/game/wageSettlement';
+import { runLaborMatching } from '../src/game/laborOffice';
 import {
   serializeGameState,
   simulateOfflineProgress,
-} from '../repo/src/game/save';
+} from '../src/game/save';
 import type {
   Citizen,
   DeceasedRecord,
   GameState,
   PalaceOfPeople,
   PeoplesBank,
-} from '../repo/src/game/types';
+} from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

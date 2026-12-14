@@ -36,22 +36,22 @@ import {
   sanitizeHealthStateOnHydrate,
   sanitizeIllnessOnHydrate,
   type HealthPassSlice,
-} from '../repo/src/game/health';
-import { createFreshGameState, hydrateGameState } from '../repo/src/game/gameState';
-import { totalWorldGold } from '../repo/src/game/goldLedger';
-import { processDeaths } from '../repo/src/game/mortality';
-import { computeNeedsAndSatisfaction } from '../repo/src/game/people';
-import { makeSlotKey } from '../repo/src/game/production';
+} from '../src/game/health';
+import { createFreshGameState, hydrateGameState } from '../src/game/gameState';
+import { totalWorldGold } from '../src/game/goldLedger';
+import { processDeaths } from '../src/game/mortality';
+import { computeNeedsAndSatisfaction } from '../src/game/people';
+import { makeSlotKey } from '../src/game/production';
 import {
   serializeGameState,
   simulateOfflineProgress,
-} from '../repo/src/game/save';
+} from '../src/game/save';
 import type {
   Citizen,
   CitizenIllness,
   Cube,
   GameState,
-} from '../repo/src/game/types';
+} from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

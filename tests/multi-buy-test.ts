@@ -10,15 +10,15 @@
 import {
   createFreshGameState,
   gameReducer,
-} from '../repo/src/game/gameState';
+} from '../src/game/gameState';
 import {
   BULK_BUY_MAX_CUBES,
   getCubePurchasePrice,
   isPurchasableNeutralCube,
   summarizeBulkSelection,
   validateBulkCubePurchase,
-} from '../repo/src/game/production';
-import type { GameState } from '../repo/src/game/types';
+} from '../src/game/production';
+import type { GameState } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

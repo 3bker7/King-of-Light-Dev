@@ -4,7 +4,7 @@ import {
   createFreshGameState,
   gameReducer,
   hydrateGameState,
-} from '../repo/src/game/gameState';
+} from '../src/game/gameState';
 import {
   canPlaceThemeOnCube,
   checkMaterialCosts,
@@ -12,16 +12,16 @@ import {
   getCubePurchasePrice,
   getSeaFishOutput,
   isPurchasableNeutralCube,
-} from '../repo/src/game/production';
+} from '../src/game/production';
 import {
   computeNeedsAndSatisfaction,
   getEntertainmentBreakdown,
   getTotalFood,
   processDayRolloverPeople,
-} from '../repo/src/game/people';
-import { rolloverBoursePrices } from '../repo/src/game/economy';
-import { serializeGameState, simulateOfflineProgress } from '../repo/src/game/save';
-import { runLaborMatching } from '../repo/src/game/laborOffice';
+} from '../src/game/people';
+import { rolloverBoursePrices } from '../src/game/economy';
+import { serializeGameState, simulateOfflineProgress } from '../src/game/save';
+import { runLaborMatching } from '../src/game/laborOffice';
 
 // Tier 2-C scenario helper: since the sea became a crewed workplace,
 // a scenario that wants fish must first crew the boat — via the game's
@@ -33,8 +33,8 @@ function crewTheFleet(s: GameState): GameState {
       .citizens,
   };
 }
-import { createEmptyWarehouse, THEMES } from '../repo/src/game/constants';
-import type { GameState } from '../repo/src/game/types';
+import { createEmptyWarehouse, THEMES } from '../src/game/constants';
+import type { GameState } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

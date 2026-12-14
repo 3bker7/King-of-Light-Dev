@@ -21,14 +21,14 @@
 //     same-day idempotence — and a forced liquidation that settles at
 //     market, pays unpaid wages first, releases workers whole, leaves
 //     the owner a citizen, and conserves every gold piece.
-import { BASE_BUY_PRICES, createEmptyTradeVolumes } from '../repo/src/game/constants';
+import { BASE_BUY_PRICES, createEmptyTradeVolumes } from '../src/game/constants';
 import {
   computeBourseCoverDays,
   rolloverBoursePrices,
   scarcityCeilingMultiplier,
   sanitizeCoverDaysOnHydrate,
-} from '../repo/src/game/economy';
-import { sanitizePricesOnHydrate } from '../repo/src/game/cleanAmounts';
+} from '../src/game/economy';
+import { sanitizePricesOnHydrate } from '../src/game/cleanAmounts';
 import {
   MARKET_STORY_MOVE_THRESHOLD_PCT,
   appendMarketStory,
@@ -36,13 +36,13 @@ import {
   buildScarcityEntries,
   sanitizeMarketStoryOnHydrate,
   type StoryContext,
-} from '../repo/src/game/marketStory';
+} from '../src/game/marketStory';
 import type {
   BourseHistoryMap,
   PriceMap,
   TradeVolumeMap,
   Warehouse,
-} from '../repo/src/game/types';
+} from '../src/game/types';
 
 let passed = 0;
 let failed = 0;

@@ -1,15 +1,15 @@
 // Noor Al-Shaab — V5 Prompt 6 daily-needs harness (real modules, no UI)
 // Run: bun tests/needs-test.ts
-import { createFreshGameState, gameReducer, hydrateGameState } from '../repo/src/game/gameState';
+import { createFreshGameState, gameReducer, hydrateGameState } from '../src/game/gameState';
 import {
   aggregateDailyFood,
   citizenDailyFoodNeed,
   citizenFoodScore,
   computeFoodAccess,
-} from '../repo/src/game/needs';
-import { computeNeedsAndSatisfaction } from '../repo/src/game/people';
-import { serializeGameState } from '../repo/src/game/save';
-import type { Citizen, GameState } from '../repo/src/game/types';
+} from '../src/game/needs';
+import { computeNeedsAndSatisfaction } from '../src/game/people';
+import { serializeGameState } from '../src/game/save';
+import type { Citizen, GameState } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

@@ -1,4 +1,4 @@
-import { computeSaleSplit, pickCitizenListing } from '../repo/src/net/worldMarket';
+import { computeSaleSplit, pickCitizenListing } from '../src/net/worldMarket';
 let ok = true;
 for (let t = 1; t <= 10000; t++) {
   const n = computeSaleSplit(t, false);

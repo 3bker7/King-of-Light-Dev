@@ -29,14 +29,14 @@ import {
   createFreshGameState,
   gameReducer,
   hydrateGameState,
-} from '../repo/src/game/gameState';
+} from '../src/game/gameState';
 import {
   getCemeteryStats,
   runInheritancePass,
   sanitizeEstatesOnHydrate,
   sanitizeTrustsSilverOnHydrate,
   type InheritanceStateSlice,
-} from '../repo/src/game/inheritance';
+} from '../src/game/inheritance';
 import {
   computeFaraidShares,
   silverByLargestRemainder,
@@ -44,7 +44,7 @@ import {
   fAdd,
   FRAC_ZERO,
   type FaraidKinship,
-} from '../repo/src/game/faraid';
+} from '../src/game/faraid';
 import {
   acceptShareOffer,
   createShareOffer,
@@ -54,10 +54,10 @@ import {
   sanitizeResidenceRight,
   sanitizeShareOffersOnHydrate,
   type ShareTradingSlice,
-} from '../repo/src/game/assetShares';
-import { runMonthlyProcessor } from '../repo/src/game/monthlyProcessor';
-import { serializeGameState } from '../repo/src/game/save';
-import { sumCitizenWealth } from '../repo/src/game/citizens';
+} from '../src/game/assetShares';
+import { runMonthlyProcessor } from '../src/game/monthlyProcessor';
+import { serializeGameState } from '../src/game/save';
+import { sumCitizenWealth } from '../src/game/citizens';
 import type {
   Citizen,
   Cube,
@@ -65,7 +65,7 @@ import type {
   GameState,
   PrivateAd,
   WardrobeOutfit,
-} from '../repo/src/game/types';
+} from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

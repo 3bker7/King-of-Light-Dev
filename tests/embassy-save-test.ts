@@ -32,8 +32,8 @@
 // Run: bun tests/embassy-save-test.ts
 import {
   normalizeEmbassyDoc,
-} from '../repo/src/net/worldEmbassies';
-import type { EmbassyAgreement } from '../repo/src/net/worldTypes';
+} from '../src/net/worldEmbassies';
+import type { EmbassyAgreement } from '../src/net/worldTypes';
 
 let pass = 0;
 let fail = 0;

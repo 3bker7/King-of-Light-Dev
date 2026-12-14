@@ -13,13 +13,13 @@
 // bourse (its natural building) with its B9 card; the anchor holds.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createFreshGameState, gameReducer } from '../repo/src/game/gameState';
-import { createInitialPrices } from '../repo/src/game/constants';
-import { computeMizanGauges, palaceAvailableGold } from '../repo/src/game/mizanGauges';
-import { runMonthlyProcessor, type MonthlyProcessorInput } from '../repo/src/game/monthlyProcessor';
-import { CHAIN_INTRO_CARDS } from '../repo/src/game/chains';
-import { makeSlotKey } from '../repo/src/game/production';
-import type { GameState } from '../repo/src/game/types';
+import { createFreshGameState, gameReducer } from '../src/game/gameState';
+import { createInitialPrices } from '../src/game/constants';
+import { computeMizanGauges, palaceAvailableGold } from '../src/game/mizanGauges';
+import { runMonthlyProcessor, type MonthlyProcessorInput } from '../src/game/monthlyProcessor';
+import { CHAIN_INTRO_CARDS } from '../src/game/chains';
+import { makeSlotKey } from '../src/game/production';
+import type { GameState } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;
@@ -161,13 +161,13 @@ function processorInput(s: GameState, over: Partial<MonthlyProcessorInput> = {})
 
 // ---------- C. Panel wiring + descriptive-only fences ----------
 {
-  const panel = readFileSync(join(process.cwd(), 'repo/src/components/BoursePanel.tsx'), 'utf8');
+  const panel = readFileSync(join(process.cwd(), 'src/components/BoursePanel.tsx'), 'utf8');
   check('C: the bourse panel renders «ميزان المملكة» from the gauges module', panel.includes('ميزان المملكة') && panel.includes('computeMizanGauges') && panel.includes('runMizanDetectors'));
-  const gaugesSrc = readFileSync(join(process.cwd(), 'repo/src/game/mizanGauges.ts'), 'utf8');
+  const gaugesSrc = readFileSync(join(process.cwd(), 'src/game/mizanGauges.ts'), 'utf8');
   check('C: the gauges module cannot move money (no transfer/reducer imports)', !/transferGold|gameReducer|settleMonthly|runLivingAllowance/.test(gaugesSrc));
   const readers: string[] = [];
   for (const f of ['spending.ts', 'chains.ts', 'payroll.ts', 'classes.ts', 'needs.ts', 'businessSignals.ts', 'livingAllowance.ts', 'pricing.ts', 'wageSettlement.ts']) {
-    const src = readFileSync(join(process.cwd(), 'repo/src/game', f), 'utf8');
+    const src = readFileSync(join(process.cwd(), 'src/game', f), 'utf8');
     if (src.includes('silverRatioPct') || src.includes('valueDwellMonths') || src.includes('computeMizanGauges')) readers.push(f);
   }
   check('C: no decision system reads the م5 descriptive gauges', readers.length === 0, readers.join(','));

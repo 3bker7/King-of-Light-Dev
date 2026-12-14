@@ -17,18 +17,18 @@
 //     ramp (month 1 free → full at month 5), private owners pay
 //     their own buildings.
 
-import { CHAIN_INTRO_CARDS } from '../repo/src/game/chains';
-import { runMizanDetectors } from '../repo/src/game/mizanDetectors';
+import { CHAIN_INTRO_CARDS } from '../src/game/chains';
+import { runMizanDetectors } from '../src/game/mizanDetectors';
 import {
   PRICE_BANDS,
   GENESIS_MINIMUM_WAGE_GOLD,
-} from '../repo/src/game/constants';
+} from '../src/game/constants';
 import {
   UPKEEP_PER_BUILT_SLOT,
   UPKEEP_CITIZENS_PER_STEP,
   UPKEEP_LAND_PER_STEP,
   UPKEEP_FULL_RAMP_MONTH,
-} from '../repo/src/game/classes';
+} from '../src/game/classes';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 

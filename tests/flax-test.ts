@@ -19,7 +19,7 @@ import {
   isCellBlockedForChainTransit,
   isChainTheme,
   pickWeaverFiberKind,
-} from '../repo/src/game/chains';
+} from '../src/game/chains';
 import {
   BASE_BUY_PRICES,
   createEmptyTradeVolumes,
@@ -28,19 +28,19 @@ import {
   TRADED_RESOURCES,
   WAGE_BY_THEME,
   WORKER_PRIORITY_ORDER,
-} from '../repo/src/game/constants';
-import { STRINGS } from '../repo/src/game/strings';
-import { rolloverBoursePrices } from '../repo/src/game/economy';
-import { createFreshGameState, hydrateGameState } from '../repo/src/game/gameState';
-import { sumCitizenWealth } from '../repo/src/game/citizens';
-import { advanceProductionTick, makeSlotKey } from '../repo/src/game/production';
-import { wholesalePrice } from '../repo/src/game/pricing';
-import { serializeGameState } from '../repo/src/game/save';
-import { createZeroLastMonthStats } from '../repo/src/game/spending';
-import { WALKABLE_FIELD_THEMES } from '../repo/src/world3d/anchors';
-import { computeBusinessSignals } from '../repo/src/game/businessSignals';
-import { getRequestableBusinessThemes } from '../repo/src/game/businessSignals';
-import { PACKAGE_COVERED_THEMES, THEME_PACKAGES } from '../repo/src/game/themePackages';
+} from '../src/game/constants';
+import { STRINGS } from '../src/game/strings';
+import { rolloverBoursePrices } from '../src/game/economy';
+import { createFreshGameState, hydrateGameState } from '../src/game/gameState';
+import { sumCitizenWealth } from '../src/game/citizens';
+import { advanceProductionTick, makeSlotKey } from '../src/game/production';
+import { wholesalePrice } from '../src/game/pricing';
+import { serializeGameState } from '../src/game/save';
+import { createZeroLastMonthStats } from '../src/game/spending';
+import { WALKABLE_FIELD_THEMES } from '../src/world3d/anchors';
+import { computeBusinessSignals } from '../src/game/businessSignals';
+import { getRequestableBusinessThemes } from '../src/game/businessSignals';
+import { PACKAGE_COVERED_THEMES, THEME_PACKAGES } from '../src/game/themePackages';
 import type {
   BuildingStore,
   Cube,
@@ -48,7 +48,7 @@ import type {
   LastMonthStats,
   PriceMap,
   ThemeId,
-} from '../repo/src/game/types';
+} from '../src/game/types';
 
 let pass = 0;
 let fail = 0;
@@ -143,8 +143,8 @@ function storeOf(state: GameState, cube: Cube): BuildingStore {
   check('reg: the base package carries the flax variant', THEME_PACKAGES.base.variants.flax_farm === 'base', String(THEME_PACKAGES.base.variants.flax_farm));
   check('reg: the package system covers flax_farm', PACKAGE_COVERED_THEMES.includes('flax_farm'), PACKAGE_COVERED_THEMES.join(','));
   check('reg: the flax field is walkable', WALKABLE_FIELD_THEMES.has('flax_farm'));
-  check('reg: flax workers are farmers', readFileSync(join(import.meta.dir, '../repo/src/world3d/peopleAgents.ts'), 'utf8').includes("case 'flax_farm':"), 'no flax_farm case in themeToWorkerRole');
-  check('reg: agents walk to the blue field by name', readFileSync(join(import.meta.dir, '../repo/src/world3d/peopleAgents.ts'), 'utf8').includes("flax_farm: 'في طريقه إلى مزرعة الكتان'"), 'going text missing');
+  check('reg: flax workers are farmers', readFileSync(join(import.meta.dir, '../src/world3d/peopleAgents.ts'), 'utf8').includes("case 'flax_farm':"), 'no flax_farm case in themeToWorkerRole');
+  check('reg: agents walk to the blue field by name', readFileSync(join(import.meta.dir, '../src/world3d/peopleAgents.ts'), 'utf8').includes("flax_farm: 'في طريقه إلى مزرعة الكتان'"), 'going text missing');
 }
 
 // ---------- 2. Production: the farm + the speed difference ----------
@@ -428,7 +428,7 @@ function signalInput(
   check('card: the clothing-chain card names the flax alternative', Boolean(chainCard?.helpAr.includes('كتان')), chainCard?.helpAr ?? '');
   // The Inspector's per-theme card map + the store labels (read as text:
   // the component's map is a local const, so the fence reads the file).
-  const inspectorSrc = readFileSync(join(import.meta.dir, '../repo/src/components/Inspector.tsx'), 'utf8');
+  const inspectorSrc = readFileSync(join(import.meta.dir, '../src/components/Inspector.tsx'), 'utf8');
   check('ui: the Inspector maps flax_farm to the flax card', inspectorSrc.includes("flax_farm: 'flax'"), 'mapping missing');
   check('ui: the Inspector labels the flax store line', inspectorSrc.includes("{ key: 'flax', label: 'كتان' }"), 'label missing');
   // The field is walkable: carriers cross it, workers stand in it.
@@ -473,7 +473,7 @@ function signalInput(
 
 // ---------- 9. Fences: one cloth, no conversion, flax only where it belongs ----------
 {
-  const repoRoot = join(import.meta.dir, '../repo/src');
+  const repoRoot = join(import.meta.dir, '../src');
   const read = (p: string) => readFileSync(join(repoRoot, p), 'utf8');
   // The fence is computed live: no separate "flax cloth" exists, and
   // the weaver's recipe has exactly one alternative (no third fiber).

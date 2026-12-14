@@ -12,25 +12,25 @@
 //     pays unpaid wages FIRST, closes the project, frees the premises,
 //     leaves the owner a living citizen, writes its story + fax — and
 //     conserves every gold piece across treasury/palace/bank/citizens.
-import { CHAIN_RECIPES, createEmptyChainState } from '../repo/src/game/chains';
+import { CHAIN_RECIPES, createEmptyChainState } from '../src/game/chains';
 import {
   computeBusinessMetrics,
   evaluateBusinessSolvency,
   runDailySolvencyPass,
   type BusinessLedgerMetrics,
-} from '../repo/src/game/insolvency';
-import { createFreshGameState } from '../repo/src/game/gameState';
-import { makeSlotKey } from '../repo/src/game/production';
-import { sumCitizenWealth } from '../repo/src/game/citizens';
-import { wholesalePrice } from '../repo/src/game/pricing';
-import type { GoldStateSlice } from '../repo/src/game/goldLedger';
+} from '../src/game/insolvency';
+import { createFreshGameState } from '../src/game/gameState';
+import { makeSlotKey } from '../src/game/production';
+import { sumCitizenWealth } from '../src/game/citizens';
+import { wholesalePrice } from '../src/game/pricing';
+import type { GoldStateSlice } from '../src/game/goldLedger';
 import type {
   BuildingStore,
   Citizen,
   Cube,
   GameState,
   PrivateAd,
-} from '../repo/src/game/types';
+} from '../src/game/types';
 
 let passed = 0;
 let failed = 0;

@@ -10,20 +10,20 @@
 import {
   checkEmbassyAcceptance,
   checkEmbassyRejection,
-} from '../repo/src/net/worldEmbassies';
+} from '../src/net/worldEmbassies';
 import {
   MAX_EMBASSY_AGREEMENTS_PER_KINGDOM,
   type EmbassyAgreement,
-} from '../repo/src/net/worldTypes';
+} from '../src/net/worldTypes';
 import {
   pickKingdomName,
   addGenesisShadows,
   createEmptyShadowWorld,
   createShadowWorld,
-} from '../repo/src/game/shadow/shadowGenesis';
-import { createWorldWithPlayer } from '../repo/src/game/shadow/shadowWorld';
-import { SHADOW_KINGDOM_NAMES_AR } from '../repo/src/game/shadow/shadowConfig';
-import { createSeededRng, hashSeedString } from '../repo/src/game/rng';
+} from '../src/game/shadow/shadowGenesis';
+import { createWorldWithPlayer } from '../src/game/shadow/shadowWorld';
+import { SHADOW_KINGDOM_NAMES_AR } from '../src/game/shadow/shadowConfig';
+import { createSeededRng, hashSeedString } from '../src/game/rng';
 
 let pass = 0;
 let fail = 0;

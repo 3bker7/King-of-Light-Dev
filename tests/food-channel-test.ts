@@ -23,38 +23,38 @@ import {
   getChainBuildingStatus,
   isChainStoreTheme,
   sanitizeChainStateOnHydrate,
-} from '../repo/src/game/chains';
+} from '../src/game/chains';
 import {
   createInitialPrices,
-} from '../repo/src/game/constants';
-import { createFreshGameState, hydrateGameState } from '../repo/src/game/gameState';
-import { totalWorldGold, totalWorldSilver } from '../repo/src/game/goldLedger';
-import { sumCitizenWealth } from '../repo/src/game/citizens';
-import { makeSlotKey } from '../repo/src/game/production';
+} from '../src/game/constants';
+import { createFreshGameState, hydrateGameState } from '../src/game/gameState';
+import { totalWorldGold, totalWorldSilver } from '../src/game/goldLedger';
+import { sumCitizenWealth } from '../src/game/citizens';
+import { makeSlotKey } from '../src/game/production';
 import {
   explainFoodShortage,
   getFoodShopStatus,
   listFoodPointsOfSale,
   totalShelfStock,
-} from '../repo/src/game/foodChannel';
+} from '../src/game/foodChannel';
 import {
   runCitizenSpending,
   computeFoodUnitCost,
   type CitizenSpendingResult,
-} from '../repo/src/game/spending';
+} from '../src/game/spending';
 import {
   LIVING_ALLOWANCE_CAP_PCT,
   measureHouseholdIncome,
   runLivingAllowance,
-} from '../repo/src/game/livingAllowance';
+} from '../src/game/livingAllowance';
 import {
   runMizanDetectors,
   sanitizeMizanSnapshotsOnHydrate,
   type MizanDetectorReport,
-} from '../repo/src/game/mizanDetectors';
-import { foodBasketIndex, assetBasketIndex } from '../repo/src/game/pricing';
-import { runMonthlyProcessor, type MonthlyProcessorInput } from '../repo/src/game/monthlyProcessor';
-import { serializeGameState } from '../repo/src/game/save';
+} from '../src/game/mizanDetectors';
+import { foodBasketIndex, assetBasketIndex } from '../src/game/pricing';
+import { runMonthlyProcessor, type MonthlyProcessorInput } from '../src/game/monthlyProcessor';
+import { serializeGameState } from '../src/game/save';
 import type {
   BuildingStore,
   Citizen,
@@ -65,7 +65,7 @@ import type {
   PriceMap,
   ThemeId,
   Warehouse,
-} from '../repo/src/game/types';
+} from '../src/game/types';
 
 let pass = 0;
 let fail = 0;
@@ -639,7 +639,7 @@ function processorInput(s: GameState, over: Partial<MonthlyProcessorInput> = {})
 
 // ---------- M. fs-scan fences ----------
 {
-  const gameDir = join(process.cwd(), 'repo/src/game');
+  const gameDir = join(process.cwd(), 'src/game');
   const detectorsSrc = readFileSync(join(gameDir, 'mizanDetectors.ts'), 'utf8');
   check('M: the detector module imports types only (no engine)', !/from '\.\/(chains|spending|monthlyProcessor|goldLedger|payroll|production)'/.test(detectorsSrc));
   const readers: string[] = [];

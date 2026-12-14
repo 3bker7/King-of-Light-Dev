@@ -23,19 +23,19 @@
 //    decision weights, for sampled citizens in several states
 //  - anchor: fresh-kingdom satisfaction EXACTLY 85
 //  - save/hydrate roundtrip with household integrity; old saves safe
-import { runAgingAndMilestones } from '../repo/src/game/aging';
+import { runAgingAndMilestones } from '../src/game/aging';
 import {
   ageYears,
   reconcileCitizens,
-} from '../repo/src/game/citizens';
-import { createEmptyChainState } from '../repo/src/game/chains';
+} from '../src/game/citizens';
+import { createEmptyChainState } from '../src/game/chains';
 import {
   computeCitizenMood,
   explainCitizenDrive,
   moodOpinionPull,
   DRIVE_FACTOR_ORDER,
   type CitizenDriveFactor,
-} from '../repo/src/game/decisions';
+} from '../src/game/decisions';
 import {
   formatPopulationCausesAr,
   getFamilyView,
@@ -45,26 +45,26 @@ import {
   recordPopulationCauses,
   repairHouseholdLinksOnHydrate,
   sanitizePopulationLedgerOnHydrate,
-} from '../repo/src/game/family';
+} from '../src/game/family';
 import {
   createFreshGameState,
   gameReducer,
   hydrateGameState,
-} from '../repo/src/game/gameState';
-import { canMarry, marryCitizens } from '../repo/src/game/marriageOffice';
-import { runMonthlyProcessor } from '../repo/src/game/monthlyProcessor';
-import { citizenDailyFoodNeed } from '../repo/src/game/needs';
-import { TRAIT_AXES } from '../repo/src/game/personality';
-import { makeSlotKey } from '../repo/src/game/production';
-import { serializeGameState, simulateOfflineProgress } from '../repo/src/game/save';
-import { runCitizenSpending } from '../repo/src/game/spending';
+} from '../src/game/gameState';
+import { canMarry, marryCitizens } from '../src/game/marriageOffice';
+import { runMonthlyProcessor } from '../src/game/monthlyProcessor';
+import { citizenDailyFoodNeed } from '../src/game/needs';
+import { TRAIT_AXES } from '../src/game/personality';
+import { makeSlotKey } from '../src/game/production';
+import { serializeGameState, simulateOfflineProgress } from '../src/game/save';
+import { runCitizenSpending } from '../src/game/spending';
 import type {
   Citizen,
   CitizenMemory,
   CitizenTraits,
   Cube,
   GameState,
-} from '../repo/src/game/types';
+} from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

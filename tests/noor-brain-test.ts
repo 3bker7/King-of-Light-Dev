@@ -1,6 +1,6 @@
 // NoorBrain self-check. New file, touches nothing else.
 // Run: npx tsx tests/noor-brain-test.ts   (or: bun tests/noor-brain-test.ts)
-// Imports use ../src directly (not ../repo/src) so the file also type-checks with no symlink.
+// Imports use ../src directly (not ../src) so the file also type-checks with no symlink.
 import {
   Blackboard, InfluenceMap, ACTIONS, MAX_BIAS,
   decide, recommend, needsOf, applyCurve, prospect, learn, fade, newMemory, updateTrust, makeRng, hashInts,

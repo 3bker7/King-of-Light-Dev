@@ -10,7 +10,7 @@
 // influence aggregated into kingdom standing that pulls reputation,
 // F3 peer bonds from shared work and prayer, F5 a 7-day bourse
 // memory with the §7.4 advice rule keyed to the engine's own anchor.
-import { createFreshGameState } from '../repo/src/game/gameState';
+import { createFreshGameState } from '../src/game/gameState';
 import {
   growSkillsForMonth,
   practiceMonthsFor,
@@ -20,13 +20,13 @@ import {
   skillLevelForPractice,
   formatCitizenCardSkills,
   SKILL_PRACTICE_CAP_MONTHS,
-} from '../repo/src/game/skills';
-import { combinedPaceFactorForWorkers } from '../repo/src/game/health';
+} from '../src/game/skills';
+import { combinedPaceFactorForWorkers } from '../src/game/health';
 import {
   computeCitizenInfluence,
   computeKingdomStanding,
   processDayRolloverPeople,
-} from '../repo/src/game/people';
+} from '../src/game/people';
 import {
   affinityScoreBetween,
   applyAffinityDeltas,
@@ -36,16 +36,16 @@ import {
   runPeerContactsPass,
   sanitizeAffinitiesOnHydrate,
   formatRelationshipCircle,
-} from '../repo/src/game/personality';
+} from '../src/game/personality';
 import {
   computeBourseAdvice,
   pushBourseDayHistory,
   sanitizeBourseHistoryOnHydrate,
   BOURSE_HISTORY_DAYS,
-} from '../repo/src/game/economy';
-import { BASE_BUY_PRICES, TRADED_RESOURCES } from '../repo/src/game/constants';
-import { createEmptyWarehouse } from '../repo/src/game/constants';
-import type { Citizen, PriceMap, Warehouse } from '../repo/src/game/types';
+} from '../src/game/economy';
+import { BASE_BUY_PRICES, TRADED_RESOURCES } from '../src/game/constants';
+import { createEmptyWarehouse } from '../src/game/constants';
+import type { Citizen, PriceMap, Warehouse } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

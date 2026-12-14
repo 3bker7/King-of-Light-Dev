@@ -21,7 +21,7 @@ import {
   getChainBuildingStatus,
   getClothingShopStatus,
   isChainTheme,
-} from '../repo/src/game/chains';
+} from '../src/game/chains';
 import {
   BASE_BUY_PRICES,
   createEmptyTradeVolumes,
@@ -30,20 +30,20 @@ import {
   TRADED_RESOURCES,
   WAGE_BY_THEME,
   WORKER_PRIORITY_ORDER,
-} from '../repo/src/game/constants';
-import { STRINGS } from '../repo/src/game/strings';
-import { rolloverBoursePrices } from '../repo/src/game/economy';
-import { createFreshGameState, gameReducer, hydrateGameState } from '../repo/src/game/gameState';
-import { totalWorldGold, totalWorldSilver } from '../repo/src/game/goldLedger';
-import { sumCitizenWealth } from '../repo/src/game/citizens';
-import { advanceProductionTick, makeSlotKey } from '../repo/src/game/production';
-import { derivedShoesPrice, wholesalePrice } from '../repo/src/game/pricing';
-import { serializeGameState } from '../repo/src/game/save';
-import { createZeroLastMonthStats } from '../repo/src/game/spending';
-import { runMonthlyProcessor } from '../repo/src/game/monthlyProcessor';
-import { computeBusinessSignals } from '../repo/src/game/businessSignals';
-import { getRequestableBusinessThemes } from '../repo/src/game/businessSignals';
-import { PACKAGE_COVERED_THEMES, THEME_PACKAGES } from '../repo/src/game/themePackages';
+} from '../src/game/constants';
+import { STRINGS } from '../src/game/strings';
+import { rolloverBoursePrices } from '../src/game/economy';
+import { createFreshGameState, gameReducer, hydrateGameState } from '../src/game/gameState';
+import { totalWorldGold, totalWorldSilver } from '../src/game/goldLedger';
+import { sumCitizenWealth } from '../src/game/citizens';
+import { advanceProductionTick, makeSlotKey } from '../src/game/production';
+import { derivedShoesPrice, wholesalePrice } from '../src/game/pricing';
+import { serializeGameState } from '../src/game/save';
+import { createZeroLastMonthStats } from '../src/game/spending';
+import { runMonthlyProcessor } from '../src/game/monthlyProcessor';
+import { computeBusinessSignals } from '../src/game/businessSignals';
+import { getRequestableBusinessThemes } from '../src/game/businessSignals';
+import { PACKAGE_COVERED_THEMES, THEME_PACKAGES } from '../src/game/themePackages';
 import {
   ageWardrobeOneMonth,
   currentShoes,
@@ -52,7 +52,7 @@ import {
   sanitizeWardrobeOnHydrate,
   SHOES_LEATHER_COLORS,
   wardrobeRenderKey,
-} from '../repo/src/game/wardrobe';
+} from '../src/game/wardrobe';
 // NOTE (flax element's lesson): peopleAgents is NOT imported here —
 // importing it pulls in CitizenCard and breaks the citizens binding in
 // Bun (circular import). The agent text tables are verified by fs-scan
@@ -66,7 +66,7 @@ import type {
   LastMonthStats,
   PriceMap,
   ThemeId,
-} from '../repo/src/game/types';
+} from '../src/game/types';
 
 let pass = 0;
 let fail = 0;
@@ -279,7 +279,7 @@ function monthlyInput(s: GameState, gold: number) {
   check('reg: strings name the tannery, the shoe workshop and the three goods', STRINGS.themes.tannery?.name === 'الدباغة' && STRINGS.themes.shoe_workshop?.name === 'ورشة أحذية' && STRINGS.resources.hide === 'الجلد الخام' && STRINGS.resources.leather === 'الجلد المدبوغ' && STRINGS.resources.shoes === 'الأحذية', '');
   check('reg: base package covers both (41 themes now — element 6 added blacksmith + carpenter)', PACKAGE_COVERED_THEMES.length === 41 && PACKAGE_COVERED_THEMES.includes('tannery') && PACKAGE_COVERED_THEMES.includes('shoe_workshop') && THEME_PACKAGES.base.variants.tannery === 'base' && THEME_PACKAGES.base.variants.shoe_workshop === 'base', `count=${PACKAGE_COVERED_THEMES.length}`);
   check('reg: tanner and shoemaker read as craftsmen in the world (fs-scan)', (() => {
-    const src = readFileSync(join(process.cwd(), 'repo/src/world3d/peopleAgents.ts'), 'utf8');
+    const src = readFileSync(join(process.cwd(), 'src/world3d/peopleAgents.ts'), 'utf8');
     return src.includes("case 'tannery':") && src.includes("case 'shoe_workshop':") && src.includes("return 'shopkeeper';");
   })(), '');
 }
@@ -777,7 +777,7 @@ function monthlyInput(s: GameState, gold: number) {
 {
   // Fences: no "hide cloth", no separate leather good — leather is
   // leather, shoes are shoes, and the hide is one stock.
-  const src = readFileSync(join(process.cwd(), 'repo/src/game/chains.ts'), 'utf8');
+  const src = readFileSync(join(process.cwd(), 'src/game/chains.ts'), 'utf8');
   check('fence: exactly one tannery recipe row', (src.match(/tannery: \{/g) ?? []).length === 1, '');
   check('fence: exactly one shoe_workshop recipe row', (src.match(/shoe_workshop: \{/g) ?? []).length === 1, '');
   check('fence: no separate "hide cloth" or "leather shoes" good exists', !/hideCloth|leatherShoes|hide_cloth/.test(src), '');
@@ -785,7 +785,7 @@ function monthlyInput(s: GameState, gold: number) {
 {
   // Fence: the leather files are the owning modules only.
   const out = execSync(
-    'grep -rln --include="*.ts" --include="*.tsx" -E "hide|leather|shoes" repo/src | sort',
+    'grep -rln --include="*.ts" --include="*.tsx" -E "hide|leather|shoes" src | sort',
     { encoding: 'utf8' }
   );
   const files = out.split('\n').filter(Boolean).map((f) => f.replace(/^repo\/src\//, ''));

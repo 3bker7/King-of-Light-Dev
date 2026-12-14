@@ -10,10 +10,10 @@
 // through every randomized decision the offline path can reach.
 // This suite is the gate, now as a permanent test: same save + same
 // elapsed => bit-for-bit the same restored save and the same report.
-import { createFreshGameState, hydrateGameState } from '../repo/src/game/gameState';
-import { serializeGameState, simulateOfflineProgress } from '../repo/src/game/save';
-import { createSeededRng, hashSeedString } from '../repo/src/game/rng';
-import { totalWorldGold, totalWorldSilver } from '../repo/src/game/goldLedger';
+import { createFreshGameState, hydrateGameState } from '../src/game/gameState';
+import { serializeGameState, simulateOfflineProgress } from '../src/game/save';
+import { createSeededRng, hashSeedString } from '../src/game/rng';
+import { totalWorldGold, totalWorldSilver } from '../src/game/goldLedger';
 
 let pass = 0;
 let fail = 0;

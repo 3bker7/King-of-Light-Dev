@@ -14,12 +14,12 @@ import {
   createFreshGameState,
   gameReducer,
   hydrateGameState,
-} from '../repo/src/game/gameState';
+} from '../src/game/gameState';
 import {
   serializeGameState,
   simulateOfflineProgress,
-} from '../repo/src/game/save';
-import type { GameState } from '../repo/src/game/types';
+} from '../src/game/save';
+import type { GameState } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

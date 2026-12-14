@@ -17,19 +17,19 @@
 import {
   createFreshGameState,
   hydrateGameState,
-} from '../repo/src/game/gameState';
+} from '../src/game/gameState';
 import {
   distributePayrollToCitizens,
   getStaffedWorkplaceSlots,
   runLaborMatching,
   scoreCitizenCompetence,
-} from '../repo/src/game/laborOffice';
-import { computeMonthlyPayroll } from '../repo/src/game/payroll';
-import { THEMES, WAGE_BY_THEME } from '../repo/src/game/constants';
-import { serializeGameState } from '../repo/src/game/save';
-import { sumCitizenWealth } from '../repo/src/game/citizens';
-import { runMonthlyProcessor } from '../repo/src/game/monthlyProcessor';
-import type { Citizen, Cube, GameState } from '../repo/src/game/types';
+} from '../src/game/laborOffice';
+import { computeMonthlyPayroll } from '../src/game/payroll';
+import { THEMES, WAGE_BY_THEME } from '../src/game/constants';
+import { serializeGameState } from '../src/game/save';
+import { sumCitizenWealth } from '../src/game/citizens';
+import { runMonthlyProcessor } from '../src/game/monthlyProcessor';
+import type { Citizen, Cube, GameState } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

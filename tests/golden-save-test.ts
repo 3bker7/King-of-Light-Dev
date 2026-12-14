@@ -18,27 +18,27 @@ import {
   createFreshGameState,
   gameReducer,
   hydrateGameState,
-} from '../repo/src/game/gameState';
+} from '../src/game/gameState';
 import {
   clearSavedGame,
   loadPersistedSaveWithStatus,
   saveGameToStorage,
   serializeGameState,
-} from '../repo/src/game/save';
+} from '../src/game/save';
 import {
   maybeAutoGoldenSave,
   pinGoldenSave,
   readGoldenSave,
   readGoldenSaveMeta,
   restoreGoldenSave,
-} from '../repo/src/game/goldenSave';
+} from '../src/game/goldenSave';
 import {
   canonicalizeSaveValue,
   stampSaveIntegrity,
   verifySaveIntegrity,
-} from '../repo/src/game/saveIntegrity';
-import { GOLDEN_SAVE_KEY, SAVE_KEY } from '../repo/src/game/constants';
-import type { GameState, PersistedSaveData } from '../repo/src/game/types';
+} from '../src/game/saveIntegrity';
+import { GOLDEN_SAVE_KEY, SAVE_KEY } from '../src/game/constants';
+import type { GameState, PersistedSaveData } from '../src/game/types';
 
 type Mutable = Record<string, unknown>;
 let pass = 0;
@@ -295,15 +295,15 @@ function canonicalSansLastSavedAt(save: PersistedSaveData): string {
 
 // ---------- 8. Wiring fences (the B13 pattern): UI + driver + isolation ----------
 {
-  const app = readFileSync(new URL('../repo/src/App.tsx', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
   check('wiring: App drives the auto snapshot', app.includes('maybeAutoGoldenSave(state, Date.now())'));
   check('wiring: App dispatches APPLY_GOLDEN_SAVE on restore', app.includes("type: 'APPLY_GOLDEN_SAVE'"));
   check('wiring: App passes golden props to SettingsModal', app.includes('goldenMeta={goldenMeta}') && app.includes('onRestoreGolden={handleRestoreGolden}'));
-  const modals = readFileSync(new URL('../repo/src/components/Modals.tsx', import.meta.url), 'utf8');
+  const modals = readFileSync(new URL('../src/components/Modals.tsx', import.meta.url), 'utf8');
   check('wiring: SettingsModal renders the golden section', modals.includes('goldenTitle') && modals.includes('goldenRestoreConfirmPrompt'));
-  const saveSrc = readFileSync(new URL('../repo/src/game/save.ts', import.meta.url), 'utf8');
+  const saveSrc = readFileSync(new URL('../src/game/save.ts', import.meta.url), 'utf8');
   check('isolation: the rolling save module never references the golden key', !saveSrc.includes('GOLDEN_SAVE_KEY'));
-  const goldenSrc = readFileSync(new URL('../repo/src/game/goldenSave.ts', import.meta.url), 'utf8');
+  const goldenSrc = readFileSync(new URL('../src/game/goldenSave.ts', import.meta.url), 'utf8');
   check('isolation: golden module is the golden key\u2019s only writer', goldenSrc.includes('GOLDEN_SAVE_KEY'));
 }
 

@@ -1,15 +1,15 @@
 // Noor Al-Shaab — V5 Prompt 4 mortality harness (runs the real game modules, no UI)
 // Run: bun tests/mortality-test.ts
-import { createFreshGameState } from '../repo/src/game/gameState';
+import { createFreshGameState } from '../src/game/gameState';
 import {
   monthlyDeathProbability,
   monthlyDeathRoll,
   processDeaths,
   sanitizeEternalRecordOnHydrate,
   sanitizePalaceOfPeopleOnHydrate,
-} from '../repo/src/game/mortality';
-import { totalWorldGold } from '../repo/src/game/goldLedger';
-import type { Citizen, GameState } from '../repo/src/game/types';
+} from '../src/game/mortality';
+import { totalWorldGold } from '../src/game/goldLedger';
+import type { Citizen, GameState } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

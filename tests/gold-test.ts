@@ -4,17 +4,17 @@ import {
   createFreshGameState,
   gameReducer,
   hydrateGameState,
-} from '../repo/src/game/gameState';
+} from '../src/game/gameState';
 import {
   totalWorldGold,
   totalWorldSilver,
   transferGold,
   type GoldAccount,
-} from '../repo/src/game/goldLedger';
-import { executeTrade } from '../repo/src/game/economy';
-import { serializeGameState, simulateOfflineProgress } from '../repo/src/game/save';
-import { runLaborMatching } from '../repo/src/game/laborOffice';
-import type { GameState } from '../repo/src/game/types';
+} from '../src/game/goldLedger';
+import { executeTrade } from '../src/game/economy';
+import { serializeGameState, simulateOfflineProgress } from '../src/game/save';
+import { runLaborMatching } from '../src/game/laborOffice';
+import type { GameState } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;
