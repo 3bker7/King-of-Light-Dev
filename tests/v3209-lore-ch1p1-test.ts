@@ -1,14 +1,14 @@
-import { LORE_CH1P1, shouldShowLoreCh1P1, wordCountAr } from '../src/game/loreChapter1';
+import { LORE_AUTO_FLIP_MS, LORE_CH1P1, shouldShowLorePart, wordCountAr } from '../src/game/loreChapter1';
 import { readFileSync } from 'node:fs';
 let pass=0,fail=0; const ok=(n:string,c:boolean)=>{c?pass++:fail++; console.log(c?'PASS':'FAIL',n)};
 ok('7 slides', LORE_CH1P1.length===7);
 ok('each text 10-20 words', LORE_CH1P1.every(s=>{const w=wordCountAr(s.text);return w>=10&&w<=20}));
 ok('canon origin+3000y', LORE_CH1P1[6].text.includes('ثلاثة آلاف') && LORE_CH1P1[0].title.includes('المتفرقة'));
-ok('show only logged-in unseen', shouldShowLoreCh1P1('u',false) && !shouldShowLoreCh1P1('u',true) && !shouldShowLoreCh1P1(null,false));
+ok('show only explicit-login level1 unseen', shouldShowLorePart({uid:'u',signedInThisEntry:true,playerLevel:1,part:'ch1p1',seen:false}) && !shouldShowLorePart({uid:'u',signedInThisEntry:false,playerLevel:1,part:'ch1p1',seen:false}) && !shouldShowLorePart({uid:'u',signedInThisEntry:true,playerLevel:2,part:'ch1p1',seen:false}));
 const entry=readFileSync('src/components/EntryExperience.tsx','utf8');
 ok('lore before naming/UI branch', entry.indexOf('<LoreSlides')>0 && entry.indexOf('<LoreSlides')<entry.indexOf('entry-state-naming'));
 const slides=readFileSync('src/components/LoreSlides.tsx','utf8');
 ok('text under image + skip + counter', slides.indexOf('lore-image')<slides.indexOf('lore-text') && slides.includes('تخطي'));
-ok('auto-flip 4s + side buttons', slides.includes('4000') && slides.includes('lore-side-right') && slides.includes('lore-side-left'));
-ok('auto-flip 4s + side buttons', slides.includes('4000') && slides.includes('lore-side-right') && slides.includes('lore-side-left'));
+ok('auto-flip 10s + side buttons', LORE_AUTO_FLIP_MS===10000 && slides.includes('LORE_AUTO_FLIP_MS') && slides.includes('lore-side-right') && slides.includes('lore-side-left'));
+ok('auto-flip 10s + side buttons', LORE_AUTO_FLIP_MS===10000 && slides.includes('LORE_AUTO_FLIP_MS') && slides.includes('lore-side-right') && slides.includes('lore-side-left'));
 console.log(`v3209 ${pass}/${pass+fail}`); if(fail) process.exit(1);

@@ -1,10 +1,12 @@
 // Chapter 1 Part 1 lore — Ahmed canon 2026-12-14.
 // RULES (binding):
-// 1. Any new player who registers sees this FIRST: after login,
-//    before any game UI (and before kingdom naming).
-// 2. Always gated before the game UI on that first entry; shown once
-//    per account on this device (seen-flag), never nagging returning
-//    players every login. Skip is always available (faint gold).
+// 1. Any new player who registers sees this FIRST: only after an
+//    explicit login in this entry (never from a restored session
+//    before the player signs in), before any game UI/naming.
+// 2. Each part is tied to exactly one player level (part 1 = level 1,
+//    part 2 = level 2, monopoly = level 3), so parts never all show
+//    together or at the wrong level. Shown once per account on this
+//    device (seen-flag). Skip is always available (faint gold).
 // 3. Slides flip one by one (next/back/swipe/tap), counter + dots.
 // 4. Text is UNDER the image, never inside it: title then 10-20 words,
 //    big clear Arabic font, fixed text space so slides don't jump.
@@ -29,9 +31,33 @@ export const LORE_CH1P1: LoreSlide[] = [
   { id: 'first-emperor', title: 'أول إمبراطور', scene: 'emperor',
     text: 'صار أول إمبراطور في تاريخ العالم، وتوارثت عائلته العرش ثلاثة آلاف سنة من الوفاء.' },
 ];
-export const loreSeenKey = (uid: string) => `noor:lore-ch1p1-seen:${uid}`;
-export function shouldShowLoreCh1P1(uid: string | null, seen: boolean): boolean {
-  return !!uid && !seen;
+export const LORE_AUTO_FLIP_MS = 10_000;
+export type LorePartId = 'ch1p1' | 'ch1p2' | 'ch3';
+export const LORE_PART_LEVELS: Record<LorePartId, number> = {
+  ch1p1: 1,
+  ch1p2: 2,
+  ch3: 3,
+};
+export function lorePartForLevel(playerLevel: number): LorePartId | null {
+  const level = Math.floor(playerLevel);
+  if (level === 1) return 'ch1p1';
+  if (level === 2) return 'ch1p2';
+  if (level === 3) return 'ch3';
+  return null;
+}
+export const loreSeenKey = (uid: string, part: LorePartId = 'ch1p1') =>
+  `noor:lore-${part}-seen:${uid}`;
+export function shouldShowLorePart(input: {
+  uid: string | null;
+  signedInThisEntry: boolean;
+  playerLevel: number;
+  part: LorePartId;
+  seen: boolean;
+}): boolean {
+  return !!input.uid
+    && input.signedInThisEntry
+    && lorePartForLevel(input.playerLevel) === input.part
+    && !input.seen;
 }
 export function wordCountAr(text: string): number {
   return text.trim().split(/\s+/).filter(Boolean).length;

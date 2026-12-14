@@ -1,0 +1,18 @@
+import { LORE_AUTO_FLIP_MS, lorePartForLevel, shouldShowLorePart } from '../src/game/loreChapter1';
+import { readFileSync } from 'node:fs';
+let pass=0,fail=0; const ok=(n:string,c:boolean)=>{c?pass++:fail++; console.log(c?'PASS':'FAIL',n)};
+const gate=(over:object)=>shouldShowLorePart({uid:'u',signedInThisEntry:true,playerLevel:1,part:'ch1p1',seen:false,...over});
+ok('auto-flip exactly 10s', LORE_AUTO_FLIP_MS===10000);
+ok('no login no lore', !gate({uid:null}) && !gate({signedInThisEntry:false}));
+ok('explicit login level1 shows part1 only', gate({}) && !gate({part:'ch1p2'}) && !gate({part:'ch3'}));
+ok('level2 part2 only', gate({playerLevel:2,part:'ch1p2'}) && !gate({playerLevel:2,part:'ch1p1'}) && !gate({playerLevel:2,part:'ch3'}));
+ok('level3 monopoly only', gate({playerLevel:3,part:'ch3'}) && !gate({playerLevel:3,part:'ch1p1'}) && !gate({playerLevel:3,part:'ch1p2'}));
+ok('level4 no invented part', lorePartForLevel(4)===null && !gate({playerLevel:4,part:'ch3'}));
+ok('seen never reshows', !gate({seen:true}));
+const entry=readFileSync('src/components/EntryExperience.tsx','utf8');
+const app=readFileSync('src/App.tsx','utf8');
+const slides=readFileSync('src/components/LoreSlides.tsx','utf8');
+ok('entry requires explicit sign-in state', entry.includes('signedInThisEntry') && entry.includes('setSignedInThisEntry(true)') && entry.includes("part: 'ch1p1'"));
+ok('app passes real player level', app.includes('state.personalGoal?.level'));
+ok('slides use shared 10s constant', slides.includes('LORE_AUTO_FLIP_MS') && !slides.includes(', 4000)'));
+console.log(`v3210 ${pass}/${pass+fail}`); if(fail) process.exit(1);

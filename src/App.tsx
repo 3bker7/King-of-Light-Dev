@@ -4660,7 +4660,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       {/* Entry experience (2026-12-05): animated loading + login gate.
           Pure overlay — never touches GameState or saves; unmounts itself
           once the player enters. */}
-      <EntryExperience onEntered={() => setEntered(true)} />
+      <EntryExperience onEntered={() => setEntered(true)} playerLevel={Math.max(1, Math.floor(state.personalGoal?.level ?? 1))} />
     </div>
   );
 }

@@ -25,7 +25,7 @@ import {
 import { GAME_VERSION } from '../game/updateGuard';
 import { LoadingRefreshButton } from './LoadingRefreshButton';
 import { LoreSlides } from './LoreSlides';
-import { loreSeenKey, shouldShowLoreCh1P1 } from '../game/loreChapter1';
+import { loreSeenKey, shouldShowLorePart } from '../game/loreChapter1';
 import { installFirstTapFullscreen } from './fullscreen';
 import { getFirebaseServices, isOnlineWorldEnabled } from '../net/firebase';
 import {
@@ -157,7 +157,7 @@ function GoogleMark() {
   );
 }
 
-export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
+export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: () => void; playerLevel?: number }) {
   const onlineEnabled = isOnlineWorldEnabled();
   const [done, setDone] = useState<Record<StepId, boolean>>({
     fonts: false,
@@ -200,8 +200,12 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
   const [kingdomName, setKingdomName] = useState('');
   const [rulerName, setRulerName] = useState('');
   const [leaving, setLeaving] = useState(false);
-  // Lore Ch1P1 (Ahmed 2026-12-14): after login, before any game UI.
+  // Lore gate (Ahmed defect 2026-12-14): only after an explicit login
+  // in THIS entry — a restored session alone must not start the story
+  // before the player signs in — and only the part tied to the
+  // player's exact level. Before any game UI/naming.
   const [loreDoneFor, setLoreDoneFor] = useState<string | null>(null);
+  const [signedInThisEntry, setSignedInThisEntry] = useState(false);
   const [gone, setGone] = useState(false);
   const authStepSettledRef = useRef(false);
   const justSignedInRef = useRef(false);
@@ -328,6 +332,7 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
       .then((u) => {
         if (cancelled || !u) return;
         justSignedInRef.current = true;
+        setSignedInThisEntry(true);
         setUser(u);
       })
       .catch((err) => {
@@ -478,6 +483,7 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
     justSignedInRef.current = true;
     try {
       await signInWithGoogle();
+      setSignedInThisEntry(true);
       // The auth subscription flips `user`; App's own subscription
       // bootstraps the cloud session (download/register) in parallel.
     } catch (err) {
@@ -494,6 +500,7 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
     try {
       await signOutWorld();
       justSignedInRef.current = false;
+      setSignedInThisEntry(false);
       setAccountKind('unknown');
     } catch (err) {
       setAuthError(playerAuthErrorAr(err, 'تعذر تسجيل الخروج'));
@@ -701,9 +708,15 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
                 <LoadingRefreshButton />
               </div>
             </div>
-          ) : user && shouldShowLoreCh1P1(user.uid, loreDoneFor === user.uid || (() => { try { return !!localStorage.getItem(loreSeenKey(user.uid)); } catch { return false; } })()) ? (
+          ) : user && shouldShowLorePart({
+              uid: user.uid,
+              signedInThisEntry,
+              playerLevel,
+              part: 'ch1p1',
+              seen: loreDoneFor === user.uid || (() => { try { return !!localStorage.getItem(loreSeenKey(user.uid, 'ch1p1')); } catch { return false; } })(),
+            }) ? (
             <LoreSlides onDone={() => {
-              try { localStorage.setItem(loreSeenKey(user.uid), '1'); } catch { /* best effort */ }
+              try { localStorage.setItem(loreSeenKey(user.uid, 'ch1p1'), '1'); } catch { /* best effort */ }
               setLoreDoneFor(user.uid);
             }} />
           ) : user && accountKind === 'unknown' ? (

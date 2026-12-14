@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { LORE_CH1P1 } from '../game/loreChapter1';
+import { LORE_AUTO_FLIP_MS, LORE_CH1P1 } from '../game/loreChapter1';
 
 /** Chapter 1 Part 1 slides (Ahmed 2026-12-14): majestic static
  * animation, flip like slides, text UNDER the image, big clear font. */
@@ -67,11 +67,11 @@ export function LoreSlides({ onDone }: { onDone: () => void }) {
   const slide = LORE_CH1P1[i];
   const last = i === LORE_CH1P1.length - 1;
   const next = () => (last ? onDone() : setI(i + 1));
-  // Ahmed 2026-12-14: auto-flip every 4 seconds (stops on last slide,
+  // Ahmed 2026-12-14: auto-flip every 10 seconds (stops on last slide,
   // never auto-enters the game); any manual flip restarts the clock.
   useEffect(() => {
     if (last) return;
-    const t = window.setTimeout(() => setI(i + 1), 4000);
+    const t = window.setTimeout(() => setI(i + 1), LORE_AUTO_FLIP_MS);
     return () => window.clearTimeout(t);
   }, [i, last]);
   return (
