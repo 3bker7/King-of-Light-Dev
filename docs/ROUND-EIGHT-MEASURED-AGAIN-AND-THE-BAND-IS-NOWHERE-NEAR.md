@@ -1,3 +1,5 @@
+**Kingdom: competitive** (a private shop trades against the crown's cafe). Crown-revenue figures here would read very differently in a kingdom where the crown's own business works; see `WHICH-KINGDOM-EVERY-NUMBER-CAME-FROM.md`.
+
 # CORRECTION, same hour: the daily pay path, and the recorded 59.7 does not reproduce
 
 Two things measured after this note was first written, both of which change what it says. The numbers below stand as

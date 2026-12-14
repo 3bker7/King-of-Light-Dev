@@ -1,3 +1,5 @@
+**Kingdom: competitive.** The same two rules were later run on the crown-only kingdom and hold there too; the numbers are in `WHICH-KINGDOM-EVERY-NUMBER-CAME-FROM.md`.
+
 # The two parked rules on a kingdom that has an employer, and the crown cafe that earns nothing
 
 Sixty seeds, thirty-six months, the trading kingdom with a private employer that survives every run and an owner who can
