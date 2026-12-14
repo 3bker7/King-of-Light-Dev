@@ -1,3 +1,45 @@
+# The dial, measured: it has one live notch, and past it the kingdom empties
+
+The hour of construction is done: the crown's posts are now a dial that clears the building **and** unseats the worker, which
+is what the earlier attempt missed. Six certification seeds, thirty-six months, the crown-only kingdom.
+
+| paid crown posts | poverty, 36 months | adults at the end |
+|---|---|---|
+| three (the construction as it stands) | 39.0% | five to eight |
+| two | 39.0% | five to eight |
+| one | 39.0% | five to eight |
+| none | **55.2%** | five to eight |
+
+**Between one post and three the dial does nothing at all.** That is the poverty line doing it: the line is the larger of one
+month of living and sixty per cent of the median, so cutting the crown's wage bill cuts the median with it and the share
+barely moves. The dial has one live notch, at zero, and it is worth sixteen points.
+
+**And the notch does not stay.** Longer horizons, same seeds:
+
+| setting | 36 months | 60 months | 120 months |
+|---|---|---|---|
+| three posts | 39.0% | 20.6% (adults one to eight) | not run |
+| no posts | 55.2% | 21.8% (adults one to six) | **the kingdom is empty: no adults on any seed** |
+
+Past three years the kingdom shrinks and the share falls, because the people who leave are the poor ones: the reading is a
+survivor's reading, not an improvement. At ten years with no paid posts there is nobody left to be poor.
+
+**So his band of 66 to 72 was not observed at any setting or any horizon I measured.** The kingdom visits 39, 55, 21 and then
+nothing. It does not settle there, and no dial I have reaches it.
+
+# The question only he can answer, left as a question
+
+**Did he name 66 to 72 because he expected a kingdom that poor, or because he wants one?**
+
+If he expected it, the model is telling him the expectation was wrong: a kingdom whose only employer is the crown settles at
+39 per cent at three years, and the 66 to 72 he had in mind belongs to a kingdom with less income in it than this one has.
+
+If he wants it, then the dial is the paid posts, and the honest warning is that the only notch that moves the number is the
+one where the crown pays nobody, and that kingdom does not hold: it empties itself inside ten years.
+
+Both readings are in front of him with the numbers on each side. There is no recommendation here, and nothing in this table
+is a rule.
+
 # The decision aid: the band is above where the model lands, and every lever measured today pushes away from it
 
 He asked for poverty to settle between 66 and 72 per cent. The model settles at 39.0 per cent on the six certification seeds
