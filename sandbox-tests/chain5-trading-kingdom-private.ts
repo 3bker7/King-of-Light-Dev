@@ -256,7 +256,11 @@ function buildTradingKingdom(state: GameState): { privateShop: number | null; cr
   worker2.jobThemeId = 'cafe';
   worker2.employerId = null;
 
+  // CAPITAL (mine, not the model's): a full shelf of sixty of each of five goods costs about 41 gold at the
+  // game's own prices, so an owner starting with forty can never trade properly. He starts with 200 here, which
+  // is five shelves, so the business is judged on whether it can trade and not on whether it can afford stock.
   for (const c of adults) c.wealth = Math.max(c.wealth, 40);
+  owner.wealth = Math.max(owner.wealth, 200);
 
   return {
     privateShop: shopKey ? shopCube.id : null,
