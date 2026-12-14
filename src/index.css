@@ -689,7 +689,11 @@ button:active {
 /* Lore slides Ch1P1 (Ahmed 2026-12-14): majestic static animation,
    text under image, big clear font, phone-safe. */
 .lore-slides{width:100%;max-width:560px;margin:0 auto;color:#FBF3DF}
-.lore-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:800;color:#FFE9A8}
+.lore-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-weight:800;color:#FFE9A8}
+.lore-heading{flex:1;text-align:center}
+.lore-chapter-boxes{display:flex;gap:6px}
+.lore-chapter-box{font-size:13px;font-weight:800;color:#FFE9A8;background:rgba(10,20,40,.55);border:1px solid rgba(245,192,78,.6);border-radius:10px;padding:6px 10px;white-space:nowrap}
+.lore-chapter-box:disabled{opacity:.3}
 .lore-skip{color:#F5C04E;opacity:.75;font-weight:700;padding:6px 10px}
 .lore-image{border-radius:18px;overflow:hidden;border:2px solid rgba(245,192,78,.45);box-shadow:0 18px 50px rgba(0,0,0,.5);cursor:pointer}
 .lore-scene-svg{display:block;width:100%;aspect-ratio:16/9;animation:lore-zoom 9s ease-in-out infinite alternate}

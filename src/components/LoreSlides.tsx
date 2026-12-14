@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { LORE_AUTO_FLIP_MS, LORE_CH1P1, type LoreSlide } from '../game/loreChapter1';
+import {
+  LORE_AUTO_FLIP_MS, LORE_CH1P1, NEXT_CHAPTER_TEXT, PREV_CHAPTER_TEXT,
+  SKIP_STORY_TEXT, type LoreSlide,
+} from '../game/loreChapter1';
 
 /** Chapter 1 Part 1 slides (Ahmed 2026-12-14): majestic static
  * animation, flip like slides, text UNDER the image, big clear font. */
@@ -95,8 +98,18 @@ function Scene({ kind }: { kind: string }) {
   );
 }
 
-export function LoreSlides({ onDone, slides = LORE_CH1P1, heading = 'الفصل الأول — الجزء الأول', lastLabel = 'إنهاء القصة' }: {
+export function LoreSlides({ onDone, onSkip, onPrevChapter, onNextChapter,
+  hasPrevChapter = false, hasNextChapter = false,
+  slides = LORE_CH1P1, heading = 'الفصل الأول — الجزء الأول', lastLabel = 'إنهاء القصة' }: {
   onDone: () => void;
+  /** Skip the WHOLE story film (Ahmed: «لو حابب يتخطي يتخطي»). */
+  onSkip?: () => void;
+  /** Chapter boxes, tied to the level limit by the caller: no
+   *  chapter before Ch1P1, never above the player's level. */
+  onPrevChapter?: () => void;
+  onNextChapter?: () => void;
+  hasPrevChapter?: boolean;
+  hasNextChapter?: boolean;
   slides?: LoreSlide[];
   heading?: string;
   lastLabel?: string;
@@ -123,8 +136,20 @@ export function LoreSlides({ onDone, slides = LORE_CH1P1, heading = 'الفصل 
         if (dx < -40) next(); else if (dx > 40 && i > 0) setI(i - 1);
       }}>
       <div className="lore-head">
-        <span>{heading}</span>
-        <button type="button" className="lore-skip" onClick={onDone}>تخطي</button>
+        {/* Two small chapter boxes on the side OPPOSITE «تخطي»
+            (Ahmed 2026-12-14): previous / next chapter, disabled
+            at the story start and at the level limit. */}
+        <div className="lore-chapter-boxes">
+          <button type="button" className="lore-chapter-box"
+            disabled={!hasPrevChapter} onClick={onPrevChapter}>
+            {PREV_CHAPTER_TEXT}</button>
+          <button type="button" className="lore-chapter-box"
+            disabled={!hasNextChapter} onClick={onNextChapter}>
+            {NEXT_CHAPTER_TEXT}</button>
+        </div>
+        <span className="lore-heading">{heading}</span>
+        <button type="button" className="lore-skip"
+          onClick={onSkip ?? onDone}>{SKIP_STORY_TEXT}</button>
       </div>
       <div className="lore-image-wrap">
         <button type="button" className="lore-side lore-side-right" aria-label="السابق"

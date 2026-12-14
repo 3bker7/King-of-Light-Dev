@@ -33,6 +33,7 @@ import {
   LORE_PART_SLIDES,
   LORE_PART_TITLES,
   START_PLAY_TEXT,
+  loreChapterNav,
   loreMotivationText,
   lorePartsDueUpToLevel,
   lorePartsUpToLevel,
@@ -530,13 +531,10 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
       setEntering(false);
       // Internal code checks the player level quickly and queues the
       // FULL story up to that level limit, in order — seen or not,
-      // guest or signed in (Ahmed defect 2026-12-14: press showed no
-      // story because seen-flags suppressed every watched part).
-      // Only a story already played in this same entry is not
-      // replayed back-to-back.
-      const due = storyShownThisEntryRef.current
-        ? []
-        : lorePartsUpToLevel(playerLevelRef.current);
+      // guest or signed in. Ahmed 2026-12-14: the story is a film
+      // that starts on EVERY «دخول المملكة» press, every time, and
+      // whoever wants to skip, skips — no same-entry exception.
+      const due = lorePartsUpToLevel(playerLevelRef.current);
       if (due.length > 0) {
         storyShownThisEntryRef.current = true;
         if (uid) setLoreRequestedFor(uid);
@@ -584,6 +582,47 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
       setEnterAfterLore(false);
       setAwaitStartPlay(true);
     }
+  };
+
+  const markLoreSeen = (parts: readonly LorePartId[]) => {
+    if (!user) return;
+    for (const part of parts) {
+      try { localStorage.setItem(loreSeenKey(user.uid, part), '1'); } catch { /* best effort */ }
+    }
+  };
+
+  // «تخطي» skips the WHOLE film (Ahmed 2026-12-14), not one part:
+  // straight to «بدء اللعب» when entry triggered it. The next
+  // «دخول المملكة» press plays the film again from the start.
+  const skipStory = () => {
+    if (!storyQueue) return;
+    markLoreSeen(lorePartsUpToLevel(playerLevelRef.current));
+    if (user) {
+      loreDoneRef.current = user.uid;
+      setLoreDoneFor(user.uid);
+    }
+    setLoreRequestedFor(null);
+    setStoryQueue(null);
+    setStoryIdx(0);
+    if (enterAfterLore) {
+      setEnterAfterLore(false);
+      setAwaitStartPlay(true);
+    }
+  };
+
+  // Chapter boxes (Ahmed 2026-12-14): jump between chapters of the
+  // film, tied to the level limit — no chapter before Ch1P1, and
+  // «الفصل التالي» can never go above the player's level.
+  const goChapter = (dir: -1 | 1) => {
+    if (!storyQueue) return;
+    const current = storyQueue[storyIdx];
+    const nav = loreChapterNav(playerLevelRef.current, current);
+    const target = dir < 0 ? nav.prev : nav.next;
+    if (!target) return;
+    markLoreSeen([current]);
+    const all = lorePartsUpToLevel(playerLevelRef.current);
+    setStoryQueue(all);
+    setStoryIdx(all.indexOf(target));
   };
 
   // Explicit login this entry (new player): story first, before any
@@ -875,6 +914,11 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
               heading={LORE_PART_TITLES[storyQueue[storyIdx]]}
               lastLabel={storyIdx + 1 < storyQueue.length ? 'الجزء التالي' : 'إنهاء القصة'}
               onDone={finishStoryPart}
+              onSkip={skipStory}
+              hasPrevChapter={!!loreChapterNav(playerLevel, storyQueue[storyIdx]).prev}
+              hasNextChapter={!!loreChapterNav(playerLevel, storyQueue[storyIdx]).next}
+              onPrevChapter={() => goChapter(-1)}
+              onNextChapter={() => goChapter(1)}
             />
           ) : awaitStartPlay ? (
             <div className="entry-state-start-play py-2 text-center">

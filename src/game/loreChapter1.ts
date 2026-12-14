@@ -142,6 +142,28 @@ export function lorePartsUpToLevel(playerLevel: number): LorePartId[] {
   const level = Math.floor(playerLevel);
   return LORE_PART_ORDER.filter((part) => LORE_PART_LEVELS[part] <= level);
 }
+/** Chapter boxes (Ahmed 2026-12-14): «الفصل السابق» / «الفصل
+ *  التالي» small boxes opposite «تخطي». The story is a film that
+ *  plays on EVERY «دخول المملكة» press up to the level limit, and
+ *  chapter navigation is tied to that same limit: there is no
+ *  chapter before Chapter 1 Part 1, and the next-chapter box can
+ *  never take the player above their level (a locked part above
+ *  the limit is not reachable by the button at all). */
+export const PREV_CHAPTER_TEXT = 'الفصل السابق';
+export const NEXT_CHAPTER_TEXT = 'الفصل التالي';
+export const SKIP_STORY_TEXT = 'تخطي';
+export function loreChapterNav(
+  playerLevel: number,
+  current: LorePartId,
+): { prev: LorePartId | null; next: LorePartId | null } {
+  const unlocked = lorePartsUpToLevel(playerLevel);
+  const pos = unlocked.indexOf(current);
+  if (pos < 0) return { prev: null, next: null };
+  return {
+    prev: pos > 0 ? unlocked[pos - 1] : null,
+    next: pos + 1 < unlocked.length ? unlocked[pos + 1] : null,
+  };
+}
 /** Earliest unseen part already unlocked by the player's level. */
 export function lorePartDue(
   playerLevel: number,
