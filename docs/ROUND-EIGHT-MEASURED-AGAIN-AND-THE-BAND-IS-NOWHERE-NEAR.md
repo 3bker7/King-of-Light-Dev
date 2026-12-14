@@ -20,6 +20,17 @@ What that does to the band: the gap is 25 to 30 points, not 30 to 40, and it is 
 from a dying kingdom rather than against a live figure. The band is not what this model should be measured on from here;
 today's 37 to 41 on the honest counter is the number to hold, and any future run is compared to that.
 
+**3. The recorded 59.7 has no reproducible command in the repo.** The committed daily harness has two switches only:
+monthly pay, and `daily` (the crown's own day-by-day settlement). It always builds the shop and the share. So its `daily`
+switch is the doc's "duty + DAILY wages" side, the side that recorded 59.7. Run at the commit that recorded it
+(`ebf15c0`), that switch gives 53.4 and, in that build, the shop sells nothing at all: 0 private shop sales, 0 food
+revenue, 100 gold of crown takings. Run today it gives 37.1 with the shop trading 720 gold. So the four sides in the
+Dec-7 document came from a modified copy that was not committed, and the 59.7 cannot be reproduced from what is in the
+repo at any commit I tried. The nearest reproducible figures on the committed harness are 53.4 at Dec 7 and 37.1 today.
+
+That matters for how the record is read, not for what the model does: the 59.7 was a real run of something, but the
+something is not in the repo, and a number nobody can re-run should not be the reference a band is judged against.
+
 Nothing was tuned. The monthly harness's one honest limit is worth stating plainly: it pays at month boundaries and counts
 only money that arrived, so it can express arrears only as absence, never as a promise. The daily harness settles through
 the game's own engine, so it can. Use the daily one for anything about his band.
