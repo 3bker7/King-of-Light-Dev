@@ -57,6 +57,40 @@ function Scene({ kind }: { kind: string }) {
       {kind === 'emperor' && <>{palace(400, 1.25)}<g transform="translate(400 118)" fill="#F5C04E">
         <path d="M-46 20 L-54 -20 L-22 3 L0 -30 L22 3 L54 -20 L46 20Z" /><rect x="-46" y="20" width="92" height="10" rx="4" /></g>
         {[180, 620].map((x) => <circle key={x} cx={x} cy="150" r="4" fill="#FFE9A8" className="lore-shimmer" />)}</>}
+      {/* Chapter 3 monopoly scenes (Ahmed 2026-12-14): each slide its
+          own majestic-but-dark motif, same static animation. */}
+      {kind === 'rumours' && <>{palace(400, 0.85, 0.8)}{[170, 300, 500, 630].map((x, i) => (
+        <g key={x} className="lore-fog" style={{ animationDelay: `${i * 0.6}s` }}>
+          <ellipse cx={x} cy={215 + (i % 2) * 34} rx="52" ry="17" fill="#FBF3DF" opacity="0.28" />
+          <circle cx={x - 34} cy={240 + (i % 2) * 34} r="6" fill="#FBF3DF" opacity="0.35" /></g>))}</>}
+      {kind === 'panic' && <>{[190, 400, 610].map((x) => (
+        <g key={x} transform={`translate(${x} 352)`}>
+          <path d="M-72 -58 L0 -92 L72 -58Z" fill="#5E4515" /><rect x="-62" y="-58" width="124" height="10" fill="#0A1428" />
+          <rect x="-62" y="-18" width="124" height="8" fill="#0A1428" opacity="0.85" />
+          <rect x="-56" y="-48" width="6" height="48" fill="#0A1428" /><rect x="50" y="-48" width="6" height="48" fill="#0A1428" /></g>))}
+        <ellipse cx="400" cy="368" rx="300" ry="16" fill="#0A1428" opacity="0.55" className="lore-fog" /></>}
+      {kind === 'hoard' && <>{palace(210, 0.8, 0.75)}<g transform="translate(520 352)">
+        <rect x="-105" y="-118" width="210" height="118" rx="5" fill="#0A1428" />
+        <path d="M-118 -118 L0 -162 L118 -118Z" fill="#3A2A12" />
+        <rect x="-26" y="-72" width="52" height="72" fill="#140F08" stroke="#C9962E" strokeWidth="3" />
+        <circle cx="0" cy="-42" r="11" fill="none" stroke="#F5C04E" strokeWidth="5" />
+        <rect x="-5" y="-42" width="10" height="16" fill="#F5C04E" /></g></>}
+      {kind === 'monopoly' && <>{palace(400, 0.8, 0.65)}<g transform="translate(400 205)">
+        <path d="M-120 46 Q0 -72 120 46 L88 46 Q0 -34 -88 46Z" fill="#0A1428" opacity="0.92" />
+        <circle cx="0" cy="52" r="17" fill="none" stroke="#F5C04E" strokeWidth="7" />
+        <rect x="-6" y="52" width="12" height="24" fill="#F5C04E" /></g></>}
+      {kind === 'weak-king' && <>{palace(400, 1, 0.8)}<g transform="translate(400 158) rotate(-14)" fill="#8A6A2A" opacity="0.9">
+        <path d="M-52 22 L-60 -22 L-24 3 L0 -32 L24 3 L60 -22 L52 22Z" /><rect x="-52" y="22" width="104" height="10" rx="4" /></g>
+        <ellipse cx="400" cy="300" rx="270" ry="20" fill="#0B1E3A" opacity="0.5" className="lore-fog" /></>}
+      {kind === 'suffer' && <>{[200, 320, 480, 600].map((x) => (
+        <g key={x} transform={`translate(${x} 356)`} fill="#0A1428">
+          <rect x="-38" y="-34" width="76" height="34" rx="3" /><path d="M-46 -34 L0 -60 L46 -34Z" fill="#2A1E0E" />
+          <rect x="-7" y="-20" width="14" height="20" fill="#3A2A12" /></g>))}
+        <path d="M250 372 Q400 330 550 372 L550 390 Q400 354 250 390Z" fill="#8A6A2A" opacity="0.55" /></>}
+      {kind === 'your-turn' && <>{palace(400, 1.2)}<g transform="translate(400 112)" fill="#F5C04E">
+        <path d="M-46 20 L-54 -20 L-22 3 L0 -30 L22 3 L54 -20 L46 20Z" /><rect x="-46" y="20" width="92" height="10" rx="4" /></g>
+        {[150, 250, 550, 650].map((x, i) => (
+          <circle key={x} cx={x} cy={140 + (i % 2) * 42} r="5" fill="#FFE9A8" className="lore-shimmer" />))}</>}
     </svg>
   );
 }

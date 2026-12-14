@@ -61,6 +61,7 @@ import { compactHeaderNumber } from './headerLayout';
 import { FpsChip } from './perf';
 import { ResourceIcon } from './ResourceIcon';
 import { kingdomStars } from '../game/hudDetails';
+import { xpForLevel } from '../game/personalGoals';
 import type { HudDetailKind } from './HudDetailsPanel';
 
 interface TopBarProps {
@@ -309,6 +310,13 @@ export function TopBar({
   // V3.198 (احمد): stars = kingdom impact on the whole world, starts 0.
   const stars = kingdomStars(state).stars;
   const filledStars = Math.floor(stars);
+  // Ahmed 2026-12-14: Level fixed in the header/HUD at every width —
+  // the player's XP level (the same level that unlocks lore parts),
+  // always visible, never folded into a menu.
+  const playerLevel = Math.max(1, Math.floor(state.personalGoal?.level ?? 1));
+  const playerXp = Math.max(0, Math.floor(state.personalGoal?.xp ?? 0));
+  const xpNeeded = xpForLevel(playerLevel);
+  const xpPct = Math.min(100, Math.round((playerXp / xpNeeded) * 100));
 
   const SatisfactionIcon =
     state.satisfaction >= 60 ? Smile : state.satisfaction >= 35 ? Meh : Frown;
@@ -423,6 +431,22 @@ export function TopBar({
             {stars}
           </span>
         </button>
+
+        {/* Level — fixed in the header (Ahmed 2026-12-14), gold badge
+            with the XP progress to the next level under it. */}
+        <div
+          className={`${chipCls} flex-col !gap-0 max-sm:portrait:!px-1 bg-[#C9962E]/20 border border-[#C9962E]/70 text-[#F6D377]`}
+          role="status"
+          aria-label={`Level ${playerLevel} — خبرة ${playerXp} من ${xpNeeded} للمستوى التالي`}
+          title={`مستواك ${playerLevel} — خبرة ${playerXp}/${xpNeeded} للمستوى ${playerLevel + 1}`}
+        >
+          <span className="text-[11px] max-sm:portrait:text-[9px] font-black leading-none whitespace-nowrap">
+            Level <span className="tabular-nums-latin">{playerLevel}</span>
+          </span>
+          <span className="mt-0.5 block h-1 w-full min-w-9 max-sm:portrait:min-w-7 overflow-hidden rounded-full bg-[#0B2E29]" aria-hidden="true">
+            <span className="block h-full bg-[#F5C04E] transition-[width] duration-300" style={{ width: `${xpPct}%` }} />
+          </span>
+        </div>
 
       </div>
 

@@ -14,10 +14,10 @@ ok('level3+ sees full story to limit', JSON.stringify(lorePartsDueUpToLevel(9, [
 ok('seen parts skipped, rest still due', JSON.stringify(lorePartsDueUpToLevel(3, ['ch1p1'])) === '["ch1p2","ch3"]');
 ok('all seen = no story', lorePartsDueUpToLevel(3, ['ch1p1', 'ch1p2', 'ch3']).length === 0);
 ok('never beyond level limit', !lorePartsDueUpToLevel(2, []).includes('ch3'));
-ok('each part 7 slides, 10-20 words each',
-  Object.values(LORE_PART_SLIDES).every((slides) => slides.length === 7
+ok('each part 10 slides, 10-20 words each',
+  Object.values(LORE_PART_SLIDES).every((slides) => slides.length === 10
     && slides.every((s) => wordCountAr(s.text) >= 10 && wordCountAr(s.text) <= 20)));
-ok('part2 canon titles', LORE_CH1P2[0].title === 'ثمانية عشر عامًا' && LORE_CH1P2[6].title === 'إرث على المحك');
+ok('part2 canon titles', LORE_CH1P2[0].title === 'ثمانية عشر عامًا' && LORE_CH1P2[9].title === 'إرث على المحك');
 ok('monopoly canon present', LORE_CH3.some((s) => s.title === 'الاحتكار'));
 ok('exact entering text', ENTERING_KINGDOM_TEXT === 'جاري دخول المملكة مرحبا بك ...');
 ok('exact start-play text', START_PLAY_TEXT === 'بدء اللعب');

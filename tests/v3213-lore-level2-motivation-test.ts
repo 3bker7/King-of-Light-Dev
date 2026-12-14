@@ -8,13 +8,13 @@ const ok = (n: string, c: boolean) => { c ? pass++ : fail++; console.log(c ? 'PA
 
 // Ahmed defect 2026-12-14: level 2, part 2 never showed, screen said
 // story complete up to his level. Verify ALL slides + level-2 path.
-ok('all slides present: 3 parts x 7 = 21',
+ok('all slides present: 3 parts x 10 = 30',
   LORE_PART_ORDER.length === 3
-  && LORE_PART_ORDER.every((p) => LORE_PART_SLIDES[p].length === 7));
+  && LORE_PART_ORDER.every((p) => LORE_PART_SLIDES[p].length === 10));
 ok('every slide 10-20 words, unique ids',
   LORE_PART_ORDER.flatMap((p) => LORE_PART_SLIDES[p])
     .every((s) => wordCountAr(s.text) >= 10 && wordCountAr(s.text) <= 20)
-  && new Set(LORE_PART_ORDER.flatMap((p) => LORE_PART_SLIDES[p].map((s) => s.id))).size === 21);
+  && new Set(LORE_PART_ORDER.flatMap((p) => LORE_PART_SLIDES[p].map((s) => s.id))).size === 30);
 ok('level2 due = part1+part2', JSON.stringify(lorePartsDueUpToLevel(2, [])) === '["ch1p1","ch1p2"]');
 ok('level2 after part1 seen = part2 still due',
   JSON.stringify(lorePartsDueUpToLevel(2, ['ch1p1'])) === '["ch1p2"]');
