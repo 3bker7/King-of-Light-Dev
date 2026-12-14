@@ -1,3 +1,40 @@
+# Correction: three of my eight dimensions were computed over an empty adult list, and the answer did not change
+
+My probe's adult test was wrong (it read `age` plus months where the game reads a birth month), so the adult list was empty
+and three dimensions, top tenth's share, wealthy share and employment, were constant zero in both kingdoms and scored as
+agreement. Re-run with the game's own `ageYears`, on the same seeds and horizons:
+
+| horizon | seed 20261209 | seed 4242, the control |
+|---|---|---|
+| 6 months | 12.83% apart | 20.70% |
+| 12 months | **23.12%** apart | 22.80% |
+| 24 months | 22.89% (eight-dimension version, above) | not run |
+
+The conclusion is unchanged and now rests on dimensions that actually move: the seed reads 12.83 per cent apart at six
+months and 23.12 at twelve, crossing the 15 per cent rule, and the control moves the same way. The 24-month figure was
+measured before the fix and should be re-read as the eight-dimension number.
+
+# The larger finding underneath: the wage tax withholds nothing at all
+
+Traced month by month, seed 4242, both rulers:
+
+| month | 15% ruler | 45% ruler |
+|---|---|---|
+| satisfaction, month one | 84 | **69** |
+| wage tax withheld, months one to six | **0.00** | **0.00** |
+| business tax, month six | 8.00 | 0.00 |
+| births, months one to six | 2, 0, 0, 0, 4, 4 | 2, 0, 0, 0, 0, 0 |
+| population after six months | 24 | 10 |
+
+**Neither ruler collects a copper of wage tax.** The only tax that appears in the window is a business tax, once, in the
+cheap kingdom. What separates the two kingdoms from the first month is satisfaction, a constant 84 against 69, and that is
+what drives the births: the cheap kingdom gains fourteen people in six months, the expensive one gains none.
+
+So the certification gate is comparing two kingdoms whose difference is a satisfaction offset and the births that follow,
+not a tax that collects. The earlier note's "a higher rate collects nothing" is right for a deeper reason than it gave: at
+this scale **no rate collects anything**, and the divergence being certified is not a tax effect at all.
+
+
 # Seed 20261209 was the short window, not a second kind of kingdom
 
 The reading that made it the odd one out was 13.67% apart on the live dimensions, under the gate's 15% rule, while the other
