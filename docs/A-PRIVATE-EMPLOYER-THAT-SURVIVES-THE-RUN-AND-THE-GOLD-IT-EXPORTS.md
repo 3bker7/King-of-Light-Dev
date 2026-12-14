@@ -1,3 +1,23 @@
+# The charge itself is clean: the restock step conserves to the copper
+
+A standalone probe built one shop, emptied its shelf, priced sixty of each of five goods from the game's own prices
+(crops 9, fish 10, fruit 14, lamb 16, beef 20 silver a unit, 4,140 silver for the full shelf), charged the owner and read
+every purse with the crown's silver and the palace's silver counted.
+
+**World total before 3,047.00, after 3,005.60, change −41.40 against a charge of 41.40.** The restock step is exact. So the
+first of the three suspects is cleared: my charge lands on the purse the world check reads, and it lands for exactly what I
+record as exported.
+
+That leaves the second and third: the shelf's value when the game sells it against the sale booking, and the fact that the
+shop's purchases line stays at zero, so the stock I give it is the only supply and any mismatch between what a sale books
+and what a purse receives lands in the residual. Both are testable the same way, one sale at a time.
+
+Also worth recording from the same probe: a full shelf of sixty of each good costs 41.40 gold, and the owner starts with
+about forty. So in the runs he can only ever afford a partial restock, which is why the shop's sales fall as its purse
+empties. That is a fact about the construction, not the model, and it is the reason the poverty figures from this harness
+still should not be quoted as the model's.
+
+
 # The restocking bug: it scales with the shelf I add, and it is mine
 
 Not fixed yet, but pinned to my own code and not the game's.
