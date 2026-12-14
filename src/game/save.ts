@@ -311,6 +311,7 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     // Shadow bridge: serialized only once it exists (flag law).
     ...(state.economyShadow ? { economyShadow: state.economyShadow } : {}),
     personalGoal: state.personalGoal,
+    ...(state.openGoals ? { openGoals: state.openGoals } : {}),
     treasurySilver: state.treasurySilver,
     dailyShopGold: state.dailyShopGold,
     inflationIndex: state.inflationIndex,
