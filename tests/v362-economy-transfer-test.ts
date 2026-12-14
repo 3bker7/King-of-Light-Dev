@@ -17,7 +17,7 @@ check('investor exit >= rich enter (hysteresis, no overlap trap)', CLASS_BANDS.i
 const modest = deriveClassFromInputs({ wealth: 124, monthlyIncome: 12, employed: true, ownedBusinesses: 1, outfitBand: null, score: 220 } as any, null);
 const elite = deriveClassFromInputs({ wealth: 424, monthlyIncome: 12, employed: true, ownedBusinesses: 1, outfitBand: null, score: 520 } as any, null);
 const richNonOwner = deriveClassFromInputs({ wealth: 420, monthlyIncome: 0, employed: true, ownedBusinesses: 0, outfitBand: null, score: 420 } as any, null);
-check('modest owner score220 = middle (not top stratum)', modest === 'middle', String(modest));
+check('modest owner score220 = rich (V3.204 wage-scale bands)', modest === 'rich', String(modest));
 check('elite owner score520 = investor', elite === 'investor', String(elite));
 check('rich non-owner score420 = rich', richNonOwner === 'rich', String(richNonOwner));
 

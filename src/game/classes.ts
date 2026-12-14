@@ -86,10 +86,16 @@ export const CLASS_SCORE_BAND_BONUS: Record<0 | 1 | 2, number> = {
 };
 
 /** Enter/exit score bands (exit < enter = the hysteresis gap). */
+// V3.204 (Ahmed: why rich 0?): bands were left on the old gold-price
+// scale. Measured seed11/12mo: top net worth 138 no-tax / 411 welfare
+// vs rich enter 420 = 35 months of the 12-gold wage, so nobody could
+// ever read rich. Recalibrated to the live wage scale: middle 7.5
+// months wage, rich 15 months, investor 25 months + a business.
+// Prices/beginning were not the harm (poverty held); the stale band was.
 export const CLASS_BANDS = {
-  investor: { enter: 520, exit: 420 },
-  rich: { enter: 420, exit: 330 },
-  middle: { enter: 140, exit: 105 },
+  investor: { enter: 300, exit: 240 },
+  rich: { enter: 180, exit: 140 },
+  middle: { enter: 90, exit: 70 },
 } as const;
 
 export interface ClassInputs {

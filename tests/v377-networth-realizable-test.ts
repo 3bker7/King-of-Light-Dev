@@ -12,16 +12,16 @@ let pass = 0, fail = 0;
 const check = (n: string, c: boolean, d = '') => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'}  ${n} ${c ? '' : d}`); };
 
 const s: any = createFreshGameState(3);
-// Wage earner: wealth 380 + income 15x3 + outfit would cross rich 420
-// under the old score; net worth 380 must not.
+// Wage earner: wealth 150 + income 15x3 + outfit would cross rich 180
+// under the old score; net worth 150 must not (V3.204 bands).
 {
-  const cit = { ...s.citizens[0], wealth: 380, wageSilver: 0, jobCubeId: s.cubes[10].id, jobThemeId: 'sea', employerId: null };
+  const cit = { ...s.citizens[0], wealth: 150, wageSilver: 0, jobCubeId: s.cubes[10].id, jobThemeId: 'sea', employerId: null };
   const ctx = buildClassContext([cit, ...s.citizens.slice(1)], s.cubes);
   const inputs: any = classInputsFor(cit, ctx);
   check('score = net worth, no future income / outfit inflation',
-    inputs.score === inputs.netWorthGold && inputs.netWorthGold === 380,
+    inputs.score === inputs.netWorthGold && inputs.netWorthGold === 150,
     JSON.stringify(inputs));
-  check('380 net worth is not rich', deriveClassFromInputs(inputs, null) !== 'rich');
+  check('150 net worth is not rich', deriveClassFromInputs(inputs, null) !== 'rich');
 }
 // Debt subtracts, partner receivable adds, silver purse is liquidity.
 {

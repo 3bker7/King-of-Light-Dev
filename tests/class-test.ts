@@ -101,29 +101,29 @@ const sumWealth = (cs: readonly Citizen[]) => cs.reduce((a, c) => a + c.wealth, 
   // Bands: score = wealth + 3*income + 60*businesses + outfit bonus (0/10/25).
   check('band: broke + jobless = unemployed', deriveClassFromInputs(inputs({}), null) === 'unemployed');
   check('band: employed with nothing = working', deriveClassFromInputs(inputs({ employed: true }), null) === 'working');
-  check('band: wealth 200 employed = middle (enter 140)', deriveClassFromInputs(inputs({ wealth: 200, employed: true }), null) === 'middle');
-  check('band: wealth 500 = rich (enter 420)', deriveClassFromInputs(inputs({ wealth: 500 }), null) === 'rich');
+  check('band: wealth 200 employed = rich (enter 180)', deriveClassFromInputs(inputs({ wealth: 200, employed: true }), null) === 'rich');
+  check('band: wealth 500 = rich (enter 180)', deriveClassFromInputs(inputs({ wealth: 500 }), null) === 'rich');
   check('band: investor needs a business: wealth 900 alone = rich', deriveClassFromInputs(inputs({ wealth: 900 }), null) === 'rich');
-  check('band: wealth 300 + 1 business = middle (360 < rich 420; V3.62 investor enter 520)', deriveClassFromInputs(inputs({ wealth: 300, ownedBusinesses: 1 }), null) === 'middle');
-  check('band: wealth 460 + 1 business = investor (460+60=520)', deriveClassFromInputs(inputs({ wealth: 460, ownedBusinesses: 1 }), null) === 'investor');
+  check('band: wealth 300 + 1 business = investor (360 >= 300)', deriveClassFromInputs(inputs({ wealth: 300, ownedBusinesses: 1 }), null) === 'investor');
+  check('band: wealth 460 + 1 business = investor (460+60>=300)', deriveClassFromInputs(inputs({ wealth: 460, ownedBusinesses: 1 }), null) === 'investor');
 
-  // Hysteresis: a rich citizen whose score dips to 350 (below the 420
-  // entry bar, above the 330 exit bar) STAYS rich; a middle citizen at
+  // Hysteresis: a rich citizen whose score dips to 160 (below the 180
+  // entry bar, above the 140 exit bar) STAYS rich; a middle citizen at
   // the same score does NOT jump to rich. Oscillation across the entry
   // line therefore cannot flicker the class.
-  const dip = inputs({ wealth: 350 });
-  check('hysteresis: rich at score 350 stays rich', deriveClassFromInputs(dip, 'rich') === 'rich');
-  check('hysteresis: middle at score 350 stays middle', deriveClassFromInputs(dip, 'middle') === 'middle');
+  const dip = inputs({ wealth: 160 });
+  check('hysteresis: rich at score 160 stays rich', deriveClassFromInputs(dip, 'rich') === 'rich');
+  check('hysteresis: middle at score 160 stays middle', deriveClassFromInputs(dip, 'middle') === 'middle');
   let flicker = false;
   let prev: ReturnType<typeof deriveClassFromInputs> = 'rich';
   for (let m = 0; m < 24; m++) {
-    const score = m % 2 === 0 ? 425 : 415; // oscillates across the 420 entry line
+    const score = m % 2 === 0 ? 185 : 175; // oscillates across the 180 entry line
     const next = deriveClassFromInputs(inputs({ wealth: score }), prev);
     if (next !== 'rich') flicker = true;
     prev = next;
   }
-  check('hysteresis: 24 months oscillating 415<->425 never leaves rich', !flicker);
-  check('hysteresis: rich collapses only below exit 330', deriveClassFromInputs(inputs({ wealth: 320 }), 'rich') === 'middle');
+  check('hysteresis: 24 months oscillating 175<->185 never leaves rich', !flicker);
+  check('hysteresis: rich collapses only below exit 140', deriveClassFromInputs(inputs({ wealth: 130 }), 'rich') === 'middle');
 }
 
 // ---------- 2. Upkeep (A2): exact formula, scaling, degradation ----------
