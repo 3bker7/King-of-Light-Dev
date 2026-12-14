@@ -1,3 +1,32 @@
+# Correction: it is not the upkeep, and four other explanations are ruled out
+
+I followed the upkeep line and it is not the leak. A private building's upkeep is transferred from the owner's purse to
+the palace (`monthlyProcessor.ts`, the owner-payment loop: `from: 'citizens', to: 'palace'`), and the palace is counted by
+the world-gold check. So upkeep stays inside the kingdom and my leading candidate was wrong.
+
+Ruled out since, each by a run:
+
+| explanation | test | result |
+|---|---|---|
+| unpaid wages sitting in the arrears pool | read `state.arrears` at the end | 0.00 on both seeds, so nothing is parked there |
+| gold held by the people's bank | read the bank's gold | 4,788.00 on every month, never moves |
+| my check capping each citizen's silver at 99 | recompute with the true silver fraction | identical to the silver, 0 citizens over 99 |
+| payroll settlement rounding | monthly pay instead of daily, thirty times fewer settlements | 11.89 instead of 15.78, so it barely moves |
+| the upkeep | followed the line to its credit | paid to the palace, counted, not the leak |
+
+**What the size of the leak follows: the shop's trading volume, and it saturates.** Refilling the shelf to ten units leaves
+7.00 gold unexplained, thirty units 14.15, sixty units 15.78, with supplier spend of 139, 364 and 339 gold on those three
+runs. So it grows with the shop's activity and then flattens, which points at a fixed monthly cost of the shop being
+trading rather than at anything proportional to each sale.
+
+**The next test, named:** a run where the shop trades but its advertising is switched off, since advertising is the one
+recurring private cost in the model that does not appear as a line in the shop's books. If the leak follows the ads, it is
+a private ad payment leaving the counted purses, which is either a design decision to be written down or a defect.
+
+**Nothing about this changes what the harness is good for in the meantime**: the shop survives and employs people, and its
+own books balance to the copper. It is the world total that does not, and until it does, no poverty figure from this
+harness is the model's.
+
 # The leak, narrowed: it is the shop's own trading, and the shop's upkeep is the leading candidate
 
 Two measurements after the note above, both on seed 4242 and seed 11.
