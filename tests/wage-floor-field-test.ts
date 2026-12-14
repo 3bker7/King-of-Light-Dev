@@ -5,15 +5,15 @@
 // payroll/wage computation) must read the typed value, not silently
 // fall back to a preset — and an invalid typed value is refused
 // with an honest message while the previous floor stays untouched.
-import { createFreshGameState, gameReducer, hydrateGameState } from '../repo/src/game/gameState';
-import { serializeGameState } from '../repo/src/game/save';
+import { createFreshGameState, gameReducer, hydrateGameState } from '../src/game/gameState';
+import { serializeGameState } from '../src/game/save';
 import {
   computeMonthlyPayroll,
   flooredWage,
   validateWageFloorDecree,
-} from '../repo/src/game/payroll';
-import { GENESIS_MINIMUM_WAGE_GOLD } from '../repo/src/game/constants';
-import type { Cube, ThemeId } from '../repo/src/game/types';
+} from '../src/game/payroll';
+import { GENESIS_MINIMUM_WAGE_GOLD } from '../src/game/constants';
+import type { Cube, ThemeId } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

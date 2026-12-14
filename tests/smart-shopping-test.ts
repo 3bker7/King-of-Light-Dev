@@ -8,14 +8,14 @@
 // the king's place or a citizen's, with no favouritism.
 // Failing-first: T1, T2, T4, T5, T6, T7 FAIL on pre-fix code;
 // T3 and T8 PASS there (they document the already-correct legs).
-import { createInitialPrices } from '../repo/src/game/constants';
-import { createFreshGameState } from '../repo/src/game/gameState';
-import { makeSlotKey } from '../repo/src/game/production';
+import { createInitialPrices } from '../src/game/constants';
+import { createFreshGameState } from '../src/game/gameState';
+import { makeSlotKey } from '../src/game/production';
 import {
   runCitizenSpending,
   type CitizenSpendingResult,
-} from '../repo/src/game/spending';
-import { currentOutfit, currentShoes } from '../repo/src/game/wardrobe';
+} from '../src/game/spending';
+import { currentOutfit, currentShoes } from '../src/game/wardrobe';
 import type {
   BuildingStore,
   Citizen,
@@ -24,7 +24,7 @@ import type {
   GameState,
   PriceMap,
   ThemeId,
-} from '../repo/src/game/types';
+} from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

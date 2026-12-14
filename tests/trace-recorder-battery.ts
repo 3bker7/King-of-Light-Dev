@@ -7,7 +7,7 @@
 // SANDBOX ADAPTATION (sandbox/trace-recorder, 2026-12-01): this is the
 // Decision-Trace Recorder's harness — a copy of
 // tests/audit/sim-mizan-battery.ts with ONLY these changes:
-//   1. imports resolve to this sandbox's src (../repo/src/...);
+//   1. imports resolve to this sandbox's src (../src/...);
 //   2. every policy dispatch routes through the DecisionTraceRecorder
 //      (src/game/traceRecorder.ts) with a stated reason — the recorder
 //      observes, it never alters an action or a state;
@@ -75,18 +75,18 @@ if (SIM_PIN) {
   Date.now = () => (pinnedNow += 1000);
 }
 
-const { createFreshGameState, gameReducer, hydrateGameState } = await import('../repo/src/game/gameState');
-const { serializeGameState, simulateOfflineProgress } = await import('../repo/src/game/save');
-const { computeInflationIndex } = await import('../repo/src/game/economy');
-const { WAGE_BY_THEME, BASE_BUY_PRICES, PRICE_BANDS } = await import('../repo/src/game/constants');
-const { getTotalFood } = await import('../repo/src/game/people');
-const { listFoodPointsOfSale, totalShelfStock } = await import('../repo/src/game/foodChannel');
-const { makeSlotKey } = await import('../repo/src/game/production');
-const { DecisionTraceRecorder } = await import('../repo/src/game/traceRecorder');
+const { createFreshGameState, gameReducer, hydrateGameState } = await import('../src/game/gameState');
+const { serializeGameState, simulateOfflineProgress } = await import('../src/game/save');
+const { computeInflationIndex } = await import('../src/game/economy');
+const { WAGE_BY_THEME, BASE_BUY_PRICES, PRICE_BANDS } = await import('../src/game/constants');
+const { getTotalFood } = await import('../src/game/people');
+const { listFoodPointsOfSale, totalShelfStock } = await import('../src/game/foodChannel');
+const { makeSlotKey } = await import('../src/game/production');
+const { DecisionTraceRecorder } = await import('../src/game/traceRecorder');
 const { createHash } = await import('node:crypto');
-type GameState = import('../repo/src/game/types').GameState;
-type ThemeId = import('../repo/src/game/types').ThemeId;
-type GameAction = import('../repo/src/game/gameState').GameAction;
+type GameState = import('../src/game/types').GameState;
+type ThemeId = import('../src/game/types').ThemeId;
+type GameAction = import('../src/game/gameState').GameAction;
 type Recorder = InstanceType<typeof DecisionTraceRecorder>;
 
 const TRACE_ON = (process.env.TRACE ?? 'off') === 'on';

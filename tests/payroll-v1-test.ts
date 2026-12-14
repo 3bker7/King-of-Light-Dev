@@ -8,26 +8,26 @@ import {
   createFreshGameState,
   gameReducer,
   hydrateGameState,
-} from '../repo/src/game/gameState';
-import { serializeGameState } from '../repo/src/game/save';
-import { stampSaveIntegrity } from '../repo/src/game/saveIntegrity';
-import { runMonthlyProcessor } from '../repo/src/game/monthlyProcessor';
+} from '../src/game/gameState';
+import { serializeGameState } from '../src/game/save';
+import { stampSaveIntegrity } from '../src/game/saveIntegrity';
+import { runMonthlyProcessor } from '../src/game/monthlyProcessor';
 import {
   getCrownCrewAssignments,
   runLaborMatching,
-} from '../repo/src/game/laborOffice';
+} from '../src/game/laborOffice';
 import {
   settleDailyWageDay,
   settleMonthlyAdvance,
   sweepExitedCitizenSilver,
-} from '../repo/src/game/wageSettlement';
-import { purseAdd, type SilverPurse } from '../repo/src/game/silver';
-import { advisorBriefing } from '../repo/src/game/advisor';
+} from '../src/game/wageSettlement';
+import { purseAdd, type SilverPurse } from '../src/game/silver';
+import { advisorBriefing } from '../src/game/advisor';
 import type {
   Citizen,
   GameState,
   MonthlyProcessorInput,
-} from '../repo/src/game/types';
+} from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

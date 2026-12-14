@@ -8,16 +8,16 @@
  * hydrate sanitizer, and the C8 demolition-to-depress scenario
  * (measured, gradualism asserted). Imports resolve against THIS
  * sandbox's src — at adoption the suite moves to the shared tests
- * tree with '../repo/src' paths, unchanged otherwise.
+ * tree with '../src' paths, unchanged otherwise.
  */
-import { THEMES, WAGE_BY_THEME } from '../repo/src/game/constants';
-import { createFreshGameState, hydrateGameState } from '../repo/src/game/gameState';
-import { measureHouseholdIncome } from '../repo/src/game/livingAllowance';
-import { computeMonthlyPayroll, flooredWage } from '../repo/src/game/payroll';
-import { getPrivateAdWage } from '../repo/src/game/privateJobs';
-import { serializeGameState } from '../repo/src/game/save';
-import { stampSaveIntegrity } from '../repo/src/game/saveIntegrity';
-import { dailyWageSilver, monthlyAdvanceSilver } from '../repo/src/game/silver';
+import { THEMES, WAGE_BY_THEME } from '../src/game/constants';
+import { createFreshGameState, hydrateGameState } from '../src/game/gameState';
+import { measureHouseholdIncome } from '../src/game/livingAllowance';
+import { computeMonthlyPayroll, flooredWage } from '../src/game/payroll';
+import { getPrivateAdWage } from '../src/game/privateJobs';
+import { serializeGameState } from '../src/game/save';
+import { stampSaveIntegrity } from '../src/game/saveIntegrity';
+import { dailyWageSilver, monthlyAdvanceSilver } from '../src/game/silver';
 import {
   computeWageMarket,
   evolveWagePressure,
@@ -25,13 +25,13 @@ import {
   sanitizeWagePressureOnHydrate,
   wageFactorFor,
   WAGE_PRESSURE_P,
-} from '../repo/src/game/wagePressure';
+} from '../src/game/wagePressure';
 import {
   settleArrearsPool,
   settleDailyWageDay,
   settleMonthlyAdvance,
-} from '../repo/src/game/wageSettlement';
-import type { Citizen, Cube, ThemeId } from '../repo/src/game/types';
+} from '../src/game/wageSettlement';
+import type { Citizen, Cube, ThemeId } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

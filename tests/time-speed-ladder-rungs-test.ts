@@ -20,7 +20,7 @@
 // failing-first run on the pre-R6 tree must show the rung-set, name
 // and lock-helper failures by name.
 import { readFileSync } from 'node:fs';
-import * as timeSpeed from '../repo/src/game/timeSpeed';
+import * as timeSpeed from '../src/game/timeSpeed';
 
 const {
   TIME_SPEED_OPTIONS,
@@ -119,7 +119,7 @@ check('PRO rungs are exactly [3,4,5,6,7,8,9,10]',
 // the PRO placeholder panel instead of applying the speed.
 {
   const topBar = readFileSync(
-    new URL('../repo/src/components/TopBar.tsx', import.meta.url), 'utf8');
+    new URL('../src/components/TopBar.tsx', import.meta.url), 'utf8');
   check('TopBar renders the free rows from TIME_SPEED_OPTIONS capped at FREE_MAX',
     topBar.includes('TIME_SPEED_OPTIONS.filter((s) => s <= FREE_MAX_TIME_SPEED)'));
   check('TopBar renders the PRO rows from PRO_TIME_SPEED_RUNGS',
@@ -189,7 +189,7 @@ check('planIntervalTicks(10) -> 10 ticks (engine-legal PRO rung)', planIntervalT
 // fix moves the menu, never the labels.
 {
   const topBar = readFileSync(
-    new URL('../repo/src/components/TopBar.tsx', import.meta.url), 'utf8');
+    new URL('../src/components/TopBar.tsx', import.meta.url), 'utf8');
   // The listbox div's class list (the open menu's own box).
   const listboxAt = topBar.indexOf('role="listbox"');
   const classAt = topBar.indexOf('className="absolute', listboxAt);

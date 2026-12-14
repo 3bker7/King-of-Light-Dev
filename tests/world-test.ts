@@ -1,13 +1,13 @@
 // Noor Al-Shaab — Prompt 8 part 1 (world foundation / spawn / world bourse) checks
 // Run: bun tests/world-test.ts
-import { pickSpawnCellBFS } from '../repo/src/net/worldSpawn';
+import { pickSpawnCellBFS } from '../src/net/worldSpawn';
 import {
   applyVolumeDeltas,
   computeWorldBourseRoll,
   createInitialWorldBourse,
-} from '../repo/src/net/worldBourse';
-import { firebaseConfig } from '../repo/src/net/firebaseConfig';
-import { BASE_BUY_PRICES } from '../repo/src/game/constants';
+} from '../src/net/worldBourse';
+import { firebaseConfig } from '../src/net/firebaseConfig';
+import { BASE_BUY_PRICES } from '../src/game/constants';
 
 let pass = 0;
 let fail = 0;

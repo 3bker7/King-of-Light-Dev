@@ -16,15 +16,15 @@ import {
   getChainBuildingStatus,
   CHAIN_RECIPES,
   STORE_CAPACITY_PER_GOOD,
-} from '../repo/src/game/chains';
-import { THEMES } from '../repo/src/game/constants';
-import { createFreshGameState } from '../repo/src/game/gameState';
+} from '../src/game/chains';
+import { THEMES } from '../src/game/constants';
+import { createFreshGameState } from '../src/game/gameState';
 import {
   advanceProductionTick,
   computeStaffing,
   makeSlotKey,
-} from '../repo/src/game/production';
-import type { ChainState, Cube, GameState } from '../repo/src/game/types';
+} from '../src/game/production';
+import type { ChainState, Cube, GameState } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

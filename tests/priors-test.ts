@@ -20,7 +20,7 @@ import { join } from 'node:path';
 import {
   createFreshGameState,
   hydrateGameState,
-} from '../repo/src/game/gameState';
+} from '../src/game/gameState';
 import {
   appendDecisionLog,
   applyPriorEvidence,
@@ -37,10 +37,10 @@ import {
   setLearningEnabled,
   DECISION_LOG_CAP,
   CULTURE_LEDGER_CAP,
-} from '../repo/src/game/priors';
-import { runMonthlyProcessor } from '../repo/src/game/monthlyProcessor';
-import { serializeGameState } from '../repo/src/game/save';
-import type { Citizen, CultureVector, DecisionRecord } from '../repo/src/game/types';
+} from '../src/game/priors';
+import { runMonthlyProcessor } from '../src/game/monthlyProcessor';
+import { serializeGameState } from '../src/game/save';
+import type { Citizen, CultureVector, DecisionRecord } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

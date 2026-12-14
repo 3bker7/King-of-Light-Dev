@@ -1,10 +1,10 @@
 // Noor Al-Shaab — Prompt 8 part 3 (embassies / visas / newsletter) verification
 // Run: bun tests/world2-test.ts
-import { createFreshGameState } from '../repo/src/game/gameState';
-import { computeEmbassyFee, pickEmbassyPlotCube } from '../repo/src/net/worldEmbassies';
-import { pickVisaApplicants } from '../repo/src/game/visas';
-import { buildNewsletterLines } from '../repo/src/net/worldNewsletter';
-import { BASE_BUY_PRICES } from '../repo/src/game/constants';
+import { createFreshGameState } from '../src/game/gameState';
+import { computeEmbassyFee, pickEmbassyPlotCube } from '../src/net/worldEmbassies';
+import { pickVisaApplicants } from '../src/game/visas';
+import { buildNewsletterLines } from '../src/net/worldNewsletter';
+import { BASE_BUY_PRICES } from '../src/game/constants';
 
 let pass = 0;
 let fail = 0;

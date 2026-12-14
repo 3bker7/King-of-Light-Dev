@@ -15,13 +15,13 @@
 // Env: TRACE_TEST_MONTHS (default 12 — the full 60-month proof is run
 // as gate evidence with the same harness and cited in SANDBOX-REPORT).
 
-import { createFreshGameState, gameReducer } from '../repo/src/game/gameState';
+import { createFreshGameState, gameReducer } from '../src/game/gameState';
 import {
   DecisionTraceRecorder,
   outcomeFingerprint,
   summarizeKingView,
   TRACE_SCHEMA_VERSION,
-} from '../repo/src/game/traceRecorder';
+} from '../src/game/traceRecorder';
 import { execFile } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 

@@ -18,23 +18,23 @@
 //    house totals keep the ~1:2 citizen:house silhouette
 //  - anchor: fresh-kingdom satisfaction EXACTLY 85
 import { readFileSync } from 'node:fs';
-import { createFreshGameState } from '../repo/src/game/gameState';
+import { createFreshGameState } from '../src/game/gameState';
 import {
   getIllnessWorldBehaviour,
   sickWorkFactor,
-} from '../repo/src/game/health';
-import { computeCitizenMood, moodBandAr } from '../repo/src/game/decisions';
+} from '../src/game/health';
+import { computeCitizenMood, moodBandAr } from '../src/game/decisions';
 import {
   getCitizenRenderWardrobe,
   mixTowardGrey,
   CLASS_TRIM_GREY,
   WARDROBE_ACCENTS,
-} from '../repo/src/game/wardrobe';
+} from '../src/game/wardrobe';
 import {
   processDeaths,
   sanitizeEternalRecordOnHydrate,
-} from '../repo/src/game/mortality';
-import type { Citizen, CitizenIllness } from '../repo/src/game/types';
+} from '../src/game/mortality';
+import type { Citizen, CitizenIllness } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;
@@ -300,7 +300,7 @@ const illness = (stage: 1 | 2 | 3, over: Partial<CitizenIllness> = {}): CitizenI
 // ---------------------------------------------------------------- V8
 {
   const src = readFileSync(
-    new URL('../repo/src/world3d/buildings.ts', import.meta.url),
+    new URL('../src/world3d/buildings.ts', import.meta.url),
     'utf8'
   );
   const ADULT = 2.13;

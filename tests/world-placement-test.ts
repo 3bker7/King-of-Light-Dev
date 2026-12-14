@@ -18,23 +18,23 @@ import {
   createFreshGameState,
   createInitialCubes,
   gameReducer,
-} from '../repo/src/game/gameState';
+} from '../src/game/gameState';
 import {
   STARTING_PALACE_COL,
   STARTING_PALACE_ROW,
   STARTING_SHOP_COL,
   STARTING_SHOP_ROW,
   THEMES,
-} from '../repo/src/game/constants';
+} from '../src/game/constants';
 import {
   canPlaceThemeOnCube,
   sanitizeCubesOnHydrate,
-} from '../repo/src/game/production';
+} from '../src/game/production';
 import {
   getBuildingAnchors,
   getBuildingFootprintRect,
   isPointOverWater,
-} from '../repo/src/world3d/anchors';
+} from '../src/world3d/anchors';
 import {
   auditDoorReachability,
   buildStreetGrid,
@@ -42,13 +42,13 @@ import {
   isCorridorPinchPoint,
   isSegmentClear,
   validatePlacementClearance,
-} from '../repo/src/world3d/streetPathing';
-import { cellToWorldCenter } from '../repo/src/world3d/worldMath';
+} from '../src/world3d/streetPathing';
+import { cellToWorldCenter } from '../src/world3d/worldMath';
 import {
   getDesignTier,
   THEME_PACKAGES,
-} from '../repo/src/game/themePackages';
-import type { Cube } from '../repo/src/game/types';
+} from '../src/game/themePackages';
+import type { Cube } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

@@ -32,15 +32,15 @@ function check(name: string, cond: boolean, detail = '') {
   }
 }
 
-const { createFreshGameState, gameReducer } = await import('../repo/src/game/gameState');
-const { runInheritancePass } = await import('../repo/src/game/inheritance');
-const { sumCitizenWealth } = await import('../repo/src/game/citizens');
-type CitizenT = import('../repo/src/game/types').Citizen;
-type CubeT = import('../repo/src/game/types').Cube;
-const { CHAIN_INTRO_CARDS } = await import('../repo/src/game/chains');
-const { advisorBriefing } = await import('../repo/src/game/advisor');
-const { runMonthlyProcessor } = await import('../repo/src/game/monthlyProcessor');
-const { createEmptyWarehouse } = await import('../repo/src/game/constants');
+const { createFreshGameState, gameReducer } = await import('../src/game/gameState');
+const { runInheritancePass } = await import('../src/game/inheritance');
+const { sumCitizenWealth } = await import('../src/game/citizens');
+type CitizenT = import('../src/game/types').Citizen;
+type CubeT = import('../src/game/types').Cube;
+const { CHAIN_INTRO_CARDS } = await import('../src/game/chains');
+const { advisorBriefing } = await import('../src/game/advisor');
+const { runMonthlyProcessor } = await import('../src/game/monthlyProcessor');
+const { createEmptyWarehouse } = await import('../src/game/constants');
 
 check('anchor: fresh satisfaction EXACTLY 85', createFreshGameState().satisfaction === 85);
 
@@ -191,7 +191,7 @@ check('anchor: fresh satisfaction EXACTLY 85', createFreshGameState().satisfacti
         : o
     ),
   };
-  const { canPlaceThemeOnCube } = await import('../repo/src/game/production');
+  const { canPlaceThemeOnCube } = await import('../src/game/production');
   const target = s.cubes.find(
     (c) => c.owner === 'player' && canPlaceThemeOnCube(c, 'pasture', 2).valid
   )!;

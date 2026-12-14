@@ -16,16 +16,16 @@
 //    advisor lines vary by real state, not by dice
 //  - anchor: fresh-kingdom satisfaction EXACTLY 85
 import { readFileSync } from 'node:fs';
-import { STRINGS, nameOrFallbackAr } from '../repo/src/game/strings';
-import { createFreshGameState } from '../repo/src/game/gameState';
-import { advisorBriefing } from '../repo/src/game/advisor';
-import { explainCitizenDrive } from '../repo/src/game/decisions';
-import { playerAuthErrorAr } from '../repo/src/net/worldAuth';
+import { STRINGS, nameOrFallbackAr } from '../src/game/strings';
+import { createFreshGameState } from '../src/game/gameState';
+import { advisorBriefing } from '../src/game/advisor';
+import { explainCitizenDrive } from '../src/game/decisions';
+import { playerAuthErrorAr } from '../src/net/worldAuth';
 import {
   PACKAGES_INTRO_CARD,
   POSSESSIONS_INTRO_CARD,
   SKINS_STORE_INTRO_CARD,
-} from '../repo/src/game/themePackages';
+} from '../src/game/themePackages';
 import {
   THEME_ARRIVED_TEXT,
   THEME_ARRIVED_TEXT_2,
@@ -33,7 +33,7 @@ import {
   PRAYING_VARIANTS,
   formatAgentSpeechVariant,
   formatBreakSpeechVariant,
-} from '../repo/src/world3d/peopleAgents';
+} from '../src/world3d/peopleAgents';
 
 let pass = 0;
 let fail = 0;
@@ -104,7 +104,7 @@ for (const [token, why] of BANNED) {
 // B1: the rendered Firebase setup instructions are gone from the
 // overlay source; the developer note lives in a comment only.
 const overlaySrc = readFileSync(
-  new URL('../repo/src/components/SharedWorldOverlay.tsx', import.meta.url),
+  new URL('../src/components/SharedWorldOverlay.tsx', import.meta.url),
   'utf8'
 );
 const overlayFlat = overlaySrc.replace(/\s+/g, ' ');

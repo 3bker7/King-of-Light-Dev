@@ -24,7 +24,7 @@ import {
   getChainBuildingStatus,
   isChainTheme,
   PROFESSION_TOOL_SLOTS,
-} from '../repo/src/game/chains';
+} from '../src/game/chains';
 import {
   BASE_BUY_PRICES,
   CATEGORY_THEMES,
@@ -32,18 +32,18 @@ import {
   THEMES,
   WAGE_BY_THEME,
   WORKER_PRIORITY_ORDER,
-} from '../repo/src/game/constants';
-import { STRINGS } from '../repo/src/game/strings';
-import { createFreshGameState, gameReducer, hydrateGameState } from '../repo/src/game/gameState';
-import { totalWorldGold, totalWorldSilver } from '../repo/src/game/goldLedger';
-import { sumCitizenWealth } from '../repo/src/game/citizens';
-import { advanceProductionTick, canPlaceThemeOnCube, CHAIN_MANAGED_THEMES, makeSlotKey } from '../repo/src/game/production';
+} from '../src/game/constants';
+import { STRINGS } from '../src/game/strings';
+import { createFreshGameState, gameReducer, hydrateGameState } from '../src/game/gameState';
+import { totalWorldGold, totalWorldSilver } from '../src/game/goldLedger';
+import { sumCitizenWealth } from '../src/game/citizens';
+import { advanceProductionTick, canPlaceThemeOnCube, CHAIN_MANAGED_THEMES, makeSlotKey } from '../src/game/production';
 import {
   derivedPrice,
   derivedRepairFee,
   repairStressIndex,
   wholesalePrice,
-} from '../repo/src/game/pricing';
+} from '../src/game/pricing';
 import {
   recipesByMaker,
   recipesForProfession,
@@ -52,12 +52,12 @@ import {
   TOOL_RECIPES,
   toolProductionActive,
   toolRecipeById,
-} from '../repo/src/game/toolRecipes';
-import { runMonthlyToolService } from '../repo/src/game/toolService';
-import { serializeGameState } from '../repo/src/game/save';
-import { getRequestableBusinessThemes } from '../repo/src/game/businessSignals';
-import { PACKAGE_COVERED_THEMES, THEME_PACKAGES } from '../repo/src/game/themePackages';
-import { combinedPaceFactorForWorkers } from '../repo/src/game/health';
+} from '../src/game/toolRecipes';
+import { runMonthlyToolService } from '../src/game/toolService';
+import { serializeGameState } from '../src/game/save';
+import { getRequestableBusinessThemes } from '../src/game/businessSignals';
+import { PACKAGE_COVERED_THEMES, THEME_PACKAGES } from '../src/game/themePackages';
+import { combinedPaceFactorForWorkers } from '../src/game/health';
 import type {
   BuildingStore,
   Citizen,
@@ -66,7 +66,7 @@ import type {
   GameState,
   PriceMap,
   ThemeId,
-} from '../repo/src/game/types';
+} from '../src/game/types';
 
 let pass = 0;
 let fail = 0;
@@ -545,7 +545,7 @@ function serviceFixture() {
 
 // ---------- 6. Processor integration + save/load ----------
 {
-  const { runMonthlyProcessor } = require('../repo/src/game/monthlyProcessor') as typeof import('../repo/src/game/monthlyProcessor');
+  const { runMonthlyProcessor } = require('../src/game/monthlyProcessor') as typeof import('../src/game/monthlyProcessor');
   const s = createFreshGameState(42);
   const res = runMonthlyProcessor({
     cubes: s.cubes, warehouse: { ...s.warehouse }, chains: s.chains,

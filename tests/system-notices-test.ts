@@ -35,15 +35,15 @@ import {
   SYSTEM_NOTICE_CHECK_LABEL_AR,
   grantClaimResultAr,
   isCheckableNotice,
-} from '../repo/src/game/systemNotices';
+} from '../src/game/systemNotices';
 import {
   createFreshGameState,
   gameReducer,
-} from '../repo/src/game/gameState';
+} from '../src/game/gameState';
 import type {
   Level2GrantCheckResult,
   SystemNoticeRecord,
-} from '../repo/src/game/types';
+} from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

@@ -7,9 +7,9 @@
 // anchored to the real-world clock; the speed is session state and is
 // never a saved world change.
 import { readFileSync } from 'node:fs';
-import { createFreshGameState, gameReducer } from '../repo/src/game/gameState';
-import { advanceClock, CLOCK_CONSTANTS } from '../repo/src/game/clock';
-import { serializeGameState } from '../repo/src/game/save';
+import { createFreshGameState, gameReducer } from '../src/game/gameState';
+import { advanceClock, CLOCK_CONSTANTS } from '../src/game/clock';
+import { serializeGameState } from '../src/game/save';
 import {
   DEFAULT_TIME_SPEED,
   TIME_SPEED_OPTIONS,
@@ -17,8 +17,8 @@ import {
   planIntervalTicks,
   sanitizeTimeSpeed,
   type TimeSpeed,
-} from '../repo/src/game/timeSpeed';
-import type { GameState } from '../repo/src/game/types';
+} from '../src/game/timeSpeed';
+import type { GameState } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;
@@ -100,13 +100,13 @@ check('4x flows 96 game-sec/s', gameSecondsPerRealSecond(4) === 96);
 {
   const payload = JSON.stringify(serializeGameState(createFreshGameState(), 1_700_000_000_000));
   check('serialized save has no timeSpeed field', !payload.includes('timeSpeed'));
-  const saveSrc = readFileSync(new URL('../repo/src/game/save.ts', import.meta.url), 'utf8');
-  const stateSrc = readFileSync(new URL('../repo/src/game/gameState.ts', import.meta.url), 'utf8');
-  const typesSrc = readFileSync(new URL('../repo/src/game/types.ts', import.meta.url), 'utf8');
+  const saveSrc = readFileSync(new URL('../src/game/save.ts', import.meta.url), 'utf8');
+  const stateSrc = readFileSync(new URL('../src/game/gameState.ts', import.meta.url), 'utf8');
+  const typesSrc = readFileSync(new URL('../src/game/types.ts', import.meta.url), 'utf8');
   check('save.ts never references timeSpeed', !saveSrc.includes('timeSpeed'));
   check('gameState.ts never references timeSpeed', !stateSrc.includes('timeSpeed'));
   check('types.ts never references TimeSpeed', !typesSrc.includes('TimeSpeed'));
-  const appSrc = readFileSync(new URL('../repo/src/App.tsx', import.meta.url), 'utf8');
+  const appSrc = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
   check('App holds speed in useState (session only)', appSrc.includes('useState<TimeSpeed>'));
   check('App never writes speed to storage',
     !/localStorage\.setItem\([^)]*timeSpeed/i.test(appSrc));

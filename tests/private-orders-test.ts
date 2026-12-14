@@ -17,24 +17,24 @@ import * as fs from 'node:fs';
 import {
   advanceChainTick,
   CHAIN_INTRO_CARDS,
-} from '../repo/src/game/chains';
-import { sellClosedBusinessStock } from '../repo/src/game/closureSale';
-import { createInitialPrices } from '../repo/src/game/constants';
-import { runUpkeep, CLOSURE_NO_SALE_MONTHS } from '../repo/src/game/classes';
+} from '../src/game/chains';
+import { sellClosedBusinessStock } from '../src/game/closureSale';
+import { createInitialPrices } from '../src/game/constants';
+import { runUpkeep, CLOSURE_NO_SALE_MONTHS } from '../src/game/classes';
 import {
   createFreshGameState,
   gameReducer,
   hydrateGameState,
-} from '../repo/src/game/gameState';
-import { totalWorldGold, totalWorldSilver } from '../repo/src/game/goldLedger';
-import type { GoldStateSlice } from '../repo/src/game/goldLedger';
-import { runMonthlyProcessor } from '../repo/src/game/monthlyProcessor';
-import { getPrivateAdWage, runPrivatePayroll } from '../repo/src/game/privateJobs';
-import { privateBooksNet } from '../repo/src/game/privateBooks';
-import { wholesalePrice } from '../repo/src/game/pricing';
-import { makeSlotKey } from '../repo/src/game/production';
-import { serializeGameState } from '../repo/src/game/save';
-import { sumCitizenWealth } from '../repo/src/game/citizens';
+} from '../src/game/gameState';
+import { totalWorldGold, totalWorldSilver } from '../src/game/goldLedger';
+import type { GoldStateSlice } from '../src/game/goldLedger';
+import { runMonthlyProcessor } from '../src/game/monthlyProcessor';
+import { getPrivateAdWage, runPrivatePayroll } from '../src/game/privateJobs';
+import { privateBooksNet } from '../src/game/privateBooks';
+import { wholesalePrice } from '../src/game/pricing';
+import { makeSlotKey } from '../src/game/production';
+import { serializeGameState } from '../src/game/save';
+import { sumCitizenWealth } from '../src/game/citizens';
 import type {
   BuildingStore,
   Citizen,
@@ -43,7 +43,7 @@ import type {
   GameState,
   ThemeId,
   TransportJob,
-} from '../repo/src/game/types';
+} from '../src/game/types';
 
 let pass = 0;
 let fail = 0;
@@ -1012,7 +1012,7 @@ function monthlyInput(s: GameState, gold: number) {
     private_sale: ['types.ts', 'chains.ts', 'closureSale.ts'],
     private_wage: ['types.ts', 'closureSale.ts', 'monthlyProcessor.ts'],
   };
-  const srcDir = new URL('../repo/src/game/', import.meta.url).pathname;
+  const srcDir = new URL('../src/game/', import.meta.url).pathname;
   const files = fs.readdirSync(srcDir).filter((f) => f.endsWith('.ts'));
   let fenceOk = true;
   const details: string[] = [];

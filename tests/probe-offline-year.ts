@@ -13,14 +13,14 @@ import {
   createFreshGameState,
   gameReducer,
   hydrateGameState,
-} from '../repo/src/game/gameState';
-import { totalWorldGold, totalWorldSilver } from '../repo/src/game/goldLedger';
-import { createSeededRng } from '../repo/src/game/rng';
+} from '../src/game/gameState';
+import { totalWorldGold, totalWorldSilver } from '../src/game/goldLedger';
+import { createSeededRng } from '../src/game/rng';
 import {
   serializeGameState,
   simulateOfflineProgress,
-} from '../repo/src/game/save';
-import type { GameState } from '../repo/src/game/types';
+} from '../src/game/save';
+import type { GameState } from '../src/game/types';
 
 const GENESIS_SEED = 4242;
 const BASE0 = 1767225600000; // 2026-01-01T00:00:00Z

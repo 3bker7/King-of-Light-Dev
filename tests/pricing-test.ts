@@ -23,17 +23,17 @@ import {
   createInitialPrices,
   INFLATION_BASKET_WEIGHTS,
   THEMES,
-} from '../repo/src/game/constants';
-import { computeInflationIndex } from '../repo/src/game/economy';
+} from '../src/game/constants';
+import { computeInflationIndex } from '../src/game/economy';
 import {
   createEmptyHealthState,
   formatCitizenCardHealth,
   runHealthPass,
   DISEASES,
   type HealthPassSlice,
-} from '../repo/src/game/health';
-import { createFreshGameState } from '../repo/src/game/gameState';
-import { totalWorldGold } from '../repo/src/game/goldLedger';
+} from '../src/game/health';
+import { createFreshGameState } from '../src/game/gameState';
+import { totalWorldGold } from '../src/game/goldLedger';
 import {
   bourseTradeSignal,
   clampToPriceBand,
@@ -44,14 +44,14 @@ import {
   materialPriceIndex,
   priceIndex,
   wholesalePrice,
-} from '../repo/src/game/pricing';
-import { makeSlotKey } from '../repo/src/game/production';
-import { runCitizenSpending } from '../repo/src/game/spending';
+} from '../src/game/pricing';
+import { makeSlotKey } from '../src/game/production';
+import { runCitizenSpending } from '../src/game/spending';
 import {
   createEmptyChainState,
   CHAIN_INTRO_CARDS,
-} from '../repo/src/game/chains';
-import { currentOutfit } from '../repo/src/game/wardrobe';
+} from '../src/game/chains';
+import { currentOutfit } from '../src/game/wardrobe';
 import type {
   BourseHistoryMap,
   ChainState,
@@ -59,7 +59,7 @@ import type {
   CitizenIllness,
   Cube,
   PriceMap,
-} from '../repo/src/game/types';
+} from '../src/game/types';
 
 let pass = 0;
 let fail = 0;
@@ -180,7 +180,7 @@ const scaledBasket = (factor: number): PriceMap => {
   const fullPriceHist = (v: number): number[] => [v, v, v, v, v, v, v];
   const risingStock = [1, 2, 3, 4, 5, 6, 7];
   const flatStock = [10, 10, 10, 10, 10, 10, 10];
-  const wh = (wheat: number) => ({ ...ANCHOR, wheat } as unknown as import('../repo/src/game/types').Warehouse);
+  const wh = (wheat: number) => ({ ...ANCHOR, wheat } as unknown as import('../src/game/types').Warehouse);
   const hist = (r: string, prices: number[]): BourseHistoryMap => ({ [r]: prices } as BourseHistoryMap);
   // Buy: wheat at 4 (D 0.80) with a full memory and stock not shrinking.
   const buy = bourseTradeSignal('wheat', { ...ANCHOR, wheat: 4 }, hist('wheat', fullPriceHist(5)), hist('wheat', flatStock), wh(10));

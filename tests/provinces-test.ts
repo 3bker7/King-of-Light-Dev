@@ -1,14 +1,14 @@
 // Noor Al-Shaab — Prompt 7 (provinces / arrival camp) verification harness
 // Run: bun tests/provinces-test.ts
-import { createFreshGameState, gameReducer } from '../repo/src/game/gameState';
+import { createFreshGameState, gameReducer } from '../src/game/gameState';
 import {
   computeProvinces,
   diffProvincesForEvents,
   recordProvinceEvents,
   PALACE_PROVINCE_NAME,
-} from '../repo/src/game/provinces';
-import { getUnhousedQueueApplicantIds, syncArrivalCamp } from '../repo/src/game/arrivalCamp';
-import type { Cube, GameState } from '../repo/src/game/types';
+} from '../src/game/provinces';
+import { getUnhousedQueueApplicantIds, syncArrivalCamp } from '../src/game/arrivalCamp';
+import type { Cube, GameState } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

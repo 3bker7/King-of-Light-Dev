@@ -14,15 +14,15 @@
 // the alert's fields (fs-scan); the anchor holds.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createFreshGameState, gameReducer } from '../repo/src/game/gameState';
+import { createFreshGameState, gameReducer } from '../src/game/gameState';
 import {
   runMizanDetectors,
   sanitizeMizanSnapshotsOnHydrate,
   TREASURY_COVER_FLOOR_MONTHS,
-} from '../repo/src/game/mizanDetectors';
-import { palaceAvailableGold } from '../repo/src/game/mizanGauges';
-import { runMonthlyProcessor, type MonthlyProcessorInput } from '../repo/src/game/monthlyProcessor';
-import type { GameState, MizanMonthSnapshot } from '../repo/src/game/types';
+} from '../src/game/mizanDetectors';
+import { palaceAvailableGold } from '../src/game/mizanGauges';
+import { runMonthlyProcessor, type MonthlyProcessorInput } from '../src/game/monthlyProcessor';
+import type { GameState, MizanMonthSnapshot } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;
@@ -261,18 +261,18 @@ function processorInput(s: GameState, over: Partial<MonthlyProcessorInput> = {})
 
 // ---------- F. Fences: display only, nothing decides on it ----------
 {
-  const detSrc = readFileSync(join(process.cwd(), 'repo/src/game/mizanDetectors.ts'), 'utf8');
+  const detSrc = readFileSync(join(process.cwd(), 'src/game/mizanDetectors.ts'), 'utf8');
   const importLines = detSrc.split('\n').filter((l) => l.startsWith('import'));
   check('F: the detectors module imports types only (cannot move a coin)', importLines.length > 0 && importLines.every((l) => l.startsWith('import type')), importLines.join(' | '));
 
   const readers: string[] = [];
   for (const f of ['spending.ts', 'chains.ts', 'payroll.ts', 'classes.ts', 'needs.ts', 'businessSignals.ts', 'livingAllowance.ts', 'pricing.ts', 'wageSettlement.ts', 'economy.ts', 'advisor.ts']) {
-    const src = readFileSync(join(process.cwd(), 'repo/src/game', f), 'utf8');
+    const src = readFileSync(join(process.cwd(), 'src/game', f), 'utf8');
     if (src.includes('treasuryCoverMonths') || src.includes('treasuryOutflow') || src.includes('treasury_stress')) readers.push(f);
   }
   check('F: no decision system reads the alert fields', readers.length === 0, readers.join(','));
 
-  const panel = readFileSync(join(process.cwd(), 'repo/src/components/BoursePanel.tsx'), 'utf8');
+  const panel = readFileSync(join(process.cwd(), 'src/components/BoursePanel.tsx'), 'utf8');
   // Actionable deep-links (owner rulings 22:23 + 22:26): the six «وجهتك»
   // lines moved from per-detector inline conditionals
   // (`{d.id === 'treasury_stress' && '…'}`) into the DETECTOR_DESTINATION

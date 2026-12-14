@@ -1,7 +1,7 @@
 // Noor Al-Shaab — V5 Prompt 1 Part 2 (daily schedules) truth audit
 // Run: bun tests/schedules-test.ts
-import { createFreshGameState } from '../repo/src/game/gameState';
-import { getCitizenShift, getSchedulePhase } from '../repo/src/game/schedules';
+import { createFreshGameState } from '../src/game/gameState';
+import { getCitizenShift, getSchedulePhase } from '../src/game/schedules';
 
 let pass = 0;
 let fail = 0;

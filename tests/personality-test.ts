@@ -1,6 +1,6 @@
 // Noor Al-Shaab — V5 Prompt 5 personality/memory/opinion harness (real modules, no UI)
 // Run: bun tests/personality-test.ts
-import { createFreshGameState, hydrateGameState } from '../repo/src/game/gameState';
+import { createFreshGameState, hydrateGameState } from '../src/game/gameState';
 import {
   addCitizenMemory,
   computeOpinionDrift,
@@ -9,10 +9,10 @@ import {
   memoryTextAr,
   opinionBandAr,
   type CitizenMemory,
-} from '../repo/src/game/personality';
-import { selectPrayerAttendees } from '../repo/src/game/prayer';
-import { serializeGameState } from '../repo/src/game/save';
-import type { Citizen, CitizenTraits, GameState } from '../repo/src/game/types';
+} from '../src/game/personality';
+import { selectPrayerAttendees } from '../src/game/prayer';
+import { serializeGameState } from '../src/game/save';
+import type { Citizen, CitizenTraits, GameState } from '../src/game/types';
 
 let pass = 0;
 let fail = 0;

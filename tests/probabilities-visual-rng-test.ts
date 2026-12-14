@@ -34,15 +34,15 @@ function check(name: string, cond: boolean, detail = '') {
 
 // 1. Ownership scan (no import of the new module needed — fails on the old tree).
 for (const rel of ['src/world3d/peopleAgents.ts', 'src/world3d/WorldEngine.ts']) {
-  const text = readFileSync(new URL(`../repo/${rel}`, import.meta.url), 'utf8');
+  const text = readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
   const hits = (text.match(/Math\.random/g) ?? []).length;
   check(`ownership: ${rel} has no bare Math.random`, hits === 0, `found ${hits}`);
 }
 
 // 2 + 3. Declared law + distribution of the owned stream.
-let mod: typeof import('../repo/src/world3d/visualRng') | null = null;
+let mod: typeof import('../src/world3d/visualRng') | null = null;
 try {
-  mod = await import('../repo/src/world3d/visualRng');
+  mod = await import('../src/world3d/visualRng');
 } catch {
   mod = null;
 }
