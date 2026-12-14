@@ -1,0 +1,543 @@
+# ChatGPT's answer, recorded as its output and not as a finding
+
+**This file is the outside pass's output, quoted as received. Nothing in it is a finding. Nothing in it has been measured
+here. Each item counts only after it has been measured in the model on the same seeds, and anything that does not measure
+better is recorded as rejected with the number that rejected it.**
+
+What was sent: a brief describing the project and asking for the six most valuable things to build or fix next, ranked by
+what is worth measuring first, followed by six of the model's own notes, condensed from the compiled file at
+`docs/COMPILED-FOR-OUTSIDE-REVIEW-2026-12-14.md`, because the full 18,625-word compile locked the page when pasted. The
+conversation: https://chatgpt.com/c/6b1f99ff-aec4-83e9-b3d5-7d8c6d419d50
+
+Sent on 2026-12-14 in a temporary chat, so it is not kept in the account's history. Page chrome and my own prompt have been
+removed; the answer below is as received.
+
+---
+
+Rank taxation fixes
+Free offer
+You said:
+I am going to give you a compiled set of documents from a project of mine and ask for one thing back. Brief first, then the documents.
+
+THE PROJECT. I am building a kingdom simulation: a pre-modern economy where every household decides for itself, and a ruler (the player) taxes, spends, grants concessions and builds. The model is a TypeScript port of a Python reference, and everything in the documents was measured by running it. The world has households, land, a harvest, a food market, workshops, wages, a crown treasury, relief to the poor, politics (legitimacy, elite loyalty, riots, flight), and a tax that is a flat rate on household income above a threshold counted in essentials baskets.
+
+WHAT I HAVE BEEN DOING. Over the last weeks I have measured the model's behaviour one question at a time, written each measurement up as a short note, and built small modules for mechanisms that were missing. The documents are those notes, in the order written, with the wrong figures left visible where I corrected myself.
+
+WHAT I WANT FROM YOU. Read the documents and answer one question: what are the six most valuable things to build or fix next in this model, ranked by how much they would change what the simulation can say, with a one-paragraph reason for each and the test that would prove it worked. Be concrete about mechanism, not about presentation. Where the documents already show a defect, say so rather than proposing something new. Where a proposal would need a number the model does not have, say which number and how it would be measured.
+
+WHAT I WILL DO WITH THE ANSWER. Nothing you say counts as a finding. Each item will be measured in the model on the same seeds, and adopted only if it measures better there. So rank by what is worth measuring first, not by what sounds best.
+
+THE DOCUMENTS FOLLOW.
+
+---
+
+
+(For length, this is a condensed set of six notes from the compiled file; the rest are measurement notes of the same kind.)
+
+
+
+===== WHERE-THE-SIX-CANDIDATES-STAND.md =====
+
+# Where the six candidates stand
+
+One page for the six improvements the outside pass ranked, each with the gate it was given before it ran, what the gate
+returned, and the one thing about it that is still unproven. Every test count is from a run of that file today.
+
+| # | candidate | gate, written before the run | result | verdict |
+|---|---|---|---|---|
+| 1 | a balance sheet per household | two kingdoms with the same total wealth and different distributions should behave differently | run since: two kingdoms 1.9% apart in total net wealth (579 and 591 coin) collected tax 10.2x apart over forty years (35.10 and 3.43) while nearly equal in the fortieth year (4.03 and 3.74); the pass itself measured the tax base instead (cash 0.6 against net wealth 94.0 coin at year forty) | **adopted; its gate passes on the record, not the year** |
+| 2 | political decisions leave a permanent mark | matched kingdoms, and the year each variable first diverges | passes: the concession moves the effective rate 0.1800 to 0.1350, treasury at year two or six, prices at three or seven, poverty at thirty-one or fifty-nine | **adopted; its first "before" was wrong and is corrected** |
+| 3 | a household welfare reading instead of one poverty number | two kingdoms the headline calls the same must be different societies | passes: 1.19 points apart on the headline, 8.3 points apart in chronic poverty, 4.7 in hunger | **adopted** |
+| 4 | a memory for each social group | two groups identical today, different records | passes: same two landless households today, 14 against 16 years of need and 5 against 8 in the longest run | **adopted** |
+| 5 | a real public finance system | equal revenue, unequal steadiness; the bills bite; one instrument cannot be tested | passes 5 of 5 seeds on both gates, but the spread is arithmetic: a grain share falls exactly as far as the harvest | **adopted, the gate is weak** |
+| 6 | class mobility beyond birth, death and land | movement exists; the wealth ordering is not handed on; children against parents | first two pass 5 of 5; the third cannot be asked, because nothing links a child to a parent | **adopted for what it can read** |
+
+| # | what landed | commit | tests |
+|---|---|---|---|
+| 1 | EconomyHouseholdBalanceSheet.ts | 50c66ae | 18 |
+| 2 | EconomyDivergenceTrace.ts | 4143e3b | 19 |
+| 3 | EconomyHouseholdWelfare.ts | ecd2301 | 36 |
+| 4 | EconomyGroupMemory.ts | 3c08044 | 38 |
+| 5 | EconomyPublicFinance.ts | 7b9a0f5 | 30 |
+| 6 | EconomyClassMobility.ts | 81db9cb | 24 |
+
+Plus the poverty fix itself, measured again on the current model: EconomyMeasuredRelief.ts, 27 tests, and on a fresh
+copy of the current source it takes the poverty median from 19.2% with no line to 0.0% at years forty, eighty and a
+hundred and twenty, with one seed of ten at 18.5% at year forty because the line hit its spending cap.
+
+## The one thing unproven in each
+
+1. **The balance sheet's gate passes on the record, not the year.** Two kingdoms 1.9% apart in total wealth collected
+   tax 10.2x apart over forty years and are nearly equal in the fortieth; why one taxed steadily and the other barely
+   taxed at all is not diagnosed yet.
+2. **The trace is a reading, not a cause.** It says which variable moved first; it does not say the concession caused it,
+   and its first "before" came from a stale copy and was corrected.
+3. **The asset-poor category counts nobody** in this model: zero households in every seed at year forty.
+4. **The influence field is a stand-in** (the group's share of adults), and no concession or promise exists in the model
+   to exercise those parts of the account.
+5. **The instruments are not wired**, and the shocks are the caller's percentages, not the model's own bad harvest.
+6. **Apprenticeship, schooling opening a trade, marriage across class: none of it exists.** The pass measured the
+   movement that exists; it did not add a way to move.
+
+## What none of the six did
+
+None of them is wired into the model, because the standing rule is new files only. Each is a module with tests and a
+measured before-and-after, ready for the day a change to the working copy is authorised. The three decisions that would
+let the model use any of it are the same three that have been waiting: the wage share, the game's batch speed, and the
+tax.
+
+
+===== THE-WAGE-RULE-IS-THERE-AND-A-YEAR-WITH-NO-FIRMS-KILLS-IT.md =====
+
+# The wage rule is there, and a year with no firms kills it
+
+The labour market does not clear. Firms asked for 90.1 units of labour against 24 available, twenty-four people were
+matched and none was paid, and the shortage never raised the wage. This is the answer to why.
+
+## The rule is there
+
+laborMarket() in the model reads, in effect:
+
+
+ratio = demand / supply
+wage_town = clip(wage_town * ratio ^ wage_adjust, floor, 6.0)
+
+
+That is a wage that answers a shortage: demand three times supply multiplies the wage by about 1.39 at the model's
+adjustment of 0.25. The mechanism exists, it is the one the comment says it is, and there is no other writer of the wage
+in a headless run.
+
+## And it is killed by its own arithmetic
+
+Traced year by year, one kingdom, at a wage floor of zero:
+
+| year | demand | wage before | wage after |
+|---|---|---|---|
+| 1 | 0 | 0.900 | 0.900 |
+| 2 | **0** | 0.900 | **0.000** |
+| 3 | 0 | 0.000 | 0.000 |
+| 4 to 80 | any | 0.000 | **0.000** |
+
+A year with no firms has no demand, the ratio is zero, and **the wage is multiplied by zero. Zero is absorbing**: every
+later year multiplies zero by something, and the wage never comes back. The shortage in year thirty cannot raise a wage
+that is already nothing, because the rule updates the wage from the wage.
+
+At the setting the model ships with, a floor of 0.35 baskets, the same trace reads 0.900 to 0.2939 in year two, then
+0.2676, 0.2775, 0.3243, 0.3267: **the floor is the only thing that recovers the wage**, and it recovers it because it is
+the only term that does not depend on the wage's own last value.
+
+So the answer to the question asked is: a rule that is there, and overridden by its own arithmetic. Not missing, not
+disabled by another system, and not a design decision: a multiplicative update from a value that can reach zero.
+
+## What the model does if the wage is allowed to move
+
+One line, in a throwaway copy: a year with no demand leaves the wage where it is. Five seeds, eighty years, medians, all
+runs from one tree with the patched tree carrying a marker.
+
+| variant | wage share | town wage | employed | people paid | poverty | population | firms |
+|---|---|---|---|---|---|---|---|
+| as it stands, floor 0 | 0.0% | 0.000 | 27 | 0 | 9.5% | 297 | 9 |
+| as it stands, floor 0.35 | 15.8% | 2.342 | 24 | 26 | 6.7% | 346 | 11 |
+| demand guard, floor 0 | **10.0%** | 0.659 | 30 | 40 | **6.9%** | 303 | 13 |
+| demand guard, floor 0.35 | 13.9% | 0.938 | 18 | 23 | 8.1% | 329 | 4 |
+
+With the guard and no floor at all, the wage finds a level of its own, 0.659, pays 10.0% of income in wages, pays forty
+people rather than twenty-six, and leaves poverty at 6.9% against the floor's 6.7%. **The floor is not needed for the
+poor; it is masking a bug.**
+
+## What is his to decide, and what is mine to report
+
+- **The one-line guard is not a fix I can make.** It changes the working copy, and the standing rule is new files only.
+  It is measured, it is one line, and it is in the note.
+- **Whether the kingdom should have a wage floor at all is a design decision**, and the table above is the first
+  measurement of what the model does without one when the wage is not dead.
+- **The deeper question is not this bug.** Even with the guard, firms demand far more labour than exists and the wage
+  settles where it settles: this model matches hands to firms and pays them, but it does not ration work by price. That
+  is a design question about the labour market, not a defect with a one-line answer.
+
+## What is honest about it
+
+- **Five seeds, one horizon, no ruler.** The floor is set from outside and held.
+- **The guard changes more than the bug**: at a floor of 0.35 it also lowers the wage share from 15.8% to 13.9%, because
+  the wage no longer falls to zero and recovers differently. The comparison at floor 0.35 is between two different
+  
+Show more
+Worked for 7s
+ChatGPT said:
+Six highest-value next steps — ranked by expected change in explanatory power
+
+My ranking is based on one criterion: how much additional economic behaviour the model could explain after the change, not how many tests it adds or how impressive the resulting module looks.
+
+There is an important distinction throughout: several mechanisms have already been implemented and tested in isolated modules, but have not been connected to the working simulation. Rebuilding them would waste effort. The next step is integration, causal testing, and correcting demonstrated defects.
+
+1. Make taxation a coherent, economically viable system across both simulation engines
+
+Highest priority Demonstrated defect
+
+The model currently has two different realities. The game-tree certification path still withholds tax from private wages, allowing a punitive rate to destroy its own tax base and collect zero. The Noor Brain implementation adds land, adult and harvest bases, but its weights (10%, 5%, 5% of the ruler's rate) are design assumptions rather than measured economic relationships. The resulting 45% rate produces 85.7% poverty. This is not a successful resolution of taxation; it replaces a disappearing revenue base with potentially destructive taxation. The next development should establish consistent tax assessment, liability, collection, liquidity constraints and incidence across both engines, while distinguishing income, land wealth and harvest value. Avoid taxing the same economic value twice, and distinguish assessed liability from collectible cash.
+
+Proof test:
+
+Run identical seeds and initial conditions through both engines.
+
+Compare household-level liabilities, actual payments, unpaid liabilities and treasury receipts.
+
+Test rates of 10%, 15%, 30% and 45%.
+
+Test thresholds of 1, 2 and 3 essentials baskets.
+
+Measure poverty, chronic poverty, births, deaths, migration, household wealth and business survival.
+
+Verify that higher rates cannot silently produce zero revenue because the taxable base disappears.
+
+Verify that increased collections do not conceal catastrophic household impoverishment.
+
+Missing measurement: The economically defensible weights for land and harvest taxation. Measure the distribution of household disposable income, land-derived income and harvest-derived income, including how much of each is necessary for subsistence.
+
+The objective is not to maximize revenue. It is to make taxation an instrument whose economic consequences the simulation can actually explain.
+
+2. Repair and properly characterize the labour market, including the wage-floor paradox
+
+Very high priority Bug already corrected; new defect remains untested
+
+The zero-wage absorbing-state defect has already been corrected with a demand guard. Do not spend another development cycle rediscovering or reimplementing that fix. The new evidence is more interesting: a 0.35-basket wage floor produces 8.1% poverty, compared with 6.9% without a floor, while a 0.9-basket floor produces 4.4%. The relationship is non-monotonic. This suggests that wages, business survival, labour demand and employment interact in ways that cannot be understood by looking at the wage alone. The next step is to investigate the actual labour allocation mechanism: how many workers firms want, how many are available, how wages affect profitability, and how workers are selected when demand exceeds supply. Price-based rationing remains a design question, not an established defect.
+
+Proof test:
+
+Run the same seeds with:
+
+Wage floors: 0, 0.35, 0.6, 0.9 and additional intermediate values.
+
+Wage adjustment enabled and disabled.
+
+Labour demand below, equal to and above labour supply.
+
+Measure:
+
+Average real wages.
+
+Employment and unemployment.
+
+Unfilled labour demand.
+
+Firm formation and closure.
+
+Wage share of household income.
+
+Poverty and chronic poverty.
+
+Business profitability and investment.
+
+Population changes.
+
+Test whether the results remain consistent across multiple seeds and longer horizons.
+
+Missing measurement: The elasticity of labour demand with respect to wages and the relationship between wages and firm productivity. These should be estimated from controlled model experiments rather than assigned arbitrary values.
+
+3. Connect household balance sheets to actual economic decisions
+
+Very high priority Module already built; integration missing
+
+The balance-sheet experiment exposes a fundamental limitation in interpreting household wealth. Two kingdoms with total wealth differing by only 1.9% collected 10.2 times different tax revenues over forty years, yet their year-forty tax collections were nearly equal. At year forty, one balance-sheet measurement also found cash of 0.6 against net wealth of 94.0 coins. These are economically different quantities. A household can own land, possess productive assets, have outstanding obligations and still lack the cash needed to purchase food or pay taxes. The existing EconomyHouseholdBalanceSheet.ts should therefore be connected to actual household decisions rather than remaining a separate analytical module. The important missing relationship is between wealth composition, liquidity, income generation, consumption, investment and survival. This would let the simulation distinguish a wealthy but cash-poor household from a genuinely prosperous one.
+
+Proof test:
+
+Construct matched kingdoms with:
+
+Equal aggregate net wealth but different distributions.
+
+Equal net wealth but different cash holdings.
+
+Equal cash but different productive assets.
+
+Equal income but different debt and obligations.
+
+Measure household consumption, unpaid taxes, business formation, investment, land transfers, default or distress, mortality and migration over 40, 80 and 120 years.
+
+The key requirement is that the differences emerge through household decisions, not through manually assigned outcome bonuses.
+
+Missing measurement: Household liabilities, asset depreciation, asset-specific returns and the conversion of productive assets into spendable cash. If debt does not yet exist, do not invent a debt balance; first establish which obligations the existing economy actually supports.
+
+4. Turn public finance into an endogenous system that responds to economic shocks
+
+High priority Module already built; incomplete integration
+
+EconomyPublicFinance.ts has passed its existing tests, but its most important weakness is explicitly documented: its instruments are not wired into the simulation, and its shocks are percentages supplied by the caller rather than generated by the economy. Its grain-share instrument also falls exactly as far as the harvest, making the observed revenue spread largely arithmetic. That does not yet demonstrate that the kingdom can finance itself through a bad harvest, maintain spending or recover from fiscal stress. Connect the existing instruments to actual treasury receipts and expenditure decisions. The system should distinguish recurring revenue, volatile revenue, committed expenditure, emergency expenditure and reserves. Most importantly, a poor harvest should simultaneously affect food availability, prices, household consumption, market activity and crown receipts. This is where public finance becomes an economic mechanism rather than a collection of accounting formulas.
+
+Proof test:
+
+Run matched kingdoms with identical starting conditions and introduce:
+
+Normal harvests.
+
+Consecutive poor harvests.
+
+Severe isolated harvest failures.
+
+Recovery years.
+
+Different initial treasury reserves.
+
+Compare a fixed tax-only policy against policies using the existing public-finance instruments.
+
+Measure:
+
+Revenue volatility.
+
+Treasury depletion.
+
+Relief-payment continuity.
+
+Household food availability.
+
+Food prices.
+
+Poverty and mortality.
+
+Recovery time.
+
+Unpaid obligations.
+
+Repeat across at least five seeds and multiple shock sequences.
+
+Missing measurement: The empirical relationship between harvest shortfalls and food-market supply, food prices and household purchasing power. The model should derive the shock from its harvest process rather than assume that a caller-provided percentage represents a realistic bad harvest.
+
+5. Connect household welfare and social-group memory to relief and political consequences
+
+High priority Modules already built; welfare-system weakness demonstrated
+
+The existing welfare and group-memory modules add something the headline poverty number cannot provide: they distinguish households experiencing temporary hardship from households enduring chronic deprivation. The measured differences are meaningful: two kingdoms only 1.19 percentage points apart on headline poverty differ by 8.3 points in chronic poverty and 4.7 points in hunger. Likewise, identical households today can have different histories of need, including 14 versus 16 years of need and different longest deprivation periods. However, the relief experiment reveals another important problem: with the current relief line, median poverty falls from 19.2% to zero at several measured horizons, while one seed remains constrained by the spending cap. This raises questions about the fiscal sustainability and targeting of relief. Integrate welfare measurement with relief allocation, household history and the political system. A household repeatedly experiencing hunger should not be treated as equivalent to one that has just experienced a single bad year. Equally, relief should not become an unexplained mechanism that permanently eliminates poverty without revealing its fiscal cost.
+
+Proof test:
+
+Compare matched kingdoms under:
+
+No relief.
+
+Existing relief.
+
+Relief targeted by current deprivation.
+
+Relief informed by accumulated deprivation history.
+
+Measure:
+
+Chronic poverty.
+
+Hunger frequency.
+
+Duration of deprivation.
+
+Household recovery.
+
+Relief received per household.
+
+Treasury sustainability.
+
+Tax burden.
+
+Riots, legitimacy and elite loyalty.
+
+Long-term population outcomes.
+
+Include households with zero income and empty-household treatment explicitly in the tests.
+
+Missing measurement: The relationship between deprivation duration and subsequent mortality, migration, productivity and political instability. Do not assign arbitrary penalties for chronic poverty; estimate these relationships through controlled experiments or a separately justified behavioural specification.
+
+6. Build genuine intergenerational mobility and connect it to social-group influence
+
+Important structural expansion Existing module; missing mechanisms identified
+
+EconomyClassMobility.ts demonstrates that some movement already exists, but its strongest test cannot even be performed: there is no relationship linking children to their parents. The model currently has no apprenticeship system, no education opening access to trades and no mechanism for marriage across social classes. Consequently, it cannot properly explain whether a household's economic position is inherited, overcome through opportunity or changed through social connections. This matters particularly in a long-running kingdom simulation: a society can have the same current wealth distribution under two very different histories of opportunity. Extend the existing mobility module by introducing persistent family lineage and a small number of economically meaningful transition mechanisms. Connect those transitions to the existing social-group memory and influence systems, but do not treat group population share as actual political influence. Real influence should depend on an observable ability to affect decisions, access concessions or organize collective action.
+
+Proof test:
+
+Run matched kingdoms with:
+
+No additional mobility mechanisms.
+
+Apprenticeship.
+
+Education opening access to selected trades.
+
+Marriage across class.
+
+Combinations of these mechanisms.
+
+Measure:
+
+Parent-child wealth correlation.
+
+Parent-child occupation correlation.
+
+Intergenerational land ownership.
+
+Class-transition rates.
+
+Access to skilled employment.
+
+Household income distribution.
+
+Group representation and influence.
+
+Long-term inequality across generations.
+
+Test over enough generations for inheritance and opportunity to produce measurable differences.
+
+Missing measurements: Inheritance probabilities, apprenticeship completion rates, education costs, occupational entry requirements, marriage patterns and the actual relationship between social-group resources and political influence. These should not be invented simply to make mobility tests pass.
+
+Final ranking and development decision
+
+Rank
+
+	
+
+Development priority
+
+	
+
+Existing work to reuse
+
+	
+
+Principal unresolved question
+
+
+
+
+1
+
+	
+
+Coherent taxation across engines
+
+	
+
+EconomyRulerTaxBases.ts
+
+	
+
+Can taxation raise sustainable revenue without destroying its base?
+
+
+
+
+2
+
+	
+
+Labour-market economics
+
+	
+
+Wage guard
+
+	
+
+What actually determines employment, wages and firm survival?
+
+
+
+
+3
+
+	
+
+Household balance sheets
+
+	
+
+EconomyHouseholdBalanceSheet.ts
+
+	
+
+How do liquidity and wealth composition change decisions?
+
+
+
+
+4
+
+	
+
+Endogenous public finance
+
+	
+
+EconomyPublicFinance.ts
+
+	
+
+Can the kingdom survive internally generated fiscal shocks?
+
+
+
+
+5
+
+	
+
+Welfare, relief and social memory
+
+	
+
+EconomyHouseholdWelfare.ts, EconomyGroupMemory.ts
+
+	
+
+How does prolonged deprivation change household and political outcomes?
+
+
+
+
+6
+
+	
+
+Intergenerational mobility
+
+	
+
+EconomyClassMobility.ts
+
+	
+
+Can children escape or inherit their parents' economic position?
+
+Three rules I would impose before starting these six
+
+1. Do not confuse a passing module with a working economic system.
+
+A module can have 100 passing tests and still contribute nothing to the simulation if its outputs never influence actual household or ruler decisions.
+
+2. Separate defects from design choices.
+
+Zero wages becoming permanently absorbing: defect, already corrected.
+
+Wage-floor non-monotonicity: measured behaviour requiring explanation.
+
+Wage-based tax disappearing at punitive rates: demonstrated defect in the game-tree implementation.
+
+Arbitrary land and harvest tax weights: unvalidated design choices.
+
+Missing parent-child relationships: missing mechanism, not a failed test.
+
+Public-finance shocks supplied externally: incomplete endogenous modelling.
+
+3. Preserve causal attribution.
+
+Use the same seeds, initial conditions and simulation horizons. Change one mechanism at a time before testing combinations. Record the first divergence, the intermediate variables and the final outcome. Do not accept a better poverty number if it comes at the cost of unexplained deaths, destroyed firms or a depleted treasury.
+
+My strongest recommendation: Start with taxation, but do not immediately tune tax rates. First establish that the same household-level economic events produce consistent liabilities and collections in both engines. Then move to labour-market interactions and balance-sheet integration.
+
+The largest opportunity here is not adding more economic variables. It is making the existing variables interact causally, so the simulation can explain why a kingdom becomes prosperous, unequal, unstable or impoverished rather than merely reporting that it did.
+
+As this conversation gets longer, ChatGPT may lose track of details from earlier in the chat. Upgrade for more context in every conversation.
+Upgrade to Plus
+ChatGPT is AI and can make mistakes. Check important info.
+Latest response
+
+
+
+
+Think
