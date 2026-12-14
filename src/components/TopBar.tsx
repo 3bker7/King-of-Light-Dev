@@ -386,8 +386,8 @@ export function TopBar({
         >
           <Users className="w-3.5 h-3.5 text-[#F2CA6B]" />
           <span className="text-xs font-bold tabular-nums-latin">
-            <span className="max-sm:hidden">{state.population}</span>
-            <span className="sm:hidden">{compactNum(state.population)}</span>
+            <span className="max-sm:hidden">{(state.citizens ?? []).length}</span>
+            <span className="sm:hidden">{compactNum((state.citizens ?? []).length)}</span>
           </span>
         </button>
 

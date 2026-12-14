@@ -152,7 +152,7 @@ function PopulationBody({
         </button>
         <p className="text-sm font-bold mb-2">
           السجل المدني — المسجلون:{' '}
-          <span className="tabular-nums-latin">{state.population}</span>، اضغط أي
+          <span className="tabular-nums-latin">{citizens.length}</span>، اضغط أي
           مواطن لفتح بطاقته.
         </p>
         {citizens.length === 0 ? (

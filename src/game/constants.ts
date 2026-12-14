@@ -766,7 +766,7 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
       { resource: 'water', amount: 1 },
     ],
     workers: 1,
-    unlockLevel: 2,
+    unlockLevel: 1,
   },
   mill: {
     id: 'mill',
@@ -779,7 +779,7 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
     outputAmount: 2,
     inputs: [{ resource: 'wheat', amount: 2 }],
     workers: 1,
-    unlockLevel: 2,
+    unlockLevel: 1,
   },
   restaurant: {
     id: 'restaurant',
@@ -1106,7 +1106,7 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
     materialCosts: { wood: 2, stone: 1 },
     cycleSeconds: null,
     workers: 1,
-    unlockLevel: 2,
+    unlockLevel: 1,
   },
   grand_market: {
     id: 'grand_market',

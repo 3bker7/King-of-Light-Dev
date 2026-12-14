@@ -23,7 +23,13 @@ export function goldLedgerSummary(
   ledger: readonly LedgerEntry[] | undefined,
   recentLimit = 30
 ): GoldLedgerSummary {
-  const entries = Array.isArray(ledger) ? ledger : [];
+  const all = Array.isArray(ledger) ? ledger : [];
+  // V3.224 (Instinct playtest): this panel is the TREASURY ledger.
+  // Opening endowments for palace/bank/citizens and non-treasury
+  // transfers (logged at 0) must not inflate treasury in/out totals.
+  const entries = all.filter(
+    (e) => e && typeof e.labelAr === 'string' && e.labelAr.includes('خزينة المملكة')
+  );
   let inTotal = 0;
   let outTotal = 0;
   for (const e of entries) {
@@ -304,7 +310,7 @@ export function populationDashboard(state: GameState): PopulationDashboard {
   const sick = citizens.filter((c) => c.illness).length;
 
   const stats: PopulationStat[] = [
-    { id: 'total', labelAr: 'إجمالي السكان', value: state.population },
+    { id: 'total', labelAr: 'إجمالي السكان', value: citizens.length },
     { id: 'workers', labelAr: 'العمال', value: workers },
     {
       id: 'unemployed',

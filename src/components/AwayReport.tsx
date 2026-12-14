@@ -74,7 +74,7 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
               <div className="tabular-nums-latin text-[11px]">
                 إنتاج محسوب: {formatDurationArabic(absence.productionSeconds)} · تسويات يومية {absence.dailySettlements} · شهرية {absence.monthlySettlements}
                 {absence.dailyWagePaidSilver > 0
-                  ? ` · أجور يومية ${absence.dailyWagePaidSilver} فضة`
+                  ? ` · أجور يومية ${(absence.dailyWagePaidSilver / 100).toFixed(2)} ذهب (${absence.dailyWagePaidSilver} فضة)`
                   : ''}
                 {absence.chainTradeQty > 0
                   ? ` · صفقات سلاسل ${absence.chainTradeQty}`

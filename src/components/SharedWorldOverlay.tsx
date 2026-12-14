@@ -385,7 +385,7 @@ export function SharedWorldOverlay({
               <div className="p-2 rounded-lg bg-[#F5E9CE] flex items-center justify-between">
                 <span className="text-[#6F5C43]">السكان</span>
                 <span className="font-extrabold text-[#2B2118] tabular-nums-latin">
-                  {state.population}
+                  {(state.citizens ?? []).length}
                 </span>
               </div>
 

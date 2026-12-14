@@ -1619,7 +1619,7 @@ export function Inspector({
                 {STRINGS.populationLabel}
               </span>
               <span className="font-extrabold text-[#2B2118] tabular-nums-latin">
-                {state.population}
+                {(state.citizens ?? []).length}
               </span>
             </div>
             <div className="flex items-center justify-between">
