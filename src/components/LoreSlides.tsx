@@ -154,6 +154,22 @@ function Scene({ kind }: { kind: string }) {
   );
 }
 
+/** Realistic Flow/Gemini photo for the slide, when the file has
+ *  been downloaded into public/lore/<slide-id>.webp. Until then
+ *  (or if a file is missing) the drawn scene is the fallback, so
+ *  the story never shows a broken image. Ahmed 2026-12-14 asked
+ *  why Gemini images are realistic but the game shows 2D cartoon:
+ *  the photos were never downloaded into the game — this is the
+ *  slot they land in, replacing the 2D scene slide by slide. */
+function SlidePhoto({ slide }: { slide: LoreSlide }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <Scene kind={slide.scene} />;
+  return (
+    <img className="lore-photo" src={`/lore/${slide.id}.webp`}
+      alt="" draggable={false} onError={() => setFailed(true)} />
+  );
+}
+
 export function LoreSlides({ onDone, onSkip, onPrevChapter, onNextChapter,
   hasPrevChapter = false, hasNextChapter = false,
   slides = LORE_CH1P1, heading = 'الفصل الأول — الجزء الأول', lastLabel = 'إنهاء القصة' }: {
@@ -207,17 +223,20 @@ export function LoreSlides({ onDone, onSkip, onPrevChapter, onNextChapter,
         <button type="button" className="lore-skip"
           onClick={onSkip ?? onDone}>{SKIP_STORY_TEXT}</button>
       </div>
+      <div className="lore-progress" aria-hidden="true">
+        <i style={{ width: `${((i + 1) / slides.length) * 100}%` }} />
+      </div>
       <div className="lore-image-wrap">
         <button type="button" className="lore-side lore-side-right" aria-label="السابق"
           disabled={i === 0} onClick={() => setI(Math.max(0, i - 1))}>
           <ChevronRight className="h-5 w-5" /></button>
         <div className="lore-image" key={slide.id} onClick={next}>
-          <Scene kind={slide.scene} />
+          <SlidePhoto slide={slide} />
         </div>
         <button type="button" className="lore-side lore-side-left" aria-label="التالي" onClick={next}>
           <ChevronLeft className="h-5 w-5" /></button>
       </div>
-      <div className="lore-text">
+      <div className="lore-text" key={`t-${slide.id}`}>
         <h2>{slide.title}</h2>
         <p>{slide.text}</p>
       </div>

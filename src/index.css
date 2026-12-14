@@ -688,34 +688,58 @@ button:active {
 
 /* Lore slides Ch1P1 (Ahmed 2026-12-14): majestic static animation,
    text under image, big clear font, phone-safe. */
-.lore-slides{width:100%;max-width:560px;margin:0 auto;color:#FBF3DF}
-.lore-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-weight:800;color:#FFE9A8}
-.lore-heading{flex:1;text-align:center}
+/* Story presentation (Ahmed 2026-12-14: full chic presentation).
+   Owner phone shot showed heading wrapping vertically, skip
+   overlapping, small cartoon image, next button cut off: the
+   entry brand shrinks while the story plays, the photo is the
+   hero, text stays UNDER the image, nav never leaves the card. */
+.entry-shell:has(.lore-slides){padding:10px 12px 14px}
+.entry-shell:has(.lore-slides) .entry-kicker,.entry-shell:has(.lore-slides) .entry-tagline,.entry-shell:has(.lore-slides) .entry-divider{display:none}
+.entry-shell:has(.lore-slides) .entry-title{font-size:30px;line-height:1.15}
+.entry-card:has(.lore-slides){margin-top:10px;padding:14px;border-radius:24px;border-color:rgba(245,192,78,.55);background:linear-gradient(180deg,rgba(10,42,37,.97),rgba(6,26,23,.97));box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,233,168,.18)}
+.lore-slides{width:100%;max-width:560px;margin:0 auto;color:#FBF3DF;box-sizing:border-box}
+.lore-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-weight:800;color:#FFE9A8}
+.lore-heading{order:-1;flex:1 1 100%;text-align:center;font-size:15px;letter-spacing:.4px;color:#FFE9A8;white-space:nowrap}
 .lore-chapter-boxes{display:flex;gap:6px}
-.lore-chapter-box{font-size:13px;font-weight:800;color:#FFE9A8;background:rgba(10,20,40,.55);border:1px solid rgba(245,192,78,.6);border-radius:10px;padding:6px 10px;white-space:nowrap}
+.lore-chapter-box{font-size:13px;font-weight:800;color:#FFE9A8;background:rgba(10,20,40,.55);border:1px solid rgba(245,192,78,.6);border-radius:999px;padding:7px 12px;white-space:nowrap;transition:transform .15s,background .15s}
+.lore-chapter-box:active{transform:scale(.96)}
 .lore-chapter-box:disabled{opacity:.3}
-.lore-skip{color:#F5C04E;opacity:.75;font-weight:700;padding:6px 10px}
-.lore-image{border-radius:18px;overflow:hidden;border:2px solid rgba(245,192,78,.45);box-shadow:0 18px 50px rgba(0,0,0,.5);cursor:pointer}
-.lore-scene-svg{display:block;width:100%;aspect-ratio:16/9;animation:lore-zoom 9s ease-in-out infinite alternate}
+.lore-skip{color:#F5C04E;font-weight:800;padding:7px 12px;border-radius:999px;border:1px solid rgba(245,192,78,.35);background:rgba(245,192,78,.08)}
+.lore-progress{height:4px;border-radius:99px;background:rgba(251,243,223,.16);overflow:hidden;margin-bottom:12px}
+.lore-progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#C9962E,#FFE9A8);transition:width .45s ease}
+.lore-image{width:min(100%,400px);margin:0 auto;border-radius:20px;overflow:hidden;border:1px solid rgba(245,192,78,.65);box-shadow:0 20px 46px rgba(0,0,0,.55),0 0 0 4px rgba(245,192,78,.10);cursor:pointer;background:#0A1428}
+.lore-scene-svg{display:block;width:100%;aspect-ratio:3/4;max-height:50dvh;animation:lore-zoom 9s ease-in-out infinite alternate}
+.lore-photo{display:block;width:100%;height:100%;aspect-ratio:3/4;max-height:50dvh;object-fit:cover;object-position:50% 38%;animation:lore-zoom 9s ease-in-out infinite alternate}
 @keyframes lore-zoom{from{transform:scale(1)}to{transform:scale(1.06)}}
 .lore-shimmer{animation:lore-shimmer 3.2s ease-in-out infinite alternate}
 @keyframes lore-shimmer{from{opacity:.55}to{opacity:1}}
 .lore-fog{animation:lore-fog 4s ease-in-out infinite alternate}
 @keyframes lore-fog{from{transform:translateY(0)}to{transform:translateY(-9px)}}
 .lore-banner{transform-origin:top center;animation:entry-banner-sway 3400ms ease-in-out infinite}
-.lore-text{min-height:128px;text-align:center;padding:14px 8px 4px}
-.lore-text h2{font-size:32px;font-weight:900;color:#F5C04E;line-height:1.25}
-.lore-text p{font-size:23px;font-weight:700;line-height:1.65;margin-top:6px}
-.lore-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
-.lore-nav>button{display:flex;align-items:center;gap:4px;padding:10px 14px;border-radius:12px;border:1px solid rgba(251,243,223,.3);font-weight:800;color:#FBF3DF}
+.lore-text{animation:entry-fade-up 480ms cubic-bezier(.16,1,.3,1) both;min-height:118px;text-align:center;padding:16px 6px 2px}
+.lore-text h2{font-size:30px;font-weight:900;color:#F5C04E;line-height:1.25;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.lore-text h2::after{content:"";display:block;width:54px;height:2px;margin:9px auto 0;border-radius:99px;background:linear-gradient(90deg,transparent,#F5C04E,transparent)}
+.lore-text p{font-size:20px;font-weight:700;line-height:1.65;margin-top:9px;color:#FBF3DF}
+.lore-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.lore-nav>button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:48px;padding:10px 16px;border-radius:14px;border:1px solid rgba(251,243,223,.3);font-weight:900;color:#FBF3DF;transition:transform .15s,filter .15s}
+.lore-nav>button:active{transform:scale(.97)}
 .lore-nav>button:disabled{opacity:.3}
-.lore-next{background:linear-gradient(180deg,#F5C04E,#C9962E);color:#2B2118!important;border:none!important}
-.lore-dots{display:flex;align-items:center;gap:6px}
-.lore-dots span{width:8px;height:8px;border-radius:99px;background:rgba(251,243,223,.35)}
-.lore-dots span.on{background:#F5C04E;width:22px}
-.lore-dots b{margin-inline-start:6px;color:#FFE9A8}
-@media (prefers-reduced-motion:reduce){.lore-scene-svg,.lore-shimmer,.lore-fog,.lore-banner{animation:none}}
+.lore-next{flex:1;max-width:190px;background:linear-gradient(180deg,#FFE9A8,#F5C04E 55%,#C9962E);color:#2B2118!important;border:none!important;box-shadow:0 10px 24px rgba(201,150,46,.35)}
+.lore-dots{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:center}
+.lore-dots span{width:7px;height:7px;border-radius:99px;background:rgba(251,243,223,.35);transition:all .3s}
+.lore-dots span.on{background:#F5C04E;width:20px}
+.lore-dots b{margin-inline-start:6px;color:#FFE9A8;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.lore-photo,.lore-scene-svg,.lore-shimmer,.lore-fog,.lore-banner{animation:none}}
 .lore-image-wrap{position:relative}
-.lore-side{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:99px;background:rgba(10,20,40,.55);border:1px solid rgba(245,192,78,.6);color:#FFE9A8}
+.lore-side{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:99px;background:rgba(6,20,18,.62);border:1px solid rgba(245,192,78,.65);color:#FFE9A8;backdrop-filter:blur(3px)}
 .lore-side:disabled{opacity:.25}
 .lore-side-right{right:8px}.lore-side-left{left:8px}
+/* Portrait Flow photos (9:16) in a portrait frame: cover crops,
+   never stretches. Landscape screens get a wide cinematic frame. */
+@media (orientation:landscape) and (max-height:560px){
+.entry-shell:has(.lore-slides) .entry-brand{display:none}
+.lore-image{width:min(100%,620px)}
+.lore-photo,.lore-scene-svg{aspect-ratio:16/9;max-height:52dvh}
+.lore-text{min-height:0;padding-top:10px}
+.lore-text h2{font-size:24px}.lore-text p{font-size:17px}
+}
