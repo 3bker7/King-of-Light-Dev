@@ -5,14 +5,17 @@ hole, 4.2 units unfilled at a floor of zero instead of 75, but it is still a des
 plausible shapes beside each other with numbers. **None of them is wired; each is one line in a throwaway copy; the
 parameters inside them are mine and are named so they can be argued with.**
 
-## The three shapes
+## The three shapes, the one with nothing of ours in it first
 
-1. **Capacity, as it is.** A firm asks for as many hands as its capital can use, whatever the wage.
-2. **Appetite falls with the wage.** A firm asks for its full capacity only while the wage is at or below what a worker
+1. **Hires what profit pays for.** A firm asks for its capacity or as many hands as last year's positive profit can pay
+   for at this year's wage, whichever is smaller. **No free parameter and no number either of us chose**, which is why it
+   is first: it is the only one of the three that is not partly our guess about his world.
+2. **Capacity, as it is.** A firm asks for as many hands as its capital can use, whatever the wage. The model as it
+   stands, and the baseline every other row is read against.
+3. **Appetite falls with the wage.** A firm asks for its full capacity only while the wage is at or below what a worker
    needs to live on (one essentials basket), and asks for proportionally fewer hands as the wage rises above it, reaching
-   none at twice a basket. One parameter: the multiple of a basket at which hiring stops, set at two.
-3. **Hires what profit pays for.** A firm asks for its capacity or as many hands as last year's positive profit can pay
-   for at this year's wage, whichever is smaller. No free parameter.
+   none at twice a basket. **The two-basket limit is ours, not his**: it is a plausible rule, not a measured one, and the
+   row it produces should be read with that in mind.
 
 ## The numbers
 
