@@ -4,7 +4,7 @@ let pass=0,fail=0; const ok=(n:string,c:boolean)=>{c?pass++:fail++; console.log(
 ok('7 slides', LORE_CH1P1.length===7);
 ok('each text 10-20 words', LORE_CH1P1.every(s=>{const w=wordCountAr(s.text);return w>=10&&w<=20}));
 ok('canon origin+3000y', LORE_CH1P1[6].text.includes('ثلاثة آلاف') && LORE_CH1P1[0].title.includes('المتفرقة'));
-ok('show only explicit-login level1 unseen', shouldShowLorePart({uid:'u',signedInThisEntry:true,playerLevel:1,part:'ch1p1',seen:false}) && !shouldShowLorePart({uid:'u',signedInThisEntry:false,playerLevel:1,part:'ch1p1',seen:false}) && !shouldShowLorePart({uid:'u',signedInThisEntry:true,playerLevel:2,part:'ch1p1',seen:false}));
+ok('show only entry-confirmed unseen part1 (missed at level1 still due)', shouldShowLorePart({uid:'u',entryConfirmed:true,playerLevel:1,part:'ch1p1',seen:false}) && !shouldShowLorePart({uid:'u',entryConfirmed:false,playerLevel:1,part:'ch1p1',seen:false}) && shouldShowLorePart({uid:'u',entryConfirmed:true,playerLevel:2,part:'ch1p1',seen:false}));
 const entry=readFileSync('src/components/EntryExperience.tsx','utf8');
 ok('lore before naming/UI branch', entry.indexOf('<LoreSlides')>0 && entry.indexOf('<LoreSlides')<entry.indexOf('entry-state-naming'));
 const slides=readFileSync('src/components/LoreSlides.tsx','utf8');

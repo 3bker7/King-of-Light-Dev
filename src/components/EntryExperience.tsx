@@ -200,12 +200,17 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
   const [kingdomName, setKingdomName] = useState('');
   const [rulerName, setRulerName] = useState('');
   const [leaving, setLeaving] = useState(false);
-  // Lore gate (Ahmed defect 2026-12-14): only after an explicit login
-  // in THIS entry — a restored session alone must not start the story
-  // before the player signs in — and only the part tied to the
-  // player's exact level. Before any game UI/naming.
+  // Lore gate (Ahmed defects 2026-12-14): a restored session alone
+  // must not auto-start the story before the player acts, BUT pressing
+  // «دخول المملكة» while authenticated IS entry confirmation — that
+  // press used to jump straight to the game UI with no story. Entry
+  // is confirmed by explicit login in this entry OR that press; the
+  // earliest unseen unlocked part then shows before any game UI.
   const [loreDoneFor, setLoreDoneFor] = useState<string | null>(null);
   const [signedInThisEntry, setSignedInThisEntry] = useState(false);
+  const [loreRequestedFor, setLoreRequestedFor] = useState<string | null>(null);
+  const [enterAfterLore, setEnterAfterLore] = useState(false);
+  const loreDoneRef = useRef<string | null>(null);
   const [gone, setGone] = useState(false);
   const authStepSettledRef = useRef(false);
   const justSignedInRef = useRef(false);
@@ -467,8 +472,28 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
     if (user) setRedirectLost(false);
   }, [user]);
 
+  const loreSeenOnDevice = (uid: string) => {
+    if (loreDoneRef.current === uid || loreDoneFor === uid) return true;
+    try { return !!localStorage.getItem(loreSeenKey(uid, 'ch1p1')); } catch { return false; }
+  };
+  const loreDueNow = (uid: string, entryConfirmed: boolean) => shouldShowLorePart({
+    uid,
+    entryConfirmed,
+    playerLevel,
+    part: 'ch1p1',
+    seen: loreSeenOnDevice(uid),
+  });
+
   const enterKingdom = () => {
     if (!loaded || leaving) return;
+    // «دخول المملكة» with an authenticated (possibly restored)
+    // session: show the due story FIRST, then continue into the
+    // kingdom — never straight to the game UI (Ahmed 2026-12-14).
+    if (user && loreDueNow(user.uid, true)) {
+      setLoreRequestedFor(user.uid);
+      setEnterAfterLore(true);
+      return;
+    }
     // Notify App: its `entered` flag gates heavyOverlayOpen, so
     // without this the world render stayed suspended on the 250ms
     // heartbeat forever (owner FPS/heaviness defect 2026-12-10).
@@ -501,6 +526,8 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
       await signOutWorld();
       justSignedInRef.current = false;
       setSignedInThisEntry(false);
+      setLoreRequestedFor(null);
+      setEnterAfterLore(false);
       setAccountKind('unknown');
     } catch (err) {
       setAuthError(playerAuthErrorAr(err, 'تعذر تسجيل الخروج'));
@@ -710,14 +737,19 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
             </div>
           ) : user && shouldShowLorePart({
               uid: user.uid,
-              signedInThisEntry,
+              entryConfirmed: signedInThisEntry || loreRequestedFor === user.uid,
               playerLevel,
               part: 'ch1p1',
-              seen: loreDoneFor === user.uid || (() => { try { return !!localStorage.getItem(loreSeenKey(user.uid, 'ch1p1')); } catch { return false; } })(),
+              seen: loreSeenOnDevice(user.uid),
             }) ? (
             <LoreSlides onDone={() => {
               try { localStorage.setItem(loreSeenKey(user.uid, 'ch1p1'), '1'); } catch { /* best effort */ }
+              loreDoneRef.current = user.uid;
               setLoreDoneFor(user.uid);
+              setLoreRequestedFor(null);
+              // Story was triggered by «دخول المملكة»: continue into
+              // the kingdom now instead of demanding a second press.
+              if (enterAfterLore) { setEnterAfterLore(false); enterKingdom(); }
             }} />
           ) : user && accountKind === 'unknown' ? (
             <div className="entry-state-classifying py-4 text-center">
