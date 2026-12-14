@@ -31,6 +31,8 @@ way the arrears pool already carries its sub-gold remainder, and let the daily p
 `taxWithheld` total instead of the zeroed record. The treasury already keeps the withheld money (it pays the net credit), so
 this is a reporting and accounting fix, not a money-creation one: the crown is being paid and cannot see it.
 
+**Money that moves while the books say it does not is worse than money that never moves, because only one of those shows up in an audit.** The treasury is being paid on the daily path and the month reports nothing; anyone reading the books to find out what the crown collects will be told zero while the crown's balance rises.
+
 **Why it matters more than a rounding.** The certification gate's whole purpose is to show that a ruler's choice changes the
 kingdom. With the wage line invisible, the only channel the gate can see is satisfaction, which is set directly by the
 policy rather than earned by the economy. A gate built on that is measuring its own input.
