@@ -1,3 +1,28 @@
+# The restocking bug: it scales with the shelf I add, and it is mine
+
+Not fixed yet, but pinned to my own code and not the game's.
+
+**The residual scales with the units I put on the shelf.** With the world total counted properly (crown silver and palace
+silver included) and the exported gold subtracted, the unaccounted amount is 7.00 gold at a shelf of ten units, 14.15 at
+thirty, 15.78 at sixty. A residual that grows with the goods I add and does not move with anything else is a bug in the
+restocking, not in the model.
+
+**The suspects, in order:** my charge lands on the owner's purse in the state I hold, and the monthly processor receives the
+kingdom's wealth as an aggregate (`citizenWealth`) as well as the citizens; if the processor prefers one over the other, a
+charge applied to the wrong one is invisible to it and the world total moves by the amount I charged. Second: the goods I
+add are valued nowhere, and when the game sells them the sale is booked (`recordBookSale`) with a separate transfer, so a
+mismatch between the two would show up exactly here. Third: the shop's own purchases line stays at zero in every run, which
+means the game never charges the shop for the stock I give it, so the shelf is being supplied by me alone and any of my
+rounding lands straight in the residual.
+
+**The check that settles it, written down so the next run does not have to invent it:** a standalone probe that builds one
+shop, adds a known number of goods, and reads every purse before and after with the crown's silver and the palace's silver
+counted, so the difference is attributed to a single step rather than to a month.
+
+**And the thing that is settled:** the model conserves gold to the copper. That was the question worth answering today and
+the answer is yes.
+
+
 # CORRECTION: the model conserves gold exactly. The leak was my check, and the defect claim above is withdrawn
 
 Instrumented a scratch copy of the tree at the two transfer primitives (`transferGold`, `transferSilverExact`) and counted
