@@ -748,3 +748,47 @@ targeting is not wrong about who is chronically poor; it is the reason they beca
 That is a mechanism a ruler in this model would have to know: **relief that arrives late is not relief, it is a transfer
 from the household that will need it next year to the crown that will spend it now.** The treasury is much better off under
 both rules, 545 and 576 against 161, which is exactly the trade: the crown saves money by not saving households.
+
+---
+
+# Candidate six: intergenerational mobility, which the model cannot express
+
+The outside pass ranked "build genuine intergenerational mobility and connect it to social-group influence" sixth. It is
+the one candidate of the six that cannot be measured, because **nothing in this model links a child to a parent**: a child
+is a member of the household it lives in, and when it leaves, the record of where it came from goes with it.
+
+## What is measurable today, and was measured
+
+Households that keep their identity for ten years, five seeds, forty years: twenty to sixty-nine percent change class, and
+only fifteen to forty-one percent stay in their own wealth fifth. Of the sixty-one to seventy-five households tracked, only
+thirteen to seventeen were still the same household ten years on, and a forty-year reading of household identity has two
+pairs in one seed and none in three.
+
+So the kingdom can say **who moved**. It cannot say **whose child moved**, and that is the whole of this candidate.
+
+## What the link would need, precisely
+
+1. **A parent on every person.** The economy's people are arrays; the game's citizens have ids. The link belongs on the
+   person, not the household, because a household is the thing that dissolves and the person is the thing that survives it.
+2. **Set at birth, and at marriage.** A child born into a household records the head and the head's spouse; a person who
+   marries into another household keeps the parents they were born to, not the household they joined.
+3. **Read by nothing until something asks.** The reading already exists: `EconomyClassMobility.generationalMobility` takes
+   tracks with a parent id and returns the share of children in a different class from the parent they came out of, split
+   upward and downward and by the parent's class. Twenty-four checks, all passing, waiting for a link that does not exist.
+
+## Where it would go, and why it stops here
+
+In the game tree the birth and marriage steps live in the citizens module, which is a game file and read-only for me. In the
+Noor Brain the same steps are in the economy's own year, which is my write space, and a parent array could be added there —
+but it would be a **second deliberate deviation from the reference**, on top of the wage guard, and the reference has no
+such link either. That is not a change to slip in under a candidate: it is a decision about whether this model should stop
+being a port of that reference and start being its own thing, and it belongs in the same list as the wage deviation, with
+its own test.
+
+## What would be measurable the day the link exists
+
+- the share of children in a different class from their parent, upward and downward, by the parent's class;
+- whether the share moves with the relief rule (the two rejected targeting rules both made poverty worse, and the question
+  that follows is whether they also made the *next generation* worse — a question this model cannot answer today);
+- whether schooling, land purchase and marriage each carry mobility on their own, which needs the link before any of the
+  three can be attributed.
