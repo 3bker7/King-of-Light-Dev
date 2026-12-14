@@ -544,3 +544,42 @@ Latest response
 
 
 Think
+
+---
+
+# Candidate one from that list, measured on all six seeds
+
+The outside pass ranked "make taxation a coherent, economically viable system across both simulation engines" first. That
+is the defect the Noor Brain wiring was built for earlier today, and this is its measurement on the six certification seeds
+(11, 42, 101, 4242, 7777, 20261209), forty years each, before and after the wiring, the sixth seed included.
+
+## What the ruler's rate collects
+
+| rate | tax over forty years, before | after | the sixth seed, 20261209 |
+|---|---|---|---|
+| 15% | 89.6 | **282.8** | 89.6 to 231.3 |
+| 45% | 242.6 | **719.6** | 242.6 to 632.4 |
+
+Every seed rises at both rates: 79.3 to 250.5, 75.5 to 272.0, 79.0 to 282.8, 102.5 to 297.4, 115.9 to 304.1 and 89.6 to
+231.3 at fifteen percent. **The defect the candidate named is fixed on all six seeds, not five.**
+
+## What it costs
+
+| rate | poverty, before | after | per seed after |
+|---|---|---|---|
+| 15% | 25.0% | 21.1% | 17.4, 25.0, 14.3, 13.6, 26.1, 21.1 |
+| 45% | 16.7% | **88.5%** | 88.5, 80.8, 92.9, 86.2, 88.9, 78.3 |
+
+At fifteen percent the wiring is a wash for the poor on the median and mixed seed by seed: three seeds better, three worse.
+**At forty five percent it is ruinous on every seed**, 78 to 93 percent of households below the line, because a rate that
+lands on the ground a family lives off and the harvest it eats is not a tax on a surplus.
+
+## The verdict, and the number that decides it
+
+**Adopted for the revenue defect**: the take rises on all six seeds at both rates, which is the thing the candidate asked
+for and the thing the game tree still fails. **Recorded against it, not hidden**: the same wiring at a punitive rate
+destroys the kingdom it funds, on every seed. That is a property of the weights, which are mine and documented, and the
+argument for a lower rate rather than for different weights.
+
+Nothing here counts because ChatGPT said it. It counts because the wiring was built, measured on the six seeds, and moves
+the number the candidate named.
