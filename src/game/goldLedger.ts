@@ -701,3 +701,37 @@ export function transferSilverExact<S extends GoldStateSlice>(
     ok: true,
   };
 }
+
+/** V3.203 (Instinct proved): citizen-to-citizen sale legs used raw
+ * purseAdd, whose floor truncates an overdraft on the payer side
+ * only — empty payer + 5-silver price credited the payee 5 silver
+ * from nothing. This exact primitive moves only what the payer
+ * actually holds (copper step), reports movedSilver, and never
+ * mints: total citizen silver is invariant. Callers that need the
+ * full price must check movedSilver === requested. */
+export function transferCitizenToCitizenExact<S extends GoldStateSlice>(
+  state: S, fromId: number, toId: number, amountSilver: number,
+): { state: S; movedSilver: number; ok: boolean } {
+  const requested = roundToCopperStep(amountSilver);
+  if (fromId === toId || !Number.isFinite(requested) || requested <= 0 || !state.citizens) {
+    return { state, movedSilver: 0, ok: false };
+  }
+  const payer = state.citizens.find((c) => c.id === fromId);
+  const payee = state.citizens.find((c) => c.id === toId);
+  if (!payer || !payee) return { state, movedSilver: 0, ok: false };
+  const moved = Math.min(requested,
+    purseValueSilver({ gold: payer.wealth, silver: payer.wageSilver ?? 0 }));
+  if (moved <= 0) return { state, movedSilver: 0, ok: false };
+  let wealthDelta = 0;
+  const citizens = state.citizens.map((c) => {
+    if (c.id !== fromId && c.id !== toId) return c;
+    const purse = purseAdd({ gold: c.wealth, silver: c.wageSilver ?? 0 },
+      c.id === fromId ? -moved : moved);
+    wealthDelta += purse.gold - c.wealth;
+    return { ...c, wealth: purse.gold, wageSilver: purse.silver };
+  });
+  return {
+    state: { ...state, citizens, citizenWealth: state.citizenWealth + wealthDelta },
+    movedSilver: moved, ok: moved === requested,
+  };
+}

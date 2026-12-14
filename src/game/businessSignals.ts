@@ -763,6 +763,18 @@ export function computeBusinessSignals(input: {
   }
 
 
+  // V3.203 monopoly break: exactly one shop slot + real population
+  // and food revenue + a waiting adult to crew it names a competing
+  // second shop (HHI was 1 in the inclusive sim). Not missing_service
+  // (that rank is reserved for NO broker); normal priority applies.
+  if (countThemeSlots(input.cubes, 'shop') === 1 && input.citizens.length >= 20
+    && Math.max(0, Math.floor(input.lastMonthStats.foodRevenue ?? 0)) > 0
+    && waiting.length >= 1) {
+    put({ kind: 'service', source: 'unemployment', themeId: 'shop',
+      reasonAr: `محل واحد فقط يخدم ${input.citizens.length} مواطنًا — محل منافس ثانٍ يكسر الاحتكار`,
+      waitingAdults: waiting.length });
+  }
+
   // V3.148 human needs -> specialization founding: households whose
   // specific need went unmet name the missing producer. This is
   // RECORDED unmet demand, not a hypothetical missing link, so it
@@ -774,7 +786,15 @@ export function computeBusinessSignals(input: {
   // kingdoms specialize by their own unmet needs, not by copying.
   for (const need of HUMAN_NEEDS) {
     const unmet = Math.max(0, Math.floor(input.lastMonthStats.humanNeedUnmet?.[need.good] ?? 0));
-    if (unmet <= 0 || hasThemeBuilding(input.cubes, need.producerTheme)) continue;
+    // V3.203 producer founding root: oil/jewelry needs are covered by
+    // substitutes (coal/clothes), so unmet stays 0 and the producer
+    // was NEVER signalled (measured 12mo: no oil well/jeweler).
+    // Standing real consumers/inputs are the demand evidence for
+    // these two; gates below still protect the beginning.
+    const producerDemand = need.producerTheme === 'oil_well'
+      ? countThemeSlots(input.cubes, 'bakery') + countThemeSlots(input.cubes, 'blacksmith')
+      : need.producerTheme === 'jeweler' ? Math.min(w('goldOre'), w('gem')) : 0;
+    if ((unmet <= 0 && producerDemand <= 0) || hasThemeBuilding(input.cubes, need.producerTheme)) continue;
     // V3.200 (احمد, no harm to the beginning): oil/jewelry producers
     // are signalled ONLY when their real consumers already stand —
     // a broker shop plus a bakery/blacksmith burning gas for the
@@ -806,7 +826,7 @@ export function computeBusinessSignals(input: {
       && THEME_PATH[need.producerTheme] && THEME_PATH[need.producerTheme] === 'sustenance' && domFam[0] !== 'sustenance'
       && hasThemeBuilding(input.cubes, 'shop')) continue;
     put({ kind: 'service', source: 'unmet_demand', themeId: need.producerTheme,
-      demandHouseholds: unmet,
+      demandHouseholds: Math.max(unmet, producerDemand),
       reasonAr: `${unmet} أسرة احتاجت ${need.needAr} ولم تجده — المملكة تحتاج ${themeAr(need.producerTheme)}` });
   }
 

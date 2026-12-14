@@ -32,6 +32,7 @@ import {
 } from './foodChannel';
 import {
   formatTransferLabelAr,
+  transferCitizenToCitizenExact,
   transferSilverExact,
   type CitizenGoldShare,
   type GoldStateSlice,
@@ -751,14 +752,7 @@ export function runCitizenSpending(
   // the trip record — the family's own ledger entry (plan §7-3).
   const moveCitizenWealth = (fromId: number, toId: number, amount: number): void => {
     if (amount <= 0 || fromId === toId) return;
-    goldSlice = {
-      ...goldSlice,
-      citizens: (goldSlice.citizens ?? []).map((c) => {
-        if (c.id === fromId) { const q = purseAdd({ gold: c.wealth, silver: c.wageSilver ?? 0 }, -amount); return { ...c, wealth: q.gold, wageSilver: q.silver }; }
-        if (c.id === toId) { const q = purseAdd({ gold: c.wealth, silver: c.wageSilver ?? 0 }, amount); return { ...c, wealth: q.gold, wageSilver: q.silver }; }
-        return c;
-      }),
-    };
+    goldSlice = transferCitizenToCitizenExact(goldSlice, fromId, toId, amount).state;
   };
 
   for (const [, memberIds] of sortedHouseholds) {
@@ -1239,14 +1233,7 @@ export function runCitizenSpending(
       if (ownerExists && venue.ownerId !== null) {
         if (venue.ownerId !== citizenId) {
           // Intra-account transfer within 'citizens' (total citizenWealth unchanged)
-          nextSlice = {
-            ...nextSlice,
-            citizens: (nextSlice.citizens ?? []).map((c) => {
-              if (c.id === citizenId) { const q = purseAdd({ gold: c.wealth, silver: c.wageSilver ?? 0 }, -ownerShare); return { ...c, wealth: q.gold, wageSilver: q.silver }; }
-              if (c.id === venue.ownerId) { const q = purseAdd({ gold: c.wealth, silver: c.wageSilver ?? 0 }, ownerShare); return { ...c, wealth: q.gold, wageSilver: q.silver }; }
-              return c;
-            }),
-          };
+          nextSlice = transferCitizenToCitizenExact(nextSlice, citizenId, venue.ownerId!, ownerShare).state;
         }
         privateOwnerGains += ownerShare;
       } else {
@@ -1679,14 +1666,7 @@ export function runCitizenSpending(
             shop.ownerId !== null && getCitizens().some((c) => c.id === shop.ownerId);
           if (ownerExists && shop.ownerId !== null) {
             if (shop.ownerId !== cid) {
-              nextSlice = {
-                ...nextSlice,
-                citizens: (nextSlice.citizens ?? []).map((c) => {
-                  if (c.id === cid) { const q = purseAdd({ gold: c.wealth, silver: c.wageSilver ?? 0 }, -ownerShare); return { ...c, wealth: q.gold, wageSilver: q.silver }; }
-                  if (c.id === shop.ownerId) { const q = purseAdd({ gold: c.wealth, silver: c.wageSilver ?? 0 }, ownerShare); return { ...c, wealth: q.gold, wageSilver: q.silver }; }
-                  return c;
-                }),
-              };
+              nextSlice = transferCitizenToCitizenExact(nextSlice, cid, shop.ownerId!, ownerShare).state;
             }
             privateOwnerGains += ownerShare;
           } else {
@@ -1802,14 +1782,7 @@ export function runCitizenSpending(
             shop.ownerId !== null && getCitizens().some((c) => c.id === shop.ownerId);
           if (ownerExists && shop.ownerId !== null) {
             if (shop.ownerId !== cid) {
-              nextSlice = {
-                ...nextSlice,
-                citizens: (nextSlice.citizens ?? []).map((c) => {
-                  if (c.id === cid) { const q = purseAdd({ gold: c.wealth, silver: c.wageSilver ?? 0 }, -ownerShare); return { ...c, wealth: q.gold, wageSilver: q.silver }; }
-                  if (c.id === shop.ownerId) { const q = purseAdd({ gold: c.wealth, silver: c.wageSilver ?? 0 }, ownerShare); return { ...c, wealth: q.gold, wageSilver: q.silver }; }
-                  return c;
-                }),
-              };
+              nextSlice = transferCitizenToCitizenExact(nextSlice, cid, shop.ownerId!, ownerShare).state;
             }
             privateOwnerGains += ownerShare;
           } else {
@@ -1918,11 +1891,7 @@ export function runCitizenSpending(
       let nextSlice = goldSlice; let ok = true;
       if (shop.ownerId !== null && getCitizens().some((c) => c.id === shop.ownerId)) {
         if (shop.ownerId !== citizen.id) {
-          nextSlice = { ...nextSlice, citizens: (nextSlice.citizens ?? []).map((c) => {
-            if (c.id === citizen.id) { const q = purseAdd({ gold: c.wealth, silver: c.wageSilver ?? 0 }, -price); return { ...c, wealth: q.gold, wageSilver: q.silver }; }
-            if (c.id === shop.ownerId) { const q = purseAdd({ gold: c.wealth, silver: c.wageSilver ?? 0 }, price); return { ...c, wealth: q.gold, wageSilver: q.silver }; }
-            return c;
-          }) };
+          nextSlice = transferCitizenToCitizenExact(nextSlice, citizen.id, shop.ownerId!, price).state;
         }
         privateOwnerGains += price;
       } else {
@@ -1983,11 +1952,7 @@ export function runCitizenSpending(
           let nextSlice = goldSlice; let ok = true;
           const labelAr = themeId === 'bakery' ? 'غاز فرن مخبز' : 'غاز نار حدادة';
           if (payerId !== null && payeeId !== null && payerId !== payeeId) {
-            nextSlice = { ...nextSlice, citizens: (nextSlice.citizens ?? []).map((c) => {
-              if (c.id === payerId) { const q = purseAdd({ gold: c.wealth, silver: c.wageSilver ?? 0 }, -oilPrice); return { ...c, wealth: q.gold, wageSilver: q.silver }; }
-              if (c.id === payeeId) { const q = purseAdd({ gold: c.wealth, silver: c.wageSilver ?? 0 }, oilPrice); return { ...c, wealth: q.gold, wageSilver: q.silver }; }
-              return c;
-            }) };
+            nextSlice = transferCitizenToCitizenExact(nextSlice, payerId, payeeId, oilPrice).state;
             privateOwnerGains += oilPrice;
           } else if (payerId !== null && payeeId === null) {
             const tx = transferSilverExact(nextSlice, { from: 'citizens', to: 'treasury', citizenId: payerId, amountSilver: oilPrice, kind: 'shop', labelAr, exact: true });
