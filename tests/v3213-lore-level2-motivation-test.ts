@@ -29,9 +29,9 @@ ok('level3+ no locked part, no fake motivation', nextLockedLorePart(3) === null 
 const entry = readFileSync('src/components/EntryExperience.tsx', 'utf8');
 ok('level read latest at check time (ref, not stale press closure)',
   entry.includes('playerLevelRef.current = playerLevel')
-  && entry.includes('lorePartsDueUpToLevel(playerLevelRef.current, seenLoreParts(uid))'));
+  && entry.includes('lorePartsUpToLevel(playerLevelRef.current)'));
 ok('re-check after story before start-play (late level still due)',
-  entry.includes('const stillDue = lorePartsDueUpToLevel(playerLevelRef.current')
+  entry.includes('const stillDue = user') && entry.includes('lorePartsDueUpToLevel(playerLevelRef.current')
   && entry.indexOf('stillDue') < entry.indexOf('setAwaitStartPlay(true)'));
 ok('start screen shows motivation line',
   entry.includes('entry-lore-motivation') && entry.includes('{loreMotivationText(playerLevel)}'));

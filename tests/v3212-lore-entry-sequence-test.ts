@@ -29,7 +29,7 @@ ok('same press: entering state set before level check timer',
   enterFn.indexOf('setEntering(true)') > 0
   && enterFn.indexOf('setEntering(true)') < enterFn.indexOf('ENTER_LEVEL_CHECK_MS'));
 ok('level checked inside, queue = full story to limit',
-  enterFn.includes('lorePartsDueUpToLevel(playerLevelRef.current, seenLoreParts(uid))')
+  enterFn.includes('lorePartsUpToLevel(playerLevelRef.current)')
   && enterFn.includes('setStoryQueue(due)'));
 ok('entering button opposite colours + loading logo + text',
   entry.includes('entry-entering-btn')

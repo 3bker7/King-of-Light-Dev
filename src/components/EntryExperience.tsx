@@ -35,6 +35,7 @@ import {
   START_PLAY_TEXT,
   loreMotivationText,
   lorePartsDueUpToLevel,
+  lorePartsUpToLevel,
   loreSeenKey,
   type LorePartId,
 } from '../game/loreChapter1';
@@ -238,6 +239,9 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
   const playerLevelRef = useRef(playerLevel);
   playerLevelRef.current = playerLevel;
   const loreDoneRef = useRef<string | null>(null);
+  // Story already played in THIS entry mount (login showing): the
+  // enter press then goes straight in instead of replaying at once.
+  const storyShownThisEntryRef = useRef(false);
   const [gone, setGone] = useState(false);
   const authStepSettledRef = useRef(false);
   const justSignedInRef = useRef(false);
@@ -525,10 +529,17 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
     enterTimerRef.current = window.setTimeout(() => {
       setEntering(false);
       // Internal code checks the player level quickly and queues the
-      // FULL story up to that level limit, in order.
-      const due = uid ? lorePartsDueUpToLevel(playerLevelRef.current, seenLoreParts(uid)) : [];
-      if (uid && due.length > 0) {
-        setLoreRequestedFor(uid);
+      // FULL story up to that level limit, in order — seen or not,
+      // guest or signed in (Ahmed defect 2026-12-14: press showed no
+      // story because seen-flags suppressed every watched part).
+      // Only a story already played in this same entry is not
+      // replayed back-to-back.
+      const due = storyShownThisEntryRef.current
+        ? []
+        : lorePartsUpToLevel(playerLevelRef.current);
+      if (due.length > 0) {
+        storyShownThisEntryRef.current = true;
+        if (uid) setLoreRequestedFor(uid);
         setEnterAfterLore(true);
         setStoryQueue(due);
         setStoryIdx(0);
@@ -539,9 +550,11 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
   };
 
   const finishStoryPart = () => {
-    if (!user || !storyQueue) return;
+    if (!storyQueue) return;
     const part = storyQueue[storyIdx];
-    try { localStorage.setItem(loreSeenKey(user.uid, part), '1'); } catch { /* best effort */ }
+    if (user) {
+      try { localStorage.setItem(loreSeenKey(user.uid, part), '1'); } catch { /* best effort */ }
+    }
     if (storyIdx + 1 < storyQueue.length) {
       setStoryIdx(storyIdx + 1);
       return;
@@ -549,7 +562,9 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
     // Re-check with the latest level: a part that unlocked while the
     // story played (or whose level arrived late from the cloud) is
     // still due BEFORE «بدء اللعب» — never claim completeness early.
-    const stillDue = lorePartsDueUpToLevel(playerLevelRef.current, [...seenLoreParts(user.uid), part]);
+    const stillDue = user
+      ? lorePartsDueUpToLevel(playerLevelRef.current, [...seenLoreParts(user.uid), part])
+      : [];
     if (stillDue.length > 0) {
       setStoryQueue(stillDue);
       setStoryIdx(0);
@@ -558,8 +573,10 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
     // Story finished up to the level limit: «بدء اللعب» appears next
     // (when entry triggered the story); a story shown right after an
     // explicit login returns to naming/returning card instead.
-    loreDoneRef.current = user.uid;
-    setLoreDoneFor(user.uid);
+    if (user) {
+      loreDoneRef.current = user.uid;
+      setLoreDoneFor(user.uid);
+    }
     setLoreRequestedFor(null);
     setStoryQueue(null);
     setStoryIdx(0);
@@ -576,6 +593,7 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
     if (loreDoneFor === user.uid) return;
     const due = lorePartsDueUpToLevel(playerLevel, seenLoreParts(user.uid));
     if (due.length > 0) {
+      storyShownThisEntryRef.current = true;
       setStoryQueue(due);
       setStoryIdx(0);
     }
@@ -626,6 +644,7 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
       setStoryQueue(null);
       setStoryIdx(0);
       setAwaitStartPlay(false);
+      storyShownThisEntryRef.current = false;
       window.clearTimeout(enterTimerRef.current);
       setAccountKind('unknown');
     } catch (err) {
@@ -849,7 +868,7 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
                 {ENTERING_KINGDOM_TEXT}
               </button>
             </div>
-          ) : user && storyQueue && storyQueue[storyIdx] ? (
+          ) : storyQueue && storyQueue[storyIdx] ? (
             <LoreSlides
               key={storyQueue[storyIdx]}
               slides={LORE_PART_SLIDES[storyQueue[storyIdx]]}

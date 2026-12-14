@@ -73,24 +73,19 @@
           btn.setAttribute('aria-busy', 'true');
           btn.style.background='#5C3D10'; btn.style.color='#FBF3DF';
           btn.innerHTML = '<span class="boot-spin"></span> جارٍ الريفريش…';
-          var fired = false;
-          function go() {
-            if (fired) return;
-            fired = true;
-            try { location.reload(); } catch (e) { restore(); return; }
-            // Still here => reload never happened; re-arm the button.
-            setTimeout(restore, 3000);
-          }
           function restore() {
             refreshing = false;
             btn.removeAttribute('aria-busy');
             btn.style.background=''; btn.style.color='';
             btn.textContent = 'ريفريش';
           }
-          // Painted spinner first, short fallback caps the wait —
-          // no artificial hold, and a stalled frame cannot hang it.
-          requestAnimationFrame(function () { requestAnimationFrame(go); });
-          setTimeout(go, 120);
+          // V3.217 (owner: refresh slow, same second): reload in
+          // the SAME tick as the press — no animation-frame wait,
+          // no timer. A busy main thread stretched those waits to
+          // seconds before the reload even started.
+          try { location.reload(); } catch (e) { restore(); return; }
+          // Still here => reload never happened; re-arm the button.
+          setTimeout(restore, 3000);
         }
         if (btn) { btn.addEventListener('touchstart', startRefresh, {passive:true}); btn.addEventListener('pointerdown', startRefresh); btn.addEventListener('click', startRefresh); }
       })();

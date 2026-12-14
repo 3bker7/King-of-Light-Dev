@@ -18,6 +18,8 @@ import { REFRESH_HINT_AR, REFRESH_LABEL_AR, refreshNow } from './loadingRefresh'
  * V3.86: moderate bottom button, small spinner + instant darkening
  * on the first press, and the once-guard re-arms if the page is
  * still alive (blocked reload) — it can never hang dead.
+ * V3.217: reload starts in the same tick as the press (touchstart /
+ * pointerdown), no frame/timer wait — same second, owner order.
  */
 export function LoadingRefreshButton({ dark = true }: { dark?: boolean }) {
   const started = useRef(false);

@@ -31,6 +31,6 @@ ok('enterKingdom shows entering state before any UI',
 ok('story queue render + start-play after story',
   entry.includes('storyQueue[storyIdx]')
   && entry.includes('setAwaitStartPlay(true)'));
-ok('guest path: no uid, no lore queue, straight after loading',
-  enterFn.includes('const due = uid ? lorePartsDueUpToLevel(playerLevelRef.current, seenLoreParts(uid)) : [];'));
+ok('guest path: full story up to level too (V3.218 defect fix)',
+  enterFn.includes('lorePartsUpToLevel(playerLevelRef.current)'));
 console.log(`v3211 ${pass}/${pass + fail}`); if (fail) process.exit(1);

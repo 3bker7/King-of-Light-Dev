@@ -12,7 +12,7 @@ ok('seen never reshows', !gate({seen:true}));
 const entry=readFileSync('src/components/EntryExperience.tsx','utf8');
 const app=readFileSync('src/App.tsx','utf8');
 const slides=readFileSync('src/components/LoreSlides.tsx','utf8');
-ok('entry confirmation = login or enter press (V3.212 queue)', entry.includes('signedInThisEntry') && entry.includes('setSignedInThisEntry(true)') && entry.includes('lorePartsDueUpToLevel(playerLevelRef.current, seenLoreParts(uid))'));
+ok('entry confirmation = login or enter press (V3.212 queue)', entry.includes('signedInThisEntry') && entry.includes('setSignedInThisEntry(true)') && entry.includes('lorePartsUpToLevel(playerLevelRef.current)'));
 ok('app passes real player level', app.includes('state.personalGoal?.level'));
 ok('slides use shared 7s constant', slides.includes('LORE_AUTO_FLIP_MS') && !slides.includes(', 4000)'));
 console.log(`v3210 ${pass}/${pass+fail}`); if(fail) process.exit(1);

@@ -131,6 +131,17 @@ export function lorePartsDueUpToLevel(
     (part) => !seen.has(part) && LORE_PART_LEVELS[part] <= level,
   );
 }
+/** FULL story up to the player's level limit, seen or not.
+ *  Ahmed defect 2026-12-14: pressed «دخول المملكة» and no story
+ *  appeared — the seen-flags suppressed every part he had already
+ *  watched, so the press went straight to the game UI. His rule:
+ *  on the enter press the internal check reads the level and shows
+ *  the full story up to that limit, then «بدء اللعب». Seen-flags
+ *  only govern the owed first showing after login, never this. */
+export function lorePartsUpToLevel(playerLevel: number): LorePartId[] {
+  const level = Math.floor(playerLevel);
+  return LORE_PART_ORDER.filter((part) => LORE_PART_LEVELS[part] <= level);
+}
 /** Earliest unseen part already unlocked by the player's level. */
 export function lorePartDue(
   playerLevel: number,
