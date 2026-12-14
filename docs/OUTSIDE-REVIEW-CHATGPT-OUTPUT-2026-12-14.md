@@ -718,3 +718,33 @@ Three things, and they point different ways.
 the response is stronger than the income tax's, not weaker. Whether a harvest-linked revenue is what a ruler wants is a
 design question this measurement informs but does not settle: a crown that taxes the harvest is a crown that starves in the
 same year as its farmers, and a crown that taxes land alone is a crown that cannot ease a famine it can see coming.
+
+---
+
+# Candidate five: relief that follows the record, thirty seeds, rejected
+
+The outside pass ranked "connect household welfare and social-group memory to relief and political consequences" fifth.
+The first thing that memory could plausibly change is who gets relief: pay the household that has been poor for years
+rather than the one that is poor today.
+
+Wired in a throwaway copy: a household is poor for relief when it is below the line this year **and** was below it in at
+least one of the two years before, tracked by household id. Thirty seeds, eighty years, medians.
+
+| | poverty | relief paid | treasury |
+|---|---|---|---|
+| income-tested, as it is | **10.3%** | 1,474.2 | 161.7 |
+| record-tested | **16.0%** | 1,115.3 | 545.3 |
+
+**Better on 8 of 30 seeds, worse on 22. Rejected.**
+
+## The pattern in both rejections, which is worth more than either
+
+Two "smarter" relief rules were tried today and both made the kingdom poorer: the asset test (income-poor but holding three
+baskets of land is not destitute) at 15.6% against 10.3%, and the record test (poor for two years running) at 16.0% against
+10.3%. **Both work the same way: they withhold relief in the first bad year.** The household that is not helped in its first
+bad year sells its land, and the landless household it becomes is the chronic poor the rule was designed to identify. The
+targeting is not wrong about who is chronically poor; it is the reason they became so.
+
+That is a mechanism a ruler in this model would have to know: **relief that arrives late is not relief, it is a transfer
+from the household that will need it next year to the crown that will spend it now.** The treasury is much better off under
+both rules, 545 and 576 against 161, which is exactly the trade: the crown saves money by not saving households.
