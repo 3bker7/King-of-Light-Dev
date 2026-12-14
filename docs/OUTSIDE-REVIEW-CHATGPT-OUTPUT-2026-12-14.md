@@ -583,3 +583,20 @@ argument for a lower rate rather than for different weights.
 
 Nothing here counts because ChatGPT said it. It counts because the wiring was built, measured on the six seeds, and moves
 the number the candidate named.
+
+---
+
+# The full compile: sent in seven parts, the answer was still generating when the browser was released
+
+The condensed handoff above is what came back first. The full compile of all nineteen notes was then sent in seven numbered
+parts in one temporary chat, each part a fifth of the file with its own "part i of seven" line, the question asked once at
+the end, exactly as the page text recorded.
+
+**The answer had not finished generating when the browser was released** (about ten minutes of "thinking", no text). The
+conversation is a temporary chat and its URL is
+`https://chatgpt.com/c/6b1f9aca-5458-83e9-81f8-ccfc5bf9bb3c?temporary-chat=true`; a temporary chat may not be reachable from a
+fresh session, so the answer may have to be asked for again in an ordinary chat. That is the honest state: the parts were
+delivered and acknowledged one by one, the question was asked, and the reply was not captured.
+
+What the page showed when the parts were delivered: "Part 1 received", "Part 6 received", and the same for the parts
+between; the conversation ran to about 44,000 characters of page text before the question.
