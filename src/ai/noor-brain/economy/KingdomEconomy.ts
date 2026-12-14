@@ -12,6 +12,7 @@
  * structure here is deliberately the reference's structure.
  */
 
+import { collectFromBases } from './EconomyRulerTaxBases';
 import { nextTownWage } from './EconomyWageRule';
 import { makeConfig, type EconomyConfig } from './EconomyConfig';
 import { effectiveTaxRate } from './EconomyTax';
@@ -749,6 +750,21 @@ export class Kingdom {
       taxSum += tax;
     }
     w.treasury += taxSum;
+    // V3.201 DECISION FOR MUSE: the ruler's rate now reaches the bases that exist, not only income above the line. A
+    // punitive rate on income alone can collect nothing when the income it taxes is the activity it suppresses; the
+    // ground, the heads and the harvest are bases that exist whatever the wage does. Shares are in EconomyRulerTaxBases.
+    {
+      const bases = collectFromBases({ households: h, landPrice: w.land_price, basket, rate });
+      for (let i = 0; i < m; i++) {
+        const pay = bases.paid[i];
+        if (!(pay > 0)) continue;
+        const hp = head[i];
+        w.pay(hp, -pay, 'tax', 'crown');
+        w.income[hp] -= pay;
+        w.l_tax[hp] -= pay;
+      }
+      w.treasury += bases.total;
+    }
     const ratio = new Float64Array(m);
     const poor = new Uint8Array(m);
     let anyPoor = false;
