@@ -36,30 +36,86 @@ function Scene({ kind }: { kind: string }) {
       {[-44, -16, 14, 42].map((wx) => <rect key={wx} x={wx} y="-34" width="9" height="14" fill="#FFDF8A" opacity="0.9" />)}
     </g>
   );
+  /* Ahmed 2026-12-14 (Gemini 6.8 conditional redo): people appear
+   * INSIDE an event, a tale being told — never posing for a photo,
+   * never the focus alone. Faces never show (ذوات الأرواح): every
+   * head is fully wrapped in an Arab scarf matching the clothing,
+   * seen from behind/side mid-action, no eyes/nose/mouth at all. */
+  const folk = (x: number, y: number, s: number, robe: string, scarf: string,
+    act: 'carry' | 'give' | 'build' | 'raise' | 'walk' = 'walk') => (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <path d="M-13 0 L-8 -46 Q0 -52 8 -46 L13 0Z" fill={robe} />
+      <circle cx="0" cy="-58" r="11" fill={scarf} />
+      <path d="M-11 -58 Q0 -70 11 -58 L11 -50 Q0 -58 -11 -50Z" fill={scarf} opacity="0.85" />
+      <path d="M-11 -52 L-16 -30 L-8 -28 L-6 -48Z" fill={scarf} opacity="0.9" />
+      <path d="M11 -52 L16 -30 L8 -28 L6 -48Z" fill={scarf} opacity="0.9" />
+      {act === 'carry' && <><path d="M8 -42 L24 -34 L22 -26 L7 -32Z" fill={robe} />
+        <rect x="18" y="-44" width="20" height="24" rx="6" fill="#C9962E" /></>}
+      {act === 'give' && <path d="M8 -42 L30 -38 L30 -30 L7 -32Z" fill={robe} />}
+      {act === 'build' && <><path d="M8 -44 L26 -58 L30 -52 L12 -34Z" fill={robe} />
+        <rect x="24" y="-66" width="16" height="6" rx="2" fill="#8A6A2A" transform="rotate(-24 32 -63)" /></>}
+      {act === 'raise' && <><path d="M-8 -44 L-22 -62 L-16 -66 L-4 -50Z" fill={robe} />
+        <path d="M8 -44 L22 -62 L16 -66 L4 -50Z" fill={robe} /></>}
+      {act === 'walk' && <path d="M8 -42 L20 -30 L15 -25 L6 -34Z" fill={robe} />}
+    </g>
+  );
+  const fouad = (x: number, y: number, s: number,
+    act: 'carry' | 'give' | 'build' | 'raise' | 'walk' = 'give') =>
+    folk(x, y, s, '#4A1420', '#7A1F2B', act);
   return (
     <svg viewBox="0 0 800 450" className="lore-scene-svg" role="img" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
       {common}
-      {kind === 'kingdoms' && <>{palace(150, 0.8, 0.75)}{palace(400, 1)}{palace(650, 0.8, 0.75)}</>}
-      {kind === 'hand' && <>{palace(400, 0.9)}<path d="M250 360 Q400 300 550 360 L550 385 Q400 335 250 385Z" fill="#F5C04E" opacity="0.85" /></>}
+      {kind === 'kingdoms' && <>{palace(150, 0.8, 0.75)}{palace(400, 1)}{palace(650, 0.8, 0.75)}
+        {folk(255, 392, 0.9, '#274B73', '#D8C9A3', 'walk')}{folk(545, 398, 0.9, '#3A2A12', '#B8A888', 'carry')}</>}
+      {kind === 'night' && <>{palace(220, 0.85, 0.7)}{palace(580, 0.85, 0.7)}
+        <circle cx="400" cy="105" r="34" fill="#FBF3DF" opacity="0.9" />
+        <circle cx="418" cy="96" r="30" fill="#274B73" opacity="0.55" />
+        {folk(330, 396, 0.95, '#1E2A3A', '#8A7A5A', 'carry')}{folk(385, 404, 0.8, '#2A1E0E', '#A89878', 'walk')}
+        {folk(470, 398, 0.9, '#1E2A3A', '#8A7A5A', 'walk')}</>}
+      {kind === 'hand' && <>{palace(400, 0.9)}
+        <path d="M250 360 Q400 300 550 360 L550 385 Q400 335 250 385Z" fill="#F5C04E" opacity="0.5" />
+        {fouad(345, 398, 1.25, 'give')}
+        <rect x="388" y="338" width="26" height="30" rx="8" fill="#C9962E" />
+        {folk(452, 400, 1.05, '#5E4515', '#D8C9A3', 'carry')}{folk(512, 406, 0.9, '#274B73', '#B8A888', 'walk')}</>}
       {kind === 'houses' && <>{[180, 320, 460, 600].map((x) => (
         <g key={x} transform={`translate(${x} 350)`} fill="#0A1428">
           <rect x="-42" y="-38" width="84" height="38" rx="3" /><path d="M-50 -38 L0 -68 L50 -38Z" fill="#5E4515" />
           <rect x="-8" y="-24" width="16" height="24" fill="#FFDF8A" />
-        </g>))}</>}
+        </g>))}
+        {folk(255, 402, 1, '#5E4515', '#D8C9A3', 'build')}{folk(395, 408, 0.95, '#274B73', '#B8A888', 'carry')}
+        {fouad(545, 404, 1.1, 'give')}</>}
       {kind === 'work' && <>{palace(250, 0.85)}<g fill="#0A1428"><rect x="470" y="255" width="150" height="70" rx="4" />
         <rect x="500" y="195" width="18" height="70" /><rect x="555" y="210" width="18" height="55" />
         {[495, 530, 565].map((x) => <rect key={x} x={x} y="282" width="14" height="18" fill="#FFDF8A" />)}</g>
         <circle cx="509" cy="180" r="13" fill="#FBF3DF" opacity="0.5" className="lore-fog" />
-        <circle cx="564" cy="196" r="10" fill="#FBF3DF" opacity="0.4" className="lore-fog" /></>}
+        <circle cx="564" cy="196" r="10" fill="#FBF3DF" opacity="0.4" className="lore-fog" />
+        {folk(360, 402, 1, '#3A2A12', '#D8C9A3', 'carry')}{folk(445, 408, 0.95, '#274B73', '#B8A888', 'build')}
+        {folk(655, 404, 0.95, '#5E4515', '#A89878', 'carry')}</>}
+      {kind === 'wage' && <>{palace(240, 0.8, 0.8)}
+        <rect x="420" y="330" width="150" height="14" rx="3" fill="#5E4515" />
+        <rect x="440" y="344" width="12" height="42" fill="#3A2A12" /><rect x="538" y="344" width="12" height="42" fill="#3A2A12" />
+        {[455, 490, 525].map((x) => <circle key={x} cx={x} cy="322" r="11" fill="#F5C04E" />)}
+        {folk(385, 404, 1.05, '#274B73', '#D8C9A3', 'give')}{folk(620, 402, 1, '#5E4515', '#B8A888', 'carry')}</>}
       {kind === 'crown' && <>{palace(400, 1.05)}<g transform="translate(400 150)" fill="#F5C04E">
-        <path d="M-58 26 L-68 -26 L-28 4 L0 -38 L28 4 L68 -26 L58 26Z" /><rect x="-58" y="26" width="116" height="12" rx="4" /></g></>}
+        <path d="M-58 26 L-68 -26 L-28 4 L0 -38 L28 4 L68 -26 L58 26Z" /><rect x="-58" y="26" width="116" height="12" rx="4" /></g>
+        {folk(250, 404, 1, '#274B73', '#D8C9A3', 'raise')}{folk(330, 412, 0.9, '#5E4515', '#B8A888', 'raise')}
+        {fouad(470, 406, 1.15, 'raise')}{folk(560, 404, 1, '#3A2A12', '#A89878', 'raise')}</>}
       {kind === 'peoples' && <>{palace(400, 0.95)}{[140, 240, 560, 660].map((x, i) => (
         <g key={x} className="lore-banner" style={{ animationDelay: `${i * 0.5}s` }}>
           <rect x={x} y="235" width="5" height="105" fill="#0A1428" />
-          <path d={`M${x + 5} 238 h52 l-12 14 12 14 h-52Z`} fill={i % 2 ? '#274B73' : '#C9962E'} /></g>))}</>}
+          <path d={`M${x + 5} 238 h52 l-12 14 12 14 h-52Z`} fill={i % 2 ? '#274B73' : '#C9962E'} /></g>))}
+        {folk(300, 406, 1, '#274B73', '#D8C9A3', 'walk')}{folk(375, 412, 0.9, '#5E4515', '#B8A888', 'carry')}
+        {folk(455, 406, 1, '#3A2A12', '#A89878', 'walk')}{folk(530, 412, 0.9, '#4A1420', '#D8C9A3', 'walk')}</>}
+      {kind === 'banner-one' && <>{palace(400, 1)}
+        <rect x="397" y="120" width="6" height="190" fill="#0A1428" />
+        <path d="M403 126 h110 l-26 30 26 30 h-110Z" fill="#C9962E" className="lore-banner" />
+        {folk(270, 406, 1, '#274B73', '#D8C9A3', 'walk')}{folk(345, 412, 0.9, '#5E4515', '#B8A888', 'carry')}
+        {folk(480, 406, 1, '#3A2A12', '#A89878', 'walk')}{folk(555, 412, 0.9, '#274B73', '#D8C9A3', 'raise')}</>}
       {kind === 'emperor' && <>{palace(400, 1.25)}<g transform="translate(400 118)" fill="#F5C04E">
         <path d="M-46 20 L-54 -20 L-22 3 L0 -30 L22 3 L54 -20 L46 20Z" /><rect x="-46" y="20" width="92" height="10" rx="4" /></g>
-        {[180, 620].map((x) => <circle key={x} cx={x} cy="150" r="4" fill="#FFE9A8" className="lore-shimmer" />)}</>}
+        {[180, 620].map((x) => <circle key={x} cx={x} cy="150" r="4" fill="#FFE9A8" className="lore-shimmer" />)}
+        {fouad(400, 398, 1.3, 'raise')}
+        {folk(275, 408, 0.95, '#274B73', '#D8C9A3', 'raise')}{folk(525, 408, 0.95, '#5E4515', '#B8A888', 'raise')}</>}
       {/* Chapter 3 monopoly scenes (Ahmed 2026-12-14): each slide its
           own majestic-but-dark motif, same static animation. */}
       {kind === 'rumours' && <>{palace(400, 0.85, 0.8)}{[170, 300, 500, 630].map((x, i) => (
