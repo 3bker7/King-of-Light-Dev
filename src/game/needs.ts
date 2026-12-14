@@ -428,7 +428,8 @@ export function citizenSatisfactionView(
     WEIGHT_WATER * waterScore +
     WEIGHT_HOUSING * housingScore +
     WEIGHT_ENTERTAINMENT * entertainmentScore;
-  const personalScore = Math.round(Math.max(0, Math.min(100, weighted)));
+  const weakestBasic = Math.min(foodScore, waterScore, housingScore);
+  const personalScore = Math.min(Math.round(Math.max(0, Math.min(100, weighted))), Math.max(1, Math.round(weakestBasic)));
   return { foodScore, waterScore, housingScore, entertainmentScore, personalScore };
 }
 

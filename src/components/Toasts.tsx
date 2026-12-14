@@ -22,7 +22,7 @@ export function Toasts({
   const visibleToasts = toasts.slice(-3).reverse();
 
   return (
-    <div className="fixed top-14 max-sm:portrait:top-[68px] left-1/2 -translate-x-1/2 z-40 flex flex-col gap-2 max-w-sm w-[calc(100vw-1.5rem)] pointer-events-none">
+    <div className="fixed top-14 max-sm:portrait:top-[68px] left-1/2 -translate-x-1/2 z-[95] flex flex-col gap-2 max-w-sm w-[calc(100vw-1.5rem)] pointer-events-none">
       {visibleToasts.map((toast) => {
         const Icon =
           toast.tone === 'success'
@@ -52,22 +52,22 @@ export function Toasts({
                 className="flex-1 flex items-center gap-2 min-w-0 text-right hover:underline"
               >
                 <MapPin className="w-4 h-4 shrink-0 text-[#14524A]" />
-                <span className="leading-snug">{toast.message}</span>
+                <span className="leading-snug break-words min-w-0">{toast.message}</span>
               </button>
             ) : (
               <div className="flex items-center gap-2 min-w-0">
                 <Icon className="w-4 h-4 shrink-0" />
-                <span className="leading-snug">{toast.message}</span>
+                <span className="leading-snug break-words min-w-0">{toast.message}</span>
               </div>
             )}
 
             <button
               type="button"
               onClick={() => onDismiss(toast.id)}
-              className="p-0.5 rounded hover:bg-black/5 shrink-0"
+              className="min-w-11 min-h-11 flex items-center justify-center rounded-xl hover:bg-black/5 shrink-0"
               aria-label="إغلاق"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-5 h-5" />
             </button>
           </div>
         );

@@ -2712,6 +2712,7 @@ export class WorldEngine {
       const tent = new THREE.Group();
       tent.position.set(spec.x, 0, spec.z);
       tent.rotation.y = spec.rotY;
+      tent.scale.setScalar(1.35); // V3.202: taller than a person, no clipping
 
       // Woven rug base
       const rugGeo = new THREE.BoxGeometry(2.1, 0.06, 1.85);

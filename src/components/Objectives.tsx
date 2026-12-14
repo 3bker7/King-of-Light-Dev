@@ -1,5 +1,5 @@
 import { CalendarDays, CalendarRange, CheckCircle2, ChevronDown, Circle, Coins, Gem, Gift, Lock, Sparkles, Swords, Target, Trophy, X } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { openGoalCards, type OpenGoalPeriod, type OpenGoalRewardKind } from '../game/openGoals';
 import { realDayKey } from '../game/kingsCoin';
 import { objectiveDisplay } from '../game/objectiveDisplay';
@@ -29,19 +29,11 @@ export function ObjectivesChip({
   const currentObjectives = state.objectives.filter(
     (obj) => obj.level === state.level
   );
-  const completedCount = currentObjectives.filter((o) => o.completed).length;
-
+  const dailyCards = openGoalCards(state.openGoals, state.citizens.filter((c) => c.jobCubeId !== null).length, Date.now(), 0).filter((c) => c.period === 'daily');
+  const dailyDone = dailyCards.filter((c) => c.claimed).length;
   return (
-    <button
-      type="button"
-      onClick={onToggle}
-      className="relative after:absolute after:inset-x-0 after:-inset-y-[7px] flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FBF3DF] hover:bg-[#F3E4BE] border border-[#C9962E] text-[#2B2118] text-xs font-extrabold shadow-md transition-colors whitespace-nowrap"
-    >
-      <Target className="w-3.5 h-3.5 text-[#14524A] shrink-0" />
-      <span>{STRINGS.objectives.title}</span>
-      <span className="tabular-nums-latin text-[#14524A]">
-        {completedCount}/{currentObjectives.length}
-      </span>
+    <button type="button" onClick={onToggle} aria-label="أهداف اليوم" className="relative after:absolute after:inset-x-0 after:-inset-y-[7px] flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FBF3DF] hover:bg-[#F3E4BE] border border-[#C9962E] text-[#2B2118] text-xs font-extrabold shadow-md transition-colors whitespace-nowrap">
+      <Target className="w-3.5 h-3.5 text-[#14524A] shrink-0" /><span>أهداف اليوم</span><span className="tabular-nums-latin text-[#14524A]">{dailyDone}/{dailyCards.length}</span>
       <ChevronDown
         className={`w-3.5 h-3.5 text-[#6F5C43] transition-transform duration-150 ${
           isOpen ? 'rotate-180' : ''
@@ -73,7 +65,7 @@ export function Objectives({
   const nowMs = Date.now();
   const playedMsToday = state.kingsCoin.play.dayKey === realDayKey(nowMs)
     ? state.kingsCoin.play.playedMs : 0;
-  const goalCards = openGoalCards(state.openGoals, employed, nowMs, playedMsToday);
+  const goalCards = useMemo(() => openGoalCards(state.openGoals, employed, nowMs, playedMsToday), [state.openGoals, employed, playedMsToday]); // V3.202: no recompute per render/FPS
   const rewardIcon = (kind: OpenGoalRewardKind) =>
     kind === 'diamonds' ? Gem : kind === 'coins' ? Trophy : kind === 'goldPerCitizen' ? Coins : Sparkles;
   const tabCards = goalCards.filter((c) => c.period === tab);

@@ -160,8 +160,8 @@ export function ProvincePanel({
           {state.camp.cubeId !== null && (
             <button
               type="button"
-              onClick={() => onFlyToCube(state.camp.cubeId!)}
-              className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-extrabold text-[#14524A] hover:underline"
+              onClick={() => { onToggle(); onFlyToCube(state.camp.cubeId!); }}
+              className="mt-0.5 min-h-11 px-3 inline-flex items-center gap-1 rounded-xl bg-[#14524A] text-white text-[12px] font-extrabold"
             >
               <Compass className="w-3 h-3" />
               <span>انتقال إلى المخيم</span>

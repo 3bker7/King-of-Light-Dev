@@ -287,7 +287,7 @@ export interface PopulationDashboard {
 export function populationDashboard(state: GameState): PopulationDashboard {
   const citizens = state.citizens ?? [];
   const age = (c: (typeof citizens)[number]) =>
-    Math.trunc(state.totalMonths) - Math.trunc(c.birthMonth);
+    Math.floor((Math.trunc(state.totalMonths) - Math.trunc(c.birthMonth)) / 12);
   const workers = citizens.filter(
     (c) => c.jobCubeId !== null || typeof c.employerId === 'number'
   ).length;
