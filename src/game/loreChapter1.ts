@@ -6,11 +6,14 @@
 //    in this entry OR by pressing «دخول المملكة» while authenticated
 //    (Ahmed defect 2026-12-14: that press went straight to game UI).
 // 2. Each part unlocks at its player level (part 1 = level 1,
-//    part 2 = level 2, monopoly = level 3) and parts show in order,
-//    one at a time — never all together. A part missed at its exact
-//    level (e.g. part 1 added after the player passed level 1) is
-//    still due next entry instead of being lost forever. Shown once
-//    per account on this device (seen-flag). Skip always available.
+//    part 2 = level 2, monopoly = level 3). On «دخول المملكة» the
+//    internal check reads the player's level and shows the FULL
+//    story up to that level limit, parts in order one after another
+//    in the same entry (Ahmed 2026-12-14) — never beyond the level.
+//    A part missed at its exact level is still due instead of being
+//    lost forever. Shown once per account on this device
+//    (seen-flag). Skip always available. After the story finishes,
+//    a «بدء اللعب» button appears; the game UI never shows before it.
 // 3. Slides flip one by one (next/back/swipe/tap), counter + dots.
 // 4. Text is UNDER the image, never inside it: title then 10-20 words,
 //    big clear Arabic font, fixed text space so slides don't jump.
@@ -35,7 +38,51 @@ export const LORE_CH1P1: LoreSlide[] = [
   { id: 'first-emperor', title: 'أول إمبراطور', scene: 'emperor',
     text: 'صار أول إمبراطور في تاريخ العالم، وتوارثت عائلته العرش ثلاثة آلاف سنة من الوفاء.' },
 ];
+// Chapter 1 Part 2 — unlocks at level 2 (Gemini slides 2026-12-14,
+// same canon: 18-year reign, sons tested 3 years each, people
+// choose, no heir, noble revolt).
+export const LORE_CH1P2: LoreSlide[] = [
+  { id: 'eighteen-years', title: 'ثمانية عشر عامًا', scene: 'emperor',
+    text: 'حكم الإمبراطور ثمانية عشر عامًا حاملًا إرث عائلته الممتد ثلاثة آلاف سنة من الوفاء والعدل.' },
+  { id: 'sons-test', title: 'اختبار الأبناء', scene: 'crown',
+    text: 'اختبر كل ابن من أبنائه ثلاث سنوات كاملة، ليرى من يخدم الشعب لا من يخدم نفسه.' },
+  { id: 'people-choose', title: 'اختيار الشعب', scene: 'peoples',
+    text: 'بقي الشعب هو صاحب الاختيار، فالشرعية عندهم تولد من الحب والاحترام لا من القهر أبدًا.' },
+  { id: 'empty-seat', title: 'المقعد الفارغ', scene: 'kingdoms',
+    text: 'لكن الإمبراطور لم يُرزق وريثًا، فبقي مقعد العرش فارغًا ومستقبل العائلة كلها على المحك.' },
+  { id: 'family-duty', title: 'واجب العائلة', scene: 'houses',
+    text: 'تعلّق الشعب بالعائلة الإمبراطورية لأنها أدّت واجباتها بأتمّ وجه، فحفظت البيوت وفتحت أبواب العمل.' },
+  { id: 'nobles-revolt', title: 'ثورة النبلاء', scene: 'hand',
+    text: 'ثار النبلاء طمعًا في العرش الخالي، فاهتز استقرار الإمبراطورية وتهدّد الإرث والشرعية معًا.' },
+  { id: 'legacy-at-stake', title: 'إرث على المحك', scene: 'emperor',
+    text: 'ثلاثة آلاف سنة تواجه أزمتها الكبرى: إمبراطور بلا وريث، وأبناء بانتظار اختيار الشعب، ونبلاء ثائرون.' },
+];
+// Chapter 3 (monopoly) — unlocks at level 3 (canon: rumours spread,
+// panic buying, nobles monopolize goods, king and people weaken).
+export const LORE_CH3: LoreSlide[] = [
+  { id: 'rumours', title: 'الإشاعات', scene: 'peoples',
+    text: 'انتشرت الإشاعات في الأسواق أن السلع ستنفد، فخاف الناس على قوت يومهم وبيوت عيالهم.' },
+  { id: 'panic-buying', title: 'شراء الذعر', scene: 'work',
+    text: 'هرع الناس يشترون فوق حاجتهم، ففرغت الرفوف وارتفعت الأسعار وازداد خوف الفقراء يومًا بعد يوم.' },
+  { id: 'nobles-hoard', title: 'خزائن النبلاء', scene: 'houses',
+    text: 'خزّن النبلاء السلع في مخازنهم المغلقة، ينتظرون أن يشتد الجوع فيبيعون بأضعاف الثمن.' },
+  { id: 'monopoly', title: 'الاحتكار', scene: 'crown',
+    text: 'صار قوت الشعب في أيدي قلة محتكرين، عكس أول إمبراطور فتح البيوت وأبواب العمل للجميع.' },
+  { id: 'king-weakens', title: 'ضعف الملك', scene: 'kingdoms',
+    text: 'ضعف الملك أمام المحتكرين، لأن من يملك الخبز في زمن الخوف يملك قرار الناس.' },
+  { id: 'people-suffer', title: 'معاناة الشعب', scene: 'hand',
+    text: 'عانى الفقراء أولًا كعادتهم، فالاحتكار لا يرحم من لا يملك إلا قوت يومه.' },
+  { id: 'your-turn', title: 'دورك الآن', scene: 'emperor',
+    text: 'الآن يبدأ دورك: ابنِ مملكة عادلة لا يحتكر فيها أحد قوت الشعب ولا أبواب رزقه.' },
+];
 export const LORE_AUTO_FLIP_MS = 10_000;
+/** Exact entry texts (Ahmed 2026-12-14). */
+export const ENTERING_KINGDOM_TEXT = 'جاري دخول المملكة مرحبا بك ...';
+export const START_PLAY_TEXT = 'بدء اللعب';
+/** Brief cover while the internal level check settles after the
+ *  press — the inverted button + loading logo show in the same
+ *  press, so the player never sees a dead button or game UI. */
+export const ENTER_LEVEL_CHECK_MS = 900;
 export type LorePartId = 'ch1p1' | 'ch1p2' | 'ch3';
 export const LORE_PART_LEVELS: Record<LorePartId, number> = {
   ch1p1: 1,
@@ -43,6 +90,29 @@ export const LORE_PART_LEVELS: Record<LorePartId, number> = {
   ch3: 3,
 };
 export const LORE_PART_ORDER: LorePartId[] = ['ch1p1', 'ch1p2', 'ch3'];
+export const LORE_PART_SLIDES: Record<LorePartId, LoreSlide[]> = {
+  ch1p1: LORE_CH1P1,
+  ch1p2: LORE_CH1P2,
+  ch3: LORE_CH3,
+};
+export const LORE_PART_TITLES: Record<LorePartId, string> = {
+  ch1p1: 'الفصل الأول — الجزء الأول',
+  ch1p2: 'الفصل الأول — الجزء الثاني',
+  ch3: 'فصل الاحتكار',
+};
+/** Full story due up to the player's level limit: every unseen part
+ *  whose unlock level the player has reached, in story order.
+ *  Nothing beyond the level, nothing already seen. */
+export function lorePartsDueUpToLevel(
+  playerLevel: number,
+  seenParts: ReadonlySet<LorePartId> | readonly LorePartId[],
+): LorePartId[] {
+  const seen = seenParts instanceof Set ? seenParts : new Set(seenParts);
+  const level = Math.floor(playerLevel);
+  return LORE_PART_ORDER.filter(
+    (part) => !seen.has(part) && LORE_PART_LEVELS[part] <= level,
+  );
+}
 /** Earliest unseen part already unlocked by the player's level. */
 export function lorePartDue(
   playerLevel: number,

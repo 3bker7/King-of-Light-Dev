@@ -23,16 +23,14 @@ ok('broken v1 seen flag invalidated (v2 key)',
 
 const entry = readFileSync('src/components/EntryExperience.tsx', 'utf8');
 const enterFn = entry.slice(entry.indexOf('const enterKingdom'), entry.indexOf('const handleGoogle'));
-ok('enterKingdom intercepts due lore before onEntered/UI',
-  enterFn.indexOf('loreDueNow(user.uid, true)') > 0
-  && enterFn.indexOf('loreDueNow(user.uid, true)') < enterFn.indexOf('onEntered?.()')
-  && enterFn.includes('setLoreRequestedFor(user.uid)')
-  && enterFn.includes('setEnterAfterLore(true)'));
-ok('story render accepts enter-press confirmation',
-  entry.includes('entryConfirmed: signedInThisEntry || loreRequestedFor === user.uid'));
-ok('after story, entry continues without second press',
-  entry.includes('if (enterAfterLore) { setEnterAfterLore(false); enterKingdom(); }')
-  && entry.includes('loreDoneRef.current = user.uid'));
-ok('guest path untouched (no user, no lore gate)',
-  enterFn.includes('if (user && loreDueNow(user.uid, true))'));
+// V3.212 superseded the instant-continue: press -> entering loading
+// -> full story up to level -> «بدء اللعب» button -> game UI.
+ok('enterKingdom shows entering state before any UI',
+  enterFn.includes('setEntering(true)')
+  && enterFn.indexOf('setEntering(true)') < enterFn.indexOf('doEnter()'));
+ok('story queue render + start-play after story',
+  entry.includes('storyQueue[storyIdx]')
+  && entry.includes('setAwaitStartPlay(true)'));
+ok('guest path: no uid, no lore queue, straight after loading',
+  enterFn.includes('const due = uid ? lorePartsDueUpToLevel(playerLevel, seenLoreParts(uid)) : [];'));
 console.log(`v3211 ${pass}/${pass + fail}`); if (fail) process.exit(1);

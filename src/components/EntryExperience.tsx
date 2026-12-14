@@ -1,6 +1,7 @@
 import {
   Castle,
   Check,
+  Loader2,
   LogIn,
   LogOut,
   Play,
@@ -25,7 +26,17 @@ import {
 import { GAME_VERSION } from '../game/updateGuard';
 import { LoadingRefreshButton } from './LoadingRefreshButton';
 import { LoreSlides } from './LoreSlides';
-import { loreSeenKey, shouldShowLorePart } from '../game/loreChapter1';
+import {
+  ENTERING_KINGDOM_TEXT,
+  ENTER_LEVEL_CHECK_MS,
+  LORE_PART_ORDER,
+  LORE_PART_SLIDES,
+  LORE_PART_TITLES,
+  START_PLAY_TEXT,
+  lorePartsDueUpToLevel,
+  loreSeenKey,
+  type LorePartId,
+} from '../game/loreChapter1';
 import { installFirstTapFullscreen } from './fullscreen';
 import { getFirebaseServices, isOnlineWorldEnabled } from '../net/firebase';
 import {
@@ -210,6 +221,16 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
   const [signedInThisEntry, setSignedInThisEntry] = useState(false);
   const [loreRequestedFor, setLoreRequestedFor] = useState<string | null>(null);
   const [enterAfterLore, setEnterAfterLore] = useState(false);
+  // Ahmed 2026-12-14 entry sequence: press «دخول المملكة» -> in the
+  // SAME press the button flips to the opposite colours with a
+  // loading logo + «جاري دخول المملكة مرحبا بك ...» while the
+  // internal check reads the player level -> the full story up to
+  // that level limit plays part after part -> «بدء اللعب» button.
+  const [entering, setEntering] = useState(false);
+  const [storyQueue, setStoryQueue] = useState<LorePartId[] | null>(null);
+  const [storyIdx, setStoryIdx] = useState(0);
+  const [awaitStartPlay, setAwaitStartPlay] = useState(false);
+  const enterTimerRef = useRef(0);
   const loreDoneRef = useRef<string | null>(null);
   const [gone, setGone] = useState(false);
   const authStepSettledRef = useRef(false);
@@ -472,28 +493,13 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
     if (user) setRedirectLost(false);
   }, [user]);
 
-  const loreSeenOnDevice = (uid: string) => {
-    if (loreDoneRef.current === uid || loreDoneFor === uid) return true;
-    try { return !!localStorage.getItem(loreSeenKey(uid, 'ch1p1')); } catch { return false; }
-  };
-  const loreDueNow = (uid: string, entryConfirmed: boolean) => shouldShowLorePart({
-    uid,
-    entryConfirmed,
-    playerLevel,
-    part: 'ch1p1',
-    seen: loreSeenOnDevice(uid),
-  });
+  const seenLoreParts = (uid: string): LorePartId[] =>
+    LORE_PART_ORDER.filter((part) => {
+      if (part === 'ch1p1' && (loreDoneRef.current === uid || loreDoneFor === uid)) return true;
+      try { return !!localStorage.getItem(loreSeenKey(uid, part)); } catch { return false; }
+    });
 
-  const enterKingdom = () => {
-    if (!loaded || leaving) return;
-    // «دخول المملكة» with an authenticated (possibly restored)
-    // session: show the due story FIRST, then continue into the
-    // kingdom — never straight to the game UI (Ahmed 2026-12-14).
-    if (user && loreDueNow(user.uid, true)) {
-      setLoreRequestedFor(user.uid);
-      setEnterAfterLore(true);
-      return;
-    }
+  const doEnter = () => {
     // Notify App: its `entered` flag gates heavyOverlayOpen, so
     // without this the world render stayed suspended on the 250ms
     // heartbeat forever (owner FPS/heaviness defect 2026-12-10).
@@ -501,6 +507,65 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
     setLeaving(true);
     window.setTimeout(() => setGone(true), 180);
   };
+
+  const enterKingdom = () => {
+    if (!loaded || leaving || entering || storyQueue || awaitStartPlay) return;
+    // Same-press feedback FIRST (Ahmed 2026-12-14): the button flips
+    // to opposite colours with loading logo + welcome text, covering
+    // the internal level check — never a dead button, never game UI.
+    setEntering(true);
+    const uid = user?.uid ?? null;
+    window.clearTimeout(enterTimerRef.current);
+    enterTimerRef.current = window.setTimeout(() => {
+      setEntering(false);
+      // Internal code checks the player level quickly and queues the
+      // FULL story up to that level limit, in order.
+      const due = uid ? lorePartsDueUpToLevel(playerLevel, seenLoreParts(uid)) : [];
+      if (uid && due.length > 0) {
+        setLoreRequestedFor(uid);
+        setEnterAfterLore(true);
+        setStoryQueue(due);
+        setStoryIdx(0);
+        return;
+      }
+      doEnter();
+    }, ENTER_LEVEL_CHECK_MS);
+  };
+
+  const finishStoryPart = () => {
+    if (!user || !storyQueue) return;
+    const part = storyQueue[storyIdx];
+    try { localStorage.setItem(loreSeenKey(user.uid, part), '1'); } catch { /* best effort */ }
+    if (storyIdx + 1 < storyQueue.length) {
+      setStoryIdx(storyIdx + 1);
+      return;
+    }
+    // Story finished up to the level limit: «بدء اللعب» appears next
+    // (when entry triggered the story); a story shown right after an
+    // explicit login returns to naming/returning card instead.
+    loreDoneRef.current = user.uid;
+    setLoreDoneFor(user.uid);
+    setLoreRequestedFor(null);
+    setStoryQueue(null);
+    setStoryIdx(0);
+    if (enterAfterLore) {
+      setEnterAfterLore(false);
+      setAwaitStartPlay(true);
+    }
+  };
+
+  // Explicit login this entry (new player): story first, before any
+  // game UI/naming — queue the full story up to the level limit.
+  useEffect(() => {
+    if (!loaded || !user || !signedInThisEntry || storyQueue || entering || awaitStartPlay) return;
+    if (loreDoneFor === user.uid) return;
+    const due = lorePartsDueUpToLevel(playerLevel, seenLoreParts(user.uid));
+    if (due.length > 0) {
+      setStoryQueue(due);
+      setStoryIdx(0);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded, user, signedInThisEntry, playerLevel]);
 
   const handleGoogle = async () => {
     setAuthBusy(true);
@@ -528,6 +593,11 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
       setSignedInThisEntry(false);
       setLoreRequestedFor(null);
       setEnterAfterLore(false);
+      setEntering(false);
+      setStoryQueue(null);
+      setStoryIdx(0);
+      setAwaitStartPlay(false);
+      window.clearTimeout(enterTimerRef.current);
       setAccountKind('unknown');
     } catch (err) {
       setAuthError(playerAuthErrorAr(err, 'تعذر تسجيل الخروج'));
@@ -735,22 +805,44 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
                 <LoadingRefreshButton />
               </div>
             </div>
-          ) : user && shouldShowLorePart({
-              uid: user.uid,
-              entryConfirmed: signedInThisEntry || loreRequestedFor === user.uid,
-              playerLevel,
-              part: 'ch1p1',
-              seen: loreSeenOnDevice(user.uid),
-            }) ? (
-            <LoreSlides onDone={() => {
-              try { localStorage.setItem(loreSeenKey(user.uid, 'ch1p1'), '1'); } catch { /* best effort */ }
-              loreDoneRef.current = user.uid;
-              setLoreDoneFor(user.uid);
-              setLoreRequestedFor(null);
-              // Story was triggered by «دخول المملكة»: continue into
-              // the kingdom now instead of demanding a second press.
-              if (enterAfterLore) { setEnterAfterLore(false); enterKingdom(); }
-            }} />
+          ) : entering ? (
+            <div className="entry-state-entering py-2 text-center" role="status" aria-live="polite">
+              <button
+                type="button"
+                disabled
+                aria-busy="true"
+                className="entry-entering-btn flex w-full items-center justify-center gap-3 rounded-xl bg-[#0A2A25] px-4 py-4 text-lg font-extrabold text-[#F5C04E] shadow-lg ring-2 ring-[#F5C04E]/70"
+              >
+                <span className="relative flex h-9 w-9 items-center justify-center">
+                  <Loader2 className="absolute h-9 w-9 animate-spin text-[#F5C04E]" aria-hidden="true" />
+                  <Castle className="h-5 w-5 text-[#FFE9A8]" aria-hidden="true" />
+                </span>
+                {ENTERING_KINGDOM_TEXT}
+              </button>
+            </div>
+          ) : user && storyQueue && storyQueue[storyIdx] ? (
+            <LoreSlides
+              key={storyQueue[storyIdx]}
+              slides={LORE_PART_SLIDES[storyQueue[storyIdx]]}
+              heading={LORE_PART_TITLES[storyQueue[storyIdx]]}
+              lastLabel={storyIdx + 1 < storyQueue.length ? 'الجزء التالي' : 'إنهاء القصة'}
+              onDone={finishStoryPart}
+            />
+          ) : awaitStartPlay ? (
+            <div className="entry-state-start-play py-2 text-center">
+              <Castle className="mx-auto h-10 w-10 text-[#F5C04E]" aria-hidden="true" />
+              <div className="mt-2 text-lg font-extrabold text-[#FBF3DF]">
+                اكتملت القصة حتى مستواك
+              </div>
+              <button
+                type="button"
+                onClick={() => { setAwaitStartPlay(false); doEnter(); }}
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F5C04E] to-[#C9962E] px-4 py-4 text-lg font-extrabold text-[#2B2118] shadow-lg transition hover:brightness-110 active:bg-[#0A2A25] active:text-[#F5C04E]"
+              >
+                <Play className="h-6 w-6" />
+                {START_PLAY_TEXT}
+              </button>
+            </div>
           ) : user && accountKind === 'unknown' ? (
             <div className="entry-state-classifying py-4 text-center">
               <div className="text-base font-bold text-[#FBF3DF]">
@@ -767,7 +859,7 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
                   <button
                     type="button"
                     onClick={enterKingdom}
-                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F5C04E] to-[#C9962E] px-4 py-3 text-base font-extrabold text-[#2B2118] shadow-lg transition hover:brightness-110"
+                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F5C04E] to-[#C9962E] px-4 py-3 text-base font-extrabold text-[#2B2118] shadow-lg transition hover:brightness-110 active:bg-[#0A2A25] active:from-[#0A2A25] active:to-[#0A2A25] active:text-[#F5C04E]"
                   >
                     <Play className="h-5 w-5" />
                     دخول المملكة الآن
@@ -839,7 +931,7 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
               <button
                 type="button"
                 onClick={submitIdentity}
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F5C04E] to-[#C9962E] px-4 py-3 text-base font-extrabold text-[#2B2118] shadow-lg transition hover:brightness-110"
+                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F5C04E] to-[#C9962E] px-4 py-3 text-base font-extrabold text-[#2B2118] shadow-lg transition hover:brightness-110 active:bg-[#0A2A25] active:from-[#0A2A25] active:to-[#0A2A25] active:text-[#F5C04E]"
               >
                 <Castle className="h-5 w-5" />
                 تأسيس المملكة — دخول
@@ -874,7 +966,7 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
               <button
                 type="button"
                 onClick={enterKingdom}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F5C04E] to-[#C9962E] px-4 py-3 text-base font-extrabold text-[#2B2118] shadow-lg transition hover:brightness-110"
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F5C04E] to-[#C9962E] px-4 py-3 text-base font-extrabold text-[#2B2118] shadow-lg transition hover:brightness-110 active:bg-[#0A2A25] active:from-[#0A2A25] active:to-[#0A2A25] active:text-[#F5C04E]"
               >
                 <Play className="h-5 w-5" />
                 دخول المملكة
@@ -978,7 +1070,7 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
                   <button
                     type="button"
                     onClick={enterKingdom}
-                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F5C04E] to-[#C9962E] px-4 py-3 text-base font-extrabold text-[#2B2118] shadow-lg transition hover:brightness-110"
+                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F5C04E] to-[#C9962E] px-4 py-3 text-base font-extrabold text-[#2B2118] shadow-lg transition hover:brightness-110 active:bg-[#0A2A25] active:from-[#0A2A25] active:to-[#0A2A25] active:text-[#F5C04E]"
                   >
                     <Play className="h-5 w-5" />
                     ابدأ اللعب

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { LORE_AUTO_FLIP_MS, LORE_CH1P1 } from '../game/loreChapter1';
+import { LORE_AUTO_FLIP_MS, LORE_CH1P1, type LoreSlide } from '../game/loreChapter1';
 
 /** Chapter 1 Part 1 slides (Ahmed 2026-12-14): majestic static
  * animation, flip like slides, text UNDER the image, big clear font. */
@@ -61,11 +61,16 @@ function Scene({ kind }: { kind: string }) {
   );
 }
 
-export function LoreSlides({ onDone }: { onDone: () => void }) {
+export function LoreSlides({ onDone, slides = LORE_CH1P1, heading = 'الفصل الأول — الجزء الأول', lastLabel = 'إنهاء القصة' }: {
+  onDone: () => void;
+  slides?: LoreSlide[];
+  heading?: string;
+  lastLabel?: string;
+}) {
   const [i, setI] = useState(0);
   const touchX = useRef<number | null>(null);
-  const slide = LORE_CH1P1[i];
-  const last = i === LORE_CH1P1.length - 1;
+  const slide = slides[i];
+  const last = i === slides.length - 1;
   const next = () => (last ? onDone() : setI(i + 1));
   // Ahmed 2026-12-14: auto-flip every 10 seconds (stops on last slide,
   // never auto-enters the game); any manual flip restarts the clock.
@@ -84,7 +89,7 @@ export function LoreSlides({ onDone }: { onDone: () => void }) {
         if (dx < -40) next(); else if (dx > 40 && i > 0) setI(i - 1);
       }}>
       <div className="lore-head">
-        <span>الفصل الأول — الجزء الأول</span>
+        <span>{heading}</span>
         <button type="button" className="lore-skip" onClick={onDone}>تخطي</button>
       </div>
       <div className="lore-image-wrap">
@@ -104,12 +109,12 @@ export function LoreSlides({ onDone }: { onDone: () => void }) {
       <div className="lore-nav">
         <button type="button" aria-label="السابق" disabled={i === 0}
           onClick={() => setI(Math.max(0, i - 1))}><ChevronRight className="h-6 w-6" /></button>
-        <div className="lore-dots" aria-label={`${i + 1} من ${LORE_CH1P1.length}`}>
-          {LORE_CH1P1.map((s, d) => <span key={s.id} className={d === i ? 'on' : ''} />)}
-          <b>{i + 1}/{LORE_CH1P1.length}</b>
+        <div className="lore-dots" aria-label={`${i + 1} من ${slides.length}`}>
+          {slides.map((s, d) => <span key={s.id} className={d === i ? 'on' : ''} />)}
+          <b>{i + 1}/{slides.length}</b>
         </div>
         <button type="button" className="lore-next" onClick={next}>
-          {last ? 'ابدأ مملكتك' : 'التالي'}<ChevronLeft className="h-6 w-6" />
+          {last ? lastLabel : 'التالي'}<ChevronLeft className="h-6 w-6" />
         </button>
       </div>
     </div>
