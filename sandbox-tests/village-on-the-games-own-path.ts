@@ -3,6 +3,7 @@
 import { createFreshGameState, hydrateGameState } from '../src/game/gameState';
 import { serializeGameState, simulateOfflineProgress } from '../src/game/save';
 import { createSeededRng } from '../src/game/rng';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { makeSlotKey } from '../src/game/production';
 import { ageYears } from '../src/game/citizens';
 
@@ -38,7 +39,14 @@ for (const c of adults) c.wealth = Math.max(c.wealth, 200);
 
 let savedAt = BASE;
 let persisted = serializeGameState(s, savedAt);
-for (let m = 1; m <= months; m++) {
+// RESUMABLE, because the game's own path costs five to a hundred seconds a month as the population rises.
+const SAVE = process.env.SAVE ?? '';
+const FROM = Number(process.env.FROM ?? 0);
+if (SAVE && FROM > 0) {
+  const raw = JSON.parse(readFileSync(SAVE, 'utf8'));
+  persisted = raw.persisted; savedAt = raw.savedAt;
+}
+for (let m = FROM + 1; m <= months; m++) {
   const { restored } = simulateOfflineProgress(persisted, savedAt + STEP);
   s = hydrateGameState(restored);
   savedAt += STEP;
@@ -47,3 +55,4 @@ for (let m = 1; m <= months; m++) {
   const st: any = s.lastMonthStats ?? {};
   console.log(`M${m} seed${seed} population=${s.population} adults=${a} births=${Number(st.births ?? 0)} treasury=${Number(s.gold).toFixed(0)}`);
 }
+if (SAVE) writeFileSync(SAVE, JSON.stringify({ persisted, savedAt }), 'utf8');
