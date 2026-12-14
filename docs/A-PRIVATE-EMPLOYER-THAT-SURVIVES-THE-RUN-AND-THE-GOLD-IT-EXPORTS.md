@@ -1,3 +1,32 @@
+# Why the line cannot be found from outside the processor, and what that means
+
+Attempted, and this is the statement: **the difference cannot be attributed to a line from outside the monthly
+processor.** The reasons are measurable, not a matter of effort.
+
+**The processor does not keep a money ledger to check against.** In month ten on seed 4242, about forty gold moved between
+the purses (treasury −6, palace +10, citizens −5.57) and `ledgerItems` holds three entries, of which two are non-zero: a
+0.16 gold shop line and a −2 gold materials line. Summing what it records gives −1.84 against an actual change of −1.57.
+So the processor's own record cannot be reconciled to its own purses, and nothing outside it can say which transfer is
+short.
+
+**The movement is not one-way, month to month.** Measured purse by purse over twelve months: the sum of the three purses
+moves +0.57, −0.91, −0.64, −1.12, −0.06, −0.05, +0.95, −0.25, +0.99, −1.57, +0.75, −0.21. Gold is created in some months
+and destroyed in others, by up to a gold and a half either way. That is why a single month never shows it and thirty-six
+months do: it is a small per-month imbalance that does not cancel.
+
+**Two more things ruled out in the same pass.** Imported food, the obvious way gold leaves a kingdom: 5 units in month six
+and 60 in month seven, while the months that lose the most gold are months with no imports at all. And the treasury and the
+palace move in whole gold while citizens' purses carry fractional silver, so a part of each month's residual is my own
+rounding to the silver, of the order of a few silver, not of a gold.
+
+**What would find the line:** a scratch copy of `monthlyProcessor.ts` instrumented at each transfer, summing what leaves
+each purse against what arrives in the next, for one month. That is inside the game tree, so it is a read-and-copy job,
+not an edit to the tree, and it is the next run.
+
+**What the kingdom is still good for meanwhile:** everything except a world total. The shop survives, employs, pays wages
+and balances its own books; the daily wage settlement conserves gold exactly. It is the monthly processor's internal
+transfers that do not add up, by about a third of a gold a month while a private business trades.
+
 # The leak, located: it is inside the monthly processor, and it is not proportional to sales
 
 Split the month into its two phases and measure the world total at each boundary, on seed 4242, twelve months, then
