@@ -1,3 +1,27 @@
+# CORRECTION: the model conserves gold exactly. The leak was my check, and the defect claim above is withdrawn
+
+Instrumented a scratch copy of the tree at the two transfer primitives (`transferGold`, `transferSilverExact`) and counted
+every purse, including the two the harness's world-gold check never counted: the crown's silver remainder
+(`state.treasurySilver`) and the palace's silver (`palaceOfPeople.silver`).
+
+**With those counted, the world total is 3,219.01 gold on every single month of a twelve-month run, constant to the
+copper.** Not one copper created or destroyed. The transfers themselves sum to zero every month as well: expected
+citizens −10.24, treasury +10.24 in month one, and the like thereafter.
+
+So the "leak" was the crown's sub-gold remainder sitting in `treasurySilver` and the palace's in its own silver field, both
+of which the harness's `worldGold` ignores. **The two notes above that call this a defect inside the monthly processor are
+wrong and I withdraw them.** There is no evidence the processor creates or destroys gold, and the sentence I gave the parent
+about the model's totals not closing should not be repeated to him.
+
+What remains true: in my supplier construction there is still ten to fourteen gold unaccounted over thirty-six months. That
+is my own code, not the game's, and the likely place is my restocking: I charge the owner and add goods to a shelf, and the
+accounting of what the shelf is worth when the game sells it is not something I have tracked. That is a harness bug to find,
+and it is not a finding about the model.
+
+The lesson is the one already in the notes: the check comes before the claim, and a check that misses a purse will find a
+defect in the model every time.
+
+
 # Why the line cannot be found from outside the processor, and what that means
 
 Attempted, and this is the statement: **the difference cannot be attributed to a line from outside the monthly
