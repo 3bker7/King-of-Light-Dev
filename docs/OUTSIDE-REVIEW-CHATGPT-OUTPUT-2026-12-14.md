@@ -643,3 +643,50 @@ it, 1.7% to 16.4%. The poverty response does not follow the wage, and it does no
   that include the failing one, no floor is better than 0.9, and the shape is not monotonic in either direction. The
   five-seed table is left in the repo as it was written, with this note beside it, because a conclusion that was measured
   on the wrong seed set should be visible as having been wrong.
+
+---
+
+# Candidate three, and the seed count the retraction asked for
+
+## Candidate three: the balance sheet as a relief test
+
+The outside pass ranked "connect household balance sheets to actual economic decisions" third. The first decision a balance
+sheet could plausibly make is who is poor enough for relief. Wired in a throwaway copy: a household is poor for relief only
+if its income is below one basket **and** its net worth is below three baskets, because a household that can feed itself by
+spending down is not destitute.
+
+| | poverty, six seeds | relief paid | treasury | population |
+|---|---|---|---|---|
+| income-tested, as it is | 12.9% | 1,574.5 | 166.5 | 416 |
+| asset-tested | 13.3% | 1,639.9 | 576.4 | 386 |
+
+The six seeds say nothing: 12, 14, 9, 13, 17, 12 against 4, 10, 10, 15, 18, 13, worse on the median by four tenths of a
+point and mixed seed by seed. So it was run on thirty seeds (1000 + 37k), eighty years each:
+
+**median poverty 10.3% to 15.6%, better on 11 seeds, worse on 19, identical on none.**
+
+**Rejected.** An asset test for relief makes the kingdom poorer, not better targeted, on the only seed set large enough to
+say so. The likely reason is visible in the mechanism and not measured separately: a household with three baskets of net
+worth in land still cannot eat its land in a bad year, so denying it relief leaves it to sell the land, and the landless
+household that results is poorer next year than the one the relief would have kept.
+
+## The seed count the retraction asked for
+
+The floor table, thirty seeds, eighty years, medians:
+
+| floor | poverty |
+|---|---|
+| 0 | 12.5% |
+| **0.35, the setting today** | **10.3%** |
+| 0.6 | 14.7% |
+| 0.9 | 13.3% |
+
+And the comparison that retracted the earlier claim: **a floor of 0.9 baskets is better than no floor on 15 of 30 seeds and
+worse on 15.** It is a coin flip, so "0.9 is the best floor for the poor" is **not established**, not wrong and not right.
+What is established at thirty seeds is narrower: the setting the model ships with, 0.35 baskets, has the lowest median of
+the four, and the two higher floors are worse.
+
+**How many seeds a rule would need**: thirty is enough to reject a rule that loses on 19 of 30. It is not enough to choose
+between two floors that split 15-15. A rule that would become the game's own, rather than a defect fix, should be run on
+sixty to a hundred seeds with the direction counted, and a table that flips between seed sets should be recorded as not
+established rather than as a finding with a direction. That is the rule this pass now follows.
