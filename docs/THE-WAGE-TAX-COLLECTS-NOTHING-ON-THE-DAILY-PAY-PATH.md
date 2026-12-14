@@ -1,3 +1,31 @@
+# Correction: it is withheld, but it is invisible and unreported
+
+The title overstates it. The daily settlement **does** withhold the tax: `settleEntitlements` applies
+`transformSilver(grossSilver, taxPolicy)` per citizen and accumulates the result in `coveredWithheldSilver`. What it then does
+is report `Math.floor(coveredWithheldSilver / SILVER_PER_GOLD)`, whole gold floored per settlement, and a day's withholding on
+a small payroll is a fraction of a gold, so the reported figure is zero every day.
+
+The crown keeps the money, because it pays the net credit and the withheld silver never leaves the treasury. What is missing
+is the line: the month reports no wage tax, the certification sees no tax effect, and the ruler's rate reaches the kingdom
+only through satisfaction.
+
+So: **withheld, unreported, and invisible to every figure built on the monthly stats.** That is still a defect, and it is a
+smaller one than "collects nothing" but a more dangerous one, because the money is moving and the books say it is not.
+
+# And the monthly certification does say something different
+
+Twelve months, same seeds, the monthly path where the tax collects:
+
+| seed | wage tax, 15% | wage tax, 45% | live divergence, monthly | live divergence, daily |
+|---|---|---|---|---|
+| 4242 | 216.00 | 480.00 | **35.84%** | 22.80% |
+| 11 | 199.00 | 480.00 | **36.24%** | 26.79% |
+
+**When the tax actually bites, the two rulers are further apart**, 36 per cent against 23 to 27, and the number of pinned
+dimensions falls from two to one. The direction is what the gate always assumed: a ruler who taxes more changes the kingdom
+more. The daily path was hiding it.
+
+
 # The wage tax collects nothing on the daily pay path, and the certification is certifying the wrong channel
 
 The ruler's wage tax is the only instrument the certification pattern pulls. On the game's default daily pay path it collects
