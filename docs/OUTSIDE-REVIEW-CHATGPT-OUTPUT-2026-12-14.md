@@ -1,16 +1,19 @@
 # ChatGPT's answer, recorded as its output and not as a finding
 
-**This file is the outside pass's output, quoted as received. Nothing in it is a finding. Nothing in it has been measured
-here. Each item counts only after it has been measured in the model on the same seeds, and anything that does not measure
-better is recorded as rejected with the number that rejected it.**
+**This file is the outside pass's output, recorded as received. Nothing in it is a finding. Nothing in it has been measured
+here. Each item counts only after it has been measured in the model on the same seeds, including the sixth seed, and
+anything that does not measure better is recorded as rejected with the number that rejected it.**
 
 What was sent: a brief describing the project and asking for the six most valuable things to build or fix next, ranked by
 what is worth measuring first, followed by six of the model's own notes, condensed from the compiled file at
 `docs/COMPILED-FOR-OUTSIDE-REVIEW-2026-12-14.md`, because the full 18,625-word compile locked the page when pasted. The
 conversation: https://chatgpt.com/c/6b1f99ff-aec4-83e9-b3d5-7d8c6d419d50
 
-Sent on 2026-12-14 in a temporary chat, so it is not kept in the account's history. Page chrome and my own prompt have been
-removed; the answer below is as received.
+Sent on 2026-12-14 in a temporary chat, so it is not kept in the account's history.
+
+**What follows is the page text exactly as the browser read it, so it contains the site's own chrome and my prompt before
+the answer. The answer begins after the prompt.** It is left in that form rather than trimmed by hand, because a hand
+trimmed transcript is no longer a transcript.
 
 ---
 
