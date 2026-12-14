@@ -41,12 +41,10 @@ export function HudDetailsPanel({
   return (
     <div
       dir="rtl"
-      className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-black/45 p-2"
-      onClick={onClose}
+      className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-black/45 p-2 pointer-events-none"
     >
       <div
-        className="w-full max-w-md max-h-[86dvh] overflow-y-auto rounded-2xl bg-[#FBF3DF] border-2 border-[#C9962E] shadow-2xl p-4 text-[#2B2118]"
-        onClick={(e) => e.stopPropagation()}
+        className="pointer-events-auto w-full max-w-md max-h-[86dvh] overflow-y-auto rounded-2xl bg-[#FBF3DF] border-2 border-[#C9962E] shadow-2xl p-4 text-[#2B2118]"
       >
         <div className="flex items-center justify-between gap-2 mb-3">
           <h2 className="text-base font-black">{TITLES[kind]}</h2>
