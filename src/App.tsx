@@ -24,6 +24,7 @@ import {
 import { PrayerBanner } from './components/PrayerBanner';
 import { ProvincePanel, ProvincePanelChip } from './components/ProvincePanel';
 import { EntryExperience } from './components/EntryExperience';
+import { effectivePlayerLevel } from './game/personalGoals';
 import { SharedWorldOverlay } from './components/SharedWorldOverlay';
 import EntryScreen from './components/EntryScreen';
 import {
@@ -4660,7 +4661,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       {/* Entry experience (2026-12-05): animated loading + login gate.
           Pure overlay — never touches GameState or saves; unmounts itself
           once the player enters. */}
-      <EntryExperience onEntered={() => setEntered(true)} playerLevel={Math.max(1, Math.floor(state.personalGoal?.level ?? 1))} />
+      <EntryExperience onEntered={() => setEntered(true)} playerLevel={effectivePlayerLevel(state.level, state.personalGoal?.level ?? 1)} />
     </div>
   );
 }

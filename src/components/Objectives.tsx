@@ -5,7 +5,7 @@ import { realDayKey } from '../game/kingsCoin';
 import { objectiveDisplay } from '../game/objectiveDisplay';
 import { STRINGS, nameOrFallbackAr } from '../game/strings';
 import type { GameState } from '../game/types';
-import { personalGoalChoices, personalGoalMetric, xpForLevel } from '../game/personalGoals';
+import { effectivePlayerLevel, personalGoalChoices, personalGoalMetric, xpForLevel } from '../game/personalGoals';
 
 interface ObjectivesProps {
   state: GameState;
@@ -271,24 +271,25 @@ export function Objectives({
 
       {tab === 'challenge' && (() => {
         const pg = state.personalGoal;
+        const effLevel = effectivePlayerLevel(state.level, pg?.level ?? 1);
         const choices = personalGoalChoices(state);
         return (
           <div className="pt-2 mt-1.5 border-t border-[#E3D3AC]">
             <div className="text-xs font-extrabold text-[#2B2118]">
-              مستواك الشخصي {pg?.level ?? 1} — أهداف اختيارية لا نهائية
+              مستواك {effLevel} — أهداف اختيارية لا نهائية
             </div>
             <div className="text-[11px] text-[#6F5C43] pb-1.5">
               كل هدف يعطيك خبرة على قد قوته وحجمه، والخبرة ترفع مستواك. اختر ما يناسب مملكتك — اللعب الحر لا يُقفل أبدًا.
             </div>
             <div className="mb-1.5">
               <div className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
-                خبرة المستوى: {pg?.xp ?? 0} / {xpForLevel(pg?.level ?? 1)}
+                خبرة المستوى: {pg?.xp ?? 0} / {xpForLevel(effLevel)}
               </div>
               <div className="h-3 mt-1 rounded-full bg-[#E8D9B5] overflow-hidden" role="progressbar"
-                aria-valuenow={Math.min(100, Math.floor(((pg?.xp ?? 0) / xpForLevel(pg?.level ?? 1)) * 100))}
+                aria-valuenow={Math.min(100, Math.floor(((pg?.xp ?? 0) / xpForLevel(effLevel)) * 100))}
                 aria-valuemin={0} aria-valuemax={100} aria-label="خبرة المستوى">
                 <div className="h-full rounded-full bg-[#C9962E] transition-all duration-500"
-                  style={{ width: `${Math.min(100, ((pg?.xp ?? 0) / xpForLevel(pg?.level ?? 1)) * 100)}%` }} />
+                  style={{ width: `${Math.min(100, ((pg?.xp ?? 0) / xpForLevel(effLevel)) * 100)}%` }} />
               </div>
             </div>
             {pg?.chosen && (

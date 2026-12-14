@@ -61,7 +61,7 @@ import { compactHeaderNumber } from './headerLayout';
 import { FpsChip } from './perf';
 import { ResourceIcon } from './ResourceIcon';
 import { kingdomStars } from '../game/hudDetails';
-import { xpForLevel } from '../game/personalGoals';
+import { effectivePlayerLevel, xpForLevel } from '../game/personalGoals';
 import type { HudDetailKind } from './HudDetailsPanel';
 
 interface TopBarProps {
@@ -313,7 +313,7 @@ export function TopBar({
   // Ahmed 2026-12-14: Level fixed in the header/HUD at every width —
   // the player's XP level (the same level that unlocks lore parts),
   // always visible, never folded into a menu.
-  const playerLevel = Math.max(1, Math.floor(state.personalGoal?.level ?? 1));
+  const playerLevel = effectivePlayerLevel(state.level, state.personalGoal?.level ?? 1);
   const playerXp = Math.max(0, Math.floor(state.personalGoal?.xp ?? 0));
   const xpNeeded = xpForLevel(playerLevel);
   const xpPct = Math.min(100, Math.round((playerXp / xpNeeded) * 100));

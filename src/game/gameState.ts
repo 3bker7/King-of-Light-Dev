@@ -1366,7 +1366,8 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
   const cappedWarehouse = cappedHide.warehouse;
   hydratedChains.stores = cappedHide.stores;
   hydratedChains.jobs = cappedHide.jobs;
-  const safeLevel: 1 | 2 = saved.level === 2 ? 2 : 1;
+  const savedPgLevel = sanitizePersonalGoalState(saved.personalGoal)?.level ?? 1;
+  const safeLevel: 1 | 2 = saved.level === 2 || savedPgLevel >= 2 ? 2 : 1;
   const cleanedPrices = sanitizePricesOnHydrate(saved.prices, safeLevel);
   const cleanedPreviousPrices = sanitizePricesOnHydrate(
     saved.previousPrices,
@@ -1640,7 +1641,12 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     kingdomPath: sanitizeKingdomPathState(saved.kingdomPath),
     defection: saved.defection ? sanitizeDefectionBookOnHydrate(saved.defection) : undefined,
     economyShadow: sanitizeEconomyShadow(saved.economyShadow),
-    personalGoal: sanitizePersonalGoalState(saved.personalGoal) ?? createPersonalGoalState(),
+    personalGoal: (() => {
+      const pg = sanitizePersonalGoalState(saved.personalGoal) ?? createPersonalGoalState();
+      // One level: a kingdom already at level 2 keeps level 2 in the
+      // XP track too (never reset to 1 by the newer system).
+      return { ...pg, level: Math.max(pg.level, safeLevel) };
+    })(),
     // The treasury's silver purse: a bounded fraction (0-99);
     // anything else is not a purse.
     treasurySilver:
@@ -2204,9 +2210,10 @@ function withEventRegistration(prev: GameState, next: GameState): GameState {
     // reputation. Reputation moves solely by satisfaction + citizens'
     // standing (people.ts) and defection consequences.
     const xpGain = pg.chosen.xp ?? personalGoalXp(pg.chosen);
-    const granted = grantGoalXp(pg, xpGain);
+    const granted = grantGoalXp(pg, xpGain, out.level);
     out = {
       ...out,
+      level: granted.pg.level >= 2 ? 2 : out.level,
       personalGoal: {
         ...granted.pg,
         chosen: null,
@@ -2240,9 +2247,10 @@ function withEventRegistration(prev: GameState, next: GameState): GameState {
     } else {
       const land = landExpansionXp(ownedLands, pgNow.landsXpWatermark);
       if (land.xp > 0) {
-        const granted = grantGoalXp(pgNow, land.xp);
+        const granted = grantGoalXp(pgNow, land.xp, out.level);
         out = {
           ...out,
+          level: granted.pg.level >= 2 ? 2 : out.level,
           personalGoal: { ...granted.pg, landsXpWatermark: land.watermark },
           toasts: appendToasts(out.toasts, [
             createToast(
@@ -2760,10 +2768,10 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ? ALLIANCE_GOAL_XP : 0;
       const goalXp = newClaimIds.reduce((sum, id) => sum + xpForClaimedGoal(id), 0) + allianceXp;
       const xpGranted = goalXp > 0
-        ? grantGoalXp(next.personalGoal ?? createPersonalGoalState(), goalXp) : null;
+        ? grantGoalXp(next.personalGoal ?? createPersonalGoalState(), goalXp, next.level) : null;
       next = {
         ...next, openGoals: goals, citizens,
-        ...(xpGranted ? { personalGoal: xpGranted.pg } : {}),
+        ...(xpGranted ? { personalGoal: xpGranted.pg, level: (xpGranted.pg.level >= 2 ? 2 : next.level) as 1 | 2 } : {}),
         gold: next.gold - goldBroken + (reward === recorded.reward ? Math.floor(reward.goldFlat) : 0),
         treasurySilver: silverOnHand + goldBroken * SILVER_PER_GOLD - paidCostSilver,
         citizenWealth: next.citizenWealth,

@@ -213,6 +213,16 @@ export function sanitizePersonalGoalState(
  *  Level 1->2 needs 100 XP, each next level +50 — daily goals are
  *  small (5-15), weekly ~40, monthly/personal big (60-150), so a
  *  level takes real mixed play, never one tiny goal alone. */
+/** ONE player level (Ahmed phone defect 2026-12-14): the kingdom
+ *  level (state.level, earned long ago — Ahmed is level 2) and the
+ *  newer goal-XP level are the SAME level, never two numbers. The
+ *  effective level is whichever is higher; HUD, story gate and
+ *  objectives all read this, so they can never disagree. */
+export function effectivePlayerLevel(kingdomLevel: number, xpLevel: number): number {
+  const k = Number.isFinite(kingdomLevel) ? Math.floor(kingdomLevel) : 1;
+  const x = Number.isFinite(xpLevel) ? Math.floor(xpLevel) : 1;
+  return Math.max(1, k, x);
+}
 export function xpForLevel(level: number): number {
   // Ahmed 2026-12-14: each level doubles the XP required.
   return 100 * 2 ** Math.max(0, Math.floor(level) - 1);
@@ -248,9 +258,11 @@ export function personalGoalXp(choice: PersonalGoalChoice): number {
 export function grantGoalXp(
   pg: PersonalGoalState,
   amount: number,
+  floorLevel = 1,
 ): { pg: PersonalGoalState; levelsGained: number } {
   const gain = Math.max(0, Math.floor(amount));
-  let level = Math.max(1, Math.floor(pg.level) || 1);
+  // One level: never grant from below the kingdom level already held.
+  let level = effectivePlayerLevel(floorLevel, pg.level);
   let xp = Math.max(0, Math.floor(pg.xp ?? 0)) + gain;
   let levelsGained = 0;
   // Ahmed 2026-12-14: nobody gains more than ONE level at a time.
