@@ -1,3 +1,16 @@
+# CORRECTION, 2026-12-14 later the same day: two rejections below are not established
+
+**The asset test (candidate three) and the record test (candidate five) were both rejected on the poverty rate, and the
+poverty rate in that kingdom has since been shown to be mostly arithmetic.** Measured the same day: the trading kingdom has
+three crown posts and, by the end of every run, no private employer at all. Adding two crown posts to my own construction
+took poverty from 36.3 to 16.4 per cent on thirty seeds with the economy untouched, and adding four took it to 8.8. The
+poverty share there is the ratio of adults to posts, so a rule that shifts a few households against that number is being
+judged on the ratio, not on the rule.
+
+Both rejections are therefore marked **not established either way, pending a kingdom with a private employer that survives
+a run**, in the same way the wage-floor table was marked when its own basis fell. The numbers below stay exactly as
+measured. Neither rule is endorsed and neither is rejected: the test that would decide them has not been built yet.
+
 # ChatGPT's answer, recorded as its output and not as a finding
 
 **This file is the outside pass's output, recorded as received. Nothing in it is a finding. Nothing in it has been measured
