@@ -1,3 +1,32 @@
+# The residual follows which good the shelf carries, not how much I spend on it
+
+Same seed, same thirty-six months, same charge code, one good on the shelf at a time, world total counted with the crown's
+silver and the palace's silver, exported gold subtracted:
+
+| good on the shelf | gold spent on stock | unaccounted |
+|---|---|---|
+| fish | 143.60 | **0.39** |
+| beef | 204.60 | 2.39 |
+| lamb | 197.60 | 8.40 |
+| crops | 73.44 | 8.55 |
+| fruit | 167.58 | 12.41 |
+
+**Spend does not explain it.** Fish costs more than crops and leaves almost nothing unaccounted; crops cost the least of the
+five and leave 8.55. So it is not the size of my charge, which the standalone probe already showed to be exact to the
+copper.
+
+What the numbers are consistent with is the sale path: a good that is sold rarely loses nothing, and the goods the
+households buy most lose the most. That points at each sale, not at my restocking.
+
+**Not closed.** The next test is one sale: stock a shelf with a known quantity of one good, let exactly one citizen buy, and
+compare what the shop's books record against what the two purses did. That is a two-minute run and it either shows the
+mismatch or clears the sale path and leaves the goods' valuation as the last suspect.
+
+**And the change that has to happen before any rule is judged on this kingdom, from the parent's instruction:** the owner
+starts with about forty gold against a full shelf costing 41.40, so he can only ever afford a partial restock. Give him
+enough capital to trade properly first, or the rule is being measured on a shop that cannot afford its own shelf.
+
+
 # The charge itself is clean: the restock step conserves to the copper
 
 A standalone probe built one shop, emptied its shelf, priced sixty of each of five goods from the game's own prices
