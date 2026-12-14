@@ -1,0 +1,125 @@
+#!/usr/bin/env node
+/**
+ * Test runner (AUD-05, 2026-12-14 audit).
+ *
+ * Before this, there was no `npm test` and no CI: 400+ test files
+ * existed but nothing proved the project from a clean checkout, and
+ * ~92 of them imported through a non-existent `repo/` path.
+ *
+ * Modes:
+ *   node scripts/run-tests.mjs              curated reliable suite (default, `npm test`)
+ *   node scripts/run-tests.mjs --all        every tests/*-test.ts (`npm run test:legacy`)
+ *   node scripts/run-tests.mjs <substr>...  only files whose path contains a substring
+ *   node scripts/run-tests.mjs --list       print the selected files, run nothing
+ *   node scripts/run-tests.mjs --report=path.json   also write a JSON summary
+ *
+ * Per-file timeout: TEST_TIMEOUT_MS (default 180000). A file passes
+ * only on exit code 0 — note some legacy files print internal
+ * failures yet exit 0; they are deliberately NOT in the curated set.
+ *
+ * Curated = verified exit-code-honest and green on 2026-12-14.
+ * Add a file here only after running it green; never add a file
+ * whose assertions contradict current game law (e.g. the legacy
+ * fresh-satisfaction-85 anchor — see tests/aud06-fresh-kingdom-anchor-test.ts).
+ * Legacy failures are reported, not hidden: `--all` exits 1 and
+ * lists every failing file.
+ */
+import { spawnSync } from 'node:child_process';
+import { existsSync, readdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+export const CURATED = [
+  'tests/aud06-fresh-kingdom-anchor-test.ts',
+  'tests/level1-food-or-test.ts',
+  'tests/cloudflare-build-closure-test.ts',
+  'tests/live-bundle-gate-test.ts',
+  'tests/honest-text-test.ts',
+  'tests/foundations-test.ts',
+  'tests/gold-test.ts',
+  'tests/update-guard-test.ts',
+  'tests/path-memory-test.ts',
+  'tests/v386-bridge-journey-simulation-test.ts',
+  'tests/v392-material-chains-test.ts',
+  'tests/v3226-audit-security-test.ts',
+  'tests/v3226-audit-player-test.ts',
+];
+
+function allLegacy() {
+  return readdirSync(join(root, 'tests'))
+    .filter((n) => n.endsWith('-test.ts'))
+    .sort()
+    .map((n) => `tests/${n}`);
+}
+
+function tsxCommand() {
+  const local = join(root, 'node_modules', '.bin', 'tsx');
+  if (existsSync(local)) return { cmd: local, pre: [] };
+  return { cmd: 'npx', pre: ['--no-install', 'tsx'] };
+}
+
+function main(argv) {
+  const args = argv.slice(2);
+  const listOnly = args.includes('--list');
+  const all = args.includes('--all');
+  const reportArg = args.find((a) => a.startsWith('--report='));
+  const filters = args.filter((a) => !a.startsWith('--'));
+  const timeoutMs = Number(process.env.TEST_TIMEOUT_MS || 180_000);
+
+  let files = all ? allLegacy() : [...CURATED];
+  if (filters.length > 0) {
+    const pool = all ? files : allLegacy();
+    files = pool.filter((f) => filters.some((s) => f.includes(s)));
+  }
+  if (files.length === 0) {
+    console.error('no test files selected');
+    process.exit(2);
+  }
+  if (listOnly) {
+    for (const f of files) console.log(f);
+    console.log(`${files.length} file(s) selected (${all ? 'legacy --all' : filters.length ? 'filtered' : 'curated'})`);
+    return;
+  }
+
+  const { cmd, pre } = tsxCommand();
+  const results = [];
+  for (const file of files) {
+    const started = Date.now();
+    const run = spawnSync(cmd, [...pre, file], {
+      cwd: root,
+      encoding: 'utf8',
+      timeout: timeoutMs,
+      maxBuffer: 64 * 1024 * 1024,
+    });
+    const ms = Date.now() - started;
+    const timedOut = run.error?.code === 'ETIMEDOUT';
+    const ok = !timedOut && run.status === 0;
+    results.push({ file, ok, status: run.status, timedOut, ms });
+    console.log(`${ok ? 'PASS' : 'FAIL'} ${file} (${(ms / 1000).toFixed(1)}s)${timedOut ? ' TIMEOUT' : ''}`);
+    if (!ok) {
+      const out = `${run.stdout || ''}${run.stderr || ''}`.trimEnd().split('\n');
+      for (const line of out.slice(-40)) console.log(`  | ${line}`);
+    }
+  }
+
+  const failed = results.filter((r) => !r.ok);
+  console.log(`\n${results.length - failed.length}/${results.length} test files passed`);
+  if (failed.length > 0) {
+    console.log('failing files:');
+    for (const r of failed) console.log(`  - ${r.file}${r.timedOut ? ' (timeout)' : ` (exit ${r.status})`}`);
+  }
+  if (reportArg) {
+    writeFileSync(reportArg.slice('--report='.length), JSON.stringify({
+      mode: all ? 'legacy' : filters.length ? 'filtered' : 'curated',
+      total: results.length,
+      passed: results.length - failed.length,
+      failed: failed.map((r) => r.file),
+      results,
+    }, null, 2) + '\n');
+  }
+  process.exit(failed.length > 0 ? 1 : 0);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) main(process.argv);

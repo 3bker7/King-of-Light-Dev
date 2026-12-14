@@ -1,5 +1,27 @@
 rules_version = '2';
 
+// AUDIT SECURITY SLICE (AUD-01/02/03/12/13/14/15/16/17/23,
+// docs/audits/2026-12-14-collected-audit-reports-and-no-recurrence.md).
+// STAGED, NOT PUBLISHED — publishing this file wholesale is a
+// separate owner decision (market §16/§17 shapes are also staged
+// here, and the live rules are known to differ). Publish impact of
+// this slice, stated plainly: the shared market becomes EXIT-ONLY
+// (no client silver/stock deposits, no new deposit-backed listings;
+// withdraw/collect/cancel and escrow-backed buys from an already
+// proven wallet keep working) and the shared bourse becomes
+// client-read-only (no client day-roll, price or volume writes).
+// That closure is deliberate: deposit origin, stock ownership, the
+// bourse clock and visa departure wealth are client-asserted today,
+// and no rules text can prove them. Reopening ingress requires a
+// server authority (Cloud Functions/Admin SDK) that verifies the
+// source balance/stock/departure, App Check enforcement in the
+// Firebase console (AUD-16 — client init alone enforces nothing),
+// and an admin custom claim minted server-side (AUD-17 — the claim
+// branch below only RECOGNIZES a claim; it cannot create one).
+// The local save HMAC key ships in the client bundle (AUD-15): it
+// is casual-tamper detection only and authorizes NOTHING in these
+// rules — no market, bourse, visa or promo path reads it.
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -12,12 +34,28 @@ service cloud.firestore {
     }
 
     function isDeveloper() {
-      // Server-side identity gate: the Auth token email, never a
-      // client-asserted value. Only the developer's own account.
-      // Serves ONLY the §15 admin-console paths below — it grants
-      // no bourse distinction (bourse bounds are 10^9 for everyone).
+      // AUD-17: admin identity is the Auth token, never a
+      // client-asserted value. Two token proofs are accepted:
+      //  (a) a future `admin` custom claim — revocable and the
+      //      intended end state, but it can only be minted by a
+      //      server/Admin SDK, so today this branch is inert; and
+      //  (b) the developer's verified email — the transitional
+      //      proof until the claim exists, after which this literal
+      //      should be deleted so a single mailbox is no longer a
+      //      single point of failure. email_verified is required so
+      //      an unverified password account claiming the address
+      //      never passes. Serves ONLY the §15 admin paths and
+      //      devNews — it grants no market/bourse distinction.
       return isSignedIn()
-        && request.auth.token.email == 'a7med3bker@gmail.com';
+        && (request.auth.token.get('admin', false) == true
+          || (request.auth.token.email == 'a7med3bker@gmail.com'
+            && request.auth.token.email_verified == true));
+    }
+
+    // Server clock (request.time), never a client timestamp. Epoch
+    // day matches getWorldEpochDay in src/net/worldBourse.ts.
+    function serverEpochDay() {
+      return request.time.toMillis() / 86400000;
     }
 
     // §15 hardening (fix round 2026-12-08): a promo grant / count step /
@@ -65,6 +103,32 @@ service cloud.firestore {
 
     function isNumInRange(v, lo, hi) {
       return (v is int || v is float) && v >= lo && v <= hi;
+    }
+
+    // AUD-23: a promo/admin reward is capped and shaped in rules,
+    // not only in the admin client — a compromised admin session or
+    // a fat-fingered amount cannot mint an unbounded grant. Resource
+    // quantities are bounded by map size here (rules cannot iterate
+    // map values); the admin client caps each quantity and the
+    // receiving client sanitizes before applying.
+    function grantRewardOk(r) {
+      return r is map
+        && r.keys().hasOnly([
+          'kind', 'gold', 'resources', 'diamonds', 'packageId',
+          'proDays', 'skinDays'
+        ])
+        && r.kind in ['gold', 'resources', 'diamonds', 'skin', 'skin_bundle', 'pro']
+        && (!('gold' in r) || isIntInRange(r.gold, 1, 100000))
+        && (!('diamonds' in r) || isIntInRange(r.diamonds, 1, 1000))
+        && (!('resources' in r)
+          || (r.resources is map && r.resources.size() >= 1
+            && r.resources.size() <= 26))
+        && (!('packageId' in r)
+          || (r.packageId is string && r.packageId.size() <= 40))
+        && (!('proDays' in r) || r.proDays == null
+          || isIntInRange(r.proDays, 1, 3650))
+        && (!('skinDays' in r) || r.skinDays == null
+          || isIntInRange(r.skinDays, 1, 3650));
     }
 
     function isValidResource(r) {
@@ -223,9 +287,13 @@ service cloud.firestore {
     // marketEscrow listed qty. Monopoly/cornering stays allowed in
     // full (no volume cap); forgery — unbacked money/stock, replay,
     // split tampering, qty minting on edit — is rejected. Honest
-    // boundary: a deposit's ORIGIN (local treasury/warehouse) is
-    // client-asserted because the local save is client-owned and
-    // rules cannot audit it; everything after deposit is conserved.
+    // boundary (AUD-01/02): a deposit's ORIGIN (local treasury /
+    // warehouse) is client-asserted because the local save is
+    // client-owned and rules cannot audit it, so depositSilver /
+    // depositStock receipts are now DENIED outright below — the
+    // market is exit-only until a server authority verifies the
+    // source balance/stock. Everything already inside the ledger /
+    // escrow stays conserved and withdrawable.
     function receiptPath(id) {
       return /databases/$(database)/documents/marketReceipts/$(id);
     }
@@ -263,17 +331,17 @@ service cloud.firestore {
           'updatedAt', 'lastReceiptId'
         ])
         && d.uid == uid
-        && isIntInRange(d.walletSilver, 0, 1000000000000)
-        && isIntInRange(d.depositCount, 0, 1000000000)
-        && isIntInRange(d.depositedSilver, 0, 1000000000000)
-        && isIntInRange(d.withdrawCount, 0, 1000000000)
-        && isIntInRange(d.withdrawnSilver, 0, 1000000000000)
-        && isIntInRange(d.buyCount, 0, 1000000000)
-        && isIntInRange(d.buySilver, 0, 1000000000000)
-        && isIntInRange(d.sellCount, 0, 1000000000)
-        && isIntInRange(d.sellSilver, 0, 1000000000000)
-        && isIntInRange(d.collectCount, 0, 1000000000)
-        && isIntInRange(d.collectedSilver, 0, 1000000000000)
+        && isIntInRange(d.walletSilver, 0, 1000000000)
+        && isIntInRange(d.depositCount, 0, 1000000)
+        && isIntInRange(d.depositedSilver, 0, 1000000000)
+        && isIntInRange(d.withdrawCount, 0, 1000000)
+        && isIntInRange(d.withdrawnSilver, 0, 1000000000)
+        && isIntInRange(d.buyCount, 0, 1000000)
+        && isIntInRange(d.buySilver, 0, 1000000000)
+        && isIntInRange(d.sellCount, 0, 1000000)
+        && isIntInRange(d.sellSilver, 0, 1000000000)
+        && isIntInRange(d.collectCount, 0, 1000000)
+        && isIntInRange(d.collectedSilver, 0, 1000000000)
         && d.updatedAt is int
         && d.lastReceiptId is string && d.lastReceiptId.size() <= 220
         // Wallet conservation: proven flows only, always.
@@ -284,19 +352,7 @@ service cloud.firestore {
     function ledgerDeltaOk(before, after, r, uid) {
       return after.lastReceiptId == r.id
         && (
-          (r.kind == 'depositSilver' && r.actorUid == uid
-            && after.walletSilver == before.walletSilver + r.amountSilver
-            && after.depositCount == before.depositCount + 1
-            && after.depositedSilver == before.depositedSilver + r.amountSilver
-            && after.withdrawCount == before.withdrawCount
-            && after.withdrawnSilver == before.withdrawnSilver
-            && after.buyCount == before.buyCount
-            && after.buySilver == before.buySilver
-            && after.sellCount == before.sellCount
-            && after.sellSilver == before.sellSilver
-            && after.collectCount == before.collectCount
-            && after.collectedSilver == before.collectedSilver)
-          || (r.kind == 'withdrawSilver' && r.actorUid == uid
+          (r.kind == 'withdrawSilver' && r.actorUid == uid
             && before.walletSilver >= r.amountSilver
             && after.walletSilver == before.walletSilver - r.amountSilver
             && after.withdrawCount == before.withdrawCount + 1
@@ -365,18 +421,15 @@ service cloud.firestore {
           'updatedAt', 'lastReceiptId'
         ])
         && d.uid == uid && d.resource == resource
-        && isIntInRange(d.availableQty, 0, 1000000000)
-        && isIntInRange(d.listedQty, 0, 1000000000)
+        && isIntInRange(d.availableQty, 0, 1000000)
+        && isIntInRange(d.listedQty, 0, 1000000)
         && d.updatedAt is int
         && d.lastReceiptId is string && d.lastReceiptId.size() <= 220;
     }
     function escrowDeltaOk(before, after, r, uid) {
       return after.lastReceiptId == r.id && r.resource == after.resource
         && (
-          (r.kind == 'depositStock' && r.actorUid == uid
-            && after.availableQty == before.availableQty + r.qty
-            && after.listedQty == before.listedQty)
-          || (r.kind == 'withdrawStock' && r.actorUid == uid
+          (r.kind == 'withdrawStock' && r.actorUid == uid
             && before.availableQty >= r.qty
             && after.availableQty == before.availableQty - r.qty
             && after.listedQty == before.listedQty)
@@ -400,6 +453,64 @@ service cloud.firestore {
     }
     function claimBeforeSilver(uid) {
       return marketClaimBeforeSilver(uid);
+    }
+
+    // AUD-14: the 20-gold visa fee may enter the palace ONLY in the
+    // same transaction that creates the fresh visa document it pays
+    // for (deterministic id, sender == caller, wealth within the
+    // shared traveller cap). No bare palace increments.
+    function freshVisaFeeDoc(visaId) {
+      return visaId is string && visaId.size() >= 1 && visaId.size() <= 220
+        && !exists(/databases/$(database)/documents/visaApplications/$(visaId))
+        && existsAfter(/databases/$(database)/documents/visaApplications/$(visaId))
+        && getAfter(/databases/$(database)/documents/visaApplications/$(visaId)).data.fromUid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/visaApplications/$(visaId)).data.status == 'granted'
+        && getAfter(/databases/$(database)/documents/visaApplications/$(visaId)).data.citizenSnapshot.wealth <= 1000;
+    }
+
+    // Embassy land-price settlement is atomic both ways: the
+    // agreement's priceSettled flip and the host payment rise must
+    // land in the same transaction for exactly priceAgreed. Before
+    // this, any signed-in client could add up to 100,000 pending
+    // gold to any host repeatedly with no agreement at all.
+    function embassySettleAgreementOk(agreementId, hostUid, amount) {
+      return agreementId is string && agreementId.size() >= 1
+        && agreementId.size() <= 220
+        && exists(/databases/$(database)/documents/embassyAgreements/$(agreementId))
+        && existsAfter(/databases/$(database)/documents/embassyAgreements/$(agreementId))
+        && get(/databases/$(database)/documents/embassyAgreements/$(agreementId)).data.hostUid == hostUid
+        && get(/databases/$(database)/documents/embassyAgreements/$(agreementId)).data.guestUid == request.auth.uid
+        && get(/databases/$(database)/documents/embassyAgreements/$(agreementId)).data.status in ['active', 'suspended']
+        && get(/databases/$(database)/documents/embassyAgreements/$(agreementId)).data.get('priceSettled', false) == false
+        && getAfter(/databases/$(database)/documents/embassyAgreements/$(agreementId)).data.get('priceSettled', false) == true
+        && get(/databases/$(database)/documents/embassyAgreements/$(agreementId)).data.priceAgreed == amount;
+    }
+    function embassySettlePaymentOk(agreementId, hostUid, amount) {
+      return existsAfter(/databases/$(database)/documents/embassyPayments/$(hostUid))
+        && getAfter(/databases/$(database)/documents/embassyPayments/$(hostUid)).data.get('lastAgreementId', '') == agreementId
+        && getAfter(/databases/$(database)/documents/embassyPayments/$(hostUid)).data.pendingGold
+             - (exists(/databases/$(database)/documents/embassyPayments/$(hostUid))
+                 ? get(/databases/$(database)/documents/embassyPayments/$(hostUid)).data.pendingGold
+                 : 0) == amount;
+    }
+
+    // Embassy monthly fee may enter the palace ONLY alongside the
+    // agreement's own lastFeeMonth step by its guest in the same
+    // transaction; the amount bound (<= 2,250 gold = max catch-up:
+    // 750 max monthly fee x 3 months, in silver) is checked by the
+    // palace rule. The exact fee still depends on the client-held
+    // inflation index — a server clock/index remains the real fix.
+    function embassyFeeStepOk(agreementId, feeMonth) {
+      return agreementId is string && agreementId.size() >= 1
+        && agreementId.size() <= 220
+        && feeMonth is int && feeMonth >= 0
+        && exists(/databases/$(database)/documents/embassyAgreements/$(agreementId))
+        && existsAfter(/databases/$(database)/documents/embassyAgreements/$(agreementId))
+        && get(/databases/$(database)/documents/embassyAgreements/$(agreementId)).data.guestUid == request.auth.uid
+        && get(/databases/$(database)/documents/embassyAgreements/$(agreementId)).data.status in ['active', 'suspended']
+        && getAfter(/databases/$(database)/documents/embassyAgreements/$(agreementId)).data.guestUid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/embassyAgreements/$(agreementId)).data.get('lastFeeMonth', -1) == feeMonth
+        && get(/databases/$(database)/documents/embassyAgreements/$(agreementId)).data.get('lastFeeMonth', -1) < feeMonth;
     }
 
     function allBoursePricesValid(prices) {
@@ -437,18 +548,21 @@ service cloud.firestore {
         && vols.oil == 0;
     }
 
-    // OPEN BOURSE (owner ruling 2026-12-06 15:06): NO gameplay volume
-    // cap — any kingdom may trade any volume; greed and cornering are
-    // intended play. The 1,000,000,000 (10^9) bound below is an
-    // ANTI-FORGERY sanity bound ONLY: it keeps forged writes inside
-    // int64-safe, economically unreachable territory (no honest
-    // client can hold or afford 10^9 units of anything in one
-    // transaction). The real integrity checks are monotonicity
-    // (nextV >= prevV), the price bands, and the document shapes.
+    // AUD-12: the open-bourse law (owner ruling 2026-12-06 — greed
+    // and cornering are intended play, no gameplay price/volume cap)
+    // applies to VERIFIED trades. A client-asserted volume number is
+    // not a trade: the old 10^9-per-transaction bound let one account
+    // poison the aggregate volumes that the next day-roll turns into
+    // prices. Client volume/day/price writes are therefore closed
+    // below (worldBourse is client-read-only) until volumes are
+    // derived server-side from receipted trades. These helpers are
+    // retained, tightened to a 10,000-unit per-transaction delta, as
+    // the reopening bound for that server-verified path — they grant
+    // no client write today.
     function volumeDeltaBounded(prevVols, nextVols, r) {
       let prevV = (r in prevVols && prevVols[r] is int) ? prevVols[r] : 0;
       let nextV = (r in nextVols && nextVols[r] is int) ? nextVols[r] : 0;
-      return nextV >= prevV && (nextV - prevV) <= 1000000000;
+      return nextV >= prevV && (nextV - prevV) <= 10000;
     }
 
     function allVolumeDeltasBounded(prevVols, nextVols) {
@@ -568,104 +682,98 @@ service cloud.firestore {
       allow delete: if isOwner(uid);
     }
 
-    // 4. Shared World Bourse (ONE doc: worldBourse/current)
+    // 4. Shared World Bourse (ONE doc: worldBourse/current).
+    // AUD-03/12 FAIL-CLOSED: clients may READ the shared day/prices
+    // but may not create, roll, reprice or add volume. The old rules
+    // let any signed-in client roll the day repeatedly, reset the
+    // volumes and set any in-band prices, and add up to 10^9 forged
+    // volume per transaction. Day-roll and price formation belong to
+    // a scheduled server function (Admin SDK bypasses these rules);
+    // until it exists the last server-written state stands and local
+    // kingdom trading continues against it. Seeding a missing doc is
+    // likewise a server/admin act, never a first-client race.
     match /worldBourse/current {
       allow read: if isSignedIn();
-
-      allow create: if isSignedIn()
-        && request.resource.data.day == 1
-        && allBoursePricesValid(request.resource.data.prices)
-        && allVolumesZero(request.resource.data.dailyBought)
-        && allVolumesZero(request.resource.data.dailySold)
-        && isIntInRange(request.resource.data.inflationIndex, 20, 400);
-
-      allow update: if isSignedIn() && (
-        // Shape A: Volume increment transaction — prices, day, and inflationIndex are IMMUTABLE
-        (
-          request.resource.data.day == resource.data.day
-          && request.resource.data.prices == resource.data.prices
-          && request.resource.data.inflationIndex == resource.data.inflationIndex
-          && allVolumeDeltasBounded(resource.data.dailyBought, request.resource.data.dailyBought)
-          && allVolumeDeltasBounded(resource.data.dailySold, request.resource.data.dailySold)
-        )
-        ||
-        // Shape B: World day-roll transaction — day increments by exactly 1, volumes reset to 0, prices clamped
-        (
-          request.resource.data.day == resource.data.day + 1
-          && allBoursePricesValid(request.resource.data.prices)
-          && allVolumesZero(request.resource.data.dailyBought)
-          && allVolumesZero(request.resource.data.dailySold)
-          && isIntInRange(request.resource.data.inflationIndex, 20, 400)
-        )
-      );
-
-      allow delete: if false;
+      allow create, update, delete: if false;
     }
 
-    // 5. Per-Kingdom Daily Bourse Volume Record (OPEN BOURSE: no cap —
-    // counts bounded only by the 10^9 anti-forgery sanity bound; see
-    // volumeDeltaBounded. This doc is the honest daily record, and its
-    // shape/ownership/monotonic-day checks are the integrity checks.)
+    // 5. Per-Kingdom Daily Bourse Volume Record. AUD-12/13: the
+    // record is self-asserted, so it is owner-readable only and
+    // client writes are closed with the bourse above — a forged
+    // self-record must never become price-forming input. A future
+    // server writer derives counts from receipted trades instead.
     match /worldBourseVolumes/{dayUid} {
-      allow read: if isSignedIn() && (
-        (resource != null && resource.data.uid == request.auth.uid)
-        || dayUid.matches('^[0-9]+_' + request.auth.uid + '$')
-      );
-      allow create, update: if isSignedIn()
-        && request.resource.data.keys().hasOnly(['uid', 'day', 'counts', 'updatedAt'])
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.day is int && request.resource.data.day >= 1
-        && dayUid == (string(request.resource.data.day) + '_' + request.auth.uid)
-        && request.resource.data.counts is map
-        && (!('fish' in request.resource.data.counts)    || isIntInRange(request.resource.data.counts.fish, 0, 1000000000))
-        && (!('crops' in request.resource.data.counts)   || isIntInRange(request.resource.data.counts.crops, 0, 1000000000))
-        && (!('wheat' in request.resource.data.counts)   || isIntInRange(request.resource.data.counts.wheat, 0, 1000000000))
-        && (!('fruit' in request.resource.data.counts)   || isIntInRange(request.resource.data.counts.fruit, 0, 1000000000))
-        && (!('meat' in request.resource.data.counts)    || isIntInRange(request.resource.data.counts.meat, 0, 1000000000))
-        && (!('bread' in request.resource.data.counts)   || isIntInRange(request.resource.data.counts.bread, 0, 1000000000))
-        && (!('wood' in request.resource.data.counts)    || isIntInRange(request.resource.data.counts.wood, 0, 1000000000))
-        && (!('water' in request.resource.data.counts)   || isIntInRange(request.resource.data.counts.water, 0, 1000000000))
-        && (!('stone' in request.resource.data.counts)   || isIntInRange(request.resource.data.counts.stone, 0, 1000000000))
-        && (!('iron' in request.resource.data.counts)    || isIntInRange(request.resource.data.counts.iron, 0, 1000000000))
-        && (!('copper' in request.resource.data.counts)  || isIntInRange(request.resource.data.counts.copper, 0, 1000000000))
-        && (!('goldOre' in request.resource.data.counts) || isIntInRange(request.resource.data.counts.goldOre, 0, 1000000000))
-        && (!('gem' in request.resource.data.counts)     || isIntInRange(request.resource.data.counts.gem, 0, 1000000000))
-        && (!('tools' in request.resource.data.counts)   || isIntInRange(request.resource.data.counts.tools, 0, 1000000000))
-        && (!('jewelry' in request.resource.data.counts) || isIntInRange(request.resource.data.counts.jewelry, 0, 1000000000))
-        && (!('oil' in request.resource.data.counts)     || isIntInRange(request.resource.data.counts.oil, 0, 1000000000));
-      allow delete: if false;
+      allow get: if isSignedIn()
+        && dayUid.matches('^[0-9]+_' + request.auth.uid + '$');
+      allow list: if false;
+      allow create, update, delete: if false;
     }
 
     // 6. World Palace Treasury (fees flow IN only; §16 dual-shape:
-    //    v2 silver authoritative + gold mirror, legacy v1 gold x100)
+    //    v2 silver authoritative + gold mirror, legacy v1 gold x100).
+    //    Aggregate balance is public by design (newsletter); every
+    //    rise is bound to its source document in the same transaction:
+    //    a fresh buy receipt's exact palace share, a fresh visa doc's
+    //    exact 20-gold fee, or an embassy agreement's fee-month step
+    //    within the catch-up bound. No bare increments (the old
+    //    visa/embassy clients wrote {gold: prev + fee} merge docs —
+    //    that shape is refused; clients now write the v2 shape).
     match /worldPalace/current {
       allow read: if isSignedIn();
-      // §17: fees land ONLY as a fresh buy receipt's exact palace
-      // share. Legacy gold balance converts x100 on first touch.
       allow create: if isSignedIn()
-        && request.resource.data.keys().hasOnly(['currencyVersion', 'silver', 'gold', 'lastReceiptId'])
+        && request.resource.data.keys().hasOnly([
+          'currencyVersion', 'silver', 'gold', 'lastReceiptId',
+          'lastVisaId', 'lastFeeAgreementId', 'lastFeeMonth'
+        ])
         && request.resource.data.currencyVersion == 2
         && isIntInRange(request.resource.data.silver, 0, 110000000)
         && silverMirrorOk(request.resource.data.silver, request.resource.data.gold)
-        && freshReceipt(request.resource.data.get('lastReceiptId', ''))
-        && receiptAfter(request.resource.data.lastReceiptId).kind == 'buy'
-        && receiptAfter(request.resource.data.lastReceiptId).actorUid == request.auth.uid
-        && request.resource.data.silver
-             == receiptAfter(request.resource.data.lastReceiptId).palaceGetsSilver;
+        && (
+          (freshReceipt(request.resource.data.get('lastReceiptId', ''))
+            && receiptAfter(request.resource.data.lastReceiptId).kind == 'buy'
+            && receiptAfter(request.resource.data.lastReceiptId).actorUid == request.auth.uid
+            && request.resource.data.silver
+                 == receiptAfter(request.resource.data.lastReceiptId).palaceGetsSilver)
+          || (request.resource.data.silver == 2000
+            && freshVisaFeeDoc(request.resource.data.get('lastVisaId', '')))
+          || (isIntInRange(request.resource.data.silver, 1, 225000)
+            && embassyFeeStepOk(
+                 request.resource.data.get('lastFeeAgreementId', ''),
+                 request.resource.data.get('lastFeeMonth', -1)))
+        );
       allow update: if isSignedIn()
-        && request.resource.data.keys().hasOnly(['currencyVersion', 'silver', 'gold', 'lastReceiptId'])
+        && request.resource.data.keys().hasOnly([
+          'currencyVersion', 'silver', 'gold', 'lastReceiptId',
+          'lastVisaId', 'lastFeeAgreementId', 'lastFeeMonth'
+        ])
         && request.resource.data.currencyVersion == 2
         && request.resource.data.silver is int
         && request.resource.data.silver >= 0
         && silverMirrorOk(request.resource.data.silver, request.resource.data.gold)
-        && freshReceipt(request.resource.data.get('lastReceiptId', ''))
-        && receiptAfter(request.resource.data.lastReceiptId).kind == 'buy'
-        && receiptAfter(request.resource.data.lastReceiptId).actorUid == request.auth.uid
-        && request.resource.data.silver
-             - (resource.data.get('currencyVersion', 1) == 2
-                 ? resource.data.silver
-                 : resource.data.gold * 100)
-             == receiptAfter(request.resource.data.lastReceiptId).palaceGetsSilver;
+        && (
+          (freshReceipt(request.resource.data.get('lastReceiptId', ''))
+            && receiptAfter(request.resource.data.lastReceiptId).kind == 'buy'
+            && receiptAfter(request.resource.data.lastReceiptId).actorUid == request.auth.uid
+            && request.resource.data.silver
+                 - (resource.data.get('currencyVersion', 1) == 2
+                     ? resource.data.silver
+                     : resource.data.gold * 100)
+                 == receiptAfter(request.resource.data.lastReceiptId).palaceGetsSilver)
+          || (request.resource.data.silver
+                 - (resource.data.get('currencyVersion', 1) == 2
+                     ? resource.data.silver
+                     : resource.data.gold * 100) == 2000
+            && freshVisaFeeDoc(request.resource.data.get('lastVisaId', '')))
+          || (isIntInRange(
+                request.resource.data.silver
+                  - (resource.data.get('currencyVersion', 1) == 2
+                      ? resource.data.silver
+                      : resource.data.gold * 100),
+                1, 225000)
+            && embassyFeeStepOk(
+                 request.resource.data.get('lastFeeAgreementId', ''),
+                 request.resource.data.get('lastFeeMonth', -1)))
+        );
       allow delete: if false;
     }
 
@@ -691,8 +799,14 @@ service cloud.firestore {
         && request.resource.data.embassyOnly is bool
         && request.resource.data.createdDay is int
         && request.resource.data.expiresDay is int
-        && request.resource.data.expiresDay >= request.resource.data.createdDay
+        // AUD-23: listing dates are judged at SERVER time, never by
+        // a client-asserted day — no backdated or future-dated
+        // listings, and expiry is a real 1..30 server-day window.
+        && request.resource.data.createdDay == serverEpochDay()
+        && request.resource.data.expiresDay > request.resource.data.createdDay
         && (request.resource.data.expiresDay - request.resource.data.createdDay) <= 30
+        && (!('sellerReputation' in request.resource.data)
+          || isIntInRange(request.resource.data.sellerReputation, 0, 100))
         && request.resource.data.currencyVersion == 2
         && isValidMarketResourceV2(request.resource.data.resource)
         && request.resource.data.unitPrice == request.resource.data.unitPriceSilver
@@ -740,6 +854,11 @@ service cloud.firestore {
         // old gold-settling client is denied atomically.
         (
           resource.data.sellerUid != request.auth.uid
+          // AUD-23: an expired listing cannot be bought, judged at
+          // server time inside the transaction — not only by the
+          // buyer's client clock.
+          && resource.data.expiresDay > serverEpochDay()
+          && resource.data.createdDay <= serverEpochDay()
           && request.resource.data.diff(resource.data).affectedKeys()
                .hasOnly(['qty', 'lastReceiptId'])
           && request.resource.data.qty is int
@@ -789,7 +908,14 @@ service cloud.firestore {
     //    refused once the claim is v2, so an old client can neither
     //    wipe nor gold-settle a migrated balance)
     match /marketClaims/{uid} {
-      allow read: if isSignedIn();
+      // AUD-13: enumeration closed (no list). A targeted get stays
+      // signed-in because the buyer's transaction must read the
+      // seller claim to credit it exactly; rules cannot distinguish
+      // that read from a competitor probing a known uid. Full
+      // owner-only balances need a server/inbox redesign — recorded
+      // as a blocker, not claimed solved.
+      allow get: if isSignedIn();
+      allow list: if false;
       // §17: a claim moves ONLY as a fresh buy receipt's seller
       // credit (exact rise) or a fresh collect receipt's zeroing
       // (exact amount) — no monotonic-only minting, no silent wipe.
@@ -798,7 +924,7 @@ service cloud.firestore {
         && request.resource.data.updatedAt is int
         && request.resource.data.keys().hasOnly(['uid', 'currencyVersion', 'pendingSilver', 'pendingGold', 'updatedAt', 'lastReceiptId'])
         && request.resource.data.currencyVersion == 2
-        && isIntInRange(request.resource.data.pendingSilver, 0, 2200000000)
+        && isIntInRange(request.resource.data.pendingSilver, 0, 22000000)
         && silverMirrorOk(request.resource.data.pendingSilver, request.resource.data.pendingGold)
         && freshReceipt(request.resource.data.get('lastReceiptId', ''))
         && receiptAfter(request.resource.data.lastReceiptId).kind == 'buy'
@@ -810,8 +936,7 @@ service cloud.firestore {
         && request.resource.data.updatedAt is int
         && request.resource.data.keys().hasOnly(['uid', 'currencyVersion', 'pendingSilver', 'pendingGold', 'updatedAt', 'lastReceiptId'])
         && request.resource.data.currencyVersion == 2
-        && request.resource.data.pendingSilver is int
-        && request.resource.data.pendingSilver >= 0
+        && isIntInRange(request.resource.data.pendingSilver, 0, 100000000)
         && silverMirrorOk(request.resource.data.pendingSilver, request.resource.data.pendingGold)
         && freshReceipt(request.resource.data.get('lastReceiptId', ''))
         && (
@@ -845,7 +970,7 @@ service cloud.firestore {
           'largestSaleSellerNameAr', 'updatedAt', 'lastReceiptId'
         ])
         && request.resource.data.currencyVersion == 2
-        && isIntInRange(request.resource.data.largestSaleAmountSilver, 0, 2200000000)
+        && isIntInRange(request.resource.data.largestSaleAmountSilver, 0, 22000000)
         && silverMirrorOk(request.resource.data.largestSaleAmountSilver, request.resource.data.largestSaleAmount)
         && request.resource.data.largestSaleSellerNameAr is string
         && request.resource.data.largestSaleSellerNameAr.size() <= 40
@@ -867,7 +992,7 @@ service cloud.firestore {
           'largestSaleSellerNameAr', 'updatedAt', 'lastReceiptId'
         ])
         && request.resource.data.currencyVersion == 2
-        && isIntInRange(request.resource.data.largestSaleAmountSilver, 0, 2200000000)
+        && isIntInRange(request.resource.data.largestSaleAmountSilver, 0, 22000000)
         && silverMirrorOk(request.resource.data.largestSaleAmountSilver, request.resource.data.largestSaleAmount)
         && request.resource.data.largestSaleSellerNameAr is string
         && request.resource.data.largestSaleSellerNameAr.size() <= 40
@@ -876,6 +1001,7 @@ service cloud.firestore {
         && receiptAfter(request.resource.data.lastReceiptId).kind == 'buy'
         && receiptAfter(request.resource.data.lastReceiptId).actorUid == request.auth.uid
         && receiptAfter(request.resource.data.lastReceiptId).worldDay == request.resource.data.day
+        && isIntInRange(request.resource.data.totalVolume, 0, 100000000)
         && request.resource.data.totalVolume - resource.data.totalVolume
              == receiptAfter(request.resource.data.lastReceiptId).qty
         && request.resource.data.largestSaleAmountSilver
@@ -896,7 +1022,15 @@ service cloud.firestore {
     //     before/after state of listing, claim, ledgers, escrow,
     //     palace and stats against the receipt's exact numbers)
     match /marketReceipts/{receiptId} {
-      allow read: if isSignedIn();
+      // AUD-13: receipts are party-only. Get allows a missing doc
+      // (the idempotency pre-read) and the actor/seller; list only
+      // under an actorUid == caller query (the recovery fetch).
+      allow get: if isSignedIn()
+        && (resource == null
+          || resource.data.actorUid == request.auth.uid
+          || resource.data.sellerUid == request.auth.uid);
+      allow list: if isSignedIn()
+        && resource.data.actorUid == request.auth.uid;
       allow create: if isSignedIn()
         && request.resource.data.keys().hasOnly([
           'id', 'kind', 'actorUid', 'idempotencyKey', 'resource', 'qty',
@@ -911,37 +1045,32 @@ service cloud.firestore {
         && receiptId == request.resource.data.kind + '_'
              + request.resource.data.actorUid + '_'
              + request.resource.data.idempotencyKey
+        // AUD-01/02 FAIL-CLOSED: 'depositSilver' and 'depositStock'
+        // are absent — no client receipt can mint wallet silver or
+        // escrow stock from a client-asserted local balance. Only
+        // conserved movements of already-proven value remain.
         && request.resource.data.kind in [
-          'depositSilver', 'withdrawSilver', 'depositStock',
-          'withdrawStock', 'list', 'cancelList', 'buy', 'collect'
+          'withdrawSilver', 'withdrawStock',
+          'list', 'cancelList', 'buy', 'collect'
         ]
         && (request.resource.data.resource == null
             || isValidMarketResourceV2(request.resource.data.resource))
         && isIntInRange(request.resource.data.qty, 0, 1000000)
-        && isIntInRange(request.resource.data.amountSilver, 0, 2200000000)
+        && isIntInRange(request.resource.data.amountSilver, 0, 100000000)
         && (request.resource.data.listingId == null
             || (request.resource.data.listingId is string
                 && request.resource.data.listingId.size() <= 220))
         && (request.resource.data.sellerUid == null
             || request.resource.data.sellerUid is string)
         && isIntInRange(request.resource.data.unitPriceSilver, 0, 220000)
-        && isIntInRange(request.resource.data.totalSilver, 0, 2200000000)
-        && isIntInRange(request.resource.data.sellerGetsSilver, 0, 2200000000)
-        && isIntInRange(request.resource.data.palaceGetsSilver, 0, 2200000000)
+        && isIntInRange(request.resource.data.totalSilver, 0, 22000000)
+        && isIntInRange(request.resource.data.sellerGetsSilver, 0, 22000000)
+        && isIntInRange(request.resource.data.palaceGetsSilver, 0, 22000000)
         && request.resource.data.allied is bool
         && request.resource.data.worldDay is int
         && request.resource.data.worldDay >= 0
         && request.resource.data.createdAtMs is int
         && (
-          // depositSilver: wallet rises by exactly the amount
-          (request.resource.data.kind == 'depositSilver'
-            && request.resource.data.amountSilver >= 1
-            && request.resource.data.amountSilver <= 100000000
-            && existsAfter(ledgerPath(request.auth.uid))
-            && ledgerShapeOk(getAfter(ledgerPath(request.auth.uid)).data, request.auth.uid)
-            && ledgerDeltaOk(ledgerBefore(request.auth.uid),
-                 getAfter(ledgerPath(request.auth.uid)).data,
-                 request.resource.data, request.auth.uid))
           // withdrawSilver: proven wallet covers it, then falls
           || (request.resource.data.kind == 'withdrawSilver'
             && request.resource.data.amountSilver >= 1
@@ -955,6 +1084,7 @@ service cloud.firestore {
           // wallet rises by exactly the amount (settled once)
           || (request.resource.data.kind == 'collect'
             && request.resource.data.amountSilver >= 1
+            && request.resource.data.amountSilver <= 100000000
             && claimBeforeSilver(request.auth.uid)
                  == request.resource.data.amountSilver
             && existsAfter(/databases/$(database)/documents/marketClaims/$(request.auth.uid))
@@ -965,9 +1095,8 @@ service cloud.firestore {
             && ledgerDeltaOk(ledgerBefore(request.auth.uid),
                  getAfter(ledgerPath(request.auth.uid)).data,
                  request.resource.data, request.auth.uid))
-          // depositStock / withdrawStock: escrow moves exactly
-          || ((request.resource.data.kind == 'depositStock'
-               || request.resource.data.kind == 'withdrawStock')
+          // withdrawStock: proven escrow available qty exits exactly
+          || (request.resource.data.kind == 'withdrawStock'
             && request.resource.data.resource != null
             && request.resource.data.qty >= 1
             && existsAfter(escrowPath(request.auth.uid, request.resource.data.resource))
@@ -979,6 +1108,7 @@ service cloud.firestore {
           // list: escrow available->listed AND the deterministic-id
           // listing is created fresh with matching fields
           || (request.resource.data.kind == 'list'
+            && request.resource.data.worldDay == serverEpochDay()
             && request.resource.data.resource != null
             && request.resource.data.qty >= 1
             && request.resource.data.qty <= 10000
@@ -1003,9 +1133,10 @@ service cloud.firestore {
             && getAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.qty == request.resource.data.qty
             && getAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.unitPriceSilver == request.resource.data.unitPriceSilver
             && getAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.get('lastReceiptId', '') == receiptId)
-          // cancelList: listing existed, is gone after, escrow (when
-          // present) returns listed->available; legacy listings with
-          // no escrow doc cancel receipt-only during migration
+          // cancelList: listing existed, qty -> 0 after, escrow
+          // returns listed->available. AUD-02: a listing with no
+          // escrow doc is unbacked and cannot cancel into warehouse
+          // stock receipt-only (the old migration path minted it).
           || (request.resource.data.kind == 'cancelList'
             && request.resource.data.resource != null
             && request.resource.data.qty >= 1
@@ -1018,19 +1149,17 @@ service cloud.firestore {
             && existsAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId))
             && getAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.qty == 0
             && getAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.get('lastReceiptId', '') == receiptId
-            && (
-              (!exists(escrowPath(request.auth.uid, request.resource.data.resource))
-                && !existsAfter(escrowPath(request.auth.uid, request.resource.data.resource)))
-              || (existsAfter(escrowPath(request.auth.uid, request.resource.data.resource))
-                && escrowShapeOk(getAfter(escrowPath(request.auth.uid, request.resource.data.resource)).data,
-                     request.auth.uid, request.resource.data.resource)
-                && escrowDeltaOk(escrowBefore(request.auth.uid, request.resource.data.resource),
-                     getAfter(escrowPath(request.auth.uid, request.resource.data.resource)).data,
-                     request.resource.data, request.auth.uid))
-            ))
+            && exists(escrowPath(request.auth.uid, request.resource.data.resource))
+            && existsAfter(escrowPath(request.auth.uid, request.resource.data.resource))
+            && escrowShapeOk(getAfter(escrowPath(request.auth.uid, request.resource.data.resource)).data,
+                 request.auth.uid, request.resource.data.resource)
+            && escrowDeltaOk(escrowBefore(request.auth.uid, request.resource.data.resource),
+                 getAfter(escrowPath(request.auth.uid, request.resource.data.resource)).data,
+                 request.resource.data, request.auth.uid))
           // buy: exact split, listing decrement, claim rise, wallet
           // debit, seller ledger, escrow consume, palace + stats
           || (request.resource.data.kind == 'buy'
+            && request.resource.data.worldDay == serverEpochDay()
             && request.resource.data.resource != null
             && request.resource.data.qty >= 1
             && request.resource.data.qty <= 10000
@@ -1059,6 +1188,11 @@ service cloud.firestore {
                  == request.resource.data.unitPriceSilver
             && get(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.qty
                  >= request.resource.data.qty
+            // AUD-23: expiry judged at server time in-transaction.
+            && get(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.expiresDay
+                 > serverEpochDay()
+            && get(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.createdDay
+                 <= serverEpochDay()
             && existsAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId))
             && getAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.qty
                  == get(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.qty
@@ -1080,16 +1214,15 @@ service cloud.firestore {
             && ledgerDeltaOk(ledgerBefore(request.resource.data.sellerUid),
                  getAfter(ledgerPath(request.resource.data.sellerUid)).data,
                  request.resource.data, request.resource.data.sellerUid)
-            && (
-              (!exists(escrowPath(request.resource.data.sellerUid, request.resource.data.resource))
-                && !existsAfter(escrowPath(request.resource.data.sellerUid, request.resource.data.resource)))
-              || (existsAfter(escrowPath(request.resource.data.sellerUid, request.resource.data.resource))
-                && escrowShapeOk(getAfter(escrowPath(request.resource.data.sellerUid, request.resource.data.resource)).data,
-                     request.resource.data.sellerUid, request.resource.data.resource)
-                && escrowDeltaOk(escrowBefore(request.resource.data.sellerUid, request.resource.data.resource),
-                     getAfter(escrowPath(request.resource.data.sellerUid, request.resource.data.resource)).data,
-                     request.resource.data, request.resource.data.sellerUid))
-            )
+            // AUD-02: seller escrow must exist and be consumed —
+            // an unbacked (legacy/no-escrow) listing cannot settle.
+            && exists(escrowPath(request.resource.data.sellerUid, request.resource.data.resource))
+            && existsAfter(escrowPath(request.resource.data.sellerUid, request.resource.data.resource))
+            && escrowShapeOk(getAfter(escrowPath(request.resource.data.sellerUid, request.resource.data.resource)).data,
+                 request.resource.data.sellerUid, request.resource.data.resource)
+            && escrowDeltaOk(escrowBefore(request.resource.data.sellerUid, request.resource.data.resource),
+                 getAfter(escrowPath(request.resource.data.sellerUid, request.resource.data.resource)).data,
+                 request.resource.data, request.resource.data.sellerUid)
             && (
               (request.resource.data.palaceGetsSilver == 0)
               || (existsAfter(/databases/$(database)/documents/worldPalace/current)
@@ -1104,7 +1237,10 @@ service cloud.firestore {
     // 9c. Aggregated Market Ledger (§17: wallet + lifetime totals;
     //     writable ONLY as the exact delta of a fresh receipt)
     match /marketLedger/{uid} {
-      allow read: if isSignedIn();
+      // AUD-13: no enumeration; targeted get remains for the buy
+      // transaction's seller-ledger read (see marketClaims note).
+      allow get: if isSignedIn();
+      allow list: if false;
       allow create: if isSignedIn()
         && ledgerShapeOk(request.resource.data, uid)
         && freshReceipt(request.resource.data.lastReceiptId)
@@ -1121,7 +1257,10 @@ service cloud.firestore {
     // 9d. Market Stock Escrow (§17: available vs listed qty per
     //     kingdom+resource; writable ONLY as a fresh receipt delta)
     match /marketEscrow/{escrowId} {
-      allow read: if isSignedIn();
+      // AUD-13: no enumeration; targeted get remains for the buy
+      // transaction's seller-escrow read (see marketClaims note).
+      allow get: if isSignedIn();
+      allow list: if false;
       allow create: if isSignedIn()
         && escrowId == request.resource.data.uid + '_'
              + request.resource.data.resource
@@ -1147,94 +1286,204 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // 10. Embassy Agreements (host or guest only; deterministic pair id)
+    // 10. Embassy Agreements (deterministic pair id; AUD-13 party-
+    //     only reads — the buy transaction's allied check reads both
+    //     directions, so a missing doc reads as missing, never as
+    //     another kingdom's agreement).
     match /embassyAgreements/{agreementId} {
-      allow read: if isSignedIn();
+      allow get: if isSignedIn()
+        && (resource == null
+          || resource.data.hostUid == request.auth.uid
+          || resource.data.guestUid == request.auth.uid);
+      allow list: if isSignedIn()
+        && (resource.data.hostUid == request.auth.uid
+          || resource.data.guestUid == request.auth.uid);
       allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly([
+          'id', 'hostUid', 'guestUid', 'status', 'priceAgreed',
+          'feeArrearsMonths', 'createdMonth', 'priceSettled',
+          'dissolveEffectiveMonth', 'rejectedMonth', 'guestColor',
+          'hostNameAr', 'guestNameAr', 'updatedAt'
+        ])
+        && request.resource.data.id == agreementId
         && request.resource.data.guestUid == request.auth.uid
+        && request.resource.data.hostUid is string
         && request.resource.data.hostUid != request.resource.data.guestUid
         && agreementId == (request.resource.data.hostUid + '__' + request.resource.data.guestUid)
         && request.resource.data.status == 'pending'
         && isIntInRange(request.resource.data.priceAgreed, 100, 100000)
-        && isIntInRange(request.resource.data.feeArrearsMonths, 0, 3)
-        && request.resource.data.createdMonth is int && request.resource.data.createdMonth >= 0;
-
+        && request.resource.data.feeArrearsMonths == 0
+        && request.resource.data.get('priceSettled', false) == false
+        && request.resource.data.createdMonth is int
+        && request.resource.data.createdMonth >= 0;
+      // Transitions are actor-bound; price/createdMonth are immutable
+      // except on a dissolved -> pending re-proposal by the guest.
+      // A guest can no longer self-activate, raise the price, or
+      // flip priceSettled without the host payment landing with it.
       allow update: if isSignedIn()
-        && (resource.data.hostUid == request.auth.uid || resource.data.guestUid == request.auth.uid)
+        && (resource.data.hostUid == request.auth.uid
+          || resource.data.guestUid == request.auth.uid)
         && request.resource.data.hostUid == resource.data.hostUid
         && request.resource.data.guestUid == resource.data.guestUid
-        && request.resource.data.status in ['pending', 'active', 'suspended', 'dissolved']
-        && isIntInRange(request.resource.data.priceAgreed, 100, 100000)
-        && isIntInRange(request.resource.data.feeArrearsMonths, 0, 3);
-
-      allow delete: if false;
-    }
-
-    // 11. Host Embassy Land-Price Payments (guests may only add; ONLY host uid may zero on collect)
-    match /embassyPayments/{uid} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn()
-        && request.resource.data.keys().hasOnly(['uid', 'pendingGold', 'updatedAt'])
-        && request.resource.data.uid == uid
-        && isIntInRange(request.resource.data.pendingGold, 0, 100000)
-        && request.resource.data.updatedAt is int;
-      allow update: if isSignedIn()
-        && request.resource.data.keys().hasOnly(['uid', 'pendingGold', 'updatedAt'])
-        && request.resource.data.uid == uid
-        && request.resource.data.updatedAt is int
+        && isIntInRange(request.resource.data.feeArrearsMonths, 0, 3)
         && (
-          (
-            request.resource.data.pendingGold is int
-            && request.resource.data.pendingGold >= resource.data.pendingGold
-            && (request.resource.data.pendingGold - resource.data.pendingGold) <= 100000
-          )
-          ||
-          (
-            isOwner(uid)
-            && request.resource.data.pendingGold == 0
-          )
+          // Re-propose after dissolution (guest, fresh terms).
+          (resource.data.status == 'dissolved'
+            && request.resource.data.status == 'pending'
+            && resource.data.guestUid == request.auth.uid
+            && isIntInRange(request.resource.data.priceAgreed, 100, 100000)
+            && request.resource.data.feeArrearsMonths == 0
+            && request.resource.data.get('priceSettled', false) == false
+            && request.resource.data.createdMonth is int
+            && request.resource.data.createdMonth >= 0)
+          // Host accepts a pending proposal.
+          || (resource.data.status == 'pending'
+            && request.resource.data.status == 'active'
+            && resource.data.hostUid == request.auth.uid
+            && request.resource.data.priceAgreed == resource.data.priceAgreed
+            && request.resource.data.createdMonth == resource.data.createdMonth
+            && request.resource.data.feeArrearsMonths == 0
+            && request.resource.data.get('priceSettled', false) == false)
+          // Host rejects a pending proposal.
+          || (resource.data.status == 'pending'
+            && request.resource.data.status == 'dissolved'
+            && resource.data.hostUid == request.auth.uid
+            && request.resource.data.priceAgreed == resource.data.priceAgreed
+            && request.resource.data.createdMonth == resource.data.createdMonth
+            && request.resource.data.get('priceSettled', false)
+                 == resource.data.get('priceSettled', false))
+          // Guest fee step and/or land-price settlement.
+          || (resource.data.status in ['active', 'suspended']
+            && request.resource.data.status in ['active', 'suspended', 'dissolved']
+            && resource.data.guestUid == request.auth.uid
+            && request.resource.data.priceAgreed == resource.data.priceAgreed
+            && request.resource.data.createdMonth == resource.data.createdMonth
+            && (request.resource.data.get('lastFeeMonth', -1)
+                  > resource.data.get('lastFeeMonth', -1)
+              || (resource.data.get('priceSettled', false) == false
+                && request.resource.data.get('priceSettled', false) == true))
+            && !(resource.data.get('priceSettled', false) == true
+              && request.resource.data.get('priceSettled', false) == false)
+            && (request.resource.data.get('priceSettled', false)
+                  == resource.data.get('priceSettled', false)
+              || embassySettlePaymentOk(
+                   agreementId, resource.data.hostUid,
+                   resource.data.priceAgreed)))
+          // Either party, status unchanged (dissolve scheduling):
+          // money-bearing fields are frozen.
+          || (request.resource.data.status == resource.data.status
+            && request.resource.data.priceAgreed == resource.data.priceAgreed
+            && request.resource.data.createdMonth == resource.data.createdMonth
+            && request.resource.data.feeArrearsMonths == resource.data.feeArrearsMonths
+            && request.resource.data.get('priceSettled', false)
+                 == resource.data.get('priceSettled', false)
+            && request.resource.data.get('lastFeeMonth', -1)
+                 == resource.data.get('lastFeeMonth', -1))
         );
       allow delete: if false;
     }
 
-    // 12. Travel Visas (sender creates granted; ONLY destination toUid transitions granted -> received)
+    // 11. Host Embassy Land-Price Payments. AUD-13: no enumeration;
+    //     targeted get remains for the guest settlement transaction.
+    //     A rise lands ONLY as the exact priceAgreed of an agreement
+    //     whose priceSettled flips in the same transaction; only the
+    //     host may zero on collect.
+    match /embassyPayments/{uid} {
+      allow get: if isSignedIn();
+      allow list: if false;
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly([
+          'uid', 'pendingGold', 'updatedAt', 'lastAgreementId'
+        ])
+        && request.resource.data.uid == uid
+        && request.resource.data.updatedAt is int
+        && embassySettleAgreementOk(
+             request.resource.data.get('lastAgreementId', ''), uid,
+             request.resource.data.pendingGold);
+      allow update: if isSignedIn()
+        && request.resource.data.keys().hasOnly([
+          'uid', 'pendingGold', 'updatedAt', 'lastAgreementId'
+        ])
+        && request.resource.data.uid == uid
+        && request.resource.data.updatedAt is int
+        && (
+          embassySettleAgreementOk(
+            request.resource.data.get('lastAgreementId', ''), uid,
+            request.resource.data.pendingGold - resource.data.pendingGold)
+          || (isOwner(uid) && request.resource.data.pendingGold == 0)
+        );
+      allow delete: if false;
+    }
+
+    // 12. Travel Visas (sender creates granted; ONLY destination
+    //     toUid transitions granted -> received). AUD-14: the
+    //     snapshot is sender-asserted, so carried wealth is capped
+    //     at a small traveller bound (1,000 gold, mirrored by
+    //     MAX_SHARED_VISA_CARRIED_WEALTH in src/net/auditSecurity.ts
+    //     and clamped again on the receiving client), the snapshot
+    //     shape is fully validated, and creation must land with the
+    //     exact 20-gold palace fee in the same transaction — a visa
+    //     cannot be minted free, and its wealth cannot be inflated
+    //     after creation. Binding wealth to a server departure
+    //     record remains the real fix.
     match /visaApplications/{visaId} {
       allow read: if isSignedIn()
         && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
       allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly([
+          'id', 'fromUid', 'toUid', 'citizenSnapshot', 'status',
+          'month', 'fromKingdomNameAr', 'updatedAt'
+        ])
+        && request.resource.data.id == visaId
         && request.resource.data.fromUid == request.auth.uid
         && request.resource.data.toUid is string
         && request.resource.data.toUid != request.auth.uid
         && request.resource.data.status == 'granted'
         && request.resource.data.month is int && request.resource.data.month >= 0
+        && request.resource.data.fromKingdomNameAr is string
+        && request.resource.data.fromKingdomNameAr.size() <= 40
+        && request.resource.data.updatedAt is int
         && request.resource.data.citizenSnapshot is map
-        && request.resource.data.citizenSnapshot.wealth is int
-        && request.resource.data.citizenSnapshot.wealth >= 0
-        // Mega-audit Tier 3 (E1, RED-02): the carried-wealth ceiling,
-        // identical to MAX_VISA_CARRIED_WEALTH in src/game/constants.ts
-        // and enforced again on the receiving client. A traveller
-        // cannot carry more than this, so no visa document may claim
-        // more. (Binding the value to the sender's departure-computed
-        // wealth remains a Cloud-Function-grade step — see audit
-        // findings-redteam.md RED-02 fix direction.)
-        && request.resource.data.citizenSnapshot.wealth <= 100000;
+        && request.resource.data.citizenSnapshot.keys().hasOnly([
+          'name', 'gender', 'ageMonths', 'attributes', 'wealth'
+        ])
+        && request.resource.data.citizenSnapshot.name is string
+        && request.resource.data.citizenSnapshot.name.size() >= 1
+        && request.resource.data.citizenSnapshot.name.size() <= 32
+        && request.resource.data.citizenSnapshot.gender in ['m', 'f']
+        && isIntInRange(request.resource.data.citizenSnapshot.ageMonths, 18, 85)
+        && request.resource.data.citizenSnapshot.attributes is map
+        && request.resource.data.citizenSnapshot.attributes.keys().hasOnly([
+          'physical', 'professional', 'social', 'health', 'intelligence'
+        ])
+        && isIntInRange(request.resource.data.citizenSnapshot.attributes.physical, 1, 100)
+        && isIntInRange(request.resource.data.citizenSnapshot.attributes.professional, 1, 100)
+        && isIntInRange(request.resource.data.citizenSnapshot.attributes.social, 1, 100)
+        && isIntInRange(request.resource.data.citizenSnapshot.attributes.health, 1, 100)
+        && isIntInRange(request.resource.data.citizenSnapshot.attributes.intelligence, 1, 100)
+        && isIntInRange(request.resource.data.citizenSnapshot.wealth, 0, 1000)
+        // The palace fee lands atomically with this document.
+        && existsAfter(/databases/$(database)/documents/worldPalace/current)
+        && getAfter(/databases/$(database)/documents/worldPalace/current).data.get('lastVisaId', '') == visaId;
       allow update: if isSignedIn()
         && resource.data.toUid == request.auth.uid
         && resource.data.status == 'granted'
         && request.resource.data.status == 'received'
-        && request.resource.data.fromUid == resource.data.fromUid
-        && request.resource.data.toUid == resource.data.toUid
-        && request.resource.data.month == resource.data.month
-        && request.resource.data.citizenSnapshot == resource.data.citizenSnapshot;
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'updatedAt']);
       allow delete: if false;
     }
 
-    // 13. Daily World Newsletter (create-once per world day; immutable)
+    // 13. Daily World Newsletter (create-once per world day;
+    //     immutable). AUD-03: only TODAY's edition (server day) may
+    //     be created — no pre-writing future days or rewriting the
+    //     past. First-writer content is still client-computed; a
+    //     server-generated edition remains the real fix.
     match /worldNewsletter/{day} {
       allow read: if isSignedIn();
       allow create: if isSignedIn()
         && request.resource.data.keys().hasOnly(['day', 'lines'])
-        && request.resource.data.day is int && request.resource.data.day >= 0
+        && request.resource.data.day == serverEpochDay()
         && day == string(request.resource.data.day)
         && request.resource.data.lines is list
         && request.resource.data.lines.size() >= 1
@@ -1242,13 +1491,13 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // 14. Developer News broadcasts (decision 125): immutable, developer-only.
-    // Any signed-in player may read; only the developer account may create.
-    // The client gate (net/devNews.ts) is UX only — this rule enforces.
+    // 14. Developer News broadcasts (decision 125): immutable,
+    //     developer-only via isDeveloper() (AUD-17 claim-ready).
+    //     Any signed-in player may read. The client gate
+    //     (net/devNews.ts) is UX only — this rule enforces.
     match /devNews/{newsId} {
       allow read: if isSignedIn();
-      allow create: if isSignedIn()
-        && request.auth.token.email == 'a7med3bker@gmail.com'
+      allow create: if isDeveloper()
         && request.resource.data.keys().hasOnly(['title', 'body', 'createdAt', 'authorEmail'])
         && request.resource.data.title is string
         && request.resource.data.title.size() >= 1
@@ -1263,8 +1512,9 @@ service cloud.firestore {
     }
 
     // 15. Admin console + promo codes (katib 9b; owner expansion
-    // 2026-12-06 13:41 + 13:43 + 14:51 + 14:54). Admin = the developer
-    // Google account only, via isDeveloper() (Auth token email).
+    // 2026-12-06 13:41 + 13:43 + 14:51 + 14:54). Admin identity is
+    // isDeveloper(): a future server-minted `admin` claim, or until
+    // then the developer's verified email (AUD-17).
     // 15a. Admin subscriptions / kingdom control / roles (admin write; owner reads own)
     match /adminSubscriptions/{uid} {
       allow read: if isOwner(uid) || isDeveloper();
@@ -1275,6 +1525,11 @@ service cloud.firestore {
         && request.resource.data.suspended is bool
         && request.resource.data.roles is list
         && request.resource.data.roles.size() <= 8
+        && (!('proExpiresAt' in request.resource.data)
+          || request.resource.data.proExpiresAt == null
+          || request.resource.data.proExpiresAt is int)
+        && (!('promoProRevokedAt' in request.resource.data)
+          || request.resource.data.promoProRevokedAt is int)
         && request.resource.data.updatedAt is int;
       allow delete: if false;
     }
@@ -1301,13 +1556,18 @@ service cloud.firestore {
       allow read: if isDeveloper() || (isSignedIn() && resource.data.targetUid == request.auth.uid);
       allow create: if request.resource.data.claimedAt == null
         && request.resource.data.targetUid is string
+        && request.resource.data.targetUid.size() >= 1
+        && request.resource.data.targetUid.size() <= 128
         && request.resource.data.reward is map
         && request.resource.data.labelAr is string
         && request.resource.data.labelAr.size() <= 300
         && request.resource.data.createdAt is int
         && request.resource.data.createdByEmail is string
         && request.resource.data.keys().hasOnly(['targetUid', 'source', 'reward', 'labelAr', 'createdAt', 'createdByEmail', 'claimedAt', 'promoCode'])
-        && (isDeveloper()
+        && ((isDeveloper()
+            && request.resource.data.source == 'admin'
+            && grantRewardOk(request.resource.data.reward)
+            && request.resource.data.createdByEmail == request.auth.token.email)
           || (isSignedIn()
             && request.resource.data.source == 'promo'
             && request.resource.data.targetUid == request.auth.uid
@@ -1328,7 +1588,18 @@ service cloud.firestore {
     // entry inside the redeem transaction (actor == the redeeming user, action fixed).
     match /adminLog/{entryId} {
       allow read: if isDeveloper();
-      allow create: if isDeveloper()
+      allow create: if (isDeveloper()
+          && request.resource.data.keys().hasOnly([
+            'actorEmail', 'action', 'targetUid', 'detailAr',
+            'oldValue', 'newValue', 'createdAt'
+          ])
+          && request.resource.data.actorEmail == request.auth.token.email
+          && request.resource.data.action is string
+          && request.resource.data.action.size() >= 1
+          && request.resource.data.action.size() <= 64
+          && request.resource.data.detailAr is string
+          && request.resource.data.detailAr.size() <= 300
+          && request.resource.data.createdAt is int)
         || (isSignedIn()
           && request.resource.data.action == 'promo.redeem'
           && request.resource.data.targetUid == request.auth.uid
@@ -1338,7 +1609,8 @@ service cloud.firestore {
           && request.resource.data.detailAr.size() <= 300
           && request.resource.data.createdAt is int
           && request.resource.data.keys().hasOnly(['actorEmail', 'action', 'promoCode', 'targetUid', 'detailAr', 'createdAt'])
-          && freshPromoClaim(request.resource.data.promoCode, request.auth.uid));
+          && freshPromoClaim(request.resource.data.promoCode, request.auth.uid)
+          && promoCountStepped(request.resource.data.promoCode));
       allow update, delete: if false;
     }
 
@@ -1356,12 +1628,40 @@ service cloud.firestore {
       // every active promo code).
       allow get: if isSignedIn();
       allow list: if isDeveloper();
-      allow create: if isDeveloper();
-      // Developer edits anything; a redeeming player's transaction may
+      // AUD-23: NEW codes are strong bearer secrets — long, mixed
+      // letter+digit, capped redemptions, bounded expiry, capped
+      // reward — because rules cannot rate-limit GET guessing.
+      // Existing codes are untouched and keep redeeming.
+      allow create: if isDeveloper()
+        && request.resource.data.keys().hasOnly([
+          'code', 'reward', 'active', 'startsAt', 'expiresAt',
+          'maxRedemptions', 'redeemedCount', 'createdAt', 'createdByEmail'
+        ])
+        && request.resource.data.code == code
+        && code.matches('^[A-Z0-9_-]{12,32}$')
+        && code.matches('.*[A-Z].*')
+        && code.matches('.*[0-9].*')
+        && grantRewardOk(request.resource.data.reward)
+        && request.resource.data.active is bool
+        && request.resource.data.redeemedCount == 0
+        && isIntInRange(request.resource.data.maxRedemptions, 1, 100000)
+        && request.resource.data.expiresAt is int
+        && request.resource.data.expiresAt > request.time.toMillis()
+        && request.resource.data.expiresAt
+             <= request.time.toMillis() + 31622400000
+        && (request.resource.data.startsAt == null
+          || (request.resource.data.startsAt is int
+            && request.resource.data.startsAt < request.resource.data.expiresAt))
+        && request.resource.data.createdAt is int
+        && request.resource.data.createdByEmail == request.auth.token.email;
+      // Developer may ONLY toggle active (reward/count/window are
+      // immutable after creation); a redeeming player's transaction may
       // ONLY step redeemedCount by exactly +1, and only alongside a
       // FRESH claim doc in the same transaction (before: anyone could
       // grief a code to its cap with bare +1 updates, no claim needed).
-      allow update: if isDeveloper()
+      allow update: if (isDeveloper()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active'])
+          && request.resource.data.active is bool)
         || (isSignedIn()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['redeemedCount'])
           && request.resource.data.redeemedCount == resource.data.redeemedCount + 1

@@ -1,0 +1,9 @@
+{
+  "marketOpen": false,
+  "note": "Do not open the shared market until published rules are read back, hash-matched, and live-tested with ordinary and admin accounts after Ahmed's explicit publishing decision.",
+  "publishedAt": null,
+  "publishedBy": null,
+  "publishedRulesSha256": null,
+  "repoRulesSha256": "23d1907fa7057ce214379fcdfd69209277402760a1f4a46aca923b90e8710d40",
+  "status": "staged-unpublished"
+}

@@ -56,11 +56,27 @@ import {
   type PromoCode,
 } from '../game/adminConsole';
 import { isDeveloperAccount } from '../game/developer';
+import {
+  generatePromoCode,
+  hasAdminClaim,
+  isStrongPromoCode,
+  PROMO_MAX_DIAMONDS_REWARD,
+  PROMO_MAX_GOLD_REWARD,
+  PROMO_MAX_REDEMPTIONS_CAP,
+  PROMO_MAX_RESOURCE_REWARD,
+  PROMO_MAX_VALIDITY_MS,
+} from './auditSecurity';
 import { getFirebaseServices } from './firebase';
+
+export { generatePromoCode };
 
 export interface AdminActor {
   uid: string;
   email: string | null;
+  /** ID-token claims when the caller has them. AUD-17: a future
+   *  server-minted `admin` claim passes this gate without the
+   *  developer email; minting the claim is a server/console step. */
+  claims?: Record<string, unknown> | null;
 }
 
 export type AdminActionResult<T = void> =
@@ -204,7 +220,23 @@ async function resolveDb(injected?: AdminDbAdapter): Promise<Resolved> {
 }
 
 function requireDeveloper(actor: AdminActor): boolean {
-  return isDeveloperAccount(actor.email);
+  return isDeveloperAccount(actor.email) || hasAdminClaim(actor.claims);
+}
+
+/** AUD-23 reward ceilings, mirrored by grantRewardOk in rules. */
+function rewardCapViolation(reward: GrantReward): string | null {
+  if ((reward.gold ?? 0) > PROMO_MAX_GOLD_REWARD) {
+    return `كمية الذهب تتجاوز الحد الآمن ${PROMO_MAX_GOLD_REWARD} في المنحة الواحدة.`;
+  }
+  if ((reward.diamonds ?? 0) > PROMO_MAX_DIAMONDS_REWARD) {
+    return `عدد الماس يتجاوز الحد الآمن ${PROMO_MAX_DIAMONDS_REWARD} في المنحة الواحدة.`;
+  }
+  for (const qty of Object.values(reward.resources ?? {})) {
+    if ((qty ?? 0) > PROMO_MAX_RESOURCE_REWARD) {
+      return `كمية مورد تتجاوز الحد الآمن ${PROMO_MAX_RESOURCE_REWARD} في المنحة الواحدة.`;
+    }
+  }
+  return null;
 }
 const NOT_DEV = 'هذا الإجراء لحساب المطوّر فقط.';
 
@@ -621,7 +653,7 @@ export async function createAdminGrant(
 ): Promise<AdminActionResult<{ grantId: string }>> {
   if (!requireDeveloper(actor)) return fail('not-developer', NOT_DEV);
   if (!targetUid.trim()) return fail('invalid', 'اختر المملكة أولًا.');
-  const invalid = validateGrantReward(reward);
+  const invalid = validateGrantReward(reward) ?? rewardCapViolation(reward);
   if (invalid) return fail('invalid', invalid);
   try {
     const r = await resolveDb(injected);
@@ -725,16 +757,33 @@ export async function createPromoCode(
   if (!requireDeveloper(actor)) return fail('not-developer', NOT_DEV);
   const code = normalizePromoCode(promo.code);
   if (!code) return fail('invalid', 'اكتب الكود بحروف أو أرقام إنجليزية أولًا.');
-  const invalid = validateGrantReward(promo.reward);
+  if (!isStrongPromoCode(code)) {
+    // AUD-23: codes are bearer secrets players may guess at; short
+    // memorable codes are refused for NEW codes (existing codes
+    // keep redeeming). generatePromoCode() makes a compliant one.
+    return fail(
+      'invalid',
+      'الكود الجديد يجب أن يكون 12 حرفًا أو رقمًا على الأقل، وفيه حروف وأرقام معًا، حتى لا يُخمَّن.'
+    );
+  }
+  const invalid =
+    validateGrantReward(promo.reward) ?? rewardCapViolation(promo.reward);
   if (invalid) return fail('invalid', invalid);
+  if (promo.maxRedemptions === null) {
+    return fail('invalid', 'حدّد أقصى عدد لمرات استخدام الكود — الكود بلا حد مرفوض.');
+  }
+  if (promo.expiresAt === null) {
+    return fail('invalid', 'حدّد تاريخ انتهاء الكود — الكود بلا انتهاء مرفوض.');
+  }
   // Net-layer validation (blocker 5): negative/zero max or validity is
   // rejected — only an explicit null means unlimited/no-expiry.
-  if (promo.maxRedemptions !== null &&
-      (!Number.isInteger(promo.maxRedemptions) || promo.maxRedemptions <= 0)) {
-    return fail('invalid', 'أقصى عدد استخدامات يجب أن يكون عددًا صحيحًا موجبًا — السالب أو الصفر لا يعني بلا حد.');
+  if (!Number.isInteger(promo.maxRedemptions) || promo.maxRedemptions <= 0 ||
+      promo.maxRedemptions > PROMO_MAX_REDEMPTIONS_CAP) {
+    return fail('invalid', `أقصى عدد استخدامات يجب أن يكون بين 1 و${PROMO_MAX_REDEMPTIONS_CAP}.`);
   }
-  if (promo.expiresAt !== null && (!Number.isFinite(promo.expiresAt) || promo.expiresAt <= now)) {
-    return fail('invalid', 'تاريخ انتهاء الكود يجب أن يكون في المستقبل — القيم الماضية أو السالبة مرفوضة ولا تعني بلا انتهاء.');
+  if (!Number.isFinite(promo.expiresAt) || promo.expiresAt <= now ||
+      promo.expiresAt > now + PROMO_MAX_VALIDITY_MS) {
+    return fail('invalid', 'تاريخ انتهاء الكود يجب أن يكون في المستقبل وخلال سنة على الأكثر.');
   }
   if (promo.startsAt !== null && !Number.isFinite(promo.startsAt)) {
     return fail('invalid', 'تاريخ بدء الكود غير صالح.');
@@ -751,7 +800,9 @@ export async function createPromoCode(
       const existing = await tx.get(`codes/${code}`);
       if (existing.exists) return false;
       tx.set(`codes/${code}`, clean({
-        ...promo, code, redeemedCount: 0, createdAt: now, createdByEmail: actor.email ?? '',
+        ...promo, code,
+        startsAt: promo.startsAt ?? null,
+        redeemedCount: 0, createdAt: now, createdByEmail: actor.email ?? '',
       }));
       return true;
     });

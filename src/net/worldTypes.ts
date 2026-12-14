@@ -158,6 +158,8 @@ export interface EmbassyPaymentDoc {
   uid: string;
   pendingGold: number;
   updatedAt: number;
+  /** Agreement whose priceSettled flip this balance last settled. */
+  lastAgreementId?: string;
 }
 
 export interface CitizenSnapshot {

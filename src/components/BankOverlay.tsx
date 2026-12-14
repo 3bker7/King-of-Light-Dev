@@ -160,8 +160,12 @@ export function BankOverlay({
   }, [state.peoplesBank, state.cubes, state.prices, state.totalMonths]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 md:p-6 bg-black/70">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 md:p-6 bg-black/70" onClick={onClose}>
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="قصر الشعب وبنك الشعب"
+        onClick={(e) => e.stopPropagation()}
         className="w-full max-w-2xl max-h-[92vh] flex flex-col parchment-panel border-2 border-[#C9962E] shadow-2xl rounded-2xl overflow-hidden"
         dir="rtl"
       >
@@ -183,7 +187,8 @@ export function BankOverlay({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#6F5C43] hover:text-[#2B2118] hover:bg-[#EFE3C5] transition-colors"
+            aria-label="إغلاق"
+            className="min-w-11 min-h-11 flex items-center justify-center rounded-lg text-[#6F5C43] hover:text-[#2B2118] hover:bg-[#EFE3C5] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>

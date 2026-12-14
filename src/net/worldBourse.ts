@@ -15,6 +15,7 @@ import type {
   TradedResourceKey,
   TradeVolumeMap,
 } from '../game/types';
+import { SHARED_BOURSE_CLIENT_WRITES_CLOSED } from './auditSecurity';
 import { getFirebaseServices, isOnlineWorldEnabled } from './firebase';
 import {
   type WorldBourse,
@@ -329,120 +330,52 @@ export async function subscribeWorldBourse(
 }
 
 /**
- * Element 3.2: Ensure `worldBourse/current` exists and roll the world day idempotently
- * inside a Firestore transaction if a new UTC world day has started.
- * Only writes if doc.day still equals the day read inside the transaction.
+ * Element 3.2, AUD-03 fail-closed: READ the shared bourse only.
+ * The old client transaction seeded a missing doc and rolled the
+ * day (resetting volumes, repricing) whenever the UTC day changed —
+ * any signed-in client could do the same repeatedly with forged
+ * prices under the old rules. Day-roll/price formation now belongs
+ * to a scheduled server function; until it exists the last
+ * server-written state stands. A missing doc returns null (local
+ * prices carry the kingdom) instead of a first-client seed race.
+ * computeWorldBourseRoll above stays as the pure formula that
+ * server writer must run — it is no longer executed by clients
+ * against the shared doc.
  */
 export async function ensureAndRollWorldBourse(
-  nowMs = Date.now()
+  _nowMs = Date.now()
 ): Promise<WorldBourse | null> {
   if (!isOnlineWorldEnabled()) return null;
   try {
     const services = await getFirebaseServices();
     if (!services) return null;
-
-    const { doc, runTransaction } = await import('firebase/firestore');
-    const bourseRef = doc(services.db, 'worldBourse', 'current');
-    const currentEpochDay = getWorldEpochDay(nowMs);
-
-    return await runTransaction(services.db, async (tx) => {
-      const snap = await tx.get(bourseRef);
-      if (!snap.exists()) {
-        const initial = createInitialWorldBourse(nowMs);
-        tx.set(bourseRef, serializeWorldBourseForFirestore(initial, nowMs));
-        return initial;
-      }
-
-      const current = normalizeWorldBourseDoc(
-        snap.data() as Partial<WorldBourse>
-      );
-      const docEpochDay = current.lastRollEpochDay ?? 0;
-
-      if (currentEpochDay > docEpochDay) {
-        const rolled = computeWorldBourseRoll(current, nowMs);
-        // Transaction atomicity guarantees doc.day == current.day (exactly one roll per world day)
-        tx.set(bourseRef, serializeWorldBourseForFirestore(rolled.bourse, nowMs));
-        return rolled.bourse;
-      }
-
-      return current;
-    });
+    const { doc, getDoc } = await import('firebase/firestore');
+    const snap = await getDoc(doc(services.db, 'worldBourse', 'current'));
+    if (!snap.exists()) return null;
+    return normalizeWorldBourseDoc(snap.data() as Partial<WorldBourse>);
   } catch {
     return null;
   }
 }
 
 /**
- * Element 3.3 & Harden 3 (OPEN BOURSE):
- * Pushes trade volume deltas (player or People's Bank bot) into `worldBourse/current`
- * inside a Firestore transaction paired with `worldBourseVolumes/{day}_{uid}`, which
- * records the kingdom's full daily volume per resource. There is NO daily cap
- * (owner ruling 2026-12-06 15:06); the paired doc is the honest record, and the
- * rules-side integrity checks (monotonic counters, price bands, shape) are the
- * forgery defence.
- * Security: NEVER writes prices, day, or inflationIndex.
+ * Element 3.3, AUD-12 fail-closed: client volume writes are closed.
+ * A volume delta asserted by the trading client is not a verified
+ * trade, and aggregate volumes are exactly what the next day-roll
+ * turns into prices — the old path let one account add up to 10^9
+ * forged units per transaction. Local trading is unaffected; the
+ * shared record resumes when a server derives volumes from
+ * receipted trades. Returns null so callers keep their local counts
+ * and never treat an unrecorded delta as server truth.
+ * applyVolumeDeltas above stays as the pure shaping formula for
+ * that server path.
  */
 export async function pushWorldBourseVolumeDeltas(
-  uid: string,
-  batch: VolumeDeltaBatch
+  _uid: string,
+  _batch: VolumeDeltaBatch
 ): Promise<Partial<Record<TradedResourceKey, number>> | null> {
-  if (!isOnlineWorldEnabled() || !uid) return null;
-  try {
-    const services = await getFirebaseServices();
-    if (!services) return null;
-
-    const { doc, runTransaction } = await import('firebase/firestore');
-    const bourseRef = doc(services.db, 'worldBourse', 'current');
-
-    return await runTransaction(services.db, async (tx) => {
-      const nowMs = Date.now();
-      const bourseSnap = await tx.get(bourseRef);
-      if (!bourseSnap.exists()) {
-        const initial = createInitialWorldBourse(nowMs);
-        tx.set(bourseRef, serializeWorldBourseForFirestore(initial, nowMs));
-        return {};
-      }
-      const current = normalizeWorldBourseDoc(
-        bourseSnap.data() as Partial<WorldBourse>
-      );
-
-      const volDocId = `${current.day}_${uid}`;
-      const volRef = doc(services.db, 'worldBourseVolumes', volDocId);
-      const volSnap = await tx.get(volRef);
-      const prevCounts: Partial<Record<TradedResourceKey, number>> =
-        volSnap.exists()
-          ? ((volSnap.data() as Partial<WorldBourseKingdomVolume>).counts ?? {})
-          : {};
-
-      const applied = applyVolumeDeltas(current, prevCounts, batch);
-      if (!applied.appliedAny) {
-        return prevCounts;
-      }
-
-      const nextVolDoc: WorldBourseKingdomVolume = {
-        uid,
-        day: current.day,
-        counts: applied.nextKingdomCounts,
-        updatedAt: Math.trunc(nowMs),
-      };
-
-      // Shape A update: prices, day, inflationIndex are untouched
-      const nextBourseDoc = serializeWorldBourseForFirestore(
-        {
-          ...current,
-          dailyBought: applied.nextBought,
-          dailySold: applied.nextSold,
-        },
-        nowMs
-      );
-      tx.set(bourseRef, nextBourseDoc);
-      tx.set(volRef, nextVolDoc);
-
-      return applied.nextKingdomCounts;
-    });
-  } catch {
-    return null;
-  }
+  if (SHARED_BOURSE_CLIENT_WRITES_CLOSED) return null;
+  return null;
 }
 
 export async function fetchMyWorldBourseUsage(

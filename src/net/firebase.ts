@@ -34,6 +34,27 @@ export function isOnlineWorldEnabled(): boolean {
   return hasValidFirebaseConfig(firebaseConfig);
 }
 
+/**
+ * AUD-16 (client half): App Check attestation, initialized only
+ * when a reCAPTCHA v3 site key is configured at build time
+ * (VITE_FIREBASE_APPCHECK_SITE_KEY). This makes the honest client
+ * SEND App Check tokens; it enforces nothing by itself. Enforcement
+ * is a Firebase console switch (App Check -> Firestore/Auth ->
+ * Enforce) that must be flipped only after the keyed build is live
+ * and token metrics look clean, or every existing client is locked
+ * out. Until then direct Firestore access remains possible for a
+ * signed-in account and rules are the only barrier — App Check is
+ * a cost/abuse barrier, never a substitute for server authority.
+ */
+export function appCheckSiteKey(): string | null {
+  const key = import.meta.env?.VITE_FIREBASE_APPCHECK_SITE_KEY;
+  return typeof key === 'string' && key.trim().length > 0 ? key.trim() : null;
+}
+
+export function isAppCheckConfigured(): boolean {
+  return appCheckSiteKey() !== null;
+}
+
 let servicesPromise: Promise<FirebaseServices | null> | null = null;
 let cachedServices: FirebaseServices | null = null;
 
@@ -61,6 +82,19 @@ export async function getFirebaseServices(): Promise<FirebaseServices | null> {
       const existing = getApps();
       const app =
         existing.length > 0 ? existing[0] : initializeApp(firebaseConfig);
+      const siteKey = appCheckSiteKey();
+      if (siteKey) {
+        // Before Auth/Firestore use, so their requests carry tokens.
+        // A configured-but-broken key fails closed (online world
+        // unavailable) rather than silently running unattested.
+        const { initializeAppCheck, ReCaptchaV3Provider } = await import(
+          'firebase/app-check'
+        );
+        initializeAppCheck(app, {
+          provider: new ReCaptchaV3Provider(siteKey),
+          isTokenAutoRefreshEnabled: true,
+        });
+      }
       const auth = getAuth(app);
       // Pin local persistence explicitly: the SDK default is already
       // browserLocalPersistence, but pinning it here means no future SDK

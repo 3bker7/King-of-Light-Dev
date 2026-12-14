@@ -60,6 +60,7 @@ export type AdvisorTab = 'daily' | 'briefing' | 'faxes' | 'decrees';
 
 interface AdvisorOverlayProps {
   state: GameState;
+  isDeveloper?: boolean;
   initialTab?: AdvisorTab;
   onExecuteAction: (
     action: AdvisorAction,
@@ -235,11 +236,13 @@ function BriefingLineList({
   lines,
   state,
   hasClinic,
+  isDeveloper = false,
   onExecuteAction,
 }: {
   lines: BriefLine[];
   state: GameState;
   hasClinic: boolean;
+  isDeveloper?: boolean;
   onExecuteAction: (
     action: AdvisorAction,
     meta: { labelAr: string; projectedAr: string; faxId?: string }
@@ -279,6 +282,8 @@ function BriefingLineList({
                     <RemedyText
                       textAr={line.textAr}
                       remedies={lineRemedies}
+                      playerLevel={state.level}
+                      isDeveloper={isDeveloper}
                       onExecute={(a) =>
                         onExecuteAction(a, {
                           labelAr: `تنفيذ توصية الموجز: ${getActionButtonLabel(a)}`,
@@ -392,6 +397,7 @@ function IntroCardBlock({
 
 export function AdvisorOverlay({
   state,
+  isDeveloper = false,
   initialTab,
   onExecuteAction,
   onSetFaxStatus,
@@ -930,6 +936,7 @@ export function AdvisorOverlay({
                         lines={dailyReport.briefing.events}
                         state={state}
                         hasClinic={hasClinic}
+                        isDeveloper={isDeveloper}
                         onExecuteAction={onExecuteAction}
                       />
                     )}
@@ -949,6 +956,7 @@ export function AdvisorOverlay({
                         lines={dailyReport.briefing.missing}
                         state={state}
                         hasClinic={hasClinic}
+                        isDeveloper={isDeveloper}
                         onExecuteAction={onExecuteAction}
                       />
                     )}
@@ -968,6 +976,7 @@ export function AdvisorOverlay({
                         lines={dailyReport.briefing.guidance}
                         state={state}
                         hasClinic={hasClinic}
+                        isDeveloper={isDeveloper}
                         onExecuteAction={onExecuteAction}
                       />
                     )}
@@ -1296,6 +1305,7 @@ export function AdvisorOverlay({
                       lines={filterStaleAdvisorLines(state.advisorBriefing.lines, state.cubes, state.population, state.citizens)}
                       state={state}
                       hasClinic={hasClinic}
+                        isDeveloper={isDeveloper}
                       onExecuteAction={onExecuteAction}
                     />
                   </div>
@@ -1381,6 +1391,8 @@ export function AdvisorOverlay({
                               <RemedyText
                                 textAr={advice.recommendationAr}
                                 remedies={advice.remedies ?? []}
+                                playerLevel={state.level}
+                                isDeveloper={isDeveloper}
                                 onExecute={(a) =>
                                   onExecuteAction(a, {
                                     labelAr: `استجابة لبرقية ${OFFICE_LABELS[fax.office]}: ${getActionButtonLabel(a)}`,

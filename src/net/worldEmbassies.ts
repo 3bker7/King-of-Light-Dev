@@ -3,6 +3,7 @@ import { findPalaceCube } from '../game/production';
 import { PROVINCE_COLORS } from '../game/provinces';
 import type { Cube, EmbassyPlotMarker } from '../game/types';
 import { getFirebaseServices, isOnlineWorldEnabled } from './firebase';
+import { encodePalaceMoney, palaceSilver } from './marketCurrency';
 import { getWorldEpochDay } from './worldBourse';
 import {
   makeEmbassyAgreementId,
@@ -986,10 +987,22 @@ export async function processEmbassyMonthlyFees(params: {
           tx.set(agRef, nextDoc);
 
           if (step.feePaid > 0) {
-            const prevPalace = palaceSnap.exists()
-              ? Math.max(0, Math.floor((palaceSnap.data()?.gold as number) ?? 0))
-              : 0;
-            tx.set(palaceRef, { gold: prevPalace + step.feePaid });
+            // v2 silver shape, bound to this agreement's fee-month
+            // step: rules refuse a bare palace increment and refuse
+            // a fee whose agreement did not step with it.
+            const palaceData = palaceSnap.exists()
+              ? (palaceSnap.data() as Record<string, unknown>)
+              : null;
+            const prevSilver = palaceData ? palaceSilver(palaceData) : 0;
+            if (prevSilver === null) throw new Error('CORRUPT_PALACE');
+            tx.set(palaceRef, {
+              ...encodePalaceMoney(prevSilver + step.feePaid * 100),
+              ...(typeof palaceData?.lastReceiptId === 'string'
+                ? { lastReceiptId: palaceData.lastReceiptId }
+                : {}),
+              lastFeeAgreementId: candidate.id,
+              lastFeeMonth: params.totalMonths,
+            });
           }
 
           return { step, nextDoc };
@@ -1094,6 +1107,9 @@ export async function settleEmbassyPricesDue(params: {
             uid: live.hostUid,
             pendingGold: prevPay + live.priceAgreed,
             updatedAt: nowMs,
+            // Binds this rise to the agreement whose priceSettled
+            // flips in the same transaction (rules cross-check both).
+            lastAgreementId: candidate.id,
           } satisfies EmbassyPaymentDoc);
           return { amount: live.priceAgreed, nextDoc };
         });
@@ -1153,6 +1169,9 @@ export async function collectEmbassyPayments(hostUid: string): Promise<{
         uid: hostUid,
         pendingGold: 0,
         updatedAt: nowMs,
+        ...(typeof data.lastAgreementId === 'string'
+          ? { lastAgreementId: data.lastAgreementId }
+          : {}),
       } satisfies EmbassyPaymentDoc);
       return { collectedGold: pendingGold, claimUpdatedAt: nowMs };
     });

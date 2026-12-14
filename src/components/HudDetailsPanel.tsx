@@ -44,6 +44,9 @@ export function HudDetailsPanel({
       className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-black/45 p-2 pointer-events-none"
     >
       <div
+        role="dialog"
+        aria-modal="false"
+        aria-label={TITLES[kind]}
         className="pointer-events-auto w-full max-w-md max-h-[86dvh] overflow-y-auto rounded-2xl bg-[#FBF3DF] border-2 border-[#C9962E] shadow-2xl p-4 text-[#2B2118]"
       >
         <div className="flex items-center justify-between gap-2 mb-3">

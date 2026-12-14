@@ -10,12 +10,12 @@
  * DevNewsStore interface below exposes only list() + publish(), so a
  * listener is structurally impossible for any caller to add by accident.
  *
- * Firestore rules (FIRESTORE_RULES.md §14, must be pasted in the console
- * before online publish works): any signed-in user may READ devNews;
- * only the developer account (request.auth.token.email ==
- * 'a7med3bker@gmail.com') may CREATE, with title 1..80, body 1..500,
- * createdAt int > 0, authorEmail == the token email; no update/delete.
- * The client-side gate in publishDevNews() is UX only — the rule enforces.
+ * Firestore rules (§14): any signed-in user may READ devNews; only
+ * isDeveloper() (future server-minted `admin` claim, or until then
+ * the developer's verified email — AUD-17) may CREATE, with title
+ * 1..80, body 1..500, createdAt int > 0, authorEmail == the token
+ * email; no update/delete. The client-side gate in publishDevNews()
+ * is UX only — the rule enforces.
  */
 import { DEV_NEWS_LIMIT, sanitizeDevNewsItem, sortDevNewsItems } from '../game/devNews';
 import type { DevNewsItem } from '../game/devNews';

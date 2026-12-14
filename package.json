@@ -1,20 +1,29 @@
 {
-  "name": "react-example",
+  "name": "noor-al-shaab",
+  "description": "Noor Al-Shaab (King of Light) — persistent economic-conquest kingdom game. Game version source of truth: GAME_VERSION in src/game/updateGuard.ts; this package version is not the game version.",
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=22.12.0 <25",
+    "npm": ">=10"
+  },
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "node scripts/check-lock-sync.mjs && node scripts/check-import-closure.mjs && vite build && node scripts/check-version-gate.mjs",
+    "build": "node scripts/check-rules-release.mjs && node scripts/check-lock-sync.mjs && node scripts/check-import-closure.mjs && vite build && node scripts/check-version-gate.mjs",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
+    "test": "node scripts/run-tests.mjs",
+    "test:legacy": "node scripts/run-tests.mjs --all",
+    "test:list": "node scripts/run-tests.mjs --list",
     "check:locks": "node scripts/check-lock-sync.mjs",
     "check:deploy": "node scripts/check-lock-sync.mjs --full",
     "check:live": "node scripts/check-live-bundle.mjs",
     "check:closure": "node scripts/check-import-closure.mjs",
     "version:bump": "node scripts/bump-version.mjs",
-    "check:version": "node scripts/check-version-gate.mjs"
+    "check:version": "node scripts/check-version-gate.mjs",
+    "check:rules": "node scripts/check-rules-release.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

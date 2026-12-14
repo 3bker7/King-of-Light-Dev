@@ -1,21 +1,81 @@
-# King of Light - the model
+# Noor Al-Shaab — نور الشعب (King of Light)
 
-This repository holds the AI model for King of Light and nothing else: the model itself, the documents that explain it, the tests that
-check it, and the tables it reads.
+A persistent, visual-first economic-conquest kingdom game: citizens
+with real needs and logic, production chains from raw material to
+finished product, a live bourse, and kingdoms that genuinely depend
+on each other through specialization and trade. Conquest is by good
+governance. The game is free for everyone; gold, resources and power
+are never sold (no pay-to-win — see `SECURITY.md`).
 
-## What is here
+This repository is the whole game — client, game logic, the
+NoorBrain citizen model, tests and design/audit documents — not
+only the AI model an older version of this README described.
 
-- `src/ai/noor-brain/` - the model. Each file is one layer (who a person is, what he remembers, what he wants, how he speaks), and each
-  one carries its research and the numbers that justify its shape at the top.
-- `src/ai/noor-brain/data/` - the tables the speech layer reads. Built from the corpora, not hand-written.
-- `src/ai/noor-brain/parked/` - work that was built and measured and did not beat what is shipped. Kept for later, wired to nothing.
-- `docs/NOOR-BRAIN-*.md` - one document per layer: what it does, what was measured, what is a design choice and not a measured result.
-- `tests/noor-brain-*.ts` - the checks. Each one prints pass or fail per claim; run any of them with `npx tsx <file>`.
-- `tmp/` - the one-off measurement scripts that produced the numbers in the documents. Not part of the model; kept so a number can be
-  checked by running the thing that made it.
+## Run it
 
-## How the work is done
+Requires Node 24 (pinned in `.nvmrc`; `engines` allows >=22.12 <25).
 
-Every claim in a document is backed by a run, a source, or an explicit note that it is a design choice and not a measured result. When
-two measurements disagree the larger sample wins. Nothing is tuned to raise a pass rate, and a change that gains on one thing by losing
-on another is not a gain.
+```sh
+npm ci          # frozen install; lockfiles must stay in sync
+npm run dev     # Vite dev server on port 3000
+npm test        # curated, exit-code-honest test suite (CI gate)
+npm run lint    # tsc --noEmit
+npm run build   # lock-sync + import-closure gates, Vite build, version gate
+```
+
+`npm run test:legacy` runs every `tests/*-test.ts`. It is **not
+green**: many legacy files assert superseded game law (most visibly
+the old fresh-kingdom satisfaction anchor of 85 — current law has no
+fake floor, a fresh kingdom starts at satisfaction 1 until it has a
+real food/water source; see
+`tests/aud06-fresh-kingdom-anchor-test.ts`). Legacy failures are
+reported, never hidden or mass-rewritten; a legacy file joins the
+curated suite in `scripts/run-tests.mjs` only after it passes
+against current law. Some legacy files also print internal failures
+while exiting 0 — those are excluded from the curated set for that
+reason.
+
+## Layout
+
+- `src/App.tsx`, `src/components/` — React UI (menus, panels, HUD).
+- `src/game/` — game logic: state/reducer, economy, chains, citizens,
+  needs/satisfaction, save/hydration, objectives, version guard.
+  `GAME_VERSION` in `src/game/updateGuard.ts` is the one game-version
+  source of truth (the `package.json` version is not the game version).
+- `src/world3d/` — Three.js world rendering, buildings, people agents.
+- `src/net/` — Firebase/cloud sync, shared world, bourse transport.
+- `src/ai/noor-brain/` — the citizen model; each file is one layer
+  (who a person is, what he remembers, what he wants, how he speaks)
+  and carries its research at the top. `data/` holds its tables,
+  `parked/` holds measured work that did not beat what is shipped.
+- `tests/` — 400+ standalone checks, run with `tsx` via
+  `scripts/run-tests.mjs` (curated default, `--all` for legacy,
+  substring filters, `--report=path.json`). `tests/audit/` holds
+  red-team probes and simulations.
+- `scripts/` — test runner plus the no-recurrence gates: lock sync,
+  import closure, live-bundle check, version gate/bump.
+- `docs/` — design documents and audits, including
+  `docs/audits/2026-12-14-collected-audit-reports-and-no-recurrence.md`
+  (AUD-01…AUD-24 with causes, fixes and prevention rules).
+- `.github/workflows/ci.yml` — CI: frozen install, lock sync,
+  TypeScript, curated tests and production build on every push/PR,
+  plus an informational legacy-suite job that uploads its report.
+
+## Rules of the house
+
+- Every claim in a document is backed by a run, a source, or an
+  explicit note that it is a design choice, not a measured result.
+  Nothing is tuned to raise a pass rate, and a change that gains on
+  one thing by losing on another is not a gain.
+- A push that changes game law updates its tests and documentation
+  in the same push. A red CI run blocks claiming a slice closed.
+- Known dependency debt (AUD-22): `@google/genai`, `dotenv`,
+  `express`, `motion`, `autoprefixer`, `esbuild` (direct) and
+  `@types/express` have no imports in `src/`, `tests/`, `scripts/`
+  or the Vite config. They are not yet removed because removal must
+  regenerate both lockfiles in a clean checkout and pass a frozen
+  install — do that as its own verified change, not by hand-editing
+  lockfiles.
+- **License: undecided.** There is no LICENSE file yet; choosing one
+  is the owner's decision. Until then, no rights to copy, modify or
+  redistribute are granted. See `SECURITY.md`.

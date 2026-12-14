@@ -37,6 +37,16 @@ export const WORLD_MAP_READ_FIELDS = [
   'presenceAt',
 ] as const;
 
+/** AUD-18 hard read ceiling for one map open, however large the
+ *  world grows: at most this many summary docs are ever fetched,
+ *  then the nearest MAX_WORLD_MAP_KINGDOMS are chosen locally. */
+export const WORLD_MAP_FETCH_LIMIT = 400;
+
+export function worldMapFetchLimit(maxCount: number): number {
+  const cap = Math.max(1, Math.min(MAX_WORLD_MAP_KINGDOMS, Math.floor(maxCount) || 1));
+  return Math.min(WORLD_MAP_FETCH_LIMIT, Math.max(cap * 2, cap));
+}
+
 export const GOLD_BAND_LABELS_AR: Record<GoldBand, string> = {
   poor: 'خزينة محدودة',
   mid: 'خزينة متوسطة',
@@ -175,7 +185,7 @@ export async function fetchWorldKingdomsNearest(
   // Read bounded window from `worldKingdoms` summaries only (never `cloudKingdoms`).
   const q = query(
     collection(services.db, 'worldKingdoms'),
-    limit(Math.max(cap * 2, 400))
+    limit(worldMapFetchLimit(cap))
   );
   const snap = await getDocs(q);
 

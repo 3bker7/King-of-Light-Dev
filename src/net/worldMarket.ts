@@ -1,5 +1,10 @@
 import { BASE_BUY_PRICES, TRADED_RESOURCES } from '../game/constants';
 import type { FoodResourceKey, TradedResourceKey } from '../game/types';
+import {
+  MARKET_INGRESS_CLOSED_AR,
+  MAX_MARKET_WALLET_SILVER,
+  SHARED_MARKET_INGRESS_CLOSED,
+} from './auditSecurity';
 import { getFirebaseServices, isOnlineWorldEnabled } from './firebase';
 import {
   claimPendingSilver,
@@ -222,6 +227,12 @@ export interface ListingFormInput {
  */
 export function validateListingForm(input: ListingFormInput): string[] {
   const reasons: string[] = [];
+  if (SHARED_MARKET_INGRESS_CLOSED) {
+    // AUD-01/02: new listings need a stock deposit whose origin no
+    // client can prove; the form must say so before publish, in
+    // plain words, instead of failing after submission.
+    reasons.push(MARKET_INGRESS_CLOSED_AR);
+  }
   if (input.developerMarketBlocked) {
     reasons.push(
       'حساب المطوّر — الإدارة فقط: لا بيع ولا شراء في السوق من هذا الحساب، في أي وضع.'
@@ -326,6 +337,10 @@ function normalizeMarketListing(
   };
 }
 
+export const MARKET_LISTINGS_FETCH_LIMIT = 200;
+export const MY_MARKET_FETCH_LIMIT = 100;
+export const MY_RECEIPTS_FETCH_LIMIT = 1000;
+
 export async function fetchActiveMarketListings(
   currentWorldDay = getWorldEpochDay(),
   resourceFilter?: TradedResourceKey
@@ -334,13 +349,13 @@ export async function fetchActiveMarketListings(
   try {
     const services = await getFirebaseServices();
     if (!services) return [];
-    const { collection, getDocs, query, where } = await import(
+    const { collection, getDocs, limit, query, where } = await import(
       'firebase/firestore'
     );
     const colRef = collection(services.db, 'marketListings');
     const q = resourceFilter
-      ? query(colRef, where('resource', '==', resourceFilter))
-      : colRef;
+      ? query(colRef, where('resource', '==', resourceFilter), limit(MARKET_LISTINGS_FETCH_LIMIT))
+      : query(colRef, limit(MARKET_LISTINGS_FETCH_LIMIT));
     const snap = await getDocs(q);
     const out: MarketListing[] = [];
     snap.forEach((docSnap) => {
@@ -372,12 +387,12 @@ export async function fetchMyMarketListings(uid: string): Promise<MarketListing[
   try {
     const services = await getFirebaseServices();
     if (!services) return [];
-    const { collection, getDocs, query, where } = await import(
+    const { collection, getDocs, limit, query, where } = await import(
       'firebase/firestore'
     );
     const q = query(
       collection(services.db, 'marketListings'),
-      where('sellerUid', '==', uid)
+      where('sellerUid', '==', uid), limit(MY_MARKET_FETCH_LIMIT)
     );
     const snap = await getDocs(q);
     const out: MarketListing[] = [];
@@ -425,6 +440,13 @@ export async function fetchMyMarketClaimSilver(uid: string): Promise<number> {
 // server-side; until those rules are published these collections
 // are default-denied and market mutations fail closed (no local
 // deduction happens, because local apply runs only after success).
+//
+// AUD-01/02 closure: depositSilver/depositStock are refused here
+// AND denied in firestore.rules — a local treasury/warehouse
+// balance is client-asserted, so no new silver/stock enters the
+// shared market until a server authority verifies its source.
+// Withdraw/collect/cancel and escrow-backed buys from an already
+// proven wallet remain open (conserved value only).
 
 type FirestoreDb = Awaited<ReturnType<typeof getFirebaseServices>> extends
   | { db: infer D }
@@ -607,6 +629,11 @@ export async function depositMarketSilver(params: {
   amountSilver: number;
   idempotencyKey?: string;
 }): Promise<WalletResult> {
+  if (SHARED_MARKET_INGRESS_CLOSED) {
+    // Refuse BEFORE any transaction or local debit: the caller
+    // applies the local deduction only on ok, so nothing is lost.
+    return { ok: false, errorAr: MARKET_INGRESS_CLOSED_AR };
+  }
   const amountSilver = Math.floor(params.amountSilver);
   if (!isOnlineWorldEnabled() || !params.uid || amountSilver < 1) {
     return { ok: false, errorAr: 'مبلغ الإيداع غير صالح' };
@@ -656,6 +683,12 @@ export async function withdrawMarketSilver(params: {
   const amountSilver = Math.floor(params.amountSilver);
   if (!isOnlineWorldEnabled() || !params.uid || amountSilver < 1) {
     return { ok: false, errorAr: 'مبلغ السحب غير صالح' };
+  }
+  if (amountSilver > MAX_MARKET_WALLET_SILVER) {
+    return {
+      ok: false,
+      errorAr: 'المبلغ أكبر من حد السحب في العملية الواحدة — اسحب على دفعات',
+    };
   }
   const key = keyOrNew(params.idempotencyKey);
   try {
@@ -726,11 +759,11 @@ export async function fetchMyMarketReceipts(
   try {
     const services = await getFirebaseServices();
     if (!services) return [];
-    const { collection, getDocs, query, where } = await import(
+    const { collection, getDocs, limit, query, where } = await import(
       'firebase/firestore'
     );
     const snap = await getDocs(
-      query(collection(services.db, 'marketReceipts'), where('actorUid', '==', uid))
+      query(collection(services.db, 'marketReceipts'), where('actorUid', '==', uid), limit(MY_RECEIPTS_FETCH_LIMIT))
     );
     const out: MarketReceipt[] = [];
     snap.forEach((d) => {
@@ -780,6 +813,11 @@ export interface ListResourceResult {
 export async function listResource(
   params: ListResourceParams
 ): Promise<ListResourceResult> {
+  if (SHARED_MARKET_INGRESS_CLOSED) {
+    // A new listing is backed by a fresh stock deposit (step 1
+    // below), whose warehouse origin is client-asserted (AUD-02).
+    return { ok: false, errorAr: MARKET_INGRESS_CLOSED_AR };
+  }
   if (!isOnlineWorldEnabled() || !params.uid) {
     return { ok: false, errorAr: 'الوضع المحلي نشط — سجّل الدخول للنشر في السوق العالمي' };
   }
@@ -835,9 +873,9 @@ export async function listResource(
     // 2) List from escrow. Pre-fetch candidate ids for the cap check.
     const services = await getFirebaseServices();
     if (!services) return { ok: false, errorAr: 'تعذر الاتصال بالسوق العالمي' };
-    const { collection, getDocs, query, where } = await import('firebase/firestore');
+    const { collection, getDocs, limit, query, where } = await import('firebase/firestore');
     const existingSnap = await getDocs(
-      query(collection(services.db, 'marketListings'), where('sellerUid', '==', params.uid))
+      query(collection(services.db, 'marketListings'), where('sellerUid', '==', params.uid), limit(MY_MARKET_FETCH_LIMIT))
     );
     const candidateIds: string[] = [];
     existingSnap.forEach((d) => candidateIds.push(d.id));
@@ -989,14 +1027,13 @@ export async function cancelListing(
           sellerGetsSilver: 0, palaceGetsSilver: 0, allied: false,
           worldDay: getWorldEpochDay(), createdAtMs: nowMs,
         };
-        // Escrow-backed listings must return through escrow; a
-        // short escrow means the listing was never backed — refuse
-        // rather than mint warehouse stock. No escrow doc at all =
-        // legacy listing, receipt-only return.
-        const nextEscrow = escrowExists
-          ? applyReceiptToEscrow(escrow, receipt, nowMs)
-          : null;
-        if (escrowExists && !nextEscrow) throw new Error('LISTING_UNBACKED');
+        // AUD-02: escrow-backed listings return through escrow; a
+        // short or missing escrow means the listing was never
+        // backed — refuse rather than mint warehouse stock. The
+        // old legacy receipt-only return is closed in rules too.
+        if (!escrowExists) throw new Error('LISTING_UNBACKED');
+        const nextEscrow = applyReceiptToEscrow(escrow, receipt, nowMs);
+        if (!nextEscrow) throw new Error('LISTING_UNBACKED');
         return {
           fields: receiptFields({
             resource: live.resource, qty: live.qty, listingId,
@@ -1092,9 +1129,9 @@ export async function checkMarketReturnsDue(
   try {
     const services = await getFirebaseServices();
     if (!services) return { returned: {}, expiredCount: 0, receiptIds: [], items: [] };
-    const { collection, getDocs, query, where } = await import('firebase/firestore');
+    const { collection, getDocs, limit, query, where } = await import('firebase/firestore');
     const mySnap = await getDocs(
-      query(collection(services.db, 'marketListings'), where('sellerUid', '==', uid))
+      query(collection(services.db, 'marketListings'), where('sellerUid', '==', uid), limit(MY_MARKET_FETCH_LIMIT))
     );
     const expiredIds: string[] = [];
     mySnap.forEach((d) => {
@@ -1160,9 +1197,9 @@ export interface BuyListingResult {
 /**
  * Purchase in ONE receipted transaction: re-reads live listing,
  * debits buyer wallet (proven money — insufficient wallet refuses
- * whole), consumes seller escrow listed qty (proven stock; legacy
- * listings without an escrow doc settle receipt-only during the
- * migration window), credits seller claim + palace + stats, updates
+ * whole), consumes seller escrow listed qty (proven stock only;
+ * unbacked listings are refused), credits seller claim + palace +
+ * stats, updates
  * both aggregated ledgers and mints the permanent buy receipt.
  * Monopoly/cornering is allowed in full; only forgery is refused.
  * Local goods credit applies once, keyed by receiptId.
@@ -1241,12 +1278,13 @@ export async function buyListing(
         if (!nextBuyerLedger) throw new Error('INSUFFICIENT_WALLET');
         const nextSellerLedger = applyReceiptToLedger(sellerLedger.ledger, receipt, nowMs);
         if (!nextSellerLedger) throw new Error('CORRUPT_MONEY_DOC');
-        const nextEscrow = sellerEscrow.exists
-          ? applyReceiptToEscrow(sellerEscrow.escrow, receipt, nowMs)
-          : null;
-        if (sellerEscrow.exists && !nextEscrow) {
-          throw new Error('LISTING_UNBACKED');
-        }
+        // AUD-02: no escrow doc = unbacked listing; it cannot
+        // settle receipt-only into buyer warehouse stock.
+        if (!sellerEscrow.exists) throw new Error('LISTING_UNBACKED');
+        const nextEscrow = applyReceiptToEscrow(
+          sellerEscrow.escrow, receipt, nowMs
+        );
+        if (!nextEscrow) throw new Error('LISTING_UNBACKED');
 
         const prevClaimSilver = claimSnap.exists()
           ? claimPendingSilver(claimSnap.data())
@@ -1348,7 +1386,8 @@ export async function buyListing(
     if (code === 'INSUFFICIENT_WALLET') {
       return {
         ok: false,
-        errorAr: 'رصيد محفظة السوق لا يكفي — أودع فضة من خزينتك أولًا',
+        errorAr:
+          'رصيد محفظة السوق الحالي لا يكفي، والإيداعات الجديدة موقوفة مؤقتًا لحماية السوق',
       };
     }
     if (code === 'LISTING_UNBACKED') {
@@ -1481,9 +1520,11 @@ const FOOD_RESOURCES: readonly FoodResourceKey[] = [
 ];
 
 /**
- * Online citizen living-demand import: deposit the citizen budget
- * into the proven wallet (receipted), then buy through the same
- * receipted transaction. The caller persists the idempotency key
+ * Online citizen living-demand import: buy through the receipted
+ * transaction from the already-proven wallet. While market ingress
+ * is closed (AUD-01) no citizen budget is deposited, so an import
+ * that would need a fresh deposit simply does not happen. The
+ * caller persists the idempotency key
  * across retries; derived deposit/buy keys keep the pair atomic in
  * effect — a retry never imports or pays twice.
  */

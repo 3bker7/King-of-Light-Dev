@@ -2,7 +2,13 @@ import {
   sanitizeCitizenSnapshot,
   VISA_FEE_GOLD,
 } from '../game/visas';
+import {
+  clampSharedVisaWealth,
+  MAX_SHARED_VISA_CARRIED_WEALTH,
+  sharedVisaWealthAllowed,
+} from './auditSecurity';
 import { getFirebaseServices, isOnlineWorldEnabled } from './firebase';
+import { encodePalaceMoney, palaceSilver } from './marketCurrency';
 import {
   MAX_KINGDOM_NAME_LENGTH,
   sanitizeDisplayText,
@@ -35,8 +41,14 @@ export interface ReceivedVisaItem {
 
 /**
  * Element N3.3 — Grants one visa inside ONE Firestore transaction:
- *  - Increments `worldPalace/current.gold` by +20 (VISA_FEE_GOLD)
+ *  - Pays the 20-gold fee into `worldPalace/current` in v2 silver
+ *    shape, bound to this visa id (rules refuse a bare increment
+ *    and refuse a visa whose fee did not land with it)
  *  - Writes `visaApplications/{visaId}` with status 'granted' and sanitized citizenSnapshot
+ *  - AUD-14: carried wealth above the shared traveller cap is
+ *    refused outright (the citizen stays home; local departure is
+ *    only dispatched by the caller after a successful grant, so
+ *    refusing here burns nothing)
  *  - Deterministic idempotency key `${fromUid}_${month}_${citizenId}` prevents double-charging or duplication.
  *
  * Local mode (`firebaseConfig = null`): returns `{ ok: false }` with zero network calls.
@@ -56,6 +68,12 @@ export async function grantVisaTransaction(
   }
 
   const sanitized = sanitizeCitizenSnapshot(input.snapshot);
+  if (!sharedVisaWealthAllowed(sanitized.wealth)) {
+    return {
+      ok: false,
+      errorAr: `ثروة المسافر تتجاوز حد السفر المشترك (${MAX_SHARED_VISA_CARRIED_WEALTH} ذهب) — لا يمكن إصدار التأشيرة`,
+    };
+  }
   const safeMonth = Math.max(0, Math.trunc(input.month));
   const visaId = `${input.fromUid}_${safeMonth}_${Math.trunc(input.citizenId)}`;
   const safeFromName = sanitizeDisplayText(
@@ -76,13 +94,14 @@ export async function grantVisaTransaction(
       }
 
       const palaceSnap = await tx.get(palaceRef);
-      const currentGoldRaw = palaceSnap.exists()
-        ? (palaceSnap.data() as Record<string, unknown>).gold
-        : 0;
-      const currentGold =
-        typeof currentGoldRaw === 'number' && Number.isFinite(currentGoldRaw)
-          ? Math.max(0, Math.floor(currentGoldRaw))
-          : 0;
+      const palaceData = palaceSnap.exists()
+        ? (palaceSnap.data() as Record<string, unknown>)
+        : null;
+      const currentSilver = palaceData ? palaceSilver(palaceData) : 0;
+      if (currentSilver === null) {
+        // A corrupt palace balance is never guessed or clamped.
+        throw new Error('CORRUPT_PALACE');
+      }
 
       const docPayload: VisaApplication = {
         id: visaId,
@@ -95,7 +114,13 @@ export async function grantVisaTransaction(
         updatedAt: Date.now(),
       };
 
-      tx.set(palaceRef, { gold: currentGold + VISA_FEE_GOLD }, { merge: true });
+      tx.set(palaceRef, {
+        ...encodePalaceMoney(currentSilver + VISA_FEE_GOLD * 100),
+        ...(typeof palaceData?.lastReceiptId === 'string'
+          ? { lastReceiptId: palaceData.lastReceiptId }
+          : {}),
+        lastVisaId: visaId,
+      });
       tx.set(visaRef, docPayload);
       return true;
     });
@@ -152,6 +177,10 @@ export async function receiveGrantedVisas(
         }
 
         const sanitized = sanitizeCitizenSnapshot(data.citizenSnapshot);
+        // AUD-14: even a pre-cap visa document (wealth up to the old
+        // 100,000 ceiling) arrives with at most the shared traveller
+        // bound — the excess is refused, never credited.
+        sanitized.wealth = clampSharedVisaWealth(sanitized.wealth);
         tx.update(visaRef, {
           status: 'received',
           updatedAt: Date.now(),

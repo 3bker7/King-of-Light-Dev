@@ -276,6 +276,7 @@ interface SlotCardProps {
   onFixHint?: (themeId: ThemeId) => void;
   onSelectCitizen?: (citizenId: number) => void;
   onExecuteRemedy?: (action: AdvisorAction) => void;
+  isDeveloper?: boolean;
 }
 
 function SlotCard({
@@ -293,6 +294,7 @@ function SlotCard({
   onFixHint,
   onSelectCitizen,
   onExecuteRemedy,
+  isDeveloper = false,
 }: SlotCardProps) {
   const def = THEMES[themeId];
   const produces = def.cycleSeconds !== null;
@@ -897,6 +899,8 @@ function SlotCard({
                 <RemedyText
                   textAr={chainStatus.blockerAr}
                   remedies={chainStatus.remedies}
+                  playerLevel={gameState?.level ?? 1}
+                  isDeveloper={isDeveloper}
                   onExecute={onExecuteRemedy}
                 />
               ) : (
@@ -2679,6 +2683,7 @@ export function Inspector({
                         onFixHint={onFixHint}
                         onSelectCitizen={onSelectCitizen}
                         onExecuteRemedy={onExecuteRemedy}
+                        isDeveloper={isDeveloper}
                       />
                       {/* Chain Step 3, element 2 (M4/M5): the business's
                           profit books — the equation, audited: net =
@@ -2875,6 +2880,7 @@ export function Inspector({
               onFixHint={onFixHint}
               onSelectCitizen={onSelectCitizen}
               onExecuteRemedy={onExecuteRemedy}
+              isDeveloper={isDeveloper}
             />
           ) : (
             <div className="space-y-2.5">

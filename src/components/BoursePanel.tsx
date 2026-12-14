@@ -299,6 +299,8 @@ export function BoursePanel({
                     <RemedyText
                       textAr={destText}
                       remedies={destRemedies}
+                      playerLevel={state.level}
+                      isDeveloper={isDeveloper}
                       onExecute={onExecuteRemedy}
                     />
                   ) : (

@@ -14,7 +14,6 @@ import {
 } from './components/Modals';
 import { Objectives, ObjectivesChip } from './components/Objectives';
 import { BankOverlay } from './components/BankOverlay';
-import { DesignsStoreOverlay } from './components/DesignsStoreOverlay';
 import { EmbassyOverlay } from './components/EmbassyOverlay';
 import { MarketOverlay } from './components/MarketOverlay';
 import {
@@ -38,6 +37,11 @@ import { Toasts } from './components/Toasts';
 import { FullscreenRetryChip } from './components/FullscreenControls';
 import { TopBar } from './components/TopBar';
 import { HudDetailsPanel, type HudDetailKind } from './components/HudDetailsPanel';
+import { adviceAvailability } from './components/adviceAvailability';
+import {
+  browserLocalAnalyticsStorage,
+  recordLocalEvent,
+} from './components/localAnalytics';
 import type { SatisfactionFixTarget } from './game/hudDetails';
 import { StockOverlay } from './components/StockOverlay';
 import { DevNewsPanel } from './components/DevNewsPanel';
@@ -62,7 +66,25 @@ import type { WorldCanvasHandle } from './components/WorldCanvas';
 const WorldCanvas = lazy(() =>
   import('./components/WorldCanvas').then((m) => ({ default: m.WorldCanvas }))
 );
-import { WorldMapOverlay } from './components/WorldMapOverlay';
+// AUD-20: heavy panels opened rarely load on first open, not at boot.
+const DesignsStoreOverlay = lazy(() =>
+  import('./components/DesignsStoreOverlay').then((m) => ({ default: m.DesignsStoreOverlay }))
+);
+const WorldMapOverlay = lazy(() =>
+  import('./components/WorldMapOverlay').then((m) => ({ default: m.WorldMapOverlay }))
+);
+const AdminConsolePanel = lazy(() =>
+  import('./components/AdminConsolePanel').then((m) => ({ default: m.AdminConsolePanel }))
+);
+function PanelLoading() {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" dir="rtl">
+      <div role="status" className="rounded-2xl bg-[#FBF3DF] border-2 border-[#C9962E] px-5 py-4 font-extrabold text-[#2B2118]">
+        لحظة… بنجهّز اللوحة
+      </div>
+    </div>
+  );
+}
 import { localPlayerId, neighbourPlacements } from './game/openWorld';
 import {
   hasPublishedKingdomShapeData,
@@ -99,7 +121,7 @@ import {
   subscribeOwnAdminState,
   type AdminActionResult,
 } from './net/adminConsole';
-import { AdminConsolePanel, type AdminMessage } from './components/AdminConsolePanel';
+import type { AdminMessage } from './components/AdminConsolePanel';
 import {
   computeUnreadCount,
   readDevNewsSnapshot,
@@ -457,6 +479,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const [selectedCitizenId, setSelectedCitizenId] = useState<number | null>(null);
   // V3.198 (احمد): HUD vital details panel (gold/population/satisfaction/stars).
   const [hudDetail, setHudDetail] = useState<HudDetailKind | null>(null);
+  // AUD-11: simple reason shown when advice points at something locked.
+  const [adviceNoticeAr, setAdviceNoticeAr] = useState<string | null>(null);
   const [followCitizenId, setFollowCitizenId] = useState<number | null>(null);
   const [citizenInfo, setCitizenInfo] = useState<CitizenInfo | null>(null);
   const [kingdomCardOpen, setKingdomCardOpen] = useState(false);
@@ -1827,12 +1851,41 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     return () => window.clearInterval(timer);
   }, [selectedCitizenId, state.citizens]);
 
+  useEffect(() => {
+    recordLocalEvent(browserLocalAnalyticsStorage(), 'session_start');
+  }, []);
+  const recordedMilestonesRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    const themes = state.cubes.flatMap((c) =>
+      [c.themeId, c.secondThemeId].filter(Boolean)
+    ) as string[];
+    const storage = browserLocalAnalyticsStorage();
+    const recordOnce = (event: 'first_build_seen' | 'first_food_seen' | 'first_water_seen', hit: boolean) => {
+      if (!hit || recordedMilestonesRef.current.has(event)) return;
+      recordedMilestonesRef.current.add(event);
+      recordLocalEvent(storage, event, Date.now(), true);
+    };
+    recordOnce('first_build_seen', themes.some((t) => !['palace', 'diamond_shop', 'signal_tower'].includes(t)));
+    recordOnce('first_food_seen', themes.some((t) => THEMES[t as keyof typeof THEMES]?.category === 'food'));
+    recordOnce('first_water_seen', themes.includes('well'));
+  }, [state.cubes]);
+
   // Element 6.1 & 9: Escape closes in strict stack order
   // (advisor -> bank -> palace offices overlay -> citizen card -> cube/kingdom card -> build panel/placement -> objectives -> modals)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      if (worldMapOpen) {
+      if (adviceNoticeAr) {
+        setAdviceNoticeAr(null);
+      } else if (hudDetail) {
+        setHudDetail(null);
+      } else if (adminConsoleOpen) {
+        setAdminConsoleOpen(false);
+      } else if (awayReport) {
+        setAwayReport(null);
+      } else if (stockOpen) {
+        setStockOpen(false);
+      } else if (worldMapOpen) {
         setWorldMapOpen(false);
       } else if (embassyOverlayOpen) {
         setEmbassyOverlayOpen(false);
@@ -1917,6 +1970,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     bourseModalOpen,
     settingsModalOpen,
     notificationsOpen,
+    adviceNoticeAr,
+    hudDetail,
+    adminConsoleOpen,
+    awayReport,
+    stockOpen,
   ]);
 
   // Cancel active build theme if gold or materials (Level 2+) drop below its cost
@@ -2846,6 +2904,17 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // no second placement entry is forked); anything else opens its own
   // panel. The advisor wrapper below adds only the decree log.
   const handleExecuteRemedy = (action: AdvisorAction) => {
+    const availability = adviceAvailability(
+      action,
+      state.level,
+      isDeveloperModeActive
+    );
+    if (!availability.available) {
+      setAdviceNoticeAr(availability.lockedReasonAr);
+      recordLocalEvent(browserLocalAnalyticsStorage(), 'advice_locked_seen');
+      return;
+    }
+    setAdviceNoticeAr(null);
     if (action.type === 'arm_theme') {
       if (action.themeId === 'house') {
         handleBuildHouseFromFax();
@@ -2853,13 +2922,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         handleFixHint(action.themeId);
       }
     } else if (action.type === 'open_bourse') {
-      // Developer mode: the bourse opens at any level.
-      if (state.level >= 2 || isDeveloperModeActive) {
-        setBourseModalOpen(true);
-      } else {
-        setSelectedCubeId(null);
-        setKingdomCardOpen(true);
-      }
+      // Locked level-1 route is stopped by the AUD-11 guard above
+      // with a simple reason; here the bourse is really available.
+      setBourseModalOpen(true);
     } else if (action.type === 'open_bank') {
       setBankOverlayOpen(true);
     } else if (action.type === 'focus_cube') {
@@ -4240,6 +4305,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       {/* World-placement fix (2026-12-05): the Diamond & Designs Store —
           its own overlay for its own building beside the palace. */}
       {designsStoreOpen && (
+        <Suspense fallback={<PanelLoading />}>
         <DesignsStoreOverlay
           state={state}
           onClose={() => {
@@ -4259,6 +4325,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           onSetPreview={setVisualPreview}
           pricingConfig={pricingConfig}
         />
+        </Suspense>
       )}
 
       {/* Prompt 5 Element 4: Bank Overlay (opens ONLY on explicit chip click, never auto-opens) */}
@@ -4279,6 +4346,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       {advisorOverlayOpen && (
         <AdvisorOverlay
           state={state}
+          isDeveloper={isDeveloperModeActive}
           initialTab={advisorInitialTab}
           onExecuteAction={handleExecuteAdvisorAction}
           onSetFaxStatus={(faxId, status) =>
@@ -4397,6 +4465,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       )}
 
       {worldMapOpen && (
+        <Suspense fallback={<PanelLoading />}>
         <WorldMapOverlay
           myUid={worldUser?.uid ?? null}
           myPos={
@@ -4437,6 +4506,25 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           }}
           onClose={() => setWorldMapOpen(false)}
         />
+        </Suspense>
+      )}
+
+      {adviceNoticeAr && (
+        <div
+          role="status"
+          dir="rtl"
+          className="fixed inset-x-3 bottom-24 z-[95] mx-auto flex max-w-md items-center gap-2 rounded-2xl border-2 border-[#C9962E] bg-[#FBF3DF] p-3 font-extrabold text-[#2B2118] shadow-2xl"
+        >
+          <span className="flex-1 text-sm leading-relaxed">{adviceNoticeAr}</span>
+          <button
+            type="button"
+            aria-label="إغلاق"
+            onClick={() => setAdviceNoticeAr(null)}
+            className="min-w-11 min-h-11 shrink-0 rounded-xl bg-[#14524A] font-extrabold text-white"
+          >
+            فهمت
+          </button>
+        </div>
       )}
 
       {/* Element 1.5 & 5.3: Bottom-left Toasts (with clickable focusCubeId navigation) */}
@@ -4567,6 +4655,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       {/* Admin console (katib 9b): developer identity AND developer
           mode only — no other account can render or open it. */}
       {adminConsoleOpen && isDeveloperModeActive && worldUser && (
+        <Suspense fallback={<PanelLoading />}>
         <AdminConsolePanel
           kingdoms={adminKingdoms}
           audit={adminAudit}
@@ -4643,6 +4732,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               ),
           }}
         />
+        </Suspense>
       )}
 
       {/* «الأداء» overlay chip — only when the player enabled it in
