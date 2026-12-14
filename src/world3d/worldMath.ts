@@ -765,7 +765,18 @@ export function neighbourPatchHeightAt(
   // exactly as his own view does. Only the rim blends into the
   // surrounding world so kingdoms sit in one connected ground.
   void ownedCoords;
-  const his = getTerrainHeightAt(px + 45, pz + 45, seaCoords) - 0.06;
+  // V3.201 (owner phone: other kingdoms' terrain not level, nature
+  // fake): inside his playable kingdom the ground is LEVEL like
+  // his own purchased land (buildings/people stand at y~0), with
+  // only his real sea basin dipping below; full relief was
+  // burying/floating buildings. Natural relief returns outside.
+  const lx = px + 45, lz = pz + 45;
+  let level = 0;
+  if (seaCoords.length) {
+    const basin = getSeaBasinBlendAt(lx, lz, seaCoords);
+    if (basin > 0) level = getSeaBasinHeightAt(getSeaShoreDistAt(lx, lz, seaCoords)) * basin;
+  }
+  const his = level - 0.06;
   return (surroundingHeight - 0.04) * (1 - blend) + his * blend;
 }
 

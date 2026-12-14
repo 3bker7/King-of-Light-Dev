@@ -324,7 +324,7 @@ export function buildKingdomShape(
         });
       }
       if (typeof a.legs === 'number') counts[`_e${i}`] = a.legs + 1;
-      if (a.pharaonic) counts[`_f${i}`] = 1;
+      if (a.pharaonic) counts[`_h${i}`] = 1; // V3.201: _f is forest rows; collision corrupted both
       if (typeof a.style === 'number') counts[`_g${i}`] = (a.style % 3) + 1;
     });
   }
@@ -508,7 +508,7 @@ export function sanitizeKingdomShape(raw: unknown): KingdomShape {
           ageBand: identity.ageBand,
           profession: identity.profession,
         } : {}),
-        ...(identity ? { pharaonic: rawCounts[`_f${i}`] === 1 } : {}),
+        ...(identity ? { pharaonic: rawCounts[`_h${i}`] === 1 } : {}),
         ...(typeof rawCounts[`_g${i}`] === 'number'
           && (rawCounts[`_g${i}`] as number) >= 1
           && (rawCounts[`_g${i}`] as number) <= 3
