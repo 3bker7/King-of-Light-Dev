@@ -188,24 +188,42 @@ export function LoreSlides({ onDone, onSkip, onPrevChapter, onNextChapter,
 }) {
   const [i, setI] = useState(0);
   const touchX = useRef<number | null>(null);
+  const swipedAt = useRef(0);
   const slide = slides[i];
   const last = i === slides.length - 1;
-  const next = () => (last ? onDone() : setI(i + 1));
+  // Ahmed 2026-12-14: «الزر الي بيقلب يمين وشمال بيتوه مره يعمل صح
+  // مره يعمل غلط». Cause: a finger starting on a side button and
+  // drifting fired BOTH the container swipe AND the button click —
+  // opposite flips cancelling/jumping. Fix: functional updates
+  // (no stale index on fast taps) + swipes never start on buttons.
+  const next = () => {
+    if (last) onDone();
+    else setI((v) => Math.min(slides.length - 1, v + 1));
+  };
+  const prev = () => setI((v) => Math.max(0, v - 1));
   // Ahmed 2026-12-14: auto-flip every 7 seconds (stops on last slide,
   // never auto-enters the game); any manual flip restarts the clock.
   useEffect(() => {
     if (last) return;
-    const t = window.setTimeout(() => setI(i + 1), LORE_AUTO_FLIP_MS);
+    const t = window.setTimeout(
+      () => setI((v) => Math.min(slides.length - 1, v + 1)), LORE_AUTO_FLIP_MS);
     return () => window.clearTimeout(t);
   }, [i, last]);
   return (
     <div className="lore-slides" dir="rtl"
-      onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
+      onTouchStart={(e) => {
+        // A touch that starts on any button is a tap, never a swipe:
+        // only the button's own click flips, exactly once, one way.
+        touchX.current = (e.target as HTMLElement).closest('button')
+          ? null : e.touches[0].clientX;
+      }}
       onTouchEnd={(e) => {
         if (touchX.current === null) return;
         const dx = e.changedTouches[0].clientX - touchX.current;
         touchX.current = null;
-        if (dx < -40) next(); else if (dx > 40 && i > 0) setI(i - 1);
+        // RTL: swipe left = next, swipe right = previous.
+        if (dx < -40 || dx > 40) swipedAt.current = Date.now();
+        if (dx < -40) next(); else if (dx > 40) prev();
       }}>
       <div className="lore-head">
         {/* Two small chapter boxes on the side OPPOSITE «تخطي»
@@ -228,9 +246,10 @@ export function LoreSlides({ onDone, onSkip, onPrevChapter, onNextChapter,
       </div>
       <div className="lore-image-wrap">
         <button type="button" className="lore-side lore-side-right" aria-label="السابق"
-          disabled={i === 0} onClick={() => setI(Math.max(0, i - 1))}>
+          disabled={i === 0} onClick={prev}>
           <ChevronRight className="h-5 w-5" /></button>
-        <div className="lore-image" key={slide.id} onClick={next}>
+        <div className="lore-image" key={slide.id}
+          onClick={() => { if (Date.now() - swipedAt.current > 400) next(); }}>
           <SlidePhoto slide={slide} />
         </div>
         <button type="button" className="lore-side lore-side-left" aria-label="التالي" onClick={next}>
@@ -242,7 +261,7 @@ export function LoreSlides({ onDone, onSkip, onPrevChapter, onNextChapter,
       </div>
       <div className="lore-nav">
         <button type="button" aria-label="السابق" disabled={i === 0}
-          onClick={() => setI(Math.max(0, i - 1))}><ChevronRight className="h-6 w-6" /></button>
+          onClick={prev}><ChevronRight className="h-6 w-6" /></button>
         <div className="lore-dots" aria-label={`${i + 1} من ${slides.length}`}>
           {slides.map((s, d) => <span key={s.id} className={d === i ? 'on' : ''} />)}
           <b>{i + 1}/{slides.length}</b>
