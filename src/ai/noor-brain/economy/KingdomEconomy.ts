@@ -1211,6 +1211,8 @@ export class Kingdom {
           age: 0, sex: isGirl, hh: w.hh[mo], ability: ab, skill: 1.0, health: 1.0, thrift: th, risk: rk,
           industry: ind, cash: 0, land: 0, cap: 0, bornClass: clsNow[hi], originRatio: ratio2[hi],
           urban: w.urban[mo],
+          // THE PARENT LINK (deliberate deviation, logged beside the wage guard): the person he was born to.
+          parent: mo,
         });
       }
     }

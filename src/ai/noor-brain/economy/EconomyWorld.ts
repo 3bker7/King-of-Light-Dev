@@ -89,6 +89,15 @@ export class World {
    * reference: the layer has no ids. It is written only by the bridge and read by Ties.
    */
   man = new Int32Array(64).fill(-1);
+  /**
+   * THE PARENT LINK, and it is a deliberate deviation from the reference, logged beside the wage guard.
+   * The person he was born to, as an index into these same arrays, or -1 when he was not born in this kingdom.
+   * Set once at birth and never rewritten: a man who marries into another household keeps the parents he was born
+   * to, because the household is the thing that dissolves and the person is the thing that survives it. Read by
+   * nothing in the model. It exists so the question "whose child moved" can be asked at all; without it a kingdom
+   * can say who moved and never whose child did.
+   */
+  parent = new Int32Array(64).fill(-1);
   /** the gold door's ledger in live mode, null in parity mode: see EconomyGold.ts */
   gold: GoldLedger | null = null;
 
@@ -129,6 +138,7 @@ export class World {
     this.l_init = copy(this.l_init);
     this.school_years = copy(this.school_years);
     this.man = copy(this.man);
+    this.parent = copy(this.parent);
     this.cap = size;
   }
 
@@ -149,7 +159,7 @@ export class World {
   addPerson(p: {
     age: number; sex: number; hh: number; ability: number; skill: number; health: number; thrift: number;
     risk: number; industry: number; cash: number; land: number; cap: number; bornClass: number;
-    originRatio: number; urban?: number; man?: number; schoolYears?: number;
+    originRatio: number; urban?: number; man?: number; schoolYears?: number; parent?: number;
   }): number {
     this.grow(this.n + 1);
     const i = this.n;
@@ -177,6 +187,7 @@ export class World {
     this.birth_year[i] = this.year - Math.trunc(p.age);
     this.l_init[i] = p.cash + p.land * this.land_price + p.cap;
     this.man[i] = p.man ?? -1;
+    this.parent[i] = p.parent ?? -1;
     this.school_years[i] = p.schoolYears ?? 0;
     this.n += 1;
     return i;
@@ -220,6 +231,18 @@ export class World {
     // the ids travel in the same pass as the people, so they cannot drift apart; and in live mode the purse a dead man
     // still held is named in the ledger rather than dropped in silence
     moveInto(this.man);
+    // the parent link travels with the person and is remapped through the same table, so a parent index can never
+    // land on a stranger after a death; a parent who died reads -1 rather than pointing at whoever took his slot
+    {
+      const newParent = new Int32Array(this.parent.length).fill(-1);
+      let pw = 0;
+      for (let i = 0; i < oldN; i++) {
+        if (!keep[i]) continue;
+        const op = this.parent[i];
+        newParent[pw++] = op >= 0 && op < oldN && remap[op] >= 0 ? remap[op] : -1;
+      }
+      this.parent = newParent;
+    }
     this.n = kept;
     // firms whose owner is gone are wound up here, exactly as the reference does
     const oldOwners = Array.from(this.f_owner.subarray(0, this.fn));
