@@ -1,3 +1,25 @@
+# The leak, narrowed: it is the shop's own trading, and the shop's upkeep is the leading candidate
+
+Two measurements after the note above, both on seed 4242 and seed 11.
+
+**The leak follows the private shop's trading, not my restocking bookkeeping.** With the supplier's goods list emptied, the
+same harness leaves 1.18 gold unexplained on seed 4242 over thirty-six months, the same as the harness without a supplier.
+With the shelf being refilled, it leaves 15.78. So the extra gold goes missing while the shop trades.
+
+**The shop's own books over the same thirty-six months, seed 4242:** sales 408.78, purchases 0, wages paid 174.00, upkeep
+16.75, business tax 10.00. The owner paid 338.82 for his stock. Seed 11: sales 505.25, wages 14.00, upkeep 16.75, tax
+10.00, stock 453.16.
+
+**Upkeep is 16.75 on both seeds and the unexplained gold is 14.42 to 15.78.** That is the closest match in the books by a
+wide margin, and the difference between them is about the size of the leak the harness has anyway. So the leading candidate
+is that a private building's upkeep is charged to its owner and arrives in no purse the world-gold check counts.
+
+**It is not established.** I have not followed the upkeep line to its credit, and until someone does, the honest statement
+is that the leak is proportional to the private shop's trading and its upkeep is the leading candidate, not the answer. What
+would settle it: read where `privateBooks.upkeep` is credited, and count that purse in the world check. If it lands in the
+treasury, the check is wrong, not the model. If it lands nowhere, it is money absorbed, which is the one thing his law says
+cannot happen, and it becomes a defect report rather than a harness caveat.
+
 # A private employer that survives the run, and the gold it exports
 
 First run of the new harness, `sandbox-tests/chain5-trading-kingdom-private.ts`, daily pay path, thirty-six months, six
