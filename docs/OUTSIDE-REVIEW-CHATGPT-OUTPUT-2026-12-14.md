@@ -600,3 +600,46 @@ delivered and acknowledged one by one, the question was asked, and the reply was
 
 What the page showed when the parts were delivered: "Part 1 received", "Part 6 received", and the same for the parts
 between; the conversation ran to about 44,000 characters of page text before the question.
+
+---
+
+# Candidate two from that list, measured on all six seeds: the labour market
+
+The outside pass ranked "repair and properly characterize the labour market, including the wage-floor paradox" second. Two
+things are measured here on the six certification seeds (11, 42, 101, 4242, 7777, 20261209), eighty years each, with the
+wage guard in the model as it now stands.
+
+## The defect and its fix, at a floor of zero
+
+| | wage share | town wage | people paid | unfilled demand | poverty | population |
+|---|---|---|---|---|---|---|
+| guard off | **0.0%** | 0.00 | **0** | 148.3 | 11.3% | 422 |
+| guard on | **1.7%** | 0.44 | **56** | 97.9 | 11.7% | 467 |
+
+**The guard does what it was built for**: fifty-six people are paid instead of none, the population is eleven percent
+larger, and the unfilled demand falls by a third. **It does not make the kingdom less poor**: 11.7% against 11.3% on the
+median, and seed by seed 6, 13, 11, 10, 24, 12 against 12, 15, 10, 9, 4, 11. Seed 7777 goes from 4% to 24%.
+
+## The floor, guard on, six seeds
+
+| floor | wage share | town wage | people paid | poverty | seed by seed |
+|---|---|---|---|---|---|
+| 0 | 1.7% | 0.44 | 56 | **11.7%** | 6, 13, 11, 10, 24, 12 |
+| 0.35 | 11.1% | 0.82 | 42 | 12.9% | 4, 10, 10, 15, 18, 13 |
+| 0.6 | 13.1% | 1.35 | 47 | **16.4%** | 19, 16, 2, 8, 10, 17 |
+| 0.9 | 16.4% | 1.70 | 56 | 11.9% | 7, 12, 14, 11, 14, 9 |
+
+**The floor is still not a dial, and it is not the same shape as the five-seed table said.** There, a floor of 0.9 was the
+best in the table at 4.4% poverty; here it is 11.9%, second worst, and the best floor is none at all. The one thing that
+reproduces is the wage: the floor raises the wage monotonically, 0.44 to 1.70, and the share of income paid in wages with
+it, 1.7% to 16.4%. The poverty response does not follow the wage, and it does not reproduce across seed sets.
+
+## The verdict, with the number that decides it
+
+- **Adopted: the guard**, on the defect it was built for. Fifty-six people paid against zero, on six seeds, is not a
+  measurement artefact.
+- **Rejected as a poverty improvement**: 11.7% against 11.3% is not better, and one seed gets six times worse.
+- **Retracted: the earlier floor table's conclusion** that 0.9 baskets was the best floor for the poor. On the six seeds
+  that include the failing one, no floor is better than 0.9, and the shape is not monotonic in either direction. The
+  five-seed table is left in the repo as it was written, with this note beside it, because a conclusion that was measured
+  on the wrong seed set should be visible as having been wrong.
