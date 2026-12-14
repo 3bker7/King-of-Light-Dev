@@ -12,6 +12,7 @@
  * structure here is deliberately the reference's structure.
  */
 
+import { nextTownWage } from './EconomyWageRule';
 import { makeConfig, type EconomyConfig } from './EconomyConfig';
 import { effectiveTaxRate } from './EconomyTax';
 import {
@@ -518,10 +519,14 @@ export class Kingdom {
     }
     const demandT = this.cur.labor_demand_firms;
     const floorWage = c.wage_floor_baskets * this.basketNow() * 0.9;
-    if (supplyT > 0) {
-      const ratio = demandT / supplyT;
-      w.wage_town = clip(w.wage_town * Math.pow(ratio, c.wage_adjust), floorWage, 6.0);
-    }
+    // THE ONE DELIBERATE DEVIATION FROM THE REFERENCE. The reference multiplies the wage by demand over supply, so a
+    // year with no firms multiplies it by zero and it never recovers: measured, 0.900 to 0.000 in year two, then zero
+    // for seventy-eight years. This leaves the wage where it is in such a year. See EconomyWageRule.ts and
+    // docs/THE-GUARD-IS-BUILT-AND-IT-BREAKS-THE-PORT-SIX-WAYS.md. Set wage_zero_demand_guard false for the reference.
+    w.wage_town = nextTownWage({
+      wage: w.wage_town, demand: demandT, supply: supplyT, adjust: c.wage_adjust, floor: floorWage, ceiling: 6.0,
+      guard: c.wage_zero_demand_guard,
+    });
     // who works in town: skill and a little luck decide who is hired first
     const idxT: number[] = [];
     for (let i = 0; i < n; i++) if (adult[i] && urban[i]) idxT.push(i);

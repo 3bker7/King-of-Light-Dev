@@ -34,6 +34,8 @@ export interface WageRuleInput {
   floor: number;
   /** the highest the wage may be */
   ceiling: number;
+  /** false restores the reference's arithmetic exactly, including its year with no demand. Default true. */
+  guard?: boolean;
 }
 
 /**
@@ -42,9 +44,12 @@ export interface WageRuleInput {
  */
 export function nextTownWage(input: WageRuleInput): number {
   const { wage, demand, supply, adjust, floor, ceiling } = input;
+  const guard = input.guard !== false;
   const current = Number.isFinite(wage) ? wage : 0;
-  // a year with nobody hiring says nothing about the price of labour, and multiplying by zero would end the wage
-  if (!(demand > 0) || !(supply > 0)) return current;
+  // the reference leaves the wage alone when nobody could be hired at all
+  if (!(supply > 0)) return current;
+  // the deviation: a year with nobody hiring says nothing about the price of labour, and multiplying by zero ends the wage
+  if (guard && !(demand > 0)) return current;
   const ratio = demand / supply;
   const moved = current * Math.pow(ratio, adjust);
   const value = Number.isFinite(moved) ? moved : current;

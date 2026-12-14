@@ -84,6 +84,8 @@ export interface EconomyConfig {
   price_adjust: number;
   wage_adjust: number;
   wage_floor_baskets: number;
+  /** true: a year with no demand leaves the town wage where it is. false: the reference's arithmetic, which zeroes it. */
+  wage_zero_demand_guard: boolean;
   food_price_init: number;
   // ---- technology
   tech_base_growth: number;
@@ -197,6 +199,7 @@ export const DEFAULT_CONFIG: Readonly<EconomyConfig> = Object.freeze({
   price_adjust: 0.35,
   wage_adjust: 0.25,
   wage_floor_baskets: 0.35,
+  wage_zero_demand_guard: true,
   food_price_init: 1.0,
 
   tech_base_growth: 0.0016,
@@ -284,6 +287,7 @@ export const CONFIG_NOTES: Readonly<Record<string, string>> = Object.freeze({
   migrate_pull: 'authored: how much better the town must pay before a family moves',
   price_adjust: 'authored: how fast the food price answers a shortage',
   wage_adjust: 'authored: how fast the wage answers a labour shortage',
+  wage_zero_demand_guard: 'the one deliberate deviation from the reference: the reference multiplies the wage by a zero demand and never recovers, this leaves it where it is',
   tech_base_growth: 'authored: base yearly gain in know-how',
   tech_urban_effect: 'authored: extra know-how from living close together',
   tech_skill_effect: 'authored: extra know-how from a learned population',

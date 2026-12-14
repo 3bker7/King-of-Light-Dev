@@ -186,6 +186,17 @@ Written down where it happens, in the code:
   as 32-bit floats. The port stores them the same way, so the same rounding happens. Arithmetic that numpy does in
   32-bit and the port does in 64-bit and then rounds on store can differ in the last bit.
 - **`exp`, `pow`, `log`.** Section 2. Not fixable without numpy's own routines.
+- **THE ONE DELIBERATE DEVIATION: the wage in a year with no firms.** The reference updates the town wage from its own
+  last value, `wage * (demand / supply) ^ adjust`, so a year with no firms multiplies the wage by zero and it never
+  recovers. Measured at a wage floor of zero: 0.900 to 0.000 in year two, then zero for seventy-eight years, with
+  twenty-four people matched to firms and paid nothing. The model now leaves the wage where it is in a year with no
+  demand (`EconomyWageRule.ts`, setting `wage_zero_demand_guard`, **on by default**). This is the only place the port
+  knowingly differs from the reference on purpose. With the setting false the port is the reference again, and every
+  parity fixture in `tests/noor-brain-economy-brakes-test.ts` is compared with it false, so the port is still proved
+  faithful on everything else. The deviation has its own test, `tests/noor-brain-wage-deviation-test.ts`, which shows the
+  two runs are identical until the year the reference zeroes the wage and that what differs afterwards is the wage and
+  what follows from it. Any future deviation belongs in this list, with the same three things: what it is, why, and the
+  test that proves it is only that.
 
 ## 7. What this port does not claim
 
