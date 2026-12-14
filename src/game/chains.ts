@@ -608,6 +608,8 @@ export const GOODS_FAMILY_BY_RESOURCE: Partial<Record<ResourceKey, string>> = {
   steel: 'intermediate',
   rubber: 'intermediate',
   gears: 'intermediate',
+  oil: 'intermediate',
+  jewelry: 'final_clothing',
   wheat: 'intermediate',
   flour: 'intermediate',
   bread: 'final_food',
@@ -1066,6 +1068,8 @@ export const CHAIN_RESOURCE_KEYS: readonly ChainResourceKey[] = [
   'gears',
   'lamb',
   'beef',
+  'oil',
+  'jewelry',
 ];
 
 function emptyStore(): BuildingStore {
@@ -1099,6 +1103,8 @@ function emptyStore(): BuildingStore {
     gears: 0,
     lamb: 0,
     beef: 0,
+    oil: 0,
+    jewelry: 0,
   };
 }
 
@@ -1272,6 +1278,8 @@ export function sanitizeChainStateOnHydrate(
         gears: sanitizeAmount(s.gears),
         lamb: sanitizeAmount(s.lamb),
         beef: sanitizeAmount(s.beef),
+        oil: sanitizeAmount(s.oil),
+        jewelry: sanitizeAmount(s.jewelry),
       };
     }
   }
@@ -2606,6 +2614,8 @@ const ORDER_RESOURCE_AR: Record<ChainResourceKey, string> = {
   gears: 'تروس',
   lamb: 'لحم ضأن',
   beef: 'لحم بقر',
+  oil: 'نفط/غاز',
+  jewelry: 'مجوهرات',
 };
 
 export function advanceChainTick(input: ChainTickInput): ChainTickResult {
@@ -4732,10 +4742,10 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   // path, no leg — the shelf stays empty and the shortage cause chain
   // (foodChannel.ts) says exactly that.
   if (palace && palaceCubeId >= 0) {
-    type RestockKey = 'fish' | 'crops' | 'fruit' | 'dates' | 'honey' | 'tea' | 'wool' | 'brick' | 'glass' | 'coal' | 'steel' | 'rubber' | 'gears' | 'lamb' | 'beef' | 'bread' | 'seeds';
+    type RestockKey = 'fish' | 'crops' | 'fruit' | 'dates' | 'honey' | 'tea' | 'wool' | 'brick' | 'glass' | 'coal' | 'steel' | 'rubber' | 'gears' | 'lamb' | 'beef' | 'bread' | 'seeds' | 'oil' | 'jewelry';
     const RESTOCK_GOODS: Partial<Record<ThemeId, readonly RestockKey[]>> = {
-      shop: ['fish', 'crops', 'fruit', 'dates', 'honey', 'tea', 'wool', 'brick', 'glass', 'coal', 'steel', 'rubber', 'gears', 'lamb', 'beef', 'bread', 'seeds'],
-      grand_market: ['fish', 'crops', 'fruit', 'dates', 'honey', 'tea', 'wool', 'brick', 'glass', 'coal', 'steel', 'rubber', 'gears', 'lamb', 'beef', 'bread', 'seeds'],
+      shop: ['fish', 'crops', 'fruit', 'dates', 'honey', 'tea', 'wool', 'brick', 'glass', 'coal', 'steel', 'rubber', 'gears', 'lamb', 'beef', 'bread', 'seeds', 'oil', 'jewelry'],
+      grand_market: ['fish', 'crops', 'fruit', 'dates', 'honey', 'tea', 'wool', 'brick', 'glass', 'coal', 'steel', 'rubber', 'gears', 'lamb', 'beef', 'bread', 'seeds', 'oil', 'jewelry'],
       restaurant: ['bread', 'lamb', 'beef'],
       cafe: ['crops', 'tea'],
     };

@@ -466,6 +466,12 @@ export interface BuildingStore {
   gears: number;
   lamb: number;
   beef: number;
+  // V3.200 (احمد): oil/gas + jewelry sit on real shop shelves —
+  // households buy gas for cooking/heating, ovens/forges buy fuel,
+  // wealthy households buy jewelry for occasions. Warehouse ->
+  // shelf by carried restock leg like every other shelf good.
+  oil: number;
+  jewelry: number;
 }
 
 export type ChainResourceKey =
@@ -504,7 +510,9 @@ export type ChainResourceKey =
   | 'rubber'
   | 'gears'
   | 'lamb'
-  | 'beef';
+  | 'beef'
+  | 'oil'
+  | 'jewelry';
 
 // One physical transport leg. Stock leaves the source store at departTick
 // and enters the destination store/warehouse only at arriveTick — never
@@ -1931,6 +1939,10 @@ export interface LastMonthStats {
   humanNeedLoopReturns?: Record<string, number>;
   /** V3.149 production-wheel guaranteed recurring demand share. */
   humanNeedWheelShare?: number;
+  /** V3.200: oil/gas units bakeries (oven fire) and blacksmiths
+   * (forge fire) bought from shop shelves and burned this month. */
+  oilOvenFuelUnits?: number;
+  oilForgeFuelUnits?: number;
   foodShortageCauses?: string[];
   // Causes-UI sandbox (Chain-4 follow-up #2, defect ع-3): the root
   // theme of each recorded cause, index-aligned with

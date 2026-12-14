@@ -1,7 +1,7 @@
 // V3.147 human needs: specific need -> stock+money+price -> buy -> comfort; substitute; unmet signals producer.
 import { HUMAN_NEEDS, householdNeedThisMonth, chooseNeedGood, needComfortBonus } from '../src/game/humanNeeds';
 let pass=0,fail=0; const check=(n:string,ok:boolean,d='')=>{ok?pass++:fail++;console.log(`${ok?'ok':'FAIL'} - ${n} ${ok?'':d}`);};
-check('11 needs cover 11 goods', HUMAN_NEEDS.length===11 && new Set(HUMAN_NEEDS.map(n=>n.good)).size===11);
+check('13 needs cover 13 goods (incl oil gas + jewelry)', HUMAN_NEEDS.length===13 && new Set(HUMAN_NEEDS.map(n=>n.good)).size===13);
 check('kinds food drink clothing housing energy tools', ['food','drink','clothing','housing','energy','tools'].every(k=>HUMAN_NEEDS.some(n=>n.kind===k)));
 check('every need substitute+producer+effect', HUMAN_NEEDS.every(n=>n.substitute&&n.producerTheme&&n.effectAr.length>3));
 const winter=householdNeedThisMonth(3,11);

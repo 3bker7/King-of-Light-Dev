@@ -3,7 +3,7 @@ import { loopReturnsFromConsumption, productionWheelCoverage, wheelDemandShare, 
 let pass=0,fail=0;const check=(n:string,ok:boolean,d='')=>{ok?pass++:fail++;console.log(`${ok?'ok':'FAIL'} - ${n} ${ok?'':d}`);};
 const cov=productionWheelCoverage();
 check('wheel coverage >70% specialist goods', cov.share>0.7, JSON.stringify(cov));
-check('wheel coverage all 11 needs', cov.covered===11&&cov.total===HUMAN_NEEDS.length);
+check('wheel coverage all 13 needs', cov.covered===13&&cov.total===HUMAN_NEEDS.length);
 check('wheel share delivered+unmet/observed', wheelDemandShare(10,6,3)===0.9);
 check('wheel share zero observed zero', wheelDemandShare(0,0,0)===0);
 check('wheel share forged capped', wheelDemandShare(2,99,99)===1);

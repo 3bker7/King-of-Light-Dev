@@ -109,6 +109,8 @@ const THEME_AR: Partial<Record<ThemeId, string>> = {
   steel_furnace: 'فرن الصلب',
   rubber_grove: 'بستان المطاط',
   gear_workshop: 'ورشة التروس',
+  oil_well: 'بئر نفط/غاز',
+  jeweler: 'مشغل صياغة',
 };
 
 const RESOURCE_AR: Record<string, string> = {
@@ -131,6 +133,10 @@ const RESOURCE_AR: Record<string, string> = {
   steel: 'صلب',
   rubber: 'مطاط',
   gears: 'تروس',
+  oil: 'نفط/غاز',
+  jewelry: 'مجوهرات',
+  goldOre: 'خام ذهب',
+  gem: 'أحجار كريمة',
 };
 
 /**
@@ -769,6 +775,17 @@ export function computeBusinessSignals(input: {
   for (const need of HUMAN_NEEDS) {
     const unmet = Math.max(0, Math.floor(input.lastMonthStats.humanNeedUnmet?.[need.good] ?? 0));
     if (unmet <= 0 || hasThemeBuilding(input.cubes, need.producerTheme)) continue;
+    // V3.200 (احمد, no harm to the beginning): oil/jewelry producers
+    // are signalled ONLY when their real consumers already stand —
+    // a broker shop plus a bakery/blacksmith burning gas for the
+    // oil well; a broker shop plus stocked goldOre AND gem for the
+    // jeweler. Early kingdoms keep founding food/broker links first;
+    // the unmet need stays honestly recorded meanwhile.
+    if (need.producerTheme === 'oil_well'
+      && !(hasThemeBuilding(input.cubes, 'shop')
+        && (hasThemeBuilding(input.cubes, 'bakery') || hasThemeBuilding(input.cubes, 'blacksmith')))) continue;
+    if (need.producerTheme === 'jeweler'
+      && !(hasThemeBuilding(input.cubes, 'shop') && w('goldOre') > 0 && w('gem') > 0)) continue;
     // V3.160 off-path alternative (measured seed11): a trade/craft
     // kingdom with a standing broker shop meets a sustenance need
     // through the shop's substitute/import alternative instead of

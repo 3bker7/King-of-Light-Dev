@@ -10,7 +10,7 @@
  */
 import type { ResourceKey, ThemeId } from './types';
 
-export type HumanNeedKind = 'food' | 'drink' | 'clothing' | 'housing' | 'energy' | 'tools';
+export type HumanNeedKind = 'food' | 'drink' | 'clothing' | 'housing' | 'energy' | 'tools' | 'occasion';
 /** V3.148 distinct effect of each specific good (احمد): food/drink/
  * clothing are not one generic comfort — honey family readiness (never guaranteed fertility), dates work
  * energy, tea bounded alertness in a learning/work session, protein
@@ -68,6 +68,22 @@ export const HUMAN_NEEDS: readonly HumanNeedDef[] = [
     needAr: 'مطاط نعال وعجلات أمتن', effectAr: 'مشي ونقل أريح', effectKind: 'mobility', comfort: 3, months: [] },
   { kind: 'tools', good: 'gears', substitute: 'tools', producerTheme: 'gear_workshop',
     needAr: 'تروس مكنة تخفف العمل اليدوي', effectAr: 'إنتاج أسرع بجهد أقل', effectKind: 'production_machine', comfort: 5, months: [] },
+  // V3.200 (احمد: «البترول والغاز لفرن المخبز وبيوت الناس طبخ وتدفئة
+  // ويشتروه كغاز»): household cooking/heating gas, bought monthly
+  // from a real shop shelf above a purse reserve, coal the declared
+  // substitute — comfort only on delivery, never a basic gate: a
+  // hungry or poor household simply does not buy and loses nothing
+  // but the comfort. Bakery ovens and blacksmith forges burn the
+  // same oil as monthly fuel in spending.ts.
+  { kind: 'energy', good: 'oil', substitute: 'coal', producerTheme: 'oil_well',
+    needAr: 'غاز/نفط طبخ وتدفئة للبيت', effectAr: 'طبخ أسرع وبيت دافئ بلا دخان فحم', effectKind: 'warmth', comfort: 4, months: [] },
+  // V3.200 jewelry real use: occasion/mahr purchase in season months
+  // only, at the real rare-good price above the same reserve — in
+  // practice only households with means buy; clothes are the honest
+  // substitute occasion good. No magical marriage bonus: the same
+  // bounded social_marriage comfort wool/clothing already carry.
+  { kind: 'occasion', good: 'jewelry', substitute: 'clothes', producerTheme: 'jeweler',
+    needAr: 'مجوهرات مناسبة ومهر لمن يقدر', effectAr: 'حضور اجتماعي في المناسبات باختيار الطرفين', effectKind: 'social_marriage', comfort: 5, months: [3, 9] },
 ];
 
 /** Deterministic household need this month: season first, then a
@@ -173,7 +189,7 @@ export function compostSeedsFromConsumption(consumedUnits: number): number {
  * Mass always lost (3-4 consumed -> 1 returned), never created,
  * no money. Unknown/forged goods return nothing. */
 export const LOOP_RETURN_RULES: readonly { goods: readonly ResourceKey[]; returns: ResourceKey; per: number; ar: string }[] = [
-  { goods: ['coal', 'wood'], returns: 'seeds', per: 4, ar: 'رماد تدفئة يرجع سماد بذور للتربة' },
+  { goods: ['coal', 'wood', 'oil'], returns: 'seeds', per: 4, ar: 'رماد تدفئة وغاز يرجع سماد بذور للتربة' },
   { goods: ['steel', 'gears', 'iron', 'tools'], returns: 'iron', per: 3, ar: 'خردة صلب وتروس ترجع حديد صيانة' },
   { goods: ['brick', 'glass', 'stone'], returns: 'stone', per: 3, ar: 'كسر طوب وزجاج يرجع حجر بناء' },
   { goods: ['wool', 'cloth', 'leather', 'rubber'], returns: 'cloth', per: 4, ar: 'ملبس ونعال بالية ترجع قماش إصلاح' },
@@ -209,6 +225,8 @@ export const PRODUCTION_WHEEL_LINKS: Readonly<Record<string, string>> = {
   brick: 'ترميم وبناء بيوت متكرر', glass: 'نوافذ وصيانة بيوت ومحال',
   steel: 'حدادة أدوات وورشة تروس', rubber: 'ورشة أحذية ونعال وعجلات',
   gears: 'منجرة ومكن طحن ورفع ماء',
+  oil: 'غاز بيوت وفرن مخبز ونار حدادة كل شهر',
+  jewelry: 'مناسبات ومهر أسر تقدر، وصياغة تستهلك خام الذهب والأحجار',
 };
 export function productionWheelCoverage(): { covered: number; total: number; share: number } {
   const total = HUMAN_NEEDS.length;
@@ -240,9 +258,9 @@ export const EVERY_RESOURCE_WHEEL_LINKS: Readonly<Record<ResourceKey, string>> =
   lamb: 'بروتين ومطعم', beef: 'بروتين ومطعم', bread: 'غذاء يومي',
   wood: 'بناء ووقود ومنجرة وتغليف', water: 'شرب وزراعة وصناعة',
   stone: 'بناء وطوب وزجاج', iron: 'حدادة وصلب وصيانة',
-  copper: 'تروس وأدوات دقيقة', goldOre: 'صياغة وخزينة', gem: 'صياغة وتجارة',
-  tools: 'عمل كل ورشة ومزرعة', jewelry: 'تجارة ومكانة بلا رهينة',
-  oil: 'إضاءة وطهي وتشحيم', cotton: 'نسج قماش', cloth: 'ملابس وإصلاح',
+  copper: 'تروس وأدوات دقيقة', goldOre: 'صياغة مجوهرات تباع للمناسبات', gem: 'صياغة مجوهرات تباع للمناسبات',
+  tools: 'عمل كل ورشة ومزرعة', jewelry: 'مناسبات ومهر من رف المحل بلا رهينة',
+  oil: 'غاز طبخ وتدفئة بيوت وفرن مخبز ونار حدادة', cotton: 'نسج قماش', cloth: 'ملابس وإصلاح',
   clothes: 'لبس وزواج وحضور', flax: 'نسج قماش بديل', hide: 'دباغة جلد',
   leather: 'أحذية ونعال بديلة', shoes: 'مشي وعمل', seeds: 'زراعة الموسم التالي',
 };

@@ -1945,6 +1945,73 @@ export function runCitizenSpending(
       goldSlice = { ...goldSlice, citizens: getCitizens().map((c) => c.householdId === citizen.householdId
         ? { ...c, needComfortMonth: currentMonth, needComfortPoints: choice.comfort, needComfortGoodAr: need.needAr, needEffectKind: need.effectKind } : c) };
     }
+    // 2.7 V3.200 (احمد): bakery ovens + blacksmith forges burn
+    // petroleum/gas. Each STAFFED bakery/blacksmith buys ONE oil
+    // unit a month from a real shop shelf at the live price and
+    // burns it as oven/forge fire — payment from the workplace's
+    // owner seat (private owner purse above reserve, else treasury)
+    // to the shop's owner seat (private owner, else treasury),
+    // money and shelf stock moving together or not at all. It is
+    // OPTIONAL fuel, never a gate: no oil on a shelf, oil dearer
+    // than twice coal, or an empty purse simply means the oven/
+    // forge burns coal/wood that month and production is untouched
+    // (beginning of the game cannot be harmed by a fuel it lacks).
+    stats.oilOvenFuelUnits = 0;
+    stats.oilForgeFuelUnits = 0;
+    const oilPrice = Math.max(0, Math.round(input.prices?.oil ?? BASE_BUY_PRICES.oil ?? 0));
+    const coalPrice = Math.max(1, Math.round(input.prices?.coal ?? BASE_BUY_PRICES.coal ?? 1));
+    if (oilPrice > 0 && oilPrice <= 2 * coalPrice) {
+      for (const cube of input.cubes) {
+        if (cube.owner !== 'player' || cube.degraded) continue;
+        for (const slot of [0, 1] as const) {
+          const themeId = slot === 0 ? cube.themeId : cube.secondThemeId;
+          if (themeId !== 'bakery' && themeId !== 'blacksmith') continue;
+          if (!staffedSlots.has(makeSlotKey(cube.id, slot))) continue;
+          demandVolumes['oil'] = (demandVolumes['oil'] ?? 0) + 1;
+          const shop = needShops.find((pos) => ((chainStoreOf(pos.storeKey) as any)?.oil ?? 0) >= 1);
+          if (!shop) continue;
+          const payerId = typeof cube.privateOwnerId === 'number'
+            && getCitizens().some((c) => c.id === cube.privateOwnerId)
+            ? cube.privateOwnerId : null;
+          const payeeId = shop.ownerId !== null
+            && getCitizens().some((c) => c.id === shop.ownerId)
+            ? shop.ownerId : null;
+          if (payerId !== null) {
+            const payer = getCitizens().find((c) => c.id === payerId)!;
+            if (purseValueSilver({ gold: payer.wealth, silver: payer.wageSilver ?? 0 }) < oilPrice + 200) continue;
+          }
+          let nextSlice = goldSlice; let ok = true;
+          const labelAr = themeId === 'bakery' ? 'غاز فرن مخبز' : 'غاز نار حدادة';
+          if (payerId !== null && payeeId !== null && payerId !== payeeId) {
+            nextSlice = { ...nextSlice, citizens: (nextSlice.citizens ?? []).map((c) => {
+              if (c.id === payerId) { const q = purseAdd({ gold: c.wealth, silver: c.wageSilver ?? 0 }, -oilPrice); return { ...c, wealth: q.gold, wageSilver: q.silver }; }
+              if (c.id === payeeId) { const q = purseAdd({ gold: c.wealth, silver: c.wageSilver ?? 0 }, oilPrice); return { ...c, wealth: q.gold, wageSilver: q.silver }; }
+              return c;
+            }) };
+            privateOwnerGains += oilPrice;
+          } else if (payerId !== null && payeeId === null) {
+            const tx = transferSilverExact(nextSlice, { from: 'citizens', to: 'treasury', citizenId: payerId, amountSilver: oilPrice, kind: 'shop', labelAr, exact: true });
+            if (!tx.ok) ok = false; else { nextSlice = tx.state; treasuryFoodGain += oilPrice; }
+          } else if (payerId === null && payeeId !== null) {
+            const tx = transferSilverExact(nextSlice, { from: 'treasury', to: 'citizens', citizenId: payeeId, amountSilver: oilPrice, kind: 'shop', labelAr, exact: true });
+            if (!tx.ok) ok = false; else nextSlice = tx.state;
+          }
+          // payerId===payeeId (same owner) or both crown: internal
+          // seat, no payment moves — the fuel is still really burned.
+          if (!ok) continue;
+          const store = chainStoreOf(shop.storeKey) as any;
+          if (!store || (store.oil ?? 0) < 1) continue;
+          goldSlice = nextSlice;
+          store.oil -= 1;
+          if (payerId !== null) totalCitizenSpent += oilPrice;
+          if (payeeId !== null && payeeId !== payerId) bookShopSale(shop.cubeId, oilPrice);
+          if (themeId === 'bakery') stats.oilOvenFuelUnits += 1;
+          else stats.oilForgeFuelUnits += 1;
+          stats.humanNeedBought['oil'] = (stats.humanNeedBought['oil'] ?? 0) + 1;
+          consumedByGood['oil'] = (consumedByGood['oil'] ?? 0) + 1;
+        }
+      }
+    }
     const compostSeeds = compostSeedsFromConsumption(consumedFoodDrinkUnits);
     if (compostSeeds > 0) {
       nextWarehouse.seeds = (nextWarehouse.seeds ?? 0) + compostSeeds;

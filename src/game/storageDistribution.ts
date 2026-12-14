@@ -536,7 +536,7 @@ export function planReplenishment(args: {
   goods?: readonly ChainResourceKey[];
   carryBatch?: number;
 }): { transfers: ReplenishmentTransfer[]; refusedAr: string[] } {
-  const goods = args.goods ?? (['seeds', 'bread', 'wheat', 'flour', 'fish', 'crops', 'fruit', 'dates', 'honey', 'tea', 'wool', 'brick', 'glass', 'coal', 'steel', 'rubber', 'gears', 'lamb', 'beef', 'clothes', 'shoes'] as ChainResourceKey[]);
+  const goods = args.goods ?? (['seeds', 'bread', 'wheat', 'flour', 'fish', 'crops', 'fruit', 'dates', 'honey', 'tea', 'wool', 'brick', 'glass', 'coal', 'steel', 'rubber', 'gears', 'lamb', 'beef', 'clothes', 'shoes', 'oil', 'jewelry'] as ChainResourceKey[]);
   const carryBatch = args.carryBatch ?? 4;
   const available: StockMap = { ...args.warehouse.stock };
   const refusedAr: string[] = [];

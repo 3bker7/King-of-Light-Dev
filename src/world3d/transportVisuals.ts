@@ -60,6 +60,8 @@ const RESOURCE_COLORS: Record<TransportJob['resource'], number> = {
   gears: 0xc9a227,
   lamb: 0xc25e6e, // rose lamb crate
   beef: 0x8e3b46, // deep-red beef crate
+  oil: 0x1a1a2e, // V3.200 dark oil/gas barrel on the restock leg
+  jewelry: 0xffd700, // V3.200 gold jewelry case to the shop shelf
 };
 
 interface ActiveVisual {

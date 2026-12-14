@@ -464,6 +464,8 @@ function SlotCard({
     { key: 'steel', label: 'صلب' },
     { key: 'rubber', label: 'مطاط' },
     { key: 'gears', label: 'تروس' },
+    { key: 'oil', label: 'نفط/غاز' },
+    { key: 'jewelry', label: 'مجوهرات' },
   ];
   const toolSlots = PROFESSION_TOOL_SLOTS[themeId];
   // Chain Step 3, chain-plan element 6: the crew's skill factor — the

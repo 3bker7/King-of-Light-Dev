@@ -803,6 +803,7 @@ export const OPERATING_GOOD_AR: Record<string, string> = {
   goldOre: 'خام ذهب',
   gem: 'أحجار كريمة',
   jewelry: 'مجوهرات',
+  oil: 'نفط/غاز',
 };
 
 /**

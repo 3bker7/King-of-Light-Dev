@@ -69,6 +69,8 @@ const CLOSURE_RESOURCE_AR: Record<ChainResourceKey, string> = {
   gears: 'تروس',
   lamb: 'لحم ضأن',
   beef: 'لحم بقر',
+  oil: 'نفط/غاز',
+  jewelry: 'مجوهرات',
 };
 
 export interface ClosureDebt {
