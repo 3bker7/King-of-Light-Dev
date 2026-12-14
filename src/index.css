@@ -685,3 +685,33 @@ button:active {
 /* V3.32 refresh spinner: real keyframes, no Tailwind dependency. */
 @keyframes refresh-spin { to { transform: rotate(360deg); } }
 .refresh-spin { animation: refresh-spin .6s linear infinite; }
+
+/* Lore slides Ch1P1 (Ahmed 2026-12-14): majestic static animation,
+   text under image, big clear font, phone-safe. */
+.lore-slides{width:100%;max-width:560px;margin:0 auto;color:#FBF3DF}
+.lore-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:800;color:#FFE9A8}
+.lore-skip{color:#F5C04E;opacity:.75;font-weight:700;padding:6px 10px}
+.lore-image{border-radius:18px;overflow:hidden;border:2px solid rgba(245,192,78,.45);box-shadow:0 18px 50px rgba(0,0,0,.5);cursor:pointer}
+.lore-scene-svg{display:block;width:100%;aspect-ratio:16/9;animation:lore-zoom 9s ease-in-out infinite alternate}
+@keyframes lore-zoom{from{transform:scale(1)}to{transform:scale(1.06)}}
+.lore-shimmer{animation:lore-shimmer 3.2s ease-in-out infinite alternate}
+@keyframes lore-shimmer{from{opacity:.55}to{opacity:1}}
+.lore-fog{animation:lore-fog 4s ease-in-out infinite alternate}
+@keyframes lore-fog{from{transform:translateY(0)}to{transform:translateY(-9px)}}
+.lore-banner{transform-origin:top center;animation:entry-banner-sway 3400ms ease-in-out infinite}
+.lore-text{min-height:128px;text-align:center;padding:14px 8px 4px}
+.lore-text h2{font-size:32px;font-weight:900;color:#F5C04E;line-height:1.25}
+.lore-text p{font-size:23px;font-weight:700;line-height:1.65;margin-top:6px}
+.lore-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.lore-nav>button{display:flex;align-items:center;gap:4px;padding:10px 14px;border-radius:12px;border:1px solid rgba(251,243,223,.3);font-weight:800;color:#FBF3DF}
+.lore-nav>button:disabled{opacity:.3}
+.lore-next{background:linear-gradient(180deg,#F5C04E,#C9962E);color:#2B2118!important;border:none!important}
+.lore-dots{display:flex;align-items:center;gap:6px}
+.lore-dots span{width:8px;height:8px;border-radius:99px;background:rgba(251,243,223,.35)}
+.lore-dots span.on{background:#F5C04E;width:22px}
+.lore-dots b{margin-inline-start:6px;color:#FFE9A8}
+@media (prefers-reduced-motion:reduce){.lore-scene-svg,.lore-shimmer,.lore-fog,.lore-banner{animation:none}}
+.lore-image-wrap{position:relative}
+.lore-side{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:99px;background:rgba(10,20,40,.55);border:1px solid rgba(245,192,78,.6);color:#FFE9A8}
+.lore-side:disabled{opacity:.25}
+.lore-side-right{right:8px}.lore-side-left{left:8px}

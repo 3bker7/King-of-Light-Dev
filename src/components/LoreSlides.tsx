@@ -1,0 +1,117 @@
+import { useEffect, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { LORE_CH1P1 } from '../game/loreChapter1';
+
+/** Chapter 1 Part 1 slides (Ahmed 2026-12-14): majestic static
+ * animation, flip like slides, text UNDER the image, big clear font. */
+function Scene({ kind }: { kind: string }) {
+  const common = (
+    <>
+      <defs>
+        <linearGradient id={`lg-${kind}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#0B1E3A" /><stop offset="55%" stopColor="#274B73" />
+          <stop offset="82%" stopColor="#C9962E" /><stop offset="100%" stopColor="#7A4E1D" />
+        </linearGradient>
+        <radialGradient id={`rg-${kind}`} cx="50%" cy="62%" r="45%">
+          <stop offset="0%" stopColor="#FFE9A8" stopOpacity="0.95" />
+          <stop offset="100%" stopColor="#F5C04E" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="800" height="450" fill={`url(#lg-${kind})`} />
+      <circle cx="400" cy="285" r="230" fill={`url(#rg-${kind})`} className="lore-shimmer" />
+      <circle cx="400" cy="285" r="62" fill="#FFDF8A" />
+      <path d="M0 330 Q200 285 400 320 T800 315 V450 H0Z" fill="#3A2A12" opacity="0.85" />
+      <path d="M0 375 Q260 340 520 368 T800 360 V450 H0Z" fill="#140F08" />
+    </>
+  );
+  const palace = (x: number, s = 1, o = 1) => (
+    <g transform={`translate(${x} 318) scale(${s})`} fill="#0A1428" opacity={o}>
+      <rect x="-70" y="-52" width="140" height="52" rx="4" />
+      <rect x="-84" y="-72" width="20" height="72" rx="3" /><rect x="64" y="-72" width="20" height="72" rx="3" />
+      <path d="M-22 -52 a22 22 0 0 1 44 0Z" /><rect x="-2" y="-92" width="4" height="22" />
+      <circle cx="0" cy="-96" r="5" fill="#F5C04E" />
+      {[-44, -16, 14, 42].map((wx) => <rect key={wx} x={wx} y="-34" width="9" height="14" fill="#FFDF8A" opacity="0.9" />)}
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 800 450" className="lore-scene-svg" role="img" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+      {common}
+      {kind === 'kingdoms' && <>{palace(150, 0.8, 0.75)}{palace(400, 1)}{palace(650, 0.8, 0.75)}</>}
+      {kind === 'hand' && <>{palace(400, 0.9)}<path d="M250 360 Q400 300 550 360 L550 385 Q400 335 250 385Z" fill="#F5C04E" opacity="0.85" /></>}
+      {kind === 'houses' && <>{[180, 320, 460, 600].map((x) => (
+        <g key={x} transform={`translate(${x} 350)`} fill="#0A1428">
+          <rect x="-42" y="-38" width="84" height="38" rx="3" /><path d="M-50 -38 L0 -68 L50 -38Z" fill="#5E4515" />
+          <rect x="-8" y="-24" width="16" height="24" fill="#FFDF8A" />
+        </g>))}</>}
+      {kind === 'work' && <>{palace(250, 0.85)}<g fill="#0A1428"><rect x="470" y="255" width="150" height="70" rx="4" />
+        <rect x="500" y="195" width="18" height="70" /><rect x="555" y="210" width="18" height="55" />
+        {[495, 530, 565].map((x) => <rect key={x} x={x} y="282" width="14" height="18" fill="#FFDF8A" />)}</g>
+        <circle cx="509" cy="180" r="13" fill="#FBF3DF" opacity="0.5" className="lore-fog" />
+        <circle cx="564" cy="196" r="10" fill="#FBF3DF" opacity="0.4" className="lore-fog" /></>}
+      {kind === 'crown' && <>{palace(400, 1.05)}<g transform="translate(400 150)" fill="#F5C04E">
+        <path d="M-58 26 L-68 -26 L-28 4 L0 -38 L28 4 L68 -26 L58 26Z" /><rect x="-58" y="26" width="116" height="12" rx="4" /></g></>}
+      {kind === 'peoples' && <>{palace(400, 0.95)}{[140, 240, 560, 660].map((x, i) => (
+        <g key={x} className="lore-banner" style={{ animationDelay: `${i * 0.5}s` }}>
+          <rect x={x} y="235" width="5" height="105" fill="#0A1428" />
+          <path d={`M${x + 5} 238 h52 l-12 14 12 14 h-52Z`} fill={i % 2 ? '#274B73' : '#C9962E'} /></g>))}</>}
+      {kind === 'emperor' && <>{palace(400, 1.25)}<g transform="translate(400 118)" fill="#F5C04E">
+        <path d="M-46 20 L-54 -20 L-22 3 L0 -30 L22 3 L54 -20 L46 20Z" /><rect x="-46" y="20" width="92" height="10" rx="4" /></g>
+        {[180, 620].map((x) => <circle key={x} cx={x} cy="150" r="4" fill="#FFE9A8" className="lore-shimmer" />)}</>}
+    </svg>
+  );
+}
+
+export function LoreSlides({ onDone }: { onDone: () => void }) {
+  const [i, setI] = useState(0);
+  const touchX = useRef<number | null>(null);
+  const slide = LORE_CH1P1[i];
+  const last = i === LORE_CH1P1.length - 1;
+  const next = () => (last ? onDone() : setI(i + 1));
+  // Ahmed 2026-12-14: auto-flip every 4 seconds (stops on last slide,
+  // never auto-enters the game); any manual flip restarts the clock.
+  useEffect(() => {
+    if (last) return;
+    const t = window.setTimeout(() => setI(i + 1), 4000);
+    return () => window.clearTimeout(t);
+  }, [i, last]);
+  return (
+    <div className="lore-slides" dir="rtl"
+      onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
+      onTouchEnd={(e) => {
+        if (touchX.current === null) return;
+        const dx = e.changedTouches[0].clientX - touchX.current;
+        touchX.current = null;
+        if (dx < -40) next(); else if (dx > 40 && i > 0) setI(i - 1);
+      }}>
+      <div className="lore-head">
+        <span>الفصل الأول — الجزء الأول</span>
+        <button type="button" className="lore-skip" onClick={onDone}>تخطي</button>
+      </div>
+      <div className="lore-image-wrap">
+        <button type="button" className="lore-side lore-side-right" aria-label="السابق"
+          disabled={i === 0} onClick={() => setI(Math.max(0, i - 1))}>
+          <ChevronRight className="h-5 w-5" /></button>
+        <div className="lore-image" key={slide.id} onClick={next}>
+          <Scene kind={slide.scene} />
+        </div>
+        <button type="button" className="lore-side lore-side-left" aria-label="التالي" onClick={next}>
+          <ChevronLeft className="h-5 w-5" /></button>
+      </div>
+      <div className="lore-text">
+        <h2>{slide.title}</h2>
+        <p>{slide.text}</p>
+      </div>
+      <div className="lore-nav">
+        <button type="button" aria-label="السابق" disabled={i === 0}
+          onClick={() => setI(Math.max(0, i - 1))}><ChevronRight className="h-6 w-6" /></button>
+        <div className="lore-dots" aria-label={`${i + 1} من ${LORE_CH1P1.length}`}>
+          {LORE_CH1P1.map((s, d) => <span key={s.id} className={d === i ? 'on' : ''} />)}
+          <b>{i + 1}/{LORE_CH1P1.length}</b>
+        </div>
+        <button type="button" className="lore-next" onClick={next}>
+          {last ? 'ابدأ مملكتك' : 'التالي'}<ChevronLeft className="h-6 w-6" />
+        </button>
+      </div>
+    </div>
+  );
+}

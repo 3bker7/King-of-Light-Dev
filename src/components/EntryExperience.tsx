@@ -24,6 +24,8 @@ import {
 } from './bootMilestone';
 import { GAME_VERSION } from '../game/updateGuard';
 import { LoadingRefreshButton } from './LoadingRefreshButton';
+import { LoreSlides } from './LoreSlides';
+import { loreSeenKey, shouldShowLoreCh1P1 } from '../game/loreChapter1';
 import { installFirstTapFullscreen } from './fullscreen';
 import { getFirebaseServices, isOnlineWorldEnabled } from '../net/firebase';
 import {
@@ -198,6 +200,8 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
   const [kingdomName, setKingdomName] = useState('');
   const [rulerName, setRulerName] = useState('');
   const [leaving, setLeaving] = useState(false);
+  // Lore Ch1P1 (Ahmed 2026-12-14): after login, before any game UI.
+  const [loreDoneFor, setLoreDoneFor] = useState<string | null>(null);
   const [gone, setGone] = useState(false);
   const authStepSettledRef = useRef(false);
   const justSignedInRef = useRef(false);
@@ -697,6 +701,11 @@ export function EntryExperience({ onEntered }: { onEntered?: () => void }) {
                 <LoadingRefreshButton />
               </div>
             </div>
+          ) : user && shouldShowLoreCh1P1(user.uid, loreDoneFor === user.uid || (() => { try { return !!localStorage.getItem(loreSeenKey(user.uid)); } catch { return false; } })()) ? (
+            <LoreSlides onDone={() => {
+              try { localStorage.setItem(loreSeenKey(user.uid), '1'); } catch { /* best effort */ }
+              setLoreDoneFor(user.uid);
+            }} />
           ) : user && accountKind === 'unknown' ? (
             <div className="entry-state-classifying py-4 text-center">
               <div className="text-base font-bold text-[#FBF3DF]">
