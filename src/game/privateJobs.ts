@@ -2,9 +2,9 @@ import { GENESIS_MINIMUM_WAGE_GOLD, THEMES, WAGE_BY_THEME } from './constants';
 import { MIN_WORK_SEEKING_AGE_YEARS, ageYears, createPoliceRecord, sumCitizenWealth } from './citizens';
 import { scoreCitizenForTheme } from './laborOffice';
 import { wageFactorFor } from './wagePressure';
-import { applyWageTaxTransform, DEFAULT_TAX_POLICY } from './taxPolicy';
+import { applyWageTaxTransform, DEFAULT_TAX_POLICY, normalizeTaxPolicy } from './taxPolicy';
 import { recordRoyalAct, taxCompliance } from './royalMemory';
-import { purseAdd, purseValueSilver } from './silver';
+import { creditCitizenSilver, dailyWageSilver, purseAdd, purseValueSilver } from './silver';
 import type {
   Citizen,
   Cube,
@@ -351,6 +351,12 @@ export function runPrivatePayroll(input: {
    * lives in private, self-declared books; crown payroll never
    * evades). Absent/false = the legacy behavior, exactly. */
   politicsEnabled?: boolean;
+  /** V3.205 (Ahmed): private citizens follow the king's cadence too.
+   * daily = one exact-silver installment for dayOfMonth;
+   * monthlyAdvance = full wage at month start (legacy default). */
+  cadence?: 'daily' | 'monthlyAdvance';
+  dayOfMonth?: number;
+  availableGrantSilver?: number;
 }): {
   citizens: Citizen[];
   privateAds: PrivateAd[];
@@ -362,12 +368,19 @@ export function runPrivatePayroll(input: {
    * reported, never hidden. Always 0 when the substrate is off. */
   taxEvaded: number;
   grantsPaid: number;
+  taxWithheldSilver: number;
+  taxEvadedSilver: number;
+  grantsPaidSilver: number;
   /** Chain Step 3 (element 2 M4/M5): wages paid per business cube —
    * the books' wages line, recorded at the moment the money moves. */
   wagesByCube: Record<number, number>;
 } {
   const currentMonth = Math.max(0, Math.trunc(input.totalMonths));
   const policy = input.taxPolicy ?? DEFAULT_TAX_POLICY;
+  let remainingGrantSilver =
+    typeof input.availableGrantSilver === 'number'
+      ? Math.max(0, Math.floor(input.availableGrantSilver))
+      : Infinity;
   let remainingGrantGold =
     typeof input.availableGrantGold === 'number'
       ? Math.max(0, Math.floor(input.availableGrantGold))
@@ -396,7 +409,8 @@ export function runPrivatePayroll(input: {
   // purse deduction, no mint. If the creditor is gone, the claim
   // ends with him (same rule as closure).
   for (const ad of nextAds) {
-    const debt = Math.max(0, Math.floor(ad.unpaidWage ?? 0));
+    const debtSilver = Math.max(0, Math.floor(ad.unpaidWage ?? 0)) * 100 + Math.min(99, Math.max(0, Math.floor(ad.unpaidWageSilver ?? 0)));
+    const debt = debtSilver / 100;
     if (debt <= 0) continue;
     const owner = citizenById.get(ad.ownerId);
     if (!owner) continue;
@@ -405,10 +419,11 @@ export function runPrivatePayroll(input: {
       : undefined;
     if (!creditor) {
       ad.unpaidWage = 0;
+      ad.unpaidWageSilver = 0;
       ad.unpaidWorkerId = null;
       continue;
     }
-    const currentWage = ad.filledBy !== null ? Math.max(0, Math.floor(ad.wage)) : 0;
+    const currentWageSilver = ad.filledBy !== null ? (input.cadence === 'daily' ? dailyWageSilver(Math.max(0, Math.floor(ad.wage)), input.dayOfMonth ?? 1) : Math.max(0, Math.floor(ad.wage)) * 100) : 0;
     const ownerPurseSilver = purseValueSilver({
       gold: owner.wealth,
       silver: owner.wageSilver ?? 0,
@@ -422,27 +437,29 @@ export function runPrivatePayroll(input: {
     // the filled seat's current-wage reserve, oldest claim first;
     // the remainder stays recorded on the ad. Exact purse
     // deduction, no mint, current wage still protected.
-    const payable = Math.min(
-      debt,
-      Math.floor(ownerPurseSilver / 100) - currentWage
-    );
-    if (payable <= 0) continue;
+    const payableSilver = Math.min(debtSilver, Math.floor(ownerPurseSilver) - currentWageSilver);
+    const payable = payableSilver / 100;
+    if (payableSilver <= 0) continue;
     const afterDebt = purseAdd(
       { gold: owner.wealth, silver: owner.wageSilver ?? 0 },
-      -payable * 100
+      -payableSilver
     );
     owner.wealth = afterDebt.gold;
     owner.wageSilver = afterDebt.silver;
-    creditor.wealth += payable;
-    ad.unpaidWage = debt - payable;
-    if (ad.unpaidWage <= 0) ad.unpaidWorkerId = null;
+    const creditedDebt = creditCitizenSilver(creditor.wageSilver ?? 0, payableSilver);
+    creditor.wealth += creditedDebt.gold;
+    creditor.wageSilver = creditedDebt.fraction;
+    const remainingDebtSilver = debtSilver - payableSilver;
+    ad.unpaidWage = Math.floor(remainingDebtSilver / 100);
+    ad.unpaidWageSilver = remainingDebtSilver % 100;
+    if (remainingDebtSilver <= 0) ad.unpaidWorkerId = null;
     privateWagesPaid += payable;
     wagesByCube[ad.cubeId] = (wagesByCube[ad.cubeId] ?? 0) + payable;
   }
   let releasedWorkers = 0;
-  let taxWithheld = 0;
-  let taxEvaded = 0;
-  let grantsPaid = 0;
+  let taxWithheldSilver = 0;
+  let taxEvadedSilver = 0;
+  let grantsPaidSilver = 0;
 
   for (const ad of nextAds) {
     if (ad.filledBy === null) continue;
@@ -471,72 +488,47 @@ export function runPrivatePayroll(input: {
     }
 
     const wage = Math.max(0, Math.floor(ad.wage));
-    // V3.111: sales settle into the owner's silver purse, so payroll
-    // must judge the TOTAL purse (gold wealth + wageSilver), not gold
-    // alone. Measured seed11 m14-m16: owners with real sales and
-    // silver in hand still missed wages because only `wealth` was
-    // checked. Deduct exact silver value and renormalize; no mint.
-    const ownerPurseSilver = purseValueSilver({
-      gold: owner.wealth,
-      silver: owner.wageSilver ?? 0,
-    });
-    if (ownerPurseSilver >= wage * 100) {
-      const afterWage = purseAdd(
-        { gold: owner.wealth, silver: owner.wageSilver ?? 0 },
-        -wage * 100
-      );
-      owner.wealth = afterWage.gold;
-      owner.wageSilver = afterWage.silver;
-      const tr = applyWageTaxTransform(wage, policy, remainingGrantGold, worker.wealth);
-      worker.wealth += tr.credit;
-      if (input.politicsEnabled === true && tr.withheld > 0) {
-        // §5 collection gap: the worker is withheld in full (his pay
-        // slip is the decree), but the owner remits only what his
-        // justice memory lets him remit — the rest stays in his
-        // pocket, inside citizen wealth, so conservation is exact:
-        // owner Δ + worker Δ + remitted == 0 for every ad.
-        const remitted = Math.round(tr.withheld * taxCompliance(owner, currentMonth));
-        const pocketed = tr.withheld - remitted;
-        const afterPocket = purseAdd(
-          { gold: owner.wealth, silver: owner.wageSilver ?? 0 },
-          pocketed * 100
-        );
-        owner.wealth = afterPocket.gold;
-        owner.wageSilver = afterPocket.silver;
-        taxWithheld += remitted;
-        taxEvaded += pocketed;
-        worker.royalMemory = recordRoyalAct(worker.royalMemory, currentMonth, 'take_suffered', tr.withheld);
+    const dueSilver = input.cadence === 'daily' ? dailyWageSilver(wage, input.dayOfMonth ?? 1) : wage * 100;
+    const ownerPurseSilver = purseValueSilver({ gold: owner.wealth, silver: owner.wageSilver ?? 0 });
+    const paidDueSilver = input.cadence === 'daily' ? Math.min(Math.floor(ownerPurseSilver), dueSilver) : dueSilver;
+    if (ownerPurseSilver >= dueSilver || (input.cadence === 'daily' && paidDueSilver > 0)) {
+      const afterWage = purseAdd({ gold: owner.wealth, silver: owner.wageSilver ?? 0 }, -paidDueSilver);
+      owner.wealth = afterWage.gold; owner.wageSilver = afterWage.silver;
+      let creditSilver = paidDueSilver, withheldSilver = 0, bonusSilver = 0;
+      if (input.cadence === 'daily') {
+        const safe = normalizeTaxPolicy(policy.mode, policy.percent);
+        if (safe.mode === 'take') { creditSilver = Math.round(paidDueSilver * (1 - safe.percent / 100)); withheldSilver = paidDueSilver - creditSilver; }
+        if (safe.mode === 'grant') {
+          const taper = worker.wealth <= 140 ? 1 : worker.wealth >= 420 ? 0 : (420 - worker.wealth) / 280;
+          bonusSilver = Math.min(Number.isFinite(remainingGrantSilver) ? remainingGrantSilver : Infinity, Math.floor(paidDueSilver * safe.percent / 100 * taper));
+          creditSilver = paidDueSilver + bonusSilver;
+          if (Number.isFinite(remainingGrantSilver)) remainingGrantSilver -= bonusSilver;
+        }
       } else {
-        taxWithheld += tr.withheld;
+        const tr = applyWageTaxTransform(wage, policy, remainingGrantGold, worker.wealth);
+        creditSilver = tr.credit * 100; withheldSilver = tr.withheld * 100; bonusSilver = tr.bonus * 100;
+        if (Number.isFinite(remainingGrantGold)) remainingGrantGold = Math.max(0, remainingGrantGold - tr.bonus);
       }
-      if (input.politicsEnabled === true && tr.bonus > 0) {
-        worker.royalMemory = recordRoyalAct(worker.royalMemory, currentMonth, 'grant_received', tr.bonus);
-      }
-      grantsPaid += tr.bonus;
-      if (Number.isFinite(remainingGrantGold)) {
-        remainingGrantGold = Math.max(0, remainingGrantGold - tr.bonus);
-      }
-      privateWagesPaid += wage;
-      wagesByCube[ad.cubeId] = (wagesByCube[ad.cubeId] ?? 0) + wage;
+      const credited = creditCitizenSilver(worker.wageSilver ?? 0, creditSilver);
+      worker.wealth += credited.gold; worker.wageSilver = credited.fraction;
+      if (input.politicsEnabled === true && withheldSilver > 0) {
+        const remittedSilver = Math.round(withheldSilver * taxCompliance(owner, currentMonth));
+        const pocketedSilver = withheldSilver - remittedSilver;
+        const afterPocket = purseAdd({ gold: owner.wealth, silver: owner.wageSilver ?? 0 }, pocketedSilver);
+        owner.wealth = afterPocket.gold; owner.wageSilver = afterPocket.silver;
+        taxWithheldSilver += remittedSilver; taxEvadedSilver += pocketedSilver;
+        worker.royalMemory = recordRoyalAct(worker.royalMemory, currentMonth, 'take_suffered', withheldSilver / 100);
+      } else taxWithheldSilver += withheldSilver;
+      if (input.politicsEnabled === true && bonusSilver > 0) worker.royalMemory = recordRoyalAct(worker.royalMemory, currentMonth, 'grant_received', bonusSilver / 100);
+      grantsPaidSilver += bonusSilver;
+      privateWagesPaid += paidDueSilver / 100;
+      wagesByCube[ad.cubeId] = (wagesByCube[ad.cubeId] ?? 0) + paidDueSilver / 100;
+      if (paidDueSilver < dueSilver) { const d = Math.max(0, Math.floor(ad.unpaidWage ?? 0)) * 100 + Math.min(99, Math.max(0, Math.floor(ad.unpaidWageSilver ?? 0))) + (dueSilver - paidDueSilver); ad.unpaidWage = Math.floor(d / 100); ad.unpaidWageSilver = d % 100; ad.unpaidWorkerId = worker.id; }
     } else {
-      // Insolvent owner: pay nothing, RECORD the debt on the ad (one
-      // ad = one crew seat, so the creditor is one worker), release
-      // the worker. A later payroll settles the recorded debt before
-      // closure, in full or partially above the current-wage
-      // reserve (V3.161/V3.190).
-      ad.unpaidWage = (ad.unpaidWage ?? 0) + wage;
+      const debtSilver = Math.max(0, Math.floor(ad.unpaidWage ?? 0)) * 100 + Math.min(99, Math.max(0, Math.floor(ad.unpaidWageSilver ?? 0))) + dueSilver;
+      ad.unpaidWage = Math.floor(debtSilver / 100); ad.unpaidWageSilver = debtSilver % 100;
       ad.unpaidWorkerId = worker.id;
-      worker.jobCubeId = null;
-      worker.jobSlot = null;
-      worker.jobThemeId = null;
-      worker.employerId = null;
-      worker.jobSinceMonth = null;
-      if (ageYears(worker, currentMonth) >= MIN_WORK_SEEKING_AGE_YEARS) {
-        worker.cvFiled = true;
-        worker.cvFiledMonth = currentMonth;
-      }
-      ad.filledBy = null;
-      releasedWorkers += 1;
+      if (input.cadence !== 'daily' || debtSilver >= wage * 100) { ad.filledBy = null; releasedWorkers += 1; worker.jobCubeId = null; worker.jobSlot = null; worker.jobThemeId = null; worker.employerId = null; worker.jobSinceMonth = null; if (ageYears(worker, currentMonth) >= MIN_WORK_SEEKING_AGE_YEARS) { worker.cvFiled = true; worker.cvFiledMonth = currentMonth; } }
     }
   }
 
@@ -546,9 +538,12 @@ export function runPrivatePayroll(input: {
     citizenWealth: sumCitizenWealth(nextCitizens),
     privateWagesPaid,
     releasedWorkers,
-    taxWithheld,
-    taxEvaded,
-    grantsPaid,
+    taxWithheld: taxWithheldSilver / 100,
+    taxEvaded: taxEvadedSilver / 100,
+    grantsPaid: grantsPaidSilver / 100,
+    taxWithheldSilver,
+    taxEvadedSilver,
+    grantsPaidSilver,
     wagesByCube,
   };
 }

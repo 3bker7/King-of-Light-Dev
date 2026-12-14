@@ -162,11 +162,13 @@ import {
 } from './people';
 import {
   cleanupEmigratedPrivateOwners,
+  runPrivatePayroll,
   privateAdSeqHighWater,
   reseedPrivateAdSeq,
   syncPrivateAds,
 } from './privateJobs';
 import { sanitizePrivateLandOnHydrate } from './privateLand';
+import { addToPrivateBooks } from './privateBooks';
 import { sanitizeInvestmentContractsOnHydrate } from './investmentFinance';
 import { sanitizeSupplyContractsOnHydrate } from './supplyContracts';
 import { sanitizeMaterialRequestsOnHydrate } from './materialRequests';
@@ -2107,6 +2109,20 @@ export function simulateOfflineProgress(
             labelAr: item.labelAr,
           },
         ];
+      }
+      // V3.205: private workers are paid today too, exact silver.
+      {
+        const privDaily = runPrivatePayroll({
+          citizens: nextCitizens, privateAds: nextPrivateAds,
+          totalMonths: nextTotalMonths, taxPolicy: nextTaxPolicy,
+          availableGrantSilver: nextGold * 100 + nextTreasurySilver,
+          cadence: 'daily', dayOfMonth,
+        });
+        nextCitizens = privDaily.citizens; nextPrivateAds = privDaily.privateAds;
+        const purse = purseAdd({ gold: nextGold, silver: nextTreasurySilver }, privDaily.taxWithheldSilver - privDaily.grantsPaidSilver);
+        nextGold = purse.gold; nextTreasurySilver = purse.silver;
+        if (Object.keys(privDaily.wagesByCube).length > 0) nextCubes = nextCubes.map((c) => privDaily.wagesByCube[c.id] ? addToPrivateBooks(c, { wages: privDaily.wagesByCube[c.id] }) : c);
+        nextCitizenWealth = sumCitizenWealth(nextCitizens);
       }
     }
 

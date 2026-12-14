@@ -1456,14 +1456,34 @@ export function runMonthlyProcessor(
   // the owner's wage float is now protected before he finances
   // others and held at founding — see investmentFinance/privateLand.
   const prePrivateCitizenWealth = sumCitizenWealth(citizens);
-  const privPayRes = runPrivatePayroll({
-    citizens,
-    privateAds,
-    totalMonths: nextTotalMonths,
-    taxPolicy,
+  // V3.205 (Ahmed): private citizens follow the same cadence.
+  // Monthly = full advance at month start. Daily = paid by each day rollover / absence day loop (not here,
+  // avoiding double-pay). Legacy compressed = 30 exact
+  // daily installments in order, same monthly total.
+  let privPayRes = runPrivatePayroll({
+    citizens, privateAds, totalMonths: nextTotalMonths, taxPolicy,
     availableGrantGold: gold,
+    availableGrantSilver: gold * 100 + treasurySilver,
     politicsEnabled: input.politicsEnabled === true,
+    cadence: salaryMode === 'daily' ? 'daily' : 'monthlyAdvance',
+    dayOfMonth: 1,
   });
+  if (salaryMode === 'daily' && input.salarySystem) {
+    privPayRes = { ...privPayRes, citizens, privateAds, privateWagesPaid: 0, releasedWorkers: 0, taxWithheld: 0, taxEvaded: 0, grantsPaid: 0, taxWithheldSilver: 0, taxEvadedSilver: 0, grantsPaidSilver: 0, wagesByCube: {} };
+  } else if (salaryMode === 'daily') {
+    let agg = privPayRes;
+    for (let day = 2; day <= 30; day++) {
+      const r = runPrivatePayroll({
+        citizens: agg.citizens, privateAds: agg.privateAds, totalMonths: nextTotalMonths, taxPolicy,
+        availableGrantSilver: gold * 100 + treasurySilver + agg.taxWithheldSilver - agg.grantsPaidSilver,
+        politicsEnabled: input.politicsEnabled === true, cadence: 'daily', dayOfMonth: day,
+      });
+      const wagesByCube = { ...agg.wagesByCube };
+      for (const [k, v] of Object.entries(r.wagesByCube)) wagesByCube[Number(k)] = (wagesByCube[Number(k)] ?? 0) + v;
+      agg = { ...r, privateWagesPaid: agg.privateWagesPaid + r.privateWagesPaid, releasedWorkers: agg.releasedWorkers + r.releasedWorkers, taxWithheld: agg.taxWithheld + r.taxWithheld, taxEvaded: agg.taxEvaded + r.taxEvaded, grantsPaid: agg.grantsPaid + r.grantsPaid, taxWithheldSilver: agg.taxWithheldSilver + r.taxWithheldSilver, taxEvadedSilver: agg.taxEvadedSilver + r.taxEvadedSilver, grantsPaidSilver: agg.grantsPaidSilver + r.grantsPaidSilver, wagesByCube };
+    }
+    privPayRes = agg;
+  }
   citizens = privPayRes.citizens;
   privateAds = privPayRes.privateAds;
   // Chain Step 3 (element 2 M4/M5): the payroll's wages land on the
@@ -1484,34 +1504,21 @@ export function runMonthlyProcessor(
     );
   }
   let privSlice: GoldStateSlice = {
-    gold,
-    citizenWealth: prePrivateCitizenWealth,
-    palaceOfPeople,
-    peoplesBank: zeroBank,
-    ledger: [],
-    day: input.day,
+    gold, citizenWealth: prePrivateCitizenWealth, palaceOfPeople,
+    peoplesBank: zeroBank, ledger: [], day: input.day,
   };
-  if (privPayRes.taxWithheld > 0) {
-    const txTax = transferGold(privSlice, {
-      from: 'citizens',
-      to: 'treasury',
-      amount: privPayRes.taxWithheld,
-      kind: 'payroll',
-      labelAr: 'ضرائب مرتبات خاصة محتجزة',
-      exact: true,
-    });
-    if (txTax.ok) privSlice = txTax.state;
-  }
-  if (privPayRes.grantsPaid > 0) {
-    const txGrant = transferGold(privSlice, {
-      from: 'treasury',
-      to: 'citizens',
-      amount: privPayRes.grantsPaid,
-      kind: 'payroll',
-      labelAr: 'منح ملكية على المرتبات الخاصة',
-      exact: true,
-    });
-    if (txGrant.ok) privSlice = txGrant.state;
+  if (salaryMode === 'daily') {
+    const purse = purseAdd({ gold, silver: treasurySilver }, privPayRes.taxWithheldSilver - privPayRes.grantsPaidSilver);
+    gold = purse.gold; treasurySilver = purse.silver; privSlice = { ...privSlice, gold };
+  } else {
+    if (privPayRes.taxWithheld > 0) {
+      const txTax = transferGold(privSlice, { from: 'citizens', to: 'treasury', amount: privPayRes.taxWithheld, kind: 'payroll', labelAr: 'ضرائب مرتبات خاصة محتجزة', exact: true });
+      if (txTax.ok) privSlice = txTax.state;
+    }
+    if (privPayRes.grantsPaid > 0) {
+      const txGrant = transferGold(privSlice, { from: 'treasury', to: 'citizens', amount: privPayRes.grantsPaid, kind: 'payroll', labelAr: 'منح ملكية على المرتبات الخاصة', exact: true });
+      if (txGrant.ok) privSlice = txGrant.state;
+    }
   }
   gold = privSlice.gold;
   citizenWealth = sumCitizenWealth(citizens);

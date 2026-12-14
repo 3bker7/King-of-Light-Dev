@@ -263,6 +263,7 @@ import {
 } from './prayer';
 import {
   cleanupEmigratedPrivateOwners,
+  runPrivatePayroll,
   reseedPrivateAdSeq,
   syncPrivateAds,
 } from './privateJobs';
@@ -3725,6 +3726,21 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
               item.labelAr
             );
           }
+
+      // V3.205: private workers are paid today too, exact silver.
+      {
+        const privDaily = runPrivatePayroll({
+          citizens: nextCitizens, privateAds: nextPrivateAds,
+          totalMonths: nextTotalMonths, taxPolicy: state.taxPolicy,
+          availableGrantSilver: nextGold * 100 + nextTreasurySilver,
+          cadence: 'daily', dayOfMonth,
+        });
+        nextCitizens = privDaily.citizens; nextPrivateAds = privDaily.privateAds;
+        const purse = purseAdd({ gold: nextGold, silver: nextTreasurySilver }, privDaily.taxWithheldSilver - privDaily.grantsPaidSilver);
+        nextGold = purse.gold; nextTreasurySilver = purse.silver;
+        if (Object.keys(privDaily.wagesByCube).length > 0) nextCubes = nextCubes.map((c) => privDaily.wagesByCube[c.id] ? addToPrivateBooks(c, { wages: privDaily.wagesByCube[c.id] }) : c);
+        nextCitizenWealth = sumCitizenWealth(nextCitizens);
+      }
         }
 
         // Scenario S2 — the nightly mission observation, from

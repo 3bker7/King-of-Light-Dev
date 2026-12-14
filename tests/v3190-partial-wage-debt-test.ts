@@ -52,11 +52,11 @@ const mk = (ownerWealth: number, filled: boolean, debt = 14, ownerSilver = 0) =>
 }
 {
   // Silver purse counts: owner 13 gold + 50 silver = 13.5 gold purse,
-  // unfilled debt 14: pays 13 whole gold, remainder 1.
+  // unfilled debt 14: V3.205 pays exact 13.5, remainder 0.5 recorded in silver.
   const { citizens, ads } = mk(13, false, 14, 50);
   const r = runPrivatePayroll({ citizens, privateAds: ads as never, totalMonths: 12 });
   const byId = new Map(r.citizens.map(c => [c.id, c]));
-  check('silver purse judged whole', byId.get(7)!.wealth === 13 && r.privateAds[0].unpaidWage === 1,
+  check('silver purse judged whole', byId.get(7)!.wealth === 13 && byId.get(7)!.wageSilver === 50 && r.privateAds[0].unpaidWage === 0 && r.privateAds[0].unpaidWageSilver === 50,
     JSON.stringify(r.citizens.map(c => [c.id, c.wealth, c.wageSilver])));
 }
 console.log(`v3190-partial-wage-debt: ${pass} pass, ${fail} fail`);

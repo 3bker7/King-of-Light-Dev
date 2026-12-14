@@ -2173,6 +2173,8 @@ export interface PrivateAd {
   // the creditor is one worker) and is paid FIRST — before any profit
   // distribution and before the owner sees a dinar of a closure sale.
   unpaidWage?: number;
+  /** V3.205 daily cadence: sub-gold remainder of unpaidWage, silver. */
+  unpaidWageSilver?: number;
   unpaidWorkerId?: number | null;
 }
 
