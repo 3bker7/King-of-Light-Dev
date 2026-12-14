@@ -165,6 +165,7 @@ import { LEVEL_1_PREREQS } from './objectiveDisplay';
 import {
   createPersonalGoalState,
   grantGoalXp,
+  landExpansionXp,
   personalGoalChoices,
   personalGoalMetric,
   personalGoalXp,
@@ -2226,6 +2227,34 @@ function withEventRegistration(prev: GameState, next: GameState): GameState {
         ),
       ]),
     };
+  }
+    // Kingdom expansion XP (Ahmed 2026-12-14): +100 XP per 10 NEW
+  // lands beyond the paid watermark. First sight sets the baseline
+  // at the current kingdom (no retroactive/genesis flood); the
+  // watermark only rises, so resale can never farm it.
+  {
+    const ownedLands = out.cubes.filter((c) => c.owner === 'player').length;
+    const pgNow = out.personalGoal ?? createPersonalGoalState();
+    if (pgNow.landsXpWatermark === undefined) {
+      out = { ...out, personalGoal: { ...pgNow, landsXpWatermark: ownedLands } };
+    } else {
+      const land = landExpansionXp(ownedLands, pgNow.landsXpWatermark);
+      if (land.xp > 0) {
+        const granted = grantGoalXp(pgNow, land.xp);
+        out = {
+          ...out,
+          personalGoal: { ...granted.pg, landsXpWatermark: land.watermark },
+          toasts: appendToasts(out.toasts, [
+            createToast(
+              granted.levelsGained > 0
+                ? `توسعت مملكتك — +${land.xp} خبرة وفتح المستوى ${granted.pg.level}`
+                : `توسعت مملكتك — +${land.xp} خبرة نحو المستوى ${granted.pg.level + 1}`,
+              'success'
+            ),
+          ]),
+        };
+      }
+    }
   }
   return recordEmergentMilestones(out);
 }

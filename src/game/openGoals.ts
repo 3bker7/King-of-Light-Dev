@@ -477,13 +477,13 @@ export function xpForClaimedGoal(claimId: string): number {
   const daily = DAILY_GOAL_POOL.find((d) => d.id === id);
   if (daily) return Math.max(5, Math.min(15, Math.round(5 + dailyGoalRewardScore(daily) / 20)));
   const table: Record<string, number> = {
-    'collect-week': 40,
-    'collect-month35': 120, 'collect-month50': 150,
-    'employ': 80, 'trade-250-month': 150,
-    'invest-500': 60, 'invest-2000': 120,
-    'invite-code': 30,
+    'collect-week': 80,
+    'collect-month35': 250, 'collect-month50': 300,
+    'employ': 150, 'trade-250-month': 300,
+    'invest-500': 100, 'invest-2000': 250,
+    'invite-code': 50,
   };
-  if (id === 'invite-friend') return 150;
+  if (id === 'invite-friend') return 300;
   return table[id] ?? 10;
 }
-export const ALLIANCE_GOAL_XP = 80;
+export const ALLIANCE_GOAL_XP = 150;

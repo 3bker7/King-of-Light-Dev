@@ -807,6 +807,9 @@ export interface PersonalGoalState {
    *  linked to goals through XP, each goal sized by strength/size). */
   xp?: number;
   totalXp?: number;
+  /** Highest owned-land count already paid land-expansion XP;
+   *  +100 XP per 10 NEW lands beyond it (never farmable by resale). */
+  landsXpWatermark?: number;
 }
 
 /** One emergent accomplishment in the kingdom chronicle (السجل):

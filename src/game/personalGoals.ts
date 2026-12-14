@@ -203,7 +203,8 @@ export function sanitizePersonalGoalState(
     completed: clamp(r.completed, 100000),
     interests,
     chosenMonth: clamp(r.chosenMonth, 100000),
-    xp: Math.min(xpForLevel(level) - 1, clamp(r.xp, 100000)),
+    xp: clamp(r.xp, 100000000), // banked excess above next level is kept
+    landsXpWatermark: typeof r.landsXpWatermark === 'number' && Number.isFinite(r.landsXpWatermark) ? Math.max(0, Math.floor(r.landsXpWatermark)) : undefined,
     totalXp: clamp(r.totalXp, 100000000),
   };
 }
@@ -213,7 +214,20 @@ export function sanitizePersonalGoalState(
  *  small (5-15), weekly ~40, monthly/personal big (60-150), so a
  *  level takes real mixed play, never one tiny goal alone. */
 export function xpForLevel(level: number): number {
-  return 100 + Math.max(0, Math.floor(level) - 1) * 50;
+  // Ahmed 2026-12-14: each level doubles the XP required.
+  return 100 * 2 ** Math.max(0, Math.floor(level) - 1);
+}
+/** Kingdom expansion XP (Ahmed 2026-12-14): every 10 NEW lands
+ *  beyond the paid watermark grant 100 XP. Watermark only rises,
+ *  so selling and rebuying the same land can never farm XP. */
+export const LANDS_PER_XP_BLOCK = 10;
+export const LAND_BLOCK_XP = 100;
+export function landExpansionXp(ownedLands: number, watermark: number): { xp: number; watermark: number } {
+  const owned = Math.max(0, Math.floor(ownedLands));
+  const mark = Math.max(0, Math.floor(watermark));
+  const blocks = Math.floor((owned - mark) / LANDS_PER_XP_BLOCK);
+  if (blocks <= 0) return { xp: 0, watermark: mark };
+  return { xp: blocks * LAND_BLOCK_XP, watermark: mark + blocks * LANDS_PER_XP_BLOCK };
 }
 /** Personal-goal XP sized by strength/size: the real gap to close,
  *  scaled per category kind so a +5 satisfaction climb and a +500
@@ -223,11 +237,11 @@ export function personalGoalXp(choice: PersonalGoalChoice): number {
   const pct = ['satisfaction', 'reputation', 'specialization', 'path'];
   const count = ['welfare', 'buildings', 'housing', 'work', 'population'];
   const raw = pct.includes(choice.category)
-    ? 30 + gap * 4
+    ? 50 + gap * 8
     : count.includes(choice.category)
-      ? 35 + gap * 5
-      : 35 + Math.log10(gap + 1) * 25;
-  return Math.max(30, Math.min(90, Math.round(raw)));
+      ? 60 + gap * 10
+      : 60 + Math.log10(gap + 1) * 45;
+  return Math.max(50, Math.min(180, Math.round(raw)));
 }
 /** Grant XP, carrying over as many level-ups as earned. Level never
  *  drops; existing players keep their level and start XP at 0. */
@@ -239,7 +253,10 @@ export function grantGoalXp(
   let level = Math.max(1, Math.floor(pg.level) || 1);
   let xp = Math.max(0, Math.floor(pg.xp ?? 0)) + gain;
   let levelsGained = 0;
-  while (xp >= xpForLevel(level)) { xp -= xpForLevel(level); level += 1; levelsGained += 1; }
+  // Ahmed 2026-12-14: nobody gains more than ONE level at a time.
+  // Excess XP banks above the next requirement and pays out on the
+  // next grant — never lost, never a double level-up in one moment.
+  if (xp >= xpForLevel(level)) { xp -= xpForLevel(level); level += 1; levelsGained = 1; }
   return {
     pg: { ...pg, level, xp, totalXp: Math.max(0, Math.floor(pg.totalXp ?? 0)) + gain },
     levelsGained,
