@@ -1,3 +1,19 @@
+# RELABEL, before anything else in this note is read
+
+**Every number in this note is a reading from the first three years of a village that empties itself, and none of them is a
+long-run settlement.** Measured afterwards: with three paid crown posts the six certification seeds read 34.5 per cent in
+year one, **peak at 50.0 in year two**, 37.6 in year three, 21.7 in year four, 20.6 in year five, and zero from year six
+because the adults have fallen from seven to nine down to one or two. By year nine there is nobody. With a private employer
+trading the same shape holds: 27.7, 45.9, 33.5, 24.2, zero from year seven, empty by year nine.
+
+So the number to read against his band is **the peak, about fifty per cent in year two**, and the band of 66 to 72 is above
+even that. The 39 and the 22 elsewhere in this note are third-year readings on the way down, not settlements.
+
+**And the emptying is at least partly my construction, not the model.** The gate's own construction run through the game's
+own path grows from the same eight citizens to thirty-six people and seventeen adults inside one year, where my village has
+seven to nine adults at the same point. Whether the game's own path holds a population for twenty years is not yet measured;
+that is the next thing, and no rule or band should be measured on this harness until it is.
+
 # The dial, measured: it has one live notch, and past it the kingdom empties
 
 The hour of construction is done: the crown's posts are now a dial that clears the building **and** unseats the worker, which
