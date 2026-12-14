@@ -1,3 +1,26 @@
+# CORRECTION, same evening: the 8 per cent and the zeros do not reproduce, and the private employer now fits
+
+**The zero-poverty check came back negative, and it took the whole table with it.** For seed 4242, month by month, the harness
+prints 7 adults, a line of 3.60, 1 adult below it, poorest purse 0.00, median income 6.00, share 14.3 per cent. The metric
+computes; the zero was a property of that build, not of the kingdom. Once the private employer was placed (the shop takes the
+plot the crown's own shop building stands on, because the village's five empty plots are all taken by the living buildings and
+the cafe), the same six seeds read:
+
+| seed | 11 | 42 | 101 | 4242 | 7777 | 20261209 | mean |
+|---|---|---|---|---|---|---|---|
+| poverty | 40.5 | 25.0 | 4.2 | 14.3 | 23.8 | 33.3 | **23.5%** |
+
+**So the village that feeds itself and has a private employer settles at 23.5 per cent, not 8.** The 8 per cent came from a
+build in which the shop had not been placed and the readings were different on every seed; it is withdrawn, and the sentence
+about the band being 58 to 64 points above must be read as 43 to 49 points above instead.
+
+**What survives:** the direction. A village with subsistence and an employer is at 23.5 per cent where the same seeds in a
+village with neither a farm nor a shop's ground were at 39.0, and his band of 66 to 72 remains far above both.
+
+**What is now true and was not this afternoon:** this kingdom has a private employer in five of six runs, so the relief rules
+and the competitive question can be measured on it, which is what he actually asked for on Dec 6.
+
+
 # The band question on a village that can feed itself
 
 **What the village is made of, written first because a measurement whose subject is not described cannot be trusted twice:**

@@ -257,12 +257,13 @@ function buildTradingKingdom(state: GameState): { privateShop: number | null; cr
   const cafeCube = emptyLeft[0];
   // The village has five empty plots and the four living buildings take four, so the shop goes in the SECOND SLOT of
   // the house: a cube carries two themes in this game and the shop needs no ground of its own.
-  const houseCube: any = state.cubes.find((c) => c.themeId === 'house');
-  const shopCube = emptyLeft[1] ?? houseCube;
-  const shopSlotIsSecond = shopCube === houseCube;
+  // The private shop takes the plot the crown's own shop building stands on: the village has ten plots and the four
+  // living buildings plus the cafe take all five that were empty, so the shop reuses the one that is already a shop.
+  const crownShopCube: any = state.cubes.find((c) => c.themeId === 'diamond_shop') ?? state.cubes.find((c) => c.themeId === 'signal_tower');
+  const shopCube = emptyLeft[1] ?? crownShopCube;
+  const shopSlotIsSecond = false;
   if (!shopCube || !cafeCube) return { privateShop: null, crownCafe: null };
-  if (shopSlotIsSecond) { shopCube.secondThemeId = 'shop'; shopCube.secondBuiltAt = 1; }
-  else { shopCube.themeId = 'shop'; shopCube.builtAt = 1; }
+  shopCube.themeId = 'shop'; shopCube.builtAt = 1;
   cafeCube.themeId = 'cafe';
   cafeCube.builtAt = 1;
 
