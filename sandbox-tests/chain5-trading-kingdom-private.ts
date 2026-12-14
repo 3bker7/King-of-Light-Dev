@@ -285,10 +285,42 @@ for (const seed of seeds) {
   const built = buildTradingKingdom(state);
   const goldAtStart = worldGold(state);
   let shopSales = 0;
+  // Gold that leaves the kingdom to pay the outside supplier. Recorded so the world gold check reads
+  // start = end + exported, instead of the gold quietly vanishing.
+  let supplierGold = 0;
   let crownFood = 0;
   let crownLeisure = 0;
   const shares: number[] = [];
   for (let m = 1; m <= argMonths; m++) {
+    // THE SUPPLIER (a construction choice, not the model's behaviour): the owner buys his shelf back up to 60 of
+    // each food good every month, at the game's own buy price from state.prices, and pays for it out of his own
+    // purse. A shop that cannot sell cannot restock; there is no free-goods path. Without this the shop sells its
+    // opening stock, has nothing to sell from month four, and is wound up for insolvency by month six.
+    if (built.privateShop != null) {
+      const shopKey0 = `${built.privateShop}:0`;
+      const stores0: any = (state as any).chains?.stores ?? {};
+      const store0: any = stores0[shopKey0] ? { ...stores0[shopKey0] } : null;
+      const ownerId0 = (state.cubes.find((c) => c.id === built.privateShop) as any)?.privateOwnerId;
+      const owner0 = state.citizens.find((c: any) => c.id === ownerId0);
+      if (store0 && owner0) {
+        let billSilver = 0;
+        const goods = ['crops', 'fish', 'fruit', 'lamb', 'beef'];
+        const next = { ...store0 };
+        for (const k of goods) {
+          const missing = Math.max(0, 60 - Number(next[k] ?? 0));
+          if (missing > 0) {
+            const unit = Number((state as any).prices?.[k] ?? 0);
+            const cost = missing * unit;
+            if (billSilver + cost <= (owner0.wealth ?? 0) * 100) { next[k] = 60; billSilver += cost; }
+          }
+        }
+        if (billSilver > 0) {
+          owner0.wealth = (owner0.wealth ?? 0) - billSilver / 100;
+          supplierGold += billSilver / 100;
+          (state as any).chains = { ...(state as any).chains, stores: { ...stores0, [shopKey0]: next } };
+        }
+      }
+    }
     const before = new Map<number, number>();
     for (const c of state.citizens) before.set(c.id, purseSilver(c));
     // THE DEFAULT PATH: the crown pays its wages day by day, through the
@@ -359,11 +391,17 @@ for (const seed of seeds) {
     ownerWealth: owner ? Math.round(owner.wealth * 10) / 10 : null,
     goldStart: Math.round(goldAtStart * 100) / 100,
     goldEnd: Math.round(goldEnd * 100) / 100,
+    supplierGold: Math.round(supplierGold * 100) / 100,
+    shopStillBuilt: (state.cubes.find((c) => c.id === built.privateShop) as any)?.themeId ?? null,
+    privateEmployeesEnd: state.citizens.filter((c: any) => c.employerId !== null && c.employerId !== undefined).length,
   };
   results.push(r);
   console.log('RUN ' + JSON.stringify(r));
 }
 const mean = results.reduce((a, r) => a + r.settledPct, 0) / Math.max(1, results.length);
 const inBand = results.filter((r) => r.settledPct >= 66 && r.settledPct <= 72).length;
+const survived = results.filter((r) => r.shopStillBuilt === 'shop').length;
+console.log('GOLD CHECK start - end - supplier = ' + results.map((r) => (r.goldStart - r.goldEnd - r.supplierGold).toFixed(2)).join(', '));
+console.log('PRIVATE SHOP still built at the end on ' + survived + ' of ' + results.length + ' seeds; still employing on ' + results.filter((r) => r.privateEmployeesEnd > 0).length);
 console.log('MEAN settled ' + Math.round(mean * 10) / 10 + '%  in band ' + inBand + '/' + results.length);
 console.log('TOTALS crown ' + results.reduce((a, r) => a + r.crownTakings, 0) + ' shopSales ' + results.reduce((a, r) => a + r.privateShopSales, 0));
