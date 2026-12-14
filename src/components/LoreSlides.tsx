@@ -106,7 +106,7 @@ export function LoreSlides({ onDone, slides = LORE_CH1P1, heading = 'الفصل 
   const slide = slides[i];
   const last = i === slides.length - 1;
   const next = () => (last ? onDone() : setI(i + 1));
-  // Ahmed 2026-12-14: auto-flip every 10 seconds (stops on last slide,
+  // Ahmed 2026-12-14: auto-flip every 7 seconds (stops on last slide,
   // never auto-enters the game); any manual flip restarts the clock.
   useEffect(() => {
     if (last) return;

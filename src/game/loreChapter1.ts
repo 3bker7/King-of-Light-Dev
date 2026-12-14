@@ -93,7 +93,7 @@ export const LORE_CH3: LoreSlide[] = [
   { id: 'your-turn', title: 'دورك الآن', scene: 'your-turn',
     text: 'الآن يبدأ دورك: ابنِ مملكة عادلة لا يحتكر فيها أحد قوت الشعب ولا أبواب رزقه.' },
 ];
-export const LORE_AUTO_FLIP_MS = 10_000;
+export const LORE_AUTO_FLIP_MS = 7_000;
 /** Exact entry texts (Ahmed 2026-12-14). */
 export const ENTERING_KINGDOM_TEXT = 'جاري دخول المملكة مرحبا بك ...';
 export const START_PLAY_TEXT = 'بدء اللعب';

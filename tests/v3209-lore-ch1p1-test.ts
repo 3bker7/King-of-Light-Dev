@@ -9,6 +9,6 @@ const entry=readFileSync('src/components/EntryExperience.tsx','utf8');
 ok('lore before naming/UI branch', entry.indexOf('<LoreSlides')>0 && entry.indexOf('<LoreSlides')<entry.indexOf('entry-state-naming'));
 const slides=readFileSync('src/components/LoreSlides.tsx','utf8');
 ok('text under image + skip + counter', slides.indexOf('lore-image')<slides.indexOf('lore-text') && slides.includes('تخطي'));
-ok('auto-flip 10s + side buttons', LORE_AUTO_FLIP_MS===10000 && slides.includes('LORE_AUTO_FLIP_MS') && slides.includes('lore-side-right') && slides.includes('lore-side-left'));
-ok('auto-flip 10s + side buttons', LORE_AUTO_FLIP_MS===10000 && slides.includes('LORE_AUTO_FLIP_MS') && slides.includes('lore-side-right') && slides.includes('lore-side-left'));
+ok('auto-flip 7s + side buttons', LORE_AUTO_FLIP_MS===7000 && slides.includes('LORE_AUTO_FLIP_MS') && slides.includes('lore-side-right') && slides.includes('lore-side-left'));
+ok('auto-flip 7s + side buttons', LORE_AUTO_FLIP_MS===7000 && slides.includes('LORE_AUTO_FLIP_MS') && slides.includes('lore-side-right') && slides.includes('lore-side-left'));
 console.log(`v3209 ${pass}/${pass+fail}`); if(fail) process.exit(1);

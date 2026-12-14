@@ -2,7 +2,7 @@ import { LORE_AUTO_FLIP_MS, lorePartDue, shouldShowLorePart } from '../src/game/
 import { readFileSync } from 'node:fs';
 let pass=0,fail=0; const ok=(n:string,c:boolean)=>{c?pass++:fail++; console.log(c?'PASS':'FAIL',n)};
 const gate=(over:object)=>shouldShowLorePart({uid:'u',entryConfirmed:true,playerLevel:1,part:'ch1p1',seen:false,...over});
-ok('auto-flip exactly 10s', LORE_AUTO_FLIP_MS===10000);
+ok('auto-flip exactly 7s', LORE_AUTO_FLIP_MS===7000);
 ok('no entry confirmation no lore', !gate({uid:null}) && !gate({entryConfirmed:false}));
 ok('entry-confirmed level1 shows part1 only', gate({}) && !gate({part:'ch1p2'}) && !gate({part:'ch3'}));
 ok('level2 unseen part1 first, then part2', gate({playerLevel:2,part:'ch1p1'}) && !gate({playerLevel:2,part:'ch1p2'}) && gate({playerLevel:2,part:'ch1p2',seenParts:['ch1p1']}) && !gate({playerLevel:2,part:'ch3',seenParts:['ch1p1']}));
@@ -14,5 +14,5 @@ const app=readFileSync('src/App.tsx','utf8');
 const slides=readFileSync('src/components/LoreSlides.tsx','utf8');
 ok('entry confirmation = login or enter press (V3.212 queue)', entry.includes('signedInThisEntry') && entry.includes('setSignedInThisEntry(true)') && entry.includes('lorePartsDueUpToLevel(playerLevelRef.current, seenLoreParts(uid))'));
 ok('app passes real player level', app.includes('state.personalGoal?.level'));
-ok('slides use shared 10s constant', slides.includes('LORE_AUTO_FLIP_MS') && !slides.includes(', 4000)'));
+ok('slides use shared 7s constant', slides.includes('LORE_AUTO_FLIP_MS') && !slides.includes(', 4000)'));
 console.log(`v3210 ${pass}/${pass+fail}`); if(fail) process.exit(1);
