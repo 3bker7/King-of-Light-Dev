@@ -36,6 +36,14 @@ cannot get there by births alone. Either the horizon is long, or the growth come
 immigration waves, or villages joining, or a birth rate applied to a population that is already large because it absorbed
 neighbours.
 
-**That is the real question for the outside review, and it is not a matter of tuning a constant**: is the intended road to a
-hundred thousand a long slow birth curve, or the absorption of other kingdoms? The model has the machinery for both and
-neither is wired to growth.
+**The road is now decided, from the world's own design, and it is not absorption.** Kingdoms here are separate and
+connected like real states; there is no conquest and no annexation of a neighbouring kingdom anywhere in the design, and
+what exists is people moving. So growth has exactly two channels:
+
+1. **Births per person**, shaped by the household's own wealth and capacity, so a larger kingdom grows faster and the curve
+   compounds instead of adding two people a day.
+2. **Migration**, tied to satisfaction, trust and poverty. The rule exists in the design and is not wired to growth, and it
+   runs between kingdoms when the game is online, so it cannot be modelled as if the kingdom were alone.
+
+A hundred thousand is then a horizon of a century or more at a real birth rate, and the requirement is that the growth is
+right, not that it is fast.
