@@ -140,6 +140,7 @@ export const CURATED = [
   'tests/v3322-build-menu-lock-reason-test.ts',
   'tests/v3323-material-required-missing-route-test.ts',
   'tests/v3324-alert-problem-cause-fix-test.ts',
+  'tests/v3325-visit-kingdom-published-simulation-test.ts',
 ];
 
 function allLegacy() {

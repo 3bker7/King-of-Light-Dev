@@ -92,7 +92,7 @@ import {
   hasPublishedKingdomShapeData,
   MAX_PUBLISHED_APPEARANCES,
   shapeBuildingSummaryAr,
-  visitTruth,
+  visitKingdomPublishedSimulationView,
 } from './game/kingdomShape';
 import { playAudioCue } from './game/audio';
 import { isDeveloperAccount } from './game/developer';
@@ -886,24 +886,17 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     ? shapeBuildingSummaryAr(visitingRecord?.shape)
       || visitingKingdom.buildingsAr
     : '';
-  const visitingTruth = visitingKingdom
-    ? visitTruth(visitingRecord?.shape, {
-        registryPopulation: visitingRecord?.population,
-        registryUpdatedAt: visitingRecord?.updatedAt,
-        patternPublished:
-          visitingRecord?.shape?.land?.pattern !== null
-          && visitingRecord?.shape?.land?.pattern !== undefined,
-      })
-    : null;
+  // V3.325: one honest visit view (kingdom/published/simulation)
+  // over the same visitTruth the renderer uses; computed below
+  // once presence + movement diagnostics are known.
   // V3.44 (owner): the visit is live/dynamic — everything the
   // owner does (build/demolish/skin/people/terrain) is heard in
   // its moment. One bounded listener pair on his docs, only
   // while visiting; leaving unsubscribes (Firestore quota).
   const visitingUid = visitingKingdom?.uid ?? null;
-  // V3.49: visible movement counter INSIDE the visit banner
-  // (mv/fr/susp/p0), refreshed 2x/s only while visiting, so a
-  // live visit settles people-movement by numbers in the scene
-  // itself — diag hidden in settings proved nothing in V3.48.
+  // V3.49 movement proof refreshed 2x/s only while visiting;
+  // V3.325: declared in plain player words, never the technical
+  // mv/fr/susp/p0 counter on the player's face.
   const [, setVisitDiagTick] = useState(0);
   useEffect(() => {
     if (!visitingUid) return;
@@ -911,12 +904,21 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     return () => clearInterval(id);
   }, [visitingUid]);
   const visitDiag = visitingKingdom ? getRenderDiagnostics() : null;
-  const visitDiagText = visitDiag
-    ? `mv=${Math.round((visitDiag.neighbourMoved ?? 0) * 10) / 10}` +
-      ` fr=${visitDiag.presentedFrames ?? 0}` +
-      ` susp=${visitDiag.renderSuspended ? 1 : 0}` +
-      ` p0=${visitDiag.neighbourRoot0 ? visitDiag.neighbourRoot0.map((v) => Math.round(v * 10) / 10).join(',') : '-'}`
-    : 'mv=- fr=- susp=- p0=-';
+  const visitingView = visitingKingdom
+    ? visitKingdomPublishedSimulationView(visitingRecord?.shape, {
+        kingdomNameAr: visitingKingdom.nameAr,
+        registryPopulation: visitingRecord?.population,
+        registryUpdatedAt: visitingRecord?.updatedAt,
+        patternPublished:
+          visitingRecord?.shape?.land?.pattern !== null
+          && visitingRecord?.shape?.land?.pattern !== undefined,
+        presenceLabelAr: presenceStatusAr(
+          visitingRecord?.presenceAt,
+          trustedNowMs(),
+        ).labelAr,
+        movementMoved: visitDiag?.neighbourMoved ?? null,
+      })
+    : null;
   useEffect(() => {
     if (!visitingUid) return;
     let unsub: (() => void) | null = null;
@@ -2596,7 +2598,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setCitizenInfo(null);
     setKingdomCardOpen(false);
     setOpenBuildCategory(def.category);
-    // V3.324: alert/advisor fix routes arm like the build menu —
+    // V3.325: alert/advisor fix routes arm like the build menu —
     // level lock and materials gate selection, treasury gold alone
     // does not (placement funding judges the derived cost).
     const canArm =
@@ -4381,22 +4383,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             {visitingKingdom && (
               <div className="absolute bottom-24 sm:bottom-20 inset-x-0 z-30 flex justify-center pointer-events-none px-3">
                 <div className="pointer-events-auto flex max-h-[48vh] w-full max-w-xl flex-col items-center gap-1 overflow-y-auto px-3.5 py-2 rounded-2xl bg-[#14524A]/95 border border-[#C9962E] shadow-xl text-white text-xs font-extrabold">
-                  <span className="min-w-0 max-w-full text-center leading-5">زيارة: {visitingKingdom.nameAr}{visitingBuildingsAr ? ` — ${visitingBuildingsAr}` : ''}</span>
-                  {visitingTruth && (
+                  <span className="min-w-0 max-w-full text-center leading-5">{visitingView?.titleAr} — {visitingKingdom.nameAr}{visitingBuildingsAr ? ` — ${visitingBuildingsAr}` : ''}</span>
+                  {visitingView && (
                     <span className="max-w-full text-center text-[11px] font-bold leading-5 opacity-95">
-                      {visitingTruth.noticesAr.join(' · ')}
+                      {visitingView.linesAr.join(' · ')}
                     </span>
                   )}
-                  {/* V3.50: counter on its OWN unclipped line — at the
-                      end of the truncate line above, fr/susp/p0 (and
-                      mv digits) were cut off the page entirely. */}
-                  <span className="min-w-0 max-w-full text-center opacity-95">
-                    {presenceStatusAr(
-                      worldKingdoms.find((k) => k.uid === visitingKingdom.uid)?.presenceAt,
-                      trustedNowMs()
-                    ).labelAr}
-                  </span>
-                  <span dir="ltr" className="whitespace-nowrap opacity-90">{visitDiagText}</span>
                   <button type="button" className="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25"
                     onClick={() => { setVisitingKingdom(null); worldRef.current?.focusHomeKingdom(); }}>
                     عودة لمملكتي

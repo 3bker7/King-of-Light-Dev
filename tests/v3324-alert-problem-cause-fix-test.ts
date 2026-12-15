@@ -1,4 +1,4 @@
-// V3.324 — alerts problem/cause/fix honesty: one view over the
+// V3.325 — alerts problem/cause/fix honesty: one view over the
 // same live derivation as badge and card. Degraded upkeep is one
 // cube-level alert naming its real payer (never a duplicate per
 // slot claiming the whole due, never the treasury for a private
@@ -23,7 +23,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
   else { failures++; console.error(`  FAIL — ${label}`, extra ?? ''); }
 }
 
-ok(GAME_VERSION === 'V3.324', `version stamped V3.324 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.325', `version stamped V3.325 (${GAME_VERSION})`);
 
 const state = createFreshGameState(Date.UTC(2026, 11, 15, 12), 11, createSeededRng(11));
 const cube = state.cubes.find((c) => c.owner === 'player')!;

@@ -31,7 +31,7 @@ function check(name: string, ok: boolean, detail = '') {
   else { fail++; console.log(`FAIL - ${name} ${detail}`); }
 }
 
-check('version stamped V3.292', GAME_VERSION === 'V3.324', GAME_VERSION);
+check('version stamped V3.292', GAME_VERSION === 'V3.325', GAME_VERSION);
 
 function noInventedReward(s: GameState): boolean {
   return s.kingsCoin.coinCents === 0

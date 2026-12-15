@@ -888,6 +888,62 @@ export function visitTruth(
   };
 }
 
+/**
+ * V3.325 — one honest visit view: kingdom / published /
+ * simulation, read by the visit banner from the same
+ * visitTruth the renderer uses. Published owner data is shown
+ * exactly as published (unpublished stays «غير منشور», never
+ * invented); walking is a declared local simulation on the
+ * published land/bridges, never the owner's live coordinates;
+ * the live listener only hears owner publishes, so an absent
+ * owner means the last published picture, not a live broadcast.
+ * No numbers or visit logic change.
+ */
+export interface VisitKingdomPublishedSimulationView {
+  titleAr: string;
+  linesAr: string[];
+  truth: VisitTruth;
+}
+
+export function visitKingdomPublishedSimulationView(
+  shape: KingdomShape | null | undefined,
+  opts?: {
+    kingdomNameAr?: string;
+    registryPopulation?: number;
+    registryUpdatedAt?: number;
+    patternPublished?: boolean;
+    presenceLabelAr?: string;
+    /** Render-diagnostic neighbour movement total, if measured. */
+    movementMoved?: number | null;
+  },
+): VisitKingdomPublishedSimulationView {
+  const truth = visitTruth(shape, opts);
+  const linesAr: string[] = [];
+  const name = opts?.kingdomNameAr?.trim();
+  linesAr.push(
+    `المملكة: ${name || 'غير معروف الاسم'} — سكانها المنشور عددهم ${truth.population}` +
+    `، والظاهر منهم في الزيارة ${truth.displayedPeople}` +
+    (truth.publishedBuildingTotal !== null
+      ? `، ومبانيها المنشورة ${truth.publishedBuildingTotal} منها ${truth.positionedBuildings} بمواقع أصلية منشورة`
+      : `، ومبانيها بمواقع منشورة ${truth.positionedBuildings}`),
+  );
+  linesAr.push(...truth.noticesAr);
+  if (opts?.presenceLabelAr) linesAr.push(opts.presenceLabelAr);
+  linesAr.push(
+    'أي نشر جديد من صاحبها (بناء أو هدم أو جلد أو لبس) يصل الزيارة في لحظته؛ ' +
+    'وغيابه يعني آخر صورة منشورة، مش بثًا حيًا من مملكته',
+  );
+  linesAr.push(
+    'الزيارة تقرأ الشكل البصري المنشور بس؛ ذهب صاحبها ومخزنه وهويات مواطنيه لا تُقرأ ولا تظهر',
+  );
+  if (opts?.movementMoved !== undefined && opts.movementMoved !== null) {
+    linesAr.push(opts.movementMoved > 0
+      ? 'حركة الناس ظاهرة في المشهد'
+      : 'حركة الناس لسه مش ظاهرة في المشهد');
+  }
+  return { titleAr: 'الزيارة — مملكة ومنشور ومحاكاة', linesAr, truth };
+}
+
 function buildingCountsSummaryAr(
   counts: Partial<Record<ThemeId, number>>,
 ): string {
