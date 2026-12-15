@@ -43,7 +43,7 @@ let failWrites = false;
 };
 
 async function main() {
-  check('version stamped V3.292', GAME_VERSION === 'V3.302', GAME_VERSION);
+  check('version stamped V3.292', GAME_VERSION === 'V3.303', GAME_VERSION);
 
   // ---------- saveGameToStorage reports the truth ----------
   store.clear();

@@ -70,6 +70,7 @@ import {
 } from '../game/production';
 import { privateBooksNet } from '../game/privateBooks';
 import { investmentFundingView } from '../game/investmentFinance';
+import { CLOTHING_PURCHASE_RULES_AR } from '../game/wardrobe';
 import { skillFactorForWorkers } from '../game/skills';
 import {
   CHAIN_INTRO_CARDS,
@@ -928,7 +929,7 @@ function SlotCard({
             {clothingShopStatus.inbound.clothes > 0 && (
               <span> · ملابس في الطريق: {clothingShopStatus.inbound.clothes}</span>
             )}
-            <span> · اتباعت للمواطنين: {clothingShopStatus.soldToCitizens}</span>
+            <span> · اتباع في المملكة كلها: {clothingShopStatus.soldToCitizens}</span>
           </div>
           {/* Chain Step 3, chain-plan element 5 (leather → shoes): the
               second shelf — shoes from the shoe workshop, sold to
@@ -938,8 +939,9 @@ function SlotCard({
             {clothingShopStatus.inbound.shoes > 0 && (
               <span> · أحذية في الطريق: {clothingShopStatus.inbound.shoes}</span>
             )}
-            <span> · اتباعت للمواطنين: {clothingShopStatus.shoesSoldToCitizens}</span>
+            <span> · اتباع في المملكة كلها: {clothingShopStatus.shoesSoldToCitizens}</span>
           </div>
+          <div className="text-[#4F3F2B]">{CLOTHING_PURCHASE_RULES_AR}</div>
           {!clothingShopStatus.hasShoesStock && clothingShopStatus.inbound.shoes === 0 && (
             <div className="flex items-start gap-1.5 text-[#8E2A1F]">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />

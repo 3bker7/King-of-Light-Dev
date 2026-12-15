@@ -166,6 +166,65 @@ export function currentShoes(citizen: Citizen): WardrobeShoes | null {
   return shoes;
 }
 
+/**
+ * V3.303: one honest clothing view for the citizen card and the
+ * clothing shop. It separates bought-and-worn, bought-but-worn-out,
+ * owned-but-not-currently-worn, and never bought; the old card called
+ * every citizen without a current outfit "never bought", even when his
+ * wardrobe held worn-out outfits. No numbers or purchase logic changed.
+ */
+export const CLOTHING_PURCHASE_RULES_AR =
+  'الشراء بيحصل مرة في الشهر: المواطن من 15 سنة يشتري طقمًا أو حذاءً بس لو اللي لابسه اهترى أو مفيش، وأسرته مش ناقصها أكل الشهر ده، ومعاه سعر البورصة يوم الشراء ويفضل معاه احتياطي 10 ذهب على الأقل. لازم محل ملابس مشغّل ومش متدهور وفيه مخزون؛ الشراء ينقص المخزون واحدًا ويلبسه فورًا. الاهتراء 25% كل شهر لبس، فالطقم والحذاء يعيشوا 4 شهور لبس.';
+
+export interface CitizenClothingView {
+  outfitAr: string;
+  shoesAr: string;
+  ownedOutfitCount: number;
+  wornOutOutfitCount: number;
+  wearableOutfitCount: number;
+  wearingOwnedOutfit: boolean;
+  wearingShoes: boolean;
+}
+
+function monthsUntilWornOut(wear: number): number {
+  return Math.max(1, Math.ceil((WEAR_MAX - wear) / OUTFIT_WEAR_PER_MONTH));
+}
+
+export function citizenClothingView(citizen: Citizen): CitizenClothingView {
+  const wardrobe = getWardrobe(citizen);
+  const outfit = currentOutfit(citizen);
+  const shoes = currentShoes(citizen);
+  const ownedOutfitCount = wardrobe.outfits.length;
+  const wornOutOutfitCount = wardrobe.outfits.filter(
+    (o) => o.wear >= WEAR_MAX,
+  ).length;
+  const wearableOutfitCount = ownedOutfitCount - wornOutOutfitCount;
+
+  const outfitAr = outfit
+    ? `لابس طقم اشتراه من محل الملابس · اهتراء ${Math.round(outfit.wear)}% · يهتري بعد ${monthsUntilWornOut(outfit.wear)} شهر لبس · في خزانته ${ownedOutfitCount} ${ownedOutfitCount === 1 ? 'طقم' : 'أطقم'}${wornOutOutfitCount > 0 ? ` منها ${wornOutOutfitCount} مهتري` : ''}`
+    : wearableOutfitCount > 0
+      ? 'مش لابس طقمًا اشتراه دلوقتي، مع إن في خزانته طقم صالح؛ لبسه الحالي لبس عمل وثروة مش شراء، والشراء الشهري هيعامله كأنه بلا طقم لابسه'
+      : ownedOutfitCount > 0
+        ? 'اشترى ملابس قبل كده، لكن كل أطقمه اهترت؛ لبسه الحالي لبس عمل وثروة مش شراء'
+        : 'لم يشترِ ملابس بعد؛ لبسه الحالي لبس عمل وثروة مش شراء';
+
+  const shoesAr = shoes
+    ? `لابس حذاءً جلديًا اشتراه من محل الملابس · اهتراء ${Math.round(shoes.wear)}% · يهتري بعد ${monthsUntilWornOut(shoes.wear)} شهر لبس`
+    : wardrobe.shoes
+      ? 'اشترى حذاءً قبل كده لكنه اهترى؛ حافي دلوقتي لحد ما يشتري غيره من محل ملابس فيه أحذية'
+      : 'لم يشترِ حذاءً بعد؛ حافي دلوقتي لحد ما يشتري من محل ملابس فيه أحذية';
+
+  return {
+    outfitAr,
+    shoesAr,
+    ownedOutfitCount,
+    wornOutOutfitCount,
+    wearableOutfitCount,
+    wearingOwnedOutfit: outfit !== null,
+    wearingShoes: shoes !== null,
+  };
+}
+
 /** Wealth band a purchase would fall into (palette pool + prestige). */
 export function purchaseBandForWealth(wealth: number): 0 | 1 | 2 {
   if (wealth >= 160) return 2;

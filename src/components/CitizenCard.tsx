@@ -12,10 +12,9 @@ import {
   type FamilyMemberRef,
 } from '../game/family';
 import {
-  currentOutfit,
-  currentShoes,
+  citizenClothingView,
+  CLOTHING_PURCHASE_RULES_AR,
   getCitizenRenderWardrobe,
-  getWardrobe,
 } from '../game/wardrobe';
 import { formatCitizenCardHealth } from '../game/health';
 import { formatConversationBook } from '../game/conversations';
@@ -195,9 +194,7 @@ export function CitizenCard({
   const wardrobeView = registryCitizen
     ? (() => {
         const render = getCitizenRenderWardrobe(registryCitizen);
-        const outfit = currentOutfit(registryCitizen);
-        const shoes = currentShoes(registryCitizen);
-        const wardrobe = getWardrobe(registryCitizen);
+        const clothing = citizenClothingView(registryCitizen);
         const tierAr =
           render.tier === 'fine'
             ? 'ملابس فاخرة'
@@ -206,16 +203,7 @@ export function CitizenCard({
               : render.tier === 'work'
                 ? 'ملابس عمل'
                 : 'ملابس عادية';
-        return {
-          tierAr,
-          wearingOwnedOutfit: render.wearingOwnedOutfit,
-          wearPct: outfit ? Math.round(outfit.wear) : null,
-          ownedCount: wardrobe.outfits.length,
-          // Chain Step 3, chain-plan element 5 (leather → shoes): the
-          // feet — a bought pair with its wear, or barefoot.
-          wearingShoes: render.wearingShoes,
-          shoesWearPct: shoes ? Math.round(shoes.wear) : null,
-        };
+        return { tierAr, ...clothing };
       })()
     : null;
 
@@ -793,22 +781,19 @@ export function CitizenCard({
                 </span>
               </div>
               <div className="text-[11px] leading-snug text-[#6F5C43]">
-                {wardrobeView.wearingOwnedOutfit
-                  ? `يرتدي طقمًا اشتراه بنفسه من محل الملابس · اهتراء ${wardrobeView.wearPct ?? 0}% · يملك ${wardrobeView.ownedCount} ${wardrobeView.ownedCount === 1 ? 'طقم' : 'أطقم'}`
-                  : 'لم يشترِ ملابس بعد — يرتدي ما يناسب عمله وثروته الحالية'}
+                {wardrobeView.outfitAr}
               </div>
               {/* Chain Step 3, chain-plan element 5 (leather → shoes):
                   the feet — a bought pair with its wear, or barefoot. */}
               <div className="text-[11px] leading-snug text-[#6F5C43]">
-                {wardrobeView.wearingShoes
-                  ? `يرتدي حذاءً جلديًّا اشتراه بنفسه من محل الملابس · اهتراء ${wardrobeView.shoesWearPct ?? 0}%`
-                  : 'حافٍ — لم يشترِ حذاءً بعد، وسيبقى حافيًا حتى يصل حذاء إلى محل الملابس'}
+                {wardrobeView.shoesAr}
               </div>
               {wardrobeHelpOpen && wardrobeCard && (
                 <div className="p-2 rounded-lg bg-[#F6EFF6] border border-[#D3BCD6] text-[#3E2344] space-y-1">
                   <div className="font-extrabold text-[#5B2A63]">{wardrobeCard.titleAr}</div>
                   <div>{wardrobeCard.benefitAr}</div>
                   <div className="text-[#4F3F2B]">{wardrobeCard.helpAr}</div>
+                  <div className="text-[#4F3F2B]">{CLOTHING_PURCHASE_RULES_AR}</div>
                 </div>
               )}
             </div>
