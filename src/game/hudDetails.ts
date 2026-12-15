@@ -100,10 +100,10 @@ export function satisfactionReasons(
     score: Math.round(needs.food),
     reasonAr:
       needs.food <= 0
-        ? 'مفيش مصدر أكل حقيقي يوصل للناس (محل/سوق/مخبز بمخزون).'
-        : `الأكل واصل للناس بدرجة ${Math.round(needs.food)} من 100.`,
+        ? 'مفيش أكل يوصل للناس.'
+        : `الأكل واصل ${Math.round(needs.food)} من 100.`,
     adviceAr:
-      'ابنِ محلًا يبيع الأكل أو مخبزًا، وخلّي سلسلة القمح والطحين والخبز شغالة عشان الرف ما يفضاش.',
+      'ابنِ محل أكل أو مخبز، وخلي القمح والطحين والخبز متوفرين.',
     fix: placeOrBuild(cubes, ['shop', 'grand_market', 'bakery'], 'shop'),
   });
   reasons.push({
@@ -112,17 +112,17 @@ export function satisfactionReasons(
     score: Math.round(needs.water),
     reasonAr:
       needs.water <= 0
-        ? 'مفيش بئر أو مصدر ماء حقيقي الناس تسحب منه.'
-        : `الماء واصل بدرجة ${Math.round(needs.water)} من 100.`,
-    adviceAr: 'ابنِ بئرًا قريبًا من البيوت، وزوّد الآبار كل ما السكان يزيدوا.',
+        ? 'مفيش بئر ماء للناس.'
+        : `الماء واصل ${Math.round(needs.water)} من 100.`,
+    adviceAr: 'ابنِ بئر قريب من البيوت، وزوّد الآبار مع زيادة السكان.',
     fix: placeOrBuild(cubes, ['well'], 'well'),
   });
   reasons.push({
     id: 'housing',
     labelAr: 'السكن',
     score: Math.round(needs.housing),
-    reasonAr: `سعة البيوت تغطي ${Math.round(needs.housing)}% من السكان.`,
-    adviceAr: 'ابنِ بيوتًا جديدة قبل ما السكان يزيدوا عن السعة، وقرّبها من الشغل والماء.',
+    reasonAr: `البيوت تكفي ${Math.round(needs.housing)}% من السكان.`,
+    adviceAr: 'ابنِ بيوت جديدة قريبة من الشغل والماء.',
     fix: placeOrBuild(cubes, ['house'], 'house'),
   });
 
@@ -139,19 +139,19 @@ export function satisfactionReasons(
       id: 'employment',
       labelAr: 'الشغل',
       score,
-      reasonAr: `${employed} من ${adults.length} بالغ عندهم شغل حقيقي.`,
+      reasonAr: `${employed} من ${adults.length} بالغ بيشتغلوا.`,
       adviceAr:
-        'افتح مشاريع ومحلات تخلق مقاعد شغل، ووافق على طلبات استثمار المواطنين من المستشار.',
+        'افتح مشاريع ومحلات، ووافق على استثمار المواطنين من المستشار.',
       fix: { kind: 'advisor' },
     });
   }
 
   reasons.push({
     id: 'entertainment',
-    labelAr: 'الحياة والترفيه',
+    labelAr: 'الحياة اليومية',
     score: Math.round(needs.entertainment),
-    reasonAr: `درجة الحياة والترفيه ${Math.round(needs.entertainment)} من 100 (مسجد/سوق/مسرح/مقهى/تنوع أكل).`,
-    adviceAr: 'المسجد والسوق والمقهى والمسرح وتنوع الأكل بيرفعوا حياة الناس اليومية.',
+    reasonAr: `الحياة اليومية ${Math.round(needs.entertainment)} من 100.`,
+    adviceAr: 'المسجد والسوق والمقهى والمسرح وتنوع الأكل يرفعوا رضا الناس.',
     fix: placeOrBuild(cubes, ['cafe', 'theater', 'restaurant', 'mosque'], 'cafe'),
   });
 
@@ -160,8 +160,8 @@ export function satisfactionReasons(
       id: 'arrears',
       labelAr: 'أجور متأخرة',
       score: 0,
-      reasonAr: `فيه أجور متأخرة ${Math.round(state.arrears)} ذهب لم تُدفع للناس.`,
-      adviceAr: 'راجع سجل الذهب وادفع المتأخرات؛ الأجر المتأخر بيكسر الرضا والثقة.',
+      reasonAr: `أجور متأخرة: ${Math.round(state.arrears)} ذهب لسه ما اتدفعتش.`,
+      adviceAr: 'ادفع الأجور المتأخرة من سجل الذهب.',
       fix: { kind: 'gold' },
     });
   }

@@ -14,7 +14,7 @@ export type HudDetailKind = 'gold' | 'population' | 'satisfaction' | 'stars';
 const TITLES: Record<HudDetailKind, string> = {
   gold: 'سجل الذهب — الوارد والصادر',
   population: 'لوحة السكان',
-  satisfaction: 'ليه الرضا كده؟ الأسباب والإصلاح',
+  satisfaction: 'رضا الناس: ليه؟ وإزاي تصلحه؟',
   stars: 'نجوم المملكة — تأثيرها في العالم',
 };
 
@@ -243,9 +243,8 @@ function SatisfactionBody({
   return (
     <div>
       <p className="text-sm font-bold mb-2">
-        الرضا الآن <span className="tabular-nums-latin">{state.satisfaction}</span> —
-        الأساسيات بتكمل بعض، وأضعف أساس بيقفل الرضا. اضغط السبب عشان تروح
-        لمكان الإصلاح.
+        الرضا الآن <span className="tabular-nums-latin">{state.satisfaction}</span>.
+        أضعف سبب بيقلل الرضا. اضغط السبب عشان تصلحه.
       </p>
       <ul className="space-y-2">
         {reasons.map((r) => (
@@ -270,7 +269,7 @@ function SatisfactionBody({
                 💡 {r.adviceAr}
               </span>
               <span className="block text-[12px] font-black text-[#14524A] mt-1">
-                اضغط للإصلاح والذهاب للمكان المطلوب ←
+                اضغط عشان تصلح ←
               </span>
             </button>
           </li>

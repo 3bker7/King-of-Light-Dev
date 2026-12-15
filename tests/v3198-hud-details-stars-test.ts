@@ -58,7 +58,7 @@ for (const id of ['workers','unemployed','children','pensioners','deceased','hom
 }
 ok(dash.adviceAr.length > 0, 'dashboard short advice');
 ok(panel.includes('الوارد') && panel.includes('الصادر'), 'gold ledger in/out shown');
-ok(panel.includes('اضغط للإصلاح'), 'reason tap fixes/guides');
+ok(panel.includes('اضغط عشان تصلح'), 'reason tap fixes/guides');
 const app = readFileSync('src/App.tsx', 'utf8');
 ok(app.includes('HudDetailsPanel'), 'panel wired in App');
 ok(app.includes('focusOnCube(target.cubeId)'), 'fix guides camera to required place');

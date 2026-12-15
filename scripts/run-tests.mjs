@@ -53,6 +53,7 @@ export const CURATED = [
   'tests/v3234-rules-owner-reads-test.ts',
   'tests/v3235-plain-population-registry-test.ts',
   'tests/v3236-plain-goals-test.ts',
+  'tests/v3237-plain-satisfaction-test.ts',
 ];
 
 function allLegacy() {
