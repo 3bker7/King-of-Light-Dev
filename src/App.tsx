@@ -4847,7 +4847,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           accountUser={worldUser}
           playerId={myPlayerId}
           inviteBoxOpen={inviteCodeBoxOpen(state.openGoals, Date.now())}
-          inviteCodeStatusAr={inviteCodeStatusAr(state.openGoals)}
+          inviteCodeStatusAr={inviteCodeStatusAr(state.openGoals, Date.now())}
           onRedeemInviteCode={(code) => dispatch({ type: 'RECORD_OPEN_GOAL_EVENT', now: Date.now(), event: { inviteCode: code, ownPlayerId: myPlayerId, receiptId: `invite-${code}-${myPlayerId}` } })}
           accountBusy={authBusy}
           onSignOut={handleSignOutWorld}

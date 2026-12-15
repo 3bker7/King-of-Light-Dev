@@ -12,7 +12,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.300', `version stamped V3.292 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.301', `version stamped V3.292 (${GAME_VERSION})`);
 
 const T = Date.UTC(2026, 11, 15, 12);
 const fresh = () => {
@@ -86,7 +86,7 @@ ok(inviteCodeStatusAr(late.openGoals).includes('10 ساعات'), 'late reason sh
 // UI wiring: settings receives and renders the same status text.
 const app = readFileSync('src/App.tsx', 'utf8');
 const modals = readFileSync('src/components/Modals.tsx', 'utf8');
-ok(app.includes('inviteCodeStatusAr={inviteCodeStatusAr(state.openGoals)}'),
+ok(app.includes('inviteCodeStatusAr={inviteCodeStatusAr(state.openGoals, Date.now())}'),
   'App passes invite status to settings');
 ok(modals.includes('inviteCodeStatusAr') && modals.includes('{inviteCodeStatusAr}'),
   'settings renders invite status');

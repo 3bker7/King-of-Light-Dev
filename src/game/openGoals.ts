@@ -52,10 +52,51 @@ export function inviteCodeBoxOpen(g: OpenGoalsState | undefined, nowMs: number):
     && !g.claimed.includes('invite-code') && !g.ready.includes('invite-code');
 }
 const INVITE_CODE_RE = /^[A-Za-z0-9_-]{6,80}$/;
-export function inviteCodeStatusAr(g: OpenGoalsState | undefined): string {
+/** V3.301: one honest invite view — what is merely recorded here
+ *  versus what still waits for a trusted verification/link that
+ *  does not exist yet. No producer sends inviteFriendId today, so
+ *  friend 15-day progress never counts automatically; a typed code
+ *  is a local record, not proof a friend account issued it. */
+export interface InviteRecordedView {
+  pendingCode: string | null; pendingAtMs: number; canCorrect: boolean;
+  recordedFriends: number; bestFriendDays: number;
+  readyFriends: number; claimedFriends: number;
+  pendingStatusAr: string; friendStatusAr: string;
+}
+export function inviteRecordedView(
+  g: OpenGoalsState | undefined, nowMs?: number,
+): InviteRecordedView {
+  const s = g ? sanitizeOpenGoalsOnHydrate(g) : createOpenGoalsState();
+  const pendingCode = s.inviteCodePending ?? null;
+  const pendingAtMs = s.inviteCodePendingMs ?? 0;
+  const canCorrect = nowMs !== undefined && inviteCodeBoxOpen(s, nowMs);
+  const day = pendingAtMs > 0
+    ? ` يوم ${new Date(pendingAtMs).toISOString().slice(0, 10)}` : '';
+  const pendingStatusAr = pendingCode
+    ? `اتسجل الكود «${pendingCode}»${day} ولسه مستني تحقق صاحب الكود؛ التحقق الموثوق ده لسه مش موجود في اللعبة، فمفيش معاد مضمون والجائزة مش هتتفتح من كتابة الكود بس.${nowMs === undefined ? '' : canCorrect ? ' تقدر تصححه في أول 10 ساعات.' : ' ومدة تصحيحه خلصت.'}`
+    : '';
+  const friends = Object.entries(s.inviteFriends);
+  const bestFriendDays = Math.max(0, ...friends.map(([, f]) =>
+    Math.min(f.loginDays.length, f.hourDays.filter((d) => f.loginDays.includes(d)).length)));
+  const readyFriends = s.ready.filter((id) => id.startsWith('invite-friend:')).length;
+  const claimedFriends = friends.filter(([fid]) =>
+    s.claimed.includes(`invite-friend:${fid}`)).length;
+  const friendStatusAr = readyFriends > 0
+    ? 'اكتمل. اضغط استلم الجائزة.'
+    : claimedFriends > 0
+      ? `أنجزت ${claimedFriends}. كررها مع صديق جديد. التسجيل ده مش تحقق موثوق من دخول الصديق.`
+      : `كل صديق يكملها له جائزة. بلا حد. بس لسه مفيش ربط موثوق يثبت دخول صديق وإكماله الساعة، فتقدم الـ15 يوم مش بيتحسب تلقائيًا دلوقتي.${friends.length ? ` المسجل عندك ${friends.length} صديق وأفضل تقدم ${bestFriendDays}/15 يوم، وده تسجيل مش إثبات.` : ''}`;
+  return {
+    pendingCode, pendingAtMs, canCorrect,
+    recordedFriends: friends.length, bestFriendDays,
+    readyFriends, claimedFriends, pendingStatusAr, friendStatusAr,
+  };
+}
+export function inviteCodeStatusAr(g: OpenGoalsState | undefined, nowMs?: number): string {
   switch (g?.inviteCodeStatus) {
     case 'accepted': return 'تم قبول الكود — اضغط «استلم الجائزة» من الأهداف عشان توصلك الجائزة.';
-    case 'pending': return 'اتسجل الكود ولسه مستني تحقق صاحب الكود؛ الجائزة مش هتتفتح من كتابة الكود بس.';
+    case 'pending': return inviteRecordedView(g, nowMs).pendingStatusAr
+      || 'اتسجل الكود ولسه مستني تحقق صاحب الكود؛ الجائزة مش هتتفتح من كتابة الكود بس.';
     case 'already': return 'الكود مستخدم قبل كده — الجائزة مرة واحدة بس.';
     case 'self': return 'ده كودك أنت — استخدم كود صديق تاني.';
     case 'late': return 'انتهت أول 10 ساعات — صندوق كود الدعوة اتقفل.';
@@ -501,7 +542,7 @@ export function openGoalLines(g: OpenGoalsState | undefined, employed: number): 
     `يومي: دخول · لعب 10/30 دقيقة اختياري · دخول ولعب ساعة على الأقل اختياري = 1 عملة ملكية · أفعال إدارة (${s.dailyActions}) · أنواع أفعال (${s.dailyKinds.length}/5) · اجمع موارد (${Math.floor(s.collectedDay)}/50) · تجارة محلية ولاعبين (${s.tradePlayersDay.length}/5) · بيع/شراء عالمي · ابنِ مبنى · استثمر 100 ذهب · شغّل مواطن · عقد/مساعدة. الجوائز فضة لكل مواطن وأجزاء عملة ملكية.`,
     `أسبوعي: اجمع 2000 مورد (${Math.floor(s.collectedWeek)}/2000) = 2 عملة + 1 ذهب لكل مواطن`,
     `شهري: اجمع 35000 (${Math.floor(s.collectedMonth)}/35000) وادخل 22 يوم (${s.loginDaysMonth.length}/22) = 5 عملات + 45 ذهب لكل مواطن · 50000 ودخول 18 يوم (${s.loginDaysMonth.length}/18) = 5 عملات + 45 ذهب + 2 ماس · شغّل ${s.employmentTarget} (${employed}/${s.employmentTarget}) = 2 عملة + 1 ذهب لكل مواطن · تاجر مع 250 لاعب (${s.tradePlayersMonth.length}/250) = 3 ماس`,
-    `دعوة صديق بلا نهاية: كل صديق يدخل 15 يوم ويكمل ساعة اللعب = 7 ماس + 10 ذهب لكل مواطن (أصدقاء مسجلون: ${Object.keys(s.inviteFriends).length}) · كود الدعوة للحساب الجديد أول 10 ساعات بس، والجائزة بعد تحقق صاحب الكود = 3 ماس مسجّل + 300 ذهب + 3 عملات + 3 ذهب لكل مواطن · الماس رصيد منحة مسجّل، مش عملة قابلة للصرف دلوقتي`,
+    `دعوة صديق بلا نهاية: كل صديق يدخل 15 يوم ويكمل ساعة اللعب = 7 ماس + 10 ذهب لكل مواطن (أصدقاء مسجلون: ${Object.keys(s.inviteFriends).length}، والتقدم مش بيتحسب تلقائيًا دلوقتي لإن مفيش ربط موثوق بدخول الصديق وساعته) · كود الدعوة للحساب الجديد أول 10 ساعات بس، والجائزة بعد تحقق صاحب الكود = 3 ماس مسجّل + 300 ذهب + 3 عملات + 3 ذهب لكل مواطن${s.inviteCodePending ? ` · الكود المسجل عندك «${s.inviteCodePending}» لسه مستني التحقق الموثوق ومفيش معاد مضمون` : ''} · الماس رصيد منحة مسجّل، مش عملة قابلة للصرف دلوقتي`,
     `استثمر في شعبك: ${Math.floor(s.investedGoldTotal)}/500 ذهب = 2 عملة · 2000 = 1 ماس · تحالف أكثر من 3 لاعبين مرة واحدة = 3 ماس${s.allianceClaimed ? ' (تم)' : ''}`,
   ];
 }
@@ -653,8 +694,7 @@ export function openGoalCards(
       ready: s.ready.some((id) => id.startsWith('invite-friend:')),
       claimIds: s.ready.filter((id) => id.startsWith('invite-friend:')),
       percent: s.ready.some((id) => id.startsWith('invite-friend:')) ? 100 : pct(inviteBest, 15),
-      statusAr: s.ready.some((id) => id.startsWith('invite-friend:')) ? 'اكتمل. اضغط استلم الجائزة.'
-        : inviteDone > 0 ? `أنجزت ${inviteDone}. كررها مع صديق جديد.` : 'كل صديق يكملها له جائزة. بلا حد.' },
+      statusAr: inviteRecordedView(s, nowMs).friendStatusAr },
     // V3.251: the invite-code reward gets its own card while the
     // box is open (or ready/claimed) so «استلم الجائزة» is actually
     // pressable and the uncovered-treasury reason shows on the card.
@@ -666,8 +706,8 @@ export function openGoalCards(
           false, [], 'استخدم كود صديق من الإعدادات'),
           statusAr: s.claimed.includes('invite-code') ? 'تمت المكافأة ✓'
             : s.ready.includes('invite-code') ? 'اكتمل. اضغط استلم الجائزة.'
-            : s.inviteCodePending ? 'اتسجل الكود ولسه مستني تحقق صاحب الكود؛ الجائزة مش هتتفتح من كتابة الكود بس.'
-            : inviteCodeStatusAr(s) || 'استخدم كود صديق من الإعدادات.' }]
+            : s.inviteCodePending ? inviteRecordedView(s, nowMs).pendingStatusAr
+            : inviteCodeStatusAr(s, nowMs) || 'استخدم كود صديق من الإعدادات.' }]
       : []),
   ];
 }
