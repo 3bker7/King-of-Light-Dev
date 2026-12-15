@@ -13,7 +13,7 @@ import { computeNeedsAndSatisfaction } from './people';
 import { computeStaffing, makeSlotKey } from './production';
 import { getChainBuildingStatus, isChainTheme, slotTheme } from './chains';
 import { computeTaxMoodDelta } from './taxPolicy';
-import { ledgerEntrySilver, ledgerMemoSilver, ledgerMonthStart } from './goldLedger';
+import { isTreasuryLedgerEntry, ledgerEntrySilver, ledgerMemoSilver, ledgerMonthStart } from './goldLedger';
 import {
   computeClassDistribution,
   crownUpkeepDue,
@@ -1606,16 +1606,21 @@ export function computeMonthLedgerSummary(ledger: LedgerEntry[], day: number): {
     if (!e) continue;
     if (e.kind === 'month_total' && e.monthCheckpoint) {
       if (e.monthCheckpoint.monthStart !== monthStart) continue;
-      monthInSilver += Math.max(0, e.monthCheckpoint.inSilver || 0);
-      monthOutSilver += Math.max(0, e.monthCheckpoint.outSilver || 0);
+      // V3.329: treasury totals only — the all-account checkpoint
+      // fields inflated the treasury month with palace/bank/citizen
+      // movements the HUD treasury summary never counted.
+      monthInSilver += Math.max(0, e.monthCheckpoint.treasuryInSilver ?? e.monthCheckpoint.inSilver ?? 0);
+      monthOutSilver += Math.max(0, e.monthCheckpoint.treasuryOutSilver ?? e.monthCheckpoint.outSilver ?? 0);
       memoDueSilver += Math.max(0, e.monthCheckpoint.memoDueSilver || 0);
       memoTaxSilver += Math.max(0, e.monthCheckpoint.memoTaxSilver || 0);
       continue;
     }
     if (e.day < monthStart || e.day > monthEnd) continue;
-    const cash = ledgerEntrySilver(e);
-    if (cash > 0) monthInSilver += cash;
-    else if (cash < 0) monthOutSilver += -cash;
+    if (isTreasuryLedgerEntry(e)) {
+      const cash = ledgerEntrySilver(e);
+      if (cash > 0) monthInSilver += cash;
+      else if (cash < 0) monthOutSilver += -cash;
+    }
     const memo = ledgerMemoSilver(e);
     if (memo > 0 && e.kind === 'payroll_due') memoDueSilver += memo;
     if (memo > 0 && e.kind === 'payroll_tax') memoTaxSilver += memo;

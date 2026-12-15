@@ -1,4 +1,4 @@
-// V3.328 — absence time/shield/settlement honesty: one view over
+// V3.329 — absence time/shield/settlement honesty: one view over
 // the same AwayReportData the return report renders. Settlement is
 // a local chronological simulation at return (not a live server),
 // time past the declared 90-kingdom-day cap is discarded unsettled,
@@ -22,7 +22,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
   else { failures++; console.error(`  FAIL — ${label}`, extra ?? ''); }
 }
 
-ok(GAME_VERSION === 'V3.328', `version stamped V3.328 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.329', `version stamped V3.329 (${GAME_VERSION})`);
 
 const T0 = 1_700_000_000_000;
 const HOUR = 3_600_000;

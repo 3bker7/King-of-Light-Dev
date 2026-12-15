@@ -42,6 +42,7 @@ import {
   wageBillProtectionByCitizen,
 } from '../game/investmentFinance';
 import { computeTaxMoodDelta } from '../game/taxPolicy';
+import { formatExactSilverAr } from '../game/goldLedgerView';
 import { observatorySnapshot } from '../game/integrationAudit';
 import { deriveMaterialChainPulse } from '../game/materialChains';
 import { deriveInterdependenceLines, deriveSupplyOffers } from '../game/supplyContracts';
@@ -1130,13 +1131,13 @@ export function AdvisorOverlay({
                   <div className="p-2 rounded-lg bg-[#F5ECD4] border border-[#E6D6B0]">
                     <div className="text-[10px] font-bold text-[#6F5C43]">الوارد</div>
                     <div className="text-xs font-extrabold text-[#2D6E3B] tabular-nums-latin">
-                      +{monthSummary.monthIn}
+                      +{formatExactSilverAr(monthSummary.monthInSilver)}
                     </div>
                   </div>
                   <div className="p-2 rounded-lg bg-[#F5ECD4] border border-[#E6D6B0]">
                     <div className="text-[10px] font-bold text-[#6F5C43]">المنصرف</div>
                     <div className="text-xs font-extrabold text-[#A83629] tabular-nums-latin">
-                      -{monthSummary.monthOut}
+                      −{formatExactSilverAr(monthSummary.monthOutSilver)}
                     </div>
                   </div>
                   <div className="p-2 rounded-lg bg-[#F5ECD4] border border-[#E6D6B0]">
@@ -1148,17 +1149,17 @@ export function AdvisorOverlay({
                           : 'text-[#A83629]'
                       }`}
                     >
-                      {monthSummary.monthNet >= 0
-                        ? `+${monthSummary.monthNet}`
-                        : monthSummary.monthNet}
+                      {monthSummary.monthNetSilver >= 0
+                        ? `+${formatExactSilverAr(monthSummary.monthNetSilver)}`
+                        : `−${formatExactSilverAr(monthSummary.monthNetSilver)}`}
                     </div>
                   </div>
                 </div>
 
                 {(monthSummary.memoDueSilver > 0 || monthSummary.memoTaxSilver > 0) && (
                   <div className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
-                    تفسيري — لا حركة نقدية: مستحق رواتب {monthSummary.memoDueSilver} فضة
-                    {monthSummary.memoTaxSilver > 0 ? ` · ضرائب محتجزة ${monthSummary.memoTaxSilver} فضة` : ''}
+                    تفسيري — لا حركة نقدية: مستحق رواتب {formatExactSilverAr(monthSummary.memoDueSilver)}
+                    {monthSummary.memoTaxSilver > 0 ? ` · ضرائب محتجزة ${formatExactSilverAr(monthSummary.memoTaxSilver)}` : ''}
                   </div>
                 )}
 

@@ -3,7 +3,6 @@ import { Star, X } from 'lucide-react';
 import {
   citizenRegistryStatusAr,
   civilRegistryView,
-  goldLedgerSummary,
   kingdomStars,
   populationDashboard,
   satisfactionMigrationView,
@@ -13,12 +12,13 @@ import {
 } from '../game/hudDetails';
 import { computeEmploymentCounts } from '../game/workerCounts';
 import { foodWaterStockView } from '../game/needs';
+import { formatExactSilverAr, goldLedgerMovementBalanceReasonView } from '../game/goldLedgerView';
 import type { GameState } from '../game/types';
 
 export type HudDetailKind = 'gold' | 'population' | 'satisfaction' | 'stars';
 
 const TITLES: Record<HudDetailKind, string> = {
-  gold: 'سجل الذهب — الوارد والصادر',
+  gold: 'سجل الذهب — حركة ورصيد وسبب',
   population: 'لوحة السكان',
   satisfaction: 'رضا الناس: ليه؟ وإزاي تصلحه؟',
   stars: 'النجوم — حساب وثقة ونفوذ',
@@ -81,32 +81,44 @@ export function HudDetailsPanel({
 }
 
 function GoldBody({ state }: { state: GameState }) {
-  const summary = goldLedgerSummary(state.ledger);
+  const view = goldLedgerMovementBalanceReasonView(state);
   return (
     <div>
+      <div className="rounded-xl bg-white/70 border border-[#E2D3AC] p-3 mb-3">
+        <div className="font-black mb-1.5">{view.titleAr}</div>
+        <ul className="space-y-1.5">
+          {view.linesAr.map((line) => (
+            <li key={line} className="text-[13px] font-bold leading-snug">
+              {line}
+            </li>
+          ))}
+        </ul>
+      </div>
       <div className="grid grid-cols-3 gap-2 text-center mb-3">
         <div className="rounded-xl bg-[#E3F3E6] border border-[#9CD0A7] p-2">
           <div className="text-[11px] font-bold">الوارد</div>
           <div className="font-black tabular-nums-latin text-[#2D6E3B]">
-            +{summary.inTotal}
+            +{formatExactSilverAr(view.inSilver)}
           </div>
         </div>
         <div className="rounded-xl bg-[#FBE7E3] border border-[#E5A79B] p-2">
           <div className="text-[11px] font-bold">الصادر</div>
           <div className="font-black tabular-nums-latin text-[#9C3A2B]">
-            −{summary.outTotal}
+            −{formatExactSilverAr(view.outSilver)}
           </div>
         </div>
         <div className="rounded-xl bg-[#EFE2C2] border border-[#C9962E] p-2">
           <div className="text-[11px] font-bold">خزينة الآن</div>
-          <div className="font-black tabular-nums-latin">{state.gold}</div>
+          <div className="font-black tabular-nums-latin">
+            {formatExactSilverAr(view.treasurySilverNow)}
+          </div>
         </div>
       </div>
-      {summary.recent.length === 0 ? (
+      {view.recentAr.length === 0 ? (
         <p className="text-sm font-bold">لا حركات مسجلة بعد.</p>
       ) : (
         <ul className="space-y-1.5">
-          {summary.recent.map((e) => (
+          {view.recentAr.map((e) => (
             <li
               key={e.id}
               className="flex items-center justify-between gap-2 rounded-lg bg-white/60 border border-[#E2D3AC] px-2.5 py-2 text-[13px]"
@@ -119,23 +131,22 @@ function GoldBody({ state }: { state: GameState }) {
               </span>
               <span
                 className={`font-black tabular-nums-latin shrink-0 ${
-                  e.amount >= 0 ? 'text-[#2D6E3B]' : 'text-[#9C3A2B]'
+                  e.signedSilver >= 0 ? 'text-[#2D6E3B]' : 'text-[#9C3A2B]'
                 }`}
               >
-                {e.amount >= 0 ? '+' : '−'}
-                {Math.abs(e.amount)}
+                {e.amountAr}
               </span>
             </li>
           ))}
         </ul>
       )}
-      {summary.memoRecent.length > 0 && (
+      {view.memoRecentAr.length > 0 && (
         <div className="mt-3">
           <div className="text-[11px] font-extrabold text-[#6F5C43] mb-1.5">
             تفسيري — لا حركة نقدية
           </div>
           <ul className="space-y-1.5">
-            {summary.memoRecent.map((e) => (
+            {view.memoRecentAr.map((e) => (
               <li
                 key={e.id}
                 className="flex items-center justify-between gap-2 rounded-lg bg-white/40 border border-dashed border-[#C9B98F] px-2.5 py-2 text-[13px]"
@@ -147,7 +158,7 @@ function GoldBody({ state }: { state: GameState }) {
                   </span>
                 </span>
                 <span className="font-black tabular-nums-latin shrink-0 text-[#6F5C43]">
-                  {e.memoSilver ?? 0} فضة
+                  {e.amountAr}
                 </span>
               </li>
             ))}

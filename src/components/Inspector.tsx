@@ -39,6 +39,7 @@ import {
 } from '../game/constants';
 import { ageYears, LAND_REJECTION_REASONS } from '../game/citizens';
 import { getBankCubeAskPrice } from '../game/bank';
+import { formatExactSilverAr, goldLedgerMovementBalanceReasonView } from '../game/goldLedgerView';
 import { actualShortageInput, alertsForCube, alertRoutes, buildingAlertProblemCauseFixView, deriveBuildingAlerts, type AlertRoute } from '../game/buildingAlerts';
 import {
   CLASS_LABELS_AR,
@@ -1425,8 +1426,9 @@ export function Inspector({
 
   const renderPalacePanel = () => {
     // H4 Shared selector: exact same month window summary as AdvisorOverlay (موجز المملكة)
-    const { monthStart, monthIn, monthOut, monthNet, memoDueSilver, memoTaxSilver } =
+    const { monthStart, monthInSilver, monthOutSilver, monthNetSilver, memoDueSilver, memoTaxSilver } =
       computeMonthLedgerSummary(state.ledger, state.day);
+    const goldLedgerView = goldLedgerMovementBalanceReasonView(state);
     const unreadFaxes = countUnreadFaxes(state.officeFaxes);
     const avgCitizenWealth = Math.floor(
       state.citizenWealth / Math.max(1, state.population)
@@ -1453,7 +1455,7 @@ export function Inspector({
     const taxDirty =
       draftPolicy.mode !== state.taxPolicy.mode ||
       draftPolicy.percent !== state.taxPolicy.percent;
-    const recentLedger = state.ledger.filter((e) => e.kind !== 'month_total').slice(-8).reverse();
+    const recentLedger = goldLedgerView.recentAr.slice(0, 8);
     // V3.265 payroll statement helpers: gold values are silver/100,
     // shown as whole gold plus remaining silver, never a bare decimal.
     const fmtGoldSilver = (gold: number) => {
@@ -2136,33 +2138,41 @@ export function Inspector({
             <div className="p-1.5 rounded-lg bg-[#F5ECD4] border border-[#E6D6B0]">
               <div className="text-[10px] font-bold text-[#6F5C43]">الوارد</div>
               <div className="text-xs font-extrabold text-[#2D6E3B] tabular-nums-latin">
-                +{monthIn}
+                +{formatExactSilverAr(monthInSilver)}
               </div>
             </div>
             <div className="p-1.5 rounded-lg bg-[#F5ECD4] border border-[#E6D6B0]">
               <div className="text-[10px] font-bold text-[#6F5C43]">المنصرف</div>
               <div className="text-xs font-extrabold text-[#A83629] tabular-nums-latin">
-                -{monthOut}
+                −{formatExactSilverAr(monthOutSilver)}
               </div>
             </div>
             <div className="p-1.5 rounded-lg bg-[#F5ECD4] border border-[#E6D6B0]">
               <div className="text-[10px] font-bold text-[#6F5C43]">الصافي</div>
               <div
                 className={`text-xs font-extrabold tabular-nums-latin ${
-                  monthNet >= 0 ? 'text-[#2D6E3B]' : 'text-[#A83629]'
+                  monthNetSilver >= 0 ? 'text-[#2D6E3B]' : 'text-[#A83629]'
                 }`}
               >
-                {monthNet >= 0 ? `+${monthNet}` : monthNet}
+                {monthNetSilver >= 0 ? `+${formatExactSilverAr(monthNetSilver)}` : `−${formatExactSilverAr(monthNetSilver)}`}
               </div>
             </div>
           </div>
 
           {(memoDueSilver > 0 || memoTaxSilver > 0) && (
             <div className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
-              تفسيري — لا حركة نقدية: مستحق رواتب {memoDueSilver} فضة
-              {memoTaxSilver > 0 ? ` · ضرائب محتجزة ${memoTaxSilver} فضة` : ''}
+              تفسيري — لا حركة نقدية: مستحق رواتب {formatExactSilverAr(memoDueSilver)}
+              {memoTaxSilver > 0 ? ` · ضرائب محتجزة ${formatExactSilverAr(memoTaxSilver)}` : ''}
             </div>
           )}
+
+          <ul className="space-y-1">
+            {goldLedgerView.linesAr.map((line) => (
+              <li key={line} className="text-[11px] font-bold leading-snug text-[#4F3F2B]">
+                {line}
+              </li>
+            ))}
+          </ul>
 
           {/* Last payroll, citizen wealth, inflation index */}
           <div className="space-y-1.5 text-[11px]">
@@ -2347,14 +2357,14 @@ export function Inspector({
                     </div>
                     <span
                       className={`font-extrabold shrink-0 tabular-nums-latin ${
-                        entry.amount > 0
+                        entry.signedSilver > 0
                           ? 'text-[#2D6E3B]'
-                          : entry.amount < 0
+                          : entry.signedSilver < 0
                             ? 'text-[#A83629]'
                             : 'text-[#6F5C43]'
                       }`}
                     >
-                      {entry.amount > 0 ? `+${entry.amount}` : entry.amount}
+                      {entry.amountAr}
                     </span>
                   </div>
                 ))}
