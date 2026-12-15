@@ -34,6 +34,17 @@ import {
   type MarketReceipt,
   type MarketReceiptKind,
 } from './marketReceipts';
+import {
+  MARKET_DEPOSIT_MIN_GROSS,
+  MARKET_DEPOSIT_SILVER_PER_DAY,
+  MARKET_DEPOSIT_STOCK_PER_DAY,
+  applyDepositToLedger,
+  depositFee,
+  depositGrossForNet,
+  depositNet,
+  normalizeDepositLedger,
+  type DepositLedgerDoc,
+} from './marketDepositCap';
 import { getWorldEpochDay } from './worldBourse';
 import type { QueryConstraint, QueryDocumentSnapshot } from 'firebase/firestore';
 import {
@@ -82,6 +93,8 @@ export interface CitizenListingCandidate {
   sellerUid: string;
   sellerNameAr: string;
   resource: TradedResourceKey;
+  /** GROSS units leaving the local warehouse (5% gate fee included);
+   *  the listing is published at NET qty (gross - fee). */
   qty: number;
   /** Integer silver. `unitPrice` is the equal mirror on normalized
    *  listings; pure-selector fixtures may set either. */
@@ -214,6 +227,8 @@ export interface ListingFormInput {
   developerMarketBlocked: boolean;
   activeListings: number;
   resource: TradedResourceKey;
+  /** GROSS units leaving the local warehouse (5% gate fee included);
+   *  the listing is published at NET qty (gross - fee). */
   qty: number;
   unitPriceSilver: number;
   stock: number;
@@ -512,10 +527,17 @@ export async function fetchMyMarketClaimSilver(uid: string): Promise<number> {
 // are default-denied and market mutations fail closed (no local
 // deduction happens, because local apply runs only after success).
 //
-// AUD-01/02 closure: depositSilver/depositStock are refused here
-// AND denied in firestore.rules — a local treasury/warehouse
-// balance is client-asserted, so no new silver/stock enters the
-// shared market until a server authority verifies its source.
+// AUD-01/02 capped ingress (V3.284 rules staged, V3.285 client
+// wired): depositSilver/depositStock still refuse here while
+// SHARED_MARKET_INGRESS_CLOSED, but the transaction bodies below
+// now write the full capped-ingress shape the staged rules
+// demand — marketDepositLedger delta (server-day caps, gross
+// counted), exact 5% gate fee (silver fee to worldPalace, stock
+// fee units burned), NET 95% credited to wallet/escrow — proven
+// against the Firestore emulator through this client path
+// (tests/emulator/market-client-deposit-test.mjs). A local
+// treasury/warehouse origin stays client-asserted; the cap bounds
+// forgery to one day of founding-scale value per server day.
 // Withdraw/collect/cancel and escrow-backed buys from an already
 // proven wallet remain open (conserved value only).
 
@@ -619,7 +641,7 @@ async function executeReceiptTx<T>(args: {
       'LISTING_EXPIRED', 'LISTING_UNBACKED', 'EMBASSY_ONLY',
       'INSUFFICIENT_SILVER', 'INSUFFICIENT_WALLET', 'INSUFFICIENT_STOCK',
       'MAX_LISTINGS_REACHED', 'NOT_FOUND', 'FORBIDDEN', 'SELF_BUY',
-      'NOTHING_TO_COLLECT',
+      'NOTHING_TO_COLLECT', 'DEPOSIT_CAP_REACHED',
     ];
     if (!known.includes(code)) {
       const recovered = await readExisting().catch(() => null);
@@ -682,10 +704,39 @@ async function readEscrow(
   return { ref, escrow, exists: snap.exists() };
 }
 
+async function readDepositLedger(
+  tx: TxLike,
+  db: FirestoreDb,
+  uid: string
+): Promise<{ ref: unknown; before: DepositLedgerDoc | null }> {
+  const ref = await docRef(db, 'marketDepositLedger', uid);
+  const snap = await tx.get(ref);
+  if (!snap.exists()) return { ref, before: null };
+  const before = normalizeDepositLedger(uid, snap.data());
+  if (!before) throw new Error('CORRUPT_MONEY_DOC');
+  return { ref, before };
+}
+
+async function readPalace(
+  tx: TxLike,
+  db: FirestoreDb
+): Promise<{ ref: unknown; silver: number }> {
+  const ref = await docRef(db, 'worldPalace', 'current');
+  const snap = await tx.get(ref);
+  if (!snap.exists()) return { ref, silver: 0 };
+  const silver = palaceSilver(snap.data());
+  if (silver === null) throw new Error('CORRUPT_MONEY_DOC');
+  return { ref, silver };
+}
+
 export interface WalletResult {
   ok: boolean;
   receiptId?: string;
+  /** Gross silver debited locally (fee included). */
   amountSilver?: number;
+  /** Net silver credited to the proven wallet (gross - 5% fee). */
+  netSilver?: number;
+  feeSilver?: number;
   alreadyApplied?: boolean;
   errorAr?: string;
 }
@@ -694,7 +745,14 @@ function keyOrNew(key?: string): string {
   return isValidIdempotencyKey(key) ? key : newIdempotencyKey();
 }
 
-/** Treasury -> proven market wallet. Local debit applies once, by receipt id. */
+/**
+ * Treasury -> proven market wallet, capped ingress: amountSilver
+ * is GROSS (local debit, fee included, 20..7500/day server cap);
+ * the wallet is credited NET 95% and the exact 5% fee lands in
+ * worldPalace, with the marketDepositLedger delta — all in the
+ * same receipted transaction the staged rules enforce. Local
+ * debit applies once, by receipt id.
+ */
 export async function depositMarketSilver(params: {
   uid: string;
   amountSilver: number;
@@ -706,31 +764,58 @@ export async function depositMarketSilver(params: {
     return { ok: false, errorAr: MARKET_INGRESS_CLOSED_AR };
   }
   const amountSilver = Math.floor(params.amountSilver);
-  if (!isOnlineWorldEnabled() || !params.uid || amountSilver < 1) {
-    return { ok: false, errorAr: 'مبلغ الإيداع غير صالح' };
+  if (!isOnlineWorldEnabled() || !params.uid || amountSilver < MARKET_DEPOSIT_MIN_GROSS) {
+    return { ok: false, errorAr: 'مبلغ الإيداع غير صالح — الحد الأدنى 20 فضة' };
+  }
+  if (amountSilver > MARKET_DEPOSIT_SILVER_PER_DAY) {
+    return {
+      ok: false,
+      errorAr: `حد إيداع الفضة اليومي ${MARKET_DEPOSIT_SILVER_PER_DAY} فضة — أودع على أيام`,
+    };
   }
   const key = keyOrNew(params.idempotencyKey);
+  const feeSilver = depositFee(amountSilver);
+  const netSilver = depositNet(amountSilver);
   try {
     const out = await executeReceiptTx({
       kind: 'depositSilver',
       actorUid: params.uid,
       idempotencyKey: key,
       build: async (tx, db, nowMs) => {
+        const worldDay = getWorldEpochDay(nowMs);
         const { ref, ledger } = await readLedger(tx, db, params.uid);
+        const depLedger = await readDepositLedger(tx, db, params.uid);
+        const palace = await readPalace(tx, db);
         const receipt: MarketReceipt = {
           id: receiptDocId('depositSilver', params.uid, key),
           kind: 'depositSilver', actorUid: params.uid,
           idempotencyKey: key, resource: null, qty: 0, amountSilver,
           listingId: null, sellerUid: null, unitPriceSilver: 0,
-          totalSilver: 0, sellerGetsSilver: 0, palaceGetsSilver: 0,
-          allied: false, worldDay: getWorldEpochDay(), createdAtMs: nowMs,
+          totalSilver: amountSilver, sellerGetsSilver: 0,
+          palaceGetsSilver: feeSilver,
+          allied: false, worldDay, createdAtMs: nowMs,
         };
         const next = applyReceiptToLedger(ledger, receipt, nowMs);
         if (!next) throw new Error('CORRUPT_MONEY_DOC');
+        const nextDep = applyDepositToLedger(
+          depLedger.before, params.uid, 'silver', amountSilver, worldDay, receipt.id
+        );
+        if (!nextDep) throw new Error('DEPOSIT_CAP_REACHED');
+        const nextPalace = {
+          ...encodePalaceMoney(palace.silver + feeSilver),
+          lastReceiptId: receipt.id,
+        };
         return {
-          fields: receiptFields({ amountSilver }),
+          fields: receiptFields({
+            amountSilver, totalSilver: amountSilver,
+            palaceGetsSilver: feeSilver, worldDay,
+          }),
           extra: null,
-          apply: (t) => t.set(ref, next),
+          apply: (t) => {
+            t.set(ref, next);
+            t.set(depLedger.ref, nextDep);
+            t.set(palace.ref, nextPalace);
+          },
         };
       },
     });
@@ -738,10 +823,18 @@ export async function depositMarketSilver(params: {
       ok: true,
       receiptId: out.receipt.id,
       amountSilver: out.receipt.amountSilver,
+      netSilver: out.receipt.amountSilver - out.receipt.palaceGetsSilver,
+      feeSilver: out.receipt.palaceGetsSilver,
       alreadyApplied: out.alreadyApplied,
     };
-  } catch {
-    return { ok: false, errorAr: 'تعذر إيداع الفضة في محفظة السوق — لم يُخصم شيء' };
+  } catch (err) {
+    return {
+      ok: false,
+      errorAr:
+        err instanceof Error && err.message === 'DEPOSIT_CAP_REACHED'
+          ? 'بلغت حد الإيداع اليومي للسوق — حاول في يوم جديد'
+          : 'تعذر إيداع الفضة في محفظة السوق — لم يُخصم شيء',
+    };
   }
 }
 
@@ -872,6 +965,8 @@ export interface ListResourceParams {
   sellerNameAr: string;
   sellerReputation: number;
   resource: TradedResourceKey;
+  /** GROSS units leaving the local warehouse (5% gate fee included);
+   *  the listing is published at NET qty (gross - fee). */
   qty: number;
   unitPriceSilver: number;
   localWarehouseStock: number;
@@ -886,19 +981,25 @@ export interface ListResourceResult {
   listing?: MarketListing;
   /** Stock-deposit receipt: local reserve applies once under this id. */
   depositReceiptId?: string;
+  /** Gross units debited locally / net units listed / fee units burned. */
+  grossQty?: number;
+  netQty?: number;
+  feeQty?: number;
   listReceiptId?: string;
   alreadyApplied?: boolean;
   errorAr?: string;
 }
 
 /**
- * Publish a listing backed by PROVEN stock: first deposit the qty
- * into marketEscrow (receipted, exactly-once), then in one tx debit
- * escrow available->listed, create the deterministic-id listing and
- * mint the list receipt. A retry with the same key finds the same
- * deposit, the same listing and the same receipts — never a second
- * unbacked listing. Local warehouse deduction applies once, keyed
- * by depositReceiptId.
+ * Publish a listing backed by PROVEN stock, capped ingress:
+ * params.qty is GROSS (20..240/day server cap, local warehouse
+ * debit). Step 1 deposits gross into marketEscrow with the
+ * marketDepositLedger delta in the same receipted tx; escrow
+ * available rises by NET 95% (fee units burned). Step 2 lists
+ * the NET qty. A retry with the same key finds the same deposit,
+ * the same listing and the same receipts — never a second
+ * unbacked listing. Local warehouse deduction (gross) applies
+ * once, keyed by depositReceiptId.
  */
 export async function listResource(
   params: ListResourceParams
@@ -917,9 +1018,20 @@ export async function listResource(
   if (!isTradedResource(params.resource)) {
     return { ok: false, errorAr: 'مورد غير صالح للتداول' };
   }
-  if (!Number.isInteger(qty) || qty < 1 || qty > stock) {
-    return { ok: false, errorAr: 'الكمية غير صالحة أو تتجاوز المخزون المتاح' };
+  if (!Number.isInteger(qty) || qty < MARKET_DEPOSIT_MIN_GROSS || qty > stock) {
+    return {
+      ok: false,
+      errorAr: `الكمية غير صالحة أو تتجاوز المخزون المتاح — الحد الأدنى للإيداع ${MARKET_DEPOSIT_MIN_GROSS} وحدة`,
+    };
   }
+  if (qty > MARKET_DEPOSIT_STOCK_PER_DAY) {
+    return {
+      ok: false,
+      errorAr: `حد إيداع البضاعة اليومي ${MARKET_DEPOSIT_STOCK_PER_DAY} وحدة — انشر على أيام`,
+    };
+  }
+  const netQty = depositNet(qty);
+  const feeQty = depositFee(qty);
   if (!isValidListingUnitPriceSilver(params.resource, unitPriceSilver)) {
     const bounds = getListingPriceBoundsSilver(params.resource);
     return {
@@ -939,20 +1051,33 @@ export async function listResource(
       idempotencyKey: depositKey,
       build: async (tx, db, nowMs) => {
         const { ref, escrow } = await readEscrow(tx, db, params.uid, params.resource);
+        const depLedger = await readDepositLedger(tx, db, params.uid);
         const receipt: MarketReceipt = {
           id: receiptDocId('depositStock', params.uid, depositKey),
           kind: 'depositStock', actorUid: params.uid,
           idempotencyKey: depositKey, resource: params.resource, qty,
           amountSilver: 0, listingId: null, sellerUid: null,
           unitPriceSilver: 0, totalSilver: 0, sellerGetsSilver: 0,
-          palaceGetsSilver: 0, allied: false, worldDay, createdAtMs: nowMs,
+          palaceGetsSilver: feeQty, allied: false,
+          worldDay: getWorldEpochDay(nowMs), createdAtMs: nowMs,
         };
         const next = applyReceiptToEscrow(escrow, receipt, nowMs);
         if (!next) throw new Error('CORRUPT_MONEY_DOC');
+        const nextDep = applyDepositToLedger(
+          depLedger.before, params.uid, 'stock', qty,
+          getWorldEpochDay(nowMs), receipt.id
+        );
+        if (!nextDep) throw new Error('DEPOSIT_CAP_REACHED');
         return {
-          fields: receiptFields({ resource: params.resource, qty, worldDay }),
+          fields: receiptFields({
+            resource: params.resource, qty, palaceGetsSilver: feeQty,
+            worldDay: receipt.worldDay,
+          }),
           extra: null,
-          apply: (t) => t.set(ref, next),
+          apply: (t) => {
+            t.set(ref, next);
+            t.set(depLedger.ref, nextDep);
+          },
         };
       },
     });
@@ -993,9 +1118,9 @@ export async function listResource(
         const receipt: MarketReceipt = {
           id: receiptDocId('list', params.uid, key),
           kind: 'list', actorUid: params.uid, idempotencyKey: key,
-          resource: params.resource, qty, amountSilver: 0,
+          resource: params.resource, qty: netQty, amountSilver: 0,
           listingId, sellerUid: params.uid, unitPriceSilver,
-          totalSilver: qty * unitPriceSilver, sellerGetsSilver: 0,
+          totalSilver: netQty * unitPriceSilver, sellerGetsSilver: 0,
           palaceGetsSilver: 0, allied: false, worldDay, createdAtMs: nowMs,
         };
         const nextEscrow = applyReceiptToEscrow(escrow, receipt, nowMs);
@@ -1004,7 +1129,7 @@ export async function listResource(
           sellerUid: params.uid,
           sellerNameAr: safeName,
           resource: params.resource,
-          qty,
+          qty: netQty,
           ...encodeListingMoney(unitPriceSilver),
           createdDay: worldDay,
           expiresDay: worldDay + MARKET_LISTING_TTL_DAYS,
@@ -1015,9 +1140,9 @@ export async function listResource(
         const listingRef = await docRef(db, 'marketListings', listingId);
         return {
           fields: receiptFields({
-            resource: params.resource, qty, listingId,
+            resource: params.resource, qty: netQty, listingId,
             sellerUid: params.uid, unitPriceSilver,
-            totalSilver: qty * unitPriceSilver, worldDay,
+            totalSilver: netQty * unitPriceSilver, worldDay,
           }),
           extra: { id: listingId, ...payload } as MarketListing,
           apply: (t) => {
@@ -1046,6 +1171,9 @@ export async function listResource(
       listing,
       depositReceiptId: deposit.receipt.id,
       listReceiptId: out.receipt.id,
+      grossQty: qty,
+      netQty,
+      feeQty,
       alreadyApplied: out.alreadyApplied && deposit.alreadyApplied,
     };
   } catch (err) {
@@ -1055,6 +1183,9 @@ export async function listResource(
     }
     if (code === 'INSUFFICIENT_STOCK') {
       return { ok: false, errorAr: 'المخزون المضمون في السوق لا يكفي لهذا العرض' };
+    }
+    if (code === 'DEPOSIT_CAP_REACHED') {
+      return { ok: false, errorAr: 'بلغت حد إيداع البضاعة اليومي للسوق — حاول في يوم جديد' };
     }
     return { ok: false, errorAr: 'تعذر إنشاء العرض في السوق العالمي — لم يُخصم من مخزنك شيء' };
   }
@@ -1654,9 +1785,11 @@ export async function executeOnlineCitizenFoodImport(params: {
   const wallet = await fetchMarketWalletSilver(params.buyerUid);
   let depositReceiptId: string | undefined;
   if (wallet < budget) {
+    // Gross-up: the wallet is credited net 95%, so deposit enough
+    // gross for the net to cover the shortfall (cap still applies).
     const dep = await depositMarketSilver({
       uid: params.buyerUid,
-      amountSilver: budget - wallet,
+      amountSilver: depositGrossForNet(budget - wallet),
       idempotencyKey: `${key.slice(0, 60)}_d`,
     });
     if (!dep.ok) return { boughtQty: 0, buyerPaysSilver: 0 };

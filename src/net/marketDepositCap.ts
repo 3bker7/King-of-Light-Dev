@@ -19,8 +19,10 @@
  *   nothing here reads the local save.
  *
  * STAGED: SHARED_MARKET_INGRESS_CLOSED stays true and the rules
- * are unpublished until an emulator two-account test passes and
- * Ahmed decides to publish. This module authorizes nothing.
+ * are unpublished until Ahmed decides to publish. V3.285 wires
+ * the client deposit paths to write this ledger + fee + net in
+ * the same transaction (proven against the emulator through the
+ * client path itself); the flag flip is a later slice.
  */
 export const MARKET_DEPOSIT_SILVER_PER_DAY = 7_500;
 export const MARKET_DEPOSIT_STOCK_PER_DAY = 240;
@@ -69,4 +71,86 @@ export function depositWithinCap(
   if (daySoFar + gross > perDay) return false;
   const totalSoFar = kind === 'silver' ? state.totalSilver : state.totalStock;
   return totalSoFar + gross <= depositAllowance(perDay, state.firstSeenDay, serverDay);
+}
+
+/** Rules minimum gross per deposit (fee must be >= 1 unit). */
+export const MARKET_DEPOSIT_MIN_GROSS = 20;
+
+export interface DepositLedgerDoc extends DepositLedgerState {
+  uid: string;
+  lastReceiptId: string;
+}
+
+/** Smallest gross whose 95% net reaches `net` (buy shortfall top-up). */
+export function depositGrossForNet(net: number): number {
+  const want = Math.max(0, Math.floor(net));
+  let gross = Math.max(MARKET_DEPOSIT_MIN_GROSS, Math.ceil((want * 100) / 95));
+  while (depositNet(gross) < want) gross += 1;
+  return gross;
+}
+
+function isNonNegInt(v: unknown, max: number): v is number {
+  return typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= max;
+}
+
+/** Parse a stored marketDepositLedger doc; null when corrupt. */
+export function normalizeDepositLedger(
+  uid: string,
+  raw: Record<string, unknown> | null,
+): DepositLedgerDoc | null {
+  if (!raw) return null;
+  if (raw.uid !== uid) return null;
+  if (!isNonNegInt(raw.firstSeenDay, 1_000_000)) return null;
+  if (!isNonNegInt(raw.lastDepositDay, 1_000_000)) return null;
+  if (!isNonNegInt(raw.daySilver, MARKET_DEPOSIT_SILVER_PER_DAY)) return null;
+  if (!isNonNegInt(raw.dayStock, MARKET_DEPOSIT_STOCK_PER_DAY)) return null;
+  if (!isNonNegInt(raw.totalSilver, 1_000_000_000)) return null;
+  if (!isNonNegInt(raw.totalStock, 1_000_000)) return null;
+  if (!isNonNegInt(raw.depositCount, 1_000_000)) return null;
+  if (typeof raw.lastReceiptId !== 'string' || raw.lastReceiptId.length > 220) return null;
+  return {
+    uid,
+    firstSeenDay: raw.firstSeenDay,
+    lastDepositDay: raw.lastDepositDay,
+    daySilver: raw.daySilver,
+    dayStock: raw.dayStock,
+    totalSilver: raw.totalSilver,
+    totalStock: raw.totalStock,
+    depositCount: raw.depositCount,
+    lastReceiptId: raw.lastReceiptId,
+  };
+}
+
+/**
+ * Next deposit-ledger doc for one gross deposit, mirroring
+ * depositLedgerDeltaOk exactly: firstSeenDay stamped at creation
+ * (server day) and immutable, day totals reset on a new server
+ * day, gross counts against day + lifetime caps. Null when the
+ * rules would refuse (below minimum, above cap, repeat doubling).
+ * `serverDay` is the client's UTC epoch day — the same epoch the
+ * rules derive from request.time; a skewed device clock makes
+ * the rules refuse, never over-admit.
+ */
+export function applyDepositToLedger(
+  before: DepositLedgerDoc | null,
+  uid: string,
+  kind: 'silver' | 'stock',
+  gross: number,
+  serverDay: number,
+  receiptId: string,
+): DepositLedgerDoc | null {
+  if (!Number.isInteger(gross) || gross < MARKET_DEPOSIT_MIN_GROSS) return null;
+  if (!depositWithinCap(before, kind, gross, serverDay)) return null;
+  const sameDay = before !== null && before.lastDepositDay === serverDay;
+  return {
+    uid,
+    firstSeenDay: before ? before.firstSeenDay : serverDay,
+    lastDepositDay: serverDay,
+    daySilver: (sameDay ? before.daySilver : 0) + (kind === 'silver' ? gross : 0),
+    dayStock: (sameDay ? before.dayStock : 0) + (kind === 'stock' ? gross : 0),
+    totalSilver: (before?.totalSilver ?? 0) + (kind === 'silver' ? gross : 0),
+    totalStock: (before?.totalStock ?? 0) + (kind === 'stock' ? gross : 0),
+    depositCount: (before?.depositCount ?? 0) + 1,
+    lastReceiptId: receiptId,
+  };
 }

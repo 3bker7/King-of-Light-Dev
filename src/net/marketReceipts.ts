@@ -147,9 +147,18 @@ export function validateMarketReceipt(
     if (r.sellerGetsSilver !== split.sellerGetsSilver) return null;
     if (r.palaceGetsSilver !== split.palaceGetsSilver) return null;
     if (r.amountSilver !== r.sellerGetsSilver + r.palaceGetsSilver) return null;
-  } else if (
-    kind === 'depositSilver' || kind === 'withdrawSilver' || kind === 'collect'
-  ) {
+  } else if (kind === 'depositSilver') {
+    // Capped ingress: gross 20..7500, exact 5% gate fee to palace.
+    if (r.resource !== null || r.qty !== 0) return null;
+    if (r.amountSilver < 20 || r.amountSilver > 7500) return null;
+    if (r.totalSilver !== r.amountSilver || r.sellerGetsSilver !== 0) return null;
+    if (r.palaceGetsSilver !== r.amountSilver - Math.floor((r.amountSilver * 95) / 100)) return null;
+  } else if (kind === 'depositStock') {
+    // Capped ingress: gross 20..240 units, fee units burned.
+    if (!r.resource || r.qty < 20 || r.qty > 240) return null;
+    if (r.amountSilver !== 0 || r.totalSilver !== 0 || r.sellerGetsSilver !== 0) return null;
+    if (r.palaceGetsSilver !== r.qty - Math.floor((r.qty * 95) / 100)) return null;
+  } else if (kind === 'withdrawSilver' || kind === 'collect') {
     if (r.amountSilver < 1) return null;
   } else {
     // stock kinds
@@ -228,12 +237,19 @@ export function applyReceiptToLedger(
   const next = { ...ledger, updatedAt: Math.trunc(nowMs), lastReceiptId: receipt.id };
   const isActor = receipt.actorUid === ledger.uid;
   switch (receipt.kind) {
-    case 'depositSilver':
+    case 'depositSilver': {
       if (!isActor) return null;
-      next.walletSilver += receipt.amountSilver;
+      // Capped ingress (V3.284 rules / V3.285 client): receipt
+      // amountSilver is GROSS, palaceGetsSilver is the exact 5%
+      // gate fee, the wallet is credited NET only — mirroring
+      // ledgerDeltaOk. A fee outside [0, gross] is corrupt.
+      const net = receipt.amountSilver - receipt.palaceGetsSilver;
+      if (net < 0 || receipt.palaceGetsSilver < 0) return null;
+      next.walletSilver += net;
       next.depositCount += 1;
-      next.depositedSilver += receipt.amountSilver;
+      next.depositedSilver += net;
       break;
+    }
     case 'withdrawSilver':
       if (!isActor) return null;
       if (next.walletSilver < receipt.amountSilver) return null;
@@ -331,10 +347,16 @@ export function applyReceiptToEscrow(
   if (receipt.resource !== escrow.resource) return null;
   const next = { ...escrow, updatedAt: Math.trunc(nowMs), lastReceiptId: receipt.id };
   switch (receipt.kind) {
-    case 'depositStock':
+    case 'depositStock': {
       if (receipt.actorUid !== escrow.uid) return null;
-      next.availableQty += receipt.qty;
+      // Gross qty on the receipt, 5% fee units burned at the gate
+      // (palaceGetsSilver carries fee units for this kind), escrow
+      // available rises by NET only — mirroring escrowDeltaOk.
+      const net = receipt.qty - receipt.palaceGetsSilver;
+      if (net < 0 || receipt.palaceGetsSilver < 0) return null;
+      next.availableQty += net;
       break;
+    }
     case 'withdrawStock':
       if (receipt.actorUid !== escrow.uid) return null;
       if (next.availableQty < receipt.qty) return null;

@@ -291,6 +291,7 @@ import {
   fetchMyMarketReceipts,
   listResource,
 } from './net/worldMarket';
+import { depositGrossForNet } from './net/marketDepositCap';
 import {
   isValidIdempotencyKey,
   newIdempotencyKey,
@@ -3608,9 +3609,13 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         : 0;
       const walletSilver = await fetchMarketWalletSilver(worldUser.uid);
       if (estimateSilver > walletSilver) {
+        // Capped ingress: wallet is credited net 95%, so deposit
+        // gross enough for the net to cover the shortfall; the
+        // local debit is the gross (fee included), once by receipt.
+        const grossSilver = depositGrossForNet(estimateSilver - walletSilver);
         const dep = await depositMarketSilver({
           uid: worldUser.uid,
-          amountSilver: estimateSilver - walletSilver,
+          amountSilver: grossSilver,
           idempotencyKey: `${opKey.slice(0, 60)}_d`,
         });
         if (!dep.ok || !dep.receiptId) {
@@ -3619,7 +3624,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         }
         dispatch({
           type: 'APPLY_MARKET_WALLET_DEPOSIT',
-          amountSilver: dep.amountSilver ?? estimateSilver - walletSilver,
+          amountSilver: dep.amountSilver ?? grossSilver,
           receiptId: dep.receiptId,
         });
       }
