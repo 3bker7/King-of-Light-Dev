@@ -593,7 +593,8 @@ function shareAnyParent(
  * places orphaned under-14 children with adult siblings/relatives or flags an
  * orphan household registry fax while keeping them in their home, appends
  * DeceasedRecord + PoliceRecord('death') + registry death summary fax, and
- * decrements population by deaths.length so citizens.length === population holds.
+ * restates population as the living citizen count on every return path, so
+ * citizens.length === population holds even if a difference entered.
  *
  * Strictly idempotent per month via `lastDeathMonth` and eternalRecord membership.
  */
@@ -611,10 +612,16 @@ export function processDeaths<S extends MortalityStateSlice>(
 ): ProcessDeathsResult<S> {
   const totalMonths = Math.max(0, Math.trunc(state.totalMonths));
 
-  // Idempotency guard: never roll deaths twice for the same month
+  // Idempotency guard: never roll deaths twice for the same month.
+  // V3.243 population invariant: even a no-op return restates
+  // population as the living citizen count, so a difference that
+  // entered with the state never leaves with it.
   if (state.lastDeathMonth === totalMonths) {
     return {
-      state,
+      state:
+        state.population === state.citizens.length
+          ? state
+          : { ...state, population: state.citizens.length },
       deaths: [],
       bereavedSpouseIds: [],
       newFaxes: [],
@@ -664,6 +671,8 @@ export function processDeaths<S extends MortalityStateSlice>(
     return {
       state: {
         ...state,
+        // V3.243: population is the living citizen count, always.
+        population: state.citizens.length,
         lastDeathMonth: totalMonths,
       },
       deaths: [],
@@ -905,7 +914,11 @@ export function processDeaths<S extends MortalityStateSlice>(
     });
   }
 
-  const nextPopulation = Math.max(0, state.population - newDeaths.length);
+  // V3.243 population invariant: the count after deaths IS the
+  // living list. Deriving it from state.population preserved any
+  // difference that entered with the state (population one more
+  // than the citizens stayed one more after a death).
+  const nextPopulation = livingCitizens.length;
   const combinedEternal = [...existingRecord, ...newDeaths];
   const nextEternalRecord =
     combinedEternal.length > MAX_ETERNAL_RECORD_ENTRIES

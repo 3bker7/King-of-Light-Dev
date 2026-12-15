@@ -297,7 +297,10 @@ export function applyVisaDepartureLocally(
     wealth: carriedWealth,
   });
 
-  const nextPopulation = Math.max(0, state.population - 1);
+  // V3.243 population invariant: base the target on the actual
+  // citizen list, not state.population — a prior difference made
+  // reconcile invent a replacement citizen for the departed one.
+  const nextPopulation = Math.max(0, state.citizens.length - 1);
   const reconciled = reconcileCitizens({
     citizens: state.citizens,
     nextCitizenId: state.nextCitizenId,
@@ -375,11 +378,22 @@ export function applyVisaArrivalsLocally(
   totalMonths: number = state.totalMonths
 ): { nextState: GameState; addedCount: number; addedWealth: number } {
   if (snapshots.length === 0) {
-    return { nextState: state, addedCount: 0, addedWealth: 0 };
+    // V3.243: even a no-op return restates the invariant.
+    return {
+      nextState:
+        state.population === state.citizens.length
+          ? state
+          : { ...state, population: state.citizens.length },
+      addedCount: 0,
+      addedWealth: 0,
+    };
   }
 
   const sanitized = snapshots.map((raw) => sanitizeCitizenSnapshot(raw));
-  const nextPopulation = state.population + sanitized.length;
+  // V3.243 population invariant: base the target on the actual
+  // citizen list, not state.population — a prior difference made
+  // reconcile invent a compensatory citizen beside the arrival.
+  const nextPopulation = state.citizens.length + sanitized.length;
 
   const reconciled = reconcileCitizens({
     citizens: state.citizens,
