@@ -1036,7 +1036,7 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     typeof saved.warehouse !== 'object' ||
     Array.isArray(saved.warehouse)
   ) {
-    return createFreshGameState();
+    return createFreshGameState(undefined, undefined, undefined, undefined, undefined, true);
   }
   // Mega-audit Tier 3 anti-cheat (owner requirement): a save carrying
   // an integrity stamp that does not match its contents was edited by
@@ -1044,7 +1044,7 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
   // as 'legacy' and are restamped on the next write; the storage layer
   // quarantines tampered LOCAL saves and shows the player the notice.)
   if (verifySaveIntegrity(saved) === 'tampered') {
-    return createFreshGameState();
+    return createFreshGameState(undefined, undefined, undefined, undefined, undefined, true);
   }
   // Tier 3 (E2/E8): every scalar crosses the shared cleaning pass —
   // gold accounts capped, day/months cross-checked and bounded.
@@ -1892,13 +1892,16 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     // truly carries it on (absent stays absent — the flag law).
     citizenLearningEnabled: saved.citizenLearningEnabled === true ? true : undefined,
     movementLayerEnabled: saved.movementLayerEnabled === true ? true : undefined,
-    // Scenario S2: flag + book restore only when the save truly
-    // carries the flag on (absent stays absent — the flag law).
-    scenarioEnabled: saved.scenarioEnabled === true ? true : undefined,
+    // V3.275 migration: story missions are live for every kingdom.
+    // An already-on save keeps its sanitized book; an old save
+    // without the flag starts from a clean baseline observed at
+    // its current day — no retroactive mission, queued reward or
+    // invented fund money, and a flagless book is never trusted.
+    scenarioEnabled: true,
     scenario:
       saved.scenarioEnabled === true
         ? sanitizeScenarioStateOnHydrate(saved.scenario)
-        : undefined,
+        : { ...createScenarioState(), lastObservedDay: safeDay },
     cultureVector: hydratedCulture.vector,
     cultureLedger: hydratedCulture.ledger,
     mizanSnapshots: sanitizeMizanSnapshotsOnHydrate(saved.mizanSnapshots),
@@ -6953,7 +6956,9 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // S7: a real new game rolls its genesis endowment from the moment
       // it starts — every reign begins under different circumstances.
       const newGameNow = action.now ?? Date.now();
-      return createFreshGameState(newGameNow, newGameNow);
+      return createFreshGameState(
+        newGameNow, newGameNow, undefined, undefined, undefined, true
+      );
     }
 
     default:

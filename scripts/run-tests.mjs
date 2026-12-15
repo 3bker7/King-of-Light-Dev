@@ -90,6 +90,7 @@ export const CURATED = [
   'tests/v3272-mosque-satisfaction-honesty-test.ts',
   'tests/v3273-embassy-plot-allocation-test.ts',
   'tests/v3274-household-pantry-own-family-test.ts',
+  'tests/v3275-scenario-missions-activation-test.ts',
 ];
 
 function allLegacy() {

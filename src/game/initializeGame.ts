@@ -39,7 +39,11 @@ function genesis(loaded: Loaded): InitializedGame {
   // S7: first launch is a real new game — roll the genesis endowment.
   // Complaints FIX 4: the learning flag is ON for live kingdoms.
   const freshNow = Date.now();
-  const fresh = createFreshGameState(freshNow, freshNow, undefined, true);
+  // V3.275: story missions ON too (sixth argument) — without it
+  // the mission engine never ran for a real player.
+  const fresh = createFreshGameState(
+    freshNow, freshNow, undefined, true, undefined, true
+  );
   return {
     // A hand-edited save was rejected and quarantined by the loader —
     // the fresh kingdom carries the plain-language notice.

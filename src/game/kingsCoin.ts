@@ -868,6 +868,13 @@ export function kingsCoinLines(coin: KingsCoinState, nowMs: number = Date.now())
       valueAr: `${fmtGold(coin.missionFundSilver)} (منها ذخيرة معالم ${fmtGold(coin.milestoneSilver)})`,
     },
     {
+      // V3.275 honesty: no market/bourse transaction fee is
+      // collected today, so this declared fund stream is zero —
+      // never present it as current income.
+      labelAr: 'رسوم السوق والبورصة لصندوق المهام',
+      valueAr: 'صفر دلوقتي — مفيش رسم معاملة بيتحصل',
+    },
+    {
       labelAr: 'خصم الأجور التلقائي',
       valueAr: `${coin.deductionRatePct}٪ من الأجر المدفوع — يحسبه النظام من اقتصاد مملكتك`,
     },

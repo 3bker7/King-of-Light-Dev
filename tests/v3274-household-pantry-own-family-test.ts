@@ -1,4 +1,4 @@
-// V3.274 — each household eats from its own pantry.
+// V3.275 — each household eats from its own pantry.
 //
 // Defect (ChatGPT review, proven by run before the fix): purchased
 // food lands in the buyer's household pantry, but daily eating
@@ -31,7 +31,7 @@ function check(name: string, ok: boolean, detail = '') {
 }
 
 const TM = 400;
-check('version stamped V3.274', GAME_VERSION === 'V3.274', GAME_VERSION);
+check('version stamped V3.275', GAME_VERSION === 'V3.275', GAME_VERSION);
 
 let nextId = 9200;
 function mkCitizen(state: GameState, over: Partial<Citizen>): Citizen {

@@ -1300,7 +1300,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           const freshNow = Date.now();
           // Complaints FIX 4: same as the first-launch path — a cloud
           // account with no kingdom starts with the learning flag ON.
-          const fresh = createFreshGameState(freshNow, freshNow, undefined, true);
+          const fresh = createFreshGameState(freshNow, freshNow, undefined, true, undefined, true);
           workingState = fresh;
           lastSyncedMonthRef.current = fresh.totalMonths;
           dispatch({

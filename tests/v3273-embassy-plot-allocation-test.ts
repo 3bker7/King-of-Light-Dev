@@ -1,4 +1,4 @@
-// V3.274 — embassy plot allocation wiring.
+// V3.275 — embassy plot allocation wiring.
 // Defect (ChatGPT review): approveEmbassyProposal returned plotMarker
 // but App.handleApproveEmbassy ignored it, so an embassy went active
 // with no recorded allocated plot; reconcile only kept existing
@@ -20,7 +20,7 @@ const ok = (c: boolean, n: string, extra = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, extra));
 };
 
-ok(GAME_VERSION === 'V3.274', 'version stamped V3.274', GAME_VERSION);
+ok(GAME_VERSION === 'V3.275', 'version stamped V3.275', GAME_VERSION);
 
 const fresh = createFreshGameState();
 const gate = (embassies as any).embassyApprovalPlotGate as
