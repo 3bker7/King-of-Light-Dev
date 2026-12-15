@@ -1568,6 +1568,7 @@ const LEDGER_KIND_LABELS: Record<LedgerKind, string> = {
   private_wage: 'أجور خاصة',
   materials: 'مواد بناء',
   gift: 'هبات',
+  investment_finance: 'تمويل استثمار مواطن',
   fine: 'غرامات',
   month_total: 'مجموع شهر محفوظ',
 };

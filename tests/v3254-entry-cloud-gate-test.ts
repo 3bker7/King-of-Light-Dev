@@ -22,7 +22,7 @@ const app = read('../src/App.tsx');
 const entry = read('../src/components/EntryExperience.tsx');
 const canvas = read('../src/components/WorldCanvas.tsx');
 
-ok(GAME_VERSION === 'V3.261', `version stamped V3.261 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.262', `version stamped V3.262 (${GAME_VERSION})`);
 
 // Pure gate law.
 ok(entryCloudGateFor(null, null) === 'not-required', 'guest entry needs no cloud check');

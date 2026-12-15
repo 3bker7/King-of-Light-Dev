@@ -356,7 +356,7 @@ export function createInvestmentContract(input: {
 }
 
 export interface FinanceLedgerItem {
-  kind: 'gift' | 'land';
+  kind: 'investment_finance' | 'land';
   amount: number;
   labelAr: string;
 }
@@ -453,7 +453,7 @@ export function settleInvestmentContractsMonth(input: {
       gold += paid;
       collectedGold += paid;
       ledgerItems.push({
-        kind: 'land',
+        kind: 'investment_finance',
         amount: paid,
         labelAr:
           contract.kind === 'musharaka'

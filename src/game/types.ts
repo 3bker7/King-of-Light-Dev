@@ -864,6 +864,7 @@ export type LedgerKind =
   | 'private_wage'
   | 'materials'
   | 'gift'
+  | 'investment_finance'
   | 'fine'
   | 'month_total';
 

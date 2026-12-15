@@ -81,8 +81,11 @@ export const LAND_REQUEST_EXPIRY_MONTHS = 6;
 export const LAND_REQUESTS_PER_THEME_PER_MONTH = 2;
 /**
  * Chain Step 3, element 2: the self-contribution threshold — a
- * requester must own at least this share of (land price + derived
- * build cost). 65% since V3.64 (was 50%), borrowed from the istisna' self-contribution
+ * requester must actually pay at least this share of (land price +
+ * derived build cost) AFTER his personal reserve is set aside
+ * (V3.262: total wealth passing the gate while the reserve ate
+ * into it let a founder pay ~54% and call it 65%). 65% since
+ * V3.64 (was 50%), borrowed from the istisna' self-contribution
  * logic (25% there; higher here because this is full ownership, not
  * financing). Reachability is VERIFIED in the element-10 simulation,
  * not claimed here.
@@ -534,6 +537,13 @@ export interface InvestmentPlan {
   reserveSelfGold: number;
   /** Reserve he cannot yet hold — named, never financed. */
   reserveShortfallGold: number;
+  /** V3.262: his own gold that actually reaches the asset —
+   *  selfContribution minus the reserve he must keep. */
+  selfForAssetGold: number;
+  /** V3.262: SELF_CONTRIBUTION_SHARE of the asset, in whole gold. */
+  requiredSelfForAssetGold: number;
+  /** V3.262: selfForAssetGold covers the required share. */
+  meetsSelfContributionShare: boolean;
   /** V3.104 half-plot partner safety reserve. */
   partnerReserveGold: number;
 }
@@ -601,6 +611,11 @@ export function computeInvestmentPlan(input: {
   const reserveSelfGold = Math.min(selfContribution, reserveGold);
   const reserveShortfallGold = reserveGold - reserveSelfGold;
   const selfForAssetAndCapital = Math.max(0, selfContribution - reserveGold);
+  // V3.262: the 65% gate judges this actual asset contribution,
+  // never total wealth — the reserve is his safety, not his stake.
+  const requiredSelfForAssetGold = Math.ceil(
+    SELF_CONTRIBUTION_SHARE * assetCostGold
+  );
   const assetFinancingGold = Math.max(0, assetCostGold - selfForAssetAndCapital);
   // V3.106 staged working capital (measured seed11 no-tax): the
   // bakery ask was 87-91 of which 25 was two months of crew wages
@@ -626,6 +641,10 @@ export function computeInvestmentPlan(input: {
     workingCapitalFinancingGold,
     reserveSelfGold,
     reserveShortfallGold,
+    selfForAssetGold: selfForAssetAndCapital,
+    requiredSelfForAssetGold,
+    meetsSelfContributionShare:
+      selfForAssetAndCapital >= requiredSelfForAssetGold,
     partnerReserveGold: Math.ceil(crownPlot / 2),
   };
 }
@@ -804,7 +823,7 @@ export function deriveInvestmentOutlook(input: {
         citizen: c, landPrice: target.landPrice,
         crownPlotPrice: target.crownPrice, themeId: theme, prices: input.prices,
       });
-      const gateGold = SELF_CONTRIBUTION_SHARE * (target.landPrice + plan.projectCost);
+      const gateGold = plan.reserveGold + plan.requiredSelfForAssetGold;
       const remainingGold = Math.max(0, Math.ceil(gateGold - wealth));
       const progressPct = gateGold > 0
         ? Math.min(100, Math.floor((wealth / gateGold) * 100))
@@ -822,7 +841,7 @@ export function deriveInvestmentOutlook(input: {
       const eligibleNow = remainingGold === 0 && earned && cooldownLeft === 0 && !capFull;
       const blockers: string[] = [];
       if (remainingGold > 0) {
-        blockers.push(`ينقصه ${remainingGold} ذهب ليبلغ مساهمته الذاتية (${Math.ceil(gateGold)} ذهب، ${Math.round(SELF_CONTRIBUTION_SHARE * 100)}٪ من الأرض والمشروع)`);
+        blockers.push(`ينقصه ${remainingGold} ذهب ليبلغ مساهمته الذاتية (${plan.requiredSelfForAssetGold} ذهب، ${Math.round(SELF_CONTRIBUTION_SHARE * 100)}٪ من الأرض والمشروع بعد احتياطي ${plan.reserveGold} ذهب يبقى معه)`);
       }
       if (!earned) {
         blockers.push(`يحتاج ${SAVER_PRACTICE_MONTHS} أشهر عمل حقيقي (عنده ${practiceMonths}) أو مهارة في المشروع أو طموحاً عالياً`);
@@ -1164,9 +1183,10 @@ export function runMonthlyLandRequests(input: {
       // V3.55: the intending investor computes his whole plan —
       // land + project + reserve — and asks the king only for his
       // deficit (grantAsk). He must still self-fund at least
-      // SELF_CONTRIBUTION_SHARE of land+project: the grant tops up a
-      // real stake, it never replaces it. A citizen who can fund the
-      // whole plan asks grant 0 exactly as before.
+      // SELF_CONTRIBUTION_SHARE of land+project actually paid after
+      // his reserve (V3.262): the grant tops up a real stake, it
+      // never replaces it. A citizen who can fund the whole plan
+      // asks grant 0 exactly as before.
       const plan = computeInvestmentPlan({
         citizen: c,
         landPrice: price,
@@ -1174,7 +1194,7 @@ export function runMonthlyLandRequests(input: {
         themeId: theme,
         prices: input.prices,
       });
-      if (c.wealth + (c.wageSilver ?? 0) / 100 < SELF_CONTRIBUTION_SHARE * (price + plan.projectCost) * Math.max(0.7, Math.min(1.6, input.founderThresholdMultiplier ?? 1))) {
+      if (plan.selfForAssetGold < plan.requiredSelfForAssetGold * Math.max(0.7, Math.min(1.6, input.founderThresholdMultiplier ?? 1))) {
         continue;
       }
       // V3.61 earned gate: ambitious/driven or theme-skilled as
@@ -1446,13 +1466,9 @@ export function resolveLandRequest(input: {
       `احتياطي المؤسس (${livePlan.reserveGold} ذهب) يجب أن يكون من ماله — ينقصه ${livePlan.reserveShortfallGold} ذهب، والتمويل لا يموّل الاحتياطي أبداً. الطلب باقٍ حتى يدّخره`
     );
   }
-  if (
-    livePlan && citizen &&
-    citizen.wealth + (citizen.wageSilver ?? 0) / 100 <
-      SELF_CONTRIBUTION_SHARE * (req.price + livePlan.projectCost)
-  ) {
+  if (livePlan && citizen && !livePlan.meetsSelfContributionShare) {
     return blocked(
-      `مساهمة المؤسس الذاتية أقل من 65٪ من الأرض والمشروع الآن — الطلب باقٍ حتى يدّخر حصته`
+      `مساهمة المؤسس الفعلية في الأرض والمشروع بعد احتياطيه (${livePlan.selfForAssetGold} ذهب) أقل من 65٪ (${livePlan.requiredSelfForAssetGold} ذهب) — ينقصه ${livePlan.requiredSelfForAssetGold - livePlan.selfForAssetGold} ذهب، والطلب باقٍ حتى يدّخر حصته`
     );
   }
   // V3.105: wage-cover cap guards TREASURY money only. Partner
@@ -1639,7 +1655,7 @@ export function resolveLandRequest(input: {
       to: 'citizens',
       citizenId: citizen.id,
       amount: grantAsk,
-      kind: 'gift',
+      kind: 'investment_finance',
       labelAr: financeLabelAr,
       exact: true,
     });
@@ -1770,7 +1786,7 @@ export function resolveLandRequest(input: {
     ledgerItems: [
       ...(grantMoved > 0 && financeKind !== 'rich_musharaka'
         ? [{
-            kind: 'gift' as LedgerKind,
+            kind: 'investment_finance' as LedgerKind,
             amount: -grantMoved,
             labelAr: formatTransferLabelAr('treasury', 'citizens', financeLabelAr),
           }]

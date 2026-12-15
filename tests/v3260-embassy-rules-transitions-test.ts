@@ -1,5 +1,5 @@
 /**
- * V3.261 — embassy agreement candidate-rules transitions.
+ * V3.262 — embassy agreement candidate-rules transitions.
  * Static rules-text proof only: firestore.rules is STAGED,
  * NOT PUBLISHED; published Firebase rules are uninspected and
  * this protection applies only after Ahmed's publishing decision.
@@ -33,7 +33,7 @@ const block = (src: string, header: string) => {
 const ag = block(rules, 'match /embassyAgreements/{agreementId} {');
 const pay = block(rules, 'match /embassyPayments/{uid} {');
 
-check('version stamped V3.261', GAME_VERSION === 'V3.261', GAME_VERSION);
+check('version stamped V3.262', GAME_VERSION === 'V3.262', GAME_VERSION);
 check('rules manifest hash matches candidate rules',
   manifest.repoRulesSha256 ===
     createHash('sha256').update(rules).digest('hex'));

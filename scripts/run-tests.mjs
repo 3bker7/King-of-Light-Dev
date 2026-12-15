@@ -77,6 +77,7 @@ export const CURATED = [
   'tests/v3259-low-graphics-real-test.ts',
   'tests/v3260-embassy-rules-transitions-test.ts',
   'tests/v3261-food-purchase-eating-one-stock-test.ts',
+  'tests/v3262-investor-self-share-actual-test.ts',
 ];
 
 function allLegacy() {

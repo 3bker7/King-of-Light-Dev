@@ -1,4 +1,4 @@
-// V3.261 — purchased food is the food that gets eaten.
+// V3.262 — purchased food is the food that gets eaten.
 //
 // Defect proven by run before the fix: a two-person household bought
 // its full monthly 60 units from the shelf, then thirty day rollovers
@@ -35,7 +35,7 @@ function check(name: string, ok: boolean, detail = '') {
 }
 
 const TM = 400;
-check('version stamped V3.261', GAME_VERSION === 'V3.261', GAME_VERSION);
+check('version stamped V3.262', GAME_VERSION === 'V3.262', GAME_VERSION);
 
 function storeWith(over: Partial<BuildingStore>): BuildingStore {
   return {
