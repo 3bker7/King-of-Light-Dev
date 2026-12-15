@@ -70,7 +70,11 @@ export type GoldenReadResult =
   | { status: 'missing' }
   | { status: 'tampered' };
 
-export type AutoGoldenResult = 'written' | 'kept-manual' | 'already-current';
+export type AutoGoldenResult =
+  | 'written'
+  | 'kept-manual'
+  | 'already-current'
+  | 'write-failed';
 
 export type RestoreGoldenResult =
   | { status: 'restored'; meta: GoldenSaveMeta; save: PersistedSaveData }
@@ -178,10 +182,18 @@ export function readGoldenSaveMeta(): GoldenSaveMeta | null {
   return { kind, gameDay, totalMonths, savedAt };
 }
 
-/** The king deliberately pins the current state as the golden save. */
-export function pinGoldenSave(state: GameState, now: number): GoldenSaveMeta {
+/**
+ * The king deliberately pins the current state as the golden save.
+ * Returns the meta ONLY when the record actually reached storage;
+ * a failed write returns null so no caller can announce a pin that
+ * never happened (V3.269 settings-save honesty).
+ */
+export function pinGoldenSave(
+  state: GameState,
+  now: number
+): GoldenSaveMeta | null {
   const record = buildGoldenRecord(state, 'manual', now);
-  writeGoldenRecord(record);
+  if (!writeGoldenRecord(record)) return null;
   const { kind, gameDay, totalMonths, savedAt } = record;
   return { kind, gameDay, totalMonths, savedAt };
 }
@@ -207,8 +219,9 @@ export function maybeAutoGoldenSave(
   // A tampered record is not a pin: the boundary snapshot replaces it
   // (the slot's purpose is a known-good point; a corrupt record is not
   // one, and the rolling save remains untouched either way).
-  writeGoldenRecord(buildGoldenRecord(state, 'auto', now));
-  return 'written';
+  return writeGoldenRecord(buildGoldenRecord(state, 'auto', now))
+    ? 'written'
+    : 'write-failed';
 }
 
 /**

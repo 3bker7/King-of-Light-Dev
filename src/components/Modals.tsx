@@ -359,13 +359,13 @@ function ServerStatusRow({
 interface SettingsModalProps {
   muted: boolean;
   onToggleMute: () => void;
-  onNewGame: () => void;
+  onNewGame: () => boolean;
   onClose: () => void;
   /** QW4 golden save: verified slot metadata (null = no golden yet). */
   goldenMeta: GoldenSaveMeta | null;
   /** True when a golden record exists but failed its integrity check. */
   goldenTampered: boolean;
-  onPinGolden: () => void;
+  onPinGolden: () => boolean;
   onRestoreGolden: () => void;
   /** Signed-in Google identity from the online layer (null = guest). */
   accountUser?: OnlineWorldUser | null;
@@ -382,7 +382,10 @@ interface SettingsModalProps {
    * the same one the entry naming step and the Shared World panel use).
    * The settings editor saves through it and nothing else.
    */
-  onUpdateProfile?: (kingdomNameAr: string, rulerName: string) => void;
+  onUpdateProfile?: (
+    kingdomNameAr: string,
+    rulerName: string
+  ) => Promise<{ ok: boolean; messageAr?: string }>;
   /** «الأداء» overlay toggle (all players; default OFF, App-owned). */
   perfOverlayEnabled?: boolean;
   onTogglePerfOverlay?: () => void;
@@ -438,6 +441,10 @@ export function SettingsModal({
     currentRulerName ?? DEFAULT_RULER_NAME_AR
   );
   const [profileSaved, setProfileSaved] = useState(false);
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileError, setProfileError] = useState<string | null>(null);
+  const [goldenPinError, setGoldenPinError] = useState<string | null>(null);
+  const [newGameError, setNewGameError] = useState<string | null>(null);
   const [idCopied, setIdCopied] = useState(false);
   const [inviteInput, setInviteInput] = useState('');
   const copyPlayerId = async () => { if (!playerId) return; if (await copyTextToClipboard(playerId)) { setIdCopied(true); window.setTimeout(() => setIdCopied(false), 1600); } };
@@ -447,9 +454,9 @@ export function SettingsModal({
   // the shared length caps, then App's handleUpdateWorldProfile). No new
   // storage, no new fields — the change flows into state, the world
   // registry, and the normal save cycle from there.
-  const handleSaveProfile = (e: FormEvent) => {
+  const handleSaveProfile = async (e: FormEvent) => {
     e.preventDefault();
-    if (!onUpdateProfile) return;
+    if (!onUpdateProfile || profileSaving) return;
     const cleanKingdom = sanitizeDisplayText(
       kingdomInput,
       DEFAULT_KINGDOM_NAME_AR,
@@ -462,9 +469,16 @@ export function SettingsModal({
     );
     setKingdomInput(cleanKingdom);
     setRulerInput(cleanRuler);
-    onUpdateProfile(cleanKingdom, cleanRuler);
-    setProfileSaved(true);
-    window.setTimeout(() => setProfileSaved(false), 1800);
+    setProfileSaving(true);
+    setProfileError(null);
+    const result = await onUpdateProfile(cleanKingdom, cleanRuler);
+    setProfileSaving(false);
+    if (result.ok) {
+      setProfileSaved(true);
+      window.setTimeout(() => setProfileSaved(false), 1800);
+    } else {
+      setProfileError(result.messageAr ?? 'الحفظ ما اتأكدش — حاول تاني.');
+    }
   };
 
   const handleSignOutClick = async () => {
@@ -598,7 +612,9 @@ export function SettingsModal({
               type="submit"
               className="w-full py-1.5 px-3 rounded-lg bg-[#EFE2C2] hover:bg-[#E4D1A5] text-[#2B2118] text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors"
             >
-              {profileSaved ? (
+              {profileSaving ? (
+                <span>جارٍ الحفظ…</span>
+              ) : profileSaved ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-[#2D6E3B]" />
                   <span>تم الحفظ</span>
@@ -607,6 +623,11 @@ export function SettingsModal({
                 <span>حفظ الهوية</span>
               )}
             </button>
+            {profileError && (
+              <p className="text-[11px] font-bold leading-relaxed text-[#A83629]">
+                {profileError}
+              </p>
+            )}
           </form>
         )}
 
@@ -724,9 +745,20 @@ export function SettingsModal({
             </p>
           )}
 
+          {goldenPinError && (
+            <p className="text-[11px] font-bold leading-relaxed text-[#A83629]">
+              {goldenPinError}
+            </p>
+          )}
           <button
             type="button"
-            onClick={onPinGolden}
+            onClick={() =>
+              setGoldenPinError(
+                onPinGolden()
+                  ? null
+                  : 'الحفظ الذهبي ما اتكتبش — مساحة التخزين ممتلئة أو المتصفح مانع الحفظ. مملكتك الحالية زي ما هي، فضّي مساحة وحاول تاني.'
+              )
+            }
             className="w-full py-2 px-3 rounded-xl bg-[#C9962E] hover:bg-[#B3851F] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors"
           >
             <Pin className="w-3.5 h-3.5" />
@@ -795,14 +827,25 @@ export function SettingsModal({
               <p className="text-[11px] font-extrabold text-[#A83629]">
                 {STRINGS.modals.newGameConfirmPrompt}
               </p>
+              {newGameError && (
+                <p className="text-[11px] font-bold leading-relaxed text-[#A83629]">
+                  {newGameError}
+                </p>
+              )}
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   data-no-fullscreen="true"
                   onClick={() => {
-                    onNewGame();
-                    setConfirmingReset(false);
-                    onClose();
+                    if (onNewGame()) {
+                      setNewGameError(null);
+                      setConfirmingReset(false);
+                      onClose();
+                    } else {
+                      setNewGameError(
+                        'الحفظ القديم ما اتمسحش، فالمملكة الجديدة ما بدأتش ومملكتك الحالية محفوظة زي ما هي. المتصفح مانع المسح أو التخزين فيه مشكلة — حاول تاني.'
+                      );
+                    }
                   }}
                   className="flex-1 py-2 px-3 rounded-xl bg-[#C44536] hover:bg-[#AA382B] text-white text-xs font-extrabold transition-colors"
                 >

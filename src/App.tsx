@@ -185,6 +185,7 @@ import {
 } from './game/placementValidity';
 import type { BridgeKind } from './game/bridges';
 import {
+  clearSavedGame,
   nextSaveDelayMs,
   saveGameToStorage,
   serializeGameState,
@@ -3182,27 +3183,62 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     }
   };
 
-  const handleUpdateWorldProfile = (kingdomNameAr: string, rulerName: string) => {
+  // V3.269 settings-save honesty: «تم الحفظ» only after the local
+  // save actually reached storage AND, when signed in, the world
+  // registry confirmed the write. Any failure returns its plain
+  // reason; the names still apply in-session so nothing is lost.
+  const handleUpdateWorldProfile = async (
+    kingdomNameAr: string,
+    rulerName: string
+  ): Promise<{ ok: boolean; messageAr?: string }> => {
     dispatch({
       type: 'SET_WORLD_PROFILE',
       kingdomNameAr,
       rulerName,
     });
+    const updatedState = { ...latestStateRef.current, kingdomNameAr, rulerName };
+    if (!saveGameToStorage(updatedState)) {
+      return {
+        ok: false,
+        messageAr:
+          'الاسم اتغيّر في اللعب، لكن الحفظ على الجهاز فشل — مساحة التخزين ممتلئة أو المتصفح مانع الحفظ. فضّي مساحة وحاول تاني.',
+      };
+    }
     if (onlineConfigEnabled && worldUser) {
       const pos = myWorldKingdom
         ? { wx: myWorldKingdom.wx, wy: myWorldKingdom.wy }
         : latestStateRef.current.myWorldPos ?? null;
-      if (pos) {
-        void updateWorldKingdomRegistry(
+      if (!pos) {
+        return {
+          ok: false,
+          messageAr:
+            'اتحفظ على الجهاز، لكن مكان مملكتك في العالم المشترك مش معروف فالحفظ هناك مش مؤكد. ادخل العالم المشترك مرة وحاول تاني.',
+        };
+      }
+      try {
+        const updated = await updateWorldKingdomRegistry(
           worldUser.uid,
-          { ...latestStateRef.current, kingdomNameAr, rulerName },
+          updatedState,
           pos,
           worldUser.displayName
-        ).then((updated) => {
-          if (updated) setMyWorldKingdom(updated);
-        });
+        );
+        if (!updated) {
+          return {
+            ok: false,
+            messageAr:
+              'اتحفظ على الجهاز، لكن العالم المشترك ما أكّدش الحفظ. تحقق من اتصالك وحاول تاني.',
+          };
+        }
+        setMyWorldKingdom(updated);
+      } catch {
+        return {
+          ok: false,
+          messageAr:
+            'اتحفظ على الجهاز، لكن الحفظ في العالم المشترك فشل. تحقق من اتصالك وحاول تاني.',
+        };
       }
     }
+    return { ok: true };
   };
 
   // Entry experience (2026-12-05): apply the kingdom identity a new player
@@ -3698,7 +3734,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     }
   };
 
-  const handleNewGame = () => {
+  const handleNewGame = (): boolean => {
+    // V3.269: never start a new kingdom over an old save that failed
+    // to clear — it would resurrect on reload. Keep the current
+    // kingdom untouched and let Settings show the reason.
+    if (!clearSavedGame()) return false;
     setActiveBuildTheme(null);
     setInspectedShortTheme(null);
     setPulsingTheme(null);
@@ -3726,11 +3766,14 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setAwayReport(null);
     dispatch({ type: 'NEW_GAME' });
     setResetSignal((n) => n + 1);
+    return true;
   };
 
-  const handlePinGolden = () => {
-    pinGoldenSave(latestStateRef.current, Date.now());
+  const handlePinGolden = (): boolean => {
+    const pinned =
+      pinGoldenSave(latestStateRef.current, Date.now()) !== null;
     refreshGoldenMeta();
+    return pinned;
   };
 
   const handleRestoreGolden = () => {

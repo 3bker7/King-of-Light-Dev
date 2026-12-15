@@ -1,4 +1,4 @@
-// V3.268 — an open market material request must be rematched when
+// V3.269 — an open market material request must be rematched when
 // real local private stock arrives later (not only at publish), and
 // an alliance request must be described honestly as a recorded
 // request awaiting the ally, never as sent/guaranteed delivery.
@@ -22,7 +22,7 @@ type Rematch = (state: GameState) => {
   fulfilled: Array<{ id: string }>;
   messagesAr: string[];
 };
-check('version stamped V3.268', GAME_VERSION === 'V3.268', GAME_VERSION);
+check('version stamped V3.269', GAME_VERSION === 'V3.269', GAME_VERSION);
 const rematch = (materialRequests as unknown as { rematchOpenMaterialRequests?: Rematch })
   .rematchOpenMaterialRequests;
 check('periodic rematch function exists', typeof rematch === 'function');

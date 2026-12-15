@@ -59,7 +59,7 @@ function lcg(seed: number) {
 }
 
 const NOW = 1_767_225_600_000;
-check('version stamped V3.268', GAME_VERSION === 'V3.268', GAME_VERSION);
+check('version stamped V3.269', GAME_VERSION === 'V3.269', GAME_VERSION);
 
 // The eligible maximum the founding seats must cover, measured
 // over the accepted seed matrix — not assumed from classic alone.

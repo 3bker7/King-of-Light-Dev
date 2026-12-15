@@ -84,6 +84,7 @@ export const CURATED = [
   'tests/v3266-business-tax-statement-test.ts',
   'tests/v3267-marriage-housing-capacity-test.ts',
   'tests/v3268-material-request-rematch-honesty-test.ts',
+  'tests/v3269-settings-save-honesty-test.ts',
 ];
 
 function allLegacy() {

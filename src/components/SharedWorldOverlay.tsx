@@ -43,7 +43,10 @@ interface SharedWorldOverlayProps {
   onSignUpEmail: (email: string, password: string) => Promise<void>;
   onSignInGoogle: () => Promise<void>;
   onSignOut: () => Promise<void>;
-  onUpdateProfile: (kingdomNameAr: string, rulerName: string) => void;
+  onUpdateProfile: (
+    kingdomNameAr: string,
+    rulerName: string
+  ) => Promise<{ ok: boolean; messageAr?: string }>;
   onSyncNow: () => void;
   onClose: () => void;
   /** Promo codes (katib 9b item 10): players redeem in their PROFILE here. */
@@ -106,6 +109,8 @@ export function SharedWorldOverlay({
     state.rulerName ?? myKingdom?.rulerName ?? user?.displayName ?? DEFAULT_RULER_NAME_AR
   );
   const [profileSaved, setProfileSaved] = useState(false);
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileError, setProfileError] = useState<string | null>(null);
   const [promoInput, setPromoInput] = useState('');
 
   const goldBand = myKingdom?.goldBand ?? computeGoldBand(state.gold);
@@ -126,8 +131,9 @@ export function SharedWorldOverlay({
     }
   };
 
-  const handleSaveProfile = (e: FormEvent) => {
+  const handleSaveProfile = async (e: FormEvent) => {
     e.preventDefault();
+    if (profileSaving) return;
     const cleanKingdom = sanitizeDisplayText(
       kingdomInput,
       DEFAULT_KINGDOM_NAME_AR,
@@ -140,9 +146,16 @@ export function SharedWorldOverlay({
     );
     setKingdomInput(cleanKingdom);
     setRulerInput(cleanRuler);
-    onUpdateProfile(cleanKingdom, cleanRuler);
-    setProfileSaved(true);
-    window.setTimeout(() => setProfileSaved(false), 1800);
+    setProfileSaving(true);
+    setProfileError(null);
+    const result = await onUpdateProfile(cleanKingdom, cleanRuler);
+    setProfileSaving(false);
+    if (result.ok) {
+      setProfileSaved(true);
+      window.setTimeout(() => setProfileSaved(false), 1800);
+    } else {
+      setProfileError(result.messageAr ?? 'الحفظ ما اتأكدش — حاول تاني.');
+    }
   };
 
   return (
@@ -450,7 +463,9 @@ export function SharedWorldOverlay({
               type="submit"
               className="w-full py-1.5 px-3 rounded-lg bg-[#EFE2C2] hover:bg-[#E4D1A5] text-[#2B2118] font-extrabold flex items-center justify-center gap-1.5 transition-colors"
             >
-              {profileSaved ? (
+              {profileSaving ? (
+                <span>جارٍ الحفظ…</span>
+              ) : profileSaved ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-[#2D6E3B]" />
                   <span>تم الحفظ</span>
@@ -459,6 +474,11 @@ export function SharedWorldOverlay({
                 <span>حفظ الهوية</span>
               )}
             </button>
+            {profileError && (
+              <p className="text-[11px] font-bold leading-relaxed text-[#A83629]">
+                {profileError}
+              </p>
+            )}
           </form>
 
           {/* Promo code redemption (katib 9b item 10): one redemption

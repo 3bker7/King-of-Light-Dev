@@ -451,12 +451,20 @@ export function saveGameToStorage(state: GameState): boolean {
   }
 }
 
-export function clearSavedGame(): void {
+/**
+ * Remove the rolling save for a new kingdom. Returns true only when
+ * the old save is verifiably gone; a storage failure returns false so
+ * the caller keeps the current kingdom and tells the player, instead
+ * of starting over a save that will resurrect on reload (V3.269).
+ * The golden slot is deliberately left in place.
+ */
+export function clearSavedGame(): boolean {
   try {
     localStorage.removeItem(SAVE_KEY);
     localStorage.removeItem(LAST_SAVED_AT_KEY);
+    return localStorage.getItem(SAVE_KEY) === null;
   } catch {
-    // Ignore storage errors
+    return false;
   }
 }
 
