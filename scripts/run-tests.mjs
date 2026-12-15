@@ -51,6 +51,7 @@ export const CURATED = [
   'tests/v3232-plain-bourse-test.ts',
   'tests/v3233-plain-clinic-shop-test.ts',
   'tests/v3234-rules-owner-reads-test.ts',
+  'tests/v3235-plain-population-registry-test.ts',
 ];
 
 function allLegacy() {

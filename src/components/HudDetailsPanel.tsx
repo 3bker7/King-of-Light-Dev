@@ -152,9 +152,9 @@ function PopulationBody({
           ← رجوع للوحة السكان
         </button>
         <p className="text-sm font-bold mb-2">
-          السجل المدني — المسجلون:{' '}
-          <span className="tabular-nums-latin">{citizens.length}</span>، اضغط أي
-          مواطن لفتح بطاقته.
+          السجل المدني:{' '}
+          <span className="tabular-nums-latin">{citizens.length}</span> مواطن.
+          اضغط أي اسم لفتح بطاقته.
         </p>
         {citizens.length === 0 ? (
           <p className="text-sm font-bold">لا مواطنين مسجلين بعد.</p>
@@ -170,7 +170,7 @@ function PopulationBody({
                   <span>{c.name}</span>
                   <span className="text-[11px] text-[#8A7759]">
                     {c.jobThemeId ? 'يعمل' : 'بلا عمل'} ·{' '}
-                    {c.homeCubeId !== null ? 'مسكن' : 'بلا مسكن'}
+                    {c.homeCubeId !== null ? 'عنده سكن' : 'بلا سكن'}
                   </span>
                 </button>
               </li>
@@ -195,7 +195,7 @@ function PopulationBody({
               </span>
               {stat.adviceAr && (
                 <span className="block text-[11px] font-bold text-[#14524A] leading-snug mt-1">
-                  💡 {stat.adviceAr} اضغط للإرشاد ←
+                  💡 {stat.adviceAr} اضغط للإصلاح ←
                 </span>
               )}
             </>
@@ -226,7 +226,7 @@ function PopulationBody({
         onClick={() => setShowRegistry(true)}
         className="w-full min-h-11 rounded-xl bg-[#14524A] text-white font-black"
       >
-        السجل المدني — أسماء المواطنين
+        السجل المدني — أسماء الناس
       </button>
     </div>
   );

@@ -310,45 +310,45 @@ export function populationDashboard(state: GameState): PopulationDashboard {
   const sick = citizens.filter((c) => c.illness).length;
 
   const stats: PopulationStat[] = [
-    { id: 'total', labelAr: 'إجمالي السكان', value: citizens.length },
+    { id: 'total', labelAr: 'كل السكان', value: citizens.length },
     { id: 'workers', labelAr: 'العمال', value: workers },
     {
       id: 'unemployed',
       labelAr: 'العاطلون',
       value: unemployed,
-      adviceAr: unemployed > 0 ? 'افتح مشاريع ومحلات تخلق مقاعد شغل، ووافق على استثمار المواطنين.' : undefined,
+      adviceAr: unemployed > 0 ? 'افتح شغل جديد ووافق على استثمار المواطنين.' : undefined,
       fix: unemployed > 0 ? { kind: 'advisor' } : undefined,
     },
     { id: 'children', labelAr: 'الأطفال', value: children },
-    { id: 'pensioners', labelAr: 'أصحاب المعاشات (65+)', value: pensioners },
-    { id: 'deceased', labelAr: 'المتوفون (السجل الأبدي)', value: deceased },
+    { id: 'pensioners', labelAr: 'كبار السن', value: pensioners },
+    { id: 'deceased', labelAr: 'المتوفون', value: deceased },
     {
       id: 'homeless',
       labelAr: 'بلا سكن',
       value: homeless,
-      adviceAr: homeless > 0 ? 'ابنِ بيوتًا جديدة؛ السكن أساس الرضا وبقاء الناس.' : undefined,
+      adviceAr: homeless > 0 ? 'ابنِ بيوت جديدة عشان الناس تسكن.' : undefined,
       fix: homeless > 0 ? placeOrBuild(state.cubes, ['house'], 'house') : undefined,
     },
     { id: 'households', labelAr: 'الأسر', value: households },
     { id: 'married', labelAr: 'المتزوجون', value: married },
-    { id: 'singles', labelAr: 'العزّاب (بالغون بلا زواج)', value: singles },
+    { id: 'singles', labelAr: 'عزّاب بالغون', value: singles },
     {
       id: 'sick',
       labelAr: 'المرضى',
       value: sick,
-      adviceAr: sick > 0 ? 'العيادة تعالج المرضى قبل ما يتحول المرض لوفيات.' : undefined,
+      adviceAr: sick > 0 ? 'العيادة تعالج المرضى بدري.' : undefined,
       fix: sick > 0 ? placeOrBuild(state.cubes, ['clinic'], 'clinic') : undefined,
     },
   ];
 
   const adviceAr =
     homeless > 0
-      ? `فيه ${homeless} بلا سكن — البيوت أولوية قبل أي توسع.`
+      ? `فيه ${homeless} بلا سكن — ابنِ بيوت الأول.`
       : unemployed > 0
-        ? `فيه ${unemployed} عاطل — مقاعد الشغل هترفع الرضا والاقتصاد معًا.`
+        ? `فيه ${unemployed} عاطل — افتح شغل جديد.`
         : sick > 0
-          ? `فيه ${sick} مريض — تابع العيادة والعلاج.`
-          : 'الناس مسكنة وبتشتغل — حافظ على الأكل والماء والسكن مع نمو السكان.';
+          ? `فيه ${sick} مريض — تابع العيادة.`
+          : 'الناس ساكنة وبتشتغل — حافظ على الأكل والماء والسكن.';
 
   return { stats, adviceAr };
 }
