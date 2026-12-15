@@ -29,7 +29,7 @@ import {
   WEIGHT_HOUSING,
   WEIGHT_WATER,
 } from './constants';
-import { aggregateDailyFood, hasRealFoodSource, HUNGER_AVG_SCORE_THRESHOLD } from './needs';
+import { aggregateDailyFood, hasRealFoodSource, pantryTotals, HUNGER_AVG_SCORE_THRESHOLD } from './needs';
 export { hasRealFoodSource };
 import { CHAIN_RECIPES } from './chains';
 import { needComfortBonus } from './humanNeeds';
@@ -155,12 +155,17 @@ export function hasSeaAdjacentToHouse(cubes: Cube[]): boolean {
   return false;
 }
 
-export function getEntertainmentBreakdown(cubes: Cube[], warehouse: Warehouse) {
+export function getEntertainmentBreakdown(
+  cubes: Cube[],
+  warehouse: Warehouse,
+  citizens?: readonly Citizen[],
+  totalMonths = 0
+) {
   const seaAdjacent = hasSeaAdjacentToHouse(cubes);
   const shopOrMarket = hasAnyShopOrMarket(cubes);
   const theater = hasThemeBuilt(cubes, 'theater');
   const mosque = hasThemeBuilt(cubes, 'mosque');
-  const foodVariety = hasRealFoodSource(cubes) && getFoodVarietyCount(warehouse) >= ENTERTAINMENT_VARIETY_MIN_TYPES;
+  const foodVariety = hasRealFoodSource(cubes, citizens, totalMonths) && getFoodVarietyCount(warehouse) >= ENTERTAINMENT_VARIETY_MIN_TYPES;
   const cafe = hasThemeBuilt(cubes, 'cafe');
   const restaurant = hasThemeBuilt(cubes, 'restaurant');
 
@@ -213,7 +218,7 @@ export function computeNeedsAndSatisfaction(
     ? Math.min(100, (Math.max(0, warehouse.water) / denom) * 100)
     : 0;
   const housingScore = Math.min(100, (houseCapacity / denom) * 100);
-  const entertainmentScore = getEntertainmentBreakdown(cubes, warehouse).score;
+  const entertainmentScore = getEntertainmentBreakdown(cubes, warehouse, citizens, totalMonths).score;
 
   const weighted =
     WEIGHT_FOOD * foodScore +
@@ -433,6 +438,9 @@ export interface DayRolloverPeopleResult {
   /** People who would have defected today but were held by the
    * declared absence shield (0 in ordinary live play). */
   shieldedDefections: number;
+  /** V3.261: citizens after today's pantry draw (present when the
+   *  caller supplied the registry). */
+  citizens?: Citizen[];
 }
 
 /**
@@ -472,29 +480,54 @@ export function processDayRolloverPeople(
     totalMonths,
     cubes,
   });
-  // V3.18: without a real source there is no eating/drinking at all —
-  // shortage and a named complaint instead of fake life.
-  const foodSource = hasRealFoodSource(cubes);
+  // V3.18 + V3.261: without an operating source there is no eating
+  // from the locked storehouse — but food already bought and carried
+  // home (the household pantry) feeds its people regardless.
+  const foodSource = hasRealFoodSource(cubes, citizens, totalMonths);
   const waterSource = hasRealWaterSource(cubes);
+  const dailyNeed = Math.max(0, population * FOOD_PER_PERSON_PER_DAY);
+  const pantryBefore = pantryTotals(citizens).total;
+  const pantryCoversToday = pantryBefore >= dailyNeed && dailyNeed > 0;
   const sourceComplaintAr =
     population <= 0
       ? null
-      : !foodSource && !waterSource
+      : !foodSource && !pantryCoversToday && !waterSource
         ? 'لا محل أكل ولا مصدر إنتاج ولا بئر ماء في المملكة — الشعب لا يأكل ولا يشرب من مخزن مقفل، ابنِ محلًا أو مزرعة وبئرًا.'
-        : !foodSource
+        : !foodSource && !pantryCoversToday
           ? 'لا محل أكل ولا مصدر إنتاج في المملكة — الشعب جائع رغم مخزون المخزن، ابنِ محلًا أو مزرعة.'
           : !waterSource
             ? 'لا بئر ماء في المملكة — الشعب عطشان، ابنِ بئرًا ليصل الماء للناس.'
             : null;
   const hungerFlag =
     population > 0 &&
-    (!foodSource || preConsumeFood.avgScore < HUNGER_AVG_SCORE_THRESHOLD);
+    ((!foodSource && !pantryCoversToday) ||
+      preConsumeFood.avgScore < HUNGER_AVG_SCORE_THRESHOLD);
 
-  // Consume 1 food unit per person evenly from available food types —
-  // only through a real source (V3.18).
-  let remainingFoodToEat = foodSource
-    ? Math.max(0, population * FOOD_PER_PERSON_PER_DAY)
-    : 0;
+  // V3.261 one purchased/consumed stock: today's eating draws the
+  // household pantry FIRST — the exact units bought from the shelf —
+  // and only the uncovered remainder falls back to the warehouse
+  // through an operating source. A month bought in full is never
+  // charged to the warehouse a second time.
+  let remainingFoodToEat = dailyNeed;
+  let nextCitizens: Citizen[] | undefined = citizens ? [...citizens] : undefined;
+  if (nextCitizens && remainingFoodToEat > 0 && pantryBefore > 0) {
+    nextCitizens = nextCitizens.map((c) => {
+      if (remainingFoodToEat <= 0 || !c.foodPantry) return c;
+      const pantry = { ...c.foodPantry };
+      let changed = false;
+      for (const key of FOOD_RESOURCES) {
+        if (remainingFoodToEat <= 0) break;
+        const held = pantry[key as keyof typeof pantry] ?? 0;
+        if (held <= 0) continue;
+        const take = Math.min(held, remainingFoodToEat);
+        pantry[key as keyof typeof pantry] = held - take;
+        remainingFoodToEat -= take;
+        changed = true;
+      }
+      return changed ? { ...c, foodPantry: pantry } : c;
+    });
+  }
+  if (!foodSource) remainingFoodToEat = 0;
   while (remainingFoodToEat > 0) {
     const availableKeys: FoodResourceKey[] = FOOD_RESOURCES.filter(
       (k) => (nextWarehouse[k] ?? 0) > 0
@@ -526,7 +559,7 @@ export function processDayRolloverPeople(
     population,
     hungerFlag,
     taxMoodDelta,
-    citizens,
+    nextCitizens ?? citizens,
     totalMonths
   );
 
@@ -622,7 +655,7 @@ export function processDayRolloverPeople(
     nextPopulation,
     hungerFlag,
     taxMoodDelta,
-    citizens,
+    nextCitizens ?? citizens,
     totalMonths
   );
 
@@ -637,5 +670,6 @@ export function processDayRolloverPeople(
     reputation: nextReputation,
     sourceComplaintAr,
     shieldedDefections,
+    citizens: nextCitizens,
   };
 }

@@ -361,6 +361,7 @@ export function runCitizenSpending(
     ...c,
     wealth: Math.max(0, Math.floor(c.wealth)),
     attrs: { ...c.attrs },
+    foodPantry: c.foodPantry ? { ...c.foodPantry } : undefined,
     parentIds: c.parentIds ? ([c.parentIds[0], c.parentIds[1]] as [number, number]) : null,
   }));
 
@@ -382,6 +383,27 @@ export function runCitizenSpending(
   };
 
   const getCitizens = (): Citizen[] => goldSlice.citizens ?? [];
+  // V3.261: purchased food is carried home into the buyer's household
+  // pantry — the same stock daily eating later consumes. A sold unit
+  // leaves the shelf and enters the pantry in one operation; it is
+  // never also charged to the central warehouse by the day rollover.
+  const addToPantry = (citizenId: number, good: RetailFoodKey, units: number): void => {
+    if (units <= 0) return;
+    goldSlice = {
+      ...goldSlice,
+      citizens: getCitizens().map((c) =>
+        c.id === citizenId
+          ? {
+              ...c,
+              foodPantry: {
+                ...(c.foodPantry ?? {}),
+                [good]: (c.foodPantry?.[good] ?? 0) + units,
+              },
+            }
+          : c
+      ),
+    };
+  };
   const citizenIdSet = new Set<number>(initialCitizens.map((c) => c.id));
 
   // V5 Prompt 9 (E2): classes derived once for this pass — consumption
@@ -896,6 +918,10 @@ export function runCitizenSpending(
           }
         }
       }
+      // V3.261: imported units are carried home too — same pantry.
+      if (importedThisHousehold > 0) {
+        addToPantry((payers[0] ?? members[0]).id, 'crops', importedThisHousehold);
+      }
       continue;
     }
 
@@ -1138,6 +1164,7 @@ export function runCitizenSpending(
           bookShopSale(leg.pos.cubeId, ownerShare);
         }
         store[good] -= leg.units;
+        addToPantry(buyer.id, good, leg.units);
         // Own-shop purchase: only the palace fee actually left the
         // family wallet; the owner's share stayed with the buyer.
         paidTotal +=

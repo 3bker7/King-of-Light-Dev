@@ -76,6 +76,7 @@ export const CURATED = [
   'tests/v3258-worker-count-one-source-test.ts',
   'tests/v3259-low-graphics-real-test.ts',
   'tests/v3260-embassy-rules-transitions-test.ts',
+  'tests/v3261-food-purchase-eating-one-stock-test.ts',
 ];
 
 function allLegacy() {

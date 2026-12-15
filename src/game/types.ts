@@ -206,6 +206,18 @@ export type FoodResourceKey =
   | 'beef'
   | 'bread';
 
+/** V3.261: retail foods a household can carry home into its pantry —
+ *  exactly the shelf goods (foodChannel SHELF_FOOD_KEYS + bread). */
+export type PantryFoodKey =
+  | 'fish'
+  | 'crops'
+  | 'fruit'
+  | 'dates'
+  | 'honey'
+  | 'lamb'
+  | 'beef'
+  | 'bread';
+
 export type SlotIndex = 0 | 1;
 
 export type ShortageReason =
@@ -1343,6 +1355,13 @@ export interface Citizen {
   prayerBuffUntil?: number;
   // V5 Prompt 8: owned clothing (hydrate default: empty wardrobe, default dress)
   wardrobe?: CitizenWardrobe;
+  /** V3.261: the household pantry the buyer carried home — purchased
+   *  shelf/import units live here until daily eating consumes them.
+   *  One purchased/consumed stock: a unit is never eaten twice (once
+   *  from the shelf at purchase, again from the warehouse by day).
+   *  Absent on old saves (empty pantry; warehouse fallback through an
+   *  operating source covers the uncovered remainder). */
+  foodPantry?: Partial<Record<PantryFoodKey, number>>;
   // V5 Prompt 9: derived wealth class (hydrate default: undefined -> derived
   // on first monthly class pass / on demand; NEVER assigned by hand)
   wealthClass?: CitizenClassId;

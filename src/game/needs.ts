@@ -1,5 +1,5 @@
 import { ageYears } from './citizens';
-import { FOOD_RESOURCES, WEIGHT_ENTERTAINMENT, WEIGHT_FOOD, WEIGHT_HOUSING, WEIGHT_WATER } from './constants';
+import { FOOD_RESOURCES, THEMES, WEIGHT_ENTERTAINMENT, WEIGHT_FOOD, WEIGHT_HOUSING, WEIGHT_WATER } from './constants';
 import { getTotalFood } from './people';
 import { STRINGS } from './strings';
 import type { Citizen, Cube, GameState, ThemeId, Warehouse } from './types';
@@ -65,16 +65,23 @@ export function citizenDailyFoodNeed(
  */
 export function computeFoodAccess(
   warehouse: Warehouse,
-  population: number
+  population: number,
+  citizens?: readonly Citizen[],
+  includeWarehouse = true
 ): FoodAccess {
-  const totalFood = getTotalFood(warehouse);
+  // V3.261: purchased household pantry stock is real food access too —
+  // the units families carried home feed them exactly like warehouse
+  // stock reached through an operating source. Warehouse stock with
+  // no operating source is a locked storehouse and counts for nobody.
+  const pantry = pantryTotals(citizens);
+  const totalFood = (includeWarehouse ? getTotalFood(warehouse) : 0) + pantry.total;
   const denom = Math.max(1, Number.isFinite(population) ? population : 0);
   const foodPerCapita = Math.max(0, totalFood / denom);
 
   let nonZeroTypes = 0;
   for (let i = 0; i < FOOD_RESOURCES.length; i++) {
     const key = FOOD_RESOURCES[i];
-    if ((warehouse[key] ?? 0) > 0) {
+    if ((includeWarehouse && (warehouse[key] ?? 0) > 0) || (pantry.byGood[key] ?? 0) > 0) {
       nonZeroTypes += 1;
     }
   }
@@ -132,17 +139,70 @@ export interface DailyFoodAggregateInput {
   cubes?: readonly Cube[];
 }
 
-/** Real food source: standing non-degraded distribution point or
- *  producer. Single definition; people.ts re-exports it. */
-export function hasRealFoodSource(cubes: readonly Cube[]): boolean {
-  const sources = new Set(['shop', 'grand_market', 'bakery', 'farm', 'sea', 'orchard', 'pasture']);
-  return cubes.some(
-    (cube) =>
-      cube.owner === 'player' &&
-      !cube.degraded &&
-      ((cube.themeId !== null && sources.has(cube.themeId)) ||
-        (cube.secondThemeId !== null && sources.has(cube.secondThemeId)))
-  );
+/** V3.261: purchased household pantry totals across citizens. */
+export function pantryTotals(
+  citizens?: readonly Citizen[]
+): { total: number; byGood: Partial<Record<string, number>> } {
+  const byGood: Partial<Record<string, number>> = {};
+  let total = 0;
+  for (const c of citizens ?? []) {
+    for (const [good, units] of Object.entries(c.foodPantry ?? {})) {
+      const n = typeof units === 'number' && Number.isFinite(units)
+        ? Math.max(0, Math.floor(units))
+        : 0;
+      if (n <= 0) continue;
+      byGood[good] = (byGood[good] ?? 0) + n;
+      total += n;
+    }
+  }
+  return { total, byGood };
+}
+
+const FOOD_SOURCE_THEMES = new Set<ThemeId>([
+  'shop', 'grand_market', 'bakery', 'farm', 'sea', 'orchard', 'pasture',
+]);
+
+/**
+ * Real food source — ONE operating definition (V3.261): a standing,
+ * non-degraded distribution point or producer whose full crew is
+ * actually seated (jobCubeId + jobSlot + jobThemeId triple, adult),
+ * the same operating truth the food channel requires of a point of
+ * sale. A standing building with no crew sells and produces nothing.
+ * Citizens omitted only by legacy callers with no registry access —
+ * they keep the old standing-only read; every live path passes the
+ * registry. Single definition; people.ts re-exports it.
+ */
+export function hasRealFoodSource(
+  cubes: readonly Cube[],
+  citizens?: readonly Citizen[],
+  totalMonths = 0
+): boolean {
+  for (const cube of cubes) {
+    if (cube.owner !== 'player' || cube.degraded) continue;
+    const slots = [
+      { slot: 0 as const, themeId: cube.themeId },
+      { slot: 1 as const, themeId: cube.secondThemeId },
+    ];
+    for (const { slot, themeId } of slots) {
+      if (themeId === null || !FOOD_SOURCE_THEMES.has(themeId)) continue;
+      if (citizens === undefined) return true;
+      const crewNeeded = THEMES[themeId]?.workers ?? 0;
+      if (crewNeeded <= 0) return true;
+      const seated = new Set<number>();
+      for (const c of citizens) {
+        if (
+          c.jobCubeId === cube.id &&
+          (c.jobSlot ?? 0) === slot &&
+          c.jobThemeId === themeId &&
+          ageYears(c, totalMonths) >= 18
+        ) {
+          seated.add(c.id);
+        }
+      }
+      if (seated.size >= crewNeeded) return true;
+    }
+  }
+  return false;
 }
 
 /**
@@ -158,10 +218,25 @@ export function aggregateDailyFood(
     typeof state.totalMonths === 'number' && Number.isFinite(state.totalMonths)
       ? Math.trunc(state.totalMonths)
       : 0;
-  const access = computeFoodAccess(state.warehouse, state.population);
+  const operatingSource =
+    state.cubes === undefined ||
+    hasRealFoodSource(state.cubes, state.citizens, totalMonths);
+  const access = computeFoodAccess(
+    state.warehouse,
+    state.population,
+    state.citizens,
+    operatingSource
+  );
   const scores = new Map<number, number>();
-  // V3.192: no real source => nobody eats from a locked storehouse.
-  if (state.cubes !== undefined && state.population > 0 && !hasRealFoodSource(state.cubes)) {
+  // V3.192 + V3.261: no operating source and no purchased pantry =>
+  // nobody eats from a locked storehouse. Food already carried home
+  // feeds its household even if the shop later closes.
+  if (
+    state.cubes !== undefined &&
+    state.population > 0 &&
+    pantryTotals(state.citizens).total <= 0 &&
+    !operatingSource
+  ) {
     for (const c of state.citizens ?? []) scores.set(c.id, 0);
     return { avgScore: 0, scores, access };
   }

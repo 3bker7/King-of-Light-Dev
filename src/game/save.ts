@@ -1838,6 +1838,7 @@ export function simulateOfflineProgress(
       { defectionShieldFloor: absenceShieldFloor }
     );
     nextWarehouse = peopleRes.warehouse;
+    if (peopleRes.citizens) nextCitizens = peopleRes.citizens;
     nextPopulation = peopleRes.population;
     nextReputation = peopleRes.reputation;
     nextHungerFlag = peopleRes.hungerFlag;

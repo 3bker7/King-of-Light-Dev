@@ -59,7 +59,7 @@ function lcg(seed: number) {
 }
 
 const NOW = 1_767_225_600_000;
-check('version stamped V3.260', GAME_VERSION === 'V3.260', GAME_VERSION);
+check('version stamped V3.261', GAME_VERSION === 'V3.261', GAME_VERSION);
 
 // The eligible maximum the founding seats must cover, measured
 // over the accepted seed matrix — not assumed from classic alone.
@@ -121,7 +121,7 @@ for (const seed of [undefined, 1, 2, 3, 7, 11, 42, 99, 123, 133, 777, 2026] as c
   check(`${label}: founding food shop stands (not only diamond_shop)`,
     themes.includes('shop') && themes.includes('diamond_shop'));
   check(`${label}: founding well stands`, themes.includes('well'));
-  check(`${label}: real food source at genesis`, hasRealFoodSource(s.cubes));
+  check(`${label}: real food source at genesis`, hasRealFoodSource(s.cubes, s.citizens, s.totalMonths));
   check(`${label}: real water source at genesis`, hasRealWaterSource(s.cubes));
   check(`${label}: food need is real at genesis`, s.needs.food > 0, `food=${s.needs.food}`);
   check(`${label}: water need is real at genesis`, s.needs.water > 0, `water=${s.needs.water}`);

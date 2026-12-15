@@ -940,6 +940,24 @@ function noteBirthInIndex(index: BirthCoupleIndex, householdId: number): void {
 }
 
 
+/** V3.261: household pantry survives save/load, whitelisted and
+ *  clamped per good — a forged pantry collapses to a bounded stock,
+ *  old saves load with an empty pantry. */
+export function sanitizeFoodPantryOnHydrate(
+  raw: unknown
+): Citizen['foodPantry'] {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const goods = ['fish', 'crops', 'fruit', 'dates', 'honey', 'lamb', 'beef', 'bread'] as const;
+  const out: NonNullable<Citizen['foodPantry']> = {};
+  for (const good of goods) {
+    const v = (raw as Record<string, unknown>)[good];
+    if (typeof v === 'number' && Number.isFinite(v) && v > 0) {
+      out[good] = Math.min(5000, Math.floor(v));
+    }
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
 // Element 1.5: The ONLY function allowed to add or remove citizens.
 // Restores citizens.length === population after day rollovers, month boundaries, and hydrate.
 export function reconcileCitizens(input: ReconcileInput): ReconcileResult {
@@ -964,6 +982,7 @@ export function reconcileCitizens(input: ReconcileInput): ReconcileResult {
     needHistory7: Array.isArray(c.needHistory7) ? [...c.needHistory7] : [],
     // V5 Prompt 8: wardrobe survives reconcile/hydrate, clamped field by field.
     wardrobe: sanitizeWardrobeOnHydrate(c.wardrobe),
+    foodPantry: sanitizeFoodPantryOnHydrate(c.foodPantry),
     preferredVenueCubeId:
       typeof c.preferredVenueCubeId === 'number' &&
       Number.isFinite(c.preferredVenueCubeId) &&
@@ -1856,6 +1875,7 @@ export function sanitizeCitizensOnHydrate(
       marriedMonth,
       // V5 Prompt 8: owned clothing survives save/load (field-clamped).
       wardrobe: sanitizeWardrobeOnHydrate(raw.wardrobe),
+      foodPantry: sanitizeFoodPantryOnHydrate(raw.foodPantry),
       // V5 Prompt 9: derived class fields survive save/load (validated;
       // anything invalid is dropped and the class is simply re-derived).
       ...sanitizeClassFieldsOnHydrate(raw),
