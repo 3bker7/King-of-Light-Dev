@@ -9,11 +9,11 @@
           "order": "ASCENDING"
         },
         {
-          "fieldPath": "expiresDay",
+          "fieldPath": "unitPriceSilver",
           "order": "ASCENDING"
         },
         {
-          "fieldPath": "unitPriceSilver",
+          "fieldPath": "__name__",
           "order": "ASCENDING"
         }
       ]
@@ -23,11 +23,11 @@
       "queryScope": "COLLECTION",
       "fields": [
         {
-          "fieldPath": "expiresDay",
+          "fieldPath": "unitPriceSilver",
           "order": "ASCENDING"
         },
         {
-          "fieldPath": "unitPriceSilver",
+          "fieldPath": "__name__",
           "order": "ASCENDING"
         }
       ]
@@ -43,6 +43,10 @@
         {
           "fieldPath": "createdDay",
           "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
         }
       ]
     },
@@ -56,6 +60,10 @@
         },
         {
           "fieldPath": "createdAtMs",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
           "order": "ASCENDING"
         }
       ]

@@ -35,6 +35,7 @@ import {
   type MarketReceiptKind,
 } from './marketReceipts';
 import { getWorldEpochDay } from './worldBourse';
+import type { QueryConstraint, QueryDocumentSnapshot } from 'firebase/firestore';
 import {
   makeEmbassyAgreementId,
   MAX_KINGDOM_NAME_LENGTH,
@@ -341,6 +342,38 @@ export const MARKET_LISTINGS_FETCH_LIMIT = 200;
 export const MY_MARKET_FETCH_LIMIT = 100;
 export const MY_RECEIPTS_FETCH_LIMIT = 1000;
 
+export interface CursorPage<T, C> {
+  items: T[];
+  cursor: C | null;
+  docCount: number;
+}
+
+/**
+ * Follow every startAfter page until a short/empty page proves the end.
+ * The page-size constants above are page sizes, not total read caps:
+ * a fixed first page sorted locally could hide the globally cheapest
+ * listing or an unapplied recovery receipt beyond the limit.
+ */
+export async function collectAllCursorPages<T, C>(
+  pageSize: number,
+  fetchPage: (cursor: C | null) => Promise<CursorPage<T, C>>
+): Promise<T[]> {
+  if (!Number.isInteger(pageSize) || pageSize <= 0) {
+    throw new Error('INVALID_PAGE_SIZE');
+  }
+  const out: T[] = [];
+  let cursor: C | null = null;
+  for (;;) {
+    const page = await fetchPage(cursor);
+    out.push(...page.items);
+    if (page.docCount < pageSize) return out;
+    if (page.cursor === null || page.cursor === cursor) {
+      throw new Error('CURSOR_DID_NOT_ADVANCE');
+    }
+    cursor = page.cursor;
+  }
+}
+
 export async function fetchActiveMarketListings(
   currentWorldDay = getWorldEpochDay(),
   resourceFilter?: TradedResourceKey
@@ -349,16 +382,29 @@ export async function fetchActiveMarketListings(
   try {
     const services = await getFirebaseServices();
     if (!services) return [];
-    const { collection, getDocs, limit, query, where } = await import(
-      'firebase/firestore'
-    );
+    const { collection, documentId, getDocs, limit, orderBy, query, startAfter, where } =
+      await import('firebase/firestore');
     const colRef = collection(services.db, 'marketListings');
-    const q = resourceFilter
-      ? query(colRef, where('resource', '==', resourceFilter), limit(MARKET_LISTINGS_FETCH_LIMIT))
-      : query(colRef, limit(MARKET_LISTINGS_FETCH_LIMIT));
-    const snap = await getDocs(q);
+    const docs = await collectAllCursorPages(
+      MARKET_LISTINGS_FETCH_LIMIT,
+      async (cursor: QueryDocumentSnapshot | null) => {
+        const constraints: QueryConstraint[] = [
+          ...(resourceFilter ? [where('resource', '==', resourceFilter)] : []),
+          orderBy('unitPriceSilver', 'asc'),
+          orderBy(documentId(), 'asc'),
+          ...(cursor ? [startAfter(cursor)] : []),
+          limit(MARKET_LISTINGS_FETCH_LIMIT),
+        ];
+        const snap = await getDocs(query(colRef, ...constraints));
+        return {
+          items: snap.docs,
+          cursor: snap.docs.at(-1) ?? null,
+          docCount: snap.size,
+        };
+      }
+    );
     const out: MarketListing[] = [];
-    snap.forEach((docSnap) => {
+    for (const docSnap of docs) {
       const normalized = normalizeMarketListing(
         docSnap.id,
         docSnap.data() as Partial<MarketListing>
@@ -370,7 +416,9 @@ export async function fetchActiveMarketListings(
       ) {
         out.push(normalized);
       }
-    });
+    }
+    // Source order is already price/id; keep the explicit sort as a
+    // guard after local expiry/qty filtering.
     out.sort((a, b) =>
       a.unitPriceSilver !== b.unitPriceSilver
         ? a.unitPriceSilver - b.unitPriceSilver
@@ -382,21 +430,40 @@ export async function fetchActiveMarketListings(
   }
 }
 
+async function fetchMyMarketListingDocs(
+  uid: string
+): Promise<QueryDocumentSnapshot[]> {
+  const services = await getFirebaseServices();
+  if (!services) return [];
+  const { collection, documentId, getDocs, limit, orderBy, query, startAfter, where } =
+    await import('firebase/firestore');
+  const colRef = collection(services.db, 'marketListings');
+  return collectAllCursorPages(
+    MY_MARKET_FETCH_LIMIT,
+    async (cursor: QueryDocumentSnapshot | null) => {
+      const constraints: QueryConstraint[] = [
+        where('sellerUid', '==', uid),
+        orderBy('createdDay', 'desc'),
+        orderBy(documentId(), 'desc'),
+        ...(cursor ? [startAfter(cursor)] : []),
+        limit(MY_MARKET_FETCH_LIMIT),
+      ];
+      const snap = await getDocs(query(colRef, ...constraints));
+      return {
+        items: snap.docs,
+        cursor: snap.docs.at(-1) ?? null,
+        docCount: snap.size,
+      };
+    }
+  );
+}
+
 export async function fetchMyMarketListings(uid: string): Promise<MarketListing[]> {
   if (!isOnlineWorldEnabled() || !uid) return [];
   try {
-    const services = await getFirebaseServices();
-    if (!services) return [];
-    const { collection, getDocs, limit, query, where } = await import(
-      'firebase/firestore'
-    );
-    const q = query(
-      collection(services.db, 'marketListings'),
-      where('sellerUid', '==', uid), limit(MY_MARKET_FETCH_LIMIT)
-    );
-    const snap = await getDocs(q);
+    const docs = await fetchMyMarketListingDocs(uid);
     const out: MarketListing[] = [];
-    snap.forEach((docSnap) => {
+    for (const docSnap of docs) {
       const normalized = normalizeMarketListing(
         docSnap.id,
         docSnap.data() as Partial<MarketListing>
@@ -404,8 +471,12 @@ export async function fetchMyMarketListings(uid: string): Promise<MarketListing[
       if (normalized && normalized.qty > 0) {
         out.push(normalized);
       }
-    });
-    out.sort((a, b) => b.createdDay - a.createdDay);
+    }
+    out.sort((a, b) =>
+      b.createdDay !== a.createdDay
+        ? b.createdDay - a.createdDay
+        : b.id.localeCompare(a.id)
+    );
     return out;
   } catch {
     return [];
@@ -759,18 +830,37 @@ export async function fetchMyMarketReceipts(
   try {
     const services = await getFirebaseServices();
     if (!services) return [];
-    const { collection, getDocs, limit, query, where } = await import(
-      'firebase/firestore'
-    );
-    const snap = await getDocs(
-      query(collection(services.db, 'marketReceipts'), where('actorUid', '==', uid), limit(MY_RECEIPTS_FETCH_LIMIT))
+    const { collection, documentId, getDocs, limit, orderBy, query, startAfter, where } =
+      await import('firebase/firestore');
+    const colRef = collection(services.db, 'marketReceipts');
+    const docs = await collectAllCursorPages(
+      MY_RECEIPTS_FETCH_LIMIT,
+      async (cursor: QueryDocumentSnapshot | null) => {
+        const constraints: QueryConstraint[] = [
+          where('actorUid', '==', uid),
+          orderBy('createdAtMs', 'asc'),
+          orderBy(documentId(), 'asc'),
+          ...(cursor ? [startAfter(cursor)] : []),
+          limit(MY_RECEIPTS_FETCH_LIMIT),
+        ];
+        const snap = await getDocs(query(colRef, ...constraints));
+        return {
+          items: snap.docs,
+          cursor: snap.docs.at(-1) ?? null,
+          docCount: snap.size,
+        };
+      }
     );
     const out: MarketReceipt[] = [];
-    snap.forEach((d) => {
+    for (const d of docs) {
       const valid = validateMarketReceipt({ id: d.id, ...d.data() });
       if (valid) out.push(valid);
-    });
-    out.sort((a, b) => a.createdAtMs - b.createdAtMs);
+    }
+    out.sort((a, b) =>
+      a.createdAtMs !== b.createdAtMs
+        ? a.createdAtMs - b.createdAtMs
+        : a.id.localeCompare(b.id)
+    );
     return out;
   } catch {
     return [];
@@ -873,12 +963,8 @@ export async function listResource(
     // 2) List from escrow. Pre-fetch candidate ids for the cap check.
     const services = await getFirebaseServices();
     if (!services) return { ok: false, errorAr: 'تعذر الاتصال بالسوق العالمي' };
-    const { collection, getDocs, limit, query, where } = await import('firebase/firestore');
-    const existingSnap = await getDocs(
-      query(collection(services.db, 'marketListings'), where('sellerUid', '==', params.uid), limit(MY_MARKET_FETCH_LIMIT))
-    );
-    const candidateIds: string[] = [];
-    existingSnap.forEach((d) => candidateIds.push(d.id));
+    const existingDocs = await fetchMyMarketListingDocs(params.uid);
+    const candidateIds: string[] = existingDocs.map((d) => d.id);
     const listingId = listingDocId(params.uid, key);
     const safeName = sanitizeDisplayText(
       params.sellerNameAr, 'مملكة نور الشعب', MAX_KINGDOM_NAME_LENGTH
@@ -1129,17 +1215,14 @@ export async function checkMarketReturnsDue(
   try {
     const services = await getFirebaseServices();
     if (!services) return { returned: {}, expiredCount: 0, receiptIds: [], items: [] };
-    const { collection, getDocs, limit, query, where } = await import('firebase/firestore');
-    const mySnap = await getDocs(
-      query(collection(services.db, 'marketListings'), where('sellerUid', '==', uid), limit(MY_MARKET_FETCH_LIMIT))
-    );
+    const myDocs = await fetchMyMarketListingDocs(uid);
     const expiredIds: string[] = [];
-    mySnap.forEach((d) => {
+    for (const d of myDocs) {
       const data = d.data() as Partial<MarketListing>;
       if ((data.expiresDay ?? Infinity) <= currentWorldDay && (data.qty ?? 0) > 0) {
         expiredIds.push(d.id);
       }
-    });
+    }
     const returned: Partial<Record<TradedResourceKey, number>> = {};
     const receiptIds: string[] = [];
     const items: Array<{ resource: TradedResourceKey; qty: number; receiptId?: string }> = [];

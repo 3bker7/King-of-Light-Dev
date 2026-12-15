@@ -56,7 +56,7 @@ const hasIndex = (group: string, fields: string[]) =>
   indexes.indexes.some(
     (i) => i.collectionGroup === group && fields.every((f, n) => i.fields[n]?.fieldPath === f)
   );
-ok(hasIndex('marketListings', ['resource', 'expiresDay', 'unitPriceSilver']), 'market resource+expiry+price index');
+ok(hasIndex('marketListings', ['resource', 'unitPriceSilver', '__name__']), 'market resource+price+id cursor index');
 ok(hasIndex('marketListings', ['sellerUid', 'createdDay']), 'market seller index');
 ok(hasIndex('marketReceipts', ['actorUid', 'createdAtMs']), 'receipts owner index');
 ok(hasIndex('worldKingdoms', ['wx', 'wy']), 'world map position index');

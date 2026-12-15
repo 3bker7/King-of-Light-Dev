@@ -64,6 +64,7 @@ export const CURATED = [
   'tests/v3246-advisor-locked-building-test.ts',
   'tests/v3247-honest-player-text-test.ts',
   'tests/v3248-cloud-save-status-honesty-test.ts',
+  'tests/v3249-market-cursor-pagination-test.ts',
 ];
 
 function allLegacy() {
