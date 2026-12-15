@@ -618,6 +618,75 @@ export function kingdomStars(state: GameState): KingdomStars {
   return { stars, aspects };
 }
 
+// ── Stars / trust / influence honesty (V3.319) ─────────────────────
+/**
+ * One honest view of how the stars are calculated, what trust
+ * (reputation) actually does, and what influence means — derived
+ * from the same kingdomStars() the panel reads, plus the raw counts
+ * behind it. Declared limits, as the engine really is:
+ * - The five aspects weigh equally; stars are their average × 5,
+ *   rounded to half stars, so an aspect can move while the stars
+ *   stay put until the average crosses a half-star step.
+ * - The bourse-deal counter is the receipt book sequence: chain and
+ *   shop simulation deals mint receipts too, not only the player's
+ *   own buy/sell presses, so it can rise without the player trading.
+ * - The stars themselves are a displayed rating only: they unlock
+ *   nothing, pay nothing, change no price and attract nobody alone.
+ *   Reputation is separate and does have effects (household
+ *   defection, village joining, visa comparison); a citizen's
+ *   influence is his own standing weighting his opinion of the king,
+ *   not the kingdom's stars.
+ */
+export interface StarsTrustInfluenceView {
+  stars: number;
+  averagePercent: number;
+  reputation: number;
+  earnedTrustPercent: number;
+  arrears: number;
+  tradeDeals: number;
+  settledContracts: number;
+  villagesJoined: number;
+  linesAr: string[];
+}
+
+export function starsTrustInfluenceView(
+  state: GameState
+): StarsTrustInfluenceView {
+  const { stars, aspects } = kingdomStars(state);
+  const average =
+    aspects.reduce((s, a) => s + a.value, 0) / aspects.length;
+  const tradeDeals = state.bourseReceipts?.seq ?? 0;
+  const settledContracts = (state.supplyContracts ?? []).filter(
+    (c) => c?.status === 'settled'
+  ).length;
+  const villagesJoined = state.villagesJoined ?? 0;
+  const earnedTrustPercent = Math.round(
+    clamp01((state.reputation - 50) / 50) * 100
+  );
+
+  const linesAr = [
+    `الحساب: خمسة جوانب بوزن متساوٍ — اقتصاد وناس وتأثير في العالم وثقافة وخدمات وثقة — وكل جانب من صفر لمية. النجوم هي متوسطهم مضروب في خمسة ومقرب لأقرب نص نجمة. دلوقتي المتوسط ${Math.round(average * 100)}٪ والنجوم ${stars}، فممكن جانب يتحرك والنجوم تفضل زي ما هي لحد ما المتوسط يعبر خطوة نص نجمة.`,
+    'حد كل جانب: الاقتصاد ثروة المواطنين للفرد لحد 60 ذهب مضروبة في جودة التشغيل، والناس نمو السكان فوق عشرة التأسيس لحد مية ساكن مضروب في الرضا، والثقافة خمس خدمات شغالة بطاقمها ومش متدهورة ومسجد التأسيس وحده صفر.',
+    `التأثير في العالم: صفقات البورصة نص الجانب لحد 100 صفقة، وعقود التوريد المسوّاة 30٪ لحد 10 عقود، والقرى المنضمة 20٪ لحد 5 قرى. دلوقتي صفقات ${tradeDeals} وعقود مسوّاة ${settledContracts} وقرى ${villagesJoined}. العقد الموعود أو المسلّم أو المخلف صفر، المسوّى بس اللي بيتحسب.`,
+    'حد عدّاد الصفقات: هو عدّاد إيصالات البورصة، وصفقات سلاسل الإنتاج والمحلات في المحاكاة بتتسجل فيه كمان، مش صفقات شرائك وبيعك اليدوية بس، فممكن يزيد من غير ما تضغط شراء أو بيع.',
+    `الثقة: السمعة دلوقتي ${Math.round(state.reputation)} من 100 وبدايتها 50، والثقة المكتسبة في النجوم هي اللي فوق الخمسين بس (${earnedTrustPercent}٪). المتأخرات ${Math.round(state.arrears)} ذهب بتخصم من الثقة على قد حجمها، وعدم وجود متأخرات وحده ما بيمنحش نقاط.`,
+    'السمعة بتتحرك كل يوم ناحية رضا الناس، وببطء أكتر ناحية رأي المواطنين في الملك مرجح بنفوذ كل واحد — طبقته ومنصبه وثروته وعيلته وأحداث حياته المسجلة. نفوذ المواطن ده مكانته هو ووزن رأيه، مش نجوم المملكة.',
+    'حد الأثر: النجوم نفسها تقييم معروض بس — ما بتفتحش مبنى ولا بتدي جائزة ولا بتغير سعر ولا بتجذب ناس لوحدها. السمعة منفصلة عنها ولها آثارها: بتأثر في انشقاق الأسر، وانضمام القرى محتاج سمعة 55 على الأقل، وطلبات التأشيرة بتقارن سمعة الجار بسمعتك.',
+  ];
+
+  return {
+    stars,
+    averagePercent: Math.round(average * 100),
+    reputation: Math.round(state.reputation),
+    earnedTrustPercent,
+    arrears: state.arrears,
+    tradeDeals,
+    settledContracts,
+    villagesJoined,
+    linesAr,
+  };
+}
+
 // ── Civil registry honesty (V3.313) ────────────────────────────────
 /** Row status in the registry list: a child or a pensioner without a
  *  seat is NOT «بلا عمل» — unemployment in this engine is a working-

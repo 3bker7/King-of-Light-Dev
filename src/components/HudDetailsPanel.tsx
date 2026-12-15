@@ -8,6 +8,7 @@ import {
   populationDashboard,
   satisfactionMigrationView,
   satisfactionReasons,
+  starsTrustInfluenceView,
   type SatisfactionFixTarget,
 } from '../game/hudDetails';
 import { computeEmploymentCounts } from '../game/workerCounts';
@@ -20,7 +21,7 @@ const TITLES: Record<HudDetailKind, string> = {
   gold: 'سجل الذهب — الوارد والصادر',
   population: 'لوحة السكان',
   satisfaction: 'رضا الناس: ليه؟ وإزاي تصلحه؟',
-  stars: 'نجوم المملكة — تأثيرها في العالم',
+  stars: 'النجوم — حساب وثقة ونفوذ',
 };
 
 /**
@@ -347,6 +348,7 @@ function SatisfactionBody({
 
 function StarsBody({ state }: { state: GameState }) {
   const { stars, aspects } = kingdomStars(state);
+  const view = starsTrustInfluenceView(state);
   return (
     <div>
       <div className="flex items-center justify-center gap-1 mb-1" aria-label={`${stars} نجوم`}>
@@ -384,6 +386,16 @@ function StarsBody({ state }: { state: GameState }) {
               />
             </div>
             <div className="text-[12px] font-bold text-[#6F5C43]">{a.detailAr}</div>
+          </li>
+        ))}
+      </ul>
+      <ul className="space-y-1.5 mt-3">
+        {view.linesAr.map((line, i) => (
+          <li
+            key={i}
+            className="rounded-lg bg-white/60 border border-[#E2D3AC] px-2.5 py-2 text-[12px] font-bold leading-snug"
+          >
+            {line}
           </li>
         ))}
       </ul>

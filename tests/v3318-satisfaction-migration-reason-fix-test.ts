@@ -1,4 +1,4 @@
-// V3.318 — satisfaction, migration and fix honesty: one view
+// V3.319 — satisfaction, migration and fix honesty: one view
 // declares the weighted needs, weakest-basic and hunger caps,
 // arrears deduction, daily shrink/growth thresholds and conditions,
 // and monthly household defection stages/recovery/exit. Reason
@@ -33,7 +33,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.318', `version stamped V3.318 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.319', `version stamped V3.319 (${GAME_VERSION})`);
 ok(WEIGHT_FOOD === 0.45 && WEIGHT_WATER === 0.2
   && WEIGHT_HOUSING === 0.2 && WEIGHT_ENTERTAINMENT === 0.15
   && HUNGER_SATISFACTION_CAP === 30
