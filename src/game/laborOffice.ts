@@ -2,6 +2,13 @@ import { THEMES, WAGE_BY_THEME } from './constants';
 import { MIN_WORK_SEEKING_AGE_YEARS, ageYears, getTopAttribute } from './citizens';
 import { computeStaffing, makeSlotKey } from './production';
 import { applyWageTaxTransform, DEFAULT_TAX_POLICY } from './taxPolicy';
+import {
+  SKILL_LEVEL_MAX,
+  SKILL_LEVEL_PER_MONTH,
+  practiceMonthsFor,
+  skillLevelForPractice,
+} from './skills';
+import { computeWorkerCounts, type WorkerCounts } from './workerCounts';
 import type {
   Citizen,
   CitizenAttrKey,
@@ -646,5 +653,109 @@ export function distributePayrollToCitizens(
     unheldSlots,
     taxWithheld,
     grantsPaid,
+  };
+}
+
+export interface JobsSkillUnemploymentView {
+  counts: WorkerCounts;
+  cvs: CitizenCV[];
+  seekers: number;
+  seniorSeekers: number;
+  unemployedWithoutCv: number;
+  longestWaitMonths: number;
+  crownWorkers: number;
+  privateWorkers: number;
+  skilledWorkers: number;
+  masterWorkers: number;
+  linesAr: string[];
+}
+
+/**
+ * V3.315: one honest jobs view — seat, skill and unemployment
+ * exactly as matching grants them. A seat is a named citizen in a
+ * real current workplace (workerCounts), never the production
+ * engine's staffed capacity; unemployment counts working-age
+ * citizens (18–64) without such a seat, which is not the active-CV
+ * seeker count (a senior may seek and may be seated, and a
+ * working-age citizen without a filed CV is still unemployed).
+ * Earned practice raises production pace only: it is not part of
+ * the hiring score and grants no promotion. Limits declared: no
+ * guaranteed job date and no recorded individual rejection reason.
+ */
+export function jobsSkillUnemploymentView(
+  citizens: Citizen[],
+  cubes: Cube[],
+  population: number,
+  totalMonths: number
+): JobsSkillUnemploymentView {
+  const counts = computeWorkerCounts(cubes, citizens, population, totalMonths);
+  const cvs = getActiveCVs(citizens, totalMonths);
+  const citizenById = new Map<number, Citizen>();
+  for (const c of citizens) {
+    if (!citizenById.has(c.id)) citizenById.set(c.id, c);
+  }
+  const seekerIds = new Set(cvs.map((cv) => cv.citizenId));
+  let seniorSeekers = 0;
+  let workingAgeSeekers = 0;
+  for (const id of seekerIds) {
+    const c = citizenById.get(id);
+    if (!c) continue;
+    const age = ageYears(c, totalMonths);
+    if (age >= 65) seniorSeekers += 1;
+    else if (age >= MIN_WORK_SEEKING_AGE_YEARS) workingAgeSeekers += 1;
+  }
+  const unemployedWithoutCv = Math.max(
+    0,
+    counts.unemployed - workingAgeSeekers
+  );
+  const longestWaitMonths = cvs.reduce(
+    (max, cv) => Math.max(max, cv.waitingMonths),
+    0
+  );
+
+  let crownWorkers = 0;
+  let privateWorkers = 0;
+  let skilledWorkers = 0;
+  let masterWorkers = 0;
+  for (const crew of counts.bySlot.values()) {
+    for (const worker of crew) {
+      if (typeof worker.employerId === 'number') privateWorkers += 1;
+      else crownWorkers += 1;
+      const practice = practiceMonthsFor(worker, worker.jobThemeId);
+      if (practice > 0) skilledWorkers += 1;
+      if (skillLevelForPractice(practice) >= SKILL_LEVEL_MAX) {
+        masterWorkers += 1;
+      }
+    }
+  }
+
+  const ratePct = Math.round(counts.employmentRate * 100);
+  const linesAr = [
+    counts.needed === 0
+      ? 'مكان العمل: مفيش مقاعد عمل مطلوبة في مباني قائمة دلوقتي.'
+      : `مكان العمل: المطلوب ${counts.needed} مقعد في مباني المملكة ومشروعات المواطنين، والمعيّن فعليًا ${counts.registered} مواطن في أماكن حقيقية (${crownWorkers} في منشآت المملكة و${privateWorkers} عند مواطنين)، والشاغر ${counts.vacant}. مقاعد المنشآت المشغّلة عند محرك الإنتاج ${counts.staffedCapacity}، ودي سعة تشغيل مش عدد ناس، فممكن تختلف عن المعيّنين.`,
+    `التعيين: كل مواطن له مكان واحد، وطاقم المنشأة بحد عدد عمالها، والتوزيع بيمر على المنشآت بالدور قبل ما أي منشأة تاخد زيادة. المطابقة شغالة كل يوم وآخر الشهر، مش مطلع الشهر بس. الاختيار بكفاءة صفات مناسبة للمهنة و${LABOR_WAITING_BONUS_PER_MONTH} نقطة عن كل شهر انتظار في السيرة؛ المهارة المكتسبة بالممارسة مش داخلة في أولوية التعيين.`,
+    `البطالة: سن الشغل ١٨–٦٤ عددهم ${counts.workingAge}، واللي بلا مكان معيّن ${counts.unemployed}، ونسبة التشغيل ${ratePct}٪. الباحثون بسيرة نشطة ${seekerIds.size}${seniorSeekers > 0 ? ` منهم ${seniorSeekers} فوق ٦٤` : ''}${longestWaitMonths > 0 ? ` وأطول انتظار ${longestWaitMonths} شهر` : ''}. العاطل والباحث مش نفس العدد: الطفل وكبير السن مش عاطلين في النسبة، لكن كبير السن ممكن يتعيّن ويتحسب بيشتغل لو قاعد في مكان حقيقي${unemployedWithoutCv > 0 ? `، وفيه ${unemployedWithoutCv} عاطل لسه سيرته مش نشطة` : ''}.`,
+    `المهارة: شهر شغل فعلي في المهنة بيزوّد ${SKILL_LEVEL_PER_MONTH} نقاط، والحد ${SKILL_LEVEL_MAX} بعد ${SKILL_LEVEL_MAX / SKILL_LEVEL_PER_MONTH} شهر. سرعة الطاقم بتزيد بمتوسط مهارة أفراده لحد +٥٠٪، واللي اتعيّن على آخر الشهر ما بياخدش شهر ممارسة إلا بعد ما يشتغله فعلًا. مهنة جديدة تبدأ من صفر والمهارة القديمة محفوظة. عندك ${skilledWorkers} عامل عندهم ممارسة في مهنتهم الحالية، منهم ${masterWorkers} وصلوا للحد الكامل. المهارة بتسرّع الإنتاج بس؛ مش ترقية ولا مكان أعلى ولا أولوية تعيين.`,
+    `حدود التعيين: العامل القاعد ما بيطلعش عشان منتظر أقدم منه؛ لازم منافس أكفأ منه بفرق ${LABOR_REPLACEMENT_THRESHOLD} نقطة فوق أضعف فرد في الطاقم وأقدميته (لحد ${LABOR_TENURE_BONUS_MAX}). مفيش معاد مضمون لشغل، ومفيش سبب رفض فردي مسجل لكل باحث.`,
+  ];
+  if (counts.staleRecords > 0) {
+    linesAr.push(
+      `فيه ${counts.staleRecords} قيد عمل قديم ما عادش مكانًا حقيقيًا، ودول مش محسوبين شغل في العرض ده.`
+    );
+  }
+
+  return {
+    counts,
+    cvs,
+    seekers: seekerIds.size,
+    seniorSeekers,
+    unemployedWithoutCv,
+    longestWaitMonths,
+    crownWorkers,
+    privateWorkers,
+    skilledWorkers,
+    masterWorkers,
+    linesAr,
   };
 }

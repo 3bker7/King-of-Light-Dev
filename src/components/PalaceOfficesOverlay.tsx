@@ -28,8 +28,7 @@ import {
   getCemeteryStats,
 } from '../game/inheritance';
 import { housingCapacityView } from '../game/housingOffice';
-import { getActiveCVs } from '../game/laborOffice';
-import { computeWorkerCounts } from '../game/workerCounts';
+import { jobsSkillUnemploymentView } from '../game/laborOffice';
 import { flooredWage } from '../game/payroll';
 import { wageMarketLines } from '../game/wagePressure';
 import { countMarriageEligibleSingles } from '../game/marriageOffice';
@@ -514,10 +513,6 @@ export function PalaceOfficesOverlay({
     departureRecord.length - MAX_ETERNAL_DISPLAY_ROWS
   );
 
-  const activeCvs = useMemo(
-    () => getActiveCVs(citizens, totalMonths),
-    [citizens, totalMonths]
-  );
 
   // Mizan م4: the labour market's wage lines — one per profession
   // with a standing building, priced through the same flooredWage
@@ -533,13 +528,21 @@ export function PalaceOfficesOverlay({
     [citizens, state.cubes, totalMonths, state.wagePressure]
   );
 
-  // One worker-count source for every screen (workerCounts.ts):
-  // registered = named citizens seated on a live cube/slot/theme;
-  // a stale jobThemeId on a demolished building counts nowhere.
-  const workerCounts = useMemo(
-    () => computeWorkerCounts(state.cubes, citizens, state.population, state.totalMonths),
-    [state.cubes, citizens, state.population, state.totalMonths]
+  // V3.315: one honest jobs view — seat, skill and unemployment
+  // from the same counts matching grants; the CV list and the
+  // by-workplace roster below read it too.
+  const jobsView = useMemo(
+    () =>
+      jobsSkillUnemploymentView(
+        citizens,
+        state.cubes,
+        state.population,
+        totalMonths
+      ),
+    [citizens, state.cubes, state.population, totalMonths]
   );
+  const activeCvs = jobsView.cvs;
+  const workerCounts = jobsView.counts;
   const holdersByTheme = workerCounts.byTheme;
 
   const housingView = useMemo(
@@ -675,6 +678,19 @@ export function PalaceOfficesOverlay({
         <div className="flex-1 overflow-y-auto parchment-scroll p-3.5 space-y-3 text-xs">
           {activeTab === 'labor' && (
             <>
+              <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1.5">
+                <div className="font-extrabold text-[#2B2118]">
+                  الوظائف — مكان ومهارة وبطالة
+                </div>
+                {jobsView.linesAr.map((line) => (
+                  <div
+                    key={line}
+                    className="text-[11px] font-bold text-[#4F3F2B]"
+                  >
+                    {line}
+                  </div>
+                ))}
+              </div>
               {/* V3.307: minister honesty — no appointment, budget or
                   delegated decisions exist yet; the card says who
                   actually decides instead of implying an office. */}
@@ -806,7 +822,7 @@ export function PalaceOfficesOverlay({
                 </p>
                 {holdersByTheme.length === 0 ? (
                   <p className="text-[11px] text-[#8A7759]">
-                    لم يُعيَّن عمال بعد — يجري التوزيع في مطلع كل شهر.
+                    لم يُعيَّن عمال بعد — المطابقة شغالة كل يوم وآخر الشهر لما يتوفر مكان وباحث.
                   </p>
                 ) : (
                   <div className="grid grid-cols-2 gap-1.5">

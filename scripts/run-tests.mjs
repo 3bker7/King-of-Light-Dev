@@ -130,6 +130,7 @@ export const CURATED = [
   'tests/v3312-login-day-hour-claim-test.ts',
   'tests/v3313-civil-registry-citizen-family-work-test.ts',
   'tests/v3314-housing-house-capacity-waiting-test.ts',
+  'tests/v3315-jobs-seat-skill-unemployment-test.ts',
 ];
 
 function allLegacy() {
