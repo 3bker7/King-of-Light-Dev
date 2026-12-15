@@ -4442,6 +4442,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         }
         onFixHint={handleFixHint}
         onExecuteRemedy={handleExecuteRemedy}
+        onCancelShipment={(jobId) => dispatch({ type: 'CANCEL_SHIPMENT', jobId })}
         onBuyMaterials={handleBuyMaterials}
         onBuildProducer={handleBuildProducer}
         onOpenOffice={(tab) => {

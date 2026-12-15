@@ -276,6 +276,22 @@ export interface WarehouseBatchLine {
   labelAr: string;
 }
 
+export interface WarehouseShipmentLine {
+  jobId: number;
+  good: StorageGood;
+  qty: number;
+  direction: 'in' | 'out';
+  /** Player-facing state: phase, wait reason, or moving. */
+  stateAr: string;
+  /** Calculated carrier wage share for this leg (silver). */
+  transportCostSilver: number;
+  /** True only for a replenishment leg the engine can cancel. */
+  cancellable: boolean;
+  /** Why it can/cannot be cancelled, in plain words. */
+  cancelAr: string;
+  labelAr: string;
+}
+
 export interface WarehouseHouseView {
   ownerAr: string;
   isPrivate: boolean;
@@ -285,6 +301,9 @@ export interface WarehouseHouseView {
   usedLitres: number;
   remainingAr: string;
   batches: WarehouseBatchLine[];
+  shipments: WarehouseShipmentLine[];
+  /** Honest transport-cost line: calculated, never deducted alone. */
+  transportCostAr: string;
   surplusExitOnly: boolean;
   surplusAr: string;
   ownerShopKeys: string[];
@@ -292,10 +311,61 @@ export interface WarehouseHouseView {
   kingWithdrawAr: string;
 }
 
+export interface WarehouseShipmentInput {
+  id: number;
+  resource: StorageGood;
+  amount: number;
+  direction: 'in' | 'out';
+  phase?: string;
+  carrierWaitReasonAr?: string;
+  routeWaitReasonAr?: string;
+  transportCostSilver?: number;
+  /** Frozen purchase-order total (silver) when the leg is a sale. */
+  orderPriceSilver?: number;
+}
+
+const SHIPMENT_PHASE_AR: Record<string, string> = {
+  to_source: 'العامل رايح للمخزن فاضي عشان يحمّل',
+  loading: 'بيتحمّل دلوقتي',
+  to_dest: 'في الطريق للمحل',
+  unloading: 'بيتفرّغ دلوقتي',
+  returning: 'راجعة للمخزن بعد الإلغاء',
+  return_blocked: 'راجعة ومستنية مكان يفضى في المخزن',
+};
+
+export function warehouseShipmentLine(job: WarehouseShipmentInput): WarehouseShipmentLine {
+  const nameAr = GOOD_PHYSICAL[job.resource]?.nameAr ?? job.resource;
+  const waitAr = job.carrierWaitReasonAr ?? job.routeWaitReasonAr;
+  const stateAr = waitAr
+    ?? (job.phase ? SHIPMENT_PHASE_AR[job.phase] ?? 'في الطريق' : 'في الطريق');
+  const cancellable = !!job.phase && job.phase !== 'unloading'
+    && job.phase !== 'returning' && job.phase !== 'return_blocked';
+  const cancelAr = cancellable
+    ? 'تقدر تلغيها: البضاعة ترجع متاحة في مخزن صاحبها ومش بتضيع.'
+    : job.phase === 'unloading'
+      ? 'مش هينفع تلغيها: التفريغ بدأ، استنى يخلص.'
+      : job.phase === 'returning' || job.phase === 'return_blocked'
+        ? 'دي أصلًا راجعة للمخزن بعد إلغاء.'
+        : 'دي شحنة بيع ماشية بين مالكين، مفيش إلغاء بعد خروجها.';
+  const cost = Math.max(0, job.transportCostSilver ?? 0);
+  return {
+    jobId: job.id,
+    good: job.resource,
+    qty: job.amount,
+    direction: job.direction,
+    stateAr,
+    transportCostSilver: cost,
+    cancellable,
+    cancelAr,
+    labelAr: `${job.direction === 'in' ? 'جاية للمخزن' : 'طالعة من المخزن'}: ${nameAr} × ${job.amount} — ${stateAr}`,
+  };
+}
+
 export function warehouseHouseView(args: {
   warehouse: StorageFacility;
   facilities: readonly StorageFacility[];
   inbound: readonly { resource: StorageGood; amount: number; fromKey: string; phase?: string }[];
+  shipments?: readonly WarehouseShipmentInput[];
   ownerNameAr: string | null;
 }): WarehouseHouseView {
   const wh = args.warehouse;
@@ -323,6 +393,8 @@ export function warehouseHouseView(args: {
     })),
   ];
   const kingAuth = authorizeStorageUse({ actorOwner: 'treasury', facility: wh, tick: 0 });
+  const shipments = (args.shipments ?? []).map(warehouseShipmentLine);
+  const totalCost = shipments.reduce((a, s) => a + s.transportCostSilver, 0);
   return {
     ownerAr: isPrivate
       ? `صاحب المخزن: ${args.ownerNameAr ?? 'مواطن من الشعب'}`
@@ -334,6 +406,15 @@ export function warehouseHouseView(args: {
     usedLitres: Math.round((used.volumeMl / 1000) * 10) / 10,
     remainingAr: signedCapacityAr(remaining),
     batches,
+    shipments,
+    // V3.299 honesty: the leg cost is the carrier's calculated wage
+    // share, recorded on the job — it is NOT deducted from the
+    // treasury or the goods owner, and never appears as its own
+    // gold-ledger line. A cross-owner leg settles its frozen goods
+    // price only; an internal leg is free. Say exactly that.
+    transportCostAr: shipments.length === 0
+      ? 'مفيش شحنات ماشية دلوقتي. نقل البضاعة جوه ملك صاحبها من غير تمن، وتكلفة الرحلة المحسوبة حصة أجر الحمّال بس ومش بتتخصم لوحدها.'
+      : `تكلفة رحلات الشحنات دي محسوبة ${totalCost} فضة — دي حصة أجر الحمّال للرحلة، مش بتتخصم لوحدها من الخزينة ولا من صاحب البضاعة ومش بتظهر سطر لوحدها في دفتر الذهب. النقل جوه ملك صاحب واحد من غير تمن، وشحنة البيع بين مالكين بيتدفع تمن بضاعتها المتفق عليه بس.`,
     surplusExitOnly,
     surplusAr: surplusExitOnly
       ? 'فوق السعة: خروج بس لحد ما يرجع جوه 40 كيلو/80 لتر، ومفيش حاجة بتتصادر.'

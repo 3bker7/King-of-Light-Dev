@@ -318,6 +318,7 @@ import {
 } from './placementValidity';
 import {
   advanceChainTick,
+  cancelReplenishmentJob,
   capHideToDocumentedCycles,
   createEmptyChainState,
   sanitizeChainStateOnHydrate,
@@ -2466,6 +2467,7 @@ type GameActionBase =
       alliedCount: number;
     }
   | { type: 'CANCEL_MATERIAL_REQUEST'; requestId: string }
+  | { type: 'CANCEL_SHIPMENT'; jobId: number }
   | {
       type: 'RESOLVE_LAND_REQUEST';
       requestId: string;
@@ -5333,6 +5335,19 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         ...res.state,
         toasts: appendToasts(res.state.toasts, [
           createToast(res.messageAr, res.ok ? 'success' : 'warning'),
+        ]),
+      };
+    }
+    case 'CANCEL_SHIPMENT': {
+      // V3.299: the engine cancel finally reaches the player. Goods
+      // never vanish: before loading the reservation releases, after
+      // loading the carrier returns (or waits for return room).
+      const res = cancelReplenishmentJob(state.chains, action.jobId);
+      return {
+        ...state,
+        chains: res.chains,
+        toasts: appendToasts(state.toasts, [
+          createToast(res.reasonAr, res.ok ? 'success' : 'warning'),
         ]),
       };
     }

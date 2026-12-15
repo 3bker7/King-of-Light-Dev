@@ -153,6 +153,7 @@ interface InspectorProps {
   /** Actionable deep-links: execute any remedy action (placement, bourse,
    * bank, office, kingdom card) from an in-text remedy link. */
   onExecuteRemedy?: (action: AdvisorAction) => void;
+  onCancelShipment?: (jobId: number) => void;
   onBuyMaterials?: (items: Partial<Record<TradedResourceKey, number>>) => void;
   onBuildProducer?: (resource: TradedResourceKey) => void;
   onOpenOffice?: (tab: PalaceOfficeTab) => void;
@@ -245,6 +246,7 @@ interface SlotCardProps {
   onFixHint?: (themeId: ThemeId) => void;
   onSelectCitizen?: (citizenId: number) => void;
   onExecuteRemedy?: (action: AdvisorAction) => void;
+  onCancelShipment?: (jobId: number) => void;
   isDeveloper?: boolean;
 }
 
@@ -263,6 +265,7 @@ function SlotCard({
   onFixHint,
   onSelectCitizen,
   onExecuteRemedy,
+  onCancelShipment,
   isDeveloper = false,
 }: SlotCardProps) {
   const def = THEMES[themeId];
@@ -1016,7 +1019,7 @@ function SlotCard({
         <ShopHousePanel state={gameState} cube={cube} slot={slot} />
       )}
       {gameState && themeId === 'warehouse_bldg' && (
-        <WarehouseHousePanel state={gameState} cube={cube} slot={slot} />
+        <WarehouseHousePanel state={gameState} cube={cube} slot={slot} onCancelShipment={onCancelShipment} />
       )}
 
       {/* V5 Prompt 12: clinic panel — medicine stock, doctor, last
@@ -1123,6 +1126,7 @@ export function Inspector({
   onClosePrivateProject,
   onFixHint,
   onExecuteRemedy,
+  onCancelShipment,
   onBuyMaterials,
   onBuildProducer,
   onOpenOffice,
@@ -2742,6 +2746,7 @@ export function Inspector({
                         onFixHint={onFixHint}
                         onSelectCitizen={onSelectCitizen}
                         onExecuteRemedy={onExecuteRemedy}
+                        onCancelShipment={onCancelShipment}
                         isDeveloper={isDeveloper}
                       />
                       {/* Chain Step 3, element 2 (M4/M5): the business's
@@ -2940,6 +2945,7 @@ export function Inspector({
               onFixHint={onFixHint}
               onSelectCitizen={onSelectCitizen}
               onExecuteRemedy={onExecuteRemedy}
+              onCancelShipment={onCancelShipment}
               isDeveloper={isDeveloper}
             />
           ) : (
@@ -2961,6 +2967,7 @@ export function Inspector({
                 onFixHint={onFixHint}
                 onSelectCitizen={onSelectCitizen}
                 onExecuteRemedy={onExecuteRemedy}
+                onCancelShipment={onCancelShipment}
               />
               {selectedCube.secondThemeId ? (
                 <SlotCard
@@ -2980,6 +2987,7 @@ export function Inspector({
                   onFixHint={onFixHint}
                   onSelectCitizen={onSelectCitizen}
                   onExecuteRemedy={onExecuteRemedy}
+                  onCancelShipment={onCancelShipment}
                 />
               ) : (
                 <div className="p-2.5 rounded-xl bg-[#F5EAD0] border border-dashed border-[#D3BE8F] space-y-2 text-[11px] font-bold text-[#6F5C43]">

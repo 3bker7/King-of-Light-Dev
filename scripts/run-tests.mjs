@@ -114,6 +114,7 @@ export const CURATED = [
   'tests/v3296-advisor-stale-satisfaction-cause-test.ts',
   'tests/v3297-bank-rejection-source-test.ts',
   'tests/v3298-clinic-restock-shortfall-tools-test.ts',
+  'tests/v3299-warehouse-shipment-cost-cancel-test.ts',
 ];
 
 function allLegacy() {

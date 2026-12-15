@@ -4902,7 +4902,7 @@ export function cancelReplenishmentJob(
       : j);
     return {
       chains: { ...chains, jobs }, ok: true, blocked: true,
-      reasonAr: `return_blocked: إلغاء بعد التحميل ولا مكان عودة — مخزن المالك ${capacity.weightGrams / 1000} كجم/${capacity.volumeMl / 1000} لتر ومخزونه + المحجوز الوارد (${(others.weightGrams / 1000).toFixed(1)} كجم) لا يتركان مكانًا للحمل ${stamp.incomingReservedKg} كجم؛ الحمل يبقى مع العامل وحجزه (incomingReservedKg) بأولوية على رف العودة حتى يفرغ مكان — لا اختفاء ولا تسليم وهمي`,
+      reasonAr: `اتلغت بعد التحميل ومفيش مكان عودة دلوقتي: مخزن صاحبها سعته ${capacity.weightGrams / 1000} كيلو/${capacity.volumeMl / 1000} لتر، والموجود فيه والجاي في الطريق (${(others.weightGrams / 1000).toFixed(1)} كيلو) مش سايبين مكان للحمل ${stamp.incomingReservedKg} كيلو. الحمل يفضل مع العامل ومكانه محجوز بأولوية لحد ما يفضى مكان — البضاعة مش بتضيع ومش بتتسلم بالوهم.`,
     };
   }
   if (job.phase === 'to_source' || job.phase === 'loading') {
@@ -4913,7 +4913,7 @@ export function cancelReplenishmentJob(
     return {
       chains: { ...chains, stores, jobs: chains.jobs.filter((j) => j.id !== jobId) },
       ok: true, blocked: false,
-      reasonAr: 'إلغاء قبل التحميل: فُك حجز سعة الوجهة (incomingReservedKg) وعادت البضاعة متاحة في مخزن مالكها',
+      reasonAr: 'اتلغت قبل التحميل: مكانها المحجوز في المحل اتفك، والبضاعة رجعت متاحة في مخزن صاحبها.',
     };
   }
   const jobs = chains.jobs.map((j) => j.id === jobId
@@ -4923,7 +4923,7 @@ export function cancelReplenishmentJob(
     : j);
   return {
     chains: { ...chains, jobs }, ok: true, blocked: false,
-    reasonAr: 'إلغاء بعد التحميل: العامل يعود بالحمل لمخزن المالك وحجز سعته منقول لرف العودة — لا اختفاء ولا تسليم وهمي',
+    reasonAr: 'اتلغت بعد التحميل: العامل راجع بالحمل لمخزن صاحبه ومكانه محجوز هناك — البضاعة مش بتضيع ومش بتتسلم بالوهم.',
   };
 }
 

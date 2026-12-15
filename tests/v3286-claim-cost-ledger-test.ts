@@ -16,7 +16,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.298', `version stamped V3.292 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.299', `version stamped V3.292 (${GAME_VERSION})`);
 ok(goalRewardCostAr(1000) === '10 ذهب', 'cost text exact gold');
 ok(goalRewardCostAr(250) === '2 ذهب و50 فضة', 'cost text gold+silver');
 ok(goalRewardCostAr(40) === '40 فضة', 'cost text silver only');

@@ -55,8 +55,11 @@ export function ShopHousePanel({
 }
 
 export function WarehouseHousePanel({
-  state, cube, slot,
-}: { state: GameState; cube: Cube; slot: SlotIndex }) {
+  state, cube, slot, onCancelShipment,
+}: {
+  state: GameState; cube: Cube; slot: SlotIndex;
+  onCancelShipment?: (jobId: number) => void;
+}) {
   const key = makeSlotKey(cube.id, slot);
   const facilities = deriveStorageFacilities(state.cubes, state.chains.stores, makeSlotKey);
   const warehouse = facilities.find((f) => f.key === key);
@@ -71,6 +74,19 @@ export function WarehouseHousePanel({
     inbound: state.chains.jobs
       .filter((j) => j.toKey === key)
       .map((j) => ({ resource: j.resource, amount: j.amount, fromKey: j.fromKey, phase: j.phase })),
+    shipments: state.chains.jobs
+      .filter((j) => j.fromKey === key || j.toKey === key)
+      .map((j) => ({
+        id: j.id,
+        resource: j.resource,
+        amount: j.amount,
+        direction: j.toKey === key ? 'in' as const : 'out' as const,
+        phase: j.phase,
+        carrierWaitReasonAr: j.carrierWaitReasonAr,
+        routeWaitReasonAr: j.routeWaitReasonAr,
+        transportCostSilver: j.transportCostSilver,
+        orderPriceSilver: j.order?.priceSilver,
+      })),
     ownerNameAr: ownerName,
   });
   return (
@@ -90,6 +106,27 @@ export function WarehouseHousePanel({
         view.batches.map((b, i) => <div key={`${b.good}-${i}`}>{b.labelAr}</div>)
       )}
       <div>{view.ownerShopsAr}</div>
+      {view.shipments.length > 0 && (
+        <div className="space-y-1">
+          <div className="text-[#14524A] font-extrabold">الشحنات</div>
+          {view.shipments.map((s) => (
+            <div key={s.jobId} className="rounded-lg bg-white/60 border border-[#E3D3AC] p-1.5 space-y-0.5">
+              <div className="tabular-nums-latin">{s.labelAr}</div>
+              <div className="text-[10px] text-[#6F5C43]">{s.cancelAr}</div>
+              {s.cancellable && onCancelShipment && (
+                <button
+                  type="button"
+                  onClick={() => onCancelShipment(s.jobId)}
+                  className="py-1 px-2 rounded-lg bg-[#A83629] hover:bg-[#8E2A1F] text-white text-[11px] font-extrabold transition-colors"
+                >
+                  إلغاء الشحنة
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="text-[10px] text-[#6F5C43]">{view.transportCostAr}</div>
       <div className="text-[10px] text-[#6F5C43]">{view.kingWithdrawAr}</div>
     </div>
   );
