@@ -101,6 +101,25 @@ export const STARTING_FOUNDING_HOUSES2_ROW = 11;
 export const STARTING_FOUNDING_HOUSES2_COL = 9;
 export const STARTING_WELL_ROW = 11;
 export const STARTING_WELL_COL = 10;
+// AUD-21 founding employment (2026-12-15): the V3.240 layout seated
+// only 5 founders (palace guard 2 + farm 2 + food shop 1) while
+// every founding population carries 6-10 work-eligible citizens
+// (age >= 18 with a filed CV; measured max 10 across seeds
+// 1..5000, classic 6), so eligible founders always started
+// jobless. Five more REAL seats stand at genesis, exactly enough
+// for the measured maximum and no surplus: a complete level-1
+// bread chain that runs from the starting stores (seeds + water
+// -> wheat farm 2 -> mill 1 -> bakery 1 -> bread for the shops)
+// plus a second broker shop 1. The wheat farm and mill stand on
+// their own founding plots west of the owned block (the mosque
+// precedent); the bakery (half) shares the well cube and the
+// second shop (half) shares the signal-tower cube. This layout
+// was the only ring placement whose door audit stays clean:
+// 15 doors, 0 unreachable, cube 143 still the empty bridge.
+export const STARTING_WHEAT_FARM_ROW = 11;
+export const STARTING_WHEAT_FARM_COL = 8;
+export const STARTING_MILL_ROW = 10;
+export const STARTING_MILL_COL = 8;
 
 // Expansion & Distance Pricing (WP3)
 export const CUBE_PURCHASE_BASE_COST = 30;

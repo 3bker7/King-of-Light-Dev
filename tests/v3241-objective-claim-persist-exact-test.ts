@@ -1,4 +1,4 @@
-// V3.241: level-objective claim fixes found by code inspection.
+// V3.242: level-objective claim fixes found by code inspection.
 // (1) A ready-but-unpressed objective reward must survive save/load
 //     (rewardReady persisted through hydrate), while an OLD save with
 //     no rewardReady field counts as already paid and never re-claims.
@@ -19,7 +19,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.241', `version stamped V3.241 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.242', `version stamped V3.242 (${GAME_VERSION})`);
 
 const T = Date.UTC(2026, 11, 15, 12);
 const base = createFreshGameState(T, 11, createSeededRng(11));

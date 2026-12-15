@@ -45,6 +45,10 @@ import {
   STARTING_FOUNDING_HOUSES2_ROW,
   STARTING_WELL_COL,
   STARTING_WELL_ROW,
+  STARTING_WHEAT_FARM_COL,
+  STARTING_WHEAT_FARM_ROW,
+  STARTING_MILL_COL,
+  STARTING_MILL_ROW,
   GENESIS_MINIMUM_WAGE_GOLD,
   ISTISNA_COLLATERAL_ID,
   MINIMUM_WAGE_DECREE_MAX,
@@ -567,7 +571,11 @@ export function createInitialCubes(now: number): Cube[] {
       const key = `${row},${col}`;
       const isOwned =
         (row >= START_OWNED_MIN_ROW && col >= START_OWNED_MIN_COL) ||
-        (row === STARTING_MOSQUE_ROW && col === STARTING_MOSQUE_COL);
+        (row === STARTING_MOSQUE_ROW && col === STARTING_MOSQUE_COL) ||
+        // AUD-21 founding employment plots (wheat farm + mill west
+        // of the owned block, like the mosque's own founding plot).
+        (row === STARTING_WHEAT_FARM_ROW && col === STARTING_WHEAT_FARM_COL) ||
+        (row === STARTING_MILL_ROW && col === STARTING_MILL_COL);
       const isPalace =
         row === STARTING_PALACE_ROW && col === STARTING_PALACE_COL;
       const isStartingHouses =
@@ -594,6 +602,13 @@ export function createInitialCubes(now: number): Cube[] {
         col === STARTING_FOUNDING_HOUSES2_COL;
       const isStartingWell =
         row === STARTING_WELL_ROW && col === STARTING_WELL_COL;
+      // AUD-21 founding employment: bread chain + second shop, so
+      // every work-eligible founder holds a real seat (10 seats
+      // for the measured eligible maximum of 10).
+      const isStartingWheatFarm =
+        row === STARTING_WHEAT_FARM_ROW && col === STARTING_WHEAT_FARM_COL;
+      const isStartingMill =
+        row === STARTING_MILL_ROW && col === STARTING_MILL_COL;
       const villageName = !isOwned ? villageMap.get(key) ?? null : null;
 
       cubes.push({
@@ -617,10 +632,24 @@ export function createInitialCubes(now: number): Cube[] {
                       ? 'shop'
                       : isStartingWell
                         ? 'well'
-                        : null,
-        secondThemeId: isStartingHouses || isStartingHouses2 ? 'house' : null,
-        builtAt: isPalace || isStartingHouses || isStartingHouses2 || isDiamondShop || isSignalTower || isMosque || isStartingFarm || isStartingFoodShop || isStartingWell ? now : null,
-        secondBuiltAt: isStartingHouses || isStartingHouses2 ? now : null,
+                        : isStartingWheatFarm
+                          ? 'wheat_farm'
+                          : isStartingMill
+                            ? 'mill'
+                            : null,
+        // Half-footprint founding workplaces share a cube: the
+        // bakery beside the well (its water), the second broker
+        // shop beside the signal tower.
+        secondThemeId:
+          isStartingHouses || isStartingHouses2
+            ? 'house'
+            : isStartingWell
+              ? 'bakery'
+              : isSignalTower
+                ? 'shop'
+                : null,
+        builtAt: isPalace || isStartingHouses || isStartingHouses2 || isDiamondShop || isSignalTower || isMosque || isStartingFarm || isStartingFoodShop || isStartingWell || isStartingWheatFarm || isStartingMill ? now : null,
+        secondBuiltAt: isStartingHouses || isStartingHouses2 || isStartingWell || isSignalTower ? now : null,
         progress: 0,
         secondProgress: 0,
         shortage: null,

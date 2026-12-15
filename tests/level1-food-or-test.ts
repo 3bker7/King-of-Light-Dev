@@ -28,8 +28,10 @@ function withoutFoundingFood(s: GameState): GameState {
     ...s,
     // Strip every AUD-21 founding building back to the old genesis
     // layout, where a first sea was lawful on the empty owned cubes.
+    // (117 farm, 119 signal+second shop, 128 mill, 129 food shop,
+    // 140 wheat farm, 141 houses2, 142 well+bakery.)
     cubes: s.cubes.map((c) =>
-      [117, 129, 141, 142].includes(c.id)
+      [117, 119, 128, 129, 140, 141, 142].includes(c.id)
         ? { ...c, themeId: null, secondThemeId: null }
         : c
     ),
