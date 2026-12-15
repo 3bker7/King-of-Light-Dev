@@ -35,13 +35,13 @@ export function ShopHousePanel({
   );
   return (
     <div className={box} dir="rtl">
-      <div className={title}>بيت المحل — دفتر المبيعات والربح</div>
+      <div className={title}>المحل — المبيعات والربح</div>
       <div>{view.ownerAr}</div>
       <div className="tabular-nums-latin">
-        السعة {view.capacityKg} كجم/{view.capacityLitres} لتر — المستخدم{' '}
-        {view.usedKg} كجم/{view.usedLitres} لتر · {view.remainingAr}
+        السعة {view.capacityKg} كيلو/{view.capacityLitres} لتر، المستخدم{' '}
+        {view.usedKg} كيلو/{view.usedLitres} لتر · {view.remainingAr}
       </div>
-      {view.stockLinesAr.length > 0 && <div>على الرف: {view.stockLinesAr.join(' · ')}</div>}
+      {view.stockLinesAr.length > 0 && <div>الموجود: {view.stockLinesAr.join(' · ')}</div>}
       {view.isPrivate ? (
         <>
           {line('الشهر الجاري', view.ledger.running)}
@@ -74,17 +74,17 @@ export function WarehouseHousePanel({
   });
   return (
     <div className={box} dir="rtl">
-      <div className={title}>بيت المخزن — دفعات وملكية</div>
+      <div className={title}>المخزن</div>
       <div>{view.ownerAr}</div>
       <div className="tabular-nums-latin">
-        السعة {view.capacityKg} كجم/{view.capacityLitres} لتر — المستخدم{' '}
-        {view.usedKg} كجم/{view.usedLitres} لتر · {view.remainingAr}
+        السعة {view.capacityKg} كيلو/{view.capacityLitres} لتر، المستخدم{' '}
+        {view.usedKg} كيلو/{view.usedLitres} لتر · {view.remainingAr}
       </div>
       <div className={view.surplusExitOnly ? 'text-[#A83629] font-extrabold' : ''}>
         {view.surplusAr}
       </div>
       {view.batches.length === 0 ? (
-        <div>لا دفعات: المخزن فارغ</div>
+        <div>المخزن فاضي</div>
       ) : (
         view.batches.map((b, i) => <div key={`${b.good}-${i}`}>{b.labelAr}</div>)
       )}

@@ -260,9 +260,9 @@ export function signedCapacityAr(remaining: StorageCapacity): string {
   const kg = (remaining.weightGrams / 1000).toFixed(1);
   const litres = (remaining.volumeMl / 1000).toFixed(1);
   if (remaining.weightGrams < 0 || remaining.volumeMl < 0) {
-    return `فائض فوق السعة: المتبقي وزنًا ${kg} كجم وحجمًا ${litres} لتر (سالب = تجاوز معلن لا يُقصّ لصفر)`;
+    return `فوق السعة: المتبقي وزن ${kg} كيلو وحجم ${litres} لتر.`;
   }
-  return `المتبقي وزنًا ${kg} كجم وحجمًا ${litres} لتر`;
+  return `المتبقي: وزن ${kg} كيلو وحجم ${litres} لتر.`;
 }
 
 /** Whole units of `good` that still fit (weight AND volume, inbound included by caller). */

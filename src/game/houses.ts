@@ -194,13 +194,13 @@ export function capacityStop(args: {
     const bindingAr = binding === 'both' ? 'الوزن والحجم معًا' : binding === 'weight' ? 'الوزن' : 'الحجم';
     return {
       binding, physicalRoomUnits, legacyRoomUnits,
-      reasonAr: `${facilityAr} ممتلئ فعلًا بسعة ${capacity.weightGrams / 1000} كجم/${capacity.volumeMl / 1000} لتر — القيد ${bindingAr}، ${signedCapacityAr(rem)}`,
+      reasonAr: `${facilityAr} ممتلئ: سعته ${capacity.weightGrams / 1000} كيلو/${capacity.volumeMl / 1000} لتر، والسبب ${bindingAr}. ${signedCapacityAr(rem)}`,
     };
   }
   if (legacyRoomUnits <= 0) {
     return {
       binding: 'legacy600', physicalRoomUnits, legacyRoomUnits,
-      reasonAr: `توقف عند حدّ العدد القديم ${LEGACY_PER_GOOD_LIMIT} وحدة من ${phys.nameAr} — هذا ليس امتلاء وزن/حجم: ما زال في ${facilityAr} مكان فعلي لـ${physicalRoomUnits} وحدة ضمن ${capacity.weightGrams / 1000} كجم/${capacity.volumeMl / 1000} لتر`,
+      reasonAr: `وقف عند حد العدد القديم ${LEGACY_PER_GOOD_LIMIT} وحدة من ${phys.nameAr} — ده مش امتلاء: لسه في ${facilityAr} مكان لـ${physicalRoomUnits} وحدة ضمن ${capacity.weightGrams / 1000} كيلو/${capacity.volumeMl / 1000} لتر`,
     };
   }
   return { binding: null, physicalRoomUnits, legacyRoomUnits, reasonAr: '' };
@@ -246,8 +246,8 @@ export function shopHouseView(args: {
   const used = storageUsage(args.stock);
   return {
     ownerAr: isPrivate
-      ? `مالك المحل: ${args.ownerNameAr ?? 'شخصية من الشعب'} (ملكية صريحة)`
-      : 'مالك المحل: الملك (محل تاج)',
+      ? `صاحب المحل: ${args.ownerNameAr ?? 'مواطن من الشعب'}`
+      : 'صاحب المحل: الملك',
     isPrivate,
     capacityKg: SHOP_CAPACITY.weightGrams / 1000,
     capacityLitres: SHOP_CAPACITY.volumeMl / 1000,
@@ -261,8 +261,8 @@ export function shopHouseView(args: {
       running: ledgerLine(args.cube.privateBooks),
       lastMonth: args.cube.privateBooksLastMonth ? ledgerLine(args.cube.privateBooksLastMonth) : null,
       sourceAr: isPrivate
-        ? 'دفتر من صفقات حقيقية فقط: مبيعات الجملة عند التسليم ومبيعات التجزئة للمواطنين عند الدفع، ناقص المشتريات والأجور والصيانة والضريبة'
-        : 'محل تاج: مبيعاته تدخل الخزينة مباشرة عند كل صفقة — لا دفتر ربح خاص يُخترع له',
+        ? 'الدفتر من صفقات حقيقية بس: مبيعات الجملة والتجزئة، ناقص المشتريات والأجور والصيانة والضريبة.'
+        : 'محل الملك: مبيعاته تدخل الخزينة على طول، مفيش دفتر ربح خاص.',
     },
   };
 }
@@ -313,20 +313,20 @@ export function warehouseHouseView(args: {
         good: good as StorageGood,
         qty: qty ?? 0,
         inbound: false,
-        labelAr: `دفعة على الرف: ${GOOD_PHYSICAL[good as StorageGood]?.nameAr ?? good} × ${qty}`,
+        labelAr: `في المخزن: ${GOOD_PHYSICAL[good as StorageGood]?.nameAr ?? good} × ${qty}`,
       })),
     ...args.inbound.map((job) => ({
       good: job.resource,
       qty: job.amount,
       inbound: true,
-      labelAr: `دفعة واردة في الطريق: ${GOOD_PHYSICAL[job.resource]?.nameAr ?? job.resource} × ${job.amount} من ${job.fromKey}${job.phase === 'return_blocked' ? ' (عودة محتجزة حتى يفرغ مكان)' : ''}`,
+      labelAr: `في الطريق للمخزن: ${GOOD_PHYSICAL[job.resource]?.nameAr ?? job.resource} × ${job.amount}${job.phase === 'return_blocked' ? ' (راجعة لحد ما يفضى مكان)' : ''}`,
     })),
   ];
   const kingAuth = authorizeStorageUse({ actorOwner: 'treasury', facility: wh, tick: 0 });
   return {
     ownerAr: isPrivate
-      ? `مالك المخزن: ${args.ownerNameAr ?? 'شخصية من الشعب'} (ملكية صريحة — ليس مخزن مملكة بلا مالك)`
-      : 'مالك المخزن: الملك (مخزن تاج يخدم محلات الملك فقط)',
+      ? `صاحب المخزن: ${args.ownerNameAr ?? 'مواطن من الشعب'}`
+      : 'صاحب المخزن: الملك (يخدم محلات الملك بس)',
     isPrivate,
     capacityKg: WAREHOUSE_CAPACITY.weightGrams / 1000,
     capacityLitres: WAREHOUSE_CAPACITY.volumeMl / 1000,
@@ -336,15 +336,15 @@ export function warehouseHouseView(args: {
     batches,
     surplusExitOnly,
     surplusAr: surplusExitOnly
-      ? 'فائض فوق السعة: خروج فقط — يُصرَّف بالبيع/التوزيع لمحلات المالك ولا يدخل جديد حتى يعود داخل 40 كجم/80 لتر، ولا يُصادَر'
-      : 'داخل السعة: الدخول والخروج بحدّ الوزن والحجم معًا',
+      ? 'فوق السعة: خروج بس لحد ما يرجع جوه 40 كيلو/80 لتر، ومفيش حاجة بتتصادر.'
+      : 'جوه السعة: الدخول والخروج بحد الوزن والحجم معًا.',
     ownerShopKeys: ownerShops.map((s) => s.key),
     ownerShopsAr: ownerShops.length > 0
-      ? `يخدم محلات مالكه فقط: ${ownerShops.map((s) => s.key).join('، ')}`
-      : 'لا محلات لنفس المالك بعد — لا يخدم محل غيره مجانًا',
+      ? `يخدم محلات صاحبه بس (${ownerShops.length} محل).`
+      : 'مفيش محلات لنفس الصاحب لسه، ومش بيخدم محل غيره.',
     kingWithdrawAr: isPrivate
-      ? `سحب الملك من مخزن الشخصية ممنوع: ${kingAuth.reasonAr}`
-      : 'مخزن الملك: سحبه لمحلات الملك استخدام داخلي لمالك واحد',
+      ? `الملك ما يقدرش يسحب من مخزن المواطن: ${kingAuth.reasonAr}`
+      : 'مخزن الملك: سحبه لمحلات الملك استخدام داخلي.',
   };
 }
 

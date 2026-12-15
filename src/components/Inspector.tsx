@@ -929,13 +929,13 @@ function SlotCard({
       {clothingShopStatus && (
         <div className="p-2 rounded-lg bg-[#F6EFF6] border border-[#D3BCD6] text-[11px] font-bold text-[#3E2344] space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[#5B2A63] font-extrabold">رفّ الملابس — محل الملابس</span>
+            <span className="text-[#5B2A63] font-extrabold">محل الملابس</span>
             <span
               className={
                 clothingShopStatus.hasStock ? 'text-[#2E7D43]' : 'text-[#A83629]'
               }
             >
-              {clothingShopStatus.hasStock ? 'الرفّ ممتلئ' : 'الرفّ فارغ'}
+              {clothingShopStatus.hasStock ? 'فيه ملابس' : 'مفيش ملابس'}
             </span>
             {wardrobeCard && (
               <button
@@ -949,28 +949,27 @@ function SlotCard({
             )}
           </div>
           <div className="tabular-nums-latin">
-            <span>ملابس على الرفّ: {clothingShopStatus.store.clothes}</span>
+            <span>ملابس في المحل: {clothingShopStatus.store.clothes}</span>
             {clothingShopStatus.inbound.clothes > 0 && (
               <span> · ملابس في الطريق: {clothingShopStatus.inbound.clothes}</span>
             )}
-            <span> · بيعت للمواطنين في المملكة: {clothingShopStatus.soldToCitizens}</span>
+            <span> · اتباعت للمواطنين: {clothingShopStatus.soldToCitizens}</span>
           </div>
           {/* Chain Step 3, chain-plan element 5 (leather → shoes): the
               second shelf — shoes from the shoe workshop, sold to
               citizens at the live bourse price. */}
           <div className="tabular-nums-latin">
-            <span>أحذية على الرفّ: {clothingShopStatus.store.shoes}</span>
+            <span>أحذية في المحل: {clothingShopStatus.store.shoes}</span>
             {clothingShopStatus.inbound.shoes > 0 && (
               <span> · أحذية في الطريق: {clothingShopStatus.inbound.shoes}</span>
             )}
-            <span> · بيعت للمواطنين في المملكة: {clothingShopStatus.shoesSoldToCitizens}</span>
+            <span> · اتباعت للمواطنين: {clothingShopStatus.shoesSoldToCitizens}</span>
           </div>
           {!clothingShopStatus.hasShoesStock && clothingShopStatus.inbound.shoes === 0 && (
             <div className="flex items-start gap-1.5 text-[#8E2A1F]">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
               <span>
-                لا أحذية على الرفّ الثاني — المواطنون حفاة حتى يصل إنتاج
-                ورش الأحذية.
+                مفيش أحذية في المحل: المواطنون حفاة لحد ما توصل أحذية ورش الأحذية.
               </span>
             </div>
           )}
@@ -978,8 +977,7 @@ function SlotCard({
             <div className="flex items-start gap-1.5 text-[#8E2A1F]">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
               <span>
-                لا ملابس على الرفّ — المواطنون لا يستطيعون الشراء حتى يصل إنتاج
-                مصنع الملابس.
+                مفيش ملابس في المحل: المواطنون مش هيقدروا يشتروا لحد ما توصل ملابس المصنع.
               </span>
             </div>
           )}
@@ -999,9 +997,9 @@ function SlotCard({
       {foodShopStatus && (
         <div className="p-2 rounded-lg bg-[#F3F7EC] border border-[#C4D6A4] text-[11px] font-bold text-[#2F4420] space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[#46691F] font-extrabold">رفّ الغذاء — ما يُباع فعلًا</span>
+            <span className="text-[#46691F] font-extrabold">أكل المحل</span>
             <span className={foodShopStatus.totalOnShelf > 0 ? 'text-[#2E7D43]' : 'text-[#A83629]'}>
-              {foodShopStatus.totalOnShelf > 0 ? 'الرفّ فيه أكل' : 'الرفّ فارغ'}
+              {foodShopStatus.totalOnShelf > 0 ? 'فيه أكل' : 'مفيش أكل'}
             </span>
             {foodChannelCard && (
               <button
@@ -1027,8 +1025,7 @@ function SlotCard({
             <div className="flex items-start gap-1.5 text-[#8E2A1F]">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
               <span>
-                لا أكل على الرفّ — المواطنون لا يستطيعون الشراء حتى تصل
-                طلبات النقل من مخزن مالك المحل أو احتياطي القصر (بالجملة فقط — لا بيع مباشر للأسرة).
+                مفيش أكل في المحل: المواطنون مش هيقدروا يشتروا لحد ما يوصل نقل من مخزن صاحب المحل أو احتياطي القصر. البيع بالجملة بس، مفيش بيع مباشر للأسرة.
               </span>
             </div>
           )}
@@ -1056,7 +1053,7 @@ function SlotCard({
       {clinicView && clinicView.hasClinic && (
         <div className="p-2 rounded-lg bg-[#FDF0EF] border border-[#E3B7B2] text-[11px] font-bold text-[#4A2320] space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[#8E2A1F] font-extrabold">العيادة — الدواء والعلاج</span>
+            <span className="text-[#8E2A1F] font-extrabold">العيادة</span>
             <span
               className={
                 clinicView.blockerAr ? 'text-[#A83629]' : 'text-[#2E7D43]'
@@ -1066,7 +1063,7 @@ function SlotCard({
                 ? 'متعثرة'
                 : clinicView.staffed
                   ? 'تعالج'
-                  : 'واقفة'}
+                  : 'مش شغالة'}
             </span>
             {clinicCard && (
               <button
@@ -1081,20 +1078,20 @@ function SlotCard({
           </div>
           <div className="tabular-nums-latin">
             <span>
-              دواء في المخزن: {clinicView.stock}/{clinicView.capacity}
+              الدواء الموجود: {clinicView.stock}/{clinicView.capacity}
             </span>
             <span> · الطبيب: {clinicView.staffed ? 'يعمل' : 'غائب'}</span>
-            <span> · مرضى المملكة الآن: {clinicView.kingdomSick}</span>
+            <span> · المرضى دلوقتي: {clinicView.kingdomSick}</span>
           </div>
           <div className="tabular-nums-latin">
-            <span>عالجت الشهر الماضي: {clinicView.treatedLastMonth}</span>
+            <span>اتعالج الشهر اللي فات: {clinicView.treatedLastMonth}</span>
             {clinicView.waitingLastMonth > 0 && (
-              <span> · انتظر بلا علاج: {clinicView.waitingLastMonth}</span>
+              <span> · استنى من غير علاج: {clinicView.waitingLastMonth}</span>
             )}
           </div>
           {toolSlots && toolSlots.length > 0 && (
             <div className="text-[#4F3F2B]">
-              عدّة الطبيب: {toolSlots.map((t) => t.nameAr).join(' · ')}
+              أدوات الطبيب: {toolSlots.map((t) => t.nameAr).join(' · ')}
             </div>
           )}
           {clinicView.blockerAr && (

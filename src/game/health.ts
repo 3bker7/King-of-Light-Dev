@@ -657,11 +657,11 @@ export function getClinicPanelView(input: {
   let blockerAr: string | null = null;
   if (hasClinic) {
     if (degraded) {
-      blockerAr = 'العيادة متدهورة لعجز الصيانة — لا تعالج حتى تُدفع صيانتها.';
+      blockerAr = 'العيادة واقفة عشان الصيانة مش مدفوعة: مش هتعالج لحد ما تتدفع.';
     } else if (!staffed) {
-      blockerAr = 'لا طبيب في العيادة — الدواء موجود لكن لا أحد يصفه للمرضى.';
+      blockerAr = 'مفيش طبيب في العيادة: الدواء موجود بس مفيش حد يعالج المرضى.';
     } else if (stock <= 0 && kingdomSick > 0) {
-      blockerAr = 'نفد الدواء من العيادة — يُستورد شهريًا من مال الخزينة إن توفر.';
+      blockerAr = 'الدواء خلص من العيادة: بيستورد كل شهر من الخزينة لو فيها فلوس.';
     }
   }
 
@@ -701,7 +701,7 @@ export function formatCitizenCardHealth(
   if (view.illness && view.disease) {
     const d = view.disease;
     if (view.incubating) {
-      illnessLineAr = `يحمل عدوى ${d.nameAr} — في فترة الحضانة، لا أعراض بعد`;
+      illnessLineAr = `يحمل عدوى ${d.nameAr} — لسه ما ظهرتش أعراضه`;
     } else {
       illnessLineAr =
         `مريض بـ${d.nameAr} منذ ${view.illness.monthsSick} ` +
@@ -710,11 +710,11 @@ export function formatCitizenCardHealth(
       treatmentLineAr =
         d.medicineUnits > 0
           ? view.illness.treatedMonths > 0
-            ? `تلقّى العلاج في العيادة ${view.illness.treatedMonths} ${
+            ? `اتعالج في العيادة ${view.illness.treatedMonths} ${
                 view.illness.treatedMonths === 1 ? 'مرة' : 'مرات'
-              } — دواؤه ${d.medicineUnits} وحدة وكلفته ${derivedClinicFee(d, prices)} ذهب للشهر`
-            : `يحتاج علاجًا في العيادة: ${d.medicineUnits} وحدة دواء و${derivedClinicFee(d, prices)} ذهبًا للشهر — لم يتلقَّ علاجًا بعد`
-          : 'مرض خفيف يشفى بالراحة والوقت — لا يحتاج دواء العيادة';
+              } — دواؤه ${d.medicineUnits} وحدة وكلفته ${derivedClinicFee(d, prices)} ذهب في الشهر`
+            : `محتاج علاج في العيادة: ${d.medicineUnits} وحدة دواء و${derivedClinicFee(d, prices)} ذهب في الشهر — لسه ما اتعالجش`
+          : 'مرض خفيف يخف بالراحة والوقت — مش محتاج دواء العيادة';
     }
   }
   return {
