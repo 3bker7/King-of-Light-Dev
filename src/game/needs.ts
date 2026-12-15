@@ -1,6 +1,6 @@
 import { ageYears } from './citizens';
-import { FOOD_RESOURCES, THEMES, WEIGHT_ENTERTAINMENT, WEIGHT_FOOD, WEIGHT_HOUSING, WEIGHT_WATER } from './constants';
-import { getTotalFood } from './people';
+import { FOOD_PER_PERSON_PER_DAY, FOOD_RESOURCES, HUNGER_SATISFACTION_CAP, PEOPLE_PER_WATER_PER_DAY, THEMES, WEIGHT_ENTERTAINMENT, WEIGHT_FOOD, WEIGHT_HOUSING, WEIGHT_WATER } from './constants';
+import { computeWaterDaysOfSupply, getTotalFood, hasRealWaterSource } from './people';
 import { STRINGS } from './strings';
 import type { Citizen, Cube, GameState, ThemeId, Warehouse } from './types';
 
@@ -636,4 +636,100 @@ export function citizenFoodEffectView(
           : `أكل آخر 7 أيام (متوسط ${avg7}) كافي، فسرعة شغله كاملة من غير زيادة؛ الشبع العادي مش مكافأة.`,
   ];
   return { needPerDay, varietyCount, varietyBonus, avg7, workFactor, linesAr };
+}
+
+export interface FoodWaterStockView {
+  warehouseFood: number;
+  foodTypes: number;
+  pantryTotal: number;
+  operatingSource: boolean;
+  /** Units actually deducted per day: population × 1, flat. */
+  dailyFoodUnits: number;
+  /** Warehouse-only days at the flat daily draw, no new production. */
+  warehouseFoodDays: number;
+  avgFoodScore: number;
+  hungerActive: boolean;
+  waterStock: number;
+  waterSource: boolean;
+  /** Units actually deducted per day for drinking (0 without a well). */
+  dailyWaterUnits: number;
+  waterScore: number;
+  /** Planning estimate incl. production draw; Infinity = covered. */
+  waterDays: number;
+  linesAr: string[];
+}
+
+/**
+ * V3.316: one honest kingdom food/water view — stock, consumption
+ * and hunger with their real limits. The distinction the player
+ * must see: units actually deducted each day are FLAT
+ * (FOOD_PER_PERSON_PER_DAY = 1 per person, pantry first per
+ * household, then the warehouse through an operating source),
+ * while the detailed per-citizen need (0.6 child / 1 adult /
+ * 0.8 elder, ×1.3 heavy job) only scores food satisfaction — it
+ * does not change the units taken. Water drinking is
+ * floor(population / 2) units a day and only through a standing
+ * well; thirst is kingdom-level, there is no per-citizen thirst
+ * record. No number or logic changed — this only reads the engine.
+ */
+export function foodWaterStockView(
+  state: Pick<GameState, 'warehouse' | 'population' | 'citizens' | 'totalMonths' | 'cubes' | 'hungerFlag'>
+): FoodWaterStockView {
+  const population = Math.max(0, Math.floor(state.population) || 0);
+  const warehouseFood = getTotalFood(state.warehouse);
+  let foodTypes = 0;
+  for (const key of FOOD_RESOURCES) {
+    if ((state.warehouse[key] ?? 0) > 0) foodTypes += 1;
+  }
+  const pantryTotal = pantryTotals(state.citizens).total;
+  const operatingSource = hasRealFoodSource(state.cubes, state.citizens, state.totalMonths);
+  const dailyFoodUnits = population * FOOD_PER_PERSON_PER_DAY;
+  const warehouseFoodDays = dailyFoodUnits > 0
+    ? Math.floor(warehouseFood / dailyFoodUnits)
+    : 0;
+  const avgFoodScore = Math.round(aggregateDailyFood({
+    warehouse: state.warehouse,
+    population: state.population,
+    citizens: state.citizens,
+    totalMonths: state.totalMonths,
+    cubes: state.cubes,
+  }).avgScore);
+  const hungerActive = population > 0
+    && (state.hungerFlag || avgFoodScore < HUNGER_AVG_SCORE_THRESHOLD);
+  const waterStock = Math.max(0, state.warehouse.water ?? 0);
+  const waterSource = hasRealWaterSource(state.cubes);
+  const dailyWaterUnits = waterSource
+    ? Math.floor(population / PEOPLE_PER_WATER_PER_DAY)
+    : 0;
+  const waterScore = waterSource && population > 0
+    ? Math.round(Math.min(100, (waterStock / population) * 100))
+    : 0;
+  const waterDays = computeWaterDaysOfSupply(state.warehouse, state.cubes, population);
+  const linesAr: string[] = [
+    `مخزون أكل المملكة ${warehouseFood} وحدة من ${foodTypes} أنواع، ومخزون بيوت الناس ${pantryTotal} وحدة؛ مخزون البيت لأسرته بس ومش بيغذي غيرها، والمية مش أكل.`,
+    operatingSource
+      ? 'مصدر الأكل شغال، فأكل المخزن واصل للناس.'
+      : 'مفيش مصدر أكل شغال بطاقمه، فأكل المخزن مقفل ومش واصل لحد؛ اللي في بيوت الناس بس هو اللي بيأكل أصحابه.',
+    `الاستهلاك الفعلي: كل يوم بيتخصم ${dailyFoodUnits} وحدة أكل — وحدة واحدة عن كل شخص، رقم ثابت للكل؛ الطفل والكبير وصاحب الشغل التقيل زي بعض في الخصم. الخصم من مخزون البيت الأول بحد احتياج أسرته، والباقي من مخزن المملكة لو المصدر شغال، ولو المخزون ما كفاش بياكلوا الموجود والباقي مش دين عليهم.`,
+    'الاحتياج التفصيلي — طفل أقل من 14 سنة 0.6، وبالغ 1، ومن 60 سنة 0.8، والشغل التقيل ×1.3 — ده بيحسب درجة الغذاء والرضا بس، مش الوحدات اللي بتتخصم؛ فالدرجة ممكن تنزل رغم إن الخصم اليومي ثابت.',
+    operatingSource
+      ? `مخزن المملكة يكفي حوالي ${warehouseFoodDays} يوم باستهلاك اليوم ومن غير إنتاج جديد؛ مخزون البيوت مش محسوب هنا لأنه لكل أسرة لوحدها.`
+      : `مخزن المملكة فيه ما يكفي حوالي ${warehouseFoodDays} يوم، بس الرقم ده مش واصل للناس طول ما مفيش مصدر شغال.`,
+    hungerActive
+      ? `الجوع شغال دلوقتي: متوسط درجة الغذاء ${avgFoodScore}، والجوع بيحد الرضا عند ${HUNGER_SATISFACTION_CAP} لحد ما الأكل يوصل.`
+      : `الجوع مش شغال دلوقتي: متوسط درجة الغذاء ${avgFoodScore}؛ لو نزل تحت ${HUNGER_AVG_SCORE_THRESHOLD} أو انقطع المصدر ومخزون البيوت ما غطاش، الجوع بيشتغل وبيحد الرضا عند ${HUNGER_SATISFACTION_CAP}.`,
+    waterSource
+      ? `المية المخزونة ${waterStock} وحدة والبئر شغال؛ الشرب الفعلي ${dailyWaterUnits} وحدة في اليوم — وحدة عن كل شخصين — ودرجة المية ${waterScore}.`
+      : `المية المخزونة ${waterStock} وحدة، بس مفيش بئر صالح، فالمية مش واصلة للناس ودرجة المية صفر ومفيش شرب بيتخصم.`,
+    'العطش على مستوى المملكة كلها، مفيش سجل عطش لكل مواطن لوحده؛ درجة المية من المخزون على عدد الناس.',
+    waterDays === Infinity
+      ? 'تقدير أيام المية: إنتاج الآبار بيغطي الشرب وسحب الإنتاج، فالمخزون مش بينقص بالوتيرة دي. الشرب مش السحب الوحيد؛ المزارع والإنتاج بيسحبوا مية من المخزن كمان.'
+      : `تقدير أيام المية حوالي ${Math.floor(waterDays)} يوم، وده حساب تخطيطي بيجمع شرب الناس وسحب المزارع والإنتاج وإنتاج الآبار بوتيرة كاملة؛ الشرب مش السحب الوحيد من المخزن.`,
+  ];
+  return {
+    warehouseFood, foodTypes, pantryTotal, operatingSource,
+    dailyFoodUnits, warehouseFoodDays, avgFoodScore, hungerActive,
+    waterStock, waterSource, dailyWaterUnits, waterScore, waterDays,
+    linesAr,
+  };
 }

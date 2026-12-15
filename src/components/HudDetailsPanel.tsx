@@ -10,6 +10,7 @@ import {
   type SatisfactionFixTarget,
 } from '../game/hudDetails';
 import { computeEmploymentCounts } from '../game/workerCounts';
+import { foodWaterStockView } from '../game/needs';
 import type { GameState } from '../game/types';
 
 export type HudDetailKind = 'gold' | 'population' | 'satisfaction' | 'stars';
@@ -282,8 +283,19 @@ function SatisfactionBody({
   onFix: (target: SatisfactionFixTarget) => void;
 }) {
   const reasons = satisfactionReasons(state);
+  const foodWater = foodWaterStockView(state);
   return (
     <div>
+      <div className="rounded-xl bg-white/70 border border-[#E2D3AC] p-3 mb-3">
+        <div className="font-black mb-1.5">الأكل والمية — مخزون واستهلاك وجوع</div>
+        <ul className="space-y-1.5">
+          {foodWater.linesAr.map((line) => (
+            <li key={line} className="text-[13px] font-bold leading-snug">
+              {line}
+            </li>
+          ))}
+        </ul>
+      </div>
       <p className="text-sm font-bold mb-2">
         الرضا الآن <span className="tabular-nums-latin">{state.satisfaction}</span>.
         أضعف سبب بيقلل الرضا. اضغط السبب عشان تصلحه.
