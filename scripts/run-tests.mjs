@@ -126,6 +126,7 @@ export const CURATED = [
   'tests/v3308-graphics-quality-honesty-test.ts',
   'tests/v3309-kings-coin-funding-reserve-spend-test.ts',
   'tests/v3310-diamond-balance-reward-spend-test.ts',
+  'tests/v3311-monthly-rewards-condition-progress-claim-test.ts',
 ];
 
 function allLegacy() {

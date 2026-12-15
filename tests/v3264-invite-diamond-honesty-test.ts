@@ -12,7 +12,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.310', `version stamped V3.292 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.311', `version stamped V3.292 (${GAME_VERSION})`);
 
 const T = Date.UTC(2026, 11, 15, 12);
 const fresh = () => {
@@ -87,7 +87,7 @@ const advisor = readFileSync('src/components/AdvisorOverlay.tsx', 'utf8');
 ok(modals.includes('بعد تحقق صاحب الكود'), 'settings says reward waits for owner verification');
 ok(modals.includes('الماس رصيد منحة مسجّل، مش عملة قابلة للصرف دلوقتي'),
   'settings names diamonds honestly');
-// V3.310: the text lives in the one diamondBalanceView the store reads.
+// V3.311: the text lives in the one diamondBalanceView the store reads.
 const diamondView = readFileSync('src/game/diamondBalance.ts', 'utf8');
 ok(diamondView.includes('الماس رصيد منحة مسجّل، مش عملة قابلة للصرف دلوقتي')
   && designs.includes('diamondBalanceView(state.adminDiamondCredit).linesAr'),

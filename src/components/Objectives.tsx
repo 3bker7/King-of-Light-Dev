@@ -1,6 +1,6 @@
 import { CalendarDays, CalendarRange, CheckCircle2, ChevronDown, Circle, Coins, Gem, Gift, Lock, Sparkles, Swords, Target, Trophy, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { goalRewardCostAr, openGoalCards, openGoalRewardCostSilver, type OpenGoalPeriod, type OpenGoalRewardKind } from '../game/openGoals';
+import { goalRewardCostAr, monthlyRewardsView, openGoalCards, openGoalRewardCostSilver, type OpenGoalPeriod, type OpenGoalRewardKind } from '../game/openGoals';
 import { realDayKey } from '../game/kingsCoin';
 import { objectiveDisplay } from '../game/objectiveDisplay';
 import { STRINGS, nameOrFallbackAr } from '../game/strings';
@@ -152,6 +152,14 @@ export function Objectives({
           </div>
         );
       })()}
+      {tab === 'monthly' && (
+        <div className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
+          <div className="text-[11px] font-extrabold text-[#2B2118]">الجوائز الشهرية — شرط وتقدم واستلام</div>
+          {monthlyRewardsView(state.openGoals, employed, nowMs).linesAr.map((line) => (
+            <div key={line} className="mt-1 text-[11px] font-bold leading-snug text-[#6F5C43]">{line}</div>
+          ))}
+        </div>
+      )}
       <ul className="space-y-1.5 pb-2">
         {tabCards.map((c) => (
           <li key={c.id} className={`rounded-2xl border px-3 py-2.5 shadow-sm ${c.claimed ? 'bg-[#E9F3E4] border-[#A9D69A]' : 'bg-[#FDF8EC] border-[#E8D9B5]'}`}>

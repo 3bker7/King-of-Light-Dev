@@ -547,6 +547,64 @@ export function openGoalLines(g: OpenGoalsState | undefined, employed: number): 
   ];
 }
 
+/** V3.311: one honest monthly-rewards view — condition, progress
+ *  source and claim, exactly as the engine runs them. The 50000
+ *  and trade-250 goals sit in the challenge tab but are monthly
+ *  period goals (they reset and expire with the month); the
+ *  invest-500/2000 goals shown with them are lifetime cumulative
+ *  and never reset. A stale stored month counts as zero progress
+ *  here and on the cards, never as last month's numbers. */
+export interface MonthlyRewardsView {
+  monthKey: string;
+  collectedMonth: number; loginDays: number;
+  employed: number; employmentTarget: number;
+  tradePlayers: number; investedGoldTotal: number;
+  readyMonthly: number; claimedMonthly: number;
+  linesAr: string[];
+}
+export function monthlyRewardsView(
+  g: OpenGoalsState | undefined, employed: number, nowMs: number,
+): MonthlyRewardsView {
+  const s = g ? sanitizeOpenGoalsOnHydrate(g) : createOpenGoalsState();
+  const { monthKey: M } = openGoalPeriodKeys(nowMs);
+  const current = s.monthKey === M;
+  const collectedMonth = current ? Math.floor(s.collectedMonth) : 0;
+  const loginDays = current ? s.loginDaysMonth.length : 0;
+  const tradePlayers = current ? s.tradePlayersMonth.length : 0;
+  const emp = Math.max(0, Math.floor(employed));
+  const employmentTarget = current
+    ? s.employmentTarget : employmentGoalTarget(emp);
+  const monthlyIds = [
+    `collect-month35:${M}`, `collect-month50:${M}`,
+    `employ:${M}`, `trade-250-month:${M}`,
+  ];
+  const readyMonthly = monthlyIds.filter(
+    (id) => pruneExpiredReady(s.ready, nowMs).includes(id)).length;
+  const claimedMonthly = monthlyIds.filter(
+    (id) => s.claimed.includes(id)).length;
+  const linesAr = [
+    `شهر ${M}: جمعت ${collectedMonth}/35000 مورد ودخلت ${loginDays}/22 يوم = 5 عملات ملكية + 45 ذهب لكل مواطن. ولو وصلت 50000 مورد ودخلت 18 يوم = 5 عملات + 45 ذهب لكل مواطن + 2 ماس مسجّل. الهدفين منفصلين، ولو كمّلت الاتنين تستلم كل واحد لوحده. هدف الـ50000 ظاهر في تبويب التحدي لكنه شهري وبيتصفّر مع الشهر.`,
+    'الجمع بيتحسب من الموارد اللي دخلت مخزن المملكة فعلًا أثناء اللعب، أي مورد ينفع، وبحد 500 مورد في النبضة الواحدة عشان تدوير نفس البضاعة ما يصنعش تقدم. أيام الدخول أيام حقيقية مختلفة في الشهر، مش ساعات لعب.',
+    `التوظيف: شغال دلوقتي ${emp}/${employmentTarget} مواطن في أماكن عمل حقيقية = 2 عملة ملكية + 1 ذهب لكل مواطن. الهدف بيتحدد أول الشهر: 20 على الأقل، أو زيادة ربع عدد الشغالين أول الشهر.`,
+    `تجارة 250 لاعب (${tradePlayers}/250) في تبويب التحدي وهي شهرية برضه: بيتحسب أسماء بائعين مختلفة اشتريت منهم في سوق اللاعبين ووصلك إيصال شراء فعلي، مش مجرد عرض ولا بيع منك، وجائزتها 3 ماس مسجّل.`,
+    `استثمر في شعبك: ${Math.floor(s.investedGoldTotal)}/500 ذهب = 2 عملة ملكية، و2000 ذهب = 1 ماس مسجّل. ده مجموع تراكمي من طلبات أرض ومشروعات مواطنين وافقت عليها فعلًا، مش بيتصفّر كل شهر رغم ظهوره مع أهداف الشهر والتحدي، وكل واحد مرة واحدة بس.`,
+    'الإكمال لوحده مش بيصرف: الجائزة بتجهز وانت تضغط «استلم الجائزة» بنفسك، وكل هدف شهري مرة واحدة في الشهر. الذهب لكل مواطن بيتحسب على عدد سكانك وقت الاستلام وبيوصلهم فعلًا، والعملات بتتغطى باحتياطي فضة من الخزينة، والماس رصيد مسجّل مش قابل للصرف دلوقتي. وخبرة الهدف بتوصلك عند الاستلام المدفوع بس.',
+    'التمويل من خزينة المملكة، وهتشوف الخصم على البطاقة قبل ما تضغط وبيتسجل في دفتر الذهب. لو الخزينة مش مكفية مش هيتخصم حاجة والجائزة تفضل جاهزة، بس أهداف الشهر اللي ما استلمتهاش بتضيع مع نهاية الشهر والتقدم بيتصفّر للشهر الجديد؛ الاستثمار التراكمي بس هو اللي ما بيضيعش.',
+  ];
+  if (readyMonthly > 0) {
+    linesAr.push(`عندك ${readyMonthly} جائزة شهرية جاهزة دلوقتي — اضغط «استلم الجائزة» على بطاقتها قبل ما الشهر يخلص.`);
+  }
+  if (claimedMonthly > 0) {
+    linesAr.push(`استلمت ${claimedMonthly} من جوائز الشهر ده خلاص، ومش هتتكرر في نفس الشهر.`);
+  }
+  return {
+    monthKey: M, collectedMonth, loginDays, employed: emp,
+    employmentTarget, tradePlayers,
+    investedGoldTotal: Math.floor(s.investedGoldTotal),
+    readyMonthly, claimedMonthly, linesAr,
+  };
+}
+
 /** Treasury cost of a goal reward in silver — the SAME formula the
  *  reducer gates payment on, so the card's «الخزينة مش مكفية»
  *  reason and the press outcome can never disagree. */
@@ -659,8 +717,17 @@ export function openGoalCards(
     has(`invite-friend:${fid}`)).length;
   const inviteBest = Math.max(0, ...Object.values(s.inviteFriends).map((f) =>
     Math.min(f.loginDays.length, f.hourDays.filter((d) => f.loginDays.includes(d)).length)));
+  // V3.311: a stale stored month is last month's progress — the
+  // monthly cards show the new month at zero, never a completed
+  // bar with no claim button behind it.
+  const monthCurrent = s.monthKey === M;
+  const monthCollected = monthCurrent ? s.collectedMonth : 0;
+  const monthLoginDays = monthCurrent ? s.loginDaysMonth.length : 0;
+  const monthTradePlayers = monthCurrent ? s.tradePlayersMonth.length : 0;
+  const monthEmploymentTarget = monthCurrent
+    ? s.employmentTarget : employmentGoalTarget(employed);
   const loginReq = (days: number) =>
-    req(`أيام الدخول هذا الشهر`, s.loginDaysMonth.length, days);
+    req(`أيام الدخول هذا الشهر`, monthLoginDays, days);
   const selectedDaily = todaysDailyGoalIds(s, D);
   const dailyCards = DAILY_GOAL_POOL
     .filter((def) => selectedDaily.includes(def.id))
@@ -674,12 +741,12 @@ export function openGoalCards(
   return [
     ...dailyCards,
     card(`collect-week:${W}`, 'weekly', 'اجمع 2000 مورد هذا الأسبوع', s.collectedWeek, 2000, [['coins', 2], ['goldPerCitizen', 1]]),
-    card(`collect-month35:${M}`, 'monthly', 'اجمع 35000 مورد وادخل 22 يوم', s.collectedMonth, 35000, [['coins', 5], ['goldPerCitizen', 45]], false, [loginReq(22)], 'الموارد المجموعة'),
-    card(`employ:${M}`, 'monthly', `شغّل ${s.employmentTarget} مواطن`, employed, s.employmentTarget, [['coins', 2], ['goldPerCitizen', 1]]),
+    card(`collect-month35:${M}`, 'monthly', 'اجمع 35000 مورد وادخل 22 يوم', monthCollected, 35000, [['coins', 5], ['goldPerCitizen', 45]], false, [loginReq(22)], 'الموارد المجموعة'),
+    card(`employ:${M}`, 'monthly', `شغّل ${monthEmploymentTarget} مواطن`, employed, monthEmploymentTarget, [['coins', 2], ['goldPerCitizen', 1]]),
     card('invest-500', 'monthly', 'استثمر 500 ذهب في شعبك', s.investedGoldTotal, 500, [['coins', 2]]),
     // Challenge missions: the hard, rare ones — same real claims.
-    card(`collect-month50:${M}`, 'challenge', 'اجمع 50000 مورد وادخل 18 يوم', s.collectedMonth, 50000, [['coins', 5], ['goldPerCitizen', 45], ['diamonds', 2]], false, [loginReq(18)], 'الموارد المجموعة'),
-    card(`trade-250-month:${M}`, 'challenge', 'تاجر مع 250 لاعب', s.tradePlayersMonth.length, 250, [['diamonds', 3]]),
+    card(`collect-month50:${M}`, 'challenge', 'اجمع 50000 مورد وادخل 18 يوم', monthCollected, 50000, [['coins', 5], ['goldPerCitizen', 45], ['diamonds', 2]], false, [loginReq(18)], 'الموارد المجموعة'),
+    card(`trade-250-month:${M}`, 'challenge', 'تاجر مع 250 لاعب', monthTradePlayers, 250, [['diamonds', 3]]),
     card('invest-2000', 'challenge', 'استثمر 2000 ذهب في شعبك', s.investedGoldTotal, 2000, [['diamonds', 1]]),
     { ...card('alliance-once', 'challenge', 'انضم لتحالف فيه أكثر من 3 لاعبين', s.allianceClaimed ? 1 : 0, 1, [['diamonds', 3]]),
       id: 'alliance', claimed: s.allianceClaimed,
