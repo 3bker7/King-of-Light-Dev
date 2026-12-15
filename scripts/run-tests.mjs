@@ -74,6 +74,7 @@ export const CURATED = [
   'tests/v3256-ledger-silver-month-totals-test.ts',
   'tests/v3257-advisor-bourse-treasury-material-test.ts',
   'tests/v3258-worker-count-one-source-test.ts',
+  'tests/v3259-low-graphics-real-test.ts',
 ];
 
 function allLegacy() {

@@ -1,7 +1,7 @@
 // Triple-agreement dynamic quality gate (2026-12-09): exactly
 // High/Medium/Low, decisions from frame-time p95/p99 (never an
 // instantaneous FPS), hysteresis/cooldown, DPR floor Medium>=95%
-// Low>=90% of baseline, shadows at every tier, nothing deleted.
+// Low>=90% of baseline, shadows at every tier; Low sheds ornaments only.
 import { readFileSync } from 'node:fs';
 import {
   baselinePixelRatio,
@@ -23,7 +23,13 @@ check('exactly three tiers', QUALITY_TIER_COUNT === 3);
 for (const [tier, name] of [[0, 'high'], [1, 'medium'], [2, 'low']] as Array<[QualityTier, string]>) {
   const s = qualityTierSettings(tier);
   check(`${name}: shadows exist`, s.shadowMapSize > 0, `${s.shadowMapSize}`);
-  check(`${name}: nothing deleted`, s.godRays && s.clothWaves && s.weather && s.particles && s.pennantSway && s.viewportScale === 1);
+  check(`${name}: viewport never shrinks`, s.viewportScale === 1);
+  if (tier < 2) {
+    check(`${name}: ornaments kept`, s.godRays && s.clothWaves && s.weather && s.particles && s.pennantSway);
+  } else {
+    check('low: expensive ornaments really stop',
+      !s.godRays && !s.clothWaves && !s.weather && !s.particles && !s.pennantSway);
+  }
 }
 check('shadow sizes 2048/1024/512',
   [0, 1, 2].map((t) => qualityTierSettings(t as QualityTier).shadowMapSize).join('/') === '2048/1024/512');

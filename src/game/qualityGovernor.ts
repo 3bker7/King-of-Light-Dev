@@ -9,10 +9,12 @@
 //
 // Quality floor (never "terrible"): Medium DPR >= 95% of baseline,
 // Low DPR >= 90% of baseline, shadows exist at EVERY tier, and no
-// tier deletes buildings, citizens, details, or textures, and no
-// tier touches simulation/economy. Tiers differ only in shadow-map
-// size, shadow-refresh cadence, sky-cycle cadence, and the bounded
-// DPR fraction above.
+// tier deletes buildings, citizens, or textures, and no tier touches
+// simulation/economy. High/Medium keep every ornament. Low (V3.259)
+// really stops the expensive ornament loops — god rays, cloth vertex
+// waves, weather points (650 sand + 850 rain updated per frame),
+// dust/sea particles, and pennant sway — on top of its smaller,
+// slower-refreshing shadow map, sky cadence, and bounded DPR.
 
 export type QualityTier = 0 | 1 | 2;
 export type QualityMode = 'auto' | 'high' | 'medium' | 'low';
@@ -72,8 +74,8 @@ const TIER_TABLE: Record<QualityTier, QualityTierSettings> = {
   },
   2: {
     tier: 2, shadowMapSize: 512, shadowUpdateEveryFrames: 3,
-    godRays: true, clothWaves: true, weather: true, particles: true,
-    skyThrottleFrames: 4, pennantSway: true, viewportScale: 1,
+    godRays: false, clothWaves: false, weather: false, particles: false,
+    skyThrottleFrames: 4, pennantSway: false, viewportScale: 1,
   },
 };
 
@@ -144,6 +146,19 @@ export type BottleneckKind = 'gpu' | 'cpu' | 'mixed' | 'unknown';
 export const QUALITY_MIN_SAMPLES = 120;
 /** Downgrades require classified evidence, never a guess. */
 export const QUALITY_MIN_BOTTLENECK_CONFIDENCE = 0.6;
+/**
+ * Unknown-bottleneck fallback (V3.259): when GPU timer queries are
+ * unavailable the classification can stay 'unknown' forever, so the
+ * confident-evidence gate alone could never reach Low on exactly the
+ * weak phones that need it. The fallback is deliberately narrow:
+ * SEVERE presented-frame pressure only, sustained for this long
+ * dwell, simulation (CPU) not dominant, and GPU positively
+ * unmeasured. Ordinary pressure, CPU dominance, or a measured GPU
+ * that still classifies unknown never shed by this path.
+ */
+export const QUALITY_UNKNOWN_FALLBACK_DWELL_MS = 10000;
+/** Simulation share of p95 at/above which CPU dominates: no shed. */
+export const QUALITY_UNKNOWN_FALLBACK_MAX_SIM_SHARE = 0.3;
 
 export interface FrameTimeSample {
   p50Ms?: number;
@@ -154,6 +169,11 @@ export interface FrameTimeSample {
   frames?: number;
   bottleneck?: BottleneckKind;
   bottleneckConfidence?: number;
+  /** Main-thread simulation p95 (CPU evidence for the fallback). */
+  simP95Ms?: number;
+  /** True only with real GPU timer-query evidence behind it. */
+  gpuMeasured?: boolean;
+  gpuSamples?: number;
 }
 
 export interface QualityGovernorOptions {
@@ -188,6 +208,7 @@ export function createQualityGovernor(
   let mode: QualityMode = options.mode ?? 'auto';
   let tier: QualityTier = tierForMode(mode) ?? options.initialTier ?? 0;
   let downSince: number | null = null;
+  let fallbackSince: number | null = null;
   let upSince: number | null = null;
   let lastChangeAt = -Infinity;
 
@@ -196,6 +217,7 @@ export function createQualityGovernor(
     tier = next;
     lastChangeAt = atMs;
     downSince = null;
+    fallbackSince = null;
     upSince = null;
     if (onTierChange) onTierChange(tier, reason);
   };
@@ -208,33 +230,60 @@ export function createQualityGovernor(
     // nothing (and clears any dwell built on stale evidence).
     if (typeof sample.frames !== 'number' || sample.frames < QUALITY_MIN_SAMPLES) {
       downSince = null;
+      fallbackSince = null;
       upSince = null;
       return;
     }
     const severe = p95 > QUALITY_SEVERE_P95_MS && p99 > QUALITY_SEVERE_P99_MS;
     const pressure = p95 > QUALITY_DOWN_P95_MS && p99 > QUALITY_DOWN_P99_MS;
     const headroom = p95 <= QUALITY_UP_P95_MS && p99 <= QUALITY_UP_P99_MS;
-    // Never shed graphics quality for a CPU bottleneck, an unknown
-    // cause, or low-confidence classification — no guessing.
+    // Never shed graphics quality for a CPU bottleneck or a
+    // low-confidence classification — no guessing. The one measured
+    // exception is the unknown fallback below: severe sustained
+    // presented-frame pressure while GPU timing is unavailable and
+    // simulation is not the dominant share.
     const mayShed =
       (sample.bottleneck === 'gpu' || sample.bottleneck === 'mixed') &&
       typeof sample.bottleneckConfidence === 'number' &&
       sample.bottleneckConfidence >= QUALITY_MIN_BOTTLENECK_CONFIDENCE;
+    const simShare =
+      typeof sample.simP95Ms === 'number' && Number.isFinite(sample.simP95Ms)
+        ? Math.max(0, sample.simP95Ms) / p95
+        : null;
+    const unknownFallback =
+      severe &&
+      sample.bottleneck === 'unknown' &&
+      sample.gpuMeasured === false &&
+      simShare !== null &&
+      simShare < QUALITY_UNKNOWN_FALLBACK_MAX_SIM_SHARE;
     if (pressure && tier < 2 && mayShed) {
       upSince = null;
+      fallbackSince = null;
       if (downSince === null) downSince = t;
       const dwell = severe ? QUALITY_SEVERE_DWELL_MS : QUALITY_DOWN_DWELL_MS;
       if (t - downSince >= dwell && t - lastChangeAt >= QUALITY_COOLDOWN_MS) {
         setTier((tier + 1) as QualityTier, 'auto-down', t);
       }
+    } else if (tier < 2 && unknownFallback) {
+      upSince = null;
+      downSince = null;
+      if (fallbackSince === null) fallbackSince = t;
+      if (
+        t - fallbackSince >= QUALITY_UNKNOWN_FALLBACK_DWELL_MS &&
+        t - lastChangeAt >= QUALITY_COOLDOWN_MS
+      ) {
+        setTier((tier + 1) as QualityTier, 'auto-down', t);
+      }
     } else if (headroom && tier > 0) {
       downSince = null;
+      fallbackSince = null;
       if (upSince === null) upSince = t;
       if (t - upSince >= QUALITY_UP_DWELL_MS && t - lastChangeAt >= QUALITY_COOLDOWN_MS) {
         setTier((tier - 1) as QualityTier, 'auto-up', t);
       }
     } else {
       downSince = null;
+      fallbackSince = null;
       upSince = null;
     }
   };
@@ -260,6 +309,7 @@ export function createQualityGovernor(
     setMode(next) {
       mode = next;
       downSince = null;
+      fallbackSince = null;
       upSince = null;
       const pinned = tierForMode(next);
       if (pinned !== null) setTier(pinned, 'manual', nowFn());

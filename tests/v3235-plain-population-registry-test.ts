@@ -42,17 +42,20 @@ ok(panel.includes('{citizens.length}</span> مواطن'), 'registry count from r
 ok(!popSection.includes('state.population'), 'no second population source in dashboard');
 
 const citizen = (over: Record<string, unknown>) => ({
-  id: 0, name: 'مواطن', birthMonth: 0, jobCubeId: null, employerId: undefined,
+  id: 0, name: 'مواطن', birthMonth: 70, jobCubeId: null, jobSlot: null, jobThemeId: null, employerId: null,
   homeCubeId: null, householdId: 1, spouseId: null, illness: null, ...over,
 });
 const state = {
-  totalMonths: 30 * 12,
-  cubes: [],
+  totalMonths: 100,
+  cubes: [
+    { id: 5, owner: 'player', themeId: 'farm', secondThemeId: null, privateOwnerId: null },
+    { id: 7, owner: 'player', themeId: 'house', secondThemeId: null, privateOwnerId: null },
+  ],
   eternalRecord: [{}, {}],
   citizens: [
-    citizen({ id: 1, jobCubeId: 5, homeCubeId: 7, spouseId: 9 }),
+    citizen({ id: 1, jobCubeId: 5, jobSlot: 0, jobThemeId: 'farm', homeCubeId: 7, spouseId: 9 }),
     citizen({ id: 2, illness: { kind: 'fever' } }),
-    citizen({ id: 3, birthMonth: 25 * 12, homeCubeId: 7 }),
+    citizen({ id: 3, birthMonth: 90, homeCubeId: 7 }),
   ],
 } as never;
 
@@ -62,7 +65,7 @@ ok(byId.total.value === 3, 'total equals registry count');
 ok(byId.workers.value === 1 && byId.unemployed.value === 1, 'worker/unemployed real');
 ok(byId.children.value === 1 && byId.deceased.value === 2, 'children/deceased real');
 ok(byId.homeless.value === 1 && byId.sick.value === 1, 'homeless/sick real');
-ok(byId.homeless.fix?.kind === 'build' && (byId.homeless.fix as { themeId?: string }).themeId === 'house',
+ok(byId.homeless.fix?.kind === 'cube' && (byId.homeless.fix as { cubeId?: number }).cubeId === 7,
   'homeless fix goes to house');
 ok(byId.unemployed.fix?.kind === 'advisor', 'unemployed fix goes to advisor');
 ok(byId.sick.fix?.kind === 'build' && (byId.sick.fix as { themeId?: string }).themeId === 'clinic',
@@ -71,7 +74,7 @@ ok(adviceAr.includes('بلا سكن'), 'top advice names the real first cause');
 
 const calm = populationDashboard({
   totalMonths: 30 * 12, cubes: [], eternalRecord: [],
-  citizens: [citizen({ id: 1, jobCubeId: 5, homeCubeId: 7, spouseId: 9 })],
+  citizens: [citizen({ id: 1, jobCubeId: 5, jobSlot: 0, jobThemeId: 'farm', homeCubeId: 7, spouseId: 9 })],
 } as never);
 ok(calm.stats.every((s) => !s.fix && !s.adviceAr), 'no fix/advice invented when calm');
 ok(calm.adviceAr.startsWith('الناس ساكنة وبتشتغل'), 'calm advice plain');

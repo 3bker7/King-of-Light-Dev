@@ -2836,7 +2836,7 @@ export class WorldEngine {
   }
 
   private spawnVillageJoinGoldBurst(x: number, y: number, z: number): void {
-    // Dynamic quality: celebration dust is an ornament — off at T1+.
+    // Dynamic quality: celebration dust is an ornament — off at Low.
     if (!this.qualityParticles) return;
     // Element 2.2: Capped single celebration burst at joined village center (never per-cube)
     const count = 14;
@@ -4207,7 +4207,7 @@ export class WorldEngine {
   }
 
   private spawnDustPuff(x: number, y: number, z: number, scaleMult: number): void {
-    // Dynamic quality: ambient dust is an ornament — off at T1+.
+    // Dynamic quality: ambient dust is an ornament — off at Low.
     if (!this.qualityParticles) return;
     for (let i = 0; i < 7; i++) {
       const angle = (i / 7) * Math.PI * 2 + visualRandom() * 0.4;
@@ -5114,7 +5114,7 @@ export class WorldEngine {
     this.waterTexture.offset.y = (this.elapsedTime * 0.012) % 1;
     this.foamMaterial.opacity = 0.22 + Math.sin(this.elapsedTime * 1.9) * 0.06;
 
-    // Subtle rising sparkles over sea bodies (dynamic quality: off at T1+)
+    // Subtle rising sparkles over sea bodies (dynamic quality: off at Low)
     if (this.qualityParticles) {
       for (let i = 0; i < this.seaSparkles.length; i++) {
         const sp = this.seaSparkles[i];
@@ -5179,7 +5179,7 @@ export class WorldEngine {
       // night-glow windows (emissive follows the lamp-glow curve) and the
       // animated god-ray crown (golden-hour driven, slowly rotating).
       // Dynamic quality: cloth vertex writes and god-ray updates are
-      // skipped at T1+ (the cloth freezes at its last pose and resumes
+      // skipped at Low (the cloth freezes at its last pose and resumes
       // from base positions when re-enabled; the beams are hidden once
       // in applyQualityTier and their visibility is recomputed here
       // every frame when re-enabled). Night-glow stays at all tiers.
@@ -5236,7 +5236,7 @@ export class WorldEngine {
       }
     }
 
-    // Dust puff particles (dynamic quality: off at T1+)
+    // Dust puff particles (dynamic quality: off at Low)
     if (this.qualityParticles) {
       for (let i = this.dustParticles.length - 1; i >= 0; i--) {
         const p = this.dustParticles[i];
@@ -5274,7 +5274,7 @@ export class WorldEngine {
     }
 
     // Element 5.2: Subtle breeze flutter on built private-business golden pennants
-    // (dynamic quality: sway off at T2+; the pennants themselves stay)
+    // (dynamic quality: sway off at Low; the pennants themselves stay)
     if (this.qualityPennantSway && this.privatePennants.length > 0) {
       for (let i = 0; i < this.privatePennants.length; i++) {
         const item = this.privatePennants[i];

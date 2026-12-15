@@ -215,9 +215,14 @@ check('budget is 1.5ms', SECONDARY_WORK_BUDGET_MS === 1.5);
 for (const tier of [0, 1, 2] as QualityTier[]) {
   const s = qualityTierSettings(tier);
   check(`tier ${tier}: shadows always exist`, s.shadowMapSize > 0);
-  check(`tier ${tier}: no detail deleted`,
-    s.godRays && s.clothWaves && s.weather && s.particles &&
-    s.pennantSway && s.viewportScale === 1);
+  check(`tier ${tier}: viewport never shrinks`, s.viewportScale === 1);
+  if (tier < 2) {
+    check(`tier ${tier}: ornaments kept`,
+      s.godRays && s.clothWaves && s.weather && s.particles && s.pennantSway);
+  } else {
+    check('tier 2: expensive ornaments really stop',
+      !s.godRays && !s.clothWaves && !s.weather && !s.particles && !s.pennantSway);
+  }
 }
 check('DPR 100/95/90 of baseline',
   Math.abs(pixelRatioForTier(0, 2.75, true) - 1.5) < 1e-9 &&
