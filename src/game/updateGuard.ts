@@ -19,13 +19,12 @@
 // change. In dev (unhashed `/src/...` entry) extraction yields null
 // and the guard is inert.
 //
-// SAVE SAFETY: a reload cannot lose the kingdom. App state persists to
-// localStorage (saveGameToStorage, throttled to at most one write per
-// 2s on every state change) and is flushed on `visibilitychange`
-// (hidden) and `beforeunload` — so by the time this guard can fire
-// (tab visible again, or a periodic tick), the save on disk is at most
-// ~2s of simulation behind, and the hidden-flush already ran before
-// any visibility-return check. Nothing game-critical is memory-only.
+// SAVE SAFETY: a reload must not lose the kingdom. The periodic save
+// is idle-deferred and throttled, so the latest change can still be
+// memory-only when a new build is confirmed — this guard therefore
+// forces a synchronous save flush immediately before reloading, and
+// a failed flush blocks the reload (the update stays pending and is
+// retried on the next check) instead of discarding the change.
 //
 // COST: one no-store fetch of the entry HTML per check. The built
 // entry HTML is ~1 KB (see the deliverable for the measured figure).
@@ -39,7 +38,7 @@
 
 /** Plain owner-facing version (2026-12-10: «خلي الاصدار برقم عادي زي V1.1»).
  *  Bundle stamp stays internal for the update guard only. */
-export const GAME_VERSION = 'V3.244';
+export const GAME_VERSION = 'V3.245';
 
 /** Hidden longer than this before a visibility-return check runs. */
 export const UPDATE_GUARD_HIDDEN_THRESHOLD_MS = 5 * 60_000;
@@ -66,6 +65,12 @@ export interface UpdateGuardDeps {
   fetchLiveStamp: () => Promise<string | null>;
   /** Perform the page reload. */
   reload: () => void;
+  /**
+   * Force the latest state to storage before reloading. Returning
+   * false (or throwing) blocks the reload: the update stays pending
+   * and the flush is retried on the next check.
+   */
+  flushBeforeReload?: () => boolean;
   /** True while a placement/modal action is in progress. */
   isBusy: () => boolean;
   /** Clock, injected for the headless probe. */
@@ -122,6 +127,17 @@ export function createUpdateGuard(deps: UpdateGuardDeps): UpdateGuard {
         return 'deferred';
       }
       if (deps.isBusy()) return 'deferred';
+      if (deps.flushBeforeReload) {
+        let flushed = false;
+        try {
+          flushed = deps.flushBeforeReload();
+        } catch {
+          flushed = false;
+        }
+        // Never reload over an unsaved change: stay pending and
+        // retry the flush on the next check.
+        if (!flushed) return 'deferred';
+      }
       pendingStamp = null;
       reloaded = true;
       deps.markReloadedFor?.(live);
@@ -201,13 +217,16 @@ async function fetchLiveEntryStamp(): Promise<string | null> {
 
 const RELOADED_FOR_KEY = 'kol-update-guard-reloaded-for';
 
-export function installUpdateGuard(): void {
+export function installUpdateGuard(
+  flushBeforeReload?: () => boolean
+): void {
   if (installed || typeof window === 'undefined') return;
   installed = true;
   const guard = createUpdateGuard({
     runningStamp: getRunningBuildStamp(),
     fetchLiveStamp: fetchLiveEntryStamp,
     reload: () => window.location.reload(),
+    flushBeforeReload,
     isBusy: isUpdateGuardBusy,
     now: () => Date.now(),
     hasReloadedFor: (stamp) => {

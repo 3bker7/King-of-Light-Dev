@@ -184,6 +184,7 @@ import {
 } from './game/placementValidity';
 import type { BridgeKind } from './game/bridges';
 import {
+  nextSaveDelayMs,
   saveGameToStorage,
   serializeGameState,
   simulateOfflineProgress,
@@ -430,12 +431,6 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // kingdom as it was at the door — they never tick under the reader.
   const [entered, setEntered] = useState(false);
   const [worldReady, setWorldReady] = useState(false);
-  // In-app update guard (2026-12-06): installed exactly once at boot.
-  // Reloads the page only when a NEW build is confirmed live and the
-  // king is not mid-placement/modal — fixes the stale suspended tab.
-  useEffect(() => {
-    installUpdateGuard();
-  }, []);
   useEffect(() => {
     // "World ready" = the world beneath the entry screen has actually
     // painted its first frames (double rAF after mount), not a timer.
@@ -1059,6 +1054,19 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   embassyAgreementsRef.current = embassyAgreements;
   const lastSavedTimeRef = useRef<number>(0);
   const idleSaveHandleRef = useRef<number | null>(null);
+  // Forced synchronous save of the latest state. Returns false when
+  // the write did not reach storage (or the absence gate is still
+  // unsettled), so callers — above all the update guard — never
+  // reload over an unsaved change. lastSavedTime advances only on
+  // a successful write.
+  const flushSaveNow = (): boolean => {
+    if (absenceGateRef.current) return false;
+    if (saveGameToStorage(latestStateRef.current)) {
+      lastSavedTimeRef.current = Date.now();
+      return true;
+    }
+    return false;
+  };
   const lastSyncedMonthRef = useRef<number>(state.totalMonths);
   const worldBourseDayRef = useRef<number | null>(null);
   // QW4 golden save: the settings surface shows the verified slot; the
@@ -1745,20 +1753,34 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // to idle time so it cannot steal a rendered frame and dip FPS.
   useEffect(() => {
     if (absenceGateRef.current) return;
-    const now = Date.now();
-    if (now - lastSavedTimeRef.current < SAVE_THROTTLE_MS) return;
     if (idleSaveHandleRef.current !== null) return;
-    const scheduleIdleSave = () => {
+    const runSave = () => {
       idleSaveHandleRef.current = null;
-      if (absenceGateRef.current) return;
-      saveGameToStorage(latestStateRef.current);
-      lastSavedTimeRef.current = Date.now();
+      flushSaveNow();
     };
-    if (typeof window.requestIdleCallback === 'function') {
-      idleSaveHandleRef.current = window.requestIdleCallback(scheduleIdleSave, { timeout: 1500 });
+    const scheduleIdleSave = () => {
+      if (typeof window.requestIdleCallback === 'function') {
+        idleSaveHandleRef.current = window.requestIdleCallback(runSave, { timeout: 1500 });
+      } else {
+        idleSaveHandleRef.current = window.setTimeout(runSave, 250);
+      }
+    };
+    // Inside the throttle window the attempt is rescheduled for the
+    // remaining delay — dropping it left the latest change unsaved
+    // until some later state change re-ran this effect.
+    const delayMs = nextSaveDelayMs(
+      lastSavedTimeRef.current,
+      Date.now(),
+      SAVE_THROTTLE_MS
+    );
+    if (delayMs > 0) {
+      idleSaveHandleRef.current = window.setTimeout(scheduleIdleSave, delayMs);
     } else {
-      idleSaveHandleRef.current = window.setTimeout(scheduleIdleSave, 250);
+      scheduleIdleSave();
     }
+    // flushSaveNow reads only refs, so the first-render closure the
+    // scheduled callbacks capture stays correct.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
 
   // QW4: automatic golden snapshot at a game-month boundary. Runs on
@@ -1776,9 +1798,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // Immediate flush on visibilitychange and beforeunload
   useEffect(() => {
     const flushSave = () => {
-      if (absenceGateRef.current) return;
-      saveGameToStorage(latestStateRef.current);
-      lastSavedTimeRef.current = Date.now();
+      flushSaveNow();
     };
     const handleVisibility = () => {
       if (document.visibilityState === 'hidden') {
@@ -1791,6 +1811,16 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       window.removeEventListener('beforeunload', flushSave);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // In-app update guard (2026-12-06): installed exactly once at boot.
+  // Reloads only when a NEW build is confirmed live, the king is not
+  // mid-placement/modal, and the forced save flush succeeded — a
+  // failed flush blocks the reload instead of losing the change.
+  useEffect(() => {
+    installUpdateGuard(flushSaveNow);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Audio cue trigger

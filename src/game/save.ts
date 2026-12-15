@@ -417,13 +417,35 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
   return stampSaveIntegrity(save);
 }
 
-export function saveGameToStorage(state: GameState): void {
+/**
+ * Milliseconds until the next periodic save is due. A throttled
+ * attempt must be rescheduled after this delay, never dropped:
+ * dropping it left the latest change memory-only until some later
+ * state change happened to re-run the save effect.
+ */
+export function nextSaveDelayMs(
+  lastSavedAtMs: number,
+  nowMs: number,
+  throttleMs: number
+): number {
+  if (!Number.isFinite(lastSavedAtMs) || lastSavedAtMs <= 0) return 0;
+  return Math.max(0, throttleMs - (nowMs - lastSavedAtMs));
+}
+
+/**
+ * Persist the rolling save. Returns true only when the save bytes
+ * actually reached localStorage; a quota/serialization failure
+ * returns false so callers never advance their last-saved clock —
+ * or reload for a new build — on a write that never happened.
+ */
+export function saveGameToStorage(state: GameState): boolean {
   try {
     const payload = serializeGameState(state, Date.now());
     localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
     writeLastSavedAtMarker(payload.lastSavedAt);
+    return true;
   } catch {
-    // Ignore storage quota errors cleanly
+    return false;
   }
 }
 

@@ -60,6 +60,7 @@ export const CURATED = [
   'tests/v3241-objective-claim-persist-exact-test.ts',
   'tests/v3243-population-invariant-test.ts',
   'tests/v3244-gold-payroll-ledger-silver-test.ts',
+  'tests/v3245-save-before-reload-test.ts',
 ];
 
 function allLegacy() {
