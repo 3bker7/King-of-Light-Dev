@@ -70,9 +70,9 @@ const SYNC_STATUS_META: Record<
   CloudSyncStatus,
   { labelAr: string; dotCls: string }
 > = {
-  synced: { labelAr: 'متزامن مع السحابة', dotCls: 'bg-[#3E9B4F]' },
-  pending: { labelAr: 'جاري المزامنة...', dotCls: 'bg-[#E6B64B]' },
-  'local-only': { labelAr: 'حفظ محلي فقط', dotCls: 'bg-[#9E8B70]' },
+  synced: { labelAr: 'محفوظة', dotCls: 'bg-[#3E9B4F]' },
+  pending: { labelAr: 'بنحفظ…', dotCls: 'bg-[#E6B64B]' },
+  'local-only': { labelAr: 'محفوظة على جهازك بس', dotCls: 'bg-[#9E8B70]' },
 };
 
 export function SharedWorldOverlay({

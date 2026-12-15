@@ -492,7 +492,7 @@ export function WorldMapOverlay({
             className="w-full px-3 py-2 rounded-lg bg-white border border-[#D8C59B] text-xs font-bold text-[#2B2118] focus:outline-none focus:border-[#14524A]" />
           {searchQuery.trim() && (
             <div className="mt-1.5 flex flex-col gap-1 max-h-32 overflow-y-auto">
-              {searchResults.length === 0 && <p className="text-[11px] font-bold text-[#6F5C43]">لا توجد مملكة بهذا الاسم أو ID.</p>}
+              {searchResults.length === 0 && <p className="text-[11px] font-bold text-[#6F5C43]">مفيش مملكة بالاسم ده.</p>}
               {searchResults.map((k) => (
                 <button key={k.uid} type="button" className="text-right px-2.5 py-1.5 rounded-lg bg-[#F7EED8] hover:bg-[#EFE2C2] text-[11px] font-extrabold text-[#2B2118]"
                   onClick={() => { setSelectedUid(k.uid); setPan({ x: -(k.wx - myPos.wx) * CELL_SPACING * zoom, y: -(k.wy - myPos.wy) * CELL_SPACING * zoom }); }}>

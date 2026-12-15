@@ -45,6 +45,7 @@ export const CURATED = [
   'tests/v392-material-chains-test.ts',
   'tests/v3226-audit-security-test.ts',
   'tests/v3226-audit-player-test.ts',
+  'tests/v3227-plain-menus-runner-test.ts',
 ];
 
 function allLegacy() {
@@ -95,8 +96,10 @@ function main(argv) {
     });
     const ms = Date.now() - started;
     const timedOut = run.error?.code === 'ETIMEDOUT';
-    const ok = !timedOut && run.status === 0;
-    results.push({ file, ok, status: run.status, timedOut, ms });
+    const output = `${run.stdout || ''}\n${run.stderr || ''}`;
+    const printedFailure = /^FAIL\b/m.test(output) || /\b[1-9]\d* failed\b/i.test(output);
+    const ok = !timedOut && run.status === 0 && !printedFailure;
+    results.push({ file, ok, status: run.status, timedOut, printedFailure, ms });
     console.log(`${ok ? 'PASS' : 'FAIL'} ${file} (${(ms / 1000).toFixed(1)}s)${timedOut ? ' TIMEOUT' : ''}`);
     if (!ok) {
       const out = `${run.stdout || ''}${run.stderr || ''}`.trimEnd().split('\n');

@@ -193,7 +193,7 @@ export function BuildDock({
       })}
       {activeBridgeKind && (
         <div className="text-[11px] font-bold text-[#14524A] px-1">
-          اختر مكعب بحر مضيئًا بين ضفتين لبناء الكوبري
+          اختار البحر المضيء بين الضفتين عشان تبني الكوبري.
         </div>
       )}
     </div>

@@ -211,7 +211,7 @@ export function ProvincePanel({
                   <span className="text-[10px] font-bold text-[#6F5C43] shrink-0">
                     {isPalace
                       ? 'مركز القصر'
-                      : `على بُعد ${distFromPalace} مكعب من القصر`}
+                      : `على بُعد ${distFromPalace} قطعة أرض من القصر`}
                   </span>
                 </div>
 
