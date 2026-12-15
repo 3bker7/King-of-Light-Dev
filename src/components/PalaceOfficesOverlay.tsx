@@ -27,7 +27,7 @@ import {
   formatEstateDistributionAr,
   getCemeteryStats,
 } from '../game/inheritance';
-import { getHousingQueue } from '../game/housingOffice';
+import { housingCapacityView } from '../game/housingOffice';
 import { getActiveCVs } from '../game/laborOffice';
 import { computeWorkerCounts } from '../game/workerCounts';
 import { flooredWage } from '../game/payroll';
@@ -542,10 +542,11 @@ export function PalaceOfficesOverlay({
   );
   const holdersByTheme = workerCounts.byTheme;
 
-  const housingQueue = useMemo(
-    () => getHousingQueue(citizens, totalMonths, state.cubes),
+  const housingView = useMemo(
+    () => housingCapacityView(citizens, state.cubes, totalMonths),
     [citizens, totalMonths, state.cubes]
   );
+  const housingQueue = housingView.queue;
 
   const latestHousingFax = useMemo(() => {
     for (let i = officeFaxes.length - 1; i >= 0; i--) {
@@ -969,6 +970,20 @@ export function PalaceOfficesOverlay({
                   </button>
                 </div>
               )}
+
+              <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2">
+                <div className="font-extrabold text-[#2B2118]">
+                  السكن — بيت وسعة وانتظار
+                </div>
+                {housingView.linesAr.map((line) => (
+                  <p
+                    key={line}
+                    className="text-[11px] font-bold text-[#4F3F2B] leading-relaxed"
+                  >
+                    {line}
+                  </p>
+                ))}
+              </div>
 
               <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2">
                 <div className="flex items-center justify-between">

@@ -182,6 +182,135 @@ export function getHousingQueue(
   return queue;
 }
 
+export interface HousingCapacityView {
+  houseUnits: number;
+  capacity: number;
+  housed: number;
+  homeless: number;
+  freePlaces: number;
+  largestFree: number;
+  overCapacity: number;
+  staleHomeRecords: number;
+  degradedHouseUnits: number;
+  queue: HousingQueueItem[];
+  waitingPeople: number;
+  longestWaitMonths: number;
+  linesAr: string[];
+}
+
+/**
+ * V3.314: one honest housing view — house, capacity and waiting
+ * exactly as the housing office grants them. Capacity is counted
+ * per land unit (two house units on one land unit hold
+ * 2 × HOUSE_CAPACITY together; a citizen is recorded on the land,
+ * not on one named unit), several households may share while the
+ * total fits, and the queue is strict: if the first family does
+ * not fit anywhere, nobody behind it jumps ahead. Limits declared:
+ * homeless people and queue requests are different counts, a
+ * degraded house still counts in today's capacity, and the hotel
+ * is not permanent housing.
+ */
+export function housingCapacityView(
+  citizens: Citizen[],
+  cubes: Cube[],
+  totalMonths: number
+): HousingCapacityView {
+  const units = getOwnedHouseUnits(cubes);
+  const unitsByCube = new Map<number, number>();
+  for (const unit of units) {
+    unitsByCube.set(unit.cubeId, (unitsByCube.get(unit.cubeId) ?? 0) + 1);
+  }
+  const cubeById = new Map(cubes.map((cube) => [cube.id, cube]));
+  const degradedHouseUnits = units.filter(
+    (unit) => cubeById.get(unit.cubeId)?.degraded
+  ).length;
+
+  const personsByCube = new Map<number, number>();
+  let housed = 0;
+  let homeless = 0;
+  let staleHomeRecords = 0;
+  for (const citizen of citizens) {
+    if (citizen.homeCubeId === null) {
+      homeless += 1;
+    } else if (unitsByCube.has(citizen.homeCubeId)) {
+      housed += 1;
+      personsByCube.set(
+        citizen.homeCubeId,
+        (personsByCube.get(citizen.homeCubeId) ?? 0) + 1
+      );
+    } else {
+      staleHomeRecords += 1;
+    }
+  }
+
+  let freePlaces = 0;
+  let largestFree = 0;
+  let overCapacity = 0;
+  for (const [cubeId, count] of unitsByCube.entries()) {
+    const free = count * HOUSE_CAPACITY - (personsByCube.get(cubeId) ?? 0);
+    if (free > 0) {
+      freePlaces += free;
+      if (free > largestFree) largestFree = free;
+    } else if (free < 0) {
+      overCapacity += -free;
+    }
+  }
+
+  const queue = getHousingQueue(citizens, totalMonths, cubes);
+  const waitingPeople = queue.reduce(
+    (sum, item) => sum + item.householdSize,
+    0
+  );
+  const longestWaitMonths = queue.reduce(
+    (max, item) => Math.max(max, item.waitingMonths),
+    0
+  );
+  const capacity = units.length * HOUSE_CAPACITY;
+
+  const linesAr = [
+    units.length === 0
+      ? `البيت والسعة: مفيش بيت مبني دلوقتي، فالسعة صفر. البيت الواحد يسع ${HOUSE_CAPACITY} من السكان إقامة دائمة، والفندق مش سكن دائم ومش داخل في السعة.`
+      : `البيت والسعة: عندك ${units.length} بيت، كل بيت يسع ${HOUSE_CAPACITY}، والسعة كلها ${capacity}. ساكن فعليًا ${housed}، والأماكن الفاضية ${freePlaces}، وأكبر مكان فاضي على قطعة أرض واحدة ${largestFree}. الفندق مش سكن دائم ومش داخل في السعة.`,
+    'السعة بتتحسب على قطعة الأرض كلها: لو فيها بيتين تسع ١٠ معًا، لأن المواطن مسجل على الأرض مش على بيت بعينه. وكذا أسرة ممكن تسكن معًا طول ما مجموعهم يكفي، مش شرط أسرة واحدة لكل بيت.',
+    queue.length === 0
+      ? 'الانتظار: مفيش طلب سكن في الدور دلوقتي.'
+      : `الانتظار: ${queue.length} طلب في الدور، واللي هينتقلوا مع الطلبات ${waitingPeople}، وأطول انتظار ${longestWaitMonths} شهر. أول طلب: ${queue[0].waitingReasonAr}.`,
+    'ترتيب الدور: اللي مستني ٦ شهور أو أكتر بييجي قبل اللي مستني أقل، وبعدها الأولوية من مدة الانتظار والشغل والزواج وعدد الأبناء. مكتب الإسكان بيراجع التخصيص كل شهر وبالترتيب الصارم؛ لو أول أسرة ما تسعش في أي مكان فاضي، محدش وراها هيتخطاها، فمفيش معاد مضمون للسكن.',
+    `حدود العدد: بلا سكن ${homeless}، وده مش هو عدد طلبات الدور؛ الطفل بيستنى مع أسرته من غير طلب لوحده، وشخص ساكن مع أهله ممكن يطلب سكن مستقل من سن ١٥، والزوجين لهم طلب واحد.`,
+  ];
+  if (overCapacity > 0) {
+    linesAr.push(
+      `فيه ${overCapacity} فوق السعة الحالية. لو أسرة كبرت بالولادة فوق سعة مكانها مش بتتطرد عشان طفل، لكن المكان بيبقى ممتلئ بعدها ومش هيستقبل أسرة جديدة لحد ما يفضى مكان يكفيها.`
+    );
+  }
+  if (staleHomeRecords > 0) {
+    linesAr.push(
+      `فيه ${staleHomeRecords} قيد سكن قديم على أرض ما عادش فيها بيت، ودول مش محسوبين ساكنين في العرض ده.`
+    );
+  }
+  if (degradedHouseUnits > 0) {
+    linesAr.push(
+      `فيه ${degradedHouseUnits} بيت متدهور لسه محسوب في السعة الحالية؛ التدهور لوحده مش بيلغي سكن اللي فيه دلوقتي.`
+    );
+  }
+
+  return {
+    houseUnits: units.length,
+    capacity,
+    housed,
+    homeless,
+    freePlaces,
+    largestFree,
+    overCapacity,
+    staleHomeRecords,
+    degradedHouseUnits,
+    queue,
+    waitingPeople,
+    longestWaitMonths,
+    linesAr,
+  };
+}
+
 export interface HousingOfficeResult {
   citizens: Citizen[];
   policeRecords: PoliceRecord[];

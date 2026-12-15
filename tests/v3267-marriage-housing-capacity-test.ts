@@ -12,7 +12,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.313', `version stamped V3.292 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.314', `version stamped V3.292 (${GAME_VERSION})`);
 
 const TM = 120;
 const fresh = createFreshGameState(267);
@@ -234,7 +234,10 @@ function residents(count: number, householdId = 7000): Citizen[] {
   ok(/runMarriageOffice\([\s\S]*?bereavedSpouseSet,\s*cubes\s*\)/.test(monthly),
     'monthly marriage receives real house cubes');
   const overlay = readFileSync('src/components/PalaceOfficesOverlay.tsx', 'utf8');
-  ok(overlay.includes('getHousingQueue(citizens, totalMonths, state.cubes)'),
+  // V3.314: the queue now comes from the one housingCapacityView,
+  // which derives it from the same real citizens/cubes/month.
+  ok(overlay.includes('housingCapacityView(citizens, state.cubes, totalMonths)')
+    && overlay.includes('const housingQueue = housingView.queue'),
     'housing office queue reads real cubes');
   ok(overlay.includes('item.waitingReasonAr'), 'housing office shows waiting reason');
   ok(overlay.includes('سبب الانتظار'), 'waiting reason is labelled plainly');
