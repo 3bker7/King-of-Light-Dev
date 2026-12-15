@@ -1,4 +1,4 @@
-// V3.243 (2026-12-15): population invariant — after EVERY
+// V3.244 (2026-12-15): population invariant — after EVERY
 // production transition, state.population === state.citizens.length.
 // The count and the citizen list are separate fields; panels read
 // citizens.length while the engine threads population, so any
@@ -53,7 +53,7 @@ function lcg(seed: number) {
 }
 
 const NOW = 1_767_225_600_000;
-check('version stamped V3.243', GAME_VERSION === 'V3.243', GAME_VERSION);
+check('version stamped V3.244', GAME_VERSION === 'V3.244', GAME_VERSION);
 
 function invariant(
   label: string,

@@ -80,6 +80,7 @@ import {
   settleDailyWageDay,
   settleMonthlyAdvance,
   sweepExitedCitizenSilver,
+  type WageArrearsPool,
   type WageSettlementResult,
 } from './wageSettlement';
 import { purseAdd, purseValueSilver, SILVER_PER_GOLD } from './silver';
@@ -626,7 +627,8 @@ export function runMonthlyProcessor(
   const pushLedger = (
     kind: LedgerEntry['kind'],
     amount: number,
-    labelAr: string
+    labelAr: string,
+    amountSilver?: number
   ) => {
     ledgerSeq += 1;
     ledgerItems.push({
@@ -634,6 +636,7 @@ export function runMonthlyProcessor(
       day: input.day,
       kind,
       amount,
+      ...(amountSilver !== undefined ? { amountSilver } : {}),
       labelAr,
     });
   };
@@ -1318,6 +1321,7 @@ export function runMonthlyProcessor(
     arrears: {
       gold: Math.max(0, Math.floor(input.arrears)),
       silver: Math.min(99, Math.max(0, Math.floor(salarySystem.unpaidSilver ?? 0))),
+      palaceSilver: Math.max(0, Math.floor(salarySystem.palaceWageSilver ?? 0)),
     },
   };
   // S1 — the levy diffs citizens across THIS settlement only.
@@ -1347,7 +1351,7 @@ export function runMonthlyProcessor(
     let runCitizens = citizens;
     let runTreasury = { gold, silver: treasurySilver };
     let runPalace = palaceOfPeople.gold;
-    let runArrears = wageBaseInput.arrears;
+    let runArrears: WageArrearsPool = wageBaseInput.arrears;
     const allItems: WageSettlementResult['ledgerItems'] = [];
     let dueSum = 0;
     let paidSum = 0;
@@ -1372,8 +1376,8 @@ export function runMonthlyProcessor(
       runArrears = dayRes.arrears;
       dueSum += dayRes.dueSilver;
       paidSum += dayRes.paidSilver;
-      taxSum += dayRes.taxWithheldGold;
-      grantSum += dayRes.grantsPaidGold;
+      taxSum += dayRes.taxWithheldSilver;
+      grantSum += dayRes.grantsPaidSilver;
       allItems.push(...dayRes.ledgerItems);
       acc = dayRes;
     }
@@ -1385,8 +1389,10 @@ export function runMonthlyProcessor(
       workers: acc?.workers ?? 0,
       dueSilver: dueSum,
       paidSilver: paidSum,
-      taxWithheldGold: taxSum,
-      grantsPaidGold: grantSum,
+      taxWithheldSilver: taxSum,
+      grantsPaidSilver: grantSum,
+      taxWithheldGold: taxSum / 100,
+      grantsPaidGold: grantSum / 100,
       ledgerItems: allItems,
       unheldSlots: acc?.unheldSlots ?? 0,
     };
@@ -1426,11 +1432,15 @@ export function runMonthlyProcessor(
   const nextArrears = wageRes.arrears.gold;
   citizenWealth = sumCitizenWealth(citizens);
   for (const item of wageRes.ledgerItems) {
-    pushLedger(item.kind, item.amount, item.labelAr);
+    pushLedger(item.kind, item.amount, item.labelAr, item.amountSilver);
   }
   // The payroll record: monthly and compressed-daily report this
   // settlement itself; live-daily reports the month the rollover
   // accumulated (plus whatever the arrears retry just paid).
+  const accTaxSilver = salaryMode === 'daily' && dailySettlement === 'live'
+    ? Math.max(0, Math.floor(salarySystem.monthTaxWithheldSilver ?? 0)) : 0;
+  const accGrantSilver = salaryMode === 'daily' && dailySettlement === 'live'
+    ? Math.max(0, Math.floor(salarySystem.monthGrantsPaidSilver ?? 0)) : 0;
   const accDueSilver = Math.max(0, Math.floor(salarySystem.monthDueSilver ?? 0));
   const accPaidSilver = Math.max(0, Math.floor(salarySystem.monthPaidSilver ?? 0));
   const payroll =
@@ -1447,15 +1457,17 @@ export function runMonthlyProcessor(
   salarySystem = {
     ...salarySystem,
     unpaidSilver: wageRes.arrears.silver,
+    palaceWageSilver: wageRes.arrears.palaceSilver ?? 0,
     monthDueSilver: 0,
     monthPaidSilver: 0,
+    monthTaxWithheldSilver: 0,
+    monthGrantsPaidSilver: 0,
   };
 
   // (g2) Private Payroll (owners pay exact gross w; tax/grant transform settled via transferGold)
   // V3.111: advance payroll stays (worker spends this month), but
   // the owner's wage float is now protected before he finances
   // others and held at founding — see investmentFinance/privateLand.
-  const prePrivateCitizenWealth = sumCitizenWealth(citizens);
   // V3.205 (Ahmed): private citizens follow the same cadence.
   // Monthly = full advance at month start. Daily = paid by each day rollover / absence day loop (not here,
   // avoiding double-pay). Legacy compressed = 30 exact
@@ -1503,42 +1515,46 @@ export function runMonthlyProcessor(
       `مرتبات خاصة مدفوعة (${privPayRes.privateWagesPaid} ذهب)`
     );
   }
-  let privSlice: GoldStateSlice = {
-    gold, citizenWealth: prePrivateCitizenWealth, palaceOfPeople,
-    peoplesBank: zeroBank, ledger: [], day: input.day,
-  };
-  if (salaryMode === 'daily') {
-    const purse = purseAdd({ gold, silver: treasurySilver }, privPayRes.taxWithheldSilver - privPayRes.grantsPaidSilver);
-    gold = purse.gold; treasurySilver = purse.silver; privSlice = { ...privSlice, gold };
-  } else {
-    if (privPayRes.taxWithheld > 0) {
-      const txTax = transferGold(privSlice, { from: 'citizens', to: 'treasury', amount: privPayRes.taxWithheld, kind: 'payroll', labelAr: 'ضرائب مرتبات خاصة محتجزة', exact: true });
-      if (txTax.ok) privSlice = txTax.state;
-    }
-    if (privPayRes.grantsPaid > 0) {
-      const txGrant = transferGold(privSlice, { from: 'treasury', to: 'citizens', amount: privPayRes.grantsPaid, kind: 'payroll', labelAr: 'منح ملكية على المرتبات الخاصة', exact: true });
-      if (txGrant.ok) privSlice = txGrant.state;
-    }
+  // V3.244: private tax/grant settles in exact silver on every
+  // cadence (the monthly transferGold path floored fractions).
+  // Grants were capped by availableGrantSilver upstream.
+  {
+    const purse = purseAdd(
+      { gold, silver: treasurySilver },
+      privPayRes.taxWithheldSilver - privPayRes.grantsPaidSilver);
+    gold = purse.gold; treasurySilver = purse.silver;
   }
-  gold = privSlice.gold;
   citizenWealth = sumCitizenWealth(citizens);
 
-  const totalTaxWithheld = wageRes.taxWithheldGold + privPayRes.taxWithheld;
-  const totalGrantsPaid = wageRes.grantsPaidGold + privPayRes.grantsPaid;
-  if (totalTaxWithheld > 0) {
+  // Crown tax/grant lines already ride wageRes.ledgerItems
+  // (payroll_tax memo / payroll_grant split) — only the PRIVATE
+  // movement is ledgered here, in exact silver, never double-counted.
+  if (privPayRes.taxWithheldSilver > 0) {
     pushLedger(
-      'payroll',
-      totalTaxWithheld,
-      formatTransferLabelAr('citizens', 'treasury', 'ضرائب مرتبات محتجزة')
+      'payroll_tax',
+      privPayRes.taxWithheldSilver / 100,
+      formatTransferLabelAr('citizens', 'treasury',
+        `ضرائب مرتبات خاصة محتجزة (${privPayRes.taxWithheldSilver} فضة)`),
+      privPayRes.taxWithheldSilver
     );
   }
-  if (totalGrantsPaid > 0) {
+  if (privPayRes.grantsPaidSilver > 0) {
     pushLedger(
-      'payroll',
-      -totalGrantsPaid,
-      formatTransferLabelAr('treasury', 'citizens', 'منح ملكية على المرتبات')
+      'payroll_grant',
+      -privPayRes.grantsPaidSilver / 100,
+      formatTransferLabelAr('treasury', 'citizens',
+        `منح ملكية على المرتبات الخاصة (${privPayRes.grantsPaidSilver} فضة)`),
+      -privPayRes.grantsPaidSilver
     );
   }
+  // Live daily: the month's daily tax/grant fractions accumulated
+  // in exact silver at each rollover (crown + private); the
+  // arrears retry above adds its own. Compressed/monthly report
+  // this settlement's exact silver directly.
+  const totalTaxWithheld =
+    (accTaxSilver + wageRes.taxWithheldSilver + privPayRes.taxWithheldSilver) / 100;
+  const totalGrantsPaid =
+    (accGrantSilver + wageRes.grantsPaidSilver + privPayRes.grantsPaidSilver) / 100;
 
   // (h) Business tax: legacy accumulated field (zero after V5 P3)
   // PLUS the private-sector project land tax — 5 gold per built (silver-scale balance)

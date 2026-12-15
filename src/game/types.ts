@@ -843,6 +843,10 @@ export type LedgerKind =
   | 'shop'
   | 'objective'
   | 'payroll'
+  | 'payroll_due'
+  | 'payroll_tax'
+  | 'payroll_grant'
+  | 'palace_funding'
   | 'private_purchase'
   | 'private_sale'
   | 'private_wage'
@@ -854,7 +858,13 @@ export interface LedgerEntry {
   id: string;
   day: number;
   kind: LedgerKind;
+  /** Treasury movement in gold; fractional when silver-exact
+   * (amount === amountSilver / 100 whenever amountSilver is set).
+   * Memo entries (payroll_due, crown payroll_tax) move 0. */
   amount: number;
+  /** V3.244: exact treasury movement in silver, the accounting
+   * unit of record. Absent on legacy gold-only entries. */
+  amountSilver?: number;
   labelAr: string;
 }
 
@@ -901,6 +911,14 @@ export interface SalarySystemState {
    * record (reset by the monthly processor at each boundary). */
   monthDueSilver?: number;
   monthPaidSilver?: number;
+  /** V3.244: live daily tax/grant accumulators (exact silver) so
+   * the monthly report never floors daily fractions away. */
+  monthTaxWithheldSilver?: number;
+  monthGrantsPaidSilver?: number;
+  /** V3.244 declared policy: unheld-seat wages are a debt TO THE
+   * PALACE in exact silver; whole gold settles per settlement and
+   * this sub-gold remainder carries — never crew arrears. */
+  palaceWageSilver?: number;
 }
 
 /**

@@ -2057,6 +2057,7 @@ export function simulateOfflineProgress(
         arrears: {
           gold: nextArrears,
           silver: nextSalarySystem.unpaidSilver ?? 0,
+          palaceSilver: nextSalarySystem.palaceWageSilver ?? 0,
         },
         dayOfMonth,
       });
@@ -2076,6 +2077,11 @@ export function simulateOfflineProgress(
           (nextSalarySystem.monthDueSilver ?? 0) + dailyRes.dueSilver,
         monthPaidSilver:
           (nextSalarySystem.monthPaidSilver ?? 0) + dailyRes.paidSilver,
+        monthTaxWithheldSilver:
+          (nextSalarySystem.monthTaxWithheldSilver ?? 0) + dailyRes.taxWithheldSilver,
+        monthGrantsPaidSilver:
+          (nextSalarySystem.monthGrantsPaidSilver ?? 0) + dailyRes.grantsPaidSilver,
+        palaceWageSilver: dailyRes.arrears.palaceSilver ?? 0,
       };
       dailyWagePaidSilver += dailyRes.paidSilver;
       if (nextKingsCoin.unlocked) {
@@ -2107,6 +2113,7 @@ export function simulateOfflineProgress(
             day: nextDay,
             kind: item.kind,
             amount: item.amount,
+            amountSilver: item.amountSilver,
             labelAr: item.labelAr,
           },
         ];
@@ -2124,6 +2131,13 @@ export function simulateOfflineProgress(
         nextGold = purse.gold; nextTreasurySilver = purse.silver;
         if (Object.keys(privDaily.wagesByCube).length > 0) nextCubes = nextCubes.map((c) => privDaily.wagesByCube[c.id] ? addToPrivateBooks(c, { wages: privDaily.wagesByCube[c.id] }) : c);
         nextCitizenWealth = sumCitizenWealth(nextCitizens);
+        nextSalarySystem = {
+          ...nextSalarySystem,
+          monthTaxWithheldSilver:
+            (nextSalarySystem.monthTaxWithheldSilver ?? 0) + privDaily.taxWithheldSilver,
+          monthGrantsPaidSilver:
+            (nextSalarySystem.monthGrantsPaidSilver ?? 0) + privDaily.grantsPaidSilver,
+        };
       }
     }
 

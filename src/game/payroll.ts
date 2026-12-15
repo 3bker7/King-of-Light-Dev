@@ -276,5 +276,8 @@ export function sanitizeSalarySystemOnHydrate(
     unpaidSilver: clean(raw?.unpaidSilver, 99),
     monthDueSilver: clean(raw?.monthDueSilver, Number.MAX_SAFE_INTEGER),
     monthPaidSilver: clean(raw?.monthPaidSilver, Number.MAX_SAFE_INTEGER),
+    monthTaxWithheldSilver: clean(raw?.monthTaxWithheldSilver, Number.MAX_SAFE_INTEGER),
+    monthGrantsPaidSilver: clean(raw?.monthGrantsPaidSilver, Number.MAX_SAFE_INTEGER),
+    palaceWageSilver: clean(raw?.palaceWageSilver, Number.MAX_SAFE_INTEGER),
   };
 }

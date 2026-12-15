@@ -41,10 +41,18 @@ import type { Citizen, Cube, LedgerKind, TaxPolicy, ThemeId } from './types';
  * remainder, in silver) and the unpaid gross becomes the arrears
  * pool — kept exact as { gold, silver } — which feeds the existing
  * proportional satisfaction penalty. The palace release valve tops
- * the treasury up first (ledgered, as since Tier 2), and wages for
- * staffed-but-unheld slots settle to the palace in whole gold (the
- * sub-gold fraction stays in the treasury purse — the mint keeps
- * the small change of its own temporary-labor bill).
+ * the treasury up first (ledgered as palace_funding, never payroll:
+ * funding is not wage cost — V3.244). Declared unheld-seat policy
+ * (V3.244): an unheld seat's wage is a debt TO THE PALACE in exact
+ * silver — whole gold settles each settlement, the sub-gold
+ * remainder carries in arrears.palaceSilver, and it NEVER enters
+ * the crew arrears pool to be redistributed to other workers.
+ * Ledger entries are separated by kind (payroll_due memo,
+ * payroll paid, payroll_tax memo, payroll_grant, palace_funding)
+ * and each carries amountSilver, the accounting unit of record:
+ * a settlement's entries sum exactly to the treasury's actual
+ * silver movement. Tax/grant reports are exact silver too;
+ * the gold figures are silver/100, never floored per settlement.
  *
  * The Prompt 6 wage tax/grant transform applies per citizen in
  * silver (its twin at finer grain: same rates — 'take' withholds
@@ -57,6 +65,11 @@ import type { Citizen, Cube, LedgerKind, TaxPolicy, ThemeId } from './types';
 export interface WageArrearsPool {
   gold: number;
   silver: number;
+  /** Exact silver owed TO THE PALACE for unheld seats (V3.244
+   * declared policy). Separate from the crew arrears pool above:
+   * it is settled to the palace in whole gold and the remainder
+   * carries here — never redistributed to the crew. */
+  palaceSilver?: number;
 }
 
 export interface WageSettlementInput {
@@ -81,7 +94,11 @@ export interface WageSettlementInput {
 
 export interface WageLedgerItem {
   kind: LedgerKind;
+  /** Treasury movement in gold (fractional, silver-exact). */
   amount: number;
+  /** Treasury movement in exact silver; amount === amountSilver/100.
+   * Memo entries (payroll_due, crown payroll_tax) move 0. */
+  amountSilver: number;
   labelAr: string;
 }
 
@@ -97,9 +114,11 @@ export interface WageSettlementResult {
   dueSilver: number;
   /** Gross value allocated toward dues + the arrears pool. */
   paidSilver: number;
-  /** Report figures for the ledger's tax/grant lines (whole gold,
-   * covered shares of the transform — the settlement's own exact
-   * numbers are dueSilver/paidSilver above). */
+  /** Report figures for the tax/grant lines: exact silver first
+   * (V3.244 — daily fractions are never floored away), gold is
+   * silver/100 for display/report consumers. */
+  taxWithheldSilver: number;
+  grantsPaidSilver: number;
   taxWithheldGold: number;
   grantsPaidGold: number;
   ledgerItems: WageLedgerItem[];
@@ -214,12 +233,15 @@ function settleEntitlements(
     };
   });
 
-  // Unheld slots settle to the palace in whole gold; the sub-gold
-  // fraction of their bill stays in the treasury purse.
-  let unheldGoldOut = 0;
-  for (const e of unheldEnts) {
-    unheldGoldOut += Math.floor(Math.max(0, e.grossSilver) / SILVER_PER_GOLD);
-  }
+  // Unheld slots: debt to the palace in exact silver (declared
+  // policy above). Aggregate with the carried remainder, settle
+  // whole gold, carry what is left — per-slot flooring would
+  // erase a daily unheld wage entirely.
+  const palaceSilverIn = Math.max(0, Math.floor(input.arrears.palaceSilver ?? 0));
+  const unheldGrossSilver = unheldEnts.reduce(
+    (a, e) => a + Math.max(0, e.grossSilver), 0);
+  const palaceOwedSilver = palaceSilverIn + unheldGrossSilver;
+  const unheldGoldOut = Math.floor(palaceOwedSilver / SILVER_PER_GOLD);
 
   const totalCredit = payables.reduce((a, p) => a + p.credit, 0);
   const totalOutflow = totalCredit + unheldGoldOut * SILVER_PER_GOLD;
@@ -233,7 +255,12 @@ function settleEntitlements(
     if (move > 0) {
       palaceGold -= move;
       treasury = purseAdd(treasury, move * SILVER_PER_GOLD);
-      ledgerItems.push({ kind: 'payroll', amount: move, labelAr: VALVE_LABEL_AR });
+      ledgerItems.push({
+        kind: 'palace_funding',
+        amount: move,
+        amountSilver: move * SILVER_PER_GOLD,
+        labelAr: VALVE_LABEL_AR,
+      });
     }
   }
 
@@ -254,6 +281,7 @@ function settleEntitlements(
   );
 
   let paidSilver = 0; // gross allocated (what the dues+pool were covered by)
+  let citizenPaidSilver = 0; // crew coverage only (excl. palace unheld)
   let outflowSilver = 0; // value that actually left the treasury purse
   let coveredWithheldSilver = 0;
   let coveredBonusSilver = 0;
@@ -273,7 +301,9 @@ function settleEntitlements(
     // Gross coverage: a fully-paid credit covers its whole combined
     // gross; a part-paid credit covers the same fraction of it.
     if (p.credit > 0) {
-      paidSilver += Math.floor((p.grossCoveredBase * paidCredit) / p.credit);
+      const covered = Math.floor((p.grossCoveredBase * paidCredit) / p.credit);
+      paidSilver += covered;
+      citizenPaidSilver += covered;
       coveredWithheldSilver += Math.floor(
         (p.withheldSilver * paidCredit) / p.credit
       );
@@ -287,23 +317,62 @@ function settleEntitlements(
   }
 
   if (outflowSilver > 0) {
-    const goldBefore = treasury.gold;
     treasury = purseAdd(treasury, -outflowSilver);
-    const goldDelta = goldBefore - treasury.gold;
-    if (goldDelta !== 0) {
-      ledgerItems.push({
-        kind: 'payroll',
-        amount: -goldDelta,
-        labelAr,
-      });
-    }
   }
 
-  const totalGrossOwed = dueSilver + arrearsPoolSilver;
-  const unpaidSilver = Math.max(0, totalGrossOwed - paidSilver);
+  // Separated silver-exact entries (V3.244). Due and withheld tax
+  // are memos (0 movement: tax never leaves the treasury); the
+  // grant share of the outflow is its own line; palace funding
+  // was pushed above. Entries sum to the treasury's movement.
+  if (dueSilver > 0) {
+    ledgerItems.push({
+      kind: 'payroll_due',
+      amount: 0,
+      amountSilver: 0,
+      labelAr: `${labelAr} — مستحق ${dueSilver} فضة`,
+    });
+  }
+  const grantPaidSilver = Math.min(coveredBonusSilver, outflowSilver);
+  const wagePaidSilver = outflowSilver - grantPaidSilver;
+  if (wagePaidSilver > 0) {
+    ledgerItems.push({
+      kind: 'payroll',
+      amount: -wagePaidSilver / SILVER_PER_GOLD,
+      amountSilver: -wagePaidSilver,
+      labelAr: `${labelAr} (${wagePaidSilver} فضة)`,
+    });
+  }
+  if (grantPaidSilver > 0) {
+    ledgerItems.push({
+      kind: 'payroll_grant',
+      amount: -grantPaidSilver / SILVER_PER_GOLD,
+      amountSilver: -grantPaidSilver,
+      labelAr: formatTransferLabelAr(
+        'treasury', 'citizens',
+        `منح ملكية على المرتبات (${grantPaidSilver} فضة)`),
+    });
+  }
+  if (coveredWithheldSilver > 0) {
+    ledgerItems.push({
+      kind: 'payroll_tax',
+      amount: 0,
+      amountSilver: 0,
+      labelAr: formatTransferLabelAr(
+        'citizens', 'treasury',
+        `ضرائب مرتبات محتجزة (${coveredWithheldSilver} فضة)`),
+    });
+  }
+
+  // Crew arrears exclude the palace's unheld debt: unpaid crew
+  // gross only. The palace remainder carries in palaceSilver.
+  const citizenDueSilver = citizenEnts.reduce(
+    (a, e) => a + Math.max(0, e.grossSilver), 0);
+  const unpaidSilver = Math.max(
+    0, citizenDueSilver + arrearsPoolSilver - citizenPaidSilver);
   const arrears: WageArrearsPool = {
     gold: Math.floor(unpaidSilver / SILVER_PER_GOLD),
     silver: unpaidSilver % SILVER_PER_GOLD,
+    palaceSilver: palaceOwedSilver - paidUnheldGold * SILVER_PER_GOLD,
   };
 
   const citizens = input.citizens.map((c) => changed.get(c.id) ?? c);
@@ -316,8 +385,10 @@ function settleEntitlements(
     unheldSlots: unheldEnts.length,
     dueSilver,
     paidSilver,
-    taxWithheldGold: Math.floor(coveredWithheldSilver / SILVER_PER_GOLD),
-    grantsPaidGold: Math.floor(coveredBonusSilver / SILVER_PER_GOLD),
+    taxWithheldSilver: coveredWithheldSilver,
+    grantsPaidSilver: grantPaidSilver,
+    taxWithheldGold: coveredWithheldSilver / SILVER_PER_GOLD,
+    grantsPaidGold: grantPaidSilver / SILVER_PER_GOLD,
     ledgerItems,
   };
 }

@@ -437,9 +437,10 @@ function appendLedger(
   day: number,
   kind: LedgerKind,
   amount: number,
-  labelAr: string
+  labelAr: string,
+  amountSilver?: number
 ): LedgerEntry[] {
-  return appendGoldLedgerEntry(existing, day, kind, amount, labelAr);
+  return appendGoldLedgerEntry(existing, day, kind, amount, labelAr, amountSilver);
 }
 
 // Mega-audit Tier 2 (S3): arrears cost a proportional satisfaction
@@ -906,6 +907,9 @@ export function createFreshGameState(
       unpaidSilver: 0,
       monthDueSilver: 0,
       monthPaidSilver: 0,
+      monthTaxWithheldSilver: 0,
+      monthGrantsPaidSilver: 0,
+      palaceWageSilver: 0,
     },
     // S1 — King's Currency: locked and zeroed at genesis; the
     // village founding (level 2) unlocks it at the next boundary.
@@ -3803,6 +3807,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             arrears: {
               gold: nextArrears,
               silver: nextSalarySystem.unpaidSilver ?? 0,
+              palaceSilver: nextSalarySystem.palaceWageSilver ?? 0,
             },
             dayOfMonth,
           });
@@ -3822,6 +3827,11 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
               (nextSalarySystem.monthDueSilver ?? 0) + dailyRes.dueSilver,
             monthPaidSilver:
               (nextSalarySystem.monthPaidSilver ?? 0) + dailyRes.paidSilver,
+            monthTaxWithheldSilver:
+              (nextSalarySystem.monthTaxWithheldSilver ?? 0) + dailyRes.taxWithheldSilver,
+            monthGrantsPaidSilver:
+              (nextSalarySystem.monthGrantsPaidSilver ?? 0) + dailyRes.grantsPaidSilver,
+            palaceWageSilver: dailyRes.arrears.palaceSilver ?? 0,
           };
           // Daily secretary: today's settled wages ride out to the
           // briefing (dailyRes lives in this inner block; silver-exact
@@ -3860,7 +3870,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
               nextDay,
               item.kind,
               item.amount,
-              item.labelAr
+              item.labelAr,
+              item.amountSilver
             );
           }
 
@@ -3877,6 +3888,13 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         nextGold = purse.gold; nextTreasurySilver = purse.silver;
         if (Object.keys(privDaily.wagesByCube).length > 0) nextCubes = nextCubes.map((c) => privDaily.wagesByCube[c.id] ? addToPrivateBooks(c, { wages: privDaily.wagesByCube[c.id] }) : c);
         nextCitizenWealth = sumCitizenWealth(nextCitizens);
+        nextSalarySystem = {
+          ...nextSalarySystem,
+          monthTaxWithheldSilver:
+            (nextSalarySystem.monthTaxWithheldSilver ?? 0) + privDaily.taxWithheldSilver,
+          monthGrantsPaidSilver:
+            (nextSalarySystem.monthGrantsPaidSilver ?? 0) + privDaily.grantsPaidSilver,
+        };
       }
         }
 

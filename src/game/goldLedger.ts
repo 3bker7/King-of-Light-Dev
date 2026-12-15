@@ -100,7 +100,8 @@ export function appendGoldLedgerEntry(
   day: number,
   kind: LedgerKind,
   amount: number,
-  labelAr: string
+  labelAr: string,
+  amountSilver?: number
 ): LedgerEntry[] {
   goldLedgerSeq += 1;
   const entry: LedgerEntry = {
@@ -108,6 +109,7 @@ export function appendGoldLedgerEntry(
     day,
     kind,
     amount,
+    ...(amountSilver !== undefined ? { amountSilver } : {}),
     labelAr,
   };
   const next = [...existing, entry];
@@ -680,7 +682,8 @@ export function transferSilverExact<S extends GoldStateSlice>(
   if (involvesTreasury) {
     const signed = (to === 'treasury' ? moved : -moved) / SILVER_PER_GOLD;
     nextLedger = appendGoldLedgerEntry(state.ledger, params.day ?? state.day, kind, signed,
-      formatTransferLabelAr(from, to, `${labelAr} (${moved} فضة)`));
+      formatTransferLabelAr(from, to, `${labelAr} (${moved} فضة)`),
+      to === 'treasury' ? moved : -moved);
   } else if (logNonTreasury) {
     nextLedger = appendGoldLedgerEntry(state.ledger, params.day ?? state.day, kind, 0,
       formatTransferLabelAr(from, to, `${labelAr} (${moved} فضة)`));

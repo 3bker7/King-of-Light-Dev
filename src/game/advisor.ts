@@ -1434,7 +1434,9 @@ export function ledgerEntriesForDay(
   // just ended (see below).
   const batchStamps = new Set<number>();
   for (const e of ledger) {
-    if (e.kind !== 'payroll') continue;
+    if (e.kind !== 'payroll' && e.kind !== 'payroll_due' &&
+        e.kind !== 'payroll_tax' && e.kind !== 'payroll_grant' &&
+        e.kind !== 'palace_funding') continue;
     const named = parseDailyWageDayOfMonth(e.labelAr);
     if (named === null) continue;
     const stampDom = ((e.day - 1) % MONTH_DAYS) + 1;
@@ -1444,7 +1446,9 @@ export function ledgerEntriesForDay(
   }
   const out: LedgerEntry[] = [];
   for (const e of ledger) {
-    if (e.kind === 'payroll') {
+    if (e.kind === 'payroll' || e.kind === 'payroll_due' ||
+        e.kind === 'payroll_tax' || e.kind === 'payroll_grant' ||
+        e.kind === 'palace_funding') {
       const named = parseDailyWageDayOfMonth(e.labelAr);
       if (named === null) {
         // Unnamed payroll (e.g. the palace valve) carries no day of
@@ -1480,6 +1484,10 @@ const LEDGER_KIND_LABELS: Record<LedgerKind, string> = {
   shop: 'مبيعات المحلات',
   objective: 'مكافآت الأهداف',
   payroll: 'رواتب',
+  payroll_due: 'رواتب مستحقة',
+  payroll_tax: 'ضرائب مرتبات',
+  payroll_grant: 'منح مرتبات',
+  palace_funding: 'تمويل قصر الشعب',
   private_purchase: 'شراء خاص',
   private_sale: 'بيع خاص',
   private_wage: 'أجور خاصة',
@@ -1694,7 +1702,9 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
   // reported from the settlement above, never double-counted).
   {
     const dayEntries = ledgerEntriesForDay(input.ledger, day).filter(
-      (e) => e.kind !== 'payroll'
+      (e) => e.kind !== 'payroll' && e.kind !== 'payroll_due' &&
+        e.kind !== 'payroll_tax' && e.kind !== 'payroll_grant' &&
+        e.kind !== 'palace_funding'
     );
     const byLabel = new Map<string, { kind: LedgerKind; total: number; count: number }>();
     for (const e of dayEntries) {

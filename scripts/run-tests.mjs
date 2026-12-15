@@ -59,6 +59,7 @@ export const CURATED = [
   'tests/v3240-aud21-founding-viability-test.ts',
   'tests/v3241-objective-claim-persist-exact-test.ts',
   'tests/v3243-population-invariant-test.ts',
+  'tests/v3244-gold-payroll-ledger-silver-test.ts',
 ];
 
 function allLegacy() {
