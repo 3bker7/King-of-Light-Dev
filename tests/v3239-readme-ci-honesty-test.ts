@@ -12,7 +12,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
 
-ok(GAME_VERSION === 'V3.277', `version stamped V3.277 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.278', `version stamped V3.278 (${GAME_VERSION})`);
 
 const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 

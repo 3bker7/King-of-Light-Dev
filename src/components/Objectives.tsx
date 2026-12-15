@@ -5,7 +5,7 @@ import { realDayKey } from '../game/kingsCoin';
 import { objectiveDisplay } from '../game/objectiveDisplay';
 import { STRINGS, nameOrFallbackAr } from '../game/strings';
 import type { GameState } from '../game/types';
-import { effectivePlayerLevel, personalGoalChoices, personalGoalMetric, xpForLevel } from '../game/personalGoals';
+import { mainObjectiveLevelFromState, personalGoalChoices, personalGoalMetric, playerLevelFromState, xpForLevel } from '../game/personalGoals';
 
 interface ObjectivesProps {
   state: GameState;
@@ -29,9 +29,6 @@ export function ObjectivesChip({
   isOpen: boolean;
   onToggle: () => void;
 }) {
-  const currentObjectives = state.objectives.filter(
-    (obj) => obj.level === state.level
-  );
   const dailyCards = openGoalCards(state.openGoals, state.citizens.filter((c) => c.jobCubeId !== null).length, Date.now(), 0).filter((c) => c.period === 'daily');
   const dailyDone = dailyCards.filter((c) => c.claimed).length;
   return (
@@ -58,8 +55,10 @@ export function Objectives({
   onClaimObjective,
   embedded = false,
 }: ObjectivesProps) {
+  const playerLevel = playerLevelFromState(state);
+  const mainObjectiveLevel = mainObjectiveLevelFromState(state);
   const currentObjectives = state.objectives.filter(
-    (obj) => obj.level === state.level
+    (obj) => obj.level === mainObjectiveLevel
   );
   const completedCount = currentObjectives.filter((o) => o.completed).length;
   // V3.194 (احمد): daily/weekly/monthly goals + challenge missions
@@ -87,7 +86,9 @@ export function Objectives({
     <section className="panel-rise mt-1.5 w-[340px] max-w-[calc(100vw-24px)] max-h-[calc(100dvh-176px)] parchment-panel border border-[#C9962E] shadow-2xl flex flex-col overflow-hidden">
       <div className="flex items-center justify-between px-3 pt-3 pb-1.5 border-b border-[#E3D3AC] panel-pinned-header">
         <span className="text-xs font-extrabold text-[#2B2118]">
-          {STRINGS.levelTitles[state.level]}
+          {playerLevel > mainObjectiveLevel
+            ? `المستوى ${playerLevel} — أهداف المستوى ${mainObjectiveLevel}`
+            : STRINGS.levelTitles[mainObjectiveLevel]}
         </span>
         <div className="flex items-center gap-1.5">
           <span className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
@@ -313,7 +314,7 @@ export function Objectives({
 
       {tab === 'challenge' && (() => {
         const pg = state.personalGoal;
-        const effLevel = effectivePlayerLevel(state.level, pg?.level ?? 1);
+        const effLevel = playerLevelFromState(state);
         const choices = personalGoalChoices(state);
         return (
           <div className="pt-2 mt-1.5 border-t border-[#E3D3AC]">

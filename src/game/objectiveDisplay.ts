@@ -11,6 +11,7 @@ import {
 } from './constants';
 import { getTotalFood } from './people';
 import { STRINGS, nameOrFallbackAr } from './strings';
+import { playerLevelFromState } from './personalGoals';
 import type { GameState, ObjectiveState } from './types';
 
 /** Level-1 prerequisite chain. Each inner list is an OR group: one
@@ -87,9 +88,10 @@ export function objectiveDisplay(state: GameState, obj: ObjectiveState): Objecti
   const unmetGroups = (obj.level === 1 ? LEVEL_1_PREREQS[obj.id] ?? [] : []).filter(
     (group) => !group.some((id) => completedIds.has(id))
   );
-  if (obj.level > state.level || unmetGroups.length > 0) {
+  const playerLevel = playerLevelFromState(state);
+  if (obj.level > playerLevel || unmetGroups.length > 0) {
     const prerequisiteAr =
-      obj.level > state.level
+      obj.level > playerLevel
         ? `يتطلب أولًا: الوصول إلى المستوى ${obj.level}`
         : `يتطلب أولًا: ${unmetGroups
             .map((group) =>

@@ -33,6 +33,7 @@ import { makeSlotKey } from '../game/production';
 import { deriveStorageFacilities, type OwnerSeat } from '../game/storageDistribution';
 import { RemedyText } from './RemedyText';
 import { SHARED_BOURSE_CLOSED_AR } from '../net/auditSecurity';
+import { playerLevelFromState } from '../game/personalGoals';
 
 interface BoursePanelProps {
   state: GameState;
@@ -117,7 +118,7 @@ export function BoursePanel({
     palace: 'القصر',
     bank: 'البنك',
   };
-  const gate = resolveLevelGate(2, state.level, isDeveloper);
+  const gate = resolveLevelGate(2, playerLevelFromState(state), isDeveloper);
   if (!gate.open) {
     return (
       <div className="py-6 text-center text-xs font-bold text-[#6F5C43]">
@@ -303,7 +304,7 @@ export function BoursePanel({
                     <RemedyText
                       textAr={destText}
                       remedies={destRemedies}
-                      playerLevel={state.level}
+                      playerLevel={playerLevelFromState(state)}
                       isDeveloper={isDeveloper}
                       onExecute={onExecuteRemedy}
                     />
@@ -460,7 +461,7 @@ export function BoursePanel({
                         }
                         const ceiling = scarcityCeilingMultiplier(
                           cover,
-                          state.level === 2
+                          playerLevelFromState(state) >= 2
                             ? PRICE_BANDS.level2.hi
                             : PRICE_BANDS.level1.hi
                         );

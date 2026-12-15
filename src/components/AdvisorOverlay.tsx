@@ -44,6 +44,7 @@ import { deriveMaterialChainPulse } from '../game/materialChains';
 import { deriveInterdependenceLines, deriveSupplyOffers } from '../game/supplyContracts';
 import { deriveDailyBond } from '../game/dailyBond';
 import { openGoalLines } from '../game/openGoals';
+import { playerLevelFromState } from '../game/personalGoals';
 import type {
   AdvisorAction,
   BriefLine,
@@ -252,7 +253,7 @@ function BriefingLineList({
   // V3.257: stored lines from older saves pass the same unified
   // availability gate at render — a locked bourse/building keeps its
   // cause and lock reason, never a tappable instruction.
-  const gatedLines = gateLockedAdviceLines(lines, state.level, isDeveloper);
+  const gatedLines = gateLockedAdviceLines(lines, playerLevelFromState(state), isDeveloper);
   return (
     <div className="space-y-2">
       {gatedLines.map((line, idx) => {
@@ -287,7 +288,7 @@ function BriefingLineList({
                     <RemedyText
                       textAr={line.textAr}
                       remedies={lineRemedies}
-                      playerLevel={state.level}
+                      playerLevel={playerLevelFromState(state)}
                       isDeveloper={isDeveloper}
                       onExecute={(a) =>
                         onExecuteAction(a, {
@@ -482,7 +483,7 @@ export function AdvisorOverlay({
         day: effectiveDailyDay,
         ledger: state.ledger,
         marketStory: state.marketStory,
-        playerLevel: state.level,
+        playerLevel: playerLevelFromState(state),
       }),
       derived: true,
     };
@@ -490,7 +491,7 @@ export function AdvisorOverlay({
     state.advisorDailyBriefings,
     state.ledger,
     state.marketStory,
-    state.level,
+    playerLevelFromState(state),
     effectiveDailyDay,
   ]);
 
@@ -1402,7 +1403,7 @@ export function AdvisorOverlay({
                               <RemedyText
                                 textAr={advice.recommendationAr}
                                 remedies={advice.remedies ?? []}
-                                playerLevel={state.level}
+                                playerLevel={playerLevelFromState(state)}
                                 isDeveloper={isDeveloper}
                                 onExecute={(a) =>
                                   onExecuteAction(a, {

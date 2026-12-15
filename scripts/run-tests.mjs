@@ -93,6 +93,7 @@ export const CURATED = [
   'tests/v3275-scenario-missions-activation-test.ts',
   'tests/v3276-citizen-reward-silver-save-test.ts',
   'tests/v3277-arrears-reason-fix-route-test.ts',
+  'tests/v3278-main-objectives-effective-level-test.ts',
 ];
 
 function allLegacy() {

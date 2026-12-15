@@ -224,6 +224,28 @@ export function effectivePlayerLevel(kingdomLevel: number, xpLevel: number): num
   const x = Number.isFinite(xpLevel) ? Math.floor(xpLevel) : 1;
   return Math.max(1, k, x);
 }
+
+/** The one player-level read for HUD, story, gates, advisor and
+ * objectives. Callers pass the whole state so no panel can quietly
+ * fall back to the kingdom-only or XP-only track. */
+export function playerLevelFromState(
+  state: { level: number; personalGoal?: { level: number } | null }
+): number {
+  return effectivePlayerLevel(state.level, state.personalGoal?.level ?? 1);
+}
+
+/** Main objectives are implemented only for levels 1-2. A player
+ * whose XP level runs ahead keeps seeing that real set; level 3 is
+ * not dressed up as a completed main-objective level. */
+export const MAX_MAIN_OBJECTIVE_LEVEL = 2;
+export function mainObjectiveLevelFromState(
+  state: { level: number; personalGoal?: { level: number } | null }
+): 1 | 2 {
+  return Math.min(
+    MAX_MAIN_OBJECTIVE_LEVEL,
+    playerLevelFromState(state)
+  ) as 1 | 2;
+}
 export function xpForLevel(level: number): number {
   // Ahmed 2026-12-14: each level doubles the XP required.
   return 100 * 2 ** Math.max(0, Math.floor(level) - 1);

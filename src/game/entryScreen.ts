@@ -22,6 +22,7 @@ import {
   sunProgressOf,
 } from './clock';
 import { MONTH_DAYS } from './constants';
+import { mainObjectiveLevelFromState } from './personalGoals';
 import type { AwayReportData, GameState } from './types';
 
 /** How the player entered this session. Persisted separately from the
@@ -95,7 +96,7 @@ export function deriveEntryScene(
     palette: paletteOfClock(state),
     kingdomNameAr: state.kingdomNameAr ?? null,
     rulerName: state.rulerName ?? null,
-    level: state.level,
+    level: mainObjectiveLevelFromState(state),
     gameDay,
     month: Math.floor((gameDay - 1) / MONTH_DAYS) + 1,
     dayOfMonth: ((gameDay - 1) % MONTH_DAYS) + 1,

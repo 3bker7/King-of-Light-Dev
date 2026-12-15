@@ -24,7 +24,7 @@ import { PrayerBanner } from './components/PrayerBanner';
 import { ProvincePanel, ProvincePanelChip } from './components/ProvincePanel';
 import { EntryExperience } from './components/EntryExperience';
 import type { EntryCloudGate } from './components/entryCloudGate';
-import { effectivePlayerLevel } from './game/personalGoals';
+import { mainObjectiveLevelFromState, playerLevelFromState } from './game/personalGoals';
 import { SharedWorldOverlay } from './components/SharedWorldOverlay';
 import EntryScreen from './components/EntryScreen';
 import {
@@ -371,12 +371,13 @@ function readQualityMode(): QualityMode {
 function placementContextOf(state: {
   cubes: PlacementContext['cubes'];
   level: 1 | 2;
+  personalGoal?: { level: number } | null;
   embassyPlots: Array<{ cubeId: number }>;
   objectives: Array<{ id: string; completed: boolean }>;
 }): PlacementContext {
   return {
     cubes: state.cubes,
-    level: state.level,
+    level: mainObjectiveLevelFromState(state),
     embassyPlotCubeIds: state.embassyPlots.map((plot) => plot.cubeId),
     farmObjectiveDone: state.objectives.some(
       (o) => o.id === 'build_farm' && o.completed
@@ -401,6 +402,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     gameReducer,
     initRef.current.initialState
   );
+  const playerLevel = playerLevelFromState(state);
+  const mainObjectiveLevel = mainObjectiveLevelFromState(state);
   // Live UI is the one place real time enters an action; the reducer
   // itself is clock-free so seeded reruns/resumes stay identical.
   const dispatch = (action: Parameters<typeof gameReducer>[1]) =>
@@ -2059,12 +2062,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     if (
       activeBuildTheme &&
       (state.gold < derivedBuildCost(activeBuildTheme, state.prices) ||
-        !checkMaterialCosts(state.warehouse, activeBuildTheme, state.level).ok)
+        !checkMaterialCosts(state.warehouse, activeBuildTheme, mainObjectiveLevel).ok)
     ) {
       setActiveBuildTheme(null);
       setPulsingTheme(null);
     }
-  }, [activeBuildTheme, state.gold, state.warehouse, state.level]);
+  }, [activeBuildTheme, state.gold, state.warehouse, playerLevel]);
 
   const staffing = useMemo(
     () => computeStaffing(state.cubes, state.population, state.citizens),
@@ -2098,7 +2101,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     if (!landBuildOffer || !activeBuildTheme) return null;
     const cube = state.cubes[landBuildOffer.cubeId];
     if (!cube || !isPurchasableNeutralCube(state.cubes, cube)) return null;
-    if (!checkMaterialCosts(state.warehouse, activeBuildTheme, state.level).ok)
+    if (!checkMaterialCosts(state.warehouse, activeBuildTheme, mainObjectiveLevel).ok)
       return null;
     // ONE placement verdict (placementValidity.ts): the offer must
     // never promise a build execution would refuse — corridor,
@@ -2257,7 +2260,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         tappedCube &&
         tappedCube.owner !== 'player' &&
         isPurchasableNeutralCube(state.cubes, tappedCube) &&
-        checkMaterialCosts(state.warehouse, activeBuildTheme, state.level).ok
+        checkMaterialCosts(state.warehouse, activeBuildTheme, mainObjectiveLevel).ok
       ) {
         const placeCheck = evaluatePlacement(
           placementContextOf(state),
@@ -2544,7 +2547,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setOpenBuildCategory(def.category);
     const canArm =
       state.gold >= derivedBuildCost(producerTheme, state.prices) &&
-      checkMaterialCosts(state.warehouse, producerTheme, state.level).ok;
+      checkMaterialCosts(state.warehouse, producerTheme, mainObjectiveLevel).ok;
     setActiveBuildTheme(canArm ? producerTheme : null);
     setInspectedShortTheme(canArm ? null : producerTheme);
     setPulsingTheme(producerTheme);
@@ -2629,7 +2632,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setOpenBuildCategory(houseDef.category);
     const canArm =
       state.gold >= houseDef.cost &&
-      checkMaterialCosts(state.warehouse, 'house', state.level).ok;
+      checkMaterialCosts(state.warehouse, 'house', mainObjectiveLevel).ok;
     setActiveBuildTheme(canArm ? 'house' : null);
     setInspectedShortTheme(canArm ? null : 'house');
     setPulsingTheme('house');
@@ -2981,7 +2984,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const handleExecuteRemedy = (action: AdvisorAction) => {
     const availability = adviceAvailability(
       action,
-      state.level,
+      playerLevel,
       isDeveloperModeActive
     );
     if (!availability.available) {
@@ -3965,7 +3968,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       {/* Gold Bourse News Ticker */}
       <Ticker
         message={state.tickerMessage}
-        level={state.level}
+        level={mainObjectiveLevel}
         isDeveloper={isDeveloperModeActive}
         onOpenBourse={() => {
           closeScenePanelsOnPhone();
@@ -4028,7 +4031,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         <div className="order-2 lg:order-1 flex shrink-0">
           <BuildDock
             gold={state.gold + (state.treasurySilver ?? 0) / 100}
-            level={state.level}
+            level={mainObjectiveLevel}
             warehouse={state.warehouse}
             prices={state.prices}
             cubes={state.cubes}
@@ -4074,7 +4077,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           <WorldCanvas
             ref={worldRef}
             cubes={state.cubes}
-            level={state.level}
+            level={mainObjectiveLevel}
             population={state.population}
             gold={state.gold}
             satisfaction={state.satisfaction}
@@ -4719,7 +4722,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         </div>
       )}
 
-      {bourseModalOpen && (state.level >= 2 || isDeveloperModeActive) && (
+      {bourseModalOpen && (playerLevel >= 2 || isDeveloperModeActive) && (
         <BourseModal
           state={state}
           isWorldBourse={isWorldBourseActive}
@@ -4897,7 +4900,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       {/* Entry experience (2026-12-05): animated loading + login gate.
           Pure overlay — never touches GameState or saves; unmounts itself
           once the player enters. */}
-      <EntryExperience entryCloudGate={entryCloudGate} onEntered={() => setEntered(true)} playerLevel={effectivePlayerLevel(state.level, state.personalGoal?.level ?? 1)} />
+      <EntryExperience entryCloudGate={entryCloudGate} onEntered={() => setEntered(true)} playerLevel={playerLevel} />
     </div>
   );
 }

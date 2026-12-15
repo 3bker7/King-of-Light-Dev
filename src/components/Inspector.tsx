@@ -88,6 +88,7 @@ import {
   PRAYER_NAMES_AR,
 } from '../game/prayer';
 import { STRINGS } from '../game/strings';
+import { mainObjectiveLevelFromState, playerLevelFromState } from '../game/personalGoals';
 import {
   getVariantDisplayName,
   PACKAGE_COVERED_THEMES,
@@ -2340,7 +2341,7 @@ export function Inspector({
 
       {/* Bourse tab — level 2 for players, open at any level for the
           developer (developer mode: every unlock gate reads open). */}
-      {(state.level >= 2 || isDeveloper) && (
+      {(playerLevelFromState(state) >= 2 || isDeveloper) && (
         <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#EFE2C2] border border-[#E3D3AC]">
           <button
             type="button"
@@ -2368,7 +2369,7 @@ export function Inspector({
         </div>
       )}
 
-      {(state.level >= 2 || isDeveloper) && activeTab === 'bourse' ? (
+      {(playerLevelFromState(state) >= 2 || isDeveloper) && activeTab === 'bourse' ? (
         <BoursePanel
           state={state}
           compact
@@ -2491,7 +2492,7 @@ export function Inspector({
           ) : state.satisfaction < 35 ? (
             <p className="text-[11px] text-[#A83629] font-bold leading-relaxed">
               {STRINGS.people.growthHintLow}{' '}
-              {state.level === 1 ? STRINGS.people.growthHintLevel1Floor : ''}
+              {playerLevelFromState(state) === 1 ? STRINGS.people.growthHintLevel1Floor : ''}
             </p>
           ) : null}
 
@@ -2846,7 +2847,7 @@ export function Inspector({
               <p className="text-xs text-[#6F5C43] leading-relaxed">
                 {STRINGS.inspector.ownedSandHint}
               </p>
-              {(state.level >= 2 || isDeveloper) && (activeBuildTheme || inspectedShortTheme) && (
+              {(playerLevelFromState(state) >= 2 || isDeveloper) && (activeBuildTheme || inspectedShortTheme) && (
                 <div className="pt-2 border-t border-[#EFE3C5] space-y-1.5">
                   <div className="text-[11px] font-extrabold text-[#2B2118]">
                     متطلبات بناء{' '}
@@ -2860,7 +2861,7 @@ export function Inspector({
                     themeId={
                       (activeBuildTheme ?? inspectedShortTheme) as ThemeId
                     }
-                    level={state.level}
+                    level={mainObjectiveLevelFromState(state)}
                     isDeveloper={isDeveloper}
                     warehouse={state.warehouse}
                     gold={state.gold + (state.treasurySilver ?? 0) / 100}
@@ -2977,13 +2978,13 @@ export function Inspector({
               ) : (
                 <div className="p-2.5 rounded-xl bg-[#F5EAD0] border border-dashed border-[#D3BE8F] space-y-2 text-[11px] font-bold text-[#6F5C43]">
                   <div>{STRINGS.inspector.emptyHalf}</div>
-                  {(state.level >= 2 || isDeveloper) &&
+                  {(playerLevelFromState(state) >= 2 || isDeveloper) &&
                     (activeBuildTheme || inspectedShortTheme) && (
                       <MaterialRequirementsCard
                         themeId={
                           (activeBuildTheme ?? inspectedShortTheme) as ThemeId
                         }
-                        level={state.level}
+                        level={mainObjectiveLevelFromState(state)}
                         isDeveloper={isDeveloper}
                         warehouse={state.warehouse}
                         gold={state.gold}

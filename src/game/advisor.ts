@@ -37,6 +37,7 @@ import {
 } from './construction';
 import { buildThemeRemedy, remedyLabelForAction } from './remedies';
 import { adviceAvailability } from './adviceAvailability';
+import { playerLevelFromState } from './personalGoals';
 import { STRINGS } from './strings';
 import { describeKingdomPath, economicPathShares, pathEffects } from './pathMemory';
 import { auditDependenceNetwork, buildDependenceEdges, describeDependenceAr, describeKingdomIdentityAr, judgeJusticeStop, seatCaptureShare } from './kingdomIdentity';
@@ -437,7 +438,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
     // bourse is unlocked (level >= 2). A pile of 20 bread feeding
     // 30 people is not a surplus and is never advised for sale.
     const surplus =
-      state.level >= 2
+      playerLevelFromState(state) >= 2
         ? pickAdvisorSurplusResource(
             state.warehouse,
             state.prices,
@@ -539,14 +540,14 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
   let recommendedTheme: ThemeId = 'farm';
   let bucketLabel = 'المزارع';
   if (
-    state.level >= 2 &&
+    playerLevelFromState(state) >= 2 &&
     professionalCount > physicalCount &&
     professionalCount >= socialCount
   ) {
     recommendedTheme = 'workshop';
     bucketLabel = 'الورش الحرفية';
   } else if (
-    state.level >= 2 &&
+    playerLevelFromState(state) >= 2 &&
     socialCount > physicalCount &&
     socialCount > professionalCount
   ) {
@@ -616,7 +617,7 @@ export interface AdvisorBriefingInput {
   kingdomPath?: KingdomPathState;
   supplyContracts?: GameState['supplyContracts'];
   // V3.246: the level build availability is judged by (the same
-  // state.level the build dock and the remedy guard read). Absent
+  // the one effective player level the build dock and remedy guard read). Absent
   // means level 1, so a locked building is never advised by default.
   playerLevel?: number;
 }
@@ -1357,7 +1358,7 @@ export function advisorBriefing(state: GameState): AdvisorBriefing {
     constructionIstisna: state.constructionIstisna,
     kingdomPath: state.kingdomPath,
     supplyContracts: state.supplyContracts,
-    playerLevel: state.level,
+    playerLevel: playerLevelFromState(state),
   });
 }
 
