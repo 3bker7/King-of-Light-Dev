@@ -1,3 +1,22 @@
+# CORRECTION AT THE HEAD, 15 December: the trajectory below is withdrawn
+
+**Three fresh runs of the same construction, in two separate processes, reproduce each other exactly: months one to six
+give 18, 36, 38, 38, 38, 39 people.** The table further down gives 20, 15, 11, 7, 12, 40 on the same construction and the
+same seed, and that reading does not reproduce. It is withdrawn as a statement about the kingdom and kept below only as a
+record of what was run and what was claimed from it.
+
+**And the path itself cannot answer the question it was run to answer.** The game's own offline report says every month
+was capped: `wasCapped` true on every month, with ninety days of clock elapsed and three and three quarter days actually
+simulated (elapsedSeconds 324000 against daysElapsed 90). So a month on this path is a fast-forward that ticks a few days
+and moves the calendar thirty, and a five-year reading on it is not five years of played time.
+
+**Two claims in the table below were also wrong on their own terms.** The monthly report does carry deaths and arrivals:
+they sit in a nested population-causes block, with births, arrivals, deaths and emigration, and my probe read them from
+the top of the report where nothing exists. Births read six then twelve, arrivals four then six, deaths zero, emigration
+zero on the first two months.
+
+The title of this note is therefore wrong too. What is established is the capping, not the emptying.
+
 # The population on the game's own path does not hold, and the game's own report cannot say why
 
 **What the kingdom is made of, first line as the rule says:** the game's own state, fresh, four buildings on the grid
