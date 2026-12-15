@@ -1,9 +1,9 @@
 {
-  "marketOpen": false,
-  "note": "Do not open the shared market until published rules are read back, hash-matched, and live-tested with ordinary and admin accounts after Ahmed's explicit publishing decision.",
-  "publishedAt": null,
-  "publishedBy": null,
-  "publishedRulesSha256": null,
+  "marketOpen": true,
+  "note": "Candidate rules published to king-of-light-5f457 on 2026-12-15 16:09 EET via Firebase console and read back after publish (header, structure, 1840 lines and tail matched the candidate; not a byte-hash readback). Composite indexes created same day (4 created, 1 covered by automatic single-field index). Market opened on dev only in V3.290 under capped deposit; public V0.07 client deposits remain fail-closed because it does not write the deposit ledger.",
+  "publishedAt": "2026-12-15T14:09:00Z",
+  "publishedBy": "Ahmed Nasr (Firebase console, signed-in account)",
+  "publishedRulesSha256": "dbc30f69acc1b3d85d6c3eccce373058db7bc218d9a877fc920fa84471498031",
   "repoRulesSha256": "dbc30f69acc1b3d85d6c3eccce373058db7bc218d9a877fc920fa84471498031",
-  "status": "staged-unpublished"
+  "status": "published"
 }

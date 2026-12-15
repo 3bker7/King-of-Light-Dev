@@ -23,7 +23,7 @@ const read = (p: string) =>
   readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const panel = read('src/components/BoursePanel.tsx');
 
-ok(GAME_VERSION === 'V3.289', 'version stamped V3.289', GAME_VERSION);
+ok(GAME_VERSION === 'V3.290', 'version stamped V3.290', GAME_VERSION);
 
 // The lock itself is unchanged: no client volume/day/price writes.
 ok(SHARED_BOURSE_CLIENT_WRITES_CLOSED === true,

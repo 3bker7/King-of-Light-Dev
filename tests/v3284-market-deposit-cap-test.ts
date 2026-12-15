@@ -19,9 +19,9 @@ const check = (name: string, ok: boolean, extra = '') => {
 const rules = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8');
 const manifest = JSON.parse(readFileSync(new URL('../docs/audits/firestore-rules-release.json', import.meta.url), 'utf8'));
 
-check('version stamp', GAME_VERSION === 'V3.289', GAME_VERSION);
-check('client ingress still closed until emulator+publish', SHARED_MARKET_INGRESS_CLOSED === true);
-check('manifest marketOpen false, staged', manifest.marketOpen === false && manifest.status === 'staged-unpublished');
+check('version stamp', GAME_VERSION === 'V3.290', GAME_VERSION);
+check('client ingress open after emulator+publish (V3.290)', SHARED_MARKET_INGRESS_CLOSED === false);
+check('manifest marketOpen true, published', manifest.marketOpen === true && manifest.status === 'published' && manifest.publishedRulesSha256 === manifest.repoRulesSha256);
 check('caps derived: 7500 silver, 240 stock', MARKET_DEPOSIT_SILVER_PER_DAY === 7500 && MARKET_DEPOSIT_STOCK_PER_DAY === 240);
 check('fee 5%: net+fee=gross', depositNet(7500) === 7125 && depositFee(7500) === 375 && depositNet(240) === 228);
 

@@ -12,22 +12,25 @@
  * and an admin custom claim — all console/server steps that are NOT
  * done here and must not be claimed as done.
  *
- * Until that authority exists the shared market is EXIT-ONLY:
- *   closed  — new silver deposits, new stock deposits, new listings
- *             backed by a fresh deposit, client bourse day-roll,
- *             client bourse volume writes;
- *   open    — withdraw/collect/cancel and buying a listing that is
- *             already backed by escrow with an already-proven wallet
- *             (every silver/unit in those paths was conserved by the
- *             receipt ledger before this closure).
- * Reopening ingress is a server-authority decision, not a flag flip:
- * flipping SHARED_MARKET_INGRESS_CLOSED alone would re-admit
- * client-asserted money/stock, and firestore.rules denies those
- * receipt kinds independently of this constant.
+ * Market ingress reopened 2026-12-15 (V3.290) under the capped-
+ * deposit design chosen after Instinct + ChatGPT discussion: the
+ * candidate rules were published to king-of-light-5f457 and read
+ * back, composite indexes created, and deposits are bounded by a
+ * server-stamped deposit ledger (7,500 silver/day, 240 stock/day,
+ * 5% gate fee, lifetime <= cap x server account age). Forgery is
+ * therefore slow and bounded, not proven impossible — that honest
+ * boundary stays. Client bourse day-roll/volume writes remain
+ * closed (SHARED_BOURSE_CLIENT_WRITES_CLOSED).
  */
 
-/** AUD-01/02: no client-asserted money or stock enters the market. */
-export const SHARED_MARKET_INGRESS_CLOSED = true;
+/** AUD-01/02: capped ingress open since V3.290 (rules published
+ * 2026-12-15); the guard branches stay as the emergency re-close. */
+export const SHARED_MARKET_INGRESS_CLOSED = false;
+
+/** Player-facing truth for the open market: cap + fee, plainly. */
+export const MARKET_OPEN_AR =
+  'السوق مفتوح بين ممالك اللاعبين: تقدر تودع لحد 7500 فضة و240 وحدة بضاعة في اليوم، ' +
+  'وعمولة الإيداع 5% لقصر الشعب، والباقي يدخل محفظتك أو عرضك.';
 
 export const MARKET_INGRESS_CLOSED_AR =
   'السوق المشترك موقوف مؤقتًا عن الإيداعات والعروض الجديدة لحماية أموال الممالك — ' +

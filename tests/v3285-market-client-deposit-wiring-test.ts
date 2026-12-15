@@ -24,9 +24,9 @@ const world = readFileSync(new URL('../src/net/worldMarket.ts', import.meta.url)
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
 const manifest = JSON.parse(readFileSync(new URL('../docs/audits/firestore-rules-release.json', import.meta.url), 'utf8'));
 
-check('version stamp', GAME_VERSION === 'V3.289', GAME_VERSION);
-check('client ingress still closed in production', SHARED_MARKET_INGRESS_CLOSED === true);
-check('manifest marketOpen false, staged', manifest.marketOpen === false && manifest.status === 'staged-unpublished');
+check('version stamp', GAME_VERSION === 'V3.290', GAME_VERSION);
+check('client ingress open in production (V3.290)', SHARED_MARKET_INGRESS_CLOSED === false);
+check('manifest marketOpen true, published', manifest.marketOpen === true && manifest.status === 'published');
 
 // Deposit-ledger mirror: creation stamps firstSeenDay, day reset,
 // gross counted, repeat past cap refused, lifetime bound held.

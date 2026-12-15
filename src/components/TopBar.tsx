@@ -855,8 +855,10 @@ export function TopBar({
           />
         </button>
 
-        {/* Online-only Shared World Overlays: Market, Embassies, World Map (hidden in local mode) */}
-        {isOnlineWorld && onOpenMarket && (
+        {/* Market entry always visible (V3.290): a level-1 or local
+            player must find the market and its explanation, never a
+            silent absence; the overlay explains sign-in when local. */}
+        {onOpenMarket && (
           <button
             type="button"
             onClick={onOpenMarket}

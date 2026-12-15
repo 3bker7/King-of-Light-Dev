@@ -153,7 +153,7 @@ export function BoursePanel({
           </p>
           {isWorldBourse && (
             <p className="text-[10px] font-bold text-[#14524A] tabular-nums-latin">
-              السوق المشترك: الإيداعات والعروض الجديدة موقوفة مؤقتًا. تقدر تسحب وتحصّل وتلغي عروضك.
+              السوق المشترك مفتوح: إيداع لحد 7500 فضة و240 وحدة بضاعة في اليوم بعمولة 5%، وتقدر تنشر وتشتري وتسحب وتحصّل.
             </p>
           )}
           {isWorldBourse && (

@@ -20,7 +20,7 @@ const ok = (c: boolean, n: string, d = '') => {
   if (c) { pass++; console.log(`ok - ${n}`); }
   else { fail++; console.log(`FAIL - ${n} ${d}`); }
 };
-ok(GAME_VERSION === 'V3.289', `version stamped V3.289 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.290', `version stamped V3.290 (${GAME_VERSION})`);
 
 const cube = (over: Partial<Cube>): Cube => ({
   id: 1, row: 0, col: 0, owner: 'player', themeId: null,

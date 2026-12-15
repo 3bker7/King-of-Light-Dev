@@ -40,26 +40,27 @@ const rules = read('firestore.rules');
 const has = (frag: string) => rules.includes(frag);
 
 // --- AUD-01/02: ingress closed in client guards (no network touched)
-check('market ingress closed flag', SHARED_MARKET_INGRESS_CLOSED === true);
+check('market ingress open flag (V3.290 capped)', SHARED_MARKET_INGRESS_CLOSED === false);
 check('bourse client writes closed flag', SHARED_BOURSE_CLIENT_WRITES_CLOSED === true);
 {
   const dep = await depositMarketSilver({ uid: 'u1', amountSilver: 1_000_000 });
-  check('deposit silver refused before any debit',
-    dep.ok === false && dep.errorAr === MARKET_INGRESS_CLOSED_AR);
+  check('deposit above daily cap refused before any debit',
+    dep.ok === false && dep.errorAr !== MARKET_INGRESS_CLOSED_AR
+    && (dep.errorAr ?? '').includes('7500'));
   const list = await listResource({
     uid: 'u1', sellerNameAr: 'مملكة', sellerReputation: 50,
     resource: 'wheat', qty: 10, unitPriceSilver: 5,
     localWarehouseStock: 100,
   });
-  check('new listing refused (fresh stock deposit unprovable)',
-    list.ok === false && list.errorAr === MARKET_INGRESS_CLOSED_AR);
+  check('listing below deposit minimum refused with reason',
+    list.ok === false && list.errorAr !== MARKET_INGRESS_CLOSED_AR);
   const reasons = validateListingForm({
     isOnline: true, busy: false, developerMarketBlocked: false,
     activeListings: 0, resource: 'wheat', qty: 10,
     unitPriceSilver: 5, stock: 100,
   });
-  check('sell form names the closure before publish',
-    reasons.includes(MARKET_INGRESS_CLOSED_AR));
+  check('sell form no longer names a closure',
+    !reasons.includes(MARKET_INGRESS_CLOSED_AR));
 }
 // --- AUD-03/12: volume push is a no-op, never server truth
 {

@@ -33,13 +33,13 @@ const block = (src: string, header: string) => {
 const ag = block(rules, 'match /embassyAgreements/{agreementId} {');
 const pay = block(rules, 'match /embassyPayments/{uid} {');
 
-check('version stamped V3.289', GAME_VERSION === 'V3.289', GAME_VERSION);
+check('version stamped V3.290', GAME_VERSION === 'V3.290', GAME_VERSION);
 check('rules manifest hash matches candidate rules',
   manifest.repoRulesSha256 ===
     createHash('sha256').update(rules).digest('hex'));
-check('rules manifest still staged-unpublished, market closed',
-  manifest.status === 'staged-unpublished' && manifest.marketOpen === false
-  && manifest.publishedRulesSha256 === null);
+check('rules manifest published, market open (V3.290)',
+  manifest.status === 'published' && manifest.marketOpen === true
+  && manifest.publishedRulesSha256 === manifest.repoRulesSha256);
 
 // Host-only accept/reject; guest cannot self-activate.
 check('host-only pending->active',

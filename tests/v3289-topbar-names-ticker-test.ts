@@ -1,4 +1,4 @@
-// V3.289 — top-bar names + bourse ticker (Instinct defects): header
+// V3.290 — top-bar names + bourse ticker (Instinct defects): header
 // buttons showed a number/icon only with the name hidden in markup
 // (advisor/notifications badges at lg-xl, vitals at every width),
 // and the gold bourse ticker looked like a button at level 1 while
@@ -16,7 +16,7 @@ function check(name: string, ok: boolean, detail = '') {
   else { fail++; console.log(`FAIL - ${name} ${detail}`); }
 }
 
-check('version stamp V3.289', GAME_VERSION === 'V3.289', GAME_VERSION);
+check('version stamp V3.290', GAME_VERSION === 'V3.290', GAME_VERSION);
 
 const topBar = readFileSync(new URL('../src/components/TopBar.tsx', import.meta.url), 'utf8');
 const ticker = readFileSync(new URL('../src/components/Ticker.tsx', import.meta.url), 'utf8');
