@@ -119,10 +119,11 @@ export function totalShelfStock(
 }
 
 export interface FoodShopStatus {
-  /** Units physically on this shelf, per good. */
-  shelf: Record<ShelfFoodKey, number>;
+  /** Units physically on this shelf, per good (bread included:
+   *  posGoods sells it from the shop shelf, V3.334). */
+  shelf: Record<RetailFoodKey, number>;
   /** Units on restock legs heading to this shelf, per good. */
-  inbound: Record<ShelfFoodKey, number>;
+  inbound: Record<RetailFoodKey, number>;
   totalOnShelf: number;
 }
 
@@ -134,18 +135,24 @@ export function getFoodShopStatus(
 ): FoodShopStatus {
   const key = makeSlotKey(cubeId, slot);
   const store = chains.stores[key];
-  const shelf = {} as Record<ShelfFoodKey, number>;
-  const inbound = {} as Record<ShelfFoodKey, number>;
+  const shelf = {} as Record<RetailFoodKey, number>;
+  const inbound = {} as Record<RetailFoodKey, number>;
   let totalOnShelf = 0;
-  for (const good of SHELF_FOOD_KEYS) {
+  // V3.334: bread sits on the shop shelf and sells from it
+  // (posGoods), so the shelf truth must count it — before, a
+  // bread-only shelf read as «مفيش أكل» while citizens bought it.
+  for (const good of [...SHELF_FOOD_KEYS, 'bread'] as const) {
     shelf[good] = store ? Math.max(0, store[good] ?? 0) : 0;
     totalOnShelf += shelf[good];
     inbound[good] = 0;
   }
   for (const job of chains.jobs) {
     if (job.toKey !== key) continue;
-    if ((SHELF_FOOD_KEYS as readonly string[]).includes(job.resource)) {
-      inbound[job.resource as ShelfFoodKey] += job.amount;
+    if (
+      (SHELF_FOOD_KEYS as readonly string[]).includes(job.resource) ||
+      job.resource === 'bread'
+    ) {
+      inbound[job.resource as RetailFoodKey] += job.amount;
     }
   }
   return { shelf, inbound, totalOnShelf };

@@ -623,7 +623,14 @@ export interface ClinicPanelView {
   capacity: number;
   treatedLastMonth: number;
   waitingLastMonth: number;
+  /** V3.334: false when no monthly pass has recorded this clinic
+   *  yet — the zeros are then «no record», not a treated count. */
+  hasLastMonthRecord: boolean;
   kingdomSick: number;
+  /** V3.334: of kingdomSick, how many need clinic medicine and how
+   *  many are mild (medicineUnits 0, e.g. a cold). */
+  kingdomNeedingMedicine: number;
+  kingdomNoMedicineNeeded: number;
   blockerAr: string | null;
   /** V3.298: medicine import truth — units missing to fill the clinic,
    *  their full gold cost, what the treasury can actually buy next
@@ -662,10 +669,19 @@ export function getClinicPanelView(input: {
   const stock = hasClinic
     ? Math.max(0, Math.floor(input.health.clinicStock[key] ?? 0))
     : 0;
-  const last = input.health.clinicLastMonth[key] ?? { treated: 0, waiting: 0 };
+  const lastRecord = input.health.clinicLastMonth[key];
+  const last = lastRecord ?? { treated: 0, waiting: 0 };
   const kingdomSick = input.citizens.filter(
     (c) => c.illness && !isIncubating(c.illness, input.totalMonths)
   ).length;
+  let kingdomNeedingMedicine = 0;
+  let kingdomNoMedicineNeeded = 0;
+  for (const c of input.citizens) {
+    if (!c.illness || isIncubating(c.illness, input.totalMonths)) continue;
+    const def = DISEASE_BY_ID.get(c.illness.diseaseId);
+    if (def && def.medicineUnits > 0) kingdomNeedingMedicine += 1;
+    else kingdomNoMedicineNeeded += 1;
+  }
 
   // V3.298: the import shortfall, named exactly. The monthly pass
   // buys min(missing, floor(treasury / price)) units — the panel now
@@ -715,7 +731,10 @@ export function getClinicPanelView(input: {
     capacity: CLINIC_MEDICINE_CAPACITY,
     treatedLastMonth: last.treated,
     waitingLastMonth: last.waiting,
+    hasLastMonthRecord: Boolean(lastRecord),
     kingdomSick,
+    kingdomNeedingMedicine,
+    kingdomNoMedicineNeeded,
     blockerAr,
     medicineMissing,
     restockCostGold,

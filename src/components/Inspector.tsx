@@ -54,6 +54,7 @@ import {
   getCemeteryStats,
 } from '../game/inheritance';
 import { getClinicPanelView } from '../game/health';
+import { clinicShopMedicineDoctorShelfView } from '../game/clinicShopView';
 import { getHousingQueue } from '../game/housingOffice';
 import { getActiveCVs } from '../game/laborOffice';
 import {
@@ -320,6 +321,24 @@ function SlotCard({
         })
       : null;
   const clinicCard = CHAIN_INTRO_CARDS.find((c) => c.id === 'clinic');
+  // V3.334: one honest medicine/doctor/shelf view over the same
+  // state these panels read (clinic + food/clothing shops).
+  const clinicShopView =
+    gameState &&
+    (themeId === 'clinic' ||
+      themeId === 'shop' ||
+      themeId === 'grand_market' ||
+      themeId === 'clothing_shop')
+      ? clinicShopMedicineDoctorShelfView(gameState, cube.id, slot, isStaffed)
+      : null;
+  const clinicShopCard = clinicShopView && (
+    <div className="p-2 rounded-lg bg-white/70 border border-[#D8C9A3] text-[11px] font-bold text-[#4F3F2B] space-y-1">
+      <div className="font-extrabold">{clinicShopView.titleAr}</div>
+      {clinicShopView.linesAr.map((line) => (
+        <div key={line}>{line}</div>
+      ))}
+    </div>
+  );
 
   // V5 Prompt 7: chain buildings report from the chain engine (per-building
   // stores + physical transport) — the single truthful source for their
@@ -994,7 +1013,7 @@ function SlotCard({
             )}
           </div>
           <div className="tabular-nums-latin">
-            {SHELF_FOOD_KEYS.map((good) => (
+            {[...SHELF_FOOD_KEYS, 'bread' as const].map((good) => (
               <span key={good} className="inline-block ml-2">
                 {RETAIL_FOOD_AR[good]}: {foodShopStatus.shelf[good]}
                 {foodShopStatus.inbound[good] > 0 &&
@@ -1065,10 +1084,20 @@ function SlotCard({
             <span> · المرضى دلوقتي: {clinicView.kingdomSick}</span>
           </div>
           <div className="tabular-nums-latin">
-            <span>اتعالج الشهر اللي فات: {clinicView.treatedLastMonth}</span>
-            {clinicView.waitingLastMonth > 0 && (
-              <span> · استنى من غير علاج: {clinicView.waitingLastMonth}</span>
+            {clinicView.hasLastMonthRecord ? (
+              <>
+                <span>اتعالج الشهر اللي فات: {clinicView.treatedLastMonth}</span>
+                {clinicView.waitingLastMonth > 0 && (
+                  <span> · استنى من غير علاج: {clinicView.waitingLastMonth}</span>
+                )}
+              </>
+            ) : (
+              <span>لسه مفيش شهر علاج مسجل للعيادة دي</span>
             )}
+            <span>
+              {' '}· محتاج دواء: {clinicView.kingdomNeedingMedicine} · خفيف مش محتاج دواء:{' '}
+              {clinicView.kingdomNoMedicineNeeded}
+            </span>
           </div>
           {clinicView.restockLineAr && (
             <div className="tabular-nums-latin text-[#4F3F2B]">
@@ -1095,6 +1124,8 @@ function SlotCard({
           )}
         </div>
       )}
+
+      {clinicShopCard}
 
       {/* Demolish button (hidden for non-demolishable landmarks and private property) */}
       {!def.nonDemolishable && typeof cube.privateOwnerId !== 'number' && (

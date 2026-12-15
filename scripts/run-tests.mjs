@@ -149,6 +149,7 @@ export const CURATED = [
   'tests/v3331-advisor-diagnosis-route-fix-test.ts',
   'tests/v3332-bank-request-source-repayment-test.ts',
   'tests/v3333-bourse-price-deal-source-test.ts',
+  'tests/v3334-clinic-shop-medicine-doctor-shelf-test.ts',
 ];
 
 function allLegacy() {
