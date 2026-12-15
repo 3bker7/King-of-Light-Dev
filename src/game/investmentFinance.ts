@@ -96,6 +96,85 @@ export interface FinancingPlanLike {
   grantAsk: number;
 }
 
+/** V3.300 — what is funded now vs what waits, in one honest view.
+ *  Financing covers only the land+project deficit. The founder's
+ *  reserve stays his own safety float, and working capital is NOT
+ *  prefunded: it is met month by month from real sales, with the
+ *  reserve as float. The advisor and inspector read this same view
+ *  so the plan total can never imply money that does not move. */
+export interface InvestmentFundingView {
+  assetGold: number;
+  founderAssetGold: number;
+  financingGold: number;
+  reserveGold: number;
+  workingCapitalGold: number;
+  planTotal: number;
+  lineAr: string;
+}
+export function investmentFundingView(plan: FinancingPlanLike): InvestmentFundingView {
+  const assetGold = clean(plan.landPrice) + clean(plan.projectCost);
+  const financingGold = Math.min(assetGold, clean(plan.grantAsk));
+  const founderAssetGold = assetGold - financingGold;
+  const reserveGold = clean(plan.reserveGold);
+  const workingCapitalGold = clean(plan.workingCapitalGold);
+  const planTotal = clean(plan.planTotal) || assetGold + reserveGold + workingCapitalGold;
+  const fundedAr = financingGold > 0
+    ? `المموّل الآن للأرض والمشروع ${assetGold} ذهب (منه ${founderAssetGold} من المؤسس و${financingGold} تمويل)`
+    : `المموّل الآن للأرض والمشروع ${assetGold} ذهب، كله من المؤسس`;
+  return {
+    assetGold, founderAssetGold, financingGold, reserveGold,
+    workingCapitalGold, planTotal,
+    lineAr: `${fundedAr} · احتياطيه ${reserveGold} ذهب من ماله ومش بيتصرف في البناء · مال التشغيل ${workingCapitalGold} ذهب مش مموّل مقدمًا: ينتظر مبيعات كل شهر، والشهر الضيّق يؤجّل التسوية بلا زيادة`,
+  };
+}
+
+/** V3.300 — a standing contract's settlement truth for the player:
+ *  what was paid, what remains, how often it deferred, and exactly
+ *  what the next monthly settlement reads. No guaranteed return is
+ *  ever implied for a partnership; a loss month distributes zero. */
+export interface InvestmentContractView {
+  labelAr: string;
+  statusAr: string;
+  paidGold: number;
+  outstandingGold: number;
+  deferredMonths: number;
+  nextAr: string;
+  lineAr: string;
+}
+export function investmentContractView(contract: InvestmentContract): InvestmentContractView {
+  const labelAr = contract.kind === 'musharaka'
+    ? 'شراكة الخزينة'
+    : contract.kind === 'rich_musharaka'
+      ? 'شراكة مواطنين'
+      : contract.kind === 'istisna'
+        ? 'استصناع المشروع'
+        : 'قرض حسن';
+  const paidGold = clean(contract.paidGold);
+  const outstandingGold = clean(contract.outstandingGold);
+  const deferredMonths = clean(contract.deferredMonths);
+  const statusAr = contract.status === 'settled'
+    ? 'اتسوى كامل'
+    : contract.status === 'written_off'
+      ? 'انتهت مدة الشراكة واتشطب الباقي بلا مطالبة'
+      : 'قائم';
+  let nextAr: string;
+  if (contract.status !== 'active') {
+    nextAr = 'مفيش تسوية جاية على العقد ده';
+  } else if (contract.kind === 'musharaka' || contract.kind === 'rich_musharaka') {
+    nextAr = `التسوية الجاية: ${contract.sharePct}٪ من صافي ربح الشهر الحقيقي بس، وشهر الخسارة توزيعه صفر، ومن نقد المؤسس فوق احتياطيه`;
+  } else {
+    const term = contract.kind === 'istisna' ? ISTISNA_TERM_MONTHS : QARD_TERM_MONTHS;
+    const installment = Math.min(outstandingGold, Math.max(1, Math.ceil((clean(contract.amountGold) + clean(contract.marginGold)) / term)));
+    nextAr = contract.kind === 'istisna'
+      ? `القسط الجاي لحد ${installment} ذهب (أصل + هامش بيع ثابت من يوم العقد) من نقد المؤسس فوق احتياطيه، والضيّق يؤجّل بلا زيادة`
+      : `القسط الجاي لحد ${installment} ذهب من أصل القرض بس، من نقد المؤسس فوق احتياطيه، والضيّق يؤجّل بلا زيادة`;
+  }
+  return {
+    labelAr, statusAr, paidGold, outstandingGold, deferredMonths, nextAr,
+    lineAr: `${labelAr} — ${statusAr} · اتدفع ${paidGold} ذهب · الباقي ${outstandingGold} ذهب${deferredMonths > 0 ? ` · تأجل ${deferredMonths} شهر` : ''} · ${nextAr}`,
+  };
+}
+
 export interface FinancingAlternative {
   kind: InvestmentFinanceKind;
   labelAr: string;

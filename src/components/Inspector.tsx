@@ -69,6 +69,7 @@ import {
   makeSlotKey,
 } from '../game/production';
 import { privateBooksNet } from '../game/privateBooks';
+import { investmentFundingView } from '../game/investmentFinance';
 import { skillFactorForWorkers } from '../game/skills';
 import {
   CHAIN_INTRO_CARDS,
@@ -2021,13 +2022,21 @@ export function Inspector({
                           {req.crewNeeded}
                         </span>
                       </div>
-                      {(req.grantAsk ?? 0) > 0 && (
-                        <div className="text-[#8A5F12] font-extrabold tabular-nums-latin">
-                          عجزه {req.grantAsk} ذهب يُموَّل قرضاً حسناً أو شراكة أو استصناعاً من المستشار · احتياطي بعد
-                          الاستثمار {req.reserveGold ?? 0} · إجمالي الخطة{' '}
-                          {req.planTotal ?? req.totalCost}
-                        </div>
-                      )}
+                      <div className="text-[#8A5F12] font-extrabold tabular-nums-latin">
+                        {(req.grantAsk ?? 0) > 0
+                          ? `عجزه ${req.grantAsk} ذهب يُموَّل قرضاً حسناً أو شراكة أو استصناعاً من المستشار · `
+                          : ''}
+                        {investmentFundingView({
+                          landPrice: req.price,
+                          projectCost: Math.max(0, req.totalCost - req.price),
+                          workingCapitalGold: req.workingCapitalGold ?? 0,
+                          reserveGold: req.reserveGold ?? 0,
+                          planTotal: req.planTotal ?? req.totalCost,
+                          selfContribution: req.selfContribution,
+                          grantAsk: req.grantAsk ?? 0,
+                        }).lineAr}
+                        {' '}· إجمالي الخطة {req.planTotal ?? req.totalCost}
+                      </div>
                       <div className="text-[#7C684C]">
                         إن تعذّر البناء 3 أشهر تعود الأرض للتاج.
                       </div>

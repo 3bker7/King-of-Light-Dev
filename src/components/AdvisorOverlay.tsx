@@ -37,6 +37,8 @@ import { deriveInvestmentOutlook } from '../game/privateLand';
 import {
   citizenFinanceView,
   computeFinancingAlternatives,
+  investmentContractView,
+  investmentFundingView,
   wageBillProtectionByCitizen,
 } from '../game/investmentFinance';
 import { computeTaxMoodDelta } from '../game/taxPolicy';
@@ -829,8 +831,14 @@ export function AdvisorOverlay({
                       الأرض {req.price} + المشروع {projectCost} + مال تشغيل {workingCapitalGold}
                       {' '}+ احتياطي {reserveGold}
                       {' '}· معاه {req.selfContribution} · ينقصه تمويل {grantAsk} ذهب
-                      {workingCapitalGold > 0 ? ` · مال التشغيل ${workingCapitalGold} يتدفع شهريًا من المبيعات، مش مقدمًا` : ''}
                       {' '}· الخزينة {state.gold}
+                    </div>
+                    <div className="text-[#14524A] font-extrabold tabular-nums-latin">
+                      {investmentFundingView({
+                        landPrice: req.price, projectCost, workingCapitalGold,
+                        reserveGold, planTotal,
+                        selfContribution: req.selfContribution, grantAsk,
+                      }).lineAr}
                     </div>
                     <div className="text-[#4F3F2B] font-bold tabular-nums-latin">
                       معاه الآن {financeView.liquidityGold} ذهب · كل ما يملكه {financeView.netWorthGold}
@@ -886,6 +894,27 @@ export function AdvisorOverlay({
                   </div>
                 );
               })}
+              {(state.investmentContracts ?? []).length > 0 && (
+                <div className="space-y-1.5">
+                  <div className="font-extrabold text-[#2B2118]">
+                    عقود استثمار المواطنين ({(state.investmentContracts ?? []).length})
+                  </div>
+                  {(state.investmentContracts ?? []).map((contract) => {
+                    const founder = state.citizens.find((c) => c.id === contract.founderId);
+                    const cube = state.cubes[contract.cubeId];
+                    const themeName = cube?.themeId
+                      ? STRINGS.themes[cube.themeId].name
+                      : cube?.privateIntendedTheme
+                        ? STRINGS.themes[cube.privateIntendedTheme].name
+                        : 'مشروع';
+                    return (
+                      <div key={contract.id} className="p-2.5 rounded-lg bg-white/50 border border-[#DFC996] text-[11px] font-bold text-[#4F3F2B] tabular-nums-latin">
+                        {founder?.name ?? 'مواطن'} — {themeName}: {investmentContractView(contract).lineAr}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
               {state.landRequests.length === 0 && (
                 investmentOutlook?.nearest ? (
                   <div className="p-2.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] space-y-1.5 text-[11px]">
@@ -908,6 +937,17 @@ export function AdvisorOverlay({
                       {' '}· الأرض {investmentOutlook.nearest.landPrice} + المشروع {investmentOutlook.nearest.projectCost}
                       {' '}+ مال تشغيل {investmentOutlook.nearest.workingCapitalGold} + احتياطي {investmentOutlook.nearest.reserveGold} = {investmentOutlook.nearest.planTotal}
                       {' '}· يحتاج تمويل {investmentOutlook.nearest.grantAsk} ذهب
+                    </div>
+                    <div className="text-[#14524A] font-extrabold tabular-nums-latin">
+                      {investmentFundingView({
+                        landPrice: investmentOutlook.nearest.landPrice,
+                        projectCost: investmentOutlook.nearest.projectCost,
+                        workingCapitalGold: investmentOutlook.nearest.workingCapitalGold,
+                        reserveGold: investmentOutlook.nearest.reserveGold,
+                        planTotal: investmentOutlook.nearest.planTotal,
+                        selfContribution: investmentOutlook.nearest.wealth,
+                        grantAsk: investmentOutlook.nearest.grantAsk,
+                      }).lineAr}
                     </div>
                     <div className="text-[#14524A] font-extrabold">
                       {investmentOutlook.nearest.blockerAr}
