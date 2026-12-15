@@ -148,6 +148,7 @@ export const CURATED = [
   'tests/v3330-population-registered-visible-transition-test.ts',
   'tests/v3331-advisor-diagnosis-route-fix-test.ts',
   'tests/v3332-bank-request-source-repayment-test.ts',
+  'tests/v3333-bourse-price-deal-source-test.ts',
 ];
 
 function allLegacy() {

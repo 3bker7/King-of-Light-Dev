@@ -13,6 +13,7 @@ import {
   PRICE_BANDS,
   TRADE_BATCH_QUANTITIES,
   TRADED_RESOURCES,
+  getStorageHeadroom,
 } from '../game/constants';
 import {
   getEffectiveBuyPrice,
@@ -34,6 +35,8 @@ import { deriveStorageFacilities, type OwnerSeat } from '../game/storageDistribu
 import { RemedyText } from './RemedyText';
 import { SHARED_BOURSE_CLOSED_AR } from '../net/auditSecurity';
 import { playerLevelFromState } from '../game/personalGoals';
+import { boursePriceDealSourceView } from '../game/bourseView';
+import { formatGoldAmountAr } from '../game/silver';
 
 interface BoursePanelProps {
   state: GameState;
@@ -148,7 +151,7 @@ export function BoursePanel({
           <p className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#2B2118] bg-[#F4E7C8] border border-[#D8BE86] rounded-lg px-2 py-0.5 tabular-nums-latin">
             <Landmark className="w-3.5 h-3.5 text-[#8A5F12] shrink-0" />
             <span>
-              صندوق قصر الشعب: {state.palaceOfPeople.gold} ذهب
+              صندوق قصر الشعب: {formatGoldAmountAr(state.palaceOfPeople.gold + (state.palaceOfPeople.silver ?? 0) / 100)}
             </span>
           </p>
           {isWorldBourse && (
@@ -193,6 +196,18 @@ export function BoursePanel({
           حساب المطوّر للإدارة بس: مفيش شراء ولا بيع منه، مشاهدة فقط.
         </div>
       )}
+
+      {(() => {
+        const bourseView = boursePriceDealSourceView(state, isWorldBourse);
+        return (
+          <div className="p-2.5 rounded-lg bg-[#FBF6E9] border border-[#D8BE86] text-[11px] font-bold text-[#3A2E1A] space-y-1">
+            <div className="font-extrabold text-[#8A5F12]">{bourseView.titleAr}</div>
+            {bourseView.linesAr.map((line, i) => (
+              <p key={i} className="leading-relaxed tabular-nums-latin">{line}</p>
+            ))}
+          </div>
+        );
+      })()}
 
       {!isWorldBourse && state.worldDemand && (
         <div className="p-2.5 rounded-lg bg-[#EAF3F0] border border-[#8CC3B8] text-[11px] font-bold text-[#173F39] space-y-1">
@@ -387,7 +402,9 @@ export function BoursePanel({
                     100
                 )
               : null;
-          const maxBuy = buyPrice > 0 ? Math.floor(((state.gold * 100) + (state.treasurySilver ?? 0)) / buyPrice) : 0;
+          const storageRoom = getStorageHeadroom(state.cubes, state.warehouse, resource);
+          const affordableBuy = buyPrice > 0 ? Math.floor(((state.gold * 100) + (state.treasurySilver ?? 0)) / buyPrice) : 0;
+          const maxBuy = Math.min(affordableBuy, storageRoom);
           const maxSell = stock;
           const canSellAny = maxSell > 0 && sellPrice > 0;
           const palaceMaxSell =
@@ -593,7 +610,14 @@ export function BoursePanel({
               </div>
               {!developerMarketBlocked && maxBuy <= 0 && (
                 <p className="text-[10px] font-bold text-[#8A5F12]">
-                  ذهبك وفضتك مش مكفيين للشراء دلوقتي.
+                  {storageRoom <= 0
+                    ? 'مكان تخزين السلعة دي مليان دلوقتي، فمفيش شراء.'
+                    : 'ذهبك وفضتك مش مكفيين للشراء دلوقتي.'}
+                </p>
+              )}
+              {!developerMarketBlocked && maxBuy > 0 && storageRoom < affordableBuy && (
+                <p className="text-[10px] font-bold text-[#8A5F12] tabular-nums-latin">
+                  مكان التخزين الفاضي يكفي {storageRoom} وحدة بس دلوقتي
                 </p>
               )}
               {!developerMarketBlocked && !canSellAny && (

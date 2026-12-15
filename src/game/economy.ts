@@ -528,6 +528,8 @@ export interface TradeResult {
   /** Exact silver moved (prices are silver); totalGoldMoved = this / 100. */
   totalSilverMoved: number;
   palaceLimited: boolean;
+  /** Buy filled below the explicit request because storage room ran out. */
+  storageLimited: boolean;
 }
 
 export function executeTrade(
@@ -578,10 +580,11 @@ export function executeTrade(
         dailyBought: nextBought,
         dailySold: nextSold,
         tradedQty: 0,
-        requestedQty: 0,
+        requestedQty: quantity === 'max' ? 0 : Math.min(rawQty, cap),
         totalGoldMoved: 0,
         totalSilverMoved: 0,
         palaceLimited: false,
+        storageLimited: quantity !== 'max' && Math.min(rawQty, cap) > 0,
       };
     }
 
@@ -596,10 +599,12 @@ export function executeTrade(
       dailyBought: nextBought,
       dailySold: nextSold,
       tradedQty: actualQty,
-      requestedQty: actualQty,
+      requestedQty: quantity === 'max' ? actualQty : Math.min(rawQty, cap),
       totalGoldMoved: totalCost / SILVER_PER_GOLD,
       totalSilverMoved: totalCost,
       palaceLimited: false,
+      storageLimited:
+        quantity !== 'max' && actualQty < Math.min(rawQty, cap),
     };
   }
 
@@ -632,6 +637,7 @@ export function executeTrade(
       totalGoldMoved: 0,
       totalSilverMoved: 0,
       palaceLimited,
+      storageLimited: false,
     };
   }
 
@@ -650,5 +656,6 @@ export function executeTrade(
     totalGoldMoved: proceeds / SILVER_PER_GOLD,
     totalSilverMoved: proceeds,
     palaceLimited,
+    storageLimited: false,
   };
 }

@@ -5214,7 +5214,11 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
     }
 
     case 'TRADE_RESOURCE': {
-      if (state.level < 2) return state;
+      // V3.333: the engine gate reads the same effective level the
+      // panel opens on (kingdom or XP, whichever is higher) — an
+      // XP-level-2 king saw an open bourse whose buttons silently
+      // did nothing while state.level was still 1.
+      if (mainObjectiveLevelFromState(state) < 2) return state;
       const result = executeTrade(
         state.cubes,
         state.gold + (state.treasurySilver ?? 0) / 100,
@@ -5231,7 +5235,9 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
 
       const partialNotice = result.palaceLimited
         ? `باع ${result.tradedQty} من ${result.requestedQty} — صندوق قصر الشعب لا يملك أكثر من ذلك`
-        : null;
+        : result.storageLimited
+          ? `اشترى ${result.tradedQty} من ${result.requestedQty} — مكان تخزين السلعة في المخزن المركزي لا يكفي أكثر من ذلك`
+          : null;
 
       if (result.tradedQty <= 0) {
         return {
@@ -5308,13 +5314,22 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         dailySold: result.dailySold,
         satisfaction: applyArrearsCap(evalNeeds.satisfaction, arrearsWithIstisna(state.arrears, state.constructionIstisna), state.population),
         needs: evalNeeds.needs,
-        toasts: partialNotice
-          ? appendToasts(afterTransfer.toasts, [createToast(partialNotice, 'warning')])
-          : afterTransfer.toasts,
+        toasts: afterTransfer.toasts,
         pendingAudioCue: makeCue('trade'),
       };
 
-      return evaluateObjectivesAndProgression(updated);
+      // V3.333: the partial-fill notice is appended AFTER objective
+      // evaluation, whose own toasts (kept to the last 3) used to
+      // push the trade's explanation off the player's face.
+      const evaluated = evaluateObjectivesAndProgression(updated);
+      return partialNotice
+        ? {
+            ...evaluated,
+            toasts: appendToasts(evaluated.toasts, [
+              createToast(partialNotice, 'warning'),
+            ]),
+          }
+        : evaluated;
     }
 
     case 'PUBLISH_MATERIAL_REQUEST': {
