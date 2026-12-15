@@ -1431,7 +1431,16 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
   const defaultObjectives = createInitialObjectives();
   const mergedObjectives = defaultObjectives.map((def) => {
     const found = saved.objectives?.find((o) => o.id === def.id);
-    return found ? { ...def, completed: Boolean(found.completed) } : def;
+    if (!found) return def;
+    const completed = Boolean(found.completed);
+    // V3.241: a ready-but-unpressed reward («استلم الجائزة») must
+    // survive reload — dropping rewardReady here silently ate the
+    // player's unclaimed gold. Only an explicit true on a completed
+    // objective with a real reward revives; an OLD save with no
+    // rewardReady field was auto-paid in its day and stays paid.
+    const rewardReady =
+      completed && found.rewardReady === true && def.rewardGold > 0;
+    return { ...def, completed, ...(rewardReady ? { rewardReady: true } : {}) };
   });
 
   const rawSavedLedger = Array.isArray(saved.ledger)
@@ -6793,11 +6802,14 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       const obj = state.objectives.find((o) => o.id === action.objectiveId);
       if (!obj?.completed || !obj.rewardReady || obj.rewardGold <= 0) return state;
       const label = nameOrFallbackAr(STRINGS.objectives.items[obj.id], 'objective');
+      // V3.241: all-or-nothing exact — a short palace must never pay
+      // a partial grant and close the reward; it stays claimable.
       const tx = transferGold(state, {
         from: 'palace', to: 'treasury', amount: obj.rewardGold,
         kind: 'objective', labelAr: `منحة قصر الشعب — ${label}`,
+        exact: true,
       });
-      if (tx.moved <= 0) {
+      if (tx.moved !== obj.rewardGold) {
         return { ...state, toasts: appendToasts(state.toasts, [
           createToast('قصر الشعب مش مكفي جائزة الهدف دلوقتي — الجائزة لسه قابلة للاستلام', 'info'),
         ]) };

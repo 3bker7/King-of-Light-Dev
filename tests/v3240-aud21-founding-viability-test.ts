@@ -37,7 +37,7 @@ function lcg(seed: number) {
 }
 
 const NOW = 1_767_225_600_000;
-check('version stamped V3.240', GAME_VERSION === 'V3.240', GAME_VERSION);
+check('version stamped V3.241', GAME_VERSION === 'V3.241', GAME_VERSION);
 
 for (const seed of [undefined, 1, 2, 3, 7, 11, 42, 99, 123, 777, 2026] as const) {
   const label = seed === undefined ? 'classic' : `seed ${seed}`;

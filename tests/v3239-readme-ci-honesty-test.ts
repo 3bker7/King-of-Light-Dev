@@ -1,4 +1,4 @@
-// V3.240 documentation honesty: README must not claim CI that is
+// V3.241 documentation honesty: README must not claim CI that is
 // not published. ChatGPT found README describing
 // .github/workflows/ci.yml while no .github exists on main at all
 // (verified against the head tree). Until a workflow is tracked in
@@ -12,7 +12,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
 
-ok(GAME_VERSION === 'V3.240', `version stamped V3.240 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.241', `version stamped V3.241 (${GAME_VERSION})`);
 
 const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 

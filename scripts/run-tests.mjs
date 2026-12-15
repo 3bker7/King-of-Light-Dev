@@ -57,6 +57,7 @@ export const CURATED = [
   'tests/v3238-claim-button-test.ts',
   'tests/v3239-readme-ci-honesty-test.ts',
   'tests/v3240-aud21-founding-viability-test.ts',
+  'tests/v3241-objective-claim-persist-exact-test.ts',
 ];
 
 function allLegacy() {
