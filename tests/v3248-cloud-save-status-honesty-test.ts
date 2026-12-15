@@ -1,4 +1,4 @@
-// V3.249: cloud/local save status must never claim success without proof.
+// V3.250: cloud/local save status must never claim success without proof.
 // - bootstrap must not mark synced merely because world hydration finished;
 // - download distinguishes no cloud copy from a failed read;
 // - sign-out checks the upload result and does not count failure as success;
@@ -32,7 +32,7 @@ const shared = readFileSync(
 );
 const topBar = readFileSync(new URL('../src/components/TopBar.tsx', import.meta.url), 'utf8');
 
-ok(GAME_VERSION === 'V3.249', `version stamped V3.249 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.250', `version stamped V3.250 (${GAME_VERSION})`);
 ok(types.includes("'failed'"), 'cloud status has an explicit failed state');
 ok((cloudSyncLabelAr('failed') ?? '').includes('فشل'), 'failed cloud status is labelled as failure');
 ok(shared.includes("failed: { labelAr: 'فشل الحفظ السحابي'"), 'shared-world panel shows cloud failure');

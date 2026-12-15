@@ -633,8 +633,8 @@ function gateLockedBuildLines(lines: BriefLine[], playerLevel: number): BriefLin
     const availability = adviceAvailability(line.action, playerLevel);
     if (availability.available) return line;
     const cause = line.textAr
-      .replace(/\s*—\s*ابنِ[^.]*\.?$/, '')
-      .replace(/\s*ابنِ[^.]*\.?$/, '')
+      .replace(/\s*—\s*(?:ابنِ|ازرع)[^.]*\.?$/, '')
+      .replace(/\s*(?:ابنِ|ازرع)[^.]*\.?$/, '')
       .trim();
     const unlock = availability.unlockLevel;
     return {
@@ -1592,6 +1592,10 @@ export interface DailyBriefingInput {
   minimumWageGold?: number;
   wagePressure?: Partial<Record<ThemeId, number>>;
   constructionIstisna?: ConstructionIstisna;
+  // V3.250: same level the monthly briefing and build dock read.
+  // Absent means level 1, so a locked building is never advised
+  // in the daily text by default.
+  playerLevel?: number;
 }
 
 // Food-source / days-of-stock truth lives in foodSourceState +
@@ -2014,12 +2018,19 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     }
   }
 
+  // V3.250: gate the daily missing lines through the SAME unified
+  // availability check as the monthly briefing, before guidance
+  // derives its top priority — a locked building keeps its real
+  // cause and lock reason, never a current build instruction.
+  const gatedMissing = gateLockedBuildLines(missing, input.playerLevel ?? 1);
+
   // ---- (c) Guidance — top priority + standing warnings -----------
-  // Top priority: the most severe missing item, named as an action.
-  const sortedMissing = [...missing].sort(
+  // Top priority: the most severe missing item that can actually
+  // be acted on now, named as an action.
+  const sortedMissing = [...gatedMissing].sort(
     (a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]
   );
-  const topMissing = sortedMissing[0];
+  const topMissing = sortedMissing.find((l) => l.action.type !== 'none');
   if (topMissing && topMissing.action.type !== 'none') {
     const label = remedyLabelForAction(topMissing.action);
     if (label.length > 0) {
@@ -2135,9 +2146,9 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
   return {
     day,
     read: false,
-    events: sortLines(events),
-    missing: sortLines(missing),
-    guidance: sortLines(guidance),
+    events: sortLines(gateLockedBuildLines(events, input.playerLevel ?? 1)),
+    missing: sortLines(gatedMissing),
+    guidance: sortLines(gateLockedBuildLines(guidance, input.playerLevel ?? 1)),
   };
 }
 

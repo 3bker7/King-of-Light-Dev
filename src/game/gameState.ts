@@ -4091,6 +4091,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           minimumWageGold: nextMinimumWageGold,
           wagePressure: nextWagePressure.factors,
           constructionIstisna: nextConstructionIstisna,
+          playerLevel: state.level,
         });
         const prevBriefings = (nextAdvisorDailyBriefings ?? []).filter(
           (b) => b.day !== dayBriefing.day

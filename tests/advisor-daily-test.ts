@@ -309,13 +309,15 @@ function crossMidnight(s: GameState): GameState {
     b.missing.some((l) => l.textAr.includes('ورشة النسيج') && l.textAr.includes('لا يوجد قطن ولا كتان')),
     missingText
   );
+  // V3.250: the fiber farm is locked at level 1, so the daily text
+  // keeps the cause + lock reason and carries NO build action.
   check(
-    'idle weaver (no fiber) carries the fiber-farm remedy',
+    'idle weaver (no fiber) at level 1 carries no locked fiber-farm remedy',
     b.missing.some(
       (l) =>
         l.textAr.includes('ورشة النسيج') &&
-        l.action.type === 'arm_theme' &&
-        (l.action.themeId === 'cotton_farm' || l.action.themeId === 'flax_farm')
+        l.action.type === 'none' &&
+        l.textAr.includes('يفتح في المستوى 2')
     ),
     missingText
   );

@@ -1,4 +1,4 @@
-// V3.249: market reads must page from a stable source order with
+// V3.250: market reads must page from a stable source order with
 // startAfter cursors. A fixed first page must never hide the cheapest
 // listing, one of my listings, or an unapplied recovery receipt.
 import { readFileSync } from 'node:fs';
@@ -32,7 +32,7 @@ const indexes = JSON.parse(
   }>;
 };
 
-ok(GAME_VERSION === 'V3.249', `version stamped V3.249 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.250', `version stamped V3.250 (${GAME_VERSION})`);
 ok(MARKET_LISTINGS_FETCH_LIMIT === 200, 'public listings page size remains 200');
 ok(MY_MARKET_FETCH_LIMIT === 100, 'my listings page size remains 100');
 ok(MY_RECEIPTS_FETCH_LIMIT === 1000, 'receipts page size remains 1000');
