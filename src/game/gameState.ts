@@ -199,7 +199,7 @@ import {
   settleDailyWageDay,
   sweepExitedCitizenSilver,
 } from './wageSettlement';
-import { purseAdd, SILVER_PER_GOLD } from './silver';
+import { creditCitizenSilver, purseAdd, SILVER_PER_GOLD } from './silver';
 import {
   accruePlayTick,
   applyWageLevy,
@@ -2877,9 +2877,15 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       // gold debit would burn value at the next hydrate.
       const silverOnHand = Math.max(0, Math.floor(next.treasurySilver ?? 0));
       const goldBroken = paidCostSilver > silverOnHand ? Math.ceil((paidCostSilver - silverOnHand) / SILVER_PER_GOLD) : 0;
-      // Grants land in the silver purse (exact, hydrate-safe);
-      // fractional gold wealth would floor away in citizenWealth.
-      const citizens = paidPerCitizenSilver > 0 ? next.citizens.map((c) => ({ ...c, wageSilver: (c.wageSilver ?? 0) + paidPerCitizenSilver })) : next.citizens;
+      // V3.276: grants roll through creditCitizenSilver — whole
+      // gold lands in wealth and only the fraction stays in
+      // wageSilver. Stuffing the whole reward into the fraction
+      // purse (45 gold = 4500 silver) was capped to 99.5 on
+      // hydrate, so a paid monthly reward vanished on reload.
+      const citizens = paidPerCitizenSilver > 0 ? next.citizens.map((c) => {
+        const credited = creditCitizenSilver(c.wageSilver ?? 0, paidPerCitizenSilver);
+        return { ...c, wealth: c.wealth + credited.gold, wageSilver: credited.fraction };
+      }) : next.citizens;
       // XP linked to goals by size/strength (Ahmed 2026-12-14):
       // only PAID claims earn XP; a deferred claim earns nothing
       // until it actually pays. XP is level progress, never money.
@@ -2895,7 +2901,10 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ...(xpGranted ? { personalGoal: xpGranted.pg, level: (xpGranted.pg.level >= 2 ? 2 : next.level) as 1 | 2 } : {}),
         gold: next.gold - goldBroken + (reward === recorded.reward ? Math.floor(reward.goldFlat) : 0),
         treasurySilver: silverOnHand + goldBroken * SILVER_PER_GOLD - paidCostSilver,
-        citizenWealth: next.citizenWealth,
+        // Declared total is hydrate's anti-forgery ceiling: it
+        // must move with the gold that just landed in wealth, or
+        // the honest reward is scaled back down on reload.
+        citizenWealth: paidPerCitizenSilver > 0 ? sumCitizenWealth(citizens) : next.citizenWealth,
         adminDiamondCredit: (next.adminDiamondCredit ?? 0) + reward.diamonds,
         // No forced unlock: the wage levy starts only when the
         // village stands (monthly boundary rank), not on a goal.

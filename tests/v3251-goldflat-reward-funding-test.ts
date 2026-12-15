@@ -17,7 +17,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.275', `version stamped V3.275 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.276', `version stamped V3.276 (${GAME_VERSION})`);
 
 const T = Date.UTC(2026, 11, 15, 12);
 const reward = { coins: 3, goldPerCitizen: 3, silverPerCitizen: 0, goldFlat: 300 };
@@ -86,12 +86,15 @@ let rich = {
   openGoals: readyGoals,
 };
 const richSilver = totalWorldSilver(rich);
-const richCitizenSilver = rich.citizens.reduce((a, c) => a + (c.wageSilver ?? 0), 0);
+// V3.276: whole gold rolls into wealth, only the fraction stays
+// in wageSilver — measure the whole purse, not the fraction alone.
+const richCitizenSilver = rich.citizens.reduce(
+  (a, c) => a + c.wealth * 100 + (c.wageSilver ?? 0), 0);
 rich = gameReducer(rich, { type: 'CLAIM_GOAL_REWARD', claimId: 'invite-code', now: T });
 ok(rich.openGoals!.claimed.includes('invite-code')
   && !rich.openGoals!.ready.includes('invite-code'),
   'funded press claims once');
-ok(rich.citizens.reduce((a, c) => a + (c.wageSilver ?? 0), 0)
+ok(rich.citizens.reduce((a, c) => a + c.wealth * 100 + (c.wageSilver ?? 0), 0)
   === richCitizenSilver + 300 * n,
   'citizens receive exactly 3 gold each');
 ok(rich.kingsCoin.coinCents === s.kingsCoin.coinCents + 300
