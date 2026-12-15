@@ -61,6 +61,7 @@ export const CURATED = [
   'tests/v3243-population-invariant-test.ts',
   'tests/v3244-gold-payroll-ledger-silver-test.ts',
   'tests/v3245-save-before-reload-test.ts',
+  'tests/v3246-advisor-locked-building-test.ts',
 ];
 
 function allLegacy() {

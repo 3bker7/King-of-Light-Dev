@@ -2770,6 +2770,7 @@ export function runMonthlyProcessor(
         minimumWageGold,
         wagePressure: wagePressureFactors,
         kingdomPath: kingdomPathState,
+        playerLevel: input.level ?? 1,
       })
     : (input.advisorBriefing ?? null);
   const advisorBriefing: AdvisorBriefing | null =

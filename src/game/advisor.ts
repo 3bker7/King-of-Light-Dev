@@ -35,6 +35,7 @@ import {
   istisnaTierCap,
 } from './construction';
 import { buildThemeRemedy, remedyLabelForAction } from './remedies';
+import { adviceAvailability } from './adviceAvailability';
 import { STRINGS } from './strings';
 import { describeKingdomPath, economicPathShares, pathEffects } from './pathMemory';
 import { auditDependenceNetwork, buildDependenceEdges, describeDependenceAr, describeKingdomIdentityAr, judgeJusticeStop, seatCaptureShare } from './kingdomIdentity';
@@ -613,6 +614,35 @@ export interface AdvisorBriefingInput {
   constructionIstisna?: ConstructionIstisna;
   kingdomPath?: KingdomPathState;
   supplyContracts?: GameState['supplyContracts'];
+  // V3.246: the level build availability is judged by (the same
+  // state.level the build dock and the remedy guard read). Absent
+  // means level 1, so a locked building is never advised by default.
+  playerLevel?: number;
+}
+
+// V3.246: a cause may only become a current build step when the
+// unified availability check says the building is open at the
+// player's level. When it is locked, the line keeps the real cause,
+// drops the build instruction, names the lock, and says the solution
+// waits for the unlock — no invented alternative is offered, because
+// a farm does not produce the fruit/dates/honey whose absence was
+// recorded, and the bourse that could import them is locked too.
+function gateLockedBuildLines(lines: BriefLine[], playerLevel: number): BriefLine[] {
+  return lines.map((line) => {
+    if (line.action.type !== 'arm_theme') return line;
+    const availability = adviceAvailability(line.action, playerLevel);
+    if (availability.available) return line;
+    const cause = line.textAr
+      .replace(/\s*—\s*ابنِ[^.]*\.?$/, '')
+      .replace(/\s*ابنِ[^.]*\.?$/, '')
+      .trim();
+    const unlock = availability.unlockLevel;
+    return {
+      ...line,
+      textAr: `${cause} — ${availability.lockedReasonAr ?? 'هذا المبنى غير متاح الآن.'}${unlock ? ` الحل ينتظر فتح المستوى ${unlock}.` : ''}`,
+      action: { type: 'none' } as AdvisorAction,
+    };
+  });
 }
 
 // Element 1.3 & H1: Pure, deterministic monthly briefing computed once per month boundary.
@@ -1268,6 +1298,12 @@ export function computeAdvisorBriefing(
     }
   }
 
+  // V3.246: gate every build recommendation through the unified
+  // availability check before it can reach the player.
+  const gatedLines = gateLockedBuildLines(lines, input.playerLevel ?? 1);
+  lines.length = 0;
+  lines.push(...gatedLines);
+
   // Stable sort by severity
   lines.sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
 
@@ -1313,6 +1349,7 @@ export function advisorBriefing(state: GameState): AdvisorBriefing {
     constructionIstisna: state.constructionIstisna,
     kingdomPath: state.kingdomPath,
     supplyContracts: state.supplyContracts,
+    playerLevel: state.level,
   });
 }
 
