@@ -1,4 +1,4 @@
-// V3.280: palace_funding (People's Palace covering a treasury wage
+// V3.281: palace_funding (People's Palace covering a treasury wage
 // shortfall) is real money INTO the treasury. Its label does not
 // contain 'خزينة المملكة', so text-based classification hid it from
 // treasury in-totals, recent rows, and folded month checkpoints.
@@ -15,7 +15,7 @@ function ok(cond: boolean, label: string, extra = ''): void {
   else { fail += 1; console.log(`FAIL ${label}${extra ? ` — ${extra}` : ''}`); }
 }
 
-ok(GAME_VERSION === 'V3.280', `version stamped V3.280 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.281', `version stamped V3.281 (${GAME_VERSION})`);
 
 const valve = {
   id: 'valve', day: 5, kind: 'palace_funding', amount: 7, amountSilver: 700,

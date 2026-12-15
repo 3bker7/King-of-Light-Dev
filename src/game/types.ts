@@ -3259,6 +3259,10 @@ export interface PersistedSaveData {
   // S1 — King's Currency (optional for pre-S1 saves).
   kingsCoin?: KingsCoinState;
   openGoals?: import('./openGoals').OpenGoalsState;
+  /** V3.281: recorded diamond grant balance. Written only once
+   *  positive, so a diamond-free save stays byte-identical and a
+   *  legacy save without it hydrates to zero. Not a wallet. */
+  adminDiamondCredit?: number;
   minimumWageGold?: number;
   worldDemand?: WorldDemandState;
   wageIndex?: WageIndexState;

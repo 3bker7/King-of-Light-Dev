@@ -35,7 +35,7 @@ function check(name: string, ok: boolean, detail = '') {
 }
 
 const TM = 400;
-check('version stamped V3.280', GAME_VERSION === 'V3.280', GAME_VERSION);
+check('version stamped V3.281', GAME_VERSION === 'V3.281', GAME_VERSION);
 
 function storeWith(over: Partial<BuildingStore>): BuildingStore {
   return {

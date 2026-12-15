@@ -101,6 +101,7 @@ import {
   capPopulationForHydrate,
   cleanAmount,
   cleanDayAndMonths,
+  cleanDiamondCredit,
   cleanStock,
   cleanSignedAmount,
   cleanVillagesJoined,
@@ -1747,6 +1748,9 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     // coverage-repaired); absent on pre-S1 saves = locked genesis.
     kingsCoin: sanitizeKingsCoinOnHydrate(saved.kingsCoin),
     openGoals: sanitizeOpenGoalsOnHydrate(saved.openGoals),
+    // V3.281: recorded diamond balance, cleaned at the trust
+    // boundary — absent on legacy saves = zero, forged = zero/capped.
+    adminDiamondCredit: cleanDiamondCredit(saved.adminDiamondCredit),
     // Wage floor, hydrate-migrated (board repair V1): the floor is
     // LIVE at the current scale, so a legacy stored 0 (the Tier 4
     // un-issued decree) migrates to the genesis default 12, a real

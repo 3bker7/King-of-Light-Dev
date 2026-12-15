@@ -96,6 +96,7 @@ export const CURATED = [
   'tests/v3278-main-objectives-effective-level-test.ts',
   'tests/v3279-absence-forfeit-anchor-test.ts',
   'tests/v3280-palace-funding-treasury-ledger-test.ts',
+  'tests/v3281-diamond-credit-save-test.ts',
 ];
 
 function allLegacy() {

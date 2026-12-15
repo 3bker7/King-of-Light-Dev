@@ -60,6 +60,20 @@ export function cleanStock(v: unknown): number {
 }
 
 /** Small counter: finite -> trunc -> [0, max]; anything else -> fallback. */
+/** V3.281: recorded diamond credit ceiling — anti-forgery only.
+ *  Honest grants/rewards are single digits (promo grants cap at
+ *  1,000 in the rules); no honest kingdom approaches this. */
+export const MAX_DIAMOND_CREDIT = 1_000_000;
+
+/** Recorded diamond balance: a non-negative integer or worthless.
+ *  Fractional/string/negative/non-finite values are forged (every
+ *  honest credit path adds whole diamonds) and clean to zero;
+ *  an absurd integer is capped, never trusted as-is. */
+export function cleanDiamondCredit(v: unknown): number {
+  if (!isFiniteNumber(v) || !Number.isInteger(v) || v < 0) return 0;
+  return Math.min(MAX_DIAMOND_CREDIT, v);
+}
+
 export function cleanCounter(v: unknown, max: number, fallback = 0): number {
   if (!isFiniteNumber(v)) return fallback;
   return Math.max(0, Math.min(max, Math.trunc(v)));

@@ -48,6 +48,7 @@ import {
   capPopulationForHydrate,
   cleanAmount,
   cleanDayAndMonths,
+  cleanDiamondCredit,
   cleanVillagesJoined,
   sanitizeAppliedReceiptIdsOnHydrate,
   sanitizePricesOnHydrate,
@@ -325,6 +326,12 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     ...(state.economyShadow ? { economyShadow: state.economyShadow } : {}),
     personalGoal: state.personalGoal,
     ...(state.openGoals ? { openGoals: state.openGoals } : {}),
+    // V3.281: recorded diamonds persist with the kingdom — claiming
+    // raised the balance in memory only, so it vanished on reload
+    // while the goal stayed claimed. Written only once positive.
+    ...(cleanDiamondCredit(state.adminDiamondCredit) > 0
+      ? { adminDiamondCredit: cleanDiamondCredit(state.adminDiamondCredit) }
+      : {}),
     treasurySilver: state.treasurySilver,
     dailyShopGold: state.dailyShopGold,
     inflationIndex: state.inflationIndex,
@@ -2499,6 +2506,9 @@ export function simulateOfflineProgress(
     ...(nextDefection ? { defection: nextDefection } : {}),
     ...(nextEconomyShadow ? { economyShadow: nextEconomyShadow } : {}),
     personalGoal: sanitizePersonalGoalState(saved.personalGoal) ?? createPersonalGoalState(),
+    // V3.281: absence never mints or burns recorded diamonds; the
+    // balance crosses the window cleaned, exactly as hydrate reads it.
+    adminDiamondCredit: cleanDiamondCredit(saved.adminDiamondCredit),
     treasurySilver: nextTreasurySilver,
     lastPayroll: nextLastPayroll,
     dailyShopGold: 0,
