@@ -1560,6 +1560,7 @@ export type AdvisorAction =
   | { type: 'open_build_dock'; category?: ThemeCategory }
   | { type: 'open_office'; tab: PalaceOfficeTab }
   | { type: 'open_kingdom' }
+  | { type: 'open_objectives' }
   | { type: 'none' };
 
 /** One remedy mention inside a warning/panel/advisor line: the exact

@@ -25,6 +25,7 @@ import { ProvincePanel, ProvincePanelChip } from './components/ProvincePanel';
 import { EntryExperience } from './components/EntryExperience';
 import type { EntryCloudGate } from './components/entryCloudGate';
 import { mainObjectiveLevelFromState, playerLevelFromState } from './game/personalGoals';
+import { deriveFirstStep, isFirstMonthKingdom } from './game/advisor';
 import { SharedWorldOverlay } from './components/SharedWorldOverlay';
 import EntryScreen from './components/EntryScreen';
 import {
@@ -436,6 +437,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // scene is derived ONCE from the boot state, so its numbers are the
   // kingdom as it was at the door — they never tick under the reader.
   const [entered, setEntered] = useState(false);
+  // V3.288 first-minute guidance: the dismissed step id (session
+  // only). Acting on or closing the banner dismisses that step;
+  // a different real shortage derives a different id and shows.
+  const [dismissedFirstStepId, setDismissedFirstStepId] = useState<string | null>(null);
   const [worldReady, setWorldReady] = useState(false);
   useEffect(() => {
     // "World ready" = the world beneath the entry screen has actually
@@ -3077,6 +3082,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setOpenBuildCategory(action.category ?? CATEGORY_ORDER[0]);
     } else if (action.type === 'open_office') {
       setOpenOfficeTab(action.tab);
+    } else if (action.type === 'open_objectives') {
+      setObjectivesOpen(true);
     } else if (action.type === 'open_kingdom') {
       setSelectedCubeId(null);
       setSelectedCitizenId(null);
@@ -4024,6 +4031,37 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           setBourseModalOpen(true);
         }}
       />
+
+      {/* V3.288 first-minute guidance (Instinct defect on V3.285):
+          after the story a first-month kingdom gets ONE named first
+          step from its real shortage, one tap to the remedy. It
+          vanishes when acted on/closed, when the shortage is fixed
+          (derived, never stored), and never shows to older kingdoms. */}
+      {entered && isFirstMonthKingdom(state) && (() => {
+        const step = deriveFirstStep(state, playerLevel);
+        if (step.id === dismissedFirstStepId) return null;
+        return (
+          <div dir="rtl" className="w-full bg-[#14524A] border-b-2 border-[#C9962E] px-3 py-2 flex items-center justify-center gap-2 flex-wrap shrink-0">
+            <span className="text-[#F2CA6B] text-xs font-extrabold">{step.titleAr}</span>
+            <span className="text-white text-[11px] font-bold">{step.reasonAr}</span>
+            <button
+              type="button"
+              onClick={() => { setDismissedFirstStepId(step.id); handleExecuteRemedy(step.action); }}
+              className="px-3.5 py-1 rounded-lg bg-[#C9962E] hover:bg-[#D8A73F] text-[#2B2118] text-xs font-extrabold shadow-sm transition-colors"
+            >
+              {step.buttonAr}
+            </button>
+            <button
+              type="button"
+              aria-label="إغلاق التوجيه"
+              onClick={() => setDismissedFirstStepId(step.id)}
+              className="px-2 py-1 rounded-lg text-white/80 hover:text-white text-xs font-extrabold"
+            >
+              ✕
+            </button>
+          </div>
+        );
+      })()}
 
       {/* V5 Prompt 2 Element 5: Slim non-blocking Prayer Banner (auto-dismisses after 6s) */}
       <PrayerBanner banner={state.prayerBanner} />

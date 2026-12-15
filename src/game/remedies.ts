@@ -82,6 +82,8 @@ export function remedyLabelForAction(action: AdvisorAction): string {
       return OFFICE_TAB_LABELS[action.tab];
     case 'open_kingdom':
       return 'المملكة';
+    case 'open_objectives':
+      return 'أهداف اليوم';
     case 'none':
       return '';
   }

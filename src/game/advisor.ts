@@ -38,6 +38,7 @@ import {
 import { buildThemeRemedy, remedyLabelForAction } from './remedies';
 import { adviceAvailability } from './adviceAvailability';
 import { playerLevelFromState } from './personalGoals';
+import { computeEmploymentCounts } from './workerCounts';
 import { STRINGS } from './strings';
 import { describeKingdomPath, economicPathShares, pathEffects } from './pathMemory';
 import { auditDependenceNetwork, buildDependenceEdges, describeDependenceAr, describeKingdomIdentityAr, judgeJusticeStop, seatCaptureShare } from './kingdomIdentity';
@@ -210,6 +211,107 @@ export function pickAdvisorSurplusResource(
     }
   }
   return best;
+}
+
+// ── First-minute guidance (V3.288, Instinct defect on V3.285) ─────
+// After the story the map gave a new player no first step: no
+// «ابدأ من هنا», the advisor showed statistics with no named step,
+// and the loudest tappable things were land-price signs, so the
+// first tap was buying land before building. deriveFirstStep names
+// ONE step from the kingdom's real current shortage (same sources
+// the panels read: homeless citizens, water/food days, staffed food
+// source, employment counts) and routes one tap to its remedy. When
+// the basics are covered it honestly says so and sends the player
+// to today's goals instead of inventing a shortage. The step is
+// derived, never stored: fix the shortage and it changes/vanishes.
+export interface FirstStep {
+  id: 'housing' | 'water' | 'food_source' | 'food_stock' | 'jobs' | 'goals';
+  titleAr: string;
+  reasonAr: string;
+  buttonAr: string;
+  action: AdvisorAction;
+}
+
+/** The banner is for a kingdom in its first month only; an older
+ *  kingdom is never nagged by it (the advisor card still names the
+ *  current step for everyone). */
+export function isFirstMonthKingdom(state: Pick<GameState, 'totalMonths'>): boolean {
+  return Math.trunc(state.totalMonths ?? 0) < 1;
+}
+
+export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
+  const citizens = state.citizens ?? [];
+  const population = Math.max(0, Math.trunc(state.population ?? citizens.length));
+  const goalsStep: FirstStep = {
+    id: 'goals',
+    titleAr: 'ابدأ من هنا: افتح أهداف اليوم',
+    reasonAr: 'الأكل والماء والسكن والشغل مغطاة الآن — اختر أول هدف اليوم وامشِ عليه خطوة خطوة.',
+    buttonAr: 'افتح أهداف اليوم',
+    action: { type: 'open_objectives' },
+  };
+  const step = (s: FirstStep): FirstStep =>
+    adviceAvailability(s.action, playerLevel).available ? s : goalsStep;
+
+  const homeless = citizens.filter((c) => c.homeCubeId === null).length;
+  if (homeless > 0) {
+    return step({
+      id: 'housing',
+      titleAr: 'ابدأ من هنا: ابنِ بيتًا',
+      reasonAr: `فيه ${homeless} من الناس بلا سكن — البيت هو أول خطوة.`,
+      buttonAr: 'ابنِ بيتًا',
+      action: { type: 'arm_theme', themeId: 'house' },
+    });
+  }
+  const waterDays = computeWaterDaysOfSupply(state.warehouse, state.cubes, population);
+  if (Number.isFinite(waterDays) && waterDays < 3) {
+    return step({
+      id: 'water',
+      titleAr: 'ابدأ من هنا: ابنِ بئرًا',
+      reasonAr: `الماء المخزون يكفي ${Math.max(0, Math.floor(waterDays))} يوم بس — البئر قبل ما يعطش الناس.`,
+      buttonAr: 'ابنِ بئرًا',
+      action: { type: 'arm_theme', themeId: 'well' },
+    });
+  }
+  const food = foodSourceState(state.cubes, population, citizens);
+  if (!food.exists) {
+    return step({
+      id: 'food_source',
+      titleAr: 'ابدأ من هنا: ابنِ مزرعة',
+      reasonAr: 'لا مصدر طعام بعد — المزرعة هي أول خطوة عشان الناس تأكل.',
+      buttonAr: 'ابنِ مزرعة',
+      action: { type: 'arm_theme', themeId: 'farm' },
+    });
+  }
+  if (!food.working && food.idleCubeId !== null) {
+    return step({
+      id: 'food_source',
+      titleAr: 'ابدأ من هنا: شغّل مصدر الطعام',
+      reasonAr: 'مصدر الطعام موجود لكنه بلا عمال — افتحه وشوف مين يشتغل فيه.',
+      buttonAr: 'افتح مصدر الطعام',
+      action: { type: 'focus_cube', cubeId: food.idleCubeId },
+    });
+  }
+  const foodDays = advisorFoodDaysLeft(state.warehouse, population);
+  if (foodDays < 3) {
+    return step({
+      id: 'food_stock',
+      titleAr: 'ابدأ من هنا: زوّد الأكل',
+      reasonAr: `الأكل المخزون يكفي ${Math.max(0, foodDays)} يوم بس — مزرعة جديدة تزوّد الإنتاج.`,
+      buttonAr: 'ابنِ مزرعة',
+      action: { type: 'arm_theme', themeId: 'farm' },
+    });
+  }
+  const unemployed = computeEmploymentCounts(state.cubes, citizens, state.totalMonths).unemployed;
+  if (unemployed > 0) {
+    return step({
+      id: 'jobs',
+      titleAr: 'ابدأ من هنا: افتح شغلًا جديدًا',
+      reasonAr: `فيه ${unemployed} عاطل عن الشغل — محل جديد يفتح مكان عمل.`,
+      buttonAr: 'ابنِ محلًا',
+      action: { type: 'arm_theme', themeId: 'shop' },
+    });
+  }
+  return goalsStep;
 }
 
 export function sanitizeOfficeFaxesOnHydrate(

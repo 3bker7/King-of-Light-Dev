@@ -25,6 +25,7 @@ import {
   deriveDailyBriefingFromRecords,
   gateLockedAdviceLines,
   filterStaleAdvisorLines,
+  deriveFirstStep,
 } from '../game/advisor';
 import { CHAIN_INTRO_CARDS, type AdvisorIntroCard } from '../game/chains';
 import { GRID_SIZE } from '../game/constants';
@@ -201,6 +202,8 @@ function getActionButtonLabel(action: AdvisorAction): string {
       return `افتح ${OFFICE_TAB_LABELS[action.tab]}`;
     case 'open_kingdom':
       return 'افتح بطاقة المملكة';
+    case 'open_objectives':
+      return 'افتح أهداف اليوم';
     case 'none':
       return '';
   }
@@ -676,6 +679,25 @@ export function AdvisorOverlay({
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto parchment-scroll p-3.5 space-y-3 text-xs">
+          {/* V3.288: the advisor names ONE real next step first —
+              derived from the kingdom's current shortage, one tap to
+              its remedy — instead of statistics with no step. */}
+          {(() => {
+            const step = deriveFirstStep(state, playerLevelFromState(state));
+            return (
+              <div className="space-y-1.5 rounded-lg bg-[#14524A] border border-[#C9962E] p-2.5 text-[11px]">
+                <div className="font-extrabold text-[#F2CA6B]">{step.titleAr}</div>
+                <div className="text-white font-bold">{step.reasonAr}</div>
+                <button
+                  type="button"
+                  onClick={() => onExecuteAction(step.action, { labelAr: step.titleAr, projectedAr: step.reasonAr })}
+                  className="w-full py-1.5 px-2 rounded-lg bg-[#C9962E] text-[#2B2118] text-[11px] font-extrabold"
+                >
+                  {step.buttonAr}
+                </button>
+              </div>
+            );
+          })()}
           {/* V3.55/V3.61: investment requests — ALWAYS shown. With
               requests: who, how much, why, land/project/grant/reserve
               breakdown, accept/reject here. With none: the nearest
