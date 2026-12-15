@@ -13,7 +13,10 @@ import { computeNeedsAndSatisfaction } from '../src/game/people';
 import { computeEmploymentCounts } from '../src/game/workerCounts';
 
 const BASE = 1767225600000;
-const STEP_MS = 90 * 3600 * 1000;
+// STEP_DAYS: how many game days one step covers. The path caps a call at 90 real hours, which the game counts as 90
+// game days, so anything up to 90 is uncapped; a smaller step is used when one step no longer fits in a single call.
+const STEP_DAYS = Number(process.env.STEP_DAYS ?? 90);
+const STEP_MS = STEP_DAYS * 3600 * 1000;
 const seed = Number(process.env.SEED ?? 4242);
 const CONSTRUCTION = process.env.CONSTRUCTION ?? 'plain';
 const SAVE = process.env.SAVE ?? '';
@@ -54,6 +57,17 @@ if (CONSTRUCTION === 'villages') {
     if (near) near.owner = 'player';
   }
   s.reputation = Math.max(60, Number(s.reputation ?? 0));
+}
+if (CONSTRUCTION === 'light') {
+  // The same gate test with a lighter hand: two shops with a house above each, on two of the crown's non-labour
+  // buildings, so the village gains a few paid seats and ten of capacity without six shops' worth of chain work.
+  const CONVERT = ['mosque', 'mill', 'palace', 'diamond_shop', 'signal_tower', 'wheat_farm'];
+  let placed = 0;
+  for (const c of s.cubes as any[]) {
+    if (placed >= Number(process.env.EXTRA ?? 2)) break;
+    if (c.owner !== 'player' || !CONVERT.includes(c.themeId)) continue;
+    c.themeId = 'shop'; c.secondThemeId = 'house'; c.builtAt = 1; c.secondBuiltAt = 1; placed += 1;
+  }
 }
 if (CONSTRUCTION === 'growth') {
   // The living four stay exactly where the plain village puts them; only the crown's six non-living buildings become
@@ -103,7 +117,7 @@ for (let step = FROM + 1; step <= TO; step++) {
   persisted = serializeGameState(s, savedAt);
   const r: any = awayReport ?? {};
   const c = r.populationCauses ?? {};
-  const gameMonth = step * 3;
+  const gameMonth = (step * STEP_DAYS) / 30;
   const houseUnits = s.cubes.reduce((a: number, c: any) => a + (c.owner === 'player' ? (c.themeId === 'house' ? 1 : 0) + (c.secondThemeId === 'house' ? 1 : 0) : 0), 0);
   const jobSeats = s.cubes.reduce((sum: number, c: any) => (c.owner !== 'player' ? sum : sum + [c.themeId, c.secondThemeId].reduce((a: number, t: any) => a + (t ? (THEMES_REF[t]?.workers ?? 0) : 0), 0)), 0);
   const sat = computeNeedsAndSatisfaction(s.cubes, s.warehouse, s.population, Boolean(s.hungerFlag), 0, s.citizens, Number(s.totalMonths ?? 0));
