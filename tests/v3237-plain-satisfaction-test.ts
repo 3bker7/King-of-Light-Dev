@@ -11,7 +11,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
 
-ok(GAME_VERSION === 'V3.270', `version stamped V3.270 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.271', `version stamped V3.271 (${GAME_VERSION})`);
 
 const panel = readFileSync('src/components/HudDetailsPanel.tsx', 'utf8');
 const hud = readFileSync('src/game/hudDetails.ts', 'utf8');

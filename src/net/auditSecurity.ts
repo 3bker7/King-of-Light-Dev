@@ -36,6 +36,13 @@ export const MARKET_INGRESS_CLOSED_AR =
 /** AUD-03/12: no client writes the shared bourse day, prices or volumes. */
 export const SHARED_BOURSE_CLIENT_WRITES_CLOSED = true;
 
+/** Player-facing truth for that lock (V3.271): the displayed world
+ *  price is the last saved one; current player trades settle in
+ *  their own kingdom but record no volume into the world bourse
+ *  and do not move its price until a server authority exists. */
+export const SHARED_BOURSE_CLOSED_AR =
+  'ده آخر سعر عالم محفوظ: صفقاتك الحالية بتتسوى في مملكتك، بس مش بتسجل حجمها في بورصة العالم ومش بتحرك سعر العالم دلوقتي.';
+
 /** Largest single shared-market sale: 10,000 qty x 2,200 silver. */
 export const MAX_MARKET_SALE_SILVER = 22_000_000;
 /** Proven-wallet / claim ceiling (1,000,000 gold in silver). */

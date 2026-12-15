@@ -32,7 +32,7 @@ const shared = readFileSync(
 );
 const topBar = readFileSync(new URL('../src/components/TopBar.tsx', import.meta.url), 'utf8');
 
-ok(GAME_VERSION === 'V3.270', `version stamped V3.270 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.271', `version stamped V3.271 (${GAME_VERSION})`);
 ok(types.includes("'failed'"), 'cloud status has an explicit failed state');
 ok((cloudSyncLabelAr('failed') ?? '').includes('فشل'), 'failed cloud status is labelled as failure');
 ok(shared.includes("failed: { labelAr: 'فشل الحفظ السحابي'"), 'shared-world panel shows cloud failure');

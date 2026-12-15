@@ -11,7 +11,7 @@ const ok = (c: boolean, n: string, extra = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, extra));
 };
 
-ok(GAME_VERSION === 'V3.270', 'version stamped V3.270', GAME_VERSION);
+ok(GAME_VERSION === 'V3.271', 'version stamped V3.271', GAME_VERSION);
 
 const fresh = createFreshGameState();
 const wellCube = fresh.cubes.find(

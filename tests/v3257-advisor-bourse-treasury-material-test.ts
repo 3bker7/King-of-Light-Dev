@@ -147,6 +147,6 @@ ok(bothShort.missingResource === 'iron',
 ok(bothShort.remedyAr.includes('حديد') && bothShort.remedyAr.includes('خشب'),
   'both-short remedy names both missing inputs');
 
-ok(GAME_VERSION === 'V3.270', `version stamped V3.270 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.271', `version stamped V3.271 (${GAME_VERSION})`);
 console.log(`v3257 ${pass}/${pass + fail}`);
 if (fail) process.exit(1);

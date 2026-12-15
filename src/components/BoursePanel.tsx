@@ -32,6 +32,7 @@ import { bourseHouseView } from '../game/houses';
 import { makeSlotKey } from '../game/production';
 import { deriveStorageFacilities, type OwnerSeat } from '../game/storageDistribution';
 import { RemedyText } from './RemedyText';
+import { SHARED_BOURSE_CLOSED_AR } from '../net/auditSecurity';
 
 interface BoursePanelProps {
   state: GameState;
@@ -152,6 +153,11 @@ export function BoursePanel({
           {isWorldBourse && (
             <p className="text-[10px] font-bold text-[#14524A] tabular-nums-latin">
               السوق المشترك: الإيداعات والعروض الجديدة موقوفة مؤقتًا. تقدر تسحب وتحصّل وتلغي عروضك.
+            </p>
+          )}
+          {isWorldBourse && (
+            <p className="text-[10px] font-bold text-[#14524A]">
+              {SHARED_BOURSE_CLOSED_AR}
             </p>
           )}
         </div>
