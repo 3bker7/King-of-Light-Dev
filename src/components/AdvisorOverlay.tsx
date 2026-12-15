@@ -37,11 +37,10 @@ import { computeSalaryChoiceFigures, validateWageFloorDecree } from '../game/pay
 import { deriveInvestmentOutlook } from '../game/privateLand';
 import {
   citizenFinanceView,
-  computeFinancingAlternatives,
-  investmentContractView,
   investmentFundingView,
-  wageBillProtectionByCitizen,
+  purseGold,
 } from '../game/investmentFinance';
+import { citizenInvestmentFinancingProjectContractView } from '../game/citizenInvestmentView';
 import { computeTaxMoodDelta } from '../game/taxPolicy';
 import { formatExactSilverAr } from '../game/goldLedgerView';
 import { observatorySnapshot } from '../game/integrationAudit';
@@ -461,6 +460,10 @@ export function AdvisorOverlay({
   );
   // V3.95 observatory (read-only): one measurement, explicit
   // denominators, extraction gate and the causal policy chain.
+  const investmentView = useMemo(
+    () => citizenInvestmentFinancingProjectContractView(state),
+    [state]
+  );
   const observatory = useMemo(() => observatorySnapshot(state), [state]);
   // V3.96: six material chains on the real citizen pulse + one
   // inventory authority verdict, derived live, nothing stored.
@@ -807,33 +810,26 @@ export function AdvisorOverlay({
               <div className="font-extrabold text-[#2B2118]">
                 طلبات استثمار المواطنين ({state.landRequests.length})
               </div>
+              <div className="p-2.5 rounded-lg bg-white/50 border border-[#DFC996] space-y-1 text-[11px]">
+                <div className="font-extrabold text-[#14524A]">{investmentView.titleAr}</div>
+                {investmentView.linesAr.map((line) => (
+                  <div key={line} className="text-[#4F3F2B] font-bold">{line}</div>
+                ))}
+              </div>
               {state.landRequests.map((req) => {
                 const applicant = state.citizens.find((c) => c.id === req.citizenId);
-                const grantAsk = req.grantAsk ?? 0;
-                const projectCost = req.projectCost ?? Math.max(0, req.totalCost - req.price);
-                const reserveGold = req.reserveGold ?? 0;
-                const workingCapitalGold = req.workingCapitalGold ?? 0;
-                const planTotal = req.planTotal ?? req.price + projectCost + workingCapitalGold + reserveGold;
-                const treasuryShort = grantAsk > state.gold;
-                // V3.75: financing alternatives with cost + risk, and
-                // the applicant's net worth vs liquidity (debt named).
-                const alternatives = grantAsk > 0
-                  ? computeFinancingAlternatives({
-                      plan: {
-                        landPrice: req.price, projectCost, workingCapitalGold,
-                        reserveGold, planTotal,
-                        selfContribution: req.selfContribution, grantAsk,
-                      },
-                      treasuryGold: state.gold,
-                      citizens: state.citizens,
-                      founderId: req.citizenId,
-                      reserveGold: req.partnerReserveGold ?? Math.ceil(reserveGold / 2),
-                      protectedByCitizen: wageBillProtectionByCitizen(state.privateAds),
-                    })
-                  : [];
+                const row = investmentView.requests.find(
+                  (r) => r.requestId === req.id
+                )!;
+                const grantAsk = row.financingGold;
+                const projectCost = row.projectCostGold;
+                const reserveGold = row.reserveGold;
+                const workingCapitalGold = row.workingCapitalGold;
+                const planTotal = row.planTotalGold;
+                const alternatives = row.alternatives;
                 const financeView = citizenFinanceView({
                   citizenId: req.citizenId,
-                  liquidityGold: applicant?.wealth ?? req.selfContribution,
+                  liquidityGold: applicant ? purseGold(applicant) : row.purseGold,
                   capitalGold: 0,
                   contracts: state.investmentContracts ?? [],
                 });
@@ -851,15 +847,14 @@ export function AdvisorOverlay({
                     <div className="text-[#4F3F2B] font-bold tabular-nums-latin">
                       الأرض {req.price} + المشروع {projectCost} + مال تشغيل {workingCapitalGold}
                       {' '}+ احتياطي {reserveGold}
-                      {' '}· معاه {req.selfContribution} · ينقصه تمويل {grantAsk} ذهب
+                      {' '}· معاه {row.purseGold} · ينقصه تمويل {grantAsk} ذهب
                       {' '}· الخزينة {state.gold}
                     </div>
                     <div className="text-[#14524A] font-extrabold tabular-nums-latin">
-                      {investmentFundingView({
-                        landPrice: req.price, projectCost, workingCapitalGold,
-                        reserveGold, planTotal,
-                        selfContribution: req.selfContribution, grantAsk,
-                      }).lineAr}
+                      {row.fundingLineAr}
+                    </div>
+                    <div className="text-[#4F3F2B] font-bold tabular-nums-latin">
+                      {row.lineAr}
                     </div>
                     <div className="text-[#4F3F2B] font-bold tabular-nums-latin">
                       معاه الآن {financeView.liquidityGold} ذهب · كل ما يملكه {financeView.netWorthGold}
@@ -920,20 +915,11 @@ export function AdvisorOverlay({
                   <div className="font-extrabold text-[#2B2118]">
                     عقود استثمار المواطنين ({(state.investmentContracts ?? []).length})
                   </div>
-                  {(state.investmentContracts ?? []).map((contract) => {
-                    const founder = state.citizens.find((c) => c.id === contract.founderId);
-                    const cube = state.cubes[contract.cubeId];
-                    const themeName = cube?.themeId
-                      ? STRINGS.themes[cube.themeId].name
-                      : cube?.privateIntendedTheme
-                        ? STRINGS.themes[cube.privateIntendedTheme].name
-                        : 'مشروع';
-                    return (
-                      <div key={contract.id} className="p-2.5 rounded-lg bg-white/50 border border-[#DFC996] text-[11px] font-bold text-[#4F3F2B] tabular-nums-latin">
-                        {founder?.name ?? 'مواطن'} — {themeName}: {investmentContractView(contract).lineAr}
-                      </div>
-                    );
-                  })}
+                  {investmentView.contracts.map((contract) => (
+                    <div key={contract.contractId} className="p-2.5 rounded-lg bg-white/50 border border-[#DFC996] text-[11px] font-bold text-[#4F3F2B] tabular-nums-latin">
+                      {contract.founderNameAr} — {contract.themeNameAr}: {contract.lineAr}
+                    </div>
+                  ))}
                 </div>
               )}
               {state.landRequests.length === 0 && (

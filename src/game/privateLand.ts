@@ -34,6 +34,7 @@ import { validateFreeSpaceForCandidate } from '../world3d/freeSpace';
 import {
   createInvestmentContract,
   pickPartnerSyndicate,
+  purseGold,
   pickRichPartner,
   wageBillProtectionByCitizen,
   type PartnerContribution,
@@ -873,7 +874,7 @@ export function deriveInvestmentOutlook(input: {
   for (const c of input.citizens) {
     if (ageYears(c, currentMonth) < 18) continue;
     if (ownedPlotByCitizen.has(c.id) || pendingCitizenIds.has(c.id)) continue;
-    const wealth = Math.max(0, Math.floor(c.wealth));
+    const wealth = purseGold(c);
     const practiceMonths = totalPracticeMonths(c);
     for (const [theme, target] of targetByTheme) {
       const plan = computeInvestmentPlan({

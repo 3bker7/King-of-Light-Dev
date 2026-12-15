@@ -74,7 +74,7 @@ import {
   makeSlotKey,
 } from '../game/production';
 import { privateBooksNet } from '../game/privateBooks';
-import { investmentFundingView } from '../game/investmentFinance';
+import { citizenInvestmentFinancingProjectContractView } from '../game/citizenInvestmentView';
 import { CLOTHING_PURCHASE_RULES_AR } from '../game/wardrobe';
 import { skillFactorForWorkers } from '../game/skills';
 import {
@@ -1227,6 +1227,10 @@ export function Inspector({
   // has always recorded a reason — until now the card never asked and
   // every rejection silently recorded the default 'not_needed'.
   const [rejectReasonFor, setRejectReasonFor] = useState<string | null>(null);
+  const investmentView = useMemo(
+    () => citizenInvestmentFinancingProjectContractView(state),
+    [state]
+  );
   // Chain Step 3, element 2 (M4/M5): the private-ownership advisor card.
   const [privateBooksHelpOpen, setPrivateBooksHelpOpen] = useState(false);
   const [draftTaxMode, setDraftTaxMode] = useState<TaxPolicyMode>(
@@ -2046,6 +2050,13 @@ export function Inspector({
               );
             })()}
 
+          <div className="p-2.5 rounded-lg bg-white/50 border border-[#DFC996] space-y-1 text-[11px]">
+            <div className="font-extrabold text-[#14524A]">{investmentView.titleAr}</div>
+            {investmentView.linesAr.map((line) => (
+              <div key={line} className="text-[#4F3F2B] font-bold">{line}</div>
+            ))}
+          </div>
+
           {state.landRequests.length === 0 ? (
             <p className="text-[11px] text-[#8A7759]">
               لا توجد طلبات شراء أراضٍ معلّقة حالياً.
@@ -2068,6 +2079,15 @@ export function Inspector({
                   : applicantAge < 18
                     ? 'قاصر — لا يبحث عن عمل'
                     : 'باحث عن عمل';
+                const row = investmentView.requests.find(
+                  (r) => r.requestId === req.id
+                )!;
+                const qard = row.alternatives.find(
+                  (a) => a.kind === 'qard_hasan'
+                );
+                const approveBlocked = row.financingGold > 0
+                  ? !(qard?.eligible ?? false)
+                  : row.approvalBlockersAr.length > 0;
                 return (
                   <div
                     key={req.id}
@@ -2110,19 +2130,19 @@ export function Inspector({
                         {req.reasonAr}
                       </div>
                       <div>
-                        يمتلك عند الطلب:{' '}
+                        معاه دلوقتي:{' '}
                         <span className="tabular-nums-latin">
-                          {req.selfContribution}
+                          {row.purseGold}
                         </span>{' '}
-                        من أصل{' '}
+                        ذهب · الأرض والمشروع{' '}
                         <span className="tabular-nums-latin">
-                          {req.totalCost}
+                          {row.landPriceGold + row.projectCostGold}
                         </span>{' '}
                         ذهب (الأرض{' '}
-                        <span className="tabular-nums-latin">{req.price}</span>{' '}
-                        + البناء{' '}
+                        <span className="tabular-nums-latin">{row.landPriceGold}</span>{' '}
+                        + المشروع{' '}
                         <span className="tabular-nums-latin">
-                          {Math.max(0, req.totalCost - req.price)}
+                          {row.projectCostGold}
                         </span>
                         ) · الطاقم:{' '}
                         <span className="tabular-nums-latin">
@@ -2130,22 +2150,17 @@ export function Inspector({
                         </span>
                       </div>
                       <div className="text-[#8A5F12] font-extrabold tabular-nums-latin">
-                        {(req.grantAsk ?? 0) > 0
-                          ? `عجزه ${req.grantAsk} ذهب يُموَّل قرضاً حسناً أو شراكة أو استصناعاً من المستشار · `
+                        {row.financingGold > 0
+                          ? `عجزه الحي ${row.financingGold} ذهب: زر القبول هنا قرض حسن من الخزينة بس، وباقي الصيغ من المستشار · `
                           : ''}
-                        {investmentFundingView({
-                          landPrice: req.price,
-                          projectCost: Math.max(0, req.totalCost - req.price),
-                          workingCapitalGold: req.workingCapitalGold ?? 0,
-                          reserveGold: req.reserveGold ?? 0,
-                          planTotal: req.planTotal ?? req.totalCost,
-                          selfContribution: req.selfContribution,
-                          grantAsk: req.grantAsk ?? 0,
-                        }).lineAr}
-                        {' '}· إجمالي الخطة {req.planTotal ?? req.totalCost}
+                        {row.fundingLineAr}
+                        {' '}· إجمالي الخطة {row.planTotalGold}
+                      </div>
+                      <div className="text-[#4F3F2B] font-bold tabular-nums-latin">
+                        {row.lineAr}
                       </div>
                       <div className="text-[#7C684C]">
-                        إن تعذّر البناء 3 أشهر تعود الأرض للتاج.
+                        القبول بيحاول البناء فورًا ثم شهريًا؛ بعد 3 محاولات فاشلة تعود الأرض للتاج.
                       </div>
                     </div>
                     {onResolveLandRequest &&
@@ -2185,10 +2200,13 @@ export function Inspector({
                         <div className="grid grid-cols-2 gap-1.5 pt-1">
                           <button
                             type="button"
+                            disabled={approveBlocked}
                             onClick={() => onResolveLandRequest(req.id, true)}
-                            className="py-1.5 px-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] text-white text-[11px] font-extrabold transition-colors"
+                            className="py-1.5 px-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white text-[11px] font-extrabold transition-colors"
                           >
-                            موافقة
+                            {row.financingGold > 0
+                              ? 'قبول بقرض حسن من الخزينة'
+                              : 'قبول بتمويل ذاتي كامل'}
                           </button>
                           <button
                             type="button"

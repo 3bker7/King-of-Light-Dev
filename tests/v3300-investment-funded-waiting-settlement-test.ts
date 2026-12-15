@@ -28,7 +28,7 @@ const check = (n: string, c: boolean, d = '') => {
   console.log(`${c ? 'ok' : 'FAIL'} - ${n}${c ? '' : ' ' + d}`);
 };
 
-check('version stamp V3.300', GAME_VERSION === 'V3.337', GAME_VERSION);
+check('version stamp V3.300', GAME_VERSION === 'V3.338', GAME_VERSION);
 
 const s: any = createFreshGameState(3);
 const founder = {
@@ -174,12 +174,12 @@ for (const kind of ['qard_hasan', 'musharaka', 'istisna', 'rich_musharaka']) {
   const adv = readFileSync('src/components/AdvisorOverlay.tsx', 'utf8');
   const insp = readFileSync('src/components/Inspector.tsx', 'utf8');
   check('advisor request card reads the funding view',
-    adv.includes('investmentFundingView({'));
+    adv.includes('citizenInvestmentFinancingProjectContractView(state)'));
   check('advisor lists standing contracts with settlement truth',
     adv.includes('عقود استثمار المواطنين') &&
-    adv.includes('investmentContractView(contract).lineAr'));
+    adv.includes('investmentView.contracts.map'));
   check('inspector request reads the same funding view',
-    insp.includes('investmentFundingView({'));
+    insp.includes('citizenInvestmentFinancingProjectContractView(state)'));
   check('no surface claims working capital is prefunded',
     !adv.includes('مال التشغيل مموّل مقدمًا') &&
     !insp.includes('مال التشغيل مموّل مقدمًا'));

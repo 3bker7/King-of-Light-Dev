@@ -284,6 +284,10 @@ export function computeFinancingAlternatives(input: {
   founderId: number;
   reserveGold: number;
   protectedByCitizen?: ReadonlyMap<number, number>;
+  /** V3.338: the same treasury wage-cover cap approval enforces. */
+  treasuryCapGold?: number;
+  /** V3.338: founder gates approval enforces before any form. */
+  approvalBlockersAr?: readonly string[];
 }): FinancingAlternative[] {
   const amount = clean(input.plan.grantAsk);
   const planTotal = Math.max(1, clean(input.plan.planTotal));
@@ -308,10 +312,20 @@ export function computeFinancingAlternatives(input: {
         reserveGold: input.reserveGold,
         protectedByCitizen: input.protectedByCitizen,
       });
-  const crownBlocked = amount > 0 && treasury < amount;
-  const crownBlockedAr = crownBlocked
-    ? `الخزينة (${treasury}) لا تكفي التمويل (${amount} ذهب)`
-    : '';
+  const treasuryCap = input.treasuryCapGold === undefined
+    ? null
+    : clean(input.treasuryCapGold);
+  const approvalBlockers = (input.approvalBlockersAr ?? []).filter(Boolean);
+  const crownBlockedAr = [
+    ...approvalBlockers,
+    ...(amount > 0 && treasury < amount
+      ? [`الخزينة (${treasury}) لا تكفي التمويل (${amount} ذهب)`]
+      : []),
+    ...(amount > 0 && treasuryCap !== null && amount > treasuryCap
+      ? [`التمويل (${amount} ذهب) فوق سقف فائض الخزينة بعد تغطية الرواتب (${treasuryCap} ذهب)`]
+      : []),
+  ].join('؛ ');
+  const crownBlocked = crownBlockedAr.length > 0;
   const base = {
     amountGold: amount,
     marginGold: 0,
@@ -345,7 +359,7 @@ export function computeFinancingAlternatives(input: {
       monthlyInstallmentGold: 0,
       eligible: !crownBlocked,
       blockedAr: crownBlockedAr,
-      costAr: `تدفع الخزينة ${amount} ذهب مقابل حصة ${sharePct}٪ من صافي ربح المشروع الشهري الحقيقي`,
+      costAr: `تدفع الخزينة ${amount} ذهب مقابل حصة ${sharePct}٪ من صافي ربح المشروع الشهري الحقيقي (الحصة محسوبة من إجمالي الخطة شامل الاحتياطي ومال التشغيل)`,
       riskAr: 'شهر الخسارة لا يوزّع شيئاً ورأس المال يتحمل المخاطرة؛ لا عائد مضمون',
     },
     {
@@ -375,14 +389,18 @@ export function computeFinancingAlternatives(input: {
       monthlyInstallmentGold: 0,
       partnerCitizenId: partner ? partner.id : null,
       partnerNameAr: partner ? partner.name : null,
-      eligible: partner !== null || syndicate !== null,
-      blockedAr: partner || syndicate
-        ? ''
-        : 'لا مواطن ولا مجموعة مواطنين فائضهم فوق احتياطيهم يكفي التمويل الآن',
+      eligible: approvalBlockers.length === 0 &&
+        (partner !== null || syndicate !== null),
+      blockedAr: [
+        ...approvalBlockers,
+        ...(partner || syndicate
+          ? []
+          : ['لا مواطن ولا مجموعة مواطنين فائضهم فوق احتياطيهم يكفي التمويل الآن']),
+      ].join('؛ '),
       costAr: partner
-        ? `يدفع ${partner.name} ${amount} ذهب من ماله مقابل حصة ${sharePct}٪ من صافي الربح — الخزينة تدفع صفراً`
+        ? `يدفع ${partner.name} ${amount} ذهب من ماله مقابل حصة ${sharePct}٪ من صافي الربح (محسوبة من إجمالي الخطة شامل الاحتياطي ومال التشغيل) — الخزينة تدفع صفراً`
         : syndicate
-          ? `يتشارك ${syndicate.length} مواطنين من فائضهم فوق احتياطيهم بمبلغ ${amount} ذهب مقابل حصة ${sharePct}٪ من صافي الربح توزع عليهم بنسبة مساهمة كل منهم — الخزينة تدفع صفراً`
+          ? `يتشارك ${syndicate.length} مواطنين من فائضهم فوق احتياطيهم بمبلغ ${amount} ذهب مقابل حصة ${sharePct}٪ من صافي الربح (محسوبة من إجمالي الخطة شامل الاحتياطي ومال التشغيل) توزع عليهم بنسبة مساهمة كل منهم — الخزينة تدفع صفراً`
           : 'الخزينة تدفع صفراً؛ المواطنون يموّلون من مالهم',
       riskAr: 'الغني يتحمل مخاطرة الشراكة: شهر الخسارة بلا توزيع، وثروته تعمل بدل أن ترقد',
     },
