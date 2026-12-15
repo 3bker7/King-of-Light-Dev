@@ -307,6 +307,7 @@ function SlotCard({
           cubeId: cube.id,
           slot,
           totalMonths: gameState.totalMonths,
+          treasuryGold: gameState.gold,
         })
       : null;
   const clinicCard = CHAIN_INTRO_CARDS.find((c) => c.id === 'clinic');
@@ -1059,9 +1060,14 @@ function SlotCard({
               <span> · استنى من غير علاج: {clinicView.waitingLastMonth}</span>
             )}
           </div>
+          {clinicView.restockLineAr && (
+            <div className="tabular-nums-latin text-[#4F3F2B]">
+              {clinicView.restockLineAr}
+            </div>
+          )}
           {toolSlots && toolSlots.length > 0 && (
             <div className="text-[#4F3F2B]">
-              أدوات الطبيب: {toolSlots.map((t) => t.nameAr).join(' · ')}
+              أدوات الطبيب: {toolSlots.map((t) => t.nameAr).join(' · ')} — عدّته بس، مش شرط علاج.
             </div>
           )}
           {clinicView.blockerAr && (

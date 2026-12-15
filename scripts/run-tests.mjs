@@ -113,6 +113,7 @@ export const CURATED = [
   'tests/v3295-tax-gold-silver-display-test.ts',
   'tests/v3296-advisor-stale-satisfaction-cause-test.ts',
   'tests/v3297-bank-rejection-source-test.ts',
+  'tests/v3298-clinic-restock-shortfall-tools-test.ts',
 ];
 
 function allLegacy() {

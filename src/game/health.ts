@@ -625,6 +625,16 @@ export interface ClinicPanelView {
   waitingLastMonth: number;
   kingdomSick: number;
   blockerAr: string | null;
+  /** V3.298: medicine import truth — units missing to fill the clinic,
+   *  their full gold cost, what the treasury can actually buy next
+   *  month, and the exact shortfall. Display only; the monthly import
+   *  itself (price, capacity, order) is unchanged. */
+  medicineMissing: number;
+  restockCostGold: number;
+  treasuryGold: number | null;
+  affordableUnits: number | null;
+  restockShortfallGold: number | null;
+  restockLineAr: string | null;
 }
 
 export function getClinicPanelView(input: {
@@ -635,6 +645,9 @@ export function getClinicPanelView(input: {
   cubeId: number;
   slot: SlotIndex;
   totalMonths: number;
+  /** Treasury gold, so a medicine-import shortfall can be named with
+   *  its exact amount instead of a vague «لو فيها فلوس». */
+  treasuryGold?: number;
 }): ClinicPanelView {
   const cube = input.cubes[input.cubeId];
   const key = clinicSlotKey(input.cubeId, input.slot);
@@ -654,6 +667,32 @@ export function getClinicPanelView(input: {
     (c) => c.illness && !isIncubating(c.illness, input.totalMonths)
   ).length;
 
+  // V3.298: the import shortfall, named exactly. The monthly pass
+  // buys min(missing, floor(treasury / price)) units — the panel now
+  // says the same numbers before the month turns, so an empty clinic
+  // never hides behind «لو فيها فلوس».
+  const medicineMissing = hasClinic
+    ? Math.max(0, CLINIC_MEDICINE_CAPACITY - stock)
+    : 0;
+  const restockCostGold = medicineMissing * MEDICINE_IMPORT_PRICE;
+  const treasuryGold =
+    hasClinic && typeof input.treasuryGold === 'number' && Number.isFinite(input.treasuryGold)
+      ? Math.max(0, Math.floor(input.treasuryGold))
+      : null;
+  const affordableUnits =
+    treasuryGold === null
+      ? null
+      : Math.min(medicineMissing, Math.floor(treasuryGold / MEDICINE_IMPORT_PRICE));
+  const restockShortfallGold =
+    treasuryGold === null ? null : Math.max(0, restockCostGold - treasuryGold);
+  let restockLineAr: string | null = null;
+  if (hasClinic && medicineMissing > 0 && treasuryGold !== null) {
+    restockLineAr =
+      restockShortfallGold !== null && restockShortfallGold > 0
+        ? `استيراد الدواء: ناقص ${medicineMissing} وحدة بـ${restockCostGold} ذهب، والخزينة فيها ${treasuryGold} ذهب — ناقص ${restockShortfallGold} ذهب عشان العيادة تتملي، فأول الشهر هيتشري ${affordableUnits} وحدة بس. زوّد الخزينة ${restockShortfallGold} ذهب قبل أول الشهر عشان الاستيراد يكمل.`
+        : `استيراد الدواء: ناقص ${medicineMissing} وحدة بـ${restockCostGold} ذهب، والخزينة فيها ${treasuryGold} ذهب — هتتملي أول الشهر.`;
+  }
+
   let blockerAr: string | null = null;
   if (hasClinic) {
     if (degraded) {
@@ -661,7 +700,10 @@ export function getClinicPanelView(input: {
     } else if (!staffed) {
       blockerAr = 'مفيش طبيب في العيادة: الدواء موجود بس مفيش حد يعالج المرضى.';
     } else if (stock <= 0 && kingdomSick > 0) {
-      blockerAr = 'الدواء خلص من العيادة: بيستورد كل شهر من الخزينة لو فيها فلوس.';
+      blockerAr =
+        treasuryGold !== null && affordableUnits === 0
+          ? `الدواء خلص من العيادة، والخزينة فيها ${treasuryGold} ذهب — مش مكفية حتى وحدة دواء واحدة بـ${MEDICINE_IMPORT_PRICE} ذهب، ناقص ${MEDICINE_IMPORT_PRICE - treasuryGold} ذهب لأول وحدة. زوّد الخزينة عشان الاستيراد يمشي أول الشهر.`
+          : 'الدواء خلص من العيادة: بيستورد كل شهر من الخزينة لو فيها فلوس.';
     }
   }
 
@@ -675,6 +717,12 @@ export function getClinicPanelView(input: {
     waitingLastMonth: last.waiting,
     kingdomSick,
     blockerAr,
+    medicineMissing,
+    restockCostGold,
+    treasuryGold,
+    affordableUnits,
+    restockShortfallGold,
+    restockLineAr,
   };
 }
 
