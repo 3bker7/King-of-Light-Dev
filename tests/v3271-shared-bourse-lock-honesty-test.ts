@@ -1,4 +1,4 @@
-// V3.273 — the shared bourse lock must be honest on the player's
+// V3.274 — the shared bourse lock must be honest on the player's
 // face: the world price shown is the last saved price, current
 // player trades do not record volume into it and do not move it,
 // while the kingdom's own bourse price moves with its trades.
@@ -23,7 +23,7 @@ const read = (p: string) =>
   readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const panel = read('src/components/BoursePanel.tsx');
 
-ok(GAME_VERSION === 'V3.273', 'version stamped V3.273', GAME_VERSION);
+ok(GAME_VERSION === 'V3.274', 'version stamped V3.274', GAME_VERSION);
 
 // The lock itself is unchanged: no client volume/day/price writes.
 ok(SHARED_BOURSE_CLIENT_WRITES_CLOSED === true,

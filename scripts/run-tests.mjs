@@ -89,6 +89,7 @@ export const CURATED = [
   'tests/v3271-shared-bourse-lock-honesty-test.ts',
   'tests/v3272-mosque-satisfaction-honesty-test.ts',
   'tests/v3273-embassy-plot-allocation-test.ts',
+  'tests/v3274-household-pantry-own-family-test.ts',
 ];
 
 function allLegacy() {

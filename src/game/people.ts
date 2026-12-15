@@ -29,7 +29,7 @@ import {
   WEIGHT_HOUSING,
   WEIGHT_WATER,
 } from './constants';
-import { aggregateDailyFood, hasRealFoodSource, pantryTotals, HUNGER_AVG_SCORE_THRESHOLD } from './needs';
+import { aggregateDailyFood, hasRealFoodSource, pantryByHousehold, pantryTotals, HUNGER_AVG_SCORE_THRESHOLD } from './needs';
 export { hasRealFoodSource };
 import { CHAIN_RECIPES } from './chains';
 import { needComfortBonus } from './humanNeeds';
@@ -497,7 +497,22 @@ export function processDayRolloverPeople(
   const waterSource = hasRealWaterSource(cubes);
   const dailyNeed = Math.max(0, population * FOOD_PER_PERSON_PER_DAY);
   const pantryBefore = pantryTotals(citizens).total;
-  const pantryCoversToday = pantryBefore >= dailyNeed && dailyNeed > 0;
+  // V3.274: a pantry covers TODAY only household by household — every
+  // household's own stock must meet its own members' need. One rich
+  // family's month of food no longer declares the whole kingdom fed
+  // while another family has nothing. Mouths beyond the registry
+  // (population > citizens) have no household pantry at all.
+  const households = pantryByHousehold(citizens);
+  const unregisteredNeed = citizens
+    ? Math.max(0, dailyNeed - citizens.length * FOOD_PER_PERSON_PER_DAY)
+    : dailyNeed;
+  const pantryCoversToday =
+    dailyNeed > 0 &&
+    unregisteredNeed <= 0 &&
+    [...households.values()].every(
+      (h) => h.total >= h.members * FOOD_PER_PERSON_PER_DAY
+    ) &&
+    (citizens !== undefined || pantryBefore >= dailyNeed);
   const sourceComplaintAr =
     population <= 0
       ? null
@@ -513,29 +528,49 @@ export function processDayRolloverPeople(
     ((!foodSource && !pantryCoversToday) ||
       preConsumeFood.avgScore < HUNGER_AVG_SCORE_THRESHOLD);
 
-  // V3.261 one purchased/consumed stock: today's eating draws the
-  // household pantry FIRST — the exact units bought from the shelf —
-  // and only the uncovered remainder falls back to the warehouse
-  // through an operating source. A month bought in full is never
-  // charged to the warehouse a second time.
-  let remainingFoodToEat = dailyNeed;
+  // V3.261 one purchased/consumed stock + V3.274 own household only:
+  // today's eating draws each household's pantry FIRST — the exact
+  // units that family bought from the shelf, capped at that family's
+  // own daily need — and only each household's uncovered remainder
+  // falls back to the warehouse through an operating source. A
+  // month bought in full is never charged to the warehouse a second
+  // time, and no family's stock is raided to feed another family.
   let nextCitizens: Citizen[] | undefined = citizens ? [...citizens] : undefined;
-  if (nextCitizens && remainingFoodToEat > 0 && pantryBefore > 0) {
-    nextCitizens = nextCitizens.map((c) => {
-      if (remainingFoodToEat <= 0 || !c.foodPantry) return c;
-      const pantry = { ...c.foodPantry };
-      let changed = false;
-      for (const key of FOOD_RESOURCES) {
-        if (remainingFoodToEat <= 0) break;
-        const held = pantry[key as keyof typeof pantry] ?? 0;
-        if (held <= 0) continue;
-        const take = Math.min(held, remainingFoodToEat);
-        pantry[key as keyof typeof pantry] = held - take;
-        remainingFoodToEat -= take;
-        changed = true;
-      }
-      return changed ? { ...c, foodPantry: pantry } : c;
-    });
+  let remainingFoodToEat = dailyNeed;
+  if (nextCitizens) {
+    const householdRemaining = new Map<number, number>();
+    for (const [householdId, h] of households) {
+      householdRemaining.set(
+        householdId,
+        h.members * FOOD_PER_PERSON_PER_DAY
+      );
+    }
+    if (pantryBefore > 0) {
+      nextCitizens = nextCitizens.map((c) => {
+        let needLeft = householdRemaining.get(c.householdId) ?? 0;
+        if (needLeft <= 0 || !c.foodPantry) return c;
+        const pantry = { ...c.foodPantry };
+        let changed = false;
+        for (const key of FOOD_RESOURCES) {
+          if (needLeft <= 0) break;
+          const heldRaw = pantry[key as keyof typeof pantry] ?? 0;
+          const held =
+            typeof heldRaw === 'number' && Number.isFinite(heldRaw)
+              ? Math.max(0, Math.floor(heldRaw))
+              : 0;
+          if (held <= 0) continue;
+          const take = Math.min(held, needLeft);
+          pantry[key as keyof typeof pantry] = held - take;
+          needLeft -= take;
+          changed = true;
+        }
+        householdRemaining.set(c.householdId, needLeft);
+        return changed ? { ...c, foodPantry: pantry } : c;
+      });
+    }
+    remainingFoodToEat =
+      unregisteredNeed +
+      [...householdRemaining.values()].reduce((a, b) => a + b, 0);
   }
   if (!foodSource) remainingFoodToEat = 0;
   while (remainingFoodToEat > 0) {

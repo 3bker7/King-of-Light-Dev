@@ -66,22 +66,24 @@ export function citizenDailyFoodNeed(
 export function computeFoodAccess(
   warehouse: Warehouse,
   population: number,
-  citizens?: readonly Citizen[],
+  _citizens?: readonly Citizen[],
   includeWarehouse = true
 ): FoodAccess {
-  // V3.261: purchased household pantry stock is real food access too —
-  // the units families carried home feed them exactly like warehouse
-  // stock reached through an operating source. Warehouse stock with
-  // no operating source is a locked storehouse and counts for nobody.
-  const pantry = pantryTotals(citizens);
-  const totalFood = (includeWarehouse ? getTotalFood(warehouse) : 0) + pantry.total;
+  // V3.274: this is the SHARED kingdom access only — warehouse stock
+  // reached through an operating source. A household pantry is that
+  // household's own food: it is added per household in
+  // aggregateDailyFood, never spread over every citizen (one family's
+  // purchased stock must not make another family look fed).
+  // Warehouse stock with no operating source is a locked storehouse
+  // and counts for nobody.
+  const totalFood = includeWarehouse ? getTotalFood(warehouse) : 0;
   const denom = Math.max(1, Number.isFinite(population) ? population : 0);
   const foodPerCapita = Math.max(0, totalFood / denom);
 
   let nonZeroTypes = 0;
   for (let i = 0; i < FOOD_RESOURCES.length; i++) {
     const key = FOOD_RESOURCES[i];
-    if ((includeWarehouse && (warehouse[key] ?? 0) > 0) || (pantry.byGood[key] ?? 0) > 0) {
+    if (includeWarehouse && (warehouse[key] ?? 0) > 0) {
       nonZeroTypes += 1;
     }
   }
@@ -156,6 +158,42 @@ export function pantryTotals(
     }
   }
   return { total, byGood };
+}
+
+export interface HouseholdPantry {
+  members: number;
+  total: number;
+  byGood: Partial<Record<string, number>>;
+}
+
+/**
+ * V3.274: pantry stock grouped by household — the buyer carries food
+ * home for his own family, so the stock belongs to that household
+ * (householdId), shared by its members and by nobody else. Same
+ * sanitizing read as pantryTotals (finite, floored, non-negative);
+ * nothing is invented for a household with no purchased stock.
+ */
+export function pantryByHousehold(
+  citizens?: readonly Citizen[]
+): Map<number, HouseholdPantry> {
+  const households = new Map<number, HouseholdPantry>();
+  for (const c of citizens ?? []) {
+    let household = households.get(c.householdId);
+    if (!household) {
+      household = { members: 0, total: 0, byGood: {} };
+      households.set(c.householdId, household);
+    }
+    household.members += 1;
+    for (const [good, units] of Object.entries(c.foodPantry ?? {})) {
+      const n = typeof units === 'number' && Number.isFinite(units)
+        ? Math.max(0, Math.floor(units))
+        : 0;
+      if (n <= 0) continue;
+      household.byGood[good] = (household.byGood[good] ?? 0) + n;
+      household.total += n;
+    }
+  }
+  return households;
 }
 
 const FOOD_SOURCE_THEMES = new Set<ThemeId>([
@@ -245,10 +283,40 @@ export function aggregateDailyFood(
     if (state.citizens.length === 0) {
       return { avgScore: 100, scores, access };
     }
+    // V3.274: each citizen's access is the shared warehouse share
+    // (through an operating source) PLUS his own household's pantry
+    // per household member. Another family's purchased stock never
+    // raises his score, and its variety is not his variety.
+    const households = pantryByHousehold(state.citizens);
     let sum = 0;
     for (let i = 0; i < state.citizens.length; i++) {
       const c = state.citizens[i];
-      const s = citizenFoodScore(c, access, totalMonths);
+      const household = households.get(c.householdId);
+      const pantryPerMember =
+        household && household.members > 0
+          ? household.total / household.members
+          : 0;
+      let varietyCount = access.varietyCount;
+      if (household && household.total > 0) {
+        let types = 0;
+        for (const key of FOOD_RESOURCES) {
+          if (
+            (operatingSource && (state.warehouse[key] ?? 0) > 0) ||
+            (household.byGood[key] ?? 0) > 0
+          ) {
+            types += 1;
+          }
+        }
+        varietyCount = Math.min(4, types);
+      }
+      const s = citizenFoodScore(
+        c,
+        {
+          foodPerCapita: access.foodPerCapita + pantryPerMember,
+          varietyCount,
+        },
+        totalMonths
+      );
       scores.set(c.id, s);
       sum += s;
     }
