@@ -230,14 +230,14 @@ export function BoursePanel({
                   {gauges.basketTrendPoints} عن أول سعر متسجل)
                 </span>
               )}
-              <div className="opacity-70">الطبيعي من 85 إلى 125</div>
+              <div className="opacity-70">تكلفة المعيشة الطبيعية من 85 إلى 125</div>
             </div>
             <div className="p-1.5 rounded bg-white/70 border border-[#E7D9AE]">
               الأجر الحقيقي:{' '}
               {gauges.realWageGold !== null
                 ? `${gauges.realWageGold} ذهب (الأجر نفسه ${gauges.nominalMedianWage})`
                 : 'لا عمال بعد'}
-              <div className="opacity-70">الأجر ده يشتري إيه فعلًا</div>
+              <div className="opacity-70">الأجر الحقيقي: الأجر ده يشتري إيه فعلًا من احتياجات المعيشة</div>
             </div>
             <div className="p-1.5 rounded bg-white/70 border border-[#E7D9AE]">
               تغطية الخزينة:{' '}

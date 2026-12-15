@@ -62,6 +62,7 @@ export const CURATED = [
   'tests/v3244-gold-payroll-ledger-silver-test.ts',
   'tests/v3245-save-before-reload-test.ts',
   'tests/v3246-advisor-locked-building-test.ts',
+  'tests/v3247-honest-player-text-test.ts',
 ];
 
 function allLegacy() {

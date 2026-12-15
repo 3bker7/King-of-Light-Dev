@@ -198,7 +198,7 @@ export function nextLockedLorePart(playerLevel: number): LorePartId | null {
 export function loreMotivationText(playerLevel: number): string | null {
   const next = nextLockedLorePart(playerLevel);
   if (!next) return null;
-  return `ارفع مستواك للمستوى ${LORE_PART_LEVELS[next]} علشان تعرف كامل القصة`;
+  return `ارفع مستواك للمستوى ${LORE_PART_LEVELS[next]} علشان تعرف الجزء التالي من القصة`;
 }
 export function shouldShowLorePart(input: {
   uid: string | null;

@@ -1057,7 +1057,7 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
                 </div>
               )}
               <p className="mt-2 text-sm font-semibold text-[#FBF3DF]/75">
-                مملكتك محفوظة في حسابك — تُفتح على أي جهاز تدخل منه.
+                مملكتك محفوظة في حسابك، وتُفتح على جهاز آخر بعد نجاح المزامنة.
               </p>
               <div className="entry-action-row">
               <button
@@ -1103,7 +1103,7 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
                 </li>
                 <li className="flex items-center gap-2.5 text-sm font-bold text-[#FBF3DF]/90">
                   <Save className="h-5 w-5 shrink-0 text-[#F5C04E]" />
-                  حفظ تلقائي في حسابك — العب من أي جهاز
+                  حفظ تلقائي في حسابك، يفتح على جهاز آخر بعد نجاح المزامنة
                 </li>
               </ul>
               {onlineEnabled ? (

@@ -1,4 +1,4 @@
-// V3.246 (2026-12-15): save-before-reload safety.
+// V3.247 (2026-12-15): save-before-reload safety.
 // Defect (ChatGPT code review): the update guard reloaded without
 // forcing a save, the periodic save was idle-deferred and throttled
 // to 2s (a throttled skip lost its next attempt), and a failed
@@ -43,7 +43,7 @@ let failWrites = false;
 };
 
 async function main() {
-  check('version stamped V3.246', GAME_VERSION === 'V3.246', GAME_VERSION);
+  check('version stamped V3.247', GAME_VERSION === 'V3.247', GAME_VERSION);
 
   // ---------- saveGameToStorage reports the truth ----------
   store.clear();
