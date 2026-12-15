@@ -10,6 +10,14 @@ rules_version = '2';
 // withdraw/collect/cancel and escrow-backed buys from an already
 // proven wallet keep working) and the shared bourse becomes
 // client-read-only (no client day-roll, price or volume writes).
+// V3.284 STAGED capped ingress (still NOT published, client flag
+// still closed): depositSilver/depositStock receipts are allowed
+// ONLY under marketDepositLedger caps judged at server time —
+// 7,500 silver/day (10% of STARTING_GOLD) and 240 stock units/day
+// (CENTRAL_OVERFLOW_CAP_PER_GOOD), lifetime allowance growing with
+// server-observed account age, 5% gate fee. Forgery is bounded by
+// the cap, not eliminated; emulator proof + owner publish decision
+// remain required before the client flag may flip.
 // That closure is deliberate: deposit origin, stock ownership, the
 // bourse clock and visa departure wealth are client-asserted today,
 // and no rules text can prove them. Reopening ingress requires a
@@ -352,7 +360,21 @@ service cloud.firestore {
     function ledgerDeltaOk(before, after, r, uid) {
       return after.lastReceiptId == r.id
         && (
-          (r.kind == 'withdrawSilver' && r.actorUid == uid
+          (r.kind == 'depositSilver' && r.actorUid == uid
+            && r.amountSilver >= 20
+            && r.palaceGetsSilver == r.amountSilver - r.amountSilver * 95 / 100
+            && after.walletSilver == before.walletSilver + r.amountSilver * 95 / 100
+            && after.depositCount == before.depositCount + 1
+            && after.depositedSilver == before.depositedSilver + r.amountSilver * 95 / 100
+            && after.withdrawCount == before.withdrawCount
+            && after.withdrawnSilver == before.withdrawnSilver
+            && after.buyCount == before.buyCount
+            && after.buySilver == before.buySilver
+            && after.sellCount == before.sellCount
+            && after.sellSilver == before.sellSilver
+            && after.collectCount == before.collectCount
+            && after.collectedSilver == before.collectedSilver)
+          || (r.kind == 'withdrawSilver' && r.actorUid == uid
             && before.walletSilver >= r.amountSilver
             && after.walletSilver == before.walletSilver - r.amountSilver
             && after.withdrawCount == before.withdrawCount + 1
@@ -429,7 +451,12 @@ service cloud.firestore {
     function escrowDeltaOk(before, after, r, uid) {
       return after.lastReceiptId == r.id && r.resource == after.resource
         && (
-          (r.kind == 'withdrawStock' && r.actorUid == uid
+          (r.kind == 'depositStock' && r.actorUid == uid
+            && r.qty >= 20
+            && r.palaceGetsSilver == r.qty - r.qty * 95 / 100
+            && after.availableQty == before.availableQty + r.qty * 95 / 100
+            && after.listedQty == before.listedQty)
+          || (r.kind == 'withdrawStock' && r.actorUid == uid
             && before.availableQty >= r.qty
             && after.availableQty == before.availableQty - r.qty
             && after.listedQty == before.listedQty)
@@ -445,6 +472,67 @@ service cloud.firestore {
             && before.listedQty >= r.qty
             && after.listedQty == before.listedQty - r.qty
             && after.availableQty == before.availableQty)
+        );
+    }
+    // Capped ingress ledger (V3.284 staged): server facts only.
+    // firstSeenDay is stamped from request.time at creation and is
+    // immutable; day totals reset on a new server day; lifetime
+    // totals may never exceed capPerDay x (ageDays + 1). Caps:
+    // 7500 silver/day = 10% of STARTING_GOLD (750 gold);
+    // 240 stock/day = CENTRAL_OVERFLOW_CAP_PER_GOOD.
+    function depositLedgerPath(uid) {
+      return /databases/$(database)/documents/marketDepositLedger/$(uid);
+    }
+    function zeroDepositLedger(uid) {
+      return {
+        'uid': uid, 'firstSeenDay': serverEpochDay(),
+        'lastDepositDay': serverEpochDay(), 'daySilver': 0,
+        'dayStock': 0, 'totalSilver': 0, 'totalStock': 0,
+        'depositCount': 0, 'lastReceiptId': ''
+      };
+    }
+    function depositLedgerBefore(uid) {
+      return exists(depositLedgerPath(uid))
+        ? get(depositLedgerPath(uid)).data : zeroDepositLedger(uid);
+    }
+    function depositLedgerShapeOk(d, uid) {
+      return d.keys().hasOnly([
+          'uid', 'firstSeenDay', 'lastDepositDay', 'daySilver',
+          'dayStock', 'totalSilver', 'totalStock', 'depositCount',
+          'lastReceiptId'
+        ])
+        && d.uid == uid
+        && d.firstSeenDay is int && d.firstSeenDay <= serverEpochDay()
+        && d.lastDepositDay == serverEpochDay()
+        && isIntInRange(d.daySilver, 0, 7500)
+        && isIntInRange(d.dayStock, 0, 240)
+        && isIntInRange(d.totalSilver, 0, 1000000000)
+        && isIntInRange(d.totalStock, 0, 1000000)
+        && isIntInRange(d.depositCount, 0, 1000000)
+        && d.totalSilver <= 7500 * (serverEpochDay() - d.firstSeenDay + 1)
+        && d.totalStock <= 240 * (serverEpochDay() - d.firstSeenDay + 1)
+        && d.lastReceiptId is string && d.lastReceiptId.size() <= 220;
+    }
+    function depositLedgerDeltaOk(before, after, r, uid) {
+      let sameDay = before.lastDepositDay == serverEpochDay()
+        && exists(depositLedgerPath(uid));
+      return after.lastReceiptId == r.id
+        && after.firstSeenDay == before.firstSeenDay
+        && after.lastDepositDay == serverEpochDay()
+        && after.depositCount == before.depositCount + 1
+        && (
+          (r.kind == 'depositSilver' && r.actorUid == uid
+            && r.amountSilver >= 20 && r.amountSilver <= 7500
+            && after.daySilver == (sameDay ? before.daySilver : 0) + r.amountSilver
+            && after.dayStock == (sameDay ? before.dayStock : 0)
+            && after.totalSilver == before.totalSilver + r.amountSilver
+            && after.totalStock == before.totalStock)
+          || (r.kind == 'depositStock' && r.actorUid == uid
+            && r.qty >= 20 && r.qty <= 240
+            && after.dayStock == (sameDay ? before.dayStock : 0) + r.qty
+            && after.daySilver == (sameDay ? before.daySilver : 0)
+            && after.totalStock == before.totalStock + r.qty
+            && after.totalSilver == before.totalSilver)
         );
     }
     function listingUnitSilver(d) {
@@ -756,7 +844,7 @@ service cloud.firestore {
         && silverMirrorOk(request.resource.data.silver, request.resource.data.gold)
         && (
           (freshReceipt(request.resource.data.get('lastReceiptId', ''))
-            && receiptAfter(request.resource.data.lastReceiptId).kind == 'buy'
+            && receiptAfter(request.resource.data.lastReceiptId).kind in ['buy', 'depositSilver']
             && receiptAfter(request.resource.data.lastReceiptId).actorUid == request.auth.uid
             && request.resource.data.silver
                  == receiptAfter(request.resource.data.lastReceiptId).palaceGetsSilver)
@@ -778,7 +866,7 @@ service cloud.firestore {
         && silverMirrorOk(request.resource.data.silver, request.resource.data.gold)
         && (
           (freshReceipt(request.resource.data.get('lastReceiptId', ''))
-            && receiptAfter(request.resource.data.lastReceiptId).kind == 'buy'
+            && receiptAfter(request.resource.data.lastReceiptId).kind in ['buy', 'depositSilver']
             && receiptAfter(request.resource.data.lastReceiptId).actorUid == request.auth.uid
             && request.resource.data.silver
                  - (resource.data.get('currencyVersion', 1) == 2
@@ -1070,11 +1158,12 @@ service cloud.firestore {
         && receiptId == request.resource.data.kind + '_'
              + request.resource.data.actorUid + '_'
              + request.resource.data.idempotencyKey
-        // AUD-01/02 FAIL-CLOSED: 'depositSilver' and 'depositStock'
-        // are absent — no client receipt can mint wallet silver or
-        // escrow stock from a client-asserted local balance. Only
-        // conserved movements of already-proven value remain.
+        // AUD-01/02 CAPPED INGRESS (V3.284 staged, unpublished):
+        // depositSilver/depositStock exist ONLY under the
+        // marketDepositLedger server-time caps + 5% gate fee in
+        // the branches below; every other kind is conserved value.
         && request.resource.data.kind in [
+          'depositSilver', 'depositStock',
           'withdrawSilver', 'withdrawStock',
           'list', 'cancelList', 'buy', 'collect'
         ]
@@ -1096,6 +1185,56 @@ service cloud.firestore {
         && request.resource.data.worldDay >= 0
         && request.resource.data.createdAtMs is int
         && (
+          // depositSilver: capped by deposit ledger at server
+          // time, net 95% to wallet, exact 5% fee to palace, all
+          // in this transaction. Gross counts against the cap.
+          (request.resource.data.kind == 'depositSilver'
+            && request.resource.data.worldDay == serverEpochDay()
+            && request.resource.data.resource == null
+            && request.resource.data.qty == 0
+            && request.resource.data.amountSilver >= 20
+            && request.resource.data.amountSilver <= 7500
+            && request.resource.data.totalSilver == request.resource.data.amountSilver
+            && request.resource.data.sellerGetsSilver == 0
+            && request.resource.data.palaceGetsSilver
+                 == request.resource.data.amountSilver
+                    - request.resource.data.amountSilver * 95 / 100
+            && existsAfter(depositLedgerPath(request.auth.uid))
+            && depositLedgerShapeOk(getAfter(depositLedgerPath(request.auth.uid)).data, request.auth.uid)
+            && depositLedgerDeltaOk(depositLedgerBefore(request.auth.uid),
+                 getAfter(depositLedgerPath(request.auth.uid)).data,
+                 request.resource.data, request.auth.uid)
+            && existsAfter(ledgerPath(request.auth.uid))
+            && ledgerShapeOk(getAfter(ledgerPath(request.auth.uid)).data, request.auth.uid)
+            && ledgerDeltaOk(ledgerBefore(request.auth.uid),
+                 getAfter(ledgerPath(request.auth.uid)).data,
+                 request.resource.data, request.auth.uid)
+            && existsAfter(/databases/$(database)/documents/worldPalace/current)
+            && getAfter(/databases/$(database)/documents/worldPalace/current).data.get('lastReceiptId', '') == receiptId)
+          // depositStock: capped units, net 95% to escrow
+          // available, 5% fee units burned at the gate
+          // (palaceGetsSilver carries fee units for this kind).
+          || (request.resource.data.kind == 'depositStock'
+            && request.resource.data.worldDay == serverEpochDay()
+            && request.resource.data.resource != null
+            && request.resource.data.qty >= 20
+            && request.resource.data.qty <= 240
+            && request.resource.data.amountSilver == 0
+            && request.resource.data.totalSilver == 0
+            && request.resource.data.sellerGetsSilver == 0
+            && request.resource.data.palaceGetsSilver
+                 == request.resource.data.qty - request.resource.data.qty * 95 / 100
+            && existsAfter(depositLedgerPath(request.auth.uid))
+            && depositLedgerShapeOk(getAfter(depositLedgerPath(request.auth.uid)).data, request.auth.uid)
+            && depositLedgerDeltaOk(depositLedgerBefore(request.auth.uid),
+                 getAfter(depositLedgerPath(request.auth.uid)).data,
+                 request.resource.data, request.auth.uid)
+            && existsAfter(escrowPath(request.auth.uid, request.resource.data.resource))
+            && escrowShapeOk(getAfter(escrowPath(request.auth.uid, request.resource.data.resource)).data,
+                 request.auth.uid, request.resource.data.resource)
+            && escrowDeltaOk(escrowBefore(request.auth.uid, request.resource.data.resource),
+                 getAfter(escrowPath(request.auth.uid, request.resource.data.resource)).data,
+                 request.resource.data, request.auth.uid))
           // withdrawSilver: proven wallet covers it, then falls
           || (request.resource.data.kind == 'withdrawSilver'
             && request.resource.data.amountSilver >= 1
@@ -1311,6 +1450,29 @@ service cloud.firestore {
         && escrowDeltaOk(resource.data, request.resource.data,
              receiptAfter(request.resource.data.lastReceiptId),
              request.resource.data.uid);
+      allow delete: if false;
+    }
+
+    // 9e. Market Deposit Ledger (V3.284 staged capped ingress:
+    //     owner-only get, no list, writable ONLY as the exact
+    //     delta of a fresh deposit receipt; firstSeenDay stamped
+    //     at server time and immutable thereafter)
+    match /marketDepositLedger/{uid} {
+      allow get: if isOwner(uid);
+      allow list: if false;
+      allow create: if isSignedIn() && isOwner(uid)
+        && depositLedgerShapeOk(request.resource.data, uid)
+        && request.resource.data.firstSeenDay == serverEpochDay()
+        && freshReceipt(request.resource.data.lastReceiptId)
+        && depositLedgerDeltaOk(zeroDepositLedger(uid),
+             request.resource.data,
+             receiptAfter(request.resource.data.lastReceiptId), uid);
+      allow update: if isSignedIn() && isOwner(uid)
+        && depositLedgerShapeOk(request.resource.data, uid)
+        && request.resource.data.firstSeenDay == resource.data.firstSeenDay
+        && freshReceipt(request.resource.data.lastReceiptId)
+        && depositLedgerDeltaOk(resource.data, request.resource.data,
+             receiptAfter(request.resource.data.lastReceiptId), uid);
       allow delete: if false;
     }
 

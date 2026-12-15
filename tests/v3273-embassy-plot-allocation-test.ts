@@ -20,7 +20,7 @@ const ok = (c: boolean, n: string, extra = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, extra));
 };
 
-ok(GAME_VERSION === 'V3.283', 'version stamped V3.283', GAME_VERSION);
+ok(GAME_VERSION === 'V3.284', 'version stamped V3.284', GAME_VERSION);
 
 const fresh = createFreshGameState();
 const gate = (embassies as any).embassyApprovalPlotGate as

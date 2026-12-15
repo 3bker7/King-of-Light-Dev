@@ -99,11 +99,13 @@ check('strong code accepted', isStrongPromoCode('NOOR7K2PX9Q4M8') === true);
   check('degenerate byte source still strong', isStrongPromoCode(degenerate), degenerate);
 }
 // --- Rules: deposits denied, exits conserved
-check('rules: deposit kinds absent from receipt allow-list',
-  has("'withdrawSilver', 'withdrawStock',")
-  && !has("'depositSilver', 'withdrawSilver'"));
-check('rules: no deposit delta branches remain',
-  !has("r.kind == 'depositSilver'") && !has("r.kind == 'depositStock'"));
+check('rules: deposit kinds capped-staged (V3.284), client flag closed',
+  has("'depositSilver', 'depositStock',")
+  && has('match /marketDepositLedger/{uid}')
+  && has('d.totalSilver <= 7500 * (serverEpochDay() - d.firstSeenDay + 1)'));
+check('rules: deposit delta branches enforce 5% fee',
+  has("r.kind == 'depositSilver'") && has("r.kind == 'depositStock'")
+  && has('r.amountSilver * 95 / 100'));
 check('rules: buy requires seller escrow (no legacy unbacked settle)',
   has('seller escrow must exist and be consumed'));
 check('rules: cancel requires escrow (no receipt-only stock mint)',

@@ -99,6 +99,7 @@ export const CURATED = [
   'tests/v3281-diamond-credit-save-test.ts',
   'tests/v3282-degraded-well-water-estimate-test.ts',
   'tests/v3283-new-hire-skill-timing-test.ts',
+  'tests/v3284-market-deposit-cap-test.ts',
 ];
 
 function allLegacy() {

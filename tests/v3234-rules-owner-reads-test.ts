@@ -30,7 +30,7 @@ const block = (header: string) => {
   return next < 0 ? rest : rest.slice(0, next);
 };
 
-check('version stamped V3.283', GAME_VERSION === 'V3.283', GAME_VERSION);
+check('version stamped V3.284', GAME_VERSION === 'V3.284', GAME_VERSION);
 
 for (const [name, header] of [
   ['marketClaims', 'match /marketClaims/{uid} {'],
@@ -73,9 +73,10 @@ for (const [name, header] of [
 for (const kind of ['withdrawSilver', 'withdrawStock', 'cancelList', 'collect']) {
   check(`exit kind still allowed: ${kind}`, rules.includes(`'${kind}'`));
 }
-check('deposit kinds still absent from allowed receipt kinds',
-  !/'depositSilver',\s*\n?\s*'depositStock'/.test(rules)
-  && rules.includes("'withdrawSilver', 'withdrawStock',"));
+check('deposit kinds capped-staged only (V3.284), deposit ledger owner-only',
+  rules.includes("'depositSilver', 'depositStock',")
+  && rules.includes('match /marketDepositLedger/{uid}')
+  && rules.includes('d.totalStock <= 240 * (serverEpochDay() - d.firstSeenDay + 1)'));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail > 0) process.exit(1);
