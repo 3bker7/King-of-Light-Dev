@@ -25,6 +25,10 @@ export interface OpenGoalsState {
   ready: string[];
   dailyActions: number; dailyKinds: string[]; dailyKindCounts: Record<string, number>; dailyLocalTrades: number; dailyContracts: number; dailyInvestGold: number; dailyEmployedBaseline: number; receipts: string[]; lastGoalMs: number;
   accountCreatedMs: number; dailyGoalIds: string[]; inviteFriends: Record<string, { loginDays: string[]; hourDays: string[] }>;
+  /** V3.255: last invite-code attempt outcome, so the button never
+   *  fails silently. Accepted still pays only on manual claim. */
+  inviteCodeStatus?: 'accepted' | 'already' | 'self' | 'late' | 'invalid' | 'duplicate';
+  inviteCodeRedeemedBy?: string; inviteCodeStatusMs?: number;
 }
 export type OpenGoalRewardKind = 'coins' | 'goldPerCitizen' | 'silverPerCitizen' | 'diamonds' | 'goldFlat';
 export interface OpenGoalReward { coins: number; goldPerCitizen: number; silverPerCitizen: number; diamonds: number; goldFlat: number; labelsAr: string[] }
@@ -40,7 +44,20 @@ const emptyReward = (): OpenGoalReward => ({ coins: 0, goldPerCitizen: 0, silver
 export const INVITE_CODE_WINDOW_MS = 10 * 3600000;
 export function inviteCodeBoxOpen(g: OpenGoalsState | undefined, nowMs: number): boolean {
   if (!g || !g.accountCreatedMs) return false;
-  return nowMs - g.accountCreatedMs <= INVITE_CODE_WINDOW_MS && !g.claimed.includes('invite-code');
+  return nowMs - g.accountCreatedMs <= INVITE_CODE_WINDOW_MS
+    && !g.claimed.includes('invite-code') && !g.ready.includes('invite-code');
+}
+const INVITE_CODE_RE = /^[A-Za-z0-9_-]{6,80}$/;
+export function inviteCodeStatusAr(g: OpenGoalsState | undefined): string {
+  switch (g?.inviteCodeStatus) {
+    case 'accepted': return 'تم قبول الكود — اضغط «استلم الجائزة» من الأهداف عشان توصلك الجائزة.';
+    case 'already': return 'الكود مستخدم قبل كده — الجائزة مرة واحدة بس.';
+    case 'self': return 'ده كودك أنت — استخدم كود صديق تاني.';
+    case 'late': return 'انتهت أول 10 ساعات — صندوق كود الدعوة اتقفل.';
+    case 'invalid': return 'الكود مش صحيح — راجعه واكتبه زي ما وصلك.';
+    case 'duplicate': return 'الكود اتسجل قبل كده — مش هيتحسب مرتين.';
+    default: return '';
+  }
 }
 export function createOpenGoalsState(): OpenGoalsState {
   return { dayKey: '', weekKey: '', monthKey: '', collectedDay: 0, collectedWeek: 0, collectedMonth: 0, loginDaysMonth: [], tradePlayersDay: [], tradePlayersMonth: [], investedGoldTotal: 0, employmentBaseline: 0, employmentTarget: 20, allianceClaimed: false, claimed: [], ready: [], dailyActions: 0, dailyKinds: [], dailyKindCounts: {}, dailyLocalTrades: 0, dailyContracts: 0, dailyInvestGold: 0, dailyEmployedBaseline: 0, receipts: [], lastGoalMs: 0, accountCreatedMs: 0, dailyGoalIds: [], inviteFriends: {} };
@@ -82,6 +99,11 @@ export function sanitizeOpenGoalsOnHydrate(raw: unknown): OpenGoalsState {
     dailyInvestGold: cleanNum(r.dailyInvestGold), dailyEmployedBaseline: Math.floor(cleanNum(r.dailyEmployedBaseline)),
     receipts: cleanStrs(r.receipts, 500), lastGoalMs: cleanNum(r.lastGoalMs),
     accountCreatedMs: cleanNum(r.accountCreatedMs),
+    inviteCodeStatus: ['accepted','already','self','late','invalid','duplicate'].includes(String(r.inviteCodeStatus))
+      ? r.inviteCodeStatus as OpenGoalsState['inviteCodeStatus'] : undefined,
+    inviteCodeRedeemedBy: typeof r.inviteCodeRedeemedBy === 'string' && INVITE_CODE_RE.test(r.inviteCodeRedeemedBy)
+      ? r.inviteCodeRedeemedBy : undefined,
+    inviteCodeStatusMs: cleanNum(r.inviteCodeStatusMs) || undefined,
     dailyGoalIds: cleanStrs(r.dailyGoalIds, 20).filter((id) => /^[a-z0-9-]{2,30}$/.test(id)),
     inviteFriends: (() => { const out: Record<string, { loginDays: string[]; hourDays: string[] }> = {}; if (r.inviteFriends && typeof r.inviteFriends === 'object') for (const [k, v] of Object.entries(r.inviteFriends as Record<string, unknown>)) { if (!k || k.length > 80 || !v || typeof v !== 'object') continue; const f = v as Record<string, unknown>; const days = (x: unknown) => cleanStrs(x, 366).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)); out[k] = { loginDays: days(f.loginDays), hourDays: days(f.hourDays) }; } return out; })(),
   };
@@ -277,10 +299,32 @@ export function recordOpenGoalEvent(prev: OpenGoalsState | undefined, ev: OpenGo
   // a unique receipt id never seen before (replay/forgery rejected).
   // Internal observed events (ticks, builds, market, approved
   // projects) carry no receipt and are derived from state diffs.
+  // V3.255 invite-code validation: format, self, first-10-hours and
+  // once-only are decided BEFORE the receipt is consumed, so a
+  // rejected attempt explains itself and never burns the receipt.
+  let inviteCandidate = '';
+  if (typeof ev.inviteCode === 'string') {
+    const code = ev.inviteCode.trim();
+    const own = typeof ev.ownPlayerId === 'string' ? ev.ownPlayerId.trim() : '';
+    const status = g.ready.includes('invite-code') || g.claimed.includes('invite-code') ? 'already'
+      : !INVITE_CODE_RE.test(code) ? 'invalid'
+      : code === own ? 'self'
+      : !inviteCodeBoxOpen(g, nowMs) ? 'late' : 'accepted';
+    if (status === 'accepted') { inviteCandidate = code; ev = { ...ev, inviteCode: code, ownPlayerId: own }; }
+    else {
+      ev = { ...ev, inviteCode: undefined };
+      g = { ...g, inviteCodeStatus: status, inviteCodeStatusMs: nowMs };
+    }
+  }
   if (ev.tradePlayerId || ev.allianceMembers || ev.helpNeighbor || ev.inviteCode || ev.inviteFriendId) {
     const rid = typeof ev.receiptId === 'string' ? ev.receiptId.slice(0, 80) : '';
-    if (!rid || g.receipts.includes(rid)) { ev = { ...ev, tradePlayerId: undefined, allianceMembers: undefined, helpNeighbor: undefined, inviteCode: undefined, inviteFriendId: undefined }; }
-    else g = { ...g, receipts: [...g.receipts, rid].slice(-500) };
+    if (!rid || g.receipts.includes(rid)) {
+      ev = { ...ev, tradePlayerId: undefined, allianceMembers: undefined, helpNeighbor: undefined, inviteCode: undefined, inviteFriendId: undefined };
+      if (inviteCandidate) g = { ...g, inviteCodeStatus: 'duplicate', inviteCodeStatusMs: nowMs };
+    } else {
+      g = { ...g, receipts: [...g.receipts, rid].slice(-500) };
+      if (inviteCandidate) g = { ...g, inviteCodeStatus: 'accepted', inviteCodeRedeemedBy: inviteCandidate, inviteCodeStatusMs: nowMs };
+    }
   }
   const collected = Math.min(500, cleanNum(ev.collected)); // per-tick inflow cap: cycling goods cannot farm collect
   if (collected > 0) g = { ...g, collectedDay: g.collectedDay + collected, collectedWeek: g.collectedWeek + collected, collectedMonth: g.collectedMonth + collected };
@@ -596,10 +640,13 @@ export function openGoalCards(
     // pressable and the uncovered-treasury reason shows on the card.
     ...(inviteCodeBoxOpen(s, nowMs) || s.ready.includes('invite-code')
       || s.claimed.includes('invite-code')
-      ? [card('invite-code', 'challenge', 'كود دعوة صديق (للحساب الجديد أول 10 ساعات)',
+      ? [{ ...card('invite-code', 'challenge', 'كود دعوة صديق (للحساب الجديد أول 10 ساعات)',
           s.ready.includes('invite-code') || s.claimed.includes('invite-code') ? 1 : 0, 1,
           [['diamonds', 3], ['goldFlat', 300], ['coins', 3], ['goldPerCitizen', 3]],
-          false, [], 'استخدم كود صديق من الإعدادات')]
+          false, [], 'استخدم كود صديق من الإعدادات'),
+          statusAr: s.claimed.includes('invite-code') ? 'تمت المكافأة ✓'
+            : s.ready.includes('invite-code') ? 'اكتمل. اضغط استلم الجائزة.'
+            : inviteCodeStatusAr(s) || 'استخدم كود صديق من الإعدادات.' }]
       : []),
   ];
 }

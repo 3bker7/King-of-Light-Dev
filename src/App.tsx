@@ -48,7 +48,7 @@ import { StockOverlay } from './components/StockOverlay';
 import { DevNewsPanel } from './components/DevNewsPanel';
 import { PerfOverlayChip } from './components/perf';
 import { GAME_VERSION, installUpdateGuard, setUpdateGuardBusy } from './game/updateGuard';
-import { inviteCodeBoxOpen } from './game/openGoals';
+import { inviteCodeBoxOpen, inviteCodeStatusAr } from './game/openGoals';
 import { initializeGame, type InitializedGame } from './game/initializeGame';
 import { getLastFramePacingStats } from './game/framePacing';
 import { getPerfRecorder, startPerfRecorder } from './game/perfRecorder';
@@ -4694,6 +4694,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           accountUser={worldUser}
           playerId={myPlayerId}
           inviteBoxOpen={inviteCodeBoxOpen(state.openGoals, Date.now())}
+          inviteCodeStatusAr={inviteCodeStatusAr(state.openGoals)}
           onRedeemInviteCode={(code) => dispatch({ type: 'RECORD_OPEN_GOAL_EVENT', now: Date.now(), event: { inviteCode: code, ownPlayerId: myPlayerId, receiptId: `invite-${code}-${myPlayerId}` } })}
           accountBusy={authBusy}
           onSignOut={handleSignOutWorld}

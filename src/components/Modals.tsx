@@ -395,6 +395,7 @@ interface SettingsModalProps {
   qualityFps?: FpsDisplay;
   playerId?: string;
   inviteBoxOpen?: boolean;
+  inviteCodeStatusAr?: string;
   onRedeemInviteCode?: (code: string) => void;
 }
 
@@ -421,6 +422,7 @@ export function SettingsModal({
   qualityFps,
   playerId,
   inviteBoxOpen,
+  inviteCodeStatusAr,
   onRedeemInviteCode,
 }: SettingsModalProps) {
   const [confirmingReset, setConfirmingReset] = useState(false);
@@ -514,6 +516,9 @@ export function SettingsModal({
             <span className="truncate tabular-nums-latin" dir="ltr">{playerId}</span>
             <button type="button" onClick={() => void copyPlayerId()} className="ms-auto shrink-0 px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25">{idCopied ? 'تم النسخ' : 'نسخ'}</button>
           </div>
+        )}
+        {inviteCodeStatusAr && (
+          <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] text-xs font-extrabold text-[#2B2118]">{inviteCodeStatusAr}</div>
         )}
         {inviteBoxOpen && onRedeemInviteCode && (
           <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2">
