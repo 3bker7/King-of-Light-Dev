@@ -1,4 +1,5 @@
-import type { Cube, GameState, LedgerEntry } from './types';
+import { computeStaffing, makeSlotKey } from './production';
+import type { Cube, GameState, LedgerEntry, ThemeId } from './types';
 
 /**
  * V3.198 (احمد): HUD details — tapping a header vital opens its real
@@ -196,43 +197,76 @@ const clamp01 = (v: number) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 
  */
 export function kingdomStars(state: GameState): KingdomStars {
   const pop = Math.max(0, state.population);
+  // ageYears semantics (citizens.ts): totalMonths - birthMonth IS the
+  // age in years. The old 14*12..65*12 month window matched nobody.
   const adults = (state.citizens ?? []).filter((c) => {
-    const ageMonths = state.totalMonths - c.birthMonth;
-    return ageMonths >= 14 * 12 && ageMonths < 65 * 12;
+    const age = state.totalMonths - c.birthMonth;
+    return age >= 14 && age < 65;
   });
   const employed = adults.filter(
     (c) => c.jobCubeId !== null || typeof c.employerId === 'number'
   ).length;
   const employment = adults.length > 0 ? employed / adults.length : 0;
-  const builtThemes = new Set<string>();
-  for (const c of state.cubes) {
-    if (c.owner !== 'player') continue;
-    if (c.themeId) builtThemes.add(c.themeId);
-    if (c.secondThemeId) builtThemes.add(c.secondThemeId);
+  // V3.253 stars without inflation: a service counts only when it
+  // actually operates — staffed per the engine's own computeStaffing
+  // and not degraded. The founding mosque is a genesis gift and
+  // grants no points alone, so earned services are the other five.
+  const earnedServiceThemes: ThemeId[] = [
+    'clinic', 'cafe', 'theater', 'restaurant', 'grand_market',
+  ];
+  const staffedSlots = computeStaffing(
+    state.cubes, state.population, state.citizens
+  ).staffedSlots;
+  const operatingServices = new Set<ThemeId>();
+  for (const cube of state.cubes) {
+    if (cube.owner !== 'player' || cube.degraded) continue;
+    const slots = [
+      { slot: 0 as const, themeId: cube.themeId },
+      { slot: 1 as const, themeId: cube.secondThemeId },
+    ];
+    for (const s of slots) {
+      if (!s.themeId || !earnedServiceThemes.includes(s.themeId)) continue;
+      if (staffedSlots.has(makeSlotKey(cube.id, s.slot))) {
+        operatingServices.add(s.themeId);
+      }
+    }
   }
-  const serviceThemes = ['mosque', 'clinic', 'cafe', 'theater', 'restaurant', 'grand_market'];
-  const services = serviceThemes.filter((t) => builtThemes.has(t)).length;
+  const services = operatingServices.size;
   const tradeDeals = state.bourseReceipts?.seq ?? 0;
-  const contracts = (state.supplyContracts ?? []).length;
+  // Only settled contracts are completed world impact; promised,
+  // delivered and breached records grant nothing.
+  const contracts = (state.supplyContracts ?? []).filter(
+    (c) => c?.status === 'settled'
+  ).length;
   const villages = state.villagesJoined ?? 0;
+  // Earned trust is reputation above the genesis 50 only. Financial
+  // stability (no arrears) grants no points by itself — arrears only
+  // deduct from earned trust, proportionally to their size.
+  const earnedTrust = clamp01((state.reputation - 50) / 50);
+  const arrearsPenalty = state.arrears > 0
+    ? clamp01(state.arrears / Math.max(1, pop * 10))
+    : 0;
 
   const aspects: KingdomStarsAspect[] = [
     {
       id: 'economy',
       labelAr: 'الاقتصاد',
-      // Genesis citizen wealth per head is the baseline; impact grows
-      // with real wealth in people's hands and people actually working.
+      // Wealth in people's hands is the impact; employment is its
+      // quality multiplier, so founding jobs alone grant nothing.
       value: clamp01(
-        0.6 * clamp01((pop > 0 ? state.citizenWealth / pop : 0) / 60) +
-          0.4 * clamp01(employment)
+        clamp01((pop > 0 ? state.citizenWealth / pop : 0) / 60) *
+          (0.6 + 0.4 * clamp01(employment))
       ),
       detailAr: `ثروة المواطنين ${Math.round(state.citizenWealth)} ذهب، والتشغيل ${Math.round(employment * 100)}%.`,
     },
     {
       id: 'people',
       labelAr: 'الناس',
+      // Growth beyond the founding ten, weighted by satisfaction:
+      // founding population and founding satisfaction grant nothing.
       value: clamp01(
-        0.5 * clamp01((pop - 10) / 90) + 0.5 * clamp01(state.satisfaction / 100)
+        clamp01((pop - 10) / 90) *
+          (0.5 + 0.5 * clamp01(state.satisfaction / 100))
       ),
       detailAr: `السكان ${pop}، والرضا ${Math.round(state.satisfaction)}.`,
     },
@@ -244,23 +278,19 @@ export function kingdomStars(state: GameState): KingdomStars {
           0.3 * clamp01(contracts / 10) +
           0.2 * clamp01(villages / 5)
       ),
-      detailAr: `صفقات بورصة ${tradeDeals}، عقود توريد ${contracts}، قرى انضمت ${villages}.`,
+      detailAr: `صفقات بورصة ${tradeDeals}، عقود توريد مسوّاة ${contracts}، قرى انضمت ${villages}.`,
     },
     {
       id: 'culture',
       labelAr: 'الثقافة والخدمات',
-      value: clamp01(services / serviceThemes.length),
-      detailAr: `${services} من ${serviceThemes.length} خدمات حية (مسجد/عيادة/مقهى/مسرح/مطعم/سوق كبير).`,
+      value: clamp01(services / earnedServiceThemes.length),
+      detailAr: `${services} من ${earnedServiceThemes.length} خدمات تعمل فعلًا (عيادة/مقهى/مسرح/مطعم/سوق كبير) — المبنى الواقف أو المتدهور لا يُحسب، ومسجد التأسيس لا يمنح نقاطًا وحده.`,
     },
     {
       id: 'stability',
-      labelAr: 'الثقة والاستقرار',
-      // Reputation starts at 50: only trust earned ABOVE genesis counts.
-      value: clamp01(
-        0.7 * clamp01((state.reputation - 50) / 50) +
-          0.3 * (state.arrears > 0 ? 0 : pop > 10 ? 1 : 0)
-      ),
-      detailAr: `السمعة ${Math.round(state.reputation)}، والمتأخرات ${Math.round(state.arrears)} ذهب.`,
+      labelAr: 'الثقة المكتسبة والاستقرار المالي',
+      value: clamp01(earnedTrust * (1 - arrearsPenalty)),
+      detailAr: `الثقة المكتسبة ${Math.round(earnedTrust * 100)}% من سمعة ${Math.round(state.reputation)} فوق بداية 50. الاستقرار المالي: ${state.arrears > 0 ? `متأخرات ${Math.round(state.arrears)} ذهب تخصم من الثقة` : 'لا متأخرات — ولا تمنح نقاطًا وحدها'}.`,
     },
   ];
 
