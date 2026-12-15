@@ -150,6 +150,7 @@ export const CURATED = [
   'tests/v3332-bank-request-source-repayment-test.ts',
   'tests/v3333-bourse-price-deal-source-test.ts',
   'tests/v3334-clinic-shop-medicine-doctor-shelf-test.ts',
+  'tests/v3335-mosque-prayer-satisfaction-existence-test.ts',
 ];
 
 function allLegacy() {

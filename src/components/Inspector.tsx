@@ -55,6 +55,7 @@ import {
 } from '../game/inheritance';
 import { getClinicPanelView } from '../game/health';
 import { clinicShopMedicineDoctorShelfView } from '../game/clinicShopView';
+import { mosquePrayerSatisfactionExistenceView } from '../game/mosqueView';
 import { getHousingQueue } from '../game/housingOffice';
 import { getActiveCVs } from '../game/laborOffice';
 import {
@@ -335,6 +336,20 @@ function SlotCard({
     <div className="p-2 rounded-lg bg-white/70 border border-[#D8C9A3] text-[11px] font-bold text-[#4F3F2B] space-y-1">
       <div className="font-extrabold">{clinicShopView.titleAr}</div>
       {clinicShopView.linesAr.map((line) => (
+        <div key={line}>{line}</div>
+      ))}
+    </div>
+  );
+  // V3.335: one honest prayer/satisfaction/existence view over the
+  // same state the mosque panel reads.
+  const mosqueView =
+    gameState && themeId === 'mosque'
+      ? mosquePrayerSatisfactionExistenceView(gameState, cube.id, slot)
+      : null;
+  const mosqueCard = mosqueView && (
+    <div className="p-2 rounded-lg bg-white/70 border border-[#D8C9A3] text-[11px] font-bold text-[#4F3F2B] space-y-1">
+      <div className="font-extrabold">{mosqueView.titleAr}</div>
+      {mosqueView.linesAr.map((line) => (
         <div key={line}>{line}</div>
       ))}
     </div>
@@ -662,7 +677,12 @@ function SlotCard({
             </div>
             <div className="grid grid-cols-5 gap-1 text-center">
               {prayerTimes.map((p) => {
-                const isNext = nextPrayer.key === p.key;
+                // V3.335: after Isha the next prayer is tomorrow's
+                // Fajr — never highlight today's Fajr as upcoming.
+                const isNext =
+                  nextPrayer.key === p.key &&
+                  nextPrayer.minute === p.minute &&
+                  p.minute > minuteOfDayOf(gameState.clock);
                 return (
                   <div
                     key={p.key}
@@ -680,16 +700,24 @@ function SlotCard({
                 );
               })}
             </div>
+            {mosqueView?.nextPrayerTomorrow && (
+              <div className="text-[11px] font-bold text-[#8A5F12]">
+                الصلاة الجاية {mosqueView.nextPrayerNameAr} بكرة{' '}
+                {formatClock(mosqueView.nextPrayerMinute)}، مش فجر النهارده
+              </div>
+            )}
             <div className="text-[11px] font-bold text-[#14524A] pt-1">
               {lastPrayer ? (
                 <span className="tabular-nums-latin">
-                  آخر صلاة: {PRAYER_NAMES_AR[lastPrayer.key]} — حضر{' '}
-                  {lastPrayer.attendance}
+                  آخر صلاة مسجلة في المملكة: {PRAYER_NAMES_AR[lastPrayer.key]}{' '}
+                  في اليوم {lastPrayer.day} — كملها {lastPrayer.attendance}،
+                  وده رقم المملكة مش المسجد ده لوحده
                 </span>
               ) : (
                 <span className="text-[#7C684C]">لا صلوات مسجلة بعد</span>
               )}
             </div>
+            {mosqueCard}
           </div>
         );
       })()}
@@ -1696,7 +1724,10 @@ export function Inspector({
                 </div>
                 <div className="grid grid-cols-5 gap-1 text-center">
                   {prayerTimes.map((p) => {
-                    const isNext = nextPrayer.key === p.key;
+                    const isNext =
+                      nextPrayer.key === p.key &&
+                      nextPrayer.minute === p.minute &&
+                      p.minute > minuteOfDayOf(state.clock);
                     return (
                       <div
                         key={p.key}

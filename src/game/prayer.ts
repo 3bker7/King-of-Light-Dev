@@ -195,7 +195,12 @@ export function detectPrayerCrossing(
 }
 
 /**
- * Returns all player-owned mosque cubes whose mosque slot is staffed per computeStaffing.
+ * Returns all player-owned standing mosque cubes whose mosque slot
+ * is staffed per computeStaffing. A degraded mosque (unpaid upkeep)
+ * is stopped: it grants no existence points and receives no
+ * worshippers until maintenance is paid (V3.335 — before this the
+ * prayer engine still sent citizens to a stopped mosque while the
+ * satisfaction engine already treated it as not standing).
  */
 export function getStaffedMosqueCubes(
   cubes: Cube[],
@@ -210,7 +215,7 @@ export function getStaffedMosqueCubes(
   const mosques: Cube[] = [];
   for (let i = 0; i < cubes.length; i++) {
     const c = cubes[i];
-    if (c.owner !== 'player') continue;
+    if (c.owner !== 'player' || c.degraded) continue;
     const slot0Staffed =
       c.themeId === 'mosque' && staffedSlots.has(makeSlotKey(c.id, 0));
     const slot1Staffed =
