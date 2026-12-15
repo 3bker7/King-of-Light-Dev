@@ -25,13 +25,27 @@ kingdom simulations step in game days, and the offline path simulates at most 90
 
 ## What the reader is asked to produce
 
-A stronger version of the Noor Brain: the same design commitments, better mechanisms. Specifically, and in the order that
-matters:
+A stronger version of the Noor Brain: the same design commitments, better mechanisms. The direction of growth is
+already decided, from the world the game's own design describes, and the reader is asked to make it work rather than to
+choose it:
 
-1. **Growth that compounds.** The model's population rule adds a fixed two people a day and stops when the buildings are
-   full, so the kingdom settles in a band and never grows. What rule makes a kingdom of forty become a kingdom of a hundred
-   thousand, while keeping the crown's money honest and nothing absorbed?
-2. **Housing and work that follow people**, rather than people following buildings.
+**The decision.** Kingdoms in this world are separate and connected, like real states. There is no conquest and no annexation
+of a neighbouring kingdom anywhere in the design; what exists is people moving. When satisfaction falls below trust, people
+leave in reasonable numbers, and poverty and discontent drive migration too. So the road to a large kingdom is two channels
+and only two:
+
+1. **Births per person, not a fixed number per day.** The rate applies to each individual, and it is shaped by the
+   household's own wealth and capacity, so that a growing kingdom grows faster and the curve compounds instead of adding two
+   people a day. What that rule should be, and how it should be bounded so nothing is created that the kingdom cannot feed,
+   house or employ, is the first thing asked of the reader.
+2. **Migration as the second growth channel**, tied to satisfaction, trust and poverty. The rule exists in the design and is
+   not wired to growth. It also runs between kingdoms when the game is online, so it must not be modelled as if the kingdom
+   were alone.
+3. **Housing and work that follow people**, rather than people following buildings. Without this, either channel runs into
+   the same wall a few years later.
+4. **A hundred thousand is a long horizon, not a generation.** At a real birth rate it is a century or more. The requirement
+   is that growth is right, not that it is fast, and the number stays a long-run ceiling rather than a target to be reached
+   by tuning.
 3. **The class and mobility machinery**: the parent link now exists, the first mobility reading is in part two. What would
    make class a thing that is inherited, escaped and measured properly rather than a label assigned by wealth?
 4. **The relief rule**: relief is measured as a floor, not a ladder. What mechanism makes it a ladder without printing money?
@@ -1546,10 +1560,14 @@ mode the player never chooses**, and that is the thing to fix before any of thes
 
 ## The open questions, in the order they block progress
 
-1. **Growth does not compound.** The rule adds a fixed two people a day and requires a vacant paid seat and spare housing at
-   the same time. Measured across five constructions and eighteen seed-readings, the kingdom settles in a band of roughly
-   fourteen to fifty-five people and then falls. A hundred thousand is 137 game years away at that rate even with perfect
-   conditions. This is the first question, and everything else is second.
+1. **Growth does not compound, and the direction out is decided.** The rule adds a fixed two people a day and requires a
+   vacant paid seat and spare housing at the same time; measured across five constructions and eighteen seed-readings the
+   kingdom settles in a band of roughly fourteen to fifty-five people and then falls, and a hundred thousand is 137 game
+   years away even with perfect conditions. The decision taken from the world's own design is: births per person, shaped by
+   household wealth and capacity, plus migration tied to satisfaction, trust and poverty, with housing and work following
+   the people. There is no annexation in this world and no conquest; the two channels above are the whole road. What is open
+   is how to write them so nothing is created that cannot be fed, housed or employed, and so that migration stays balanced
+   when other kingdoms are moving people too.
 2. **Housing and paid work are supplied only by hand.** The player builds; the population follows the buildings. For a
    kingdom to grow, the supply side has to respond to the people.
 3. **Class is a label, not an inheritance.** The parent link now exists and the first mobility reading is in part two:
