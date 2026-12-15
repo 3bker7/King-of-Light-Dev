@@ -8,6 +8,9 @@ import { createFreshGameState, gameReducer, hydrateGameState } from '../src/game
 import { serializeGameState, simulateOfflineProgress } from '../src/game/save';
 import { createSeededRng } from '../src/game/rng';
 import { readFileSync, writeFileSync, appendFileSync } from 'node:fs';
+import { THEMES as THEMES_REF } from '../src/game/constants';
+import { computeNeedsAndSatisfaction } from '../src/game/people';
+import { computeEmploymentCounts } from '../src/game/workerCounts';
 
 const BASE = 1767225600000;
 const STEP_MS = 90 * 3600 * 1000;
@@ -36,6 +39,29 @@ const BUILDINGS: Record<string, Array<[number, number, string]>> = {
 };
 for (const [c, r, t] of BUILDINGS[CONSTRUCTION] ?? BUILDINGS.plain) place(c, r, t);
 const TAX = CONSTRUCTION === 'rich' ? 25 : 15;
+// The growth gate, read straight from the engine: processDayRolloverPeople grows the population by two only when
+// satisfaction is at least 60 AND housing capacity exceeds the population AND a vacant job seat exists. This dial
+// puts a house in the SECOND slot of the crown's own cubes, which the engine counts as house units, so capacity can be
+// raised without buying land.
+if (CONSTRUCTION === 'growth') {
+  // The living four stay exactly where the plain village puts them; only the crown's six non-living buildings become
+  // a shop with a house above it, so the village gains paid seats and housing without losing food, water or shelter.
+  const CONVERT = new Set(['mosque', 'mill', 'palace', 'diamond_shop', 'signal_tower', 'wheat_farm']);
+  for (const c of s.cubes as any[]) {
+    if (c.owner !== 'player' || !CONVERT.has(c.themeId)) continue;
+    c.themeId = 'shop'; c.secondThemeId = 'house'; c.builtAt = 1; c.secondBuiltAt = 1;
+  }
+}
+if (CONSTRUCTION === 'jobs') {
+  const want = Number(process.env.EXTRA ?? 10);
+  const free = s.cubes.filter((c: any) => c.owner === 'player' && c.themeId !== 'house' && c.themeId !== 'shop');
+  for (const c of free.slice(0, want)) { c.themeId = 'shop'; c.builtAt = 1; }
+}
+if (CONSTRUCTION === 'housed') {
+  const want = Number(process.env.EXTRA_HOUSES ?? 12);
+  const free = s.cubes.filter((c: any) => c.owner === 'player' && c.secondThemeId == null && c.themeId !== 'house');
+  for (const c of free.slice(0, want)) c.secondThemeId = 'house';
+}
 s = gameReducer(s, { type: 'SET_TAX_POLICY', mode: 'take', percent: TAX } as any);
 
 if (CONSTRUCTION !== 'plain') {
@@ -66,7 +92,11 @@ for (let step = FROM + 1; step <= TO; step++) {
   const r: any = awayReport ?? {};
   const c = r.populationCauses ?? {};
   const gameMonth = step * 3;
-  const line = `${CONSTRUCTION} seed${seed} step=${step} gameYear=${(gameMonth / 12).toFixed(2)} pop=${s.population} citizens=${s.citizens.length} capped=${String(r.wasCapped)} births=${String(c.births)} arrivals=${String(c.arrivals)} deaths=${String(c.deaths)} emigrated=${String(c.emigrated)} gold=${Number(s.gold).toFixed(0)}`;
+  const houseUnits = s.cubes.reduce((a: number, c: any) => a + (c.owner === 'player' ? (c.themeId === 'house' ? 1 : 0) + (c.secondThemeId === 'house' ? 1 : 0) : 0), 0);
+  const jobSeats = s.cubes.reduce((sum: number, c: any) => (c.owner !== 'player' ? sum : sum + [c.themeId, c.secondThemeId].reduce((a: number, t: any) => a + (t ? (THEMES_REF[t]?.workers ?? 0) : 0), 0)), 0);
+  const sat = computeNeedsAndSatisfaction(s.cubes, s.warehouse, s.population, Boolean(s.hungerFlag), 0, s.citizens, Number(s.totalMonths ?? 0));
+  const employed = computeEmploymentCounts(s.cubes, s.citizens, Number(s.totalMonths ?? 0)).registered;
+  const line = `${CONSTRUCTION} seed${seed} step=${step} satisfaction=${sat.satisfaction} employed=${employed} houses=${houseUnits} capacity=${houseUnits * 5} jobSeats=${jobSeats} gameYear=${(gameMonth / 12).toFixed(2)} pop=${s.population} citizens=${s.citizens.length} capped=${String(r.wasCapped)} births=${String(c.births)} arrivals=${String(c.arrivals)} deaths=${String(c.deaths)} emigrated=${String(c.emigrated)} gold=${Number(s.gold).toFixed(0)}`;
   if (LOG) appendFileSync(LOG, line + '\n');
   console.log(line);
   if (SAVE) writeFileSync(SAVE, JSON.stringify({ persisted, savedAt }), 'utf8');
