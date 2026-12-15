@@ -145,6 +145,7 @@ export const CURATED = [
   'tests/v3327-settings-sound-graphics-save-test.ts',
   'tests/v3328-absence-time-shield-settlement-test.ts',
   'tests/v3329-gold-ledger-movement-balance-reason-test.ts',
+  'tests/v3330-population-registered-visible-transition-test.ts',
 ];
 
 function allLegacy() {

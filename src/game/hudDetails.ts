@@ -4,6 +4,7 @@ import {
   GROWTH_SATISFACTION_MIN,
   HUNGER_SATISFACTION_CAP,
   LEVEL_1_POPULATION_FLOOR,
+  MAX_VISIBLE_CITIZEN_FIGURES,
   POPULATION_CHANGE_STEP,
   SHRINK_SATISFACTION_BELOW,
   THEMES,
@@ -26,6 +27,11 @@ import { computeTaxMoodDelta } from './taxPolicy';
 import { istisnaOverdue } from './construction';
 import { computeStaffing, makeSlotKey } from './production';
 import { isTreasuryLedgerEntry, ledgerEntrySilver, ledgerMemoSilver } from './goldLedger';
+import {
+  formatPopulationCausesAr,
+  POPULATION_LEDGER_CAP,
+  populationDeltaOf,
+} from './family';
 import { computeEmploymentCounts } from './workerCounts';
 import { MAX_ETERNAL_RECORD_ENTRIES } from './mortality';
 import type { Citizen, Cube, GameState, LedgerEntry, ThemeId } from './types';
@@ -687,6 +693,122 @@ export function starsTrustInfluenceView(
   };
 }
 
+// ── Population registered / visible / transition (V3.330) ─────────
+/** Honest month label for a population-ledger entry: daily and
+ *  monthly causes are recorded under the month in progress
+ *  (nextTotalMonths), so an entry stamped with the current
+ *  totalMonths is THIS month — never «الشهر الماضي». */
+export function populationLedgerMonthLabelAr(
+  entryMonth: number,
+  totalMonths: number
+): string {
+  const entry = Math.trunc(entryMonth);
+  const now = Math.trunc(totalMonths);
+  if (entry === now) return 'الشهر الحالي';
+  if (entry === now - 1) return 'الشهر الماضي';
+  return `شهر المملكة ${entry}`;
+}
+
+export interface PopulationRegisteredVisibleTransitionView {
+  titleAr: string;
+  registered: number;
+  storedPopulation: number;
+  deceasedRetained: number;
+  visibleFigureCap: number;
+  visibleFigureCeiling: number;
+  campResidents: number;
+  ledgerMonthsRetained: number;
+  latestMonth: number | null;
+  latestMonthLabelAr: string | null;
+  latestBirths: number;
+  latestArrivals: number;
+  latestDeaths: number;
+  latestEmigrated: number;
+  latestNet: number;
+  linesAr: string[];
+}
+
+/**
+ * V3.330: one honest population view — registered, visible and
+ * transition exactly as the engine records them. Registered IS the
+ * living citizen list (state.population is kept equal to it,
+ * V3.243; a stored difference is named, never papered over).
+ * Visible is a renderer ceiling, not a second population: street/
+ * work figures are capped (MAX_VISIBLE_CITIZEN_FIGURES, the same
+ * constant peopleAgents draws with), camp residents get their own
+ * figures, and the advisor figure is not a citizen. Transition is
+ * the population-cause ledger (births + arrivals - deaths -
+ * emigrated = net), retained for the last POPULATION_LEDGER_CAP
+ * months; founding citizens are not arrivals. No population rule
+ * or number changed.
+ */
+export function populationRegisteredVisibleTransitionView(
+  state: Pick<
+    GameState,
+    | 'citizens'
+    | 'population'
+    | 'totalMonths'
+    | 'eternalRecord'
+    | 'populationLedger'
+    | 'camp'
+  >
+): PopulationRegisteredVisibleTransitionView {
+  const citizens = state.citizens ?? [];
+  const registered = citizens.length;
+  const storedPopulation = state.population;
+  const deceasedRetained = state.eternalRecord?.length ?? 0;
+  const livingIds = new Set(citizens.map((c) => c.id));
+  const campResidents = (state.camp?.residentIds ?? []).filter((id) =>
+    livingIds.has(id)
+  ).length;
+  const visibleFigureCeiling = Math.min(
+    MAX_VISIBLE_CITIZEN_FIGURES,
+    Math.max(0, Math.min(Math.floor(storedPopulation), registered))
+  );
+  const ledger = state.populationLedger ?? [];
+  const latest = ledger.length > 0 ? ledger[ledger.length - 1] : null;
+  const latestNet = latest ? populationDeltaOf(latest) : 0;
+  const latestMonthLabelAr = latest
+    ? populationLedgerMonthLabelAr(latest.month, state.totalMonths)
+    : null;
+
+  const linesAr = [
+    storedPopulation === registered
+      ? `المسجل: ${registered} مواطن حي في السجل، وعدد السكان المخزن هو نفس الرقم. كل واحد فيهم له بطاقة، وفتح اللوحة دي ما بيخلقش حد ولا بيمشي حد.`
+      : `المسجل: ${registered} مواطن حي في السجل، لكن عدد السكان المخزن (${storedPopulation}) مش زيه؛ اللوحة بتعد الأحياء نفسهم والفرق ده مش هنخترع له سبب.`,
+    `المتوفون مش داخلين في عدد الأحياء: المحفوظ منهم دلوقتي ${deceasedRetained} قيد في سجل منفصل بيحتفظ بآخر ${MAX_ETERNAL_RECORD_ENTRIES} قيد بس، فهو مش عدد كل من مات من أول المملكة.`,
+    registered > visibleFigureCeiling
+      ? `الظاهر: أشكال الشارع والشغل مرسومة بسقف ${MAX_VISIBLE_CITIZEN_FIGURES} شكل، وسقفها دلوقتي ${visibleFigureCeiling} من ${registered} مسجل. اللي مش مرسوم مش محذوف: لسه في السجل وبيتحسب في الأكل والشغل والرضا، وممكن الشكل المرسوم نفسه يكون جوه مبنى فمش باين في اللحظة دي.`
+      : `الظاهر: أشكال الشارع والشغل مرسومة بسقف ${MAX_VISIBLE_CITIZEN_FIGURES} شكل، وسقفها دلوقتي ${visibleFigureCeiling} وهو كل المسجلين. الشكل المرسوم ممكن يكون جوه مبنى فمش باين في اللحظة دي، وغيابه عن عينك مش حذف من السجل.`,
+    campResidents > 0
+      ? `سكان مخيم الوصول (${campResidents}) مسجلين أصلًا ولهم أشكالهم في المخيم بره سقف الشارع والشغل، وشكل المستشار اللي بتشوفه مش مواطن ومش داخل في عدد السكان.`
+      : 'مفيش سكان مخيم وصول دلوقتي، وشكل المستشار اللي بتشوفه مش مواطن ومش داخل في عدد السكان.',
+    latest
+      ? `الانتقال: آخر حركة مسجلة في ${latestMonthLabelAr} — ${formatPopulationCausesAr(latest)}. المواليد والوافدون بيزيدوا، والوفيات والمغادرون بينقصوا، والصافي هو الفرق بينهم.`
+      : 'الانتقال: لسه مفيش حركة سكان مسجلة في الدفتر، وسكان التأسيس مش وافدين ومش بيتحسبوا حركة.',
+    `حد الدفتر: بيحتفظ بآخر ${POPULATION_LEDGER_CAP} شهر حركة بس (المحفوظ دلوقتي ${ledger.length})، والأقدم من كده بيتمسح من الدفتر فمش هنعرضه كأنه معروف.`,
+  ];
+
+  return {
+    titleAr: 'السكان — مسجل وظاهر وانتقال',
+    registered,
+    storedPopulation,
+    deceasedRetained,
+    visibleFigureCap: MAX_VISIBLE_CITIZEN_FIGURES,
+    visibleFigureCeiling,
+    campResidents,
+    ledgerMonthsRetained: ledger.length,
+    latestMonth: latest ? latest.month : null,
+    latestMonthLabelAr,
+    latestBirths: latest?.births ?? 0,
+    latestArrivals: latest?.arrivals ?? 0,
+    latestDeaths: latest?.deaths ?? 0,
+    latestEmigrated: latest?.emigrated ?? 0,
+    latestNet,
+    linesAr,
+  };
+}
+
 // ── Civil registry honesty (V3.313) ────────────────────────────────
 /** Row status in the registry list: a child or a pensioner without a
  *  seat is NOT «بلا عمل» — unemployment in this engine is a working-
@@ -825,7 +947,13 @@ export function populationDashboard(state: GameState): PopulationDashboard {
   const deceased = state.eternalRecord?.length ?? 0;
   const homeless = citizens.filter((c) => c.homeCubeId === null).length;
   const households = new Set(citizens.map((c) => c.householdId)).size;
-  const married = citizens.filter((c) => c.spouseId !== null).length;
+  // V3.330: married means a LIVING spouse in the registry, exactly
+  // as the civil-registry view counts it — a stale spouseId pointing
+  // at nobody living must not inflate the dashboard.
+  const livingIds = new Set(citizens.map((c) => c.id));
+  const married = citizens.filter(
+    (c) => c.spouseId !== null && livingIds.has(c.spouseId)
+  ).length;
   const singles = citizens.filter((c) => age(c) >= 18 && c.spouseId === null).length;
   const sick = citizens.filter((c) => c.illness).length;
 
@@ -841,7 +969,9 @@ export function populationDashboard(state: GameState): PopulationDashboard {
     },
     { id: 'children', labelAr: 'الأطفال', value: children },
     { id: 'pensioners', labelAr: 'كبار السن', value: pensioners },
-    { id: 'deceased', labelAr: 'المتوفون', value: deceased },
+    // V3.330: retained records only (last MAX_ETERNAL_RECORD_ENTRIES),
+    // never every death since founding.
+    { id: 'deceased', labelAr: 'المتوفون المحفوظون', value: deceased },
     {
       id: 'homeless',
       labelAr: 'بلا سكن',

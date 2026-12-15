@@ -48,6 +48,7 @@ import {
 } from '../game/classes';
 import { getGrossPayrollBase } from '../game/decrees';
 import { formatPopulationCausesAr } from '../game/family';
+import { populationLedgerMonthLabelAr } from '../game/hudDetails';
 import {
   formatGraveLineAr,
   getCemeteryStats,
@@ -2552,13 +2553,21 @@ export function Inspector({
             </p>
           ) : null}
 
-          {/* V5 Prompt 10 (E3): last month's population movement, named by cause */}
+          {/* V5 Prompt 10 (E3) + V3.330: latest recorded population
+              movement, named by cause and by its real month — causes
+              are recorded under the month in progress, so the latest
+              entry is usually THIS month, not last month. */}
           {state.populationLedger.length > 0 && (
             <p className="text-[11px] text-[#4F3F2B] font-bold leading-relaxed">
               {formatPopulationCausesAr(
                 state.populationLedger[state.populationLedger.length - 1]
               )}{' '}
-              — الشهر الماضي
+              —{' '}
+              {populationLedgerMonthLabelAr(
+                state.populationLedger[state.populationLedger.length - 1]
+                  .month,
+                state.totalMonths
+              )}
             </p>
           )}
         </section>

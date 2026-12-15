@@ -342,6 +342,11 @@ export const GROWTH_SATISFACTION_MIN = 60;
 export const SHRINK_SATISFACTION_BELOW = 35;
 export const POPULATION_CHANGE_STEP = 2;
 export const LEVEL_1_POPULATION_FLOOR = 5;
+/** V3.330: street/work citizen figures drawn at once (peopleAgents).
+ *  Camp residents get their own figures and the advisor figure is
+ *  not a citizen; neither is inside this cap. One source so the
+ *  population panel can declare the exact limit the renderer uses. */
+export const MAX_VISIBLE_CITIZEN_FIGURES = 36;
 export const REPUTATION_DRIFT_FACTOR = 0.1;
 
 // Bourse (Market) Base Buy Prices - SILVER per unit (owner ruling 2026-12-08).

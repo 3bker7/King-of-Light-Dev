@@ -5,6 +5,7 @@ import {
   civilRegistryView,
   kingdomStars,
   populationDashboard,
+  populationRegisteredVisibleTransitionView,
   satisfactionMigrationView,
   satisfactionReasons,
   starsTrustInfluenceView,
@@ -181,6 +182,7 @@ function PopulationBody({
   // V3.199 (احمد): dashboard first, civil registry is a choice inside.
   const [showRegistry, setShowRegistry] = useState(false);
   const { stats, adviceAr } = populationDashboard(state);
+  const populationView = populationRegisteredVisibleTransitionView(state);
   const registry = civilRegistryView(state);
   const citizens = state.citizens ?? [];
   const registeredIds = computeEmploymentCounts(
@@ -229,6 +231,16 @@ function PopulationBody({
 
   return (
     <div>
+      <div className="rounded-xl bg-white/70 border border-[#E2D3AC] p-3 mb-3">
+        <div className="font-black mb-1.5">{populationView.titleAr}</div>
+        <ul className="space-y-1.5">
+          {populationView.linesAr.map((line) => (
+            <li key={line} className="text-[13px] font-bold leading-snug">
+              {line}
+            </li>
+          ))}
+        </ul>
+      </div>
       <div className="grid grid-cols-2 gap-2 mb-3">
         {stats.map((stat) => {
           const card = (

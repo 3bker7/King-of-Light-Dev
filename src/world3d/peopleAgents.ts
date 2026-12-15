@@ -14,7 +14,7 @@ import {
 import { ageYears } from '../game/citizens';
 import type { Bridge } from '../game/bridges';
 import { CLOCK_CONSTANTS } from '../game/clock';
-import { THEMES } from '../game/constants';
+import { MAX_VISIBLE_CITIZEN_FIGURES, THEMES } from '../game/constants';
 import {
   computeCitizenMood,
   DRIVE_FACTOR_ORDER,
@@ -109,7 +109,7 @@ import {
 
 export type { CitizenInfo, CitizenRoleId };
 
-const MAX_VISIBLE_AGENTS = 36;
+const MAX_VISIBLE_AGENTS = MAX_VISIBLE_CITIZEN_FIGURES;
 const ADULT_MESH_SCALE = 1.6;
 const CHILD_RELATIVE_SCALE = 0.6;
 const ENTER_DOOR_DURATION = 0.2; // 200ms step-forward shrink into front door

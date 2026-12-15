@@ -23,7 +23,7 @@ const ok = (c: boolean, m: string) => {
 };
 
 const fresh = createFreshGameState();
-ok(GAME_VERSION === 'V3.329', `version stamped V3.320 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.330', `version stamped V3.320 (${GAME_VERSION})`);
 
 // Fresh kingdom: level 1, 0/100 XP, main objectives level 1.
 const freshView = levelXpUnlockView(fresh);
