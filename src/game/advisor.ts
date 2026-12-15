@@ -13,6 +13,7 @@ import { computeNeedsAndSatisfaction } from './people';
 import { computeStaffing, makeSlotKey } from './production';
 import { getChainBuildingStatus, isChainTheme, slotTheme } from './chains';
 import { computeTaxMoodDelta } from './taxPolicy';
+import { ledgerEntrySilver, ledgerMemoSilver, ledgerMonthStart } from './goldLedger';
 import {
   computeClassDistribution,
   crownUpkeepDue,
@@ -1360,22 +1361,51 @@ export function computeMonthLedgerSummary(ledger: LedgerEntry[], day: number): {
   monthIn: number;
   monthOut: number;
   monthNet: number;
+  /** V3.256: exact silver totals (legacy gold entries converted at
+   * 100 silver/gold; folded month checkpoints included, so the
+   * 80-row visible cap cannot erase the month). */
+  monthInSilver: number;
+  monthOutSilver: number;
+  monthNetSilver: number;
+  /** Explanatory silver that did NOT move — never in cash totals. */
+  memoDueSilver: number;
+  memoTaxSilver: number;
 } {
-  const safeDay = Math.max(1, day);
-  const monthStart = Math.floor((safeDay - 1) / MONTH_DAYS) * MONTH_DAYS + 1;
-  let monthIn = 0;
-  let monthOut = 0;
-  for (let i = 0; i < ledger.length; i++) {
-    const e = ledger[i];
-    if (e.day < monthStart) continue;
-    if (e.amount > 0) monthIn += e.amount;
-    else if (e.amount < 0) monthOut += Math.abs(e.amount);
+  const monthStart = ledgerMonthStart(day);
+  const monthEnd = monthStart + MONTH_DAYS - 1;
+  let monthInSilver = 0;
+  let monthOutSilver = 0;
+  let memoDueSilver = 0;
+  let memoTaxSilver = 0;
+  for (const e of ledger) {
+    if (!e) continue;
+    if (e.kind === 'month_total' && e.monthCheckpoint) {
+      if (e.monthCheckpoint.monthStart !== monthStart) continue;
+      monthInSilver += Math.max(0, e.monthCheckpoint.inSilver || 0);
+      monthOutSilver += Math.max(0, e.monthCheckpoint.outSilver || 0);
+      memoDueSilver += Math.max(0, e.monthCheckpoint.memoDueSilver || 0);
+      memoTaxSilver += Math.max(0, e.monthCheckpoint.memoTaxSilver || 0);
+      continue;
+    }
+    if (e.day < monthStart || e.day > monthEnd) continue;
+    const cash = ledgerEntrySilver(e);
+    if (cash > 0) monthInSilver += cash;
+    else if (cash < 0) monthOutSilver += -cash;
+    const memo = ledgerMemoSilver(e);
+    if (memo > 0 && e.kind === 'payroll_due') memoDueSilver += memo;
+    if (memo > 0 && e.kind === 'payroll_tax') memoTaxSilver += memo;
   }
+  const monthNetSilver = monthInSilver - monthOutSilver;
   return {
     monthStart,
-    monthIn,
-    monthOut,
-    monthNet: monthIn - monthOut,
+    monthIn: monthInSilver / 100,
+    monthOut: monthOutSilver / 100,
+    monthNet: monthNetSilver / 100,
+    monthInSilver,
+    monthOutSilver,
+    monthNetSilver,
+    memoDueSilver,
+    memoTaxSilver,
   };
 }
 
@@ -1483,6 +1513,7 @@ export function ledgerEntriesForDay(
   }
   const out: LedgerEntry[] = [];
   for (const e of ledger) {
+    if (e.kind === 'month_total') continue;
     if (e.kind === 'payroll' || e.kind === 'payroll_due' ||
         e.kind === 'payroll_tax' || e.kind === 'payroll_grant' ||
         e.kind === 'palace_funding') {
@@ -1531,6 +1562,7 @@ const LEDGER_KIND_LABELS: Record<LedgerKind, string> = {
   materials: 'مواد بناء',
   gift: 'هبات',
   fine: 'غرامات',
+  month_total: 'مجموع شهر محفوظ',
 };
 
 function ledgerKindAction(kind: LedgerKind): AdvisorAction {

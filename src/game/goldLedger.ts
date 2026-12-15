@@ -1,4 +1,4 @@
-import { MAX_LEDGER_ENTRIES } from './constants';
+import { MAX_LEDGER_ENTRIES, MONTH_DAYS } from './constants';
 import { kingsCoinWorldSilver } from './kingsCoin';
 import { purseAdd, purseValueSilver, roundToCopperStep, SILVER_PER_GOLD } from './silver';
 import type {
@@ -95,13 +95,133 @@ export function reseedGoldLedgerCounter(
   goldLedgerSeq = max;
 }
 
+/** Exact cash movement of one entry in silver. Legacy gold-only
+ * entries convert at 100 silver per gold; memo/checkpoint rows move 0. */
+export function ledgerEntrySilver(entry: LedgerEntry): number {
+  if (!entry || entry.kind === 'month_total') return 0;
+  if (typeof entry.amountSilver === 'number' && Number.isFinite(entry.amountSilver)) {
+    return roundToCopperStep(entry.amountSilver);
+  }
+  return typeof entry.amount === 'number' && Number.isFinite(entry.amount)
+    ? roundToCopperStep(entry.amount * SILVER_PER_GOLD)
+    : 0;
+}
+
+/** Explanatory silver that did not move. New memo rows carry
+ * memoSilver; legacy crown memo rows (cash 0, silver named in the
+ * label) are read from their label. Private payroll_tax is cash
+ * (amountSilver > 0, no memoSilver) and is never memo. */
+export function ledgerMemoSilver(entry: LedgerEntry): number {
+  if (!entry || (entry.kind !== 'payroll_due' && entry.kind !== 'payroll_tax')) return 0;
+  if (typeof entry.memoSilver === 'number' && Number.isFinite(entry.memoSilver)) {
+    return Math.max(0, roundToCopperStep(entry.memoSilver));
+  }
+  if (ledgerEntrySilver(entry) !== 0) return 0;
+  const m = /(\d+(?:\.\d+)?)\s*فضة/.exec(entry.labelAr ?? '');
+  return m ? Math.max(0, roundToCopperStep(Number(m[1]))) : 0;
+}
+
+export function ledgerMonthStart(day: number): number {
+  const safeDay = Math.max(1, Math.floor(day) || 1);
+  return Math.floor((safeDay - 1) / MONTH_DAYS) * MONTH_DAYS + 1;
+}
+
+type MonthCheckpoint = NonNullable<LedgerEntry['monthCheckpoint']>;
+
+function cleanCheckpoint(raw: MonthCheckpoint): MonthCheckpoint {
+  const clean = (v: number) =>
+    typeof v === 'number' && Number.isFinite(v) ? Math.max(0, roundToCopperStep(v)) : 0;
+  return {
+    monthStart: raw.monthStart <= 0 ? 0 : ledgerMonthStart(raw.monthStart),
+    inSilver: clean(raw.inSilver),
+    outSilver: clean(raw.outSilver),
+    treasuryInSilver: clean(raw.treasuryInSilver),
+    treasuryOutSilver: clean(raw.treasuryOutSilver),
+    memoDueSilver: clean(raw.memoDueSilver),
+    memoTaxSilver: clean(raw.memoTaxSilver),
+  };
+}
+
+/**
+ * Cap the VISIBLE ledger without erasing month totals (V3.256):
+ * rows evicted by the cap fold into one saved 'month_total'
+ * checkpoint per month (cash in/out and memo due/tax in exact
+ * silver). Checkpoints count toward the cap, so the ledger stays
+ * bounded; the newest months' totals are the ones retained.
+ */
+export function trimLedgerEntries(
+  existing: LedgerEntry[],
+  maxEntries: number = MAX_LEDGER_ENTRIES
+): LedgerEntry[] {
+  if (!Array.isArray(existing) || existing.length <= maxEntries) return existing;
+  const checkpoints = new Map<number, MonthCheckpoint>();
+  const regular: LedgerEntry[] = [];
+  for (const entry of existing) {
+    if (entry?.kind === 'month_total' && entry.monthCheckpoint) {
+      const cp = cleanCheckpoint(entry.monthCheckpoint);
+      const prev = checkpoints.get(cp.monthStart);
+      checkpoints.set(cp.monthStart, prev ? {
+        monthStart: cp.monthStart,
+        inSilver: prev.inSilver + cp.inSilver,
+        outSilver: prev.outSilver + cp.outSilver,
+        treasuryInSilver: prev.treasuryInSilver + cp.treasuryInSilver,
+        treasuryOutSilver: prev.treasuryOutSilver + cp.treasuryOutSilver,
+        memoDueSilver: prev.memoDueSilver + cp.memoDueSilver,
+        memoTaxSilver: prev.memoTaxSilver + cp.memoTaxSilver,
+      } : cp);
+    } else if (entry) {
+      regular.push(entry);
+    }
+  }
+  while (checkpoints.size + regular.length > maxEntries && regular.length > 0) {
+    const evicted = regular.shift()!;
+    const monthStart = evicted.day <= 0 ? 0 : ledgerMonthStart(evicted.day);
+    const cp = checkpoints.get(monthStart) ?? {
+      monthStart, inSilver: 0, outSilver: 0,
+      treasuryInSilver: 0, treasuryOutSilver: 0,
+      memoDueSilver: 0, memoTaxSilver: 0,
+    };
+    const cash = ledgerEntrySilver(evicted);
+    if (cash > 0) cp.inSilver += cash;
+    else if (cash < 0) cp.outSilver += -cash;
+    if (typeof evicted.labelAr === 'string' && evicted.labelAr.includes('خزينة المملكة')) {
+      if (cash > 0) cp.treasuryInSilver += cash;
+      else if (cash < 0) cp.treasuryOutSilver += -cash;
+    }
+    const memo = ledgerMemoSilver(evicted);
+    if (memo > 0 && evicted.kind === 'payroll_due') cp.memoDueSilver += memo;
+    if (memo > 0 && evicted.kind === 'payroll_tax') cp.memoTaxSilver += memo;
+    checkpoints.set(monthStart, cp);
+    // Bounded forever: if checkpoints alone overflow, the oldest
+    // month total is the one released (newest months stay exact).
+    while (checkpoints.size > maxEntries) {
+      const oldest = Math.min(...checkpoints.keys());
+      if (oldest === monthStart) break;
+      checkpoints.delete(oldest);
+    }
+  }
+  const checkpointEntries: LedgerEntry[] = [...checkpoints.values()]
+    .sort((a, b) => a.monthStart - b.monthStart)
+    .map((cp) => ({
+      id: `led-month-${cp.monthStart}`,
+      day: cp.monthStart,
+      kind: 'month_total' as LedgerKind,
+      amount: 0,
+      amountSilver: 0,
+      monthCheckpoint: cp,
+      labelAr: `مجموع شهر محفوظ — من يوم ${cp.monthStart}`,
+    }));
+  return [...checkpointEntries, ...regular].slice(-maxEntries);
+}
+
 export function appendGoldLedgerEntry(
   existing: LedgerEntry[],
   day: number,
   kind: LedgerKind,
   amount: number,
   labelAr: string,
-  amountSilver?: number
+  amountSilver?: number,
+  memoSilver?: number
 ): LedgerEntry[] {
   goldLedgerSeq += 1;
   const entry: LedgerEntry = {
@@ -110,12 +230,10 @@ export function appendGoldLedgerEntry(
     kind,
     amount,
     ...(amountSilver !== undefined ? { amountSilver } : {}),
+    ...(memoSilver !== undefined ? { memoSilver } : {}),
     labelAr,
   };
-  const next = [...existing, entry];
-  return next.length > MAX_LEDGER_ENTRIES
-    ? next.slice(next.length - MAX_LEDGER_ENTRIES)
-    : next;
+  return trimLedgerEntries([...existing, entry]);
 }
 
 export function formatTransferLabelAr(

@@ -1070,6 +1070,13 @@ export function AdvisorOverlay({
                   </div>
                 </div>
 
+                {(monthSummary.memoDueSilver > 0 || monthSummary.memoTaxSilver > 0) && (
+                  <div className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
+                    تفسيري — لا حركة نقدية: مستحق رواتب {monthSummary.memoDueSilver} فضة
+                    {monthSummary.memoTaxSilver > 0 ? ` · ضرائب محتجزة ${monthSummary.memoTaxSilver} فضة` : ''}
+                  </div>
+                )}
+
                 <div className="grid grid-cols-2 gap-2 pt-1 text-[11px]">
                   <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#F7EED8] border border-[#E7D8B4]">
                     <span className="font-bold text-[#6F5C43]">السياسة المالية</span>

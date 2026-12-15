@@ -140,8 +140,9 @@ export function creditLevel2Grant(
         state.ledger,
         state.day,
         'gift',
-        LEVEL2_GRANT_AMOUNT * RAW_MATERIALS.length,
-        LEVEL2_GRANT_LEDGER_LABEL_AR
+        0,
+        LEVEL2_GRANT_LEDGER_LABEL_AR,
+        0
       ),
     },
     result: 'granted',

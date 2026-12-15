@@ -11,7 +11,6 @@ import {
   LEVEL_2_GOLD_TARGET,
   LEVEL_2_POPULATION_TARGET,
   MAX_CLOUD_CLAIM_PER_COLLECT,
-  MAX_LEDGER_ENTRIES,
   MAX_PLAUSIBLE_TOTAL_MONTHS,
   VALVE_CONSTRUCTION_MONTHLY_CAP,
   MAX_VISA_ARRIVALS_PER_ACTION,
@@ -166,6 +165,7 @@ import {
   reseedGoldLedgerCounter,
   transferGold,
   transferSilverExact,
+  trimLedgerEntries,
 } from './goldLedger';
 import { runMonthlyProcessor } from './monthlyProcessor';
 import { createWorldDemandState, sanitizeWorldDemandState } from './worldDemand';
@@ -438,9 +438,10 @@ function appendLedger(
   kind: LedgerKind,
   amount: number,
   labelAr: string,
-  amountSilver?: number
+  amountSilver?: number,
+  memoSilver?: number
 ): LedgerEntry[] {
-  return appendGoldLedgerEntry(existing, day, kind, amount, labelAr, amountSilver);
+  return appendGoldLedgerEntry(existing, day, kind, amount, labelAr, amountSilver, memoSilver);
 }
 
 // Mega-audit Tier 2 (S3): arrears cost a proportional satisfaction
@@ -1477,7 +1478,7 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
   });
 
   const rawSavedLedger = Array.isArray(saved.ledger)
-    ? saved.ledger.slice(-MAX_LEDGER_ENTRIES)
+    ? trimLedgerEntries(saved.ledger)
     : [];
   for (const entry of rawSavedLedger) {
     if (entry && typeof entry.id === 'string') {
@@ -1504,9 +1505,33 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     // Tier 3 (E8, RED-14): ledger amounts are display truth — a forged
     // 1e12 entry would lie in the gold audit forever. Cleaned signed.
     const amount = cleanSignedAmount(entry.amount);
-    return id === entry.id && amount === entry.amount
-      ? entry
-      : { ...entry, id, amount };
+    const amountSilver = typeof entry.amountSilver === 'number' && Number.isFinite(entry.amountSilver)
+      ? cleanSignedAmount(entry.amountSilver / 100) * 100
+      : undefined;
+    const memoSilver = typeof entry.memoSilver === 'number' && Number.isFinite(entry.memoSilver)
+      ? Math.max(0, cleanSignedAmount(entry.memoSilver / 100) * 100)
+      : undefined;
+    const cp = entry.monthCheckpoint;
+    const monthCheckpoint = cp && typeof cp === 'object'
+      ? {
+          monthStart: typeof cp.monthStart === 'number' && Number.isFinite(cp.monthStart)
+            ? Math.max(0, Math.floor(cp.monthStart)) : 0,
+          inSilver: Math.max(0, cleanSignedAmount((cp.inSilver || 0) / 100) * 100),
+          outSilver: Math.max(0, cleanSignedAmount((cp.outSilver || 0) / 100) * 100),
+          treasuryInSilver: Math.max(0, cleanSignedAmount((cp.treasuryInSilver || 0) / 100) * 100),
+          treasuryOutSilver: Math.max(0, cleanSignedAmount((cp.treasuryOutSilver || 0) / 100) * 100),
+          memoDueSilver: Math.max(0, cleanSignedAmount((cp.memoDueSilver || 0) / 100) * 100),
+          memoTaxSilver: Math.max(0, cleanSignedAmount((cp.memoTaxSilver || 0) / 100) * 100),
+        }
+      : undefined;
+    return {
+      ...entry,
+      id,
+      amount,
+      ...(amountSilver !== undefined ? { amountSilver } : {}),
+      ...(memoSilver !== undefined ? { memoSilver } : {}),
+      ...(monthCheckpoint ? { monthCheckpoint } : {}),
+    };
   });
 
   syncGoldLedgerCounter(savedLedger);
@@ -3757,7 +3782,9 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
               item.day,
               item.kind,
               item.amount,
-              item.labelAr
+              item.labelAr,
+              item.amountSilver,
+              item.memoSilver
             );
           }
 
@@ -3874,7 +3901,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
               item.kind,
               item.amount,
               item.labelAr,
-              item.amountSilver
+              item.amountSilver,
+              item.memoSilver
             );
           }
 

@@ -99,6 +99,8 @@ export interface WageLedgerItem {
   /** Treasury movement in exact silver; amount === amountSilver/100.
    * Memo entries (payroll_due, crown payroll_tax) move 0. */
   amountSilver: number;
+  /** V3.256: explanatory silver that did not move (memo rows). */
+  memoSilver?: number;
   labelAr: string;
 }
 
@@ -329,6 +331,7 @@ function settleEntitlements(
       kind: 'payroll_due',
       amount: 0,
       amountSilver: 0,
+      memoSilver: dueSilver,
       labelAr: `${labelAr} — مستحق ${dueSilver} فضة`,
     });
   }
@@ -357,6 +360,7 @@ function settleEntitlements(
       kind: 'payroll_tax',
       amount: 0,
       amountSilver: 0,
+      memoSilver: coveredWithheldSilver,
       labelAr: formatTransferLabelAr(
         'citizens', 'treasury',
         `ضرائب مرتبات محتجزة (${coveredWithheldSilver} فضة)`),

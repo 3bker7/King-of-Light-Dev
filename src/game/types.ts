@@ -852,7 +852,8 @@ export type LedgerKind =
   | 'private_wage'
   | 'materials'
   | 'gift'
-  | 'fine';
+  | 'fine'
+  | 'month_total';
 
 export interface LedgerEntry {
   id: string;
@@ -865,6 +866,24 @@ export interface LedgerEntry {
   /** V3.244: exact treasury movement in silver, the accounting
    * unit of record. Absent on legacy gold-only entries. */
   amountSilver?: number;
+  /** V3.256: explanatory silver that did NOT move (payroll_due and
+   * crown payroll_tax). Cash movement stays in amountSilver (0 for
+   * these); private payroll_tax is real cash and has no memoSilver. */
+  memoSilver?: number;
+  /** V3.256: folded totals of rows evicted by the 80-row visible
+   * ledger cap, so a month total survives trimming. Present only on
+   * kind 'month_total', whose own cash movement is 0. */
+  monthCheckpoint?: {
+    monthStart: number;
+    inSilver: number;
+    outSilver: number;
+    /** Label-filtered treasury cash (HUD definition), kept apart
+     * from the month cash totals above. */
+    treasuryInSilver: number;
+    treasuryOutSilver: number;
+    memoDueSilver: number;
+    memoTaxSilver: number;
+  };
   labelAr: string;
 }
 

@@ -5,7 +5,6 @@ import {
   createEmptyWarehouse,
   GRID_SIZE,
   LEVEL_1_POPULATION_FLOOR,
-  MAX_LEDGER_ENTRIES,
   ISTISNA_COLLATERAL_ID,
   MAX_OFFLINE_SECONDS,
   MONTH_DAYS,
@@ -88,7 +87,7 @@ import {
 } from './marketStory';
 import { runDailySolvencyPass } from './insolvency';
 import { createSeededRngWithState, hashSeedString } from './rng';
-import { goldLedgerSeqHighWater, reseedGoldLedgerCounter, transferGold } from './goldLedger';
+import { goldLedgerSeqHighWater, reseedGoldLedgerCounter, transferGold, trimLedgerEntries } from './goldLedger';
 import { advanceEconomyShadow, sanitizeEconomyShadow } from './economyRuntime';
 import { runMonthlyProcessor } from './monthlyProcessor';
 import { reconcileMaterialLedger } from './inventoryAuthority';
@@ -2136,6 +2135,7 @@ export function simulateOfflineProgress(
             kind: item.kind,
             amount: item.amount,
             amountSilver: item.amountSilver,
+            ...(item.memoSilver !== undefined ? { memoSilver: item.memoSilver } : {}),
             labelAr: item.labelAr,
           },
         ];
@@ -2354,10 +2354,7 @@ export function simulateOfflineProgress(
     }
   }
 
-  const trimmedLedger =
-    nextLedger.length > MAX_LEDGER_ENTRIES
-      ? nextLedger.slice(nextLedger.length - MAX_LEDGER_ENTRIES)
-      : nextLedger;
+  const trimmedLedger = trimLedgerEntries(nextLedger);
 
   const finalTaxMoodDelta = computeTaxMoodDelta(
     nextTaxPolicy,

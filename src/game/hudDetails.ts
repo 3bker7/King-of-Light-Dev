@@ -1,4 +1,5 @@
 import { computeStaffing, makeSlotKey } from './production';
+import { ledgerEntrySilver, ledgerMemoSilver } from './goldLedger';
 import type { Cube, GameState, LedgerEntry, ThemeId } from './types';
 
 /**
@@ -16,8 +17,15 @@ export interface GoldLedgerSummary {
   inTotal: number;
   outTotal: number;
   net: number;
-  /** Newest first. */
+  /** V3.256: exact silver cash totals, folded month checkpoints
+   * included so the 80-row cap cannot shrink the totals. */
+  inSilver: number;
+  outSilver: number;
+  netSilver: number;
+  /** Newest first, cash movements only. */
   recent: LedgerEntry[];
+  /** Newest first, explanatory rows that did not move money. */
+  memoRecent: LedgerEntry[];
 }
 
 export function goldLedgerSummary(
@@ -31,18 +39,32 @@ export function goldLedgerSummary(
   const entries = all.filter(
     (e) => e && typeof e.labelAr === 'string' && e.labelAr.includes('خزينة المملكة')
   );
-  let inTotal = 0;
-  let outTotal = 0;
-  for (const e of entries) {
-    if (!e || typeof e.amount !== 'number' || !Number.isFinite(e.amount)) continue;
-    if (e.amount > 0) inTotal += e.amount;
-    else outTotal += -e.amount;
+  let inSilver = 0;
+  let outSilver = 0;
+  for (const e of all) {
+    if (e?.kind === 'month_total' && e.monthCheckpoint) {
+      inSilver += Math.max(0, e.monthCheckpoint.treasuryInSilver ?? e.monthCheckpoint.inSilver ?? 0);
+      outSilver += Math.max(0, e.monthCheckpoint.treasuryOutSilver ?? e.monthCheckpoint.outSilver ?? 0);
+    }
   }
+  for (const e of entries) {
+    const cash = ledgerEntrySilver(e);
+    if (cash > 0) inSilver += cash;
+    else if (cash < 0) outSilver += -cash;
+  }
+  const cashEntries = entries.filter(
+    (e) => e.kind !== 'month_total' && ledgerMemoSilver(e) === 0
+  );
+  const memoEntries = all.filter((e) => e && ledgerMemoSilver(e) > 0);
   return {
-    inTotal: Math.round(inTotal * 100) / 100,
-    outTotal: Math.round(outTotal * 100) / 100,
-    net: Math.round((inTotal - outTotal) * 100) / 100,
-    recent: [...entries].reverse().slice(0, recentLimit),
+    inTotal: inSilver / 100,
+    outTotal: outSilver / 100,
+    net: (inSilver - outSilver) / 100,
+    inSilver,
+    outSilver,
+    netSilver: inSilver - outSilver,
+    recent: [...cashEntries].reverse().slice(0, recentLimit),
+    memoRecent: [...memoEntries].reverse().slice(0, recentLimit),
   };
 }
 

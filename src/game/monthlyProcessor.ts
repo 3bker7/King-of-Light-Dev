@@ -628,7 +628,8 @@ export function runMonthlyProcessor(
     kind: LedgerEntry['kind'],
     amount: number,
     labelAr: string,
-    amountSilver?: number
+    amountSilver?: number,
+    memoSilver?: number
   ) => {
     ledgerSeq += 1;
     ledgerItems.push({
@@ -637,6 +638,7 @@ export function runMonthlyProcessor(
       kind,
       amount,
       ...(amountSilver !== undefined ? { amountSilver } : {}),
+      ...(memoSilver !== undefined ? { memoSilver } : {}),
       labelAr,
     });
   };
@@ -1432,7 +1434,7 @@ export function runMonthlyProcessor(
   const nextArrears = wageRes.arrears.gold;
   citizenWealth = sumCitizenWealth(citizens);
   for (const item of wageRes.ledgerItems) {
-    pushLedger(item.kind, item.amount, item.labelAr, item.amountSilver);
+    pushLedger(item.kind, item.amount, item.labelAr, item.amountSilver, item.memoSilver);
   }
   // The payroll record: monthly and compressed-daily report this
   // settlement itself; live-daily reports the month the rollover

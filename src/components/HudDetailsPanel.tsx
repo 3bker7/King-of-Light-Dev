@@ -123,6 +123,31 @@ function GoldBody({ state }: { state: GameState }) {
           ))}
         </ul>
       )}
+      {summary.memoRecent.length > 0 && (
+        <div className="mt-3">
+          <div className="text-[11px] font-extrabold text-[#6F5C43] mb-1.5">
+            تفسيري — لا حركة نقدية
+          </div>
+          <ul className="space-y-1.5">
+            {summary.memoRecent.map((e) => (
+              <li
+                key={e.id}
+                className="flex items-center justify-between gap-2 rounded-lg bg-white/40 border border-dashed border-[#C9B98F] px-2.5 py-2 text-[13px]"
+              >
+                <span className="font-bold leading-snug text-[#6F5C43]">
+                  {e.labelAr}
+                  <span className="block text-[11px] text-[#8A7759] tabular-nums-latin">
+                    يوم {e.day}
+                  </span>
+                </span>
+                <span className="font-black tabular-nums-latin shrink-0 text-[#6F5C43]">
+                  {e.memoSilver ?? 0} فضة
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }

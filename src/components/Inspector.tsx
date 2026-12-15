@@ -1433,7 +1433,7 @@ export function Inspector({
 
   const renderPalacePanel = () => {
     // H4 Shared selector: exact same month window summary as AdvisorOverlay (موجز المملكة)
-    const { monthStart, monthIn, monthOut, monthNet } =
+    const { monthStart, monthIn, monthOut, monthNet, memoDueSilver, memoTaxSilver } =
       computeMonthLedgerSummary(state.ledger, state.day);
     const unreadFaxes = countUnreadFaxes(state.officeFaxes);
     const avgCitizenWealth = Math.floor(
@@ -1461,7 +1461,7 @@ export function Inspector({
     const taxDirty =
       draftPolicy.mode !== state.taxPolicy.mode ||
       draftPolicy.percent !== state.taxPolicy.percent;
-    const recentLedger = state.ledger.slice(-8).reverse();
+    const recentLedger = state.ledger.filter((e) => e.kind !== 'month_total').slice(-8).reverse();
     const inflationTone =
       state.inflationIndex < 110
         ? 'bg-[#E3F3E6] border-[#9CD0A7] text-[#2D6E3B]'
@@ -2134,6 +2134,13 @@ export function Inspector({
               </div>
             </div>
           </div>
+
+          {(memoDueSilver > 0 || memoTaxSilver > 0) && (
+            <div className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
+              تفسيري — لا حركة نقدية: مستحق رواتب {memoDueSilver} فضة
+              {memoTaxSilver > 0 ? ` · ضرائب محتجزة ${memoTaxSilver} فضة` : ''}
+            </div>
+          )}
 
           {/* Last payroll, citizen wealth, inflation index */}
           <div className="space-y-1.5 text-[11px]">
