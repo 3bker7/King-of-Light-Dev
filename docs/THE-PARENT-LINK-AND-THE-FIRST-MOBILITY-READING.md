@@ -47,6 +47,31 @@ By the parent's class, and the samples here are small enough that only the middl
 **So class is not handed on in this model, and it is not scrambled either.** A child of the middle changes class on a quarter
 to a half of the seeds and a seventh on one, and the children of the poor move almost always, on samples too small to lean on.
 
+## Does relief change the next generation
+
+Run the same forty years with relief switched off, and the answer is yes, but not in the direction I expected.
+
+| | relief on (the model's own default) | relief off |
+|---|---|---|
+| share changing class, per seed | 16.0, 44.7, 19.8, 35.9, 30.9, 36.8 | 39.5, 34.8, 35.3, 37.7, 45.0, 52.1 |
+| median | 33.4% | 38.6% |
+| upward | 174 | 220 |
+| downward | 52 | 117 |
+| people tracked, per seed | 111, 153, 143, 156, 122, 171 | 144, 163, 188, 179, 159, 165 |
+
+**Relief roughly halves downward movement, 117 to 52, and barely touches upward movement, 220 to 174.** So relief in this
+model is a floor, not a ladder: it stops children falling out of their parent's class and does not lift them out of it.
+
+**A correction, kept because it is part of the trail.** The first run of the two arms came back identical on every seed. The
+cause was not the model: relief is on by default, so both arms were the relief arm and the comparison was the model against
+itself. The table above is the second run with relief explicitly switched off. The identical first run is left here rather
+than deleted.
+
+**One thing that table shows and I cannot yet explain**: with relief on, fewer people are tracked across the forty years, on
+every seed but one, 149 median against 165. Relief is money leaving the crown purse, and the crown purse is what pays for the
+things a household buys, so this may be relief crowding out something else, or it may be fewer births. It needs its own look
+before anything is said about it.
+
 ## What this does not establish
 
 **Nothing here is about his game.** It is the economy's own year with no kingdom attached. The link now exists in the model,

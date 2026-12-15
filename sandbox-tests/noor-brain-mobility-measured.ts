@@ -8,9 +8,10 @@ import { generationalMobility, type Track, type ClassLabel } from '../src/ai/noo
 const CLASSES: ClassLabel[] = ['poor', 'middle', 'rich'];
 const years = Math.max(1, Math.trunc(Number(process.argv[2] ?? 40)) || 40);
 const seeds = (process.argv[3] ?? '11,42,101,4242,7777,20261209').split(',').map((x) => Math.trunc(Number(x)));
+const RELIEF = process.argv[4] === 'relief';
 
 for (const seed of seeds) {
-  const k = new Kingdom(makeConfig({ seed }));
+  const k = new Kingdom(makeConfig({ seed, relief_enabled: RELIEF }));
   const tracks = new Map<number, Track & { parentStable?: number }>();
   let births = 0, linkedBirths = 0;
   for (let y = 1; y <= years; y++) {
@@ -35,7 +36,7 @@ for (const seed of seeds) {
   const list: Track[] = [...tracks.values()];
   const withParent = list.filter((t) => t.parentId !== undefined).length;
   const m = generationalMobility(list);
-  console.log(`seed ${seed}: people tracked ${list.length}, with a parent link ${withParent}, pairs read ${m.pairs} | changed class ${m.changed} (${(m.changedShare * 100).toFixed(1)}%) upward ${m.upward} downward ${m.downward}`);
+  console.log(`${RELIEF ? 'relief ' : 'none   '} seed ${seed}: people tracked ${list.length}, with a parent link ${withParent}, pairs read ${m.pairs} | changed class ${m.changed} (${(m.changedShare * 100).toFixed(1)}%) upward ${m.upward} downward ${m.downward}`);
   for (const c of CLASSES) {
     const row = m.byParentClass[c];
     if (row && row.children > 0) console.log(`   parent ${c}: children ${row.children}, changed ${row.changed} (${(row.changedShare * 100).toFixed(1)}%)`);
