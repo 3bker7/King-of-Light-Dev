@@ -542,8 +542,8 @@ export function PalaceOfficesOverlay({
   const holdersByTheme = workerCounts.byTheme;
 
   const housingQueue = useMemo(
-    () => getHousingQueue(citizens, totalMonths),
-    [citizens, totalMonths]
+    () => getHousingQueue(citizens, totalMonths, state.cubes),
+    [citizens, totalMonths, state.cubes]
   );
 
   const latestHousingFax = useMemo(() => {
@@ -979,6 +979,9 @@ export function PalaceOfficesOverlay({
                             {item.children > 0
                               ? ` · ${item.children} أبناء`
                               : ''}
+                          </div>
+                          <div className="text-[10px] font-bold text-[#8A3B12] leading-relaxed">
+                            سبب الانتظار: {item.waitingReasonAr}
                           </div>
                         </div>
                         <span className="px-2 py-0.5 rounded-md bg-[#14524A]/10 text-[#14524A] text-[11px] font-extrabold shrink-0 tabular-nums-latin">

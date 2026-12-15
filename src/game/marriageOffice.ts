@@ -4,9 +4,12 @@ import {
   ageYears,
   createPoliceRecord,
   getNextHouseholdId,
+  getOwnedHouseUnits,
 } from './citizens';
+import { HOUSE_CAPACITY } from './constants';
+import { getHousingQueue } from './housingOffice';
 import { addCitizenMemory } from './personality';
-import type { Citizen, PoliceRecord } from './types';
+import type { Citizen, Cube, PoliceRecord } from './types';
 import { needEffectPoints } from './humanNeeds';
 
 export const MAX_MARRIAGES_PER_MONTH = 3;
@@ -86,7 +89,8 @@ export function marryCitizens(
   idA: number,
   idB: number,
   totalMonths: number,
-  policeRecords: PoliceRecord[]
+  policeRecords: PoliceRecord[],
+  cubes: Cube[] = []
 ): MarryResult {
   const aOrig = citizens.find((c) => c.id === idA);
   const bOrig = citizens.find((c) => c.id === idB);
@@ -119,40 +123,102 @@ export function marryCitizens(
   const aEmployed = a.jobCubeId !== null;
   const bEmployed = b.jobCubeId !== null;
 
-  let targetHouseholdId: number;
-  let targetHomeCubeId: number | null;
-  let coupleHeadsHouse = false;
+  // V3.267: the merged party is the couple plus the same dependent
+  // children who move with them below. It may only be housed where
+  // the FINAL occupancy fits the real house units on that land unit
+  // (units × HOUSE_CAPACITY) — marriage no longer merges a family
+  // over capacity just because one spouse heads the house.
+  const dependentChildren = next.filter((child) => {
+    if (child.id === a.id || child.id === b.id) return false;
+    if (child.spouseId !== null || headIds.has(child.id)) return false;
+    return !!(
+      child.parentIds &&
+      (child.parentIds[0] === a.id ||
+        child.parentIds[1] === a.id ||
+        child.parentIds[0] === b.id ||
+        child.parentIds[1] === b.id)
+    );
+  });
+  const mergedParty = [a, b, ...dependentChildren];
+  const mergedIds = new Set(mergedParty.map((c) => c.id));
 
-  // Merge into one household: employed partner's household (preferring housed head if employed), else a new one
-  if (aEmployed && aIsHousedHead) {
-    targetHouseholdId = a.householdId;
+  const unitsByCube = new Map<number, number>();
+  for (const unit of getOwnedHouseUnits(cubes)) {
+    unitsByCube.set(unit.cubeId, (unitsByCube.get(unit.cubeId) ?? 0) + 1);
+  }
+  const personsByCube = new Map<number, number>();
+  for (const c of next) {
+    if (c.homeCubeId !== null) {
+      personsByCube.set(c.homeCubeId, (personsByCube.get(c.homeCubeId) ?? 0) + 1);
+    }
+  }
+  const finalPersonsAt = (cubeId: number): number => {
+    const alreadyThere = mergedParty.filter((c) => c.homeCubeId === cubeId).length;
+    return (personsByCube.get(cubeId) ?? 0) - alreadyThere + mergedParty.length;
+  };
+  const fitsAt = (cubeId: number | null): cubeId is number => {
+    if (cubeId === null) return false;
+    const units = unitsByCube.get(cubeId) ?? 0;
+    return units > 0 && finalPersonsAt(cubeId) <= units * HOUSE_CAPACITY;
+  };
+
+  let targetHouseholdId = getNextHouseholdId(next);
+  let targetHomeCubeId: number | null = null;
+  let coupleHoused = false;
+
+  // Prefer the old order (employed housed head first), then either
+  // spouse's current home — but only when the merged family fits.
+  const preferredHomes: Array<number | null> = [];
+  if (aEmployed && aIsHousedHead) preferredHomes.push(a.homeCubeId);
+  if (bEmployed && bIsHousedHead) preferredHomes.push(b.homeCubeId);
+  if (aIsHousedHead && !bEmployed) preferredHomes.push(a.homeCubeId);
+  if (bIsHousedHead && !aEmployed) preferredHomes.push(b.homeCubeId);
+  preferredHomes.push(a.homeCubeId, b.homeCubeId);
+
+  for (const cubeId of preferredHomes) {
+    if (!fitsAt(cubeId)) continue;
+    targetHomeCubeId = cubeId;
+    coupleHoused = true;
+    if (cubeId === a.homeCubeId && aIsHousedHead) {
+      targetHouseholdId = a.householdId;
+    } else if (cubeId === b.homeCubeId && bIsHousedHead) {
+      targetHouseholdId = b.householdId;
+    }
+    break;
+  }
+
+  // No current home fits: a free suitable house houses them now,
+  // unless another family is already waiting — the strict housing
+  // queue is never jumped. Otherwise they wait with a shared request
+  // and the queue names the measured reason (housingOffice.ts).
+  if (!coupleHoused && cubes.length > 0) {
+    const othersWaiting = getHousingQueue(next, totalMonths, cubes).some(
+      (item) =>
+        !mergedIds.has(item.applicantId) &&
+        (item.spouseId === null || !mergedIds.has(item.spouseId))
+    );
+    if (!othersWaiting) {
+      const freeCubeId = [...unitsByCube.keys()]
+        .sort((x, y) => x - y)
+        .find((cubeId) => fitsAt(cubeId));
+      if (freeCubeId !== undefined) {
+        targetHomeCubeId = freeCubeId;
+        coupleHoused = true;
+      }
+    }
+  }
+
+  // Without cube data we cannot prove a house fits; only an already
+  // shared home whose occupancy does not grow is kept as-is.
+  if (
+    !coupleHoused &&
+    cubes.length === 0 &&
+    a.homeCubeId !== null &&
+    mergedParty.every((c) => c.homeCubeId === a.homeCubeId)
+  ) {
     targetHomeCubeId = a.homeCubeId;
-    coupleHeadsHouse = true;
-  } else if (bEmployed && bIsHousedHead) {
-    targetHouseholdId = b.householdId;
-    targetHomeCubeId = b.homeCubeId;
-    coupleHeadsHouse = true;
-  } else if (aIsHousedHead && !bEmployed) {
     targetHouseholdId = a.householdId;
-    targetHomeCubeId = a.homeCubeId;
-    coupleHeadsHouse = true;
-  } else if (bIsHousedHead && !aEmployed) {
-    targetHouseholdId = b.householdId;
-    targetHomeCubeId = b.homeCubeId;
-    coupleHeadsHouse = true;
-  } else if (aEmployed && a.homeCubeId === null) {
-    targetHouseholdId = a.householdId;
-    targetHomeCubeId = null;
-    coupleHeadsHouse = false;
-  } else if (bEmployed && b.homeCubeId === null) {
-    targetHouseholdId = b.householdId;
-    targetHomeCubeId = null;
-    coupleHeadsHouse = false;
-  } else {
-    // Neither heads an independent house -> form a new independent household waiting for housing
-    targetHouseholdId = getNextHouseholdId(next);
-    targetHomeCubeId = null;
-    coupleHeadsHouse = false;
+    coupleHoused = true;
   }
 
   a.spouseId = b.id;
@@ -166,22 +232,12 @@ export function marryCitizens(
   b.homeCubeId = targetHomeCubeId;
 
   // Bring any unmarried dependent children of either partner into the merged household
-  for (const child of next) {
-    if (child.id === a.id || child.id === b.id) continue;
-    if (child.spouseId !== null || headIds.has(child.id)) continue;
-    if (
-      child.parentIds &&
-      (child.parentIds[0] === a.id ||
-        child.parentIds[1] === a.id ||
-        child.parentIds[0] === b.id ||
-        child.parentIds[1] === b.id)
-    ) {
-      child.householdId = targetHouseholdId;
-      child.homeCubeId = targetHomeCubeId;
-    }
+  for (const child of dependentChildren) {
+    child.householdId = targetHouseholdId;
+    child.homeCubeId = targetHomeCubeId;
   }
 
-  if (coupleHeadsHouse) {
+  if (coupleHoused) {
     a.housingRequestMonth = null;
     b.housingRequestMonth = null;
   } else {
@@ -252,7 +308,8 @@ export function runMarriageOffice(
   citizens: Citizen[],
   totalMonths: number,
   policeRecords: PoliceRecord[],
-  excludedCitizenIds?: ReadonlySet<number>
+  excludedCitizenIds?: ReadonlySet<number>,
+  cubes: Cube[] = []
 ): MarriageOfficeResult {
   let currentCitizens = citizens;
   let currentRecords = policeRecords;
@@ -324,7 +381,8 @@ export function runMarriageOffice(
       pair.maleId,
       pair.femaleId,
       totalMonths,
-      currentRecords
+      currentRecords,
+      cubes
     );
     if (res.ok) {
       currentCitizens = res.citizens;

@@ -20,11 +20,18 @@ export interface HousingQueueItem {
   married: boolean;
   children: number;
   priority: number;
+  /** V3.267: applicant + spouse + dependent children who must fit
+   *  together in one real house allocation. */
+  householdSize: number;
+  /** V3.267: plain player-facing reason this family is still waiting,
+   *  measured from real house units/occupants when cubes are supplied. */
+  waitingReasonAr: string;
 }
 
 export function getHousingQueue(
   citizens: Citizen[],
-  totalMonths: number
+  totalMonths: number,
+  cubes?: Cube[]
 ): HousingQueueItem[] {
   const byId = new Map<number, Citizen>();
   for (const c of citizens) byId.set(c.id, c);
@@ -109,6 +116,8 @@ export function getHousingQueue(
       married,
       children,
       priority,
+      householdSize: 1 + (partner ? 1 : 0) + children,
+      waitingReasonAr: '',
     });
   }
 
@@ -127,6 +136,47 @@ export function getHousingQueue(
     if (b.priority !== a.priority) return b.priority - a.priority;
     if (a.requestMonth !== b.requestMonth) return a.requestMonth - b.requestMonth;
     return a.applicantId - b.applicantId;
+  });
+
+  // V3.267: name why each family waits from the same real capacity
+  // the grant loop uses (house units × HOUSE_CAPACITY, counted per
+  // land unit). Without cubes we can only state the fitting rule;
+  // with cubes we distinguish no house, no fitting free space, and
+  // earlier requests ahead in the strict queue.
+  const unitsByCube = new Map<number, number>();
+  if (cubes) {
+    for (const unit of getOwnedHouseUnits(cubes)) {
+      unitsByCube.set(unit.cubeId, (unitsByCube.get(unit.cubeId) ?? 0) + 1);
+    }
+  }
+  const personsByCube = new Map<number, number>();
+  for (const c of citizens) {
+    if (c.homeCubeId !== null) {
+      personsByCube.set(c.homeCubeId, (personsByCube.get(c.homeCubeId) ?? 0) + 1);
+    }
+  }
+  let largestFree = 0;
+  for (const [cubeId, units] of unitsByCube.entries()) {
+    const free = units * HOUSE_CAPACITY - (personsByCube.get(cubeId) ?? 0);
+    if (free > largestFree) largestFree = free;
+  }
+  queue.forEach((item, idx) => {
+    if (!cubes) {
+      item.waitingReasonAr =
+        `مستنيين بيت يستوعب الأسرة كلها (عددها ${item.householdSize}؛ البيت الواحد يسع ${HOUSE_CAPACITY})`;
+    } else if (unitsByCube.size === 0) {
+      item.waitingReasonAr =
+        `مفيش بيت مبني يستوعب الأسرة كلها (عددها ${item.householdSize}؛ البيت الواحد يسع ${HOUSE_CAPACITY})`;
+    } else if (largestFree < item.householdSize) {
+      item.waitingReasonAr =
+        `مفيش مكان فاضي يكفي الأسرة كلها (عددها ${item.householdSize}؛ أكبر مكان فاضي ${largestFree}، والبيت الواحد يسع ${HOUSE_CAPACITY})`;
+    } else if (idx > 0) {
+      item.waitingReasonAr =
+        `فيه طلبات قبلهم في الدور؛ البيت المناسب هيتخصص بالترتيب (عدد الأسرة ${item.householdSize})`;
+    } else {
+      item.waitingReasonAr =
+        `فيه مكان مناسب، والتخصيص هيتم في دور مكتب الإسكان (عدد الأسرة ${item.householdSize})`;
+    }
   });
 
   return queue;

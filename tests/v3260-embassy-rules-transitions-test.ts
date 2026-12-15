@@ -33,7 +33,7 @@ const block = (src: string, header: string) => {
 const ag = block(rules, 'match /embassyAgreements/{agreementId} {');
 const pay = block(rules, 'match /embassyPayments/{uid} {');
 
-check('version stamped V3.266', GAME_VERSION === 'V3.266', GAME_VERSION);
+check('version stamped V3.267', GAME_VERSION === 'V3.267', GAME_VERSION);
 check('rules manifest hash matches candidate rules',
   manifest.repoRulesSha256 ===
     createHash('sha256').update(rules).digest('hex'));

@@ -1029,7 +1029,8 @@ export function runMonthlyProcessor(
     citizens,
     nextTotalMonths,
     policeRecords,
-    bereavedSpouseSet
+    bereavedSpouseSet,
+    cubes
   );
   citizens = marriageRes.citizens;
   policeRecords = marriageRes.policeRecords;
