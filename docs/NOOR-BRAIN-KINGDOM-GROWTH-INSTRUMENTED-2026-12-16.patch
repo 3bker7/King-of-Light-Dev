@@ -1,0 +1,57 @@
+diff --git a/src/ai/noor-brain/Kingdom.ts b/src/ai/noor-brain/Kingdom.ts
+index e7f7bf8..2cee9e4 100644
+--- a/src/ai/noor-brain/Kingdom.ts
++++ b/src/ai/noor-brain/Kingdom.ts
+@@ -24,6 +24,7 @@ import { hardshipOf, seasonOf } from './Hardship';
+ import { decideMove, SUBSISTENCE, MOVE_KINDS, type MoveKind, type OwnLife } from './Movement';
+ import { enterHousehold, homeAfterWedding } from './Courtship';
+ import { formHousehold, householdYear, mayHaveChildIn, purseOf, mouthsOf, monthlyCost, type Household } from './Household';
++import { householdWantsChild } from './economy/EconomyKingdomGrowth';
+ 
+ export const rngOf = (seed: number): (() => number) => { let x = (seed >>> 0) || 1; return () => { x ^= x << 13; x >>>= 0; x ^= x >> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; };
+ const clamp01 = (x: number): number => Math.max(0, Math.min(1, x));
+@@ -162,7 +163,7 @@ export function classLock(seed: number, n: number, open: boolean): LockResult {
+ }
+ 
+ // ===================================================================== the whole town
+-export interface Opts { seed: number; n: number; years: number; hardship: boolean; memory: boolean; kinAid: boolean; /** a man's own repeated failures may give him a reason to leave (default on) */ steer?: boolean }
++export interface Opts { seed: number; n: number; years: number; hardship: boolean; memory: boolean; kinAid: boolean; /** a man's own repeated failures may give him a reason to leave (default on) */ steer?: boolean; /** 'household' is the old purse rule; 'fertility' is the two-stage rule (EconomyFertility then EconomyBirthAuthorisation) */ growth?: 'household' | 'fertility' }
+ interface P { rec: LifeRecord; m: Mind; female: boolean; mem: FailureMemory; craft: CraftState; hid: number | null; dad: Mind | null; mum: Mind | null; since: Record<MoveKind, number>; wealth: number; living: number; alive: boolean }
+ export interface Year { year: number; pop: number; births: number; deaths: number; moves: number; entries: number; faded: number; journeys: number; vetoes: number; returnsAfterDecay: number; badFailures: number }
+ /** The exposure audit: chances, then actions, then outcomes. A zero in 'chances' means the case went UNTESTED in this run, not that the mechanism failed. */
+@@ -260,8 +261,33 @@ export function runKingdom(o: Opts): Kingdom {
+       }
+       if (purseOf(h) > purseBeforeAid) audit.aidGiven++;
+       if (purseOf(h) < -monthlyCost(h) * 6) { audit.ruinedAfter++; houses.splice(houses.indexOf(h), 1); hOf.delete(h.id); hd.hid = null; hd.rec.married = false; if (h.wife !== null) { const w = byId.get(h.wife); if (w) { w.hid = null; w.rec.married = false; } } ruined++; continue; }
+-      const c = mayHaveChildIn(h, hd.rec, hd.m, y);
+-      if (c.take) { const w = h.wife !== null ? byId.get(h.wife) : null; const kid = add(eraRng(eraHash(nextId + 1, o.seed, y))() < 0.5, h.village, 0, hd.m, w ? w.m : null, y); kid.rec.village = h.village; kid.rec.kin = hd.rec.kin; kid.rec.father = hd.rec.id; kid.rec.curiosity = curiosityOf(kid.m, o.seed); h.children.push(kid.rec.id); hd.rec.children.push(kid.rec.id); births++; }
++      const growthRule = o.growth ?? 'household';
++      let takeChild: boolean;
++      if (growthRule === 'fertility') {
++        const wife = h.wife !== null ? byId.get(h.wife) : null;
++        const ages = new Array(91).fill(0);
++        for (const p2 of people) if (p2.alive && p2.m.age <= 90) ages[p2.m.age]++;
++        const aliveNow = people.filter((p2) => p2.alive).length;
++        const d = householdWantsChild('K', y, {
++          householdId: h.id,
++          wife: wife && wife.alive ? { personId: wife.rec.id, ageYears: wife.m.age } : null,
++          purse: purseOf(h),
++          monthlyCost: monthlyCost(h),
++          annualIncome: livelihoodOf(hd.rec) * 12,
++          mouths: mouthsOf(h),
++          workers: (h.wife !== null ? 1 : 0) + (hd.m.age >= 16 && hd.m.age <= 64 ? 1 : 0),
++          freeDwellings: null,
++          openJobs: aliveNow,
++          ageHistogram: ages,
++          population: aliveNow,
++        });
++        takeChild = d.take;
++        if (d.drawn) audit.fertilityDraws = (audit.fertilityDraws ?? 0) + 1;
++        if (d.refused) audit.fertilityRefused = (audit.fertilityRefused ?? 0) + 1;
++      } else {
++        takeChild = mayHaveChildIn(h, hd.rec, hd.m, y).take;
++      }
++      if (takeChild) { const w = h.wife !== null ? byId.get(h.wife) : null; const kid = add(eraRng(eraHash(nextId + 1, o.seed, y))() < 0.5, h.village, 0, hd.m, w ? w.m : null, y); kid.rec.village = h.village; kid.rec.kin = hd.rec.kin; kid.rec.father = hd.rec.id; kid.rec.curiosity = curiosityOf(kid.m, o.seed); h.children.push(kid.rec.id); hd.rec.children.push(kid.rec.id); births++; }
+     }
+     totalBirths += births; totalDeaths += deaths; entriesByVillageYear.push(vc);
+     years.push({ year: y, pop: people.filter((p) => p.alive).length, births, deaths, moves, entries, faded, journeys, vetoes, returnsAfterDecay: returns, badFailures: badFail });
