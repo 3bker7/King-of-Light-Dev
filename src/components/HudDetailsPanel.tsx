@@ -7,6 +7,7 @@ import {
   satisfactionReasons,
   type SatisfactionFixTarget,
 } from '../game/hudDetails';
+import { computeEmploymentCounts } from '../game/workerCounts';
 import type { GameState } from '../game/types';
 
 export type HudDetailKind = 'gold' | 'population' | 'satisfaction' | 'stars';
@@ -165,6 +166,9 @@ function PopulationBody({
   const [showRegistry, setShowRegistry] = useState(false);
   const { stats, adviceAr } = populationDashboard(state);
   const citizens = state.citizens ?? [];
+  const registeredIds = computeEmploymentCounts(
+    state.cubes, citizens, state.totalMonths
+  ).registeredIds;
 
   if (showRegistry) {
     return (
@@ -194,7 +198,7 @@ function PopulationBody({
                 >
                   <span>{c.name}</span>
                   <span className="text-[11px] text-[#8A7759]">
-                    {c.jobThemeId ? 'يعمل' : 'بلا عمل'} ·{' '}
+                    {registeredIds.has(c.id) ? 'يعمل' : 'بلا عمل'} ·{' '}
                     {c.homeCubeId !== null ? 'عنده سكن' : 'بلا سكن'}
                   </span>
                 </button>

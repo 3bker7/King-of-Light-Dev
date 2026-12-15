@@ -1,5 +1,6 @@
 import { computeStaffing, makeSlotKey } from './production';
 import { ledgerEntrySilver, ledgerMemoSilver } from './goldLedger';
+import { computeEmploymentCounts } from './workerCounts';
 import type { Cube, GameState, LedgerEntry, ThemeId } from './types';
 
 /**
@@ -149,20 +150,17 @@ export function satisfactionReasons(
     fix: placeOrBuild(cubes, ['house'], 'house'),
   });
 
-  const adults = (state.citizens ?? []).filter((c) => {
-    const ageMonths = state.totalMonths - c.birthMonth;
-    return ageMonths >= 14 * 12 && ageMonths < 65 * 12;
-  });
-  if (adults.length > 0) {
-    const employed = adults.filter(
-      (c) => c.jobCubeId !== null || typeof c.employerId === 'number'
-    ).length;
-    const score = Math.round((employed / adults.length) * 100);
+  const employment = computeEmploymentCounts(
+    cubes, state.citizens ?? [], state.totalMonths
+  );
+  if (employment.workingAge > 0) {
+    const employed = employment.registeredWorkingAge;
+    const score = Math.round(employment.employmentRate * 100);
     reasons.push({
       id: 'employment',
       labelAr: 'الشغل',
       score,
-      reasonAr: `${employed} من ${adults.length} بالغ بيشتغلوا.`,
+      reasonAr: `${employed} من ${employment.workingAge} بالغ بيشتغلوا.`,
       adviceAr:
         'افتح مشاريع ومحلات، ووافق على استثمار المواطنين من المستشار.',
       fix: { kind: 'advisor' },
@@ -219,16 +217,9 @@ const clamp01 = (v: number) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 
  */
 export function kingdomStars(state: GameState): KingdomStars {
   const pop = Math.max(0, state.population);
-  // ageYears semantics (citizens.ts): totalMonths - birthMonth IS the
-  // age in years. The old 14*12..65*12 month window matched nobody.
-  const adults = (state.citizens ?? []).filter((c) => {
-    const age = state.totalMonths - c.birthMonth;
-    return age >= 14 && age < 65;
-  });
-  const employed = adults.filter(
-    (c) => c.jobCubeId !== null || typeof c.employerId === 'number'
-  ).length;
-  const employment = adults.length > 0 ? employed / adults.length : 0;
+  const employment = computeEmploymentCounts(
+    state.cubes, state.citizens ?? [], state.totalMonths
+  ).employmentRate;
   // V3.253 stars without inflation: a service counts only when it
   // actually operates — staffed per the engine's own computeStaffing
   // and not degraded. The founding mosque is a genesis gift and
@@ -344,14 +335,15 @@ export interface PopulationDashboard {
  */
 export function populationDashboard(state: GameState): PopulationDashboard {
   const citizens = state.citizens ?? [];
+  // Age semantics (citizens.ts): totalMonths - birthMonth IS age in
+  // years despite the field name; dividing by 12 made adults children.
   const age = (c: (typeof citizens)[number]) =>
-    Math.floor((Math.trunc(state.totalMonths) - Math.trunc(c.birthMonth)) / 12);
-  const workers = citizens.filter(
-    (c) => c.jobCubeId !== null || typeof c.employerId === 'number'
-  ).length;
-  const unemployed = citizens.filter(
-    (c) => age(c) >= 18 && age(c) < 65 && c.jobCubeId === null && typeof c.employerId !== 'number'
-  ).length;
+    Math.trunc(state.totalMonths) - Math.trunc(c.birthMonth);
+  const employment = computeEmploymentCounts(
+    state.cubes, citizens, state.totalMonths
+  );
+  const workers = employment.registered;
+  const unemployed = employment.unemployed;
   const children = citizens.filter((c) => age(c) < 18).length;
   const pensioners = citizens.filter((c) => age(c) >= 65).length;
   const deceased = state.eternalRecord?.length ?? 0;

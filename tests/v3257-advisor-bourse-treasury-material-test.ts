@@ -1,4 +1,4 @@
-// V3.257: advisor advice must pass the SAME unified availability
+// V3.258: advisor advice must pass the SAME unified availability
 // check for the bourse as for locked buildings — at level 1 the
 // inflation/market cause stays, the bourse instruction and action
 // go, and the lock reason shows. The degraded-building «خزينة
@@ -147,6 +147,6 @@ ok(bothShort.missingResource === 'iron',
 ok(bothShort.remedyAr.includes('حديد') && bothShort.remedyAr.includes('خشب'),
   'both-short remedy names both missing inputs');
 
-ok(GAME_VERSION === 'V3.257', `version stamped V3.257 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.258', `version stamped V3.258 (${GAME_VERSION})`);
 console.log(`v3257 ${pass}/${pass + fail}`);
 if (fail) process.exit(1);

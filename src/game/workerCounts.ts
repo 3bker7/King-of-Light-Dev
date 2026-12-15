@@ -26,33 +26,168 @@ import { THEMES } from './constants';
 import { computeStaffing, makeSlotKey } from './production';
 import type { Citizen, Cube, SlotIndex, ThemeId } from './types';
 
-export interface WorkerCounts {
-  needed: number;
+export interface EmploymentCounts {
+  /** Named citizens in a real, currently valid seat. */
   registered: number;
+  registeredIds: ReadonlySet<number>;
+  /** Registered holders aged 18..64 (the employment denominator). */
+  registeredWorkingAge: number;
+  /** Unique citizens aged 18..64. */
+  workingAge: number;
+  /** Working-age citizens without a registered seat. */
+  unemployed: number;
+  /** registeredWorkingAge / workingAge, 0 when nobody is working-age. */
+  employmentRate: number;
+  /** Job records that do not describe a real current seat. */
+  staleRecords: number;
+}
+
+export interface WorkerCounts extends EmploymentCounts {
+  needed: number;
   staffedCapacity: number;
   vacant: number;
   /** Registered workers per theme (live triple only), descending. */
   byTheme: Array<[ThemeId, number]>;
   /** Registered workers per slot key (`${cubeId}:${slot}`). */
   bySlot: Map<string, Citizen[]>;
-  /** Citizens whose job record points at a cube/slot/theme that no
-   *  longer exists — counted nowhere above, named here so a screen
-   *  can explain a gap instead of silently disagreeing. */
-  staleRecords: number;
 }
 
 function slotThemeOf(cube: Cube, slot: SlotIndex): ThemeId | null {
   return slot === 0 ? cube.themeId : cube.secondThemeId;
 }
 
+const WORKING_AGE_MIN = 18;
+const WORKING_AGE_MAX_EXCLUSIVE = 65;
+
+/**
+ * V3.258: the one employment source for the population panel, civil
+ * registry, satisfaction and stars. Presence of jobCubeId or
+ * employerId alone is not work: the building must still be the
+ * player's, the slot/specialty must match, a private seat must name
+ * its living owner (never the holder or the owner's spouse), a
+ * crown seat must not claim a private employer, the holder must be
+ * an adult, and a crew cannot exceed THEMES[theme].workers.
+ * totalMonths is the state's month counter; age in this game is
+ * totalMonths - birthMonth years despite the field name. Callers
+ * that cannot supply it (legacy tests) skip only the age gate.
+ */
+export function computeEmploymentCounts(
+  cubes: readonly Cube[],
+  citizens: readonly Citizen[],
+  totalMonths?: number
+): EmploymentCounts & {
+  byTheme: Array<[ThemeId, number]>;
+  bySlot: Map<string, Citizen[]>;
+} {
+  const cubeById = new Map<number, Cube>();
+  for (const cube of cubes) cubeById.set(cube.id, cube);
+  const citizenById = new Map<number, Citizen>();
+  for (const citizen of citizens) {
+    if (!citizenById.has(citizen.id)) citizenById.set(citizen.id, citizen);
+  }
+  const ageOf = (citizen: Citizen): number | null =>
+    typeof totalMonths === 'number' && Number.isFinite(totalMonths)
+      ? Math.trunc(totalMonths) - Math.trunc(citizen.birthMonth)
+      : null;
+  const isWorkingAge = (citizen: Citizen): boolean => {
+    const age = ageOf(citizen);
+    return age === null ||
+      (age >= WORKING_AGE_MIN && age < WORKING_AGE_MAX_EXCLUSIVE);
+  };
+
+  const bySlot = new Map<string, Citizen[]>();
+  const byThemeMap = new Map<ThemeId, number>();
+  const registeredIds = new Set<number>();
+  const seenJobIds = new Set<number>();
+  let staleRecords = 0;
+
+  for (const citizen of citizens) {
+    const hasRecord =
+      citizen.jobCubeId !== null ||
+      citizen.jobThemeId !== null ||
+      typeof citizen.employerId === 'number';
+    if (!hasRecord) continue;
+    if (seenJobIds.has(citizen.id)) {
+      staleRecords += 1;
+      continue;
+    }
+    seenJobIds.add(citizen.id);
+
+    const age = ageOf(citizen);
+    const slot = citizen.jobSlot;
+    const cube =
+      citizen.jobCubeId === null ? undefined : cubeById.get(citizen.jobCubeId);
+    const themeId = citizen.jobThemeId;
+    let live =
+      (age === null || age >= WORKING_AGE_MIN) &&
+      cube !== undefined &&
+      cube.owner === 'player' &&
+      (slot === 0 || slot === 1) &&
+      themeId !== null &&
+      slotThemeOf(cube, slot) === themeId &&
+      (THEMES[themeId]?.workers ?? 0) > 0;
+    if (live && cube && themeId && (slot === 0 || slot === 1)) {
+      if (typeof cube.privateOwnerId === 'number') {
+        const owner = citizenById.get(cube.privateOwnerId);
+        live =
+          slot === 0 &&
+          owner !== undefined &&
+          citizen.employerId === cube.privateOwnerId &&
+          citizen.id !== cube.privateOwnerId &&
+          citizen.spouseId !== cube.privateOwnerId &&
+          owner.spouseId !== citizen.id;
+      } else {
+        live = citizen.employerId == null;
+      }
+      if (live) {
+        const key = makeSlotKey(cube.id, slot);
+        const seated = bySlot.get(key)?.length ?? 0;
+        live = seated < THEMES[themeId].workers;
+      }
+    }
+    if (!live || !cube || !themeId || (slot !== 0 && slot !== 1)) {
+      staleRecords += 1;
+      continue;
+    }
+    registeredIds.add(citizen.id);
+    const key = makeSlotKey(cube.id, slot);
+    const list = bySlot.get(key);
+    if (list) list.push(citizen);
+    else bySlot.set(key, [citizen]);
+    byThemeMap.set(themeId, (byThemeMap.get(themeId) ?? 0) + 1);
+  }
+
+  const workingAgeIds = new Set<number>();
+  for (const citizen of citizens) {
+    if (isWorkingAge(citizen)) workingAgeIds.add(citizen.id);
+  }
+  let registeredWorkingAge = 0;
+  for (const id of registeredIds) {
+    if (workingAgeIds.has(id)) registeredWorkingAge += 1;
+  }
+  const workingAge = workingAgeIds.size;
+
+  return {
+    registered: registeredIds.size,
+    registeredIds,
+    registeredWorkingAge,
+    workingAge,
+    unemployed: Math.max(0, workingAge - registeredWorkingAge),
+    employmentRate: workingAge > 0 ? registeredWorkingAge / workingAge : 0,
+    staleRecords,
+    byTheme: Array.from(byThemeMap.entries()).sort(
+      (a, b) => b[1] - a[1] || a[0].localeCompare(b[0])
+    ),
+    bySlot,
+  };
+}
+
 export function computeWorkerCounts(
   cubes: readonly Cube[],
   citizens: readonly Citizen[],
-  population: number
+  population: number,
+  totalMonths?: number
 ): WorkerCounts {
-  const cubeById = new Map<number, Cube>();
-  for (const cube of cubes) cubeById.set(cube.id, cube);
-
   let needed = 0;
   for (const cube of cubes) {
     if (cube.owner !== 'player') continue;
@@ -62,37 +197,7 @@ export function computeWorkerCounts(
     }
   }
 
-  const bySlot = new Map<string, Citizen[]>();
-  const byThemeMap = new Map<ThemeId, number>();
-  const seenCitizens = new Set<number>();
-  let registered = 0;
-  let staleRecords = 0;
-
-  for (const citizen of citizens) {
-    if (citizen.jobCubeId === null || !citizen.jobThemeId) continue;
-    if (seenCitizens.has(citizen.id)) continue;
-    seenCitizens.add(citizen.id);
-    const slot = (citizen.jobSlot ?? 0) as SlotIndex;
-    const cube = cubeById.get(citizen.jobCubeId);
-    const live =
-      cube !== undefined &&
-      cube.owner === 'player' &&
-      slotThemeOf(cube, slot) === citizen.jobThemeId;
-    if (!live) {
-      staleRecords += 1;
-      continue;
-    }
-    registered += 1;
-    const key = makeSlotKey(cube.id, slot);
-    const list = bySlot.get(key);
-    if (list) list.push(citizen);
-    else bySlot.set(key, [citizen]);
-    byThemeMap.set(
-      citizen.jobThemeId,
-      (byThemeMap.get(citizen.jobThemeId) ?? 0) + 1
-    );
-  }
-
+  const employment = computeEmploymentCounts(cubes, citizens, totalMonths);
   const staffing = computeStaffing(
     [...cubes],
     population,
@@ -100,15 +205,10 @@ export function computeWorkerCounts(
   );
 
   return {
+    ...employment,
     needed,
-    registered,
     staffedCapacity: staffing.totalWorkersEmployed,
-    vacant: Math.max(0, needed - registered),
-    byTheme: Array.from(byThemeMap.entries()).sort(
-      (a, b) => b[1] - a[1] || a[0].localeCompare(b[0])
-    ),
-    bySlot,
-    staleRecords,
+    vacant: Math.max(0, needed - employment.registered),
   };
 }
 

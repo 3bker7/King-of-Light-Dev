@@ -536,8 +536,8 @@ export function PalaceOfficesOverlay({
   // registered = named citizens seated on a live cube/slot/theme;
   // a stale jobThemeId on a demolished building counts nowhere.
   const workerCounts = useMemo(
-    () => computeWorkerCounts(state.cubes, citizens, state.population),
-    [state.cubes, citizens, state.population]
+    () => computeWorkerCounts(state.cubes, citizens, state.population, state.totalMonths),
+    [state.cubes, citizens, state.population, state.totalMonths]
   );
   const holdersByTheme = workerCounts.byTheme;
 

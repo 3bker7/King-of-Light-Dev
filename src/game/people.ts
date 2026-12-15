@@ -33,6 +33,7 @@ import { aggregateDailyFood, hasRealFoodSource, HUNGER_AVG_SCORE_THRESHOLD } fro
 export { hasRealFoodSource };
 import { CHAIN_RECIPES } from './chains';
 import { needComfortBonus } from './humanNeeds';
+import { computeEmploymentCounts } from './workerCounts';
 import { CLASS_RANK } from './classes';
 import type { Citizen, Cube, FoodResourceKey, NeedsBreakdown, ThemeId, Warehouse } from './types';
 
@@ -236,15 +237,9 @@ export function computeNeedsAndSatisfaction(
   // when the citizen registry is known (adults with a real seat).
   let weakestBasic = Math.min(foodScore, waterScore, housingScore);
   if (citizens && citizens.length > 0) {
-    const adults = citizens.filter((c) => {
-      const ageMonths = totalMonths - c.birthMonth;
-      return ageMonths >= 14 * 12 && ageMonths < 65 * 12;
-    });
-    if (adults.length > 0) {
-      const employed = adults.filter(
-        (c) => c.jobCubeId !== null || typeof c.employerId === 'number'
-      ).length;
-      weakestBasic = Math.min(weakestBasic, (employed / adults.length) * 100);
+    const employment = computeEmploymentCounts(cubes, citizens, totalMonths);
+    if (employment.workingAge > 0) {
+      weakestBasic = Math.min(weakestBasic, employment.employmentRate * 100);
     }
   }
   const capped =
@@ -558,9 +553,9 @@ export function processDayRolloverPeople(
     return sum + [cube.themeId, cube.secondThemeId].reduce(
       (a, t) => a + (t ? (THEMES[t]?.workers ?? 0) : 0), 0);
   }, 0);
-  const employedAdults = (citizens ?? []).filter(
-    (c) => c.jobCubeId !== null || typeof c.employerId === 'number'
-  ).length;
+  const employedAdults = computeEmploymentCounts(
+    cubes, citizens ?? [], totalMonths
+  ).registered;
   if (
     preGrowthEval.satisfaction >= GROWTH_SATISFACTION_MIN &&
     capacity > population &&

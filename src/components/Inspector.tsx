@@ -467,7 +467,8 @@ function SlotCard({
           computeWorkerCounts(
             gameState.cubes,
             gameState.citizens,
-            gameState.population
+            gameState.population,
+            gameState.totalMonths
           ),
           cube.id,
           slot
@@ -2317,7 +2318,8 @@ export function Inspector({
                 const counts = computeWorkerCounts(
                   state.cubes,
                   state.citizens,
-                  state.population
+                  state.population,
+                  state.totalMonths
                 );
                 return `العمال المعيّنون: ${counts.registered} / المطلوب ${counts.needed}`;
               })()}
