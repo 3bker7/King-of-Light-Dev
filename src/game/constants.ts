@@ -1339,44 +1339,23 @@ export const WAGE_BY_THEME: Partial<Record<ThemeId, number>> = {
   jeweler: 15,
 };
 
-export const CATEGORY_THEMES: Record<ThemeCategory, ThemeId[]> = {
-  food: [
-    'wheat_farm',
-    'farm',
-    'orchard',
-    'palm_grove',
-    'apiary',
-    'tea_farm',
-    'sheep_pasture',
-    'brick_kiln',
-    'glass_furnace',
-    'coal_mine',
-    'steel_furnace',
-    'rubber_grove',
-    'gear_workshop',
-    'pasture',
-    'sea',
-    'well',
-    'bakery',
-    'mill',
-    'restaurant',
-    'cafe',
-    'cotton_farm',
-    'flax_farm',
-  ],
-  mines: [
-    'forest',
-    'quarry',
-    'iron_mine',
-    'copper_mine',
-    'gold_mine',
-    'gem_mine',
-    'oil_well',
-  ],
-  industry: ['house', 'warehouse_bldg', 'workshop', 'jeweler', 'weaver', 'clothing_factory', 'tannery', 'shoe_workshop', 'blacksmith', 'carpenter', 'brick_kiln', 'glass_furnace', 'coal_mine', 'steel_furnace', 'rubber_grove', 'gear_workshop'],
-  trade: ['shop', 'grand_market', 'trade_office', 'hotel', 'clothing_shop'],
-  welfare: ['mosque', 'theater', 'garden', 'clinic', 'school', 'cemetery'],
-};
+// V3.252 build menu without confusion: the menu lists are DERIVED
+// from each building's natural THEMES[id].category, never hand-kept.
+// The old hand list repeated six buildings in wrong categories
+// (coal mine under food and industry, brick kiln under food, rubber
+// grove under industry...), so a player hunting a building found it
+// in a place that made no sense. Derivation guarantees every
+// buildable building appears exactly once, in its natural home, and
+// a future building joins its category by declaring it once.
+export const CATEGORY_THEMES: Record<ThemeCategory, ThemeId[]> = (() => {
+  const lists: Record<ThemeCategory, ThemeId[]> = {
+    food: [], mines: [], industry: [], trade: [], welfare: [],
+  };
+  for (const def of Object.values(THEMES)) {
+    if (def.category !== null) lists[def.category].push(def.id);
+  }
+  return lists;
+})();
 
 // Material producer map for WP6 smart navigation
 export const MATERIAL_PRODUCER_THEME: Partial<Record<TradedResourceKey, ThemeId>> = {

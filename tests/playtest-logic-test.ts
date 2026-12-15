@@ -244,8 +244,9 @@ check(
     bourse.includes('resolveLevelGate(2, state.level, isDeveloper)')
   );
   check(
-    'gate wiring: locked build category names condition on tap',
-    dock.includes('lockedNotice') && dock.includes('resolveLevelGate')
+    'gate wiring: locked buildings stay visible with lock + unlock level (V3.252)',
+    dock.includes('lockedAtLevel') && dock.includes('resolveLevelGate') &&
+      !dock.includes('openUnlockedThemes')
   );
   check(
     'gate wiring: material card opens for developer',

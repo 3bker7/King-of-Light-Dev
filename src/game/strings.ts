@@ -392,6 +392,12 @@ export const STRINGS = {
     workersNeeded: (n: number) => (n === 0 ? 'بدون عمال' : `${n} عمال`),
     rockyOnlyTag: 'أرض صخرية فقط',
     level2LockedCat: 'تُفتح في المستوى 2',
+    // V3.252: a locked building stays visible with its lock reason,
+    // named separately from gold/material shortage so the player
+    // knows whether to level up, save gold, or gather materials.
+    lockedAtLevel: (n: number) => `مقفل — يُفتح في المستوى ${n}`,
+    notEnoughGoldFor: (n: number) => `الذهب مش مكفي — محتاج ${n} ذهب`,
+    materialsShort: 'مواد ناقصة — اضغط عشان تشوف الحلول',
     flyToRocky: 'أقرب أرض صخرية',
     flyToProducer: (resName: string) => `اذهب لإنتاج ${resName}`,
     selectProducer: (themeName: string) => `ابنِ ${themeName}`,

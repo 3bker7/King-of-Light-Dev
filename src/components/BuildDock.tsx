@@ -24,7 +24,6 @@ import type {
   Warehouse,
 } from '../game/types';
 import { MaterialRequirementsCard } from './MaterialRequirementsCard';
-import { useState } from 'react';
 import { resolveLevelGate } from '../game/developerMode';
 import { ThemeIcon } from './ResourceIcon';
 import { BRIDGE_DEFS, type BridgeKind } from '../game/bridges';
@@ -127,13 +126,16 @@ export function BuildDock({
   activeBridgeKind = null,
   onSelectBridge,
 }: BuildDockProps) {
-  // Developer mode: every building unlock level reads as satisfied —
-  // the gate below is the same isLevelGateOpen predicate, with the
-  // identity already resolved to a boolean by App.
-  const getUnlockedThemes = (cat: ThemeCategory): ThemeId[] =>
-    CATEGORY_THEMES[cat].filter(
-      (id) => THEMES[id].unlockLevel <= level || isDeveloper
-    );
+  // V3.252 build menu without confusion: locked buildings are NOT
+  // filtered away. Every building in the category renders — unlocked
+  // first, then locked dimmed with a lock, its name and the unlock
+  // level — so the player can see what is coming and why it cannot
+  // be built yet. Developer mode: every unlock level reads as
+  // satisfied (identity already resolved to a boolean by App).
+  const isThemeLocked = (id: ThemeId): boolean =>
+    !resolveLevelGate(THEMES[id].unlockLevel, level, isDeveloper).open;
+  const categoryAllLocked = (cat: ThemeCategory): boolean =>
+    CATEGORY_THEMES[cat].every((id) => isThemeLocked(id));
 
   const handlePickTheme = (id: ThemeId, isShortMaterials: boolean) => {
     if (isShortMaterials) {
@@ -146,10 +148,11 @@ export function BuildDock({
     onSelectTheme(next, true);
   };
 
-  const openUnlockedThemes = openCategory ? getUnlockedThemes(openCategory) : [];
-  // A locked category is tappable and NAMES its condition (a disabled
-  // button with a hover title says nothing on a phone).
-  const [lockedNotice, setLockedNotice] = useState<string | null>(null);
+  const openThemes = openCategory
+    ? [...CATEGORY_THEMES[openCategory]].sort(
+        (a, b) => Number(isThemeLocked(a)) - Number(isThemeLocked(b))
+      )
+    : [];
 
 
   // V3.53 (owner: «اعمل خيار بناء كوبري... في كوبرين تختار منهم
@@ -201,19 +204,21 @@ export function BuildDock({
 
   const renderThemeCards = () => (
     <div className="space-y-1.5">
-      {openUnlockedThemes.map((id) => {
+      {openThemes.map((id) => {
         const def = THEMES[id];
+        const isLocked = isThemeLocked(id);
         const matCheck = checkMaterialCosts(warehouse, id, level);
         // B22: the dock shows — and gates on — the price the king will
         // actually be charged (anchor moved by its material index).
         const buildCost = derivedBuildCost(id, prices);
         const hasGold = gold >= buildCost;
-        const affordable = hasGold && matCheck.ok;
-        const isShortMaterials = (level >= 2 || isDeveloper) && !matCheck.ok;
+        const affordable = !isLocked && hasGold && matCheck.ok;
+        const isShortMaterials = !isLocked && (level >= 2 || isDeveloper) && !matCheck.ok;
         const isSelected = activeBuildTheme === id;
         const isInspectedShort = inspectedShortTheme === id && isShortMaterials;
         const isPulsing = pulsingTheme === id;
         const hasMaterialEntries =
+          !isLocked &&
           (level >= 2 || isDeveloper) &&
           Boolean(
             def.materialCosts &&
@@ -228,7 +233,9 @@ export function BuildDock({
                 ? 'bg-[#F5E0AC] border-[#C9962E] ring-2 ring-[#C9962E] animate-pulse'
                 : isSelected || isInspectedShort
                   ? 'bg-[#F3E2BD] border-[#C9962E] ring-2 ring-[#C9962E]/60'
-                  : affordable
+                  : isLocked
+                    ? 'bg-[#EFE6D2] border-[#DFD2B6] opacity-70'
+                    : affordable
                     ? 'bg-[#FDF8EC] border-[#E3D3AC] hover:border-[#C9962E] hover:bg-[#F7EBD0]'
                     : isShortMaterials
                       ? 'bg-[#F9F0DD] border-[#DEC699] hover:border-[#C9962E]'
@@ -238,10 +245,12 @@ export function BuildDock({
             <div className="flex items-stretch">
               <button
                 type="button"
-                disabled={!affordable && !isShortMaterials}
+                disabled={isLocked || (!affordable && !isShortMaterials)}
                 onClick={() => handlePickTheme(id, isShortMaterials)}
                 className={`flex-1 min-w-0 text-right p-2.5 space-y-1.5 ${
-                  !affordable && !isShortMaterials ? 'opacity-55 grayscale' : ''
+                  isLocked || (!affordable && !isShortMaterials)
+                    ? 'opacity-55 grayscale'
+                    : ''
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -271,6 +280,23 @@ export function BuildDock({
                     <span>{STRINGS.buildDock.rockyOnlyTag}</span>
                   </div>
                 )}
+                {/* V3.252: the reason this card cannot build, named
+                    plainly and separately: level lock vs gold vs
+                    materials — never one silent grey card. */}
+                {isLocked ? (
+                  <div className="flex items-center gap-1 text-[10px] font-extrabold text-[#8A5F12]">
+                    <Lock className="w-3 h-3 shrink-0" />
+                    <span>{STRINGS.buildDock.lockedAtLevel(def.unlockLevel)}</span>
+                  </div>
+                ) : !hasGold ? (
+                  <div className="text-[10px] font-extrabold text-[#A63A2E]">
+                    {STRINGS.buildDock.notEnoughGoldFor(buildCost)}
+                  </div>
+                ) : isShortMaterials ? (
+                  <div className="text-[10px] font-extrabold text-[#A63A2E]">
+                    {STRINGS.buildDock.materialsShort}
+                  </div>
+                ) : null}
               </button>
 
               {/* Info «؟» — beside the building, BEFORE purchase. A
@@ -361,23 +387,14 @@ export function BuildDock({
 
           {/* 5 Build Category Icons */}
           {CATEGORY_ORDER.map((cat) => {
-            const unlocked = getUnlockedThemes(cat);
-            const locked = unlocked.length === 0;
-            const isOpen = openCategory === cat && !locked;
+            const locked = categoryAllLocked(cat);
+            const isOpen = openCategory === cat;
 
             return (
               <button
                 key={cat}
                 type="button"
-                aria-disabled={locked}
-                onClick={() =>
-                  locked
-                    ? setLockedNotice(
-                        `${STRINGS.categories[cat]}: ${resolveLevelGate(2, level, isDeveloper).reasonAr}`
-                      )
-                    : (setLockedNotice(null),
-                      onToggleCategory(isOpen ? null : cat))
-                }
+                onClick={() => onToggleCategory(isOpen ? null : cat)}
                 title={
                   locked
                     ? `${STRINGS.categories[cat]} (${STRINGS.buildDock.level2LockedCat})`
@@ -463,17 +480,9 @@ export function BuildDock({
         )}
       </nav>
 
-      {lockedNotice && (
-        <div
-          role="status"
-          className="fixed left-1/2 -translate-x-1/2 bottom-[64px] lg:bottom-auto lg:top-3 z-40 max-w-[calc(100vw-24px)] px-3 py-2 rounded-xl bg-[#F8E7C1] border border-[#E2BA64] text-[#8A5F12] text-xs font-extrabold shadow-2xl"
-        >
-          {lockedNotice}
-        </div>
-      )}
 
       {/* Desktop Slide-Out Category Overlay Panel (260px, overlays map right edge, does NOT shrink canvas) */}
-      {openCategory && openUnlockedThemes.length > 0 && (
+      {openCategory && openThemes.length > 0 && (
         <aside
           aria-label={STRINGS.categories[openCategory]}
           className="panel-rise hidden lg:flex flex-col absolute top-2 bottom-3 right-[64px] w-[260px] z-30 parchment-panel border border-[#C9962E] shadow-2xl overflow-hidden"
@@ -505,7 +514,7 @@ export function BuildDock({
       )}
 
       {/* Mobile Bottom Sheet for Open Build Category (max 45% height, above 56px bottom rail) */}
-      {openCategory && openUnlockedThemes.length > 0 && (
+      {openCategory && openThemes.length > 0 && (
         <div className="lg:hidden fixed inset-x-0 bottom-[56px] z-30 px-2 pb-1.5 pointer-events-none">
           <div className="panel-rise pointer-events-auto w-full max-h-[45dvh] bg-[#FBF3DF] border-2 border-[#C9962E] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between px-3 py-2 bg-[#F4E7C8] border-b border-[#E3D3AC] panel-pinned-header">
@@ -560,23 +569,14 @@ export function BuildDock({
         </button>
 
         {CATEGORY_ORDER.map((cat) => {
-          const unlocked = getUnlockedThemes(cat);
-          const locked = unlocked.length === 0;
-          const isOpen = openCategory === cat && !locked;
+          const locked = categoryAllLocked(cat);
+          const isOpen = openCategory === cat;
 
           return (
             <button
               key={cat}
               type="button"
-              aria-disabled={locked}
-              onClick={() =>
-                locked
-                  ? setLockedNotice(
-                      `${STRINGS.categories[cat]}: ${resolveLevelGate(2, level, isDeveloper).reasonAr}`
-                    )
-                  : (setLockedNotice(null),
-                    onToggleCategory(isOpen ? null : cat))
-              }
+              onClick={() => onToggleCategory(isOpen ? null : cat)}
               title={
                 locked
                   ? `${STRINGS.categories[cat]} (${STRINGS.buildDock.level2LockedCat})`
