@@ -48,6 +48,7 @@ export const CURATED = [
   'tests/v3227-plain-menus-runner-test.ts',
   'tests/v3230-plain-advisor-food-causes-test.ts',
   'tests/v3231-plain-bank-test.ts',
+  'tests/v3232-plain-bourse-test.ts',
 ];
 
 function allLegacy() {

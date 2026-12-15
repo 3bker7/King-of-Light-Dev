@@ -63,17 +63,17 @@ interface BoursePanelProps {
  * destination and honestly stay plain text (see detectorRemedies). */
 const DETECTOR_DESTINATION: Record<MizanDetectorId, string> = {
   inflation:
-    'وجهتك: راجع مخزون الأساسيات وخطط الإنتاج — الأسعار تُروى من العرض والطلب لا بقرار.',
+    'راجع مخزون الأكل والأساسيات وخطط الإنتاج.',
   deflation:
-    'وجهتك: راجع الطلب والمنح والأجور — السوق يبرد حين يجفّ دخل الناس.',
+    'راجع الأجور والمنح — السوق بيهدى لما دخل الناس يقل.',
   class_inflation:
-    'وجهتك: الغذاء يغلو والأصول ترخص — راجع سلاسل الغذاء أولًا.',
+    'الأكل بيغلى — راجع إنتاج الأكل الأول.',
   unreachable_access:
-    'وجهتك: ديوان القصر — صمامات القصر والبنك هي عنق الزجاجة، والأجور المتأخرة في سجل الأجور.',
+    'روح ديوان القصر، وراجع الأجور المتأخرة في سجل الأجور.',
   profession_unemployment:
-    'وجهتك: مكتب العمل في دواوين القصر — وافق على طلبات الأعمال المعلقة أو ابنِ الثيم الشاغر.',
+    'روح مكتب العمل في القصر، أو ابنِ المكان الناقص.',
   treasury_stress:
-    'وجهتك: مالية القصر — راجع فاتورة الأجور والمنح والصيانة؛ التغطية تُبنى بدخل حقيقي أو مصروف أخف، لا برقم يُفرَض.',
+    'روح مالية القصر وراجع الأجور والمنح والصيانة.',
 };
 
 function getInflationBadgeClass(index: number): string {
@@ -146,7 +146,7 @@ export function BoursePanel({
           <p className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#2B2118] bg-[#F4E7C8] border border-[#D8BE86] rounded-lg px-2 py-0.5 tabular-nums-latin">
             <Landmark className="w-3.5 h-3.5 text-[#8A5F12] shrink-0" />
             <span>
-              صندوق قصر الشعب: {state.palaceOfPeople.gold} ذهب — مشتري وبائع السوق
+              صندوق قصر الشعب: {state.palaceOfPeople.gold} ذهب
             </span>
           </p>
           {isWorldBourse && (
@@ -183,14 +183,13 @@ export function BoursePanel({
       )}
       {developerMarketBlocked && (
         <div className="p-2.5 rounded-lg bg-[#F8E7C1] border border-[#E2BA64] text-[11px] font-bold text-[#8A5F12]">
-          حساب المطوّر — الإدارة فقط: لا شراء ولا بيع من هذا الحساب في أي
-          وضع. المشاهدة فقط حتى لا يحرّك الحساب الإداري السوق.
+          حساب المطوّر للإدارة بس: مفيش شراء ولا بيع منه، مشاهدة فقط.
         </div>
       )}
 
       {!isWorldBourse && state.worldDemand && (
         <div className="p-2.5 rounded-lg bg-[#EAF3F0] border border-[#8CC3B8] text-[11px] font-bold text-[#173F39] space-y-1">
-          <div className="font-extrabold">تجارة الممالك المجاورة — تصدير الفائض الحقيقي</div>
+          <div className="font-extrabold">تجارة الممالك المجاورة</div>
           <p className="leading-relaxed">{state.worldDemand.lastTradeAr}</p>
           <p className="tabular-nums-latin opacity-90">
             {state.worldDemand.kingdoms
@@ -198,8 +197,7 @@ export function BoursePanel({
               .join(' · ')}
           </p>
           <p className="opacity-80 leading-relaxed">
-            الفائض فوق احتياطي المملكة فقط يُصدَّر بأسعار العالم الفضية،
-            وما ينقص المملكة يُستورد من فائضهم — سلعة تخرج وفضة تدخل، لا نقود من لا شيء.
+بنبيع الزيادة عن احتياجنا بس، وبنشتري اللي ناقصنا من زيادتهم.
           </p>
         </div>
       )}
@@ -224,36 +222,36 @@ export function BoursePanel({
           </div>
           <div className="grid grid-cols-2 gap-1.5 tabular-nums-latin">
             <div className="p-1.5 rounded bg-white/70 border border-[#E7D9AE]">
-              مؤشر سلة المعيشة: {gauges.basketIndex}
+              تكلفة المعيشة: {gauges.basketIndex}
               {gauges.basketTrendPoints !== null && (
                 <span className="opacity-80">
                   {' '}
                   ({gauges.basketTrendPoints > 0 ? '+' : ''}
-                  {gauges.basketTrendPoints} عن أقدم سعر مسجل)
+                  {gauges.basketTrendPoints} عن أول سعر متسجل)
                 </span>
               )}
-              <div className="opacity-70">النطاق الصحي [85، 125]</div>
+              <div className="opacity-70">الطبيعي من 85 إلى 125</div>
             </div>
             <div className="p-1.5 rounded bg-white/70 border border-[#E7D9AE]">
               الأجر الحقيقي:{' '}
               {gauges.realWageGold !== null
-                ? `${gauges.realWageGold} ذهب (اسمي ${gauges.nominalMedianWage})`
+                ? `${gauges.realWageGold} ذهب (الأجر نفسه ${gauges.nominalMedianWage})`
                 : 'لا عمال بعد'}
-              <div className="opacity-70">ما يشتريه أجر العامل الوسيط فعلًا</div>
+              <div className="opacity-70">الأجر ده يشتري إيه فعلًا</div>
             </div>
             <div className="p-1.5 rounded bg-white/70 border border-[#E7D9AE]">
               تغطية الخزينة:{' '}
               {gauges.treasuryCoverMonths !== null
                 ? `${gauges.treasuryCoverMonths} شهر`
                 : 'لا مصروف مسجل بعد'}
-              <div className="opacity-70">بمعدل مصروف الشهر الماضي</div>
+              <div className="opacity-70">حسب مصروف الشهر اللي فات</div>
             </div>
             <div className="p-1.5 rounded bg-white/70 border border-[#E7D9AE]">
               أكل المملكة يكفي:{' '}
               {gauges.basicsCoverageDays !== null
                 ? `${gauges.basicsCoverageDays} يوم`
                 : 'لا استهلاك مسجل بعد'}
-              <div className="opacity-70">رفوف + مخزن بمعدل استهلاك الشهر الماضي</div>
+              <div className="opacity-70">من المحلات والمخزن، حسب استهلاك الشهر اللي فات</div>
             </div>
           </div>
           {gauges.entities.length > 0 && (
@@ -268,7 +266,7 @@ export function BoursePanel({
           <div className="tabular-nums-latin opacity-90">
             {gauges.silverRatioPct !== null && (
               <span className="inline-block ml-2">
-                نسبة التداول الفضي: {gauges.silverRatioPct}٪
+                التداول بالفضة: {gauges.silverRatioPct}٪
                 {gauges.silverRatioTrend === 'up' && ' (صاعدة)'}
                 {gauges.silverRatioTrend === 'down' && ' (هابطة)'}
                 {gauges.silverRatioTrend === 'flat' && ' (ثابتة)'}
@@ -276,12 +274,12 @@ export function BoursePanel({
             )}
             {gauges.valueDwellMonths !== null && (
               <span className="inline-block ml-2">
-                بقاء القيمة عند المواطن: {gauges.valueDwellMonths} شهر
+                المال يفضل مع المواطن: {gauges.valueDwellMonths} شهر
               </span>
             )}
             {gauges.livingAllowanceSharePct !== null && (
               <span className="inline-block ml-2">
-                معونة المعيشة: {gauges.livingAllowanceSharePct}٪ من إيراد الشهر الماضي
+                معونة المعيشة: {gauges.livingAllowanceSharePct}٪ من دخل الشهر اللي فات
               </span>
             )}
           </div>
@@ -326,7 +324,7 @@ export function BoursePanel({
             return (
               <div className="p-1.5 rounded bg-[#FBE2DF] border border-[#E5ABA3] text-[#A83629] space-y-0.5">
                 <div className="font-extrabold">
-                  أعمال تغطيتها النقدية أقل من ٣ أيام:
+                  أعمال فلوسها تكفي أقل من ٣ أيام:
                 </div>
                 {atRisk.map((c) => {
                   const owner = state.citizens.find(
@@ -334,10 +332,10 @@ export function BoursePanel({
                   );
                   return (
                     <div key={c.id} className="tabular-nums-latin">
-                      {owner?.name ?? 'مواطن'} — تغطية{' '}
+                      {owner?.name ?? 'مواطن'} — فلوسه تكفي{' '}
                       {c.privateSolvency?.cashCoverDays} يوم
                       {c.privateSolvency?.state === 'illiquid' &&
-                        ' · في ضيق سيولة'}
+                        ' · فلوسه ضيقة'}
                     </div>
                   );
                 })}
@@ -586,11 +584,23 @@ export function BoursePanel({
                   {STRINGS.bourse.maxLabel}
                 </button>
               </div>
+              {!developerMarketBlocked && maxBuy <= 0 && (
+                <p className="text-[10px] font-bold text-[#8A5F12]">
+                  ذهبك وفضتك مش مكفيين للشراء دلوقتي.
+                </p>
+              )}
+              {!developerMarketBlocked && !canSellAny && (
+                <p className="text-[10px] font-bold text-[#8A5F12]">
+                  {maxSell <= 0
+                    ? 'مفيش مخزون من السلعة دي للبيع.'
+                    : 'سعر البيع صفر دلوقتي، فمفيش بيع.'}
+                </p>
+              )}
               {palaceLimitsSell && (
                 <p className="text-[10px] font-bold text-[#8A5F12] tabular-nums-latin">
                   {palaceMaxSell === 0
-                    ? 'صندوق قصر الشعب لا يكفي لشراء وحدة حالياً'
-                    : `صندوق قصر الشعب يكفي لشراء ${palaceMaxSell} وحدة حالياً`}
+                    ? 'صندوق قصر الشعب مش مكفي يشتري وحدة دلوقتي'
+                    : `صندوق قصر الشعب يكفي يشتري ${palaceMaxSell} وحدة دلوقتي`}
                 </p>
               )}
             </div>

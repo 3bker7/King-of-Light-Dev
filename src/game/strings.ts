@@ -104,7 +104,7 @@ export const STRINGS = {
   // foods to your own citizens (foodChannel.ts) and the bourse trades
   // your warehouse stock at the day's prices (BoursePanel).
   worldMarketExplainer:
-    'سوق بين ممالك لاعبين حقيقيين: تشتري من عروضهم وتبيع لهم — ليس مبنى تبنيه في مدينتك مثل سوق المدينة، وليس البورصة التي تبيع فيها من مخزنك بأسعار اليوم. التسوية بالفضة. رسم قصر العالم 5% (0% وخصم 20% لحلفاء السفارات).',
+    'سوق بين ممالك لاعبين حقيقيين، غير سوق المدينة وغير البورصة. الإيداع والعروض الجديدة موقوفة مؤقتًا؛ تقدر تسحب وتحصّل وتلغي عروضك. التسوية بالفضة، ورسم قصر العالم 5% (0% وخصم 20% لحلفاء السفارات).',
 
   categories: {
     food: 'الغذاء والزراعة',
@@ -516,8 +516,8 @@ export const STRINGS = {
 
   bourse: {
     title: 'البورصة',
-    subtitle: 'تتغير الأسعار مرة كل يوم لعبة (ساعة حقيقية). سعر البيع نحو 70% من سعر الشراء ويُقرَّب لأسفل.',
-    subtitleWorld: 'تتغير الأسعار مرة كل يوم حقيقي. سعر البيع نحو 70% من سعر الشراء ويُقرَّب لأسفل.',
+    subtitle: 'الأسعار تتغير كل يوم لعبة (ساعة حقيقية). البيع نحو 70% من الشراء.',
+    subtitleWorld: 'الأسعار تتغير كل يوم حقيقي. البيع نحو 70% من الشراء.',
     lockedHint: 'تُفتح البورصة عند الوصول إلى المستوى 2.',
     grandMarketActive: 'سوق المدينة مفعّل: أسعار البيع +10%',
     tradeOfficeActive: 'مكتب التجارة مفعّل: أسعار الشراء -5%',
@@ -545,13 +545,13 @@ export const STRINGS = {
       `تداول اليوم: شراء ${bought} · بيع ${sold}`,
     sevenDayLabel: 'خلال ٧ أيام',
     adviceBuy: (resource: TradedResourceKey, pctBelowBase: number) =>
-      `نصيحة البورصة: سعر ${STRINGS.resources[resource]} أدنى من قيمته الأساسية بنحو ${pctBelowBase}٪ والمخزون لا ينفد — اشتَرِ أو خزّن، ولا تبِع الآن`,
+      `نصيحة البورصة: ${STRINGS.resources[resource]} أرخص من قيمته الأساسية بنحو ${pctBelowBase}٪ — اشتري أو خزّن، ومتِبِعش دلوقتي`,
     adviceSell: (resource: TradedResourceKey, pctAboveBase: number) =>
-      `نصيحة البورصة: سعر ${STRINGS.resources[resource]} أعلى من قيمته الأساسية بنحو ${pctAboveBase}٪ والمخزون يتراكم — بِع الآن قبل أن يعود السعر إلى أساسه`,
+      `نصيحة البورصة: ${STRINGS.resources[resource]} أغلى من قيمته الأساسية بنحو ${pctAboveBase}٪ والمخزون بيزيد — بِع دلوقتي قبل ما السعر ينزل`,
     adviceUrgentSell: (resource: TradedResourceKey) =>
-      `نصيحة البورصة: مخزون ${STRINGS.resources[resource]} يتراكم منذ ثلاثة أيام بينما سعره يهبط — بِع تدريجياً ولا تنتظر، وتجنّب البيع دفعة واحدة حتى لا تضغط السعر أكثر`,
+      `نصيحة البورصة: مخزون ${STRINGS.resources[resource]} بيزيد من ثلاثة أيام وسعره بينزل — بِع على دفعات ومتستناش`,
     adviceHonesty:
-      'تنبيه صدق من مستشارك: نصيحة البورصة مبنية على القوة الوحيدة المؤكدة في حركة الأسعار — عودتها إلى قيمتها الأساسية عبر ٧ أيام. ضجيج السوق اليومي قد يبلغ ±٧٪، وهو أكبر من أي إشارة قصيرة، فلا توجد نصيحة أدق من هذه يمكن أن تصدق.',
+      'بصراحة: النصيحة دي مبنية على رجوع السعر لقيمته الأساسية خلال ٧ أيام. حركة السوق اليومية ممكن توصل ±٧٪، فمفيش نصيحة أدق من كده تتصدق.',
   },
 
   // «السوق يعضّ بالدفتر»: the market-story / forensic log (4-ج) and the
@@ -559,8 +559,8 @@ export const STRINGS = {
   // measured engine values at the moment of the event — the log is the
   // market explaining itself from the ledger, never a story generator.
   marketStory: {
-    title: 'سجل السوق — لماذا تحركت الأسعار؟',
-    empty: 'لا أحداث سوق كبيرة مسجلة بعد — حين يتحرك سعر بقوة أو تشحّ سلعة أو يتعثر عمل، يُكتب سببه الحقيقي هنا.',
+    title: 'ليه الأسعار اتحركت؟',
+    empty: 'لسه مفيش أحداث كبيرة. لما سعر يتحرك جامد أو سلعة تقل، السبب هيتكتب هنا.',
     coverLabel: (days: number) => `التغطية: ${days} يوم`,
     ceilingLabel: (mult: number) => `سقف الندرة: ×${mult}`,
     priceMoveUp: (resource: TradedResourceKey, from: number, to: number, pct: number) =>
@@ -568,13 +568,13 @@ export const STRINGS = {
     priceMoveDown: (resource: TradedResourceKey, from: number, to: number, pct: number) =>
       `هبط سعر ${STRINGS.resources[resource]} من ${from} إلى ${to} فضة (${pct}٪)`,
     scarcity: (resource: TradedResourceKey, coverDays: number, ceiling: number) =>
-      `شحّ ${STRINGS.resources[resource]}: مخزون المملكة يغطي ${coverDays} يوم فقط — اتسع سقف سعره إلى ×${ceiling}`,
+      `${STRINGS.resources[resource]} قليل: المخزون يكفي ${coverDays} يوم بس — أعلى سعر مسموح بقى ×${ceiling}`,
     illiquid: (ownerName: string) =>
-      `عمل ${ownerName} دخل حالة «ضيق السيولة»: نقدُه لا يغطي أجورَه وكلفةَ دورته القادمة`,
+      `عمل ${ownerName} فلوسه ضيقة: مش مكفية أجوره وشغله الجاي`,
     insolvent: (ownerName: string) =>
-      `عمل ${ownerName} دخل حالة «الإعسار»: صافيه سالب لثلاثة أيام متتالية — تبدأ التصفية`,
+      `عمل ${ownerName} بيخسر من ثلاثة أيام — هيتباع لسداد ديونه`,
     liquidated: (ownerName: string, saleTotal: number, debtsPaid: number) =>
-      `صُفّي عمل ${ownerName} بسعر السوق: بيع المخزون بـ${saleTotal} ذهب، وسُددت الأجور المتأخرة أولاً (${debtsPaid} ذهب)`,
+      `اتّباع عمل ${ownerName}: المخزون بـ${saleTotal} ذهب، والأجور المتأخرة اتدفعت الأول (${debtsPaid} ذهب)`,
   },
 
   // Mega-audit Tier 6 (conversation SEED): lines composed from real
