@@ -24,6 +24,13 @@ import {
   type BootStepId,
 } from './bootMilestone';
 import { GAME_VERSION } from '../game/updateGuard';
+import {
+  ENTRY_CLOUD_WAIT_CAP_MS,
+  entryCloudGateFor,
+  entryCloudGateNoteAr,
+  type EntryCloudGate,
+  type EntryCloudGateState,
+} from './entryCloudGate';
 import { LoadingRefreshButton } from './LoadingRefreshButton';
 import { LoreSlides } from './LoreSlides';
 import {
@@ -143,6 +150,7 @@ declare global {
   interface Window {
     __noorStateReady?: boolean;
     __noorWorldReady?: boolean;
+    __noorWorldError?: boolean;
     __noorBootUnits?: Record<string, boolean>;
     __noorBootTip?: { id: string; text: string } | null;
   }
@@ -171,7 +179,7 @@ function GoogleMark() {
   );
 }
 
-export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: () => void; playerLevel?: number }) {
+export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = null }: { onEntered?: () => void; playerLevel?: number; entryCloudGate?: EntryCloudGate | null }) {
   const onlineEnabled = isOnlineWorldEnabled();
   const [done, setDone] = useState<Record<StepId, boolean>>({
     fonts: false,
@@ -282,6 +290,10 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
       new Promise<void>((resolve) => {
         window.addEventListener(event, () => resolve(), { once: true });
       });
+    const eventRejectPromise = (event: string) =>
+      new Promise<never>((_resolve, reject) => {
+        window.addEventListener(event, () => reject(new Error(event)), { once: true });
+      });
 
     // V3.86: settings sub-checks count ONLY when storage genuinely
     // succeeded; a failed check is recorded failed, not done.
@@ -336,12 +348,18 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
         : eventPromise('noor:state-ready'),
     );
 
-    // 3. World engine's first frame
+    // 3. World engine's first frame. V3.254: a WebGL failure is a
+    // FAILED step (gate opens with the fallback surface), never ready.
     settle(
       'world',
-      window.__noorWorldReady
-        ? Promise.resolve()
-        : eventPromise('noor:world-ready'),
+      window.__noorWorldError
+        ? Promise.reject(new Error('noor:world-error'))
+        : window.__noorWorldReady
+          ? Promise.resolve()
+          : Promise.race([
+              eventPromise('noor:world-ready'),
+              eventRejectPromise('noor:world-error'),
+            ]),
     );
 
     return () => {
@@ -481,6 +499,28 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
   const stallNote = loadingStallNote(loadElapsedMs, detail.pending);
   const loaded = isEntryReady(done);
   const authPending = onlineEnabled && !done.auth && !user;
+  // V3.254: signed-in entry waits for this user's cloud-save
+  // check/download; failure/timeout is visible and entry continues
+  // with the on-device kingdom — never trapped, never silently early.
+  const [cloudWaitTimedOutFor, setCloudWaitTimedOutFor] = useState<string | null>(null);
+  const rawCloudGate = entryCloudGateFor(user?.uid ?? null, entryCloudGate);
+  const cloudGate: EntryCloudGateState =
+    rawCloudGate === 'pending' && user && cloudWaitTimedOutFor === user.uid
+      ? 'timed-out'
+      : rawCloudGate;
+  const cloudGateBlocksEntry = cloudGate === 'pending';
+  const cloudGateNote = entryCloudGateNoteAr(cloudGate);
+  useEffect(() => {
+    if (!user || rawCloudGate !== 'pending' || cloudWaitTimedOutFor === user.uid) return;
+    const uid = user.uid;
+    const t = window.setTimeout(() => setCloudWaitTimedOutFor(uid), ENTRY_CLOUD_WAIT_CAP_MS);
+    return () => window.clearTimeout(t);
+  }, [user, rawCloudGate, cloudWaitTimedOutFor]);
+  const cloudGateNoteEl = cloudGateNote ? (
+    <p className="entry-cloud-gate-note mt-3 text-center text-sm font-bold leading-relaxed text-[#F5C04E]" role="status" aria-live="polite">
+      {cloudGateNote}
+    </p>
+  ) : null;
 
   // Lost-redirect detection (2026-12-05): once boot has fully settled
   // (the auth step included) and there is STILL no user, consume the
@@ -520,7 +560,7 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
   };
 
   const enterKingdom = () => {
-    if (!loaded || leaving || entering || storyQueue || awaitStartPlay) return;
+    if (!loaded || leaving || entering || storyQueue || awaitStartPlay || cloudGateBlocksEntry) return;
     // Same-press feedback FIRST (Ahmed 2026-12-14): the button flips
     // to opposite colours with loading logo + welcome text, covering
     // the internal level check — never a dead button, never game UI.
@@ -628,7 +668,7 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
   // Explicit login this entry (new player): story first, before any
   // game UI/naming — queue the full story up to the level limit.
   useEffect(() => {
-    if (!loaded || !user || !signedInThisEntry || storyQueue || entering || awaitStartPlay) return;
+    if (!loaded || !user || !signedInThisEntry || storyQueue || entering || awaitStartPlay || cloudGateBlocksEntry) return;
     if (loreDoneFor === user.uid) return;
     const due = lorePartsDueUpToLevel(playerLevel, seenLoreParts(user.uid));
     if (due.length > 0) {
@@ -637,7 +677,7 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
       setStoryIdx(0);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded, user, signedInThisEntry, playerLevel]);
+  }, [loaded, user, signedInThisEntry, playerLevel, cloudGateBlocksEntry]);
 
   // If the real level arrives while «بدء اللعب» waits, the newly due
   // part plays first — the start screen never hides an owed part.
@@ -683,6 +723,7 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
       setStoryQueue(null);
       setStoryIdx(0);
       setAwaitStartPlay(false);
+      setCloudWaitTimedOutFor(null);
       storyShownThisEntryRef.current = false;
       window.clearTimeout(enterTimerRef.current);
       setAccountKind('unknown');
@@ -952,10 +993,12 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
                     طال الانتظار أكثر من اللازم — الاتصال بخدمات الحساب
                     بطيء. تقدر تدخل دلوقتي وتكمل إعداد حسابك بعدين.
                   </p>
+                  {cloudGateNoteEl}
                   <div className="entry-action-row">
                   <button
                     type="button"
                     onClick={enterKingdom}
+                    disabled={cloudGateBlocksEntry}
                     className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F5C04E] to-[#C9962E] px-4 py-3 text-base font-extrabold text-[#2B2118] shadow-lg transition hover:brightness-110 active:bg-[#0A2A25] active:from-[#0A2A25] active:to-[#0A2A25] active:text-[#F5C04E]"
                   >
                     <Play className="h-5 w-5" />
@@ -1024,10 +1067,12 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
                 />
               </label>
               </div>
+              {cloudGateNoteEl}
               <div className="entry-action-row">
               <button
                 type="button"
                 onClick={submitIdentity}
+                disabled={cloudGateBlocksEntry}
                 className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F5C04E] to-[#C9962E] px-4 py-3 text-base font-extrabold text-[#2B2118] shadow-lg transition hover:brightness-110 active:bg-[#0A2A25] active:from-[#0A2A25] active:to-[#0A2A25] active:text-[#F5C04E]"
               >
                 <Castle className="h-5 w-5" />
@@ -1036,7 +1081,8 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
               <button
                 type="button"
                 onClick={enterKingdom}
-                className="mt-2 w-full px-4 py-2 text-center text-sm font-bold text-[#FBF3DF]/65 underline decoration-[#FBF3DF]/30 underline-offset-4 transition hover:text-[#FBF3DF]"
+                disabled={cloudGateBlocksEntry}
+                className="mt-2 w-full px-4 py-2 text-center text-sm font-bold text-[#FBF3DF]/65 underline decoration-[#FBF3DF]/30 underline-offset-4 transition hover:text-[#FBF3DF] disabled:opacity-50"
               >
                 تخطَّ — بالأسماء الافتراضية
               </button>
@@ -1059,11 +1105,13 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
               <p className="mt-2 text-sm font-semibold text-[#FBF3DF]/75">
                 مملكتك محفوظة في حسابك، وتُفتح على جهاز آخر بعد نجاح المزامنة.
               </p>
+              {cloudGateNoteEl}
               <div className="entry-action-row">
               <button
                 type="button"
                 onClick={enterKingdom}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F5C04E] to-[#C9962E] px-4 py-3 text-base font-extrabold text-[#2B2118] shadow-lg transition hover:brightness-110 active:bg-[#0A2A25] active:from-[#0A2A25] active:to-[#0A2A25] active:text-[#F5C04E]"
+                disabled={cloudGateBlocksEntry}
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F5C04E] to-[#C9962E] px-4 py-3 text-base font-extrabold text-[#2B2118] shadow-lg transition hover:brightness-110 active:bg-[#0A2A25] active:from-[#0A2A25] active:to-[#0A2A25] active:text-[#F5C04E] disabled:opacity-50"
               >
                 <Play className="h-5 w-5" />
                 دخول المملكة

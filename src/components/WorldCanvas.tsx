@@ -258,10 +258,10 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
         window.dispatchEvent(new Event('noor:world-ready'));
       } catch {
         setWebglError(true);
-        // Resolve the loading step too: this surface renders the WebGL
-        // error state itself once the entry gate lifts.
-        window.__noorWorldReady = true;
-        window.dispatchEvent(new Event('noor:world-ready'));
+        // V3.254: failure is its own signal — entry opens with this
+        // fallback surface, but never claims the world is ready.
+        window.__noorWorldError = true;
+        window.dispatchEvent(new Event('noor:world-error'));
       }
 
       return () => {

@@ -32,7 +32,7 @@ const indexes = JSON.parse(
   }>;
 };
 
-ok(GAME_VERSION === 'V3.253', `version stamped V3.253 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.254', `version stamped V3.254 (${GAME_VERSION})`);
 ok(MARKET_LISTINGS_FETCH_LIMIT === 200, 'public listings page size remains 200');
 ok(MY_MARKET_FETCH_LIMIT === 100, 'my listings page size remains 100');
 ok(MY_RECEIPTS_FETCH_LIMIT === 1000, 'receipts page size remains 1000');

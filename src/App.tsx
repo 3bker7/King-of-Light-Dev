@@ -23,6 +23,7 @@ import {
 import { PrayerBanner } from './components/PrayerBanner';
 import { ProvincePanel, ProvincePanelChip } from './components/ProvincePanel';
 import { EntryExperience } from './components/EntryExperience';
+import type { EntryCloudGate } from './components/entryCloudGate';
 import { effectivePlayerLevel } from './game/personalGoals';
 import { SharedWorldOverlay } from './components/SharedWorldOverlay';
 import EntryScreen from './components/EntryScreen';
@@ -779,6 +780,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const [myWorldKingdom, setMyWorldKingdom] = useState<WorldKingdom | null>(null);
   const [cloudSyncStatus, setCloudSyncStatus] =
     useState<CloudSyncStatus>('local-only');
+  // V3.254: entry door gate — settled only when this user's cloud-save
+  // check/download in bootstrapOnlineSession has finished or failed.
+  const [entryCloudGate, setEntryCloudGate] = useState<EntryCloudGate | null>(null);
   const [localSaveFailed, setLocalSaveFailed] = useState(false);
   const [worldBourse, setWorldBourse] = useState<WorldBourse | null>(null);
   const [worldBourseUsedToday, setWorldBourseUsedToday] = useState<
@@ -1220,6 +1224,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         setWorldNewsletter(null);
         setWorldPanelError(null);
         setCloudSyncStatus('local-only');
+        setEntryCloudGate(null);
         worldBourseDayRef.current = null;
       }
     }).then((fn) => {
@@ -1240,6 +1245,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
 
     const bootstrapOnlineSession = async () => {
       setCloudSyncStatus('pending');
+      setEntryCloudGate({ uid: worldUser.uid, status: 'pending' });
       let workingState = latestStateRef.current;
       let cloudReadFailed = false;
 
@@ -1260,6 +1266,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           // A failed read is not proof of absence: do not grant a fresh
           // kingdom, claim the slot, or upload the stranger's local save.
           setCloudSyncStatus('failed');
+          setEntryCloudGate({ uid: worldUser.uid, status: 'failed' });
           setAuthError('تعذر قراءة حفظك السحابي — لم نغيّر مملكتك، حاول تاني');
           return;
         }
@@ -1275,6 +1282,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           );
           if (settledCloud.absenceWindow.pending) {
             setCloudSyncStatus('local-only');
+            setEntryCloudGate({ uid: worldUser.uid, status: 'failed' });
             return;
           }
           if (settledCloud.awayReport) setAwayReport(settledCloud.awayReport);
@@ -1313,6 +1321,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         if (cloudDownload.status === 'failed') {
           cloudReadFailed = true;
           setCloudSyncStatus('failed');
+          setEntryCloudGate({ uid: worldUser.uid, status: 'failed' });
           setAuthError('تعذر قراءة حفظك السحابي — مملكتك على الجهاز كما هي');
         }
         if (cloudDownload.status === 'newer') {
@@ -1327,6 +1336,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           );
           if (settledCloud.absenceWindow.pending) {
             setCloudSyncStatus('local-only');
+            setEntryCloudGate({ uid: worldUser.uid, status: 'failed' });
             return;
           }
           if (settledCloud.awayReport) setAwayReport(settledCloud.awayReport);
@@ -1344,6 +1354,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         // cloud, already theirs, or an unmarked guest kingdom converted
         // by this first sign-in — so mark it theirs.
         writeCloudSlotOwnerUid(worldUser.uid);
+      }
+
+      // V3.254: check/download/apply settled — the entry door may open
+      // now (a failed read above stays failed and visible there).
+      if (!cloudReadFailed) {
+        setEntryCloudGate({ uid: worldUser.uid, status: 'ready' });
       }
 
       // Honest sync status: hydration finishing is not proof of a cloud
@@ -4818,7 +4834,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       {/* Entry experience (2026-12-05): animated loading + login gate.
           Pure overlay — never touches GameState or saves; unmounts itself
           once the player enters. */}
-      <EntryExperience onEntered={() => setEntered(true)} playerLevel={effectivePlayerLevel(state.level, state.personalGoal?.level ?? 1)} />
+      <EntryExperience entryCloudGate={entryCloudGate} onEntered={() => setEntered(true)} playerLevel={effectivePlayerLevel(state.level, state.personalGoal?.level ?? 1)} />
     </div>
   );
 }
