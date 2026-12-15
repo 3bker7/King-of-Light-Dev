@@ -85,6 +85,7 @@ export const CURATED = [
   'tests/v3267-marriage-housing-capacity-test.ts',
   'tests/v3268-material-request-rematch-honesty-test.ts',
   'tests/v3269-settings-save-honesty-test.ts',
+  'tests/v3270-water-hunger-reason-test.ts',
 ];
 
 function allLegacy() {

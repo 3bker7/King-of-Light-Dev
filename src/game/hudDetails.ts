@@ -1,3 +1,5 @@
+import { HUNGER_SATISFACTION_CAP } from './constants';
+import { HUNGER_AVG_SCORE_THRESHOLD } from './needs';
 import { computeStaffing, makeSlotKey } from './production';
 import { ledgerEntrySilver, ledgerMemoSilver } from './goldLedger';
 import { computeEmploymentCounts } from './workerCounts';
@@ -77,7 +79,7 @@ export type SatisfactionFixTarget =
   | { kind: 'gold' };
 
 export interface SatisfactionReason {
-  id: 'food' | 'water' | 'housing' | 'employment' | 'entertainment' | 'arrears';
+  id: 'food' | 'hunger' | 'water' | 'housing' | 'employment' | 'entertainment' | 'arrears';
   labelAr: string;
   /** Real 0..100 component score from the engine. */
   score: number;
@@ -118,6 +120,7 @@ export function satisfactionReasons(
   const reasons: SatisfactionReason[] = [];
   const { needs, cubes } = state;
 
+  const foodFix = placeOrBuild(cubes, ['shop', 'grand_market', 'bakery'], 'shop');
   reasons.push({
     id: 'food',
     labelAr: 'الأكل',
@@ -128,18 +131,62 @@ export function satisfactionReasons(
         : `الأكل واصل ${Math.round(needs.food)} من 100.`,
     adviceAr:
       'ابنِ محل أكل أو مخبز، وخلي القمح والطحين والخبز متوفرين.',
-    fix: placeOrBuild(cubes, ['shop', 'grand_market', 'bakery'], 'shop'),
+    fix: foodFix,
   });
+  // V3.270: the hunger cap is its own reason. The engine caps
+  // satisfaction at HUNGER_SATISFACTION_CAP when hungerFlag is set or
+  // the food score is under HUNGER_AVG_SCORE_THRESHOLD
+  // (computeNeedsAndSatisfaction) — the food row alone never said so.
+  if (
+    state.population > 0 &&
+    (state.hungerFlag || needs.food < HUNGER_AVG_SCORE_THRESHOLD)
+  ) {
+    reasons.push({
+      id: 'hunger',
+      labelAr: 'الجوع',
+      score: HUNGER_SATISFACTION_CAP,
+      reasonAr: `الجوع قافل الرضا عند ${HUNGER_SATISFACTION_CAP} كحد أقصى لحد ما الأكل يوصل للناس.`,
+      adviceAr:
+        'ابنِ محل أكل أو مخبز، وخلي القمح والطحين والخبز متوفرين.',
+      fix: foodFix,
+    });
+  }
+  // V3.270: name the real water fault — no well, a stopped well, or
+  // an operating well whose stored water does not cover the people
+  // are three different problems with three different fixes. A well
+  // operates when it stands non-degraded (hasRealWaterSource).
+  const wells = cubes.filter(
+    (c) =>
+      c.owner === 'player' &&
+      (c.themeId === 'well' || c.secondThemeId === 'well')
+  );
+  const operatingWell = wells.find((c) => !c.degraded);
+  const waterScore = Math.round(needs.water);
   reasons.push({
     id: 'water',
     labelAr: 'الماء',
-    score: Math.round(needs.water),
+    score: waterScore,
     reasonAr:
-      needs.water <= 0
+      wells.length === 0
         ? 'مفيش بئر ماء للناس.'
-        : `الماء واصل ${Math.round(needs.water)} من 100.`,
-    adviceAr: 'ابنِ بئر قريب من البيوت، وزوّد الآبار مع زيادة السكان.',
-    fix: placeOrBuild(cubes, ['well'], 'well'),
+        : !operatingWell
+          ? 'البئر موجود بس واقف ومش شغال.'
+          : waterScore <= 0
+            ? 'البئر موجود وشغال، بس الماء المخزن مش مكفي الناس.'
+            : waterScore < 100
+              ? `البئر موجود وشغال، بس الماء واصل ${waterScore} من 100 ومش مكفي كل الناس.`
+              : `الماء واصل ${waterScore} من 100.`,
+    adviceAr:
+      wells.length === 0
+        ? 'ابنِ بئر قريب من البيوت، وزوّد الآبار مع زيادة السكان.'
+        : !operatingWell
+          ? 'صلّح البئر الواقف، أو ابنِ بئر جديد قريب من البيوت.'
+          : 'زوّد الآبار مع زيادة السكان عشان الماء المخزن يكفي الناس.',
+    fix: operatingWell
+      ? { kind: 'cube', cubeId: operatingWell.id }
+      : wells.length > 0
+        ? { kind: 'cube', cubeId: wells[0].id }
+        : { kind: 'build', themeId: 'well' },
   });
   reasons.push({
     id: 'housing',
