@@ -249,7 +249,11 @@ function buildTradingKingdom(state: GameState): { privateShop: number | null; cr
   if (empty.length < 2 || adults.length < 2) return { privateShop: null, crownCafe: null };
   // THE FOUR THAT LET IT LIVE, before the two that let it trade.
   const at = (col: number, row: number) => state.cubes.find((c) => c.col === col && c.row === row);
+  // THE LADDER (a construction dial, not the model's behaviour): REMOVE names living buildings to take away, so the
+  // question "what makes the band reachable" can be answered one building at a time instead of argued.
+  const remove = new Set((process.env.REMOVE ?? '').split(',').map((x) => x.trim()).filter(Boolean));
   for (const [col, row, themeId] of [[9, 9, 'well'], [9, 10, 'sea'], [9, 11, 'farm'], [11, 11, 'house']] as any[]) {
+    if (remove.has(themeId)) continue;
     const cube: any = at(col, row) ?? empty.shift();
     if (cube) { cube.themeId = themeId; cube.builtAt = 1; }
   }
@@ -263,7 +267,8 @@ function buildTradingKingdom(state: GameState): { privateShop: number | null; cr
   const shopCube = emptyLeft[1] ?? crownShopCube;
   const shopSlotIsSecond = false;
   if (!shopCube || !cafeCube) return { privateShop: null, crownCafe: null };
-  shopCube.themeId = 'shop'; shopCube.builtAt = 1;
+  if (process.env.NO_SHOP === '1') { /* crown-only kingdom: the plot keeps whatever it had */ }
+  else { shopCube.themeId = 'shop'; shopCube.builtAt = 1; }
   cafeCube.themeId = 'cafe';
   cafeCube.builtAt = 1;
 
@@ -324,6 +329,19 @@ for (const seed of seeds) {
     state = { ...state, salarySystem: { ...state.salarySystem, mode: 'monthly' as any } };
   }
   const built = buildTradingKingdom(state);
+  // THE POST DIAL: how many crown posts the kingdom pays. Clearing the building alone does nothing, because a seated
+  // worker keeps his post whatever the building's theme says, so the worker is unseated too.
+  if (process.env.POSTS !== undefined) {
+    const keep = Math.max(0, Number(process.env.POSTS) || 0);
+    // CROWN posts only: a cube with a private owner is the private employer and is not part of the crown's wage bill.
+    const staffed = state.cubes.filter((c) => c.owner === 'player' && c.themeId !== null && c.themeId !== 'house' && c.themeId !== 'palace' && (c as any).privateOwnerId === null);
+    staffed.sort((a, b) => (a.id === built.crownCafe ? -1 : b.id === built.crownCafe ? 1 : 0));
+    const drop = new Set(staffed.slice(keep).map((c) => c.id));
+    for (const cube of state.cubes) if (drop.has(cube.id)) { cube.themeId = null; cube.secondThemeId = null; cube.builtAt = null; }
+    for (const c of state.citizens) if (c.jobCubeId !== null && c.jobCubeId !== undefined && drop.has(c.jobCubeId)) {
+      c.jobCubeId = null; c.jobSlot = null; c.jobThemeId = null; c.employerId = null;
+    }
+  }
   const goldAtStart = worldGold(state);
   let shopSales = 0;
   // Gold that leaves the kingdom to pay the outside supplier. Recorded so the world gold check reads
