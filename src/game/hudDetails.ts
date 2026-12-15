@@ -8,7 +8,7 @@ import { HUNGER_AVG_SCORE_THRESHOLD } from './needs';
 import { arrearsSatisfactionPenalty } from './people';
 import { istisnaOverdue } from './construction';
 import { computeStaffing, makeSlotKey } from './production';
-import { ledgerEntrySilver, ledgerMemoSilver } from './goldLedger';
+import { isTreasuryLedgerEntry, ledgerEntrySilver, ledgerMemoSilver } from './goldLedger';
 import { computeEmploymentCounts } from './workerCounts';
 import type { Cube, GameState, LedgerEntry, ThemeId } from './types';
 
@@ -46,9 +46,7 @@ export function goldLedgerSummary(
   // V3.224 (Instinct playtest): this panel is the TREASURY ledger.
   // Opening endowments for palace/bank/citizens and non-treasury
   // transfers (logged at 0) must not inflate treasury in/out totals.
-  const entries = all.filter(
-    (e) => e && typeof e.labelAr === 'string' && e.labelAr.includes('خزينة المملكة')
-  );
+  const entries = all.filter((e) => isTreasuryLedgerEntry(e));
   let inSilver = 0;
   let outSilver = 0;
   for (const e of all) {

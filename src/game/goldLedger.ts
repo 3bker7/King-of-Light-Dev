@@ -20,6 +20,22 @@ export const ACCOUNT_LABELS_AR: Record<GoldAccount, string> = {
   bank: 'بنك الشعب',
 };
 
+/**
+ * V3.280: is this row a treasury cash movement? Classification by
+ * kind first: palace_funding is the People's Palace valve topping
+ * the treasury up for wages — real money INTO the treasury whose
+ * label ('تغطية قصر الشعب لعجز الخزينة') never contained the
+ * treasury name, so text-only matching hid it from treasury totals.
+ */
+export function isTreasuryLedgerEntry(
+  entry: LedgerEntry | null | undefined
+): boolean {
+  if (!entry) return false;
+  if (entry.kind === 'palace_funding') return true;
+  return typeof entry.labelAr === 'string' &&
+    entry.labelAr.includes(ACCOUNT_LABELS_AR.treasury);
+}
+
 export interface GoldStateSlice {
   gold: number;
   treasurySilver?: number;
@@ -184,7 +200,7 @@ export function trimLedgerEntries(
     const cash = ledgerEntrySilver(evicted);
     if (cash > 0) cp.inSilver += cash;
     else if (cash < 0) cp.outSilver += -cash;
-    if (typeof evicted.labelAr === 'string' && evicted.labelAr.includes('خزينة المملكة')) {
+    if (isTreasuryLedgerEntry(evicted)) {
       if (cash > 0) cp.treasuryInSilver += cash;
       else if (cash < 0) cp.treasuryOutSilver += -cash;
     }

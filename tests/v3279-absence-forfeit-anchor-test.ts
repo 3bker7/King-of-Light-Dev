@@ -1,4 +1,4 @@
-// V3.279 — forfeiting an untrusted absence must never let that same
+// V3.280 — forfeiting an untrusted absence must never let that same
 // window settle later. Offline, there is no honest trusted timestamp
 // to stamp at the click, so the save carries a pending-anchor mark:
 // the first later trusted sample becomes the new anchor and grants
@@ -42,7 +42,7 @@ const saved = serializeGameState(anchored, T0);
 saved.lastSavedAt = T0;
 saved.trustedSavedAt = T0;
 
-check('version stamp V3.279', GAME_VERSION === 'V3.279', GAME_VERSION);
+check('version stamp V3.280', GAME_VERSION === 'V3.280', GAME_VERSION);
 
 // The defect path: trusted anchor exists, return is disconnected, so
 // the gate is pending and the player chooses to enter without the

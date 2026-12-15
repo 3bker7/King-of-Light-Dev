@@ -1,4 +1,4 @@
-// V3.279 — one effective player level for player/objective reads.
+// V3.280 — one effective player level for player/objective reads.
 // Kingdom progression (state.level) is capped at 2 and the goal-XP
 // track can run ahead; HUD/story already showed max(both), while the
 // main-objectives list filtered by state.level alone. Main objectives
@@ -35,7 +35,7 @@ const mainObjectiveLevelFromState = (personalGoals as any).mainObjectiveLevelFro
   | ((s: GameState) => number)
   | undefined;
 
-check('version stamp V3.279', GAME_VERSION === 'V3.279', GAME_VERSION);
+check('version stamp V3.280', GAME_VERSION === 'V3.280', GAME_VERSION);
 check('one state helper exists', typeof playerLevelFromState === 'function');
 check('main-objective helper exists', typeof mainObjectiveLevelFromState === 'function');
 check('kingdom 2 + XP 1 reads level 2',
