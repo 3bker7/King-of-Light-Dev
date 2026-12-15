@@ -1,4 +1,4 @@
-// V3.295 — owner law: cubes are data units the player never sees.
+// V3.296 — owner law: cubes are data units the player never sees.
 // The word «مكعب» (and plurals) must not appear in any player-facing
 // text: src/ strings and index.html. Logic/numbers unchanged.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -14,7 +14,7 @@ const check = (n: string, c: boolean, d = '') => {
 const root = new URL('..', import.meta.url).pathname;
 const read = (p: string) => readFileSync(join(root, p), 'utf8');
 
-check('version stamp V3.295', GAME_VERSION === 'V3.295', GAME_VERSION);
+check('version stamp V3.296', GAME_VERSION === 'V3.296', GAME_VERSION);
 
 // Scan every source file + index.html for the forbidden word.
 const offenders: string[] = [];

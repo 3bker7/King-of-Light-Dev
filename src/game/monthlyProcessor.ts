@@ -2837,6 +2837,8 @@ export function runMonthlyProcessor(
         citizenWealth,
         population,
         satisfaction: observedSatisfaction,
+        needs: boundaryNeeds.needs,
+        hungerFlag: Boolean(input.hungerFlag),
         provinces: nextProvinces,
         provinceEvents: nextProvinceEvents,
         pendingArrivals: nextPendingArrivals,

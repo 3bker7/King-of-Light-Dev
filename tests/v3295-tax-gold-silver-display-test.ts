@@ -1,4 +1,4 @@
-// V3.295 — every player-facing tax amount reads gold+silver like the
+// V3.296 — every player-facing tax amount reads gold+silver like the
 // gold ledger, never a bare decimal gold. Display only; no math change.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -13,7 +13,7 @@ const check = (n: string, c: boolean, d = '') => {
 const root = new URL('..', import.meta.url).pathname;
 const read = (p: string) => readFileSync(join(root, p), 'utf8');
 
-check('version stamp V3.295', GAME_VERSION === 'V3.295', GAME_VERSION);
+check('version stamp V3.296', GAME_VERSION === 'V3.296', GAME_VERSION);
 check('decimal gold reads gold+silver', formatGoldAmountAr(12.34) === '12 ذهب و34 فضة', formatGoldAmountAr(12.34));
 check('whole gold stays whole', formatGoldAmountAr(8) === '8 ذهب', formatGoldAmountAr(8));
 check('silver-only reads silver', formatGoldAmountAr(0.4) === '40 فضة', formatGoldAmountAr(0.4));

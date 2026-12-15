@@ -237,6 +237,20 @@ function focusLabelForLine(
  * remedy. Shared by the monthly briefing and the daily report, so a
  * remedy behaves the same in both.
  */
+// V3.296: stored lines are judged against the CURRENT kingdom at
+// render — a resolved cause drops its line instead of advising
+// yesterday's problem. Event lines stay historical, unfiltered.
+function currentAdvisorState(state: GameState) {
+  return {
+    arrears: state.arrears,
+    satisfaction: state.satisfaction,
+    gold: state.gold,
+    inflationIndex: state.inflationIndex,
+    citizenWealth: state.citizenWealth,
+    totalMonths: state.totalMonths,
+  };
+}
+
 function BriefingLineList({
   lines,
   state,
@@ -981,7 +995,7 @@ export function AdvisorOverlay({
                       </div>
                     ) : (
                       <BriefingLineList
-                        lines={dailyReport.briefing.missing}
+                        lines={filterStaleAdvisorLines(dailyReport.briefing.missing, state.cubes, state.population, state.citizens, currentAdvisorState(state))}
                         state={state}
                         hasClinic={hasClinic}
                         isDeveloper={isDeveloper}
@@ -1000,7 +1014,7 @@ export function AdvisorOverlay({
                       </div>
                     ) : (
                       <BriefingLineList
-                        lines={dailyReport.briefing.guidance}
+                        lines={filterStaleAdvisorLines(dailyReport.briefing.guidance, state.cubes, state.population, state.citizens, currentAdvisorState(state))}
                         state={state}
                         hasClinic={hasClinic}
                         isDeveloper={isDeveloper}
@@ -1328,7 +1342,7 @@ export function AdvisorOverlay({
                   <div className="p-3 rounded-lg bg-[#F7EED8] border border-[#E7D8B4] text-[#4F3F2B] font-bold leading-relaxed">
                     ملخص المملكة بيجهز أول كل شهر.
                   </div>
-                ) : filterStaleAdvisorLines(state.advisorBriefing.lines, state.cubes, state.population, state.citizens).length === 0 ? (
+                ) : filterStaleAdvisorLines(state.advisorBriefing.lines, state.cubes, state.population, state.citizens, currentAdvisorState(state)).length === 0 ? (
                   <div className="p-3 rounded-lg bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] font-extrabold flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
                     <span>الأوضاع مستقرة حالياً — لا توجد تنبيهات عاجلة في المملكة.</span>
@@ -1336,7 +1350,7 @@ export function AdvisorOverlay({
                 ) : (
                   <div className="space-y-2">
                     <BriefingLineList
-                      lines={filterStaleAdvisorLines(state.advisorBriefing.lines, state.cubes, state.population, state.citizens)}
+                      lines={filterStaleAdvisorLines(state.advisorBriefing.lines, state.cubes, state.population, state.citizens, currentAdvisorState(state))}
                       state={state}
                       hasClinic={hasClinic}
                         isDeveloper={isDeveloper}

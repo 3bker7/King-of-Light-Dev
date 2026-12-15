@@ -4178,6 +4178,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           // The satisfaction as last evaluated (one tick ago) — the
           // tick recomputes it from this same state just below.
           satisfaction: state.satisfaction,
+          needs: state.needs,
           hungerFlag: nextHungerFlag,
           taxPolicy: state.taxPolicy,
           citizenWealth: nextCitizenWealth,

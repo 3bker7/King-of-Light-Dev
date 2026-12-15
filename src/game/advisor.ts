@@ -39,6 +39,7 @@ import { buildThemeRemedy, remedyLabelForAction } from './remedies';
 import { adviceAvailability } from './adviceAvailability';
 import { playerLevelFromState } from './personalGoals';
 import { computeEmploymentCounts } from './workerCounts';
+import { satisfactionReasons } from './hudDetails';
 import { STRINGS } from './strings';
 import { describeKingdomPath, economicPathShares, pathEffects } from './pathMemory';
 import { auditDependenceNetwork, buildDependenceEdges, describeDependenceAr, describeKingdomIdentityAr, judgeJusticeStop, seatCaptureShare } from './kingdomIdentity';
@@ -62,6 +63,7 @@ import type {
   LedgerEntry,
   LedgerKind,
   MarketStoryEntry,
+  NeedsBreakdown,
   OfficeFax,
   OfficeFaxStatus,
   PeoplesBank,
@@ -140,22 +142,118 @@ export function foodSourceState(
   return { exists, working, idleCubeId };
 }
 
+export interface AdvisorCurrentState {
+  arrears?: number;
+  satisfaction?: number;
+  gold?: number;
+  inflationIndex?: number;
+  citizenWealth?: number;
+  totalMonths?: number;
+}
+
+/**
+ * V3.296: a stored briefing line is advice about the month/day it
+ * was written — when its cause has since resolved, showing it
+ * again is stale counsel. Lines whose driving condition no longer
+ * holds in the CURRENT state are dropped at render; historical
+ * event lines are never passed through here. A condition the
+ * caller did not supply keeps its line (never guess a resolution).
+ */
 export function filterStaleAdvisorLines(
   lines: readonly BriefLine[],
   cubes: Cube[],
   population: number,
-  citizens: Citizen[]
+  citizens: Citizen[],
+  current: AdvisorCurrentState = {}
 ): BriefLine[] {
   const food = foodSourceState(cubes, population, citizens);
   const hasWell = cubes.some(
     (c) => c.owner === 'player' && (c.themeId === 'well' || c.secondThemeId === 'well')
   );
+  const housingQueue =
+    current.totalMonths !== undefined
+      ? getHousingQueue(citizens, current.totalMonths).length
+      : null;
+  const employment =
+    current.totalMonths !== undefined && citizens.length >= 5
+      ? computeEmploymentCounts(cubes, citizens, current.totalMonths)
+      : null;
+  const unemployedShare =
+    employment && citizens.length > 0
+      ? employment.unemployed / citizens.length
+      : null;
+  const avgCitizenWealth =
+    current.citizenWealth !== undefined
+      ? Math.floor(current.citizenWealth / Math.max(1, population))
+      : null;
   return lines.filter((line) => {
-    if (food.working && /لا مصدر طعام|مصدر الطعام موجود لكنه بلا عمال/.test(line.textAr)) return false;
-    if (food.exists && /لا مصدر طعام بعد/.test(line.textAr)) return false;
-    if (hasWell && /الماء يكفي|ابنِ بئراً|لا مصدر مياه/.test(line.textAr)) return false;
+    const t = line.textAr;
+    if (food.working && /لا مصدر طعام|مصدر الطعام موجود لكنه بلا عمال/.test(t)) return false;
+    if (food.exists && /لا مصدر طعام بعد/.test(t)) return false;
+    if (hasWell && /الماء يكفي|ابنِ بئراً|لا مصدر مياه/.test(t)) return false;
+    if (current.arrears !== undefined && current.arrears <= 0 &&
+      /متأخرات رواتب|متأخرات أجور/.test(t)) return false;
+    if (housingQueue !== null && housingQueue < 5 &&
+      /طابور الإسكان|أسر بلا بيوت/.test(t)) return false;
+    if (unemployedShare !== null && unemployedShare < 0.34 &&
+      /بلا عمل/.test(t)) return false;
+    if (current.inflationIndex !== undefined && current.inflationIndex <= 130 &&
+      /مؤشر الغلاء/.test(t)) return false;
+    if (current.satisfaction !== undefined && current.satisfaction < 75 &&
+      /الشعب راضٍ|رضا الشعب في قمته/.test(t)) return false;
+    if (current.satisfaction !== undefined && current.satisfaction >= 75 &&
+      /أكبر سبب نازل/.test(t)) return false;
+    if (current.gold !== undefined && current.gold <= 3000 &&
+      /الخزينة ممتلئة|ذهب الخزينة يفيض/.test(t)) return false;
+    if (avgCitizenWealth !== null && (avgCitizenWealth >= 20 || population < 10) &&
+      /جيوب المواطنين شبه فارغة|الشعب فقير/.test(t)) return false;
     return true;
   });
+}
+
+/**
+ * V3.296: when satisfaction is under the content line, the advisor
+ * names the single biggest real cause — the weakest component of
+ * the engine's own needs breakdown (satisfactionReasons, the same
+ * source the satisfaction panel reads) — with its recorded reason
+ * and its fix, instead of a generic satisfaction remark. Silent
+ * when every component is whole: then no component cause exists
+ * to name, and none is invented.
+ */
+export function satisfactionCauseLine(input: {
+  satisfaction: number;
+  needs?: NeedsBreakdown;
+  cubes: Cube[];
+  citizens: Citizen[];
+  totalMonths: number;
+  arrears: number;
+  population: number;
+  hungerFlag?: boolean;
+  constructionIstisna?: ConstructionIstisna;
+}): BriefLine | null {
+  if (input.satisfaction >= 75 || !input.needs) return null;
+  const worst = satisfactionReasons({
+    needs: input.needs,
+    cubes: input.cubes,
+    citizens: input.citizens,
+    totalMonths: input.totalMonths,
+    arrears: input.arrears,
+    population: input.population,
+    hungerFlag: Boolean(input.hungerFlag),
+    constructionIstisna: input.constructionIstisna as ConstructionIstisna,
+  })[0];
+  if (!worst || worst.score >= 100) return null;
+  const action: AdvisorAction =
+    worst.fix.kind === 'build'
+      ? { type: 'arm_theme', themeId: worst.fix.themeId as ThemeId }
+      : worst.fix.kind === 'cube'
+        ? { type: 'focus_cube', cubeId: worst.fix.cubeId }
+        : { type: 'none' };
+  return {
+    severity: input.satisfaction < 50 ? 'high' : 'medium',
+    textAr: `رضا الشعب ${input.satisfaction} — أكبر سبب نازل بيه: ${worst.labelAr} (${worst.score} من 100). ${worst.reasonAr} الحل: ${worst.adviceAr}`,
+    action,
+  };
 }
 
 /** Days the REAL food stock (FOOD_RESOURCES only) feeds the people. */
@@ -213,7 +311,7 @@ export function pickAdvisorSurplusResource(
   return best;
 }
 
-// ── First-minute guidance (V3.288, Instinct defect on V3.285) ─────
+// ── First-minute guidance (V3.289, Instinct defect on V3.285) ─────
 // After the story the map gave a new player no first step: no
 // «ابدأ من هنا», the advisor showed statistics with no named step,
 // and the loudest tappable things were land-price signs, so the
@@ -722,6 +820,10 @@ export interface AdvisorBriefingInput {
   // the one effective player level the build dock and remedy guard read). Absent
   // means level 1, so a locked building is never advised by default.
   playerLevel?: number;
+  // V3.296: the engine needs breakdown behind satisfaction, so a
+  // low-satisfaction line can name its biggest real cause.
+  needs?: NeedsBreakdown;
+  hungerFlag?: boolean;
 }
 
 // V3.246/V3.257: a cause may only become a current step when the
@@ -1046,7 +1148,20 @@ export function computeAdvisorBriefing(
     });
   }
 
-  // 9. satisfaction >= 75 -> positive
+  // 9. satisfaction: content -> positive; under the line -> name
+  // the biggest real cause and its fix (V3.296), never generic.
+  const satisfactionCause = satisfactionCauseLine({
+    satisfaction: input.satisfaction,
+    needs: input.needs,
+    cubes: input.cubes,
+    citizens: input.citizens,
+    totalMonths: input.totalMonths,
+    arrears: input.arrears,
+    population: input.population,
+    hungerFlag: input.hungerFlag,
+    constructionIstisna: input.constructionIstisna,
+  });
+  if (satisfactionCause) lines.push(satisfactionCause);
   if (input.satisfaction >= 75) {
     lines.push({
       severity: 'positive',
@@ -1739,6 +1854,8 @@ export interface DailyBriefingInput {
   // Absent means level 1, so a locked building is never advised
   // in the daily text by default.
   playerLevel?: number;
+  // V3.296: same needs breakdown the monthly briefing reads.
+  needs?: NeedsBreakdown;
 }
 
 // Food-source / days-of-stock truth lives in foodSourceState +
@@ -2276,6 +2393,18 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       action: { type: 'none' },
     });
   }
+  const dailySatisfactionCause = satisfactionCauseLine({
+    satisfaction: input.satisfaction,
+    needs: input.needs,
+    cubes: input.cubes,
+    citizens: input.citizens,
+    totalMonths: input.totalMonths,
+    arrears: input.arrears,
+    population: input.population,
+    hungerFlag: input.hungerFlag,
+    constructionIstisna: input.constructionIstisna,
+  });
+  if (dailySatisfactionCause) guidance.push(dailySatisfactionCause);
   if (input.satisfaction >= 75) {
     guidance.push({
       severity: 'positive',
