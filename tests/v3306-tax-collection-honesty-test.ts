@@ -1,4 +1,4 @@
-// V3.308 — tax collection honesty: the project tax statement splits
+// V3.309 — tax collection honesty: the project tax statement splits
 // WHY part was not collected (kingdom compliance shortfall vs the
 // owner's protected reserve) from the settlement's own stored
 // numbers; older rows declare the split unknown; uncollected tax is
@@ -14,7 +14,7 @@ import {
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.308', `version stamped V3.308 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.309', `version stamped V3.309 (${GAME_VERSION})`);
 
 const row = (patch: Partial<ProjectTaxStatement> = {}): ProjectTaxStatement => ({
   cubeId: 1, themeId: 'bakery' as ProjectTaxStatement['themeId'], ownerId: 7,

@@ -124,6 +124,7 @@ export const CURATED = [
   'tests/v3306-tax-collection-honesty-test.ts',
   'tests/v3307-minister-honesty-test.ts',
   'tests/v3308-graphics-quality-honesty-test.ts',
+  'tests/v3309-kings-coin-funding-reserve-spend-test.ts',
 ];
 
 function allLegacy() {

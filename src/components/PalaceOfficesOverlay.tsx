@@ -21,7 +21,7 @@ import {
 } from '../game/houses';
 import { ADULT_AGE_YEARS, ageYears } from '../game/citizens';
 import { CHAIN_INTRO_CARDS } from '../game/chains';
-import { kingsCoinLines } from '../game/kingsCoin';
+import { kingsCoinFundingView, kingsCoinLines } from '../game/kingsCoin';
 import { ministerStatusView } from '../game/minister';
 import {
   formatEstateDistributionAr,
@@ -696,7 +696,7 @@ export function PalaceOfficesOverlay({
               <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="font-extrabold text-[#2B2118]">
-                    عملة الملك — الصندوقان
+                    عملة الملك — تمويل واحتياطي وصرف
                   </span>
                   {kingsCoinCard && state.kingsCoin.unlocked && (
                     <button
@@ -715,6 +715,16 @@ export function PalaceOfficesOverlay({
                     <div>{kingsCoinCard.helpAr}</div>
                   </div>
                 )}
+                <div className="space-y-1">
+                  {kingsCoinFundingView(state.kingsCoin).linesAr.map((line) => (
+                    <div
+                      key={line}
+                      className="text-[11px] font-bold text-[#4F3F2B]"
+                    >
+                      {line}
+                    </div>
+                  ))}
+                </div>
                 <div className="space-y-1">
                   {kingsCoinLines(state.kingsCoin).map((line) => (
                     <div

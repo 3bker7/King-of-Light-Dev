@@ -456,7 +456,7 @@ export function BuildDock({
             type="button"
             aria-pressed={payWithCoins}
             onClick={() => onSetPayWithCoins?.(!payWithCoins)}
-            title="ادفع جزءًا من تكلفة البناء بعملات الملك"
+            title="ادفع بعملات الملك حتى نصف كلفة البناء أو الأرض مع مبناها — العملات بتتحرق وذهبها بيطلع من الاحتياطي"
             className={`px-2.5 py-2 rounded-xl border text-[11px] font-extrabold shadow-md transition-colors ${
               payWithCoins
                 ? 'bg-[#8A5F12] border-[#A9761B] text-white'
