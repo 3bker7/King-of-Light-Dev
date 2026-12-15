@@ -116,43 +116,43 @@ const silver = (n: number): Array<[OpenGoalRewardKind, number]> => [['silverPerC
 const coins = (n: number): Array<[OpenGoalRewardKind, number]> => [['coins', n]];
 export const DAILY_GOAL_POOL: DailyGoalDef[] = [
   { id: 'login', category: 'anchor', labelAr: 'دخول المملكة اليوم', target: 1, rewards: silver(10), progress: () => 1 },
-  { id: 'play60', category: 'anchor', labelAr: 'دخول ولعب ساعة على الأقل', target: 60, rewards: coins(1), optional: true, progress: (_s, c) => c.playedMin },
+  { id: 'play60', category: 'anchor', labelAr: 'العب ساعة اليوم', target: 60, rewards: coins(1), optional: true, progress: (_s, c) => c.playedMin },
   { id: 'play5', category: 'play', labelAr: 'لعب 5 دقائق', target: 5, rewards: coins(0.1), optional: true, progress: (_s, c) => c.playedMin },
   { id: 'play10', category: 'play', labelAr: 'لعب 10 دقائق', target: 10, rewards: coins(0.2), optional: true, progress: (_s, c) => c.playedMin },
   { id: 'play30', category: 'play', labelAr: 'لعب 30 دقيقة', target: 30, rewards: coins(0.3), optional: true, progress: (_s, c) => c.playedMin },
   { id: 'play45', category: 'play', labelAr: 'لعب 45 دقيقة', target: 45, rewards: coins(0.5), optional: true, progress: (_s, c) => c.playedMin },
-  { id: 'actions5', category: 'manage', labelAr: '5 أفعال إدارة', target: 5, rewards: silver(10), progress: (s) => s.dailyActions },
-  { id: 'actions10', category: 'manage', labelAr: '10 أفعال إدارة', target: 10, rewards: silver(10), progress: (s) => s.dailyActions },
-  { id: 'actions20', category: 'manage', labelAr: '20 فعل إدارة', target: 20, rewards: silver(20), progress: (s) => s.dailyActions },
-  { id: 'actions30', category: 'manage', labelAr: '30 فعل إدارة', target: 30, rewards: coins(0.2), progress: (s) => s.dailyActions },
-  { id: 'actions50', category: 'manage', labelAr: '50 فعل إدارة', target: 50, rewards: coins(0.5), progress: (s) => s.dailyActions },
-  { id: 'kinds3', category: 'manage', labelAr: '3 أنواع أفعال مختلفة', target: 3, rewards: silver(10), progress: (s) => s.dailyKinds.length },
-  { id: 'kinds5', category: 'manage', labelAr: '5 أنواع أفعال مختلفة', target: 5, rewards: silver(15), progress: (s) => s.dailyKinds.length },
-  { id: 'kinds7', category: 'manage', labelAr: '7 أنواع أفعال مختلفة', target: 7, rewards: coins(0.3), progress: (s) => s.dailyKinds.length },
-  { id: 'kinds10', category: 'manage', labelAr: '10 أنواع أفعال مختلفة', target: 10, rewards: coins(0.5), progress: (s) => s.dailyKinds.length },
-  { id: 'collect10', category: 'collect', labelAr: 'جمع 10 موارد — أي مورد', target: 10, rewards: silver(10), progress: (s) => s.collectedDay },
-  { id: 'collect25', category: 'collect', labelAr: 'جمع 25 مورداً — أي مورد', target: 25, rewards: silver(15), progress: (s) => s.collectedDay },
-  { id: 'collect-day', category: 'collect', labelAr: 'جمع 50 مورداً — أي مورد', target: 50, rewards: [['coins', 0.5], ['silverPerCitizen', 25]], progress: (s) => s.collectedDay },
-  { id: 'collect75', category: 'collect', labelAr: 'جمع 75 مورداً — أي مورد', target: 75, rewards: coins(0.7), progress: (s) => s.collectedDay },
-  { id: 'collect100', category: 'collect', labelAr: 'جمع 100 مورد — أي مورد', target: 100, rewards: [['coins', 0.7], ['silverPerCitizen', 25]], progress: (s) => s.collectedDay },
-  { id: 'local-trade', category: 'trade', labelAr: 'تجارة محلية واحدة', target: 1, rewards: silver(15), progress: (s) => s.dailyLocalTrades },
-  { id: 'local-trade2', category: 'trade', labelAr: 'تجارتان محليتان', target: 2, rewards: silver(25), progress: (s) => s.dailyLocalTrades },
-  { id: 'local-trade3', category: 'trade', labelAr: '3 تجارات محلية', target: 3, rewards: coins(0.3), progress: (s) => s.dailyLocalTrades },
-  { id: 'local-trade5', category: 'trade', labelAr: '5 تجارات محلية', target: 5, rewards: coins(0.5), progress: (s) => s.dailyLocalTrades },
-  { id: 'trade-player-day', category: 'trade', labelAr: 'تجارة مع لاعب', target: 1, rewards: coins(0.5), progress: (s) => s.tradePlayersDay.length },
-  { id: 'trade-3-day', category: 'trade', labelAr: 'تجارة مع 3 لاعبين', target: 3, rewards: coins(0.5), progress: (s) => s.tradePlayersDay.length },
-  { id: 'trade-5-day', category: 'trade', labelAr: 'تجارة مع 5 لاعبين', target: 5, rewards: silver(50), progress: (s) => s.tradePlayersDay.length },
-  { id: 'world-sell', category: 'world', labelAr: 'بيع مرة في السوق العالمي', target: 1, rewards: coins(0.3), progress: (_s, c) => c.worldSell ? 1 : 0 },
-  { id: 'world-buy', category: 'world', labelAr: 'شراء مرة من السوق العالمي', target: 1, rewards: silver(25), progress: (_s, c) => c.worldBuy ? 1 : 0 },
-  { id: 'build-day', category: 'build', labelAr: 'بناء أي مبنى', target: 1, rewards: silver(25), progress: (_s, c) => Math.min(1, c.buildingsBuilt ?? 0) },
-  { id: 'invest50', category: 'invest', labelAr: 'استثمار 50 ذهب في شعبك', target: 50, rewards: silver(25), progress: (s) => s.dailyInvestGold },
-  { id: 'invest-day', category: 'invest', labelAr: 'استثمار 100 ذهب في شعبك', target: 100, rewards: coins(0.3), progress: (s) => s.dailyInvestGold },
-  { id: 'invest250', category: 'invest', labelAr: 'استثمار 250 ذهب في شعبك', target: 250, rewards: coins(0.5), progress: (s) => s.dailyInvestGold },
-  { id: 'employ-plus', category: 'people', labelAr: 'توظيف مواطن إضافي', target: 1, rewards: silver(25),
+  { id: 'actions5', category: 'manage', labelAr: 'اعمل 5 أفعال إدارة', target: 5, rewards: silver(10), progress: (s) => s.dailyActions },
+  { id: 'actions10', category: 'manage', labelAr: 'اعمل 10 أفعال إدارة', target: 10, rewards: silver(10), progress: (s) => s.dailyActions },
+  { id: 'actions20', category: 'manage', labelAr: 'اعمل 20 فعل إدارة', target: 20, rewards: silver(20), progress: (s) => s.dailyActions },
+  { id: 'actions30', category: 'manage', labelAr: 'اعمل 30 فعل إدارة', target: 30, rewards: coins(0.2), progress: (s) => s.dailyActions },
+  { id: 'actions50', category: 'manage', labelAr: 'اعمل 50 فعل إدارة', target: 50, rewards: coins(0.5), progress: (s) => s.dailyActions },
+  { id: 'kinds3', category: 'manage', labelAr: 'اعمل 3 أنواع أفعال', target: 3, rewards: silver(10), progress: (s) => s.dailyKinds.length },
+  { id: 'kinds5', category: 'manage', labelAr: 'اعمل 5 أنواع أفعال', target: 5, rewards: silver(15), progress: (s) => s.dailyKinds.length },
+  { id: 'kinds7', category: 'manage', labelAr: 'اعمل 7 أنواع أفعال', target: 7, rewards: coins(0.3), progress: (s) => s.dailyKinds.length },
+  { id: 'kinds10', category: 'manage', labelAr: 'اعمل 10 أنواع أفعال', target: 10, rewards: coins(0.5), progress: (s) => s.dailyKinds.length },
+  { id: 'collect10', category: 'collect', labelAr: 'اجمع 10 موارد', target: 10, rewards: silver(10), progress: (s) => s.collectedDay },
+  { id: 'collect25', category: 'collect', labelAr: 'اجمع 25 مورد', target: 25, rewards: silver(15), progress: (s) => s.collectedDay },
+  { id: 'collect-day', category: 'collect', labelAr: 'اجمع 50 مورد', target: 50, rewards: [['coins', 0.5], ['silverPerCitizen', 25]], progress: (s) => s.collectedDay },
+  { id: 'collect75', category: 'collect', labelAr: 'اجمع 75 مورد', target: 75, rewards: coins(0.7), progress: (s) => s.collectedDay },
+  { id: 'collect100', category: 'collect', labelAr: 'اجمع 100 مورد', target: 100, rewards: [['coins', 0.7], ['silverPerCitizen', 25]], progress: (s) => s.collectedDay },
+  { id: 'local-trade', category: 'trade', labelAr: 'تاجر محليًا مرة', target: 1, rewards: silver(15), progress: (s) => s.dailyLocalTrades },
+  { id: 'local-trade2', category: 'trade', labelAr: 'تاجر محليًا مرتين', target: 2, rewards: silver(25), progress: (s) => s.dailyLocalTrades },
+  { id: 'local-trade3', category: 'trade', labelAr: 'تاجر محليًا 3 مرات', target: 3, rewards: coins(0.3), progress: (s) => s.dailyLocalTrades },
+  { id: 'local-trade5', category: 'trade', labelAr: 'تاجر محليًا 5 مرات', target: 5, rewards: coins(0.5), progress: (s) => s.dailyLocalTrades },
+  { id: 'trade-player-day', category: 'trade', labelAr: 'تاجر مع لاعب', target: 1, rewards: coins(0.5), progress: (s) => s.tradePlayersDay.length },
+  { id: 'trade-3-day', category: 'trade', labelAr: 'تاجر مع 3 لاعبين', target: 3, rewards: coins(0.5), progress: (s) => s.tradePlayersDay.length },
+  { id: 'trade-5-day', category: 'trade', labelAr: 'تاجر مع 5 لاعبين', target: 5, rewards: silver(50), progress: (s) => s.tradePlayersDay.length },
+  { id: 'world-sell', category: 'world', labelAr: 'بع مرة في السوق العالمي', target: 1, rewards: coins(0.3), progress: (_s, c) => c.worldSell ? 1 : 0 },
+  { id: 'world-buy', category: 'world', labelAr: 'اشترِ مرة من السوق العالمي', target: 1, rewards: silver(25), progress: (_s, c) => c.worldBuy ? 1 : 0 },
+  { id: 'build-day', category: 'build', labelAr: 'ابنِ أي مبنى', target: 1, rewards: silver(25), progress: (_s, c) => Math.min(1, c.buildingsBuilt ?? 0) },
+  { id: 'invest50', category: 'invest', labelAr: 'استثمر 50 ذهب في شعبك', target: 50, rewards: silver(25), progress: (s) => s.dailyInvestGold },
+  { id: 'invest-day', category: 'invest', labelAr: 'استثمر 100 ذهب في شعبك', target: 100, rewards: coins(0.3), progress: (s) => s.dailyInvestGold },
+  { id: 'invest250', category: 'invest', labelAr: 'استثمر 250 ذهب في شعبك', target: 250, rewards: coins(0.5), progress: (s) => s.dailyInvestGold },
+  { id: 'employ-plus', category: 'people', labelAr: 'شغّل مواطن جديد', target: 1, rewards: silver(25),
     progress: (s, c) => c.employed > s.dailyEmployedBaseline && s.dailyEmployedBaseline > 0 ? 1 : 0 },
-  { id: 'contract-day', category: 'people', labelAr: 'عقد أو مساعدة جار', target: 1, rewards: coins(0.3), progress: (s) => s.dailyContracts },
-  { id: 'contract2', category: 'people', labelAr: 'عقدان أو مساعدتان لجيران', target: 2, rewards: silver(25), progress: (s) => s.dailyContracts },
-  { id: 'contract3', category: 'people', labelAr: '3 عقود أو مساعدات لجيران', target: 3, rewards: coins(0.5), progress: (s) => s.dailyContracts },
+  { id: 'contract-day', category: 'people', labelAr: 'اعمل عقد أو ساعد جار', target: 1, rewards: coins(0.3), progress: (s) => s.dailyContracts },
+  { id: 'contract2', category: 'people', labelAr: 'عقدان أو مساعدتان', target: 2, rewards: silver(25), progress: (s) => s.dailyContracts },
+  { id: 'contract3', category: 'people', labelAr: '3 عقود أو مساعدات', target: 3, rewards: coins(0.5), progress: (s) => s.dailyContracts },
 ];
 export const DAILY_GOALS_PER_DAY = 20;
 function goalHash(text: string): number {
@@ -352,11 +352,11 @@ export function recordOpenGoalEvent(prev: OpenGoalsState | undefined, ev: OpenGo
 export function openGoalLines(g: OpenGoalsState | undefined, employed: number): string[] {
   const s = g ? sanitizeOpenGoalsOnHydrate(g) : createOpenGoalsState();
   return [
-    'أهداف مفتوحة متجددة: 20 هدفاً يومياً يتدور عشوائياً كل يوم من مجموعة أكبر بنفس القيمة والجهد تقريباً + أسبوعي/شهري — أي مورد وأي مبنى وأي لاعب، وساعة اللعب اختيارية غير إجبارية:',
-    `يومي: دخول · لعب 10/30 دقيقة اختياري · دخول ولعب ساعة على الأقل اختياري = 1 عملة ملكية · 10/30 فعل إدارة (${s.dailyActions}) · 5 أنواع أفعال (${s.dailyKinds.length}/5) · جمع 25/50 مورداً (${Math.floor(s.collectedDay)}/50) · تجارة محلية · تجارة لاعب/5 لاعبين (${s.tradePlayersDay.length}/5) · بيع/شراء عالمي · بناء أي مبنى · استثمار 100 ذهب · توظيف إضافي · عقد/مساعدة — المكافآت فضة لكل مواطن وأجزاء عملة ملكية قيّمة بلا تضخم`,
-    `أسبوعي: جمع 2000 مورد (${Math.floor(s.collectedWeek)}/2000) = 2 عملة + 1 ذهب لكل مواطن`,
-    `شهري: جمع 35000 (${Math.floor(s.collectedMonth)}/35000) ودخول 22 يوماً (${s.loginDaysMonth.length}/22) = 5 عملات + 45 ذهب لكل مواطن · 50000 ودخول 18 يوماً (${s.loginDaysMonth.length}/18) = 5 عملات + 45 ذهب + 2 ماس · توظيف ${s.employmentTarget} (${employed}/${s.employmentTarget}، +25% كل شهر) = 2 عملة + 1 ذهب لكل مواطن · تجارة 250 لاعباً (${s.tradePlayersMonth.length}/250) = 3 ماس`,
-    `دعوة صديق بلا نهاية: كل صديق يدخل 15 يوماً ويكمل مهمة الساعة اليومية = 7 ماس + 10 ذهب لكل مواطن (أصدقاء مسجلون: ${Object.keys(s.inviteFriends).length}) · كود الدعوة للحساب الجديد أول 10 ساعات فقط ثم يغلق للأبد = 3 ماس + 300 ذهب + 3 عملات + 3 ذهب لكل مواطن`,
+    '20 هدفاً كل يوم من مجموعة أكبر، بنفس القيمة والجهد تقريباً. أي مورد وأي مبنى وأي لاعب ينفع، وساعة اللعب اختيارية:',
+    `يومي: دخول · لعب 10/30 دقيقة اختياري · دخول ولعب ساعة على الأقل اختياري = 1 عملة ملكية · أفعال إدارة (${s.dailyActions}) · أنواع أفعال (${s.dailyKinds.length}/5) · اجمع موارد (${Math.floor(s.collectedDay)}/50) · تجارة محلية ولاعبين (${s.tradePlayersDay.length}/5) · بيع/شراء عالمي · ابنِ مبنى · استثمر 100 ذهب · شغّل مواطن · عقد/مساعدة. الجوائز فضة لكل مواطن وأجزاء عملة ملكية.`,
+    `أسبوعي: اجمع 2000 مورد (${Math.floor(s.collectedWeek)}/2000) = 2 عملة + 1 ذهب لكل مواطن`,
+    `شهري: اجمع 35000 (${Math.floor(s.collectedMonth)}/35000) وادخل 22 يوم (${s.loginDaysMonth.length}/22) = 5 عملات + 45 ذهب لكل مواطن · 50000 ودخول 18 يوم (${s.loginDaysMonth.length}/18) = 5 عملات + 45 ذهب + 2 ماس · شغّل ${s.employmentTarget} (${employed}/${s.employmentTarget}) = 2 عملة + 1 ذهب لكل مواطن · تاجر مع 250 لاعب (${s.tradePlayersMonth.length}/250) = 3 ماس`,
+    `دعوة صديق بلا نهاية: كل صديق يدخل 15 يوم ويكمل ساعة اللعب = 7 ماس + 10 ذهب لكل مواطن (أصدقاء مسجلون: ${Object.keys(s.inviteFriends).length}) · كود الدعوة للحساب الجديد أول 10 ساعات بس = 3 ماس + 300 ذهب + 3 عملات + 3 ذهب لكل مواطن`,
     `استثمر في شعبك: ${Math.floor(s.investedGoldTotal)}/500 ذهب = 2 عملة · 2000 = 1 ماس · تحالف أكثر من 3 لاعبين مرة واحدة = 3 ماس${s.allianceClaimed ? ' (تم)' : ''}`,
   ];
 }
@@ -426,9 +426,10 @@ export function openGoalCards(
       rewardAr: chips.map((c) => c.labelAr).join(' و'),
       claimed, optional, percent, remaining,
       statusAr: claimed ? 'تمت المكافأة ✓'
-        : percent === null ? 'اختياري — يبدأ مع لعبك اليوم'
-        : percent >= 100 ? 'اكتمل — المكافأة بانتظار تغطية الخزينة'
-        : percent > 0 ? 'جارٍ الآن' : 'لم يبدأ بعد',
+        : percent === null ? 'اختياري. يبدأ مع لعبك اليوم.'
+        : percent >= 100 ? 'اكتمل. الجائزة تنتظر مال الخزينة.'
+        : (() => { const left = requirements.find((r) => r.remaining > 0);
+            return left ? `لسه باقي ${left.remaining.toLocaleString('en-US')} — ${left.labelAr}` : 'لسه ما اكتملش.'; })(),
       rewards: chips, requirements,
     };
   };
@@ -450,21 +451,21 @@ export function openGoalCards(
     ));
   return [
     ...dailyCards,
-    card(`collect-week:${W}`, 'weekly', 'جمع 2000 مورد — أي مورد', s.collectedWeek, 2000, [['coins', 2], ['goldPerCitizen', 1]]),
-    card(`collect-month35:${M}`, 'monthly', 'جمع 35000 مورد ودخول 22 يوماً', s.collectedMonth, 35000, [['coins', 5], ['goldPerCitizen', 45]], false, [loginReq(22)], 'الموارد المجموعة'),
-    card(`employ:${M}`, 'monthly', `توظيف ${s.employmentTarget} مواطناً (+25% شهرياً)`, employed, s.employmentTarget, [['coins', 2], ['goldPerCitizen', 1]]),
-    card('invest-500', 'monthly', 'استثمار 500 ذهب في شعبك', s.investedGoldTotal, 500, [['coins', 2]]),
+    card(`collect-week:${W}`, 'weekly', 'اجمع 2000 مورد هذا الأسبوع', s.collectedWeek, 2000, [['coins', 2], ['goldPerCitizen', 1]]),
+    card(`collect-month35:${M}`, 'monthly', 'اجمع 35000 مورد وادخل 22 يوم', s.collectedMonth, 35000, [['coins', 5], ['goldPerCitizen', 45]], false, [loginReq(22)], 'الموارد المجموعة'),
+    card(`employ:${M}`, 'monthly', `شغّل ${s.employmentTarget} مواطن`, employed, s.employmentTarget, [['coins', 2], ['goldPerCitizen', 1]]),
+    card('invest-500', 'monthly', 'استثمر 500 ذهب في شعبك', s.investedGoldTotal, 500, [['coins', 2]]),
     // Challenge missions: the hard, rare ones — same real claims.
-    card(`collect-month50:${M}`, 'challenge', 'تحدي الشهر: جمع 50000 مورد ودخول 18 يوماً', s.collectedMonth, 50000, [['coins', 5], ['goldPerCitizen', 45], ['diamonds', 2]], false, [loginReq(18)], 'الموارد المجموعة'),
-    card(`trade-250-month:${M}`, 'challenge', 'تحدي الشهر: تجارة مع 250 لاعباً', s.tradePlayersMonth.length, 250, [['diamonds', 3]]),
-    card('invest-2000', 'challenge', 'تحدي الاستثمار: 2000 ذهب في شعبك', s.investedGoldTotal, 2000, [['diamonds', 1]]),
-    { ...card('alliance-once', 'challenge', 'تحدي التحالف: انضمام لتحالف فيه أكثر من 3 لاعبين', s.allianceClaimed ? 1 : 0, 1, [['diamonds', 3]]),
+    card(`collect-month50:${M}`, 'challenge', 'اجمع 50000 مورد وادخل 18 يوم', s.collectedMonth, 50000, [['coins', 5], ['goldPerCitizen', 45], ['diamonds', 2]], false, [loginReq(18)], 'الموارد المجموعة'),
+    card(`trade-250-month:${M}`, 'challenge', 'تاجر مع 250 لاعب', s.tradePlayersMonth.length, 250, [['diamonds', 3]]),
+    card('invest-2000', 'challenge', 'استثمر 2000 ذهب في شعبك', s.investedGoldTotal, 2000, [['diamonds', 1]]),
+    { ...card('alliance-once', 'challenge', 'انضم لتحالف فيه أكثر من 3 لاعبين', s.allianceClaimed ? 1 : 0, 1, [['diamonds', 3]]),
       id: 'alliance', claimed: s.allianceClaimed,
       percent: s.allianceClaimed ? 100 : 0,
-      statusAr: s.allianceClaimed ? 'تمت المكافأة ✓ — مرة واحدة' : 'مرة واحدة' },
-    { ...card('invite-friend-progress', 'challenge', `تحدي دعوة صديق: يدخل 15 يوماً ويكمل مهمة الساعة (أنجزت ${inviteDone})`, inviteBest, 15, [['diamonds', 7], ['goldPerCitizen', 10]], false, [], 'أيام الصديق مع مهمة الساعة'),
+      statusAr: s.allianceClaimed ? 'تمت المكافأة ✓ — مرة واحدة' : 'لسه ما انضميتش لتحالف أكبر من 3.' },
+    { ...card('invite-friend-progress', 'challenge', `صديق يدخل 15 يوم ويكمل ساعة اللعب (أنجزت ${inviteDone})`, inviteBest, 15, [['diamonds', 7], ['goldPerCitizen', 10]], false, [], 'أيام الصديق مع ساعة اللعب'),
       id: 'invite-friend', claimed: false,
-      statusAr: inviteDone > 0 ? `أنجزت ${inviteDone} — بلا نهاية، كررها مع صديق جديد` : 'بلا نهاية — كل صديق يكملها له مكافأة' },
+      statusAr: inviteDone > 0 ? `أنجزت ${inviteDone}. كررها مع صديق جديد.` : 'كل صديق يكملها له جائزة. بلا حد.' },
   ];
 }
 

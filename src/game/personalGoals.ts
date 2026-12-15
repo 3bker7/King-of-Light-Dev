@@ -80,7 +80,7 @@ const LABELS: Record<PersonalGoalCategory, (target: number) => string> = {
   work: (t) => `شغّل ${t} مواطنًا`,
   economy: (t) => `اجمع خزينة ${t} ذهب`,
   trade: (t) => `تاجر بـ${t} وحدة اليوم`,
-  welfare: (t) => `ابنِ ${t} مبنى خدمة ورفاهية`,
+  welfare: (t) => `ابنِ ${t} مبنى خدمة`,
   specialization: (t) => `ارفع تخصص مورد إلى ${t}`,
   satisfaction: (t) => `ارفع رضا الشعب إلى ${t}`,
   population: (t) => `اجعل السكان ${t}`,
@@ -90,18 +90,18 @@ const LABELS: Record<PersonalGoalCategory, (target: number) => string> = {
 };
 
 const REASONS: Record<PersonalGoalCategory, string> = {
-  food: 'الغذاء يحمي شعبك من الجوع ويفتح نمو السكان.',
-  housing: 'السكن يثبّت الأسر ويقلل الشكاوى والهجرة.',
-  work: 'العمل يحوّل المواطنين إلى دخل وضرائب حقيقية.',
-  economy: 'خزينة أقوى تعني قدرة على البناء والمنح وقت الحاجة.',
-  trade: 'التجارة تربط مملكتك بالبورصة والعالم وتدرّ دخلًا.',
-  welfare: 'الخدمات ترفع الصحة والتعليم والرضا معًا.',
-  specialization: 'التخصص في مورد يجعل إنتاجك أرخص وأقوى من المنافسين.',
-  satisfaction: 'الرضا يجذب مهاجرين ويقلل الانشقاق عن مملكتك.',
-  population: 'سكان أكثر يعني عمالًا ومشاريع وسوقًا أكبر.',
-  buildings: 'تنويع المباني يكشف أنظمة لم تجربها بعد.',
-  reputation: 'السمعة تجذب القرى والمهاجرين وشركاء التجارة.',
-  path: 'مسار حكمك المتراكم يغيّر الثقة والاستثمار والامتثال.',
+  food: 'الأكل يحمي شعبك من الجوع.',
+  housing: 'السكن يثبّت الأسر.',
+  work: 'الشغل يجيب دخل للناس والمملكة.',
+  economy: 'خزينة أقوى تساعدك وقت الحاجة.',
+  trade: 'التجارة تربطك بالعالم وتجيب دخل.',
+  welfare: 'الخدمات ترفع الصحة والرضا.',
+  specialization: 'التخصص يقوّي إنتاجك.',
+  satisfaction: 'الرضا يجذب ناس جداد.',
+  population: 'ناس أكتر يعني شغل وسوق أكبر.',
+  buildings: 'نوّع مبانيك وجرّب حاجات جديدة.',
+  reputation: 'السمعة تجذب ناس وشركاء.',
+  path: 'حكمك بيغيّر ثقة الناس فيك.',
 };
 
 function adaptiveTarget(
@@ -146,7 +146,7 @@ export function personalGoalChoices(state: GameState): PersonalGoalChoice[] {
     const choice = {
       category,
       labelAr: LABELS[category](target),
-      reasonAr: `${REASONS[category]} الآن ${current} والهدف ${target} — محسوب من أرقام مملكتك ومسارها.`,
+      reasonAr: `${REASONS[category]} الآن ${current}، والهدف ${target}.`,
       current,
       target,
     };

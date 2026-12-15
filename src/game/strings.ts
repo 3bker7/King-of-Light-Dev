@@ -507,10 +507,10 @@ export const STRINGS = {
       // label must say the real number (truth law).
       hold_30_food: 'اجمع 150 وحدة طعام',
       reach_60_satisfaction: 'ارفع الرضا إلى 60',
-      reach_25_pop: 'الوصول إلى 25 من السكان',
-      own_15_cubes: 'امتلاك 15 قطعة أرض',
-      hold_200_gold: 'امتلاك 200 ذهب في وقت واحد',
-      build_cemetery: 'ابنِ مقبرة لدفن الموتى بكرامة',
+      reach_25_pop: 'اوصل ل25 مواطن',
+      own_15_cubes: 'امتلك 15 أرض',
+      hold_200_gold: 'امتلك 200 ذهب',
+      build_cemetery: 'ابنِ مقبرة',
     } as Record<string, string>,
   },
 

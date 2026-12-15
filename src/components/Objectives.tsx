@@ -114,10 +114,10 @@ export function Objectives({
       </div>
       <div className="flex-1 overflow-y-auto parchment-scroll px-3 py-2">
       <div className="text-[11px] font-bold text-[#6F5C43] pb-1.5">
-        {tab === 'daily' && 'أهداف جديدة كل يوم، وساعة اللعب اختيارية.'}
-        {tab === 'weekly' && 'هدف الأسبوع المفتوح — التقدم من جمعك الحقيقي'}
-        {tab === 'monthly' && 'أهداف الشهر — المكافآت من خزينة المملكة بلا تضخم'}
-        {tab === 'challenge' && 'مهمات تحدي نادرة بمكافآت ماس — وأهداف مستواك وهدفك الشخصي تحتها'}
+        {tab === 'daily' && 'أهداف اليوم. ساعة اللعب اختيارية.'}
+        {tab === 'weekly' && 'هدف الأسبوع: اجمع موارد حقيقية.'}
+        {tab === 'monthly' && 'أهداف الشهر. الجائزة من خزينة المملكة.'}
+        {tab === 'challenge' && 'تحديات نادرة بماس. تحتها أهداف مستواك وهدفك الشخصي.'}
         <span className="tabular-nums-latin"> · {tabDone}/{tabCards.length}</span>
       </div>
       {(() => {
@@ -127,7 +127,7 @@ export function Objectives({
         return (
           <div className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
             <div className="flex items-center justify-between text-[11px] font-extrabold text-[#2B2118]">
-              <span>تقدم مهمات {tab === 'daily' ? 'اليوم المتجددة' : tab === 'weekly' ? 'الأسبوع' : tab === 'monthly' ? 'الشهر' : 'التحدي'} بالكامل</span>
+              <span>تقدم مهمات {tab === 'daily' ? 'اليوم' : tab === 'weekly' ? 'الأسبوع' : tab === 'monthly' ? 'الشهر' : 'التحدي'}</span>
               <span className="tabular-nums-latin text-[#14524A]">{overall}%</span>
             </div>
             <div className="h-3 mt-1.5 rounded-full bg-[#E8D9B5] overflow-hidden" role="progressbar" aria-valuenow={overall} aria-valuemin={0} aria-valuemax={100}>
@@ -181,7 +181,7 @@ export function Objectives({
             {/* Reward UI: one chip per real reward part */}
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
               <span className={`inline-flex items-center gap-1 text-[11px] font-black ${c.claimed ? 'text-[#285E33]' : 'text-[#8A5F12]'}`}>
-                <Gift className="w-3.5 h-3.5" />{c.claimed ? 'الجائزة وصلت' : 'الجائزة'}
+                <Gift className="w-3.5 h-3.5" />{c.claimed ? 'الجائزة وصلت' : 'الجائزة عند الإكمال'}
               </span>
               {c.rewards.map((r) => {
                 const Icon = rewardIcon(r.kind);
@@ -276,18 +276,18 @@ export function Objectives({
         return (
           <div className="pt-2 mt-1.5 border-t border-[#E3D3AC]">
             <div className="text-xs font-extrabold text-[#2B2118]">
-              مستواك {effLevel} — أهداف اختيارية لا نهائية
+              مستواك {effLevel} — هدفك الشخصي
             </div>
             <div className="text-[11px] text-[#6F5C43] pb-1.5">
-              كل هدف يعطيك خبرة على قد قوته وحجمه، والخبرة ترفع مستواك. اختر ما يناسب مملكتك — اللعب الحر لا يُقفل أبدًا.
+              اختر هدفًا يناسبك. إكماله يعطيك خبرة ترفع مستواك، ولعبك الحر مفتوح دائمًا.
             </div>
             <div className="mb-1.5">
               <div className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
-                خبرة المستوى: {pg?.xp ?? 0} / {xpForLevel(effLevel)}
+                خبرتك: {pg?.xp ?? 0} / {xpForLevel(effLevel)}
               </div>
               <div className="h-3 mt-1 rounded-full bg-[#E8D9B5] overflow-hidden" role="progressbar"
                 aria-valuenow={Math.min(100, Math.floor(((pg?.xp ?? 0) / xpForLevel(effLevel)) * 100))}
-                aria-valuemin={0} aria-valuemax={100} aria-label="خبرة المستوى">
+                aria-valuemin={0} aria-valuemax={100} aria-label="خبرتك">
                 <div className="h-full rounded-full bg-[#C9962E] transition-all duration-500"
                   style={{ width: `${Math.min(100, ((pg?.xp ?? 0) / xpForLevel(effLevel)) * 100)}%` }} />
               </div>
@@ -326,7 +326,7 @@ export function Objectives({
               onClick={() => onDeferPersonalGoal?.()}
               className="mt-1.5 w-full text-xs font-bold py-2 rounded-xl border border-[#E8D9B5] text-[#6F5C43]"
             >
-              تأجيل الهدف — ألعب بحرية
+              أجّل الهدف والعب بحرية
             </button>
           </div>
         );
