@@ -1,11 +1,28 @@
 import {
   ARREARS_PENALTY_MAX,
   ENTERTAINMENT_MOSQUE_BONUS,
+  GROWTH_SATISFACTION_MIN,
   HUNGER_SATISFACTION_CAP,
+  LEVEL_1_POPULATION_FLOOR,
+  POPULATION_CHANGE_STEP,
+  SHRINK_SATISFACTION_BELOW,
   THEMES,
+  WEIGHT_ENTERTAINMENT,
+  WEIGHT_FOOD,
+  WEIGHT_HOUSING,
+  WEIGHT_WATER,
 } from './constants';
 import { HUNGER_AVG_SCORE_THRESHOLD } from './needs';
-import { arrearsSatisfactionPenalty } from './people';
+import { arrearsSatisfactionPenalty, getHouseCapacity } from './people';
+import {
+  DEFECTION_MAX_HOUSEHOLDS_EXIT_PER_MONTH,
+  DEFECTION_RECOVER_SCORE,
+  DEFECTION_RISK_SCORE,
+  DEFECTION_STAGE_AR,
+  DEFECTION_STRONG_RECOVER_SCORE,
+} from './defection';
+import { needComfortBonus } from './humanNeeds';
+import { computeTaxMoodDelta } from './taxPolicy';
 import { istisnaOverdue } from './construction';
 import { computeStaffing, makeSlotKey } from './production';
 import { isTreasuryLedgerEntry, ledgerEntrySilver, ledgerMemoSilver } from './goldLedger';
@@ -344,6 +361,139 @@ export function satisfactionReasons(
   }
 
   return reasons.sort((a, b) => a.score - b.score);
+}
+
+export interface SatisfactionMigrationView {
+  satisfaction: number;
+  weakestBasicAr: string;
+  weakestBasicScore: number;
+  hungerActive: boolean;
+  arrearsPenalty: number;
+  taxMoodDelta: number;
+  comfortBonus: number;
+  houseCapacity: number;
+  jobSeats: number;
+  seatedWorkers: number;
+  clinicStanding: boolean;
+  defectionAssessed: boolean;
+  defectionStageCounts: Record<1 | 2 | 3 | 4, number>;
+  recordedDepartures: number;
+  linesAr: string[];
+}
+
+/**
+ * V3.318: one honest satisfaction/migration view. Satisfaction is
+ * the engine's weighted needs score, then hunger/weakest-basic caps
+ * and the arrears deduction. Daily shrink/growth and monthly
+ * household defection are different paths with different clocks;
+ * neither is promised from the number currently on screen. The
+ * reason buttons below only route the player to the place that can
+ * fix a cause — they do not build, pay, staff or reverse migration.
+ */
+export function satisfactionMigrationView(
+  state: Pick<
+    GameState,
+    | 'satisfaction' | 'needs' | 'cubes' | 'citizens' | 'totalMonths'
+    | 'arrears' | 'population' | 'hungerFlag' | 'constructionIstisna'
+    | 'citizenWealth' | 'taxPolicy' | 'level' | 'day' | 'defection'
+    | 'absenceShieldFloor' | 'absenceShieldUntilDay'
+  >
+): SatisfactionMigrationView {
+  const satisfaction = Math.round(state.satisfaction);
+  const employment = computeEmploymentCounts(
+    state.cubes, state.citizens ?? [], state.totalMonths
+  );
+  const basics: Array<{ labelAr: string; score: number }> = [
+    { labelAr: 'الأكل', score: Math.round(state.needs.food) },
+    { labelAr: 'الماء', score: Math.round(state.needs.water) },
+    { labelAr: 'السكن', score: Math.round(state.needs.housing) },
+  ];
+  if (employment.workingAge > 0) {
+    basics.push({
+      labelAr: 'الشغل',
+      score: Math.round(employment.employmentRate * 100),
+    });
+  }
+  const weakest = basics.reduce((a, b) => (b.score < a.score ? b : a));
+  const hungerActive =
+    state.population > 0 &&
+    (state.hungerFlag || state.needs.food < HUNGER_AVG_SCORE_THRESHOLD);
+  const arrearsTotal =
+    Math.max(0, Math.floor(state.arrears) || 0) +
+    istisnaOverdue(state.constructionIstisna);
+  const arrearsPenalty = arrearsSatisfactionPenalty(
+    arrearsTotal, state.population
+  );
+  const taxMoodDelta = computeTaxMoodDelta(
+    state.taxPolicy, state.citizenWealth, state.population
+  );
+  const comfortBonus = needComfortBonus(
+    state.citizens ?? [], state.totalMonths
+  );
+  const houseCapacity = getHouseCapacity(state.cubes);
+  const jobSeats = state.cubes.reduce((sum, cube) => {
+    if (cube.owner !== 'player') return sum;
+    return sum + [cube.themeId, cube.secondThemeId].reduce(
+      (a, t) => a + (t ? (THEMES[t]?.workers ?? 0) : 0), 0
+    );
+  }, 0);
+  const clinicStanding = state.cubes.some(
+    (cube) =>
+      cube.owner === 'player' &&
+      !cube.degraded &&
+      (cube.themeId === 'clinic' || cube.secondThemeId === 'clinic')
+  );
+  const stageCounts: Record<1 | 2 | 3 | 4, number> = {
+    1: 0, 2: 0, 3: 0, 4: 0,
+  };
+  for (const household of Object.values(state.defection?.households ?? {})) {
+    const stage = Math.trunc(household?.stage ?? 0);
+    if (stage >= 1 && stage <= 4) {
+      stageCounts[stage as 1 | 2 | 3 | 4] += 1;
+    }
+  }
+  const defectionAssessed = state.defection !== undefined;
+  const recordedDepartures = state.defection?.departures?.length ?? 0;
+  const dailyLoss = clinicStanding
+    ? Math.floor(POPULATION_CHANGE_STEP / 2)
+    : POPULATION_CHANGE_STEP;
+  const shieldActive =
+    (state.absenceShieldUntilDay ?? 0) >= state.day &&
+    typeof state.absenceShieldFloor === 'number';
+
+  const linesAr = [
+    `الرضا دلوقتي ${satisfaction} من 100. مكوناته قبل الحدود: أكل ${Math.round(state.needs.food)} بوزن ${Math.round(WEIGHT_FOOD * 100)}٪، وماء ${Math.round(state.needs.water)} بوزن ${Math.round(WEIGHT_WATER * 100)}٪، وسكن ${Math.round(state.needs.housing)} بوزن ${Math.round(WEIGHT_HOUSING * 100)}٪، وحياة يومية ${Math.round(state.needs.entertainment)} بوزن ${Math.round(WEIGHT_ENTERTAINMENT * 100)}٪.`,
+    `أضعف أساسي دلوقتي ${weakest.labelAr} (${weakest.score} من 100)، وهو بيحد الرضا؛ الحياة اليومية ما تعوّضش أكل أو ماء أو سكن أو شغل واقع.`,
+    hungerActive
+      ? `الجوع شغال وبيقفل الرضا عند ${HUNGER_SATISFACTION_CAP} كحد أقصى لحد ما الأكل يوصل للناس.`
+      : 'الجوع مش شغال دلوقتي، فمفيش قفل جوع على الرضا.',
+    `أثر سياسة الأجور على المزاج ${taxMoodDelta > 0 ? '+' : ''}${taxMoodDelta}، وراحة مشتريات الاحتياجات +${comfortBonus}، وخصم المتأخرات ${arrearsPenalty} نقطة من أقصى ${ARREARS_PENALTY_MAX}. دي حدود وخصومات، فجمع المكونات لوحده مش لازم يساوي الرقم النهائي.`,
+    `الهجرة اليومية حكمها عند نهاية اليوم بعد الأكل والشرب وقبل خصم المتأخرات، فالرقم اللي شايفه دلوقتي لوحده مش وعد إن حد هيمشي أو يقعد. لو رضا نهاية اليوم أقل من ${SHRINK_SATISFACTION_BELOW} بينقص السكان ${dailyLoss} في اليوم${clinicStanding ? ' لأن فيه عيادة قائمة بتقلل النقص للنص' : ''}${state.level === 1 ? `، ومش بينزلوا بالحكم ده تحت ${LEVEL_1_POPULATION_FLOOR} في المستوى 1` : ''}${shieldActive ? `، ودرع الغياب مانع النزول تحت ${Math.floor(state.absenceShieldFloor ?? 0)} لحد يوم ${state.absenceShieldUntilDay}` : ''}.`,
+    `الناس الجداد بييجوا بالحكم اليومي بس لو رضا نهاية اليوم ${GROWTH_SATISFACTION_MIN} أو أكتر، وفيه سعة سكن فاضية، ومكان شغل شاغر؛ وقتها بيزيدوا ${POPULATION_CHANGE_STEP}. دلوقتي سعة البيوت ${houseCapacity} والسكان ${state.population}، وأماكن الشغل ${jobSeats} والمعيّنين فعلًا ${employment.registered}.`,
+    defectionAssessed
+      ? `انشقاق الأسر الشهري مسجل دلوقتي: ${DEFECTION_STAGE_AR[1]} ${stageCounts[1]}، و${DEFECTION_STAGE_AR[2]} ${stageCounts[2]}، و${DEFECTION_STAGE_AR[3]} ${stageCounts[3]}، و${DEFECTION_STAGE_AR[4]} ${stageCounts[4]}، ورحيل مسجل ${recordedDepartures} أسرة في آخر سجل.`
+      : 'انشقاق الأسر الشهري لسه ما اتقيّمش في المملكة دي، فغياب التحذير مش إثبات إن كل أسرة راضية.',
+    `كل أسرة بتتقيّم على حياتها هي — أكلها وسكنها وشغلها وفلوسها ورأيها ومرضها — ورضا المملكة جزء صغير بس. لو ولاؤها أقل من ${DEFECTION_RISK_SCORE} بتطلع درجة واحدة في الشهر، ولو ${DEFECTION_RECOVER_SCORE} أو أكتر بتنزل درجة، ولو ${DEFECTION_STRONG_RECOVER_SCORE} أو أكتر بتنزل درجتين. الجاهزة من شهر فات ولسه بتعاني ممكن تخرج كلها، بحد أقصى ${DEFECTION_MAX_HOUSEHOLDS_EXIT_PER_MONTH} أسر في الشهر، ودرع الغياب بيجمّد الدرجات والخروج.`,
+    'الحل من أزرار الأسباب تحت: الضغطة بتوديك للمبنى أو البناء أو المستشار أو سجل الذهب، لكنها مش بتبني ولا تدفع ولا تشغّل عمال ولا ترجّع اللي مشي. الرضا والهجرة بيتحسنوا لما السبب نفسه يتصلح ويعدي حكم اليوم أو الشهر.',
+  ];
+
+  return {
+    satisfaction,
+    weakestBasicAr: weakest.labelAr,
+    weakestBasicScore: weakest.score,
+    hungerActive,
+    arrearsPenalty,
+    taxMoodDelta,
+    comfortBonus,
+    houseCapacity,
+    jobSeats,
+    seatedWorkers: employment.registered,
+    clinicStanding,
+    defectionAssessed,
+    defectionStageCounts: stageCounts,
+    recordedDepartures,
+    linesAr,
+  };
 }
 
 // ── Kingdom stars: impact on the whole world ────────────────────────

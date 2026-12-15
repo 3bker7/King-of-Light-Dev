@@ -11,14 +11,14 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
 
-ok(GAME_VERSION === 'V3.317', `version stamped V3.292 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.318', `version stamped V3.292 (${GAME_VERSION})`);
 
 const panel = readFileSync('src/components/HudDetailsPanel.tsx', 'utf8');
 const hud = readFileSync('src/game/hudDetails.ts', 'utf8');
 
 for (const s of [
   'رضا الناس: ليه؟ وإزاي تصلحه؟',
-  'أضعف سبب بيقلل الرضا. اضغط السبب عشان تصلحه.',
+  'الأسباب مرتبة من الأضعف. اضغط السبب عشان تروح لمكان إصلاحه.',
   'اضغط عشان تصلح ←',
 ]) ok(panel.includes(s), `plain satisfaction panel: ${s}`);
 
