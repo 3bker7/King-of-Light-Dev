@@ -294,7 +294,7 @@ import {
 } from './supplyContracts';
 import {
   cancelMaterialRequest, publishMaterialRequest,
-  sanitizeMaterialRequestsOnHydrate,
+  rematchOpenMaterialRequests, sanitizeMaterialRequestsOnHydrate,
 } from './materialRequests';
 import {
   activateNaturalFeatureOnPurchase,
@@ -2716,7 +2716,24 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
   // whichever case handled it. Cases that already evaluate keep their
   // behaviour (the pass then completes nothing new and returns the
   // state untouched).
-  let next = withEventRegistration(state, gameReducerInner(state, action));
+  // V3.268: open market material requests rematch at the start of
+  // every TICK, so private stock arriving after publish settles
+  // the escrowed request through the same mechanism before the
+  // tick's transport/production reallocates that stock elsewhere.
+  let start = state;
+  if (action.type === 'TICK') {
+    const rematch = rematchOpenMaterialRequests(state);
+    if (rematch.fulfilled.length > 0) {
+      start = {
+        ...rematch.state,
+        toasts: appendToasts(
+          rematch.state.toasts,
+          rematch.messagesAr.map((m) => createToast(m, 'success'))
+        ),
+      };
+    }
+  }
+  let next = withEventRegistration(state, gameReducerInner(start, action));
   if (next !== state) {
     const month = state.totalMonths;
     const burden = (p: TaxPolicy) => p.mode === 'take' ? p.percent : p.mode === 'grant' ? -p.percent : 0;

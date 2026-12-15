@@ -7,6 +7,11 @@
 // private store's stock (goods -> warehouse, escrow -> owner).
 // An alliance request records only when a real ally exists; the
 // caller passes the live allied count and zero refuses honestly.
+// V3.268: an open market request is rematched periodically (every
+// TICK) when real local private stock arrives later, through the
+// same settlement below. An alliance request is only a recorded
+// request awaiting the ally — no server sends it and no delivery
+// is guaranteed, and player text says exactly that.
 import type { GameState, MaterialRequest, TradedResourceKey } from './types';
 import { getEffectiveBuyPrice } from './economy';
 
@@ -90,8 +95,8 @@ export function publishMaterialRequest(
     ok: true,
     messageAr:
       channel === 'market'
-        ? `نُشر طلب الشراء في السوق بضمان ${escrowSilver} فضة`
-        : `أُرسل الطلب إلى التحالف بضمان ${escrowSilver} فضة`,
+        ? `نُشر طلب الشراء في السوق بضمان ${escrowSilver} فضة — هيتنفذ لما يتوفر مخزون خاص يكفي`
+        : `اتسجل طلب التحالف بضمان ${escrowSilver} فضة — مستني تنفيذ الحليف، مش تسليم مضمون`,
   };
 }
 
@@ -146,6 +151,41 @@ export function tryFulfillFromPrivateStore(
     }
   }
   return { state, ok: false, messageAr: 'لا مخزون خاص يكفي الطلب بعد' };
+}
+
+export interface MaterialRematchResult {
+  state: GameState;
+  fulfilled: MaterialRequest[];
+  messagesAr: string[];
+}
+
+/**
+ * V3.268 periodic rematch: every open MARKET request is retried
+ * against real local private stock that may have arrived after
+ * publish, oldest first, through the exact same settlement as at
+ * publish (goods -> warehouse, escrow -> owner). Alliance requests
+ * are never settled here — local stock is not the ally delivering.
+ * No open market request returns the state untouched.
+ */
+export function rematchOpenMaterialRequests(
+  state: GameState
+): MaterialRematchResult {
+  const open = (state.materialRequests ?? [])
+    .filter((r) => r.channel === 'market' && r.status === 'open')
+    .sort((a, b) => a.createdDay - b.createdDay);
+  if (open.length === 0) return { state, fulfilled: [], messagesAr: [] };
+  let next = state;
+  const fulfilled: MaterialRequest[] = [];
+  const messagesAr: string[] = [];
+  for (const request of open) {
+    const res = tryFulfillFromPrivateStore(next, request.id);
+    if (!res.ok) continue;
+    next = res.state;
+    const done = (next.materialRequests ?? []).find((r) => r.id === request.id);
+    if (done) fulfilled.push(done);
+    messagesAr.push(res.messageAr);
+  }
+  return { state: next, fulfilled, messagesAr };
 }
 
 export function cancelMaterialRequest(

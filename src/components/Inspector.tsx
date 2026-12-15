@@ -2612,6 +2612,11 @@ export function Inspector({
                           className="min-h-[44px] rounded-xl border border-[#14524A] text-[#14524A] text-xs font-extrabold active:scale-95 transition-transform">
                           {alliedCount > 0 ? 'طلب من التحالف' : 'التحالف والسفارات'}
                         </button>
+                        {alliedCount > 0 && (
+                          <p className="col-span-2 text-[10px] font-bold text-[#6F5C43]">
+                            طلب مسجل عندك — التنفيذ على الحليف، مش تسليم مضمون
+                          </p>
+                        )}
                       </div>
                     )}
                   </div>

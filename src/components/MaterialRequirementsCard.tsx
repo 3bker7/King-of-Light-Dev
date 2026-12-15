@@ -163,12 +163,12 @@ export function MaterialRequirementsCard({
                 }}
                 className={`${choiceCls} bg-[#FDF8EC] border-[#14524A] text-[#14524A]`}>
                 <Handshake className="w-4 h-4" /> طلب من التحالف
-                <span className="font-semibold text-[10px]">{alliedCount > 0 ? `الأصدقاء والتحالف والسفارات (${alliedCount})` : 'لا حليف بعد — افتح السفارات'}</span>
+                <span className="font-semibold text-[10px]">{alliedCount > 0 ? `طلب مسجل — التنفيذ على الحليف (${alliedCount})` : 'لا حليف بعد — افتح السفارات'}</span>
               </button>
             </div>
             {openReqs.map((r) => (
               <div key={r.id} className="flex items-center justify-between gap-2 rounded-lg bg-[#F4E7C8] border border-[#E3D3AC] px-2 py-1.5 text-[11px] font-bold text-[#2B2118]">
-                <span>{r.channel === 'market' ? 'طلب سوق مفتوح' : 'طلب تحالف مفتوح'} · {r.quantity} · ضمان {r.escrowSilver} فضة</span>
+                <span>{r.channel === 'market' ? 'طلب سوق مفتوح — هيتنفذ لما يتوفر مخزون خاص يكفي' : 'طلب تحالف مسجل — مستني تنفيذ الحليف، مش تسليم مضمون'} · {r.quantity} · ضمان {r.escrowSilver} فضة</span>
                 <button type="button" aria-label="إلغاء الطلب واسترداد الضمان"
                   onClick={(e) => { e.stopPropagation(); onCancelMaterialRequest?.(r.id); }}
                   className="inline-flex items-center gap-0.5 rounded-md bg-white/70 px-1.5 py-1 text-[10px] font-extrabold text-[#9E2A1F]">

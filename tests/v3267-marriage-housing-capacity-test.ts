@@ -12,7 +12,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.267', `version stamped V3.267 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.268', `version stamped V3.268 (${GAME_VERSION})`);
 
 const TM = 120;
 const fresh = createFreshGameState(267);
