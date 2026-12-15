@@ -616,6 +616,7 @@ export function AdvisorOverlay({
             </div>
             <div>
               <h2 className="text-sm font-extrabold">المستشار الملكي</h2>
+              <p className="text-[11px] font-bold text-[#14524A]">اقتراح سريع لخطوتك الجاية في اللعب</p>
               <p className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
                 الشهر {state.totalMonths} · يوم {state.day} · الخزنة {state.gold} ذهب
               </p>
@@ -673,7 +674,7 @@ export function AdvisorOverlay({
               real candidate and his exact progress toward the gate.
               Derived live every render; nothing stored. */}
           <div className="space-y-1.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] p-2.5 text-[11px]">
-            <div className="font-extrabold text-[#2B2118]">مرصد المملكة — قياس واحد بمقامات صريحة</div>
+            <div className="font-extrabold text-[#2B2118]">حال المملكة اليوم</div>
             {observatory.measurement.linesAr.map((line) => (
               <div key={line} className="text-[#4F3F2B] font-bold">{line}</div>
             ))}
@@ -686,14 +687,14 @@ export function AdvisorOverlay({
             ))}
           </div>
           <div className="space-y-1.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] p-2.5 text-[11px]">
-            <div className="font-extrabold text-[#2B2118]">سلاسل المواد الست — نبض المواطنين</div>
+            <div className="font-extrabold text-[#2B2118]">المواد الأساسية</div>
             <div className="text-[#14524A] font-bold">{materialPulse.authorityLineAr}</div>
             {materialPulse.chains.map((chain) => (
               <div key={chain.id} className="text-[#4F3F2B] font-bold">{chain.lineAr}</div>
             ))}
           </div>
           <div className="space-y-1.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] p-2.5 text-[11px]">
-            <div className="font-extrabold text-[#2B2118]">اعتماد متبادل اليوم — عقود حقيقية بلا جوائز وهمية</div>
+            <div className="font-extrabold text-[#2B2118]">عروض واتفاقات اليوم</div>
             {interdependenceLines.map((line) => (
               <div key={line} className="text-[#4F3F2B] font-bold">{line}</div>
             ))}
@@ -706,7 +707,7 @@ export function AdvisorOverlay({
                 {onSupplyContract && (
                   <button type="button" onClick={() => onSupplyContract('accept', offer.id)}
                     className="w-full py-1.5 px-2 rounded-lg bg-[#14524A] text-white text-[11px] font-extrabold">
-                    قبول الوعد وحجز الضمان
+                    قبول العرض
                   </button>
                 )}
               </div>
@@ -726,7 +727,7 @@ export function AdvisorOverlay({
             ))}
           </div>
           <div className="space-y-1.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] p-2.5 text-[11px]">
-            <div className="font-extrabold text-[#2B2118]">ربط يومي حقيقي — مشروع وعلاقات وعودة ورعاية وأحداث وانتخابات ولور إنجوبيا</div>
+            <div className="font-extrabold text-[#2B2118]">أخبار الناس اليوم</div>
             {[...dailyBond.sharedProjectAr, ...dailyBond.relationsAr,
               ...dailyBond.returnSummaryAr, ...dailyBond.stewardshipAr,
               ...dailyBond.emergentAr, ...dailyBond.councilAr, ...dailyBond.historyAr,
@@ -781,16 +782,16 @@ export function AdvisorOverlay({
                     </div>
                     <div className="text-[#14524A] font-extrabold">{req.reasonAr}</div>
                     <div className="text-[#4F3F2B] font-bold tabular-nums-latin">
-                      الأرض {req.price} + المشروع {projectCost} + رأس مال عامل {workingCapitalGold}
+                      الأرض {req.price} + المشروع {projectCost} + مال تشغيل {workingCapitalGold}
                       {' '}+ احتياطي {reserveGold}
-                      {' '}· يمتلك {req.selfContribution} · عجز الأصل {grantAsk} ذهب يُموَّل لا يُمنح
-                      {workingCapitalGold > 0 ? ` · رأس المال العامل ${workingCapitalGold} التزام شهري من المبيعات واحتياطيه، لا يُطلب مقدمًا` : ''}
+                      {' '}· معاه {req.selfContribution} · ينقصه تمويل {grantAsk} ذهب
+                      {workingCapitalGold > 0 ? ` · مال التشغيل ${workingCapitalGold} يتدفع شهريًا من المبيعات، مش مقدمًا` : ''}
                       {' '}· الخزينة {state.gold}
                     </div>
                     <div className="text-[#4F3F2B] font-bold tabular-nums-latin">
-                      سيولته {financeView.liquidityGold} ذهب · صافي ثروته {financeView.netWorthGold}
+                      معاه الآن {financeView.liquidityGold} ذهب · كل ما يملكه {financeView.netWorthGold}
                       {financeView.outstandingGold > 0
-                        ? ` · عليه تمويل قائم ${financeView.outstandingGold}`
+                        ? ` · عليه تمويل ${financeView.outstandingGold}`
                         : ' · لا دين تمويل عليه'}
                     </div>
                     {alternatives.map((alt) => (
@@ -855,14 +856,14 @@ export function AdvisorOverlay({
                       />
                     </div>
                     <div className="text-[#4F3F2B] font-bold tabular-nums-latin">
-                      تقدمه {investmentOutlook.nearest.progressPct}% — يمتلك {investmentOutlook.nearest.wealth}
-                      {' '}من مساهمته الذاتية {Math.ceil(investmentOutlook.nearest.gateGold)} ذهب
+                      جمع {investmentOutlook.nearest.progressPct}% — معاه {investmentOutlook.nearest.wealth}
+                      {' '}من {Math.ceil(investmentOutlook.nearest.gateGold)} ذهب لازم يجمعها بنفسه
                       {investmentOutlook.nearest.remainingGold > 0
                         ? ` · ينقصه ${investmentOutlook.nearest.remainingGold} ذهب`
                         : ' · بلغها'}
                       {' '}· الأرض {investmentOutlook.nearest.landPrice} + المشروع {investmentOutlook.nearest.projectCost}
-                      {' '}+ رأس مال عامل {investmentOutlook.nearest.workingCapitalGold} + احتياطي {investmentOutlook.nearest.reserveGold} = {investmentOutlook.nearest.planTotal}
-                      {' '}· عجز سيُموَّل (قرض حسن/شراكة/استصناع) {investmentOutlook.nearest.grantAsk} ذهب
+                      {' '}+ مال تشغيل {investmentOutlook.nearest.workingCapitalGold} + احتياطي {investmentOutlook.nearest.reserveGold} = {investmentOutlook.nearest.planTotal}
+                      {' '}· يحتاج تمويل {investmentOutlook.nearest.grantAsk} ذهب
                     </div>
                     <div className="text-[#14524A] font-extrabold">
                       {investmentOutlook.nearest.blockerAr}
@@ -870,8 +871,8 @@ export function AdvisorOverlay({
                   </div>
                 ) : (
                   <div className="p-2.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] text-[11px] font-bold text-[#4F3F2B]">
-                    لا طلبات استثمار الآن، ولا مرشح بالغ قريب من بوابة المساهمة الذاتية بعد —
-                    يحتاج مواطن بالغ يعمل ويدّخر نصف الأرض والمشروع، وإشارة حاجة حقيقية في المملكة.
+                    مفيش طلبات استثمار دلوقتي، ومفيش مواطن جاهز يبدأ مشروع.
+                    يحتاج شغل وادخار نصف تكلفة الأرض والمشروع، وحاجة حقيقية في المملكة.
                   </div>
                 )
               )}
@@ -910,16 +911,14 @@ export function AdvisorOverlay({
 
               {latestDailyDay < 1 ? (
                 <div className="p-3 rounded-lg bg-[#F7EED8] border border-[#E7D8B4] text-[#4F3F2B] font-bold leading-relaxed">
-                  يصل أول تقرير يومي مع نهاية اليوم الأول — يخبرك فيه
-                  المستشار بما حدث، وما ينقص المملكة، وما عليك فعله غداً.
+                  أول تقرير ييجي آخر اليوم الأول: إيه حصل، وإيه ناقص،
+                  وتعمل إيه بكرة.
                 </div>
               ) : (
                 <>
                   {dailyReport.derived && (
                     <div className="p-2.5 rounded-lg bg-[#F7EED8] border border-[#E7D8B4] text-[#4F3F2B] font-bold leading-relaxed">
-                      هذا اليوم لم يكن المستشار حاضراً فيه — التقرير مبني
-                      على السجلات المحفوظة لذلك اليوم فقط، وما لم تسجله
-                      السجلات لا يظهر هنا.
+                      التقرير ده من سجلات اليوم المحفوظة بس.
                     </div>
                   )}
 
@@ -929,7 +928,7 @@ export function AdvisorOverlay({
                     </span>
                     {dailyReport.briefing.events.length === 0 ? (
                       <div className="p-3 rounded-lg bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] font-extrabold">
-                        لا أحداث مسجلة لهذا اليوم في سجلات المملكة.
+                        مفيش أحداث مهمة اليوم.
                       </div>
                     ) : (
                       <BriefingLineList
@@ -948,8 +947,7 @@ export function AdvisorOverlay({
                     </span>
                     {dailyReport.briefing.missing.length === 0 ? (
                       <div className="p-3 rounded-lg bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] font-extrabold">
-                        لا نواقص ظاهرة اليوم — كل ما تحتاجه المملكة متوفر
-                        أو قيد العمل.
+                        مفيش نقص واضح اليوم.
                       </div>
                     ) : (
                       <BriefingLineList
@@ -968,8 +966,7 @@ export function AdvisorOverlay({
                     </span>
                     {dailyReport.briefing.guidance.length === 0 ? (
                       <div className="p-3 rounded-lg bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] font-extrabold">
-                        لا توجيهات عاجلة — المملكة مستقرة، تابع البناء
-                        والتوسع.
+                        مفيش حاجة عاجلة. كمل بناء.
                       </div>
                     ) : (
                       <BriefingLineList

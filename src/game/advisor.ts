@@ -832,7 +832,10 @@ export function computeAdvisorBriefing(
   // causes were recorded (pre-causes-UI saves), the headcount line
   // keeps its legacy farm deep link and no cause lines appear.
   if (input.lastMonthStats.unmetFood > 0) {
-    const shortageCauses = input.lastMonthStats.foodShortageCauses ?? [];
+    // Display cap only (recorded order preserved): at most six
+    // causes reach the player even if a record carries more. This
+    // reads stats; it never writes treasury, stock or simulation.
+    const shortageCauses = (input.lastMonthStats.foodShortageCauses ?? []).slice(0, 6);
     const shortageRoots = input.lastMonthStats.foodShortageCauseRoots ?? [];
     lines.push({
       severity: 'high',

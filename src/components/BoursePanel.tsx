@@ -151,7 +151,7 @@ export function BoursePanel({
           </p>
           {isWorldBourse && (
             <p className="text-[10px] font-bold text-[#14524A] tabular-nums-latin">
-              بورصة مفتوحة: لا يوجد حد يومي للتداول — اشترِ وبِع بلا سقف
+              السوق المشترك: الإيداعات والعروض الجديدة موقوفة مؤقتًا. تقدر تسحب وتحصّل وتلغي عروضك.
             </p>
           )}
         </div>

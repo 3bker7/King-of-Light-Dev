@@ -46,6 +46,7 @@ export const CURATED = [
   'tests/v3226-audit-security-test.ts',
   'tests/v3226-audit-player-test.ts',
   'tests/v3227-plain-menus-runner-test.ts',
+  'tests/v3230-plain-advisor-food-causes-test.ts',
 ];
 
 function allLegacy() {
