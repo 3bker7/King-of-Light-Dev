@@ -45,7 +45,7 @@ ok('weather loop being shed is the measured 650+850 point loop',
   weather.includes('const SAND_COUNT = 650') && weather.includes('const RAIN_COUNT = 850'));
 
 const perf = readFileSync('src/components/perf.tsx', 'utf8').replace(/\s+/g, ' ');
-// V3.311: the text lives in the one graphicsQualityView the
+// V3.312: the text lives in the one graphicsQualityView the
 // settings/chip read; check it there, not a stale copy in perf.
 const governorText = readFileSync('src/game/qualityGovernor.ts', 'utf8').replace(/\s+/g, ' ');
 ok('quality text names what low really stops',
@@ -109,6 +109,6 @@ const severeUnknownUnmeasured: FrameTimeSample = {
   ok('confident GPU severe pressure still steps down after 1s', gov.getTier() === 2);
 }
 
-ok('version stamped V3.292', GAME_VERSION === 'V3.311', GAME_VERSION);
+ok('version stamped V3.292', GAME_VERSION === 'V3.312', GAME_VERSION);
 console.log(`v3259-low-graphics-real: ${pass}/${pass + fail}`);
 if (fail) process.exit(1);

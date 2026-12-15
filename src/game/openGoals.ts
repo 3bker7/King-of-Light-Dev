@@ -605,6 +605,59 @@ export function monthlyRewardsView(
   };
 }
 
+/** V3.312: one honest login / hour view — day, optional hour and
+ *  claim, exactly as the engine runs them. The login goal readies
+ *  when a live session is recorded on the goal day (not from account
+ *  sign-in alone) and needs no hour; the hour goal is optional and
+ *  counts recorded real play minutes only. The goal day is one
+ *  unified day for every player, while the play-minute counter
+ *  resets with the device day — around midnight the two can differ,
+ *  and the player is told so instead of left to guess. */
+export interface LoginDayHourView {
+  dayKey: string;
+  recordedToday: boolean;
+  loginReady: boolean; loginClaimed: boolean;
+  playedMin: number; remainingMin: number;
+  hourReady: boolean; hourClaimed: boolean;
+  linesAr: string[];
+}
+export function loginDayHourView(
+  g: OpenGoalsState | undefined, playedMsToday: number, nowMs: number,
+): LoginDayHourView {
+  const s = g ? sanitizeOpenGoalsOnHydrate(g) : createOpenGoalsState();
+  const { dayKey: D } = openGoalPeriodKeys(nowMs);
+  const loginDef = DAILY_GOAL_POOL.find((d) => d.id === 'login')!;
+  const hourDef = DAILY_GOAL_POOL.find((d) => d.id === 'play60')!;
+  const ready = pruneExpiredReady(s.ready, nowMs);
+  const recordedToday = s.dayKey === D && s.loginDaysMonth.includes(D);
+  const loginReady = ready.includes(`login:${D}`);
+  const loginClaimed = s.claimed.includes(`login:${D}`);
+  const hourReady = ready.includes(`play60:${D}`);
+  const hourClaimed = s.claimed.includes(`play60:${D}`);
+  const playedMin = Math.floor(Math.max(0, playedMsToday) / 60000);
+  const remainingMin = Math.max(0, hourDef.target - playedMin);
+  const rewardAr = (def: DailyGoalDef) =>
+    def.rewards.map(([k, n]) => REWARD_LABEL[k](n)).join(' و');
+  const linesAr = [
+    `يوم الجائزة ${D}: «دخول المملكة اليوم» = ${rewardAr(loginDef)}، وده هدف لوحده ومش محتاج تلعب ساعة. بيجهز لما اللعبة تسجل جلسة حية في اليوم ده، مش بمجرد تسجيل حسابك.`,
+    `«العب ساعة اليوم» اختياري تمامًا: لعبت ${playedMin}/${hourDef.target} دقيقة${remainingMin > 0 ? ` وباقي ${remainingMin} دقيقة` : ' والساعة اكتملت'} = ${rewardAr(hourDef)}. الدخول لوحده ما بيجيبش العملة، وعدم إكمال الساعة ما بيوقفش هدف الدخول ولا أي هدف تاني.`,
+    'الدقائق بتتحسب من لعب حقيقي واللعبة شغالة، وسرعة الزمن ما بتسرّعهاش. إغلاق اللعبة أو الغياب ما بيضيفش دقائق، والوقت اللي يعدي وانت برّه اللعبة ما بيتحسبش كله مرة واحدة لما ترجع.',
+    'يوم الجائزة موحد لكل اللاعبين ومش لازم يبدأ مع نص ليل جهازك، أما عداد دقائق اللعب فبيتصفّر مع يوم جهازك؛ عشان كده حوالين نص الليل ممكن تلاقي العداد بدأ من جديد قبل ما يوم الجائزة يتبدل، أو العكس.',
+    `الإكمال لوحده مش بيصرف: تضغط «استلم الجائزة» بنفسك، وكل هدف مرة واحدة في يومه وتستلم كل واحد لوحده. فضة الدخول بتتحسب على عدد سكانك وقت الاستلام وبتوصلهم فعلًا، وعملة الساعة بتتغطى باحتياطي فضة من الخزينة وبتتسجل في رصيدك، وصرفها الحالي في البناء أو الأرض مع مبناها مقفول قبل المستوى ٢. خبرة الدخول ${xpForClaimedGoal('login')} وخبرة الساعة ${xpForClaimedGoal('play60')}، وبتوصلك عند الاستلام المدفوع بس.`,
+    'التمويل من خزينة المملكة، وهتشوف الخصم على البطاقة قبل ما تضغط وبيتسجل في دفتر الذهب. لو الخزينة مش مكفية مش هيتخصم حاجة والجائزة تفضل جاهزة، بس اللي ما استلمتوش بيضيع مع نهاية يوم الجائزة، ودقائق يوم لعب ما بتترحلش لليوم اللي بعده.',
+  ];
+  if (loginReady || hourReady) {
+    linesAr.push(`عندك ${loginReady && hourReady ? 'جائزتين جاهزتين' : 'جائزة جاهزة'} دلوقتي — اضغط «استلم الجائزة» على بطاقتها قبل ما يوم الجائزة يخلص.`);
+  }
+  if (loginClaimed || hourClaimed) {
+    linesAr.push(`استلمت ${loginClaimed && hourClaimed ? 'جائزتي الدخول والساعة' : loginClaimed ? 'جائزة الدخول' : 'جائزة الساعة'} النهاردة خلاص، ومش هتتكرر في نفس اليوم.`);
+  }
+  return {
+    dayKey: D, recordedToday, loginReady, loginClaimed,
+    playedMin, remainingMin, hourReady, hourClaimed, linesAr,
+  };
+}
+
 /** Treasury cost of a goal reward in silver — the SAME formula the
  *  reducer gates payment on, so the card's «الخزينة مش مكفية»
  *  reason and the press outcome can never disagree. */
@@ -734,7 +787,12 @@ export function openGoalCards(
     .sort((a, b) => selectedDaily.indexOf(a.id) - selectedDaily.indexOf(b.id))
     .map((def) => card(
       `${def.id}:${D}`, 'daily', def.labelAr,
-      def.progress(s, { employed, playedMin }),
+      // V3.312: the login card shows recorded truth — a stale stored
+      // day is not today's entry, never a completed bar with no
+      // claim button behind it.
+      def.id === 'login'
+        ? (s.dayKey === D && s.loginDaysMonth.includes(D) ? 1 : 0)
+        : def.progress(s, { employed, playedMin }),
       def.target, def.rewards, def.optional ?? false, [],
       def.category === 'play' || def.id === 'play60' ? 'دقائق اللعب اليوم' : 'التقدم اليومي'
     ));
