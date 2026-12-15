@@ -4467,6 +4467,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           worldRef.current?.focusOnCube(cubeId);
         }}
         onPublishMaterialRequest={handlePublishMaterialRequest}
+        onCancelMaterialRequest={handleCancelMaterialRequest}
         onOpenAlliance={() => setEmbassyOverlayOpen(true)}
         alliedCount={alliedUids.size}
         onSetTaxPolicy={(mode, percent) =>

@@ -171,6 +171,7 @@ interface InspectorProps {
    *  market/alliance request, or open embassies. */
   onGoToAlertCube?: (cubeId: number) => void;
   onPublishMaterialRequest?: (channel: 'market' | 'alliance', resource: TradedResourceKey, quantity: number) => void;
+  onCancelMaterialRequest?: (requestId: string) => void;
   onOpenAlliance?: () => void;
   alliedCount?: number;
   onSetTaxPolicy?: (mode: TaxPolicyMode, percent: number) => void;
@@ -1140,6 +1141,7 @@ export function Inspector({
   onOpenGold,
   onGoToAlertCube,
   onPublishMaterialRequest,
+  onCancelMaterialRequest,
   onOpenAlliance,
   alliedCount = 0,
   onSetTaxPolicy,
@@ -2911,6 +2913,11 @@ export function Inspector({
                     showActions
                     onBuyMaterials={onBuyMaterials}
                     onBuildProducer={onBuildProducer}
+                    materialRequests={state.materialRequests}
+                    alliedCount={alliedCount}
+                    onPublishMaterialRequest={onPublishMaterialRequest}
+                    onCancelMaterialRequest={onCancelMaterialRequest}
+                    onOpenAlliance={onOpenAlliance}
                   />
                 </div>
               )}
@@ -3030,12 +3037,17 @@ export function Inspector({
                         level={mainObjectiveLevelFromState(state)}
                         isDeveloper={isDeveloper}
                         warehouse={state.warehouse}
-                        gold={state.gold}
+                        gold={state.gold + (state.treasurySilver ?? 0) / 100}
                         prices={state.prices}
                         cubes={state.cubes}
                         showActions
                         onBuyMaterials={onBuyMaterials}
                         onBuildProducer={onBuildProducer}
+                        materialRequests={state.materialRequests}
+                        alliedCount={alliedCount}
+                        onPublishMaterialRequest={onPublishMaterialRequest}
+                        onCancelMaterialRequest={onCancelMaterialRequest}
+                        onOpenAlliance={onOpenAlliance}
                       />
                     )}
                 </div>

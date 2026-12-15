@@ -13,20 +13,21 @@ const check = (n: string, c: boolean, d = '') => {
 };
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
-check('version stamp V3.296', GAME_VERSION === 'V3.322', GAME_VERSION);
+check('version stamp V3.296', GAME_VERSION === 'V3.323', GAME_VERSION);
 
 const card = read('src/components/MaterialRequirementsCard.tsx');
+const view = read('src/game/materialRequirements.ts');
 check('card no longer returns null at level 1',
   !card.includes('if (level < 2 && !isDeveloper) return null;'));
 check('level-1 branch explains level-2 opening',
-  card.includes('الخامات دي تُطلب من المستوى ٢'));
+  view.includes('مطلوبة من المستوى 2 بس') && card.includes('honestyCard'));
 check('all four routes named for level 1',
-  ['بناء المنتج', 'شراء من', 'البورصة', 'طلب شراء في السوق', 'طلب من التحالف']
-    .every((t) => card.includes(t)));
+  ['بناء المنتج', 'شراء فوري من البورصة', 'طلب سوق بضمان', 'طلب تحالف مسجل']
+    .every((t) => view.includes(t)));
 check('level-1 branch has no buy/publish actions',
   (() => {
     const start = card.indexOf('if (level < 2 && !isDeveloper) {');
-    const end = card.indexOf('const matCheck', start);
+    const end = card.indexOf('const missingItems', start);
     const branch = card.slice(start, end);
     return start >= 0 && end > start &&
       !branch.includes('onBuyMaterials') &&
@@ -34,7 +35,7 @@ check('level-1 branch has no buy/publish actions',
       !branch.includes('<button');
   })());
 check('level-2 four-route buttons still present',
-  ['بناء', 'شراء من البورصة', 'نشر طلب شراء في السوق', 'طلب من التحالف']
+  ['بناء', 'شراء من البورصة', 'نشر طلب شراء في السوق', 'طلب تحالف مسجل']
     .every((t) => card.includes(t)));
 
 const dock = read('src/components/BuildDock.tsx');

@@ -1,8 +1,6 @@
 import { Coins, Hammer, Handshake, Megaphone, ShoppingBag, X } from 'lucide-react';
 import { useState } from 'react';
-import { MATERIAL_PRODUCER_THEME, THEMES } from '../game/constants';
-import { getEffectiveBuyPrice } from '../game/economy';
-import { checkMaterialCosts } from '../game/production';
+import { materialRequirementsView } from '../game/materialRequirements';
 import { STRINGS } from '../game/strings';
 import type {
   Cube,
@@ -57,14 +55,27 @@ export function MaterialRequirementsCard({
 }: MaterialRequirementsCardProps) {
   const [picked, setPicked] = useState<TradedResourceKey | null>(null);
 
-  const def = THEMES[themeId];
-  const matEntries = def.materialCosts
-    ? (
-        Object.entries(def.materialCosts) as Array<[TradedResourceKey, number]>
-      ).filter(([, amt]) => amt > 0)
-    : [];
+  const view = materialRequirementsView({
+    themeId, level, isDeveloper, warehouse, gold, prices, cubes,
+    materialRequests, alliedCount,
+  });
+  const matEntries = view.entries.map(
+    (e) => [e.resource, e.needed] as [TradedResourceKey, number]);
 
   if (matEntries.length === 0) return null;
+
+  const honestyCard = (
+    <div className="rounded-xl border border-[#C9962E] bg-[#FBF3DF] p-2.5 space-y-1">
+      <div className="text-[11px] font-extrabold text-[#8A5F12]">
+        الخامات — مطلوب وناقص وطريق
+      </div>
+      {view.linesAr.map((line) => (
+        <div key={line} className="text-[10px] font-semibold text-[#6F5528]">
+          {line}
+        </div>
+      ))}
+    </div>
+  );
 
   // V3.293: a level-1 player sees the card and learns the four
   // routes before they open — no silent absence. Materials are
@@ -73,6 +84,7 @@ export function MaterialRequirementsCard({
   if (level < 2 && !isDeveloper) {
     return (
       <div className="space-y-1.5" role="group" aria-label="خامات البناء">
+        {honestyCard}
         <div className="flex items-center flex-wrap gap-1.5">
           {matEntries.map(([res, needed]) => (
             <span
@@ -87,35 +99,23 @@ export function MaterialRequirementsCard({
             </span>
           ))}
         </div>
-        <p className="text-[11px] font-bold leading-relaxed text-[#6F5C43]">
-          الخامات دي تُطلب من المستوى ٢ — دلوقتي البناء من غيرها. من
-          المستوى ٢ تجيب الناقص بأربع طرق: بناء المنتج، شراء من
-          البورصة، طلب شراء في السوق، أو طلب من التحالف.
-        </p>
       </div>
     );
   }
 
-  const matCheck = checkMaterialCosts(warehouse, themeId, isDeveloper ? 2 : level);
   const missingItems: Partial<Record<TradedResourceKey, number>> = {};
-  let totalMissingSilver = 0;
-
-  for (const m of matCheck.missing) {
-    const qty = Math.max(0, m.needed - m.have);
-    if (qty > 0) {
-      missingItems[m.resource] = qty;
-      totalMissingSilver += getEffectiveBuyPrice(prices[m.resource], cubes) * qty;
-    }
+  for (const e of view.entries) {
+    if (e.missing > 0) missingItems[e.resource] = e.missing;
   }
-
-  const firstMissing = matCheck.missing[0]?.resource ?? null;
-  const producerTheme = firstMissing
-    ? MATERIAL_PRODUCER_THEME[firstMissing]
-    : undefined;
-  const canAffordBuy = totalMissingSilver > 0 && gold * 100 >= totalMissingSilver;
+  const totalMissingSilver = view.totalBuySilver;
+  const firstMissingEntry = view.entries.find((e) => e.missing > 0);
+  const firstMissing = firstMissingEntry?.resource ?? null;
+  const producerTheme = firstMissingEntry?.producer;
+  const canAffordBuy = view.canAffordBuyAll && view.fitsAllStorage;
 
   return (
     <div className="space-y-1.5">
+      {honestyCard}
       <div className="flex items-center flex-wrap gap-1.5">
         {matEntries.map(([res, needed]) => {
           const have = warehouse[res] ?? 0;
@@ -150,11 +150,11 @@ export function MaterialRequirementsCard({
       </div>
 
       {picked && (() => {
-        const needed = matEntries.find(([r]) => r === picked)?.[1] ?? 1;
-        const have = warehouse[picked] ?? 0;
-        const missingQty = Math.max(1, needed - have);
-        const unitSilver = Math.max(1, Math.round(getEffectiveBuyPrice(prices[picked], cubes)));
-        const producer = MATERIAL_PRODUCER_THEME[picked];
+        const entry = view.entries.find((e) => e.resource === picked);
+        const needed = entry?.needed ?? 1;
+        const have = entry?.have ?? 0;
+        const missingQty = entry?.missing ?? 0;
+        const producer = entry?.producer;
         const openReqs = materialRequests.filter(
           (r) => r.resource === picked && r.status === 'open'
         );
@@ -163,8 +163,11 @@ export function MaterialRequirementsCard({
         return (
           <div className="pt-1.5 space-y-1.5" role="group" aria-label={`طرق الحصول على ${STRINGS.resources[picked]}`}>
             <div className="text-[11px] font-extrabold text-[#2B2118]">
-              {STRINGS.resources[picked]} — الناقص {missingQty} · سعر البورصة {unitSilver} فضة
+              {missingQty === 0
+                ? `${STRINGS.resources[picked]} مغطاة — عندك ${have} والمطلوب ${needed}، مفيش ناقص ولا طريق شراء لازم`
+                : `${STRINGS.resources[picked]} — الناقص ${missingQty} · سعر البورصة ${entry?.unitBuySilver} فضة · مساحة التخزين ${entry?.storageHeadroom}`}
             </div>
+            {missingQty > 0 && (
             <div className="grid grid-cols-2 gap-1.5">
               <button type="button" disabled={!producer || !onBuildProducer}
                 onClick={(e) => { e.stopPropagation(); onBuildProducer?.(picked); }}
@@ -172,19 +175,19 @@ export function MaterialRequirementsCard({
                 <Hammer className="w-4 h-4 text-[#8A5F12]" /> بناء
                 <span className="font-semibold text-[10px]">{producer ? STRINGS.themes[producer].name : 'لا منتج معروف'}</span>
               </button>
-              <button type="button" disabled={!onBuyMaterials || gold * 100 < unitSilver * missingQty}
+              <button type="button" disabled={!onBuyMaterials || !entry?.fitsStorage || view.treasurySilver < (entry?.buySilver ?? 0)}
                 onClick={(e) => { e.stopPropagation(); onBuyMaterials?.({ [picked]: missingQty }); }}
                 className={`${choiceCls} bg-[#14524A] border-[#14524A] text-white`}>
                 <ShoppingBag className="w-4 h-4 text-[#F2CA6B]" /> شراء من البورصة
-                <span className="font-semibold text-[10px] tabular-nums-latin">{unitSilver * missingQty} فضة</span>
+                <span className="font-semibold text-[10px] tabular-nums-latin">{entry?.fitsStorage ? `${entry?.buySilver} فضة` : 'مساحة التخزين ما تكفيش'}</span>
               </button>
-              <button type="button" disabled={!onPublishMaterialRequest || gold * 100 < unitSilver * missingQty}
+              <button type="button" disabled={!onPublishMaterialRequest || view.treasurySilver < (entry?.requestSilver ?? 0)}
                 onClick={(e) => { e.stopPropagation(); onPublishMaterialRequest?.('market', picked, missingQty); }}
                 className={`${choiceCls} bg-[#FDF8EC] border-[#C9962E] text-[#2B2118]`}>
                 <Megaphone className="w-4 h-4 text-[#8A5F12]" /> نشر طلب شراء في السوق
-                <span className="font-semibold text-[10px]">ضمان {unitSilver * missingQty} فضة</span>
+                <span className="font-semibold text-[10px]">ضمان {entry?.requestSilver} فضة</span>
               </button>
-              <button type="button"
+              <button type="button" disabled={alliedCount > 0 && (!onPublishMaterialRequest || view.treasurySilver < (entry?.requestSilver ?? 0))}
                 onClick={(e) => {
                   e.stopPropagation();
                   if (alliedCount > 0) onPublishMaterialRequest?.('alliance', picked, missingQty);
@@ -195,6 +198,7 @@ export function MaterialRequirementsCard({
                 <span className="font-semibold text-[10px]">{alliedCount > 0 ? `طلب مسجل — التنفيذ على الحليف (${alliedCount})` : 'لا حليف بعد — افتح السفارات'}</span>
               </button>
             </div>
+            )}
             {openReqs.map((r) => (
               <div key={r.id} className="flex items-center justify-between gap-2 rounded-lg bg-[#F4E7C8] border border-[#E3D3AC] px-2 py-1.5 text-[11px] font-bold text-[#2B2118]">
                 <span>{r.channel === 'market' ? 'طلب سوق مفتوح — هيتنفذ لما يتوفر مخزون خاص يكفي' : 'طلب تحالف مسجل — مستني تنفيذ الحليف، مش تسليم مضمون'} · {r.quantity} · ضمان {r.escrowSilver} فضة</span>
@@ -209,7 +213,7 @@ export function MaterialRequirementsCard({
         );
       })()}
 
-      {showActions && !matCheck.ok && (
+      {showActions && view.missingTypes > 0 && (
         <div className="pt-1 space-y-1.5">
           {onBuyMaterials && (
             <button

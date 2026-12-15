@@ -1,4 +1,4 @@
-// V3.322 — build menu building/lock/reason honesty: one view at
+// V3.323 — build menu building/lock/reason honesty: one view at
 // the top of every open category declares locked buildings stay
 // visible with their unlock level, the card names one reason in
 // priority order (level, treasury gold, materials), selecting
@@ -25,7 +25,7 @@ const ok = (c: boolean, m: string) => {
   if (!c) { failed++; console.log(`FAIL ${m}`); }
 };
 
-ok(GAME_VERSION === 'V3.322', `version stamped V3.322 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.323', `version stamped V3.323 (${GAME_VERSION})`);
 
 const T = Date.UTC(2026, 11, 15, 12);
 const fresh = createFreshGameState(T, 11, createSeededRng(11));
