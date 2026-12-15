@@ -120,6 +120,7 @@ export const CURATED = [
   'tests/v3302-alliance-embassy-honesty-test.ts',
   'tests/v3303-clothing-buy-wear-honesty-test.ts',
   'tests/v3304-food-effect-honesty-test.ts',
+  'tests/v3305-wage-ambition-saving-honesty-test.ts',
 ];
 
 function allLegacy() {

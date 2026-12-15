@@ -6,12 +6,16 @@ import {
   THEMES,
   WAGE_BY_THEME,
 } from './constants';
+import { ambitionSavingProfile } from './ambitionSaving';
+import { computeCitizenMood } from './decisions';
+import { TRAIT_LABELS_AR } from './personality';
 import { computeStaffing, makeSlotKey } from './production';
-import { monthlyAdvanceSilver } from './silver';
+import { formatGoldAmountAr, monthlyAdvanceSilver } from './silver';
 import { wageFactorFor } from './wagePressure';
 import type {
   Citizen,
   Cube,
+  GameState,
   SalarySystemMode,
   SalarySystemState,
   SlotIndex,
@@ -288,5 +292,133 @@ export function sanitizeSalarySystemOnHydrate(
         ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(raw.monthTreasuryBeforeSilver)))
         : undefined,
     palaceWageSilver: clean(raw?.palaceWageSilver, Number.MAX_SAFE_INTEGER),
+  };
+}
+
+/**
+ * V3.305: one honest wage/ambition/saving view for the citizen card,
+ * read from the same sources settlement and spending actually use —
+ * flooredWage + wage pressure for a crown post, the filled private
+ * ad's own wage for a private post, the king's cadence, and
+ * ambitionSavingProfile with the exact context spending.ts builds.
+ * Nothing here invents a promotion ladder or a savings account:
+ * ambition only protects a reserve from discretionary spending;
+ * essentials are never gated, and the surplus above the reserve is
+ * what he may spend. The 25% monthly premium is crown-only — a
+ * private monthly wage is the wage itself (privateJobs.ts).
+ */
+export interface CitizenWageAmbitionView {
+  wageGold: number | null;
+  employerKind: 'crown' | 'private' | 'none';
+  arrearsGold: number;
+  reserveGold: number;
+  saving: boolean;
+  linesAr: string[];
+}
+
+export function citizenWageAmbitionView(
+  citizen: Citizen,
+  state: Pick<
+    GameState,
+    'citizens' | 'cubes' | 'privateAds' | 'salarySystem' | 'minimumWageGold' | 'wagePressure' | 'totalMonths'
+  >
+): CitizenWageAmbitionView {
+  const monthly = state.salarySystem.mode === 'monthly';
+  const ad = state.privateAds.find((a) => a.filledBy === citizen.id) ?? null;
+  const linesAr: string[] = [];
+  let wageGold: number | null = null;
+  let employerKind: CitizenWageAmbitionView['employerKind'] = 'none';
+
+  if (ad && citizen.employerId !== null && citizen.employerId !== undefined) {
+    employerKind = 'private';
+    wageGold = Math.max(0, Math.floor(ad.wage));
+    const owner = state.citizens.find((c) => c.id === ad.ownerId);
+    linesAr.push(
+      `راتبه ${wageGold} ذهب في الشهر من صاحب المشروع${owner ? ` (${owner.name})` : ''}، ` +
+        (monthly
+          ? 'بيوصله مقدم أول الشهر من غير علاوة النظام الشهري — العلاوة لعمال الملك بس.'
+          : 'بيوصله يوم بيوم.')
+    );
+  } else if (citizen.jobThemeId !== null) {
+    employerKind = 'crown';
+    const base = WAGE_BY_THEME[citizen.jobThemeId] ?? 0;
+    wageGold = flooredWage(
+      base,
+      state.minimumWageGold,
+      wageFactorFor(state.wagePressure?.factors, citizen.jobThemeId)
+    );
+    linesAr.push(
+      `راتبه ${formatGoldAmountAr(wageGold)} في الشهر من خزينة المملكة (عمل ملكي)` +
+        (wageGold > Math.floor(base)
+          ? `، والحد الأدنى للأجور (${formatGoldAmountAr(state.minimumWageGold)}) هو اللي رافعه لحد كده`
+          : '') +
+        (monthly
+          ? `؛ بيوصله مقدم أول الشهر بعلاوة 25% فيبقى ${formatGoldAmountAr(monthlyAdvanceSilver(wageGold) / 100)}.`
+          : '؛ بيوصله يوم بيوم.')
+    );
+  } else {
+    linesAr.push('مالوش شغل دلوقتي، فمفيش راتب بيوصله — اللي معاه هو ماله بس.');
+  }
+
+  // Recorded private wage arrears owed TO this citizen (the ad keeps
+  // the creditor's id); crown arrears are an aggregate pool, never
+  // attributed to one citizen here.
+  let arrearsSilver = 0;
+  for (const a of state.privateAds) {
+    if (a.unpaidWorkerId === citizen.id) {
+      arrearsSilver +=
+        Math.max(0, Math.floor(a.unpaidWage ?? 0)) * 100 +
+        Math.min(99, Math.max(0, Math.floor(a.unpaidWageSilver ?? 0)));
+    }
+  }
+  const arrearsGold = arrearsSilver / 100;
+  if (arrearsSilver > 0) {
+    linesAr.push(
+      `ليه أجور متأخرة مسجلة ${formatGoldAmountAr(arrearsGold)} عند صاحب المشروع، بتتسدد قبل ما يشوف ربحه.`
+    );
+  }
+
+  const ownedProjects = state.cubes.filter(
+    (cube) => cube.owner === 'player' && cube.privateOwnerId === citizen.id
+  ).length;
+  const householdSize = Math.max(
+    1,
+    state.citizens.filter((c) => c.householdId === citizen.householdId).length
+  );
+  const profile = ambitionSavingProfile(citizen.traits, ownedProjects, {
+    citizenId: citizen.id,
+    householdSize,
+    married: citizen.spouseId !== null,
+    intelligence: citizen.attrs.intelligence,
+    mood: computeCitizenMood(citizen, state.totalMonths),
+    recentEvents: (citizen.memories ?? []).map((m) => m.kind),
+    eventMonths: (citizen.memories ?? []).map((m) => m.month),
+    currentMonth: state.totalMonths,
+  });
+  const traitAr = TRAIT_LABELS_AR.ambition[citizen.traits?.ambition ?? 'balanced'];
+  if (profile.saving) {
+    const targetAr = Number.isFinite(profile.targetProjects)
+      ? `هدفه ${profile.targetProjects} ${profile.targetProjects === 1 ? 'مشروع' : 'مشروعين'} وعنده ${ownedProjects}`
+      : `بيكرر مشروع ورا مشروع وعنده ${ownedProjects} دلوقتي`;
+    const surplus = Math.max(0, citizen.wealth - profile.reserveGold);
+    linesAr.push(
+      `طموحه «${traitAr}»: ${targetAr}، فبيحمي ${profile.reserveGold} ذهب من ماله للادخار ومش بيصرفها على الترفيه؛ ` +
+        `اللي فوقها (${surplus} ذهب) هو اللي يقدر يصرفه، والأكل واللبس الأساسي مش بيتمنعوا عنه أبدًا.`
+    );
+  } else {
+    linesAr.push(
+      `طموحه «${traitAr}»: مش بيحمي احتياطي ادخار دلوقتي` +
+        (ownedProjects > 0 ? ` بعد ما وصل لهدفه (${ownedProjects} مشروع)` : '') +
+        '، فبيصرف من ماله عادي. الطموح هنا بيحكم الادخار والصرف، مش ترقية ولا وظيفة أعلى.'
+    );
+  }
+
+  return {
+    wageGold,
+    employerKind,
+    arrearsGold,
+    reserveGold: profile.reserveGold,
+    saving: profile.saving,
+    linesAr,
   };
 }
