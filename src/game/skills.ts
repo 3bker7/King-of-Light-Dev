@@ -15,9 +15,11 @@ import type { Citizen, ThemeId } from './types';
  * Truth rules:
  * - Skill is EARNED, never assigned: the stored value is PRACTICE
  *   MONTHS per profession theme (Citizen.skills). A month in which the
- *   citizen actually held a job of that theme adds exactly one month
+ *   citizen actually worked a job of that theme adds exactly one month
  *   of practice (growSkillsForMonth, run by the monthly processor
- *   after final labor matching — crown and private jobs alike).
+ *   after final labor matching — crown and private jobs alike — but
+ *   gated on jobSinceMonth so a boundary hire earns nothing for the
+ *   month that ended before he was seated, V3.283).
  * - The LEVEL is derived, never stored: 4 points per practice month,
  *   capped at 100 — a master of his trade after ~25 months (two game
  *   years) of real work in it. Changing jobs starts the new trade at
@@ -86,15 +88,36 @@ export function skillFactorForWorkers(
 }
 
 /**
- * One month of practice for every citizen who ENDS the month holding
- * a job (the monthly processor calls this after crown + private labor
- * matching, so the job recorded is the job actually worked). Pure:
- * only citizens whose practice grows are cloned.
+ * One month of practice for every citizen who actually WORKED the
+ * month that just ended. V3.283: ending the monthly processor with
+ * a job is not proof of work — crown/private matching inside that
+ * same processor seats boundary hires and stamps them
+ * jobSinceMonth = nextTotalMonths, and they used to earn a full
+ * practice month they never worked. The processor therefore passes
+ * monthJustEnded, and practice is granted only when the current job
+ * started in or before that month. A boundary hire earns his first
+ * month after working it. Citizens with no recorded start
+ * (null/undefined — pre-record saves) keep earning: their start is
+ * unknown, not forged, and every new hire is stamped. Omitting
+ * monthJustEnded keeps the legacy end-of-month rule for callers
+ * outside the monthly boundary. Pure: only citizens whose practice
+ * grows are cloned.
  */
-export function growSkillsForMonth(citizens: Citizen[]): Citizen[] {
+export function growSkillsForMonth(
+  citizens: Citizen[],
+  monthJustEnded?: number
+): Citizen[] {
   return citizens.map((c) => {
     const themeId = c.jobThemeId;
     if (!themeId || c.jobCubeId === null) return c;
+    if (
+      monthJustEnded !== undefined &&
+      typeof c.jobSinceMonth === 'number' &&
+      Number.isFinite(c.jobSinceMonth) &&
+      c.jobSinceMonth > monthJustEnded
+    ) {
+      return c;
+    }
     const prev = practiceMonthsFor(c, themeId);
     if (prev >= SKILL_PRACTICE_CAP_MONTHS) return c;
     return {

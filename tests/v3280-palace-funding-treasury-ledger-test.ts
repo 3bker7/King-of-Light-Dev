@@ -15,7 +15,7 @@ function ok(cond: boolean, label: string, extra = ''): void {
   else { fail += 1; console.log(`FAIL ${label}${extra ? ` — ${extra}` : ''}`); }
 }
 
-ok(GAME_VERSION === 'V3.282', `version stamped V3.282 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.283', `version stamped V3.283 (${GAME_VERSION})`);
 
 const valve = {
   id: 'valve', day: 5, kind: 'palace_funding', amount: 7, amountSilver: 700,

@@ -2696,8 +2696,10 @@ export function runMonthlyProcessor(
   }
 
   // (l4) Mega-audit Tier 6 (FOUNDATIONS): the character spine grows
-  // here, once per month, from the month's FINAL assignments — the
-  // job a citizen ends the month holding is the job he practiced, the
+  // here, once per month, from work actually done in the month that
+  // just ended — V3.283 gates practice on jobSinceMonth, so a citizen
+  // seated by this processor's own matching (stamped nextTotalMonths)
+  // earns nothing until he has worked a month. The
   // crew/venue he shared is the contact that moved his bonds, and the
   // conversations he held are composed from the world as it now
   // stands (post-drift opinions included). Skills first (a
@@ -2707,7 +2709,7 @@ export function runMonthlyProcessor(
   // seeded rng threaded in — survival, not growth, is about gold and
   // goods; a people's inner life does not pause for the king's
   // absence, and it must replay identically for identical saves.
-  citizens = growSkillsForMonth(citizens);
+  citizens = growSkillsForMonth(citizens, nextTotalMonths - 1);
   citizens = runPeerContactsPass(citizens);
   // Chain Step 5 (E5): with the learning flag on, the conversation
   // book is composed by the model adapter (live citizens -> model

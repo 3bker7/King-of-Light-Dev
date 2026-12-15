@@ -98,6 +98,7 @@ export const CURATED = [
   'tests/v3280-palace-funding-treasury-ledger-test.ts',
   'tests/v3281-diamond-credit-save-test.ts',
   'tests/v3282-degraded-well-water-estimate-test.ts',
+  'tests/v3283-new-hire-skill-timing-test.ts',
 ];
 
 function allLegacy() {
