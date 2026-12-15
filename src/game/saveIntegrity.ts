@@ -21,6 +21,11 @@
 // multiplayer-era defense for shared-economy documents.
 import type { PersistedSaveData } from './types';
 
+/** Declared limit (AUD): the HMAC key ships in the client bundle, so
+ *  the stamp detects casual tampering only — it is NOT server proof
+ *  of ownership. Nothing may treat it as one. */
+export const SAVE_INTEGRITY_IS_SERVER_PROOF = false;
+
 const INTEGRITY_FORMAT_PREFIX = 'v1:';
 const INTEGRITY_KEY = 'noor-alshaab|save-integrity|v1|king-of-light';
 

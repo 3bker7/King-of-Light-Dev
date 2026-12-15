@@ -891,13 +891,13 @@ export function executeTakeLoan(
   const maxLoanVal = getMaxLoan(state.bankTrust);
 
   if (principal < MIN_LOAN || principal > maxLoanVal) {
-    return { state, success: false, errorAr: 'مبلغ القرض الحسن خارج الحدود المسموحة' };
+    return { state, success: false, errorAr: 'مبلغ القرض خارج الحد المسموح' };
   }
   if (!LOAN_TERMS.includes(action.termMonths as any)) {
-    return { state, success: false, errorAr: 'مدة القرض الحسن غير صالحة' };
+    return { state, success: false, errorAr: 'مدة القرض مش صح' };
   }
   if (state.bankLoans.some((l) => l.status === 'active')) {
-    return { state, success: false, errorAr: 'يوجد قرض حسن قائم بالفعل' };
+    return { state, success: false, errorAr: 'عندك قرض قائم أصلًا' };
   }
   if (!Array.isArray(action.collateralCubeIds) || action.collateralCubeIds.length === 0) {
     return { state, success: false, errorAr: 'يجب اختيار أراضٍ مرهونة' };
@@ -928,7 +928,7 @@ export function executeTakeLoan(
         embassyCubeIds
       )
     ) {
-      return { state, success: false, errorAr: 'أحد الأراضي المختارة غير مؤهلة للرهن' };
+      return { state, success: false, errorAr: 'أرض من المختارة ما تنفعش للرهن' };
     }
     collateralTotalValue += getCollateralCubeValue(
       state.cubes,
@@ -938,10 +938,10 @@ export function executeTakeLoan(
   }
 
   if (collateralTotalValue < principal) {
-    return { state, success: false, errorAr: 'قيمة الأراضي المرهونة أقل من مبلغ القرض الحسن' };
+    return { state, success: false, errorAr: 'قيمة الأرض المرهونة أقل من القرض' };
   }
   if (state.palaceOfPeople.gold < principal) {
-    return { state, success: false, errorAr: 'سيولة قصر الشعب غير كافية لتقديم هذا القرض الحسن' };
+    return { state, success: false, errorAr: 'ذهب قصر الشعب مش مكفي القرض ده' };
   }
 
   const loanId = `loan-${state.totalMonths}-${Date.now()}`;
@@ -975,7 +975,7 @@ export function executeTakeLoan(
     exact: true,
   });
   if (!tx.ok) {
-    return { state, success: false, errorAr: 'سيولة قصر الشعب غير كافية لتقديم هذا القرض الحسن' };
+    return { state, success: false, errorAr: 'ذهب قصر الشعب مش مكفي القرض ده' };
   }
 
   return {
@@ -995,12 +995,12 @@ export function executeRepayLoanFull(state: GameState): {
 } {
   const activeLoan = state.bankLoans.find((l) => l.status === 'active');
   if (!activeLoan) {
-    return { state, success: false, errorAr: 'لا يوجد قرض حسن قائم للسداد' };
+    return { state, success: false, errorAr: 'مفيش قرض قائم تدفعه' };
   }
 
   const remaining = activeLoan.repayable - activeLoan.paidSoFar;
   if (state.gold < remaining) {
-    return { state, success: false, errorAr: 'الذهب غير كافٍ لسداد كامل القرض الحسن' };
+    return { state, success: false, errorAr: 'ذهبك مش مكفي تدفع القرض كله' };
   }
 
   const collateralSet = new Set(activeLoan.collateralCubeIds);
@@ -1032,7 +1032,7 @@ export function executeRepayLoanFull(state: GameState): {
       exact: true,
     });
     if (!tx.ok) {
-      return { state, success: false, errorAr: 'الذهب غير كافٍ لسداد كامل القرض الحسن' };
+      return { state, success: false, errorAr: 'ذهبك مش مكفي تدفع القرض كله' };
     }
     nextState = tx.state;
   }
@@ -1054,12 +1054,12 @@ export function executeBuybackCube(
 ): { state: GameState; success: boolean; errorAr?: string } {
   const cube = state.cubes[cubeId];
   if (!cube || cube.owner !== 'bank') {
-    return { state, success: false, errorAr: 'هذه الأرض ليست بحوزة بنك الشعب' };
+    return { state, success: false, errorAr: 'الأرض دي مش عند بنك الشعب' };
   }
 
   const askPrice = getBankCubeAskPrice(state.cubes, cube, state.totalMonths);
   if (state.gold < askPrice) {
-    return { state, success: false, errorAr: 'الذهب غير كافٍ لاسترداد الأرض' };
+    return { state, success: false, errorAr: 'ذهبك مش مكفي تسترد الأرض' };
   }
 
   const nextCubes = state.cubes.map((c) =>
@@ -1083,7 +1083,7 @@ export function executeBuybackCube(
     exact: true,
   });
   if (!tx.ok) {
-    return { state, success: false, errorAr: 'الذهب غير كافٍ لاسترداد الأرض' };
+    return { state, success: false, errorAr: 'ذهبك مش مكفي تسترد الأرض' };
   }
 
   return {
