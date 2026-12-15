@@ -73,7 +73,7 @@ export function Objectives({
     ? state.kingsCoin.play.playedMs : 0;
   const goalCards = useMemo(() => openGoalCards(state.openGoals, employed, nowMs, playedMsToday), [state.openGoals, employed, playedMsToday]); // V3.202: no recompute per render/FPS
   const rewardIcon = (kind: OpenGoalRewardKind) =>
-    kind === 'diamonds' ? Gem : kind === 'coins' ? Trophy : kind === 'goldPerCitizen' ? Coins : Sparkles;
+    kind === 'diamonds' ? Gem : kind === 'coins' ? Trophy : kind === 'goldPerCitizen' || kind === 'goldFlat' ? Coins : Sparkles;
   const tabCards = goalCards.filter((c) => c.period === tab);
   const tabDone = tabCards.filter((c) => c.claimed).length;
   const TABS: Array<{ id: OpenGoalPeriod; labelAr: string; Icon: typeof CalendarDays }> = [
@@ -202,7 +202,8 @@ export function Objectives({
               const costSilver = openGoalRewardCostSilver(
                 { coins: c.rewards.find((r) => r.kind === 'coins')?.amount ?? 0,
                   goldPerCitizen: c.rewards.find((r) => r.kind === 'goldPerCitizen')?.amount ?? 0,
-                  silverPerCitizen: c.rewards.find((r) => r.kind === 'silverPerCitizen')?.amount ?? 0 },
+                  silverPerCitizen: c.rewards.find((r) => r.kind === 'silverPerCitizen')?.amount ?? 0,
+                  goldFlat: c.rewards.find((r) => r.kind === 'goldFlat')?.amount ?? 0 },
                 state.citizens.length, state.kingsCoin.priceSilver);
               const treasurySilver = Math.floor(state.gold * 100) + Math.max(0, Math.floor(state.treasurySilver ?? 0));
               const uncovered = costSilver > treasurySilver;

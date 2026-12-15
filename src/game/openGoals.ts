@@ -26,7 +26,7 @@ export interface OpenGoalsState {
   dailyActions: number; dailyKinds: string[]; dailyKindCounts: Record<string, number>; dailyLocalTrades: number; dailyContracts: number; dailyInvestGold: number; dailyEmployedBaseline: number; receipts: string[]; lastGoalMs: number;
   accountCreatedMs: number; dailyGoalIds: string[]; inviteFriends: Record<string, { loginDays: string[]; hourDays: string[] }>;
 }
-export type OpenGoalRewardKind = 'coins' | 'goldPerCitizen' | 'silverPerCitizen' | 'diamonds';
+export type OpenGoalRewardKind = 'coins' | 'goldPerCitizen' | 'silverPerCitizen' | 'diamonds' | 'goldFlat';
 export interface OpenGoalReward { coins: number; goldPerCitizen: number; silverPerCitizen: number; diamonds: number; goldFlat: number; labelsAr: string[] }
 export interface OpenGoalEvent {
   collected?: number; playedMsToday?: number;
@@ -104,6 +104,7 @@ const REWARD_LABEL: Record<OpenGoalRewardKind, (n: number) => string> = {
   goldPerCitizen: (n) => `+${n} ذهب لكل مواطن`,
   silverPerCitizen: (n) => `+${n} فضة لكل مواطن`,
   diamonds: (n) => `+${n} ماس`,
+  goldFlat: (n) => `+${n} ذهب`,
 };
 /** V3.195 (احمد): daily goals are NOT fixed — a larger pool rotates
  *  every day (20 shown: login + optional hour anchored, 18 drawn
@@ -456,13 +457,19 @@ export function openGoalLines(g: OpenGoalsState | undefined, employed: number): 
  *  reducer gates payment on, so the card's «الخزينة مش مكفية»
  *  reason and the press outcome can never disagree. */
 export function openGoalRewardCostSilver(
-  reward: Pick<OpenGoalReward, 'coins' | 'goldPerCitizen' | 'silverPerCitizen'>,
+  reward: Pick<OpenGoalReward, 'coins' | 'goldPerCitizen' | 'silverPerCitizen' | 'goldFlat'>,
   citizens: number, coinPriceSilver: number,
 ): number {
   const perCitizenGold = reward.goldPerCitizen + reward.silverPerCitizen / 100;
   const coinCents = Math.round(reward.coins * 100);
   const coinReserveSilver = coinCents > 0 ? Math.ceil(coinCents * coinPriceSilver / 100) : 0;
-  return Math.round(perCitizenGold * 100) * Math.max(0, citizens) + coinReserveSilver;
+  // V3.251: the flat gold (invite-code 300) is part of the cost in
+  // full. It used to be added to the treasury with no funding —
+  // 300 gold minted from nothing on every claim.
+  const flatSilver = Number.isFinite(reward.goldFlat)
+    ? Math.max(0, Math.floor(reward.goldFlat)) * 100 : 0;
+  return Math.round(perCitizenGold * 100) * Math.max(0, citizens)
+    + coinReserveSilver + flatSilver;
 }
 /** V3.195 (احمد): every mission gets a FULL progress bar and a
  *  clear reward UI. Pure view over real recorded progress/rewards:
@@ -584,6 +591,16 @@ export function openGoalCards(
       percent: s.ready.some((id) => id.startsWith('invite-friend:')) ? 100 : pct(inviteBest, 15),
       statusAr: s.ready.some((id) => id.startsWith('invite-friend:')) ? 'اكتمل. اضغط استلم الجائزة.'
         : inviteDone > 0 ? `أنجزت ${inviteDone}. كررها مع صديق جديد.` : 'كل صديق يكملها له جائزة. بلا حد.' },
+    // V3.251: the invite-code reward gets its own card while the
+    // box is open (or ready/claimed) so «استلم الجائزة» is actually
+    // pressable and the uncovered-treasury reason shows on the card.
+    ...(inviteCodeBoxOpen(s, nowMs) || s.ready.includes('invite-code')
+      || s.claimed.includes('invite-code')
+      ? [card('invite-code', 'challenge', 'كود دعوة صديق (للحساب الجديد أول 10 ساعات)',
+          s.ready.includes('invite-code') || s.claimed.includes('invite-code') ? 1 : 0, 1,
+          [['diamonds', 3], ['goldFlat', 300], ['coins', 3], ['goldPerCitizen', 3]],
+          false, [], 'استخدم كود صديق من الإعدادات')]
+      : []),
   ];
 }
 

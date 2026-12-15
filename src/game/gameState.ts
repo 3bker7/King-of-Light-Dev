@@ -209,7 +209,7 @@ import {
   spendCoins,
 } from './kingsCoin';
 import { recordLevyLine } from './scenarioFund';
-import { ALLIANCE_GOAL_XP, claimOpenGoalReward, createOpenGoalsState, openGoalPeriodKeys, recordOpenGoalEvent, sanitizeOpenGoalsOnHydrate, xpForClaimedGoal, type OpenGoalEvent } from './openGoals';
+import { ALLIANCE_GOAL_XP, claimOpenGoalReward, createOpenGoalsState, openGoalPeriodKeys, openGoalRewardCostSilver, recordOpenGoalEvent, sanitizeOpenGoalsOnHydrate, xpForClaimedGoal, type OpenGoalEvent } from './openGoals';
 import {
   createScenarioState,
   observeScenarioDay,
@@ -2799,10 +2799,13 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const coinReserveSilver = coinCents > 0 ? Math.ceil(coinCents * next.kingsCoin.priceSilver / 100) : 0;
       // V3.169 anti-inflation/anti-mint: every silver of reward is
       // PAID from the treasury (citizen grants + coin reserve
-      // backing). Nothing is created; if the treasury cannot cover
-      // the full reward the claim is deferred (un-claimed), never
-      // minted and never driving the treasury negative.
-      const costSilver = Math.round(perCitizenGold * SILVER_PER_GOLD) * next.citizens.length + coinReserveSilver;
+      // backing + V3.251 the flat gold, e.g. invite-code 300, which
+      // used to land in the treasury unfunded). Nothing is created;
+      // if the treasury cannot cover the full reward the claim is
+      // deferred (un-claimed), never minted and never driving the
+      // treasury negative. One shared formula with the card UI.
+      const costSilver = openGoalRewardCostSilver(
+        reward, next.citizens.length, next.kingsCoin.priceSilver);
       const treasuryValueSilver = Math.floor(next.gold * SILVER_PER_GOLD) + Math.max(0, Math.floor(next.treasurySilver ?? 0));
       if (costSilver > treasuryValueSilver) {
         // Press with an uncovered treasury: nothing is deducted,
