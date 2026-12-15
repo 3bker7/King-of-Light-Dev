@@ -52,7 +52,12 @@ export function getTotalFood(warehouse: Warehouse): number {
  *                      comes from the chain recipe when the theme is
  *                      chain-managed (its single source of truth), else
  *                      from the theme's declared inputs
- *   daily production = Σ themes whose output is water (wells)
+ *   daily production = Σ themes whose output is water (wells) on
+ *                      standing, non-degraded buildings only — the
+ *                      same definition hasRealWaterSource uses, so a
+ *                      stopped well never stretches this estimate
+ *                      and hides the shortage it exists to warn of
+ *                      (V3.282)
  * Returns Infinity when production covers consumption (a well-fed
  * kingdom is never warned), and the raw stored amount when nobody
  * drinks yet. This is a planning figure for guidance: it assumes
@@ -86,7 +91,7 @@ export function computeWaterDaysOfSupply(
         }
       }
       consumption += waterPerCycle * cyclesPerDay;
-      if (theme.outputResource === 'water') {
+      if (theme.outputResource === 'water' && !cube.degraded) {
         production += (theme.outputAmount ?? 0) * cyclesPerDay;
       }
     }
