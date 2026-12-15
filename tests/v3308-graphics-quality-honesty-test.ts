@@ -1,4 +1,4 @@
-// V3.312 — graphics quality honesty: the player view is derived
+// V3.313 — graphics quality honesty: the player view is derived
 // from the same tier table the renderer reads. Auto/manual, what
 // each tier really does, phone start, and the floor (nothing
 // deleted, gameplay/economy untouched, shadows at every tier)
@@ -14,7 +14,7 @@ import {
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.312', `version stamped V3.312 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.313', `version stamped V3.313 (${GAME_VERSION})`);
 
 const auto = graphicsQualityView('auto', 1);
 ok(auto.manual === false, 'auto is not manual');

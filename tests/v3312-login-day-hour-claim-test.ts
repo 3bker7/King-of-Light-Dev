@@ -1,4 +1,4 @@
-// V3.312 — login day / optional hour / claim honesty: the one
+// V3.313 — login day / optional hour / claim honesty: the one
 // player view derives from the same recorded state the engine
 // claims on and declares the live-session login, the optional
 // real-play hour, the unified goal day versus the device play
@@ -19,7 +19,7 @@ import {
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.312', `version stamped V3.312 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.313', `version stamped V3.313 (${GAME_VERSION})`);
 
 const NOW = Date.UTC(2026, 11, 15, 12); // goal day 2026-12-15
 const stale: OpenGoalsState = {

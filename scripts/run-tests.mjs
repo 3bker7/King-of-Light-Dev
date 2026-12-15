@@ -128,6 +128,7 @@ export const CURATED = [
   'tests/v3310-diamond-balance-reward-spend-test.ts',
   'tests/v3311-monthly-rewards-condition-progress-claim-test.ts',
   'tests/v3312-login-day-hour-claim-test.ts',
+  'tests/v3313-civil-registry-citizen-family-work-test.ts',
 ];
 
 function allLegacy() {

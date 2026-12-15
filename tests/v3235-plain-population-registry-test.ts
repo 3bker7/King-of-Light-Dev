@@ -38,7 +38,7 @@ for (const s of [
 // citizens.length, never a second population number.
 ok(logic.includes("id: 'total', labelAr: 'كل السكان', value: citizens.length"),
   'dashboard total from registry');
-ok(panel.includes('{citizens.length}</span> مواطن'), 'registry count from registry');
+ok(panel.includes('{registry.living}</span> مواطن حي'), 'registry count from registry');
 ok(!popSection.includes('state.population'), 'no second population source in dashboard');
 
 const citizen = (over: Record<string, unknown>) => ({

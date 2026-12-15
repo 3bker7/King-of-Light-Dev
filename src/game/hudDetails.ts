@@ -10,7 +10,8 @@ import { istisnaOverdue } from './construction';
 import { computeStaffing, makeSlotKey } from './production';
 import { isTreasuryLedgerEntry, ledgerEntrySilver, ledgerMemoSilver } from './goldLedger';
 import { computeEmploymentCounts } from './workerCounts';
-import type { Cube, GameState, LedgerEntry, ThemeId } from './types';
+import { MAX_ETERNAL_RECORD_ENTRIES } from './mortality';
+import type { Citizen, Cube, GameState, LedgerEntry, ThemeId } from './types';
 
 /**
  * V3.198 (احمد): HUD details — tapping a header vital opens its real
@@ -465,6 +466,107 @@ export function kingdomStars(state: GameState): KingdomStars {
   const avg = aspects.reduce((s, a) => s + a.value, 0) / aspects.length;
   const stars = Math.round(avg * 5 * 2) / 2;
   return { stars, aspects };
+}
+
+// ── Civil registry honesty (V3.313) ────────────────────────────────
+/** Row status in the registry list: a child or a pensioner without a
+ *  seat is NOT «بلا عمل» — unemployment in this engine is a working-
+ *  age (18..64) citizen with no real seat. A seated pensioner still
+ *  works and reads «يعمل». */
+export function citizenRegistryStatusAr(
+  citizen: Pick<Citizen, 'id' | 'birthMonth'>,
+  registeredIds: ReadonlySet<number>,
+  totalMonths: number
+): string {
+  if (registeredIds.has(citizen.id)) return 'يعمل';
+  const age = Math.trunc(totalMonths) - Math.trunc(citizen.birthMonth);
+  if (age < 18) return 'طفل';
+  if (age >= 65) return 'كبير سن';
+  return 'بلا عمل';
+}
+
+export interface CivilRegistryView {
+  living: number;
+  households: number;
+  married: number;
+  children: number;
+  workingAge: number;
+  pensioners: number;
+  workers: number;
+  unemployed: number;
+  staleJobRecords: number;
+  homeless: number;
+  deceasedRetained: number;
+  linesAr: string[];
+}
+
+/**
+ * V3.313: one honest civil-registry view — citizen, family and work
+ * exactly as the engine records them. The living count IS the
+ * citizen list (state.population is kept equal to it, V3.243);
+ * family links resolve against the living registry and the eternal
+ * record; work means a real currently valid seat, never a stale job
+ * record. Limits declared: deceased are a separate retained record
+ * (oldest trimmed past the cap), court staff figures may hold no
+ * registry record, and this is an in-game record — no national ID
+ * or government document exists.
+ */
+export function civilRegistryView(
+  state: Pick<
+    GameState,
+    'citizens' | 'cubes' | 'totalMonths' | 'eternalRecord' | 'population'
+  >
+): CivilRegistryView {
+  const citizens = state.citizens ?? [];
+  const age = (c: Citizen) =>
+    Math.trunc(state.totalMonths) - Math.trunc(c.birthMonth);
+  const employment = computeEmploymentCounts(
+    state.cubes, citizens, state.totalMonths
+  );
+  const livingIds = new Set(citizens.map((c) => c.id));
+  const living = citizens.length;
+  const households = new Set(citizens.map((c) => c.householdId)).size;
+  const married = citizens.filter(
+    (c) => c.spouseId !== null && livingIds.has(c.spouseId)
+  ).length;
+  const children = citizens.filter((c) => age(c) < 18).length;
+  const pensioners = citizens.filter((c) => age(c) >= 65).length;
+  const homeless = citizens.filter((c) => c.homeCubeId === null).length;
+  const deceasedRetained = state.eternalRecord?.length ?? 0;
+  const linesAr = [
+    `السجل فيه ${living} مواطن حي، وكل واحد له اسم وعمر وعيلة وسكن وحالة عمل في بطاقته. عدد السكان اللي فوق هو نفس عدد الأحياء دول، مش رقم لوحده.`,
+    `العيلة: ${households} أسرة، ${married} متزوج من شريك حي، و${children} طفل تحت ١٨ سنة. بطاقة المواطن بتوري الزوج أو الزوجة والأب والأم والأولاد بروابط حقيقية، والوالد أو الابن المتوفى بيظهر من سجل المتوفين.`,
+    `العمل: ${employment.registered} بيشتغلوا فعلًا في أماكن عمل حقيقية، و${employment.unemployed} عاطل من سن الشغل (١٨ لـ٦٤ سنة) بلا مكان عمل. الأطفال وكبار السن (${pensioners}) مش بيتحسبوا عاطلين، وكبير السن اللي لسه قاعد في مكان عمل بيتحسب بيشتغل.`,
+    homeless > 0
+      ? `السكن: ${homeless} بلا سكن مسجل، ودول محتاجين بيوت؛ الباقي مسجل لهم سكن في بطاقتهم.`
+      : 'السكن: كل الأحياء مسجل لهم سكن في بطاقتهم.',
+    `المتوفون مش في قائمة الأحياء: لهم سجل منفصل فيه ${deceasedRetained} قيد محفوظ دلوقتي، وبيحتفظ بآخر ${MAX_ETERNAL_RECORD_ENTRIES} قيد بس، فالأقدم من كده بيتمسح ومش بيتحسب في الرقم.`,
+    'حدود السجل: ده سجل اللعبة للمواطنين، مش بطاقة رقم قومي ولا وثيقة حكومية. وشخصيات طاقم القصر اللي بتشوفها ممكن ما يكونش لها قيد مواطن، فمش داخلة في عدد الأحياء.',
+  ];
+  if (employment.staleRecords > 0) {
+    linesAr.push(
+      `فيه ${employment.staleRecords} قيد عمل قديم ما عادش مكان عمل حقيقي، ودول مش بيتحسبوا شغل في السجل.`
+    );
+  }
+  if (state.population !== living) {
+    linesAr.push(
+      `تنبيه: عدد السكان المخزن (${state.population}) مش زي عدد الأحياء في السجل (${living})، والسجل بيعد الأحياء نفسهم.`
+    );
+  }
+  return {
+    living,
+    households,
+    married,
+    children,
+    workingAge: employment.workingAge,
+    pensioners,
+    workers: employment.registered,
+    unemployed: employment.unemployed,
+    staleJobRecords: employment.staleRecords,
+    homeless,
+    deceasedRetained,
+    linesAr,
+  };
 }
 
 // ── Population dashboard (before civil registry) ────────────────────

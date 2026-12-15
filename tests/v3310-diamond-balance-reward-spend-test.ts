@@ -1,4 +1,4 @@
-// V3.312 — diamond balance / reward / spending honesty: the one
+// V3.313 — diamond balance / reward / spending honesty: the one
 // player view derives from the same cleaning the save boundary uses
 // and declares the real reward sources, the waiting invite/alliance
 // rewards, persistence, and that no spending path exists today
@@ -18,7 +18,7 @@ import {
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.312', `version stamped V3.312 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.313', `version stamped V3.313 (${GAME_VERSION})`);
 
 // Balance: shown even at zero, cleaned exactly like the save boundary.
 const zero = diamondBalanceView(undefined);

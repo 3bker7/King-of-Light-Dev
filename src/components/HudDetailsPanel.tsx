@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Star, X } from 'lucide-react';
 import {
+  citizenRegistryStatusAr,
+  civilRegistryView,
   goldLedgerSummary,
   kingdomStars,
   populationDashboard,
@@ -165,6 +167,7 @@ function PopulationBody({
   // V3.199 (احمد): dashboard first, civil registry is a choice inside.
   const [showRegistry, setShowRegistry] = useState(false);
   const { stats, adviceAr } = populationDashboard(state);
+  const registry = civilRegistryView(state);
   const citizens = state.citizens ?? [];
   const registeredIds = computeEmploymentCounts(
     state.cubes, citizens, state.totalMonths
@@ -182,7 +185,7 @@ function PopulationBody({
         </button>
         <p className="text-sm font-bold mb-2">
           السجل المدني:{' '}
-          <span className="tabular-nums-latin">{citizens.length}</span> مواطن.
+          <span className="tabular-nums-latin">{registry.living}</span> مواطن حي.
           اضغط أي اسم لفتح بطاقته.
         </p>
         {citizens.length === 0 ? (
@@ -198,7 +201,7 @@ function PopulationBody({
                 >
                   <span>{c.name}</span>
                   <span className="text-[11px] text-[#8A7759]">
-                    {registeredIds.has(c.id) ? 'يعمل' : 'بلا عمل'} ·{' '}
+                    {citizenRegistryStatusAr(c, registeredIds, state.totalMonths)} ·{' '}
                     {c.homeCubeId !== null ? 'عنده سكن' : 'بلا سكن'}
                   </span>
                 </button>
@@ -250,6 +253,16 @@ function PopulationBody({
       <p className="text-sm font-bold rounded-xl bg-[#EFE2C2] border border-[#C9962E] p-2.5 mb-3">
         💡 {adviceAr}
       </p>
+      <div className="rounded-xl bg-white/70 border border-[#E2D3AC] p-3 mb-3">
+        <div className="font-black mb-1.5">السجل المدني — مواطن وعيلة وعمل</div>
+        <ul className="space-y-1.5">
+          {registry.linesAr.map((line) => (
+            <li key={line} className="text-[13px] font-bold leading-snug">
+              {line}
+            </li>
+          ))}
+        </ul>
+      </div>
       <button
         type="button"
         onClick={() => setShowRegistry(true)}
