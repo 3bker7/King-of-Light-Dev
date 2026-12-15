@@ -3,6 +3,7 @@
 // path, rotate across every real system so the player discovers parts
 // of the game he has not tried, and never lock free play: choose,
 // change, or defer at any time with no punishment.
+import { THEMES } from './constants';
 import { getTotalFood } from './people';
 import type {
   GameState,
@@ -295,5 +296,54 @@ export function grantGoalXp(
   return {
     pg: { ...pg, level, xp, totalXp: Math.max(0, Math.floor(pg.totalXp ?? 0)) + gain },
     levelsGained,
+  };
+}
+
+// ── Level / XP / unlock honesty (V3.320) ────────────────────────────
+export interface LevelXpUnlockView {
+  level: number;
+  kingdomLevel: number;
+  xpLevel: number;
+  mainObjectiveLevel: 1 | 2;
+  xp: number;
+  xpNeeded: number;
+  xpRemaining: number;
+  totalXp: number;
+  level2Buildings: number;
+  linesAr: string[];
+}
+
+/** One honest read of what the level is, where XP comes from, and
+ * what it actually opens — including the limits: main objectives
+ * and building unlocks stop at level 2 while XP levels continue,
+ * completion alone pays no XP, and XP itself is progress only. */
+export function levelXpUnlockView(state: GameState): LevelXpUnlockView {
+  const pg = state.personalGoal ?? createPersonalGoalState();
+  const kingdomLevel = Math.max(1, Math.floor(state.level) || 1);
+  const xpLevel = Math.max(1, Math.floor(pg.level) || 1);
+  const level = playerLevelFromState(state);
+  const mainObjectiveLevel = mainObjectiveLevelFromState(state);
+  const xp = Math.max(0, Math.floor(pg.xp ?? 0));
+  const xpNeeded = xpForLevel(level);
+  const xpRemaining = Math.max(0, xpNeeded - xp);
+  const totalXp = Math.max(0, Math.floor(pg.totalXp ?? 0));
+  const level2Buildings = Object.values(THEMES)
+    .filter((t) => t.unlockLevel === 2).length;
+  const ownedLands = state.cubes.filter((c) => c.owner === 'player').length;
+  const watermark = pg.landsXpWatermark;
+
+  const linesAr = [
+    `مستواك دلوقتي ${level}، وهو رقم واحد: الأعلى بين مستوى المملكة ${kingdomLevel} ومستوى خبرتك ${xpLevel}، فالشريط فوق والقصة والبناء والبورصة بيقروا نفس الرقم ومش بيختلفوا. المستوى ما بينزلش أبدًا.`,
+    `خبرتك ${xp} من ${xpNeeded} للمستوى ${level + 1}${xpRemaining > 0 ? `، وباقي ${xpRemaining}` : '، والزيادة محفوظة وهتفتح المستوى الجاي مع أول خبرة جديدة'}، ومجموع خبرتك من أول اللعب ${totalXp}. المطلوب بيضاعف كل مستوى: 100 ثم 200 ثم 400 وهكذا. ومهما جالك خبرة كبيرة مرة واحدة بتطلع مستوى واحد بس، والباقي بيتحفظ كله ومش بيضيع.`,
+    'الخبرة بتيجي من الاستلام المدفوع بس، مش من الإكمال لوحده: هدف يومي 5 لحد 15، وأسبوعي 80، وشهري 250 أو 300، وهدفك الشخصي 50 لحد 180 على قد صعوبته، وكلها لما تضغط «استلم الجائزة» والخزينة تغطي فعلًا. الجاهز اللي لسه ما استلمتوش ما ادّاكش خبرة، وخبرة الهدف الدوري بتضيع لو فترته خلصت قبل الاستلام.',
+    `التوسع خبرته لوحده: كل ${LANDS_PER_XP_BLOCK} أراضٍ جديدة فوق أعلى عدد اتدفع عنه قبل كده بتدي ${LAND_BLOCK_XP} خبرة تلقائيًا من غير استلام. عندك دلوقتي ${ownedLands} أرض${watermark === undefined ? '، وأول قراءة بتثبت خط الأساس على عددك الحالي فمفيش خبرة بأثر رجعي عن أرض قديمة' : ` وخط الدفع عند ${watermark}، فبيع أرض وشرائها تاني ما بيصنعش خبرة`}.`,
+    `المستوى 2 له طريقين: تكمّل كل أهداف المستوى 1، أو تجمع 100 خبرة. وهو اللي بيفتح فعلًا: ${level2Buildings} مبنى، والبورصة، وخامات البناء المطلوبة من المستوى 2، وصرف عملة الملك في البناء والأرض مع مبناها، والجزء الثاني من القصة. ومعاه مرة واحدة بس منحة 500 من كل مادة خام بتتثبت عند الانتقال أو أول دخول بعده، ولو فاتتك زر «فحص» في إشعارها بيصرفها، وهدية 8 خشب و4 حجر عند إكمال أهداف المستوى 1.`,
+    `حد الفتح: أهداف المستوى الرئيسية منفذة للمستويين 1 و2 بس، ومفيش مبنى بيفتح فوق المستوى 2، فلو مستواك عدى 2 هتفضل تشوف أهداف المستوى ${mainObjectiveLevel} ومبانيه. اللي بيكمل بعد كده هو رقم مستواك وخبرتك، والفصل الثالث من القصة بيفتح عند المستوى 3.`,
+    'الخبرة نفسها تقدم مستوى بس: ما بتخلقش ذهب ولا موارد ولا سكان، والمستوى لوحده ما بيبنيش ولا بيشغّل حد. هدفك الشخصي اختياري: اختاره أو غيّره أو أجّله ولعبك الحر مفتوح دائمًا، ولو اكتمل وبقى جاهز للاستلام ما بيضيعش بالتأجيل.',
+  ];
+
+  return {
+    level, kingdomLevel, xpLevel, mainObjectiveLevel,
+    xp, xpNeeded, xpRemaining, totalXp, level2Buildings, linesAr,
   };
 }

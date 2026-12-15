@@ -6,7 +6,7 @@ import { realDayKey } from '../game/kingsCoin';
 import { objectiveDisplay } from '../game/objectiveDisplay';
 import { STRINGS, nameOrFallbackAr } from '../game/strings';
 import type { GameState } from '../game/types';
-import { mainObjectiveLevelFromState, personalGoalChoices, personalGoalMetric, playerLevelFromState, xpForLevel } from '../game/personalGoals';
+import { levelXpUnlockView, mainObjectiveLevelFromState, personalGoalChoices, personalGoalMetric, playerLevelFromState, xpForLevel } from '../game/personalGoals';
 
 interface ObjectivesProps {
   state: GameState;
@@ -377,6 +377,14 @@ export function Objectives({
       </ul>
       </>)}
 
+      {tab === 'challenge' && (
+        <div className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
+          <div className="text-[11px] font-extrabold text-[#2B2118]">المستوى — خبرة وهدف وفتح</div>
+          {levelXpUnlockView(state).linesAr.map((line) => (
+            <div key={line} className="mt-1 text-[11px] font-bold leading-snug text-[#6F5C43]">{line}</div>
+          ))}
+        </div>
+      )}
       {tab === 'challenge' && (() => {
         const pg = state.personalGoal;
         const effLevel = playerLevelFromState(state);
