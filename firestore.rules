@@ -468,6 +468,10 @@ service cloud.firestore {
             && before.listedQty >= r.qty
             && after.listedQty == before.listedQty - r.qty
             && after.availableQty == before.availableQty + r.qty)
+          // AUD-02: seller escrow must exist and be consumed — an
+          // unbacked (legacy/no-escrow) listing cannot settle:
+          // creating escrow here would need listedQty to fall
+          // below zero, which the shape check forbids.
           || (r.kind == 'buy' && r.sellerUid == uid
             && before.listedQty >= r.qty
             && after.listedQty == before.listedQty - r.qty
@@ -968,9 +972,9 @@ service cloud.firestore {
         // old gold-settling client is denied atomically.
         (
           resource.data.sellerUid != request.auth.uid
-          // AUD-23: an expired listing cannot be bought, judged at
-          // server time inside the transaction — not only by the
-          // buyer's client clock.
+          // AUD-23: an expired listing cannot be bought — buy
+          // expiry judged at server time in-transaction, not only
+          // by the buyer's client clock.
           && resource.data.expiresDay > serverEpochDay()
           && resource.data.createdDay <= serverEpochDay()
           && request.resource.data.diff(resource.data).affectedKeys()
@@ -1185,6 +1189,15 @@ service cloud.firestore {
         && request.resource.data.worldDay >= 0
         && request.resource.data.createdAtMs is int
         && (
+          // Access-call budget (emulator-proven 2026-12-15): a
+          // receipt branch may only LINK its companion docs by
+          // lastReceiptId (one getAfter each). Re-checking every
+          // companion's shape+delta here exceeded the rules
+          // access-call limit and denied EVERY market receipt.
+          // Exact shape+delta stays enforced on each companion
+          // doc's own create/update, which requires this fresh
+          // receipt; the linkage below forces those docs to land
+          // in the same transaction.
           // depositSilver: capped by deposit ledger at server
           // time, net 95% to wallet, exact 5% fee to palace, all
           // in this transaction. Gross counts against the cap.
@@ -1199,17 +1212,8 @@ service cloud.firestore {
             && request.resource.data.palaceGetsSilver
                  == request.resource.data.amountSilver
                     - request.resource.data.amountSilver * 95 / 100
-            && existsAfter(depositLedgerPath(request.auth.uid))
-            && depositLedgerShapeOk(getAfter(depositLedgerPath(request.auth.uid)).data, request.auth.uid)
-            && depositLedgerDeltaOk(depositLedgerBefore(request.auth.uid),
-                 getAfter(depositLedgerPath(request.auth.uid)).data,
-                 request.resource.data, request.auth.uid)
-            && existsAfter(ledgerPath(request.auth.uid))
-            && ledgerShapeOk(getAfter(ledgerPath(request.auth.uid)).data, request.auth.uid)
-            && ledgerDeltaOk(ledgerBefore(request.auth.uid),
-                 getAfter(ledgerPath(request.auth.uid)).data,
-                 request.resource.data, request.auth.uid)
-            && existsAfter(/databases/$(database)/documents/worldPalace/current)
+            && getAfter(depositLedgerPath(request.auth.uid)).data.get('lastReceiptId', '') == receiptId
+            && getAfter(ledgerPath(request.auth.uid)).data.get('lastReceiptId', '') == receiptId
             && getAfter(/databases/$(database)/documents/worldPalace/current).data.get('lastReceiptId', '') == receiptId)
           // depositStock: capped units, net 95% to escrow
           // available, 5% fee units burned at the gate
@@ -1224,53 +1228,28 @@ service cloud.firestore {
             && request.resource.data.sellerGetsSilver == 0
             && request.resource.data.palaceGetsSilver
                  == request.resource.data.qty - request.resource.data.qty * 95 / 100
-            && existsAfter(depositLedgerPath(request.auth.uid))
-            && depositLedgerShapeOk(getAfter(depositLedgerPath(request.auth.uid)).data, request.auth.uid)
-            && depositLedgerDeltaOk(depositLedgerBefore(request.auth.uid),
-                 getAfter(depositLedgerPath(request.auth.uid)).data,
-                 request.resource.data, request.auth.uid)
-            && existsAfter(escrowPath(request.auth.uid, request.resource.data.resource))
-            && escrowShapeOk(getAfter(escrowPath(request.auth.uid, request.resource.data.resource)).data,
-                 request.auth.uid, request.resource.data.resource)
-            && escrowDeltaOk(escrowBefore(request.auth.uid, request.resource.data.resource),
-                 getAfter(escrowPath(request.auth.uid, request.resource.data.resource)).data,
-                 request.resource.data, request.auth.uid))
+            && getAfter(depositLedgerPath(request.auth.uid)).data.get('lastReceiptId', '') == receiptId
+            && getAfter(escrowPath(request.auth.uid, request.resource.data.resource)).data.get('lastReceiptId', '') == receiptId)
           // withdrawSilver: proven wallet covers it, then falls
           || (request.resource.data.kind == 'withdrawSilver'
             && request.resource.data.amountSilver >= 1
             && request.resource.data.amountSilver <= 100000000
-            && existsAfter(ledgerPath(request.auth.uid))
-            && ledgerShapeOk(getAfter(ledgerPath(request.auth.uid)).data, request.auth.uid)
-            && ledgerDeltaOk(ledgerBefore(request.auth.uid),
-                 getAfter(ledgerPath(request.auth.uid)).data,
-                 request.resource.data, request.auth.uid))
-          // collect: claim before == amount, claim after == 0,
-          // wallet rises by exactly the amount (settled once)
+            && getAfter(ledgerPath(request.auth.uid)).data.get('lastReceiptId', '') == receiptId)
+          // collect: claim zeroing + wallet rise enforced on the
+          // claim/ledger docs; linkage forces both to land here.
           || (request.resource.data.kind == 'collect'
             && request.resource.data.amountSilver >= 1
             && request.resource.data.amountSilver <= 100000000
-            && claimBeforeSilver(request.auth.uid)
-                 == request.resource.data.amountSilver
-            && existsAfter(/databases/$(database)/documents/marketClaims/$(request.auth.uid))
-            && claimSilverValue(getAfter(/databases/$(database)/documents/marketClaims/$(request.auth.uid)).data) == 0
             && getAfter(/databases/$(database)/documents/marketClaims/$(request.auth.uid)).data.get('lastReceiptId', '') == receiptId
-            && existsAfter(ledgerPath(request.auth.uid))
-            && ledgerShapeOk(getAfter(ledgerPath(request.auth.uid)).data, request.auth.uid)
-            && ledgerDeltaOk(ledgerBefore(request.auth.uid),
-                 getAfter(ledgerPath(request.auth.uid)).data,
-                 request.resource.data, request.auth.uid))
+            && getAfter(ledgerPath(request.auth.uid)).data.get('lastReceiptId', '') == receiptId)
           // withdrawStock: proven escrow available qty exits exactly
           || (request.resource.data.kind == 'withdrawStock'
             && request.resource.data.resource != null
             && request.resource.data.qty >= 1
-            && existsAfter(escrowPath(request.auth.uid, request.resource.data.resource))
-            && escrowShapeOk(getAfter(escrowPath(request.auth.uid, request.resource.data.resource)).data,
-                 request.auth.uid, request.resource.data.resource)
-            && escrowDeltaOk(escrowBefore(request.auth.uid, request.resource.data.resource),
-                 getAfter(escrowPath(request.auth.uid, request.resource.data.resource)).data,
-                 request.resource.data, request.auth.uid))
+            && getAfter(escrowPath(request.auth.uid, request.resource.data.resource)).data.get('lastReceiptId', '') == receiptId)
           // list: escrow available->listed AND the deterministic-id
-          // listing is created fresh with matching fields
+          // listing is created fresh with matching fields (both
+          // enforced on the escrow/listing docs).
           || (request.resource.data.kind == 'list'
             && request.resource.data.worldDay == serverEpochDay()
             && request.resource.data.resource != null
@@ -1284,21 +1263,10 @@ service cloud.firestore {
                  == request.resource.data.qty * request.resource.data.unitPriceSilver
             && isValidMarketUnitPriceSilver(request.resource.data.resource,
                  request.resource.data.unitPriceSilver)
-            && existsAfter(escrowPath(request.auth.uid, request.resource.data.resource))
-            && escrowShapeOk(getAfter(escrowPath(request.auth.uid, request.resource.data.resource)).data,
-                 request.auth.uid, request.resource.data.resource)
-            && escrowDeltaOk(escrowBefore(request.auth.uid, request.resource.data.resource),
-                 getAfter(escrowPath(request.auth.uid, request.resource.data.resource)).data,
-                 request.resource.data, request.auth.uid)
-            && !exists(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId))
-            && existsAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId))
-            && getAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.sellerUid == request.auth.uid
-            && getAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.resource == request.resource.data.resource
-            && getAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.qty == request.resource.data.qty
-            && getAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.unitPriceSilver == request.resource.data.unitPriceSilver
+            && getAfter(escrowPath(request.auth.uid, request.resource.data.resource)).data.get('lastReceiptId', '') == receiptId
             && getAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.get('lastReceiptId', '') == receiptId)
-          // cancelList: listing existed, qty -> 0 after, escrow
-          // returns listed->available. AUD-02: a listing with no
+          // cancelList: listing qty -> 0 and escrow return enforced
+          // on the listing/escrow docs. AUD-02: a listing with no
           // escrow doc is unbacked and cannot cancel into warehouse
           // stock receipt-only (the old migration path minted it).
           || (request.resource.data.kind == 'cancelList'
@@ -1306,22 +1274,13 @@ service cloud.firestore {
             && request.resource.data.qty >= 1
             && request.resource.data.sellerUid == request.auth.uid
             && request.resource.data.listingId != null
-            && exists(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId))
-            && get(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.sellerUid == request.auth.uid
-            && get(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.resource == request.resource.data.resource
-            && get(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.qty == request.resource.data.qty
-            && existsAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId))
-            && getAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.qty == 0
             && getAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.get('lastReceiptId', '') == receiptId
-            && exists(escrowPath(request.auth.uid, request.resource.data.resource))
-            && existsAfter(escrowPath(request.auth.uid, request.resource.data.resource))
-            && escrowShapeOk(getAfter(escrowPath(request.auth.uid, request.resource.data.resource)).data,
-                 request.auth.uid, request.resource.data.resource)
-            && escrowDeltaOk(escrowBefore(request.auth.uid, request.resource.data.resource),
-                 getAfter(escrowPath(request.auth.uid, request.resource.data.resource)).data,
-                 request.resource.data, request.auth.uid))
-          // buy: exact split, listing decrement, claim rise, wallet
-          // debit, seller ledger, escrow consume, palace + stats
+            && getAfter(escrowPath(request.auth.uid, request.resource.data.resource)).data.get('lastReceiptId', '') == receiptId)
+          // buy: exact split here; listing decrement, claim rise,
+          // wallet debit, seller ledger, escrow consume and palace
+          // credit enforced on their own docs, linked below. The
+          // listing's seller/resource/price are read here because
+          // no companion doc can prove them against this receipt.
           || (request.resource.data.kind == 'buy'
             && request.resource.data.worldDay == serverEpochDay()
             && request.resource.data.resource != null
@@ -1345,55 +1304,19 @@ service cloud.firestore {
                 && request.resource.data.sellerGetsSilver
                      == request.resource.data.totalSilver * 95 / 100)
             )
-            && exists(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId))
             && get(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.sellerUid == request.resource.data.sellerUid
             && get(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.resource == request.resource.data.resource
             && listingUnitSilver(get(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data)
                  == request.resource.data.unitPriceSilver
-            && get(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.qty
-                 >= request.resource.data.qty
-            // AUD-23: expiry judged at server time in-transaction.
-            && get(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.expiresDay
-                 > serverEpochDay()
-            && get(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.createdDay
-                 <= serverEpochDay()
-            && existsAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId))
-            && getAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.qty
-                 == get(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.qty
-                    - request.resource.data.qty
             && getAfter(/databases/$(database)/documents/marketListings/$(request.resource.data.listingId)).data.get('lastReceiptId', '') == receiptId
-            && existsAfter(/databases/$(database)/documents/marketClaims/$(request.resource.data.sellerUid))
-            && claimSilverValue(getAfter(/databases/$(database)/documents/marketClaims/$(request.resource.data.sellerUid)).data)
-                 - claimBeforeSilver(request.resource.data.sellerUid)
-                 == request.resource.data.sellerGetsSilver
             && getAfter(/databases/$(database)/documents/marketClaims/$(request.resource.data.sellerUid)).data.get('lastReceiptId', '') == receiptId
-            && existsAfter(ledgerPath(request.auth.uid))
-            && ledgerShapeOk(getAfter(ledgerPath(request.auth.uid)).data, request.auth.uid)
-            && ledgerDeltaOk(ledgerBefore(request.auth.uid),
-                 getAfter(ledgerPath(request.auth.uid)).data,
-                 request.resource.data, request.auth.uid)
-            && existsAfter(ledgerPath(request.resource.data.sellerUid))
-            && ledgerShapeOk(getAfter(ledgerPath(request.resource.data.sellerUid)).data,
-                 request.resource.data.sellerUid)
-            && ledgerDeltaOk(ledgerBefore(request.resource.data.sellerUid),
-                 getAfter(ledgerPath(request.resource.data.sellerUid)).data,
-                 request.resource.data, request.resource.data.sellerUid)
-            // AUD-02: seller escrow must exist and be consumed —
-            // an unbacked (legacy/no-escrow) listing cannot settle.
-            && exists(escrowPath(request.resource.data.sellerUid, request.resource.data.resource))
-            && existsAfter(escrowPath(request.resource.data.sellerUid, request.resource.data.resource))
-            && escrowShapeOk(getAfter(escrowPath(request.resource.data.sellerUid, request.resource.data.resource)).data,
-                 request.resource.data.sellerUid, request.resource.data.resource)
-            && escrowDeltaOk(escrowBefore(request.resource.data.sellerUid, request.resource.data.resource),
-                 getAfter(escrowPath(request.resource.data.sellerUid, request.resource.data.resource)).data,
-                 request.resource.data, request.resource.data.sellerUid)
+            && getAfter(ledgerPath(request.auth.uid)).data.get('lastReceiptId', '') == receiptId
+            && getAfter(ledgerPath(request.resource.data.sellerUid)).data.get('lastReceiptId', '') == receiptId
+            && getAfter(escrowPath(request.resource.data.sellerUid, request.resource.data.resource)).data.get('lastReceiptId', '') == receiptId
             && (
               (request.resource.data.palaceGetsSilver == 0)
-              || (existsAfter(/databases/$(database)/documents/worldPalace/current)
-                && getAfter(/databases/$(database)/documents/worldPalace/current).data.get('lastReceiptId', '') == receiptId)
-            )
-            && existsAfter(/databases/$(database)/documents/marketStats/$(string(request.resource.data.worldDay)))
-            && getAfter(/databases/$(database)/documents/marketStats/$(string(request.resource.data.worldDay))).data.get('lastReceiptId', '') == receiptId)
+              || (getAfter(/databases/$(database)/documents/worldPalace/current).data.get('lastReceiptId', '') == receiptId)
+            ))
         );
       allow update, delete: if false;
     }

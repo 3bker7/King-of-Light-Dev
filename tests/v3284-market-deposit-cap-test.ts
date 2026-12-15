@@ -1,7 +1,9 @@
 // V3.284 capped market ingress (staged): pure cap mirror + rules text.
-// Emulator unavailable in this environment (no firebase CLI / Java),
-// so this proves the cap math and that candidate rules encode it;
-// it does NOT prove published enforcement. Client flag stays closed.
+// Emulator proof: tests/emulator/market-two-account-test.mjs ran
+// 20/20 against these rules on 2026-12-15 (see
+// docs/audits/2026-12-15-market-emulator-proof.md). That proves
+// staged enforcement locally; it does NOT prove published
+// enforcement. Client flag stays closed, marketOpen stays false.
 import { readFileSync } from 'node:fs';
 import {
   MARKET_DEPOSIT_SILVER_PER_DAY, MARKET_DEPOSIT_STOCK_PER_DAY,
@@ -47,7 +49,8 @@ for (const needle of [
   'isIntInRange(d.daySilver, 0, 7500)',
   'isIntInRange(d.dayStock, 0, 240)',
   "request.resource.data.kind in [\n          'depositSilver', 'depositStock',",
-  'depositLedgerDeltaOk(depositLedgerBefore(request.auth.uid)',
+  'depositLedgerDeltaOk(zeroDepositLedger(uid),',
+  "getAfter(depositLedgerPath(request.auth.uid)).data.get('lastReceiptId', '') == receiptId",
   "r.palaceGetsSilver == r.amountSilver - r.amountSilver * 95 / 100",
   "r.palaceGetsSilver == r.qty - r.qty * 95 / 100",
   'allow get: if isOwner(uid);',
