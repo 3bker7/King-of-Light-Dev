@@ -83,6 +83,49 @@ export function qualityTierSettings(tier: QualityTier): QualityTierSettings {
   return TIER_TABLE[tier] ?? TIER_TABLE[0];
 }
 
+export interface GraphicsQualityView {
+  mode: QualityMode;
+  tier: QualityTier;
+  /** True when the player pinned the tier; auto never moves it. */
+  manual: boolean;
+  linesAr: string[];
+}
+
+/**
+ * One honest player view of graphics quality (V3.308), derived
+ * from the same tier table the renderer reads — never a second
+ * description that can drift. It declares what each tier really
+ * does, that manual pins the tier, how a phone starts, and the
+ * floor: no tier deletes buildings/citizens/textures or touches
+ * gameplay/economy, and shadows exist at every tier.
+ */
+export function graphicsQualityView(
+  mode: QualityMode,
+  tier: QualityTier
+): GraphicsQualityView {
+  const s = qualityTierSettings(tier);
+  const manual = mode !== 'auto';
+  const ornamentsOff = !s.godRays && !s.clothWaves && !s.weather && !s.particles && !s.pennantSway;
+  const tierLine = ornamentsOff
+    ? 'المنخفض (الخفيف) بيوقف أشعة الشمس الزخرفية وتموّج القماش والطقس والجسيمات واهتزاز الرايات، والظلال أخف — لكنها موجودة.'
+    : tier === 1
+      ? 'المتوسط: كل المؤثرات شغالة، والظلال أخف وبتتحدث أبطأ من العالي.'
+      : 'العالي: كل المؤثرات شغالة والظلال بأعلى وضوح.';
+  return {
+    mode,
+    tier,
+    manual,
+    linesAr: [
+      manual
+        ? 'يدوي: الدرجة ثابتة على اختيارك، واللعبة مش هتغيّرها لوحدها.'
+        : 'تلقائي بينزل درجة لو البطء استمر، ويرجع يرفعها لو الأداء اتحسّن واستمر — مش من لحظة بطء واحدة.',
+      tierLine,
+      'مفيش درجة بتحذف مباني أو سكان أو خامات، ومفيش درجة بتلمس اللعب أو الاقتصاد.',
+      'الهاتف بيبدأ متوسط، والهاتف الضعيف بيبدأ منخفض، والكمبيوتر عالي؛ واختيارك بيتحفظ على الجهاز ده.',
+    ],
+  };
+}
+
 /** Baseline DPR: touch phones cap at 1.5x, desktop at 2x. */
 export function baselinePixelRatio(
   devicePixelRatio: number,

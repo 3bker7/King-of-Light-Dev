@@ -3,6 +3,7 @@ import { Activity, ChevronDown, Gauge } from 'lucide-react';
 import {
   QUALITY_MODE_NAMES_AR,
   QUALITY_TIER_NAMES_AR,
+  graphicsQualityView,
   type QualityMode,
   type QualityTier,
 } from '../game/qualityGovernor';
@@ -302,12 +303,16 @@ export function PerfSection({
               </button>
             ))}
           </div>
-          <p className="text-[10px] leading-relaxed font-bold text-[#8A7759]">
-            تلقائي ينزل درجة إذا بطأ الهاتف باستمرار، ويعيدها إذا
-            تحسّن الأداء. المنخفض يوقف أشعة الشمس الزخرفية وتموّج القماش
-            والطقس والجسيمات واهتزاز الرايات، مع ظلال أخف. اللعب
-            والاقتصاد لا يتأثران أبدًا.
-          </p>
+          {graphicsQualityView(qualityMode, effectiveTier).linesAr.map(
+            (line) => (
+              <p
+                key={line}
+                className="text-[10px] leading-relaxed font-bold text-[#8A7759]"
+              >
+                {line}
+              </p>
+            )
+          )}
         </div>
       )}
 
@@ -438,6 +443,10 @@ export function FpsChip({
           <div className="px-2 pt-1 pb-0.5 text-[11px] font-bold text-[#A7D8CE] leading-snug">
             جودة الرسوم — الآن: {QUALITY_TIER_NAMES_AR[effectiveTier]}
             {qualityMode === 'auto' ? ' (تلقائي)' : ' (يدوي)'}
+          </div>
+          <div className="px-2 pb-1 text-[10px] font-bold text-[#A7D8CE]/80 leading-snug">
+            {graphicsQualityView(qualityMode, effectiveTier).linesAr[0]}{' '}
+            {graphicsQualityView(qualityMode, effectiveTier).linesAr[2]}
           </div>
           {modes.map((mode) => {
             const isActive = qualityMode === mode;

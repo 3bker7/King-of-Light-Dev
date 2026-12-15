@@ -1,4 +1,4 @@
-// V3.307 — minister honesty: appointment / budget / decisions do
+// V3.308 — minister honesty: appointment / budget / decisions do
 // not exist in the game yet (plan only), and the palace offices say
 // so plainly, naming who actually decides. A stray minister field
 // in a save appoints nobody. No numbers or logic changed.
@@ -8,7 +8,7 @@ import { ministerStatusView } from '../src/game/minister';
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.307', `version stamped V3.307 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.308', `version stamped V3.308 (${GAME_VERSION})`);
 
 const view = ministerStatusView({});
 ok(view.implemented === false && view.appointed === false, 'no minister implemented or appointed');

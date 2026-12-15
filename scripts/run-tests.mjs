@@ -123,6 +123,7 @@ export const CURATED = [
   'tests/v3305-wage-ambition-saving-honesty-test.ts',
   'tests/v3306-tax-collection-honesty-test.ts',
   'tests/v3307-minister-honesty-test.ts',
+  'tests/v3308-graphics-quality-honesty-test.ts',
 ];
 
 function allLegacy() {
