@@ -1,4 +1,4 @@
-// V3.247: the advisor must not turn a recorded food-shortage cause
+// V3.248: the advisor must not turn a recorded food-shortage cause
 // into a current build step when its root building is still locked.
 // Level 1 sees the real cause + lock reason and no build action for
 // orchard/palm_grove/apiary; level 2 keeps the real build deep link.
@@ -61,6 +61,6 @@ for (const c of cases) {
     `component availability is the same unified check for ${c.root}`);
 }
 
-ok(GAME_VERSION === 'V3.247', `version stamped V3.247 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.248', `version stamped V3.248 (${GAME_VERSION})`);
 console.log(`v3246 ${pass}/${pass + fail}`);
 if (fail) process.exit(1);

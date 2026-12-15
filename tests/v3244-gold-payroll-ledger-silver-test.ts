@@ -34,7 +34,7 @@ function check(name: string, ok: boolean, detail = '') {
   else { fail++; console.log(`FAIL - ${name} ${detail}`); }
 }
 
-check('version stamped V3.247', GAME_VERSION === 'V3.247', GAME_VERSION);
+check('version stamped V3.248', GAME_VERSION === 'V3.248', GAME_VERSION);
 
 const s = createFreshGameState(13);
 

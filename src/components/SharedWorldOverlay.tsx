@@ -73,6 +73,7 @@ const SYNC_STATUS_META: Record<
   synced: { labelAr: 'محفوظة', dotCls: 'bg-[#3E9B4F]' },
   pending: { labelAr: 'بنحفظ…', dotCls: 'bg-[#E6B64B]' },
   'local-only': { labelAr: 'محفوظة على جهازك بس', dotCls: 'bg-[#9E8B70]' },
+  failed: { labelAr: 'فشل الحفظ السحابي', dotCls: 'bg-[#C0392B]' },
 };
 
 export function SharedWorldOverlay({

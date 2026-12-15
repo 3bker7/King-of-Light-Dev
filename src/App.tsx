@@ -779,6 +779,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const [myWorldKingdom, setMyWorldKingdom] = useState<WorldKingdom | null>(null);
   const [cloudSyncStatus, setCloudSyncStatus] =
     useState<CloudSyncStatus>('local-only');
+  const [localSaveFailed, setLocalSaveFailed] = useState(false);
   const [worldBourse, setWorldBourse] = useState<WorldBourse | null>(null);
   const [worldBourseUsedToday, setWorldBourseUsedToday] = useState<
     Partial<Record<TradedResourceKey, number>>
@@ -1063,8 +1064,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     if (absenceGateRef.current) return false;
     if (saveGameToStorage(latestStateRef.current)) {
       lastSavedTimeRef.current = Date.now();
+      setLocalSaveFailed(false);
       return true;
     }
+    setLocalSaveFailed(true);
     return false;
   };
   const lastSyncedMonthRef = useRef<number>(state.totalMonths);
@@ -1238,6 +1241,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     const bootstrapOnlineSession = async () => {
       setCloudSyncStatus('pending');
       let workingState = latestStateRef.current;
+      let cloudReadFailed = false;
 
       // Entry experience (2026-12-05): cross-user guard — never mix two
       // users' saves on one device. If this browser's local slot is marked
@@ -1252,7 +1256,14 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       if (slotOwnerUid && slotOwnerUid !== worldUser.uid) {
         const ownCloud = await downloadCloudSave(worldUser.uid);
         if (!active) return;
-        if (ownCloud) {
+        if (ownCloud.status === 'failed') {
+          // A failed read is not proof of absence: do not grant a fresh
+          // kingdom, claim the slot, or upload the stranger's local save.
+          setCloudSyncStatus('failed');
+          setAuthError('تعذر قراءة حفظك السحابي — لم نغيّر مملكتك، حاول تاني');
+          return;
+        }
+        if (ownCloud.status === 'found') {
           const settledCloud = simulateOfflineProgress(
             ownCloud.save,
             Date.now(),
@@ -1299,7 +1310,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           updatedAt: readLastSavedAtMarker() ?? 0,
         });
         if (!active) return;
-        if (cloudDownload) {
+        if (cloudDownload.status === 'failed') {
+          cloudReadFailed = true;
+          setCloudSyncStatus('failed');
+          setAuthError('تعذر قراءة حفظك السحابي — مملكتك على الجهاز كما هي');
+        }
+        if (cloudDownload.status === 'newer') {
           const settledCloud = simulateOfflineProgress(
             cloudDownload.save,
             Date.now(),
@@ -1328,6 +1344,19 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         // cloud, already theirs, or an unmarked guest kingdom converted
         // by this first sign-in — so mark it theirs.
         writeCloudSlotOwnerUid(worldUser.uid);
+      }
+
+      // Honest sync status: hydration finishing is not proof of a cloud
+      // copy. Upload the established working state and only then claim
+      // «محفوظة»; a failed read above stays failed and is not overwritten
+      // by an upload that could clobber a newer unseen cloud copy.
+      if (!cloudReadFailed) {
+        const proofUpload = await uploadCloudSave(worldUser.uid, workingState);
+        if (!active) return;
+        setCloudSyncStatus(proofUpload.ok ? 'synced' : 'failed');
+        if (!proofUpload.ok) {
+          setAuthError('تعذر حفظ مملكتك سحابيًا — مملكتك على الجهاز كما هي');
+        }
       }
 
       // V3.19: neighbours must be fetched around my REGISTERED
@@ -1505,7 +1534,6 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           setWorldNewsletter(nl);
         }
 
-        setCloudSyncStatus('synced');
       }
     };
 
@@ -1739,7 +1767,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         setPendingMarketClaimSilver(claimSilver);
         setPendingEmbassyPaymentGold(embassyPayGold);
         if (nl) setWorldNewsletter(nl);
-        setCloudSyncStatus(up.ok ? 'synced' : 'local-only');
+        setCloudSyncStatus(up.ok ? 'synced' : 'failed');
       }
     };
 
@@ -3122,7 +3150,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     try {
       if (worldUser) {
         setCloudSyncStatus('pending');
-        await uploadCloudSave(worldUser.uid, latestStateRef.current);
+        const signOutUpload = await uploadCloudSave(worldUser.uid, latestStateRef.current);
+        if (!signOutUpload.ok) {
+          setCloudSyncStatus('failed');
+          setAuthError('تعذر حفظ مملكتك سحابيًا قبل الخروج — لسه داخل حسابك، حاول تاني');
+          return;
+        }
       }
       await signOutWorld();
       setCloudSyncStatus('local-only');
@@ -3209,7 +3242,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     if (!onlineConfigEnabled || !worldUser) return;
     setCloudSyncStatus('pending');
     void uploadCloudSave(worldUser.uid, latestStateRef.current).then((res) => {
-      setCloudSyncStatus(res.ok ? 'synced' : 'local-only');
+      setCloudSyncStatus(res.ok ? 'synced' : 'failed');
     });
   };
 
@@ -3780,6 +3813,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         qualityTier={qualityTier}
         onQualityModeChange={handleQualityModeChange}
         cloudSyncStatus={cloudSyncStatus}
+        localSaveFailed={localSaveFailed}
         accountUser={worldUser}
         developerModePref={devModePref}
         onDeveloperModeChange={handleDevModeChange}

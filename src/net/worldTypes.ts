@@ -65,7 +65,7 @@ export interface CloudKingdomSave {
   progressSeconds?: number;
 }
 
-export type CloudSyncStatus = 'local-only' | 'pending' | 'synced';
+export type CloudSyncStatus = 'local-only' | 'pending' | 'synced' | 'failed';
 
 export interface WorldBourse {
   day: number;

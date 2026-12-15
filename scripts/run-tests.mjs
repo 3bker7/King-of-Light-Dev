@@ -63,6 +63,7 @@ export const CURATED = [
   'tests/v3245-save-before-reload-test.ts',
   'tests/v3246-advisor-locked-building-test.ts',
   'tests/v3247-honest-player-text-test.ts',
+  'tests/v3248-cloud-save-status-honesty-test.ts',
 ];
 
 function allLegacy() {

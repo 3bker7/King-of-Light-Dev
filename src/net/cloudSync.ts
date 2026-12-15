@@ -159,25 +159,37 @@ export async function uploadCloudSave(
   }
 }
 
+export type CloudDownloadIfNewerResult =
+  | { status: 'newer'; save: PersistedSaveData; cloudTotalMonths: number }
+  | { status: 'none' }
+  | { status: 'not-newer'; cloudTotalMonths: number }
+  | { status: 'failed' };
+
+export type CloudDownloadResult =
+  | { status: 'found'; save: PersistedSaveData; cloudTotalMonths: number }
+  | { status: 'none' }
+  | { status: 'failed' };
+
 /**
  * Element 2.1: Download `cloudKingdoms/{uid}` on sign-in ONLY if cloud.totalMonths > localTotalMonths.
- * Returns the validated `PersistedSaveData` when cloud is newer, or null otherwise.
+ * The result distinguishes a confirmed absence / older copy from a failed
+ * read, so callers never present a network failure as “no cloud save”.
  */
 export async function downloadCloudSaveIfNewer(
   uid: string,
   local: number | SaveFreshness
-): Promise<{ save: PersistedSaveData; cloudTotalMonths: number } | null> {
+): Promise<CloudDownloadIfNewerResult> {
   if (!isOnlineWorldEnabled() || !uid) {
-    return null;
+    return { status: 'failed' };
   }
   try {
     const services = await getFirebaseServices();
-    if (!services) return null;
+    if (!services) return { status: 'failed' };
 
     const { doc, getDoc } = await import('firebase/firestore');
     const saveRef = doc(services.db, 'cloudKingdoms', uid);
     const snap = await getDoc(saveRef);
-    if (!snap.exists()) return null;
+    if (!snap.exists()) return { status: 'none' };
 
     const data = snap.data() as Partial<CloudKingdomSave>;
     const cloudMonths =
@@ -186,20 +198,20 @@ export async function downloadCloudSaveIfNewer(
         : 0;
 
     const parsed = parseCloudSaveJson(data.saveJson ?? '');
-    if (!parsed) return null;
+    if (!parsed) return { status: 'failed' };
     const cloudFreshness: SaveFreshness = {
       totalMonths: cloudMonths,
       progressSeconds: typeof data.progressSeconds === 'number' ? data.progressSeconds : saveProgressSeconds(parsed),
       updatedAt: typeof data.updatedAt === 'number' ? data.updatedAt : parsed.lastSavedAt ?? 0,
     };
     if (!shouldAdoptCloudSaveOnSignIn(local, cloudFreshness)) {
-      return null;
+      return { status: 'not-newer', cloudTotalMonths: cloudMonths };
     }
 
-    return { save: parsed, cloudTotalMonths: cloudMonths };
+    return { status: 'newer', save: parsed, cloudTotalMonths: cloudMonths };
   } catch {
     // Harden 2: Never corrupt or block local play on network failure.
-    return null;
+    return { status: 'failed' };
   }
 }
 
@@ -210,22 +222,23 @@ export async function downloadCloudSaveIfNewer(
  * uid (see readCloudSlotOwnerUid), the owner's own cloud save — however old
  * — is the only save that may replace the local slot; the usual
  * newer-than-local rule must not leave a stranger's kingdom in place.
- * Returns null when the user has no cloud save or anything fails.
+ * Distinguishes confirmed absence from a failed read: on failure the
+ * caller must not grant a fresh kingdom or claim the local slot.
  */
 export async function downloadCloudSave(
   uid: string
-): Promise<{ save: PersistedSaveData; cloudTotalMonths: number } | null> {
+): Promise<CloudDownloadResult> {
   if (!isOnlineWorldEnabled() || !uid) {
-    return null;
+    return { status: 'failed' };
   }
   try {
     const services = await getFirebaseServices();
-    if (!services) return null;
+    if (!services) return { status: 'failed' };
 
     const { doc, getDoc } = await import('firebase/firestore');
     const saveRef = doc(services.db, 'cloudKingdoms', uid);
     const snap = await getDoc(saveRef);
-    if (!snap.exists()) return null;
+    if (!snap.exists()) return { status: 'none' };
 
     const data = snap.data() as Partial<CloudKingdomSave>;
     const cloudMonths =
@@ -234,12 +247,12 @@ export async function downloadCloudSave(
         : 0;
 
     const parsed = parseCloudSaveJson(data.saveJson ?? '');
-    if (!parsed) return null;
+    if (!parsed) return { status: 'failed' };
 
-    return { save: parsed, cloudTotalMonths: cloudMonths };
+    return { status: 'found', save: parsed, cloudTotalMonths: cloudMonths };
   } catch {
     // Harden 2: Never corrupt or block local play on network failure.
-    return null;
+    return { status: 'failed' };
   }
 }
 

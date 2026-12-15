@@ -32,6 +32,8 @@ export function cloudSyncLabelAr(status: CloudSyncStatus): string {
       return 'المزامنة قيد الانتظار';
     case 'local-only':
       return 'حفظ محلي فقط';
+    case 'failed':
+      return 'فشل الحفظ السحابي';
   }
 }
 

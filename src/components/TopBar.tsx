@@ -69,6 +69,7 @@ interface TopBarProps {
   timeSpeed: TimeSpeed;
   onTimeSpeedChange: (speed: TimeSpeed) => void;
   cloudSyncStatus: CloudSyncStatus;
+  localSaveFailed?: boolean;
   isOnlineWorld?: boolean;
   pendingEmbassyProposals?: number;
   onOpenSharedWorld: () => void;
@@ -213,6 +214,7 @@ export function TopBar({
   timeSpeed,
   onTimeSpeedChange,
   cloudSyncStatus,
+  localSaveFailed = false,
   isOnlineWorld = false,
   pendingEmbassyProposals = 0,
   onOpenSharedWorld,
@@ -833,13 +835,20 @@ export function TopBar({
           <span className="hidden 2xl:inline text-[10px] font-bold text-[#A7D8CE]">
             {lastSaveLabel}
           </span>
+          {localSaveFailed && (
+            <span className="text-[10px] font-bold text-[#FFB3A7]">
+              فشل الحفظ على الجهاز
+            </span>
+          )}
           <span
             className={`w-2 h-2 rounded-full shrink-0 ${
               cloudSyncStatus === 'synced'
                 ? 'bg-[#6FE387]'
                 : cloudSyncStatus === 'pending'
                   ? 'bg-[#F5B954]'
-                  : 'bg-[#8AA6A1]'
+                  : cloudSyncStatus === 'failed'
+                    ? 'bg-[#E5484D]'
+                    : 'bg-[#8AA6A1]'
             }`}
           />
         </button>
