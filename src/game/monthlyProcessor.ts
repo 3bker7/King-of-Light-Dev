@@ -172,6 +172,7 @@ import type {
   PopulationMonthCauses,
   PriceMap,
   PrivateAd,
+  ProjectTaxStatement,
   Province,
   ProvinceEvent,
   ShareOffer,
@@ -1611,11 +1612,14 @@ export function runMonthlyProcessor(
     (accGrantSilver + wageRes.grantsPaidSilver + privPayRes.grantsPaidSilver) / 100;
 
   // (h) Business tax: legacy accumulated field (zero after V5 P3)
-  // PLUS the private-sector project land tax — 5 gold per built (silver-scale balance)
-  // private business plus 1 gold per actual employee, paid by its owner from real wealth into the
-  // treasury (capped by what the owner actually holds; the shortfall
-  // is reported, never minted). This is the private sector paying tax
-  // from its activity, beside wage withholding above.
+  // PLUS the private-sector project tax — 8 gold per built
+  // private business plus 2 gold per actual employee, paid by its owner from real wealth into the
+  // treasury (only above the owner's protected reserve and scaled by
+  // tax compliance; the shortfall is reported, never minted). This
+  // is the private sector paying tax from its activity, beside wage
+  // withholding above. V3.266: every project also leaves a statement
+  // (due / compliance / collected / uncollected / reserve) measured
+  // here, so the player sees more than the total.
   let businessTaxCollected = Math.max(
     0,
     Math.floor(input.monthlyBusinessTax)
@@ -1623,6 +1627,7 @@ export function runMonthlyProcessor(
   let projectLandTaxCollected = 0;
   let projectLandsTaxed = 0;
   let projectTaxUncollected = 0;
+  const projectTaxStatements: ProjectTaxStatement[] = [];
   {
     const projectCubes = cubes.filter(
       (c) =>
@@ -1652,38 +1657,53 @@ export function runMonthlyProcessor(
           (c) => c.employerId === cube.privateOwnerId && c.jobCubeId === cube.id
         ).length;
         const dueTax = 8 + employees * 2;
+        const reserveGold = ownerReserveGold(cubes, cube);
         // V3.66: payable only from wealth above the owner's reserve
         // (half-plot operating reserve); the shortfall stays reported
         // uncollected below, never forced out of the reserve.
         const pay = businessTaxPayable({
           dueTax,
           ownerWealth: owner?.wealth ?? 0,
-          reserveGold: ownerReserveGold(cubes, cube),
+          reserveGold,
           compliance: pathFx.taxCompliance,
         });
-        projectTaxUncollected += dueTax - pay;
-        if (pay <= 0 || !owner) continue;
-        const tx = transferGold(taxSlice, {
-          from: 'citizens',
-          to: 'treasury',
-          amount: pay,
-          kind: 'shop',
-          labelAr: 'ضريبة مشروع خاص ونشاط',
-          citizenId: owner.id,
-          exact: true,
-        });
-        if (tx.ok) {
-          taxSlice = tx.state;
-          projectLandTaxCollected += pay;
-          projectLandsTaxed += 1;
-          // V3.68 unified ledger: the tax lands in the project's own
-          // book at settlement, beside sales/purchases/wages/upkeep.
-          cubes = cubes.map((c) =>
-            c.id === cube.id ? addToPrivateBooks(c, { tax: pay }) : c
-          );
-        } else {
-          projectTaxUncollected += pay;
+        let collected = 0;
+        if (pay > 0 && owner) {
+          const tx = transferGold(taxSlice, {
+            from: 'citizens',
+            to: 'treasury',
+            amount: pay,
+            kind: 'shop',
+            labelAr: 'ضريبة مشروع خاص ونشاط',
+            citizenId: owner.id,
+            exact: true,
+          });
+          if (tx.ok) {
+            taxSlice = tx.state;
+            collected = pay;
+            projectLandTaxCollected += pay;
+            projectLandsTaxed += 1;
+            // V3.68 unified ledger: the tax lands in the project's own
+            // book at settlement, beside sales/purchases/wages/upkeep.
+            cubes = cubes.map((c) =>
+              c.id === cube.id ? addToPrivateBooks(c, { tax: pay }) : c
+            );
+          }
         }
+        projectTaxUncollected += dueTax - collected;
+        projectTaxStatements.push({
+          cubeId: cube.id,
+          themeId: cube.themeId as ThemeId,
+          ownerId: cube.privateOwnerId as number,
+          employees,
+          dueGold: dueTax,
+          compliancePercent: Math.round(
+            Math.max(0, Math.min(1, pathFx.taxCompliance)) * 100
+          ),
+          collectedGold: collected,
+          uncollectedGold: dueTax - collected,
+          reserveGold,
+        });
       }
       gold = taxSlice.gold;
       if (taxSlice.citizens) citizens = taxSlice.citizens;
@@ -2003,6 +2023,7 @@ export function runMonthlyProcessor(
     projectLandTaxCollected,
     projectLandsTaxed,
     projectTaxUncollected,
+    projectTaxStatements,
     importSink: spendRes.lastMonthStats.importSink + constructRes.importSink,
     taxWithheld: totalTaxWithheld,
     grantsPaid: totalGrantsPaid,

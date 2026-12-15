@@ -2204,6 +2204,32 @@ export function Inspector({
               </span>
             </div>
 
+            {(state.lastMonthStats.projectTaxStatements?.length ?? 0) > 0 && (
+              <div className="rounded-lg bg-[#FFF8E8] border border-[#EFE3C5] p-2 space-y-1 text-[11px] text-[#4F3F2B]">
+                <div className="font-extrabold">كشف ضريبة المشاريع الخاصة</div>
+                <div>
+                  كل مشروع: 8 ذهب + 2 ذهب عن كل موظف فعلي، والخصم من
+                  مال المالك فوق احتياطيه فقط.
+                </div>
+                {state.lastMonthStats.projectTaxStatements!.map((row) => (
+                  <div
+                    key={row.cubeId}
+                    className="border-t border-[#EFE3C5] pt-1 tabular-nums-latin"
+                  >
+                    <span className="font-bold">
+                      {STRINGS.themes[row.themeId]?.name ?? 'مشروع خاص'}
+                    </span>
+                    {' · '}موظفون {row.employees}
+                    {' · '}المستحق {row.dueGold} ذهب
+                    {' · '}الامتثال {row.compliancePercent}%
+                    {' · '}اتخصم فعلًا {row.collectedGold} ذهب
+                    {' · '}غير محصّل {row.uncollectedGold} ذهب
+                    {' · '}الاحتياطي المحمي {row.reserveGold} ذهب
+                  </div>
+                ))}
+              </div>
+            )}
+
             {(state.lastMonthStats.taxWithheld > 0 ||
               state.lastMonthStats.grantsPaid > 0) && (
               <div className="flex items-center justify-between gap-2">

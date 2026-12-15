@@ -1971,6 +1971,24 @@ export interface EconomyShadowState {
   settledDelta: number;
 }
 
+/** V3.266: one private project's business-tax settlement statement,
+ *  measured by the monthly settlement itself — due is
+ *  8 gold + 2 gold per actual employee; collected is what actually
+ *  moved owner -> treasury; uncollected = due - collected (compliance
+ *  shortfall and/or the owner's protected reserve); reserveGold is
+ *  never taxed. Absent on pre-V3.266 saves/stats. */
+export interface ProjectTaxStatement {
+  cubeId: number;
+  themeId: ThemeId;
+  ownerId: number;
+  employees: number;
+  dueGold: number;
+  compliancePercent: number;
+  collectedGold: number;
+  uncollectedGold: number;
+  reserveGold: number;
+}
+
 export interface LastMonthStats {
   foodRevenue: number;
   leisureRevenue: number;
@@ -2066,12 +2084,15 @@ export interface LastMonthStats {
   importUnits?: number;
   livingBasketIndex?: number;
   wageFloorGold?: number;
-  // Private-sector project land tax actually collected this month
-  // (10 gold per built private business, owner -> treasury; already
-  // inside businessTax, read for attribution only).
+  // Private-sector project tax actually collected this month
+  // (8 gold per built private business + 2 gold per actual employee,
+  // owner -> treasury; already inside businessTax, read for
+  // attribution only).
   projectLandTaxCollected?: number;
   projectLandsTaxed?: number;
   projectTaxUncollected?: number;
+  /** V3.266: per-project statement behind the three totals above. */
+  projectTaxStatements?: ProjectTaxStatement[];
 }
 
 export type TaxPolicyMode = 'none' | 'grant' | 'take';

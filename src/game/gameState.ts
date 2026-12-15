@@ -286,6 +286,7 @@ import {
   processPrivateConstruction,
   resolveLandRequest,
   sanitizePrivateLandOnHydrate,
+  sanitizeProjectTaxStatements,
 } from './privateLand';
 import {
   acceptSupplyOffer, deliverSupplyContract, sanitizeSupplyContractsOnHydrate,
@@ -1369,6 +1370,9 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
           ...(typeof rawStats.projectLandTaxCollected === 'number' && Number.isFinite(rawStats.projectLandTaxCollected) ? { projectLandTaxCollected: Math.max(0, Math.floor(rawStats.projectLandTaxCollected)) } : {}),
           ...(typeof rawStats.projectLandsTaxed === 'number' && Number.isFinite(rawStats.projectLandsTaxed) ? { projectLandsTaxed: Math.max(0, Math.floor(rawStats.projectLandsTaxed)) } : {}),
           ...(typeof rawStats.projectTaxUncollected === 'number' && Number.isFinite(rawStats.projectTaxUncollected) ? { projectTaxUncollected: Math.max(0, Math.floor(rawStats.projectTaxUncollected)) } : {}),
+          ...(sanitizeProjectTaxStatements(rawStats.projectTaxStatements) !== undefined
+            ? { projectTaxStatements: sanitizeProjectTaxStatements(rawStats.projectTaxStatements) }
+            : {}),
           // V3.76: allowance lines preserved on hydrate, mirroring save.ts.
           ...(typeof rawStats.livingAllowancePaid === 'number' && Number.isFinite(rawStats.livingAllowancePaid) ? { livingAllowancePaid: Math.max(0, Math.floor(rawStats.livingAllowancePaid)) } : {}),
           ...(typeof rawStats.livingAllowanceHouseholds === 'number' && Number.isFinite(rawStats.livingAllowanceHouseholds) ? { livingAllowanceHouseholds: Math.max(0, Math.floor(rawStats.livingAllowanceHouseholds)) } : {}),

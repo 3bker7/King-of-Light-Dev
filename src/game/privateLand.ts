@@ -54,6 +54,7 @@ import type {
   PoliceRecord,
   PriceMap,
   PrivateAd,
+  ProjectTaxStatement,
   ThemeId,
   TradedResourceKey,
   Warehouse,
@@ -673,6 +674,53 @@ export function businessTaxPayable(input: {
     ? Math.max(0, Math.min(1, input.compliance)) : 0;
   const compliantDue = Math.floor(due * compliance);
   return Math.min(compliantDue, Math.max(0, wealth - reserve));
+}
+
+/**
+ * V3.266 — sanitize a saved per-project tax statement. Malformed
+ * rows are dropped, compliance is clamped to 0..100, collected is
+ * clamped to the due, and uncollected is derived (due - collected)
+ * so a forged save cannot display money that never moved.
+ */
+export function sanitizeProjectTaxStatements(
+  raw: unknown
+): ProjectTaxStatement[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const num = (v: unknown): number | null =>
+    typeof v === 'number' && Number.isFinite(v)
+      ? Math.max(0, Math.floor(v))
+      : null;
+  const rows: ProjectTaxStatement[] = [];
+  for (const r of raw.slice(0, 144)) {
+    if (!r || typeof r !== 'object') continue;
+    const row = r as Record<string, unknown>;
+    const cubeId = num(row.cubeId);
+    const ownerId = num(row.ownerId);
+    const employees = num(row.employees);
+    const dueGold = num(row.dueGold);
+    const compliancePercent = num(row.compliancePercent);
+    const collectedRaw = num(row.collectedGold);
+    const reserveGold = num(row.reserveGold);
+    if (
+      cubeId === null || ownerId === null || employees === null ||
+      dueGold === null || compliancePercent === null ||
+      collectedRaw === null || reserveGold === null ||
+      typeof row.themeId !== 'string' || !(row.themeId in THEMES)
+    ) continue;
+    const collectedGold = Math.min(collectedRaw, dueGold);
+    rows.push({
+      cubeId,
+      themeId: row.themeId as ThemeId,
+      ownerId,
+      employees,
+      dueGold,
+      compliancePercent: Math.min(100, compliancePercent),
+      collectedGold,
+      uncollectedGold: dueGold - collectedGold,
+      reserveGold,
+    });
+  }
+  return rows;
 }
 
 /**

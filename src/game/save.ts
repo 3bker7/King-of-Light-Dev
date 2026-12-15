@@ -166,7 +166,10 @@ import {
   reseedPrivateAdSeq,
   syncPrivateAds,
 } from './privateJobs';
-import { sanitizePrivateLandOnHydrate } from './privateLand';
+import {
+  sanitizePrivateLandOnHydrate,
+  sanitizeProjectTaxStatements,
+} from './privateLand';
 import { addToPrivateBooks } from './privateBooks';
 import { sanitizeInvestmentContractsOnHydrate } from './investmentFinance';
 import { sanitizeSupplyContractsOnHydrate } from './supplyContracts';
@@ -884,6 +887,9 @@ function sanitizeLastMonthStats(raw: Partial<LastMonthStats> | undefined): LastM
     ...(opt(raw.projectLandTaxCollected) !== undefined ? { projectLandTaxCollected: opt(raw.projectLandTaxCollected) } : {}),
     ...(opt(raw.projectLandsTaxed) !== undefined ? { projectLandsTaxed: opt(raw.projectLandsTaxed) } : {}),
     ...(opt(raw.projectTaxUncollected) !== undefined ? { projectTaxUncollected: opt(raw.projectTaxUncollected) } : {}),
+    ...(sanitizeProjectTaxStatements(raw.projectTaxStatements) !== undefined
+      ? { projectTaxStatements: sanitizeProjectTaxStatements(raw.projectTaxStatements) }
+      : {}),
     ...(Array.isArray(raw.stalledChainSlots)
       ? {
           stalledChainSlots: raw.stalledChainSlots.filter(
