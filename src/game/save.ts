@@ -2103,6 +2103,18 @@ export function simulateOfflineProgress(
           (nextSalarySystem.monthTaxWithheldSilver ?? 0) + dailyRes.taxWithheldSilver,
         monthGrantsPaidSilver:
           (nextSalarySystem.monthGrantsPaidSilver ?? 0) + dailyRes.grantsPaidSilver,
+        monthCrewDueSilver:
+          (nextSalarySystem.monthCrewDueSilver ?? 0) + dailyRes.crewDueSilver,
+        monthCrewPaidSilver:
+          (nextSalarySystem.monthCrewPaidSilver ?? 0) + dailyRes.crewPaidSilver,
+        monthPalaceCoverSilver:
+          (nextSalarySystem.monthPalaceCoverSilver ?? 0) + dailyRes.palaceCoverSilver,
+        monthPalaceExhausted:
+          Boolean(nextSalarySystem.monthPalaceExhausted) || dailyRes.palaceExhausted,
+        monthTreasuryBeforeSilver:
+          typeof nextSalarySystem.monthTreasuryBeforeSilver === 'number'
+            ? nextSalarySystem.monthTreasuryBeforeSilver
+            : dailyRes.treasuryBeforeSilver,
         palaceWageSilver: dailyRes.arrears.palaceSilver ?? 0,
       };
       dailyWagePaidSilver += dailyRes.paidSilver;

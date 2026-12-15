@@ -1432,6 +1432,18 @@ export function Inspector({
       draftPolicy.mode !== state.taxPolicy.mode ||
       draftPolicy.percent !== state.taxPolicy.percent;
     const recentLedger = state.ledger.filter((e) => e.kind !== 'month_total').slice(-8).reverse();
+    // V3.265 payroll statement helpers: gold values are silver/100,
+    // shown as whole gold plus remaining silver, never a bare decimal.
+    const fmtGoldSilver = (gold: number) => {
+      const silver = Math.round(Math.max(0, gold) * 100);
+      const g = Math.floor(silver / 100);
+      const rest = silver % 100;
+      return rest > 0 ? `${g} ذهب و${rest} فضة` : `${g} ذهب`;
+    };
+    const measuredIncomeGold =
+      Math.max(0, state.lastMonthStats.foodRevenue) +
+      Math.max(0, state.lastMonthStats.leisureRevenue) +
+      Math.max(0, state.lastMonthStats.businessTax);
     const inflationTone =
       state.inflationIndex < 110
         ? 'bg-[#E3F3E6] border-[#9CD0A7] text-[#2D6E3B]'
@@ -2127,6 +2139,41 @@ export function Inspector({
                 </span>
               )}
             </div>
+
+            {state.lastPayroll &&
+              typeof state.lastPayroll.crewDue === 'number' && (
+                <div className="p-2 rounded-lg bg-[#F7EED8] border border-[#E3D3AC] space-y-1">
+                  <div className="font-extrabold text-[#4F3F2B]">
+                    كشف آخر رواتب
+                  </div>
+                  <div className="tabular-nums-latin">
+                    استحق العمال {fmtGoldSilver(state.lastPayroll.crewDue)}
+                    {' · '}اتقبض فعلًا{' '}
+                    {fmtGoldSilver(state.lastPayroll.crewPaid ?? 0)}
+                    {(state.lastPayroll.unpaidDebt ?? 0) > 0
+                      ? ` · صار دينًا على المملكة ${fmtGoldSilver(state.lastPayroll.unpaidDebt ?? 0)}`
+                      : ' · لا دين متبقٍّ من هذه الرواتب'}
+                  </div>
+                  <div className="tabular-nums-latin">
+                    الخزانة قبل الصرف{' '}
+                    {fmtGoldSilver(state.lastPayroll.treasuryBefore ?? 0)}
+                    {' · '}تغطية قصر الشعب{' '}
+                    {fmtGoldSilver(state.lastPayroll.palaceCover ?? 0)}
+                  </div>
+                  {(state.lastPayroll.unpaidDebt ?? 0) > 0 &&
+                    state.lastPayroll.palaceExhausted && (
+                      <div className="font-bold text-[#8E2A1F]">
+                        سبب النقص: الخزانة لم تكفِ، وما كانش عند قصر الشعب تغطية متبقية، فبقي الباقي دينًا يُسدَّد عند توفر المال.
+                      </div>
+                    )}
+                  <div className="tabular-nums-latin">
+                    دخل الشهر الماضي المقاس {fmtGoldSilver(measuredIncomeGold)}
+                    {measuredIncomeGold < state.lastPayroll.crewDue
+                      ? ' — أقل من مستحق العمال'
+                      : ' — يغطي مستحق العمال'}
+                  </div>
+                </div>
+              )}
 
             <div className="flex items-center justify-between gap-2">
               <span className="text-[#6F5C43] font-bold">

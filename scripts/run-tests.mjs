@@ -80,6 +80,7 @@ export const CURATED = [
   'tests/v3262-investor-self-share-actual-test.ts',
   'tests/v3263-kings-coin-surplus-conservation-test.ts',
   'tests/v3264-invite-diamond-honesty-test.ts',
+  'tests/v3265-wage-shortfall-reason-test.ts',
 ];
 
 function allLegacy() {

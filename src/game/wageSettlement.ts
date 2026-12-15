@@ -123,6 +123,17 @@ export interface WageSettlementResult {
   grantsPaidSilver: number;
   taxWithheldGold: number;
   grantsPaidGold: number;
+  /** V3.265 settlement statement (display truth, no rule change):
+   * crew gross owed incl. the incoming arrears pool, crew gross
+   * actually covered, new debt this settlement added to the pool,
+   * treasury value before paying, palace cover moved in, and
+   * whether the palace had no cover left while a shortfall stood. */
+  crewDueSilver: number;
+  crewPaidSilver: number;
+  shortfallAddedSilver: number;
+  treasuryBeforeSilver: number;
+  palaceCoverSilver: number;
+  palaceExhausted: boolean;
   ledgerItems: WageLedgerItem[];
 }
 
@@ -251,10 +262,12 @@ function settleEntitlements(
   // Palace release valve: top the treasury up toward the outflow
   // BEFORE paying (ledgered, capped by what the palace truly holds).
   const valueBefore = purseValueSilver(treasury);
+  let palaceCoverSilver = 0;
   if (totalOutflow > valueBefore && palaceGold > 0) {
     const needGold = Math.ceil((totalOutflow - valueBefore) / SILVER_PER_GOLD);
     const move = Math.min(needGold, palaceGold);
     if (move > 0) {
+      palaceCoverSilver = move * SILVER_PER_GOLD;
       palaceGold -= move;
       treasury = purseAdd(treasury, move * SILVER_PER_GOLD);
       ledgerItems.push({
@@ -266,6 +279,7 @@ function settleEntitlements(
     }
   }
 
+  const palaceGoldAfterValve = palaceGold;
   const available = purseValueSilver(treasury);
   const paidTotal = Math.min(available, totalOutflow);
 
@@ -389,6 +403,13 @@ function settleEntitlements(
     unheldSlots: unheldEnts.length,
     dueSilver,
     paidSilver,
+    crewDueSilver: citizenDueSilver + arrearsPoolSilver,
+    crewPaidSilver: citizenPaidSilver,
+    shortfallAddedSilver: Math.max(0, unpaidSilver - arrearsPoolSilver),
+    treasuryBeforeSilver: valueBefore,
+    palaceCoverSilver,
+    palaceExhausted:
+      unpaidSilver > 0 && palaceGoldAfterValve <= 0,
     taxWithheldSilver: coveredWithheldSilver,
     grantsPaidSilver: grantPaidSilver,
     taxWithheldGold: coveredWithheldSilver / SILVER_PER_GOLD,

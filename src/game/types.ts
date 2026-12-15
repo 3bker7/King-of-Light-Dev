@@ -905,6 +905,17 @@ export interface PayrollRecord {
   workers: number;
   due: number;
   paid: number;
+  /** V3.265 settlement statement, gold (silver/100): crew gross due
+   * incl. incoming arrears, crew gross covered, unpaid debt left,
+   * treasury before paying, palace cover moved in, and whether the
+   * palace had no cover left while debt stood. Optional: records
+   * written before V3.265 carry none of it and show no statement. */
+  crewDue?: number;
+  crewPaid?: number;
+  unpaidDebt?: number;
+  treasuryBefore?: number;
+  palaceCover?: number;
+  palaceExhausted?: boolean;
 }
 
 export type SalarySystemMode = 'daily' | 'monthly';
@@ -947,6 +958,16 @@ export interface SalarySystemState {
    * the monthly report never floors daily fractions away. */
   monthTaxWithheldSilver?: number;
   monthGrantsPaidSilver?: number;
+  /** V3.265 live-daily statement accumulators: crew due/paid and
+   * palace cover across the month's daily settlements, plus whether
+   * any shortfall day found the palace with no cover left. Reset at
+   * each boundary into the payroll record. */
+  monthCrewDueSilver?: number;
+  monthCrewPaidSilver?: number;
+  monthPalaceCoverSilver?: number;
+  monthPalaceExhausted?: boolean;
+  /** Treasury value at the month's first daily settlement. */
+  monthTreasuryBeforeSilver?: number;
   /** V3.244 declared policy: unheld-seat wages are a debt TO THE
    * PALACE in exact silver; whole gold settles per settlement and
    * this sub-gold remainder carries — never crew arrears. */

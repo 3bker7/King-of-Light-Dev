@@ -278,6 +278,15 @@ export function sanitizeSalarySystemOnHydrate(
     monthPaidSilver: clean(raw?.monthPaidSilver, Number.MAX_SAFE_INTEGER),
     monthTaxWithheldSilver: clean(raw?.monthTaxWithheldSilver, Number.MAX_SAFE_INTEGER),
     monthGrantsPaidSilver: clean(raw?.monthGrantsPaidSilver, Number.MAX_SAFE_INTEGER),
+    monthCrewDueSilver: clean(raw?.monthCrewDueSilver, Number.MAX_SAFE_INTEGER),
+    monthCrewPaidSilver: clean(raw?.monthCrewPaidSilver, Number.MAX_SAFE_INTEGER),
+    monthPalaceCoverSilver: clean(raw?.monthPalaceCoverSilver, Number.MAX_SAFE_INTEGER),
+    monthPalaceExhausted: Boolean(raw?.monthPalaceExhausted),
+    monthTreasuryBeforeSilver:
+      typeof raw?.monthTreasuryBeforeSilver === 'number' &&
+      Number.isFinite(raw.monthTreasuryBeforeSilver)
+        ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(raw.monthTreasuryBeforeSilver)))
+        : undefined,
     palaceWageSilver: clean(raw?.palaceWageSilver, Number.MAX_SAFE_INTEGER),
   };
 }

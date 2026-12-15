@@ -1718,6 +1718,12 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
             workers: cleanAmount(saved.lastPayroll.workers),
             due: cleanAmount(saved.lastPayroll.due),
             paid: cleanAmount(saved.lastPayroll.paid),
+            crewDue: cleanAmount(saved.lastPayroll.crewDue),
+            crewPaid: cleanAmount(saved.lastPayroll.crewPaid),
+            unpaidDebt: cleanAmount(saved.lastPayroll.unpaidDebt),
+            treasuryBefore: cleanAmount(saved.lastPayroll.treasuryBefore),
+            palaceCover: cleanAmount(saved.lastPayroll.palaceCover),
+            palaceExhausted: Boolean(saved.lastPayroll.palaceExhausted),
           }
         : null,
     // Wage system, hydrate-sanitized under Tier 3's rules by the one
@@ -3862,6 +3868,18 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
               (nextSalarySystem.monthTaxWithheldSilver ?? 0) + dailyRes.taxWithheldSilver,
             monthGrantsPaidSilver:
               (nextSalarySystem.monthGrantsPaidSilver ?? 0) + dailyRes.grantsPaidSilver,
+            monthCrewDueSilver:
+              (nextSalarySystem.monthCrewDueSilver ?? 0) + dailyRes.crewDueSilver,
+            monthCrewPaidSilver:
+              (nextSalarySystem.monthCrewPaidSilver ?? 0) + dailyRes.crewPaidSilver,
+            monthPalaceCoverSilver:
+              (nextSalarySystem.monthPalaceCoverSilver ?? 0) + dailyRes.palaceCoverSilver,
+            monthPalaceExhausted:
+              Boolean(nextSalarySystem.monthPalaceExhausted) || dailyRes.palaceExhausted,
+            monthTreasuryBeforeSilver:
+              typeof nextSalarySystem.monthTreasuryBeforeSilver === 'number'
+                ? nextSalarySystem.monthTreasuryBeforeSilver
+                : dailyRes.treasuryBeforeSilver,
             palaceWageSilver: dailyRes.arrears.palaceSilver ?? 0,
           };
           // Daily secretary: today's settled wages ride out to the

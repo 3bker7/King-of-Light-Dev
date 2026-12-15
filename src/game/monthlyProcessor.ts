@@ -1359,6 +1359,12 @@ export function runMonthlyProcessor(
     let paidSum = 0;
     let taxSum = 0;
     let grantSum = 0;
+    let crewDueSum = 0;
+    let crewPaidSum = 0;
+    let shortfallSum = 0;
+    let coverSum = 0;
+    let firstTreasuryBefore = 0;
+    let anyPalaceExhausted = false;
     for (let d = 1; d <= 30; d++) {
       const dayRes = settleDailyWageDay({
         citizens: runCitizens,
@@ -1380,6 +1386,12 @@ export function runMonthlyProcessor(
       paidSum += dayRes.paidSilver;
       taxSum += dayRes.taxWithheldSilver;
       grantSum += dayRes.grantsPaidSilver;
+      crewDueSum += dayRes.crewDueSilver;
+      crewPaidSum += dayRes.crewPaidSilver;
+      shortfallSum += dayRes.shortfallAddedSilver;
+      coverSum += dayRes.palaceCoverSilver;
+      if (d === 1) firstTreasuryBefore = dayRes.treasuryBeforeSilver;
+      anyPalaceExhausted = anyPalaceExhausted || dayRes.palaceExhausted;
       allItems.push(...dayRes.ledgerItems);
       acc = dayRes;
     }
@@ -1397,6 +1409,12 @@ export function runMonthlyProcessor(
       grantsPaidGold: grantSum / 100,
       ledgerItems: allItems,
       unheldSlots: acc?.unheldSlots ?? 0,
+      crewDueSilver: crewDueSum,
+      crewPaidSilver: crewPaidSum,
+      shortfallAddedSilver: shortfallSum,
+      treasuryBeforeSilver: firstTreasuryBefore,
+      palaceCoverSilver: coverSum,
+      palaceExhausted: anyPalaceExhausted,
     };
   } else {
     wageRes = settleArrearsPool({
@@ -1456,6 +1474,35 @@ export function runMonthlyProcessor(
     salaryMode === 'daily' && dailySettlement === 'live'
       ? (accPaidSilver + wageRes.paidSilver) / 100
       : wageRes.paidSilver / 100;
+  // V3.265 settlement statement for the record: live-daily sums the
+  // month's daily settlements plus this arrears retry; monthly and
+  // compressed report their own settlement. Debt left is the arrears
+  // pool after this boundary, exact in silver.
+  const liveDaily = salaryMode === 'daily' && dailySettlement === 'live';
+  const payrollStatement = {
+    crewDue:
+      ((liveDaily
+        ? Math.max(0, Math.floor(salarySystem.monthCrewDueSilver ?? 0))
+        : 0) + wageRes.crewDueSilver) / 100,
+    crewPaid:
+      ((liveDaily
+        ? Math.max(0, Math.floor(salarySystem.monthCrewPaidSilver ?? 0))
+        : 0) + wageRes.crewPaidSilver) / 100,
+    unpaidDebt:
+      (wageRes.arrears.gold * 100 + wageRes.arrears.silver) / 100,
+    treasuryBefore:
+      (liveDaily &&
+      typeof salarySystem.monthTreasuryBeforeSilver === 'number'
+        ? salarySystem.monthTreasuryBeforeSilver
+        : wageRes.treasuryBeforeSilver) / 100,
+    palaceCover:
+      ((liveDaily
+        ? Math.max(0, Math.floor(salarySystem.monthPalaceCoverSilver ?? 0))
+        : 0) + wageRes.palaceCoverSilver) / 100,
+    palaceExhausted:
+      wageRes.palaceExhausted ||
+      (liveDaily && Boolean(salarySystem.monthPalaceExhausted)),
+  };
   salarySystem = {
     ...salarySystem,
     unpaidSilver: wageRes.arrears.silver,
@@ -1464,6 +1511,11 @@ export function runMonthlyProcessor(
     monthPaidSilver: 0,
     monthTaxWithheldSilver: 0,
     monthGrantsPaidSilver: 0,
+    monthCrewDueSilver: 0,
+    monthCrewPaidSilver: 0,
+    monthPalaceCoverSilver: 0,
+    monthPalaceExhausted: false,
+    monthTreasuryBeforeSilver: undefined,
   };
 
   // (g2) Private Payroll (owners pay exact gross w; tax/grant transform settled via transferGold)
@@ -2798,6 +2850,7 @@ export function runMonthlyProcessor(
     workers: payroll.workers,
     due: payroll.due,
     paid,
+    ...payrollStatement,
   };
 
   // Chain Step 3 (element 2 M4/M5): the month's books close here — the
