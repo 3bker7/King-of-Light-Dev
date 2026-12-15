@@ -110,6 +110,7 @@ export const CURATED = [
   'tests/v3292-alert-multiplicity-test.ts',
   'tests/v3293-material-card-level1-test.ts',
   'tests/v3294-no-cube-word-player-text-test.ts',
+  'tests/v3295-tax-gold-silver-display-test.ts',
 ];
 
 function allLegacy() {

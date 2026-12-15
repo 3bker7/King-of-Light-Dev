@@ -62,6 +62,13 @@ export function formatSilverAr(totalSilver: number): string {
   return `${silver} فضة`;
 }
 
+/** Player-facing gold amount that may carry silver fractions (tax
+ *  statements): "12 ذهب و34 فضة", never a bare decimal gold. */
+export function formatGoldAmountAr(gold: number): string {
+  const silver = Math.round(Math.abs(gold) * SILVER_PER_GOLD);
+  return (gold < 0 ? '-' : '') + formatSilverAr(silver);
+}
+
 /**
  * The monthly system's advance for a wage, in exact silver:
  * 125% of the monthly wage (100% + the 25% monthly-system premium,

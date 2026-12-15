@@ -1,4 +1,5 @@
 import { computeMonthlyPayroll } from './payroll';
+import { formatGoldAmountAr } from './silver';
 import type {
   Cube,
   Decree,
@@ -97,7 +98,7 @@ export function measureDecreeActuals(
       return {
         ...d,
         actualValue,
-        actualAr: `الفعلي: ${signPrefix}${actualValue} ذهب، ومزاج الشعب ${observedSatisfaction}`,
+        actualAr: `الفعلي: ${signPrefix}${formatGoldAmountAr(Math.abs(actualValue))}، ومزاج الشعب ${observedSatisfaction}`,
       };
     }
 

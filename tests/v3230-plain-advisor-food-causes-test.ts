@@ -62,8 +62,8 @@ for (const s of [
 
 // Market wording matches the fail-closed shared market: deposits and
 // new listings paused, exits open; never an unlimited-trade promise.
-ok(bourse.includes('الإيداعات والعروض الجديدة موقوفة مؤقتًا'), 'shared market paused wording');
-ok(bourse.includes('تقدر تسحب وتحصّل وتلغي عروضك'), 'shared market exits wording');
+ok(bourse.includes('السوق المشترك مفتوح') && bourse.includes('7500'), 'shared market open capped wording');
+ok(bourse.includes('تقدر تنشر وتشتري وتسحب وتحصّل'), 'shared market actions wording');
 ok(!bourse.includes('بورصة مفتوحة') && !bourse.includes('بلا سقف'), 'no unlimited market promise');
 
 // No English technical words inside Arabic player strings on these

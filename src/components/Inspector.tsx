@@ -2201,7 +2201,7 @@ export function Inspector({
                 ضرائب الأعمال الخاصة
               </span>
               <span className="font-extrabold text-[#2D6E3B] tabular-nums-latin">
-                {state.lastMonthStats.businessTax} ذهب
+                {fmtGoldSilver(state.lastMonthStats.businessTax)}
               </span>
             </div>
 
@@ -2221,11 +2221,11 @@ export function Inspector({
                       {STRINGS.themes[row.themeId]?.name ?? 'مشروع خاص'}
                     </span>
                     {' · '}موظفون {row.employees}
-                    {' · '}المستحق {row.dueGold} ذهب
+                    {' · '}المستحق {fmtGoldSilver(row.dueGold)}
                     {' · '}الامتثال {row.compliancePercent}%
-                    {' · '}اتخصم فعلًا {row.collectedGold} ذهب
-                    {' · '}غير محصّل {row.uncollectedGold} ذهب
-                    {' · '}الاحتياطي المحمي {row.reserveGold} ذهب
+                    {' · '}اتخصم فعلًا {fmtGoldSilver(row.collectedGold)}
+                    {' · '}غير محصّل {fmtGoldSilver(row.uncollectedGold)}
+                    {' · '}الاحتياطي المحمي {fmtGoldSilver(row.reserveGold)}
                   </div>
                 ))}
               </div>
@@ -2247,9 +2247,8 @@ export function Inspector({
                   }`}
                 >
                   {state.lastMonthStats.taxWithheld > 0
-                    ? `+${state.lastMonthStats.taxWithheld}`
-                    : `-${state.lastMonthStats.grantsPaid}`}{' '}
-                  ذهب
+                    ? `+${fmtGoldSilver(state.lastMonthStats.taxWithheld)}`
+                    : `-${fmtGoldSilver(state.lastMonthStats.grantsPaid)}`}
                 </span>
               </div>
             )}

@@ -10,6 +10,7 @@ import {
   deriveStorageFacilities, type StockMap,
 } from '../game/storageDistribution';
 import type { Cube, GameState, SlotIndex } from '../game/types';
+import { formatGoldAmountAr } from '../game/silver';
 
 const box =
   'p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1.5 text-[11px] font-bold text-[#4F3F2B]';
@@ -27,7 +28,7 @@ export function ShopHousePanel({
   const line = (label: string, l: typeof view.ledger.running) => (
     <div className="tabular-nums-latin">
       {label}: مبيعات {l.sales} · مشتريات {l.purchases} · أجور {l.wages} ·
-      صيانة {l.upkeep} · ضريبة {l.tax} ·{' '}
+      صيانة {l.upkeep} · ضريبة {formatGoldAmountAr(l.tax)} ·{' '}
       <span className={l.net >= 0 ? 'text-[#2E7D43] font-extrabold' : 'text-[#A83629] font-extrabold'}>
         صافي الربح {l.net} ذهب
       </span>
