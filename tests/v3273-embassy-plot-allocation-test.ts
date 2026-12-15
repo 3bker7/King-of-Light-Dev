@@ -20,7 +20,7 @@ const ok = (c: boolean, n: string, extra = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, extra));
 };
 
-ok(GAME_VERSION === 'V3.301', 'version stamped V3.292', GAME_VERSION);
+ok(GAME_VERSION === 'V3.302', 'version stamped V3.292', GAME_VERSION);
 
 const fresh = createFreshGameState();
 const gate = (embassies as any).embassyApprovalPlotGate as
@@ -126,7 +126,9 @@ ok(!gsSrc.includes('ثمن أرض السفارة'), 'no land-sale wording left i
 
 // 12. Overlay pending text states the land condition honestly.
 const overlaySrc = readFileSync(new URL('../src/components/EmbassyOverlay.tsx', import.meta.url), 'utf8');
-ok(overlaySrc.includes('القبول يشترط أرضًا فارغة مناسبة'),
+const embassiesSrc = readFileSync(new URL('../src/net/worldEmbassies.ts', import.meta.url), 'utf8');
+ok(embassiesSrc.includes('القبول يشترط أرضًا فارغة مناسبة للتخصيص')
+  && overlaySrc.includes('allianceView.statusAr(ag)'),
   'overlay declares approval requires suitable free land');
 
 console.log(`\n${pass}/${pass + fail} passed`);

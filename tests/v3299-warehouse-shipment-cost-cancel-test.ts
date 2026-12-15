@@ -23,7 +23,7 @@ const has = (name: string, text: string | null, ...parts: string[]) =>
 const clean = (name: string, text: string) =>
   check(name, !/return_blocked|incomingReserved|to_source|to_dest|unloading|phase/.test(text), text);
 
-check('version stamp V3.299', GAME_VERSION === 'V3.301', GAME_VERSION);
+check('version stamp V3.299', GAME_VERSION === 'V3.302', GAME_VERSION);
 check('capacity numbers unchanged',
   WAREHOUSE_CAPACITY.weightGrams === 40000 && WAREHOUSE_CAPACITY.volumeMl === 80000
   && SHOP_CAPACITY.weightGrams === 20000 && SHOP_CAPACITY.volumeMl === 40000);

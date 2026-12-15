@@ -543,7 +543,7 @@ export function openGoalLines(g: OpenGoalsState | undefined, employed: number): 
     `أسبوعي: اجمع 2000 مورد (${Math.floor(s.collectedWeek)}/2000) = 2 عملة + 1 ذهب لكل مواطن`,
     `شهري: اجمع 35000 (${Math.floor(s.collectedMonth)}/35000) وادخل 22 يوم (${s.loginDaysMonth.length}/22) = 5 عملات + 45 ذهب لكل مواطن · 50000 ودخول 18 يوم (${s.loginDaysMonth.length}/18) = 5 عملات + 45 ذهب + 2 ماس · شغّل ${s.employmentTarget} (${employed}/${s.employmentTarget}) = 2 عملة + 1 ذهب لكل مواطن · تاجر مع 250 لاعب (${s.tradePlayersMonth.length}/250) = 3 ماس`,
     `دعوة صديق بلا نهاية: كل صديق يدخل 15 يوم ويكمل ساعة اللعب = 7 ماس + 10 ذهب لكل مواطن (أصدقاء مسجلون: ${Object.keys(s.inviteFriends).length}، والتقدم مش بيتحسب تلقائيًا دلوقتي لإن مفيش ربط موثوق بدخول الصديق وساعته) · كود الدعوة للحساب الجديد أول 10 ساعات بس، والجائزة بعد تحقق صاحب الكود = 3 ماس مسجّل + 300 ذهب + 3 عملات + 3 ذهب لكل مواطن${s.inviteCodePending ? ` · الكود المسجل عندك «${s.inviteCodePending}» لسه مستني التحقق الموثوق ومفيش معاد مضمون` : ''} · الماس رصيد منحة مسجّل، مش عملة قابلة للصرف دلوقتي`,
-    `استثمر في شعبك: ${Math.floor(s.investedGoldTotal)}/500 ذهب = 2 عملة · 2000 = 1 ماس · تحالف أكثر من 3 لاعبين مرة واحدة = 3 ماس${s.allianceClaimed ? ' (تم)' : ''}`,
+    `استثمر في شعبك: ${Math.floor(s.investedGoldTotal)}/500 ذهب = 2 عملة · 2000 = 1 ماس · تحالف أكثر من 3 لاعبين مرة واحدة = 3 ماس${s.allianceClaimed ? ' (تم)' : ' (لسه مش بيتحسب من السفارات الثنائية؛ مفيش سجل تحالف جماعي موثوق دلوقتي)'}`,
   ];
 }
 
@@ -688,7 +688,7 @@ export function openGoalCards(
       percent: s.allianceClaimed || s.ready.includes('alliance') ? 100 : 0,
       statusAr: s.allianceClaimed ? 'تمت المكافأة ✓ — مرة واحدة'
         : s.ready.includes('alliance') ? 'اكتمل. اضغط استلم الجائزة.'
-        : 'لسه ما انضميتش لتحالف أكبر من 3.' },
+        : 'لسه مش بيتحسب: السفارات الحالية ثنائية ومفيش سجل تحالف جماعي موثوق يثبت أكثر من 3 لاعبين، فالجائزة مش هتتفتح من السفارات لوحدها دلوقتي.' },
     { ...card('invite-friend-progress', 'challenge', `صديق يدخل 15 يوم ويكمل ساعة اللعب (أنجزت ${inviteDone})`, inviteBest, 15, [['diamonds', 7], ['goldPerCitizen', 10]], false, [], 'أيام الصديق مع ساعة اللعب'),
       id: 'invite-friend', claimed: false,
       ready: s.ready.some((id) => id.startsWith('invite-friend:')),

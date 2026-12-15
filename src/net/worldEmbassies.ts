@@ -241,6 +241,77 @@ export function getActiveAlliedUids(
 }
 
 /**
+ * V3.302: one honest alliance view. An embassy is a bilateral
+ * request/approval/hosting agreement whose only privilege is in the
+ * shared player market while ACTIVE. It is not a collective political
+ * alliance: no defence, land transfer, voting, decrees, sanctions or
+ * expulsion exist, and bilateral embassies never prove the separate
+ * "alliance of more than 3 players" goal. The guest pays the monthly
+ * fee to the People's Palace; the host receives only the one-time
+ * allocation/hosting consideration, collected separately.
+ */
+export interface EmbassyAllianceView {
+  pendingCount: number;
+  activeCount: number;
+  suspendedCount: number;
+  nonDissolvedCount: number;
+  currentFeeGold: number | null;
+  worksAr: string;
+  doesNotWorkAr: string;
+  feeAr: string;
+  statusAr: (agreement: EmbassyAgreement) => string;
+  catchupDueGold: (agreement: EmbassyAgreement) => number | null;
+}
+
+export function embassyAllianceView(
+  agreements: readonly EmbassyAgreement[],
+  worldInflationIndex: number | null
+): EmbassyAllianceView {
+  const pendingCount = agreements.filter((a) => a.status === 'pending').length;
+  const activeCount = agreements.filter((a) => a.status === 'active').length;
+  const suspendedCount = agreements.filter((a) => a.status === 'suspended').length;
+  const nonDissolvedCount = agreements.filter((a) => a.status !== 'dissolved').length;
+  const currentFeeGold =
+    worldInflationIndex !== null && Number.isFinite(worldInflationIndex)
+      ? computeEmbassyFee(worldInflationIndex)
+      : null;
+  const catchupDueGold = (agreement: EmbassyAgreement): number | null =>
+    agreement.status === 'suspended' && currentFeeGold !== null
+      ? currentFeeGold * (Math.max(0, Math.floor(agreement.feeArrearsMonths)) + 1)
+      : null;
+  return {
+    pendingCount,
+    activeCount,
+    suspendedCount,
+    nonDissolvedCount,
+    currentFeeGold,
+    worksAr:
+      'اللي شغال فعلًا: طلب سفارة وموافقة أو رفض المضيف، وتخصيص قطعة أرض فارغة مناسبة عند المضيف من غير نقل ملكيتها؛ الملكية تفضل للمضيف. السفارة النشطة بس تفتح عروض «للحلفاء فقط» في السوق العالمي فقط، والمشتري الحليف يدفع 80% من السعر والبائع ياخد نفس الـ80% وقصر الشعب ياخد صفر بدل عمولته العادية 5%.',
+    doesNotWorkAr:
+      'اللي مش موجود: تحالف جماعي سياسي أو دفاع مشترك أو نقل أرض أو تصويت وقرارات جماعية أو عقوبات أو طرد، ومفيش خصم سفارات في البورصة ولا تسليم خامات مضمون من الحليف. سفارات ثنائية لوحدها مش بتثبت هدف «تحالف فيه أكثر من 3 لاعبين»، فتقدم الهدف ده مش بيتحسب منها دلوقتي.',
+    feeAr: currentFeeGold !== null
+      ? `الضيف يدفع الرسم الشهري ${currentFeeGold} ذهب لقصر الشعب، مش للمضيف. المضيف ياخد مقابل التخصيص والاستضافة مرة واحدة بس ويحصّله لوحده. تأخير شهرين يوقف ميزة السوق، و3 شهور يحلّ السفارة.`
+      : 'الرسم الشهري لسه مش معروف لإن رقم غلاء العالم ما وصلش؛ اللعبة مش هتخمنه، فمش هيتخصم رسم ولا يتحسب تأخير لحد ما الرقم يوصل. لما يتعرف، الضيف يدفعه لقصر الشعب مش للمضيف.',
+    catchupDueGold,
+    statusAr: (agreement) => {
+      if (agreement.status === 'pending') {
+        return 'طلب لسه مستني موافقة المضيف: مفيش ميزة سوق ومفيش مقابل أو رسم اتخصم. القبول يشترط أرضًا فارغة مناسبة للتخصيص عند المضيف؛ والرفض يمنع إعادة الطلب لنفس المملكة لحد ما يعدي شهر عالمي كامل.';
+      }
+      if (agreement.status === 'suspended') {
+        const catchup = catchupDueGold(agreement);
+        return `السفارة موقوفة لمتأخرات الرسوم وميزة السوق واقفة.${catchup !== null ? ` ترجع نشطة لما الضيف يدفع ${catchup} ذهب: المتأخرات والشهر الحالي.` : ' مبلغ الرجوع هيتعرف لما رقم غلاء العالم يوصل.'} عند 3 شهور تأخير تنحلّ.`;
+      }
+      if (agreement.status === 'active') {
+        return agreement.priceSettled
+          ? 'السفارة نشطة وميزة السوق شغالة، ومقابل التخصيص والاستضافة اتسدد.'
+          : 'السفارة نشطة وميزة السوق شغالة. مقابل التخصيص والاستضافة لسه ما اتسددش؛ يتسدد من خزينة الضيف في معالجة الشهر لما تكفي، وبعدها المضيف يحصّله.';
+      }
+      return 'السفارة منحلّة ومفيش ميزة سوق منها.';
+    },
+  };
+}
+
+/**
  * Element N1.2 & Harden N1:
  * Enforces one pending proposal per ordered pair + 1 world month rejection cooldown.
  */

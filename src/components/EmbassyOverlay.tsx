@@ -13,8 +13,9 @@ import { useState } from 'react';
 import { STRINGS } from '../game/strings';
 import type { EmbassyPlotMarker } from '../game/types';
 import {
-  computeEmbassyFee,
+  EMBASSY_MAX_PRICE,
   EMBASSY_MIN_PRICE,
+  embassyAllianceView,
 } from '../net/worldEmbassies';
 import {
   MAX_EMBASSY_AGREEMENTS_PER_KINGDOM,
@@ -73,10 +74,8 @@ export function EmbassyOverlay({
     : otherKingdoms[0]?.uid ?? '';
   const [priceOffer, setPriceOffer] = useState<number>(300);
 
-  const currentFee =
-    worldInflationIndex !== null
-      ? computeEmbassyFee(worldInflationIndex)
-      : null;
+  const allianceView = embassyAllianceView(agreements, worldInflationIndex);
+  const currentFee = allianceView.currentFeeGold;
 
   const incomingPending = agreements.filter(
     (a) => a.hostUid === myUid && a.status === 'pending'
@@ -87,9 +86,7 @@ export function EmbassyOverlay({
   const liveAgreements = agreements.filter(
     (a) => a.status === 'active' || a.status === 'suspended'
   );
-  const nonDissolvedCount = agreements.filter(
-    (a) => a.status !== 'dissolved'
-  ).length;
+  const nonDissolvedCount = allianceView.nonDissolvedCount;
 
   const plotByAgreementId = new Map<string, EmbassyPlotMarker>();
   for (const p of embassyPlots) {
@@ -115,11 +112,10 @@ export function EmbassyOverlay({
             <div>
               <h2 className="text-sm font-extrabold">السفارات والتحالفات</h2>
               <p className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
-                السفارات النشطة والمعلّقة: {nonDissolvedCount}/
-                {MAX_EMBASSY_AGREEMENTS_PER_KINGDOM}
+                طلبات مستنية {allianceView.pendingCount} · نشطة {allianceView.activeCount} · موقوفة {allianceView.suspendedCount} · الكل {nonDissolvedCount}/{MAX_EMBASSY_AGREEMENTS_PER_KINGDOM}
                 {currentFee !== null
                   ? ` · الرسم الشهري الحالي: ${currentFee} ذهب`
-                  : ''}
+                  : ' · الرسم الشهري لسه مش معروف'}
               </p>
             </div>
           </div>
@@ -154,13 +150,13 @@ export function EmbassyOverlay({
               <Info className="w-3.5 h-3.5 shrink-0" />
               <span>أثر التحالف وقواعد السفارات</span>
             </div>
-            <p>
-              التحالف النشط يمنح خصم 20% وإعفاء 5% في <strong>السوق العالمي</strong> فقط.
-              البورصة مجهولة الهوية ولا يشملها خصم السفارات.
-            </p>
+            <p>{allianceView.worksAr}</p>
+            <p>{allianceView.doesNotWorkAr}</p>
+            <p>{allianceView.feeAr}</p>
             <p className="text-[10px] opacity-90">
-              رسم الشهر مش بيترجع. الحل من الشهر الجاي. مقابل التخصيص والاستضافة
-              مش بيع أرض: الملكية تفضل للمضيف.
+              رسم الشهر المدفوع مش بيترجع. طلب الحلّ يسري من الشهر الجاي بعد رسم
+              الشهر الجاري. الحد الأقصى {MAX_EMBASSY_AGREEMENTS_PER_KINGDOM} سفارات
+              غير منحلّة، والطلبات المستنية داخلة في الحد.
             </p>
           </div>
 
@@ -216,7 +212,7 @@ export function EmbassyOverlay({
                     </span>
                   </div>
                   <p className="text-[10px] text-[#6F5C43]">
-                    القبول يشترط أرضًا فارغة مناسبة للتخصيص عندك، والدفع الشهر الجاي. من غير أرض الطلب يفضل معلّقًا ومفيش مقابل يتخصم.
+                    {allianceView.statusAr(ag)} لو قبلت، مقابل التخصيص والاستضافة يبقى مستحقًا على الضيف ويتحصّل بعد تسديده؛ والرسم الشهري بعد كده من الضيف لقصر الشعب.
                   </p>
                   <div className="flex items-center gap-2">
                     <button
@@ -287,18 +283,21 @@ export function EmbassyOverlay({
                             : 'bg-[#E3F3E6] text-[#2D6E3B]'
                         }`}
                       >
-                        {isSuspended ? 'معلّقة (الخصم متوقف)' : 'نشطة'}
+                        {isSuspended ? 'موقوفة (ميزة السوق واقفة)' : 'نشطة'}
                       </span>
                     </div>
 
                     <div className="text-[11px] text-[#4F3F2B] space-y-0.5 tabular-nums-latin">
                       <div>
                         مقابل التخصيص والاستضافة: {ag.priceAgreed} ذهب (
-                        {ag.priceSettled ? 'تمت التسوية' : 'مستحق الشهر القادم'})
-                        {!isHost && currentFee !== null
-                          ? ` · الرسم الشهري: ${currentFee} ذهب`
-                          : ''}
+                        {ag.priceSettled ? 'تمت التسوية' : 'لسه ما اتسددش'})
+                        {!isHost
+                          ? currentFee !== null
+                            ? ` · رسمك الشهري لقصر الشعب: ${currentFee} ذهب`
+                            : ' · رسمك الشهري لسه مش معروف'
+                          : ' · الرسم الشهري من الضيف لقصر الشعب، مش ليك'}
                       </div>
+                      <div>{allianceView.statusAr(ag)}</div>
                       {ag.feeArrearsMonths > 0 && (
                         <div className="text-[#A83629] font-bold flex items-center gap-1">
                           <AlertTriangle className="w-3 h-3 shrink-0" />
@@ -346,14 +345,17 @@ export function EmbassyOverlay({
               {outgoingPending.map((ag) => (
                 <div
                   key={ag.id}
-                  className="flex items-center justify-between p-2 rounded-xl bg-[#F8EED8] border border-[#E3D3AC] text-[11px]"
+                  className="p-2 rounded-xl bg-[#F8EED8] border border-[#E3D3AC] text-[11px] space-y-1"
                 >
-                  <span className="font-bold text-[#2B2118]">
-                    إلى {ag.hostNameAr ?? 'مملكة مضيفة'}
-                  </span>
-                  <span className="font-bold text-[#6F5C43] tabular-nums-latin">
-                    عرض {ag.priceAgreed} ذهب · قيد الانتظار
-                  </span>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-[#2B2118]">
+                      إلى {ag.hostNameAr ?? 'مملكة مضيفة'}
+                    </span>
+                    <span className="font-bold text-[#6F5C43] tabular-nums-latin">
+                      عرض {ag.priceAgreed} ذهب · مستني الموافقة
+                    </span>
+                  </div>
+                  <p className="text-[#6F5C43]">{allianceView.statusAr(ag)}</p>
                 </div>
               ))}
             </div>
@@ -389,12 +391,12 @@ export function EmbassyOverlay({
                   </div>
                   <div>
                     <label className="block text-[10px] font-bold text-[#6F5C43] mb-1">
-                      مقابل التخصيص والاستضافة المعروض (الحد الأدنى {EMBASSY_MIN_PRICE} ذهب)
+                      مقابل التخصيص والاستضافة المعروض ({EMBASSY_MIN_PRICE}–{EMBASSY_MAX_PRICE} ذهب)
                     </label>
                     <input
                       type="number"
                       min={EMBASSY_MIN_PRICE}
-                      max={100000}
+                      max={EMBASSY_MAX_PRICE}
                       value={priceOffer}
                       onChange={(e) =>
                         setPriceOffer(
@@ -416,7 +418,8 @@ export function EmbassyOverlay({
                   !effectiveTargetHostUid ||
                   otherKingdoms.length === 0 ||
                   nonDissolvedCount >= MAX_EMBASSY_AGREEMENTS_PER_KINGDOM ||
-                  priceOffer < EMBASSY_MIN_PRICE
+                  priceOffer < EMBASSY_MIN_PRICE ||
+                  priceOffer > EMBASSY_MAX_PRICE
                 }
                 onClick={() => onPropose(effectiveTargetHostUid, priceOffer)}
                 className="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white font-extrabold transition-colors"
@@ -424,6 +427,21 @@ export function EmbassyOverlay({
                 <Send className="w-3.5 h-3.5" />
                 <span>إرسال اقتراح السفارة</span>
               </button>
+              {(nonDissolvedCount >= MAX_EMBASSY_AGREEMENTS_PER_KINGDOM ||
+                priceOffer < EMBASSY_MIN_PRICE ||
+                priceOffer > EMBASSY_MAX_PRICE ||
+                otherKingdoms.length === 0) && (
+                <p className="text-[11px] font-bold text-[#8A5F12]">
+                  {otherKingdoms.length === 0
+                    ? 'مفيش مملكة مضيفة متاحة دلوقتي.'
+                    : nonDissolvedCount >= MAX_EMBASSY_AGREEMENTS_PER_KINGDOM
+                      ? `بلغت حد ${MAX_EMBASSY_AGREEMENTS_PER_KINGDOM} سفارات غير منحلّة؛ حلّ واحدة الأول.`
+                      : `المقابل لازم يكون بين ${EMBASSY_MIN_PRICE} و${EMBASSY_MAX_PRICE} ذهب.`}
+                </p>
+              )}
+              <p className="text-[11px] text-[#6F5C43]">
+                إرسال الطلب مش بيخصم حاجة. الخصم يبدأ بعد موافقة المضيف وتخصيص أرض مناسبة.
+              </p>
             </div>
           )}
         </div>

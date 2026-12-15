@@ -117,6 +117,7 @@ export const CURATED = [
   'tests/v3299-warehouse-shipment-cost-cancel-test.ts',
   'tests/v3300-investment-funded-waiting-settlement-test.ts',
   'tests/v3301-invite-recorded-waiting-test.ts',
+  'tests/v3302-alliance-embassy-honesty-test.ts',
 ];
 
 function allLegacy() {

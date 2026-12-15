@@ -13,7 +13,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
 
-ok(GAME_VERSION === 'V3.301', `version stamped V3.292 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.302', `version stamped V3.292 (${GAME_VERSION})`);
 
 const ui = readFileSync('src/components/Objectives.tsx', 'utf8');
 const goals = readFileSync('src/game/openGoals.ts', 'utf8');
@@ -39,7 +39,7 @@ for (const s of [
   'اجمع 50000 مورد وادخل 18 يوم',
   'تاجر مع 250 لاعب', 'استثمر 2000 ذهب في شعبك',
   'انضم لتحالف فيه أكثر من 3 لاعبين',
-  'لسه ما انضميتش لتحالف أكبر من 3.',
+  'لسه مش بيتحسب: السفارات الحالية ثنائية',
   'كل صديق يكملها له جائزة. بلا حد.',
   'اكتمل. اضغط استلم الجائزة.',
   'لسه باقي',

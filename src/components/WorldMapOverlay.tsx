@@ -63,7 +63,7 @@ function agreementStatusAr(status: EmbassyAgreement['status']): string {
     case 'active':
       return 'سفارة نشطة';
     case 'suspended':
-      return 'سفارة معلّقة';
+      return 'سفارة موقوفة (ميزة السوق واقفة)';
     case 'pending':
       return 'طلب قيد الانتظار';
     case 'dissolved':
@@ -568,7 +568,7 @@ export function WorldMapOverlay({
             </span>
             <span className="flex items-center gap-1">
               <span className="inline-block w-4 h-0 border-t-2 border-dashed border-[#57534E]" />
-              سفارة معلّقة
+              سفارة موقوفة
             </span>
           </div>
         </div>

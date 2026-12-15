@@ -33,7 +33,7 @@ const block = (src: string, header: string) => {
 const ag = block(rules, 'match /embassyAgreements/{agreementId} {');
 const pay = block(rules, 'match /embassyPayments/{uid} {');
 
-check('version stamped V3.292', GAME_VERSION === 'V3.301', GAME_VERSION);
+check('version stamped V3.292', GAME_VERSION === 'V3.302', GAME_VERSION);
 check('rules manifest hash matches candidate rules',
   manifest.repoRulesSha256 ===
     createHash('sha256').update(rules).digest('hex'));
@@ -102,9 +102,9 @@ check('overlay no longer calls it land price',
 check('overlay names allocation/hosting consideration',
   overlay.includes('مقابل التخصيص والاستضافة'));
 check('overlay says ownership stays with host',
-  overlay.includes('الملكية تفضل للمضيف'));
+  embassies.includes('الملكية تفضل للمضيف') && overlay.includes('allianceView.worksAr'));
 check('overlay alliance effect global-market only',
-  overlay.includes('السوق العالمي') && overlay.includes('فقط'));
+  embassies.includes('في السوق العالمي فقط') && overlay.includes('allianceView.worksAr'));
 check('embassy error text no longer land price',
   !embassies.includes('ثمن أرض السفارة'));
 
