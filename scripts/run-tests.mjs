@@ -146,6 +146,7 @@ export const CURATED = [
   'tests/v3328-absence-time-shield-settlement-test.ts',
   'tests/v3329-gold-ledger-movement-balance-reason-test.ts',
   'tests/v3330-population-registered-visible-transition-test.ts',
+  'tests/v3331-advisor-diagnosis-route-fix-test.ts',
 ];
 
 function allLegacy() {

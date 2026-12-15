@@ -26,6 +26,7 @@ import {
   gateLockedAdviceLines,
   filterStaleAdvisorLines,
   deriveFirstStep,
+  advisorDiagnosisRouteFixView,
 } from '../game/advisor';
 import { CHAIN_INTRO_CARDS, type AdvisorIntroCard } from '../game/chains';
 import { GRID_SIZE } from '../game/constants';
@@ -151,7 +152,7 @@ const FAX_STATUS_META: Record<OfficeFaxStatus, { label: string; cls: string }> =
     cls: 'bg-[#EFE2C2] text-[#6F5C43]',
   },
   acted: {
-    label: 'تم التنفيذ',
+    label: 'فتحت طريقها',
     cls: 'bg-[#E3F3E6] text-[#2D6E3B] border border-[#9CD0A7]',
   },
   dismissed: {
@@ -312,7 +313,7 @@ function BriefingLineList({
                       isDeveloper={isDeveloper}
                       onExecute={(a) =>
                         onExecuteAction(a, {
-                          labelAr: `تنفيذ توصية الموجز: ${getActionButtonLabel(a)}`,
+                          labelAr: `فتح طريق توصية الموجز: ${getActionButtonLabel(a)}`,
                           projectedAr: line.textAr,
                         })
                       }
@@ -330,7 +331,7 @@ function BriefingLineList({
                   type="button"
                   onClick={() =>
                     onExecuteAction(line.action, {
-                      labelAr: `تنفيذ توصية الموجز: ${actionLabel}`,
+                      labelAr: `فتح طريق توصية الموجز: ${actionLabel}`,
                       projectedAr: line.textAr,
                     })
                   }
@@ -514,6 +515,14 @@ export function AdvisorOverlay({
     playerLevelFromState(state),
     effectiveDailyDay,
   ]);
+
+  // V3.331: the empty check must judge the FILTERED lines the
+  // player sees — a section whose every cause resolved showed a
+  // blank list with no message at all.
+  const dailyMissingShown = filterStaleAdvisorLines(
+    dailyReport.briefing.missing, state.cubes, state.population, state.citizens, currentAdvisorState(state));
+  const dailyGuidanceShown = filterStaleAdvisorLines(
+    dailyReport.briefing.guidance, state.cubes, state.population, state.citizens, currentAdvisorState(state));
 
   // H4 Shared selector: identical month window summary to Inspector's خزينة المملكة
   const monthSummary = useMemo(
@@ -712,6 +721,17 @@ export function AdvisorOverlay({
                 >
                   {step.buttonAr}
                 </button>
+              </div>
+            );
+          })()}
+          {(() => {
+            const advisorView = advisorDiagnosisRouteFixView(state, isDeveloper);
+            return (
+              <div className="space-y-1.5 rounded-lg bg-[#F7EED8] border border-[#DFC996] p-2.5 text-[11px]">
+                <div className="font-extrabold text-[#2B2118]">{advisorView.titleAr}</div>
+                {advisorView.linesAr.map((line) => (
+                  <div key={line} className="text-[#4F3F2B] font-bold leading-relaxed">{line}</div>
+                ))}
               </div>
             );
           })()}
@@ -1030,13 +1050,13 @@ export function AdvisorOverlay({
                     <span className="font-extrabold text-[#2B2118]">
                       ما ينقصك
                     </span>
-                    {dailyReport.briefing.missing.length === 0 ? (
+                    {dailyMissingShown.length === 0 ? (
                       <div className="p-3 rounded-lg bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] font-extrabold">
-                        مفيش نقص واضح اليوم.
+                        مفيش نقص باقي بعد مراجعة أسبابه على حال المملكة دلوقتي.
                       </div>
                     ) : (
                       <BriefingLineList
-                        lines={filterStaleAdvisorLines(dailyReport.briefing.missing, state.cubes, state.population, state.citizens, currentAdvisorState(state))}
+                        lines={dailyMissingShown}
                         state={state}
                         hasClinic={hasClinic}
                         isDeveloper={isDeveloper}
@@ -1049,13 +1069,13 @@ export function AdvisorOverlay({
                     <span className="font-extrabold text-[#2B2118]">
                       توجيه المستشار
                     </span>
-                    {dailyReport.briefing.guidance.length === 0 ? (
+                    {dailyGuidanceShown.length === 0 ? (
                       <div className="p-3 rounded-lg bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] font-extrabold">
-                        مفيش حاجة عاجلة. كمل بناء.
+                        مفيش توجيه باقي بعد مراجعة أسبابه على حال المملكة دلوقتي.
                       </div>
                     ) : (
                       <BriefingLineList
-                        lines={filterStaleAdvisorLines(dailyReport.briefing.guidance, state.cubes, state.population, state.citizens, currentAdvisorState(state))}
+                        lines={dailyGuidanceShown}
                         state={state}
                         hasClinic={hasClinic}
                         isDeveloper={isDeveloper}
@@ -1387,7 +1407,7 @@ export function AdvisorOverlay({
                 ) : filterStaleAdvisorLines(state.advisorBriefing.lines, state.cubes, state.population, state.citizens, currentAdvisorState(state)).length === 0 ? (
                   <div className="p-3 rounded-lg bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] font-extrabold flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
-                    <span>الأوضاع مستقرة حالياً — لا توجد تنبيهات عاجلة في المملكة.</span>
+                    <span>مفيش تنبيه شهري باقي بعد مراجعة أسبابه على حال المملكة دلوقتي — ده مش شهادة إن مفيش مشكلة جديدة.</span>
                   </div>
                 ) : (
                   <div className="space-y-2">

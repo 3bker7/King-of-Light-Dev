@@ -30,7 +30,7 @@ const check = (name: string, cond: boolean, detail = '') => {
 const has = (name: string, text: string | undefined, ...parts: string[]) =>
   check(name, !!text && parts.every((part) => text.includes(part)), text ?? 'no error');
 
-check('version stamp V3.297', GAME_VERSION === 'V3.330', GAME_VERSION);
+check('version stamp V3.297', GAME_VERSION === 'V3.331', GAME_VERSION);
 
 function eligibleIds(state: GameState): number[] {
   const palace = state.cubes.find((c) => c.themeId === 'palace');

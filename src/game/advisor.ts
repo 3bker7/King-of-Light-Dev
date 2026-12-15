@@ -858,6 +858,87 @@ export function gateLockedAdviceLines(
   });
 }
 
+// ── V3.331 advisor diagnosis/route/fix honesty ────────────────────
+// One view over the same sources the overlay reads: the live first
+// step (derived, never stored), the stored monthly briefing after
+// the stale-cause filter and the level gate, the stored daily
+// briefings (last 7 kept), and the fax statuses. It declares what
+// a remedy press actually does — navigate, open a panel, focus a
+// plot, or arm a building in hand — and that it never builds, pays,
+// employs, or fixes the cause by itself. A fax whose route was
+// opened is «فتحت طريقها», not executed or solved; «تمت المعالجة»
+// is judged live from current data, never from the stored status.
+export interface AdvisorDiagnosisRouteFixView {
+  titleAr: string;
+  linesAr: string[];
+  firstStepId: FirstStep['id'];
+  monthlyMonth: number | null;
+  monthlyStoredLines: number;
+  monthlyShownLines: number;
+  monthlyStaleDropped: number;
+  monthlyRouteButtons: number;
+  monthlyLockedRoutes: number;
+  dailyStoredDays: number;
+  dailyUnread: number;
+  faxTotal: number;
+  faxUnread: number;
+  faxRouteOpened: number;
+  faxDismissed: number;
+}
+
+export function advisorDiagnosisRouteFixView(
+  state: GameState,
+  isDeveloper = false
+): AdvisorDiagnosisRouteFixView {
+  const level = playerLevelFromState(state);
+  const step = deriveFirstStep(state, level);
+  const stored = state.advisorBriefing?.lines ?? [];
+  const shown = filterStaleAdvisorLines(stored, state.cubes, state.population, state.citizens, {
+    arrears: state.arrears,
+    satisfaction: state.satisfaction,
+    gold: state.gold,
+    inflationIndex: state.inflationIndex,
+    citizenWealth: state.citizenWealth,
+    totalMonths: state.totalMonths,
+  });
+  const gated = gateLockedAdviceLines(shown, level, isDeveloper);
+  const lockedRoutes = shown.filter(
+    (l) => l.action.type !== 'none' && !adviceAvailability(l.action, level, isDeveloper).available
+  ).length;
+  const routeButtons = gated.filter((l) => l.action.type !== 'none').length;
+  const daily = state.advisorDailyBriefings ?? [];
+  const faxes = state.officeFaxes ?? [];
+  const faxRouteOpened = faxes.filter((f) => f.status === 'acted').length;
+  const faxDismissed = faxes.filter((f) => f.status === 'dismissed').length;
+  const linesAr: string[] = [
+    `التشخيص: خطوتك الجاية دلوقتي «${step.titleAr}» — ${step.reasonAr} دي محسوبة من حال المملكة لحظة الفتح ومش محفوظة، فلو السبب اتصلح بتتغير لوحدها.`,
+    state.advisorBriefing
+      ? `التقرير الشهري مكتوب لشهر ${state.advisorBriefing.month} وفيه ${stored.length} سطر محفوظ، والظاهر منه دلوقتي ${shown.length} بعد حذف ${stored.length - shown.length} سطر سببها انتهى على حال المملكة الحالي. ده مش تشخيص لحظي لكل مشكلة جديدة، وأحداث تقرير اليوم التاريخية بتفضل زي ما حصلت.`
+      : 'التقرير الشهري لسه ما اتكتبش — بيجهز أول كل شهر، وغيابه مش معناه إن مفيش مشكلة.',
+    `تقرير اليوم المحفوظ ${daily.length} يوم (المحفوظ آخر 7 أيام بس) ومنه ${countUnreadDailyBriefings(daily)} لسه ما اتفتحش. اليوم اللي تقريره مش محفوظ بيتركب من سجلاته المحفوظة بس ومش بيتحفظ بعدها.`,
+    `الطريق: من أسطر الشهر الظاهرة ${routeButtons} فيها زر طريق و${lockedRoutes} طريقها مقفول بمستواك الحالي وبيتسمى سبب القفل ومستوى الفتح بدل زر ما يشتغلش. الزر بيوديك لمكان الحل أو يجهز المبنى في إيدك أو يفتح اللوحة أو يركز على الأرض.`,
+    'الإصلاح: الضغط ما بيبنيش ولا يدفع ولا يشغّل حد ولا يصلح السبب بنفسه — البناء والدفع والتشغيل بيحصلوا بخطواتك بعد الوصول، ومفيش ضمان إن خطوة واحدة تحل المشكلة كلها.',
+    `البرقيات ${faxes.length}، منها ${countUnreadFaxes(faxes)} جديدة و${faxRouteOpened} فتحت طريقها و${faxDismissed} مغلقة. «فتحت طريقها» مش معناها اتنفذت أو اتحلت، و«تمت المعالجة» بتتحكم من بيانات المملكة دلوقتي مش من حالة البرقية المحفوظة.`,
+  ];
+  return {
+    titleAr: 'المستشار — تشخيص وطريق وإصلاح',
+    linesAr,
+    firstStepId: step.id,
+    monthlyMonth: state.advisorBriefing?.month ?? null,
+    monthlyStoredLines: stored.length,
+    monthlyShownLines: shown.length,
+    monthlyStaleDropped: stored.length - shown.length,
+    monthlyRouteButtons: routeButtons,
+    monthlyLockedRoutes: lockedRoutes,
+    dailyStoredDays: daily.length,
+    dailyUnread: countUnreadDailyBriefings(daily),
+    faxTotal: faxes.length,
+    faxUnread: countUnreadFaxes(faxes),
+    faxRouteOpened,
+    faxDismissed,
+  };
+}
+
 // Element 1.3 & H1: Pure, deterministic monthly briefing computed once per month boundary.
 export function computeAdvisorBriefing(
   input: AdvisorBriefingInput
