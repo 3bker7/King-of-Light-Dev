@@ -19,7 +19,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.271', `version stamped V3.271 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.272', `version stamped V3.272 (${GAME_VERSION})`);
 
 const T = Date.UTC(2026, 11, 15, 12);
 const base = createFreshGameState(T, 11, createSeededRng(11));

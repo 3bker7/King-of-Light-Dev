@@ -105,6 +105,6 @@ const severeUnknownUnmeasured: FrameTimeSample = {
   ok('confident GPU severe pressure still steps down after 1s', gov.getTier() === 2);
 }
 
-ok('version stamped V3.271', GAME_VERSION === 'V3.271', GAME_VERSION);
+ok('version stamped V3.272', GAME_VERSION === 'V3.272', GAME_VERSION);
 console.log(`v3259-low-graphics-real: ${pass}/${pass + fail}`);
 if (fail) process.exit(1);

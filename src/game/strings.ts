@@ -488,7 +488,7 @@ export const STRINGS = {
     entertainmentSea: 'بحر مجاور لبيت (+25)',
     entertainmentShop: 'محل أو سوق مدينة (+15)',
     entertainmentTheater: 'مسرح (+30)',
-    entertainmentMosque: 'مسجد (+30)',
+    entertainmentMosque: 'وجود مسجد قائم (+30)',
     entertainmentVariety: 'تنوع الطعام (+15)',
     entertainmentCafe: 'مقهى (+10)',
     entertainmentRestaurant: 'مطعم (+15)',

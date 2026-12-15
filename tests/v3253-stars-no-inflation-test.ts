@@ -19,7 +19,7 @@ const aspect = (s: GameState, id: string) =>
   kingdomStars(s).aspects.find((a) => a.id === id)!;
 
 const fresh = createFreshGameState();
-ok(GAME_VERSION === 'V3.271', `version stamped V3.271 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.272', `version stamped V3.272 (${GAME_VERSION})`);
 ok(kingdomStars(fresh).stars === 0, `fresh kingdom starts at exactly 0 stars (got ${kingdomStars(fresh).stars})`);
 ok(aspect(fresh, 'culture').value === 0, 'founding mosque alone grants no culture points');
 ok(aspect(fresh, 'people').value === 0, 'founding population/satisfaction grants no people points');

@@ -164,7 +164,17 @@ export function getEntertainmentBreakdown(
   const seaAdjacent = hasSeaAdjacentToHouse(cubes);
   const shopOrMarket = hasAnyShopOrMarket(cubes);
   const theater = hasThemeBuilt(cubes, 'theater');
-  const mosque = hasThemeBuilt(cubes, 'mosque');
+  // V3.272: the mosque's +30 is an EXISTENCE effect — a standing
+  // (non-degraded) mosque in the kingdom — not measured prayer
+  // attendance. Attendance has its own real effects (prayer memory,
+  // production bonus); this score must never be sold as attendance.
+  // A degraded/stopped mosque is not standing and grants nothing.
+  const mosque = cubes.some(
+    (cube) =>
+      cube.owner === 'player' &&
+      !cube.degraded &&
+      (cube.themeId === 'mosque' || cube.secondThemeId === 'mosque')
+  );
   const foodVariety = hasRealFoodSource(cubes, citizens, totalMonths) && getFoodVarietyCount(warehouse) >= ENTERTAINMENT_VARIETY_MIN_TYPES;
   const cafe = hasThemeBuilt(cubes, 'cafe');
   const restaurant = hasThemeBuilt(cubes, 'restaurant');

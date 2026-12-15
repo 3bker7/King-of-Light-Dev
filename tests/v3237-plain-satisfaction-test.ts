@@ -11,7 +11,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
 
-ok(GAME_VERSION === 'V3.271', `version stamped V3.271 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.272', `version stamped V3.272 (${GAME_VERSION})`);
 
 const panel = readFileSync('src/components/HudDetailsPanel.tsx', 'utf8');
 const hud = readFileSync('src/game/hudDetails.ts', 'utf8');
@@ -30,7 +30,7 @@ for (const s of [
   'ابنِ بيوت جديدة قريبة من الشغل والماء.',
   'افتح مشاريع ومحلات، ووافق على استثمار المواطنين من المستشار.',
   'الحياة اليومية',
-  'المسجد والسوق والمقهى والمسرح وتنوع الأكل يرفعوا رضا الناس.',
+  'المسجد القائم والسوق والمقهى والمسرح وتنوع الأكل يرفعوا رضا الناس.',
   'ادفع الأجور المتأخرة من سجل الذهب.',
 ]) ok(hud.includes(s), `plain satisfaction reason: ${s}`);
 

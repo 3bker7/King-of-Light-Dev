@@ -1,4 +1,4 @@
-import { HUNGER_SATISFACTION_CAP } from './constants';
+import { ENTERTAINMENT_MOSQUE_BONUS, HUNGER_SATISFACTION_CAP } from './constants';
 import { HUNGER_AVG_SCORE_THRESHOLD } from './needs';
 import { computeStaffing, makeSlotKey } from './production';
 import { ledgerEntrySilver, ledgerMemoSilver } from './goldLedger';
@@ -214,12 +214,25 @@ export function satisfactionReasons(
     });
   }
 
+  // V3.272: declare the mosque points for what they are — an
+  // existence effect of a standing mosque, not prayer attendance
+  // (getEntertainmentBreakdown). No attendance claim is made here.
+  const standingMosque = cubes.some(
+    (c) =>
+      c.owner === 'player' &&
+      !c.degraded &&
+      (c.themeId === 'mosque' || c.secondThemeId === 'mosque')
+  );
   reasons.push({
     id: 'entertainment',
     labelAr: 'الحياة اليومية',
     score: Math.round(needs.entertainment),
-    reasonAr: `الحياة اليومية ${Math.round(needs.entertainment)} من 100.`,
-    adviceAr: 'المسجد والسوق والمقهى والمسرح وتنوع الأكل يرفعوا رضا الناس.',
+    reasonAr:
+      `الحياة اليومية ${Math.round(needs.entertainment)} من 100.` +
+      (standingMosque
+        ? ` منها +${ENTERTAINMENT_MOSQUE_BONUS} لوجود مسجد قائم، مش لعدد حضور الصلاة.`
+        : ''),
+    adviceAr: 'المسجد القائم والسوق والمقهى والمسرح وتنوع الأكل يرفعوا رضا الناس.',
     fix: placeOrBuild(cubes, ['cafe', 'theater', 'restaurant', 'mosque'], 'cafe'),
   });
 

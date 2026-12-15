@@ -13,7 +13,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.271', `version stamped V3.271 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.272', `version stamped V3.272 (${GAME_VERSION})`);
 
 const NO_TAX = { mode: 'none' as const, percent: 0 };
 

@@ -87,6 +87,7 @@ export const CURATED = [
   'tests/v3269-settings-save-honesty-test.ts',
   'tests/v3270-water-hunger-reason-test.ts',
   'tests/v3271-shared-bourse-lock-honesty-test.ts',
+  'tests/v3272-mosque-satisfaction-honesty-test.ts',
 ];
 
 function allLegacy() {

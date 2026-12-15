@@ -206,9 +206,9 @@ function differenceFor(id: ThemeId): string | null {
     case 'hotel':
       return `الفرق بينه وبين ${themeName('house')}: الفندق لا يؤوي أحداً (${THEMES.hotel.shelters ?? 0}) — يستقبل المواطنين الأثرياء للإقامة والترفيه ويدفعون من أموالهم، أما البيت فيؤوي ${HOUSE_CAPACITY} من سكان مملكتك إقامة دائمة.`;
     case 'mosque':
-      return `الفرق بينه وبين ${themeName('theater')}: كلاهما يمنح +${ENTERTAINMENT_MOSQUE_BONUS} ترفيهاً للمملكة، لكن المسجد بلا عمال ويزوره السكان يومياً للصلاة والطمأنينة، أما المسرح فيحتاج ${THEMES.theater.workers} عمال.`;
+      return `الفرق بينه وبين ${themeName('theater')}: كلاهما يمنح +${ENTERTAINMENT_MOSQUE_BONUS} للحياة اليومية، ونقاط المسجد لوجود مسجد قائم مش لعدد حضور الصلاة، والمسجد بلا عمال ويزوره السكان يومياً للصلاة والطمأنينة، أما المسرح فيحتاج ${THEMES.theater.workers} عمال.`;
     case 'theater':
-      return `الفرق بينه وبين ${themeName('mosque')}: كلاهما يمنح +${ENTERTAINMENT_THEATER_BONUS} ترفيهاً للمملكة، لكن المسرح يحتاج ${THEMES.theater.workers} عمال، أما المسجد فبلا عمال ويزوره السكان يومياً للصلاة والطمأنينة.`;
+      return `الفرق بينه وبين ${themeName('mosque')}: كلاهما يمنح +${ENTERTAINMENT_THEATER_BONUS} للحياة اليومية، لكن المسرح يحتاج ${THEMES.theater.workers} عمال، أما المسجد فبلا عمال ونقاطه لوجود مسجد قائم مش لعدد حضور الصلاة، ويزوره السكان يومياً للصلاة والطمأنينة.`;
     case 'iron_mine':
     case 'copper_mine':
     case 'gold_mine':
