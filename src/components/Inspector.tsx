@@ -1071,7 +1071,7 @@ function SlotCard({
       {/* Houses unification: independent house slice per building —
           shop ledger/capacity/owner, warehouse batches/surplus/owner. */}
       {gameState && (themeId === 'shop' || themeId === 'grand_market' || themeId === 'clothing_shop') && (
-        <ShopHousePanel state={gameState} cube={cube} slot={slot} />
+        <ShopHousePanel state={gameState} cube={cube} slot={slot} onCancelShipment={onCancelShipment} />
       )}
       {gameState && themeId === 'warehouse_bldg' && (
         <WarehouseHousePanel state={gameState} cube={cube} slot={slot} onCancelShipment={onCancelShipment} />

@@ -219,6 +219,9 @@ export interface ShopHouseView {
   capacityLitres: number;
   usedKg: number;
   usedLitres: number;
+  /** Inbound shipments' reserved shelf room (V3.337). */
+  reservedKg: number;
+  reservedLitres: number;
   remainingAr: string;
   stockLinesAr: string[];
   ledger: {
@@ -241,9 +244,17 @@ export function shopHouseView(args: {
   cube: Cube;
   stock: StockMap;
   ownerNameAr: string | null;
+  /** Inbound-reserved shelf room: remaining room must count it. */
+  reserved?: StockMap;
 }): ShopHouseView {
   const isPrivate = typeof args.cube.privateOwnerId === 'number';
   const used = storageUsage(args.stock);
+  const reserved = storageUsage(args.reserved ?? {});
+  const effective: StockMap = { ...args.stock };
+  for (const [good, qty] of Object.entries(args.reserved ?? {})) {
+    effective[good as StorageGood] =
+      (effective[good as StorageGood] ?? 0) + (qty ?? 0);
+  }
   return {
     ownerAr: isPrivate
       ? `صاحب المحل: ${args.ownerNameAr ?? 'مواطن من الشعب'}`
@@ -253,7 +264,9 @@ export function shopHouseView(args: {
     capacityLitres: SHOP_CAPACITY.volumeMl / 1000,
     usedKg: Math.round((used.weightGrams / 1000) * 10) / 10,
     usedLitres: Math.round((used.volumeMl / 1000) * 10) / 10,
-    remainingAr: signedCapacityAr(remainingCapacity(args.stock, SHOP_CAPACITY)),
+    reservedKg: Math.round((reserved.weightGrams / 1000) * 10) / 10,
+    reservedLitres: Math.round((reserved.volumeMl / 1000) * 10) / 10,
+    remainingAr: signedCapacityAr(remainingCapacity(effective, SHOP_CAPACITY)),
     stockLinesAr: Object.entries(args.stock)
       .filter(([, qty]) => (qty ?? 0) > 0)
       .map(([good, qty]) => `${GOOD_PHYSICAL[good as StorageGood]?.nameAr ?? good}: ${qty}`),
@@ -299,6 +312,9 @@ export interface WarehouseHouseView {
   capacityLitres: number;
   usedKg: number;
   usedLitres: number;
+  /** Inbound shipments' reserved shelf room (V3.337). */
+  reservedKg: number;
+  reservedLitres: number;
   remainingAr: string;
   batches: WarehouseBatchLine[];
   shipments: WarehouseShipmentLine[];
@@ -371,7 +387,18 @@ export function warehouseHouseView(args: {
   const wh = args.warehouse;
   const isPrivate = wh.owner !== 'treasury';
   const used = storageUsage(wh.stock);
-  const remaining = remainingCapacity(wh.stock, WAREHOUSE_CAPACITY);
+  const reservedStock: StockMap = {};
+  for (const job of args.inbound) {
+    reservedStock[job.resource] =
+      (reservedStock[job.resource] ?? 0) + job.amount;
+  }
+  const reserved = storageUsage(reservedStock);
+  const effective: StockMap = { ...wh.stock };
+  for (const [good, qty] of Object.entries(reservedStock)) {
+    effective[good as StorageGood] =
+      (effective[good as StorageGood] ?? 0) + (qty ?? 0);
+  }
+  const remaining = remainingCapacity(effective, WAREHOUSE_CAPACITY);
   const surplusExitOnly = remaining.weightGrams < 0 || remaining.volumeMl < 0;
   const ownerShops = args.facilities.filter(
     (f) => f.kind === 'shop' && f.owner === wh.owner
@@ -404,6 +431,8 @@ export function warehouseHouseView(args: {
     capacityLitres: WAREHOUSE_CAPACITY.volumeMl / 1000,
     usedKg: Math.round((used.weightGrams / 1000) * 10) / 10,
     usedLitres: Math.round((used.volumeMl / 1000) * 10) / 10,
+    reservedKg: Math.round((reserved.weightGrams / 1000) * 10) / 10,
+    reservedLitres: Math.round((reserved.volumeMl / 1000) * 10) / 10,
     remainingAr: signedCapacityAr(remaining),
     batches,
     shipments,

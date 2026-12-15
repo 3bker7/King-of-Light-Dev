@@ -3,7 +3,11 @@
  * Every number reads the houses.ts view-models (engine truth), never
  * a hand-typed claim: بيت المحل 20كجم/40لتر + دفتر صفقات حقيقية،
  * بيت المخزن 40كجم/80لتر مالك صريح + دفعات + فائض خروج فقط.
+ * V3.337: both panels also read the one shipment/capacity/transport
+ * view, remaining room counts inbound-reserved shelf space, and a
+ * shop can cancel its inbound replenishment leg like a warehouse.
  */
+import { incomingReservedFor } from '../game/capacityLedger';
 import { shopHouseView, warehouseHouseView } from '../game/houses';
 import { makeSlotKey } from '../game/production';
 import {
@@ -11,20 +15,78 @@ import {
 } from '../game/storageDistribution';
 import type { Cube, GameState, SlotIndex } from '../game/types';
 import { formatGoldAmountAr } from '../game/silver';
+import {
+  warehouseShopShipmentCapacityTransportView,
+  type WarehouseShopShipmentCapacityTransportView,
+} from '../game/warehouseShopView';
 
 const box =
   'p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1.5 text-[11px] font-bold text-[#4F3F2B]';
 const title = 'text-xs font-extrabold text-[#14524A]';
 
+function WarehouseShopCard({
+  view,
+}: { view: WarehouseShopShipmentCapacityTransportView }) {
+  return (
+    <div className="p-2 rounded-lg bg-white/70 border border-[#D8C9A3] space-y-1">
+      <div className="font-extrabold">{view.titleAr}</div>
+      {view.linesAr.map((line) => (
+        <div key={line}>{line}</div>
+      ))}
+    </div>
+  );
+}
+
+function ShipmentList({
+  view, onCancelShipment,
+}: {
+  view: WarehouseShopShipmentCapacityTransportView;
+  onCancelShipment?: (jobId: number) => void;
+}) {
+  if (view.shipments.length === 0) return null;
+  return (
+    <div className="space-y-1">
+      <div className="text-[#14524A] font-extrabold">الشحنات</div>
+      {view.shipments.map((s) => (
+        <div key={s.jobId} className="rounded-lg bg-white/60 border border-[#E3D3AC] p-1.5 space-y-0.5">
+          <div className="tabular-nums-latin">{s.labelAr}</div>
+          <div className="text-[10px] text-[#6F5C43]">{s.cancelAr}</div>
+          {s.cancellable && onCancelShipment && (
+            <button
+              type="button"
+              onClick={() => onCancelShipment(s.jobId)}
+              className="py-1 px-2 rounded-lg bg-[#A83629] hover:bg-[#8E2A1F] text-white text-[11px] font-extrabold transition-colors"
+            >
+              إلغاء الشحنة
+            </button>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function ShopHousePanel({
-  state, cube, slot,
-}: { state: GameState; cube: Cube; slot: SlotIndex }) {
-  const stock = (state.chains.stores[makeSlotKey(cube.id, slot)] ?? {}) as StockMap;
+  state, cube, slot, onCancelShipment,
+}: {
+  state: GameState; cube: Cube; slot: SlotIndex;
+  onCancelShipment?: (jobId: number) => void;
+}) {
+  const key = makeSlotKey(cube.id, slot);
+  const stock = (state.chains.stores[key] ?? {}) as StockMap;
   const ownerName =
     typeof cube.privateOwnerId === 'number'
       ? state.citizens.find((c) => c.id === cube.privateOwnerId)?.name ?? null
       : null;
-  const view = shopHouseView({ cube, stock, ownerNameAr: ownerName });
+  const view = shopHouseView({
+    cube,
+    stock,
+    ownerNameAr: ownerName,
+    reserved: incomingReservedFor(state.chains.jobs, key).incomingReserved,
+  });
+  const warehouseShopView = warehouseShopShipmentCapacityTransportView(
+    state, cube.id, slot
+  );
   const line = (label: string, l: typeof view.ledger.running) => (
     <div className="tabular-nums-latin">
       {label}: مبيعات {l.sales} · مشتريات {l.purchases} · أجور {l.wages} ·
@@ -37,12 +99,15 @@ export function ShopHousePanel({
   return (
     <div className={box} dir="rtl">
       <div className={title}>المحل — المبيعات والربح</div>
+      <WarehouseShopCard view={warehouseShopView} />
       <div>{view.ownerAr}</div>
       <div className="tabular-nums-latin">
         السعة {view.capacityKg} كيلو/{view.capacityLitres} لتر، المستخدم{' '}
-        {view.usedKg} كيلو/{view.usedLitres} لتر · {view.remainingAr}
+        {view.usedKg} كيلو/{view.usedLitres} لتر، والجاي في الطريق حاجز{' '}
+        {view.reservedKg} كيلو/{view.reservedLitres} لتر · {view.remainingAr}
       </div>
       {view.stockLinesAr.length > 0 && <div>الموجود: {view.stockLinesAr.join(' · ')}</div>}
+      <ShipmentList view={warehouseShopView} onCancelShipment={onCancelShipment} />
       {view.isPrivate ? (
         <>
           {line('الشهر الجاري', view.ledger.running)}
@@ -89,13 +154,18 @@ export function WarehouseHousePanel({
       })),
     ownerNameAr: ownerName,
   });
+  const warehouseShopView = warehouseShopShipmentCapacityTransportView(
+    state, cube.id, slot
+  );
   return (
     <div className={box} dir="rtl">
       <div className={title}>المخزن</div>
+      <WarehouseShopCard view={warehouseShopView} />
       <div>{view.ownerAr}</div>
       <div className="tabular-nums-latin">
         السعة {view.capacityKg} كيلو/{view.capacityLitres} لتر، المستخدم{' '}
-        {view.usedKg} كيلو/{view.usedLitres} لتر · {view.remainingAr}
+        {view.usedKg} كيلو/{view.usedLitres} لتر، والجاي في الطريق حاجز{' '}
+        {view.reservedKg} كيلو/{view.reservedLitres} لتر · {view.remainingAr}
       </div>
       <div className={view.surplusExitOnly ? 'text-[#A83629] font-extrabold' : ''}>
         {view.surplusAr}
@@ -106,26 +176,7 @@ export function WarehouseHousePanel({
         view.batches.map((b, i) => <div key={`${b.good}-${i}`}>{b.labelAr}</div>)
       )}
       <div>{view.ownerShopsAr}</div>
-      {view.shipments.length > 0 && (
-        <div className="space-y-1">
-          <div className="text-[#14524A] font-extrabold">الشحنات</div>
-          {view.shipments.map((s) => (
-            <div key={s.jobId} className="rounded-lg bg-white/60 border border-[#E3D3AC] p-1.5 space-y-0.5">
-              <div className="tabular-nums-latin">{s.labelAr}</div>
-              <div className="text-[10px] text-[#6F5C43]">{s.cancelAr}</div>
-              {s.cancellable && onCancelShipment && (
-                <button
-                  type="button"
-                  onClick={() => onCancelShipment(s.jobId)}
-                  className="py-1 px-2 rounded-lg bg-[#A83629] hover:bg-[#8E2A1F] text-white text-[11px] font-extrabold transition-colors"
-                >
-                  إلغاء الشحنة
-                </button>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
+      <ShipmentList view={warehouseShopView} onCancelShipment={onCancelShipment} />
       <div className="text-[10px] text-[#6F5C43]">{view.transportCostAr}</div>
       <div className="text-[10px] text-[#6F5C43]">{view.kingWithdrawAr}</div>
     </div>

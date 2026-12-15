@@ -152,6 +152,7 @@ export const CURATED = [
   'tests/v3334-clinic-shop-medicine-doctor-shelf-test.ts',
   'tests/v3335-mosque-prayer-satisfaction-existence-test.ts',
   'tests/v3336-land-ownership-price-purchase-test.ts',
+  'tests/v3337-warehouse-shop-shipment-capacity-transport-test.ts',
 ];
 
 function allLegacy() {
