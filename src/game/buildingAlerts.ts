@@ -1,3 +1,11 @@
+// V3.324 — alerts problem/cause/fix honesty: one view declares
+// what each "!" really means and what its routes do not guarantee;
+// degraded upkeep is one cube-level alert naming its real payer
+// (crown treasury + palace valve in settlement order, or the
+// private owner's own wallet), a warehouse-covered shortage opens
+// no purchase route, and a waiting private project prices its
+// derived build + material/import total against the owner's funds.
+// No numbers or alert logic changed beyond those truth fixes.
 // V3.56 — yellow "!" alerts, derived live from real state.
 // V3.61 — ONE derivation for badge AND card, with exact wanted amounts:
 // the 3D badge (WorldEngine) and the Inspector card both read this, so
@@ -9,7 +17,7 @@
 // investment applicant with land/project/reserve/grant breakdown, or
 // the private owner with build cost vs his wealth. Nothing is stored:
 // solve the problem in state and badge + card vanish together.
-import { THEMES } from './constants';
+import { BASE_BUY_PRICES, THEMES } from './constants';
 import { computeUpkeepDue } from './classes';
 import { derivedBuildCost } from './pricing';
 import { STRINGS } from './strings';
@@ -17,6 +25,7 @@ import type {
   Citizen,
   Cube,
   LandRequest,
+  PriceMap,
   ShortageReason,
   ThemeId,
   TradedResourceKey,
@@ -43,6 +52,8 @@ export interface BuildingAlert {
    *  generic or impossible route (residents are not for sale). */
   missingResource?: TradedResourceKey | null;
   missingQty?: number;
+  /** V3.324: who really pays a degraded cube's upkeep. */
+  upkeepPayer?: 'crown' | 'private_owner';
 }
 
 /** V3.194 (احمد): tapping "!" opens four choice boxes whose routes
@@ -117,6 +128,33 @@ export function actualShortageInput(
     return null;
   }
   const fallback = SHORTAGE_RESOURCE[shortage];
+  // V3.324: follow the input actually below its cycle need in the
+  // central warehouse. A covered mapped input opens no purchase
+  // route (the stamp may be waiting on the building's own store,
+  // transport, crew or upkeep — buying another unit solves none).
+  if (warehouse && inputs.length > 0) {
+    const missing = inputs
+      .map((inp) => ({
+        resource: inp.resource,
+        quantity: inp.amount - Math.max(0, Math.floor(warehouse[inp.resource] ?? 0)),
+      }))
+      .filter((m) => m.quantity > 0);
+    const mapped = fallback
+      ? missing.find((m) => m.resource === fallback)
+      : undefined;
+    if (mapped) return { resource: mapped.resource, quantity: mapped.quantity, missing };
+    if (fallback && inputs.some((i) => i.resource === fallback)) {
+      // Mapped input covered; another input may still be short.
+      if (missing.length > 0) {
+        return { resource: missing[0].resource, quantity: missing[0].quantity, missing };
+      }
+      return null;
+    }
+    if (!fallback && missing.length > 0) {
+      return { resource: missing[0].resource, quantity: missing[0].quantity, missing };
+    }
+    if (!fallback) return null;
+  }
   if (!fallback) return null;
   const matchInput = inputs.find((i) => i.resource === fallback);
   const stock = warehouse
@@ -129,7 +167,7 @@ export function actualShortageInput(
 export function alertRoutes(alert: BuildingAlert): AlertRoute[] {
   const go: AlertRoute = {
     id: 'go', labelAr: 'الذهاب للمكان المقصود',
-    hintAr: 'الكاميرا تتحرك للمبنى نفسه',
+    hintAr: 'الكاميرا تتحرك للمبنى نفسه بس، من غير حل أو صرف',
   };
   const res = alert.missingResource ?? null;
   const qty = Math.max(1, alert.missingQty ?? 1);
@@ -138,46 +176,101 @@ export function alertRoutes(alert: BuildingAlert): AlertRoute[] {
     case 'shortage':
       if (res) return [
         go,
-        { id: 'build', labelAr: `بناء مصدر ${resAr}`, hintAr: 'منتج المدخل الناقص نفسه', resource: res },
-        { id: 'bourse', labelAr: 'شراء من البورصة', hintAr: `شراء ${qty} ${resAr} الناقص بسعر البورصة`, resource: res, quantity: qty },
-        { id: 'request', labelAr: 'نشر طلب شراء', hintAr: 'في السوق أو من التحالف بضمان فضة', resource: res, quantity: qty },
+        { id: 'build', labelAr: `بناء مصدر ${resAr}`, hintAr: 'بيفتح قائمة البناء ويجهز المنتج لو مفتوح وخاماته مغطاة، مش بيبنيه ولا بيطلع المدخل فورًا', resource: res },
+        { id: 'bourse', labelAr: 'شراء من البورصة', hintAr: `شراء ${qty} ${resAr} فورًا للمخزن المركزي بسعر البورصة، ولسه وصوله للمبنى على النقل أو المحل`, resource: res, quantity: qty },
+        { id: 'request', labelAr: 'نشر طلب شراء', hintAr: 'ضمان محجوز: السوق من مخزون محلي خاص والتحالف مسجل مستني الحليف، من غير تاريخ تسليم مضمون', resource: res, quantity: qty },
       ];
       return [
         go,
-        { id: 'advisor', labelAr: 'فتح المستشار', hintAr: 'سبب التوقف والحل من واقع المملكة' },
-        { id: 'bourse', labelAr: 'فتح البورصة', hintAr: 'أسعار المدخلات والمنتج الآن' },
-        { id: 'embassy', labelAr: 'التحالف والسفارات', hintAr: 'طلب مساعدة من الحلفاء' },
+        { id: 'advisor', labelAr: 'فتح المستشار', hintAr: 'بيفتح المستشار بس، مش بيصلح التوقف بنفسه' },
+        { id: 'bourse', labelAr: 'فتح البورصة', hintAr: 'بيفتح البورصة للأسعار بس، الشراء قرارك' },
+        { id: 'embassy', labelAr: 'التحالف والسفارات', hintAr: 'بيفتح السفارات بس، من غير إرسال أو تسليم مضمون' },
       ];
     case 'unstaffed':
       // Residents cannot be bought — housing, jobs and advice only.
       return [
         go,
-        { id: 'house', labelAr: 'بناء بيت', hintAr: 'سكن جديد يجذب سكاناً بالغين', themeId: 'house' },
-        { id: 'advisor', labelAr: 'فتح المستشار', hintAr: 'طلبات الاستثمار والوظائف الشاغرة' },
-        { id: 'build', labelAr: 'بناء محل', hintAr: 'أكل وخدمات تثبّت السكان وتجذبهم', themeId: 'shop' },
+        { id: 'house', labelAr: 'بناء بيت', hintAr: 'بيجهز بيت لو مفتوح وخاماته مغطاة؛ السكان مش للشراء ومفيش تاريخ وصول مضمون', themeId: 'house' },
+        { id: 'advisor', labelAr: 'فتح المستشار', hintAr: 'بيفتح المستشار بس؛ التعيين تلقائي ومش بيتم من الزر' },
+        { id: 'build', labelAr: 'بناء محل', hintAr: 'بيجهز محل لو مفتوح وخاماته مغطاة، مش بيبنيه ولا بيجيب سكان فورًا', themeId: 'shop' },
       ];
     case 'degraded':
+      if (alert.upkeepPayer === 'private_owner') return [
+        go,
+        { id: 'advisor', labelAr: 'فتح المستشار', hintAr: 'حالة صاحب المشروع؛ صيانته من ماله هو مش من خزينتك' },
+        { id: 'bourse', labelAr: 'فتح البورصة', hintAr: 'أسعار بس، مش بيدفع صيانة صاحب المشروع' },
+        { id: 'embassy', labelAr: 'التحالف والسفارات', hintAr: 'بيفتح السفارات بس، من غير دفع أو تسليم مضمون' },
+      ];
       return [
         go,
-        { id: 'kingdom', labelAr: 'خزينة المملكة', hintAr: 'الصيانة تُدفع من الخزينة' },
-        { id: 'bourse', labelAr: 'فتح البورصة', hintAr: 'بيع فائض لتوفير ذهب الصيانة' },
-        { id: 'advisor', labelAr: 'فتح المستشار', hintAr: 'حالة المال والالتزامات' },
+        { id: 'kingdom', labelAr: 'خزينة المملكة', hintAr: 'بيفتح الخزينة بس؛ الصيانة بتتسوى شهريًا مش فورًا من الزر' },
+        { id: 'bourse', labelAr: 'فتح البورصة', hintAr: 'بيع فائض باختيارك لتوفير ذهب الصيانة' },
+        { id: 'advisor', labelAr: 'فتح المستشار', hintAr: 'حالة المال والالتزامات، من غير دفع بنفسه' },
       ];
     case 'land_request':
       return [
         go,
-        { id: 'advisor', labelAr: 'قرار الاستثمار', hintAr: 'قبول أو رفض من المستشار' },
-        { id: 'build', labelAr: 'بناء المشروع بنفسك', hintAr: 'نفس المشروع المطلوب هنا', themeId: alert.themeId ?? undefined },
+        { id: 'advisor', labelAr: 'قرار الاستثمار', hintAr: 'القرار نفسه من المستشار: قبول أو رفض' },
+        { id: 'build', labelAr: 'بناء المشروع بنفسك', hintAr: 'بيجهز نفس المشروع لو مفتوح وخاماته مغطاة، مش بيقبل الطلب ولا بيلغيه', themeId: alert.themeId ?? undefined },
         { id: 'embassy', labelAr: 'التحالف والسفارات', hintAr: 'شركاء وحلفاء من الخارج' },
       ];
     case 'project_waiting':
       return [
         go,
-        { id: 'advisor', labelAr: 'فتح المستشار', hintAr: 'حالة المشروع الخاص وصاحبه' },
-        { id: 'bourse', labelAr: 'فتح البورصة', hintAr: 'أسعار خامات البناء الآن' },
+        { id: 'advisor', labelAr: 'فتح المستشار', hintAr: 'بيفتح المستشار بس؛ البناء على صاحب المشروع شهريًا' },
+        { id: 'bourse', labelAr: 'فتح البورصة', hintAr: 'بيفتح البورصة للأسعار بس، مش بيدفع لصاحب المشروع' },
         { id: 'embassy', labelAr: 'التحالف والسفارات', hintAr: 'طلب مساعدة من الحلفاء' },
       ];
   }
+}
+
+export interface BuildingAlertProblemCauseFixView {
+  total: number;
+  cubes: number;
+  selectedTotal: number;
+  counts: Record<BuildingAlertKind, number>;
+  linesAr: string[];
+}
+
+/** V3.324: one honest view the Inspector renders above the alert
+ *  cards of the selected cube — problem, cause and fix limits for
+ *  every kind, from the same live derivation as badge and card. */
+export function buildingAlertProblemCauseFixView(input: {
+  alerts: readonly BuildingAlert[];
+  selectedCubeId?: number | null;
+  alliedCount?: number;
+}): BuildingAlertProblemCauseFixView {
+  const counts: Record<BuildingAlertKind, number> = {
+    unstaffed: 0, degraded: 0, shortage: 0,
+    land_request: 0, project_waiting: 0,
+  };
+  const cubeIds = new Set<number>();
+  for (const a of input.alerts) {
+    counts[a.kind]++;
+    cubeIds.add(a.cubeId);
+  }
+  const selectedTotal = input.selectedCubeId == null
+    ? 0
+    : input.alerts.filter((a) => a.cubeId === input.selectedCubeId).length;
+  const alliedCount = input.alliedCount ?? 0;
+  const linesAr: string[] = [
+    `عندك ${input.alerts.length} تنبيه على ${cubeIds.size} قطعة، والقطعة دي عليها ${selectedTotal} تنبيه: صيانة ${counts.degraded}، طاقم ${counts.unstaffed}، نقص مدخل ${counts.shortage}، طلب استثمار ${counts.land_request}، مشروع خاص ${counts.project_waiting}.`,
+    'التنبيه مش مخزن ولا وعد: بيتحسب من حالة المملكة دلوقتي، وفتح الحلول أو الذهاب للمكان ما بيصرفش ولا بيصلح بنفسه؛ لما السبب يتصلح فعلًا التنبيه بيختفي، وحل تنبيه واحد ما بيمسحش باقي تنبيهات نفس القطعة.',
+    'الصيانة المتوقفة تنبيه واحد للقطعة كلها حتى لو فيها مبنيين: مبنى المملكة صيانته من الخزينة وصمام قصر الشعب في تسوية الشهر الجاية بترتيبها، ومبنى المواطن الخاص صيانته من مال صاحبه هو والخزينة والقصر ما بيدفعوهاش عنه، فمفيش دفع فوري من الزر.',
+    'نقص الطاقم بيقول المطلوب والمعيّن والناقص بالضبط: أزرار البيت والمحل بتجهز المبنى لو مفتوح وخاماته مغطاة بس، والسكان مش للشراء والتعيين تلقائي لما يتوفر بالغ بلا عمل، من غير تاريخ مضمون.',
+    'نقص المدخل بيقارن حاجة الدورة بمخزن المملكة المركزي: الشراء من البورصة بيوصل للمخزن فورًا ولسه وصوله للمبنى على النقل أو المحل، وطلب السوق بضمان من مخزون محلي خاص وطلب التحالف مسجل مستني الحليف، ولو المخزن المركزي مغطي المدخل مفيش طريق شراء لأن الناقص عند المبنى أو النقل أو الطاقم أو الصيانة.',
+    alliedCount > 0
+      ? `طلب الاستثمار قراره قبول أو رفض من المستشار، وبناء المشروع بنفسك بيجهزه لو مؤهل ومش بيقبل الطلب ولا بيلغيه؛ وطلب التحالف بيتسجل عند حليفك (${alliedCount}) من غير إرسال أو تسليم مضمون.`
+      : 'طلب الاستثمار قراره قبول أو رفض من المستشار، وبناء المشروع بنفسك بيجهزه لو مؤهل ومش بيقبل الطلب ولا بيلغيه؛ ومن غير حليف زر التحالف بيفتح السفارات بس من غير تسجيل طلب.',
+    'المشروع الخاص بيتبني تلقائيًا في المحاولة الشهرية لو الأرض صالحة وصاحبه يقدر على تكلفة البناء والخامات والاستيراد معًا؛ أزراره بتفتح أماكن بس ومش بتدفع لصاحبه، وتكرار الفشل بيرجع الأرض للتاج.',
+  ];
+  return {
+    total: input.alerts.length,
+    cubes: cubeIds.size,
+    selectedTotal,
+    counts,
+    linesAr,
+  };
 }
 
 const SHORTAGE_LABEL_AR: Record<Exclude<ShortageReason, null>, string> = {
@@ -220,6 +313,10 @@ export function deriveBuildingAlerts(input: {
   landRequests: readonly LandRequest[];
   /** Live treasury, for the exact degraded-upkeep wanted amount. */
   gold?: number;
+  treasurySilver?: number;
+  palaceGold?: number;
+  palaceSilver?: number;
+  prices?: PriceMap;
   population?: number;
   totalMonths?: number;
   warehouse?: Warehouse;
@@ -238,13 +335,27 @@ export function deriveBuildingAlerts(input: {
     }
   }
   const requestByCube = new Map(input.landRequests.map((r) => [r.cubeId, r]));
-  // Exact per-cube upkeep from the same function settlement charges.
+  // V3.324: next settlement's upkeep from the same function the
+  // monthly processor charges (it settles month totalMonths + 1),
+  // at today's population/land/building counts — balances and
+  // counts can still move before that boundary.
   const upkeep = computeUpkeepDue(
     input.cubes as Cube[],
     input.population ?? input.citizens.length,
-    input.totalMonths
+    input.totalMonths === undefined ? undefined : input.totalMonths + 1
   );
-  const treasury = typeof input.gold === 'number' ? Math.floor(input.gold) : null;
+  const crownUpkeepTotal = upkeep.kingdomTerms + input.cubes.reduce(
+    (sum, c) => typeof c.privateOwnerId === 'number'
+      ? sum
+      : sum + (upkeep.perCube.get(c.id) ?? 0),
+    0
+  );
+  const treasuryValue = typeof input.gold === 'number'
+    ? input.gold + (input.treasurySilver ?? 0) / 100
+    : null;
+  const palaceValue = typeof input.palaceGold === 'number'
+    ? input.palaceGold + (input.palaceSilver ?? 0) / 100
+    : null;
 
   for (const cube of input.cubes) {
     // V3.95: a pending investment request may target a NEUTRAL
@@ -256,26 +367,51 @@ export function deriveBuildingAlerts(input: {
       { slot: 1, themeId: cube.secondThemeId, shortage: cube.secondShortage },
     ];
     let alerted = false;
+    // V3.324: degraded is one cube-level flag — one alert naming
+    // every building on the plot and its real payer, never one
+    // duplicate per slot each claiming the whole cube due.
+    if (cube.degraded && (cube.themeId || cube.secondThemeId)) {
+      const names = [cube.themeId, cube.secondThemeId]
+        .filter((t): t is ThemeId => Boolean(t))
+        .map((t) => STRINGS.themes[t]?.name ?? t)
+        .join(' و');
+      const due = upkeep.perCube.get(cube.id) ?? 0;
+      const privateOwnerId = typeof cube.privateOwnerId === 'number'
+        ? cube.privateOwnerId : null;
+      if (privateOwnerId !== null) {
+        const owner = citizenById.get(privateOwnerId);
+        const ownerFunds = owner
+          ? Math.max(0, owner.wealth) + (owner.wageSilver ?? 0) / 100
+          : 0;
+        const shortfall = Math.max(0, due - ownerFunds);
+        alerts.push({
+          cubeId: cube.id, slot: 0, themeId: cube.themeId ?? cube.secondThemeId,
+          kind: 'degraded', upkeepPayer: 'private_owner',
+          titleAr: `${names} متوقف عن العمل`,
+          detailAr: `${names}: صيانة القطعة غير مدفوعة — المطلوب في تسوية الشهر الجاية ${fmtGold(due)} ذهب، ودي صيانة صاحب المشروع الخاص ${owner?.name ?? 'المواطن'} من ماله هو (معاه ${fmtGold(ownerFunds)} ذهب دلوقتي)، مش من خزينة المملكة ولا قصر الشعب، فهي خارج الخدمة حتى تُدفع.`,
+          remedyAr: shortfall > 0
+            ? `صاحب المشروع ناقصه ${fmtGold(shortfall)} ذهب على الأقل على صيانة الشهر الجاية؛ الدفع من ماله في التسوية الشهرية، وأزرار الحل بتفتح أماكن بس ومش بتدفع عنه.`
+            : 'مال صاحب المشروع يكفي صيانة القطعة دلوقتي، وبتتسوى من ماله في الشهر الجاية لو فضل يكفي؛ أزرار الحل بتفتح أماكن بس ومش بتدفع عنه.',
+        });
+      } else {
+        const fundsAr = treasuryValue !== null
+          ? `، وخزينتك ${fmtGold(treasuryValue)} ذهب${palaceValue !== null ? ` وقصر الشعب ${fmtGold(palaceValue)} ذهب` : ''}، وصيانة المملكة كلها في التسوية دي ${fmtGold(crownUpkeepTotal)} ذهب بعدد النهاردة`
+          : '';
+        alerts.push({
+          cubeId: cube.id, slot: 0, themeId: cube.themeId ?? cube.secondThemeId,
+          kind: 'degraded', upkeepPayer: 'crown',
+          titleAr: `${names} متوقف عن العمل`,
+          detailAr: `${names}: صيانة القطعة غير مدفوعة — المطلوب في تسوية الشهر الجاية ${fmtGold(due)} ذهب${fundsAr}، فهي خارج الخدمة حتى تُدفع.`,
+          remedyAr: 'الصيانة بتتسوى شهريًا من الخزينة وصمام قصر الشعب بترتيب التسوية، مش فورًا من الزر؛ رصيد النهاردة مش ضمان لأن الأجور والالتزامات والأعداد ممكن تتحرك قبل التسوية.',
+        });
+      }
+      alerted = true;
+    }
     for (const { slot, themeId, shortage } of slots) {
       if (!themeId) continue;
       const name = STRINGS.themes[themeId]?.name ?? themeId;
       const workers = THEMES[themeId]?.workers ?? 0;
       const staffed = crew.get(`${cube.id}:${themeId}`) ?? 0;
-      if (cube.degraded) {
-        const due = upkeep.perCube.get(cube.id) ?? 0;
-        const treasuryAr = treasury !== null ? ` والخزينة ${treasury} ذهب` : '';
-        const shortfall = treasury !== null ? Math.max(0, due - treasury) : due;
-        alerts.push({
-          cubeId: cube.id, slot, themeId, kind: 'degraded',
-          titleAr: `${name} متوقف عن العمل`,
-          detailAr: `${name}: صيانة المبنى غير مدفوعة — المطلوب بالضبط ${fmtGold(due)} ذهب صيانة شهرية${treasuryAr}، فهو خارج الخدمة حتى تُدفع.`,
-          remedyAr: shortfall > 0
-            ? `وفّر ${fmtGold(shortfall)} ذهب على الأقل في الخزينة لتُدفع صيانة ${name} (${fmtGold(due)} ذهب) مع صيانة الشهر القادم ويعود للعمل.`
-            : `الخزينة تكفي الآن — تُدفع صيانة ${name} (${fmtGold(due)} ذهب) مع صيانة الشهر القادم ويعود للعمل.`,
-        });
-        alerted = true;
-        // V3.292: do not hide simultaneous unstaffed/shortage alerts.
-      }
       const poolUnstaffed = input.staffedSlots
         ? !input.staffedSlots.has(`${cube.id}:${slot}`)
         : staffed < workers;
@@ -287,7 +423,7 @@ export function deriveBuildingAlerts(input: {
           detailAr: missing > 0
             ? `${name} يحتاج ${workers} عامل ليعمل، ويعمل فيه ${staffed} الآن — من جوه ينقص ${missing} عامل بالضبط.`
             : `${name} يحتاج ${workers} عامل ومعيّن فيه ${staffed}، لكن توزيع العمالة لم يعتمد طاقمه كاملاً بعد — من جوه عايز اعتماد الطاقم.`,
-          remedyAr: 'وفّر سكاناً بالغين بلا عمل أو مساكن جديدة ليُعيَّن طاقمه كاملاً.',
+          remedyAr: 'الحل سكان بالغين بلا عمل يتعينوا تلقائيًا أو سكن وخدمات تجذبهم؛ السكان مش للشراء ومفيش تاريخ تعيين مضمون.',
         });
         alerted = true;
         // V3.292: a shortage on the same building stays visible too.
@@ -314,11 +450,11 @@ export function deriveBuildingAlerts(input: {
           missingQty: actual?.quantity ?? 1,
           titleAr: `${name} متوقف لنقص مدخل`,
           detailAr: exact
-            ? `${name}: ${SHORTAGE_LABEL_AR[shortage]} — ${exact}. الإنتاج متوقف حتى يتوفر.`
+            ? `${name}: ${SHORTAGE_LABEL_AR[shortage]} — ${exact}. ${actual ? 'الإنتاج متوقف حتى يتوفر الناقص ويوصل للمبنى.' : 'المخزن المركزي مغطي المدخل دلوقتي، فالتوقف عند مخزن المبنى أو النقل أو الطاقم أو الصيانة، ومفيش شراء جديد لازم.'}`
             : `${name}: ${SHORTAGE_LABEL_AR[shortage]} — الإنتاج متوقف حتى يتوفر.`,
           remedyAr: missingNames
-            ? `وفّر ${missingNames} الناقص من منتجه أو من السوق.`
-            : 'وفّر المدخل الناقص من منتجه أو من السوق.',
+            ? `وفّر ${missingNames} الناقص من منتجه أو من السوق، ووصوله للمخزن المركزي مش معناه إنه وصل للمبنى فورًا.`
+            : 'راجع مخزن المبنى والنقل والطاقم والصيانة من المستشار؛ شراء مدخل مغطى في المخزن المركزي مش هيصلح التوقف.',
         });
         alerted = true;
       }
@@ -336,19 +472,38 @@ export function deriveBuildingAlerts(input: {
         cubeId: cube.id, slot: 0, themeId: req.businessThemeId, kind: 'land_request',
         titleAr: 'طلب استثمار ينتظر قرارك',
         detailAr: `${applicant?.name ?? 'مواطن'} يريد بناء ${STRINGS.themes[req.businessThemeId]?.name ?? req.businessThemeId} هنا — ${req.reasonAr}. الأرض ${req.price} + المشروع ${projectCost} + احتياطي ${reserveGold} ذهب، يمتلك ${req.selfContribution}${grantAsk > 0 ? ` ويطلب منحة ${grantAsk} ذهب بالضبط` : ' ولا يطلب منحة'}.`,
-        remedyAr: 'اقبل أو ارفض من قسم «طلبات استثمار المواطنين» في المستشار.',
+        remedyAr: 'اقبل أو ارفض من قسم «طلبات استثمار المواطنين» في المستشار؛ بناء المشروع بنفسك بيجهزه لو مؤهل ومش بيقبل الطلب ولا بيلغيه.',
       });
       // V3.292: a private project waiting on the same plot is not hidden.
     }
     if (!cube.themeId && typeof cube.privateOwnerId === 'number' && cube.privateIntendedTheme) {
       const owner = citizenById.get(cube.privateOwnerId);
-      const buildCost = derivedBuildCost(cube.privateIntendedTheme);
-      const wealth = owner ? Math.max(0, Math.floor(owner.wealth)) : null;
+      const buildCost = derivedBuildCost(cube.privateIntendedTheme, input.prices);
+      // V3.324: the owner's real bill is derived build + material
+      // warehouse charge + import charge, against wealth + wage
+      // silver — the same formula private construction charges.
+      let materialSilver = 0;
+      const matCosts = THEMES[cube.privateIntendedTheme]?.materialCosts ?? {};
+      for (const [res, needed] of Object.entries(matCosts) as Array<[TradedResourceKey, number]>) {
+        if (needed <= 0) continue;
+        const have = input.warehouse
+          ? Math.max(0, input.warehouse[res] ?? 0) : 0;
+        const fromWh = Math.min(have, needed);
+        const missing = needed - fromWh;
+        const unitPrice = input.prices?.[res] ?? BASE_BUY_PRICES[res] ?? 1;
+        materialSilver += fromWh * unitPrice;
+        if (missing > 0) materialSilver += Math.round(missing * unitPrice * 1.25 * 2) / 2;
+      }
+      const totalGold = buildCost + materialSilver / 100;
+      const ownerFunds = owner
+        ? Math.max(0, owner.wealth) + (owner.wageSilver ?? 0) / 100
+        : null;
+      const retries = cube.privateBuildRetries ?? 0;
       alerts.push({
         cubeId: cube.id, slot: 0, themeId: cube.privateIntendedTheme, kind: 'project_waiting',
         titleAr: 'مشروع خاص ينتظر البناء',
-        detailAr: `${owner?.name ?? 'مواطن'} اشترى هذه الأرض لبناء ${STRINGS.themes[cube.privateIntendedTheme]?.name ?? cube.privateIntendedTheme} ولم يُبنَ بعد — تكلفة البناء الأساسية ${buildCost} ذهب${wealth !== null ? ` ويمتلك ${wealth} ذهب${wealth < buildCost ? ` — ينقصه ${buildCost - wealth} ذهب على الأقل` : ''}` : ''}.`,
-        remedyAr: 'يُبنى تلقائياً متى قدر صاحبه على تكلفة البناء والخامات.',
+        detailAr: `${owner?.name ?? 'مواطن'} اشترى هذه الأرض لبناء ${STRINGS.themes[cube.privateIntendedTheme]?.name ?? cube.privateIntendedTheme} ولم يُبنَ بعد — فاتورته دلوقتي ${fmtGold(totalGold)} ذهب (بناء ${fmtGold(buildCost)} وخامات واستيراد ${fmtGold(materialSilver / 100)})${ownerFunds !== null ? ` ومعاه ${fmtGold(ownerFunds)} ذهب${ownerFunds < totalGold ? ` — ينقصه ${fmtGold(totalGold - ownerFunds)} ذهب` : ''}` : ''}، ومحاولات البناء الفاشلة المسجلة ${retries}.`,
+        remedyAr: 'بيتبني تلقائيًا في المحاولة الشهرية لو الأرض صالحة وصاحبه يقدر على الفاتورة كلها؛ أزرار الحل بتفتح أماكن بس ومش بتدفع عنه، وتكرار الفشل بيرجع الأرض للتاج.',
       });
     }
   }

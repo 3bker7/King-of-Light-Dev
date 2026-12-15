@@ -100,6 +100,7 @@ import {
   DEV_MARKET_BLOCK_REASON_AR,
   isDeveloperMarketBlocked,
   readDeveloperModePreference,
+  resolveLevelGate,
   writeDeveloperModePreference,
   type DeveloperModePreference,
 } from './game/developerMode';
@@ -2595,8 +2596,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setCitizenInfo(null);
     setKingdomCardOpen(false);
     setOpenBuildCategory(def.category);
+    // V3.324: alert/advisor fix routes arm like the build menu —
+    // level lock and materials gate selection, treasury gold alone
+    // does not (placement funding judges the derived cost).
     const canArm =
-      state.gold >= derivedBuildCost(producerTheme, state.prices) &&
+      resolveLevelGate(def.unlockLevel, mainObjectiveLevel, isDeveloperModeActive).open &&
       checkMaterialCosts(state.warehouse, producerTheme, mainObjectiveLevel).ok;
     setActiveBuildTheme(canArm ? producerTheme : null);
     setInspectedShortTheme(canArm ? null : producerTheme);
@@ -2681,7 +2685,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     const houseDef = THEMES.house;
     setOpenBuildCategory(houseDef.category);
     const canArm =
-      state.gold >= houseDef.cost &&
+      resolveLevelGate(houseDef.unlockLevel, mainObjectiveLevel, isDeveloperModeActive).open &&
       checkMaterialCosts(state.warehouse, 'house', mainObjectiveLevel).ok;
     setActiveBuildTheme(canArm ? 'house' : null);
     setInspectedShortTheme(canArm ? null : 'house');

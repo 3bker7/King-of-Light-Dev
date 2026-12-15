@@ -39,7 +39,7 @@ import {
 } from '../game/constants';
 import { ageYears, LAND_REJECTION_REASONS } from '../game/citizens';
 import { getBankCubeAskPrice } from '../game/bank';
-import { actualShortageInput, alertsForCube, alertRoutes, deriveBuildingAlerts, type AlertRoute } from '../game/buildingAlerts';
+import { actualShortageInput, alertsForCube, alertRoutes, buildingAlertProblemCauseFixView, deriveBuildingAlerts, type AlertRoute } from '../game/buildingAlerts';
 import {
   CLASS_LABELS_AR,
   computeClassDistribution,
@@ -1221,6 +1221,10 @@ export function Inspector({
         citizens: state.citizens,
         landRequests: state.landRequests,
         gold: state.gold,
+        treasurySilver: state.treasurySilver,
+        palaceGold: state.palaceOfPeople.gold,
+        palaceSilver: state.palaceOfPeople.silver,
+        prices: state.prices,
         population: state.population,
         totalMonths: state.totalMonths,
         warehouse: state.warehouse,
@@ -1228,6 +1232,7 @@ export function Inspector({
       }),
     [
       state.cubes, state.citizens, state.landRequests, state.gold,
+      state.treasurySilver, state.palaceOfPeople, state.prices,
       state.population, state.totalMonths, state.warehouse,
       staffing.staffedSlots,
     ]
@@ -2586,6 +2591,22 @@ export function Inspector({
             </button>
           </div>
 
+          {/* V3.324: one problem/cause/fix view above the cards. */}
+          {alertsForCube(buildingAlerts, selectedCube.id).length > 0 && (() => {
+            const view = buildingAlertProblemCauseFixView({
+              alerts: buildingAlerts,
+              selectedCubeId: selectedCube.id,
+              alliedCount,
+            });
+            return (
+              <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1">
+                <div className="text-xs font-extrabold text-[#8A6414]">التنبيهات — مشكلة وسبب وحل</div>
+                {view.linesAr.map((line) => (
+                  <p key={line} className="text-[11px] font-bold text-[#4F3F2B]">{line}</p>
+                ))}
+              </div>
+            );
+          })()}
           {/* V3.56: yellow "!" card — exactly what is wanted inside,
               derived live from state; solved = card gone. */}
           {/* V3.292: every simultaneous alert gets its own card. */}

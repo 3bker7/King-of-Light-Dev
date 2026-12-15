@@ -139,6 +139,7 @@ export const CURATED = [
   'tests/v3321-claim-press-funding-spend-test.ts',
   'tests/v3322-build-menu-lock-reason-test.ts',
   'tests/v3323-material-required-missing-route-test.ts',
+  'tests/v3324-alert-problem-cause-fix-test.ts',
 ];
 
 function allLegacy() {
