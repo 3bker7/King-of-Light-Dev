@@ -581,7 +581,7 @@ export async function proposeEmbassy(params: {
   ) {
     return {
       ok: false,
-      errorAr: `ثمن أرض السفارة يجب أن يكون بين ${EMBASSY_MIN_PRICE} و${EMBASSY_MAX_PRICE} ذهب`,
+      errorAr: `مقابل تخصيص واستضافة السفارة يجب أن يكون بين ${EMBASSY_MIN_PRICE} و${EMBASSY_MAX_PRICE} ذهب`,
     };
   }
 

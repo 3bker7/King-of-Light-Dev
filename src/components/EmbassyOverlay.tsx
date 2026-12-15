@@ -159,7 +159,8 @@ export function EmbassyOverlay({
               البورصة مجهولة الهوية ولا يشملها خصم السفارات.
             </p>
             <p className="text-[10px] opacity-90">
-              رسم الشهر مش بيترجع. الحل من الشهر الجاي.
+              رسم الشهر مش بيترجع. الحل من الشهر الجاي. مقابل التخصيص والاستضافة
+              مش بيع أرض: الملكية تفضل للمضيف.
             </p>
           </div>
 
@@ -211,7 +212,7 @@ export function EmbassyOverlay({
                       طلب من {ag.guestNameAr ?? 'مملكة مجاورة'}
                     </div>
                     <span className="text-[11px] font-extrabold text-[#8A5F12] tabular-nums-latin">
-                      ثمن الأرض المعروض: {ag.priceAgreed} ذهب
+                      مقابل التخصيص والاستضافة المعروض: {ag.priceAgreed} ذهب
                     </span>
                   </div>
                   <p className="text-[10px] text-[#6F5C43]">
@@ -292,7 +293,7 @@ export function EmbassyOverlay({
 
                     <div className="text-[11px] text-[#4F3F2B] space-y-0.5 tabular-nums-latin">
                       <div>
-                        ثمن الأرض: {ag.priceAgreed} ذهب (
+                        مقابل التخصيص والاستضافة: {ag.priceAgreed} ذهب (
                         {ag.priceSettled ? 'تمت التسوية' : 'مستحق الشهر القادم'})
                         {!isHost && currentFee !== null
                           ? ` · الرسم الشهري: ${currentFee} ذهب`
@@ -388,7 +389,7 @@ export function EmbassyOverlay({
                   </div>
                   <div>
                     <label className="block text-[10px] font-bold text-[#6F5C43] mb-1">
-                      ثمن الأرض المعروض (الحد الأدنى {EMBASSY_MIN_PRICE} ذهب)
+                      مقابل التخصيص والاستضافة المعروض (الحد الأدنى {EMBASSY_MIN_PRICE} ذهب)
                     </label>
                     <input
                       type="number"

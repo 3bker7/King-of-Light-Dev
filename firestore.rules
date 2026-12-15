@@ -468,7 +468,7 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/visaApplications/$(visaId)).data.citizenSnapshot.wealth <= 1000;
     }
 
-    // Embassy land-price settlement is atomic both ways: the
+    // Embassy allocation-price settlement is atomic both ways: the
     // agreement's priceSettled flip and the host payment rise must
     // land in the same transaction for exactly priceAgreed. Before
     // this, any signed-in client could add up to 100,000 pending
@@ -511,6 +511,32 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/embassyAgreements/$(agreementId)).data.guestUid == request.auth.uid
         && getAfter(/databases/$(database)/documents/embassyAgreements/$(agreementId)).data.get('lastFeeMonth', -1) == feeMonth
         && get(/databases/$(database)/documents/embassyAgreements/$(agreementId)).data.get('lastFeeMonth', -1) < feeMonth;
+    }
+
+    // Reverse binding (V3.260): an agreement claiming the fee was
+    // PAID (arrears reset to 0 on a fee-month step) must land with
+    // the palace fee rise for that same agreement+month in the
+    // same transaction. Before this, the guest could step
+    // lastFeeMonth, zero feeArrearsMonths and restore 'active'
+    // while paying the palace nothing.
+    function embassyFeePaidOk(agreementId, feeMonth) {
+      return existsAfter(/databases/$(database)/documents/worldPalace/current)
+        && getAfter(/databases/$(database)/documents/worldPalace/current)
+             .data.get('lastFeeAgreementId', '') == agreementId
+        && getAfter(/databases/$(database)/documents/worldPalace/current)
+             .data.get('lastFeeMonth', -1) == feeMonth
+        && isIntInRange(
+             getAfter(/databases/$(database)/documents/worldPalace/current)
+               .data.get('silver', 0)
+             - (exists(/databases/$(database)/documents/worldPalace/current)
+                 ? (get(/databases/$(database)/documents/worldPalace/current)
+                      .data.get('currencyVersion', 1) == 2
+                    ? get(/databases/$(database)/documents/worldPalace/current)
+                        .data.get('silver', 0)
+                    : get(/databases/$(database)/documents/worldPalace/current)
+                        .data.get('gold', 0) * 100)
+                 : 0),
+             1, 225000);
     }
 
     function allBoursePricesValid(prices) {
@@ -1323,6 +1349,12 @@ service cloud.firestore {
       // A guest can no longer self-activate, raise the price, or
       // flip priceSettled without the host payment landing with it.
       allow update: if isSignedIn()
+        && request.resource.data.keys().hasOnly([
+          'id', 'hostUid', 'guestUid', 'status', 'priceAgreed',
+          'feeArrearsMonths', 'createdMonth', 'lastFeeMonth',
+          'priceSettled', 'dissolveEffectiveMonth', 'rejectedMonth',
+          'guestColor', 'hostNameAr', 'guestNameAr', 'updatedAt'
+        ])
         && (resource.data.hostUid == request.auth.uid
           || resource.data.guestUid == request.auth.uid)
         && request.resource.data.hostUid == resource.data.hostUid
@@ -1354,23 +1386,54 @@ service cloud.firestore {
             && request.resource.data.createdMonth == resource.data.createdMonth
             && request.resource.data.get('priceSettled', false)
                  == resource.data.get('priceSettled', false))
-          // Guest fee step and/or land-price settlement.
+          // Guest fee step and/or allocation-price settlement.
+          // Arrears move ONLY lawfully (V3.260): paid reset to 0
+          // with the palace fee rise in the same transaction, or
+          // unpaid exactly +1; status must match arrears (3 =
+          // dissolved, 2 = suspended/dissolved-by-schedule,
+          // under 2 = active/dissolved-by-schedule). A settlement-
+          // only update leaves arrears and status untouched.
           || (resource.data.status in ['active', 'suspended']
             && request.resource.data.status in ['active', 'suspended', 'dissolved']
             && resource.data.guestUid == request.auth.uid
             && request.resource.data.priceAgreed == resource.data.priceAgreed
             && request.resource.data.createdMonth == resource.data.createdMonth
-            && (request.resource.data.get('lastFeeMonth', -1)
-                  > resource.data.get('lastFeeMonth', -1)
-              || (resource.data.get('priceSettled', false) == false
-                && request.resource.data.get('priceSettled', false) == true))
             && !(resource.data.get('priceSettled', false) == true
               && request.resource.data.get('priceSettled', false) == false)
             && (request.resource.data.get('priceSettled', false)
                   == resource.data.get('priceSettled', false)
               || embassySettlePaymentOk(
                    agreementId, resource.data.hostUid,
-                   resource.data.priceAgreed)))
+                   resource.data.priceAgreed))
+            && (
+              // Fee-month step with lawful arrears/status.
+              (request.resource.data.get('lastFeeMonth', -1)
+                 > resource.data.get('lastFeeMonth', -1)
+                && (
+                  (request.resource.data.feeArrearsMonths == 0
+                    && embassyFeePaidOk(
+                         agreementId,
+                         request.resource.data.get('lastFeeMonth', -1)))
+                  || request.resource.data.feeArrearsMonths
+                       == resource.data.feeArrearsMonths + 1
+                )
+                && (request.resource.data.feeArrearsMonths < 3
+                  || request.resource.data.status == 'dissolved')
+                && (request.resource.data.feeArrearsMonths != 2
+                  || request.resource.data.status
+                       in ['suspended', 'dissolved'])
+                && (request.resource.data.feeArrearsMonths >= 2
+                  || request.resource.data.status
+                       in ['active', 'dissolved']))
+              // Settlement only: no fee step, arrears/status frozen.
+              || (request.resource.data.get('lastFeeMonth', -1)
+                    == resource.data.get('lastFeeMonth', -1)
+                && resource.data.get('priceSettled', false) == false
+                && request.resource.data.get('priceSettled', false) == true
+                && request.resource.data.feeArrearsMonths
+                     == resource.data.feeArrearsMonths
+                && request.resource.data.status == resource.data.status)
+            ))
           // Either party, status unchanged (dissolve scheduling):
           // money-bearing fields are frozen.
           || (request.resource.data.status == resource.data.status
@@ -1385,7 +1448,7 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // 11. Host Embassy Land-Price Payments. AUD-13: no enumeration;
+    // 11. Host Embassy Allocation/Hosting Payments. AUD-13: no enumeration;
     //     targeted get remains for the guest settlement transaction.
     //     A rise lands ONLY as the exact priceAgreed of an agreement
     //     whose priceSettled flips in the same transaction; only the

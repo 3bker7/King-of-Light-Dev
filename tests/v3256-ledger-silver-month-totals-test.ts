@@ -19,7 +19,7 @@ function ok(cond: boolean, label: string, extra = ''): void {
   }
 }
 
-ok(GAME_VERSION === 'V3.259', `version stamped V3.259 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.260', `version stamped V3.260 (${GAME_VERSION})`);
 
 const mixed = [
   { id: 'legacy-in', day: 1, kind: 'gift', amount: 2, labelAr: 'خزينة المملكة ← تأسيس' },

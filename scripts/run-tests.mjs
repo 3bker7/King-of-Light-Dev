@@ -75,6 +75,7 @@ export const CURATED = [
   'tests/v3257-advisor-bourse-treasury-material-test.ts',
   'tests/v3258-worker-count-one-source-test.ts',
   'tests/v3259-low-graphics-real-test.ts',
+  'tests/v3260-embassy-rules-transitions-test.ts',
 ];
 
 function allLegacy() {
