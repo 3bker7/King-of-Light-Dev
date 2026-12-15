@@ -102,6 +102,7 @@ export const CURATED = [
   'tests/v3284-market-deposit-cap-test.ts',
   'tests/v3285-market-client-deposit-wiring-test.ts',
   'tests/v3286-claim-cost-ledger-test.ts',
+  'tests/v3287-build-effective-level-test.ts',
 ];
 
 function allLegacy() {

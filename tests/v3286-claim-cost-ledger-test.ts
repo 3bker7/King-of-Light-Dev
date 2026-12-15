@@ -1,4 +1,4 @@
-// V3.286 (Instinct live defect on V3.284): pressing «استلم الجائزة»
+// V3.287 (Instinct live defect on V3.284): pressing «استلم الجائزة»
 // for «العب ساعة اليوم» (+1 royal coin) deducted 10 gold from the
 // treasury with no player-facing cost and no gold-ledger row, and
 // the button stayed pressable. Root cause: the reward is treasury-
@@ -16,7 +16,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.286', `version stamped V3.286 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.287', `version stamped V3.287 (${GAME_VERSION})`);
 ok(goalRewardCostAr(1000) === '10 ذهب', 'cost text exact gold');
 ok(goalRewardCostAr(250) === '2 ذهب و50 فضة', 'cost text gold+silver');
 ok(goalRewardCostAr(40) === '40 فضة', 'cost text silver only');

@@ -24,7 +24,7 @@ const world = readFileSync(new URL('../src/net/worldMarket.ts', import.meta.url)
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
 const manifest = JSON.parse(readFileSync(new URL('../docs/audits/firestore-rules-release.json', import.meta.url), 'utf8'));
 
-check('version stamp', GAME_VERSION === 'V3.286', GAME_VERSION);
+check('version stamp', GAME_VERSION === 'V3.287', GAME_VERSION);
 check('client ingress still closed in production', SHARED_MARKET_INGRESS_CLOSED === true);
 check('manifest marketOpen false, staged', manifest.marketOpen === false && manifest.status === 'staged-unpublished');
 

@@ -179,6 +179,7 @@ import {
   createPersonalGoalState,
   grantGoalXp,
   landExpansionXp,
+  mainObjectiveLevelFromState,
   personalGoalChoices,
   personalGoalMetric,
   personalGoalXp,
@@ -2680,7 +2681,11 @@ function makeCue(cue: AudioCue) {
 function placementContext(state: GameState): PlacementContext {
   return {
     cubes: state.cubes,
-    level: state.level,
+    // V3.287: the ONE effective player level (kingdom vs goal-XP,
+    // capped to the implemented build levels) — the same read the
+    // build dock, hover ghost and land offer use, so a building the
+    // menu shows open can never refuse here as level-locked.
+    level: mainObjectiveLevelFromState(state),
     embassyPlotCubeIds: state.embassyPlots.map((plot) => plot.cubeId),
     farmObjectiveDone: state.objectives.some(
       (o) => o.id === 'build_farm' && o.completed
@@ -4419,7 +4424,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       const matCheck = checkMaterialCosts(
         state.warehouse,
         action.themeId,
-        state.level
+        mainObjectiveLevelFromState(state)
       );
       if (!matCheck.ok) {
         return {
@@ -4455,7 +4460,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
 
       const nextWarehouse = { ...state.warehouse };
       // Element 2.1: Material costs apply ONLY in Level 2+; waived completely in Level 1
-      if (state.level >= 2 && theme.materialCosts) {
+      if (mainObjectiveLevelFromState(state) >= 2 && theme.materialCosts) {
         for (const [res, amt] of Object.entries(theme.materialCosts) as Array<
           [TradedResourceKey, number]
         >) {
@@ -4618,7 +4623,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       const matCheck = checkMaterialCosts(
         state.warehouse,
         action.themeId,
-        state.level
+        mainObjectiveLevelFromState(state)
       );
       if (!matCheck.ok) {
         return {
@@ -4789,7 +4794,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
 
       const nextWarehouse = { ...workState.warehouse };
       // Element 2.1: Material costs apply ONLY in Level 2+; waived completely in Level 1
-      if (workState.level >= 2 && theme.materialCosts) {
+      if (mainObjectiveLevelFromState(workState) >= 2 && theme.materialCosts) {
         for (const [res, amt] of Object.entries(theme.materialCosts) as Array<
           [TradedResourceKey, number]
         >) {

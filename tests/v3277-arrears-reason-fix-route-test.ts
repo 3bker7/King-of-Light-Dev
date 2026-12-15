@@ -16,7 +16,7 @@ const ok = (c: boolean, n: string, extra = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, extra));
 };
 
-ok(GAME_VERSION === 'V3.286', 'version stamped V3.286', GAME_VERSION);
+ok(GAME_VERSION === 'V3.287', 'version stamped V3.287', GAME_VERSION);
 
 const fresh = createFreshGameState();
 const arrearsOf = (s: typeof fresh) =>
