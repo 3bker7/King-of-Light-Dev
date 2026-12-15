@@ -1,4 +1,4 @@
-// V3.237 plain satisfaction slice: satisfaction reasons and fix
+// V3.238 plain satisfaction slice: satisfaction reasons and fix
 // routes in short simple Arabic only. No satisfaction calculation,
 // floor, score or fix target changed; every reason stays tied to
 // its real condition (needs breakdown, employment share, arrears)
@@ -11,7 +11,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
 
-ok(GAME_VERSION === 'V3.237', `version stamped V3.237 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.238', `version stamped V3.238 (${GAME_VERSION})`);
 
 const panel = readFileSync('src/components/HudDetailsPanel.tsx', 'utf8');
 const hud = readFileSync('src/game/hudDetails.ts', 'utf8');

@@ -18,6 +18,11 @@ export interface OpenGoalsState {
   employmentBaseline: number; employmentTarget: number;
   allianceClaimed: boolean;
   claimed: string[];
+  /** Completed but NOT yet collected (Ahmed 2026-12-15): a goal
+   *  reward is paid only when the player presses «استلم الجائزة».
+   *  Period ready ids expire with their period; non-period ones
+   *  (invest / alliance / invite) stay claimable. */
+  ready: string[];
   dailyActions: number; dailyKinds: string[]; dailyKindCounts: Record<string, number>; dailyLocalTrades: number; dailyContracts: number; dailyInvestGold: number; dailyEmployedBaseline: number; receipts: string[]; lastGoalMs: number;
   accountCreatedMs: number; dailyGoalIds: string[]; inviteFriends: Record<string, { loginDays: string[]; hourDays: string[] }>;
 }
@@ -38,7 +43,7 @@ export function inviteCodeBoxOpen(g: OpenGoalsState | undefined, nowMs: number):
   return nowMs - g.accountCreatedMs <= INVITE_CODE_WINDOW_MS && !g.claimed.includes('invite-code');
 }
 export function createOpenGoalsState(): OpenGoalsState {
-  return { dayKey: '', weekKey: '', monthKey: '', collectedDay: 0, collectedWeek: 0, collectedMonth: 0, loginDaysMonth: [], tradePlayersDay: [], tradePlayersMonth: [], investedGoldTotal: 0, employmentBaseline: 0, employmentTarget: 20, allianceClaimed: false, claimed: [], dailyActions: 0, dailyKinds: [], dailyKindCounts: {}, dailyLocalTrades: 0, dailyContracts: 0, dailyInvestGold: 0, dailyEmployedBaseline: 0, receipts: [], lastGoalMs: 0, accountCreatedMs: 0, dailyGoalIds: [], inviteFriends: {} };
+  return { dayKey: '', weekKey: '', monthKey: '', collectedDay: 0, collectedWeek: 0, collectedMonth: 0, loginDaysMonth: [], tradePlayersDay: [], tradePlayersMonth: [], investedGoldTotal: 0, employmentBaseline: 0, employmentTarget: 20, allianceClaimed: false, claimed: [], ready: [], dailyActions: 0, dailyKinds: [], dailyKindCounts: {}, dailyLocalTrades: 0, dailyContracts: 0, dailyInvestGold: 0, dailyEmployedBaseline: 0, receipts: [], lastGoalMs: 0, accountCreatedMs: 0, dailyGoalIds: [], inviteFriends: {} };
 }
 function cleanNum(v: unknown): number { return typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0; }
 function cleanStrs(v: unknown, cap: number): string[] {
@@ -69,6 +74,9 @@ export function sanitizeOpenGoalsOnHydrate(raw: unknown): OpenGoalsState {
     investedGoldTotal: Math.min(100000, cleanNum(r.investedGoldTotal)), employmentBaseline: Math.floor(cleanNum(r.employmentBaseline)),
     employmentTarget: Math.max(20, Math.floor(cleanNum(r.employmentTarget)) || 20), allianceClaimed: r.allianceClaimed === true,
     claimed: cleanStrs(r.claimed, 10000).filter((c) => /^[a-z0-9-]+(:\d{4}(-\d{2}){0,2}(:W\d{2})?)?$/.test(c) || /^[a-z0-9-]+:\d{4}-W\d{2}$/.test(c) || c === 'invite-code' || /^invite-friend:[A-Za-z0-9_-]{1,80}$/.test(c)),
+    // Old saves have no ready list: already-auto-claimed goals stay
+    // in claimed and can never become ready again.
+    ready: cleanStrs(r.ready, 10000).filter((c) => c === 'alliance' || /^[a-z0-9-]+(:\d{4}(-\d{2}){0,2}(:W\d{2})?)?$/.test(c) || /^[a-z0-9-]+:\d{4}-W\d{2}$/.test(c) || c === 'invite-code' || /^invite-friend:[A-Za-z0-9_-]{1,80}$/.test(c)),
     dailyActions: Math.min(200, Math.floor(cleanNum(r.dailyActions))), dailyKinds: cleanStrs(r.dailyKinds, 40), dailyKindCounts: kindCounts,
     dailyLocalTrades: Math.floor(cleanNum(r.dailyLocalTrades)), dailyContracts: Math.floor(cleanNum(r.dailyContracts)),
     dailyInvestGold: cleanNum(r.dailyInvestGold), dailyEmployedBaseline: Math.floor(cleanNum(r.dailyEmployedBaseline)),
@@ -231,6 +239,19 @@ export function todaysDailyGoalIds(s: OpenGoalsState, dayKey: string): string[] 
 export function employmentGoalTarget(currentEmployed: number): number {
   return Math.max(20, Math.ceil(Math.max(0, currentEmployed) * 1.25));
 }
+/** Period ready ids expire unclaimed with their period (Ahmed
+ *  2026-12-15): only the interested player who presses collects.
+ *  Non-period ids (invest-500, alliance, invite-*) never expire. */
+export function pruneExpiredReady(ready: string[], nowMs: number): string[] {
+  const { dayKey: D, weekKey: W, monthKey: M } = openGoalPeriodKeys(nowMs);
+  return ready.filter((id) => {
+    const suffix = id.includes(':') ? id.slice(id.indexOf(':') + 1) : '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(suffix)) return suffix === D;
+    if (/^\d{4}-W\d{2}$/.test(suffix)) return suffix === W;
+    if (/^\d{4}-\d{2}$/.test(suffix)) return suffix === M;
+    return true;
+  });
+}
 export function recordOpenGoalEvent(prev: OpenGoalsState | undefined, ev: OpenGoalEvent, nowMs: number): { goals: OpenGoalsState; reward: OpenGoalReward } {
   const keys = openGoalPeriodKeys(nowMs);
   let g: OpenGoalsState = { ...(prev ? sanitizeOpenGoalsOnHydrate(prev) : createOpenGoalsState()) };
@@ -241,6 +262,7 @@ export function recordOpenGoalEvent(prev: OpenGoalsState | undefined, ev: OpenGo
   const seedAccountMs = g.accountCreatedMs;
   if (!g.accountCreatedMs && g.lastGoalMs === 0 && g.claimed.length === 0 && g.loginDaysMonth.length === 0) g = { ...g, accountCreatedMs: nowMs };
   g = { ...g, lastGoalMs: Math.max(g.lastGoalMs, nowMs) };
+  g = { ...g, ready: pruneExpiredReady(g.ready, nowMs) };
   if (g.dayKey !== keys.dayKey) { g = { ...g, dayKey: keys.dayKey, collectedDay: 0, tradePlayersDay: [], dailyActions: 0, dailyKinds: [], dailyKindCounts: {}, dailyLocalTrades: 0, dailyContracts: 0, dailyInvestGold: 0, dailyEmployedBaseline: Math.max(0, Math.floor(ev.employed ?? 0)), dailyGoalIds: dailyGoalSelection(keys.dayKey, seedAccountMs) }; }
   else if (!validDailyGoalIds(g.dailyGoalIds)) g = { ...g, dailyGoalIds: dailyGoalSelection(keys.dayKey, seedAccountMs) };
   if (g.weekKey !== keys.weekKey) { g = { ...g, weekKey: keys.weekKey, collectedWeek: 0 }; }
@@ -282,10 +304,14 @@ export function recordOpenGoalEvent(prev: OpenGoalsState | undefined, ev: OpenGo
     g = { ...g, inviteFriends: { ...g.inviteFriends, [fid]: { loginDays, hourDays } } };
   }
 
+  // Ahmed 2026-12-15: «استلم الجائزة» — completion NEVER pays by
+  // itself. It only marks the goal ready; reward + XP land on the
+  // player's press (claimOpenGoalReward), once, or expire with the
+  // period unpressed. The returned reward is therefore always empty.
   const reward = emptyReward();
-  const claim = (id: string, ok: boolean, apply: () => void, labelAr: string) => {
-    if (!ok || g.claimed.includes(id)) return;
-    g = { ...g, claimed: [...g.claimed, id].slice(-10000) }; apply(); reward.labelsAr.push(labelAr);
+  const claim = (id: string, ok: boolean, _apply: () => void, _labelAr: string) => {
+    if (!ok || g.claimed.includes(id) || g.ready.includes(id)) return;
+    g = { ...g, ready: [...g.ready, id].slice(-10000) };
   };
   const D = keys.dayKey, W = keys.weekKey, M = keys.monthKey;
   // Ahmed calibration (2026-12-13): he exaggerated; rewards stay
@@ -325,8 +351,8 @@ export function recordOpenGoalEvent(prev: OpenGoalsState | undefined, ev: OpenGo
   claim(`collect-month50:${M}`, g.collectedMonth >= 50000 && login18, () => { reward.coins += 5; reward.goldPerCitizen += 45; reward.diamonds += 2; }, 'هدف شهري: جمع 50000 مورد ودخول 18 يوماً — +5 عملات و+45 ذهب لكل مواطن و+2 ماس');
   claim(`employ:${M}`, (ev.employed ?? 0) >= g.employmentTarget, () => { reward.coins += 2; reward.goldPerCitizen += 1; }, `هدف شهري: توظيف ${g.employmentTarget} مواطناً — +2 عملة ملكية و+1 ذهب لكل مواطن`);
   claim(`trade-250-month:${M}`, g.tradePlayersMonth.length >= 250, () => { reward.diamonds += 3; }, 'هدف شهري: تجارة مع 250 لاعباً — +3 ماس');
-  if ((ev.allianceMembers ?? 0) > 3 && !g.allianceClaimed) {
-    g = { ...g, allianceClaimed: true }; reward.diamonds += 3; reward.labelsAr.push('هدف مرة واحدة: انضمام لتحالف فيه أكثر من 3 لاعبين — +3 ماس');
+  if ((ev.allianceMembers ?? 0) > 3 && !g.allianceClaimed && !g.ready.includes('alliance')) {
+    g = { ...g, ready: [...g.ready, 'alliance'].slice(-10000) };
   }
   claim('invest-500', g.investedGoldTotal >= 500, () => { reward.coins += 2; }, 'هدف: استثمار 500 ذهب في شعبك — +2 عملة ملكية');
   claim('invest-2000', g.investedGoldTotal >= 2000, () => { reward.diamonds += 1; }, 'هدف: استثمار 2000 ذهب في شعبك — +1 ماس');
@@ -349,6 +375,71 @@ export function recordOpenGoalEvent(prev: OpenGoalsState | undefined, ev: OpenGo
     'كود دعوة صديق: +3 ماس و+300 ذهب و+3 عملات ملكية و+3 ذهب لكل مواطن');
   return { goals: g, reward };
 }
+/** The press itself (Ahmed 2026-12-15): pays ONE ready goal, once.
+ *  A second press, an unready id, or an expired period id pays
+ *  nothing. Treasury coverage is the caller's gate: if it cannot
+ *  cover, the caller keeps the pre-press state so the goal stays
+ *  ready and claimable with the reason shown — never deducted,
+ *  never doubled. Reward amounts are the exact existing table. */
+export function claimOpenGoalReward(
+  prev: OpenGoalsState | undefined, claimId: string, nowMs: number,
+): { goals: OpenGoalsState; reward: OpenGoalReward; status: 'paid' | 'not-ready' | 'already' | 'expired' } {
+  const base = prev ? sanitizeOpenGoalsOnHydrate(prev) : createOpenGoalsState();
+  const ready = pruneExpiredReady(base.ready, nowMs);
+  const g: OpenGoalsState = { ...base, ready };
+  if (claimId === 'alliance' ? g.allianceClaimed : g.claimed.includes(claimId)) {
+    return { goals: g, reward: emptyReward(), status: 'already' };
+  }
+  if (!ready.includes(claimId)) {
+    return { goals: g, reward: emptyReward(), status: base.ready.includes(claimId) ? 'expired' : 'not-ready' };
+  }
+  const reward = emptyReward();
+  const baseId = claimId.split(':')[0];
+  const daily = DAILY_GOAL_POOL.find((d) => d.id === baseId && claimId.includes(':'));
+  if (daily) {
+    for (const [kind, amount] of daily.rewards) reward[kind] += amount;
+    reward.labelsAr.push(`هدف يومي${daily.optional ? ' اختياري' : ''}: ${daily.labelAr} — ${daily.rewards.map(([k, n]) => REWARD_LABEL[k](n)).join(' و')}${daily.id === 'play60' ? '، غير إجباري' : ''}`);
+  } else if (baseId === 'collect-week') {
+    reward.coins += 2; reward.goldPerCitizen += 1;
+    reward.labelsAr.push('هدف أسبوعي: جمع 2000 مورد — +2 عملة ملكية و+1 ذهب لكل مواطن');
+  } else if (baseId === 'collect-month35') {
+    reward.coins += 5; reward.goldPerCitizen += 45;
+    reward.labelsAr.push('هدف شهري: جمع 35000 مورد ودخول 22 يوماً — +5 عملات ملكية و+45 ذهب لكل مواطن');
+  } else if (baseId === 'collect-month50') {
+    reward.coins += 5; reward.goldPerCitizen += 45; reward.diamonds += 2;
+    reward.labelsAr.push('هدف شهري: جمع 50000 مورد ودخول 18 يوماً — +5 عملات و+45 ذهب لكل مواطن و+2 ماس');
+  } else if (baseId === 'employ') {
+    reward.coins += 2; reward.goldPerCitizen += 1;
+    reward.labelsAr.push(`هدف شهري: توظيف ${g.employmentTarget} مواطناً — +2 عملة ملكية و+1 ذهب لكل مواطن`);
+  } else if (baseId === 'trade-250-month') {
+    reward.diamonds += 3;
+    reward.labelsAr.push('هدف شهري: تجارة مع 250 لاعباً — +3 ماس');
+  } else if (claimId === 'invest-500') {
+    reward.coins += 2;
+    reward.labelsAr.push('هدف: استثمار 500 ذهب في شعبك — +2 عملة ملكية');
+  } else if (claimId === 'invest-2000') {
+    reward.diamonds += 1;
+    reward.labelsAr.push('هدف: استثمار 2000 ذهب في شعبك — +1 ماس');
+  } else if (claimId === 'alliance') {
+    reward.diamonds += 3;
+    reward.labelsAr.push('هدف مرة واحدة: انضمام لتحالف فيه أكثر من 3 لاعبين — +3 ماس');
+  } else if (baseId === 'invite-friend') {
+    reward.diamonds += 7; reward.goldPerCitizen += 10;
+    reward.labelsAr.push('هدف دعوة صديق: صديق دخل 15 يوماً وأكمل مهمة الساعة اليومية — +7 ماس و+10 ذهب لكل مواطن');
+  } else if (claimId === 'invite-code') {
+    reward.diamonds += 3; reward.goldFlat += 300; reward.coins += 3; reward.goldPerCitizen += 3;
+    reward.labelsAr.push('كود دعوة صديق: +3 ماس و+300 ذهب و+3 عملات ملكية و+3 ذهب لكل مواطن');
+  } else {
+    return { goals: g, reward: emptyReward(), status: 'not-ready' };
+  }
+  const goals: OpenGoalsState = {
+    ...g,
+    ready: ready.filter((id) => id !== claimId),
+    claimed: claimId === 'alliance' ? g.claimed : [...g.claimed, claimId].slice(-10000),
+    allianceClaimed: claimId === 'alliance' ? true : g.allianceClaimed,
+  };
+  return { goals, reward, status: 'paid' };
+}
 export function openGoalLines(g: OpenGoalsState | undefined, employed: number): string[] {
   const s = g ? sanitizeOpenGoalsOnHydrate(g) : createOpenGoalsState();
   return [
@@ -361,6 +452,18 @@ export function openGoalLines(g: OpenGoalsState | undefined, employed: number): 
   ];
 }
 
+/** Treasury cost of a goal reward in silver — the SAME formula the
+ *  reducer gates payment on, so the card's «الخزينة مش مكفية»
+ *  reason and the press outcome can never disagree. */
+export function openGoalRewardCostSilver(
+  reward: Pick<OpenGoalReward, 'coins' | 'goldPerCitizen' | 'silverPerCitizen'>,
+  citizens: number, coinPriceSilver: number,
+): number {
+  const perCitizenGold = reward.goldPerCitizen + reward.silverPerCitizen / 100;
+  const coinCents = Math.round(reward.coins * 100);
+  const coinReserveSilver = coinCents > 0 ? Math.ceil(coinCents * coinPriceSilver / 100) : 0;
+  return Math.round(perCitizenGold * 100) * Math.max(0, citizens) + coinReserveSilver;
+}
 /** V3.195 (احمد): every mission gets a FULL progress bar and a
  *  clear reward UI. Pure view over real recorded progress/rewards:
  *  percent + remaining + each requirement bar (compound monthly /
@@ -379,6 +482,10 @@ export interface OpenGoalCard {
   id: string; period: OpenGoalPeriod; labelAr: string;
   progress: number | null; target: number; rewardAr: string;
   claimed: boolean; optional?: boolean;
+  /** Completed, waiting for the player's press (Ahmed 2026-12-15). */
+  ready: boolean;
+  /** Exact claim ids the «استلم الجائزة» button may press. */
+  claimIds: string[];
   /** 0..100, bottleneck of all requirements; null only when the
    *  real progress source was not supplied (play clock). */
   percent: number | null;
@@ -411,11 +518,12 @@ export function openGoalCards(
     progressLabelAr = 'التقدم'
   ): OpenGoalCard => {
     const claimed = has(id);
-    const shown = claimed ? target
+    const ready = !claimed && pruneExpiredReady(s.ready, nowMs).includes(id);
+    const shown = claimed || ready ? target
       : progress === null ? null : Math.min(Math.floor(progress), target);
     const requirements = shown === null ? []
       : [req(progressLabelAr, shown, target), ...extraRequirements];
-    const percent = claimed ? 100
+    const percent = claimed || ready ? 100
       : requirements.length ? Math.min(...requirements.map((r) => r.percent)) : null;
     const remaining = shown === null ? null : Math.max(0, target - shown);
     const chips = rewards.map(([kind, amount]) => ({
@@ -425,9 +533,11 @@ export function openGoalCards(
       id, period, labelAr, progress: shown, target,
       rewardAr: chips.map((c) => c.labelAr).join(' و'),
       claimed, optional, percent, remaining,
+      ready, claimIds: ready ? [id] : [],
       statusAr: claimed ? 'تمت المكافأة ✓'
+        : ready ? 'اكتمل. اضغط استلم الجائزة.'
         : percent === null ? 'اختياري. يبدأ مع لعبك اليوم.'
-        : percent >= 100 ? 'اكتمل. الجائزة تنتظر مال الخزينة.'
+        : percent >= 100 ? 'اكتمل. اضغط استلم الجائزة.'
         : (() => { const left = requirements.find((r) => r.remaining > 0);
             return left ? `لسه باقي ${left.remaining.toLocaleString('en-US')} — ${left.labelAr}` : 'لسه ما اكتملش.'; })(),
       rewards: chips, requirements,
@@ -461,11 +571,19 @@ export function openGoalCards(
     card('invest-2000', 'challenge', 'استثمر 2000 ذهب في شعبك', s.investedGoldTotal, 2000, [['diamonds', 1]]),
     { ...card('alliance-once', 'challenge', 'انضم لتحالف فيه أكثر من 3 لاعبين', s.allianceClaimed ? 1 : 0, 1, [['diamonds', 3]]),
       id: 'alliance', claimed: s.allianceClaimed,
-      percent: s.allianceClaimed ? 100 : 0,
-      statusAr: s.allianceClaimed ? 'تمت المكافأة ✓ — مرة واحدة' : 'لسه ما انضميتش لتحالف أكبر من 3.' },
+      ready: !s.allianceClaimed && s.ready.includes('alliance'),
+      claimIds: !s.allianceClaimed && s.ready.includes('alliance') ? ['alliance'] : [],
+      percent: s.allianceClaimed || s.ready.includes('alliance') ? 100 : 0,
+      statusAr: s.allianceClaimed ? 'تمت المكافأة ✓ — مرة واحدة'
+        : s.ready.includes('alliance') ? 'اكتمل. اضغط استلم الجائزة.'
+        : 'لسه ما انضميتش لتحالف أكبر من 3.' },
     { ...card('invite-friend-progress', 'challenge', `صديق يدخل 15 يوم ويكمل ساعة اللعب (أنجزت ${inviteDone})`, inviteBest, 15, [['diamonds', 7], ['goldPerCitizen', 10]], false, [], 'أيام الصديق مع ساعة اللعب'),
       id: 'invite-friend', claimed: false,
-      statusAr: inviteDone > 0 ? `أنجزت ${inviteDone}. كررها مع صديق جديد.` : 'كل صديق يكملها له جائزة. بلا حد.' },
+      ready: s.ready.some((id) => id.startsWith('invite-friend:')),
+      claimIds: s.ready.filter((id) => id.startsWith('invite-friend:')),
+      percent: s.ready.some((id) => id.startsWith('invite-friend:')) ? 100 : pct(inviteBest, 15),
+      statusAr: s.ready.some((id) => id.startsWith('invite-friend:')) ? 'اكتمل. اضغط استلم الجائزة.'
+        : inviteDone > 0 ? `أنجزت ${inviteDone}. كررها مع صديق جديد.` : 'كل صديق يكملها له جائزة. بلا حد.' },
   ];
 }
 

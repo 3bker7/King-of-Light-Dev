@@ -206,6 +206,7 @@ export function sanitizePersonalGoalState(
     xp: clamp(r.xp, 100000000), // banked excess above next level is kept
     landsXpWatermark: typeof r.landsXpWatermark === 'number' && Number.isFinite(r.landsXpWatermark) ? Math.max(0, Math.floor(r.landsXpWatermark)) : undefined,
     totalXp: clamp(r.totalXp, 100000000),
+    readyClaim: r.readyClaim === true && chosen !== null,
   };
 }
 

@@ -1,10 +1,8 @@
 // V3.236 plain goals slice: daily/weekly/monthly/challenge/personal
 // goal texts in short simple Arabic only. No number, reward, XP or
 // level changed; progress bars and reward chips stay visible. There
-// is no manual claim button in the current mechanics (rewards claim
-// automatically, deferred only when the treasury cannot cover them),
-// so the visible reason a reward has not arrived is the card status
-// itself, tied to the same remaining-requirement condition.
+// V3.238 (Ahmed): rewards collect only by pressing «استلم الجائزة»;
+// completion alone pays nothing.
 import { readFileSync } from 'node:fs';
 import {
   createOpenGoalsState, openGoalCards, DAILY_GOAL_POOL,
@@ -15,7 +13,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
 
-ok(GAME_VERSION === 'V3.237', `version stamped V3.237 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.238', `version stamped V3.238 (${GAME_VERSION})`);
 
 const ui = readFileSync('src/components/Objectives.tsx', 'utf8');
 const goals = readFileSync('src/game/openGoals.ts', 'utf8');
@@ -29,7 +27,7 @@ for (const s of [
   'تحديات نادرة بماس. تحتها أهداف مستواك وهدفك الشخصي.',
   'الجائزة عند الإكمال', 'الجائزة وصلت',
   'هدفك الشخصي',
-  'اختر هدفًا يناسبك. إكماله يعطيك خبرة ترفع مستواك، ولعبك الحر مفتوح دائمًا.',
+  'اختر هدفًا يناسبك. لما يكمل اضغط «استلم الجائزة» عشان توصلك الخبرة، ولعبك الحر مفتوح دائمًا.',
   'خبرتك:', 'أجّل الهدف والعب بحرية',
 ]) ok(ui.includes(s), `plain goals ui: ${s}`);
 
@@ -43,7 +41,7 @@ for (const s of [
   'انضم لتحالف فيه أكثر من 3 لاعبين',
   'لسه ما انضميتش لتحالف أكبر من 3.',
   'كل صديق يكملها له جائزة. بلا حد.',
-  'اكتمل. الجائزة تنتظر مال الخزينة.',
+  'اكتمل. اضغط استلم الجائزة.',
   'لسه باقي',
 ]) ok(goals.includes(s), `plain goal label/status: ${s}`);
 
@@ -114,7 +112,7 @@ const doneUnclaimed = openGoalCards(
   { ...fresh, collectedWeek: 2000 }, 0, now, 0,
 ).find((c) => c.period === 'weekly')!;
 ok(doneUnclaimed.percent === 100 && !doneUnclaimed.claimed
-  && doneUnclaimed.statusAr === 'اكتمل. الجائزة تنتظر مال الخزينة.',
+  && doneUnclaimed.statusAr === 'اكتمل. اضغط استلم الجائزة.',
   `treasury-wait reason visible (${doneUnclaimed.statusAr})`);
 
 // Claimed: status says the reward arrived.

@@ -1,6 +1,6 @@
 import { CalendarDays, CalendarRange, CheckCircle2, ChevronDown, Circle, Coins, Gem, Gift, Lock, Sparkles, Swords, Target, Trophy, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { openGoalCards, type OpenGoalPeriod, type OpenGoalRewardKind } from '../game/openGoals';
+import { openGoalCards, openGoalRewardCostSilver, type OpenGoalPeriod, type OpenGoalRewardKind } from '../game/openGoals';
 import { realDayKey } from '../game/kingsCoin';
 import { objectiveDisplay } from '../game/objectiveDisplay';
 import { STRINGS, nameOrFallbackAr } from '../game/strings';
@@ -14,6 +14,9 @@ interface ObjectivesProps {
   onSelectObjective: (objectiveId: string) => void;
   onChoosePersonalGoal?: (category: string) => void;
   onDeferPersonalGoal?: () => void;
+  onClaimGoalReward?: (claimId: string) => void;
+  onClaimPersonalGoal?: () => void;
+  onClaimObjective?: (objectiveId: string) => void;
   embedded?: boolean;
 }
 
@@ -50,6 +53,9 @@ export function Objectives({
   onSelectObjective,
   onChoosePersonalGoal,
   onDeferPersonalGoal,
+  onClaimGoalReward,
+  onClaimPersonalGoal,
+  onClaimObjective,
   embedded = false,
 }: ObjectivesProps) {
   const currentObjectives = state.objectives.filter(
@@ -181,7 +187,7 @@ export function Objectives({
             {/* Reward UI: one chip per real reward part */}
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
               <span className={`inline-flex items-center gap-1 text-[11px] font-black ${c.claimed ? 'text-[#285E33]' : 'text-[#8A5F12]'}`}>
-                <Gift className="w-3.5 h-3.5" />{c.claimed ? 'الجائزة وصلت' : 'الجائزة عند الإكمال'}
+                <Gift className="w-3.5 h-3.5" />{c.claimed ? 'الجائزة وصلت' : c.ready ? 'الجائزة جاهزة — استلمها بنفسك' : 'الجائزة عند الإكمال'}
               </span>
               {c.rewards.map((r) => {
                 const Icon = rewardIcon(r.kind);
@@ -192,6 +198,28 @@ export function Objectives({
                 );
               })}
             </div>
+            {c.ready && c.claimIds.map((claimId) => {
+              const costSilver = openGoalRewardCostSilver(
+                { coins: c.rewards.find((r) => r.kind === 'coins')?.amount ?? 0,
+                  goldPerCitizen: c.rewards.find((r) => r.kind === 'goldPerCitizen')?.amount ?? 0,
+                  silverPerCitizen: c.rewards.find((r) => r.kind === 'silverPerCitizen')?.amount ?? 0 },
+                state.citizens.length, state.kingsCoin.priceSilver);
+              const treasurySilver = Math.floor(state.gold * 100) + Math.max(0, Math.floor(state.treasurySilver ?? 0));
+              const uncovered = costSilver > treasurySilver;
+              return (
+                <div key={claimId} className="mt-2">
+                  <button type="button" onClick={() => onClaimGoalReward?.(claimId)}
+                    className="w-full min-h-[44px] rounded-xl bg-[#14524A] hover:bg-[#0F423C] text-white text-sm font-black shadow transition-colors">
+                    استلم الجائزة
+                  </button>
+                  {uncovered && (
+                    <div className="mt-1 text-[11px] font-bold text-[#8A5F12]">
+                      الخزينة مش مكفية دلوقتي — الجائزة لسه قابلة للاستلام، اضغط تاني لما الخزينة تكفي.
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </li>
         ))}
       </ul>
@@ -263,6 +291,12 @@ export function Objectives({
                   </div>
                 )}
               </button>
+              {obj.rewardReady && (
+                <button type="button" onClick={() => onClaimObjective?.(obj.id)}
+                  className="mt-1 w-full min-h-[44px] rounded-xl bg-[#14524A] hover:bg-[#0F423C] text-white text-sm font-black shadow transition-colors">
+                  استلم الجائزة
+                </button>
+              )}
             </li>
           );
         })}
@@ -279,7 +313,7 @@ export function Objectives({
               مستواك {effLevel} — هدفك الشخصي
             </div>
             <div className="text-[11px] text-[#6F5C43] pb-1.5">
-              اختر هدفًا يناسبك. إكماله يعطيك خبرة ترفع مستواك، ولعبك الحر مفتوح دائمًا.
+              اختر هدفًا يناسبك. لما يكمل اضغط «استلم الجائزة» عشان توصلك الخبرة، ولعبك الحر مفتوح دائمًا.
             </div>
             <div className="mb-1.5">
               <div className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
@@ -305,6 +339,12 @@ export function Objectives({
                   <div className="h-full rounded-full bg-[#3E9B4F] transition-all duration-500"
                     style={{ width: `${Math.min(100, (personalGoalMetric(state, pg.chosen.category) / Math.max(1, pg.chosen.target)) * 100)}%` }} />
                 </div>
+                {pg.readyClaim && (
+                  <button type="button" onClick={() => onClaimPersonalGoal?.()}
+                    className="mt-2 w-full min-h-[44px] rounded-xl bg-[#14524A] hover:bg-[#0F423C] text-white text-sm font-black shadow transition-colors">
+                    استلم الجائزة
+                  </button>
+                )}
               </div>
             )}
             <ul className="space-y-1.5">

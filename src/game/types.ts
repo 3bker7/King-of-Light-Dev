@@ -772,6 +772,9 @@ export interface ObjectiveState {
   level: 1 | 2;
   completed: boolean;
   rewardGold: number;
+  /** Completed, gold waiting for «استلم الجائزة» (Ahmed
+   *  2026-12-15). Absent on old saves = already auto-paid. */
+  rewardReady?: boolean;
 }
 
 /** Infinite optional personal levels (احمد, 2026-12-09): generated from
@@ -810,6 +813,9 @@ export interface PersonalGoalState {
   /** Highest owned-land count already paid land-expansion XP;
    *  +100 XP per 10 NEW lands beyond it (never farmable by resale). */
   landsXpWatermark?: number;
+  /** Chosen goal completed, waiting for «استلم الجائزة» press
+   *  (Ahmed 2026-12-15). Personal goals never expire unpressed. */
+  readyClaim?: boolean;
 }
 
 /** One emergent accomplishment in the kingdom chronicle (السجل):

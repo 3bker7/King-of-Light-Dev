@@ -4028,6 +4028,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                 onSelectObjective={handleSelectObjective}
                 onChoosePersonalGoal={(category) => dispatch({ type: 'CHOOSE_PERSONAL_GOAL', category })}
                 onDeferPersonalGoal={() => dispatch({ type: 'DEFER_PERSONAL_GOAL' })}
+                onClaimGoalReward={(claimId) => dispatch({ type: 'CLAIM_GOAL_REWARD', claimId })}
+                onClaimPersonalGoal={() => dispatch({ type: 'CLAIM_PERSONAL_GOAL_REWARD' })}
+                onClaimObjective={(objectiveId) => dispatch({ type: 'CLAIM_OBJECTIVE_REWARD', objectiveId })}
                 embedded
               />
 

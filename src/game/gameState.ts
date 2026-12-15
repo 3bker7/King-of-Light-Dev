@@ -197,7 +197,7 @@ import {
   spendCoins,
 } from './kingsCoin';
 import { recordLevyLine } from './scenarioFund';
-import { ALLIANCE_GOAL_XP, createOpenGoalsState, openGoalPeriodKeys, recordOpenGoalEvent, sanitizeOpenGoalsOnHydrate, xpForClaimedGoal, type OpenGoalEvent } from './openGoals';
+import { ALLIANCE_GOAL_XP, claimOpenGoalReward, createOpenGoalsState, openGoalPeriodKeys, recordOpenGoalEvent, sanitizeOpenGoalsOnHydrate, xpForClaimedGoal, type OpenGoalEvent } from './openGoals';
 import {
   createScenarioState,
   observeScenarioDay,
@@ -1920,25 +1920,17 @@ function evaluateObjectivesAndProgression(state: GameState): GameState {
     completedIds.add(obj.id);
 
     const label = nameOrFallbackAr(STRINGS.objectives.items[obj.id], 'objective');
-    let grantPaid = 0;
-    if (obj.rewardGold > 0) {
-      const tx = transferGold(workingState, {
-        from: 'palace',
-        to: 'treasury',
-        amount: obj.rewardGold,
-        kind: 'objective',
-        labelAr: `منحة قصر الشعب — ${label}`,
-      });
-      workingState = tx.state;
-      grantPaid = tx.moved;
-    }
+    // Ahmed 2026-12-15: completion pays nothing by itself — the
+    // gold waits for the player's «استلم الجائزة» press, once.
     newToasts.push(
-      createToast(STRINGS.toasts.objectiveCompleted(label, grantPaid), 'success')
+      createToast(obj.rewardGold > 0
+        ? `اكتمل الهدف: ${label} — اضغط «استلم الجائزة» من الأهداف`
+        : STRINGS.toasts.objectiveCompleted(label, 0), 'success')
     );
     audioCounter += 1;
     pendingAudioCue = { id: audioCounter, cue: 'reward' };
     newlyCompletedIds.push(obj.id);
-    return { ...obj, completed: true };
+    return { ...obj, completed: true, rewardReady: obj.rewardGold > 0 };
   });
 
   // Never auto-open modals on state changes! Set clickable notice + toast instead.
@@ -2203,35 +2195,17 @@ function withEventRegistration(prev: GameState, next: GameState): GameState {
       );
     if (completedSomething) out = evaluated;
   }
-  // Infinite personal level: completion opens the next level, always.
+  // Personal goal (Ahmed 2026-12-15): completion NEVER pays by
+  // itself — it only becomes ready for «استلم الجائزة». XP lands
+  // on the press (CLAIM_PERSONAL_GOAL_REWARD), once. Personal
+  // goals never expire unpressed.
   const pg = out.personalGoal;
-  if (pg?.chosen && personalGoalMetric(out, pg.chosen.category) >= pg.chosen.target) {
-    // V3.95: a formal/personal level is shape only — it never grants
-    // reputation. Reputation moves solely by satisfaction + citizens'
-    // standing (people.ts) and defection consequences.
-    const xpGain = pg.chosen.xp ?? personalGoalXp(pg.chosen);
-    const granted = grantGoalXp(pg, xpGain, out.level);
+  if (pg?.chosen && !pg.readyClaim && personalGoalMetric(out, pg.chosen.category) >= pg.chosen.target) {
     out = {
       ...out,
-      level: granted.pg.level >= 2 ? 2 : out.level,
-      personalGoal: {
-        ...granted.pg,
-        chosen: null,
-        deferred: false,
-        history: [...pg.history, pg.chosen.category].slice(-24),
-        completed: pg.completed + 1,
-        interests: {
-          ...pg.interests,
-          [pg.chosen.category]: Math.min(10, (pg.interests?.[pg.chosen.category] ?? 0) + 3),
-        },
-      },
+      personalGoal: { ...pg, readyClaim: true },
       toasts: appendToasts(out.toasts, [
-        createToast(
-          granted.levelsGained > 0
-            ? `أنجزت هدفك الشخصي: ${pg.chosen.labelAr} — +${xpGain} خبرة وفتح المستوى ${granted.pg.level}، اختر هدفك التالي أو العب بحرية`
-            : `أنجزت هدفك الشخصي: ${pg.chosen.labelAr} — +${xpGain} خبرة نحو المستوى ${granted.pg.level + 1}، اختر هدفك التالي أو العب بحرية`,
-          'success'
-        ),
+        createToast(`اكتمل هدفك الشخصي: ${pg.chosen.labelAr} — اضغط «استلم الجائزة» من الأهداف`, 'success'),
       ]),
     };
   }
@@ -2555,6 +2529,9 @@ type GameActionBase =
   | { type: 'CLEAR_LEVEL2_COMPLETED_NOTICE' }
   | { type: 'CHOOSE_PERSONAL_GOAL'; category: string }
   | { type: 'DEFER_PERSONAL_GOAL' }
+  | { type: 'CLAIM_GOAL_REWARD'; claimId: string }
+  | { type: 'CLAIM_PERSONAL_GOAL_REWARD' }
+  | { type: 'CLAIM_OBJECTIVE_REWARD'; objectiveId: string }
   | { type: 'RECORD_OPEN_GOAL_EVENT'; event: OpenGoalEvent }
   | { type: 'TOGGLE_MUTE' }
   | { type: 'NEW_GAME' };
@@ -2685,7 +2662,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     // Session gate (anti-cheat): goals start only from a live tick
     // or an explicit world-layer event; actions timestamped by a
     // harness/offline path before any session claim nothing.
-    const sessionActive = goalNow !== null && (action.type === 'TICK' || action.type === 'RECORD_OPEN_GOAL_EVENT' || (next.openGoals?.loginDaysMonth ?? []).includes(openGoalPeriodKeys(goalNow).dayKey));
+    const sessionActive = goalNow !== null && (action.type === 'TICK' || action.type === 'RECORD_OPEN_GOAL_EVENT' || action.type === 'CLAIM_GOAL_REWARD' || (next.openGoals?.loginDaysMonth ?? []).includes(openGoalPeriodKeys(goalNow).dayKey));
     if (goalNow !== null && next !== state && sessionActive) {
       const employed = next.citizens.filter((c) => c.jobCubeId !== null && c.jobThemeId !== null).length;
       // Anti-cheat (Ahmed): goals count only OBSERVED success diffs,
@@ -2730,8 +2707,13 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         if (req) ev.investGold = req.totalCost;
       }
       const prevClaimed = new Set((next.openGoals?.claimed ?? []));
+      const prevReady = [...(next.openGoals?.ready ?? [])];
       const prevAlliance = next.openGoals?.allianceClaimed === true;
-      const recorded = recordOpenGoalEvent(next.openGoals, ev, goalNow);
+      // The press pays one ready goal; every other action only
+      // records progress/completion (ready), never a reward.
+      const recorded = action.type === 'CLAIM_GOAL_REWARD'
+        ? claimOpenGoalReward(next.openGoals, action.claimId, goalNow)
+        : recordOpenGoalEvent(next.openGoals, ev, goalNow);
       let goals = recorded.goals; let reward = recorded.reward;
       const perCitizenGold = reward.goldPerCitizen + reward.silverPerCitizen / SILVER_PER_GOLD;
       const coinCents = Math.round(reward.coins * 100);
@@ -2744,8 +2726,10 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const costSilver = Math.round(perCitizenGold * SILVER_PER_GOLD) * next.citizens.length + coinReserveSilver;
       const treasuryValueSilver = Math.floor(next.gold * SILVER_PER_GOLD) + Math.max(0, Math.floor(next.treasurySilver ?? 0));
       if (costSilver > treasuryValueSilver) {
-        goals = { ...goals, claimed: goals.claimed.filter((id) => prevClaimed.has(id)), allianceClaimed: prevAlliance };
-        reward = { coins: 0, goldPerCitizen: 0, silverPerCitizen: 0, diamonds: 0, goldFlat: 0, labelsAr: ['هدف مفتوح جاهز لكن الخزينة لا تغطي مكافأته الآن — مؤجل بلا خلق مال'] };
+        // Press with an uncovered treasury: nothing is deducted,
+        // nothing doubles — the goal stays ready and claimable.
+        goals = { ...goals, claimed: goals.claimed.filter((id) => prevClaimed.has(id)), ready: prevReady, allianceClaimed: prevAlliance };
+        reward = { coins: 0, goldPerCitizen: 0, silverPerCitizen: 0, diamonds: 0, goldFlat: 0, labelsAr: ['الخزينة مش مكفية جائزة الهدف دلوقتي — الجائزة لسه قابلة للاستلام، اضغط تاني لما الخزينة تكفي'] };
       }
       const paidPerCitizenSilver = reward === recorded.reward ? Math.round(perCitizenGold * SILVER_PER_GOLD) : 0;
       const paidCoinCents = reward === recorded.reward ? coinCents : 0;
@@ -2779,7 +2763,9 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         // No forced unlock: the wage levy starts only when the
         // village stands (monthly boundary rank), not on a goal.
         kingsCoin: paidCoinCents > 0 ? { ...next.kingsCoin, coinCents: next.kingsCoin.coinCents + paidCoinCents, reserveSilver: next.kingsCoin.reserveSilver + coinReserveSilver, lifetimeIssuedCents: next.kingsCoin.lifetimeIssuedCents + paidCoinCents } : next.kingsCoin,
-        toasts: reward.labelsAr.length || goalXp > 0 ? appendToasts(next.toasts, [
+        toasts: reward.labelsAr.length || goalXp > 0 || goals.ready.some((id) => !prevReady.includes(id)) ? appendToasts(next.toasts, [
+          ...(action.type !== 'CLAIM_GOAL_REWARD' && goals.ready.some((id) => !prevReady.includes(id))
+            ? [createToast('اكتمل هدف — اضغط «استلم الجائزة» من الأهداف عشان توصلك الجائزة', 'success')] : []),
           ...reward.labelsAr.map((t) => createToast(t, 'success')),
           ...(goalXp > 0 ? [createToast(xpGranted && xpGranted.levelsGained > 0
             ? `+${goalXp} خبرة من أهدافك — فتح المستوى ${xpGranted.pg.level}`
@@ -6671,6 +6657,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
 
     case 'CHOOSE_PERSONAL_GOAL': {
       const pg = state.personalGoal ?? createPersonalGoalState();
+      if (pg.readyClaim) return state; // collect the ready reward first
       const choice = personalGoalChoices(state).find(
         (c) => c.category === action.category
       );
@@ -6695,6 +6682,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
 
     case 'DEFER_PERSONAL_GOAL': {
       const pg = state.personalGoal ?? createPersonalGoalState();
+      if (pg.readyClaim) return state; // a ready reward is never lost by deferring
       return {
         ...state,
         personalGoal: {
@@ -6708,6 +6696,64 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
               }
             : pg.interests,
         },
+      };
+    }
+
+    case 'CLAIM_GOAL_REWARD':
+      // Payment itself runs in the open-goals post-pass below,
+      // gated by the treasury; this only marks the press.
+      return { ...state, openGoals: sanitizeOpenGoalsOnHydrate(state.openGoals) };
+
+    case 'CLAIM_PERSONAL_GOAL_REWARD': {
+      const pg = state.personalGoal ?? createPersonalGoalState();
+      if (!pg.chosen || !pg.readyClaim) return state;
+      const xpGain = pg.chosen.xp ?? personalGoalXp(pg.chosen);
+      const granted = grantGoalXp(pg, xpGain, state.level);
+      return {
+        ...state,
+        level: granted.pg.level >= 2 ? 2 : state.level,
+        personalGoal: {
+          ...granted.pg,
+          chosen: null,
+          deferred: false,
+          readyClaim: false,
+          history: [...pg.history, pg.chosen.category].slice(-24),
+          completed: pg.completed + 1,
+          interests: {
+            ...pg.interests,
+            [pg.chosen.category]: Math.min(10, (pg.interests?.[pg.chosen.category] ?? 0) + 3),
+          },
+        },
+        toasts: appendToasts(state.toasts, [
+          createToast(
+            granted.levelsGained > 0
+              ? `استلمت جائزة هدفك الشخصي: ${pg.chosen.labelAr} — +${xpGain} خبرة وفتح المستوى ${granted.pg.level}، اختر هدفك التالي أو العب بحرية`
+              : `استلمت جائزة هدفك الشخصي: ${pg.chosen.labelAr} — +${xpGain} خبرة نحو المستوى ${granted.pg.level + 1}، اختر هدفك التالي أو العب بحرية`,
+            'success'
+          ),
+        ]),
+      };
+    }
+
+    case 'CLAIM_OBJECTIVE_REWARD': {
+      const obj = state.objectives.find((o) => o.id === action.objectiveId);
+      if (!obj?.completed || !obj.rewardReady || obj.rewardGold <= 0) return state;
+      const label = nameOrFallbackAr(STRINGS.objectives.items[obj.id], 'objective');
+      const tx = transferGold(state, {
+        from: 'palace', to: 'treasury', amount: obj.rewardGold,
+        kind: 'objective', labelAr: `منحة قصر الشعب — ${label}`,
+      });
+      if (tx.moved <= 0) {
+        return { ...state, toasts: appendToasts(state.toasts, [
+          createToast('قصر الشعب مش مكفي جائزة الهدف دلوقتي — الجائزة لسه قابلة للاستلام', 'info'),
+        ]) };
+      }
+      return {
+        ...tx.state,
+        objectives: tx.state.objectives.map((o) => o.id === obj.id ? { ...o, rewardReady: false } : o),
+        toasts: appendToasts(tx.state.toasts, [
+          createToast(`استلمت جائزة الهدف: ${label} (+${tx.moved} ذهب)`, 'success'),
+        ]),
       };
     }
 
