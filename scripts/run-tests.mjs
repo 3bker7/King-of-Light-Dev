@@ -108,6 +108,7 @@ export const CURATED = [
   'tests/v3290-market-open-test.ts',
   'tests/v3291-build-click-reserve-rule-test.ts',
   'tests/v3292-alert-multiplicity-test.ts',
+  'tests/v3293-material-card-level1-test.ts',
 ];
 
 function allLegacy() {

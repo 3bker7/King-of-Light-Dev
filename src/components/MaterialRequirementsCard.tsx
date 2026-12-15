@@ -56,7 +56,6 @@ export function MaterialRequirementsCard({
   onOpenAlliance,
 }: MaterialRequirementsCardProps) {
   const [picked, setPicked] = useState<TradedResourceKey | null>(null);
-  if (level < 2 && !isDeveloper) return null;
 
   const def = THEMES[themeId];
   const matEntries = def.materialCosts
@@ -66,6 +65,36 @@ export function MaterialRequirementsCard({
     : [];
 
   if (matEntries.length === 0) return null;
+
+  // V3.293: a level-1 player sees the card and learns the four
+  // routes before they open — no silent absence. Materials are
+  // not required (and nothing is buyable here) until level 2;
+  // purchase logic and numbers are untouched.
+  if (level < 2 && !isDeveloper) {
+    return (
+      <div className="space-y-1.5" role="group" aria-label="خامات البناء">
+        <div className="flex items-center flex-wrap gap-1.5">
+          {matEntries.map(([res, needed]) => (
+            <span
+              key={res}
+              className="inline-flex items-center gap-1 px-2 py-1.5 min-h-[32px] rounded-md border border-[#E3D3AC] bg-[#FDF8EC] text-[11px] font-extrabold text-[#6F5C43] tabular-nums-latin"
+            >
+              <ResourceIcon resource={res} className="w-3.5 h-3.5 shrink-0" />
+              <span>{STRINGS.resources[res]}</span>
+              <span>
+                {warehouse[res] ?? 0}/{needed}
+              </span>
+            </span>
+          ))}
+        </div>
+        <p className="text-[11px] font-bold leading-relaxed text-[#6F5C43]">
+          الخامات دي تُطلب من المستوى ٢ — دلوقتي البناء من غيرها. من
+          المستوى ٢ تجيب الناقص بأربع طرق: بناء المنتج، شراء من
+          البورصة، طلب شراء في السوق، أو طلب من التحالف.
+        </p>
+      </div>
+    );
+  }
 
   const matCheck = checkMaterialCosts(warehouse, themeId, isDeveloper ? 2 : level);
   const missingItems: Partial<Record<TradedResourceKey, number>> = {};

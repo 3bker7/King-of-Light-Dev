@@ -217,9 +217,9 @@ export function BuildDock({
         const isSelected = activeBuildTheme === id;
         const isInspectedShort = inspectedShortTheme === id && isShortMaterials;
         const isPulsing = pulsingTheme === id;
+        // V3.293: level 1 sees the explanatory material card too.
         const hasMaterialEntries =
           !isLocked &&
-          (level >= 2 || isDeveloper) &&
           Boolean(
             def.materialCosts &&
               Object.values(def.materialCosts).some((v) => (v ?? 0) > 0)

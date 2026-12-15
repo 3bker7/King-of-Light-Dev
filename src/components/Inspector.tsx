@@ -2847,7 +2847,8 @@ export function Inspector({
               <p className="text-xs text-[#6F5C43] leading-relaxed">
                 {STRINGS.inspector.ownedSandHint}
               </p>
-              {(playerLevelFromState(state) >= 2 || isDeveloper) && (activeBuildTheme || inspectedShortTheme) && (
+              {/* V3.293: level 1 sees the explanatory material card too. */}
+              {(activeBuildTheme || inspectedShortTheme) && (
                 <div className="pt-2 border-t border-[#EFE3C5] space-y-1.5">
                   <div className="text-[11px] font-extrabold text-[#2B2118]">
                     متطلبات بناء{' '}
@@ -2978,8 +2979,7 @@ export function Inspector({
               ) : (
                 <div className="p-2.5 rounded-xl bg-[#F5EAD0] border border-dashed border-[#D3BE8F] space-y-2 text-[11px] font-bold text-[#6F5C43]">
                   <div>{STRINGS.inspector.emptyHalf}</div>
-                  {(playerLevelFromState(state) >= 2 || isDeveloper) &&
-                    (activeBuildTheme || inspectedShortTheme) && (
+                  {(activeBuildTheme || inspectedShortTheme) && (
                       <MaterialRequirementsCard
                         themeId={
                           (activeBuildTheme ?? inspectedShortTheme) as ThemeId
