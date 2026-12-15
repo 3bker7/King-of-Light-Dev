@@ -1,4 +1,8 @@
-import type { TaxPolicy, TaxPolicyMode } from './types';
+import type {
+  ProjectTaxStatement,
+  TaxPolicy,
+  TaxPolicyMode,
+} from './types';
 
 export const DEFAULT_TAX_POLICY: TaxPolicy = {
   mode: 'none',
@@ -137,4 +141,93 @@ export function projectTaxPolicyMonthlyImpact(
   if (safe.mode === 'none' || safe.percent <= 0 || gross === 0) return 0;
   const amount = Math.round((gross * safe.percent) / 100);
   return safe.mode === 'take' ? amount : -amount;
+}
+
+/**
+ * V3.306 — one honest tax-collection view for the project tax
+ * statement. The monthly settlement already measured due /
+ * compliance / collected / uncollected / reserve per project; this
+ * view only splits WHY part was not collected, from the same stored
+ * numbers: the compliance shortfall (due minus compliant due — the
+ * kingdom-wide compliance share, one percent for every project,
+ * never below 45%) and the reserve shortfall (compliant due minus
+ * collected — the owner's protected reserve is never taxed). Rows
+ * from older saves carry no compliant due, so their split is
+ * declared unknown, never guessed. Uncollected tax is not carried
+ * as a debt into next month and is never minted: next month's due
+ * is measured fresh (8 + 2 per actual employee). No tax number or
+ * collection logic changes here.
+ */
+export interface TaxCollectionView {
+  projects: number;
+  dueGold: number;
+  collectedGold: number;
+  uncollectedGold: number;
+  /** Uncollected because compliance is below 100%. */
+  complianceShortfallGold: number;
+  /** Uncollected because the owner's reserve is protected. */
+  reserveShortfallGold: number;
+  /** Uncollected whose split older saves did not record. */
+  unknownSplitGold: number;
+  linesAr: string[];
+}
+
+export function taxCollectionView(
+  statements: readonly ProjectTaxStatement[] | undefined
+): TaxCollectionView {
+  const rows = statements ?? [];
+  let dueGold = 0;
+  let collectedGold = 0;
+  let complianceShortfallGold = 0;
+  let reserveShortfallGold = 0;
+  let unknownSplitGold = 0;
+  for (const row of rows) {
+    dueGold += row.dueGold;
+    collectedGold += row.collectedGold;
+    if (typeof row.compliantDueGold === 'number') {
+      complianceShortfallGold += Math.max(0, row.dueGold - row.compliantDueGold);
+      reserveShortfallGold += Math.max(0, row.compliantDueGold - row.collectedGold);
+    } else {
+      unknownSplitGold += Math.max(0, row.dueGold - row.collectedGold);
+    }
+  }
+  const uncollectedGold = Math.max(0, dueGold - collectedGold);
+  const linesAr: string[] = [];
+  if (rows.length === 0) {
+    linesAr.push(
+      'مفيش مشاريع خاصة اتفرضت عليها ضريبة الشهر اللي فات، فمفيش جباية ولا غير محصّل.'
+    );
+  } else {
+    linesAr.push(
+      `المستحق ${dueGold} ذهب، اتحصّل فعلًا ${collectedGold} ذهب، وغير المحصّل ${uncollectedGold} ذهب.`
+    );
+    if (complianceShortfallGold > 0) {
+      linesAr.push(
+        `من غير المحصّل: ${complianceShortfallGold} ذهب بسبب نسبة الامتثال — نسبة واحدة للمملكة كلها على كل المشاريع، بتتأثر بروح الضريبة وقدرة الإدارة والإكراه، وأقلها 45%.`
+      );
+    }
+    if (reserveShortfallGold > 0) {
+      linesAr.push(
+        `ومن غير المحصّل: ${reserveShortfallGold} ذهب لأن احتياطي المالك محمي ومش بيتفرض عليه ضريبة أبدًا — الخصم من اللي فوق الاحتياطي بس.`
+      );
+    }
+    if (unknownSplitGold > 0) {
+      linesAr.push(
+        `و${unknownSplitGold} ذهب غير محصّل من كشف قديم مش مسجل سببه، فمش هنخمّن تقسيمه.`
+      );
+    }
+    linesAr.push(
+      'غير المحصّل مش بيترحّل دين للشهر الجاي ومش بيتصنع من العدم — مستحق كل شهر بيتحسب من جديد: 8 ذهب + 2 ذهب عن كل موظف فعلي.'
+    );
+  }
+  return {
+    projects: rows.length,
+    dueGold,
+    collectedGold,
+    uncollectedGold,
+    complianceShortfallGold,
+    reserveShortfallGold,
+    unknownSplitGold,
+    linesAr,
+  };
 }

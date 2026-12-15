@@ -1701,6 +1701,9 @@ export function runMonthlyProcessor(
           compliancePercent: Math.round(
             Math.max(0, Math.min(1, pathFx.taxCompliance)) * 100
           ),
+          compliantDueGold: Math.floor(
+            dueTax * Math.max(0, Math.min(1, pathFx.taxCompliance))
+          ),
           collectedGold: collected,
           uncollectedGold: dueTax - collected,
           reserveGold,

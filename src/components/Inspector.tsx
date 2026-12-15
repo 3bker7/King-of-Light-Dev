@@ -98,6 +98,7 @@ import {
 import {
   computeTaxMoodDelta,
   projectTaxPolicyMonthlyImpact,
+  taxCollectionView,
   TAX_POLICY_MAX_PERCENT,
   TAX_POLICY_MIN_PERCENT,
   TAX_POLICY_STEP,
@@ -1889,6 +1890,16 @@ export function Inspector({
               </div>
             </div>
 
+            {/* V3.306: honest wage-tax limits — withholding happens
+                before the wage reaches the citizen; the grant is
+                treasury money and tapers away for the rich. */}
+            <p className="text-[10px] font-bold text-[#6F5C43] leading-relaxed">
+              الضريبة بتتخصم من المرتب قبل ما يوصل للمواطن وبتروح
+              الخزنة. المنحة فلوس من الخزنة فوق المرتب، وبتقل كل ما
+              المواطن اغتنى وبتقف عند الأغنياء — ولو الخزنة مش
+              مكفية، المنحة بتقل على قد اللي فيها.
+            </p>
+
             <button
               type="button"
               disabled={!taxDirty}
@@ -2233,6 +2244,14 @@ export function Inspector({
                   كل مشروع: 8 ذهب + 2 ذهب عن كل موظف فعلي، والخصم من
                   مال المالك فوق احتياطيه فقط.
                 </div>
+                {/* V3.306: why part was not collected — compliance
+                    shortfall vs protected reserve, from the same
+                    stored statement numbers. */}
+                {taxCollectionView(
+                  state.lastMonthStats.projectTaxStatements
+                ).linesAr.map((line) => (
+                  <div key={line}>{line}</div>
+                ))}
                 {state.lastMonthStats.projectTaxStatements!.map((row) => (
                   <div
                     key={row.cubeId}

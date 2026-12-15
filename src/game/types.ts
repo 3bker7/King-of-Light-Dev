@@ -1985,6 +1985,10 @@ export interface ProjectTaxStatement {
   employees: number;
   dueGold: number;
   compliancePercent: number;
+  /** V3.306: due after the kingdom compliance share, before the
+   *  owner's protected reserve — splits uncollected into compliance
+   *  shortfall vs reserve shortfall. Absent on older saves. */
+  compliantDueGold?: number;
   collectedGold: number;
   uncollectedGold: number;
   reserveGold: number;

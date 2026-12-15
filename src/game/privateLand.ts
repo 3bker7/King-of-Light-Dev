@@ -708,6 +708,14 @@ export function sanitizeProjectTaxStatements(
       typeof row.themeId !== 'string' || !(row.themeId in THEMES)
     ) continue;
     const collectedGold = Math.min(collectedRaw, dueGold);
+    // V3.306: compliant due, when present, is clamped between what
+    // was collected and the full due; absent stays absent (older
+    // saves declare the split unknown instead of guessing it).
+    const compliantRaw = num(row.compliantDueGold);
+    const compliantDueGold =
+      compliantRaw === null
+        ? undefined
+        : Math.min(dueGold, Math.max(collectedGold, compliantRaw));
     rows.push({
       cubeId,
       themeId: row.themeId as ThemeId,
@@ -715,6 +723,7 @@ export function sanitizeProjectTaxStatements(
       employees,
       dueGold,
       compliancePercent: Math.min(100, compliancePercent),
+      ...(compliantDueGold !== undefined ? { compliantDueGold } : {}),
       collectedGold,
       uncollectedGold: dueGold - collectedGold,
       reserveGold,
