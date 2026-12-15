@@ -18,7 +18,7 @@ Requires Node 24 (pinned in `.nvmrc`; `engines` allows >=22.12 <25).
 ```sh
 npm ci          # frozen install; lockfiles must stay in sync
 npm run dev     # Vite dev server on port 3000
-npm test        # curated, exit-code-honest test suite (CI gate)
+npm test        # curated, exit-code-honest test suite (local gate)
 npm run lint    # tsc --noEmit
 npm run build   # lock-sync + import-closure gates, Vite build, version gate
 ```
@@ -57,9 +57,11 @@ reason.
 - `docs/` — design documents and audits, including
   `docs/audits/2026-12-14-collected-audit-reports-and-no-recurrence.md`
   (AUD-01…AUD-24 with causes, fixes and prevention rules).
-- `.github/workflows/ci.yml` — CI: frozen install, lock sync,
-  TypeScript, curated tests and production build on every push/PR,
-  plus an informational legacy-suite job that uploads its report.
+- CI — **not published yet**: there is no
+  `.github/workflows/ci.yml` on `main`, so no CI runs on push/PR.
+  The curated suite is a local gate (`npm test`, plus
+  `npm run lint` and `npm run build`) until a workflow is actually
+  published and seen running; only then may this README claim CI.
 
 ## Rules of the house
 
@@ -68,7 +70,8 @@ reason.
   Nothing is tuned to raise a pass rate, and a change that gains on
   one thing by losing on another is not a gain.
 - A push that changes game law updates its tests and documentation
-  in the same push. A red CI run blocks claiming a slice closed.
+  in the same push. A red local test run blocks claiming a
+  slice closed (and a red CI run will too, once CI is published).
 - Known dependency debt (AUD-22): `@google/genai`, `dotenv`,
   `express`, `motion`, `autoprefixer`, `esbuild` (direct) and
   `@types/express` have no imports in `src/`, `tests/`, `scripts/`

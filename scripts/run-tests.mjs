@@ -55,6 +55,7 @@ export const CURATED = [
   'tests/v3236-plain-goals-test.ts',
   'tests/v3237-plain-satisfaction-test.ts',
   'tests/v3238-claim-button-test.ts',
+  'tests/v3239-readme-ci-honesty-test.ts',
 ];
 
 function allLegacy() {
