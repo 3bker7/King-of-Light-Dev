@@ -16,7 +16,7 @@ import type { EmbassyAgreement } from '../src/net/worldTypes';
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.339', `version stamped V3.302 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.340', `version stamped V3.302 (${GAME_VERSION})`);
 
 const ag = (status: EmbassyAgreement['status'], extra: Partial<EmbassyAgreement> = {}): EmbassyAgreement => ({
   id: `host-${status}`, hostUid: 'host', guestUid: 'guest', status,
@@ -67,7 +67,7 @@ ok(view.statusAr(ag('active')).includes('ميزة السوق شغالة')
   && view.statusAr(ag('active', { priceSettled: true })).includes('اتسدد'),
   'active status separates privilege from consideration settlement');
 ok(view.catchupDueGold(ag('suspended', { feeArrearsMonths: 2 })) === 900
-  && view.statusAr(ag('suspended', { feeArrearsMonths: 2 })).includes('يدفع 900 ذهب')
+  && view.statusAr(ag('suspended', { feeArrearsMonths: 2 })).includes('900 ذهب')
   && view.statusAr(ag('suspended', { feeArrearsMonths: 2 })).includes('ميزة السوق واقفة'),
   'suspended catch-up is arrears plus current month');
 ok(view.statusAr(ag('dissolved')).includes('مفيش ميزة سوق'),
@@ -115,7 +115,7 @@ ok(overlay.includes('embassyAllianceView(agreements, worldInflationIndex)')
   && overlay.includes('allianceView.statusAr(ag)'),
   'overlay reads the one honest alliance view');
 ok(overlay.includes('إرسال الطلب مش بيخصم حاجة')
-  && overlay.includes('بلغت حد')
+  && overlay.includes('proposeGate.reasonAr')
   && overlay.includes('EMBASSY_MAX_PRICE'),
   'overlay names no-deduction, cap and price range');
 ok(!overlay.includes('التحالف النشط يمنح خصم 20% وإعفاء 5%'),

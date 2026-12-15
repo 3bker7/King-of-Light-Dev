@@ -13,9 +13,13 @@ import { useState } from 'react';
 import { STRINGS } from '../game/strings';
 import type { EmbassyPlotMarker } from '../game/types';
 import {
+  checkEmbassyAcceptance,
   EMBASSY_MAX_PRICE,
   EMBASSY_MIN_PRICE,
   embassyAllianceView,
+  embassyProposeGate,
+  embassyRequestFeePrivilegeView,
+  getWorldEpochMonth,
 } from '../net/worldEmbassies';
 import {
   MAX_EMBASSY_AGREEMENTS_PER_KINGDOM,
@@ -76,6 +80,20 @@ export function EmbassyOverlay({
 
   const allianceView = embassyAllianceView(agreements, worldInflationIndex);
   const currentFee = allianceView.currentFeeGold;
+  const requestFeePrivilegeView = embassyRequestFeePrivilegeView({
+    agreements,
+    myUid,
+    worldInflationIndex,
+    pendingPaymentGold: pendingEmbassyPaymentGold,
+    embassyPlotAgreementIds: embassyPlots.map((plot) => plot.agreementId),
+  });
+  const proposeGate = embassyProposeGate({
+    agreements,
+    myUid,
+    targetHostUid: effectiveTargetHostUid,
+    priceAgreed: priceOffer,
+    currentWorldMonth: getWorldEpochMonth(),
+  });
 
   const incomingPending = agreements.filter(
     (a) => a.hostUid === myUid && a.status === 'pending'
@@ -160,6 +178,16 @@ export function EmbassyOverlay({
             </p>
           </div>
 
+          {/* V3.340: one honest request/fee/privilege view */}
+          <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] text-[#4F3F2B] space-y-1 text-[11px] leading-relaxed">
+            <div className="font-extrabold text-[#2B2118]">
+              {requestFeePrivilegeView.titleAr}
+            </div>
+            {requestFeePrivilegeView.linesAr.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+          </div>
+
           {!isOnline && (
             <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] text-center font-bold text-[#6F5C43]">
               سجّل الدخول عبر «العالم المشترك» لإدارة السفارات والتحالفات.
@@ -198,7 +226,15 @@ export function EmbassyOverlay({
               <h3 className="font-extrabold text-[#2B2118]">
                 طلبات سفارة واردة ({incomingPending.length})
               </h3>
-              {incomingPending.map((ag) => (
+              {incomingPending.map((ag) => {
+                const acceptGate = checkEmbassyAcceptance(
+                  ag,
+                  myUid ?? '',
+                  agreements.filter(
+                    (a) => a.id !== ag.id && a.status !== 'dissolved'
+                  ).length
+                );
+                return (
                 <div
                   key={ag.id}
                   className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#C9962E] space-y-2"
@@ -217,7 +253,7 @@ export function EmbassyOverlay({
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      disabled={busy}
+                      disabled={busy || !acceptGate.ok}
                       onClick={() => onApprove(ag.id)}
                       className="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white font-extrabold transition-colors"
                     >
@@ -234,8 +270,14 @@ export function EmbassyOverlay({
                       <span>رفض</span>
                     </button>
                   </div>
+                  {!acceptGate.ok && (
+                    <p className="text-[11px] font-bold text-[#8A5F12]">
+                      {acceptGate.reasonAr}
+                    </p>
+                  )}
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
 
@@ -308,12 +350,12 @@ export function EmbassyOverlay({
                       )}
                       {isHost && !plot && (
                         <div className="text-[#8A5F12] font-bold">
-                          الاتفاقية نشطة بلا قطعة أرض مخصّصة حالياً لعدم توفر أرض حدودية فارغة.
+                          الاتفاقية قائمة بلا قطعة أرض مسجلة حاليًا؛ سبب غيابها مش مسجل فمش هيتخمن، والامتياز بيتحسب من حالة الاتفاقية مش من القطعة.
                         </div>
                       )}
                       {hasDissolveScheduled && (
                         <div className="text-[#8E2A1F] font-bold">
-                          تم طلب الحلّ — يسري عند الشهر {ag.dissolveEffectiveMonth} بعد استحقاق رسم الشهر الجاري.
+                          تم طلب الحلّ — يسري في معالجة شهر الضيف عند الشهر {ag.dissolveEffectiveMonth} بعد استحقاق رسم الشهر الجاري؛ لو الضيف غايب أو رقم غلاء العالم ما وصلش ممكن يتأخر.
                         </div>
                       )}
                     </div>
@@ -413,30 +455,16 @@ export function EmbassyOverlay({
               )}
               <button
                 type="button"
-                disabled={
-                  busy ||
-                  !effectiveTargetHostUid ||
-                  otherKingdoms.length === 0 ||
-                  nonDissolvedCount >= MAX_EMBASSY_AGREEMENTS_PER_KINGDOM ||
-                  priceOffer < EMBASSY_MIN_PRICE ||
-                  priceOffer > EMBASSY_MAX_PRICE
-                }
+                disabled={busy || !proposeGate.ok}
                 onClick={() => onPropose(effectiveTargetHostUid, priceOffer)}
                 className="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-40 text-white font-extrabold transition-colors"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>إرسال اقتراح السفارة</span>
               </button>
-              {(nonDissolvedCount >= MAX_EMBASSY_AGREEMENTS_PER_KINGDOM ||
-                priceOffer < EMBASSY_MIN_PRICE ||
-                priceOffer > EMBASSY_MAX_PRICE ||
-                otherKingdoms.length === 0) && (
+              {!proposeGate.ok && (
                 <p className="text-[11px] font-bold text-[#8A5F12]">
-                  {otherKingdoms.length === 0
-                    ? 'مفيش مملكة مضيفة متاحة دلوقتي.'
-                    : nonDissolvedCount >= MAX_EMBASSY_AGREEMENTS_PER_KINGDOM
-                      ? `بلغت حد ${MAX_EMBASSY_AGREEMENTS_PER_KINGDOM} سفارات غير منحلّة؛ حلّ واحدة الأول.`
-                      : `المقابل لازم يكون بين ${EMBASSY_MIN_PRICE} و${EMBASSY_MAX_PRICE} ذهب.`}
+                  {proposeGate.reasonAr}
                 </p>
               )}
               <p className="text-[11px] text-[#6F5C43]">

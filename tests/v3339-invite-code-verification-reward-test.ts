@@ -1,4 +1,4 @@
-// V3.339 — invite code/verification/reward honesty: one live view
+// V3.340 — invite code/verification/reward honesty: one live view
 // over the same open-goals state settings and the challenge cards
 // read. Defects pinned: a stored 'accepted' status with no ready
 // goal promised a claim press that pays nothing, and the friend
@@ -20,7 +20,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.339', `version stamped V3.339 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.340', `version stamped V3.340 (${GAME_VERSION})`);
 ok(INVITE_CODE_WINDOW_MS === 10 * 3600000
   && xpForClaimedGoal('invite-code') === 50
   && xpForClaimedGoal('invite-friend') === 300,

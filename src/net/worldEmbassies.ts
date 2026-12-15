@@ -299,7 +299,7 @@ export function embassyAllianceView(
       }
       if (agreement.status === 'suspended') {
         const catchup = catchupDueGold(agreement);
-        return `السفارة موقوفة لمتأخرات الرسوم وميزة السوق واقفة.${catchup !== null ? ` ترجع نشطة لما الضيف يدفع ${catchup} ذهب: المتأخرات والشهر الحالي.` : ' مبلغ الرجوع هيتعرف لما رقم غلاء العالم يوصل.'} عند 3 شهور تأخير تنحلّ.`;
+        return `السفارة موقوفة لمتأخرات الرسوم وميزة السوق واقفة.${catchup !== null ? ` مفيش زر دفع فوري؛ ترجع نشطة في معالجة شهر الضيف الجاية بس لو ذهب خزينته غطى ${catchup} ذهب: المتأخرات والشهر الحالي.` : ' مبلغ الرجوع هيتعرف لما رقم غلاء العالم يوصل.'} عند 3 شهور تأخير تنحلّ.`;
       }
       if (agreement.status === 'active') {
         return agreement.priceSettled
@@ -309,6 +309,198 @@ export function embassyAllianceView(
       return 'السفارة منحلّة ومفيش ميزة سوق منها.';
     },
   };
+}
+
+
+/**
+ * V3.340: one honest request/fee/privilege view over the same
+ * agreements, plots and pending host payment the overlay reads.
+ * Request: bilateral, host consent, suitable plot, 4 non-dissolved
+ * slots, nothing deducted on sending. Fee: guest-only, to the
+ * People's Palace, settled only inside the guest's monthly
+ * processing — there is no pay-now button, so a suspended embassy
+ * cannot be revived by a press today. Privilege: ACTIVE only,
+ * allied-only market listings at the 80% split; pending/suspended
+ * grant nothing, and no collective political alliance exists.
+ * No numbers change.
+ */
+export interface EmbassyRequestFeePrivilegeView {
+  titleAr: string;
+  incomingPending: number;
+  outgoingPending: number;
+  activeAsHost: number;
+  activeAsGuest: number;
+  suspendedCount: number;
+  dissolvedCount: number;
+  slotsUsed: number;
+  slotsFree: number;
+  currentFeeGold: number | null;
+  monthlyFeeAsGuestGold: number | null;
+  catchupDueAsGuestGold: number | null;
+  unsettledConsiderationAsGuestGold: number;
+  pendingCollectGold: number;
+  dissolveScheduledCount: number;
+  hostedWithoutPlotCount: number;
+  linesAr: string[];
+}
+
+export function embassyRequestFeePrivilegeView(input: {
+  agreements: readonly EmbassyAgreement[];
+  myUid: string | null;
+  worldInflationIndex: number | null;
+  pendingPaymentGold: number;
+  embassyPlotAgreementIds: readonly string[];
+}): EmbassyRequestFeePrivilegeView {
+  const mine = input.myUid
+    ? input.agreements.filter(
+        (a) => a.hostUid === input.myUid || a.guestUid === input.myUid
+      )
+    : [];
+  const incomingPending = mine.filter(
+    (a) => a.hostUid === input.myUid && a.status === 'pending'
+  ).length;
+  const outgoingPending = mine.filter(
+    (a) => a.guestUid === input.myUid && a.status === 'pending'
+  ).length;
+  const activeAsHost = mine.filter(
+    (a) => a.hostUid === input.myUid && a.status === 'active'
+  ).length;
+  const activeAsGuest = mine.filter(
+    (a) => a.guestUid === input.myUid && a.status === 'active'
+  ).length;
+  const suspended = mine.filter((a) => a.status === 'suspended');
+  const dissolvedCount = mine.filter((a) => a.status === 'dissolved').length;
+  const slotsUsed = mine.filter((a) => a.status !== 'dissolved').length;
+  const slotsFree = Math.max(
+    0,
+    MAX_EMBASSY_AGREEMENTS_PER_KINGDOM - slotsUsed
+  );
+  const currentFeeGold =
+    input.worldInflationIndex !== null &&
+    Number.isFinite(input.worldInflationIndex)
+      ? computeEmbassyFee(input.worldInflationIndex)
+      : null;
+  const guestLive = mine.filter(
+    (a) =>
+      a.guestUid === input.myUid &&
+      (a.status === 'active' || a.status === 'suspended')
+  );
+  const monthlyFeeAsGuestGold =
+    currentFeeGold === null ? null : currentFeeGold * guestLive.length;
+  const catchupDueAsGuestGold =
+    currentFeeGold === null
+      ? null
+      : guestLive
+          .filter((a) => a.status === 'suspended')
+          .reduce(
+            (sum, a) =>
+              sum +
+              currentFeeGold *
+                (Math.max(0, Math.floor(a.feeArrearsMonths)) + 1),
+            0
+          );
+  const unsettledConsiderationAsGuestGold = guestLive
+    .filter((a) => !a.priceSettled)
+    .reduce((sum, a) => sum + Math.max(0, Math.floor(a.priceAgreed)), 0);
+  const pendingCollectGold = Math.max(
+    0,
+    Math.floor(
+      Number.isFinite(input.pendingPaymentGold)
+        ? input.pendingPaymentGold
+        : 0
+    )
+  );
+  const dissolveScheduledCount = mine.filter(
+    (a) => a.status !== 'dissolved' && a.dissolveEffectiveMonth != null
+  ).length;
+  const plotIds = new Set(input.embassyPlotAgreementIds);
+  const hostedWithoutPlotCount = mine.filter(
+    (a) =>
+      a.hostUid === input.myUid &&
+      (a.status === 'active' || a.status === 'suspended') &&
+      !plotIds.has(a.id)
+  ).length;
+  const linesAr = [
+    `الطلب: وارد مستني موافقتك ${incomingPending}، ومرسل منك مستني المضيف ${outgoingPending}، ومقاعدك المستعملة ${slotsUsed} من ${MAX_EMBASSY_AGREEMENTS_PER_KINGDOM} (فاضي ${slotsFree}). إرسال الطلب مش بيخصم حاجة؛ مقابل التخصيص والاستضافة المعروض بين ${EMBASSY_MIN_PRICE} و${EMBASSY_MAX_PRICE} ذهب، والقبول يشترط أرضًا فارغة مناسبة عند المضيف وملكيتها تفضل له، والرفض يمنع إعادة الطلب لنفس المملكة لحد ما يعدي شهر عالمي كامل.`,
+    currentFeeGold !== null
+      ? `الرسم: الضيف بس يدفع ${currentFeeGold} ذهب شهريًا لقصر الشعب مش للمضيف (أساس ${EMBASSY_BASE_MONTHLY_FEE} بيتحرك مع غلاء العالم). رسم سفاراتك كضيف ${monthlyFeeAsGuestGold} ذهب في الشهر، وبيتخصم في معالجة شهرك بس — مفيش زر دفع فوري. تأخير شهرين يوقف الامتياز و3 شهور يحلّ السفارة، والرسم المدفوع مش بيترجع.`
+      : 'الرسم: لسه مش معروف لإن رقم غلاء العالم ما وصلش؛ مش هيتخصم رسم ولا يتحسب تأخير لحد ما يوصل، واللعبة مش هتخمنه. لما يتعرف، الضيف بس يدفعه لقصر الشعب في معالجة شهره، ومفيش زر دفع فوري.',
+    `المقابل والمتأخرات: مقابل لسه ما اتسددش عليك كضيف ${unsettledConsiderationAsGuestGold} ذهب، بيتسدد في معالجة الشهر لو ذهب الخزينة غطاه وبعدها المضيف يحصّله؛ ومستحقات استضافة جاهزة للتحصيل ليك ${pendingCollectGold} ذهب.${catchupDueAsGuestGold !== null && catchupDueAsGuestGold > 0 ? ` متأخرات رجوع سفاراتك الموقوفة ${catchupDueAsGuestGold} ذهب، وترجع نشطة في معالجة شهرك الجاية بس لو الخزينة غطتها.` : ''}`,
+    `الامتياز: نشطة عندك كمضيف ${activeAsHost} وكضيف ${activeAsGuest}، وموقوفة ${suspended.length} ومنحلّة ${dissolvedCount}. النشطة بس تفتح عروض «للحلفاء فقط» في سوق اللاعبين: المشتري الحليف يدفع 80% والبائع ياخد نفس الـ80% وقصر الشعب صفر بدل عمولته العادية 5%؛ المستنية والموقوفة مفيش منها امتياز، ومفيش خصم بورصة ولا دفاع مشترك ولا تحالف جماعي سياسي.`,
+    `الحلّ والأرض: طلبات حلّ مجدولة ${dissolveScheduledCount}، وبتسري في معالجة شهر الضيف بعد استحقاق رسم الشهر الجاري — لو الضيف غايب أو رقم الغلاء ما وصلش ممكن تتأخر عن معادها.${hostedWithoutPlotCount > 0 ? ` عندك ${hostedWithoutPlotCount} سفارة مستضافة بلا قطعة مسجلة حاليًا؛ سبب غيابها مش مسجل فمش هيتخمن، والامتياز بيتحسب من حالة الاتفاقية مش من القطعة.` : ''}`,
+  ];
+  return {
+    titleAr: 'السفارة والتحالف — طلب ورسم وامتياز',
+    incomingPending,
+    outgoingPending,
+    activeAsHost,
+    activeAsGuest,
+    suspendedCount: suspended.length,
+    dissolvedCount,
+    slotsUsed,
+    slotsFree,
+    currentFeeGold,
+    monthlyFeeAsGuestGold,
+    catchupDueAsGuestGold,
+    unsettledConsiderationAsGuestGold,
+    pendingCollectGold,
+    dissolveScheduledCount,
+    hostedWithoutPlotCount,
+    linesAr,
+  };
+}
+
+/**
+ * V3.340: every precondition for SENDING a proposal, named before
+ * the press — the button used to stay enabled for a kingdom with a
+ * pending/active pair or a rejection cooldown and only refuse after
+ * the press. Mirrors proposeEmbassy's own gates; no numbers change.
+ */
+export function embassyProposeGate(input: {
+  agreements: readonly EmbassyAgreement[];
+  myUid: string | null;
+  targetHostUid: string;
+  priceAgreed: number;
+  currentWorldMonth: number;
+}): EmbassyGateCheck {
+  if (!input.myUid) {
+    return { ok: false, reasonAr: 'سجّل الدخول عبر «العالم المشترك» الأول عشان تقترح سفارة' };
+  }
+  if (!input.targetHostUid) {
+    return { ok: false, reasonAr: 'مفيش مملكة مضيفة متاحة دلوقتي' };
+  }
+  if (input.targetHostUid === input.myUid) {
+    return { ok: false, reasonAr: 'لا يمكنك اقتراح سفارة مع مملكتك نفسها' };
+  }
+  const slotsUsed = input.agreements.filter(
+    (a) =>
+      (a.hostUid === input.myUid || a.guestUid === input.myUid) &&
+      a.status !== 'dissolved'
+  ).length;
+  if (slotsUsed >= MAX_EMBASSY_AGREEMENTS_PER_KINGDOM) {
+    return {
+      ok: false,
+      reasonAr: `بلغت حد ${MAX_EMBASSY_AGREEMENTS_PER_KINGDOM} سفارات غير منحلّة؛ حلّ واحدة الأول`,
+    };
+  }
+  if (
+    !Number.isInteger(input.priceAgreed) ||
+    input.priceAgreed < EMBASSY_MIN_PRICE ||
+    input.priceAgreed > EMBASSY_MAX_PRICE
+  ) {
+    return {
+      ok: false,
+      reasonAr: `المقابل لازم يكون بين ${EMBASSY_MIN_PRICE} و${EMBASSY_MAX_PRICE} ذهب`,
+    };
+  }
+  const pair = input.agreements.find(
+    (a) => a.hostUid === input.targetHostUid && a.guestUid === input.myUid
+  );
+  const pairCheck = canProposeEmbassyPair(pair, input.currentWorldMonth);
+  if (!pairCheck.ok) {
+    return { ok: false, reasonAr: pairCheck.reasonAr ?? 'يوجد طلب سفارة سابق مع هذه المملكة يمنع اقتراحًا جديدًا الآن' };
+  }
+  return { ok: true };
 }
 
 /**
