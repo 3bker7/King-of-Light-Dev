@@ -396,7 +396,7 @@ export const STRINGS = {
     // named separately from gold/material shortage so the player
     // knows whether to level up, save gold, or gather materials.
     lockedAtLevel: (n: number) => `مقفل — يُفتح في المستوى ${n}`,
-    notEnoughGoldFor: (n: number) => `الذهب مش مكفي — محتاج ${n} ذهب`,
+    notEnoughGoldFor: (n: number) => `ذهب الخزينة مش مكفي لوحده — محتاج ${n} ذهب والتمويل بيتحسب عند الوضع`,
     materialsShort: 'مواد ناقصة — اضغط عشان تشوف الحلول',
     flyToRocky: 'أقرب أرض صخرية',
     flyToProducer: (resName: string) => `اذهب لإنتاج ${resName}`,

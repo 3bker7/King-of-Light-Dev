@@ -2105,19 +2105,19 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     stockOpen,
   ]);
 
-  // Cancel active build theme if gold or materials (Level 2+) drop below its cost
-  // B22: the affordability check uses the derived build cost — the price
-  // the king will actually be charged — not the anchor.
+  // Cancel active build theme if materials (Level 2+) drop below its
+  // cost. Treasury gold alone no longer disarms it (V3.322): placement
+  // funding (treasury -> palace valve -> istisna) judges the derived
+  // cost at placement and refuses with its reason when uncovered.
   useEffect(() => {
     if (
       activeBuildTheme &&
-      (state.gold < derivedBuildCost(activeBuildTheme, state.prices) ||
-        !checkMaterialCosts(state.warehouse, activeBuildTheme, mainObjectiveLevel).ok)
+      !checkMaterialCosts(state.warehouse, activeBuildTheme, mainObjectiveLevel).ok
     ) {
       setActiveBuildTheme(null);
       setPulsingTheme(null);
     }
-  }, [activeBuildTheme, state.gold, state.warehouse, playerLevel]);
+  }, [activeBuildTheme, state.warehouse, playerLevel]);
 
   const staffing = useMemo(
     () => computeStaffing(state.cubes, state.population, state.citizens),

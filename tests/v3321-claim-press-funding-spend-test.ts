@@ -1,4 +1,4 @@
-// V3.321 — claim press / funding / spend honesty: one view in the
+// V3.322 — claim press / funding / spend honesty: one view in the
 // objectives panel declares that completion only readies a reward,
 // the press pays one goal once with the button locked, funding is
 // all-or-nothing from the treasury (per-citizen at claim-time
@@ -25,7 +25,7 @@ const ok = (c: boolean, m: string) => {
   if (!c) { failed++; console.log(`FAIL ${m}`); }
 };
 
-ok(GAME_VERSION === 'V3.321', `version stamped V3.321 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.322', `version stamped V3.322 (${GAME_VERSION})`);
 
 const T = Date.UTC(2026, 11, 15, 12);
 const { dayKey: D, monthKey: M } = openGoalPeriodKeys(T);

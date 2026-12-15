@@ -27,6 +27,7 @@ import { MaterialRequirementsCard } from './MaterialRequirementsCard';
 import { resolveLevelGate } from '../game/developerMode';
 import { ThemeIcon } from './ResourceIcon';
 import { BRIDGE_DEFS, type BridgeKind } from '../game/bridges';
+import { buildMenuLockReasonView } from '../game/buildMenu';
 
 interface BuildDockProps {
   gold: number;
@@ -191,6 +192,11 @@ export function BuildDock({
             <span className="block text-[11px] text-[#6F5528] mt-1">
               {def.descAr} — يتبني على البحر بس بين ضفتين
             </span>
+            {!affordable && (
+              <span className="block text-[10px] font-extrabold text-[#A63A2E] mt-1">
+                ذهب خزينتك مش مكفي — الكوبري محتاج {def.cost} ذهب من الخزينة بس
+              </span>
+            )}
           </button>
         );
       })}
@@ -204,6 +210,20 @@ export function BuildDock({
 
   const renderThemeCards = () => (
     <div className="space-y-1.5">
+      {openCategory && (
+        <div className="rounded-xl border border-[#C9962E] bg-[#FBF3DF] p-2.5 space-y-1">
+          <div className="text-[11px] font-extrabold text-[#8A5F12]">
+            قائمة البناء — مبنى وقفل وسبب
+          </div>
+          {buildMenuLockReasonView({
+            category: openCategory, level, isDeveloper, gold, warehouse, prices,
+          }).linesAr.map((line) => (
+            <div key={line} className="text-[10px] font-semibold text-[#6F5528]">
+              {line}
+            </div>
+          ))}
+        </div>
+      )}
       {openThemes.map((id) => {
         const def = THEMES[id];
         const isLocked = isThemeLocked(id);
@@ -245,12 +265,10 @@ export function BuildDock({
             <div className="flex items-stretch">
               <button
                 type="button"
-                disabled={isLocked || (!affordable && !isShortMaterials)}
+                disabled={isLocked}
                 onClick={() => handlePickTheme(id, isShortMaterials)}
                 className={`flex-1 min-w-0 text-right p-2.5 space-y-1.5 ${
-                  isLocked || (!affordable && !isShortMaterials)
-                    ? 'opacity-55 grayscale'
-                    : ''
+                  isLocked ? 'opacity-55 grayscale' : ''
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">

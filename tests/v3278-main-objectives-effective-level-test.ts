@@ -35,7 +35,7 @@ const mainObjectiveLevelFromState = (personalGoals as any).mainObjectiveLevelFro
   | ((s: GameState) => number)
   | undefined;
 
-check('version stamp V3.281', GAME_VERSION === 'V3.321', GAME_VERSION);
+check('version stamp V3.281', GAME_VERSION === 'V3.322', GAME_VERSION);
 check('one state helper exists', typeof playerLevelFromState === 'function');
 check('main-objective helper exists', typeof mainObjectiveLevelFromState === 'function');
 check('kingdom 2 + XP 1 reads level 2',

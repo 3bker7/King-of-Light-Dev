@@ -137,6 +137,7 @@ export const CURATED = [
   'tests/v3319-stars-trust-influence-test.ts',
   'tests/v3320-level-xp-unlock-honesty-test.ts',
   'tests/v3321-claim-press-funding-spend-test.ts',
+  'tests/v3322-build-menu-lock-reason-test.ts',
 ];
 
 function allLegacy() {
