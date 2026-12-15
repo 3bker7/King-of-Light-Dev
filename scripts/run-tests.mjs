@@ -94,6 +94,7 @@ export const CURATED = [
   'tests/v3276-citizen-reward-silver-save-test.ts',
   'tests/v3277-arrears-reason-fix-route-test.ts',
   'tests/v3278-main-objectives-effective-level-test.ts',
+  'tests/v3279-absence-forfeit-anchor-test.ts',
 ];
 
 function allLegacy() {

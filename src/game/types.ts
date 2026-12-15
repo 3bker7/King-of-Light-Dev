@@ -2958,6 +2958,11 @@ export interface GameState {
    * may not carry population below this floor until this day, giving
    * the returned king a declared grace period to repair causes. */
   trustedSavedAt?: number;
+  /** V3.279: the player forfeited an untrusted absence while no
+   * trusted timestamp was available. The old anchor is inert until
+   * the first later trusted sample establishes a new one; nothing
+   * before that sample may ever settle. */
+  absenceForfeitPendingAnchor?: boolean;
   absenceShieldFloor?: number;
   absenceShieldUntilDay?: number;
   toasts: ToastItem[];
@@ -3240,6 +3245,9 @@ export interface PersistedSaveData {
   /** V3.93 external-time anchor for this save. Absent = the save
    * cannot prove when it was written and grants no absence. */
   trustedSavedAt?: number;
+  /** V3.279: persisted forfeit mark — see GameState. Written only
+   * while true, so ordinary saves stay byte-identical. */
+  absenceForfeitPendingAnchor?: boolean;
   absenceShieldFloor?: number;
   absenceShieldUntilDay?: number;
   // Prompt 2 optional persisted fields (backward-compatible with v1/v2 saves)

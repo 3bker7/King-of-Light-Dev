@@ -32,6 +32,7 @@ export type AbsenceClockTrust =
   | 'untrusted-no-anchor'
   | 'untrusted-disconnected'
   | 'untrusted-clock-backward'
+  | 'forfeited-pending-anchor'
   | 'legacy-simulation';
 
 export interface TrustedTimeSample {
@@ -86,6 +87,10 @@ export function resolveAbsenceWindow(args: {
   deviceNowMs: number;
   trustedSample?: TrustedTimeSample | null;
   legacySimulation?: boolean;
+  /** V3.279: player already forfeited this window offline. The old
+   * anchor must never settle it; the first trusted sample after the
+   * forfeit becomes the new anchor and grants nothing before it. */
+  forfeitedPendingAnchor?: boolean;
 }): AbsenceWindow {
   const deviceNowMs = finiteMs(args.deviceNowMs) ?? 0;
   const lastSavedAtMs = finiteMs(args.lastSavedAtMs) ?? deviceNowMs;
@@ -107,6 +112,28 @@ export function resolveAbsenceWindow(args: {
       deviceElapsedSeconds,
       deviceSkewMs,
       declarationAr: 'محاكاة داخلية بزمن مُدخل صراحة، ليست تسوية غياب للاعب.',
+    };
+  }
+
+  if (args.forfeitedPendingAnchor) {
+    // The waiver already happened; reopening offline must not trap
+    // the player in the same gate, and the first trusted sample
+    // anchors from itself — never from the pre-waiver anchor, which
+    // would resurrect the waived window (V3.279 defect: 72h settled
+    // after an offline forfeit).
+    return {
+      trust: 'forfeited-pending-anchor',
+      trusted: false,
+      pending: false,
+      rawElapsedSeconds: 0,
+      elapsedSeconds: 0,
+      wasCapped: false,
+      deviceElapsedSeconds,
+      deviceSkewMs,
+      declarationAr:
+        serverNowMs !== null
+          ? 'دخلت دون احتساب الغيبة بقرارك، ولن تُحتسب المدة التي قبل أول وقت موثوق الآن. ثُبّتت نقطة الزمن الموثوقة من الآن، وأي غيبة بعدها تُحسب منها.'
+          : 'دخلت دون احتساب الغيبة بقرارك، ولن تُحتسب هذه المدة لاحقاً. أول وقت موثوق عند عودة الاتصال سيكون نقطة البداية، دون حساب ما قبلها.',
     };
   }
 

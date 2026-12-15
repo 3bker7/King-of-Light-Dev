@@ -1701,6 +1701,10 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
       Number.isFinite(saved.trustedSavedAt)
         ? Math.trunc(saved.trustedSavedAt)
         : undefined,
+    // V3.279: exact boolean only — a forged truthy value must not
+    // suppress a legitimate trusted absence.
+    absenceForfeitPendingAnchor:
+      saved.absenceForfeitPendingAnchor === true ? true : undefined,
     absenceShieldFloor:
       typeof saved.absenceShieldFloor === 'number' &&
       Number.isFinite(saved.absenceShieldFloor)
@@ -2650,6 +2654,10 @@ type GameActionBase =
   | { type: 'CLAIM_PERSONAL_GOAL_REWARD' }
   | { type: 'CLAIM_OBJECTIVE_REWARD'; objectiveId: string }
   | { type: 'RECORD_OPEN_GOAL_EVENT'; event: OpenGoalEvent }
+  // V3.279: player forfeits the pending untrusted absence. With a
+  // trusted timestamp the anchor moves to it at once; without one
+  // the pending-anchor mark waits for the first trusted sample.
+  | { type: 'FORFEIT_PENDING_ABSENCE'; trustedNowMs?: number | null }
   | { type: 'TOGGLE_MUTE' }
   | { type: 'NEW_GAME' };
 
@@ -6956,6 +6964,24 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
 
     case 'RECORD_OPEN_GOAL_EVENT':
       return { ...state, openGoals: sanitizeOpenGoalsOnHydrate(state.openGoals) };
+    case 'FORFEIT_PENDING_ABSENCE': {
+      // Progress is untouched; only the absence anchor decision is
+      // recorded. No invented time: offline, the mark waits for the
+      // first real trusted sample instead of stamping device time.
+      const trustedNowMs =
+        typeof action.trustedNowMs === 'number' &&
+        Number.isFinite(action.trustedNowMs) &&
+        action.trustedNowMs > 0
+          ? Math.trunc(action.trustedNowMs)
+          : null;
+      return trustedNowMs !== null
+        ? {
+            ...state,
+            trustedSavedAt: trustedNowMs,
+            absenceForfeitPendingAnchor: undefined,
+          }
+        : { ...state, absenceForfeitPendingAnchor: true };
+    }
     case 'TOGGLE_MUTE': {
       return { ...state, muted: !state.muted };
     }

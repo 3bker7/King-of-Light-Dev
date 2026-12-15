@@ -1190,6 +1190,49 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const handleAbsenceForfeit = () => {
     const gate = absenceGateRef.current;
     if (!gate) return;
+    // V3.279: record the waiver in the save BEFORE closing the gate.
+    // With trusted time known, the anchor moves to now; offline, the
+    // pending-anchor mark makes the first later trusted sample the
+    // anchor — the waived window can never settle on a later entry.
+    const trustedNow = trustedNowMs();
+    const forfeitedState =
+      trustedNow !== null
+        ? {
+            ...latestStateRef.current,
+            trustedSavedAt: trustedNow,
+            absenceForfeitPendingAnchor: undefined,
+          }
+        : {
+            ...latestStateRef.current,
+            absenceForfeitPendingAnchor: true,
+          };
+    if (!saveGameToStorage(forfeitedState)) {
+      // The waiver did not stick; keep the gate and say so plainly
+      // instead of claiming a decision the save never recorded.
+      setLocalSaveFailed(true);
+      setAbsenceGate({
+        ...gate,
+        status: 'untrusted',
+        report: gate.report
+          ? {
+              ...gate.report,
+              absence: gate.report.absence
+                ? {
+                    ...gate.report.absence,
+                    declarationAr:
+                      'تعذّر حفظ قرارك على هذا الجهاز، فلم يُسجَّل التنازل بعد. حرّر مساحة أو أعد المحاولة، أو أعد محاولة الاتصال.',
+                  }
+                : gate.report.absence,
+            }
+          : gate.report,
+      });
+      return;
+    }
+    setLocalSaveFailed(false);
+    dispatch({
+      type: 'FORFEIT_PENDING_ABSENCE',
+      trustedNowMs: trustedNow,
+    });
     absenceGateRef.current = null;
     setAbsenceGate(null);
     if (gate.report) {
@@ -1199,12 +1242,13 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           ? {
               ...gate.report.absence,
               declarationAr:
-                'دخلت دون احتساب الغيبة بقرارك، ولن تُحتسب هذه المدة لاحقاً. من الآن تُختم حفظاتك بساعة موثوقة عند الاتصال.',
+                trustedNow !== null
+                  ? 'دخلت دون احتساب الغيبة بقرارك، ولن تُحتسب هذه المدة لاحقاً. ثُبّتت نقطة الزمن الموثوقة من الآن، وأي غيبة بعدها تُحسب منها.'
+                  : 'دخلت دون احتساب الغيبة بقرارك، ولن تُحتسب هذه المدة لاحقاً. أول وقت موثوق عند عودة الاتصال سيكون نقطة البداية، دون حساب ما قبلها.',
             }
           : gate.report.absence,
       });
     }
-    saveGameToStorage(latestStateRef.current);
   };
 
   // Element 1.1: Subscribe to Firebase Auth ONLY when firebaseConfig is non-null

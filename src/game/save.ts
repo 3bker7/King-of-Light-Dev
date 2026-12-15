@@ -227,6 +227,14 @@ import { validateFreeSpaceForCandidate } from '../world3d/freeSpace';
 // by monotonic time. Device-clock deltas never grant absence.
 
 export function serializeGameState(state: GameState, now: number): PersistedSaveData {
+  // V3.93: stamp external time only for a real present-tense save.
+  // Internal simulations serialize at manufactured timestamps far
+  // from Date.now(); they must not inherit the player's anchor.
+  // V3.279: a fresh trusted stamp is extrapolated monotonically to
+  // this save moment — after any forfeit — so it resolves a pending
+  // forfeit mark instead of carrying it beside a live anchor.
+  const freshTrustedSavedAt =
+    Math.abs(now - Date.now()) <= 10 * 60_000 ? trustedNowMs() : null;
   const save: PersistedSaveData = {
     version: SAVE_VERSION,
     cubes: state.cubes,
@@ -284,15 +292,18 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
       : {}),
     muted: state.muted,
     lastSavedAt: now,
-    // V3.93: stamp external time only for a real present-tense save.
-    // Internal simulations serialize at manufactured timestamps far
-    // from Date.now(); they must not inherit the player's anchor.
-    ...(Math.abs(now - Date.now()) <= 10 * 60_000 && trustedNowMs() !== null
-      ? { trustedSavedAt: trustedNowMs() as number }
+    ...(freshTrustedSavedAt !== null
+      ? { trustedSavedAt: freshTrustedSavedAt }
       : typeof state.trustedSavedAt === 'number' &&
           Number.isFinite(state.trustedSavedAt)
         ? { trustedSavedAt: Math.trunc(state.trustedSavedAt) }
         : {}),
+    // V3.279: written only while the forfeit still awaits its first
+    // trusted anchor; a fresh stamp above resolves it (see header).
+    ...(state.absenceForfeitPendingAnchor === true &&
+    freshTrustedSavedAt === null
+      ? { absenceForfeitPendingAnchor: true }
+      : {}),
     ...((state.absenceShieldUntilDay ?? 0) >= state.day &&
     typeof state.absenceShieldFloor === 'number'
       ? {
@@ -996,12 +1007,17 @@ export function simulateOfflineProgress(
 } {
   const deviceNowMs = Math.trunc(options?.deviceNowMs ?? now);
   const legacySimulation = options?.legacySimulation ?? options === undefined;
+  // V3.279: only the exact persisted mark counts, and only on the
+  // player path — internal simulations manufacture their own window.
+  const forfeitedPendingAnchor =
+    !legacySimulation && saved.absenceForfeitPendingAnchor === true;
   const absenceWindow = resolveAbsenceWindow({
     lastSavedAtMs: saved.lastSavedAt,
     trustedSavedAtMs: saved.trustedSavedAt,
     deviceNowMs,
     trustedSample: options?.trustedSample ?? null,
     legacySimulation,
+    forfeitedPendingAnchor,
   });
   const rawElapsedSeconds = absenceWindow.rawElapsedSeconds;
   const wasCapped = absenceWindow.wasCapped;
@@ -1026,7 +1042,12 @@ export function simulateOfflineProgress(
       ...saved,
       lastSavedAt: deviceNowMs,
     };
-    if (absenceWindow.trusted && options?.trustedSample) {
+    if (forfeitedPendingAnchor && options?.trustedSample) {
+      // V3.279: first trusted sample after the waiver is the new
+      // anchor; everything before it stays waived forever.
+      restored.trustedSavedAt = options.trustedSample.serverNowMs;
+      delete restored.absenceForfeitPendingAnchor;
+    } else if (absenceWindow.trusted && options?.trustedSample) {
       restored.trustedSavedAt = options.trustedSample.serverNowMs;
     } else if (
       absenceWindow.trust === 'untrusted-no-anchor' &&
@@ -1037,12 +1058,16 @@ export function simulateOfflineProgress(
       restored.trustedSavedAt = options.trustedSample.serverNowMs;
     } else if (legacySimulation) {
       delete restored.trustedSavedAt;
+      delete restored.absenceForfeitPendingAnchor;
     }
+    // Forfeited + still offline: restored keeps the mark (spread
+    // above) and the inert old anchor; entry is not gated again.
     return {
       restored: stampSaveIntegrity(restored),
       awayReport:
-        absenceWindow.trust === 'untrusted-no-anchor' &&
-        absenceWindow.deviceElapsedSeconds >= AWAY_MODAL_MIN_SECONDS
+        (absenceWindow.trust === 'untrusted-no-anchor' &&
+          absenceWindow.deviceElapsedSeconds >= AWAY_MODAL_MIN_SECONDS) ||
+        (forfeitedPendingAnchor && options?.trustedSample)
           ? zeroAwayReport(absenceWindow)
           : null,
       absenceWindow,
@@ -2563,6 +2588,7 @@ export function simulateOfflineProgress(
     restored.trustedSavedAt = options.trustedSample.serverNowMs;
   } else if (legacySimulation) {
     delete restored.trustedSavedAt;
+    delete restored.absenceForfeitPendingAnchor;
   }
   if (!nextEconomyShadow) delete restored.economyShadow;
   // H5: Ensure derived `provinces` is NEVER carried through into persisted save data
