@@ -1,0 +1,24 @@
+--- a/src/ai/noor-brain/Kingdom.ts
++++ b/src/ai/noor-brain/Kingdom.ts
+@@ -163,7 +163,7 @@
+ }
+ 
+ // ===================================================================== the whole town
+-export interface Opts { seed: number; n: number; years: number; hardship: boolean; memory: boolean; kinAid: boolean; /** a man's own repeated failures may give him a reason to leave (default on) */ steer?: boolean; /** 'household' is the old purse rule; 'fertility' is the two-stage rule (EconomyFertility then EconomyBirthAuthorisation) */ growth?: 'household' | 'fertility' }
++export interface Opts { seed: number; n: number; years: number; hardship: boolean; memory: boolean; kinAid: boolean; /** a man's own repeated failures may give him a reason to leave (default on) */ steer?: boolean; /** 'household' is the old purse rule; 'fertility' is the two-stage rule (EconomyFertility then EconomyBirthAuthorisation) */ growth?: 'household' | 'fertility'; /** where a man looks for a wife: his own village, or the first village with an unmarried girl */ wifeSearch?: 'village' | 'next' }
+ interface P { rec: LifeRecord; m: Mind; female: boolean; mem: FailureMemory; craft: CraftState; hid: number | null; dad: Mind | null; mum: Mind | null; since: Record<MoveKind, number>; wealth: number; living: number; alive: boolean }
+ export interface Year { year: number; pop: number; births: number; deaths: number; moves: number; entries: number; faded: number; journeys: number; vetoes: number; returnsAfterDecay: number; badFailures: number }
+ /** The exposure audit: chances, then actions, then outcomes. A zero in 'chances' means the case went UNTESTED in this run, not that the mechanism failed. */
+@@ -241,7 +241,11 @@
+     for (const p of men) {
+       audit.marriageConsidered++;
+       if (p.hid !== null || p.m.age < 18 || p.m.age > 55 || p.living <= 0) { audit.menNotFree++; continue; }
+-      const girls = girlsByV.get(p.rec.village)!; if (!girls.length) { audit.menNoGirlsHere++; continue; }
++      let girls = girlsByV.get(p.rec.village)!;
++      if (!girls.length && o.wifeSearch === 'next') {
++        for (const v of VILLAGES) { const g = girlsByV.get(v.id)!; if (g.length) { girls = g; break; } }
++      }
++      if (!girls.length) { audit.menNoGirlsHere++; continue; }
+       const bride = girls[girls.length - 1];
+       const L: OwnLife = { age: p.m.age, tradeCarriedHere: true, fitHere: 1, crowdShareHere: 0.1, strength: p.rec.strength, skill: p.rec.skill, income: p.living, expenses: 8, wealth: p.wealth, standing: p.m.standing, married: false, inFathersHouse: p.m.age < 22, hasWork: true, wantReachable: true, wantPlaceChanged: false, kinElsewhere: false, spouseDies: false, curiosity: p.rec.curiosity, boredom: 0, yearsSince: p.since, draw: eraRng(eraHash(p.rec.id, o.seed, 8000 + y))() };
+       const e = enterHousehold(L, p.rec, p.m, p.dad, p.mum, bride.rec, bride.m, 0.6, o.seed);
