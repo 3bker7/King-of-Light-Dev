@@ -98,6 +98,12 @@ export class World {
    * can say who moved and never whose child did.
    */
   parent = new Int32Array(64).fill(-1);
+  /**
+   * A stable id for each person, so a track can follow him through a death that compacts the arrays. It is written
+   * once at birth and travels with him in the same pass as the ids and the parent link. Not part of the reference.
+   */
+  stable = new Int32Array(64).fill(-1);
+  private nextStable = 0;
   /** the gold door's ledger in live mode, null in parity mode: see EconomyGold.ts */
   gold: GoldLedger | null = null;
 
@@ -139,6 +145,7 @@ export class World {
     this.school_years = copy(this.school_years);
     this.man = copy(this.man);
     this.parent = copy(this.parent);
+    this.stable = copy(this.stable);
     this.cap = size;
   }
 
@@ -188,6 +195,7 @@ export class World {
     this.l_init[i] = p.cash + p.land * this.land_price + p.cap;
     this.man[i] = p.man ?? -1;
     this.parent[i] = p.parent ?? -1;
+    this.stable[i] = this.nextStable++;
     this.school_years[i] = p.schoolYears ?? 0;
     this.n += 1;
     return i;
