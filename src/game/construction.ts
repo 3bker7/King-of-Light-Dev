@@ -658,16 +658,28 @@ export function executeActivateIstisna(state: GameState): {
 } {
   const m = state.constructionIstisna;
   if (m.status === 'ready') {
-    return { state, success: false, errorAr: 'استصناع البناء مفعّلة بالفعل وجاهزة' };
-  }
-  if (m.status === 'active' || m.status === 'frozen') {
-    return { state, success: false, errorAr: 'يوجد عقد استصناع بناء قائم بالفعل' };
-  }
-  if (state.peoplesBank.gold <= BANK_RESERVE_FLOOR) {
     return {
       state,
       success: false,
-      errorAr: 'سيولة بنك الشعب لا تتجاوز احتياطيه — لا تمويل متاح حاليًا',
+      errorAr: 'استصناع البناء من بنك الشعب مفعّل وجاهز أصلًا — استخدمه من قائمة البناء',
+    };
+  }
+  if (m.status === 'active' || m.status === 'frozen') {
+    const remaining = Math.max(0, m.repayable - m.paidSoFar);
+    return {
+      state,
+      success: false,
+      errorAr: m.status === 'frozen'
+        ? `عقد استصناع بنك الشعب موقوف لتعثر الدفع، وباقي منه ${remaining} ذهب — سدّد الأقساط الأول`
+        : `عندك عقد استصناع قائم من بنك الشعب، باقي منه ${remaining} ذهب — كمّل سداده قبل تفعيل جديد`,
+    };
+  }
+  if (state.peoplesBank.gold <= BANK_RESERVE_FLOOR) {
+    const bankGold = Math.max(0, Math.floor(state.peoplesBank.gold));
+    return {
+      state,
+      success: false,
+      errorAr: `ذهب بنك الشعب ${bankGold} ذهب، واحتياطي البنك ${BANK_RESERVE_FLOOR} ذهب — محتاج ذهب البنك يزيد ${BANK_RESERVE_FLOOR + 1 - bankGold} ذهب على الأقل عشان الاستصناع يتفعّل`,
     };
   }
   return {
@@ -691,14 +703,25 @@ export function executeRepayIstisnaFull(state: GameState): {
 } {
   const m = state.constructionIstisna;
   if (m.status !== 'active' && m.status !== 'frozen') {
-    return { state, success: false, errorAr: 'لا يوجد عقد استصناع بناء قائم للسداد' };
+    return {
+      state,
+      success: false,
+      errorAr: m.status === 'ready'
+        ? 'استصناع بنك الشعب جاهز بس لسه ما اتعملش بيه عقد — مفيش مبلغ تدفعه دلوقتي'
+        : 'مفيش عقد استصناع قائم من بنك الشعب تدفعه دلوقتي',
+    };
   }
   const remaining = m.repayable - m.paidSoFar;
   if (remaining <= 0) {
-    return { state, success: false, errorAr: 'العقد مسدَّد بالكامل بالفعل' };
+    return { state, success: false, errorAr: 'عقد استصناع بنك الشعب اتدفع كله أصلًا — مفيش باقي تدفعه' };
   }
   if (state.gold < remaining) {
-    return { state, success: false, errorAr: 'ذهب الخزينة غير كافٍ لسداد كامل الاستصناع' };
+    const treasuryGold = Math.max(0, Math.floor(state.gold));
+    return {
+      state,
+      success: false,
+      errorAr: `باقي استصناع بنك الشعب ${remaining} ذهب، وذهبك ${treasuryGold} ذهب — ناقصك ${remaining - treasuryGold} ذهب عشان تدفع الكل`,
+    };
   }
   const tx = transferGold(state, {
     from: 'treasury',
@@ -709,7 +732,12 @@ export function executeRepayIstisnaFull(state: GameState): {
     exact: true,
   });
   if (!tx.ok) {
-    return { state, success: false, errorAr: 'ذهب الخزينة غير كافٍ لسداد كامل الاستصناع' };
+    const treasuryGold = Math.max(0, Math.floor(state.gold));
+    return {
+      state,
+      success: false,
+      errorAr: `باقي استصناع بنك الشعب ${remaining} ذهب، وذهبك ${treasuryGold} ذهب — ناقصك ${Math.max(0, remaining - treasuryGold)} ذهب عشان تدفع الكل`,
+    };
   }
   // Settlement releases any pledge and grows the king's credit record.
   const cubes =

@@ -879,6 +879,43 @@ export function processBankMonth(
 // ============================================================================
 // B2 & B3. REDUCER ACTIONS: TAKE_LOAN, REPAY_LOAN_FULL, BUYBACK_CUBE
 // ============================================================================
+/**
+ * V3.297 — the actual reason one chosen plot cannot secure the
+ * People's Palace qard hasan, in the same exclusion order as
+ * isEligibleCollateralCube. Display only: eligibility itself is
+ * unchanged, and a null answer means the plot is eligible.
+ */
+export function collateralIneligibleReasonAr(
+  state: GameState,
+  cubeId: number
+): string | null {
+  const cube = state.cubes[cubeId];
+  if (!cube) return 'الأرض المختارة مش موجودة — شيلها واختار أرض ملكك تنفع للرهن';
+  const title = STRINGS.inspector.cubeTitle(cube.row, cube.col);
+  const palace = findPalaceCube(state.cubes);
+  const palaceCubeId = palace ? palace.id : null;
+  const campCubeId = state.camp?.cubeId ?? null;
+  const embassyCubeIds =
+    state.embassyPlots && state.embassyPlots.length > 0
+      ? new Set(state.embassyPlots.map((plot) => plot.cubeId))
+      : undefined;
+  if (isEligibleCollateralCube(state.cubes, cube, palaceCubeId, campCubeId, embassyCubeIds)) {
+    return null;
+  }
+  if (cube.owner !== 'player') return `${title} مش ملكك — اختار أرض ملكك للرهن`;
+  const themes = [cube.themeId, cube.secondThemeId];
+  if (themes.includes('palace') || cube.id === palaceCubeId) return `${title} عليها قصر الملك — القصر ما يترهنش، اختار أرض تانية`;
+  if (themes.includes('diamond_shop') || themes.includes('signal_tower')) return `${title} عليها معلم ملكي ما يترهنش — اختار أرض تانية`;
+  if (themes.includes('cemetery')) return `${title} عليها مقبرة — المقابر ما تترهنش، اختار أرض تانية`;
+  if (cube.residenceRight != null) return `${title} عليها حق سكن محمي — ما تنفعش للرهن، اختار أرض تانية`;
+  if (cube.id === campCubeId) return `${title} عليها المعسكر — ما ينفعش للرهن، اختار أرض تانية`;
+  if (embassyCubeIds?.has(cube.id)) return `${title} أرض سفارة — ما تنفعش للرهن، اختار أرض تانية`;
+  if (cube.privateOwnerId != null) return `${title} ملك مواطن مش ملكك — اختار أرض ملكك للرهن`;
+  if (cube.collateralLoanId != null) return `${title} مرهونة أصلًا — حرّرها الأول أو اختار أرض تانية`;
+  if (cube.isRocky && cube.themeId === null && cube.secondThemeId === null) return `${title} أرض صخرية فاضية — ما تنفعش للرهن، اختار أرض تانية`;
+  return `${title} ما تنفعش للرهن — شيلها واختار أرض ملكك فاضية من الرهن`;
+}
+
 export function executeTakeLoan(
   state: GameState,
   action: {
@@ -890,21 +927,50 @@ export function executeTakeLoan(
   const principal = Math.floor(action.principal);
   const maxLoanVal = getMaxLoan(state.bankTrust);
 
-  if (principal < MIN_LOAN || principal > maxLoanVal) {
-    return { state, success: false, errorAr: 'مبلغ القرض خارج الحد المسموح' };
+  if (principal < MIN_LOAN) {
+    return {
+      state,
+      success: false,
+      errorAr: `أقل قرض حسن من قصر الشعب ${MIN_LOAN} ذهب — زوّد المبلغ ${MIN_LOAN - principal} ذهب`,
+    };
+  }
+  if (principal > maxLoanVal) {
+    return {
+      state,
+      success: false,
+      errorAr: `أكبر قرض حسن دلوقتي ${maxLoanVal} ذهب بثقة قصر الشعب ${Math.max(0, Math.min(100, Math.floor(state.bankTrust)))}٪ — قلّل المبلغ ${principal - maxLoanVal} ذهب أو ارفع الثقة بالسداد في معاده`,
+    };
   }
   if (!LOAN_TERMS.includes(action.termMonths as any)) {
-    return { state, success: false, errorAr: 'مدة القرض مش صح' };
+    return {
+      state,
+      success: false,
+      errorAr: `مدة القرض الحسن لازم تكون ${LOAN_TERMS.join(' أو ')} شهر — اختار مدة منها`,
+    };
   }
-  if (state.bankLoans.some((l) => l.status === 'active')) {
-    return { state, success: false, errorAr: 'عندك قرض قائم أصلًا' };
+  const activeLoan = state.bankLoans.find((l) => l.status === 'active');
+  if (activeLoan) {
+    const remaining = Math.max(0, activeLoan.repayable - activeLoan.paidSoFar);
+    return {
+      state,
+      success: false,
+      errorAr: `عندك قرض حسن قائم من قصر الشعب، باقي منه ${remaining} ذهب — سدّده الأول قبل قرض جديد`,
+    };
   }
   if (!Array.isArray(action.collateralCubeIds) || action.collateralCubeIds.length === 0) {
-    return { state, success: false, errorAr: 'يجب اختيار أراضٍ مرهونة' };
+    return {
+      state,
+      success: false,
+      errorAr: `اختار أرض ملكك للرهن قيمتها ${principal} ذهب على الأقل قبل طلب القرض الحسن`,
+    };
   }
   const uniqueIds = new Set(action.collateralCubeIds);
   if (uniqueIds.size !== action.collateralCubeIds.length) {
-    return { state, success: false, errorAr: 'تكرار في اختيار الأراضي المرهونة' };
+    return {
+      state,
+      success: false,
+      errorAr: 'في أرض مختارة أكتر من مرة للرهن — سيب كل أرض مرة واحدة بس',
+    };
   }
 
   const palace = findPalaceCube(state.cubes);
@@ -928,7 +994,11 @@ export function executeTakeLoan(
         embassyCubeIds
       )
     ) {
-      return { state, success: false, errorAr: 'أرض من المختارة ما تنفعش للرهن' };
+      return {
+        state,
+        success: false,
+        errorAr: collateralIneligibleReasonAr(state, cid) ?? 'أرض من المختارة ما تنفعش للرهن — شيلها واختار أرض ملكك فاضية من الرهن',
+      };
     }
     collateralTotalValue += getCollateralCubeValue(
       state.cubes,
@@ -938,10 +1008,21 @@ export function executeTakeLoan(
   }
 
   if (collateralTotalValue < principal) {
-    return { state, success: false, errorAr: 'قيمة الأرض المرهونة أقل من القرض' };
+    return {
+      state,
+      success: false,
+      errorAr: `قيمة الأرض المختارة للرهن ${collateralTotalValue} ذهب، والقرض ${principal} ذهب — ناقص رهن بقيمة ${principal - collateralTotalValue} ذهب، اختار أرض تانية أو قلّل القرض`,
+    };
   }
   if (state.palaceOfPeople.gold < principal) {
-    return { state, success: false, errorAr: 'ذهب قصر الشعب مش مكفي القرض ده' };
+    const palaceGold = Math.max(0, Math.floor(state.palaceOfPeople.gold));
+    return {
+      state,
+      success: false,
+      errorAr: palaceGold >= MIN_LOAN
+        ? `ذهب قصر الشعب ${palaceGold} ذهب، والقرض ${principal} ذهب — ناقص ${principal - palaceGold} ذهب، قلّل القرض لـ${palaceGold} ذهب أو استنى ذهب القصر يزيد`
+        : `ذهب قصر الشعب ${palaceGold} ذهب، وأقل قرض حسن ${MIN_LOAN} ذهب — استنى ذهب القصر يزيد ${MIN_LOAN - palaceGold} ذهب على الأقل`,
+    };
   }
 
   const loanId = `loan-${state.totalMonths}-${Date.now()}`;
@@ -975,7 +1056,12 @@ export function executeTakeLoan(
     exact: true,
   });
   if (!tx.ok) {
-    return { state, success: false, errorAr: 'ذهب قصر الشعب مش مكفي القرض ده' };
+    const palaceGold = Math.max(0, Math.floor(state.palaceOfPeople.gold));
+    return {
+      state,
+      success: false,
+      errorAr: `ذهب قصر الشعب ${palaceGold} ذهب ما كفاش قرض ${principal} ذهب — قلّل القرض أو استنى ذهب القصر يزيد ${Math.max(0, principal - palaceGold)} ذهب`,
+    };
   }
 
   return {
@@ -995,12 +1081,16 @@ export function executeRepayLoanFull(state: GameState): {
 } {
   const activeLoan = state.bankLoans.find((l) => l.status === 'active');
   if (!activeLoan) {
-    return { state, success: false, errorAr: 'مفيش قرض قائم تدفعه' };
+    return { state, success: false, errorAr: 'مفيش قرض حسن قائم من قصر الشعب تدفعه دلوقتي' };
   }
 
   const remaining = activeLoan.repayable - activeLoan.paidSoFar;
   if (state.gold < remaining) {
-    return { state, success: false, errorAr: 'ذهبك مش مكفي تدفع القرض كله' };
+    return {
+      state,
+      success: false,
+      errorAr: `باقي القرض الحسن لقصر الشعب ${remaining} ذهب، وذهبك ${Math.max(0, Math.floor(state.gold))} ذهب — ناقصك ${remaining - Math.max(0, Math.floor(state.gold))} ذهب عشان تدفع الكل`,
+    };
   }
 
   const collateralSet = new Set(activeLoan.collateralCubeIds);
@@ -1032,7 +1122,11 @@ export function executeRepayLoanFull(state: GameState): {
       exact: true,
     });
     if (!tx.ok) {
-      return { state, success: false, errorAr: 'ذهبك مش مكفي تدفع القرض كله' };
+      return {
+      state,
+      success: false,
+      errorAr: `باقي القرض الحسن لقصر الشعب ${remaining} ذهب، وذهبك ${Math.max(0, Math.floor(state.gold))} ذهب — ناقصك ${remaining - Math.max(0, Math.floor(state.gold))} ذهب عشان تدفع الكل`,
+    };
     }
     nextState = tx.state;
   }
@@ -1054,12 +1148,20 @@ export function executeBuybackCube(
 ): { state: GameState; success: boolean; errorAr?: string } {
   const cube = state.cubes[cubeId];
   if (!cube || cube.owner !== 'bank') {
-    return { state, success: false, errorAr: 'الأرض دي مش عند بنك الشعب' };
+    return {
+      state,
+      success: false,
+      errorAr: 'الأرض دي مش عند بنك الشعب دلوقتي — الاسترداد بس لأرض اشتراها البنك بعد تعثر قرض حسن',
+    };
   }
 
   const askPrice = getBankCubeAskPrice(state.cubes, cube, state.totalMonths);
   if (state.gold < askPrice) {
-    return { state, success: false, errorAr: 'ذهبك مش مكفي تسترد الأرض' };
+    return {
+      state,
+      success: false,
+      errorAr: `سعر استرداد الأرض من بنك الشعب ${askPrice} ذهب، وذهبك ${Math.max(0, Math.floor(state.gold))} ذهب — ناقصك ${askPrice - Math.max(0, Math.floor(state.gold))} ذهب`,
+    };
   }
 
   const nextCubes = state.cubes.map((c) =>
@@ -1083,7 +1185,11 @@ export function executeBuybackCube(
     exact: true,
   });
   if (!tx.ok) {
-    return { state, success: false, errorAr: 'ذهبك مش مكفي تسترد الأرض' };
+    return {
+      state,
+      success: false,
+      errorAr: `سعر استرداد الأرض من بنك الشعب ${askPrice} ذهب، وذهبك ${Math.max(0, Math.floor(state.gold))} ذهب — ناقصك ${askPrice - Math.max(0, Math.floor(state.gold))} ذهب`,
+    };
   }
 
   return {

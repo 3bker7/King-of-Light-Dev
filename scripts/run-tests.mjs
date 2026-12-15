@@ -112,6 +112,7 @@ export const CURATED = [
   'tests/v3294-no-cube-word-player-text-test.ts',
   'tests/v3295-tax-gold-silver-display-test.ts',
   'tests/v3296-advisor-stale-satisfaction-cause-test.ts',
+  'tests/v3297-bank-rejection-source-test.ts',
 ];
 
 function allLegacy() {

@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
+  BANK_RESERVE_FLOOR,
+  collateralIneligibleReasonAr,
   computePeoplesBankNetWorth,
   getBankCubeAskPrice,
   getCollateralCubeValue,
@@ -106,13 +108,31 @@ export function BankOverlay({
   const previewRepayable = effectivePrincipal;
   const previewInstallment = Math.ceil(previewRepayable / selectedTerm);
 
+  const staleCollateralReason = selectedCollateral
+    .map((cid) => collateralIneligibleReasonAr(state, cid))
+    .find((reason) => reason != null);
   const canApply =
     !activeLoan &&
     effectivePrincipal >= MIN_LOAN &&
     effectivePrincipal <= maxLoanVal &&
     selectedCollateral.length > 0 &&
+    !staleCollateralReason &&
     collateralTotalValue >= effectivePrincipal &&
     state.palaceOfPeople.gold >= effectivePrincipal;
+  const palaceGold = Math.max(0, Math.floor(state.palaceOfPeople.gold));
+  const loanBlockReason = staleCollateralReason
+    ? staleCollateralReason
+    : selectedCollateral.length === 0
+      ? eligibleCubes.length === 0
+        ? 'مفيش أرض ملكك فاضية من الرهن وتنفع للرهن دلوقتي — اشتري أرض أو حرّر أرض مرهونة الأول.'
+        : `اختار أرض للرهن قيمتها ${effectivePrincipal} ذهب على الأقل الأول.`
+      : collateralTotalValue < effectivePrincipal
+        ? `قيمة الأرض المختارة ${collateralTotalValue} ذهب، والقرض ${effectivePrincipal} ذهب — ناقص رهن بقيمة ${effectivePrincipal - collateralTotalValue} ذهب، اختار أرض تانية أو قلّل القرض.`
+        : palaceGold < effectivePrincipal
+          ? palaceGold >= MIN_LOAN
+            ? `ذهب قصر الشعب ${palaceGold} ذهب، والقرض ${effectivePrincipal} ذهب — ناقص ${effectivePrincipal - palaceGold} ذهب، قلّل القرض لـ${palaceGold} ذهب أو استنى ذهب القصر يزيد.`
+            : `ذهب قصر الشعب ${palaceGold} ذهب، وأقل قرض حسن ${MIN_LOAN} ذهب — استنى ذهب القصر يزيد ${MIN_LOAN - palaceGold} ذهب على الأقل.`
+          : null;
 
   const handleToggleCube = (cid: number) => {
     setSelectedCollateral((prev) =>
@@ -180,7 +200,7 @@ export function BankOverlay({
                 قصر الشعب وبنك الشعب
               </h3>
               <p className="text-xs text-[#6F5C43]">
-                قرض حسن برهن أرض، واستصناع بناء من بنك الشعب
+                قرض حسن من قصر الشعب برهن أرض، واستصناع بناء من بنك الشعب
               </p>
             </div>
           </div>
@@ -217,7 +237,7 @@ export function BankOverlay({
             <div className="flex items-center justify-between border-b border-[#EFE3C5] pb-2">
               <div className="flex items-center gap-2 font-extrabold text-[#2B2118] text-sm">
                 <CreditCard className="w-4 h-4 text-[#14524A]" />
-                <span>قرضك الحسن</span>
+                <span>قرضك الحسن من قصر الشعب</span>
               </div>
               {/* Trust Bar */}
               <div className="flex items-center gap-2">
@@ -235,7 +255,7 @@ export function BankOverlay({
               <div className="p-3 rounded-xl bg-[#F7EED8] border border-[#DFC996] space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="font-extrabold text-[#2B2118] text-xs">
-                    قرض قائم — ترد أصله بس، من غير أي زيادة
+                    قرض قائم من قصر الشعب — ترد أصله بس، من غير أي زيادة
                   </span>
                   {/* Warning Pips for Missed Count */}
                   <div className="flex items-center gap-1.5">
@@ -359,6 +379,11 @@ export function BankOverlay({
                       onChange={(e) => setInputPrincipal(Number(e.target.value))}
                       className="w-full px-3 py-1.5 rounded-lg bg-[#FAF4E4] border border-[#DFC996] font-black text-[#2B2118] text-sm tabular-nums-latin focus:outline-hidden focus:border-[#C9962E]"
                     />
+                    {inputPrincipal !== effectivePrincipal && (
+                      <p className="text-[11px] font-bold text-[#8A5F12]">
+                        المبلغ اتظبط لـ{effectivePrincipal} ذهب: أقل قرض {MIN_LOAN} ذهب، وأكتر قرض دلوقتي {maxLoanVal} ذهب بثقة قصر الشعب {state.bankTrust}٪.
+                      </p>
+                    )}
                   </div>
 
                   {/* Term select */}
@@ -404,7 +429,7 @@ export function BankOverlay({
 
                   {eligibleCubes.length === 0 ? (
                     <p className="text-[11px] text-[#8E2A1F] font-bold p-2 rounded-lg bg-[#FBE2DF] border border-[#E5ABA3]">
-                      مفيش أرض تنفع للرهن دلوقتي.
+                      مفيش أرض ملكك فاضية من الرهن وتنفع للرهن دلوقتي — اشتري أرض أو حرّر أرض مرهونة الأول.
                     </p>
                   ) : (
                     <div className="max-h-32 overflow-y-auto p-1.5 rounded-lg bg-[#FAF4E4] border border-[#DFC996] grid grid-cols-2 sm:grid-cols-3 gap-1.5">
@@ -452,6 +477,10 @@ export function BankOverlay({
                   </div>
                 </div>
 
+                <p className="text-[11px] font-bold text-[#6F5C43] leading-relaxed">
+                  المصدر: ذهب قصر الشعب، والسداد يرجع لقصر الشعب — بنك الشعب مش مصدر القرض الحسن.
+                </p>
+
                 {/* Submit button */}
                 <button
                   type="button"
@@ -460,15 +489,11 @@ export function BankOverlay({
                   className="w-full py-2.5 px-4 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-45 text-white font-extrabold text-xs transition-colors flex items-center justify-center gap-2"
                 >
                   <CreditCard className="w-4 h-4 text-[#F2CA6B]" />
-                  <span>اطلب القرض ({effectivePrincipal} ذهب)</span>
+                  <span>اطلب القرض من قصر الشعب ({effectivePrincipal} ذهب)</span>
                 </button>
-                {!canApply && (
+                {!canApply && loanBlockReason && (
                   <p className="text-[11px] font-bold text-[#8E2A1F] text-center">
-                    {selectedCollateral.length === 0
-                      ? 'اختار أرض للرهن الأول.'
-                      : collateralTotalValue < effectivePrincipal
-                        ? 'قيمة الأرض أقل من القرض. اختار أرض تانية.'
-                        : 'ذهب قصر الشعب مش مكفي القرض ده دلوقتي.'}
+                    {loanBlockReason}
                   </p>
                 )}
               </div>
@@ -520,7 +545,7 @@ export function BankOverlay({
                 <div className="flex items-center justify-between border-b border-[#EFE3C5] pb-2">
                   <div className="flex items-center gap-2 font-extrabold text-[#2B2118] text-sm">
                     <Landmark className="w-4 h-4 text-[#14524A]" />
-                    <span>استصناع البناء</span>
+                    <span>استصناع البناء من بنك الشعب</span>
                   </div>
                   <span className="px-1.5 py-0.5 rounded-md bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] text-[11px] font-black">
                     {statusAr}
@@ -607,7 +632,7 @@ export function BankOverlay({
                     </button>
                     {potential <= 0 && (
                       <p className="text-[11px] font-bold text-[#8E2A1F] text-center">
-                        البنك ما يقدرش يستصنع دلوقتي.
+                        ذهب بنك الشعب {Math.max(0, Math.floor(state.peoplesBank.gold))} ذهب، واحتياطي البنك {BANK_RESERVE_FLOOR} ذهب — محتاج ذهب البنك يزيد {BANK_RESERVE_FLOOR + 1 - Math.max(0, Math.floor(state.peoplesBank.gold))} ذهب على الأقل عشان الاستصناع يتفعّل.
                       </p>
                     )}
                   </div>

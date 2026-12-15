@@ -1299,7 +1299,7 @@ export function Inspector({
           </div>
 
           <p className="text-[11px] text-[#4A5568] leading-relaxed">
-            أرض اشتراها البنك بعد تعثر قرض. سعرها بينزل تدريجيًا.
+            أرض اشتراها بنك الشعب بعد تعثر قرض حسن من قصر الشعب. سعر استردادها بينزل تدريجيًا.
           </p>
 
           <div className="p-2.5 rounded-lg bg-[#F7FAFC] border border-[#E2E8F0] space-y-1 text-xs">
@@ -1326,7 +1326,7 @@ export function Inspector({
           </button>
           {state.gold < askPrice && (
             <p className="text-[11px] font-bold text-[#A83629] text-center">
-              {STRINGS.inspector.notEnoughGold}
+              ناقصك {askPrice - Math.max(0, Math.floor(state.gold))} ذهب عشان تسترد الأرض من بنك الشعب
             </p>
           )}
         </div>
