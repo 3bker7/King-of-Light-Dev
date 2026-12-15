@@ -720,7 +720,14 @@ export interface KingsCoinBoundaryFacts {
   level: number;
   provinceCount: number;
   meanWageGold: number;
+  /** Cover value: treasury purse + palace-reachable valve. Measures
+   * whether a surplus exists; it is NOT all spendable cash. */
   treasuryValueSilver: number;
+  /** Silver actually sitting in the treasury purse — the only cash
+   * the surplus transfer may draw (V3.263: capping at the combined
+   * cover value minted the difference, because the caller's purse
+   * floor truncated the debit while the fund was credited in full). */
+  treasuryPurseSilver: number;
   monthlyOutflowSilver: number;
   totalMonths: number;
 }
@@ -768,14 +775,17 @@ export function kingsCoinMonthlyBoundary(
   next = { ...next, deductionRatePct: computeDeductionRatePct(facts.meanWageGold) };
 
   // Treasury surplus (design §1.2 flow 3): only the excess over a
-  // 9-month cover, only 2% of it, only from a real treasury.
+  // 9-month cover, only 2% of it, only from a real treasury — and
+  // (V3.263) never more than the treasury purse actually holds, so
+  // the credited transfer always equals the caller's real debit.
   let surplusTransferSilver = 0;
   const outflow = Math.max(0, Math.floor(facts.monthlyOutflowSilver));
   const treasuryValue = Math.max(0, Math.floor(facts.treasuryValueSilver));
+  const treasuryPurse = Math.max(0, Math.floor(facts.treasuryPurseSilver));
   if (outflow > 0 && treasuryValue > SURPLUS_COVER_MONTHS * outflow) {
     const excess = treasuryValue - SURPLUS_COVER_MONTHS * outflow;
     surplusTransferSilver = Math.min(
-      treasuryValue,
+      treasuryPurse,
       Math.floor((excess * SURPLUS_RATE_PCT) / 100)
     );
     if (surplusTransferSilver > 0) {

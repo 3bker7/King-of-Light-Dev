@@ -78,6 +78,7 @@ export const CURATED = [
   'tests/v3260-embassy-rules-transitions-test.ts',
   'tests/v3261-food-purchase-eating-one-stock-test.ts',
   'tests/v3262-investor-self-share-actual-test.ts',
+  'tests/v3263-kings-coin-surplus-conservation-test.ts',
 ];
 
 function allLegacy() {

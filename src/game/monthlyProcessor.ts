@@ -2988,6 +2988,10 @@ export function runMonthlyProcessor(
         meanWageGold,
         treasuryValueSilver:
           Math.max(0, gold) * 100 + Math.max(0, treasurySilver) + reachablePalaceSilver,
+        // V3.263: the transfer debits this purse alone, so it is
+        // capped at what the purse really holds — the palace valve
+        // counts toward cover, never toward cash drawn.
+        treasuryPurseSilver: purseValueSilver({ gold, silver: treasurySilver }),
         monthlyOutflowSilver: Math.max(0, Math.round(coverOutflowGold * 100)),
         totalMonths: nextTotalMonths,
       });

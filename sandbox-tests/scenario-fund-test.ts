@@ -89,7 +89,8 @@ function unlockedCoin(over: Partial<KingsCoinState> = {}): KingsCoinState {
   scn = recordLevyLine(scn, 1, 30, 300);
   const kb0 = kingsCoinMonthlyBoundary(coin, {
     level: 2, provinceCount: 0, meanWageGold: 12,
-    treasuryValueSilver: 1500 * 100, monthlyOutflowSilver: 75 * 100, totalMonths: 1,
+    treasuryValueSilver: 1500 * 100, treasuryPurseSilver: 1500 * 100,
+    monthlyOutflowSilver: 75 * 100, totalMonths: 1,
   });
   coin = kb0.coin;
   check('2: the boundary moved a real surplus into the fund',
@@ -107,7 +108,8 @@ function unlockedCoin(over: Partial<KingsCoinState> = {}): KingsCoinState {
   const paymentId = coin.missionQueue[0]?.id ?? '';
   const kb1 = kingsCoinMonthlyBoundary(coin, {
     level: 2, provinceCount: 0, meanWageGold: 12,
-    treasuryValueSilver: 0, monthlyOutflowSilver: 75 * 100, totalMonths: 2,
+    treasuryValueSilver: 0, treasuryPurseSilver: 0,
+    monthlyOutflowSilver: 75 * 100, totalMonths: 2,
   });
   coin = kb1.coin;
   check('2: the boundary paid the queued mission in full',
