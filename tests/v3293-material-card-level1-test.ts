@@ -13,7 +13,7 @@ const check = (n: string, c: boolean, d = '') => {
 };
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
-check('version stamp V3.293', GAME_VERSION === 'V3.293', GAME_VERSION);
+check('version stamp V3.294', GAME_VERSION === 'V3.294', GAME_VERSION);
 
 const card = read('src/components/MaterialRequirementsCard.tsx');
 check('card no longer returns null at level 1',

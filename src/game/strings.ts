@@ -323,7 +323,7 @@ export const STRINGS = {
     },
     house: {
       name: 'بيت',
-      summary: 'يؤوي 5 من السكان في نصف مكعب.',
+      summary: 'يؤوي 5 من السكان في نصف قطعة أرض.',
     },
     warehouse_bldg: {
       name: 'مخزن المدينة',
@@ -433,7 +433,7 @@ export const STRINGS = {
     palaceNonDemolishable: 'معلم دائم لا يمكن هدمه.',
     slotPrimary: 'النصف الأول',
     slotSecondary: 'النصف الثاني',
-    emptyHalf: 'مساحة فارغة — يمكن إضافة مبنى نصف مكعب آخر بجانبه.',
+    emptyHalf: 'مساحة فارغة — يمكن إضافة مبنى آخر في النصف الفاضي بجانبه.',
     cycleLabel: 'دورة الإنتاج',
     secondsRemaining: (s: number) => `${Math.max(1, Math.ceil(s))} ثانية متبقية`,
     // Production-cycle truth (owner play 2026-12-05 22:23): a stopped

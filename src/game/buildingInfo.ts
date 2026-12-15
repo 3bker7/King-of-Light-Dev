@@ -135,9 +135,9 @@ function tradeDifferences(id: 'shop' | 'grand_market' | 'trade_office'): string 
         : `هذا ${themeName('trade_office')} لا يبيع طعاماً أصلاً: مكتبه يخفّض أسعار شرائك في البورصة ${pct(TRADE_OFFICE_BUY_DISCOUNT)}%`;
   const vsBuilding =
     id === 'shop'
-      ? `${themeName('grand_market')} أكبر وأغلى (${gm.cost} ذهب و${gm.workers} عمال ومكعب كامل مقابل ${shop.cost} ذهب وعامل واحد ونصف مكعب هنا)، وهو وحده الذي يرفع أسعار بيعك في البورصة +${pct(GRAND_MARKET_SELL_BONUS)}% — أما بيع الطعام الخام للمواطنين فمتطابق بينهما، وترفيههما واحد (+${ENTERTAINMENT_SHOP_OR_MARKET_BONUS}) لا يتضاعف ببنائهما معاً.`
+      ? `${themeName('grand_market')} أكبر وأغلى (${gm.cost} ذهب و${gm.workers} عمال وقطعة أرض كاملة مقابل ${shop.cost} ذهب وعامل واحد ونصف قطعة أرض هنا)، وهو وحده الذي يرفع أسعار بيعك في البورصة +${pct(GRAND_MARKET_SELL_BONUS)}% — أما بيع الطعام الخام للمواطنين فمتطابق بينهما، وترفيههما واحد (+${ENTERTAINMENT_SHOP_OR_MARKET_BONUS}) لا يتضاعف ببنائهما معاً.`
       : id === 'grand_market'
-        ? `${themeName('shop')} أصغر وأرخص (${shop.cost} ذهب وعامل واحد ونصف مكعب مقابل ${gm.cost} ذهب و${gm.workers} عمال ومكعب كامل هنا) ويبيع الطعام الخام نفسه، لكنه لا يرفع أسعار بيعك في البورصة — هذه ميزة سوق المدينة وحده، وترفيههما واحد (+${ENTERTAINMENT_SHOP_OR_MARKET_BONUS}) لا يتضاعف ببنائهما معاً.`
+        ? `${themeName('shop')} أصغر وأرخص (${shop.cost} ذهب وعامل واحد ونصف قطعة أرض مقابل ${gm.cost} ذهب و${gm.workers} عمال وقطعة أرض كاملة هنا) ويبيع الطعام الخام نفسه، لكنه لا يرفع أسعار بيعك في البورصة — هذه ميزة سوق المدينة وحده، وترفيههما واحد (+${ENTERTAINMENT_SHOP_OR_MARKET_BONUS}) لا يتضاعف ببنائهما معاً.`
         : `${themeName('grand_market')} يرفع أسعار بيعك +${pct(GRAND_MARKET_SELL_BONUS)}%، أما مكتب التجارة فيخفّض أسعار شرائك ${pct(TRADE_OFFICE_BUY_DISCOUNT)}% — الأول يجعلك تبيع أغلى، والثاني يجعلك تشتري أرخص، ولا يغني أحدهما عن الآخر.`;
   const vsWorldMarket =
     'السوق العالمي ليس مبنى أصلاً: شاشة تتاجر فيها مع ممالك لاعبين حقيقيين آخرين، بينما هذا مبنى تبنيه في مدينتك.';
