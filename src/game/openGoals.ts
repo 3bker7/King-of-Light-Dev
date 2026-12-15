@@ -658,6 +658,57 @@ export function loginDayHourView(
   };
 }
 
+/** V3.321: one honest claim view — press, funding and spend,
+ *  exactly as the engine runs them. Completion only readies a
+ *  reward; the press pays ONE goal once, funded all-or-nothing
+ *  from the treasury (per-citizen grants at the citizen count of
+ *  the claim moment, coin reserve at the current coin price, flat
+ *  gold in full), and an uncovered press deducts nothing and
+ *  leaves the goal ready for a later retry — but period goals
+ *  still expire with their period. Diamonds cost the treasury
+ *  nothing because they are a recorded grant balance, not spend.
+ *  Personal-goal claim pays XP only; main-objective claim is a
+ *  People's Palace grant to the treasury, a separate source. */
+export interface ClaimPressFundingSpendView {
+  readyNow: number; readyPeriod: number; readyNonPeriod: number;
+  claimedTotal: number; citizens: number;
+  treasurySilver: number; coinPriceSilver: number;
+  personalReady: boolean; objectiveReady: number;
+  linesAr: string[];
+}
+export function claimPressFundingSpendView(
+  g: OpenGoalsState | undefined,
+  citizens: number,
+  treasurySilverTotal: number,
+  coinPriceSilver: number,
+  personalReady: boolean,
+  objectiveReady: number,
+  nowMs: number,
+): ClaimPressFundingSpendView {
+  const s = g ? sanitizeOpenGoalsOnHydrate(g) : createOpenGoalsState();
+  const ready = pruneExpiredReady(s.ready, nowMs);
+  const isPeriod = (id: string) => /:\d{4}(-\d{2}){1,2}$|:\d{4}-W\d{2}$/.test(id);
+  const readyPeriod = ready.filter(isPeriod).length;
+  const readyNonPeriod = ready.length - readyPeriod;
+  const pop = Math.max(0, Math.floor(citizens));
+  const treasurySilver = Math.max(0, Math.floor(treasurySilverTotal));
+  const price = Math.max(0, Math.floor(coinPriceSilver));
+  const objReady = Math.max(0, Math.floor(objectiveReady));
+  const linesAr = [
+    `الضغط: إكمال الهدف لوحده مش بيصرف حاجة، الجائزة بتجهز وانت تضغط «استلم الجائزة» بنفسك، وكل ضغطة بتستلم هدف واحد مرة واحدة. الزر بيقفل على «جاري الاستلام…» أول ما تضغط، فالضغطة التانية السريعة ما بتصرفش مرتين، واللي اتصرف خلاص ما بيتصرفش تاني. عندك دلوقتي ${ready.length} جائزة جاهزة (${readyPeriod} من فترة جارية و${readyNonPeriod} من غير فترة)، واستلمت ${s.claimed.length} جائزة قبل كده.`,
+    `التمويل من خزينة المملكة، مش من برّه ومش بيتصنع: ذهب أو فضة كل مواطن بيتحسب على عدد سكانك وقت الاستلام (${pop} مواطن دلوقتي)، وعملات الملك بتتغطى باحتياطي فضة بسعر العملة الحالي (${price} فضة للعملة)، والذهب الثابت لو موجود بيتحسب كله في التكلفة قبل ما يرجع للخزينة. الخصم الصافي مكتوب على البطاقة قبل ما تضغط، وبيتسجل بنفس الرقم في دفتر الذهب وبيوصلك في رسالة. خزانتك دلوقتي ${goalRewardCostAr(treasurySilver)}.`,
+    'لو الخزينة مش مكفية التكلفة كلها، الاستلام بيقف كله: مفيش خصم جزئي ومفيش خبرة، والجائزة تفضل جاهزة والزر يرجع يشتغل عشان تضغط تاني لما الخزينة تكفي. بس جائزة اليوم أو الأسبوع أو الشهر اللي ما استلمتهاش بتضيع مع نهاية فترتها، أما اللي من غير فترة زي الاستثمار والدعوة فبتفضل قابلة للاستلام.',
+    'الصرف بعد الاستلام: ذهب وفضة المواطنين بيوصلوا لثروتهم فعلًا، وعملات الملك بتتسجل في رصيدك باحتياطيها وصرفها في البناء أو الأرض مع مبناها لحد نص التكلفة ومقفول قبل المستوى ٢، والذهب الثابت بيرجع للخزينة. الماس ما بيخصمش من الخزينة لأنه رصيد منحة مسجّل مش قابل للصرف دلوقتي، والخبرة تقدم مستوى بس وما بتخلقش ذهب ولا موارد.',
+    `استلامات تانية مختلفة: هدفك الشخصي${personalReady ? ' جاهز دلوقتي و' : ' '}جائزته خبرة بس، مفيش خصم من الخزينة ومش بيضيع بالتأجيل. وأهداف المستوى الرئيسية${objReady > 0 ? ` عندك منها ${objReady} جاهز و` : ' '}جائزتها منحة ذهب من قصر الشعب للخزينة، مصدر مختلف عن جوائز الأهداف، ولو القصر مش مكفيها تفضل قابلة للاستلام من غير صرف جزئي.`,
+  ];
+  return {
+    readyNow: ready.length, readyPeriod, readyNonPeriod,
+    claimedTotal: s.claimed.length, citizens: pop,
+    treasurySilver, coinPriceSilver: price,
+    personalReady, objectiveReady: objReady, linesAr,
+  };
+}
+
 /** Treasury cost of a goal reward in silver — the SAME formula the
  *  reducer gates payment on, so the card's «الخزينة مش مكفية»
  *  reason and the press outcome can never disagree. */

@@ -136,6 +136,7 @@ export const CURATED = [
   'tests/v3318-satisfaction-migration-reason-fix-test.ts',
   'tests/v3319-stars-trust-influence-test.ts',
   'tests/v3320-level-xp-unlock-honesty-test.ts',
+  'tests/v3321-claim-press-funding-spend-test.ts',
 ];
 
 function allLegacy() {

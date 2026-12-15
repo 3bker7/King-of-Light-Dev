@@ -16,7 +16,7 @@ function check(name: string, ok: boolean, detail = '') {
   else { fail++; console.log(`FAIL - ${name} ${detail}`); }
 }
 
-check('version stamp V3.296', GAME_VERSION === 'V3.320', GAME_VERSION);
+check('version stamp V3.296', GAME_VERSION === 'V3.321', GAME_VERSION);
 
 const topBar = readFileSync(new URL('../src/components/TopBar.tsx', import.meta.url), 'utf8');
 const ticker = readFileSync(new URL('../src/components/Ticker.tsx', import.meta.url), 'utf8');

@@ -1,7 +1,7 @@
 import { CalendarDays, CalendarRange, CheckCircle2, ChevronDown, Circle, Coins, Gem, Gift, Lock, Sparkles, Swords, Target, Trophy, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { pressClaimId, releaseRejectedClaims, releaseStaleClaim } from '../game/claimRetry';
-import { goalRewardCostAr, loginDayHourView, monthlyRewardsView, openGoalCards, openGoalRewardCostSilver, type OpenGoalPeriod, type OpenGoalRewardKind } from '../game/openGoals';
+import { claimPressFundingSpendView, goalRewardCostAr, loginDayHourView, monthlyRewardsView, openGoalCards, openGoalRewardCostSilver, type OpenGoalPeriod, type OpenGoalRewardKind } from '../game/openGoals';
 import { realDayKey } from '../game/kingsCoin';
 import { objectiveDisplay } from '../game/objectiveDisplay';
 import { STRINGS, nameOrFallbackAr } from '../game/strings';
@@ -168,6 +168,19 @@ export function Objectives({
           </div>
         );
       })()}
+      <div className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
+        <div className="text-[11px] font-extrabold text-[#2B2118]">استلام الجوائز — ضغط وتمويل وصرف</div>
+        {claimPressFundingSpendView(
+          state.openGoals, state.citizens.length,
+          Math.floor(state.gold * 100) + Math.max(0, Math.floor(state.treasurySilver ?? 0)),
+          state.kingsCoin.priceSilver,
+          state.personalGoal?.readyClaim === true,
+          state.objectives.filter((o) => o.completed && o.rewardReady && o.rewardGold > 0).length,
+          nowMs,
+        ).linesAr.map((line) => (
+          <div key={line} className="mt-1 text-[11px] font-bold leading-snug text-[#6F5C43]">{line}</div>
+        ))}
+      </div>
       {tab === 'daily' && (
         <div className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
           <div className="text-[11px] font-extrabold text-[#2B2118]">الدخول والساعة — يوم واستلام</div>
