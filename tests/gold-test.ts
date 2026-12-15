@@ -158,10 +158,9 @@ function ticks(s: GameState, n: number): GameState {
 // ---------- 5. Zero-mint: live ticks with a staffed shop + sea ----------
 {
   let s = createFreshGameState(13);
-  s = placeLawful(s, 'sea');
-  s = placeLawful(s, 'shop');
-  // Tier 2-C: this scenario's own title says "staffed shop + sea" — the
-  // sea now needs its crew actually seated (labor matching, as in play).
+  // AUD-21: founding farm + food shop already stand and are staffed;
+  // production proof is the farm's real crop output.
+  const crops0 = s.warehouse.crops;
   s = { ...s, citizens: runLaborMatching(s.citizens, s.cubes, s.population, s.totalMonths).citizens };
   const gold0 = s.gold;
   const total0 = totalWorldGold(s);
@@ -174,7 +173,7 @@ function ticks(s: GameState, n: number): GameState {
   const worldValueSilver = (x: typeof s) => totalWorldSilver(x);
   const value0 = worldValueSilver(s);
   s = ticks(s, 3000); // 2.5 game-hours: many production cycles; crosses one day rollover
-  check('zero-mint live: sea produced fish (production engine ran)', (s.warehouse.fish ?? 0) > 0,
+  check('zero-mint live: founding farm produced crops (production engine ran)', s.warehouse.crops > crops0,
     `fish=${s.warehouse.fish ?? 0}`);
   check('zero-mint live: world VALUE conserved exactly (gold+silver) across the rollover', worldValueSilver(s) === value0,
     `value ${value0} -> ${worldValueSilver(s)}`);

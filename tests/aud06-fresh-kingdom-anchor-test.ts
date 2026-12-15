@@ -1,14 +1,15 @@
 // AUD-06 anchor (2026-12-14 audit): the honest fresh-kingdom truth.
 //
-// Owner law: there is NO fake satisfaction floor. A fresh kingdom has
-// warehouse stock but no real food/water source yet, so satisfaction
-// is 1/100 — not the legacy 85 that ~45 older tests still assert
-// (those failures are reported honestly by `npm run test:legacy`;
-// they must be updated to this law, never satisfied by restoring 85).
+// Owner law: there is NO fake satisfaction floor. AUD-21
+// (2026-12-15) proved a fresh kingdom with warehouse stock but no
+// real food/water source sat at satisfaction 1 and lost citizens
+// to emigration on day one, so founding farm/food-shop/well/houses
+// now stand at genesis and satisfaction follows those real basics
+// — never a restored fake 85.
 //
 // What must stay true so the start is playable, not a wall:
-//   1. fresh satisfaction is exactly 1 with food/water needs at 0,
-//      even though the warehouse holds starting crops/water;
+//   1. fresh food/water needs are real (> 0) because real founding
+//      sources stand, and satisfaction follows them;
 //   2. the whole first food path is buildable at level 1:
 //      farm / wheat_farm / sea / well / mill / bakery / shop;
 //   3. the first objectives point at a food source before any
@@ -26,14 +27,14 @@ function check(name: string, ok: boolean, detail = '') {
 const NOW = 1_767_225_600_000;
 const fresh = createFreshGameState(NOW);
 
-check('anchor: fresh satisfaction is exactly 1 (no fake 85 floor)',
-  fresh.satisfaction === 1, `got ${fresh.satisfaction}`);
-check('anchor: fresh food need is 0 without a real source',
-  fresh.needs.food === 0, `got ${fresh.needs.food}`);
-check('anchor: fresh water need is 0 without a real source',
-  fresh.needs.water === 0, `got ${fresh.needs.water}`);
-check('anchor: starting warehouse stock exists but does not fake satisfaction',
-  fresh.warehouse.crops > 0 && fresh.warehouse.water > 0 && fresh.satisfaction === 1,
+check('anchor: fresh satisfaction follows real founding basics (no fake floor)',
+  fresh.satisfaction >= 60 && fresh.needs.food > 0 && fresh.needs.water > 0,
+  `sat=${fresh.satisfaction} food=${fresh.needs.food} water=${fresh.needs.water}`);
+check('anchor: founding farm, food shop and well stand at genesis',
+  ['farm', 'shop', 'well'].every((t) =>
+    fresh.cubes.some((c) => c.owner === 'player' && (c.themeId === t || c.secondThemeId === t))));
+check('anchor: starting warehouse stock is usable through real sources',
+  fresh.warehouse.crops > 0 && fresh.warehouse.water > 0 && fresh.needs.food > 0,
   `crops=${fresh.warehouse.crops} water=${fresh.warehouse.water} sat=${fresh.satisfaction}`);
 check('anchor: fresh population is 10', fresh.population === 10, `got ${fresh.population}`);
 

@@ -704,7 +704,7 @@ export const STRINGS = {
     placementPrivateOwned: 'هذه الأرض مملوكة لأحد المواطنين',
     // First-session fix S1: water is a founding necessity, not a surprise.
     foundingMissionWithWater: (foodDays: number, waterDays: number) =>
-      `بدأت مملكتك بمخزون طعام يكفي نحو ${foodDays} أيام وماء يكفي نحو ${waterDays} أيام — مهمتاك الأوليان: ابنِ مصدر طعام (مزرعة أو بحر) وبئراً للماء قبل أن ينفدا. تنبيه: المزرعة نفسها تشرب من مخزون الماء.`,
+      `مملكتك جاهزة من أول يوم: مزرعة ومحل أكل وبئر وبيوت لشعبك. مخزون الطعام يكفي نحو ${foodDays} أيام والماء نحو ${waterDays} أيام، والمزرعة والبئر يجدّدانه. وسّع شغلك وبيوتك قبل ما يكبر شعبك.`,
     waterShortageWarning: (days: number) =>
       days < 1
         ? 'الماء المتبقي يكفي أقل من يوم! ابنِ بئراً الآن حتى لا يعطش الشعب.'

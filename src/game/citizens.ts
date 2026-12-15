@@ -304,10 +304,8 @@ export interface FoundingSpec {
  * adults (18-55), >= 6 CV-filed citizens (age >= 14), >= 2 households
  * holding a worker, and household 1 is ALWAYS a couple whose wife is
  * 24-34 — a childbearing couple in every seeded kingdom, so first
- * births never depend on luck. Households 3+ start homeless (only two
- * house units exist at genesis) with a housing request filed, exactly
- * like the legacy-migration fill below has always treated extra
- * households; the housing office flow houses them.
+ * births never depend on luck. AUD-21: four house units stand at
+ * genesis, so every founding household (2-4) starts in a real home.
  */
 export function buildSeededFoundingSpecs(seed: number): FoundingSpec[] {
   let a = (Math.floor(Math.abs(seed)) ^ 0x85ebca6b) >>> 0;
@@ -473,20 +471,18 @@ export function generateInitialCitizens(
   }
 
   const houseUnits = getOwnedHouseUnits(cubes);
-  const home1 = houseUnits[0]?.cubeId ?? null;
-  const home2 = houseUnits[1]?.cubeId ?? home1;
 
   type SeedSpec = FoundingSpec;
 
   // First 10 citizens form 2 realistic households with couples, kids 10-13, teen, worker adults & elder
   const classicSpecs: SeedSpec[] = [
-    // Household 1 (home1)
+    // Household 1
     { gender: 'm', age: 32, householdIdx: 1, spouseSeedIdx: 1 }, // 0: Father 1
     { gender: 'f', age: 31, householdIdx: 1, spouseSeedIdx: 0 }, // 1: Mother 1
     { gender: 'm', age: 13, householdIdx: 1, parentSeedIdxs: [0, 1] }, // 2: Child 13 (turns 14 on month 1)
     { gender: 'f', age: 11, householdIdx: 1, parentSeedIdxs: [0, 1] }, // 3: Child 11 (turns 14 on month 3)
     { gender: 'm', age: 64, householdIdx: 1 }, // 4: Elder
-    // Household 2 (home2)
+    // Household 2
     { gender: 'm', age: 36, householdIdx: 2, spouseSeedIdx: 6 }, // 5: Father 2
     { gender: 'f', age: 34, householdIdx: 2, spouseSeedIdx: 5 }, // 6: Mother 2
     { gender: 'm', age: 16, householdIdx: 2, parentSeedIdxs: [5, 6] }, // 7: Teen 16
@@ -503,11 +499,11 @@ export function generateInitialCitizens(
   const baseSpecs: SeedSpec[] = useSeededFounding
     ? (foundingSpecs as SeedSpec[])
     : classicSpecs;
-  // Households 1-2 take the two genesis house units; any further
-  // founding household starts homeless and files a housing request,
-  // exactly like the fill loop's extra households below.
+  // AUD-21: every founding household takes a real genesis house
+  // unit (four units stand at founding for the 2-4 seeded
+  // households); nobody starts homeless while capacity sits empty.
   const homeForHousehold = (householdIdx: number): number | null =>
-    householdIdx === 1 ? home1 : householdIdx === 2 ? home2 : null;
+    houseUnits[householdIdx - 1]?.cubeId ?? null;
 
   const citizens: Citizen[] = [];
   let nextId = 1;
@@ -534,11 +530,7 @@ export function generateInitialCitizens(
   for (let i = 0; i < baseCount; i++) {
     const spec = baseSpecs[i];
     const id = nextId++;
-    const homeCubeId = useSeededFounding
-      ? homeForHousehold(spec.householdIdx)
-      : spec.householdIdx === 1
-        ? home1
-        : home2;
+    const homeCubeId = homeForHousehold(spec.householdIdx);
     const isAdultCv = spec.age >= MIN_WORK_SEEKING_AGE_YEARS;
     const birthMonth = totalMonths - spec.age;
     citizens.push({
@@ -602,7 +594,8 @@ export function generateInitialCitizens(
       nextHouseholdId = spec.householdIdx + 1;
     }
   }
-  let houseCursor = 2;
+  // Fill households start after the units the founding households took.
+  let houseCursor = new Set(baseSpecs.map((s) => s.householdIdx)).size;
   while (citizens.length < target) {
     const rem = target - citizens.length;
     const homeCubeId =

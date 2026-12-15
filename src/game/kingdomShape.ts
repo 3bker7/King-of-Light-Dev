@@ -634,6 +634,12 @@ export function shapeFromGenesisKingdom(population: number): KingdomShape {
     { r: 10, c: 11, theme: 'house', s: 1, p: 'base' },
     { r: 9, c: 10, theme: 'diamond_shop', s: 0, p: 'base' },
     { r: 9, c: 11, theme: 'signal_tower', s: 0, p: 'base' },
+    // AUD-21 founding viability buildings (createInitialCubes).
+    { r: 9, c: 9, theme: 'farm', s: 0, p: 'base' },
+    { r: 10, c: 9, theme: 'shop', s: 0, p: 'base' },
+    { r: 11, c: 9, theme: 'house', s: 0, p: 'base' },
+    { r: 11, c: 9, theme: 'house', s: 1, p: 'base' },
+    { r: 11, c: 10, theme: 'well', s: 0, p: 'base' },
   ];
   const counts: Partial<Record<ThemeId, number>> = {};
   for (const cell of cells) counts[cell.theme] = (counts[cell.theme] ?? 0) + 1;

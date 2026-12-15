@@ -37,6 +37,14 @@ import {
   STARTING_MOSQUE_ROW,
   STARTING_SIGNAL_COL,
   STARTING_SIGNAL_ROW,
+  STARTING_FARM_COL,
+  STARTING_FARM_ROW,
+  STARTING_FOOD_SHOP_COL,
+  STARTING_FOOD_SHOP_ROW,
+  STARTING_FOUNDING_HOUSES2_COL,
+  STARTING_FOUNDING_HOUSES2_ROW,
+  STARTING_WELL_COL,
+  STARTING_WELL_ROW,
   GENESIS_MINIMUM_WAGE_GOLD,
   ISTISNA_COLLATERAL_ID,
   MINIMUM_WAGE_DECREE_MAX,
@@ -576,6 +584,16 @@ export function createInitialCubes(now: number): Cube[] {
         row === STARTING_SIGNAL_ROW && col === STARTING_SIGNAL_COL;
       const isMosque =
         row === STARTING_MOSQUE_ROW && col === STARTING_MOSQUE_COL;
+      // AUD-21: founding viability buildings (see constants.ts).
+      const isStartingFarm =
+        row === STARTING_FARM_ROW && col === STARTING_FARM_COL;
+      const isStartingFoodShop =
+        row === STARTING_FOOD_SHOP_ROW && col === STARTING_FOOD_SHOP_COL;
+      const isStartingHouses2 =
+        row === STARTING_FOUNDING_HOUSES2_ROW &&
+        col === STARTING_FOUNDING_HOUSES2_COL;
+      const isStartingWell =
+        row === STARTING_WELL_ROW && col === STARTING_WELL_COL;
       const villageName = !isOwned ? villageMap.get(key) ?? null : null;
 
       cubes.push({
@@ -585,7 +603,7 @@ export function createInitialCubes(now: number): Cube[] {
         owner: isOwned ? 'player' : 'neutral',
         themeId: isPalace
           ? 'palace'
-          : isStartingHouses
+          : isStartingHouses || isStartingHouses2
             ? 'house'
             : isDiamondShop
               ? 'diamond_shop'
@@ -593,10 +611,16 @@ export function createInitialCubes(now: number): Cube[] {
                 ? 'signal_tower'
                 : isMosque
                   ? 'mosque'
-                  : null,
-        secondThemeId: isStartingHouses ? 'house' : null,
-        builtAt: isPalace || isStartingHouses || isDiamondShop || isSignalTower || isMosque ? now : null,
-        secondBuiltAt: isStartingHouses ? now : null,
+                  : isStartingFarm
+                    ? 'farm'
+                    : isStartingFoodShop
+                      ? 'shop'
+                      : isStartingWell
+                        ? 'well'
+                        : null,
+        secondThemeId: isStartingHouses || isStartingHouses2 ? 'house' : null,
+        builtAt: isPalace || isStartingHouses || isStartingHouses2 || isDiamondShop || isSignalTower || isMosque || isStartingFarm || isStartingFoodShop || isStartingWell ? now : null,
+        secondBuiltAt: isStartingHouses || isStartingHouses2 ? now : null,
         progress: 0,
         secondProgress: 0,
         shortage: null,
@@ -745,13 +769,26 @@ export function createFreshGameState(
     foundingSpecs
   );
   const foundingPopulation = initialPop.citizens.length;
+  // AUD-21: founders start employed in real founding seats (palace
+  // guard, farm crew, food shop) from day one — the same daily
+  // matching rules, run at genesis instead of after the first
+  // day-rollover emigration decision.
+  const foundingMatch = runDailyLaborMatching({
+    citizens: initialPop.citizens,
+    cubes,
+    population: foundingPopulation,
+    totalMonths: 0,
+    privateAds: [],
+    minimumWageGold: GENESIS_MINIMUM_WAGE_GOLD,
+  });
+  const foundingCitizens = foundingMatch.citizens;
   const evalNeeds = computeNeedsAndSatisfaction(
     cubes,
     warehouse,
     foundingPopulation,
     false,
     0,
-    initialPop.citizens,
+    foundingCitizens,
     0
   );
 
@@ -822,7 +859,7 @@ export function createFreshGameState(
     ),
     lastFoodGuidePopulation: foundingPopulation,
     pendingAudioCue: null,
-    citizenWealth: sumCitizenWealth(initialPop.citizens),
+    citizenWealth: sumCitizenWealth(foundingCitizens),
     arrears: 0,
     lastPayroll: null,
     // Wage system (board repair V1): a new reign starts on the
@@ -861,10 +898,10 @@ export function createFreshGameState(
       treasuryGold: endowment.treasuryGold,
       palaceGold: endowment.palaceGold,
       bankGold: endowment.bankGold,
-      citizenGold: sumCitizenWealth(initialPop.citizens),
+      citizenGold: sumCitizenWealth(foundingCitizens),
     }),
     lastInflationWarnMonth: 0,
-    citizens: initialPop.citizens,
+    citizens: foundingCitizens,
     nextCitizenId: initialPop.nextCitizenId,
     totalMonths: 0,
     officeFaxes: [],
@@ -3135,6 +3172,23 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           nextCitizenWealth,
           nextPopulation
         );
+        // AUD-21: real job distribution BEFORE the day-rollover
+        // population decision — a workplace built or a worker who
+        // arrived during the day is seated before satisfaction is
+        // judged and anyone decides to emigrate. The post-reconcile
+        // matching below still seats same-day arrivals; re-running
+        // matching on an unchanged world is a no-op.
+        const preRolloverMatch = runDailyLaborMatching({
+          citizens: nextCitizens,
+          cubes: nextCubes,
+          population: nextPopulation,
+          totalMonths: nextTotalMonths,
+          privateAds: nextPrivateAds,
+          minimumWageGold: nextMinimumWageGold,
+          wagePressure: state.wagePressure.factors,
+        });
+        nextCitizens = preRolloverMatch.citizens;
+        nextPrivateAds = preRolloverMatch.privateAds;
         const peopleRes = processDayRolloverPeople(
           nextCubes,
           nextWarehouse,

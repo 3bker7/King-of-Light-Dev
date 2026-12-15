@@ -84,6 +84,23 @@ export const STARTING_SIGNAL_COL = 11;
 // farm+sea stay lawful on 129/141/142 exactly as before.
 export const STARTING_MOSQUE_ROW = 8;
 export const STARTING_MOSQUE_COL = 11;
+// AUD-21 founding viability (2026-12-15): a new kingdom must be able
+// to eat, drink, house and employ its founders on day one with no
+// player intervention. Measured before the fix: satisfaction 1,
+// food/water needs 0 (warehouse stock with no real source), seeded
+// households 3+ homeless, zero employed at genesis, and 1-2 citizens
+// emigrated at the first day rollover in every seed probed. The
+// founding farm / food shop / second houses / well stand on the
+// remaining owned genesis cubes; cube 143 (11,11) stays empty as the
+// walking bridge. Door audit on this layout: 11 doors, 0 unreachable.
+export const STARTING_FARM_ROW = 9;
+export const STARTING_FARM_COL = 9;
+export const STARTING_FOOD_SHOP_ROW = 10;
+export const STARTING_FOOD_SHOP_COL = 9;
+export const STARTING_FOUNDING_HOUSES2_ROW = 11;
+export const STARTING_FOUNDING_HOUSES2_COL = 9;
+export const STARTING_WELL_ROW = 11;
+export const STARTING_WELL_COL = 10;
 
 // Expansion & Distance Pricing (WP3)
 export const CUBE_PURCHASE_BASE_COST = 30;

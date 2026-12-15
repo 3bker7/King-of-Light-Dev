@@ -11,7 +11,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
 
-ok(GAME_VERSION === 'V3.239', `version stamped V3.239 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.240', `version stamped V3.240 (${GAME_VERSION})`);
 
 const panel = readFileSync('src/components/HudDetailsPanel.tsx', 'utf8');
 const hud = readFileSync('src/game/hudDetails.ts', 'utf8');
@@ -42,14 +42,27 @@ for (const s of [
   'اضغط للإصلاح والذهاب للمكان المطلوب',
 ]) ok(!panel.includes(s) && !hud.includes(s), `old long text gone: ${s}`);
 
-// Reasons stay real: fresh kingdom has no food source, weakest
-// first, every reason has advice and a fix target.
+// Reasons stay real: AUD-21 founding farm/shop/well stand, so the
+// fresh food reason is fed; a kingdom stripped of its food source
+// still gets the plain no-food reason at 0. Weakest first, every
+// reason has advice and a fix target.
 const fresh = createFreshGameState();
 const reasons = satisfactionReasons(fresh);
 ok(reasons.length >= 4, 'satisfaction reasons present');
 ok(reasons[0].score <= reasons[reasons.length - 1].score, 'weakest reason first');
 ok(reasons.every((r) => r.adviceAr.length > 0 && r.fix.kind), 'every reason has advice + fix target');
-ok(reasons.some((r) => r.id === 'food' && r.score === 0 && r.reasonAr === 'مفيش أكل يوصل للناس.'),
+ok(reasons.some((r) => r.id === 'food' && r.score > 0),
+  'founding food source = real food reason above 0');
+const stripped = {
+  ...fresh,
+  cubes: fresh.cubes.map((c) => ({
+    ...c,
+    themeId: c.themeId === 'farm' || c.themeId === 'shop' ? null : c.themeId,
+  })),
+  needs: { ...fresh.needs, food: 0 },
+};
+ok(satisfactionReasons(stripped).some(
+  (r) => r.id === 'food' && r.score === 0 && r.reasonAr === 'مفيش أكل يوصل للناس.'),
   'no food source = plain food reason at 0');
 ok(!reasons.some((r) => r.id === 'arrears'), 'no arrears reason without real arrears');
 
