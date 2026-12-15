@@ -41,6 +41,7 @@ import {
   ISTISNA_TERM_MONTHS,
   TRADED_RESOURCES,
 } from '../game/constants';
+import { bankRequestSourceRepaymentView } from '../game/bankView';
 import { findPalaceCube, getManhattanDistanceToPalace } from '../game/production';
 import { STRINGS } from '../game/strings';
 import type { Cube, GameState, TradedResourceKey } from '../game/types';
@@ -216,6 +217,18 @@ export function BankOverlay({
 
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
+          {/* V3.332: one honest bank request/source/repayment view */}
+          {(() => {
+            const bankView = bankRequestSourceRepaymentView(state);
+            return (
+              <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#C9962E] space-y-1.5 shadow-xs">
+                <div className="font-extrabold text-[#2B2118] text-sm">{bankView.titleAr}</div>
+                {bankView.linesAr.map((line, i) => (
+                  <p key={i} className="text-[#6F5C43] font-bold text-[11px] leading-relaxed">{line}</p>
+                ))}
+              </div>
+            );
+          })()}
           {/* SECTION 1: قصر الشعب */}
           <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#C9962E] space-y-1.5 shadow-xs">
             <div className="flex items-center justify-between">
@@ -260,7 +273,7 @@ export function BankOverlay({
                   {/* Warning Pips for Missed Count */}
                   <div className="flex items-center gap-1.5">
                     <span className="text-[10px] font-bold text-[#8E2A1F]">
-                      أقساط فاتت:
+                      أقساط فاتت ({activeLoan.missedCount}):
                     </span>
                     <div className="flex items-center gap-1">
                       {[0, 1, 2].map((idx) => (
@@ -719,7 +732,7 @@ export function BankOverlay({
               </div>
               <div className="flex items-center gap-1.5 font-black text-xs text-[#14524A]">
                 <span>ثروته:</span>
-                <span className="tabular-nums-latin">{bankNetWorth} ذهب</span>
+                <span className="tabular-nums-latin">{Math.floor(bankNetWorth)} ذهب</span>
               </div>
             </div>
 

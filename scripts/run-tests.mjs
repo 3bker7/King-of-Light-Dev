@@ -147,6 +147,7 @@ export const CURATED = [
   'tests/v3329-gold-ledger-movement-balance-reason-test.ts',
   'tests/v3330-population-registered-visible-transition-test.ts',
   'tests/v3331-advisor-diagnosis-route-fix-test.ts',
+  'tests/v3332-bank-request-source-repayment-test.ts',
 ];
 
 function allLegacy() {
