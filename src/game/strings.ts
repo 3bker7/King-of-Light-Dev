@@ -752,6 +752,8 @@ export const STRINGS = {
     soundLabel: 'المؤثرات الصوتية',
     soundOn: 'مفعّلة',
     soundOff: 'مكتومة',
+    soundMuteAction: 'اكتمها',
+    soundUnmuteAction: 'شغّلها',
     newGameTitle: 'بدء لعبة جديدة',
     newGameDesc: 'سيؤدي هذا إلى حذف تقدمك المحفوظ والبدء من جديد بـ 750 ذهب.',
     newGameButton: 'لعبة جديدة',

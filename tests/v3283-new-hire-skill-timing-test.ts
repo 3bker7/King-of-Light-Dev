@@ -29,7 +29,7 @@ const ok = (c: boolean, n: string, d = '') => {
   if (c) { pass++; console.log(`ok - ${n}`); }
   else { fail++; console.log(`FAIL - ${n} ${d}`); }
 };
-ok(GAME_VERSION === 'V3.326', `version stamped V3.292 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.327', `version stamped V3.292 (${GAME_VERSION})`);
 
 const worker = (over: Partial<Citizen>): Citizen => ({
   id: 1, jobCubeId: 7, jobSlot: 0, jobThemeId: 'farm',

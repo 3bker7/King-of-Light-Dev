@@ -4856,6 +4856,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           qualityMode={qualityMode}
           onQualityModeChange={handleQualityModeChange}
           qualityTier={qualityTier}
+          localSaveFailed={localSaveFailed}
+          cloudSyncStatus={cloudSyncStatus}
         />
       )}
 

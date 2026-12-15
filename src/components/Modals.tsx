@@ -20,6 +20,7 @@ import {
 import { useEffect, useState, type FormEvent } from 'react';
 import type { GoldenSaveMeta } from '../game/goldenSave';
 import type { QualityMode, QualityTier } from '../game/qualityGovernor';
+import { settingsSoundGraphicsSaveView } from '../game/settingsView';
 import { MONTH_DAYS } from '../game/constants';
 import { isDeveloperActive as isDeveloperAccount } from '../game/developerMode';
 import { STRINGS } from '../game/strings';
@@ -28,6 +29,7 @@ import {
   MAX_KINGDOM_NAME_LENGTH,
   MAX_RULER_NAME_LENGTH,
   sanitizeDisplayText,
+  type CloudSyncStatus,
   type OnlineWorldUser,
   type WorldNewsletter,
 } from '../net/worldTypes';
@@ -396,6 +398,9 @@ interface SettingsModalProps {
   onQualityModeChange?: (mode: QualityMode) => void;
   qualityTier?: QualityTier;
   qualityFps?: FpsDisplay;
+  /** Live save truth for the settings summary (App-owned). */
+  localSaveFailed?: boolean;
+  cloudSyncStatus?: CloudSyncStatus;
   playerId?: string;
   inviteBoxOpen?: boolean;
   inviteCodeStatusAr?: string;
@@ -423,6 +428,8 @@ export function SettingsModal({
   onQualityModeChange,
   qualityTier,
   qualityFps,
+  localSaveFailed,
+  cloudSyncStatus,
   playerId,
   inviteBoxOpen,
   inviteCodeStatusAr,
@@ -497,6 +504,20 @@ export function SettingsModal({
     }
   };
 
+  // V3.327: one honest settings summary over the same live values
+  // the controls below read — sound, graphics and save with their
+  // real limits, never a second description.
+  const settingsView = settingsSoundGraphicsSaveView({
+    muted,
+    qualityMode,
+    qualityTier,
+    signedIn: !!accountUser,
+    localSaveFailed: !!localSaveFailed,
+    cloudSyncStatus: cloudSyncStatus ?? 'local-only',
+    goldenMeta,
+    goldenTampered,
+  });
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
@@ -524,6 +545,12 @@ export function SettingsModal({
         </div>
 
         <div className="flex-1 overflow-y-auto parchment-scroll px-5 py-4 space-y-4">
+        <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1.5">
+          <div className="text-xs font-extrabold text-[#2B2118]">{settingsView.titleAr}</div>
+          {settingsView.linesAr.map((line) => (
+            <p key={line} className="text-[11px] leading-relaxed font-bold text-[#6F5C43]">{line}</p>
+          ))}
+        </div>
         {playerId && (
           <div className="p-3 rounded-xl bg-[#14524A] text-white text-xs font-extrabold space-y-1">
             <div className="flex items-center gap-2">
@@ -571,7 +598,7 @@ export function SettingsModal({
                 : 'bg-[#14524A] text-white hover:bg-[#1B685E]'
             }`}
           >
-            {muted ? STRINGS.modals.soundOff : STRINGS.modals.soundOn}
+            {muted ? STRINGS.modals.soundUnmuteAction : STRINGS.modals.soundMuteAction}
           </button>
         </div>
 
