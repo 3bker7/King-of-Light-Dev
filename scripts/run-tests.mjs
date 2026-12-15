@@ -106,6 +106,7 @@ export const CURATED = [
   'tests/v3288-first-minute-guidance-test.ts',
   'tests/v3289-topbar-names-ticker-test.ts',
   'tests/v3290-market-open-test.ts',
+  'tests/v3291-build-click-reserve-rule-test.ts',
 ];
 
 function allLegacy() {

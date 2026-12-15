@@ -32,6 +32,7 @@ import { WorldEngine } from '../world3d/WorldEngine';
 import { terrainSeedForIdentity, type NeighbourPlacement } from '../game/openWorld';
 import { setKingdomTerrainSeed } from '../world3d/worldMath';
 import type { Bridge, BridgeKind } from '../game/bridges';
+import { placementReserveRuleAr } from '../game/placementValidity';
 
 export interface WorldCanvasHandle {
   focusOnCube: (cubeId: number) => void;
@@ -392,6 +393,18 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
       }
     }, [resetSignal]);
 
+    // V3.291: the farm/sea reserve rule, visible in the build
+    // banner before any tap — same context the verdict judges by.
+    const reserveRuleAr = activeBuildTheme
+      ? placementReserveRuleAr({
+          cubes,
+          level,
+          embassyPlotCubeIds: (embassyPlots ?? []).map((plot) => plot.cubeId),
+          farmObjectiveDone: placementPairObjectives?.farmDone ?? false,
+          seaObjectiveDone: placementPairObjectives?.seaDone ?? false,
+        })
+      : null;
+
     return (
       <main className="flex-1 min-w-0 relative overflow-hidden bg-[#D9C293]">
         {/* Isolated WebGL canvas container */}
@@ -422,6 +435,11 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
               <span className="min-w-0">
                 {STRINGS.buildDock.activeHint(
                   STRINGS.themes[activeBuildTheme].name
+                )}
+                {reserveRuleAr && (
+                  <span className="block text-[11px] text-[#8A5F12]">
+                    {reserveRuleAr}
+                  </span>
                 )}
                 {placementHint && (
                   <span

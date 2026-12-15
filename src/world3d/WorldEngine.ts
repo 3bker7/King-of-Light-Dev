@@ -4665,6 +4665,19 @@ export class WorldEngine {
     );
   }
 
+  /**
+   * V3.291 (Instinct build-mode defect): refresh the placement
+   * verdict at the pointer NOW. Hover used to update only on
+   * pointermove, so a single click/tap (no move, and touch has no
+   * hover at all) showed nothing, while a drag over the same point
+   * named the refusal. Pointer down/up now emit the identical
+   * verdict the drag hover shows, before any placement dispatch.
+   */
+  private refreshPlacementHoverAtClient(clientX: number, clientY: number): void {
+    this.hoveredCubeId = this.raycastCellAtClient(clientX, clientY);
+    this.updateHoverDecal();
+  }
+
   private handlePointerDown = (e: PointerEvent) => {
     const canvas = this.renderer.domElement;
     canvas.setPointerCapture(e.pointerId);
@@ -4696,6 +4709,7 @@ export class WorldEngine {
     this.dragStartY = e.clientY;
     this.lastPointerX = e.clientX;
     this.lastPointerY = e.clientY;
+    this.refreshPlacementHoverAtClient(e.clientX, e.clientY);
   };
 
   private handlePointerMove = (e: PointerEvent) => {
@@ -4814,6 +4828,9 @@ export class WorldEngine {
     }
 
     if (wasClick) {
+      // V3.291: a single click/tap names the same placement verdict
+      // a drag hover would — never silent.
+      this.refreshPlacementHoverAtClient(e.clientX, e.clientY);
       // If not placing a building, test citizens first, then floating price tags, then ground cells
       if (!this.latestState?.activeBuildTheme && this.onCitizenClick) {
         const agentId = this.raycastCitizenAtClient(e.clientX, e.clientY);

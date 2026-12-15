@@ -272,6 +272,30 @@ function genesisPairTrapMessage(
 }
 
 /**
+ * V3.291 (Instinct build-mode defect): the genesis reserve rule,
+ * named BEFORE any placement attempt. While the farm and/or the
+ * sea are still missing, a build that would close their last
+ * lawful plot is refused (pair_trap below) — the player must see
+ * that rule in the build banner up front, not discover it only
+ * after a refused tap. Null once both exist / objectives are done,
+ * so the banner never warns about a rule that no longer applies.
+ * The refusal logic itself is unchanged.
+ */
+export function placementReserveRuleAr(
+  ctx: PlacementContext
+): string | null {
+  const { farmNeeded, seaNeeded } = pairThemesNeeded(ctx, ctx.cubes);
+  if (!farmNeeded && !seaNeeded) return null;
+  if (farmNeeded && seaNeeded) {
+    return 'قاعدة الحجز: سيب مكان صالح للمزرعة والبحر — البناء اللي يقفل آخر مكان ليهم هيترفض';
+  }
+  if (farmNeeded) {
+    return 'قاعدة الحجز: سيب مكان صالح للمزرعة — البناء اللي يقفل آخر مكان ليها هيترفض';
+  }
+  return 'قاعدة الحجز: سيب مكان صالح للبحر — البناء اللي يقفل آخر مكان ليه هيترفض';
+}
+
+/**
  * The one verdict. `assumeOwned` judges an unowned-but-purchasable
  * plot as if the king already bought it (the «شراء وبناء» offer and
  * its gold highlight) — every other law still applies in full.
