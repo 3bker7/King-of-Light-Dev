@@ -5,7 +5,8 @@ import {
   formatAwayDeathsLineAr,
   formatAwayEmigrationsLineAr,
 } from '../game/mortality';
-import { formatDurationArabic, STRINGS } from '../game/strings';
+import { absenceTimeShieldSettlementView } from '../game/absenceView';
+import { STRINGS } from '../game/strings';
 import type { AwayReportData } from '../game/types';
 import { formatGoldAmountAr } from '../game/silver';
 import { ResourceIcon } from './ResourceIcon';
@@ -26,10 +27,8 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
   for (const ev of report.provinceEvents ?? []) {
     provinceGroups.set(ev.kind, (provinceGroups.get(ev.kind) ?? 0) + 1);
   }
-  const kingdomDaysLineAr =
-    report.daysElapsed > 0
-      ? `غبتَ ${report.daysElapsed} من أيام المملكة`
-      : 'غبتَ أقل من يوم من أيام المملكة';
+  // V3.328: one honest absence view over the settled report itself.
+  const absenceView = absenceTimeShieldSettlementView(report);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={onClose}>
@@ -43,16 +42,14 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
               {STRINGS.modals.awayTitle}
             </h2>
             <p className="text-xs text-[#6F5C43]">
-              {STRINGS.modals.awaySubtitle(
-                formatDurationArabic(report.elapsedSeconds)
-              )}
+              {absenceView.headerSubtitleAr}
             </p>
             <p className="text-xs font-extrabold text-[#14524A] tabular-nums-latin">
-              {kingdomDaysLineAr}
+              {absenceView.kingdomDaysAr}
             </p>
             {wasCapped && (
               <p className="text-[11px] font-bold text-[#8A5F12]">
-                مرّ وقت أطول، لكن المملكة انتظرتك 90 يوماً كحد أقصى
+                مرّ وقت أطول من الحد المعلن، والزيادة ما اتسوّتش
               </p>
             )}
           </div>
@@ -70,26 +67,10 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
         <div className="space-y-3 text-xs">
           {absence && (
             <div className="p-3 rounded-xl bg-[#E6F2EF] border border-[#8CC3B8] space-y-1.5 font-bold text-[#1E4B44] leading-relaxed">
-              <div>{absence.declarationAr}</div>
-              <div className="text-[11px]">{absence.limitsAr}</div>
-              <div className="tabular-nums-latin text-[11px]">
-                إنتاج محسوب: {formatDurationArabic(absence.productionSeconds)} · تسويات يومية {absence.dailySettlements} · شهرية {absence.monthlySettlements}
-                {absence.dailyWagePaidSilver > 0
-                  ? ` · أجور يومية ${(absence.dailyWagePaidSilver / 100).toFixed(2)} ذهب (${absence.dailyWagePaidSilver} فضة)`
-                  : ''}
-                {absence.chainTradeQty > 0
-                  ? ` · صفقات سلاسل ${absence.chainTradeQty}`
-                  : ''}
-              </div>
-              <div className="tabular-nums-latin text-[11px]">
-                الذهب {absence.goldDelta >= 0 ? '+' : ''}{absence.goldDelta} · السمعة {absence.reputationDelta >= 0 ? '+' : ''}{absence.reputationDelta}
-                {absence.shieldedDefections > 0
-                  ? ` · منع درع الانشقاق مغادرة ${absence.shieldedDefections}`
-                  : ''}
-                {absence.shieldUntilDay
-                  ? ` · درع العودة حتى اليوم ${absence.shieldUntilDay} بأرضية ${absence.shieldFloor} نسمة`
-                  : ''}
-              </div>
+              <div className="font-extrabold">{absenceView.titleAr}</div>
+              {absenceView.linesAr.map((line) => (
+                <div key={line} className="text-[11px]">{line}</div>
+              ))}
             </div>
           )}
           {/* Legacy shop gold row (only shown if non-zero) */}

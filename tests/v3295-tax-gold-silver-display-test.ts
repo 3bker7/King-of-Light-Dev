@@ -13,7 +13,7 @@ const check = (n: string, c: boolean, d = '') => {
 const root = new URL('..', import.meta.url).pathname;
 const read = (p: string) => readFileSync(join(root, p), 'utf8');
 
-check('version stamp V3.296', GAME_VERSION === 'V3.327', GAME_VERSION);
+check('version stamp V3.296', GAME_VERSION === 'V3.328', GAME_VERSION);
 check('decimal gold reads gold+silver', formatGoldAmountAr(12.34) === '12 ذهب و34 فضة', formatGoldAmountAr(12.34));
 check('whole gold stays whole', formatGoldAmountAr(8) === '8 ذهب', formatGoldAmountAr(8));
 check('silver-only reads silver', formatGoldAmountAr(0.4) === '40 فضة', formatGoldAmountAr(0.4));

@@ -143,6 +143,7 @@ export const CURATED = [
   'tests/v3325-visit-kingdom-published-simulation-test.ts',
   'tests/v3326-entry-loading-story-start-test.ts',
   'tests/v3327-settings-sound-graphics-save-test.ts',
+  'tests/v3328-absence-time-shield-settlement-test.ts',
 ];
 
 function allLegacy() {

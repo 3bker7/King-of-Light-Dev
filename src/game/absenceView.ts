@@ -1,0 +1,119 @@
+// V3.328 — one honest absence view: time / shield / settlement.
+// Every line is derived from the same AwayReportData the return
+// report renders (the settled window the engine actually ran) —
+// never a second description that can drift. It declares the
+// limits plainly: settlement is a local chronological simulation
+// at return, not a live server running while the game is closed;
+// time beyond the declared 90-kingdom-day cap is not settled at
+// all; the shield caps satisfaction shrink and freezes monthly
+// family exits, but never prevents deaths; and the gold delta is
+// treasury gold only, with the silver purse not in this report.
+import { ABSENCE_MAX_SECONDS } from './absenceClock';
+import { formatSilverAr } from './silver';
+import { formatDurationArabic } from './strings';
+import type { AwayReportData } from './types';
+
+export interface AbsenceTimeShieldSettlementView {
+  titleAr: string;
+  trusted: boolean;
+  settledSeconds: number;
+  rawSeconds: number;
+  capped: boolean;
+  excessSeconds: number;
+  dailySettlements: number;
+  monthlySettlements: number;
+  shieldedDefections: number;
+  shieldFloor: number;
+  shieldUntilDay: number;
+  /** Header duration: a zero window never reads as one minute. */
+  headerSubtitleAr: string;
+  /** Settled kingdom days from the settled seconds themselves,
+   *  never the count of midnights the window happened to cross. */
+  kingdomDaysAr: string;
+  linesAr: string[];
+}
+
+export function absenceTimeShieldSettlementView(
+  report: AwayReportData
+): AbsenceTimeShieldSettlementView {
+  const absence = report.absence;
+  const settledSeconds = Math.max(0, Math.floor(report.elapsedSeconds));
+  const rawSeconds = absence
+    ? Math.max(settledSeconds, Math.floor(absence.rawElapsedSeconds))
+    : settledSeconds;
+  const capped = report.wasCapped === true && rawSeconds > settledSeconds;
+  const excessSeconds = capped ? rawSeconds - settledSeconds : 0;
+  const capDays = Math.floor(ABSENCE_MAX_SECONDS / 3600);
+
+  const headerSubtitleAr =
+    settledSeconds > 0
+      ? `اتسوّت مملكتك عند عودتك عن ${formatDurationArabic(settledSeconds)}.`
+      : 'لم تُحتسب مدة غياب في التقرير ده.';
+  const fullKingdomDays = Math.floor(settledSeconds / 3600);
+  const remainderSeconds = settledSeconds % 3600;
+  const kingdomDaysAr =
+    settledSeconds <= 0
+      ? 'مفيش تسوية غياب في التقرير ده'
+      : fullKingdomDays <= 0
+        ? 'تسوية أقل من يوم مملكة كامل (الساعة الحقيقية بيوم مملكة)'
+        : `تسوية ${fullKingdomDays} يوم مملكة كامل${
+            remainderSeconds > 0
+              ? ` و${formatDurationArabic(remainderSeconds)} من اليوم اللي بعده`
+              : ''
+          } (الساعة الحقيقية بيوم مملكة)`;
+
+  const timeLine = absence
+    ? `الزمن: ${absence.declarationAr} التسوية محاكاة محلية عند عودتك بترتيب الأيام والشهور، مش خادم شغال لحظيًا وانت قافل اللعبة، وساعة الجهاز لوحدها ما تمنحش أي مدة.`
+    : 'الزمن: مصدر وقت الغيبة دي غير معروف في التقرير ده، فمش هنسميها موثقة من عندنا.';
+  const capLine =
+    settledSeconds <= 0
+      ? 'المدة المحسوبة: صفر، فمفيش إنتاج ولا أجور ولا تسويات اتمنحت عن المدة دي.'
+      : capped
+        ? `المدة: الغيبة الموثقة ${formatDurationArabic(rawSeconds)}، واتسوّى منها ${capDays} يوم مملكة كحد أقصى معلن. الزيادة ${formatDurationArabic(excessSeconds)} ما اتسوّتش خالص: لا إنتاج ولا أجور ولا أحداث عنها، ومش محفوظة لتسوية جاية.`
+        : `المدة المحسوبة: ${formatDurationArabic(settledSeconds)} كلها اتسوّت، وحد الغياب المعلن ${capDays} يوم مملكة ما اتجاوزش في الغيبة دي.`;
+  const settlementLine = absence
+    ? `التسوية: إنتاج محسوب ${formatDurationArabic(absence.productionSeconds)}، وتسويات يومية ${absence.dailySettlements} وشهرية ${absence.monthlySettlements} بترتيبها الزمني، مش رقم ثابت مضروب في الأيام. الإنتاج ما وقفش بعد 12 ساعة، وأفعال الملك وصفقات العالم الخارجي ما اتنفذتش أثناء الغياب.`
+    : 'التسوية: أعداد التسويات اليومية والشهرية غير معروفة في التقرير ده.';
+  const moneyLine = absence
+    ? `الفلوس: ذهب الخزينة ${absence.goldDelta >= 0 ? '+' : ''}${absence.goldDelta} ذهب، وده ذهب الخزينة بس وحركة فضة الخزينة مش في التقرير ده. ${
+        absence.dailyWagePaidSilver > 0
+          ? `أجور يومية مدفوعة ${formatSilverAr(absence.dailyWagePaidSilver)}.`
+          : 'مفيش أجور يومية مدفوعة في التقرير ده.'
+      }${report.payrollPaid > 0 ? ` رواتب حدود الشهور ${report.payrollPaid} ذهب.` : ''}${
+        report.arrearsAdded > 0
+          ? ` متأخرات رواتب زادت ${report.arrearsAdded} ذهب.`
+          : ''
+      }${absence.chainTradeQty > 0 ? ` صفقات سلاسل ${absence.chainTradeQty}.` : ''} السمعة ${absence.reputationDelta >= 0 ? '+' : ''}${absence.reputationDelta}.`
+    : 'الفلوس: حركة الذهب والأجور غير معروفة في التقرير ده.';
+  const shieldLine = absence
+    ? `الحماية أثناء الغياب: انكماش الرضا والانشقاق ما ينزّلش السكان أكتر من 10% من عددهم أول الغيبة (وبحد أدنى شخص واحد)، وخروج الأسر الشهري الجاهز مجمّد طول الغيبة. الدرع منع مغادرة ${absence.shieldedDefections}، لكنه ما بيمنعش الوفيات ولا بيوقف النمو.`
+    : 'الحماية: أثر درع الغياب غير معروف في التقرير ده.';
+  const returnShieldLine =
+    absence && absence.shieldUntilDay > 0
+      ? `درع العودة: انكماش الرضا اليومي ما ينزّلش السكان تحت ${absence.shieldFloor} نسمة لحد يوم المملكة ${absence.shieldUntilDay}، عشان تلحق تصلح الأسباب. بعد اليوم ده الحكم العادي يرجع، والدرع ما بيصلحش السبب بنفسه.`
+      : 'درع العودة: مفيش درع عودة ممنوح في التقرير ده.';
+
+  return {
+    titleAr: 'الغياب — زمن وحماية وتسوية',
+    trusted: absence?.trusted === true,
+    settledSeconds,
+    rawSeconds,
+    capped,
+    excessSeconds,
+    dailySettlements: absence?.dailySettlements ?? 0,
+    monthlySettlements: absence?.monthlySettlements ?? 0,
+    shieldedDefections: absence?.shieldedDefections ?? 0,
+    shieldFloor: absence?.shieldFloor ?? 0,
+    shieldUntilDay: absence?.shieldUntilDay ?? 0,
+    headerSubtitleAr,
+    kingdomDaysAr,
+    linesAr: [
+      timeLine,
+      capLine,
+      settlementLine,
+      moneyLine,
+      shieldLine,
+      returnShieldLine,
+    ],
+  };
+}
