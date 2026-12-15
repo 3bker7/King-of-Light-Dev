@@ -42,7 +42,7 @@ const saved = serializeGameState(anchored, T0);
 saved.lastSavedAt = T0;
 saved.trustedSavedAt = T0;
 
-check('version stamp V3.281', GAME_VERSION === 'V3.291', GAME_VERSION);
+check('version stamp V3.281', GAME_VERSION === 'V3.292', GAME_VERSION);
 
 // The defect path: trusted anchor exists, return is disconnected, so
 // the gate is pending and the player chooses to enter without the

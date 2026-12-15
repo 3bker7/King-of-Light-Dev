@@ -274,7 +274,7 @@ export function deriveBuildingAlerts(input: {
             : `الخزينة تكفي الآن — تُدفع صيانة ${name} (${fmtGold(due)} ذهب) مع صيانة الشهر القادم ويعود للعمل.`,
         });
         alerted = true;
-        continue;
+        // V3.292: do not hide simultaneous unstaffed/shortage alerts.
       }
       const poolUnstaffed = input.staffedSlots
         ? !input.staffedSlots.has(`${cube.id}:${slot}`)
@@ -290,7 +290,7 @@ export function deriveBuildingAlerts(input: {
           remedyAr: 'وفّر سكاناً بالغين بلا عمل أو مساكن جديدة ليُعيَّن طاقمه كاملاً.',
         });
         alerted = true;
-        continue;
+        // V3.292: a shortage on the same building stays visible too.
       }
       if (shortage) {
         const inputs = THEMES[themeId]?.inputs ?? [];
@@ -338,7 +338,7 @@ export function deriveBuildingAlerts(input: {
         detailAr: `${applicant?.name ?? 'مواطن'} يريد بناء ${STRINGS.themes[req.businessThemeId]?.name ?? req.businessThemeId} هنا — ${req.reasonAr}. الأرض ${req.price} + المشروع ${projectCost} + احتياطي ${reserveGold} ذهب، يمتلك ${req.selfContribution}${grantAsk > 0 ? ` ويطلب منحة ${grantAsk} ذهب بالضبط` : ' ولا يطلب منحة'}.`,
         remedyAr: 'اقبل أو ارفض من قسم «طلبات استثمار المواطنين» في المستشار.',
       });
-      continue;
+      // V3.292: a private project waiting on the same plot is not hidden.
     }
     if (!cube.themeId && typeof cube.privateOwnerId === 'number' && cube.privateIntendedTheme) {
       const owner = citizenById.get(cube.privateOwnerId);
@@ -360,6 +360,15 @@ export function alertForCube(
   cubeId: number
 ): BuildingAlert | null {
   return alerts.find((a) => a.cubeId === cubeId) ?? null;
+}
+
+/** V3.292: every simultaneous alert for one cube — multiplicity
+ *  must never hide a real problem behind the first one. */
+export function alertsForCube(
+  alerts: readonly BuildingAlert[],
+  cubeId: number
+): BuildingAlert[] {
+  return alerts.filter((a) => a.cubeId === cubeId);
 }
 
 /** V3.57 — live signal signature: any change in requests, grant

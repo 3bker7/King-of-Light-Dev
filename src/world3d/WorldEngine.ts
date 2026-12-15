@@ -3282,7 +3282,7 @@ export class WorldEngine {
       citizens: payload.citizens ?? [],
       landRequests: payload.landRequests ?? [],
     }).filter((a) => a.kind === 'land_request' || a.kind === 'project_waiting');
-    const signature = alerts.map((a) => `${a.cubeId}:${a.kind}`).join(',');
+    const signature = alerts.map((a) => `${a.cubeId}:${a.slot}:${a.kind}`).join(',');
     if (signature === this.lastAlertBadgeSignature) return;
     this.lastAlertBadgeSignature = signature;
     while (this.alertBadgeGroup.children.length > 0) {
@@ -3293,10 +3293,18 @@ export class WorldEngine {
       }
     }
     this.alertBadgeSprites = [];
+    const badgesPerCube = new Map<number, number>();
+    for (const alert of alerts) {
+      badgesPerCube.set(alert.cubeId, (badgesPerCube.get(alert.cubeId) ?? 0) + 1);
+    }
+    const badgeIndexPerCube = new Map<number, number>();
     for (const alert of alerts) {
       const cube = payload.cubes[alert.cubeId];
       if (!cube) continue;
       const pos = cellToWorldCenter(cube.row, cube.col);
+      const badgeIndex = badgeIndexPerCube.get(alert.cubeId) ?? 0;
+      badgeIndexPerCube.set(alert.cubeId, badgeIndex + 1);
+      const badgeCount = badgesPerCube.get(alert.cubeId) ?? 1;
       const groundY = getTerrainHeightAt(pos.x, pos.z, this.seaCoords);
       const mat = new THREE.SpriteMaterial({
         map: this.buildingLib.unstaffedTexture,
@@ -3305,8 +3313,10 @@ export class WorldEngine {
       });
       const sprite = new THREE.Sprite(mat);
       const baseY = groundY + 3.4;
-      sprite.position.set(pos.x, baseY, pos.z);
-      sprite.scale.set(2.1, 2.1, 1);
+      // V3.292: simultaneous empty-plot alerts stand side by side.
+      sprite.position.set(pos.x + (badgeIndex - (badgeCount - 1) / 2) * 1.45, baseY, pos.z);
+      const badgeScale = badgeCount > 1 ? 1.7 : 2.1;
+      sprite.scale.set(badgeScale, badgeScale, 1);
       sprite.renderOrder = 25;
       sprite.userData.cubeId = cube.id;
       sprite.userData.alertBadge = true;
@@ -4048,18 +4058,22 @@ export class WorldEngine {
     // V3.61: ONE derivation for badge and Inspector card — the badge
     // exists exactly where deriveBuildingAlerts says something is
     // wanted, so pressing it always opens a card naming that want.
-    const alertSlotKeys = new Set(
-      deriveBuildingAlerts({
-        cubes: payload.cubes,
-        citizens: payload.citizens ?? [],
-        landRequests: payload.landRequests ?? [],
-        gold: payload.gold,
-        population: payload.population,
-        totalMonths: payload.totalMonths,
-        warehouse: payload.warehouse,
-        staffedSlots: payload.staffedSlots,
-      }).map((a) => `${a.cubeId}:${a.slot}`)
-    );
+    // V3.292: count, not mere presence — every alert kind on a
+    // building gets its own badge before the player selects it.
+    const alertCountBySlot = new Map<string, number>();
+    for (const alert of deriveBuildingAlerts({
+      cubes: payload.cubes,
+      citizens: payload.citizens ?? [],
+      landRequests: payload.landRequests ?? [],
+      gold: payload.gold,
+      population: payload.population,
+      totalMonths: payload.totalMonths,
+      warehouse: payload.warehouse,
+      staffedSlots: payload.staffedSlots,
+    })) {
+      const key = `${alert.cubeId}:${alert.slot}`;
+      alertCountBySlot.set(key, (alertCountBySlot.get(key) ?? 0) + 1);
+    }
 
     for (const cube of payload.cubes) {
       if (cube.owner !== 'player') continue;
@@ -4178,8 +4192,8 @@ export class WorldEngine {
         );
         const unstaffed = def.workers > 0 && !isStaffed;
         // V3.61: badge = the shared alert derivation, nothing else.
-        const showBadge = alertSlotKeys.has(`${cube.id}:${entry.slot}`);
-        applyUnstaffedVisual(handle, this.buildingLib, unstaffed, showBadge);
+        const badgeCount = alertCountBySlot.get(`${cube.id}:${entry.slot}`) ?? 0;
+        applyUnstaffedVisual(handle, this.buildingLib, unstaffed, badgeCount);
       }
     }
 
@@ -4620,7 +4634,7 @@ export class WorldEngine {
   ): number | null {
     const sprites: THREE.Sprite[] = [];
     for (const handle of this.buildingsMap.values()) {
-      if (handle.unstaffedSprite) sprites.push(handle.unstaffedSprite);
+      for (const sprite of handle.alertBadgeSprites ?? []) sprites.push(sprite);
     }
     for (const item of this.alertBadgeSprites) sprites.push(item.sprite);
     if (sprites.length === 0) return null;
@@ -5163,8 +5177,8 @@ export class WorldEngine {
         handle.bodyGroup.scale.set(1, Math.max(0.01, sy), 1);
       }
 
-      if (handle.unstaffedSprite) {
-        handle.unstaffedSprite.position.y =
+      for (const sprite of handle.alertBadgeSprites ?? []) {
+        sprite.position.y =
           4.9 + Math.sin(this.elapsedTime * 3.4 + handle.cubeId) * 0.35;
       }
 

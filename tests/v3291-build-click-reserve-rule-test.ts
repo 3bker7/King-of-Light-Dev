@@ -1,4 +1,4 @@
-// V3.291 — build-mode single click silent, reserve rule hidden
+// V3.292 — build-mode single click silent, reserve rule hidden
 // (Instinct defect, V3.284): one click on a build point did
 // nothing visibly, while a drag over the same point named the
 // farm/sea reserve refusal; the reserve rule itself was nowhere
@@ -21,7 +21,7 @@ function check(name: string, ok: boolean, detail = '') {
   else { fail++; console.log(`FAIL - ${name} ${detail}`); }
 }
 
-check('version stamp V3.291', GAME_VERSION === 'V3.291', GAME_VERSION);
+check('version stamp V3.292', GAME_VERSION === 'V3.292', GAME_VERSION);
 
 const cubeWith = (themeId: Cube['themeId']): Cube =>
   ({ owner: 'player', themeId, secondThemeId: null }) as Cube;

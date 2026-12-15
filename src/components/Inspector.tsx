@@ -39,7 +39,7 @@ import {
 } from '../game/constants';
 import { ageYears, LAND_REJECTION_REASONS } from '../game/citizens';
 import { getBankCubeAskPrice } from '../game/bank';
-import { actualShortageInput, alertForCube, alertRoutes, deriveBuildingAlerts, type AlertRoute } from '../game/buildingAlerts';
+import { actualShortageInput, alertsForCube, alertRoutes, deriveBuildingAlerts, type AlertRoute } from '../game/buildingAlerts';
 import {
   CLASS_LABELS_AR,
   computeClassDistribution,
@@ -1140,8 +1140,8 @@ export function Inspector({
 }: InspectorProps) {
   const [upkeepHelpOpen, setUpkeepHelpOpen] = useState(false);
   // V3.194: which cube's "!" route boxes are open + request channel picker.
-  const [alertRoutesFor, setAlertRoutesFor] = useState<number | null>(null);
-  const [alertRequestOpen, setAlertRequestOpen] = useState(false);
+  const [alertRoutesFor, setAlertRoutesFor] = useState<string | null>(null);
+  const [alertRequestOpenFor, setAlertRequestOpenFor] = useState<string | null>(null);
   // Chain Step 3, element 2: the business-requests advisor card.
   const [businessReqHelpOpen, setBusinessReqHelpOpen] = useState(false);
   // Causes-UI sandbox (Chain-4 defect ع-4): which land request's
@@ -2547,10 +2547,10 @@ export function Inspector({
 
           {/* V3.56: yellow "!" card — exactly what is wanted inside,
               derived live from state; solved = card gone. */}
-          {(() => {
-            const alert = alertForCube(buildingAlerts, selectedCube.id);
-            if (!alert) return null;
-            const routesOpen = alertRoutesFor === selectedCube.id;
+          {/* V3.292: every simultaneous alert gets its own card. */}
+          {alertsForCube(buildingAlerts, selectedCube.id).map((alert) => {
+            const alertKey = `${alert.cubeId}:${alert.slot}:${alert.kind}`;
+            const routesOpen = alertRoutesFor === alertKey;
             const runRoute = (route: AlertRoute) => {
               switch (route.id) {
                 case 'go': onGoToAlertCube?.(alert.cubeId); break;
@@ -2564,7 +2564,7 @@ export function Inspector({
                     onBuyMaterials?.({ [route.resource]: route.quantity });
                   } else onChangeTab('bourse');
                   break;
-                case 'request': setAlertRequestOpen((v) => !v); break;
+                case 'request': setAlertRequestOpenFor((v) => v === alertKey ? null : alertKey); break;
                 case 'advisor': onOpenAdvisor?.(); break;
                 case 'embassy': onOpenAlliance?.(); break;
                 case 'kingdom': onOpenGold?.(); break;
@@ -2572,12 +2572,12 @@ export function Inspector({
             };
             const requestRoute = alertRoutes(alert).find((r) => r.id === 'request');
             return (
-              <div className="p-3 rounded-xl bg-[#FFF3D6] border-2 border-[#E8A33D] space-y-1">
+              <div key={alertKey} className="p-3 rounded-xl bg-[#FFF3D6] border-2 border-[#E8A33D] space-y-1">
                 <button
                   type="button"
                   aria-expanded={routesOpen}
                   aria-label={`${alert.titleAr} — اختر طريقة الحل`}
-                  onClick={() => { setAlertRoutesFor(routesOpen ? null : selectedCube.id); setAlertRequestOpen(false); }}
+                  onClick={() => { setAlertRoutesFor(routesOpen ? null : alertKey); setAlertRequestOpenFor(null); }}
                   className="w-full min-h-[44px] flex items-center gap-2 text-right active:scale-[0.99] transition-transform"
                 >
                   <span className="w-8 h-8 rounded-full bg-[#E8A33D] border-2 border-[#2B2118] text-[#2B2118] font-black flex items-center justify-center shrink-0">!</span>
@@ -2599,7 +2599,7 @@ export function Inspector({
                         <span className="block text-[10px] font-bold text-[#6F5C43] leading-snug">{route.hintAr}</span>
                       </button>
                     ))}
-                    {alertRequestOpen && requestRoute?.resource && (
+                    {alertRequestOpenFor === alertKey && requestRoute?.resource && (
                       <div className="col-span-2 grid grid-cols-2 gap-1.5">
                         <button type="button"
                           onClick={() => onPublishMaterialRequest?.('market', requestRoute.resource!, requestRoute.quantity ?? 1)}
@@ -2624,7 +2624,7 @@ export function Inspector({
                 )}
               </div>
             );
-          })()}
+          })}
 
           {selectedCube.owner === 'neutral' ? (
             renderNeutralCube(selectedCube)

@@ -154,6 +154,9 @@ export interface BuildingVisualHandle {
   unstaffedSprite: THREE.Sprite | null;
   /** V3.56: yellow "!" badge currently shown (unstaffed/degraded/shortage). */
   alertBadgeVisible?: boolean;
+  /** V3.292: one visible badge per simultaneous alert. */
+  alertBadgeCount?: number;
+  alertBadgeSprites?: THREE.Sprite[];
   progressArcMesh: THREE.Mesh | null;
   progressTrackMesh: THREE.Mesh | null;
   lastProgressBucket: number;
@@ -5533,13 +5536,18 @@ export function applyUnstaffedVisual(
   handle: BuildingVisualHandle,
   lib: BuildingLibrary,
   unstaffed: boolean,
-  showBadge: boolean = unstaffed
+  badgeCount: boolean | number = unstaffed
 ): void {
+  const wantedBadges = typeof badgeCount === 'number'
+    ? Math.max(0, Math.floor(badgeCount))
+    : badgeCount ? 1 : 0;
+  const showBadge = wantedBadges > 0;
   const greyChanged = handle.isUnstaffedVisual !== unstaffed;
-  const badgeChanged = (handle.alertBadgeVisible ?? false) !== showBadge;
+  const badgeChanged = (handle.alertBadgeCount ?? 0) !== wantedBadges;
   if (!greyChanged && !badgeChanged) return;
   handle.isUnstaffedVisual = unstaffed;
   handle.alertBadgeVisible = showBadge;
+  handle.alertBadgeCount = wantedBadges;
 
   if (greyChanged && unstaffed) {
     handle.bodyGroup.traverse((child) => {
@@ -5561,29 +5569,34 @@ export function applyUnstaffedVisual(
     });
 
   }
-  if (showBadge) {
-    if (!handle.unstaffedSprite) {
+  if (badgeChanged) {
+    // V3.292: rebuild the row so every simultaneous alert has its
+    // own offset badge before selection; none sits hidden behind
+    // another at the same point.
+    for (const sprite of handle.alertBadgeSprites ?? []) {
+      handle.root.remove(sprite);
+      sprite.material.dispose();
+    }
+    handle.alertBadgeSprites = [];
+    handle.unstaffedSprite = null;
+    for (let i = 0; i < wantedBadges; i++) {
       const mat = new THREE.SpriteMaterial({
         map: lib.unstaffedTexture,
         transparent: true,
         depthTest: false,
       });
       const sprite = new THREE.Sprite(mat);
-      sprite.scale.set(2.1, 2.1, 1);
-      sprite.position.set(0, 5.1, 0);
+      const scale = wantedBadges > 1 ? 1.7 : 2.1;
+      sprite.scale.set(scale, scale, 1);
+      sprite.position.set((i - (wantedBadges - 1) / 2) * 1.45, 5.1, 0);
       sprite.renderOrder = 25;
-      // V3.56: pressing the badge opens this cube's alert card.
+      // V3.56: pressing the badge opens this cube's alert cards.
       sprite.userData.cubeId = handle.cubeId;
       sprite.userData.alertBadge = true;
       handle.root.add(sprite);
-      handle.unstaffedSprite = sprite;
+      handle.alertBadgeSprites.push(sprite);
     }
-  } else if (badgeChanged) {
-    if (handle.unstaffedSprite) {
-      handle.root.remove(handle.unstaffedSprite);
-      handle.unstaffedSprite.material.dispose();
-      handle.unstaffedSprite = null;
-    }
+    handle.unstaffedSprite = handle.alertBadgeSprites[0] ?? null;
   }
   if (greyChanged && !unstaffed) {
     handle.bodyGroup.traverse((child) => {
@@ -5627,10 +5640,11 @@ export function disposeBuildingVisual(handle: BuildingVisualHandle, lib: Buildin
   handle.clonedMaterials.forEach((m) => m.dispose());
   handle.clonedMaterials = [];
 
-  if (handle.unstaffedSprite) {
-    handle.unstaffedSprite.material.dispose();
-    handle.unstaffedSprite = null;
+  for (const sprite of handle.alertBadgeSprites ?? []) {
+    sprite.material.dispose();
   }
+  handle.alertBadgeSprites = [];
+  handle.unstaffedSprite = null;
 
   handle.root.traverse((child) => {
     if ((child as THREE.Mesh).isMesh) {
