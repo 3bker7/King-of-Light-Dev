@@ -17,7 +17,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.325', `version stamped V3.315 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.326', `version stamped V3.315 (${GAME_VERSION})`);
 ok(HOUSE_CAPACITY === 5, 'house capacity number unchanged at 5');
 
 const NOW = Date.UTC(2026, 11, 15, 12);

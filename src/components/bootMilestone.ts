@@ -192,18 +192,36 @@ export const BOOT_UNITS: BootUnit[] = [
   { id: 'tex-water', label: 'بحر مملكتك' },
 ];
 /** Exact progress: percent = floor(completed/total*100). Failed
- *  units are neither completed nor pending, so any failure keeps the
- *  percent honestly below 100. */
+ *  and timed-out units are neither completed nor pending, so any
+ *  failure or timeout keeps the percent honestly below 100 — and
+ *  V3.326: a unit whose cap already elapsed is never still named
+ *  «لسه بنجهّز» in the stall note; only truly pending units are. */
 export function entryProgressDetail(
   done: Partial<Record<string, boolean>>,
   failedIds: Iterable<string> = [],
+  timedOutIds: Iterable<string> = [],
 ) {
   const failed = new Set(failedIds);
+  const timedOut = new Set(timedOutIds);
   const totalUnits = BOOT_UNITS.length;
-  const doneUnits = BOOT_UNITS.filter((u) => done[u.id] && !failed.has(u.id)).length;
+  const doneUnits = BOOT_UNITS.filter(
+    (u) => done[u.id] && !failed.has(u.id) && !timedOut.has(u.id),
+  ).length;
   const failedUnits = BOOT_UNITS.filter((u) => failed.has(u.id)).length;
-  const pending = BOOT_UNITS.filter((u) => !done[u.id] && !failed.has(u.id)).map((u) => u.label);
-  return { doneUnits, totalUnits, failedUnits, pending, percent: Math.floor((doneUnits / totalUnits) * 100) };
+  const timedOutUnits = BOOT_UNITS.filter(
+    (u) => timedOut.has(u.id) && !failed.has(u.id),
+  ).length;
+  const pending = BOOT_UNITS.filter(
+    (u) => !done[u.id] && !failed.has(u.id) && !timedOut.has(u.id),
+  ).map((u) => u.label);
+  return {
+    doneUnits,
+    totalUnits,
+    failedUnits,
+    timedOutUnits,
+    pending,
+    percent: Math.floor((doneUnits / totalUnits) * 100),
+  };
 }
 /** Honest stall note: after 8s, name what is actually still pending. */
 export function loadingStallNote(elapsedMs: number, pendingLabels: string[]): string | null {

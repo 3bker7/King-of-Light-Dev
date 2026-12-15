@@ -141,6 +141,7 @@ export const CURATED = [
   'tests/v3323-material-required-missing-route-test.ts',
   'tests/v3324-alert-problem-cause-fix-test.ts',
   'tests/v3325-visit-kingdom-published-simulation-test.ts',
+  'tests/v3326-entry-loading-story-start-test.ts',
 ];
 
 function allLegacy() {

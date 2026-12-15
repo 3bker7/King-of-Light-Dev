@@ -47,8 +47,10 @@ export function resetRefreshGuard(): void {
 
 /**
  * Reload once, in the same tick as the press. Returns false if a
- * reload is already in flight. The scheduler is only used for the
- * guard re-arm timer, never to delay the reload.
+ * reload is already in flight or the reload itself was blocked
+ * (V3.326: a throwing reload restores the button at once instead
+ * of leaving it dark until the guard window). The scheduler is
+ * only used for the guard re-arm timer, never to delay the reload.
  */
 export function refreshNow(
   loc: { reload: () => void } =
@@ -62,7 +64,7 @@ export function refreshNow(
   } catch {
     // Blocked reload must never wedge the button.
     refreshGuard = false;
-    return true;
+    return false;
   }
   // Page still here after the window => navigation never happened.
   scheduler.setTimeout(() => { refreshGuard = false; }, REFRESH_GUARD_RESET_MS);

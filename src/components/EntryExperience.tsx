@@ -23,6 +23,7 @@ import {
   preloadTextureUnit,
   type BootStepId,
 } from './bootMilestone';
+import { entryLoadingStoryStartView } from '../game/entryScreen';
 import { GAME_VERSION } from '../game/updateGuard';
 import {
   ENTRY_CLOUD_WAIT_CAP_MS,
@@ -241,6 +242,9 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
   const [storyQueue, setStoryQueue] = useState<LorePartId[] | null>(null);
   const [storyIdx, setStoryIdx] = useState(0);
   const [awaitStartPlay, setAwaitStartPlay] = useState(false);
+  // V3.326: skipping the whole film must never be announced as
+  // completing it on the «بدء اللعب» screen.
+  const [storySkipped, setStorySkipped] = useState(false);
   const enterTimerRef = useRef(0);
   // Ahmed defect 2026-12-14 (level 2, part 2 never showed): the level
   // captured at press time can be stale — the cloud save settles after
@@ -403,6 +407,18 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
       }
     }).then((fn) => {
       unsub = fn;
+    }).catch((err) => {
+      // V3.326: a failed session restore is a failed step with a
+      // visible reason, never a silent wait for the cap.
+      if (cancelled) return;
+      setAuthError(playerAuthErrorAr(err, 'تعذر استعادة حسابك'));
+      setFailedSteps((prev) => ({ ...prev, auth: true }));
+      setFailedUnits((prev) => (prev.includes('auth') ? prev : [...prev, 'auth']));
+      if (!authStepSettledRef.current) {
+        authStepSettledRef.current = true;
+        window.clearTimeout(capTimer);
+        markDone('auth');
+      }
     });
     capTimer = window.setTimeout(() => {
       if (!authStepSettledRef.current) {
@@ -492,8 +508,14 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     return () => window.clearInterval(t);
   }, []);
   const detail = entryProgressDetail(
-    { ...units, page: done.page && !timedOutSteps.page && !failedSteps.page, fonts: done.fonts && !timedOutSteps.fonts && !failedSteps.fonts, auth: done.auth && !authTimedOut, save: done.save && !timedOutSteps.save && !failedSteps.save, world: done.world && !timedOutSteps.world && !failedSteps.world },
+    { ...units, page: done.page && !timedOutSteps.page && !failedSteps.page, fonts: done.fonts && !timedOutSteps.fonts && !failedSteps.fonts, auth: done.auth && !authTimedOut && !failedSteps.auth, save: done.save && !timedOutSteps.save && !failedSteps.save, world: done.world && !timedOutSteps.world && !failedSteps.world },
     failedUnits,
+    [
+      ...Object.keys(timedOutSteps).filter(
+        (id) => timedOutSteps[id as StepId],
+      ),
+      ...(authTimedOut ? ['auth'] : []),
+    ],
   );
   const progress = detail.percent;
   const stallNote = loadingStallNote(loadElapsedMs, detail.pending);
@@ -521,6 +543,21 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
       {cloudGateNote}
     </p>
   ) : null;
+  // V3.326: one honest entry view over the same progress detail,
+  // level and cloud gate this screen already reads.
+  const entryView = entryLoadingStoryStartView({
+    doneUnits: detail.doneUnits,
+    totalUnits: detail.totalUnits,
+    failedUnits: detail.failedUnits,
+    timedOutUnits: detail.timedOutUnits,
+    pendingUnits: detail.pending.length,
+    percent: detail.percent,
+    essentialReady: loaded,
+    playerLevel,
+    signedIn: !!user,
+    cloudGate,
+    storySkipped,
+  });
 
   // Lost-redirect detection (2026-12-05): once boot has fully settled
   // (the auth step included) and there is STILL no user, consume the
@@ -565,6 +602,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
     // to opposite colours with loading logo + welcome text, covering
     // the internal level check — never a dead button, never game UI.
     setEntering(true);
+    setStorySkipped(false);
     const uid = user?.uid ?? null;
     window.clearTimeout(enterTimerRef.current);
     enterTimerRef.current = window.setTimeout(() => {
@@ -616,6 +654,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
       setLoreDoneFor(user.uid);
     }
     setLoreRequestedFor(null);
+    setStorySkipped(false);
     setStoryQueue(null);
     setStoryIdx(0);
     if (enterAfterLore) {
@@ -636,6 +675,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
   // «دخول المملكة» press plays the film again from the start.
   const skipStory = () => {
     if (!storyQueue) return;
+    setStorySkipped(true);
     markLoreSeen(lorePartsUpToLevel(playerLevelRef.current));
     if (user) {
       loreDoneRef.current = user.uid;
@@ -965,7 +1005,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
             <div className="entry-state-start-play py-2 text-center">
               <Castle className="mx-auto h-10 w-10 text-[#F5C04E]" aria-hidden="true" />
               <div className="mt-2 text-lg font-extrabold text-[#FBF3DF]">
-                اكتملت القصة حتى مستواك
+                {storySkipped ? 'تخطيت القصة هذه المرة' : 'اكتملت القصة حتى مستواك'}
               </div>
               {loreMotivationText(playerLevel) && (
                 <div className="entry-lore-motivation mt-2 text-base font-bold leading-relaxed text-[#FFE9A8]">
@@ -1222,6 +1262,24 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
             </div>
           )}
         </div>
+
+        {!entering && !storyQueue && (
+          <div className="entry-loading-story-start mt-4 w-full rounded-2xl border border-[#C9962E]/30 bg-[#0A2A25]/90 p-4 text-right shadow-[0_12px_36px_rgba(0,0,0,0.4)]">
+            <div className="text-sm font-extrabold text-[#FFE9A8]">
+              {entryView.titleAr}
+            </div>
+            <ul className="mt-2 space-y-1.5">
+              {entryView.linesAr.map((line) => (
+                <li
+                  key={line}
+                  className="text-xs font-semibold leading-relaxed text-[#FBF3DF]/85"
+                >
+                  {line}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         <div className="entry-footer mt-4 text-center text-xs font-semibold text-[#FBF3DF]/55">
           مملكتك تستعد لاستقبالك كما يليق بملكها.
