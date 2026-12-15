@@ -576,3 +576,64 @@ export function citizenSatisfactionView(
   return { foodScore, waterScore, housingScore, entertainmentScore, personalScore };
 }
 
+
+export interface CitizenFoodEffectView {
+  /** His real daily need (age + heavy job), units/day. */
+  needPerDay: number;
+  /** Distinct food types actually reaching him (shared warehouse via an
+   *  operating source + his own household pantry), capped at 4. */
+  varietyCount: number;
+  /** Real variety bonus inside his food score: +5 per type beyond the
+   *  first, +15 at four types; one type adds nothing. */
+  varietyBonus: number;
+  avg7: number | null;
+  /** Real work-pace factor from his last-7-days food mean. */
+  workFactor: number;
+  linesAr: string[];
+}
+
+/**
+ * V3.304: one honest food-effect view for the citizen card — variety,
+ * satiety and effect with their real limits. Variety counts food types
+ * present and reachable, not a per-meal menu he chose; satiety is the
+ * daily score against his own need, not a stomach meter; the work
+ * effect comes from the recorded 7-day mean (hunger drags pace to
+ * 70%, thriving adds at most +5%, ordinary comfort adds nothing).
+ * No number or logic changed — this only reads the engine.
+ */
+export function citizenFoodEffectView(
+  citizen: Citizen,
+  state: Pick<GameState, 'warehouse' | 'population' | 'citizens' | 'totalMonths' | 'cubes'>
+): CitizenFoodEffectView {
+  const operatingSource = hasRealFoodSource(state.cubes, state.citizens, state.totalMonths);
+  const household = pantryByHousehold(state.citizens).get(citizen.householdId);
+  let types = 0;
+  for (const key of FOOD_RESOURCES) {
+    if (
+      (operatingSource && (state.warehouse[key] ?? 0) > 0) ||
+      (household && (household.byGood[key] ?? 0) > 0)
+    ) {
+      types += 1;
+    }
+  }
+  const varietyCount = Math.min(4, types);
+  const varietyBonus = varietyCount > 1 ? (varietyCount - 1) * 5 : 0;
+  const needPerDay = citizenDailyFoodNeed(citizen, state.totalMonths);
+  const avg7 = meanNeedHistory7(citizen.needHistory7);
+  const workFactor = livingEfficiencyFactor(citizen);
+  const pct = Math.round(workFactor * 100);
+  const linesAr: string[] = [
+    `احتياجه ${needPerDay} وحدة أكل في اليوم${HEAVY_JOB_THEMES.has(citizen.jobThemeId as ThemeId) ? ' (شغل تقيل بيزوّد احتياجه)' : ''}.`,
+    varietyCount === 0
+      ? 'مفيش أكل واصل له دلوقتي، فلا تنوع ولا شبع.'
+      : `التنوع الواصل له ${varietyCount} من 4 أنواع${varietyBonus > 0 ? ` وبيزوّد غذاؤه +${varietyBonus}` : '، ونوع واحد مش بيزوّد حاجة'}؛ التنوع بيتحسب من الأنواع الموجودة والواصلة، مش من وجبة اختارها بنفسه.`,
+    avg7 === null
+      ? 'لسه مفيش سجل أكل 7 أيام، فأكله مش مأثر على سرعة شغله دلوقتي.'
+      : workFactor < 1
+        ? `جوع آخر 7 أيام (متوسط ${avg7}) مخلّي سرعة شغله ${pct}%؛ أقصى بطء 70% عند الجوع الكامل.`
+        : workFactor > 1
+          ? `أكل آخر 7 أيام (متوسط ${avg7}) مزوّد سرعة شغله لـ${pct}%، وده أقصاه +5%.`
+          : `أكل آخر 7 أيام (متوسط ${avg7}) كافي، فسرعة شغله كاملة من غير زيادة؛ الشبع العادي مش مكافأة.`,
+  ];
+  return { needPerDay, varietyCount, varietyBonus, avg7, workFactor, linesAr };
+}

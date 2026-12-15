@@ -119,6 +119,7 @@ export const CURATED = [
   'tests/v3301-invite-recorded-waiting-test.ts',
   'tests/v3302-alliance-embassy-honesty-test.ts',
   'tests/v3303-clothing-buy-wear-honesty-test.ts',
+  'tests/v3304-food-effect-honesty-test.ts',
 ];
 
 function allLegacy() {

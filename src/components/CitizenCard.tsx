@@ -22,7 +22,7 @@ import { latestDecisionEvidence } from '../game/decisionEvidence';
 import { formatRelationshipCircle } from '../game/personality';
 import { formatCitizenCardSkills } from '../game/skills';
 import { getInheritanceReceivedBy } from '../game/inheritance';
-import { citizenSatisfactionView, formatCitizenCardNeeds } from '../game/needs';
+import { citizenFoodEffectView, citizenSatisfactionView, formatCitizenCardNeeds } from '../game/needs';
 import { DEFECTION_STAGE_AR } from '../game/defection';
 import { formatWorkplaceNameAr } from '../game/workplaceNaming';
 import {
@@ -108,6 +108,11 @@ export function CitizenCard({
   const needsView =
     registryCitizen && state
       ? formatCitizenCardNeeds(registryCitizen, state)
+      : null;
+
+  const foodEffectView =
+    registryCitizen && state
+      ? citizenFoodEffectView(registryCitizen, state)
       : null;
 
   // Citizen-profile fix (2026-12-05): his REAL satisfaction and its real
@@ -742,6 +747,15 @@ export function CitizenCard({
                 <span className="text-[#6F5C43]">احتياجاته: </span>
                 <span className="tabular-nums-latin">{needsView.needsLineAr}</span>
               </span>
+            </div>
+          )}
+
+          {foodEffectView && (
+            <div className="pt-1.5 border-t border-[#EFE3C5] font-bold text-[#4F3F2B] space-y-0.5 text-[11px]">
+              <div className="text-[#6F5C43]">أكلُه وأثره</div>
+              {foodEffectView.linesAr.map((line) => (
+                <div key={line} className="leading-snug">{line}</div>
+              ))}
             </div>
           )}
 
