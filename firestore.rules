@@ -908,13 +908,12 @@ service cloud.firestore {
     //    refused once the claim is v2, so an old client can neither
     //    wipe nor gold-settle a migrated balance)
     match /marketClaims/{uid} {
-      // AUD-13: enumeration closed (no list). A targeted get stays
-      // signed-in because the buyer's transaction must read the
-      // seller claim to credit it exactly; rules cannot distinguish
-      // that read from a competitor probing a known uid. Full
-      // owner-only balances need a server/inbox redesign — recorded
-      // as a blocker, not claimed solved.
-      allow get: if isSignedIn();
+      // AUD-13 (V3.234): owner-only get, no list. The shared
+      // market is closed for deposits/new listings, so no client
+      // buy transaction may read another player's claim; reopening
+      // buys needs a server/inbox authority, not a public balance.
+      // Owner collect/withdraw paths read only their own claim.
+      allow get: if isOwner(uid);
       allow list: if false;
       // §17: a claim moves ONLY as a fresh buy receipt's seller
       // credit (exact rise) or a fresh collect receipt's zeroing
@@ -1237,9 +1236,8 @@ service cloud.firestore {
     // 9c. Aggregated Market Ledger (§17: wallet + lifetime totals;
     //     writable ONLY as the exact delta of a fresh receipt)
     match /marketLedger/{uid} {
-      // AUD-13: no enumeration; targeted get remains for the buy
-      // transaction's seller-ledger read (see marketClaims note).
-      allow get: if isSignedIn();
+      // AUD-13 (V3.234): owner-only get, no list (see marketClaims).
+      allow get: if isOwner(uid);
       allow list: if false;
       allow create: if isSignedIn()
         && ledgerShapeOk(request.resource.data, uid)
@@ -1257,9 +1255,13 @@ service cloud.firestore {
     // 9d. Market Stock Escrow (§17: available vs listed qty per
     //     kingdom+resource; writable ONLY as a fresh receipt delta)
     match /marketEscrow/{escrowId} {
-      // AUD-13: no enumeration; targeted get remains for the buy
-      // transaction's seller-escrow read (see marketClaims note).
-      allow get: if isSignedIn();
+      // AUD-13 (V3.234): owner-only get, no list. A missing own
+      // escrow doc (id = uid_resource) still reads as missing for
+      // its owner; another player's escrow is never readable.
+      allow get: if isSignedIn()
+        && ((resource != null && resource.data.uid == request.auth.uid)
+          || (resource == null
+            && escrowId.split('_')[0] == request.auth.uid));
       allow list: if false;
       allow create: if isSignedIn()
         && escrowId == request.resource.data.uid + '_'

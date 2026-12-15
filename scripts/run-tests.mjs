@@ -50,6 +50,7 @@ export const CURATED = [
   'tests/v3231-plain-bank-test.ts',
   'tests/v3232-plain-bourse-test.ts',
   'tests/v3233-plain-clinic-shop-test.ts',
+  'tests/v3234-rules-owner-reads-test.ts',
 ];
 
 function allLegacy() {

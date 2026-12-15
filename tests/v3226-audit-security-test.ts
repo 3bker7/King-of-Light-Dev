@@ -122,8 +122,10 @@ check('rules: volume delta reopening bound is 10000',
 check('rules: receipts party-only get, actor-only list',
   has('resource.data.actorUid == request.auth.uid')
   && has('resource.data.sellerUid == request.auth.uid'));
-check('rules: claims/ledger/escrow enumeration closed',
-  (rules.match(/allow get: if isSignedIn\(\);\n      allow list: if false;/g) ?? []).length >= 3);
+check('rules: claims/ledger owner-only get, enumeration closed',
+  (rules.match(/allow get: if isOwner\(uid\);\n      allow list: if false;/g) ?? []).length >= 2);
+check('rules: escrow owner-only get, enumeration closed',
+  has("escrowId.split('_')[0] == request.auth.uid"));
 check('rules: embassy agreements party-only',
   has('resource.data.hostUid == request.auth.uid\n          || resource.data.guestUid == request.auth.uid'));
 check('rules: embassy payment rise bound to agreement settle flip',
