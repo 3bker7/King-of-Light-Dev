@@ -22,6 +22,7 @@ import {
 import { ADULT_AGE_YEARS, ageYears } from '../game/citizens';
 import { CHAIN_INTRO_CARDS } from '../game/chains';
 import { kingsCoinLines } from '../game/kingsCoin';
+import { ministerStatusView } from '../game/minister';
 import {
   formatEstateDistributionAr,
   getCemeteryStats,
@@ -673,6 +674,22 @@ export function PalaceOfficesOverlay({
         <div className="flex-1 overflow-y-auto parchment-scroll p-3.5 space-y-3 text-xs">
           {activeTab === 'labor' && (
             <>
+              {/* V3.307: minister honesty — no appointment, budget or
+                  delegated decisions exist yet; the card says who
+                  actually decides instead of implying an office. */}
+              <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1.5">
+                <div className="font-extrabold text-[#2B2118]">
+                  الوزير — تعيين وميزانية وقرار
+                </div>
+                {ministerStatusView(state).linesAr.map((line) => (
+                  <div
+                    key={line}
+                    className="text-[11px] font-bold text-[#4F3F2B]"
+                  >
+                    {line}
+                  </div>
+                ))}
+              </div>
               {/* S1 — King's Currency: the two funds, the published
                   price and the coverage ratio, all read from the
                   real coin state (kingsCoinLines). */}
