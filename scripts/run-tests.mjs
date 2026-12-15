@@ -104,6 +104,7 @@ export const CURATED = [
   'tests/v3286-claim-cost-ledger-test.ts',
   'tests/v3287-build-effective-level-test.ts',
   'tests/v3288-first-minute-guidance-test.ts',
+  'tests/v3289-topbar-names-ticker-test.ts',
 ];
 
 function allLegacy() {

@@ -23,7 +23,7 @@ const ok = (c: boolean, m: string) => {
   if (!c) { failed++; console.log(`FAIL ${m}`); }
 };
 
-ok(GAME_VERSION === 'V3.288', `version stamped V3.288 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.289', `version stamped V3.289 (${GAME_VERSION})`);
 
 const fresh = createFreshGameState();
 const totalMonths = 100;

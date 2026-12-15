@@ -419,6 +419,7 @@ export function FpsChip({
         className="flex items-center justify-center gap-0.5 sm:gap-1 min-w-8 h-8 px-0.5 min-[400px]:px-1 sm:px-1.5 max-lg:landscape:h-[36px] max-lg:landscape:min-w-11 relative after:absolute after:inset-x-0 max-lg:landscape:after:-top-[4px] max-lg:landscape:after:-bottom-[4px] rounded-lg bg-[#0E3A34]/65 hover:bg-[#0B2E29] border border-[#2C7268]/70 text-[#FBF3DF] transition-colors"
       >
         <Gauge className="w-3.5 h-3.5 text-[#A7D8CE]" aria-hidden="true" />
+        <span className="text-[10px] font-extrabold leading-none whitespace-nowrap">سرعة</span>
         <span className="text-xs font-extrabold tabular-nums-latin">
           {typeof fps === 'number' ? fps : '—'}
         </span>

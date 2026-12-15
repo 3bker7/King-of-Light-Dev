@@ -371,7 +371,8 @@ export function TopBar({
           className={`${chipCls} bg-[#0E3A34]/80 text-[#F6D377]`}
           title={STRINGS.goldLabel}
         >
-          <ResourceIcon resource="gold" className="w-3.5 h-3.5 text-[#E6B64B]" />
+          <ResourceIcon resource="gold" className="w-3.5 h-3.5 text-[#E6B64B] max-sm:portrait:hidden" />
+          <span className="text-[9px] sm:text-[10px] font-extrabold leading-none whitespace-nowrap">ذهب</span>
           <span className="text-xs font-extrabold tabular-nums-latin">
             <span className="max-sm:hidden">{state.gold}</span>
             <span className="sm:hidden">{compactNum(state.gold)}</span>
@@ -386,7 +387,8 @@ export function TopBar({
           className={`${chipCls} bg-[#0E3A34]/65 text-[#FBF3DF]`}
           title={STRINGS.populationLabel}
         >
-          <Users className="w-3.5 h-3.5 text-[#F2CA6B]" />
+          <Users className="w-3.5 h-3.5 text-[#F2CA6B] max-sm:portrait:hidden" />
+          <span className="text-[9px] sm:text-[10px] font-extrabold leading-none whitespace-nowrap">سكان</span>
           <span className="text-xs font-bold tabular-nums-latin">
             <span className="max-sm:hidden">{(state.citizens ?? []).length}</span>
             <span className="sm:hidden">{compactNum((state.citizens ?? []).length)}</span>
@@ -401,7 +403,8 @@ export function TopBar({
           className={`${chipCls} bg-[#0E3A34]/65`}
           title={STRINGS.satisfactionLabel}
         >
-          <SatisfactionIcon className={`w-4 h-4 ${satisfactionColor}`} />
+          <SatisfactionIcon className={`w-4 h-4 max-sm:portrait:hidden ${satisfactionColor}`} />
+          <span className="text-[9px] sm:text-[10px] font-extrabold leading-none whitespace-nowrap">رضا</span>
           <span className="text-xs font-extrabold tabular-nums-latin text-[#FBF3DF]">
             {state.satisfaction}
           </span>
@@ -416,7 +419,8 @@ export function TopBar({
           className={`${chipCls} bg-[#0E3A34]/65`}
           title={`نجوم المملكة: ${stars} — تأثيرها في العالم (السمعة ${roundedRep})`}
         >
-          <Star className="2xl:hidden w-3.5 h-3.5 text-[#E6B64B] fill-[#E6B64B]" />
+          <Star className="2xl:hidden w-3.5 h-3.5 text-[#E6B64B] fill-[#E6B64B] max-sm:portrait:hidden" />
+          <span className="text-[9px] sm:text-[10px] font-extrabold leading-none whitespace-nowrap">نجوم</span>
           <div className="hidden 2xl:flex items-center gap-0.5">
             {[0, 1, 2, 3, 4].map((idx) => (
               <Star
@@ -467,7 +471,7 @@ export function TopBar({
           title="المخزون — كل الموارد وكمياتها"
           className="flex items-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-sm:portrait:gap-1 max-sm:portrait:px-1.5 max-sm:portrait:min-h-[36px] max-sm:portrait:min-w-11 max-lg:landscape:min-h-[36px] relative after:absolute after:inset-x-0 max-sm:portrait:after:-top-[4px] max-sm:portrait:after:-bottom-[4px] max-lg:landscape:after:-top-[4px] max-lg:landscape:after:-bottom-[4px]"
         >
-          <Warehouse className="w-4 h-4 text-[#F2CA6B]" />
+          <Warehouse className="w-4 h-4 text-[#F2CA6B] max-sm:portrait:hidden" />
           <span>المخزون</span>
         </button>
 
@@ -616,9 +620,7 @@ export function TopBar({
                   <path d="M8 1.6v1.6M8 12.8v1.6M1.6 8h1.6M12.8 8h1.6M3.5 3.5l1.1 1.1M11.4 11.4l1.1 1.1M12.5 3.5l-1.1 1.1M4.6 11.4l-1.1 1.1" />
                 </svg>
               )}
-              <span className="hidden xl:inline">
-                {STRINGS.dayLabel(state.day)} —{' '}
-              </span>
+              <span>{STRINGS.dayLabel(state.day)} — </span>
               <span className="tabular-nums-latin">{clockText}</span>
             </div>
             <div className="w-full h-1 bg-[#0B2E29] rounded-full overflow-hidden mt-1">
@@ -675,6 +677,7 @@ export function TopBar({
             title={`${TIME_SPEED_NAME_AR[timeSpeed]} — ${TIME_SPEED_TRUTH_AR}`}
             className="flex items-center justify-center gap-1 min-w-6 h-8 px-2 rounded-lg bg-[#0E3A34]/75 hover:bg-[#0B2E29] border border-[#2C7268]/70 text-[11px] font-extrabold tabular-nums-latin text-[#FBF3DF] transition-colors max-lg:w-full max-lg:min-h-11"
           >
+            <span>سرعة الزمن</span>
             {timeSpeed === 0 ? (
               <>
                 <Pause className="w-3 h-3" aria-hidden="true" />
@@ -830,8 +833,7 @@ export function TopBar({
           className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-lg:min-h-11 max-lg:justify-start"
         >
           <Globe className="w-3.5 h-3.5 text-[#A7D8CE]" />
-          <span className="lg:hidden">العالم المشترك</span>
-          <span className="hidden xl:inline">العالم المشترك</span>
+<span>العالم المشترك</span>
           <span className="hidden 2xl:inline text-[10px] font-bold text-[#A7D8CE]">
             {lastSaveLabel}
           </span>
@@ -862,8 +864,7 @@ export function TopBar({
             className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-lg:min-h-11 max-lg:justify-start"
           >
             <ShoppingBag className="w-3.5 h-3.5 text-[#F2CA6B]" />
-            <span className="lg:hidden">السوق العالمي</span>
-          <span className="hidden 2xl:inline">السوق</span>
+<span>السوق</span>
           </button>
         )}
 
@@ -875,8 +876,7 @@ export function TopBar({
             className="relative flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-lg:min-h-11 max-lg:justify-start"
           >
             <Handshake className="w-3.5 h-3.5 text-[#A7D8CE]" />
-            <span className="lg:hidden">السفارات</span>
-          <span className="hidden 2xl:inline">السفارات</span>
+<span>السفارات</span>
             {pendingEmbassyProposals > 0 && (
               <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-[10px] font-black tabular-nums-latin leading-tight">
                 {pendingEmbassyProposals}
@@ -893,8 +893,7 @@ export function TopBar({
             className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-lg:min-h-11 max-lg:justify-start"
           >
             <Compass className="w-3.5 h-3.5 text-[#F2CA6B]" />
-            <span className="lg:hidden">خريطة العالم</span>
-          <span className="hidden 2xl:inline">الخريطة</span>
+<span>الخريطة</span>
           </button>
         )}
 
@@ -906,8 +905,7 @@ export function TopBar({
           className="relative flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-lg:min-h-11 max-lg:justify-start"
         >
           <Sparkles className="w-3.5 h-3.5 text-[#F2CA6B]" />
-          <span className="lg:hidden">المستشار الملكي</span>
-          <span className="hidden 2xl:inline">المستشار</span>
+<span>المستشار</span>
           {advisorBadge > 0 && (
             <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-[10px] font-black tabular-nums-latin leading-tight">
               {advisorBadge}
@@ -935,8 +933,7 @@ export function TopBar({
             className="relative flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-lg:min-h-11 max-lg:justify-start"
           >
             <Bell className="w-3.5 h-3.5 text-[#F2CA6B]" />
-            <span className="lg:hidden">إشعارات</span>
-          <span className="hidden 2xl:inline">إشعارات</span>
+<span>إشعارات</span>
             {notificationsUnread > 0 && (
               <span className="px-1.5 py-0.2 rounded-md bg-[#C9962E] text-[#2B2118] text-[10px] font-black tabular-nums-latin leading-tight">
                 {notificationsUnread}
@@ -954,7 +951,7 @@ export function TopBar({
             className="hidden lg:flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#C9962E] hover:bg-[#D6A43E] text-[#2B2118] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0"
           >
             <Store className="w-3.5 h-3.5" />
-            <span className="hidden 2xl:inline">{STRINGS.bourseButton}</span>
+            <span>{STRINGS.bourseButton}</span>
           </button>
         )}
       </div>
@@ -1024,9 +1021,10 @@ export function TopBar({
         onClick={onOpenSettings}
         aria-label={STRINGS.settingsButton}
         title={STRINGS.settingsButton}
-        className="w-8 h-8 max-sm:portrait:w-9 max-sm:portrait:h-9 max-lg:landscape:w-9 max-lg:landscape:h-9 relative after:absolute after:-inset-x-1 max-sm:portrait:after:-top-[4px] max-sm:portrait:after:-bottom-[4px] max-lg:landscape:after:-top-[4px] max-lg:landscape:after:-bottom-[4px] rounded-lg bg-[#0E3A34]/75 hover:bg-[#0B2E29] text-[#FBF3DF] flex items-center justify-center transition-colors shrink-0"
+        className="h-8 px-1.5 gap-1 max-sm:portrait:h-9 max-lg:landscape:w-9 max-lg:landscape:h-9 relative after:absolute after:-inset-x-1 max-sm:portrait:after:-top-[4px] max-sm:portrait:after:-bottom-[4px] max-lg:landscape:after:-top-[4px] max-lg:landscape:after:-bottom-[4px] rounded-lg bg-[#0E3A34]/75 hover:bg-[#0B2E29] text-[#FBF3DF] flex items-center justify-center transition-colors shrink-0"
       >
-        <Settings className="w-4 h-4" />
+        <Settings className="w-4 h-4 max-sm:portrait:hidden" />
+        <span className="text-[9px] sm:text-[10px] font-extrabold leading-none whitespace-nowrap">ضبط</span>
       </button>
     </header>
 

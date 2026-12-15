@@ -16,7 +16,9 @@ export function Ticker({ message, level, onOpenBourse, isDeveloper = false }: Ti
   return (
     <div
       className={`w-full h-7 max-sm:portrait:h-[18px] max-lg:landscape:h-[18px] bg-[#C9962E] text-[#2B2118] border-b border-[#A6781E] flex items-center overflow-hidden shrink-0 ${
-        interactive ? 'cursor-pointer hover:bg-[#D4A138] transition-colors' : ''
+        interactive
+          ? 'cursor-pointer hover:bg-[#D4A138] transition-colors'
+          : 'cursor-default opacity-80'
       }`}
       onClick={interactive ? onOpenBourse : undefined}
       role={interactive ? 'button' : undefined}
@@ -31,12 +33,23 @@ export function Ticker({ message, level, onOpenBourse, isDeveloper = false }: Ti
             }
           : undefined
       }
-      title={interactive ? STRINGS.bourseButton : undefined}
+      title={
+        interactive
+          ? `${STRINGS.bourseButton} — اضغط لفتح البورصة`
+          : 'البورصة تُفتح في المستوى ٢'
+      }
+      aria-label={
+        interactive
+          ? `${STRINGS.bourseButton} — اضغط لفتح البورصة`
+          : 'البورصة تُفتح في المستوى ٢'
+      }
     >
       <div className="px-2.5 h-full bg-[#B48222] flex items-center gap-1.5 shrink-0 border-l border-[#996C18] z-10">
         <TrendingUp className="w-3.5 h-3.5 text-[#2B2118]" />
         <span className="text-[11px] font-extrabold whitespace-nowrap">
-          {STRINGS.bourse.title}
+          {interactive
+            ? `${STRINGS.bourse.title} — اضغط للفتح`
+            : `${STRINGS.bourse.title} — تُفتح في المستوى ٢`}
         </span>
       </div>
       <div className="flex-1 overflow-hidden relative h-full flex items-center">

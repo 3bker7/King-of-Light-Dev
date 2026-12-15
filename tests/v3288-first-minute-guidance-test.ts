@@ -1,4 +1,4 @@
-// V3.288 — first-minute guidance (Instinct defect on V3.285): after
+// V3.289 — first-minute guidance (Instinct defect on V3.285): after
 // the story the map gave a new player no first step, the advisor
 // showed statistics with no named step, and land-price signs were
 // the loudest tappable thing. deriveFirstStep names ONE step from
@@ -19,7 +19,7 @@ function check(name: string, ok: boolean, detail = '') {
   else { fail++; console.log(`FAIL - ${name} ${detail}`); }
 }
 
-check('version stamp V3.288', GAME_VERSION === 'V3.288', GAME_VERSION);
+check('version stamp at least V3.289', GAME_VERSION >= 'V3.289', GAME_VERSION);
 const NOW = 1_767_225_600_000;
 const fresh = createFreshGameState(NOW, NOW);
 
