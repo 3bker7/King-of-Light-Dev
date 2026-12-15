@@ -1,0 +1,112 @@
+--- a/src/ai/noor-brain/Movement.ts
++++ b/src/ai/noor-brain/Movement.ts
+@@ -79,6 +79,23 @@
+ export const SUBSISTENCE = 24; // a month's silver below which a man cannot keep a household of two. Same figure as Courtship (3 x 8)
+ const LOCK_YEARS: Partial<Record<MoveKind, number>> = { village: 5, trade: 5, household: 3 };
+ 
++/**
++ * Why a man has no reason to take a wife this year, in the words of the rule itself. Null means he had the reason and
++ * went to ask. This lives next to the decision so a count and the decision cannot disagree: the count reads this, and the
++ * 'household' case in decideMove returns to it.
++ */
++export function whyNoHousehold(L: OwnLife): string | null {
++  const lock = LOCK_YEARS.household ?? 0;
++  if (L.yearsSince.household < lock) return 'he moved house within the last three years';
++  if (L.married) return 'he is already married';
++  if (L.age < 18 || L.age > 55) return 'his age is outside the marrying years';
++  if (L.inFathersHouse) return 'he still lives in his father\u2019s house';
++  if (!L.hasWork) return 'he has no work';
++  if (L.income < SUBSISTENCE) return 'his month\u2019s income is under what a household of two needs';
++  if (L.draw >= 0.2) return 'he could carry a household but did not go to ask this year';
++  return null;
++}
++
+ /** Whether he moves in this way this year, and why. A pure function of his own life. */
+ export function decideMove(kind: MoveKind, L: OwnLife): MoveDecision {
+   const lock = LOCK_YEARS[kind] ?? 0;
+@@ -115,8 +132,9 @@
+     }
+     case 'household': {
+       if (L.married) return L.spouseDies ? go(kind, 'his wife died', L.income * 6, 'half a year of the shared income', false) : stay(kind);
+-      if (L.age < 18 || L.age > 55 || L.inFathersHouse || !L.hasWork || L.income < SUBSISTENCE) return stay(kind);
+-      return L.draw < 0.2 ? go(kind, 'he can carry a household and went to ask', 120, 'the bridewealth he is bound to') : stay(kind);
++      const why = whyNoHousehold(L);
++      if (why) return stay(kind);
++      return go(kind, 'he can carry a household and went to ask', 120, 'the bridewealth he is bound to');
+     }
+     case 'wealth': {
+       const net = (L.income - L.expenses) * 12;
+--- a/src/ai/noor-brain/Kingdom.ts
++++ b/src/ai/noor-brain/Kingdom.ts
+@@ -21,7 +21,7 @@
+ import { newMemory, rememberFailure, avoids, type FailureMemory } from './Failure';
+ import { craftYear, type CraftState } from './Craft';
+ import { hardshipOf, seasonOf } from './Hardship';
+-import { decideMove, SUBSISTENCE, MOVE_KINDS, type MoveKind, type OwnLife } from './Movement';
++import { decideMove, whyNoHousehold, SUBSISTENCE, MOVE_KINDS, type MoveKind, type OwnLife } from './Movement';
+ import { enterHousehold, homeAfterWedding } from './Courtship';
+ import { formHousehold, householdYear, mayHaveChildIn, purseOf, mouthsOf, monthlyCost, type Household } from './Household';
+ import { householdWantsChild } from './economy/EconomyKingdomGrowth';
+@@ -163,13 +163,15 @@
+ }
+ 
+ // ===================================================================== the whole town
+-export interface Opts { seed: number; n: number; years: number; hardship: boolean; memory: boolean; kinAid: boolean; /** a man's own repeated failures may give him a reason to leave (default on) */ steer?: boolean; /** 'household' is the old purse rule; 'fertility' is the two-stage rule (EconomyFertility then EconomyBirthAuthorisation) */ growth?: 'household' | 'fertility' }
++export interface Opts { seed: number; n: number; years: number; hardship: boolean; memory: boolean; kinAid: boolean; /** a man's own repeated failures may give him a reason to leave (default on) */ steer?: boolean; /** 'household' is the old purse rule; 'fertility' is the two-stage rule (EconomyFertility then EconomyBirthAuthorisation) */ growth?: 'household' | 'fertility'; /** where a man looks for a wife: his own village, or the first village with an unmarried girl */ wifeSearch?: 'village' | 'next' }
+ interface P { rec: LifeRecord; m: Mind; female: boolean; mem: FailureMemory; craft: CraftState; hid: number | null; dad: Mind | null; mum: Mind | null; since: Record<MoveKind, number>; wealth: number; living: number; alive: boolean }
+ export interface Year { year: number; pop: number; births: number; deaths: number; moves: number; entries: number; faded: number; journeys: number; vetoes: number; returnsAfterDecay: number; badFailures: number }
+ /** The exposure audit: chances, then actions, then outcomes. A zero in 'chances' means the case went UNTESTED in this run, not that the mechanism failed. */
+ export interface Audit {
+   moveDecisions: number; steerMoves: number; /* moves whose reason was his own repeated failure here */ /* men whose own rule said move */ chancesRevisit: number; /* of those, a candidate place he remembers failing in (any weight) */ chancesRevisitLive: number; /* the memory still above the avoid line */ blocked: number; wentAnyway: number;
+   householdYears: number; belowEssentials: number; /* household-years with the purse under zero */ withKinWhoCould: number; /* of those, a kin household with spare above two years' keep */ aidGiven: number; ruinedAfter: number;
++  /* the marriage funnel: a man needs to be free, of age, earning, in a village with an unmarried girl, and then to pass the ask and the papers */
++  marriageConsidered: number; menNotFree: number; menNoGirlsHere: number; marriageNoReason: number; marriageRefusedAsk: number; marriageRefusedPapers: number; marriageEntered: number; whyNoHousehold: Record<string, number>;
+ }
+ export interface Kingdom {
+   audit: Audit;
+@@ -191,7 +193,7 @@
+   for (let i = 0; i < half; i++) { const p = add(false, VILLAGES[Math.floor(r() * 6)].id, 18 + Math.floor(r() * 22), null, null, 0); started(p); p.dad = { ...p.m, id: 9e6 + i, age: p.m.age + 25 }; p.mum = { ...p.m, id: 9.5e6 + i, age: p.m.age + 23, female: true }; }
+   for (let i = 0; i < half; i++) { const p = add(true, VILLAGES[Math.floor(r() * 6)].id, 16 + Math.floor(r() * 18), null, null, 0); p.rec.kin = p.rec.village; }
+   const startPop = people.length; const houses: Household[] = []; const hOf = new Map<number, Household>(); let hid = 0;
+-  const audit: Audit = { moveDecisions: 0, steerMoves: 0, chancesRevisit: 0, chancesRevisitLive: 0, blocked: 0, wentAnyway: 0, householdYears: 0, belowEssentials: 0, withKinWhoCould: 0, aidGiven: 0, ruinedAfter: 0 }; const years: Year[] = []; const entriesByVillageYear: number[][] = []; let totalBirths = 0, totalDeaths = 0, ruined = 0; const quint0 = new Map<number, number>();
++  const audit: Audit = { moveDecisions: 0, steerMoves: 0, chancesRevisit: 0, chancesRevisitLive: 0, blocked: 0, wentAnyway: 0, householdYears: 0, belowEssentials: 0, withKinWhoCould: 0, aidGiven: 0, ruinedAfter: 0, marriageConsidered: 0, menNotFree: 0, menNoGirlsHere: 0, marriageNoReason: 0, marriageRefusedAsk: 0, marriageRefusedPapers: 0, marriageEntered: 0, whyNoHousehold: {} }; const years: Year[] = []; const entriesByVillageYear: number[][] = []; let totalBirths = 0, totalDeaths = 0, ruined = 0; const quint0 = new Map<number, number>();
+   const visits: Partial<Record<VillageId, number>> = {};
+   for (let y = 1; y <= o.years; y++) {
+     const day = y * 365; let births = 0, deaths = 0, moves = 0, entries = 0, faded = 0, journeys = 0, vetoes = 0, returns = 0, badFail = 0; for (const k of Object.keys(visits)) delete visits[k as VillageId];
+@@ -237,13 +239,21 @@
+     }
+     // marriage: the household rule, then the courtship
+     for (const p of men) {
+-      if (p.hid !== null || p.m.age < 18 || p.m.age > 55 || p.living <= 0) continue;
+-      const girls = girlsByV.get(p.rec.village)!; if (!girls.length) continue;
++      audit.marriageConsidered++;
++      if (p.hid !== null || p.m.age < 18 || p.m.age > 55 || p.living <= 0) { audit.menNotFree++; continue; }
++      let girls = girlsByV.get(p.rec.village)!;
++      if (!girls.length && o.wifeSearch === 'next') {
++        for (const v of VILLAGES) { const g = girlsByV.get(v.id)!; if (g.length) { girls = g; break; } }
++      }
++      if (!girls.length) { audit.menNoGirlsHere++; continue; }
+       const bride = girls[girls.length - 1];
+       const L: OwnLife = { age: p.m.age, tradeCarriedHere: true, fitHere: 1, crowdShareHere: 0.1, strength: p.rec.strength, skill: p.rec.skill, income: p.living, expenses: 8, wealth: p.wealth, standing: p.m.standing, married: false, inFathersHouse: p.m.age < 22, hasWork: true, wantReachable: true, wantPlaceChanged: false, kinElsewhere: false, spouseDies: false, curiosity: p.rec.curiosity, boredom: 0, yearsSince: p.since, draw: eraRng(eraHash(p.rec.id, o.seed, 8000 + y))() };
+       const e = enterHousehold(L, p.rec, p.m, p.dad, p.mum, bride.rec, bride.m, 0.6, o.seed);
+-      if (e.stage === 'no reason') continue; p.since.household = 0; if (e.ask) p.m.standing = Math.max(0, p.m.standing - e.ask.costInStanding);
+-      if (e.stage !== 'entered') continue; girls.pop();
++      if (e.stage === 'no reason') { audit.marriageNoReason++; const why = whyNoHousehold(L) ?? 'went to ask'; audit.whyNoHousehold[why] = (audit.whyNoHousehold[why] ?? 0) + 1; continue; }
++      if (e.stage === 'refused at the ask') { audit.marriageRefusedAsk++; continue; }
++      if (e.stage === 'refused at the papers') { audit.marriageRefusedPapers++; continue; }
++      p.since.household = 0; if (e.ask) p.m.standing = Math.max(0, p.m.standing - e.ask.costInStanding);
++      if (e.stage !== 'entered') continue; girls.pop(); audit.marriageEntered++;
+       const home = homeAfterWedding(p.rec, bride.rec); p.rec.married = bride.rec.married = true; p.rec.village = bride.rec.village = home.home;
+       const h = formHousehold(++hid, p.rec, bride.rec, home.home, y, e.ask!.bridewealth); houses.push(h); hOf.set(h.id, h); p.hid = bride.hid = h.id; entries++; vc[VILLAGES.findIndex((v) => v.id === home.home)]++;
+     }
+@@ -282,8 +292,8 @@
+           population: aliveNow,
+         });
+         takeChild = d.take;
+-        audit.fertilityDraws = (audit.fertilityDraws ?? 0) + 1;
+-        if (!d.take) audit.fertilityRefused = (audit.fertilityRefused ?? 0) + 1;
++        if (d.drawn) audit.fertilityDraws = (audit.fertilityDraws ?? 0) + 1;
++        if (d.refused) audit.fertilityRefused = (audit.fertilityRefused ?? 0) + 1;
+       } else {
+         takeChild = mayHaveChildIn(h, hd.rec, hd.m, y).take;
+       }
