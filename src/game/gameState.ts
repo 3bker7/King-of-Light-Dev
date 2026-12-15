@@ -210,7 +210,7 @@ import {
   spendCoins,
 } from './kingsCoin';
 import { recordLevyLine } from './scenarioFund';
-import { ALLIANCE_GOAL_XP, claimOpenGoalReward, createOpenGoalsState, openGoalPeriodKeys, openGoalRewardCostSilver, recordOpenGoalEvent, sanitizeOpenGoalsOnHydrate, xpForClaimedGoal, type OpenGoalEvent } from './openGoals';
+import { ALLIANCE_GOAL_XP, claimOpenGoalReward, createOpenGoalsState, goalRewardCostAr, openGoalPeriodKeys, openGoalRewardCostSilver, recordOpenGoalEvent, sanitizeOpenGoalsOnHydrate, xpForClaimedGoal, type OpenGoalEvent } from './openGoals';
 import {
   createScenarioState,
   observeScenarioDay,
@@ -2883,6 +2883,14 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const paidPerCitizenSilver = reward === recorded.reward ? Math.round(perCitizenGold * SILVER_PER_GOLD) : 0;
       const paidCoinCents = reward === recorded.reward ? coinCents : 0;
       const paidCostSilver = reward === recorded.reward ? costSilver : 0;
+      // V3.286 (Instinct live defect): funding the reward used to
+      // deduct from the treasury silently — no player-facing cost
+      // and no gold-ledger row. Net treasury movement is the gross
+      // cost minus any flat gold that lands back in the treasury;
+      // that exact net is disclosed on the card before the press,
+      // repeated in a toast, and written to the ledger here.
+      const netTreasuryCostSilver = paidCostSilver > 0
+        ? paidCostSilver - Math.floor(reward.goldFlat) * SILVER_PER_GOLD : 0;
       // Gold accounts are integer-only (cleanAmount floors on save):
       // break whole gold into treasury silver first, pay exact
       // silver, keep the remainder as treasury silver. Fractional
@@ -2910,6 +2918,12 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ? grantGoalXp(next.personalGoal ?? createPersonalGoalState(), goalXp, next.level) : null;
       next = {
         ...next, openGoals: goals, citizens,
+        ledger: netTreasuryCostSilver !== 0
+          ? appendLedger(next.ledger, next.day, 'objective',
+            -netTreasuryCostSilver / SILVER_PER_GOLD,
+            `خزينة المملكة ← تمويل جائزة هدف: خصم ${goalRewardCostAr(Math.abs(netTreasuryCostSilver))} من الخزينة`,
+            -netTreasuryCostSilver)
+          : next.ledger,
         ...(xpGranted ? { personalGoal: xpGranted.pg, level: (xpGranted.pg.level >= 2 ? 2 : next.level) as 1 | 2 } : {}),
         gold: next.gold - goldBroken + (reward === recorded.reward ? Math.floor(reward.goldFlat) : 0),
         treasurySilver: silverOnHand + goldBroken * SILVER_PER_GOLD - paidCostSilver,
@@ -2925,6 +2939,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
           ...(action.type !== 'CLAIM_GOAL_REWARD' && goals.ready.some((id) => !prevReady.includes(id))
             ? [createToast('اكتمل هدف — اضغط «استلم الجائزة» من الأهداف عشان توصلك الجائزة', 'success')] : []),
           ...reward.labelsAr.map((t) => createToast(t, 'success')),
+          ...(netTreasuryCostSilver > 0
+            ? [createToast(`اتخصم من الخزينة ${goalRewardCostAr(netTreasuryCostSilver)} لتمويل الجائزة، وسجلناه في دفتر الذهب`, 'info')] : []),
           ...(goalXp > 0 ? [createToast(xpGranted && xpGranted.levelsGained > 0
             ? `+${goalXp} خبرة من أهدافك — فتح المستوى ${xpGranted.pg.level}`
             : `+${goalXp} خبرة من أهدافك نحو المستوى ${(xpGranted?.pg.level ?? 1) + 1}`, 'success')] : []),

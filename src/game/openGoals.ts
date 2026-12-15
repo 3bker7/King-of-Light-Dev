@@ -524,6 +524,17 @@ export function openGoalRewardCostSilver(
   return Math.round(perCitizenGold * 100) * Math.max(0, citizens)
     + coinReserveSilver + flatSilver;
 }
+/** Player-facing exact treasury cost (V3.286): the card shows it
+ *  BEFORE the press and the ledger/toast repeat the same value, so
+ *  funding a reward is never a silent deduction. */
+export function goalRewardCostAr(costSilver: number): string {
+  const silver = Math.max(0, Math.round(costSilver));
+  const gold = Math.floor(silver / 100);
+  const rest = silver % 100;
+  if (gold > 0 && rest > 0) return `${gold} ذهب و${rest} فضة`;
+  if (gold > 0) return `${gold} ذهب`;
+  return `${rest} فضة`;
+}
 /** V3.195 (احمد): every mission gets a FULL progress bar and a
  *  clear reward UI. Pure view over real recorded progress/rewards:
  *  percent + remaining + each requirement bar (compound monthly /

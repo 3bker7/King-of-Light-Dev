@@ -101,6 +101,7 @@ export const CURATED = [
   'tests/v3283-new-hire-skill-timing-test.ts',
   'tests/v3284-market-deposit-cap-test.ts',
   'tests/v3285-market-client-deposit-wiring-test.ts',
+  'tests/v3286-claim-cost-ledger-test.ts',
 ];
 
 function allLegacy() {

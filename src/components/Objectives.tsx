@@ -1,6 +1,6 @@
 import { CalendarDays, CalendarRange, CheckCircle2, ChevronDown, Circle, Coins, Gem, Gift, Lock, Sparkles, Swords, Target, Trophy, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import { openGoalCards, openGoalRewardCostSilver, type OpenGoalPeriod, type OpenGoalRewardKind } from '../game/openGoals';
+import { useEffect, useMemo, useState } from 'react';
+import { goalRewardCostAr, openGoalCards, openGoalRewardCostSilver, type OpenGoalPeriod, type OpenGoalRewardKind } from '../game/openGoals';
 import { realDayKey } from '../game/kingsCoin';
 import { objectiveDisplay } from '../game/objectiveDisplay';
 import { STRINGS, nameOrFallbackAr } from '../game/strings';
@@ -64,6 +64,15 @@ export function Objectives({
   // V3.194 (احمد): daily/weekly/monthly goals + challenge missions
   // as real cards with tabs — phone-first, 44px targets.
   const [tab, setTab] = useState<OpenGoalPeriod>('daily');
+  // V3.286: a pressed claim disables at once, so a fast second tap
+  // can never dispatch again (or land on the next card that slid
+  // into its place). If the treasury could not cover it the goal
+  // stays ready and the button re-enables for a later retry.
+  const [pressedClaims, setPressedClaims] = useState<string[]>([]);
+  useEffect(() => {
+    setPressedClaims((prev) => prev.filter(
+      (id) => !(state.openGoals?.ready ?? []).includes(id)));
+  }, [state.openGoals]);
   const employed = state.citizens.filter(
     (c) => c.jobCubeId !== null && c.jobThemeId !== null
   ).length;
@@ -208,12 +217,27 @@ export function Objectives({
                 state.citizens.length, state.kingsCoin.priceSilver);
               const treasurySilver = Math.floor(state.gold * 100) + Math.max(0, Math.floor(state.treasurySilver ?? 0));
               const uncovered = costSilver > treasurySilver;
+              // Net deduction: flat gold lands back in the treasury,
+              // so the disclosed cost is gross minus that return —
+              // the same net the ledger records (V3.286).
+              const netCostSilver = costSilver
+                - (c.rewards.find((r) => r.kind === 'goldFlat')?.amount ?? 0) * 100;
+              const pressed = pressedClaims.includes(claimId);
               return (
                 <div key={claimId} className="mt-2">
-                  <button type="button" onClick={() => onClaimGoalReward?.(claimId)}
-                    className="w-full min-h-[44px] rounded-xl bg-[#14524A] hover:bg-[#0F423C] text-white text-sm font-black shadow transition-colors">
-                    استلم الجائزة
+                  <button type="button" disabled={pressed}
+                    onClick={() => {
+                      setPressedClaims((prev) => prev.includes(claimId) ? prev : [...prev, claimId]);
+                      onClaimGoalReward?.(claimId);
+                    }}
+                    className="w-full min-h-[44px] rounded-xl bg-[#14524A] hover:bg-[#0F423C] disabled:opacity-60 text-white text-sm font-black shadow transition-colors">
+                    {pressed ? 'جاري الاستلام…' : 'استلم الجائزة'}
                   </button>
+                  {netCostSilver > 0 && (
+                    <div className="mt-1 text-[11px] font-bold text-[#6F5C43]">
+                      الاستلام هيخصم من الخزينة {goalRewardCostAr(netCostSilver)} لتمويل الجائزة، وهيتسجل في دفتر الذهب.
+                    </div>
+                  )}
                   {uncovered && (
                     <div className="mt-1 text-[11px] font-bold text-[#8A5F12]">
                       الخزينة مش مكفية دلوقتي — الجائزة لسه قابلة للاستلام، اضغط تاني لما الخزينة تكفي.
