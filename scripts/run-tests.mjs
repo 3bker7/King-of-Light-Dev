@@ -79,6 +79,7 @@ export const CURATED = [
   'tests/v3261-food-purchase-eating-one-stock-test.ts',
   'tests/v3262-investor-self-share-actual-test.ts',
   'tests/v3263-kings-coin-surplus-conservation-test.ts',
+  'tests/v3264-invite-diamond-honesty-test.ts',
 ];
 
 function allLegacy() {

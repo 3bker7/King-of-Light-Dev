@@ -27,8 +27,12 @@ export interface OpenGoalsState {
   accountCreatedMs: number; dailyGoalIds: string[]; inviteFriends: Record<string, { loginDays: string[]; hourDays: string[] }>;
   /** V3.255: last invite-code attempt outcome, so the button never
    *  fails silently. Accepted still pays only on manual claim. */
-  inviteCodeStatus?: 'accepted' | 'already' | 'self' | 'late' | 'invalid' | 'duplicate';
+  inviteCodeStatus?: 'accepted' | 'pending' | 'already' | 'self' | 'late' | 'invalid' | 'duplicate';
   inviteCodeRedeemedBy?: string; inviteCodeStatusMs?: number;
+  /** V3.264: a code typed locally is only recorded here, pending a
+   *  trusted owner verification that does not exist yet. Typing a
+   *  well-formed string never makes the reward ready. */
+  inviteCodePending?: string; inviteCodePendingMs?: number;
 }
 export type OpenGoalRewardKind = 'coins' | 'goldPerCitizen' | 'silverPerCitizen' | 'diamonds' | 'goldFlat';
 export interface OpenGoalReward { coins: number; goldPerCitizen: number; silverPerCitizen: number; diamonds: number; goldFlat: number; labelsAr: string[] }
@@ -51,6 +55,7 @@ const INVITE_CODE_RE = /^[A-Za-z0-9_-]{6,80}$/;
 export function inviteCodeStatusAr(g: OpenGoalsState | undefined): string {
   switch (g?.inviteCodeStatus) {
     case 'accepted': return 'تم قبول الكود — اضغط «استلم الجائزة» من الأهداف عشان توصلك الجائزة.';
+    case 'pending': return 'اتسجل الكود ولسه مستني تحقق صاحب الكود؛ الجائزة مش هتتفتح من كتابة الكود بس.';
     case 'already': return 'الكود مستخدم قبل كده — الجائزة مرة واحدة بس.';
     case 'self': return 'ده كودك أنت — استخدم كود صديق تاني.';
     case 'late': return 'انتهت أول 10 ساعات — صندوق كود الدعوة اتقفل.';
@@ -99,11 +104,14 @@ export function sanitizeOpenGoalsOnHydrate(raw: unknown): OpenGoalsState {
     dailyInvestGold: cleanNum(r.dailyInvestGold), dailyEmployedBaseline: Math.floor(cleanNum(r.dailyEmployedBaseline)),
     receipts: cleanStrs(r.receipts, 500), lastGoalMs: cleanNum(r.lastGoalMs),
     accountCreatedMs: cleanNum(r.accountCreatedMs),
-    inviteCodeStatus: ['accepted','already','self','late','invalid','duplicate'].includes(String(r.inviteCodeStatus))
+    inviteCodeStatus: ['accepted','pending','already','self','late','invalid','duplicate'].includes(String(r.inviteCodeStatus))
       ? r.inviteCodeStatus as OpenGoalsState['inviteCodeStatus'] : undefined,
     inviteCodeRedeemedBy: typeof r.inviteCodeRedeemedBy === 'string' && INVITE_CODE_RE.test(r.inviteCodeRedeemedBy)
       ? r.inviteCodeRedeemedBy : undefined,
     inviteCodeStatusMs: cleanNum(r.inviteCodeStatusMs) || undefined,
+    inviteCodePending: typeof r.inviteCodePending === 'string' && INVITE_CODE_RE.test(r.inviteCodePending)
+      ? r.inviteCodePending : undefined,
+    inviteCodePendingMs: cleanNum(r.inviteCodePendingMs) || undefined,
     dailyGoalIds: cleanStrs(r.dailyGoalIds, 20).filter((id) => /^[a-z0-9-]{2,30}$/.test(id)),
     inviteFriends: (() => { const out: Record<string, { loginDays: string[]; hourDays: string[] }> = {}; if (r.inviteFriends && typeof r.inviteFriends === 'object') for (const [k, v] of Object.entries(r.inviteFriends as Record<string, unknown>)) { if (!k || k.length > 80 || !v || typeof v !== 'object') continue; const f = v as Record<string, unknown>; const days = (x: unknown) => cleanStrs(x, 366).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)); out[k] = { loginDays: days(f.loginDays), hourDays: days(f.hourDays) }; } return out; })(),
   };
@@ -125,7 +133,7 @@ const REWARD_LABEL: Record<OpenGoalRewardKind, (n: number) => string> = {
   coins: (n) => `+${n} عملة ملكية`,
   goldPerCitizen: (n) => `+${n} ذهب لكل مواطن`,
   silverPerCitizen: (n) => `+${n} فضة لكل مواطن`,
-  diamonds: (n) => `+${n} ماس`,
+  diamonds: (n) => `+${n} ماس مسجّل`,
   goldFlat: (n) => `+${n} ذهب`,
 };
 /** V3.195 (احمد): daily goals are NOT fixed — a larger pool rotates
@@ -302,28 +310,29 @@ export function recordOpenGoalEvent(prev: OpenGoalsState | undefined, ev: OpenGo
   // V3.255 invite-code validation: format, self, first-10-hours and
   // once-only are decided BEFORE the receipt is consumed, so a
   // rejected attempt explains itself and never burns the receipt.
-  let inviteCandidate = '';
   if (typeof ev.inviteCode === 'string') {
     const code = ev.inviteCode.trim();
     const own = typeof ev.ownPlayerId === 'string' ? ev.ownPlayerId.trim() : '';
     const status = g.ready.includes('invite-code') || g.claimed.includes('invite-code') ? 'already'
       : !INVITE_CODE_RE.test(code) ? 'invalid'
       : code === own ? 'self'
-      : !inviteCodeBoxOpen(g, nowMs) ? 'late' : 'accepted';
-    if (status === 'accepted') { inviteCandidate = code; ev = { ...ev, inviteCode: code, ownPlayerId: own }; }
-    else {
-      ev = { ...ev, inviteCode: undefined };
-      g = { ...g, inviteCodeStatus: status, inviteCodeStatusMs: nowMs };
-    }
+      : !inviteCodeBoxOpen(g, nowMs) ? 'late' : 'pending';
+    // V3.264: local text cannot prove a friend account issued this
+    // code, and no trusted verification exists yet. Record it as
+    // pending (correctable inside the window), burn no receipt, and
+    // never mark the reward ready from typing alone.
+    ev = { ...ev, inviteCode: undefined };
+    g = status === 'pending'
+      ? { ...g, inviteCodeStatus: status, inviteCodeStatusMs: nowMs,
+          inviteCodePending: code, inviteCodePendingMs: nowMs }
+      : { ...g, inviteCodeStatus: status, inviteCodeStatusMs: nowMs };
   }
   if (ev.tradePlayerId || ev.allianceMembers || ev.helpNeighbor || ev.inviteCode || ev.inviteFriendId) {
     const rid = typeof ev.receiptId === 'string' ? ev.receiptId.slice(0, 80) : '';
     if (!rid || g.receipts.includes(rid)) {
       ev = { ...ev, tradePlayerId: undefined, allianceMembers: undefined, helpNeighbor: undefined, inviteCode: undefined, inviteFriendId: undefined };
-      if (inviteCandidate) g = { ...g, inviteCodeStatus: 'duplicate', inviteCodeStatusMs: nowMs };
     } else {
       g = { ...g, receipts: [...g.receipts, rid].slice(-500) };
-      if (inviteCandidate) g = { ...g, inviteCodeStatus: 'accepted', inviteCodeRedeemedBy: inviteCandidate, inviteCodeStatusMs: nowMs };
     }
   }
   const collected = Math.min(500, cleanNum(ev.collected)); // per-tick inflow cap: cycling goods cannot farm collect
@@ -415,9 +424,9 @@ export function recordOpenGoalEvent(prev: OpenGoalsState | undefined, ev: OpenGo
   // New player code reward, exact: 3 diamonds + 300 gold + 3 royal
   // coins + 3 gold per citizen. Code box: new account only, first
   // 10 hours, then closes forever; self-invite rejected.
-  claim('invite-code', !!ev.inviteCode && ev.inviteCode !== ev.ownPlayerId && inviteCodeBoxOpen(g, nowMs),
-    () => { reward.diamonds += 3; reward.goldFlat += 300; reward.coins += 3; reward.goldPerCitizen += 3; },
-    'كود دعوة صديق: +3 ماس و+300 ذهب و+3 عملات ملكية و+3 ذهب لكل مواطن');
+  // V3.264: no ready transition here. A pending local code becomes
+  // ready only through a future trusted owner verification; rewards
+  // already ready in old saves keep Ahmed's exact table on claim.
   return { goals: g, reward };
 }
 /** The press itself (Ahmed 2026-12-15): pays ONE ready goal, once.
@@ -473,7 +482,7 @@ export function claimOpenGoalReward(
     reward.labelsAr.push('هدف دعوة صديق: صديق دخل 15 يوماً وأكمل مهمة الساعة اليومية — +7 ماس و+10 ذهب لكل مواطن');
   } else if (claimId === 'invite-code') {
     reward.diamonds += 3; reward.goldFlat += 300; reward.coins += 3; reward.goldPerCitizen += 3;
-    reward.labelsAr.push('كود دعوة صديق: +3 ماس و+300 ذهب و+3 عملات ملكية و+3 ذهب لكل مواطن');
+    reward.labelsAr.push('كود دعوة صديق: +3 ماس مسجّل و+300 ذهب و+3 عملات ملكية و+3 ذهب لكل مواطن');
   } else {
     return { goals: g, reward: emptyReward(), status: 'not-ready' };
   }
@@ -492,7 +501,7 @@ export function openGoalLines(g: OpenGoalsState | undefined, employed: number): 
     `يومي: دخول · لعب 10/30 دقيقة اختياري · دخول ولعب ساعة على الأقل اختياري = 1 عملة ملكية · أفعال إدارة (${s.dailyActions}) · أنواع أفعال (${s.dailyKinds.length}/5) · اجمع موارد (${Math.floor(s.collectedDay)}/50) · تجارة محلية ولاعبين (${s.tradePlayersDay.length}/5) · بيع/شراء عالمي · ابنِ مبنى · استثمر 100 ذهب · شغّل مواطن · عقد/مساعدة. الجوائز فضة لكل مواطن وأجزاء عملة ملكية.`,
     `أسبوعي: اجمع 2000 مورد (${Math.floor(s.collectedWeek)}/2000) = 2 عملة + 1 ذهب لكل مواطن`,
     `شهري: اجمع 35000 (${Math.floor(s.collectedMonth)}/35000) وادخل 22 يوم (${s.loginDaysMonth.length}/22) = 5 عملات + 45 ذهب لكل مواطن · 50000 ودخول 18 يوم (${s.loginDaysMonth.length}/18) = 5 عملات + 45 ذهب + 2 ماس · شغّل ${s.employmentTarget} (${employed}/${s.employmentTarget}) = 2 عملة + 1 ذهب لكل مواطن · تاجر مع 250 لاعب (${s.tradePlayersMonth.length}/250) = 3 ماس`,
-    `دعوة صديق بلا نهاية: كل صديق يدخل 15 يوم ويكمل ساعة اللعب = 7 ماس + 10 ذهب لكل مواطن (أصدقاء مسجلون: ${Object.keys(s.inviteFriends).length}) · كود الدعوة للحساب الجديد أول 10 ساعات بس = 3 ماس + 300 ذهب + 3 عملات + 3 ذهب لكل مواطن`,
+    `دعوة صديق بلا نهاية: كل صديق يدخل 15 يوم ويكمل ساعة اللعب = 7 ماس + 10 ذهب لكل مواطن (أصدقاء مسجلون: ${Object.keys(s.inviteFriends).length}) · كود الدعوة للحساب الجديد أول 10 ساعات بس، والجائزة بعد تحقق صاحب الكود = 3 ماس مسجّل + 300 ذهب + 3 عملات + 3 ذهب لكل مواطن · الماس رصيد منحة مسجّل، مش عملة قابلة للصرف دلوقتي`,
     `استثمر في شعبك: ${Math.floor(s.investedGoldTotal)}/500 ذهب = 2 عملة · 2000 = 1 ماس · تحالف أكثر من 3 لاعبين مرة واحدة = 3 ماس${s.allianceClaimed ? ' (تم)' : ''}`,
   ];
 }
@@ -639,13 +648,14 @@ export function openGoalCards(
     // box is open (or ready/claimed) so «استلم الجائزة» is actually
     // pressable and the uncovered-treasury reason shows on the card.
     ...(inviteCodeBoxOpen(s, nowMs) || s.ready.includes('invite-code')
-      || s.claimed.includes('invite-code')
+      || s.claimed.includes('invite-code') || s.inviteCodePending
       ? [{ ...card('invite-code', 'challenge', 'كود دعوة صديق (للحساب الجديد أول 10 ساعات)',
           s.ready.includes('invite-code') || s.claimed.includes('invite-code') ? 1 : 0, 1,
           [['diamonds', 3], ['goldFlat', 300], ['coins', 3], ['goldPerCitizen', 3]],
           false, [], 'استخدم كود صديق من الإعدادات'),
           statusAr: s.claimed.includes('invite-code') ? 'تمت المكافأة ✓'
             : s.ready.includes('invite-code') ? 'اكتمل. اضغط استلم الجائزة.'
+            : s.inviteCodePending ? 'اتسجل الكود ولسه مستني تحقق صاحب الكود؛ الجائزة مش هتتفتح من كتابة الكود بس.'
             : inviteCodeStatusAr(s) || 'استخدم كود صديق من الإعدادات.' }]
       : []),
   ];

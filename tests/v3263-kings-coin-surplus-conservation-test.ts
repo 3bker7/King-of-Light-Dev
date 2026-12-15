@@ -1,4 +1,4 @@
-// V3.263 — King's Coin surplus transfer never mints money.
+// V3.264 — King's Coin surplus transfer never mints money.
 //
 // Defect (ChatGPT review): the monthly boundary measured treasury
 // cover including up to 600 gold reachable from the People's Palace,
@@ -29,7 +29,7 @@ const check = (n: string, c: boolean, d = '') => {
   console.log(`${c ? 'ok' : 'FAIL'} - ${n}${c ? '' : ' ' + d}`);
 };
 
-check('version stamped V3.263', GAME_VERSION === 'V3.263', GAME_VERSION);
+check('version stamped V3.264', GAME_VERSION === 'V3.264', GAME_VERSION);
 
 const coin0 = { ...createKingsCoinState(), unlocked: true, rankIndex: 0 };
 const boundary = (treasuryValueSilver: number, treasuryPurseSilver: number, monthlyOutflowSilver = 1000) =>

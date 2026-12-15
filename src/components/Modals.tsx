@@ -523,7 +523,7 @@ export function SettingsModal({
         {inviteBoxOpen && onRedeemInviteCode && (
           <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2">
             <div className="text-xs font-extrabold text-[#2B2118]">كود دعوة صديق (للحساب الجديد أول 10 ساعات فقط، ثم يغلق للأبد)</div>
-            <div className="text-[11px] text-stone-500">هديتك: 3 ماس + 300 ذهب + 3 عملات + 3 ذهب لكل مواطن. كل صديق يكمل 15 يومًا يكسبك 7 ماس + 10 ذهب لكل مواطن.</div>
+            <div className="text-[11px] text-stone-500">هديتك بعد تحقق صاحب الكود: 3 ماس + 300 ذهب + 3 عملات + 3 ذهب لكل مواطن. كتابة الكود لوحدها مش إثبات، فالجائزة بتفضل مستنية التحقق. الماس رصيد منحة مسجّل، مش عملة قابلة للصرف دلوقتي. كل صديق يكمل 15 يومًا يكسبك 7 ماس + 10 ذهب لكل مواطن.</div>
             <div className="flex items-center gap-2">
               <input value={inviteInput} onChange={(e) => setInviteInput(e.target.value)} placeholder="كود صديقك" dir="ltr" className="flex-1 min-w-0 px-2 py-1.5 rounded-lg border border-[#E3D3AC] text-xs" />
               <button type="button" onClick={() => { if (inviteInput.trim()) onRedeemInviteCode(inviteInput.trim()); }} className="shrink-0 px-3 py-1.5 rounded-xl bg-[#14524A] text-white text-xs font-extrabold">استخدام الكود</button>

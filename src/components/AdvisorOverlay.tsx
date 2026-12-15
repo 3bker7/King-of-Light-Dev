@@ -1285,7 +1285,7 @@ export function AdvisorOverlay({
                 {openGoalLines(state.openGoals, state.citizens.filter((c) => c.jobCubeId !== null && c.jobThemeId !== null).length).map((line, i) => (
                   <div key={i} className={i === 0 ? 'font-extrabold text-[#2B2118]' : 'text-[11px] font-bold text-[#4F3F2B] leading-relaxed'}>{line}</div>
                 ))}
-                <div className="text-[11px] font-bold text-[#4F3F2B]">رصيدك: {(state.kingsCoin.coinCents / 100).toFixed(2)} عملة ملكية · {state.adminDiamondCredit ?? 0} ماس</div>
+                <div className="text-[11px] font-bold text-[#4F3F2B]">رصيدك: {(state.kingsCoin.coinCents / 100).toFixed(2)} عملة ملكية · {state.adminDiamondCredit ?? 0} ماس مسجّل (غير قابل للصرف دلوقتي)</div>
               </div>
 
               {/* Monthly Advisor Briefing */}

@@ -235,6 +235,9 @@ export function DesignsStoreOverlay({
                   رصيد ماس المنح المسجّلة: {state.adminDiamondCredit} ماسة
                 </p>
               )}
+              <p className="text-[11px] font-bold text-[#6F5C43]">
+                الماس رصيد منحة مسجّل، مش عملة قابلة للصرف دلوقتي.
+              </p>
             </div>
           </div>
           <div className="flex items-center gap-1.5">

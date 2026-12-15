@@ -13,7 +13,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
 
-ok(GAME_VERSION === 'V3.263', `version stamped V3.263 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.264', `version stamped V3.264 (${GAME_VERSION})`);
 
 const ui = readFileSync('src/components/Objectives.tsx', 'utf8');
 const goals = readFileSync('src/game/openGoals.ts', 'utf8');
@@ -24,7 +24,7 @@ for (const s of [
   'أهداف اليوم. ساعة اللعب اختيارية.',
   'هدف الأسبوع: اجمع موارد حقيقية.',
   'أهداف الشهر. الجائزة من خزينة المملكة.',
-  'تحديات نادرة بماس. تحتها أهداف مستواك وهدفك الشخصي.',
+  'تحديات نادرة. الماس رصيد منحة مسجّل، مش قابل للصرف دلوقتي. تحتها أهداف مستواك وهدفك الشخصي.',
   'الجائزة عند الإكمال', 'الجائزة وصلت',
   'هدفك الشخصي',
   'اختر هدفًا يناسبك. لما يكمل اضغط «استلم الجائزة» عشان توصلك الخبرة، ولعبك الحر مفتوح دائمًا.',
