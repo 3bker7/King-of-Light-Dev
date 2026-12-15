@@ -31,7 +31,7 @@ function check(name: string, ok: boolean, detail = '') {
 }
 
 const TM = 400;
-check('version stamped V3.276', GAME_VERSION === 'V3.276', GAME_VERSION);
+check('version stamped V3.277', GAME_VERSION === 'V3.277', GAME_VERSION);
 
 let nextId = 9200;
 function mkCitizen(state: GameState, over: Partial<Citizen>): Citizen {

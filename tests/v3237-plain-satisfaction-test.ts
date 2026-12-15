@@ -11,7 +11,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
 
-ok(GAME_VERSION === 'V3.276', `version stamped V3.276 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.277', `version stamped V3.277 (${GAME_VERSION})`);
 
 const panel = readFileSync('src/components/HudDetailsPanel.tsx', 'utf8');
 const hud = readFileSync('src/game/hudDetails.ts', 'utf8');
@@ -69,7 +69,9 @@ ok(!reasons.some((r) => r.id === 'arrears'), 'no arrears reason without real arr
 // Arrears reason appears only with real arrears, fix goes to gold.
 const owed = satisfactionReasons({ ...fresh, arrears: 12 });
 const arrears = owed.find((r) => r.id === 'arrears');
-ok(!!arrears && arrears.score === 0 && arrears.fix.kind === 'gold',
+// V3.277: arrears score is 100 minus the real gradual penalty,
+// never a permanent 0/100.
+ok(!!arrears && arrears.score > 0 && arrears.score < 100 && arrears.fix.kind === 'gold',
   'arrears reason tied to real arrears, fix = gold ledger');
 ok(!!arrears && arrears.reasonAr.includes('12'), 'arrears amount shown from real state');
 

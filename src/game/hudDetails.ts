@@ -1,5 +1,12 @@
-import { ENTERTAINMENT_MOSQUE_BONUS, HUNGER_SATISFACTION_CAP } from './constants';
+import {
+  ARREARS_PENALTY_MAX,
+  ENTERTAINMENT_MOSQUE_BONUS,
+  HUNGER_SATISFACTION_CAP,
+  THEMES,
+} from './constants';
 import { HUNGER_AVG_SCORE_THRESHOLD } from './needs';
+import { arrearsSatisfactionPenalty } from './people';
+import { istisnaOverdue } from './construction';
 import { computeStaffing, makeSlotKey } from './production';
 import { ledgerEntrySilver, ledgerMemoSilver } from './goldLedger';
 import { computeEmploymentCounts } from './workerCounts';
@@ -106,6 +113,49 @@ function placeOrBuild(
 }
 
 /**
+ * V3.277: a fix route must land somewhere that can actually solve
+ * the cause. An operating point is standing, non-degraded and its
+ * full crew is really seated — the same operating truth as
+ * hasRealFoodSource (V3.261). A degraded or unstaffed building is
+ * returned separately so the advice can name it stopped instead of
+ * presenting a visit to it as the cure.
+ */
+function operatingCube(
+  state: Pick<GameState, 'cubes' | 'citizens' | 'totalMonths'>,
+  themes: string[]
+): { operating?: Cube; stopped?: Cube } {
+  let stopped: Cube | undefined;
+  for (const cube of state.cubes) {
+    if (cube.owner !== 'player') continue;
+    const slots = [
+      { slot: 0 as const, themeId: cube.themeId },
+      { slot: 1 as const, themeId: cube.secondThemeId },
+    ];
+    for (const { slot, themeId } of slots) {
+      if (!themeId || !themes.includes(themeId)) continue;
+      if (cube.degraded) {
+        stopped ??= cube;
+        continue;
+      }
+      const crewNeeded = THEMES[themeId]?.workers ?? 0;
+      if (crewNeeded <= 0) return { operating: cube, stopped };
+      const seated = new Set<number>();
+      for (const c of state.citizens ?? []) {
+        if (
+          c.jobCubeId === cube.id &&
+          (c.jobSlot ?? 0) === slot &&
+          c.jobThemeId === themeId &&
+          Math.trunc(state.totalMonths) - Math.trunc(c.birthMonth) >= 18
+        ) seated.add(c.id);
+      }
+      if (seated.size >= crewNeeded) return { operating: cube, stopped };
+      stopped ??= cube;
+    }
+  }
+  return { stopped };
+}
+
+/**
  * The real reasons behind the satisfaction number, weakest first.
  * Scores are the engine's own needs breakdown (state.needs) plus the
  * real employment share and arrears — the same inputs that cap
@@ -114,13 +164,24 @@ function placeOrBuild(
 export function satisfactionReasons(
   state: Pick<
     GameState,
-    'needs' | 'cubes' | 'citizens' | 'totalMonths' | 'arrears' | 'population' | 'hungerFlag'
+    | 'needs' | 'cubes' | 'citizens' | 'totalMonths' | 'arrears'
+    | 'population' | 'hungerFlag' | 'constructionIstisna'
   >
 ): SatisfactionReason[] {
   const reasons: SatisfactionReason[] = [];
   const { needs, cubes } = state;
 
-  const foodFix = placeOrBuild(cubes, ['shop', 'grand_market', 'bakery'], 'shop');
+  // V3.277: route food to an operating point of sale; a stopped one
+  // is named stopped with repair advice, never presented as the fix.
+  const foodPoint = operatingCube(state, ['shop', 'grand_market', 'bakery']);
+  const foodFix: SatisfactionFixTarget = foodPoint.operating
+    ? { kind: 'cube', cubeId: foodPoint.operating.id }
+    : foodPoint.stopped
+      ? { kind: 'cube', cubeId: foodPoint.stopped.id }
+      : { kind: 'build', themeId: 'shop' };
+  const foodAdvice = !foodPoint.operating && foodPoint.stopped
+    ? 'محل الأكل موجود بس واقف ومش شغال — صلّحه وشغّل عماله، أو ابنِ محل أكل أو مخبز جديد.'
+    : 'ابنِ محل أكل أو مخبز، وخلي القمح والطحين والخبز متوفرين.';
   reasons.push({
     id: 'food',
     labelAr: 'الأكل',
@@ -129,8 +190,7 @@ export function satisfactionReasons(
       needs.food <= 0
         ? 'مفيش أكل يوصل للناس.'
         : `الأكل واصل ${Math.round(needs.food)} من 100.`,
-    adviceAr:
-      'ابنِ محل أكل أو مخبز، وخلي القمح والطحين والخبز متوفرين.',
+    adviceAr: foodAdvice,
     fix: foodFix,
   });
   // V3.270: the hunger cap is its own reason. The engine caps
@@ -146,8 +206,7 @@ export function satisfactionReasons(
       labelAr: 'الجوع',
       score: HUNGER_SATISFACTION_CAP,
       reasonAr: `الجوع قافل الرضا عند ${HUNGER_SATISFACTION_CAP} كحد أقصى لحد ما الأكل يوصل للناس.`,
-      adviceAr:
-        'ابنِ محل أكل أو مخبز، وخلي القمح والطحين والخبز متوفرين.',
+      adviceAr: foodAdvice,
       fix: foodFix,
     });
   }
@@ -194,7 +253,12 @@ export function satisfactionReasons(
     score: Math.round(needs.housing),
     reasonAr: `البيوت تكفي ${Math.round(needs.housing)}% من السكان.`,
     adviceAr: 'ابنِ بيوت جديدة قريبة من الشغل والماء.',
-    fix: placeOrBuild(cubes, ['house'], 'house'),
+    // V3.277: housing score IS capacity/population, so a shortage is
+    // solved by building another house — visiting an existing full
+    // house fixes nothing.
+    fix: needs.housing < 100
+      ? { kind: 'build', themeId: 'house' }
+      : placeOrBuild(cubes, ['house'], 'house'),
   });
 
   const employment = computeEmploymentCounts(
@@ -223,6 +287,10 @@ export function satisfactionReasons(
       !c.degraded &&
       (c.themeId === 'mosque' || c.secondThemeId === 'mosque')
   );
+  // V3.277: route daily life to a standing venue; a stopped one is
+  // named stopped with repair advice, and with none standing the
+  // fix builds — a visit to a degraded building solves nothing.
+  const venue = operatingCube(state, ['cafe', 'theater', 'restaurant']);
   reasons.push({
     id: 'entertainment',
     labelAr: 'الحياة اليومية',
@@ -232,17 +300,46 @@ export function satisfactionReasons(
       (standingMosque
         ? ` منها +${ENTERTAINMENT_MOSQUE_BONUS} لوجود مسجد قائم، مش لعدد حضور الصلاة.`
         : ''),
-    adviceAr: 'المسجد القائم والسوق والمقهى والمسرح وتنوع الأكل يرفعوا رضا الناس.',
-    fix: placeOrBuild(cubes, ['cafe', 'theater', 'restaurant', 'mosque'], 'cafe'),
+    adviceAr: !venue.operating && venue.stopped
+      ? 'مكان الحياة اليومية موجود بس واقف ومش شغال — صلّحه وشغّل عماله، أو ابنِ مقهى جديد.'
+      : 'المسجد القائم والسوق والمقهى والمسرح وتنوع الأكل يرفعوا رضا الناس.',
+    fix: venue.operating
+      ? { kind: 'cube', cubeId: venue.operating.id }
+      : venue.stopped
+        ? { kind: 'cube', cubeId: venue.stopped.id }
+        : { kind: 'build', themeId: 'cafe' },
   });
 
-  if (state.arrears > 0) {
+  // V3.277: the arrears deduction is gradual — 8 points per gold
+  // owed per citizen, capped at ARREARS_PENALTY_MAX — and overdue
+  // istisna feeds the same engine channel (arrearsWithIstisna). The
+  // row shows 100 minus that real penalty, never a permanent 0/100.
+  const wageArrears = Math.max(0, Math.floor(state.arrears) || 0);
+  const istisnaArrears = istisnaOverdue(state.constructionIstisna);
+  if (wageArrears > 0 || istisnaArrears > 0) {
+    const penalty = arrearsSatisfactionPenalty(
+      wageArrears + istisnaArrears, state.population
+    );
+    const parts: string[] = [];
+    if (wageArrears > 0) {
+      parts.push(`أجور متأخرة: ${wageArrears} ذهب لسه ما اتدفعتش.`);
+    }
+    if (istisnaArrears > 0) {
+      parts.push(`ومتأخرات استصناع: ${istisnaArrears} ذهب.`);
+    }
+    parts.push(
+      penalty > 0
+        ? `المتأخرات بتخصم ${penalty} نقاط من الرضا دلوقتي، وأقصى خصم ${ARREARS_PENALTY_MAX} نقاط.`
+        : 'خصمها من الرضا صفر دلوقتي لأنها صغيرة على عدد السكان، وبيكبر كل ما المتأخرات تكبر.'
+    );
     reasons.push({
       id: 'arrears',
       labelAr: 'أجور متأخرة',
-      score: 0,
-      reasonAr: `أجور متأخرة: ${Math.round(state.arrears)} ذهب لسه ما اتدفعتش.`,
-      adviceAr: 'ادفع الأجور المتأخرة من سجل الذهب.',
+      score: 100 - penalty,
+      reasonAr: parts.join(' '),
+      adviceAr: wageArrears > 0
+        ? 'ادفع الأجور المتأخرة من سجل الذهب.'
+        : 'سدّد متأخرات الاستصناع من البنك عشان الخصم يقف.',
       fix: { kind: 'gold' },
     });
   }

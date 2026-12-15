@@ -92,6 +92,7 @@ export const CURATED = [
   'tests/v3274-household-pantry-own-family-test.ts',
   'tests/v3275-scenario-missions-activation-test.ts',
   'tests/v3276-citizen-reward-silver-save-test.ts',
+  'tests/v3277-arrears-reason-fix-route-test.ts',
 ];
 
 function allLegacy() {
