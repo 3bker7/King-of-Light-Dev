@@ -46,6 +46,7 @@ import {
   type VisualSelection,
 } from '../game/themePackages';
 import { resolveSkinPriceDiamonds, type PricingConfig } from '../game/adminConsole';
+import { diamondBalanceView } from '../game/diamondBalance';
 import type { ThemeId } from '../game/types';
 import { IntroCardBlock } from './PalaceOfficesOverlay';
 
@@ -230,13 +231,8 @@ export function DesignsStoreOverlay({
               <p className="text-[11px] font-bold text-[#6F5C43]">
                 بيت حزم المظهر المستقل — بجانب قصر الحاكم
               </p>
-              {(state.adminDiamondCredit ?? 0) > 0 && (
-                <p className="text-[11px] font-extrabold text-[#14524A]">
-                  رصيد ماس المنح المسجّلة: {state.adminDiamondCredit} ماسة
-                </p>
-              )}
-              <p className="text-[11px] font-bold text-[#6F5C43]">
-                الماس رصيد منحة مسجّل، مش عملة قابلة للصرف دلوقتي.
+              <p className="text-[11px] font-extrabold text-[#14524A]">
+                الماس — رصيد وجائزة وصرف
               </p>
             </div>
           </div>
@@ -259,6 +255,13 @@ export function DesignsStoreOverlay({
 
         {/* Scrollable body */}
         <div className="flex-1 overflow-y-auto parchment-scroll p-3.5 space-y-3 text-xs">
+          <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1">
+            {diamondBalanceView(state.adminDiamondCredit).linesAr.map((line) => (
+              <p key={line} className="text-[11px] font-bold text-[#4F3F2B] leading-relaxed">
+                {line}
+              </p>
+            ))}
+          </div>
           {previewing && (
             <div className="p-2.5 rounded-xl bg-[#FBF0D2] border-2 border-[#C9962E] space-y-1.5">
               <div className="flex items-center gap-1.5 font-extrabold text-[#7D530D]">

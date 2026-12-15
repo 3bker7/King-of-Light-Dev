@@ -1,4 +1,4 @@
-// V3.309 — King's Coin funding / reserve / spending honesty: the
+// V3.310 — King's Coin funding / reserve / spending honesty: the
 // player view is derived from the same constants and state the
 // engine reads. Wage levy split, conditional surplus, zero fee
 // stream today, treasury-funded goal coins, reserve-backed
@@ -19,7 +19,7 @@ import {
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.309', `version stamped V3.309 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.310', `version stamped V3.310 (${GAME_VERSION})`);
 
 // Locked: no levy, no spend; goal coins wait for unlock.
 const locked = kingsCoinFundingView({ ...createKingsCoinState(), coinCents: 100, reserveSilver: 1000 });
