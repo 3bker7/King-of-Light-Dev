@@ -1110,15 +1110,12 @@ export function EntryExperience({ onEntered, playerLevel = 1 }: { onEntered?: ()
                 <>
                   {redirectLost && (
                     <div className="entry-redirect-warning mt-4 rounded-xl border border-[#F5C04E]/50 bg-[#F5C04E]/10 px-4 py-3 text-center text-sm font-bold leading-relaxed text-[#FFE9A8]">
-                      رجعت من Google، بس متصفحك فصَل صفحة الرجوع عن الصفحة
-                      اللي بدأت منها فتسجيل الدخول ما كمّلش. اضغط «تسجيل
-                      الدخول» مرة كمان — المرة دي هيفتح في نافذة من غير ما
-                      يسيب الصفحة.
+                      الدخول ما كمّلش. اضغط «تسجيل الدخول» مرة كمان.
                     </div>
                   )}
                   {authPending && (
                     <div className="mt-4 text-center text-sm font-bold text-[#F5C04E]">
-                      جارٍ استعادة جلستك في الخلفية — تقدر تدخل كضيف دلوقتي.
+                      بنفتح حسابك… تقدر تدخل كضيف دلوقتي.
                     </div>
                   )}
                   <div className="entry-welcome-actions">

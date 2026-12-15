@@ -315,7 +315,7 @@ export function SharedWorldOverlay({
                     type="button"
                     onClick={onSyncNow}
                     disabled={syncStatus === 'pending'}
-                    title="مزامنة الآن"
+                    title="احفظ مملكتك الآن"
                     className="p-1.5 rounded-lg bg-[#EFE2C2] hover:bg-[#E4D1A5] disabled:opacity-50 text-[#14524A] transition-colors"
                   >
                     <RefreshCw

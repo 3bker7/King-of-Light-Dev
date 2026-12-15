@@ -28,7 +28,7 @@ const STATUS_AR: Record<FullscreenSnapshot['status'], string> = {
   rejected: 'المتصفح رفض ملء الشاشة في المحاولة الأخيرة.',
   exited: 'خرجت من ملء الشاشة — لن نعيده إلا بضغطك.',
   unsupported:
-    'هذا المتصفح لا يسمح للصفحة بملء الشاشة برمجياً (مثل Safari على iPhone).',
+    'جهازك ما بيسمحش بملء الشاشة من هنا.',
 };
 
 export function FullscreenSettingsRow() {
@@ -77,10 +77,7 @@ export function FullscreenSettingsRow() {
       </p>
       {(snap.status === 'unsupported' || snap.status === 'rejected') && (
         <p className="text-[11px] font-bold leading-relaxed text-[#6F5C43]">
-          لإخفاء شريط المتصفح تماماً: أضف اللعبة إلى الشاشة الرئيسية
-          (في Safari: زر المشاركة ← «إضافة إلى الشاشة الرئيسية»، وفي
-          Chrome/Brave: قائمة المتصفح ← «تثبيت التطبيق» أو «إضافة إلى
-          الشاشة الرئيسية») ثم افتحها من أيقونتها.
+          لشاشة كاملة: أضف اللعبة للشاشة الرئيسية وافتحها من أيقونتها.
         </p>
       )}
     </div>

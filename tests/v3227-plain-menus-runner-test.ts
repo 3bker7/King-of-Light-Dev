@@ -8,4 +8,7 @@ ok(!read('src/components/SharedWorldOverlay.tsx').includes('المزامنة'),'
 ok(read('scripts/run-tests.mjs').includes('printedFailure'),'runner printed failure gate');
 ok(!read('src/components/Modals.tsx').includes('الخادم'),'no server word settings');
 ok(read('src/components/SharedWorldOverlay.tsx').includes('مملكتك محفوظة على جهازك.'),'short local notice');
+ok(!read('src/components/SharedWorldOverlay.tsx').includes('مزامنة الآن'),'no sync-now label');
+ok(!read('src/components/EntryExperience.tsx').includes('جلستك في الخلفية'),'no session jargon entry');
+ok(!read('src/components/Modals.tsx').includes('حفظك السحابي'),'no cloud jargon settings');
 console.log(`v3227 ${pass}/${pass+fail}`); if(fail)process.exit(1);

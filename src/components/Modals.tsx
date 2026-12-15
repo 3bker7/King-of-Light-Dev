@@ -675,8 +675,7 @@ export function SettingsModal({
           <div className="flex items-start gap-2 p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC]">
             <CheckCircle2 className="w-4 h-4 text-[#14524A] shrink-0 mt-0.5" />
             <p className="text-[11px] font-bold leading-relaxed text-[#2B2118]">
-              تم تسجيل الخروج. حفظك السحابي محفوظ كما هو، وتكمل اللعب على هذا
-              الجهاز.
+              خرجت من حسابك. مملكتك محفوظة، وتقدر تكمل لعب على الجهاز ده.
             </p>
           </div>
         ) : null}
