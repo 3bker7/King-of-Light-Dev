@@ -6,4 +6,6 @@ ok(!read('src/components/BuildDock.tsx').includes('مكعب بحر'),'no cube wo
 ok(!read('src/components/ProvincePanel.tsx').includes('مكعب من القصر'),'no cube word distance');
 ok(!read('src/components/SharedWorldOverlay.tsx').includes('المزامنة'),'no sync word');
 ok(read('scripts/run-tests.mjs').includes('printedFailure'),'runner printed failure gate');
+ok(!read('src/components/Modals.tsx').includes('الخادم'),'no server word settings');
+ok(read('src/components/SharedWorldOverlay.tsx').includes('مملكتك محفوظة على جهازك.'),'short local notice');
 console.log(`v3227 ${pass}/${pass+fail}`); if(fail)process.exit(1);

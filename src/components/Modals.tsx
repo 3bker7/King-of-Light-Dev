@@ -342,14 +342,14 @@ function ServerStatusRow({
       />
       <span className="text-xs font-extrabold text-[#2B2118]">
         {checking && !record
-          ? 'جارٍ التحقق من الخادم…'
+          ? 'جارٍ التحقق من الاتصال…'
           : record?.ok
-            ? 'متصل بالخادم'
-            : 'لا رد من الخادم'}
+            ? 'متصل'
+            : 'لا يوجد اتصال الآن'}
       </span>
       {timeLabel && (
         <span className="text-[10px] font-bold text-[#6F5C43]">
-          آخر فحص: {timeLabel}
+          آخر تحقق: {timeLabel}
         </span>
       )}
     </div>
