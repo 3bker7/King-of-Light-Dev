@@ -43,6 +43,18 @@ const TAX = CONSTRUCTION === 'rich' ? 25 : 15;
 // satisfaction is at least 60 AND housing capacity exceeds the population AND a vacant job seat exists. This dial
 // puts a house in the SECOND slot of the crown's own cubes, which the engine counts as house units, so capacity can be
 // raised without buying land.
+if (CONSTRUCTION === 'villages') {
+  // The village-joining path: a neutral village joins the crown when it is adjacent to owned land and the kingdom's
+  // reputation is at least 55 for two days. This dial gives the crown one plot beside each of the six villages, so
+  // adjacency exists, and raises reputation to the threshold.
+  for (const v of s.cubes as any[]) {
+    if (!v.isVillage) continue;
+    const near = (s.cubes as any[]).find((c: any) => c.owner !== 'player' && !c.isVillage &&
+      Math.abs(c.col - v.col) + Math.abs(c.row - v.row) === 1);
+    if (near) near.owner = 'player';
+  }
+  s.reputation = Math.max(60, Number(s.reputation ?? 0));
+}
 if (CONSTRUCTION === 'growth') {
   // The living four stay exactly where the plain village puts them; only the crown's six non-living buildings become
   // a shop with a house above it, so the village gains paid seats and housing without losing food, water or shelter.
@@ -96,7 +108,8 @@ for (let step = FROM + 1; step <= TO; step++) {
   const jobSeats = s.cubes.reduce((sum: number, c: any) => (c.owner !== 'player' ? sum : sum + [c.themeId, c.secondThemeId].reduce((a: number, t: any) => a + (t ? (THEMES_REF[t]?.workers ?? 0) : 0), 0)), 0);
   const sat = computeNeedsAndSatisfaction(s.cubes, s.warehouse, s.population, Boolean(s.hungerFlag), 0, s.citizens, Number(s.totalMonths ?? 0));
   const employed = computeEmploymentCounts(s.cubes, s.citizens, Number(s.totalMonths ?? 0)).registered;
-  const line = `${CONSTRUCTION} seed${seed} step=${step} satisfaction=${sat.satisfaction} employed=${employed} houses=${houseUnits} capacity=${houseUnits * 5} jobSeats=${jobSeats} gameYear=${(gameMonth / 12).toFixed(2)} pop=${s.population} citizens=${s.citizens.length} capped=${String(r.wasCapped)} births=${String(c.births)} arrivals=${String(c.arrivals)} deaths=${String(c.deaths)} emigrated=${String(c.emigrated)} gold=${Number(s.gold).toFixed(0)}`;
+  const villageCount = (s.cubes as any[]).filter((c: any) => c.owner === 'player' && (c.villageName ?? false) !== false).length;
+  const line = `${CONSTRUCTION} seed${seed} step=${step} joined=${villageCount} satisfaction=${sat.satisfaction} employed=${employed} houses=${houseUnits} capacity=${houseUnits * 5} jobSeats=${jobSeats} gameYear=${(gameMonth / 12).toFixed(2)} pop=${s.population} citizens=${s.citizens.length} capped=${String(r.wasCapped)} births=${String(c.births)} arrivals=${String(c.arrivals)} deaths=${String(c.deaths)} emigrated=${String(c.emigrated)} gold=${Number(s.gold).toFixed(0)}`;
   if (LOG) appendFileSync(LOG, line + '\n');
   console.log(line);
   if (SAVE) writeFileSync(SAVE, JSON.stringify({ persisted, savedAt }), 'utf8');
