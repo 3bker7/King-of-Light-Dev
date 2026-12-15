@@ -154,6 +154,7 @@ export const CURATED = [
   'tests/v3336-land-ownership-price-purchase-test.ts',
   'tests/v3337-warehouse-shop-shipment-capacity-transport-test.ts',
   'tests/v3338-citizen-investment-financing-project-contract-test.ts',
+  'tests/v3339-invite-code-verification-reward-test.ts',
 ];
 
 function allLegacy() {

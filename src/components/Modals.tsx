@@ -21,6 +21,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import type { GoldenSaveMeta } from '../game/goldenSave';
 import type { QualityMode, QualityTier } from '../game/qualityGovernor';
 import { settingsSoundGraphicsSaveView } from '../game/settingsView';
+import { inviteCodeVerificationRewardView } from '../game/inviteView';
+import type { OpenGoalsState } from '../game/openGoals';
 import { MONTH_DAYS } from '../game/constants';
 import { isDeveloperActive as isDeveloperAccount } from '../game/developerMode';
 import { STRINGS } from '../game/strings';
@@ -405,6 +407,11 @@ interface SettingsModalProps {
   inviteBoxOpen?: boolean;
   inviteCodeStatusAr?: string;
   onRedeemInviteCode?: (code: string) => void;
+  /** V3.339: live invite truth for the settings summary (App-owned). */
+  openGoals?: OpenGoalsState;
+  citizensCount?: number;
+  treasurySilverTotal?: number;
+  coinPriceSilver?: number;
 }
 
 export function SettingsModal({
@@ -434,6 +441,10 @@ export function SettingsModal({
   inviteBoxOpen,
   inviteCodeStatusAr,
   onRedeemInviteCode,
+  openGoals,
+  citizensCount,
+  treasurySilverTotal,
+  coinPriceSilver,
 }: SettingsModalProps) {
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [confirmingGoldenRestore, setConfirmingGoldenRestore] =
@@ -551,6 +562,23 @@ export function SettingsModal({
             <p key={line} className="text-[11px] leading-relaxed font-bold text-[#6F5C43]">{line}</p>
           ))}
         </div>
+        {(() => {
+          const inviteView = inviteCodeVerificationRewardView({
+            goals: openGoals, nowMs: Date.now(),
+            ownPlayerId: playerId, signedIn: !!accountUser,
+            citizens: citizensCount ?? 0,
+            treasurySilverTotal: treasurySilverTotal ?? 0,
+            coinPriceSilver: coinPriceSilver ?? 0,
+          });
+          return (
+            <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1.5">
+              <div className="text-xs font-extrabold text-[#2B2118]">{inviteView.titleAr}</div>
+              {inviteView.linesAr.map((line) => (
+                <p key={line} className="text-[11px] leading-relaxed font-bold text-[#6F5C43]">{line}</p>
+              ))}
+            </div>
+          );
+        })()}
         {playerId && (
           <div className="p-3 rounded-xl bg-[#14524A] text-white text-xs font-extrabold space-y-1">
             <div className="flex items-center gap-2">

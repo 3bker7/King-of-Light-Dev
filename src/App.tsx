@@ -4266,6 +4266,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                 onClaimPersonalGoal={() => dispatch({ type: 'CLAIM_PERSONAL_GOAL_REWARD' })}
                 onClaimObjective={(objectiveId) => dispatch({ type: 'CLAIM_OBJECTIVE_REWARD', objectiveId })}
                 embedded
+                ownPlayerId={myPlayerId}
+                signedIn={!!worldUser}
               />
 
               <ProvincePanel
@@ -4849,6 +4851,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           inviteBoxOpen={inviteCodeBoxOpen(state.openGoals, Date.now())}
           inviteCodeStatusAr={inviteCodeStatusAr(state.openGoals, Date.now())}
           onRedeemInviteCode={(code) => dispatch({ type: 'RECORD_OPEN_GOAL_EVENT', now: Date.now(), event: { inviteCode: code, ownPlayerId: myPlayerId, receiptId: `invite-${code}-${myPlayerId}` } })}
+          openGoals={state.openGoals}
+          citizensCount={state.citizens.length}
+          treasurySilverTotal={Math.floor(state.gold * 100) + Math.max(0, Math.floor(state.treasurySilver ?? 0))}
+          coinPriceSilver={state.kingsCoin.priceSilver}
           accountBusy={authBusy}
           onSignOut={handleSignOutWorld}
           currentKingdomName={state.kingdomNameAr ?? DEFAULT_KINGDOM_NAME_AR}

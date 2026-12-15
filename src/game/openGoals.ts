@@ -94,7 +94,14 @@ export function inviteRecordedView(
 }
 export function inviteCodeStatusAr(g: OpenGoalsState | undefined, nowMs?: number): string {
   switch (g?.inviteCodeStatus) {
-    case 'accepted': return 'تم قبول الكود — اضغط «استلم الجائزة» من الأهداف عشان توصلك الجائزة.';
+    // V3.339: no producer writes 'accepted' today, and a stored
+    // status alone is not proof — only a ready goal behind it may
+    // promise the press. Otherwise say so instead of sending the
+    // player to a claim button that pays nothing.
+    case 'accepted':
+      if (g?.claimed.includes('invite-code')) return 'جائزة كود الدعوة اتستلمت خلاص — مرة واحدة بس.';
+      if (g?.ready.includes('invite-code')) return 'تم قبول الكود — اضغط «استلم الجائزة» من الأهداف عشان توصلك الجائزة.';
+      return 'في قبول مسجل عندك، بس الجائزة مش جاهزة للاستلام دلوقتي؛ التحقق الموثوق لسه مش موجود فمفيش معاد مضمون.';
     case 'pending': return inviteRecordedView(g, nowMs).pendingStatusAr
       || 'اتسجل الكود ولسه مستني تحقق صاحب الكود؛ الجائزة مش هتتفتح من كتابة الكود بس.';
     case 'already': return 'الكود مستخدم قبل كده — الجائزة مرة واحدة بس.';
@@ -821,6 +828,18 @@ export function openGoalCards(
     has(`invite-friend:${fid}`)).length;
   const inviteBest = Math.max(0, ...Object.values(s.inviteFriends).map((f) =>
     Math.min(f.loginDays.length, f.hourDays.filter((d) => f.loginDays.includes(d)).length)));
+  // V3.339: the friend card shows both gates of the best recorded
+  // friend (login days AND hour days among them), not one merged
+  // bar that hides which gate is behind. Recorded, not proven.
+  const inviteBestFriend = Object.values(s.inviteFriends).reduce(
+    (best, f) => {
+      const hourLogin = f.hourDays.filter((d) => f.loginDays.includes(d)).length;
+      return Math.min(f.loginDays.length, hourLogin)
+        > Math.min(best.loginDays, best.hourLoginDays)
+        ? { loginDays: f.loginDays.length, hourLoginDays: hourLogin }
+        : best;
+    },
+    { loginDays: 0, hourLoginDays: 0 });
   // V3.311: a stale stored month is last month's progress — the
   // monthly cards show the new month at zero, never a completed
   // bar with no claim button behind it.
@@ -865,7 +884,10 @@ export function openGoalCards(
       statusAr: s.allianceClaimed ? 'تمت المكافأة ✓ — مرة واحدة'
         : s.ready.includes('alliance') ? 'اكتمل. اضغط استلم الجائزة.'
         : 'لسه مش بيتحسب: السفارات الحالية ثنائية ومفيش سجل تحالف جماعي موثوق يثبت أكثر من 3 لاعبين، فالجائزة مش هتتفتح من السفارات لوحدها دلوقتي.' },
-    { ...card('invite-friend-progress', 'challenge', `صديق يدخل 15 يوم ويكمل ساعة اللعب (أنجزت ${inviteDone})`, inviteBest, 15, [['diamonds', 7], ['goldPerCitizen', 10]], false, [], 'أيام الصديق مع ساعة اللعب'),
+    { ...card('invite-friend-progress', 'challenge', `صديق يدخل 15 يوم ويكمل ساعة اللعب (أنجزت ${inviteDone})`, inviteBest, 15, [['diamonds', 7], ['goldPerCitizen', 10]], false,
+        [req('أيام دخول أفضل صديق مسجل', inviteBestFriend.loginDays, 15),
+         req('أيام ساعة اللعب منها', inviteBestFriend.hourLoginDays, 15)],
+        'أيام الصديق مع ساعة اللعب'),
       id: 'invite-friend', claimed: false,
       ready: s.ready.some((id) => id.startsWith('invite-friend:')),
       claimIds: s.ready.filter((id) => id.startsWith('invite-friend:')),
