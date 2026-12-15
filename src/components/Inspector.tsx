@@ -76,6 +76,7 @@ import {
 import { privateBooksNet } from '../game/privateBooks';
 import { citizenInvestmentFinancingProjectContractView } from '../game/citizenInvestmentView';
 import { CLOTHING_PURCHASE_RULES_AR } from '../game/wardrobe';
+import { citizenClothingPurchaseWearView } from '../game/clothingView';
 import { skillFactorForWorkers } from '../game/skills';
 import {
   CHAIN_INTRO_CARDS,
@@ -295,6 +296,12 @@ function SlotCard({
       ? getClothingShopStatus(gameState.chains, cube.id, slot)
       : null;
   const wardrobeCard = CHAIN_INTRO_CARDS.find((c) => c.id === 'wardrobe');
+  // V3.341: one honest purchase/wear/wear-out view over the same
+  // state this panel reads, with this shop's own selling truth.
+  const clothingPurchaseView =
+    gameState && themeId === 'clothing_shop'
+      ? citizenClothingPurchaseWearView(gameState, { cubeId: cube.id, slot })
+      : null;
 
   // Chain Step 3, element 7 (B23): the food shop reports its shelf
   // truthfully — what physically sits on it, what is on the road to
@@ -994,11 +1001,19 @@ function SlotCard({
             <span> · اتباع في المملكة كلها: {clothingShopStatus.shoesSoldToCitizens}</span>
           </div>
           <div className="text-[#4F3F2B]">{CLOTHING_PURCHASE_RULES_AR}</div>
+          {clothingPurchaseView && (
+            <div className="p-2 rounded-lg bg-white/70 border border-[#D3BCD6] text-[11px] font-bold text-[#3E2344] space-y-1">
+              <div className="font-extrabold">{clothingPurchaseView.titleAr}</div>
+              {clothingPurchaseView.linesAr.map((line) => (
+                <div key={line}>{line}</div>
+              ))}
+            </div>
+          )}
           {!clothingShopStatus.hasShoesStock && clothingShopStatus.inbound.shoes === 0 && (
             <div className="flex items-start gap-1.5 text-[#8E2A1F]">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
               <span>
-                مفيش أحذية في المحل: المواطنون حفاة لحد ما توصل أحذية ورش الأحذية.
+                المحل ده مفيهوش أحذية على الرف: مش هيبيع أحذية لحد ما توصل، والمواطن ممكن يشتري من محل ملابس تاني مخزّن.
               </span>
             </div>
           )}
@@ -1006,7 +1021,7 @@ function SlotCard({
             <div className="flex items-start gap-1.5 text-[#8E2A1F]">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
               <span>
-                مفيش ملابس في المحل: المواطنون مش هيقدروا يشتروا لحد ما توصل ملابس المصنع.
+                المحل ده مفيهوش ملابس على الرف: مش هيبيع ملابس لحد ما توصل، والمواطن ممكن يشتري من محل ملابس تاني مخزّن.
               </span>
             </div>
           )}

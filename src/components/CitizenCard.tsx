@@ -16,6 +16,7 @@ import {
   CLOTHING_PURCHASE_RULES_AR,
   getCitizenRenderWardrobe,
 } from '../game/wardrobe';
+import { citizenClothingPurchaseWearView } from '../game/clothingView';
 import { formatCitizenCardHealth } from '../game/health';
 import { formatConversationBook } from '../game/conversations';
 import { latestDecisionEvidence } from '../game/decisionEvidence';
@@ -217,6 +218,15 @@ export function CitizenCard({
         return { tierAr, ...clothing };
       })()
     : null;
+  // V3.341: one honest purchase/wear/wear-out view over the same
+  // state the monthly spending pass reads, costed for this citizen.
+  const clothingPurchaseView =
+    registryCitizen && state
+      ? citizenClothingPurchaseWearView(state, {
+          citizenId: registryCitizen.id,
+          staffedSlots,
+        })
+      : null;
 
   // V5 Prompt 9: the class section shows the derived class AND its
   // deciding factors — the same pure derivation the economy runs on.
@@ -808,6 +818,14 @@ export function CitizenCard({
               <div className="text-[11px] leading-snug text-[#6F5C43]">
                 {wardrobeView.shoesAr}
               </div>
+              {clothingPurchaseView && (
+                <div className="p-2 rounded-lg bg-white/70 border border-[#D3BCD6] text-[11px] font-bold text-[#3E2344] space-y-1">
+                  <div className="font-extrabold">{clothingPurchaseView.titleAr}</div>
+                  {clothingPurchaseView.linesAr.map((line) => (
+                    <div key={line} className="leading-snug">{line}</div>
+                  ))}
+                </div>
+              )}
               {wardrobeHelpOpen && wardrobeCard && (
                 <div className="p-2 rounded-lg bg-[#F6EFF6] border border-[#D3BCD6] text-[#3E2344] space-y-1">
                   <div className="font-extrabold text-[#5B2A63]">{wardrobeCard.titleAr}</div>
