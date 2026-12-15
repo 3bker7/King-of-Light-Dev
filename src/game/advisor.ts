@@ -621,26 +621,33 @@ export interface AdvisorBriefingInput {
   playerLevel?: number;
 }
 
-// V3.246: a cause may only become a current build step when the
-// unified availability check says the building is open at the
-// player's level. When it is locked, the line keeps the real cause,
-// drops the build instruction, names the lock, and says the solution
+// V3.246/V3.257: a cause may only become a current step when the
+// unified availability check says its destination is open at the
+// player's level — a locked building AND the locked bourse alike.
+// When it is locked, the line keeps the real cause, drops the
+// build/bourse instruction, names the lock, and says the solution
 // waits for the unlock — no invented alternative is offered, because
 // a farm does not produce the fruit/dates/honey whose absence was
 // recorded, and the bourse that could import them is locked too.
-function gateLockedBuildLines(lines: BriefLine[], playerLevel: number): BriefLine[] {
+// Exported so the overlay can gate stored lines from older saves
+// through the exact same check at render time.
+export function gateLockedAdviceLines(
+  lines: BriefLine[],
+  playerLevel: number,
+  isDeveloper = false
+): BriefLine[] {
   return lines.map((line) => {
-    if (line.action.type !== 'arm_theme') return line;
-    const availability = adviceAvailability(line.action, playerLevel);
+    if (line.action.type === 'none') return line;
+    const availability = adviceAvailability(line.action, playerLevel, isDeveloper);
     if (availability.available) return line;
     const cause = line.textAr
-      .replace(/\s*—\s*(?:ابنِ|ازرع)[^.]*\.?$/, '')
+      .replace(/\s*—\s*(?:ابنِ|ازرع|راجع البورصة|اشتري|بِع|اشترِ|بيع)[^.]*\.?$/, '')
       .replace(/\s*(?:ابنِ|ازرع)[^.]*\.?$/, '')
       .trim();
     const unlock = availability.unlockLevel;
     return {
       ...line,
-      textAr: `${cause} — ${availability.lockedReasonAr ?? 'هذا المبنى غير متاح الآن.'}${unlock ? ` الحل ينتظر فتح المستوى ${unlock}.` : ''}`,
+      textAr: `${cause} — ${availability.lockedReasonAr ?? 'هذا غير متاح الآن.'}${unlock ? ` الحل ينتظر فتح المستوى ${unlock}.` : ''}`,
       action: { type: 'none' } as AdvisorAction,
     };
   });
@@ -1301,7 +1308,7 @@ export function computeAdvisorBriefing(
 
   // V3.246: gate every build recommendation through the unified
   // availability check before it can reach the player.
-  const gatedLines = gateLockedBuildLines(lines, input.playerLevel ?? 1);
+  const gatedLines = gateLockedAdviceLines(lines, input.playerLevel ?? 1);
   lines.length = 0;
   lines.push(...gatedLines);
 
@@ -2054,7 +2061,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
   // availability check as the monthly briefing, before guidance
   // derives its top priority — a locked building keeps its real
   // cause and lock reason, never a current build instruction.
-  const gatedMissing = gateLockedBuildLines(missing, input.playerLevel ?? 1);
+  const gatedMissing = gateLockedAdviceLines(missing, input.playerLevel ?? 1);
 
   // ---- (c) Guidance — top priority + standing warnings -----------
   // Top priority: the most severe missing item that can actually
@@ -2178,9 +2185,9 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
   return {
     day,
     read: false,
-    events: sortLines(gateLockedBuildLines(events, input.playerLevel ?? 1)),
+    events: sortLines(gateLockedAdviceLines(events, input.playerLevel ?? 1)),
     missing: sortLines(gatedMissing),
-    guidance: sortLines(gateLockedBuildLines(guidance, input.playerLevel ?? 1)),
+    guidance: sortLines(gateLockedAdviceLines(guidance, input.playerLevel ?? 1)),
   };
 }
 
@@ -2197,6 +2204,9 @@ export function deriveDailyBriefingFromRecords(input: {
   day: number;
   ledger: LedgerEntry[];
   marketStory: MarketStoryEntry[];
+  // V3.257: same level the daily/monthly briefings read. Absent
+  // means level 1, so a locked bourse is never advised by default.
+  playerLevel?: number;
 }): DailyBriefing {
   const day = Math.max(1, Math.trunc(input.day));
   const events: BriefLine[] = [];
@@ -2255,8 +2265,9 @@ export function deriveDailyBriefingFromRecords(input: {
     });
   }
 
-  events.sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
-  return { day, read: true, events, missing: [], guidance: [] };
+  const gatedEvents = gateLockedAdviceLines(events, input.playerLevel ?? 1);
+  gatedEvents.sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
+  return { day, read: true, events: gatedEvents, missing: [], guidance: [] };
 }
 
 // ---- Hydrate sanitizers (pre-secretary saves have none of this) ----

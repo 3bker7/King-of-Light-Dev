@@ -39,7 +39,7 @@ import {
 } from '../game/constants';
 import { ageYears, LAND_REJECTION_REASONS } from '../game/citizens';
 import { getBankCubeAskPrice } from '../game/bank';
-import { alertForCube, alertRoutes, deriveBuildingAlerts, type AlertRoute } from '../game/buildingAlerts';
+import { actualShortageInput, alertForCube, alertRoutes, deriveBuildingAlerts, type AlertRoute } from '../game/buildingAlerts';
 import {
   CLASS_LABELS_AR,
   computeClassDistribution,
@@ -160,6 +160,8 @@ interface InspectorProps {
    * store's own overlay, homed in its own building beside the palace. */
   onOpenDesignsStore?: () => void;
   onOpenAdvisor?: (tab?: AdvisorTab) => void;
+  /** V3.257: «خزينة المملكة» route opens the gold panel itself. */
+  onOpenGold?: () => void;
   /** V3.194: "!" route boxes — go to the place, publish a real
    *  market/alliance request, or open embassies. */
   onGoToAlertCube?: (cubeId: number) => void;
@@ -198,47 +200,13 @@ function getBarColorClass(value: number): string {
 }
 
 function getShortageResource(
-  shortage: Exclude<ShortageReason, null>
+  shortage: Exclude<ShortageReason, null>,
+  themeId: ThemeId,
+  warehouse?: GameState['warehouse']
 ): TradedResourceKey | null {
-  switch (shortage) {
-    case 'no_water':
-      return 'water';
-    case 'no_crops':
-      return 'crops';
-    case 'no_wheat':
-      return 'wheat';
-    case 'no_seeds':
-      return 'seeds';
-    case 'no_flour':
-      return 'flour';
-    case 'no_fruit':
-      return 'fruit';
-    case 'no_cotton':
-    case 'no_cloth':
-      // Chain goods (not bourse-traded): no producer shortcut — the
-      // chain panel's blocker sentence carries the truth instead.
-      return null;
-    case 'no_hide':
-      return 'hide';
-    case 'no_leather':
-      return 'leather';
-    // Chain Step 3, chain-plan element 6 (iron/tools): the smith's and
-    // the carpenter's shortages name their traded raw good.
-    case 'no_iron':
-      return 'iron';
-    case 'no_wood':
-      return 'wood';
-    case 'no_bread_protein':
-      return 'bread';
-    case 'no_iron_wood':
-      return 'iron';
-    case 'no_gold_gem':
-      return 'goldOre';
-    case 'no_surplus_food':
-      return 'crops';
-    case 'loss_making':
-      return null;
-  }
+  // V3.257: composite shortages (iron/wood…) follow the input
+  // actually short — inputs vs stock — same helper as the "!" card.
+  return actualShortageInput(themeId, shortage, warehouse)?.resource ?? null;
 }
 
 function MeterBar({ label, value }: { label: string; value: number }) {
@@ -511,7 +479,7 @@ function SlotCard({
     themeId === 'cafe' ||
     themeId === 'hotel';
 
-  const missingRes = shortage ? getShortageResource(shortage) : null;
+  const missingRes = shortage ? getShortageResource(shortage, themeId, gameState?.warehouse) : null;
   const producerTheme = missingRes ? MATERIAL_PRODUCER_THEME[missingRes] : undefined;
 
   return (
@@ -1153,6 +1121,7 @@ export function Inspector({
   onOpenBank,
   onOpenDesignsStore,
   onOpenAdvisor,
+  onOpenGold,
   onGoToAlertCube,
   onPublishMaterialRequest,
   onOpenAlliance,
@@ -2522,7 +2491,7 @@ export function Inspector({
                 case 'request': setAlertRequestOpen((v) => !v); break;
                 case 'advisor': onOpenAdvisor?.(); break;
                 case 'embassy': onOpenAlliance?.(); break;
-                case 'kingdom': onOpenAdvisor?.(); break;
+                case 'kingdom': onOpenGold?.(); break;
               }
             };
             const requestRoute = alertRoutes(alert).find((r) => r.id === 'request');

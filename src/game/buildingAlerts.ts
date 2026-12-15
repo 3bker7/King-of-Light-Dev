@@ -73,6 +73,59 @@ const SHORTAGE_RESOURCE: Record<Exclude<ShortageReason, null>, TradedResourceKey
   no_surplus_food: 'crops', loss_making: null,
 };
 
+/** V3.257: composite shortage reasons name two possible inputs —
+ *  the route must follow the input that is ACTUALLY short, by
+ *  comparing the building's own inputs against warehouse stock,
+ *  never the first candidate by default (wood-only shortage was
+ *  routed to iron). Returns every actually-missing candidate so
+ *  the remedy can name them all; the route follows the first. */
+const COMPOSITE_SHORTAGE_INPUTS: Partial<
+  Record<Exclude<ShortageReason, null>, TradedResourceKey[]>
+> = {
+  no_iron_wood: ['iron', 'wood'],
+  no_bread_protein: ['bread', 'lamb', 'beef'],
+  no_gold_gem: ['goldOre', 'gem'],
+};
+
+export interface ActualShortageInput {
+  resource: TradedResourceKey;
+  quantity: number;
+  /** Every candidate input actually below its cycle need. */
+  missing: Array<{ resource: TradedResourceKey; quantity: number }>;
+}
+
+export function actualShortageInput(
+  themeId: ThemeId | null,
+  shortage: Exclude<ShortageReason, null>,
+  warehouse?: Warehouse
+): ActualShortageInput | null {
+  const candidates = COMPOSITE_SHORTAGE_INPUTS[shortage];
+  const inputs = themeId ? (THEMES[themeId]?.inputs ?? []) : [];
+  if (candidates && warehouse && inputs.length > 0) {
+    const missing = inputs
+      .filter((inp) => candidates.includes(inp.resource))
+      .map((inp) => ({
+        resource: inp.resource,
+        quantity: inp.amount - Math.max(0, Math.floor(warehouse[inp.resource] ?? 0)),
+      }))
+      .filter((m) => m.quantity > 0);
+    if (missing.length > 0) {
+      return { resource: missing[0].resource, quantity: missing[0].quantity, missing };
+    }
+    // Stock now covers every candidate: the stored shortage is
+    // stale, so no material route is honest.
+    return null;
+  }
+  const fallback = SHORTAGE_RESOURCE[shortage];
+  if (!fallback) return null;
+  const matchInput = inputs.find((i) => i.resource === fallback);
+  const stock = warehouse
+    ? Math.max(0, Math.floor(warehouse[fallback] ?? 0))
+    : 0;
+  const quantity = matchInput ? Math.max(1, matchInput.amount - stock) : 1;
+  return { resource: fallback, quantity, missing: [{ resource: fallback, quantity }] };
+}
+
 export function alertRoutes(alert: BuildingAlert): AlertRoute[] {
   const go: AlertRoute = {
     id: 'go', labelAr: 'الذهاب للمكان المقصود',
@@ -249,24 +302,23 @@ export function deriveBuildingAlerts(input: {
               })
               .join('؛ ')
           : null;
-        const missingResource = SHORTAGE_RESOURCE[shortage];
-        const matchInput = missingResource
-          ? inputs.find((i) => i.resource === missingResource)
-          : undefined;
-        const matchStock = missingResource && input.warehouse
-          ? Math.max(0, Math.floor(input.warehouse[missingResource] ?? 0))
-          : 0;
+        // V3.257: route to the input actually short (inputs vs
+        // stock), and name every actually-missing input.
+        const actual = actualShortageInput(themeId, shortage, input.warehouse);
+        const missingNames = actual
+          ? actual.missing.map((m) => RESOURCE_AR[m.resource] ?? m.resource).join(' و')
+          : null;
         alerts.push({
           cubeId: cube.id, slot, themeId, kind: 'shortage',
-          missingResource,
-          missingQty: matchInput
-            ? Math.max(1, matchInput.amount - matchStock)
-            : 1,
+          missingResource: actual?.resource ?? null,
+          missingQty: actual?.quantity ?? 1,
           titleAr: `${name} متوقف لنقص مدخل`,
           detailAr: exact
             ? `${name}: ${SHORTAGE_LABEL_AR[shortage]} — ${exact}. الإنتاج متوقف حتى يتوفر.`
             : `${name}: ${SHORTAGE_LABEL_AR[shortage]} — الإنتاج متوقف حتى يتوفر.`,
-          remedyAr: 'وفّر المدخل الناقص من منتجه أو من السوق.',
+          remedyAr: missingNames
+            ? `وفّر ${missingNames} الناقص من منتجه أو من السوق.`
+            : 'وفّر المدخل الناقص من منتجه أو من السوق.',
         });
         alerted = true;
       }

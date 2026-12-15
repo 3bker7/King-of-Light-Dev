@@ -4309,6 +4309,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           setBankOverlayOpen(true);
         }}
         onOpenAdvisor={handleOpenAdvisor}
+        onOpenGold={() => {
+          closeScenePanelsOnPhone();
+          setHudDetail('gold');
+        }}
         onGoToAlertCube={(cubeId) => {
           setSelectedCubeId(cubeId);
           worldRef.current?.focusOnCube(cubeId);

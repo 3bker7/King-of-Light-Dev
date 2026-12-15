@@ -23,6 +23,7 @@ import {
   countUnreadDailyBriefings,
   countUnreadFaxes,
   deriveDailyBriefingFromRecords,
+  gateLockedAdviceLines,
   filterStaleAdvisorLines,
 } from '../game/advisor';
 import { CHAIN_INTRO_CARDS, type AdvisorIntroCard } from '../game/chains';
@@ -248,9 +249,13 @@ function BriefingLineList({
     meta: { labelAr: string; projectedAr: string; faxId?: string }
   ) => void;
 }) {
+  // V3.257: stored lines from older saves pass the same unified
+  // availability gate at render — a locked bourse/building keeps its
+  // cause and lock reason, never a tappable instruction.
+  const gatedLines = gateLockedAdviceLines(lines, state.level, isDeveloper);
   return (
     <div className="space-y-2">
-      {lines.map((line, idx) => {
+      {gatedLines.map((line, idx) => {
         const meta = SEVERITY_META[line.severity];
         const Icon = meta.icon;
         const actionLabel = getActionButtonLabel(line.action);
@@ -477,6 +482,7 @@ export function AdvisorOverlay({
         day: effectiveDailyDay,
         ledger: state.ledger,
         marketStory: state.marketStory,
+        playerLevel: state.level,
       }),
       derived: true,
     };
@@ -484,6 +490,7 @@ export function AdvisorOverlay({
     state.advisorDailyBriefings,
     state.ledger,
     state.marketStory,
+    state.level,
     effectiveDailyDay,
   ]);
 

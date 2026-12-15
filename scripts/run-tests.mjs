@@ -72,6 +72,7 @@ export const CURATED = [
   'tests/v3254-entry-cloud-gate-test.ts',
   'tests/v3255-invite-code-works-test.ts',
   'tests/v3256-ledger-silver-month-totals-test.ts',
+  'tests/v3257-advisor-bourse-treasury-material-test.ts',
 ];
 
 function allLegacy() {
