@@ -53,7 +53,7 @@ function lcg(seed: number) {
 }
 
 const NOW = 1_767_225_600_000;
-check('version stamped V3.292', GAME_VERSION === 'V3.316', GAME_VERSION);
+check('version stamped V3.292', GAME_VERSION === 'V3.317', GAME_VERSION);
 
 function invariant(
   label: string,

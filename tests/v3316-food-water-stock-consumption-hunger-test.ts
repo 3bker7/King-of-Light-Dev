@@ -1,4 +1,4 @@
-// V3.316 — food/water stock, consumption and hunger honesty: the
+// V3.317 — food/water stock, consumption and hunger honesty: the
 // one kingdom view declares that units actually deducted each day
 // are flat (1 food per person, pantry first per household, then
 // the warehouse through an operating source; floor(pop/2) water
@@ -25,7 +25,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.316', `version stamped V3.316 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.317', `version stamped V3.317 (${GAME_VERSION})`);
 ok(FOOD_PER_PERSON_PER_DAY === 1 && PEOPLE_PER_WATER_PER_DAY === 2
   && HUNGER_SATISFACTION_CAP === 30 && HUNGER_AVG_SCORE_THRESHOLD === 25,
   'consumption and hunger numbers unchanged');

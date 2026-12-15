@@ -132,6 +132,7 @@ export const CURATED = [
   'tests/v3314-housing-house-capacity-waiting-test.ts',
   'tests/v3315-jobs-seat-skill-unemployment-test.ts',
   'tests/v3316-food-water-stock-consumption-hunger-test.ts',
+  'tests/v3317-claim-retry-after-rejection-test.ts',
 ];
 
 function allLegacy() {

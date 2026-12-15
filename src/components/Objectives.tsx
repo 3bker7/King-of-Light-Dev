@@ -1,5 +1,6 @@
 import { CalendarDays, CalendarRange, CheckCircle2, ChevronDown, Circle, Coins, Gem, Gift, Lock, Sparkles, Swords, Target, Trophy, X } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { pressClaimId, releaseRejectedClaims, releaseStaleClaim } from '../game/claimRetry';
 import { goalRewardCostAr, loginDayHourView, monthlyRewardsView, openGoalCards, openGoalRewardCostSilver, type OpenGoalPeriod, type OpenGoalRewardKind } from '../game/openGoals';
 import { realDayKey } from '../game/kingsCoin';
 import { objectiveDisplay } from '../game/objectiveDisplay';
@@ -68,11 +69,26 @@ export function Objectives({
   // can never dispatch again (or land on the next card that slid
   // into its place). If the treasury could not cover it the goal
   // stays ready and the button re-enables for a later retry.
+  // V3.317: the release no longer depends only on the openGoals
+  // object changing identity. A synchronous ref guard rejects a
+  // repeat tap before re-render; the outcome effect also watches
+  // toasts (the rejection message), and a timer releases a press
+  // that produced no state change at all — but only while the goal
+  // is still ready, so a paid claim is never re-armed.
   const [pressedClaims, setPressedClaims] = useState<string[]>([]);
+  const pressedRef = useRef<string[]>([]);
+  const readyRef = useRef<string[]>(state.openGoals?.ready ?? []);
+  readyRef.current = state.openGoals?.ready ?? [];
+  const setPressed = (next: string[]) => {
+    pressedRef.current = next;
+    setPressedClaims(next);
+  };
   useEffect(() => {
-    setPressedClaims((prev) => prev.filter(
-      (id) => !(state.openGoals?.ready ?? []).includes(id)));
-  }, [state.openGoals]);
+    const released = releaseRejectedClaims(
+      pressedRef.current, state.openGoals?.ready ?? []);
+    if (released.length !== pressedRef.current.length) setPressed(released);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.openGoals, state.toasts]);
   const employed = state.citizens.filter(
     (c) => c.jobCubeId !== null && c.jobThemeId !== null
   ).length;
@@ -243,8 +259,17 @@ export function Objectives({
                 <div key={claimId} className="mt-2">
                   <button type="button" disabled={pressed}
                     onClick={() => {
-                      setPressedClaims((prev) => prev.includes(claimId) ? prev : [...prev, claimId]);
+                      const attempt = pressClaimId(pressedRef.current, claimId);
+                      if (!attempt.accepted) return;
+                      setPressed(attempt.pressed);
                       onClaimGoalReward?.(claimId);
+                      window.setTimeout(() => {
+                        const released = releaseStaleClaim(
+                          pressedRef.current, readyRef.current, claimId);
+                        if (released.length !== pressedRef.current.length) {
+                          setPressed(released);
+                        }
+                      }, 1200);
                     }}
                     className="w-full min-h-[44px] rounded-xl bg-[#14524A] hover:bg-[#0F423C] disabled:opacity-60 text-white text-sm font-black shadow transition-colors">
                     {pressed ? 'جاري الاستلام…' : 'استلم الجائزة'}
