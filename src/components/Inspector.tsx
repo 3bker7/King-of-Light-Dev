@@ -56,6 +56,7 @@ import {
 import { getClinicPanelView } from '../game/health';
 import { clinicShopMedicineDoctorShelfView } from '../game/clinicShopView';
 import { mosquePrayerSatisfactionExistenceView } from '../game/mosqueView';
+import { landOwnershipPricePurchaseView } from '../game/landView';
 import { getHousingQueue } from '../game/housingOffice';
 import { getActiveCVs } from '../game/laborOffice';
 import {
@@ -1309,6 +1310,20 @@ export function Inspector({
   const secondsLeftInDay = Math.max(0, TICKS_PER_DAY - state.tickInDay);
   const ownedCount = state.cubes.filter((c) => c.owner === 'player').length;
 
+  // V3.336: one honest ownership/price/purchase view over the
+  // same cubes and funding plan the land panels and BUY_CUBE read.
+  const landCard = (cube: Cube) => {
+    const landView = landOwnershipPricePurchaseView(state, cube.id);
+    return (
+      <div className="p-2 rounded-lg bg-white/70 border border-[#D8C9A3] text-[11px] font-bold text-[#4F3F2B] space-y-1">
+        <div className="font-extrabold">{landView.titleAr}</div>
+        {landView.linesAr.map((line) => (
+          <div key={line}>{line}</div>
+        ))}
+      </div>
+    );
+  };
+
   const renderNeutralCube = (cube: Cube) => {
     if (cube.isVillage) {
       const adjacent = isAdjacentToOwned(state.cubes, cube);
@@ -1358,6 +1373,7 @@ export function Inspector({
               {STRINGS.inspector.villageNeedRep}
             </p>
           )}
+          {landCard(cube)}
         </div>
       );
     }
@@ -1411,6 +1427,7 @@ export function Inspector({
               ناقصك {askPrice - Math.max(0, Math.floor(state.gold))} ذهب عشان تسترد الأرض من بنك الشعب
             </p>
           )}
+          {landCard(cube)}
         </div>
       );
     }
@@ -1418,6 +1435,10 @@ export function Inspector({
     const purchasable = isPurchasableNeutralCube(state.cubes, cube);
     const cubePrice = getCubePurchasePrice(state.cubes, cube);
     const dist = getManhattanDistanceToPalace(state.cubes, cube);
+    // V3.336: the buy button locks only when treasury gold+silver
+    // AND the palace valve together cannot fund the price — the
+    // same plan BUY_CUBE executes (istisna never finances land).
+    const landFunding = landOwnershipPricePurchaseView(state, cube.id);
 
     return (
       <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2.5">
@@ -1446,7 +1467,7 @@ export function Inspector({
             </p>
             <button
               type="button"
-              disabled={state.gold < cubePrice}
+              disabled={!landFunding.fundingOk}
               onClick={() => onBuyCube(cube.id)}
               className="w-full py-2 px-3 rounded-xl bg-[#14524A] hover:bg-[#1B685E] disabled:opacity-45 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors"
             >
@@ -1469,9 +1490,9 @@ export function Inspector({
             <p className="text-[11px] text-[#6F5C43] leading-relaxed">
               {STRINGS.inspector.distancePriceNote(dist)}
             </p>
-            {state.gold < cubePrice && (
+            {!landFunding.fundingOk && (
               <p className="text-[11px] font-bold text-[#A83629] text-center">
-                {STRINGS.inspector.notEnoughGold}
+                خزنتك وصمام قصر الشعب مع بعض ناقصهم {landFunding.shortfall} ذهب عشان تشتري الأرض دي
               </p>
             )}
           </>
@@ -1480,6 +1501,7 @@ export function Inspector({
             {STRINGS.inspector.neutralFarHint}
           </p>
         )}
+        {landCard(cube)}
       </div>
     );
   };
@@ -2769,7 +2791,7 @@ export function Inspector({
             );
           })}
 
-          {selectedCube.owner === 'neutral' ? (
+          {selectedCube.owner === 'neutral' || selectedCube.owner === 'bank' ? (
             renderNeutralCube(selectedCube)
           ) : typeof selectedCube.privateOwnerId === 'number' ? (
             (() => {
@@ -2831,6 +2853,7 @@ export function Inspector({
                         </div>
                       ))}
                   </div>
+                  {landCard(selectedCube)}
 
                   {/* «السوق يعضّ» 4-ب: the business's solvency state and
                       Cash Coverage Days, measured daily from its own
@@ -2991,6 +3014,7 @@ export function Inspector({
               <p className="text-xs text-[#6F5C43] leading-relaxed">
                 {STRINGS.inspector.ownedSandHint}
               </p>
+              {landCard(selectedCube)}
               {/* V3.293: level 1 sees the explanatory material card too. */}
               {(activeBuildTheme || inspectedShortTheme) && (
                 <div className="pt-2 border-t border-[#EFE3C5] space-y-1.5">
