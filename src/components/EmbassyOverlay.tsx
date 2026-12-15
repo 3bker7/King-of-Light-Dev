@@ -216,7 +216,7 @@ export function EmbassyOverlay({
                     </span>
                   </div>
                   <p className="text-[10px] text-[#6F5C43]">
-                    القبول يخصص أرضًا إن وجدت، والدفع الشهر الجاي.
+                    القبول يشترط أرضًا فارغة مناسبة للتخصيص عندك، والدفع الشهر الجاي. من غير أرض الطلب يفضل معلّقًا ومفيش مقابل يتخصم.
                   </p>
                   <div className="flex items-center gap-2">
                     <button

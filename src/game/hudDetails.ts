@@ -214,7 +214,7 @@ export function satisfactionReasons(
     });
   }
 
-  // V3.272: declare the mosque points for what they are — an
+  // V3.273: declare the mosque points for what they are — an
   // existence effect of a standing mosque, not prayer attendance
   // (getEntertainmentBreakdown). No attendance claim is made here.
   const standingMosque = cubes.some(

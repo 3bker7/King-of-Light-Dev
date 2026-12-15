@@ -13,7 +13,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
 
-ok(GAME_VERSION === 'V3.272', `version stamped V3.272 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.273', `version stamped V3.273 (${GAME_VERSION})`);
 
 const ui = readFileSync('src/components/Objectives.tsx', 'utf8');
 const goals = readFileSync('src/game/openGoals.ts', 'utf8');

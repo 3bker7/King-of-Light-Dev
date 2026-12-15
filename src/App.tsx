@@ -3670,6 +3670,21 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       if (!res.ok) {
         setWorldPanelError(res.errorAr ?? 'تعذر قبول اقتراح السفارة — لم يصل سبب محدد من العالم؛ حدّث اللوحة وحاول مجددًا');
       } else {
+        // V3.273: install the allocated plot marker returned by the
+        // approval — dropping it left active embassies with no
+        // recorded land. SET_EMBASSY_PLOTS sanitizes on install.
+        if (res.plotMarker) {
+          const cur = latestStateRef.current;
+          dispatch({
+            type: 'SET_EMBASSY_PLOTS',
+            plots: [
+              ...cur.embassyPlots.filter(
+                (p) => p.agreementId !== res.plotMarker!.agreementId
+              ),
+              res.plotMarker,
+            ],
+          });
+        }
         await refreshEmbassyAndMapState();
       }
     } finally {

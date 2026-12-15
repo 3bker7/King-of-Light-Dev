@@ -200,6 +200,29 @@ export function pickEmbassyPlotCube(
 }
 
 /**
+ * V3.273: approval gate — an embassy consideration is paid for
+ * allocation + hosting, so approval must not activate an agreement
+ * claiming an allocation when the host has no suitable free plot.
+ * Refusal keeps the proposal pending with the real reason named.
+ */
+export function embassyApprovalPlotGate(
+  cubes: Cube[],
+  campCubeId: number | null,
+  existingPlots: readonly EmbassyPlotMarker[]
+): { ok: true; cube: Cube } | { ok: false; reasonAr: string } {
+  const occupied = new Set<number>(existingPlots.map((p) => p.cubeId));
+  const cube = pickEmbassyPlotCube(cubes, campCubeId, occupied);
+  if (!cube) {
+    return {
+      ok: false,
+      reasonAr:
+        'لا توجد أرض فارغة مناسبة لتخصيصها للسفارة في مملكتك — الطلب يفضل معلّقًا لحد ما تتوفر أرض، ومفيش مقابل هيتخصم',
+    };
+  }
+  return { ok: true, cube };
+}
+
+/**
  * Element N1.5:
  * Returns set of partner UIDs with an ACTIVE embassy agreement (suspended/pending/dissolved excluded).
  */
@@ -288,6 +311,25 @@ export function reconcileEmbassyPlots(
       guestUid: ag.guestUid,
       guestNameAr: ag.guestNameAr ?? marker.guestNameAr,
       guestColor: ag.guestColor ?? marker.guestColor ?? PROVINCE_COLORS[1],
+    });
+  }
+
+  // V3.273: heal legacy active/suspended hosted agreements that went
+  // live without a recorded plot (approval used to drop the marker):
+  // allocate a real suitable plot now; invent nothing when no land
+  // qualifies — the overlay declares that state honestly.
+  const markedIds = new Set(next.map((p) => p.agreementId));
+  for (const ag of myHostedByAgreementId.values()) {
+    if (markedIds.has(ag.id)) continue;
+    const cube = pickEmbassyPlotCube(cubes, campCubeId, seenCubes);
+    if (!cube) continue;
+    seenCubes.add(cube.id);
+    next.push({
+      agreementId: ag.id,
+      cubeId: cube.id,
+      guestUid: ag.guestUid,
+      guestNameAr: ag.guestNameAr,
+      guestColor: ag.guestColor ?? PROVINCE_COLORS[1],
     });
   }
 
@@ -677,7 +719,9 @@ export async function proposeEmbassy(params: {
 
 /**
  * Element N1.2: Host approves a pending embassy proposal in ONE transaction.
- * Picks a plot cube locally via pickEmbassyPlotCube — if null, agreement is STILL active WITHOUT a plot.
+ * V3.273: approval is gated on a suitable free plot BEFORE activation —
+ * no land, no activation, proposal stays pending with the reason named.
+ * The returned plotMarker must be installed by the caller (App).
  */
 export async function approveEmbassyProposal(params: {
   hostUid: string;
@@ -703,6 +747,13 @@ export async function approveEmbassyProposal(params: {
       errorAr: 'بيانات قبول السفارة ناقصة — أعد فتح لوحة السفارات وحاول مجددًا',
     };
   }
+  // V3.273 gate: allocation needs real land before anything activates.
+  const plotGate = embassyApprovalPlotGate(
+    params.cubes,
+    params.campCubeId,
+    params.existingPlots
+  );
+  if (!plotGate.ok) return { ok: false, errorAr: plotGate.reasonAr };
   try {
     const services = await getFirebaseServices();
     if (!services) return { ok: false, errorAr: 'تعذر الاتصال بالسفارات' };
@@ -750,17 +801,13 @@ export async function approveEmbassyProposal(params: {
       return updated;
     });
 
-    const occupied = new Set<number>(params.existingPlots.map((p) => p.cubeId));
-    const plotCube = pickEmbassyPlotCube(params.cubes, params.campCubeId, occupied);
-    const plotMarker: EmbassyPlotMarker | null = plotCube
-      ? {
-          agreementId: agreement.id,
-          cubeId: plotCube.id,
-          guestUid: agreement.guestUid,
-          guestNameAr: agreement.guestNameAr,
-          guestColor: agreement.guestColor ?? PROVINCE_COLORS[1],
-        }
-      : null;
+    const plotMarker: EmbassyPlotMarker = {
+      agreementId: agreement.id,
+      cubeId: plotGate.cube.id,
+      guestUid: agreement.guestUid,
+      guestNameAr: agreement.guestNameAr,
+      guestColor: agreement.guestColor ?? PROVINCE_COLORS[1],
+    };
 
     return { ok: true, agreement, plotMarker };
   } catch (err) {

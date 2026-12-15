@@ -1,4 +1,4 @@
-// V3.272 — the mosque's +30 daily-life points are an existence
+// V3.273 — the mosque's +30 daily-life points are an existence
 // effect (a standing mosque), not measured prayer attendance.
 // Chosen over attendance-linking: attendance-linking would move
 // founding satisfaction before the first prayer and break the
@@ -17,7 +17,7 @@ const ok = (c: boolean, n: string, extra = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, extra));
 };
 
-ok(GAME_VERSION === 'V3.272', 'version stamped V3.272', GAME_VERSION);
+ok(GAME_VERSION === 'V3.273', 'version stamped V3.273', GAME_VERSION);
 ok(ENTERTAINMENT_MOSQUE_BONUS === 30, 'mosque bonus number unchanged (30)');
 
 const fresh = createFreshGameState();

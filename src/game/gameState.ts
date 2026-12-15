@@ -6511,7 +6511,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       const paid = Math.min(state.gold, amount);
       const nextLedger =
         paid > 0
-          ? appendLedger(state.ledger, state.day, 'trade', -paid, 'ثمن أرض السفارة')
+          ? appendLedger(state.ledger, state.day, 'trade', -paid, 'مقابل تخصيص واستضافة سفارة')
           : state.ledger;
       return {
         ...state,

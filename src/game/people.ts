@@ -164,7 +164,7 @@ export function getEntertainmentBreakdown(
   const seaAdjacent = hasSeaAdjacentToHouse(cubes);
   const shopOrMarket = hasAnyShopOrMarket(cubes);
   const theater = hasThemeBuilt(cubes, 'theater');
-  // V3.272: the mosque's +30 is an EXISTENCE effect — a standing
+  // V3.273: the mosque's +30 is an EXISTENCE effect — a standing
   // (non-degraded) mosque in the kingdom — not measured prayer
   // attendance. Attendance has its own real effects (prayer memory,
   // production bonus); this score must never be sold as attendance.
