@@ -11,7 +11,7 @@ const check = (name: string, cond: boolean, extra = '') => {
   if (cond) { pass++; console.log('ok -', name); }
   else { fail++; console.log('FAIL -', name, extra); }
 };
-check('version V3.410', GAME_VERSION === 'V3.413', GAME_VERSION);
+check('version V3.410', GAME_VERSION === 'V3.414', GAME_VERSION);
 const T = Date.UTC(2026, 11, 16, 12);
 const fresh: any = createFreshGameState(T, 11, createSeededRng(11));
 const richWarehouse = Object.fromEntries(

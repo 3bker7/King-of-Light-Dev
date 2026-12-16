@@ -340,6 +340,28 @@ export function placementReserveRuleAr(
   return 'قاعدة الحجز: سيب مكان صالح للبحر — البناء اللي يقفل آخر مكان ليه هيترفض';
 }
 
+/** V3.414: a refusal must point somewhere real — nearest plot
+ * where this building actually fits, named صف/عمود, or buy land. */
+export function nearestValidPlotAr(ctx: PlacementContext, from: Cube, themeId: ThemeId): string {
+  const seaCoords = ctx.cubes.filter((c) => c.themeId === 'sea' || c.secondThemeId === 'sea')
+    .map((c) => cellToWorldCenter(c.row, c.col));
+  let best: Cube | null = null; let bestDist = Infinity;
+  for (const cand of ctx.cubes) {
+    if (cand.owner !== 'player' || cand.id === from.id) continue;
+    if (cand.privateOwnerId != null || cand.collateralLoanId != null) continue;
+    const check = canPlaceThemeOnCubeChecked(ctx.cubes, cand, themeId, ctx.level);
+    if (!check.valid || check.targetSlot === null) continue;
+    if (check.targetSlot === 0 && (themeId === 'sea' || THEMES[themeId].footprint === 'full')) {
+      if (!validatePlacementClearance(ctx.cubes, seaCoords, cand.row, cand.col, themeId, 0).ok) continue;
+    }
+    const d = Math.abs(cand.row - from.row) + Math.abs(cand.col - from.col);
+    if (d < bestDist) { bestDist = d; best = cand; }
+  }
+  return best
+    ? ` أقرب أرض ينفع فيها: صف ${best.row + 1}، عمود ${best.col + 1}.`
+    : ' مفيش أرض مملوكة ينفع فيها دلوقتي — اشترِ أرض جديدة أو اهدم مبنى بيقفل المكان.';
+}
+
 /**
  * The one verdict. `assumeOwned` judges an unowned-but-purchasable
  * plot as if the king already bought it (the «شراء وبناء» offer and
@@ -387,7 +409,7 @@ export function evaluatePlacement(
       messageAr:
         check.reason === 'free_space'
           ? (alreadyTrappedPairGuidance(subCtx, cubes, themeId) ??
-            freeSpaceRefusalMessage(check.freeSpaceViolations, themeId))
+            freeSpaceRefusalMessage(check.freeSpaceViolations, themeId) + nearestValidPlotAr(subCtx, target, themeId))
           : placementRefusalMessage(
               check.reason ?? 'occupied',
               target,
@@ -422,7 +444,7 @@ export function evaluatePlacement(
           alreadyTrappedPairGuidance(subCtx, cubes, themeId) ??
           (clearance.reason === 'seals-existing-door'
             ? `لا يمكن بناء ${STRINGS.themes[themeId].name} هنا — هيقفل طريق الوصول لباب ${STRINGS.themes[(cubes.find((c) => c.id === clearance.sealedCubeId)?.themeId ?? themeId) as ThemeId].name} المجاور. اختر قطعة ما تقفلش باب جارها.`
-            : `لا يمكن بناء ${STRINGS.themes[themeId].name} هنا — بابه نفسه مش هيبقى له طريق وصول مفتوح. اختر قطعة مدخلها على فراغ مفتوح.`),
+            : `لا يمكن بناء ${STRINGS.themes[themeId].name} هنا — بابه نفسه مش هيبقى له طريق وصول مفتوح. اختر قطعة مدخلها على فراغ مفتوح.` + nearestValidPlotAr(subCtx, target, themeId)),
       };
     }
   }

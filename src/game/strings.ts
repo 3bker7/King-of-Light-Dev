@@ -407,7 +407,7 @@ export const STRINGS = {
   inspector: {
     tabInfo: 'المملكة',
     tabBourse: 'البورصة',
-    cubeTitle: (row: number, col: number) => `أرض (${row + 1} ، ${col + 1})`,
+    cubeTitle: (row: number, col: number) => `أرض (صف ${row + 1}، عمود ${col + 1})`,
     closeSelection: 'العودة للملخص',
     ownedSand: 'أرض مملوكة',
     ownedSandHint: 'اختر مبنى من قائمة البناء لوضعه هنا.',

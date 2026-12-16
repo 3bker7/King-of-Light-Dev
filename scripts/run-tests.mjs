@@ -231,6 +231,7 @@ export const CURATED = [
   'tests/v3411-tip-activates-escape-land-test.ts',
   'tests/v3412-header-dev-return-test.ts',
   'tests/v3413-global-search-test.ts',
+  'tests/v3414-neighbour-coordinate-guidance-test.ts',
 ];
 
 function allLegacy() {
