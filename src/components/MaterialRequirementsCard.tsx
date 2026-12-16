@@ -181,11 +181,11 @@ export function MaterialRequirementsCard({
                 <ShoppingBag className="w-4 h-4 text-[#F2CA6B]" /> شراء من البورصة
                 <span className="font-semibold text-[10px] tabular-nums-latin">{entry?.fitsStorage ? `${entry?.buySilver} فضة` : 'مساحة التخزين ما تكفيش'}</span>
               </button>
-              <button type="button" disabled={!onPublishMaterialRequest || view.treasurySilver < (entry?.requestSilver ?? 0)}
+              <button type="button" disabled={!onPublishMaterialRequest || !entry?.fitsStorage || view.treasurySilver < (entry?.requestSilver ?? 0)}
                 onClick={(e) => { e.stopPropagation(); onPublishMaterialRequest?.('market', picked, missingQty); }}
                 className={`${choiceCls} bg-[#FDF8EC] border-[#C9962E] text-[#2B2118]`}>
                 <Megaphone className="w-4 h-4 text-[#8A5F12]" /> نشر طلب شراء في السوق
-                <span className="font-semibold text-[10px]">ضمان {entry?.requestSilver} فضة</span>
+                <span className="font-semibold text-[10px]">{entry?.fitsStorage ? `ضمان ${entry?.requestSilver} فضة` : 'مساحة التخزين ما تكفيش'}</span>
               </button>
               <button type="button" disabled={alliedCount > 0 && (!onPublishMaterialRequest || view.treasurySilver < (entry?.requestSilver ?? 0))}
                 onClick={(e) => {
@@ -201,7 +201,7 @@ export function MaterialRequirementsCard({
             )}
             {openReqs.map((r) => (
               <div key={r.id} className="flex items-center justify-between gap-2 rounded-lg bg-[#F4E7C8] border border-[#E3D3AC] px-2 py-1.5 text-[11px] font-bold text-[#2B2118]">
-                <span>{r.channel === 'market' ? 'طلب سوق مفتوح — هيتنفذ لما يتوفر مخزون خاص يكفي' : 'طلب تحالف مسجل — مستني تنفيذ الحليف، مش تسليم مضمون'} · {r.quantity} · ضمان {r.escrowSilver} فضة</span>
+                <span>{r.channel === 'market' ? 'طلب سوق مفتوح — هيتنفذ لما يتوفر مخزون خاص يكفي ومساحة تخزين تستوعبه' : 'طلب تحالف مسجل — مستني تنفيذ الحليف، مش تسليم مضمون'} · {r.quantity} · ضمان {r.escrowSilver} فضة</span>
                 <button type="button" aria-label="إلغاء الطلب واسترداد الضمان"
                   onClick={(e) => { e.stopPropagation(); onCancelMaterialRequest?.(r.id); }}
                   className="inline-flex items-center gap-0.5 rounded-md bg-white/70 px-1.5 py-1 text-[10px] font-extrabold text-[#9E2A1F]">

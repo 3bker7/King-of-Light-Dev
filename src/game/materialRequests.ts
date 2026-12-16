@@ -12,7 +12,14 @@
 // same settlement below. An alliance request is only a recorded
 // request awaiting the ally — no server sends it and no delivery
 // is guaranteed, and player text says exactly that.
+// V3.343: settlement into the central warehouse respects the same
+// per-good storage capacity every other inflow respects. Publish
+// refuses before escrow when the headroom cannot hold the whole
+// quantity, and fulfilment (publish-time or rematch) never adds
+// past the cap: the request stays open with its escrow held and
+// the private store untouched until space frees or it is cancelled.
 import type { GameState, MaterialRequest, TradedResourceKey } from './types';
+import { getStorageHeadroom } from './constants';
 import { getEffectiveBuyPrice } from './economy';
 
 export interface MaterialRequestResult {
@@ -59,6 +66,16 @@ export function publishMaterialRequest(
   if (openMaterialRequest(state, channel, resource)) {
     return { state, ok: false, messageAr: 'يوجد طلب مفتوح لنفس الخامة في نفس الجهة' };
   }
+  if (channel === 'market') {
+    const headroom = getStorageHeadroom(state.cubes, state.warehouse, resource);
+    if (headroom < qty) {
+      return {
+        state,
+        ok: false,
+        messageAr: `مساحة تخزين الخامة ما تكفيش الطلب: فاضي ${headroom} والمطلوب ${qty} — الطلب ما اتنشرش ولا اتحجز ضمان`,
+      };
+    }
+  }
   const unitPriceSilver = Math.max(
     1,
     Math.round(getEffectiveBuyPrice(state.prices[resource], state.cubes))
@@ -95,7 +112,7 @@ export function publishMaterialRequest(
     ok: true,
     messageAr:
       channel === 'market'
-        ? `نُشر طلب الشراء في السوق بضمان ${escrowSilver} فضة — هيتنفذ لما يتوفر مخزون خاص يكفي`
+        ? `نُشر طلب الشراء في السوق بضمان ${escrowSilver} فضة — هيتنفذ لما يتوفر مخزون خاص يكفي ومساحة تخزين تستوعبه`
         : `اتسجل طلب التحالف بضمان ${escrowSilver} فضة — مستني تنفيذ الحليف، مش تسليم مضمون`,
   };
 }
@@ -107,6 +124,15 @@ export function tryFulfillFromPrivateStore(
   const request = (state.materialRequests ?? []).find((r) => r.id === requestId);
   if (!request || request.status !== 'open' || request.channel !== 'market') {
     return { state, ok: false, messageAr: 'لا طلب سوق مفتوح بهذا الرقم' };
+  }
+  const headroom = getStorageHeadroom(
+    state.cubes, state.warehouse, request.resource);
+  if (headroom < request.quantity) {
+    return {
+      state,
+      ok: false,
+      messageAr: `مساحة تخزين الخامة ما تكفيش تنفيذ الطلب: فاضي ${headroom} والمطلوب ${request.quantity} — الطلب لسه مفتوح بضمانه لحد ما تفضى مساحة أو تلغيه`,
+    };
   }
   for (const cube of state.cubes) {
     if (typeof cube.privateOwnerId !== 'number') continue;

@@ -30,6 +30,7 @@ import {
 } from '../game/advisor';
 import { CLOCK_CONSTANTS, formatClock, minuteOfDayOf } from '../game/clock';
 import {
+  getStorageHeadroom,
   MATERIAL_PRODUCER_THEME,
   pastureSpecFor,
   THEMES,
@@ -2800,9 +2801,12 @@ export function Inspector({
                     {alertRequestOpenFor === alertKey && requestRoute?.resource && (
                       <div className="col-span-2 grid grid-cols-2 gap-1.5">
                         <button type="button"
+                          disabled={getStorageHeadroom(state.cubes, state.warehouse, requestRoute.resource!) < (requestRoute.quantity ?? 1)}
                           onClick={() => onPublishMaterialRequest?.('market', requestRoute.resource!, requestRoute.quantity ?? 1)}
-                          className="min-h-[44px] rounded-xl bg-[#14524A] text-white text-xs font-extrabold active:scale-95 transition-transform">
-                          نشر طلب في السوق
+                          className="min-h-[44px] rounded-xl bg-[#14524A] text-white text-xs font-extrabold active:scale-95 transition-transform disabled:opacity-45">
+                          {getStorageHeadroom(state.cubes, state.warehouse, requestRoute.resource!) < (requestRoute.quantity ?? 1)
+                            ? 'مساحة التخزين ما تكفيش'
+                            : 'نشر طلب في السوق'}
                         </button>
                         <button type="button"
                           onClick={() => alliedCount > 0
