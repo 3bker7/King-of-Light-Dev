@@ -21,7 +21,7 @@ function check(name: string, ok: boolean, detail = '') {
   else { fail++; console.log(`FAIL - ${name} ${detail}`); }
 }
 
-check('version stamp V3.296', GAME_VERSION === 'V3.372', GAME_VERSION);
+check('version stamp V3.296', GAME_VERSION === 'V3.373', GAME_VERSION);
 
 const cubeWith = (themeId: Cube['themeId']): Cube =>
   ({ owner: 'player', themeId, secondThemeId: null }) as Cube;
@@ -61,8 +61,10 @@ const engine = read('src/world3d/WorldEngine.ts');
 check('pointerdown refreshes placement verdict',
   engine.includes('refreshPlacementHoverAtClient(e.clientX, e.clientY);\n  };'));
 check('single click refreshes verdict before dispatch',
+  // V3.373: the «!» badge check now follows the refresh, before any
+  // citizen/ground dispatch — the verdict still refreshes first.
   engine.includes(
-    'this.refreshPlacementHoverAtClient(e.clientX, e.clientY);\n      // If not placing a building'));
+    'this.refreshPlacementHoverAtClient(e.clientX, e.clientY);\n      // V3.373'));
 check('refresh uses the one hover verdict path',
   engine.includes('this.hoveredCubeId = this.raycastCellAtClient(clientX, clientY);\n    this.updateHoverDecal();'));
 

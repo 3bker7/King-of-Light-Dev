@@ -709,8 +709,12 @@ export const STRINGS = {
     placementNotOwned: 'هذه الأرض ليست من أرضك بعد',
     placementPrivateOwned: 'هذه الأرض مملوكة لأحد المواطنين',
     // First-session fix S1: water is a founding necessity, not a surprise.
-    foundingMissionWithWater: (foodDays: number, waterDays: number) =>
-      `مملكتك جاهزة من أول يوم: مزرعة ومحل أكل وبئر وبيوت لشعبك، وسلسلة خبز كاملة من مزرعة القمح للمطحنة للمخبز تشغّل كل من يقدر على الشغل. مخزون الطعام يكفي نحو ${foodDays} أيام والماء نحو ${waterDays} أيام، والمزرعة والبئر يجدّدانه. وسّع شغلك وبيوتك قبل ما يكبر شعبك.`,
+    // V3.373: a covered buffer has no finite day count — the founding
+    // well's production covers drinking, so waterDays is Infinity and
+    // the toast printed the technical word «Infinity» on the player's
+    // first screen. null = covered by production, said in plain words.
+    foundingMissionWithWater: (foodDays: number | null, waterDays: number | null) =>
+      `مملكتك جاهزة من أول يوم: مزرعة ومحل أكل وبئر وبيوت لشعبك، وسلسلة خبز كاملة من مزرعة القمح للمطحنة للمخبز تشغّل كل من يقدر على الشغل. ${foodDays === null ? 'إنتاج الطعام مغطي أكل الشعب دلوقتي' : `مخزون الطعام يكفي نحو ${foodDays} أيام`} و${waterDays === null ? 'إنتاج البئر مغطي الشرب والشغل دلوقتي' : `الماء نحو ${waterDays} أيام`}، والمزرعة والبئر يجدّدانه. وسّع شغلك وبيوتك قبل ما يكبر شعبك.`,
     waterShortageWarning: (days: number) =>
       days < 1
         ? 'الماء المتبقي يكفي أقل من يوم! ابنِ بئراً الآن حتى لا يعطش الشعب.'

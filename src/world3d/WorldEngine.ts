@@ -107,6 +107,7 @@ import {
   createWaterWaveTexture,
 } from './textures';
 import { WildernessProps } from './wilderness';
+import { pickAlertBadgeAtScreenPoint } from './alertBadgePick';
 import {
   buildOrganicLoopShape,
   buildOrganicShoreLoop,
@@ -559,6 +560,7 @@ export class WorldEngine {
   private readonly container: HTMLElement;
   private readonly onCubeClick: (cubeId: number) => void;
   private readonly onCitizenClick?: (agentId: number) => void;
+  private readonly onAlertBadgeClick?: (cubeId: number) => void;
   private readonly isSoftwareGl: boolean;
 
   private readonly renderer: THREE.WebGLRenderer;
@@ -890,13 +892,15 @@ export class WorldEngine {
     onPrayerCitizenCompleted?: (sessionId: number, citizenId: number) => void,
     onPlacementHover?: (
       info: { cubeId: number; valid: boolean; messageAr: string } | null
-    ) => void
+    ) => void,
+    onAlertBadgeClick?: (cubeId: number) => void
   ) {
     this.container = container;
     this.onPlacementHover = onPlacementHover;
     this.qualityTier = initialQualityTier;
     this.onCubeClick = onCubeClick;
     this.onCitizenClick = onCitizenClick;
+    this.onAlertBadgeClick = onAlertBadgeClick;
     this.isSoftwareGl = detectSoftwareWebGL();
     this.framePacing.setRuntimeState(this.renderSuspended, this.isSoftwareGl);
 
@@ -4643,7 +4647,24 @@ export class WorldEngine {
     if (hits.length > 0 && typeof hits[0].object.userData.cubeId === 'number') {
       return hits[0].object.userData.cubeId;
     }
-    return null;
+    // V3.373: forgiving tap — the mark bobs and its quad is small
+    // on a phone; a tap near the mark the player aimed at still
+    // opens its card instead of falling to the ground beneath.
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return null;
+    const points: { cubeId: number; x: number; y: number }[] = [];
+    const v = new THREE.Vector3();
+    for (const sprite of sprites) {
+      if (typeof sprite.userData.cubeId !== 'number') continue;
+      v.setFromMatrixPosition(sprite.matrixWorld).project(this.camera);
+      if (v.z > 1) continue;
+      points.push({
+        cubeId: sprite.userData.cubeId,
+        x: rect.left + ((v.x + 1) / 2) * rect.width,
+        y: rect.top + ((1 - v.y) / 2) * rect.height,
+      });
+    }
+    return pickAlertBadgeAtScreenPoint(points, clientX, clientY);
   }
 
   private raycastCellAtClient(clientX: number, clientY: number): number | null {
@@ -4845,23 +4866,27 @@ export class WorldEngine {
       // V3.291: a single click/tap names the same placement verdict
       // a drag hover would — never silent.
       this.refreshPlacementHoverAtClient(e.clientX, e.clientY);
-      // If not placing a building, test citizens first, then floating price tags, then ground cells
+      // V3.373 (Instinct on V3.371): the «!» mark is checked FIRST,
+      // armed tool or not — it is a floating mark the player aimed
+      // at, not the ground beneath. An armed tool used to skip this
+      // check so the tap fell to the plot (placement), and a citizen
+      // in front could steal it. Opening the alert disarms the tool
+      // in App; it never places on the plot beneath.
+      const alertCubeId = this.raycastAlertBadgeAtClient(e.clientX, e.clientY);
+      if (alertCubeId !== null) {
+        // V3.194 (احمد): tapping "!" takes the player to the
+        // intended area — camera flies to that building and its
+        // card opens with the contextual solution boxes.
+        this.focusOnCube(alertCubeId);
+        (this.onAlertBadgeClick ?? this.onCubeClick)(alertCubeId);
+        return;
+      }
+
+      // If not placing a building, test citizens, then floating price tags, then ground cells
       if (!this.latestState?.activeBuildTheme && this.onCitizenClick) {
         const agentId = this.raycastCitizenAtClient(e.clientX, e.clientY);
         if (agentId !== null) {
           this.onCitizenClick(agentId);
-          return;
-        }
-      }
-
-      if (!this.latestState?.activeBuildTheme) {
-        const alertCubeId = this.raycastAlertBadgeAtClient(e.clientX, e.clientY);
-        if (alertCubeId !== null) {
-          // V3.194 (احمد): tapping "!" takes the player to the
-          // intended area — camera flies to that building and its
-          // card opens with the contextual solution boxes.
-          this.focusOnCube(alertCubeId);
-          this.onCubeClick(alertCubeId);
           return;
         }
       }

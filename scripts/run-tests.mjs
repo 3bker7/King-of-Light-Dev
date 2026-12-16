@@ -188,6 +188,8 @@ export const CURATED = [
   'tests/v3370-placement-verdict-persists-test.ts',
   'tests/v3371-first-escape-closes-menu-test.ts',
   'tests/v3372-owned-plot-refusal-answers-test.ts',
+  'tests/v3373-founding-toast-no-infinity-test.ts',
+  'tests/v3373-alert-badge-tap-test.ts',
 ];
 
 function allLegacy() {

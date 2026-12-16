@@ -891,13 +891,24 @@ export function createFreshGameState(
     toasts: [
       createToast(
         STRINGS.toasts.foundingMissionWithWater(
-          Math.floor(
+          // V3.373: a non-finite buffer is covered by production —
+          // pass null so the toast says so instead of «Infinity».
+          Number.isFinite(
             endowment.crops /
               (foundingPopulation * FOOD_PER_PERSON_PER_DAY)
-          ),
-          Math.floor(
+          )
+            ? Math.floor(
+                endowment.crops /
+                  (foundingPopulation * FOOD_PER_PERSON_PER_DAY)
+              )
+            : null,
+          Number.isFinite(
             computeWaterDaysOfSupply(warehouse, cubes, foundingPopulation)
           )
+            ? Math.floor(
+                computeWaterDaysOfSupply(warehouse, cubes, foundingPopulation)
+              )
+            : null
         ),
         'info'
       ),

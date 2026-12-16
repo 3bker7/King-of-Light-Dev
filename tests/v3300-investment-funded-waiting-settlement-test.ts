@@ -28,7 +28,7 @@ const check = (n: string, c: boolean, d = '') => {
   console.log(`${c ? 'ok' : 'FAIL'} - ${n}${c ? '' : ' ' + d}`);
 };
 
-check('version stamp V3.300', GAME_VERSION === 'V3.372', GAME_VERSION);
+check('version stamp V3.300', GAME_VERSION === 'V3.373', GAME_VERSION);
 
 const s: any = createFreshGameState(3);
 const founder = {

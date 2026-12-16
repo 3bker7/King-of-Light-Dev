@@ -98,6 +98,7 @@ interface WorldCanvasProps {
   renderSuspended?: boolean;
   onCubeClick: (cubeId: number) => void;
   onCitizenClick: (agentId: number) => void;
+  onAlertBadgeClick?: (cubeId: number) => void;
   onPrayerCitizenCompleted?: (sessionId: number, citizenId: number) => void;
   onCancelBuild: () => void;
   onRecenter?: () => void;
@@ -150,6 +151,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
       renderSuspended = false,
       onCubeClick,
       onCitizenClick,
+      onAlertBadgeClick,
       onPrayerCitizenCompleted,
       onCancelBuild,
       onRecenter,
@@ -164,6 +166,8 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
     onCubeClickRef.current = onCubeClick;
     const onCitizenClickRef = useRef(onCitizenClick);
     onCitizenClickRef.current = onCitizenClick;
+    const onAlertBadgeClickRef = useRef(onAlertBadgeClick);
+    onAlertBadgeClickRef.current = onAlertBadgeClick;
     const onPrayerCitizenCompletedRef = useRef(onPrayerCitizenCompleted);
     onPrayerCitizenCompletedRef.current = onPrayerCitizenCompleted;
     const latestCubesRef = useRef(cubes);
@@ -249,7 +253,8 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
           (agentId) => onCitizenClickRef.current(agentId),
           (sessionId, citizenId) =>
             onPrayerCitizenCompletedRef.current?.(sessionId, citizenId),
-          (info) => setPlacementHint(info)
+          (info) => setPlacementHint(info),
+          (cubeId) => onAlertBadgeClickRef.current?.(cubeId)
         );
         engineRef.current = engine;
         // Entry experience: the engine's startLoop renders its first frame

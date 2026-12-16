@@ -2355,6 +2355,21 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setPendingLandBuild(null);
   };
 
+  // V3.373 (Instinct on V3.371): tapping a «!» mark opens that
+  // cube's alert card — even with a build tool armed. The tool is
+  // disarmed, never placed on the plot beneath the mark.
+  const handleAlertBadgeClick = (cubeId: number) => {
+    setActiveBuildTheme(null);
+    setPendingLandBuild(null);
+    setPulsingTheme(null);
+    setOpenBuildCategory(null);
+    setSelectedCitizenId(null);
+    setFollowCitizenId(null);
+    setCitizenInfo(null);
+    setKingdomCardOpen(false);
+    setSelectedCubeId(cubeId);
+  };
+
   const handleCubeClick = (cubeId: number) => {
     // V3.368: placement tap that hit no plot (engine cubeId -1) —
     // the reducer names the refusal; silence is forbidden.
@@ -4323,6 +4338,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             renderSuspended={heavyOverlayOpen}
             onCubeClick={handleCubeClick}
             onCitizenClick={handleCitizenClick}
+            onAlertBadgeClick={handleAlertBadgeClick}
             onPrayerCitizenCompleted={(sessionId, citizenId) =>
               dispatch({ type: 'PRAYER_CITIZEN_COMPLETED', sessionId, citizenId })
             }
