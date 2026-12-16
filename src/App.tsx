@@ -2071,6 +2071,17 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       if (
+        infoTheme !== null &&
+        activeBuildTheme === null &&
+        openBuildCategory === null &&
+        inspectedShortTheme === null
+      ) {
+        // V3.371: the building-info card's Escape is owned here,
+        // once — its own listener used to fire beside this one and
+        // restore the build category, so the first Escape in the
+        // build menu appeared to do nothing (Instinct, V3.369).
+        handleCloseBuildingInfo();
+      } else if (
         activeBuildTheme !== null ||
         openBuildCategory !== null ||
         inspectedShortTheme !== null
@@ -2087,6 +2098,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         setPendingLandBuild(null);
         setSelectedCubeId(null);
         setKingdomCardOpen(false);
+        setInfoTheme(null);
+        setInfoReturnCategory(null);
       } else if (adviceNoticeAr) {
         setAdviceNoticeAr(null);
       } else if (hudDetail) {
@@ -2164,6 +2177,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     landBuildOffer,
     inspectedShortTheme,
     openBuildCategory,
+    infoTheme,
+    infoReturnCategory,
     provincesOpen,
     objectivesOpen,
     showLevel2Modal,
@@ -2677,6 +2692,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setFollowCitizenId(null);
     setCitizenInfo(null);
     setKingdomCardOpen(false);
+    setInfoTheme(null);
+    setInfoReturnCategory(null);
     setOpenBuildCategory(def.category);
     // V3.367: alert/advisor/material fix routes open the menu and
     // pulse the producer card — they never arm the tool (Instinct:

@@ -4,7 +4,6 @@
 // definitions) + the live derived price, and its only action is close.
 // One panel at a time: App closes the build sheet (and any scene panel)
 // when the card opens, and restores the build sheet when it closes.
-import { useEffect } from 'react';
 import { Coins, HelpCircle, X } from 'lucide-react';
 import { getBuildingInfo } from '../game/buildingInfo';
 import { derivedBuildCost, PRICE_LAW_BAND } from '../game/pricing';
@@ -44,13 +43,8 @@ export function BuildingInfoCard({
 }) {
   const info = getBuildingInfo(themeId);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  // V3.371: no Escape listener here — App owns Escape once, so one
+  // press closes one layer and never restores the menu behind it.
 
   if (!info) return null;
   const currentPrice = derivedBuildCost(themeId, prices);
