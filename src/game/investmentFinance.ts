@@ -51,7 +51,13 @@ const clean = (v: unknown): number =>
  * no-tax kingdoms while real silver sat idle — private founding
  * stalled at one shop and decision mixes converged on it. */
 export const purseGold = (c: Pick<Citizen, 'wealth' | 'wageSilver'>): number =>
-  Math.max(0, Math.floor(clean(c.wealth) + clean(c.wageSilver) / 100));
+  // V3.346: wageSilver is a bounded fraction (0-99, hydrate-capped
+  // at 99.5) and purseAdd caps it the same way when spending, so
+  // eligibility must not count silver above the fraction cap —
+  // otherwise view/pick could display a partner eligible on silver
+  // the deduction cannot actually spend. One definition for view,
+  // pick, approval gate and deduction.
+  Math.max(0, Math.floor(clean(c.wealth) + Math.min(99, clean(c.wageSilver)) / 100));
 
 /**
  * V3.111 owner-liquidity protection. Measured seed11 no-tax: a

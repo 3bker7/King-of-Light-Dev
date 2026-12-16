@@ -161,6 +161,7 @@ export const CURATED = [
   'tests/v3343-material-market-request-storage-cap-test.ts',
   'tests/v3344-level2-grant-xp-transition-test.ts',
   'tests/v3345-shadow-exception-golden-restore-write-test.ts',
+  'tests/v3346-partner-liquidity-purse-test.ts',
 ];
 
 function allLegacy() {

@@ -1571,7 +1571,11 @@ export function resolveLandRequest(input: {
     financeKind === 'rich_musharaka' && grantAsk > 0 &&
     (!partner || partner.id === req.citizenId ||
       (explicitPartner !== null &&
-        Math.floor(partner.wealth) <
+        // V3.346: same whole-purse liquidity the view/pick judged
+        // (purseGold, V3.131) and the deduction spends — judging the
+        // named partner by gold wealth alone displayed him eligible
+        // then blocked approval when his money sat in wage silver.
+        purseGold(partner) <
           grantAsk +
             Math.max(
               livePlan?.partnerReserveGold ?? req.partnerReserveGold ?? Math.ceil((req.reserveGold ?? 0) / 2),
