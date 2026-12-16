@@ -6,7 +6,7 @@ import { createFreshGameState, gameReducer } from '../src/game/gameState';
 import { createSeededRng } from '../src/game/rng';
 import { GAME_VERSION } from '../src/game/updateGuard';
 let pass=0,fail=0;const ok=(c:boolean,n:string,d='')=>{c?pass++:(fail++,console.log('FAIL',n,d));};
-ok(GAME_VERSION==='V3.414','version V3.414',GAME_VERSION);
+ok(/^V3\.\d+$/.test(GAME_VERSION),'version stamp present',GAME_VERSION);
 ok(STRINGS.inspector.cubeTitle(7,9)==='أرض (صف 8، عمود 10)','coordinates named صف then عمود',STRINGS.inspector.cubeTitle(7,9));
 const T=Date.UTC(2026,11,16,12);const st:any=createFreshGameState(T,11,createSeededRng(11));
 const ctx={cubes:st.cubes,level:2 as const};

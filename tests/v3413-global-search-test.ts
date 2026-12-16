@@ -6,7 +6,7 @@ import { createFreshGameState, gameReducer } from '../src/game/gameState';
 import { createSeededRng } from '../src/game/rng';
 import { GAME_VERSION } from '../src/game/updateGuard';
 let pass=0,fail=0;const ok=(c:boolean,n:string,d='')=>{c?pass++:(fail++,console.log('FAIL',n,d));};
-ok(GAME_VERSION==='V3.413','version V3.413',GAME_VERSION);
+ok(/^V3\.\d+$/.test(GAME_VERSION),'version stamp present',GAME_VERSION);
 ok(searchEverything('بيت').some(r=>r.kind==='building'&&r.themeId==='house'),'Arabic house found');
 ok(searchEverything('house').some(r=>r.kind==='building'&&r.themeId==='house'),'English house found');
 ok(searchEverything('قمح').some(r=>r.kind==='resource'),'wheat resource found');

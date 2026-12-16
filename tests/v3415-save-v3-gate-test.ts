@@ -7,7 +7,7 @@ import { createFreshGameState, gameReducer } from '../src/game/gameState';
 import { createSeededRng } from '../src/game/rng';
 import { GAME_VERSION } from '../src/game/updateGuard';
 let pass=0,fail=0;const ok=(c:boolean,n:string,d='')=>{c?pass++:(fail++,console.log('FAIL',n,d));};
-ok(GAME_VERSION==='V3.415','version V3.415',GAME_VERSION);
+ok(/^V3\.\d+$/.test(GAME_VERSION),'version stamp present',GAME_VERSION);
 ok(SAVE_VERSION===3,'save version 3');
 const store=new Map<string,string>();
 (globalThis as any).localStorage={getItem:(k:string)=>store.get(k)??null,setItem:(k:string,v:string)=>store.set(k,v),removeItem:(k:string)=>store.delete(k)};

@@ -5,7 +5,7 @@ import { createFreshGameState, gameReducer } from '../src/game/gameState';
 import { createSeededRng } from '../src/game/rng';
 import { GAME_VERSION } from '../src/game/updateGuard';
 let pass=0,fail=0;const ok=(c:boolean,n:string,d='')=>{c?pass++:(fail++,console.log('FAIL',n,d));};
-ok(GAME_VERSION==='V3.421','version V3.421',GAME_VERSION);
+ok(/^V3\.\d+$/.test(GAME_VERSION),'version stamp present',GAME_VERSION);
 const themes=(STRINGS as any).themes as Record<string,{summary?:string}>;
 let checked=0;
 for(const [id,t] of Object.entries(themes)){

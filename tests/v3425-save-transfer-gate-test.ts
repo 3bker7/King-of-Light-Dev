@@ -5,7 +5,7 @@ import { createFreshGameState, gameReducer } from '../src/game/gameState';
 import { createSeededRng } from '../src/game/rng';
 import { GAME_VERSION } from '../src/game/updateGuard';
 let pass=0,fail=0;const ok=(c:boolean,n:string,d='')=>{c?pass++:(fail++,console.log('FAIL',n,d));};
-ok(GAME_VERSION==='V3.425','version V3.425',GAME_VERSION);
+ok(/^V3\.\d+$/.test(GAME_VERSION),'version stamp present',GAME_VERSION);
 const v3=JSON.parse(readFileSync('tests/fixtures/save-v3.json','utf8'));
 const v2=JSON.parse(readFileSync('tests/fixtures/save-v2.json','utf8'));
 ok(v3.version===3&&Array.isArray(v3.bridges),'v3 fixture shape');

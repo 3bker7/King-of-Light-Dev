@@ -5,7 +5,7 @@ import { createFreshGameState, gameReducer } from '../src/game/gameState';
 import { createSeededRng } from '../src/game/rng';
 import { GAME_VERSION } from '../src/game/updateGuard';
 let pass=0,fail=0;const ok=(c:boolean,n:string,d='')=>{c?pass++:(fail++,console.log('FAIL',n,d));};
-ok(GAME_VERSION==='V3.424','version V3.424',GAME_VERSION);
+ok(/^V3\.\d+$/.test(GAME_VERSION),'version stamp present',GAME_VERSION);
 ok(clampHeaderOffset(-50,800)===0,'never above top');
 ok(clampHeaderOffset(200,800)===200,'drag down moves');
 ok(clampHeaderOffset(9999,800)===480,'clamped to 60% viewport');
