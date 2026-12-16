@@ -62,7 +62,7 @@ import type {
   SalarySystemMode,
 } from '../game/types';
 
-export type AdvisorTab = 'daily' | 'briefing' | 'faxes' | 'decrees';
+export type AdvisorTab = 'daily' | 'briefing' | 'faxes' | 'decrees' | 'investment';
 
 interface AdvisorOverlayProps {
   state: GameState;
@@ -475,7 +475,7 @@ export function AdvisorOverlay({
   const dailyBond = useMemo(() => deriveDailyBond(state), [state]);
 
   const [activeTab, setActiveTab] = useState<AdvisorTab>(
-    initialTab ??
+    (initialTab === 'investment' ? 'briefing' : initialTab) ??
       (unreadDailyCount > 0
         ? 'daily'
         : unreadCount > 0
@@ -488,6 +488,16 @@ export function AdvisorOverlay({
   useEffect(() => {
     if (activeTab === 'daily') onMarkDailyBriefingsRead?.();
   }, [activeTab, onMarkDailyBriefingsRead]);
+
+  // V3.423: unemployed tip lands ON the investment section, not the
+  // generic diagnosis top.
+  useEffect(() => {
+    if (initialTab !== 'investment') return;
+    const t = setTimeout(() => {
+      document.getElementById('advisor-investment-section')?.scrollIntoView({ block: 'start' });
+    }, 60);
+    return () => clearTimeout(t);
+  }, [initialTab]);
 
   // Daily report day navigation — the last 7 days, newest first.
   const latestDailyDay = Math.max(0, state.day - 1);
@@ -806,7 +816,7 @@ export function AdvisorOverlay({
             ))}
           </div>
           {(
-            <div className="space-y-2">
+            <div className="space-y-2" id="advisor-investment-section">
               <div className="font-extrabold text-[#2B2118]">
                 طلبات استثمار المواطنين ({state.landRequests.length})
               </div>

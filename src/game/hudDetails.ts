@@ -106,6 +106,7 @@ export type SatisfactionFixTarget =
   | { kind: 'cube'; cubeId: number }
   | { kind: 'build'; themeId: string }
   | { kind: 'advisor' }
+  | { kind: 'investment' }
   | { kind: 'gold' };
 
 export interface SatisfactionReason {
@@ -975,7 +976,7 @@ export function populationDashboard(state: GameState): PopulationDashboard {
       labelAr: 'العاطلون',
       value: unemployed,
       adviceAr: unemployed > 0 ? 'افتح شغل جديد ووافق على استثمار المواطنين.' : undefined,
-      fix: unemployed > 0 ? { kind: 'advisor' } : undefined,
+      fix: unemployed > 0 ? { kind: 'investment' } : undefined,
     },
     { id: 'children', labelAr: 'الأطفال', value: children },
     { id: 'pensioners', labelAr: 'كبار السن', value: pensioners },
@@ -996,7 +997,7 @@ export function populationDashboard(state: GameState): PopulationDashboard {
       id: 'sick',
       labelAr: 'المرضى',
       value: sick,
-      adviceAr: sick > 0 ? 'العيادة تعالج المرضى بدري.' : undefined,
+      adviceAr: sick > 0 ? (firstCube(state.cubes, ['clinic']) ? 'افتح العيادة الموجودة وتابع العلاج.' : 'ابنِ عيادة عشان المرضى يتعالجوا.') : undefined,
       fix: sick > 0 ? placeOrBuild(state.cubes, ['clinic'], 'clinic') : undefined,
     },
   ];

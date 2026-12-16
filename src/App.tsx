@@ -2157,10 +2157,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         setOpenBuildCategory(null);
         setPulsingTheme(null);
         setPendingLandBuild(null);
-        setSelectedCubeId(null);
-        setKingdomCardOpen(false);
-        setInfoTheme(null);
-        setInfoReturnCategory(null);
+        // V3.423 Instinct: one Escape closes ONE layer — the panel
+        // underneath (selection/kingdom/info) stays for the next press.
       } else if (adviceNoticeAr) {
         setAdviceNoticeAr(null);
       } else if (hudDetail) {
@@ -4239,6 +4237,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               worldRef.current?.focusOnCube(target.cubeId);
             } else if (target.kind === 'build') {
               handleFixHint(target.themeId as ThemeId);
+            } else if (target.kind === 'investment') {
+              handleOpenAdvisor('investment');
             } else {
               handleOpenAdvisor();
             }

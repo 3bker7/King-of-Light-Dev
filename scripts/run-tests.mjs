@@ -240,6 +240,7 @@ export const CURATED = [
   'tests/v3420-cloud-save-rules-shape-test.ts',
   'tests/v3421-face-text-15-words-test.ts',
   'tests/v3422-partial-crew-employment-test.ts',
+  'tests/v3423-tip-routes-escape-test.ts',
 ];
 
 function allLegacy() {
