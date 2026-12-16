@@ -20,7 +20,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.354', `version stamped V3.340 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.355', `version stamped V3.340 (${GAME_VERSION})`);
 ok(INVITE_CODE_WINDOW_MS === 10 * 3600000
   && xpForClaimedGoal('invite-code') === 50
   && xpForClaimedGoal('invite-friend') === 300,
@@ -40,6 +40,7 @@ const viewOf = (s: ReturnType<typeof fresh>, now = T + 1000, signedIn = true) =>
     ownPlayerId: signedIn ? 'uid-123' : 'guest-abc123',
     signedIn, citizens: s.citizens.length,
     treasurySilverTotal: Math.floor(s.gold * 100) + (s.treasurySilver ?? 0),
+    palaceGold: s.palaceOfPeople.gold,
     coinPriceSilver: s.kingsCoin.priceSilver,
   });
 
@@ -107,17 +108,18 @@ ok(inviteCodeStatusAr(
 // Reward tables + live treasury costing, gross vs net.
 const pop = fresh().citizens.length;
 const price = fresh().kingsCoin.priceSilver;
-ok(account.codeGrossCostSilver === 3 * pop * 100 + 3 * price + 300 * 100
-  && account.codeNetCostSilver === account.codeGrossCostSilver - 300 * 100
+ok(account.codeTreasuryCostSilver === 3 * pop * 100 + 3 * price
+  && account.codePalaceGrantGold === 300
+  && account.codeNetTreasuryDeltaSilver === 300 * 100 - account.codeTreasuryCostSilver
   && account.friendCostSilver === 10 * pop * 100
   && account.codeCovered && account.friendCovered
   && account.linesAr[3].includes('3 ماس مسجّل + 300 ذهب + 3 عملات ملك + 3 ذهب لكل مواطن')
   && account.linesAr[4].includes('7 ماس مسجّل + 10 ذهب لكل مواطن'),
-  'exact reward tables costed live, flat gold netted');
+  'exact reward tables costed live, flat gold palace grant');
 const poor = viewOf(fresh(10));
 ok(!poor.codeCovered && !poor.friendCovered
-  && poor.linesAr[3].includes('مش مكفية التكلفة الكلية')
-  && poor.linesAr[3].includes('من غير خصم جزئي'),
+  && poor.linesAr[3].includes('مش مكفي دلوقتي')
+  && poor.linesAr[3].includes('من غير صرف جزئي'),
   'uncovered treasury declared, no partial deduction');
 
 // Legacy ready code reward still claims exactly once, funded.
@@ -126,8 +128,8 @@ legacy = { ...legacy, openGoals: { ...legacy.openGoals, ready: ['invite-code'] }
 const goldBefore = legacy.gold;
 legacy = gameReducer(legacy, { type: 'CLAIM_GOAL_REWARD', claimId: 'invite-code', now: T + 5000 });
 ok(legacy.openGoals!.claimed.includes('invite-code')
-  && legacy.gold < goldBefore,
-  'legacy ready invite reward claims once, treasury-funded');
+  && legacy.gold > goldBefore,
+  'legacy ready invite reward claims once, palace grant lands');
 const goldAfter = legacy.gold;
 legacy = gameReducer(legacy, { type: 'CLAIM_GOAL_REWARD', claimId: 'invite-code', now: T + 6000 });
 ok(legacy.gold === goldAfter, 'second press pays nothing');

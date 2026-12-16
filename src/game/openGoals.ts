@@ -703,9 +703,9 @@ export function claimPressFundingSpendView(
   const objReady = Math.max(0, Math.floor(objectiveReady));
   const linesAr = [
     `الضغط: إكمال الهدف لوحده مش بيصرف حاجة، الجائزة بتجهز وانت تضغط «استلم الجائزة» بنفسك، وكل ضغطة بتستلم هدف واحد مرة واحدة. الزر بيقفل على «جاري الاستلام…» أول ما تضغط، فالضغطة التانية السريعة ما بتصرفش مرتين، واللي اتصرف خلاص ما بيتصرفش تاني. عندك دلوقتي ${ready.length} جائزة جاهزة (${readyPeriod} من فترة جارية و${readyNonPeriod} من غير فترة)، واستلمت ${s.claimed.length} جائزة قبل كده.`,
-    `التمويل من خزينة المملكة، مش من برّه ومش بيتصنع: ذهب أو فضة كل مواطن بيتحسب على عدد سكانك وقت الاستلام (${pop} مواطن دلوقتي)، وعملات الملك بتتغطى باحتياطي فضة بسعر العملة الحالي (${price} فضة للعملة)، والذهب الثابت لو موجود بيتحسب كله في التكلفة قبل ما يرجع للخزينة. الخصم الصافي مكتوب على البطاقة قبل ما تضغط، وبيتسجل بنفس الرقم في دفتر الذهب وبيوصلك في رسالة. خزانتك دلوقتي ${goalRewardCostAr(treasurySilver)}.`,
+    `تمويل ذهب المواطنين واحتياطي العملات من خزينة المملكة، مش من برّه ومش بيتصنع: ذهب أو فضة كل مواطن بيتحسب على عدد سكانك وقت الاستلام (${pop} مواطن دلوقتي)، وعملات الملك بتتغطى باحتياطي فضة بسعر العملة الحالي (${price} فضة للعملة)، والذهب الثابت لو موجود منحة من قصر الشعب للخزينة ومش خصم منها. الخصم الصافي مكتوب على البطاقة قبل ما تضغط، وبيتسجل بنفس الرقم في دفتر الذهب وبيوصلك في رسالة. خزانتك دلوقتي ${goalRewardCostAr(treasurySilver)}.`,
     'لو الخزينة مش مكفية التكلفة كلها، الاستلام بيقف كله: مفيش خصم جزئي ومفيش خبرة، والجائزة تفضل جاهزة والزر يرجع يشتغل عشان تضغط تاني لما الخزينة تكفي. بس جائزة اليوم أو الأسبوع أو الشهر اللي ما استلمتهاش بتضيع مع نهاية فترتها، أما اللي من غير فترة زي الاستثمار والدعوة فبتفضل قابلة للاستلام.',
-    'الصرف بعد الاستلام: ذهب وفضة المواطنين بيوصلوا لثروتهم فعلًا، وعملات الملك بتتسجل في رصيدك باحتياطيها وصرفها في البناء أو الأرض مع مبناها لحد نص التكلفة ومقفول قبل المستوى ٢، والذهب الثابت بيرجع للخزينة. الماس ما بيخصمش من الخزينة لأنه رصيد منحة مسجّل مش قابل للصرف دلوقتي، والخبرة تقدم مستوى بس وما بتخلقش ذهب ولا موارد.',
+    'الصرف بعد الاستلام: ذهب وفضة المواطنين بيوصلوا لثروتهم فعلًا، وعملات الملك بتتسجل في رصيدك باحتياطيها وصرفها في البناء أو الأرض مع مبناها لحد نص التكلفة ومقفول قبل المستوى ٢، والذهب الثابت بييجي من قصر الشعب ويدخل الخزينة فعلًا، ولو القصر مش مكفيه الاستلام بيقف كله من غير صرف جزئي. الماس ما بيخصمش من الخزينة لأنه رصيد منحة مسجّل مش قابل للصرف دلوقتي، والخبرة تقدم مستوى بس وما بتخلقش ذهب ولا موارد.',
     `استلامات تانية مختلفة: هدفك الشخصي${personalReady ? ' جاهز دلوقتي و' : ' '}جائزته خبرة بس، مفيش خصم من الخزينة ومش بيضيع بالتأجيل. وأهداف المستوى الرئيسية${objReady > 0 ? ` عندك منها ${objReady} جاهز و` : ' '}جائزتها منحة ذهب من قصر الشعب للخزينة، مصدر مختلف عن جوائز الأهداف، ولو القصر مش مكفيها تفضل قابلة للاستلام من غير صرف جزئي.`,
   ];
   return {
@@ -726,13 +726,14 @@ export function openGoalRewardCostSilver(
   const perCitizenGold = reward.goldPerCitizen + reward.silverPerCitizen / 100;
   const coinCents = Math.round(reward.coins * 100);
   const coinReserveSilver = coinCents > 0 ? Math.ceil(coinCents * coinPriceSilver / 100) : 0;
-  // V3.251: the flat gold (invite-code 300) is part of the cost in
-  // full. It used to be added to the treasury with no funding —
-  // 300 gold minted from nothing on every claim.
-  const flatSilver = Number.isFinite(reward.goldFlat)
-    ? Math.max(0, Math.floor(reward.goldFlat)) * 100 : 0;
+  // V3.355: flat gold (invite-code 300) is a People's Palace grant
+  // into the treasury, gated on the palace's real gold in the
+  // reducer — not a treasury cost. Charging it to the treasury and
+  // landing it back there (V3.251) made the advertised +300 a
+  // zero-net loop no recipient ever gained. Treasury cost is only
+  // the citizen grants + coin reserve.
   return Math.round(perCitizenGold * 100) * Math.max(0, citizens)
-    + coinReserveSilver + flatSilver;
+    + coinReserveSilver;
 }
 /** Player-facing exact treasury cost (V3.286): the card shows it
  *  BEFORE the press and the ledger/toast repeat the same value, so

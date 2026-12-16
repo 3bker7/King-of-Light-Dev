@@ -4858,6 +4858,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           openGoals={state.openGoals}
           citizensCount={state.citizens.length}
           treasurySilverTotal={Math.floor(state.gold * 100) + Math.max(0, Math.floor(state.treasurySilver ?? 0))}
+          palaceGold={state.palaceOfPeople.gold}
           coinPriceSilver={state.kingsCoin.priceSilver}
           accountBusy={authBusy}
           onSignOut={handleSignOutWorld}

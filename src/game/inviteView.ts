@@ -41,8 +41,10 @@ export interface InviteCodeVerificationRewardView {
   claimedFriends: number;
   citizens: number;
   treasurySilver: number;
-  codeGrossCostSilver: number;
-  codeNetCostSilver: number;
+  codeTreasuryCostSilver: number;
+  codePalaceGrantGold: number;
+  palaceGold: number;
+  codeNetTreasuryDeltaSilver: number;
   codeCovered: boolean;
   friendCostSilver: number;
   friendCovered: boolean;
@@ -59,6 +61,7 @@ export function inviteCodeVerificationRewardView(input: {
   signedIn: boolean;
   citizens: number;
   treasurySilverTotal: number;
+  palaceGold?: number;
   coinPriceSilver: number;
 }): InviteCodeVerificationRewardView {
   const s = input.goals
@@ -78,13 +81,17 @@ export function inviteCodeVerificationRewardView(input: {
   const treasurySilver = clean(input.treasurySilverTotal);
   const coinPriceSilver = clean(input.coinPriceSilver);
   // The exact tables claimOpenGoalReward pays, costed by the same
-  // formula the reducer gates on. The code reward's flat 300 gold
-  // is inside the gross cost and lands back in the treasury, so
-  // the disclosed net is gross minus that return (V3.286).
-  const codeGrossCostSilver = openGoalRewardCostSilver(
+  // formula the reducer gates on. V3.355: the flat 300 gold is a
+  // People's Palace grant into the treasury (gated on palace
+  // gold), while the treasury funds only citizen gold + coin
+  // reserve — so the disclosed net is the real treasury change.
+  const codeTreasuryCostSilver = openGoalRewardCostSilver(
     { coins: 3, goldPerCitizen: 3, silverPerCitizen: 0, goldFlat: 300 },
     citizens, coinPriceSilver);
-  const codeNetCostSilver = codeGrossCostSilver - 300 * 100;
+  const codePalaceGrantGold = 300;
+  const palaceGold = clean(input.palaceGold ?? 0);
+  const codeNetTreasuryDeltaSilver =
+    codePalaceGrantGold * 100 - codeTreasuryCostSilver;
   const friendCostSilver = openGoalRewardCostSilver(
     { coins: 0, goldPerCitizen: 10, silverPerCitizen: 0, goldFlat: 0 },
     citizens, coinPriceSilver);
@@ -117,9 +124,10 @@ export function inviteCodeVerificationRewardView(input: {
       ? `التحقق: ${recorded.pendingStatusAr}`
       : 'التحقق: مفيش كود مسجل عندك دلوقتي. التحقق الموثوق اللي يثبت إن حساب صديق هو صاحب الكود لسه مش موجود، فكتابة أي كود مش إثبات ومفيش معاد مضمون للجائزة.',
     `جائزة الكود: 3 ماس مسجّل + 300 ذهب + 3 عملات ملك + 3 ذهب لكل مواطن، وخبرتها ${xpForClaimedGoal('invite-code')} عند الاستلام المدفوع بس. ` +
-      `تمويلها من خزينة المملكة: التكلفة الكلية دلوقتي ${goalRewardCostAr(codeGrossCostSilver)} على ${citizens} مواطن وسعر عملة ${coinPriceSilver} فضة، ` +
-      `والـ300 ذهب بيرجعوا للخزينة فالخصم الصافي ${goalRewardCostAr(codeNetCostSilver)}؛ خزانتك ${goalRewardCostAr(treasurySilver)} ` +
-      `${codeGrossCostSilver <= treasurySilver ? 'مكفية التكلفة الكلية دلوقتي' : 'مش مكفية التكلفة الكلية دلوقتي، ولو الجائزة بقت جاهزة هتفضل قابلة للاستلام من غير خصم جزئي لحد ما تكفي'}. ` +
+      `تمويلها: الـ300 ذهب منحة من قصر الشعب لخزينة المملكة (القصر عنده ${palaceGold} ذهب دلوقتي)، ` +
+      `وخزينة المملكة بتمول ذهب المواطنين واحتياطي العملات بتكلفة ${goalRewardCostAr(codeTreasuryCostSilver)} على ${citizens} مواطن وسعر عملة ${coinPriceSilver} فضة، ` +
+      `فصافي تغير الخزينة ${codeNetTreasuryDeltaSilver >= 0 ? `زيادة ${goalRewardCostAr(codeNetTreasuryDeltaSilver)}` : `خصم ${goalRewardCostAr(-codeNetTreasuryDeltaSilver)}`}؛ خزانتك ${goalRewardCostAr(treasurySilver)} ` +
+      `${codeTreasuryCostSilver <= treasurySilver && palaceGold >= codePalaceGrantGold ? 'والقصر مكفيين دلوقتي' : 'أو القصر مش مكفي دلوقتي، ولو الجائزة بقت جاهزة هتفضل قابلة للاستلام من غير صرف جزئي لحد ما المصدرين يكفوا'}. ` +
       'الماس رصيد منحة مسجّل مش قابل للصرف دلوقتي، وعملات الملك بتتغطى باحتياطي فضة.',
     `صديق يكمل 15 يوم: كل صديق يدخل 15 يوم ويكمل ساعة اللعب في نفس الأيام جائزته 7 ماس مسجّل + 10 ذهب لكل مواطن وخبرتها ${xpForClaimedGoal('invite-friend')}، مرة واحدة لكل صديق وبلا حد لعدد الأصدقاء. ` +
       `المسجل عندك دلوقتي ${recorded.recordedFriends} صديق وأفضل تقدم مسجل ${recorded.bestFriendDays}/15 يوم، والجاهز ${recorded.readyFriends} والمستلم ${recorded.claimedFriends}. ` +
@@ -145,9 +153,11 @@ export function inviteCodeVerificationRewardView(input: {
     claimedFriends: recorded.claimedFriends,
     citizens,
     treasurySilver,
-    codeGrossCostSilver,
-    codeNetCostSilver,
-    codeCovered: codeGrossCostSilver <= treasurySilver,
+    codeTreasuryCostSilver,
+    codePalaceGrantGold,
+    palaceGold,
+    codeNetTreasuryDeltaSilver,
+    codeCovered: codeTreasuryCostSilver <= treasurySilver && palaceGold >= codePalaceGrantGold,
     friendCostSilver,
     friendCovered: friendCostSilver <= treasurySilver,
     linesAr,

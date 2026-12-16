@@ -1,11 +1,11 @@
-// V3.251: the invite-code reward's flat 300 gold must be inside
-// the treasury cost. Before this, openGoalRewardCostSilver counted
-// only per-citizen gold/silver + coin reserve, while the reducer
-// added goldFlat straight to the treasury — 300 gold minted from
-// nothing. Claim stays manual (Ahmed 2026-12-15): an uncovered
-// treasury pays nothing, deducts nothing, never doubles, and the
-// goal stays ready/claimable with the reason shown. Reward amounts
-// are unchanged: 3 diamonds + 300 gold + 3 coins + 3 gold/citizen.
+// V3.251/V3.355: the invite-code reward's flat 300 gold is funded,
+// never minted. V3.355 moved its source to the People's Palace:
+// charging it to the treasury and landing it back there made the
+// advertised +300 a zero-net loop. Treasury funds citizen gold +
+// coin reserve; palace funds the flat 300 into the treasury, each
+// gated on its real balance, whole claim deferred if either is
+// short. Claim stays manual (Ahmed 2026-12-15). Reward amounts are
+// unchanged: 3 diamonds + 300 gold + 3 coins + 3 gold/citizen.
 import { readFileSync } from 'node:fs';
 import {
   createOpenGoalsState, openGoalCards, openGoalRewardCostSilver,
@@ -17,24 +17,24 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.354', `version stamped V3.292 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.355', `version stamped V3.292 (${GAME_VERSION})`);
 
 const T = Date.UTC(2026, 11, 15, 12);
 const reward = { coins: 3, goldPerCitizen: 3, silverPerCitizen: 0, goldFlat: 300 };
 
-// 1) Cost formula includes the flat 300 gold in full (30000 silver).
+// 1) Treasury cost excludes the palace-funded flat 300 gold.
 const citizens = 10;
 const coinPrice = 120;
 const cost = openGoalRewardCostSilver(reward, citizens, coinPrice);
 const withoutFlat = openGoalRewardCostSilver(
   { ...reward, goldFlat: 0 }, citizens, coinPrice);
-ok(cost - withoutFlat === 30000,
-  `flat 300 gold adds 30000 silver to cost (${withoutFlat} -> ${cost})`);
-ok(cost === 3 * 100 * citizens + Math.ceil(300 * coinPrice / 100) + 30000,
-  'full cost = per-citizen + coin reserve + flat gold');
+ok(cost === withoutFlat,
+  `flat 300 gold is not a treasury cost (${withoutFlat} -> ${cost})`);
+ok(cost === 3 * 100 * citizens + Math.ceil(300 * coinPrice / 100),
+  'treasury cost = per-citizen + coin reserve');
 
-// 2) Reducer: treasury covering the OLD cost but not the flat 300
-//    must not pay, deduct, or claim — and stays claimable.
+// 2) Reducer: treasury below its own cost must not pay, deduct,
+//    or claim — and stays claimable.
 let s = createFreshGameState(T, 11, createSeededRng(11));
 const n = s.citizens.length;
 const fullCost = openGoalRewardCostSilver(reward, n, s.kingsCoin.priceSilver);
@@ -45,14 +45,14 @@ const readyGoals = {
   ready: ['invite-code'], claimed: [],
 };
 let poor = {
-  ...s, gold: Math.ceil(oldCost / 100), treasurySilver: 0,
+  ...s, gold: Math.max(0, Math.ceil(oldCost / 100) - 1), treasurySilver: 0,
   openGoals: readyGoals,
 };
 const poorSilver = totalWorldSilver(poor);
 const poorCitizenSilver = poor.citizens.reduce((a, c) => a + (c.wageSilver ?? 0), 0);
 const poorXp = poor.personalGoal?.totalXp ?? 0;
 poor = gameReducer(poor, { type: 'CLAIM_GOAL_REWARD', claimId: 'invite-code', now: T });
-ok(poor.gold === Math.ceil(oldCost / 100) && (poor.treasurySilver ?? 0) === 0,
+ok(poor.gold === Math.max(0, Math.ceil(oldCost / 100) - 1) && (poor.treasurySilver ?? 0) === 0,
   'uncovered press deducts nothing');
 ok(poor.openGoals!.ready.includes('invite-code')
   && !poor.openGoals!.claimed.includes('invite-code'),
@@ -80,7 +80,8 @@ ok(ui.includes("goldFlat: c.rewards.find((r) => r.kind === 'goldFlat')?.amount ?
   'card cost check includes goldFlat (same formula as reducer)');
 
 // 4) Funded press pays exactly once, conserves silver, second
-//    press pays nothing. Treasury holds exactly the full cost.
+//    press pays nothing. Treasury holds exactly its cost; the
+//    palace grant lands on top.
 let rich = {
   ...s, gold: Math.ceil(fullCost / 100), treasurySilver: 0,
   openGoals: readyGoals,
@@ -106,8 +107,10 @@ ok((rich.adminDiamondCredit ?? 0) === (s.adminDiamondCredit ?? 0) + 3,
 ok(totalWorldSilver(rich) === richSilver,
   `silver conserved on funded claim (${richSilver} -> ${totalWorldSilver(rich)})`);
 const treasuryAfter = rich.gold * 100 + (rich.treasurySilver ?? 0);
-ok(treasuryAfter === Math.ceil(fullCost / 100) * 100 - (fullCost - 30000),
-  'treasury net change excludes the flat gold (funded, not minted)');
+ok(treasuryAfter === Math.ceil(fullCost / 100) * 100 - fullCost + 30000,
+  'treasury gains the palace flat gold minus its own cost');
+ok(rich.palaceOfPeople.gold === s.palaceOfPeople.gold - 300,
+  'palace pays exactly the flat 300 gold');
 const goldAfter = rich.gold;
 const silverAfter = totalWorldSilver(rich);
 rich = gameReducer(rich, { type: 'CLAIM_GOAL_REWARD', claimId: 'invite-code', now: T });

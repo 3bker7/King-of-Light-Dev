@@ -25,7 +25,7 @@ const ok = (c: boolean, m: string) => {
   if (!c) { failed++; console.log(`FAIL ${m}`); }
 };
 
-ok(GAME_VERSION === 'V3.354', `version stamped V3.323 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.355', `version stamped V3.323 (${GAME_VERSION})`);
 
 const T = Date.UTC(2026, 11, 15, 12);
 const { dayKey: D, monthKey: M } = openGoalPeriodKeys(T);
@@ -48,7 +48,7 @@ ok(view.linesAr.some((l) => l.includes('إكمال الهدف لوحده مش ب
   'completion-only-readies declared');
 ok(view.linesAr.some((l) => l.includes('كل ضغطة بتستلم هدف واحد مرة واحدة')),
   'one press one goal declared');
-ok(view.linesAr.some((l) => l.includes('التمويل من خزينة المملكة')),
+ok(view.linesAr.some((l) => l.includes('من خزينة المملكة') && l.includes('منحة من قصر الشعب')),
   'treasury funding declared');
 ok(view.linesAr.some((l) => l.includes('مفيش خصم جزئي')),
   'all-or-nothing uncovered declared');
@@ -70,11 +70,12 @@ ok(stale.readyNow === 1 && stale.readyNonPeriod === 1,
 ok(stale.personalReady && stale.objectiveReady === 2,
   'personal/objective ready passed through');
 
-// Cost formula the view describes: per-citizen x population +
-// coin reserve at price + flat gold; diamonds add nothing.
+// Cost formula the view describes: treasury cost = per-citizen x
+// population + coin reserve at price; flat gold is a palace grant
+// (V3.355), diamonds add nothing.
 ok(openGoalRewardCostSilver(
   { coins: 1, goldPerCitizen: 1, silverPerCitizen: 0, goldFlat: 300 }, 10, 1000)
-  === 1000 + 1000 + 30000, 'cost = citizens + coin reserve + flat gold');
+  === 1000 + 1000, 'treasury cost = citizens + coin reserve, flat gold palace-funded');
 ok(openGoalRewardCostSilver(
   { coins: 0, goldPerCitizen: 0, silverPerCitizen: 0, goldFlat: 0 }, 10, 1000) === 0,
   'diamonds-only reward costs treasury zero');

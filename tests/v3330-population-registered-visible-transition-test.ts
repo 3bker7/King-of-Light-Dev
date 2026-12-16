@@ -25,7 +25,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
   else { failures++; console.error(`  FAIL — ${label}`, extra ?? ''); }
 }
 
-ok(GAME_VERSION === 'V3.354', `version stamped V3.330 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.355', `version stamped V3.330 (${GAME_VERSION})`);
 ok(MAX_VISIBLE_CITIZEN_FIGURES === 36, 'visible figure cap unchanged at 36');
 
 const T0 = 1_700_000_000_000;

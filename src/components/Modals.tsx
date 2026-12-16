@@ -411,6 +411,7 @@ interface SettingsModalProps {
   openGoals?: OpenGoalsState;
   citizensCount?: number;
   treasurySilverTotal?: number;
+  palaceGold?: number;
   coinPriceSilver?: number;
 }
 
@@ -444,6 +445,7 @@ export function SettingsModal({
   openGoals,
   citizensCount,
   treasurySilverTotal,
+  palaceGold,
   coinPriceSilver,
 }: SettingsModalProps) {
   const [confirmingReset, setConfirmingReset] = useState(false);
@@ -568,6 +570,7 @@ export function SettingsModal({
             ownPlayerId: playerId, signedIn: !!accountUser,
             citizens: citizensCount ?? 0,
             treasurySilverTotal: treasurySilverTotal ?? 0,
+            palaceGold: palaceGold ?? 0,
             coinPriceSilver: coinPriceSilver ?? 0,
           });
           return (

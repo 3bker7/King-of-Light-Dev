@@ -170,6 +170,7 @@ export const CURATED = [
   'tests/v3352-citizen-clothing-all-roles-test.ts',
   'tests/v3353-wardrobe-rewear-before-buy-test.ts',
   'tests/v3354-housing-head-skip-preserve-turn-test.ts',
+  'tests/v3355-invite-code-palace-grant-test.ts',
 ];
 
 function allLegacy() {
