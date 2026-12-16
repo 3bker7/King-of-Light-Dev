@@ -258,6 +258,7 @@ export const CURATED = [
   'tests/v3441-embassy-cursor-pagination-test.ts',
   'tests/v3442-bounded-reads-gate-test.ts',
   'tests/v3443-search-return-toast-status-test.ts',
+  'tests/v3444-verdict-toast-never-evicted-test.ts',
 ];
 
 function allLegacy() {

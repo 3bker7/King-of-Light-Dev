@@ -425,7 +425,7 @@ function withoutPlacementRefusals(toasts: ToastItem[]): ToastItem[] {
   return toasts.filter((t) => t.kind !== 'placement-refusal');
 }
 
-function appendToasts(existing: ToastItem[], additions: ToastItem[]): ToastItem[] {
+export function appendToasts(existing: ToastItem[], additions: ToastItem[]): ToastItem[] {
   if (additions.length === 0) return existing;
   // Dynamic land+build (owner play 2026-12-05 22:18): the same refusal
   // tapped three times stacked three identical toasts. An identical
@@ -456,7 +456,21 @@ function appendToasts(existing: ToastItem[], additions: ToastItem[]): ToastItem[
       next = [...next, addition];
     }
   }
-  return next.slice(-3);
+  // V3.444: the 3-cap must never silently evict the newest verdict
+  // on the player's own press. Action verdicts stay until dismissed
+  // (V3.442), but three ambient notices arriving after a demolition
+  // pushed its verdict out of slice(-3) before it could be read —
+  // the same silence Instinct reported. Keep the newest verdict
+  // plus the two latest others, chronological order preserved.
+  const capped = next.slice(-3);
+  const newestVerdict = [...next].reverse().find((t) =>
+    t.kind === 'action-success' ||
+    t.kind === 'action-refusal' ||
+    t.kind === 'placement-refusal');
+  if (newestVerdict && !capped.some((t) => t.id === newestVerdict.id)) {
+    return [newestVerdict, ...capped.slice(-2)];
+  }
+  return capped;
 }
 
 // (First-session S7's appendRefusalToast is superseded by the
