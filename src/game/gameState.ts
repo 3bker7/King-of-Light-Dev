@@ -212,7 +212,7 @@ import {
   spendCoins,
 } from './kingsCoin';
 import { recordLevyLine } from './scenarioFund';
-import { ALLIANCE_GOAL_XP, claimOpenGoalReward, createOpenGoalsState, goalRewardCostAr, openGoalPeriodKeys, openGoalRewardCostSilver, recordOpenGoalEvent, sanitizeOpenGoalsOnHydrate, xpForClaimedGoal, type OpenGoalEvent } from './openGoals';
+import { ALLIANCE_GOAL_XP, claimOpenGoalReward, createOpenGoalsState, openGoalPeriodKeys, recordOpenGoalEvent, sanitizeOpenGoalsOnHydrate, xpForClaimedGoal, type OpenGoalEvent } from './openGoals';
 import {
   createScenarioState,
   observeScenarioDay,
@@ -2927,47 +2927,17 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const perCitizenGold = reward.goldPerCitizen + reward.silverPerCitizen / SILVER_PER_GOLD;
       const coinCents = Math.round(reward.coins * 100);
       const coinReserveSilver = coinCents > 0 ? Math.ceil(coinCents * next.kingsCoin.priceSilver / 100) : 0;
-      // V3.169 anti-inflation/anti-mint: citizen grants + coin
-      // reserve are PAID from the treasury. V3.355: flat gold
-      // (invite-code 300) is a People's Palace grant into the
-      // treasury, gated on the palace's real gold — charging it
-      // to the treasury and landing it back there made the
-      // advertised +300 a zero-net loop. Nothing is created; if
-      // either source cannot cover its part the whole claim is
-      // deferred, never minted, never partial. One shared
-      // treasury formula with the card UI.
-      const costSilver = openGoalRewardCostSilver(
-        reward, next.citizens.length, next.kingsCoin.priceSilver);
-      const flatGold = Math.max(0, Math.floor(reward.goldFlat));
-      const treasuryValueSilver = Math.floor(next.gold * SILVER_PER_GOLD) + Math.max(0, Math.floor(next.treasurySilver ?? 0));
-      const palaceShort = flatGold > Math.max(0, Math.floor(next.palaceOfPeople.gold));
-      if (costSilver > treasuryValueSilver || palaceShort) {
-        // Press with an uncovered source: nothing is deducted,
-        // nothing doubles — the goal stays ready and claimable.
-        goals = { ...goals, claimed: goals.claimed.filter((id) => prevClaimed.has(id)), ready: prevReady, allianceClaimed: prevAlliance };
-        claimDeferred = true;
-        reward = { coins: 0, goldPerCitizen: 0, silverPerCitizen: 0, diamonds: 0, goldFlat: 0, labelsAr: [palaceShort && costSilver <= treasuryValueSilver
-          ? 'قصر الشعب مش مكفي منحة الذهب الثابت دلوقتي — الجائزة لسه قابلة للاستلام، اضغط تاني لما القصر يكفي'
-          : 'الخزينة مش مكفية جائزة الهدف دلوقتي — الجائزة لسه قابلة للاستلام، اضغط تاني لما الخزينة تكفي'] };
-      }
-      const paidPerCitizenSilver = reward === recorded.reward ? Math.round(perCitizenGold * SILVER_PER_GOLD) : 0;
-      const paidCoinCents = reward === recorded.reward ? coinCents : 0;
-      const paidCostSilver = reward === recorded.reward ? costSilver : 0;
-      // V3.286 (Instinct live defect): funding the reward used to
-      // deduct from the treasury silently — no player-facing cost
-      // and no gold-ledger row. Net treasury movement is the
-      // treasury cost minus the palace flat-gold grant landing in
-      // it (V3.355); that exact net is disclosed on the card
-      // before the press, repeated in a toast, and written to
-      // the ledger here. Negative means the treasury gained.
-      const paidFlatGold = reward === recorded.reward ? flatGold : 0;
-      const netTreasuryCostSilver = paidCostSilver - paidFlatGold * SILVER_PER_GOLD;
-      // Gold accounts are integer-only (cleanAmount floors on save):
-      // break whole gold into treasury silver first, pay exact
-      // silver, keep the remainder as treasury silver. Fractional
-      // gold debit would burn value at the next hydrate.
+      // V3.409 owner law («دي مفروض منحة من اللعبة بتديها
+      // للمواطنين»): goal rewards are a grant from the game /
+      // People's Palace. The treasury is never charged and an
+      // uncovered treasury never defers the claim; the grant is
+      // declared in the toast and, for flat gold landing in the
+      // treasury, in the gold ledger. Manual claim and one-time
+      // payment are unchanged.
+      const paidFlatGold = Math.max(0, Math.floor(reward.goldFlat));
+      const paidPerCitizenSilver = Math.round(perCitizenGold * SILVER_PER_GOLD);
+      const paidCoinCents = coinCents;
       const silverOnHand = Math.max(0, Math.floor(next.treasurySilver ?? 0));
-      const goldBroken = paidCostSilver > silverOnHand ? Math.ceil((paidCostSilver - silverOnHand) / SILVER_PER_GOLD) : 0;
       // V3.276: grants roll through creditCitizenSilver — whole
       // gold lands in wealth and only the fraction stays in
       // wageSilver. Stuffing the whole reward into the fraction
@@ -2989,20 +2959,15 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ? grantGoalXp(next.personalGoal ?? createPersonalGoalState(), goalXp, next.level) : null;
       next = {
         ...next, openGoals: goals, citizens,
-        ledger: netTreasuryCostSilver !== 0
+        ledger: paidFlatGold > 0
           ? appendLedger(next.ledger, next.day, 'objective',
-            -netTreasuryCostSilver / SILVER_PER_GOLD,
-            netTreasuryCostSilver > 0
-              ? `خزينة المملكة ← تمويل جائزة هدف: خصم صافي ${goalRewardCostAr(netTreasuryCostSilver)} من الخزينة`
-              : `خزينة المملكة ← جائزة هدف: دخل صافي ${goalRewardCostAr(-netTreasuryCostSilver)} للخزينة بعد منحة قصر الشعب`,
-            -netTreasuryCostSilver)
+            paidFlatGold,
+            `خزينة المملكة ← منحة جائزة هدف من اللعبة: +${paidFlatGold} ذهب، من غير خصم من الخزينة`,
+            paidFlatGold * SILVER_PER_GOLD)
           : next.ledger,
         ...(xpGranted ? { personalGoal: xpGranted.pg, level: (xpGranted.pg.level >= 2 ? 2 : next.level) as 1 | 2 } : {}),
-        gold: next.gold - goldBroken + paidFlatGold,
-        palaceOfPeople: paidFlatGold > 0
-          ? { ...next.palaceOfPeople, gold: next.palaceOfPeople.gold - paidFlatGold }
-          : next.palaceOfPeople,
-        treasurySilver: silverOnHand + goldBroken * SILVER_PER_GOLD - paidCostSilver,
+        gold: next.gold + paidFlatGold,
+        treasurySilver: silverOnHand,
         // Declared total is hydrate's anti-forgery ceiling: it
         // must move with the gold that just landed in wealth, or
         // the honest reward is scaled back down on reload.
@@ -3023,9 +2988,9 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
           ...(claimRefusalAr
             ? [createToast(claimRefusalAr, 'warning', undefined, 'action-refusal')] : []),
           ...(paidFlatGold > 0
-            ? [createToast(`قصر الشعب منح خزينة المملكة ${paidFlatGold} ذهب من جائزة الدعوة`, 'info')] : []),
-          ...(netTreasuryCostSilver > 0
-            ? [createToast(`اتخصم من الخزينة ${goalRewardCostAr(netTreasuryCostSilver)} صافي لتمويل الجائزة، وسجلناه في دفتر الذهب`, 'info')] : []),
+            ? [createToast(`منحة من اللعبة: +${paidFlatGold} ذهب لخزينة المملكة، من غير خصم منها`, 'info')] : []),
+          ...(paidPerCitizenSilver > 0
+            ? [createToast(`منحة من اللعبة للمواطنين: +${paidPerCitizenSilver} فضة لكل مواطن، من غير خصم من الخزينة`, 'info')] : []),
           ...(goalXp > 0 ? [createToast(xpGranted && xpGranted.levelsGained > 0
             ? `+${goalXp} خبرة من أهدافك — فتح المستوى ${xpGranted.pg.level}`
             : `+${goalXp} خبرة من أهدافك نحو المستوى ${(xpGranted?.pg.level ?? 1) + 1}`, 'success')] : []),

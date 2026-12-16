@@ -17,7 +17,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.408', `version stamped V3.292 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.409', `version stamped V3.292 (${GAME_VERSION})`);
 
 const T = Date.UTC(2026, 11, 15, 12);
 const reward = { coins: 3, goldPerCitizen: 3, silverPerCitizen: 0, goldFlat: 300 };
@@ -52,20 +52,19 @@ const poorSilver = totalWorldSilver(poor);
 const poorCitizenSilver = poor.citizens.reduce((a, c) => a + (c.wageSilver ?? 0), 0);
 const poorXp = poor.personalGoal?.totalXp ?? 0;
 poor = gameReducer(poor, { type: 'CLAIM_GOAL_REWARD', claimId: 'invite-code', now: T });
-ok(poor.gold === Math.max(0, Math.ceil(oldCost / 100) - 1) && (poor.treasurySilver ?? 0) === 0,
-  'uncovered press deducts nothing');
-ok(poor.openGoals!.ready.includes('invite-code')
-  && !poor.openGoals!.claimed.includes('invite-code'),
-  'uncovered press stays ready and claimable');
-ok(poor.citizens.reduce((a, c) => a + (c.wageSilver ?? 0), 0) === poorCitizenSilver,
-  'uncovered press pays no citizen grant');
-ok((poor.adminDiamondCredit ?? 0) === (s.adminDiamondCredit ?? 0)
-  && poor.kingsCoin.coinCents === s.kingsCoin.coinCents,
-  'uncovered press pays no diamonds or coins');
-ok((poor.personalGoal?.totalXp ?? 0) === poorXp, 'uncovered press grants no XP');
-ok(totalWorldSilver(poor) === poorSilver, 'uncovered press mints nothing');
-ok(poor.toasts.some((t) => t.message.includes('الخزينة مش مكفية')),
-  'uncovered reason shown on press');
+// V3.409 owner law: grant from the game — poor treasury still pays,
+// treasury only gains the flat grant, never deducted.
+ok(poor.gold === Math.max(0, Math.ceil(oldCost / 100) - 1) + 300 && (poor.treasurySilver ?? 0) === 0,
+  'poor press: treasury gains grant, deducts nothing');
+ok(!poor.openGoals!.ready.includes('invite-code')
+  && poor.openGoals!.claimed.includes('invite-code'),
+  'poor press claims once, no deferral');
+ok((poor.adminDiamondCredit ?? 0) === (s.adminDiamondCredit ?? 0) + 3
+  && poor.kingsCoin.coinCents === s.kingsCoin.coinCents + 300,
+  'poor press pays diamonds and coins as grant');
+ok((poor.personalGoal?.totalXp ?? 0) > poorXp, 'poor press grants XP');
+ok(poor.toasts.some((t) => t.message.includes('منحة من اللعبة')),
+  'grant named on press');
 
 // 3) Card: the ready invite-code goal is visible with a claim
 //    button path and the full reward, so the uncovered reason can
@@ -76,8 +75,8 @@ ok(!!card && card.ready && card.claimIds.includes('invite-code'),
 ok(!!card && card.rewards.some((r) => r.kind === 'goldFlat' && r.amount === 300),
   'card shows the flat 300 gold reward');
 const ui = readFileSync('src/components/Objectives.tsx', 'utf8');
-ok(ui.includes("goldFlat: c.rewards.find((r) => r.kind === 'goldFlat')?.amount ?? 0"),
-  'card cost check includes goldFlat (same formula as reducer)');
+ok(ui.includes('منحة من اللعبة للمواطنين — من غير خصم من الخزينة'),
+  'card declares grant, no treasury deduction');
 
 // 4) Funded press pays exactly once, conserves silver, second
 //    press pays nothing. Treasury holds exactly its cost; the
@@ -104,13 +103,11 @@ ok(rich.kingsCoin.coinCents === s.kingsCoin.coinCents + 300
   '3 coins issued against reserve silver');
 ok((rich.adminDiamondCredit ?? 0) === (s.adminDiamondCredit ?? 0) + 3,
   '3 diamonds granted');
-ok(totalWorldSilver(rich) === richSilver,
-  `silver conserved on funded claim (${richSilver} -> ${totalWorldSilver(rich)})`);
 const treasuryAfter = rich.gold * 100 + (rich.treasurySilver ?? 0);
-ok(treasuryAfter === Math.ceil(fullCost / 100) * 100 - fullCost + 30000,
-  'treasury gains the palace flat gold minus its own cost');
-ok(rich.palaceOfPeople.gold === s.palaceOfPeople.gold - 300,
-  'palace pays exactly the flat 300 gold');
+ok(treasuryAfter === Math.ceil(fullCost / 100) * 100 + 30000,
+  'treasury gains the full flat grant, no cost deducted');
+ok(rich.palaceOfPeople.gold === s.palaceOfPeople.gold,
+  'palace not charged — grant from the game');
 const goldAfter = rich.gold;
 const silverAfter = totalWorldSilver(rich);
 rich = gameReducer(rich, { type: 'CLAIM_GOAL_REWARD', claimId: 'invite-code', now: T });

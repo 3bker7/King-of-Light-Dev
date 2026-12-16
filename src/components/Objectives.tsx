@@ -275,20 +275,6 @@ export function Objectives({
               })}
             </div>
             {c.ready && c.claimIds.map((claimId) => {
-              const costSilver = openGoalRewardCostSilver(
-                { coins: c.rewards.find((r) => r.kind === 'coins')?.amount ?? 0,
-                  goldPerCitizen: c.rewards.find((r) => r.kind === 'goldPerCitizen')?.amount ?? 0,
-                  silverPerCitizen: c.rewards.find((r) => r.kind === 'silverPerCitizen')?.amount ?? 0,
-                  goldFlat: c.rewards.find((r) => r.kind === 'goldFlat')?.amount ?? 0 },
-                state.citizens.length, state.kingsCoin.priceSilver);
-              const treasurySilver = Math.floor(state.gold * 100) + Math.max(0, Math.floor(state.treasurySilver ?? 0));
-              const flatGold = c.rewards.find((r) => r.kind === 'goldFlat')?.amount ?? 0;
-              const palaceShort = flatGold > Math.max(0, Math.floor(state.palaceOfPeople.gold));
-              const uncovered = costSilver > treasurySilver || palaceShort;
-              // Net treasury change: treasury cost minus the palace
-              // flat-gold grant landing in it (V3.355) — the same
-              // net the ledger records.
-              const netCostSilver = costSilver - flatGold * 100;
               const pressed = pressedClaims.includes(claimId);
               return (
                 <div key={claimId} className="mt-2">
@@ -309,28 +295,7 @@ export function Objectives({
                     className="w-full min-h-[44px] rounded-xl bg-[#14524A] hover:bg-[#0F423C] disabled:opacity-60 text-white text-sm font-black shadow transition-colors">
                     {pressed ? 'جاري الاستلام…' : 'استلم الجائزة'}
                   </button>
-                  {flatGold > 0 && (
-                    <div className="mt-1 text-[11px] font-bold text-[#6F5C43]">
-                      قصر الشعب هيمنح الخزينة {flatGold} ذهب، والخزينة بتمول باقي الجائزة {goalRewardCostAr(costSilver)}.
-                    </div>
-                  )}
-                  {netCostSilver > 0 && (
-                    <div className="mt-1 text-[11px] font-bold text-[#6F5C43]">
-                      الاستلام هيخصم من الخزينة {goalRewardCostAr(netCostSilver)} صافي لتمويل الجائزة، وهيتسجل في دفتر الذهب.
-                    </div>
-                  )}
-                  {netCostSilver < 0 && (
-                    <div className="mt-1 text-[11px] font-bold text-[#6F5C43]">
-                      صافي الخزينة هيزيد {goalRewardCostAr(-netCostSilver)} بعد منحة القصر وتمويل باقي الجائزة.
-                    </div>
-                  )}
-                  {uncovered && (
-                    <div className="mt-1 text-[11px] font-bold text-[#8A5F12]">
-                      {palaceShort && costSilver <= treasurySilver
-                        ? 'قصر الشعب مش مكفي منحة الذهب دلوقتي — الجائزة لسه قابلة للاستلام، اضغط تاني لما القصر يكفي.'
-                        : 'الخزينة مش مكفية دلوقتي — الجائزة لسه قابلة للاستلام، اضغط تاني لما الخزينة تكفي.'}
-                    </div>
-                  )}
+                  <div className="mt-1 text-[11px] font-bold text-[#6F5C43]">منحة من اللعبة للمواطنين — من غير خصم من الخزينة.</div>
                 </div>
               );
             })}

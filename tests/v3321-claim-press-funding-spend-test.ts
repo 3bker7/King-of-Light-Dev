@@ -1,11 +1,12 @@
 // V3.323 — claim press / funding / spend honesty: one view in the
 // objectives panel declares that completion only readies a reward,
 // the press pays one goal once with the button locked, funding is
-// all-or-nothing from the treasury (per-citizen at claim-time
-// population, coin reserve at current price, flat gold in full,
-// diamonds costing the treasury nothing as a recorded balance),
-// an uncovered press deducts nothing and stays retryable while
-// period goals still expire, and where each reward lands. Personal
+// a grant from the game (V3.409: per-citizen at claim-time
+// population, coin reserve at current price, flat gold in full
+// into the treasury, diamonds costing the treasury nothing as a
+// recorded balance), an empty treasury never defers or deducts
+// while period goals still expire, and where each reward lands.
+// Personal
 // claim is XP-only; main-objective claim is a palace grant.
 // No numbers or claim logic changed.
 import { readFileSync } from 'node:fs';
@@ -25,7 +26,7 @@ const ok = (c: boolean, m: string) => {
   if (!c) { failed++; console.log(`FAIL ${m}`); }
 };
 
-ok(GAME_VERSION === 'V3.408', `version stamped V3.323 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.409', `version stamped V3.323 (${GAME_VERSION})`);
 
 const T = Date.UTC(2026, 11, 15, 12);
 const { dayKey: D, monthKey: M } = openGoalPeriodKeys(T);
@@ -48,10 +49,11 @@ ok(view.linesAr.some((l) => l.includes('إكمال الهدف لوحده مش ب
   'completion-only-readies declared');
 ok(view.linesAr.some((l) => l.includes('كل ضغطة بتستلم هدف واحد مرة واحدة')),
   'one press one goal declared');
-ok(view.linesAr.some((l) => l.includes('من خزينة المملكة') && l.includes('منحة من قصر الشعب')),
-  'treasury funding declared');
-ok(view.linesAr.some((l) => l.includes('مفيش خصم جزئي')),
-  'all-or-nothing uncovered declared');
+ok(view.linesAr.some((l) => l.includes('الجائزة منحة من اللعبة')
+  && l.includes('مش بيقف على رصيد الخزينة')),
+  'game grant, claim never waits on treasury balance, declared');
+ok(view.linesAr.some((l) => l.includes('الاستلام مش بيقف على رصيد الخزينة ومفيش خصم منها')),
+  'no deduction and no deferral declared');
 ok(view.linesAr.some((l) => l.includes('بتضيع مع نهاية فترتها')),
   'period expiry declared');
 ok(view.linesAr.some((l) => l.includes('الماس ما بيخصمش من الخزينة')),
@@ -70,15 +72,16 @@ ok(stale.readyNow === 1 && stale.readyNonPeriod === 1,
 ok(stale.personalReady && stale.objectiveReady === 2,
   'personal/objective ready passed through');
 
-// Cost formula the view describes: treasury cost = per-citizen x
-// population + coin reserve at price; flat gold is a palace grant
-// (V3.355), diamonds add nothing.
+// Grant-size formula: per-citizen x population + coin reserve at
+// price is what the game grants; flat gold is granted into the
+// treasury on top, diamonds add nothing. None of it is charged
+// to the treasury (V3.409).
 ok(openGoalRewardCostSilver(
   { coins: 1, goldPerCitizen: 1, silverPerCitizen: 0, goldFlat: 300 }, 10, 1000)
-  === 1000 + 1000, 'treasury cost = citizens + coin reserve, flat gold palace-funded');
+  === 1000 + 1000, 'grant size = citizens + coin reserve, flat gold granted on top');
 ok(openGoalRewardCostSilver(
   { coins: 0, goldPerCitizen: 0, silverPerCitizen: 0, goldFlat: 0 }, 10, 1000) === 0,
-  'diamonds-only reward costs treasury zero');
+  'diamonds-only reward grants zero silver');
 
 // Engine: paid once, second press already, expired pays nothing.
 const paidOnce = claimOpenGoalReward(goals, 'invest-500', T);
@@ -97,26 +100,28 @@ const first = pressClaimId([], 'x');
 ok(first.accepted && !pressClaimId(first.pressed, 'x').accepted,
   'double tap rejected synchronously');
 ok(releaseRejectedClaims(first.pressed, ['x']).length === 0,
-  'uncovered rejection re-enables button');
+  'still-ready refusal re-enables button');
 ok(releaseStaleClaim(first.pressed, [], 'x').length === 1,
   'paid claim never re-armed by timer');
 
-// Reducer: uncovered press deducts nothing and stays ready;
-// covered press pays and writes the ledger row.
+// Reducer: a low-treasury press pays the grant once and deducts
+// nothing; a full treasury is likewise never charged.
 const playId = `play60:${D}`;
 let s = {
   ...fresh, gold: 5, treasurySilver: 0,
   openGoals: { ...fresh.openGoals!, ready: [playId], claimed: [] },
 };
 const poor = gameReducer(s, { type: 'CLAIM_GOAL_REWARD', claimId: playId, now: T });
-ok(poor.gold === 5 && poor.openGoals!.ready.includes(playId)
-  && !poor.openGoals!.claimed.includes(playId),
-  'uncovered press deducts nothing, stays claimable');
+ok(poor.gold === 5 && poor.openGoals!.claimed.includes(playId)
+  && !poor.openGoals!.ready.includes(playId)
+  && poor.kingsCoin.coinCents === s.kingsCoin.coinCents + 100,
+  'low-treasury press pays the coin grant, deducts nothing, never defers');
 s = { ...s, gold: 100 };
 const rich = gameReducer(s, { type: 'CLAIM_GOAL_REWARD', claimId: playId, now: T });
 ok(rich.kingsCoin.coinCents === s.kingsCoin.coinCents + 100
+  && rich.gold === 100
   && rich.openGoals!.claimed.includes(playId),
-  'covered press pays the coin once');
+  'full-treasury press pays the coin once, treasury untouched');
 
 // UI card is rendered in the objectives panel from the one view.
 const ui = readFileSync('src/components/Objectives.tsx', 'utf8');

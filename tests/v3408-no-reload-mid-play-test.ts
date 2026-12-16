@@ -1,4 +1,4 @@
-// V3.408 — Instinct 30-minute session 2026-12-16 (20 min actual
+// V3.409 — Instinct 30-minute session 2026-12-16 (20 min actual
 // play, fun 5/10): the page reloaded itself to the entry screen
 // at 8:30:55, 8:44, 8:54:22 and 8:57:29 on V3.405/406. Two proven
 // causes: (1) the update guard's 60s periodic check reloaded
@@ -20,7 +20,7 @@ const check = (name: string, cond: boolean, extra = '') => {
   else { fail++; console.log('FAIL -', name, extra); }
 };
 
-check('version stamp V3.408', GAME_VERSION === 'V3.408', GAME_VERSION);
+check('version stamp V3.409', GAME_VERSION === 'V3.409', GAME_VERSION);
 
 async function main() {
   let reloads = 0;

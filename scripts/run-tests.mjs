@@ -226,6 +226,7 @@ export const CURATED = [
   'tests/v3406-badge-zoom-paving-test.ts',
   'tests/v3407-person-tap-opens-card-test.ts',
   'tests/v3408-no-reload-mid-play-test.ts',
+  'tests/v3409-goal-reward-grant-test.ts',
 ];
 
 function allLegacy() {

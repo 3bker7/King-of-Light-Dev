@@ -2,7 +2,8 @@
 // the one player view derives from the same recorded state the
 // engine claims on and declares the real progress sources, the
 // challenge-tab monthly goals, the lifetime invest goals, manual
-// claim, treasury funding and month-end expiry. A stale stored
+// claim, the game grant (V3.409: never charged to the treasury,
+// never deferred by it) and month-end expiry. A stale stored
 // month shows zero, never last month's completed bar. No numbers
 // or goal logic changed.
 import { readFileSync } from 'node:fs';
@@ -19,7 +20,7 @@ import {
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.408', `version stamped V3.313 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.409', `version stamped V3.313 (${GAME_VERSION})`);
 
 const NOW = Date.UTC(2026, 11, 15, 12); // 2026-12-15
 const loginDays = Array.from({ length: 21 }, (_, i) =>
@@ -55,11 +56,13 @@ ok(text.includes('مجموع تراكمي') && text.includes('مش بيتصفّ�
 ok(text.includes('الإكمال لوحده مش بيصرف') && text.includes('تضغط «استلم الجائزة» بنفسك'), 'manual claim only declared');
 ok(text.includes('كل هدف شهري مرة واحدة في الشهر'), 'once per month declared');
 ok(text.includes('الذهب لكل مواطن بيتحسب على عدد سكانك وقت الاستلام وبيوصلهم فعلًا'), 'per-citizen gold at claim-time population declared');
-ok(text.includes('العملات بتتغطى باحتياطي فضة من الخزينة'), 'coin reserve funding declared');
+ok(text.includes('العملات منحة من اللعبة باحتياطيها'), 'coin reserve declared');
 ok(text.includes('الماس رصيد مسجّل مش قابل للصرف دلوقتي'), 'diamonds recorded, not spendable');
 ok(text.includes('خبرة الهدف بتوصلك عند الاستلام المدفوع بس'), 'XP only on paid claim declared');
-ok(text.includes('التمويل من خزينة المملكة') && text.includes('بيتسجل في دفتر الذهب'), 'treasury funding and ledger declared');
-ok(text.includes('لو الخزينة مش مكفية مش هيتخصم حاجة والجائزة تفضل جاهزة'), 'uncovered treasury keeps it ready');
+ok(text.includes('الجائزة منحة من اللعبة للمواطنين، من غير خصم من خزينة المملكة'),
+  'game grant with no treasury deduction declared');
+ok(!text.includes('لو الخزينة مش مكفية'),
+  'no uncovered-treasury deferral declared');
 ok(text.includes('أهداف الشهر اللي ما استلمتهاش بتضيع مع نهاية الشهر والتقدم بيتصفّر'), 'unclaimed monthly goals expire, progress resets');
 ok(text.includes('الاستثمار التراكمي بس هو اللي ما بيضيعش'), 'lifetime invest never expires');
 

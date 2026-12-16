@@ -2,7 +2,8 @@
 // player view derives from the same recorded state the engine
 // claims on and declares the live-session login, the optional
 // real-play hour, the unified goal day versus the device play
-// counter, manual claim, treasury funding and day-end expiry.
+// counter, manual claim, the game grant (V3.409: never charged
+// to the treasury, never deferred by it) and day-end expiry.
 // A stale stored day never shows today's entry as complete.
 // No numbers or goal logic changed.
 import { readFileSync } from 'node:fs';
@@ -19,7 +20,7 @@ import {
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.408', `version stamped V3.313 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.409', `version stamped V3.313 (${GAME_VERSION})`);
 
 const NOW = Date.UTC(2026, 11, 15, 12); // goal day 2026-12-15
 const stale: OpenGoalsState = {
@@ -57,17 +58,16 @@ ok(text.includes('الإكمال لوحده مش بيصرف')
   'manual claim, once each, claimed separately');
 ok(text.includes('فضة الدخول بتتحسب على عدد سكانك وقت الاستلام وبتوصلهم فعلًا'),
   'login silver at claim-time population, really delivered');
-ok(text.includes('عملة الساعة بتتغطى باحتياطي فضة من الخزينة')
+ok(text.includes('عملة الساعة منحة من اللعبة')
   && text.includes('صرفها الحالي في البناء أو الأرض مع مبناها مقفول قبل المستوى ٢'),
   'hour coin reserve-funded, spending locked before level 2');
 ok(xpForClaimedGoal('login') === 6 && xpForClaimedGoal('play60') === 10
   && text.includes('خبرة الدخول 6 وخبرة الساعة 10')
   && text.includes('عند الاستلام المدفوع بس'),
   'XP amounts derived, paid claim only');
-ok(text.includes('التمويل من خزينة المملكة')
-  && text.includes('بيتسجل في دفتر الذهب')
-  && text.includes('لو الخزينة مش مكفية مش هيتخصم حاجة والجائزة تفضل جاهزة'),
-  'treasury funding, ledger, uncovered stays ready');
+ok(text.includes('الجائزة منحة من اللعبة للمواطنين، من غير خصم من خزينة المملكة')
+  && !text.includes('لو الخزينة مش مكفية'),
+  'game grant declared, no treasury deduction or deferral');
 ok(text.includes('اللي ما استلمتوش بيضيع مع نهاية يوم الجائزة')
   && text.includes('دقائق يوم لعب ما بتترحلش لليوم اللي بعده'),
   'unclaimed expires with the goal day, minutes never carry');

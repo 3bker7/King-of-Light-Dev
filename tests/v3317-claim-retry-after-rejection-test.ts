@@ -1,9 +1,10 @@
 // V3.317 (ChatGPT review on V3.315): claim retry after rejection.
-// Pressing «استلم الجائزة» disables the button at once; when the
-// treasury cannot cover the reward the engine keeps the goal ready
-// and says «اضغط تاني لما الخزينة تكفي» — so the button must become
-// pressable again after that message, not stay disabled until the
-// panel remounts. A paid claim must never be re-armed or paid twice.
+// Pressing «استلم الجائزة» disables the button at once; a refusal
+// that leaves the goal ready must re-arm it, not stay disabled
+// until the panel remounts. A paid claim must never be re-armed
+// or paid twice. V3.409 owner law: the reward is a grant from
+// the game — a low treasury no longer rejects or defers at all,
+// so the press below pays once and stays locked.
 import { readFileSync } from 'node:fs';
 import {
   pressClaimId, releaseRejectedClaims, releaseStaleClaim,
@@ -15,7 +16,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.408', `version stamped V3.317 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.409', `version stamped V3.317 (${GAME_VERSION})`);
 
 const T = Date.UTC(2026, 11, 15, 12);
 const playId = `play60:${openGoalPeriodKeys(T).dayKey}`;
@@ -31,28 +32,34 @@ ok(first.accepted && first.pressed.includes(playId), 'first press accepted and m
 const repeat = pressClaimId(first.pressed, playId);
 ok(!repeat.accepted && repeat.pressed.length === 1, 'repeat press while executing rejected');
 
-// 2) Uncovered treasury: engine rejects, deducts nothing, goal
-//    stays ready with the retry message — and the pressed mark is
-//    released, so the button is pressable again.
+// 2) Low treasury no longer rejects: the grant pays once, the
+//    treasury is untouched, no retry message — and the paid
+//    claim's pressed mark is never released.
 const rejected = gameReducer(s, { type: 'CLAIM_GOAL_REWARD', claimId: playId, now: T });
-ok(rejected.gold === 5 && rejected.openGoals!.ready.includes(playId)
-  && !rejected.openGoals!.claimed.includes(playId),
-  'rejection deducts nothing and goal stays ready');
-ok(rejected.toasts.some((t) => t.message.includes('اضغط تاني لما الخزينة تكفي')),
-  'retry message shown');
+ok(rejected.gold === 5 && rejected.openGoals!.claimed.includes(playId)
+  && !rejected.openGoals!.ready.includes(playId),
+  'low treasury never defers: grant pays, deducts nothing');
+ok(!rejected.toasts.some((t) => t.message.includes('اضغط تاني لما الخزينة تكفي'))
+  && !rejected.toasts.some((t) => t.message.includes('اتخصم من الخزينة')),
+  'no retry-after-funding or deduction message shown');
 const afterRejection = releaseRejectedClaims(first.pressed, rejected.openGoals!.ready);
-ok(!afterRejection.includes(playId), 'button re-enabled after rejection');
-ok(pressClaimId(afterRejection, playId).accepted, 'retry press accepted after rejection');
-// Timer fallback agrees, and covers a press with no state change.
-ok(!releaseStaleClaim(first.pressed, rejected.openGoals!.ready, playId).includes(playId),
+ok(afterRejection.includes(playId), 'paid claim button never re-enabled');
+ok(!pressClaimId(afterRejection, playId).accepted, 'retry press rejected after payment');
+// The release paths themselves still work for a refusal that
+// leaves a claim ready (unit level, synthetic ready list).
+ok(!releaseRejectedClaims(first.pressed, [playId]).includes(playId),
+  'still-ready refusal re-enables the button');
+ok(!releaseStaleClaim(first.pressed, [playId], playId).includes(playId),
   'stale-press fallback releases a still-ready claim');
 
-// 3) Retry once the treasury covers it: pays exactly once.
+// 3) A second dispatch, even with a full treasury, pays nothing:
+//    the grant already landed exactly once on the first press.
 const funded = { ...rejected, gold: 100, treasurySilver: 0 };
 const coins0 = funded.kingsCoin.coinCents;
 const paid = gameReducer(funded, { type: 'CLAIM_GOAL_REWARD', claimId: playId, now: T });
-ok(paid.kingsCoin.coinCents === coins0 + 100 && paid.gold === 90,
-  'retry pays +1 coin funded by exactly 10 gold');
+ok(rejected.kingsCoin.coinCents === s.kingsCoin.coinCents + 100
+  && paid.kingsCoin.coinCents === coins0 && paid.gold === 100,
+  'first press paid +1 coin grant; retry pays and deducts nothing');
 ok(paid.openGoals!.claimed.includes(playId) && !paid.openGoals!.ready.includes(playId),
   'paid claim claimed once, no longer ready');
 // Neither release path re-arms a paid claim.

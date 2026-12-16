@@ -20,7 +20,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.408', `version stamped V3.340 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.409', `version stamped V3.340 (${GAME_VERSION})`);
 ok(INVITE_CODE_WINDOW_MS === 10 * 3600000
   && xpForClaimedGoal('invite-code') === 50
   && xpForClaimedGoal('invite-friend') === 300,
@@ -116,10 +116,9 @@ ok(account.codeTreasuryCostSilver === 3 * pop * 100 + 3 * price
   && account.linesAr[4].includes('7 ماس مسجّل + 10 ذهب لكل مواطن'),
   'exact reward tables costed live, flat gold palace grant');
 const poor = viewOf(fresh(10));
-ok(!poor.codeCovered && !poor.friendCovered
-  && poor.linesAr[3].includes('مش مكفي دلوقتي')
-  && poor.linesAr[3].includes('من غير صرف جزئي'),
-  'uncovered treasury declared, no partial deduction');
+ok(poor.linesAr[3].includes('منحة من اللعبة')
+  && poor.linesAr[3].includes('من غير خصم من خزينة المملكة'),
+  'grant declared, poor treasury never blocks');
 
 // Legacy ready code reward still claims exactly once, funded.
 let legacy = fresh();

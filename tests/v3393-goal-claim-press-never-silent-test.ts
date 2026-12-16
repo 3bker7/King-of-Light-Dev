@@ -6,8 +6,11 @@
 // merged into itself on repeat, so the second press read as silence.
 // Fix: every press answers by name with kind 'action-refusal'
 // (never deduped); deferred is warning, not success. Nothing is
-// granted, deducted, or lost on a refused/deferred press.
-// No economy number changed.
+// granted, deducted, or lost on a refused press.
+// No economy number changed. V3.409 owner law: the reward is a
+// grant from the game, so an empty treasury no longer defers —
+// that press pays and answers as success, and a repeat answers
+// already-claimed by name instead of merging into silence.
 import { createFreshGameState, gameReducer } from '../src/game/gameState';
 import { createSeededRng } from '../src/game/rng';
 import { GAME_VERSION } from '../src/game/updateGuard';
@@ -19,7 +22,7 @@ const check = (name: string, cond: boolean, extra = '') => {
   else { fail++; console.log('FAIL -', name, extra); }
 };
 
-check('version stamp V3.393', GAME_VERSION === 'V3.408', GAME_VERSION);
+check('version stamp V3.393', GAME_VERSION === 'V3.409', GAME_VERSION);
 
 const T = Date.UTC(2026, 11, 16, 12);
 const fresh: any = createFreshGameState(T, 11, createSeededRng(11));
@@ -46,19 +49,24 @@ check('already-claimed press answers', b.toasts.length === 1 &&
   b.toasts[0].message.includes('اتستلمت خلاص'),
   JSON.stringify(b.toasts.map((t: any) => t.message)));
 
-// Funding-deferred press: warning, repeats answer, goal stays ready.
+// Empty-treasury press: grant pays, answers as success, no
+// deferral warning; a repeat answers already-claimed by name.
 const stC: any = { ...fresh, toasts: [], gold: 0, treasurySilver: 0,
   openGoals: { ...fresh.openGoals, ready: ['invest-500'] } };
 const c = press(stC, 'invest-500');
-check('deferred press answers as warning', c.toasts.length === 1 &&
-  c.toasts[0].tone === 'warning' &&
-  c.toasts[0].message.includes('مش مكفية'),
+check('empty-treasury press answers as paid grant, no deferral',
+  c.toasts.some((t: any) => t.tone === 'success') &&
+  !c.toasts.some((t: any) => t.message.includes('مش مكفية')) &&
+  c.gold === 0 && c.kingsCoin.coinCents > stC.kingsCoin.coinCents,
   JSON.stringify(c.toasts.map((t: any) => [t.tone, t.message])));
-check('deferred goal stays ready, unclaimed',
-  c.openGoals.ready.includes('invest-500') &&
-  !c.openGoals.claimed.includes('invest-500'));
+check('empty-treasury goal claimed once, not left ready',
+  !c.openGoals.ready.includes('invest-500') &&
+  c.openGoals.claimed.includes('invest-500'));
 const c2 = press(c, 'invest-500');
-check('deferred repeat answers again, not merged', c2.toasts.length === 2);
+check('repeat after grant answers already-claimed, not merged',
+  c2.toasts.length === c.toasts.length + 1 &&
+  c2.toasts.some((t: any) => t.message.includes('اتستلمت خلاص')) &&
+  c2.kingsCoin.coinCents === c.kingsCoin.coinCents);
 
 // Funded press still pays exactly once; second press refuses by name.
 const stD: any = { ...fresh, toasts: [],

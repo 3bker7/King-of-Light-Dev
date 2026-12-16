@@ -19,7 +19,7 @@ import {
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.408', `version stamped V3.313 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.409', `version stamped V3.313 (${GAME_VERSION})`);
 
 // Locked: no levy, no spend; goal coins wait for unlock.
 const locked = kingsCoinFundingView({ ...createKingsCoinState(), coinCents: 100, reserveSilver: 1000 });
@@ -49,7 +49,7 @@ ok(text.includes('خصم آلي 4٪ من الأجر اللي اتدفع فعلً
 ok(text.includes(`${SALARY_SHARE_PCT}٪ لصندوق الراتب و${MISSION_SHARE_PCT}٪ لصندوق المهام`), '75/25 split declared');
 ok(text.includes('غطاها عدّى 9 شهور') && text.includes('2٪ من الزيادة'), 'conditional surplus declared');
 ok(text.includes('رسوم السوق والبورصة لصندوق المهام صفر دلوقتي'), 'zero fee stream declared, not invented income');
-ok(text.includes('عملات جوائز الأهداف مش من الصندوقين'), 'goal coins treasury-funded, declared');
+ok(text.includes('عملات جوائز الأهداف منحة من اللعبة'), 'goal coins treasury-funded, declared');
 ok(text.includes('المستحق اللي الصندوق مش مكفيه بيستنى'), 'unfunded owed waits, never minted');
 ok(text.includes('بسعر يوم قبولها'), 'mission locked price declared');
 ok(text.includes(`بحد أقصى ${SPEND_CAP_PCT}٪ من الكلفة`), 'half-cost spend cap declared');

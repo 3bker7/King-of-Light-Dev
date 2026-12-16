@@ -124,14 +124,11 @@ export function inviteCodeVerificationRewardView(input: {
       ? `التحقق: ${recorded.pendingStatusAr}`
       : 'التحقق: مفيش كود مسجل عندك دلوقتي. التحقق الموثوق اللي يثبت إن حساب صديق هو صاحب الكود لسه مش موجود، فكتابة أي كود مش إثبات ومفيش معاد مضمون للجائزة.',
     `جائزة الكود: 3 ماس مسجّل + 300 ذهب + 3 عملات ملك + 3 ذهب لكل مواطن، وخبرتها ${xpForClaimedGoal('invite-code')} عند الاستلام المدفوع بس. ` +
-      `تمويلها: الـ300 ذهب منحة من قصر الشعب لخزينة المملكة (القصر عنده ${palaceGold} ذهب دلوقتي)، ` +
-      `وخزينة المملكة بتمول ذهب المواطنين واحتياطي العملات بتكلفة ${goalRewardCostAr(codeTreasuryCostSilver)} على ${citizens} مواطن وسعر عملة ${coinPriceSilver} فضة، ` +
-      `فصافي تغير الخزينة ${codeNetTreasuryDeltaSilver >= 0 ? `زيادة ${goalRewardCostAr(codeNetTreasuryDeltaSilver)}` : `خصم ${goalRewardCostAr(-codeNetTreasuryDeltaSilver)}`}؛ خزانتك ${goalRewardCostAr(treasurySilver)} ` +
-      `${codeTreasuryCostSilver <= treasurySilver && palaceGold >= codePalaceGrantGold ? 'والقصر مكفيين دلوقتي' : 'أو القصر مش مكفي دلوقتي، ولو الجائزة بقت جاهزة هتفضل قابلة للاستلام من غير صرف جزئي لحد ما المصدرين يكفوا'}. ` +
+      `تمويلها: منحة من اللعبة للمواطنين وللخزينة، من غير خصم من خزينة المملكة. ` +
       'الماس رصيد منحة مسجّل مش قابل للصرف دلوقتي، وعملات الملك بتتغطى باحتياطي فضة.',
     `صديق يكمل 15 يوم: كل صديق يدخل 15 يوم ويكمل ساعة اللعب في نفس الأيام جائزته 7 ماس مسجّل + 10 ذهب لكل مواطن وخبرتها ${xpForClaimedGoal('invite-friend')}، مرة واحدة لكل صديق وبلا حد لعدد الأصدقاء. ` +
       `المسجل عندك دلوقتي ${recorded.recordedFriends} صديق وأفضل تقدم مسجل ${recorded.bestFriendDays}/15 يوم، والجاهز ${recorded.readyFriends} والمستلم ${recorded.claimedFriends}. ` +
-      `تكلفة جائزة الصديق الواحد من الخزينة دلوقتي ${goalRewardCostAr(friendCostSilver)} وخزانتك ${friendCostSilver <= treasurySilver ? 'مكفياها' : 'مش مكفياها، والجاهز منها يفضل قابلًا للاستلام من غير خصم جزئي'}.`,
+      'جائزة الصديق منحة من اللعبة، من غير خصم من الخزينة.',
     'حدود معلنة: لسه مفيش ربط موثوق يثبت دخول صديق وإكماله الساعة، فتقدم الـ15 يوم مش بيتحسب تلقائيًا والتسجيل اللي عندك مش إثبات. ' +
       `وحالة «قبول» مسجلة من غير جائزة جاهزة وراها مش بتفتح استلام.${lastAttemptAr}`,
   ];

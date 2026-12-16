@@ -4,6 +4,10 @@
 // treasury keeps it claimable with the reason shown; unpressed
 // period goals expire with their period; personal goals stay
 // claimable; old auto-claimed saves never collect twice.
+// V3.409 owner law supersedes the funding gate: the reward is a
+// grant from the game to the citizens — the treasury is never
+// charged and an empty treasury never defers the press; manual
+// claim and one-time payment are unchanged.
 import { readFileSync } from 'node:fs';
 import {
   claimOpenGoalReward, createOpenGoalsState, openGoalCards,
@@ -15,7 +19,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.408', `version stamped V3.292 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.409', `version stamped V3.292 (${GAME_VERSION})`);
 
 const T = Date.UTC(2026, 11, 15, 12);
 const keys = openGoalPeriodKeys(T);
@@ -64,8 +68,9 @@ ok(!oldRecorded.goals.ready.includes(weekId), 'old claimed never becomes ready')
 ok(claimOpenGoalReward(oldSave, weekId, T).status === 'already',
   'old claimed press pays nothing');
 
-// 5) Reducer: no press = no pay; uncovered treasury press = no
-//    deduction and still claimable; funded press pays once + XP.
+// 5) Reducer: no press = no pay; empty-treasury press still pays
+//    the grant once + XP with no deduction (V3.409); a second
+//    press pays nothing even with a full treasury.
 let s = createFreshGameState(T, 11, createSeededRng(11));
 s = gameReducer(s, { type: 'TICK', now: T });
 ok((s.openGoals?.claimed.length ?? 0) === 0, 'tick alone claims nothing');
@@ -74,21 +79,21 @@ let poor = {
   ...s, gold: 0, treasurySilver: 0,
   openGoals: { ...s.openGoals!, ready: [weekId], claimed: [] },
 };
-const citizensSilver0 = poor.citizens.reduce((a, c) => a + (c.wageSilver ?? 0), 0);
+const citizensWealth0 = poor.citizens.reduce((a, c) => a + c.wealth, 0);
+const xp0 = poor.personalGoal?.totalXp ?? 0;
 poor = gameReducer(poor, { type: 'CLAIM_GOAL_REWARD', claimId: weekId, now: T });
-ok(poor.gold === 0 && (poor.treasurySilver ?? 0) === 0, 'uncovered press deducts nothing');
-ok(poor.openGoals!.ready.includes(weekId) && !poor.openGoals!.claimed.includes(weekId),
-  'uncovered press stays claimable');
-ok(poor.citizens.reduce((a, c) => a + (c.wageSilver ?? 0), 0) === citizensSilver0,
-  'uncovered press pays no citizen grant');
-ok(poor.toasts.some((t) => t.message.includes('الخزينة مش مكفية')),
-  'uncovered reason shown');
+ok(poor.gold === 0 && (poor.treasurySilver ?? 0) === 0, 'empty-treasury press deducts nothing');
+ok(poor.openGoals!.claimed.includes(weekId) && !poor.openGoals!.ready.includes(weekId),
+  'empty treasury never defers: press claims once');
+ok(poor.citizens.reduce((a, c) => a + c.wealth, 0)
+  === citizensWealth0 + poor.citizens.length,
+  'grant pays +1 gold per citizen from an empty treasury');
+ok(poor.toasts.some((t) => t.message.includes('منحة من اللعبة للمواطنين')),
+  'grant named to the player');
+ok(!poor.toasts.some((t) => t.message.includes('الخزينة مش مكفية')),
+  'no uncovered-treasury deferral shown');
+ok((poor.personalGoal?.totalXp ?? 0) === xp0 + 80, 'XP lands on the press');
 let rich = { ...poor, gold: 500 };
-const xp0 = rich.personalGoal?.totalXp ?? 0;
-rich = gameReducer(rich, { type: 'CLAIM_GOAL_REWARD', claimId: weekId, now: T });
-ok(rich.openGoals!.claimed.includes(weekId) && !rich.openGoals!.ready.includes(weekId),
-  'funded press claims once');
-ok((rich.personalGoal?.totalXp ?? 0) === xp0 + 80, 'XP lands on the press');
 const goldAfter = rich.gold;
 rich = gameReducer(rich, { type: 'CLAIM_GOAL_REWARD', claimId: weekId, now: T });
 ok(rich.gold === goldAfter && (rich.personalGoal?.totalXp ?? 0) === xp0 + 80,
@@ -120,8 +125,9 @@ const app = readFileSync('src/App.tsx', 'utf8');
 ok(ui.includes('استلم الجائزة') && ui.includes('onClaimGoalReward?.(claimId)')
   && ui.includes('onClaimPersonalGoal?.()') && ui.includes('onClaimObjective?.(obj.id)'),
   'claim button wired in objectives UI');
-ok(ui.includes('الخزينة مش مكفية دلوقتي — الجائزة لسه قابلة للاستلام'),
-  'uncovered reason visible on card');
+ok(ui.includes('منحة من اللعبة للمواطنين — من غير خصم من الخزينة')
+  && !ui.includes('هيخصم من الخزينة'),
+  'grant with no treasury deduction visible on card');
 ok(app.includes("type: 'CLAIM_GOAL_REWARD'") && app.includes("type: 'CLAIM_PERSONAL_GOAL_REWARD'")
   && app.includes("type: 'CLAIM_OBJECTIVE_REWARD'"), 'claim actions dispatched');
 

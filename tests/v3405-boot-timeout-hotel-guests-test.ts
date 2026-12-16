@@ -10,13 +10,13 @@ const ok = (cond: boolean, name: string) => {
   else { fail++; console.log('FAIL', name); }
 };
 
-ok(GAME_VERSION === 'V3.408', 'version stamp V3.405');
+ok(GAME_VERSION === 'V3.409', 'version stamp V3.405');
 
 // Boot: hung import/init raced against 8s, one cache-busted retry,
 // flag cleared only after App renders (no retry loop).
 const main = readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8');
 ok(main.includes('BOOT_TIMEOUT_MS = 8000'), 'boot import timeout 8s');
-ok(main.includes('bootTimeout(),') && !main.includes('Promise.race([bootInner()'), 'hung import raced, init not raced (V3.408)');
+ok(main.includes('bootTimeout(),') && !main.includes('Promise.race([bootInner()'), 'hung import raced, init not raced (V3.409)');
 ok(main.includes('autoRetryOnce()'), 'one automatic retry on boot failure');
 ok(
   main.indexOf("sessionStorage.removeItem('noor:boot-retry')") >

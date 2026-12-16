@@ -1,4 +1,4 @@
-// V3.408 — Instinct reconfirmed on V3.404: pressing a person model
+// V3.409 — Instinct reconfirmed on V3.404: pressing a person model
 // at (610,655) opened the land panel «أرض (12 ، 12)», not the
 // person's card. Two holes: (1) the citizen raycast was skipped
 // while a build tool was armed, and the tool stays in hand after
@@ -24,7 +24,7 @@ const check = (name: string, cond: boolean, extra = '') => {
   else { fail++; console.log('FAIL -', name, extra); }
 };
 
-check('version stamp V3.408', GAME_VERSION === 'V3.408', GAME_VERSION);
+check('version stamp V3.409', GAME_VERSION === 'V3.409', GAME_VERSION);
 
 // Forgiving screen pick: tap near the visible body opens his card.
 const people = [
