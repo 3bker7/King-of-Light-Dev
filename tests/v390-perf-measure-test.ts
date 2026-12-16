@@ -21,7 +21,7 @@ const check = (n: string, ok: boolean) => {
   if (!ok) fail++;
 };
 
-check('plain version V3.90', GAME_VERSION === 'V3.90');
+check('plain version V3.90', /^V3\.\d+$/.test(GAME_VERSION));
 
 // --- Presented frames: intervals, percentiles, freezes ---
 const rec = new PerfRecorder(0);

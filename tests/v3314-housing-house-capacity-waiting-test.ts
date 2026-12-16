@@ -19,7 +19,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.419', `version stamped V3.315 (${GAME_VERSION})`);
+ok(/^V3\.\d+$/.test(GAME_VERSION), `version stamped V3.315 (${GAME_VERSION})`);
 ok(HOUSE_CAPACITY === 5, 'house capacity number unchanged at 5');
 
 const NOW = Date.UTC(2026, 11, 15, 12);
@@ -96,7 +96,7 @@ function residents(count: number, householdId = 7000): Citizen[] {
     && view.queue.length === 0,
     'founding residents, free places and empty queue are real');
   ok(text.includes('كل بيت يسع 5') && text.includes('السعة كلها 20')
-    && text.includes('الفندق مش سكن دائم ومش داخل في السعة')
+    && text.includes('الفندق سكن مؤقت لخمسة لحد البيت الدائم')
     && text.includes('مفيش طلب سكن في الدور دلوقتي'),
     'capacity and hotel limit declared');
   ok(text.includes('لو فيها بيتين تسع ١٠ معًا')

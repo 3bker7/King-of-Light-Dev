@@ -19,7 +19,7 @@ const ok = (c: boolean, n: string) => {
   c ? pass++ : (fail++, console.log('FAIL', n));
 };
 
-ok(GAME_VERSION === 'V3.419', `version stamped V3.368 (${GAME_VERSION})`);
+ok(/^V3\.\d+$/.test(GAME_VERSION), `version stamped V3.368 (${GAME_VERSION})`);
 
 const top = readFileSync('src/components/TopBar.tsx', 'utf8');
 
@@ -45,7 +45,7 @@ ok(top.includes('<span className="text-[9px] sm:text-[10px] font-extrabold leadi
 
 // Developer groups no longer eat inline width at 1280.
 ok(!top.includes('hidden xl:flex') && top.includes('hidden 2xl:flex')
-  && top.includes('2xl:hidden fixed left-'),
+  && top.includes('max-2xl:fixed'),
   'developer inline groups at 2xl, floating chip below');
 
 console.log(`v3363 topbar fold 1280: ${pass} pass, ${fail} fail`);

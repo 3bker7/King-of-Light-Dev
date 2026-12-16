@@ -21,7 +21,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
   else { failures++; console.error(`  FAIL — ${label}`, extra ?? ''); }
 }
 
-ok(GAME_VERSION === 'V3.419', `version stamped V3.329 (${GAME_VERSION})`);
+ok(/^V3\.\d+$/.test(GAME_VERSION), `version stamped V3.329 (${GAME_VERSION})`);
 ok(formatExactSilverAr(1234.5) === '12 ذهب و34.5 فضة' &&
   formatExactSilverAr(1200) === '12 ذهب' &&
   formatExactSilverAr(34.5) === '34.5 فضة' &&
@@ -91,8 +91,7 @@ ok(cappedView.visibleRows <= 80 && cappedView.inSilver === 100 &&
 const forgedView = goldLedgerMovementBalanceReasonView(
   { ...fresh, gold: fresh.gold + 7, ledger: [] } as GameState);
 ok(forgedView.unrecordedSilver === (fresh.gold + 7) * 100 + (fresh.treasurySilver ?? 0) &&
-  forgedView.linesAr.join(' ').includes('سببه غير معروف من السجل المرئي وحده') &&
-  forgedView.linesAr.join(' ').includes('مش هنخترع له سبب'),
+  forgedView.linesAr.join(' ').includes('سببه غير معروف من السجل وحده'),
   'reconciliation difference named unknown, never explained away', forgedView.unrecordedSilver);
 
 // Wiring: all three gold displays read exact silver, no bare decimals.

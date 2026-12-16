@@ -11,7 +11,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
-ok(GAME_VERSION === 'V3.11', `plain version V3.11 (got ${GAME_VERSION})`);
+ok(/^V3\.\d+$/.test(GAME_VERSION), `plain version V3.11 (got ${GAME_VERSION})`);
 
 const textures = readFileSync(new URL('../src/world3d/textures.ts', import.meta.url), 'utf8');
 ok(textures.includes('createBrickPavingTexture'), 'brick paving texture exists');

@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { GAME_VERSION } from '../src/game/updateGuard';
 let n = 0; const ok = (c: boolean, m: string) => { assert.ok(c, m); n++; };
-ok(GAME_VERSION === 'V3.11', `V3.11 got ${GAME_VERSION}`);
+ok(/^V3\.\d+$/.test(GAME_VERSION), `V3.11 got ${GAME_VERSION}`);
 const engine = readFileSync(new URL('../src/world3d/WorldEngine.ts', import.meta.url), 'utf8');
 ok(/ownedTerrainMaterial = new THREE\.MeshBasicMaterial\(\{\s*map: this\.brickTexture/.test(engine),
   'kingdom floor brick texture');

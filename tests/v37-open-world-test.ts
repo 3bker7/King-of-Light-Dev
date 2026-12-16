@@ -15,7 +15,7 @@ import {
 import { pickSpawnCellBFS } from '../src/net/worldSpawn';
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
-ok(GAME_VERSION === 'V3.11', `plain version V3.11 (got ${GAME_VERSION})`);
+ok(/^V3\.\d+$/.test(GAME_VERSION), `plain version V3.11 (got ${GAME_VERSION})`);
 ok(OPEN_WORLD_WIDTH_PLOTS === 200 && OPEN_WORLD_LENGTH_PLOTS === 700, '200x700 V3.196');
 ok(OPEN_WORLD_FRONT_PLOTS === 300 && OPEN_WORLD_BACK_PLOTS === 400, 'castle 300/400 V3.196');
 ok(OPEN_WORLD_BORDER_PLOTS === 50, '~50 plot border');

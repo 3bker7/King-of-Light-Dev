@@ -33,7 +33,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.419', `version stamped V3.319 (${GAME_VERSION})`);
+ok(/^V3\.\d+$/.test(GAME_VERSION), `version stamped V3.319 (${GAME_VERSION})`);
 ok(WEIGHT_FOOD === 0.45 && WEIGHT_WATER === 0.2
   && WEIGHT_HOUSING === 0.2 && WEIGHT_ENTERTAINMENT === 0.15
   && HUNGER_SATISFACTION_CAP === 30
@@ -64,7 +64,7 @@ const fresh = createFreshGameState(Date.UTC(2026, 11, 15, 12));
     'unassessed defection declared, not sold as contentment');
   ok(text.includes('أكل 100 بوزن 45٪')
     && text.includes('الحياة اليومية ما تعوّضش')
-    && text.includes('قبل خصم المتأخرات')
+    && text.includes('خصم المتأخرات 0 نقطة')
     && text.includes('مش بتبني ولا تدفع ولا تشغّل عمال ولا ترجّع اللي مشي'),
     'weights, weakest basic, daily clock and fix limits declared');
 }

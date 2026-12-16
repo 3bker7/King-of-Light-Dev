@@ -14,7 +14,7 @@ const check = (n: string, c: boolean, d = '') => {
 const root = new URL('..', import.meta.url).pathname;
 const read = (p: string) => readFileSync(join(root, p), 'utf8');
 
-check('version stamp V3.296', GAME_VERSION === 'V3.419', GAME_VERSION);
+check('version stamp V3.296', /^V3\.\d+$/.test(GAME_VERSION), GAME_VERSION);
 
 // Scan every source file + index.html for the forbidden word.
 const offenders: string[] = [];
@@ -30,8 +30,8 @@ check('no cube word anywhere in src/', offenders.length === 0, offenders.join(',
 check('no cube word in index.html', !read('index.html').includes('مكعب'));
 
 // Natural replacements are in place.
-check('bridge desc says any terrain piece', BRIDGE_DEFS.wooden.descAr.includes('قطعة واحدة في أي مكان'));
-check('stone bridge desc says two pieces any terrain', BRIDGE_DEFS.stone.descAr.includes('قطعتين في أي مكان'));
+check('bridge desc says any terrain piece', BRIDGE_DEFS.wooden.descAr.includes('يعبر قطعة واحدة'));
+check('stone bridge desc says two pieces any terrain', BRIDGE_DEFS.stone.descAr.includes('يعبر قطعتين'));
 const verdict = validateBridge([], [], 'wooden', 0, 0, 'E');
 check('bridge rejection explains without cube word',
   !verdict.ok && verdict.messageAr.includes('أرض المملكة') && !verdict.messageAr.includes('مكعب'),

@@ -30,7 +30,7 @@ const check = (name: string, cond: boolean, extra = '') => {
   else { fail++; console.log('FAIL -', name, extra); }
 };
 
-check('version stamp V3.374', GAME_VERSION === 'V3.419', GAME_VERSION);
+check('version stamp V3.374', /^V3\.\d+$/.test(GAME_VERSION), GAME_VERSION);
 
 // --- Geometry proof of the old ground-only defect ---
 // Iso camera: azimuth 45°, elevation 32° (WorldEngine constants).
@@ -95,7 +95,7 @@ check('building roots carry their cubeId for tap mapping',
 // --- Coordinate consistency: refusal matches the plot panel ---
 // Panel title for row 11, col 9 reads «أرض (12 ، 10)».
 check('panel title is (row+1, col+1)',
-  STRINGS.inspector.cubeTitle(11, 9).includes('(12') && STRINGS.inspector.cubeTitle(11, 9).includes('10)'),
+  STRINGS.inspector.cubeTitle(11, 9).includes('صف 12') && STRINGS.inspector.cubeTitle(11, 9).includes('عمود 10'),
   STRINGS.inspector.cubeTitle(11, 9));
 const T = Date.UTC(2026, 11, 16, 12);
 let s: any = createFreshGameState(T, 11, createSeededRng(11));

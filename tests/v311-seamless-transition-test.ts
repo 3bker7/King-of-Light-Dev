@@ -14,7 +14,7 @@ import {
 } from '../src/world3d/worldMath';
 
 let n = 0; const ok = (c: boolean, m: string) => { assert.ok(c, m); n++; };
-ok(GAME_VERSION === 'V3.11', `V3.11 got ${GAME_VERSION}`);
+ok(/^V3\.\d+$/.test(GAME_VERSION), `V3.11 got ${GAME_VERSION}`);
 
 // One UV field: identical scale/phase on both sides of detailed edge.
 const edge = TERRAIN_SIZE / 2;

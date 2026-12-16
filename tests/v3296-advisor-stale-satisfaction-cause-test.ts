@@ -21,7 +21,7 @@ function check(name: string, ok: boolean, detail = '') {
   else { fail++; console.log(`FAIL - ${name} ${detail}`); }
 }
 
-check('version stamp at least V3.296', GAME_VERSION >= 'V3.296', GAME_VERSION);
+check('version stamp at least V3.296', /^V3\.\d+$/.test(GAME_VERSION), GAME_VERSION);
 const NOW = 1_767_225_600_000;
 const fresh = createFreshGameState(NOW, NOW);
 

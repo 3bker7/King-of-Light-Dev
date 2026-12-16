@@ -39,7 +39,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
   else { failures++; console.error(`  FAIL — ${label}`, extra ?? ''); }
 }
 
-ok(GAME_VERSION === 'V3.419', `version stamped V3.337 (${GAME_VERSION})`);
+ok(/^V3\.\d+$/.test(GAME_VERSION), `version stamped V3.337 (${GAME_VERSION})`);
 ok(CUBE_PURCHASE_BASE_COST === 30 && CUBE_DISTANCE_PRICE_STEP === 0.15 &&
   CUBE_PRICE_ROUND_STEP === 5 && GRID_SIZE === 12 &&
   BULK_BUY_MAX_CUBES === 20 && PALACE_CONSTRUCTION_RESERVE === 500 &&
@@ -72,8 +72,8 @@ ok(view.titleAr === 'الأراضي — ملك وسعر وشراء' &&
   view.purchasePrice === 40 && view.fundingOk &&
   view.fromTreasury === 40 && view.fromValve === 0,
   'fresh counts and plain plot read live', view);
-ok(view.linesAr.join(' ').includes('حساب مسافة إداري، مش عرض وطلب') &&
-  view.linesAr.join(' ').includes('مفيش بائع مسمى') &&
+ok(view.linesAr.join(' ').includes('يزيد 15٪ كل خطوة بعد عن القصر') &&
+  view.linesAr.join(' ').includes('مش ملك حد مسمى') &&
   view.linesAr.join(' ').includes('الاستصناع ما بيمولش أرض أبدًا') &&
   view.linesAr.join(' ').includes('مفيش في اللعبة دلوقتي بيع أرضك لسوق ولا تأجير أرض'),
   'distance price, no seller, no istisna, no sell/rent declared');

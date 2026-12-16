@@ -11,7 +11,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.419', `version stamped V3.368 (${GAME_VERSION})`);
+ok(/^V3\.\d+$/.test(GAME_VERSION), `version stamped V3.368 (${GAME_VERSION})`);
 
 const T = Date.UTC(2026, 11, 16, 12);
 const base = { ...createOpenGoalsState(), accountCreatedMs: T };

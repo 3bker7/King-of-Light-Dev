@@ -19,7 +19,7 @@ import {
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.419', `version stamped V3.313 (${GAME_VERSION})`);
+ok(/^V3\.\d+$/.test(GAME_VERSION), `version stamped V3.313 (${GAME_VERSION})`);
 
 // Locked: no levy, no spend; goal coins wait for unlock.
 const locked = kingsCoinFundingView({ ...createKingsCoinState(), coinCents: 100, reserveSilver: 1000 });

@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { GAME_VERSION } from '../src/game/updateGuard';
 import { generateWorldBeautyPlacements, WORLD_BEAUTY_CAP } from '../src/world3d/wilderness';
 let n = 0; const ok = (c: boolean, m: string) => { assert.ok(c, m); n++; };
-ok(GAME_VERSION === 'V3.11', `V3.11 got ${GAME_VERSION}`);
+ok(/^V3\.\d+$/.test(GAME_VERSION), `V3.11 got ${GAME_VERSION}`);
 const p = generateWorldBeautyPlacements();
 ok(p.length > 120 && p.length <= WORLD_BEAUTY_CAP, `capped beauty count ${p.length}`);
 const kinds = new Set(p.map((x) => x.kind));

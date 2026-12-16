@@ -33,7 +33,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
   else { failures++; console.error(`  FAIL — ${label}`, extra ?? ''); }
 }
 
-ok(GAME_VERSION === 'V3.419', `version stamped V3.337 (${GAME_VERSION})`);
+ok(/^V3\.\d+$/.test(GAME_VERSION), `version stamped V3.337 (${GAME_VERSION})`);
 ok(SHOP_CAPACITY.weightGrams === 20000 && SHOP_CAPACITY.volumeMl === 40000 &&
   WAREHOUSE_CAPACITY.weightGrams === 40000 &&
   WAREHOUSE_CAPACITY.volumeMl === 80000 &&

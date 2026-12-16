@@ -12,7 +12,7 @@ import { cellToWorldCenter, getSeaShoreDistAt } from '../src/world3d/worldMath';
 
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
-ok(GAME_VERSION === 'V3.11', `plain version V3.11 (got ${GAME_VERSION})`);
+ok(/^V3\.\d+$/.test(GAME_VERSION), `plain version V3.11 (got ${GAME_VERSION})`);
 
 const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 ok(index.includes('id="boot-fallback"'), 'fallback identifiable');

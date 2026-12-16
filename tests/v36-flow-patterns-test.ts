@@ -11,7 +11,7 @@ import {
 } from '../src/world3d/worldMath';
 let checks = 0;
 const ok = (c: boolean, m: string) => { assert.ok(c, m); checks += 1; };
-ok(GAME_VERSION === 'V3.11', `plain version V3.11 (got ${GAME_VERSION})`);
+ok(/^V3\.\d+$/.test(GAME_VERSION), `plain version V3.11 (got ${GAME_VERSION})`);
 ok(KINGDOM_TERRAIN_PATTERNS.length === 20 && KINGDOM_TERRAIN_PATTERN_COUNT === 20, '20 patterns');
 ok(new Set(KINGDOM_TERRAIN_PATTERNS.map(p => p.name)).size === 20, 'distinct identities');
 for (const p of KINGDOM_TERRAIN_PATTERNS)

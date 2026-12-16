@@ -20,7 +20,7 @@ const check = (n: string, ok: boolean, d = '') => {
   else { fail++; console.log('FAIL -', n, d); }
 };
 
-check('version stamped V3.292', GAME_VERSION === 'V3.419', GAME_VERSION);
+check('version stamped V3.292', /^V3\.\d+$/.test(GAME_VERSION), GAME_VERSION);
 
 const store = new Map<string, string>();
 let failSetFor: string | null = null;

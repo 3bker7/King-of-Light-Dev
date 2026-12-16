@@ -18,7 +18,7 @@ const ok = (cond: boolean, name: string) => {
   }
 };
 
-ok(GAME_VERSION === 'V3.419', 'version stamp V3.403');
+ok(/^V3\.\d+$/.test(GAME_VERSION), 'version stamp V3.403');
 
 const closed = { objectivesOpen: false, provincesOpen: false, openBuildCategory: null } as const;
 
@@ -69,7 +69,7 @@ ok(prov !== null && lastPanelLabelAr(prov) === 'الولايات والقرى', 
 // Wiring: fixed side button, short Egyptian label, Escape untouched.
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
 ok(app.includes('ارجع: {lastPanelLabelAr(lastPanel)}'), 'side button named ارجع');
-ok(app.includes('fixed left-0 top-1/2'), 'fixed on the side edge');
+ok(app.includes('fixed left-3 bottom-') && app.includes('rounded-full'), 'floating pill, not side edge (owner rejected edge)');
 ok(app.includes('handleSideReturn'), 'button reopens the remembered panel');
 ok(app.includes('panelJustClosed(prevPanelsRef.current'), 'close transitions tracked');
 

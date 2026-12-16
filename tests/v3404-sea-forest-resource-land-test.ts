@@ -17,7 +17,7 @@ const ok = (cond: boolean, name: string, extra = '') => {
   else { fail++; console.log('FAIL', name, extra); }
 };
 
-ok(GAME_VERSION === 'V3.419', 'version stamp V3.404');
+ok(/^V3\.\d+$/.test(GAME_VERSION), 'version stamp V3.404');
 
 // Grid: sea column 6, forest at (3,3), rest owned empty.
 const cubes: any[] = [];

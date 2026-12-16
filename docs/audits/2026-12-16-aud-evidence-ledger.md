@@ -1,0 +1,40 @@
+# AUD evidence ledger — 2026-12-16 (dev V3.434, public V0.08 fixed)
+
+Rule: an AUD item closes only with complete acceptance evidence.
+A green suite, a push, or a matching bundle is not closure.
+**Finally closed: 0/24.** This ledger names, per item, the strongest
+evidence that exists and the exact acceptance still missing, so
+nobody has to re-derive it or over-claim it.
+
+| ID | Strongest evidence so far | Acceptance still missing |
+|---|---|---|
+| AUD-01 | Capped deposits live on dev (V3.290), emulator two-account proof 20/20, ledger conservation | Server authority for silver source; owner two-account phone proof |
+| AUD-02 | Escrow stock guarantee, caps 240 units/day, emulator proof | Server ownership proof for stock; phone proof |
+| AUD-03 | World-bourse writes closed; local bourse only | Server day authority or permanent closed decision recorded |
+| AUD-04 | Rules published 2026-12-15, indexes Enabled 2026-12-16, release gate fingerprints candidate `8d6a81fc` | Byte-hash of published rules; owner word on candidate rules |
+| AUD-05 | Curated suite + runner; CI workflow prepared `docs/ci/ci.yml` (V3.432) | Publish workflow (Workflows permission) and see a green run |
+| AUD-06 | Fresh-kingdom anchor test; satisfaction floor law | Owner phone proof of first minutes |
+| AUD-07 | Population single-source slices; registry/housing fixes to V3.423 | Instinct retest + owner device proof |
+| AUD-08 | Gold ledger reconciliation V3.375; absence fixes V3.358/V3.417 | Owner proof; old folded totals remain named, not invented |
+| AUD-09 | Click-target slices V3.373–V3.407; Instinct person-card pass V3.409 | Owner phone/computer proof at his viewport |
+| AUD-10 | No-reload-mid-play V3.408; Instinct 12.6 connected min, zero reload despite deploy | Full 30-minute connected session proof |
+| AUD-11 | Advisor/tip activation V3.411/V3.423; locked-state honesty slices | Full sweep retest by Instinct on current dev |
+| AUD-12 | Bourse partial-fill honesty V3.392; world writes closed | Anti-forgery volume authority; named-seller world proof |
+| AUD-13 | Emulator: second account cannot read ledger/wallet/escrow/claims | Live two-account proof on dev |
+| AUD-14 | Visa-origin candidate V3.351, emulator 12/12, unpublished | Owner word to publish candidate rules; server departure record |
+| AUD-15 | Declared design limit; save v3 gate + checksum export V3.415/V3.425/V3.428 | Server-side save authority or accepted-limit owner decision |
+| AUD-16 | Client App Check conditional init; runbook V3.433 | Site key in build env, metrics, Enforce, no-token REST 403 proof |
+| AUD-17 | Developer identity single account, documented | Second admin / recovery path owner decision |
+| AUD-18 | Market cursor pagination V3.249; indexes enabled | Bounded-read audit on live data at scale |
+| AUD-19 | Local funnel keys exist | Retention measurement design + privacy decision |
+| AUD-20 | Boot watchdog/timeout V3.404/V3.405/V3.408; bundle gates | Weak-phone (Redmi 13) measured proof by owner |
+| AUD-21 | UI guards portrait/landscape/laptop V3.429; header fold/drag | Accessibility pass with real device + owner proof |
+| AUD-22 | README/CI honesty tests; release manifest SHA V3.430 | Dependency debt removal in clean checkout; docs sweep |
+| AUD-23 | Referral replaces invite code, gated V3.364 | Candidate rules publish + two-account referral proof |
+| AUD-24 | Monetization red lines recorded; diamonds balance, no spend | Owner launch/monetization decision (future, not a defect) |
+
+Owner-only blockers, plainly: candidate Firebase rules word
+(AUD-04/14/23), CI Workflows permission (AUD-05), App Check console
+steps (AUD-16), two-account market/referral phone proof
+(AUD-01/02/13/23), Mohamed entering the publishing version (visit
+clothing), and device proof for the player-visible fixes.

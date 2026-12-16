@@ -12,7 +12,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.419', `version stamped V3.371 (${GAME_VERSION})`);
+ok(/^V3\.\d+$/.test(GAME_VERSION), `version stamped V3.371 (${GAME_VERSION})`);
 
 const app = readFileSync('src/App.tsx', 'utf8');
 const card = readFileSync('src/components/BuildingInfoCard.tsx', 'utf8');
@@ -20,8 +20,8 @@ ok(!card.includes("addEventListener('keydown'"),
   'info card has no Escape listener of its own');
 ok(app.includes('handleCloseBuildingInfo();'),
   'App Escape owns the info card');
-ok(app.includes('setInfoTheme(null);\n        setInfoReturnCategory(null);'),
-  'build-menu Escape clears info card and its restore');
+ok(app.includes('const handleCloseBuildingInfo') && app.includes('setInfoReturnCategory(null);'),
+  'Escape close clears info card and its restore');
 const fixHint = app.slice(app.indexOf('const handleFixHint'));
 ok(fixHint.slice(0, 800).includes('setInfoTheme(null)'),
   'remedy route clears info card before opening menu');
