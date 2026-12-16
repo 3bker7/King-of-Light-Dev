@@ -5090,6 +5090,8 @@ export function createBuildingVisual(
 ): BuildingVisualHandle {
   const footprint = THEMES[themeId].footprint;
   const root = new THREE.Group();
+  // V3.374: tap raycasts map a hit building mesh back to its plot.
+  root.userData.cubeId = cubeId;
 
   // WP1 Grounding: packed-earth foundation patch + fake AO blob shadow disc under every building
   const foundation = new THREE.Mesh(

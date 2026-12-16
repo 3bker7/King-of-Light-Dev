@@ -12,7 +12,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.373', `version stamped V3.372 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.374', `version stamped V3.372 (${GAME_VERSION})`);
 
 const T = Date.UTC(2026, 11, 16, 12);
 const fresh: any = createFreshGameState(T, 11, createSeededRng(11));
@@ -41,7 +41,7 @@ const r: any = gameReducer({ ...fresh, gold: 1000000 },
   { type: 'PLACE_THEME', cubeId: target.id, themeId: 'house' });
 const last = r.toasts.at(-1);
 if (last.kind === 'placement-refusal') {
-  ok(last.message.includes(`أرض ${target.col + 1}،${target.row + 1}`),
+  ok(last.message.includes(`أرض ${target.row + 1}،${target.col + 1}`),
     'refusal carries plot coordinates', last.message);
 } else {
   ok(last.tone === 'success', 'acceptance announced instead');

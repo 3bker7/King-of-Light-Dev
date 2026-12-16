@@ -39,7 +39,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
   else { failures++; console.error(`  FAIL — ${label}`, extra ?? ''); }
 }
 
-ok(GAME_VERSION === 'V3.373', `version stamped V3.337 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.374', `version stamped V3.337 (${GAME_VERSION})`);
 ok(CUBE_PURCHASE_BASE_COST === 30 && CUBE_DISTANCE_PRICE_STEP === 0.15 &&
   CUBE_PRICE_ROUND_STEP === 5 && GRID_SIZE === 12 &&
   BULK_BUY_MAX_CUBES === 20 && PALACE_CONSTRUCTION_RESERVE === 500 &&

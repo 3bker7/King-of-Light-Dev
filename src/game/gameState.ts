@@ -4526,7 +4526,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           ...state,
           toasts: appendToasts(state.toasts, [
             createToast(
-              `${check.messageAr ?? STRINGS.toasts.occupiedPlacement} (أرض ${cube.col + 1}،${cube.row + 1})`,
+              `${check.messageAr ?? STRINGS.toasts.occupiedPlacement} (أرض ${cube.row + 1}،${cube.col + 1})`,
               'warning',
               undefined,
               'placement-refusal'
@@ -4770,7 +4770,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           ...state,
           toasts: appendToasts(state.toasts, [
             createToast(
-              `${check.messageAr ?? STRINGS.toasts.occupiedPlacement} (أرض ${cube.col + 1}،${cube.row + 1})`,
+              `${check.messageAr ?? STRINGS.toasts.occupiedPlacement} (أرض ${cube.row + 1}،${cube.col + 1})`,
               'warning',
               undefined,
               'placement-refusal'
@@ -5344,7 +5344,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       if (skipped.length > 0) {
         const named = skipped.slice(0, 3).map((sk) => {
           const c = state.cubes[sk.cubeId];
-          const where = c ? `(${c.row} ، ${c.col})` : `رقم ${sk.cubeId}`;
+          const where = c ? `(${c.row + 1} ، ${c.col + 1})` : `رقم ${sk.cubeId}`;
           return `أرض ${where} — ${sk.reasonAr}`;
         });
         const rest = skipped.length - named.length;

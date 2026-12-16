@@ -108,6 +108,7 @@ import {
 } from './textures';
 import { WildernessProps } from './wilderness';
 import { pickAlertBadgeAtScreenPoint } from './alertBadgePick';
+import { pickNearestTapTarget, type TapTargetHit } from './tapTargetPick';
 import {
   buildOrganicLoopShape,
   buildOrganicShoreLoop,
@@ -4590,7 +4591,10 @@ export class WorldEngine {
     return true;
   }
 
-  private raycastCitizenAtClient(clientX: number, clientY: number): number | null {
+  private raycastCitizenAtClient(
+    clientX: number,
+    clientY: number
+  ): TapTargetHit | null {
     if (!this.setRayFromClient(clientX, clientY)) return null;
     const hits = this.raycaster.intersectObjects(
       this.peopleAgents.group.children,
@@ -4611,7 +4615,53 @@ export class WorldEngine {
         obj = obj.parent;
       }
       if (!hidden && agentId !== null) {
-        return agentId;
+        return { kind: 'citizen', id: agentId, distance: hits[i].distance };
+      }
+    }
+    return null;
+  }
+
+  /**
+   * V3.374 (owner defect): a building tap used to resolve only
+   * against the ground plane, so aiming at the upper part of a tall
+   * building opened the plot BEHIND it. Raycast the building meshes
+   * themselves and map the hit back to its plot. Foundation/shadow
+   * discs and sprites are excluded: they spill past the plot and
+   * would steal a neighbour's tap.
+   */
+  private raycastBuildingAtClient(
+    clientX: number,
+    clientY: number
+  ): TapTargetHit | null {
+    if (!this.setRayFromClient(clientX, clientY)) return null;
+    const hits = this.raycaster.intersectObjects(
+      this.buildingsGroup.children,
+      true
+    );
+    for (let i = 0; i < hits.length; i++) {
+      const hitObject = hits[i].object;
+      if (
+        !(hitObject instanceof THREE.Mesh) ||
+        hitObject.name === 'groundFoundation' ||
+        hitObject.name === 'groundBlobShadow'
+      ) {
+        continue;
+      }
+      let obj: THREE.Object3D | null = hitObject;
+      let cubeId: number | null = null;
+      let hidden = false;
+      while (obj) {
+        if (!obj.visible) {
+          hidden = true;
+          break;
+        }
+        if (cubeId === null && typeof obj.userData.cubeId === 'number') {
+          cubeId = obj.userData.cubeId;
+        }
+        obj = obj.parent;
+      }
+      if (!hidden && cubeId !== null) {
+        return { kind: 'building', id: cubeId, distance: hits[i].distance };
       }
     }
     return null;
@@ -4882,13 +4932,28 @@ export class WorldEngine {
         return;
       }
 
-      // If not placing a building, test citizens, then floating price tags, then ground cells
+      // V3.374 (owner defect): the tap opens the visible thing aimed
+      // at. Person and building meshes are both raycast and the
+      // NEARER hit wins — a person in front of a building no longer
+      // steals its tap from behind, and aiming at a tall building
+      // no longer opens the plot hidden behind it. With a build
+      // tool armed, the building's own plot is the placement target
+      // for the same reason. Ground is only the fallback.
+      const buildingHit = this.raycastBuildingAtClient(e.clientX, e.clientY);
       if (!this.latestState?.activeBuildTheme && this.onCitizenClick) {
-        const agentId = this.raycastCitizenAtClient(e.clientX, e.clientY);
-        if (agentId !== null) {
-          this.onCitizenClick(agentId);
+        const citizenHit = this.raycastCitizenAtClient(e.clientX, e.clientY);
+        const target = pickNearestTapTarget(citizenHit, buildingHit);
+        if (target?.kind === 'citizen') {
+          this.onCitizenClick(target.id);
           return;
         }
+        if (target?.kind === 'building') {
+          this.onCubeClick(target.id);
+          return;
+        }
+      } else if (buildingHit !== null) {
+        this.onCubeClick(buildingHit.id);
+        return;
       }
 
       const tagCubeId = this.raycastPurchasableTagAtClient(e.clientX, e.clientY);
