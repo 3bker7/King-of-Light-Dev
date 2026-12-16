@@ -13,7 +13,7 @@ const check = (n: string, c: boolean, d = '') => {
 };
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
-check('version stamp V3.296', GAME_VERSION === 'V3.366', GAME_VERSION);
+check('version stamp V3.296', GAME_VERSION === 'V3.367', GAME_VERSION);
 
 const card = read('src/components/MaterialRequirementsCard.tsx');
 const view = read('src/game/materialRequirements.ts');
@@ -24,7 +24,7 @@ check('level-1 branch explains level-2 opening',
 check('all four routes named for level 1',
   ['بناء المنتج', 'شراء فوري من البورصة', 'طلب سوق بضمان', 'طلب تحالف مسجل']
     .every((t) => view.includes(t)));
-check('level-1 branch: chip opens four routes, buy/publish locked (V3.366)',
+check('level-1 branch: chip opens four routes, buy/publish locked (V3.367)',
   (() => {
     const start = card.indexOf('if (level < 2 && !isDeveloper) {');
     const end = card.indexOf('const missingItems', start);

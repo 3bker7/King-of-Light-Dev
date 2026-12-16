@@ -2065,7 +2065,24 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      if (adviceNoticeAr) {
+      if (
+        activeBuildTheme !== null ||
+        openBuildCategory !== null ||
+        inspectedShortTheme !== null
+      ) {
+        // V3.367: Escape closes the build menu/tool FIRST, before
+        // any layer behind it (Instinct: after the wheat-farm alert
+        // remedy opened the menu, Escape left the mill armed — the
+        // remedy had armed it and a layer behind ate the press).
+        // One press: menu closed, tool down, nothing armed.
+        setActiveBuildTheme(null);
+        setInspectedShortTheme(null);
+        setOpenBuildCategory(null);
+        setPulsingTheme(null);
+        setPendingLandBuild(null);
+        setSelectedCubeId(null);
+        setKingdomCardOpen(false);
+      } else if (adviceNoticeAr) {
         setAdviceNoticeAr(null);
       } else if (hudDetail) {
         setHudDetail(null);
@@ -2100,22 +2117,6 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         setSelectedCitizenId(null);
         setFollowCitizenId(null);
         setCitizenInfo(null);
-      } else if (
-        activeBuildTheme !== null ||
-        openBuildCategory !== null ||
-        inspectedShortTheme !== null
-      ) {
-        // V3.365: Escape exits build mode FIRST and always — after
-        // a success and after a refusal alike (Instinct: it exited
-        // after success but not after refusal, because the cube
-        // card / land offer ate the presses). One press, tool down.
-        setActiveBuildTheme(null);
-        setInspectedShortTheme(null);
-        setOpenBuildCategory(null);
-        setPulsingTheme(null);
-        setPendingLandBuild(null);
-        setSelectedCubeId(null);
-        setKingdomCardOpen(false);
       } else if (selectedCubeId !== null || kingdomCardOpen) {
         setSelectedCubeId(null);
         setKingdomCardOpen(false);
@@ -2574,7 +2575,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   };
 
   // Element 5.2: Objectives smart navigation — every build_* objective
-  // jumps into placement with its building preselected (the objectives
+  // opens the build menu with its building pulsed (V3.367: no arming) (the objectives
   // list is a first-class deep-link source; no objective is a dead label).
   const handleSelectObjective = (objectiveId: string) => {
     setObjectivesOpen(false);
@@ -2588,7 +2589,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setCitizenInfo(null);
       setKingdomCardOpen(false);
       setOpenBuildCategory(THEMES[targetTheme].category ?? 'food');
-      setActiveBuildTheme(targetTheme);
+      // V3.367: a deep link opens and pulses the card; arming is
+      // only the player's explicit press on the card itself.
+      setActiveBuildTheme(null);
       setPulsingTheme(targetTheme);
 
       const emptyOwned = findNearestCube(
@@ -2653,7 +2656,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     dispatch({ type: 'DISMISS_TOAST', id: toast.id });
   };
 
-  // Element 5.4: Inspector shortage fix button -> arm producer & fly to rocky cell for mines
+  // Element 5.4: Inspector shortage fix button -> open/pulse producer card (no arming) & fly to rocky cell for mines
   const handleFixHint = (producerTheme: ThemeId) => {
     const def = THEMES[producerTheme];
     setSelectedCubeId(null);
@@ -2662,13 +2665,15 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setCitizenInfo(null);
     setKingdomCardOpen(false);
     setOpenBuildCategory(def.category);
-    // V3.325: alert/advisor fix routes arm like the build menu —
-    // level lock and materials gate selection, treasury gold alone
-    // does not (placement funding judges the derived cost).
+    // V3.367: alert/advisor/material fix routes open the menu and
+    // pulse the producer card — they never arm the tool (Instinct:
+    // «ابنِ طاحونة» left the mill armed behind the menu). Arming
+    // is only the player's explicit press on the card; a locked or
+    // short-materials card opens its named reason instead.
     const canArm =
       resolveLevelGate(def.unlockLevel, mainObjectiveLevel, isDeveloperModeActive).open &&
       checkMaterialCosts(state.warehouse, producerTheme, mainObjectiveLevel).ok;
-    setActiveBuildTheme(canArm ? producerTheme : null);
+    setActiveBuildTheme(null);
     setInspectedShortTheme(canArm ? null : producerTheme);
     setPulsingTheme(producerTheme);
 
@@ -2739,7 +2744,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     dispatch({ type: 'DEMOLISH_THEME', cubeId, slot });
   };
 
-  // Element 7 & 9: Housing fax "ابنِ بيتاً" CTA -> close overlay, arm house (or show material card), focus land
+  // Element 7 & 9: Housing fax "ابنِ بيتاً" CTA -> close overlay, open/pulse house card (no arming; or show material card), focus land
   const handleBuildHouseFromFax = () => {
     setOpenOfficeTab(null);
     setSelectedCubeId(null);
@@ -2753,7 +2758,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     const canArm =
       resolveLevelGate(houseDef.unlockLevel, mainObjectiveLevel, isDeveloperModeActive).open &&
       checkMaterialCosts(state.warehouse, 'house', mainObjectiveLevel).ok;
-    setActiveBuildTheme(canArm ? 'house' : null);
+    // V3.367: same law — open and pulse, never arm from the fax.
+    setActiveBuildTheme(null);
     setInspectedShortTheme(canArm ? null : 'house');
     setPulsingTheme('house');
 

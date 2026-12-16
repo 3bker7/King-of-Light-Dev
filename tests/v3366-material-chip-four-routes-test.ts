@@ -1,4 +1,4 @@
-// V3.366 — Instinct on V3.364: the material chip «الطوب 0/1 —
+// V3.367 — Instinct on V3.364: the material chip «الطوب 0/1 —
 // اختر طريقة الحصول» pressed and opened nothing (level-1 chips
 // were spans), and market/alliance routes were explanation text
 // with no button while the panel said «اختر طريقة الحصول».
@@ -15,7 +15,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.366', `version stamped V3.366 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.367', `version stamped V3.367 (${GAME_VERSION})`);
 
 const card = readFileSync('src/components/MaterialRequirementsCard.tsx', 'utf8');
 const level1 = card.slice(

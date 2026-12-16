@@ -27,7 +27,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.366', `version stamped V3.356 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.367', `version stamped V3.356 (${GAME_VERSION})`);
 
 const T = Date.UTC(2026, 11, 16, 12);
 const keys = openGoalPeriodKeys(T);
@@ -70,7 +70,7 @@ for (const id of ['alliance']) {
 const withCode = { ...base(), inviteCodePending: 'FRIEND1' };
 ok(byId(withCode, 'invite-code')!.natureAr.includes('انتهى')
   && !byId(base(), 'invite-friend'),
-  'old invite cards ended (V3.366 referral replaced them)');
+  'old invite cards ended (V3.367 referral replaced them)');
 // Plain period goals name their period and expiry.
 ok(byId(base(), 'collect-month35')!.natureAr.startsWith('شهري'),
   'collect-month35 monthly declared');

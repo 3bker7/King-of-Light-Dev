@@ -33,7 +33,7 @@ const check = (n: string, c: boolean, d = '') => {
   console.log(`${c ? 'ok' : 'FAIL'} - ${n}${c ? '' : ' ' + d}`);
 };
 
-check('version stamped V3.292', GAME_VERSION === 'V3.366', GAME_VERSION);
+check('version stamped V3.292', GAME_VERSION === 'V3.367', GAME_VERSION);
 
 const s: any = createFreshGameState(3);
 const citizen = (wealth: number) => ({

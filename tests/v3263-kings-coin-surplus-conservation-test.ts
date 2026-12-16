@@ -29,7 +29,7 @@ const check = (n: string, c: boolean, d = '') => {
   console.log(`${c ? 'ok' : 'FAIL'} - ${n}${c ? '' : ' ' + d}`);
 };
 
-check('version stamped V3.292', GAME_VERSION === 'V3.366', GAME_VERSION);
+check('version stamped V3.292', GAME_VERSION === 'V3.367', GAME_VERSION);
 
 const coin0 = { ...createKingsCoinState(), unlocked: true, rankIndex: 0 };
 const boundary = (treasuryValueSilver: number, treasuryPurseSilver: number, monthlyOutflowSilver = 1000) =>

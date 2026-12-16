@@ -21,7 +21,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
   else { failures++; console.error(`  FAIL — ${label}`, extra ?? ''); }
 }
 
-ok(GAME_VERSION === 'V3.366', `version stamped V3.329 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.367', `version stamped V3.329 (${GAME_VERSION})`);
 ok(formatExactSilverAr(1234.5) === '12 ذهب و34.5 فضة' &&
   formatExactSilverAr(1200) === '12 ذهب' &&
   formatExactSilverAr(34.5) === '34.5 فضة' &&

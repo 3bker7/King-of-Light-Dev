@@ -1,4 +1,4 @@
-// V3.366: the invite-code system ENDED (Ahmed 2026-12-16) and the
+// V3.367: the invite-code system ENDED (Ahmed 2026-12-16) and the
 // referral link replaced it. Typing a code records nothing new and
 // never becomes ready; old pending codes end unconverted with an
 // honest announcement; a legacy ready reward still pays once on
@@ -13,7 +13,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.366', `version stamped V3.366 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.367', `version stamped V3.367 (${GAME_VERSION})`);
 
 const T = Date.UTC(2026, 11, 16, 12);
 const fresh = () => {

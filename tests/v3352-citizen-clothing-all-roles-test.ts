@@ -20,7 +20,7 @@ const check = (n: string, c: boolean, d = '') => {
   console.log(`${c ? 'ok' : 'FAIL'} - ${n}${c ? '' : ' ' + d}`);
 };
 
-check('version stamped V3.352', GAME_VERSION === 'V3.366', GAME_VERSION);
+check('version stamped V3.352', GAME_VERSION === 'V3.367', GAME_VERSION);
 
 const THEME_OF: Record<string, ThemeId | null> = {
   farmer: 'farm', fisher: 'sea', miner: 'quarry',
