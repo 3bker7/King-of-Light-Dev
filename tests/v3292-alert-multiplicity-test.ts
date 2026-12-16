@@ -79,6 +79,6 @@ const cube = (over: any = {}) => ({
   check('inspector cards every alert',
     insp.includes('alertsForCube(buildingAlerts, selectedCube.id).map'));
 }
-check('version stamp V3.296', GAME_VERSION === 'V3.355', GAME_VERSION);
+check('version stamp V3.296', GAME_VERSION === 'V3.356', GAME_VERSION);
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

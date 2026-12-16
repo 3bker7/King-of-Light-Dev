@@ -762,6 +762,12 @@ export interface OpenGoalRequirement {
 }
 export interface OpenGoalCard {
   id: string; period: OpenGoalPeriod; labelAr: string;
+  /** V3.356: the goal's true nature on its own card — period
+   *  goals reset/expire, lifetime cumulative never does, social
+   *  goals wait for trusted verification. The challenge tab mixes
+   *  all three and the monthly tab holds a cumulative goal, so
+   *  the tab name alone misleads. */
+  natureAr: string;
   progress: number | null; target: number; rewardAr: string;
   claimed: boolean; optional?: boolean;
   /** Completed, waiting for the player's press (Ahmed 2026-12-15). */
@@ -791,13 +797,20 @@ export function openGoalCards(
   const has = (id: string) => s.claimed.includes(id);
   const playedMin = playedMsToday === undefined
     ? null : Math.floor(Math.max(0, playedMsToday) / 60000);
+  const PERIOD_NATURE: Record<OpenGoalPeriod, string> = {
+    daily: 'يومي — بيتصفّر ويضيع آخر اليوم لو ما استلمتوش',
+    weekly: 'أسبوعي — بيتصفّر ويضيع آخر الأسبوع لو ما استلمتوش',
+    monthly: 'شهري — بيتصفّر ويضيع آخر الشهر لو ما استلمتوش',
+    challenge: 'تحدي — طبيعته مكتوبة على البطاقة',
+  };
   const card = (
     id: string, period: OpenGoalPeriod, labelAr: string,
     progress: number | null, target: number,
     rewards: Array<[OpenGoalRewardKind, number]>,
     optional = false,
     extraRequirements: OpenGoalRequirement[] = [],
-    progressLabelAr = 'التقدم'
+    progressLabelAr = 'التقدم',
+    natureAr = PERIOD_NATURE[period]
   ): OpenGoalCard => {
     const claimed = has(id);
     const ready = !claimed && pruneExpiredReady(s.ready, nowMs).includes(id);
@@ -812,7 +825,7 @@ export function openGoalCards(
       kind, amount, labelAr: REWARD_LABEL[kind](amount),
     }));
     return {
-      id, period, labelAr, progress: shown, target,
+      id, period, labelAr, natureAr, progress: shown, target,
       rewardAr: chips.map((c) => c.labelAr).join(' و'),
       claimed, optional, percent, remaining,
       ready, claimIds: ready ? [id] : [],
@@ -853,6 +866,17 @@ export function openGoalCards(
   const loginReq = (days: number) =>
     req(`أيام الدخول هذا الشهر`, monthLoginDays, days);
   const selectedDaily = todaysDailyGoalIds(s, D);
+  // V3.356: a stale stored day/week is last period's progress —
+  // the daily/weekly cards show the new period at zero, never a
+  // completed bar with no claim button behind it (the same class
+  // V3.311 fixed for the month; the engine resets on its next
+  // event, the card must not promise before that).
+  const dayState = s.dayKey === D ? s : {
+    ...s, collectedDay: 0, tradePlayersDay: [], dailyActions: 0,
+    dailyKinds: [], dailyKindCounts: {}, dailyLocalTrades: 0,
+    dailyContracts: 0, dailyInvestGold: 0, dailyEmployedBaseline: 0,
+  };
+  const weekCollected = s.weekKey === W ? s.collectedWeek : 0;
   const dailyCards = DAILY_GOAL_POOL
     .filter((def) => selectedDaily.includes(def.id))
     .sort((a, b) => selectedDaily.indexOf(a.id) - selectedDaily.indexOf(b.id))
@@ -863,22 +887,22 @@ export function openGoalCards(
       // claim button behind it.
       def.id === 'login'
         ? (s.dayKey === D && s.loginDaysMonth.includes(D) ? 1 : 0)
-        : def.progress(s, { employed, playedMin }),
+        : def.progress(dayState, { employed, playedMin }),
       def.target, def.rewards, def.optional ?? false, [],
       def.category === 'play' || def.id === 'play60' ? 'دقائق اللعب اليوم' : 'التقدم اليومي'
     ));
   return [
     ...dailyCards,
-    card(`collect-week:${W}`, 'weekly', 'اجمع 2000 مورد هذا الأسبوع', s.collectedWeek, 2000, [['coins', 2], ['goldPerCitizen', 1]]),
+    card(`collect-week:${W}`, 'weekly', 'اجمع 2000 مورد هذا الأسبوع', weekCollected, 2000, [['coins', 2], ['goldPerCitizen', 1]]),
     card(`collect-month35:${M}`, 'monthly', 'اجمع 35000 مورد وادخل 22 يوم', monthCollected, 35000, [['coins', 5], ['goldPerCitizen', 45]], false, [loginReq(22)], 'الموارد المجموعة'),
     card(`employ:${M}`, 'monthly', `شغّل ${monthEmploymentTarget} مواطن`, employed, monthEmploymentTarget, [['coins', 2], ['goldPerCitizen', 1]]),
-    card('invest-500', 'monthly', 'استثمر 500 ذهب في شعبك', s.investedGoldTotal, 500, [['coins', 2]]),
+    card('invest-500', 'monthly', 'استثمر 500 ذهب في شعبك', s.investedGoldTotal, 500, [['coins', 2]], false, [], 'التقدم', 'تراكمي مدى الحياة — مش بيتصفّر ولا بيضيع آخر الشهر رغم ظهوره في الشهرية، مرة واحدة'),
     // Challenge missions: the hard, rare ones — same real claims.
-    card(`collect-month50:${M}`, 'challenge', 'اجمع 50000 مورد وادخل 18 يوم', monthCollected, 50000, [['coins', 5], ['goldPerCitizen', 45], ['diamonds', 2]], false, [loginReq(18)], 'الموارد المجموعة'),
-    card(`trade-250-month:${M}`, 'challenge', 'تاجر مع 250 لاعب', monthTradePlayers, 250, [['diamonds', 3]]),
-    card('invest-2000', 'challenge', 'استثمر 2000 ذهب في شعبك', s.investedGoldTotal, 2000, [['diamonds', 1]]),
+    card(`collect-month50:${M}`, 'challenge', 'اجمع 50000 مورد وادخل 18 يوم', monthCollected, 50000, [['coins', 5], ['goldPerCitizen', 45], ['diamonds', 2]], false, [loginReq(18)], 'الموارد المجموعة', 'شهري رغم ظهوره في التحدي — بيتصفّر ويضيع آخر الشهر لو ما استلمتوش'),
+    card(`trade-250-month:${M}`, 'challenge', 'تاجر مع 250 لاعب', monthTradePlayers, 250, [['diamonds', 3]], false, [], 'التقدم', 'شهري رغم ظهوره في التحدي — بيتصفّر ويضيع آخر الشهر لو ما استلمتوش'),
+    card('invest-2000', 'challenge', 'استثمر 2000 ذهب في شعبك', s.investedGoldTotal, 2000, [['diamonds', 1]], false, [], 'التقدم', 'تراكمي مدى الحياة — مش بيتصفّر ولا بيضيع، مرة واحدة'),
     { ...card('alliance-once', 'challenge', 'انضم لتحالف فيه أكثر من 3 لاعبين', s.allianceClaimed ? 1 : 0, 1, [['diamonds', 3]]),
-      id: 'alliance', claimed: s.allianceClaimed,
+      id: 'alliance', natureAr: 'اجتماعي منتظر توثيق — مرة واحدة، مش بيتحسب من السفارات الثنائية دلوقتي', claimed: s.allianceClaimed,
       ready: !s.allianceClaimed && s.ready.includes('alliance'),
       claimIds: !s.allianceClaimed && s.ready.includes('alliance') ? ['alliance'] : [],
       percent: s.allianceClaimed || s.ready.includes('alliance') ? 100 : 0,
@@ -889,7 +913,7 @@ export function openGoalCards(
         [req('أيام دخول أفضل صديق مسجل', inviteBestFriend.loginDays, 15),
          req('أيام ساعة اللعب منها', inviteBestFriend.hourLoginDays, 15)],
         'أيام الصديق مع ساعة اللعب'),
-      id: 'invite-friend', claimed: false,
+      id: 'invite-friend', natureAr: 'اجتماعي منتظر توثيق — بلا حد، والتقدم مش بيتحسب تلقائيًا دلوقتي', claimed: false,
       ready: s.ready.some((id) => id.startsWith('invite-friend:')),
       claimIds: s.ready.filter((id) => id.startsWith('invite-friend:')),
       percent: s.ready.some((id) => id.startsWith('invite-friend:')) ? 100 : pct(inviteBest, 15),
@@ -903,6 +927,7 @@ export function openGoalCards(
           s.ready.includes('invite-code') || s.claimed.includes('invite-code') ? 1 : 0, 1,
           [['diamonds', 3], ['goldFlat', 300], ['coins', 3], ['goldPerCitizen', 3]],
           false, [], 'استخدم كود صديق من الإعدادات'),
+          natureAr: 'اجتماعي منتظر توثيق — مرة واحدة، وكتابة الكود تسجيل بس مش إكمال',
           statusAr: s.claimed.includes('invite-code') ? 'تمت المكافأة ✓'
             : s.ready.includes('invite-code') ? 'اكتمل. اضغط استلم الجائزة.'
             : s.inviteCodePending ? inviteRecordedView(s, nowMs).pendingStatusAr

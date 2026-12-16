@@ -154,8 +154,8 @@ export function Objectives({
       <div className="text-[11px] font-bold text-[#6F5C43] pb-1.5">
         {tab === 'daily' && 'أهداف اليوم. ساعة اللعب اختيارية.'}
         {tab === 'weekly' && 'هدف الأسبوع: اجمع موارد حقيقية.'}
-        {tab === 'monthly' && 'أهداف الشهر. الجائزة من خزينة المملكة.'}
-        {tab === 'challenge' && 'تحديات نادرة. الماس رصيد منحة مسجّل، مش قابل للصرف دلوقتي. تحتها أهداف مستواك وهدفك الشخصي.'}
+        {tab === 'monthly' && 'أهداف الشهر بتتصفّر وتضيع آخر الشهر، ما عدا الاستثمار التراكمي المكتوب على بطاقته. الجائزة من خزينة المملكة.'}
+        {tab === 'challenge' && 'تحديات نادرة مخلوطة: فيها شهري بيتصفّر وتراكمي واجتماعي منتظر توثيق، وطبيعة كل هدف مكتوبة على بطاقته. الماس رصيد منحة مسجّل، مش قابل للصرف دلوقتي. تحتها أهداف مستواك وهدفك الشخصي.'}
         <span className="tabular-nums-latin"> · {tabDone}/{tabCards.length}</span>
       </div>
       {(() => {
@@ -231,6 +231,7 @@ export function Objectives({
                     {c.labelAr}{c.optional && <span className="text-[#8A5F12]"> — اختياري</span>}
                   </div>
                   <div className={`text-[11px] font-bold ${c.claimed ? 'text-[#285E33]' : 'text-[#6F5C43]'}`}>{c.statusAr}</div>
+                  <div className="text-[11px] font-bold text-[#8A5F12]">{c.natureAr}</div>
                 </div>
               </div>
               {c.percent !== null && (

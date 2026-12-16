@@ -32,7 +32,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
   else { failures++; console.error(`  FAIL — ${label}`, extra ?? ''); }
 }
 
-ok(GAME_VERSION === 'V3.355', `version stamped V3.334 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.356', `version stamped V3.334 (${GAME_VERSION})`);
 ok(CLINIC_MEDICINE_CAPACITY === 24 && MEDICINE_IMPORT_PRICE === 2 &&
   CLINIC_PATIENTS_PER_MONTH === 12, 'clinic numbers unchanged');
 
