@@ -1,0 +1,26 @@
+// V3.425: checksum envelope + v2/v3 fixtures + release gate.
+import { readFileSync } from 'node:fs';
+import { buildSaveTransfer, parseSaveTransfer } from '../src/game/saveTransfer';
+import { createFreshGameState, gameReducer } from '../src/game/gameState';
+import { createSeededRng } from '../src/game/rng';
+import { GAME_VERSION } from '../src/game/updateGuard';
+let pass=0,fail=0;const ok=(c:boolean,n:string,d='')=>{c?pass++:(fail++,console.log('FAIL',n,d));};
+ok(GAME_VERSION==='V3.425','version V3.425',GAME_VERSION);
+const v3=JSON.parse(readFileSync('tests/fixtures/save-v3.json','utf8'));
+const v2=JSON.parse(readFileSync('tests/fixtures/save-v2.json','utf8'));
+ok(v3.version===3&&Array.isArray(v3.bridges),'v3 fixture shape');
+ok(v2.version===2&&v2.bridges===undefined,'v2 fixture legacy shape');
+const env=buildSaveTransfer(v3,Date.UTC(2026,11,16,12));
+const round=parseSaveTransfer(JSON.stringify(env));
+ok(round.ok&&round.save.gold===v3.gold,'envelope roundtrip');
+const tampered=JSON.stringify({...env,save:{...v3,gold:v3.gold+9999}});
+const bad=parseSaveTransfer(tampered);
+ok(!bad.ok,'tampered checksum refused by name',bad.ok?'':bad.reasonAr);
+ok(!parseSaveTransfer('{"kind":"x"}').ok,'foreign file refused');
+ok(!parseSaveTransfer(JSON.stringify({...env,version:99,save:{...v3,version:99}})).ok,'future version refused');
+const gate=readFileSync('scripts/check-release-gate.mjs','utf8');
+ok(gate.includes('DO NOT TRANSFER'),'release gate fails loudly');
+const T=Date.UTC(2026,11,16,12);let st:any=createFreshGameState(T,11,createSeededRng(11));
+for(let i=0;i<60;i++)st=gameReducer(st,{type:'TICK',now:T+i*1000} as never);
+ok(Number.isFinite(st.gold),'one-minute simulation clean');
+console.log(`v3425 ${pass}/${pass+fail}`);if(fail)process.exit(1);

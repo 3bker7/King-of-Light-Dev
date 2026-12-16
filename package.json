@@ -23,7 +23,8 @@
     "check:closure": "node scripts/check-import-closure.mjs",
     "version:bump": "node scripts/bump-version.mjs",
     "check:version": "node scripts/check-version-gate.mjs",
-    "check:rules": "node scripts/check-rules-release.mjs"
+    "check:rules": "node scripts/check-rules-release.mjs",
+    "check:release": "node scripts/check-release-gate.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
