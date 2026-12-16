@@ -75,6 +75,9 @@ interface BuildDockProps {
   activeBridgeKind?: BridgeKind | null;
   onSelectBridge?: (kind: BridgeKind | null) => void;
   onSearchMenu?: (menuId: SearchMenuId) => void;
+  citizens?: ReadonlyArray<{ id: number; name: string }>;
+  onSearchCitizen?: (citizenId: number) => void;
+  onSearchLand?: (cubeId: number) => void;
 }
 
 function CategoryIcon({
@@ -131,10 +134,13 @@ export function BuildDock({
   activeBridgeKind = null,
   onSelectBridge,
   onSearchMenu,
+  citizens,
+  onSearchCitizen,
+  onSearchLand,
 }: BuildDockProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const searchResults = searchEverything(searchQuery);
+  const searchResults = searchEverything(searchQuery, 12, { citizens, cubes });
   // V3.252 build menu without confusion: locked buildings are NOT
   // filtered away. Every building in the category renders — unlocked
   // first, then locked dimmed with a lock, its name and the unlock
@@ -393,7 +399,7 @@ export function BuildDock({
           <div className="flex items-center gap-2">
             <Search className="w-4 h-4 text-[#14524A] shrink-0" />
             <input autoFocus value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="ابحث: بيت، قمح، بنك…" aria-label="بحث في كل شيء"
+              placeholder="ابحث: بيت، قمح، مواطن، أرض…" aria-label="بحث في كل شيء"
               className="flex-1 min-w-0 rounded-lg border border-[#C9962E] bg-white px-2 py-2 text-sm font-bold text-[#2B2118]" />
             <button type="button" aria-label="إغلاق البحث" onClick={() => { setSearchOpen(false); setSearchQuery(''); }}
               className="w-9 h-9 rounded-lg bg-[#E7D5AE]/60 flex items-center justify-center"><X className="w-4 h-4" /></button>
@@ -411,6 +417,8 @@ export function BuildDock({
                     if (isThemeLocked(r.themeId) || short) { onToggleCategory(r.category); if (short) onInspectShortTheme(r.themeId); }
                     else handlePickTheme(r.themeId, false);
                   } else if (r.kind === 'resource') onBuildProducer(r.resource);
+                  else if (r.kind === 'citizen') onSearchCitizen?.(r.citizenId);
+                  else if (r.kind === 'land') onSearchLand?.(r.cubeId);
                   else onSearchMenu?.(r.menuId);
                 }}
                 className="w-full text-right rounded-xl border border-[#E3D3AC] bg-[#FDF8EC] hover:border-[#C9962E] px-3 py-2">

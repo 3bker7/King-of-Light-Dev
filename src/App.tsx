@@ -585,7 +585,13 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       if (!objectivesOpen) handleToggleObjectives();
     } else if (lastPanel.kind === 'provinces') {
       if (!provincesOpen) handleToggleProvinces();
-    } else {
+    } else if (lastPanel.kind === 'advisor') handleOpenAdvisor();
+    else if (lastPanel.kind === 'bank') setBankOverlayOpen(true);
+    else if (lastPanel.kind === 'bourse') setBourseModalOpen(true);
+    else if (lastPanel.kind === 'settings') setSettingsModalOpen(true);
+    else if (lastPanel.kind === 'notifications') setNotificationsOpen(true);
+    else if (lastPanel.kind === 'stock') setStockOpen(true);
+    else {
       handleToggleCategory(lastPanel.category);
     }
   };
@@ -746,6 +752,17 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const [embassyTargetHostUid, setEmbassyTargetHostUid] = useState<string | null>(null);
   const [worldMapOpen, setWorldMapOpen] = useState(false);
   const [stockOpen, setStockOpen] = useState(false);
+  // V3.427: return button tracks every large panel, not only three.
+  const prevExtraPanelsRef = useRef({ advisorOpen: false, bankOpen: false, bourseOpen: false, settingsOpen: false, notificationsOpen: false, stockOpen: false });
+  useEffect(() => {
+    const next = { advisorOpen: advisorOverlayOpen, bankOpen: bankOverlayOpen, bourseOpen: bourseModalOpen, settingsOpen: settingsModalOpen, notificationsOpen, stockOpen };
+    const closed = panelJustClosed(
+      { objectivesOpen: false, provincesOpen: false, openBuildCategory: null, ...prevExtraPanelsRef.current },
+      { objectivesOpen: false, provincesOpen: false, openBuildCategory: null, ...next },
+    );
+    prevExtraPanelsRef.current = next;
+    if (closed) setLastPanel(closed);
+  }, [advisorOverlayOpen, bankOverlayOpen, bourseModalOpen, settingsModalOpen, notificationsOpen, stockOpen]);
   const [resetSignal, setResetSignal] = useState(0);
 
   // ── Phone panel system (owner, 2026-12-05): below the lg breakpoint
@@ -4344,6 +4361,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         objectivesOpen,
         provincesOpen,
         openBuildCategory,
+        advisorOpen: advisorOverlayOpen,
+        bankOpen: bankOverlayOpen,
+        bourseOpen: bourseModalOpen,
+        settingsOpen: settingsModalOpen,
+        notificationsOpen,
+        stockOpen,
       }) &&
         lastPanel && (
           <button
@@ -4399,6 +4422,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                 setSelectedCubeId(null);
               }
             }}
+            citizens={state.citizens}
+            onSearchCitizen={(id) => { setSelectedCitizenId(id); setSelectedCubeId(null); }}
+            onSearchLand={(cubeId) => { setSelectedCubeId(cubeId); setSelectedCitizenId(null); }}
             onSearchMenu={(menuId) => {
               if (menuId === 'objectives') setObjectivesOpen(true);
               else if (menuId === 'advisor') handleOpenAdvisor();

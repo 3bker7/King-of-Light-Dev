@@ -143,7 +143,7 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
     GOLDEN_HEMI_GROUND_HEX,
     goldenFactor * 0.35
   );
-  const hemiIntensity = lerp(0.62, 0.64, dayElevation);
+  const hemiIntensity = lerp(0.26, 0.64, dayElevation); // V3.427: night hemi was ~day (0.62) — 04:18 looked daytime live
 
   // Fog & sky color temperature
   const fogBase = lerpColorHex(NIGHT_FOG_HEX, NOON_FOG_HEX, 1 - darkness);
@@ -153,7 +153,7 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
   const skyColorHex = lerpColorHex(skyBase, GOLDEN_SKY_HEX, goldenFactor * 0.5);
 
   // Exposure stays strictly >= 0.85 so night remains readable while 12:00 hits exact 1.08
-  const exposure = lerp(1.04, 1.08, dayElevation);
+  const exposure = lerp(0.84, 1.08, dayElevation); // V3.427 night exposure down with hemi
   const envIntensity = lerp(0.52, 0.82, dayElevation);
 
   // Sun arc (06:00 -> 18:00): sweeps East -> Noon (+70, 78, +40) -> West

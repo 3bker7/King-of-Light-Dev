@@ -11,12 +11,24 @@ import { STRINGS } from './strings';
 export type LastPanel =
   | { kind: 'objectives' }
   | { kind: 'provinces' }
+  | { kind: 'advisor' }
+  | { kind: 'bank' }
+  | { kind: 'bourse' }
+  | { kind: 'settings' }
+  | { kind: 'notifications' }
+  | { kind: 'stock' }
   | { kind: 'build'; category: ThemeCategory };
 
 export interface PanelOpenState {
   objectivesOpen: boolean;
   provincesOpen: boolean;
   openBuildCategory: ThemeCategory | null;
+  advisorOpen?: boolean;
+  bankOpen?: boolean;
+  bourseOpen?: boolean;
+  settingsOpen?: boolean;
+  notificationsOpen?: boolean;
+  stockOpen?: boolean;
 }
 
 /**
@@ -33,6 +45,14 @@ export function panelJustClosed(
     return { kind: 'objectives' };
   if (prev.provincesOpen && !next.provincesOpen)
     return { kind: 'provinces' };
+  // V3.427 Instinct: return button never appeared — only 3 panels
+  // were tracked. Every large panel now counts.
+  if (prev.advisorOpen && !next.advisorOpen) return { kind: 'advisor' };
+  if (prev.bankOpen && !next.bankOpen) return { kind: 'bank' };
+  if (prev.bourseOpen && !next.bourseOpen) return { kind: 'bourse' };
+  if (prev.settingsOpen && !next.settingsOpen) return { kind: 'settings' };
+  if (prev.notificationsOpen && !next.notificationsOpen) return { kind: 'notifications' };
+  if (prev.stockOpen && !next.stockOpen) return { kind: 'stock' };
   if (
     prev.openBuildCategory !== null &&
     next.openBuildCategory !== prev.openBuildCategory
@@ -44,6 +64,12 @@ export function panelJustClosed(
 export function lastPanelLabelAr(panel: LastPanel): string {
   if (panel.kind === 'objectives') return 'الأهداف';
   if (panel.kind === 'provinces') return 'الولايات والقرى';
+  if (panel.kind === 'advisor') return 'المستشار';
+  if (panel.kind === 'bank') return 'البنك';
+  if (panel.kind === 'bourse') return 'البورصة';
+  if (panel.kind === 'settings') return 'الإعدادات';
+  if (panel.kind === 'notifications') return 'الإشعارات';
+  if (panel.kind === 'stock') return 'المخزون';
   return STRINGS.categories[panel.category];
 }
 
@@ -56,5 +82,11 @@ export function sideReturnVisible(
   if (!panel) return false;
   if (panel.kind === 'objectives') return !open.objectivesOpen;
   if (panel.kind === 'provinces') return !open.provincesOpen;
+  if (panel.kind === 'advisor') return !open.advisorOpen;
+  if (panel.kind === 'bank') return !open.bankOpen;
+  if (panel.kind === 'bourse') return !open.bourseOpen;
+  if (panel.kind === 'settings') return !open.settingsOpen;
+  if (panel.kind === 'notifications') return !open.notificationsOpen;
+  if (panel.kind === 'stock') return !open.stockOpen;
   return open.openBuildCategory !== panel.category;
 }

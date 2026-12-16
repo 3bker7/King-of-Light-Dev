@@ -8,7 +8,14 @@ export type SearchMenuId = 'objectives' | 'advisor' | 'bank' | 'bourse' | 'stock
 export type SearchResult =
   | { kind: 'building'; themeId: ThemeId; category: ThemeCategory; labelAr: string; hintAr: string }
   | { kind: 'resource'; resource: TradedResourceKey; labelAr: string; hintAr: string }
+  | { kind: 'citizen'; citizenId: number; labelAr: string; hintAr: string }
+  | { kind: 'land'; cubeId: number; labelAr: string; hintAr: string }
   | { kind: 'menu'; menuId: SearchMenuId; labelAr: string; hintAr: string };
+
+export interface SearchContext {
+  citizens?: ReadonlyArray<{ id: number; name: string; jobAr?: string }>;
+  cubes?: ReadonlyArray<{ id: number; row: number; col: number; owner: string; themeId: string | null }>;
+}
 
 export function normalizeSearchText(s: string): string {
   return s.toLowerCase()
@@ -27,7 +34,7 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
   { menuId: 'kingdom', labelAr: 'المملكة والقصر', hintAr: 'قائمة', keys: 'مملكة قصر سكان kingdom palace' },
 ];
 
-export function searchEverything(query: string, limit = 12): SearchResult[] {
+export function searchEverything(query: string, limit = 12, ctx?: SearchContext): SearchResult[] {
   const q = normalizeSearchText(query);
   if (!q) return [];
   const scored: Array<{ r: SearchResult; score: number }> = [];
@@ -45,6 +52,18 @@ export function searchEverything(query: string, limit = 12): SearchResult[] {
   for (const [id, name] of Object.entries(STRINGS.resources)) {
     add({ kind: 'resource', resource: id as TradedResourceKey, labelAr: name, hintAr: 'مورد — يفتح منتجه' },
       `${name} ${id.replace(/_/g, ' ')}`);
+  }
+  // V3.427 Instinct: search named «كل شيء» but found no citizens or
+  // lands. Citizens by name; lands by «أرض» or row/col numbers.
+  for (const c of ctx?.citizens ?? []) {
+    add({ kind: 'citizen', citizenId: c.id, labelAr: c.name, hintAr: c.jobAr ? `مواطن — ${c.jobAr}` : 'مواطن — يفتح ملفه' },
+      `${c.name} مواطن ${c.jobAr ?? ''}`);
+  }
+  for (const cube of ctx?.cubes ?? []) {
+    if (cube.owner !== 'player') continue;
+    const label = `أرض (صف ${cube.row + 1}، عمود ${cube.col + 1})`;
+    add({ kind: 'land', cubeId: cube.id, labelAr: label, hintAr: cube.themeId ? 'أرضك — عليها مبنى' : 'أرضك الفاضية' },
+      `${label} ارض ${cube.row + 1} ${cube.col + 1}`);
   }
   for (const m of MENUS) add({ kind: 'menu', menuId: m.menuId, labelAr: m.labelAr, hintAr: m.hintAr }, `${m.labelAr} ${m.keys}`);
   return scored.sort((a, b) => a.score - b.score || a.r.labelAr.localeCompare(b.r.labelAr, 'ar'))
