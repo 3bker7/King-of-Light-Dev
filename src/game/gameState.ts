@@ -121,6 +121,7 @@ import {
 import {
   ageYears,
   buildSeededFoundingSpecs,
+  countHouseUnitsByCube,
   generateInitialCitizens,
   reconcileCitizens,
   reseedPoliceRecordSeq,
@@ -3442,6 +3443,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
               nextCitizens,
               nextCubes
             ),
+            houseUnitsByCube: countHouseUnitsByCube(nextCubes),
           });
           nextCitizens = rec.citizens;
           nextCitizenId = rec.nextCitizenId;

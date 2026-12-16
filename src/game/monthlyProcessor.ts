@@ -26,7 +26,11 @@ import {
   istisnaOverdue,
   processIstisnaMonth,
 } from './construction';
-import { reconcileCitizens, sumCitizenWealth } from './citizens';
+import {
+  countHouseUnitsByCube,
+  reconcileCitizens,
+  sumCitizenWealth,
+} from './citizens';
 import {
   logDecree,
   measureDecreeActuals,
@@ -1058,6 +1062,7 @@ export function runMonthlyProcessor(
     policeRecords,
     rng: input.rng,
     culturePressure,
+    houseUnitsByCube: countHouseUnitsByCube(cubes),
   });
   citizens = recRes.citizens;
   nextCitizenId = recRes.nextCitizenId;

@@ -1,4 +1,4 @@
-// V3.385 — shipment cancel permission (ChatGPT warehouse/shop review).
+// V3.386 — shipment cancel permission (ChatGPT warehouse/shop review).
 // Proven by execution before fix: a sale leg (frozen order) in phase
 // to_dest was cancellable in both views and in the engine — cancel
 // turned it 'returning' with its order intact, although the panel
@@ -18,7 +18,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
   if (cond) console.log(`  ok — ${label}`);
   else { failures++; console.error(`  FAIL — ${label}`, extra ?? ''); }
 }
-ok(GAME_VERSION === 'V3.385', `version stamped V3.385 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.386', `version stamped V3.386 (${GAME_VERSION})`);
 
 const empty: any = { seeds:0,wheat:0,flour:0,bread:0,cotton:0,flax:0,cloth:0,clothes:0,hide:0,leather:0,shoes:0,tools:0,meal:0,drink:0,fish:0,crops:0,fruit:0,lamb:0,beef:0 };
 const base: any = { id:1, resource:'bread', amount:4, fromKey:'1:0', toKey:'2:0', fromCubeId:1, toCubeId:2, departTick:0, arriveTick:5, carrierCitizenId:7, pathCells:4, requestId:'r1', phase:'to_dest' };

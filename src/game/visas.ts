@@ -1,6 +1,11 @@
 import { MAX_VISA_CARRIED_WEALTH } from './constants';
 import { syncArrivalCamp } from './arrivalCamp';
-import { ADULT_AGE_YEARS, ageYears, reconcileCitizens } from './citizens';
+import {
+  ADULT_AGE_YEARS,
+  ageYears,
+  countHouseUnitsByCube,
+  reconcileCitizens,
+} from './citizens';
 import {
   appendDepartureRecords,
   buildDepartureRecord,
@@ -337,6 +342,7 @@ export function applyVisaDepartureLocally(
     citizenWealth: state.citizenWealth,
     policeRecords: state.policeRecords,
     forcedEmigrateIds: new Set([citizenId]),
+    houseUnitsByCube: countHouseUnitsByCube(state.cubes),
   });
 
   const embassyCubeIds = new Set(state.embassyPlots.map((p) => p.cubeId));
@@ -433,6 +439,7 @@ export function applyVisaArrivalsLocally(
     // Board repair V1: visa arrivals are stamped with their entry
     // day, so their first wage advance is pro-rated by presence.
     currentDay: state.day,
+    houseUnitsByCube: countHouseUnitsByCube(state.cubes),
     visaArrivals: sanitized.map((s) => ({
       name: s.name,
       origin: s.origin,

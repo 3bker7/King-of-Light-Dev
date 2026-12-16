@@ -245,6 +245,19 @@ export function getOwnedHouseUnits(cubes: Cube[]): Array<{ cubeId: number; slot:
   return units;
 }
 
+// V3.386: house units per land unit, the same count the housing
+// office grants against — birth capacity reads it so several
+// households sharing one house cannot each grow past its real
+// capacity (proven: two households in one 5-place house reached
+// 10 residents by births alone).
+export function countHouseUnitsByCube(cubes: Cube[]): Map<number, number> {
+  const units = new Map<number, number>();
+  for (const unit of getOwnedHouseUnits(cubes)) {
+    units.set(unit.cubeId, (units.get(unit.cubeId) ?? 0) + 1);
+  }
+  return units;
+}
+
 export function getNextHouseholdId(citizens: Citizen[]): number {
   let maxId = 0;
   for (const c of citizens) {
@@ -775,6 +788,12 @@ export interface ReconcileInput {
   // wage advance. Omitted = arrivals stay unstamped (lifelong
   // treatment), the safe default for legacy callers.
   currentDay?: number;
+  // V3.386: real house units per home land unit, from the caller's
+  // cubes. Birth capacity is judged on the land the mother lives
+  // on (units x HOUSE_CAPACITY, all households sharing it counted),
+  // not on her household alone. Omitted = one unit assumed, the
+  // legacy single-house reading.
+  houseUnitsByCube?: ReadonlyMap<number, number>;
 }
 
 export interface ReconcileResult {
@@ -815,6 +834,8 @@ interface BirthCoupleIndex {
   candidates: BirthCoupleCandidate[];
   childrenByHousehold: Map<number, number>;
   membersByHousehold: Map<number, number>;
+  personsByHomeCube: Map<number, number>;
+  houseUnitsByCube?: ReadonlyMap<number, number>;
 }
 
 // Mega-audit Tier 3 (E4): the eligibility scan used to be rebuilt from
@@ -828,7 +849,8 @@ interface BirthCoupleIndex {
 // dynamic limits re-checked against the same counters).
 function buildBirthCoupleIndex(
   citizens: Citizen[],
-  totalMonths: number
+  totalMonths: number,
+  houseUnitsByCube?: ReadonlyMap<number, number>
 ): BirthCoupleIndex {
   const byId = new Map<number, Citizen>();
   for (const c of citizens) byId.set(c.id, c);
@@ -838,7 +860,14 @@ function buildBirthCoupleIndex(
   // V5 Prompt 10 (E1/E4): total members per household — fertility is also
   // conditioned on the real house capacity (see below).
   const membersByHousehold = new Map<number, number>();
+  const personsByHomeCube = new Map<number, number>();
   for (const c of citizens) {
+    if (c.homeCubeId !== null) {
+      personsByHomeCube.set(
+        c.homeCubeId,
+        (personsByHomeCube.get(c.homeCubeId) ?? 0) + 1
+      );
+    }
     membersByHousehold.set(
       c.householdId,
       (membersByHousehold.get(c.householdId) ?? 0) + 1
@@ -907,7 +936,7 @@ function buildBirthCoupleIndex(
     return x.keyId - y.keyId;
   });
 
-  return { candidates, childrenByHousehold, membersByHousehold };
+  return { candidates, childrenByHousehold, membersByHousehold, personsByHomeCube, houseUnitsByCube };
 }
 
 function pickFromBirthCoupleIndex(
@@ -932,12 +961,53 @@ function pickFromBirthCoupleIndex(
       cand.exhausted = true;
       continue;
     }
+    // V3.386: the same one-over exception, judged on the land the
+    // family actually lives on — every household sharing it counts,
+    // against units x HOUSE_CAPACITY. Before this, two households
+    // in one 5-place house each passed the household-only gate and
+    // births alone carried the house to 10 residents. The block
+    // binds only when the kingdom's whole housing is full: with a
+    // free house standing elsewhere a birth still happens (the
+    // over-capacity is announced in the housing view) instead of
+    // turning into a homeless arrival beside an empty house —
+    // the founding kingdom grows past one full land on day one.
+    const homeCubeId = cand.mother.homeCubeId;
+    if (homeCubeId !== null) {
+      const units = index.houseUnitsByCube?.get(homeCubeId) ?? 1;
+      const persons = index.personsByHomeCube.get(homeCubeId) ?? 0;
+      if (persons > units * HOUSE_CAPACITY) {
+        let kingdomFull = true;
+        if (index.houseUnitsByCube) {
+          let totalCapacity = 0;
+          let housedPersons = 0;
+          for (const [cubeId, cubeUnits] of index.houseUnitsByCube) {
+            totalCapacity += cubeUnits * HOUSE_CAPACITY;
+            housedPersons += index.personsByHomeCube.get(cubeId) ?? 0;
+          }
+          kingdomFull = housedPersons >= totalCapacity;
+        }
+        if (kingdomFull) {
+          cand.exhausted = true;
+          continue;
+        }
+      }
+    }
     return { father: cand.father, mother: cand.mother };
   }
   return null;
 }
 
-function noteBirthInIndex(index: BirthCoupleIndex, householdId: number): void {
+function noteBirthInIndex(
+  index: BirthCoupleIndex,
+  householdId: number,
+  homeCubeId: number | null
+): void {
+  if (homeCubeId !== null) {
+    index.personsByHomeCube.set(
+      homeCubeId,
+      (index.personsByHomeCube.get(homeCubeId) ?? 0) + 1
+    );
+  }
   index.childrenByHousehold.set(
     householdId,
     (index.childrenByHousehold.get(householdId) ?? 0) + 1
@@ -1125,7 +1195,7 @@ export function reconcileCitizens(input: ReconcileInput): ReconcileResult {
   // GROWTH: prefer births when an eligible married housed couple exists; else arrivals
   // Tier 3 (E4): the couple index is built once for the whole loop
   // (births update it incrementally) — see buildBirthCoupleIndex.
-  const birthIndex = buildBirthCoupleIndex(list, totalMonths);
+  const birthIndex = buildBirthCoupleIndex(list, totalMonths, input.houseUnitsByCube);
   while (list.length < target) {
     const rem = target - list.length;
     const birthCouple = pickFromBirthCoupleIndex(birthIndex);
@@ -1189,7 +1259,7 @@ export function reconcileCitizens(input: ReconcileInput): ReconcileResult {
         list[motherIdx] = addCitizenMemory(list[motherIdx], birthMemory);
       }
       list.push(child);
-      noteBirthInIndex(birthIndex, child.householdId);
+      noteBirthInIndex(birthIndex, child.householdId, child.homeCubeId);
       birthsCount += 1;
       policeRecords.push(
         createPoliceRecord(
