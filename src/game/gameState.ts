@@ -4487,7 +4487,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         return {
           ...state,
           toasts: appendToasts(state.toasts, [
-            createToast(STRINGS.toasts.notEnoughMaterials, 'warning'),
+            createToast(STRINGS.toasts.notEnoughMaterials, 'warning', undefined, 'placement-refusal'),
           ]),
           pendingAudioCue: makeCue('error'),
         };
@@ -4575,7 +4575,9 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
                 plan.istisnaBlock
                   ? `تعذّر البناء — ${plan.istisnaBlock.detailAr}`
                   : STRINGS.toasts.notEnoughGold,
-                'warning'
+                'warning',
+              undefined,
+              'placement-refusal'
               ),
             ]),
             pendingAudioCue: makeCue('error'),
@@ -4591,7 +4593,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           return {
             ...state,
             toasts: appendToasts(state.toasts, [
-              createToast(STRINGS.toasts.notEnoughGold, 'warning'),
+              createToast(STRINGS.toasts.notEnoughGold, 'warning', undefined, 'placement-refusal'),
             ]),
             pendingAudioCue: makeCue('error'),
           };
@@ -4650,9 +4652,15 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         warehouse: nextWarehouse,
         satisfaction: applyArrearsCap(evalNeeds.satisfaction, arrearsWithIstisna(state.arrears, baseState.constructionIstisna), state.population),
         needs: evalNeeds.needs,
-        toasts: fundingNote
-          ? appendToasts(withoutPlacementRefusals(baseState.toasts), [createToast(fundingNote, 'info')])
-          : withoutPlacementRefusals(baseState.toasts),
+        // V3.370: acceptance is always announced by name and cost —
+        // a build that only moved gold read as silence (Instinct).
+        toasts: appendToasts(withoutPlacementRefusals(baseState.toasts), [
+          createToast(
+            `اتبنّى ${STRINGS.themes[action.themeId].name} — اتخصم ${buildCost} ذهب`,
+            'success'
+          ),
+          ...(fundingNote ? [createToast(fundingNote, 'info' as const)] : []),
+        ]),
         pendingAudioCue: makeCue('build'),
       };
 
@@ -4701,7 +4709,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         return {
           ...state,
           toasts: appendToasts(state.toasts, [
-            createToast(STRINGS.toasts.notEnoughMaterials, 'warning'),
+            createToast(STRINGS.toasts.notEnoughMaterials, 'warning', undefined, 'placement-refusal'),
           ]),
           pendingAudioCue: makeCue('error'),
         };
@@ -4795,7 +4803,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           return {
             ...state,
             toasts: appendToasts(state.toasts, [
-              createToast(STRINGS.toasts.notEnoughGold, 'warning'),
+              createToast(STRINGS.toasts.notEnoughGold, 'warning', undefined, 'placement-refusal'),
             ]),
             pendingAudioCue: makeCue('error'),
           };
@@ -4810,7 +4818,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           return {
             ...state,
             toasts: appendToasts(state.toasts, [
-              createToast(STRINGS.toasts.notEnoughGold, 'warning'),
+              createToast(STRINGS.toasts.notEnoughGold, 'warning', undefined, 'placement-refusal'),
             ]),
             pendingAudioCue: makeCue('error'),
           };
@@ -4841,7 +4849,9 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
                 plan.istisnaBlock
                   ? `تعذّر البناء — ${plan.istisnaBlock.detailAr}`
                   : STRINGS.toasts.notEnoughGold,
-                'warning'
+                'warning',
+              undefined,
+              'placement-refusal'
               ),
             ]),
             pendingAudioCue: makeCue('error'),
@@ -4857,7 +4867,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           return {
             ...state,
             toasts: appendToasts(state.toasts, [
-              createToast(STRINGS.toasts.notEnoughGold, 'warning'),
+              createToast(STRINGS.toasts.notEnoughGold, 'warning', undefined, 'placement-refusal'),
             ]),
             pendingAudioCue: makeCue('error'),
           };
@@ -4927,17 +4937,15 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       const fundingNote =
         fundingParts.length > 0 ? fundingParts.join(' · ') : null;
       const successToasts: ToastItem[] = [];
-      if (landPrice > 0) {
-        successToasts.push(
-          createToast(
-            STRINGS.toasts.landAndBuildPurchased(
-              STRINGS.themes[action.themeId].name,
-              landPrice + buildCost
-            ),
-            'success'
-          )
-        );
-      }
+      successToasts.push(
+        createToast(
+          STRINGS.toasts.landAndBuildPurchased(
+            STRINGS.themes[action.themeId].name,
+            landPrice + buildCost
+          ),
+          'success'
+        )
+      );
       if (fundingNote) {
         successToasts.push(createToast(fundingNote, 'info'));
       }
@@ -4964,7 +4972,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       const refuseDemolish = (message: string): GameState => ({
         ...state,
         toasts: appendToasts(state.toasts, [
-          createToast(message, 'warning'),
+          createToast(message, 'warning', undefined, 'placement-refusal'),
         ]),
         pendingAudioCue: makeCue('error'),
       });
@@ -5081,7 +5089,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         return {
           ...state,
           toasts: appendToasts(state.toasts, [
-            createToast(reason, 'warning'),
+            createToast(reason, 'warning', undefined, 'placement-refusal'),
           ]),
           pendingAudioCue: makeCue('error'),
         };

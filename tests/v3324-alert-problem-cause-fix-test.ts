@@ -23,7 +23,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
   else { failures++; console.error(`  FAIL — ${label}`, extra ?? ''); }
 }
 
-ok(GAME_VERSION === 'V3.369', `version stamped V3.325 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.370', `version stamped V3.325 (${GAME_VERSION})`);
 
 const state = createFreshGameState(Date.UTC(2026, 11, 15, 12), 11, createSeededRng(11));
 const cube = state.cubes.find((c) => c.owner === 'player')!;

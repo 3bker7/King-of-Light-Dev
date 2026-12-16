@@ -1996,7 +1996,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   }, [state.pendingAudioCue, state.muted]);
 
   // Amendment B1(b): Auto-dismiss toasts after 2.5s (keyed on oldest toast so new arrivals don't reset its timer)
-  const oldestToastId = state.toasts[0]?.id ?? null;
+  // V3.370: a placement refusal never auto-dismisses — it stays
+  // until the player closes it or a build succeeds (Instinct read
+  // two house placements as silent because the refusal vanished
+  // in 2.5s). Other toasts still dismiss oldest-first.
+  const oldestToastId =
+    state.toasts.find((t) => t.kind !== 'placement-refusal')?.id ?? null;
   useEffect(() => {
     if (oldestToastId === null) return;
     const timeout = window.setTimeout(() => {
