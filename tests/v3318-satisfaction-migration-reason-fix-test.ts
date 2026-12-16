@@ -33,7 +33,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.381', `version stamped V3.319 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.382', `version stamped V3.319 (${GAME_VERSION})`);
 ok(WEIGHT_FOOD === 0.45 && WEIGHT_WATER === 0.2
   && WEIGHT_HOUSING === 0.2 && WEIGHT_ENTERTAINMENT === 0.15
   && HUNGER_SATISFACTION_CAP === 30

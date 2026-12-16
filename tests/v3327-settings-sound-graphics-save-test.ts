@@ -15,7 +15,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
   else { failures++; console.error(`  FAIL — ${label}`, extra ?? ''); }
 }
 
-ok(GAME_VERSION === 'V3.381', `version stamped V3.327 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.382', `version stamped V3.327 (${GAME_VERSION})`);
 
 // Guest, sound on, auto graphics, no golden yet.
 const guest = settingsSoundGraphicsSaveView({

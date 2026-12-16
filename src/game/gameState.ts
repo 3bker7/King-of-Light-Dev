@@ -443,6 +443,7 @@ function appendToasts(existing: ToastItem[], additions: ToastItem[]): ToastItem[
       addition.kind !== 'decree-refusal' &&
       addition.kind !== 'package-refusal' &&
       addition.kind !== 'personal-goal-refusal' &&
+      addition.kind !== 'project-refusal' &&
       last && last.message === addition.message && last.tone === addition.tone
     ) {
       next = [...next.slice(0, -1), addition];
@@ -6623,16 +6624,38 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
     }
 
     case 'SET_PASTURE_ANIMAL': {
-      // Chain Step 3, element 0: herd conversion. Guards are the whole
-      // contract — a forged action (wrong cube, non-pasture theme, AI or
-      // private cube, invalid animal) is a silent no-op, never a crash.
-      if (action.animal !== 'sheep' && action.animal !== 'cattle') return state;
+      // Chain Step 3, element 0: herd conversion. V3.382: never
+      // silent — proven by execution, 5 attempts (invalid animal,
+      // wrong cube, not owned, not a pasture, same herd, and the
+      // successful conversion itself) all returned identical
+      // toasts. Every refusal names its binding reason and is
+      // never deduped away; success is announced. Refusals change
+      // nothing and charge nothing.
+      const refusePasture = (message: string) => ({
+        ...state,
+        toasts: appendToasts(state.toasts, [
+          createToast(message, 'warning', undefined, 'project-refusal'),
+        ]),
+      });
+      if (action.animal !== 'sheep' && action.animal !== 'cattle') {
+        return refusePasture('المرعى بيتربى فيه غنم أو بقر بس — اختر واحد منهم');
+      }
       const idx = state.cubes.findIndex((c) => c.id === action.cubeId);
-      if (idx < 0) return state;
+      if (idx < 0) return refusePasture('الأرض دي مش موجودة في مملكتك — اختر مرعى من أرضك');
       const cube = state.cubes[idx];
-      if (cube.owner !== 'player') return state;
-      if (cube.themeId !== 'pasture' && cube.secondThemeId !== 'pasture') return state;
-      if ((cube.pastureAnimal ?? 'sheep') === action.animal) return state;
+      if (cube.owner !== 'player') {
+        return refusePasture('الأرض دي مش بتاعتك — تحويل القطيع بيحصل في مراعي مملكتك بس');
+      }
+      if (cube.themeId !== 'pasture' && cube.secondThemeId !== 'pasture') {
+        return refusePasture('المبنى ده مش مرعى — تحويل القطيع بيحصل في المرعى بس');
+      }
+      if ((cube.pastureAnimal ?? 'sheep') === action.animal) {
+        return refusePasture(
+          action.animal === 'sheep'
+            ? 'المرعى ده بيربي غنم أصلًا — مفيش تحويل مطلوب'
+            : 'المرعى ده بيربي بقر أصلًا — مفيش تحويل مطلوب'
+        );
+      }
       // The old herd leaves: both slots' in-flight progress restarts from
       // zero. That lost progress IS the conversion's cost — no gold price
       // is invented for a herd swap.
@@ -6643,7 +6666,18 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         progress: 0,
         secondProgress: 0,
       };
-      return { ...state, cubes: nextCubes };
+      return {
+        ...state,
+        cubes: nextCubes,
+        toasts: appendToasts(state.toasts, [
+          createToast(
+            action.animal === 'sheep'
+              ? 'اتحوّل المرعى لتربية الغنم — القطيع الجديد بيبدأ من الأول'
+              : 'اتحوّل المرعى لتربية البقر — القطيع الجديد بيبدأ من الأول',
+            'success'
+          ),
+        ]),
+      };
     }
 
     case 'CLOSE_PRIVATE_PROJECT': {
@@ -6652,15 +6686,29 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // the same effects as the wage rule (theme gone, ads gone, fax,
       // owner memory) plus the closure sale: the stock is sold at
       // wholesale, the unpaid wages are paid first, the remainder
-      // stays with the owner. Guards: a forged action (wrong cube,
-      // crown cube, no theme, no owner) is a silent no-op, never a
-      // crash — exactly like the pasture conversion above.
+      // stays with the owner. V3.382: never silent — proven by
+      // execution, 4 guard attempts (wrong cube, not owned, no
+      // private owner, house theme) all returned identical
+      // toasts. Every refusal names its binding reason and is
+      // never deduped away; refusals change and charge nothing.
+      const refuseClose = (message: string) => ({
+        ...state,
+        toasts: appendToasts(state.toasts, [
+          createToast(message, 'warning', undefined, 'project-refusal'),
+        ]),
+      });
       const idx = state.cubes.findIndex((c) => c.id === action.cubeId);
-      if (idx < 0) return state;
+      if (idx < 0) return refuseClose('الأرض دي مش موجودة في مملكتك — اختر مشروع من أرضك');
       const cube = state.cubes[idx];
-      if (cube.owner !== 'player') return state;
-      if (typeof cube.privateOwnerId !== 'number') return state;
-      if (!cube.themeId || cube.themeId === 'house') return state;
+      if (cube.owner !== 'player') {
+        return refuseClose('الأرض دي مش بتاعتك — إغلاق المشروع بيحصل في مملكتك بس');
+      }
+      if (typeof cube.privateOwnerId !== 'number') {
+        return refuseClose('المبنى ده مش مشروع خاص لمواطن — مفيش مشروع يتقفل هنا');
+      }
+      if (!cube.themeId || cube.themeId === 'house') {
+        return refuseClose('ده بيت سكني مش مشروع — البيوت مبتتقفلش كمشاريع');
+      }
       const ownerId = cube.privateOwnerId;
       const owner = state.citizens.find((c) => c.id === ownerId);
       const debts = state.privateAds

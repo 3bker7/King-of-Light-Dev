@@ -2926,13 +2926,16 @@ export interface ToastItem {
    *  V3.380: a theme-package refusal toast — same law for claim /
    *  activate / building-variant attempts.
    *  V3.381: a personal-goal refusal toast — same law for choose /
-   *  defer / claim attempts. */
+   *  defer / claim attempts.
+   *  V3.382: a pasture/project refusal toast — same law for herd
+   *  conversion / private-project closure attempts. */
   kind?:
     | 'placement-refusal'
     | 'trade-refusal'
     | 'decree-refusal'
     | 'package-refusal'
-    | 'personal-goal-refusal';
+    | 'personal-goal-refusal'
+    | 'project-refusal';
 }
 
 export type AudioCue =

@@ -198,6 +198,7 @@ export const CURATED = [
   'tests/v3379-decree-never-silent-test.ts',
   'tests/v3380-package-never-silent-test.ts',
   'tests/v3381-personal-goal-never-silent-test.ts',
+  'tests/v3382-pasture-project-never-silent-test.ts',
 ];
 
 function allLegacy() {
