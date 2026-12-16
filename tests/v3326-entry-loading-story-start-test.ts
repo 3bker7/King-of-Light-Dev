@@ -19,7 +19,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
   else { failures++; console.error(`  FAIL — ${label}`, extra ?? ''); }
 }
 
-ok(GAME_VERSION === 'V3.418', `version stamped V3.326 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.419', `version stamped V3.326 (${GAME_VERSION})`);
 
 // Timed-out units: not done, not pending, percent stays honest.
 const detail = entryProgressDetail(

@@ -25,7 +25,7 @@ const ok = (c: boolean, m: string) => {
   if (!c) { failed++; console.log(`FAIL ${m}`); }
 };
 
-ok(GAME_VERSION === 'V3.418', `version stamped V3.323 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.419', `version stamped V3.323 (${GAME_VERSION})`);
 
 const T = Date.UTC(2026, 11, 15, 12);
 const fresh = createFreshGameState(T, 11, createSeededRng(11));

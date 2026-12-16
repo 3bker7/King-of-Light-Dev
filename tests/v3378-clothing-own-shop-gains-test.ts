@@ -27,7 +27,7 @@ const check = (name: string, cond: boolean, extra = '') => {
   else { fail++; console.log('FAIL -', name, extra); }
 };
 
-check('version stamp V3.378', GAME_VERSION === 'V3.418', GAME_VERSION);
+check('version stamp V3.378', GAME_VERSION === 'V3.419', GAME_VERSION);
 check('seller keeps whole price, palace sink zero',
   retailSellerShare(123) === 123);
 

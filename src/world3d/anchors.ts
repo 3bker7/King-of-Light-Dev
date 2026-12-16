@@ -617,6 +617,7 @@ export function getBuildingAnchors(
       break;
 
     case 'quarry':
+    case 'coal_mine':
     case 'iron_mine':
     case 'copper_mine':
     case 'gold_mine':
