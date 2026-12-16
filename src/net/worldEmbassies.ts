@@ -538,12 +538,26 @@ export function canProposeEmbassyPair(
  */
 export function reconcileEmbassyPlots(
   currentPlots: readonly EmbassyPlotMarker[],
-  agreements: readonly EmbassyAgreement[],
+  agreements: readonly EmbassyAgreement[] | null,
   myUid: string | null,
   cubes: Cube[],
   campCubeId: number | null
 ): EmbassyPlotMarker[] {
   if (!myUid) return [];
+  // V3.360: null agreements = the fetch FAILED / is unknown, not a
+  // proven empty list. A failed fetch used to return [] and this
+  // reconcile then wiped every hosted plot marker (freeing the cube
+  // for building/mortgage and persisting the loss on autosave) even
+  // though the embassy was still active server-side. Unknown keeps
+  // the markers that still qualify cube-wise; only a proven list
+  // may remove or heal markers.
+  if (agreements === null) {
+    return sanitizeEmbassyPlotsOnHydrate(
+      [...currentPlots],
+      cubes,
+      campCubeId
+    );
+  }
   const palace = findPalaceCube(cubes);
   const palaceCubeId = palace ? palace.id : null;
 
@@ -806,13 +820,18 @@ export function normalizeEmbassyDoc(
   };
 }
 
+/**
+ * V3.360: null = UNKNOWN (offline, no services, or the read failed);
+ * [] = proven no agreements. Callers must never reconcile plot
+ * markers or clear the agreements list on null.
+ */
 export async function fetchMyEmbassyAgreements(
   uid: string
-): Promise<EmbassyAgreement[]> {
-  if (!isOnlineWorldEnabled() || !uid) return [];
+): Promise<EmbassyAgreement[] | null> {
+  if (!isOnlineWorldEnabled() || !uid) return null;
   try {
     const services = await getFirebaseServices();
-    if (!services) return [];
+    if (!services) return null;
     const { collection, getDocs, query, where } = await import(
       'firebase/firestore'
     );
@@ -837,7 +856,7 @@ export async function fetchMyEmbassyAgreements(
       (a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0)
     );
   } catch {
-    return [];
+    return null;
   }
 }
 
@@ -896,6 +915,12 @@ export async function proposeEmbassy(params: {
     const { doc, runTransaction } = await import('firebase/firestore');
 
     const myExisting = await fetchMyEmbassyAgreements(params.guestUid);
+    if (myExisting === null) {
+      return {
+        ok: false,
+        errorAr: 'تعذر التحقق من سفاراتك الحالية — تحقق من الاتصال وأعد المحاولة',
+      };
+    }
     const myActiveIds = myExisting
       .filter((a) => a.status !== 'dissolved')
       .map((a) => a.id);
@@ -1023,6 +1048,12 @@ export async function approveEmbassyProposal(params: {
     const { doc, runTransaction } = await import('firebase/firestore');
 
     const myExisting = await fetchMyEmbassyAgreements(params.hostUid);
+    if (myExisting === null) {
+      return {
+        ok: false,
+        errorAr: 'تعذر التحقق من سفاراتك الحالية — تحقق من الاتصال وأعد المحاولة',
+      };
+    }
     const myNonDissolvedIds = myExisting
       .filter((a) => a.status !== 'dissolved' && a.id !== params.agreementId)
       .map((a) => a.id);

@@ -1517,7 +1517,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         if (!active) return;
 
         setWorldKingdoms((prev) => mergeWorldKingdoms(prev, nearestKingdoms));
-        setEmbassyAgreements(agreements);
+        // V3.360: null = fetch failed/unknown — keep the known list
+        // and let reconcile preserve plot markers instead of wiping.
+        if (agreements !== null) setEmbassyAgreements(agreements);
         setMarketListings(activeListings);
         setMyMarketListings(mineListings);
         setPendingMarketClaimSilver(claimSilver);
@@ -1595,7 +1597,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           );
         }
 
-        const activeEmbCount = agreements.filter((a) => a.status === 'active').length;
+        const activeEmbCount = (agreements ?? []).filter((a) => a.status === 'active').length;
         const nl = await fetchOrCreateDailyWorldNewsletter({
           epochDay,
           localState: workingState,
@@ -1679,7 +1681,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         }
       }
 
-      // Refresh agreements before embassy fee/settlement steps
+      // Refresh agreements before embassy fee/settlement steps.
+      // V3.360: null = unknown; fee/settlement skip on unknown and
+      // reconcile preserves markers — only a proven list may clear.
       let liveAgreements = await fetchMyEmbassyAgreements(worldUser.uid);
       if (cancelled) return;
 
@@ -1689,7 +1693,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         totalMonths: snapshot.totalMonths,
         worldInflationIndex: worldBourseRef.current?.inflationIndex ?? null,
         availableGold: workingGold,
-        agreements: liveAgreements,
+        agreements: liveAgreements ?? [],
       });
       if (!cancelled && feeRes.totalFeesPaid > 0) {
         workingGold = Math.max(0, workingGold - feeRes.totalFeesPaid);
@@ -1709,7 +1713,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
 
       const settleRes = await settleEmbassyPricesDue({
         guestUid: worldUser.uid,
-        agreements: liveAgreements,
+        agreements: liveAgreements ?? [],
         availableGold: workingGold,
       });
       if (!cancelled && settleRes.totalSettledGold > 0) {
@@ -1724,7 +1728,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         liveAgreements = await fetchMyEmbassyAgreements(worldUser.uid);
         if (cancelled) return;
       }
-      setEmbassyAgreements(liveAgreements);
+      if (liveAgreements !== null) setEmbassyAgreements(liveAgreements);
       const nextPlots = reconcileEmbassyPlots(
         latestStateRef.current.embassyPlots,
         liveAgreements,
@@ -1833,7 +1837,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           localState: finalSnap,
           worldBourse: worldBourseRef.current,
           kingdoms: worldKingdomsRef.current,
-          activeEmbassiesCount: liveAgreements.filter((a) => a.status === 'active').length,
+          activeEmbassiesCount: (liveAgreements ?? []).filter((a) => a.status === 'active').length,
         }),
       ]);
       if (!cancelled) {
@@ -2757,7 +2761,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       const store = await getOnlineActionStore();
       const round = await fetchOnlineActionState(store, worldUser?.uid ?? '');
       if (token !== actionFetchToken.current) return;
-      setEmbassyAgreements(round.agreements);
+      if (round.agreements !== null) setEmbassyAgreements(round.agreements);
       setPendingEmbassyPaymentGold(round.embassyPaymentGold);
       setPendingMarketClaimSilver(round.marketClaimSilver);
     } catch {
@@ -3506,7 +3510,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         fetchMyEmbassyPayment(worldUser.uid),
       ]);
       setWorldKingdoms((prev) => mergeWorldKingdoms(prev, kingdoms));
-      setEmbassyAgreements(agreements);
+      if (agreements !== null) setEmbassyAgreements(agreements);
       setPendingEmbassyPaymentGold(payGold);
       const nextPlots = reconcileEmbassyPlots(
         latestStateRef.current.embassyPlots,

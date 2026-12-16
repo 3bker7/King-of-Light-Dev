@@ -30,7 +30,7 @@ import { fetchMyMarketClaimSilver } from './worldMarket';
  * on purpose — see the header note.
  */
 export interface OnlineActionStore {
-  listMyEmbassyAgreements(uid: string): Promise<EmbassyAgreement[]>;
+  listMyEmbassyAgreements(uid: string): Promise<EmbassyAgreement[] | null>;
   getMyEmbassyPaymentGold(uid: string): Promise<number>;
   getMyMarketClaimSilver(uid: string): Promise<number>;
 }
@@ -45,7 +45,8 @@ export function getOnlineActionStore(): OnlineActionStore {
 }
 
 export interface OnlineActionState {
-  agreements: EmbassyAgreement[];
+  /** V3.360: null = fetch failed/unknown — caller keeps last-known. */
+  agreements: EmbassyAgreement[] | null;
   embassyPaymentGold: number;
   marketClaimSilver: number;
   /**
@@ -81,6 +82,6 @@ export async function fetchOnlineActionState(
     marketClaimSilver: Number.isFinite(marketClaimSilver)
       ? Math.max(0, Math.floor(marketClaimSilver))
       : 0,
-    docsRead: agreements.length + 2,
+    docsRead: (agreements?.length ?? 0) + 2,
   };
 }

@@ -175,6 +175,7 @@ export const CURATED = [
   'tests/v3357-bank-collateral-sale-value-test.ts',
   'tests/v3358-absence-wage-reconciliation-test.ts',
   'tests/v3359-alert-bourse-level-lock-test.ts',
+  'tests/v3360-embassy-fetch-unknown-marker-test.ts',
 ];
 
 function allLegacy() {
