@@ -70,7 +70,7 @@ export function parseCloudSaveJson(saveJson: string): PersistedSaveData | null {
     const parsed = JSON.parse(saveJson) as Partial<PersistedSaveData>;
     if (
       !parsed ||
-      (parsed.version !== 1 && parsed.version !== 2) ||
+      (parsed.version !== 1 && parsed.version !== 2 && parsed.version !== 3) ||
       !Array.isArray(parsed.cubes) ||
       parsed.cubes.length !== TOTAL_CUBES ||
       !parsed.warehouse ||

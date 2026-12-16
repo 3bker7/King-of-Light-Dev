@@ -281,6 +281,7 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
       ? { chronicle: state.chronicle }
       : {}),
     // V3.53: bridges persist only once built (flag law).
+    bridges: state.bridges ?? [],
     ...(state.bridges && state.bridges.length > 0
       ? { bridges: state.bridges }
       : {}),
@@ -289,6 +290,7 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     // Decision 136: serialized ONLY once credited / once a notice
     // exists — an uncredited save stays byte-identical to pre-grant.
     ...(state.level2Grant ? { level2Grant: state.level2Grant } : {}),
+    systemNotices: state.systemNotices ?? [],
     ...(state.systemNotices && state.systemNotices.length > 0
       ? { systemNotices: state.systemNotices }
       : {}),
@@ -801,6 +803,8 @@ function migrateSaveToV2(raw: PersistedSaveData): PersistedSaveData {
     dailyBought: { ...createEmptyTradeVolumes(), ...raw.dailyBought },
     dailySold: { ...createEmptyTradeVolumes(), ...raw.dailySold },
     villagesJoined: typeof raw.villagesJoined === 'number' ? raw.villagesJoined : 0,
+    bridges: Array.isArray(raw.bridges) ? raw.bridges : [],
+    systemNotices: Array.isArray(raw.systemNotices) ? raw.systemNotices : [],
   };
 }
 
@@ -826,7 +830,8 @@ export function loadPersistedSaveWithStatus(): LoadedSaveResult {
     const parsed = JSON.parse(raw) as Partial<PersistedSaveData>;
     if (
       !parsed ||
-      (parsed.version !== 1 && parsed.version !== 2) ||
+      (parsed.version !== 1 && parsed.version !== 2 && parsed.version !== 3) ||
+      (parsed.version === 3 && (!Array.isArray((parsed as {bridges?: unknown}).bridges) || !Array.isArray((parsed as {systemNotices?: unknown}).systemNotices))) ||
       !Array.isArray(parsed.cubes) ||
       parsed.cubes.length !== TOTAL_CUBES ||
       !parsed.warehouse ||

@@ -232,6 +232,7 @@ export const CURATED = [
   'tests/v3412-header-dev-return-test.ts',
   'tests/v3413-global-search-test.ts',
   'tests/v3414-neighbour-coordinate-guidance-test.ts',
+  'tests/v3415-save-v3-gate-test.ts',
 ];
 
 function allLegacy() {

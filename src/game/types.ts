@@ -3289,7 +3289,7 @@ export interface GameState {
 }
 
 export interface PersistedSaveData {
-  version: 1 | 2;
+  version: 1 | 2 | 3;
   cubes: Cube[];
   warehouse: Warehouse;
   gold: number;

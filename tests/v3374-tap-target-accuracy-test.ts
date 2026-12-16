@@ -30,7 +30,7 @@ const check = (name: string, cond: boolean, extra = '') => {
   else { fail++; console.log('FAIL -', name, extra); }
 };
 
-check('version stamp V3.374', GAME_VERSION === 'V3.414', GAME_VERSION);
+check('version stamp V3.374', GAME_VERSION === 'V3.415', GAME_VERSION);
 
 // --- Geometry proof of the old ground-only defect ---
 // Iso camera: azimuth 45°, elevation 32° (WorldEngine constants).
