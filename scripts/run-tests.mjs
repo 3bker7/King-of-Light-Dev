@@ -177,6 +177,7 @@ export const CURATED = [
   'tests/v3359-alert-bourse-level-lock-test.ts',
   'tests/v3360-embassy-fetch-unknown-marker-test.ts',
   'tests/v3361-embassy-active-arrears-fee-test.ts',
+  'tests/v3362-market-qty-cap-mill-refusal-test.ts',
 ];
 
 function allLegacy() {

@@ -200,7 +200,12 @@ export const getListingPriceBounds = getListingPriceBoundsSilver;
  * Defaults are derived here, in one place, from the real stock and
  * the same price bounds validation enforces: qty is 0 when there is
  * no stock (honest, with the reason named by validateListingForm)
- * and otherwise 1..10 clamped to stock; price is the base price
+ * and otherwise the deposit minimum clamped to stock and the
+ * 240/day stock cap (V3.362: the old 1..10 default was below the
+ * 20-unit deposit minimum, so the form opened unsubmittable, and
+ * quantities above 240 passed the form only to be refused after
+ * publish — Instinct typed 300 against a 240 cap and the field
+ * silently landed on 30); price is the base price
  * clamped inside the bounds.
  */
 export function getDefaultListingForm(
@@ -215,7 +220,9 @@ export function getDefaultListingForm(
     Math.max(bounds.min, Math.floor(base))
   );
   return {
-    qty: safeStock === 0 ? 0 : Math.min(10, safeStock),
+    // 20 = deposit minimum when stock covers it; smaller stock
+    // opens at the whole stock with the minimum named by validation.
+    qty: Math.min(MARKET_DEPOSIT_MIN_GROSS, safeStock),
     unitPriceSilver,
     unitPrice: unitPriceSilver,
   };
@@ -268,12 +275,18 @@ export function validateListingForm(input: ListingFormInput): string[] {
     : 0;
   if (stock === 0) {
     reasons.push('لا مخزون من هذا المورد في مخزنك — لا شيء لعرضه للبيع.');
-  } else if (
-    !Number.isInteger(input.qty) ||
-    input.qty < 1 ||
-    input.qty > stock
-  ) {
-    reasons.push(`الكمية يجب أن تكون بين 1 و${stock} (مخزونك الحالي).`);
+  } else if (!Number.isInteger(input.qty) || input.qty < MARKET_DEPOSIT_MIN_GROSS) {
+    // V3.362: the 20..240 deposit law is named BEFORE publish —
+    // it used to pass this form and refuse only inside listResource.
+    reasons.push(
+      `الكمية أقل من الحد الأدنى للإيداع ${MARKET_DEPOSIT_MIN_GROSS} وحدة — كبّر الكمية أو استنى لما مخزونك يكبر.`
+    );
+  } else if (input.qty > MARKET_DEPOSIT_STOCK_PER_DAY) {
+    reasons.push(
+      `الكمية فوق حد إيداع البضاعة اليومي ${MARKET_DEPOSIT_STOCK_PER_DAY} وحدة — انشر ${MARKET_DEPOSIT_STOCK_PER_DAY} النهاردة والباقي على أيام.`
+    );
+  } else if (input.qty > stock) {
+    reasons.push(`الكمية يجب أن تكون بين ${MARKET_DEPOSIT_MIN_GROSS} و${Math.min(stock, MARKET_DEPOSIT_STOCK_PER_DAY)} (مخزونك الحالي ${stock} وحد الإيداع اليومي ${MARKET_DEPOSIT_STOCK_PER_DAY}).`);
   }
   const bounds = getListingPriceBoundsSilver(input.resource);
   if (

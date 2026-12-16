@@ -16,6 +16,10 @@ import { STRINGS } from '../game/strings';
 import type { GameState, TradedResourceKey } from '../game/types';
 import { getWorldEpochDay } from '../net/worldBourse';
 import {
+  MARKET_DEPOSIT_MIN_GROSS,
+  MARKET_DEPOSIT_STOCK_PER_DAY,
+} from '../net/marketDepositCap';
+import {
   computeSaleSplit,
   getDefaultListingForm,
   getListingPriceBoundsSilver,
@@ -97,6 +101,11 @@ export function MarketOverlay({
 
   const worldDay = getWorldEpochDay();
   const stockForForm = state.warehouse[formResource] ?? 0;
+  // V3.362: the field's real ceiling is the smaller of stock and
+  // the 240/day deposit cap, declared in the label — typing past
+  // it stops AT the named cap instead of silently landing
+  // elsewhere (Instinct: 300 typed, 30 shown, no reason).
+  const maxQtyForForm = Math.min(stockForForm, MARKET_DEPOSIT_STOCK_PER_DAY);
   const priceBounds = getListingPriceBoundsSilver(formResource);
   // Treasury value in silver: the shared market settles in silver (v2).
   const treasurySilverValue = Math.floor(
@@ -482,17 +491,17 @@ export function MarketOverlay({
 
                   <div>
                     <label className="block text-[10px] font-bold text-[#6F5C43] mb-1">
-                      الكمية (حتى {stockForForm} من مخزونك)
+                      الكمية (من {MARKET_DEPOSIT_MIN_GROSS} حتى {maxQtyForForm} — مخزونك {stockForForm} وحد إيداع البضاعة اليومي {MARKET_DEPOSIT_STOCK_PER_DAY})
                     </label>
                     <input
                       type="number"
                       min={0}
-                      max={Math.max(0, stockForForm)}
+                      max={Math.max(0, maxQtyForForm)}
                       value={formQty}
                       onChange={(e) =>
                         setFormQty(
                           Math.min(
-                            Math.max(0, stockForForm),
+                            Math.max(0, maxQtyForForm),
                             Math.max(0, Math.floor(Number(e.target.value) || 0))
                           )
                         )
