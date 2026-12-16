@@ -2920,8 +2920,10 @@ export interface ToastItem {
    *  build succeeds, so a stale refusal never sits beside a
    *  successful build and its gold deduction.
    *  V3.376: a trade refusal toast — never deduped away, every
-   *  zero-trade attempt visibly answers again (V3.372 lesson). */
-  kind?: 'placement-refusal' | 'trade-refusal';
+   *  zero-trade attempt visibly answers again (V3.372 lesson).
+   *  V3.379: a royal-decree refusal toast — same law for salary
+   *  system / minimum wage / tax policy attempts. */
+  kind?: 'placement-refusal' | 'trade-refusal' | 'decree-refusal';
 }
 
 export type AudioCue =

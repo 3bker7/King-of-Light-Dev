@@ -438,6 +438,7 @@ function appendToasts(existing: ToastItem[], additions: ToastItem[]): ToastItem[
     if (
       addition.kind !== 'placement-refusal' &&
       addition.kind !== 'trade-refusal' &&
+      addition.kind !== 'decree-refusal' &&
       last && last.message === addition.message && last.tone === addition.tone
     ) {
       next = [...next.slice(0, -1), addition];
@@ -6103,25 +6104,48 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       //   recorded as pending and the monthly processor applies it
       //   at the next month boundary, where the 3-month lock starts.
       //   Picking the running mode again cancels a pending switch.
-      // A locked request is a no-op — the lock lives in state, so
-      // neither the UI nor a replayed action can bypass it.
+      // A locked request changes nothing — the lock lives in state,
+      // so neither the UI nor a replayed action can bypass it.
+      // V3.379: every decree attempt answers — refusals name the
+      // binding reason and successes are announced; before this the
+      // whole case (refusal AND success) returned silent toasts.
       const current = state.salarySystem ?? {
         mode: 'daily' as SalarySystemMode,
         lockedUntilMonth: 0,
       };
+      const modeAr = (m: SalarySystemMode) =>
+        m === 'monthly' ? 'الشهري' : 'اليومي';
+      const decreeRefusal = (message: string): GameState => ({
+        ...state,
+        toasts: appendToasts(state.toasts, [
+          createToast(message, 'warning', undefined, 'decree-refusal'),
+        ]),
+        pendingAudioCue: makeCue('error'),
+      });
       if (action.mode !== 'daily' && action.mode !== 'monthly') {
-        return state;
+        return decreeRefusal(
+          'ما اتغيرش نظام الرواتب — الاختيار ده مش نظام رواتب معروف، اختر اليومي أو الشهري.'
+        );
       }
       if (!current.choiceMade) {
         if (action.mode === current.mode) {
+          const lockedUntilMonth =
+            state.totalMonths + SALARY_SWITCH_LOCK_MONTHS;
           return {
             ...state,
             salarySystem: {
               ...current,
               choiceMade: true,
               choicePending: false,
-              lockedUntilMonth: state.totalMonths + SALARY_SWITCH_LOCK_MONTHS,
+              lockedUntilMonth,
             },
+            toasts: appendToasts(state.toasts, [
+              createToast(
+                `اتثبت نظام الرواتب ${modeAr(action.mode)} — الاختيار مقفل حتى شهر ${lockedUntilMonth}.`,
+                'success'
+              ),
+            ]),
+            pendingAudioCue: makeCue('day'),
           };
         }
         return {
@@ -6133,18 +6157,44 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             pendingMode: action.mode,
             pendingEffectiveMonth: state.totalMonths + 1,
           },
+          toasts: appendToasts(state.toasts, [
+            createToast(
+              `اتسجل اختيار نظام الرواتب ${modeAr(action.mode)} — يبدأ من أول الشهر القادم، وحتى يبدأ يعمل النظام ${modeAr(current.mode)}.`,
+              'success'
+            ),
+          ]),
+          pendingAudioCue: makeCue('day'),
         };
       }
-      if (state.totalMonths < current.lockedUntilMonth) return state;
+      if (state.totalMonths < current.lockedUntilMonth) {
+        return decreeRefusal(
+          `ما اتبدلش نظام الرواتب — الاختيار مقفل حتى شهر ${current.lockedUntilMonth}، والنظام ${modeAr(current.mode)} شغال زي ما هو.`
+        );
+      }
       if (action.mode === current.mode) {
         // Re-picking the running system cancels a pending switch.
-        if (!current.pendingMode) return state;
+        if (!current.pendingMode) {
+          return decreeRefusal(
+            `نظام الرواتب ${modeAr(current.mode)} شغال أصلًا — مفيش تغيير.`
+          );
+        }
         return {
           ...state,
           salarySystem: { ...current, pendingMode: null, pendingEffectiveMonth: 0 },
+          toasts: appendToasts(state.toasts, [
+            createToast(
+              `اتلغى التبديل المسجل — نظام الرواتب ${modeAr(current.mode)} مكمل زي ما هو.`,
+              'success'
+            ),
+          ]),
+          pendingAudioCue: makeCue('day'),
         };
       }
-      if (current.pendingMode === action.mode) return state;
+      if (current.pendingMode === action.mode) {
+        return decreeRefusal(
+          `التبديل إلى نظام الرواتب ${modeAr(action.mode)} مسجل أصلًا ويبدأ من أول الشهر القادم — مفيش تغيير جديد.`
+        );
+      }
       return {
         ...state,
         salarySystem: {
@@ -6152,6 +6202,13 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           pendingMode: action.mode,
           pendingEffectiveMonth: state.totalMonths + 1,
         },
+        toasts: appendToasts(state.toasts, [
+          createToast(
+            `اتسجل التبديل إلى نظام الرواتب ${modeAr(action.mode)} — يبدأ من أول الشهر القادم ويقفل لثلاثة شهور من بدء سريانه.`,
+            'success'
+          ),
+        ]),
+        pendingAudioCue: makeCue('day'),
       };
     }
 
@@ -6162,15 +6219,51 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // may raise his people's floor, never lower it. (Reaching
       // 1,000 is conditional on the atomic redenomination — see
       // constants.ts; the decree's presentation states it.)
-      // Invalid or lowering requests are no-ops.
+      // V3.379: invalid or lowering requests refuse by name and a
+      // raise is announced — before this every attempt was silent.
       const amount =
         typeof action.amount === 'number' && Number.isFinite(action.amount)
           ? Math.floor(action.amount)
           : 0;
-      if (amount < MINIMUM_WAGE_DECREE_MIN) return state;
-      if (amount > MINIMUM_WAGE_DECREE_MAX) return state;
-      if (amount <= (state.minimumWageGold ?? 0)) return state;
-      return { ...state, minimumWageGold: amount };
+      const currentFloor = state.minimumWageGold ?? 0;
+      const wageRefusal = (message: string): GameState => ({
+        ...state,
+        toasts: appendToasts(state.toasts, [
+          createToast(message, 'warning', undefined, 'decree-refusal'),
+        ]),
+        pendingAudioCue: makeCue('error'),
+      });
+      if (amount < MINIMUM_WAGE_DECREE_MIN) {
+        return wageRefusal(
+          `ما اتغيرش الحد الأدنى للأجور — أقل حد مسموح ${MINIMUM_WAGE_DECREE_MIN} ذهب، والحد الحالي ${currentFloor} ذهب زي ما هو.`
+        );
+      }
+      if (amount > MINIMUM_WAGE_DECREE_MAX) {
+        return wageRefusal(
+          `ما اتغيرش الحد الأدنى للأجور — أكبر حد مسموح ${MINIMUM_WAGE_DECREE_MAX} ذهب، والحد الحالي ${currentFloor} ذهب زي ما هو.`
+        );
+      }
+      if (amount === currentFloor) {
+        return wageRefusal(
+          `الحد الأدنى للأجور ${currentFloor} ذهب أصلًا — مفيش تغيير.`
+        );
+      }
+      if (amount < currentFloor) {
+        return wageRefusal(
+          `ما اتخفضش الحد الأدنى للأجور — المرسوم يرفعه بس، والحد الحالي ${currentFloor} ذهب زي ما هو.`
+        );
+      }
+      return {
+        ...state,
+        minimumWageGold: amount,
+        toasts: appendToasts(state.toasts, [
+          createToast(
+            `اترفع الحد الأدنى للأجور من ${currentFloor} إلى ${amount} ذهب شهريًا.`,
+            'success'
+          ),
+        ]),
+        pendingAudioCue: makeCue('day'),
+      };
     }
 
     case 'SET_TAX_POLICY': {
@@ -6179,7 +6272,26 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         nextPolicy.mode === state.taxPolicy.mode &&
         nextPolicy.percent === state.taxPolicy.percent
       ) {
-        return state;
+        // V3.379: re-pressing the running policy answers instead of
+        // silence — nothing changed and the player hears why.
+        const runningAr =
+          nextPolicy.mode === 'take'
+            ? `ضريبة مرتبات ${nextPolicy.percent}%`
+            : nextPolicy.mode === 'grant'
+              ? `منحة ملكية على المرتبات ${nextPolicy.percent}%`
+              : 'إلغاء ضريبة ومنحة المرتبات';
+        return {
+          ...state,
+          toasts: appendToasts(state.toasts, [
+            createToast(
+              `السياسة المالية دي مطبقة أصلًا (${runningAr}) — مفيش تغيير.`,
+              'warning',
+              undefined,
+              'decree-refusal'
+            ),
+          ]),
+          pendingAudioCue: makeCue('error'),
+        };
       }
 
       const grossBase = getGrossPayrollBase({

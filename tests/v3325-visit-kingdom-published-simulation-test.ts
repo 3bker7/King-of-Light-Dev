@@ -25,7 +25,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
   else { failures++; console.error(`  FAIL — ${label}`, extra ?? ''); }
 }
 
-ok(GAME_VERSION === 'V3.378', `version stamped V3.325 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.379', `version stamped V3.325 (${GAME_VERSION})`);
 ok(MAX_PUBLISHED_APPEARANCES === 28, 'visit people cap stays 28');
 
 const state = createFreshGameState(Date.UTC(2026, 11, 15, 12), 11, createSeededRng(11));
