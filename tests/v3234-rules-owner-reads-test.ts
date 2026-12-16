@@ -30,7 +30,7 @@ const block = (header: string) => {
   return next < 0 ? rest : rest.slice(0, next);
 };
 
-check('version stamped V3.292', GAME_VERSION === 'V3.393', GAME_VERSION);
+check('version stamped V3.292', GAME_VERSION === 'V3.394', GAME_VERSION);
 
 for (const [name, header] of [
   ['marketClaims', 'match /marketClaims/{uid} {'],

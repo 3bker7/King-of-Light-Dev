@@ -61,7 +61,7 @@ import {
   VILLAGE_NAMES,
 } from './constants';
 import { sanitizeInvestmentContractsOnHydrate } from './investmentFinance';
-import { BRIDGE_DEFS, bridgeAtCell, sanitizeBridges, validateBridge, type BridgeKind } from './bridges';
+import { BRIDGE_DEFS, bridgeAtCell, bridgeCells, bridgeStructures, sanitizeBridges, validateBridge, type BridgeKind } from './bridges';
 import {
   appendOrMergeFaxes,
   computeDailyBriefing,
@@ -4460,7 +4460,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
     }
 
     case 'BUILD_BRIDGE': {
-      // V3.53: bridge over sea between two banks — same verdict
+      // V3.53/V3.394: bridge on any terrain, merging with an
+      // adjacent bridge as one structure — same verdict
       // the preview judged by (bridges.ts), gold charged once.
       const cube = state.cubes[action.cubeId];
       if (!cube) {
@@ -4468,7 +4469,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         return {
           ...state,
           toasts: appendToasts(state.toasts, [
-            createToast('ما اتبناش كوبري — ضغطتك ما وقعتش على قطعة أرض. الكوبري يتبني على البحر بين ضفتين.', 'warning', undefined, 'action-refusal'),
+            createToast('ما اتبناش كوبري — ضغطتك ما وقعتش على قطعة أرض. الكوبري يتعمل في أي مكان فاضي، يابس أو بحر.', 'warning', undefined, 'action-refusal'),
           ]),
           pendingAudioCue: makeCue('error'),
         };
@@ -4515,7 +4516,9 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         gold: state.gold - def.cost,
         bridges,
         toasts: appendToasts(state.toasts, [
-          createToast(`اتبنى ${def.nameAr} — الناس هتعبر عليه بدل البحر`, 'success'),
+          createToast((verdict.joinsBridgeIds?.length ?? 0) > 0
+            ? `اتبنى ${def.nameAr} واتصل بالكوبري المجاور كهيكل واحد — الناس هتعبر عليه`
+            : `اتبنى ${def.nameAr} — الناس هتعبر عليه`, 'success'),
         ]),
         pendingAudioCue: makeCue('build'),
       };
@@ -5049,6 +5052,28 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         return refuseDemolish(
           'ما اتهدش حاجة — ضغطتك ما وقعتش على قطعة أرض.'
         );
+      }
+      // V3.394: demolishing a bridge segment — the king's own
+      // infrastructure wherever it stands. Removing a middle
+      // segment splits the merged structure cleanly; the rest
+      // keep standing with their free-end abutments.
+      const bridgeHere = (state.bridges ?? []).find((b) =>
+        bridgeCells(b).some((c) => c.r === cube.row && c.c === cube.col));
+      const themeHere = action.slot === 0 ? cube.themeId : cube.secondThemeId;
+      if (bridgeHere && (!themeHere || themeHere === 'sea' || themeHere === 'forest')) {
+        const before = bridgeStructures(state.bridges ?? []).length;
+        const bridges = (state.bridges ?? []).filter((b) => b.id !== bridgeHere.id);
+        const after = bridgeStructures(bridges).length;
+        return {
+          ...state,
+          bridges,
+          toasts: appendToasts(state.toasts, [
+            createToast(after > before
+              ? 'اتهدت قطعة الكوبري دي — الكوبري انفصل لجزئين، وكل جزء واقف لوحده'
+              : 'اتهدت قطعة الكوبري دي', 'success'),
+          ]),
+          pendingAudioCue: makeCue('build'),
+        };
       }
       if (cube.owner !== 'player') {
         return refuseDemolish(

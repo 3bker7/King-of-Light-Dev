@@ -157,11 +157,11 @@ export function BuildDock({
 
 
   // V3.53 (owner: «اعمل خيار بناء كوبري... في كوبرين تختار منهم
-  // واحد»): two bridge kinds, sea-only, people cross on the deck.
+  // واحد»): two bridge kinds, any terrain, merging with neighbours (V3.394).
   const renderBridgeCards = () => (
     <div className="space-y-1.5 mt-2">
       <div className="text-[11px] font-extrabold text-[#6F5528] px-1">
-        كباري فوق البحر
+        كباري في أي مكان
       </div>
       {(Object.values(BRIDGE_DEFS)).map((def) => {
         const affordable = gold >= def.cost;
@@ -190,7 +190,7 @@ export function BuildDock({
               </span>
             </span>
             <span className="block text-[11px] text-[#6F5528] mt-1">
-              {def.descAr} — يتبني على البحر بس بين ضفتين
+              {def.descAr}
             </span>
             {!affordable && (
               <span className="block text-[10px] font-extrabold text-[#A63A2E] mt-1">

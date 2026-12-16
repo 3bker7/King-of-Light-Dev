@@ -513,7 +513,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const [infoReturnCategory, setInfoReturnCategory] =
     useState<ThemeCategory | null>(null);
   const [activeBuildTheme, setActiveBuildTheme] = useState<ThemeId | null>(null);
-  // V3.53: bridge placement mode (wooden/stone), sea-only.
+  // V3.53: bridge placement mode (wooden/stone), any terrain (V3.394).
   const [activeBridgeKind, setActiveBridgeKind] = useState<BridgeKind | null>(null);
   // Chain Step 3, element 9: herd choice for the pasture being placed.
   const [pastureAnimalChoice, setPastureAnimalChoice] = useState<'sheep' | 'cattle'>('sheep');

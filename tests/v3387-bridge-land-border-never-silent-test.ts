@@ -16,23 +16,27 @@ const check = (name: string, cond: boolean, extra = '') => {
   else { fail++; console.log('FAIL -', name, extra); }
 };
 
-check('version stamp V3.387', GAME_VERSION === 'V3.393', GAME_VERSION);
+check('version stamp V3.387', GAME_VERSION === 'V3.394', GAME_VERSION);
 
 const T = Date.UTC(2026, 11, 16, 12);
 const fresh: any = createFreshGameState(T, 11, createSeededRng(11));
 const act = (st: any, a: any) => gameReducer(st, a) as any;
 const lastMsg = (st: any) => st.toasts[st.toasts.length - 1]?.message ?? '';
-const owned = fresh.cubes.find((c: any) => c.owner === 'player');
+const owned = fresh.cubes.find((c: any) =>
+  c.owner === 'player' && !c.themeId && !c.secondThemeId);
 
-// Bridge on land refuses by name, repeat answers again.
+// V3.394 owner law: bridge builds on dry land too; repeating on
+// the same cell refuses by name (already built), never silent.
 const b1 = act(fresh, { type: 'BUILD_BRIDGE', cubeId: owned.id, kind: 'wooden' });
-check('bridge on land refuses by name', lastMsg(b1).includes('على البحر بس'), lastMsg(b1));
-check('bridge refusal charges nothing', b1.gold === fresh.gold && (b1.bridges ?? []).length === (fresh.bridges ?? []).length);
+check('bridge on dry land builds', (b1.bridges ?? []).length === (fresh.bridges ?? []).length + 1
+  && b1.toasts.some((t: any) => t.message.includes('اتبنى')), lastMsg(b1));
+check('bridge on land charges its cost once', b1.gold === fresh.gold - 50);
 const b2 = act(b1, { type: 'BUILD_BRIDGE', cubeId: owned.id, kind: 'wooden' });
-check('bridge repeat answers again',
-  b2.toasts.length === b1.toasts.length + 1
-  && b2.toasts[b2.toasts.length - 1].kind === 'action-refusal',
+check('bridge repeat on same cell answers again',
+  b2.toasts.some((t: any) => t.kind === 'action-refusal'
+    && t.message.includes('مبني هنا أصلًا')),
   JSON.stringify(b2.toasts.map((t: any) => t.message)));
+check('bridge repeat charges nothing', b2.gold === b1.gold);
 // Bridge tap with no cube refuses by name.
 const b3 = act(fresh, { type: 'BUILD_BRIDGE', cubeId: 99999, kind: 'wooden' });
 check('bridge no cube refuses by name', lastMsg(b3).includes('ما وقعتش على قطعة أرض'), lastMsg(b3));

@@ -451,7 +451,7 @@ export function buildStreetGrid(
     }
   }
   // V3.84: deck cells. Every bridge re-validates against THESE
-  // cubes (sea span + dry banks + no overlap with an accepted
+  // cubes (any terrain, no building, no overlap with an accepted
   // bridge); only then does its sea cell become transit-walkable.
   // Removing a bridge and rebuilding therefore re-blocks the cell
   // and the next route detours or waits at the bank — never sea.

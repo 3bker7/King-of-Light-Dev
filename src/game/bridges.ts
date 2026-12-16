@@ -1,13 +1,21 @@
 /**
  * V3.53 — bridges (owner screenshot 2026-12-11: «ازاي بيمشوا ع
- * البحر ومفيش كبري اتبنا»). A bridge is infrastructure OVER sea
- * cells, not a building theme: it never produces, employs, or
- * eats a plot's economy. Two kinds the king chooses between:
- * wooden (spans 1 sea cell, cheap) and stone (spans 2 sea cells,
- * dearer, wider deck). Law: every spanned cell must be sea and
- * both ends must land on dry banks — no sea, no bridge. People
- * cross on the deck; without a bridge water is never walkable
- * (route detours around, or no route and they stay at the bank).
+ * البحر ومفيش كبري اتبنا»). A bridge is infrastructure, not a
+ * building theme: it never produces, employs, or eats a plot's
+ * economy. Two kinds the king chooses between: wooden (spans 1
+ * cell, cheap) and stone (spans 2 cells, dearer, wider deck).
+ *
+ * V3.394 owner law (2026-12-16): «كوبري يتعمل ف اي مكان مش شرط
+ * بحر» — a bridge builds on ANY terrain (dry land, sea, river),
+ * not sea only, and adjacent segments merge into ONE structure
+ * logically and visually like a real bridge: continuous deck and
+ * rails with no gap or overlap, a shared support at the joint
+ * (never duplicated), the new segment's direction aligns with
+ * its neighbour, and the placement preview names the connection
+ * before building. Demolishing a middle segment splits the
+ * structure cleanly; the remaining segments keep their own
+ * free-end abutments. People cross on the deck; without a bridge
+ * water is never walkable.
  */
 import type { Cube } from './types';
 
@@ -17,7 +25,7 @@ export type BridgeDir = 'E' | 'S';
 export interface Bridge {
   id: number;
   kind: BridgeKind;
-  /** First spanned sea cell. */
+  /** First spanned cell. */
   row: number;
   col: number;
   /** Span direction: E = east across columns, S = south across rows. */
@@ -30,11 +38,11 @@ export const BRIDGE_DEFS: Record<
 > = {
   wooden: {
     kind: 'wooden', nameAr: 'كوبري خشبي', span: 1, cost: 50,
-    descAr: 'يعبر قطعة بحر واحدة بين ضفتين — الناس تمشي عليه بدل البحر',
+    descAr: 'يعبر قطعة واحدة في أي مكان — يابس أو بحر — وبيتصل بأي كوبري مجاور كهيكل واحد',
   },
   stone: {
     kind: 'stone', nameAr: 'كوبري حجري', span: 2, cost: 120,
-    descAr: 'يعبر قطعتين من البحر بين ضفتين بسطح أوسع — الناس تمشي عليه بدل البحر',
+    descAr: 'يعبر قطعتين في أي مكان — يابس أو بحر — بسطح أوسع، وبيتصل بأي كوبري مجاور كهيكل واحد',
   },
 };
 
@@ -55,10 +63,144 @@ export function isSeaCube(
   return !!cube && (cube.themeId === 'sea' || cube.naturalFeature === 'sea');
 }
 
+/** Terrain a deck may cross: anything except a standing building,
+ *  a village, or private property. Sea/forest themes are terrain. */
+function bridgeBlockedByBuilding(cube: Cube): boolean {
+  const terrain = (t: string | null | undefined) =>
+    !t || t === 'sea' || t === 'forest';
+  return !terrain(cube.themeId) || !terrain(cube.secondThemeId)
+    || cube.isVillage === true
+    || typeof cube.privateOwnerId === 'number';
+}
+
+/** Bridges whose cells touch this candidate orthogonally. */
+export function bridgeNeighbours(
+  bridges: readonly Bridge[],
+  candidate: Bridge,
+): Bridge[] {
+  const cells = bridgeCells(candidate);
+  return bridges.filter((b) => {
+    if (b.id === candidate.id && candidate.id !== 0) return false;
+    return bridgeCells(b).some((bc) =>
+      cells.some((cc) => Math.abs(bc.r - cc.r) + Math.abs(bc.c - cc.c) === 1));
+  });
+}
+
+/** Every joined pair (adjacent segments = one structure). */
+export function bridgeJoins(
+  bridges: readonly Bridge[],
+): Array<{ aId: number; bId: number }> {
+  const out: Array<{ aId: number; bId: number }> = [];
+  for (let i = 0; i < bridges.length; i++) {
+    for (const n of bridgeNeighbours(bridges.slice(i + 1), bridges[i])) {
+      out.push({ aId: bridges[i].id, bId: n.id });
+    }
+  }
+  return out;
+}
+
+/** Connected components: each array is ONE merged structure. */
+export function bridgeStructures(bridges: readonly Bridge[]): Bridge[][] {
+  const byId = new Map(bridges.map((b) => [b.id, b]));
+  const seen = new Set<number>();
+  const out: Bridge[][] = [];
+  for (const b of bridges) {
+    if (seen.has(b.id)) continue;
+    const comp: Bridge[] = [];
+    const queue = [b];
+    seen.add(b.id);
+    while (queue.length) {
+      const cur = queue.pop()!;
+      comp.push(cur);
+      for (const n of bridgeNeighbours(bridges, cur)) {
+        if (!seen.has(n.id) && byId.has(n.id)) {
+          seen.add(n.id);
+          queue.push(n);
+        }
+      }
+    }
+    out.push(comp);
+  }
+  return out;
+}
+
+export interface BridgeDeckPlan {
+  /** Deck length along its axis (world units, cell = 10). */
+  length: number;
+  /** Deck centre offset along its axis from the segment centre. */
+  centerOffset: number;
+  joinedStart: boolean;
+  joinedEnd: boolean;
+  /** Rail-post offsets along the axis; a joint post is owned by
+   *  the lower bridge id only, so it is never drawn twice. */
+  postOffsets: number[];
+  /** Pier offsets along the axis; same shared-joint ownership. */
+  pierOffsets: number[];
+}
+
+/**
+ * Merged-deck geometry for one segment. A free end extends 2.5
+ * units as an abutment onto the ground; a joined end extends 0,
+ * so two merged decks meet exactly at the cell boundary — no
+ * gap, no overlap, rails continuous at the same height/offset.
+ */
+export function bridgeDeckPlan(
+  bridge: Bridge,
+  bridges: readonly Bridge[],
+): BridgeDeckPlan {
+  const span = BRIDGE_DEFS[bridge.kind].span;
+  const half = span * 5;
+  const cells = bridgeCells(bridge);
+  const first = cells[0];
+  const last = cells[cells.length - 1];
+  const before = bridge.dir === 'E'
+    ? { r: first.r, c: first.c - 1 } : { r: first.r - 1, c: first.c };
+  const after = bridge.dir === 'E'
+    ? { r: last.r, c: last.c + 1 } : { r: last.r + 1, c: last.c };
+  const ownerAt = (p: { r: number; c: number }) => bridges.find((b) =>
+    b.id !== bridge.id
+    && bridgeCells(b).some((c) => c.r === p.r && c.c === p.c));
+  const startNeighbour = ownerAt(before);
+  const endNeighbour = ownerAt(after);
+  const joinedStart = !!startNeighbour;
+  const joinedEnd = !!endNeighbour;
+  const start = -half - (joinedStart ? 0 : 2.5);
+  const end = half + (joinedEnd ? 0 : 2.5);
+  // Posts every 5 units from the start boundary; the joint post
+  // belongs to the lower id so the pair shares exactly one.
+  const postOffsets: number[] = [];
+  for (let x = start; x <= end + 0.001; x += 5) {
+    const atStartJoint = joinedStart && Math.abs(x - start) < 0.001;
+    const atEndJoint = joinedEnd && Math.abs(x - end) < 0.001;
+    if (atStartJoint && startNeighbour && bridge.id > startNeighbour.id) continue;
+    if (atEndJoint && endNeighbour && bridge.id > endNeighbour.id) continue;
+    postOffsets.push(Math.round(x * 10) / 10);
+  }
+  // Piers under each spanned cell centre, plus one shared pier
+  // under each joint boundary (lower id owns it).
+  const pierOffsets: number[] = cells.map((_, i) => -half + 5 + i * 10);
+  if (joinedStart && startNeighbour && bridge.id < startNeighbour.id) {
+    pierOffsets.push(-half);
+  }
+  if (joinedEnd && endNeighbour && bridge.id < endNeighbour.id) {
+    pierOffsets.push(half);
+  }
+  return {
+    length: end - start,
+    centerOffset: (start + end) / 2,
+    joinedStart,
+    joinedEnd,
+    postOffsets,
+    pierOffsets: pierOffsets.sort((a, b) => a - b),
+  };
+}
+
 export interface BridgeVerdict {
   ok: boolean;
   messageAr: string;
   bridge?: Bridge;
+  /** Existing bridges this segment would merge with. */
+  joinsBridgeIds?: number[];
 }
 
 export function validateBridge(
@@ -72,25 +214,22 @@ export function validateBridge(
   const def = BRIDGE_DEFS[kind];
   const at = (r: number, c: number) =>
     cubes.find((x) => x.row === r && x.col === c);
-  const cells = bridgeCells({ id: 0, kind, row, col, dir });
+  const candidate: Bridge = { id: 0, kind, row, col, dir };
+  const cells = bridgeCells(candidate);
   for (const cell of cells) {
-    if (!isSeaCube(at(cell.r, cell.c))) {
+    const cube = at(cell.r, cell.c);
+    if (!cube) {
       return {
         ok: false,
-        messageAr: def.span === 1
-          ? 'الكوبري يتبني على البحر بس — اختر قطعة بحر بين ضفتين'
-          : 'الكوبري الحجري يحتاج قطعتين متتاليتين من البحر بين ضفتين',
+        messageAr: 'الكوبري لازم يكون جوه أرض المملكة — الموضع ده بره الخريطة',
       };
     }
-  }
-  const before = dir === 'E' ? at(row, col - 1) : at(row - 1, col);
-  const last = cells[cells.length - 1];
-  const after = dir === 'E' ? at(last.r, last.c + 1) : at(last.r + 1, last.c);
-  if (!before || isSeaCube(before) || !after || isSeaCube(after)) {
-    return {
-      ok: false,
-      messageAr: 'الكوبري لازم يوصل بين ضفتين أرض — الطرفين لازم يكونوا يابس',
-    };
+    if (bridgeBlockedByBuilding(cube)) {
+      return {
+        ok: false,
+        messageAr: 'فيه مبنى قائم هنا — الكوبري يتعمل في أي مكان فاضي، يابس أو بحر، بس مش فوق مبنى',
+      };
+    }
   }
   const taken = new Set(
     bridges.flatMap((b) => bridgeCells(b).map((c) => `${c.r},${c.c}`)),
@@ -98,14 +237,22 @@ export function validateBridge(
   if (cells.some((c) => taken.has(`${c.r},${c.c}`))) {
     return { ok: false, messageAr: 'فيه كوبري مبني هنا أصلًا' };
   }
+  const joins = bridgeNeighbours(bridges, candidate);
   return {
     ok: true,
-    messageAr: `موضع صالح — ${def.nameAr} بـ${def.cost} ذهب`,
-    bridge: { id: 0, kind, row, col, dir },
+    messageAr: joins.length > 0
+      ? `موضع صالح — ${def.nameAr} بـ${def.cost} ذهب، وهيتصل بالكوبري المجاور كهيكل واحد`
+      : `موضع صالح — ${def.nameAr} بـ${def.cost} ذهب`,
+    bridge: candidate,
+    joinsBridgeIds: joins.map((b) => b.id),
   };
 }
 
-/** Best valid bridge starting at (or covering) a tapped sea cell. */
+/**
+ * Best valid bridge starting at (or covering) a tapped cell.
+ * Direction aligns with an adjacent existing bridge first, so a
+ * continuation segment runs the same way as its neighbour.
+ */
 export function bridgeAtCell(
   cubes: readonly Cube[],
   bridges: readonly Bridge[],
@@ -114,8 +261,16 @@ export function bridgeAtCell(
   col: number,
 ): BridgeVerdict {
   const span = BRIDGE_DEFS[kind].span;
+  const alignedDirs: BridgeDir[] = [];
+  for (const b of bridges) {
+    const touches = bridgeCells(b).some((c) =>
+      Math.abs(c.r - row) + Math.abs(c.c - col) === 1);
+    if (touches && !alignedDirs.includes(b.dir)) alignedDirs.push(b.dir);
+  }
+  const dirs = [...alignedDirs,
+    ...(['E', 'S'] as BridgeDir[]).filter((d) => !alignedDirs.includes(d))];
   let firstReason = '';
-  for (const dir of ['E', 'S'] as BridgeDir[]) {
+  for (const dir of dirs) {
     for (let back = 0; back < span; back++) {
       const r = dir === 'S' ? row - back : row;
       const c = dir === 'E' ? col - back : col;
@@ -127,7 +282,7 @@ export function bridgeAtCell(
   return { ok: false, messageAr: firstReason || 'لا يمكن بناء كوبري هنا' };
 }
 
-/** Every sea cell where this kind can start (placement preview). */
+/** Every cell where this kind can start (placement preview). */
 export function validBridgeCells(
   cubes: readonly Cube[],
   bridges: readonly Bridge[],
@@ -135,7 +290,6 @@ export function validBridgeCells(
 ): Array<{ r: number; c: number }> {
   const out: Array<{ r: number; c: number }> = [];
   for (const cube of cubes) {
-    if (!isSeaCube(cube)) continue;
     if (bridgeAtCell(cubes, bridges, kind, cube.row, cube.col).ok) {
       out.push({ r: cube.row, c: cube.col });
     }

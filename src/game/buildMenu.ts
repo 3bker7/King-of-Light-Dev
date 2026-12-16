@@ -10,7 +10,7 @@
 // cover), materials bind only from level 2, menu readiness is not
 // a placement guarantee (owned/free/rocky/corridor/reserve law
 // still judges the plot), the «؟» info card never selects or
-// spends, and bridges are gold-only over sea. No numbers or build
+// spends, and bridges are gold-only, any terrain (V3.394). No numbers or build
 // logic changed; the dock gold gate now matches the placement
 // funding law it previously defeated.
 import { CATEGORY_ORDER, CATEGORY_THEMES, THEMES } from './constants';
@@ -86,7 +86,7 @@ export function buildMenuLockReasonView(input: {
     'عدد العمال على البطاقة احتياج تشغيل مش شرط بناء: المبنى بيتبني وبيشتغل على قد طاقمه المعيّن فعلًا.',
     'زر «؟» بيفتح معلومات المبنى قبل الشراء وشغال حتى لو مقفل أو مش مكفي، وما بيختارش ولا بيصرف.',
     'بعد الوضع الناجح المبنى بيفضل في إيدك عشان تكرره، والإلغاء من علامة الإلغاء الكبيرة فوق.',
-    'الكباري تحت القائمة ذهبها من خزينتك بس من غير تمويل، وبتتبني على البحر بين ضفتين بس، وزرّها بيقفل لو ذهبك مش مكفي سعرها المعروض.',
+    'الكباري تحت القائمة ذهبها من خزينتك بس من غير تمويل، وبتتبني في أي مكان فاضي يابس أو بحر وبتتصل بالكوبري المجاور، وزرّها بيقفل لو ذهبك مش مكفي سعرها المعروض.',
   ];
 
   return {

@@ -16,7 +16,7 @@ import type { EmbassyAgreement } from '../src/net/worldTypes';
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.393', `version stamped V3.302 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.394', `version stamped V3.302 (${GAME_VERSION})`);
 
 const ag = (status: EmbassyAgreement['status'], extra: Partial<EmbassyAgreement> = {}): EmbassyAgreement => ({
   id: `host-${status}`, hostUid: 'host', guestUid: 'guest', status,

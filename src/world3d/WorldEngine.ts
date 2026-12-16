@@ -6,7 +6,7 @@ import {
   type NeighbourDoorstep, type NeighbourWalker, type NeighbourRoutePlanner,
 } from './neighbourPeopleWalk';
 import {
-  BRIDGE_DEFS, bridgeAtCell, bridgeCells, validBridgeCells,
+  BRIDGE_DEFS, bridgeAtCell, bridgeCells, bridgeDeckPlan, validBridgeCells,
   type Bridge, type BridgeKind,
 } from '../game/bridges';
 import { shouldRenderFrame } from './renderThrottle';
@@ -1713,50 +1713,45 @@ export class WorldEngine {
   // plots of border in world logic; compressed here to the terrain
   // edge so neighbours read at a glance without heavy geometry).
 
-  /** V3.53: bridge deck over sea — wooden planks+posts (1 cell)
-   * or wider stone deck+rails (2 cells). Deck top y=0.42 so
-   * people read as ON the bridge, above the water. */
-  private makeBridgeMesh(bridge: Bridge): THREE.Group {
+  /** V3.53/V3.394: bridge deck on any terrain — wooden (1 cell)
+   * or wider stone (2 cells). Adjacent segments merge as one
+   * structure (bridgeDeckPlan): joined ends meet exactly at the
+   * cell boundary with continuous deck/rails and one shared
+   * joint post+pier; free ends keep a 2.5-unit abutment. Deck
+   * top y=0.42 so people read as ON the bridge. */
+  private makeBridgeMesh(bridge: Bridge, bridges: Bridge[]): THREE.Group {
     const g = new THREE.Group();
     const cells = bridgeCells(bridge);
     const first = cellToWorldCenter(cells[0].r, cells[0].c);
     const last = cellToWorldCenter(cells[cells.length - 1].r, cells[cells.length - 1].c);
     const cx = (first.x + last.x) / 2, cz = (first.z + last.z) / 2;
-    const span = BRIDGE_DEFS[bridge.kind].span;
-    const length = span * 10 + 5; // land on both banks
+    const plan = bridgeDeckPlan(bridge, bridges);
     const width = bridge.kind === 'stone' ? 4.6 : 3.2;
     const deckMat = new THREE.MeshBasicMaterial({
       color: bridge.kind === 'stone' ? 0xb8a888 : 0x9a6b3f });
     const railMat = new THREE.MeshBasicMaterial({
       color: bridge.kind === 'stone' ? 0x8d7c5c : 0x6e4a26 });
     const deck = new THREE.Mesh(
-      new THREE.BoxGeometry(length, 0.5, width), deckMat);
-    deck.position.y = 0.17;
+      new THREE.BoxGeometry(plan.length, 0.5, width), deckMat);
+    deck.position.set(plan.centerOffset, 0.17, 0);
     g.add(deck);
     for (const side of [-1, 1]) {
       const rail = new THREE.Mesh(
-        new THREE.BoxGeometry(length, 0.28, 0.28), railMat);
-      rail.position.set(0, 1.15, side * (width / 2 - 0.14));
+        new THREE.BoxGeometry(plan.length, 0.28, 0.28), railMat);
+      rail.position.set(plan.centerOffset, 1.15, side * (width / 2 - 0.14));
       g.add(rail);
-      const posts = Math.max(3, span * 3);
-      for (let i = 0; i < posts; i++) {
+      for (const x of plan.postOffsets) {
         const post = new THREE.Mesh(
           new THREE.BoxGeometry(0.3, 1.15, 0.3), railMat);
-        post.position.set(
-          -length / 2 + (i / (posts - 1)) * length, 0.6,
-          side * (width / 2 - 0.14));
+        post.position.set(x, 0.6, side * (width / 2 - 0.14));
         g.add(post);
       }
     }
-    for (const cell of cells) {
-      const c = cellToWorldCenter(cell.r, cell.c);
+    for (const x of plan.pierOffsets) {
       for (const side of [-1, 1]) {
         const pier = new THREE.Mesh(
           new THREE.BoxGeometry(0.7, 1.6, 0.7), railMat);
-        pier.position.set(
-          bridge.dir === 'E' ? c.x - cx : side * (width / 2 - 0.4),
-          -0.5,
-          bridge.dir === 'E' ? side * (width / 2 - 0.4) : c.z - cz);
+        pier.position.set(x, -0.5, side * (width / 2 - 0.4));
         g.add(pier);
       }
     }
@@ -1778,7 +1773,7 @@ export class WorldEngine {
         (m.material as THREE.Material | undefined)?.dispose?.();
       });
     }
-    for (const bridge of bridges) this.bridgeGroup.add(this.makeBridgeMesh(bridge));
+    for (const bridge of bridges) this.bridgeGroup.add(this.makeBridgeMesh(bridge, bridges));
   }
 
   private syncNeighbourKingdoms(list: NeighbourPlacement[]): void {
@@ -2144,7 +2139,7 @@ export class WorldEngine {
       // V3.53: his real bridges drawn; his people route around
       // his sea or over the deck — never on the water.
       const hisBridges = n.shape?.bridges ?? [];
-      for (const bridge of hisBridges) g.add(this.makeBridgeMesh(bridge));
+      for (const bridge of hisBridges) g.add(this.makeBridgeMesh(bridge, hisBridges));
       // Unified movement law on the same street grid as mine.
       // V3.86: without published land, only positioned building
       // cubes are known-owned; the rest is not invented as his
@@ -4329,8 +4324,8 @@ export class WorldEngine {
    */
   private updateValidPlacementHighlight(): void {
     const state = this.latestState;
-    // V3.53: bridge placement preview — ring every sea cell where
-    // the chosen kind lawfully spans between two banks.
+    // V3.53: bridge placement preview — ring every cell where
+    // the chosen kind lawfully builds (any terrain, V3.394).
     if (state?.activeBridgeKind) {
       const kind = state.activeBridgeKind;
       const sig = `bridge:${kind}:${JSON.stringify(state.bridges ?? [])}:`
@@ -4455,7 +4450,8 @@ export class WorldEngine {
       const pos = cellToWorldCenter(cube.row, cube.col);
       this.hoverDecalMesh.position.set(pos.x, WATER_SURFACE_Y + 0.5, pos.z);
       this.hoverDecalMesh.scale.setScalar(0.96);
-      this.hoverDecalMat.color.setHex(verdict.ok ? 0xfff0b8 : 0xe05848);
+      this.hoverDecalMat.color.setHex(!verdict.ok ? 0xe05848
+        : (verdict.joinsBridgeIds?.length ?? 0) > 0 ? 0x2ee59d : 0xfff0b8);
       this.hoverDecalMesh.visible = true;
       return;
     }
