@@ -46,13 +46,15 @@ for (const setter of [
 const app = readFileSync('src/App.tsx', 'utf8');
 const escapeAt = app.indexOf("if (e.key !== 'Escape') return;");
 const stack = app.slice(escapeAt, escapeAt + 2500);
-const searchBranch = stack.indexOf('if (searchPanelOpen) {');
+const searchBranch = stack.indexOf('else if (searchPanelOpen) {');
 const topBarBranch = stack.indexOf('else if (topBarMenuOpen) {');
 const buildBranch = stack.indexOf('activeBuildTheme !== null ||');
-ok(searchBranch > 0 && topBarBranch > searchBranch && buildBranch > topBarBranch,
-  'App Escape order: search, TopBar menu, then build tool');
-ok(app.includes('searchCloseSignal={searchCloseSignal}'),
-  'App passes close signal to BuildDock');
+// V3.446 Instinct V3.445: armed tool first (search/TopBar ate the
+// press and the tool stayed armed); then search, then TopBar.
+ok(buildBranch > 0 && searchBranch > buildBranch && topBarBranch > searchBranch,
+  'App Escape order: build tool, search, TopBar menu');
+ok(app.includes('searchOpen={searchPanelOpen}') && !app.includes('searchCloseSignal'),
+  'App owns search-open directly, no close signal');
 ok(app.includes('onMenuOpenChange={setTopBarMenuOpen}') &&
    app.includes('menuCloseSignal={topBarMenuCloseSignal}'),
   'App wires TopBar menu report + close signal');
@@ -61,8 +63,8 @@ const dock = readFileSync('src/components/BuildDock.tsx', 'utf8');
 ok(dock.includes('data-search-panel="true"'), 'search panel marked for Escape order');
 // V3.443 law supersedes: close keeps the query so «ارجع: البحث»
 // restores field + results (Instinct V3.441 found it emptied).
-ok(dock.includes('if (searchCloseSignal > 0) { setSearchOpen(false); }'),
-  'close signal closes panel and keeps query for return');
+ok(!dock.includes('searchCloseSignal') && dock.includes('keep the query'),
+  'controlled close keeps query for return');
 
 // Instinct V3.438: search found no bridge at all.
 const cubes = Array.from({ length: 144 }, (_, i) => ({

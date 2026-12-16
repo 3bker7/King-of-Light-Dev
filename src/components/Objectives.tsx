@@ -1,7 +1,7 @@
 import { CalendarDays, CalendarRange, CheckCircle2, ChevronDown, Circle, Coins, Gem, Gift, Lock, Sparkles, Swords, Target, Trophy, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { pressClaimId, releaseRejectedClaims, releaseStaleClaim } from '../game/claimRetry';
-import { claimPressFundingSpendView, goalRewardCostAr, loginDayHourView, monthlyRewardsView, openGoalCards, openGoalRewardCostSilver, type OpenGoalPeriod, type OpenGoalRewardKind } from '../game/openGoals';
+import { claimPressFundingSpendView, loginDayHourView, monthlyRewardsView, openGoalCards, type OpenGoalPeriod, type OpenGoalRewardKind } from '../game/openGoals';
 import { referralView } from '../game/referral';
 import { realDayKey } from '../game/kingsCoin';
 import { objectiveDisplay } from '../game/objectiveDisplay';

@@ -1,4 +1,4 @@
-# AUD evidence ledger — 2026-12-16 (dev V3.445, public V0.08 fixed)
+# AUD evidence ledger — 2026-12-16 (dev V3.446, public V0.08 fixed)
 
 Rule: an AUD item closes only with complete acceptance evidence.
 A green suite, a push, or a matching bundle is not closure.
@@ -18,7 +18,7 @@ nobody has to re-derive it or over-claim it.
 | AUD-08 | Gold ledger reconciliation V3.375; absence fixes V3.358/V3.417 | Owner proof; old folded totals remain named, not invented |
 | AUD-09 | Click-target slices V3.373–V3.407; Instinct person-card pass V3.409 | Owner phone/computer proof at his viewport |
 | AUD-10 | No-reload-mid-play V3.408; Instinct 12.6 connected min, zero reload despite deploy | Full 30-minute connected session proof |
-| AUD-11 | Advisor/tip activation V3.411/V3.423; locked-state honesty slices; Escape closes search/TopBar menus one layer V3.440; search return restores query/results + toast role=status V3.443 (Instinct V3.441); verdict toast never evicted by ambient flood V3.444; one verdict law for all refusal families + tagged successes V3.445 | Full sweep retest by Instinct on current dev |
+| AUD-11 | Advisor/tip activation V3.411/V3.423; locked-state honesty slices; Escape closes search/TopBar menus one layer V3.440; search return restores query/results + toast role=status V3.443 (Instinct V3.441); verdict toast never evicted by ambient flood V3.444; one verdict law for all refusal families + tagged successes V3.445; crown pointer-down + aria-expanded, return above dock stacking, App-owned search state, Escape clears bridge tool V3.446 | Full sweep retest by Instinct on current dev |
 | AUD-12 | Bourse partial-fill honesty V3.392; world writes closed | Anti-forgery volume authority; named-seller world proof |
 | AUD-13 | Emulator: second account cannot read ledger/wallet/escrow/claims | Live two-account proof on dev |
 | AUD-14 | Visa-origin candidate V3.351, emulator 12/12, unpublished | Owner word to publish candidate rules; server departure record |

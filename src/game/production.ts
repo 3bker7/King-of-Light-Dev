@@ -104,6 +104,13 @@ export function findPalaceCube(cubes: Cube[]): Cube | null {
   return cubes[STARTING_PALACE_ROW * GRID_SIZE + STARTING_PALACE_COL] ?? null;
 }
 
+/** V3.446: the crown must open the palace itself or the kingdom
+ *  summary — never the genesis fallback cube when that cube is not
+ *  a palace (legacy/corrupt save), which read as a dead crown. */
+export function palaceCubeForCrown(cubes: Cube[]): Cube | null {
+  return cubes.find((c) => c.owner === 'player' && c.themeId === 'palace') ?? null;
+}
+
 export function getManhattanDistanceToPalace(cubes: Cube[], cube: Cube): number {
   const palace = findPalaceCube(cubes);
   if (!palace) return 1;

@@ -856,8 +856,9 @@ export interface KingsCoinFundingView {
  * the same constants and state the engine reads — no new numbers,
  * no invented income stream. In particular: the market/bourse fee
  * share is a ready hook with no fee reaching it today, goal-reward
- * coins are treasury-funded into the reserve at claim time (they do
- * not come out of the two funds), and spending exists only on the
+ * coins are a game grant recorded with reserve at claim time, with
+ * no treasury deduction (owner law V3.409; they do not come out of
+ * the two funds), and spending exists only on the
  * construction / land-with-building path, capped at half the cost.
  */
 export function kingsCoinFundingView(coin: KingsCoinState): KingsCoinFundingView {

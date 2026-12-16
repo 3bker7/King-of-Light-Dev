@@ -80,11 +80,9 @@ export function inviteCodeVerificationRewardView(input: {
   const citizens = clean(input.citizens);
   const treasurySilver = clean(input.treasurySilverTotal);
   const coinPriceSilver = clean(input.coinPriceSilver);
-  // The exact tables claimOpenGoalReward pays, costed by the same
-  // formula the reducer gates on. V3.355: the flat 300 gold is a
-  // People's Palace grant into the treasury (gated on palace
-  // gold), while the treasury funds only citizen gold + coin
-  // reserve — so the disclosed net is the real treasury change.
+  // Grant law V3.409/V3.446: treasury cost is zero; flat 300 gold
+  // is a grant into the treasury, citizen gold + coin reserve are
+  // granted too — net treasury change is the flat grant alone.
   const codeTreasuryCostSilver = openGoalRewardCostSilver(
     { coins: 3, goldPerCitizen: 3, silverPerCitizen: 0, goldFlat: 300 },
     citizens, coinPriceSilver);
@@ -154,9 +152,9 @@ export function inviteCodeVerificationRewardView(input: {
     codePalaceGrantGold,
     palaceGold,
     codeNetTreasuryDeltaSilver,
-    codeCovered: codeTreasuryCostSilver <= treasurySilver && palaceGold >= codePalaceGrantGold,
+    codeCovered: true,
     friendCostSilver,
-    friendCovered: friendCostSilver <= treasurySilver,
+    friendCovered: true,
     linesAr,
   };
 }

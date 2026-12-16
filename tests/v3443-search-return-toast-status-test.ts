@@ -25,8 +25,9 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
 ok(/^V3\.\d+$/.test(GAME_VERSION), `version stamped (${GAME_VERSION})`);
 
 const dock = readFileSync('src/components/BuildDock.tsx', 'utf8');
-ok(dock.includes('if (searchCloseSignal > 0) { setSearchOpen(false); }'),
-  'Escape close keeps search query for return');
+ok(!dock.includes('searchCloseSignal') &&
+   readFileSync('src/App.tsx', 'utf8').includes('setSearchPanelOpen(false);'),
+  'Escape close (App-owned search state, V3.446) keeps query for return');
 ok(!/onClick=\{\(\) => \{\s*\/\/ V3\.443[^\}]*setSearchQuery\(''\)/.test(dock) &&
    dock.includes('keep the query — «ارجع: البحث»'),
   'picking a result keeps search query for return');

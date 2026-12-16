@@ -184,6 +184,7 @@ import {
   checkMaterialCosts,
   computeStaffing,
   findPalaceCube,
+  palaceCubeForCrown,
   getCubePurchasePrice,
   getLandEquivalentPrice,
   getManhattanDistanceToPalace,
@@ -605,7 +606,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     else if (lastPanel.kind === 'shared') setSharedWorldOpen(true);
     else if (lastPanel.kind === 'worldmap') setWorldMapOpen(true);
     else if (lastPanel.kind === 'designs') setDesignsStoreOpen(true);
-    else if (lastPanel.kind === 'search') setSearchOpenSignal((v) => v + 1);
+    else if (lastPanel.kind === 'search') setSearchPanelOpen(true);
     else {
       handleToggleCategory(lastPanel.category);
     }
@@ -768,8 +769,6 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const [worldMapOpen, setWorldMapOpen] = useState(false);
   const [stockOpen, setStockOpen] = useState(false);
   const [searchPanelOpen, setSearchPanelOpen] = useState(false);
-  const [searchOpenSignal, setSearchOpenSignal] = useState(0);
-  const [searchCloseSignal, setSearchCloseSignal] = useState(0);
   const [topBarMenuOpen, setTopBarMenuOpen] = useState(false);
   const [topBarMenuCloseSignal, setTopBarMenuCloseSignal] = useState(0);
   // V3.427: return button tracks every large panel, not only three.
@@ -2172,15 +2171,27 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      if (searchPanelOpen) {
-        // V3.440: search panel is topmost (z-70); Escape closes it
-        // first and leaves the tool/panel underneath for the next
-        // press. BuildDock owns the panel state, App owns order.
-        setSearchCloseSignal((n) => n + 1);
+      // V3.446 Instinct V3.445: Escape did not cancel the armed
+      // build tool (cancel button worked) — search/TopBar layers
+      // ate the press first. The armed tool is the topmost action
+      // layer: Escape cancels it FIRST, as its own text promises.
+      // Escape closes the build menu/tool FIRST;
+      // one Escape closes ONE layer — panels stay for next press.
+      if (
+        activeBuildTheme !== null ||
+        activeBridgeKind !== null ||
+        openBuildCategory !== null ||
+        inspectedShortTheme !== null
+      ) {
+        setActiveBuildTheme(null);
+        setActiveBridgeKind(null);
+        setInspectedShortTheme(null);
+        setOpenBuildCategory(null);
+        setPulsingTheme(null);
+        setPendingLandBuild(null);
+      } else if (searchPanelOpen) {
+        setSearchPanelOpen(false);
       } else if (topBarMenuOpen) {
-        // V3.440: side/pause/speed/FPS/PRO menus live in TopBar;
-        // it reports open state and closes its topmost layer on
-        // this signal. One press, one layer, single listener.
         setTopBarMenuCloseSignal((n) => n + 1);
       } else if (
         infoTheme !== null &&
@@ -2188,28 +2199,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         openBuildCategory === null &&
         inspectedShortTheme === null
       ) {
-        // V3.371: the building-info card's Escape is owned here,
-        // once — its own listener used to fire beside this one and
-        // restore the build category, so the first Escape in the
-        // build menu appeared to do nothing (Instinct, V3.369).
         handleCloseBuildingInfo();
-      } else if (
-        activeBuildTheme !== null ||
-        openBuildCategory !== null ||
-        inspectedShortTheme !== null
-      ) {
-        // V3.367: Escape closes the build menu/tool FIRST, before
-        // any layer behind it (Instinct: after the wheat-farm alert
-        // remedy opened the menu, Escape left the mill armed — the
-        // remedy had armed it and a layer behind ate the press).
-        // One press: menu closed, tool down, nothing armed.
-        setActiveBuildTheme(null);
-        setInspectedShortTheme(null);
-        setOpenBuildCategory(null);
-        setPulsingTheme(null);
-        setPendingLandBuild(null);
-        // V3.423 Instinct: one Escape closes ONE layer — the panel
-        // underneath (selection/kingdom/info) stays for the next press.
       } else if (adviceNoticeAr) {
         setAdviceNoticeAr(null);
       } else if (hudDetail) {
@@ -2271,8 +2261,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         setNotificationsOpen(false);
       }
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [
     worldMapOpen,
     embassyOverlayOpen,
@@ -2287,6 +2277,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     selectedCubeId,
     kingdomCardOpen,
     activeBuildTheme,
+    activeBridgeKind,
     landBuildOffer,
     inspectedShortTheme,
     openBuildCategory,
@@ -2328,7 +2319,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   );
 
   const selectedCube =
-    selectedCubeId !== null ? state.cubes[selectedCubeId] ?? null : null;
+    selectedCubeId !== null ? state.cubes.find((c) => c.id === selectedCubeId) ?? null : null;
 
   const hasOverlayCard = Boolean(
     citizenInfo || selectedCube || kingdomCardOpen
@@ -2701,7 +2692,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     // the real palace cube (same card as pressing the building, with
     // its offices), and only fall back to the summary if no palace cube
     // exists in a legacy save. Close stays on X / Escape.
-    const palace = findPalaceCube(state.cubes);
+    const palace = palaceCubeForCrown(state.cubes);
     setSelectedCitizenId(null);
     setFollowCitizenId(null);
     setCitizenInfo(null);
@@ -4437,7 +4428,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             type="button"
             onClick={handleSideReturn}
             aria-label={`ارجع إلى ${lastPanelLabelAr(lastPanel)}`}
-            className="fixed left-3 bottom-[calc(150px+env(safe-area-inset-bottom))] z-40 rounded-full border border-[#C9962E] bg-[#14524A]/95 px-3 py-2 text-[11px] font-extrabold text-[#FBF3DF] shadow-lg"
+            data-return-button="true"
+            className="fixed left-3 bottom-[calc(150px+env(safe-area-inset-bottom))] z-[65] rounded-full border border-[#C9962E] bg-[#14524A]/95 px-3 py-2 text-[11px] font-extrabold text-[#FBF3DF] shadow-lg"
           >
             ↩ ارجع: {lastPanelLabelAr(lastPanel)}
           </button>
@@ -4493,8 +4485,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             bridges={state.bridges ?? []}
             isNarrow={isNarrow}
             onSearchOpenChange={setSearchPanelOpen}
-            searchOpenSignal={searchOpenSignal}
-            searchCloseSignal={searchCloseSignal}
+            searchOpen={searchPanelOpen}
             onSearchCitizen={(id) => { setSelectedCitizenId(id); setSelectedCubeId(null); }}
             onSearchLand={(cubeId) => {
               // V3.440 Instinct: saved bridge not visible after

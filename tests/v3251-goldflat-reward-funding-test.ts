@@ -8,7 +8,7 @@
 // unchanged: 3 diamonds + 300 gold + 3 coins + 3 gold/citizen.
 import { readFileSync } from 'node:fs';
 import {
-  createOpenGoalsState, openGoalCards, openGoalRewardCostSilver,
+  createOpenGoalsState, openGoalCards, openGoalRewardCostSilver, openGoalRewardGrantSilver,
 } from '../src/game/openGoals';
 import { createFreshGameState, gameReducer } from '../src/game/gameState';
 import { totalWorldSilver } from '../src/game/goldLedger';
@@ -28,17 +28,18 @@ const coinPrice = 120;
 const cost = openGoalRewardCostSilver(reward, citizens, coinPrice);
 const withoutFlat = openGoalRewardCostSilver(
   { ...reward, goldFlat: 0 }, citizens, coinPrice);
-ok(cost === withoutFlat,
-  `flat 300 gold is not a treasury cost (${withoutFlat} -> ${cost})`);
-ok(cost === 3 * 100 * citizens + Math.ceil(300 * coinPrice / 100),
-  'treasury cost = per-citizen + coin reserve');
+ok(cost === 0 && withoutFlat === 0,
+  'treasury cost is zero — grant law');
+ok(openGoalRewardGrantSilver(reward, citizens, coinPrice)
+  === 3 * 100 * citizens + Math.ceil(300 * coinPrice / 100),
+  'grant value = per-citizen + coin reserve');
 
 // 2) Reducer: treasury below its own cost must not pay, deduct,
 //    or claim — and stays claimable.
 let s = createFreshGameState(T, 11, createSeededRng(11));
 const n = s.citizens.length;
-const fullCost = openGoalRewardCostSilver(reward, n, s.kingsCoin.priceSilver);
-const oldCost = openGoalRewardCostSilver(
+const fullCost = openGoalRewardGrantSilver(reward, n, s.kingsCoin.priceSilver);
+const oldCost = openGoalRewardGrantSilver(
   { ...reward, goldFlat: 0 }, n, s.kingsCoin.priceSilver);
 const readyGoals = {
   ...createOpenGoalsState(), accountCreatedMs: T,

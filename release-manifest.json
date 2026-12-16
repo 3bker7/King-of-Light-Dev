@@ -1,6 +1,6 @@
 {
- "version": "V3.445",
- "digest": "b5124060db18e193d1f781080ad4e30315180eda3387febf9ba1d08721d40d62",
+ "version": "V3.446",
+ "digest": "92b89ae20a0e9b30cb312a5902e5fe2cce91bb5efe74ff9248811a338c992955",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "33d4a9454ec7966f230c90c38a8bcea95900cd43183ee5b15b35fceff4b863e9"
+   "sha256": "7811f45dda0744225d21a78e3245d9c276f914613a2e0c6cf58f3d490f01e241"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -524,7 +524,7 @@
   },
   {
    "path": "src/components/BuildDock.tsx",
-   "sha256": "307da483df3c8bf7af146842bb8fa760a327bc903f9b680c0534bbb18201d796"
+   "sha256": "1afb9b59d85fd135f9ea84708bf7d541b1984db3990e1a53cdba4c2887fa7f94"
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
@@ -568,7 +568,7 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "41de1aa379dec068c5056bed1d19e14b42802d26a5a8f5427bf4872859f068e7"
+   "sha256": "2b7580fafa065473142a8f8bc9ff93232168fa34ced6b6ed6f3835fcded4520b"
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
@@ -592,7 +592,7 @@
   },
   {
    "path": "src/components/Objectives.tsx",
-   "sha256": "adc3aa1f67409124c318e344fc3155eff7f5a0343cf1bb025eb882abe1317602"
+   "sha256": "9f2cc8043303aa23afe6775aa5925d8de5943cf8a64e76fd4fbce84d61e11cd7"
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
@@ -772,7 +772,7 @@
   },
   {
    "path": "src/game/chains.ts",
-   "sha256": "bfc8aa2b7bccda62ed5b47db92925c9cef739c679a13e90ef49a23c2b34a96a3"
+   "sha256": "458bb45b831c4e3075b002bd3230980a734739748eff015dca8fdaa056f20deb"
   },
   {
    "path": "src/game/citizenInvestmentView.ts",
@@ -984,7 +984,7 @@
   },
   {
    "path": "src/game/inviteView.ts",
-   "sha256": "f46ac77cd231ed3cbecbe0d9b8d6955c1a99bb32e4f47e5f8e9d37789365481e"
+   "sha256": "fc296aff81a35b0aac560e9d663a01cd3d43e7d13c0f4411e7974685be020186"
   },
   {
    "path": "src/game/kingdomAdvisory.ts",
@@ -1004,7 +1004,7 @@
   },
   {
    "path": "src/game/kingsCoin.ts",
-   "sha256": "93663b9ee55b85fc3c0bc9c90ae4c1a15e80fc98e0fbe387d7b086e40ecd7370"
+   "sha256": "3a293ee0cad7cf87a4b06a872f9ed8c641037248c8c99880c586d3aeecf92e68"
   },
   {
    "path": "src/game/laborOffice.ts",
@@ -1192,7 +1192,7 @@
   },
   {
    "path": "src/game/openGoals.ts",
-   "sha256": "c56a32146bd98c2f46f9e98684595e14786a6ff7204dce52a77f1ae5d7e5412b"
+   "sha256": "6fa79c5c931988afe943794685317cbf10bfe1d37e17cc58db8b1171eec15acc"
   },
   {
    "path": "src/game/openWorld.ts",
@@ -1256,7 +1256,7 @@
   },
   {
    "path": "src/game/production.ts",
-   "sha256": "b4cfd8a5071123d4074e304872477117b524d24a357d96f0d0813d5363e527df"
+   "sha256": "1b2d47c5dbe165478da131d73da4ba4a70ed9ac32ba8163009e34fd33eeb14c4"
   },
   {
    "path": "src/game/productionLedger.ts",
@@ -1436,7 +1436,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "dea1e3446d62f39b172f1ac973b9772567ace3d7fbf33942d586041a78b51608"
+   "sha256": "b6afcdd4c3a2f6fe34ae02ba3eaed0c0e4767ceef288448f5145a9dc0bca360b"
   },
   {
    "path": "src/game/visas.ts",

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Coins,
   Crown,
@@ -80,8 +80,10 @@ interface BuildDockProps {
   onSearchCitizen?: (citizenId: number) => void;
   onSearchLand?: (cubeId: number) => void;
   onSearchOpenChange?: (open: boolean) => void;
-  searchOpenSignal?: number;
-  searchCloseSignal?: number;
+  /** V3.446: App owns search-open (single source). Signal props
+   *  let App/BuildDock desync: return/Escape acted on a state the
+   *  panel did not show. */
+  searchOpen?: boolean;
   /** V3.443 Instinct: crown dead across V3.437-V3.442 while the
    *  palace building press worked. Desktop rail and mobile bar both
    *  rendered (one CSS-hidden) with identical aria-labels, so a
@@ -149,23 +151,33 @@ export function BuildDock({
   onSearchCitizen,
   onSearchLand,
   onSearchOpenChange,
-  searchOpenSignal = 0,
-  searchCloseSignal = 0,
+  searchOpen: searchOpenProp,
   isNarrow = false,
 }: BuildDockProps) {
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchOpenInternal, setSearchOpenInternal] = useState(false);
+  const searchOpen = searchOpenProp ?? searchOpenInternal;
+  const setSearchOpen = (v: boolean | ((prev: boolean) => boolean)) => {
+    const next = typeof v === 'function' ? v(searchOpen) : v;
+    setSearchOpenInternal(next);
+    onSearchOpenChange?.(next);
+  };
+  // V3.446 Instinct: crown press produced no visible result in
+  // three layouts and aria-expanded was null. Activate on
+  // pointer-down (a layout shift between down/up can swallow the
+  // click), dedupe the following click, keep keyboard click, and
+  // expose expanded/controls so the press is provable.
+  const crownPointerAtRef = useRef(0);
+  const handleCrownPointerDown = () => {
+    crownPointerAtRef.current = Date.now();
+    onToggleKingdom();
+  };
+  const handleCrownClick = () => {
+    if (Date.now() - crownPointerAtRef.current < 700) return;
+    onToggleKingdom();
+  };
   const [searchQuery, setSearchQuery] = useState('');
-  useEffect(() => { onSearchOpenChange?.(searchOpen); }, [searchOpen, onSearchOpenChange]);
-  useEffect(() => { if (searchOpenSignal > 0) setSearchOpen(true); }, [searchOpenSignal]);
-  // V3.440: App's Escape stack owns the close order; it bumps this
-  // signal when the search panel is the topmost layer.
-  useEffect(() => {
-    // V3.443 Instinct V3.441: «ارجع: البحث» reopened an empty field
-    // with no results. Closing (Escape or picking a result) keeps the
-    // query so return restores field + results; only the explicit X
-    // clears it.
-    if (searchCloseSignal > 0) { setSearchOpen(false); }
-  }, [searchCloseSignal]);
+  // V3.443/V3.446: closing (Escape or picking a result) keeps the
+  // query so «ارجع: البحث» restores field + results; only X clears.
   const searchResults = searchEverything(searchQuery, 12, { citizens, cubes, bridges });
   // V3.252 build menu without confusion: locked buildings are NOT
   // filtered away. Every building in the category renders — unlocked
@@ -468,8 +480,12 @@ export function BuildDock({
           {/* Kingdom / Palace summary button */}
           <button
             type="button"
-            onClick={onToggleKingdom}
+            onPointerDown={handleCrownPointerDown}
+            onClick={handleCrownClick}
             aria-pressed={kingdomOpen}
+            aria-expanded={kingdomOpen}
+            aria-controls="palace-panel"
+            data-crown-button="true"
             title={STRINGS.inspector.palaceTitle}
             aria-label={STRINGS.inspector.palaceTitle}
             className={`relative w-10 h-10 rounded-xl flex items-center justify-center transition-colors border ${
@@ -659,8 +675,12 @@ export function BuildDock({
       >
         <button
           type="button"
-          onClick={onToggleKingdom}
+          onPointerDown={handleCrownPointerDown}
+          onClick={handleCrownClick}
           aria-pressed={kingdomOpen}
+          aria-expanded={kingdomOpen}
+          aria-controls="palace-panel"
+          data-crown-button="true"
           title={STRINGS.inspector.palaceTitle}
           aria-label={STRINGS.inspector.palaceTitle}
           className={`relative w-11 h-11 rounded-xl flex items-center justify-center transition-colors border ${

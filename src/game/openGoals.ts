@@ -431,9 +431,8 @@ export function recordOpenGoalEvent(prev: OpenGoalsState | undefined, ev: OpenGo
   // Weekly / monthly (calibrated targets, valuable whole coins):
   claim(`collect-week:${W}`, g.collectedWeek >= 2000, () => { reward.coins += 2; reward.goldPerCitizen += 1; }, 'هدف أسبوعي: جمع 2000 مورد — +2 عملة ملكية و+1 ذهب لكل مواطن');
   // Ahmed exact monthly table (2026-12-13), mixed with valuable
-  // economic balancing: rewards are treasury-funded (V3.169) and
-  // deferred un-claimed if the treasury cannot cover them, so the
-  // generous table never mints money or breaks silver conservation.
+  // Owner law V3.409: rewards are a game grant, never a treasury
+  // deduction and never deferred for an uncovered treasury.
   const login22 = g.loginDaysMonth.length >= 22;
   const login18 = g.loginDaysMonth.length >= 18;
   claim(`collect-month35:${M}`, g.collectedMonth >= 35000 && login22, () => { reward.coins += 5; reward.goldPerCitizen += 45; }, 'هدف شهري: جمع 35000 مورد ودخول 22 يوماً — +5 عملات ملكية و+45 ذهب لكل مواطن');
@@ -702,28 +701,29 @@ export function claimPressFundingSpendView(
   };
 }
 
-/** Treasury cost of a goal reward in silver — the SAME formula the
- *  reducer gates payment on, so the card's «الخزينة مش مكفية»
- *  reason and the press outcome can never disagree. */
-export function openGoalRewardCostSilver(
+/** Grant value of a goal reward in silver (citizen grants + coin
+ *  reserve at price). Owner law V3.409: this is a game grant —
+ *  the treasury is never charged it. */
+export function openGoalRewardGrantSilver(
   reward: Pick<OpenGoalReward, 'coins' | 'goldPerCitizen' | 'silverPerCitizen' | 'goldFlat'>,
   citizens: number, coinPriceSilver: number,
 ): number {
   const perCitizenGold = reward.goldPerCitizen + reward.silverPerCitizen / 100;
   const coinCents = Math.round(reward.coins * 100);
   const coinReserveSilver = coinCents > 0 ? Math.ceil(coinCents * coinPriceSilver / 100) : 0;
-  // V3.355: flat gold (invite-code 300) is a People's Palace grant
-  // into the treasury, gated on the palace's real gold in the
-  // reducer — not a treasury cost. Charging it to the treasury and
-  // landing it back there (V3.251) made the advertised +300 a
-  // zero-net loop no recipient ever gained. Treasury cost is only
-  // the citizen grants + coin reserve.
   return Math.round(perCitizenGold * 100) * Math.max(0, citizens)
     + coinReserveSilver;
 }
-/** Player-facing exact treasury cost (V3.286): the card shows it
- *  BEFORE the press and the ledger/toast repeat the same value, so
- *  funding a reward is never a silent deduction. */
+/** Treasury cost of a goal reward: zero, always (grant law).
+ *  Kept as the single answer every surface must use so no card
+ *  can revive the treasury-funded model. */
+export function openGoalRewardCostSilver(
+  _reward: Pick<OpenGoalReward, 'coins' | 'goldPerCitizen' | 'silverPerCitizen' | 'goldFlat'>,
+  _citizens: number, _coinPriceSilver: number,
+): number {
+  return 0;
+}
+/** Player-facing grant amount text. */
 export function goalRewardCostAr(costSilver: number): string {
   const silver = Math.max(0, Math.round(costSilver));
   const gold = Math.floor(silver / 100);

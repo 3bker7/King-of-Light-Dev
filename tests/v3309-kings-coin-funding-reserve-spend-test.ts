@@ -49,7 +49,7 @@ ok(text.includes('خصم آلي 4٪ من الأجر اللي اتدفع فعلً
 ok(text.includes(`${SALARY_SHARE_PCT}٪ لصندوق الراتب و${MISSION_SHARE_PCT}٪ لصندوق المهام`), '75/25 split declared');
 ok(text.includes('غطاها عدّى 9 شهور') && text.includes('2٪ من الزيادة'), 'conditional surplus declared');
 ok(text.includes('رسوم السوق والبورصة لصندوق المهام صفر دلوقتي'), 'zero fee stream declared, not invented income');
-ok(text.includes('عملات جوائز الأهداف منحة من اللعبة'), 'goal coins treasury-funded, declared');
+ok(text.includes('عملات جوائز الأهداف منحة من اللعبة') && text.includes('من غير خصم من الخزينة'), 'goal coins are a grant, no treasury deduction');
 ok(text.includes('المستحق اللي الصندوق مش مكفيه بيستنى'), 'unfunded owed waits, never minted');
 ok(text.includes('بسعر يوم قبولها'), 'mission locked price declared');
 ok(text.includes(`بحد أقصى ${SPEND_CAP_PCT}٪ من الكلفة`), 'half-cost spend cap declared');
@@ -84,7 +84,7 @@ const gameState = readFileSync(new URL('../src/game/gameState.ts', import.meta.u
 ok((gameState.match(/spendCoins\(/g) ?? []).length === 2 && !gameState.includes("spendCoins(state.kingsCoin, 'market'") && !gameState.includes("spendCoins(state.kingsCoin, 'bourse'"), 'only construction spend paths are wired');
 const chains = readFileSync(new URL('../src/game/chains.ts', import.meta.url), 'utf8');
 ok(chains.includes('رسوم السوق والبورصة لصندوق المهام صفر دلوقتي'), 'advisor card declares zero fee stream');
-ok(chains.includes('عملات جوائز الأهداف بتموّلها الخزينة'), 'advisor card declares goal funding source');
+ok(chains.includes('عملات جوائز الأهداف منحة من اللعبة') && !chains.includes('بتموّلها الخزينة'), 'advisor card declares grant, no treasury funding');
 
 console.log(`v3309 kings coin funding reserve spend: ${pass}/${pass + fail}`);
 if (fail > 0) process.exit(1);

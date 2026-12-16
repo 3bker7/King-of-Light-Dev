@@ -260,6 +260,7 @@ export const CURATED = [
   'tests/v3443-search-return-toast-status-test.ts',
   'tests/v3444-verdict-toast-never-evicted-test.ts',
   'tests/v3445-all-verdict-toasts-protected-test.ts',
+  'tests/v3446-crown-return-search-escape-test.ts',
 ];
 
 function allLegacy() {

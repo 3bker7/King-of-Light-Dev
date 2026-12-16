@@ -107,14 +107,14 @@ ok(inviteCodeStatusAr(
 // Reward tables + live treasury costing, gross vs net.
 const pop = fresh().citizens.length;
 const price = fresh().kingsCoin.priceSilver;
-ok(account.codeTreasuryCostSilver === 3 * pop * 100 + 3 * price
+ok(account.codeTreasuryCostSilver === 0
   && account.codePalaceGrantGold === 300
-  && account.codeNetTreasuryDeltaSilver === 300 * 100 - account.codeTreasuryCostSilver
-  && account.friendCostSilver === 10 * pop * 100
+  && account.codeNetTreasuryDeltaSilver === 300 * 100
+  && account.friendCostSilver === 0
   && account.codeCovered && account.friendCovered
   && account.linesAr[3].includes('3 ماس مسجّل + 300 ذهب + 3 عملات ملك + 3 ذهب لكل مواطن')
   && account.linesAr[4].includes('7 ماس مسجّل + 10 ذهب لكل مواطن'),
-  'exact reward tables costed live, flat gold palace grant');
+  'grant law: zero treasury cost, net is flat grant alone');
 const poor = viewOf(fresh(10));
 ok(poor.linesAr[3].includes('منحة من اللعبة')
   && poor.linesAr[3].includes('من غير خصم من خزينة المملكة'),

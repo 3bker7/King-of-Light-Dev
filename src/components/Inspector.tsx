@@ -3304,6 +3304,8 @@ export function Inspector({
 
   return (
     <aside
+      id="palace-panel"
+      data-palace-panel="true"
       aria-label={STRINGS.mobile.inspectorButton}
       className="panel-rise fixed bottom-[62px] inset-x-2 lg:inset-x-auto lg:bottom-3 lg:left-3 lg:w-[300px] max-h-[55dvh] lg:max-h-[calc(100dvh-140px)] z-30 parchment-panel border-2 border-[#C9962E] shadow-2xl flex flex-col overflow-hidden"
     >

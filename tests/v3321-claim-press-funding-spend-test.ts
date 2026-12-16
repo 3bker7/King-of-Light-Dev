@@ -15,7 +15,7 @@ import { createFreshGameState, gameReducer } from '../src/game/gameState';
 import { createSeededRng } from '../src/game/rng';
 import {
   claimOpenGoalReward, claimPressFundingSpendView,
-  openGoalPeriodKeys, openGoalRewardCostSilver,
+  openGoalPeriodKeys, openGoalRewardCostSilver, openGoalRewardGrantSilver,
 } from '../src/game/openGoals';
 import { pressClaimId, releaseRejectedClaims, releaseStaleClaim } from '../src/game/claimRetry';
 
@@ -76,10 +76,13 @@ ok(stale.personalReady && stale.objectiveReady === 2,
 // price is what the game grants; flat gold is granted into the
 // treasury on top, diamonds add nothing. None of it is charged
 // to the treasury (V3.409).
-ok(openGoalRewardCostSilver(
+ok(openGoalRewardGrantSilver(
   { coins: 1, goldPerCitizen: 1, silverPerCitizen: 0, goldFlat: 300 }, 10, 1000)
   === 1000 + 1000, 'grant size = citizens + coin reserve, flat gold granted on top');
 ok(openGoalRewardCostSilver(
+  { coins: 1, goldPerCitizen: 1, silverPerCitizen: 0, goldFlat: 300 }, 10, 1000) === 0,
+  'treasury cost is zero — grant law, never a deduction');
+ok(openGoalRewardGrantSilver(
   { coins: 0, goldPerCitizen: 0, silverPerCitizen: 0, goldFlat: 0 }, 10, 1000) === 0,
   'diamonds-only reward grants zero silver');
 

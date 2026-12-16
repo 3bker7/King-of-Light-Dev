@@ -90,7 +90,7 @@ ok(app.includes('!isVerdictToastKind(t.kind)'),
   'action verdict toasts never auto-dismiss (V3.445 one verdict law)');
 ok(app.includes('relative z-[60]'), 'icon rail above header/menu layers');
 const dock = readFileSync('src/components/BuildDock.tsx', 'utf8');
-ok(dock.includes('relative z-[60]') && dock.includes('onClick={onToggleKingdom}'),
+ok(dock.includes('relative z-[60]') && dock.includes('onPointerDown={handleCrownPointerDown}'),
   'crown rail raised, handler wired');
 
 const { searchEverything } = await import('../src/game/globalSearch');
