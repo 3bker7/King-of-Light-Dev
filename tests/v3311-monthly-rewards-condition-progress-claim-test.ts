@@ -19,7 +19,7 @@ import {
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.347', `version stamped V3.313 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.348', `version stamped V3.313 (${GAME_VERSION})`);
 
 const NOW = Date.UTC(2026, 11, 15, 12); // 2026-12-15
 const loginDays = Array.from({ length: 21 }, (_, i) =>
@@ -48,7 +48,8 @@ ok(text.includes('شغال دلوقتي 14/20 مواطن في أماكن عمل 
 ok(text.includes('20 على الأقل، أو زيادة ربع عدد الشغالين أول الشهر'), 'employment target rule declared');
 ok(employmentGoalTarget(16) === 20 && employmentGoalTarget(40) === 50, 'employment target formula unchanged');
 ok(text.includes('تجارة 250 لاعب (2/250)'), 'trade progress declared');
-ok(text.includes('أسماء بائعين مختلفة اشتريت منهم في سوق اللاعبين ووصلك إيصال شراء فعلي، مش مجرد عرض ولا بيع منك'), 'trade counts receipt-backed sellers bought from, not listings or own sales');
+ok(text.includes('حسابات بائعين مختلفة اشتريت منهم في سوق اللاعبين ووصلك إيصال شراء فعلي، مش أسماء معروضة ولا مجرد عرض ولا بيع منك'), 'trade counts receipt-backed seller accounts bought from, not display names, listings or own sales');
+ok(text.includes('تقدم الشهر الحالي اللي اتسجل قبل كده بالأسماء بيكمل زي ما هو لآخر الشهر من غير ما يتمسح'), 'legacy name-recorded month progress declared, not silently erased');
 ok(text.includes('750/500 ذهب = 2 عملة ملكية، و2000 ذهب = 1 ماس مسجّل'), 'invest amounts declared');
 ok(text.includes('مجموع تراكمي') && text.includes('مش بيتصفّر كل شهر'), 'invest is lifetime cumulative, never resets');
 ok(text.includes('الإكمال لوحده مش بيصرف') && text.includes('تضغط «استلم الجائزة» بنفسك'), 'manual claim only declared');

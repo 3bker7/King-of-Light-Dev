@@ -163,6 +163,7 @@ export const CURATED = [
   'tests/v3345-shadow-exception-golden-restore-write-test.ts',
   'tests/v3346-partner-liquidity-purse-test.ts',
   'tests/v3347-housing-stale-job-priority-test.ts',
+  'tests/v3348-trade-goal-seller-uid-test.ts',
 ];
 
 function allLegacy() {

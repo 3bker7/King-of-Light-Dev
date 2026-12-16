@@ -2585,6 +2585,10 @@ type GameActionBase =
       buyerPaysSilver?: number;
       buyerPays?: number;
       sellerNameAr: string;
+      /** V3.348: stable seller account id from the buy receipt.
+       *  The trade goal counts this, never the display name:
+       *  two sellers can share a name and one seller can rename. */
+      sellerUid?: string;
       /** V3.93 buy receipt id — goods credit applies once. With a
        *  receipt, payment already left the proven market wallet, so
        *  the treasury is NOT debited again here. */
@@ -2854,7 +2858,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         && (next.appliedMarketReceiptIds ?? []).includes((action as { receiptId: string }).receiptId)
         && !(state.appliedMarketReceiptIds ?? []).includes((action as { receiptId: string }).receiptId);
       if (action.type === 'RESERVE_MARKET_LISTING' && receiptApplied) ev.worldSell = true;
-      if (action.type === 'APPLY_MARKET_PURCHASE' && receiptApplied) { ev.worldBuy = true; ev.tradePlayerId = action.sellerNameAr; ev.receiptId = action.receiptId; }
+      if (action.type === 'APPLY_MARKET_PURCHASE' && receiptApplied) { ev.worldBuy = true; ev.tradePlayerId = action.sellerUid ? `uid:${action.sellerUid}` : undefined; ev.receiptId = action.receiptId; }
       if (action.type === 'RESOLVE_LAND_REQUEST' && action.approve && next.decrees.length > state.decrees.length) {
         const req = state.landRequests.find((r) => r.id === action.requestId);
         if (req) ev.investGold = req.totalCost;

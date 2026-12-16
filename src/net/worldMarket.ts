@@ -1403,6 +1403,9 @@ export interface BuyListingResult {
   palaceGets?: number;
   allied?: boolean;
   sellerNameAr?: string;
+  /** V3.348: stable seller account id from the buy receipt — the
+   *  trade goal counts accounts, never display names. */
+  sellerUid?: string;
   receiptId?: string;
   alreadyApplied?: boolean;
   errorAr?: string;
@@ -1583,6 +1586,7 @@ export async function buyListing(
       palaceGets: r.palaceGetsSilver,
       allied: r.allied,
       sellerNameAr: out.extra?.sellerNameAr ?? 'مملكة مجاورة',
+      sellerUid: r.sellerUid ?? undefined,
       receiptId: r.id,
       alreadyApplied: out.alreadyApplied,
     };

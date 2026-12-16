@@ -14,7 +14,7 @@ const check = (n: string, c: boolean, d = '') => {
 const root = new URL('..', import.meta.url).pathname;
 const read = (p: string) => readFileSync(join(root, p), 'utf8');
 
-check('version stamp V3.296', GAME_VERSION === 'V3.347', GAME_VERSION);
+check('version stamp V3.296', GAME_VERSION === 'V3.348', GAME_VERSION);
 
 // Scan every source file + index.html for the forbidden word.
 const offenders: string[] = [];

@@ -3448,6 +3448,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             qty: r.qty,
             buyerPaysSilver: r.amountSilver,
             sellerNameAr: 'مملكة مجاورة',
+            sellerUid: r.sellerUid ?? undefined,
             receiptId: r.id,
           });
         } else if (r.kind === 'withdrawSilver') {
@@ -3659,6 +3660,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           qty: res.boughtQty,
           buyerPaysSilver: res.buyerPaysSilver,
           sellerNameAr: res.sellerNameAr ?? 'مملكة',
+          sellerUid: res.sellerUid,
           receiptId: res.receiptId,
         });
         clearPendingMarketKey(worldUser.uid, `buy:${listingId}`);
