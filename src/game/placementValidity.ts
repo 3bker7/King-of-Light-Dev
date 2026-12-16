@@ -271,6 +271,41 @@ function genesisPairTrapMessage(
     : 'لا يمكن البناء هنا الآن — لن يتبقى مكان صالح للبحر في أرضك الحالية، وهو أول ما تحتاجه المملكة. ابنِ البحر أولًا، أو اختر أرضًا أخرى تترك له مكانًا، أو اشترِ أرضًا جديدة';
 }
 
+
+/** V3.365: the refusal names the REAL cause on THIS plot — the
+ *  neighbour it crowds, whose doorstep it pinches, or its own
+ *  doorstep/entrance — instead of one generic «مساحة أوسع» that
+ *  fired identically on a surrounded plot and a plot with three
+ *  empty sides (Instinct measurements). A full-footprint theme
+ *  (the mill) also declares it needs the whole plot, which is
+ *  why a half-size bakery can fit where the mill cannot. */
+export function freeSpaceRefusalMessage(
+  violations: readonly { kind: string; otherThemeId?: ThemeId }[] | undefined,
+  themeId: ThemeId
+): string {
+  const name = STRINGS.themes[themeId].name;
+  const fullNote = THEMES[themeId].footprint === 'full'
+    ? ` ${name} مبنى بحجم القطعة كاملة، فبيحتاج مساحة أكبر من مبنى نص قطعة.`
+    : '';
+  const v = violations?.[0];
+  if (!v) {
+    return `لا يمكن بناء ${name} هنا — الممر حوالين القطعة دي ضيق على مرور المواطنين.${fullNote} جرّب قطعة أبعد عن المباني والأراضي الزراعية.`;
+  }
+  const other = v.otherThemeId ? STRINGS.themes[v.otherThemeId].name : null;
+  switch (v.kind) {
+    case 'seam':
+      return `لا يمكن بناء ${name} هنا — هيبقى قريب زيادة من ${other ?? 'مبنى مجاور'} والممر بينهم هيضيق عن مرور مواطنين جنب بعض.${fullNote} اختر قطعة أبعد عن ${other ?? 'المبنى المجاور'}.`;
+    case 'neighbour-doorstep':
+      return `لا يمكن بناء ${name} هنا — هيضيّق مدخل ${other ?? 'مبنى مجاور'} ومش هيعرف أهله يدخلوا ويخرجوا براحتهم.${fullNote} اختر قطعة ما تقفلش مدخل ${other ?? 'المبنى المجاور'}.`;
+    case 'own-doorstep':
+      return `لا يمكن بناء ${name} هنا — مدخله نفسه هيبقى محصور ومش هيبقى فيه مكان وقوف مريح قدام الباب.${fullNote} اختر قطعة مدخلها مفتوح على فراغ أوسع.`;
+    case 'own-entrance':
+      return `لا يمكن بناء ${name} هنا — طريق الدخول إليه هيبقى محصور بين المباني أو فوق الماء.${fullNote} اختر قطعة طريق دخولها مفتوح.`;
+    default:
+      return `لا يمكن بناء ${name} هنا — الممر حوالين القطعة دي ضيق على مرور المواطنين.${fullNote}`;
+  }
+}
+
 /**
  * V3.291 (Instinct build-mode defect): the genesis reserve rule,
  * named BEFORE any placement attempt. While the farm and/or the
@@ -342,7 +377,7 @@ export function evaluatePlacement(
       messageAr:
         check.reason === 'free_space'
           ? (alreadyTrappedPairGuidance(subCtx, cubes, themeId) ??
-            'لا يمكن البناء هنا — اترك مساحة فراغ أوسع وممرًا مريحًا للمشي بين المباني والأراضي الزراعية')
+            freeSpaceRefusalMessage(check.freeSpaceViolations, themeId))
           : placementRefusalMessage(
               check.reason ?? 'occupied',
               target,
@@ -375,7 +410,9 @@ export function evaluatePlacement(
         reason: 'clearance',
         messageAr:
           alreadyTrappedPairGuidance(subCtx, cubes, themeId) ??
-          'لا يمكن البناء هنا — سيغلق ممرًا أو باب مبنى مجاور',
+          (clearance.reason === 'seals-existing-door'
+            ? `لا يمكن بناء ${STRINGS.themes[themeId].name} هنا — هيقفل طريق الوصول لباب ${STRINGS.themes[(cubes.find((c) => c.id === clearance.sealedCubeId)?.themeId ?? themeId) as ThemeId].name} المجاور. اختر قطعة ما تقفلش باب جارها.`
+            : `لا يمكن بناء ${STRINGS.themes[themeId].name} هنا — بابه نفسه مش هيبقى له طريق وصول مفتوح. اختر قطعة مدخلها على فراغ مفتوح.`),
       };
     }
   }

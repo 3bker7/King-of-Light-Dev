@@ -228,6 +228,30 @@ export function getDefaultListingForm(
   };
 }
 
+
+/** V3.365: typing a quantity NEVER silently transforms it
+ *  (Instinct: 300 typed became «0», 241/250 became «2», no max
+ *  message — the controlled number input clamped on every
+ *  keystroke and the browser fought the re-render). The field
+ *  keeps the player's exact digits; above the ceiling the form
+ *  names the maximum and publish stays blocked by
+ *  validateListingForm until the player fixes it. */
+export function parseListingQtyInput(
+  text: string,
+  maxQty: number
+): { qty: number; overMax: boolean; messageAr: string | null } {
+  const digits = text.replace(/[^0-9]/g, '').slice(0, 6);
+  const qty = digits === '' ? 0 : Number(digits);
+  const overMax = qty > maxQty;
+  return {
+    qty,
+    overMax,
+    messageAr: overMax
+      ? `الحد الأقصى ${maxQty} وحدة — كتبت ${qty}. انشر ${maxQty} النهاردة والباقي على أيام، أو قلّل الكمية.`
+      : null,
+  };
+}
+
 export interface ListingFormInput {
   isOnline: boolean;
   busy: boolean;

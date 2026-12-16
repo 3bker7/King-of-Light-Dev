@@ -24,6 +24,7 @@ import {
   getDefaultListingForm,
   getListingPriceBoundsSilver,
   MARKET_RESERVATION_EXPLANATION_AR,
+  parseListingQtyInput,
   validateListingForm,
 } from '../net/worldMarket';
 import {
@@ -98,6 +99,11 @@ export function MarketOverlay({
     () => getDefaultListingForm('wheat', state.warehouse.wheat ?? 0).unitPriceSilver
   );
   const [formEmbassyOnly, setFormEmbassyOnly] = useState<boolean>(false);
+  // V3.365: the quantity field keeps the player's exact digits
+  // while typing (no per-keystroke clamp transforming 300/241/250
+  // into other numbers); over the ceiling a named max message
+  // shows and publish stays blocked until fixed.
+  const [formQtyText, setFormQtyText] = useState<string | null>(null);
 
   const worldDay = getWorldEpochDay();
   const stockForForm = state.warehouse[formResource] ?? 0;
@@ -106,6 +112,8 @@ export function MarketOverlay({
   // it stops AT the named cap instead of silently landing
   // elsewhere (Instinct: 300 typed, 30 shown, no reason).
   const maxQtyForForm = Math.min(stockForForm, MARKET_DEPOSIT_STOCK_PER_DAY);
+  const qtyInput = parseListingQtyInput(
+    formQtyText ?? String(formQty), Math.max(0, maxQtyForForm));
   const priceBounds = getListingPriceBoundsSilver(formResource);
   // Treasury value in silver: the shared market settles in silver (v2).
   const treasurySilverValue = Math.floor(
@@ -135,6 +143,7 @@ export function MarketOverlay({
     const defaults = getDefaultListingForm(r, state.warehouse[r] ?? 0);
     setFormPrice(defaults.unitPriceSilver);
     setFormQty(defaults.qty);
+    setFormQtyText(null);
   };
 
   const listingReasons = validateListingForm({
@@ -143,7 +152,7 @@ export function MarketOverlay({
     developerMarketBlocked,
     activeListings: myListings.length,
     resource: formResource,
-    qty: formQty,
+    qty: qtyInput.qty,
     unitPriceSilver: formPrice,
     stock: stockForForm,
   });
@@ -494,20 +503,23 @@ export function MarketOverlay({
                       الكمية (من {MARKET_DEPOSIT_MIN_GROSS} حتى {maxQtyForForm} — مخزونك {stockForForm} وحد إيداع البضاعة اليومي {MARKET_DEPOSIT_STOCK_PER_DAY})
                     </label>
                     <input
-                      type="number"
-                      min={0}
-                      max={Math.max(0, maxQtyForForm)}
-                      value={formQty}
-                      onChange={(e) =>
-                        setFormQty(
-                          Math.min(
-                            Math.max(0, maxQtyForForm),
-                            Math.max(0, Math.floor(Number(e.target.value) || 0))
-                          )
-                        )
-                      }
+                      type="text"
+                      inputMode="numeric"
+                      value={formQtyText ?? String(formQty)}
+                      onChange={(e) => {
+                        const parsed = parseListingQtyInput(
+                          e.target.value, Math.max(0, maxQtyForForm));
+                        setFormQtyText(e.target.value.replace(/[^0-9]/g, '').slice(0, 6));
+                        setFormQty(parsed.qty);
+                      }}
+                      onBlur={() => setFormQtyText(null)}
                       className="w-full px-2 py-1.5 rounded-lg bg-white border border-[#D8C496] text-[#2B2118] font-bold tabular-nums-latin"
                     />
+                    {qtyInput.messageAr && (
+                      <span className="block text-[11px] font-bold text-[#C44536] mt-1">
+                        {qtyInput.messageAr}
+                      </span>
+                    )}
                   </div>
 
                   <div>

@@ -387,7 +387,7 @@ export const STRINGS = {
   buildDock: {
     title: 'قائمة البناء',
     cancelBuild: 'إلغاء البناء',
-    activeHint: (themeName: string) => `انقر على أرضك لوضع: ${themeName}`,
+    activeHint: (themeName: string) => `الأداة في إيدك: انقر أرضًا صالحة لوضع ${themeName} — للإلغاء اضغط ✕ أو Escape`,
     goldUnit: 'ذهب',
     workersNeeded: (n: number) => (n === 0 ? 'بدون عمال' : `${n} عمال`),
     rockyOnlyTag: 'أرض صخرية فقط',

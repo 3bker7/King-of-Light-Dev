@@ -2916,6 +2916,10 @@ export interface ToastItem {
   message: string;
   tone: ToastTone;
   focusCubeId?: number;
+  /** V3.365: a placement refusal toast — cleared the moment a
+   *  build succeeds, so a stale refusal never sits beside a
+   *  successful build and its gold deduction. */
+  kind?: 'placement-refusal';
 }
 
 export type AudioCue =

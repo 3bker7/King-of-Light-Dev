@@ -2100,22 +2100,27 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         setSelectedCitizenId(null);
         setFollowCitizenId(null);
         setCitizenInfo(null);
-      } else if (selectedCubeId !== null || kingdomCardOpen) {
-        setSelectedCubeId(null);
-        setKingdomCardOpen(false);
-      } else if (landBuildOffer) {
-        // Dynamic land+build: Escape closes the combined offer first,
-        // placement mode itself only on the next Escape.
-        setPendingLandBuild(null);
       } else if (
         activeBuildTheme !== null ||
         openBuildCategory !== null ||
         inspectedShortTheme !== null
       ) {
+        // V3.365: Escape exits build mode FIRST and always — after
+        // a success and after a refusal alike (Instinct: it exited
+        // after success but not after refusal, because the cube
+        // card / land offer ate the presses). One press, tool down.
         setActiveBuildTheme(null);
         setInspectedShortTheme(null);
         setOpenBuildCategory(null);
         setPulsingTheme(null);
+        setPendingLandBuild(null);
+        setSelectedCubeId(null);
+        setKingdomCardOpen(false);
+      } else if (selectedCubeId !== null || kingdomCardOpen) {
+        setSelectedCubeId(null);
+        setKingdomCardOpen(false);
+      } else if (landBuildOffer) {
+        setPendingLandBuild(null);
       } else if (provincesOpen) {
         setProvincesOpen(false);
       } else if (objectivesOpen) {

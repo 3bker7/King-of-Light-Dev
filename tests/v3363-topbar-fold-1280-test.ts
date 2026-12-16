@@ -1,4 +1,4 @@
-// V3.364 — top bar overflow at 1280px (Instinct retest on V3.360,
+// V3.365 — top bar overflow at 1280px (Instinct retest on V3.360,
 // measured): 11 visible items, notifications clipped to a 24px
 // bell with no text, bourse and settings entirely off-screen.
 // Bourse had a second route via the price ticker; settings and
@@ -19,7 +19,7 @@ const ok = (c: boolean, n: string) => {
   c ? pass++ : (fail++, console.log('FAIL', n));
 };
 
-ok(GAME_VERSION === 'V3.364', `version stamped V3.364 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.365', `version stamped V3.365 (${GAME_VERSION})`);
 
 const top = readFileSync('src/components/TopBar.tsx', 'utf8');
 

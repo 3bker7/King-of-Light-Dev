@@ -327,6 +327,12 @@ export type FreeSpaceViolationKind =
 export interface FreeSpaceViolation {
   kind: FreeSpaceViolationKind;
   detail: string;
+  /** The existing building this placement collides with, when one
+   *  is named — so the refusal can name it to the player
+   *  (V3.365: one generic «مساحة أوسع» for every plot taught
+   *  nothing about what to fix). */
+  otherThemeId?: ThemeId;
+  otherCubeId?: number;
 }
 
 export interface FreeSpaceValidation {
@@ -384,6 +390,8 @@ export function validateFreeSpaceForCandidate(
       const other = seam.a.key === candidateKey ? seam.b : seam.a;
       violations.push({
         kind: 'seam',
+        otherThemeId: other.themeId,
+        otherCubeId: other.cubeId,
         detail:
           `seam ${themeId}@${targetCube.id}s${slot} ↔ ` +
           `${other.themeId}@${other.cubeId}s${other.slot} is ` +
@@ -421,6 +429,8 @@ export function validateFreeSpaceForCandidate(
     } else if (beforeLawful.get(d.key) === true && !d.lawful) {
       violations.push({
         kind: 'neighbour-doorstep',
+        otherThemeId: d.themeId,
+        otherCubeId: d.cubeId,
         detail:
           `doorstep of ${d.themeId}@${d.cubeId}s${d.slot} ` +
           `would be pinched by ${themeId}@${targetCube.id}s${slot}`,

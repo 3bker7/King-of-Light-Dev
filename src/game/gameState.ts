@@ -406,10 +406,18 @@ let ledgerCounter = 1;
 function createToast(
   message: string,
   tone: ToastTone,
-  focusCubeId?: number
+  focusCubeId?: number,
+  kind?: ToastItem['kind']
 ): ToastItem {
   toastCounter += 1;
-  return { id: `toast-${toastCounter}`, message, tone, focusCubeId };
+  return { id: `toast-${toastCounter}`, message, tone, focusCubeId, kind };
+}
+
+/** V3.365: a successful build clears any placement-refusal toast
+ *  still on screen — Instinct built (55 gold deducted) while the
+ *  previous refusal line showed in the same moment. */
+function withoutPlacementRefusals(toasts: ToastItem[]): ToastItem[] {
+  return toasts.filter((t) => t.kind !== 'placement-refusal');
 }
 
 function appendToasts(existing: ToastItem[], additions: ToastItem[]): ToastItem[] {
@@ -4485,7 +4493,9 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           toasts: appendToasts(state.toasts, [
             createToast(
               check.messageAr ?? STRINGS.toasts.occupiedPlacement,
-              'warning'
+              'warning',
+              undefined,
+              'placement-refusal'
             ),
           ]),
           pendingAudioCue: makeCue('error'),
@@ -4626,8 +4636,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         satisfaction: applyArrearsCap(evalNeeds.satisfaction, arrearsWithIstisna(state.arrears, baseState.constructionIstisna), state.population),
         needs: evalNeeds.needs,
         toasts: fundingNote
-          ? appendToasts(baseState.toasts, [createToast(fundingNote, 'info')])
-          : baseState.toasts,
+          ? appendToasts(withoutPlacementRefusals(baseState.toasts), [createToast(fundingNote, 'info')])
+          : withoutPlacementRefusals(baseState.toasts),
         pendingAudioCue: makeCue('build'),
       };
 
@@ -4706,7 +4716,9 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           toasts: appendToasts(state.toasts, [
             createToast(
               check.messageAr ?? STRINGS.toasts.occupiedPlacement,
-              'warning'
+              'warning',
+              undefined,
+              'placement-refusal'
             ),
           ]),
           pendingAudioCue: makeCue('error'),
@@ -4910,8 +4922,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         needs: evalNeeds.needs,
         toasts:
           successToasts.length > 0
-            ? appendToasts(baseState.toasts, successToasts)
-            : baseState.toasts,
+            ? appendToasts(withoutPlacementRefusals(baseState.toasts), successToasts)
+            : withoutPlacementRefusals(baseState.toasts),
         pendingAudioCue: makeCue('build'),
       };
 

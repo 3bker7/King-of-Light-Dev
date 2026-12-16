@@ -27,7 +27,7 @@ const ok = (c: boolean, n: string, extra = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, extra));
 };
 
-ok(GAME_VERSION === 'V3.364', 'version stamped V3.362', GAME_VERSION);
+ok(GAME_VERSION === 'V3.365', 'version stamped V3.362', GAME_VERSION);
 
 const base = {
   isOnline: true, busy: false, developerMarketBlocked: false,
@@ -74,7 +74,7 @@ if (empty) {
   const lastToast = next.toasts[next.toasts.length - 1];
   ok(next.cubes[empty.id].themeId === null && next.gold === fresh.gold,
     'mill refused with no deduction');
-  ok(!!lastToast && lastToast.message.includes('لا يمكن البناء هنا'),
+  ok(!!lastToast && lastToast.message.includes('لا يمكن بناء') && lastToast.message.includes('مخبز'),
     'mill refusal reason is announced by toast', lastToast?.message);
 }
 
