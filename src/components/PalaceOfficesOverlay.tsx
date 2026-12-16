@@ -31,7 +31,7 @@ import { housingCapacityView } from '../game/housingOffice';
 import { jobsSkillUnemploymentView } from '../game/laborOffice';
 import { flooredWage } from '../game/payroll';
 import { wageMarketLines } from '../game/wagePressure';
-import { countMarriageEligibleSingles } from '../game/marriageOffice';
+import { marriageFormationView } from '../game/marriageOffice';
 import {
   DEATH_CAUSE_LABELS_AR,
   DEPARTURE_REASON_LABELS_AR,
@@ -566,8 +566,8 @@ export function PalaceOfficesOverlay({
     [policeRecords, totalMonths]
   );
 
-  const eligibleSingles = useMemo(
-    () => countMarriageEligibleSingles(citizens, totalMonths),
+  const marriageView = useMemo(
+    () => marriageFormationView(citizens, totalMonths),
     [citizens, totalMonths]
   );
 
@@ -1062,11 +1062,25 @@ export function PalaceOfficesOverlay({
             <>
               <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC]">
                 <span className="font-extrabold text-[#2B2118]">
-                  المؤهلون للزواج حالياً
+                  اللي ليهم شريك ممكن حالياً
                 </span>
                 <span className="text-sm font-extrabold text-[#14524A] tabular-nums-latin">
-                  {eligibleSingles} أعزب/عزباء
+                  {marriageView.withPossiblePartner} أعزب/عزباء
                 </span>
+              </div>
+
+              <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1">
+                <div className="font-extrabold text-[#2B2118]">
+                  تكوين العائلات — شريك وسبب وحد
+                </div>
+                {marriageView.linesAr.map((line) => (
+                  <div
+                    key={line}
+                    className="text-[11px] font-bold text-[#4F3F2B]"
+                  >
+                    {line}
+                  </div>
+                ))}
               </div>
 
               <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2">

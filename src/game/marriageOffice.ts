@@ -314,21 +314,25 @@ export function runMarriageOffice(
   let currentCitizens = citizens;
   let currentRecords = policeRecords;
 
+  // V3.349: the candidate pool is every single adult — canMarry is
+  // the one responsibility gate (one employed OR both CVs filed).
+  // The old per-person prefilter (each must be employed or have a
+  // CV) was stricter than canMarry, so a pair the gate accepts —
+  // employed groom, bride with neither job nor CV — could never be
+  // matched by the office at all.
   const males = currentCitizens.filter(
     (c) =>
       c.gender === 'm' &&
       c.spouseId === null &&
       !(excludedCitizenIds?.has(c.id)) &&
-      ageYears(c, totalMonths) >= MIN_MARRIAGE_AGE_YEARS &&
-      (c.jobCubeId !== null || c.cvFiled)
+      ageYears(c, totalMonths) >= MIN_MARRIAGE_AGE_YEARS
   );
   const females = currentCitizens.filter(
     (c) =>
       c.gender === 'f' &&
       c.spouseId === null &&
       !(excludedCitizenIds?.has(c.id)) &&
-      ageYears(c, totalMonths) >= MIN_MARRIAGE_AGE_YEARS &&
-      (c.jobCubeId !== null || c.cvFiled)
+      ageYears(c, totalMonths) >= MIN_MARRIAGE_AGE_YEARS
   );
 
   interface PairCandidate {
@@ -397,5 +401,145 @@ export function runMarriageOffice(
     citizens: currentCitizens,
     policeRecords: currentRecords,
     marriagesCount,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// V3.349: family-formation honesty view. The marriage tab used to show
+// only countMarriageEligibleSingles — single adults who individually
+// pass the age + work/CV gate — as «المؤهلون للزواج حالياً», even when
+// none of them could actually marry anyone (only siblings available,
+// no single of the other gender, or the responsibility gate failing
+// for every pair), and it never declared that marriages happen in
+// month-end processing, at most MAX_MARRIAGES_PER_MONTH per month.
+// This view counts possible pairs through the same canMarry gate the
+// office matches with, and names why each single without a possible
+// partner is still waiting. Numbers unchanged: age 18+, one employed
+// or both CVs, max 3 marriages/month.
+// ---------------------------------------------------------------------------
+
+export interface MarriageFormationView {
+  singleAdults: number;
+  singleMales: number;
+  singleFemales: number;
+  /** Single adults passing the individual age + work/CV gate. */
+  individuallyEligible: number;
+  /** Pairs canMarry actually accepts right now. */
+  possiblePairs: number;
+  /** Singles with at least one possible partner. */
+  withPossiblePartner: number;
+  withoutPossiblePartner: number;
+  /** No single adult of the other gender at all. */
+  noOppositeSingle: number;
+  /** Every single of the other gender is a close relative. */
+  onlyRelatives: number;
+  /** Non-relative singles exist but the work/CV gate fails each pair. */
+  responsibilityBlocked: number;
+  /** Blocked for another recorded reason (e.g. stale spouse link). */
+  blockedOther: number;
+  maxPerMonth: number;
+  linesAr: string[];
+}
+
+export function marriageFormationView(
+  citizens: Citizen[],
+  totalMonths: number
+): MarriageFormationView {
+  const singles = citizens.filter(
+    (c) =>
+      c.spouseId === null &&
+      ageYears(c, totalMonths) >= MIN_MARRIAGE_AGE_YEARS
+  );
+  const males = singles.filter((c) => c.gender === 'm');
+  const females = singles.filter((c) => c.gender === 'f');
+
+  let possiblePairs = 0;
+  const partnerIds = new Set<number>();
+  const reasonsBySingle = new Map<number, string[]>();
+  for (const m of males) {
+    for (const f of females) {
+      const check = canMarry(m, f, citizens, totalMonths);
+      if (check.ok) {
+        possiblePairs += 1;
+        partnerIds.add(m.id);
+        partnerIds.add(f.id);
+      } else {
+        const reason = check.reason ?? 'unknown';
+        for (const id of [m.id, f.id]) {
+          const arr = reasonsBySingle.get(id);
+          if (arr) arr.push(reason);
+          else reasonsBySingle.set(id, [reason]);
+        }
+      }
+    }
+  }
+
+  let noOppositeSingle = 0;
+  let onlyRelatives = 0;
+  let responsibilityBlocked = 0;
+  let blockedOther = 0;
+  for (const single of singles) {
+    if (partnerIds.has(single.id)) continue;
+    const opposite = single.gender === 'm' ? females : males;
+    if (opposite.length === 0) {
+      noOppositeSingle += 1;
+      continue;
+    }
+    const reasons = reasonsBySingle.get(single.id) ?? [];
+    if (reasons.length > 0 && reasons.every((r) => r === 'close_relative')) {
+      onlyRelatives += 1;
+    } else if (reasons.includes('no_work_or_cv')) {
+      responsibilityBlocked += 1;
+    } else {
+      blockedOther += 1;
+    }
+  }
+
+  const withPossiblePartner = partnerIds.size;
+  const withoutPossiblePartner = singles.length - withPossiblePartner;
+  const individuallyEligible = countMarriageEligibleSingles(
+    citizens,
+    totalMonths
+  );
+
+  const linesAr = [
+    `تكوين العائلات: ${singles.length} أعزب/عزباء بالغين (${males.length} رجال و${females.length} نساء)، واللي ليهم شريك ممكن فعلًا دلوقتي ${withPossiblePartner}، من ${possiblePairs} زوج ممكن.`,
+    `الزواج بيتم في معالجة آخر الشهر، بحد أقصى ${MAX_MARRIAGES_PER_MONTH} عقود في الشهر، فحتى لو الشركاء موجودين مش كلهم هيتجوزوا في شهر واحد، ومفيش معاد مضمون لشخص بعينه. شرط الزواج: السن ${MIN_MARRIAGE_AGE_YEARS} سنة أو أكتر، وواحد من الطرفين بيشتغل أو الاتنين عندهم سيرة ذاتية نشطة، والقرايب القريبين ما يتجوزوش.`,
+  ];
+  if (withoutPossiblePartner > 0) {
+    const parts: string[] = [];
+    if (noOppositeSingle > 0) {
+      parts.push(`${noOppositeSingle} مفيش أعزب بالغ من الجنس التاني ليهم`);
+    }
+    if (onlyRelatives > 0) {
+      parts.push(`${onlyRelatives} اللي موجودين من الجنس التاني قرايبهم القريبين`);
+    }
+    if (responsibilityBlocked > 0) {
+      parts.push(
+        `${responsibilityBlocked} شرط الشغل أو السيرة الذاتية مش متوفر مع أي شريك ممكن`
+      );
+    }
+    if (blockedOther > 0) {
+      parts.push(`${blockedOther} مانعهم سبب مسجل تاني في قيودهم`);
+    }
+    linesAr.push(
+      `اللي لسه بلا شريك ممكن ${withoutPossiblePartner}: ${parts.join('، و')}. دول مش هيتجوزوا لحد ما السبب يتغير، حتى لو اتحسبوا في عدد المؤهلين فرديًا (${individuallyEligible}).`
+    );
+  }
+
+  return {
+    singleAdults: singles.length,
+    singleMales: males.length,
+    singleFemales: females.length,
+    individuallyEligible,
+    possiblePairs,
+    withPossiblePartner,
+    withoutPossiblePartner,
+    noOppositeSingle,
+    onlyRelatives,
+    responsibilityBlocked,
+    blockedOther,
+    maxPerMonth: MAX_MARRIAGES_PER_MONTH,
+    linesAr,
   };
 }
