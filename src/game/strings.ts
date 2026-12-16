@@ -389,7 +389,7 @@ export const STRINGS = {
     cancelBuild: 'إلغاء البناء',
     activeHint: (themeName: string) => `الأداة في إيدك: انقر أرضًا صالحة لوضع ${themeName} — للإلغاء اضغط ✕ أو Escape`,
     goldUnit: 'ذهب',
-    workersNeeded: (n: number) => (n === 0 ? 'بدون عمال' : `${n} عمال`),
+    workersNeeded: (n: number) => (n === 0 ? 'بدون عمال' : n === 1 ? 'عامل واحد' : n === 2 ? 'عاملان' : `${n} عمال`),
     rockyOnlyTag: 'أرض صخرية فقط',
     level2LockedCat: 'تُفتح في المستوى 2',
     // V3.252: a locked building stays visible with its lock reason,

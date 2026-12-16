@@ -19,7 +19,7 @@ const ok = (c: boolean, n: string) => {
   c ? pass++ : (fail++, console.log('FAIL', n));
 };
 
-ok(GAME_VERSION === 'V3.417', `version stamped V3.368 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.418', `version stamped V3.368 (${GAME_VERSION})`);
 
 const top = readFileSync('src/components/TopBar.tsx', 'utf8');
 

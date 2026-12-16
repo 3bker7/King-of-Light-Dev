@@ -119,7 +119,7 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
   // the Dec-9 material/merge changes; owner: «كانت كويسه»). The
   // 1.45/1.1/1.28/0.85 floors made 3am daylight; the 0.55/0.5/1.0/
   // 0.35 cut plus Lambert bodies made night bodies indistinguishable.
-  const sunIntensity = lerp(0.68, 2.55, dayElevation);
+  const sunIntensity = lerp(0.42, 2.55, dayElevation);
 
   // Directional light color temperature: cool moon -> warm amber dawn/dusk -> noon white-gold
   const baseLightHex = lerpColorHex(

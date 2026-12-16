@@ -1471,14 +1471,14 @@ export class WorldEngine {
     // V2.0 basic terrain: full biome colour by day, 62% at full
     // night — visible desert/plain/plateau, never self-glowing.
     this.terrainMaterial.color.copy(this.terrainSkinTint)
-      .multiplyScalar(1 - sky.darkness * 0.38);
+      .multiplyScalar(1 - sky.darkness * 0.55);
     this.ownedTerrainMaterial.color.copy(this.terrainSkinTint)
-      .multiplyScalar(1 - sky.darkness * 0.38);
+      .multiplyScalar(1 - sky.darkness * 0.55);
     this.horizonTerrainMaterial.color.copy(this.terrainSkinTint)
-      .multiplyScalar(1 - sky.darkness * 0.38);
-    this.wilderness.setNightTint(1 - sky.darkness * 0.38);
+      .multiplyScalar(1 - sky.darkness * 0.55);
+    this.wilderness.setNightTint(1 - sky.darkness * 0.55);
     this.waterMaterial.color.setHex(0x7fb0c2)
-      .multiplyScalar(1 - sky.darkness * 0.38);
+      .multiplyScalar(1 - sky.darkness * 0.55);
 
     // Perf68: shadowless tiers (T2/T3, manual low) lose shadow depth;
     // a small exposure lift keeps colours readable instead of dull.

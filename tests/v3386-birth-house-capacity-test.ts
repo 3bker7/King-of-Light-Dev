@@ -17,7 +17,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
   if (cond) console.log(`  ok — ${label}`);
   else { failures++; console.error(`  FAIL — ${label}`, extra ?? ''); }
 }
-ok(GAME_VERSION === 'V3.417', `version stamped V3.387 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.418', `version stamped V3.387 (${GAME_VERSION})`);
 
 const fresh = createFreshGameState(99);
 const template: any = fresh.citizens[0];

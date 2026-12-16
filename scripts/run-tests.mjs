@@ -235,6 +235,7 @@ export const CURATED = [
   'tests/v3415-save-v3-gate-test.ts',
   'tests/v3416-bridge-demolish-silence-test.ts',
   'tests/v3417-absence-sheet-test.ts',
+  'tests/v3418-lighting-lamps-grammar-test.ts',
 ];
 
 function allLegacy() {

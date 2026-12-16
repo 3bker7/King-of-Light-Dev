@@ -19,7 +19,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.417', `version stamped V3.373 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.418', `version stamped V3.373 (${GAME_VERSION})`);
 
 // Forgiving tap: near miss within radius still opens the mark.
 const points = [
