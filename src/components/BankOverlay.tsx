@@ -187,7 +187,7 @@ export function BankOverlay({
         aria-modal="true"
         aria-label="قصر الشعب وبنك الشعب"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl max-h-[92vh] flex flex-col parchment-panel border-2 border-[#C9962E] shadow-2xl rounded-2xl overflow-hidden"
+        className="w-full max-w-2xl max-h-[92dvh] flex flex-col parchment-panel border-2 border-[#C9962E] shadow-2xl rounded-2xl overflow-hidden"
         dir="rtl"
       >
         {/* Header */}

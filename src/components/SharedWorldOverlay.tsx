@@ -164,7 +164,7 @@ export function SharedWorldOverlay({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md max-h-[88vh] parchment-panel border-2 border-[#C9962E] p-5 flex flex-col gap-3.5"
+        className="w-full max-w-md max-h-[88dvh] parchment-panel border-2 border-[#C9962E] p-5 flex flex-col gap-3.5"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
