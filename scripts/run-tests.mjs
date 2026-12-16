@@ -200,6 +200,7 @@ export const CURATED = [
   'tests/v3381-personal-goal-never-silent-test.ts',
   'tests/v3382-pasture-project-never-silent-test.ts',
   'tests/v3383-late-cloud-save-deferred-test.ts',
+  'tests/v3384-mosque-per-building-capacity-test.ts',
 ];
 
 function allLegacy() {

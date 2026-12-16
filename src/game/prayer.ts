@@ -255,8 +255,12 @@ function pietyRankOf(piety: Citizen['traits']['piety'] | undefined): number {
  * Selects eligible prayer attendees at a prayer trigger:
  * - Citizens aged >= 14 whose schedule phase at the trigger minute is 'working' or 'evening'.
  * - Sorted by (pietyRank desc: devout=4 > observant=3 > balanced=2 > casual=1 > lax=0, Manhattan distance from homeCube to nearest staffed mosque asc, citizen.id asc).
- * - Capped at total capacity = 24 * number of staffed mosques.
- * - Each attendee is assigned to his nearest staffed mosque (tie-break by mosque cube.id).
+ * - Capped at 24 PER staffed mosque (V3.384: the old total-only cap
+ *   assigned 48 worshippers to one mosque while a second stood
+ *   empty, breaking the per-mosque capacity the panel declares).
+ * - Each attendee is assigned to his nearest staffed mosque with a
+ *   free place (tie-break by mosque cube.id); overflow walks to the
+ *   next nearest mosque instead of overfilling the first.
  */
 export function selectPrayerAttendees(
   state: ScheduleStateView & { citizens: Citizen[] },
@@ -272,7 +276,7 @@ export function selectPrayerAttendees(
 
   const candidates: Array<{
     citizenId: number;
-    mosqueCubeId: number;
+    mosqueIdsByDistance: number[];
     pietyRank: number;
     dist: number;
   }> = [];
@@ -287,27 +291,20 @@ export function selectPrayerAttendees(
     if (phase !== 'working' && phase !== 'evening') continue;
 
     const homeCube = findCubeById(state.cubes, cit.homeCubeId);
-    let bestMosque = staffedMosques[0];
-    let bestDist = homeCube
-      ? manhattanDistance(homeCube, bestMosque)
-      : Number.MAX_SAFE_INTEGER;
-
-    for (let m = 1; m < staffedMosques.length; m++) {
-      const mq = staffedMosques[m];
-      const d = homeCube
-        ? manhattanDistance(homeCube, mq)
-        : Number.MAX_SAFE_INTEGER;
-      if (d < bestDist || (d === bestDist && mq.id < bestMosque.id)) {
-        bestDist = d;
-        bestMosque = mq;
-      }
-    }
+    const ranked = staffedMosques
+      .map((mq) => ({
+        id: mq.id,
+        dist: homeCube
+          ? manhattanDistance(homeCube, mq)
+          : Number.MAX_SAFE_INTEGER,
+      }))
+      .sort((a, b) => a.dist - b.dist || a.id - b.id);
 
     candidates.push({
       citizenId: cit.id,
-      mosqueCubeId: bestMosque.id,
+      mosqueIdsByDistance: ranked.map((r) => r.id),
       pietyRank: pietyRankOf(cit.traits?.piety),
-      dist: bestDist,
+      dist: ranked[0].dist,
     });
   }
 
@@ -317,10 +314,20 @@ export function selectPrayerAttendees(
     return a.citizenId - b.citizenId;
   });
 
-  return candidates.slice(0, capacity).map((c) => ({
-    citizenId: c.citizenId,
-    mosqueCubeId: c.mosqueCubeId,
-  }));
+  const placesLeft = new Map<number, number>(
+    staffedMosques.map((m) => [m.id, MOSQUE_CAPACITY_PER_BUILDING])
+  );
+  const out: PrayerAttendeeAssignment[] = [];
+  for (const c of candidates) {
+    if (out.length >= capacity) break;
+    const mosqueCubeId = c.mosqueIdsByDistance.find(
+      (id) => (placesLeft.get(id) ?? 0) > 0
+    );
+    if (mosqueCubeId === undefined) continue;
+    placesLeft.set(mosqueCubeId, (placesLeft.get(mosqueCubeId) ?? 0) - 1);
+    out.push({ citizenId: c.citizenId, mosqueCubeId });
+  }
+  return out;
 }
 
 export function appendPrayerLog(
