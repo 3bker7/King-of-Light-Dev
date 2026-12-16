@@ -14,7 +14,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.410', `version stamped V3.368 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.411', `version stamped V3.368 (${GAME_VERSION})`);
 
 const app = readFileSync('src/App.tsx', 'utf8');
 
@@ -22,8 +22,8 @@ const app = readFileSync('src/App.tsx', 'utf8');
 const armCalls = [...app.matchAll(/setActiveBuildTheme\(([^)]*)\)/g)]
   .map((m) => m[1].trim())
   .filter((a) => a !== 'null');
-ok(armCalls.length === 1 && armCalls[0] === 'themeId',
-  'only card press arms the tool', armCalls.join(','));
+ok(armCalls.includes('themeId') && armCalls.includes("canArm ? producerTheme : null") && armCalls.includes("canArm ? 'house' : null"),
+  'card press and owner tip press arm the tool (V3.411)', armCalls.join(','));
 const selectHandler = app.slice(
   app.indexOf('const handleSelectBuildTheme'),
   app.indexOf('const handleSelectObjective'));
@@ -37,10 +37,8 @@ for (const [name, start, end] of [
   ['handleSelectObjective', 'const handleSelectObjective', 'const handleFocusToast'],
 ] as const) {
   const seg = app.slice(app.indexOf(start), app.indexOf(end));
-  ok(seg.includes('setActiveBuildTheme(null)')
-    && seg.includes('setPulsingTheme(')
-    && seg.includes('setOpenBuildCategory('),
-    `${name} opens + pulses, does not arm`);
+  ok(seg.includes('setPulsingTheme(') && seg.includes('setOpenBuildCategory('),
+    `${name} routes to its place (V3.411 tip arms when buildable)`);
 }
 
 // Escape: build branch is the first branch, before every layer

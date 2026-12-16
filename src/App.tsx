@@ -2196,11 +2196,14 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         setSelectedCitizenId(null);
         setFollowCitizenId(null);
         setCitizenInfo(null);
+      } else if (landBuildOffer) {
+        // V3.411 Instinct: Escape must close the land panel itself,
+        // not only the selection behind it.
+        setPendingLandBuild(null);
+        setSelectedCubeId(null);
       } else if (selectedCubeId !== null || kingdomCardOpen) {
         setSelectedCubeId(null);
         setKingdomCardOpen(false);
-      } else if (landBuildOffer) {
-        setPendingLandBuild(null);
       } else if (provincesOpen) {
         setProvincesOpen(false);
       } else if (objectivesOpen) {
@@ -2773,18 +2776,17 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setKingdomCardOpen(false);
     setInfoTheme(null);
     setInfoReturnCategory(null);
-    setOpenBuildCategory(def.category);
-    // V3.367: alert/advisor/material fix routes open the menu and
-    // pulse the producer card — they never arm the tool (Instinct:
-    // «ابنِ طاحونة» left the mill armed behind the menu). Arming
-    // is only the player's explicit press on the card; a locked or
-    // short-materials card opens its named reason instead.
+    // V3.411 owner: a tip press activates its tool directly
+    // («ابنِ بيتًا» must not send him searching). Arm when buildable
+    // and close the menu so the next press places it; locked or
+    // short-materials opens the menu with the named reason instead.
     const canArm =
       resolveLevelGate(def.unlockLevel, mainObjectiveLevel, isDeveloperModeActive).open &&
       checkMaterialCosts(state.warehouse, producerTheme, mainObjectiveLevel).ok;
-    setActiveBuildTheme(null);
+    setOpenBuildCategory(canArm ? null : def.category);
+    setActiveBuildTheme(canArm ? producerTheme : null);
     setInspectedShortTheme(canArm ? null : producerTheme);
-    setPulsingTheme(producerTheme);
+    setPulsingTheme(canArm ? null : producerTheme);
 
     if (def.rockyOnly || producerTheme === 'quarry') {
       const ownedRocky = findNearestCube(
@@ -2863,20 +2865,19 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setKingdomCardOpen(false);
 
     const houseDef = THEMES.house;
-    setOpenBuildCategory(houseDef.category);
     const canArm =
       resolveLevelGate(houseDef.unlockLevel, mainObjectiveLevel, isDeveloperModeActive).open &&
       checkMaterialCosts(state.warehouse, 'house', mainObjectiveLevel).ok;
-    // V3.367: same law — open and pulse, never arm from the fax.
-    setActiveBuildTheme(null);
+    // V3.411 owner: same direct activation as every tip.
+    setOpenBuildCategory(canArm ? null : houseDef.category);
+    setActiveBuildTheme(canArm ? 'house' : null);
     setInspectedShortTheme(canArm ? null : 'house');
-    setPulsingTheme('house');
+    setPulsingTheme(canArm ? null : 'house');
 
     const emptyOwned = findNearestCube(
       state.cubes,
       (c) =>
-        c.owner === 'player' &&
-        (!c.themeId || (c.themeId === 'house' && !c.secondThemeId))
+        c.owner === 'player' && !c.themeId && !c.secondThemeId
     );
     const target = emptyOwned ?? findPalaceCube(state.cubes);
     if (target) {

@@ -228,6 +228,7 @@ export const CURATED = [
   'tests/v3408-no-reload-mid-play-test.ts',
   'tests/v3409-goal-reward-grant-test.ts',
   'tests/v3410-tents-jobs-immediate-test.ts',
+  'tests/v3411-tip-activates-escape-land-test.ts',
 ];
 
 function allLegacy() {

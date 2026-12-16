@@ -10,7 +10,7 @@ const ok = (cond: boolean, name: string) => {
   else { fail++; console.log('FAIL', name); }
 };
 
-ok(GAME_VERSION === 'V3.410', 'version stamp V3.405');
+ok(GAME_VERSION === 'V3.411', 'version stamp V3.405');
 
 // Boot: hung import/init raced against 8s, one cache-busted retry,
 // flag cleared only after App renders (no retry loop).

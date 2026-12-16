@@ -12,7 +12,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.410', `version stamped V3.371 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.411', `version stamped V3.371 (${GAME_VERSION})`);
 
 const app = readFileSync('src/App.tsx', 'utf8');
 const card = readFileSync('src/components/BuildingInfoCard.tsx', 'utf8');

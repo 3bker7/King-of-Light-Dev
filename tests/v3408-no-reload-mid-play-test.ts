@@ -20,7 +20,7 @@ const check = (name: string, cond: boolean, extra = '') => {
   else { fail++; console.log('FAIL -', name, extra); }
 };
 
-check('version stamp V3.409', GAME_VERSION === 'V3.410', GAME_VERSION);
+check('version stamp V3.409', GAME_VERSION === 'V3.411', GAME_VERSION);
 
 async function main() {
   let reloads = 0;
