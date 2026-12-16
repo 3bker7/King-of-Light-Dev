@@ -2922,8 +2922,14 @@ export interface ToastItem {
    *  V3.376: a trade refusal toast — never deduped away, every
    *  zero-trade attempt visibly answers again (V3.372 lesson).
    *  V3.379: a royal-decree refusal toast — same law for salary
-   *  system / minimum wage / tax policy attempts. */
-  kind?: 'placement-refusal' | 'trade-refusal' | 'decree-refusal';
+   *  system / minimum wage / tax policy attempts.
+   *  V3.380: a theme-package refusal toast — same law for claim /
+   *  activate / building-variant attempts. */
+  kind?:
+    | 'placement-refusal'
+    | 'trade-refusal'
+    | 'decree-refusal'
+    | 'package-refusal';
 }
 
 export type AudioCue =

@@ -196,6 +196,7 @@ export const CURATED = [
   'tests/v3377-buy-materials-never-silent-test.ts',
   'tests/v3378-clothing-own-shop-gains-test.ts',
   'tests/v3379-decree-never-silent-test.ts',
+  'tests/v3380-package-never-silent-test.ts',
 ];
 
 function allLegacy() {

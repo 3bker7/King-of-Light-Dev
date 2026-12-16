@@ -347,6 +347,8 @@ import {
   claimPackage,
   DEFAULT_VISUAL_SELECTION,
   isPackageId,
+  isPackageOwned,
+  THEME_PACKAGES,
   sanitizeVisualSelectionOnHydrate,
   type PackageId,
   type VisualSelection,
@@ -439,6 +441,7 @@ function appendToasts(existing: ToastItem[], additions: ToastItem[]): ToastItem[
       addition.kind !== 'placement-refusal' &&
       addition.kind !== 'trade-refusal' &&
       addition.kind !== 'decree-refusal' &&
+      addition.kind !== 'package-refusal' &&
       last && last.message === addition.message && last.tone === addition.tone
     ) {
       next = [...next.slice(0, -1), addition];
@@ -6499,37 +6502,101 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // never activates anything. While TESTING_FREE the charge is 0 (the
       // store labels the receipt «مجاني — فترة التجربة»); the post-testing
       // payment hook belongs here, before claimPackage runs.
-      if (!isPackageId(action.packageId)) return state;
+      // V3.380: never silent — proven by execution, claim success,
+      // already-owned and unknown package all returned identical
+      // toasts. Refusals name the binding reason and are never
+      // deduped away; success is announced. Nothing is charged or
+      // changed on a refusal.
+      if (!isPackageId(action.packageId)) {
+        return { ...state, toasts: appendToasts(state.toasts, [
+          createToast('الحزمة دي مش معروفة — مفيش حاجة اتغيرت ولا اتخصم حاجة', 'warning', undefined, 'package-refusal'),
+        ]) };
+      }
+      const pkgName = THEME_PACKAGES[action.packageId].nameAr;
+      if (isPackageOwned(state.visualSelection, action.packageId)) {
+        return { ...state, toasts: appendToasts(state.toasts, [
+          createToast(`${pkgName} عندك أصلًا — مفيش خصم جديد`, 'info', undefined, 'package-refusal'),
+        ]) };
+      }
       const next = claimPackage(state.visualSelection, action.packageId);
-      if (next === state.visualSelection) return state;
-      return { ...state, visualSelection: next };
+      return {
+        ...state,
+        visualSelection: next,
+        toasts: appendToasts(state.toasts, [
+          createToast(`استلمت ${pkgName} وبقت عندك — فعّلها وقت ما تحب`, 'success'),
+        ]),
+      };
     }
 
     case 'SET_VISUAL_PACKAGE': {
       // Presentation only: swaps the kingdom's theme package. Applying a
       // whole package clears per-building overrides (a clean full apply).
       // Round 3 guard: only OWNED packages can be activated (base always is).
-      if (!isPackageId(action.packageId)) return state;
-      if (!canActivatePackage(state.visualSelection, action.packageId)) return state;
+      // V3.380: never silent — unknown, unowned, already-active and
+      // success all answered nothing before this fix.
+      if (!isPackageId(action.packageId)) {
+        return { ...state, toasts: appendToasts(state.toasts, [
+          createToast('الحزمة دي مش معروفة — مفيش حاجة اتغيرت ولا اتخصم حاجة', 'warning', undefined, 'package-refusal'),
+        ]) };
+      }
+      const pkgName = THEME_PACKAGES[action.packageId].nameAr;
+      if (!canActivatePackage(state.visualSelection, action.packageId)) {
+        return { ...state, toasts: appendToasts(state.toasts, [
+          createToast(`${pkgName} لسه مش عندك — استلمها الأول وبعدين فعّلها`, 'warning', undefined, 'package-refusal'),
+        ]) };
+      }
+      const hadOverrides = Object.keys(state.visualSelection.overrides).length > 0;
+      if (state.visualSelection.packageId === action.packageId && !hadOverrides) {
+        return { ...state, toasts: appendToasts(state.toasts, [
+          createToast(`${pkgName} شغالة أصلًا على المملكة كلها`, 'info', undefined, 'package-refusal'),
+        ]) };
+      }
       const next: VisualSelection = {
         packageId: action.packageId,
         overrides: {},
         ownedPackages: state.visualSelection.ownedPackages,
       };
-      if (
-        state.visualSelection.packageId === next.packageId &&
-        Object.keys(state.visualSelection.overrides).length === 0
-      ) {
-        return state;
-      }
-      return { ...state, visualSelection: next };
+      return {
+        ...state,
+        visualSelection: next,
+        toasts: appendToasts(state.toasts, [
+          createToast(
+            hadOverrides
+              ? `اتفعّلت ${pkgName} على المملكة كلها واتشالت تبديلات المباني المنفردة`
+              : `اتفعّلت ${pkgName} على المملكة كلها`,
+            'success'
+          ),
+        ]),
+      };
     }
 
     case 'SET_BUILDING_VARIANT': {
       // Presentation only: per-building variant override.
       // Round 3 guard: only variants from OWNED packages can be swapped in.
-      if (!isPackageId(action.packageId)) return state;
-      if (!canSetBuildingVariant(state.visualSelection, action.packageId)) return state;
+      // V3.380: never silent — unknown, unowned, already-showing and
+      // success all answered nothing before this fix.
+      if (!isPackageId(action.packageId)) {
+        return { ...state, toasts: appendToasts(state.toasts, [
+          createToast('الحزمة دي مش معروفة — مفيش حاجة اتغيرت ولا اتخصم حاجة', 'warning', undefined, 'package-refusal'),
+        ]) };
+      }
+      const pkgName = THEME_PACKAGES[action.packageId].nameAr;
+      const themeName = STRINGS.themes[action.themeId]?.name ?? 'المبنى';
+      if (!canSetBuildingVariant(state.visualSelection, action.packageId)) {
+        return { ...state, toasts: appendToasts(state.toasts, [
+          createToast(`${pkgName} لسه مش عندك — استلمها الأول وبعدين بدّل شكل ${themeName}`, 'warning', undefined, 'package-refusal'),
+        ]) };
+      }
+      const currentOverride = state.visualSelection.overrides[action.themeId];
+      const alreadyShowing =
+        currentOverride === action.packageId ||
+        (currentOverride === undefined &&
+          action.packageId === state.visualSelection.packageId);
+      if (alreadyShowing) {
+        return { ...state, toasts: appendToasts(state.toasts, [
+          createToast(`شكل ${themeName} من ${pkgName} شغال أصلًا`, 'info', undefined, 'package-refusal'),
+        ]) };
+      }
       const overrides = { ...state.visualSelection.overrides };
       if (action.packageId === state.visualSelection.packageId) {
         delete overrides[action.themeId];
@@ -6543,6 +6610,14 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           overrides,
           ownedPackages: state.visualSelection.ownedPackages,
         },
+        toasts: appendToasts(state.toasts, [
+          createToast(
+            action.packageId === state.visualSelection.packageId
+              ? `رجع شكل ${themeName} لحزمة المملكة الشغالة (${pkgName})`
+              : `بقى شكل ${themeName} من ${pkgName}`,
+            'success'
+          ),
+        ]),
       };
     }
 
