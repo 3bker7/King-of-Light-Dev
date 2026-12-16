@@ -17,7 +17,7 @@ import { MAX_ETERNAL_RECORD_ENTRIES } from '../src/game/mortality';
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.415', `version stamped V3.313 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.416', `version stamped V3.313 (${GAME_VERSION})`);
 
 const NOW = Date.UTC(2026, 11, 15, 12);
 const fresh = createFreshGameState(NOW);

@@ -2438,6 +2438,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     // V3.368: placement tap that hit no plot (engine cubeId -1) —
     // the reducer names the refusal; silence is forbidden.
     if (cubeId < 0) {
+      if (activeBridgeKind) {
+        dispatch({ type: 'BUILD_BRIDGE', cubeId, kind: activeBridgeKind });
+        setActiveBridgeKind(null);
+        return;
+      }
       if (activeBuildTheme) {
         dispatch({ type: 'PLACE_THEME', cubeId, themeId: activeBuildTheme });
       }
@@ -4666,6 +4671,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         bulkBuyMode={bulkBuyMode}
         onToggleBulkBuyMode={handleToggleBulkBuyMode}
         onDemolishTheme={handleDemolish}
+        onDemolishBridge={(cubeId) => dispatch({ type: 'DEMOLISH_BRIDGE', cubeId })}
         onSetPastureAnimal={(cubeId, animal) =>
           dispatch({ type: 'SET_PASTURE_ANIMAL', cubeId, animal })
         }

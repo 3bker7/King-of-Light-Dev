@@ -2518,6 +2518,7 @@ type GameActionBase =
     }
   | { type: 'DEMOLISH_THEME'; cubeId: number; slot: SlotIndex }
   | { type: 'BUILD_BRIDGE'; cubeId: number; kind: BridgeKind }
+  | { type: 'DEMOLISH_BRIDGE'; cubeId: number }
   | { type: 'BUY_CUBE'; cubeId: number }
   | { type: 'BUY_CUBES_BULK'; cubeIds: number[] }
   | { type: 'BUY_CUBES_MULTI'; cubeIds: number[] }
@@ -4540,6 +4541,23 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         ]),
         pendingAudioCue: makeCue('build'),
       };
+    }
+    case 'DEMOLISH_BRIDGE': {
+      // V3.416 Instinct: pressing a bridge opened the land under
+      // it and no demolition existed. Remove the segment on this
+      // plot; neighbours stay and the structure splits naturally.
+      const cube = state.cubes[action.cubeId];
+      const seg = cube ? (state.bridges ?? []).find((b) => b.row === cube.row && b.col === cube.col) : undefined;
+      if (!cube || !seg) {
+        return { ...state, toasts: appendToasts(state.toasts, [
+          createToast('مفيش كوبري على الأرض دي عشان يتهد', 'warning', undefined, 'action-refusal')]),
+          pendingAudioCue: makeCue('error') };
+      }
+      return { ...state,
+        bridges: (state.bridges ?? []).filter((b) => b.id !== seg.id),
+        toasts: appendToasts(state.toasts, [
+          createToast(`اتهد الكوبري في أرض (صف ${cube.row + 1}، عمود ${cube.col + 1}) — مفيش خصم`, 'success', undefined, 'action-success')]),
+        pendingAudioCue: makeCue('build') };
     }
     case 'PLACE_THEME': {
       const cube = state.cubes[action.cubeId];

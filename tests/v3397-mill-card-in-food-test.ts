@@ -18,7 +18,7 @@ const check = (name: string, cond: boolean, extra = '') => {
   else { fail++; console.log('FAIL -', name, extra); }
 };
 
-check('version stamp V3.399', GAME_VERSION === 'V3.415', GAME_VERSION);
+check('version stamp V3.399', GAME_VERSION === 'V3.416', GAME_VERSION);
 
 // Every building with a category has exactly one card, in that section.
 const seen = new Map<string, string[]>();

@@ -153,6 +153,7 @@ interface InspectorProps {
   bulkBuyMode?: boolean;
   onToggleBulkBuyMode?: (seedCubeId?: number) => void;
   onDemolishTheme: (cubeId: number, slot: SlotIndex) => void;
+  onDemolishBridge?: (cubeId: number) => void;
   /** Chain Step 3, element 0: convert a pasture's herd (sheep <-> cattle). */
   onSetPastureAnimal?: (cubeId: number, animal: PastureAnimalType) => void;
   /** Chain Step 3, element 2 (M4/M5): close a private business at its
@@ -1248,6 +1249,7 @@ export function Inspector({
   bulkBuyMode = false,
   onToggleBulkBuyMode,
   onDemolishTheme,
+  onDemolishBridge,
   onSetPastureAnimal,
   onClosePrivateProject,
   onFixHint,
@@ -2878,6 +2880,17 @@ export function Inspector({
               </div>
             );
           })}
+
+          {(state.bridges ?? []).some((b) => b.row === selectedCube.row && b.col === selectedCube.col) && (
+            <div className="p-3 rounded-xl bg-[#FDF8EC] border-2 border-[#C9962E] space-y-2">
+              <div className="text-sm font-extrabold text-[#2B2118]">كوبري — صف {selectedCube.row + 1}، عمود {selectedCube.col + 1}</div>
+              <p className="text-[11px] font-bold text-[#6F5C43]">الناس بتعبر عليه. هدمه بيقطع العبور من هنا.</p>
+              <button type="button" onClick={() => onDemolishBridge?.(selectedCube.id)}
+                className="w-full py-2 px-3 rounded-xl border border-[#DFB9B3] bg-[#FBF0EE] text-[#A83629] text-xs font-extrabold">
+                اهدم الكوبري
+              </button>
+            </div>
+          )}
 
           {selectedCube.owner === 'neutral' || selectedCube.owner === 'bank' ? (
             renderNeutralCube(selectedCube)
