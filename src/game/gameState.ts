@@ -402,6 +402,7 @@ import {
 } from './visas';
 import { sanitizeEmbassyPlotsOnHydrate } from '../net/worldEmbassies';
 import type { CitizenSnapshot } from '../net/worldTypes';
+import { isVerdictToastKind } from './types';
 
 let toastCounter = 1;
 let audioCounter = 1;
@@ -441,14 +442,7 @@ export function appendToasts(existing: ToastItem[], additions: ToastItem[]): Toa
     // standing refusal was silently replaced by itself. Every
     // attempt must visibly answer again.
     if (
-      addition.kind !== 'placement-refusal' &&
-      addition.kind !== 'trade-refusal' &&
-      addition.kind !== 'decree-refusal' &&
-      addition.kind !== 'package-refusal' &&
-      addition.kind !== 'personal-goal-refusal' &&
-      addition.kind !== 'project-refusal' &&
-      addition.kind !== 'action-refusal' &&
-      addition.kind !== 'action-success' &&
+      !isVerdictToastKind(addition.kind) &&
       last && last.message === addition.message && last.tone === addition.tone
     ) {
       next = [...next.slice(0, -1), addition];
@@ -464,9 +458,7 @@ export function appendToasts(existing: ToastItem[], additions: ToastItem[]): Toa
   // plus the two latest others, chronological order preserved.
   const capped = next.slice(-3);
   const newestVerdict = [...next].reverse().find((t) =>
-    t.kind === 'action-success' ||
-    t.kind === 'action-refusal' ||
-    t.kind === 'placement-refusal');
+    isVerdictToastKind(t.kind));
   if (newestVerdict && !capped.some((t) => t.id === newestVerdict.id)) {
     return [newestVerdict, ...capped.slice(-2)];
   }
@@ -6354,7 +6346,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             toasts: appendToasts(state.toasts, [
               createToast(
                 `اتثبت نظام الرواتب ${modeAr(action.mode)} — الاختيار مقفل حتى شهر ${lockedUntilMonth}.`,
-                'success'
+                'success', undefined, 'action-success'
               ),
             ]),
             pendingAudioCue: makeCue('day'),
@@ -6372,7 +6364,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           toasts: appendToasts(state.toasts, [
             createToast(
               `اتسجل اختيار نظام الرواتب ${modeAr(action.mode)} — يبدأ من أول الشهر القادم، وحتى يبدأ يعمل النظام ${modeAr(current.mode)}.`,
-              'success'
+              'success', undefined, 'action-success'
             ),
           ]),
           pendingAudioCue: makeCue('day'),
@@ -6396,7 +6388,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           toasts: appendToasts(state.toasts, [
             createToast(
               `اتلغى التبديل المسجل — نظام الرواتب ${modeAr(current.mode)} مكمل زي ما هو.`,
-              'success'
+              'success', undefined, 'action-success'
             ),
           ]),
           pendingAudioCue: makeCue('day'),
@@ -6417,7 +6409,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         toasts: appendToasts(state.toasts, [
           createToast(
             `اتسجل التبديل إلى نظام الرواتب ${modeAr(action.mode)} — يبدأ من أول الشهر القادم ويقفل لثلاثة شهور من بدء سريانه.`,
-            'success'
+            'success', undefined, 'action-success'
           ),
         ]),
         pendingAudioCue: makeCue('day'),
@@ -6471,7 +6463,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         toasts: appendToasts(state.toasts, [
           createToast(
             `اترفع الحد الأدنى للأجور من ${currentFloor} إلى ${amount} ذهب شهريًا.`,
-            'success'
+            'success', undefined, 'action-success'
           ),
         ]),
         pendingAudioCue: makeCue('day'),
@@ -6589,7 +6581,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         satisfaction: applyArrearsCap(evalNeeds.satisfaction, arrearsWithIstisna(state.arrears, state.constructionIstisna), state.population),
         needs: evalNeeds.needs,
         toasts: appendToasts(state.toasts, [
-          createToast(`تم اعتماد السياسة المالية: ${labelAr}`, 'info'),
+          createToast(`تم اعتماد السياسة المالية: ${labelAr}`, 'success', undefined, 'action-success'),
         ]),
         pendingAudioCue: makeCue('day'),
       };
@@ -6732,7 +6724,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         ...state,
         visualSelection: next,
         toasts: appendToasts(state.toasts, [
-          createToast(`استلمت ${pkgName} وبقت عندك — فعّلها وقت ما تحب`, 'success'),
+          createToast(`استلمت ${pkgName} وبقت عندك — فعّلها وقت ما تحب`, 'success', undefined, 'action-success'),
         ]),
       };
     }
@@ -6773,7 +6765,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             hadOverrides
               ? `اتفعّلت ${pkgName} على المملكة كلها واتشالت تبديلات المباني المنفردة`
               : `اتفعّلت ${pkgName} على المملكة كلها`,
-            'success'
+            'success', undefined, 'action-success'
           ),
         ]),
       };
@@ -6824,7 +6816,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             action.packageId === state.visualSelection.packageId
               ? `رجع شكل ${themeName} لحزمة المملكة الشغالة (${pkgName})`
               : `بقى شكل ${themeName} من ${pkgName}`,
-            'success'
+            'success', undefined, 'action-success'
           ),
         ]),
       };
@@ -6881,7 +6873,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             action.animal === 'sheep'
               ? 'اتحوّل المرعى لتربية الغنم — القطيع الجديد بيبدأ من الأول'
               : 'اتحوّل المرعى لتربية البقر — القطيع الجديد بيبدأ من الأول',
-            'success'
+            'success', undefined, 'action-success'
           ),
         ]),
       };
@@ -7008,7 +7000,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         toasts: appendToasts(state.toasts, [
           createToast(
             `أُغلق مشروع ${owner?.name ?? 'مواطن'} بطلب المالك`,
-            'info'
+            'success', undefined, 'action-success'
           ),
         ]),
       };
@@ -7673,7 +7665,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           },
         },
         toasts: appendToasts(state.toasts, [
-          createToast(`هدفك الشخصي للمستوى ${pg.level}: ${choice.labelAr} — اختياري، ويمكنك تغييره أو تأجيله في أي وقت`, 'info'),
+          createToast(`هدفك الشخصي للمستوى ${pg.level}: ${choice.labelAr} — اختياري، ويمكنك تغييره أو تأجيله في أي وقت`, 'success', undefined, 'action-success'),
         ]),
       };
     }
@@ -7711,7 +7703,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             pg.chosen
               ? `أجّلت هدفك الشخصي (${pg.chosen.labelAr}) — العب بحرية واختر هدف تاني وقت ما تحب`
               : 'أجّلت اختيار هدف شخصي — العب بحرية واختر هدف وقت ما تحب',
-            'info'
+            'success', undefined, 'action-success'
           ),
         ]),
       };
@@ -7759,7 +7751,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             granted.levelsGained > 0
               ? `استلمت جائزة هدفك الشخصي: ${pg.chosen.labelAr} — +${xpGain} خبرة وفتح المستوى ${granted.pg.level}، اختر هدفك التالي أو العب بحرية`
               : `استلمت جائزة هدفك الشخصي: ${pg.chosen.labelAr} — +${xpGain} خبرة نحو المستوى ${granted.pg.level + 1}، اختر هدفك التالي أو العب بحرية`,
-            'success'
+            'success', undefined, 'action-success'
           ),
         ]),
       };

@@ -54,8 +54,8 @@ ok(broke.toasts.at(-1).kind === 'placement-refusal'
 
 // App auto-dismiss must skip placement refusals.
 const app = readFileSync('src/App.tsx', 'utf8');
-ok(app.includes("t.kind !== 'placement-refusal'"),
-  'auto-dismiss skips placement refusals');
+ok(app.includes('!isVerdictToastKind(t.kind)'),
+  'auto-dismiss skips placement refusals (V3.445 one verdict law)');
 
 // A successful build clears a standing refusal (V3.365 law kept).
 const refusedState: any = gameReducer(fresh,

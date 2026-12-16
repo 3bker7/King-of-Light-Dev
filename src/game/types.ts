@@ -2954,6 +2954,17 @@ export interface ToastItem {
     | 'action-success';
 }
 
+/** V3.445: ONE verdict law. Every *-refusal kind and action-success
+ *  is the verdict on the player's own press: it is never deduped
+ *  away, never auto-dismissed, never evicted by ambient notices,
+ *  and always renders. Before this, trade/decree/package/
+ *  personal-goal/project refusals still expired in 2.5s and could
+ *  be pushed out of the 3-cap — the same silence Instinct kept
+ *  reporting for demolition, one family over. */
+export function isVerdictToastKind(kind: ToastItem['kind']): boolean {
+  return kind !== undefined;
+}
+
 export type AudioCue =
   | 'build'
   | 'reward'

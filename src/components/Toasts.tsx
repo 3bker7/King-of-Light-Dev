@@ -1,5 +1,5 @@
 import { AlertTriangle, CheckCircle2, Info, MapPin, X } from 'lucide-react';
-import type { ToastItem } from '../game/types';
+import { isVerdictToastKind, type ToastItem } from '../game/types';
 
 interface ToastsProps {
   toasts: ToastItem[];
@@ -22,7 +22,7 @@ export function Toasts({
   // V3.438 Instinct: a bridge-split success was not seen. The newest
   // action verdict always renders, even if older toasts fill the stack.
   const newestAction = [...toasts].reverse().find((t) =>
-    t.kind === 'action-success' || t.kind === 'action-refusal');
+    isVerdictToastKind(t.kind));
   const visibleToasts = toasts.slice(-3).reverse();
   if (newestAction && !visibleToasts.some((t) => t.id === newestAction.id)) {
     visibleToasts.unshift(newestAction);

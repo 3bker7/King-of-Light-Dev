@@ -247,6 +247,7 @@ import type {
   ToastItem,
   TradedResourceKey,
 } from './game/types';
+import { isVerdictToastKind } from './game/types';
 import {
   applyVisaDepartureLocally,
   pickVisaApplicants,
@@ -2102,10 +2103,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // ambient notices. A verdict on the player's own press stays
   // until dismissed (same law as placement refusals V3.370).
   const oldestToastId =
-    state.toasts.find((t) =>
-      t.kind !== 'placement-refusal' &&
-      t.kind !== 'action-success' &&
-      t.kind !== 'action-refusal')?.id ?? null;
+    state.toasts.find((t) => !isVerdictToastKind(t.kind))?.id ?? null;
   useEffect(() => {
     if (oldestToastId === null) return;
     const timeout = window.setTimeout(() => {

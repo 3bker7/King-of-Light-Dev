@@ -86,9 +86,8 @@ ok(admin.includes('fs.limit(spec.limit ?? 50)'),
 // Instinct V3.440: crown dead, demolition toast unseen, search
 // coordinates row10/col8 vs raw save 9,7.
 const app = readFileSync('src/App.tsx', 'utf8');
-ok(app.includes("t.kind !== 'action-success'") &&
-   app.includes("t.kind !== 'action-refusal'"),
-  'action verdict toasts never auto-dismiss');
+ok(app.includes('!isVerdictToastKind(t.kind)'),
+  'action verdict toasts never auto-dismiss (V3.445 one verdict law)');
 ok(app.includes('relative z-[60]'), 'icon rail above header/menu layers');
 const dock = readFileSync('src/components/BuildDock.tsx', 'utf8');
 ok(dock.includes('relative z-[60]') && dock.includes('onClick={onToggleKingdom}'),

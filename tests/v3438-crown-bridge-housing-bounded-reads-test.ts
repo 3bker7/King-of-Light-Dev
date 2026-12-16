@@ -59,7 +59,7 @@ ok(app.includes('const palace = findPalaceCube(state.cubes);') &&
    app.includes('setKingdomCardOpen(!palace);'),
   'crown selects palace card, summary only fallback');
 const toasts = readFileSync('src/components/Toasts.tsx', 'utf8');
-ok(toasts.includes("t.kind === 'action-success'"), 'newest action toast always visible');
+ok(toasts.includes('isVerdictToastKind(t.kind)'), 'newest action toast always visible (V3.445 one verdict law)');
 const overlay = readFileSync('src/components/PalaceOfficesOverlay.tsx', 'utf8');
 ok(overlay.includes('بلا أي سقف: {housingView.withoutAnyRoof}'),
   'housing first strip queue/homeless/hotel/no-roof');
