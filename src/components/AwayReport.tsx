@@ -30,9 +30,11 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
   // V3.328: one honest absence view over the settled report itself.
   const absenceView = absenceTimeShieldSettlementView(report);
 
+  // V3.417 Instinct: absence report must not cover the map —
+  // bottom sheet, no backdrop, map stays pressable.
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={STRINGS.modals.awayTitle} dir="rtl" onClick={(e) => e.stopPropagation()} className="w-full max-w-md max-h-[85dvh] parchment-panel border-2 border-[#C9962E] flex flex-col overflow-hidden">
+    <div className="fixed inset-x-0 bottom-0 z-50 flex justify-center p-2 pointer-events-none">
+      <div role="dialog" aria-modal="true" aria-label={STRINGS.modals.awayTitle} dir="rtl" onClick={(e) => e.stopPropagation()} className="pointer-events-auto w-full max-w-md max-h-[55dvh] parchment-panel border-2 border-[#C9962E] flex flex-col overflow-hidden">
         <div className="flex items-center gap-2.5 border-b border-[#E3D3AC] px-5 pt-5 pb-3 panel-pinned-header">
           <div className="w-10 h-10 rounded-xl bg-[#14524A] text-[#F2CA6B] flex items-center justify-center shrink-0">
             <Clock className="w-5 h-5" />

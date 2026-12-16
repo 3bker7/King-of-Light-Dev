@@ -234,6 +234,7 @@ export const CURATED = [
   'tests/v3414-neighbour-coordinate-guidance-test.ts',
   'tests/v3415-save-v3-gate-test.ts',
   'tests/v3416-bridge-demolish-silence-test.ts',
+  'tests/v3417-absence-sheet-test.ts',
 ];
 
 function allLegacy() {
