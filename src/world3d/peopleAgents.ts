@@ -1479,31 +1479,35 @@ export class PeopleAgentsManager {
   }
 
   /**
-   * V5 Prompt 8 (E5): the robe material a citizen's body should wear.
-   * Work uniforms stay while working (a farmer in the field wears field
-   * clothes; a policeman wears his uniform) — the wardrobe shows on
-   * civilian bodies: residents, elders, shopkeepers and managers. The
-   * colour itself comes from the pure wardrobe mapping, so the body
-   * never claims wealth or clothes the citizen does not have.
+   * V5 Prompt 8 (E5) + V3.352: the robe material a citizen's body
+   * should wear. An outfit he actually bought and wears shows on
+   * EVERY role — farmer, fisher, miner, woodcutter, baker, miller,
+   * police and child included; his profession kit (hat, helmet,
+   * apron, cap, tools) still rides on top. Only a citizen with no
+   * owned outfit keeps the work-uniform / child garment colour.
+   * The colour itself comes from the pure wardrobe mapping, so the
+   * body never claims wealth or clothes the citizen does not have.
    */
   private wardrobeRobeMaterial(
     citizen: Citizen | undefined,
     role: CitizenRoleId
   ): THREE.Material | null {
     if (!citizen) return null;
-    if (
-      role === 'police' ||
-      role === 'child' ||
-      role === 'farmer' ||
-      role === 'fisher' ||
-      role === 'miner' ||
-      role === 'woodcutter' ||
-      role === 'miller' ||
-      role === 'baker'
-    ) {
-      return null; // work uniform stays while working
-    }
     const render = getCitizenRenderWardrobe(citizen);
+    if (
+      !render.wearingOwnedOutfit && (
+        role === 'police' ||
+        role === 'child' ||
+        role === 'farmer' ||
+        role === 'fisher' ||
+        role === 'miner' ||
+        role === 'woodcutter' ||
+        role === 'miller' ||
+        role === 'baker'
+      )
+    ) {
+      return null; // no owned outfit: work uniform / child garment
+    }
     return this.wardrobeMaterial(render.robeColor);
   }
 
@@ -1832,23 +1836,31 @@ export class PeopleAgentsManager {
       ? identity.profession
       : WORKER_ROLES.has(role) ? role as CitizenProfession : null;
     if (isWoman) garmentGeo = this.dressConeGeo;
+    // V3.352: an owned outfit's robe (effectiveRobeOverride, set
+    // only for a bought outfit or civilian dress) wins on every
+    // profession and on children; the uniform colour is the
+    // fallback for a citizen who owns no outfit. Kit parts below
+    // (hat/helmet/apron/cap) keep the profession readable.
     garmentMat =
-      profession === 'farmer' ? this.farmerMat
-      : profession === 'fisher' ? this.fisherMat
-      : profession === 'miner' ? this.minerMat
-      : profession === 'woodcutter' ? this.woodcutterMat
-      : profession === 'baker' ? this.bakerMat
+      profession === 'farmer' ? effectiveRobeOverride ?? this.farmerMat
+      : profession === 'fisher' ? effectiveRobeOverride ?? this.fisherMat
+      : profession === 'miner' ? effectiveRobeOverride ?? this.minerMat
+      : profession === 'woodcutter'
+        ? effectiveRobeOverride ?? this.woodcutterMat
+      : profession === 'baker' ? effectiveRobeOverride ?? this.bakerMat
       // Miller uniform: fixed flour-dusted robe (manMats[1] =
       // 0x8a6244, pharaonic linen 0xe9dcc0) — the exact colour
       // published to visitors, same for women and men.
-      : profession === 'miller' ? this.manMats[1]
-      : profession === 'police' ? this.policeMat
+      : profession === 'miller'
+        ? effectiveRobeOverride ?? this.manMats[1]
+      : profession === 'police' ? effectiveRobeOverride ?? this.policeMat
       : profession === 'shopkeeper'
         ? effectiveRobeOverride ?? this.shopkeeperMat
       : profession === 'manager'
         ? effectiveRobeOverride ?? this.managerMat
       : isChild
-        ? this.childMats[Math.abs(variantIdx) % this.childMats.length]
+        ? effectiveRobeOverride
+          ?? this.childMats[Math.abs(variantIdx) % this.childMats.length]
       : identity?.ageBand === 'elder' || role === 'elder'
         ? effectiveRobeOverride ?? this.elderMat
       : isWoman

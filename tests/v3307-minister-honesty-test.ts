@@ -8,7 +8,7 @@ import { ministerStatusView } from '../src/game/minister';
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.351', `version stamped V3.313 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.352', `version stamped V3.313 (${GAME_VERSION})`);
 
 const view = ministerStatusView({});
 ok(view.implemented === false && view.appointed === false, 'no minister implemented or appointed');

@@ -19,7 +19,7 @@ const check = (name: string, cond: boolean, detail = '') => {
 const has = (name: string, text: string | null, ...parts: string[]) =>
   check(name, !!text && parts.every((p) => text.includes(p)), text ?? 'null');
 
-check('version stamp V3.299', GAME_VERSION === 'V3.351', GAME_VERSION);
+check('version stamp V3.299', GAME_VERSION === 'V3.352', GAME_VERSION);
 check('treatment numbers unchanged', CLINIC_MEDICINE_CAPACITY === 24 && MEDICINE_IMPORT_PRICE === 2);
 
 function view(stock: number, treasuryGold: number, sick = true) {

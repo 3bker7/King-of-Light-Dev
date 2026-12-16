@@ -132,8 +132,10 @@ const PHARAONIC_WOMAN = [0xf5eedd, 0x2c56a8, 0xe8d9b8, 0xf0e2c4];
 const PHARAONIC_CHILD = [0xf7efdd, 0xefe3c2, 0xe9d9ae, 0xf3e8ce];
 const CHILD_MATS = [0xe8ab3d, 0x52a674, 0xd96b52, 0x4b93ba];
 /** Professions whose work uniform replaces the civilian robe
- *  while working (shopkeeper/manager wear their own clothes +
- *  apron/collar, exactly as the owner's body renders them). */
+ *  only when the citizen owns no outfit (V3.352: a bought outfit
+ *  shows on every profession and on children, exactly as the
+ *  owner's body renders it; shopkeeper/manager wear their own
+ *  clothes + apron/collar). */
 const UNIFORM_PROFESSIONS: ReadonlySet<string> = new Set([
   'farmer', 'fisher', 'miner', 'woodcutter', 'baker', 'miller',
   'police',
@@ -172,13 +174,17 @@ export function citizenAppearance(
           : identity.gender === 'f'
             ? PHARAONIC_WOMAN[variant % PHARAONIC_WOMAN.length]
             : PHARAONIC_MAN[variant % PHARAONIC_MAN.length];
+  } else if (render.wearingOwnedOutfit) {
+    // V3.352: the outfit he bought and wears is his published
+    // robe on every role — uniform professions and children too.
+    robe = render.robeColor;
   } else if (identity.ageBand === 'child') {
     robe = CHILD_MATS[variant % CHILD_MATS.length];
   } else if (identity.profession
     && UNIFORM_PROFESSIONS.has(identity.profession)) {
     robe = ROLE_GARMENT[identity.profession].base; // work uniform
   } else {
-    robe = render.robeColor; // civilian: clothes he actually owns
+    robe = render.robeColor; // civilian default dress
   }
   const look = citizenLook(citizen.id, identity);
   return {
