@@ -1,4 +1,4 @@
-// V3.386 — birth capacity is judged on the land, not the household.
+// V3.387 — birth capacity is judged on the land, not the household.
 // Proven by execution before fix: two households sharing ONE house
 // (capacity 5: couple+child=3, couple=2) each passed the
 // household-only gate, and births alone carried the house to 10
@@ -17,7 +17,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
   if (cond) console.log(`  ok — ${label}`);
   else { failures++; console.error(`  FAIL — ${label}`, extra ?? ''); }
 }
-ok(GAME_VERSION === 'V3.386', `version stamped V3.386 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.387', `version stamped V3.387 (${GAME_VERSION})`);
 
 const fresh = createFreshGameState(99);
 const template: any = fresh.citizens[0];

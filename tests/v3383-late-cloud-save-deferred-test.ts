@@ -1,4 +1,4 @@
-// V3.386: a newer cloud save arriving after the 8s entry wait cap
+// V3.387: a newer cloud save arriving after the 8s entry wait cap
 // (player already entered and playing) must never be applied over
 // live progress, and the device kingdom must never be uploaded over
 // it. Deferred + declared; next entry applies it before play.
@@ -20,7 +20,7 @@ const ok = (c: boolean, m: string) => {
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const app = read('../src/App.tsx');
 
-ok(GAME_VERSION === 'V3.386', `version stamped V3.386 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.387', `version stamped V3.387 (${GAME_VERSION})`);
 
 // Pure decision law.
 ok(lateCloudSaveDecision(false) === 'apply',

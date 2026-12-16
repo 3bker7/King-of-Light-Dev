@@ -446,6 +446,7 @@ function appendToasts(existing: ToastItem[], additions: ToastItem[]): ToastItem[
       addition.kind !== 'package-refusal' &&
       addition.kind !== 'personal-goal-refusal' &&
       addition.kind !== 'project-refusal' &&
+      addition.kind !== 'action-refusal' &&
       last && last.message === addition.message && last.tone === addition.tone
     ) {
       next = [...next.slice(0, -1), addition];
@@ -4441,7 +4442,16 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // V3.53: bridge over sea between two banks — same verdict
       // the preview judged by (bridges.ts), gold charged once.
       const cube = state.cubes[action.cubeId];
-      if (!cube) return state;
+      if (!cube) {
+        // V3.387: bridge tap off the land answers by name.
+        return {
+          ...state,
+          toasts: appendToasts(state.toasts, [
+            createToast('ما اتبناش كوبري — ضغطتك ما وقعتش على قطعة أرض. الكوبري يتبني على البحر بين ضفتين.', 'warning', undefined, 'action-refusal'),
+          ]),
+          pendingAudioCue: makeCue('error'),
+        };
+      }
       const verdict = bridgeAtCell(
         state.cubes, state.bridges ?? [], action.kind, cube.row, cube.col);
       const def = BRIDGE_DEFS[action.kind];
@@ -4449,7 +4459,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         return {
           ...state,
           toasts: appendToasts(state.toasts, [
-            createToast(verdict.messageAr, 'warning'),
+            createToast(verdict.messageAr, 'warning', undefined, 'action-refusal'),
           ]),
           pendingAudioCue: makeCue('error'),
         };
@@ -4457,12 +4467,20 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // Re-validate the exact span (defence in depth, same law).
       const exact = validateBridge(state.cubes, state.bridges ?? [],
         action.kind, verdict.bridge.row, verdict.bridge.col, verdict.bridge.dir);
-      if (!exact.ok) return state;
+      if (!exact.ok) {
+        return {
+          ...state,
+          toasts: appendToasts(state.toasts, [
+            createToast(exact.messageAr, 'warning', undefined, 'action-refusal'),
+          ]),
+          pendingAudioCue: makeCue('error'),
+        };
+      }
       if (state.gold < def.cost) {
         return {
           ...state,
           toasts: appendToasts(state.toasts, [
-            createToast(`ذهبك لا يكفي — ${def.nameAr} يحتاج ${def.cost} ذهب`, 'warning'),
+            createToast(`ذهبك لا يكفي — ${def.nameAr} يحتاج ${def.cost} ذهب`, 'warning', undefined, 'action-refusal'),
           ]),
           pendingAudioCue: makeCue('error'),
         };
@@ -5767,7 +5785,14 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           };
         }
         if (res.landRequests === state.landRequests) {
-          return state;
+          // V3.387: stale/double land-request tap answers by name.
+          return {
+            ...state,
+            toasts: appendToasts(state.toasts, [
+              createToast('طلب الأرض ده مش قائم دلوقتي — يمكن اتحسم قبل كده أو اتشال. مفيش حاجة اتغيرت.', 'warning', undefined, 'action-refusal'),
+            ]),
+            pendingAudioCue: makeCue('error'),
+          };
         }
         return {
           ...state,
@@ -6817,7 +6842,20 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
     }
 
     case 'SET_BORDER_OPEN': {
-      if (state.borderOpen === action.open) return state;
+      if (state.borderOpen === action.open) {
+        // V3.387: same-state border tap answers by name.
+        return {
+          ...state,
+          toasts: appendToasts(state.toasts, [
+            createToast(
+              action.open
+                ? 'الحدود مفتوحة أصلًا لتأشيرات السفر — مفيش تغيير.'
+                : 'الحدود مقفولة أصلًا أمام تأشيرات السفر الجديدة — مفيش تغيير.',
+              'warning', undefined, 'action-refusal'),
+          ]),
+          pendingAudioCue: makeCue('error'),
+        };
+      }
       return {
         ...state,
         borderOpen: action.open,

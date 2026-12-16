@@ -203,6 +203,7 @@ export const CURATED = [
   'tests/v3384-mosque-per-building-capacity-test.ts',
   'tests/v3385-shipment-cancel-permission-test.ts',
   'tests/v3386-birth-house-capacity-test.ts',
+  'tests/v3387-bridge-land-border-never-silent-test.ts',
 ];
 
 function allLegacy() {

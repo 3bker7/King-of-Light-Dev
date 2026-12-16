@@ -29,7 +29,7 @@ const check = (name: string, cond: boolean, extra = '') => {
   else { fail++; console.log('FAIL -', name, extra); }
 };
 
-check('version stamp V3.375', GAME_VERSION === 'V3.386', GAME_VERSION);
+check('version stamp V3.375', GAME_VERSION === 'V3.387', GAME_VERSION);
 
 const entry = (kind: string, amount: number, labelAr: string) =>
   ({ id: `${kind}-${amount}`, day: 31, kind, amount, labelAr }) as never;

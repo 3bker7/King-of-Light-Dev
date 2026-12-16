@@ -2935,7 +2935,8 @@ export interface ToastItem {
     | 'decree-refusal'
     | 'package-refusal'
     | 'personal-goal-refusal'
-    | 'project-refusal';
+    | 'project-refusal'
+    | 'action-refusal';
 }
 
 export type AudioCue =
