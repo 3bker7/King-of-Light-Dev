@@ -1,0 +1,23 @@
+// V3.428 export/import UI wiring + backup-before-replace.
+import { readFileSync } from 'node:fs';
+import { buildSaveTransfer, parseSaveTransfer } from '../src/game/saveTransfer';
+import { createFreshGameState, gameReducer } from '../src/game/gameState';
+import { serializeGameState } from '../src/game/save';
+import { createSeededRng } from '../src/game/rng';
+import { GAME_VERSION } from '../src/game/updateGuard';
+let fail=0;const ok=(c:boolean,n:string,x?:unknown)=>{if(c)console.log('PASS -',n);else{fail++;console.log('FAIL -',n,x);}};
+ok(/^V3\.\d+$/.test(GAME_VERSION),'version',GAME_VERSION);
+const T=Date.UTC(2026,11,16,12);
+const st:any=createFreshGameState(T,11,createSeededRng(11));
+const text=JSON.stringify(buildSaveTransfer(serializeGameState(st,T),T));
+const back=parseSaveTransfer(text);
+ok(back.ok,'export round-trips through parse');
+ok(!parseSaveTransfer(text.replace('"gold"','"goldX"')).ok,'tampered refused');
+const app=readFileSync('src/App.tsx','utf8');
+ok(app.includes('onExportSave={handleExportSave}')&&app.includes('onImportSave={handleImportSave}'),'settings wired');
+ok(app.indexOf('pinGoldenSave(latestStateRef.current, Date.now()) === null')<app.indexOf("toastMessage: 'رجعت نسخة مملكتك"),'golden backup before replace');
+const modals=readFileSync('src/components/Modals.tsx','utf8');
+ok(modals.includes('نزّل نسخة')&&modals.includes('استرجع نسخة'),'plain buttons present');
+let s=st;for(let i=0;i<60;i++)s=gameReducer(s,{type:'TICK',now:T+i*1000} as never);
+ok(s.citizens.length>0,'1-min sim alive');
+if(fail)process.exit(1);console.log('ALL PASS');

@@ -414,6 +414,8 @@ interface SettingsModalProps {
   treasurySilverTotal?: number;
   palaceGold?: number;
   coinPriceSilver?: number;
+  onExportSave?: () => string;
+  onImportSave?: (text: string) => string;
 }
 
 export function SettingsModal({
@@ -448,6 +450,8 @@ export function SettingsModal({
   treasurySilverTotal,
   palaceGold,
   coinPriceSilver,
+  onExportSave,
+  onImportSave,
 }: SettingsModalProps) {
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [confirmingGoldenRestore, setConfirmingGoldenRestore] =
@@ -468,6 +472,7 @@ export function SettingsModal({
   const [newGameError, setNewGameError] = useState<string | null>(null);
   const [idCopied, setIdCopied] = useState(false);
   const [claimingReferralId, setClaimingReferralId] = useState<string | null>(null);
+  const [transferMsg, setTransferMsg] = useState<string | null>(null);
   const copyReferralLink = async (link: string) => { if (await copyTextToClipboard(link)) { setIdCopied(true); window.setTimeout(() => setIdCopied(false), 1600); } };
 
   // تغيير البيانات: the same sanitize + save path as the entry naming
@@ -615,6 +620,40 @@ export function SettingsModal({
             </div>
           );
         })()}
+        {(onExportSave || onImportSave) && (
+          <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2">
+            <div className="text-xs font-extrabold text-[#2B2118]">نسخة من مملكتك</div>
+            <p className="text-[11px] font-bold text-[#6F5C43]">نزّل نسخة احتياطية، أو استرجع نسخة قديمة.</p>
+            <div className="flex gap-2">
+              {onExportSave && (
+                <button type="button" className="flex-1 px-3 py-2 rounded-xl bg-[#14524A] text-white text-xs font-extrabold"
+                  onClick={() => {
+                    const blob = new Blob([onExportSave()], { type: 'application/json' });
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    a.download = 'noor-al-shaab-save.json';
+                    a.click();
+                    URL.revokeObjectURL(a.href);
+                    setTransferMsg('نزلت نسخة مملكتك — احفظها في مكان آمن.');
+                  }}>نزّل نسخة</button>
+              )}
+              {onImportSave && (
+                <label className="flex-1 px-3 py-2 rounded-xl bg-[#C9962E] text-[#2B2118] text-xs font-extrabold text-center cursor-pointer">
+                  استرجع نسخة
+                  <input type="file" accept="application/json,.json" className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      e.target.value = '';
+                      if (!f) return;
+                      if (!window.confirm('هنستبدل مملكتك الحالية بالنسخة دي، وهنحفظ الحالية نسخة ذهبية الأول. تمام؟')) return;
+                      void f.text().then((t) => setTransferMsg(onImportSave(t)));
+                    }} />
+                </label>
+              )}
+            </div>
+            {transferMsg && <p className="text-[11px] font-extrabold text-[#8A5F12]">{transferMsg}</p>}
+          </div>
+        )}
         {/* Fullscreen: true state + deliberate re-entry (defect 4) */}
         <FullscreenSettingsRow />
 

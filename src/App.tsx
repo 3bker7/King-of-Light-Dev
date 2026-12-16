@@ -223,6 +223,7 @@ import {
   type GoldenSaveMeta,
 } from './game/goldenSave';
 import { purseValueSilver } from './game/silver';
+import { buildSaveTransfer, parseSaveTransfer } from './game/saveTransfer';
 import { STRINGS } from './game/strings';
 import {
   lastPanelLabelAr,
@@ -4088,6 +4089,22 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     return pinned;
   };
 
+  // V3.428: export/import wired — checksum envelope, golden backup
+  // of the current kingdom pinned BEFORE any replacement.
+  const handleExportSave = (): string =>
+    JSON.stringify(buildSaveTransfer(serializeGameState(latestStateRef.current, Date.now()), Date.now()));
+  const handleImportSave = (text: string): string => {
+    const res = parseSaveTransfer(text);
+    if (!res.ok) return res.reasonAr;
+    if (pinGoldenSave(latestStateRef.current, Date.now()) === null)
+      return 'معرفناش نحفظ نسخة احتياطية من مملكتك — الاستيراد وقف.';
+    refreshGoldenMeta();
+    dispatch({ type: 'APPLY_GOLDEN_SAVE', save: res.save, toastMessage: 'رجعت نسخة مملكتك من الملف.' });
+    setResetSignal((n) => n + 1);
+    setSettingsModalOpen(false);
+    return 'رجعت نسخة مملكتك من الملف.';
+  };
+
   const handleRestoreGolden = () => {
     const res = restoreGoldenSave(Date.now());
     if (res.status === 'restored') {
@@ -5121,6 +5138,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           goldenTampered={goldenTampered}
           onPinGolden={handlePinGolden}
           onRestoreGolden={handleRestoreGolden}
+          onExportSave={handleExportSave}
+          onImportSave={handleImportSave}
           accountUser={worldUser}
           referralInvitedCount={referralInvitedCount}
           referralReadyGrants={referralReadyGrants.map((g) => ({
