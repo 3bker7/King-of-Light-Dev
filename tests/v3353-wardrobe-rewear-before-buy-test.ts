@@ -28,7 +28,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.365', `version stamped V3.353 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.366', `version stamped V3.353 (${GAME_VERSION})`);
 
 const outfit = (wear: number, boughtMonth = 1) =>
   ({ palette: 0, style: 0, band: 0 as const, wear, boughtMonth });

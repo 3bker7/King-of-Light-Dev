@@ -181,6 +181,7 @@ export const CURATED = [
   'tests/v3363-topbar-fold-1280-test.ts',
   'tests/v3364-referral-link-system-test.ts',
   'tests/v3365-market-qty-build-refusal-test.ts',
+  'tests/v3366-material-chip-four-routes-test.ts',
 ];
 
 function allLegacy() {

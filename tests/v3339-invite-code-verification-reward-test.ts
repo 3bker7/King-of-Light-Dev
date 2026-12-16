@@ -20,7 +20,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.365', `version stamped V3.340 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.366', `version stamped V3.340 (${GAME_VERSION})`);
 ok(INVITE_CODE_WINDOW_MS === 10 * 3600000
   && xpForClaimedGoal('invite-code') === 50
   && xpForClaimedGoal('invite-friend') === 300,
@@ -80,7 +80,7 @@ let s = gameReducer(fresh(), {
   event: { inviteCode: 'friend-123', ownPlayerId: 'uid-123', receiptId: 'invite-friend-123-uid-123' },
 });
 const pending = viewOf(s, T + 2000);
-// V3.365: the code system ended — typing records nothing new.
+// V3.366: the code system ended — typing records nothing new.
 ok(pending.pendingCode === null
   && !pending.codeReady && !pending.codeClaimed,
   'typed code records nothing after the system ended, never ready');
@@ -145,7 +145,7 @@ const withFriend = {
 };
 const friendCard = openGoalCards(withFriend, 0, T + 1000, 0)
   .find((c) => c.id === 'invite-friend');
-// V3.365: recorded-only friend progress no longer gets a card;
+// V3.366: recorded-only friend progress no longer gets a card;
 // only ready/claimed old rewards survive.
 ok(!friendCard,
   'recorded-only friend progress has no card after the old system ended');

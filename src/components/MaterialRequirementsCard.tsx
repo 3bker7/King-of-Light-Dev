@@ -77,28 +77,83 @@ export function MaterialRequirementsCard({
     </div>
   );
 
-  // V3.293: a level-1 player sees the card and learns the four
-  // routes before they open — no silent absence. Materials are
-  // not required (and nothing is buyable here) until level 2;
-  // purchase logic and numbers are untouched.
+  // V3.293/V3.366: a level-1 player sees the card and the four
+  // routes before they open — the chip is a real BUTTON that
+  // opens the choice (Instinct: «الطوب 0/1» pressed and nothing
+  // opened; market/alliance were explanation text with no
+  // button). Every route is a button: build-producer routes to
+  // its place now; bourse/market/alliance-request declare their
+  // level-2 lock BEFORE any press. Materials are not required
+  // (and nothing is deducted) until level 2.
   if (level < 2 && !isDeveloper) {
+    const choiceCls =
+      'min-h-[44px] rounded-lg border px-2 py-1.5 text-[11px] font-extrabold flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform disabled:opacity-45';
+    const pickedEntry = picked
+      ? view.entries.find((e) => e.resource === picked) : undefined;
     return (
       <div className="space-y-1.5" role="group" aria-label="خامات البناء">
         {honestyCard}
         <div className="flex items-center flex-wrap gap-1.5">
-          {matEntries.map(([res, needed]) => (
-            <span
-              key={res}
-              className="inline-flex items-center gap-1 px-2 py-1.5 min-h-[32px] rounded-md border border-[#E3D3AC] bg-[#FDF8EC] text-[11px] font-extrabold text-[#6F5C43] tabular-nums-latin"
-            >
-              <ResourceIcon resource={res} className="w-3.5 h-3.5 shrink-0" />
-              <span>{STRINGS.resources[res]}</span>
-              <span>
-                {warehouse[res] ?? 0}/{needed}
-              </span>
-            </span>
-          ))}
+          {matEntries.map(([res, needed]) => {
+            const isPicked = picked === res;
+            return (
+              <button
+                key={res}
+                type="button"
+                aria-pressed={isPicked}
+                aria-label={`${STRINGS.resources[res]} ${warehouse[res] ?? 0}/${needed} — اختر طريقة الحصول`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setPicked(isPicked ? null : res);
+                }}
+                className={`inline-flex items-center gap-1 px-2 py-1.5 min-h-[32px] rounded-md border text-[11px] font-extrabold tabular-nums-latin active:scale-95 transition-transform ${
+                  isPicked
+                    ? 'bg-[#14524A] border-[#14524A] text-white ring-2 ring-[#C9962E]'
+                    : 'border-[#E3D3AC] bg-[#FDF8EC] text-[#6F5C43]'
+                }`}
+              >
+                <ResourceIcon resource={res} className="w-3.5 h-3.5 shrink-0" />
+                <span>{STRINGS.resources[res]}</span>
+                <span>
+                  {warehouse[res] ?? 0}/{needed}
+                </span>
+              </button>
+            );
+          })}
         </div>
+        {picked && pickedEntry && (
+          <div className="pt-1.5 space-y-1.5" role="group" aria-label={`طرق الحصول على ${STRINGS.resources[picked]}`}>
+            <div className="text-[11px] font-extrabold text-[#2B2118]">
+              {STRINGS.resources[picked]} — عندك {pickedEntry.have} والمطلوب من المستوى 2 {pickedEntry.needed}
+              {pickedEntry.missing > 0 ? `، الناقص ${pickedEntry.missing}` : '، مغطاة'}
+              . دلوقتي البناء من غيرها ومفيش خصم.
+            </div>
+            <div className="grid grid-cols-2 gap-1.5">
+              <button type="button" disabled={!pickedEntry.producer || !onBuildProducer}
+                onClick={(e) => { e.stopPropagation(); onBuildProducer?.(picked); }}
+                className={`${choiceCls} bg-[#EFE0BC] border-[#D4B878] text-[#2B2118]`}>
+                <Hammer className="w-4 h-4 text-[#8A5F12]" /> بناء المنتج
+                <span className="font-semibold text-[10px]">{pickedEntry.producer ? STRINGS.themes[pickedEntry.producer].name : 'لا منتج معروف'}</span>
+              </button>
+              <button type="button" disabled
+                className={`${choiceCls} bg-[#14524A] border-[#14524A] text-white`}>
+                <ShoppingBag className="w-4 h-4 text-[#F2CA6B]" /> شراء من البورصة
+                <span className="font-semibold text-[10px]">مقفول — يفتح من المستوى 2</span>
+              </button>
+              <button type="button" disabled
+                className={`${choiceCls} bg-[#FDF8EC] border-[#C9962E] text-[#2B2118]`}>
+                <Megaphone className="w-4 h-4 text-[#8A5F12]" /> نشر طلب شراء في السوق
+                <span className="font-semibold text-[10px]">مقفول — يفتح من المستوى 2</span>
+              </button>
+              <button type="button" disabled={alliedCount > 0 || !onOpenAlliance}
+                onClick={(e) => { e.stopPropagation(); onOpenAlliance?.(); }}
+                className={`${choiceCls} bg-[#FDF8EC] border-[#14524A] text-[#14524A]`}>
+                <Handshake className="w-4 h-4" /> طلب من التحالف
+                <span className="font-semibold text-[10px]">{alliedCount > 0 ? 'طلب التحالف يفتح من المستوى 2' : 'لا حليف بعد — افتح السفارات'}</span>
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -179,13 +234,13 @@ export function MaterialRequirementsCard({
                 onClick={(e) => { e.stopPropagation(); onBuyMaterials?.({ [picked]: missingQty }); }}
                 className={`${choiceCls} bg-[#14524A] border-[#14524A] text-white`}>
                 <ShoppingBag className="w-4 h-4 text-[#F2CA6B]" /> شراء من البورصة
-                <span className="font-semibold text-[10px] tabular-nums-latin">{entry?.fitsStorage ? `${entry?.buySilver} فضة` : 'مساحة التخزين ما تكفيش'}</span>
+                <span className="font-semibold text-[10px] tabular-nums-latin">{!entry?.fitsStorage ? 'مساحة التخزين ما تكفيش' : view.treasurySilver < (entry?.buySilver ?? 0) ? `خزينتك ما تكفيش ${entry?.buySilver} فضة` : `${entry?.buySilver} فضة`}</span>
               </button>
               <button type="button" disabled={!onPublishMaterialRequest || !entry?.fitsStorage || view.treasurySilver < (entry?.requestSilver ?? 0)}
                 onClick={(e) => { e.stopPropagation(); onPublishMaterialRequest?.('market', picked, missingQty); }}
                 className={`${choiceCls} bg-[#FDF8EC] border-[#C9962E] text-[#2B2118]`}>
                 <Megaphone className="w-4 h-4 text-[#8A5F12]" /> نشر طلب شراء في السوق
-                <span className="font-semibold text-[10px]">{entry?.fitsStorage ? `ضمان ${entry?.requestSilver} فضة` : 'مساحة التخزين ما تكفيش'}</span>
+                <span className="font-semibold text-[10px]">{!entry?.fitsStorage ? 'مساحة التخزين ما تكفيش' : view.treasurySilver < (entry?.requestSilver ?? 0) ? `خزينتك ما تكفيش ضمان ${entry?.requestSilver} فضة` : `ضمان ${entry?.requestSilver} فضة`}</span>
               </button>
               <button type="button" disabled={alliedCount > 0 && (!onPublishMaterialRequest || view.treasurySilver < (entry?.requestSilver ?? 0))}
                 onClick={(e) => {
@@ -195,7 +250,7 @@ export function MaterialRequirementsCard({
                 }}
                 className={`${choiceCls} bg-[#FDF8EC] border-[#14524A] text-[#14524A]`}>
                 <Handshake className="w-4 h-4" /> طلب من التحالف
-                <span className="font-semibold text-[10px]">{alliedCount > 0 ? `طلب مسجل — التنفيذ على الحليف (${alliedCount})` : 'لا حليف بعد — افتح السفارات'}</span>
+                <span className="font-semibold text-[10px]">{alliedCount > 0 ? (view.treasurySilver < (entry?.requestSilver ?? 0) ? `خزينتك ما تكفيش ضمان ${entry?.requestSilver} فضة` : `طلب مسجل — التنفيذ على الحليف (${alliedCount})`) : 'لا حليف بعد — افتح السفارات'}</span>
               </button>
             </div>
             )}

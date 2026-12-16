@@ -30,7 +30,7 @@ const check = (n: string, ok: boolean, d = '') => {
 const silver = (wealth: number, wageSilver?: number) =>
   Math.max(0, Math.floor(wealth) * 100 + Math.floor(wageSilver ?? 0));
 
-check('version stamped V3.343', GAME_VERSION === 'V3.365', GAME_VERSION);
+check('version stamped V3.343', GAME_VERSION === 'V3.366', GAME_VERSION);
 
 function withPrivateStock(state: GameState, glass: number): GameState {
   const cube = state.cubes.find((c) => c.owner === 'player' && !c.themeId)!;
@@ -178,7 +178,7 @@ const view = readFileSync(
   new URL('../src/game/materialRequirements.ts', import.meta.url), 'utf8');
 check('card market button locks when storage cannot hold the missing quantity',
   card.includes('!entry?.fitsStorage') &&
-  card.includes("entry?.fitsStorage ? `ضمان ${entry?.requestSilver} فضة` : 'مساحة التخزين ما تكفيش'"));
+  card.includes("!entry?.fitsStorage ? 'مساحة التخزين ما تكفيش'"));
 check('card open-request text declares the space condition',
   card.includes('هيتنفذ لما يتوفر مخزون خاص يكفي ومساحة تخزين تستوعبه'));
 check('inspector alert market button locks on headroom with the reason',

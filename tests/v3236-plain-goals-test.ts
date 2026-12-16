@@ -13,7 +13,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
 
-ok(GAME_VERSION === 'V3.365', `version stamped V3.292 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.366', `version stamped V3.292 (${GAME_VERSION})`);
 
 const ui = readFileSync('src/components/Objectives.tsx', 'utf8');
 const goals = readFileSync('src/game/openGoals.ts', 'utf8');
@@ -81,7 +81,7 @@ const cards = openGoalCards(fresh, 0, now, 0);
 ok(cards.filter((c) => c.period === 'daily').length === 20, '20 daily cards');
 ok(cards.filter((c) => c.period === 'weekly').length === 1, '1 weekly card');
 ok(cards.filter((c) => c.period === 'monthly').length === 3, '3 monthly cards');
-ok(cards.filter((c) => c.period === 'challenge').length === 4, '4 challenge cards (old invite cards ended V3.365)');
+ok(cards.filter((c) => c.period === 'challenge').length === 4, '4 challenge cards (old invite cards ended V3.366)');
 
 const weekly = cards.find((c) => c.period === 'weekly')!;
 ok(weekly.target === 2000, 'weekly target unchanged');
@@ -102,7 +102,7 @@ ok(monthly35.requirements.length === 2
   'monthly35 login-days requirement unchanged');
 
 ok(!cards.some((c) => c.id === 'invite-friend' || c.id === 'invite-code'),
-  'old invite cards absent for fresh goals (V3.365 referral)');
+  'old invite cards absent for fresh goals (V3.366 referral)');
 
 // Complete but unclaimed (treasury deferral): status says why.
 const doneUnclaimed = openGoalCards(

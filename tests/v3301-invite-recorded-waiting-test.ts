@@ -1,4 +1,4 @@
-// V3.365 — old invite records are history only: pending codes and
+// V3.366 — old invite records are history only: pending codes and
 // recorded friends never convert, settings shows the referral
 // link surface instead of the old own-code box, and no surface
 // promises the old 15-day friend reward as earnable.
@@ -11,7 +11,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.365', `version stamped V3.365 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.366', `version stamped V3.366 (${GAME_VERSION})`);
 
 const T = Date.UTC(2026, 11, 16, 12);
 const base = { ...createOpenGoalsState(), accountCreatedMs: T };
