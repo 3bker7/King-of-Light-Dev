@@ -4,6 +4,9 @@ import { isPointInsideAnyBuildingFootprint } from './anchors';
 import { cellToWorldCenter, getTerrainHeightAt } from './worldMath';
 
 export const MAX_STREET_LAMP_POINT_LIGHTS = 8;
+/** Player-facing name: عمود نور — one automatically every 6 lands,
+ *  lit at night, off by day (owner 2026-12-16). */
+export const STREET_LAMP_LABEL_AR = 'عمود نور';
 
 /** Warm natural lamp colour (owner 2026-12-10 10:02: «وفين الوان
  * الاضاءه بتاعت العواميد كمان»). */

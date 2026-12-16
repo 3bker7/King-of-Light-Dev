@@ -251,6 +251,7 @@ export const CURATED = [
   'tests/v3432-ci-workflow-test.ts',
   'tests/v3433-appcheck-prep-test.ts',
   'tests/v3434-aud-evidence-ledger-test.ts',
+  'tests/v3435-return-all-panels-test.ts',
 ];
 
 function allLegacy() {

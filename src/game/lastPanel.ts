@@ -17,6 +17,13 @@ export type LastPanel =
   | { kind: 'settings' }
   | { kind: 'notifications' }
   | { kind: 'stock' }
+  | { kind: 'hud'; detail: 'gold' | 'population' | 'satisfaction' | 'stars' }
+  | { kind: 'market' }
+  | { kind: 'embassy' }
+  | { kind: 'shared' }
+  | { kind: 'worldmap' }
+  | { kind: 'designs' }
+  | { kind: 'search' }
   | { kind: 'build'; category: ThemeCategory };
 
 export interface PanelOpenState {
@@ -29,6 +36,13 @@ export interface PanelOpenState {
   settingsOpen?: boolean;
   notificationsOpen?: boolean;
   stockOpen?: boolean;
+  hudDetail?: 'gold' | 'population' | 'satisfaction' | 'stars' | null;
+  marketOpen?: boolean;
+  embassyOpen?: boolean;
+  sharedOpen?: boolean;
+  worldMapOpen?: boolean;
+  designsOpen?: boolean;
+  searchOpen?: boolean;
 }
 
 /**
@@ -53,6 +67,17 @@ export function panelJustClosed(
   if (prev.settingsOpen && !next.settingsOpen) return { kind: 'settings' };
   if (prev.notificationsOpen && !next.notificationsOpen) return { kind: 'notifications' };
   if (prev.stockOpen && !next.stockOpen) return { kind: 'stock' };
+  // V3.435 Instinct: population/investment/search closings showed
+  // no return button — hud details, market, embassy, shared world,
+  // world map, designs store and search were never tracked.
+  if (prev.hudDetail && prev.hudDetail !== next.hudDetail)
+    return { kind: 'hud', detail: prev.hudDetail };
+  if (prev.marketOpen && !next.marketOpen) return { kind: 'market' };
+  if (prev.embassyOpen && !next.embassyOpen) return { kind: 'embassy' };
+  if (prev.sharedOpen && !next.sharedOpen) return { kind: 'shared' };
+  if (prev.worldMapOpen && !next.worldMapOpen) return { kind: 'worldmap' };
+  if (prev.designsOpen && !next.designsOpen) return { kind: 'designs' };
+  if (prev.searchOpen && !next.searchOpen) return { kind: 'search' };
   if (
     prev.openBuildCategory !== null &&
     next.openBuildCategory !== prev.openBuildCategory
@@ -70,6 +95,14 @@ export function lastPanelLabelAr(panel: LastPanel): string {
   if (panel.kind === 'settings') return 'الإعدادات';
   if (panel.kind === 'notifications') return 'الإشعارات';
   if (panel.kind === 'stock') return 'المخزون';
+  if (panel.kind === 'hud')
+    return { gold: 'الذهب', population: 'السكان', satisfaction: 'الرضا', stars: 'النجوم' }[panel.detail];
+  if (panel.kind === 'market') return 'سوق اللاعبين';
+  if (panel.kind === 'embassy') return 'السفارة';
+  if (panel.kind === 'shared') return 'العالم المشترك';
+  if (panel.kind === 'worldmap') return 'خريطة العالم';
+  if (panel.kind === 'designs') return 'متجر التصاميم';
+  if (panel.kind === 'search') return 'البحث';
   return STRINGS.categories[panel.category];
 }
 
@@ -88,5 +121,12 @@ export function sideReturnVisible(
   if (panel.kind === 'settings') return !open.settingsOpen;
   if (panel.kind === 'notifications') return !open.notificationsOpen;
   if (panel.kind === 'stock') return !open.stockOpen;
+  if (panel.kind === 'hud') return open.hudDetail !== panel.detail;
+  if (panel.kind === 'market') return !open.marketOpen;
+  if (panel.kind === 'embassy') return !open.embassyOpen;
+  if (panel.kind === 'shared') return !open.sharedOpen;
+  if (panel.kind === 'worldmap') return !open.worldMapOpen;
+  if (panel.kind === 'designs') return !open.designsOpen;
+  if (panel.kind === 'search') return !open.searchOpen;
   return open.openBuildCategory !== panel.category;
 }

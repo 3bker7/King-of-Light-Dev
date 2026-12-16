@@ -592,6 +592,13 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     else if (lastPanel.kind === 'settings') setSettingsModalOpen(true);
     else if (lastPanel.kind === 'notifications') setNotificationsOpen(true);
     else if (lastPanel.kind === 'stock') setStockOpen(true);
+    else if (lastPanel.kind === 'hud') setHudDetail(lastPanel.detail);
+    else if (lastPanel.kind === 'market') setMarketOverlayOpen(true);
+    else if (lastPanel.kind === 'embassy') setEmbassyOverlayOpen(true);
+    else if (lastPanel.kind === 'shared') setSharedWorldOpen(true);
+    else if (lastPanel.kind === 'worldmap') setWorldMapOpen(true);
+    else if (lastPanel.kind === 'designs') setDesignsStoreOpen(true);
+    else if (lastPanel.kind === 'search') setSearchOpenSignal((v) => v + 1);
     else {
       handleToggleCategory(lastPanel.category);
     }
@@ -753,17 +760,19 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const [embassyTargetHostUid, setEmbassyTargetHostUid] = useState<string | null>(null);
   const [worldMapOpen, setWorldMapOpen] = useState(false);
   const [stockOpen, setStockOpen] = useState(false);
+  const [searchPanelOpen, setSearchPanelOpen] = useState(false);
+  const [searchOpenSignal, setSearchOpenSignal] = useState(0);
   // V3.427: return button tracks every large panel, not only three.
-  const prevExtraPanelsRef = useRef({ advisorOpen: false, bankOpen: false, bourseOpen: false, settingsOpen: false, notificationsOpen: false, stockOpen: false });
+  const prevExtraPanelsRef = useRef({ advisorOpen: false, bankOpen: false, bourseOpen: false, settingsOpen: false, notificationsOpen: false, stockOpen: false, hudDetail: null as typeof hudDetail, marketOpen: false, embassyOpen: false, sharedOpen: false, worldMapOpen: false, designsOpen: false, searchOpen: false });
   useEffect(() => {
-    const next = { advisorOpen: advisorOverlayOpen, bankOpen: bankOverlayOpen, bourseOpen: bourseModalOpen, settingsOpen: settingsModalOpen, notificationsOpen, stockOpen };
+    const next = { advisorOpen: advisorOverlayOpen, bankOpen: bankOverlayOpen, bourseOpen: bourseModalOpen, settingsOpen: settingsModalOpen, notificationsOpen, stockOpen, hudDetail, marketOpen: marketOverlayOpen, embassyOpen: embassyOverlayOpen, sharedOpen: sharedWorldOpen, worldMapOpen, designsOpen: designsStoreOpen, searchOpen: searchPanelOpen };
     const closed = panelJustClosed(
       { objectivesOpen: false, provincesOpen: false, openBuildCategory: null, ...prevExtraPanelsRef.current },
       { objectivesOpen: false, provincesOpen: false, openBuildCategory: null, ...next },
     );
     prevExtraPanelsRef.current = next;
     if (closed) setLastPanel(closed);
-  }, [advisorOverlayOpen, bankOverlayOpen, bourseModalOpen, settingsModalOpen, notificationsOpen, stockOpen]);
+  }, [advisorOverlayOpen, bankOverlayOpen, bourseModalOpen, settingsModalOpen, notificationsOpen, stockOpen, hudDetail, marketOverlayOpen, embassyOverlayOpen, sharedWorldOpen, worldMapOpen, designsStoreOpen, searchPanelOpen]);
   const [resetSignal, setResetSignal] = useState(0);
 
   // ── Phone panel system (owner, 2026-12-05): below the lg breakpoint
@@ -4384,6 +4393,13 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         settingsOpen: settingsModalOpen,
         notificationsOpen,
         stockOpen,
+        hudDetail,
+        marketOpen: marketOverlayOpen,
+        embassyOpen: embassyOverlayOpen,
+        sharedOpen: sharedWorldOpen,
+        worldMapOpen,
+        designsOpen: designsStoreOpen,
+        searchOpen: searchPanelOpen,
       }) &&
         lastPanel && (
           <button
@@ -4440,6 +4456,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               }
             }}
             citizens={state.citizens}
+            onSearchOpenChange={setSearchPanelOpen}
+            searchOpenSignal={searchOpenSignal}
             onSearchCitizen={(id) => { setSelectedCitizenId(id); setSelectedCubeId(null); }}
             onSearchLand={(cubeId) => { setSelectedCubeId(cubeId); setSelectedCitizenId(null); }}
             onSearchMenu={(menuId) => {

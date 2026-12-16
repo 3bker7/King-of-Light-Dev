@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Coins,
   Crown,
@@ -78,6 +78,8 @@ interface BuildDockProps {
   citizens?: ReadonlyArray<{ id: number; name: string }>;
   onSearchCitizen?: (citizenId: number) => void;
   onSearchLand?: (cubeId: number) => void;
+  onSearchOpenChange?: (open: boolean) => void;
+  searchOpenSignal?: number;
 }
 
 function CategoryIcon({
@@ -137,8 +139,12 @@ export function BuildDock({
   citizens,
   onSearchCitizen,
   onSearchLand,
+  onSearchOpenChange,
+  searchOpenSignal = 0,
 }: BuildDockProps) {
   const [searchOpen, setSearchOpen] = useState(false);
+  useEffect(() => { onSearchOpenChange?.(searchOpen); }, [searchOpen, onSearchOpenChange]);
+  useEffect(() => { if (searchOpenSignal > 0) setSearchOpen(true); }, [searchOpenSignal]);
   const [searchQuery, setSearchQuery] = useState('');
   const searchResults = searchEverything(searchQuery, 12, { citizens, cubes });
   // V3.252 build menu without confusion: locked buildings are NOT
