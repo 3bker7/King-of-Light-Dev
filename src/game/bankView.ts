@@ -34,9 +34,10 @@ import type { GameState } from './types';
 // source is the palace's actual gold, never the bank and never
 // minted; the monthly installment is taken whole from treasury gold
 // or missed whole (no partial payment); three misses sell pledged
-// land at its BARE-land price — not the land-plus-building value the
-// collateral picker counted — only as much as the debt needs, the
-// surplus stays with the king and any shortfall is the palace's;
+// land at the same land-plus-building value the collateral picker
+// counted (V3.357; sale-day prices, so a fallen value can still
+// leave a shortfall) — only as much as the debt needs, the surplus
+// stays with the king and any shortfall is the palace's;
 // absence defers with no miss and no sale. The bank's bourse trades
 // are its own monthly acts against the palace; the player cannot
 // order them. No numbers changed.
@@ -109,7 +110,7 @@ export function bankRequestSourceRepaymentView(
     .replace(/\.0$/, '');
   const bankCubes = state.cubes.filter((c) => c.owner === 'bank');
   const bankLandsAsk = bankCubes.reduce(
-    (sum, c) => sum + getBankCubeAskPrice(state.cubes, c, state.totalMonths),
+    (sum, c) => sum + getBankCubeAskPrice(state.cubes, c, state.totalMonths, state.prices),
     0
   );
   const bankNetWorth = Math.floor(
@@ -138,11 +139,11 @@ export function bankRequestSourceRepaymentView(
     loan
       ? `السداد: ترد أصل القرض بس من غير أي زيادة أبدًا، والقسط القادم ${loanNextDue} ذهب بيُخصم لوحده كل شهر من ذهب الخزينة بس — كامل أو يفوت كله، مفيش دفع جزئي، والمؤجل بيتراكم على القسط اللي بعده. دفع الكل بدري بيرجّع الرهن ويرفع الثقة ${TRUST_DELTA_REPAID}.`
       : `السداد: ترد أصل القرض بس من غير أي زيادة أبدًا، والقسط بيُخصم لوحده كل شهر من ذهب الخزينة بس — كامل أو يفوت كله، مفيش دفع جزئي، والمؤجل بيتراكم على القسط اللي بعده. دفع الكل بدري بيرجّع الرهن ويرفع الثقة ${TRUST_DELTA_REPAID}.`,
-    `التعثر: فوتة واحدة تنقّص الثقة ${Math.abs(TRUST_DELTA_MISSED)}، و${MISSES_TO_DEFAULT} فوتات تبيع الأرض المرهونة لبنك الشعب بسعر الأرض الفاضية بس — مش بقيمة المبنى اللي اتحسبت في الرهن — وبقدر الدين بس، والفائض يفضل في خزنتك وأي عجز يتحمله قصر الشعب، والثقة تنقص ${Math.abs(TRUST_DELTA_DEFAULT)} مرة واحدة. لو ذهب البنك ما كفاش سعر أرض، العقد يفضل قائم ويعيد المحاولة الشهر اللي بعده، وفي غيابك القسط يتأجل بس من غير فوتة ولا بيع.`,
+    `التعثر: فوتة واحدة تنقّص الثقة ${Math.abs(TRUST_DELTA_MISSED)}، و${MISSES_TO_DEFAULT} فوتات تبيع الأرض المرهونة لبنك الشعب بنفس قيمة الأرض والمبنى اللي اتحسبت في الرهن — بسعر يوم البيع، فلو قيمة المبنى نزلت ممكن يفضل عجز — وبقدر الدين بس، والفائض يفضل في خزنتك وأي عجز يتحمله قصر الشعب، والثقة تنقص ${Math.abs(TRUST_DELTA_DEFAULT)} مرة واحدة. لو ذهب البنك ما كفاش قيمة أرض ومبناها، العقد يفضل قائم ويعيد المحاولة الشهر اللي بعده، وفي غيابك القسط يتأجل بس من غير فوتة ولا بيع.`,
     ist.status === 'active' || ist.status === 'frozen'
       ? `الاستصناع: ${istStatusAr} من بنك الشعب، باقي ${istOwed} ذهب وقسطه القادم ${istNextDue} ذهب، وثمنه ثابت ما يزيدش بالتأخير أبدًا. هو تمويل بناء بس — مش أرض ومش نقد في إيدك — وبتدفع ${ISTISNA_SELF_CONTRIBUTION_PERCENT}٪ من التكلفة من مالك الأول، وأي تمويل أصله فوق ${ISTISNA_COLLATERAL_THRESHOLD_GOLD} ذهب يرهن أصل قائم.`
       : `الاستصناع: ${istStatusAr}، وأكتر ما البنك يقدر يستصنعه دلوقتي ${istPotential} ذهب والمتاح فعلًا ${istCapacity} ذهب، وربحه المعلن ${marginPct}٪ من تكلفة البناء وثمنه ثابت ما يزيدش بالتأخير أبدًا. هو تمويل بناء بس — مش أرض ومش نقد في إيدك — وبتدفع ${ISTISNA_SELF_CONTRIBUTION_PERCENT}٪ من التكلفة من مالك الأول، وأي تمويل أصله فوق ${ISTISNA_COLLATERAL_THRESHOLD_GOLD} ذهب يرهن أصل قائم.`,
-    `بنك الشعب لوحده: ثروته ${bankNetWorth} ذهب، وبيتداول في البورصة كل شهر من نفسه قصاد قصر الشعب — يشتري الرخيص ويبيع الغالي — وانت ما بتأمرش صفقاته. عنده ${bankCubes.length} أرض بسعر استرداد ${bankLandsAsk} ذهب، وسعر الاسترداد بينزل من ١٫٢ ضعف سعر الأرض لسعرها خلال 12 شهر، والاسترداد من بطاقة الأرض نفسها.`,
+    `بنك الشعب لوحده: ثروته ${bankNetWorth} ذهب، وبيتداول في البورصة كل شهر من نفسه قصاد قصر الشعب — يشتري الرخيص ويبيع الغالي — وانت ما بتأمرش صفقاته. عنده ${bankCubes.length} أرض بسعر استرداد ${bankLandsAsk} ذهب، وسعر الاسترداد بينزل من ١٫٢ ضعف قيمة الأرض والمبنى لقيمتها خلال 12 شهر، والاسترداد من بطاقة الأرض نفسها.`,
   ];
   return {
     titleAr: 'البنك — طلب ومصدر وسداد',

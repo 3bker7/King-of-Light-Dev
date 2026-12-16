@@ -174,12 +174,12 @@ export function isEligibleCollateralCube(
  * never moves, so the distance formula returns exactly the price that
  * was charged at purchase (verified by probe P2) — the recorded
  * purchase price and the re-derived price are the same number, and no
- * separate per-plot registry exists on main. This is the valuation
- * the picker and the loan check agree on. (The default sale and the
- * buyback ask still price at bare-land price — pre-existing formulas
- * with their own pinned tests, left untouched by this remainder and
- * flagged in the crew report as a coherence question for the
- * coordinator.) buildingMarketValue is derivedBuildCost under its own name
+ * separate per-plot registry exists on main. V3.357: this is the ONE
+ * valuation every leg agrees on — the picker, the loan check, the
+ * default sale and the buyback ask. Before, the default sale priced
+ * bare land only, so a mosque pledged at 295 sold for 45 and left a
+ * 250 shortfall on the palace, then could be bought back for 54.
+ * buildingMarketValue is derivedBuildCost under its own name
  * (construction.ts re-exports the same formula), read directly here —
  * bank.ts cannot import construction.ts (construction imports bank).
  */
@@ -201,9 +201,13 @@ export function getCollateralCubeValue(
 export function getBankCubeAskPrice(
   cubes: Cube[],
   cube: Cube,
-  currentMonth: number
+  currentMonth: number,
+  prices?: PriceMap
 ): number {
-  const plainPrice = getCubePurchasePrice(cubes, cube);
+  // V3.357: the ask is on the same land+building value the pledge
+  // was counted and sold at — never bare land under a standing
+  // building the buyer would regain for a fraction of its value.
+  const plainPrice = getCollateralCubeValue(cubes, cube, prices);
   const seizedMonth = cube.bankSeizedMonth ?? currentMonth;
   const heldMonths = Math.max(0, currentMonth - seizedMonth);
   const clampedHeld = Math.min(12, heldMonths);
@@ -227,7 +231,7 @@ export function computePeoplesBankNetWorth(
   }
   for (const cube of cubes) {
     if (cube.owner === 'bank') {
-      total += getBankCubeAskPrice(cubes, cube, currentMonth);
+      total += getBankCubeAskPrice(cubes, cube, currentMonth, prices as PriceMap);
     }
   }
   return total;
@@ -241,11 +245,11 @@ export function sanitizeBankCubesOnHydrate(
     if (cube.owner === 'bank') {
       // Mega-audit Tier 3 (E3): the stored ask used to survive at ANY
       // positive value — a forged price of 1 made bank-held land
-      // nearly free. The honest ask always lives in [plainPrice, plainPrice x
-      // BUYBACK_START_MULT] (getBankCubeAskPrice decays 1.2 -> 1.0 over
-      // 12 held months), so clamp into that band; non-finite -> the
-      // freshly computed ask.
-      const plainPrice = getCubePurchasePrice(cubes, cube);
+      // nearly free. The honest ask always lives in [value, value x
+      // BUYBACK_START_MULT] on the land+building value (V3.357;
+      // getBankCubeAskPrice decays 1.2 -> 1.0 over 12 held months),
+      // so clamp into that band; non-finite -> the freshly computed ask.
+      const plainPrice = getCollateralCubeValue(cubes, cube);
       const maxAsk = Math.max(
         plainPrice,
         Math.round(plainPrice * BUYBACK_START_MULT)
@@ -597,7 +601,7 @@ export function processBankMonth(
           id: `fax-bank-${input.totalMonths}-${loan.missedCount}`,
           month: input.totalMonths,
           office: 'bank',
-          textAr: `قصر الشعب: تعذّر سداد قسط القرض الحسن هذا الشهر (${Math.min(loan.missedCount, MISSES_TO_DEFAULT)}/${MISSES_TO_DEFAULT}) — عند التعثر الثالث تُباع الأراضي المرهونة بسعر السوق ويُسدَّد الدين من ثمنها ويعود الفائض إليك`,
+          textAr: `قصر الشعب: تعذّر سداد قسط القرض الحسن هذا الشهر (${Math.min(loan.missedCount, MISSES_TO_DEFAULT)}/${MISSES_TO_DEFAULT}) — عند التعثر الثالث تُباع الأراضي المرهونة بقيمة الأرض والمبنى اللي اتحسبت في الرهن ويُسدَّد الدين من ثمنها ويعود الفائض إليك`,
           status: 'unread',
         });
 
@@ -612,6 +616,11 @@ export function processBankMonth(
           // price; any SURPLUS stays with the debtor. Only as much
           // land is sold as the debt needs. Every leg is a ledgered
           // transfer, so world gold is conserved exactly.
+          // V3.357: the price is getCollateralCubeValue — the same
+          // land+building valuation the loan was granted against
+          // (at sale-day prices, so a fallen building value can
+          // still leave a shortfall the palace bears). Pricing bare
+          // land here sold a 295-pledged mosque for 45.
           const remainingDebt = loan.repayable - loan.paidSoFar;
           let proceeds = 0;
           let soldCount = 0;
@@ -626,7 +635,7 @@ export function processBankMonth(
               ) {
                 continue;
               }
-              const price = getCubePurchasePrice(cubes, cube);
+              const price = getCollateralCubeValue(cubes, cube, input.prices as PriceMap);
               if (price <= 0) continue;
               if (goldSlice.peoplesBank.gold < price) continue;
               const saleTx = transferGold(goldSlice, {
@@ -634,7 +643,7 @@ export function processBankMonth(
                 to: 'treasury',
                 amount: price,
                 kind: 'land',
-                labelAr: 'بيع أرض مرهونة لبنك الشعب بسعر السوق',
+                labelAr: 'بيع أرض مرهونة لبنك الشعب بقيمة الأرض والمبنى',
                 exact: true,
               });
               if (!saleTx.ok) continue;
@@ -674,7 +683,7 @@ export function processBankMonth(
               labelAr: formatTransferLabelAr(
                 'bank',
                 'treasury',
-                'بيع أراضٍ مرهونة بسعر السوق'
+                'بيع أراضٍ مرهونة بقيمة الأرض والمبنى'
               ),
             });
             if (settledFromSale > 0) {
@@ -716,15 +725,15 @@ export function processBankMonth(
                 office: 'bank',
                 textAr:
                   shortfall > 0
-                    ? `قصر الشعب: بيعت ${soldCount} أرض مرهونة لبنك الشعب بسعر السوق (${proceeds} ذهب) وسُدّد منها ${settledFromSale} ذهب من القرض الحسن، وتحمّل قصر الشعب باقي الدين ${shortfall} ذهب`
-                    : `قصر الشعب: بيعت ${soldCount} أرض مرهونة لبنك الشعب بسعر السوق (${proceeds} ذهب) وسُدّد منها كامل القرض الحسن وبقي لك فائض ${surplus} ذهب في خزنتك`,
+                    ? `قصر الشعب: بيعت ${soldCount} أرض مرهونة لبنك الشعب بقيمة الأرض والمبنى (${proceeds} ذهب) وسُدّد منها ${settledFromSale} ذهب من القرض الحسن، وتحمّل قصر الشعب باقي الدين ${shortfall} ذهب`
+                    : `قصر الشعب: بيعت ${soldCount} أرض مرهونة لبنك الشعب بقيمة الأرض والمبنى (${proceeds} ذهب) وسُدّد منها كامل القرض الحسن وبقي لك فائض ${surplus} ذهب في خزنتك`,
                 status: 'unread',
               });
               toastMsg = {
                 message:
                   shortfall > 0
-                    ? `بيعت ${soldCount} أرض مرهونة بسعر السوق ${proceeds} ذهب وسُدّد الدين من ثمنها`
-                    : `بيعت ${soldCount} أرض مرهونة بسعر السوق ${proceeds} ذهب: سُدّد القرض الحسن وبقي لك فائض ${surplus} ذهب`,
+                    ? `بيعت ${soldCount} أرض مرهونة بقيمة الأرض والمبنى ${proceeds} ذهب وسُدّد الدين من ثمنها`
+                    : `بيعت ${soldCount} أرض مرهونة بقيمة الأرض والمبنى ${proceeds} ذهب: سُدّد القرض الحسن وبقي لك فائض ${surplus} ذهب`,
                 tone: 'warning',
               };
             }
@@ -1155,7 +1164,7 @@ export function executeBuybackCube(
     };
   }
 
-  const askPrice = getBankCubeAskPrice(state.cubes, cube, state.totalMonths);
+  const askPrice = getBankCubeAskPrice(state.cubes, cube, state.totalMonths, state.prices);
   if (state.gold < askPrice) {
     return {
       state,

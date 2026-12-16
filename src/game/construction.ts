@@ -984,7 +984,7 @@ export function processIstisnaMonth(
                 owner: 'bank' as const,
                 collateralLoanId: null,
                 bankSeizedMonth: input.totalMonths,
-                bankAskPrice: Math.round(getCubePurchasePrice(cubes, c) * BUYBACK_START_MULT),
+                bankAskPrice: Math.round(price * BUYBACK_START_MULT),
               }
             : c
         );

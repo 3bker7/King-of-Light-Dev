@@ -2,8 +2,8 @@
 // palace qard hasan, the People's Bank istisna' and the People's
 // Bank itself. The loan's source is the palace's actual gold; the
 // monthly installment is taken whole from treasury gold or missed
-// whole; three misses sell pledged land at its bare-land price, not
-// the land-plus-building collateral value; absence defers with no
+// whole; three misses sell pledged land at the same land-plus-
+// building collateral value (V3.357); absence defers with no
 // miss and no sale; the bank's bourse trades are its own acts.
 // No numbers changed.
 import { readFileSync } from 'node:fs';
@@ -25,7 +25,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
   else { failures++; console.error(`  FAIL — ${label}`, extra ?? ''); }
 }
 
-ok(GAME_VERSION === 'V3.356', `version stamped V3.333 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.357', `version stamped V3.333 (${GAME_VERSION})`);
 
 const T0 = 1_700_000_000_000;
 const fresh = createFreshGameState(T0, T0, undefined, true, undefined, true);
@@ -39,9 +39,8 @@ ok(view.linesAr.join(' ').includes('مش بنك الشعب ومش ذهب من ا
   view.linesAr.join(' ').includes('قرض حسن واحد قائم بس في المرة'),
   'palace source and one-loan limit declared');
 ok(view.linesAr.join(' ').includes('كامل أو يفوت كله، مفيش دفع جزئي') &&
-  view.linesAr.join(' ').includes('بسعر الأرض الفاضية بس') &&
-  view.linesAr.join(' ').includes('مش بقيمة المبنى اللي اتحسبت في الرهن'),
-  'whole-or-missed installment and bare-land default price declared');
+  view.linesAr.join(' ').includes('بنفس قيمة الأرض والمبنى اللي اتحسبت في الرهن'),
+  'whole-or-missed installment and same-value default price declared');
 ok(view.linesAr.join(' ').includes('في غيابك القسط يتأجل بس من غير فوتة ولا بيع') &&
   view.linesAr.join(' ').includes('انت ما بتأمرش صفقاته') &&
   view.linesAr.join(' ').includes('تمويل بناء بس'),

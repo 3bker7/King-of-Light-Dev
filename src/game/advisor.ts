@@ -547,7 +547,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
       let cheapestCube: Cube | null = null;
       let cheapestAsk = Infinity;
       for (const c of bankCubes) {
-        const ask = getBankCubeAskPrice(state.cubes, c, state.totalMonths);
+        const ask = getBankCubeAskPrice(state.cubes, c, state.totalMonths, state.prices);
         if (
           ask < cheapestAsk ||
           (ask === cheapestAsk && cheapestCube !== null && c.id < cheapestCube.id)

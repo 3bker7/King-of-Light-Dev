@@ -166,10 +166,10 @@ export function BankOverlay({
   const bankLandsTotalAsk = useMemo(() => {
     let sum = 0;
     for (const c of bankCubes) {
-      sum += getBankCubeAskPrice(state.cubes, c, state.totalMonths);
+      sum += getBankCubeAskPrice(state.cubes, c, state.totalMonths, state.prices);
     }
     return sum;
-  }, [bankCubes, state.cubes, state.totalMonths]);
+  }, [bankCubes, state.cubes, state.totalMonths, state.prices]);
 
   const bankNetWorth = useMemo(() => {
     return computePeoplesBankNetWorth(
@@ -491,7 +491,7 @@ export function BankOverlay({
                 </div>
 
                 <p className="text-[11px] font-bold text-[#6F5C43] leading-relaxed">
-                  المصدر: ذهب قصر الشعب، والسداد يرجع لقصر الشعب — بنك الشعب مش مصدر القرض الحسن.
+                  المصدر: ذهب قصر الشعب، والسداد يرجع لقصر الشعب — بنك الشعب مش مصدر القرض الحسن. قيمة الرهن أرض ومبنى مع بعض، ولو اتعثرت 3 مرات البيع بنفس القيمة بسعر يوم البيع، والفائض يفضل لك وأي عجز على قصر الشعب.
                 </p>
 
                 {/* Submit button */}

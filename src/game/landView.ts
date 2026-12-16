@@ -1,4 +1,4 @@
-import { getBankCubeAskPrice } from './bank';
+import { getBankCubeAskPrice, getCollateralCubeValue } from './bank';
 import {
   CUBE_DISTANCE_PRICE_STEP,
   CUBE_PRICE_ROUND_STEP,
@@ -130,7 +130,11 @@ export function landOwnershipPricePurchaseView(
 
   const bankAskPrice =
     cube && cube.owner === 'bank'
-      ? getBankCubeAskPrice(state.cubes, cube, state.totalMonths)
+      ? getBankCubeAskPrice(state.cubes, cube, state.totalMonths, state.prices)
+      : null;
+  const bankCollateralValue =
+    cube && cube.owner === 'bank'
+      ? getCollateralCubeValue(state.cubes, cube, state.prices)
       : null;
   const bankHeldMonths =
     cube && cube.owner === 'bank'
@@ -170,7 +174,7 @@ export function landOwnershipPricePurchaseView(
       : ownerKind === 'village'
         ? `الشراء: القرية ما بتتشريش؛ بتنضم مجانًا لو لاصقت أرضك وفضلت سمعتك ${VILLAGE_JOIN_MIN_REPUTATION} أو أكتر لمدة ${VILLAGE_JOIN_REQUIRED_DAYS} يوم — تقدمها دلوقتي ${cube?.villageLoyaltyDays ?? 0} من ${VILLAGE_JOIN_REQUIRED_DAYS} وسمعتك ${Math.floor(state.reputation)} — ولو شرط وقع العد بيتصفر، وبتنضم ببيتين جاهزين.`
         : ownerKind === 'bank'
-          ? `الشراء: استردادها من بنك الشعب بسعر ${formatGoldAmountAr(bankAskPrice ?? 0)} دلوقتي — بينزل من ١٫٢ ضعف سعر الأرض الفاضية (${formatGoldAmountAr(landEquivalentPrice)}) لسعرها خلال 12 شهر، وهي عند البنك من ${bankHeldMonths ?? 0} شهر — والاسترداد من ذهب خزنتك بس، لا فضة ولا صمام ولا استصناع.`
+          ? `الشراء: استردادها من بنك الشعب بسعر ${formatGoldAmountAr(bankAskPrice ?? 0)} دلوقتي — بينزل من ١٫٢ ضعف قيمة الأرض والمبنى (${formatGoldAmountAr(bankCollateralValue ?? 0)}) لقيمتها خلال 12 شهر، وهي عند البنك من ${bankHeldMonths ?? 0} شهر — والاسترداد من ذهب خزنتك بس، لا فضة ولا صمام ولا استصناع.`
           : ownerKind === 'neutral'
             ? `الشراء: الأرض دي مش ملاصقة لأرضك، فمش قابلة للشراء دلوقتي؛ وسّع أرضك لحد ما تلامسها. في المملكة ${purchasablePlots} أرض قابلة للشراء اللحظة دي، والشراء المتعدد بحد أقصى ${BULK_BUY_MAX_CUBES} أرض في المرة وبيتسلسل من أرض لأرض.`
             : `الشراء: مفيش شراء للأرض دي لأنها مش محايدة. اللي بيتباع هو الأرض المحايدة الملاصقة لأرضك بس، وفي المملكة ${purchasablePlots} أرض قابلة للشراء اللحظة دي.`,

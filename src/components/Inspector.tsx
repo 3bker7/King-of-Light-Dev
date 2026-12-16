@@ -39,7 +39,7 @@ import {
   VILLAGE_JOIN_REQUIRED_DAYS,
 } from '../game/constants';
 import { ageYears, LAND_REJECTION_REASONS } from '../game/citizens';
-import { getBankCubeAskPrice } from '../game/bank';
+import { getBankCubeAskPrice, getCollateralCubeValue } from '../game/bank';
 import { formatExactSilverAr, goldLedgerMovementBalanceReasonView } from '../game/goldLedgerView';
 import { actualShortageInput, alertsForCube, alertRoutes, buildingAlertProblemCauseFixView, deriveBuildingAlerts, type AlertRoute } from '../game/buildingAlerts';
 import {
@@ -1399,8 +1399,8 @@ export function Inspector({
     }
 
     if (cube.owner === 'bank') {
-      const askPrice = getBankCubeAskPrice(state.cubes, cube, state.totalMonths);
-      const plainPrice = getCubePurchasePrice(state.cubes, cube);
+      const askPrice = getBankCubeAskPrice(state.cubes, cube, state.totalMonths, state.prices);
+      const plainPrice = getCollateralCubeValue(state.cubes, cube, state.prices);
       const seizedMonth = cube.bankSeizedMonth ?? state.totalMonths;
       const held = Math.max(0, state.totalMonths - seizedMonth);
 
@@ -1428,7 +1428,7 @@ export function Inspector({
               </span>
             </div>
             <div className="flex items-center justify-between text-[11px] text-[#718096]">
-              <span>السعر الأساسي للأرض:</span>
+              <span>قيمة الأرض والمبنى:</span>
               <span className="tabular-nums-latin">{plainPrice} ذهب</span>
             </div>
           </div>
