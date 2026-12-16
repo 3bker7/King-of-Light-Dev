@@ -1,0 +1,35 @@
+name: CI
+
+# AUD-05: prove the project from a clean checkout on every push/PR.
+# Read-only token, no secrets: the suite and build must never need
+# credentials. A red run blocks claiming a slice closed.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Frozen install
+        run: npm ci
+      - name: Curated test suite
+        run: npm test
+      - name: Production build (rules, lock-sync, closure, version gates)
+        run: npm run build
+      - name: Release gate (dry check, transfers nothing)
+        run: npm run check:release

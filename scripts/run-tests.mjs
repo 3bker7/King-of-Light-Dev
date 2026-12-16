@@ -248,6 +248,7 @@ export const CURATED = [
   'tests/v3429-summary-ui-audit-test.ts',
   'tests/v3430-release-sha-manifest-test.ts',
   'tests/v3431-lighting-four-modes-test.ts',
+  'tests/v3432-ci-workflow-test.ts',
 ];
 
 function allLegacy() {

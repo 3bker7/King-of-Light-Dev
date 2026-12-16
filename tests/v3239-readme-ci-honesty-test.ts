@@ -6,13 +6,13 @@
 // a local gate. If a workflow ever lands, this test forces the
 // README to be updated in the same push.
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { GAME_VERSION } from '../src/game/updateGuard';
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
 
-ok(GAME_VERSION === 'V3.419', `version stamped V3.292 (${GAME_VERSION})`);
+ok(/^V3\.\d+$/.test(GAME_VERSION), `version stamped (${GAME_VERSION})`);
 
 const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 

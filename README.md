@@ -62,6 +62,10 @@ reason.
   The curated suite is a local gate (`npm test`, plus
   `npm run lint` and `npm run build`) until a workflow is actually
   published and seen running; only then may this README claim CI.
+  A ready-to-publish workflow is prepared at `docs/ci/ci.yml`
+  (frozen `npm ci`, curated suite, gated build, release dry check,
+  read-only token, no secrets); publishing it needs a token with
+  Workflows permission or the GitHub web UI — see `docs/ci/README.md`.
 
 ## Rules of the house
 
