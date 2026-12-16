@@ -82,6 +82,12 @@ interface BuildDockProps {
   onSearchOpenChange?: (open: boolean) => void;
   searchOpenSignal?: number;
   searchCloseSignal?: number;
+  /** V3.443 Instinct: crown dead across V3.437-V3.442 while the
+   *  palace building press worked. Desktop rail and mobile bar both
+   *  rendered (one CSS-hidden) with identical aria-labels, so a
+   *  label-targeted press could land on the hidden twin. Render
+   *  only the variant for the current layout. */
+  isNarrow?: boolean;
 }
 
 function CategoryIcon({
@@ -145,6 +151,7 @@ export function BuildDock({
   onSearchOpenChange,
   searchOpenSignal = 0,
   searchCloseSignal = 0,
+  isNarrow = false,
 }: BuildDockProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -153,7 +160,11 @@ export function BuildDock({
   // V3.440: App's Escape stack owns the close order; it bumps this
   // signal when the search panel is the topmost layer.
   useEffect(() => {
-    if (searchCloseSignal > 0) { setSearchOpen(false); setSearchQuery(''); }
+    // V3.443 Instinct V3.441: «ارجع: البحث» reopened an empty field
+    // with no results. Closing (Escape or picking a result) keeps the
+    // query so return restores field + results; only the explicit X
+    // clears it.
+    if (searchCloseSignal > 0) { setSearchOpen(false); }
   }, [searchCloseSignal]);
   const searchResults = searchEverything(searchQuery, 12, { citizens, cubes, bridges });
   // V3.252 build menu without confusion: locked buildings are NOT
@@ -426,7 +437,9 @@ export function BuildDock({
             {searchResults.map((r, i) => (
               <button key={`${r.kind}-${i}`} type="button"
                 onClick={() => {
-                  setSearchOpen(false); setSearchQuery('');
+                  // V3.443: keep the query — «ارجع: البحث» must restore
+                  // the same field and results, not an empty panel.
+                  setSearchOpen(false);
                   if (r.kind === 'building') {
                     const short = !isThemeLocked(r.themeId) && (level >= 2 || isDeveloper) && !checkMaterialCosts(warehouse, r.themeId, level).ok;
                     if (isThemeLocked(r.themeId) || short) { onToggleCategory(r.category); if (short) onInspectShortTheme(r.themeId); }
@@ -446,6 +459,7 @@ export function BuildDock({
         </div>
       )}
       {/* Desktop Slim Icon Rail (56px wide, right edge in RTL) */}
+      {!isNarrow && (
       <nav
         aria-label={STRINGS.buildDock.title}
         className="hidden lg:flex flex-col items-center justify-between w-[56px] shrink-0 py-2.5 bg-[#0E3A34] border-l border-[#1C5B52] relative z-[60]"
@@ -572,10 +586,10 @@ export function BuildDock({
           </button>
         )}
       </nav>
-
+      )}
 
       {/* Desktop Slide-Out Category Overlay Panel (260px, overlays map right edge, does NOT shrink canvas) */}
-      {openCategory && openThemes.length > 0 && (
+      {!isNarrow && openCategory && openThemes.length > 0 && (
         <aside
           aria-label={STRINGS.categories[openCategory]}
           className="panel-rise hidden lg:flex flex-col absolute top-2 bottom-3 right-[64px] w-[260px] z-30 parchment-panel border border-[#C9962E] shadow-2xl overflow-hidden"
@@ -607,7 +621,7 @@ export function BuildDock({
       )}
 
       {/* Mobile Bottom Sheet for Open Build Category (max 45% height, above 56px bottom rail) */}
-      {openCategory && openThemes.length > 0 && (
+      {isNarrow && openCategory && openThemes.length > 0 && (
         <div className="lg:hidden fixed inset-x-0 bottom-[56px] z-30 px-2 pb-1.5 pointer-events-none">
           <div className="panel-rise pointer-events-auto w-full max-h-[45dvh] bg-[#FBF3DF] border-2 border-[#C9962E] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between px-3 py-2 bg-[#F4E7C8] border-b border-[#E3D3AC] panel-pinned-header">
@@ -638,6 +652,7 @@ export function BuildDock({
       )}
 
       {/* Mobile Bottom Icon Bar (56px tall) */}
+      {isNarrow && (
       <nav
         aria-label={STRINGS.buildDock.title}
         className="lg:hidden h-[56px] w-full bg-[#0E3A34] border-t border-[#1C5B52] px-2 flex items-center justify-around min-[560px]:justify-center gap-1 min-[560px]:gap-4 shrink-0 z-30"
@@ -701,6 +716,7 @@ export function BuildDock({
           );
         })}
       </nav>
+      )}
     </>
   );
 }

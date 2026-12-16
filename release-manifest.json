@@ -1,6 +1,6 @@
 {
- "version": "V3.442",
- "digest": "d313047d6f2bb2214f7b94829b8e5207ea47739b77c3bc046af6ec37df28fdbd",
+ "version": "V3.443",
+ "digest": "58dc96fb1f49b345e8efcdaf278472ff7a377a2bbb59171f4375160494a6f2d6",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "17e7dbb0dec5d5d938e15dcfc25d5502669e6b50553253b839e5dfd854e6229c"
+   "sha256": "3f54968101ae54c8399c9944fb4dbeeeda42c1a4336ac8c92db1e7702dd7bfbf"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -524,7 +524,7 @@
   },
   {
    "path": "src/components/BuildDock.tsx",
-   "sha256": "90e95c94b6be5e4b2c1a7c512453a3a9b8153a257938ed67d5aa13ef61d6c911"
+   "sha256": "307da483df3c8bf7af146842bb8fa760a327bc903f9b680c0534bbb18201d796"
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
@@ -632,7 +632,7 @@
   },
   {
    "path": "src/components/Toasts.tsx",
-   "sha256": "f5ac17bdaeb6c45764ec800326c815d148fcb567df0e60768b8fb3bf9b6c3d47"
+   "sha256": "63de138f94cbe18dd49adecee4780c734220a6015d90d47ce7afce8abf7ecd06"
   },
   {
    "path": "src/components/TopBar.tsx",
@@ -1192,7 +1192,7 @@
   },
   {
    "path": "src/game/openGoals.ts",
-   "sha256": "d4e2324c811a6ff17f7f45b0364906bc8bc042d92e418ad20cd74761836134f7"
+   "sha256": "c56a32146bd98c2f46f9e98684595e14786a6ff7204dce52a77f1ae5d7e5412b"
   },
   {
    "path": "src/game/openWorld.ts",
@@ -1436,7 +1436,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "bfbea87f1259a5eedf7cc357ed0947964ebd6b65792026cf1142802347930a7e"
+   "sha256": "736159baa82cc0975d95c10801ff0637efe1e88cc37118e83aef2f0e363ad89b"
   },
   {
    "path": "src/game/visas.ts",

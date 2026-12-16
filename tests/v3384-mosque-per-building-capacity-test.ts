@@ -71,14 +71,24 @@ const cubes = fresh.cubes.map((c) => c.id === far.id
   ? { ...c, owner: 'player' as const, themeId: 'mosque' as const,
       secondThemeId: null, degraded: false }
   : c);
-const citizens = Array.from({ length: 48 }, (_, i) => ({
-  ...base, id: 1000 + i, homeCubeId: mosque.id, inCamp: false,
-})) as Citizen[];
+// V3.443: deterministic eligibility. Clones used to inherit citizen
+// 7's random founding job/age, so schedule phase (working/evening)
+// randomly excluded most clones (17/48 selected in ~27% of runs —
+// the long-known flake). Jobless adults at an evening minute are
+// always 'evening' phase; age pinned at 30.
+const eligible = (id: number) => ({
+  ...base, id, homeCubeId: mosque.id, inCamp: false,
+  jobCubeId: null, jobThemeId: null,
+  birthMonth: fresh.totalMonths - 30,
+});
+const citizens = Array.from({ length: 48 }, (_, i) => eligible(1000 + i)) as Citizen[];
 const staffed = getStaffedMosqueCubes(cubes, 48, citizens);
 ok(staffed.length === 2, 'two standing mosques staffed', staffed.map((m) => m.id));
 
 const state = {
-  clock: fresh.clock, cubes, totalMonths: fresh.totalMonths,
+  // 08:00 start + 11h = 19:00 evening for every jobless adult.
+  clock: { ...fresh.clock, totalGameSeconds: 11 * 3600 },
+  cubes, totalMonths: fresh.totalMonths,
   population: 48, citizens,
 };
 const sel = selectPrayerAttendees(state, staffed);
@@ -99,9 +109,7 @@ ok(oneSel.length === 24 && oneSel.every((a) => a.mosqueCubeId === mosque.id),
   'single mosque still caps at 24', oneSel.length);
 
 // 60 eligible, two mosques: total cap 48 still binds.
-const sixty = Array.from({ length: 60 }, (_, i) => ({
-  ...base, id: 2000 + i, homeCubeId: mosque.id, inCamp: false,
-})) as Citizen[];
+const sixty = Array.from({ length: 60 }, (_, i) => eligible(2000 + i)) as Citizen[];
 const sel60 = selectPrayerAttendees({ ...state, population: 60, citizens: sixty }, staffed);
 ok(sel60.length === 48, 'total capacity still binds at 48', sel60.length);
 

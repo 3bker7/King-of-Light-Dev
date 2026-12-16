@@ -50,6 +50,12 @@ export function Toasts({
         return (
           <div
             key={toast.id}
+            // V3.443 Instinct V3.440/V3.441 (third confirmation):
+            // demolition verdict was never observed — toasts carried
+            // no live-region role, so assistive tech (and any status
+            // watch) heard nothing. Every verdict announces itself.
+            role="status"
+            aria-live="polite"
             className={`toast-enter pointer-events-auto flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#FBF3DF] border-2 shadow-lg text-xs font-extrabold ${accentClass}`}
           >
             {isNavigable ? (

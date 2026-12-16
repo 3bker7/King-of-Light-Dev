@@ -582,6 +582,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   }, [objectivesOpen, provincesOpen, openBuildCategory]);
   const handleSideReturn = () => {
     if (!lastPanel) return;
+    // V3.443 Instinct V3.442: return button stayed stuck after
+    // build/demolish. Consume it on use; the next panel close
+    // re-registers a fresh return target.
+    const target = lastPanel;
+    setLastPanel(null);
+    const lastPanel = target;
     if (lastPanel.kind === 'objectives') {
       if (!objectivesOpen) handleToggleObjectives();
     } else if (lastPanel.kind === 'provinces') {
@@ -4487,6 +4493,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             }}
             citizens={state.citizens}
             bridges={state.bridges ?? []}
+            isNarrow={isNarrow}
             onSearchOpenChange={setSearchPanelOpen}
             searchOpenSignal={searchOpenSignal}
             searchCloseSignal={searchCloseSignal}

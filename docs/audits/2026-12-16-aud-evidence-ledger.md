@@ -1,4 +1,4 @@
-# AUD evidence ledger — 2026-12-16 (dev V3.442, public V0.08 fixed)
+# AUD evidence ledger — 2026-12-16 (dev V3.443, public V0.08 fixed)
 
 Rule: an AUD item closes only with complete acceptance evidence.
 A green suite, a push, or a matching bundle is not closure.
@@ -12,13 +12,13 @@ nobody has to re-derive it or over-claim it.
 | AUD-02 | Escrow stock guarantee, caps 240 units/day, emulator proof | Server ownership proof for stock; phone proof |
 | AUD-03 | World-bourse writes closed; local bourse only | Server day authority or permanent closed decision recorded |
 | AUD-04 | Rules published 2026-12-15, indexes Enabled 2026-12-16, release gate fingerprints candidate `8d6a81fc` | Byte-hash of published rules; owner word on candidate rules |
-| AUD-05 | Curated suite repaired V3.437 (194 corrupted version regexes from V3.434 unpin fixed, guard test added); CI workflow prepared `docs/ci/ci.yml` (V3.432) | Publish workflow (Workflows permission) and see a green run |
+| AUD-05 | Curated suite repaired V3.437 (194 corrupted version regexes from V3.434 unpin fixed, guard test added); CI workflow prepared `docs/ci/ci.yml` (V3.432); v3384 flake root-caused+fixed V3.443 (random founding job inherited by test clones, 17/48 selected ~27% of runs; deterministic eligibility, 10/10) | Publish workflow (Workflows permission) and see a green run |
 | AUD-06 | Fresh-kingdom anchor test; satisfaction floor law | Owner phone proof of first minutes |
 | AUD-07 | Population single-source slices; registry/housing fixes to V3.423 | Instinct retest + owner device proof |
 | AUD-08 | Gold ledger reconciliation V3.375; absence fixes V3.358/V3.417 | Owner proof; old folded totals remain named, not invented |
 | AUD-09 | Click-target slices V3.373–V3.407; Instinct person-card pass V3.409 | Owner phone/computer proof at his viewport |
 | AUD-10 | No-reload-mid-play V3.408; Instinct 12.6 connected min, zero reload despite deploy | Full 30-minute connected session proof |
-| AUD-11 | Advisor/tip activation V3.411/V3.423; locked-state honesty slices; Escape closes search/TopBar menus one layer V3.440 | Full sweep retest by Instinct on current dev |
+| AUD-11 | Advisor/tip activation V3.411/V3.423; locked-state honesty slices; Escape closes search/TopBar menus one layer V3.440; search return restores query/results + toast role=status V3.443 (Instinct V3.441) | Full sweep retest by Instinct on current dev |
 | AUD-12 | Bourse partial-fill honesty V3.392; world writes closed | Anti-forgery volume authority; named-seller world proof |
 | AUD-13 | Emulator: second account cannot read ledger/wallet/escrow/claims | Live two-account proof on dev |
 | AUD-14 | Visa-origin candidate V3.351, emulator 12/12, unpublished | Owner word to publish candidate rules; server departure record |

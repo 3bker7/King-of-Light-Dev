@@ -59,8 +59,10 @@ ok(app.includes('onMenuOpenChange={setTopBarMenuOpen}') &&
 
 const dock = readFileSync('src/components/BuildDock.tsx', 'utf8');
 ok(dock.includes('data-search-panel="true"'), 'search panel marked for Escape order');
-ok(dock.includes("if (searchCloseSignal > 0) { setSearchOpen(false); setSearchQuery(''); }"),
-  'close signal closes panel and clears query');
+// V3.443 law supersedes: close keeps the query so «ارجع: البحث»
+// restores field + results (Instinct V3.441 found it emptied).
+ok(dock.includes('if (searchCloseSignal > 0) { setSearchOpen(false); }'),
+  'close signal closes panel and keeps query for return');
 
 // Instinct V3.438: search found no bridge at all.
 const cubes = Array.from({ length: 144 }, (_, i) => ({
