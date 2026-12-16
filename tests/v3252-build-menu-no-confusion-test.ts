@@ -13,7 +13,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.375', `version stamped V3.292 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.376', `version stamped V3.292 (${GAME_VERSION})`);
 
 // 1) Exactly once, in the natural category; crown landmarks nowhere.
 const seen = new Map<string, string[]>();

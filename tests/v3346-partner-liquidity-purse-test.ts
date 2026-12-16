@@ -22,7 +22,7 @@ const check = (n: string, c: boolean, d = '') => {
   console.log(`${c ? 'ok' : 'FAIL'} - ${n}${c ? '' : ' ' + d}`);
 };
 
-check('version stamped V3.347', GAME_VERSION === 'V3.375', GAME_VERSION);
+check('version stamped V3.347', GAME_VERSION === 'V3.376', GAME_VERSION);
 
 const s: any = createFreshGameState(3);
 const cubes0 = s.cubes.map((c: any) =>

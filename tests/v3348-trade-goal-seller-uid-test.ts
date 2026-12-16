@@ -20,7 +20,7 @@ const check = (n: string, c: boolean, d = '') => {
   console.log(`${c ? 'ok' : 'FAIL'} - ${n}${c ? '' : ' ' + d}`);
 };
 
-check('version stamped V3.348', GAME_VERSION === 'V3.375', GAME_VERSION);
+check('version stamped V3.348', GAME_VERSION === 'V3.376', GAME_VERSION);
 
 const NOW = Date.UTC(2026, 11, 16, 12);
 const keys = openGoalPeriodKeys(NOW);

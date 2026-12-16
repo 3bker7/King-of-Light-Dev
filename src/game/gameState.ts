@@ -437,6 +437,7 @@ function appendToasts(existing: ToastItem[], additions: ToastItem[]): ToastItem[
     // attempt must visibly answer again.
     if (
       addition.kind !== 'placement-refusal' &&
+      addition.kind !== 'trade-refusal' &&
       last && last.message === addition.message && last.tone === addition.tone
     ) {
       next = [...next.slice(0, -1), addition];
@@ -5371,7 +5372,21 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // panel opens on (kingdom or XP, whichever is higher) — an
       // XP-level-2 king saw an open bourse whose buttons silently
       // did nothing while state.level was still 1.
-      if (mainObjectiveLevelFromState(state) < 2) return state;
+      // V3.376: the gate itself was silent — a level-1 attempt
+      // returned the same state with no word. Refuse by name,
+      // deduct nothing (same wording BUY_MATERIALS already uses).
+      if (mainObjectiveLevelFromState(state) < 2) {
+        return {
+          ...state,
+          toasts: appendToasts(state.toasts, [
+            createToast(
+              'البورصة تفتح في المستوى 2 — البيع والشراء مش متاحين لسه، ومفيش حاجة اتخصمت.',
+              'warning', undefined, 'trade-refusal'
+            ),
+          ]),
+          pendingAudioCue: makeCue('error'),
+        };
+      }
       const result = executeTrade(
         state.cubes,
         state.gold + (state.treasurySilver ?? 0) / 100,
@@ -5393,11 +5408,40 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           : null;
 
       if (result.tradedQty <= 0) {
+        // V3.376: a zero trade without a partial-fill notice was
+        // silent — quantity zero, empty stock, or a treasury that
+        // cannot afford one unit all returned the same toasts.
+        // Name the binding reason; nothing was deducted or moved.
+        const resName0 = nameOrFallbackAr(STRINGS.resources[action.resource], 'resource');
+        const qtyValid =
+          action.quantity === 'max' ||
+          (typeof action.quantity === 'number' &&
+            Number.isFinite(action.quantity) &&
+            Math.floor(action.quantity) > 0);
+        const capZero =
+          typeof action.maxQuantityCap === 'number' &&
+          Number.isFinite(action.maxQuantityCap) &&
+          Math.floor(action.maxQuantityCap) <= 0;
+        let zeroReason: string;
+        if (!qtyValid) {
+          zeroReason = `ما تمتش الصفقة — الكمية صفر، اختر كمية أكبر من صفر من ${resName0}، ومفيش حاجة اتخصمت.`;
+        } else if (capZero) {
+          zeroReason = `ما تمتش الصفقة — الحد المسموح لصفقة ${resName0} دي صفر، ومفيش حاجة اتخصمت.`;
+        } else if (action.side === 'sell' && Math.floor(state.warehouse[action.resource] ?? 0) <= 0) {
+          zeroReason = `ما اتباعش حاجة — مخزنك المركزي مفيهوش ${resName0} أصلًا، ومفيش حاجة اتخصمت.`;
+        } else if (action.side === 'buy' && getStorageHeadroom(state.cubes, state.warehouse, action.resource) <= 0) {
+          zeroReason = `ما اتشراش حاجة — مكان تخزين ${resName0} في المخزن المركزي مليان، ومفيش حاجة اتخصمت.`;
+        } else if (action.side === 'buy') {
+          const unitPrice = getEffectiveBuyPrice(state.prices[action.resource], state.cubes);
+          zeroReason = `ما اتشراش حاجة — خزينتك ما تكفيش تمن وحدة واحدة من ${resName0} (${unitPrice} فضة)، ومفيش حاجة اتخصمت.`;
+        } else {
+          zeroReason = `ما تمتش صفقة ${resName0} — ومفيش حاجة اتخصمت ولا اتنقلت.`;
+        }
         return {
           ...state,
-          toasts: partialNotice
-            ? appendToasts(state.toasts, [createToast(partialNotice, 'warning')])
-            : state.toasts,
+          toasts: appendToasts(state.toasts, [
+            createToast(partialNotice ?? zeroReason, 'warning', undefined, 'trade-refusal'),
+          ]),
           pendingAudioCue: makeCue('error'),
         };
       }
@@ -5417,8 +5461,16 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           exact: true,
         });
         if (!tx.ok) {
+          // V3.376: a failed silver transfer was silent too — the
+          // whole trade is refused, stock and money stay put.
           return {
             ...state,
+            toasts: appendToasts(state.toasts, [
+              createToast(
+                'ما تمتش الصفقة — تحويل الفضة ما اكتملش، ومفيش حاجة اتخصمت ولا اتنقلت.',
+                'warning', undefined, 'trade-refusal'
+              ),
+            ]),
             pendingAudioCue: makeCue('error'),
           };
         }

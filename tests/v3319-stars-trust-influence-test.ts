@@ -19,7 +19,7 @@ const ok = (c: boolean, m: string) => {
 };
 
 const fresh = createFreshGameState();
-ok(GAME_VERSION === 'V3.375', `version stamped V3.319 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.376', `version stamped V3.319 (${GAME_VERSION})`);
 
 // Fresh kingdom: zero stars, genesis reputation, no earned trust.
 const freshView = starsTrustInfluenceView(fresh);

@@ -192,6 +192,7 @@ export const CURATED = [
   'tests/v3373-alert-badge-tap-test.ts',
   'tests/v3374-tap-target-accuracy-test.ts',
   'tests/v3375-ledger-reconciliation-gap-test.ts',
+  'tests/v3376-trade-never-silent-test.ts',
 ];
 
 function allLegacy() {

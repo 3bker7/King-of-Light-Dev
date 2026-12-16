@@ -2918,8 +2918,10 @@ export interface ToastItem {
   focusCubeId?: number;
   /** V3.365: a placement refusal toast — cleared the moment a
    *  build succeeds, so a stale refusal never sits beside a
-   *  successful build and its gold deduction. */
-  kind?: 'placement-refusal';
+   *  successful build and its gold deduction.
+   *  V3.376: a trade refusal toast — never deduped away, every
+   *  zero-trade attempt visibly answers again (V3.372 lesson). */
+  kind?: 'placement-refusal' | 'trade-refusal';
 }
 
 export type AudioCue =
