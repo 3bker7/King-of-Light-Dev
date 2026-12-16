@@ -204,7 +204,7 @@ for (const id of expectedBuildable) {
   if (id === 'house' || id === 'hotel') continue;
   check(`${id}: shelters null unless house/hotel`, getBuildingInfo(id)!.shelters === null);
 }
-check('hotel shelters == 0 (hosts guests, shelters nobody)', getBuildingInfo('hotel')!.shelters === 0);
+check('hotel shelters == 5 temporary (V3.410)', getBuildingInfo('hotel')!.shelters === 5);
 
 // ── 5. Entertainment: only the seven real bonuses exist ──
 const expectedEntertainment: Partial<Record<ThemeId, number>> = {

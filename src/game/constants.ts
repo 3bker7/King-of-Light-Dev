@@ -1177,7 +1177,7 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
     materialCosts: { wood: 4, stone: 3 },
     cycleSeconds: null,
     workers: 3,
-    shelters: 0,
+    shelters: 5,
     unlockLevel: 2,
   },
 

@@ -202,9 +202,9 @@ function differenceFor(id: ThemeId): string | null {
     case 'cafe':
       return `الفرق بينه وبين ${themeName('restaurant')}: المقهى يحضّر مشروبات (${THEMES.cafe.outputAmount} مشروب كل ${THEMES.cafe.cycleSeconds} ثانية من الخضروات والمياه)، أما المطعم فيطبخ وجبات (${THEMES.restaurant.outputAmount} وجبة كل ${THEMES.restaurant.cycleSeconds} ثانية من الخبز واللحم والمياه) يأكلها المواطنون — مشروب مقابل طعام مشبِع.`;
     case 'house':
-      return `الفرق بينه وبين ${themeName('hotel')}: البيت يؤوي ${HOUSE_CAPACITY} من سكان مملكتك إقامة دائمة، أما الفندق فلا يؤوي أحداً (${THEMES.hotel.shelters ?? 0}) — يستقبل المواطنين الأثرياء للإقامة والترفيه ويدفعون من أموالهم.`;
+      return `الفرق بينه وبين ${themeName('hotel')}: البيت يؤوي ${HOUSE_CAPACITY} من سكان مملكتك إقامة دائمة، أما الفندق فيؤوي ${THEMES.hotel.shelters ?? 0} إقامة مؤقتة لحد ما يلاقوا بيت دائم.`;
     case 'hotel':
-      return `الفرق بينه وبين ${themeName('house')}: الفندق لا يؤوي أحداً (${THEMES.hotel.shelters ?? 0}) — يستقبل المواطنين الأثرياء للإقامة والترفيه ويدفعون من أموالهم، أما البيت فيؤوي ${HOUSE_CAPACITY} من سكان مملكتك إقامة دائمة.`;
+      return `الفرق بينه وبين ${themeName('house')}: الفندق يؤوي ${THEMES.hotel.shelters ?? 0} إقامة مؤقتة لحد ما يلاقوا بيت دائم، أما البيت فيؤوي ${HOUSE_CAPACITY} من سكان مملكتك إقامة دائمة.`;
     case 'mosque':
       return `الفرق بينه وبين ${themeName('theater')}: كلاهما يمنح +${ENTERTAINMENT_MOSQUE_BONUS} للحياة اليومية، ونقاط المسجد لوجود مسجد قائم مش لعدد حضور الصلاة، والمسجد بلا عمال والصلاة فيه لمن يختارهم المحرك من المؤهلين وبسعته، أما المسرح فيحتاج ${THEMES.theater.workers} عمال.`;
     case 'theater':

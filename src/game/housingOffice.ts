@@ -336,6 +336,7 @@ export interface HousingOfficeResult {
   policeRecords: PoliceRecord[];
   officeFaxes: OfficeFax[];
   housingGranted: number;
+  hotelGranted: number;
   faxesSent: number;
 }
 
@@ -413,8 +414,15 @@ export function runHousingOffice(
     return bestCubeId;
   };
 
+  // V3.410: stale hotel lodging never survives its hotel.
+  for (const c of next) {
+    if (c.hotelCubeId == null) continue;
+    const hc = cubes[c.hotelCubeId];
+    if (!hc || hc.owner !== 'player' || (hc.themeId !== 'hotel' && hc.secondThemeId !== 'hotel') || c.homeCubeId !== null) c.hotelCubeId = null;
+  }
   let nextHouseholdId = getNextHouseholdId(next);
   let housingGranted = 0;
+  let hotelGranted = 0;
 
   // Process sequentially against LIVE capacity & LIVE queue
   while (true) {
@@ -453,11 +461,13 @@ export function runHousingOffice(
     // Move applicant, spouse, and their dependent unmarried non-head children
     applicant.householdId = newHhId;
     applicant.homeCubeId = freeCubeId;
+    applicant.hotelCubeId = null;
     applicant.housingRequestMonth = null;
 
     if (spouse) {
       spouse.householdId = newHhId;
       spouse.homeCubeId = freeCubeId;
+      spouse.hotelCubeId = null;
       spouse.housingRequestMonth = null;
     }
 
@@ -474,6 +484,7 @@ export function runHousingOffice(
       ) {
         other.householdId = newHhId;
         other.homeCubeId = freeCubeId;
+        other.hotelCubeId = null;
       }
     }
 
@@ -497,6 +508,52 @@ export function runHousingOffice(
       : `تخصيص مسكن للمواطن ${applicant.name}`;
     const ids = spouse ? [applicant.id, spouse.id] : [applicant.id];
     nextRecords.push(createPoliceRecord(totalMonths, 'housing', label, ids));
+  }
+
+  // V3.410 owner: building a hotel must empty tents too. Remaining
+  // queue families take temporary hotel lodging (5 per hotel unit),
+  // keep their permanent-house request and queue place, and leave
+  // the camp. A later house grant above clears hotelCubeId.
+  {
+    const hotelUnitsByCube = new Map<number, number>();
+    for (const cube of cubes) {
+      if (cube.owner !== 'player') continue;
+      const units = (cube.themeId === 'hotel' ? 1 : 0) + (cube.secondThemeId === 'hotel' ? 1 : 0);
+      if (units) hotelUnitsByCube.set(cube.id, units);
+    }
+    while (hotelUnitsByCube.size > 0) {
+      const queue = getHousingQueue(next, totalMonths, cubes)
+        .filter((item) => {
+          const a = next.find((c) => c.id === item.applicantId);
+          return a && a.homeCubeId === null && a.hotelCubeId == null;
+        });
+      let placed = false;
+      for (const item of queue) {
+        const size = 1 + (item.spouseId !== null ? 1 : 0) + item.children;
+        let bestCubeId: number | null = null; let bestFree = Infinity;
+        for (const [cubeId, units] of hotelUnitsByCube.entries()) {
+          const occupied = next.filter((c) => c.hotelCubeId === cubeId).length;
+          const free = units * HOUSE_CAPACITY - occupied;
+          if (size <= free && free < bestFree) { bestCubeId = cubeId; bestFree = free; }
+        }
+        if (bestCubeId === null) continue;
+        const applicant = next.find((c) => c.id === item.applicantId)!;
+        const spouse = item.spouseId !== null ? next.find((c) => c.id === item.spouseId) ?? null : null;
+        const headIds = getHousedHouseholdHeadIds(next, totalMonths);
+        applicant.hotelCubeId = bestCubeId; applicant.inCamp = false;
+        if (spouse) { spouse.hotelCubeId = bestCubeId; spouse.inCamp = false; }
+        for (const other of next) {
+          if (other.id === applicant.id || (spouse && other.id === spouse.id)) continue;
+          if (headIds.has(other.id) || other.spouseId !== null) continue;
+          if (other.parentIds && (other.parentIds[0] === applicant.id || other.parentIds[1] === applicant.id ||
+            (spouse && (other.parentIds[0] === spouse.id || other.parentIds[1] === spouse.id)))) {
+            other.hotelCubeId = bestCubeId; other.inCamp = false;
+          }
+        }
+        hotelGranted += 1; placed = true; break;
+      }
+      if (!placed) break;
+    }
   }
 
   // Element 4.4: Palace Fax — at most one housing fax per month
@@ -538,6 +595,7 @@ export function runHousingOffice(
     policeRecords: nextRecords,
     officeFaxes: trimmedFaxes,
     housingGranted,
+    hotelGranted,
     faxesSent,
   };
 }

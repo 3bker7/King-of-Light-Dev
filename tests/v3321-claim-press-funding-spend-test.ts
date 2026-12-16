@@ -26,7 +26,7 @@ const ok = (c: boolean, m: string) => {
   if (!c) { failed++; console.log(`FAIL ${m}`); }
 };
 
-ok(GAME_VERSION === 'V3.409', `version stamped V3.323 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.410', `version stamped V3.323 (${GAME_VERSION})`);
 
 const T = Date.UTC(2026, 11, 15, 12);
 const { dayKey: D, monthKey: M } = openGoalPeriodKeys(T);

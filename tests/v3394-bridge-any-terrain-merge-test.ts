@@ -24,7 +24,7 @@ const check = (name: string, cond: boolean, extra = '') => {
   else { fail++; console.log('FAIL -', name, extra); }
 };
 
-check('version stamp V3.399', GAME_VERSION === 'V3.409', GAME_VERSION);
+check('version stamp V3.399', GAME_VERSION === 'V3.410', GAME_VERSION);
 check('costs unchanged', BRIDGE_DEFS.wooden.cost === 50 && BRIDGE_DEFS.stone.cost === 120);
 
 const cubes: any[] = [];

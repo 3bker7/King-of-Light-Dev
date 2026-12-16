@@ -1399,6 +1399,8 @@ export interface Citizen {
   jobSinceMonth?: number | null;
   // Prompt 7 Arrival Camp marker (derived view over housing queue head)
   inCamp?: boolean;
+  /** V3.410: temporary hotel lodging while waiting for a permanent house. */
+  hotelCubeId?: number | null;
   // Prompt 8 Visa 12-month cooldown marker (hydrate default null)
   lastVisaMonth?: number | null;
   // V5 Prompt 2 Prayer efficiency buff expiry (absolute totalGameMinutes; hydrate default 0)

@@ -187,6 +187,7 @@ import {
   sanitizePersonalGoalState,
 } from './personalGoals';
 import { runDailyLaborMatching } from './dailyMatching';
+import { runHousingOffice } from './housingOffice';
 import {
   creditLevel2Grant,
   ensureLevel2Grant,
@@ -2041,6 +2042,39 @@ export function appendSaveTamperNotice(state: GameState): GameState {
   };
 }
 
+/** V3.410 owner: tents and unemployment must react when a house,
+ * hotel or workplace is built — not at month-end. Same housing and
+ * labor rules, run immediately, then the camp is re-synced so tents
+ * visibly decrease in the same press. */
+function settleHousingAndJobsNow(state: GameState): GameState {
+  const housing = runHousingOffice(state.citizens, state.cubes, state.totalMonths, state.policeRecords, state.officeFaxes);
+  const labor = runDailyLaborMatching({
+    citizens: housing.citizens, cubes: state.cubes, population: state.population,
+    totalMonths: state.totalMonths, privateAds: state.privateAds,
+    minimumWageGold: state.minimumWageGold, wagePressure: state.wagePressure.factors,
+  });
+  const campSync = syncArrivalCamp(labor.citizens, state.cubes, state.totalMonths, state.camp?.cubeId ?? null);
+  const moved = housing.housingGranted + housing.hotelGranted;
+  const hired = labor.crownAssigned + labor.privateFilled;
+  const notes: string[] = [];
+  if (housing.housingGranted > 0) notes.push(`${housing.housingGranted} أسرة سكنت بيت دائم`);
+  if (housing.hotelGranted > 0) notes.push(`${housing.hotelGranted} أسرة سكنت الفندق مؤقتًا`);
+  if (hired > 0) notes.push(`${hired} مواطن اشتغل`);
+  return {
+    ...state,
+    citizens: campSync.citizens,
+    policeRecords: housing.policeRecords,
+    officeFaxes: housing.officeFaxes,
+    privateAds: labor.privateAds,
+    camp: campSync.camp,
+    pendingArrivals: campSync.pendingArrivals,
+    // Merge into the build-success toast: a separate toast pushed
+    // the named build success out of the 3-toast cap (V3.398 law).
+    toasts: notes.length ? state.toasts.map((t, i) => i === state.toasts.length - 1 && t.kind === 'action-success'
+      ? { ...t, message: `${t.message} · ${notes.join(' · ')}` } : t) : state.toasts,
+  };
+}
+
 function evaluateObjectivesAndProgression(state: GameState): GameState {
   let workingState = state;
   let warehouse = state.warehouse;
@@ -3515,6 +3549,18 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         });
         nextCitizens = dailyMatch.citizens;
         nextPrivateAds = dailyMatch.privateAds;
+        // V3.410: housing allocation is daily too — a free house or
+        // hotel place empties tents today, not at month-end.
+        {
+          const housingDay = runHousingOffice(nextCitizens, nextCubes, nextTotalMonths, nextPoliceRecords, nextOfficeFaxes);
+          nextCitizens = housingDay.citizens;
+          nextPoliceRecords = housingDay.policeRecords;
+          nextOfficeFaxes = housingDay.officeFaxes;
+          const campDay = syncArrivalCamp(nextCitizens, nextCubes, nextTotalMonths, nextCamp?.cubeId ?? null);
+          nextCitizens = campDay.citizens;
+          nextCamp = campDay.camp;
+          nextPendingArrivals = campDay.pendingArrivals;
+        }
 
         // Board repair V1 (mint rule): citizens who left at this
         // rollover settle their held silver fractions back into the
@@ -4711,7 +4757,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         pendingAudioCue: makeCue('build'),
       };
 
-      return evaluateObjectivesAndProgression(updated);
+      return evaluateObjectivesAndProgression(settleHousingAndJobsNow(updated));
     }
 
     case 'PLACE_THEME_WITH_LAND': {
@@ -5012,7 +5058,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         pendingAudioCue: makeCue('build'),
       };
 
-      return evaluateObjectivesAndProgression(updated);
+      return evaluateObjectivesAndProgression(settleHousingAndJobsNow(updated));
     }
 
     case 'DEMOLISH_THEME': {
