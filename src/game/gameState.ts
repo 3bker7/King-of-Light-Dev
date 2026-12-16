@@ -1038,6 +1038,7 @@ export function createFreshGameState(
     assetShares: [],
     shareOffers: [],
     decisionLog: [],
+    hotelGuests: [],
     cultureVector: {},
     cultureLedger: { checkpoint: {}, entries: [] },
     // Chain Step 5: the learning wiring starts OFF (absent) unless
@@ -3280,6 +3281,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       let nextShareOffers = state.shareOffers;
       // Chain Step 3 (Step-5 hooks): hook state threaded the same way.
       let nextDecisionLog = state.decisionLog;
+      let nextHotelGuests = state.hotelGuests ?? [];
       let nextCultureVector = state.cultureVector;
       let nextCultureLedger = state.cultureLedger;
       let nextMizanSnapshots = state.mizanSnapshots;
@@ -3854,6 +3856,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             assetShares: nextAssetShares,
             shareOffers: nextShareOffers,
             decisionLog: nextDecisionLog,
+            hotelGuests: nextHotelGuests,
             citizenLearningEnabled: state.citizenLearningEnabled,
             movementLayerEnabled: state.movementLayerEnabled,
             scenarioEnabled: state.scenarioEnabled,
@@ -3920,6 +3923,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           nextAssetShares = mp.assetShares;
           nextShareOffers = mp.shareOffers;
           nextDecisionLog = mp.decisionLog;
+          nextHotelGuests = mp.hotelGuests;
           nextCultureVector = mp.cultureVector;
           nextCultureLedger = mp.cultureLedger;
           nextMizanSnapshots = mp.mizanSnapshots;
@@ -4444,6 +4448,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         assetShares: nextAssetShares,
         shareOffers: nextShareOffers,
         decisionLog: nextDecisionLog,
+        hotelGuests: nextHotelGuests,
         citizenLearningEnabled: state.citizenLearningEnabled,
         movementLayerEnabled: state.movementLayerEnabled,
         scenarioEnabled: state.scenarioEnabled,

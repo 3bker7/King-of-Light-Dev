@@ -2727,6 +2727,16 @@ export interface MizanMonthSnapshot {
   vacantThemes: string[];
 }
 
+/** V3.405: one paid hotel stay — real citizen, real hotel cube,
+ *  real month and price. Record only; no economy number changes. */
+export interface HotelGuestRecord {
+  citizenId: number;
+  cubeId: number;
+  slot: number;
+  month: number;
+  paidSilver: number;
+}
+
 export interface DecisionRecord {
   citizenId: number;
   month: number;
@@ -3223,6 +3233,8 @@ export interface GameState {
   // decision system reads them in this step). Hydrate defaults:
   // [], {}, { checkpoint: {}, entries: [] }.
   decisionLog: DecisionRecord[];
+  /** V3.405 owner: real hotel guests recorded when a stay is paid. */
+  hotelGuests?: HotelGuestRecord[];
   cultureVector: CultureVector;
   cultureLedger: CultureEvidenceLedger;
   // Chain Step 5 (D2/D1): the citizen-learning wiring switch. ABSENT

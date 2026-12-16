@@ -24,9 +24,6 @@ declare global {
 }
 
 const root = createRoot(document.getElementById('root')!);
-// V3.404: bundle mounted — clear the boot watchdog's one-retry flag
-// so a future hang gets its own automatic retry.
-try { sessionStorage.removeItem('noor:boot-retry'); } catch { /* best effort */ }
 const units: Record<string, boolean> = {};
 
 // One real tip for this opening, from the kingdom's actual saved
@@ -55,7 +52,31 @@ const paintBoot = (failed = false) =>
     <BootFirstScreen units={{ ...units }} tipText={tip?.text ?? null} failed={failed} />,
   );
 
-async function boot() {
+// V3.405 owner hang, second gate: a hung dynamic import or phased
+// init never rejects, so catch alone shows nothing. Race the whole
+// boot against 8s; on timeout show the honest failed screen and
+// auto-retry ONCE cache-busted (same flag as the index watchdog).
+// Local save is never deleted and no cloud state is touched here.
+const BOOT_TIMEOUT_MS = 8000;
+function bootTimeout(): Promise<never> {
+  return new Promise((_, reject) =>
+    setTimeout(() => reject(new Error('boot-timeout')), BOOT_TIMEOUT_MS),
+  );
+}
+function autoRetryOnce(): boolean {
+  try {
+    if (sessionStorage.getItem('noor:boot-retry') === '1') return false;
+    sessionStorage.setItem('noor:boot-retry', '1');
+    const u = new URL(location.href);
+    u.searchParams.set('refresh', String(Date.now()));
+    location.replace(u.toString());
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function bootInner() {
   paintBoot();
   await yieldToScreen();
   units.screen = true;
@@ -76,11 +97,16 @@ async function boot() {
   window.__noorBootUnits = { ...units };
   window.__noorStateReady = true;
   root.render(<App bootInit={bootInit} />);
+  // Entry truly reached: clear the one-retry flag so a future hang
+  // gets its own automatic retry (clearing at mount would loop).
+  try { sessionStorage.removeItem('noor:boot-retry'); } catch { /* best effort */ }
 }
 
-boot().catch(() => {
+Promise.race([bootInner(), bootTimeout()]).catch(() => {
   // Honest failure: progress stays where it truly stopped and the
-  // refresh button at the bottom is the way back in.
+  // refresh button at the bottom is the way back in. One automatic
+  // cache-busted retry first — a stale chunk must not hang entry.
   window.__noorBootUnits = { ...units };
   paintBoot(true);
+  autoRetryOnce();
 });

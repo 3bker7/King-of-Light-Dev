@@ -222,6 +222,7 @@ export const CURATED = [
   'tests/v3402-entry-short-text-test.ts',
   'tests/v3403-side-return-panel-test.ts',
   'tests/v3404-sea-forest-resource-land-test.ts',
+  'tests/v3405-boot-timeout-hotel-guests-test.ts',
 ];
 
 function allLegacy() {

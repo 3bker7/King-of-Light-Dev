@@ -637,6 +637,49 @@ function SlotCard({
             الدخل من إقامات المواطنين الأثرياء ومشترياتهم
           </div>
         )}
+        {/* V3.405 owner: hotel guests by count and name, each name
+            opens the citizen's full profile. Real paid stays only;
+            zero is said plainly, never invented names. */}
+        {themeId === 'hotel' && gameState && (() => {
+          const guests = (gameState.hotelGuests ?? [])
+            .filter((g) => g.cubeId === cube.id && g.slot === slot)
+            .slice(-20)
+            .reverse();
+          const seen = new Set<number>();
+          const unique = guests.filter((g) => {
+            if (seen.has(g.citizenId)) return false;
+            seen.add(g.citizenId);
+            return true;
+          });
+          return (
+            <div className="p-2 rounded-lg bg-[#14524A]/5 border border-[#14524A]/15 space-y-1 mt-1">
+              <div className="text-[10px] font-bold text-[#14524A]">
+                المستأجرون هنا: {unique.length}
+              </div>
+              {unique.length === 0 ? (
+                <div className="text-[11px] font-bold text-[#6F5C43]">
+                  مفيش مستأجرين دلوقتي — صفر إقامة مدفوعة مسجلة هنا.
+                </div>
+              ) : unique.map((g) => {
+                const citizen = gameState.citizens.find((c) => c.id === g.citizenId);
+                if (!citizen) return null;
+                return (
+                  <div key={g.citizenId} className="flex items-center justify-between gap-2 text-xs">
+                    {onSelectCitizen ? (
+                      <button type="button" onClick={() => onSelectCitizen(citizen.id)}
+                        className="font-extrabold text-[#14524A] underline decoration-dotted underline-offset-4">
+                        {citizen.name}
+                      </button>
+                    ) : <span className="font-extrabold">{citizen.name}</span>}
+                    <span className="text-[11px] font-bold text-[#6F5C43]">
+                      دفع {g.paidSilver} فضة — شهر {g.month + 1}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          );
+        })()}
       </div>
 
       {/* Chain Step 3, element 0: herd choice — the kind this pasture

@@ -330,6 +330,7 @@ export interface MonthlyProcessorInput {
    *  threaded the same way (culture is echoed untouched — no system
    *  in this step records or reads it). */
   decisionLog?: DecisionRecord[];
+  hotelGuests?: import('./types').HotelGuestRecord[];
   /** Chain Step 5: the citizen-learning wiring switch, threaded the
    *  same way (absent = OFF = the pre-wiring month bit-for-bit). */
   citizenLearningEnabled?: boolean;
@@ -432,6 +433,7 @@ export interface MonthlyProcessorResult {
   shareOffers: ShareOffer[];
   /** Chain Step 3 (Step-5 hooks): hook state after this month. */
   decisionLog: DecisionRecord[];
+  hotelGuests: import('./types').HotelGuestRecord[];
   cultureVector: CultureVector;
   cultureLedger: CultureEvidenceLedger;
   /** Chain Step 3, element 7 (Mizan م7): the snapshot ring after this
@@ -753,6 +755,8 @@ export function runMonthlyProcessor(
   let decisionLog: DecisionRecord[] = sanitizeDecisionLogOnHydrate(
     input.decisionLog
   );
+  let hotelGuests: import('./types').HotelGuestRecord[] =
+    Array.isArray(input.hotelGuests) ? [...input.hotelGuests] : [];
   const mpCulture = sanitizeCultureOnHydrate(
     input.cultureVector,
     input.cultureLedger
@@ -1808,6 +1812,9 @@ export function runMonthlyProcessor(
   // log through the same single write point.
   if (spendRes.decisionRecords && spendRes.decisionRecords.length > 0) {
     decisionLog = appendDecisionLog(decisionLog, spendRes.decisionRecords);
+  }
+  if (spendRes.hotelGuests && spendRes.hotelGuests.length > 0) {
+    hotelGuests = [...hotelGuests, ...spendRes.hotelGuests].slice(-200);
   }
   citizenWealth = spendRes.citizenWealth;
   palaceOfPeople = spendRes.palaceOfPeople;
@@ -3224,6 +3231,7 @@ export function runMonthlyProcessor(
     assetShares,
     shareOffers,
     decisionLog,
+    hotelGuests,
     cultureVector,
     cultureLedger,
     mizanSnapshots,

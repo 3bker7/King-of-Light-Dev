@@ -37,7 +37,7 @@ const check = (n: string, c: boolean, d = '') => {
   console.log(`${c ? 'ok' : 'FAIL'} - ${n}${c ? '' : ' ' + d}`);
 };
 
-check('version stamped V3.338', GAME_VERSION === 'V3.404', GAME_VERSION);
+check('version stamped V3.338', GAME_VERSION === 'V3.405', GAME_VERSION);
 check('investment numbers unchanged',
   SELF_CONTRIBUTION_SHARE === 0.65 &&
   LAND_REQUEST_EXPIRY_MONTHS === 6 &&

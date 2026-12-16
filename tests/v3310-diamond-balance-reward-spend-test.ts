@@ -18,7 +18,7 @@ import {
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.404', `version stamped V3.313 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.405', `version stamped V3.313 (${GAME_VERSION})`);
 
 // Balance: shown even at zero, cleaned exactly like the save boundary.
 const zero = diamondBalanceView(undefined);

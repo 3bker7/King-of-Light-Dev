@@ -200,6 +200,8 @@ export interface CitizenSpendingResult {
    *  decisions, for the caller to write through the single decision
    *  log write point (priors.appendDecisionLog). */
   decisionRecords?: DecisionRecord[];
+  /** V3.405: hotel stays paid this month (record only). */
+  hotelGuests?: import('./types').HotelGuestRecord[];
   /** Chain Step 3, element 7 (B23): the month's household shopping
    *  trips — who went, to which point of sale, what was carried home,
    *  and the family's internal funding transfers (head → wife). */
@@ -570,6 +572,7 @@ export function runCitizenSpending(
   // Step-5 hook 1: mood-gated leisure decisions collected here and
   // returned for the caller's single-write-point decision log.
   const decisionRecords: DecisionRecord[] = [];
+  const hotelGuests: import('./types').HotelGuestRecord[] = [];
   // Chain Step 5 (D1): the deciding factors of an evaluated venue
   // choice, keyed by citizen — consumed by applyLeisureSpend when
   // the chosen visit actually lands (wiring ON only; stays empty
@@ -1340,6 +1343,12 @@ export function runCitizenSpending(
     };
 
     goldSlice = nextSlice;
+    if (venue.themeId === 'hotel') {
+      hotelGuests.push({
+        citizenId, cubeId: venue.cubeId, slot: venue.slot,
+        month: currentMonth, paidSilver: spend,
+      });
+    }
     venue.remainingCap -= 1;
     totalCitizenSpent += spend;
     stats.leisureSink += sinkShare;
@@ -2142,6 +2151,7 @@ export function runCitizenSpending(
     importedFoodUnits,
     chains: nextChains ?? undefined,
     decisionRecords,
+    hotelGuests,
     foodTrips,
     shopSalesByCube,
   };
