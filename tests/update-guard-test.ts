@@ -132,7 +132,11 @@ async function main() {
     check('(d) busy: reload deferred', h.reloads() === 0, `reloads=${h.reloads()}`);
     check('(d) busy: change remembered as pending', h.guard.hasPendingUpdate() === true);
     h.state.busy = false;
-    await h.guard.check(); // next interval tick / visibility return
+    await h.guard.check(); // V3.408: interval tick mid-play never reloads
+    check('(d) clear mid-play: still no reload', h.reloads() === 0, `reloads=${h.reloads()}`);
+    h.guard.onHidden();
+    h.advance(2 * 3600_000);
+    await h.guard.onVisible(); // return from long hide earns it
     check('(d) clear: deferred reload fires exactly once', h.reloads() === 1, `reloads=${h.reloads()}`);
     check('(d) clear: pending consumed', h.guard.hasPendingUpdate() === false);
   }

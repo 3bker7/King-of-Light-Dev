@@ -225,6 +225,7 @@ export const CURATED = [
   'tests/v3405-boot-timeout-hotel-guests-test.ts',
   'tests/v3406-badge-zoom-paving-test.ts',
   'tests/v3407-person-tap-opens-card-test.ts',
+  'tests/v3408-no-reload-mid-play-test.ts',
 ];
 
 function allLegacy() {

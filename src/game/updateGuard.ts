@@ -38,7 +38,7 @@
 
 /** Plain owner-facing version (2026-12-10: «خلي الاصدار برقم عادي زي V1.1»).
  *  Bundle stamp stays internal for the update guard only. */
-export const GAME_VERSION = 'V3.407';
+export const GAME_VERSION = 'V3.408';
 
 /** Hidden longer than this before a visibility-return check runs. */
 export const UPDATE_GUARD_HIDDEN_THRESHOLD_MS = 5 * 60_000;
@@ -88,7 +88,16 @@ export type UpdateGuardCheckResult =
   | 'disabled';
 
 export interface UpdateGuard {
-  check: () => Promise<UpdateGuardCheckResult>;
+  /**
+   * V3.408 (Instinct session 2026-12-16): the page reloaded itself
+   * to the entry screen mid-play at 8:44, 8:54 and 8:57 — every
+   * deploy landed while he played, and the 60s periodic check
+   * reloaded on the spot. A deploy must never interrupt play:
+   * periodic/boot checks only RECORD a pending update; the reload
+   * happens on return from a long hide (the original stale-tab
+   * defect), or not at all in this session.
+   */
+  check: (allowReload?: boolean) => Promise<UpdateGuardCheckResult>;
   onHidden: () => void;
   onVisible: () => Promise<UpdateGuardCheckResult | null>;
   hasPendingUpdate: () => boolean;
@@ -100,7 +109,7 @@ export function createUpdateGuard(deps: UpdateGuardDeps): UpdateGuard {
   let pendingStamp: string | null = null;
   let hiddenAt: number | null = null;
 
-  async function check(): Promise<UpdateGuardCheckResult> {
+  async function check(allowReload = false): Promise<UpdateGuardCheckResult> {
     if (reloaded) return 'reloaded';
     if (!deps.runningStamp) return 'disabled';
     if (inFlight) return 'failed';
@@ -126,6 +135,7 @@ export function createUpdateGuard(deps: UpdateGuardDeps): UpdateGuard {
         // stamp) will clear this.
         return 'deferred';
       }
+      if (!allowReload) return 'deferred'; // mid-play: never interrupt
       if (deps.isBusy()) return 'deferred';
       if (deps.flushBeforeReload) {
         let flushed = false;
@@ -156,14 +166,13 @@ export function createUpdateGuard(deps: UpdateGuardDeps): UpdateGuard {
     async onVisible() {
       const wasHiddenAt = hiddenAt;
       hiddenAt = null;
-      if (wasHiddenAt === null) {
-        // No recorded hidden period (e.g. installed while visible):
-        // pending deferred update justifies a check.
-        return pendingStamp ? check() : null;
-      }
+      if (wasHiddenAt === null) return null;
       const hiddenFor = deps.now() - wasHiddenAt;
-      if (hiddenFor >= UPDATE_GUARD_HIDDEN_THRESHOLD_MS || pendingStamp) {
-        return check();
+      // Only a long absence earns the reload (stale-tab defect);
+      // a short hide returns to the same session untouched, even
+      // with an update pending.
+      if (hiddenFor >= UPDATE_GUARD_HIDDEN_THRESHOLD_MS) {
+        return check(true);
       }
       return null;
     },
@@ -252,10 +261,10 @@ export function installUpdateGuard(
       void guard.onVisible();
     }
   });
-  // Owner 2026-12-10 09:21: a fix had landed on Cloudflare minutes
-  // earlier but the open tab still showed the old behaviour — the
-  // 15-minute cadence left stale tabs running stale code. Check at
-  // boot and every minute; the entry HTML is ~1 KB, no-store.
+  // V3.408: check at boot and every minute to RECORD a pending
+  // update, but never reload mid-play (Instinct: three forced
+  // reloads to the entry screen in one session, one per deploy).
+  // The reload waits for return from a long hide.
   void guard.check();
   window.setInterval(() => {
     void guard.check();

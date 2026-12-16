@@ -52,10 +52,14 @@ const paintBoot = (failed = false) =>
     <BootFirstScreen units={{ ...units }} tipText={tip?.text ?? null} failed={failed} />,
   );
 
-// V3.405 owner hang, second gate: a hung dynamic import or phased
-// init never rejects, so catch alone shows nothing. Race the whole
-// boot against 8s; on timeout show the honest failed screen and
-// auto-retry ONCE cache-busted (same flag as the index watchdog).
+// V3.405 owner hang, second gate: a hung dynamic import never
+// rejects, so catch alone shows nothing. Race the IMPORT against
+// 8s; on timeout show the honest failed screen and auto-retry
+// ONCE cache-busted (same flag as the index watchdog).
+// V3.408 (Instinct session): racing the WHOLE boot false-fired —
+// phased init legitimately takes >8s on a slow device (his entry
+// measured 17-32s), so the page reloaded itself to entry mid-boot.
+// Init paints real progress per phase; it is not raced.
 // Local save is never deleted and no cloud state is touched here.
 const BOOT_TIMEOUT_MS = 8000;
 function bootTimeout(): Promise<never> {
@@ -82,9 +86,9 @@ async function bootInner() {
   units.screen = true;
   paintBoot();
 
-  const [{ default: App }, { initializeGamePhased }] = await Promise.all([
-    import('./App.tsx'),
-    import('./game/initializeGame'),
+  const [{ default: App }, { initializeGamePhased }] = await Promise.race([
+    Promise.all([import('./App.tsx'), import('./game/initializeGame')]),
+    bootTimeout(),
   ]);
   units.app = true;
   paintBoot();
@@ -102,7 +106,7 @@ async function bootInner() {
   try { sessionStorage.removeItem('noor:boot-retry'); } catch { /* best effort */ }
 }
 
-Promise.race([bootInner(), bootTimeout()]).catch(() => {
+bootInner().catch(() => {
   // Honest failure: progress stays where it truly stopped and the
   // refresh button at the bottom is the way back in. One automatic
   // cache-busted retry first — a stale chunk must not hang entry.

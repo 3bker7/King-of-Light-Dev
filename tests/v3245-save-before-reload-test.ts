@@ -43,7 +43,7 @@ let failWrites = false;
 };
 
 async function main() {
-  check('version stamped V3.292', GAME_VERSION === 'V3.407', GAME_VERSION);
+  check('version stamped V3.292', GAME_VERSION === 'V3.408', GAME_VERSION);
 
   // ---------- saveGameToStorage reports the truth ----------
   store.clear();
@@ -97,7 +97,7 @@ async function main() {
       isBusy: () => false,
       now: () => 3_000,
     });
-    const result = await guard.check();
+    const result = await guard.check(true);
     check('update: guard reloaded after flush', result === 'reloaded', result);
     check('update: flush ran before reload',
       events.join(',') === 'flush,reload', events.join(','));
@@ -126,13 +126,13 @@ async function main() {
       now: () => 5_000,
     });
     failWrites = true;
-    const blocked = await guard.check();
+    const blocked = await guard.check(true);
     check('failed flush: reload blocked (deferred)', blocked === 'deferred', blocked);
     check('failed flush: zero reloads', reloads === 0, `reloads=${reloads}`);
     check('failed flush: update stays pending for retry',
       guard.hasPendingUpdate() === true);
     failWrites = false;
-    const retried = await guard.check();
+    const retried = await guard.check(true);
     check('repaired storage: next check flushes and reloads once',
       retried === 'reloaded' && reloads === 1 && flushes === 2,
       `result=${retried} reloads=${reloads} flushes=${flushes}`);
