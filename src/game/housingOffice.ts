@@ -7,6 +7,7 @@ import {
   getOwnedHouseUnits,
 } from './citizens';
 import { addCitizenMemory } from './personality';
+import { computeEmploymentCounts } from './workerCounts';
 import type { Citizen, Cube, OfficeFax, PoliceRecord } from './types';
 
 export interface HousingQueueItem {
@@ -36,6 +37,16 @@ export function getHousingQueue(
   const byId = new Map<number, Citizen>();
   for (const c of citizens) byId.set(c.id, c);
 
+  // V3.347: the employed priority bonus reads the one employment
+  // source (computeEmploymentCounts registeredIds) whenever cubes
+  // are known — a stale job record (demolished/repurposed seat,
+  // wrong slot/theme, private employer gone) no longer earns +25
+  // or the «يعمل» label. Without cubes the seat cannot be
+  // validated, so the bare record is all that can be read; every
+  // real consumer (view, allocation, arrival camp) passes cubes.
+  const registeredIds = cubes
+    ? computeEmploymentCounts(cubes, citizens, totalMonths).registeredIds
+    : null;
   const headIds = getHousedHouseholdHeadIds(citizens, totalMonths);
   const visitedIds = new Set<number>();
   const queue: HousingQueueItem[] = [];
@@ -75,9 +86,11 @@ export function getHousingQueue(
         : (cReq ?? sReq ?? totalMonths);
 
     const waitingMonths = Math.max(0, totalMonths - requestMonth);
-    const employed =
-      primary.jobCubeId !== null ||
-      (partner !== null && partner.jobCubeId !== null);
+    const employed = registeredIds
+      ? registeredIds.has(primary.id) ||
+        (partner !== null && registeredIds.has(partner.id))
+      : primary.jobCubeId !== null ||
+        (partner !== null && partner.jobCubeId !== null);
     const married = partner !== null;
 
     // Count actual dependent children of primary/partner (never siblings in parents' house)
@@ -391,7 +404,7 @@ export function runHousingOffice(
 
   // Process sequentially against LIVE capacity & LIVE queue
   while (true) {
-    const queue = getHousingQueue(next, totalMonths);
+    const queue = getHousingQueue(next, totalMonths, cubes);
     if (queue.length === 0) break;
 
     const top = queue[0];
@@ -464,7 +477,7 @@ export function runHousingOffice(
 
   // Element 4.4: Palace Fax — at most one housing fax per month
   let faxesSent = 0;
-  const remainingQueue = getHousingQueue(next, totalMonths);
+  const remainingQueue = getHousingQueue(next, totalMonths, cubes);
   if (remainingQueue.length > 0) {
     const maxWaiting = remainingQueue.reduce(
       (m, q) => Math.max(m, q.waitingMonths),

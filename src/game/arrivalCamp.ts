@@ -91,13 +91,14 @@ export function pickCampCubeId(
  */
 export function getUnhousedQueueApplicantIds(
   citizens: Citizen[],
-  totalMonths: number
+  totalMonths: number,
+  cubes?: Cube[]
 ): number[] {
   const byId = new Map<number, Citizen>();
   for (let i = 0; i < citizens.length; i++) {
     byId.set(citizens[i].id, citizens[i]);
   }
-  const queue = getHousingQueue(citizens, totalMonths);
+  const queue = getHousingQueue(citizens, totalMonths, cubes);
   const unhousedIds: number[] = [];
   for (let i = 0; i < queue.length; i++) {
     const applicant = byId.get(queue[i].applicantId);
@@ -129,7 +130,7 @@ export function syncArrivalCamp(
   currentCampCubeId: number | null,
   embassyCubeIds?: ReadonlySet<number>
 ): SyncArrivalCampResult {
-  const unhousedIds = getUnhousedQueueApplicantIds(citizens, totalMonths);
+  const unhousedIds = getUnhousedQueueApplicantIds(citizens, totalMonths, cubes);
   const hasUnhoused = unhousedIds.length > 0;
   const cubeId = pickCampCubeId(
     cubes,

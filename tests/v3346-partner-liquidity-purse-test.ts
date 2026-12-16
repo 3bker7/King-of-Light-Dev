@@ -1,4 +1,4 @@
-// V3.346 — partner liquidity mismatch proven by execution
+// V3.347 — partner liquidity mismatch proven by execution
 // (2026-12-16, ChatGPT code review): pickRichPartner and the
 // investment view judge a citizen partner by his whole purse
 // (purseGold: gold wealth + wage silver, V3.131) and the approval
@@ -22,7 +22,7 @@ const check = (n: string, c: boolean, d = '') => {
   console.log(`${c ? 'ok' : 'FAIL'} - ${n}${c ? '' : ' ' + d}`);
 };
 
-check('version stamped V3.346', GAME_VERSION === 'V3.346', GAME_VERSION);
+check('version stamped V3.347', GAME_VERSION === 'V3.347', GAME_VERSION);
 
 const s: any = createFreshGameState(3);
 const cubes0 = s.cubes.map((c: any) =>
@@ -84,7 +84,7 @@ check('deduction spends the judged purse, reserve left standing',
 
 // Silver above the fraction cap is not spendable liquidity:
 // wageSilver is a 0-99 fraction (hydrate caps 99.5, purseAdd caps
-// the same when spending). Before V3.346 purseGold counted 5000
+// the same when spending). Before V3.347 purseGold counted 5000
 // wage silver as +50 gold, so the view displayed this partner
 // eligible while the wealth-only approval gate blocked him — and
 // had approval passed, the capped deduction would have drained

@@ -26,7 +26,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.346', `version stamped V3.342 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.347', `version stamped V3.342 (${GAME_VERSION})`);
 
 const T = Date.UTC(2026, 11, 15, 12);
 const MONTH = 100;
