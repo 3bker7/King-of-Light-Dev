@@ -191,6 +191,7 @@ export const CURATED = [
   'tests/v3373-founding-toast-no-infinity-test.ts',
   'tests/v3373-alert-badge-tap-test.ts',
   'tests/v3374-tap-target-accuracy-test.ts',
+  'tests/v3375-ledger-reconciliation-gap-test.ts',
 ];
 
 function allLegacy() {

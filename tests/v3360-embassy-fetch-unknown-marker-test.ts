@@ -26,7 +26,7 @@ const ok = (c: boolean, n: string, extra = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, extra));
 };
 
-ok(GAME_VERSION === 'V3.374', 'version stamped V3.360', GAME_VERSION);
+ok(GAME_VERSION === 'V3.375', 'version stamped V3.360', GAME_VERSION);
 
 const fresh = createFreshGameState();
 const agreement: any = {

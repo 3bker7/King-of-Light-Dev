@@ -32,8 +32,20 @@ export function isTreasuryLedgerEntry(
 ): boolean {
   if (!entry) return false;
   if (entry.kind === 'palace_funding') return true;
-  return typeof entry.labelAr === 'string' &&
-    entry.labelAr.includes(ACCOUNT_LABELS_AR.treasury);
+  if (typeof entry.labelAr !== 'string') return false;
+  if (entry.labelAr.includes(ACCOUNT_LABELS_AR.treasury)) return true;
+  // V3.375: three treasury credits whose legacy labels never named
+  // the treasury, so the recorded net ignored money that really
+  // moved (Instinct's constant +841 gold 31 silver gap). Recognise
+  // the exact legacy shapes so existing saves reconcile again.
+  // The upkeep duplicate ('صيانة المباني والمرافق') is deliberately
+  // absent: transferGold already booked that movement.
+  return (
+    (entry.kind === 'trade' &&
+      entry.labelAr.startsWith('تصدير فائض حقيقي للممالك المجاورة')) ||
+    (entry.kind === 'shop' && entry.labelAr === 'ضرائب أعمال خاصة') ||
+    (entry.kind === 'fine' && entry.labelAr === 'غرامات سرقة مضبوطة')
+  );
 }
 
 export interface GoldStateSlice {

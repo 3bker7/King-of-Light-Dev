@@ -1721,7 +1721,7 @@ export function runMonthlyProcessor(
     }
   }
   if (businessTaxCollected > 0) {
-    pushLedger('shop', businessTaxCollected, 'ضرائب أعمال خاصة');
+    pushLedger('shop', businessTaxCollected, 'المواطنون ← خزينة المملكة — ضرائب أعمال خاصة');
   }
 
   // (i0) Chain Step 3, element 7 (Mizan م3): the living allowance —
@@ -1850,10 +1850,15 @@ export function runMonthlyProcessor(
     importUnits = tradeRes.importUnits;
     tradeSoldVolumes = tradeRes.soldVolumes;
     tradeBoughtVolumes = tradeRes.boughtVolumes;
-    if (tradeRes.exportSilver > 0) {
-      pushLedger('trade', exportRevenueGold, tradeRes.demand.lastTradeAr);
-    } else if (tradeRes.importSilver > 0) {
-      pushLedger('trade', -importCostGold, tradeRes.demand.lastTradeAr);
+    if (tradeRes.exportSilver > 0 || tradeRes.importSilver > 0) {
+      // V3.375: one NET row naming the treasury. The old export-only
+      // row hid the import cost and, lacking the treasury name, was
+      // excluded from the recorded net entirely.
+      pushLedger(
+        'trade',
+        exportRevenueGold - importCostGold,
+        `الممالك المجاورة ⇄ خزينة المملكة — صافي تجارة الشهر: ${tradeRes.demand.lastTradeAr}`
+      );
     }
   }
 
@@ -2316,7 +2321,7 @@ export function runMonthlyProcessor(
   }
   if (classRes.treasuryGain > 0) {
     gold += classRes.treasuryGain;
-    pushLedger('fine', classRes.treasuryGain, 'غرامات سرقة مضبوطة');
+    pushLedger('fine', classRes.treasuryGain, 'المواطنون ← خزينة المملكة — غرامات سرقة مضبوطة');
   }
   citizenWealth = sumCitizenWealth(citizens);
   lastMonthStats.theftsAttempted = classRes.theftsAttempted;
