@@ -225,6 +225,12 @@ import {
 import { purseValueSilver } from './game/silver';
 import { STRINGS } from './game/strings';
 import {
+  lastPanelLabelAr,
+  panelJustClosed,
+  sideReturnVisible,
+  type LastPanel,
+} from './game/lastPanel';
+import {
   getEffectiveBuyPrice,
   getSellPrice,
 } from './game/economy';
@@ -560,6 +566,29 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const [pulsingTheme, setPulsingTheme] = useState<ThemeId | null>(null);
   const [objectivesOpen, setObjectivesOpen] = useState(false);
   const [provincesOpen, setProvincesOpen] = useState(false);
+  // V3.403 owner law: remember the last large panel that closed so
+  // the fixed side button can return to it («زر في جانب احتياطي»).
+  const [lastPanel, setLastPanel] = useState<LastPanel | null>(null);
+  const prevPanelsRef = useRef({ objectivesOpen, provincesOpen, openBuildCategory });
+  useEffect(() => {
+    const closed = panelJustClosed(prevPanelsRef.current, {
+      objectivesOpen,
+      provincesOpen,
+      openBuildCategory,
+    });
+    prevPanelsRef.current = { objectivesOpen, provincesOpen, openBuildCategory };
+    if (closed) setLastPanel(closed);
+  }, [objectivesOpen, provincesOpen, openBuildCategory]);
+  const handleSideReturn = () => {
+    if (!lastPanel) return;
+    if (lastPanel.kind === 'objectives') {
+      if (!objectivesOpen) handleToggleObjectives();
+    } else if (lastPanel.kind === 'provinces') {
+      if (!provincesOpen) handleToggleProvinces();
+    } else {
+      handleToggleCategory(lastPanel.category);
+    }
+  };
 
   const [inspectorTab, setInspectorTab] = useState<'info' | 'bourse'>('info');
   const [bourseModalOpen, setBourseModalOpen] = useState(false);
@@ -4292,6 +4321,25 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           )}
         </div>
       )}
+
+      {/* V3.403: side backup return to the last large panel closed.
+          Fixed on the left edge, small, never blocks the map centre
+          or the build rail; hidden when there is nowhere to return. */}
+      {sideReturnVisible(lastPanel, {
+        objectivesOpen,
+        provincesOpen,
+        openBuildCategory,
+      }) &&
+        lastPanel && (
+          <button
+            type="button"
+            onClick={handleSideReturn}
+            aria-label={`ارجع إلى ${lastPanelLabelAr(lastPanel)}`}
+            className="fixed left-0 top-1/2 z-40 -translate-y-1/2 rounded-r-2xl border border-l-0 border-[#C9962E] bg-[#14524A] px-2 py-3 text-[11px] font-extrabold text-[#FBF3DF] shadow-lg [writing-mode:vertical-rl]"
+          >
+            ↩ ارجع: {lastPanelLabelAr(lastPanel)}
+          </button>
+        )}
 
       {/* Main Viewport: Desktop RTL Right=56px Icon Rail + Full-Bleed Map; Mobile Full-Bleed Map + 56px Bottom Icon Bar */}
       <div className="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden relative">

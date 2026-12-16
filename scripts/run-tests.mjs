@@ -220,6 +220,7 @@ export const CURATED = [
   'tests/v3400-collect-success-never-merges-test.ts',
   'tests/v3401-share-success-named-test.ts',
   'tests/v3402-entry-short-text-test.ts',
+  'tests/v3403-side-return-panel-test.ts',
 ];
 
 function allLegacy() {
