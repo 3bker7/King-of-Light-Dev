@@ -2543,6 +2543,12 @@ export interface AwayReportData {
     shieldFloor: number;
     shieldUntilDay: number;
     goldDelta: number;
+    /** V3.358: treasury silver movement over the window (the purse
+     *  fraction beside goldDelta), and the net arrears change in
+     *  exact silver including the silver arrears pool — negative
+     *  when old arrears were paid down. Optional for old reports. */
+    silverDelta?: number;
+    arrearsDeltaSilver?: number;
     reputationDelta: number;
   };
 }

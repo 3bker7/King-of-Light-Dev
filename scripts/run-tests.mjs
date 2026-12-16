@@ -173,6 +173,7 @@ export const CURATED = [
   'tests/v3355-invite-code-palace-grant-test.ts',
   'tests/v3356-challenge-goal-nature-test.ts',
   'tests/v3357-bank-collateral-sale-value-test.ts',
+  'tests/v3358-absence-wage-reconciliation-test.ts',
 ];
 
 function allLegacy() {

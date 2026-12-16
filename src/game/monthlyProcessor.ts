@@ -446,6 +446,11 @@ export interface MonthlyProcessorResult {
   deaths: DeceasedRecord[];
   ledgerItems: LedgerEntry[];
   paid: number;
+  /** V3.358: silver this boundary settlement itself paid (monthly
+   *  advance, or the arrears retry in live-daily mode). Excludes the
+   *  month's accumulated daily wages, which were already paid day by
+   *  day — the absence report must not count them twice. */
+  boundaryPaidSilver: number;
   unheldSlots: number;
   citizenSpentTotal: number;
   importedFoodUnits: number;
@@ -3223,6 +3228,7 @@ export function runMonthlyProcessor(
     deaths: deathRes.deaths,
     ledgerItems,
     paid,
+    boundaryPaidSilver: wageRes.paidSilver,
     salarySystem,
     kingsCoin: kingsCoinState,
     scenario: scenarioState,

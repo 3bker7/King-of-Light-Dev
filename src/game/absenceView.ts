@@ -6,8 +6,10 @@
 // at return, not a live server running while the game is closed;
 // time beyond the declared 90-kingdom-day cap is not settled at
 // all; the shield caps satisfaction shrink and freezes monthly
-// family exits, but never prevents deaths; and the gold delta is
-// treasury gold only, with the silver purse not in this report.
+// family exits, but never prevents deaths. V3.358: the money
+// line names treasury gold AND silver movement, boundary payroll
+// alone (never the daily wages a second time), and the net
+// arrears change in exact silver.
 import { ABSENCE_MAX_SECONDS } from './absenceClock';
 import { formatSilverAr } from './silver';
 import { formatDurationArabic } from './strings';
@@ -75,14 +77,24 @@ export function absenceTimeShieldSettlementView(
     ? `التسوية: إنتاج محسوب ${formatDurationArabic(absence.productionSeconds)}، وتسويات يومية ${absence.dailySettlements} وشهرية ${absence.monthlySettlements} بترتيبها الزمني، مش رقم ثابت مضروب في الأيام. الإنتاج ما وقفش بعد 12 ساعة، وأفعال الملك وصفقات العالم الخارجي ما اتنفذتش أثناء الغياب.`
     : 'التسوية: أعداد التسويات اليومية والشهرية غير معروفة في التقرير ده.';
   const moneyLine = absence
-    ? `الفلوس: ذهب الخزينة ${absence.goldDelta >= 0 ? '+' : ''}${absence.goldDelta} ذهب، وده ذهب الخزينة بس وحركة فضة الخزينة مش في التقرير ده. ${
+    ? `الفلوس: ذهب الخزينة ${absence.goldDelta >= 0 ? '+' : ''}${absence.goldDelta} ذهب${
+        typeof absence.silverDelta === 'number'
+          ? ` وفضة الخزينة ${absence.silverDelta >= 0 ? '+' : ''}${absence.silverDelta} فضة`
+          : '، وحركة فضة الخزينة مش في التقرير القديم ده'
+      }. ${
         absence.dailyWagePaidSilver > 0
           ? `أجور يومية مدفوعة ${formatSilverAr(absence.dailyWagePaidSilver)}.`
           : 'مفيش أجور يومية مدفوعة في التقرير ده.'
-      }${report.payrollPaid > 0 ? ` رواتب حدود الشهور ${report.payrollPaid} ذهب.` : ''}${
-        report.arrearsAdded > 0
-          ? ` متأخرات رواتب زادت ${report.arrearsAdded} ذهب.`
-          : ''
+      }${report.payrollPaid > 0 ? ` دفعات حدود الشهور وحدها ${report.payrollPaid} ذهب، من غير إعادة حساب الأجور اليومية.` : ''}${
+        typeof absence.arrearsDeltaSilver === 'number'
+          ? absence.arrearsDeltaSilver > 0
+            ? ` صافي متأخرات الرواتب زاد ${formatSilverAr(absence.arrearsDeltaSilver)}.`
+            : absence.arrearsDeltaSilver < 0
+              ? ` صافي متأخرات الرواتب نقص ${formatSilverAr(-absence.arrearsDeltaSilver)} (اتسدد من القديم).`
+              : ' صافي متأخرات الرواتب ما اتغيرش.'
+          : report.arrearsAdded > 0
+            ? ` متأخرات رواتب زادت ${report.arrearsAdded} ذهب.`
+            : ''
       }${absence.chainTradeQty > 0 ? ` صفقات سلاسل ${absence.chainTradeQty}.` : ''} السمعة ${absence.reputationDelta >= 0 ? '+' : ''}${absence.reputationDelta}.`
     : 'الفلوس: حركة الذهب والأجور غير معروفة في التقرير ده.';
   const shieldLine = absence

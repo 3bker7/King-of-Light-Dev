@@ -99,12 +99,17 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
             </div>
           )}
 
-          {/* Offline arrears warning if treasury ran short */}
-          {report.arrearsAdded > 0 && (
+          {/* Offline arrears warning: net change in exact silver
+              (V3.358), so silver-pool arrears are never silent. */}
+          {((report.absence?.arrearsDeltaSilver ?? 0) > 0 ||
+            (report.absence?.arrearsDeltaSilver === undefined &&
+              report.arrearsAdded > 0)) && (
             <div className="flex items-center gap-2 p-2.5 rounded-xl bg-[#FBE2DF] border border-[#E5ABA3] font-bold text-[#8E2A1F]">
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>
-                متأخرات رواتب أثناء غيابك: {report.arrearsAdded} ذهب
+                {typeof report.absence?.arrearsDeltaSilver === 'number'
+                  ? `صافي متأخرات الرواتب زاد أثناء غيابك: ${report.absence.arrearsDeltaSilver} فضة`
+                  : `متأخرات رواتب أثناء غيابك: ${report.arrearsAdded} ذهب`}
               </span>
             </div>
           )}

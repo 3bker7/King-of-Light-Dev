@@ -1,4 +1,4 @@
-// V3.357 — bank collateral valuation at default: the default sale
+// V3.358 — bank collateral valuation at default: the default sale
 // and the buyback ask price the SAME land+building value the loan
 // was granted against. Before: a mosque pledged at 295 secured a
 // 295 qard hasan, sold at bare-land 45 on the third miss, left a
@@ -25,7 +25,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
   else { failures++; console.error(`  FAIL — ${label}`, extra ?? ''); }
 }
 
-ok(GAME_VERSION === 'V3.357', `version stamped V3.357 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.358', `version stamped V3.358 (${GAME_VERSION})`);
 
 const T0 = 1_700_000_000_000;
 const fresh = createFreshGameState(T0, T0, undefined, true, undefined, true);

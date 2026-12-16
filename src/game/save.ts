@@ -1400,6 +1400,9 @@ export function simulateOfflineProgress(
   const pricesBeforeAway = { ...nextPrices };
   const resourcesProduced: Partial<Record<TradedResourceKey, number>> = {};
   const startGold = nextGold;
+  const startTreasurySilver = nextTreasurySilver;
+  const startArrearsSilver =
+    startArrears * 100 + (nextSalarySystem.unpaidSilver ?? 0);
   const startReputation = nextReputation;
   let nextLivePressure: Partial<Record<TradedResourceKey, number>> = {};
   if (saved.livePressure && typeof saved.livePressure === 'object') {
@@ -1782,7 +1785,11 @@ export function simulateOfflineProgress(
       );
     }
 
-    payrollPaid += mp.paid;
+    // V3.358: boundary settlement only. mp.paid in live-daily mode
+    // also carries the month's accumulated daily wages, which this
+    // report already names in dailyWagePaidSilver — counting both
+    // showed the same wages twice as «رواتب حدود الشهور».
+    payrollPaid += mp.boundaryPaidSilver / 100;
     births += mp.summary.births;
     cvsFiled += mp.summary.cvsFiled;
     marriages += mp.summary.marriages;
@@ -2681,6 +2688,11 @@ export function simulateOfflineProgress(
             shieldFloor: returnShieldFloor,
             shieldUntilDay: returnShieldUntilDay,
             goldDelta: cleanAmount(nextGold) - startGold,
+            silverDelta: nextTreasurySilver - startTreasurySilver,
+            arrearsDeltaSilver:
+              nextArrears * 100 +
+              (nextSalarySystem.unpaidSilver ?? 0) -
+              startArrearsSilver,
             reputationDelta: Math.round(nextReputation - startReputation),
           },
         }

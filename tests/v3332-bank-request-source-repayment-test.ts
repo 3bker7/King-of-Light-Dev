@@ -3,7 +3,7 @@
 // Bank itself. The loan's source is the palace's actual gold; the
 // monthly installment is taken whole from treasury gold or missed
 // whole; three misses sell pledged land at the same land-plus-
-// building collateral value (V3.357); absence defers with no
+// building collateral value (V3.358); absence defers with no
 // miss and no sale; the bank's bourse trades are its own acts.
 // No numbers changed.
 import { readFileSync } from 'node:fs';
@@ -25,7 +25,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
   else { failures++; console.error(`  FAIL — ${label}`, extra ?? ''); }
 }
 
-ok(GAME_VERSION === 'V3.357', `version stamped V3.333 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.358', `version stamped V3.333 (${GAME_VERSION})`);
 
 const T0 = 1_700_000_000_000;
 const fresh = createFreshGameState(T0, T0, undefined, true, undefined, true);

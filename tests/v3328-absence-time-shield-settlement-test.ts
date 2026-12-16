@@ -22,7 +22,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
   else { failures++; console.error(`  FAIL — ${label}`, extra ?? ''); }
 }
 
-ok(GAME_VERSION === 'V3.357', `version stamped V3.329 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.358', `version stamped V3.329 (${GAME_VERSION})`);
 
 const T0 = 1_700_000_000_000;
 const HOUR = 3_600_000;
@@ -64,9 +64,10 @@ ok(text.includes('حد الغياب المعلن 90 يوم مملكة ما ات�
   text.includes('مش رقم ثابت مضروب في الأيام') &&
   text.includes('الإنتاج ما وقفش بعد 12 ساعة'),
   'cap, chronological settlement counts and production declared');
-ok(text.includes('ذهب الخزينة بس') &&
-  text.includes('حركة فضة الخزينة مش في التقرير ده'),
-  'gold delta declared treasury-gold only');
+ok(text.includes('ذهب الخزينة') &&
+  text.includes('فضة الخزينة') &&
+  !text.includes('حركة فضة الخزينة مش في التقرير ده'),
+  'gold and silver treasury movement both named (V3.358)');
 ok(text.includes('ما ينزّلش السكان أكتر من 10%') &&
   text.includes('خروج الأسر الشهري الجاهز مجمّد') &&
   text.includes('ما بيمنعش الوفيات'),
