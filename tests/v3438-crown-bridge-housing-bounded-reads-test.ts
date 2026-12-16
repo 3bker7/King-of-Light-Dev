@@ -69,8 +69,12 @@ ok(!auth.includes("getDocs(collection(services.db, 'worldKingdoms'))") &&
    auth.includes('SPAWN_WINDOW_RADII') && auth.includes('limit(columnCap)'),
   'spawn bounded windows, no whole-collection scan');
 const emb = readFileSync('src/net/worldEmbassies.ts', 'utf8');
-ok(emb.includes('limit(101)') && emb.includes('> 100) return null'),
-  'embassy bounded, saturation unknown');
+// V3.441 superseded the saturation-unknown guard with cursor
+// paging: bounded per page, complete past 100, never truncated.
+ok(emb.includes('startAfter(cursor)') &&
+   emb.includes('limit(EMBASSY_AGREEMENTS_PAGE_SIZE)') &&
+   !emb.includes('limit(101)'),
+  'embassy bounded per page, cursor-paged past 100');
 const ref = readFileSync('src/net/referral.ts', 'utf8');
 ok(ref.includes('getCountFromServer') && !ref.includes('limit(1000)'),
   'referral invited aggregate count');

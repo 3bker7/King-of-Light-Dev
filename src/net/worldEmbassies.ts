@@ -2,6 +2,8 @@ import { borderDistance, isValidCampCube } from '../game/arrivalCamp';
 import { findPalaceCube } from '../game/production';
 import { PROVINCE_COLORS } from '../game/provinces';
 import type { Cube, EmbassyPlotMarker } from '../game/types';
+import type { QueryDocumentSnapshot } from 'firebase/firestore';
+import { collectAllCursorPages } from './cursorPages';
 import { getFirebaseServices, isOnlineWorldEnabled } from './firebase';
 import { encodePalaceMoney, palaceSilver } from './marketCurrency';
 import { getWorldEpochDay } from './worldBourse';
@@ -15,6 +17,8 @@ import {
   type EmbassyStatus,
 } from './worldTypes';
 
+/** V3.441 AUD-18: page size for embassy agreement reads, not a cap. */
+export const EMBASSY_AGREEMENTS_PAGE_SIZE = 100;
 export const EMBASSY_MIN_PRICE = 100;
 export const EMBASSY_MAX_PRICE = 100000;
 export const EMBASSY_BASE_MONTHLY_FEE = 250;
@@ -839,29 +843,51 @@ export async function fetchMyEmbassyAgreements(
   try {
     const services = await getFirebaseServices();
     if (!services) return null;
-    const { collection, getDocs, limit, query, where } = await import(
-      'firebase/firestore'
-    );
+    const { collection, getDocs, limit, query, startAfter, where } =
+      await import('firebase/firestore');
     const colRef = collection(services.db, 'embassyAgreements');
-    // V3.438 AUD-18: bounded read; saturation is UNKNOWN (null), never
-    // a silently truncated list that could clear live markers.
-    const [hostSnap, guestSnap] = await Promise.all([
-      getDocs(query(colRef, where('hostUid', '==', uid), limit(101))),
-      getDocs(query(colRef, where('guestUid', '==', uid), limit(101))),
+    // V3.441 AUD-18: cursor-page BOTH sides (100/page, default
+    // document-id order, single-field equality index — no new
+    // composite index needed) until a short page proves the end.
+    // V3.438 returned UNKNOWN (null) past 100 per side; paging
+    // removes that ceiling without ever returning a silently
+    // truncated list that could clear live markers. A failed page
+    // still throws into the catch below and stays UNKNOWN.
+    const fetchSide = (field: 'hostUid' | 'guestUid') =>
+      collectAllCursorPages(
+        EMBASSY_AGREEMENTS_PAGE_SIZE,
+        async (cursor: QueryDocumentSnapshot | null) => {
+        const snap = await getDocs(
+          query(
+            colRef,
+            where(field, '==', uid),
+            ...(cursor ? [startAfter(cursor)] : []),
+            limit(EMBASSY_AGREEMENTS_PAGE_SIZE)
+          )
+        );
+          return {
+            items: snap.docs,
+            cursor: snap.docs.at(-1) ?? null,
+            docCount: snap.size,
+          };
+        }
+      );
+    const [hostDocs, guestDocs] = await Promise.all([
+      fetchSide('hostUid'),
+      fetchSide('guestUid'),
     ]);
-    if (hostSnap.size > 100 || guestSnap.size > 100) return null;
     const map = new Map<string, EmbassyAgreement>();
-    const absorb = (snap: typeof hostSnap) => {
-      snap.forEach((d) => {
+    const absorb = (docs: typeof hostDocs) => {
+      for (const d of docs) {
         const norm = normalizeEmbassyDoc(
           d.id,
           d.data() as Partial<EmbassyAgreement>
         );
         if (norm) map.set(norm.id, norm);
-      });
+      }
     };
-    absorb(hostSnap);
-    absorb(guestSnap);
+    absorb(hostDocs);
+    absorb(guestDocs);
     return Array.from(map.values()).sort(
       (a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0)
     );

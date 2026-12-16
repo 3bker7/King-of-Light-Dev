@@ -1,3 +1,4 @@
+import { collectAllCursorPages } from './cursorPages';
 import { BASE_BUY_PRICES, TRADED_RESOURCES } from '../game/constants';
 import type { FoodResourceKey, TradedResourceKey } from '../game/types';
 import {
@@ -394,37 +395,11 @@ export const MARKET_LISTINGS_FETCH_LIMIT = 200;
 export const MY_MARKET_FETCH_LIMIT = 100;
 export const MY_RECEIPTS_FETCH_LIMIT = 1000;
 
-export interface CursorPage<T, C> {
-  items: T[];
-  cursor: C | null;
-  docCount: number;
-}
-
-/**
- * Follow every startAfter page until a short/empty page proves the end.
- * The page-size constants above are page sizes, not total read caps:
- * a fixed first page sorted locally could hide the globally cheapest
- * listing or an unapplied recovery receipt beyond the limit.
- */
-export async function collectAllCursorPages<T, C>(
-  pageSize: number,
-  fetchPage: (cursor: C | null) => Promise<CursorPage<T, C>>
-): Promise<T[]> {
-  if (!Number.isInteger(pageSize) || pageSize <= 0) {
-    throw new Error('INVALID_PAGE_SIZE');
-  }
-  const out: T[] = [];
-  let cursor: C | null = null;
-  for (;;) {
-    const page = await fetchPage(cursor);
-    out.push(...page.items);
-    if (page.docCount < pageSize) return out;
-    if (page.cursor === null || page.cursor === cursor) {
-      throw new Error('CURSOR_DID_NOT_ADVANCE');
-    }
-    cursor = page.cursor;
-  }
-}
+// V3.441: pagination helper extracted to cursorPages.ts so embassy
+// reads page the same proven way; re-exported here so existing
+// market imports/tests keep working. The page-size constants above
+// are page sizes, not total read caps.
+export { collectAllCursorPages, type CursorPage } from './cursorPages';
 
 export async function fetchActiveMarketListings(
   currentWorldDay = getWorldEpochDay(),
