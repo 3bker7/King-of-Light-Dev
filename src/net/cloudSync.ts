@@ -112,20 +112,22 @@ export function buildCloudSavePayload(
  * Uses LWW by `(totalMonths, updatedAt)` inside a transaction so a stale tab cannot
  * clobber a newer cloud backup. Failures NEVER throw out to corrupt local state.
  */
+export type CloudUploadFailure = 'disabled' | 'too-large' | 'denied' | 'error';
+
 export async function uploadCloudSave(
   uid: string,
   state: GameState
-): Promise<{ ok: boolean; skippedOlder?: boolean }> {
+): Promise<{ ok: boolean; skippedOlder?: boolean; failure?: CloudUploadFailure }> {
   if (!isOnlineWorldEnabled() || !uid) {
-    return { ok: false };
+    return { ok: false, failure: 'disabled' };
   }
   try {
     const services = await getFirebaseServices();
-    if (!services) return { ok: false };
+    if (!services) return { ok: false, failure: 'disabled' };
 
     const payload = buildCloudSavePayload(state, Date.now());
     if (payload.saveJson.length > MAX_CLOUD_SAVE_BYTES) {
-      return { ok: false };
+      return { ok: false, failure: 'too-large' };
     }
 
     const { doc, runTransaction } = await import('firebase/firestore');
@@ -149,13 +151,22 @@ export async function uploadCloudSave(
           return;
         }
       }
-      tx.set(saveRef, payload);
+      // V3.420 root cause of the permanent «فشل الحفظ السحابي»:
+      // published rules allow ONLY saveJson/updatedAt/totalMonths
+      // (hasOnly), so writing progressSeconds was denied every time.
+      // Progress is derived from saveJson.clock on read instead.
+      tx.set(saveRef, {
+        saveJson: payload.saveJson,
+        updatedAt: payload.updatedAt,
+        totalMonths: payload.totalMonths,
+      });
     });
 
     return { ok: true, skippedOlder };
-  } catch {
+  } catch (err) {
     // Harden 2: Sync is a copy, never the source. Failed uploads never roll back local state.
-    return { ok: false };
+    const code = (err as { code?: string })?.code ?? '';
+    return { ok: false, failure: code.includes('permission-denied') ? 'denied' : 'error' };
   }
 }
 

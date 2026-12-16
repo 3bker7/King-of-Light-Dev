@@ -3552,6 +3552,15 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setCloudSyncStatus('pending');
     void uploadCloudSave(worldUser.uid, latestStateRef.current).then((res) => {
       setCloudSyncStatus(res.ok ? 'synced' : 'failed');
+      if (!res.ok) {
+        setAuthError(
+          res.failure === 'too-large'
+            ? 'الحفظ أكبر من حد السحابة — لعبك محفوظ على جهازك'
+            : res.failure === 'denied'
+              ? 'السحابة رفضت الحفظ — لعبك محفوظ على جهازك، جرّب تاني'
+              : 'تعذّر الحفظ السحابي — لعبك محفوظ على جهازك، جرّب تاني'
+        );
+      }
     });
   };
 
