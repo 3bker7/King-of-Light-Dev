@@ -187,6 +187,7 @@ export const CURATED = [
   'tests/v3369-buy-demolish-never-silent-test.ts',
   'tests/v3370-placement-verdict-persists-test.ts',
   'tests/v3371-first-escape-closes-menu-test.ts',
+  'tests/v3372-owned-plot-refusal-answers-test.ts',
 ];
 
 function allLegacy() {

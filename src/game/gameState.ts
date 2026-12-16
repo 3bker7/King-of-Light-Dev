@@ -430,7 +430,15 @@ function appendToasts(existing: ToastItem[], additions: ToastItem[]): ToastItem[
   let next = existing;
   for (const addition of additions) {
     const last = next[next.length - 1];
-    if (last && last.message === addition.message && last.tone === addition.tone) {
+    // V3.372: a placement refusal is never deduped away — Instinct
+    // placed a house on owned plots (11,10)/(12,10) and read
+    // silence while unowned land answered, because the identical
+    // standing refusal was silently replaced by itself. Every
+    // attempt must visibly answer again.
+    if (
+      addition.kind !== 'placement-refusal' &&
+      last && last.message === addition.message && last.tone === addition.tone
+    ) {
       next = [...next.slice(0, -1), addition];
     } else {
       next = [...next, addition];
@@ -4507,7 +4515,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           ...state,
           toasts: appendToasts(state.toasts, [
             createToast(
-              check.messageAr ?? STRINGS.toasts.occupiedPlacement,
+              `${check.messageAr ?? STRINGS.toasts.occupiedPlacement} (أرض ${cube.col + 1}،${cube.row + 1})`,
               'warning',
               undefined,
               'placement-refusal'
@@ -4751,7 +4759,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           ...state,
           toasts: appendToasts(state.toasts, [
             createToast(
-              check.messageAr ?? STRINGS.toasts.occupiedPlacement,
+              `${check.messageAr ?? STRINGS.toasts.occupiedPlacement} (أرض ${cube.col + 1}،${cube.row + 1})`,
               'warning',
               undefined,
               'placement-refusal'
