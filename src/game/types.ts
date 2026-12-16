@@ -2924,12 +2924,15 @@ export interface ToastItem {
    *  V3.379: a royal-decree refusal toast — same law for salary
    *  system / minimum wage / tax policy attempts.
    *  V3.380: a theme-package refusal toast — same law for claim /
-   *  activate / building-variant attempts. */
+   *  activate / building-variant attempts.
+   *  V3.381: a personal-goal refusal toast — same law for choose /
+   *  defer / claim attempts. */
   kind?:
     | 'placement-refusal'
     | 'trade-refusal'
     | 'decree-refusal'
-    | 'package-refusal';
+    | 'package-refusal'
+    | 'personal-goal-refusal';
 }
 
 export type AudioCue =

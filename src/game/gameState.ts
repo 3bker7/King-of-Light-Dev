@@ -442,6 +442,7 @@ function appendToasts(existing: ToastItem[], additions: ToastItem[]): ToastItem[
       addition.kind !== 'trade-refusal' &&
       addition.kind !== 'decree-refusal' &&
       addition.kind !== 'package-refusal' &&
+      addition.kind !== 'personal-goal-refusal' &&
       last && last.message === addition.message && last.tone === addition.tone
     ) {
       next = [...next.slice(0, -1), addition];
@@ -7373,11 +7374,20 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
 
     case 'CHOOSE_PERSONAL_GOAL': {
       const pg = state.personalGoal ?? createPersonalGoalState();
-      if (pg.readyClaim) return state; // collect the ready reward first
+      // V3.381: never silent — a ready reward blocks choosing by name.
+      if (pg.readyClaim) {
+        return { ...state, toasts: appendToasts(state.toasts, [
+          createToast(`جائزة هدفك الشخصي جاهزة (${pg.chosen?.labelAr ?? 'هدفك الحالي'}) — استلمها الأول وبعدين اختر هدفك التالي`, 'warning', undefined, 'personal-goal-refusal'),
+        ]) };
+      }
       const choice = personalGoalChoices(state).find(
         (c) => c.category === action.category
       );
-      if (!choice) return state;
+      if (!choice) {
+        return { ...state, toasts: appendToasts(state.toasts, [
+          createToast('الهدف ده مش من اختيارات مستواك الحالي — اختر من الأهداف المعروضة قدامك', 'warning', undefined, 'personal-goal-refusal'),
+        ]) };
+      }
       return {
         ...state,
         personalGoal: {
@@ -7398,7 +7408,19 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
 
     case 'DEFER_PERSONAL_GOAL': {
       const pg = state.personalGoal ?? createPersonalGoalState();
-      if (pg.readyClaim) return state; // a ready reward is never lost by deferring
+      // V3.381: never silent — a ready reward is never lost by
+      // deferring, and the refusal says so; deferring itself is
+      // announced; deferring twice answers instead of silence.
+      if (pg.readyClaim) {
+        return { ...state, toasts: appendToasts(state.toasts, [
+          createToast(`جائزة هدفك الشخصي جاهزة (${pg.chosen?.labelAr ?? 'هدفك الحالي'}) — استلمها الأول، التأجيل مش هيضيّعها`, 'warning', undefined, 'personal-goal-refusal'),
+        ]) };
+      }
+      if (!pg.chosen && pg.deferred) {
+        return { ...state, toasts: appendToasts(state.toasts, [
+          createToast('هدفك الشخصي مؤجل أصلًا — العب بحرية واختر هدف وقت ما تحب', 'warning', undefined, 'personal-goal-refusal'),
+        ]) };
+      }
       return {
         ...state,
         personalGoal: {
@@ -7412,6 +7434,14 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
               }
             : pg.interests,
         },
+        toasts: appendToasts(state.toasts, [
+          createToast(
+            pg.chosen
+              ? `أجّلت هدفك الشخصي (${pg.chosen.labelAr}) — العب بحرية واختر هدف تاني وقت ما تحب`
+              : 'أجّلت اختيار هدف شخصي — العب بحرية واختر هدف وقت ما تحب',
+            'info'
+          ),
+        ]),
       };
     }
 
@@ -7422,7 +7452,19 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
 
     case 'CLAIM_PERSONAL_GOAL_REWARD': {
       const pg = state.personalGoal ?? createPersonalGoalState();
-      if (!pg.chosen || !pg.readyClaim) return state;
+      // V3.381: never silent — no goal / not-yet-ready refuse by name
+      // with the real current progress; nothing is granted or lost.
+      if (!pg.chosen) {
+        return { ...state, toasts: appendToasts(state.toasts, [
+          createToast('مفيش هدف شخصي مختار دلوقتي — اختر هدف الأول وبعدين استلم جائزته لما يكمل', 'warning', undefined, 'personal-goal-refusal'),
+        ]) };
+      }
+      if (!pg.readyClaim) {
+        const current = personalGoalMetric(state, pg.chosen.category);
+        return { ...state, toasts: appendToasts(state.toasts, [
+          createToast(`هدفك الشخصي لسه مكملش (${pg.chosen.labelAr}) — وصلت ${current} من ${pg.chosen.target}، كمّل وبعدين استلم الجائزة`, 'warning', undefined, 'personal-goal-refusal'),
+        ]) };
+      }
       const xpGain = pg.chosen.xp ?? personalGoalXp(pg.chosen);
       const granted = grantGoalXp(pg, xpGain, state.level);
       return {
