@@ -43,3 +43,19 @@ export function entryCloudGateNoteAr(state: EntryCloudGateState): string {
       return '';
   }
 }
+
+/**
+ * V3.383: the 8s wait cap only opens the door — it does not cancel
+ * the cloud read. If that read returns a newer save AFTER the
+ * player entered and started playing the on-device kingdom,
+ * applying it would wipe the progress just made, and uploading the
+ * device kingdom would wipe the newer cloud copy instead. Neither
+ * side may overwrite the other: defer, declare it, and let the
+ * next entry (before play starts) apply the cloud save normally.
+ */
+export function lateCloudSaveDecision(entered: boolean): 'apply' | 'defer-declared' {
+  return entered ? 'defer-declared' : 'apply';
+}
+
+export const LATE_CLOUD_SAVE_DEFERRED_AR =
+  'وصل حفظك السحابي الأحدث بعد دخولك، فلم نغيّر مملكتك أثناء اللعب ولم نكتب فوقه. أعد فتح اللعبة ليُطبَّق قبل بدء اللعب، وتقدمك على الجهاز محفوظ.';

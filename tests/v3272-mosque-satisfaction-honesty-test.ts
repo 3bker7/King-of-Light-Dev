@@ -17,7 +17,7 @@ const ok = (c: boolean, n: string, extra = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, extra));
 };
 
-ok(GAME_VERSION === 'V3.382', 'version stamped V3.292', GAME_VERSION);
+ok(GAME_VERSION === 'V3.383', 'version stamped V3.292', GAME_VERSION);
 ok(ENTERTAINMENT_MOSQUE_BONUS === 30, 'mosque bonus number unchanged (30)');
 
 const fresh = createFreshGameState();

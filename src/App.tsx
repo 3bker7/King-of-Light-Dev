@@ -23,7 +23,11 @@ import {
 import { PrayerBanner } from './components/PrayerBanner';
 import { ProvincePanel, ProvincePanelChip } from './components/ProvincePanel';
 import { EntryExperience } from './components/EntryExperience';
-import type { EntryCloudGate } from './components/entryCloudGate';
+import {
+  lateCloudSaveDecision,
+  LATE_CLOUD_SAVE_DEFERRED_AR,
+  type EntryCloudGate,
+} from './components/entryCloudGate';
 import { mainObjectiveLevelFromState, playerLevelFromState } from './game/personalGoals';
 import { deriveFirstStep, isFirstMonthKingdom } from './game/advisor';
 import { SharedWorldOverlay } from './components/SharedWorldOverlay';
@@ -478,6 +482,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     // surface can read it back with loadEntryMode); guest locks are
     // evaluated from it with isGuestLocked.
     storeEntryMode(mode);
+    enteredRef.current = true;
     setEntered(true);
     if (mode === 'new') {
       // «ملك جديد» is an explicit player click: open the existing
@@ -800,6 +805,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // V3.254: entry door gate — settled only when this user's cloud-save
   // check/download in bootstrapOnlineSession has finished or failed.
   const [entryCloudGate, setEntryCloudGate] = useState<EntryCloudGate | null>(null);
+  // V3.383: mirrors `entered` for async bootstrap closures, and
+  // remembers a uid whose newer cloud save arrived after entry —
+  // while set, no upload may overwrite that cloud copy either.
+  const enteredRef = useRef(false);
+  const lateCloudDeferredUidRef = useRef<string | null>(null);
   const [localSaveFailed, setLocalSaveFailed] = useState(false);
   const [worldBourse, setWorldBourse] = useState<WorldBourse | null>(null);
   const [worldBourseUsedToday, setWorldBourseUsedToday] = useState<
@@ -1342,6 +1352,18 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setEntryCloudGate({ uid: worldUser.uid, status: 'pending' });
       let workingState = latestStateRef.current;
       let cloudReadFailed = false;
+      // V3.383: a newer cloud save that lands after entry is
+      // deferred and declared — never applied over live progress,
+      // and the device kingdom is never uploaded over it.
+      const deferLateCloudSave = (): boolean => {
+        if (lateCloudSaveDecision(enteredRef.current) !== 'defer-declared') return false;
+        lateCloudDeferredUidRef.current = worldUser.uid;
+        cloudReadFailed = true;
+        setCloudSyncStatus('failed');
+        setEntryCloudGate({ uid: worldUser.uid, status: 'failed' });
+        setAuthError(LATE_CLOUD_SAVE_DEFERRED_AR);
+        return true;
+      };
 
       // Entry experience (2026-12-05): cross-user guard — never mix two
       // users' saves on one device. If this browser's local slot is marked
@@ -1365,6 +1387,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           return;
         }
         if (ownCloud.status === 'found') {
+          if (deferLateCloudSave()) return;
           const settledCloud = simulateOfflineProgress(
             ownCloud.save,
             Date.now(),
@@ -1390,6 +1413,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           });
           saveGameToStorage(hydrated);
         } else {
+          // V3.383: granting a fresh kingdom after entry would
+          // wipe live progress just like a late cloud apply.
+          if (deferLateCloudSave()) return;
           const freshNow = Date.now();
           // Complaints FIX 4: same as the first-launch path — a cloud
           // account with no kingdom starts with the learning flag ON.
@@ -1419,6 +1445,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           setAuthError('تعذر قراءة حفظك السحابي — مملكتك على الجهاز كما هي');
         }
         if (cloudDownload.status === 'newer') {
+          if (deferLateCloudSave()) return;
           const settledCloud = simulateOfflineProgress(
             cloudDownload.save,
             Date.now(),
@@ -1852,7 +1879,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
 
       // (7) Cloud save backup + registry update + People's Bank volume push + newsletter check
       const finalSnap = latestStateRef.current;
-      const up = await uploadCloudSave(worldUser.uid, finalSnap);
+      // V3.383: never overwrite a deferred newer cloud save.
+      const up = lateCloudDeferredUidRef.current === worldUser.uid
+        ? { ok: false }
+        : await uploadCloudSave(worldUser.uid, finalSnap);
 
       try {
         const updatedKingdom = await updateWorldKingdomRegistry(
@@ -3341,6 +3371,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setAuthBusy(true);
     setAuthError(null);
     try {
+      if (worldUser && lateCloudDeferredUidRef.current === worldUser.uid) {
+        // V3.383: signing out must not overwrite the deferred
+        // newer cloud save with the device kingdom.
+        setAuthError(LATE_CLOUD_SAVE_DEFERRED_AR);
+        return;
+      }
       if (worldUser) {
         setCloudSyncStatus('pending');
         const signOutUpload = await uploadCloudSave(worldUser.uid, latestStateRef.current);
@@ -3468,6 +3504,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
 
   const handleSyncCloudNow = () => {
     if (!onlineConfigEnabled || !worldUser) return;
+    if (lateCloudDeferredUidRef.current === worldUser.uid) {
+      setCloudSyncStatus('failed');
+      setAuthError(LATE_CLOUD_SAVE_DEFERRED_AR);
+      return;
+    }
     setCloudSyncStatus('pending');
     void uploadCloudSave(worldUser.uid, latestStateRef.current).then((res) => {
       setCloudSyncStatus(res.ok ? 'synced' : 'failed');
@@ -5121,7 +5162,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       {/* Entry experience (2026-12-05): animated loading + login gate.
           Pure overlay — never touches GameState or saves; unmounts itself
           once the player enters. */}
-      <EntryExperience entryCloudGate={entryCloudGate} onEntered={() => setEntered(true)} playerLevel={playerLevel} />
+      <EntryExperience entryCloudGate={entryCloudGate} onEntered={() => { enteredRef.current = true; setEntered(true); }} playerLevel={playerLevel} />
     </div>
   );
 }
