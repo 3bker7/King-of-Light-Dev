@@ -1,0 +1,54 @@
+--- a/src/ai/noor-brain/Life.ts
++++ b/src/ai/noor-brain/Life.ts
+@@ -114,9 +114,12 @@
+ export const tradeOf = (id: TradeId): Trade => TRADES.find((t) => t.id === id) as Trade;
+ 
+ /** How well this village carries this trade, 0..1. Design choice, authored from the village's ground and its own name. */
++let FIT_FLOOR = 0.35;
++/** Test hook: the fit an unsuited trade gets in a village. Authored, and the only knob that spreads men in measurement. */
++export function setFitFloor(x: number): void { FIT_FLOOR = x; }
+ export function fitOfTrade(village: VillageId, trade: TradeId): number {
+   const v = villageOf(village);
+-  return v.suits.includes(trade) ? 1 : 0.35 + 0.3 * v.room;
++  return v.suits.includes(trade) ? 1 : FIT_FLOOR + (0.6 - FIT_FLOOR) * v.room;
+ }
+ 
+ // ----------------------------------------------------------------------- a life
+@@ -245,7 +248,7 @@
+  * and been rewarded for, Krumboltz et al. 1979); the rest are drawn by what his village carries and by what he is - a greedy man toward
+  * the market, a patient one toward a craft or the book.
+  */
+-export function takeUpTrade(rec: LifeRecord, m: Mind, seed: number, fatherTrade: TradeId | null, mentorTrade: TradeId | null = null, crowd: Partial<Record<TradeId, number>> = {}, townsmen = 0): TradeId {
++export function takeUpTrade(rec: LifeRecord, m: Mind, seed: number, fatherTrade: TradeId | null, mentorTrade: TradeId | null = null, crowd: Partial<Record<TradeId, number>> = {}, townsmen = 0, crowdWeight = 2.5): TradeId {
+   const d = dispositionsOf(m, seed);
+   if (fatherTrade && draw(rec.id, seed, 11) < 0.5) return fatherTrade;
+   // a boy whose father has no trade to give him learns from a man his family is close to: work is found through people, not through a list
+@@ -257,7 +260,7 @@
+       + (t.pulls.household ?? 0) * d.loyalty + (t.pulls.health ?? 0) * d.fear + (t.pulls.faith ?? 0) * clamp01(m.traits.piety);
+     // the same crowding as the wants: a trade already full of men in his village pays less, so fewer take it up (Smith 1776, I.9)
+     const share = townsmen > 0 ? (crowd[t.id] ?? 0) / townsmen : 0;
+-    return Math.max(0.0001, (fit * (0.4 + want)) / (1 + 2.5 * share));
++    return Math.max(0.0001, (fit * (0.4 + want)) / (1 + crowdWeight * share));
+   });
+   const total = w.reduce((a, b) => a + b, 0);
+   let r = draw(rec.id, seed, 13) * total;
+--- a/src/ai/noor-brain/Kingdom.ts
++++ b/src/ai/noor-brain/Kingdom.ts
+@@ -163,7 +163,7 @@
+ }
+ 
+ // ===================================================================== the whole town
+-export interface Opts { seed: number; n: number; years: number; hardship: boolean; memory: boolean; kinAid: boolean; /** a man's own repeated failures may give him a reason to leave (default on) */ steer?: boolean; /** 'household' is the old purse rule; 'fertility' is the two-stage rule (EconomyFertility then EconomyBirthAuthorisation) */ growth?: 'household' | 'fertility'; /** where a man looks for a wife: his own village, or the first village with an unmarried girl */ wifeSearch?: 'village' | 'next'; /** a scale on every death probability: 1 is the model's own, about 2 gives a pre-industrial mortality */ mortalityScale?: number; /** the fertility baseline to use, overriding the module's own */ fertilityBaseline?: number }
++export interface Opts { seed: number; n: number; years: number; hardship: boolean; memory: boolean; kinAid: boolean; /** a man's own repeated failures may give him a reason to leave (default on) */ steer?: boolean; /** 'household' is the old purse rule; 'fertility' is the two-stage rule (EconomyFertility then EconomyBirthAuthorisation) */ growth?: 'household' | 'fertility'; /** where a man looks for a wife: his own village, or the first village with an unmarried girl */ wifeSearch?: 'village' | 'next'; /** a scale on every death probability: 1 is the model's own, about 2 gives a pre-industrial mortality */ mortalityScale?: number; /** the fertility baseline to use, overriding the module's own */ fertilityBaseline?: number; /** how hard a full trade pushes the next boy away from it, in takeUpTrade */ crowdWeight?: number }
+ interface P { rec: LifeRecord; m: Mind; female: boolean; mem: FailureMemory; craft: CraftState; hid: number | null; dad: Mind | null; mum: Mind | null; since: Record<MoveKind, number>; wealth: number; living: number; alive: boolean }
+ export interface Year { year: number; pop: number; births: number; deaths: number; moves: number; entries: number; faded: number; journeys: number; vetoes: number; returnsAfterDecay: number; badFailures: number }
+ /** The exposure audit: chances, then actions, then outcomes. A zero in 'chances' means the case went UNTESTED in this run, not that the mechanism failed. */
+@@ -213,7 +213,7 @@
+     const vc = new Array(6).fill(0);
+     for (const p of men) {
+       if (p.m.age < 14) continue;
+-      if (p.m.age === 14 && p.craft.peak === 0) { const dad = p.dad ? { id: 0 } : null; void dad; p.rec.trade = takeUpTrade(p.rec, p.m, o.seed, null, null, mixByV.get(p.rec.village)!, menByV.get(p.rec.village)!); p.craft = { skill: 0.05, peak: 0.05 }; }
++      if (p.m.age === 14 && p.craft.peak === 0) { const dad = p.dad ? { id: 0 } : null; void dad; p.rec.trade = takeUpTrade(p.rec, p.m, o.seed, null, null, mixByV.get(p.rec.village)!, menByV.get(p.rec.village)!, o.crowdWeight ?? 2.5); p.craft = { skill: 0.05, peak: 0.05 }; }
+       const here = menByV.get(p.rec.village)! || 1; const share = (mixByV.get(p.rec.village)![p.rec.trade] ?? 0) / here;
+       const hd = o.hardship ? hardshipOf(p.rec.trade, p.rec.village, p.rec.strength, p.m.age, y, o.seed, p.rec.id) : { sickMonths: 0, season: seasonOf(p.rec.village, -1, o.seed), incomeFactor: 1 };
+       const monthly = Math.round(livelihoodOf(p.rec, share) * hd.incomeFactor); p.living = monthly;
