@@ -8,7 +8,7 @@ import { terrainSeedForIdentity } from '../game/openWorld';
 import type { GameState } from '../game/types';
 import { getFirebaseServices, isOnlineWorldEnabled } from './firebase';
 import { firebaseConfig } from './firebaseConfig';
-import { pickSpawnCellBFS } from './worldSpawn';
+import { pickSpawnCellInWindow, SPAWN_WINDOW_RADII } from './worldSpawn';
 import {
   computeGoldBand,
   formatWorldCellKey,
@@ -463,9 +463,12 @@ export async function registerOrLoadWorldKingdom(
     doc,
     getDoc,
     getDocs,
+    limit,
+    query,
     runTransaction,
     serverTimestamp,
     setDoc,
+    where,
   } = await import('firebase/firestore');
 
   const kingdomRef = doc(services.db, 'worldKingdoms', user.uid);
@@ -487,30 +490,49 @@ export async function registerOrLoadWorldKingdom(
     return { kingdom: refreshed, isNew: false };
   }
 
-  // Collect currently occupied coordinates from registry + cell locks
+  // V3.438 AUD-18: bounded spawn search. Read complete coordinate
+  // windows (wx equality + wy range, existing wx,wy composite index),
+  // expanding only until the window proves the nearest adjacent cell.
+  // Cell locks are not scanned: the transaction below verifies the one
+  // chosen lock, and a taken cell retries with it marked occupied.
   const extraOccupied: WorldPos[] = [];
   const maxAttempts = 6;
+  const kingdomsCol = collection(services.db, 'worldKingdoms');
+
+  const findSpawnCandidate = async (): Promise<WorldPos> => {
+    if (extraOccupied.length === 0) {
+      const anySnap = await getDocs(query(kingdomsCol, limit(1)));
+      if (anySnap.empty) return { wx: 0, wy: 0 };
+    }
+    for (const radius of SPAWN_WINDOW_RADII) {
+      const columnCap = 2 * radius + 2; // window cells + saturation probe
+      const snaps = await Promise.all(
+        Array.from({ length: 2 * radius + 1 }, (_, i) => getDocs(query(
+          kingdomsCol,
+          where('wx', '==', i - radius),
+          where('wy', '>=', -radius),
+          where('wy', '<=', radius),
+          limit(columnCap)
+        )))
+      );
+      if (snaps.some((snap) => snap.size > 2 * radius + 1)) continue;
+      const occupied: WorldPos[] = [...extraOccupied];
+      for (const snap of snaps) {
+        snap.forEach((d) => {
+          const data = d.data() as Partial<WorldKingdom>;
+          if (typeof data.wx === 'number' && typeof data.wy === 'number') {
+            occupied.push({ wx: data.wx, wy: data.wy });
+          }
+        });
+      }
+      const candidate = pickSpawnCellInWindow(occupied, radius);
+      if (candidate) return candidate;
+    }
+    throw new Error('تعذر إثبات موقع متاح قريب في العالم المشترك — حاول مرة أخرى');
+  };
 
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
-    const occupied: WorldPos[] = [...extraOccupied];
-    const [kingdomsSnap, cellsSnap] = await Promise.all([
-      getDocs(collection(services.db, 'worldKingdoms')),
-      getDocs(collection(services.db, 'worldCells')),
-    ]);
-    kingdomsSnap.forEach((d) => {
-      const data = d.data() as Partial<WorldKingdom>;
-      if (typeof data.wx === 'number' && typeof data.wy === 'number') {
-        occupied.push({ wx: data.wx, wy: data.wy });
-      }
-    });
-    cellsSnap.forEach((d) => {
-      const data = d.data() as Partial<WorldCellLock>;
-      if (typeof data.wx === 'number' && typeof data.wy === 'number') {
-        occupied.push({ wx: data.wx, wy: data.wy });
-      }
-    });
-
-    const candidatePos = pickSpawnCellBFS(occupied);
+    const candidatePos = await findSpawnCandidate();
     const cellKey = formatWorldCellKey(candidatePos.wx, candidatePos.wy);
     const cellRef = doc(services.db, 'worldCells', cellKey);
 

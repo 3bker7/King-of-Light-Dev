@@ -198,23 +198,24 @@ export async function fetchReferralState(uid: string): Promise<ReferralState> {
     if (!services) return { invitedCount: null, readyGrants: [] };
     const fs = await import('firebase/firestore');
     const db = services.db;
-    const [claimsSnap, grantsSnap] = await Promise.all([
-      fs.getDocs(fs.query(
+    const [claimsCount, grantsSnap] = await Promise.all([
+      // V3.438 AUD-18: server aggregate count, not 1000 claim reads
+      // that silently capped the invited total.
+      fs.getCountFromServer(fs.query(
         fs.collection(db, 'referralClaims'),
         fs.where('inviterUid', '==', uid),
-        fs.limit(1000),
       )),
       fs.getDocs(fs.query(
         fs.collection(db, 'adminGrants'),
         fs.where('targetUid', '==', uid),
         fs.where('claimedAt', '==', null),
-        fs.limit(20),
+        fs.limit(100),
       )),
     ]);
     const readyGrants = grantsSnap.docs
       .map((d) => sanitizeAdminGrant({ id: d.id, ...d.data() }))
       .filter((g): g is AdminGrant => !!g && g.source === 'referral');
-    return { invitedCount: claimsSnap.size, readyGrants };
+    return { invitedCount: claimsCount.data().count, readyGrants };
   } catch {
     return { invitedCount: null, readyGrants: [] };
   }

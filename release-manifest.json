@@ -1,6 +1,6 @@
 {
- "version": "V3.437",
- "digest": "c707223c7dd1e6021baa93fd7100a2348d205945272d18346a94cd104ea38e5d",
+ "version": "V3.438",
+ "digest": "db942ccb576318063439d9a731a6631f72fc0823fc2edccbd9e8f29fbee705b3",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "aa8db838d5e103738fc76c1ed9be1192bda81bc8043b7026fcc27623af31732a"
+   "sha256": "2f24d1630bb7d5d6c71eca1fec6f0ffc81848afe86feb6dd1ba619c8280c198a"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -596,7 +596,7 @@
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
-   "sha256": "e1dd8c02a9b7fe151046f40dacff1df17dc0671350465332e690a22435355c8b"
+   "sha256": "0199f18ec49337c22d4f43e04165b13c41f5a4aa5ce4fb9b4b26ef7141694490"
   },
   {
    "path": "src/components/PrayerBanner.tsx",
@@ -632,7 +632,7 @@
   },
   {
    "path": "src/components/Toasts.tsx",
-   "sha256": "46963d4f88f76a07b746a74cf36812bcfdd6c949117b9891aca885bd1da04f09"
+   "sha256": "f5ac17bdaeb6c45764ec800326c815d148fcb567df0e60768b8fb3bf9b6c3d47"
   },
   {
    "path": "src/components/TopBar.tsx",
@@ -904,7 +904,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "668a9b7ef7823d83fd690b8f818f3e7f8227604d1e7a551e554d4da51fddde3f"
+   "sha256": "a40bd49695e0f246ca745470cdfab9964675eee5a6bd6e575911a780e33def8b"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -936,7 +936,7 @@
   },
   {
    "path": "src/game/housingOffice.ts",
-   "sha256": "1a60730bd69a67257378192bc76be86f40b7c25f44cd7bd7ddda507c62ab382b"
+   "sha256": "1c369558d94d05fcfca5173b2135c340d2ec9471c146833ac546d96345e73412"
   },
   {
    "path": "src/game/hudDetails.ts",
@@ -1432,7 +1432,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "5d8e4a59b3baf58b0cd14b96de38ead49c7015439b4d508095f053fd5262092b"
+   "sha256": "959d655575936e3c700c7bd380ee0bae2f604a75edfb810b5c39676fa3709001"
   },
   {
    "path": "src/game/visas.ts",
@@ -1520,11 +1520,11 @@
   },
   {
    "path": "src/net/referral.ts",
-   "sha256": "c7c4189cf94f3b972aa6b44b30bf6c3f8936f8869d065ea2f8dd2250804ab967"
+   "sha256": "bc96dcd0ebd595b1a9c658638c2ea5ca696544f1288f1b197b6d8aad6164f181"
   },
   {
    "path": "src/net/worldAuth.ts",
-   "sha256": "6ae0660f30db2433ffe756845d317cc6bf57f058d2aa5d0263872741244d740a"
+   "sha256": "0b3cba044317c85d307ab8397956d724f173e1343d2958fd9dd0ddc223ca8ff6"
   },
   {
    "path": "src/net/worldBourse.ts",
@@ -1532,7 +1532,7 @@
   },
   {
    "path": "src/net/worldEmbassies.ts",
-   "sha256": "95ca0960c4faa4691bb07e45ad3c23718db839ecddb66bd8f33615987e93685c"
+   "sha256": "3d7034095fb1a3aadd42bb27b71a87f0effcb5e88c6b616fb3cbaa32fbe06009"
   },
   {
    "path": "src/net/worldMap.ts",
@@ -1548,7 +1548,7 @@
   },
   {
    "path": "src/net/worldSpawn.ts",
-   "sha256": "a3d87f543b88ce5e82ab9a053c5d2ab667b998d0fb127dd8444c2cdb266a0f73"
+   "sha256": "618c6c63ff41bee5ba406a47fd817a1d13d3f46f7473ea2126617aaaece8cf7d"
   },
   {
    "path": "src/net/worldTypes.ts",

@@ -2670,23 +2670,25 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   };
 
   const handleToggleKingdom = () => {
-    // V3.437 Instinct: crown press must OPEN the palace. Toggle-close
-    // made a press on an already-open (possibly covered) card look
-    // like the crown does nothing; close stays on X / Escape.
-    {
-      setSelectedCubeId(null);
-      setSelectedCitizenId(null);
-      setFollowCitizenId(null);
-      setCitizenInfo(null);
-      setActiveBuildTheme(null);
-      setInspectedShortTheme(null);
-      setPulsingTheme(null);
-      setOpenBuildCategory(null);
-      setObjectivesOpen(false);
-      if (isNarrow) setProvincesOpen(false);
-      setInspectorTab('info');
-      setKingdomCardOpen(true);
-    }
+    // V3.437/V3.438 Instinct: crown press must OPEN the palace itself.
+    // The kingdom summary read as "nothing happened" three times; select
+    // the real palace cube (same card as pressing the building, with
+    // its offices), and only fall back to the summary if no palace cube
+    // exists in a legacy save. Close stays on X / Escape.
+    const palace = findPalaceCube(state.cubes);
+    setSelectedCitizenId(null);
+    setFollowCitizenId(null);
+    setCitizenInfo(null);
+    setActiveBuildTheme(null);
+    setInspectedShortTheme(null);
+    setPulsingTheme(null);
+    setOpenBuildCategory(null);
+    setObjectivesOpen(false);
+    if (isNarrow) setProvincesOpen(false);
+    setInspectorTab('info');
+    setSelectedCubeId(palace?.id ?? null);
+    setKingdomCardOpen(!palace);
+    if (palace) worldRef.current?.focusOnCube(palace.id);
   };
 
   const handleCloseOverlayCard = () => {
@@ -4427,7 +4429,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             inspectedShortTheme={inspectedShortTheme}
             openCategory={openBuildCategory}
             pulsingTheme={pulsingTheme}
-            kingdomOpen={kingdomCardOpen}
+            kingdomOpen={kingdomCardOpen || selectedCube?.themeId === 'palace'}
             pendingLandRequests={state.landRequests.length}
             onToggleCategory={handleToggleCategory}
             onSelectTheme={handleSelectBuildTheme}

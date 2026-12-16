@@ -19,7 +19,14 @@ export function Toasts({
   // Portrait phones: header 70px + ticker 20px = 90px before canvas
   // (header-menu2), so toasts start at 96px there instead of covering
   // header row 2; landscape/desktop keep top-14.
+  // V3.438 Instinct: a bridge-split success was not seen. The newest
+  // action verdict always renders, even if older toasts fill the stack.
+  const newestAction = [...toasts].reverse().find((t) =>
+    t.kind === 'action-success' || t.kind === 'action-refusal');
   const visibleToasts = toasts.slice(-3).reverse();
+  if (newestAction && !visibleToasts.some((t) => t.id === newestAction.id)) {
+    visibleToasts.unshift(newestAction);
+  }
 
   return (
     <div className="fixed top-14 max-sm:portrait:top-[96px] left-1/2 -translate-x-1/2 z-[95] flex flex-col gap-2 max-w-sm w-[calc(100vw-1.5rem)] pointer-events-none">

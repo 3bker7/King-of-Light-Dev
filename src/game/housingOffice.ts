@@ -205,6 +205,8 @@ export interface HousingCapacityView {
   capacity: number;
   housed: number;
   homeless: number;
+  hotelResidents: number;
+  withoutAnyRoof: number;
   freePlaces: number;
   largestFree: number;
   overCapacity: number;
@@ -248,10 +250,17 @@ export function housingCapacityView(
   const personsByCube = new Map<number, number>();
   let housed = 0;
   let homeless = 0;
+  let hotelResidents = 0;
   let staleHomeRecords = 0;
   for (const citizen of citizens) {
     if (citizen.homeCubeId === null) {
       homeless += 1;
+      const hotel = citizen.hotelCubeId != null
+        ? cubeById.get(citizen.hotelCubeId)
+        : undefined;
+      if (hotel?.owner === 'player' && hotel.themeId === 'hotel') {
+        hotelResidents += 1;
+      }
     } else if (unitsByCube.has(citizen.homeCubeId)) {
       housed += 1;
       personsByCube.set(
@@ -289,14 +298,14 @@ export function housingCapacityView(
 
   const linesAr = [
     units.length === 0
-      ? `البيت والسعة: مفيش بيت مبني دلوقتي، فالسعة صفر. البيت الواحد يسع ${HOUSE_CAPACITY} من السكان إقامة دائمة، والفندق سكن مؤقت لخمسة لحد البيت الدائم، ومش داخل في سعة البيوت الدائمة.`
-      : `البيت والسعة: عندك ${units.length} بيت، كل بيت يسع ${HOUSE_CAPACITY}، والسعة كلها ${capacity}. ساكن فعليًا ${housed}، والأماكن الفاضية ${freePlaces}، وأكبر مكان فاضي على قطعة أرض واحدة ${largestFree}. الفندق سكن مؤقت لخمسة لحد البيت الدائم، ومش داخل في سعة البيوت الدائمة.`,
+      ? `البيت والسعة: مفيش بيت مبني دلوقتي، فالسعة صفر. البيت الواحد يسع ${HOUSE_CAPACITY} من السكان إقامة دائمة، والفندق سكن مؤقت لخمسة، يؤويهم فعلًا لحد البيت الدائم، ومش داخل في سعة البيوت الدائمة.`
+      : `البيت والسعة: عندك ${units.length} بيت، كل بيت يسع ${HOUSE_CAPACITY}، والسعة كلها ${capacity}. ساكن فعليًا ${housed}، والأماكن الفاضية ${freePlaces}، وأكبر مكان فاضي على قطعة أرض واحدة ${largestFree}. الفندق سكن مؤقت لخمسة، يؤويهم فعلًا لحد البيت الدائم، ومش داخل في سعة البيوت الدائمة.`,
     'السعة بتتحسب على قطعة الأرض كلها: لو فيها بيتين تسع ١٠ معًا، لأن المواطن مسجل على الأرض مش على بيت بعينه. وكذا أسرة ممكن تسكن معًا طول ما مجموعهم يكفي، مش شرط أسرة واحدة لكل بيت.',
     queue.length === 0
       ? 'الانتظار: مفيش طلب سكن في الدور دلوقتي.'
       : `الانتظار: ${queue.length} طلب في الدور، واللي هينتقلوا مع الطلبات ${waitingPeople}، وأطول انتظار ${longestWaitMonths} شهر. أول طلب: ${queue[0].waitingReasonAr}.`,
     'ترتيب الدور: اللي مستني ٦ شهور أو أكتر بييجي قبل اللي مستني أقل، وبعدها الأولوية من مدة الانتظار والشغل والزواج وعدد الأبناء. مكتب الإسكان بيراجع التخصيص كل شهر وبالترتيب؛ لو أسرة ما تسعش في أي مكان فاضي، دورها وأولويتها يفضلوا محفوظين لمكان يناسبها، وأسرة أصغر وراها ممكن تسكن المكان اللي ما يكفيهاش بدل ما يفضل فاضي، فمفيش معاد مضمون للسكن.',
-    `حدود العدد: بلا سكن ${homeless}، وده مش هو عدد طلبات الدور؛ الطفل بيستنى مع أسرته من غير طلب لوحده، وشخص ساكن مع أهله ممكن يطلب سكن مستقل من سن ١٥، والزوجين لهم طلب واحد.`,
+    `حدود العدد: بلا بيت دائم ${homeless}، منهم ${hotelResidents} في فندق و${homeless - hotelResidents} بلا أي سقف، وده مش هو عدد طلبات الدور؛ الطفل بيستنى مع أسرته من غير طلب لوحده، وشخص ساكن مع أهله ممكن يطلب سكن مستقل من سن ١٥، والزوجين لهم طلب واحد.`,
   ];
   if (overCapacity > 0) {
     linesAr.push(
@@ -319,6 +328,8 @@ export function housingCapacityView(
     capacity,
     housed,
     homeless,
+    hotelResidents,
+    withoutAnyRoof: homeless - hotelResidents,
     freePlaces,
     largestFree,
     overCapacity,

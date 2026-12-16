@@ -96,3 +96,28 @@ export function pickSpawnCellBFS(occupied: Iterable<WorldPos>): WorldPos {
 
   return candidates[0];
 }
+
+/** V3.438 AUD-18: expanding complete windows; never scan the whole world. */
+export const SPAWN_WINDOW_RADII = [3, 7, 15, 31, 63] as const;
+
+/**
+ * Pick only when the complete square window proves the answer: the
+ * chosen adjacent cell lies strictly inside the window, so every cell
+ * that could beat it (nearer origin, or occupy it) was inside the read.
+ * Null means expand the window (or the world has no kingdom inside it).
+ */
+export function pickSpawnCellInWindow(
+  occupied: Iterable<WorldPos>,
+  radius: number
+): WorldPos | null {
+  const inside: WorldPos[] = [];
+  for (const pos of occupied) {
+    if (pos && Number.isFinite(pos.wx) && Number.isFinite(pos.wy) &&
+        Math.max(Math.abs(Math.trunc(pos.wx)), Math.abs(Math.trunc(pos.wy))) <= radius) {
+      inside.push({ wx: Math.trunc(pos.wx), wy: Math.trunc(pos.wy) });
+    }
+  }
+  if (inside.length === 0) return null;
+  const candidate = pickSpawnCellBFS(inside);
+  return chebyshevOriginDistance(candidate) < radius ? candidate : null;
+}

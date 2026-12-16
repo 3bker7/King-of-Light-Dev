@@ -839,14 +839,17 @@ export async function fetchMyEmbassyAgreements(
   try {
     const services = await getFirebaseServices();
     if (!services) return null;
-    const { collection, getDocs, query, where } = await import(
+    const { collection, getDocs, limit, query, where } = await import(
       'firebase/firestore'
     );
     const colRef = collection(services.db, 'embassyAgreements');
+    // V3.438 AUD-18: bounded read; saturation is UNKNOWN (null), never
+    // a silently truncated list that could clear live markers.
     const [hostSnap, guestSnap] = await Promise.all([
-      getDocs(query(colRef, where('hostUid', '==', uid))),
-      getDocs(query(colRef, where('guestUid', '==', uid))),
+      getDocs(query(colRef, where('hostUid', '==', uid), limit(101))),
+      getDocs(query(colRef, where('guestUid', '==', uid), limit(101))),
     ]);
+    if (hostSnap.size > 100 || guestSnap.size > 100) return null;
     const map = new Map<string, EmbassyAgreement>();
     const absorb = (snap: typeof hostSnap) => {
       snap.forEach((d) => {

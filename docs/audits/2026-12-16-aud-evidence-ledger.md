@@ -25,7 +25,7 @@ nobody has to re-derive it or over-claim it.
 | AUD-15 | Declared design limit; save v3 gate + checksum export V3.415/V3.425/V3.428 | Server-side save authority or accepted-limit owner decision |
 | AUD-16 | Client App Check conditional init; runbook V3.433 | Site key in build env, metrics, Enforce, no-token REST 403 proof |
 | AUD-17 | Developer identity single account, documented | Second admin / recovery path owner decision |
-| AUD-18 | Market cursor pagination V3.249; indexes enabled | Bounded-read audit on live data at scale |
+| AUD-18 | Market cursor pagination V3.249; indexes enabled; V3.438 spawn coordinate windows, embassy limit+saturation-unknown, referral aggregate count | Bounded-read audit on live data at scale; embassy >100 unknown until pagination/index proof |
 | AUD-19 | Local funnel keys exist | Retention measurement design + privacy decision |
 | AUD-20 | Boot watchdog/timeout V3.404/V3.405/V3.408; bundle gates | Weak-phone (Redmi 13) measured proof by owner |
 | AUD-21 | UI guards portrait/landscape/laptop V3.429; header fold/drag | Accessibility pass with real device + owner proof |

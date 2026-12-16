@@ -4547,16 +4547,27 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // it and no demolition existed. Remove the segment on this
       // plot; neighbours stay and the structure splits naturally.
       const cube = state.cubes[action.cubeId];
-      const seg = cube ? (state.bridges ?? []).find((b) => b.row === cube.row && b.col === cube.col) : undefined;
+      // V3.438 Instinct: middle-segment demolition worked and left two
+      // bridges, but this panel path never named the split (only the
+      // DEMOLISH_THEME path did). Match any cell of a multi-cell segment
+      // and report the real structure count change.
+      const seg = cube ? (state.bridges ?? []).find((b) =>
+        bridgeCells(b).some((c) => c.r === cube.row && c.c === cube.col)) : undefined;
       if (!cube || !seg) {
         return { ...state, toasts: appendToasts(state.toasts, [
           createToast('مفيش كوبري على الأرض دي عشان يتهد', 'warning', undefined, 'action-refusal')]),
           pendingAudioCue: makeCue('error') };
       }
+      const bridges = (state.bridges ?? []).filter((b) => b.id !== seg.id);
+      const split = bridgeStructures(bridges).length >
+        bridgeStructures(state.bridges ?? []).length;
       return { ...state,
-        bridges: (state.bridges ?? []).filter((b) => b.id !== seg.id),
+        bridges,
         toasts: appendToasts(state.toasts, [
-          createToast(`اتهد الكوبري في أرض (صف ${cube.row + 1}، عمود ${cube.col + 1}) — مفيش خصم`, 'success', undefined, 'action-success')]),
+          createToast(split
+            ? 'اتهدت قطعة الكوبري دي — الكوبري انفصل لجزئين، وكل جزء واقف لوحده'
+            : `اتهد الكوبري في أرض (صف ${cube.row + 1}، عمود ${cube.col + 1}) — مفيش خصم`,
+          'success', undefined, 'action-success')]),
         pendingAudioCue: makeCue('build') };
     }
     case 'PLACE_THEME': {
