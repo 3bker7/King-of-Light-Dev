@@ -98,6 +98,6 @@ ok(open?.action.type === 'arm_theme' &&
    (open.action as { themeId?: string }).themeId === 'flax_farm'),
   'level 2 daily report keeps the real fiber-farm build action');
 
-ok(GAME_VERSION === 'V3.341', `version stamped V3.292 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.342', `version stamped V3.292 (${GAME_VERSION})`);
 console.log(`v3250 ${pass}/${pass + fail}`);
 if (fail) process.exit(1);

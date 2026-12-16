@@ -23,7 +23,7 @@ import { latestDecisionEvidence } from '../game/decisionEvidence';
 import { formatRelationshipCircle } from '../game/personality';
 import { formatCitizenCardSkills } from '../game/skills';
 import { getInheritanceReceivedBy } from '../game/inheritance';
-import { citizenFoodEffectView, citizenSatisfactionView, formatCitizenCardNeeds } from '../game/needs';
+import { citizenFoodNeedVarietyEffectView, citizenSatisfactionView, formatCitizenCardNeeds } from '../game/needs';
 import { citizenWageAmbitionView } from '../game/payroll';
 import { DEFECTION_STAGE_AR } from '../game/defection';
 import { formatWorkplaceNameAr } from '../game/workplaceNaming';
@@ -114,7 +114,7 @@ export function CitizenCard({
 
   const foodEffectView =
     registryCitizen && state
-      ? citizenFoodEffectView(registryCitizen, state)
+      ? citizenFoodNeedVarietyEffectView(state, registryCitizen.id)
       : null;
 
   const wageAmbitionView =
@@ -768,7 +768,7 @@ export function CitizenCard({
 
           {foodEffectView && (
             <div className="pt-1.5 border-t border-[#EFE3C5] font-bold text-[#4F3F2B] space-y-0.5 text-[11px]">
-              <div className="text-[#6F5C43]">أكلُه وأثره</div>
+              <div className="text-[#6F5C43]">{foodEffectView.titleAr}</div>
               {foodEffectView.linesAr.map((line) => (
                 <div key={line} className="leading-snug">{line}</div>
               ))}

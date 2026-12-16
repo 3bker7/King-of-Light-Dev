@@ -638,6 +638,295 @@ export function citizenFoodEffectView(
   return { needPerDay, varietyCount, varietyBonus, avg7, workFactor, linesAr };
 }
 
+// ── V3.342 citizen food need/variety/effect honesty ────────────────
+// One view over the same aggregateDailyFood scores the engine
+// records at day rollover, read by the citizen card (one citizen in
+// focus) and the satisfaction panel (the whole registry). It fixes
+// what the V3.304 card text hid: the detailed need (0.6/1/0.8,
+// ×1.3 heavy) only scores satisfaction while the units actually
+// deducted are a flat 1 per person; variety is the reachable type
+// union (warehouse through an operating source + his own household
+// pantry) capped at 4, and its +5-per-extra-type bonus is nominal
+// inside a score already capped at 100, so it can add less or
+// nothing at the ceiling; health under 30 drags the score by 10;
+// the work effect reads however many days are actually recorded
+// (not always 7), is neutral at a 60–89 mean, drags below 60 to a
+// 70% floor and adds at most +5% from 90, and it only bends a crew
+// pace averaged with co-workers who have a record — a citizen with
+// no job has no pace to bend. No numbers or logic changed.
+export interface CitizenFoodNeedVarietyEffectView {
+  titleAr: string;
+  linesAr: string[];
+  citizenCount: number;
+  population: number;
+  avgFoodScore: number;
+  hungerActive: boolean;
+  operatingSource: boolean;
+  warehouseFood: number;
+  warehouseTypes: number;
+  pantryTotal: number;
+  pantryHouseholds: number;
+  detailedNeedTotal: number;
+  actualDailyUnits: number;
+  heavyCount: number;
+  scoreBelow25: number;
+  score25To59: number;
+  score60To89: number;
+  score90Plus: number;
+  varietyZero: number;
+  varietyOne: number;
+  varietyTwo: number;
+  varietyThree: number;
+  varietyFourPlus: number;
+  historyNone: number;
+  historyDrag: number;
+  historyNeutral: number;
+  historyBonus: number;
+  citizenAge: number | null;
+  citizenNeedPerDay: number | null;
+  citizenFoodScore: number | null;
+  citizenReachablePerCitizen: number | null;
+  citizenCoverage: number | null;
+  citizenHouseholdMembers: number | null;
+  citizenHouseholdPantry: number | null;
+  citizenVarietyRaw: number | null;
+  citizenVarietyCount: number | null;
+  citizenVarietyBonus: number | null;
+  citizenHealthDrag: number | null;
+  citizenHistoryDays: number | null;
+  citizenAvgHistory: number | null;
+  citizenWorkFactor: number | null;
+  citizenHasJob: boolean | null;
+}
+
+export function citizenFoodNeedVarietyEffectView(
+  state: Pick<GameState, 'warehouse' | 'population' | 'citizens' | 'totalMonths' | 'cubes' | 'hungerFlag'>,
+  citizenId?: number | null,
+): CitizenFoodNeedVarietyEffectView {
+  const citizens = state.citizens ?? [];
+  const population = Math.max(0, Math.floor(state.population) || 0);
+  const operatingSource = hasRealFoodSource(state.cubes, citizens, state.totalMonths);
+  const agg = aggregateDailyFood({
+    warehouse: state.warehouse,
+    population: state.population,
+    citizens,
+    totalMonths: state.totalMonths,
+    cubes: state.cubes,
+  });
+  const households = pantryByHousehold(citizens);
+  const warehouseFood = getTotalFood(state.warehouse);
+  let warehouseTypes = 0;
+  for (const key of FOOD_RESOURCES) {
+    if ((state.warehouse[key] ?? 0) > 0) warehouseTypes += 1;
+  }
+  let pantryTotal = 0;
+  let pantryHouseholds = 0;
+  for (const h of households.values()) {
+    pantryTotal += h.total;
+    if (h.total > 0) pantryHouseholds += 1;
+  }
+
+  let detailedNeedTotal = 0;
+  let heavyCount = 0;
+  let scoreBelow25 = 0;
+  let score25To59 = 0;
+  let score60To89 = 0;
+  let score90Plus = 0;
+  let varietyZero = 0;
+  let varietyOne = 0;
+  let varietyTwo = 0;
+  let varietyThree = 0;
+  let varietyFourPlus = 0;
+  let historyNone = 0;
+  let historyDrag = 0;
+  let historyNeutral = 0;
+  let historyBonus = 0;
+  const varietyRawOf = (c: Citizen): number => {
+    const household = households.get(c.householdId);
+    let types = 0;
+    for (const key of FOOD_RESOURCES) {
+      if (
+        (operatingSource && (state.warehouse[key] ?? 0) > 0) ||
+        (household && (household.byGood[key] ?? 0) > 0)
+      ) {
+        types += 1;
+      }
+    }
+    return types;
+  };
+  for (const c of citizens) {
+    detailedNeedTotal += citizenDailyFoodNeed(c, state.totalMonths);
+    if (c.jobThemeId !== null && HEAVY_JOB_THEMES.has(c.jobThemeId)) heavyCount += 1;
+    const score = agg.scores.get(c.id) ?? 0;
+    if (score < 25) scoreBelow25 += 1;
+    else if (score < 60) score25To59 += 1;
+    else if (score < 90) score60To89 += 1;
+    else score90Plus += 1;
+    const raw = varietyRawOf(c);
+    if (raw === 0) varietyZero += 1;
+    else if (raw === 1) varietyOne += 1;
+    else if (raw === 2) varietyTwo += 1;
+    else if (raw === 3) varietyThree += 1;
+    else varietyFourPlus += 1;
+    const mean = meanNeedHistory7(c.needHistory7);
+    if (mean === null) historyNone += 1;
+    else if (mean < 60) historyDrag += 1;
+    else if (mean < 90) historyNeutral += 1;
+    else historyBonus += 1;
+  }
+  detailedNeedTotal = Number(detailedNeedTotal.toFixed(2));
+  const actualDailyUnits = population * FOOD_PER_PERSON_PER_DAY;
+  const avgFoodScore = citizens.length > 0 ? Math.round(agg.avgScore) : 0;
+  const hungerActive =
+    population > 0 &&
+    (state.hungerFlag || (citizens.length > 0 && agg.avgScore < HUNGER_AVG_SCORE_THRESHOLD));
+
+  const citizen =
+    citizenId != null ? citizens.find((c) => c.id === citizenId) ?? null : null;
+  let citizenAge: number | null = null;
+  let citizenNeedPerDay: number | null = null;
+  let citizenFoodScore: number | null = null;
+  let citizenReachablePerCitizen: number | null = null;
+  let citizenCoverage: number | null = null;
+  let citizenHouseholdMembers: number | null = null;
+  let citizenHouseholdPantry: number | null = null;
+  let citizenVarietyRaw: number | null = null;
+  let citizenVarietyCount: number | null = null;
+  let citizenVarietyBonus: number | null = null;
+  let citizenHealthDrag: number | null = null;
+  let citizenHistoryDays: number | null = null;
+  let citizenAvgHistory: number | null = null;
+  let citizenWorkFactor: number | null = null;
+  let citizenHasJob: boolean | null = null;
+  let citizenLinesAr: string[] = [];
+  if (citizen) {
+    citizenAge = ageYears(citizen, state.totalMonths);
+    citizenNeedPerDay = citizenDailyFoodNeed(citizen, state.totalMonths);
+    citizenFoodScore = agg.scores.get(citizen.id) ?? 0;
+    const household = households.get(citizen.householdId);
+    citizenHouseholdMembers = household?.members ?? 1;
+    citizenHouseholdPantry = household?.total ?? 0;
+    const pantryPerMember =
+      citizenHouseholdMembers > 0
+        ? citizenHouseholdPantry / citizenHouseholdMembers
+        : 0;
+    citizenReachablePerCitizen = Number(
+      (agg.access.foodPerCapita + pantryPerMember).toFixed(2),
+    );
+    citizenCoverage =
+      citizenNeedPerDay > 0
+        ? Number((citizenReachablePerCitizen / citizenNeedPerDay).toFixed(2))
+        : 0;
+    citizenVarietyRaw = varietyRawOf(citizen);
+    citizenVarietyCount = Math.min(4, citizenVarietyRaw);
+    citizenVarietyBonus =
+      citizenVarietyCount > 1 ? (citizenVarietyCount - 1) * 5 : 0;
+    const health =
+      typeof citizen.attrs?.health === 'number' && Number.isFinite(citizen.attrs.health)
+        ? citizen.attrs.health
+        : 50;
+    citizenHealthDrag = health < 30 ? -10 : 0;
+    citizenHistoryDays = (citizen.needHistory7 ?? []).filter(
+      (v) => typeof v === 'number' && Number.isFinite(v),
+    ).length;
+    citizenAvgHistory = meanNeedHistory7(citizen.needHistory7);
+    citizenWorkFactor = livingEfficiencyFactor(citizen);
+    citizenHasJob = citizen.jobCubeId !== null && citizen.jobThemeId !== null;
+    const heavy =
+      citizen.jobThemeId !== null && HEAVY_JOB_THEMES.has(citizen.jobThemeId);
+    const pct = Math.round(citizenWorkFactor * 100);
+    citizenLinesAr = [
+      `المواطن ده: عمره ${citizenAge} سنة وحاجته التفصيلية ${citizenNeedPerDay} وحدة في اليوم` +
+        `${heavy ? ' (شغل تقيل ×1.3)' : citizenAge < 14 ? ' (طفل أقل من 14)' : citizenAge >= 60 ? ' (من 60 سنة)' : ''}` +
+        ' — الحاجة دي بتحسب درجة غذاؤه ورضاه بس، والخصم الفعلي ثابت وحدة واحدة عن كل شخص في اليوم مهما كانت حاجته',
+      `الواصل له دلوقتي حوالي ${citizenReachablePerCitizen} وحدة للفرد (نصيب مخزن المملكة الواصل ${Number(agg.access.foodPerCapita.toFixed(2))} + مخزون أسرته ${citizenHouseholdPantry} وحدة على ${citizenHouseholdMembers} أفراد)` +
+        `${operatingSource ? '' : '، ومخزن المملكة مقفل طول ما مفيش مصدر أكل شغال بطاقمه فمش محسوب واصل'}` +
+        `؛ تغطيته ${citizenCoverage} من حاجته ودرجة غذاؤه المحسوبة دلوقتي ${citizenFoodScore} من 100` +
+        `${citizenHealthDrag < 0 ? '، وصحته تحت 30 فالدرجة ناقصة 10 بسببها' : ''}` +
+        ' — دي درجة محسوبة من المخزون الواصل، مش وجبة اتسجل إنه أكلها بنفسه',
+      citizenVarietyRaw === 0
+        ? 'تنوعه صفر: مفيش نوع أكل واصل له لا من مخزن المملكة ولا من مخزون أسرته، فلا تنوع ولا شبع؛ أكل أسرة تانية أو رف محل لسه ما اشتراش منه مش بيتحسب له'
+        : `تنوعه الواصل ${citizenVarietyRaw} أنواع وبيتحسب ${citizenVarietyCount} من 4 بسقف التنوع` +
+          `${citizenVarietyBonus > 0 ? `، وعلاوته الاسمية +${citizenVarietyBonus} في الدرجة بس الدرجة آخرها 100 فممكن تضيف أقل أو ما تضيفش لو الدرجة مليانة أصلًا` : '، ونوع واحد مش بيزوّد حاجة'}` +
+          '؛ التنوع من الأنواع الواصلة مش من وجبة اختارها، وكل نوع زيادة عن أربعة مش بيزوّد الدرجة',
+      citizenAvgHistory === null
+        ? 'لسه مفيش يوم أكل مسجل له، فأكله مش مأثر على سرعة عمله دلوقتي ومفيش أثر متخمن'
+        : `سجل أكله ${citizenHistoryDays} من آخر 7 أيام ومتوسطه ${citizenAvgHistory}: ` +
+          (citizenWorkFactor < 1
+            ? `أقل من 60 فعامل سرعته الشخصي ${pct}% وأقصى بطء 70% عند الجوع الكامل`
+            : citizenWorkFactor > 1
+              ? `من 90 فعامل سرعته الشخصي ${pct}% وده أقصاه +5%`
+              : 'من 60 لأقل من 90 فعامل سرعته كامل من غير زيادة؛ الشبع العادي مش مكافأة') +
+          (citizenHasJob
+            ? '؛ العامل ده بيتلخبط في متوسط طاقم شغله مع اللي ليهم سجل، فسرعة الطاقم الفعلية مش رقمه لوحده'
+            : '؛ وهو مالوش شغل حاليًا فمفيش سرعة إنتاج بيأثر فيها دلوقتي'),
+    ];
+  }
+
+  const linesAr = [
+    citizens.length === 0
+      ? 'مفيش مواطنين مسجلين، فمفيش حاجة ولا تنوع ولا أثر أكل يتحسب لحد'
+      : `المواطنين المسجلين ${citizens.length} ومتوسط درجة غذاؤهم المحسوبة دلوقتي ${avgFoodScore} من 100: تحت 25 ${scoreBelow25}، من 25 لأقل من 60 ${score25To59}، من 60 لأقل من 90 ${score60To89}، ومن 90 ${score90Plus}؛ الدرجة من مخزون واصل وحاجة كل واحد، مش سجل وجبة أكلها بنفسه`,
+    `حاجتهم التفصيلية مجمعة ${detailedNeedTotal} وحدة في اليوم (طفل 0.6 وبالغ 1 ومن 60 سنة 0.8 والشغل التقيل ×1.3، وأصحاب الشغل التقيل ${heavyCount}) — دي بتحسب الدرجة والرضا بس؛ الخصم الفعلي ${actualDailyUnits} وحدة في اليوم، وحدة ثابتة عن كل شخص من سكان المملكة ${population}` +
+      `${population !== citizens.length ? '، وعدد السكان مختلف عن المسجلين فالخصم على عدد السكان والحاجة التفصيلية على المسجلين' : ''}` +
+      '، من مخزون الأسرة الأول بحد أفرادها والباقي من مخزن المملكة لو المصدر شغال، والناقص مش دين',
+    operatingSource
+      ? `مصدر الأكل شغال بطاقمه، فمخزن المملكة ${warehouseFood} وحدة من ${warehouseTypes} أنواع واصل للناس؛ مخزون بيوت الناس ${pantryTotal} وحدة عند ${pantryHouseholds} أسرة، وكل أسرة بتاكل من مخزونها هي بس`
+      : `مفيش مصدر أكل شغال بطاقمه، فمخزن المملكة ${warehouseFood} وحدة من ${warehouseTypes} أنواع مقفل ومش واصل لحد؛ اللي بيأكل الناس مخزون بيوتهم ${pantryTotal} وحدة عند ${pantryHouseholds} أسرة، وكل أسرة من مخزونها هي بس`,
+    `التنوع الواصل للمواطنين: صفر ${varietyZero}، نوع ${varietyOne}، نوعين ${varietyTwo}، تلاتة ${varietyThree}، وأربعة أو أكتر ${varietyFourPlus}؛ التنوع بيتحسب لحد 4 أنواع وعلاوته +5 عن كل نوع بعد الأول لحد +15 جوه درجة آخرها 100، فممكن ما تضيفش كلها لو الدرجة مليانة، وأي نوع زيادة عن أربعة مش بيزوّد الدرجة`,
+    `أثر سجل الأكل على العمل: بلا سجل ${historyNone} ومفيش أثر متخمن لهم، متوسط أقل من 60 ${historyDrag} وعاملهم الشخصي بين 70% وأقل من 100%، من 60 لأقل من 90 ${historyNeutral} وعاملهم كامل بلا زيادة، ومن 90 ${historyBonus} وعاملهم لحد +5%؛ العامل بيتلخبط في متوسط طاقم الشغل مع اللي ليهم سجل، واللي مالوش شغل مفيش سرعة إنتاج بيأثر فيها`,
+    hungerActive
+      ? `الجوع شغال دلوقتي وبيحد رضا المملكة عند ${HUNGER_SATISFACTION_CAP}؛ درجة الغذاء وزنها ${Math.round(WEIGHT_FOOD * 100)}% في الرضا وأضعف أساسي بيحد الرضا، فالتنوع أو الشبع الجزئي مش بيلغي حد الجوع`
+      : `الجوع مش شغال دلوقتي؛ لو متوسط درجة الغذاء نزل تحت ${HUNGER_AVG_SCORE_THRESHOLD} أو انقطع المصدر ومخزون البيوت ما غطاش، الجوع بيحد رضا المملكة عند ${HUNGER_SATISFACTION_CAP}. درجة الغذاء وزنها ${Math.round(WEIGHT_FOOD * 100)}% في الرضا وأضعف أساسي بيحده`,
+    ...citizenLinesAr,
+  ];
+
+  return {
+    titleAr: 'طعام المواطن — حاجة وتنوع وأثر',
+    linesAr,
+    citizenCount: citizens.length,
+    population,
+    avgFoodScore,
+    hungerActive,
+    operatingSource,
+    warehouseFood,
+    warehouseTypes,
+    pantryTotal,
+    pantryHouseholds,
+    detailedNeedTotal,
+    actualDailyUnits,
+    heavyCount,
+    scoreBelow25,
+    score25To59,
+    score60To89,
+    score90Plus,
+    varietyZero,
+    varietyOne,
+    varietyTwo,
+    varietyThree,
+    varietyFourPlus,
+    historyNone,
+    historyDrag,
+    historyNeutral,
+    historyBonus,
+    citizenAge,
+    citizenNeedPerDay,
+    citizenFoodScore,
+    citizenReachablePerCitizen,
+    citizenCoverage,
+    citizenHouseholdMembers,
+    citizenHouseholdPantry,
+    citizenVarietyRaw,
+    citizenVarietyCount,
+    citizenVarietyBonus,
+    citizenHealthDrag,
+    citizenHistoryDays,
+    citizenAvgHistory,
+    citizenWorkFactor,
+    citizenHasJob,
+  };
+}
+
 export interface FoodWaterStockView {
   warehouseFood: number;
   foodTypes: number;

@@ -12,7 +12,7 @@ import {
   type SatisfactionFixTarget,
 } from '../game/hudDetails';
 import { computeEmploymentCounts } from '../game/workerCounts';
-import { foodWaterStockView } from '../game/needs';
+import { citizenFoodNeedVarietyEffectView, foodWaterStockView } from '../game/needs';
 import { formatExactSilverAr, goldLedgerMovementBalanceReasonView } from '../game/goldLedgerView';
 import type { GameState } from '../game/types';
 
@@ -310,12 +310,23 @@ function SatisfactionBody({
   const reasons = satisfactionReasons(state);
   const migration = satisfactionMigrationView(state);
   const foodWater = foodWaterStockView(state);
+  const citizenFood = citizenFoodNeedVarietyEffectView(state);
   return (
     <div>
       <div className="rounded-xl bg-white/70 border border-[#E2D3AC] p-3 mb-3">
         <div className="font-black mb-1.5">الرضا والهجرة — سبب وحل</div>
         <ul className="space-y-1.5">
           {migration.linesAr.map((line) => (
+            <li key={line} className="text-[13px] font-bold leading-snug">
+              {line}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="rounded-xl bg-white/70 border border-[#E2D3AC] p-3 mb-3">
+        <div className="font-black mb-1.5">{citizenFood.titleAr}</div>
+        <ul className="space-y-1.5">
+          {citizenFood.linesAr.map((line) => (
             <li key={line} className="text-[13px] font-bold leading-snug">
               {line}
             </li>

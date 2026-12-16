@@ -18,7 +18,7 @@ function check(name: string, ok: boolean, detail = '') {
   else { fail++; console.log(`FAIL - ${name} ${detail}`); }
 }
 
-check('version stamp V3.296', GAME_VERSION === 'V3.341', GAME_VERSION);
+check('version stamp V3.296', GAME_VERSION === 'V3.342', GAME_VERSION);
 check('trade_office is a level-2 building', THEMES.trade_office.unlockLevel === 2);
 
 const NOW = 1_767_225_600_000;

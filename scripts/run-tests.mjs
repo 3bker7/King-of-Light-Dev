@@ -157,6 +157,7 @@ export const CURATED = [
   'tests/v3339-invite-code-verification-reward-test.ts',
   'tests/v3340-embassy-request-fee-privilege-test.ts',
   'tests/v3341-citizen-clothing-purchase-wear-test.ts',
+  'tests/v3342-citizen-food-need-variety-effect-test.ts',
 ];
 
 function allLegacy() {

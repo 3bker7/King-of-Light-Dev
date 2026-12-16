@@ -9,7 +9,7 @@ import { citizenFoodEffectView } from '../src/game/needs';
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.341', `version stamped V3.304 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.342', `version stamped V3.304 (${GAME_VERSION})`);
 
 const citizen = (patch: Partial<Citizen> = {}): Citizen => ({
   id: 1, householdId: 1, birthMonth: -30, jobThemeId: null,
@@ -57,7 +57,7 @@ ok(noHistory.workFactor === 1 && noHistory.linesAr.join(' ').includes('لسه م
 
 // Card reads the one view.
 const card = readFileSync(new URL('../src/components/CitizenCard.tsx', import.meta.url), 'utf8');
-ok(card.includes('citizenFoodEffectView') && card.includes('أكلُه وأثره'), 'citizen card shows food effect view');
+ok(card.includes('citizenFoodNeedVarietyEffectView') && card.includes('foodEffectView.titleAr'), 'citizen card shows food need/variety/effect view');
 
 console.log(`v3304 food-effect honesty: ${pass}/${pass + fail}`);
 if (fail > 0) process.exit(1);
