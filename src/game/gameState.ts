@@ -5435,10 +5435,16 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         state.palaceOfPeople.gold + (state.palaceOfPeople.silver ?? 0) / 100
       );
 
+      // V3.392: the partial-fill notice named no resource and
+      // carried no kind, so a second identical partial fill (proven:
+      // sell wheat 14/50 then flour 14/50) merged into the standing
+      // toast — count unchanged, player read silence for the second
+      // trade. Name the resource; kind below never dedupes.
+      const partialResName = nameOrFallbackAr(STRINGS.resources[action.resource], 'resource');
       const partialNotice = result.palaceLimited
-        ? `باع ${result.tradedQty} من ${result.requestedQty} — صندوق قصر الشعب لا يملك أكثر من ذلك`
+        ? `باع ${result.tradedQty} من ${result.requestedQty} ${partialResName} — صندوق قصر الشعب لا يملك أكثر من ذلك`
         : result.storageLimited
-          ? `اشترى ${result.tradedQty} من ${result.requestedQty} — مكان تخزين السلعة في المخزن المركزي لا يكفي أكثر من ذلك`
+          ? `اشترى ${result.tradedQty} من ${result.requestedQty} ${partialResName} — مكان تخزين السلعة في المخزن المركزي لا يكفي أكثر من ذلك`
           : null;
 
       if (result.tradedQty <= 0) {
@@ -5565,7 +5571,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         ? {
             ...evaluated,
             toasts: appendToasts(evaluated.toasts, [
-              createToast(partialNotice, 'warning'),
+              createToast(partialNotice, 'warning', undefined, 'trade-refusal'),
             ]),
           }
         : evaluated;

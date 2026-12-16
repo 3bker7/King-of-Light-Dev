@@ -24,7 +24,7 @@ const ok = (c: boolean, n: string, extra = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, extra));
 };
 
-ok(GAME_VERSION === 'V3.391', 'version stamped V3.361', GAME_VERSION);
+ok(GAME_VERSION === 'V3.392', 'version stamped V3.361', GAME_VERSION);
 
 const ag = (
   status: EmbassyAgreement['status'],

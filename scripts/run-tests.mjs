@@ -208,6 +208,7 @@ export const CURATED = [
   'tests/v3389-contract-material-refusal-never-silent-test.ts',
   'tests/v3390-market-embassy-never-silent-test.ts',
   'tests/v3391-multi-cap-land-block-never-silent-test.ts',
+  'tests/v3392-bourse-partial-fill-never-silent-test.ts',
 ];
 
 function allLegacy() {
