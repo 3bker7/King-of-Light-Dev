@@ -168,6 +168,7 @@ export const CURATED = [
   'tests/v3350-citizen-origin-nationality-test.ts',
   'tests/v3351-visa-origin-rules-candidate-test.ts',
   'tests/v3352-citizen-clothing-all-roles-test.ts',
+  'tests/v3353-wardrobe-rewear-before-buy-test.ts',
 ];
 
 function allLegacy() {

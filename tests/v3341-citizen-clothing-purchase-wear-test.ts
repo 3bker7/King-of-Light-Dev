@@ -37,7 +37,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.352', `version stamped V3.341 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.353', `version stamped V3.341 (${GAME_VERSION})`);
 ok(CLOTHING_BUY_RESERVE === 10 && OUTFIT_WEAR_PER_MONTH === 25
   && SHOES_WEAR_PER_MONTH === 25 && WEAR_MAX === 100
   && MAX_OUTFITS_PER_CITIZEN === 4 && retailSellerShare(123) === 123,
@@ -116,7 +116,7 @@ const view = citizenClothingPurchaseWearView(state, {
 ok(view.titleAr === 'ملابس المواطن — شراء ولبس واهتراء'
   && view.citizenCount === 4 && view.wearingOutfitCount === 1
   && view.wearingShoesCount === 1 && view.barefootCount === 3
-  && view.adultCount === 3 && view.needingOutfitCount === 2
+  && view.adultCount === 3 && view.needingOutfitCount === 1
   && view.needingShoesCount === 2,
   'live counts: worn, barefoot, adults and needing (child excluded)');
 ok(view.clothingShopCount === 3 && view.sellingShopCount === 1
@@ -131,11 +131,11 @@ ok(view.clothingShopCount === 3 && view.sellingShopCount === 1
 ok(view.citizenAge === 25 && view.citizenPurseSilver === purse2
   && view.citizenWageReserveGold === 5
   && view.citizenRequiredReserveGold === 15
-  && view.citizenNeedsOutfit === true && view.citizenNeedsShoes === true
+  && view.citizenNeedsOutfit === false && view.citizenNeedsShoes === true
   && view.citizenOutfitShortfallSilver === 1,
-  'citizen costed live: wage reserve added, 1 silver short named');
+  'citizen costed live: wage reserve added, spare means no outfit need, shortfall still costed');
 ok(view.linesAr.length === 6
-  && view.linesAr[0].includes('الطقم الصالح في الخزانة مش لابسه بيتحسب محتاج')
+  && view.linesAr[0].includes('بلا طقم صالح في خزانته يلبسه في معالجة الشهر قبل الشراء')
   && view.linesAr[1].includes('مش على الرف ومش بيتباع')
   && view.linesAr[1].includes('المحل ده بيبيع')
   && view.linesAr[2].includes('مفيش زر شراء فوري ولا حجز')
@@ -145,8 +145,8 @@ ok(view.linesAr.length === 6
   && view.linesAr[3].includes('لو اشترى من محله هو مفيش فلوس بتتحرك')
   && view.linesAr[3].includes('رقم المملكة مش محل واحد')
   && view.linesAr[4].includes('للابسه بس')
-  && view.linesAr[4].includes('يشيل أقدم طقم حتى لو صالح')
-  && view.linesAr[5].includes('ناقصه 1 فضة فوق الاحتياطي')
+  && view.linesAr[4].includes('الشراء ما بيحصلش وفيه طقم صالح')
+  && view.linesAr[5].includes('عنده طقم صالح في خزانته هيلبسه في معالجة الشهر قبل أي شراء')
   && view.linesAr[5].includes('مش وعد شراء'),
   'lines declare gates, money, wear and wardrobe limits');
 const degradedView = citizenClothingPurchaseWearView(state, {
@@ -240,7 +240,8 @@ ok(Boolean(ownBuyer && currentOutfit(ownBuyer) && currentShoes(ownBuyer))
   && purseOf(ownBuyer) === purseOf(ownEmptyBuyer),
   'engine: buying from own shop wears it, stock falls, purse unmoved');
 
-// Full wardrobe of wearable outfits, none worn: oldest is shed.
+// Full wardrobe of wearable outfits, none worn (V3.353): the
+// least-worn spare is put on and nothing is bought or shed.
 const full = buildRun({
   stock: 3, ownerId: null,
   wardrobe: {
@@ -250,9 +251,10 @@ const full = buildRun({
 });
 const fullBuyer = full.res.citizens?.find((c) => c.id === full.buyerId);
 ok(fullBuyer?.wardrobe?.outfits.length === MAX_OUTFITS_PER_CITIZEN
-  && !fullBuyer.wardrobe.outfits.some((o) => o.boughtMonth === 1)
-  && Boolean(currentOutfit(fullBuyer)),
-  'engine: full wearable wardrobe sheds the oldest on new purchase');
+  && fullBuyer.wardrobe.outfits.some((o) => o.boughtMonth === 1)
+  && currentOutfit(fullBuyer)?.boughtMonth === 1
+  && full.res.chains?.totals.clothesSoldToCitizens === 0,
+  'engine: full wearable wardrobe rewears the spare, buys nothing');
 const aged = ageWardrobeOneMonth({
   outfits: [outfit(0), outfit(75)], current: 1,
   shoes: { band: 0, wear: 75, boughtMonth: 1 },

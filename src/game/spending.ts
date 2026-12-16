@@ -13,6 +13,7 @@ import {
   getWardrobe,
   makePurchasedOutfit,
   makePurchasedShoes,
+  rewearWardrobeOutfit,
   CLOTHING_BUY_RESERVE,
   MAX_OUTFITS_PER_CITIZEN,
   WEAR_MAX,
@@ -1638,7 +1639,15 @@ export function runCitizenSpending(
     goldSlice = {
       ...goldSlice,
       citizens: getCitizens().map((c) =>
-        c.wardrobe ? { ...c, wardrobe: ageWardrobeOneMonth(c.wardrobe) } : c
+        c.wardrobe
+          ? // V3.353: after this month's wear, a citizen whose outfit
+            // wore out (or who wears none) puts on a wearable spare
+            // from his own wardrobe BEFORE any purchase below — he
+            // never pays for a new outfit while a wearable one sits
+            // in his wardrobe. The spare does not age this pass: it
+            // was not worn during the month that just settled.
+            { ...c, wardrobe: rewearWardrobeOutfit(ageWardrobeOneMonth(c.wardrobe)) }
+          : c
       ),
     };
 

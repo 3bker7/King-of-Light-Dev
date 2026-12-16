@@ -158,6 +158,46 @@ export function currentOutfit(citizen: Citizen): WardrobeOutfit | null {
   return outfit;
 }
 
+/**
+ * V3.353: index of the wearable wardrobe outfit the citizen puts on
+ * when what he wears is gone/worn out — least wear first, oldest
+ * purchase breaks ties. -1 when nothing wearable is owned. Before
+ * this, a wearable spare sat in the wardrobe while the monthly pass
+ * bought (and charged for) a brand-new outfit.
+ */
+export function wearableWardrobeOutfitIndex(wardrobe: CitizenWardrobe): number {
+  let best = -1;
+  for (let i = 0; i < wardrobe.outfits.length; i += 1) {
+    const o = wardrobe.outfits[i];
+    if (!o || o.wear >= WEAR_MAX) continue;
+    if (
+      best < 0 ||
+      o.wear < wardrobe.outfits[best].wear ||
+      (o.wear === wardrobe.outfits[best].wear &&
+        o.boughtMonth < wardrobe.outfits[best].boughtMonth)
+    ) {
+      best = i;
+    }
+  }
+  return best;
+}
+
+/**
+ * Put a wearable wardrobe outfit on when the current one is missing
+ * or worn out. No money, no stock, no wear change — the spare simply
+ * goes on his back before any new purchase is considered.
+ */
+export function rewearWardrobeOutfit(wardrobe: CitizenWardrobe): CitizenWardrobe {
+  const current =
+    wardrobe.current >= 0 && wardrobe.current < wardrobe.outfits.length
+      ? wardrobe.outfits[wardrobe.current]
+      : null;
+  if (current && current.wear < WEAR_MAX) return wardrobe;
+  const next = wearableWardrobeOutfitIndex(wardrobe);
+  if (next < 0 || next === wardrobe.current) return wardrobe;
+  return { ...wardrobe, current: next };
+}
+
 /** The pair of shoes actually on the citizen's feet right now, or null
  * (barefoot — never bought a pair, or the pair wore out). */
 export function currentShoes(citizen: Citizen): WardrobeShoes | null {
@@ -174,7 +214,7 @@ export function currentShoes(citizen: Citizen): WardrobeShoes | null {
  * wardrobe held worn-out outfits. No numbers or purchase logic changed.
  */
 export const CLOTHING_PURCHASE_RULES_AR =
-  'الشراء بيحصل في معالجة الشهر مرة في الشهر لكل من الطقم والحذاء، ويقدر المواطن من 15 سنة يشتري الاتنين في نفس الشهر لو الاتنين ناقصين، بس لو اللي لابسه اهترى أو مفيش، وأسرته مش ناقصها أكل الشهر ده، ومعاه سعر البورصة يوم الشراء ويفضل معاه احتياطي 10 ذهب على الأقل (ويزيد باحتياطي أجور لو صاحب شغل). لازم محل ملابس مشغّل ومش متدهور وفيه مخزون على أرض المملكة؛ الشراء ينقص المخزون واحدًا ويلبسه فورًا، والثمن كله لصاحب المحل أو خزينة المملكة وقصر الشعب صفر، ولو من محله هو مفيش فلوس بتتحرك. الاهتراء 25% كل شهر لبس للابسه بس، فالطقم والحذاء يعيشوا 4 شهور لبس.';
+  'الشراء بيحصل في معالجة الشهر مرة في الشهر لكل من الطقم والحذاء، ويقدر المواطن من 15 سنة يشتري الاتنين في نفس الشهر لو الاتنين ناقصين، بس لو اللي لابسه اهترى أو مفيش ومفيش طقم صالح في خزانته يلبسه الأول، وأسرته مش ناقصها أكل الشهر ده، ومعاه سعر البورصة يوم الشراء ويفضل معاه احتياطي 10 ذهب على الأقل (ويزيد باحتياطي أجور لو صاحب شغل). لازم محل ملابس مشغّل ومش متدهور وفيه مخزون على أرض المملكة؛ الشراء ينقص المخزون واحدًا ويلبسه فورًا، والثمن كله لصاحب المحل أو خزينة المملكة وقصر الشعب صفر، ولو من محله هو مفيش فلوس بتتحرك. الاهتراء 25% كل شهر لبس للابسه بس، فالطقم والحذاء يعيشوا 4 شهور لبس.';
 
 export interface CitizenClothingView {
   outfitAr: string;
@@ -203,7 +243,7 @@ export function citizenClothingView(citizen: Citizen): CitizenClothingView {
   const outfitAr = outfit
     ? `لابس طقم اشتراه من محل الملابس · اهتراء ${Math.round(outfit.wear)}% · يهتري بعد ${monthsUntilWornOut(outfit.wear)} شهر لبس · في خزانته ${ownedOutfitCount} ${ownedOutfitCount === 1 ? 'طقم' : 'أطقم'}${wornOutOutfitCount > 0 ? ` منها ${wornOutOutfitCount} مهتري` : ''}`
     : wearableOutfitCount > 0
-      ? 'مش لابس طقمًا اشتراه دلوقتي، مع إن في خزانته طقم صالح؛ لبسه الحالي لبس عمل وثروة مش شراء، والشراء الشهري هيعامله كأنه بلا طقم لابسه'
+      ? 'مش لابس طقمًا اشتراه دلوقتي، مع إن في خزانته طقم صالح؛ في معالجة الشهر هيلبس الصالح من خزانته قبل أي شراء جديد، فمش هيدفع في طقم وهو عنده صالح'
       : ownedOutfitCount > 0
         ? 'اشترى ملابس قبل كده، لكن كل أطقمه اهترت؛ لبسه الحالي لبس عمل وثروة مش شراء'
         : 'لم يشترِ ملابس بعد؛ لبسه الحالي لبس عمل وثروة مش شراء';
