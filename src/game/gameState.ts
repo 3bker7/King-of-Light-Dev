@@ -5280,7 +5280,10 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // funding is a real ledgered transfer, so world gold is
       // conserved exactly.
       if (!Array.isArray(action.cubeIds) || action.cubeIds.length === 0) {
-        return state;
+        // V3.388: confirming with nothing selected answers by name.
+        return { ...state, toasts: appendToasts(state.toasts, [
+          createToast('ما اخترتش أرض للشراء المتعدد — اختر أرض واحدة على الأقل وبعدين أكّد', 'warning', undefined, 'action-refusal'),
+        ]), pendingAudioCue: makeCue('error') };
       }
 
       const seen = new Set<number>();
@@ -5352,7 +5355,11 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         if (note && !fundingNotes.includes(note)) fundingNotes.push(note);
       }
 
-      if (bought.length === 0 && skipped.length === 0) return state;
+      if (bought.length === 0 && skipped.length === 0) {
+        return { ...current, toasts: appendToasts(current.toasts, [
+          createToast('ما فيش أرض جديدة في اختيارك للشراء المتعدد — مفيش حاجة اتخصمت', 'warning', undefined, 'action-refusal'),
+        ]), pendingAudioCue: makeCue('error') };
+      }
 
       const toasts: ToastItem[] = [];
       if (bought.length > 0) {
@@ -5379,7 +5386,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         toasts.push(
           createToast(
             `تعذّر شراء ${skipped.length} من الأراضي المحددة: ${named.join('؛ ')}${rest > 0 ? `؛ و${rest} أخرى` : ''}`,
-            'warning'
+            'warning', undefined, 'action-refusal'
           )
         );
       }
@@ -6010,7 +6017,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         return {
           ...state,
           toasts: appendToasts(state.toasts, [
-            createToast(res.errorAr ?? 'تعذر طلب القرض الحسن', 'warning'),
+            createToast(res.errorAr ?? 'تعذر طلب القرض الحسن', 'warning', undefined, 'action-refusal'),
           ]),
           pendingAudioCue: makeCue('error'),
         };
@@ -6042,7 +6049,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         return {
           ...state,
           toasts: appendToasts(state.toasts, [
-            createToast(res.errorAr ?? 'تعذر سداد القرض الحسن', 'warning'),
+            createToast(res.errorAr ?? 'تعذر سداد القرض الحسن', 'warning', undefined, 'action-refusal'),
           ]),
           pendingAudioCue: makeCue('error'),
         };
@@ -6071,7 +6078,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         return {
           ...state,
           toasts: appendToasts(state.toasts, [
-            createToast(res.errorAr ?? 'تعذر استرداد الأرض', 'warning'),
+            createToast(res.errorAr ?? 'تعذر استرداد الأرض', 'warning', undefined, 'action-refusal'),
           ]),
           pendingAudioCue: makeCue('error'),
         };
@@ -6097,7 +6104,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         return {
           ...state,
           toasts: appendToasts(state.toasts, [
-            createToast(res.errorAr ?? 'تعذّر تفعيل استصناع البناء', 'warning'),
+            createToast(res.errorAr ?? 'تعذّر تفعيل استصناع البناء', 'warning', undefined, 'action-refusal'),
           ]),
           pendingAudioCue: makeCue('error'),
         };
@@ -6118,7 +6125,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         return {
           ...state,
           toasts: appendToasts(state.toasts, [
-            createToast(res.errorAr ?? 'تعذّر سداد استصناع البناء', 'warning'),
+            createToast(res.errorAr ?? 'تعذّر سداد استصناع البناء', 'warning', undefined, 'action-refusal'),
           ]),
           pendingAudioCue: makeCue('error'),
         };
@@ -7590,7 +7597,18 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
 
     case 'CLAIM_OBJECTIVE_REWARD': {
       const obj = state.objectives.find((o) => o.id === action.objectiveId);
-      if (!obj?.completed || !obj.rewardReady || obj.rewardGold <= 0) return state;
+      if (!obj?.completed || !obj.rewardReady || obj.rewardGold <= 0) {
+        // V3.388: a claim press before readiness / after claiming
+        // answers by name; nothing is granted or lost.
+        const why = !obj
+          ? 'الهدف ده مش موجود دلوقتي — مفيش جائزة تستلمها منه'
+          : !obj.completed
+            ? 'هدفك لسه مكملش — كمّله الأول وبعدين استلم الجائزة'
+            : 'جائزة الهدف ده اتستلمت خلاص — مفيش استلام تاني';
+        return { ...state, toasts: appendToasts(state.toasts, [
+          createToast(why, 'warning', undefined, 'action-refusal'),
+        ]), pendingAudioCue: makeCue('error') };
+      }
       const label = nameOrFallbackAr(STRINGS.objectives.items[obj.id], 'objective');
       // V3.241: all-or-nothing exact — a short palace must never pay
       // a partial grant and close the reward; it stays claimable.
@@ -7601,7 +7619,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       });
       if (tx.moved !== obj.rewardGold) {
         return { ...state, toasts: appendToasts(state.toasts, [
-          createToast('قصر الشعب مش مكفي جائزة الهدف دلوقتي — الجائزة لسه قابلة للاستلام', 'info'),
+          createToast('قصر الشعب مش مكفي جائزة الهدف دلوقتي — الجائزة لسه قابلة للاستلام', 'info', undefined, 'action-refusal'),
         ]) };
       }
       return {

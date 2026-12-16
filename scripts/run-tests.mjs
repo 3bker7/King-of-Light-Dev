@@ -204,6 +204,7 @@ export const CURATED = [
   'tests/v3385-shipment-cancel-permission-test.ts',
   'tests/v3386-birth-house-capacity-test.ts',
   'tests/v3387-bridge-land-border-never-silent-test.ts',
+  'tests/v3388-bank-objective-multi-never-silent-test.ts',
 ];
 
 function allLegacy() {

@@ -13,7 +13,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
 
-ok(GAME_VERSION === 'V3.387', `version stamped V3.292 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.388', `version stamped V3.292 (${GAME_VERSION})`);
 ok(!STRINGS.entry.guestFreeNote.includes('بلا حدود مخفية'), 'guest note drops hidden-limits absolute');
 ok(STRINGS.entry.guestFreeNote.includes('حسابًا أو مستوى أعلى'), 'guest note names real limits');
 ok(STRINGS.entry.locks.cloud_save.reason.includes('بعد نجاح المزامنة'), 'cloud save tied to sync success');
