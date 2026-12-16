@@ -22,7 +22,7 @@ import type { EmbassyAgreement } from '../src/net/worldTypes';
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.360', `version stamped V3.340 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.361', `version stamped V3.340 (${GAME_VERSION})`);
 
 const ag = (
   id: string,
@@ -72,7 +72,7 @@ ok(view.linesAr.length === 5
   && view.linesAr[1].includes('الضيف بس يدفع 300 ذهب شهريًا لقصر الشعب مش للمضيف')
   && view.linesAr[1].includes('مفيش زر دفع فوري')
   && view.linesAr[1].includes('تأخير شهرين يوقف الامتياز و3 شهور يحلّ')
-  && view.linesAr[2].includes('متأخرات رجوع سفاراتك الموقوفة 900 ذهب')
+  && view.linesAr[2].includes('متأخرات سفاراتك النشطة المتأخرة والموقوفة 900 ذهب')
   && view.linesAr[3].includes('النشطة بس تفتح عروض «للحلفاء فقط»')
   && view.linesAr[3].includes('يدفع 80%')
   && view.linesAr[3].includes('مفيش خصم بورصة ولا دفاع مشترك ولا تحالف جماعي')

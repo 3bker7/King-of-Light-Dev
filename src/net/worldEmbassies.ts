@@ -275,8 +275,13 @@ export function embassyAllianceView(
     worldInflationIndex !== null && Number.isFinite(worldInflationIndex)
       ? computeEmbassyFee(worldInflationIndex)
       : null;
+  // V3.361: arrears are a debt on an ACTIVE embassy too, not only a
+  // suspended one — the catch-up due is arrears + current month in
+  // both states, matching the fee step below.
   const catchupDueGold = (agreement: EmbassyAgreement): number | null =>
-    agreement.status === 'suspended' && currentFeeGold !== null
+    (agreement.status === 'suspended' ||
+      (agreement.status === 'active' && agreement.feeArrearsMonths > 0)) &&
+    currentFeeGold !== null
       ? currentFeeGold * (Math.max(0, Math.floor(agreement.feeArrearsMonths)) + 1)
       : null;
   return {
@@ -302,9 +307,14 @@ export function embassyAllianceView(
         return `السفارة موقوفة لمتأخرات الرسوم وميزة السوق واقفة.${catchup !== null ? ` مفيش زر دفع فوري؛ ترجع نشطة في معالجة شهر الضيف الجاية بس لو ذهب خزينته غطى ${catchup} ذهب: المتأخرات والشهر الحالي.` : ' مبلغ الرجوع هيتعرف لما رقم غلاء العالم يوصل.'} عند 3 شهور تأخير تنحلّ.`;
       }
       if (agreement.status === 'active') {
-        return agreement.priceSettled
+        const base = agreement.priceSettled
           ? 'السفارة نشطة وميزة السوق شغالة، ومقابل التخصيص والاستضافة اتسدد.'
           : 'السفارة نشطة وميزة السوق شغالة. مقابل التخصيص والاستضافة لسه ما اتسددش؛ يتسدد من خزينة الضيف في معالجة الشهر لما تكفي، وبعدها المضيف يحصّله.';
+        if (agreement.feeArrearsMonths > 0) {
+          const catchup = catchupDueGold(agreement);
+          return `${base} عليها متأخرات رسوم ${Math.floor(agreement.feeArrearsMonths)} شهر؛ ${catchup !== null ? `المستحق في معالجة شهر الضيف الجاية ${catchup} ذهب (المتأخرات والشهر الحالي مع بعض)` : 'مبلغ المستحق هيتعرف لما رقم غلاء العالم يوصل'}، والمتأخرات مش بتتمسح بدفع شهر واحد.`;
+        }
+        return base;
       }
       return 'السفارة منحلّة ومفيش ميزة سوق منها.';
     },
@@ -391,7 +401,7 @@ export function embassyRequestFeePrivilegeView(input: {
     currentFeeGold === null
       ? null
       : guestLive
-          .filter((a) => a.status === 'suspended')
+          .filter((a) => a.feeArrearsMonths > 0)
           .reduce(
             (sum, a) =>
               sum +
@@ -425,7 +435,7 @@ export function embassyRequestFeePrivilegeView(input: {
     currentFeeGold !== null
       ? `الرسم: الضيف بس يدفع ${currentFeeGold} ذهب شهريًا لقصر الشعب مش للمضيف (أساس ${EMBASSY_BASE_MONTHLY_FEE} بيتحرك مع غلاء العالم). رسم سفاراتك كضيف ${monthlyFeeAsGuestGold} ذهب في الشهر، وبيتخصم في معالجة شهرك بس — مفيش زر دفع فوري. تأخير شهرين يوقف الامتياز و3 شهور يحلّ السفارة، والرسم المدفوع مش بيترجع.`
       : 'الرسم: لسه مش معروف لإن رقم غلاء العالم ما وصلش؛ مش هيتخصم رسم ولا يتحسب تأخير لحد ما يوصل، واللعبة مش هتخمنه. لما يتعرف، الضيف بس يدفعه لقصر الشعب في معالجة شهره، ومفيش زر دفع فوري.',
-    `المقابل والمتأخرات: مقابل لسه ما اتسددش عليك كضيف ${unsettledConsiderationAsGuestGold} ذهب، بيتسدد في معالجة الشهر لو ذهب الخزينة غطاه وبعدها المضيف يحصّله؛ ومستحقات استضافة جاهزة للتحصيل ليك ${pendingCollectGold} ذهب.${catchupDueAsGuestGold !== null && catchupDueAsGuestGold > 0 ? ` متأخرات رجوع سفاراتك الموقوفة ${catchupDueAsGuestGold} ذهب، وترجع نشطة في معالجة شهرك الجاية بس لو الخزينة غطتها.` : ''}`,
+    `المقابل والمتأخرات: مقابل لسه ما اتسددش عليك كضيف ${unsettledConsiderationAsGuestGold} ذهب، بيتسدد في معالجة الشهر لو ذهب الخزينة غطاه وبعدها المضيف يحصّله؛ ومستحقات استضافة جاهزة للتحصيل ليك ${pendingCollectGold} ذهب.${catchupDueAsGuestGold !== null && catchupDueAsGuestGold > 0 ? ` متأخرات سفاراتك النشطة المتأخرة والموقوفة ${catchupDueAsGuestGold} ذهب (المتأخرات والشهر الحالي مع بعض)، وبتتسدد في معالجة شهرك الجاية بس لو الخزينة غطتها كلها، ومش بتتمسح بدفع شهر واحد.` : ''}`,
     `الامتياز: نشطة عندك كمضيف ${activeAsHost} وكضيف ${activeAsGuest}، وموقوفة ${suspended.length} ومنحلّة ${dissolvedCount}. النشطة بس تفتح عروض «للحلفاء فقط» في سوق اللاعبين: المشتري الحليف يدفع 80% والبائع ياخد نفس الـ80% وقصر الشعب صفر بدل عمولته العادية 5%؛ المستنية والموقوفة مفيش منها امتياز، ومفيش خصم بورصة ولا دفاع مشترك ولا تحالف جماعي سياسي.`,
     `الحلّ والأرض: طلبات حلّ مجدولة ${dissolveScheduledCount}، وبتسري في معالجة شهر الضيف بعد استحقاق رسم الشهر الجاري — لو الضيف غايب أو رقم الغلاء ما وصلش ممكن تتأخر عن معادها.${hostedWithoutPlotCount > 0 ? ` عندك ${hostedWithoutPlotCount} سفارة مستضافة بلا قطعة مسجلة حاليًا؛ سبب غيابها مش مسجل فمش هيتخمن، والامتياز بيتحسب من حالة الاتفاقية مش من القطعة.` : ''}`,
   ];
@@ -680,9 +690,15 @@ export interface MonthlyEmbassyFeeStep {
 /**
  * Element N1.4 & Harden N1:
  * Pure monthly fee & arrears state transition for a guest kingdom's embassy:
- * - Normal active: pay `fee` if affordable, else arrears + 1 (at 2 -> suspended, at 3 -> dissolved).
- * - Suspended: paying all arrears + current month (`fee * (arrears + 1)`) returns status to 'active' with arrears = 0;
- *   otherwise arrears + 1 (at 3 -> dissolved).
+ * - Active or suspended: the amount due is arrears + current month
+ *   (`fee * (arrears + 1)`); paying it in full clears arrears and
+ *   keeps/returns status 'active'. V3.361: an active embassy with
+ *   one missed month used to pay only the current fee and have the
+ *   missed month erased, while a suspended one owed arrears +
+ *   current — the same debt was forgiven in one state and charged
+ *   in the other, and the palace lost the missed fee.
+ * - Otherwise arrears + 1 (at 2 -> suspended, at 3 -> dissolved);
+ *   no partial payment, exactly as the suspended path always was.
  * - Scheduled dissolution (`dissolveEffectiveMonth <= totalMonths`): takes effect AFTER current month's fee is settled,
  *   preventing mid-month fee dodging.
  */
@@ -704,21 +720,10 @@ export function computeMonthlyEmbassyFeeStep(
   let nextArrears = currentArrears;
   let nextStatus: EmbassyStatus = agreement.status;
 
-  if (agreement.status === 'suspended') {
+  if (agreement.status === 'active' || agreement.status === 'suspended') {
     const catchupDue = safeFee * (currentArrears + 1);
     if (safeGold >= catchupDue) {
       feePaid = catchupDue;
-      nextArrears = 0;
-      nextStatus = 'active';
-    } else {
-      nextArrears = currentArrears + 1;
-      arrearsDelta = 1;
-      nextStatus =
-        nextArrears >= EMBASSY_DISSOLVE_ARREARS ? 'dissolved' : 'suspended';
-    }
-  } else if (agreement.status === 'active') {
-    if (safeGold >= safeFee) {
-      feePaid = safeFee;
       nextArrears = 0;
       nextStatus = 'active';
     } else {
@@ -728,6 +733,8 @@ export function computeMonthlyEmbassyFeeStep(
         nextStatus = 'dissolved';
       } else if (nextArrears >= EMBASSY_SUSPEND_ARREARS) {
         nextStatus = 'suspended';
+      } else {
+        nextStatus = 'active';
       }
     }
   }
