@@ -1,0 +1,1668 @@
+{
+ "version": "V3.430",
+ "digest": "aa50dc709047fa16b0b129fcaf5249ec81490efe170f327ec7f48b90f2fea80a",
+ "files": [
+  {
+   "path": "index.html",
+   "sha256": "f47ded3f841b9fd99aac258c61d5994e77c437376ffad182606dfd5ebd395dfa"
+  },
+  {
+   "path": "src/App.tsx",
+   "sha256": "172a755458648a253f509ab69ccdb9b6b8cf5dd1268539f48e74dd7ec87ad275"
+  },
+  {
+   "path": "src/ai/noor-brain/Charisma.ts",
+   "sha256": "ee791d02146c80f29ae4954c9744379c249588847b0470ecb90f40595ec60232"
+  },
+  {
+   "path": "src/ai/noor-brain/Choices.ts",
+   "sha256": "b8491e099078c6406b1d550f860a1186120320cde567599a08e589c5129f0c66"
+  },
+  {
+   "path": "src/ai/noor-brain/Closeness.ts",
+   "sha256": "4f10f2cd5e5cf8de42eb7ad52a00c64da62d9a48e521570fb15b59d002685e7f"
+  },
+  {
+   "path": "src/ai/noor-brain/Courtship.ts",
+   "sha256": "d54520e87de212fe673c790f7a5035326fd607fa876a35577809987d7c20c441"
+  },
+  {
+   "path": "src/ai/noor-brain/Craft.ts",
+   "sha256": "f20404c68668365f117ddcb882d76d4827367481b4f77f842faf963e2df77c20"
+  },
+  {
+   "path": "src/ai/noor-brain/Culture.ts",
+   "sha256": "2b8bfb7fa09462c46353594b7e73b3689e5077920fa46e1028d10804d79d806a"
+  },
+  {
+   "path": "src/ai/noor-brain/DeepState.ts",
+   "sha256": "2e5dfc1cd3e7236ec4df993b6f61b066eecff8a3bd34e80e6824cb465499c8fb"
+  },
+  {
+   "path": "src/ai/noor-brain/Deference.ts",
+   "sha256": "3486d8b475c730cc5c43adc57064231e8738c192e7d26564a441097bbe1bb886"
+  },
+  {
+   "path": "src/ai/noor-brain/Deliberation.ts",
+   "sha256": "8ff05a473c42e4bd9c3229a0412ce13ffb3b57f5b873461dcc623bf9643897e3"
+  },
+  {
+   "path": "src/ai/noor-brain/Diagnostics.ts",
+   "sha256": "85c93100de12d6000cdf3b7ce94fd8b5085609f2c509b6957cf24628c31626ba"
+  },
+  {
+   "path": "src/ai/noor-brain/Dialogue.ts",
+   "sha256": "c847d144de7baa1c45374434a3215e5646220c0a4d5de02f87be3ce3f4e26ffe"
+  },
+  {
+   "path": "src/ai/noor-brain/EconomyPort.ts",
+   "sha256": "39f4efa57e6a49b6b750a781736df525f8866a04465ded4ba4b5a0c0421af5f3"
+  },
+  {
+   "path": "src/ai/noor-brain/Era.ts",
+   "sha256": "de13d84ccea8d7ae112cc544d179e26054a206710c43971969f8a5c78e23f853"
+  },
+  {
+   "path": "src/ai/noor-brain/Failure.ts",
+   "sha256": "a29eca96494aa452e621792e547159570ab5ba559f01f54976c64ce8ddf09de6"
+  },
+  {
+   "path": "src/ai/noor-brain/GameInputs.ts",
+   "sha256": "c69e6839f7201a4b2470ebe01f08225f49b39568a9a6b1352b5b5092dd045099"
+  },
+  {
+   "path": "src/ai/noor-brain/Gate.ts",
+   "sha256": "d5c7a947a5df65b35270755d561726ea3a600e0cbc409372eabe4a26b524dc5d"
+  },
+  {
+   "path": "src/ai/noor-brain/GateMeaning.ts",
+   "sha256": "6a98fcf24126712e08ef3dc80b8c3f9a5806a73c8a339256ebac3127bbb9972d"
+  },
+  {
+   "path": "src/ai/noor-brain/Generator.ts",
+   "sha256": "28cdf49b03bd45957d1a4169045eb6282d5f94204844d39f42d59b22b541f853"
+  },
+  {
+   "path": "src/ai/noor-brain/Grammar.ts",
+   "sha256": "d95857108b78c45caf9afaddbf348c300e2688118a074d9cfa93a0f90601c344"
+  },
+  {
+   "path": "src/ai/noor-brain/Hardship.ts",
+   "sha256": "2674a56751a2dbdcccb38508d58e7020ea64bdeafd64124d8402ee9f1daaa986"
+  },
+  {
+   "path": "src/ai/noor-brain/Household.ts",
+   "sha256": "f926c772adb635ab5a1e9ea732979cd0904a4ec9c697b686c6123174252c0366"
+  },
+  {
+   "path": "src/ai/noor-brain/Inference.ts",
+   "sha256": "6c86a0047865bacc1f393b20d8f3a58ec65bb4aa71d261778ca9d619703dcb85"
+  },
+  {
+   "path": "src/ai/noor-brain/Investment.ts",
+   "sha256": "396773eff462009aba60941163ca7b9cf73dfbf0f07aeeea1bb9dc13bbd3f9bc"
+  },
+  {
+   "path": "src/ai/noor-brain/Judge.ts",
+   "sha256": "ceccc191085b3308cf8a46053d4ae1f7a8073e2e05e26aca6c58b3ef18f8303f"
+  },
+  {
+   "path": "src/ai/noor-brain/Kingdom.ts",
+   "sha256": "20a7ba87dda43a2912f30fd47b3e6a43aade6ec085ec6e390067e88d7464c4c7"
+  },
+  {
+   "path": "src/ai/noor-brain/Life.ts",
+   "sha256": "cf0281ad67f7f7e2c45e01bb9edbae942607db7142c6da4eb8b09740ff0f5159"
+  },
+  {
+   "path": "src/ai/noor-brain/Memory.ts",
+   "sha256": "3e8f02a7af7573289d72101974942b58f9fc968e1b67183bb523be42efafda22"
+  },
+  {
+   "path": "src/ai/noor-brain/Morals.ts",
+   "sha256": "f1a14a336b320f0c89983b071207953f1a3759c868ea815b08164113a20d47c0"
+  },
+  {
+   "path": "src/ai/noor-brain/Movement.ts",
+   "sha256": "7df66b8bda252a169cfd8e8cddaa91d0fe20e2927148d335db4edca230315510"
+  },
+  {
+   "path": "src/ai/noor-brain/NoorBrain.ts",
+   "sha256": "353faa430a8125fd14b2df74f37ba467ce9307d607efb9dfb2aff8372a78578e"
+  },
+  {
+   "path": "src/ai/noor-brain/Objectives.ts",
+   "sha256": "49d14e1dcae3892a4bb7e89172476c1db8b3fc803beba01d7f98d37abb5bf527"
+  },
+  {
+   "path": "src/ai/noor-brain/Openings.ts",
+   "sha256": "2e7fcff6c5aa016d520694b830af4bad039c00433e8de5671eee4f53bc501e7f"
+  },
+  {
+   "path": "src/ai/noor-brain/Quarrel.ts",
+   "sha256": "99f9dc0844a36d8dd9210fee41927ddb185b2d6cbccf16e6b0decb8ee679438c"
+  },
+  {
+   "path": "src/ai/noor-brain/Recall.ts",
+   "sha256": "2d5605d1e9162012fc121f9be24cf85855c790a9f6583d6f2de3cc38c56affcc"
+  },
+  {
+   "path": "src/ai/noor-brain/Reputation.ts",
+   "sha256": "67edca2961fae48ce58a7cd7111f20a679bb7fc861c8d426f22f0c9a967e4a98"
+  },
+  {
+   "path": "src/ai/noor-brain/Self.ts",
+   "sha256": "ec7f22979ebf668a09b2d47d3c6d2b2a0fcd55f7a5dd97b9ef0166bab7ccbf27"
+  },
+  {
+   "path": "src/ai/noor-brain/Speech.ts",
+   "sha256": "56e4532c16e858da2df79b61a5ded3de6d9ce7a2269fe86086146ef257f2d7c6"
+  },
+  {
+   "path": "src/ai/noor-brain/Thinking.ts",
+   "sha256": "505d7ce7bd998d72646bc001a13ed3608816645c8f43879b00329252533d12cf"
+  },
+  {
+   "path": "src/ai/noor-brain/Thought.ts",
+   "sha256": "4dea01c72402e6c367a74658c49b06e21a9a6d621e5fb008daa04761d538f7fa"
+  },
+  {
+   "path": "src/ai/noor-brain/Town.ts",
+   "sha256": "0170827766b3aaab672825185493deccfb3f38effe1e298a2c2f0a8b0a099887"
+  },
+  {
+   "path": "src/ai/noor-brain/Util.ts",
+   "sha256": "793c3a5215f27ed5c396ce4446e3d6c2feab0beebb21c44e261a7f59e004041a"
+  },
+  {
+   "path": "src/ai/noor-brain/WorldLayer.ts",
+   "sha256": "29088880865b631fbcdd8eac0f7f6672053964e835ee28231eac0c04d4aca8b3"
+  },
+  {
+   "path": "src/ai/noor-brain/data/egy-lm-formal.json",
+   "sha256": "248e1e2957b8ea5d6367d798fc347005c5914e2eceb1caf8bd02e8c5a2bb1ced"
+  },
+  {
+   "path": "src/ai/noor-brain/data/egy-lm.json",
+   "sha256": "e0eadb7230e49e3bb2be300da4aa5b530c8d13600451e847f623cece30ea3304"
+  },
+  {
+   "path": "src/ai/noor-brain/data/thought.json",
+   "sha256": "26008e33f2463cbf595b7ac253f5fd2adab12e4cd457ea676173764ca617b5db"
+  },
+  {
+   "path": "src/ai/noor-brain/data/topic-lexicon.json",
+   "sha256": "e22f10456fb65339234a3abbfd9f855dc0554591c580240f4ec2391b73aca007"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/Economy.ts",
+   "sha256": "048f9000bbf62a9a25f188c6832e35e59f057242478eabcd86e62dd23a817bba"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyAdvisor.ts",
+   "sha256": "ba172f47ac4723aa5b240f9d9f4b3384ef01975d5e5e36f3e9e10b8cf8b01305"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyAdvisorPolitics.ts",
+   "sha256": "392d6712337619178b77e662940a3e5dcaaf78669e169e0a4f1bf8cfc67694bf"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyBirthAuthorisation.ts",
+   "sha256": "6b3da3ab16ace3b604946c0f89535d038c60bc9d215e23649297238a6db2f43d"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyBridge.ts",
+   "sha256": "2f5af7b7dae198d70e9558da3beae12149b5cb9d913348041598f774662248fe"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyClassMobility.ts",
+   "sha256": "f73cb0d7d6566636a1b9aab502c6344bb18fdbd45ae8f3280060696e948e4804"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyConfig.ts",
+   "sha256": "e28ad1ecc2acadc1204d6c38f7d0f2e6c603c23814e05b33f23e9189152655ba"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyConfirm.ts",
+   "sha256": "c06b5c5d8b8bed181af2e9af707fbf06ae9e9e6c879a00ddc2fef13e0434a211"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyCrownTiming.ts",
+   "sha256": "56d1c2254186ea470a7fc9d57779554ce1be1672b8090b43e8c53116d0455daf"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyDebt.ts",
+   "sha256": "397e2d080f55106929e0c29f8ef11c69010bbbf527114d4185c267f28a554b9e"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyDemography.ts",
+   "sha256": "ea14f735ddf16fed0ed55c2d2fac8917775e72ec44b756cb4c778c5bf1d9c394"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyDivergenceTrace.ts",
+   "sha256": "59d91cb0142055bba9de6cb2b70965642244a32b981793227809ce0be45f0f0e"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyEducation.ts",
+   "sha256": "595db2193401bd025b2f5af366e3b0496826759233b49f9838cbe5d72ed829f5"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyEmergence.ts",
+   "sha256": "cfbb9f3f83fa8fbd0ac8fff219cf5bcbea8c4d44038fbdf9838458c5cd17daf6"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyEmploymentSupply.ts",
+   "sha256": "ed14473913482f885f0e4b3249ae80ba185d3c304d40f5389089d7111a646fd1"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyFallow.ts",
+   "sha256": "c5b7ab7e4ddd62f6f31c6ff2d116555604ba208624a1264387b31bd87f256773"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyFertility.ts",
+   "sha256": "bd57712275178eb6ae27773699035e759e000ce6e80a2207d58ce27727c39500"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyFirmCompetition.ts",
+   "sha256": "7cc7a92fd77c1e5a98da8cbd9e3f4cdbf46ebf3f902c263389f5bb509349ea8b"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyFirmDiagnostics.ts",
+   "sha256": "09e89e03f7c95e60de42e67bf72d5b1365af093e0920b3c3b77668471038e7e4"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyFirmParams.ts",
+   "sha256": "25efd856e9c05c8d72fe6d1619527a555179812e091e3ee45765e2e4dbb02fb3"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyFirmReport.ts",
+   "sha256": "3489b14039bdcd27acfde2558576748fc49a25dc8ea50aee5eca17bd03506535"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyFirms.ts",
+   "sha256": "be2fd1131de869683d5b3009f5ae662d4c9e262804b28650d7a954a85f749029"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyFixedKingdom.ts",
+   "sha256": "e8c9215a2a8cb1b6fa326b785b534de49ba50dfde21ab07336c8c230d84d2fa4"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyFoodMarket.ts",
+   "sha256": "bf1ed2b175a56348525e97a130be009d956beb20a5c197e2b7edbc39c5344d6d"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyFoodSupply.ts",
+   "sha256": "c26fc33626df309cec9d78ee55e8f9f3cd2a87d7e4e5afd5f949831dbab7fa8e"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyGold.ts",
+   "sha256": "e8fa2d287fe4d37d913b0a6d046dd0e1b56058c933b6c751747981a41aad6215"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyGroundLimit.ts",
+   "sha256": "12ce6da101ae8308531556d29d430554909757c5bd3daaa111cff987c40d0a80"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyGroupMemory.ts",
+   "sha256": "0a2f04d5682f406764bdd8624311fc2ead8240218d78937b99e4bc185fc5c999"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyHouseholdBalanceSheet.ts",
+   "sha256": "a2b993b7d4699a2e0c9932f055a0d47086fbd9cd71be5a3e1d83829540fc3ce5"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyHouseholdFormation.ts",
+   "sha256": "864a0f772e040a31eb3f22135233808a6fa28b760c34a104e7d16609e4e85176"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyHouseholdIncome.ts",
+   "sha256": "a651f8c8380e883a8d59d7cf11dc48e5a544f1cd3b0e6886974c4fd363163e56"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyHouseholdWelfare.ts",
+   "sha256": "789bc633c1b0e4fe5e9082cb84d3921ed9d5527e2828d5837488d4fa91c529e6"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyHousingSupply.ts",
+   "sha256": "40b85f1d310c3434b0fe4925a36dab0607e50f1d6b3b71d64f05c30bc29945c9"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyInterest.ts",
+   "sha256": "96939b9659b5fa06655301976663b3b036952f0413ee8ab3306d0e559b9005e5"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyKingdomGrowth.ts",
+   "sha256": "25f34f7cd68fc8281a39cb12f877d8c81086c4f5bb869e2efe1de5e842109fee"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyLandMarket.ts",
+   "sha256": "0950d1e1cbf810f83159ffb4b1f184865ac6e67b176a61756c9ab5b9d592265b"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyLandTenancy.ts",
+   "sha256": "9f0823f8cbb0fa671e7387de3cdd02a2a6b26c11dcf5d44f41c413353a577692"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyLivelihood.ts",
+   "sha256": "ece4e9ec924da6f4de1ef031688cfe75913398f1bb45e4e462121f4850a75150"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyLongRun.ts",
+   "sha256": "736b495b99d9f904bea23007fd775a3058052a37a95f863b4b981e631591b7e5"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyMarket.ts",
+   "sha256": "786d9832f60f0ac0ee2c1e80e49060f457169a62f2bf3420ca1de3df1d2d380b"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyMath.ts",
+   "sha256": "b6518b3f88f57f1aafb325f3de8c2e996d6a17c6c0df4f2c77977e03e2dec9d3"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyMeasuredRelief.ts",
+   "sha256": "e908d31eeadb262c6bb2b8cca24bc57719d036e40030bbc1521cb96ff37cc044"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyMigration.ts",
+   "sha256": "72a3b0eab57580f9bd85b79fd403f91e663ca74b388c7bc293ec66e52057ca45"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyNeighbours.ts",
+   "sha256": "8d8ebde0dad5319558204cd5a1279877e03356d17eb3a10bc82080f6666e2d98"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyPolitics.ts",
+   "sha256": "ed4d64bb41d32c0b286339a716ac13cf9104698bf8be6e639f88caf79e4556f6"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyPoliticsAnswer.ts",
+   "sha256": "73d4a632dd86969f14dfec99306c6913bc8348d2af8f0602eb22a9b8b1ad0e04"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyPoliticsAristocracy.ts",
+   "sha256": "d1ce78ae77cffedb306bf560c724adf40bfa79fd5e7434a13567ef29103feb74"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyPoliticsConcession.ts",
+   "sha256": "994f638b7140079b7215b0442836851d185cdad27db1e0cc9b60367f4bf1e620"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyPoliticsFeedback.ts",
+   "sha256": "aff82dde841d86f72261b563452b831441b2eef3645fc7209d80d38fec7b923c"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyPoliticsRoutes.ts",
+   "sha256": "4189bcee508eb7d4fccd3f159b91d6a08cd2688b69880d15cb481904cffdbfa2"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyPoliticsTownsmen.ts",
+   "sha256": "903d67d2ddd5eba19cb93521a24b6988279f53a48a9f6443b55c5cb29ff5af7e"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyPoliticsTownsmenRoute.ts",
+   "sha256": "6a3de6587231ef5280bf8f751ce3ed3f9fa6cdfa031398357437ab4f266922d2"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyPoliticsWar.ts",
+   "sha256": "dcb9d236e01dfe53d418a05535f4ddbfc2c8373b65ca59d86bc1b02a3b15dc80"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyPopulationLedger.ts",
+   "sha256": "52e0d02ddc6f46bf86ce2035299c4264071d8c3086681fb9842c3a2e7a6d5803"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyPublicFinance.ts",
+   "sha256": "6bc5a6aefc3f310fa32c5440774cd245215db343abd8a17a174dd626e4a36fe9"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyReliefLadder.ts",
+   "sha256": "84e676bfbfbc0b4df003d7bd62e38a86f45079a36d58fc014dacb641df215872"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyRulerTaxBases.ts",
+   "sha256": "0e80093a2685d42c4f71946a36711880e69b02cf460a40d04c1ee433b698025b"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyRulers.ts",
+   "sha256": "06fe621210394d7ef31a5c0a9a5b1280c9bae2032235e240f358e1684e5102af"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomySelfAssessment.ts",
+   "sha256": "1d0a0810495276abf223d0a35a50111baba29e45ed076201293d90d0463eea22"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomySettlement.ts",
+   "sha256": "da9a01335a0be4af060419dcfc551a96867e21a22d0f5b41490477e8250cf2f0"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomySociety.ts",
+   "sha256": "ee2f6bc58f13204ffa375033e9b921e25fbe5a51318d0f4a649092fd338a6e64"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomySoilPractice.ts",
+   "sha256": "876e6758500b678fa8bb988e316ac52dbe49eaf8cb5bfc13f763d36753e2e189"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyTax.ts",
+   "sha256": "73c4d3bfe3ce7548e64098e4964d9db2fe932f6151d47caf7bd95247eb5b6a5f"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyTraits.ts",
+   "sha256": "7bc4006fbdb2cf387e7b916e3d427f79dd491419fa839096a26e12fadda2a6e1"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyTreasuryChoice.ts",
+   "sha256": "7117bab54f6dfa1fcb3326d9f5b5caf6a9c344223bfcc0ff8b4fccc7563273b7"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyVillageCapacity.ts",
+   "sha256": "8ff56664b8cd6793b49cd018e20f3f5a7d0bb3e50e7eebacd606d455ec7f8cd2"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyWageRule.ts",
+   "sha256": "4b09e45033a413d171ba53ba2c5170728168552f1b966de24b4242b8e26a75be"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyWorld.ts",
+   "sha256": "9d0f2899f3bcd24cd6400bd7d2e9fd3c481472e9be0c3a4b3f50e7a0acba00f6"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/EconomyWorldTape.ts",
+   "sha256": "db807c59fd7ee29350fd73aad1660666f0bcd9bb7aaef5a5ba3f2ba217a9130a"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/Economy_OUT13.txt",
+   "sha256": "f6925ba271cda63d57bb2c9c49dd1ef8da0267c13a56d310e0af5328358b904c"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/Economy_OUT5.txt",
+   "sha256": "39767ac7928e0d99659d2a697f9a6cadf49f8c5bc9f71c5807aef52635330cff"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/KingdomEconomy.ts",
+   "sha256": "eefc90a36a8a9e0970302d97bb806eea1f5b9f1a01e5cb48b4b9058648065567"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/NumpyRandom.ts",
+   "sha256": "c79bdad9b081910b16b7bf58962b3c8fc2ae2124e9861e097a6fc17dea73582f"
+  },
+  {
+   "path": "src/ai/noor-brain/economy/NumpyZiggurat.ts",
+   "sha256": "a3b40444196606be439c0eebbddb6a2298a79614e0f79db030a272d8c618961f"
+  },
+  {
+   "path": "src/ai/noor-brain/noorBrainAdapter.ts",
+   "sha256": "f3808bc08bed19329471f7cccda4cdfd325e3add46ffdced02e659d726ae29bc"
+  },
+  {
+   "path": "src/ai/noor-brain/parked/plan-builder.ts",
+   "sha256": "b9af0d01b179ef633f42b59d1fb58f1be07357d4d3ac1883d9b52344fed50497"
+  },
+  {
+   "path": "src/components/AdminConsolePanel.tsx",
+   "sha256": "f58e585cfb55ca6f038decf33eb9a3c0082dd85c898b76d353e00dc565441e78"
+  },
+  {
+   "path": "src/components/AdvisorOverlay.tsx",
+   "sha256": "f30f6edbc2d6888ad2a1992c9f31f6339607f5a93322c866907c09b24709e74d"
+  },
+  {
+   "path": "src/components/AwayReport.tsx",
+   "sha256": "f5ac31242d9a3727863cfb04a91764da50bb7bab620f3ed3ef928e0c4f4efb91"
+  },
+  {
+   "path": "src/components/BankOverlay.tsx",
+   "sha256": "dba44e11998e91871de9ccfb09385febb77a1387f31e7f8bbdc9655a94080448"
+  },
+  {
+   "path": "src/components/BootFirstScreen.tsx",
+   "sha256": "07bf293f13d1d941442ec1f5ada6edd56f4aef501a087ebf52f84c8d879134ba"
+  },
+  {
+   "path": "src/components/BoursePanel.tsx",
+   "sha256": "1dc4d82a76527c04abc22a9a9b2eac9753ebb077725aa02d61d16b8c3751d40a"
+  },
+  {
+   "path": "src/components/BuildDock.tsx",
+   "sha256": "92ab5a52792b9e57e8e78123e4a18b0b04fd7f4fd1aa1de48b84c63c91b8d787"
+  },
+  {
+   "path": "src/components/BuildingInfoCard.tsx",
+   "sha256": "4f193d6e28590d5463c3fa200ee8f2cfcc136bbb15a9cbc869c2ab0316296f8b"
+  },
+  {
+   "path": "src/components/CitizenCard.tsx",
+   "sha256": "a793956c6cbbb5443363da773780e949a563d8ed6c1c95a30c8064fe2a8f1e68"
+  },
+  {
+   "path": "src/components/DesignsStoreOverlay.tsx",
+   "sha256": "bd8d9422ea78eb2a0aba5a85c76dde130dd045e2e1efb39199f3377e7460b733"
+  },
+  {
+   "path": "src/components/DevNewsPanel.tsx",
+   "sha256": "3e28e10ec9455b74384b66d42dc5b3f3e998c2d925e9660c0dc4967b1e8da299"
+  },
+  {
+   "path": "src/components/EmbassyOverlay.tsx",
+   "sha256": "2680b7c9d31300fe449949c5afd0c16a314dfb3a9669b748b3c60fb7f8fa34de"
+  },
+  {
+   "path": "src/components/EntryExperience.tsx",
+   "sha256": "29913bbc4151e191ba898f3e2d9cb6d4376b987acfa73a8f1dc0ba49d0f214fe"
+  },
+  {
+   "path": "src/components/EntryScreen.tsx",
+   "sha256": "f5dcad0fc64241041b35dec066ea6beb4f153f48f3195929e18d030c36c87ce2"
+  },
+  {
+   "path": "src/components/FullscreenControls.tsx",
+   "sha256": "e20227e3eb23589ecb14c3be409a5666bd51193b038a4b971381634386168c85"
+  },
+  {
+   "path": "src/components/HousePanels.tsx",
+   "sha256": "d48aa496d33f51bac25163a65ae9d38390531b767fcea6a2d4559b4e18c50049"
+  },
+  {
+   "path": "src/components/HudDetailsPanel.tsx",
+   "sha256": "579c0d090bd31a73324c2ba53b535162e9d410fca5f2d2242421a836560d9990"
+  },
+  {
+   "path": "src/components/Inspector.tsx",
+   "sha256": "204c3b5622c04d2e44975b9f3157611e9398b34863a8807c06be50b8f693472a"
+  },
+  {
+   "path": "src/components/LoadingRefreshButton.tsx",
+   "sha256": "bd5f4885f722f76de1178da39dd0bbf5e415c279ad711af10672641865f138a4"
+  },
+  {
+   "path": "src/components/LoreSlides.tsx",
+   "sha256": "e0acb793bd613314d6b42095ad80c703426c4930895d2b5f4415343d6d00c8ef"
+  },
+  {
+   "path": "src/components/MarketOverlay.tsx",
+   "sha256": "6fdbe48e7546c6b57ff6e0eb7de8e2ef1b96340a4763dd5badc434c1a3f368f9"
+  },
+  {
+   "path": "src/components/MaterialRequirementsCard.tsx",
+   "sha256": "1570eb1c25511b0d79a908e29d072cd9a7e1d4826e9fc64bbd664b1b861bb56e"
+  },
+  {
+   "path": "src/components/Modals.tsx",
+   "sha256": "532c7b7978bcf3370d402dbec6809c365046d7efda79f3607bfa46b3356fc43d"
+  },
+  {
+   "path": "src/components/Objectives.tsx",
+   "sha256": "adc3aa1f67409124c318e344fc3155eff7f5a0343cf1bb025eb882abe1317602"
+  },
+  {
+   "path": "src/components/PalaceOfficesOverlay.tsx",
+   "sha256": "c01386913601551b28d56736032589b3d251be0ab60c9a213d5069be2ec51332"
+  },
+  {
+   "path": "src/components/PrayerBanner.tsx",
+   "sha256": "31012a011a502245306ad578b64cdb5d857aee2a80673437eb5f3c13624c23eb"
+  },
+  {
+   "path": "src/components/ProvincePanel.tsx",
+   "sha256": "7e2ef8a7525d0a7ab8acc33602a7d69086236b98e73f88442440f139ecb47a78"
+  },
+  {
+   "path": "src/components/RemedyText.tsx",
+   "sha256": "51c9b1608b004c66e2df820a4cedd16448cc1459164d08e2c25c97134ba00971"
+  },
+  {
+   "path": "src/components/ResourceIcon.tsx",
+   "sha256": "e26ea18dcb8e0d079db4dae4744992b149270b29d1bb4978eee93ba3cb161f37"
+  },
+  {
+   "path": "src/components/SharedWorldOverlay.tsx",
+   "sha256": "1f0817eda1b7b7730f6e75b689564eade8dedc13dd6fd77206b9ef371c8a8072"
+  },
+  {
+   "path": "src/components/SharesPanel.tsx",
+   "sha256": "b85bc966a69d37b1b10f75317296522221ff8d30ff646d998155bfdf62b391f3"
+  },
+  {
+   "path": "src/components/StockOverlay.tsx",
+   "sha256": "1a1d4dbde9896e99a5dcb220d5030566e3ec4b2712893c556f46970eadd8dd8c"
+  },
+  {
+   "path": "src/components/Ticker.tsx",
+   "sha256": "7cd4b38f7c1b901c815d347a73857fa07c162e1b4d7ce6161de602360121c273"
+  },
+  {
+   "path": "src/components/Toasts.tsx",
+   "sha256": "46963d4f88f76a07b746a74cf36812bcfdd6c949117b9891aca885bd1da04f09"
+  },
+  {
+   "path": "src/components/TopBar.tsx",
+   "sha256": "0cf01110ac7b16e419dac0f9c9bc28c53747fd1c70d56d32ff0604ce060fd379"
+  },
+  {
+   "path": "src/components/WorldCanvas.tsx",
+   "sha256": "27e9d3e358c2fe4d80eee0cb70346ede2b645bf4931efb56f4db0c2b097b91a2"
+  },
+  {
+   "path": "src/components/WorldMapOverlay.tsx",
+   "sha256": "ac91e98fbd3ca61a70e3564f81bfb556f5133ad232daf2c1596c404d59f779ca"
+  },
+  {
+   "path": "src/components/adviceAvailability.ts",
+   "sha256": "caf5ae1b4f59e9a0e134db4b537604053d904ecb2c73674c3f2603170a01cd17"
+  },
+  {
+   "path": "src/components/bootMilestone.ts",
+   "sha256": "ad1bbc27499ef2f21d15cbbf236d07cbcb10333f26001c922832c43c76d3bd5d"
+  },
+  {
+   "path": "src/components/entryCloudGate.ts",
+   "sha256": "067dc97a4049c37a820bdde3c52d52e2f2baa3c033161c0859186a8df7e06199"
+  },
+  {
+   "path": "src/components/firstTapFullscreen.ts",
+   "sha256": "6e07dfe581862c1f84413ac73163ce560b1c73d0a829c6a043dfe5df2f94f3a8"
+  },
+  {
+   "path": "src/components/fullscreen.ts",
+   "sha256": "d57cfbb79c36de6d7912e73010b6b110f5804d497ad9e3aad35fe48e92ecf222"
+  },
+  {
+   "path": "src/components/headerLayout.ts",
+   "sha256": "d31173f6e63678bf8bf68bb0c9514df3136c3d903787fce039ba6dceaa0d2aee"
+  },
+  {
+   "path": "src/components/loadingRefresh.ts",
+   "sha256": "b6cea685bca6d1acc9ed85244b5fddde880e1d5c97fd98f2d430080d6ab3f83d"
+  },
+  {
+   "path": "src/components/localAnalytics.ts",
+   "sha256": "ce70ae2abff95895c312b17a3556e2901fd964a72536bc393ba95f8116a866c7"
+  },
+  {
+   "path": "src/components/perf.tsx",
+   "sha256": "12ee5e05512dfc2d3acf2acc3bd3e2a6993dd57a0fbdc359e1491c120ae80146"
+  },
+  {
+   "path": "src/game/absenceClock.ts",
+   "sha256": "0620588336e33e9cdeb66f6c998962de27c40eb0d210f41b055eeef52c2d20bb"
+  },
+  {
+   "path": "src/game/absenceProduction.ts",
+   "sha256": "734e32e767958272bf75f063a7582cf89bdbd23d35c06fa67305afe6395333aa"
+  },
+  {
+   "path": "src/game/absenceView.ts",
+   "sha256": "f8ca8af580f349327183cc0335a2574c073c317153b9bcd13c49baf8b755501e"
+  },
+  {
+   "path": "src/game/actionNotifications.ts",
+   "sha256": "4b8f866429aff247ac8261a3ed5c8783724df7624960972cab4803d7c2d805b9"
+  },
+  {
+   "path": "src/game/adminConsole.ts",
+   "sha256": "28e598aaeef8a1659c8cd25bc005d77c47cbd0fb96a9a88ad25527b7ce3a44b9"
+  },
+  {
+   "path": "src/game/adviceAvailability.ts",
+   "sha256": "859e8189b8e31b644ae8df5dcc0fab026d4b274c7691742c9d7a491c0efc379c"
+  },
+  {
+   "path": "src/game/advisor.ts",
+   "sha256": "96b086aa7c9ff841c127ecde0aef52e38f3e9afdef41edc0dec4e69d18ce2459"
+  },
+  {
+   "path": "src/game/aging.ts",
+   "sha256": "80ec8da0080a645ab06b637b1ce269e093a495bb7c6cba0e3677ea77e3d3ab48"
+  },
+  {
+   "path": "src/game/ambitionSaving.ts",
+   "sha256": "26e353f0d5aa17de979b32f152048a208749463ecd013e9e11bfaa08f9e26de7"
+  },
+  {
+   "path": "src/game/arrivalCamp.ts",
+   "sha256": "34afff2f29889cc3c1ff8cefaac49841552ccce9695318b2f216bf0b37a8cc06"
+  },
+  {
+   "path": "src/game/assetShares.ts",
+   "sha256": "409e30cbe7276257948c7e544f63555bdc6ca7b29d6a76a31fa0df82181aee34"
+  },
+  {
+   "path": "src/game/audio.ts",
+   "sha256": "f73b8398aefd76df3958d932824a04f80058ac23744a7306382579670e82eae0"
+  },
+  {
+   "path": "src/game/bank.ts",
+   "sha256": "085edeefe863e20fe87ff3f06b6105ba191dfb3ab04ae881261c61c16d39a49d"
+  },
+  {
+   "path": "src/game/bankView.ts",
+   "sha256": "4c90235863e86b1a76e95ac379ac88024188040153c47465dc71d049fba5d305"
+  },
+  {
+   "path": "src/game/bourseView.ts",
+   "sha256": "2ada15480ac3252d9e08a63543ef6b59402b52f386fcbc8f6847e5184d75c138"
+  },
+  {
+   "path": "src/game/bridges.ts",
+   "sha256": "4e5c48b4af54f699e3cd1b43e5df2fcf962cf4daa4116c58c84961349e928477"
+  },
+  {
+   "path": "src/game/buildMenu.ts",
+   "sha256": "361ef1722847d6ee36dd523488cda903be118729e0565c70463a98ddbc994f79"
+  },
+  {
+   "path": "src/game/buildingAlerts.ts",
+   "sha256": "73a2002af775cc7dfa377e6c54f9493569ef4355b1aab35b9051396fa4a000f5"
+  },
+  {
+   "path": "src/game/buildingInfo.ts",
+   "sha256": "c17198e84208d59315b1e998d1e749de006def119db05ed646d04b44555f1eea"
+  },
+  {
+   "path": "src/game/businessSignals.ts",
+   "sha256": "71d1c4f8c9c0fc20b26920b7238f8b53af4f9a13504eba9f85d547b6ad5f91d6"
+  },
+  {
+   "path": "src/game/capacityLedger.ts",
+   "sha256": "ba33768c1bf6458e8d4dd90235701e00e9692e0c86c151ede00ea186040f7b40"
+  },
+  {
+   "path": "src/game/chains.ts",
+   "sha256": "bfc8aa2b7bccda62ed5b47db92925c9cef739c679a13e90ef49a23c2b34a96a3"
+  },
+  {
+   "path": "src/game/citizenInvestmentView.ts",
+   "sha256": "64fd28c9f12032b5891c183965f3bef17c56789259ae283e37ae2925706249dc"
+  },
+  {
+   "path": "src/game/citizenLook.ts",
+   "sha256": "8d1f8c7c40138ddd9d1e925c7251949be4acbec4f38e77f4f13724700baa1a73"
+  },
+  {
+   "path": "src/game/citizenOrigin.ts",
+   "sha256": "2bc7ee2fc8c9e49a1ac8e1a60fe1ee01614bcf563363ae7194cbcea7b761dfa9"
+  },
+  {
+   "path": "src/game/citizens.ts",
+   "sha256": "d43b89311b8be69b0e17c9b09f25b973a5c6741d02486d6d1f1854c2d9ba2de2"
+  },
+  {
+   "path": "src/game/claimRetry.ts",
+   "sha256": "500a00c30c728eb29cf545d68c80c6692ebfe3901a29e075a152c2ed63581ea3"
+  },
+  {
+   "path": "src/game/classes.ts",
+   "sha256": "01d86ca3a09828afd872490d1ffd3d1a980db79eee1dc4617d47fffd12989e2a"
+  },
+  {
+   "path": "src/game/cleanAmounts.ts",
+   "sha256": "874172562ffb038e545331ad884ea08cdc86ef4c5f0aa5e0bd3d3467ac18c0fa"
+  },
+  {
+   "path": "src/game/clinicShopView.ts",
+   "sha256": "77f9450d6cf98b7d23db65fc4b7ea9ceaf34de5952235b758c64efecf75e5fad"
+  },
+  {
+   "path": "src/game/clock.ts",
+   "sha256": "26ceee4d781d6001ac9c5717ac8066b8843a6222a83f36b8f0e33d8134432f07"
+  },
+  {
+   "path": "src/game/closureSale.ts",
+   "sha256": "bc6bd274e86d9e0b39b20d5e696a6c68ef85dff0974482655a58034abc86272d"
+  },
+  {
+   "path": "src/game/clothingView.ts",
+   "sha256": "7c196f8ad4270bd8da7a66f88297ceb41319d5bd3102c963b819f90dfa08b289"
+  },
+  {
+   "path": "src/game/constants.ts",
+   "sha256": "f584eec9db8adcdc92cc9e6fc8ffc512ebb73a2addedb2e2b172b95ab6d40937"
+  },
+  {
+   "path": "src/game/construction.ts",
+   "sha256": "1bf11fea52536918ee820ddfbcb3f4e84f7cc10c5a8c53f270e2799a543f734e"
+  },
+  {
+   "path": "src/game/conversations.ts",
+   "sha256": "1e10e52637d4532af00693ae363d6a8cc941a44234a5f52bbbb97caa59cdc483"
+  },
+  {
+   "path": "src/game/dailyBond.ts",
+   "sha256": "2abd2609089f29421f74ced75fd485a5cde3b89ee7b91f6536364409bf01cd99"
+  },
+  {
+   "path": "src/game/dailyMatching.ts",
+   "sha256": "5b49d34f8f249f453de2ff8282ad75afae57f60924db55ce21988f11b6f2e1fd"
+  },
+  {
+   "path": "src/game/decisionEvidence.ts",
+   "sha256": "180f11935ee53697900c888c5f4d7415bc9a2b17775993e0ddef957f5933f442"
+  },
+  {
+   "path": "src/game/decisions.ts",
+   "sha256": "c867d54ef8910299c43b6a89510d08738cb5ebc11e72147599335fc8a5cf58cb"
+  },
+  {
+   "path": "src/game/decrees.ts",
+   "sha256": "15619ae55261ce67c8bb7a61fb97a5de730f041b0c4c9263660ca1eaf8f48fe0"
+  },
+  {
+   "path": "src/game/defection.ts",
+   "sha256": "a04ec3731ab09a671926d8ea3f9def4a43efdf432252afa8ae1c4933144aaad2"
+  },
+  {
+   "path": "src/game/devNews.ts",
+   "sha256": "06a8da8e37ccd1d2feb5060d4bac1cf851792fad9ee2a9d2726b598581b3dcfa"
+  },
+  {
+   "path": "src/game/developer.ts",
+   "sha256": "b1a8bc9515094842956d54224583cd1c4033a31655d7c53d3fcb0e4bfbd057d9"
+  },
+  {
+   "path": "src/game/developerMode.ts",
+   "sha256": "9b2428f8f8cf9695e79d7d672eb2c5ad0b06f10d2c5472ba2f82f9df905786b8"
+  },
+  {
+   "path": "src/game/diamondBalance.ts",
+   "sha256": "f2ade1aa548eec736cd344685c94d96148bde166037d2d6512179c26207bab10"
+  },
+  {
+   "path": "src/game/economy.ts",
+   "sha256": "cceb2264141b062a64eab7f0bd350e9b06631cbfa887c345dfc9ec70b9947a0f"
+  },
+  {
+   "path": "src/game/economyRuntime.ts",
+   "sha256": "dc6de69d571e860dd98ac0703e0d927ac007838290d5d66afc8f2468aa4c0053"
+  },
+  {
+   "path": "src/game/entryScreen.ts",
+   "sha256": "049da89f573ebb332993e19f82c4cad7b42ec2b77948ca0a90d544b43db4ce80"
+  },
+  {
+   "path": "src/game/family.ts",
+   "sha256": "c1366938d7a04797aec9b608e359fc5f3623012db38d96d7601bc92a963f9365"
+  },
+  {
+   "path": "src/game/faraid.ts",
+   "sha256": "bd1de1808fc39bc243aa852b275093d5f4d4180ca009ac711b368b20f18faa11"
+  },
+  {
+   "path": "src/game/foodChannel.ts",
+   "sha256": "7c90c632d11da1862c60102f460404a391ee4525da9197b88e7fef6c4474807b"
+  },
+  {
+   "path": "src/game/fpsSampler.ts",
+   "sha256": "fb877558c6b9f45dc2de9fa6adff732a86545cf804162bd98bc395ce4128710e"
+  },
+  {
+   "path": "src/game/frameChunk.ts",
+   "sha256": "2aac204e2605fd80d7cf7febc560fd7925f3be9dd23b8c2a6075a2d4b90b3ba3"
+  },
+  {
+   "path": "src/game/framePacing.ts",
+   "sha256": "538ed480a628770f2e221f4d427adfce46e7037064f017dc8d80f00df7471fab"
+  },
+  {
+   "path": "src/game/gameState.ts",
+   "sha256": "668a9b7ef7823d83fd690b8f818f3e7f8227604d1e7a551e554d4da51fddde3f"
+  },
+  {
+   "path": "src/game/globalSearch.ts",
+   "sha256": "a65e0df876cc52a92269ced51478bc19eef872d236c88f93d3f266e755241676"
+  },
+  {
+   "path": "src/game/goldLedger.ts",
+   "sha256": "202cd35f2392540c10295281e93a4147ab2b96d03593ad484d313400bebb4b11"
+  },
+  {
+   "path": "src/game/goldLedgerView.ts",
+   "sha256": "5e375ef806ba97d2924f201e212d8db70ad524fac52c9d3bbdc3130f28b387a7"
+  },
+  {
+   "path": "src/game/goldenSave.ts",
+   "sha256": "76ce1e94ec969bff1e3a7f17ab0bdd1e3f2c7cf46dc53a24198130e821314153"
+  },
+  {
+   "path": "src/game/grammarGate.ts",
+   "sha256": "470a828c6b0420f9acc8e848a0cdd0131ab95778fcf7712572798b4c6b6e6842"
+  },
+  {
+   "path": "src/game/health.ts",
+   "sha256": "8430ff075a22d0c8ef070fda481f6afef3c610da1c9e2825277c0cf635de31c5"
+  },
+  {
+   "path": "src/game/houses.ts",
+   "sha256": "b80719a6947094b347e5949b101cee6a9fb4a0531f739a0c5fa1636899f0569b"
+  },
+  {
+   "path": "src/game/housingOffice.ts",
+   "sha256": "1a60730bd69a67257378192bc76be86f40b7c25f44cd7bd7ddda507c62ab382b"
+  },
+  {
+   "path": "src/game/hudDetails.ts",
+   "sha256": "15a3eae84ce22c3a2ede89c561903c54152ad67380f248ab257bd55f371b7b62"
+  },
+  {
+   "path": "src/game/humanNeeds.ts",
+   "sha256": "658f3edc3b386583bd9b5db38b8c306d787d213417956cd443ad84c330d34ae5"
+  },
+  {
+   "path": "src/game/ingobiaLore.ts",
+   "sha256": "cba59d8bd041d8cbcf942e90afbae4f1a97e9f450d783dcb6bb26b24b5a94d57"
+  },
+  {
+   "path": "src/game/inheritance.ts",
+   "sha256": "625062f11a4d18b0752cf78e0d38fbb928dac9d4d1f29c666a8dee7b7d7d41c7"
+  },
+  {
+   "path": "src/game/initializeGame.ts",
+   "sha256": "980dfaea37c230fc1d96cf85852dce2e76c5ae3406bbd2981c8dace780e4d446"
+  },
+  {
+   "path": "src/game/insolvency.ts",
+   "sha256": "3a06439202615c2bf881e4e9cb8493b2548eb5aac2dc841305b83b5924310632"
+  },
+  {
+   "path": "src/game/institutions.ts",
+   "sha256": "f2b4240bb8eabbfd265100e2e327cee7f67194375d18a434f13d59663ccf5bd7"
+  },
+  {
+   "path": "src/game/integrationAudit.ts",
+   "sha256": "8a1924d78adaaa2e9c8242f1256ea6035e38ecd8df665001dd6263164bee2a0d"
+  },
+  {
+   "path": "src/game/inventoryAuthority.ts",
+   "sha256": "133e74c0dcd1a9b897f6a045a63a158e5f77effe95041c435c02e7d240f327e0"
+  },
+  {
+   "path": "src/game/investmentFinance.ts",
+   "sha256": "e8ccf6007ce91a1be2823a330020c0269250f455672e8b9856d5c2290d491d10"
+  },
+  {
+   "path": "src/game/inviteView.ts",
+   "sha256": "f46ac77cd231ed3cbecbe0d9b8d6955c1a99bb32e4f47e5f8e9d37789365481e"
+  },
+  {
+   "path": "src/game/kingdomAdvisory.ts",
+   "sha256": "47176204759bb2a53b5403c21dbe21cd0a50b1ca4b57100747a0c41feaae2683"
+  },
+  {
+   "path": "src/game/kingdomDivergence.ts",
+   "sha256": "62387c6d3026ffab18d647c14a4df0832e2b1940c7323faff0970d9664157937"
+  },
+  {
+   "path": "src/game/kingdomIdentity.ts",
+   "sha256": "5fc846716c6310ddc5aabd9dfae7fe927fb56b1d80614e8c334061453c5617d3"
+  },
+  {
+   "path": "src/game/kingdomShape.ts",
+   "sha256": "8b96d004458ad6c7c5b0608d26e5a6984db898bd202d38b6230c1f227d5d9065"
+  },
+  {
+   "path": "src/game/kingsCoin.ts",
+   "sha256": "93663b9ee55b85fc3c0bc9c90ae4c1a15e80fc98e0fbe387d7b086e40ecd7370"
+  },
+  {
+   "path": "src/game/laborOffice.ts",
+   "sha256": "e635e8a073083b2570ec129d076e654abe74ce747a3871456d3dc7e412880ed3"
+  },
+  {
+   "path": "src/game/landView.ts",
+   "sha256": "782aa9c0e3385c68aedc2d5f9cae18551cddc3438fbb4b11ca742061f8067abf"
+  },
+  {
+   "path": "src/game/lastPanel.ts",
+   "sha256": "fb715a64191bc26b68fda5351bbdd55b3a7cb21be5e343c39a5746da1247a526"
+  },
+  {
+   "path": "src/game/level2Grant.ts",
+   "sha256": "bc2edf74ab4d2a2d6f86e05ef8eeab56583257a650de07d31f341809a6ff9112"
+  },
+  {
+   "path": "src/game/lifeEconomics.ts",
+   "sha256": "bd8c61cfb729220426bc028e024cbdf2941e819f4da291301a0c7e33b002f451"
+  },
+  {
+   "path": "src/game/liveBourse.ts",
+   "sha256": "065c694eb0d4f9ff41120e4091213db480bb9255e2b2500f0382b8a4b31edfb3"
+  },
+  {
+   "path": "src/game/livingAllowance.ts",
+   "sha256": "ede8bd038fbed321eb7558b8fbb00381c70dc0482df43816fdcb6e7d10eadf7c"
+  },
+  {
+   "path": "src/game/localModel/adapters.ts",
+   "sha256": "c84bcf0315078d65b2b0b3dff6489bbb046abcd46bac0d9f17be167370cec624"
+  },
+  {
+   "path": "src/game/localModel/config.ts",
+   "sha256": "255196b6a6292677703a45519dd31a798ce5837b55dc66229a172733ac2069b5"
+  },
+  {
+   "path": "src/game/localModel/conversationGen.ts",
+   "sha256": "c39f2e3f146b03ee9c7abf1dc5b9e275df7620a5eb0bb9ab4d24a438091b533b"
+  },
+  {
+   "path": "src/game/localModel/cultureVocabulary.ts",
+   "sha256": "e52fed0d3c31c4f53aa83a61d5a648158fbb8b770ca263135b67841169d6373e"
+  },
+  {
+   "path": "src/game/localModel/distribution.ts",
+   "sha256": "9cdd4a5294f150199058cbc7b7904dc6f76b2b60c5e9df28ccb6f9ff2a894199"
+  },
+  {
+   "path": "src/game/localModel/engine.ts",
+   "sha256": "1a148b46990a02eb0bfb33a53e2ba221b28f9f12a9527cab7fbb6d6135d2a862"
+  },
+  {
+   "path": "src/game/localModel/episodicBook.ts",
+   "sha256": "bba39b42a6b8f4aab29bb8a58c6fba45a4cbef9b5467b9d065307f7c5b3f7f16"
+  },
+  {
+   "path": "src/game/localModel/gateCopy.ts",
+   "sha256": "74872118fcf897b317209189f4222452b6426b5aa2d80f3ebf855bc08ffc562f"
+  },
+  {
+   "path": "src/game/localModel/simenv.ts",
+   "sha256": "2eaf99fbed5c03e6fc4dd1bb333adbe11b7356018aac79b98c5ab906ff44a5b8"
+  },
+  {
+   "path": "src/game/localModel/snapshots.ts",
+   "sha256": "6411458210d459849a1a1dcacdcefbb91dce9ba7e4ce0b3091ed573d4877def6"
+  },
+  {
+   "path": "src/game/localModel/townPlaces.ts",
+   "sha256": "e224961430404a84bd8adb3df49fa536dd40457faa5de9f1d61a7538f3a2bdfc"
+  },
+  {
+   "path": "src/game/localModel/traitBook.ts",
+   "sha256": "1f4f6da2228269ac84b728a5ae168bb6bdd57a1da9a5cddcda2724de9bb4605b"
+  },
+  {
+   "path": "src/game/loreChapter1.ts",
+   "sha256": "e744ab860d0f3a50f39b3a13459353ad4535baa37f7fa55d34439c50bcbcfe1f"
+  },
+  {
+   "path": "src/game/marketStory.ts",
+   "sha256": "9e51cc7605b15738a85288c6e80b209218483ccc4597f61d04113e28e0a55146"
+  },
+  {
+   "path": "src/game/marriageOffice.ts",
+   "sha256": "c581d75f90ab5f0bab539c52fbf1031e6e922402d2888a22404537f406a3cd92"
+  },
+  {
+   "path": "src/game/materialChains.ts",
+   "sha256": "dcf6467f7a7a9f73dbb507d35074f671afcd54df033546ba50a0a3b206a47e1b"
+  },
+  {
+   "path": "src/game/materialRequests.ts",
+   "sha256": "4509ffbedf408956f1517e49bfb2f7b8d323e7c43236de4be95b9dec7eb47445"
+  },
+  {
+   "path": "src/game/materialRequirements.ts",
+   "sha256": "809d1d07f7f0fa2c67a1ccddcbf211367b7ef4f33ae374ae9564b4af6db6b2a5"
+  },
+  {
+   "path": "src/game/meetings.ts",
+   "sha256": "780ad4a17f05d51c9c6e2f91b0f73f04fbce71ac46213dec7c300f606cd59b8e"
+  },
+  {
+   "path": "src/game/minister.ts",
+   "sha256": "80edc8162a833e571b30f7758ec5ce5bc6dcd8b51d4ff628e6d17c2f3fbf80c6"
+  },
+  {
+   "path": "src/game/mizanDetectors.ts",
+   "sha256": "49a09fecb5bb80a892cd7264165f2842cdfcae5b801bde407b531683bd0037a7"
+  },
+  {
+   "path": "src/game/mizanGauges.ts",
+   "sha256": "f04e4eca999107c4ee78ffbb180a831fcb58b9ea071bf8ea95d84b12ae6e0f9a"
+  },
+  {
+   "path": "src/game/modelWiring.ts",
+   "sha256": "b7e67317c9515d122665260398ec50e0d53339d89a8648788a6ad5ab07c0086b"
+  },
+  {
+   "path": "src/game/monthlyProcessor.ts",
+   "sha256": "66e295d622b523a017b8ff402b5512fe7e024083d1381940099c594721cda73f"
+  },
+  {
+   "path": "src/game/mortality.ts",
+   "sha256": "df09de15faec8a73e2af09811244e5c593fefaebe9f07a4a37a8505823a6aeb9"
+  },
+  {
+   "path": "src/game/mosqueView.ts",
+   "sha256": "37656d5d73de751e3ca283584ac3d8bb96bcbbb5c7d3562586e75b9fe33cacb6"
+  },
+  {
+   "path": "src/game/moveLog/classifier.ts",
+   "sha256": "236ef47b112dec4dcda4e4f62ae2af94241c8b645aae7b69d16ebef3a67c9de2"
+  },
+  {
+   "path": "src/game/moveLog/fingerprint.ts",
+   "sha256": "10fbb0c9eb117f3eef274308d24124f3a3b785b2476c458d0b1841a2b7baab55"
+  },
+  {
+   "path": "src/game/moveLog/index.ts",
+   "sha256": "4242ebf82e348962511151a78bd337d7fcc1994e63ae8f01cde4e0b1dd84cbce"
+  },
+  {
+   "path": "src/game/moveLog/ruleRegistry.ts",
+   "sha256": "469caac5ae0ad374f917456f262f0b3372956858fd962a243bb3a179fa85d558"
+  },
+  {
+   "path": "src/game/moveLog/rules.ts",
+   "sha256": "8102da2af22a0772d78420cf5070d9fce3e1b9090ef637ec5fb6e2b902be267f"
+  },
+  {
+   "path": "src/game/moveLog/session.ts",
+   "sha256": "db27766d9c3502578b1b8b8f88545d63c3201ef361c310c572c1a33b81082675"
+  },
+  {
+   "path": "src/game/moveLog/types.ts",
+   "sha256": "7e446d9b6f32f1aaad317bfc6d2a1e68f5482c88aa0bbe91ac62de69808759db"
+  },
+  {
+   "path": "src/game/moveLog/validate.ts",
+   "sha256": "0b17f5f69e0c6bd5b603e54179ad9cb5168c281301f98528d883f88b0f227c76"
+  },
+  {
+   "path": "src/game/movementDecisions.ts",
+   "sha256": "f4022fed73a11898ae00a03993c3c91b86e9b8bee776d91261e24b79c04e30b6"
+  },
+  {
+   "path": "src/game/movementView.ts",
+   "sha256": "afbde943bc40771b3f5aa6e7ec3aec200f11671a11626b74db811d40e289dbb4"
+  },
+  {
+   "path": "src/game/names.ts",
+   "sha256": "6992dc348490a0d647da409657194da1b7994cc2b4ca2bceee0fd46824483834"
+  },
+  {
+   "path": "src/game/needs.ts",
+   "sha256": "bcc2f2e0fee69e6601be0ec1faa5503b2b9d911007c9cbf4973e1f4efedc4715"
+  },
+  {
+   "path": "src/game/objectiveDisplay.ts",
+   "sha256": "4663cff5068ccb49c234d325eba8553eb7c2c060b1377e4c41380092efe2e3b7"
+  },
+  {
+   "path": "src/game/openGoals.ts",
+   "sha256": "d4e2324c811a6ff17f7f45b0364906bc8bc042d92e418ad20cd74761836134f7"
+  },
+  {
+   "path": "src/game/openWorld.ts",
+   "sha256": "a46c146e9b8ec4185126d592a102f6a43d30518f7ddfbfb90b4a62b0ccfa882c"
+  },
+  {
+   "path": "src/game/pathMemory.ts",
+   "sha256": "5405ba046e8241bb8433b80a11ad1558c496fbeac8c785e8a01a44b3183aa1eb"
+  },
+  {
+   "path": "src/game/payroll.ts",
+   "sha256": "a65e526fcdd7b2c6b09a037f1708bb8649baaa6703ae1bcfd582c540406c51fa"
+  },
+  {
+   "path": "src/game/people.ts",
+   "sha256": "f23a288330788240de3356869bad5520445636866ea57b422bc2c2fbae038566"
+  },
+  {
+   "path": "src/game/perfRecorder.ts",
+   "sha256": "84416213e12c22f0ed4149685f50e4d13312cb08f5c36a1035f15f32efe43b43"
+  },
+  {
+   "path": "src/game/personalGoals.ts",
+   "sha256": "786f0f3e17e7d5dfa63c7b150a48ac91f74ece6c7ef1ef4365d8900c164d4b36"
+  },
+  {
+   "path": "src/game/personality.ts",
+   "sha256": "92307a84e2353e0298e4824807ff03aa63dcb48f356ef59b91aa85aaf507a0ba"
+  },
+  {
+   "path": "src/game/placementOutcome.ts",
+   "sha256": "8a8aafaec2abdd6b1955e27c20506590c66eca981d6ec8fd4bf03cad8a1a1813"
+  },
+  {
+   "path": "src/game/placementValidity.ts",
+   "sha256": "6ecee386a37a96c6a138a2f751de263cca80c257dd9a3b465087bd8b2240c475"
+  },
+  {
+   "path": "src/game/prayer.ts",
+   "sha256": "5e1e537cf66bfdd341ce4b75db9bb18938ce60c0f65fff2c5aba5f4e735b6e66"
+  },
+  {
+   "path": "src/game/pricing.ts",
+   "sha256": "e9f8b0e38ce2ddeda5e81b0b16358df56e41a64774e80d6bd6f3092936456fce"
+  },
+  {
+   "path": "src/game/priors.ts",
+   "sha256": "7926f793b435cc0e8f716af7c235073bd4e7c5d87fd6956fd66aaba8628719bb"
+  },
+  {
+   "path": "src/game/privateBooks.ts",
+   "sha256": "b1d20cc7259cfdcdd2c9a137b4f7da9ae2151ff4f1c9640a7fa52a82a4da391f"
+  },
+  {
+   "path": "src/game/privateJobs.ts",
+   "sha256": "a4168e4e0a1a69f26334cc14e8bab3e676bd40fda09c406c70b2d38178652237"
+  },
+  {
+   "path": "src/game/privateLand.ts",
+   "sha256": "76ca35ff0c9020336649e20cfb1dd31196aeb60a7f9d8a4d238a20728ab03844"
+  },
+  {
+   "path": "src/game/production.ts",
+   "sha256": "b4cfd8a5071123d4074e304872477117b524d24a357d96f0d0813d5363e527df"
+  },
+  {
+   "path": "src/game/productionLedger.ts",
+   "sha256": "dd8c6ccd02855312186d9f2e6ef1e21efce73962daeaecef0cefb69cf84bf0e0"
+  },
+  {
+   "path": "src/game/provinces.ts",
+   "sha256": "521c1d52d9ae2ed75413fa1531ae475dc94a1b07f6f8f22975424b4d103ba6c9"
+  },
+  {
+   "path": "src/game/qualityGovernor.ts",
+   "sha256": "44f1fa61f303d7fc3e3ceea5789849784829b6379e414665b5d7c8c58316d47b"
+  },
+  {
+   "path": "src/game/quarrelResolution.ts",
+   "sha256": "40706efdbb7b20db8c0a1b04141da8f0cf4fea8fd31cc8560161192a039eddf6"
+  },
+  {
+   "path": "src/game/referral.ts",
+   "sha256": "3a9cfaf74b3b1843041d5bb8367c88493f93a7bec6fb7be6ab7b443c21959dfa"
+  },
+  {
+   "path": "src/game/remedies.ts",
+   "sha256": "7a9be5ee432e949c89499ec049d6eb501c3fb4d627775b8a0d5c125cd6bfe823"
+  },
+  {
+   "path": "src/game/reputation.ts",
+   "sha256": "dff05cbfbe8f02cb40f820ee7ce935f9e8b7392242074345bb8bcf5529b9ce1a"
+  },
+  {
+   "path": "src/game/rng.ts",
+   "sha256": "cc827196108f38c96916f5568b72d9d5257485b9c2daa80d46f0981c06c9b236"
+  },
+  {
+   "path": "src/game/royalMemory.ts",
+   "sha256": "06e0f58ce3dc5f9d269895d535d6f3e290c4fac5cbe1464379735820e062fb70"
+  },
+  {
+   "path": "src/game/save.ts",
+   "sha256": "d2cc21f0652a5eae3e38afccb2c5692670224b1e4b49803d6fdd263669ec51eb"
+  },
+  {
+   "path": "src/game/saveIndicator.ts",
+   "sha256": "c21063ddc960fc0e4bd7316852bcebdc3ed8f1f842fcbf1518d0be1f9f3e9ec4"
+  },
+  {
+   "path": "src/game/saveIntegrity.ts",
+   "sha256": "e5c64422ccea17a89f5821d36f08c80e2532b25f503a544777a7af2e5b7b2daf"
+  },
+  {
+   "path": "src/game/saveTransfer.ts",
+   "sha256": "2bb8f4974c37e2e79b575346ed4d3748184af4ac3e3e509f8975f2c651ea2717"
+  },
+  {
+   "path": "src/game/scenarioFund.ts",
+   "sha256": "db798bca884d42093bc510f0a597f2ff7f341b85c2703f656ecf142d7e273704"
+  },
+  {
+   "path": "src/game/scenarioMissions.ts",
+   "sha256": "fbfbfcb63908cf3307b3dad873730cacf742b0f649906a4e577322b8abb40f46"
+  },
+  {
+   "path": "src/game/schedules.ts",
+   "sha256": "8e9a0207687758446fae00102b01f9b08fe99944f8440e8f2a934e121293000a"
+  },
+  {
+   "path": "src/game/secondaryWork.ts",
+   "sha256": "96d71ebb45eaf5bef2c9c005835ed0c99ad7e8da1e63f07ee4dc86648b42313a"
+  },
+  {
+   "path": "src/game/settingsView.ts",
+   "sha256": "e7eb6c3b4a24747b90f212b24214f58472a2a27cf5c369f349b1001c763b7d5c"
+  },
+  {
+   "path": "src/game/shadow/shadowConfig.ts",
+   "sha256": "973d41d65134b7c360d68f215768e1383c8df6d92fbbdb67580a322c39c0e037"
+  },
+  {
+   "path": "src/game/shadow/shadowGenesis.ts",
+   "sha256": "4ff5c25a5900fcd01ab41b13c538a1ab3fc408561e27ca67c94a29c4d6f9841e"
+  },
+  {
+   "path": "src/game/shadow/shadowMarket.ts",
+   "sha256": "11cf5b118e4dd6f8442b38a29937acb71faccf572af4b534178605a86d32908f"
+  },
+  {
+   "path": "src/game/shadow/shadowPersonas.ts",
+   "sha256": "2bb55c80ec96b330de20711effc09daede519ff5faf8d6bf466babfcb0b030ac"
+  },
+  {
+   "path": "src/game/shadow/shadowPresence.ts",
+   "sha256": "cd8a66dff7497ae9e24d2e18ed59ca231ced836a932ef133e656653d812ab9a7"
+  },
+  {
+   "path": "src/game/shadow/shadowRetirement.ts",
+   "sha256": "bfd0645cad5dc0d075f2de990055d9413f8b9f19e1877ddfa059987059d12345"
+  },
+  {
+   "path": "src/game/shadow/shadowRunner.ts",
+   "sha256": "e92d71484fab3f7e1f2e6d2fa71aa806ab7eab76a29a4fcdd600ec968a584760"
+  },
+  {
+   "path": "src/game/shadow/shadowSeam.ts",
+   "sha256": "eced32d92d69c7fa841a4fcc0cf9ffb012b60288f95a34c760ecb6ebeaa076c2"
+  },
+  {
+   "path": "src/game/shadow/shadowTypes.ts",
+   "sha256": "a5a61acb6e2de4657d2cac76054c8a79d3700b088da9ad87fb6db039e9b86161"
+  },
+  {
+   "path": "src/game/shadow/shadowVisas.ts",
+   "sha256": "2e715576f470c65a36e25f018e91a72e81c1fa561f9ce50d589bbaf25faebf33"
+  },
+  {
+   "path": "src/game/shadow/shadowWorld.ts",
+   "sha256": "9135ad4bad51a54ede7f6b7f087f09c0d634c98c184a052b71bd48dc190e0e84"
+  },
+  {
+   "path": "src/game/silver.ts",
+   "sha256": "755565f9b5e2cfcbadc6bcf23cc62a27bcb897f2b01a0635d84807e8c2d05065"
+  },
+  {
+   "path": "src/game/skills.ts",
+   "sha256": "0f0ae0b1de49516d67d39fd4e9615ed9d9b8be6a45ace373e276e1ffcd144c48"
+  },
+  {
+   "path": "src/game/spending.ts",
+   "sha256": "9211be7a46c4b034670694ab5b75919ba483ddd3185629f94449c7c57b94910a"
+  },
+  {
+   "path": "src/game/storageDistribution.ts",
+   "sha256": "0a77883611a0e15fd7447c6e9d102047264d24f44e91679254b9019736a4e155"
+  },
+  {
+   "path": "src/game/strings.ts",
+   "sha256": "1f397471250f2fb4aec4e9ff9b89d6dd60c80d5243e4370d60d75574cdb3f3c1"
+  },
+  {
+   "path": "src/game/supplyContracts.ts",
+   "sha256": "521f8d252c3a112a2b3302f0f899c8749a152cfbdb3e08b4a8655ad0e8e64e9f"
+  },
+  {
+   "path": "src/game/systemNotices.ts",
+   "sha256": "bd812d0af6e1fec199ea3b1cdbd702ccdc8ee58b5740c0ab33de93758a3689f5"
+  },
+  {
+   "path": "src/game/taxPolicy.ts",
+   "sha256": "a198eb274f4a70cb4e14c6284b2f1bb0fda4e1db3fb0d1e71c43d4ae10439f26"
+  },
+  {
+   "path": "src/game/themePackages.ts",
+   "sha256": "df75372b420a596533af1b4d7ea9744177a1b00264dc90c0f1177001e4f50ec9"
+  },
+  {
+   "path": "src/game/timeSpeed.ts",
+   "sha256": "56bb6ad43c89e35dba7d8f64280821e681750b046e182301efa2dcbcbdc52ce6"
+  },
+  {
+   "path": "src/game/toolRecipes.ts",
+   "sha256": "a493f4e6a0435ca7ace0e27f9f99ec8a71419bb9f3b4ef9517f39e8573bac5ce"
+  },
+  {
+   "path": "src/game/toolService.ts",
+   "sha256": "2875ba4a991a50fbf3d3c4458c673f2f0521550b33eb262672a6ae7c57db5133"
+  },
+  {
+   "path": "src/game/traceRecorder.ts",
+   "sha256": "adbec0af446748fe6c5a89a8102076fe6a8b96f529863c738f80175773f02853"
+  },
+  {
+   "path": "src/game/types.ts",
+   "sha256": "18d31bdcb421ffbbc6bbaeecc5490930f7d606f549403b32cd35c54cfda595fc"
+  },
+  {
+   "path": "src/game/unitCalibration.ts",
+   "sha256": "62f218eb8519cef985b6cca3ad20ce026ba72aaafc4b5a49070fd10d85e9be47"
+  },
+  {
+   "path": "src/game/updateGuard.ts",
+   "sha256": "4da27b5a92dfc2d2e7f03846d60abe1dec365de874e537312198c8c4ea64cf47"
+  },
+  {
+   "path": "src/game/visas.ts",
+   "sha256": "f10879115142f2f99b45851427ce7d2cc40a0095255ce638d337287ebf116d2c"
+  },
+  {
+   "path": "src/game/wageIndex.ts",
+   "sha256": "1c9f6112d03307b0ac1e51f1c6873212665cec7f5bcd6b4fa86a75ca6dd8a958"
+  },
+  {
+   "path": "src/game/wagePressure.ts",
+   "sha256": "3951290a586851a9fe0cb1d7d73463fcea4e608d62be939c7e500a17598af71f"
+  },
+  {
+   "path": "src/game/wageSettlement.ts",
+   "sha256": "38315da919cac27f5370c8bdd4f757b67d24d03d72371e9b080970f50389b554"
+  },
+  {
+   "path": "src/game/wardrobe.ts",
+   "sha256": "004b17813b8e13213a9d3e70cf5082de30b678e4694d0a4dd9bf23853442d3ca"
+  },
+  {
+   "path": "src/game/warehouseShopView.ts",
+   "sha256": "4b2016f210f65f4bc82b878e293f18bfac4f497f91ed77ed110a8b5aed85cdaf"
+  },
+  {
+   "path": "src/game/workerCounts.ts",
+   "sha256": "151630cfadb92811592798c736649329c50b721daa93657b6e44857758441393"
+  },
+  {
+   "path": "src/game/workplaceNaming.ts",
+   "sha256": "62f97825a30003a85c5c250a46f776b4fe46bb5dec87241f53a0b54976445aee"
+  },
+  {
+   "path": "src/game/worldDemand.ts",
+   "sha256": "e6c6a052fe2ba18b704204fb1c7a00f613cbefee76036f7984e3c3328600a225"
+  },
+  {
+   "path": "src/index.css",
+   "sha256": "e2c8047eaf7e4df7602b5e137c969763a7cbfb868351b28a58bf0cf7372c7436"
+  },
+  {
+   "path": "src/main.tsx",
+   "sha256": "f16f26d198da14c99754f99f7f0a7994b5cbff26f4189cda938019d275b97db6"
+  },
+  {
+   "path": "src/net/actionNotifications.ts",
+   "sha256": "352289044894c41b6daa0a6ca48bb6612ed73242f6de0a52cac24237fdcc7895"
+  },
+  {
+   "path": "src/net/adminConsole.ts",
+   "sha256": "e1713018c60dc44ca231913ec759e0efe240cc152d9713664569d1dd5a2ff377"
+  },
+  {
+   "path": "src/net/auditSecurity.ts",
+   "sha256": "8710376e835e368d141119883f4888ac4434cf1358c50b6d466b9bcab09dd40d"
+  },
+  {
+   "path": "src/net/cloudSync.ts",
+   "sha256": "16b4b148456d977a2d06274f16f17d7dba27a2e942443474a586929fa1d86a8f"
+  },
+  {
+   "path": "src/net/devNews.ts",
+   "sha256": "d0ac573426690083df30abe9f760e083481e44cea394ad6fc923302a6495ad78"
+  },
+  {
+   "path": "src/net/firebase.ts",
+   "sha256": "9af30d6e82dd3afe20828976e3e625411a382ef912120b2787276544f5225ffd"
+  },
+  {
+   "path": "src/net/firebaseConfig.ts",
+   "sha256": "d8b2e24ccbea38b19b69d2e1c88e08edc7f328498b25fc0a851345132da0e2cc"
+  },
+  {
+   "path": "src/net/marketCurrency.ts",
+   "sha256": "b729d0dfe6518b68e5246ed559032f9e7a608034d36c1b4d463cf04cc24b42fd"
+  },
+  {
+   "path": "src/net/marketDepositCap.ts",
+   "sha256": "5aa8489a1bc21e9dd68a75c15041a7d3ba458e9faa213dd121314a70420d11f0"
+  },
+  {
+   "path": "src/net/marketReceipts.ts",
+   "sha256": "50452660d4ca6776d86de25633bb50e761c7b067dcedf48c88d3c8dd2a1d1e3f"
+  },
+  {
+   "path": "src/net/referral.ts",
+   "sha256": "c7c4189cf94f3b972aa6b44b30bf6c3f8936f8869d065ea2f8dd2250804ab967"
+  },
+  {
+   "path": "src/net/worldAuth.ts",
+   "sha256": "6ae0660f30db2433ffe756845d317cc6bf57f058d2aa5d0263872741244d740a"
+  },
+  {
+   "path": "src/net/worldBourse.ts",
+   "sha256": "d1c4e73c455de7e51b842822f91c266dd68b36eae7b9775f08badac594e339e3"
+  },
+  {
+   "path": "src/net/worldEmbassies.ts",
+   "sha256": "95ca0960c4faa4691bb07e45ad3c23718db839ecddb66bd8f33615987e93685c"
+  },
+  {
+   "path": "src/net/worldMap.ts",
+   "sha256": "fa1a8eb627827a4160f7ca8a876e2caab024c444e68570bbecd1dea49260f176"
+  },
+  {
+   "path": "src/net/worldMarket.ts",
+   "sha256": "eb08b7a4295ad7eea9ee2e80021fe3a1e579407392bcbe1bf7d2752d001e9fb2"
+  },
+  {
+   "path": "src/net/worldNewsletter.ts",
+   "sha256": "13f806b710660a621c19a8e6acbbd671f547b5d02ebefefece0f397d1fa1e1f5"
+  },
+  {
+   "path": "src/net/worldSpawn.ts",
+   "sha256": "a3d87f543b88ce5e82ab9a053c5d2ab667b998d0fb127dd8444c2cdb266a0f73"
+  },
+  {
+   "path": "src/net/worldTypes.ts",
+   "sha256": "e860b67b654d6f7571285f174631a231154ed56cbb0edf3573ad8c066ee4b3e2"
+  },
+  {
+   "path": "src/net/worldVisas.ts",
+   "sha256": "19d784e3b76e05817b74a00082bff36d91d6cd3f54d40e4b3ec4662193c67f9b"
+  },
+  {
+   "path": "src/world3d/WorldEngine.ts",
+   "sha256": "7bb150460373becfbc6228f6619bf05a60038d8f9d8e7e5bfbcf5b78f8cd79df"
+  },
+  {
+   "path": "src/world3d/alertBadgePick.ts",
+   "sha256": "cbe8418baf7bf37c383d26e1b10dfa45cb8e8b31f18a83a84c0ee2ecdab486b9"
+  },
+  {
+   "path": "src/world3d/anchors.ts",
+   "sha256": "03894d393658d64bff57a30f174cf8a5d3b6ba824a879f7f7c482a09b185d13b"
+  },
+  {
+   "path": "src/world3d/buildings.ts",
+   "sha256": "36007f321f2524b65ae942ed5a73bae05e992d342187263aa4a8c694a7a5abbd"
+  },
+  {
+   "path": "src/world3d/cemeteryVisuals.ts",
+   "sha256": "3ca2de2297d8b25f0490093ee091fecfae2555e6cc93cb76170d82b4393000c9"
+  },
+  {
+   "path": "src/world3d/framingCamera.ts",
+   "sha256": "285b3af31ca7b424162eda507060baf397a5f96060e3c410d10786b43d9d17a8"
+  },
+  {
+   "path": "src/world3d/freeSpace.ts",
+   "sha256": "4f877be4049ad0367709494e48889b75ea1d1ef5a9d2b76580eafd9c80324f2f"
+  },
+  {
+   "path": "src/world3d/mergeStatic.ts",
+   "sha256": "619177737bf0c77e9ae3fc2bc6429af79333080663c80119c0965e6c4c1f8189"
+  },
+  {
+   "path": "src/world3d/neighbourPeopleWalk.ts",
+   "sha256": "39b45973c66fc86766bb4999f8c96c004b5b40625de8619e7309a60b0f670133"
+  },
+  {
+   "path": "src/world3d/peopleAgents.ts",
+   "sha256": "b885e61a8517d76ebaa56678d685a6ebfc9bc15c48bb711287029a92694a4387"
+  },
+  {
+   "path": "src/world3d/placementCamera.ts",
+   "sha256": "a0922062edf5a1c9c47a114650b9ac2168fd0e2df7264a9981c00f509562e920"
+  },
+  {
+   "path": "src/world3d/provinceVisuals.ts",
+   "sha256": "70ef88e8f6b284f3da9f1214d69fef0940f11c561d06d71d4c9aaa1ae4b077bf"
+  },
+  {
+   "path": "src/world3d/renderDiagnostics.ts",
+   "sha256": "40107f6bd7b3d18bddb361d94e18885ad7e5e9c1d01ad45e52e3e1a69de0d469"
+  },
+  {
+   "path": "src/world3d/renderThrottle.ts",
+   "sha256": "afb0b5f907288dd88a634f2c7bf50529ad8b758bfec11cd7afdbad2f6735429f"
+  },
+  {
+   "path": "src/world3d/skyCycle.ts",
+   "sha256": "80feece35d8d972dd0880f3a6557d27459d124b5648e3c43de52c97a071bce51"
+  },
+  {
+   "path": "src/world3d/softwareGl.ts",
+   "sha256": "9806f4fc6e24674b2742c72d80a2768354ebae76f8a549c3d306c66a12136209"
+  },
+  {
+   "path": "src/world3d/streetLamps.ts",
+   "sha256": "ade6563ffdd4f06e33d1509c8759b5757f3cf86ff0356d0b57d6592f6ff2731d"
+  },
+  {
+   "path": "src/world3d/streetPathing.ts",
+   "sha256": "532075af2628480c07156a82f5f560e96268465bbe210d0893f008832e8e15b1"
+  },
+  {
+   "path": "src/world3d/tapTargetPick.ts",
+   "sha256": "5c97c3e7c5d16dc70f0b405d45b0e317fbf3810d2c849dd26658c4b8d310aa64"
+  },
+  {
+   "path": "src/world3d/textures.ts",
+   "sha256": "d100157e6a0434bb39ba77a691946d9f5d5a26975d5d88929b5f1daf7ab46a7a"
+  },
+  {
+   "path": "src/world3d/transportVisuals.ts",
+   "sha256": "08bd00b6c2f65fb7a8e363c92f42c1ca4bf40b713994de8f11c5ad15eff98a11"
+  },
+  {
+   "path": "src/world3d/visualRng.ts",
+   "sha256": "f540226e12d5bf778d6145ca059e9fda7196cc24e73202698ffb7773c36b6871"
+  },
+  {
+   "path": "src/world3d/weather.ts",
+   "sha256": "3eb663181b98158bd7dd8a7de28c7ece9ffbb8b04b2808198bf17b71ad94381b"
+  },
+  {
+   "path": "src/world3d/wilderness.ts",
+   "sha256": "914bb1e86d223568c4a4603f767db7fa42fbf7a8fd2403445869325b15a592cd"
+  },
+  {
+   "path": "src/world3d/worldMath.ts",
+   "sha256": "d0629083eb4046297a93ad75ee8526f1f9225f5ede7ac7804e5e9b01ca0ab368"
+  }
+ ],
+ "excluded": [
+  "firestore.rules (candidate, owner word only)",
+  "tests/",
+  "docs/",
+  "PLANS/"
+ ]
+}

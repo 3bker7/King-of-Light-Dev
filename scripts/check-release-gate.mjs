@@ -5,7 +5,7 @@
  * silently part of the transfer (its fingerprint is reported, publish
  * stays the owner's separate word). Exit 1 loudly on any failure. */
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -39,5 +39,20 @@ ok(true, 'candidate rules fingerprint (publish = owner word only)', fp);
 ok(rules.includes("hasOnly(['saveJson', 'updatedAt', 'totalMonths'])"),
   'cloudKingdoms write shape matches client payload');
 
+
+// V3.430 SHA-256 manifest: every transferable source file hashed;
+// candidate rules hashed separately and excluded from transfer set.
+const walk=(d)=>readdirSync(join(root,d)).flatMap(n=>{const r=`${d}/${n}`;
+  return statSync(join(root,r)).isDirectory()?walk(r):[r];});
+const files=[...walk('src'),'index.html'].sort();
+const manifest=files.map(path=>({path,sha256:createHash('sha256').update(readFileSync(join(root,path))).digest('hex')}));
+const digest=createHash('sha256').update(manifest.map(m=>m.path+m.sha256).join('\n')).digest('hex');
+ok(manifest.length>100,'sha256 manifest files',String(manifest.length));
+ok(!manifest.some(m=>m.path==='firestore.rules'),'candidate rules excluded from transfer manifest');
+if(process.argv.includes('--write')){
+  writeFileSync(join(root,'release-manifest.json'),JSON.stringify({version,digest,files:manifest,excluded:['firestore.rules (candidate, owner word only)','tests/','docs/','PLANS/']},null,1));
+  console.log('release-manifest.json written, digest',digest.slice(0,16));
+}
+
 if (fail) { console.error(`release-gate: ${fail} failure(s) — DO NOT TRANSFER`); process.exit(1); }
-console.log(`release-gate ok: ${version}, fixtures v2+v3, rules fp ${fp}`);
+console.log(`release-gate ok: ${version}, fixtures v2+v3, rules fp ${fp}, manifest ${manifest.length} files digest ${digest.slice(0,16)}`);

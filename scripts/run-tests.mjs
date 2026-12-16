@@ -246,6 +246,7 @@ export const CURATED = [
   'tests/v3427-search-citizens-lands-night-return-test.ts',
   'tests/v3428-save-transfer-ui-test.ts',
   'tests/v3429-summary-ui-audit-test.ts',
+  'tests/v3430-release-sha-manifest-test.ts',
 ];
 
 function allLegacy() {
