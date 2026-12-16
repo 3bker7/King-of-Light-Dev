@@ -12,7 +12,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.390', `version stamped V3.373 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.391', `version stamped V3.373 (${GAME_VERSION})`);
 
 const T = Date.UTC(2026, 11, 16, 12);
 for (const seed of [11, 42, 7]) {

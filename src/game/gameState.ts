@@ -5313,7 +5313,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           toasts: appendToasts(state.toasts, [
             createToast(
               `الحد الأقصى للشراء المتعدد هو ${BULK_BUY_MAX_CUBES} أرضاً في المرة الواحدة.`,
-              'warning'
+              'warning', undefined, 'action-refusal'
             ),
           ]),
           pendingAudioCue: makeCue('error'),
@@ -5789,7 +5789,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           return {
             ...state,
             toasts: appendToasts(state.toasts, [
-              createToast(res.blockedReasonAr, 'warning'),
+              createToast(res.blockedReasonAr, 'warning', undefined, 'action-refusal'),
             ]),
             pendingAudioCue: makeCue('error'),
           };
@@ -5808,7 +5808,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           ...state,
           landRequests: res.landRequests,
           toasts: appendToasts(state.toasts, [
-            createToast('تعذّر تنفيذ طلب الأرض لانتفاء الشروط', 'warning'),
+            createToast('تعذّر تنفيذ طلب الأرض لانتفاء الشروط', 'warning', undefined, 'action-refusal'),
           ]),
           pendingAudioCue: makeCue('error'),
         };
