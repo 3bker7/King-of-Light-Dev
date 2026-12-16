@@ -28,3 +28,15 @@ export function pickAlertBadgeAtScreenPoint(
   }
   return best;
 }
+
+/**
+ * V3.406 owner zoom law: the «!» badge keeps a near-constant screen
+ * size at any zoom — world scale follows the frustum height, capped
+ * so zooming in never lets it cover the building and zooming out
+ * never shrinks it away. At the default frustum (~48) it matches
+ * the old fixed 2.1 world units.
+ */
+export function alertBadgeScaleForFrustum(frustumHeight: number): number {
+  if (!Number.isFinite(frustumHeight) || frustumHeight <= 0) return 2.1;
+  return Math.min(2.1, Math.max(0.55, frustumHeight * 0.044));
+}

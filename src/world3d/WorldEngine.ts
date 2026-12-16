@@ -107,7 +107,7 @@ import {
   createWaterWaveTexture,
 } from './textures';
 import { WildernessProps } from './wilderness';
-import { pickAlertBadgeAtScreenPoint } from './alertBadgePick';
+import { alertBadgeScaleForFrustum, pickAlertBadgeAtScreenPoint } from './alertBadgePick';
 import { pickNearestTapTarget, type TapTargetHit } from './tapTargetPick';
 import {
   buildOrganicLoopShape,
@@ -5272,6 +5272,14 @@ export class WorldEngine {
       for (const sprite of handle.alertBadgeSprites ?? []) {
         sprite.position.y =
           4.9 + Math.sin(this.elapsedTime * 3.4 + handle.cubeId) * 0.35;
+        // V3.406: screen-constant badge size at any zoom.
+        const badgeScale = alertBadgeScaleForFrustum(this.currentFrustumHeight);
+        sprite.scale.set(badgeScale, badgeScale, 1);
+      }
+
+      for (const item of this.alertBadgeSprites) {
+        const badgeScale = alertBadgeScaleForFrustum(this.currentFrustumHeight);
+        item.sprite.scale.set(badgeScale, badgeScale, 1);
       }
 
       if (handle.animals.length > 0) {

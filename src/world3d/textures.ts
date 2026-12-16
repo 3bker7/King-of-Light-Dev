@@ -157,8 +157,8 @@ export function createBrickPavingTexture(maxAnisotropy: number): THREE.CanvasTex
   const cols = 4;
   const brickW = size / cols;
   const brickH = size / rows;
-  const mortar = 5;
-  ctx.fillStyle = '#B49B78'; // mortar
+  const mortar = 2; // V3.406: thin joints, no grid read at zoom
+  ctx.fillStyle = '#D8C4A2'; // mortar close to brick tone (V3.406)
   ctx.fillRect(0, 0, size, size);
   for (let row = 0; row < rows; row++) {
     const offset = (row % 2) * (brickW / 2);
@@ -182,7 +182,7 @@ export function createBrickPavingTexture(maxAnisotropy: number): THREE.CanvasTex
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(32, 32);
+  tex.repeat.set(64, 64); // V3.406: smaller bricks, calm at close zoom
   tex.anisotropy = Math.min(16, maxAnisotropy);
   tex.needsUpdate = true;
   return tex;
