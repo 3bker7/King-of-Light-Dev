@@ -354,11 +354,14 @@ export function warehouseShipmentLine(job: WarehouseShipmentInput): WarehouseShi
   const waitAr = job.carrierWaitReasonAr ?? job.routeWaitReasonAr;
   const stateAr = waitAr
     ?? (job.phase ? SHIPMENT_PHASE_AR[job.phase] ?? 'في الطريق' : 'في الطريق');
-  const cancellable = !!job.phase && job.phase !== 'unloading'
+  const cancellable = !!job.phase && job.orderPriceSilver === undefined
+    && job.phase !== 'unloading'
     && job.phase !== 'returning' && job.phase !== 'return_blocked';
   const cancelAr = cancellable
     ? 'تقدر تلغيها: البضاعة ترجع متاحة في مخزن صاحبها ومش بتضيع.'
-    : job.phase === 'unloading'
+    : job.orderPriceSilver !== undefined
+      ? 'دي شحنة بيع ماشية بين مالكين، مفيش إلغاء بعد خروجها.'
+      : job.phase === 'unloading'
       ? 'مش هينفع تلغيها: التفريغ بدأ، استنى يخلص.'
       : job.phase === 'returning' || job.phase === 'return_blocked'
         ? 'دي أصلًا راجعة للمخزن بعد إلغاء.'

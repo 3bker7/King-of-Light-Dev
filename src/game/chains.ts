@@ -4873,6 +4873,12 @@ export function cancelReplenishmentJob(
   if (!job || !job.phase) {
     return { chains, ok: false, blocked: false, reasonAr: 'لا طلب تموين بهذا الرقم' };
   }
+  if (job.order) {
+    return { chains, ok: false, blocked: false, reasonAr: 'دي شحنة بيع بين مالكين، مفيش إلغاء بعد خروجها — تمنها بيتسوى عند التسليم.' };
+  }
+  if (job.phase === 'returning' || job.phase === 'return_blocked') {
+    return { chains, ok: false, blocked: false, reasonAr: 'دي أصلًا راجعة لمخزن المصدر بعد إلغاء، مفيش إلغاء تاني.' };
+  }
   if (job.phase === 'unloading') {
     return { chains, ok: false, blocked: false, reasonAr: 'التفريغ بدأ — الإلغاء الآن يكسر التسليم، انتظر اكتماله' };
   }

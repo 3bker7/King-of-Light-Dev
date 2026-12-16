@@ -324,6 +324,7 @@ import {
   sanitizeChainStateOnHydrate,
 } from './chains';
 import { sellClosedBusinessStock } from './closureSale';
+import { capacityForTheme } from './storageDistribution';
 import { addToPrivateBooks } from './privateBooks';
 import {
   computeProvinces,
@@ -5568,7 +5569,13 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // V3.299: the engine cancel finally reaches the player. Goods
       // never vanish: before loading the reservation releases, after
       // loading the carrier returns (or waits for return room).
-      const res = cancelReplenishmentJob(state.chains, action.jobId);
+      const job = state.chains.jobs.find((j) => j.id === action.jobId);
+      const srcCube = job ? state.cubes.find((c) => c.id === job.fromCubeId) : undefined;
+      const srcSlot = job?.fromKey.endsWith(':1') ? 1 : 0;
+      const returnCapacity = capacityForTheme(
+        srcCube ? (srcSlot === 1 ? srcCube.secondThemeId : srcCube.themeId) : null
+      ) ?? undefined;
+      const res = cancelReplenishmentJob(state.chains, action.jobId, { returnCapacity });
       return {
         ...state,
         chains: res.chains,

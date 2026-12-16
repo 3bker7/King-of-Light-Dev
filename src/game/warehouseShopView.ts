@@ -98,12 +98,15 @@ function shipmentLine(
     waitAr ?? (job.phase ? PHASE_AR[job.phase] ?? 'في الطريق' : 'في الطريق');
   const cancellable =
     !!job.phase &&
+    !job.order &&
     job.phase !== 'unloading' &&
     job.phase !== 'returning' &&
     job.phase !== 'return_blocked';
   const cancelAr = cancellable
     ? 'تقدر تلغيها: قبل التحميل البضاعة ترجع متاحة في مخزن صاحبها، وبعده العامل يرجع بيها ومش بتضيع.'
-    : job.phase === 'unloading'
+    : job.order
+      ? 'دي شحنة بيع ماشية بين مالكين، مفيش إلغاء بعد خروجها.'
+      : job.phase === 'unloading'
       ? 'مش هينفع تلغيها: التفريغ بدأ، استنى يخلص.'
       : job.phase === 'returning' || job.phase === 'return_blocked'
         ? 'دي أصلًا راجعة لمخزن المصدر بعد إلغاء.'

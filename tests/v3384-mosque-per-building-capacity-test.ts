@@ -1,4 +1,4 @@
-// V3.384 — mosque capacity is per building, not just in total.
+// V3.385 — mosque capacity is per building, not just in total.
 //
 // Candidate checked first (ChatGPT investment): eligibility purse
 // vs settlement. wageSilver is a bounded fraction (<100 silver,
@@ -34,7 +34,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
   else { failures++; console.error(`  FAIL — ${label}`, extra ?? ''); }
 }
 
-ok(GAME_VERSION === 'V3.384', `version stamped V3.384 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.385', `version stamped V3.385 (${GAME_VERSION})`);
 ok(MOSQUE_CAPACITY_PER_BUILDING === 24, 'mosque capacity number unchanged');
 
 // Investment candidate disproved: purse floors to whole wealth.
