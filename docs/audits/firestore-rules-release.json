@@ -1,9 +1,9 @@
 {
   "marketOpen": true,
-  "note": "Candidate rules published to king-of-light-5f457 on 2026-12-15 16:09 EET via Firebase console and read back after publish (header, structure, 1840 lines and tail matched the candidate; not a byte-hash readback). Composite indexes created same day (4 created, 1 covered by automatic single-field index). Market opened on dev only in V3.290 under capped deposit; public V0.07 client deposits remain fail-closed because it does not write the deposit ledger.",
+  "note": "Published rules are still the 2026-12-15 16:09 EET set (publishedRulesSha256, read back by header/structure/1840 lines/tail, not byte hash); market stays open on dev under them and public V0.07 deposits stay fail-closed. V3.351 repo candidate (repoRulesSha256) adds ONE optional documented-origin map to the visa snapshot (visaOriginOk) and is NOT published: the published rules still reject a stored origin, so the client strips it (VISA_ORIGIN_RULES_PUBLISHED=false) and the receiver rebuilds origin from the sender's published kingdom record. Publishing the candidate needs Ahmed's word; only then flip the client flag and record the publish here. Origin is optional, so old-client visas without it remain valid under both rule sets.",
   "publishedAt": "2026-12-15T14:09:00Z",
   "publishedBy": "Ahmed Nasr (Firebase console, signed-in account)",
   "publishedRulesSha256": "dbc30f69acc1b3d85d6c3eccce373058db7bc218d9a877fc920fa84471498031",
-  "repoRulesSha256": "dbc30f69acc1b3d85d6c3eccce373058db7bc218d9a877fc920fa84471498031",
-  "status": "published"
+  "repoRulesSha256": "7a7cf94c4f966868d6a26da4cdc633908df11080c99d49b8a4b8a4f13d8e5b28",
+  "status": "candidate-unpublished-visa-origin"
 }

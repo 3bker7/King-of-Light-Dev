@@ -21,13 +21,14 @@ const read = (p: string) =>
   readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const manifest = JSON.parse(read('docs/audits/firestore-rules-release.json'));
 
-check('version stamp', GAME_VERSION === 'V3.350', GAME_VERSION);
+check('version stamp', GAME_VERSION === 'V3.351', GAME_VERSION);
 check('market ingress open', SHARED_MARKET_INGRESS_CLOSED === false);
 check('bourse client writes still closed',
   SHARED_BOURSE_CLIENT_WRITES_CLOSED === true);
-check('manifest published + marketOpen + hash bound',
-  manifest.status === 'published' && manifest.marketOpen === true
-  && manifest.publishedRulesSha256 === manifest.repoRulesSha256
+check('manifest marketOpen under published rules + candidate delta declared (V3.351)',
+  manifest.status === 'candidate-unpublished-visa-origin' && manifest.marketOpen === true
+  && typeof manifest.publishedRulesSha256 === 'string'
+  && manifest.publishedRulesSha256 !== manifest.repoRulesSha256
   && typeof manifest.publishedAt === 'string');
 
 // Open-market truth: cap and fee named wherever the market speaks.

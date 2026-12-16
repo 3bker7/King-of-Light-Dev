@@ -26,6 +26,16 @@ rules_version = '2';
 // Firebase console (AUD-16 — client init alone enforces nothing),
 // and an admin custom claim minted server-side (AUD-17 — the claim
 // branch below only RECOGNIZES a claim; it cannot create one).
+// V3.351 CANDIDATE, NOT PUBLISHED: visa snapshot may carry ONE
+// optional documented-origin map (visaOriginOk below), bounded in
+// shape exactly like the client sanitizer. The rules published
+// 2026-12-15 16:09 EET do NOT accept it yet; the client therefore
+// strips origin before storing (VISA_ORIGIN_RULES_PUBLISHED=false
+// in src/net/worldVisas.ts) so shared visas keep working, and the
+// receiver rebuilds origin from the sender's published kingdom
+// record. Publishing this candidate is Ahmed's separate word;
+// only then may the client flag flip. Origin is optional, so
+// old-client (public V0.07) visas without it stay valid.
 // The local save HMAC key ships in the client bundle (AUD-15): it
 // is casual-tamper detection only and authorizes NOTHING in these
 // rules — no market, bourse, visa or promo path reads it.
@@ -107,6 +117,43 @@ service cloud.firestore {
 
     function isIntInRange(v, lo, hi) {
       return v is int && v >= lo && v <= hi;
+    }
+
+    // V3.351 candidate: optional documented mother-kingdom origin
+    // inside a visa snapshot. Absent = old visa, still valid.
+    // Present = exactly the documented shape the client sanitizer
+    // emits (src/game/citizenOrigin.ts): known kind only, country
+    // and king names 1..60 chars, integer coordinates inside the
+    // world bound, optional kingdom uid <=128, optional entered
+    // day (kingdom day, so rules cannot judge it against the
+    // receiver's clock; bounded 1..100000 and re-checked on the
+    // receiving client), entry method from the allowed list.
+    // Any other shape denies the whole visa create; no other
+    // read/write permission is widened by this helper.
+    function visaOriginOk(snap) {
+      return !('origin' in snap)
+        || (snap.origin is map
+          && snap.origin.keys().hasOnly([
+            'kind', 'countryNameAr', 'kingNameAr', 'wx', 'wy',
+            'kingdomUid', 'enteredDay', 'entryMethod'
+          ])
+          && snap.origin.kind == 'documented'
+          && snap.origin.countryNameAr is string
+          && snap.origin.countryNameAr.size() >= 1
+          && snap.origin.countryNameAr.size() <= 60
+          && snap.origin.kingNameAr is string
+          && snap.origin.kingNameAr.size() >= 1
+          && snap.origin.kingNameAr.size() <= 60
+          && isIntInRange(snap.origin.wx, -1000, 1000)
+          && isIntInRange(snap.origin.wy, -1000, 1000)
+          && (!('kingdomUid' in snap.origin)
+            || (snap.origin.kingdomUid is string
+              && snap.origin.kingdomUid.size() >= 1
+              && snap.origin.kingdomUid.size() <= 128))
+          && (!('enteredDay' in snap.origin)
+            || snap.origin.enteredDay == null
+            || isIntInRange(snap.origin.enteredDay, 1, 100000))
+          && snap.origin.entryMethod == 'visa');
     }
 
     function isNumInRange(v, lo, hi) {
@@ -1595,8 +1642,9 @@ service cloud.firestore {
         && request.resource.data.updatedAt is int
         && request.resource.data.citizenSnapshot is map
         && request.resource.data.citizenSnapshot.keys().hasOnly([
-          'name', 'gender', 'ageMonths', 'attributes', 'wealth'
+          'name', 'gender', 'ageMonths', 'attributes', 'wealth', 'origin'
         ])
+        && visaOriginOk(request.resource.data.citizenSnapshot)
         && request.resource.data.citizenSnapshot.name is string
         && request.resource.data.citizenSnapshot.name.size() >= 1
         && request.resource.data.citizenSnapshot.name.size() <= 32

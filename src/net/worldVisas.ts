@@ -17,6 +17,36 @@ import {
   type VisaApplication,
 } from './worldTypes';
 
+/**
+ * V3.351: candidate Firestore rules in this repo accept ONE
+ * optional documented-origin map inside the stored visa snapshot
+ * (visaOriginOk in firestore.rules), but those rules are NOT
+ * published yet — the published rules whitelist the snapshot keys
+ * exactly and would reject a stored origin, breaking shared
+ * visas. Until Ahmed publishes the candidate, this stays false
+ * and the grant transaction strips origin before storing; the
+ * receiver rebuilds it from the sender's published kingdom
+ * record. Flip to true ONLY in the same change that records the
+ * publish in docs/audits/firestore-rules-release.json.
+ */
+export const VISA_ORIGIN_RULES_PUBLISHED = false;
+
+/**
+ * The snapshot shape actually stored in the visa document.
+ * Origin rides only when the published rules accept it; while
+ * they do not, it is stripped so the visa itself never breaks.
+ * Pure and exported so the gate is regression-tested.
+ */
+export function visaSnapshotForStorage(
+  snapshot: CitizenSnapshot,
+  rulesPublished: boolean = VISA_ORIGIN_RULES_PUBLISHED
+): CitizenSnapshot {
+  const full = sanitizeCitizenSnapshot(snapshot);
+  if (rulesPublished) return full;
+  const { origin: _strippedOrigin, ...rest } = full;
+  return rest;
+}
+
 export interface GrantVisaInput {
   fromUid: string;
   fromKingdomNameAr: string;
@@ -68,15 +98,14 @@ export async function grantVisaTransaction(
     return { ok: false, errorAr: 'وجهة السفر غير صالحة' };
   }
 
-  const fullSnapshot = sanitizeCitizenSnapshot(input.snapshot);
-  // V3.350: published Firestore rules whitelist the stored snapshot
-  // keys exactly (name/gender/ageMonths/attributes/wealth) — storing
-  // origin would be rejected and break shared visas. Strip it from
-  // the document; the receiver rebuilds the documented origin from
-  // the sender's published worldKingdoms record. Declared limit: a
-  // preserved earlier foreign origin cannot cross the network yet,
-  // so the receiver records the immediate sending kingdom.
-  const { origin: _strippedOrigin, ...sanitized } = fullSnapshot;
+  // V3.351: origin is stored only once the candidate rules that
+  // accept it are published (gate above); until then it is
+  // stripped and the receiver rebuilds the documented origin
+  // from the sender's published worldKingdoms record. Declared
+  // limit until publish: a preserved earlier foreign origin
+  // cannot cross the network, so the receiver records the
+  // immediate sending kingdom.
+  const sanitized = visaSnapshotForStorage(input.snapshot);
   if (!sharedVisaWealthAllowed(sanitized.wealth)) {
     return {
       ok: false,

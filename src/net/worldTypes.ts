@@ -167,10 +167,11 @@ export interface CitizenSnapshot {
   name: string;
   /** V3.350: documented mother-kingdom origin snapshot carried by the
    *  visa (country, her king, her coordinates at departure). The
-   *  published Firestore rules do not accept this field yet, so the
-   *  grant transaction strips it from the stored document and the
-   *  receiver rebuilds it from the sender's published kingdom record
-   *  (worldKingdoms/{fromUid}) — see worldVisas.ts. */
+   *  candidate rules in this repo accept it (V3.351, visaOriginOk)
+   *  but they are NOT published yet, so the grant transaction
+   *  strips it from the stored document until Ahmed publishes
+   *  and the receiver rebuilds it from the sender's published
+   *  kingdom record (worldKingdoms/{fromUid}) — see worldVisas.ts. */
   origin?: CitizenOrigin;
   gender: 'm' | 'f';
   ageMonths: number;
