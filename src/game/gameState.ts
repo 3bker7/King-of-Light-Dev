@@ -5578,7 +5578,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       return {
         ...res.state,
         toasts: appendToasts(res.state.toasts, [
-          createToast(res.messageAr, res.ok ? 'success' : 'warning'),
+          createToast(res.messageAr, res.ok ? 'success' : 'warning', undefined,
+            res.ok ? undefined : 'action-refusal'),
         ]),
         pendingAudioCue: makeCue(res.ok ? 'trade' : 'error'),
       };
@@ -5588,7 +5589,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       return {
         ...res.state,
         toasts: appendToasts(res.state.toasts, [
-          createToast(res.messageAr, res.ok ? 'success' : 'warning'),
+          createToast(res.messageAr, res.ok ? 'success' : 'warning', undefined,
+            res.ok ? undefined : 'action-refusal'),
         ]),
       };
     }
@@ -5607,7 +5609,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         ...state,
         chains: res.chains,
         toasts: appendToasts(state.toasts, [
-          createToast(res.reasonAr, res.ok ? 'success' : 'warning'),
+          createToast(res.reasonAr, res.ok ? 'success' : 'warning', undefined,
+            res.ok ? undefined : 'action-refusal'),
         ]),
       };
     }
@@ -5918,7 +5921,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         ...res.state,
         ledger: appendLedger(state.ledger, state.day, 'trade', 0, res.toastAr),
         toasts: appendToasts(state.toasts, [
-          createToast(res.toastAr, res.ok ? 'success' : 'warning'),
+          createToast(res.toastAr, res.ok ? 'success' : 'warning', undefined,
+            res.ok ? undefined : 'action-refusal'),
         ]),
         pendingAudioCue: makeCue(res.ok ? 'trade' : 'error'),
       });
@@ -5982,7 +5986,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         return {
           ...state,
           toasts: appendToasts(state.toasts, [
-            createToast(`تعذّر إتمام عملية النصيب: ${reasonAr}`, 'warning'),
+            createToast(`تعذّر إتمام عملية النصيب: ${reasonAr}`, 'warning', undefined, 'action-refusal'),
           ]),
           pendingAudioCue: makeCue('error'),
         };
