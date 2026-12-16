@@ -571,7 +571,15 @@ export function TopBar({
           (fix round): 72 landscape <lg (stack 66+6, incl. sub-640),
           82 tablet portrait (76+6), 138 phone portrait (90 + canvas
           chips top-3+30 + 6, below goals/provinces). */}
-      <div className="shrink-0 max-2xl:fixed max-2xl:top-[68px] max-sm:portrait:top-[110px] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:top-[82px] max-2xl:right-[max(0.5rem,env(safe-area-inset-right))] max-2xl:z-30 max-2xl:flex max-2xl:flex-col max-2xl:items-end max-2xl:gap-1.5 2xl:contents">
+      {/* V3.439 Instinct live V3.437: at lg..<2xl the folded pill
+          (top 68px, right edge) sat exactly over the 56px icon rail's
+          crown button, and the open side menu covered the search
+          button below it — presses at their coordinates hit the menu,
+          so crown/search "did nothing" for four rounds. Anchor the
+          whole cluster left of the rail (64px = 56px rail + 8px gap)
+          in that band; below lg the rail is the bottom bar and the
+          right-edge anchor is correct. */}
+      <div className="shrink-0 max-2xl:fixed max-2xl:top-[68px] max-sm:portrait:top-[110px] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:top-[82px] max-2xl:right-[max(0.5rem,env(safe-area-inset-right))] [@media(min-width:1024px)_and_(max-width:1535px)]:right-[64px] max-2xl:z-30 max-2xl:flex max-2xl:flex-col max-2xl:items-end max-2xl:gap-1.5 2xl:contents">
         <button
           type="button"
           onClick={() => setSideMenuOpen((prev) => !prev)}

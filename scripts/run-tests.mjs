@@ -253,6 +253,7 @@ export const CURATED = [
   'tests/v3434-aud-evidence-ledger-test.ts',
   'tests/v3437-suite-crown-housing-night-test.ts',
   'tests/v3438-crown-bridge-housing-bounded-reads-test.ts',
+  'tests/v3439-side-menu-never-covers-rail-test.ts',
 ];
 
 function allLegacy() {
