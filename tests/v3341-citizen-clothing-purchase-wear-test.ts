@@ -37,7 +37,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.411', `version stamped V3.341 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.412', `version stamped V3.341 (${GAME_VERSION})`);
 ok(CLOTHING_BUY_RESERVE === 10 && OUTFIT_WEAR_PER_MONTH === 25
   && SHOES_WEAR_PER_MONTH === 25 && WEAR_MAX === 100
   && MAX_OUTFITS_PER_CITIZEN === 4 && retailSellerShare(123) === 123,

@@ -245,6 +245,7 @@ export function TopBar({
   const [proStubOpen, setProStubOpen] = useState(false);
   const [fpsMenuOpen, setFpsMenuOpen] = useState(false);
   const [devMenuOpen, setDevMenuOpen] = useState(false);
+  const [headerFolded, setHeaderFolded] = useState(false);
   // Header-menu2 (owner device-proof failure 2026-12-07 17:57): the
   // floating side menu below lg starts FOLDED to one labelled pill
   // («القائمة» + live clock + speed); tapping expands the labelled
@@ -346,7 +347,7 @@ export function TopBar({
 
   return (
     <>
-    <header className="min-w-0 max-w-full overflow-x-clip h-[calc(3rem+env(safe-area-inset-top))] [@media(max-width:1023px)_and_(orientation:landscape)]:h-11 max-sm:portrait:h-auto w-full bg-[#14524A] text-white border-b border-[#0D3C36] px-[max(0.5rem,env(safe-area-inset-left),env(safe-area-inset-right))] sm:px-[max(0.875rem,env(safe-area-inset-left),env(safe-area-inset-right))] pt-[env(safe-area-inset-top)] max-sm:portrait:pt-[max(0.25rem,env(safe-area-inset-top))] max-sm:portrait:pb-[3px] flex items-center gap-0.5 sm:gap-2 max-sm:portrait:gap-1 shrink-0 shadow-sm">
+    <header className={`${headerFolded ? 'h-9 [&>*:not(.header-fold-btn)]:hidden' : ''} min-w-0 max-w-full overflow-x-clip h-[calc(3rem+env(safe-area-inset-top))] [@media(max-width:1023px)_and_(orientation:landscape)]:h-11 max-sm:portrait:h-auto w-full bg-[#14524A] text-white border-b border-[#0D3C36] px-[max(0.5rem,env(safe-area-inset-left),env(safe-area-inset-right))] sm:px-[max(0.875rem,env(safe-area-inset-left),env(safe-area-inset-right))] pt-[env(safe-area-inset-top)] max-sm:portrait:pt-[max(0.25rem,env(safe-area-inset-top))] max-sm:portrait:pb-[3px] flex items-center gap-0.5 sm:gap-2 max-sm:portrait:gap-1 shrink-0 shadow-sm"`}>
       {/* Vitals group (RTL right): brand + the four vitals. Portrait
           phones: header row 1 (with badge + gear); actions below form
           row 2 — defect 2 native portrait composition, see header
@@ -1023,6 +1024,11 @@ export function TopBar({
         </span>
       )}
 
+      <button type="button" onClick={() => setHeaderFolded((v) => !v)}
+        aria-expanded={!headerFolded}
+        className="header-fold-btn shrink-0 px-2 py-1 rounded-lg border border-[#2C7268] bg-[#0E3A34]/85 text-[#FBF3DF] text-[10px] font-extrabold whitespace-nowrap">
+        {headerFolded ? 'إظهار الشريط' : 'إخفاء الشريط'}
+      </button>
       {/* Settings Trigger — the settings entry: sound, profile editing
           (تغيير البيانات), account + sign-out, golden save, new game. */}
       <button
@@ -1046,7 +1052,7 @@ export function TopBar({
         exactly like the inline group; normal players never see it. */}
     {isDevIdentity && (
       <div
-        className="2xl:hidden fixed left-[max(0.5rem,env(safe-area-inset-left))] bottom-[calc(92px+env(safe-area-inset-bottom))] z-30"
+        className="fixed left-[max(0.5rem,env(safe-area-inset-left))] bottom-[calc(92px+env(safe-area-inset-bottom))] z-50"
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget)) {
             setDevMenuOpen(false);

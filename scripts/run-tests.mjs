@@ -229,6 +229,7 @@ export const CURATED = [
   'tests/v3409-goal-reward-grant-test.ts',
   'tests/v3410-tents-jobs-immediate-test.ts',
   'tests/v3411-tip-activates-escape-land-test.ts',
+  'tests/v3412-header-dev-return-test.ts',
 ];
 
 function allLegacy() {

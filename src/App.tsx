@@ -4336,7 +4336,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             type="button"
             onClick={handleSideReturn}
             aria-label={`ارجع إلى ${lastPanelLabelAr(lastPanel)}`}
-            className="fixed left-0 top-1/2 z-40 -translate-y-1/2 rounded-r-2xl border border-l-0 border-[#C9962E] bg-[#14524A] px-2 py-3 text-[11px] font-extrabold text-[#FBF3DF] shadow-lg [writing-mode:vertical-rl]"
+            className="fixed left-3 bottom-[calc(150px+env(safe-area-inset-bottom))] z-40 rounded-full border border-[#C9962E] bg-[#14524A]/95 px-3 py-2 text-[11px] font-extrabold text-[#FBF3DF] shadow-lg"
           >
             ↩ ارجع: {lastPanelLabelAr(lastPanel)}
           </button>
