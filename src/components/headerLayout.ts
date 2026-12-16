@@ -57,3 +57,12 @@ export function compactHeaderNumber(value: number): string {
       : String(Math.floor(scaled + 1e-9));
   return `${sign}${text}${COMPACT_UNITS[unit]}`;
 }
+
+/** V3.424 movable header: drag offset clamped so the bar can never
+ * leave the viewport or cover the bottom dock. */
+export function clampHeaderOffset(offset: number, viewportHeight: number): number {
+  if (!Number.isFinite(offset)) return 0;
+  const max = Math.max(0, Math.floor(viewportHeight * 0.6));
+  return Math.min(Math.max(0, Math.round(offset)), max);
+}
+export const HEADER_OFFSET_KEY = 'noor:header-offset-y';

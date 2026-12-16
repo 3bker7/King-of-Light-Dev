@@ -241,6 +241,7 @@ export const CURATED = [
   'tests/v3421-face-text-15-words-test.ts',
   'tests/v3422-partial-crew-employment-test.ts',
   'tests/v3423-tip-routes-escape-test.ts',
+  'tests/v3424-movable-header-test.ts',
 ];
 
 function allLegacy() {

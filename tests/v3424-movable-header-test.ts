@@ -1,0 +1,20 @@
+// V3.424: movable header drag offset clamped + persisted + reset.
+import { readFileSync } from 'node:fs';
+import { clampHeaderOffset, HEADER_OFFSET_KEY } from '../src/components/headerLayout';
+import { createFreshGameState, gameReducer } from '../src/game/gameState';
+import { createSeededRng } from '../src/game/rng';
+import { GAME_VERSION } from '../src/game/updateGuard';
+let pass=0,fail=0;const ok=(c:boolean,n:string,d='')=>{c?pass++:(fail++,console.log('FAIL',n,d));};
+ok(GAME_VERSION==='V3.424','version V3.424',GAME_VERSION);
+ok(clampHeaderOffset(-50,800)===0,'never above top');
+ok(clampHeaderOffset(200,800)===200,'drag down moves');
+ok(clampHeaderOffset(9999,800)===480,'clamped to 60% viewport');
+ok(clampHeaderOffset(NaN,800)===0,'NaN safe');
+ok(HEADER_OFFSET_KEY.length>0,'persist key');
+const top=readFileSync('src/components/TopBar.tsx','utf8');
+ok(top.includes('اسحب الشريط لتحريكه')&&top.includes('onDoubleClick'),'drag handle + reset wired');
+ok(top.includes('translateY'),'header transforms with offset');
+const T=Date.UTC(2026,11,16,12);let st:any=createFreshGameState(T,11,createSeededRng(11));
+for(let i=0;i<60;i++)st=gameReducer(st,{type:'TICK',now:T+i*1000} as never);
+ok(Number.isFinite(st.gold),'one-minute simulation clean');
+console.log(`v3424 ${pass}/${pass+fail}`);if(fail)process.exit(1);
