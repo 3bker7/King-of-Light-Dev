@@ -447,6 +447,7 @@ function appendToasts(existing: ToastItem[], additions: ToastItem[]): ToastItem[
       addition.kind !== 'personal-goal-refusal' &&
       addition.kind !== 'project-refusal' &&
       addition.kind !== 'action-refusal' &&
+      addition.kind !== 'action-success' &&
       last && last.message === addition.message && last.tone === addition.tone
     ) {
       next = [...next.slice(0, -1), addition];
@@ -5070,7 +5071,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           toasts: appendToasts(state.toasts, [
             createToast(after > before
               ? 'اتهدت قطعة الكوبري دي — الكوبري انفصل لجزئين، وكل جزء واقف لوحده'
-              : 'اتهدت قطعة الكوبري دي', 'success'),
+              : 'اتهدت قطعة الكوبري دي', 'success', undefined, 'action-success'),
           ]),
           pendingAudioCue: makeCue('build'),
         };
@@ -5157,11 +5158,31 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         state.totalMonths
       );
 
+      // V3.395: a successful building demolish answers by name —
+      // proven by execution, demolishing the founding farm removed
+      // it with no demolish toast at all (bridge demolish already
+      // announced). Nothing is charged or refunded.
+      const demolishedName =
+        STRINGS.themes[demolishedTheme]?.name ?? 'المبنى';
+      const remainingTheme =
+        action.slot === 0 ? cube.secondThemeId : cube.themeId;
+      const remainingName = remainingTheme
+        ? STRINGS.themes[remainingTheme]?.name
+        : null;
       return {
         ...state,
         cubes: nextCubes,
         satisfaction: applyArrearsCap(evalNeeds.satisfaction, arrearsWithIstisna(state.arrears, state.constructionIstisna), state.population),
         needs: evalNeeds.needs,
+        toasts: appendToasts(state.toasts, [
+          createToast(
+            remainingName
+              ? `اتهد ${demolishedName} في أرض (${cube.row + 1}،${cube.col + 1}) وبقي ${remainingName} — مفيش خصم`
+              : `اتهد ${demolishedName} في أرض (${cube.row + 1}،${cube.col + 1}) — مفيش خصم`,
+            'success', undefined, 'action-success'
+          ),
+        ]),
+        pendingAudioCue: makeCue('build'),
       };
     }
 

@@ -211,6 +211,7 @@ export const CURATED = [
   'tests/v3392-bourse-partial-fill-never-silent-test.ts',
   'tests/v3393-goal-claim-press-never-silent-test.ts',
   'tests/v3394-bridge-any-terrain-merge-test.ts',
+  'tests/v3395-demolish-success-never-silent-test.ts',
 ];
 
 function allLegacy() {

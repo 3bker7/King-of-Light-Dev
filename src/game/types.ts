@@ -2928,7 +2928,9 @@ export interface ToastItem {
    *  V3.381: a personal-goal refusal toast — same law for choose /
    *  defer / claim attempts.
    *  V3.382: a pasture/project refusal toast — same law for herd
-   *  conversion / private-project closure attempts. */
+   *  conversion / private-project closure attempts.
+   *  V3.395: a demolish-success toast — never deduped away, every
+   *  demolish answers by name (building demolish was silent). */
   kind?:
     | 'placement-refusal'
     | 'trade-refusal'
@@ -2936,7 +2938,8 @@ export interface ToastItem {
     | 'package-refusal'
     | 'personal-goal-refusal'
     | 'project-refusal'
-    | 'action-refusal';
+    | 'action-refusal'
+    | 'action-success';
 }
 
 export type AudioCue =

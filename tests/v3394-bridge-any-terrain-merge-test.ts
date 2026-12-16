@@ -1,4 +1,4 @@
-// V3.394 — owner law: «كوبري يتعمل ف اي مكان مش شرط بحر» +
+// V3.395 — owner law: «كوبري يتعمل ف اي مكان مش شرط بحر» +
 // merge with an adjacent bridge like a real structure.
 // Proven by execution before the fix: validateBridge on dry land
 // refused «الكوبري يتبني على البحر بس». Now: any terrain builds
@@ -24,7 +24,7 @@ const check = (name: string, cond: boolean, extra = '') => {
   else { fail++; console.log('FAIL -', name, extra); }
 };
 
-check('version stamp V3.394', GAME_VERSION === 'V3.394', GAME_VERSION);
+check('version stamp V3.395', GAME_VERSION === 'V3.395', GAME_VERSION);
 check('costs unchanged', BRIDGE_DEFS.wooden.cost === 50 && BRIDGE_DEFS.stone.cost === 120);
 
 const cubes: any[] = [];
