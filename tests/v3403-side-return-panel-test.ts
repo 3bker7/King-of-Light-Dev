@@ -68,8 +68,8 @@ ok(prov !== null && lastPanelLabelAr(prov) === 'الولايات والقرى', 
 
 // Wiring: fixed side button, short Egyptian label, Escape untouched.
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
-ok(app.includes('ارجع: {lastPanelLabelAr(lastPanel)}'), 'side button named ارجع');
-ok(app.includes('fixed left-3 bottom-') && app.includes('rounded-full'), 'floating pill, not side edge (owner rejected edge)');
+ok(app.includes('↩ ارجع: {lastPanelLabelAr(lastPanel)}'), 'return pill named ارجع');
+ok(app.includes('fixed left-3 bottom-') && !app.includes('fixed left-0 top-1/2'), 'floating pill, not side edge (owner 21:06)');
 ok(app.includes('handleSideReturn'), 'button reopens the remembered panel');
 ok(app.includes('panelJustClosed(prevPanelsRef.current'), 'close transitions tracked');
 

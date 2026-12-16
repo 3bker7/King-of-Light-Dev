@@ -95,7 +95,7 @@ check('building roots carry their cubeId for tap mapping',
 // --- Coordinate consistency: refusal matches the plot panel ---
 // Panel title for row 11, col 9 reads «أرض (12 ، 10)».
 check('panel title is (row+1, col+1)',
-  STRINGS.inspector.cubeTitle(11, 9).includes('صف 12') && STRINGS.inspector.cubeTitle(11, 9).includes('عمود 10'),
+  STRINGS.inspector.cubeTitle(11, 9).includes('(صف 12، عمود 10)'),
   STRINGS.inspector.cubeTitle(11, 9));
 const T = Date.UTC(2026, 11, 16, 12);
 let s: any = createFreshGameState(T, 11, createSeededRng(11));

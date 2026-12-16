@@ -1,0 +1,830 @@
+[
+ {
+  "path": "docs/audits/2026-12-16-aud-evidence-ledger.md",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/docs/audits/2026-12-16-aud-evidence-ledger.md"
+ },
+ {
+  "path": "release-manifest.json",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/release-manifest.json"
+ },
+ {
+  "path": "scripts/run-tests.mjs",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/scripts/run-tests.mjs"
+ },
+ {
+  "path": "src/App.tsx",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/src/App.tsx"
+ },
+ {
+  "path": "src/components/PalaceOfficesOverlay.tsx",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/src/components/PalaceOfficesOverlay.tsx"
+ },
+ {
+  "path": "src/game/landView.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/src/game/landView.ts"
+ },
+ {
+  "path": "src/game/updateGuard.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/src/game/updateGuard.ts"
+ },
+ {
+  "path": "src/world3d/WorldEngine.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/src/world3d/WorldEngine.ts"
+ },
+ {
+  "path": "tests/v20-landforms-visible-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v20-landforms-visible-test.ts"
+ },
+ {
+  "path": "tests/v21-calm-landforms-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v21-calm-landforms-test.ts"
+ },
+ {
+  "path": "tests/v22-forest-sea-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v22-forest-sea-test.ts"
+ },
+ {
+  "path": "tests/v23-sea-basin-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v23-sea-basin-test.ts"
+ },
+ {
+  "path": "tests/v24-natural-ground-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v24-natural-ground-test.ts"
+ },
+ {
+  "path": "tests/v25-organic-ground-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v25-organic-ground-test.ts"
+ },
+ {
+  "path": "tests/v26-gemini-ground-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v26-gemini-ground-test.ts"
+ },
+ {
+  "path": "tests/v27-wide-sea-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v27-wide-sea-test.ts"
+ },
+ {
+  "path": "tests/v28-beach-shore-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v28-beach-shore-test.ts"
+ },
+ {
+  "path": "tests/v29-platform-beach-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v29-platform-beach-test.ts"
+ },
+ {
+  "path": "tests/v30-smooth-coast-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v30-smooth-coast-test.ts"
+ },
+ {
+  "path": "tests/v31-castle-centre-coast-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v31-castle-centre-coast-test.ts"
+ },
+ {
+  "path": "tests/v310-world-beauty-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v310-world-beauty-test.ts"
+ },
+ {
+  "path": "tests/v311-seamless-transition-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v311-seamless-transition-test.ts"
+ },
+ {
+  "path": "tests/v32-round-coast-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v32-round-coast-test.ts"
+ },
+ {
+  "path": "tests/v3233-plain-clinic-shop-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3233-plain-clinic-shop-test.ts"
+ },
+ {
+  "path": "tests/v3234-rules-owner-reads-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3234-rules-owner-reads-test.ts"
+ },
+ {
+  "path": "tests/v3235-plain-population-registry-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3235-plain-population-registry-test.ts"
+ },
+ {
+  "path": "tests/v3236-plain-goals-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3236-plain-goals-test.ts"
+ },
+ {
+  "path": "tests/v3237-plain-satisfaction-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3237-plain-satisfaction-test.ts"
+ },
+ {
+  "path": "tests/v3238-claim-button-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3238-claim-button-test.ts"
+ },
+ {
+  "path": "tests/v3240-aud21-founding-viability-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3240-aud21-founding-viability-test.ts"
+ },
+ {
+  "path": "tests/v3241-objective-claim-persist-exact-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3241-objective-claim-persist-exact-test.ts"
+ },
+ {
+  "path": "tests/v3243-population-invariant-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3243-population-invariant-test.ts"
+ },
+ {
+  "path": "tests/v3244-gold-payroll-ledger-silver-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3244-gold-payroll-ledger-silver-test.ts"
+ },
+ {
+  "path": "tests/v3245-save-before-reload-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3245-save-before-reload-test.ts"
+ },
+ {
+  "path": "tests/v3246-advisor-locked-building-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3246-advisor-locked-building-test.ts"
+ },
+ {
+  "path": "tests/v3247-honest-player-text-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3247-honest-player-text-test.ts"
+ },
+ {
+  "path": "tests/v3248-cloud-save-status-honesty-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3248-cloud-save-status-honesty-test.ts"
+ },
+ {
+  "path": "tests/v3249-market-cursor-pagination-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3249-market-cursor-pagination-test.ts"
+ },
+ {
+  "path": "tests/v3250-daily-advisor-locked-building-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3250-daily-advisor-locked-building-test.ts"
+ },
+ {
+  "path": "tests/v3251-goldflat-reward-funding-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3251-goldflat-reward-funding-test.ts"
+ },
+ {
+  "path": "tests/v3252-build-menu-no-confusion-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3252-build-menu-no-confusion-test.ts"
+ },
+ {
+  "path": "tests/v3253-stars-no-inflation-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3253-stars-no-inflation-test.ts"
+ },
+ {
+  "path": "tests/v3254-entry-cloud-gate-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3254-entry-cloud-gate-test.ts"
+ },
+ {
+  "path": "tests/v3255-invite-code-works-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3255-invite-code-works-test.ts"
+ },
+ {
+  "path": "tests/v3256-ledger-silver-month-totals-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3256-ledger-silver-month-totals-test.ts"
+ },
+ {
+  "path": "tests/v3257-advisor-bourse-treasury-material-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3257-advisor-bourse-treasury-material-test.ts"
+ },
+ {
+  "path": "tests/v3258-worker-count-one-source-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3258-worker-count-one-source-test.ts"
+ },
+ {
+  "path": "tests/v3259-low-graphics-real-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3259-low-graphics-real-test.ts"
+ },
+ {
+  "path": "tests/v3260-embassy-rules-transitions-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3260-embassy-rules-transitions-test.ts"
+ },
+ {
+  "path": "tests/v3261-food-purchase-eating-one-stock-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3261-food-purchase-eating-one-stock-test.ts"
+ },
+ {
+  "path": "tests/v3262-investor-self-share-actual-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3262-investor-self-share-actual-test.ts"
+ },
+ {
+  "path": "tests/v3263-kings-coin-surplus-conservation-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3263-kings-coin-surplus-conservation-test.ts"
+ },
+ {
+  "path": "tests/v3264-invite-diamond-honesty-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3264-invite-diamond-honesty-test.ts"
+ },
+ {
+  "path": "tests/v3265-wage-shortfall-reason-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3265-wage-shortfall-reason-test.ts"
+ },
+ {
+  "path": "tests/v3266-business-tax-statement-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3266-business-tax-statement-test.ts"
+ },
+ {
+  "path": "tests/v3267-marriage-housing-capacity-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3267-marriage-housing-capacity-test.ts"
+ },
+ {
+  "path": "tests/v3268-material-request-rematch-honesty-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3268-material-request-rematch-honesty-test.ts"
+ },
+ {
+  "path": "tests/v3269-settings-save-honesty-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3269-settings-save-honesty-test.ts"
+ },
+ {
+  "path": "tests/v3270-water-hunger-reason-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3270-water-hunger-reason-test.ts"
+ },
+ {
+  "path": "tests/v3271-shared-bourse-lock-honesty-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3271-shared-bourse-lock-honesty-test.ts"
+ },
+ {
+  "path": "tests/v3272-mosque-satisfaction-honesty-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3272-mosque-satisfaction-honesty-test.ts"
+ },
+ {
+  "path": "tests/v3273-embassy-plot-allocation-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3273-embassy-plot-allocation-test.ts"
+ },
+ {
+  "path": "tests/v3274-household-pantry-own-family-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3274-household-pantry-own-family-test.ts"
+ },
+ {
+  "path": "tests/v3275-scenario-missions-activation-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3275-scenario-missions-activation-test.ts"
+ },
+ {
+  "path": "tests/v3276-citizen-reward-silver-save-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3276-citizen-reward-silver-save-test.ts"
+ },
+ {
+  "path": "tests/v3277-arrears-reason-fix-route-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3277-arrears-reason-fix-route-test.ts"
+ },
+ {
+  "path": "tests/v3278-main-objectives-effective-level-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3278-main-objectives-effective-level-test.ts"
+ },
+ {
+  "path": "tests/v3279-absence-forfeit-anchor-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3279-absence-forfeit-anchor-test.ts"
+ },
+ {
+  "path": "tests/v3280-palace-funding-treasury-ledger-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3280-palace-funding-treasury-ledger-test.ts"
+ },
+ {
+  "path": "tests/v3281-diamond-credit-save-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3281-diamond-credit-save-test.ts"
+ },
+ {
+  "path": "tests/v3282-degraded-well-water-estimate-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3282-degraded-well-water-estimate-test.ts"
+ },
+ {
+  "path": "tests/v3283-new-hire-skill-timing-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3283-new-hire-skill-timing-test.ts"
+ },
+ {
+  "path": "tests/v3284-market-deposit-cap-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3284-market-deposit-cap-test.ts"
+ },
+ {
+  "path": "tests/v3285-market-client-deposit-wiring-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3285-market-client-deposit-wiring-test.ts"
+ },
+ {
+  "path": "tests/v3286-claim-cost-ledger-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3286-claim-cost-ledger-test.ts"
+ },
+ {
+  "path": "tests/v3287-build-effective-level-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3287-build-effective-level-test.ts"
+ },
+ {
+  "path": "tests/v3289-topbar-names-ticker-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3289-topbar-names-ticker-test.ts"
+ },
+ {
+  "path": "tests/v3290-market-open-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3290-market-open-test.ts"
+ },
+ {
+  "path": "tests/v3291-build-click-reserve-rule-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3291-build-click-reserve-rule-test.ts"
+ },
+ {
+  "path": "tests/v3292-alert-multiplicity-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3292-alert-multiplicity-test.ts"
+ },
+ {
+  "path": "tests/v3293-material-card-level1-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3293-material-card-level1-test.ts"
+ },
+ {
+  "path": "tests/v3294-no-cube-word-player-text-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3294-no-cube-word-player-text-test.ts"
+ },
+ {
+  "path": "tests/v3295-tax-gold-silver-display-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3295-tax-gold-silver-display-test.ts"
+ },
+ {
+  "path": "tests/v3297-bank-rejection-source-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3297-bank-rejection-source-test.ts"
+ },
+ {
+  "path": "tests/v3298-clinic-restock-shortfall-tools-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3298-clinic-restock-shortfall-tools-test.ts"
+ },
+ {
+  "path": "tests/v3299-warehouse-shipment-cost-cancel-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3299-warehouse-shipment-cost-cancel-test.ts"
+ },
+ {
+  "path": "tests/v3300-investment-funded-waiting-settlement-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3300-investment-funded-waiting-settlement-test.ts"
+ },
+ {
+  "path": "tests/v3301-invite-recorded-waiting-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3301-invite-recorded-waiting-test.ts"
+ },
+ {
+  "path": "tests/v3302-alliance-embassy-honesty-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3302-alliance-embassy-honesty-test.ts"
+ },
+ {
+  "path": "tests/v3303-clothing-buy-wear-honesty-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3303-clothing-buy-wear-honesty-test.ts"
+ },
+ {
+  "path": "tests/v3304-food-effect-honesty-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3304-food-effect-honesty-test.ts"
+ },
+ {
+  "path": "tests/v3305-wage-ambition-saving-honesty-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3305-wage-ambition-saving-honesty-test.ts"
+ },
+ {
+  "path": "tests/v3306-tax-collection-honesty-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3306-tax-collection-honesty-test.ts"
+ },
+ {
+  "path": "tests/v3307-minister-honesty-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3307-minister-honesty-test.ts"
+ },
+ {
+  "path": "tests/v3308-graphics-quality-honesty-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3308-graphics-quality-honesty-test.ts"
+ },
+ {
+  "path": "tests/v3309-kings-coin-funding-reserve-spend-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3309-kings-coin-funding-reserve-spend-test.ts"
+ },
+ {
+  "path": "tests/v3310-diamond-balance-reward-spend-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3310-diamond-balance-reward-spend-test.ts"
+ },
+ {
+  "path": "tests/v3311-monthly-rewards-condition-progress-claim-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3311-monthly-rewards-condition-progress-claim-test.ts"
+ },
+ {
+  "path": "tests/v3312-login-day-hour-claim-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3312-login-day-hour-claim-test.ts"
+ },
+ {
+  "path": "tests/v3313-civil-registry-citizen-family-work-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3313-civil-registry-citizen-family-work-test.ts"
+ },
+ {
+  "path": "tests/v3314-housing-house-capacity-waiting-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3314-housing-house-capacity-waiting-test.ts"
+ },
+ {
+  "path": "tests/v3315-jobs-seat-skill-unemployment-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3315-jobs-seat-skill-unemployment-test.ts"
+ },
+ {
+  "path": "tests/v3316-food-water-stock-consumption-hunger-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3316-food-water-stock-consumption-hunger-test.ts"
+ },
+ {
+  "path": "tests/v3317-claim-retry-after-rejection-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3317-claim-retry-after-rejection-test.ts"
+ },
+ {
+  "path": "tests/v3318-satisfaction-migration-reason-fix-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3318-satisfaction-migration-reason-fix-test.ts"
+ },
+ {
+  "path": "tests/v3319-stars-trust-influence-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3319-stars-trust-influence-test.ts"
+ },
+ {
+  "path": "tests/v3320-level-xp-unlock-honesty-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3320-level-xp-unlock-honesty-test.ts"
+ },
+ {
+  "path": "tests/v3321-claim-press-funding-spend-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3321-claim-press-funding-spend-test.ts"
+ },
+ {
+  "path": "tests/v3322-build-menu-lock-reason-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3322-build-menu-lock-reason-test.ts"
+ },
+ {
+  "path": "tests/v3323-material-required-missing-route-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3323-material-required-missing-route-test.ts"
+ },
+ {
+  "path": "tests/v3324-alert-problem-cause-fix-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3324-alert-problem-cause-fix-test.ts"
+ },
+ {
+  "path": "tests/v3325-visit-kingdom-published-simulation-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3325-visit-kingdom-published-simulation-test.ts"
+ },
+ {
+  "path": "tests/v3326-entry-loading-story-start-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3326-entry-loading-story-start-test.ts"
+ },
+ {
+  "path": "tests/v3327-settings-sound-graphics-save-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3327-settings-sound-graphics-save-test.ts"
+ },
+ {
+  "path": "tests/v3328-absence-time-shield-settlement-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3328-absence-time-shield-settlement-test.ts"
+ },
+ {
+  "path": "tests/v3329-gold-ledger-movement-balance-reason-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3329-gold-ledger-movement-balance-reason-test.ts"
+ },
+ {
+  "path": "tests/v3330-population-registered-visible-transition-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3330-population-registered-visible-transition-test.ts"
+ },
+ {
+  "path": "tests/v3331-advisor-diagnosis-route-fix-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3331-advisor-diagnosis-route-fix-test.ts"
+ },
+ {
+  "path": "tests/v3332-bank-request-source-repayment-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3332-bank-request-source-repayment-test.ts"
+ },
+ {
+  "path": "tests/v3333-bourse-price-deal-source-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3333-bourse-price-deal-source-test.ts"
+ },
+ {
+  "path": "tests/v3334-clinic-shop-medicine-doctor-shelf-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3334-clinic-shop-medicine-doctor-shelf-test.ts"
+ },
+ {
+  "path": "tests/v3335-mosque-prayer-satisfaction-existence-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3335-mosque-prayer-satisfaction-existence-test.ts"
+ },
+ {
+  "path": "tests/v3336-land-ownership-price-purchase-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3336-land-ownership-price-purchase-test.ts"
+ },
+ {
+  "path": "tests/v3337-warehouse-shop-shipment-capacity-transport-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3337-warehouse-shop-shipment-capacity-transport-test.ts"
+ },
+ {
+  "path": "tests/v3338-citizen-investment-financing-project-contract-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3338-citizen-investment-financing-project-contract-test.ts"
+ },
+ {
+  "path": "tests/v3339-invite-code-verification-reward-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3339-invite-code-verification-reward-test.ts"
+ },
+ {
+  "path": "tests/v3340-embassy-request-fee-privilege-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3340-embassy-request-fee-privilege-test.ts"
+ },
+ {
+  "path": "tests/v3341-citizen-clothing-purchase-wear-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3341-citizen-clothing-purchase-wear-test.ts"
+ },
+ {
+  "path": "tests/v3342-citizen-food-need-variety-effect-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3342-citizen-food-need-variety-effect-test.ts"
+ },
+ {
+  "path": "tests/v3343-material-market-request-storage-cap-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3343-material-market-request-storage-cap-test.ts"
+ },
+ {
+  "path": "tests/v3344-level2-grant-xp-transition-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3344-level2-grant-xp-transition-test.ts"
+ },
+ {
+  "path": "tests/v3345-shadow-exception-golden-restore-write-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3345-shadow-exception-golden-restore-write-test.ts"
+ },
+ {
+  "path": "tests/v3346-partner-liquidity-purse-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3346-partner-liquidity-purse-test.ts"
+ },
+ {
+  "path": "tests/v3347-housing-stale-job-priority-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3347-housing-stale-job-priority-test.ts"
+ },
+ {
+  "path": "tests/v3348-trade-goal-seller-uid-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3348-trade-goal-seller-uid-test.ts"
+ },
+ {
+  "path": "tests/v3349-family-formation-partner-view-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3349-family-formation-partner-view-test.ts"
+ },
+ {
+  "path": "tests/v3350-citizen-origin-nationality-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3350-citizen-origin-nationality-test.ts"
+ },
+ {
+  "path": "tests/v3351-visa-origin-rules-candidate-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3351-visa-origin-rules-candidate-test.ts"
+ },
+ {
+  "path": "tests/v3352-citizen-clothing-all-roles-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3352-citizen-clothing-all-roles-test.ts"
+ },
+ {
+  "path": "tests/v3353-wardrobe-rewear-before-buy-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3353-wardrobe-rewear-before-buy-test.ts"
+ },
+ {
+  "path": "tests/v3354-housing-head-skip-preserve-turn-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3354-housing-head-skip-preserve-turn-test.ts"
+ },
+ {
+  "path": "tests/v3355-invite-code-palace-grant-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3355-invite-code-palace-grant-test.ts"
+ },
+ {
+  "path": "tests/v3356-challenge-goal-nature-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3356-challenge-goal-nature-test.ts"
+ },
+ {
+  "path": "tests/v3357-bank-collateral-sale-value-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3357-bank-collateral-sale-value-test.ts"
+ },
+ {
+  "path": "tests/v3358-absence-wage-reconciliation-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3358-absence-wage-reconciliation-test.ts"
+ },
+ {
+  "path": "tests/v3359-alert-bourse-level-lock-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3359-alert-bourse-level-lock-test.ts"
+ },
+ {
+  "path": "tests/v3360-embassy-fetch-unknown-marker-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3360-embassy-fetch-unknown-marker-test.ts"
+ },
+ {
+  "path": "tests/v3361-embassy-active-arrears-fee-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3361-embassy-active-arrears-fee-test.ts"
+ },
+ {
+  "path": "tests/v3362-market-qty-cap-mill-refusal-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3362-market-qty-cap-mill-refusal-test.ts"
+ },
+ {
+  "path": "tests/v3363-topbar-fold-1280-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3363-topbar-fold-1280-test.ts"
+ },
+ {
+  "path": "tests/v3364-referral-link-system-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3364-referral-link-system-test.ts"
+ },
+ {
+  "path": "tests/v3365-market-qty-build-refusal-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3365-market-qty-build-refusal-test.ts"
+ },
+ {
+  "path": "tests/v3366-material-chip-four-routes-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3366-material-chip-four-routes-test.ts"
+ },
+ {
+  "path": "tests/v3367-remedy-no-arm-escape-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3367-remedy-no-arm-escape-test.ts"
+ },
+ {
+  "path": "tests/v3368-placement-never-silent-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3368-placement-never-silent-test.ts"
+ },
+ {
+  "path": "tests/v3369-buy-demolish-never-silent-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3369-buy-demolish-never-silent-test.ts"
+ },
+ {
+  "path": "tests/v3370-placement-verdict-persists-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3370-placement-verdict-persists-test.ts"
+ },
+ {
+  "path": "tests/v3371-first-escape-closes-menu-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3371-first-escape-closes-menu-test.ts"
+ },
+ {
+  "path": "tests/v3372-owned-plot-refusal-answers-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3372-owned-plot-refusal-answers-test.ts"
+ },
+ {
+  "path": "tests/v3373-alert-badge-tap-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3373-alert-badge-tap-test.ts"
+ },
+ {
+  "path": "tests/v3373-founding-toast-no-infinity-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3373-founding-toast-no-infinity-test.ts"
+ },
+ {
+  "path": "tests/v3374-tap-target-accuracy-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3374-tap-target-accuracy-test.ts"
+ },
+ {
+  "path": "tests/v3375-ledger-reconciliation-gap-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3375-ledger-reconciliation-gap-test.ts"
+ },
+ {
+  "path": "tests/v3376-trade-never-silent-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3376-trade-never-silent-test.ts"
+ },
+ {
+  "path": "tests/v3377-buy-materials-never-silent-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3377-buy-materials-never-silent-test.ts"
+ },
+ {
+  "path": "tests/v3378-clothing-own-shop-gains-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3378-clothing-own-shop-gains-test.ts"
+ },
+ {
+  "path": "tests/v3379-decree-never-silent-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3379-decree-never-silent-test.ts"
+ },
+ {
+  "path": "tests/v3380-package-never-silent-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3380-package-never-silent-test.ts"
+ },
+ {
+  "path": "tests/v3381-personal-goal-never-silent-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3381-personal-goal-never-silent-test.ts"
+ },
+ {
+  "path": "tests/v3382-pasture-project-never-silent-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3382-pasture-project-never-silent-test.ts"
+ },
+ {
+  "path": "tests/v3383-late-cloud-save-deferred-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3383-late-cloud-save-deferred-test.ts"
+ },
+ {
+  "path": "tests/v3384-mosque-per-building-capacity-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3384-mosque-per-building-capacity-test.ts"
+ },
+ {
+  "path": "tests/v3385-shipment-cancel-permission-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3385-shipment-cancel-permission-test.ts"
+ },
+ {
+  "path": "tests/v3386-birth-house-capacity-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3386-birth-house-capacity-test.ts"
+ },
+ {
+  "path": "tests/v3387-bridge-land-border-never-silent-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3387-bridge-land-border-never-silent-test.ts"
+ },
+ {
+  "path": "tests/v3388-bank-objective-multi-never-silent-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3388-bank-objective-multi-never-silent-test.ts"
+ },
+ {
+  "path": "tests/v3389-contract-material-refusal-never-silent-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3389-contract-material-refusal-never-silent-test.ts"
+ },
+ {
+  "path": "tests/v3390-market-embassy-never-silent-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3390-market-embassy-never-silent-test.ts"
+ },
+ {
+  "path": "tests/v3391-multi-cap-land-block-never-silent-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3391-multi-cap-land-block-never-silent-test.ts"
+ },
+ {
+  "path": "tests/v3392-bourse-partial-fill-never-silent-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3392-bourse-partial-fill-never-silent-test.ts"
+ },
+ {
+  "path": "tests/v3393-goal-claim-press-never-silent-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3393-goal-claim-press-never-silent-test.ts"
+ },
+ {
+  "path": "tests/v3394-bridge-any-terrain-merge-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3394-bridge-any-terrain-merge-test.ts"
+ },
+ {
+  "path": "tests/v3395-demolish-success-never-silent-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3395-demolish-success-never-silent-test.ts"
+ },
+ {
+  "path": "tests/v3396-land-buy-success-named-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3396-land-buy-success-named-test.ts"
+ },
+ {
+  "path": "tests/v3397-bridge-success-named-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3397-bridge-success-named-test.ts"
+ },
+ {
+  "path": "tests/v3397-mill-card-in-food-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3397-mill-card-in-food-test.ts"
+ },
+ {
+  "path": "tests/v3398-build-success-named-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3398-build-success-named-test.ts"
+ },
+ {
+  "path": "tests/v3399-bank-success-named-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3399-bank-success-named-test.ts"
+ },
+ {
+  "path": "tests/v34-green-hang-coast-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v34-green-hang-coast-test.ts"
+ },
+ {
+  "path": "tests/v3400-collect-success-never-merges-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3400-collect-success-never-merges-test.ts"
+ },
+ {
+  "path": "tests/v3401-share-success-named-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3401-share-success-named-test.ts"
+ },
+ {
+  "path": "tests/v3402-entry-short-text-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3402-entry-short-text-test.ts"
+ },
+ {
+  "path": "tests/v3403-side-return-panel-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3403-side-return-panel-test.ts"
+ },
+ {
+  "path": "tests/v3404-sea-forest-resource-land-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3404-sea-forest-resource-land-test.ts"
+ },
+ {
+  "path": "tests/v3405-boot-timeout-hotel-guests-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3405-boot-timeout-hotel-guests-test.ts"
+ },
+ {
+  "path": "tests/v3406-badge-zoom-paving-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3406-badge-zoom-paving-test.ts"
+ },
+ {
+  "path": "tests/v3407-person-tap-opens-card-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3407-person-tap-opens-card-test.ts"
+ },
+ {
+  "path": "tests/v3408-no-reload-mid-play-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3408-no-reload-mid-play-test.ts"
+ },
+ {
+  "path": "tests/v3409-goal-reward-grant-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3409-goal-reward-grant-test.ts"
+ },
+ {
+  "path": "tests/v3434-aud-evidence-ledger-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3434-aud-evidence-ledger-test.ts"
+ },
+ {
+  "path": "tests/v3437-suite-crown-housing-night-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v3437-suite-crown-housing-night-test.ts"
+ },
+ {
+  "path": "tests/v35-brick-kingdom-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v35-brick-kingdom-test.ts"
+ },
+ {
+  "path": "tests/v36-flow-patterns-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v36-flow-patterns-test.ts"
+ },
+ {
+  "path": "tests/v37-open-world-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v37-open-world-test.ts"
+ },
+ {
+  "path": "tests/v39-brick-kingdom-restore-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v39-brick-kingdom-restore-test.ts"
+ },
+ {
+  "path": "tests/v390-perf-measure-test.ts",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/tests/v390-perf-measure-test.ts"
+ },
+ {
+  "path": "manifest-v3437.json",
+  "file": "/home/hatch/workspace/noor-slice-v3437-work/manifest-v3437.json"
+ }
+]

@@ -96,7 +96,7 @@ function residents(count: number, householdId = 7000): Citizen[] {
     && view.queue.length === 0,
     'founding residents, free places and empty queue are real');
   ok(text.includes('كل بيت يسع 5') && text.includes('السعة كلها 20')
-    && text.includes('الفندق سكن مؤقت لخمسة لحد البيت الدائم')
+    && text.includes('الفندق سكن مؤقت لخمسة لحد البيت الدائم، ومش داخل في سعة البيوت الدائمة')
     && text.includes('مفيش طلب سكن في الدور دلوقتي'),
     'capacity and hotel limit declared');
   ok(text.includes('لو فيها بيتين تسع ١٠ معًا')

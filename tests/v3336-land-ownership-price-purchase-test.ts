@@ -72,8 +72,8 @@ ok(view.titleAr === 'الأراضي — ملك وسعر وشراء' &&
   view.purchasePrice === 40 && view.fundingOk &&
   view.fromTreasury === 40 && view.fromValve === 0,
   'fresh counts and plain plot read live', view);
-ok(view.linesAr.join(' ').includes('يزيد 15٪ كل خطوة بعد عن القصر') &&
-  view.linesAr.join(' ').includes('مش ملك حد مسمى') &&
+ok(view.linesAr.join(' ').includes('حساب مسافة إداري، مش عرض وطلب') &&
+  view.linesAr.join(' ').includes('مفيش بائع مسمى') &&
   view.linesAr.join(' ').includes('الاستصناع ما بيمولش أرض أبدًا') &&
   view.linesAr.join(' ').includes('مفيش في اللعبة دلوقتي بيع أرضك لسوق ولا تأجير أرض'),
   'distance price, no seller, no istisna, no sell/rent declared');

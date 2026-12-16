@@ -2670,9 +2670,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   };
 
   const handleToggleKingdom = () => {
-    if (kingdomCardOpen) {
-      setKingdomCardOpen(false);
-    } else {
+    // V3.437 Instinct: crown press must OPEN the palace. Toggle-close
+    // made a press on an already-open (possibly covered) card look
+    // like the crown does nothing; close stays on X / Escape.
+    {
       setSelectedCubeId(null);
       setSelectedCitizenId(null);
       setFollowCitizenId(null);
@@ -4754,7 +4755,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         onBuyMaterials={handleBuyMaterials}
         onBuildProducer={handleBuildProducer}
         onOpenOffice={(tab) => {
-          closeScenePanelsOnPhone();
+          // V3.437 Instinct: housing chip twice landed on treasury —
+          // close the scene card on every size so the offices overlay
+          // is the only layer and its queue is what the player sees.
+          closeScenePanels();
           setOpenOfficeTab(tab);
         }}
         onOpenDesignsStore={() => {

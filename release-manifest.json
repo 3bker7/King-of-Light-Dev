@@ -1,6 +1,6 @@
 {
- "version": "V3.434",
- "digest": "3d64b04c52b907ad424828a9cf4ce87397c5bd47f0af7a2a9bd6921fda40c0cb",
+ "version": "V3.437",
+ "digest": "c707223c7dd1e6021baa93fd7100a2348d205945272d18346a94cd104ea38e5d",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "172a755458648a253f509ab69ccdb9b6b8cf5dd1268539f48e74dd7ec87ad275"
+   "sha256": "aa8db838d5e103738fc76c1ed9be1192bda81bc8043b7026fcc27623af31732a"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -524,7 +524,7 @@
   },
   {
    "path": "src/components/BuildDock.tsx",
-   "sha256": "92ab5a52792b9e57e8e78123e4a18b0b04fd7f4fd1aa1de48b84c63c91b8d787"
+   "sha256": "5fe1246b9a3134e9f2f6e6d0a8b8ebd3f8eff021f3c432d42d341b19f5e1c1ad"
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
@@ -568,7 +568,7 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "204c3b5622c04d2e44975b9f3157611e9398b34863a8807c06be50b8f693472a"
+   "sha256": "41de1aa379dec068c5056bed1d19e14b42802d26a5a8f5427bf4872859f068e7"
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
@@ -596,7 +596,7 @@
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
-   "sha256": "c01386913601551b28d56736032589b3d251be0ab60c9a213d5069be2ec51332"
+   "sha256": "e1dd8c02a9b7fe151046f40dacff1df17dc0671350465332e690a22435355c8b"
   },
   {
    "path": "src/components/PrayerBanner.tsx",
@@ -1008,11 +1008,11 @@
   },
   {
    "path": "src/game/landView.ts",
-   "sha256": "782aa9c0e3385c68aedc2d5f9cae18551cddc3438fbb4b11ca742061f8067abf"
+   "sha256": "412c5493a509c61c2c68b70c9b9ac9313df8db5f1e7ec9afd4bbee8c8b253eb7"
   },
   {
    "path": "src/game/lastPanel.ts",
-   "sha256": "fb715a64191bc26b68fda5351bbdd55b3a7cb21be5e343c39a5746da1247a526"
+   "sha256": "0ee7a87a1b1a562605ee4f8505b3e317c33a8fd98c7da1535730ab336d964171"
   },
   {
    "path": "src/game/level2Grant.ts",
@@ -1432,7 +1432,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "6a5fa925cfe8aa432136e89f69a265eb4e57f445c10cf554e6f3e4b0ce0fb8d7"
+   "sha256": "5d8e4a59b3baf58b0cd14b96de38ead49c7015439b4d508095f053fd5262092b"
   },
   {
    "path": "src/game/visas.ts",
@@ -1560,7 +1560,7 @@
   },
   {
    "path": "src/world3d/WorldEngine.ts",
-   "sha256": "7bb150460373becfbc6228f6619bf05a60038d8f9d8e7e5bfbcf5b78f8cd79df"
+   "sha256": "469225cfcfcc3e8388fe27b428d425130dcf3eef0b227e2ee0c83b236137cf1b"
   },
   {
    "path": "src/world3d/alertBadgePick.ts",
@@ -1616,7 +1616,7 @@
   },
   {
    "path": "src/world3d/skyCycle.ts",
-   "sha256": "80feece35d8d972dd0880f3a6557d27459d124b5648e3c43de52c97a071bce51"
+   "sha256": "7d4eb904b69bddff0760a1b667f2467e1f2f1754857fb9b448909ffc107f5766"
   },
   {
    "path": "src/world3d/softwareGl.ts",
@@ -1624,7 +1624,7 @@
   },
   {
    "path": "src/world3d/streetLamps.ts",
-   "sha256": "ade6563ffdd4f06e33d1509c8759b5757f3cf86ff0356d0b57d6592f6ff2731d"
+   "sha256": "76b722defb0b2504ad6cd597fedc460f7027c6b9046e9a916bff55c939468874"
   },
   {
    "path": "src/world3d/streetPathing.ts",

@@ -67,7 +67,7 @@ ok(byId.children.value === 1 && byId.deceased.value === 2, 'children/deceased re
 ok(byId.homeless.value === 1 && byId.sick.value === 1, 'homeless/sick real');
 ok(byId.homeless.fix?.kind === 'cube' && (byId.homeless.fix as { cubeId?: number }).cubeId === 7,
   'homeless fix goes to house');
-ok(byId.unemployed.fix?.kind === 'investment', 'unemployed fix goes to investment');
+ok(byId.unemployed.fix?.kind === 'investment', 'unemployed fix goes to citizen investment (V3.423)');
 ok(byId.sick.fix?.kind === 'build' && (byId.sick.fix as { themeId?: string }).themeId === 'clinic',
   'sick fix goes to clinic');
 ok(adviceAr.includes('بلا سكن'), 'top advice names the real first cause');

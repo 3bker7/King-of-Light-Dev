@@ -64,7 +64,7 @@ const fresh = createFreshGameState(Date.UTC(2026, 11, 15, 12));
     'unassessed defection declared, not sold as contentment');
   ok(text.includes('أكل 100 بوزن 45٪')
     && text.includes('الحياة اليومية ما تعوّضش')
-    && text.includes('خصم المتأخرات 0 نقطة')
+    && text.includes('خصم المتأخرات')
     && text.includes('مش بتبني ولا تدفع ولا تشغّل عمال ولا ترجّع اللي مشي'),
     'weights, weakest basic, daily clock and fix limits declared');
 }

@@ -620,7 +620,7 @@ export function PalaceOfficesOverlay({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/50"
+      className="fixed inset-0 z-[90] flex items-center justify-center p-3 bg-black/50"
       onClick={onClose}
     >
       <div
@@ -678,6 +678,14 @@ export function PalaceOfficesOverlay({
         <div className="flex-1 overflow-y-auto parchment-scroll p-3.5 space-y-3 text-xs">
           {activeTab === 'labor' && (
             <>
+              {/* V3.437 Instinct: seekers/vacant must be first seen,
+                  with the repair route when no seat is vacant. */}
+              <div className="p-2.5 rounded-xl bg-[#14524A] text-[#FBF3DF] text-[11px] font-extrabold">
+                باحثون {activeCvs.length} · مقاعد شاغرة {workerCounts.vacant}
+                {activeCvs.length > 0 && workerCounts.vacant === 0
+                  ? ' — مفيش مقعد فاضي: ابنِ منشأة أو وافق على استثمار المواطنين.'
+                  : ''}
+              </div>
               <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1.5">
                 <div className="font-extrabold text-[#2B2118]">
                   الوظائف — مكان ومهارة وبطالة
@@ -962,6 +970,11 @@ export function PalaceOfficesOverlay({
 
           {activeTab === 'housing' && (
             <>
+              {/* V3.437 Instinct: queue count first, even when zero. */}
+              <div className="p-2.5 rounded-xl bg-[#14524A] text-[#FBF3DF] text-[11px] font-extrabold">
+                قائمة انتظار الإسكان: {housingQueue.length} طلب
+                {housingQueue.length === 0 ? ' — لا طلبات سكن معلّقة حاليًا.' : ''}
+              </div>
               {latestHousingFax && (
                 <div className="p-3 rounded-xl bg-[#F8E7C1] border border-[#C9962E] space-y-2">
                   <div className="flex items-center justify-between gap-2">
