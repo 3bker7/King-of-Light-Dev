@@ -3750,6 +3750,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         }
         clearPendingMarketKey(worldUser.uid, `cancel:${listingId}`);
         await refreshMarketState();
+        if (!res.returnedQty || res.returnedQty <= 0) {
+          setWorldPanelError('اتلغى العرض، ومفيش كمية رجعت للمخزن');
+        }
       }
     } finally {
       setWorldPanelBusy(false);
@@ -3846,7 +3849,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         clearPendingMarketKey(worldUser.uid, 'collect');
         setPendingMarketClaimSilver(0);
       } else {
+        // V3.390: a collect press with nothing ready answers by
+        // name instead of reading as silence.
         clearPendingMarketKey(worldUser.uid, 'collect');
+        setPendingMarketClaimSilver(0);
+        setWorldPanelError('مفيش مستحقات سوق جاهزة للتحصيل دلوقتي — مفيش حاجة اتضافت أو اتخصمت');
       }
     } finally {
       setWorldPanelBusy(false);
@@ -3966,6 +3973,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           claimUpdatedAt: res.claimUpdatedAt,
         });
         setPendingEmbassyPaymentGold(0);
+      } else {
+        setPendingEmbassyPaymentGold(0);
+        setWorldPanelError('مفيش عائد سفارات جاهز للتحصيل دلوقتي — مفيش حاجة اتضافت أو اتخصمت');
       }
     } finally {
       setWorldPanelBusy(false);

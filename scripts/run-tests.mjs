@@ -206,6 +206,7 @@ export const CURATED = [
   'tests/v3387-bridge-land-border-never-silent-test.ts',
   'tests/v3388-bank-objective-multi-never-silent-test.ts',
   'tests/v3389-contract-material-refusal-never-silent-test.ts',
+  'tests/v3390-market-embassy-never-silent-test.ts',
 ];
 
 function allLegacy() {

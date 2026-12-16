@@ -24,7 +24,7 @@ const world = readFileSync(new URL('../src/net/worldMarket.ts', import.meta.url)
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
 const manifest = JSON.parse(readFileSync(new URL('../docs/audits/firestore-rules-release.json', import.meta.url), 'utf8'));
 
-check('version stamp', GAME_VERSION === 'V3.389', GAME_VERSION);
+check('version stamp', GAME_VERSION === 'V3.390', GAME_VERSION);
 check('client ingress open in production (V3.290)', SHARED_MARKET_INGRESS_CLOSED === false);
 check('manifest marketOpen true under published rules, candidate unpublished (V3.351)', manifest.marketOpen === true && manifest.status === 'candidate-unpublished-visa-origin+referral' && manifest.publishedRulesSha256 !== manifest.repoRulesSha256);
 

@@ -5156,7 +5156,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
               plan.istisnaBlock
                 ? `تعذّر الشراء — ${plan.istisnaBlock.detailAr}`
                 : STRINGS.toasts.notEnoughGold,
-              'warning'
+              'warning', undefined, 'action-refusal'
             ),
           ]),
           pendingAudioCue: makeCue('error'),
@@ -5167,7 +5167,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         return {
           ...state,
           toasts: appendToasts(state.toasts, [
-            createToast(STRINGS.toasts.notEnoughGold, 'warning'),
+            createToast(STRINGS.toasts.notEnoughGold, 'warning', undefined, 'action-refusal'),
           ]),
           pendingAudioCue: makeCue('error'),
         };
@@ -5223,7 +5223,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
               plan.istisnaBlock
                 ? `تعذّر الشراء — ${plan.istisnaBlock.detailAr}`
                 : STRINGS.toasts.notEnoughGold,
-              'warning'
+              'warning', undefined, 'action-refusal'
             ),
           ]),
           pendingAudioCue: makeCue('error'),
@@ -5237,7 +5237,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         return {
           ...state,
           toasts: appendToasts(state.toasts, [
-            createToast(STRINGS.toasts.notEnoughGold, 'warning'),
+            createToast(STRINGS.toasts.notEnoughGold, 'warning', undefined, 'action-refusal'),
           ]),
           pendingAudioCue: makeCue('error'),
         };
@@ -6968,7 +6968,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         return {
           ...state,
           toasts: appendToasts(state.toasts, [
-            createToast(STRINGS.toasts.notEnoughGold, 'warning'),
+            createToast(STRINGS.toasts.notEnoughGold, 'warning', undefined, 'action-refusal'),
           ]),
           pendingAudioCue: makeCue('error'),
         };
@@ -7020,7 +7020,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         return {
           ...state,
           toasts: appendToasts(state.toasts, [
-            createToast(STRINGS.toasts.notEnoughGold, 'warning'),
+            createToast(STRINGS.toasts.notEnoughGold, 'warning', undefined, 'action-refusal'),
           ]),
           pendingAudioCue: makeCue('error'),
         };
