@@ -37,7 +37,7 @@ const check = (n: string, c: boolean, d = '') => {
   console.log(`${c ? 'ok' : 'FAIL'} - ${n}${c ? '' : ' ' + d}`);
 };
 
-check('version stamped V3.349', GAME_VERSION === 'V3.392', GAME_VERSION);
+check('version stamped V3.349', GAME_VERSION === 'V3.393', GAME_VERSION);
 
 const fresh = createFreshGameState(Date.UTC(2026, 11, 15, 12));
 const TM = 100;

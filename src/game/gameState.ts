@@ -2908,7 +2908,20 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const recorded = action.type === 'CLAIM_GOAL_REWARD'
         ? claimOpenGoalReward(next.openGoals, action.claimId, goalNow)
         : recordOpenGoalEvent(next.openGoals, ev, goalNow);
+      // V3.393: a claim press that pays nothing was silent — the
+      // status (not-ready / already / expired) was computed and
+      // dropped, so a stale or double press read as nothing
+      // happening. Every press answers by name; nothing granted.
+      const claimRefusalAr =
+        action.type === 'CLAIM_GOAL_REWARD' && 'status' in recorded && recorded.status !== 'paid'
+          ? recorded.status === 'already'
+            ? 'جائزة الهدف ده اتستلمت خلاص — مفيش استلام تاني، ومفيش حاجة اتغيرت.'
+            : recorded.status === 'expired'
+              ? 'جائزة الهدف ده انتهت فترتها قبل الاستلام — مفيش جائزة تستلمها منه دلوقتي.'
+              : 'الهدف ده لسه مكملش أو مش جاهز للاستلام دلوقتي — كمّله الأول وبعدين اضغط «استلم الجائزة».'
+          : null;
       let goals = recorded.goals; let reward = recorded.reward;
+      let claimDeferred = false;
       const perCitizenGold = reward.goldPerCitizen + reward.silverPerCitizen / SILVER_PER_GOLD;
       const coinCents = Math.round(reward.coins * 100);
       const coinReserveSilver = coinCents > 0 ? Math.ceil(coinCents * next.kingsCoin.priceSilver / 100) : 0;
@@ -2930,6 +2943,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         // Press with an uncovered source: nothing is deducted,
         // nothing doubles — the goal stays ready and claimable.
         goals = { ...goals, claimed: goals.claimed.filter((id) => prevClaimed.has(id)), ready: prevReady, allianceClaimed: prevAlliance };
+        claimDeferred = true;
         reward = { coins: 0, goldPerCitizen: 0, silverPerCitizen: 0, diamonds: 0, goldFlat: 0, labelsAr: [palaceShort && costSilver <= treasuryValueSilver
           ? 'قصر الشعب مش مكفي منحة الذهب الثابت دلوقتي — الجائزة لسه قابلة للاستلام، اضغط تاني لما القصر يكفي'
           : 'الخزينة مش مكفية جائزة الهدف دلوقتي — الجائزة لسه قابلة للاستلام، اضغط تاني لما الخزينة تكفي'] };
@@ -2995,10 +3009,17 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         // No forced unlock: the wage levy starts only when the
         // village stands (monthly boundary rank), not on a goal.
         kingsCoin: paidCoinCents > 0 ? { ...next.kingsCoin, coinCents: next.kingsCoin.coinCents + paidCoinCents, reserveSilver: next.kingsCoin.reserveSilver + coinReserveSilver, lifetimeIssuedCents: next.kingsCoin.lifetimeIssuedCents + paidCoinCents } : next.kingsCoin,
-        toasts: reward.labelsAr.length || goalXp > 0 || goals.ready.some((id) => !prevReady.includes(id)) ? appendToasts(next.toasts, [
+        toasts: reward.labelsAr.length || goalXp > 0 || claimRefusalAr || goals.ready.some((id) => !prevReady.includes(id)) ? appendToasts(next.toasts, [
           ...(action.type !== 'CLAIM_GOAL_REWARD' && goals.ready.some((id) => !prevReady.includes(id))
             ? [createToast('اكتمل هدف — اضغط «استلم الجائزة» من الأهداف عشان توصلك الجائزة', 'success')] : []),
-          ...reward.labelsAr.map((t) => createToast(t, 'success')),
+          // V3.393: a funding-deferred press is a refusal, not a
+          // success — warning tone and never deduped, so pressing
+          // again while still uncovered answers again.
+          ...reward.labelsAr.map((t) => claimDeferred
+            ? createToast(t, 'warning', undefined, 'action-refusal')
+            : createToast(t, 'success')),
+          ...(claimRefusalAr
+            ? [createToast(claimRefusalAr, 'warning', undefined, 'action-refusal')] : []),
           ...(paidFlatGold > 0
             ? [createToast(`قصر الشعب منح خزينة المملكة ${paidFlatGold} ذهب من جائزة الدعوة`, 'info')] : []),
           ...(netTreasuryCostSilver > 0
