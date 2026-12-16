@@ -20,7 +20,7 @@ const ok = (c: boolean, m: string) => {
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const app = read('../src/App.tsx');
 
-ok(GAME_VERSION === 'V3.399', `version stamped V3.387 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.400', `version stamped V3.387 (${GAME_VERSION})`);
 
 // Pure decision law.
 ok(lateCloudSaveDecision(false) === 'apply',

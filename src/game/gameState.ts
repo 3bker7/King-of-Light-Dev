@@ -7120,6 +7120,10 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       };
     }
 
+    // V3.400: collect successes are action-success — proven by
+    // execution, a second identical market/embassy collect moved
+    // the gold but merged into the standing identical toast and
+    // read as silence. Amounts already named; kind stops merging.
     case 'COLLECT_MARKET_CLAIMS': {
       if (marketReceiptAlreadyApplied(state, action.receiptId)) return state;
       // Tier 3 (E5, RED-03): the amount is cleaned (NaN used to sail
@@ -7171,7 +7175,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           action.claimUpdatedAt
         ),
         toasts: appendToasts(state.toasts, [
-          createToast(`تم تحصيل ${amountSilver} فضة من مبيعات السوق العالمي`, 'success'),
+          createToast(`تم تحصيل ${amountSilver} فضة من مبيعات السوق العالمي`, 'success', undefined, 'action-success'),
         ]),
         pendingAudioCue: makeCue('reward'),
       });
@@ -7283,7 +7287,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         ledger: nextLedger,
         lastEmbassyPaymentAt: action.claimUpdatedAt,
         toasts: appendToasts(state.toasts, [
-          createToast(`تم تحصيل ${amount} ذهب من عائد استضافة السفارات`, 'success'),
+          createToast(`تم تحصيل ${amount} ذهب من عائد استضافة السفارات`, 'success', undefined, 'action-success'),
         ]),
         pendingAudioCue: makeCue('reward'),
       });

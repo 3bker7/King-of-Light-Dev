@@ -217,6 +217,7 @@ export const CURATED = [
   'tests/v3397-mill-card-in-food-test.ts',
   'tests/v3398-build-success-named-test.ts',
   'tests/v3399-bank-success-named-test.ts',
+  'tests/v3400-collect-success-never-merges-test.ts',
 ];
 
 function allLegacy() {

@@ -31,7 +31,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
   else { failures++; console.error(`  FAIL — ${label}`, extra ?? ''); }
 }
 
-ok(GAME_VERSION === 'V3.399', `version stamped V3.335 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.400', `version stamped V3.335 (${GAME_VERSION})`);
 ok(ENTERTAINMENT_MOSQUE_BONUS === 30 && MOSQUE_CAPACITY_PER_BUILDING === 24 &&
   PRAYER_BUFF_DURATION_MINUTES === 60 && PRAYER_EFFICIENCY_BONUS === 0.28,
   'mosque numbers unchanged');
