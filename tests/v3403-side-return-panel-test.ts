@@ -18,7 +18,7 @@ const ok = (cond: boolean, name: string) => {
   }
 };
 
-ok(GAME_VERSION === 'V3.406', 'version stamp V3.403');
+ok(GAME_VERSION === 'V3.407', 'version stamp V3.403');
 
 const closed = { objectivesOpen: false, provincesOpen: false, openBuildCategory: null } as const;
 

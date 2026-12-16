@@ -19,3 +19,45 @@ export function pickNearestTapTarget(
   if (!building) return citizen;
   return citizen.distance <= building.distance ? citizen : building;
 }
+
+// V3.407 — Instinct reconfirmed on V3.404: pressing a person model
+// opened the land panel under him («أرض (12 ، 12)»). Two holes:
+// (1) the citizen raycast was skipped entirely while a build tool
+// was armed — and the tool stays in hand after building (owner
+// law), so the next person tap fell through to the ground;
+// (2) a person is small and moving: between pointer-down and
+// pointer-up he can step out of the exact ray, and at zoom-out
+// his whole body is a few pixels. The alert badge already has a
+// forgiving screen-space pick (V3.373); the person gets the same.
+// The tap opens the visible thing aimed at, armed tool or not —
+// opening the citizen card disarms the tool in App, exactly like
+// the alert badge. Ground stays the fallback.
+export interface CitizenScreenPoint {
+  agentId: number;
+  x: number;
+  y: number;
+  /** Camera distance of the body; smaller is nearer. */
+  distance: number;
+}
+
+export const CITIZEN_TAP_RADIUS_PX = 34;
+
+export function pickCitizenAtScreenPoint(
+  points: CitizenScreenPoint[],
+  clientX: number,
+  clientY: number,
+  radiusPx: number = CITIZEN_TAP_RADIUS_PX
+): TapTargetHit | null {
+  let best: CitizenScreenPoint | null = null;
+  let bestDist = radiusPx;
+  for (const point of points) {
+    const dist = Math.hypot(point.x - clientX, point.y - clientY);
+    if (dist <= bestDist) {
+      bestDist = dist;
+      best = point;
+    }
+  }
+  return best
+    ? { kind: 'citizen', id: best.agentId, distance: best.distance }
+    : null;
+}

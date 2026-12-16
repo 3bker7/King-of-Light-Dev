@@ -19,7 +19,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
   else { failures++; console.error(`  FAIL — ${label}`, extra ?? ''); }
 }
 
-ok(GAME_VERSION === 'V3.406', `version stamped V3.359 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.407', `version stamped V3.359 (${GAME_VERSION})`);
 
 const fresh = createFreshGameState(1_700_000_000_000, 11);
 ok(mainObjectiveLevelFromState(fresh) === 1, 'fresh kingdom is level 1');

@@ -108,7 +108,12 @@ import {
 } from './textures';
 import { WildernessProps } from './wilderness';
 import { alertBadgeScaleForFrustum, pickAlertBadgeAtScreenPoint } from './alertBadgePick';
-import { pickNearestTapTarget, type TapTargetHit } from './tapTargetPick';
+import {
+  pickCitizenAtScreenPoint,
+  pickNearestTapTarget,
+  type CitizenScreenPoint,
+  type TapTargetHit,
+} from './tapTargetPick';
 import {
   buildOrganicLoopShape,
   buildOrganicShoreLoop,
@@ -4614,7 +4619,34 @@ export class WorldEngine {
         return { kind: 'citizen', id: agentId, distance: hits[i].distance };
       }
     }
-    return null;
+    // V3.407: forgiving screen-space pick, same law as the alert
+    // badge (V3.373). A person is small and moving — between
+    // pointer-down and pointer-up he can step out of the exact
+    // ray, and at zoom-out his body is a few pixels. A tap near
+    // the visible body still opens his card instead of the land
+    // under him (Instinct on V3.404: person tap opened «أرض
+    // (12 ، 12)»). Only visible roots count.
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return null;
+    const points: CitizenScreenPoint[] = [];
+    const v = new THREE.Vector3();
+    for (const root of this.peopleAgents.group.children) {
+      if (!root.visible) continue;
+      const agentId = root.userData.agentId;
+      if (typeof agentId !== 'number') continue;
+      v.setFromMatrixPosition(root.matrixWorld);
+      const distance = this.camera.position.distanceTo(v);
+      v.y += 1.2;
+      v.project(this.camera);
+      if (v.z > 1) continue;
+      points.push({
+        agentId,
+        x: rect.left + ((v.x + 1) / 2) * rect.width,
+        y: rect.top + ((1 - v.y) / 2) * rect.height,
+        distance,
+      });
+    }
+    return pickCitizenAtScreenPoint(points, clientX, clientY);
   }
 
   /**
@@ -4936,7 +4968,14 @@ export class WorldEngine {
       // tool armed, the building's own plot is the placement target
       // for the same reason. Ground is only the fallback.
       const buildingHit = this.raycastBuildingAtClient(e.clientX, e.clientY);
-      if (!this.latestState?.activeBuildTheme && this.onCitizenClick) {
+      // V3.407: the citizen check runs armed tool or not. The tool
+      // stays in hand after building (owner law), so skipping the
+      // person while armed made the next person tap open the land
+      // under him (Instinct on V3.404). Same law as the alert
+      // badge: the visible thing aimed at wins, opening his card
+      // disarms the tool in App, and an armed tap that truly aims
+      // at a building still targets that building's plot.
+      if (this.onCitizenClick) {
         const citizenHit = this.raycastCitizenAtClient(e.clientX, e.clientY);
         const target = pickNearestTapTarget(citizenHit, buildingHit);
         if (target?.kind === 'citizen') {
