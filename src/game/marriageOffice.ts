@@ -188,19 +188,36 @@ export function marryCitizens(
   }
 
   // No current home fits: a free suitable house houses them now,
-  // unless another family is already waiting — the strict housing
-  // queue is never jumped. Otherwise they wait with a shared request
-  // and the queue names the measured reason (housingOffice.ts).
+  // unless an earlier waiting family can itself fit a free place —
+  // that family's turn is never jumped. V3.354: an earlier family
+  // that fits nowhere keeps its request and priority in full, but
+  // does not leave a place it cannot use empty. Otherwise the
+  // couple waits with a shared request and the queue names the
+  // measured reason (housingOffice.ts).
   if (!coupleHoused && cubes.length > 0) {
-    const othersWaiting = getHousingQueue(next, totalMonths, cubes).some(
+    let largestFree = 0;
+    for (const [cubeId, units] of unitsByCube.entries()) {
+      const free = units * HOUSE_CAPACITY - (personsByCube.get(cubeId) ?? 0);
+      if (free > largestFree) largestFree = free;
+    }
+    const earlierFittingWaiting = getHousingQueue(next, totalMonths, cubes).some(
       (item) =>
         !mergedIds.has(item.applicantId) &&
-        (item.spouseId === null || !mergedIds.has(item.spouseId))
+        (item.spouseId === null || !mergedIds.has(item.spouseId)) &&
+        item.householdSize <= largestFree
     );
-    if (!othersWaiting) {
+    if (!earlierFittingWaiting) {
+      // Best fit, as in the housing office: tightest suitable place
+      // first, preserving larger free places for larger families.
       const freeCubeId = [...unitsByCube.keys()]
-        .sort((x, y) => x - y)
-        .find((cubeId) => fitsAt(cubeId));
+        .filter((cubeId) => fitsAt(cubeId))
+        .sort((x, y) => {
+          const freeX =
+            (unitsByCube.get(x) ?? 0) * HOUSE_CAPACITY - finalPersonsAt(x);
+          const freeY =
+            (unitsByCube.get(y) ?? 0) * HOUSE_CAPACITY - finalPersonsAt(y);
+          return freeX - freeY || x - y;
+        })[0];
       if (freeCubeId !== undefined) {
         targetHomeCubeId = freeCubeId;
         coupleHoused = true;

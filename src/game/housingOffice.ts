@@ -155,7 +155,9 @@ export function getHousingQueue(
   // the grant loop uses (house units × HOUSE_CAPACITY, counted per
   // land unit). Without cubes we can only state the fitting rule;
   // with cubes we distinguish no house, no fitting free space, and
-  // earlier requests ahead in the strict queue.
+  // earlier fitting requests ahead. V3.354: an earlier family that
+  // fits nowhere is skipped only for a place it cannot use; its
+  // request month, priority and place for a suitable place remain.
   const unitsByCube = new Map<number, number>();
   if (cubes) {
     for (const unit of getOwnedHouseUnits(cubes)) {
@@ -182,10 +184,13 @@ export function getHousingQueue(
         `مفيش بيت مبني يستوعب الأسرة كلها (عددها ${item.householdSize}؛ البيت الواحد يسع ${HOUSE_CAPACITY})`;
     } else if (largestFree < item.householdSize) {
       item.waitingReasonAr =
-        `مفيش مكان فاضي يكفي الأسرة كلها (عددها ${item.householdSize}؛ أكبر مكان فاضي ${largestFree}، والبيت الواحد يسع ${HOUSE_CAPACITY})`;
-    } else if (idx > 0) {
+        `مفيش مكان فاضي يكفي الأسرة كلها (عددها ${item.householdSize}؛ أكبر مكان فاضي ${largestFree}، والبيت الواحد يسع ${HOUSE_CAPACITY})؛ دورهم وأولويتهم محفوظين لأي مكان مناسب، وأسرة أصغر ممكن تسكن مكانًا ما يكفيهمش بدل ما يفضل فاضي`;
+    } else if (queue.slice(0, idx).some((earlier) => earlier.householdSize <= largestFree)) {
       item.waitingReasonAr =
         `فيه طلبات قبلهم في الدور؛ البيت المناسب هيتخصص بالترتيب (عدد الأسرة ${item.householdSize})`;
+    } else if (idx > 0) {
+      item.waitingReasonAr =
+        `فيه مكان مناسب لهم، واللي قبلهم في الدور أكبر من المكان الفاضي فهيتخطاهم مؤقتًا في التخصيص ده بس، ودور اللي قبلهم وأولويتهم محفوظين لمكان يناسبهم (عدد الأسرة ${item.householdSize})`;
     } else {
       item.waitingReasonAr =
         `فيه مكان مناسب، والتخصيص هيتم في دور مكتب الإسكان (عدد الأسرة ${item.householdSize})`;
@@ -217,8 +222,10 @@ export interface HousingCapacityView {
  * per land unit (two house units on one land unit hold
  * 2 × HOUSE_CAPACITY together; a citizen is recorded on the land,
  * not on one named unit), several households may share while the
- * total fits, and the queue is strict: if the first family does
- * not fit anywhere, nobody behind it jumps ahead. Limits declared:
+ * total fits, and the queue is ordered: a family that fits
+ * nowhere keeps its turn and priority for a suitable place, while
+ * a later family that fits an otherwise unusable free place is
+ * housed instead of leaving it empty (V3.354). Limits declared:
  * homeless people and queue requests are different counts, a
  * degraded house still counts in today's capacity, and the hotel
  * is not permanent housing.
@@ -288,7 +295,7 @@ export function housingCapacityView(
     queue.length === 0
       ? 'الانتظار: مفيش طلب سكن في الدور دلوقتي.'
       : `الانتظار: ${queue.length} طلب في الدور، واللي هينتقلوا مع الطلبات ${waitingPeople}، وأطول انتظار ${longestWaitMonths} شهر. أول طلب: ${queue[0].waitingReasonAr}.`,
-    'ترتيب الدور: اللي مستني ٦ شهور أو أكتر بييجي قبل اللي مستني أقل، وبعدها الأولوية من مدة الانتظار والشغل والزواج وعدد الأبناء. مكتب الإسكان بيراجع التخصيص كل شهر وبالترتيب الصارم؛ لو أول أسرة ما تسعش في أي مكان فاضي، محدش وراها هيتخطاها، فمفيش معاد مضمون للسكن.',
+    'ترتيب الدور: اللي مستني ٦ شهور أو أكتر بييجي قبل اللي مستني أقل، وبعدها الأولوية من مدة الانتظار والشغل والزواج وعدد الأبناء. مكتب الإسكان بيراجع التخصيص كل شهر وبالترتيب؛ لو أسرة ما تسعش في أي مكان فاضي، دورها وأولويتها يفضلوا محفوظين لمكان يناسبها، وأسرة أصغر وراها ممكن تسكن المكان اللي ما يكفيهاش بدل ما يفضل فاضي، فمفيش معاد مضمون للسكن.',
     `حدود العدد: بلا سكن ${homeless}، وده مش هو عدد طلبات الدور؛ الطفل بيستنى مع أسرته من غير طلب لوحده، وشخص ساكن مع أهله ممكن يطلب سكن مستقل من سن ١٥، والزوجين لهم طلب واحد.`,
   ];
   if (overCapacity > 0) {
@@ -389,14 +396,21 @@ export function runHousingOffice(
         );
       }
     }
+    // V3.354 best fit: use the tightest free place that holds this
+    // household, preserving a larger free place for a larger family
+    // ahead in the queue whenever one exists.
+    let bestCubeId: number | null = null;
+    let bestFree = Number.POSITIVE_INFINITY;
     for (const cubeId of houseCubeIds) {
       const units = houseSlotsByCube.get(cubeId) ?? 0;
       const persons = personsByCube.get(cubeId) ?? 0;
-      if (persons + householdSize <= units * HOUSE_CAPACITY) {
-        return cubeId;
+      const free = units * HOUSE_CAPACITY - persons;
+      if (householdSize <= free && free < bestFree) {
+        bestCubeId = cubeId;
+        bestFree = free;
       }
     }
-    return null;
+    return bestCubeId;
   };
 
   let nextHouseholdId = getNextHouseholdId(next);
@@ -407,14 +421,24 @@ export function runHousingOffice(
     const queue = getHousingQueue(next, totalMonths, cubes);
     if (queue.length === 0) break;
 
-    const top = queue[0];
-    const householdSize =
-      1 + (top.spouseId !== null ? 1 : 0) + top.children;
-    // Strict queue order: if the household at the head does not fit
-    // any unit, nobody behind it jumps the queue — the office stops
-    // and reports the wait instead of rehousing out of turn.
-    const freeCubeId = findFreeHouseCube(householdSize);
-    if (freeCubeId === null) break;
+    // V3.354: grant in queue order to the first household that fits
+    // a real free place. A household that fits nowhere is skipped
+    // only for places it cannot use — its request month is never
+    // touched, so its waiting time, priority and turn for the next
+    // suitable place are preserved in full, while a smaller later
+    // household is housed instead of the place staying empty.
+    let top: HousingQueueItem | null = null;
+    let freeCubeId: number | null = null;
+    for (const item of queue) {
+      const size = 1 + (item.spouseId !== null ? 1 : 0) + item.children;
+      const cubeId = findFreeHouseCube(size);
+      if (cubeId !== null) {
+        top = item;
+        freeCubeId = cubeId;
+        break;
+      }
+    }
+    if (top === null || freeCubeId === null) break;
 
     const applicant = next.find((c) => c.id === top.applicantId);
     if (!applicant) break;

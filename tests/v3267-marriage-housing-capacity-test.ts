@@ -12,7 +12,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.353', `version stamped V3.292 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.354', `version stamped V3.292 (${GAME_VERSION})`);
 
 const TM = 120;
 const fresh = createFreshGameState(267);
@@ -149,8 +149,9 @@ function residents(count: number, householdId = 7000): Citizen[] {
     'housed couple carries no stale housing request');
 }
 
-// Queue fairness: an earlier family that cannot fit blocks a later
-// couple from jumping into the small free space.
+// Queue fairness (V3.354): an earlier family that cannot fit the
+// small free space keeps its turn and request, while a later couple
+// that fits it is housed instead of the place staying empty.
 {
   const citizens = [
     ...coupleWithChild(),
@@ -189,13 +190,14 @@ function residents(count: number, householdId = 7000): Citizen[] {
   const cubes = cubesWithHouses();
   const res = marryCitizens(citizens, 1, 2, TM, [], cubes);
   const byId = new Map(res.citizens.map((c) => [c.id, c]));
-  ok(byId.get(1)?.homeCubeId === null && byId.get(2)?.homeCubeId === null,
-    'later couple does not jump the housing queue');
+  ok(byId.get(1)?.homeCubeId === houseCube.id && byId.get(2)?.homeCubeId === houseCube.id,
+    'later couple housed in place the earlier larger family cannot use');
   const queue = getHousingQueue(res.citizens, TM, cubes);
   ok(queue[0]?.applicantId === 50, 'earlier family stays first', JSON.stringify(queue));
-  const item = queue.find((q) => q.applicantId === 1 || q.spouseId === 2);
-  ok(!!item?.waitingReasonAr?.includes('طلبات قبلهم في الدور'),
-    'queue explains waiting behind earlier requests', item?.waitingReasonAr);
+  ok(byId.get(50)?.housingRequestMonth === TM - 8
+    && !!queue[0]?.waitingReasonAr?.includes('دورهم وأولويتهم محفوظين'),
+    'earlier family request and turn preserved after the skip',
+    queue[0]?.waitingReasonAr);
 }
 
 // No house at all: plain reason, no invented home.

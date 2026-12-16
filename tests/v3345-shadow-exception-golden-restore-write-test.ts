@@ -27,7 +27,7 @@ const check = (n: string, ok: boolean, d = '') => {
   if (ok) { pass++; console.log('ok -', n); }
   else { fail++; console.log('FAIL -', n, d); }
 };
-check('version stamped V3.345', GAME_VERSION === 'V3.353', GAME_VERSION);
+check('version stamped V3.345', GAME_VERSION === 'V3.354', GAME_VERSION);
 
 // ---------- (1) Shadow exception named at every tier ----------
 for (const [mode, tier] of [['high', 0], ['auto', 1], ['low', 2]] as const) {

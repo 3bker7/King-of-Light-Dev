@@ -30,7 +30,7 @@ const check = (n: string, ok: boolean, d = '') => {
 const silver = (wealth: number, wageSilver?: number) =>
   Math.max(0, Math.floor(wealth) * 100 + Math.floor(wageSilver ?? 0));
 
-check('version stamped V3.343', GAME_VERSION === 'V3.353', GAME_VERSION);
+check('version stamped V3.343', GAME_VERSION === 'V3.354', GAME_VERSION);
 
 function withPrivateStock(state: GameState, glass: number): GameState {
   const cube = state.cubes.find((c) => c.owner === 'player' && !c.themeId)!;

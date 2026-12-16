@@ -1,6 +1,8 @@
 // V3.314 — housing house / capacity / waiting honesty: the one
 // player view derives from real house units, residents recorded on
-// each land unit and the strict housing queue, and declares that
+// each land unit and the ordered housing queue (V3.354: a family
+// that fits nowhere keeps its turn while a smaller later family
+// uses a place it cannot), and declares that
 // homeless people differ from queue requests, a degraded house
 // still counts today, and no housing date is guaranteed. The camp
 // texts no longer promise the oldest family when priority decides.
@@ -17,7 +19,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.353', `version stamped V3.315 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.354', `version stamped V3.315 (${GAME_VERSION})`);
 ok(HOUSE_CAPACITY === 5, 'house capacity number unchanged at 5');
 
 const NOW = Date.UTC(2026, 11, 15, 12);
@@ -163,14 +165,15 @@ function residents(count: number, householdId = 7000): Citizen[] {
     && text.includes('أول طلب: مفيش مكان فاضي يكفي الأسرة كلها'),
     'first waiting reason comes from real free space');
   ok(text.includes('اللي مستني ٦ شهور أو أكتر بييجي قبل اللي مستني أقل')
-    && text.includes('بالترتيب الصارم')
-    && text.includes('محدش وراها هيتخطاها')
+    && text.includes('دورها وأولويتها يفضلوا محفوظين')
+    && text.includes('بدل ما يفضل فاضي')
     && text.includes('مفيش معاد مضمون للسكن'),
-    'priority, strict order and no guaranteed date declared');
+    'priority, skip-with-preserved-turn and no guaranteed date declared');
 }
 
-// A smaller later request does not jump a first family that cannot
-// fit the largest real free space.
+// V3.354: a smaller later request is housed in a free place the
+// first family cannot fit, while the first family's turn and
+// priority stay preserved for a suitable place.
 {
   const citizens = [
     ...residents(7),
@@ -195,8 +198,9 @@ function residents(count: number, householdId = 7000): Citizen[] {
   const view = housingCapacityView(citizens, cubesWithHouses(2), TM);
   ok(view.freePlaces === 3 && view.largestFree === 3
     && view.queue[0].householdSize === 4
-    && view.queue[1].waitingReasonAr.includes('طلبات قبلهم في الدور'),
-    'later smaller request waits behind unfitting first family');
+    && view.queue[0].waitingReasonAr.includes('دورهم وأولويتهم محفوظين')
+    && view.queue[1].waitingReasonAr.includes('هيتخطاهم مؤقتًا'),
+    'later smaller request skips only the unusable place, turn preserved');
 }
 
 // The housing tab reads the one view; camp texts promise the first
