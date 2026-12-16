@@ -256,6 +256,7 @@ export const CURATED = [
   'tests/v3439-side-menu-never-covers-rail-test.ts',
   'tests/v3440-escape-closes-top-menus-test.ts',
   'tests/v3441-embassy-cursor-pagination-test.ts',
+  'tests/v3442-bounded-reads-gate-test.ts',
 ];
 
 function allLegacy() {

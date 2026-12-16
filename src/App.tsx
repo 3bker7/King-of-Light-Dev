@@ -2091,8 +2091,15 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // until the player closes it or a build succeeds (Instinct read
   // two house placements as silent because the refusal vanished
   // in 2.5s). Other toasts still dismiss oldest-first.
+  // V3.442 Instinct V3.440: bridge demolition succeeded but its
+  // toast was never seen — action verdicts vanished in 2.5s like
+  // ambient notices. A verdict on the player's own press stays
+  // until dismissed (same law as placement refusals V3.370).
   const oldestToastId =
-    state.toasts.find((t) => t.kind !== 'placement-refusal')?.id ?? null;
+    state.toasts.find((t) =>
+      t.kind !== 'placement-refusal' &&
+      t.kind !== 'action-success' &&
+      t.kind !== 'action-refusal')?.id ?? null;
   useEffect(() => {
     if (oldestToastId === null) return;
     const timeout = window.setTimeout(() => {
@@ -4435,7 +4442,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       {/* Main Viewport: Desktop RTL Right=56px Icon Rail + Full-Bleed Map; Mobile Full-Bleed Map + 56px Bottom Icon Bar */}
       <div className="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden relative">
         {/* Desktop Icon Rail sits on the RIGHT in RTL; Mobile Icon Bar renders via flex order at bottom */}
-        <div className="order-2 lg:order-1 flex shrink-0 relative z-40">
+        {/* V3.442 Instinct V3.440: crown still dead live. The rail
+            must sit above every header/menu layer so no cluster can
+            intercept crown/search presses at any width. */}
+        <div className="order-2 lg:order-1 flex shrink-0 relative z-[60]">
           <BuildDock
             gold={state.gold + (state.treasurySilver ?? 0) / 100}
             level={mainObjectiveLevel}

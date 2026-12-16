@@ -87,8 +87,8 @@ ok(!topBar.includes('max-2xl:right-[max(0.5rem'),
 ok(topBar.includes('max-lg:right-[max(0.5rem,env(safe-area-inset-right))]') &&
    topBar.includes('[@media(min-width:1024px)_and_(max-width:1535px)]:right-[64px]'),
   'disjoint bands: below-lg edge, lg..<2xl left of rail');
-ok(app.includes('order-2 lg:order-1 flex shrink-0 relative z-40'),
-  'icon rail stacks above side-menu cluster');
+ok(app.includes('order-2 lg:order-1 flex shrink-0 relative z-[60]'),
+  'icon rail stacks above side-menu cluster (raised V3.442, crown still dead live)');
 
 ok(app.includes('worldRef.current?.focusOnCube(cubeId);'),
   'search land/bridge press flies camera to the place');

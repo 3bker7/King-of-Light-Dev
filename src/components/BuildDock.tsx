@@ -448,7 +448,7 @@ export function BuildDock({
       {/* Desktop Slim Icon Rail (56px wide, right edge in RTL) */}
       <nav
         aria-label={STRINGS.buildDock.title}
-        className="hidden lg:flex flex-col items-center justify-between w-[56px] shrink-0 py-2.5 bg-[#0E3A34] border-l border-[#1C5B52] z-30"
+        className="hidden lg:flex flex-col items-center justify-between w-[56px] shrink-0 py-2.5 bg-[#0E3A34] border-l border-[#1C5B52] relative z-[60]"
       >
         <div className="flex flex-col items-center gap-2">
           {/* Kingdom / Palace summary button */}
