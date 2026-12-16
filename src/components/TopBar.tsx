@@ -535,14 +535,21 @@ export function TopBar({
           orientations (decision 134), the column anchored under the
           header instead of stretching the header row past the
           viewport (768px portrait overflowed with it in-flow). */}
-      {/* Header-menu2 fold wrapper: below lg the cluster floats and
-          starts folded to the labelled pill; at lg+ the wrapper is
+      {/* Header-menu2 fold wrapper: below 2xl the cluster floats and
+          starts folded to the labelled pill; at 2xl+ the wrapper is
           display:contents so the header row is exactly as before.
+          V3.363: the fold used to end at lg, but at 1280px the
+          shrink-0 row overflowed the overflow-x-clip header —
+          Instinct measured notifications clipped to a 24px bell
+          and bourse/settings entirely off-screen, with no second
+          route to settings or notifications. Folding below 2xl
+          keeps every item reachable through the labelled pill;
+          nothing is removed or silently hidden.
           Pill anchors below the header+ticker stack at every width
           (fix round): 72 landscape <lg (stack 66+6, incl. sub-640),
           82 tablet portrait (76+6), 138 phone portrait (90 + canvas
           chips top-3+30 + 6, below goals/provinces). */}
-      <div className="shrink-0 max-lg:fixed max-lg:top-[68px] max-sm:portrait:top-[110px] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:top-[82px] max-lg:right-[max(0.5rem,env(safe-area-inset-right))] max-lg:z-30 max-lg:flex max-lg:flex-col max-lg:items-end max-lg:gap-1.5 lg:contents">
+      <div className="shrink-0 max-2xl:fixed max-2xl:top-[68px] max-sm:portrait:top-[110px] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:top-[82px] max-2xl:right-[max(0.5rem,env(safe-area-inset-right))] max-2xl:z-30 max-2xl:flex max-2xl:flex-col max-2xl:items-end max-2xl:gap-1.5 2xl:contents">
         <button
           type="button"
           onClick={() => setSideMenuOpen((prev) => !prev)}
@@ -552,7 +559,7 @@ export function TopBar({
               ? 'إخفاء القائمة'
               : `القائمة — الوقت ${clockText}، ${TIME_SPEED_NAME_AR[timeSpeed]}${sideMenuBadge > 0 ? `، بانتظارك ${sideMenuBadge}` : ''}`
           }
-          className="lg:hidden flex items-center gap-1 min-h-10 px-2.5 rounded-full bg-[#14524A]/95 hover:bg-[#0E3A34] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap shadow-xl"
+          className="2xl:hidden flex items-center gap-1 min-h-10 px-2.5 rounded-full bg-[#14524A]/95 hover:bg-[#0E3A34] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap shadow-xl"
         >
           <Menu className="w-4 h-4 text-[#F2CA6B]" aria-hidden="true" />
           {sideMenuOpen ? (
@@ -582,7 +589,7 @@ export function TopBar({
             aria-hidden="true"
           />
         </button>
-      <div className={`flex items-center gap-1.5 sm:gap-2 shrink-0 max-lg:flex-col max-lg:items-stretch max-lg:gap-1.5 max-lg:bg-[#14524A]/95 max-lg:border max-lg:border-[#0D3C36] max-lg:rounded-2xl max-lg:px-1.5 max-lg:py-2 max-lg:shadow-xl max-lg:w-[min(200px,72vw)] max-lg:max-h-[calc(100dvh-186px)] max-sm:portrait:max-h-[62dvh] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:max-h-[calc(100dvh-200px)] max-lg:overflow-y-auto ${sideMenuOpen ? '' : 'max-lg:hidden'}`}>
+      <div className={`flex items-center gap-1.5 sm:gap-2 shrink-0 max-2xl:flex-col max-2xl:items-stretch max-2xl:gap-1.5 max-2xl:bg-[#14524A]/95 max-2xl:border max-2xl:border-[#0D3C36] max-2xl:rounded-2xl max-2xl:px-1.5 max-2xl:py-2 max-2xl:shadow-xl max-2xl:w-[min(200px,72vw)] max-2xl:max-h-[calc(100dvh-186px)] max-sm:portrait:max-h-[62dvh] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:max-h-[calc(100dvh-200px)] max-2xl:overflow-y-auto ${sideMenuOpen ? '' : 'max-2xl:hidden'}`}>
         {/* Day Counter + Living Clock Readout (single source of truth: state.clock) */}
         <div className="relative shrink-0">
           <button
@@ -594,7 +601,7 @@ export function TopBar({
             onBlur={() => setClockTipOpen(false)}
             title={clockTooltipAr}
             aria-label={`${STRINGS.dayLabel(state.day)} — ${clockText} — ${clockTooltipAr}`}
-            className="flex flex-col items-center px-2 py-1 rounded-lg bg-[#0E3A34]/75 hover:bg-[#0B2E29] border border-[#2C7268]/70 transition-colors shrink-0 max-lg:w-full max-lg:min-h-11 max-lg:justify-center"
+            className="flex flex-col items-center px-2 py-1 rounded-lg bg-[#0E3A34]/75 hover:bg-[#0B2E29] border border-[#2C7268]/70 transition-colors shrink-0 max-2xl:w-full max-2xl:min-h-11 max-2xl:justify-center"
           >
             <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#FBF3DF] whitespace-nowrap leading-none">
               {isNight ? (
@@ -633,7 +640,7 @@ export function TopBar({
           {clockTipOpen && (
             <div
               role="tooltip"
-              className="absolute left-0 max-lg:left-auto max-lg:right-0 top-full mt-1.5 z-40 px-2.5 py-1.5 rounded-lg bg-[#FBF3DF] border border-[#C9962E] text-[#2B2118] text-[11px] font-bold whitespace-nowrap max-lg:whitespace-normal max-lg:max-w-[calc(100vw-2rem)] shadow-md space-y-0.5"
+              className="absolute left-0 max-2xl:left-auto max-2xl:right-0 top-full mt-1.5 z-40 px-2.5 py-1.5 rounded-lg bg-[#FBF3DF] border border-[#C9962E] text-[#2B2118] text-[11px] font-bold whitespace-nowrap max-2xl:whitespace-normal max-2xl:max-w-[calc(100vw-2rem)] shadow-md space-y-0.5"
             >
               <div>اليوم في المملكة = ساعة حقيقية واحدة</div>
               <div className="text-[#8A5F12] tabular-nums-latin">
@@ -675,7 +682,7 @@ export function TopBar({
             aria-expanded={speedMenuOpen}
             aria-label={`سرعة الزمن: ${TIME_SPEED_NAME_AR[timeSpeed]}`}
             title={`${TIME_SPEED_NAME_AR[timeSpeed]} — ${TIME_SPEED_TRUTH_AR}`}
-            className="flex items-center justify-center gap-1 min-w-6 h-8 px-2 rounded-lg bg-[#0E3A34]/75 hover:bg-[#0B2E29] border border-[#2C7268]/70 text-[11px] font-extrabold tabular-nums-latin text-[#FBF3DF] transition-colors max-lg:w-full max-lg:min-h-11"
+            className="flex items-center justify-center gap-1 min-w-6 h-8 px-2 rounded-lg bg-[#0E3A34]/75 hover:bg-[#0B2E29] border border-[#2C7268]/70 text-[11px] font-extrabold tabular-nums-latin text-[#FBF3DF] transition-colors max-2xl:w-full max-2xl:min-h-11"
           >
             <span>سرعة الزمن</span>
             {timeSpeed === 0 ? (
@@ -704,7 +711,7 @@ export function TopBar({
             <div
               role="listbox"
               aria-label="سرعة الزمن"
-              className="absolute left-1/2 -translate-x-1/2 max-lg:static max-lg:translate-x-0 max-lg:w-full max-lg:max-h-[min(352px,52dvh)] max-lg:overflow-y-auto max-lg:overscroll-contain parchment-scroll top-full mt-1.5 z-40 min-w-[148px] max-w-[calc(100vw-1rem)] flex flex-col gap-0.5 p-1 rounded-xl bg-[#0E3A34] border border-[#2C7268] shadow-xl"
+              className="absolute left-1/2 -translate-x-1/2 max-2xl:static max-2xl:translate-x-0 max-2xl:w-full max-2xl:max-h-[min(352px,52dvh)] max-2xl:overflow-y-auto max-2xl:overscroll-contain parchment-scroll top-full mt-1.5 z-40 min-w-[148px] max-w-[calc(100vw-1rem)] flex flex-col gap-0.5 p-1 rounded-xl bg-[#0E3A34] border border-[#2C7268] shadow-xl"
             >
               {TIME_SPEED_OPTIONS.filter((s) => s <= FREE_MAX_TIME_SPEED).map((speed) => {
                 const isActive = timeSpeed === speed;
@@ -718,7 +725,7 @@ export function TopBar({
                       onTimeSpeedChange(speed);
                       setSpeedMenuOpen(false);
                     }}
-                    className={`flex items-center gap-2 px-2 py-1.5 max-lg:min-h-11 rounded-lg text-[11px] font-extrabold whitespace-nowrap max-lg:whitespace-normal text-right transition-colors ${
+                    className={`flex items-center gap-2 px-2 py-1.5 max-2xl:min-h-11 rounded-lg text-[11px] font-extrabold whitespace-nowrap max-2xl:whitespace-normal text-right transition-colors ${
                       isActive
                         ? 'bg-[#C9962E] text-[#2B2118]'
                         : 'text-[#A7D8CE] hover:bg-[#0B2E29] hover:text-[#FBF3DF]'
@@ -767,7 +774,7 @@ export function TopBar({
                         setSpeedMenuOpen(false);
                       }
                     }}
-                    className={`flex items-center gap-2 px-2 py-1.5 max-lg:min-h-11 rounded-lg text-[11px] font-extrabold whitespace-nowrap max-lg:whitespace-normal text-right transition-colors ${
+                    className={`flex items-center gap-2 px-2 py-1.5 max-2xl:min-h-11 rounded-lg text-[11px] font-extrabold whitespace-nowrap max-2xl:whitespace-normal text-right transition-colors ${
                       isActive && !locked
                         ? 'bg-[#C9962E] text-[#2B2118]'
                         : 'text-[#A7D8CE]/70 hover:bg-[#0B2E29] hover:text-[#FBF3DF]'
@@ -795,7 +802,7 @@ export function TopBar({
             its quality choices live here, labelled, wired to the
             SAME handler/mode as the chip and Settings. */}
         {qualityMode && qualityTier !== undefined && onQualityModeChange && (
-          <div className="lg:hidden rounded-lg bg-[#0E3A34]/75 border border-[#2C7268]/70 px-2 py-1.5">
+          <div className="2xl:hidden rounded-lg bg-[#0E3A34]/75 border border-[#2C7268]/70 px-2 py-1.5">
             <div className="text-[11px] font-extrabold text-[#FBF3DF] leading-snug">
               جودة الرسوم — الآن: {QUALITY_TIER_NAMES_AR[qualityTier]}
               {qualityMode === 'auto' ? ' (تلقائي)' : ' (يدوي)'}
@@ -830,7 +837,7 @@ export function TopBar({
           onClick={onOpenSharedWorld}
           title={`العالم المشترك · ${lastSaveLabel}`}
           aria-label={`العالم المشترك · ${lastSaveLabel}`}
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-lg:min-h-11 max-lg:justify-start"
+          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-2xl:min-h-11 max-2xl:justify-start"
         >
           <Globe className="w-3.5 h-3.5 text-[#A7D8CE]" />
 <span>العالم المشترك</span>
@@ -863,7 +870,7 @@ export function TopBar({
             type="button"
             onClick={onOpenMarket}
             title="السوق العالمي"
-            className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-lg:min-h-11 max-lg:justify-start"
+            className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-2xl:min-h-11 max-2xl:justify-start"
           >
             <ShoppingBag className="w-3.5 h-3.5 text-[#F2CA6B]" />
 <span>السوق</span>
@@ -875,7 +882,7 @@ export function TopBar({
             type="button"
             onClick={onOpenEmbassies}
             title="السفارات"
-            className="relative flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-lg:min-h-11 max-lg:justify-start"
+            className="relative flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-2xl:min-h-11 max-2xl:justify-start"
           >
             <Handshake className="w-3.5 h-3.5 text-[#A7D8CE]" />
 <span>السفارات</span>
@@ -892,7 +899,7 @@ export function TopBar({
             type="button"
             onClick={onOpenWorldMap}
             title="خريطة العالم"
-            className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-lg:min-h-11 max-lg:justify-start"
+            className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-2xl:min-h-11 max-2xl:justify-start"
           >
             <Compass className="w-3.5 h-3.5 text-[#F2CA6B]" />
 <span>الخريطة</span>
@@ -904,7 +911,7 @@ export function TopBar({
           type="button"
           onClick={onOpenAdvisor}
           title="المستشار الملكي"
-          className="relative flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-lg:min-h-11 max-lg:justify-start"
+          className="relative flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-2xl:min-h-11 max-2xl:justify-start"
         >
           <Sparkles className="w-3.5 h-3.5 text-[#F2CA6B]" />
 <span>المستشار</span>
@@ -932,7 +939,7 @@ export function TopBar({
             type="button"
             onClick={onOpenNotifications}
             title="إشعارات — أخبار المطوّر وما بانتظار ردّك"
-            className="relative flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-lg:min-h-11 max-lg:justify-start"
+            className="relative flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0E3A34]/85 hover:bg-[#0B2E29] border border-[#2C7268] text-[#FBF3DF] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 max-2xl:min-h-11 max-2xl:justify-start"
           >
             <Bell className="w-3.5 h-3.5 text-[#F2CA6B]" />
 <span>إشعارات</span>
@@ -950,7 +957,7 @@ export function TopBar({
           <button
             type="button"
             onClick={onOpenBourse}
-            className="hidden lg:flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#C9962E] hover:bg-[#D6A43E] text-[#2B2118] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0"
+            className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#C9962E] max-2xl:min-h-11 max-2xl:justify-start hover:bg-[#D6A43E] text-[#2B2118] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0"
           >
             <Store className="w-3.5 h-3.5" />
             <span>{STRINGS.bourseButton}</span>
@@ -965,7 +972,7 @@ export function TopBar({
           guest ever sees it, because there is no path to it. */}
       {isDeveloper && (
         <span
-          className="hidden xl:flex items-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-0.5 rounded-lg border border-[#C9962E] bg-[#C9962E]/20 text-[#F2CA6B] text-[10px] font-extrabold whitespace-nowrap shrink-0"
+          className="hidden 2xl:flex items-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-0.5 rounded-lg border border-[#C9962E] bg-[#C9962E]/20 text-[#F2CA6B] text-[10px] font-extrabold whitespace-nowrap shrink-0"
           title="وضع المطوّر مفعّل — كل البوابات مفتوحة وسرعات PRO متاحة"
         >
           <span className="w-1.5 h-1.5 rounded-full bg-[#F2CA6B]" aria-hidden="true" />
@@ -986,7 +993,7 @@ export function TopBar({
           the settings gear off-screen at 360px), so phones/tablets get
           the floating entry below instead. Same handlers, same gates. */}
       {isDevIdentity && (
-        <span className="hidden xl:flex items-center gap-1 shrink-0">
+        <span className="hidden 2xl:flex items-center gap-1 shrink-0">
           <button
             type="button"
             data-no-fullscreen="true"
@@ -1039,7 +1046,7 @@ export function TopBar({
         exactly like the inline group; normal players never see it. */}
     {isDevIdentity && (
       <div
-        className="xl:hidden fixed left-[max(0.5rem,env(safe-area-inset-left))] bottom-[calc(92px+env(safe-area-inset-bottom))] z-30"
+        className="2xl:hidden fixed left-[max(0.5rem,env(safe-area-inset-left))] bottom-[calc(92px+env(safe-area-inset-bottom))] z-30"
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget)) {
             setDevMenuOpen(false);
