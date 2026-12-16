@@ -687,10 +687,29 @@ function computeStaffingUncached(
     }
   }
 
+  // V3.422 owner defect: all-or-nothing left citizens unemployed
+  // beside a vacant workplace (needs 3, only 2 free = nobody seated).
+  // The remainder now forms a partial crew in the highest-priority
+  // unstaffed slot: seated and paid as real workers, while production
+  // still requires the full crew (staffedSlots unchanged).
+  const partialSlots = new Map<string, number>();
+  if (remainingWorkers > 0) {
+    const target = candidates.find(
+      (c) => !staffedSlots.has(makeSlotKey(c.cubeId, c.slot))
+    );
+    if (target) {
+      const crew = Math.min(remainingWorkers, target.workersNeeded);
+      partialSlots.set(makeSlotKey(target.cubeId, target.slot), crew);
+      totalWorkersEmployed += crew;
+      remainingWorkers -= crew;
+    }
+  }
+
   return {
     totalWorkersNeeded,
     totalWorkersEmployed,
     staffedSlots,
+    partialSlots,
   };
 }
 

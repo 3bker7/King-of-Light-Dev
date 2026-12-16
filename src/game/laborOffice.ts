@@ -120,14 +120,16 @@ export function getStaffedWorkplaceSlots(
       const def = THEMES[entry.themeId];
       if (def.workers <= 0) continue;
       const slotKey = makeSlotKey(cube.id, entry.slot);
-      if (!staffing.staffedSlots.has(slotKey)) continue;
+      const partial = staffing.partialSlots?.get(slotKey) ?? 0;
+      if (!staffing.staffedSlots.has(slotKey) && partial <= 0) continue;
+      const crewSize = staffing.staffedSlots.has(slotKey) ? def.workers : partial;
       result.push({
         cubeId: cube.id,
         slot: entry.slot,
         themeId: entry.themeId,
         slotKey,
-        slotWage: (WAGE_BY_THEME[entry.themeId] ?? 0) * def.workers,
-        crewSize: def.workers,
+        slotWage: (WAGE_BY_THEME[entry.themeId] ?? 0) * crewSize,
+        crewSize,
         wagePerWorker: WAGE_BY_THEME[entry.themeId] ?? 0,
       });
     }

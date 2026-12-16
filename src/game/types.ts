@@ -3477,4 +3477,7 @@ export interface StaffingStatus {
   totalWorkersNeeded: number;
   totalWorkersEmployed: number;
   staffedSlots: Set<string>;
+  /** V3.422 partial crew per slot key: seated+paid, production still
+   * requires the full crew in staffedSlots. */
+  partialSlots?: Map<string, number>;
 }
