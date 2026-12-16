@@ -3894,9 +3894,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setResetSignal((n) => n + 1);
       setSettingsModalOpen(false);
     }
-    // On failure (tampered/missing) the modal stays open so its
-    // integrity warning is what the player sees.
+    // On failure (tampered/missing/write-failed) the modal stays
+    // open so its warning is what the player sees; nothing was
+    // applied, so the current kingdom is untouched (V3.345).
     refreshGoldenMeta();
+    return res.status;
   };
 
   const handleCloseLevel2Modal = () => {

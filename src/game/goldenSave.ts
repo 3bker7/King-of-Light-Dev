@@ -79,7 +79,8 @@ export type AutoGoldenResult =
 export type RestoreGoldenResult =
   | { status: 'restored'; meta: GoldenSaveMeta; save: PersistedSaveData }
   | { status: 'missing' }
-  | { status: 'tampered' };
+  | { status: 'tampered' }
+  | { status: 'write-failed' };
 
 function computeGoldenIntegrity(record: GoldenSaveRecord): string {
   const rest: Record<string, unknown> = {
@@ -230,6 +231,11 @@ export function maybeAutoGoldenSave(
  * path simulates no offline gap for the time the snapshot waited) and
  * is returned for immediate in-session hydration. The golden slot is
  * left intact — restoring never consumes the safety net.
+ *
+ * The write must LAND before anything is applied (V3.345): if the
+ * rolling-save write fails, the restore is refused as
+ * 'write-failed' and no payload is handed back, so the caller can
+ * never announce a restore that a reload would silently undo.
  */
 export function restoreGoldenSave(now: number): RestoreGoldenResult {
   const res = readGoldenSave();
@@ -242,8 +248,7 @@ export function restoreGoldenSave(now: number): RestoreGoldenResult {
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify(restoredSave));
   } catch {
-    // The in-session hydration below still applies the restore; the
-    // next rolling autosave rewrites the key from live state anyway.
+    return { status: 'write-failed' };
   }
   const { kind, gameDay, totalMonths, savedAt } = res.record;
   return {

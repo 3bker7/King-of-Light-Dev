@@ -160,6 +160,7 @@ export const CURATED = [
   'tests/v3342-citizen-food-need-variety-effect-test.ts',
   'tests/v3343-material-market-request-storage-cap-test.ts',
   'tests/v3344-level2-grant-xp-transition-test.ts',
+  'tests/v3345-shadow-exception-golden-restore-write-test.ts',
 ];
 
 function allLegacy() {

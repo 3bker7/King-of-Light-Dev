@@ -19,7 +19,7 @@ import {
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.344', `version stamped V3.313 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.345', `version stamped V3.313 (${GAME_VERSION})`);
 
 const NOW = Date.UTC(2026, 11, 15, 12); // 2026-12-15
 const loginDays = Array.from({ length: 21 }, (_, i) =>

@@ -97,7 +97,11 @@ export interface GraphicsQualityView {
  * description that can drift. It declares what each tier really
  * does, that manual pins the tier, how a phone starts, and the
  * floor: no tier deletes buildings/citizens/textures or touches
- * gameplay/economy, and shadows exist at every tier.
+ * gameplay/economy, and shadows exist at every tier — with the
+ * one declared exception (V3.345): when the device renders in
+ * software instead of a graphics card (software GL), WorldEngine
+ * disables shadows entirely, so every tier line names that case
+ * instead of promising shadows unconditionally.
  */
 export function graphicsQualityView(
   mode: QualityMode,
@@ -106,11 +110,13 @@ export function graphicsQualityView(
   const s = qualityTierSettings(tier);
   const manual = mode !== 'auto';
   const ornamentsOff = !s.godRays && !s.clothWaves && !s.weather && !s.particles && !s.pennantSway;
+  const shadowException =
+    'إلا لو جهازك بيرسم بالبرمجيات بدل كارت الشاشة، ساعتها الظلال بتتوقف خالص عشان اللعبة تفضل خفيفة.';
   const tierLine = ornamentsOff
-    ? 'المنخفض (الخفيف) بيوقف أشعة الشمس الزخرفية وتموّج القماش والطقس والجسيمات واهتزاز الرايات، والظلال أخف — لكنها موجودة.'
+    ? `المنخفض (الخفيف) بيوقف أشعة الشمس الزخرفية وتموّج القماش والطقس والجسيمات واهتزاز الرايات، والظلال أخف — لكنها موجودة. ${shadowException}`
     : tier === 1
-      ? 'المتوسط: كل المؤثرات شغالة، والظلال أخف وبتتحدث أبطأ من العالي.'
-      : 'العالي: كل المؤثرات شغالة والظلال بأعلى وضوح.';
+      ? `المتوسط: كل المؤثرات شغالة، والظلال أخف وبتتحدث أبطأ من العالي. ${shadowException}`
+      : `العالي: كل المؤثرات شغالة والظلال بأعلى وضوح. ${shadowException}`;
   return {
     mode,
     tier,

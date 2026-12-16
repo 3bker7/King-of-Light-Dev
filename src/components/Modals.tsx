@@ -370,7 +370,7 @@ interface SettingsModalProps {
   /** True when a golden record exists but failed its integrity check. */
   goldenTampered: boolean;
   onPinGolden: () => boolean;
-  onRestoreGolden: () => void;
+  onRestoreGolden: () => string;
   /** Signed-in Google identity from the online layer (null = guest). */
   accountUser?: OnlineWorldUser | null;
   /** True while the world sign-out is in flight. */
@@ -845,7 +845,12 @@ export function SettingsModal({
                   type="button"
                   data-no-fullscreen="true"
                   onClick={() => {
-                    onRestoreGolden();
+                    const status = onRestoreGolden();
+                    setGoldenPinError(
+                      status === 'write-failed'
+                        ? STRINGS.modals.goldenRestoreWriteFailed
+                        : null
+                    );
                     setConfirmingGoldenRestore(false);
                   }}
                   className="flex-1 py-2 px-3 rounded-xl bg-[#C44536] hover:bg-[#AA382B] text-white text-xs font-extrabold transition-colors"
