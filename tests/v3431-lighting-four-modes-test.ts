@@ -1,0 +1,24 @@
+// V3.431 four lighting modes + lamp every 6 lands, by execution.
+import { readFileSync } from 'node:fs';
+import { evaluateSkyState } from '../src/world3d/skyCycle';
+import { computeStreetLampPlacements } from '../src/world3d/streetLamps';
+import { createFreshGameState, gameReducer } from '../src/game/gameState';
+import { createSeededRng } from '../src/game/rng';
+import { GAME_VERSION } from '../src/game/updateGuard';
+let fail=0;const ok=(c:boolean,n:string,x?:unknown)=>{if(c)console.log('PASS -',n);else{fail++;console.log('FAIL -',n,x);}};
+ok(/^V3\.\d+$/.test(GAME_VERSION),'version',GAME_VERSION);
+const h=(x:number)=>x*3600;
+const night=evaluateSkyState(h(4.3)),noon=evaluateSkyState(h(12)),dawn=evaluateSkyState(h(5.75)),dusk=evaluateSkyState(h(18.25));
+ok(night.darkness===1&&night.isNight&&night.lampGlow===1,'04:18 full night + lamps on',night.darkness);
+ok(noon.darkness===0&&!noon.isNight&&noon.lampGlow===0,'noon day lamps off');
+ok(dawn.darkness>0&&dawn.darkness<1,'sunrise transition',dawn.darkness);
+ok(dusk.darkness>0&&dusk.darkness<1,'sunset transition',dusk.darkness);
+ok(night.sunIntensity<noon.sunIntensity&&night.starOpacity>0.5,'night darker + stars');
+const lands=Array.from({length:12},(_,i)=>({id:i,row:Math.floor(i/4),col:i%4,owner:'player',isRocky:false,themeId:null,secondThemeId:null}));
+const lamps:any=computeStreetLampPlacements(lands as never);
+ok(Array.isArray(lamps)&&lamps.length===2,'lamp every 6 lands: 12->2',lamps?.length);
+ok(readFileSync('docs/lighting-discussion-2026-12-16.md','utf8').includes('Flow'),'lighting doc honest about Flow');
+const T=Date.UTC(2026,11,16,12);let s:any=createFreshGameState(T,11,createSeededRng(11));
+for(let i=0;i<60;i++)s=gameReducer(s,{type:'TICK',now:T+i*1000} as never);
+ok(s.citizens.length>0,'1-min sim alive');
+if(fail)process.exit(1);console.log('ALL PASS');
