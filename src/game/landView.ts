@@ -74,6 +74,9 @@ export interface LandOwnershipPricePurchaseView {
   bankAskPrice: number | null;
   bankHeldMonths: number | null;
   villageLoyaltyDays: number | null;
+  /** V3.404: said before paying — buildable land or resource only. */
+  buildableAr: string;
+  resourceOnly: boolean;
 }
 
 export function landOwnershipPricePurchaseView(
@@ -166,7 +169,23 @@ export function landOwnershipPricePurchaseView(
       : `التمويل دلوقتي مش مكفي: خزنتك وصمام قصر الشعب مع بعض ناقصهم ${formatGoldAmountAr(plan.shortfall)}، فالشراء هيترفض كله من غير خصم جزئي. الاستصناع ما بيمولش أرض أبدًا.`
     : `التمويل لو بقت قابلة للشراء: خزنتك ذهب وفضة الأول، وبعدها صمام قصر الشعب — متاح منه دلوقتي ${formatGoldAmountAr(valveRoom)} — والاستصناع ما بيمولش أرض أبدًا، والنقص بيرفض الشراء كله من غير خصم جزئي.`;
 
+  const resourceOnly =
+    cube?.naturalFeature === 'forest' ||
+    cube?.naturalFeature === 'sea' ||
+    cube?.themeId === 'forest' ||
+    cube?.themeId === 'sea';
+  const buildableAr = !cube
+    ? ''
+    : cube.naturalFeature === 'forest' || cube.themeId === 'forest'
+      ? 'أرض مورد بس: غابة لقطع الخشب، ما يتبنيش عليها بيت ولا مبنى.'
+      : cube.naturalFeature === 'sea' || cube.themeId === 'sea'
+        ? 'أرض مورد بس: بحر لصيد السمك، ما يتبنيش عليه بيت ولا مبنى — الكوبري بس يعدي فوقه.'
+        : cube.themeId
+          ? 'الأرض دي عليها مبنى قائم، مش أرض فاضية للبناء.'
+          : 'أرض فاضية قابلة للبناء بعد الشراء.';
+
   const linesAr: string[] = [
+    buildableAr,
     `الملك: خريطة المملكة ${GRID_SIZE}×${GRID_SIZE} = ${state.cubes.length} أرض، منهم ${playerPlots} ملكك (جواهم ${privatePlots} ملكية خاصة لمواطنين) و${neutralPlots} محايدة (جواهم ${villagePlots} قرية مستقلة) و${bankPlots} عند بنك الشعب. ${ownerAr}`,
     `السعر: سعر الأرض حساب مسافة إداري، مش عرض وطلب ولا تفاوض: أساسه ${CUBE_PURCHASE_BASE_COST} ذهب وبيزيد ${Math.round(CUBE_DISTANCE_PRICE_STEP * 100)}٪ مع كل خطوة بعد عن القصر وبيتقرب لأقرب ${CUBE_PRICE_ROUND_STEP}. الأرض دي على بعد ${distanceToPalace} خطوة من القصر. ${priceAr} مفيش بائع مسمى، والفلوس بتتسوى لقصر الشعب.`,
     purchasable
@@ -207,5 +226,7 @@ export function landOwnershipPricePurchaseView(
     bankAskPrice,
     bankHeldMonths,
     villageLoyaltyDays: cube?.isVillage ? cube.villageLoyaltyDays : null,
+    buildableAr,
+    resourceOnly,
   };
 }

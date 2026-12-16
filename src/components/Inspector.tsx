@@ -1335,12 +1335,14 @@ export function Inspector({
   const landCard = (cube: Cube) => {
     const landView = landOwnershipPricePurchaseView(state, cube.id);
     return (
-      <div className="p-2 rounded-lg bg-white/70 border border-[#D8C9A3] text-[11px] font-bold text-[#4F3F2B] space-y-1">
-        <div className="font-extrabold">{landView.titleAr}</div>
-        {landView.linesAr.map((line) => (
-          <div key={line}>{line}</div>
-        ))}
-      </div>
+      <details className="p-2 rounded-lg bg-white/70 border border-[#D8C9A3] text-[11px] font-bold text-[#4F3F2B]">
+        <summary className="cursor-pointer font-extrabold">تفاصيل الأرض</summary>
+        <div className="mt-1.5 space-y-1">
+          {landView.linesAr.map((line) => (
+            <div key={line}>{line}</div>
+          ))}
+        </div>
+      </details>
     );
   };
 
@@ -1474,6 +1476,11 @@ export function Inspector({
             سعر الاستخدام ربع سعر الأرض المكافئة ({getLandEquivalentPrice(state.cubes, cube)} ذهب) = {cubePrice} ذهب، ويبدأ العمل بعد الشراء بعمالك.
           </p>
         )}
+        {/* V3.404: before paying, say plainly buildable or resource
+            only, with coordinates row,column like every refusal. */}
+        <p className="text-[11px] font-extrabold text-[#8A5F12]">
+          أرض ({cube.row + 1}،{cube.col + 1}) — {landFunding.buildableAr}
+        </p>
         {cube.isRocky && (
           <div className="flex items-center gap-1.5 p-2 rounded-lg bg-[#EFE4CC] border border-[#D4C29A] text-[11px] font-extrabold text-[#4F3F2B]">
             <Mountain className="w-3.5 h-3.5 text-[#6F5C43] shrink-0" />

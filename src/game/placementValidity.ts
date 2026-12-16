@@ -71,8 +71,18 @@ export function placementRefusalMessage(
       return themeId === 'palace'
         ? STRINGS.toasts.palaceExists
         : STRINGS.toasts.levelLocked(THEMES[themeId].unlockLevel);
-    case 'occupied':
+    case 'occupied': {
+      // V3.404 owner/Instinct: name the real occupant — a house on
+      // sea water or a bought forest is not «مبنى آخر».
+      const occupant = cube.themeId ?? cube.secondThemeId;
+      if (occupant === 'sea' || cube.naturalFeature === 'sea')
+        return 'دي ماء بحر — ما يتبنيش عليها بيت ولا مبنى، الكوبري بس هو اللي يعدي فوقها';
+      if (occupant === 'forest' || cube.naturalFeature === 'forest')
+        return 'دي غابة مورد خشب — أرض مورد بس، ما يتبنيش عليها بيت ولا مبنى';
+      if (occupant)
+        return `الأرض دي مشغولة بـ${STRINGS.themes[occupant].name} — ما ينفعش مبنى تاني فوقه`;
       return STRINGS.toasts.occupiedPlacement;
+    }
     case 'private_owned':
       return STRINGS.toasts.privateOwnedPlacement;
     case 'not_owned':

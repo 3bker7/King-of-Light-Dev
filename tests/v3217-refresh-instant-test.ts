@@ -54,7 +54,7 @@ check('lib has no raf-gated reload', !/scheduler\.raf\(/.test(lib));
 check('fallback wait is zero', refresh.REFRESH_FALLBACK_MS === 0);
 const html = read('index.html');
 check('boot fallback reloads without frame wait',
-  html.includes('location.reload()') && !/requestAnimationFrame\(function \(\) \{ requestAnimationFrame/.test(html));
+  html.includes('location.replace(u.toString())') && !/requestAnimationFrame\(function \(\) \{ requestAnimationFrame/.test(html));
 check('boot fallback has no 120ms delay', !html.includes('setTimeout(go, 120)'));
 const btn = read('src/components/LoadingRefreshButton.tsx');
 check('button fires on touchstart/pointerdown (press, not click release)',

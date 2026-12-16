@@ -39,7 +39,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
   else { failures++; console.error(`  FAIL — ${label}`, extra ?? ''); }
 }
 
-ok(GAME_VERSION === 'V3.403', `version stamped V3.337 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.404', `version stamped V3.337 (${GAME_VERSION})`);
 ok(CUBE_PURCHASE_BASE_COST === 30 && CUBE_DISTANCE_PRICE_STEP === 0.15 &&
   CUBE_PRICE_ROUND_STEP === 5 && GRID_SIZE === 12 &&
   BULK_BUY_MAX_CUBES === 20 && PALACE_CONSTRUCTION_RESERVE === 500 &&
@@ -199,7 +199,7 @@ ok(fresh.cubes.every(
 let sim: GameState = fresh;
 for (let i = 0; i < 60; i += 1) sim = gameReducer(sim, { type: 'TICK' });
 const simView = landOwnershipPricePurchaseView(sim, plain.id);
-ok(sim.population === sim.citizens.length && simView.linesAr.length === 5 &&
+ok(sim.population === sim.citizens.length && simView.linesAr.length === 6 &&
   sim.satisfaction === 92 && simView.playerPlots === 12,
   '60 ticks keep population === citizens and the view truthful',
   { population: sim.population, citizens: sim.citizens.length, satisfaction: sim.satisfaction });
@@ -209,7 +209,7 @@ ok(sim.population === sim.citizens.length && simView.linesAr.length === 5 &&
 // on the funding plan — never treasury gold alone again.
 const inspector = readFileSync(new URL('../src/components/Inspector.tsx', import.meta.url), 'utf8');
 ok(inspector.includes('landOwnershipPricePurchaseView(state, cube.id)') &&
-  inspector.includes('landView.titleAr') &&
+  inspector.includes('تفاصيل الأرض') &&
   inspector.includes('landView.linesAr.map') &&
   inspector.includes("selectedCube.owner === 'neutral' || selectedCube.owner === 'bank'") &&
   inspector.includes('disabled={!landFunding.fundingOk}') &&

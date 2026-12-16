@@ -27,7 +27,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.403', `version stamped V3.315 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.404', `version stamped V3.315 (${GAME_VERSION})`);
 ok(LABOR_WAITING_BONUS_PER_MONTH === 2
   && LABOR_REPLACEMENT_THRESHOLD === 15
   && LABOR_TENURE_BONUS_MAX === 15,

@@ -221,6 +221,7 @@ export const CURATED = [
   'tests/v3401-share-success-named-test.ts',
   'tests/v3402-entry-short-text-test.ts',
   'tests/v3403-side-return-panel-test.ts',
+  'tests/v3404-sea-forest-resource-land-test.ts',
 ];
 
 function allLegacy() {

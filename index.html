@@ -83,11 +83,38 @@
           // the SAME tick as the press — no animation-frame wait,
           // no timer. A busy main thread stretched those waits to
           // seconds before the reload even started.
-          try { location.reload(); } catch (e) { restore(); return; }
+          // V3.404 owner hang: plain reload can serve the same
+          // cached index/chunk pair that failed to mount. Navigate
+          // cache-busted so a fresh index + bundle are fetched.
+          try {
+            var u = new URL(location.href);
+            u.searchParams.set('refresh', String(Date.now()));
+            location.replace(u.toString());
+          } catch (e) { restore(); return; }
           // Still here => reload never happened; re-arm the button.
           setTimeout(restore, 3000);
         }
         if (btn) { btn.addEventListener('touchstart', startRefresh, {passive:true}); btn.addEventListener('pointerdown', startRefresh); btn.addEventListener('click', startRefresh); }
+        // V3.404 owner hang («مش بتفتح بقالها كتير»): if React has
+        // not replaced this fallback in 8s, the bundle failed to
+        // mount (stale cached chunk after a deploy). Auto-retry
+        // ONCE cache-busted; if it still hangs, say so plainly and
+        // leave the refresh button armed — never hang silently.
+        setTimeout(function () {
+          if (!document.getElementById('boot-fallback')) return;
+          var retried = false;
+          try { retried = sessionStorage.getItem('noor:boot-retry') === '1'; } catch (e) {}
+          if (!retried) {
+            try { sessionStorage.setItem('noor:boot-retry', '1'); } catch (e) {}
+            var note = document.getElementById('boot-note');
+            if (note) note.textContent = 'التحميل اتأخر — بنعيد المحاولة تلقائيًا بنسخة جديدة…';
+            startRefresh();
+          } else {
+            var note2 = document.getElementById('boot-note');
+            if (note2) note2.textContent = 'التحميل واقف — اضغط ريفريش، ولو فضل واقف اتأكد من النت وجرّب تاني.';
+            try { sessionStorage.removeItem('noor:boot-retry'); } catch (e) {}
+          }
+        }, 8000);
       })();
     </script>
     <script type="module" src="/src/main.tsx"></script>

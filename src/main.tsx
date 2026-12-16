@@ -24,6 +24,9 @@ declare global {
 }
 
 const root = createRoot(document.getElementById('root')!);
+// V3.404: bundle mounted — clear the boot watchdog's one-retry flag
+// so a future hang gets its own automatic retry.
+try { sessionStorage.removeItem('noor:boot-retry'); } catch { /* best effort */ }
 const units: Record<string, boolean> = {};
 
 // One real tip for this opening, from the kingdom's actual saved
