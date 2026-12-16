@@ -61,6 +61,6 @@ for (const c of cases) {
     `component availability is the same unified check for ${c.root}`);
 }
 
-ok(GAME_VERSION === 'V3.343', `version stamped V3.292 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.344', `version stamped V3.292 (${GAME_VERSION})`);
 console.log(`v3246 ${pass}/${pass + fail}`);
 if (fail) process.exit(1);

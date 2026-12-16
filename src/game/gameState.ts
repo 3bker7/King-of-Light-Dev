@@ -2955,6 +2955,19 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       };
     }
   }
+  // V3.344 (ChatGPT review, proven by execution): reaching level 2
+  // by XP — personal-goal claim, open-goal claim, or land-expansion
+  // XP — raised state.level to 2 without firing the level-2 grant,
+  // which only the objectives path paid in-step; the grant then
+  // waited for a reload (hydrate migration) or the «فحص» button.
+  // The grant now fires on the actual 1 -> 2 transition in this
+  // same step, whichever path caused it. Idempotent by the grant
+  // record, so the objectives path, hydrate and «فحص» can never
+  // double-pay; a pre-existing level-2 state is untouched here
+  // (hydrate/«فحص» remain its retroactive paths).
+  if (state.level === 1 && next.level === 2) {
+    next = ensureLevel2Grant(next);
+  }
   // V3.96 transaction bridge: EVERY action (production tick, sale,
   // transport, monthly settlement inside TICK) reconciles the one
   // inventory authority before the state is observable again.
