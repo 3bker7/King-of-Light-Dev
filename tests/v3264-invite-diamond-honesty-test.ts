@@ -1,4 +1,4 @@
-// V3.367 — the invite-code system ended (referral link replaced
+// V3.368 — the invite-code system ended (referral link replaced
 // it): typing records nothing, old pending codes end unconverted,
 // legacy ready rewards pay once, diamonds stay a recorded grant
 // balance, not a spendable currency yet.
@@ -12,7 +12,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.367', `version stamped V3.367 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.368', `version stamped V3.368 (${GAME_VERSION})`);
 
 const T = Date.UTC(2026, 11, 16, 12);
 const fresh = () => {

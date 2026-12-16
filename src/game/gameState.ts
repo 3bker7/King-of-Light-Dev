@@ -4454,7 +4454,22 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
     }
     case 'PLACE_THEME': {
       const cube = state.cubes[action.cubeId];
-      if (!cube) return state;
+      if (!cube) {
+        // V3.368: no plot under the tap — named refusal, no silence,
+        // no deduction.
+        return {
+          ...state,
+          toasts: appendToasts(state.toasts, [
+            createToast(
+              'ما اتبناش حاجة — ضغطتك ما وقعتش على قطعة أرض. انقر قطعة من أرضك لوضع المبنى.',
+              'warning',
+              undefined,
+              'placement-refusal'
+            ),
+          ]),
+          pendingAudioCue: makeCue('error'),
+        };
+      }
 
       const theme = THEMES[action.themeId];
       // Board queue #2: the gold gate is no longer the treasury
@@ -4646,7 +4661,20 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
 
     case 'PLACE_THEME_WITH_LAND': {
       const cube = state.cubes[action.cubeId];
-      if (!cube) return state;
+      if (!cube) {
+        return {
+          ...state,
+          toasts: appendToasts(state.toasts, [
+            createToast(
+              'ما اتبناش حاجة — ضغطتك ما وقعتش على قطعة أرض. انقر قطعة من أرضك لوضع المبنى.',
+              'warning',
+              undefined,
+              'placement-refusal'
+            ),
+          ]),
+          pendingAudioCue: makeCue('error'),
+        };
+      }
 
       const theme = THEMES[action.themeId];
 

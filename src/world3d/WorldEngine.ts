@@ -4875,6 +4875,12 @@ export class WorldEngine {
       const cellId = this.raycastCellAtClient(e.clientX, e.clientY);
       if (cellId !== null) {
         this.onCubeClick(cellId);
+      } else if (this.latestState?.activeBuildTheme) {
+        // V3.368: a placement tap that hits no plot is still an
+        // attempt — report it (cubeId -1) so the player hears why
+        // nothing was built instead of silence (Instinct: house on
+        // (12,11), no acceptance, no refusal, no change).
+        this.onCubeClick(-1);
       }
     }
   };

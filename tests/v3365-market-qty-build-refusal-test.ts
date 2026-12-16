@@ -1,4 +1,4 @@
-// V3.367 — Instinct defects on V3.363: (1) market quantity
+// V3.368 — Instinct defects on V3.363: (1) market quantity
 // typing 300 became «0», 241/250 became «2» silently; (2) one
 // generic build-refusal line for three different plots; mill
 // refused where bakery fit; (3) tool stayed armed after refusal
@@ -19,7 +19,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.367', `version stamped V3.367 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.368', `version stamped V3.368 (${GAME_VERSION})`);
 
 // (1) Exact typed quantities survive; max named; publish blocked.
 for (const typed of [300, 241, 250]) {

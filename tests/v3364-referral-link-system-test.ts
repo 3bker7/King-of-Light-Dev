@@ -1,4 +1,4 @@
-// V3.367 — referral link system replaces the invite code
+// V3.368 — referral link system replaces the invite code
 // (Ahmed 2026-12-16). Exact table: inviter 10 diamonds + 3 gold
 // per citizen; invitee 20 diamonds + Pharaonic pack + 500 gold
 // + 3 gold per citizen. Registration automatic on first
@@ -25,7 +25,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.367', `version stamped V3.367 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.368', `version stamped V3.368 (${GAME_VERSION})`);
 ok(REFERRAL_RULES_PUBLISHED === false
   && REFERRAL_DAILY_CAP === 10
   && REFERRAL_INVITER_REWARD.diamonds === 10

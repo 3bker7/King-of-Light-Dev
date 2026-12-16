@@ -1,4 +1,4 @@
-// V3.367 — Instinct on V3.365: wheat-farm alert remedy «ابنِ
+// V3.368 — Instinct on V3.365: wheat-farm alert remedy «ابنِ
 // طاحونة» opened the build menu, then Escape found the mill tool
 // armed. Proven by execution of the wiring: handleFixHint armed
 // the producer immediately (and a layer behind the menu ate the
@@ -14,7 +14,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.367', `version stamped V3.367 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.368', `version stamped V3.368 (${GAME_VERSION})`);
 
 const app = readFileSync('src/App.tsx', 'utf8');
 
