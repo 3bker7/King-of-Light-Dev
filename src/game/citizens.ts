@@ -63,12 +63,14 @@ import { sanitizeConversationLogOnHydrate } from './conversations';
 import { sanitizePriorsOnHydrate } from './priors';
 import { sanitizeRoyalMemoryOnHydrate } from './royalMemory';
 import { sanitizeSkillsOnHydrate } from './skills';
+import { EMPIRE_ORIGIN, sanitizeCitizenOrigin } from './citizenOrigin';
 import type { KingdomCulturePressure } from './personality';
 import type {
   Citizen,
   CitizenAttrKey,
   CitizenAttrs,
   CitizenMovementRecord,
+  CitizenOrigin,
   Cube,
   PoliceRecord,
   PoliceRecordKind,
@@ -729,6 +731,10 @@ export function generateInitialCitizens(
     }
   }
 
+  // V3.350: founders have no documented mother kingdom — empire
+  // origin by Ahmed's ruling, never an invented country/king/coords.
+  for (const c of citizens) c.origin = { ...EMPIRE_ORIGIN };
+
   distributeWealth(citizens, initialCitizenWealth);
 
   return { citizens, nextCitizenId: nextId };
@@ -736,6 +742,9 @@ export function generateInitialCitizens(
 
 export interface ReconcileVisaArrival {
   name: string;
+  /** V3.350: documented mother-kingdom origin carried by the visa
+   *  snapshot; sanitized here, absent/forged = empire origin. */
+  origin?: CitizenOrigin;
   gender: 'm' | 'f';
   ageMonths: number;
   attributes: CitizenAttrs;
@@ -990,6 +999,9 @@ export function reconcileCitizens(input: ReconcileInput): ReconcileResult {
         ? Math.trunc(c.preferredVenueCubeId)
         : null,
     parentIds: c.parentIds ? ([c.parentIds[0], c.parentIds[1]] as [number, number]) : null,
+    // V3.350: origin snapshot survives reconcile, whitelist-cleaned;
+    // absent (pre-V3.350) stays empire, never becomes born_here.
+    origin: sanitizeCitizenOrigin(c.origin, { maxMonth: totalMonths }),
   }));
   let nextId = Math.max(
     input.nextCitizenId,
@@ -1100,6 +1112,9 @@ export function reconcileCitizens(input: ReconcileInput): ReconcileResult {
         housingRequestMonth: totalMonths,
         marriedMonth: null,
         lastVisaMonth: Math.min(totalMonths, Math.trunc(arrival.lastVisaMonth)),
+        origin: sanitizeCitizenOrigin(arrival.origin, {
+          maxMonth: totalMonths,
+        }),
       });
       newArrivalIds.add(id);
       cvsFiledCount += 1;
@@ -1155,6 +1170,8 @@ export function reconcileCitizens(input: ReconcileInput): ReconcileResult {
         cvFiledMonth: null,
         housingRequestMonth: null,
         marriedMonth: null,
+        // V3.350: the birth event itself is the proof — born here.
+        origin: { kind: 'born_here', birthMonth: totalMonths },
       };
       // V5 Prompt 5 Element 2: Both parents record 'child_born' memory
       const birthMemory = {
@@ -1502,8 +1519,31 @@ export function reconcileCitizens(input: ReconcileInput): ReconcileResult {
     const stampDay = Math.max(1, Math.floor(input.currentDay));
     for (let i = 0; i < list.length; i++) {
       if (newArrivalIds.has(list[i].id)) {
-        list[i] = { ...list[i], arrivedDay: stampDay };
+        const origin = sanitizeCitizenOrigin(list[i].origin, {
+          maxMonth: totalMonths,
+          maxDay: stampDay,
+        });
+        list[i] = {
+          ...list[i],
+          arrivedDay: stampDay,
+          // V3.350: a local arrival with no documented source is
+          // empire origin; a documented visa origin keeps its
+          // snapshot and gains the real entry day.
+          origin:
+            origin.kind === 'documented' && origin.enteredDay == null
+              ? { ...origin, enteredDay: stampDay }
+              : origin,
+        };
       }
+    }
+  }
+
+  // V3.350: arrivals created by this call without a documented
+  // origin (local growth) are empire origin even when the caller
+  // omitted currentDay; births already carry born_here.
+  for (let i = 0; i < list.length; i++) {
+    if (newArrivalIds.has(list[i].id) && !list[i].origin) {
+      list[i] = { ...list[i], origin: { ...EMPIRE_ORIGIN } };
     }
   }
 
@@ -1931,6 +1971,13 @@ export function sanitizeCitizensOnHydrate(
       // collapses to nothing (absent), a real one keeps at
       // most 50 moves, valid kinds/reasons and a 0..1 boredom.
       movementRecord: sanitizeMovementRecordOnHydrate(raw.movementRecord),
+      // V3.350: origin survives save/load through its whitelist;
+      // a pre-V3.350 record has none and loads as empire origin —
+      // nobody's origin changes and nobody becomes born_here.
+      origin: sanitizeCitizenOrigin(raw.origin, {
+        maxMonth: safeTotalMonths,
+        maxDay: (safeTotalMonths + 1) * 31,
+      }),
     });
   }
 

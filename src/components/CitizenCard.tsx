@@ -25,6 +25,7 @@ import { formatCitizenCardSkills } from '../game/skills';
 import { getInheritanceReceivedBy } from '../game/inheritance';
 import { citizenFoodNeedVarietyEffectView, citizenSatisfactionView, formatCitizenCardNeeds } from '../game/needs';
 import { citizenWageAmbitionView } from '../game/payroll';
+import { citizenOriginView } from '../game/citizenOrigin';
 import { DEFECTION_STAGE_AR } from '../game/defection';
 import { formatWorkplaceNameAr } from '../game/workplaceNaming';
 import {
@@ -105,6 +106,11 @@ export function CitizenCard({
 
   const personalityView = registryCitizen
     ? formatCitizenCardPersonality(registryCitizen)
+    : null;
+
+  // V3.350: mother nationality / origin, from the recorded snapshot.
+  const originView = registryCitizen
+    ? citizenOriginView(registryCitizen)
     : null;
 
   const needsView =
@@ -672,6 +678,22 @@ export function CitizenCard({
               لا مال مسجلًا باسمه في سجل المواطنين
             </span>
           </div>
+        </div>
+      )}
+
+      {/* V3.350: الأصل والجنسية — born here / documented mother
+          kingdom (country, her king, her coordinates) / من الإمبراطورية */}
+      {originView && (
+        <div className="p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1.5 text-xs font-bold text-[#4F3F2B]">
+          <div className="flex items-center gap-1.5 text-[#6F5C43]">
+            <Compass className="w-3.5 h-3.5 text-[#8A5F12] shrink-0" />
+            <span>{originView.titleAr}</span>
+          </div>
+          {originView.linesAr.map((line) => (
+            <div key={line} className="leading-snug">
+              {line}
+            </div>
+          ))}
         </div>
       )}
 

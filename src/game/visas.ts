@@ -9,7 +9,8 @@ import { recordPopulationCauses } from './family';
 import { purseAdd } from './silver';
 import { pathEffects } from './pathMemory';
 import { readyDefectionHouseholds } from './defection';
-import type { Citizen, CitizenAttrs, GameState } from './types';
+import type { Citizen, CitizenAttrs, CitizenOrigin, GameState } from './types';
+import { sanitizeCitizenOrigin } from './citizenOrigin';
 import { chebyshevWorldDistance } from '../net/worldSpawn';
 import {
   MAX_VISA_APPLICATIONS_PER_MONTH,
@@ -74,7 +75,12 @@ export function sanitizeCitizenSnapshot(
       ? Math.min(MAX_VISA_CARRIED_WEALTH, Math.max(0, Math.floor(raw.wealth)))
       : 0;
 
+  // V3.350: only a fully documented origin rides the snapshot;
+  // forged/partial origin is dropped (arrival still proceeds and
+  // lands as empire origin), never clamped into a fake country.
+  const origin = sanitizeCitizenOrigin(raw?.origin);
   return {
+    ...(origin.kind === 'documented' ? { origin } : {}),
     name: sanitizeDisplayText(raw?.name, 'مواطن مسافر', 32),
     gender: raw?.gender === 'f' ? 'f' : 'm',
     ageMonths: safeAge,
@@ -289,7 +295,29 @@ export function applyVisaDepartureLocally(
   }
 
   const carriedWealth = safeWealth - VISA_FEE_GOLD;
+  // V3.350: the snapshot carries the mother-kingdom origin. A citizen
+  // with a documented origin keeps it across moves (historical
+  // snapshot); a citizen born here (or of unknown origin) departing
+  // from this kingdom carries THIS kingdom as his documented origin
+  // — only when her real name, king and coordinates are on record,
+  // never invented defaults.
+  const priorOrigin = sanitizeCitizenOrigin(citizen.origin);
+  const senderOrigin: CitizenOrigin | undefined =
+    priorOrigin.kind === 'documented'
+      ? priorOrigin
+      : state.kingdomNameAr && state.rulerName && state.myWorldPos
+        ? sanitizeCitizenOrigin({
+            kind: 'documented',
+            countryNameAr: state.kingdomNameAr,
+            kingNameAr: state.rulerName,
+            wx: state.myWorldPos.wx,
+            wy: state.myWorldPos.wy,
+            enteredDay: null,
+            entryMethod: 'visa',
+          })
+        : undefined;
   const snapshot = sanitizeCitizenSnapshot({
+    ...(senderOrigin?.kind === 'documented' ? { origin: senderOrigin } : {}),
     name: citizen.name,
     gender: citizen.gender,
     ageMonths: ageYears(citizen, totalMonths),
@@ -407,6 +435,7 @@ export function applyVisaArrivalsLocally(
     currentDay: state.day,
     visaArrivals: sanitized.map((s) => ({
       name: s.name,
+      origin: s.origin,
       gender: s.gender,
       ageMonths: s.ageMonths,
       attributes: s.attributes,

@@ -17,7 +17,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.349', `version stamped V3.292 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.350', `version stamped V3.292 (${GAME_VERSION})`);
 
 const T = Date.UTC(2026, 11, 15, 12);
 const reward = { coins: 3, goldPerCitizen: 3, silverPerCitizen: 0, goldFlat: 300 };

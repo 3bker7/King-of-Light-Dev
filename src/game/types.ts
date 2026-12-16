@@ -1318,6 +1318,34 @@ export interface ConversationRecord {
  */
 export type BourseHistoryMap = Partial<Record<TradedResourceKey, number[]>>;
 
+/**
+ * V3.350 (احمد, 2026-12-16): a citizen's mother nationality / origin,
+ * recorded once from the real path that brought him here and never
+ * rewritten afterwards (a historical snapshot: the mother kingdom
+ * later changing its king, name or place does not change it).
+ * - born_here: born in our kingdom (the birth event itself).
+ * - documented: arrived by visa from a named mother kingdom — her
+ *   country name, her king's name and her coordinates as they stood
+ *   at arrival.
+ * - empire_unknown: founder / legacy save / local arrival with no
+ *   documented source. Ahmed's ruling: shown as «من الإمبراطورية»;
+ *   no country, king or coordinates are invented for him, and the
+ *   absence of arrivedDay is never read as born here.
+ */
+export type CitizenOrigin =
+  | { kind: 'born_here'; birthMonth: number }
+  | {
+      kind: 'documented';
+      countryNameAr: string;
+      kingNameAr: string;
+      wx: number;
+      wy: number;
+      kingdomUid?: string;
+      enteredDay?: number | null;
+      entryMethod: 'visa';
+    }
+  | { kind: 'empire_unknown' };
+
 export interface Citizen {
   id: number;
   name: string;
@@ -1441,6 +1469,9 @@ export interface Citizen {
   // founder (a lifelong resident). Drives the pro-rated first
   // advance: a newcomer cannot harvest a full 125% advance and
   // defect the same week. Hydrate default: absent.
+  // V3.350: absence of arrivedDay proves nothing about origin
+  // (founder / pre-field arrival / born here) — origin is the
+  // separate CitizenOrigin snapshot, never inferred from this.
   arrivedDay?: number | null;
   // NoorBrain link study S4: his own move history (moves +
   // last-move year per kind + accumulated boredom). Absent =
@@ -1448,6 +1479,9 @@ export interface Citizen {
   // system, behind movementLayerEnabled; the proposal seam
   // reads it, never writes it. Hydrate default: absent.
   movementRecord?: CitizenMovementRecord;
+  /** V3.350: mother nationality / origin snapshot (see CitizenOrigin).
+   *  Absent on pre-V3.350 saves = empire_unknown, never born_here. */
+  origin?: CitizenOrigin;
 }
 
 /** One man's own move history (S4). The kinds are Movement.ts's
@@ -1682,6 +1716,8 @@ export interface DepartureRecord {
   readonly parentIds: readonly number[];
   readonly childrenCount: number;
   readonly wasMarried: boolean;
+  /** V3.350: origin snapshot frozen at departure. Absent on older records. */
+  readonly origin?: CitizenOrigin;
 }
 
 export interface DeceasedRecord {
@@ -1720,6 +1756,8 @@ export interface DeceasedRecord {
   // Absent on records written before this fix — those books stay thin
   // and are never backfilled with invented history.
   readonly lifeSummary?: DeceasedLifeSummary;
+  /** V3.350: origin snapshot frozen at death. Absent on older records. */
+  readonly origin?: CitizenOrigin;
 }
 
 /**

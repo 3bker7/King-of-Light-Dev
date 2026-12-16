@@ -165,6 +165,7 @@ export const CURATED = [
   'tests/v3347-housing-stale-job-priority-test.ts',
   'tests/v3348-trade-goal-seller-uid-test.ts',
   'tests/v3349-family-formation-partner-view-test.ts',
+  'tests/v3350-citizen-origin-nationality-test.ts',
 ];
 
 function allLegacy() {

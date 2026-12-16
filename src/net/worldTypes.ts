@@ -1,5 +1,6 @@
 import type {
   CitizenAttrs,
+  CitizenOrigin,
   PriceMap,
   TradedResourceKey,
   TradeVolumeMap,
@@ -164,6 +165,13 @@ export interface EmbassyPaymentDoc {
 
 export interface CitizenSnapshot {
   name: string;
+  /** V3.350: documented mother-kingdom origin snapshot carried by the
+   *  visa (country, her king, her coordinates at departure). The
+   *  published Firestore rules do not accept this field yet, so the
+   *  grant transaction strips it from the stored document and the
+   *  receiver rebuilds it from the sender's published kingdom record
+   *  (worldKingdoms/{fromUid}) — see worldVisas.ts. */
+  origin?: CitizenOrigin;
   gender: 'm' | 'f';
   ageMonths: number;
   attributes: CitizenAttrs;

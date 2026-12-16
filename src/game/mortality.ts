@@ -10,6 +10,7 @@ import {
   sanitizeTraitsOnHydrate,
 } from './personality';
 import { sanitizeWardrobeOnHydrate } from './wardrobe';
+import { sanitizeCitizenOrigin } from './citizenOrigin';
 import type {
   Citizen,
   CitizenClassId,
@@ -71,9 +72,15 @@ export function freezeDeceasedRecord(record: DeceasedRecord): DeceasedRecord {
           opinionOfKing: record.lifeSummary.opinionOfKing,
         })
       : undefined;
+  // V3.350: the origin snapshot freezes with the record.
+  const frozenOrigin =
+    record.origin !== undefined
+      ? Object.freeze(sanitizeCitizenOrigin(record.origin))
+      : undefined;
   return Object.freeze({
     ...record,
     parentIds: frozenParents,
+    ...(frozenOrigin !== undefined ? { origin: frozenOrigin } : {}),
     ...(frozenOutfits !== undefined ? { estateOutfits: frozenOutfits } : {}),
     ...(frozenLife !== undefined ? { lifeSummary: frozenLife } : {}),
   });
@@ -374,6 +381,11 @@ export function sanitizeEternalRecordOnHydrate(
         ...(deathDetailAr !== undefined ? { deathDetailAr } : {}),
         ...(estateOutfits !== undefined ? { estateOutfits } : {}),
         ...(lifeSummary !== undefined ? { lifeSummary } : {}),
+        // V3.350: origin re-validated on load; absent on older
+        // records stays absent (empire when read), never invented.
+        ...(rec.origin !== undefined
+          ? { origin: sanitizeCitizenOrigin(rec.origin) }
+          : {}),
       })
     );
   }
@@ -788,6 +800,10 @@ export function processDeaths<S extends MortalityStateSlice>(
       // traits, defining memories, class journey and final opinion,
       // before the living object is removed and they are lost forever.
       lifeSummary: buildLifeSummary(citizen),
+      // V3.350: his origin snapshot is frozen into the record.
+      origin: sanitizeCitizenOrigin(citizen.origin, {
+        maxMonth: totalMonths,
+      }),
     });
 
     newDeaths.push(record);
@@ -1096,6 +1112,10 @@ export function buildDepartureRecord(
       citizen.spouseId !== null ||
       (typeof citizen.marriedMonth === 'number' &&
         Number.isFinite(citizen.marriedMonth)),
+    // V3.350: his origin snapshot travels into the departure record.
+    origin: sanitizeCitizenOrigin(citizen.origin, {
+      maxMonth: totalMonths,
+    }),
   };
 }
 
@@ -1220,6 +1240,9 @@ export function sanitizeDepartureRecordOnHydrate(
           ? Math.trunc(rec.childrenCount)
           : 0,
       wasMarried: rec.wasMarried === true,
+      ...(rec.origin !== undefined
+        ? { origin: sanitizeCitizenOrigin(rec.origin) }
+        : {}),
     });
   }
 

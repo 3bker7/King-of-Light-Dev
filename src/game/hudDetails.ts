@@ -14,6 +14,7 @@ import {
   WEIGHT_WATER,
 } from './constants';
 import { HUNGER_AVG_SCORE_THRESHOLD } from './needs';
+import { citizenOriginCounts } from './citizenOrigin';
 import { arrearsSatisfactionPenalty, getHouseCapacity } from './people';
 import {
   DEFECTION_MAX_HOUSEHOLDS_EXIT_PER_MONTH,
@@ -838,6 +839,10 @@ export interface CivilRegistryView {
   staleJobRecords: number;
   homeless: number;
   deceasedRetained: number;
+  /** V3.350 origin statistics; the three sum exactly to living. */
+  originBornHere: number;
+  originDocumented: number;
+  originEmpire: number;
   linesAr: string[];
 }
 
@@ -874,6 +879,7 @@ export function civilRegistryView(
   const pensioners = citizens.filter((c) => age(c) >= 65).length;
   const homeless = citizens.filter((c) => c.homeCubeId === null).length;
   const deceasedRetained = state.eternalRecord?.length ?? 0;
+  const originCounts = citizenOriginCounts(citizens);
   const linesAr = [
     `السجل فيه ${living} مواطن حي، وكل واحد له اسم وعمر وعيلة وسكن وحالة عمل في بطاقته. عدد السكان اللي فوق هو نفس عدد الأحياء دول، مش رقم لوحده.`,
     `العيلة: ${households} أسرة، ${married} متزوج من شريك حي، و${children} طفل تحت ١٨ سنة. بطاقة المواطن بتوري الزوج أو الزوجة والأب والأم والأولاد بروابط حقيقية، والوالد أو الابن المتوفى بيظهر من سجل المتوفين.`,
@@ -881,6 +887,7 @@ export function civilRegistryView(
     homeless > 0
       ? `السكن: ${homeless} بلا سكن مسجل، ودول محتاجين بيوت؛ الباقي مسجل لهم سكن في بطاقتهم.`
       : 'السكن: كل الأحياء مسجل لهم سكن في بطاقتهم.',
+    `الأصل والجنسية: ${originCounts.bornHere} من مواليد مملكتنا، و${originCounts.documented} وافد بتأشيرة من دولة أم مسجلة باسمها وملكها وإحداثياتها في بطاقته، و${originCounts.empire} من الإمبراطورية (أصلهم الأول مش مسجل عندنا، فمش بننسب لهم دولة من عندنا). التلاتة مجموعهم ${originCounts.total} وهو عدد الأحياء نفسه.`,
     `المتوفون مش في قائمة الأحياء: لهم سجل منفصل فيه ${deceasedRetained} قيد محفوظ دلوقتي، وبيحتفظ بآخر ${MAX_ETERNAL_RECORD_ENTRIES} قيد بس، فالأقدم من كده بيتمسح ومش بيتحسب في الرقم.`,
     'حدود السجل: ده سجل اللعبة للمواطنين، مش بطاقة رقم قومي ولا وثيقة حكومية. وشخصيات طاقم القصر اللي بتشوفها ممكن ما يكونش لها قيد مواطن، فمش داخلة في عدد الأحياء.',
   ];
@@ -906,6 +913,9 @@ export function civilRegistryView(
     staleJobRecords: employment.staleRecords,
     homeless,
     deceasedRetained,
+    originBornHere: originCounts.bornHere,
+    originDocumented: originCounts.documented,
+    originEmpire: originCounts.empire,
     linesAr,
   };
 }

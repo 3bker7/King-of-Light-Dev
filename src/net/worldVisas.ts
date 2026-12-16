@@ -2,6 +2,7 @@ import {
   sanitizeCitizenSnapshot,
   VISA_FEE_GOLD,
 } from '../game/visas';
+import { sanitizeCitizenOrigin } from '../game/citizenOrigin';
 import {
   clampSharedVisaWealth,
   MAX_SHARED_VISA_CARRIED_WEALTH,
@@ -67,7 +68,15 @@ export async function grantVisaTransaction(
     return { ok: false, errorAr: 'وجهة السفر غير صالحة' };
   }
 
-  const sanitized = sanitizeCitizenSnapshot(input.snapshot);
+  const fullSnapshot = sanitizeCitizenSnapshot(input.snapshot);
+  // V3.350: published Firestore rules whitelist the stored snapshot
+  // keys exactly (name/gender/ageMonths/attributes/wealth) — storing
+  // origin would be rejected and break shared visas. Strip it from
+  // the document; the receiver rebuilds the documented origin from
+  // the sender's published worldKingdoms record. Declared limit: a
+  // preserved earlier foreign origin cannot cross the network yet,
+  // so the receiver records the immediate sending kingdom.
+  const { origin: _strippedOrigin, ...sanitized } = fullSnapshot;
   if (!sharedVisaWealthAllowed(sanitized.wealth)) {
     return {
       ok: false,
@@ -148,7 +157,7 @@ export async function receiveGrantedVisas(
   const services = await getFirebaseServices();
   if (!services) return [];
 
-  const { collection, doc, getDocs, limit, query, runTransaction, where } =
+  const { collection, doc, getDoc, getDocs, limit, query, runTransaction, where } =
     await import('firebase/firestore');
 
   const q = query(
@@ -201,7 +210,37 @@ export async function receiveGrantedVisas(
           snapshot: sanitized,
         } satisfies ReceivedVisaItem;
       });
-      if (item) received.push(item);
+      if (item) {
+        // V3.350: rebuild the documented mother-kingdom origin from
+        // the sender's PUBLISHED kingdom record (name, king,
+        // coordinates as published at receipt). A missing/invalid
+        // record never blocks the arrival — the citizen lands with
+        // empire origin instead of an invented country.
+        if (item.snapshot.origin?.kind !== 'documented' && item.fromUid) {
+          try {
+            const kingdomSnap = await getDoc(
+              doc(services.db, 'worldKingdoms', item.fromUid)
+            );
+            if (kingdomSnap.exists()) {
+              const k = kingdomSnap.data() as Record<string, unknown>;
+              const origin = sanitizeCitizenOrigin({
+                kind: 'documented',
+                countryNameAr: k.nameAr,
+                kingNameAr: k.rulerName,
+                wx: k.wx,
+                wy: k.wy,
+                kingdomUid: item.fromUid,
+                enteredDay: null,
+                entryMethod: 'visa',
+              });
+              if (origin.kind === 'documented') item.snapshot.origin = origin;
+            }
+          } catch {
+            // Origin enrichment is best-effort; arrival proceeds.
+          }
+        }
+        received.push(item);
+      }
     } catch {
       // Skip contested/transient doc; next poll can retry safely
     }
