@@ -5251,7 +5251,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         ...applied.state,
         cubes: nextCubes,
         toasts: appendToasts(state.toasts, [
-          createToast(STRINGS.toasts.cubePurchased, 'success'),
+          createToast(`اتشرت أرض (${cube.row + 1}،${cube.col + 1}) بـ${price} ذهب — حدود المملكة وسعت`, 'success', undefined, 'action-success'),
           ...(fundingNote ? [createToast(fundingNote, 'info' as const)] : []),
         ]),
         pendingAudioCue: makeCue('build'),
@@ -5324,7 +5324,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           check.uniqueIds.includes(c.id) ? check.workingCubes[c.id] : c
         ),
         toasts: appendToasts(state.toasts, [
-          createToast(successMsg, 'success'),
+          createToast(successMsg, 'success', undefined, 'action-success'),
           ...(fundingNote ? [createToast(fundingNote, 'info' as const)] : []),
         ]),
         pendingAudioCue: makeCue('build'),
@@ -5436,7 +5436,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             bought.length === 1
               ? `تم شراء أرض واحدة بمبلغ ${totalSpent} ذهب`
               : `تم شراء ${bought.length} أراضٍ بمبلغ ${totalSpent} ذهب`,
-            'success'
+            'success', undefined, 'action-success'
           )
         );
         if (fundingNotes.length > 0) {

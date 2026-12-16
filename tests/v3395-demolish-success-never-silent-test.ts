@@ -1,4 +1,4 @@
-// V3.395 — a successful building demolish answers by name.
+// V3.396 — a successful building demolish answers by name.
 // Proven by execution before the fix: demolishing the founding
 // farm removed it with no demolish toast at all (only an unrelated
 // objective toast), while bridge demolish already announced.
@@ -16,7 +16,7 @@ const check = (name: string, cond: boolean, extra = '') => {
   else { fail++; console.log('FAIL -', name, extra); }
 };
 
-check('version stamp V3.395', GAME_VERSION === 'V3.395', GAME_VERSION);
+check('version stamp V3.396', GAME_VERSION === 'V3.396', GAME_VERSION);
 
 const T = Date.UTC(2026, 11, 16, 12);
 const fresh: any = createFreshGameState(T, 11, createSeededRng(11));
