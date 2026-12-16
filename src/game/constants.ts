@@ -1359,6 +1359,19 @@ export const CATEGORY_THEMES: Record<ThemeCategory, ThemeId[]> = (() => {
   for (const def of Object.values(THEMES)) {
     if (def.category !== null) lists[def.category].push(def.id);
   }
+  // V3.397 (Instinct on V3.395): the mill card sat 13th in food,
+  // below the long menu explanation and tall material cards, so a
+  // player hunting «طاحونة» never saw it in food or industry. The
+  // bread chain leads its home section in chain order — wheat
+  // farm, mill, bakery — every other building keeps its place.
+  const breadChain: ThemeId[] = ['wheat_farm', 'mill', 'bakery'];
+  lists.food.sort((a, b) => {
+    const rank = (id: ThemeId) => {
+      const i = breadChain.indexOf(id);
+      return i === -1 ? breadChain.length : i;
+    };
+    return rank(a) - rank(b);
+  });
   return lists;
 })();
 

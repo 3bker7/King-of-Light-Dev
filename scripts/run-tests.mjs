@@ -213,6 +213,8 @@ export const CURATED = [
   'tests/v3394-bridge-any-terrain-merge-test.ts',
   'tests/v3395-demolish-success-never-silent-test.ts',
   'tests/v3396-land-buy-success-named-test.ts',
+  'tests/v3397-bridge-success-named-test.ts',
+  'tests/v3397-mill-card-in-food-test.ts',
 ];
 
 function allLegacy() {

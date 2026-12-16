@@ -1,4 +1,4 @@
-// V3.396 — a successful land purchase names the plot and price.
+// V3.397 — a successful land purchase names the plot and price.
 // Proven by execution before the fix: buying plot (8,12) for 13
 // gold and then (7,12) for 14 both answered only the generic
 // «تم شراء أرض جديدة وتوسيع حدود المملكة» — no plot, no price,
@@ -16,7 +16,7 @@ const check = (name: string, cond: boolean, extra = '') => {
   else { fail++; console.log('FAIL -', name, extra); }
 };
 
-check('version stamp V3.396', GAME_VERSION === 'V3.396', GAME_VERSION);
+check('version stamp V3.397', GAME_VERSION === 'V3.397', GAME_VERSION);
 
 const T = Date.UTC(2026, 11, 16, 12);
 const fresh: any = createFreshGameState(T, 11, createSeededRng(11));

@@ -15,7 +15,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.396', `version stamped V3.368 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.397', `version stamped V3.368 (${GAME_VERSION})`);
 
 const card = readFileSync('src/components/MaterialRequirementsCard.tsx', 'utf8');
 const level1 = card.slice(

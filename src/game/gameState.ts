@@ -4517,9 +4517,10 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         gold: state.gold - def.cost,
         bridges,
         toasts: appendToasts(state.toasts, [
+          // V3.397: success names plot and exact cost, never merges.
           createToast((verdict.joinsBridgeIds?.length ?? 0) > 0
-            ? `اتبنى ${def.nameAr} واتصل بالكوبري المجاور كهيكل واحد — الناس هتعبر عليه`
-            : `اتبنى ${def.nameAr} — الناس هتعبر عليه`, 'success'),
+            ? `اتبنى ${def.nameAr} في أرض (${cube.row + 1}،${cube.col + 1}) بـ${def.cost} ذهب واتصل بالكوبري المجاور كهيكل واحد — الناس هتعبر عليه`
+            : `اتبنى ${def.nameAr} في أرض (${cube.row + 1}،${cube.col + 1}) بـ${def.cost} ذهب — الناس هتعبر عليه`, 'success', undefined, 'action-success'),
         ]),
         pendingAudioCue: makeCue('build'),
       };

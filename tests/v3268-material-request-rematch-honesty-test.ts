@@ -22,7 +22,7 @@ type Rematch = (state: GameState) => {
   fulfilled: Array<{ id: string }>;
   messagesAr: string[];
 };
-check('version stamped V3.292', GAME_VERSION === 'V3.396', GAME_VERSION);
+check('version stamped V3.292', GAME_VERSION === 'V3.397', GAME_VERSION);
 const rematch = (materialRequests as unknown as { rematchOpenMaterialRequests?: Rematch })
   .rematchOpenMaterialRequests;
 check('periodic rematch function exists', typeof rematch === 'function');
