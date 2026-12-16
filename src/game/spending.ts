@@ -1708,9 +1708,10 @@ export function runCitizenSpending(
           )[0];
         if (!shop) break;
 
-        // Money movement mirrors applyLeisureSpend exactly: 30% sink to
-        // the palace, 70% to the shop owner (private) or treasury (royal),
-        // all through the audited transferGold — no gold is minted.
+        // Money movement: the seller keeps the whole price since
+        // V3.121 (retailSellerShare), so the palace sink is zero;
+        // the price goes to the shop owner (private) or treasury
+        // (royal) through the audited transfers — no gold is minted.
         const spend = clothingPrice;
         const ownerShare = retailSellerShare(spend);
         const sinkShare = spend - ownerShare;
@@ -1735,8 +1736,13 @@ export function runCitizenSpending(
           if (ownerExists && shop.ownerId !== null) {
             if (shop.ownerId !== cid) {
               nextSlice = transferCitizenToCitizenExact(nextSlice, cid, shop.ownerId!, ownerShare).state;
+              privateOwnerGains += ownerShare;
             }
-            privateOwnerGains += ownerShare;
+            // V3.378: buying from his OWN shop transfers nothing —
+            // the seller share stays in his wallet, so it is not a
+            // private-owner gain (the food path already records 0).
+            // Counting it inflated privateOwnerGains by a share that
+            // never moved, while the view rightly says no money moves.
           } else {
             const txRev = transferSilverExact(nextSlice, {
               from: 'citizens',
@@ -1764,7 +1770,9 @@ export function runCitizenSpending(
         if (shop.ownerId !== null && shop.ownerId !== cid) bookShopSale(shop.cubeId, ownerShare);
         store.clothes -= 1;
         nextChains.totals.clothesSoldToCitizens += 1;
-        totalCitizenSpent += spend;
+        // V3.378: own-shop — only the palace fee (zero since V3.121)
+        // left his wallet; the full price is not citizen spending.
+        totalCitizenSpent += shop.ownerId === cid ? sinkShare : spend;
         stats.leisureSink += sinkShare;
 
         // The bought outfit goes on the citizen's back immediately. A
@@ -1802,8 +1810,8 @@ export function runCitizenSpending(
 
     // ── Chain Step 3, chain-plan element 5 (leather → shoes): the
     // SECOND shelf — shoes. The same shops, the same deterministic
-    // order, the same money movement as outfits (30% palace sink,
-    // 70% owner/treasury), the same live-price rule (the shoes price
+    // order, the same money movement as outfits (whole price to
+    // owner/treasury, palace zero), the same live-price rule (the shoes price
     // of the day, derivedShoesPrice) and the same reserve. A citizen
     // buys only when he has no wearable shoes — shoes are a need
     // renewed by wear, not a monthly luxury drain. One pair at a time:
@@ -1851,8 +1859,13 @@ export function runCitizenSpending(
           if (ownerExists && shop.ownerId !== null) {
             if (shop.ownerId !== cid) {
               nextSlice = transferCitizenToCitizenExact(nextSlice, cid, shop.ownerId!, ownerShare).state;
+              privateOwnerGains += ownerShare;
             }
-            privateOwnerGains += ownerShare;
+            // V3.378: buying from his OWN shop transfers nothing —
+            // the seller share stays in his wallet, so it is not a
+            // private-owner gain (the food path already records 0).
+            // Counting it inflated privateOwnerGains by a share that
+            // never moved, while the view rightly says no money moves.
           } else {
             const txRev = transferSilverExact(nextSlice, {
               from: 'citizens',
@@ -1880,7 +1893,7 @@ export function runCitizenSpending(
         if (shop.ownerId !== null && shop.ownerId !== cid) bookShopSale(shop.cubeId, ownerShare);
         store.shoes -= 1;
         nextChains.totals.shoesSoldToCitizens += 1;
-        totalCitizenSpent += spend;
+        totalCitizenSpent += shop.ownerId === cid ? sinkShare : spend;
         stats.leisureSink += sinkShare;
 
         // The bought pair goes on the citizen's feet immediately.

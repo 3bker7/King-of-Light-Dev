@@ -194,6 +194,7 @@ export const CURATED = [
   'tests/v3375-ledger-reconciliation-gap-test.ts',
   'tests/v3376-trade-never-silent-test.ts',
   'tests/v3377-buy-materials-never-silent-test.ts',
+  'tests/v3378-clothing-own-shop-gains-test.ts',
 ];
 
 function allLegacy() {

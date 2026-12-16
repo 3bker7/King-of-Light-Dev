@@ -27,7 +27,7 @@ const ok = (c: boolean, n: string, extra = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, extra));
 };
 
-ok(GAME_VERSION === 'V3.377', 'version stamped V3.362', GAME_VERSION);
+ok(GAME_VERSION === 'V3.378', 'version stamped V3.362', GAME_VERSION);
 
 const base = {
   isOnline: true, busy: false, developerMarketBlocked: false,
