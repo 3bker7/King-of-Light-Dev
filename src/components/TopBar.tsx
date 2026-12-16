@@ -58,6 +58,7 @@ import { STRINGS } from '../game/strings';
 import type { GameState } from '../game/types';
 import type { CloudSyncStatus, OnlineWorldUser } from '../net/worldTypes';
 import { clampHeaderOffset, compactHeaderNumber, HEADER_OFFSET_KEY } from './headerLayout';
+import { topBarEscapeLayer } from './topBarEscape';
 import { FpsChip } from './perf';
 import { ResourceIcon } from './ResourceIcon';
 import { kingdomStars } from '../game/hudDetails';
@@ -102,6 +103,11 @@ interface TopBarProps {
   onOpenAdminConsole?: () => void;
   /** PRO from the account's subscription doc / promo PRO (App computes it with the real clock). */
   accountProActive?: boolean;
+  /** V3.440: App owns the single Escape listener/order (V3.371 law);
+      TopBar only reports whether a local menu is open and closes
+      its topmost layer when App bumps the signal. */
+  onMenuOpenChange?: (open: boolean) => void;
+  menuCloseSignal?: number;
 }
 
 /**
@@ -237,6 +243,8 @@ export function TopBar({
   onDeveloperModeChange,
   onOpenAdminConsole,
   accountProActive = false,
+  onMenuOpenChange,
+  menuCloseSignal = 0,
 }: TopBarProps) {
   const ownFps = useFpsSampler(fpsProp === undefined);
   const fps = fpsProp !== undefined ? fpsProp : ownFps;
@@ -282,6 +290,38 @@ export function TopBar({
     const id = window.setInterval(refresh, 5000);
     return () => window.clearInterval(id);
   }, []);
+  // V3.440 Instinct V3.439: crown/search still covered live —
+  // the lg-band right-[64px] competed with max-2xl:right-[8px]
+  // and cascade order differs between installers, so the offset
+  // lost on Cloudflare. Bands are now disjoint (max-lg vs
+  // lg..<2xl): no competing right utility in either band.
+  // V3.440 Instinct: Escape did not close the pause/side menu (its
+  // state is local here, invisible to App's Escape stack), and the
+  // open side menu then blocked the search button. App keeps the
+  // single Escape listener and order (V3.371 law): TopBar reports
+  // "a local menu is open" and, on App's close signal, closes
+  // exactly its topmost layer — one press, one layer.
+  const topBarMenuOpen = topBarEscapeLayer({
+    proStubOpen, devMenuOpen, speedMenuOpen,
+    fpsMenuOpen, clockTipOpen, sideMenuOpen,
+  }) !== null;
+  useEffect(() => { onMenuOpenChange?.(topBarMenuOpen); },
+    [topBarMenuOpen, onMenuOpenChange]);
+  useEffect(() => {
+    if (menuCloseSignal <= 0) return;
+    const layer = topBarEscapeLayer({
+      proStubOpen, devMenuOpen, speedMenuOpen,
+      fpsMenuOpen, clockTipOpen, sideMenuOpen,
+    });
+    if (layer === 'pro') setProStubOpen(false);
+    else if (layer === 'dev') setDevMenuOpen(false);
+    else if (layer === 'speed') setSpeedMenuOpen(false);
+    else if (layer === 'fps') setFpsMenuOpen(false);
+    else if (layer === 'clock') setClockTipOpen(false);
+    else if (layer === 'side') setSideMenuOpen(false);
+    // Signal-only: layer states are read fresh at signal change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [menuCloseSignal]);
   const lastSaveLabel = formatLastSaveAr(
     lastSavedAt ?? state.lastSavedAt,
     cloudSyncStatus
@@ -579,7 +619,7 @@ export function TopBar({
           whole cluster left of the rail (64px = 56px rail + 8px gap)
           in that band; below lg the rail is the bottom bar and the
           right-edge anchor is correct. */}
-      <div className="shrink-0 max-2xl:fixed max-2xl:top-[68px] max-sm:portrait:top-[110px] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:top-[82px] max-2xl:right-[max(0.5rem,env(safe-area-inset-right))] [@media(min-width:1024px)_and_(max-width:1535px)]:right-[64px] max-2xl:z-30 max-2xl:flex max-2xl:flex-col max-2xl:items-end max-2xl:gap-1.5 2xl:contents">
+      <div className="shrink-0 max-2xl:fixed max-2xl:top-[68px] max-sm:portrait:top-[110px] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:top-[82px] max-lg:right-[max(0.5rem,env(safe-area-inset-right))] [@media(min-width:1024px)_and_(max-width:1535px)]:right-[64px] max-2xl:z-30 max-2xl:flex max-2xl:flex-col max-2xl:items-end max-2xl:gap-1.5 2xl:contents">
         <button
           type="button"
           onClick={() => setSideMenuOpen((prev) => !prev)}

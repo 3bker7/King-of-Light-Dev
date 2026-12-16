@@ -22,7 +22,7 @@ ok(dock.includes('lg:hidden h-[56px]'), 'below lg rail is bottom bar');
 ok(topBar.includes('[@media(min-width:1024px)_and_(max-width:1535px)]:right-[64px]'),
   'side cluster anchored left of rail at lg..<2xl');
 // Below lg the right-edge anchor remains (no rail on the right there).
-ok(topBar.includes('max-2xl:right-[max(0.5rem,env(safe-area-inset-right))]'),
+ok(topBar.includes('max-lg:right-[max(0.5rem,env(safe-area-inset-right))]'),
   'right-edge anchor kept below lg');
 // Search panel already clears the rail the same way.
 ok(dock.includes('lg:right-[64px]'), 'search panel clears rail at lg+');

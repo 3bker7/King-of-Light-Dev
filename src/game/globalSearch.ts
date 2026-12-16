@@ -3,6 +3,7 @@
 import { THEMES } from './constants';
 import { STRINGS } from './strings';
 import type { ThemeCategory, ThemeId, TradedResourceKey } from './types';
+import { BRIDGE_DEFS, type Bridge, type BridgeKind } from './bridges';
 
 export type SearchMenuId = 'objectives' | 'advisor' | 'bank' | 'bourse' | 'stock' | 'settings' | 'kingdom';
 export type SearchResult =
@@ -10,11 +11,14 @@ export type SearchResult =
   | { kind: 'resource'; resource: TradedResourceKey; labelAr: string; hintAr: string }
   | { kind: 'citizen'; citizenId: number; labelAr: string; hintAr: string }
   | { kind: 'land'; cubeId: number; labelAr: string; hintAr: string }
-  | { kind: 'menu'; menuId: SearchMenuId; labelAr: string; hintAr: string };
+  | { kind: 'menu'; menuId: SearchMenuId; labelAr: string; hintAr: string }
+  | { kind: 'bridge'; bridgeKind: BridgeKind; labelAr: string; hintAr: string }
+  | { kind: 'bridgeSegment'; cubeId: number; labelAr: string; hintAr: string };
 
 export interface SearchContext {
   citizens?: ReadonlyArray<{ id: number; name: string; jobAr?: string }>;
   cubes?: ReadonlyArray<{ id: number; row: number; col: number; owner: string; themeId: string | null }>;
+  bridges?: ReadonlyArray<Bridge>;
 }
 
 export function normalizeSearchText(s: string): string {
@@ -37,11 +41,11 @@ const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys
 export function searchEverything(query: string, limit = 12, ctx?: SearchContext): SearchResult[] {
   const q = normalizeSearchText(query);
   if (!q) return [];
-  const scored: Array<{ r: SearchResult; score: number }> = [];
-  const add = (r: SearchResult, hay: string) => {
+  const scored: Array<{ r: SearchResult; score: number; priority: number }> = [];
+  const add = (r: SearchResult, hay: string, priority = 1) => {
     const h = normalizeSearchText(hay);
     const i = h.indexOf(q);
-    if (i >= 0) scored.push({ r, score: i === 0 ? 0 : 1 });
+    if (i >= 0) scored.push({ r, score: i === 0 ? 0 : 1, priority });
   };
   for (const [id, def] of Object.entries(THEMES)) {
     const themeId = id as ThemeId;
@@ -65,7 +69,25 @@ export function searchEverything(query: string, limit = 12, ctx?: SearchContext)
     add({ kind: 'land', cubeId: cube.id, labelAr: label, hintAr: cube.themeId ? 'أرضك — عليها مبنى' : 'أرضك الفاضية' },
       `${label} ارض ${cube.row + 1} ${cube.col + 1}`);
   }
+  // V3.440 Instinct live V3.438: search found no «كوبري/جسر» at
+  // all — bridges are not building themes, so they were invisible
+  // to search and an existing bridge could not be reached to
+  // demolish it. Existing segments first (press opens the land
+  // panel with «اهدم الكوبري»), then the two build options
+  // (press arms the bridge tool).
+  for (const b of ctx?.bridges ?? []) {
+    const cube = (ctx?.cubes ?? []).find((c) => c.row === b.row && c.col === b.col);
+    if (!cube) continue;
+    const def = BRIDGE_DEFS[b.kind];
+    const label = `${def.nameAr} (صف ${b.row + 1}، عمود ${b.col + 1})`;
+    add({ kind: 'bridgeSegment', cubeId: cube.id, labelAr: label, hintAr: 'كوبري مبني — يفتح لوحته والهدم' },
+      `${label} كوبري كبري جسر bridge ${b.kind} ${b.row + 1} ${b.col + 1}`, 0);
+  }
+  for (const def of Object.values(BRIDGE_DEFS)) {
+    add({ kind: 'bridge', bridgeKind: def.kind, labelAr: def.nameAr, hintAr: `ابنِه — ${def.cost} ذهب` },
+      `${def.nameAr} كوبري كبري جسر bridge ${def.kind}`);
+  }
   for (const m of MENUS) add({ kind: 'menu', menuId: m.menuId, labelAr: m.labelAr, hintAr: m.hintAr }, `${m.labelAr} ${m.keys}`);
-  return scored.sort((a, b) => a.score - b.score || a.r.labelAr.localeCompare(b.r.labelAr, 'ar'))
+  return scored.sort((a, b) => a.priority - b.priority || a.score - b.score || a.r.labelAr.localeCompare(b.r.labelAr, 'ar'))
     .slice(0, limit).map((x) => x.r);
 }

@@ -762,6 +762,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const [stockOpen, setStockOpen] = useState(false);
   const [searchPanelOpen, setSearchPanelOpen] = useState(false);
   const [searchOpenSignal, setSearchOpenSignal] = useState(0);
+  const [searchCloseSignal, setSearchCloseSignal] = useState(0);
+  const [topBarMenuOpen, setTopBarMenuOpen] = useState(false);
+  const [topBarMenuCloseSignal, setTopBarMenuCloseSignal] = useState(0);
   // V3.427: return button tracks every large panel, not only three.
   const prevExtraPanelsRef = useRef({ advisorOpen: false, bankOpen: false, bourseOpen: false, settingsOpen: false, notificationsOpen: false, stockOpen: false, hudDetail: null as typeof hudDetail, marketOpen: false, embassyOpen: false, sharedOpen: false, worldMapOpen: false, designsOpen: false, searchOpen: false });
   useEffect(() => {
@@ -2158,7 +2161,17 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      if (
+      if (searchPanelOpen) {
+        // V3.440: search panel is topmost (z-70); Escape closes it
+        // first and leaves the tool/panel underneath for the next
+        // press. BuildDock owns the panel state, App owns order.
+        setSearchCloseSignal((n) => n + 1);
+      } else if (topBarMenuOpen) {
+        // V3.440: side/pause/speed/FPS/PRO menus live in TopBar;
+        // it reports open state and closes its topmost layer on
+        // this signal. One press, one layer, single listener.
+        setTopBarMenuCloseSignal((n) => n + 1);
+      } else if (
         infoTheme !== null &&
         activeBuildTheme === null &&
         openBuildCategory === null &&
@@ -2280,6 +2293,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     adminConsoleOpen,
     awayReport,
     stockOpen,
+    searchPanelOpen,
+    topBarMenuOpen,
   ]);
 
   // Cancel active build theme if materials (Level 2+) drop below its
@@ -4261,6 +4276,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           refreshGoldenMeta();
           setSettingsModalOpen(true);
         }}
+        onMenuOpenChange={setTopBarMenuOpen}
+        menuCloseSignal={topBarMenuCloseSignal}
       />
 
       {hudDetail && (
@@ -4418,7 +4435,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       {/* Main Viewport: Desktop RTL Right=56px Icon Rail + Full-Bleed Map; Mobile Full-Bleed Map + 56px Bottom Icon Bar */}
       <div className="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden relative">
         {/* Desktop Icon Rail sits on the RIGHT in RTL; Mobile Icon Bar renders via flex order at bottom */}
-        <div className="order-2 lg:order-1 flex shrink-0">
+        <div className="order-2 lg:order-1 flex shrink-0 relative z-40">
           <BuildDock
             gold={state.gold + (state.treasurySilver ?? 0) / 100}
             level={mainObjectiveLevel}
@@ -4459,10 +4476,18 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               }
             }}
             citizens={state.citizens}
+            bridges={state.bridges ?? []}
             onSearchOpenChange={setSearchPanelOpen}
             searchOpenSignal={searchOpenSignal}
+            searchCloseSignal={searchCloseSignal}
             onSearchCitizen={(id) => { setSelectedCitizenId(id); setSelectedCubeId(null); }}
-            onSearchLand={(cubeId) => { setSelectedCubeId(cubeId); setSelectedCitizenId(null); }}
+            onSearchLand={(cubeId) => {
+              // V3.440 Instinct: saved bridge not visible after
+              // zoom/drag — search press flies to the place and
+              // opens its panel (bridge panel carries demolish).
+              setSelectedCubeId(cubeId); setSelectedCitizenId(null);
+              worldRef.current?.focusOnCube(cubeId);
+            }}
             onSearchMenu={(menuId) => {
               if (menuId === 'objectives') setObjectivesOpen(true);
               else if (menuId === 'advisor') handleOpenAdvisor();

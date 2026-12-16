@@ -254,6 +254,7 @@ export const CURATED = [
   'tests/v3437-suite-crown-housing-night-test.ts',
   'tests/v3438-crown-bridge-housing-bounded-reads-test.ts',
   'tests/v3439-side-menu-never-covers-rail-test.ts',
+  'tests/v3440-escape-closes-top-menus-test.ts',
 ];
 
 function allLegacy() {

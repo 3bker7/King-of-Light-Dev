@@ -28,7 +28,7 @@ import type {
 import { MaterialRequirementsCard } from './MaterialRequirementsCard';
 import { resolveLevelGate } from '../game/developerMode';
 import { ThemeIcon } from './ResourceIcon';
-import { BRIDGE_DEFS, type BridgeKind } from '../game/bridges';
+import { BRIDGE_DEFS, type Bridge, type BridgeKind } from '../game/bridges';
 import { buildMenuLockReasonView } from '../game/buildMenu';
 import { searchEverything, type SearchMenuId } from '../game/globalSearch';
 
@@ -76,10 +76,12 @@ interface BuildDockProps {
   onSelectBridge?: (kind: BridgeKind | null) => void;
   onSearchMenu?: (menuId: SearchMenuId) => void;
   citizens?: ReadonlyArray<{ id: number; name: string }>;
+  bridges?: ReadonlyArray<Bridge>;
   onSearchCitizen?: (citizenId: number) => void;
   onSearchLand?: (cubeId: number) => void;
   onSearchOpenChange?: (open: boolean) => void;
   searchOpenSignal?: number;
+  searchCloseSignal?: number;
 }
 
 function CategoryIcon({
@@ -137,16 +139,23 @@ export function BuildDock({
   onSelectBridge,
   onSearchMenu,
   citizens,
+  bridges,
   onSearchCitizen,
   onSearchLand,
   onSearchOpenChange,
   searchOpenSignal = 0,
+  searchCloseSignal = 0,
 }: BuildDockProps) {
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   useEffect(() => { onSearchOpenChange?.(searchOpen); }, [searchOpen, onSearchOpenChange]);
   useEffect(() => { if (searchOpenSignal > 0) setSearchOpen(true); }, [searchOpenSignal]);
-  const [searchQuery, setSearchQuery] = useState('');
-  const searchResults = searchEverything(searchQuery, 12, { citizens, cubes });
+  // V3.440: App's Escape stack owns the close order; it bumps this
+  // signal when the search panel is the topmost layer.
+  useEffect(() => {
+    if (searchCloseSignal > 0) { setSearchOpen(false); setSearchQuery(''); }
+  }, [searchCloseSignal]);
+  const searchResults = searchEverything(searchQuery, 12, { citizens, cubes, bridges });
   // V3.252 build menu without confusion: locked buildings are NOT
   // filtered away. Every building in the category renders — unlocked
   // first, then locked dimmed with a lock, its name and the unlock
@@ -401,7 +410,7 @@ export function BuildDock({
         </button>
       )}
       {searchOpen && (
-        <div className="fixed inset-x-2 top-[calc(56px+env(safe-area-inset-top))] lg:inset-x-auto lg:right-[64px] lg:top-2 z-[70] w-auto lg:w-[320px] rounded-2xl border-2 border-[#C9962E] bg-[#FBF3DF] shadow-2xl p-2.5">
+        <div data-search-panel="true" className="fixed inset-x-2 top-[calc(56px+env(safe-area-inset-top))] lg:inset-x-auto lg:right-[64px] lg:top-2 z-[70] w-auto lg:w-[320px] rounded-2xl border-2 border-[#C9962E] bg-[#FBF3DF] shadow-2xl p-2.5">
           <div className="flex items-center gap-2">
             <Search className="w-4 h-4 text-[#14524A] shrink-0" />
             <input autoFocus value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
@@ -424,7 +433,8 @@ export function BuildDock({
                     else handlePickTheme(r.themeId, false);
                   } else if (r.kind === 'resource') onBuildProducer(r.resource);
                   else if (r.kind === 'citizen') onSearchCitizen?.(r.citizenId);
-                  else if (r.kind === 'land') onSearchLand?.(r.cubeId);
+                  else if (r.kind === 'land' || r.kind === 'bridgeSegment') onSearchLand?.(r.cubeId);
+                  else if (r.kind === 'bridge') onSelectBridge?.(r.bridgeKind);
                   else onSearchMenu?.(r.menuId);
                 }}
                 className="w-full text-right rounded-xl border border-[#E3D3AC] bg-[#FDF8EC] hover:border-[#C9962E] px-3 py-2">
