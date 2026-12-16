@@ -5580,7 +5580,10 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         return {
           ...state,
           toasts: appendToasts(state.toasts, [
-            createToast('البورصة تفتح في المستوى 2 — الشراء الفوري مش متاح لسه، ومفيش حاجة اتخصمت.', 'warning'),
+            createToast(
+              'البورصة تفتح في المستوى 2 — الشراء الفوري مش متاح لسه، ومفيش حاجة اتخصمت.',
+              'warning', undefined, 'trade-refusal'
+            ),
           ]),
           pendingAudioCue: makeCue('error'),
         };
@@ -5594,22 +5597,47 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // Tier 4 (D3): the binding headroom is now the gameplay storage
       // capacity (the Tier 3 ceiling remains as the outer bound via
       // the capacity itself being far below it).
-      const entries = (
+      const requested = (
         Object.entries(action.items) as Array<[TradedResourceKey, number | undefined]>
-      )
-        .map(([res, qty]): [TradedResourceKey, number] => {
-          const cleaned =
-            typeof qty === 'number' && Number.isFinite(qty)
-              ? Math.floor(qty)
-              : 0;
-          const headroom = Math.min(
-            Math.max(0, MAX_WAREHOUSE_STOCK - (state.warehouse[res] ?? 0)),
-            getStorageHeadroom(state.cubes, state.warehouse, res)
-          );
-          return [res, Math.min(cleaned, headroom)];
-        })
-        .filter((entry): entry is [TradedResourceKey, number] => entry[1] > 0);
-      if (entries.length === 0) return state;
+      ).map(([res, qty]) => {
+        const cleaned =
+          typeof qty === 'number' && Number.isFinite(qty)
+            ? Math.floor(qty)
+            : 0;
+        const headroom = Math.min(
+          Math.max(0, MAX_WAREHOUSE_STOCK - (state.warehouse[res] ?? 0)),
+          getStorageHeadroom(state.cubes, state.warehouse, res)
+        );
+        return { res, cleaned, headroom, qty: Math.min(cleaned, headroom) };
+      });
+      const entries = requested
+        .filter((entry) => entry.qty > 0)
+        .map((entry): [TradedResourceKey, number] => [entry.res, entry.qty]);
+      if (entries.length === 0) {
+        // V3.377: an empty/zero list (or a full store) returned the
+        // identical state — the player pressed «اشترِ الناقص» and
+        // heard nothing, same silence V3.376 fixed for trades.
+        // Name the binding reason; nothing was deducted.
+        const wanted = requested.filter((entry) => entry.cleaned > 0);
+        const reason =
+          wanted.length === 0
+            ? 'ما اتشراش حاجة — قائمة الخامات فاضية أو كمياتها صفر، اختر خامة وكمية أكبر من صفر، ومفيش حاجة اتخصمت.'
+            : `ما اتشراش حاجة — مكان تخزين ${wanted
+                .map((entry) => nameOrFallbackAr(STRINGS.resources[entry.res], 'resource'))
+                .join(' و')} في المخزن المركزي مليان، ومفيش حاجة اتخصمت.`;
+        return {
+          ...state,
+          toasts: appendToasts(state.toasts, [
+            createToast(reason, 'warning', undefined, 'trade-refusal'),
+          ]),
+          pendingAudioCue: makeCue('error'),
+        };
+      }
+      // A requested material whose storage is full is dropped from a
+      // partial buy — say so instead of silently buying less.
+      const droppedFull = requested.filter(
+        (entry) => entry.cleaned > 0 && entry.qty <= 0
+      );
 
       let total = 0;
       for (const [res, qty] of entries) {
@@ -5617,7 +5645,18 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         total += unitPrice * qty;
       }
 
-      if (total <= 0) return state;
+      if (total <= 0) {
+        return {
+          ...state,
+          toasts: appendToasts(state.toasts, [
+            createToast(
+              'ما اتشراش حاجة — سعر الخامات دي صفر دلوقتي، ومفيش حاجة اتخصمت ولا اتنقلت.',
+              'warning', undefined, 'trade-refusal'
+            ),
+          ]),
+          pendingAudioCue: makeCue('error'),
+        };
+      }
       const tx = transferSilverExact(state, {
         from: 'treasury',
         to: 'palace',
@@ -5630,7 +5669,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         return {
           ...state,
           toasts: appendToasts(state.toasts, [
-            createToast(STRINGS.toasts.notEnoughGold, 'warning'),
+            createToast(STRINGS.toasts.notEnoughGold, 'warning', undefined, 'trade-refusal'),
           ]),
           pendingAudioCue: makeCue('error'),
         };
@@ -5662,7 +5701,20 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         pendingAudioCue: makeCue('trade'),
       };
 
-      return evaluateObjectivesAndProgression(updated);
+      const evaluated = evaluateObjectivesAndProgression(updated);
+      return droppedFull.length > 0
+        ? {
+            ...evaluated,
+            toasts: appendToasts(evaluated.toasts, [
+              createToast(
+                `اتشرى الباقي، لكن ${droppedFull
+                  .map((entry) => nameOrFallbackAr(STRINGS.resources[entry.res], 'resource'))
+                  .join(' و')} ما اتشراش — مكان تخزينه في المخزن المركزي مليان.`,
+                'warning', undefined, 'trade-refusal'
+              ),
+            ]),
+          }
+        : evaluated;
     }
 
     case 'RESOLVE_LAND_REQUEST': {

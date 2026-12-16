@@ -19,7 +19,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.376', `version stamped V3.368 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.377', `version stamped V3.368 (${GAME_VERSION})`);
 
 // (1) Exact typed quantities survive; max named; publish blocked.
 for (const typed of [300, 241, 250]) {
