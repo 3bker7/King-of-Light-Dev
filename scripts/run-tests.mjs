@@ -218,6 +218,7 @@ export const CURATED = [
   'tests/v3398-build-success-named-test.ts',
   'tests/v3399-bank-success-named-test.ts',
   'tests/v3400-collect-success-never-merges-test.ts',
+  'tests/v3401-share-success-named-test.ts',
 ];
 
 function allLegacy() {

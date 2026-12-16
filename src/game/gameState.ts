@@ -6028,6 +6028,21 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       let reasonAr = '';
       let ledgerItem: Omit<LedgerEntry, 'id' | 'day'> | null = null;
       let toastAr = '';
+      // V3.401: share successes name the parties, fraction, land and
+      // price and carry kind 'action-success' — proven by execution,
+      // a second identical offer/cancel changed shareOffers but its
+      // generic success merged into the standing identical toast and
+      // read as silence. No share rule or price changed.
+      const citizenName = (id: number) =>
+        state.citizens.find((c) => c.id === id)?.name ?? 'مواطن';
+      const offerLine = (offer: { cubeId: number; num: number; den: number; priceSilver: number }) => {
+        const cube = state.cubes.find((c) => c.id === offer.cubeId);
+        const land = cube ? ` في أرض (${cube.row + 1}،${cube.col + 1})` : '';
+        return `${offer.num}/${offer.den}${land} بـ${offer.priceSilver} فضة`;
+      };
+      const standingOffer = action.type === 'CREATE_SHARE_OFFER'
+        ? undefined
+        : state.shareOffers.find((o) => o.id === action.offerId);
       if (action.type === 'CREATE_SHARE_OFFER') {
         const nextOfferId =
           slice.shareOffers.reduce((mx, o) => Math.max(mx, o.id), 0) + 1;
@@ -6041,7 +6056,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           nextOfferId,
         });
         ok = res.ok;
-        if (res.ok) toastAr = 'سُجّل عرض بيع النصيب — للورثة الشركاء حق الشفعة حتى نهاية الشهر';
+        if (res.ok && res.offer) toastAr = `سُجّل عرض ${citizenName(res.offer.sellerId)} لبيع نصيب ${offerLine(res.offer)} — للورثة الشركاء حق الشفعة حتى نهاية الشهر`;
         else reasonAr = res.reasonAr;
       } else if (action.type === 'ACCEPT_SHARE_OFFER') {
         const res = acceptShareOffer(
@@ -6052,14 +6067,17 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         ok = res.ok;
         if (res.ok) {
           ledgerItem = res.ledgerItem;
-          toastAr =
-            res.collapsedToCitizenId !== undefined
-              ? 'اكتمل النصيب: عاد الأصل ملكًا كاملًا لشريك واحد'
-              : 'تم شراء النصيب بعقد فوري';
+          toastAr = standingOffer
+            ? res.collapsedToCitizenId !== undefined
+              ? `اشترى ${citizenName(action.buyerId)} نصيب ${offerLine(standingOffer)} من ${citizenName(standingOffer.sellerId)} بعقد فوري — اكتمل النصيب وعاد الأصل ملكًا كاملًا ل${citizenName(res.collapsedToCitizenId)}`
+              : `اشترى ${citizenName(action.buyerId)} نصيب ${offerLine(standingOffer)} من ${citizenName(standingOffer.sellerId)} بعقد فوري`
+            : 'تم شراء النصيب بعقد فوري';
         } else reasonAr = res.reasonAr;
       } else {
         ok = cancelShareOffer(slice, action.offerId, action.byCitizenId);
-        if (ok) toastAr = 'أُلغي عرض بيع النصيب';
+        if (ok) toastAr = standingOffer
+          ? `أُلغي عرض ${citizenName(standingOffer.sellerId)} لبيع نصيب ${offerLine(standingOffer)}`
+          : 'أُلغي عرض بيع النصيب';
         else reasonAr = 'لا يوجد عرض بهذا الرقم لهذا البائع';
       }
       if (!ok) {
@@ -6089,7 +6107,9 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         assetShares: slice.assetShares,
         shareOffers: slice.shareOffers,
         ledger: nextLedger,
-        toasts: appendToasts(state.toasts, [createToast(toastAr, 'success')]),
+        toasts: appendToasts(state.toasts, [
+          createToast(toastAr, 'success', undefined, 'action-success'),
+        ]),
         pendingAudioCue: makeCue('trade'),
       };
       return evaluateObjectivesAndProgression(updated);
