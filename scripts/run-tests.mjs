@@ -252,6 +252,7 @@ export const CURATED = [
   'tests/v3433-appcheck-prep-test.ts',
   'tests/v3434-aud-evidence-ledger-test.ts',
   'tests/v3435-return-all-panels-test.ts',
+  'tests/v3436-night-palace-offices-test.ts',
 ];
 
 function allLegacy() {

@@ -2566,6 +2566,20 @@ export function Inspector({
         </button>
       </div>
 
+      {/* V3.436 Instinct: crown opened summary with no offices —
+          housing/labor unreachable. Same دواوين row as palace card. */}
+      {onOpenOffice && (
+        <div className="space-y-1.5">
+          <div className="text-[11px] font-extrabold text-[#4F3F2B]">دواوين قصر الشعب</div>
+          <div className="grid grid-cols-2 gap-1.5">
+            <button type="button" onClick={() => onOpenOffice('labor')} className="px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[11px] font-extrabold text-[#2B2118]">مكتب العمل · {officeCounts.cvs}</button>
+            <button type="button" onClick={() => onOpenOffice('housing')} className="px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[11px] font-extrabold text-[#2B2118]">مكتب الإسكان · {officeCounts.housingQueue}</button>
+            <button type="button" onClick={() => onOpenOffice('marriage')} className="px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[11px] font-extrabold text-[#2B2118]">مكتب الزواج · {officeCounts.marriagesThisMonth}</button>
+            <button type="button" onClick={() => onOpenOffice('police')} className="px-2 py-1.5 rounded-lg bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[11px] font-extrabold text-[#2B2118]">الشرطة · {officeCounts.policeTotal}</button>
+          </div>
+        </div>
+      )}
+
       {/* Bourse tab — level 2 for players, open at any level for the
           developer (developer mode: every unlock gate reads open). */}
       {(playerLevelFromState(state) >= 2 || isDeveloper) && (

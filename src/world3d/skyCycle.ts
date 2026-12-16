@@ -119,7 +119,7 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
   // the Dec-9 material/merge changes; owner: «كانت كويسه»). The
   // 1.45/1.1/1.28/0.85 floors made 3am daylight; the 0.55/0.5/1.0/
   // 0.35 cut plus Lambert bodies made night bodies indistinguishable.
-  const sunIntensity = lerp(0.42, 2.55, dayElevation);
+  const sunIntensity = lerp(0.30, 2.55, dayElevation); // V3.436 Instinct: 19:44/20:09 read full day live
 
   // Directional light color temperature: cool moon -> warm amber dawn/dusk -> noon white-gold
   const baseLightHex = lerpColorHex(
@@ -143,7 +143,7 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
     GOLDEN_HEMI_GROUND_HEX,
     goldenFactor * 0.35
   );
-  const hemiIntensity = lerp(0.26, 0.64, dayElevation); // V3.427: night hemi was ~day (0.62) — 04:18 looked daytime live
+  const hemiIntensity = lerp(0.16, 0.64, dayElevation); // V3.427: night hemi was ~day (0.62) — 04:18 looked daytime live
 
   // Fog & sky color temperature
   const fogBase = lerpColorHex(NIGHT_FOG_HEX, NOON_FOG_HEX, 1 - darkness);
@@ -153,8 +153,8 @@ export function evaluateSkyState(rawSecondsOfDay: number): SkySample {
   const skyColorHex = lerpColorHex(skyBase, GOLDEN_SKY_HEX, goldenFactor * 0.5);
 
   // Exposure stays strictly >= 0.85 so night remains readable while 12:00 hits exact 1.08
-  const exposure = lerp(0.84, 1.08, dayElevation); // V3.427 night exposure down with hemi
-  const envIntensity = lerp(0.52, 0.82, dayElevation);
+  const exposure = lerp(0.70, 1.08, dayElevation); // V3.427 night exposure down with hemi
+  const envIntensity = lerp(0.07, 0.82, dayElevation); // RoomEnvironment IBL at 0.52 flooded night like studio day
 
   // Sun arc (06:00 -> 18:00): sweeps East -> Noon (+70, 78, +40) -> West
   const sunP = clamp01(

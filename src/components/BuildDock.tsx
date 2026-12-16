@@ -445,6 +445,7 @@ export function BuildDock({
           <button
             type="button"
             onClick={onToggleKingdom}
+            aria-pressed={kingdomOpen}
             title={STRINGS.inspector.palaceTitle}
             aria-label={STRINGS.inspector.palaceTitle}
             className={`relative w-10 h-10 rounded-xl flex items-center justify-center transition-colors border ${
@@ -634,6 +635,7 @@ export function BuildDock({
         <button
           type="button"
           onClick={onToggleKingdom}
+          aria-pressed={kingdomOpen}
           title={STRINGS.inspector.palaceTitle}
           aria-label={STRINGS.inspector.palaceTitle}
           className={`relative w-11 h-11 rounded-xl flex items-center justify-center transition-colors border ${
