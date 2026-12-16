@@ -238,6 +238,7 @@ export const CURATED = [
   'tests/v3418-lighting-lamps-grammar-test.ts',
   'tests/v3419-movement-work-anchors-test.ts',
   'tests/v3420-cloud-save-rules-shape-test.ts',
+  'tests/v3421-face-text-15-words-test.ts',
 ];
 
 function allLegacy() {

@@ -146,7 +146,7 @@ export function goldLedgerMovementBalanceReasonView(
       : 'ولو زاد عن كده الأقدم بيتلخص في مجاميع شهر محفوظة فالمجاميع ما بتضيعش، لكن تفاصيله سطر بسطر مش هتتعرض.');
   const reconcileLine = unrecordedSilver === 0
     ? 'المطابقة: صافي الحركة المسجلة بيساوي رصيد الخزينة الحالي بالظبط.'
-    : `المطابقة: الفرق بين رصيد الخزينة وصافي الحركة المسجلة ${unrecordedSilver > 0 ? '+' : '−'}${formatExactSilverAr(unrecordedSilver)}، وسببه غير معروف من السجل المرئي وحده فمش هنخترع له سبب.`;
+    : `المطابقة: فرق غير مسجل ${unrecordedSilver > 0 ? '+' : '−'}${formatExactSilverAr(unrecordedSilver)}، سببه غير معروف من السجل وحده.`;
 
   return {
     titleAr: 'سجل الذهب — حركة ورصيد وسبب',
