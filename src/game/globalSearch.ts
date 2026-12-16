@@ -1,0 +1,52 @@
+// V3.413 owner: dynamic search over everything — type, results
+// appear at once, one press opens the result's place.
+import { THEMES } from './constants';
+import { STRINGS } from './strings';
+import type { ThemeCategory, ThemeId, TradedResourceKey } from './types';
+
+export type SearchMenuId = 'objectives' | 'advisor' | 'bank' | 'bourse' | 'stock' | 'settings' | 'kingdom';
+export type SearchResult =
+  | { kind: 'building'; themeId: ThemeId; category: ThemeCategory; labelAr: string; hintAr: string }
+  | { kind: 'resource'; resource: TradedResourceKey; labelAr: string; hintAr: string }
+  | { kind: 'menu'; menuId: SearchMenuId; labelAr: string; hintAr: string };
+
+export function normalizeSearchText(s: string): string {
+  return s.toLowerCase()
+    .replace(/[ً-ٰٟ]/g, '')
+    .replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+    .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').trim();
+}
+
+const MENUS: Array<{ menuId: SearchMenuId; labelAr: string; hintAr: string; keys: string }> = [
+  { menuId: 'objectives', labelAr: 'أهداف اليوم', hintAr: 'قائمة', keys: 'اهداف مهام جوائز objectives goals' },
+  { menuId: 'advisor', labelAr: 'المستشار', hintAr: 'قائمة', keys: 'مستشار نصيحة advisor' },
+  { menuId: 'bank', labelAr: 'البنك', hintAr: 'قائمة', keys: 'بنك قرض تمويل bank loan' },
+  { menuId: 'bourse', labelAr: 'البورصة', hintAr: 'قائمة', keys: 'بورصة اسعار بيع شراء bourse market' },
+  { menuId: 'stock', labelAr: 'المخزون', hintAr: 'قائمة', keys: 'مخزون موارد مخزن stock warehouse' },
+  { menuId: 'settings', labelAr: 'الإعدادات', hintAr: 'قائمة', keys: 'اعدادات ضبط صوت settings' },
+  { menuId: 'kingdom', labelAr: 'المملكة والقصر', hintAr: 'قائمة', keys: 'مملكة قصر سكان kingdom palace' },
+];
+
+export function searchEverything(query: string, limit = 12): SearchResult[] {
+  const q = normalizeSearchText(query);
+  if (!q) return [];
+  const scored: Array<{ r: SearchResult; score: number }> = [];
+  const add = (r: SearchResult, hay: string) => {
+    const h = normalizeSearchText(hay);
+    const i = h.indexOf(q);
+    if (i >= 0) scored.push({ r, score: i === 0 ? 0 : 1 });
+  };
+  for (const [id, def] of Object.entries(THEMES)) {
+    const themeId = id as ThemeId;
+    const name = STRINGS.themes[themeId]?.name ?? id;
+    add({ kind: 'building', themeId, category: def.category, labelAr: name, hintAr: STRINGS.categories[def.category] },
+      `${name} ${id.replace(/_/g, ' ')} ${STRINGS.categories[def.category]}`);
+  }
+  for (const [id, name] of Object.entries(STRINGS.resources)) {
+    add({ kind: 'resource', resource: id as TradedResourceKey, labelAr: name, hintAr: 'مورد — يفتح منتجه' },
+      `${name} ${id.replace(/_/g, ' ')}`);
+  }
+  for (const m of MENUS) add({ kind: 'menu', menuId: m.menuId, labelAr: m.labelAr, hintAr: m.hintAr }, `${m.labelAr} ${m.keys}`);
+  return scored.sort((a, b) => a.score - b.score || a.r.labelAr.localeCompare(b.r.labelAr, 'ar'))
+    .slice(0, limit).map((x) => x.r);
+}

@@ -4385,6 +4385,15 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                 setSelectedCubeId(null);
               }
             }}
+            onSearchMenu={(menuId) => {
+              if (menuId === 'objectives') setObjectivesOpen(true);
+              else if (menuId === 'advisor') handleOpenAdvisor();
+              else if (menuId === 'bank') setBankOverlayOpen(true);
+              else if (menuId === 'bourse') setBourseModalOpen(true);
+              else if (menuId === 'stock') setStockOpen(true);
+              else if (menuId === 'settings') setSettingsModalOpen(true);
+              else if (menuId === 'kingdom') handleToggleKingdom();
+            }}
           />
         </div>
 

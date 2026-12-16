@@ -11,7 +11,7 @@ const ok = (cond: boolean, name: string) => {
   else { fail++; console.log('FAIL', name); }
 };
 
-ok(GAME_VERSION === 'V3.412', 'version stamp V3.409');
+ok(GAME_VERSION === 'V3.413', 'version stamp V3.409');
 
 // Screen-constant: scale/frustum ratio constant across zoom range,
 // capped both ways so it never covers the building zoomed in.

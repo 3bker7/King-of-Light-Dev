@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Coins,
   Crown,
@@ -6,6 +7,7 @@ import {
   Lock,
   Mountain,
   Pickaxe,
+  Search,
   Store,
   Wheat,
   X,
@@ -28,6 +30,7 @@ import { resolveLevelGate } from '../game/developerMode';
 import { ThemeIcon } from './ResourceIcon';
 import { BRIDGE_DEFS, type BridgeKind } from '../game/bridges';
 import { buildMenuLockReasonView } from '../game/buildMenu';
+import { searchEverything, type SearchMenuId } from '../game/globalSearch';
 
 interface BuildDockProps {
   gold: number;
@@ -71,6 +74,7 @@ interface BuildDockProps {
   /** V3.53: bridge placement mode (wooden 1 cell / stone 2). */
   activeBridgeKind?: BridgeKind | null;
   onSelectBridge?: (kind: BridgeKind | null) => void;
+  onSearchMenu?: (menuId: SearchMenuId) => void;
 }
 
 function CategoryIcon({
@@ -126,7 +130,11 @@ export function BuildDock({
   onOpenInfo,
   activeBridgeKind = null,
   onSelectBridge,
+  onSearchMenu,
 }: BuildDockProps) {
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const searchResults = searchEverything(searchQuery);
   // V3.252 build menu without confusion: locked buildings are NOT
   // filtered away. Every building in the category renders — unlocked
   // first, then locked dimmed with a lock, its name and the unlock
@@ -380,6 +388,39 @@ export function BuildDock({
           </span>
         </button>
       )}
+      {searchOpen && (
+        <div className="fixed inset-x-2 top-[calc(56px+env(safe-area-inset-top))] lg:inset-x-auto lg:right-[64px] lg:top-2 z-[70] w-auto lg:w-[320px] rounded-2xl border-2 border-[#C9962E] bg-[#FBF3DF] shadow-2xl p-2.5">
+          <div className="flex items-center gap-2">
+            <Search className="w-4 h-4 text-[#14524A] shrink-0" />
+            <input autoFocus value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="ابحث: بيت، قمح، بنك…" aria-label="بحث في كل شيء"
+              className="flex-1 min-w-0 rounded-lg border border-[#C9962E] bg-white px-2 py-2 text-sm font-bold text-[#2B2118]" />
+            <button type="button" aria-label="إغلاق البحث" onClick={() => { setSearchOpen(false); setSearchQuery(''); }}
+              className="w-9 h-9 rounded-lg bg-[#E7D5AE]/60 flex items-center justify-center"><X className="w-4 h-4" /></button>
+          </div>
+          <div className="mt-2 max-h-[50dvh] overflow-y-auto space-y-1">
+            {searchQuery.trim() && searchResults.length === 0 && (
+              <div className="px-2 py-3 text-center text-xs font-bold text-[#6F5C43]">مفيش نتيجة لكده — جرّب كلمة تانية</div>
+            )}
+            {searchResults.map((r, i) => (
+              <button key={`${r.kind}-${i}`} type="button"
+                onClick={() => {
+                  setSearchOpen(false); setSearchQuery('');
+                  if (r.kind === 'building') {
+                    const short = !isThemeLocked(r.themeId) && (level >= 2 || isDeveloper) && !checkMaterialCosts(warehouse, r.themeId, level).ok;
+                    if (isThemeLocked(r.themeId) || short) { onToggleCategory(r.category); if (short) onInspectShortTheme(r.themeId); }
+                    else handlePickTheme(r.themeId, false);
+                  } else if (r.kind === 'resource') onBuildProducer(r.resource);
+                  else onSearchMenu?.(r.menuId);
+                }}
+                className="w-full text-right rounded-xl border border-[#E3D3AC] bg-[#FDF8EC] hover:border-[#C9962E] px-3 py-2">
+                <span className="block text-xs font-extrabold text-[#2B2118]">{r.labelAr}</span>
+                <span className="block text-[10px] font-bold text-[#6F5C43]">{r.hintAr}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {/* Desktop Slim Icon Rail (56px wide, right edge in RTL) */}
       <nav
         aria-label={STRINGS.buildDock.title}
@@ -408,6 +449,10 @@ export function BuildDock({
 
           <div className="w-7 h-px bg-[#1E5E55]" />
 
+          <button type="button" onClick={() => setSearchOpen((v) => !v)} title="بحث في كل شيء" aria-label="بحث في كل شيء"
+            className="w-10 h-10 rounded-xl flex items-center justify-center border bg-[#14524A] border-[#1F6A60] text-[#F2CA6B] hover:bg-[#1B685E]">
+            <Search className="w-5 h-5" />
+          </button>
           {/* 5 Build Category Icons */}
           {CATEGORY_ORDER.map((cat) => {
             const locked = categoryAllLocked(cat);
@@ -591,6 +636,10 @@ export function BuildDock({
           )}
         </button>
 
+        <button type="button" onClick={() => setSearchOpen((v) => !v)} title="بحث في كل شيء" aria-label="بحث في كل شيء"
+          className="w-11 h-11 rounded-xl flex items-center justify-center border bg-[#14524A] border-[#1F6A60] text-[#F2CA6B]">
+          <Search className="w-5 h-5" />
+        </button>
         {CATEGORY_ORDER.map((cat) => {
           const locked = categoryAllLocked(cat);
           const isOpen = openCategory === cat;
