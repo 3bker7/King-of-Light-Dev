@@ -772,3 +772,34 @@ textarea:focus-visible,
 .lore-text{min-height:0;padding-top:10px}
 .lore-text h2{font-size:24px}.lore-text p{font-size:17px}
 }
+
+/* V3.402 — owner defect 2026-12-16 19:34 EET: on a 1920 desktop the
+   entry/story screen was a narrow phone column with huge side gaps
+   and a visible page scrollbar. Wide screens get a real desktop
+   composition: brand beside the card, story photo beside its text
+   (cover crop, never stretched), controls clear, no page scroll.
+   Phones keep the portrait stack untouched. */
+@media (min-width:1024px){
+  .entry-shell{width:min(1120px,96vw);max-width:min(1120px,96vw);height:100%;max-height:100%;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);grid-template-rows:minmax(0,1fr) auto auto;align-items:center;column-gap:44px;overflow:hidden;padding:24px 32px}
+  .entry-brand{grid-column:1;grid-row:1 / span 2;align-self:center}
+  .entry-title{font-size:88px}
+  .entry-card{grid-column:2;grid-row:1;width:100%;max-width:600px;justify-self:center;margin-top:0}
+  .entry-loading-story-start{grid-column:2;grid-row:2;width:100%;max-width:600px;justify-self:center}
+  .entry-footer{grid-column:1 / -1;grid-row:3}
+  /* Story: full-width card, photo and text side by side. */
+  .entry-shell:has(.lore-slides){grid-template-columns:minmax(0,1fr);width:min(1240px,97vw);max-width:min(1240px,97vw)}
+  .entry-shell:has(.lore-slides) .entry-brand{display:none}
+  .entry-card:has(.lore-slides){grid-column:1;grid-row:1 / span 2;max-width:1180px;padding:22px 28px}
+  .lore-slides{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);grid-template-areas:"head head" "prog prog" "img text" "nav nav";column-gap:36px;align-items:center;max-width:1120px}
+  .lore-head{grid-area:head}
+  .lore-heading{order:0;flex:1 1 auto;font-size:17px}
+  .lore-progress{grid-area:prog}
+  .lore-image-wrap{grid-area:img}
+  .lore-image{width:100%}
+  .lore-photo,.lore-scene-svg{aspect-ratio:4/5;max-height:64dvh}
+  .lore-text{grid-area:text;min-height:0;padding:0 4px}
+  .lore-text h2{font-size:42px}
+  .lore-text p{font-size:25px;line-height:1.7}
+  .lore-nav{grid-area:nav;margin-top:18px}
+  .lore-next{max-width:240px}
+}

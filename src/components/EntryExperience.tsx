@@ -1264,7 +1264,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
         </div>
 
         {!entering && !storyQueue && (
-          <div className="entry-loading-story-start mt-4 w-full rounded-2xl border border-[#C9962E]/30 bg-[#0A2A25]/90 p-4 text-right shadow-[0_12px_36px_rgba(0,0,0,0.4)]">
+          <div className="entry-loading-story-start mt-4 w-full rounded-2xl border border-[#C9962E]/30 bg-[#0A2A25]/90 p-4 text-center shadow-[0_12px_36px_rgba(0,0,0,0.4)]">
             <div className="text-sm font-extrabold text-[#FFE9A8]">
               {entryView.titleAr}
             </div>

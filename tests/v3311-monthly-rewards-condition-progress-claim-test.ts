@@ -19,7 +19,7 @@ import {
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.401', `version stamped V3.313 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.402', `version stamped V3.313 (${GAME_VERSION})`);
 
 const NOW = Date.UTC(2026, 11, 15, 12); // 2026-12-15
 const loginDays = Array.from({ length: 21 }, (_, i) =>
@@ -119,7 +119,7 @@ ok(staleTrade !== undefined && staleTrade.progress === 0, 'stale trade progress 
 // The one view is what the player actually reads in the monthly tab.
 const objectives = readFileSync(new URL('../src/components/Objectives.tsx', import.meta.url), 'utf8');
 ok(objectives.includes('monthlyRewardsView(state.openGoals, employed, nowMs).linesAr'), 'monthly tab reads the one view');
-ok(objectives.includes('الجوائز الشهرية — شرط وتقدم واستلام'), 'card titled condition/progress/claim');
+ok(objectives.includes('تفاصيل الجوائز الشهرية'), 'card titled condition/progress/claim');
 const openGoals = readFileSync(new URL('../src/game/openGoals.ts', import.meta.url), 'utf8');
 ok(openGoals.includes('g.collectedMonth >= 35000 && login22')
   && openGoals.includes('g.collectedMonth >= 50000 && login18')

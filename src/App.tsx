@@ -767,8 +767,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setObjectivesOpen(false);
       return;
     }
+    // V3.402 owner law: one big panel at a time — opening objectives
+    // closes the build menu (and provinces) on every screen size.
+    setOpenBuildCategory(null);
     if (isNarrow) {
-      setOpenBuildCategory(null);
       setSelectedCubeId(null);
       setSelectedCitizenId(null);
       setFollowCitizenId(null);
@@ -2567,9 +2569,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const handleToggleCategory = (cat: ThemeCategory | null) => {
     // Phone panel system: the build sheet replaces the inspector and
     // the canvas panels instead of stacking on top of them.
-    if (cat !== null && isNarrow) {
+    // V3.402: opening the build menu closes objectives/provinces.
+    if (cat !== null) {
       setObjectivesOpen(false);
       setProvincesOpen(false);
+    }
+    if (cat !== null && isNarrow) {
       setSelectedCubeId(null);
       setSelectedCitizenId(null);
       setFollowCitizenId(null);

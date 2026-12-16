@@ -23,10 +23,7 @@ import {
 } from './clock';
 import { MONTH_DAYS } from './constants';
 import {
-  ENTERING_KINGDOM_TEXT,
-  LORE_AUTO_FLIP_MS,
   LORE_PART_SLIDES,
-  LORE_PART_TITLES,
   lorePartsUpToLevel,
   nextLockedLorePart,
   LORE_PART_LEVELS,
@@ -266,32 +263,30 @@ export function entryLoadingStoryStartView(
   );
   const nextLocked = nextLockedLorePart(input.playerLevel);
   const nextLockedLevel = nextLocked ? LORE_PART_LEVELS[nextLocked] : null;
+  // V3.402 — owner defect (screenshot 2026-12-16 19:33 EET): this
+  // card was a huge technical wall under the sign-in/guest buttons
+  // (loading units, failed/timed-out counts, door conditions, tip /
+  // refresh / cloud / story mechanics). Owner law: short plain words,
+  // nothing technical on the player's face. At most two short lines:
+  // ready/loading, then the save state the player must know. No
+  // entry/save/story/loading logic changed; story data below is the
+  // same computed parts/slides/next level as before.
   const cloudLine =
     input.cloudGate === 'pending'
-      ? 'الحساب والسحابة: مسجل دخولك وبنفحص حفظك السحابي دلوقتي، والدخول مقفول لحد ما الفحص يخلص أو تنتهي مهلة الانتظار.'
+      ? 'بنفحص حفظ حسابك… استنى لحظة.'
       : input.cloudGate === 'ready'
-        ? 'الحساب والسحابة: فحص حفظك السحابي خلص، والدخول بالمملكة بعد الفحص والتنزيل اللي استقر.'
-        : input.cloudGate === 'failed'
-          ? 'الحساب والسحابة: تعذر فحص حفظك السحابي، فتقدر تدخل بمملكتك على الجهاز — وده مش إثبات إنها متزامنة.'
-          : input.cloudGate === 'timed-out'
-            ? 'الحساب والسحابة: تأخر فحص حفظك السحابي عن مهلته، فتقدر تدخل بمملكتك على الجهاز — وده مش إثبات إنها متزامنة.'
-            : 'الحساب والسحابة: من غير حساب مسجل مفيش فحص سحابي والحفظ على هذا الجهاز؛ الحفظ السحابي وسوق اللاعبين والسفارات والتأشيرات وبورصة العالم وخريطة العالم تحتاج حسابًا.';
+        ? 'حفظ حسابك جاهز.'
+        : input.cloudGate === 'failed' || input.cloudGate === 'timed-out'
+          ? 'ما قدرناش نفحص حفظ حسابك — تقدر تدخل بحفظ الجهاز.'
+          : 'كضيف، حفظك على الجهاز ده بس.';
   const linesAr = [
-    `التحميل الآن: أنجزنا ${input.doneUnits} من ${input.totalUnits} من شؤون الاستقبال (${input.percent}%)؛ المتعثر ${input.failedUnits}، واللي انتهت مهلته ${input.timedOutUnits}، واللي لسه منتظر ${input.pendingUnits}.`,
     input.essentialReady
-      ? 'باب الدخول: شرطا فتح الباب استقرا (الحفظ والمشهد)، لكن فتح الباب مش معناه إن كل وحدة نجحت؛ المتعثر واللي انتهت مهلته لا يُحسب منجزًا ولا يرفع النسبة.'
-      : 'باب الدخول: لسه شرطا فتح الباب (الحفظ والمشهد) ما استقراش، فالدخول لسه مقفول؛ والمتعثر واللي انتهت مهلته لا يُحسب منجزًا ولا يرفع النسبة.',
-    'النصيحة اللي شايفها واحدة لهذه الفتحة، مختارة من حالة مملكتك المحفوظة إن وجدت، ولا تتكرر ضمن آخر عشر نصائح إن وجد بديل يناسبك؛ هي إرشاد، مش وعد بنتيجة.',
-    'زر الريفريش يعيد تحميل الصفحة من أولها؛ لا يكمل خطوة متعثرة في مكانها، ولا يضمن الاتصال أو الدخول.',
+      ? 'مملكتك جاهزة — ادخل.'
+      : `بنجهّز مملكتك… ${input.percent}%`,
     cloudLine,
-    `القصة: ضغطة «دخول المملكة» تقلب الزر فورًا إلى «${ENTERING_KINGDOM_TEXT}» أثناء فحص مستواك، وبعدها تشغل ${parts.length} ${parts.length === 1 ? 'جزءًا' : 'أجزاء'} حتى مستواك ${Math.floor(input.playerLevel)} (${slides} شريحة: ${parts.map((part) => LORE_PART_TITLES[part]).join('، ')}) في كل مرة، ولا جزء فوق مستواك${nextLockedLevel ? `؛ الجزء التالي يفتح عند المستوى ${nextLockedLevel}` : ''}. جلسة مستعادة وحدها لا تبدأ القصة قبل ما تسجل أو تضغط الدخول.`,
-    `أثناء القصة: الشريحة تتقلب وحدها كل ${LORE_AUTO_FLIP_MS / 1000} ثوانٍ وتقف عند آخر شريحة ولا تدخلك اللعبة وحدها؛ تقدر تقلب أو تسحب، و«الفصل السابق/التالي» داخل حد مستواك، و«تخطي» ينهي الفيلم كله لهذه الدخلة والضغطة الجاية تعيده من الأول. صورة شريحة ناقصة تظهر مشهدًا مرسومًا بدل صورة مكسورة، فمش كل شريحة صورة واقعية بعد.`,
-    input.storySkipped
-      ? 'البدء: أنت تخطيت القصة هذه المرة، مش أكملتها؛ و«بدء اللعب» لا يدخلك وحدها، ضغطك وحده يرفع شاشة الدخول عن مملكة اتجهز حفظها أو تأسيسها أثناء التحميل، مش ينشئها لحظة الضغط ولا يمنح مكافأة.'
-      : 'البدء: بعد نهاية القصة أو تخطيها يظهر «بدء اللعب» ولا دخول تلقائي؛ ضغطك وحده يرفع شاشة الدخول عن مملكة اتجهز حفظها أو تأسيسها أثناء التحميل، مش ينشئها لحظة الضغط ولا يمنح مكافأة.',
   ];
   return {
-    titleAr: 'الدخول — تحميل وقصة وبدء',
+    titleAr: 'الدخول',
     linesAr,
     storyParts: parts.length,
     storySlides: slides,

@@ -14,7 +14,7 @@ import {
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.401', `version stamped V3.313 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.402', `version stamped V3.313 (${GAME_VERSION})`);
 
 const row = (patch: Partial<ProjectTaxStatement> = {}): ProjectTaxStatement => ({
   cubeId: 1, themeId: 'bakery' as ProjectTaxStatement['themeId'], ownerId: 7,

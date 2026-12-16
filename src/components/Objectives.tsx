@@ -154,8 +154,8 @@ export function Objectives({
       <div className="text-[11px] font-bold text-[#6F5C43] pb-1.5">
         {tab === 'daily' && 'أهداف اليوم. ساعة اللعب اختيارية.'}
         {tab === 'weekly' && 'هدف الأسبوع: اجمع موارد حقيقية.'}
-        {tab === 'monthly' && 'أهداف الشهر بتتصفّر وتضيع آخر الشهر، ما عدا الاستثمار التراكمي المكتوب على بطاقته. الجائزة من خزينة المملكة.'}
-        {tab === 'challenge' && 'تحديات نادرة مخلوطة: فيها شهري بيتصفّر وتراكمي واجتماعي منتظر توثيق، وطبيعة كل هدف مكتوبة على بطاقته. الماس رصيد منحة مسجّل، مش قابل للصرف دلوقتي. تحتها أهداف مستواك وهدفك الشخصي.'}
+        {tab === 'monthly' && 'أهداف الشهر.'}
+        {tab === 'challenge' && 'تحديات وهدفك الشخصي.'}
         <span className="tabular-nums-latin"> · {tabDone}/{tabCards.length}</span>
       </div>
       {(() => {
@@ -174,8 +174,8 @@ export function Objectives({
           </div>
         );
       })()}
-      <div className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
-        <div className="text-[11px] font-extrabold text-[#2B2118]">استلام الجوائز — ضغط وتمويل وصرف</div>
+      <details className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
+        <summary className="cursor-pointer text-[11px] font-extrabold text-[#8A5F12]">تفاصيل الاستلام</summary>
         {claimPressFundingSpendView(
           state.openGoals, state.citizens.length,
           Math.floor(state.gold * 100) + Math.max(0, Math.floor(state.treasurySilver ?? 0)),
@@ -186,18 +186,18 @@ export function Objectives({
         ).linesAr.map((line) => (
           <div key={line} className="mt-1 text-[11px] font-bold leading-snug text-[#6F5C43]">{line}</div>
         ))}
-      </div>
+      </details>
       {tab === 'daily' && (
-        <div className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
-          <div className="text-[11px] font-extrabold text-[#2B2118]">الدخول والساعة — يوم واستلام</div>
+        <details className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
+          <summary className="cursor-pointer text-[11px] font-extrabold text-[#8A5F12]">تفاصيل الدخول والساعة</summary>
           {loginDayHourView(state.openGoals, playedMsToday, nowMs).linesAr.map((line) => (
             <div key={line} className="mt-1 text-[11px] font-bold leading-snug text-[#6F5C43]">{line}</div>
           ))}
-        </div>
+        </details>
       )}
       {tab === 'challenge' && (
-        <div className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
-          <div className="text-[11px] font-extrabold text-[#2B2118]">الإحالة — رابط دعوة وجائزة للطرفين</div>
+        <details className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
+          <summary className="cursor-pointer text-[11px] font-extrabold text-[#8A5F12]">تفاصيل الإحالة</summary>
           {referralView({
             signedIn: !!signedIn,
             ownUid: signedIn ? ownPlayerId : null,
@@ -207,15 +207,15 @@ export function Objectives({
           }).linesAr.map((line) => (
             <div key={line} className="mt-1 text-[11px] font-bold leading-snug text-[#6F5C43]">{line}</div>
           ))}
-        </div>
+        </details>
       )}
       {tab === 'monthly' && (
-        <div className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
-          <div className="text-[11px] font-extrabold text-[#2B2118]">الجوائز الشهرية — شرط وتقدم واستلام</div>
+        <details className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
+          <summary className="cursor-pointer text-[11px] font-extrabold text-[#8A5F12]">تفاصيل الجوائز الشهرية</summary>
           {monthlyRewardsView(state.openGoals, employed, nowMs).linesAr.map((line) => (
             <div key={line} className="mt-1 text-[11px] font-bold leading-snug text-[#6F5C43]">{line}</div>
           ))}
-        </div>
+        </details>
       )}
       <ul className="space-y-1.5 pb-2">
         {tabCards.map((c) => (
@@ -425,12 +425,12 @@ export function Objectives({
       </>)}
 
       {tab === 'challenge' && (
-        <div className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
-          <div className="text-[11px] font-extrabold text-[#2B2118]">المستوى — خبرة وهدف وفتح</div>
+        <details className="mb-2 rounded-xl border border-[#E8D9B5] bg-[#FDF8EC] px-2.5 py-2">
+          <summary className="cursor-pointer text-[11px] font-extrabold text-[#8A5F12]">تفاصيل المستوى</summary>
           {levelXpUnlockView(state).linesAr.map((line) => (
             <div key={line} className="mt-1 text-[11px] font-bold leading-snug text-[#6F5C43]">{line}</div>
           ))}
-        </div>
+        </details>
       )}
       {tab === 'challenge' && (() => {
         const pg = state.personalGoal;

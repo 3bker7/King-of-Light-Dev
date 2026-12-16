@@ -9,7 +9,7 @@ import { citizenFoodEffectView } from '../src/game/needs';
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.401', `version stamped V3.304 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.402', `version stamped V3.304 (${GAME_VERSION})`);
 
 const citizen = (patch: Partial<Citizen> = {}): Citizen => ({
   id: 1, householdId: 1, birthMonth: -30, jobThemeId: null,

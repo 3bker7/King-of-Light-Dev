@@ -25,7 +25,7 @@ const ok = (c: boolean, m: string) => {
   if (!c) { failed++; console.log(`FAIL ${m}`); }
 };
 
-ok(GAME_VERSION === 'V3.401', `version stamped V3.323 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.402', `version stamped V3.323 (${GAME_VERSION})`);
 
 const T = Date.UTC(2026, 11, 15, 12);
 const { dayKey: D, monthKey: M } = openGoalPeriodKeys(T);
@@ -120,7 +120,7 @@ ok(rich.kingsCoin.coinCents === s.kingsCoin.coinCents + 100
 
 // UI card is rendered in the objectives panel from the one view.
 const ui = readFileSync('src/components/Objectives.tsx', 'utf8');
-ok(ui.includes('استلام الجوائز — ضغط وتمويل وصرف')
+ok(ui.includes('تفاصيل الاستلام')
   && ui.includes('claimPressFundingSpendView('),
   'claim card rendered from the one view');
 

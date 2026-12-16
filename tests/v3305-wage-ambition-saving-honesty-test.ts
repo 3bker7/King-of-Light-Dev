@@ -11,7 +11,7 @@ import { WAGE_BY_THEME } from '../src/game/constants';
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.401', `version stamped V3.305 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.402', `version stamped V3.305 (${GAME_VERSION})`);
 
 const traits = (ambition: Citizen['traits']['ambition']) =>
   ({ ambition } as Citizen['traits']);

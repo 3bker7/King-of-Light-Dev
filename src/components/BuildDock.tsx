@@ -210,19 +210,24 @@ export function BuildDock({
 
   const renderThemeCards = () => (
     <div className="space-y-1.5">
+      {/* V3.402 owner law: menu face is short — the explanation
+          wall is folded behind «تفاصيل», closed by default, never
+          deleted. Cards come first. */}
       {openCategory && (
-        <div className="rounded-xl border border-[#C9962E] bg-[#FBF3DF] p-2.5 space-y-1">
-          <div className="text-[11px] font-extrabold text-[#8A5F12]">
-            قائمة البناء — مبنى وقفل وسبب
+        <details className="rounded-xl border border-[#C9962E]/60 bg-[#FBF3DF] px-2.5 py-1.5">
+          <summary className="cursor-pointer text-[11px] font-extrabold text-[#8A5F12]">
+            تفاصيل القائمة
+          </summary>
+          <div className="mt-1.5 space-y-1">
+            {buildMenuLockReasonView({
+              category: openCategory, level, isDeveloper, gold, warehouse, prices,
+            }).linesAr.map((line) => (
+              <div key={line} className="text-[10px] font-semibold text-[#6F5528]">
+                {line}
+              </div>
+            ))}
           </div>
-          {buildMenuLockReasonView({
-            category: openCategory, level, isDeveloper, gold, warehouse, prices,
-          }).linesAr.map((line) => (
-            <div key={line} className="text-[10px] font-semibold text-[#6F5528]">
-              {line}
-            </div>
-          ))}
-        </div>
+        </details>
       )}
       {openThemes.map((id) => {
         const def = THEMES[id];

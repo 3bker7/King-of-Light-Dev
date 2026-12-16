@@ -20,7 +20,7 @@ const ok = (c: boolean, m: string) => {
   if (!c) { failed++; console.log(`FAIL ${m}`); }
 };
 
-ok(GAME_VERSION === 'V3.401', `version stamped V3.323 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.402', `version stamped V3.323 (${GAME_VERSION})`);
 
 const T = Date.UTC(2026, 11, 15, 12);
 const fresh = createFreshGameState(T, 11, createSeededRng(11));
@@ -121,7 +121,7 @@ ok(withAlly.materialRequests?.[0].status === 'open'
 // UI: one view rendered; covered chip opens no routes; inspector
 // passes requests/allies/cancel through like the build dock.
 const card = readFileSync('src/components/MaterialRequirementsCard.tsx', 'utf8');
-ok(card.includes('الخامات — مطلوب وناقص وطريق')
+ok(card.includes('تفاصيل الخامات') && card.includes('<details')
   && card.includes('materialRequirementsView('),
   'material card rendered from the one view');
 ok(card.includes('مفيش ناقص ولا طريق شراء لازم')

@@ -19,7 +19,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
   else { failures++; console.error(`  FAIL — ${label}`, extra ?? ''); }
 }
 
-ok(GAME_VERSION === 'V3.401', `version stamped V3.326 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.402', `version stamped V3.326 (${GAME_VERSION})`);
 
 // Timed-out units: not done, not pending, percent stays honest.
 const detail = entryProgressDetail(
@@ -56,31 +56,23 @@ const guest = entryLoadingStoryStartView({
   playerLevel: 1, signedIn: false, cloudGate: 'not-required',
 });
 const guestText = guest.linesAr.join(' · ');
-ok(guest.titleAr === 'الدخول — تحميل وقصة وبدء' &&
+// V3.402 owner defect: the card is at most two short plain lines —
+// no loading units, door conditions, tip/refresh/cloud/story
+// mechanics on the player's face. Story data stays computed.
+ok(guest.titleAr === 'الدخول' &&
   guest.storyParts === 1 && guest.storySlides === 10 &&
   guest.nextLockedLevel === 2,
   'level 1 story is one part / ten slides, next part at level 2', guest);
-ok(guestText.includes('أنجزنا 4 من 14') && guestText.includes('(28%)') &&
-  guestText.includes('المتعثر 1') && guestText.includes('انتهت مهلته 1') &&
-  guestText.includes('لسه منتظر 8'),
-  'loading line carries the live done/failed/timed-out/pending counts', guestText);
-ok(guestText.includes('لسه شرطا فتح الباب') &&
-  guestText.includes('لا يُحسب منجزًا ولا يرفع النسبة'),
-  'closed door and failed/timed-out honesty declared');
-ok(guestText.includes('من غير حساب مسجل') &&
-  guestText.includes('الحفظ على هذا الجهاز') &&
-  guestText.includes('سوق اللاعبين') && guestText.includes('خريطة العالم'),
-  'guest cloud/save limits and account locks declared');
-ok(guestText.includes('جاري دخول المملكة مرحبا بك ...') &&
-  guestText.includes('في كل مرة') && guestText.includes('ولا جزء فوق مستواك') &&
-  guestText.includes('جلسة مستعادة وحدها لا تبدأ القصة'),
-  'enter press, every-time story and level cap declared');
-ok(guestText.includes('كل 7 ثوانٍ') && guestText.includes('تقف عند آخر شريحة') &&
-  guestText.includes('مشهدًا مرسومًا') && guestText.includes('مش كل شريحة صورة واقعية'),
-  'auto-flip limit and drawn-image fallback declared');
-ok(guestText.includes('زر الريفريش يعيد تحميل الصفحة') &&
-  guestText.includes('ولا يضمن الاتصال أو الدخول'),
-  'refresh declared a reload, never a connection guarantee');
+ok(guest.linesAr.length <= 2 &&
+  guest.linesAr.every((l) => l.length <= 60) &&
+  guestText.includes('بنجهّز مملكتك') && guestText.includes('28%'),
+  'loading line is one short percent line', guestText);
+ok(guestText.includes('كضيف، حفظك على الجهاز ده بس'),
+  'guest device-only save declared briefly', guestText);
+ok(!guestText.includes('شؤون الاستقبال') && !guestText.includes('المتعثر') &&
+  !guestText.includes('باب الدخول') && !guestText.includes('ريفريش') &&
+  !guestText.includes('شريحة') && !guestText.includes('سوق اللاعبين'),
+  'no technical wall terms on the entry card', guestText);
 
 // Signed in, level 2, cloud check pending.
 const pending = entryLoadingStoryStartView({
@@ -90,7 +82,7 @@ const pending = entryLoadingStoryStartView({
 });
 ok(pending.storyParts === 2 && pending.storySlides === 20 &&
   pending.nextLockedLevel === 3 &&
-  pending.linesAr.join(' ').includes('الدخول مقفول لحد ما الفحص يخلص'),
+  pending.linesAr.join(' ').includes('بنفحص حفظ حسابك'),
   'level 2 story is two parts and pending cloud check blocks entry', pending);
 
 // Level 3, cloud failed, film skipped: never "completed".
@@ -103,10 +95,10 @@ const skippedText = skipped.linesAr.join(' · ');
 ok(skipped.storyParts === 3 && skipped.storySlides === 30 &&
   skipped.nextLockedLevel === null,
   'level 3 story is all three written parts, nothing above invented', skipped);
-ok(skippedText.includes('تخطيت القصة هذه المرة، مش أكملتها') &&
-  skippedText.includes('مش إثبات إنها متزامنة') &&
-  skippedText.includes('مش ينشئها لحظة الضغط ولا يمنح مكافأة'),
-  'skipped film, failed sync and start-press limits declared', skippedText);
+ok(skippedText.includes('مملكتك جاهزة') &&
+  skippedText.includes('ما قدرناش نفحص حفظ حسابك') &&
+  skippedText.includes('بحفظ الجهاز'),
+  'ready line and failed cloud check declared briefly', skippedText);
 
 // Wiring: the entry screen reads the one view and the fixes.
 const entry = readFileSync(

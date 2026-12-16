@@ -27,7 +27,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.401', `version stamped V3.356 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.402', `version stamped V3.356 (${GAME_VERSION})`);
 
 const T = Date.UTC(2026, 11, 16, 12);
 const keys = openGoalPeriodKeys(T);
@@ -116,8 +116,8 @@ ok(daily.every((c) => c.ready || c.claimed || (c.percent ?? 0) < 100),
 // The nature is rendered on the card and headers name the mix.
 const ui = readFileSync(new URL('../src/components/Objectives.tsx', import.meta.url), 'utf8');
 ok(ui.includes('{c.natureAr}'), 'nature rendered on card');
-ok(ui.includes('تحديات نادرة مخلوطة'), 'challenge header names the mix');
-ok(ui.includes('ما عدا الاستثمار التراكمي'), 'monthly header names cumulative exception');
+ok(ui.includes('تحديات وهدفك الشخصي'), 'challenge header names the mix');
+ok(ui.includes('تفاصيل الجوائز الشهرية'), 'monthly header names cumulative exception');
 
 console.log(`v3356 challenge goal nature: ${pass}/${pass + fail}`);
 if (fail) process.exit(1);

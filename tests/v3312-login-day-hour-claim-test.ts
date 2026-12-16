@@ -19,7 +19,7 @@ import {
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.401', `version stamped V3.313 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.402', `version stamped V3.313 (${GAME_VERSION})`);
 
 const NOW = Date.UTC(2026, 11, 15, 12); // goal day 2026-12-15
 const stale: OpenGoalsState = {
@@ -140,7 +140,7 @@ ok(todayLogin !== undefined && todayLogin.progress === 1
 const objectives = readFileSync(new URL('../src/components/Objectives.tsx', import.meta.url), 'utf8');
 ok(objectives.includes('loginDayHourView(state.openGoals, playedMsToday, nowMs).linesAr'),
   'daily tab reads the one view');
-ok(objectives.includes('الدخول والساعة — يوم واستلام'),
+ok(objectives.includes('تفاصيل الدخول والساعة'),
   'card titled day/claim');
 const openGoals = readFileSync(new URL('../src/game/openGoals.ts', import.meta.url), 'utf8');
 ok(openGoals.includes("labelAr: 'دخول المملكة اليوم', target: 1, rewards: silver(10)")

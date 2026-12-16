@@ -13,7 +13,7 @@ import { GAME_VERSION } from '../src/game/updateGuard';
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
 
-ok(GAME_VERSION === 'V3.401', `version stamped V3.292 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.402', `version stamped V3.292 (${GAME_VERSION})`);
 
 const ui = readFileSync('src/components/Objectives.tsx', 'utf8');
 const goals = readFileSync('src/game/openGoals.ts', 'utf8');
@@ -23,8 +23,8 @@ const strings = readFileSync('src/game/strings.ts', 'utf8');
 for (const s of [
   'أهداف اليوم. ساعة اللعب اختيارية.',
   'هدف الأسبوع: اجمع موارد حقيقية.',
-  'أهداف الشهر بتتصفّر وتضيع آخر الشهر، ما عدا الاستثمار التراكمي المكتوب على بطاقته. الجائزة من خزينة المملكة.',
-  'تحديات نادرة مخلوطة: فيها شهري بيتصفّر وتراكمي واجتماعي منتظر توثيق، وطبيعة كل هدف مكتوبة على بطاقته. الماس رصيد منحة مسجّل، مش قابل للصرف دلوقتي. تحتها أهداف مستواك وهدفك الشخصي.',
+  'أهداف الشهر.',
+  'تحديات وهدفك الشخصي.',
   'الجائزة عند الإكمال', 'الجائزة وصلت',
   'هدفك الشخصي',
   'اختر هدفًا يناسبك. لما يكمل اضغط «استلم الجائزة» عشان توصلك الخبرة، ولعبك الحر مفتوح دائمًا.',

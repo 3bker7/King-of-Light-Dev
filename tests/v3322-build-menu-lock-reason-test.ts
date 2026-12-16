@@ -25,7 +25,7 @@ const ok = (c: boolean, m: string) => {
   if (!c) { failed++; console.log(`FAIL ${m}`); }
 };
 
-ok(GAME_VERSION === 'V3.401', `version stamped V3.323 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.402', `version stamped V3.323 (${GAME_VERSION})`);
 
 const T = Date.UTC(2026, 11, 15, 12);
 const fresh = createFreshGameState(T, 11, createSeededRng(11));
@@ -106,7 +106,7 @@ ok(STRINGS.buildDock.notEnoughGoldFor(90).includes('90')
 // UI: card rendered from the one view; only the level lock
 // disables selection; App no longer disarms on treasury gold.
 const dock = readFileSync('src/components/BuildDock.tsx', 'utf8');
-ok(dock.includes('قائمة البناء — مبنى وقفل وسبب')
+ok(dock.includes('تفاصيل القائمة') && dock.includes('<details')
   && dock.includes('buildMenuLockReasonView('),
   'build card rendered from the one view');
 ok(dock.includes('disabled={isLocked}')

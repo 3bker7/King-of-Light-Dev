@@ -64,17 +64,22 @@ export function MaterialRequirementsCard({
 
   if (matEntries.length === 0) return null;
 
+  // V3.402 owner law: card face is name/cost/material chips only —
+  // the explanation wall is folded behind «تفاصيل الخامات», closed
+  // by default, never deleted.
   const honestyCard = (
-    <div className="rounded-xl border border-[#C9962E] bg-[#FBF3DF] p-2.5 space-y-1">
-      <div className="text-[11px] font-extrabold text-[#8A5F12]">
-        الخامات — مطلوب وناقص وطريق
+    <details className="rounded-xl border border-[#C9962E]/60 bg-[#FBF3DF] px-2.5 py-1.5">
+      <summary className="cursor-pointer text-[11px] font-extrabold text-[#8A5F12]">
+        تفاصيل الخامات
+      </summary>
+      <div className="mt-1.5 space-y-1">
+        {view.linesAr.map((line) => (
+          <div key={line} className="text-[10px] font-semibold text-[#6F5528]">
+            {line}
+          </div>
+        ))}
       </div>
-      {view.linesAr.map((line) => (
-        <div key={line} className="text-[10px] font-semibold text-[#6F5528]">
-          {line}
-        </div>
-      ))}
-    </div>
+    </details>
   );
 
   // V3.293/V3.366: a level-1 player sees the card and the four

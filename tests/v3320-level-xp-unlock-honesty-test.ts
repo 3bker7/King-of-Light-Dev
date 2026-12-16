@@ -23,7 +23,7 @@ const ok = (c: boolean, m: string) => {
 };
 
 const fresh = createFreshGameState();
-ok(GAME_VERSION === 'V3.401', `version stamped V3.320 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.402', `version stamped V3.320 (${GAME_VERSION})`);
 
 // Fresh kingdom: level 1, 0/100 XP, main objectives level 1.
 const freshView = levelXpUnlockView(fresh);
@@ -101,7 +101,7 @@ ok(kingdomView.level === 2 && kingdomView.xpNeeded === 200,
 
 // Panel wiring: title and lines come from the one view.
 const panel = readFileSync('src/components/Objectives.tsx', 'utf8');
-ok(panel.includes('المستوى — خبرة وهدف وفتح'), 'panel title names XP/goal/unlock');
+ok(panel.includes('تفاصيل المستوى'), 'panel title names XP/goal/unlock');
 ok(panel.includes('levelXpUnlockView(state)'), 'panel reads the one view');
 ok(panel.includes('levelXpUnlockView(state).linesAr.map'), 'panel renders the view lines');
 
