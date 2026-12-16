@@ -6120,7 +6120,10 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         ...res.state,
         decrees: nextDecrees,
         toasts: appendToasts(res.state.toasts, [
-          createToast('تم استلام القرض الحسن من قصر الشعب بنجاح', 'success'),
+          // V3.399: bank successes name amount/plot, never merge.
+          createToast(newLoan
+            ? `تم استلام القرض الحسن ${newLoan.principal} ذهب من قصر الشعب — يُردّ أصله على ${newLoan.termMonths} أشهر بلا زيادة`
+            : 'تم استلام القرض الحسن من قصر الشعب بنجاح', 'success', undefined, 'action-success'),
         ]),
         pendingAudioCue: makeCue('trade'),
       };
@@ -6149,7 +6152,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         ...res.state,
         decrees: nextDecrees,
         toasts: appendToasts(res.state.toasts, [
-          createToast('تم السداد الكامل للقرض الحسن وارتفعت ثقة قصر الشعب', 'success'),
+          createToast(`تم السداد الكامل للقرض الحسن (${Math.max(0, state.gold - res.state.gold)} ذهب) وارتفعت ثقة قصر الشعب`, 'success', undefined, 'action-success'),
         ]),
         pendingAudioCue: makeCue('reward'),
       };
@@ -6170,7 +6173,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       const updated = {
         ...res.state,
         toasts: appendToasts(res.state.toasts, [
-          createToast('تم استرداد الأرض بنجاح من بنك الشعب', 'success'),
+          createToast(`تم استرداد أرض (${state.cubes[action.cubeId].row + 1}،${state.cubes[action.cubeId].col + 1}) من بنك الشعب بـ${Math.max(0, state.gold - res.state.gold)} ذهب`, 'success', undefined, 'action-success'),
         ]),
         pendingAudioCue: makeCue('trade'),
       };
@@ -6196,7 +6199,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       const updated = {
         ...res.state,
         toasts: appendToasts(res.state.toasts, [
-          createToast('تم تفعيل استصناع البناء — بنك الشعب سيستصنع المباني عند نقص الخزينة والصمام ويبيعها للملك بثمن مؤجل معلن', 'success'),
+          createToast('تم تفعيل استصناع البناء — بنك الشعب سيستصنع المباني عند نقص الخزينة والصمام ويبيعها للملك بثمن مؤجل معلن', 'success', undefined, 'action-success'),
         ]),
         pendingAudioCue: makeCue('trade'),
       };
@@ -6217,7 +6220,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       const updated = {
         ...res.state,
         toasts: appendToasts(res.state.toasts, [
-          createToast('تم السداد الكامل لاستصناع البناء وارتفعت ثقة بنك الشعب', 'success'),
+          createToast(`تم السداد الكامل لاستصناع البناء (${Math.max(0, state.gold - res.state.gold)} ذهب) وارتفعت ثقة بنك الشعب`, 'success', undefined, 'action-success'),
         ]),
         pendingAudioCue: makeCue('reward'),
       };

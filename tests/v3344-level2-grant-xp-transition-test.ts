@@ -30,7 +30,7 @@ const check = (n: string, ok: boolean, d = '') => {
   if (ok) { pass++; console.log('ok -', n); }
   else { fail++; console.log('FAIL -', n, d); }
 };
-check('version stamped V3.344', GAME_VERSION === 'V3.398', GAME_VERSION);
+check('version stamped V3.344', GAME_VERSION === 'V3.399', GAME_VERSION);
 check('grant amount unchanged at 500', LEVEL2_GRANT_AMOUNT === 500);
 
 const fresh = createFreshGameState(1_700_000_000_000, 1_700_000_000_000);
