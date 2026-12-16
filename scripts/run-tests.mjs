@@ -184,6 +184,7 @@ export const CURATED = [
   'tests/v3366-material-chip-four-routes-test.ts',
   'tests/v3367-remedy-no-arm-escape-test.ts',
   'tests/v3368-placement-never-silent-test.ts',
+  'tests/v3369-buy-demolish-never-silent-test.ts',
 ];
 
 function allLegacy() {

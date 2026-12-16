@@ -4959,22 +4959,58 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
     }
 
     case 'DEMOLISH_THEME': {
+      // V3.369: demolition never refuses silently — every refusal
+      // names its real reason (same law as V3.368 placement).
+      const refuseDemolish = (message: string): GameState => ({
+        ...state,
+        toasts: appendToasts(state.toasts, [
+          createToast(message, 'warning'),
+        ]),
+        pendingAudioCue: makeCue('error'),
+      });
       const cube = state.cubes[action.cubeId];
-      if (!cube || cube.owner !== 'player') return state;
+      if (!cube) {
+        return refuseDemolish(
+          'ما اتهدش حاجة — ضغطتك ما وقعتش على قطعة أرض.'
+        );
+      }
+      if (cube.owner !== 'player') {
+        return refuseDemolish(
+          'ما اتهدش حاجة — الأرض دي مش ملكك، والهدم على أرضك بس.'
+        );
+      }
       // Element 5.2 & H5: Crown cannot demolish or confiscate private property or collateral
-      if (typeof cube.privateOwnerId === 'number' || cube.collateralLoanId != null) return state;
+      if (typeof cube.privateOwnerId === 'number') {
+        return refuseDemolish(
+          'ما اتهدش حاجة — دي ملكية خاصة لمواطن، والتاج ما بيهدش ملك الناس.'
+        );
+      }
+      if (cube.collateralLoanId != null) {
+        return refuseDemolish(
+          'ما اتهدش حاجة — الأرض دي مرهونة لقرض، سدّد القرض الأول.'
+        );
+      }
       if (action.slot === 0 && cube.themeId && THEMES[cube.themeId].nonDemolishable) {
-        return state;
+        return refuseDemolish(
+          'ما اتهدش حاجة — المبنى ده من مباني التاج اللي ما بتتهدش.'
+        );
       }
       // V5 Prompt 11: a cemetery plot holding graves can never be
       // demolished — the dead are not evicted. An empty plot can.
       const demolishedTheme =
         action.slot === 0 ? cube.themeId : cube.secondThemeId;
+      if (!demolishedTheme) {
+        return refuseDemolish(
+          'ما اتهدش حاجة — مفيش مبنى هنا أصلًا عشان يتهد.'
+        );
+      }
       if (
         demolishedTheme === 'cemetery' &&
         state.cemetery.graves.some((g) => g.cubeId === action.cubeId)
       ) {
-        return state;
+        return refuseDemolish(
+          'ما اتهدش حاجة — المقبرة فيها قبور، والموتى ما بيترحلوش.'
+        );
       }
 
       const nextCubes = state.cubes.map((c) => {
@@ -5030,7 +5066,26 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
 
     case 'BUY_CUBE': {
       const cube = state.cubes[action.cubeId];
-      if (!cube || !isPurchasableNeutralCube(state.cubes, cube)) return state;
+      // V3.369: land purchase never refuses silently — the reason
+      // is named per plot (same law as V3.368 placement).
+      if (!cube || !isPurchasableNeutralCube(state.cubes, cube)) {
+        const reason = !cube
+          ? 'ما اتشرتش أرض — ضغطتك ما وقعتش على قطعة أرض.'
+          : cube.owner === 'player'
+            ? 'ما اتشرتش أرض — الأرض دي ملكك أصلًا.'
+            : cube.owner === 'bank'
+              ? 'ما اتشرتش أرض — الأرض دي عند بنك الشعب، استردها من البنك مش بالشراء.'
+              : cube.isVillage
+                ? 'ما اتشرتش أرض — دي أرض قرية، القرى بتنضم بالسمعة والمجاورة مش بالشراء.'
+                : 'ما اتشرتش أرض — الشراء للأرض المحايدة المجاورة لأرضك بس، قرّب حدودك الأول.';
+        return {
+          ...state,
+          toasts: appendToasts(state.toasts, [
+            createToast(reason, 'warning'),
+          ]),
+          pendingAudioCue: makeCue('error'),
+        };
+      }
 
       const price = getCubePurchasePrice(state.cubes, cube);
       // Board queue #2: land is the first link of construction —
