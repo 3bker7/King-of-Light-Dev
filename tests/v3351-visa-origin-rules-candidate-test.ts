@@ -25,7 +25,7 @@ const check = (n: string, c: boolean, d = '') => {
   console.log(`${c ? 'ok' : 'FAIL'} - ${n}${c ? '' : ' ' + d}`);
 };
 
-check('version stamped V3.351', GAME_VERSION === 'V3.397', GAME_VERSION);
+check('version stamped V3.351', GAME_VERSION === 'V3.398', GAME_VERSION);
 
 const documented: CitizenSnapshot = {
   name: 'مسافر',

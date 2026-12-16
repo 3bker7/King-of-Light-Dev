@@ -215,6 +215,7 @@ export const CURATED = [
   'tests/v3396-land-buy-success-named-test.ts',
   'tests/v3397-bridge-success-named-test.ts',
   'tests/v3397-mill-card-in-food-test.ts',
+  'tests/v3398-build-success-named-test.ts',
 ];
 
 function allLegacy() {

@@ -34,7 +34,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
   else { failures++; console.error(`  FAIL — ${label}`, extra ?? ''); }
 }
 
-ok(GAME_VERSION === 'V3.397', `version stamped V3.387 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.398', `version stamped V3.387 (${GAME_VERSION})`);
 ok(MOSQUE_CAPACITY_PER_BUILDING === 24, 'mosque capacity number unchanged');
 
 // Investment candidate disproved: purse floors to whole wealth.

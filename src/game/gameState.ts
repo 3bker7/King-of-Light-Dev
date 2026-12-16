@@ -4727,10 +4727,14 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         needs: evalNeeds.needs,
         // V3.370: acceptance is always announced by name and cost —
         // a build that only moved gold read as silence (Instinct).
+        // V3.398: it also names the plot and never merges — the
+        // tool stays in hand for repeats, and an identical repeat
+        // success merged into the standing toast, reading as
+        // silence about the second build.
         toasts: appendToasts(withoutPlacementRefusals(baseState.toasts), [
           createToast(
-            `اتبنّى ${STRINGS.themes[action.themeId].name} — اتخصم ${buildCost} ذهب`,
-            'success'
+            `اتبنّى ${STRINGS.themes[action.themeId].name} في أرض (${cube.row + 1}،${cube.col + 1}) — اتخصم ${buildCost} ذهب`,
+            'success', undefined, 'action-success'
           ),
           ...(fundingNote ? [createToast(fundingNote, 'info' as const)] : []),
         ]),
@@ -5012,11 +5016,13 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       const successToasts: ToastItem[] = [];
       successToasts.push(
         createToast(
-          STRINGS.toasts.landAndBuildPurchased(
+          // V3.398: name the plot, never merge (same law as plain
+          // build success above).
+          `${STRINGS.toasts.landAndBuildPurchased(
             STRINGS.themes[action.themeId].name,
             landPrice + buildCost
-          ),
-          'success'
+          )} في أرض (${cube.row + 1}،${cube.col + 1})`,
+          'success', undefined, 'action-success'
         )
       );
       if (fundingNote) {
