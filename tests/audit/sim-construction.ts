@@ -13,11 +13,11 @@
 // the building-policy kingdoms; treasuries no longer all end at
 // exactly 0 with construction dead; gold drift = 0 in all five; no
 // kingdom dies from the istisna' mechanics; buildingMix reported.
-import { createFreshGameState, gameReducer, hydrateGameState } from '../../repo/src/game/gameState';
-import { serializeGameState, simulateOfflineProgress } from '../../repo/src/game/save';
-import { computeProvinces } from '../../repo/src/game/provinces';
-import { isPurchasableNeutralCube } from '../../repo/src/game/production';
-import type { GameState, ThemeId } from '../../repo/src/game/types';
+import { createFreshGameState, gameReducer, hydrateGameState } from '../../src/game/gameState';
+import { serializeGameState, simulateOfflineProgress } from '../../src/game/save';
+import { computeProvinces } from '../../src/game/provinces';
+import { isPurchasableNeutralCube } from '../../src/game/production';
+import type { GameState, ThemeId } from '../../src/game/types';
 
 const MONTH_MS = 30 * 3600 * 1000;
 const TARGET_MONTHS = Number(process.env.SIM_MONTHS ?? 60);

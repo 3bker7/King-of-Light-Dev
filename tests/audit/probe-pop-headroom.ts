@@ -2,13 +2,13 @@
 // Reuses sim-mega's persona driver verbatim; adds housing/headroom sampling.
 // Question: is the binding constraint (a) house units built (driver), or
 // (b) game assignment leaving built capacity unused (game rule)?
-import { createFreshGameState, gameReducer, hydrateGameState } from '../../repo/src/game/gameState';
-import { serializeGameState, simulateOfflineProgress } from '../../repo/src/game/save';
-import { getOwnedHouseUnits } from '../../repo/src/game/citizens';
-import { getHouseCapacity } from '../../repo/src/game/people';
-import { getHousingQueue } from '../../repo/src/game/housingOffice';
-import { getHousedHouseholdHeadIds, countHousedHouseholds } from '../../repo/src/game/aging';
-import type { GameState, ThemeId } from '../../repo/src/game/types';
+import { createFreshGameState, gameReducer, hydrateGameState } from '../../src/game/gameState';
+import { serializeGameState, simulateOfflineProgress } from '../../src/game/save';
+import { getOwnedHouseUnits } from '../../src/game/citizens';
+import { getHouseCapacity } from '../../src/game/people';
+import { getHousingQueue } from '../../src/game/housingOffice';
+import { getHousedHouseholdHeadIds, countHousedHouseholds } from '../../src/game/aging';
+import type { GameState, ThemeId } from '../../src/game/types';
 
 const MONTH_MS = 30 * 3600 * 1000;
 const TARGET_MONTHS = Number(process.env.SIM_MONTHS ?? 167);

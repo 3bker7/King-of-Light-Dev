@@ -20,7 +20,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.363', `version stamped V3.340 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.364', `version stamped V3.340 (${GAME_VERSION})`);
 ok(INVITE_CODE_WINDOW_MS === 10 * 3600000
   && xpForClaimedGoal('invite-code') === 50
   && xpForClaimedGoal('invite-friend') === 300,
@@ -80,11 +80,10 @@ let s = gameReducer(fresh(), {
   event: { inviteCode: 'friend-123', ownPlayerId: 'uid-123', receiptId: 'invite-friend-123-uid-123' },
 });
 const pending = viewOf(s, T + 2000);
-ok(pending.pendingCode === 'friend-123' && pending.canCorrect
-  && !pending.codeReady && !pending.codeClaimed
-  && pending.linesAr[2].includes('مستني تحقق صاحب الكود')
-  && pending.linesAr[2].includes('مفيش معاد مضمون'),
-  'typed code recorded pending, correctable, never ready');
+// V3.364: the code system ended — typing records nothing new.
+ok(pending.pendingCode === null
+  && !pending.codeReady && !pending.codeClaimed,
+  'typed code records nothing after the system ended, never ready');
 s = gameReducer(s, { type: 'CLAIM_GOAL_REWARD', claimId: 'invite-code', now: T + 3000 });
 ok(!s.openGoals!.claimed.includes('invite-code'),
   'claim press pays nothing while pending');
@@ -146,30 +145,28 @@ const withFriend = {
 };
 const friendCard = openGoalCards(withFriend, 0, T + 1000, 0)
   .find((c) => c.id === 'invite-friend');
-ok(!!friendCard && friendCard.percent === Math.floor(4 / 15 * 100)
-  && friendCard.requirements.some((r) => r.labelAr.includes('أيام دخول') && r.progress === 10)
-  && friendCard.requirements.some((r) => r.labelAr.includes('أيام ساعة اللعب') && r.progress === 4),
-  'friend card shows login and hour gates separately');
+// V3.364: recorded-only friend progress no longer gets a card;
+// only ready/claimed old rewards survive.
+ok(!friendCard,
+  'recorded-only friend progress has no card after the old system ended');
 const friendView = inviteCodeVerificationRewardView({
   goals: withFriend, nowMs: T + 1000, ownPlayerId: 'uid-123',
   signedIn: true, citizens: pop, treasurySilverTotal: 10000000,
   coinPriceSilver: price,
 });
-ok(friendView.recordedFriends === 1 && friendView.bestFriendDays === 4
-  && friendView.linesAr[5].includes('مش بيتحسب تلقائيًا')
-  && friendView.linesAr[5].includes('التسجيل اللي عندك مش إثبات'),
-  'recorded friend progress declared unproven, not auto-counted');
+ok(friendView.recordedFriends === 1 && friendView.bestFriendDays === 4,
+  'recorded friend history preserved in the legacy view');
 
 // Wiring: settings and challenge tab read the one view.
 const modals = readFileSync('src/components/Modals.tsx', 'utf8');
 const objectives = readFileSync('src/components/Objectives.tsx', 'utf8');
 const app = readFileSync('src/App.tsx', 'utf8');
-ok(modals.includes('inviteCodeVerificationRewardView({')
-  && objectives.includes('inviteCodeVerificationRewardView({')
+ok(modals.includes('referralView({')
+  && objectives.includes('referralView({')
   && objectives.includes("tab === 'challenge'")
   && app.includes('openGoals={state.openGoals}')
   && app.includes('ownPlayerId={myPlayerId}'),
-  'settings and challenge tab read the one invite view');
+  'settings and challenge tab read the one referral view');
 
 // One minute of real ticks: invariant holds, view stays truthful.
 let sim: any = {

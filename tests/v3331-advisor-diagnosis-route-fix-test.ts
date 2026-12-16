@@ -19,7 +19,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
   else { failures++; console.error(`  FAIL — ${label}`, extra ?? ''); }
 }
 
-ok(GAME_VERSION === 'V3.363', `version stamped V3.331 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.364', `version stamped V3.331 (${GAME_VERSION})`);
 
 const T0 = 1_700_000_000_000;
 const fresh = createFreshGameState(T0, T0, undefined, true, undefined, true);

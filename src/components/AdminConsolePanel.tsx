@@ -148,6 +148,10 @@ function rewardFromDraft(d: RewardDraft): { reward: GrantReward } | { errorAr: s
       if ('errorAr' in dur) return dur;
       return { reward: { kind: 'pro', proDays: dur.value } };
     }
+    case 'referral':
+      // Referral rewards are minted only by the registration
+      // transaction at Ahmed's fixed table, never from this form.
+      return { errorAr: 'جوائز الإحالة ثابتة وتتولد من تسجيل الدعوة، مش من لوحة الإدارة.' };
   }
 }
 

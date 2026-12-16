@@ -1,9 +1,9 @@
 // Difficulty-curve probe — Workstream 1 audit. Same monthly offline drive path as sim-mega.ts.
 // Records FIRST occurrence (month) of each pressure event per persona + CARELESS (no actions at all).
-import { createFreshGameState, gameReducer, hydrateGameState } from '../../repo/src/game/gameState';
-import { serializeGameState, simulateOfflineProgress } from '../../repo/src/game/save';
-import { computeProvinces } from '../../repo/src/game/provinces';
-import type { GameState, ThemeId } from '../../repo/src/game/types';
+import { createFreshGameState, gameReducer, hydrateGameState } from '../../src/game/gameState';
+import { serializeGameState, simulateOfflineProgress } from '../../src/game/save';
+import { computeProvinces } from '../../src/game/provinces';
+import type { GameState, ThemeId } from '../../src/game/types';
 
 const MONTH_MS = 30 * 3600 * 1000;
 const MAX_MONTHS = 60;

@@ -2,10 +2,10 @@
 // silver-value drift EVERY month plus the month's population causes
 // and estate settlements, to locate the exact month (and likely the
 // exact flow) behind any nonzero drift the م8 battery reports.
-const { createFreshGameState, gameReducer, hydrateGameState } = await import('../../repo/src/game/gameState');
-const { serializeGameState, simulateOfflineProgress } = await import('../../repo/src/game/save');
-type GameState = import('../../repo/src/game/types').GameState;
-type ThemeId = import('../../repo/src/game/types').ThemeId;
+const { createFreshGameState, gameReducer, hydrateGameState } = await import('../../src/game/gameState');
+const { serializeGameState, simulateOfflineProgress } = await import('../../src/game/save');
+type GameState = import('../../src/game/types').GameState;
+type ThemeId = import('../../src/game/types').ThemeId;
 
 const MONTH_MS = 30 * 3600 * 1000;
 const cfg = {

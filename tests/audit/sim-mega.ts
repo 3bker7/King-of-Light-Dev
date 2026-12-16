@@ -2,15 +2,15 @@
 // Drive path: monthly offline step (serialize -> simulateOfflineProgress(+30 game days) -> hydrate),
 // the same entry the family-test.ts offline section uses. Persona policy applied between months
 // via REAL reducer actions: SET_TAX_POLICY, PLACE_THEME, BUY_CUBES_BULK, BUY_MATERIALS, TRADE_RESOURCE.
-import { createFreshGameState, gameReducer, hydrateGameState } from '../../repo/src/game/gameState';
-import { serializeGameState, simulateOfflineProgress } from '../../repo/src/game/save';
-import { computeClassDistribution } from '../../repo/src/game/classes';
-import { computeProvinces, MAX_PROVINCES } from '../../repo/src/game/provinces';
-import { HOUSE_CAPACITY } from '../../repo/src/game/constants';
-import { MALE_NAMES, FEMALE_NAMES } from '../../repo/src/game/names';
-import { getWardrobe, wardrobeRenderKey } from '../../repo/src/game/wardrobe';
-import { explainCitizenDrive } from '../../repo/src/game/decisions';
-import type { GameState, ThemeId } from '../../repo/src/game/types';
+import { createFreshGameState, gameReducer, hydrateGameState } from '../../src/game/gameState';
+import { serializeGameState, simulateOfflineProgress } from '../../src/game/save';
+import { computeClassDistribution } from '../../src/game/classes';
+import { computeProvinces, MAX_PROVINCES } from '../../src/game/provinces';
+import { HOUSE_CAPACITY } from '../../src/game/constants';
+import { MALE_NAMES, FEMALE_NAMES } from '../../src/game/names';
+import { getWardrobe, wardrobeRenderKey } from '../../src/game/wardrobe';
+import { explainCitizenDrive } from '../../src/game/decisions';
+import type { GameState, ThemeId } from '../../src/game/types';
 
 const MONTH_MS = 30 * 3600 * 1000; // 30 game days, 1 game day = 3600 real s (TICKS_PER_DAY)
 const TARGET_MONTHS = Number(process.env.SIM_MONTHS ?? 167);

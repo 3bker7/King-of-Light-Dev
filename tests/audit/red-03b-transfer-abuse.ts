@@ -1,7 +1,7 @@
 // RED-03b — transferGold primitive abuse (the choke point every gold movement should pass).
 // Run: bun tests/audit/red-03b-transfer-abuse.ts
-import { createFreshGameState } from '../../repo/src/game/gameState';
-import { transferGold, totalWorldGold } from '../../repo/src/game/goldLedger';
+import { createFreshGameState } from '../../src/game/gameState';
+import { transferGold, totalWorldGold } from '../../src/game/goldLedger';
 
 const NOW = 1_700_000_000_000;
 const s0: any = createFreshGameState(NOW);

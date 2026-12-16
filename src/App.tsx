@@ -49,7 +49,13 @@ import { StockOverlay } from './components/StockOverlay';
 import { DevNewsPanel } from './components/DevNewsPanel';
 import { PerfOverlayChip } from './components/perf';
 import { GAME_VERSION, installUpdateGuard, setUpdateGuardBusy } from './game/updateGuard';
-import { inviteCodeBoxOpen, inviteCodeStatusAr } from './game/openGoals';
+import { referralGrantGold } from './game/referral';
+import {
+  captureReferralRefFromUrl,
+  claimReferralGrant,
+  fetchReferralState,
+  registerPendingReferral,
+} from './net/referral';
 import { initializeGame, type InitializedGame } from './game/initializeGame';
 import { getLastFramePacingStats } from './game/framePacing';
 import { getPerfRecorder, startPerfRecorder } from './game/perfRecorder';
@@ -1003,6 +1009,36 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const [adminAudit, setAdminAudit] = useState<AdminAuditEntry[]>([]);
   const [adminCodes, setAdminCodes] = useState<PromoCode[]>([]);
   const [adminGrants, setAdminGrants] = useState<AdminGrant[]>([]);
+  // V3.364 referral: invited count + ready-to-claim grants
+  // (manual press only; the auto-claim pump skips referral).
+  const [referralInvitedCount, setReferralInvitedCount] =
+    useState<number | null>(null);
+  const [referralReadyGrants, setReferralReadyGrants] =
+    useState<AdminGrant[]>([]);
+  const [referralMessageAr, setReferralMessageAr] =
+    useState<string | null>(null);
+  useEffect(() => { captureReferralRefFromUrl(); }, []);
+  const refreshReferralState = (uid: string) => {
+    void fetchReferralState(uid).then((r) => {
+      setReferralInvitedCount(r.invitedCount);
+      setReferralReadyGrants(r.readyGrants);
+    }).catch(() => { /* keep last real state */ });
+  };
+  const handleClaimReferralGrant = (grantId: string) => {
+    if (!worldUser) return;
+    const uid = worldUser.uid;
+    void claimReferralGrant(uid, grantId).then((grant) => {
+      if (grant) {
+        dispatch({ type: 'APPLY_RECORDED_GRANT', grant, now: Date.now() });
+        setReferralMessageAr('اتستلمت جائزة الإحالة واتسجلت في الدفتر.');
+      } else {
+        setReferralMessageAr('الجائزة ما اتستلمتش: ممكن تكون اتستلمت قبل كده أو الاتصال قطع. حدّث وحاول تاني.');
+      }
+      refreshReferralState(uid);
+    }).catch(() => {
+      setReferralMessageAr('الجائزة ما اتستلمتش — حاول تاني.');
+    });
+  };
   const [adminBusy, setAdminBusy] = useState(false);
   const [adminMessage, setAdminMessage] = useState<AdminMessage | null>(null);
   const [adminLoadError, setAdminLoadError] = useState<string | null>(null);
@@ -1027,6 +1063,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       return;
     }
     const uid = worldUser.uid;
+    refreshReferralState(uid);
     dispatch({ type: 'EXPIRE_TEMP_GRANTS', now: Date.now() });
     let cancelled = false;
     let unsub: (() => void) | null = null;
@@ -1423,13 +1460,31 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       // copy. Upload the established working state and only then claim
       // «محفوظة»; a failed read above stays failed and is not overwritten
       // by an upload that could clobber a newer unseen cloud copy.
+      // V3.364: a pending referral registers HERE, before any
+      // cloud upload creates cloudKingdoms/{uid} — the referral
+      // transaction creates that first doc itself. Behind the
+      // unpublished-rules gate this is a no-op write-wise.
+      let referralRegistered = false;
       if (!cloudReadFailed) {
+        const reg = await registerPendingReferral(worldUser, workingState);
+        if (!active) return;
+        if (reg.status === 'registered') {
+          referralRegistered = true;
+          setReferralMessageAr('اتسجلت الدعوة: جائزتك جاهزة في الإعدادات، اضغط «استلم الجائزة» بنفسك.');
+          refreshReferralState(worldUser.uid);
+        } else if (reg.status === 'rejected' || reg.status === 'failed') {
+          setReferralMessageAr(reg.reasonAr);
+        }
+      }
+      if (!cloudReadFailed && !referralRegistered) {
         const proofUpload = await uploadCloudSave(worldUser.uid, workingState);
         if (!active) return;
         setCloudSyncStatus(proofUpload.ok ? 'synced' : 'failed');
         if (!proofUpload.ok) {
           setAuthError('تعذر حفظ مملكتك سحابيًا — مملكتك على الجهاز كما هي');
         }
+      } else if (referralRegistered) {
+        setCloudSyncStatus('synced');
       }
 
       // V3.19: neighbours must be fetched around my REGISTERED
@@ -4855,10 +4910,14 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           onPinGolden={handlePinGolden}
           onRestoreGolden={handleRestoreGolden}
           accountUser={worldUser}
-          playerId={myPlayerId}
-          inviteBoxOpen={inviteCodeBoxOpen(state.openGoals, Date.now())}
-          inviteCodeStatusAr={inviteCodeStatusAr(state.openGoals, Date.now())}
-          onRedeemInviteCode={(code) => dispatch({ type: 'RECORD_OPEN_GOAL_EVENT', now: Date.now(), event: { inviteCode: code, ownPlayerId: myPlayerId, receiptId: `invite-${code}-${myPlayerId}` } })}
+          referralInvitedCount={referralInvitedCount}
+          referralReadyGrants={referralReadyGrants.map((g) => ({
+            id: g.id,
+            labelAr: g.labelAr,
+            summaryAr: `هتستلم ${g.reward.diamonds ?? 0} ماس مسجّل + ${referralGrantGold(g.reward, state.citizens.length)} ذهب (${g.reward.goldFlat ? `${g.reward.goldFlat} + ` : ''}${g.reward.goldPerCitizen ?? 0} لكل مواطن × ${state.citizens.length} مواطن دلوقتي)${g.reward.packageId === 'pharaonic' ? ' + سكن الفراعنة بكامل محتوياته ملكية دائمة' : ''}. منحة مسجّلة في الدفتر، مش خصم من خزانتك.`,
+          }))}
+          onClaimReferralGrant={handleClaimReferralGrant}
+          referralMessageAr={referralMessageAr}
           openGoals={state.openGoals}
           citizensCount={state.citizens.length}
           treasurySilverTotal={Math.floor(state.gold * 100) + Math.max(0, Math.floor(state.treasurySilver ?? 0))}

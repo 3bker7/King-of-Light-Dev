@@ -1,9 +1,9 @@
 // RED-03 — ECONOMY EXPLOITS via legitimate reducer actions only (no save editing).
 // Run: bun tests/audit/red-03-economy-loops.ts
-import { createFreshGameState, gameReducer, type GameAction } from '../../repo/src/game/gameState';
-import { totalWorldGold } from '../../repo/src/game/goldLedger';
-import { applyVisaArrivalsLocally } from '../../repo/src/game/visas';
-import type { GameState } from '../../repo/src/game/types';
+import { createFreshGameState, gameReducer, type GameAction } from '../../src/game/gameState';
+import { totalWorldGold } from '../../src/game/goldLedger';
+import { applyVisaArrivalsLocally } from '../../src/game/visas';
+import type { GameState } from '../../src/game/types';
 
 const NOW = 1_700_000_000_000;
 const W = (s: GameState) => totalWorldGold(s as any);

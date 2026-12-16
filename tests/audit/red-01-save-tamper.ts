@@ -1,9 +1,9 @@
 // RED-01 — SAVE TAMPERING: mutate a real serialized save, hydrate, report accepted vs rejected.
 // Run: bun tests/audit/red-01-save-tamper.ts   (from ~/workspace/king-of-light-review)
-import { createFreshGameState, hydrateGameState } from '../../repo/src/game/gameState';
-import { serializeGameState } from '../../repo/src/game/save';
-import { totalWorldGold } from '../../repo/src/game/goldLedger';
-import type { PersistedSaveData } from '../../repo/src/game/types';
+import { createFreshGameState, hydrateGameState } from '../../src/game/gameState';
+import { serializeGameState } from '../../src/game/save';
+import { totalWorldGold } from '../../src/game/goldLedger';
+import type { PersistedSaveData } from '../../src/game/types';
 
 const NOW = 1_700_000_000_000;
 const fresh = createFreshGameState(NOW);

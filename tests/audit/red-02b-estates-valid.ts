@@ -1,8 +1,8 @@
 // RED-02b — estates with a VALID forged eternal record (correct field names/causes this time).
 // Run: bun tests/audit/red-02b-estates-valid.ts
-import { createFreshGameState, hydrateGameState } from '../../repo/src/game/gameState';
-import { serializeGameState, simulateOfflineProgress } from '../../repo/src/game/save';
-import type { PersistedSaveData } from '../../repo/src/game/types';
+import { createFreshGameState, hydrateGameState } from '../../src/game/gameState';
+import { serializeGameState, simulateOfflineProgress } from '../../src/game/save';
+import type { PersistedSaveData } from '../../src/game/types';
 
 const NOW = 1_700_000_000_000;
 const fresh = createFreshGameState(NOW);

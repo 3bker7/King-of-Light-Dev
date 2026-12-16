@@ -25,7 +25,7 @@ const check = (n: string, c: boolean, d = '') => {
   console.log(`${c ? 'ok' : 'FAIL'} - ${n}${c ? '' : ' ' + d}`);
 };
 
-check('version stamped V3.351', GAME_VERSION === 'V3.363', GAME_VERSION);
+check('version stamped V3.351', GAME_VERSION === 'V3.364', GAME_VERSION);
 
 const documented: CitizenSnapshot = {
   name: 'مسافر',
@@ -105,7 +105,7 @@ const manifest = JSON.parse(readFileSync(
 const repoHash = createHash('sha256')
   .update(readFileSync(new URL('../firestore.rules', import.meta.url))).digest('hex');
 check('manifest candidate unpublished, published hash recorded',
-  manifest.status === 'candidate-unpublished-visa-origin'
+  manifest.status === 'candidate-unpublished-visa-origin+referral'
   && manifest.marketOpen === true
   && manifest.publishedRulesSha256
     === 'dbc30f69acc1b3d85d6c3eccce373058db7bc218d9a877fc920fa84471498031'

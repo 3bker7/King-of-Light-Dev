@@ -1,13 +1,13 @@
 // RED-02 — HYDRATE FUZZING: hostile structures, forged cubes, ownership forgery, estate/trust forgery.
 // Run: bun tests/audit/red-02-hydrate-fuzz.ts
-import { createFreshGameState, hydrateGameState } from '../../repo/src/game/gameState';
-import { serializeGameState, simulateOfflineProgress } from '../../repo/src/game/save';
+import { createFreshGameState, hydrateGameState } from '../../src/game/gameState';
+import { serializeGameState, simulateOfflineProgress } from '../../src/game/save';
 import {
   sanitizeVisualSelectionOnHydrate, canActivatePackage, isPackageOwned,
   resolveOutfitPaletteId, resolveBuildingPackage, TESTING_FREE,
-} from '../../repo/src/game/themePackages';
-import { totalWorldGold } from '../../repo/src/game/goldLedger';
-import type { PersistedSaveData } from '../../repo/src/game/types';
+} from '../../src/game/themePackages';
+import { totalWorldGold } from '../../src/game/goldLedger';
+import type { PersistedSaveData } from '../../src/game/types';
 
 const NOW = 1_700_000_000_000;
 const fresh = createFreshGameState(NOW);

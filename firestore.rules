@@ -36,6 +36,15 @@ rules_version = '2';
 // record. Publishing this candidate is Ahmed's separate word;
 // only then may the client flag flip. Origin is optional, so
 // old-client (public V0.07) visas without it stay valid.
+// V3.364 CANDIDATE, NOT PUBLISHED: referral link system
+// (referralClaims / referralStats + source=='referral' grants).
+// The published 2026-12-15 rules know none of these paths, so the
+// client keeps REFERRAL_RULES_PUBLISHED=false and the settings
+// link hidden/disabled until Ahmed publishes this candidate
+// (it may publish together with the V3.351 visa-origin candidate
+// in ONE publish). Declared limit: rules prove a NEW DIFFERENT
+// Google account (verified email + first cloud kingdom + one
+// claim forever), never that two accounts are different humans.
 // The local save HMAC key ships in the client bundle (AUD-15): it
 // is casual-tamper detection only and authorizes NOTHING in these
 // rules — no market, bourse, visa or promo path reads it.
@@ -113,6 +122,57 @@ service cloud.firestore {
     function promoCountStepped(code) {
       return getAfter(/databases/$(database)/documents/codes/$(code)).data.redeemedCount
         == get(/databases/$(database)/documents/codes/$(code)).data.redeemedCount + 1;
+    }
+
+
+    // V3.364 CANDIDATE referral helpers. Registration is automatic
+    // on the invitee's first signed-in entry, payout is not: both
+    // grants are created ready-to-claim in the SAME transaction as
+    // the one-forever claim, the inviter's daily counter step
+    // (10/day at server time) and the invitee's FIRST cloudKingdoms
+    // doc (absent before, present after — an old player with an
+    // existing cloud kingdom can never harvest the invitee reward).
+    // Reward shapes are Ahmed's exact table, fixed here, never
+    // client-chosen. Self-referral and invented inviter ids (no
+    // worldKingdoms record) are refused.
+    function referralAuthOk() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function freshReferralClaim(invitee) {
+      return !exists(/databases/$(database)/documents/referralClaims/$(invitee))
+        && existsAfter(/databases/$(database)/documents/referralClaims/$(invitee));
+    }
+    function referralClaimAfter(invitee) {
+      return getAfter(/databases/$(database)/documents/referralClaims/$(invitee)).data;
+    }
+    function firstCloudKingdom(uid) {
+      return !exists(/databases/$(database)/documents/cloudKingdoms/$(uid))
+        && existsAfter(/databases/$(database)/documents/cloudKingdoms/$(uid));
+    }
+    // The inviter's daily counter step is MANDATORY in the
+    // registration transaction (like promoCountStepped): exactly
+    // +1 on today's server day, capped at 10, or the whole
+    // registration is denied — the cap cannot be skipped past and
+    // touching the counter serializes concurrent registrations.
+    function referralStatsStepped(inviter) {
+      let after = getAfter(/databases/$(database)/documents/referralStats/$(inviter)).data;
+      return after.keys().hasOnly(['inviterUid', 'day', 'count'])
+        && after.inviterUid == inviter
+        && after.day == serverEpochDay()
+        && after.count is int && after.count >= 1 && after.count <= 10
+        && after.count == (exists(/databases/$(database)/documents/referralStats/$(inviter))
+            && get(/databases/$(database)/documents/referralStats/$(inviter)).data.day == serverEpochDay()
+          ? get(/databases/$(database)/documents/referralStats/$(inviter)).data.count + 1
+          : 1);
+    }
+    function referralGrantAfterOk(grantId, targetUid, reward) {
+      let d = getAfter(/databases/$(database)/documents/adminGrants/$(grantId)).data;
+      return d.targetUid == targetUid
+        && d.source == 'referral'
+        && d.reward == reward
+        && d.claimedAt == null;
     }
 
     function isIntInRange(v, lo, hi) {
@@ -1773,7 +1833,26 @@ service cloud.firestore {
             && grantId == 'promo_' + request.resource.data.promoCode + '_' + request.auth.uid
             && freshPromoClaim(request.resource.data.promoCode, request.auth.uid)
             && promoCountStepped(request.resource.data.promoCode)
-            && request.resource.data.reward == promoCodeData(request.resource.data.promoCode).reward));
+            && request.resource.data.reward == promoCodeData(request.resource.data.promoCode).reward)
+          // V3.364 CANDIDATE: referral grants exist ONLY inside the
+          // invitee's one registration transaction — fresh claim,
+          // first cloud kingdom, mandatory daily-counter step, and
+          // Ahmed's exact fixed reward for each side. The invitee
+          // grant targets the invitee; the inviter grant targets
+          // the claim's inviter. No other shape can be minted.
+          || (referralAuthOk()
+            && request.resource.data.source == 'referral'
+            && !('promoCode' in request.resource.data)
+            && request.resource.data.createdByEmail == request.auth.token.email
+            && freshReferralClaim(request.auth.uid)
+            && firstCloudKingdom(request.auth.uid)
+            && referralStatsStepped(referralClaimAfter(request.auth.uid).inviterUid)
+            && ((grantId == 'referral_' + request.auth.uid + '_invitee'
+                && request.resource.data.targetUid == request.auth.uid
+                && request.resource.data.reward == {'diamonds': 20, 'goldFlat': 500, 'goldPerCitizen': 3, 'packageId': 'pharaonic'})
+              || (grantId == 'referral_' + request.auth.uid + '_inviter'
+                && request.resource.data.targetUid == referralClaimAfter(request.auth.uid).inviterUid
+                && request.resource.data.reward == {'diamonds': 10, 'goldPerCitizen': 3}))));
       allow update: if isSignedIn()
         && resource.data.targetUid == request.auth.uid
         && resource.data.claimedAt == null
@@ -1878,6 +1957,54 @@ service cloud.firestore {
         && promoCodeRedeemable(code)
         && promoCountStepped(code);
       allow update, delete: if false;
+    }
+
+
+    // V3.364 CANDIDATE: referral registration. One claim per
+    // invitee FOREVER (create-only, never update/delete), created
+    // only by the invitee inside the single transaction that also
+    // creates both fixed grants, steps the inviter's daily counter
+    // and creates the invitee's first cloud kingdom. A claim alone
+    // (no grants/counter/first-kingdom) is denied, so nobody can
+    // burn an invitee's one registration without the rewards.
+    match /referralClaims/{inviteeUid} {
+      allow get: if isOwner(inviteeUid)
+        || (isSignedIn() && resource.data.inviterUid == request.auth.uid);
+      allow list: if isSignedIn()
+        && resource.data.inviterUid == request.auth.uid;
+      allow create: if referralAuthOk()
+        && isOwner(inviteeUid)
+        && request.resource.data.keys().hasOnly(['inviterUid', 'createdAt'])
+        && request.resource.data.inviterUid is string
+        && request.resource.data.inviterUid.size() >= 1
+        && request.resource.data.inviterUid.size() <= 128
+        && request.resource.data.inviterUid != inviteeUid
+        && request.resource.data.createdAt == request.time
+        && exists(/databases/$(database)/documents/worldKingdoms/$(request.resource.data.inviterUid))
+        && firstCloudKingdom(inviteeUid)
+        && referralStatsStepped(request.resource.data.inviterUid)
+        && referralGrantAfterOk('referral_' + inviteeUid + '_invitee', inviteeUid,
+             {'diamonds': 20, 'goldFlat': 500, 'goldPerCitizen': 3, 'packageId': 'pharaonic'})
+        && referralGrantAfterOk('referral_' + inviteeUid + '_inviter',
+             request.resource.data.inviterUid,
+             {'diamonds': 10, 'goldPerCitizen': 3});
+      allow update, delete: if false;
+    }
+
+    // V3.364 CANDIDATE: inviter daily counter (10 registrations per
+    // server day). Any signed-in player may GET one counter (the
+    // registering invitee must read it to step it; it carries only
+    // a day and a count), nobody may list them, and the only write
+    // is the mandatory +1 step inside a fresh registration naming
+    // this inviter.
+    match /referralStats/{inviterUid} {
+      allow get: if isSignedIn();
+      allow list: if false;
+      allow create, update: if referralAuthOk()
+        && freshReferralClaim(request.auth.uid)
+        && referralClaimAfter(request.auth.uid).inviterUid == inviterUid
+        && referralStatsStepped(inviterUid);
+      allow delete: if false;
     }
 
     // Default deny for any undeclared collection

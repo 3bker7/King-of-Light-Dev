@@ -21,7 +21,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import type { GoldenSaveMeta } from '../game/goldenSave';
 import type { QualityMode, QualityTier } from '../game/qualityGovernor';
 import { settingsSoundGraphicsSaveView } from '../game/settingsView';
-import { inviteCodeVerificationRewardView } from '../game/inviteView';
+import { referralView, type ReadyReferralGrantView } from '../game/referral';
 import type { OpenGoalsState } from '../game/openGoals';
 import { MONTH_DAYS } from '../game/constants';
 import { isDeveloperActive as isDeveloperAccount } from '../game/developerMode';
@@ -403,11 +403,12 @@ interface SettingsModalProps {
   /** Live save truth for the settings summary (App-owned). */
   localSaveFailed?: boolean;
   cloudSyncStatus?: CloudSyncStatus;
-  playerId?: string;
-  inviteBoxOpen?: boolean;
-  inviteCodeStatusAr?: string;
-  onRedeemInviteCode?: (code: string) => void;
-  /** V3.339: live invite truth for the settings summary (App-owned). */
+  /** V3.364 referral: invited count (null = unconfirmed read),
+   *  ready-to-claim grants with pre-press summaries, manual press. */
+  referralInvitedCount?: number | null;
+  referralReadyGrants?: ReadyReferralGrantView[];
+  onClaimReferralGrant?: (grantId: string) => void;
+  referralMessageAr?: string | null;
   openGoals?: OpenGoalsState;
   citizensCount?: number;
   treasurySilverTotal?: number;
@@ -438,10 +439,10 @@ export function SettingsModal({
   qualityFps,
   localSaveFailed,
   cloudSyncStatus,
-  playerId,
-  inviteBoxOpen,
-  inviteCodeStatusAr,
-  onRedeemInviteCode,
+  referralInvitedCount,
+  referralReadyGrants,
+  onClaimReferralGrant,
+  referralMessageAr,
   openGoals,
   citizensCount,
   treasurySilverTotal,
@@ -466,8 +467,8 @@ export function SettingsModal({
   const [goldenPinError, setGoldenPinError] = useState<string | null>(null);
   const [newGameError, setNewGameError] = useState<string | null>(null);
   const [idCopied, setIdCopied] = useState(false);
-  const [inviteInput, setInviteInput] = useState('');
-  const copyPlayerId = async () => { if (!playerId) return; if (await copyTextToClipboard(playerId)) { setIdCopied(true); window.setTimeout(() => setIdCopied(false), 1600); } };
+  const [claimingReferralId, setClaimingReferralId] = useState<string | null>(null);
+  const copyReferralLink = async (link: string) => { if (await copyTextToClipboard(link)) { setIdCopied(true); window.setTimeout(() => setIdCopied(false), 1600); } };
 
   // تغيير البيانات: the same sanitize + save path as the entry naming
   // step and the Shared World identity editor (sanitizeDisplayText with
@@ -565,48 +566,55 @@ export function SettingsModal({
           ))}
         </div>
         {(() => {
-          const inviteView = inviteCodeVerificationRewardView({
-            goals: openGoals, nowMs: Date.now(),
-            ownPlayerId: playerId, signedIn: !!accountUser,
+          const view = referralView({
+            signedIn: !!accountUser,
+            ownUid: accountUser?.uid ?? null,
+            origin: typeof window !== 'undefined' ? window.location.origin : '',
+            invitedCount: referralInvitedCount ?? null,
+            readyGrants: referralReadyGrants ?? [],
+            goals: openGoals,
             citizens: citizensCount ?? 0,
-            treasurySilverTotal: treasurySilverTotal ?? 0,
-            palaceGold: palaceGold ?? 0,
-            coinPriceSilver: coinPriceSilver ?? 0,
           });
           return (
             <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-1.5">
-              <div className="text-xs font-extrabold text-[#2B2118]">{inviteView.titleAr}</div>
-              {inviteView.linesAr.map((line) => (
+              <div className="text-xs font-extrabold text-[#2B2118]">{view.titleAr}</div>
+              {view.linesAr.map((line) => (
                 <p key={line} className="text-[11px] leading-relaxed font-bold text-[#6F5C43]">{line}</p>
               ))}
+              {view.link ? (
+                <div className="flex items-center gap-2 rounded-xl bg-[#14524A] text-white text-xs font-extrabold px-3 py-2">
+                  <span className="shrink-0">رابط دعوتك:</span>
+                  <span className="truncate tabular-nums-latin" dir="ltr">{view.link}</span>
+                  <button type="button" onClick={() => void copyReferralLink(view.link!)} className="ms-auto shrink-0 px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25">{idCopied ? 'تم النسخ' : 'نسخ الرابط'}</button>
+                </div>
+              ) : (
+                <button type="button" disabled className="w-full px-3 py-2 rounded-xl bg-[#E5D5B2] text-[#5D4C34] text-xs font-extrabold cursor-not-allowed">
+                  {accountUser ? 'رابط الدعوة لسه مش مفتوح' : 'سجل دخولك عشان يظهر رابط دعوتك'}
+                </button>
+              )}
+              {(referralReadyGrants ?? []).map((g) => (
+                <div key={g.id} className="rounded-xl border border-[#A9D69A] bg-[#E9F3E4] px-3 py-2 space-y-1">
+                  <div className="text-[11px] font-extrabold text-[#285E33]">{g.labelAr} — جاهزة</div>
+                  <p className="text-[11px] leading-relaxed font-bold text-[#6F5C43]">{g.summaryAr}</p>
+                  <button
+                    type="button"
+                    disabled={!onClaimReferralGrant || claimingReferralId === g.id}
+                    onClick={() => {
+                      if (!onClaimReferralGrant) return;
+                      setClaimingReferralId(g.id);
+                      onClaimReferralGrant(g.id);
+                      window.setTimeout(() => setClaimingReferralId(null), 3000);
+                    }}
+                    className="px-3 py-1.5 rounded-xl bg-[#14524A] text-white text-xs font-extrabold disabled:opacity-60"
+                  >{claimingReferralId === g.id ? 'جاري الاستلام…' : 'استلم الجائزة'}</button>
+                </div>
+              ))}
+              {referralMessageAr && (
+                <p className="text-[11px] leading-relaxed font-extrabold text-[#8A5F12]">{referralMessageAr}</p>
+              )}
             </div>
           );
         })()}
-        {playerId && (
-          <div className="p-3 rounded-xl bg-[#14524A] text-white text-xs font-extrabold space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="shrink-0">رقمك للدعوة:</span>
-              <span className="truncate tabular-nums-latin" dir="ltr">{playerId}</span>
-              <button type="button" onClick={() => void copyPlayerId()} className="ms-auto shrink-0 px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25">{idCopied ? 'تم النسخ' : 'نسخ'}</button>
-            </div>
-            <div className="text-[11px] font-bold text-white/80">{accountUser
-              ? 'ده رقم حسابك اللي تبعته لصديقك. التحقق الموثوق من الدعوة لسه مش موجود، فإرساله مش بيضمن جائزة دلوقتي.'
-              : 'ده رقم محلي على الجهاز ده بس، مش رقم حساب. سجل دخول عشان يبقى عندك رقم حساب ثابت، والتحقق الموثوق من الدعوة لسه مش موجود فمفيش جائزة مضمونة دلوقتي.'}</div>
-          </div>
-        )}
-        {inviteCodeStatusAr && (
-          <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] text-xs font-extrabold text-[#2B2118]">{inviteCodeStatusAr}</div>
-        )}
-        {inviteBoxOpen && onRedeemInviteCode && (
-          <div className="p-3 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC] space-y-2">
-            <div className="text-xs font-extrabold text-[#2B2118]">كود دعوة صديق (للحساب الجديد أول 10 ساعات فقط، ثم يغلق للأبد)</div>
-            <div className="text-[11px] text-stone-500">هديتك بعد تحقق صاحب الكود: 3 ماس + 300 ذهب + 3 عملات + 3 ذهب لكل مواطن. كتابة الكود لوحدها مش إثبات، فالجائزة بتفضل مستنية التحقق. الماس رصيد منحة مسجّل، مش عملة قابلة للصرف دلوقتي. وجائزة الصديق اللي يكمل 15 يومًا (7 ماس + 10 ذهب لكل مواطن) لسه مستنية ربطًا موثوقًا يثبت دخوله وساعته، فمش بتتحسب تلقائيًا دلوقتي.</div>
-            <div className="flex items-center gap-2">
-              <input value={inviteInput} onChange={(e) => setInviteInput(e.target.value)} placeholder="كود صديقك" dir="ltr" className="flex-1 min-w-0 px-2 py-1.5 rounded-lg border border-[#E3D3AC] text-xs" />
-              <button type="button" onClick={() => { if (inviteInput.trim()) onRedeemInviteCode(inviteInput.trim()); }} className="shrink-0 px-3 py-1.5 rounded-xl bg-[#14524A] text-white text-xs font-extrabold">استخدام الكود</button>
-            </div>
-          </div>
-        )}
         {/* Fullscreen: true state + deliberate re-entry (defect 4) */}
         <FullscreenSettingsRow />
 

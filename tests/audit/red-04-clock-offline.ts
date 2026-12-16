@@ -1,10 +1,10 @@
 // RED-04 — CLOCK / OFFLINE: extreme elapsed, negative elapsed, rollback, totalMonths forgery through offline path.
 // Run: bun tests/audit/red-04-clock-offline.ts
-import { createFreshGameState, hydrateGameState } from '../../repo/src/game/gameState';
-import { serializeGameState, simulateOfflineProgress } from '../../repo/src/game/save';
-import { advanceClock, sanitizeClockOnHydrate, CLOCK_CONSTANTS } from '../../repo/src/game/clock';
-import { MAX_OFFLINE_SECONDS } from '../../repo/src/game/constants';
-import { totalWorldGold } from '../../repo/src/game/goldLedger';
+import { createFreshGameState, hydrateGameState } from '../../src/game/gameState';
+import { serializeGameState, simulateOfflineProgress } from '../../src/game/save';
+import { advanceClock, sanitizeClockOnHydrate, CLOCK_CONSTANTS } from '../../src/game/clock';
+import { MAX_OFFLINE_SECONDS } from '../../src/game/constants';
+import { totalWorldGold } from '../../src/game/goldLedger';
 
 const NOW = 1_700_000_000_000;
 console.log(`MAX_OFFLINE_SECONDS (constants.ts)=${MAX_OFFLINE_SECONDS} (= ${MAX_OFFLINE_SECONDS / 3600} real hours = ${MAX_OFFLINE_SECONDS / 3600} game days at 1h/day)`);

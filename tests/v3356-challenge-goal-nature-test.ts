@@ -27,7 +27,7 @@ let pass = 0, fail = 0;
 const ok = (c: boolean, n: string, d = '') => {
   c ? pass++ : (fail++, console.log('FAIL', n, d));
 };
-ok(GAME_VERSION === 'V3.363', `version stamped V3.356 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.364', `version stamped V3.356 (${GAME_VERSION})`);
 
 const T = Date.UTC(2026, 11, 16, 12);
 const keys = openGoalPeriodKeys(T);
@@ -62,14 +62,15 @@ ok(byId(base(), 'invest-500')!.period === 'monthly'
   && byId(base(), 'invest-500')!.natureAr.includes('رغم ظهوره في الشهرية'),
   'invest-500 cumulative inside monthly tab named');
 // Social goals say waiting for trusted verification.
-for (const id of ['alliance', 'invite-friend']) {
+for (const id of ['alliance']) {
   const c = byId(base(), id)!;
   ok(c.natureAr.includes('اجتماعي منتظر توثيق'),
     `${id} social-pending declared`, c.natureAr);
 }
 const withCode = { ...base(), inviteCodePending: 'FRIEND1' };
-ok(byId(withCode, 'invite-code')!.natureAr.includes('اجتماعي منتظر توثيق'),
-  'invite-code social-pending declared');
+ok(byId(withCode, 'invite-code')!.natureAr.includes('انتهى')
+  && !byId(base(), 'invite-friend'),
+  'old invite cards ended (V3.364 referral replaced them)');
 // Plain period goals name their period and expiry.
 ok(byId(base(), 'collect-month35')!.natureAr.startsWith('شهري'),
   'collect-month35 monthly declared');

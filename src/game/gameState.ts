@@ -6849,6 +6849,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           ledger: state.ledger,
           day: state.day,
           ownedPackages: state.visualSelection.ownedPackages,
+          citizens: state.citizens.length,
           diamondCredit: state.adminDiamondCredit ?? 0,
         },
         grant,

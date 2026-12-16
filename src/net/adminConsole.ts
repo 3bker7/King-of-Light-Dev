@@ -726,6 +726,9 @@ export async function claimMyGrants(
     const claimed: AdminGrant[] = [];
     let warningAr: string | undefined;
     for (const d of rows) {
+      // V3.364: referral grants are MANUAL («استلم الجائزة» press
+      // in settings) — the auto-claim pump must never flip them.
+      if (d.data?.source === 'referral') continue;
       try {
         const ok = await r.db.runTransaction(async (tx) => {
           const fresh = await tx.get(`adminGrants/${d.id}`);
@@ -1095,7 +1098,7 @@ export async function subscribeOwnAdminState(
   const seenGrants = new Set<string>();
   let claiming = false;
   let queued = false;
-  let latestRows: Array<{ id: string }> = [];
+  let latestRows: Array<{ id: string; data?: Record<string, unknown> }> = [];
   // Queue, never drop (blocker 3): a snapshot arriving while a claim is
   // in flight re-triggers the pump after it finishes, and the pump
   // loops while unseen rows remain. A failed claim stops the loop
@@ -1106,6 +1109,12 @@ export async function subscribeOwnAdminState(
     try {
       for (;;) {
         queued = false;
+        // V3.364: referral rows are ready-to-claim, not auto-claim;
+        // mark them seen so the pump does not spin on them. The
+        // settings surface fetches and presses them manually.
+        for (const row of latestRows) {
+          if (row.data?.source === 'referral') seenGrants.add(row.id);
+        }
         const fresh = latestRows.filter((row) => !seenGrants.has(row.id));
         if (!fresh.length) break;
         const res = await claimMyGrants(uid, Date.now(), db);

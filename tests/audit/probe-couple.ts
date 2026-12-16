@@ -1,10 +1,10 @@
 // Unit probe: spouses die the SAME month. Does the inheritance pass
 // conserve world silver when one heir is himself deceased in the
 // same pass?
-import { createFreshGameState } from '../../repo/src/game/gameState';
-import { runInheritancePass } from '../../repo/src/game/inheritance';
-import { sumCitizenWealth } from '../../repo/src/game/citizens';
-import type { Citizen } from '../../repo/src/game/types';
+import { createFreshGameState } from '../../src/game/gameState';
+import { runInheritancePass } from '../../src/game/inheritance';
+import { sumCitizenWealth } from '../../src/game/citizens';
+import type { Citizen } from '../../src/game/types';
 
 const TM = 200;
 const fresh = createFreshGameState(21);

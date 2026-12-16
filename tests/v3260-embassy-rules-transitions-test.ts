@@ -33,12 +33,12 @@ const block = (src: string, header: string) => {
 const ag = block(rules, 'match /embassyAgreements/{agreementId} {');
 const pay = block(rules, 'match /embassyPayments/{uid} {');
 
-check('version stamped V3.292', GAME_VERSION === 'V3.363', GAME_VERSION);
+check('version stamped V3.292', GAME_VERSION === 'V3.364', GAME_VERSION);
 check('rules manifest hash matches candidate rules',
   manifest.repoRulesSha256 ===
     createHash('sha256').update(rules).digest('hex'));
 check('rules manifest: market open under published rules, visa-origin candidate unpublished (V3.351)',
-  manifest.status === 'candidate-unpublished-visa-origin' && manifest.marketOpen === true
+  manifest.status === 'candidate-unpublished-visa-origin+referral' && manifest.marketOpen === true
   && typeof manifest.publishedRulesSha256 === 'string'
   && manifest.publishedRulesSha256 !== manifest.repoRulesSha256);
 

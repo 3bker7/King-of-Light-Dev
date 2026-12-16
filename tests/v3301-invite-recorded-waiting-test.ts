@@ -1,105 +1,65 @@
-// V3.301 — invite honesty: what is merely recorded (typed code,
-// recorded friends) versus what waits for a trusted verification /
-// link that does not exist yet. No numbers changed, no proof invented.
+// V3.364 — old invite records are history only: pending codes and
+// recorded friends never convert, settings shows the referral
+// link surface instead of the old own-code box, and no surface
+// promises the old 15-day friend reward as earnable.
 import { readFileSync } from 'node:fs';
 import {
-  createOpenGoalsState, inviteCodeStatusAr, inviteRecordedView,
-  openGoalCards, openGoalLines,
+  createOpenGoalsState, openGoalCards, openGoalLines,
 } from '../src/game/openGoals';
-import { createFreshGameState, gameReducer } from '../src/game/gameState';
-import { createSeededRng } from '../src/game/rng';
+import { referralView } from '../src/game/referral';
 import { GAME_VERSION } from '../src/game/updateGuard';
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.363', `version stamped V3.301 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.364', `version stamped V3.364 (${GAME_VERSION})`);
 
-const T = Date.UTC(2026, 11, 15, 12);
-const fresh = () => {
-  const s = createFreshGameState(T, 11, createSeededRng(11));
-  return {
-    ...s, gold: 100000, treasurySilver: 0,
-    openGoals: { ...createOpenGoalsState(), accountCreatedMs: T },
-  };
-};
-const redeem = (s: ReturnType<typeof fresh>, code: string, now = T + 1000) =>
-  gameReducer(s, {
-    type: 'RECORD_OPEN_GOAL_EVENT', now,
-    event: { inviteCode: code, ownPlayerId: 'me-player', receiptId: `invite-${code}-me` },
-  });
+const T = Date.UTC(2026, 11, 16, 12);
+const base = { ...createOpenGoalsState(), accountCreatedMs: T };
+ok(!openGoalCards(base, 0, T, 0)
+    .some((c) => c.id === 'invite-code' || c.id === 'invite-friend'),
+  'fresh goals: no old invite cards');
+ok(openGoalLines(base, 0).join('\n').includes('الإحالة برابط دعوة من الإعدادات'),
+  'goal lines name the referral link, not the code');
 
-// Nothing recorded: friend progress honestly does not count itself.
-const empty = inviteRecordedView(fresh().openGoals, T + 1000);
-ok(empty.pendingCode === null && empty.recordedFriends === 0, 'empty view records nothing');
-ok(empty.friendStatusAr.includes('مفيش ربط موثوق')
-  && empty.friendStatusAr.includes('مش بيتحسب تلقائيًا'),
-  'friend progress says no trusted link yet');
-const emptyCard = openGoalCards(fresh().openGoals, 0, T + 1000, 0)
+const pending = { ...base, inviteCodePending: 'friend-123' };
+const card = openGoalCards(pending, 0, T + 1000, 0)
+  .find((c) => c.id === 'invite-code');
+ok(!!card && !card.ready && card.claimIds.length === 0
+  && card.statusAr.includes('«friend-123»')
+  && card.statusAr.includes('ما اتحققش أبدًا')
+  && card.statusAr.includes('من غير تحويل'),
+  'pending old code announced ended, unconverted, no claim');
+ok(openGoalLines(pending, 0).join('\n').includes('«friend-123»'),
+  'goal lines name the ended pending code');
+
+const readyFriend = { ...base, ready: ['invite-friend:f1'] };
+const friendCard = openGoalCards(readyFriend, 0, T + 1000, 0)
   .find((c) => c.id === 'invite-friend');
-ok(!!emptyCard && emptyCard.statusAr.includes('مش بيتحسب تلقائيًا')
-  && !emptyCard.ready && emptyCard.claimIds.length === 0,
-  'friend card shows waiting, no claim');
+ok(!!friendCard && friendCard.ready && friendCard.claimIds.length === 1
+  && friendCard.natureAr.includes('انتهى'),
+  'ready old friend reward stays claimable, system declared ended');
 
-// Typed code: recorded with its value and day, waiting, correctable
-// inside the window, no promised date, reward never ready.
-let s = redeem(fresh(), 'friend-123');
-const view = inviteRecordedView(s.openGoals, T + 2000);
-ok(view.pendingCode === 'friend-123' && view.canCorrect, 'pending code recorded, correctable');
-ok(view.pendingStatusAr.includes('«friend-123»')
-  && view.pendingStatusAr.includes('2026-12-15')
-  && view.pendingStatusAr.includes('مستني تحقق صاحب الكود')
-  && view.pendingStatusAr.includes('لسه مش موجود')
-  && view.pendingStatusAr.includes('مفيش معاد مضمون')
-  && view.pendingStatusAr.includes('تقدر تصححه في أول 10 ساعات'),
-  'pending status names code, day, waiting, no promised date');
-ok(inviteCodeStatusAr(s.openGoals, T + 2000) === view.pendingStatusAr,
-  'settings status is the same one view');
-const card = openGoalCards(s.openGoals, 0, T + 2000, 0).find((c) => c.id === 'invite-code');
-ok(card?.statusAr === view.pendingStatusAr && !card.ready && card.claimIds.length === 0,
-  'goal card shows the same pending view, no claim button');
-ok(card?.rewards.map((r) => `${r.kind}:${r.amount}`).join(',') ===
-  'diamonds:3,goldFlat:300,coins:3,goldPerCitizen:3', 'exact invite reward unchanged');
-ok(openGoalLines(s.openGoals, 0).join('\n').includes('الكود المسجل عندك «friend-123»'),
-  'goal lines name the recorded code');
-const diamonds = s.adminDiamondCredit ?? 0;
-s = gameReducer(s, { type: 'CLAIM_GOAL_REWARD', claimId: 'invite-code', now: T + 3000 });
-ok(!s.openGoals!.claimed.includes('invite-code')
-  && (s.adminDiamondCredit ?? 0) === diamonds, 'claim press pays nothing while waiting');
+// Referral surface: guest prompt, closed-gate honesty, exact table.
+const guest = referralView({ rulesPublished: true, signedIn: false, citizens: 10, goals: base });
+ok(guest.link === null
+  && guest.linesAr.some((l) => l.includes('سجل دخولك')),
+  'guest sees sign-in prompt, no link');
+const signed = referralView({
+  signedIn: true, ownUid: 'uid-1', origin: 'https://x.dev',
+  invitedCount: null, readyGrants: [], citizens: 10, goals: pending,
+});
+ok(signed.link === null
+  && signed.linesAr.some((l) => l.includes('لسه مش مفتوح'))
+  && signed.linesAr.some((l) => l.includes('10 ماس'))
+  && signed.linesAr.some((l) => l.includes('20 ماس') && l.includes('سكن الفراعنة'))
+  && signed.linesAr.some((l) => l.includes('friend-123')),
+  'closed gate: link hidden, table + old-code end declared');
 
-// After the window the record stays, correction honestly closed.
-const late = inviteRecordedView(s.openGoals, T + 10 * 3600000 + 1);
-ok(late.pendingCode === 'friend-123' && !late.canCorrect
-  && late.pendingStatusAr.includes('مدة تصحيحه خلصت'),
-  'late view keeps record, correction closed');
-
-// Recorded friend days are a record, not proof of the friend.
-const withFriend = {
-  ...createOpenGoalsState(), accountCreatedMs: T,
-  inviteFriends: {
-    'friend-9': {
-      loginDays: ['2026-12-01', '2026-12-02', '2026-12-03'],
-      hourDays: ['2026-12-01', '2026-12-02'],
-    },
-  },
-};
-const fv = inviteRecordedView(withFriend, T + 1000);
-ok(fv.recordedFriends === 1 && fv.bestFriendDays === 2, 'recorded friend best is login+hour days');
-ok(fv.friendStatusAr.includes('المسجل عندك 1 صديق')
-  && fv.friendStatusAr.includes('تسجيل مش إثبات'),
-  'recorded friend named as record, not proof');
-
-// Settings: own number explained honestly for account and guest.
 const modals = readFileSync('src/components/Modals.tsx', 'utf8');
-ok(modals.includes('رقمك للدعوة'), 'settings labels own invite number');
-ok(modals.includes('رقم حسابك اللي تبعته لصديقك')
-  && modals.includes('إرساله مش بيضمن جائزة دلوقتي'),
-  'account number carries no reward promise');
-ok(modals.includes('رقم محلي على الجهاز ده بس، مش رقم حساب'),
-  'guest number named local, not an account');
-ok(modals.includes('مستنية ربطًا موثوقًا يثبت دخوله وساعته'),
-  'settings friend reward waits for trusted link');
-ok(!modals.includes('كل صديق يكمل 15 يومًا يكسبك'),
-  'no unqualified friend-earns claim left in settings');
+ok(modals.includes('referralView({')
+  && !modals.includes('رقمك للدعوة')
+  && !modals.includes('كل صديق يكمل 15 يومًا يكسبك'),
+  'settings shows referral, old own-code/15-day promises gone');
 
 console.log(`v3301-invite-recorded-waiting ${pass}/${pass + fail}`);
 if (fail) process.exit(1);

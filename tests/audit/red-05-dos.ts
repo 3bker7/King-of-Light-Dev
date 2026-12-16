@@ -1,8 +1,8 @@
 // RED-05 — PERFORMANCE / DoS via crafted save: 100k citizens, hydrate + first offline month timing.
 // Run: bun tests/audit/red-05-dos.ts
-import { createFreshGameState, hydrateGameState } from '../../repo/src/game/gameState';
-import { serializeGameState, simulateOfflineProgress } from '../../repo/src/game/save';
-import type { PersistedSaveData } from '../../repo/src/game/types';
+import { createFreshGameState, hydrateGameState } from '../../src/game/gameState';
+import { serializeGameState, simulateOfflineProgress } from '../../src/game/save';
+import type { PersistedSaveData } from '../../src/game/types';
 
 const NOW = 1_700_000_000_000;
 const fresh = createFreshGameState(NOW);

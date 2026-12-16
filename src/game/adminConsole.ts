@@ -149,8 +149,8 @@ export function resolveSkinPriceDiamonds(
 // diamondPrices values are preserved untouched on pricing saves.
 
 // ── Recorded grants (admin grants + promo rewards share this path) ──
-export type GrantSource = 'admin' | 'promo';
-export type GrantRewardKind = 'gold' | 'resources' | 'diamonds' | 'skin' | 'skin_bundle' | 'pro';
+export type GrantSource = 'admin' | 'promo' | 'referral';
+export type GrantRewardKind = 'gold' | 'resources' | 'diamonds' | 'skin' | 'skin_bundle' | 'pro' | 'referral';
 
 export interface GrantReward {
   kind: GrantRewardKind;
@@ -158,6 +158,9 @@ export interface GrantReward {
   /** silver is tracked inside gold-ledger accounting as gold only; resources go to the warehouse. */
   resources?: Partial<Record<ResourceKey, number>>;
   diamonds?: number;
+  /** Referral only (V3.364): flat gold + gold per citizen at the press. */
+  goldFlat?: number;
+  goldPerCitizen?: number;
   packageId?: PackageId;
   /** For 'pro': duration in days when temporary; null/undefined = permanent PRO. */
   proDays?: number | null;
@@ -182,8 +185,16 @@ export interface AdminGrant {
 export function sanitizeGrantReward(raw: unknown): GrantReward | null {
   if (typeof raw !== 'object' || raw === null) return null;
   const r = raw as Record<string, unknown>;
-  const kinds: GrantRewardKind[] = ['gold', 'resources', 'diamonds', 'skin', 'skin_bundle', 'pro'];
-  if (!kinds.includes(r.kind as GrantRewardKind)) return null;
+  const kinds: GrantRewardKind[] = ['gold', 'resources', 'diamonds', 'skin', 'skin_bundle', 'pro', 'referral'];
+  // V3.364: a referral reward is stored as Ahmed's exact fixed map
+  // ({diamonds, goldPerCitizen} / {diamonds, goldFlat,
+  // goldPerCitizen, packageId}) with NO kind key — the rules
+  // compare it literally. Recognize that shape and synthesize the
+  // kind locally; anything else without a known kind is refused.
+  const isReferralShape = r.kind === undefined
+    && typeof r.diamonds === 'number'
+    && typeof r.goldPerCitizen === 'number';
+  if (!isReferralShape && !kinds.includes(r.kind as GrantRewardKind)) return null;
   const pos = (v: unknown) =>
     typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.floor(v) : undefined;
   const resources: Partial<Record<ResourceKey, number>> = {};
@@ -196,12 +207,16 @@ export function sanitizeGrantReward(raw: unknown): GrantReward | null {
   // NEVER emit undefined-valued keys: Firestore hard-rejects any write
   // carrying one (that rejection, swallowed as 'not-found', is what
   // made every promo redemption fail). Absent means absent.
-  const out: GrantReward = { kind: r.kind as GrantRewardKind };
+  const out: GrantReward = { kind: isReferralShape ? 'referral' : r.kind as GrantRewardKind };
   const gold = pos(r.gold);
   if (gold) out.gold = gold;
   if (Object.keys(resources).length) out.resources = resources;
   const diamonds = pos(r.diamonds);
   if (diamonds) out.diamonds = diamonds;
+  const goldFlat = pos(r.goldFlat);
+  if (goldFlat) out.goldFlat = goldFlat;
+  const goldPerCitizen = pos(r.goldPerCitizen);
+  if (goldPerCitizen) out.goldPerCitizen = goldPerCitizen;
   if (r.packageId === 'base' || r.packageId === 'pharaonic') {
     out.packageId = r.packageId as PackageId;
   }
@@ -224,7 +239,7 @@ export function sanitizeAdminGrant(raw: unknown): AdminGrant | null {
   return {
     id: r.id,
     targetUid: r.targetUid,
-    source: r.source === 'promo' ? 'promo' : 'admin',
+    source: r.source === 'promo' ? 'promo' : r.source === 'referral' ? 'referral' : 'admin',
     reward,
     labelAr: typeof r.labelAr === 'string' ? r.labelAr.slice(0, 120) : '',
     createdAt:
@@ -249,6 +264,8 @@ export interface GrantSlice {
   ledger: LedgerEntry[];
   day: number;
   ownedPackages: PackageId[];
+  /** Recipient citizen count at the press (referral gold/citizen). */
+  citizens?: number;
   /** Recorded Diamond credit from claimed Diamond grants (no wallet exists in GameState; this is the audit-visible counter the claim returns). */
   diamondCredit: number;
 }
@@ -282,7 +299,9 @@ export function applyRecordedGrant(
   const labelAr =
     grant.source === 'promo'
       ? `مكافأة كود ترويجي${grant.promoCode ? ` (${grant.promoCode})` : ''} — منحة مسجّلة`
-      : 'منحة إدارية — منحة مسجّلة في الدفتر';
+      : grant.source === 'referral'
+        ? `${grant.labelAr || 'جائزة إحالة'} — منحة مسجّلة في الدفتر، مش خصم من الخزينة`
+        : 'منحة إدارية — منحة مسجّلة في الدفتر';
   const rw = grant.reward;
   let { gold, diamondCredit } = slice;
   const warehouse = { ...slice.warehouse };
@@ -293,6 +312,15 @@ export function applyRecordedGrant(
     goldMoved = rw.gold;
     gold += goldMoved;
   }
+  // V3.364 referral: flat gold + gold per citizen, counted from
+  // the recipient's citizens at the press (the caller passes the
+  // live count; the settings card showed this exact figure).
+  if (rw.kind === 'referral') {
+    const citizens = Number.isFinite(slice.citizens)
+      ? Math.max(0, Math.floor(slice.citizens!)) : 0;
+    goldMoved = (rw.goldFlat ?? 0) + (rw.goldPerCitizen ?? 0) * citizens;
+    gold += goldMoved;
+  }
   if (rw.resources) {
     for (const [k, v] of Object.entries(rw.resources)) {
       if (typeof v === 'number' && v > 0) {
@@ -301,8 +329,8 @@ export function applyRecordedGrant(
       }
     }
   }
-  if (rw.kind === 'diamonds' && rw.diamonds) diamondCredit += rw.diamonds;
-  if ((rw.kind === 'skin' || rw.kind === 'skin_bundle') && rw.packageId) {
+  if ((rw.kind === 'diamonds' || rw.kind === 'referral') && rw.diamonds) diamondCredit += rw.diamonds;
+  if ((rw.kind === 'skin' || rw.kind === 'skin_bundle' || rw.kind === 'referral') && rw.packageId) {
     if (!ownedPackages.includes(rw.packageId)) ownedPackages.push(rw.packageId);
   }
   // Every claimed grant writes a ledger line — even a 0-gold one
@@ -542,6 +570,7 @@ const RESOURCE_LABEL_AR: Record<string, string> = {
 /** Plain-Arabic one-line description of a reward, for dashboard + audit. */
 export function rewardLabelAr(reward: GrantReward): string {
   switch (reward.kind) {
+    case 'referral': return `${reward.diamonds ?? 0} ماس + ${reward.goldFlat ? `${reward.goldFlat} ذهب + ` : ''}${reward.goldPerCitizen ?? 0} ذهب لكل مواطن${reward.packageId ? ' + سكن الفراعنة' : ''}`;
     case 'gold': return `${reward.gold ?? 0} ذهب`;
     case 'diamonds': return `${reward.diamonds ?? 0} ماسة`;
     case 'resources': {

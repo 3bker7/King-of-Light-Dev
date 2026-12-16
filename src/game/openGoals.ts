@@ -359,21 +359,13 @@ export function recordOpenGoalEvent(prev: OpenGoalsState | undefined, ev: OpenGo
   // once-only are decided BEFORE the receipt is consumed, so a
   // rejected attempt explains itself and never burns the receipt.
   if (typeof ev.inviteCode === 'string') {
-    const code = ev.inviteCode.trim();
-    const own = typeof ev.ownPlayerId === 'string' ? ev.ownPlayerId.trim() : '';
-    const status = g.ready.includes('invite-code') || g.claimed.includes('invite-code') ? 'already'
-      : !INVITE_CODE_RE.test(code) ? 'invalid'
-      : code === own ? 'self'
-      : !inviteCodeBoxOpen(g, nowMs) ? 'late' : 'pending';
-    // V3.264: local text cannot prove a friend account issued this
-    // code, and no trusted verification exists yet. Record it as
-    // pending (correctable inside the window), burn no receipt, and
-    // never mark the reward ready from typing alone.
+    // V3.364: the invite-code system ENDED (Ahmed 2026-12-16) and
+    // the referral link replaced it. A typed code records nothing
+    // new and never becomes ready; an already-ready reward stays
+    // claimable and a claimed one stays history. Pending codes
+    // from old saves were never verified and do not convert.
     ev = { ...ev, inviteCode: undefined };
-    g = status === 'pending'
-      ? { ...g, inviteCodeStatus: status, inviteCodeStatusMs: nowMs,
-          inviteCodePending: code, inviteCodePendingMs: nowMs }
-      : { ...g, inviteCodeStatus: status, inviteCodeStatusMs: nowMs };
+    g = { ...g, inviteCodeStatusMs: nowMs };
   }
   if (ev.tradePlayerId || ev.allianceMembers || ev.helpNeighbor || ev.inviteCode || ev.inviteFriendId) {
     const rid = typeof ev.receiptId === 'string' ? ev.receiptId.slice(0, 80) : '';
@@ -398,14 +390,9 @@ export function recordOpenGoalEvent(prev: OpenGoalsState | undefined, ev: OpenGo
   }
   if (ev.localTrade) g = { ...g, dailyLocalTrades: g.dailyLocalTrades + 1 };
   if (ev.contractAction || ev.helpNeighbor) g = { ...g, dailyContracts: g.dailyContracts + 1 };
-  if (ev.inviteFriendId && ev.inviteFriendLoginDay && /^\d{4}-\d{2}-\d{2}$/.test(ev.inviteFriendLoginDay)) {
-    const fid = String(ev.inviteFriendId).slice(0, 80);
-    const cur = g.inviteFriends[fid] ?? { loginDays: [], hourDays: [] };
-    const loginDays = cur.loginDays.includes(ev.inviteFriendLoginDay) ? cur.loginDays : [...cur.loginDays, ev.inviteFriendLoginDay];
-    const hourDays = ev.inviteFriendHourDone && !cur.hourDays.includes(ev.inviteFriendLoginDay) ? [...cur.hourDays, ev.inviteFriendLoginDay] : cur.hourDays;
-    g = { ...g, inviteFriends: { ...g.inviteFriends, [fid]: { loginDays, hourDays } } };
-  }
-
+  // V3.364: invite-friend progress no longer counts — the old
+  // system ended. Recorded friends/ready/claimed in old saves are
+  // preserved (ready stays claimable), nothing new accumulates.
   // Ahmed 2026-12-15: «استلم الجائزة» — completion NEVER pays by
   // itself. It only marks the goal ready; reward + XP land on the
   // player's press (claimOpenGoalReward), once, or expire with the
@@ -463,12 +450,8 @@ export function recordOpenGoalEvent(prev: OpenGoalsState | undefined, ev: OpenGo
   // mission on those days earns the inviter 7 diamonds + 10 gold per
   // citizen — no cap on friends, once per friend, receipt-backed
   // progress only (anti-cheat law above).
-  for (const [fid, f] of Object.entries(g.inviteFriends)) {
-    const hourLoginDays = f.hourDays.filter((d) => f.loginDays.includes(d)).length;
-    claim(`invite-friend:${fid}`, f.loginDays.length >= 15 && hourLoginDays >= 15,
-      () => { reward.diamonds += 7; reward.goldPerCitizen += 10; },
-      'هدف دعوة صديق: صديق دخل 15 يوماً وأكمل مهمة الساعة اليومية — +7 ماس و+10 ذهب لكل مواطن');
-  }
+  // V3.364: no new invite-friend readiness transitions (old
+  // system ended); already-ready ids above stay claimable.
   // New player code reward, exact: 3 diamonds + 300 gold + 3 royal
   // coins + 3 gold per citizen. Code box: new account only, first
   // 10 hours, then closes forever; self-invite rejected.
@@ -549,7 +532,7 @@ export function openGoalLines(g: OpenGoalsState | undefined, employed: number): 
     `يومي: دخول · لعب 10/30 دقيقة اختياري · دخول ولعب ساعة على الأقل اختياري = 1 عملة ملكية · أفعال إدارة (${s.dailyActions}) · أنواع أفعال (${s.dailyKinds.length}/5) · اجمع موارد (${Math.floor(s.collectedDay)}/50) · تجارة محلية ولاعبين (${s.tradePlayersDay.length}/5) · بيع/شراء عالمي · ابنِ مبنى · استثمر 100 ذهب · شغّل مواطن · عقد/مساعدة. الجوائز فضة لكل مواطن وأجزاء عملة ملكية.`,
     `أسبوعي: اجمع 2000 مورد (${Math.floor(s.collectedWeek)}/2000) = 2 عملة + 1 ذهب لكل مواطن`,
     `شهري: اجمع 35000 (${Math.floor(s.collectedMonth)}/35000) وادخل 22 يوم (${s.loginDaysMonth.length}/22) = 5 عملات + 45 ذهب لكل مواطن · 50000 ودخول 18 يوم (${s.loginDaysMonth.length}/18) = 5 عملات + 45 ذهب + 2 ماس · شغّل ${s.employmentTarget} (${employed}/${s.employmentTarget}) = 2 عملة + 1 ذهب لكل مواطن · تاجر مع 250 لاعب (${s.tradePlayersMonth.length}/250) = 3 ماس`,
-    `دعوة صديق بلا نهاية: كل صديق يدخل 15 يوم ويكمل ساعة اللعب = 7 ماس + 10 ذهب لكل مواطن (أصدقاء مسجلون: ${Object.keys(s.inviteFriends).length}، والتقدم مش بيتحسب تلقائيًا دلوقتي لإن مفيش ربط موثوق بدخول الصديق وساعته) · كود الدعوة للحساب الجديد أول 10 ساعات بس، والجائزة بعد تحقق صاحب الكود = 3 ماس مسجّل + 300 ذهب + 3 عملات + 3 ذهب لكل مواطن${s.inviteCodePending ? ` · الكود المسجل عندك «${s.inviteCodePending}» لسه مستني التحقق الموثوق ومفيش معاد مضمون` : ''} · الماس رصيد منحة مسجّل، مش عملة قابلة للصرف دلوقتي`,
+    `الإحالة برابط دعوة من الإعدادات: الداعي 10 ماس مسجّل + 3 ذهب لكل مواطن، والمدعو 20 ماس مسجّل + سكن الفراعنة بكامل محتوياته + 500 ذهب + 3 ذهب لكل مواطن، والتسجيل تلقائي بعد تسجيل دخول المدعو والصرف بضغط «استلم الجائزة»${s.inviteCodePending ? ` · الكود القديم المسجل عندك «${s.inviteCodePending}» انتهى من غير تحقق ومش هيتحول لجائزة` : ''} · الماس رصيد منحة مسجّل، مش عملة قابلة للصرف دلوقتي`,
     `استثمر في شعبك: ${Math.floor(s.investedGoldTotal)}/500 ذهب = 2 عملة · 2000 = 1 ماس · تحالف أكثر من 3 لاعبين مرة واحدة = 3 ماس${s.allianceClaimed ? ' (تم)' : ' (لسه مش بيتحسب من السفارات الثنائية؛ مفيش سجل تحالف جماعي موثوق دلوقتي)'}`,
   ];
 }
@@ -909,29 +892,39 @@ export function openGoalCards(
       statusAr: s.allianceClaimed ? 'تمت المكافأة ✓ — مرة واحدة'
         : s.ready.includes('alliance') ? 'اكتمل. اضغط استلم الجائزة.'
         : 'لسه مش بيتحسب: السفارات الحالية ثنائية ومفيش سجل تحالف جماعي موثوق يثبت أكثر من 3 لاعبين، فالجائزة مش هتتفتح من السفارات لوحدها دلوقتي.' },
-    { ...card('invite-friend-progress', 'challenge', `صديق يدخل 15 يوم ويكمل ساعة اللعب (أنجزت ${inviteDone})`, inviteBest, 15, [['diamonds', 7], ['goldPerCitizen', 10]], false,
-        [req('أيام دخول أفضل صديق مسجل', inviteBestFriend.loginDays, 15),
-         req('أيام ساعة اللعب منها', inviteBestFriend.hourLoginDays, 15)],
-        'أيام الصديق مع ساعة اللعب'),
-      id: 'invite-friend', natureAr: 'اجتماعي منتظر توثيق — بلا حد، والتقدم مش بيتحسب تلقائيًا دلوقتي', claimed: false,
-      ready: s.ready.some((id) => id.startsWith('invite-friend:')),
-      claimIds: s.ready.filter((id) => id.startsWith('invite-friend:')),
-      percent: s.ready.some((id) => id.startsWith('invite-friend:')) ? 100 : pct(inviteBest, 15),
-      statusAr: inviteRecordedView(s, nowMs).friendStatusAr },
+    // V3.364: old invite-friend goal — no new progress; the card
+    // survives only while a reward is ready (claimable, never
+    // confiscated) or claimed (history).
+    ...(s.ready.some((id) => id.startsWith('invite-friend:'))
+      || s.claimed.some((id) => id.startsWith('invite-friend:'))
+      ? [{ ...card('invite-friend-progress', 'challenge', `صديق يدخل 15 يوم ويكمل ساعة اللعب (أنجزت ${inviteDone})`, inviteBest, 15, [['diamonds', 7], ['goldPerCitizen', 10]], false,
+          [req('أيام دخول أفضل صديق مسجل', inviteBestFriend.loginDays, 15),
+           req('أيام ساعة اللعب منها', inviteBestFriend.hourLoginDays, 15)],
+          'أيام الصديق مع ساعة اللعب'),
+        id: 'invite-friend', natureAr: 'نظام قديم انتهى — مفيش تقدم جديد، والجاهز لسه قابل للاستلام', claimed: false,
+        ready: s.ready.some((id) => id.startsWith('invite-friend:')),
+        claimIds: s.ready.filter((id) => id.startsWith('invite-friend:')),
+        percent: s.ready.some((id) => id.startsWith('invite-friend:')) ? 100 : pct(inviteBest, 15),
+        statusAr: s.ready.some((id) => id.startsWith('invite-friend:'))
+          ? 'اكتمل. اضغط استلم الجائزة.'
+          : 'تمت المكافأة ✓ — نظام قديم انتهى ومفيش تقدم جديد.' }]
+      : []),
     // V3.251: the invite-code reward gets its own card while the
     // box is open (or ready/claimed) so «استلم الجائزة» is actually
     // pressable and the uncovered-treasury reason shows on the card.
-    ...(inviteCodeBoxOpen(s, nowMs) || s.ready.includes('invite-code')
+    // V3.364: old invite-code goal — card only for ready
+    // (claimable), claimed (history) or a pending code (ended,
+    // announced, never converted).
+    ...(s.ready.includes('invite-code')
       || s.claimed.includes('invite-code') || s.inviteCodePending
-      ? [{ ...card('invite-code', 'challenge', 'كود دعوة صديق (للحساب الجديد أول 10 ساعات)',
+      ? [{ ...card('invite-code', 'challenge', 'كود دعوة صديق (نظام قديم انتهى)',
           s.ready.includes('invite-code') || s.claimed.includes('invite-code') ? 1 : 0, 1,
           [['diamonds', 3], ['goldFlat', 300], ['coins', 3], ['goldPerCitizen', 3]],
-          false, [], 'استخدم كود صديق من الإعدادات'),
-          natureAr: 'اجتماعي منتظر توثيق — مرة واحدة، وكتابة الكود تسجيل بس مش إكمال',
+          false, [], 'انتهى وحلّ محله رابط الإحالة من الإعدادات'),
+          natureAr: 'نظام قديم انتهى — الجاهز لسه قابل للاستلام والمعلق ما اتحققش أبدًا',
           statusAr: s.claimed.includes('invite-code') ? 'تمت المكافأة ✓'
             : s.ready.includes('invite-code') ? 'اكتمل. اضغط استلم الجائزة.'
-            : s.inviteCodePending ? inviteRecordedView(s, nowMs).pendingStatusAr
-            : inviteCodeStatusAr(s, nowMs) || 'استخدم كود صديق من الإعدادات.' }]
+            : `الكود المسجل «${s.inviteCodePending}» كان تسجيلًا محليًا ما اتحققش أبدًا، وانتهى النظام من غير تحويل لجائزة. رابط الإحالة من الإعدادات هو البديل.` }]
       : []),
   ];
 }

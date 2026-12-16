@@ -18,7 +18,7 @@ import {
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.363', `version stamped V3.313 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.364', `version stamped V3.313 (${GAME_VERSION})`);
 
 // Balance: shown even at zero, cleaned exactly like the save boundary.
 const zero = diamondBalanceView(undefined);
@@ -66,7 +66,7 @@ ok(gameState.includes('adminDiamondCredit: (next.adminDiamondCredit ?? 0) + rewa
   'claim credits the recorded balance');
 ok(!/adminDiamondCredit[^\n]*-/.test(gameState), 'no diamond deduction path in gameState');
 const admin = readFileSync(new URL('../src/game/adminConsole.ts', import.meta.url), 'utf8');
-ok(admin.includes("if (rw.kind === 'diamonds' && rw.diamonds) diamondCredit += rw.diamonds;"),
+ok(admin.includes("if ((rw.kind === 'diamonds' || rw.kind === 'referral') && rw.diamonds) diamondCredit += rw.diamonds;"),
   'recorded grant credits the balance');
 
 // The one view is what the player actually reads, balance always visible.

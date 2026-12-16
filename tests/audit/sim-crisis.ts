@@ -1,8 +1,8 @@
 // Crisis probes — Workstream 1 audit. Uses a mature serialized state (/tmp/sim-mature.json).
-import { hydrateGameState } from '../../repo/src/game/gameState';
-import { serializeGameState, simulateOfflineProgress } from '../../repo/src/game/save';
+import { hydrateGameState } from '../../src/game/gameState';
+import { serializeGameState, simulateOfflineProgress } from '../../src/game/save';
 import { readFileSync } from 'node:fs';
-import type { GameState } from '../../repo/src/game/types';
+import type { GameState } from '../../src/game/types';
 
 const MONTH_MS = 30 * 3600 * 1000;
 const saved = JSON.parse(readFileSync('/tmp/sim-mature.json', 'utf8'));

@@ -9,11 +9,11 @@
 //       S + inheritanceTrustsSilver added on top)
 // plus the month's deaths and the trusts total, so any movement can
 // be attributed, not guessed.
-const { createFreshGameState, gameReducer, hydrateGameState } = await import('../../repo/src/game/gameState');
-const { serializeGameState, simulateOfflineProgress } = await import('../../repo/src/game/save');
-const { totalWorldGold, totalWorldSilver } = await import('../../repo/src/game/goldLedger');
-type GameState = import('../../repo/src/game/types').GameState;
-type ThemeId = import('../../repo/src/game/types').ThemeId;
+const { createFreshGameState, gameReducer, hydrateGameState } = await import('../../src/game/gameState');
+const { serializeGameState, simulateOfflineProgress } = await import('../../src/game/save');
+const { totalWorldGold, totalWorldSilver } = await import('../../src/game/goldLedger');
+type GameState = import('../../src/game/types').GameState;
+type ThemeId = import('../../src/game/types').ThemeId;
 
 const MONTH_MS = 30 * 3600 * 1000;
 const MONTHS = Number(process.env.PROBE_MONTHS ?? 60);
