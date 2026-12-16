@@ -72,6 +72,10 @@ export interface AlertRoute {
   resource?: TradedResourceKey;
   quantity?: number;
   themeId?: ThemeId;
+  /** V3.359: set when the route's place is level-locked — the
+   *  button renders disabled with this reason named before any
+   *  press, never a silent no-op or a lock bypass. */
+  lockedReasonAr?: string;
 }
 
 const SHORTAGE_RESOURCE: Record<Exclude<ShortageReason, null>, TradedResourceKey | null> = {
@@ -164,11 +168,29 @@ export function actualShortageInput(
   return { resource: fallback, quantity, missing: [{ resource: fallback, quantity }] };
 }
 
-export function alertRoutes(alert: BuildingAlert): AlertRoute[] {
+export function alertRoutes(
+  alert: BuildingAlert,
+  playerLevel = 2,
+  isDeveloper = false
+): AlertRoute[] {
   const go: AlertRoute = {
     id: 'go', labelAr: 'الذهاب للمكان المقصود',
     hintAr: 'الكاميرا تتحرك للمبنى نفسه بس، من غير حل أو صرف',
   };
+  // V3.359: the bourse opens at level 2 everywhere else (panel,
+  // advisor gate, material card, TRADE_RESOURCE) — an alert route
+  // must not silently open nothing at level 1, nor instant-buy
+  // around the lock. Locked routes name the reason up front.
+  const bourseLocked = !isDeveloper && playerLevel < 2;
+  const bourseLockReasonAr =
+    `البورصة تفتح في المستوى 2 ومستواك الآن ${Math.max(1, Math.floor(playerLevel) || 1)}`;
+  const openBourse = (hintAr: string): AlertRoute => bourseLocked
+    ? {
+        id: 'bourse', labelAr: 'فتح البورصة — مقفول',
+        hintAr: `${bourseLockReasonAr}، فالزر ده مش هيفتحها لسه`,
+        lockedReasonAr: bourseLockReasonAr,
+      }
+    : { id: 'bourse', labelAr: 'فتح البورصة', hintAr };
   const res = alert.missingResource ?? null;
   const qty = Math.max(1, alert.missingQty ?? 1);
   const resAr = res ? (RESOURCE_AR[res] ?? res) : '';
@@ -177,13 +199,15 @@ export function alertRoutes(alert: BuildingAlert): AlertRoute[] {
       if (res) return [
         go,
         { id: 'build', labelAr: `بناء مصدر ${resAr}`, hintAr: 'بيفتح قائمة البناء ويجهز المنتج لو مفتوح وخاماته مغطاة، مش بيبنيه ولا بيطلع المدخل فورًا', resource: res },
-        { id: 'bourse', labelAr: 'شراء من البورصة', hintAr: `شراء ${qty} ${resAr} فورًا للمخزن المركزي بسعر البورصة، ولسه وصوله للمبنى على النقل أو المحل`, resource: res, quantity: qty },
+        bourseLocked
+          ? { id: 'bourse', labelAr: 'شراء من البورصة — مقفول', hintAr: `${bourseLockReasonAr}، فالشراء الفوري مش متاح لسه؛ ابنِ المصدر أو انشر طلب شراء`, lockedReasonAr: bourseLockReasonAr }
+          : { id: 'bourse', labelAr: 'شراء من البورصة', hintAr: `شراء ${qty} ${resAr} فورًا للمخزن المركزي بسعر البورصة، ولسه وصوله للمبنى على النقل أو المحل`, resource: res, quantity: qty },
         { id: 'request', labelAr: 'نشر طلب شراء', hintAr: 'ضمان محجوز: السوق من مخزون محلي خاص والتحالف مسجل مستني الحليف، من غير تاريخ تسليم مضمون', resource: res, quantity: qty },
       ];
       return [
         go,
         { id: 'advisor', labelAr: 'فتح المستشار', hintAr: 'بيفتح المستشار بس، مش بيصلح التوقف بنفسه' },
-        { id: 'bourse', labelAr: 'فتح البورصة', hintAr: 'بيفتح البورصة للأسعار بس، الشراء قرارك' },
+        openBourse('بيفتح البورصة للأسعار بس، الشراء قرارك'),
         { id: 'embassy', labelAr: 'التحالف والسفارات', hintAr: 'بيفتح السفارات بس، من غير إرسال أو تسليم مضمون' },
       ];
     case 'unstaffed':
@@ -198,13 +222,13 @@ export function alertRoutes(alert: BuildingAlert): AlertRoute[] {
       if (alert.upkeepPayer === 'private_owner') return [
         go,
         { id: 'advisor', labelAr: 'فتح المستشار', hintAr: 'حالة صاحب المشروع؛ صيانته من ماله هو مش من خزينتك' },
-        { id: 'bourse', labelAr: 'فتح البورصة', hintAr: 'أسعار بس، مش بيدفع صيانة صاحب المشروع' },
+        openBourse('أسعار بس، مش بيدفع صيانة صاحب المشروع'),
         { id: 'embassy', labelAr: 'التحالف والسفارات', hintAr: 'بيفتح السفارات بس، من غير دفع أو تسليم مضمون' },
       ];
       return [
         go,
         { id: 'kingdom', labelAr: 'خزينة المملكة', hintAr: 'بيفتح الخزينة بس؛ الصيانة بتتسوى شهريًا مش فورًا من الزر' },
-        { id: 'bourse', labelAr: 'فتح البورصة', hintAr: 'بيع فائض باختيارك لتوفير ذهب الصيانة' },
+        openBourse('بيع فائض باختيارك لتوفير ذهب الصيانة'),
         { id: 'advisor', labelAr: 'فتح المستشار', hintAr: 'حالة المال والالتزامات، من غير دفع بنفسه' },
       ];
     case 'land_request':
@@ -218,7 +242,7 @@ export function alertRoutes(alert: BuildingAlert): AlertRoute[] {
       return [
         go,
         { id: 'advisor', labelAr: 'فتح المستشار', hintAr: 'بيفتح المستشار بس؛ البناء على صاحب المشروع شهريًا' },
-        { id: 'bourse', labelAr: 'فتح البورصة', hintAr: 'بيفتح البورصة للأسعار بس، مش بيدفع لصاحب المشروع' },
+        openBourse('بيفتح البورصة للأسعار بس، مش بيدفع لصاحب المشروع'),
         { id: 'embassy', labelAr: 'التحالف والسفارات', hintAr: 'طلب مساعدة من الحلفاء' },
       ];
   }

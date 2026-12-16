@@ -21,7 +21,7 @@ function check(name: string, ok: boolean, detail = '') {
   else { fail++; console.log(`FAIL - ${name} ${detail}`); }
 }
 
-check('version stamp V3.296', GAME_VERSION === 'V3.358', GAME_VERSION);
+check('version stamp V3.296', GAME_VERSION === 'V3.359', GAME_VERSION);
 
 const cubeWith = (themeId: Cube['themeId']): Cube =>
   ({ owner: 'player', themeId, secondThemeId: null }) as Cube;

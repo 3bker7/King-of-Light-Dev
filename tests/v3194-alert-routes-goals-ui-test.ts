@@ -79,7 +79,7 @@ check('badge tap focuses intended cube',
   engine.includes('this.focusOnCube(alertCubeId)'));
 const inspector = readFileSync('src/components/Inspector.tsx', 'utf8');
 check('inspector alert opens route boxes',
-  inspector.includes('alertRoutes(alert)') && inspector.includes('اضغط للحلول'));
+  inspector.includes('alertRoutes(alert, playerLevelFromState(state), isDeveloper)') && inspector.includes('اضغط للحلول'));
 const objectives = readFileSync('src/components/Objectives.tsx', 'utf8');
 check('objectives tabs daily/weekly/monthly/challenge',
   ['يومية', 'أسبوعية', 'شهرية', 'تحدي'].every((t) => objectives.includes(t)) &&

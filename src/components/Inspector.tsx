@@ -2769,7 +2769,7 @@ export function Inspector({
                 case 'kingdom': onOpenGold?.(); break;
               }
             };
-            const requestRoute = alertRoutes(alert).find((r) => r.id === 'request');
+            const requestRoute = alertRoutes(alert, playerLevelFromState(state), isDeveloper).find((r) => r.id === 'request');
             return (
               <div key={alertKey} className="p-3 rounded-xl bg-[#FFF3D6] border-2 border-[#E8A33D] space-y-1">
                 <button
@@ -2787,12 +2787,13 @@ export function Inspector({
                 <p className="text-[11px] font-extrabold text-[#14524A]">{alert.remedyAr}</p>
                 {routesOpen && (
                   <div className="grid grid-cols-2 gap-1.5 pt-1">
-                    {alertRoutes(alert).map((route) => (
+                    {alertRoutes(alert, playerLevelFromState(state), isDeveloper).map((route) => (
                       <button
                         key={route.id}
                         type="button"
+                        disabled={Boolean(route.lockedReasonAr)}
                         onClick={() => runRoute(route)}
-                        className="min-h-[52px] rounded-xl border border-[#C9962E] bg-[#FDF8EC] hover:bg-[#F7EBD0] px-2 py-1.5 text-right active:scale-95 transition-transform"
+                        className="min-h-[52px] rounded-xl border border-[#C9962E] bg-[#FDF8EC] hover:bg-[#F7EBD0] px-2 py-1.5 text-right active:scale-95 transition-transform disabled:opacity-50 disabled:active:scale-100"
                       >
                         <span className="block text-xs font-extrabold text-[#2B2118] leading-snug">{route.labelAr}</span>
                         <span className="block text-[10px] font-bold text-[#6F5C43] leading-snug">{route.hintAr}</span>

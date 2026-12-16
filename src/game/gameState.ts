@@ -5398,6 +5398,19 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       };
     }
     case 'BUY_MATERIALS': {
+      // V3.359: instant material buying is a bourse purchase — the
+      // same level-2 gate TRADE_RESOURCE reads. An alert route at
+      // level 1 bought around the lock every other surface names;
+      // refuse with the reason, deduct nothing.
+      if (mainObjectiveLevelFromState(state) < 2) {
+        return {
+          ...state,
+          toasts: appendToasts(state.toasts, [
+            createToast('البورصة تفتح في المستوى 2 — الشراء الفوري مش متاح لسه، ومفيش حاجة اتخصمت.', 'warning'),
+          ]),
+          pendingAudioCue: makeCue('error'),
+        };
+      }
       // Mega-audit Tier 3 (E8, RED-12): quantities are cleaned BEFORE
       // pricing — the old filter kept fractional (0.5 wood bought for
       // fractional gold) and Infinity quantities (a NaN charge that

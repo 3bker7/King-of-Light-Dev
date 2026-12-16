@@ -14,7 +14,7 @@ import {
 
 let pass = 0, fail = 0;
 const ok = (c: boolean, n: string) => { c ? pass++ : (fail++, console.log('FAIL', n)); };
-ok(GAME_VERSION === 'V3.358', `version stamped V3.313 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.359', `version stamped V3.313 (${GAME_VERSION})`);
 
 const auto = graphicsQualityView('auto', 1);
 ok(auto.manual === false, 'auto is not manual');

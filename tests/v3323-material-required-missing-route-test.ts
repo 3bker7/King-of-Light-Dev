@@ -20,7 +20,7 @@ const ok = (c: boolean, m: string) => {
   if (!c) { failed++; console.log(`FAIL ${m}`); }
 };
 
-ok(GAME_VERSION === 'V3.358', `version stamped V3.323 (${GAME_VERSION})`);
+ok(GAME_VERSION === 'V3.359', `version stamped V3.323 (${GAME_VERSION})`);
 
 const T = Date.UTC(2026, 11, 15, 12);
 const fresh = createFreshGameState(T, 11, createSeededRng(11));
@@ -79,7 +79,7 @@ ok(checkMaterialCosts(empty, 'bakery', 1).ok
   'engine gate waived level1, binding level2');
 
 // Engine bourse route: treasury silver remainder pays, goods land.
-const buyer = { ...fresh, gold: 0, treasurySilver: 50, warehouse: empty };
+const buyer = { ...fresh, level: 2, gold: 0, treasurySilver: 50, warehouse: empty };
 const bought = gameReducer(buyer,
   { type: 'BUY_MATERIALS', items: { wood: 2 } });
 ok(bought.warehouse.wood === 2 && bought.gold === 0
