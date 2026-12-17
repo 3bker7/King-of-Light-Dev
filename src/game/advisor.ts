@@ -1496,7 +1496,7 @@ export function computeAdvisorBriefing(
       } else if ((stats.theftsCaught ?? 0) > 0) {
         lines.push({
           severity: 'medium',
-          textAr: `ضُبطت ${stats.theftsCaught} سرقة هذا الشهر — جائعون يائسون يمدّون أيديهم`,
+          textAr: `ضُبطت ${stats.theftsCaught} سرقة الشهر الماضي — جائعون يائسون يمدّون أيديهم`,
           action: { type: 'none' },
         });
       } else if (wealthyShare >= 0.25) {
@@ -1556,7 +1556,7 @@ export function computeAdvisorBriefing(
     } else if ((stats.newIllnessCases ?? 0) >= 5) {
       lines.push({
         severity: 'medium',
-        textAr: `انتشار مرضي: ${stats.newIllnessCases} إصابة جديدة هذا الشهر — راقب العيادات والمخالطين`,
+        textAr: `انتشار مرضي: ${stats.newIllnessCases} إصابة جديدة الشهر الماضي — راقب العيادات والمخالطين`,
         action: { type: 'none' },
       });
     }
