@@ -601,7 +601,7 @@ export function processBankMonth(
           id: `fax-bank-${input.totalMonths}-${loan.missedCount}`,
           month: input.totalMonths,
           office: 'bank',
-          textAr: `قصر الشعب: تعذّر سداد قسط القرض الحسن هذا الشهر (${Math.min(loan.missedCount, MISSES_TO_DEFAULT)}/${MISSES_TO_DEFAULT}) — عند التعثر الثالث تُباع الأراضي المرهونة بقيمة الأرض والمبنى اللي اتحسبت في الرهن ويُسدَّد الدين من ثمنها ويعود الفائض إليك`,
+          textAr: `قصر الشعب: تعذّر سداد قسط القرض الحسن هذا الشهر\n(${Math.min(loan.missedCount, MISSES_TO_DEFAULT)}/${MISSES_TO_DEFAULT}) — عند التعثر الثالث تُباع الأراضي المرهونة\nبقيمة الأرض والمبنى اللي اتحسبت في الرهن ويُسدَّد الدين\nمن ثمنها ويعود الفائض إليك`,
           status: 'unread',
         });
 
@@ -725,15 +725,15 @@ export function processBankMonth(
                 office: 'bank',
                 textAr:
                   shortfall > 0
-                    ? `قصر الشعب: بيعت ${soldCount} أرض مرهونة لبنك الشعب بقيمة الأرض والمبنى (${proceeds} ذهب) وسُدّد منها ${settledFromSale} ذهب من القرض الحسن، وتحمّل قصر الشعب باقي الدين ${shortfall} ذهب`
-                    : `قصر الشعب: بيعت ${soldCount} أرض مرهونة لبنك الشعب بقيمة الأرض والمبنى (${proceeds} ذهب) وسُدّد منها كامل القرض الحسن وبقي لك فائض ${surplus} ذهب في خزنتك`,
+                    ? `قصر الشعب: بيعت ${soldCount} أرض مرهونة لبنك الشعب بقيمة\nالأرض والمبنى (${proceeds} ذهب) وسُدّد منها ${settledFromSale} ذهب من\nالقرض الحسن، وتحمّل قصر الشعب باقي الدين ${shortfall} ذهب`
+                    : `قصر الشعب: بيعت ${soldCount} أرض مرهونة لبنك الشعب بقيمة\nالأرض والمبنى (${proceeds} ذهب) وسُدّد منها كامل القرض الحسن\nوبقي لك فائض ${surplus} ذهب في خزنتك`,
                 status: 'unread',
               });
               toastMsg = {
                 message:
                   shortfall > 0
-                    ? `بيعت ${soldCount} أرض مرهونة بقيمة الأرض والمبنى ${proceeds} ذهب وسُدّد الدين من ثمنها`
-                    : `بيعت ${soldCount} أرض مرهونة بقيمة الأرض والمبنى ${proceeds} ذهب: سُدّد القرض الحسن وبقي لك فائض ${surplus} ذهب`,
+                    ? `بيعت ${soldCount} أرض مرهونة بقيمة الأرض والمبنى ${proceeds} ذهب\nوسُدّد الدين من ثمنها`
+                    : `بيعت ${soldCount} أرض مرهونة بقيمة الأرض والمبنى ${proceeds} ذهب:\nسُدّد القرض الحسن وبقي لك فائض ${surplus} ذهب`,
                 tone: 'warning',
               };
             }
@@ -864,7 +864,7 @@ export function processBankMonth(
         id: `fax-bankwarn-${input.totalMonths}`,
         month: input.totalMonths,
         office: 'bank',
-        textAr: `تحذير: ثروة بنك الشعب (${netWorth}) تجاوزت 3 أضعاف خزنتك — بنك الشعب يتفوّق عليك`,
+        textAr: `تحذير: ثروة بنك الشعب (${netWorth}) تجاوزت 3 أضعاف خزنتك\n— بنك الشعب يتفوّق عليك`,
         status: 'unread',
       });
       lastBankNetWorthWarnMonth = input.totalMonths;
@@ -920,13 +920,13 @@ export function collateralIneligibleReasonAr(
   if (themes.includes('palace') || cube.id === palaceCubeId) return `${title} عليها قصر الملك — القصر ما يترهنش، اختار أرض تانية`;
   if (themes.includes('diamond_shop') || themes.includes('signal_tower')) return `${title} عليها معلم ملكي ما يترهنش — اختار أرض تانية`;
   if (themes.includes('cemetery')) return `${title} عليها مقبرة — المقابر ما تترهنش، اختار أرض تانية`;
-  if (cube.residenceRight != null) return `${title} عليها حق سكن محمي — ما تنفعش للرهن، اختار أرض تانية`;
+  if (cube.residenceRight != null) return `${title} عليها حق سكن محمي — ما تنفعش للرهن،\nاختار أرض تانية`;
   if (cube.id === campCubeId) return `${title} عليها المعسكر — ما ينفعش للرهن، اختار أرض تانية`;
   if (embassyCubeIds?.has(cube.id)) return `${title} أرض سفارة — ما تنفعش للرهن، اختار أرض تانية`;
   if (cube.privateOwnerId != null) return `${title} ملك مواطن مش ملكك — اختار أرض ملكك للرهن`;
   if (cube.collateralLoanId != null) return `${title} مرهونة أصلًا — حرّرها الأول أو اختار أرض تانية`;
   if (cube.isRocky && cube.themeId === null && cube.secondThemeId === null) return `${title} أرض صخرية فاضية — ما تنفعش للرهن، اختار أرض تانية`;
-  return `${title} ما تنفعش للرهن — شيلها واختار أرض ملكك فاضية من الرهن`;
+  return `${title} ما تنفعش للرهن — شيلها واختار أرض ملكك\nفاضية من الرهن`;
 }
 
 export function executeTakeLoan(
@@ -944,14 +944,14 @@ export function executeTakeLoan(
     return {
       state,
       success: false,
-      errorAr: `أقل قرض حسن من قصر الشعب ${MIN_LOAN} ذهب — زوّد المبلغ ${MIN_LOAN - principal} ذهب`,
+      errorAr: `أقل قرض حسن من قصر الشعب ${MIN_LOAN} ذهب —\nزوّد المبلغ ${MIN_LOAN - principal} ذهب`,
     };
   }
   if (principal > maxLoanVal) {
     return {
       state,
       success: false,
-      errorAr: `أكبر قرض حسن دلوقتي ${maxLoanVal} ذهب بثقة قصر الشعب ${Math.max(0, Math.min(100, Math.floor(state.bankTrust)))}٪ — قلّل المبلغ ${principal - maxLoanVal} ذهب أو ارفع الثقة بالسداد في معاده`,
+      errorAr: `أكبر قرض حسن دلوقتي ${maxLoanVal} ذهب بثقة قصر الشعب\n${Math.max(0, Math.min(100, Math.floor(state.bankTrust)))} ٪ — قلّل المبلغ ${principal - maxLoanVal} ذهب أو ارفع\nالثقة بالسداد في معاده`,
     };
   }
   if (!LOAN_TERMS.includes(action.termMonths as any)) {
@@ -967,14 +967,14 @@ export function executeTakeLoan(
     return {
       state,
       success: false,
-      errorAr: `عندك قرض حسن قائم من قصر الشعب، باقي منه ${remaining} ذهب — سدّده الأول قبل قرض جديد`,
+      errorAr: `عندك قرض حسن قائم من قصر الشعب،\nباقي منه ${remaining} ذهب — سدّده الأول قبل قرض\nجديد`,
     };
   }
   if (!Array.isArray(action.collateralCubeIds) || action.collateralCubeIds.length === 0) {
     return {
       state,
       success: false,
-      errorAr: `اختار أرض ملكك للرهن قيمتها ${principal} ذهب على الأقل قبل طلب القرض الحسن`,
+      errorAr: `اختار أرض ملكك للرهن قيمتها ${principal} ذهب على الأقل\nقبل طلب القرض الحسن`,
     };
   }
   const uniqueIds = new Set(action.collateralCubeIds);
@@ -982,7 +982,7 @@ export function executeTakeLoan(
     return {
       state,
       success: false,
-      errorAr: 'في أرض مختارة أكتر من مرة للرهن — سيب كل أرض مرة واحدة بس',
+      errorAr: 'في أرض مختارة أكتر من مرة للرهن — سيب\nكل أرض مرة واحدة بس',
     };
   }
 
@@ -1010,7 +1010,7 @@ export function executeTakeLoan(
       return {
         state,
         success: false,
-        errorAr: collateralIneligibleReasonAr(state, cid) ?? 'أرض من المختارة ما تنفعش للرهن — شيلها واختار أرض ملكك فاضية من الرهن',
+        errorAr: collateralIneligibleReasonAr(state, cid) ?? 'أرض من المختارة ما تنفعش للرهن — شيلها واختار\nأرض ملكك فاضية من الرهن',
       };
     }
     collateralTotalValue += getCollateralCubeValue(
@@ -1024,7 +1024,7 @@ export function executeTakeLoan(
     return {
       state,
       success: false,
-      errorAr: `قيمة الأرض المختارة للرهن ${collateralTotalValue} ذهب، والقرض ${principal} ذهب — ناقص رهن بقيمة ${principal - collateralTotalValue} ذهب، اختار أرض تانية أو قلّل القرض`,
+      errorAr: `قيمة الأرض المختارة للرهن ${collateralTotalValue} ذهب،\nوالقرض ${principal} ذهب — ناقص رهن بقيمة ${principal - collateralTotalValue} ذهب،\nاختار أرض تانية أو قلّل القرض`,
     };
   }
   if (state.palaceOfPeople.gold < principal) {
@@ -1033,8 +1033,8 @@ export function executeTakeLoan(
       state,
       success: false,
       errorAr: palaceGold >= MIN_LOAN
-        ? `ذهب قصر الشعب ${palaceGold} ذهب، والقرض ${principal} ذهب — ناقص ${principal - palaceGold} ذهب، قلّل القرض لـ${palaceGold} ذهب أو استنى ذهب القصر يزيد`
-        : `ذهب قصر الشعب ${palaceGold} ذهب، وأقل قرض حسن ${MIN_LOAN} ذهب — استنى ذهب القصر يزيد ${MIN_LOAN - palaceGold} ذهب على الأقل`,
+        ? `ذهب قصر الشعب ${palaceGold} ذهب،\nوالقرض ${principal} ذهب — ناقص ${principal - palaceGold} ذهب،\nقلّل القرض لـ${palaceGold} ذهب أو استنى ذهب القصر يزيد`
+        : `ذهب قصر الشعب ${palaceGold} ذهب،\nوأقل قرض حسن ${MIN_LOAN} ذهب — استنى ذهب القصر\nيزيد ${MIN_LOAN - palaceGold} ذهب على الأقل`,
     };
   }
 
@@ -1073,7 +1073,7 @@ export function executeTakeLoan(
     return {
       state,
       success: false,
-      errorAr: `ذهب قصر الشعب ${palaceGold} ذهب ما كفاش قرض ${principal} ذهب — قلّل القرض أو استنى ذهب القصر يزيد ${Math.max(0, principal - palaceGold)} ذهب`,
+      errorAr: `ذهب قصر الشعب ${palaceGold} ذهب ما كفاش قرض ${principal}\nذهب — قلّل القرض أو استنى ذهب القصر يزيد\n${Math.max(0, principal - palaceGold)} ذهب`,
     };
   }
 
@@ -1102,7 +1102,7 @@ export function executeRepayLoanFull(state: GameState): {
     return {
       state,
       success: false,
-      errorAr: `باقي القرض الحسن لقصر الشعب ${remaining} ذهب، وذهبك ${Math.max(0, Math.floor(state.gold))} ذهب — ناقصك ${remaining - Math.max(0, Math.floor(state.gold))} ذهب عشان تدفع الكل`,
+      errorAr: `باقي القرض الحسن لقصر الشعب ${remaining} ذهب،\nوذهبك ${Math.max(0, Math.floor(state.gold))} ذهب — ناقصك ${remaining - Math.max(0, Math.floor(state.gold))} ذهب عشان تدفع\nالكل`,
     };
   }
 
@@ -1138,7 +1138,7 @@ export function executeRepayLoanFull(state: GameState): {
       return {
       state,
       success: false,
-      errorAr: `باقي القرض الحسن لقصر الشعب ${remaining} ذهب، وذهبك ${Math.max(0, Math.floor(state.gold))} ذهب — ناقصك ${remaining - Math.max(0, Math.floor(state.gold))} ذهب عشان تدفع الكل`,
+      errorAr: `باقي القرض الحسن لقصر الشعب ${remaining} ذهب،\nوذهبك ${Math.max(0, Math.floor(state.gold))} ذهب — ناقصك ${remaining - Math.max(0, Math.floor(state.gold))} ذهب عشان تدفع\nالكل`,
     };
     }
     nextState = tx.state;
@@ -1164,7 +1164,7 @@ export function executeBuybackCube(
     return {
       state,
       success: false,
-      errorAr: 'الأرض دي مش عند بنك الشعب دلوقتي — الاسترداد بس لأرض اشتراها البنك بعد تعثر قرض حسن',
+      errorAr: 'الأرض دي مش عند بنك الشعب دلوقتي — الاسترداد\nبس لأرض اشتراها البنك بعد تعثر قرض حسن',
     };
   }
 
@@ -1173,7 +1173,7 @@ export function executeBuybackCube(
     return {
       state,
       success: false,
-      errorAr: `سعر استرداد الأرض من بنك الشعب ${askPrice} ذهب، وذهبك ${Math.max(0, Math.floor(state.gold))} ذهب — ناقصك ${askPrice - Math.max(0, Math.floor(state.gold))} ذهب`,
+      errorAr: `سعر استرداد الأرض من بنك الشعب ${askPrice} ذهب،\nوذهبك ${Math.max(0, Math.floor(state.gold))} ذهب — ناقصك ${askPrice - Math.max(0, Math.floor(state.gold))} ذهب`,
     };
   }
 
@@ -1201,7 +1201,7 @@ export function executeBuybackCube(
     return {
       state,
       success: false,
-      errorAr: `سعر استرداد الأرض من بنك الشعب ${askPrice} ذهب، وذهبك ${Math.max(0, Math.floor(state.gold))} ذهب — ناقصك ${askPrice - Math.max(0, Math.floor(state.gold))} ذهب`,
+      errorAr: `سعر استرداد الأرض من بنك الشعب ${askPrice} ذهب،\nوذهبك ${Math.max(0, Math.floor(state.gold))} ذهب — ناقصك ${askPrice - Math.max(0, Math.floor(state.gold))} ذهب`,
     };
   }
 
