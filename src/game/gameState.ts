@@ -1339,6 +1339,22 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
           ...(typeof rawStats.upkeepPaid === 'number' && Number.isFinite(rawStats.upkeepPaid)
             ? { upkeepPaid: Math.max(0, cleanSignedAmount(rawStats.upkeepPaid)) }
             : {}),
+          // V3.466: tool-service month truth, mirroring save.ts.
+          ...(typeof rawStats.toolRepairsServed === 'number' && Number.isFinite(rawStats.toolRepairsServed)
+            ? { toolRepairsServed: Math.max(0, Math.floor(rawStats.toolRepairsServed)) }
+            : {}),
+          ...(typeof rawStats.toolRepairsUnmet === 'number' && Number.isFinite(rawStats.toolRepairsUnmet)
+            ? { toolRepairsUnmet: Math.max(0, Math.floor(rawStats.toolRepairsUnmet)) }
+            : {}),
+          ...(typeof rawStats.toolConsumablesDrawn === 'number' && Number.isFinite(rawStats.toolConsumablesDrawn)
+            ? { toolConsumablesDrawn: Math.max(0, Math.floor(rawStats.toolConsumablesDrawn)) }
+            : {}),
+          ...(typeof rawStats.toolConsumablesUnmet === 'number' && Number.isFinite(rawStats.toolConsumablesUnmet)
+            ? { toolConsumablesUnmet: Math.max(0, Math.floor(rawStats.toolConsumablesUnmet)) }
+            : {}),
+          ...(typeof rawStats.toolRepairCollected === 'number' && Number.isFinite(rawStats.toolRepairCollected)
+            ? { toolRepairCollected: Math.max(0, cleanSignedAmount(rawStats.toolRepairCollected)) }
+            : {}),
           ...(typeof rawStats.theftsAttempted === 'number' && Number.isFinite(rawStats.theftsAttempted)
             ? { theftsAttempted: Math.max(0, Math.floor(rawStats.theftsAttempted)) }
             : {}),

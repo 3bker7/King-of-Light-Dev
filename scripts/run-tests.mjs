@@ -281,6 +281,7 @@ export const CURATED = [
   'tests/v3463-payroll-record-silver-step-test.ts',
   'tests/v3464-month-stats-money-step-test.ts',
   'tests/v3465-upkeep-stats-copper-step-test.ts',
+  'tests/v3466-tool-service-stats-survive-reload-test.ts',
 ];
 
 function allLegacy() {

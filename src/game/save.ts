@@ -933,6 +933,15 @@ function sanitizeLastMonthStats(raw: Partial<LastMonthStats> | undefined): LastM
       ? { upkeepDue: Math.max(0, cleanSignedAmount(raw.upkeepDue)) } : {}),
     ...(typeof raw.upkeepPaid === 'number' && Number.isFinite(raw.upkeepPaid)
       ? { upkeepPaid: Math.max(0, cleanSignedAmount(raw.upkeepPaid)) } : {}),
+    // V3.466: tool-service month truth — dropping it erased the
+    // advisor's unmet-repair warning on reload. Counts whole, fees
+    // gold-equivalent on the copper step.
+    ...(opt(raw.toolRepairsServed) !== undefined ? { toolRepairsServed: opt(raw.toolRepairsServed) } : {}),
+    ...(opt(raw.toolRepairsUnmet) !== undefined ? { toolRepairsUnmet: opt(raw.toolRepairsUnmet) } : {}),
+    ...(opt(raw.toolConsumablesDrawn) !== undefined ? { toolConsumablesDrawn: opt(raw.toolConsumablesDrawn) } : {}),
+    ...(opt(raw.toolConsumablesUnmet) !== undefined ? { toolConsumablesUnmet: opt(raw.toolConsumablesUnmet) } : {}),
+    ...(typeof raw.toolRepairCollected === 'number' && Number.isFinite(raw.toolRepairCollected)
+      ? { toolRepairCollected: Math.max(0, cleanSignedAmount(raw.toolRepairCollected)) } : {}),
     ...(opt(raw.theftsAttempted) !== undefined ? { theftsAttempted: opt(raw.theftsAttempted) } : {}),
     ...(opt(raw.theftsCaught) !== undefined ? { theftsCaught: opt(raw.theftsCaught) } : {}),
     ...(opt(raw.generosityGiven) !== undefined ? { generosityGiven: opt(raw.generosityGiven) } : {}),
