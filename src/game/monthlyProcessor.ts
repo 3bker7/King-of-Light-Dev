@@ -2789,6 +2789,9 @@ export function runMonthlyProcessor(
     const resourceSlots = new Map<string, number>();
     let resourceSlotTotal = 0;
     for (const cube of cubes) {
+      // V3.601: a degraded (stopped) building serves nobody — it is
+      // no welfare/coercive/market/resource evidence for the path.
+      if (cube.degraded) continue;
       for (const themeId of [cube.themeId, cube.secondThemeId]) {
         if (!themeId) continue;
         themeCounts.set(themeId, (themeCounts.get(themeId) ?? 0) + 1);
@@ -2823,7 +2826,7 @@ export function runMonthlyProcessor(
       taxWithheldGold: totalTaxWithheld,
       exportUnits,
       importUnits,
-      privateBusinesses: cubes.filter((c) => typeof c.privateOwnerId === 'number' && c.themeId && c.themeId !== 'house').length,
+      privateBusinesses: cubes.filter((c) => !c.degraded && typeof c.privateOwnerId === 'number' && c.themeId && c.themeId !== 'house').length,
       privateEmployees: citizens.filter((c) => c.employerId != null).length,
       landApprovals: constructRes.builtCount,
       landRejections: citizens.filter((c) => c.deniedLandMonth === nextTotalMonths - 1).length,
