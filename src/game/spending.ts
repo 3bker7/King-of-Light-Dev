@@ -535,7 +535,8 @@ export function runCitizenSpending(
       citizenId: c.id,
       householdSize: householdSizeById.get(c.householdId) ?? 1,
       // V3.747: married means a living spouse (V3.743 law), not a stale link.
-      married: c.spouseId !== null && citizenIdSet.has(c.spouseId),
+      // V3.756: a self spouseId is no marriage either (V3.753 law).
+      married: c.spouseId !== null && c.spouseId !== c.id && citizenIdSet.has(c.spouseId),
       intelligence: c.attrs.intelligence,
       mood: computeCitizenMood(c, currentMonth),
       recentEvents: (c.memories ?? []).map((m) => m.kind),

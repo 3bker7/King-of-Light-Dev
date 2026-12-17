@@ -470,7 +470,8 @@ export function citizenWageAmbitionView(
     citizenId: citizen.id,
     householdSize,
     // V3.747: married means a living spouse (V3.743 law), not a stale link.
-    married: citizen.spouseId !== null && state.citizens.some((c) => c.id === citizen.spouseId),
+    // V3.756: a self spouseId is no marriage either (V3.753 law).
+    married: citizen.spouseId !== null && citizen.spouseId !== citizen.id && state.citizens.some((c) => c.id === citizen.spouseId),
     intelligence: citizen.attrs.intelligence,
     mood: computeCitizenMood(citizen, state.totalMonths),
     recentEvents: (citizen.memories ?? []).map((m) => m.kind),
