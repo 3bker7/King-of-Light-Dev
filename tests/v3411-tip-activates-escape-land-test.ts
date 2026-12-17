@@ -14,7 +14,7 @@ const house=app.slice(app.indexOf('const handleBuildHouseFromFax'),app.indexOf('
 ok(house.includes("setActiveBuildTheme(canArm ? 'house' : null)"),'house tip arms house tool');
 ok(house.includes("!c.themeId && !c.secondThemeId"),'house tip focuses empty land, never built plot');
 ok(!house.includes("c.themeId === 'house' && !c.secondThemeId"),'no built-house focus predicate');
-const esc=app.slice(app.indexOf("if (e.key !== 'Escape') return;"));
+const esc=app.slice(app.indexOf('const handleEscape'));
 ok(esc.indexOf('landBuildOffer') < esc.indexOf('selectedCubeId !== null || kingdomCardOpen'),'Escape closes land panel before selection behind it');
 const T=Date.UTC(2026,11,16,12);let sim:any=createFreshGameState(T,11,createSeededRng(11));
 for(let i=0;i<60;i++)sim=gameReducer(sim,{type:'TICK',now:T+i*1000} as never);

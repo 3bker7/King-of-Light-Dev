@@ -92,7 +92,7 @@ check('BuildDock has no internal search owner',
 check('return restores snapshot query before opening',
   app.includes('setSearchQuery(target.query);'));
 check('return button above search panel layer',
-  app.includes('z-[95] rounded-full border border-[#C9962E]'));
+  app.includes('z-[110] rounded-full border border-[#C9962E]'));
 check('Escape handler stops propagation in capture phase',
   app.includes('e.preventDefault();') &&
   app.includes('e.stopPropagation();'));

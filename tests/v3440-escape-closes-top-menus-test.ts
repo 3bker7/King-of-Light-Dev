@@ -44,7 +44,7 @@ for (const setter of [
 ]) ok(topBar.includes(setter), `Escape can close via ${setter}`);
 
 const app = readFileSync('src/App.tsx', 'utf8');
-const escapeAt = app.indexOf("if (e.key !== 'Escape') return;");
+const escapeAt = app.indexOf('const handleEscape');
 const stack = app.slice(escapeAt, escapeAt + 2500);
 const searchBranch = stack.indexOf('else if (searchPanelOpen) {');
 const topBarBranch = stack.indexOf('else if (topBarMenuOpen) {');

@@ -582,17 +582,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     prevPanelsRef.current = { objectivesOpen, provincesOpen, openBuildCategory };
     if (closed) setLastPanel(closed);
   }, [objectivesOpen, provincesOpen, openBuildCategory]);
-  // V3.449: return press on pointer-down like crown — a layout
-  // shift between down/up (tool banner/panel) swallowed the click.
-  const returnPointerAtRef = useRef(0);
-  const handleReturnPointerDown = () => {
-    returnPointerAtRef.current = Date.now();
-    handleSideReturn();
-  };
-  const handleReturnClick = () => {
-    if (Date.now() - returnPointerAtRef.current < 700) return;
-    handleSideReturn();
-  };
+  // V3.453 Instinct V3.450/V3.451: «ارجع» press dead for search and
+  // palace alike. Pointer-down activation unmounted the button
+  // mid-press (panel opens, button hides), so the trailing click
+  // landed beneath it and could undo the opening; a slow press
+  // also defeated the 700ms dedupe. The button is fixed-position,
+  // so it activates on click like every other button.
   const handleSideReturn = () => {
     if (!lastPanel) return;
     // V3.443 Instinct V3.442: return button stayed stuck after
@@ -2207,9 +2202,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
 
   // Element 6.1 & 9: Escape closes in strict stack order
   // (advisor -> bank -> palace offices overlay -> citizen card -> cube/kingdom card -> build panel/placement -> objectives -> modals)
+  const escapeHandledAtRef = useRef(0);
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
+    const handleEscape = (e: KeyboardEvent) => {
       // V3.450 Instinct V3.449: first Escape did not cancel the
       // armed tool. This capture-phase handler is the single
       // Escape owner — stop the press here so no later handler
@@ -2245,8 +2240,6 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         inspectedShortTheme === null
       ) {
         handleCloseBuildingInfo();
-      } else if (adviceNoticeAr) {
-        setAdviceNoticeAr(null);
       } else if (hudDetail) {
         setHudDetail(null);
       } else if (adminConsoleOpen) {
@@ -2288,6 +2281,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       } else if (selectedCubeId !== null || kingdomCardOpen) {
         setSelectedCubeId(null);
         setKingdomCardOpen(false);
+      } else if (adviceNoticeAr) {
+        // V3.453: a status notice, not a modal — it must not eat
+        // the Escape meant for the palace/selection layer.
+        setAdviceNoticeAr(null);
       } else if (provincesOpen) {
         setProvincesOpen(false);
       } else if (objectivesOpen) {
@@ -2306,8 +2303,27 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         setNotificationsOpen(false);
       }
     };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      escapeHandledAtRef.current = Date.now();
+      handleEscape(e);
+    };
+    // V3.453 Instinct: first Escape missed armed tool and palace.
+    // If the keydown was missed (busy main thread / focus), the
+    // keyup still closes one layer; deduped so a handled keydown
+    // never closes two.
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (Date.now() - escapeHandledAtRef.current < 500) return;
+      escapeHandledAtRef.current = Date.now();
+      handleEscape(e);
+    };
     window.addEventListener('keydown', onKeyDown, true);
-    return () => window.removeEventListener('keydown', onKeyDown, true);
+    window.addEventListener('keyup', onKeyUp, true);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown, true);
+      window.removeEventListener('keyup', onKeyUp, true);
+    };
   }, [
     worldMapOpen,
     embassyOverlayOpen,
@@ -4477,11 +4493,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         lastPanel && (
           <button
             type="button"
-            onPointerDown={handleReturnPointerDown}
-            onClick={handleReturnClick}
+            onClick={handleSideReturn}
             aria-label={`ارجع إلى ${lastPanelLabelAr(lastPanel)}`}
             data-return-button="true"
-            className="fixed left-3 bottom-[calc(150px+env(safe-area-inset-bottom))] z-[95] rounded-full border border-[#C9962E] bg-[#14524A]/95 px-3 py-2 text-[11px] font-extrabold text-[#FBF3DF] shadow-lg"
+            className="fixed left-3 bottom-[calc(150px+env(safe-area-inset-bottom))] z-[110] rounded-full border border-[#C9962E] bg-[#14524A]/95 px-3 py-2 text-[11px] font-extrabold text-[#FBF3DF] shadow-lg"
           >
             ↩ ارجع: {lastPanelLabelAr(lastPanel)}
           </button>

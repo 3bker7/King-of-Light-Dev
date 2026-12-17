@@ -54,10 +54,11 @@ check('handler clears theme+bridge+category on open',
 check('return-to-search uses the disarming handler',
   app.includes('setSearchQuery(target.query);'));
 
-// Return press activates on pointer-down like crown (layout shift
-// between down/up must not swallow it), click deduped.
-check('return button pointer-down activation',
-  app.includes('onPointerDown={handleReturnPointerDown}') &&
+// V3.453: return press activates on click only — pointer-down
+// unmounted the button mid-press and the trailing click landed
+// beneath it (Instinct V3.450/V3.451 dead return).
+check('return button click activation',
+  app.includes('onClick={handleSideReturn}') &&
   app.includes('data-return-button="true"'));
 
 // 3. Crown closes search + disarms bridge before opening palace.
@@ -70,7 +71,7 @@ check('crown closes search and disarms bridge',
 // Escape reaches palace branch: armed tool, then search, then
 // palace selection — with crown clearing the first two, one
 // Escape after crown closes the palace panel.
-const esc = app.slice(app.indexOf("if (e.key !== 'Escape') return;"));
+const esc = app.slice(app.indexOf('const handleEscape'));
 check('Escape order tool -> search -> palace selection',
   esc.indexOf('activeBuildTheme !== null') < esc.indexOf('searchPanelOpen') &&
   esc.indexOf('searchPanelOpen') <

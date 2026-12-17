@@ -43,7 +43,7 @@ for (const [name, start, end] of [
 
 // Escape: build branch is the first branch, before every layer
 // that could eat the press, and it disarms + closes the menu.
-const esc = app.slice(app.indexOf("if (e.key !== 'Escape') return;"));
+const esc = app.slice(app.indexOf('const handleEscape'));
 const buildAt = esc.indexOf('activeBuildTheme !== null');
 ok(buildAt > 0
   && buildAt < esc.indexOf('adviceNoticeAr')

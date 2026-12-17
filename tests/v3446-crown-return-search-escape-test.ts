@@ -77,7 +77,7 @@ ok(app.includes('activeBridgeKind !== null ||') &&
 
 const sim0: GameState = createFreshGameState(1_700_000_000_000, 1_700_000_000_000, undefined, true, undefined, true);
 // Escape order: armed tool before search/TopBar layers.
-const esc = app.slice(app.indexOf("if (e.key !== 'Escape') return;"));
+const esc = app.slice(app.indexOf('const handleEscape'));
 ok(esc.indexOf('activeBuildTheme !== null') < esc.indexOf('searchPanelOpen') &&
    esc.indexOf('activeBuildTheme !== null') < esc.indexOf('topBarMenuOpen'),
   'Escape cancels armed tool before search/TopBar layers');

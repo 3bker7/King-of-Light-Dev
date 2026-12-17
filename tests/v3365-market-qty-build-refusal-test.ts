@@ -97,7 +97,7 @@ ok(STRINGS.buildDock.activeHint('المخبز').includes('الأداة في إي
   && STRINGS.buildDock.activeHint('المخبز').includes('Escape'),
   'armed tool declared in banner with Escape exit');
 const app = readFileSync('src/App.tsx', 'utf8');
-const escapeBlock = app.slice(app.indexOf("if (e.key !== 'Escape')"));
+const escapeBlock = app.slice(app.indexOf('const handleEscape'));
 ok(escapeBlock.indexOf('activeBuildTheme !== null')
     < escapeBlock.indexOf('selectedCubeId !== null || kingdomCardOpen')
   && escapeBlock.includes('Escape closes the build menu/tool FIRST'),
