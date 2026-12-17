@@ -640,7 +640,7 @@ export function TopBar({
           whole cluster left of the rail (64px = 56px rail + 8px gap)
           in that band; below lg the rail is the bottom bar and the
           right-edge anchor is correct. */}
-      <div className="shrink-0 max-2xl:fixed max-2xl:top-[68px] max-sm:portrait:top-[110px] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:top-[82px] max-lg:right-[max(0.5rem,env(safe-area-inset-right))] [@media(min-width:1024px)_and_(max-width:1535px)]:right-[64px] max-2xl:z-30 max-2xl:flex max-2xl:flex-col max-2xl:items-end max-2xl:gap-1.5 2xl:contents">
+      <div className="shrink-0 max-2xl:fixed max-2xl:top-[68px] max-sm:portrait:top-[110px] [@media(min-width:640px)_and_(max-width:1023px)_and_(orientation:portrait)]:top-[82px] max-lg:right-[max(0.5rem,env(safe-area-inset-right))] [@media(min-width:1024px)_and_(max-width:1535px)]:right-[64px] max-2xl:z-40 max-2xl:flex max-2xl:flex-col max-2xl:items-end max-2xl:gap-1.5 2xl:contents">
         <button
           type="button"
           onClick={() => setSideMenuOpen((prev) => !prev)}
@@ -650,7 +650,7 @@ export function TopBar({
               ? 'إخفاء القائمة'
               : `القائمة — الوقت ${clockText}، ${TIME_SPEED_NAME_AR[timeSpeed]}${sideMenuBadge > 0 ? `، بانتظارك ${sideMenuBadge}` : ''}`
           }
-          className="2xl:hidden flex items-center gap-1 min-h-10 px-2.5 rounded-full bg-[#14524A]/95 hover:bg-[#0E3A34] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap shadow-xl"
+          className="2xl:hidden flex items-center gap-1 min-h-11 px-3 rounded-full bg-[#14524A]/95 hover:bg-[#0E3A34] border border-[#C9962E]/60 text-[#FBF3DF] text-xs font-extrabold whitespace-nowrap shadow-xl"
         >
           <Menu className="w-4 h-4 text-[#F2CA6B]" aria-hidden="true" />
           {sideMenuOpen ? (

@@ -307,6 +307,7 @@ export const CURATED = [
   'tests/v3489-ledger-lines-under-12-words-test.ts',
   'tests/v3490-prayer-session-window-test.ts',
   'tests/v3491-personal-satisfaction-individual-test.ts',
+  'tests/v3492-prayer-agent-walk-test.ts',
 ];
 
 function allLegacy() {

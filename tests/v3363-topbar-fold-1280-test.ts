@@ -30,7 +30,7 @@ ok(!top.includes('lg:contents') && !top.includes('max-lg:fixed'),
   'old lg fold boundary is gone');
 ok(top.includes("sideMenuOpen ? '' : 'max-2xl:hidden'"),
   'folded cluster hidden only below 2xl behind the pill');
-ok(top.includes('className="2xl:hidden flex items-center gap-1 min-h-10'),
+ok(top.includes('className="2xl:hidden flex items-center gap-1 min-h-11'),
   'labelled menu pill shows below 2xl (1280 included)');
 
 // Every clipped item keeps a reachable route at 1280.
