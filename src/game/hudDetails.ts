@@ -1080,7 +1080,9 @@ export function populationDashboard(state: GameState): PopulationDashboard {
   const married = citizens.filter(
     (c) => c.spouseId !== null && livingIds.has(c.spouseId)
   ).length;
-  const singles = citizens.filter((c) => age(c) >= 18 && c.spouseId === null).length;
+  // V3.743: single means no LIVING spouse, same law as married
+  // above — a widowed/stale spouse record vanished from both counts.
+  const singles = citizens.filter((c) => age(c) >= 18 && (c.spouseId === null || !livingIds.has(c.spouseId))).length;
   const sick = citizens.filter((c) => c.illness).length;
   // V3.591: a degraded clinic is stopped and treats nobody, so
   // sick advice names it stopped (repair) instead of presenting
