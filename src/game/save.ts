@@ -49,8 +49,12 @@ import {
   cleanAmount,
   cleanDayAndMonths,
   cleanDiamondCredit,
+  cleanPromoInstant,
   cleanVillagesJoined,
   sanitizeAppliedReceiptIdsOnHydrate,
+  sanitizeClaimedGrantIdsOnHydrate,
+  sanitizeHotelGuestsOnHydrate,
+  sanitizePromoSkinGrantsOnHydrate,
   sanitizePricesOnHydrate,
   sanitizeReservedOnHydrate,
   sanitizeTradeVolumesOnHydrate,
@@ -334,6 +338,26 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     // while the goal stayed claimed. Written only once positive.
     ...(cleanDiamondCredit(state.adminDiamondCredit) > 0
       ? { adminDiamondCredit: cleanDiamondCredit(state.adminDiamondCredit) }
+      : {}),
+    // V3.457: grant bookkeeping + hotel guests persist with the
+    // kingdom — before this a claimed PRO grant vanished on reload,
+    // the replay guard forgot every grant id, and the hotel panel
+    // emptied. Written only once non-empty (flag law).
+    ...(sanitizeClaimedGrantIdsOnHydrate(state.claimedGrantIds).length > 0
+      ? { claimedGrantIds: sanitizeClaimedGrantIdsOnHydrate(state.claimedGrantIds) }
+      : {}),
+    ...(cleanPromoInstant(state.promoProExpiresAt) !== undefined
+      ? { promoProExpiresAt: cleanPromoInstant(state.promoProExpiresAt) }
+      : {}),
+    ...(state.promoProPermanent === true ? { promoProPermanent: true } : {}),
+    ...(cleanPromoInstant(state.promoProRevokedAppliedAt) !== undefined
+      ? { promoProRevokedAppliedAt: cleanPromoInstant(state.promoProRevokedAppliedAt) }
+      : {}),
+    ...(sanitizePromoSkinGrantsOnHydrate(state.promoSkinGrants).length > 0
+      ? { promoSkinGrants: sanitizePromoSkinGrantsOnHydrate(state.promoSkinGrants) }
+      : {}),
+    ...(sanitizeHotelGuestsOnHydrate(state.hotelGuests).length > 0
+      ? { hotelGuests: sanitizeHotelGuestsOnHydrate(state.hotelGuests) }
       : {}),
     treasurySilver: state.treasurySilver,
     dailyShopGold: state.dailyShopGold,
@@ -2536,6 +2560,24 @@ export function simulateOfflineProgress(
     // V3.281: absence never mints or burns recorded diamonds; the
     // balance crosses the window cleaned, exactly as hydrate reads it.
     adminDiamondCredit: cleanDiamondCredit(saved.adminDiamondCredit),
+    // V3.457: absence neither grants nor revokes — grant bookkeeping
+    // and hotel guests cross the window cleaned, as hydrate reads.
+    ...(sanitizeClaimedGrantIdsOnHydrate(saved.claimedGrantIds).length > 0
+      ? { claimedGrantIds: sanitizeClaimedGrantIdsOnHydrate(saved.claimedGrantIds) }
+      : {}),
+    ...(cleanPromoInstant(saved.promoProExpiresAt) !== undefined
+      ? { promoProExpiresAt: cleanPromoInstant(saved.promoProExpiresAt) }
+      : {}),
+    ...(saved.promoProPermanent === true ? { promoProPermanent: true } : {}),
+    ...(cleanPromoInstant(saved.promoProRevokedAppliedAt) !== undefined
+      ? { promoProRevokedAppliedAt: cleanPromoInstant(saved.promoProRevokedAppliedAt) }
+      : {}),
+    ...(sanitizePromoSkinGrantsOnHydrate(saved.promoSkinGrants).length > 0
+      ? { promoSkinGrants: sanitizePromoSkinGrantsOnHydrate(saved.promoSkinGrants) }
+      : {}),
+    ...(sanitizeHotelGuestsOnHydrate(saved.hotelGuests).length > 0
+      ? { hotelGuests: sanitizeHotelGuestsOnHydrate(saved.hotelGuests) }
+      : {}),
     treasurySilver: nextTreasurySilver,
     lastPayroll: nextLastPayroll,
     dailyShopGold: 0,

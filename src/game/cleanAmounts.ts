@@ -25,8 +25,10 @@ import {
   TRADED_RESOURCES,
 } from './constants';
 import { roundToCopperStep } from './silver';
+import { isPackageId, type PackageId } from './themePackages';
 import type {
   Cube,
+  HotelGuestRecord,
   PriceMap,
   TradeVolumeMap,
   TradedResourceKey,
@@ -239,4 +241,73 @@ export function sanitizeAppliedReceiptIdsOnHydrate(raw: unknown): string[] {
     out.push(v);
   }
   return out.slice(-300);
+}
+
+/** V3.457: recorded-grant replay guard — clean string ids only,
+ *  deduped, bounded. Anything else hydrates to empty. */
+export function sanitizeClaimedGrantIdsOnHydrate(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const v of raw) {
+    if (typeof v !== 'string' || v.length === 0 || v.length > 200) continue;
+    if (seen.has(v)) continue;
+    seen.add(v);
+    out.push(v);
+  }
+  return out.slice(-500);
+}
+
+/** V3.457: a promo-PRO lapse/revocation instant — a positive finite
+ *  epoch-ms number or absent. A forged string grants nothing. */
+export function cleanPromoInstant(v: unknown): number | undefined {
+  return isFiniteNumber(v) && v > 0 ? Math.trunc(v) : undefined;
+}
+
+/** V3.457: temporary skin grants — known packages only, expiry null
+ *  (permanent record) or a positive finite instant; anything else
+ *  is dropped, never upgraded to permanent. */
+export function sanitizePromoSkinGrantsOnHydrate(
+  raw: unknown
+): Array<{ packageId: PackageId; expiresAt: number | null }> {
+  if (!Array.isArray(raw)) return [];
+  const out: Array<{ packageId: PackageId; expiresAt: number | null }> = [];
+  for (const v of raw) {
+    if (!v || typeof v !== 'object') continue;
+    const g = v as { packageId?: unknown; expiresAt?: unknown };
+    if (!isPackageId(g.packageId)) continue;
+    if (g.expiresAt === null) {
+      out.push({ packageId: g.packageId, expiresAt: null });
+    } else {
+      const exp = cleanPromoInstant(g.expiresAt);
+      if (exp === undefined) continue;
+      out.push({ packageId: g.packageId, expiresAt: exp });
+    }
+  }
+  return out.slice(-50);
+}
+
+/** V3.457: recorded hotel guests — bounded integer records only
+ *  (the monthly processor already caps the ring at 200). */
+export function sanitizeHotelGuestsOnHydrate(raw: unknown): HotelGuestRecord[] {
+  if (!Array.isArray(raw)) return [];
+  const out: HotelGuestRecord[] = [];
+  for (const v of raw) {
+    if (!v || typeof v !== 'object') continue;
+    const g = v as Record<string, unknown>;
+    if (!isFiniteNumber(g.citizenId) || !isFiniteNumber(g.cubeId) ||
+        !isFiniteNumber(g.slot) || !isFiniteNumber(g.month) ||
+        !isFiniteNumber(g.paidSilver)) continue;
+    const rec: HotelGuestRecord = {
+      citizenId: Math.trunc(g.citizenId),
+      cubeId: Math.trunc(g.cubeId),
+      slot: Math.trunc(g.slot),
+      month: Math.trunc(g.month),
+      paidSilver: Math.max(0, Math.min(1_000_000, Math.trunc(g.paidSilver))),
+    };
+    if (rec.citizenId < 0 || rec.cubeId < 0 || rec.slot < 0 ||
+        rec.slot > 50 || rec.month < 0) continue;
+    out.push(rec);
+  }
+  return out.slice(-200);
 }

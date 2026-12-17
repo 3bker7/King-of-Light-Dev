@@ -102,11 +102,15 @@ import {
   cleanAmount,
   cleanDayAndMonths,
   cleanDiamondCredit,
+  cleanPromoInstant,
   cleanStock,
   cleanSignedAmount,
   cleanVillagesJoined,
   sanitizePricesOnHydrate,
   sanitizeAppliedReceiptIdsOnHydrate,
+  sanitizeClaimedGrantIdsOnHydrate,
+  sanitizeHotelGuestsOnHydrate,
+  sanitizePromoSkinGrantsOnHydrate,
   sanitizeReservedOnHydrate,
   sanitizeTradeVolumesOnHydrate,
   sanitizeWarehouseOnHydrate,
@@ -1799,6 +1803,15 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     // V3.281: recorded diamond balance, cleaned at the trust
     // boundary — absent on legacy saves = zero, forged = zero/capped.
     adminDiamondCredit: cleanDiamondCredit(saved.adminDiamondCredit),
+    // V3.457: grant bookkeeping + hotel guests, cleaned at the
+    // trust boundary — absent on legacy saves = none claimed yet,
+    // forged values grant nothing and record nobody.
+    claimedGrantIds: sanitizeClaimedGrantIdsOnHydrate(saved.claimedGrantIds),
+    promoProExpiresAt: cleanPromoInstant(saved.promoProExpiresAt),
+    promoProPermanent: saved.promoProPermanent === true ? true : undefined,
+    promoProRevokedAppliedAt: cleanPromoInstant(saved.promoProRevokedAppliedAt),
+    promoSkinGrants: sanitizePromoSkinGrantsOnHydrate(saved.promoSkinGrants),
+    hotelGuests: sanitizeHotelGuestsOnHydrate(saved.hotelGuests),
     // Wage floor, hydrate-migrated (board repair V1): the floor is
     // LIVE at the current scale, so a legacy stored 0 (the Tier 4
     // un-issued decree) migrates to the genesis default 12, a real

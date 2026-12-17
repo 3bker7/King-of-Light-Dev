@@ -3367,6 +3367,19 @@ export interface PersistedSaveData {
    *  positive, so a diamond-free save stays byte-identical and a
    *  legacy save without it hydrates to zero. Not a wallet. */
   adminDiamondCredit?: number;
+  /** V3.457: recorded-grant bookkeeping + hotel guests. Written
+   *  only once non-empty, so an untouched save stays byte-identical;
+   *  before this a claimed PRO grant and the hotel panel emptied on
+   *  reload and the grant replay guard forgot every id. */
+  claimedGrantIds?: string[];
+  promoProExpiresAt?: number | null;
+  promoProPermanent?: boolean;
+  promoProRevokedAppliedAt?: number;
+  promoSkinGrants?: Array<{
+    packageId: import('./themePackages').PackageId;
+    expiresAt: number | null;
+  }>;
+  hotelGuests?: HotelGuestRecord[];
   minimumWageGold?: number;
   worldDemand?: WorldDemandState;
   wageIndex?: WageIndexState;
