@@ -1332,11 +1332,12 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
           taxWithheld: Math.max(0, cleanSignedAmount(rawStats.taxWithheld)),
           grantsPaid: Math.max(0, cleanSignedAmount(rawStats.grantsPaid)),
           // V5 Prompt 9 optional stats — preserved when present and valid.
+          // V3.465: upkeep gold on the copper step, mirroring save.ts.
           ...(typeof rawStats.upkeepDue === 'number' && Number.isFinite(rawStats.upkeepDue)
-            ? { upkeepDue: Math.max(0, Math.floor(rawStats.upkeepDue)) }
+            ? { upkeepDue: Math.max(0, cleanSignedAmount(rawStats.upkeepDue)) }
             : {}),
           ...(typeof rawStats.upkeepPaid === 'number' && Number.isFinite(rawStats.upkeepPaid)
-            ? { upkeepPaid: Math.max(0, Math.floor(rawStats.upkeepPaid)) }
+            ? { upkeepPaid: Math.max(0, cleanSignedAmount(rawStats.upkeepPaid)) }
             : {}),
           ...(typeof rawStats.theftsAttempted === 'number' && Number.isFinite(rawStats.theftsAttempted)
             ? { theftsAttempted: Math.max(0, Math.floor(rawStats.theftsAttempted)) }

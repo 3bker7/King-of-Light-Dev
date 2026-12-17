@@ -927,8 +927,12 @@ function sanitizeLastMonthStats(raw: Partial<LastMonthStats> | undefined): LastM
     taxWithheld: Math.max(0, cleanSignedAmount(raw.taxWithheld)),
     grantsPaid: Math.max(0, cleanSignedAmount(raw.grantsPaid)),
     // V5 Prompt 9 optional stats — preserved when present and valid.
-    ...(opt(raw.upkeepDue) !== undefined ? { upkeepDue: opt(raw.upkeepDue) } : {}),
-    ...(opt(raw.upkeepPaid) !== undefined ? { upkeepPaid: opt(raw.upkeepPaid) } : {}),
+    // V3.465: upkeep is gold on the copper step (0.5/slot x founding
+    // ramp) — flooring hid sub-gold upkeep and the paid<due gap.
+    ...(typeof raw.upkeepDue === 'number' && Number.isFinite(raw.upkeepDue)
+      ? { upkeepDue: Math.max(0, cleanSignedAmount(raw.upkeepDue)) } : {}),
+    ...(typeof raw.upkeepPaid === 'number' && Number.isFinite(raw.upkeepPaid)
+      ? { upkeepPaid: Math.max(0, cleanSignedAmount(raw.upkeepPaid)) } : {}),
     ...(opt(raw.theftsAttempted) !== undefined ? { theftsAttempted: opt(raw.theftsAttempted) } : {}),
     ...(opt(raw.theftsCaught) !== undefined ? { theftsCaught: opt(raw.theftsCaught) } : {}),
     ...(opt(raw.generosityGiven) !== undefined ? { generosityGiven: opt(raw.generosityGiven) } : {}),
