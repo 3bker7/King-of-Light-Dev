@@ -213,8 +213,22 @@ export function currentShoes(citizen: Citizen): WardrobeShoes | null {
  * every citizen without a current outfit "never bought", even when his
  * wardrobe held worn-out outfits. No numbers or purchase logic changed.
  */
-export const CLOTHING_PURCHASE_RULES_AR =
-  'الشراء بيحصل في معالجة الشهر مرة في الشهر لكل من الطقم والحذاء، ويقدر المواطن من 15 سنة يشتري الاتنين في نفس الشهر لو الاتنين ناقصين، بس لو اللي لابسه اهترى أو مفيش ومفيش طقم صالح في خزانته يلبسه الأول، وأسرته مش ناقصها أكل الشهر ده، ومعاه سعر البورصة يوم الشراء ويفضل معاه احتياطي 10 ذهب على الأقل (ويزيد باحتياطي أجور لو صاحب شغل). لازم محل ملابس مشغّل ومش متدهور وفيه مخزون على أرض المملكة؛ الشراء ينقص المخزون واحدًا ويلبسه فورًا، والثمن كله لصاحب المحل أو خزينة المملكة وقصر الشعب صفر، ولو من محله هو مفيش فلوس بتتحرك. الاهتراء 25% كل شهر لبس للابسه بس، فالطقم والحذاء يعيشوا 4 شهور لبس.';
+export const CLOTHING_PURCHASE_RULES_AR = [
+  'الشراء شهريًا للطقم والحذاء',
+  'من 15 سنة، والاتنين معًا ممكن',
+  'بلا صالح لابسه أو بخزانته',
+  'وأسرته مش ناقصها أكل',
+  'السعر بسعر بورصة يوم الشراء',
+  'ويفضل احتياطي 10 ذهب',
+  'ويزيد باحتياطي أجور صاحب الشغل',
+  'محل مشغّل بمخزون على أرضنا',
+  'المخزون ينقص ويلبس فورًا',
+  'الثمن لصاحب المحل أو الخزينة',
+  'قصر الشعب صفر من البيع',
+  'من محله: لا فلوس تتحرك',
+  'اهتراء 25% شهريًا للابسه',
+  'يعيش 4 شهور لبس',
+].join('\n');
 
 export interface CitizenClothingView {
   outfitAr: string;
@@ -241,18 +255,18 @@ export function citizenClothingView(citizen: Citizen): CitizenClothingView {
   const wearableOutfitCount = ownedOutfitCount - wornOutOutfitCount;
 
   const outfitAr = outfit
-    ? `لابس طقم اشتراه من محل الملابس · اهتراء ${Math.round(outfit.wear)}% · يهتري بعد ${monthsUntilWornOut(outfit.wear)} شهر لبس · في خزانته ${ownedOutfitCount} ${ownedOutfitCount === 1 ? 'طقم' : 'أطقم'}${wornOutOutfitCount > 0 ? ` منها ${wornOutOutfitCount} مهتري` : ''}`
+    ? `لابس طقم مشترى · اهتراء ${Math.round(outfit.wear)}%\nيهتري بعد ${monthsUntilWornOut(outfit.wear)} شهر · خزانته ${ownedOutfitCount}${wornOutOutfitCount > 0 ? ` منها ${wornOutOutfitCount} مهتري` : ''}`
     : wearableOutfitCount > 0
-      ? 'مش لابس طقمًا اشتراه دلوقتي، مع إن في خزانته طقم صالح؛ في معالجة الشهر هيلبس الصالح من خزانته قبل أي شراء جديد، فمش هيدفع في طقم وهو عنده صالح'
+      ? 'مش لابس مشترى، وخزانته فيها صالح\nهيلبسه شهريًا قبل أي شراء'
       : ownedOutfitCount > 0
-        ? 'اشترى ملابس قبل كده، لكن كل أطقمه اهترت؛ لبسه الحالي لبس عمل وثروة مش شراء'
+        ? 'أطقمه المشتراة اهترت كلها\nلبسه الحالي عمل وثروة'
         : 'لم يشترِ ملابس بعد؛ لبسه الحالي لبس عمل وثروة مش شراء';
 
   const shoesAr = shoes
-    ? `لابس حذاءً جلديًا اشتراه من محل الملابس · اهتراء ${Math.round(shoes.wear)}% · يهتري بعد ${monthsUntilWornOut(shoes.wear)} شهر لبس`
+    ? `لابس حذاء مشترى · اهتراء ${Math.round(shoes.wear)}%\nيهتري بعد ${monthsUntilWornOut(shoes.wear)} شهر لبس`
     : wardrobe.shoes
-      ? 'اشترى حذاءً قبل كده لكنه اهترى؛ حافي دلوقتي لحد ما يشتري غيره من محل ملابس فيه أحذية'
-      : 'لم يشترِ حذاءً بعد؛ حافي دلوقتي لحد ما يشتري من محل ملابس فيه أحذية';
+      ? 'حذاؤه المشترى اهترى، حافي دلوقتي\nيشتري غيره من محل مخزّن'
+      : 'لم يشترِ حذاءً، حافي دلوقتي\nيشتري من محل مخزّن';
 
   return {
     outfitAr,

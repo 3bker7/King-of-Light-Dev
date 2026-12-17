@@ -32,12 +32,12 @@ ok(wearing.wearingOwnedOutfit && wearing.wearingShoes
   && wearing.ownedOutfitCount === 2 && wearing.wornOutOutfitCount === 1
   && wearing.wearableOutfitCount === 1,
   'counts separate owned, worn-out and wearable outfits');
-ok(wearing.outfitAr.includes('لابس طقم اشتراه')
+ok(wearing.outfitAr.includes('لابس طقم مشترى')
   && wearing.outfitAr.includes('اهتراء 25%')
-  && wearing.outfitAr.includes('يهتري بعد 3 شهر لبس')
+  && wearing.outfitAr.includes('يهتري بعد 3 شهر')
   && wearing.outfitAr.includes('منها 1 مهتري'),
   'worn outfit names purchase, wear, remaining months and worn-out count');
-ok(wearing.shoesAr.includes('لابس حذاءً جلديًا اشتراه')
+ok(wearing.shoesAr.includes('لابس حذاء مشترى')
   && wearing.shoesAr.includes('اهتراء 75%')
   && wearing.shoesAr.includes('يهتري بعد 1 شهر لبس'),
   'worn shoes name purchase, wear and remaining month');
@@ -47,37 +47,37 @@ const wornOut = citizenClothingView(citizen({
   shoes: { band: 1, wear: 100, boughtMonth: 2 },
 }));
 ok(!wornOut.wearingOwnedOutfit && !wornOut.wearingShoes
-  && wornOut.outfitAr.includes('اشترى ملابس قبل كده، لكن كل أطقمه اهترت')
+  && wornOut.outfitAr.includes('أطقمه المشتراة اهترت')
   && !wornOut.outfitAr.includes('لم يشترِ ملابس بعد'),
   'worn-out outfit is not misreported as never bought');
-ok(wornOut.shoesAr.includes('اشترى حذاءً قبل كده لكنه اهترى')
+ok(wornOut.shoesAr.includes('حذاؤه المشترى اهترى')
   && wornOut.shoesAr.includes('حافي دلوقتي')
-  && !wornOut.shoesAr.includes('لم يشترِ حذاءً بعد'),
+  && !wornOut.shoesAr.includes('لم يشترِ حذاءً'),
   'worn-out shoes are not misreported as never bought');
 
 const notCurrent = citizenClothingView(citizen({
   outfits: [outfit(0)], current: -1, shoes: null,
 }));
 ok(notCurrent.wearableOutfitCount === 1
-  && notCurrent.outfitAr.includes('في خزانته طقم صالح')
-  && notCurrent.outfitAr.includes('هيلبس الصالح من خزانته قبل أي شراء جديد'),
+  && notCurrent.outfitAr.includes('خزانته فيها صالح')
+  && notCurrent.outfitAr.includes('هيلبسه شهريًا قبل أي شراء'),
   'owned-but-not-current outfit is named honestly');
 
 const never = citizenClothingView(citizen());
 ok(never.outfitAr.includes('لم يشترِ ملابس بعد')
-  && never.outfitAr.includes('لبس عمل وثروة مش شراء')
-  && never.shoesAr.includes('لم يشترِ حذاءً بعد'),
+  && never.outfitAr.includes('لبس عمل وثروة')
+  && never.shoesAr.includes('لم يشترِ حذاءً'),
   'never-bought state and default dress are named honestly');
 
-ok(CLOTHING_PURCHASE_RULES_AR.includes('مرة في الشهر')
+ok(CLOTHING_PURCHASE_RULES_AR.includes('الشراء شهريًا')
   && CLOTHING_PURCHASE_RULES_AR.includes('من 15 سنة')
   && CLOTHING_PURCHASE_RULES_AR.includes('أسرته مش ناقصها أكل')
-  && CLOTHING_PURCHASE_RULES_AR.includes('سعر البورصة يوم الشراء')
+  && CLOTHING_PURCHASE_RULES_AR.includes('بسعر بورصة يوم الشراء')
   && CLOTHING_PURCHASE_RULES_AR.includes('احتياطي 10 ذهب')
-  && CLOTHING_PURCHASE_RULES_AR.includes('محل ملابس مشغّل ومش متدهور وفيه مخزون')
-  && CLOTHING_PURCHASE_RULES_AR.includes('ينقص المخزون واحدًا ويلبسه فورًا')
-  && CLOTHING_PURCHASE_RULES_AR.includes('25% كل شهر لبس')
-  && CLOTHING_PURCHASE_RULES_AR.includes('يعيشوا 4 شهور لبس'),
+  && CLOTHING_PURCHASE_RULES_AR.includes('محل مشغّل بمخزون')
+  && CLOTHING_PURCHASE_RULES_AR.includes('المخزون ينقص ويلبس فورًا')
+  && CLOTHING_PURCHASE_RULES_AR.includes('اهتراء 25% شهريًا')
+  && CLOTHING_PURCHASE_RULES_AR.includes('يعيش 4 شهور لبس'),
   'purchase rules name month, age, food, price, reserve, shop, stock and wear');
 
 ok(CLOTHING_BUY_RESERVE === 10 && OUTFIT_WEAR_PER_MONTH === 25

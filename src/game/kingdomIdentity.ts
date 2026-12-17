@@ -139,7 +139,7 @@ export function judgeSimilarityFamilies(
     crossingFamilies,
     verdictAr: pass
       ? 'التشابه تحت 15% في كل عائلة وكل قراءة'
-      : 'تجاوز التشابه 15% في عائلة أو أكثر — فشل تصميم يُسجَّل ويُحلَّل، لا ذنب لاعب ولا عقاب ولا تغيير مقياس بأثر رجعي',
+      : 'تشابه فوق 15%: فشل تصميم يُحلَّل\nلا عقاب لاعب ولا تغيير مقياس',
   };
 }
 
@@ -198,10 +198,10 @@ export function judgePathEquivalence(cells: PathCellOutcome[]): PathEquivalenceV
         && (c.adultEmploymentPct! > o.adultEmploymentPct!
           || c.adultIncomePoorPct! < o.adultIncomePoorPct!)));
     if (dominates) {
-      return { dominantPath: c.path, verdictAr: `طريق مهيمن على نتائج العامل بلا مشروع: ${c.path} — فشل تكافؤ يُسجَّل ويُحلَّل` };
+      return { dominantPath: c.path, verdictAr: `طريق مهيمن بلا مشروع: ${c.path}\nفشل تكافؤ يُسجَّل ويُحلَّل` };
     }
   }
-  return { dominantPath: null, verdictAr: 'لا طريق مهيمن على نتائج العامل بلا مشروع — تكافؤ في النوعية لا تساوي نتائج' };
+  return { dominantPath: null, verdictAr: 'لا طريق مهيمن بلا مشروع\nتكافؤ نوعية لا تساوي نتائج' };
 }
 
 export function describeKingdomIdentityAr(
@@ -336,7 +336,7 @@ export function judgeDifferenceStrategy(i: DifferenceStrategyInput): DifferenceS
   const eq = judgePathEquivalence(i.pathCells);
   const imitation = eq.dominantPath === null && !eq.verdictAr.includes('غير منشور')
     && i.dependence.distinctOwners >= 2 && !i.dependence.singlePointOfFailure;
-  if (!imitation) reasonsAr.push('مقاومة التقليد غير مثبتة: طريق مهيمن أو نقطة ارتكاز واحدة أو بيانات غير منشورة');
+  if (!imitation) reasonsAr.push('مقاومة التقليد غير مثبتة بعد\nطريق مهيمن أو بيانات ناقصة');
   const lenses = { freedom, justice, measurement, imitation };
   return { pass: freedom && justice && measurement && imitation, lenses, reasonsAr };
 }
@@ -355,7 +355,7 @@ export function judgeCosmeticDifference(cells: PathCellOutcome[]): {
     cosmetic,
     verdictAr: cosmetic
       ? 'بعد إزالة الأسماء النتائج متطابقة — اختلاف تجميلي مرفوض'
-      : 'بعد إزالة الأسماء النتائج تختلف — اختلاف في النوعية لا في الاسم',
+      : 'النتائج تختلف بلا أسماء\nاختلاف نوعية لا اسم',
   };
 }
 

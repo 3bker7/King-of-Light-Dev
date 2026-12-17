@@ -857,7 +857,9 @@ export function CitizenCard({
                   <div className="font-extrabold text-[#5B2A63]">{wardrobeCard.titleAr}</div>
                   <div>{wardrobeCard.benefitAr}</div>
                   <div className="text-[#4F3F2B]">{wardrobeCard.helpAr}</div>
-                  <div className="text-[#4F3F2B]">{CLOTHING_PURCHASE_RULES_AR}</div>
+                  {CLOTHING_PURCHASE_RULES_AR.split('\n').map((line) => (
+                    <div key={line} className="text-[#4F3F2B]">{line}</div>
+                  ))}
                 </div>
               )}
             </div>
