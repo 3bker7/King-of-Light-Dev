@@ -183,7 +183,9 @@ function chooseTopicFact(
   // inlined to keep this module's import graph acyclic).
   let houseUnits = 0;
   for (const cube of ctx.cubes) {
-    if (cube.owner !== 'player') continue;
+    // V3.593: a degraded stopped house is no vacant home to talk
+    // about (getHouseCapacity reads standing houses only).
+    if (cube.owner !== 'player' || cube.degraded) continue;
     if (cube.themeId === 'house') houseUnits += 1;
     if (cube.secondThemeId === 'house') houseUnits += 1;
   }

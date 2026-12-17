@@ -135,7 +135,12 @@ export function getFoodVarietyCount(warehouse: Warehouse): number {
 export function getHouseCapacity(cubes: Cube[]): number {
   let houses = 0;
   for (const cube of cubes) {
-    if (cube.owner !== 'player') continue;
+    // V3.593: a degraded house is stopped (unpaid upkeep) — its
+    // capacity is phantom in the housing score, newcomer growth
+    // and the migration panel, same law as the degraded hotel
+    // granting no lodging (V3.557). Residents already home keep
+    // their homeCubeId; only the capacity promise stops.
+    if (cube.owner !== 'player' || cube.degraded) continue;
     if (cube.themeId === 'house') houses += 1;
     if (cube.secondThemeId === 'house') houses += 1;
   }
