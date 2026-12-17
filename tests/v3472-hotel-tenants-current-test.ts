@@ -31,6 +31,7 @@ const [a, b, c] = fresh.citizens;
 const HOTEL = 42;
 const state = {
   ...fresh,
+  cubes: fresh.cubes.map((cube) => cube.id === HOTEL ? { ...cube, owner: 'player' as const, themeId: 'hotel' as const, degraded: false } : cube),
   citizens: fresh.citizens.map((cit) => {
     if (cit.id === a.id) return { ...cit, homeCubeId: null, hotelCubeId: HOTEL };
     if (cit.id === b.id) return { ...cit, homeCubeId: 7, hotelCubeId: null };

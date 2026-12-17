@@ -17,9 +17,17 @@ export interface HotelTenantView {
 }
 
 export function hotelTenantsView(
-  state: Pick<GameState, 'citizens' | 'hotelGuests'>,
+  state: Pick<GameState, 'citizens' | 'hotelGuests' | 'cubes'>,
   cubeId: number
 ): { count: number; tenants: HotelTenantView[] } {
+  // V3.703: tenants only under a standing hotel — a degraded
+  // hotel roofs nobody (V3.557), and a stale id on a non-hotel
+  // or foreign plot invents no tenants.
+  const cube = state.cubes?.find((c) => c.id === cubeId);
+  if (!cube || cube.owner !== 'player' || cube.degraded ||
+      (cube.themeId !== 'hotel' && cube.secondThemeId !== 'hotel')) {
+    return { count: 0, tenants: [] };
+  }
   const tenants: HotelTenantView[] = [];
   for (const citizen of state.citizens) {
     if (citizen.hotelCubeId !== cubeId || citizen.homeCubeId !== null) continue;
