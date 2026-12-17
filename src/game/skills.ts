@@ -1,5 +1,6 @@
 import { THEMES } from './constants';
 import { STRINGS } from './strings';
+import { workingCitizenIds } from './workerCounts';
 import type { Citizen, Cube, ThemeId } from './types';
 
 /**
@@ -112,24 +113,25 @@ export function growSkillsForMonth(
   monthJustEnded?: number,
   cubes?: readonly Cube[]
 ): Citizen[] {
-  const cubeById = cubes ? new Map(cubes.map((c) => [c.id, c])) : null;
+  // V3.660: practice is earned by a REGISTERED seat in a standing
+  // workplace (workingCitizenIds, V3.611) — a degraded stopped
+  // workplace (V3.609), a demolished/repurposed one, or a phantom
+  // record (phantom employer, crown claim on a private cube,
+  // private second slot, owner as his own employee, owner's
+  // spouse, dead employer, teen holder) is not a month worked.
+  // Age is judged at the month boundary just crossed
+  // (monthJustEnded + 1); omitting cubes keeps the legacy rule.
+  const working = cubes
+    ? workingCitizenIds(
+        cubes,
+        citizens,
+        monthJustEnded !== undefined ? monthJustEnded + 1 : undefined
+      )
+    : null;
   return citizens.map((c) => {
     const themeId = c.jobThemeId;
     if (!themeId || c.jobCubeId === null) return c;
-    // V3.609: a degraded (stopped, unpaid upkeep) workplace
-    // produces nothing and pays no wage, so a month seated in it
-    // is not a month worked — no practice. Same for a workplace
-    // demolished or repurposed under the recorded job.
-    if (cubeById) {
-      const cube = cubeById.get(c.jobCubeId);
-      if (!cube || cube.degraded) return c;
-      const slotTheme =
-        c.jobSlot === 1 ? cube.secondThemeId
-        : c.jobSlot === 0 ? cube.themeId
-        : (cube.themeId === themeId || cube.secondThemeId === themeId)
-          ? themeId : null;
-      if (slotTheme !== themeId) return c;
-    }
+    if (working && !working.has(c.id)) return c;
     if (
       monthJustEnded !== undefined &&
       typeof c.jobSinceMonth === 'number' &&

@@ -12,7 +12,10 @@ const ok = (n: string, c: boolean, d = '') => { if (!c) { fails++; console.log('
 ok('version >=V3.609', parseFloat(GAME_VERSION.slice(1)) >= 3.609, GAME_VERSION);
 
 const worker = (over: Partial<Citizen>): Citizen => ({
+  // V3.660: a real registered seat — adult (age 30 at month 6),
+  // crown record (no employer), no spouse link.
   id: 1, jobCubeId: 7, jobSlot: 0, jobThemeId: 'farm',
+  employerId: null, spouseId: null, birthMonth: -24,
   jobSinceMonth: 0, skills: { farm: 3 }, ...over,
 } as Citizen);
 const cube = (over: Partial<Cube>): Cube => ({
