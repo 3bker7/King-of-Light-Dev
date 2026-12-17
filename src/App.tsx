@@ -4660,7 +4660,13 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             searchQuery={searchQuery}
             onSearchQueryChange={setSearchQuery}
             searchOpen={searchPanelOpen}
-            onSearchCitizen={(id) => { setSelectedCitizenId(id); setSelectedCubeId(null); }}
+            onSearchCitizen={(id) => {
+              // V3.664 Instinct V3.650: search carries the registry
+              // citizenId; selection resolves live AGENT ids. Passing
+              // the registry id raw opened a different citizen's card.
+              setSelectedCubeId(null);
+              handleSelectCitizenByRegistryId(id);
+            }}
             onSearchLand={(cubeId) => {
               // V3.440 Instinct: saved bridge not visible after
               // zoom/drag — search press flies to the place and

@@ -5485,11 +5485,15 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       const ws = staffedWorkSlots[i];
       for (let k = 0; k < ws.count; k++) {
         if (desiredSpecs.length >= targetCount) break;
+        // V3.664: the visible worker body is a registered seat
+        // only — a minor, the owner's spouse, a dead-employer or
+        // second-slot private record stands at no workplace
+        // (workerCounts law, V3.611).
         const bound = claimCitizen(
           (c) =>
+            this.workingIds.has(c.id) &&
             c.jobCubeId === ws.spot.cubeId &&
-            c.jobThemeId === ws.spot.themeId &&
-            ageYears(c, this.totalMonths) >= 14
+            c.jobThemeId === ws.spot.themeId
         );
         if (bound) {
           desiredSpecs.push({ role: ws.role, workSpot: ws.spot, citizen: bound });
@@ -5532,7 +5536,12 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       if (!bound) bound = claimCitizen((c) => c.jobCubeId === null);
       if (!bound) {
         bound = claimCitizen(() => true);
-        if (bound && bound.jobCubeId !== null && bound.jobThemeId !== null) {
+        if (
+          bound &&
+          this.workingIds.has(bound.id) &&
+          bound.jobCubeId !== null &&
+          bound.jobThemeId !== null
+        ) {
           resolvedWorkSpot =
             workSpotByCubeTheme.get(`${bound.jobCubeId}:${bound.jobThemeId}`) ??
             null;

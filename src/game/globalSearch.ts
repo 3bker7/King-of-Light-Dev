@@ -15,6 +15,21 @@ export type SearchResult =
   | { kind: 'bridge'; bridgeKind: BridgeKind; labelAr: string; hintAr: string }
   | { kind: 'bridgeSegment'; cubeId: number; labelAr: string; hintAr: string };
 
+/** V3.664: stable row identity — results are live and reorder as
+ *  the kingdom ticks; an index key lets a press land on whichever
+ *  result moved into that row. Key by the result's own identity. */
+export function searchResultKey(r: SearchResult): string {
+  switch (r.kind) {
+    case 'building': return `building-${r.themeId}`;
+    case 'resource': return `resource-${r.resource}`;
+    case 'citizen': return `citizen-${r.citizenId}`;
+    case 'land': return `land-${r.cubeId}`;
+    case 'menu': return `menu-${r.menuId}`;
+    case 'bridge': return `bridge-${r.bridgeKind}`;
+    case 'bridgeSegment': return `bridgeSegment-${r.cubeId}`;
+  }
+}
+
 export interface SearchContext {
   citizens?: ReadonlyArray<{ id: number; name: string; jobAr?: string }>;
   cubes?: ReadonlyArray<{ id: number; row: number; col: number; owner: string; themeId: string | null; secondThemeId?: string | null }>;

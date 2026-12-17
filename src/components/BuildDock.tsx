@@ -30,7 +30,7 @@ import { resolveLevelGate } from '../game/developerMode';
 import { ThemeIcon } from './ResourceIcon';
 import { BRIDGE_DEFS, type Bridge, type BridgeKind } from '../game/bridges';
 import { buildMenuLockReasonView } from '../game/buildMenu';
-import { searchEverything, type SearchMenuId } from '../game/globalSearch';
+import { searchEverything, searchResultKey, type SearchMenuId } from '../game/globalSearch';
 
 interface BuildDockProps {
   gold: number;
@@ -457,8 +457,8 @@ export function BuildDock({
             {searchQuery.trim() && searchResults.length === 0 && (
               <div className="px-2 py-3 text-center text-xs font-bold text-[#6F5C43]">مفيش نتيجة لكده — جرّب كلمة تانية</div>
             )}
-            {searchResults.map((r, i) => (
-              <button key={`${r.kind}-${i}`} type="button"
+            {searchResults.map((r) => (
+              <button key={searchResultKey(r)} type="button"
                 onClick={() => {
                   // V3.443: keep the query — «ارجع: البحث» must restore
                   // the same field and results, not an empty panel.
