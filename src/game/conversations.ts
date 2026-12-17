@@ -159,10 +159,16 @@ function chooseTopicFact(
     };
   }
   // 3. A real vacant job slot in a player workplace.
-  const seated = new Set<string>();
+  // V3.643: seated crew reads working citizens only, counted
+  // against the slot's required crew — a child/repurposed record
+  // seats nobody, and one worker in a three-seat workplace still
+  // leaves open seats (workingCitizenIds law V3.611/V3.629).
+  const workingIds = workingCitizenIds(ctx.cubes, ctx.citizens, ctx.totalMonths);
+  const seatedCount = new Map<string, number>();
   for (const c of ctx.citizens) {
-    if (c.jobCubeId !== null && c.jobThemeId !== null) {
-      seated.add(`${c.jobCubeId}:${c.jobSlot ?? 0}`);
+    if (c.jobCubeId !== null && c.jobThemeId !== null && workingIds.has(c.id)) {
+      const key = `${c.jobCubeId}:${c.jobSlot ?? 0}`;
+      seatedCount.set(key, (seatedCount.get(key) ?? 0) + 1);
     }
   }
   for (const cube of ctx.cubes) {
@@ -173,7 +179,7 @@ function chooseTopicFact(
     for (let slot = 0; slot < 2; slot++) {
       const themeId = slotThemes[slot];
       if (!themeId || THEMES[themeId].workers <= 0) continue;
-      if (!seated.has(`${cube.id}:${slot}`)) {
+      if ((seatedCount.get(`${cube.id}:${slot}`) ?? 0) < THEMES[themeId].workers) {
         return {
           topic: 'vacancy_job',
           holder: a,
