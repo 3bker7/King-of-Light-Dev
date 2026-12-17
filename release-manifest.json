@@ -1,6 +1,6 @@
 {
- "version": "V3.626",
- "digest": "31920024aee502762da3270c5a20f707b5df7dbf667629d4a7b0a193603a5085",
+ "version": "V3.627",
+ "digest": "aba796bb1861c9fc390af30d530b55059f861ee2e5c76d3adde2610de3a58840",
  "files": [
   {
    "path": "index.html",
@@ -788,7 +788,7 @@
   },
   {
    "path": "src/game/citizens.ts",
-   "sha256": "5f028c5ff6fa5c86e6497e9ff5b91c2714d365fbd0363085d54408a542674b38"
+   "sha256": "815c269e55aed5e16a9f858925e15776934ebeb874612b69bf3f73f336c8d2d6"
   },
   {
    "path": "src/game/claimRetry.ts",
@@ -908,7 +908,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "2122bd2e3b7768cc001a5d44b56c485f65546ece17f549bc7832ff4b1845ee82"
+   "sha256": "4d4b8cc884ad7deffd7e0da3e2d03b43efdcb58beb6de09b7fc9895c00e33898"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -1132,7 +1132,7 @@
   },
   {
    "path": "src/game/monthlyProcessor.ts",
-   "sha256": "9a33cf6fbac5a7c161ab3c8aac6314647e333df0c63da6b2bf51038e08eb9d13"
+   "sha256": "8c10886e18a174d961e9ec8151b708ef305e09f026e40c0ff5c4a7cf74029abd"
   },
   {
    "path": "src/game/mortality.ts",
@@ -1300,7 +1300,7 @@
   },
   {
    "path": "src/game/save.ts",
-   "sha256": "cc33feddfd216f0846a42319fe09fca0245b151acc7edfa9340f4f3c7e6ff9e4"
+   "sha256": "e02df14d1d307c37684e46377a9c47ac2a9c1cdc99d34c66dcf8e88a47d3bb25"
   },
   {
    "path": "src/game/saveIndicator.ts",
@@ -1440,11 +1440,11 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "8bc20a73719c027867784d17e28e4deaca59ff7bd4d6637891eb1f7983556ccf"
+   "sha256": "cce16f8713ac07451d0381b7b680f7976c711fbc9bddff286f379b6e8632f2ab"
   },
   {
    "path": "src/game/visas.ts",
-   "sha256": "25b23baded35ad56cb55e8545001898542aadddf90616f3b94a72811813c48e6"
+   "sha256": "6d751acf0c69ca5603f1232e4c1cc6809407abe5591468215864d16b9e526f4d"
   },
   {
    "path": "src/game/wageIndex.ts",

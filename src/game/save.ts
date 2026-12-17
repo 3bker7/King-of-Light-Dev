@@ -1935,6 +1935,7 @@ export function simulateOfflineProgress(
         rng: offlineRng,
         currentDay: monthBoundaryDay,
         houseUnitsByCube: countHouseUnitsByCube(nextCubes),
+        workingIds: workingCitizenIds(nextCubes, nextCitizens, nextTotalMonths),
       });
       nextCitizens = recFloor.citizens;
       nextCitizenId = recFloor.nextCitizenId;
@@ -2169,6 +2170,7 @@ export function simulateOfflineProgress(
           nextCubes
         ),
         houseUnitsByCube: countHouseUnitsByCube(nextCubes),
+        workingIds: workingCitizenIds(nextCubes, nextCitizens, nextTotalMonths),
       });
       nextCitizens = rec.citizens;
       nextCitizenId = rec.nextCitizenId;

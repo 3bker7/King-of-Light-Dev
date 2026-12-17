@@ -3607,6 +3607,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
               nextCubes
             ),
             houseUnitsByCube: countHouseUnitsByCube(nextCubes),
+            workingIds: workingCitizenIds(nextCubes, nextCitizens, nextTotalMonths),
           });
           nextCitizens = rec.citizens;
           nextCitizenId = rec.nextCitizenId;

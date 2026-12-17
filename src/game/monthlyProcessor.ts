@@ -74,6 +74,7 @@ import {
 import { applyMonthlyInstitutions } from './institutions';
 import { runLaborMatching } from './laborOffice';
 import { runMarriageOffice } from './marriageOffice';
+import { workingCitizenIds } from './workerCounts';
 import {
   appendDepartureRecords,
   buildDepartureRecord,
@@ -1075,6 +1076,7 @@ export function runMonthlyProcessor(
     rng: input.rng,
     culturePressure,
     houseUnitsByCube: countHouseUnitsByCube(cubes),
+    workingIds: workingCitizenIds(cubes, citizens, nextTotalMonths),
   });
   citizens = recRes.citizens;
   nextCitizenId = recRes.nextCitizenId;

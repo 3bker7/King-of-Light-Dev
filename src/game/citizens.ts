@@ -794,6 +794,14 @@ export interface ReconcileInput {
   // not on her household alone. Omitted = one unit assumed, the
   // legacy single-house reading.
   houseUnitsByCube?: ReadonlyMap<number, number>;
+  // V3.627: citizens actually working (registered seat in a
+  // standing, non-degraded workplace — workingCitizenIds, V3.611),
+  // computed by the caller from real cubes. Emigration priority
+  // reads this, never raw job records: a seat in a degraded
+  // stopped building produces nothing and is paid no wage, so its
+  // holder is unemployed for departure order too. Omitted = bare
+  // record fallback for cube-less legacy callers (hydrate).
+  workingIds?: ReadonlySet<number>;
 }
 
 export interface ReconcileResult {
@@ -1476,6 +1484,11 @@ export function reconcileCitizens(input: ReconcileInput): ReconcileResult {
     }
   }
 
+  // V3.627: employed = standing-workplace seat when the caller
+  // supplied the set; raw record only as cube-less fallback.
+  const isEmployed = (c: Citizen): boolean =>
+    input.workingIds ? input.workingIds.has(c.id) : c.jobCubeId !== null;
+
   // EMIGRATION: unemployed single adults first, then oldest singles; child < 14 never leaves alone
   while (list.length > target) {
     const rem = list.length - target;
@@ -1499,7 +1512,7 @@ export function reconcileCitizens(input: ReconcileInput): ReconcileResult {
         (c) =>
           ageYears(c, totalMonths) >= 14 &&
           c.spouseId === null &&
-          c.jobCubeId === null &&
+          !isEmployed(c) &&
           (!householdHasYoungChild(c.householdId) ||
             householdAdultCount(c.householdId) > 1)
       )
@@ -1537,8 +1550,8 @@ export function reconcileCitizens(input: ReconcileInput): ReconcileResult {
       .filter(([, members]) => members.length <= rem)
       .sort((a, b) => {
         // Prefer unemployed households, then smaller households, then lower householdId
-        const aEmployed = a[1].filter((m) => m.jobCubeId !== null).length;
-        const bEmployed = b[1].filter((m) => m.jobCubeId !== null).length;
+        const aEmployed = a[1].filter((m) => isEmployed(m)).length;
+        const bEmployed = b[1].filter((m) => isEmployed(m)).length;
         if (aEmployed !== bEmployed) return aEmployed - bEmployed;
         if (a[1].length !== b[1].length) return a[1].length - b[1].length;
         return a[0] - b[0];
@@ -1560,8 +1573,8 @@ export function reconcileCitizens(input: ReconcileInput): ReconcileResult {
             householdAdultCount(c.householdId) > 1)
       )
       .sort((a, b) => {
-        const aEmp = a.jobCubeId !== null ? 1 : 0;
-        const bEmp = b.jobCubeId !== null ? 1 : 0;
+        const aEmp = isEmployed(a) ? 1 : 0;
+        const bEmp = isEmployed(b) ? 1 : 0;
         if (aEmp !== bEmp) return aEmp - bEmp;
         const ageDiff = ageYears(b, totalMonths) - ageYears(a, totalMonths);
         return ageDiff !== 0 ? ageDiff : b.id - a.id;

@@ -360,6 +360,7 @@ export function applyVisaDepartureLocally(
     policeRecords: state.policeRecords,
     forcedEmigrateIds: new Set([citizenId]),
     houseUnitsByCube: countHouseUnitsByCube(state.cubes),
+    workingIds: workingCitizenIds(state.cubes, state.citizens, totalMonths),
   });
 
   const embassyCubeIds = new Set(state.embassyPlots.map((p) => p.cubeId));
@@ -457,6 +458,7 @@ export function applyVisaArrivalsLocally(
     // day, so their first wage advance is pro-rated by presence.
     currentDay: state.day,
     houseUnitsByCube: countHouseUnitsByCube(state.cubes),
+    workingIds: workingCitizenIds(state.cubes, state.citizens, totalMonths),
     visaArrivals: sanitized.map((s) => ({
       name: s.name,
       origin: s.origin,
