@@ -28,6 +28,10 @@ import {
   makeSlotKey,
   OPERATING_GOOD_AR,
 } from './production';
+import {
+  computeEmploymentCounts,
+  registeredWorkersAtSlot,
+} from './workerCounts';
 import type {
   BuildingStore,
   ChainResourceKey,
@@ -2477,8 +2481,13 @@ export function getChainBuildingStatus(
       : null;
   let pace = 1;
   if (paceContext) {
-    const workers = (paceContext.citizens ?? []).filter(
-      (c) => c.jobCubeId === cubeId && (c.jobSlot ?? 0) === slot
+    // V3.663: registered working crew only, never raw slot records.
+    const workers = registeredWorkersAtSlot(
+      cubes,
+      paceContext.citizens ?? [],
+      cubeId,
+      slot,
+      Math.max(0, Math.trunc(paceContext.totalMonths ?? 0))
     );
     if (workers.length > 0) {
       pace = combinedPaceFactorForWorkers(
@@ -3729,23 +3738,21 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       // illness (healthy crew = Prompt 9 pace bit-for-bit).
       let pace = 1;
       if (citizens && citizens.length > 0) {
-        // V3.151 perf: slot workers from the tick index (exact order).
+        const paceMonths =
+          typeof input.totalMonths === 'number' &&
+          Number.isFinite(input.totalMonths)
+            ? Math.max(0, Math.trunc(input.totalMonths))
+            : monthsFromGameMinutes(input.nowTotalGameMinutes ?? 0);
+        // V3.663: registered crew index, built once per tick —
+        // raw slot records (spouse/dead-employer/owner-self) bend
+        // no pace. Degraded slots never reach here (conditions).
         if (!workersBySlot) {
-          workersBySlot = new Map();
-          for (const c of citizens) {
-            if (c.jobCubeId === null) continue;
-            const k = `${c.jobCubeId}:${c.jobSlot ?? 0}`;
-            const list = workersBySlot.get(k);
-            if (list) list.push(c); else workersBySlot.set(k, [c]);
-          }
+          workersBySlot = computeEmploymentCounts(
+            cubes, citizens, paceMonths
+          ).bySlot;
         }
         const workers = workersBySlot.get(`${cube.id}:${slot}`) ?? [];
         if (workers.length > 0) {
-          const paceMonths =
-            typeof input.totalMonths === 'number' &&
-            Number.isFinite(input.totalMonths)
-              ? Math.max(0, Math.trunc(input.totalMonths))
-              : monthsFromGameMinutes(input.nowTotalGameMinutes ?? 0);
           pace = combinedPaceFactorForWorkers(workers, paceMonths, themeId);
         }
       }

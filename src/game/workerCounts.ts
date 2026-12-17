@@ -338,3 +338,22 @@ export function workersAtSlot(
 ): Citizen[] {
   return counts.bySlot.get(makeSlotKey(cubeId, slot)) ?? [];
 }
+
+/**
+ * V3.663: registered crew actually working one slot — chain pace
+ * reads this, never raw slot records: the private owner's spouse,
+ * a dead-employer record, the owner as his own employee, or a
+ * crown record claiming a private employer bends no pace.
+ */
+export function registeredWorkersAtSlot(
+  cubes: readonly Cube[],
+  citizens: readonly Citizen[],
+  cubeId: number,
+  slot: SlotIndex,
+  totalMonths?: number
+): Citizen[] {
+  const cube = cubes.find((c) => c.id === cubeId);
+  if (!cube || cube.owner !== 'player' || cube.degraded) return [];
+  const employment = computeEmploymentCounts(cubes, citizens, totalMonths);
+  return employment.bySlot.get(makeSlotKey(cubeId, slot)) ?? [];
+}

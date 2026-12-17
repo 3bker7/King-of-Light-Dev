@@ -1,6 +1,6 @@
 {
- "version": "V3.662",
- "digest": "aa0c581e66de97a9f682ed81bb106ecca7cac5fcd830d69b8bf942b60610c607",
+ "version": "V3.663",
+ "digest": "2ef8dbac5f51b4e87953f1f1a49ed69bab1051eae00341b69f84ef6273d84067",
  "files": [
   {
    "path": "index.html",
@@ -772,7 +772,7 @@
   },
   {
    "path": "src/game/chains.ts",
-   "sha256": "8a65f70ba0040f66bba768ddfd4e9ebe7b5703225642b93b86a5ce201a47ecc2"
+   "sha256": "e0c045f5e85742adced7e0d0da3c47d9ec50fb5bdef6d3bfc71df88394846a08"
   },
   {
    "path": "src/game/citizenInvestmentView.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "b69871209f43bf4871cafbe9de08b896fa2fa8066f869bd1142a0bd302c470f5"
+   "sha256": "00d34760bf697951ca4d329392f86b7ca510bcc9cf9b92c981c6c8bb3039e0bc"
   },
   {
    "path": "src/game/visas.ts",
@@ -1468,7 +1468,7 @@
   },
   {
    "path": "src/game/workerCounts.ts",
-   "sha256": "153174c0d78dfb3b358a081b751e447899f0d6361e10e737eadac9a169ebae13"
+   "sha256": "5bb7ac9ddd3376a6d992de8af2ceea27df9fb4405f0b4e33774fd6bec7bcfa99"
   },
   {
    "path": "src/game/workplaceNaming.ts",
