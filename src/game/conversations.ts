@@ -124,6 +124,33 @@ export function citizenIsSheltered(
   );
 }
 
+// V3.733: a vacant home is a standing house cube whose own
+// residents leave a free place in its own units — hotel tenants
+// and degraded-house residents are sheltered elsewhere and must
+// not fill a standing house's count (aggregate capacity vs every
+// sheltered citizen hid a real empty house).
+export function hasVacantStandingHouse(
+  citizens: readonly Citizen[],
+  cubes: readonly Cube[]
+): boolean {
+  const residentsByCube = new Map<number, number>();
+  for (const c of citizens) {
+    if (c.homeCubeId != null) {
+      residentsByCube.set(c.homeCubeId, (residentsByCube.get(c.homeCubeId) ?? 0) + 1);
+    }
+  }
+  for (const cube of cubes) {
+    if (cube.owner !== 'player' || cube.degraded) continue;
+    const units =
+      (cube.themeId === 'house' ? 1 : 0) +
+      (cube.secondThemeId === 'house' ? 1 : 0);
+    if (units > 0 && (residentsByCube.get(cube.id) ?? 0) < units * HOUSE_CAPACITY) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function chooseTopicFact(
   a: Citizen,
   b: Citizen,
@@ -213,18 +240,9 @@ function chooseTopicFact(
       }
     }
   }
-  // 4. Real empty housing capacity (people.ts getHouseCapacity,
-  // inlined to keep this module's import graph acyclic).
-  let houseUnits = 0;
-  for (const cube of ctx.cubes) {
-    // V3.593: a degraded stopped house is no vacant home to talk
-    // about (getHouseCapacity reads standing houses only).
-    if (cube.owner !== 'player' || cube.degraded) continue;
-    if (cube.themeId === 'house') houseUnits += 1;
-    if (cube.secondThemeId === 'house') houseUnits += 1;
-  }
-  const housed = ctx.citizens.filter((c) => citizenIsSheltered(c, ctx.cubes)).length;
-  if (houseUnits * HOUSE_CAPACITY > housed) {
+  // 4. A real vacant standing house (V3.593 degraded law +
+  // V3.733 per-cube residents, not every sheltered citizen).
+  if (hasVacantStandingHouse(ctx.citizens, ctx.cubes)) {
     return {
       topic: 'vacancy_home',
       holder: a,
