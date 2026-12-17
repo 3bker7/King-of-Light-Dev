@@ -1,6 +1,6 @@
 {
- "version": "V3.447",
- "digest": "6fef69289c2ae289a094666bb19fd3b5fb67ac5b8af3af483e09d3146808f4f8",
+ "version": "V3.448",
+ "digest": "2b615ac99451c4a546305a1d7254163201a5384a8bf0042479d4c76946fe62f6",
  "files": [
   {
    "path": "index.html",
@@ -1412,7 +1412,7 @@
   },
   {
    "path": "src/game/timeSpeed.ts",
-   "sha256": "56bb6ad43c89e35dba7d8f64280821e681750b046e182301efa2dcbcbdc52ce6"
+   "sha256": "d9717fc30f351df0c6dcc39ef688eb0d3bdeecb4fb5f0439e5feec151e349679"
   },
   {
    "path": "src/game/toolRecipes.ts",
@@ -1436,7 +1436,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "2cc8eda6aeb30a8b51a1b7e8c902f61afeeef26626faa56e587e78cd88e84361"
+   "sha256": "0b64cb4336740cbd8cdc2ea4f4d76e44aebfcb3b50844e5c9e3a9bab70d48033"
   },
   {
    "path": "src/game/visas.ts",

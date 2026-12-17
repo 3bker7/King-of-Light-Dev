@@ -150,15 +150,16 @@ check('PRO rungs are exactly [3,4,5,6,7,8,9,10]',
       topBar.includes('صفحة PRO قيد التجهيز'));
 }
 
-// 5. Neutrality: the engine speed set is untouched — the new rungs
-// are availability only and can never become an engine speed.
+// 5. Neutrality: per-game-time flows identical at every speed.
+// V3.448: every listed rung is a real engine speed once unlocked
+// (before, 3x/5x-9x showed on the face but silently ran 1x).
 check('TIME_SPEED_OPTIONS still exactly [0,1,2,4]',
   JSON.stringify(TIME_SPEED_OPTIONS) === '[0,1,2,4]');
 for (const rung of [3, 5, 6, 7, 8, 9]) {
-  check(`sanitize(${rung}) -> 1 (display rung only)`,
-    sanitizeTimeSpeed(rung) === 1);
-  check(`planIntervalTicks(${rung}) -> 1 tick (no engine speed)`,
-    planIntervalTicks(rung) === 1);
+  check(`sanitize(${rung}) -> ${rung} (real PRO rung)`,
+    sanitizeTimeSpeed(rung) === rung);
+  check(`planIntervalTicks(${rung}) -> ${rung} ticks (real PRO rung)`,
+    planIntervalTicks(rung) === rung);
 }
 // 10x is engine-legal on main (commit d274033, developer mode,
 // decision 109): the PRO 10x rung must run at 10x, not display 10x

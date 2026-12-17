@@ -262,6 +262,7 @@ export const CURATED = [
   'tests/v3445-all-verdict-toasts-protected-test.ts',
   'tests/v3446-crown-return-search-escape-test.ts',
   'tests/v3447-grant-wording-no-treasury-condition-test.ts',
+  'tests/v3448-pro-speed-rungs-real-test.ts',
 ];
 
 function allLegacy() {

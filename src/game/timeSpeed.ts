@@ -23,7 +23,7 @@ import { CLOCK_CONSTANTS } from './clock';
 import { isDeveloperActive } from './developerMode';
 import type { DeveloperModePreference } from './developerMode';
 
-export type TimeSpeed = 0 | 1 | 2 | 4 | 10;
+export type TimeSpeed = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 
 /** The only speeds the control may ever offer free: pause, 1x, 2x, 4x. (10x lives on the PRO rungs.) */
 export const TIME_SPEED_OPTIONS: readonly TimeSpeed[] = [0, 1, 2, 4];
@@ -33,16 +33,18 @@ export const DEFAULT_TIME_SPEED: TimeSpeed = 1;
 /**
  * Defensive clamp for any value arriving at the speed boundary (a
  * stale closure, a tampered in-memory value, a future caller): only
- * the five declared speeds pass; EVERYTHING else falls back to 1x.
- * There is no input that yields a 3x, 8x, or 100x world. 10x joined
- * the declared speeds with developer mode (owner ruling 2026-12-05
- * 22:01): it is selectable ONLY through the PRO rungs, which the
- * control offers solely when isProTier() says so — the clamp itself
- * stays a value check, never a tier check.
+ * the declared integer rungs 0x-10x pass; EVERYTHING else falls
+ * back to 1x. There is no input that yields an 11x or 100x world.
+ * Rungs above the free cap are selectable ONLY through the PRO
+ * rungs, which the control offers solely when isProTier() says so
+ * — the clamp itself stays a value check, never a tier check.
+ * V3.448: 3x and 5x-9x were display-only, so an unlocked tap
+ * showed e.g. «5×» on the face while the tick plan silently ran
+ * 1x; every listed rung is now a real engine speed.
  */
 export function sanitizeTimeSpeed(raw: unknown): TimeSpeed {
-  return raw === 0 || raw === 1 || raw === 2 || raw === 4 || raw === 10
-    ? raw
+  return typeof raw === 'number' && Number.isInteger(raw) && raw >= 0 && raw <= 10
+    ? (raw as TimeSpeed)
     : DEFAULT_TIME_SPEED;
 }
 
@@ -65,7 +67,13 @@ export const TIME_SPEED_NAME_AR: Record<TimeSpeed, string> = {
   0: 'إيقاف مؤقت',
   1: 'سرعة عادية',
   2: 'سرعة مضاعفة',
+  3: 'سرعة ثلاثة أضعاف',
   4: 'سرعة أربعة أضعاف',
+  5: 'سرعة خمسة أضعاف',
+  6: 'سرعة ستة أضعاف',
+  7: 'سرعة سبعة أضعاف',
+  8: 'سرعة ثمانية أضعاف',
+  9: 'سرعة تسعة أضعاف',
   10: 'سرعة عشرة أضعاف',
 };
 
@@ -81,14 +89,14 @@ export const TIME_SPEED_TRUTH_AR =
 // per-game-time flows are identical at every speed — so this block
 // governs AVAILABILITY only, never the flow math above.
 // TIME_SPEED_OPTIONS stays exactly as it is (the free list never
-// offers 10x); sanitizeTimeSpeed widened only to admit the declared
-// 10x rung, which the control offers solely through the PRO rungs.
+// offers above the cap); sanitizeTimeSpeed admits every declared
+// rung 0x-10x, offered above the cap solely through the PRO rungs.
 // R6 (owner ruling 2026-12-05 22:17, decision 112): every integer
 // rung 1–10 is listed — 3x, 5x–9x joined the PRO rungs; the free cap
 // stays 2x and the PRO badge style is unchanged (the official red PRO
-// badge restyle follows the design team's mark). 3x and 5x–9x are
-// display rungs only until the PRO work widens the TimeSpeed type
-// to include them.
+// badge restyle follows the design team's mark). Since V3.448
+// every rung is a real engine speed once unlocked — the face
+// number and the tick plan can never disagree again.
 
 /** Highest speed a free player may pick from the control. */
 export const FREE_MAX_TIME_SPEED = 2;
@@ -99,21 +107,11 @@ export const FREE_MAX_TIME_SPEED = 2;
     added); free stays capped at 2x. */
 export const PRO_TIME_SPEED_RUNGS: readonly number[] = [3, 4, 5, 6, 7, 8, 9, 10];
 
-/** Arabic names of the PRO rungs (4x reuses the engine's own name). */
-const PRO_TIME_SPEED_NAME_AR: Record<number, string> = {
-  3: 'سرعة ثلاثة أضعاف',
-  4: TIME_SPEED_NAME_AR[4],
-  5: 'سرعة خمسة أضعاف',
-  6: 'سرعة ستة أضعاف',
-  7: 'سرعة سبعة أضعاف',
-  8: 'سرعة ثمانية أضعاف',
-  9: 'سرعة تسعة أضعاف',
-  10: 'سرعة عشرة أضعاف',
-};
-
-/** Arabic name of a PRO rung; unknown speeds fall back to `N×`. */
+/** Arabic name of a PRO rung — the one name table above, so the
+ *  menu row, the header face and the aria label can never disagree.
+ *  Unknown speeds fall back to `N×`. */
 export function proTimeSpeedNameAr(speed: number): string {
-  return PRO_TIME_SPEED_NAME_AR[speed] ?? `${speed}×`;
+  return TIME_SPEED_NAME_AR[speed as TimeSpeed] ?? `${speed}×`;
 }
 
 /**

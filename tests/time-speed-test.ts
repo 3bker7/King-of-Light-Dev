@@ -48,8 +48,9 @@ for (const v of [0, 1, 2, 4] as TimeSpeed[]) {
   check(`sanitize(${v}) passes`, sanitizeTimeSpeed(v) === v);
 }
 // …and every forged / stale / hostile value falls back to 1x — there
-// is no input that yields a 3x, 8x or 100x world.
-for (const forged of [3, 5, 8, 100, -1, 0.5, 2.5, NaN, Infinity, -Infinity, '2', 'fast', null, undefined, {}, []]) {
+// is no input that yields an 11x or 100x world. (V3.448: integer
+// rungs 3x and 5x-9x are real PRO speeds, no longer forged.)
+for (const forged of [11, 100, -1, 0.5, 2.5, NaN, Infinity, -Infinity, '2', 'fast', null, undefined, {}, []]) {
   check(`sanitize(${String(forged)}) -> 1`, sanitizeTimeSpeed(forged) === 1);
 }
 
