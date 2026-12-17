@@ -175,7 +175,13 @@ export function hasSeaAdjacentToHouse(cubes: Cube[]): boolean {
       const nc = cube.col + dc;
       if (nr < 0 || nr >= GRID_SIZE || nc < 0 || nc >= GRID_SIZE) continue;
       const neighbor = cubes[nr * GRID_SIZE + nc];
-      if (neighbor && neighbor.owner === 'player' && neighbor.themeId === 'sea') {
+      // V3.574: both slots, standing only (see countAdjacentSeas).
+      if (
+        neighbor &&
+        neighbor.owner === 'player' &&
+        !neighbor.degraded &&
+        (neighbor.themeId === 'sea' || neighbor.secondThemeId === 'sea')
+      ) {
         return true;
       }
     }

@@ -360,8 +360,13 @@ export function summarizeBulkSelection(
 }
 
 export function countAdjacentSeas(cubes: Cube[], cube: Cube): number {
+  // V3.574: both slots, standing only — a second-slot sea is a sea
+  // (V3.573 objective), a degraded stopped sea grants no bonus.
   return getOrthogonalNeighbors(cubes, cube.row, cube.col).filter(
-    (neighbor) => neighbor.owner === 'player' && neighbor.themeId === 'sea'
+    (neighbor) =>
+      neighbor.owner === 'player' &&
+      !neighbor.degraded &&
+      (neighbor.themeId === 'sea' || neighbor.secondThemeId === 'sea')
   ).length;
 }
 
