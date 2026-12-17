@@ -592,10 +592,20 @@ export function citizenSatisfactionView(
     agg.scores.get(citizen.id) ??
     citizenFoodScore(citizen, agg.access, state.totalMonths);
   const waterScore = state.needs.water;
+  // V3.702: housing reads the standing building, not raw ids —
+  // a stale home id on a plot with no house is roofless, and a
+  // degraded hotel roofs nobody (V3.557). Degraded-house
+  // residents keep their home (V3.600), so no degraded check there.
+  const homeCube = citizen.homeCubeId != null
+    ? state.cubes.find((c) => c.id === citizen.homeCubeId) : undefined;
+  const hotelCube = citizen.hotelCubeId != null
+    ? state.cubes.find((c) => c.id === citizen.hotelCubeId) : undefined;
   const housingScore =
-    citizen.homeCubeId !== null && citizen.homeCubeId !== undefined
+    homeCube?.owner === 'player' &&
+    (homeCube.themeId === 'house' || homeCube.secondThemeId === 'house')
       ? 100
-      : citizen.hotelCubeId !== null && citizen.hotelCubeId !== undefined
+      : hotelCube?.owner === 'player' && !hotelCube.degraded &&
+          (hotelCube.themeId === 'hotel' || hotelCube.secondThemeId === 'hotel')
         ? 50
         : 0;
   const comfort =
