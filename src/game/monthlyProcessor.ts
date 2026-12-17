@@ -201,6 +201,7 @@ import {
   recordSurplusLine,
 } from './scenarioFund';
 import {
+  countAbleUnemployed,
   createScenarioState,
   markMissionsPaid,
   missionIdByPaymentId,
@@ -3059,19 +3060,9 @@ export function runMonthlyProcessor(
       const foodClean =
         (spendRes.lastMonthStats.unmetFood ?? 0) === 0 &&
         (spendRes.lastMonthStats.foodShortageCauses ?? []).length === 0;
-      let ableUnemployed = 0;
-      for (const c of citizens) {
-        const ageYears = (nextTotalMonths - c.birthMonth) / 12;
-        if (
-          ageYears >= 18 &&
-          ageYears < 56 &&
-          c.cvFiled === true &&
-          c.jobCubeId == null &&
-          c.employerId == null
-        ) {
-          ableUnemployed++;
-        }
-      }
+      // V3.635: shared count by the game's age law — the inline
+      // copy divided age by 12, so nobody was ever able-unemployed.
+      const ableUnemployed = countAbleUnemployed(citizens, nextTotalMonths);
       const wagesFullyPaid =
         paid + 1e-9 >= payroll.due &&
         wageRes.arrears.gold === 0 &&

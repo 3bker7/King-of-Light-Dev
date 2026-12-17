@@ -31,6 +31,7 @@
 // «roofs» and «market» advance nightly from the daily records the
 // game actually keeps. The 30-consecutive-days semantics are
 // preserved at the granularity of each named ledger.
+import { ageYears } from './citizens';
 import { enqueueMissionPayment, PRICE_ANCHOR_SILVER, PRICE_MAX_SILVER } from './kingsCoin';
 import { sanitizeScenarioFundLinesOnHydrate } from './scenarioFund';
 import type {
@@ -121,6 +122,36 @@ export interface ScenarioMonthFacts {
   /** Every filled seat's wage was actually PAID this month: the
    * payroll settled in full and no arrears remain. */
   wagesFullyPaid: boolean;
+}
+
+/** V3.635: able-bodied unemployed by the labor-office definition
+ * (م4) — CV filed, no royal seat, no private employer, age
+ * 18–55 by the game's age law (totalMonths - birthMonth, NO
+ * /12: the monthly wiring divided by 12, so a real 30-year-old
+ * read as 2.5 and the work mission's month always read clean). */
+export function countAbleUnemployed(
+  citizens: readonly {
+    birthMonth: number;
+    cvFiled?: boolean;
+    jobCubeId?: number | null;
+    employerId?: number | null;
+  }[],
+  totalMonths: number
+): number {
+  let n = 0;
+  for (const c of citizens) {
+    const age = ageYears(c, totalMonths);
+    if (
+      age >= 18 &&
+      age < 56 &&
+      c.cvFiled === true &&
+      c.jobCubeId == null &&
+      c.employerId == null
+    ) {
+      n++;
+    }
+  }
+  return n;
 }
 
 export interface ScenarioObservation {
