@@ -380,6 +380,21 @@ export function slotCrewLabelAr(degraded: boolean): string {
   return degraded ? 'شغلهم واقف صيانة هنا' : 'العاملون هنا';
 }
 
+/**
+ * V3.683: who may show as visible townsfolk reads working seats
+ * only — a registered holder in a degraded stopped workplace is
+ * bound as no worker body (V3.664), so preferring jobCubeId===null
+ * also deprioritised him as townsfolk and he could vanish from
+ * the street. Anyone not actually working is a candidate; working
+ * citizens keep their worker bodies.
+ */
+export function isTownsfolkCandidate(
+  citizen: { id: number },
+  workingIds: ReadonlySet<number>
+): boolean {
+  return !workingIds.has(citizen.id);
+}
+
 /** The strict slot roster every building card must show. */
 export function workersAtSlot(
   counts: WorkerCounts,

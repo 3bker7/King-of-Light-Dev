@@ -1,6 +1,6 @@
 {
- "version": "V3.682",
- "digest": "312a6e3211b68ffe8baead5dc93b922e6f97bd14790596289b05219925be0f2e",
+ "version": "V3.683",
+ "digest": "3de74a14511c5044196e9ce40b277cd4a32cdaed4615a8e30cfb81c2ed8f6a79",
  "files": [
   {
    "path": "index.html",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "991fa131e68c73d8b70a2c660bd9d33c3f0cc42b7af7100e841f2b51fe35f491"
+   "sha256": "591d2c9e2394c01c8915f8b9a15ed0e1d8624e7751096571d37a1d2100677574"
   },
   {
    "path": "src/game/visas.ts",
@@ -1468,7 +1468,7 @@
   },
   {
    "path": "src/game/workerCounts.ts",
-   "sha256": "def7082ff5d24c21c6d43e60874868b05cb1ecc96c40b3f3936384ae14699c75"
+   "sha256": "47bb268cab783ee51db6fded5e8f353e65be44577a4d400b31fc5c63e4a8fa04"
   },
   {
    "path": "src/game/workplaceNaming.ts",
@@ -1612,7 +1612,7 @@
   },
   {
    "path": "src/world3d/peopleAgents.ts",
-   "sha256": "94f292765ea419eddbe3cf2346764438d73fdba997e8ca732815ae4f4f204c35"
+   "sha256": "0834190c0ca7cd5ddcce5bc8d3b3ca19b340bcd2cd958d4517698f571c93dc24"
   },
   {
    "path": "src/world3d/placementCamera.ts",

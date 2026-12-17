@@ -52,7 +52,7 @@ import {
   type CitizenProfession,
   type CitizenVisualIdentity,
 } from '../game/citizenLook';
-import { workingCitizenIds } from '../game/workerCounts';
+import { isTownsfolkCandidate, workingCitizenIds } from '../game/workerCounts';
 import {
   formatWorkplaceNameAr,
   isOwnWorkplace,
@@ -5502,7 +5502,10 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       if (desiredSpecs.length >= targetCount) break;
     }
 
-    // Fill remaining visible citizens with real registry townsfolk (children, elders, unemployed adults)
+    // Fill remaining visible citizens with real registry townsfolk
+    // (children, elders, and anyone not actually working — V3.683:
+    // a degraded stopped holder bound as no worker body must not
+    // also vanish as townsfolk).
     const familyCycle: CitizenRoleId[] = ['woman', 'child', 'man', 'woman', 'elder', 'child'];
     let cycleIdx = 0;
     while (desiredSpecs.length < targetCount) {
@@ -5514,26 +5517,26 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         bound = claimCitizen((c) => ageYears(c, this.totalMonths) < 14);
       } else if (preferredRole === 'elder') {
         bound = claimCitizen(
-          (c) => ageYears(c, this.totalMonths) >= 55 && c.jobCubeId === null
+          (c) => ageYears(c, this.totalMonths) >= 55 && isTownsfolkCandidate(c, this.workingIds)
         );
       } else if (preferredRole === 'woman') {
         bound = claimCitizen(
           (c) =>
             ageYears(c, this.totalMonths) >= 14 &&
             c.gender === 'f' &&
-            c.jobCubeId === null
+            isTownsfolkCandidate(c, this.workingIds)
         );
       } else {
         bound = claimCitizen(
           (c) =>
             ageYears(c, this.totalMonths) >= 14 &&
             c.gender === 'm' &&
-            c.jobCubeId === null
+            isTownsfolkCandidate(c, this.workingIds)
         );
       }
 
       let resolvedWorkSpot: WorkAnchorSpot | null = null;
-      if (!bound) bound = claimCitizen((c) => c.jobCubeId === null);
+      if (!bound) bound = claimCitizen((c) => isTownsfolkCandidate(c, this.workingIds));
       if (!bound) {
         bound = claimCitizen(() => true);
         if (
