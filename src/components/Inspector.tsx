@@ -1332,9 +1332,12 @@ export function Inspector({
       };
     }
     const cvs = getActiveCVs(state.citizens, state.totalMonths, state.cubes).length;
+    // V3.742: cubes always — without them queue reads raw home
+    // record and stale-home applicant vanishes from chip.
     const housingQueue = getHousingQueue(
       state.citizens,
-      state.totalMonths
+      state.totalMonths,
+      state.cubes
     ).length;
     let marriagesThisMonth = 0;
     for (const r of state.policeRecords) {

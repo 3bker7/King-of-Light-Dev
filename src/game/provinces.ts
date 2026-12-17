@@ -370,9 +370,12 @@ export function computeProvinces(state: ComputeProvincesInput): Province[] {
     else popByCube.set(shelterId, (popByCube.get(shelterId) ?? 0) + 1);
   }
   // - Waiting households come from the live housing queue itself.
+  // V3.742: cubes always — raw-record queue hid stale-home
+  // waiting family from province count (V3.704 law).
   const waitingHouseholds = getHousingQueue(
     state.citizens,
-    state.totalMonths
+    state.totalMonths,
+    state.cubes
   ).length;
 
   // Cube -> province index, for attributing employed citizens to the

@@ -1,6 +1,6 @@
 {
- "version": "V3.741",
- "digest": "587c0e520b06e976cb8db17fd7579172d708f71fcb5b95305eca5e285b9651b6",
+ "version": "V3.742",
+ "digest": "52ffeb5c19712225b88a4f638496febbcc619acabfd324ba086fa2d287b4a25a",
  "files": [
   {
    "path": "index.html",
@@ -568,7 +568,7 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "c06d9ca654bbeab10d074c48dfba277ed74c9f2aa5f5d14bcdcee503d5565fbe"
+   "sha256": "91721541ef5d4ae3033fe3e49072637f66bb5a3f5070df47f373c0ee679aeddc"
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
@@ -1268,7 +1268,7 @@
   },
   {
    "path": "src/game/provinces.ts",
-   "sha256": "2f94a5f4dd27656b80a6e7971260ffd538d476ee9778def51336fa4666e48e89"
+   "sha256": "706b5f5741e227f467e7ed92c8e79b0dd625e6b3301151f0c4a3b182163ff653"
   },
   {
    "path": "src/game/qualityGovernor.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "d3fddf23286c1879cea6dffa70b4f8edb7f1d6708cbf5183b2b60023533c7896"
+   "sha256": "18cdad10216cfcb42453dda285bec8b72edd2b325dfe4447881512cd52ddacd8"
   },
   {
    "path": "src/game/visas.ts",
