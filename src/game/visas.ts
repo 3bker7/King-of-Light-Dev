@@ -14,6 +14,7 @@ import { recordPopulationCauses } from './family';
 import { purseAdd } from './silver';
 import { pathEffects } from './pathMemory';
 import { readyDefectionHouseholds } from './defection';
+import { workingCitizenIds } from './workerCounts';
 import type { Citizen, CitizenAttrs, CitizenOrigin, GameState } from './types';
 import { sanitizeCitizenOrigin } from './citizenOrigin';
 import { chebyshevWorldDistance } from '../net/worldSpawn';
@@ -107,7 +108,7 @@ export function sanitizeCitizenSnapshot(
  *  - state.borderOpen !== false
  *  - age >= 18 (adult) and departure will not strand a child < 14 alone
  *  - Motivation: state.satisfaction < 45 OR (unemployed & cvFiled & waiting >= 2 months)
- *  - Means: employed (jobCubeId !== null) OR wealth >= 50
+ *  - Means: employed at a standing workplace (V3.617) OR wealth >= 50
  *  - Cooldown: lastVisaMonth == null OR (totalMonths - lastVisaMonth >= 12)
  *
  * Destination qualifies when ALL hold:
@@ -130,7 +131,11 @@ export function pickVisaApplicants(
     | 'borderOpen'
     | 'kingdomPath'
     | 'defection'
-  >,
+  > & {
+    /** V3.617: when cubes are known (every real caller passes the
+     *  full state), employment reads standing workplaces only. */
+    cubes?: GameState['cubes'];
+  },
   neighbors: readonly WorldKingdom[],
   myPos: WorldPos = { wx: 0, wy: 0 },
   myUid: string | null = null,
@@ -171,6 +176,18 @@ export function pickVisaApplicants(
     });
 
   if (eligibleDestinations.length === 0) return [];
+
+  // V3.617: employment is a seat in a standing workplace — a
+  // degraded stopped building produces nothing and pays no wage,
+  // so its worker has no employment means and can be
+  // long-unemployed, like V3.611-V3.616. Without cubes the seat
+  // cannot be validated, so the bare record is all that can be
+  // read; every real caller passes the full state.
+  const workingIds = state.cubes
+    ? workingCitizenIds(state.cubes, state.citizens, state.totalMonths)
+    : null;
+  const employed = (c: Citizen): boolean =>
+    workingIds ? workingIds.has(c.id) : c.jobCubeId !== null;
 
   // Track household young children & adult counts so a departure never strands a child < 14 alone
   const hhYoungChild = new Set<number>();
@@ -216,7 +233,7 @@ export function pickVisaApplicants(
       : leaveMotivationOf?.(c) ?? (state.satisfaction + pathEffects(state.kingdomPath).migrationPull * 10 < VISA_SATISFACTION_TRIGGER);
     const longUnemployed =
       !readyHouseholds &&
-      c.jobCubeId === null &&
+      !employed(c) &&
       c.cvFiled &&
       c.cvFiledMonth != null &&
       state.totalMonths - c.cvFiledMonth >= VISA_CV_WAIT_TRIGGER_MONTHS;
@@ -224,7 +241,7 @@ export function pickVisaApplicants(
     if (!lowSatisfaction && !longUnemployed) continue;
 
     const hasMeans =
-      c.jobCubeId !== null || c.wealth >= VISA_UNEMPLOYED_WEALTH_FLOOR;
+      employed(c) || c.wealth >= VISA_UNEMPLOYED_WEALTH_FLOOR;
     if (!hasMeans) continue;
 
     const cooldownOk =

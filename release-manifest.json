@@ -1,6 +1,6 @@
 {
- "version": "V3.616",
- "digest": "025f9599c5c552412e18fa1ec0b9fb19205464902d6b24fc09d53599d169d0f0",
+ "version": "V3.617",
+ "digest": "a70963b5da23027da239342e920bab0c8e97569b4bf3b85277e7522bd9de42db",
  "files": [
   {
    "path": "index.html",
@@ -1440,11 +1440,11 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "c29477b7ecb82233319a0f95d21736cf6d8b64fc494063b8ca819bea38568693"
+   "sha256": "c86b3554189423fb61976d96c0ac97286aad8960f12702ec92a15c9e5ae821dd"
   },
   {
    "path": "src/game/visas.ts",
-   "sha256": "f10879115142f2f99b45851427ce7d2cc40a0095255ce638d337287ebf116d2c"
+   "sha256": "25b23baded35ad56cb55e8545001898542aadddf90616f3b94a72811813c48e6"
   },
   {
    "path": "src/game/wageIndex.ts",
