@@ -297,6 +297,19 @@ export function advisorSickCount(
   return citizens.filter((c) => c.illness).length;
 }
 
+/** Medicine in clinics NOW — not last month's snapshot, which
+ *  alarmed after restock and hid a later depletion. */
+export function advisorMedicineStockTotal(
+  clinicStock: Record<string, number> | undefined
+): number {
+  if (!clinicStock) return 0;
+  return Object.values(clinicStock).reduce(
+    (sum, v) =>
+      sum + (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0),
+    0
+  );
+}
+
 /** Unburied dead NOW, from the live grave registry — not last
  *  month's snapshot, which alarmed for the buried and hid the
  *  newly unburied until month end. */
@@ -824,6 +837,8 @@ export interface AdvisorBriefingInput {
   lastMonthStats: LastMonthStats;
   /** Live grave registry; absent ⇒ last-month snapshot fallback. */
   graves?: GraveRecord[];
+  /** Live clinic medicine stock; absent ⇒ snapshot fallback. */
+  clinicStock?: Record<string, number>;
   citizens: Citizen[];
   totalMonths: number;
   peoplesBank: PeoplesBank;
@@ -1456,7 +1471,12 @@ export function computeAdvisorBriefing(
         textAr: `${sick} مرضى والعيادة بلا طبيب — الدواء وحده لا يعالج أحدًا`,
         action: { type: 'none' },
       });
-    } else if (sick >= 3 && (stats.medicineStockTotal ?? 0) <= 0) {
+    } else if (
+      sick >= 3 &&
+      (input.clinicStock
+        ? advisorMedicineStockTotal(input.clinicStock)
+        : (stats.medicineStockTotal ?? 0)) <= 0
+    ) {
       lines.push({
         severity: 'medium',
         textAr: `${sick} مرضى ودواء العيادات نفد — الاستيراد يحتاج ذهبًا في الخزينة`,
@@ -1708,6 +1728,7 @@ export function advisorBriefing(state: GameState): AdvisorBriefing {
     inflationIndex: state.inflationIndex,
     lastMonthStats: state.lastMonthStats,
     graves: state.cemetery.graves,
+    clinicStock: state.health.clinicStock,
     citizens: state.citizens,
     totalMonths: state.totalMonths,
     peoplesBank: state.peoplesBank,
