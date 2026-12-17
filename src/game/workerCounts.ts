@@ -49,6 +49,10 @@ export interface EmploymentCounts {
 }
 
 export interface WorkerCounts extends EmploymentCounts {
+  /** Appointed citizens actually working (standing workplace). */
+  working: number;
+  /** Working citizens per theme (standing workplace only), descending. */
+  workingByTheme: Array<[ThemeId, number]>;
   needed: number;
   staffedCapacity: number;
   vacant: number;
@@ -334,15 +338,33 @@ export function computeWorkerCounts(
   // building's real vacancy (needed already reads standing only).
   const cubeById = new Map(cubes.map((c) => [c.id, c]));
   let seatedStanding = 0;
+  // V3.681: appointed and holders-by-theme read working seats only
+  // (V3.611 law) — a registered holder in a degraded stopped
+  // workplace works nothing and is paid no wage, so «المعيّنون»
+  // against needed (standing only) must not count him, exactly as
+  // the labor office counts appointed (V3.679).
+  const workingByThemeMap = new Map<ThemeId, number>();
   for (const [key, seated] of employment.bySlot) {
     const cube = cubeById.get(Number(key.split(':')[0]));
     if (cube && cube.owner === 'player' && !cube.degraded) {
       seatedStanding += seated.length;
+      for (const citizen of seated) {
+        if (citizen.jobThemeId) {
+          workingByThemeMap.set(
+            citizen.jobThemeId,
+            (workingByThemeMap.get(citizen.jobThemeId) ?? 0) + 1
+          );
+        }
+      }
     }
   }
 
   return {
     ...employment,
+    working: seatedStanding,
+    workingByTheme: Array.from(workingByThemeMap.entries()).sort(
+      (a, b) => b[1] - a[1] || a[0].localeCompare(b[0])
+    ),
     needed,
     staffedCapacity: staffing.totalWorkersEmployed,
     vacant: Math.max(0, needed - seatedStanding),

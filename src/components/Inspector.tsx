@@ -2661,7 +2661,7 @@ export function Inspector({
                   state.population,
                   state.totalMonths
                 );
-                return `العمال المعيّنون: ${counts.registered} / المطلوب ${counts.needed}`;
+                return `العمال المعيّنون: ${counts.working} / المطلوب ${counts.needed}`;
               })()}
             </span>
           </div>

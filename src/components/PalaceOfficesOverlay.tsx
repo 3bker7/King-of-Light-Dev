@@ -545,7 +545,7 @@ export function PalaceOfficesOverlay({
   );
   const activeCvs = jobsView.cvs;
   const workerCounts = jobsView.counts;
-  const holdersByTheme = workerCounts.byTheme;
+  const holdersByTheme = workerCounts.workingByTheme;
 
   const housingView = useMemo(
     () => housingCapacityView(citizens, state.cubes, totalMonths),
@@ -826,7 +826,7 @@ export function PalaceOfficesOverlay({
                   العاملون حسب المنشأة
                 </div>
                 <p className="text-[11px] font-bold text-[#6F5C43] tabular-nums-latin">
-                  معيّنون فعليًا {workerCounts.registered} · المطلوب{' '}
+                  معيّنون فعليًا {workerCounts.working} · المطلوب{' '}
                   {workerCounts.needed} · شاغر {workerCounts.vacant} · مقاعد
                   في منشآت مشغّلة {workerCounts.staffedCapacity}
                 </p>
