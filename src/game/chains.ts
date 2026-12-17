@@ -5,6 +5,7 @@ import {
   buildThemeRemedy,
   freeWorkerRemedies,
   POPULATION_REMEDY,
+  remedyLabelInText,
 } from './remedies';
 import { wholesalePrice } from './pricing';
 import { brokerQuote, type InstantTrade } from './liveBourse';
@@ -2264,7 +2265,7 @@ export function remediesForBlocker(
   if (!sentence) return [];
   const candidates = BLOCKER_REMEDY_CANDIDATES[blockerKey];
   if (!candidates) return [];
-  return candidates(prices).filter((r) => sentence.includes(r.labelAr));
+  return candidates(prices).filter((r) => remedyLabelInText(sentence, r.labelAr));
 }
 
 // The blocker KEY behind each no-workers sentence (the theme->key mapping

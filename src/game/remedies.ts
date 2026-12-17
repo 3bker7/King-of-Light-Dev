@@ -269,7 +269,26 @@ export function briefingLineRemedies(
       push({ labelAr: 'راجع رضا', action: { type: 'open_kingdom' } });
     }
   }
-  return out.filter((r) => text.includes(r.labelAr));
+  return out.filter((r) => remedyLabelInText(text, r.labelAr));
+}
+
+
+/** V3.744: a remedy phrase wrapped across a line break («ابنِ\nطاحونة»
+ *  in the blocker sentences) is still the named remedy — matching
+ *  treats any whitespace run between label words as one space, so
+ *  wrapping never drops the player's link. Words themselves must
+ *  still occur verbatim and in order. */
+function remedyLabelPattern(labelAr: string): RegExp {
+  const escaped = labelAr
+    .trim()
+    .split(/\s+/)
+    .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('\\s+');
+  return new RegExp(escaped);
+}
+
+export function remedyLabelInText(textAr: string, labelAr: string): boolean {
+  return remedyLabelPattern(labelAr).test(textAr);
 }
 
 export interface RemedyTextSegment {
@@ -295,16 +314,17 @@ export function splitTextByRemedies(
   let rest = textAr;
   let restOffset = 0;
   while (rest.length > 0) {
-    let best: { index: number; remedy: Remedy } | null = null;
+    let best: { index: number; remedy: Remedy; length: number } | null = null;
     for (const remedy of unique.values()) {
-      const index = rest.indexOf(remedy.labelAr);
-      if (index === -1) continue;
+      const m = remedyLabelPattern(remedy.labelAr).exec(rest);
+      if (!m) continue;
+      const index = m.index;
       if (
         best === null ||
         index < best.index ||
-        (index === best.index && remedy.labelAr.length > best.remedy.labelAr.length)
+        (index === best.index && m[0].length > best.length)
       ) {
-        best = { index, remedy };
+        best = { index, remedy, length: m[0].length };
       }
     }
     if (best === null) {
@@ -314,8 +334,11 @@ export function splitTextByRemedies(
     if (best.index > 0) {
       segments.push({ text: rest.slice(0, best.index) });
     }
-    segments.push({ text: best.remedy.labelAr, remedy: best.remedy });
-    const cut = best.index + best.remedy.labelAr.length;
+    segments.push({
+      text: rest.slice(best.index, best.index + best.length),
+      remedy: best.remedy,
+    });
+    const cut = best.index + best.length;
     rest = rest.slice(cut);
     restOffset += cut;
     void restOffset;
