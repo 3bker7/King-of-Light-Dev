@@ -600,31 +600,30 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     // re-registers a fresh return target.
     const target = lastPanel;
     setLastPanel(null);
-    const lastPanel = target;
-    if (lastPanel.kind === 'objectives') {
+    if (target.kind === 'objectives') {
       if (!objectivesOpen) handleToggleObjectives();
-    } else if (lastPanel.kind === 'provinces') {
+    } else if (target.kind === 'provinces') {
       if (!provincesOpen) handleToggleProvinces();
-    } else if (lastPanel.kind === 'advisor') handleOpenAdvisor();
-    else if (lastPanel.kind === 'bank') setBankOverlayOpen(true);
-    else if (lastPanel.kind === 'bourse') setBourseModalOpen(true);
-    else if (lastPanel.kind === 'settings') setSettingsModalOpen(true);
-    else if (lastPanel.kind === 'notifications') setNotificationsOpen(true);
-    else if (lastPanel.kind === 'stock') setStockOpen(true);
-    else if (lastPanel.kind === 'hud') setHudDetail(lastPanel.detail);
-    else if (lastPanel.kind === 'market') setMarketOverlayOpen(true);
-    else if (lastPanel.kind === 'embassy') setEmbassyOverlayOpen(true);
-    else if (lastPanel.kind === 'shared') setSharedWorldOpen(true);
-    else if (lastPanel.kind === 'worldmap') setWorldMapOpen(true);
-    else if (lastPanel.kind === 'designs') setDesignsStoreOpen(true);
-    else if (lastPanel.kind === 'search') {
-      setSearchQuery(lastPanel.query);
+    } else if (target.kind === 'advisor') handleOpenAdvisor();
+    else if (target.kind === 'bank') setBankOverlayOpen(true);
+    else if (target.kind === 'bourse') setBourseModalOpen(true);
+    else if (target.kind === 'settings') setSettingsModalOpen(true);
+    else if (target.kind === 'notifications') setNotificationsOpen(true);
+    else if (target.kind === 'stock') setStockOpen(true);
+    else if (target.kind === 'hud') setHudDetail(target.detail);
+    else if (target.kind === 'market') setMarketOverlayOpen(true);
+    else if (target.kind === 'embassy') setEmbassyOverlayOpen(true);
+    else if (target.kind === 'shared') setSharedWorldOpen(true);
+    else if (target.kind === 'worldmap') setWorldMapOpen(true);
+    else if (target.kind === 'designs') setDesignsStoreOpen(true);
+    else if (target.kind === 'search') {
+      setSearchQuery(target.query);
       handleSetSearchOpen(true);
     }
-    else if (lastPanel.kind === 'office') setOpenOfficeTab(lastPanel.tab);
-    else if (lastPanel.kind === 'palace') handleToggleKingdom();
+    else if (target.kind === 'office') setOpenOfficeTab(target.tab);
+    else if (target.kind === 'palace') handleToggleKingdom();
     else {
-      handleToggleCategory(lastPanel.category);
+      handleToggleCategory(target.category);
     }
   };
 

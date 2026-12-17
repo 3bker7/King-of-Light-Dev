@@ -70,7 +70,7 @@ check('App tracks palace panel in return effect',
 check('App passes palace state to return visibility',
   app.includes('palaceOpen: palacePanelOpen,'));
 check('return handler reopens palace via crown path',
-  app.includes("else if (lastPanel.kind === 'palace') handleToggleKingdom();"));
+  app.includes("else if (target.kind === 'palace') handleToggleKingdom();"));
 
 // One-minute simulation clean.
 const T = Date.UTC(2026, 11, 17, 12);

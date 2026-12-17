@@ -72,7 +72,7 @@ check('App passes office tab to return visibility',
   app.includes('officeTab: openOfficeTab,'));
 check('return handler reopens the same office tab',
   app.includes(
-    "else if (lastPanel.kind === 'office') setOpenOfficeTab(lastPanel.tab);",
+    "else if (target.kind === 'office') setOpenOfficeTab(target.tab);",
   ));
 
 // Instinct V3.448/V3.449: return-to-search still opened empty
@@ -90,7 +90,7 @@ check('BuildDock has no internal search owner',
   !dock.includes('searchOpenInternal') &&
   !dock.includes('searchQueryInternal'));
 check('return restores snapshot query before opening',
-  app.includes('setSearchQuery(lastPanel.query);'));
+  app.includes('setSearchQuery(target.query);'));
 check('return button above search panel layer',
   app.includes('z-[95] rounded-full border border-[#C9962E]'));
 check('Escape handler stops propagation in capture phase',

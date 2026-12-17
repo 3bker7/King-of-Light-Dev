@@ -6108,7 +6108,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         });
         ok = res.ok;
         if (res.ok && res.offer) toastAr = `سُجّل عرض ${citizenName(res.offer.sellerId)} لبيع نصيب ${offerLine(res.offer)} — للورثة الشركاء حق الشفعة حتى نهاية الشهر`;
-        else reasonAr = res.reasonAr;
+        else if (!res.ok) reasonAr = res.reasonAr;
       } else if (action.type === 'ACCEPT_SHARE_OFFER') {
         const res = acceptShareOffer(
           slice,

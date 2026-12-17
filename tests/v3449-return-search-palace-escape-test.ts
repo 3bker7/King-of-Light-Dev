@@ -52,7 +52,7 @@ check('handler clears theme+bridge+category on open',
   handler.includes('setActiveBridgeKind(null)') &&
   handler.includes('setOpenBuildCategory(null)'));
 check('return-to-search uses the disarming handler',
-  app.includes('setSearchQuery(lastPanel.query);'));
+  app.includes('setSearchQuery(target.query);'));
 
 // Return press activates on pointer-down like crown (layout shift
 // between down/up must not swallow it), click deduped.

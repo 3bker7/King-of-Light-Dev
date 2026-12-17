@@ -48,6 +48,11 @@ export function searchEverything(query: string, limit = 12, ctx?: SearchContext)
     if (i >= 0) scored.push({ r, score: i === 0 ? 0 : 1, priority });
   };
   for (const [id, def] of Object.entries(THEMES)) {
+    // V3.452: crown landmarks (palace, diamond shop, signal tower)
+    // have category null — crown-placed at genesis, never buildable.
+    // Offering them as buildings showed a blank hint and armed their
+    // build tool; the palace stays reachable via the kingdom menu.
+    if (def.category === null) continue;
     const themeId = id as ThemeId;
     const name = STRINGS.themes[themeId]?.name ?? id;
     add({ kind: 'building', themeId, category: def.category, labelAr: name, hintAr: STRINGS.categories[def.category] },
