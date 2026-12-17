@@ -47,6 +47,26 @@ import type { Citizen, Cube, GameState, LedgerEntry, ThemeId } from './types';
  * invented numbers.
  */
 
+/**
+ * V3.678: working-age citizens in a working seat only (V3.611) —
+ * a registered seat in a degraded stopped workplace works nothing
+ * and is paid no wage, so the satisfaction «الشغل» score/reason
+ * and the migration basics never claim its holder as working.
+ */
+function workingAgeWorkingCount(
+  cubes: readonly Cube[],
+  citizens: readonly Citizen[],
+  totalMonths: number
+): number {
+  const workingIds = workingCitizenIds(cubes, citizens, totalMonths);
+  let count = 0;
+  for (const citizen of citizens) {
+    const age = Math.trunc(totalMonths) - Math.trunc(citizen.birthMonth);
+    if (age >= 18 && age < 65 && workingIds.has(citizen.id)) count += 1;
+  }
+  return count;
+}
+
 // ── Gold ledger in/out ──────────────────────────────────────────────
 export interface GoldLedgerSummary {
   inTotal: number;
@@ -289,8 +309,10 @@ export function satisfactionReasons(
     cubes, state.citizens ?? [], state.totalMonths
   );
   if (employment.workingAge > 0) {
-    const employed = employment.registeredWorkingAge;
-    const score = Math.round(employment.employmentRate * 100);
+    const employed = workingAgeWorkingCount(
+      cubes, state.citizens ?? [], state.totalMonths
+    );
+    const score = Math.round((employed / employment.workingAge) * 100);
     reasons.push({
       id: 'employment',
       labelAr: 'الشغل',
@@ -419,7 +441,11 @@ export function satisfactionMigrationView(
   if (employment.workingAge > 0) {
     basics.push({
       labelAr: 'الشغل',
-      score: Math.round(employment.employmentRate * 100),
+      score: Math.round(
+        (workingAgeWorkingCount(
+          state.cubes, state.citizens ?? [], state.totalMonths
+        ) / employment.workingAge) * 100
+      ),
     });
   }
   const weakest = basics.reduce((a, b) => (b.score < a.score ? b : a));
