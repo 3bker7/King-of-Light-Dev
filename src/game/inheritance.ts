@@ -152,6 +152,28 @@ export function graveVisitAnchorCube(
   return null;
 }
 
+/**
+ * V3.734: the deceased's family home for estate settlement —
+ * standing house only (V3.704 law), not raw homeCubeId. A stale
+ * home record on a farm/foreign plot (roofless; e.g. a hotel
+ * tenant V3.722 lodged) is no family home: it creates no
+ * family-home shares and no protected residence right there,
+ * and the plot keeps ordinary manager succession. A standing
+ * house either slot on player land counts; degraded residents
+ * keep their home.
+ */
+export function standingEstateHomeCube(
+  cubes: readonly Cube[],
+  homeCubeId: number | null
+): Cube | null {
+  if (homeCubeId === null) return null;
+  const home = cubes.find((c) => c.id === homeCubeId);
+  return home && home.owner === 'player' &&
+    (home.themeId === 'house' || home.secondThemeId === 'house')
+    ? home
+    : null;
+}
+
 // B29: the Prompt-11 invented distribution weights (spouse 4 /
 // father 3 / mother 3 / son 2 / daughter 1) are ABOLISHED — the
 // sheikh's audit found them unrelated to the faraid نصاب. Shares now
@@ -1204,10 +1226,8 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
       )
       .sort((a, b) => a.id - b.id);
     const plotIds = new Set(plots.map((p) => p.id));
-    const homeCube =
-      record.homeCubeId !== null
-        ? (m.cubes.find((c) => c.id === record.homeCubeId) ?? null)
-        : null;
+    // V3.734: family home = standing house, not the raw record.
+    const homeCube = standingEstateHomeCube(m.cubes, record.homeCubeId);
 
     // The distributable pool, exact in silver. B29 abolished the
     // minors-only liquidation: indivisible assets vest as shares, so
@@ -1351,11 +1371,11 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
       // its record's manager seat stays empty by design. If he held
       // the home plot as a private owner, that operator seat is
       // simply vacated — the house stays the family's home (E5).
-      if (record.homeCubeId !== null) {
-        affectedCubeIds.delete(record.homeCubeId);
-        if (plotIds.has(record.homeCubeId)) {
+      if (homeCube) {
+        affectedCubeIds.delete(homeCube.id);
+        if (plotIds.has(homeCube.id)) {
           m.cubes = m.cubes.map((c) =>
-            c.id === record.homeCubeId ? { ...c, privateOwnerId: null } : c
+            c.id === homeCube.id ? { ...c, privateOwnerId: null } : c
           );
         }
       }
