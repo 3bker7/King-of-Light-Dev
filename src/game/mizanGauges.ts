@@ -19,6 +19,7 @@ import { flooredWage } from './payroll';
 import { getTotalFood } from './people';
 import { totalShelfStock, listFoodPointsOfSale } from './foodChannel';
 import { makeSlotKey } from './production';
+import { computeEmploymentCounts } from './workerCounts';
 import type {
   GameState,
   MizanEntitySnapshot,
@@ -90,16 +91,28 @@ export function computeMizanGauges(state: GameState): MizanGauges {
   // V3.605: a worker seated in a degraded (maintenance-stopped)
   // building is paid no wage — staffing excludes degraded buildings —
   // so his table wage must not move the displayed median.
+  // V3.636: registered seats only (workerCounts law) — a child
+  // holder, a record whose theme no longer matches the slot, or a
+  // seat on a cube the player does not own is paid no wage either.
   const cubeById = new Map(state.cubes.map((c) => [c.id, c]));
+  const employment = computeEmploymentCounts(
+    state.cubes,
+    state.citizens,
+    state.totalMonths
+  );
   const wages: number[] = [];
-  for (const citizen of state.citizens) {
-    if (typeof citizen.jobCubeId !== 'number') continue;
-    const cube = cubeById.get(citizen.jobCubeId);
-    if (!cube || cube.degraded) continue;
-    const theme = citizen.jobSlot === 1 ? cube.secondThemeId : cube.themeId;
+  for (const [key, seated] of employment.bySlot) {
+    const [cubeIdText, slotText] = key.split(':');
+    const cube = cubeById.get(Number(cubeIdText));
+    if (!cube || cube.owner !== 'player' || cube.degraded) continue;
+    const theme = slotText === '1' ? cube.secondThemeId : cube.themeId;
     if (!theme) continue;
     const base = (WAGE_BY_THEME as Record<string, number>)[theme] ?? 0;
-    if (base > 0) wages.push(flooredWage(base, state.minimumWageGold));
+    if (base > 0) {
+      for (let i = 0; i < seated.length; i++) {
+        wages.push(flooredWage(base, state.minimumWageGold));
+      }
+    }
   }
   const nominalMedianWage = median(wages);
   const realWageGold =
