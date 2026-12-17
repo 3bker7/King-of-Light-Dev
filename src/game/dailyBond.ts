@@ -38,12 +38,12 @@ export function deriveDailyBond(state: GameState): DailyBond {
   const filled = state.privateAds.length - vacant;
   const sharedProjectAr = req
     ? [
-        `مشروع مشترك: ${nameOf(state, req.citizenId)} يطلب ${req.businessThemeId} — إجمالي ${req.planTotal ?? req.totalCost} ذهب، طلب مشاركة خزينة ${req.grantAsk ?? 0}`,
-        `مراحل: تمويل ثم بناء ثم تشغيل؛ مقاعد خاصة ممتلئة ${filled} وشاغرة ${vacant} — ناس حقيقية تنتظر قرارك لا جائزة تنتهي`,
+        `مشروع مشترك: ${nameOf(state, req.citizenId)} يطلب ${req.businessThemeId} — إجمالي ${req.planTotal ?? req.totalCost} ذهب،\nطلب مشاركة خزينة ${req.grantAsk ?? 0}`,
+        `مراحل: تمويل ثم بناء ثم تشغيل؛\nمقاعد خاصة ممتلئة ${filled} وشاغرة ${vacant} — ناس حقيقية\nتنتظر قرارك لا جائزة تنتهي`,
       ]
     : due.length
-      ? [`مشروع مشترك قائم: ${due.length} عقد مستحق مع ${[...new Set(due.map((c) => nameOf(state, c.counterpartyCitizenId)))].join('، ')} — نتيجته تغير غدًا`]
-      : ['مشروع مشترك: لسه مفيش — لا طلب مشروع ولا عقد قائم بعد'];
+      ? [`مشروع مشترك قائم:\n ${due.length} عقد مستحق مع ${[...new Set(due.map((c) => nameOf(state, c.counterpartyCitizenId)))].join('، ')} \nنتيجته تغير غدًا`]
+      : ['مشروع مشترك: لسه مفيش — لا طلب مشروع ولا\nعقد قائم بعد'];
 
   // 2) Relationship ledger: documented dealings per named person.
   const byPerson = new Map<number, { settled: number; breached: number; due: number }>();
@@ -64,7 +64,7 @@ export function deriveDailyBond(state: GameState): DailyBond {
   const shielded = (state.absenceShieldUntilDay ?? 0) >= state.day;
   const returnSummaryAr = [
     shielded
-      ? `ملخص عودة: درع انشقاق الغياب قائم حتى يوم ${state.absenceShieldUntilDay} — لا عقوبة غياب ولا مصادرة`
+      ? `ملخص عودة: درع انشقاق الغياب قائم حتى يوم ${state.absenceShieldUntilDay}\n— لا عقوبة غياب ولا مصادرة`
       : 'ملخص عودة: العالم يتحرك بقراراتك وناسه، بلا عقوبة غياب',
     due.length
       ? `قرار يهم الآن: ${due.length} عقد مستحق أوله مع ${nameOf(state, due[0].counterpartyCitizenId)}`
@@ -98,11 +98,11 @@ export function deriveDailyBond(state: GameState): DailyBond {
   // never a random crisis manufactured to force a login.
   const emergentAr: string[] = [];
   if (state.hungerFlag || (state.lastMonthStats?.unmetFood ?? 0) > 0) {
-    emergentAr.push(`حدث ناشئ: غذاء غير ملبّى ${state.lastMonthStats?.unmetFood ?? 0} — فائض عند مالك حقيقي قد ينقذ بعقد`);
+    emergentAr.push(`حدث ناشئ: غذاء غير ملبّى ${state.lastMonthStats?.unmetFood ?? 0} — فائض عند\nمالك حقيقي قد ينقذ بعقد`);
   }
   for (const offer of offers.slice(0, 3)) emergentAr.push(`حدث ناشئ: ${offer.reasonAr}`);
   if (!emergentAr.length) {
-    emergentAr.push('أحداث ناشئة: لسه مفيش — لا نقص ولا فائض ولا جوع مسجل الآن');
+    emergentAr.push('أحداث ناشئة: لسه مفيش — لا نقص ولا فائض\nولا جوع مسجل الآن');
   }
 
   // 6) District council: public decisions are the recorded decrees
@@ -110,7 +110,7 @@ export function deriveDailyBond(state: GameState): DailyBond {
   const councilAr = state.decrees.length
     ? state.decrees.slice(-3).map((d) =>
         `مجلس حي — قرار شهر ${d.month}: ${d.labelAr}؛ المتوقع ${d.projectedAr}؛ الفعلي ${d.actualAr ?? 'لسه ما حصلش'}`)
-    : ['مجلس حي: لسه مفيش — لا قرار عام مسجل بعد، ولا أصوات مخترعة'];
+    : ['مجلس حي: لسه مفيش — لا قرار عام مسجل\nبعد، ولا أصوات مخترعة'];
   // 7) World history: only recorded market story + settled/breached
   // contracts, objective events with cause; absence never erases it.
   const historyAr: string[] = [];

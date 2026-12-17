@@ -600,8 +600,8 @@ export function computeBusinessSignals(input: {
       source: 'unmet_demand',
       themeId: theme,
       reasonAr: incomeAlternative
-        ? `${unmetFood} فردًا من الأسر لم يجدوا طعامًا الشهر الماضي والمحاصيل موجودة والمحل قائم — الفجوة دخل لا إنتاج، والمملكة تحتاج مقاعد دخل ${themeAr(theme)} بأجر يشتري الغذاء`
-        : `${unmetFood} فردًا من الأسر لم يجدوا طعامًا الشهر الماضي — المملكة تحتاج ${themeAr(theme)}`,
+        ? `${unmetFood} فردًا من الأسر لم يجدوا طعامًا الشهر الماضي\nوالمحاصيل موجودة والمحل قائم — الفجوة دخل لا إنتاج،\nوالمملكة تحتاج مقاعد دخل ${themeAr(theme)} بأجر يشتري الغذاء`
+        : `${unmetFood} فردًا من الأسر لم يجدوا طعامًا الشهر الماضي\n— المملكة تحتاج ${themeAr(theme)}`,
     });
   }
 
@@ -679,7 +679,7 @@ export function computeBusinessSignals(input: {
       kind: 'work',
       source: 'unemployment',
       themeId: bestTheme,
-      reasonAr: `${waiting.length} بالغًا بلا عمل منذ شهرين فأكثر — أقدمهم ينتظر منذ ${longest.cv.waitingMonths} أشهر — والمملكة تحتاج من يبني ${themeAr(bestTheme)}`,
+      reasonAr: `${waiting.length} بالغًا بلا عمل منذ شهرين فأكثر — أقدمهم\nينتظر منذ ${longest.cv.waitingMonths} أشهر — والمملكة تحتاج من يبني\n${themeAr(bestTheme)}`,
       waitingAdults: waiting.length,
     });
   }
@@ -738,7 +738,7 @@ export function computeBusinessSignals(input: {
         themeId: 'clothing_shop',
         reasonAr:
           clothes > 0 && shoes > 0
-            ? `يوجد ${clothes} ملابس و${shoes} أحذية في المخزن ولا يوجد محل ملابس يبيعها`
+            ? `يوجد ${clothes} ملابس و${shoes} أحذية في المخزن ولا يوجد\nمحل ملابس يبيعها`
             : clothes > 0
               ? `يوجد ${clothes} ملابس في المخزن ولا يوجد محل ملابس يبيعها`
               : shoes > 0
@@ -758,7 +758,7 @@ export function computeBusinessSignals(input: {
   if (!hasThemeBuilding(input.cubes, 'shop') && input.citizens.length > 0) {
     put({
       kind: 'service', source: 'missing_service', themeId: 'shop',
-      reasonAr: `${input.citizens.length} مواطنًا يعيشون ويشترون بلا محل وسيط في المملكة — المملكة تحتاج محلًا`,
+      reasonAr: `${input.citizens.length} مواطنًا يعيشون ويشترون بلا محل وسيط في المملكة\n— المملكة تحتاج محلًا`,
     });
   }
 
@@ -771,7 +771,7 @@ export function computeBusinessSignals(input: {
     && Math.max(0, Math.floor(input.lastMonthStats.foodRevenue ?? 0)) > 0
     && waiting.length >= 1) {
     put({ kind: 'service', source: 'unemployment', themeId: 'shop',
-      reasonAr: `محل واحد فقط يخدم ${input.citizens.length} مواطنًا — محل منافس ثانٍ يكسر الاحتكار`,
+      reasonAr: `محل واحد فقط يخدم ${input.citizens.length} مواطنًا — محل منافس\nثانٍ يكسر الاحتكار`,
       waitingAdults: waiting.length });
   }
 
@@ -840,7 +840,7 @@ export function computeBusinessSignals(input: {
       && !hasThemeBuilding(input.cubes,'bakery') && input.citizens.length>0
       && (w('crops')>0 || Math.max(0,Math.floor(input.lastMonthStats.foodRevenue??0))>0)) {
     put({kind:'food',source:'missing_link',themeId:'wheat_farm',
-      reasonAr:`${input.citizens.length} مواطنًا يأكلون ولا توجد سلسلة قمح ودقيق وخبز في المملكة — أول حلقة مطلوبة مزرعة قمح`});
+      reasonAr:`${input.citizens.length} مواطنًا يأكلون ولا توجد سلسلة قمح ودقيق وخبز\nفي المملكة — أول حلقة مطلوبة مزرعة قمح`});
   }
 
   // V3.103 chain continuation (measured seed11): wheat_farm was
@@ -856,7 +856,7 @@ export function computeBusinessSignals(input: {
       if (ups.length === 0) continue;
       put({ kind: theme === 'mill' || theme === 'bakery' ? 'food' : 'work',
         source: 'missing_link', themeId: theme,
-        reasonAr: `توجد ${themeAr(ups[0])} ولا توجد ${themeAr(theme)} تكمل السلسلة لـ${input.citizens.length} مواطنًا — الحلقة التالية مطلوبة` });
+        reasonAr: `توجد ${themeAr(ups[0])} ولا توجد ${themeAr(theme)} تكمل السلسلة لـ${input.citizens.length} مواطنًا\n— الحلقة التالية مطلوبة` });
     }
   }
 
@@ -939,7 +939,7 @@ export function computeBusinessSignals(input: {
           kind: 'work',
           source: 'unemployment',
           themeId: e.t,
-          reasonAr: `${waiting.length} بالغًا ينتظرون عملًا وطريق المملكة الغالب يحتاج تعميق ${themeAr(e.t)} القائمة بدل تشتيت التأسيس`,
+          reasonAr: `${waiting.length} بالغًا ينتظرون عملًا وطريق المملكة الغالب يحتاج تعميق\n${themeAr(e.t)} القائمة بدل تشتيت التأسيس`,
           waitingAdults: waiting.length,
         });
         if (crewLeft <= 0) break;
@@ -961,7 +961,7 @@ export function computeBusinessSignals(input: {
       kind: 'leisure',
       source: 'missing_service',
       themeId: 'cafe',
-      reasonAr: `المواطنون أنفقوا ${leisureRevenue} ذهبًا على الترفيه الشهر الماضي ولا يوجد مقهى أو فندق في المملكة`,
+      reasonAr: `المواطنون أنفقوا ${leisureRevenue} ذهبًا على الترفيه الشهر الماضي ولا\nيوجد مقهى أو فندق في المملكة`,
     });
   }
 
@@ -1011,7 +1011,7 @@ export function computeBusinessSignals(input: {
       ...s,
       themeId: missing,
       kind: missing === 'mill' || missing === 'bakery' ? 'food' : s.kind,
-      reasonAr: `${s.reasonAr} — لكن ${themeAr(s.themeId)} القائمة تكفي الطلب الحالي، والحلقة الناقصة هي ${themeAr(missing)} أولًا`,
+      reasonAr: `${s.reasonAr} — لكن ${themeAr(s.themeId)} القائمة تكفي الطلب الحالي،\nوالحلقة الناقصة هي ${themeAr(missing)} أولًا`,
     };
   };
 
@@ -1043,7 +1043,7 @@ export function computeBusinessSignals(input: {
     return {
       ...s2,
       themeId: gate.bottleneckTheme,
-      reasonAr: `${s2.reasonAr} — لكن سلسلة الإنتاج مختنقة عند ${themeAr(gate.bottleneckTheme)} أولًا، فهو المشروع المطلوب قبل ${themeAr(s2.themeId)}`,
+      reasonAr: `${s2.reasonAr} — لكن سلسلة الإنتاج مختنقة عند ${themeAr(gate.bottleneckTheme)} أولًا،\nفهو المشروع المطلوب قبل ${themeAr(s2.themeId)}`,
     };
   });
   // V3.107 broker-first (measured seed11 no-tax): food signals

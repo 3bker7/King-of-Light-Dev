@@ -1168,7 +1168,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         dispatch({ type: 'APPLY_RECORDED_GRANT', grant, now: Date.now() });
         setReferralMessageAr('اتستلمت جائزة الإحالة واتسجلت في الدفتر.');
       } else {
-        setReferralMessageAr('الجائزة ما اتستلمتش: ممكن تكون اتستلمت قبل كده أو الاتصال قطع. حدّث وحاول تاني.');
+        setReferralMessageAr('الجائزة ما اتستلمتش: ممكن تكون اتستلمت قبل كده أو\nالاتصال قطع. حدّث وحاول تاني.');
       }
       refreshReferralState(uid);
     }).catch(() => {
@@ -1415,7 +1415,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                 ? {
                     ...gate.report.absence,
                     declarationAr:
-                      'تعذّر حفظ قرارك على هذا الجهاز، فلم يُسجَّل التنازل بعد. حرّر مساحة أو أعد المحاولة، أو أعد محاولة الاتصال.',
+                      'تعذّر حفظ قرارك على هذا الجهاز،\nفلم يُسجَّل التنازل بعد. حرّر مساحة أو أعد المحاولة،\nأو أعد محاولة الاتصال.',
                   }
                 : gate.report.absence,
             }
@@ -1438,8 +1438,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
               ...gate.report.absence,
               declarationAr:
                 trustedNow !== null
-                  ? 'دخلت دون احتساب الغيبة بقرارك، ولن تُحتسب هذه المدة لاحقاً. ثُبّتت نقطة الزمن الموثوقة من الآن، وأي غيبة بعدها تُحسب منها.'
-                  : 'دخلت دون احتساب الغيبة بقرارك، ولن تُحتسب هذه المدة لاحقاً. أول وقت موثوق عند عودة الاتصال سيكون نقطة البداية، دون حساب ما قبلها.',
+                  ? 'دخلت دون احتساب الغيبة بقرارك،\nولن تُحتسب هذه المدة لاحقاً.\nثُبّتت نقطة الزمن الموثوقة من الآن،\nوأي غيبة بعدها تُحسب منها.'
+                  : 'دخلت دون احتساب الغيبة بقرارك،\nولن تُحتسب هذه المدة لاحقاً.\nأول وقت موثوق عند عودة الاتصال سيكون نقطة البداية،\nدون حساب ما قبلها.',
             }
           : gate.report.absence,
       });
@@ -3634,7 +3634,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         const signOutUpload = await uploadCloudSave(worldUser.uid, latestStateRef.current);
         if (!signOutUpload.ok) {
           setCloudSyncStatus('failed');
-          setAuthError('تعذر حفظ مملكتك سحابيًا قبل الخروج — لسه داخل حسابك، حاول تاني');
+          setAuthError('تعذر حفظ مملكتك سحابيًا قبل الخروج — لسه داخل\nحسابك، حاول تاني');
           return;
         }
       }
@@ -3665,7 +3665,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       return {
         ok: false,
         messageAr:
-          'الاسم اتغيّر في اللعب، لكن الحفظ على الجهاز فشل — مساحة التخزين ممتلئة أو المتصفح مانع الحفظ. فضّي مساحة وحاول تاني.',
+          'الاسم اتغيّر في اللعب، لكن الحفظ على الجهاز فشل\n— مساحة التخزين ممتلئة أو المتصفح مانع الحفظ.\nفضّي مساحة وحاول تاني.',
       };
     }
     if (onlineConfigEnabled && worldUser) {
@@ -3676,7 +3676,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         return {
           ok: false,
           messageAr:
-            'اتحفظ على الجهاز، لكن مكان مملكتك في العالم المشترك مش معروف فالحفظ هناك مش مؤكد. ادخل العالم المشترك مرة وحاول تاني.',
+            'اتحفظ على الجهاز، لكن مكان مملكتك في العالم المشترك\nمش معروف فالحفظ هناك مش مؤكد.\nادخل العالم المشترك مرة وحاول تاني.',
         };
       }
       try {
@@ -3690,7 +3690,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           return {
             ok: false,
             messageAr:
-              'اتحفظ على الجهاز، لكن العالم المشترك ما أكّدش الحفظ. تحقق من اتصالك وحاول تاني.',
+              'اتحفظ على الجهاز، لكن العالم المشترك ما أكّدش الحفظ.\nتحقق من اتصالك وحاول تاني.',
           };
         }
         setMyWorldKingdom(updated);
@@ -3698,7 +3698,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         return {
           ok: false,
           messageAr:
-            'اتحفظ على الجهاز، لكن الحفظ في العالم المشترك فشل. تحقق من اتصالك وحاول تاني.',
+            'اتحفظ على الجهاز، لكن الحفظ في العالم المشترك فشل.\nتحقق من اتصالك وحاول تاني.',
         };
       }
     }
@@ -4114,7 +4114,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         // name instead of reading as silence.
         clearPendingMarketKey(worldUser.uid, 'collect');
         setPendingMarketClaimSilver(0);
-        setWorldPanelError('مفيش مستحقات سوق جاهزة للتحصيل دلوقتي — مفيش حاجة اتضافت أو اتخصمت');
+        setWorldPanelError('مفيش مستحقات سوق جاهزة للتحصيل دلوقتي — مفيش حاجة\nاتضافت أو اتخصمت');
       }
     } finally {
       setWorldPanelBusy(false);
@@ -4159,7 +4159,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         existingPlots: latestStateRef.current.embassyPlots,
       });
       if (!res.ok) {
-        setWorldPanelError(res.errorAr ?? 'تعذر قبول اقتراح السفارة — لم يصل سبب محدد من العالم؛ حدّث اللوحة وحاول مجددًا');
+        setWorldPanelError(res.errorAr ?? 'تعذر قبول اقتراح السفارة — لم يصل سبب محدد\nمن العالم؛ حدّث اللوحة وحاول مجددًا');
       } else {
         // V3.273: install the allocated plot marker returned by the
         // approval — dropping it left active embassies with no
@@ -4236,7 +4236,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         setPendingEmbassyPaymentGold(0);
       } else {
         setPendingEmbassyPaymentGold(0);
-        setWorldPanelError('مفيش عائد سفارات جاهز للتحصيل دلوقتي — مفيش حاجة اتضافت أو اتخصمت');
+        setWorldPanelError('مفيش عائد سفارات جاهز للتحصيل دلوقتي — مفيش حاجة\nاتضافت أو اتخصمت');
       }
     } finally {
       setWorldPanelBusy(false);
@@ -4831,7 +4831,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                       ? `منها ${bulkSummary.blockedIds.length} غير متاحة الآن ولن تُشترى. `
                       : ''}
                     {bulkSummary.totalPrice > state.gold && bulkSummary.buyableIds.length > 0
-                      ? 'قد لا يكفي مالك للكل — سيُشترى بالترتيب ما يمكن شراؤه وسيُعلن ما تعذّر.'
+                      ? 'قد لا يكفي مالك للكل — سيُشترى بالترتيب ما\nيمكن شراؤه وسيُعلن ما تعذّر.'
                       : ''}
                   </p>
                 )}
@@ -5377,7 +5377,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           referralReadyGrants={referralReadyGrants.map((g) => ({
             id: g.id,
             labelAr: g.labelAr,
-            summaryAr: `هتستلم ${g.reward.diamonds ?? 0} ماس مسجّل + ${referralGrantGold(g.reward, state.citizens.length)} ذهب (${g.reward.goldFlat ? `${g.reward.goldFlat} + ` : ''}${g.reward.goldPerCitizen ?? 0} لكل مواطن × ${state.citizens.length} مواطن دلوقتي)${g.reward.packageId === 'pharaonic' ? ' + سكن الفراعنة بكامل محتوياته ملكية دائمة' : ''}. منحة مسجّلة في الدفتر، مش خصم من خزانتك.`,
+            summaryAr: `هتستلم\n ${g.reward.diamonds ?? 0} ماس مسجّل + ${referralGrantGold(g.reward, state.citizens.length)} ذهب (${g.reward.goldFlat ? `${g.reward.goldFlat} + ` : ''}${g.reward.goldPerCitizen ?? 0} لكل مواطن\n× ${state.citizens.length} مواطن دلوقتي)${g.reward.packageId === 'pharaonic' ? ' + سكن الفراعنة بكامل محتوياته ملكية دائمة' : ''}. منحة بالدفتر\nمش خصم من خزانتك.`,
           }))}
           onClaimReferralGrant={handleClaimReferralGrant}
           referralMessageAr={referralMessageAr}
@@ -5456,7 +5456,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             onRevokePromoPro: (uid) =>
               void adminAct(
                 () => revokePromoPro({ uid: worldUser.uid, email: worldUser.email }, uid, Date.now()),
-                'تم إلغاء PRO المنح والأكواد وتأكد في قاعدة البيانات — يصل لصاحبه فورًا إن كان داخل اللعبة.',
+                'تم إلغاء PRO المنح والأكواد وتأكد في قاعدة البيانات\n— يصل لصاحبه فورًا إن كان داخل اللعبة.',
                 mergeVerifiedSubscription
               ),
             onSetSuspended: (uid, suspended) =>

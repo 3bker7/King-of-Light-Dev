@@ -900,10 +900,10 @@ export function deriveInvestmentOutlook(input: {
       const eligibleNow = remainingGold === 0 && earned && cooldownLeft === 0 && !capFull;
       const blockers: string[] = [];
       if (remainingGold > 0) {
-        blockers.push(`ينقصه ${remainingGold} ذهب ليبلغ مساهمته الذاتية (${plan.requiredSelfForAssetGold} ذهب، ${Math.round(SELF_CONTRIBUTION_SHARE * 100)}٪ من الأرض والمشروع بعد احتياطي ${plan.reserveGold} ذهب يبقى معه)`);
+        blockers.push(`ينقصه ${remainingGold} ذهب ليبلغ مساهمته الذاتية (${plan.requiredSelfForAssetGold} ذهب،\n${Math.round(SELF_CONTRIBUTION_SHARE * 100)} ٪ من الأرض والمشروع بعد احتياطي ${plan.reserveGold} ذهب\nيبقى معه)`);
       }
       if (!earned) {
-        blockers.push(`يحتاج ${SAVER_PRACTICE_MONTHS} أشهر عمل حقيقي (عنده ${practiceMonths}) أو مهارة في المشروع أو طموحاً عالياً`);
+        blockers.push(`يحتاج ${SAVER_PRACTICE_MONTHS} أشهر عمل حقيقي (عنده ${practiceMonths} ) أو\nمهارة في المشروع أو طموحاً عالياً`);
       }
       if (cooldownLeft > 0) blockers.push(`في فترة تهدئة بعد رفض سابق — باقٍ ${cooldownLeft} شهر`);
       if (capFull) blockers.push(`سقف الأراضي الخاصة ممتلئ (${privatePlots}/${privatePlotCap})`);
@@ -916,7 +916,7 @@ export function deriveInvestmentOutlook(input: {
         grantAsk: plan.grantAsk, practiceMonths, eligibleNow,
         blockerAr: blockers.length > 0
           ? blockers.join('؛ ')
-          : 'جاهز مالياً ومهنياً — ينتظر إشارة حاجة حقيقية في المملكة (نقص أو بطالة) ليولد طلبه ويعرضه المستشار عليك',
+          : 'جاهز مالياً ومهنياً — ينتظر إشارة حاجة حقيقية في\nالمملكة (نقص أو بطالة) ليولد طلبه ويعرضه المستشار عليك',
       };
       if (
         !nearest ||
@@ -1522,12 +1522,12 @@ export function resolveLandRequest(input: {
   });
   if (livePlan && livePlan.reserveShortfallGold > 0) {
     return blocked(
-      `احتياطي المؤسس (${livePlan.reserveGold} ذهب) يجب أن يكون من ماله — ينقصه ${livePlan.reserveShortfallGold} ذهب، والتمويل لا يموّل الاحتياطي أبداً. الطلب باقٍ حتى يدّخره`
+      `احتياطي المؤسس (${livePlan.reserveGold} ذهب) يجب أن يكون من ماله\n— ينقصه ${livePlan.reserveShortfallGold} ذهب، والتمويل لا يموّل الاحتياطي أبداً.\nالطلب باقٍ حتى يدّخره`
     );
   }
   if (livePlan && citizen && !livePlan.meetsSelfContributionShare) {
     return blocked(
-      `مساهمة المؤسس الفعلية في الأرض والمشروع بعد احتياطيه (${livePlan.selfForAssetGold} ذهب) أقل من 65٪ (${livePlan.requiredSelfForAssetGold} ذهب) — ينقصه ${livePlan.requiredSelfForAssetGold - livePlan.selfForAssetGold} ذهب، والطلب باقٍ حتى يدّخر حصته`
+      `مساهمة المؤسس الفعلية في الأرض والمشروع بعد احتياطيه (${livePlan.selfForAssetGold}\nذهب) أقل من 65٪ (${livePlan.requiredSelfForAssetGold} ذهب) — ينقصه ${livePlan.requiredSelfForAssetGold - livePlan.selfForAssetGold}\nذهب، والطلب باقٍ حتى يدّخر حصته`
     );
   }
   // V3.105: wage-cover cap guards TREASURY money only. Partner
@@ -1542,7 +1542,7 @@ export function resolveLandRequest(input: {
     });
     if (grantAsk > cap) {
       return blocked(
-        `التمويل المطلوب الآن (${grantAsk} ذهب) يتجاوز سقف فائض الخزينة فوق تغطية الرواتب (${cap} ذهب) — الطلب باقٍ، لا يُمسّ صندوق الأجور`
+        `التمويل المطلوب الآن (${grantAsk} ذهب) يتجاوز سقف فائض الخزينة\nفوق تغطية الرواتب (${cap} ذهب) — الطلب باقٍ،\nلا يُمسّ صندوق الأجور`
       );
     }
   }
@@ -1594,7 +1594,7 @@ export function resolveLandRequest(input: {
       approved: false,
       ledgerItem: null,
       ledgerItems: [],
-      blockedReasonAr: 'لا مواطن غني سيولته تكفي شراكة هذا المشروع فوق احتياطيه — الطلب باقٍ، جرّب صيغة أخرى',
+      blockedReasonAr: 'لا مواطن غني سيولته تكفي شراكة هذا المشروع فوق\nاحتياطيه — الطلب باقٍ، جرّب صيغة أخرى',
       grantPaid: 0,
       contract: null,
     };
@@ -1611,7 +1611,7 @@ export function resolveLandRequest(input: {
       approved: false,
       ledgerItem: null,
       ledgerItems: [],
-      blockedReasonAr: `الخزينة لا تكفي تمويل الاستثمار المطلوب (${grantAsk} ذهب) — الطلب باقٍ حتى تتوفر أو اختر شريكاً غنياً`,
+      blockedReasonAr: `الخزينة لا تكفي تمويل الاستثمار المطلوب (${grantAsk} ذهب) —\nالطلب باقٍ حتى تتوفر أو اختر شريكاً غنياً`,
       grantPaid: 0,
       contract: null,
     };

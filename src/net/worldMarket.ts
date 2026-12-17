@@ -248,7 +248,7 @@ export function parseListingQtyInput(
     qty,
     overMax,
     messageAr: overMax
-      ? `الحد الأقصى ${maxQty} وحدة — كتبت ${qty}. انشر ${maxQty} النهاردة والباقي على أيام، أو قلّل الكمية.`
+      ? `الحد الأقصى ${maxQty} وحدة — كتبت ${qty} .\nانشر ${maxQty} النهاردة والباقي على أيام،\nأو قلّل الكمية.`
       : null,
   };
 }
@@ -283,7 +283,7 @@ export function validateListingForm(input: ListingFormInput): string[] {
   }
   if (input.developerMarketBlocked) {
     reasons.push(
-      'حساب المطوّر — الإدارة فقط: لا بيع ولا شراء في السوق من هذا الحساب، في أي وضع.'
+      'حساب المطوّر — الإدارة فقط:\nلا بيع ولا شراء في السوق من هذا الحساب،\nفي أي وضع.'
     );
   }
   if (!input.isOnline) {
@@ -299,19 +299,19 @@ export function validateListingForm(input: ListingFormInput): string[] {
     ? Math.max(0, Math.floor(input.stock))
     : 0;
   if (stock === 0) {
-    reasons.push('لا مخزون من هذا المورد في مخزنك — لا شيء لعرضه للبيع.');
+    reasons.push('لا مخزون من هذا المورد في مخزنك — لا\nشيء لعرضه للبيع.');
   } else if (!Number.isInteger(input.qty) || input.qty < MARKET_DEPOSIT_MIN_GROSS) {
     // V3.362: the 20..240 deposit law is named BEFORE publish —
     // it used to pass this form and refuse only inside listResource.
     reasons.push(
-      `الكمية أقل من الحد الأدنى للإيداع ${MARKET_DEPOSIT_MIN_GROSS} وحدة — كبّر الكمية أو استنى لما مخزونك يكبر.`
+      `الكمية أقل من الحد الأدنى للإيداع ${MARKET_DEPOSIT_MIN_GROSS} وحدة —\nكبّر الكمية أو استنى لما مخزونك يكبر.`
     );
   } else if (input.qty > MARKET_DEPOSIT_STOCK_PER_DAY) {
     reasons.push(
-      `الكمية فوق حد إيداع البضاعة اليومي ${MARKET_DEPOSIT_STOCK_PER_DAY} وحدة — انشر ${MARKET_DEPOSIT_STOCK_PER_DAY} النهاردة والباقي على أيام.`
+      `الكمية فوق حد إيداع البضاعة اليومي ${MARKET_DEPOSIT_STOCK_PER_DAY} وحدة —\nانشر ${MARKET_DEPOSIT_STOCK_PER_DAY} النهاردة والباقي على أيام.`
     );
   } else if (input.qty > stock) {
-    reasons.push(`الكمية يجب أن تكون بين ${MARKET_DEPOSIT_MIN_GROSS} و${Math.min(stock, MARKET_DEPOSIT_STOCK_PER_DAY)} (مخزونك الحالي ${stock} وحد الإيداع اليومي ${MARKET_DEPOSIT_STOCK_PER_DAY}).`);
+    reasons.push(`الكمية يجب أن تكون بين ${MARKET_DEPOSIT_MIN_GROSS} و${Math.min(stock, MARKET_DEPOSIT_STOCK_PER_DAY)} (مخزونك\nالحالي ${stock} وحد الإيداع اليومي ${MARKET_DEPOSIT_STOCK_PER_DAY} ).`);
   }
   const bounds = getListingPriceBoundsSilver(input.resource);
   if (
@@ -334,7 +334,7 @@ export function validateListingForm(input: ListingFormInput): string[] {
 export const MARKET_RESERVATION_EXPLANATION_AR =
   `عند النشر تُحجز الكمية من مخزنك فورًا (تخرج من المتاح للاستعمال) ` +
   `وتنتظر مشترياً حقيقياً حتى ${MARKET_LISTING_TTL_DAYS} يوماً حقيقياً — ` +
-  `لا بيع تلقائي. إن بيع جزء وصل ثمنه لمستحقاتك، وإن ألغيت العرض أو ` +
+  `لا بيع تلقائي. إن بيع جزء وصل ثمنه لمستحقاتك،\nوإن ألغيت العرض أو` +
   `انتهت المدة عادت الكمية غير المباعة كاملة إلى مخزنك.`;
 
 function isTradedResource(r: unknown): r is TradedResourceKey {
@@ -863,7 +863,7 @@ export async function withdrawMarketSilver(params: {
   if (amountSilver > MAX_MARKET_WALLET_SILVER) {
     return {
       ok: false,
-      errorAr: 'المبلغ أكبر من حد السحب في العملية الواحدة — اسحب على دفعات',
+      errorAr: 'المبلغ أكبر من حد السحب في العملية الواحدة —\nاسحب على دفعات',
     };
   }
   const key = keyOrNew(params.idempotencyKey);
@@ -1033,7 +1033,7 @@ export async function listResource(
   if (!Number.isInteger(qty) || qty < MARKET_DEPOSIT_MIN_GROSS || qty > stock) {
     return {
       ok: false,
-      errorAr: `الكمية غير صالحة أو تتجاوز المخزون المتاح — الحد الأدنى للإيداع ${MARKET_DEPOSIT_MIN_GROSS} وحدة`,
+      errorAr: `الكمية غير صالحة أو تتجاوز المخزون المتاح — الحد\nالأدنى للإيداع ${MARKET_DEPOSIT_MIN_GROSS} وحدة`,
     };
   }
   if (qty > MARKET_DEPOSIT_STOCK_PER_DAY) {
@@ -1199,7 +1199,7 @@ export async function listResource(
     if (code === 'DEPOSIT_CAP_REACHED') {
       return { ok: false, errorAr: 'بلغت حد إيداع البضاعة اليومي للسوق — حاول في يوم جديد' };
     }
-    return { ok: false, errorAr: 'تعذر إنشاء العرض في السوق العالمي — لم يُخصم من مخزنك شيء' };
+    return { ok: false, errorAr: 'تعذر إنشاء العرض في السوق العالمي — لم يُخصم\nمن مخزنك شيء' };
   }
 }
 
@@ -1617,14 +1617,14 @@ export async function buyListing(
       return {
         ok: false,
         errorAr:
-          'رصيد محفظة السوق الحالي لا يكفي — أودع فضة من خزنتك ضمن حد اليوم 7500 فضة (عمولة إيداع 5%) ثم اشترِ',
+          'رصيد محفظة السوق الحالي لا يكفي — أودع فضة\nمن خزنتك ضمن حد اليوم 7500 فضة (عمولة إيداع\n5%) ثم اشترِ',
       };
     }
     if (code === 'LISTING_UNBACKED') {
       return { ok: false, errorAr: 'تعذر الشراء: مخزون هذا العرض غير مضمون في السوق' };
     }
     if (code === 'CORRUPT_MONEY_DOC' || code === 'CORRUPT_RECEIPT') {
-      return { ok: false, errorAr: 'تعذر الشراء: سجل مالي في السوق غير مقروء — لم يُخصم شيء' };
+      return { ok: false, errorAr: 'تعذر الشراء: سجل مالي في السوق غير مقروء —\nلم يُخصم شيء' };
     }
     return { ok: false, errorAr: 'تعذر إتمام عملية الشراء' };
   }
@@ -1721,7 +1721,7 @@ export async function collectClaims(
         claimUpdatedAt: 0,
         collectReceiptId: collectReceipt?.id,
         errorAr:
-          'وصلت مستحقاتك إلى محفظة السوق لكن تعذر سحبها للخزينة — حاول التحصيل مجددًا ولن تضيع',
+          'وصلت مستحقاتك إلى محفظة السوق لكن تعذر سحبها للخزينة\n— حاول التحصيل مجددًا ولن تضيع',
       };
     }
     return {
