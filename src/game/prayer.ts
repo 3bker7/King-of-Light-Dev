@@ -3,6 +3,7 @@ import { CLOCK_CONSTANTS, minuteOfDayOf } from './clock';
 import { computeStaffing, makeSlotKey } from './production';
 import { getSchedulePhase, type ScheduleStateView } from './schedules';
 import type {
+  ActivePrayerSession,
   Citizen,
   Cube,
   GameClock,
@@ -397,4 +398,97 @@ export function sanitizeLastPrayerTriggerKeyOnHydrate(
   const match = /^(\d+):(fajr|dhuhr|asr|maghrib|isha)$/.exec(raw);
   if (!match) return null;
   return raw;
+}
+
+/**
+ * V3.461: a pending prayer session revives across a reload only
+ * against reality — its trigger key is the one already fired and
+ * saved beside it, every attendee is a real citizen walking to a
+ * real player mosque (capacity per building), completions are a
+ * subset of attendees, and the deadline never stretches past the
+ * session window. Anything else invents no attendance.
+ */
+export function sanitizeActivePrayerOnHydrate(
+  raw: unknown,
+  citizens: Citizen[],
+  cubes: Cube[],
+  lastPrayerTriggerKey: string | null
+): ActivePrayerSession | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const rec = raw as Partial<ActivePrayerSession>;
+  if (rec.logged !== false) return null;
+  if (typeof rec.key !== 'string' || !VALID_PRAYER_KEYS.has(rec.key)) {
+    return null;
+  }
+  const key = rec.key as PrayerKey;
+  if (
+    typeof rec.id !== 'number' || !Number.isInteger(rec.id) || rec.id < 1 ||
+    typeof rec.day !== 'number' || !Number.isInteger(rec.day) || rec.day < 1 ||
+    typeof rec.triggerAbsMinute !== 'number' ||
+    !Number.isFinite(rec.triggerAbsMinute) || rec.triggerAbsMinute < 0 ||
+    typeof rec.deadlineAbsMinute !== 'number' ||
+    !Number.isFinite(rec.deadlineAbsMinute)
+  ) {
+    return null;
+  }
+  if (lastPrayerTriggerKey !== makePrayerTriggerKey(rec.day, key)) {
+    return null;
+  }
+  const triggerAbsMinute = Math.floor(rec.triggerAbsMinute);
+  const deadlineAbsMinute = Math.min(
+    Math.floor(rec.deadlineAbsMinute),
+    triggerAbsMinute + PRAYER_SESSION_MAX_MINUTES
+  );
+  if (deadlineAbsMinute <= triggerAbsMinute) return null;
+  if (!Array.isArray(rec.attendees) || rec.attendees.length === 0) {
+    return null;
+  }
+  const citizenIds = new Set(citizens.map((c) => c.id));
+  const mosqueIds = new Set(
+    cubes
+      .filter(
+        (c) =>
+          c.owner === 'player' &&
+          (c.themeId === 'mosque' || c.secondThemeId === 'mosque')
+      )
+      .map((c) => c.id)
+  );
+  const attendees: ActivePrayerSession['attendees'] = [];
+  const seen = new Set<number>();
+  const perMosque = new Map<number, number>();
+  for (const item of rec.attendees) {
+    if (!item || typeof item !== 'object') return null;
+    const { citizenId, mosqueCubeId } = item as {
+      citizenId?: unknown; mosqueCubeId?: unknown;
+    };
+    if (
+      typeof citizenId !== 'number' || !citizenIds.has(citizenId) ||
+      typeof mosqueCubeId !== 'number' || !mosqueIds.has(mosqueCubeId) ||
+      seen.has(citizenId)
+    ) {
+      return null;
+    }
+    const count = (perMosque.get(mosqueCubeId) ?? 0) + 1;
+    if (count > MOSQUE_CAPACITY_PER_BUILDING) return null;
+    perMosque.set(mosqueCubeId, count);
+    seen.add(citizenId);
+    attendees.push({ citizenId, mosqueCubeId });
+  }
+  if (!Array.isArray(rec.completedCitizenIds)) return null;
+  const completedCitizenIds: number[] = [];
+  for (const id of rec.completedCitizenIds) {
+    if (typeof id !== 'number' || !seen.has(id)) return null;
+    if (!completedCitizenIds.includes(id)) completedCitizenIds.push(id);
+  }
+  return {
+    id: rec.id,
+    day: rec.day,
+    key,
+    nameAr: PRAYER_NAMES_AR[key],
+    triggerAbsMinute,
+    deadlineAbsMinute,
+    attendees,
+    completedCitizenIds,
+    logged: false,
+  };
 }

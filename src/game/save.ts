@@ -431,6 +431,12 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     prayerLog: state.prayerLog,
     lastPrayerTriggerKey: state.lastPrayerTriggerKey,
     prayerBonusPool: state.prayerBonusPool,
+    // V3.461: the pending prayer session crosses a reload with the
+    // trigger key that already fired — written only while pending.
+    ...(state.activePrayer && !state.activePrayer.logged &&
+    state.activePrayer.attendees.length > 0
+      ? { activePrayer: state.activePrayer }
+      : {}),
     eternalRecord: state.eternalRecord,
     // First-session fix S3/S8: the departure record and the food-guide
     // baseline persist with the kingdom.

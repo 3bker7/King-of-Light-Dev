@@ -279,6 +279,7 @@ import {
   getStaffedMosqueCubes,
   PRAYER_BUFF_DURATION_MINUTES,
   PRAYER_SESSION_MAX_MINUTES,
+  sanitizeActivePrayerOnHydrate,
   sanitizeLastPrayerTriggerKeyOnHydrate,
   sanitizePrayerBonusPoolOnHydrate,
   sanitizePrayerLogOnHydrate,
@@ -1946,7 +1947,15 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
       saved.lastPrayerTriggerKey
     ),
     prayerBonusPool: sanitizePrayerBonusPoolOnHydrate(saved.prayerBonusPool),
-    activePrayer: null,
+    // V3.461: the pending session revives only against real
+    // citizens, a real player mosque and its fired trigger key —
+    // before this a reload cancelled it while the key stayed saved.
+    activePrayer: sanitizeActivePrayerOnHydrate(
+      saved.activePrayer,
+      hydratedCamp.citizens,
+      reconciledCubes,
+      sanitizeLastPrayerTriggerKeyOnHydrate(saved.lastPrayerTriggerKey)
+    ),
     prayerBanner: null,
     eternalRecord: hydratedEternalRecord,
     departureRecord: hydratedDepartureRecord,
@@ -2005,6 +2014,13 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
   // Emergent milestones the world already shows are recorded too.
   // When nothing is newly satisfied, evaluation completes nothing and
   // the hydrated values pass through unchanged.
+  // V3.461: a revived session keeps its id — the counter never
+  // reissues it to the next prayer.
+  if (hydratedState.activePrayer) {
+    prayerSessionCounter = Math.max(
+      prayerSessionCounter, hydratedState.activePrayer.id
+    );
+  }
   reseedPoliceRecordSeq(hydratedState.policeRecords, hydratedState.counterHighWater?.police);
   reseedGoldLedgerCounter(hydratedState.ledger, hydratedState.counterHighWater?.goldLedger);
   reseedPrivateAdSeq(hydratedState.privateAds, hydratedState.counterHighWater?.privateAd);

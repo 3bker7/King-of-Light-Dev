@@ -3453,6 +3453,9 @@ export interface PersistedSaveData {
   prayerLog?: PrayerLogEntry[];
   lastPrayerTriggerKey?: string | null;
   prayerBonusPool?: Record<number, number>;
+  /** V3.461: pending prayer session, written only while unlogged
+   *  with attendees — its trigger key already fired and saved. */
+  activePrayer?: ActivePrayerSession;
   // V5 Prompt 4 optional persisted eternal record
   eternalRecord?: DeceasedRecord[];
   // First-session fix S3/S8 optional persisted fields
