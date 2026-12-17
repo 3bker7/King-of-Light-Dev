@@ -89,7 +89,10 @@ export function computeWaterDaysOfSupply(
   let consumption = Math.floor(population / PEOPLE_PER_WATER_PER_DAY);
   let production = 0;
   for (const cube of cubes) {
-    if (cube.owner !== 'player') continue;
+    // V3.582: a degraded building is stopped — it produces nothing
+    // (production below already excluded it) and drinks nothing, so
+    // its water use must not invent a shortage in this figure.
+    if (cube.owner !== 'player' || cube.degraded) continue;
     for (const themeId of [cube.themeId, cube.secondThemeId]) {
       if (!themeId) continue;
       const theme = THEMES[themeId];
