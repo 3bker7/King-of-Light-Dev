@@ -2578,7 +2578,7 @@ export function simulateOfflineProgress(
           id: `fax-bank-offline-${nextTotalMonths}`,
           month: nextTotalMonths,
           office: 'bank',
-          textAr: `تراكمت أقساط بقيمة ${activeLoanOnReturn.deferredDue} أثناء غيابك — تُدفع مع قسط الشهر القادم`,
+          textAr: `تراكمت أقساط بقيمة ${activeLoanOnReturn.deferredDue} أثناء غيابك — تُدفع\nمع قسط الشهر القادم`,
           status: 'unread',
         },
       ],

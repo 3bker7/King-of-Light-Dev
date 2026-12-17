@@ -528,7 +528,7 @@ export async function registerOrLoadWorldKingdom(
       const candidate = pickSpawnCellInWindow(occupied, radius);
       if (candidate) return candidate;
     }
-    throw new Error('تعذر إثبات موقع متاح قريب في العالم المشترك — حاول مرة أخرى');
+    throw new Error('تعذر إثبات موقع متاح قريب في العالم المشترك\n— حاول مرة أخرى');
   };
 
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
@@ -642,7 +642,7 @@ export function playerAuthErrorAr(err: unknown, fallbackAr: string): string {
     return 'بيانات الدخول غير صحيحة — تحقق من البريد الإلكتروني وكلمة المرور';
   }
   if (raw.includes('auth/email-already-in-use')) {
-    return 'هذا البريد مسجّل من قبل — جرّب تسجيل الدخول بدلاً من إنشاء حساب';
+    return 'هذا البريد مسجّل من قبل — جرّب تسجيل\nالدخول بدلاً من إنشاء حساب';
   }
   if (raw.includes('auth/weak-password')) {
     return 'كلمة المرور ضعيفة — اختر كلمة أطول';
@@ -657,10 +657,10 @@ export function playerAuthErrorAr(err: unknown, fallbackAr: string): string {
     return 'محاولات كثيرة في وقت قصير — انتظر قليلاً ثم حاول مجدداً';
   }
   if (raw.includes('auth/web-storage-unsupported')) {
-    return 'المتصفح منع حفظ بيانات الدخول — اسمح بملفات تعريف الارتباط لهذا الموقع وحاول مجدداً';
+    return 'المتصفح منع حفظ بيانات الدخول — اسمح بملفات\nتعريف الارتباط لهذا الموقع وحاول مجدداً';
   }
   if (raw.includes('auth/account-exists-with-different-credential')) {
-    return 'هذا البريد مسجّل بطريقة دخول مختلفة — جرّب الطريقة التي سجّلت بها أول مرة';
+    return 'هذا البريد مسجّل بطريقة دخول مختلفة — جرّب\nالطريقة التي سجّلت بها أول مرة';
   }
   if (
     raw.includes(API_KEY_REFERRER_BLOCKED) ||
@@ -670,13 +670,13 @@ export function playerAuthErrorAr(err: unknown, fallbackAr: string): string {
   ) {
     const host =
       typeof location !== 'undefined' ? location.hostname : 'هذا الرابط';
-    return `الدخول بحساب Google محجوب على ${host} بقيود مفتاح API (HTTP referrer) — أضف https://${host}/* إلى قيود المفتاح في Google Cloud Console، أو العب كضيف الآن`;
+    return `الدخول بحساب Google محجوب على ${host} بقيود مفتاح\nAPI (HTTP referrer) — أضف https://${host}/*\nإلى قيود المفتاح في Google Cloud Console، أو\nالعب كضيف الآن`;
   }
   if (raw.includes('auth/unauthorized-domain')) {
-    return 'الدخول بحساب Google غير مفعّل على هذا الرابط بعد — العب كضيف أو جرّب رابط الجمهور';
+    return 'الدخول بحساب Google غير مفعّل على هذا الرابط\nبعد — العب كضيف أو جرّب رابط الجمهور';
   }
   if (raw.includes('auth/popup-blocked')) {
-    return 'المتصفح منع نافذة الدخول — اسمح بالنوافذ المنبثقة لهذا الموقع وحاول مجدداً';
+    return 'المتصفح منع نافذة الدخول — اسمح بالنوافذ المنبثقة\nلهذا الموقع وحاول مجدداً';
   }
   if (
     raw.includes('auth/popup-closed-by-user') ||

@@ -313,7 +313,7 @@ export function auditInventoryAuthority(
       ok: positions.length === 0, positions: positions.length,
       batches: 0, reserved: 0,
       problemsAr: positions.length
-        ? ['لا دفتر دفعات رغم وجود مخزون تشغيلي — السلطة الواحدة غير مربوطة.'] : [],
+        ? ['لا دفتر دفعات رغم وجود مخزون تشغيلي —\nالسلطة الواحدة غير مربوطة.'] : [],
     };
   }
   const audit = auditLedger(ledger);
@@ -329,7 +329,7 @@ export function auditInventoryAuthority(
   }
   for (const [key, b] of byKey) {
     if (!wanted.has(key)) {
-      problems.push(`دفعة بلا موضع تشغيلي: ${b.resource} في ${b.locationId} (${b.remaining}) — مخزون دفتري لا يبيع ولا يُستهلك.`);
+      problems.push(`دفعة بلا موضع تشغيلي: ${b.resource} في ${b.locationId} (\n${b.remaining}) — مخزون دفتري لا يبيع ولا\nيُستهلك.`);
     }
   }
   return {

@@ -109,7 +109,7 @@ export async function grantVisaTransaction(
   if (!sharedVisaWealthAllowed(sanitized.wealth)) {
     return {
       ok: false,
-      errorAr: `ثروة المسافر تتجاوز حد السفر المشترك (${MAX_SHARED_VISA_CARRIED_WEALTH} ذهب) — لا يمكن إصدار التأشيرة`,
+      errorAr: `ثروة المسافر تتجاوز حد السفر المشترك (${MAX_SHARED_VISA_CARRIED_WEALTH}\nذهب) — لا يمكن إصدار التأشيرة`,
     };
   }
   const safeMonth = Math.max(0, Math.trunc(input.month));

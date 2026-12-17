@@ -52,7 +52,7 @@ export function adviceAvailability(
   if (action.type === 'open_bourse' && level < 2) {
     return {
       available: false,
-      lockedReasonAr: `البورصة تفتح في المستوى 2. مستواك الآن ${level}، فابنِ الأكل والماء أولًا.`,
+      lockedReasonAr: `البورصة تفتح في المستوى 2. مستواك الآن ${level}\n، فابنِ الأكل والماء أولًا.`,
       unlockLevel: 2,
     };
   }

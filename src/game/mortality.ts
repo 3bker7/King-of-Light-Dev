@@ -925,7 +925,7 @@ export function processDeaths<S extends MortalityStateSlice>(
       id: `fax-orphan-${totalMonths}-${hhId}`,
       month: totalMonths,
       office: 'registry',
-      textAr: `أسرة يتيمة (#${hhId}): ${label} بحاجة لاهتمام الملك — الأطفال باقون في مسكنهم.`,
+      textAr: `أسرة يتيمة (#${hhId}): ${label} بحاجة لاهتمام\nالملك — الأطفال باقون في مسكنهم.`,
       status: 'unread',
     });
   }

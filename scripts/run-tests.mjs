@@ -344,6 +344,7 @@ export const CURATED = [
   'tests/v3526-absence-supply-lines-test.ts',
   'tests/v3527-spending-people-lines-test.ts',
   'tests/v3528-admin-capacity-lines-test.ts',
+  'tests/v3529-remaining-player-lines-test.ts',
 ];
 
 function allLegacy() {

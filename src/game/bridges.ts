@@ -227,7 +227,7 @@ export function validateBridge(
     if (bridgeBlockedByBuilding(cube)) {
       return {
         ok: false,
-        messageAr: 'فيه مبنى قائم هنا — الكوبري يتعمل في أي مكان فاضي، يابس أو بحر، بس مش فوق مبنى',
+        messageAr: 'فيه مبنى قائم هنا — الكوبري يتعمل في\nأي مكان فاضي، يابس أو بحر، بس مش\nفوق مبنى',
       };
     }
   }
@@ -241,7 +241,7 @@ export function validateBridge(
   return {
     ok: true,
     messageAr: joins.length > 0
-      ? `موضع صالح — ${def.nameAr} بـ${def.cost} ذهب، وهيتصل بالكوبري المجاور كهيكل واحد`
+      ? `موضع صالح — ${def.nameAr} بـ${def.cost} ذهب، وهيتصل\nبالكوبري المجاور كهيكل واحد`
       : `موضع صالح — ${def.nameAr} بـ${def.cost} ذهب`,
     bridge: candidate,
     joinsBridgeIds: joins.map((b) => b.id),

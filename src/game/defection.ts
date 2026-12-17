@@ -466,14 +466,14 @@ export function defectionAdvisorLines(
           : 'عالج الأسباب قبل أن يتدرج التحذير';
     lines.push({
       severity: stage >= 3 ? 'critical' : stage === 2 ? 'high' : 'medium',
-      textAr: `${DEFECTION_STAGE_AR[stage]}: ${countAr} (أشدّها أسرة ${nameAr}، ولاؤها ${worst.score}) — الأسباب: ${reasonsAr}. ${tailAr}${shieldAr}`,
+      textAr: `${DEFECTION_STAGE_AR[stage]}: ${countAr} (أشدّها أسرة ${nameAr}، ولاؤها\n${worst.score}) — الأسباب: ${reasonsAr}. ${tailAr}${shieldAr}`,
       action: { type: 'open_kingdom' },
     });
   }
   if (book.pendingShieldReport && book.shieldedMonths > 0 && lines.length > 0) {
     lines.push({
       severity: 'info',
-      textAr: `درع الغياب: جُمّد انشقاق الأسر ${book.shieldedMonths} شهرًا أثناء غيابك فلم ترحل أسرة، والتحذيرات أعلاه تنتظر قرارك الآن`,
+      textAr: `درع الغياب: جُمّد انشقاق الأسر ${book.shieldedMonths} شهرًا أثناء\nغيابك فلم ترحل أسرة، والتحذيرات أعلاه تنتظر قرارك\nالآن`,
       action: { type: 'open_kingdom' },
     });
   }

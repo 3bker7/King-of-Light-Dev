@@ -268,7 +268,7 @@ export function validateBulkCubePurchase(
         workingCubes: cubes,
         invalidCubeId: id,
         reasonAr:
-          'تعذّر الشراء المتعدد: إحدى الأراضي المختارة غير متاحة للشراء أو غير مجاورة لمملكتك.',
+          'تعذّر الشراء المتعدد: إحدى الأراضي المختارة غير متاحة\nللشراء أو غير مجاورة لمملكتك.',
       };
     }
     totalPrice += getCubePurchasePrice(workingCubes, cube);

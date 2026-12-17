@@ -476,7 +476,7 @@ export function acceptShareOffer(
   if (protectedHome && !buyerIsCoHeir) {
     return {
       ok: false,
-      reasonAr: 'بيت محمي بحق سكنى: أنصبته لا تُباع إلا بين الورثة الشركاء ما دام الحق قائمًا',
+      reasonAr: 'بيت محمي بحق سكنى: أنصبته لا تُباع إلا\nبين الورثة الشركاء ما دام الحق قائمًا',
     };
   }
   // Shuf'a window: until the end of the creation month, co-heirs only.
@@ -540,7 +540,7 @@ export function acceptShareOffer(
     ledgerItem: {
       kind: 'trade',
       amount: Math.floor(offer.priceSilver / 100),
-      labelAr: `بيع نصيب ${offered.n}/${offered.d} من أصل #${offer.cubeId} مقابل ${offer.priceSilver} فضة (عقد فوري)`,
+      labelAr: `بيع نصيب ${offered.n}/${offered.d} من أصل #\n${offer.cubeId} مقابل ${offer.priceSilver} فضة (عقد فوري)`,
     },
   };
 }

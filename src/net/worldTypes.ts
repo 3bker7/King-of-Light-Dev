@@ -296,13 +296,13 @@ export function presenceStatusAr(
   if (!presenceAt) {
     return {
       live: false,
-      labelAr: 'لا يوجد ختم حضور موثوق لصاحبها — آخر صورة منشورة، ليست بثاً حياً',
+      labelAr: 'لا يوجد ختم حضور موثوق لصاحبها — آخر\nصورة منشورة، ليست بثاً حياً',
     };
   }
   if (trustedNow === null) {
     return {
       live: false,
-      labelAr: 'لا ساعة موثوقة للتحقق من حداثة حضور صاحبها — آخر صورة منشورة، ليست مؤكدة حية',
+      labelAr: 'لا ساعة موثوقة للتحقق من حداثة حضور صاحبها\n— آخر صورة منشورة، ليست مؤكدة حية',
     };
   }
   const ageMs = trustedNow - presenceAt;

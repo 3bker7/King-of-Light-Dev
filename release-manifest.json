@@ -1,6 +1,6 @@
 {
- "version": "V3.528",
- "digest": "2f831fb5766e7a21667e7dec04544c929b719ba45883c74f80801f628be7224d",
+ "version": "V3.529",
+ "digest": "3c08d0ed86e94aa834fc8e9c865414c1f8856546d9249adacda89436832cfc72",
  "files": [
   {
    "path": "index.html",
@@ -636,7 +636,7 @@
   },
   {
    "path": "src/components/TopBar.tsx",
-   "sha256": "6ecc60b7a5e8e0bbee3f760865cf99dada465b4712790c4d053e1a0e14642ae6"
+   "sha256": "43703f3a7f49322f9cbd5e7330fa98fc663f3fd4b0676edcc195c81f7de581a4"
   },
   {
    "path": "src/components/WorldCanvas.tsx",
@@ -708,7 +708,7 @@
   },
   {
    "path": "src/game/adviceAvailability.ts",
-   "sha256": "859e8189b8e31b644ae8df5dcc0fab026d4b274c7691742c9d7a491c0efc379c"
+   "sha256": "f6cf1e09dce9344a80d6cee49486044f845dea5728604f97e49b7d4371153ae4"
   },
   {
    "path": "src/game/advisor.ts",
@@ -728,7 +728,7 @@
   },
   {
    "path": "src/game/assetShares.ts",
-   "sha256": "409e30cbe7276257948c7e544f63555bdc6ca7b29d6a76a31fa0df82181aee34"
+   "sha256": "f75d4574432fec787272238de129e676392103394c46a7d68b4d6f3928151d45"
   },
   {
    "path": "src/game/audio.ts",
@@ -748,7 +748,7 @@
   },
   {
    "path": "src/game/bridges.ts",
-   "sha256": "4e5c48b4af54f699e3cd1b43e5df2fcf962cf4daa4116c58c84961349e928477"
+   "sha256": "87ea93a6557d749f29e7ff2577b6a1d90d5ab2a217b86bdddea182993538dbc4"
   },
   {
    "path": "src/game/buildMenu.ts",
@@ -784,7 +784,7 @@
   },
   {
    "path": "src/game/citizenOrigin.ts",
-   "sha256": "4912987113362cc0cdd96d3e7b2006e56138fe206d18cd51dee1e36a8efffe53"
+   "sha256": "be717e8e161db03d5804d6dfbd5062c72d1e24751eef1b2e4a2817ef90a40297"
   },
   {
    "path": "src/game/citizens.ts",
@@ -796,7 +796,7 @@
   },
   {
    "path": "src/game/classes.ts",
-   "sha256": "01d86ca3a09828afd872490d1ffd3d1a980db79eee1dc4617d47fffd12989e2a"
+   "sha256": "a5a72bef0aab3f0e88d6c323c0935f2cef17cb0755adfd6798bf0301dd0fc684"
   },
   {
    "path": "src/game/cleanAmounts.ts",
@@ -852,7 +852,7 @@
   },
   {
    "path": "src/game/defection.ts",
-   "sha256": "37de4a18e12ce3be50c1706cd4a1eecd76f928bd70856a99bef0fb02430920ec"
+   "sha256": "381dceaa9055872f6547432b91d521e89c24b99fb118b1f6590902b485a84c5b"
   },
   {
    "path": "src/game/devNews.ts",
@@ -968,7 +968,7 @@
   },
   {
    "path": "src/game/insolvency.ts",
-   "sha256": "3a06439202615c2bf881e4e9cb8493b2548eb5aac2dc841305b83b5924310632"
+   "sha256": "a072bb7419881c385ed9a3822aa5ac5f309441e735e8b0a560fe8f3cf65b955d"
   },
   {
    "path": "src/game/institutions.ts",
@@ -980,7 +980,7 @@
   },
   {
    "path": "src/game/inventoryAuthority.ts",
-   "sha256": "7b39705470813fac84cda87eefcc3c12ca6f7ccc1144db78d4f43b12b2ac592a"
+   "sha256": "5467e32128983b412acdb54adf5904c1507a4f7458dae28313e99e185aa3a2fa"
   },
   {
    "path": "src/game/investmentFinance.ts",
@@ -1024,7 +1024,7 @@
   },
   {
    "path": "src/game/level2Grant.ts",
-   "sha256": "bc2edf74ab4d2a2d6f86e05ef8eeab56583257a650de07d31f341809a6ff9112"
+   "sha256": "6262f7c7587da284a98456954a04d1610220832a6bf1c3dbdc96fcb664cc4da0"
   },
   {
    "path": "src/game/lifeEconomics.ts",
@@ -1100,7 +1100,7 @@
   },
   {
    "path": "src/game/materialChains.ts",
-   "sha256": "b7588e66cc66b5b1f558ae1ee87c9119f1b33657eeaf89b017071f03001c4864"
+   "sha256": "db6b002fd3e43e0ee22bb7d87fbd2a97fd22936f4c4a837c096000e211134367"
   },
   {
    "path": "src/game/materialRequests.ts",
@@ -1136,7 +1136,7 @@
   },
   {
    "path": "src/game/mortality.ts",
-   "sha256": "df09de15faec8a73e2af09811244e5c593fefaebe9f07a4a37a8505823a6aeb9"
+   "sha256": "b1e4229625778bda8501b9c0933886f83d7130a419bc4d748e9dc65681143ba3"
   },
   {
    "path": "src/game/mosqueView.ts",
@@ -1260,7 +1260,7 @@
   },
   {
    "path": "src/game/production.ts",
-   "sha256": "f471b439312f25150e7fdf9cd7e6f4071d588591339a512f45bee5dc66bc7455"
+   "sha256": "c40e7e82c880881654facb5bc9ce1c8b00b14d6214ad76244b370a75f625501b"
   },
   {
    "path": "src/game/productionLedger.ts",
@@ -1300,7 +1300,7 @@
   },
   {
    "path": "src/game/save.ts",
-   "sha256": "00ed185e9ea9fc234258d2357c4f7612ba3fa3539cdec7cbe444c7a77610cbcb"
+   "sha256": "d6001afb0fdf8ec591320cfb6ecf7baf67fb195edabfc859650fa99ac1df1db5"
   },
   {
    "path": "src/game/saveIndicator.ts",
@@ -1416,7 +1416,7 @@
   },
   {
    "path": "src/game/timeSpeed.ts",
-   "sha256": "f43d74fffc196fc01f631dd82ecde37fe2524c53b7ba66aa302fd302565dd4c4"
+   "sha256": "9fa818897e59278b7cffbb9113f2c994ced4d43107c9fc72997bc5467c0eb8ce"
   },
   {
    "path": "src/game/toolRecipes.ts",
@@ -1424,7 +1424,7 @@
   },
   {
    "path": "src/game/toolService.ts",
-   "sha256": "2875ba4a991a50fbf3d3c4458c673f2f0521550b33eb262672a6ae7c57db5133"
+   "sha256": "3523452ecfa332b1eb5512deab92ba66b2fd783e842c5301ab6667eaa5ccc7ab"
   },
   {
    "path": "src/game/traceRecorder.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "ba6e961004795aaa4d20abdc0fa52811f4db4a3999e893f182bd1812d95fbe2c"
+   "sha256": "dd64d8033d923952c45e84921f14f96338a5986a7a78df0d03a71eadb2046337"
   },
   {
    "path": "src/game/visas.ts",
@@ -1448,7 +1448,7 @@
   },
   {
    "path": "src/game/wageIndex.ts",
-   "sha256": "1c9f6112d03307b0ac1e51f1c6873212665cec7f5bcd6b4fa86a75ca6dd8a958"
+   "sha256": "645ee2f51cf0a49893987ec1d546cf1558e2fe53d24fc5d1b85e4d38b603d258"
   },
   {
    "path": "src/game/wagePressure.ts",
@@ -1476,7 +1476,7 @@
   },
   {
    "path": "src/game/worldDemand.ts",
-   "sha256": "e6c6a052fe2ba18b704204fb1c7a00f613cbefee76036f7984e3c3328600a225"
+   "sha256": "028c1156b24363572157a933a90103a7cc9151d48df2bc9b896ca406222c9ebb"
   },
   {
    "path": "src/index.css",
@@ -1536,7 +1536,7 @@
   },
   {
    "path": "src/net/worldAuth.ts",
-   "sha256": "0b3cba044317c85d307ab8397956d724f173e1343d2958fd9dd0ddc223ca8ff6"
+   "sha256": "9ece08738fe07819544db12265bdf9e9bb273a17ba2af4fb2bc219d112b58493"
   },
   {
    "path": "src/net/worldBourse.ts",
@@ -1556,7 +1556,7 @@
   },
   {
    "path": "src/net/worldNewsletter.ts",
-   "sha256": "13f806b710660a621c19a8e6acbbd671f547b5d02ebefefece0f397d1fa1e1f5"
+   "sha256": "aefe1e639a323e11c3c5a78e774cbada2a47b10668cc4c49a3fbb81fd572965c"
   },
   {
    "path": "src/net/worldSpawn.ts",
@@ -1564,11 +1564,11 @@
   },
   {
    "path": "src/net/worldTypes.ts",
-   "sha256": "e860b67b654d6f7571285f174631a231154ed56cbb0edf3573ad8c066ee4b3e2"
+   "sha256": "5f6ea9d8418768aab0ffcf57b9a012766d8452336469ba831813a90fc9751537"
   },
   {
    "path": "src/net/worldVisas.ts",
-   "sha256": "19d784e3b76e05817b74a00082bff36d91d6cd3f54d40e4b3ec4662193c67f9b"
+   "sha256": "e04c71b971ad860bc278209e331e4dc021e658c99d715f31366b94da54921fc5"
   },
   {
    "path": "src/world3d/WorldEngine.ts",

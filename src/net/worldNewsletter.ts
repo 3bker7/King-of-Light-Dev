@@ -118,7 +118,7 @@ export function buildNewsletterLines(
         MAX_KINGDOM_NAME_LENGTH
       );
       lines.push(
-        `تداولات السوق العالمي بالأمس: ${vol} وحدة — أكبر صفقة ${largestSaleSilver} فضة لمملكة «${seller}».`
+        `تداولات السوق العالمي بالأمس: ${vol} وحدة — أكبر\nصفقة ${largestSaleSilver} فضة لمملكة «${seller}».`
       );
     } else {
       lines.push(`تداولات السوق العالمي بالأمس: ${vol} وحدة.`);
@@ -182,7 +182,7 @@ export function buildNewsletterLines(
     lines.push(
       `صافي أصول بنك الشعب: ${Math.floor(
         aggregates.peoplesBankNetWorth
-      )} ذهب، مقارنة بأعلى شريحة بين الممالك (${GOLD_BAND_LABELS_AR[richestBand]}).`
+      )} ذهب، مقارنة بأعلى شريحة\nبين الممالك (${GOLD_BAND_LABELS_AR[richestBand]}).`
     );
   }
 

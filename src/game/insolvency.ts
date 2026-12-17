@@ -444,7 +444,7 @@ export function runDailySolvencyPass(
       cubeId: cube.id,
       ownerId,
       causes: [
-        `حصيلة بيع المخزون بسعر السوق: ${sale.saleTotal} ذهب (للمخزن ${sale.crownBoughtValue} · تصدير ${sale.exportedValue})`,
+        `حصيلة بيع المخزون بسعر السوق: ${sale.saleTotal} ذهب (للمخزن\n${sale.crownBoughtValue} · تصدير ${sale.exportedValue})`,
         `أجور متأخرة سُددت أولاً: ${sale.debtsPaid} ذهب`,
         `ما بقي للمالك: ${sale.ownerReceived} ذهب`,
         ...(sale.unsold.length > 0
@@ -465,7 +465,7 @@ export function runDailySolvencyPass(
       id: `insolvency-${day}-${cube.id}`,
       month: input.totalMonths,
       office: 'labor',
-      textAr: `صُفّي عمل ${owner.name} قسرًا بعد إعسار دفتري (صافي مركز سالب ${INSOLVENT_CONSECUTIVE_DAYS} أيام متتالية) — بيع مخزونه بسعر السوق (${sale.saleTotal} ذهب) وسُددت أجوره المتأخرة أولاً (${sale.debtsPaid} ذهب)، وعاد صاحبُه عاملًا بأجر`,
+      textAr: `صُفّي عمل ${owner.name} قسرًا بعد إعسار دفتري (صافي\nمركز سالب ${INSOLVENT_CONSECUTIVE_DAYS} أيام متتالية) — بيع مخزونه\nبسعر السوق (${sale.saleTotal} ذهب) وسُددت أجوره المتأخرة\nأولاً (${sale.debtsPaid} ذهب)، وعاد صاحبُه عاملًا بأجر`,
       status: 'unread',
     });
     return nextCube;

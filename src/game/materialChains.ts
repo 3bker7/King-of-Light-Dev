@@ -114,7 +114,7 @@ export function capacityFit(args: {
   const ok = args.qty <= maxQty;
   return {
     ok, maxQty, remainingWeightGrams, remainingVolumeMl,
-    reasonAr: ok ? '' : `${label} لا يتسع لـ${args.qty} من ${def.nameAr} — المتاح ${maxQty} فقط (وزن/حجم)؛ وزّع على محل/مخزن آخر`,
+    reasonAr: ok ? '' : `${label} لا يتسع لـ${args.qty} من ${def.nameAr} —\nالمتاح ${maxQty} فقط (وزن/حجم)؛ وزّع على محل/مخزن آخر`,
   };
 }
 

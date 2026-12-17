@@ -143,7 +143,7 @@ export function evolveWageIndex(
     reasonAr =
       `سلة المعيشة ${basket} (متوسط 3 شهور ${Math.round(smoothed)}) — ` +
       `الحد الأدنى يرتفع بهدوء من ${fmtGold(floor)} إلى ${fmtGold(nextFloor)} ذهب ` +
-      `هذا الربع حتى لا تفقد الأجور قوتها الشرائية، والهدف الكامل ${fmtGold(target)} ذهب.`;
+      `هذا الربع حتى لا تفقد الأجور قوتها الشرائية،\nوالهدف الكامل ${fmtGold(target)} ذهب.`;
   } else if (target > floor) {
     reasonAr =
       `سلة المعيشة ${basket} (متوسط 3 شهور ${Math.round(smoothed)}) — ` +

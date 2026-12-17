@@ -447,7 +447,7 @@ export function explainClassAr(
     reasons.push('بلا عمل وبلا مشروع في الوقت الحالي');
   }
   reasons.push(
-    `صافي ثروته ${inputs.netWorthGold} ذهب (أصول قابلة للتحقق ${inputs.realizableAssetsGold}، سيولة نقدية ${inputs.liquidityGold})`
+    `صافي ثروته ${inputs.netWorthGold} ذهب (أصول قابلة للتحقق ${inputs.realizableAssetsGold}\n، سيولة نقدية ${inputs.liquidityGold})`
   );
   if (inputs.debtGold > 0) {
     reasons.push(`عليه تمويل قائم ${inputs.debtGold} ذهب يُخصم من صافي ثروته`);
@@ -989,7 +989,7 @@ export function runClassMonthlyPass(
       id: `closure-${totalMonths}-${cube.id}`,
       month: totalMonths,
       office: 'labor',
-      textAr: `أُغلق مشروع ${owner.name} — عجز عن دفع أجور عماله ${CLOSURE_IDLE_MONTHS} أشهر متتالية`,
+      textAr: `أُغلق مشروع ${owner.name} — عجز عن دفع أجور\nعماله ${CLOSURE_IDLE_MONTHS} أشهر متتالية`,
       status: 'unread',
     });
     return {

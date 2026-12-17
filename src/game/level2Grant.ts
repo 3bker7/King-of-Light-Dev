@@ -77,9 +77,9 @@ export const RAW_MATERIALS: readonly ResourceKey[] = [
 
 export const LEVEL2_GRANT_NOTICE_TITLE_AR = 'منحة المستوى الثاني';
 export const LEVEL2_GRANT_NOTICE_BODY_AR =
-  'تحديث: بمناسبة بلوغ مملكتك المستوى الثاني، أُضيف إلى مخزن المملكة +500 من كل مادة خام (خشب وحديد ونحاس وكل المواد الخام). إن لم تصلك المنحة تلقائيًا فاضغط «فحص» لاستلامها حالًا.';
+  'تحديث: بمناسبة بلوغ مملكتك المستوى الثاني، أُضيف إلى\nمخزن المملكة +500 من كل مادة خام (خشب\nوحديد ونحاس وكل المواد الخام). إن لم تصلك\nالمنحة تلقائيًا فاضغط «فحص» لاستلامها حالًا.';
 export const LEVEL2_GRANT_LEDGER_LABEL_AR =
-  'منحة المستوى الثاني — +500 من كل مادة خام (قرار المالك 136)';
+  'منحة المستوى الثاني — +500 من كل مادة\nخام (قرار المالك 136)';
 
 /** Reads the REAL record: what a «فحص» press would find. */
 export function checkLevel2Grant(state: GameState): Level2GrantCheckResult {

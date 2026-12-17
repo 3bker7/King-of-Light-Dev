@@ -310,7 +310,7 @@ export function runMonthlyToolService(input: ToolServiceInput): ToolServiceResul
       ledgerItems.push({
         kind: 'materials',
         amount: (privateCollected - privateProviderPaid) / 100,
-        labelAr: `صيانة عدد أماكن العمل: جُمع ${collected} فضة (خاص ${privateCollected} + تاج ${crownCollected}) ووصل الحرفيين الخواص ${privateProviderPaid}`,
+        labelAr: `صيانة عدد أماكن العمل: جُمع ${collected} فضة (خاص\n${privateCollected} + تاج ${crownCollected}) ووصل الحرفيين الخواص\n${privateProviderPaid}`,
       });
     }
   }
