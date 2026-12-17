@@ -87,12 +87,15 @@ export function computeMizanGauges(state: GameState): MizanGauges {
   }
 
   // Real wage: the median floored table wage of employed citizens.
+  // V3.605: a worker seated in a degraded (maintenance-stopped)
+  // building is paid no wage — staffing excludes degraded buildings —
+  // so his table wage must not move the displayed median.
   const cubeById = new Map(state.cubes.map((c) => [c.id, c]));
   const wages: number[] = [];
   for (const citizen of state.citizens) {
     if (typeof citizen.jobCubeId !== 'number') continue;
     const cube = cubeById.get(citizen.jobCubeId);
-    if (!cube) continue;
+    if (!cube || cube.degraded) continue;
     const theme = citizen.jobSlot === 1 ? cube.secondThemeId : cube.themeId;
     if (!theme) continue;
     const base = (WAGE_BY_THEME as Record<string, number>)[theme] ?? 0;
