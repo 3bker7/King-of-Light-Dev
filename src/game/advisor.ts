@@ -40,6 +40,7 @@ import { adviceAvailability } from './adviceAvailability';
 import { playerLevelFromState } from './personalGoals';
 import { computeEmploymentCounts } from './workerCounts';
 import { satisfactionReasons } from './hudDetails';
+import { citizenHousingLabelAr } from './houses';
 import { STRINGS } from './strings';
 import { describeKingdomPath, economicPathShares, pathEffects } from './pathMemory';
 import { auditDependenceNetwork, buildDependenceEdges, describeDependenceAr, describeKingdomIdentityAr, judgeJusticeStop, seatCaptureShare } from './kingdomIdentity';
@@ -496,7 +497,9 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
   const step = (s: FirstStep): FirstStep =>
     adviceAvailability(s.action, playerLevel).available ? s : goalsStep;
 
-  const homeless = citizens.filter((c) => c.homeCubeId === null).length;
+  const homeless = citizens.filter(
+    (c) => citizenHousingLabelAr(c, state.cubes ?? []) === 'بلا سكن',
+  ).length;
   if (homeless > 0) {
     return step({
       id: 'housing',
