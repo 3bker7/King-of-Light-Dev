@@ -733,6 +733,18 @@ export function jobsSkillUnemploymentView(
   totalMonths: number
 ): JobsSkillUnemploymentView {
   const counts = computeWorkerCounts(cubes, citizens, population, totalMonths);
+  // V3.679: appointed/crown/private/skilled, «بلا مكان» and the
+  // employment rate read working seats only (V3.611) — a registered
+  // seat in a degraded stopped workplace works nothing and is paid
+  // no wage, so it fills no standing needed/vacant seat and its
+  // holder is without work here, like V3.675-V3.678.
+  const workingIds = workingCitizenIds(cubes, citizens, totalMonths);
+  let workingAgeWorking = 0;
+  for (const c of citizens) {
+    const age = ageYears(c, totalMonths);
+    if (workingIds.has(c.id) && age >= 18 && age < 65) workingAgeWorking += 1;
+  }
+  const unemployed = Math.max(0, counts.workingAge - workingAgeWorking);
   const cvs = getActiveCVs(citizens, totalMonths, cubes);
   const citizenById = new Map<number, Citizen>();
   for (const c of citizens) {
@@ -750,7 +762,7 @@ export function jobsSkillUnemploymentView(
   }
   const unemployedWithoutCv = Math.max(
     0,
-    counts.unemployed - workingAgeSeekers
+    unemployed - workingAgeSeekers
   );
   const longestWaitMonths = cvs.reduce(
     (max, cv) => Math.max(max, cv.waitingMonths),
@@ -763,6 +775,7 @@ export function jobsSkillUnemploymentView(
   let masterWorkers = 0;
   for (const crew of counts.bySlot.values()) {
     for (const worker of crew) {
+      if (!workingIds.has(worker.id)) continue;
       if (typeof worker.employerId === 'number') privateWorkers += 1;
       else crownWorkers += 1;
       const practice = practiceMonthsFor(worker, worker.jobThemeId);
@@ -773,11 +786,13 @@ export function jobsSkillUnemploymentView(
     }
   }
 
-  const ratePct = Math.round(counts.employmentRate * 100);
+  const ratePct = counts.workingAge > 0
+    ? Math.round((workingAgeWorking / counts.workingAge) * 100)
+    : 0;
   const linesAr = [
     counts.needed === 0
       ? 'مكان العمل: مفيش مقاعد مطلوبة في مباني قائمة دلوقتي.'
-      : `المطلوب ${counts.needed} مقعد · معيّن ${counts.registered} · الشاغر ${counts.vacant}`,
+      : `المطلوب ${counts.needed} مقعد · معيّن ${workingIds.size} · الشاغر ${counts.vacant}`,
     ...(counts.needed === 0
       ? []
       : [
@@ -789,7 +804,7 @@ export function jobsSkillUnemploymentView(
     'المطابقة شغالة كل يوم وآخر الشهر، مش مطلع الشهر بس.',
     `الاختيار بالكفاءة و${LABOR_WAITING_BONUS_PER_MONTH} نقطة لكل شهر انتظار.`,
     'المهارة المكتسبة بالممارسة مش داخلة في أولوية التعيين.',
-    `سن الشغل ١٨–٦٤: ${counts.workingAge} · بلا مكان: ${counts.unemployed}`,
+    `سن الشغل ١٨–٦٤: ${counts.workingAge} · بلا مكان: ${unemployed}`,
     `نسبة التشغيل ${ratePct}٪ · باحثون بسيرة نشطة: ${seekerIds.size}`,
     ...(seniorSeekers > 0 ? [`من الباحثين ${seniorSeekers} فوق ٦٤.`] : []),
     ...(longestWaitMonths > 0 ? [`أطول انتظار ${longestWaitMonths} شهر.`] : []),
