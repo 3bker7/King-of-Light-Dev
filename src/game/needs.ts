@@ -576,11 +576,13 @@ export function citizenSatisfactionView(
     Math.round(Math.max(0, Math.min(100, weighted))),
     Math.max(1, Math.round(weakestBasic))
   );
+  // V3.512: widened top — mood saturates at 30 not 20, sum cap
+  // 20 not 15, so +20 and +30 moods read differently.
   const feelingDelta = Math.max(
-    -15,
+    -20,
     Math.min(
-      15,
-      Math.max(-10, Math.min(10, Math.round(Math.max(-100, Math.min(100, mood)) / 2))) +
+      20,
+      Math.max(-15, Math.min(15, Math.round(Math.max(-100, Math.min(100, mood)) / 2))) +
         Math.max(-5, Math.min(5, Math.round(Math.max(-100, Math.min(100, citizen.opinionOfKing ?? 0)) / 5)))
     )
   );

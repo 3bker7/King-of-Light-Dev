@@ -6,7 +6,7 @@ const s:any=createFreshGameState(99);
 const c={...s.citizens[0],homeCubeId:1,hotelCubeId:null,opinionOfKing:0};
 const m5=citizenSatisfactionView(c,s,5),m9=citizenSatisfactionView(c,s,9);
 ok('mood +5 vs +9 differ',m9.feelingDelta>m5.feelingDelta,`${m5.feelingDelta}/${m9.feelingDelta}`);
-ok('mood cap',citizenSatisfactionView({...c,opinionOfKing:100},s,100).feelingDelta===15);
+ok('mood cap',citizenSatisfactionView({...c,opinionOfKing:100},s,100).feelingDelta===20);
 const agents=readFileSync('src/world3d/peopleAgents.ts','utf8');
 ok('prayer reroutes interrupted attendee',agents.includes('a.prayerSessionId === session.id && this.isInPrayerFlow(a.state)'));
 const offices=readFileSync('src/components/PalaceOfficesOverlay.tsx','utf8');

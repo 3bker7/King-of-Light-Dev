@@ -13,7 +13,7 @@ ok('hotel between',vr.personalScore<vt.personalScore&&vt.personalScore<vh.person
 const happy=citizenSatisfactionView({...housed,opinionOfKing:100},s,100);
 const sad=citizenSatisfactionView({...housed,opinionOfKing:-100},s,-100);
 ok('mood opinion move score',happy.personalScore>sad.personalScore,`${happy.personalScore} vs ${sad.personalScore}`);
-ok('feeling delta declared',happy.feelingDelta===15&&sad.feelingDelta===-15,`${happy.feelingDelta}/${sad.feelingDelta}`);
+ok('feeling delta declared',happy.feelingDelta===20&&sad.feelingDelta===-20,`${happy.feelingDelta}/${sad.feelingDelta}`);
 // child not identical by construction: roofless child vs housed adult
 const child={...roofless,id:9003,birthMonth:s.totalMonths};
 ok('child own state',citizenSatisfactionView(child,s,0).personalScore!==vh.personalScore);
