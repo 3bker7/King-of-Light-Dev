@@ -14,6 +14,7 @@ import { sanitizeCitizenOrigin } from './citizenOrigin';
 import type {
   Citizen,
   CitizenClassId,
+  Cube,
   ClassTransition,
   DeceasedCause,
   DeceasedLifeSummary,
@@ -532,6 +533,8 @@ export interface MortalityStateSlice {
   officeFaxes: OfficeFax[];
   eternalRecord: DeceasedRecord[];
   lastDeathMonth?: number;
+  /** V3.716: standing buildings for guardian shelter law. */
+  cubes?: Cube[];
 }
 
 export interface ProcessDeathsResult<S extends MortalityStateSlice> {
@@ -575,11 +578,46 @@ export function formatDeathsNoticeAr(deaths: readonly DeceasedRecord[]): string 
   return `سُجّلت ${count} وفيات هذا الشهر: ${namesText}.`;
 }
 
-function pickBestGuardian(candidates: Citizen[]): Citizen | null {
+// V3.716: guardian shelter reads the standing building (V3.704
+// law, inlined to keep the import graph acyclic) — a house in
+// either slot on player land (degraded keeps its residents), or
+// a standing non-degraded hotel in either slot. A stale home id
+// on a plot with no house roofs nobody. Without cubes (legacy
+// callers) the raw home record stands.
+function guardianShelter(
+  citizen: Pick<Citizen, 'homeCubeId' | 'hotelCubeId'>,
+  cubes?: readonly Cube[]
+): { homeCubeId: number | null; hotelCubeId: number | null } {
+  if (!cubes) {
+    return { homeCubeId: citizen.homeCubeId, hotelCubeId: citizen.hotelCubeId ?? null };
+  }
+  const home = citizen.homeCubeId != null
+    ? cubes.find((c) => c.id === citizen.homeCubeId) : undefined;
+  if (
+    home?.owner === 'player' &&
+    (home.themeId === 'house' || home.secondThemeId === 'house')
+  ) return { homeCubeId: citizen.homeCubeId, hotelCubeId: null };
+  const hotel = citizen.hotelCubeId != null
+    ? cubes.find((c) => c.id === citizen.hotelCubeId) : undefined;
+  if (
+    hotel?.owner === 'player' && !hotel.degraded &&
+    (hotel.themeId === 'hotel' || hotel.secondThemeId === 'hotel')
+  ) return { homeCubeId: null, hotelCubeId: citizen.hotelCubeId ?? null };
+  return { homeCubeId: null, hotelCubeId: null };
+}
+
+function pickBestGuardian(
+  candidates: Citizen[],
+  cubes?: readonly Cube[]
+): Citizen | null {
   if (candidates.length === 0) return null;
+  const sheltered = (c: Citizen) => {
+    const s = guardianShelter(c, cubes);
+    return s.homeCubeId !== null || s.hotelCubeId !== null ? 0 : 1;
+  };
   const sorted = [...candidates].sort((a, b) => {
-    const aHoused = a.homeCubeId !== null ? 0 : 1;
-    const bHoused = b.homeCubeId !== null ? 0 : 1;
+    const aHoused = sheltered(a);
+    const bHoused = sheltered(b);
     if (aHoused !== bHoused) return aHoused - bHoused;
     return a.id - b.id;
   });
@@ -864,7 +902,7 @@ export function processDeaths<S extends MortalityStateSlice>(
     const adultSiblings = livingAdults.filter(
       (a) => a.id !== child.id && shareAnyParent(a.parentIds, child.parentIds)
     );
-    let guardian = pickBestGuardian(adultSiblings);
+    let guardian = pickBestGuardian(adultSiblings, state.cubes);
 
     // Priority 2: living parent-recorded relative (grandparent, aunt/uncle, or adult in same household)
     if (!guardian) {
@@ -891,12 +929,16 @@ export function processDeaths<S extends MortalityStateSlice>(
         if (a.householdId === child.householdId) return true; // adult already in child's household
         return false;
       });
-      guardian = pickBestGuardian(relatives);
+      guardian = pickBestGuardian(relatives, state.cubes);
     }
 
     if (guardian) {
       child.householdId = guardian.householdId;
-      child.homeCubeId = guardian.homeCubeId;
+      // V3.716: the orphan inherits the guardian's standing
+      // shelter — house or hotel lodging — not a stale home id.
+      const shelter = guardianShelter(guardian, state.cubes);
+      child.homeCubeId = shelter.homeCubeId;
+      child.hotelCubeId = shelter.hotelCubeId;
       child.housingRequestMonth = null;
     } else {
       // Child stays in their house — never evicted, never removed; flag household in registry fax

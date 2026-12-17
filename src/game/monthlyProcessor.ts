@@ -885,6 +885,7 @@ export function runMonthlyProcessor(
       officeFaxes: [],
       eternalRecord,
       lastDeathMonth,
+      cubes, // V3.716 guardian shelter reads standing buildings
     },
     input.rng,
     forcedDiseaseDeaths

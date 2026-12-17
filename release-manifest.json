@@ -1,6 +1,6 @@
 {
- "version": "V3.715",
- "digest": "231e7ace04864c08d2e4dcc394607b7a2d27d84ef4ff1a0a836553c6e7416669",
+ "version": "V3.716",
+ "digest": "5c1ff0c73a1a8e83694edcd204ef37efbd6f9b43322aefb743a0ca77c3c01e18",
  "files": [
   {
    "path": "index.html",
@@ -1132,11 +1132,11 @@
   },
   {
    "path": "src/game/monthlyProcessor.ts",
-   "sha256": "77627281b78e6347600f86cae591f4346b6b1bc5f6dd20d4180c2b4c16db0de7"
+   "sha256": "5fcd1c55bb50311bd6c965b5ca0830bc438e701948713313105293c743a66fdf"
   },
   {
    "path": "src/game/mortality.ts",
-   "sha256": "b1e4229625778bda8501b9c0933886f83d7130a419bc4d748e9dc65681143ba3"
+   "sha256": "0652c2e53fe8f380dac9692214e25b859a216a3361d181d02406f6910e653b88"
   },
   {
    "path": "src/game/mosqueView.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "ae3c7fefc63ba93a7ed3611ad0b3ab85628d9c46c1e63eae1915f10fe47879d8"
+   "sha256": "b3d14e7b0cf201390ddfb5a7bbc96be4f7df338224e0316ced849eeca42992ce"
   },
   {
    "path": "src/game/visas.ts",
