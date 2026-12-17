@@ -527,7 +527,7 @@ export interface CitizenSatisfactionView {
   housingScore: number;
   /** Kingdom venues + his own bought comfort this month. */
   entertainmentScore: number;
-  /** Mood (±10) + opinion of king (±5), from his real state. */
+  /** Mood (±20 capped in sum) + opinion (±10), sum capped ±15. */
   feelingDelta: number;
   personalScore: number;
 }
@@ -580,8 +580,8 @@ export function citizenSatisfactionView(
     -15,
     Math.min(
       15,
-      Math.round(Math.max(-100, Math.min(100, mood)) / 10) +
-        Math.round(Math.max(-100, Math.min(100, citizen.opinionOfKing ?? 0)) / 20)
+      Math.round(Math.max(-100, Math.min(100, mood)) / 5) +
+        Math.round(Math.max(-100, Math.min(100, citizen.opinionOfKing ?? 0)) / 10)
     )
   );
   const personalScore = Math.max(

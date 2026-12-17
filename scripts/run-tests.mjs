@@ -308,6 +308,7 @@ export const CURATED = [
   'tests/v3490-prayer-session-window-test.ts',
   'tests/v3491-personal-satisfaction-individual-test.ts',
   'tests/v3492-prayer-agent-walk-test.ts',
+  'tests/v3493-prayer-reroute-mood-offices-test.ts',
 ];
 
 function allLegacy() {

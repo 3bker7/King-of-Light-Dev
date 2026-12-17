@@ -622,7 +622,7 @@ export function PalaceOfficesOverlay({
   return (
     <div
       className="fixed inset-0 z-[90] flex items-center justify-center p-3 bg-black/50"
-      onClick={onClose}
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div
         role="dialog"

@@ -4390,7 +4390,11 @@ export class PeopleAgentsManager {
 
       const mosqueCubeId = attendeeMosque.get(a.citizenId);
       if (mosqueCubeId === undefined || completedSet.has(a.citizenId)) continue;
-      if (a.prayerSessionId === session.id) continue;
+      // V3.493: an attendee knocked out of the prayer flow (unreachable
+      // doorstep -> WAITING, routine interruption) was skipped forever
+      // by session id and never completed. Only skip while actually
+      // walking/entering/praying; otherwise route him again.
+      if (a.prayerSessionId === session.id && this.isInPrayerFlow(a.state)) continue;
 
       const mosqueSpot = this.mosqueSpots.get(mosqueCubeId);
       if (!mosqueSpot) continue;
