@@ -344,7 +344,9 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     worldDemand: state.worldDemand,
     wageIndex: state.wageIndex,
     kingdomPath: state.kingdomPath,
-    ...(state.defection ? { defection: state.defection } : {}),
+    ...(state.defection
+      ? { defection: sanitizeDefectionBookOnHydrate(state.defection, state.totalMonths) }
+      : {}),
     // Shadow bridge: serialized only once it exists (flag law).
     ...(state.economyShadow ? { economyShadow: state.economyShadow } : {}),
     personalGoal: state.personalGoal,
@@ -1486,7 +1488,7 @@ export function simulateOfflineProgress(
   let nextWorldDemand = sanitizeWorldDemandState(saved.worldDemand);
   let nextWageIndex = sanitizeWageIndexState(saved.wageIndex);
   let nextKingdomPath = sanitizeKingdomPathState(saved.kingdomPath);
-  let nextDefection = saved.defection ? sanitizeDefectionBookOnHydrate(saved.defection) : undefined;
+  let nextDefection = saved.defection ? sanitizeDefectionBookOnHydrate(saved.defection, startTotalMonths) : undefined;
   let nextEconomyShadow = sanitizeEconomyShadow(saved.economyShadow);
   let nextDecrees: Decree[] = sanitizeDecreesOnHydrate(saved.decrees);
   let nextAdvisorBriefing: AdvisorBriefing | null = saved.advisorBriefing ?? null;

@@ -1901,7 +1901,7 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     worldDemand: sanitizeWorldDemandState(saved.worldDemand),
     wageIndex: sanitizeWageIndexState(saved.wageIndex),
     kingdomPath: sanitizeKingdomPathState(saved.kingdomPath),
-    defection: saved.defection ? sanitizeDefectionBookOnHydrate(saved.defection) : undefined,
+    defection: saved.defection ? sanitizeDefectionBookOnHydrate(saved.defection, totalMonths) : undefined,
     economyShadow: sanitizeEconomyShadow(saved.economyShadow),
     personalGoal: (() => {
       const pg = sanitizePersonalGoalState(saved.personalGoal) ?? createPersonalGoalState();

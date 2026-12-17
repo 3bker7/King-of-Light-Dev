@@ -91,16 +91,39 @@ const clamp = (v: number, lo: number, hi: number) =>
 const finite = (v: unknown, fallback: number) =>
   typeof v === 'number' && Number.isFinite(v) ? v : fallback;
 
-export function sanitizeDefectionBookOnHydrate(raw: unknown): DefectionBook {
+export function sanitizeDefectionBookOnHydrate(
+  raw: unknown,
+  totalMonths?: number
+): DefectionBook {
   const book = createDefectionBook();
   if (!raw || typeof raw !== 'object') return book;
   const obj = raw as Partial<DefectionBook>;
-  book.lastMonth = Math.trunc(finite(obj.lastMonth, -1));
-  book.shieldedMonths = Math.max(0, Math.trunc(finite(obj.shieldedMonths, 0)));
-  book.lastShieldMonth =
-    typeof obj.lastShieldMonth === 'number' && Number.isFinite(obj.lastShieldMonth)
-      ? Math.trunc(obj.lastShieldMonth)
+  // V3.478: every honest writer stamps these months with the month
+  // that just ran (<= totalMonths). A month past the saved total is
+  // impossible honestly: a forged guard month (1e9) froze defection
+  // forever through the idempotency guard, and a forged ready stamp
+  // blocked every exit. Impossible months are dropped (guard to
+  // never-ran, stamps to null), never clamped into a free freeze;
+  // the honest book survives exact. Without a known total (legacy
+  // internal callers) only the shape is cleaned, as before.
+  const maxMonth =
+    typeof totalMonths === 'number' && Number.isFinite(totalMonths)
+      ? Math.max(0, Math.trunc(totalMonths))
       : null;
+  const honestMonth = (v: unknown): number | null => {
+    if (typeof v !== 'number' || !Number.isFinite(v)) return null;
+    const m = Math.trunc(v);
+    if (m < 0) return null;
+    if (maxMonth !== null && m > maxMonth) return null;
+    return m;
+  };
+  book.lastMonth = honestMonth(obj.lastMonth) ?? -1;
+  const shielded = Math.max(0, Math.trunc(finite(obj.shieldedMonths, 0)));
+  // One shielded month per month run: more than every month lived
+  // is impossible honestly and drops to zero, not a clamped lie.
+  book.shieldedMonths =
+    maxMonth !== null && shielded > maxMonth + 1 ? 0 : shielded;
+  book.lastShieldMonth = honestMonth(obj.lastShieldMonth);
   book.pendingShieldReport = obj.pendingShieldReport === true;
   if (obj.households && typeof obj.households === 'object') {
     for (const [key, value] of Object.entries(obj.households)) {
@@ -115,19 +138,20 @@ export function sanitizeDefectionBookOnHydrate(raw: unknown): DefectionBook {
           ? h.reasonsAr.filter((r): r is string => typeof r === 'string').slice(0, 4)
           : [],
         readySinceMonth:
-          stage === 4 && typeof h.readySinceMonth === 'number' && Number.isFinite(h.readySinceMonth)
-            ? Math.trunc(h.readySinceMonth)
-            : null,
-        lastMonth: Math.trunc(finite(h.lastMonth, book.lastMonth)),
+          stage === 4 ? honestMonth(h.readySinceMonth) : null,
+        lastMonth: honestMonth(h.lastMonth) ?? book.lastMonth,
       };
     }
   }
   if (Array.isArray(obj.departures)) {
     book.departures = obj.departures
       .filter((d): d is DefectionDeparture => !!d && typeof d === 'object')
+      // V3.478: a departure logged in a month not yet lived is
+      // impossible honestly; the entry drops whole.
+      .filter((d) => honestMonth(d.month) !== null)
       .map((d) => ({
         householdId: Math.trunc(finite(d.householdId, 0)),
-        month: Math.trunc(finite(d.month, 0)),
+        month: honestMonth(d.month) ?? 0,
         members: Math.max(0, Math.trunc(finite(d.members, 0))),
         reasonsAr: Array.isArray(d.reasonsAr)
           ? d.reasonsAr.filter((r): r is string => typeof r === 'string').slice(0, 4)
@@ -338,7 +362,7 @@ export function runDefectionMonth(
   ctx: DefectionContext,
   absenceShield: boolean
 ): DefectionMonthResult {
-  const book = sanitizeDefectionBookOnHydrate(bookIn ?? createDefectionBook());
+  const book = sanitizeDefectionBookOnHydrate(bookIn ?? createDefectionBook(), ctx.totalMonths);
   const month = Math.trunc(ctx.totalMonths);
   if (book.lastMonth >= month) {
     return { book, lines: [], warnedHouseholds: 0, readyHouseholds: 0, shielded: false };
@@ -476,7 +500,7 @@ export function executeReadyDefectionExits(
   ctx: DefectionContext,
   absenceShield: boolean
 ): DefectionExitResult {
-  const book = sanitizeDefectionBookOnHydrate(bookIn ?? createDefectionBook());
+  const book = sanitizeDefectionBookOnHydrate(bookIn ?? createDefectionBook(), ctx.totalMonths);
   const month = Math.trunc(ctx.totalMonths);
   const none: DefectionExitResult = {
     book,

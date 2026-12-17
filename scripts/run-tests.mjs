@@ -293,6 +293,7 @@ export const CURATED = [
   'tests/v3475-promo-expiry-bounded-test.ts',
   'tests/v3476-claim-guard-bounded-test.ts',
   'tests/v3477-absence-shield-bounded-test.ts',
+  'tests/v3478-defection-book-month-bounded-test.ts',
 ];
 
 function allLegacy() {
