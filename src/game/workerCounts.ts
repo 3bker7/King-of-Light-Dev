@@ -371,6 +371,15 @@ export function computeWorkerCounts(
   };
 }
 
+/**
+ * V3.682: the slot roster heading names the stop — registered
+ * holders in a degraded building work nothing and are paid no
+ * wage (V3.611 law), so «العاملون هنا» must not claim them.
+ */
+export function slotCrewLabelAr(degraded: boolean): string {
+  return degraded ? 'شغلهم واقف صيانة هنا' : 'العاملون هنا';
+}
+
 /** The strict slot roster every building card must show. */
 export function workersAtSlot(
   counts: WorkerCounts,

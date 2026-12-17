@@ -132,7 +132,7 @@ import { ShopHousePanel, WarehouseHousePanel } from './HousePanels';
 import { RemedyText } from './RemedyText';
 import { CitizenCard, type CitizenInfo } from './CitizenCard';
 import { MaterialRequirementsCard } from './MaterialRequirementsCard';
-import { computeWorkerCounts, countWorkingPalaceGuards, workersAtSlot } from '../game/workerCounts';
+import { computeWorkerCounts, countWorkingPalaceGuards, slotCrewLabelAr, workersAtSlot } from '../game/workerCounts';
 import { landApplicantJobLabelAr } from '../game/workplaceNaming';
 import type { PalaceOfficeTab } from './PalaceOfficesOverlay';
 import { ThemeIcon } from './ResourceIcon';
@@ -536,8 +536,10 @@ function SlotCard({
       : [];
   // V3.632: crew skill reads the registered slot workers above,
   // never raw job records (child/wrong-theme holders are not crew).
+  // V3.682: a degraded stopped building has no crew pace — the
+  // skill factor is shown only while the crew actually works.
   const crewSkillFactor =
-    chainStatus && slotWorkers.length > 0
+    chainStatus && !cube.degraded && slotWorkers.length > 0
       ? skillFactorForWorkers(slotWorkers, themeId)
       : null;
   const isCommercialVenue =
@@ -579,7 +581,7 @@ function SlotCard({
           profile (reachable even while she works indoors). */}
       {slotWorkers.length > 0 && (
         <div className="p-2 rounded-lg bg-[#14524A]/5 border border-[#14524A]/15 space-y-1">
-          <div className="text-[10px] font-bold text-[#14524A]">العاملون هنا</div>
+          <div className="text-[10px] font-bold text-[#14524A]">{slotCrewLabelAr(cube.degraded)}</div>
           {slotWorkers.map((w) => (
             <div key={w.id} className="flex items-center justify-between gap-2 text-xs">
               {onSelectCitizen ? (
