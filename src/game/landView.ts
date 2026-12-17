@@ -169,18 +169,25 @@ export function landOwnershipPricePurchaseView(
       : `التمويل دلوقتي مش مكفي: خزنتك وصمام قصر الشعب مع\nبعض ناقصهم ${formatGoldAmountAr(plan.shortfall)} ، فالشراء هيترفض كله من غير\nخصم جزئي. الاستصناع ما بيمولش أرض أبدًا.`
     : `التمويل لو بقت قابلة للشراء:\nخزنتك ذهب وفضة الأول، وبعدها صمام قصر الشعب —\nمتاح منه دلوقتي ${formatGoldAmountAr(valveRoom)} — والاستصناع ما بيمولش أرض\nأبدًا، والنقص بيرفض الشراء كله من غير خصم جزئي.`;
 
-  const resourceOnly =
+  // V3.586: both slots — a sea, forest or building in the second
+  // slot stands on this land exactly as in the first (V3.573/V3.575);
+  // the land face must never declare it empty buildable land.
+  const hasForest =
     cube?.naturalFeature === 'forest' ||
-    cube?.naturalFeature === 'sea' ||
     cube?.themeId === 'forest' ||
-    cube?.themeId === 'sea';
+    cube?.secondThemeId === 'forest';
+  const hasSea =
+    cube?.naturalFeature === 'sea' ||
+    cube?.themeId === 'sea' ||
+    cube?.secondThemeId === 'sea';
+  const resourceOnly = hasForest || hasSea;
   const buildableAr = !cube
     ? ''
-    : cube.naturalFeature === 'forest' || cube.themeId === 'forest'
+    : hasForest
       ? 'أرض مورد بس: غابة لقطع الخشب،\nما يتبنيش عليها بيت ولا مبنى.'
-      : cube.naturalFeature === 'sea' || cube.themeId === 'sea'
+      : hasSea
         ? 'أرض مورد بس: بحر لصيد السمك،\nما يتبنيش عليه بيت ولا مبنى — الكوبري بس\nيعدي فوقه.'
-        : cube.themeId
+        : cube.themeId || cube.secondThemeId
           ? 'الأرض دي عليها مبنى قائم، مش أرض فاضية للبناء.'
           : 'أرض فاضية قابلة للبناء بعد الشراء.';
 
