@@ -319,6 +319,7 @@ export const CURATED = [
   'tests/v3501-prayer-wall-clock-people-test.ts',
   'tests/v3502-investment-silver-eligibility-test.ts',
   'tests/v3503-advisor-lines-under-12-test.ts',
+  'tests/v3504-developer-engine-gates-test.ts',
 ];
 
 function allLegacy() {

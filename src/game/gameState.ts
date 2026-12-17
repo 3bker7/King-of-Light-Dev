@@ -2860,7 +2860,18 @@ type GameActionBase =
 /** Every action may carry the caller's real clock. The reducer never
  * reads wall time itself: live UI stamps `now`, deterministic
  * harnesses omit it (or pin it) and replay byte-identically. */
-export type GameAction = GameActionBase & { now?: number };
+export type GameAction = GameActionBase & {
+  now?: number;
+  /** V3.504: App stamps this from developer identity+mode only.
+   *  Engine level gates read it; economy math never does. */
+  developerActive?: boolean;
+};
+
+/** V3.504: the level every engine gate reads. Developer mode opens
+ *  locks (level 2 surfaces) without rewriting kingdom level. */
+function effectiveGateLevel(state: GameState, developerActive?: boolean): 1 | 2 {
+  return developerActive ? 2 : mainObjectiveLevelFromState(state);
+}
 
 function makeCue(cue: AudioCue) {
   audioCounter += 1;
@@ -2869,14 +2880,14 @@ function makeCue(cue: AudioCue) {
 
 /** The one placement-validity context (placementValidity.ts):
  *  preview, highlight, offer and execution all judge by it. */
-function placementContext(state: GameState): PlacementContext {
+function placementContext(state: GameState, developerActive?: boolean): PlacementContext {
   return {
     cubes: state.cubes,
     // V3.287: the ONE effective player level (kingdom vs goal-XP,
     // capped to the implemented build levels) — the same read the
     // build dock, hover ghost and land offer use, so a building the
     // menu shows open can never refuse here as level-locked.
-    level: mainObjectiveLevelFromState(state),
+    level: effectiveGateLevel(state, developerActive),
     embassyPlotCubeIds: state.embassyPlots.map((plot) => plot.cubeId),
     farmObjectiveDone: state.objectives.some(
       (o) => o.id === 'build_farm' && o.completed
@@ -4717,7 +4728,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       const matCheck = checkMaterialCosts(
         state.warehouse,
         action.themeId,
-        mainObjectiveLevelFromState(state)
+        effectiveGateLevel(state, action.developerActive)
       );
       if (!matCheck.ok) {
         return {
@@ -4734,7 +4745,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // offer judged by, so a plot that glowed valid cannot
       // refuse here, and a refusal names the identical reason.
       const check = evaluatePlacement(
-        placementContext(state),
+        placementContext(state, action.developerActive),
         cube,
         action.themeId
       );
@@ -4755,7 +4766,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
 
       const nextWarehouse = { ...state.warehouse };
       // Element 2.1: Material costs apply ONLY in Level 2+; waived completely in Level 1
-      if (mainObjectiveLevelFromState(state) >= 2 && theme.materialCosts) {
+      if (effectiveGateLevel(state, action.developerActive) >= 2 && theme.materialCosts) {
         for (const [res, amt] of Object.entries(theme.materialCosts) as Array<
           [TradedResourceKey, number]
         >) {
@@ -4943,7 +4954,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       const matCheck = checkMaterialCosts(
         state.warehouse,
         action.themeId,
-        mainObjectiveLevelFromState(state)
+        effectiveGateLevel(state, action.developerActive)
       );
       if (!matCheck.ok) {
         return {
@@ -4981,7 +4992,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // judged as already bought (assumeOwned) — identical to the
       // offer/highlight judgement, clearance and pair-trap included.
       const check = evaluatePlacement(
-        placementContext(state),
+        placementContext(state, action.developerActive),
         cube,
         action.themeId,
         { assumeOwned: true }
@@ -5118,7 +5129,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
 
       const nextWarehouse = { ...workState.warehouse };
       // Element 2.1: Material costs apply ONLY in Level 2+; waived completely in Level 1
-      if (mainObjectiveLevelFromState(workState) >= 2 && theme.materialCosts) {
+      if (effectiveGateLevel(workState, action.developerActive) >= 2 && theme.materialCosts) {
         for (const [res, amt] of Object.entries(theme.materialCosts) as Array<
           [TradedResourceKey, number]
         >) {
@@ -5646,7 +5657,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // V3.376: the gate itself was silent — a level-1 attempt
       // returned the same state with no word. Refuse by name,
       // deduct nothing (same wording BUY_MATERIALS already uses).
-      if (mainObjectiveLevelFromState(state) < 2) {
+      if (effectiveGateLevel(state, action.developerActive) < 2) {
         return {
           ...state,
           toasts: appendToasts(state.toasts, [
@@ -5865,7 +5876,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       // same level-2 gate TRADE_RESOURCE reads. An alert route at
       // level 1 bought around the lock every other surface names;
       // refuse with the reason, deduct nothing.
-      if (mainObjectiveLevelFromState(state) < 2) {
+      if (effectiveGateLevel(state, action.developerActive) < 2) {
         return {
           ...state,
           toasts: appendToasts(state.toasts, [

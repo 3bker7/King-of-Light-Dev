@@ -95,7 +95,8 @@ function tryBuild(s: GameState) {
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const gs = read('src/game/gameState.ts');
 check('placementContext uses effective level',
-  gs.includes('level: mainObjectiveLevelFromState(state)'));
+  gs.includes('level: effectiveGateLevel(state, developerActive)') &&
+  gs.includes('return developerActive ? 2 : mainObjectiveLevelFromState(state);'));
 check('no build gate reads state.level alone',
   !gs.includes('action.themeId,\n        state.level') &&
   !gs.includes('if (state.level >= 2 && theme.materialCosts)') &&

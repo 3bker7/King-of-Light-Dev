@@ -396,10 +396,11 @@ function placementContextOf(state: {
   personalGoal?: { level: number } | null;
   embassyPlots: Array<{ cubeId: number }>;
   objectives: Array<{ id: string; completed: boolean }>;
-}): PlacementContext {
+}, developerActive?: boolean): PlacementContext {
   return {
     cubes: state.cubes,
-    level: mainObjectiveLevelFromState(state),
+    // V3.504: same effective gate level the engine reads.
+    level: developerActive ? 2 : mainObjectiveLevelFromState(state),
     embassyPlotCubeIds: state.embassyPlots.map((plot) => plot.cubeId),
     farmObjectiveDone: state.objectives.some(
       (o) => o.id === 'build_farm' && o.completed
@@ -428,10 +429,16 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const mainObjectiveLevel = mainObjectiveLevelFromState(state);
   // Live UI is the one place real time enters an action; the reducer
   // itself is clock-free so seeded reruns/resumes stay identical.
+  // V3.504: developer identity+mode resolved below; ref carries it
+  // into dispatch so every engine gate reads the same answer the
+  // build dock showed. Identity is never read from storage.
+  const devActiveRef = useRef(false);
   const dispatch = (action: Parameters<typeof gameReducer>[1]) =>
-    rawDispatch(
-      typeof action.now === 'number' ? action : { ...action, now: Date.now() }
-    );
+    rawDispatch({
+      ...action,
+      developerActive: devActiveRef.current,
+      ...(typeof action.now === 'number' ? {} : { now: Date.now() }),
+    });
   const [awayReport, setAwayReport] = useState<AwayReportData | null>(
     initRef.current.initialAwayReport
   );
@@ -1124,6 +1131,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   );
   const isDevIdentity = isDeveloperAccount(worldUser?.email);
   const isDeveloperModeActive = isDevIdentity && devModePref === 'developer';
+  devActiveRef.current = isDeveloperModeActive;
+  const effectiveGateLevel: 1 | 2 = isDeveloperModeActive ? 2 : mainObjectiveLevel;
   const devMarketBlocked = isDeveloperMarketBlocked(worldUser);
   const handleDevModeChange = (mode: DeveloperModePreference) => {
     setDevModePref(mode);
@@ -2458,12 +2467,12 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   useEffect(() => {
     if (
       activeBuildTheme &&
-      !checkMaterialCosts(state.warehouse, activeBuildTheme, mainObjectiveLevel).ok
+      !checkMaterialCosts(state.warehouse, activeBuildTheme, effectiveGateLevel).ok
     ) {
       setActiveBuildTheme(null);
       setPulsingTheme(null);
     }
-  }, [activeBuildTheme, state.warehouse, playerLevel]);
+  }, [activeBuildTheme, state.warehouse, playerLevel, effectiveGateLevel]);
 
   const staffing = useMemo(
     () => computeStaffing(state.cubes, state.population, state.citizens),
@@ -2497,13 +2506,13 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     if (!landBuildOffer || !activeBuildTheme) return null;
     const cube = state.cubes[landBuildOffer.cubeId];
     if (!cube || !isPurchasableNeutralCube(state.cubes, cube)) return null;
-    if (!checkMaterialCosts(state.warehouse, activeBuildTheme, mainObjectiveLevel).ok)
+    if (!checkMaterialCosts(state.warehouse, activeBuildTheme, effectiveGateLevel).ok)
       return null;
     // ONE placement verdict (placementValidity.ts): the offer must
     // never promise a build execution would refuse — corridor,
     // clearance, pair-trap, pledged and embassy plots included.
     const placeCheck = evaluatePlacement(
-      placementContextOf(state),
+      placementContextOf(state, isDeveloperModeActive),
       cube,
       activeBuildTheme,
       { assumeOwned: true }
@@ -2684,10 +2693,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         tappedCube &&
         tappedCube.owner !== 'player' &&
         isPurchasableNeutralCube(state.cubes, tappedCube) &&
-        checkMaterialCosts(state.warehouse, activeBuildTheme, mainObjectiveLevel).ok
+        checkMaterialCosts(state.warehouse, activeBuildTheme, effectiveGateLevel).ok
       ) {
         const placeCheck = evaluatePlacement(
-          placementContextOf(state),
+          placementContextOf(state, isDeveloperModeActive),
           tappedCube,
           activeBuildTheme,
           { assumeOwned: true }
@@ -2988,7 +2997,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     // short-materials opens the menu with the named reason instead.
     const canArm =
       resolveLevelGate(def.unlockLevel, mainObjectiveLevel, isDeveloperModeActive).open &&
-      checkMaterialCosts(state.warehouse, producerTheme, mainObjectiveLevel).ok;
+      checkMaterialCosts(state.warehouse, producerTheme, effectiveGateLevel).ok;
     setOpenBuildCategory(canArm ? null : def.category);
     setActiveBuildTheme(canArm ? producerTheme : null);
     setInspectedShortTheme(canArm ? null : producerTheme);
@@ -3074,7 +3083,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     const houseDef = THEMES.house;
     const canArm =
       resolveLevelGate(houseDef.unlockLevel, mainObjectiveLevel, isDeveloperModeActive).open &&
-      checkMaterialCosts(state.warehouse, 'house', mainObjectiveLevel).ok;
+      checkMaterialCosts(state.warehouse, 'house', effectiveGateLevel).ok;
     // V3.411 owner: same direct activation as every tip.
     setOpenBuildCategory(canArm ? null : houseDef.category);
     setActiveBuildTheme(canArm ? 'house' : null);
@@ -4676,7 +4685,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           <WorldCanvas
             ref={worldRef}
             cubes={state.cubes}
-            level={mainObjectiveLevel}
+            level={effectiveGateLevel}
             population={state.population}
             gold={state.gold}
             satisfaction={state.satisfaction}
