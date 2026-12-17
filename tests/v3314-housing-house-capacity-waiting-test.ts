@@ -105,7 +105,8 @@ function residents(count: number, householdId = 7000): Citizen[] {
     'per-land aggregate capacity and sharing declared');
 }
 
-// Two degraded units on one land hold 10 together; 12 residents are
+// Two degraded units on one land grant nobody new (V3.600, capacity
+// 0); 12 residents already home are
 // over capacity, a stale home record is not housed, and one person
 // is homeless. Nothing is silently rounded back to capacity.
 {
@@ -116,7 +117,7 @@ function residents(count: number, householdId = 7000): Citizen[] {
   ];
   const view = housingCapacityView(citizens, cubesWithHouses(2, true), TM);
   const text = view.linesAr.join(' ');
-  ok(view.houseUnits === 2 && view.capacity === 10 && view.housed === 12
+  ok(view.houseUnits === 2 && view.capacity === 0 && view.housed === 12
     && view.overCapacity === 2 && view.freePlaces === 0
     && view.largestFree === 0,
     'two units aggregate to 10 and over-capacity is named');
@@ -125,7 +126,7 @@ function residents(count: number, householdId = 7000): Citizen[] {
     && text.includes('مش محسوبين ساكنين'),
     'stale home record named and not counted housed');
   ok(view.degradedHouseUnits === 2
-    && text.includes('بيت متدهور لسه محسوب في السعة')
+    && text.includes('بيت متوقف صيانة، مش بيستقبل سكان جداد')
     && text.includes('مش بتتطرد عشان طفل'),
     'degraded houses and birth over-capacity limits declared');
 }

@@ -10,6 +10,14 @@ import { addCitizenMemory } from './personality';
 import { computeEmploymentCounts } from './workerCounts';
 import type { Citizen, Cube, OfficeFax, PoliceRecord } from './types';
 
+// V3.600: a degraded (stopped) house grants nobody new and is no
+// free capacity — the same law as the degraded hotel (V3.557) and
+// housing capacity (V3.593). Residents already home keep their home.
+function standingHouseUnits(cubes: Cube[]) {
+  const degradedIds = new Set(cubes.filter((c) => c.degraded).map((c) => c.id));
+  return getOwnedHouseUnits(cubes).filter((u) => !degradedIds.has(u.cubeId));
+}
+
 export interface HousingQueueItem {
   applicantId: number;
   spouseId: number | null;
@@ -160,7 +168,7 @@ export function getHousingQueue(
   // request month, priority and place for a suitable place remain.
   const unitsByCube = new Map<number, number>();
   if (cubes) {
-    for (const unit of getOwnedHouseUnits(cubes)) {
+    for (const unit of standingHouseUnits(cubes)) {
       unitsByCube.set(unit.cubeId, (unitsByCube.get(unit.cubeId) ?? 0) + 1);
     }
   }
@@ -229,7 +237,8 @@ export interface HousingCapacityView {
  * a later family that fits an otherwise unusable free place is
  * housed instead of leaving it empty (V3.354). Limits declared:
  * homeless people and queue requests are different counts, a
- * degraded house still counts in today's capacity, and the hotel
+ * degraded house grants nobody new and is no free capacity
+ * (V3.600; residents already home keep it), and the hotel
  * is not permanent housing.
  */
 export function housingCapacityView(
@@ -241,6 +250,11 @@ export function housingCapacityView(
   const unitsByCube = new Map<number, number>();
   for (const unit of units) {
     unitsByCube.set(unit.cubeId, (unitsByCube.get(unit.cubeId) ?? 0) + 1);
+  }
+  const standingUnits = standingHouseUnits(cubes);
+  const standingUnitsByCube = new Map<number, number>();
+  for (const unit of standingUnits) {
+    standingUnitsByCube.set(unit.cubeId, (standingUnitsByCube.get(unit.cubeId) ?? 0) + 1);
   }
   const cubeById = new Map(cubes.map((cube) => [cube.id, cube]));
   const degradedHouseUnits = units.filter(
@@ -277,12 +291,16 @@ export function housingCapacityView(
   let largestFree = 0;
   let overCapacity = 0;
   for (const [cubeId, count] of unitsByCube.entries()) {
-    const free = count * HOUSE_CAPACITY - (personsByCube.get(cubeId) ?? 0);
-    if (free > 0) {
+    const persons = personsByCube.get(cubeId) ?? 0;
+    // Over-capacity is measured against the physical house (births
+    // in place); free places only exist in a standing house.
+    const physicalFree = count * HOUSE_CAPACITY - persons;
+    if (physicalFree < 0) overCapacity += -physicalFree;
+    const standing = standingUnitsByCube.get(cubeId) ?? 0;
+    const free = standing * HOUSE_CAPACITY - persons;
+    if (standing > 0 && free > 0) {
       freePlaces += free;
       if (free > largestFree) largestFree = free;
-    } else if (free < 0) {
-      overCapacity += -free;
     }
   }
 
@@ -295,12 +313,14 @@ export function housingCapacityView(
     (max, item) => Math.max(max, item.waitingMonths),
     0
   );
-  const capacity = units.length * HOUSE_CAPACITY;
+  const capacity = standingUnits.length * HOUSE_CAPACITY;
 
   const linesAr = [
     units.length === 0
       ? 'البيت والسعة: مفيش بيت مبني، فالسعة صفر.'
-      : `عندك ${units.length} بيت، كل بيت يسع ${HOUSE_CAPACITY}، السعة كلها ${capacity}`,
+      : standingUnits.length === 0
+        ? `عندك ${units.length} بيت متوقف، السعة الشغالة صفر`
+        : `عندك ${standingUnits.length} بيت شغال، كل بيت يسع ${HOUSE_CAPACITY}، السعة كلها ${capacity}`,
     ...(units.length === 0
       ? [`البيت الواحد يسع ${HOUSE_CAPACITY} إقامة دائمة.`]
       : [`ساكن فعليًا ${housed} · فاضي ${freePlaces} · أكبر فراغ بقطعة ${largestFree}`]),
@@ -336,7 +356,7 @@ export function housingCapacityView(
   }
   if (degradedHouseUnits > 0) {
     linesAr.push(
-      `${degradedHouseUnits} بيت متدهور لسه محسوب في السعة.`
+      `${degradedHouseUnits} بيت متوقف صيانة، مش بيستقبل سكان جداد`
     );
   }
 
@@ -400,7 +420,7 @@ export function runHousingOffice(
   // Per-cube house building slots (1 or 2)
   const houseSlotsByCube = new Map<number, number>();
   const houseCubeIds: number[] = [];
-  for (const unit of getOwnedHouseUnits(cubes)) {
+  for (const unit of standingHouseUnits(cubes)) {
     const prev = houseSlotsByCube.get(unit.cubeId) ?? 0;
     houseSlotsByCube.set(unit.cubeId, prev + 1);
     if (prev === 0) houseCubeIds.push(unit.cubeId);
