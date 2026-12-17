@@ -33,7 +33,7 @@ import {
   POPULATION_LEDGER_CAP,
   populationDeltaOf,
 } from './family';
-import { computeEmploymentCounts } from './workerCounts';
+import { computeEmploymentCounts, workingCitizenIds } from './workerCounts';
 import { MAX_ETERNAL_RECORD_ENTRIES } from './mortality';
 import type { Citizen, Cube, GameState, LedgerEntry, ThemeId } from './types';
 
@@ -817,13 +817,20 @@ export function populationRegisteredVisibleTransitionView(
 /** Row status in the registry list: a child or a pensioner without a
  *  seat is NOT «بلا عمل» — unemployment in this engine is a working-
  *  age (18..64) citizen with no real seat. A seated pensioner still
- *  works and reads «يعمل». */
+ *  works and reads «يعمل».
+ *  V3.675: «يعمل» reads working seats only (V3.611) — a registered
+ *  seat in a degraded stopped building works nothing and is paid
+ *  no wage, so the row names the stop like the People House
+ *  (V3.637). Without the working set (legacy callers) the
+ *  registered seat is all that can be read. */
 export function citizenRegistryStatusAr(
   citizen: Pick<Citizen, 'id' | 'birthMonth'>,
   registeredIds: ReadonlySet<number>,
-  totalMonths: number
+  totalMonths: number,
+  workingIds?: ReadonlySet<number>
 ): string {
-  if (registeredIds.has(citizen.id)) return 'يعمل';
+  if (workingIds ? workingIds.has(citizen.id) : registeredIds.has(citizen.id)) return 'يعمل';
+  if (registeredIds.has(citizen.id)) return 'شغله واقف صيانة';
   const age = Math.trunc(totalMonths) - Math.trunc(citizen.birthMonth);
   if (age < 18) return 'طفل';
   if (age >= 65) return 'كبير سن';
@@ -872,6 +879,13 @@ export function civilRegistryView(
   const employment = computeEmploymentCounts(
     state.cubes, citizens, state.totalMonths
   );
+  // V3.675: workers فعلًا are working seats only (V3.611); a
+  // registered seat in a degraded stopped building is named
+  // stopped, never counted as working.
+  const workingCount = workingCitizenIds(
+    state.cubes, citizens, state.totalMonths
+  ).size;
+  const stoppedCount = employment.registered - workingCount;
   const livingIds = new Set(citizens.map((c) => c.id));
   const living = citizens.length;
   const households = new Set(citizens.map((c) => c.householdId)).size;
@@ -886,7 +900,7 @@ export function civilRegistryView(
   const linesAr = [
     `السجل فيه ${living} مواطن حي،\nوكل واحد له اسم وعمر وعيلة وسكن وحالة عمل\nفي بطاقته. عدد السكان اللي فوق هو نفس عدد\nالأحياء دول، مش رقم لوحده.`,
     `العيلة: ${households} أسرة، ${married} متزوج من شريك حي،\nو${children} طفل تحت ١٨ سنة.\nبطاقة المواطن بتوري الزوج أو الزوجة والأب والأم والأولاد\nبروابط حقيقية، والوالد أو الابن المتوفى بيظهر من سجل\nالمتوفين.`,
-    `العمل: ${employment.registered} بيشتغلوا فعلًا في أماكن عمل حقيقية،\nو${employment.unemployed} عاطل من سن الشغل (١٨ لـ٦٤ سنة) بلا\nمكان عمل. الأطفال وكبار السن (${pensioners}) مش بيتحسبوا عاطلين،\nوكبير السن اللي لسه قاعد في مكان عمل بيتحسب\nبيشتغل.`,
+    `العمل: ${workingCount} بيشتغلوا فعلًا في أماكن عمل حقيقية،\nو${employment.unemployed} عاطل من سن الشغل (١٨ لـ٦٤ سنة) بلا\nمكان عمل.${stoppedCount > 0 ? `\nو${stoppedCount} شغلهم واقف صيانة، مش بيشتغلوا ولا بيقبضوا.` : ''} الأطفال وكبار السن (${pensioners}) مش بيتحسبوا عاطلين،\nوكبير السن اللي لسه قاعد في مكان عمل بيتحسب\nبيشتغل.`,
     homeless > 0
       ? `السكن: ${homeless} بلا سكن مسجل،\nودول محتاجين بيوت؛ الباقي مسجل لهم سكن في بطاقتهم.`
       : 'السكن: كل الأحياء مسجل لهم سكن في بطاقتهم.',
@@ -911,7 +925,7 @@ export function civilRegistryView(
     children,
     workingAge: employment.workingAge,
     pensioners,
-    workers: employment.registered,
+    workers: workingCount,
     unemployed: employment.unemployed,
     staleJobRecords: employment.staleRecords,
     homeless,
@@ -953,7 +967,11 @@ export function populationDashboard(state: GameState): PopulationDashboard {
   const employment = computeEmploymentCounts(
     state.cubes, citizens, state.totalMonths
   );
-  const workers = employment.registered;
+  // V3.675: العمال are working seats only (V3.611), as in the
+  // civil registry — a degraded stopped seat is not a worker.
+  const workers = workingCitizenIds(
+    state.cubes, citizens, state.totalMonths
+  ).size;
   const unemployed = employment.unemployed;
   const children = citizens.filter((c) => age(c) < 18).length;
   const pensioners = citizens.filter((c) => age(c) >= 65).length;

@@ -107,7 +107,7 @@ const panel = readFileSync(
 ok(panel.includes('السجل المدني — مواطن وعيلة وعمل')
   && panel.includes('civilRegistryView(state)')
   && panel.includes('registry.linesAr.map')
-  && panel.includes('citizenRegistryStatusAr(c, registeredIds, state.totalMonths)')
+  && panel.includes('citizenRegistryStatusAr(c, registeredIds, state.totalMonths, workingIds)')
   && !panel.includes("registeredIds.has(c.id) ? 'يعمل' : 'بلا عمل'"),
   'panel reads the one view, child/pensioner label fixed');
 

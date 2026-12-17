@@ -11,7 +11,7 @@ import {
   starsTrustInfluenceView,
   type SatisfactionFixTarget,
 } from '../game/hudDetails';
-import { computeEmploymentCounts } from '../game/workerCounts';
+import { computeEmploymentCounts, workingCitizenIds } from '../game/workerCounts';
 import { citizenFoodNeedVarietyEffectView, foodWaterStockView } from '../game/needs';
 import { formatExactSilverAr, goldLedgerMovementBalanceReasonView } from '../game/goldLedgerView';
 import type { GameState } from '../game/types';
@@ -188,6 +188,11 @@ function PopulationBody({
   const registeredIds = computeEmploymentCounts(
     state.cubes, citizens, state.totalMonths
   ).registeredIds;
+  // V3.675: registry row «يعمل» reads working seats only; a
+  // degraded registered seat names the stop.
+  const workingIds = workingCitizenIds(
+    state.cubes, citizens, state.totalMonths
+  );
 
   if (showRegistry) {
     return (
@@ -217,7 +222,7 @@ function PopulationBody({
                 >
                   <span>{c.name}</span>
                   <span className="text-[11px] text-[#8A7759]">
-                    {citizenRegistryStatusAr(c, registeredIds, state.totalMonths)} ·{' '}
+                    {citizenRegistryStatusAr(c, registeredIds, state.totalMonths, workingIds)} ·{' '}
                     {c.homeCubeId !== null ? 'عنده سكن' : 'بلا سكن'}
                   </span>
                 </button>
