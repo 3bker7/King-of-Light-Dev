@@ -122,6 +122,8 @@ export interface ClassInputs {
 export interface ClassContext {
   ownedBusinessesByCitizen: Map<number, number>;
   incomeByCitizen: Map<number, number>;
+  /** V3.613: citizens seated in a standing workplace only. */
+  employedByCitizen: Map<number, boolean>;
   capitalByCitizen: Map<number, number>;
   /** V3.75: outstanding investment financing owed / partner capital
    *  placed — net worth reads assets minus debt, liquidity is cash. */
@@ -193,17 +195,31 @@ export function buildClassContext(
     }
   }
 
+  // V3.613: class employment/income read standing workplaces
+  // only — a degraded stopped building pays no wage, and a
+  // demolished/repurposed seat is not work (V3.611/V3.612 law).
+  const cubeById = new Map(cubes.map((cube) => [cube.id, cube]));
+  const standingSeat = (c: Citizen): boolean => {
+    if (c.jobCubeId === null || !c.jobThemeId) return false;
+    const cube = cubeById.get(c.jobCubeId);
+    if (!cube || cube.owner !== 'player' || cube.degraded) return false;
+    const slotTheme = (c.jobSlot ?? 0) === 1 ? cube.secondThemeId : cube.themeId;
+    return slotTheme === c.jobThemeId;
+  };
   const incomeByCitizen = new Map<number, number>();
+  const employedByCitizen = new Map<number, boolean>();
   for (const c of citizens) {
     let income = 0;
-    if (typeof c.employerId === 'number') {
+    const employed = standingSeat(c);
+    if (employed && typeof c.employerId === 'number') {
       income =
         adWageByWorker.get(c.id) ??
         (c.jobThemeId ? (WAGE_BY_THEME[c.jobThemeId] ?? 0) : 0);
-    } else if (c.jobCubeId !== null && c.jobThemeId) {
+    } else if (employed && c.jobThemeId) {
       income = WAGE_BY_THEME[c.jobThemeId] ?? 0;
     }
     incomeByCitizen.set(c.id, income);
+    employedByCitizen.set(c.id, employed);
   }
 
   const debtByCitizen = new Map<number, number>();
@@ -231,7 +247,7 @@ export function buildClassContext(
     }
   }
   return {
-    ownedBusinessesByCitizen, incomeByCitizen, capitalByCitizen,
+    ownedBusinessesByCitizen, incomeByCitizen, employedByCitizen, capitalByCitizen,
     debtByCitizen, partnerCapitalByCitizen,
   };
 }
@@ -244,7 +260,7 @@ export function classInputsFor(
   const monthlyIncome = ctx.incomeByCitizen.get(citizen.id) ?? 0;
   const ownedBusinesses = ctx.ownedBusinessesByCitizen.get(citizen.id) ?? 0;
   const capitalGold = Math.max(0, Math.floor(ctx.capitalByCitizen.get(citizen.id) ?? 0));
-  const employed = citizen.jobCubeId !== null;
+  const employed = ctx.employedByCitizen?.get(citizen.id) ?? false;
   const outfit = currentOutfit(citizen);
   const outfitBand = outfit ? outfit.band : null;
   const debtGold = Math.max(0, Math.floor(ctx.debtByCitizen?.get(citizen.id) ?? 0));
@@ -436,13 +452,18 @@ export function explainClassAr(
   if (inputs.ownedBusinesses > 0) {
     reasons.push(`يملك ${inputs.ownedBusinesses} ${inputs.ownedBusinesses === 1 ? 'مشروع خاص' : 'مشاريع خاصة'} تدرّ عليه دخلًا`);
   }
-  if (citizen.jobCubeId !== null && citizen.jobThemeId) {
+  if (inputs.employed && citizen.jobThemeId) {
     const jobName = STRINGS.themes[citizen.jobThemeId]?.name ?? 'عمل';
     reasons.push(
       typeof citizen.employerId === 'number'
         ? `يعمل ${jobName} عند صاحب مشروع خاص بأجر شهري نحو ${inputs.monthlyIncome} ذهب`
         : `يعمل ${jobName} بأجر شهري نحو ${inputs.monthlyIncome} ذهب`
     );
+  } else if (
+    citizen.jobCubeId !== null &&
+    cubes.some((cube) => cube.id === citizen.jobCubeId && cube.degraded)
+  ) {
+    reasons.push('شغله واقف صيانة — ادفع صيانتها يرجع يقبض');
   } else if (inputs.ownedBusinesses === 0) {
     reasons.push('بلا عمل وبلا مشروع في الوقت الحالي');
   }

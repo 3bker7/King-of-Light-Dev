@@ -271,11 +271,15 @@ const sumWealth = (cs: readonly Citizen[]) => cs.reduce((a, c) => a + c.wealth, 
   const climber = mkCitizen({ id: 1, wealth: 0 });
   const step1 = applyDerivedClasses([climber], base.cubes, 1).citizens;
   check('mobility: starts unemployed', step1[0].wealthClass === 'unemployed');
-  const employed = { ...step1[0], jobCubeId: base.cubes[1].id, jobThemeId: 'farm' as const, wealth: 30 };
-  const step2 = applyDerivedClasses([employed], base.cubes, 2).citizens;
+  // V3.613: a real job means a standing workplace whose slot
+  // matches — give the fixture one instead of a raw job record.
+  const farmCube = { ...base.cubes[1], owner: 'player' as const, themeId: 'farm' as const, degraded: false };
+  const cubesWithFarm = base.cubes.map((c) => (c.id === farmCube.id ? farmCube : c));
+  const employed = { ...step1[0], jobCubeId: farmCube.id, jobThemeId: 'farm' as const, jobSlot: 0 as const, wealth: 30 };
+  const step2 = applyDerivedClasses([employed], cubesWithFarm, 2).citizens;
   check('mobility: a real job lifts him to working', step2[0].wealthClass === 'working', `got ${step2[0].wealthClass}`);
   const richNow = { ...step2[0], wealth: 500 };
-  const step3 = applyDerivedClasses([richNow], base.cubes, 3).citizens;
+  const step3 = applyDerivedClasses([richNow], cubesWithFarm, 3).citizens;
   check('mobility: real earnings lift him to rich', step3[0].wealthClass === 'rich');
   check(
     'mobility: history records the transitions',
