@@ -152,22 +152,22 @@ export function landOwnershipPricePurchaseView(
     : ownerKind === 'village'
       ? `الأرض دي قرية مستقلة${cube.villageName ? ` — ${cube.villageName}` : ''}، مش أرض للبيع.`
       : ownerKind === 'bank'
-        ? 'الأرض دي عند بنك الشعب، اشتراها بعد تعثر قرض حسن، وملكيتها مش ليك لحد ما تستردها.'
+        ? 'الأرض دي عند بنك الشعب،\nاشتراها بعد تعثر قرض حسن،\nوملكيتها مش ليك لحد ما تستردها.'
         : ownerKind === 'private'
-          ? `الأرض دي ملكية خاصة للمواطن ${privateOwner?.name ?? 'غير معروف'} جوه حدود المملكة — مش أرض خزينة تتصرف فيها ولا تهد مشروعها.`
+          ? `الأرض دي ملكية خاصة للمواطن ${privateOwner?.name ?? 'غير معروف'} جوه حدود المملكة\n— مش أرض خزينة\nولا تهد مشروعها.`
           : ownerKind === 'player'
             ? 'الأرض دي ملكك وضمن حدود المملكة.'
             : 'الأرض دي محايدة، مش ملك حد مسمى في اللعبة.';
 
   const priceAr = cube?.naturalFeature
-    ? `السعر: دي ${cube.naturalFeature === 'forest' ? 'غابة' : 'بحر'} جاهز، وسعر استخدامه ربع (${Math.round(NATURAL_FEATURE_PRICE_RATIO * 100)}٪) سعر الأرض المكافئة (${formatGoldAmountAr(landEquivalentPrice)}) = ${formatGoldAmountAr(purchasePrice)}، وبعد الشراء بيشتغل على طول بعمالك.`
+    ? `السعر: دي ${cube.naturalFeature === 'forest' ? 'غابة' : 'بحر'} جاهز، \nوسعر استخدامه ربع (${Math.round(NATURAL_FEATURE_PRICE_RATIO * 100)}٪) \nسعر الأرض المكافئة (${formatGoldAmountAr(landEquivalentPrice)}) = ${formatGoldAmountAr(purchasePrice)}، \nبعد الشراء يشتغل بعمالك.`
     : `سعر الأرض دي ${formatGoldAmountAr(purchasePrice)}.`;
 
   const fundingAr = purchasable
     ? plan.ok
       ? `التمويل دلوقتي: من خزنتك ${formatGoldAmountAr(plan.fromTreasury)}${plan.fromValve > 0 ? ` وصمام قصر الشعب بيكمل ${formatGoldAmountAr(plan.fromValve)}` : ''}، والفلوس بتروح لقصر الشعب. الاستصناع ما بيمولش أرض أبدًا.`
-      : `التمويل دلوقتي مش مكفي: خزنتك وصمام قصر الشعب مع بعض ناقصهم ${formatGoldAmountAr(plan.shortfall)}، فالشراء هيترفض كله من غير خصم جزئي. الاستصناع ما بيمولش أرض أبدًا.`
-    : `التمويل لو بقت قابلة للشراء: خزنتك ذهب وفضة الأول، وبعدها صمام قصر الشعب — متاح منه دلوقتي ${formatGoldAmountAr(valveRoom)} — والاستصناع ما بيمولش أرض أبدًا، والنقص بيرفض الشراء كله من غير خصم جزئي.`;
+      : `التمويل دلوقتي مش مكفي: خزنتك وصمام قصر الشعب مع\nبعض ناقصهم ${formatGoldAmountAr(plan.shortfall)} ، فالشراء هيترفض كله من غير\nخصم جزئي. الاستصناع ما بيمولش أرض أبدًا.`
+    : `التمويل لو بقت قابلة للشراء:\nخزنتك ذهب وفضة الأول، وبعدها صمام قصر الشعب —\nمتاح منه دلوقتي ${formatGoldAmountAr(valveRoom)} — والاستصناع ما بيمولش أرض\nأبدًا، والنقص بيرفض الشراء كله من غير خصم جزئي.`;
 
   const resourceOnly =
     cube?.naturalFeature === 'forest' ||
@@ -177,28 +177,28 @@ export function landOwnershipPricePurchaseView(
   const buildableAr = !cube
     ? ''
     : cube.naturalFeature === 'forest' || cube.themeId === 'forest'
-      ? 'أرض مورد بس: غابة لقطع الخشب، ما يتبنيش عليها بيت ولا مبنى.'
+      ? 'أرض مورد بس: غابة لقطع الخشب،\nما يتبنيش عليها بيت ولا مبنى.'
       : cube.naturalFeature === 'sea' || cube.themeId === 'sea'
-        ? 'أرض مورد بس: بحر لصيد السمك، ما يتبنيش عليه بيت ولا مبنى — الكوبري بس يعدي فوقه.'
+        ? 'أرض مورد بس: بحر لصيد السمك،\nما يتبنيش عليه بيت ولا مبنى — الكوبري بس\nيعدي فوقه.'
         : cube.themeId
           ? 'الأرض دي عليها مبنى قائم، مش أرض فاضية للبناء.'
           : 'أرض فاضية قابلة للبناء بعد الشراء.';
 
   const linesAr: string[] = [
     buildableAr,
-    `الملك: خريطة المملكة ${GRID_SIZE}×${GRID_SIZE} = ${state.cubes.length} أرض، منهم ${playerPlots} ملكك (جواهم ${privatePlots} ملكية خاصة لمواطنين) و${neutralPlots} محايدة (جواهم ${villagePlots} قرية مستقلة) و${bankPlots} عند بنك الشعب. ${ownerAr}`,
-    `السعر: أساسه ${CUBE_PURCHASE_BASE_COST} ذهب، يزيد ${Math.round(CUBE_DISTANCE_PRICE_STEP * 100)}٪ كل خطوة بعد عن القصر. بعدها ${distanceToPalace} خطوة. ${priceAr} حساب مسافة إداري، مش عرض وطلب، ومفيش بائع مسمى.`,
+    `الملك: خريطة المملكة ${GRID_SIZE} ×${GRID_SIZE} = ${state.cubes.length} أرض،\nمنهم ${playerPlots} ملكك (جواهم ${privatePlots} ملكية خاصة لمواطنين) و${neutralPlots}\nمحايدة (جواهم ${villagePlots} قرية مستقلة) و${bankPlots} عند بنك الشعب.\n${ownerAr}`,
+    `السعر: أساسه ${CUBE_PURCHASE_BASE_COST} ذهب، يزيد ${Math.round(CUBE_DISTANCE_PRICE_STEP * 100)} ٪ كل خطوة\nبعد عن القصر. بعدها ${distanceToPalace} خطوة.\n${priceAr} حساب مسافة إداري، مش عرض وطلب،\nومفيش بائع مسمى.`,
     purchasable
-      ? `الشراء: الأرض دي ملاصقة لأرضك وقابلة للشراء دلوقتي، وفي المملكة ${purchasablePlots} أرض قابلة للشراء اللحظة دي. الشراء المتعدد بحد أقصى ${BULK_BUY_MAX_CUBES} أرض في المرة، وبيتسلسل من أرض لأرض، واللي ما ينفعش في دوره بيتم تخطيه وبيتسمى بسببه.`
+      ? `الشراء: الأرض دي ملاصقة لأرضك وقابلة للشراء دلوقتي،\nوفي المملكة ${purchasablePlots} أرض قابلة للشراء اللحظة دي.\nالشراء المتعدد بحد أقصى ${BULK_BUY_MAX_CUBES} أرض في المرة،\nوبيتسلسل من أرض لأرض، واللي ما ينفعش في دوره\nبيتم تخطيه وبيتسمى بسببه.`
       : ownerKind === 'village'
-        ? `الشراء: القرية ما بتتشريش؛ بتنضم مجانًا لو لاصقت أرضك وفضلت سمعتك ${VILLAGE_JOIN_MIN_REPUTATION} أو أكتر لمدة ${VILLAGE_JOIN_REQUIRED_DAYS} يوم — تقدمها دلوقتي ${cube?.villageLoyaltyDays ?? 0} من ${VILLAGE_JOIN_REQUIRED_DAYS} وسمعتك ${Math.floor(state.reputation)} — ولو شرط وقع العد بيتصفر، وبتنضم ببيتين جاهزين.`
+        ? `الشراء: القرية ما بتتشريش؛ بتنضم مجانًا لو لاصقت أرضك\nوفضلت سمعتك ${VILLAGE_JOIN_MIN_REPUTATION} أو أكتر لمدة ${VILLAGE_JOIN_REQUIRED_DAYS} يوم —\nتقدمها دلوقتي ${cube?.villageLoyaltyDays ?? 0} من ${VILLAGE_JOIN_REQUIRED_DAYS} وسمعتك ${Math.floor(state.reputation)} — ولو\nشرط وقع العد بيتصفر، وبتنضم ببيتين جاهزين.`
         : ownerKind === 'bank'
-          ? `الشراء: استردادها من بنك الشعب بسعر ${formatGoldAmountAr(bankAskPrice ?? 0)} دلوقتي — بينزل من ١٫٢ ضعف قيمة الأرض والمبنى (${formatGoldAmountAr(bankCollateralValue ?? 0)}) لقيمتها خلال 12 شهر، وهي عند البنك من ${bankHeldMonths ?? 0} شهر — والاسترداد من ذهب خزنتك بس، لا فضة ولا صمام ولا استصناع.`
+          ? `الشراء: استردادها من بنك الشعب بسعر ${formatGoldAmountAr(bankAskPrice ?? 0)} دلوقتي —\nبينزل من ١٫٢ ضعف\nقيمة الأرض والمبنى (${formatGoldAmountAr(bankCollateralValue ?? 0)})\nلقيمتها خلال 12 شهر، وهي عند البنك من ${bankHeldMonths ?? 0}\nشهر — والاسترداد من ذهب خزنتك بس،\nلا فضة ولا صمام ولا استصناع.`
           : ownerKind === 'neutral'
-            ? `الشراء: الأرض دي مش ملاصقة لأرضك، فمش قابلة للشراء دلوقتي؛ وسّع أرضك لحد ما تلامسها. في المملكة ${purchasablePlots} أرض قابلة للشراء اللحظة دي، والشراء المتعدد بحد أقصى ${BULK_BUY_MAX_CUBES} أرض في المرة وبيتسلسل من أرض لأرض.`
-            : `الشراء: مفيش شراء للأرض دي لأنها مش محايدة. اللي بيتباع هو الأرض المحايدة الملاصقة لأرضك بس، وفي المملكة ${purchasablePlots} أرض قابلة للشراء اللحظة دي.`,
+            ? `الشراء: الأرض دي مش ملاصقة لأرضك،\nفمش قابلة للشراء دلوقتي؛ وسّع أرضك لحد ما تلامسها.\nفي المملكة ${purchasablePlots} أرض قابلة للشراء اللحظة دي،\nوالشراء المتعدد بحد أقصى ${BULK_BUY_MAX_CUBES} أرض في المرة وبيتسلسل\nمن أرض لأرض.`
+            : `الشراء: مفيش شراء للأرض دي لأنها مش محايدة.\nاللي بيتباع هو الأرض المحايدة الملاصقة لأرضك بس،\nوفي المملكة ${purchasablePlots} أرض قابلة للشراء اللحظة دي.`,
     fundingAr,
-    `الحدود: صمام قصر الشعب بيفتح من ذهب القصر فوق احتياطي ${PALACE_CONSTRUCTION_RESERVE} ذهب وبحد أقصى ${VALVE_CONSTRUCTION_MONTHLY_CAP} ذهب في الشهر. شراء الأرض العادية ما بيبنيش ولا بينتج لوحده — البناء خطوة تانية بفلوسها${cube?.isRocky ? '، والأرض دي صخرية فهي للمناجم اللي بتحتاج صخر' : ''}. ومفيش في اللعبة دلوقتي بيع أرضك لسوق ولا تأجير أرض لحد.`,
+    `الحدود: صمام قصر الشعب\nبيفتح من ذهب القصر\nفوق احتياطي ${PALACE_CONSTRUCTION_RESERVE} ذهب \nوبحد أقصى ${VALVE_CONSTRUCTION_MONTHLY_CAP} ذهب في الشهر. شراء الأرض ما بيبنيش\nالبناء خطوة تانية بفلوسها${cube?.isRocky ? '، والأرض دي صخرية فهي للمناجم اللي بتحتاج صخر' : ''}. ومفيش بيع أرضك لسوق\nولا تأجير أرض لحد.`,
   ];
 
   return {

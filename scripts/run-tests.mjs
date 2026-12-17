@@ -339,6 +339,7 @@ export const CURATED = [
   'tests/v3521-gamestate-lines-test.ts',
   'tests/v3522-needs-lines-test.ts',
   'tests/v3523-alerts-bank-lines-test.ts',
+  'tests/v3524-views-lines-test.ts',
 ];
 
 function allLegacy() {

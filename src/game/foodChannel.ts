@@ -227,7 +227,7 @@ export function explainFoodShortage(input: {
   if (shelf > 0) {
     return {
       good,
-      sentenceAr: `«${goodAr}» متوفر على الرفوف (${shelf}) — النقص عند هذه الأسرة مالي لا مخزوني.`,
+      sentenceAr: `«${goodAr}» متوفر على الرفوف (${shelf}) — النقص عند هذه\nالأسرة مالي لا مخزوني.`,
       rootThemeId: null,
     };
   }
@@ -240,8 +240,8 @@ export function explainFoodShortage(input: {
     return {
       good,
       sentenceAr: inbound
-        ? `لا ${goodAr} على الرفوف بعد: ${inWarehouse} في مخزن المملكة وحمّال في الطريق بها إلى الرف — النقص حلقة نقل لم تكتمل.`
-        : `لا ${goodAr} على الرفوف: ${inWarehouse} في مخزن المملكة لكن لا طلب نقل وصل بالرف بعد — حلقة النقل هي المكسورة.`,
+        ? `لا ${goodAr} على الرفوف بعد:\n${inWarehouse} في مخزن المملكة وحمّال في الطريق بها إلى\nالرف — النقص حلقة نقل لم تكتمل.`
+        : `لا ${goodAr} على الرفوف: ${inWarehouse} في مخزن المملكة لكن\nلا طلب نقل وصل بالرف بعد — حلقة النقل\nهي المكسورة.`,
       rootThemeId: null,
     };
   }
@@ -251,7 +251,7 @@ export function explainFoodShortage(input: {
   if (!found) {
     return {
       good,
-      sentenceAr: `لا ${goodAr}: مخزن المملكة فارغ ولا يوجد ${PRODUCER_AR[good]} في المملكة أصلًا — ابنِ واحدًا أو استورد.`,
+      sentenceAr: `لا ${goodAr} : مخزن المملكة فارغ ولا يوجد ${PRODUCER_AR[good]}\nفي المملكة أصلًا — ابنِ واحدًا أو استورد.`,
       rootThemeId: producerTheme,
     };
   }
@@ -275,14 +275,14 @@ export function explainFoodShortage(input: {
           if (!wheatFarm) {
             return {
               good,
-              sentenceAr: `لا خبز اليوم: المخبز بلا دقيق لأن الطاحونة بلا قمح — ولا مزرعة قمح في المملكة (ابنِ مزرعة قمح).`,
+              sentenceAr: `لا خبز اليوم: المخبز بلا دقيق لأن الطاحونة بلا\nقمح — ولا مزرعة قمح في المملكة (ابنِ مزرعة\nقمح).`,
               rootThemeId: 'wheat_farm',
             };
           }
           const farmStatus = getChainBuildingStatus(cubes as Cube[], chains, warehouse, wheatFarm.cube.id, wheatFarm.slot, staffed);
           return {
             good,
-            sentenceAr: `لا خبز اليوم: المخبز بلا دقيق لأن الطاحونة بلا قمح — ${farmStatus?.blockerAr ?? 'مزرعة القمح واقفة.'}`,
+            sentenceAr: `لا خبز اليوم: المخبز بلا دقيق\nالطاحونة بلا قمح — ${farmStatus?.blockerAr ?? 'مزرعة القمح واقفة.'}`,
             rootThemeId: 'wheat_farm',
           };
         }
@@ -309,7 +309,7 @@ export function explainFoodShortage(input: {
   ) {
     return {
       good,
-      sentenceAr: `لا ${goodAr}: مخزن المملكة فارغ و${PRODUCER_AR[good]} واقف بلا عمال — زِد عدد السكان أو حرّر عاملًا.`,
+      sentenceAr: `لا ${goodAr} : مخزن المملكة فارغ و${PRODUCER_AR[good]} واقف بلا\nعمال — زِد عدد السكان أو حرّر عاملًا.`,
       rootThemeId: producerTheme,
     };
   }
@@ -317,20 +317,20 @@ export function explainFoodShortage(input: {
   if (shortage === 'no_water') {
     return {
       good,
-      sentenceAr: `لا ${goodAr}: مخزن المملكة فارغ و${PRODUCER_AR[good]} واقف لنقص الماء — ابنِ بئرًا.`,
+      sentenceAr: `لا ${goodAr} : مخزن المملكة فارغ و${PRODUCER_AR[good]} واقف لنقص\nالماء — ابنِ بئرًا.`,
       rootThemeId: producerTheme,
     };
   }
   if (shortage) {
     return {
       good,
-      sentenceAr: `لا ${goodAr}: مخزن المملكة فارغ و${PRODUCER_AR[good]} واقف لنقص مدخلاته (${shortage}) — أكمِل سلسلته.`,
+      sentenceAr: `لا ${goodAr} : مخزن المملكة فارغ و${PRODUCER_AR[good]} واقف لنقص\nمدخلاته (${shortage}) — أكمِل سلسلته.`,
       rootThemeId: producerTheme,
     };
   }
   return {
     good,
-    sentenceAr: `لا ${goodAr}: مخزن المملكة فارغ و${PRODUCER_AR[good]} لم يُنتج ما يكفي هذا الموسم — النقص في الإنتاج نفسه.`,
+    sentenceAr: `لا ${goodAr} : مخزن المملكة فارغ و${PRODUCER_AR[good]} لم يُنتج\nما يكفي هذا الموسم — النقص في الإنتاج نفسه.`,
     rootThemeId: producerTheme,
   };
 }

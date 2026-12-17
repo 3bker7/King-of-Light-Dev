@@ -306,8 +306,8 @@ export function explainCitizenDrive(
     case 'food':
       lineAr =
         foodScore < 40
-          ? `أكثر ما يشغله الآن: تأمين طعامه — رضاه عن الطعام ${Math.round(foodScore)} من 100، وكلما قلّ الطعام المتاح ازداد انشغاله به`
-          : `أكثر ما يشغله الآن: طعامه — رضاه عن الطعام ${Math.round(foodScore)} من 100، ويشغله أن يتحسّن ما يأكله`;
+          ? `أكثر ما يشغله الآن: تأمين طعامه — رضاه عن\nالطعام ${Math.round(foodScore)} من 100، وكلما قلّ الطعام المتاح ازداد\nانشغاله به`
+          : `أكثر ما يشغله الآن: طعامه — رضاه عن الطعام\n${Math.round(foodScore)} من 100، ويشغله أن يتحسّن ما يأكله`;
       break;
     case 'work': {
       const monthsInJob =
@@ -316,23 +316,23 @@ export function explainCitizenDrive(
           : 0;
       lineAr = employed
         ? monthsInJob >= 6
-          ? `أكثر ما يشغله الآن: عمله في ${citizen.jobThemeId ? STRINGS.themes[citizen.jobThemeId].name : 'عمله'} — صار من أهل المكان بعد ${monthsInJob} شهراً فيه`
-          : `أكثر ما يشغله الآن: عمله في ${citizen.jobThemeId ? STRINGS.themes[citizen.jobThemeId].name : 'عمله'} — هو ${TRAIT_LABELS_AR.ambition[citizen.traits.ambition]} ويركّز على كسبه وتقدّمه`
+          ? `أكثر ما يشغله الآن: عمله في ${citizen.jobThemeId ? STRINGS.themes[citizen.jobThemeId].name : 'عمله'} —\nصار من أهل المكان بعد ${monthsInJob} شهراً فيه`
+          : `أكثر ما يشغله الآن: عمله في ${citizen.jobThemeId ? STRINGS.themes[citizen.jobThemeId].name : 'عمله'} —\nهو ${TRAIT_LABELS_AR.ambition[citizen.traits.ambition]} ويركّز على كسبه وتقدّمه`
         : citizen.wealth < 20
-          ? 'أكثر ما يشغله الآن: البحث عن عمل — لا وظيفة له حاليًا وماله شحيح، والعمل أول ما يفكر فيه'
-          : 'أكثر ما يشغله الآن: البحث عن عمل — لا وظيفة له حاليًا، والعمل أول ما يفكر فيه';
+          ? 'أكثر ما يشغله الآن: البحث عن عمل — لا\nوظيفة له حاليًا وماله شحيح،\nوالعمل أول ما يفكر فيه'
+          : 'أكثر ما يشغله الآن: البحث عن عمل — لا\nوظيفة له حاليًا، والعمل أول ما يفكر فيه';
       break;
     }
     case 'prayer':
       lineAr =
         age >= 60
-          ? `أكثر ما يشغله الآن: العبادة — هو ${TRAIT_LABELS_AR.piety[citizen.traits.piety]} وفي عمره صارت صلاة المسجد راحته الأولى`
-          : `أكثر ما يشغله الآن: العبادة — هو ${TRAIT_LABELS_AR.piety[citizen.traits.piety]} ويحرص على الذهاب إلى المسجد`;
+          ? `أكثر ما يشغله الآن: العبادة — هو ${TRAIT_LABELS_AR.piety[citizen.traits.piety]} وفي\nعمره صارت صلاة المسجد راحته الأولى`
+          : `أكثر ما يشغله الآن: العبادة — هو ${TRAIT_LABELS_AR.piety[citizen.traits.piety]} ويحرص\nعلى الذهاب إلى المسجد`;
       break;
     case 'leisure':
       lineAr = preferredTheme
-        ? `أكثر ما يشغله الآن: قضاء وقت طيب في ${STRINGS.themes[preferredTheme].name} — مكانه المفضل الذي يرتاده فعلًا`
-        : `أكثر ما يشغله الآن: الخروج والاختلاط بالناس — هو ${TRAIT_LABELS_AR.sociability[citizen.traits.sociability]} ويحب أجواء المملكة`;
+        ? `أكثر ما يشغله الآن: قضاء وقت طيب في ${STRINGS.themes[preferredTheme].name}\n— مكانه المفضل الذي يرتاده فعلًا`
+        : `أكثر ما يشغله الآن: الخروج والاختلاط بالناس — هو\n${TRAIT_LABELS_AR.sociability[citizen.traits.sociability]} ويحب أجواء المملكة`;
       break;
     case 'family': {
       const bits: string[] = [];
@@ -344,11 +344,11 @@ export function explainCitizenDrive(
     case 'rest':
       lineAr =
         age >= 75
-          ? 'أكثر ما يشغله الآن: الراحة — بلغ من العمر مبلغاً، والهدوء صار حاجته الأولى'
+          ? 'أكثر ما يشغله الآن: الراحة — بلغ من العمر\nمبلغاً، والهدوء صار حاجته الأولى'
           : age >= 60
-            ? 'أكثر ما يشغله الآن: الراحة — تقدّم في السنّ ويحتاج إلى الهدوء أكثر من أي شيء'
+            ? 'أكثر ما يشغله الآن: الراحة — تقدّم في السنّ\nويحتاج إلى الهدوء أكثر من أي شيء'
             : citizen.attrs.health < 15
-              ? `أكثر ما يشغله الآن: الراحة — صحته ضعيفة جداً (${citizen.attrs.health}) وتستنزفه الأيام`
+              ? `أكثر ما يشغله الآن: الراحة — صحته ضعيفة جداً\n(${citizen.attrs.health}) وتستنزفه الأيام`
               : `أكثر ما يشغله الآن: الراحة — صحته ضعيفة (${citizen.attrs.health}) وتستنزفه الأيام`;
       break;
   }
