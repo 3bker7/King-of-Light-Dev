@@ -21,6 +21,7 @@ import { BASE_BUY_PRICES, THEMES } from './constants';
 import { computeUpkeepDue } from './classes';
 import { derivedBuildCost } from './pricing';
 import { STRINGS } from './strings';
+import { computeEmploymentCounts } from './workerCounts';
 import type {
   Citizen,
   Cube,
@@ -350,12 +351,20 @@ export function deriveBuildingAlerts(input: {
 }): BuildingAlert[] {
   const alerts: BuildingAlert[] = [];
   const citizenById = new Map(input.citizens.map((c) => [c.id, c]));
-  // Real crew per (cube, theme) from citizens' actual jobs.
+  // V3.629: real crew per exact slot — a registered adult seat
+  // in that slot of a standing building. Raw job records counted
+  // a child holder, a worker seated in the other slot, and a
+  // crew in a degraded stopped building as working, hiding the
+  // alert or falsifying its crew/missing counts.
+  const cubeById = new Map(input.cubes.map((c) => [c.id, c]));
   const crew = new Map<string, number>();
-  for (const c of input.citizens) {
-    if (c.jobCubeId !== null && c.jobThemeId) {
-      const k = `${c.jobCubeId}:${c.jobThemeId}`;
-      crew.set(k, (crew.get(k) ?? 0) + 1);
+  const employment = computeEmploymentCounts(
+    input.cubes, input.citizens, input.totalMonths
+  );
+  for (const [key, seated] of employment.bySlot) {
+    const cube = cubeById.get(Number(key.split(':')[0]));
+    if (cube && cube.owner === 'player' && !cube.degraded) {
+      crew.set(key, seated.length);
     }
   }
   const requestByCube = new Map(input.landRequests.map((r) => [r.cubeId, r]));
@@ -435,7 +444,7 @@ export function deriveBuildingAlerts(input: {
       if (!themeId) continue;
       const name = STRINGS.themes[themeId]?.name ?? themeId;
       const workers = THEMES[themeId]?.workers ?? 0;
-      const staffed = crew.get(`${cube.id}:${themeId}`) ?? 0;
+      const staffed = crew.get(`${cube.id}:${slot}`) ?? 0;
       const poolUnstaffed = input.staffedSlots
         ? !input.staffedSlots.has(`${cube.id}:${slot}`)
         : staffed < workers;
