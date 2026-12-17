@@ -37,6 +37,7 @@
 
 import { ageYears } from './citizens';
 import {
+  citizenIsSheltered,
   conversationDelta,
   generateMonthlyConversations,
   CONVERSATION_MIN_AGE_YEARS,
@@ -498,7 +499,10 @@ function needsOfCitizen(
       (recentFamilyMemory ? 20 : 0)
   );
   push('rest', age >= 60 ? 45 : citizen.attrs.health < 30 ? 50 : age < 14 ? 20 : 10);
-  if (citizen.homeCubeId === null && age >= 14) {
+  // V3.715: housing need reads the standing building (V3.704
+  // law) — a standing-hotel tenant is lodged, not homeless; a
+  // stale home id on a plot with no house roofs nobody.
+  if (!citizenIsSheltered(citizen, cubes) && age >= 14) {
     push('housing', citizen.housingRequestMonth != null ? 85 : 75);
   }
   if (citizen.illness) {

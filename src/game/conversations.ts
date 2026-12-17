@@ -106,7 +106,7 @@ function ageInYears(citizen: Citizen, totalMonths: number): number {
 // in either slot on player land (degraded keeps its residents),
 // or a standing non-degraded hotel in either slot. A stale home
 // id on a plot with no house roofs nobody.
-function isSheltered(
+export function citizenIsSheltered(
   citizen: Pick<Citizen, 'homeCubeId' | 'hotelCubeId'>,
   cubes: readonly Cube[]
 ): boolean {
@@ -223,7 +223,7 @@ function chooseTopicFact(
     if (cube.themeId === 'house') houseUnits += 1;
     if (cube.secondThemeId === 'house') houseUnits += 1;
   }
-  const housed = ctx.citizens.filter((c) => isSheltered(c, ctx.cubes)).length;
+  const housed = ctx.citizens.filter((c) => citizenIsSheltered(c, ctx.cubes)).length;
   if (houseUnits * HOUSE_CAPACITY > housed) {
     return {
       topic: 'vacancy_home',
@@ -682,7 +682,7 @@ export function formatConversationBook(
   // roof (house either slot, or standing hotel) — raw homeCubeId
   // fallback only when the caller cannot supply cubes.
   const housed = cubes
-    ? isSheltered(citizen, cubes)
+    ? citizenIsSheltered(citizen, cubes)
     : citizen.homeCubeId !== null;
   const byId = new Map<number, Citizen>();
   for (const c of citizens) byId.set(c.id, c);
