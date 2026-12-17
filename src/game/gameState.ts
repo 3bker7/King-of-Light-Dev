@@ -2054,7 +2054,7 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     scenarioEnabled: true,
     scenario:
       saved.scenarioEnabled === true
-        ? sanitizeScenarioStateOnHydrate(saved.scenario)
+        ? sanitizeScenarioStateOnHydrate(saved.scenario, safeDay)
         : { ...createScenarioState(), lastObservedDay: safeDay },
     cultureVector: hydratedCulture.vector,
     cultureLedger: hydratedCulture.ledger,

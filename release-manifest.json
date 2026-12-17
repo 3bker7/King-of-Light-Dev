@@ -1,6 +1,6 @@
 {
- "version": "V3.480",
- "digest": "cd2b8e7b755eb5848510c59f5d295618a3280c31a2e27be8065148d8b37f31f8",
+ "version": "V3.481",
+ "digest": "fb5099c71b0cb093f14d672d161e43c8d730b3bc41fefc0dc7fa82e05fa5dca3",
  "files": [
   {
    "path": "index.html",
@@ -908,7 +908,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "2fc9cdc60b5d9d0de1c381707b8a1bbc7f70246d586dccd0f88fd2c731631482"
+   "sha256": "ef28ff68d0b85c78362792d892cb01b52321c0752fc81635bb3945298318b20c"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -1300,7 +1300,7 @@
   },
   {
    "path": "src/game/save.ts",
-   "sha256": "e22452ec7d3ad1d0eff2cda2ac18ff5ca22baacf5c7b7d9b16523fbe84d0d9b8"
+   "sha256": "0f93b05090b24012864ec3f9e7a40892cb6df7efb01efbff6ce34f8daa3405b3"
   },
   {
    "path": "src/game/saveIndicator.ts",
@@ -1320,7 +1320,7 @@
   },
   {
    "path": "src/game/scenarioMissions.ts",
-   "sha256": "fbfbfcb63908cf3307b3dad873730cacf742b0f649906a4e577322b8abb40f46"
+   "sha256": "6aa09a8ef75a85f0a2b6bb68086fbda365a674ec055670013e5ea0818528bb31"
   },
   {
    "path": "src/game/schedules.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "1e06179d5da1260ff92bfba3812254c10c4b88e190de6b656754e253f323a88f"
+   "sha256": "a58529f62011032f4528ec1a2e4135a0aefbe74d2d4b2958c07a41b7d877deca"
   },
   {
    "path": "src/game/visas.ts",

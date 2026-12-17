@@ -484,8 +484,15 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
       ? { movementLayerEnabled: true as const }
       : {}),
     // Scenario S2: same flag law — flag + book persist only when on.
+    // V3.481: never write an observed-day stamp past the saved
+    // day back out; it drops to never-observed (0).
     ...(state.scenarioEnabled === true
-      ? { scenarioEnabled: true as const, scenario: state.scenario }
+      ? {
+          scenarioEnabled: true as const,
+          scenario: state.scenario && state.scenario.lastObservedDay > state.day
+            ? { ...state.scenario, lastObservedDay: 0 }
+            : state.scenario,
+        }
       : {}),
     cultureVector: state.cultureVector,
     cultureLedger: state.cultureLedger,
@@ -1487,7 +1494,7 @@ export function simulateOfflineProgress(
   // months observe through the same engine as live play.
   let nextScenario =
     saved.scenarioEnabled === true
-      ? sanitizeScenarioStateOnHydrate(saved.scenario)
+      ? sanitizeScenarioStateOnHydrate(saved.scenario, startDay)
       : undefined;
   let nextTreasurySilver =
     typeof saved.treasurySilver === 'number' &&

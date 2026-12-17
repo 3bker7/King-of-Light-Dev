@@ -196,13 +196,21 @@ function applyVillageStanding(
 }
 
 /** Observe one game day (nightly facts). Idempotent per day: a
- * day at or before lastObservedDay changes nothing. */
+ * day at or before lastObservedDay changes nothing. V3.481: a
+ * stamp past tonight is impossible (honest writers stamp the
+ * day just observed), so it never freezes observation — the
+ * real day observes and restamps. */
 export function observeScenarioDay(
   scn: ScenarioState,
   coin: KingsCoinState,
   facts: ScenarioDayFacts
 ): ScenarioObservation {
-  if (facts.day <= scn.lastObservedDay) return { scenario: scn, coin, completed: [] };
+  // Only the same day already observed is a no-op; an older
+  // stamp observes tonight, a future stamp is impossible and
+  // also observes tonight (never a permanent freeze).
+  if (scn.lastObservedDay === facts.day) {
+    return { scenario: scn, coin, completed: [] };
+  }
   const completed: ScenarioMissionId[] = [];
   let cur = { scn, coin };
   if (facts.level >= 2) {
@@ -377,8 +385,13 @@ function sanitizeProgress(raw: unknown): ScenarioMissionProgress {
 
 /** Hydrate: rebuild a trustworthy ScenarioState from stored data —
  * valid progress survives, malformed progress is rebuilt locked,
- * the book is re-sequenced by the fund sanitizer. */
-export function sanitizeScenarioStateOnHydrate(raw: unknown): ScenarioState {
+ * the book is re-sequenced by the fund sanitizer. V3.481: when
+ * the saved day is known, an observed-day stamp past it is
+ * impossible and drops to never-observed (0), never clamped. */
+export function sanitizeScenarioStateOnHydrate(
+  raw: unknown,
+  savedDay?: number
+): ScenarioState {
   const fresh = createScenarioState();
   if (!raw || typeof raw !== 'object') return fresh;
   const e = raw as Record<string, unknown>;
@@ -399,9 +412,14 @@ export function sanitizeScenarioStateOnHydrate(raw: unknown): ScenarioState {
       typeof e.marketCubeId === 'number' && Number.isFinite(e.marketCubeId)
         ? Math.floor(e.marketCubeId)
         : null,
-    lastObservedDay:
-      typeof e.lastObservedDay === 'number' && Number.isFinite(e.lastObservedDay)
-        ? Math.max(0, Math.floor(e.lastObservedDay))
-        : 0,
+    lastObservedDay: (() => {
+      if (typeof e.lastObservedDay !== 'number' || !Number.isFinite(e.lastObservedDay)) return 0;
+      const day = Math.max(0, Math.floor(e.lastObservedDay));
+      if (
+        typeof savedDay === 'number' && Number.isFinite(savedDay) &&
+        day > Math.max(0, Math.floor(savedDay))
+      ) return 0;
+      return day;
+    })(),
   };
 }

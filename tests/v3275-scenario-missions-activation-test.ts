@@ -142,6 +142,9 @@ function noInventedReward(s: GameState): boolean {
   );
   const progressed: GameState = {
     ...on,
+    // V3.481: the kingdom must have lived to the observed day —
+    // a stamp past the saved day is impossible and drops.
+    day: 25,
     scenario: on.scenario && {
       ...on.scenario,
       missions: {
