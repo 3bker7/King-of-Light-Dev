@@ -688,9 +688,13 @@ export function processDayRolloverPeople(
     return sum + [cube.themeId, cube.secondThemeId].reduce(
       (a, t) => a + (t ? (THEMES[t]?.workers ?? 0) : 0), 0);
   }, 0);
-  const employedAdults = computeEmploymentCounts(
+  // V3.677: the holders subtracted from those standing seats are
+  // working seats only — a registered holder in a degraded stopped
+  // workplace filled a standing vacancy on paper and blocked
+  // newcomers despite a real vacant seat (V3.611 law).
+  const employedAdults = workingCitizenIds(
     cubes, citizens ?? [], totalMonths
-  ).registered;
+  ).size;
   if (
     preGrowthEval.satisfaction >= GROWTH_SATISFACTION_MIN &&
     capacity > population &&

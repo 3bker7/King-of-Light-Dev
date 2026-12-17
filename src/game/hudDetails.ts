@@ -447,6 +447,12 @@ export function satisfactionMigrationView(
       (a, t) => a + (t ? (THEMES[t]?.workers ?? 0) : 0), 0
     );
   }, 0);
+  // V3.677: holders compared against those standing seats are
+  // working seats only, like the growth engine — a registered
+  // holder in a degraded stopped workplace is not seated in one.
+  const workingWorkers = workingCitizenIds(
+    state.cubes, state.citizens ?? [], state.totalMonths
+  ).size;
   const clinicStanding = state.cubes.some(
     (cube) =>
       cube.owner === 'player' &&
@@ -479,7 +485,7 @@ export function satisfactionMigrationView(
       : 'الجوع مش شغال دلوقتي، فمفيش قفل جوع على الرضا.',
     `أثر سياسة الأجور على المزاج ${taxMoodDelta > 0 ? '+' : ''} ${taxMoodDelta} ،\nوراحة مشتريات الاحتياجات +${comfortBonus}، وخصم المتأخرات ${arrearsPenalty} نقطة من\nأقصى ${ARREARS_PENALTY_MAX} . دي حدود وخصومات،\nفجمع المكونات لوحده مش لازم يساوي الرقم النهائي.`,
     `الهجرة تُحسم نهاية اليوم بعد الأكل والشرب.\nلو رضا نهاية اليوم أقل من ${SHRINK_SATISFACTION_BELOW} بينقص السكان\n${dailyLoss} في اليوم${clinicStanding ? ' لأن فيه عيادة قائمة\nبتقلل النقص للنص' : ''}${state.level === 1 ?`، ومش بينزلوا بالحكم ده تحت ${LEVEL_1_POPULATION_FLOOR} في المستوى 1` : ''}${shieldActive ? `، ودرع الغياب مانع النزول تحت ${Math.floor(state.absenceShieldFloor ?? 0)} لحد يوم ${state.absenceShieldUntilDay}` : ''}.`,
-    `الناس الجداد بييجوا بالحكم اليومي بس لو رضا نهاية\nاليوم ${GROWTH_SATISFACTION_MIN} أو أكتر، وفيه سعة سكن فاضية،\nومكان شغل شاغر؛ وقتها بيزيدوا ${POPULATION_CHANGE_STEP} .\nدلوقتي سعة البيوت ${houseCapacity} والسكان ${state.population} ،\nوأماكن الشغل ${jobSeats} والمعيّنين فعلًا ${employment.registered} .`,
+    `الناس الجداد بييجوا بالحكم اليومي بس لو رضا نهاية\nاليوم ${GROWTH_SATISFACTION_MIN} أو أكتر، وفيه سعة سكن فاضية،\nومكان شغل شاغر؛ وقتها بيزيدوا ${POPULATION_CHANGE_STEP} .\nدلوقتي سعة البيوت ${houseCapacity} والسكان ${state.population} ،\nوأماكن الشغل ${jobSeats} والشغالين فعلًا ${workingWorkers} .`,
     defectionAssessed
       ? `انشقاق الأسر الشهري مسجل دلوقتي:\n${DEFECTION_STAGE_AR[1]} ${stageCounts[1]} ، و${DEFECTION_STAGE_AR[2]} ${stageCounts[2]} ،\nو${DEFECTION_STAGE_AR[3]} ${stageCounts[3]} ، و${DEFECTION_STAGE_AR[4]} ${stageCounts[4]} ،\nورحيل مسجل ${recordedDepartures} أسرة في آخر سجل.`
       : 'انشقاق الأسر الشهري لسه ما اتقيّمش في المملكة دي،\nفغياب التحذير مش إثبات إن كل أسرة راضية.',
@@ -497,7 +503,7 @@ export function satisfactionMigrationView(
     comfortBonus,
     houseCapacity,
     jobSeats,
-    seatedWorkers: employment.registered,
+    seatedWorkers: workingWorkers,
     clinicStanding,
     defectionAssessed,
     defectionStageCounts: stageCounts,

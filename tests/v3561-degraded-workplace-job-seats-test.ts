@@ -10,7 +10,7 @@ let fails = 0;
 const ok = (n: string, c: boolean, d = '') => { if (!c) { fails++; console.log('FAIL', n, d); } };
 ok('version >=V3.561', parseFloat(GAME_VERSION.slice(1)) >= 3.561, GAME_VERSION);
 
-const base = createFreshGameState();
+const base = createFreshGameState(21);
 // Panel: one house, one well, one bakery as the only workplace.
 const panelCubes = (degraded: boolean) => base.cubes.map((c, i) => {
   if (i === 0) return { ...c, owner: 'player' as const, themeId: 'house' as never, secondThemeId: undefined, degraded: false };
@@ -24,17 +24,26 @@ const view = (degraded: boolean) => satisfactionMigrationView(
 ok('degraded bakery seats not promised', view(true).jobSeats === 0, String(view(true).jobSeats));
 ok('standing bakery seats still counted', view(false).jobSeats === 1, String(view(false).jobSeats));
 
-// Growth: fresh kingdom standing seats exactly fill the 5 registered
-// workers once palace seats and second slots are removed and the mill
-// is stopped; one extra bakery seat is the only vacancy. Degraded,
-// it must attract nobody.
+// Growth: seeded kingdom — palace seats and second slots removed,
+// mill stopped, and explicit seats fill farm/shop/wheat_farm, so
+// the 5 working holders exactly fill the
+// standing seats (V3.677: the stopped mill holder fills nothing);
+// one extra bakery seat is the only vacancy. Degraded, it must
+// attract nobody.
 const grow = (degraded: boolean) => {
   const cubes = base.cubes.map((c) => ({ ...c, secondThemeId: undefined, ...(c.themeId === 'palace' ? { themeId: undefined } : {}), ...(c.themeId === 'mill' ? { degraded: true } : {}) }));
   cubes.push({ ...base.cubes[0], id: 9999, owner: 'player' as const, themeId: 'house' as never, secondThemeId: undefined, degraded: false });
   cubes.push({ ...base.cubes[0], id: 9998, owner: 'player' as const, themeId: 'bakery' as never, secondThemeId: undefined, degraded });
   const warehouse = { ...base.warehouse, bread: 500, water: 500, crops: 500, fish: 500 };
+  const citizens = base.citizens.map((c) => {
+    const job = { 1: [117, 'farm'], 2: [117, 'farm'], 5: [140, 'wheat_farm'],
+      6: [140, 'wheat_farm'], 7: [128, 'mill'], 10: [129, 'shop'] }[c.id];
+    return job
+      ? { ...c, jobCubeId: job[0] as number, jobSlot: 0 as const, jobThemeId: job[1] as never, employerId: null }
+      : { ...c, jobCubeId: null, jobSlot: null, jobThemeId: null, employerId: null };
+  });
   return processDayRolloverPeople(
-    cubes as never, warehouse as never, 10, 50, 1, 0, base.citizens, base.totalMonths,
+    cubes as never, warehouse as never, 10, 50, 1, 0, citizens, base.totalMonths,
   );
 };
 ok('degraded bakery seat attracts no newcomers', grow(true).popEvent !== 'grow',
