@@ -3070,7 +3070,9 @@ export function runMonthlyProcessor(
         (spendRes.lastMonthStats.foodShortageCauses ?? []).length === 0;
       // V3.635: shared count by the game's age law — the inline
       // copy divided age by 12, so nobody was ever able-unemployed.
-      const ableUnemployed = countAbleUnemployed(citizens, nextTotalMonths);
+      // V3.668: cubes supplied so a raw/fake job record or a
+      // degraded seat no longer hides a CV holder (V3.611 law).
+      const ableUnemployed = countAbleUnemployed(citizens, nextTotalMonths, cubes);
       const wagesFullyPaid =
         paid + 1e-9 >= payroll.due &&
         wageRes.arrears.gold === 0 &&
