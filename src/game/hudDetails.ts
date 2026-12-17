@@ -869,6 +869,37 @@ export function citizenRegistryStatusAr(
   return 'بلا عمل';
 }
 
+export type PeoplePanelFilterId = 'all' | 'workers' | 'jobless' | 'sick' | 'families';
+
+/** V3.700 (Instinct V3.694): real people-panel filters. Workers
+ *  read working seats only (V3.611); jobless is working-age adults
+ *  without a working seat; families groups by household. */
+export function peoplePanelFilter(
+  citizens: Array<Pick<Citizen, 'id' | 'birthMonth' | 'illness' | 'householdId'>>,
+  filter: PeoplePanelFilterId,
+  workingIds: ReadonlySet<number>,
+  totalMonths: number
+) {
+  const age = (c: (typeof citizens)[number]) =>
+    Math.trunc(totalMonths) - Math.trunc(c.birthMonth);
+  switch (filter) {
+    case 'workers':
+      return citizens.filter((c) => workingIds.has(c.id));
+    case 'jobless':
+      return citizens.filter(
+        (c) => age(c) >= 18 && age(c) < 65 && !workingIds.has(c.id)
+      );
+    case 'sick':
+      return citizens.filter((c) => c.illness);
+    case 'families':
+      return [...citizens].sort(
+        (a, b) => a.householdId - b.householdId || a.id - b.id
+      );
+    default:
+      return [...citizens];
+  }
+}
+
 export interface CivilRegistryView {
   living: number;
   households: number;

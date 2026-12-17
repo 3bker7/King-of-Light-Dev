@@ -4,6 +4,8 @@ import {
   citizenRegistryStatusAr,
   civilRegistryView,
   kingdomStars,
+  peoplePanelFilter,
+  type PeoplePanelFilterId,
   populationDashboard,
   populationRegisteredVisibleTransitionView,
   satisfactionMigrationView,
@@ -179,8 +181,9 @@ function PopulationBody({
   onOpenCitizen: (citizenId: number) => void;
   onFix: (target: SatisfactionFixTarget) => void;
 }) {
-  // V3.199 (احمد): dashboard first, civil registry is a choice inside.
-  const [showRegistry, setShowRegistry] = useState(false);
+  // V3.700 (Instinct V3.694): names inline with real filters —
+  // hiding them behind a bottom button read as an empty registry.
+  const [filter, setFilter] = useState<PeoplePanelFilterId>('all');
   const { stats, adviceAr } = populationDashboard(state);
   const populationView = populationRegisteredVisibleTransitionView(state);
   const registry = civilRegistryView(state);
@@ -188,51 +191,17 @@ function PopulationBody({
   const registeredIds = computeEmploymentCounts(
     state.cubes, citizens, state.totalMonths
   ).registeredIds;
-  // V3.675: registry row «يعمل» reads working seats only; a
-  // degraded registered seat names the stop.
   const workingIds = workingCitizenIds(
     state.cubes, citizens, state.totalMonths
   );
-
-  if (showRegistry) {
-    return (
-      <div>
-        <button
-          type="button"
-          onClick={() => setShowRegistry(false)}
-          className="min-h-11 mb-2 px-3 rounded-xl bg-[#14524A] text-white font-black text-sm"
-        >
-          ← رجوع للوحة السكان
-        </button>
-        <p className="text-sm font-bold mb-2">
-          السجل المدني:{' '}
-          <span className="tabular-nums-latin">{registry.living}</span> مواطن حي.
-          اضغط أي اسم لفتح بطاقته.
-        </p>
-        {citizens.length === 0 ? (
-          <p className="text-sm font-bold">لا مواطنين مسجلين بعد.</p>
-        ) : (
-          <ul className="space-y-1.5">
-            {citizens.map((c) => (
-              <li key={c.id}>
-                <button
-                  type="button"
-                  onClick={() => onOpenCitizen(c.id)}
-                  className="w-full min-h-11 flex items-center justify-between gap-2 rounded-lg bg-white/60 border border-[#E2D3AC] px-2.5 py-2 text-right text-[13px] font-bold"
-                >
-                  <span>{c.name}</span>
-                  <span className="text-[11px] text-[#8A7759]">
-                    {citizenRegistryStatusAr(c, registeredIds, state.totalMonths, workingIds)} ·{' '}
-                    {c.homeCubeId !== null ? 'عنده سكن' : 'بلا سكن'}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    );
-  }
+  const shown = peoplePanelFilter(citizens, filter, workingIds, state.totalMonths);
+  const FILTERS: Array<{ id: PeoplePanelFilterId; labelAr: string }> = [
+    { id: 'all', labelAr: 'الكل' },
+    { id: 'workers', labelAr: 'العمال' },
+    { id: 'jobless', labelAr: 'بلا عمل' },
+    { id: 'sick', labelAr: 'المرضى' },
+    { id: 'families', labelAr: 'الأسر' },
+  ];
 
   return (
     <div>
@@ -294,13 +263,46 @@ function PopulationBody({
           ))}
         </ul>
       </div>
-      <button
-        type="button"
-        onClick={() => setShowRegistry(true)}
-        className="w-full min-h-11 rounded-xl bg-[#14524A] text-white font-black"
-      >
-        السجل المدني — أسماء الناس
-      </button>
+      <div className="font-black mb-1.5">
+        السجل المدني — أسماء الناس ({shown.length})
+      </div>
+      <div className="flex flex-wrap gap-1.5 mb-2">
+        {FILTERS.map((f) => (
+          <button
+            key={f.id}
+            type="button"
+            onClick={() => setFilter(f.id)}
+            className={`min-h-11 px-3 rounded-xl font-black text-sm ${
+              filter === f.id
+                ? 'bg-[#14524A] text-white'
+                : 'bg-[#EFE2C2] text-[#4F3F2B]'
+            }`}
+          >
+            {f.labelAr}
+          </button>
+        ))}
+      </div>
+      {shown.length === 0 ? (
+        <p className="text-sm font-bold">لا أحد في هذا الفلتر.</p>
+      ) : (
+        <ul className="space-y-1.5">
+          {shown.map((c) => (
+            <li key={c.id}>
+              <button
+                type="button"
+                onClick={() => onOpenCitizen(c.id)}
+                className="w-full min-h-11 flex items-center justify-between gap-2 rounded-lg bg-white/60 border border-[#E2D3AC] px-2.5 py-2 text-right text-[13px] font-bold"
+              >
+                <span>{c.name}</span>
+                <span className="text-[11px] text-[#8A7759]">
+                  {citizenRegistryStatusAr(c, registeredIds, state.totalMonths, workingIds)} ·{' '}
+                  {c.homeCubeId !== null ? 'عنده سكن' : 'بلا سكن'}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
