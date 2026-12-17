@@ -1703,7 +1703,7 @@ export function computeAdvisorBriefing(
       const total = entries.reduce((a, [, n]) => a + n, 0);
       lines.push({
         severity: 'medium',
-        textAr: `${total} أسرة بلا احتياجها: ${entries.map(([g, n]) => `${g}: ${n}`).join('، ')}.`,
+        textAr: `${total} أسرة بلا احتياجها الشهر الماضي: ${entries.map(([g, n]) => `${g}: ${n}`).join('، ')}.`,
         action: { type: 'none' },
       });
     }
@@ -1712,24 +1712,24 @@ export function computeAdvisorBriefing(
   if ((input.lastMonthStats.humanNeedGroupBuys ?? 0) > 0) {
     lines.push({
       severity: 'info',
-      textAr: `شراء تعاوني ${input.lastMonthStats.humanNeedGroupBuys} مرة بسعر جملة.`,
+      textAr: `شراء تعاوني الشهر الماضي ${input.lastMonthStats.humanNeedGroupBuys} مرة بسعر جملة.`,
       action: { type: 'none' },
     });
   }
   if ((input.lastMonthStats.humanNeedObserved ?? 0) > 0) {
     lines.push({ severity: 'info',
-      textAr: `طلبات ${input.lastMonthStats.humanNeedObserved}؛ وصل ${input.lastMonthStats.humanNeedDelivered ?? 0}؛ بديل ${input.lastMonthStats.humanNeedSubstituteBought ?? 0}.`,
+      textAr: `طلبات الشهر الماضي ${input.lastMonthStats.humanNeedObserved}؛ وصل ${input.lastMonthStats.humanNeedDelivered ?? 0}؛ بديل ${input.lastMonthStats.humanNeedSubstituteBought ?? 0}.`,
       action: { type: 'none' } });
   }
   if ((input.lastMonthStats.humanNeedWheelShare ?? 0) > 0) {
     lines.push({ severity: 'info',
-      textAr: `طلب متخصص مضمون ${Math.round((input.lastMonthStats.humanNeedWheelShare ?? 0) * 100)}٪.`,
+      textAr: `طلب متخصص مضمون الشهر الماضي ${Math.round((input.lastMonthStats.humanNeedWheelShare ?? 0) * 100)}٪.`,
       action: { type: 'none' } });
   }
   if ((input.lastMonthStats.toolRepairsUnmet ?? 0) > 0) {
     lines.push({
       severity: 'medium',
-      textAr: `صيانة عدّة ناقصة ${input.lastMonthStats.toolRepairsUnmet} — زوّد الحدادين والنجارين.`,
+      textAr: `صيانة عدّة ناقصة الشهر الماضي ${input.lastMonthStats.toolRepairsUnmet} — زوّد الحدادين والنجارين.`,
       action: { type: 'arm_theme', themeId: 'blacksmith' },
     });
   }
@@ -1737,7 +1737,7 @@ export function computeAdvisorBriefing(
     (!input.warehouse || advisorToolsStock(input.warehouse) <= 0)) {
     lines.push({
       severity: 'medium',
-      textAr: `عدّة ناقصة ${input.lastMonthStats.toolConsumablesUnmet} — مخزن الأدوات فارغ.`,
+      textAr: `عدّة ناقصة الشهر الماضي ${input.lastMonthStats.toolConsumablesUnmet} — مخزن الأدوات فارغ.`,
       action: { type: 'arm_theme', themeId: 'workshop' },
     });
   }
