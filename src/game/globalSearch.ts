@@ -17,7 +17,7 @@ export type SearchResult =
 
 export interface SearchContext {
   citizens?: ReadonlyArray<{ id: number; name: string; jobAr?: string }>;
-  cubes?: ReadonlyArray<{ id: number; row: number; col: number; owner: string; themeId: string | null }>;
+  cubes?: ReadonlyArray<{ id: number; row: number; col: number; owner: string; themeId: string | null; secondThemeId?: string | null }>;
   bridges?: ReadonlyArray<Bridge>;
 }
 
@@ -71,7 +71,9 @@ export function searchEverything(query: string, limit = 12, ctx?: SearchContext)
   for (const cube of ctx?.cubes ?? []) {
     if (cube.owner !== 'player') continue;
     const label = `أرض (صف ${cube.row + 1}، عمود ${cube.col + 1})`;
-    add({ kind: 'land', cubeId: cube.id, labelAr: label, hintAr: cube.themeId ? 'أرضك — عليها مبنى' : 'أرضك الفاضية' },
+    // V3.587: both slots — a second-slot building/sea/forest is
+    // not empty land (the land panel reads both since V3.586).
+    add({ kind: 'land', cubeId: cube.id, labelAr: label, hintAr: (cube.themeId || cube.secondThemeId) ? 'أرضك — عليها مبنى' : 'أرضك الفاضية' },
       `${label} ارض ${cube.row + 1} ${cube.col + 1}`);
   }
   // V3.440 Instinct live V3.438: search found no «كوبري/جسر» at

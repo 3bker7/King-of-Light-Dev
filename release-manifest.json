@@ -1,6 +1,6 @@
 {
- "version": "V3.586",
- "digest": "ae8fba5dc5c527893929872c4311fa39403bf5d7c75190b865753831b0585c83",
+ "version": "V3.587",
+ "digest": "b74aec31ae329e3194e837e78a12015e7f52c629a1823f59a19b33dec00c676c",
  "files": [
   {
    "path": "index.html",
@@ -912,7 +912,7 @@
   },
   {
    "path": "src/game/globalSearch.ts",
-   "sha256": "06738abdb9d2e96fd7ea47bdce73203020ab95d97179fa7f1fe7bf21a86ac2e9"
+   "sha256": "4bcc25a8998896c691ebb4426db5aa889fec0d5c9a9679adc4774f4c67a26314"
   },
   {
    "path": "src/game/goldLedger.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "624efa81292d8c7a71165de99ba474bfcd4d19fcfef6c68ce023c4442cf43d57"
+   "sha256": "0fdb657bdc772e7b3c7cfafb0ac33938cb4edace930abef428ea1486424e6456"
   },
   {
    "path": "src/game/visas.ts",
