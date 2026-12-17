@@ -1253,7 +1253,10 @@ export function sanitizeChainStateOnHydrate(
   // always pass it), a carrier id must name a real eligible citizen
   // and may carry only ONE leg — forged/dead/duplicate carriers turn
   // the leg into an honest wait, goods preserved, never a substitute.
-  citizens?: Citizen[]
+  citizens?: Citizen[],
+  // V3.630: the kingdom month, so a child carrier is refused at the
+  // save boundary too, not only in live claim/takeover.
+  totalMonths?: number
 ): ChainState {
   const base = createEmptyChainState();
   if (!raw || typeof raw !== 'object') return base;
@@ -1330,7 +1333,7 @@ export function sanitizeChainStateOnHydrate(
       if (citizenById) {
         const citizen = rawCarrierId !== null
           ? citizenById.get(rawCarrierId) : undefined;
-        if (!citizen || !isEligibleCarrier(citizen)
+        if (!citizen || !isEligibleCarrier(citizen, totalMonths)
           || claimedCarriers.has(rawCarrierId as number)) {
           carrierCitizenId = null;
           carrierWaitReasonAr = CARRIER_WAIT_REASON_AR;
@@ -1874,6 +1877,13 @@ export function isEligibleCarrier(
   // critically ill citizen does not carry loads.
   if (citizen.inCamp) return false;
   if ((citizen.illness?.stage ?? 0) >= 3) return false;
+  // V3.630: when the kingdom month is known, age gates eligibility
+  // BEFORE any record — a child holding a job record or a forged CV
+  // stamp never carries.
+  if (typeof totalMonths === 'number' && Number.isFinite(totalMonths)) {
+    const age = Math.trunc(totalMonths) - Math.trunc(citizen.birthMonth);
+    if (age < 18) return false;
+  }
   if (citizen.cvFiled) return true;
   if (citizen.jobCubeId !== null && citizen.jobCubeId !== undefined) return true;
   const age = Math.trunc(totalMonths ?? 0) - Math.trunc(citizen.birthMonth);

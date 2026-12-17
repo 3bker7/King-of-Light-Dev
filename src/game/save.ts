@@ -1613,7 +1613,7 @@ export function simulateOfflineProgress(
   // V3.93: chain + non-chain production run the same live tick
   // sequence for the whole bounded absence, interleaved with daily
   // and monthly settlement below. No 12-hour stop, no batch path.
-  let nextChains = sanitizeChainStateOnHydrate(saved.chains, nextCubes, nextCitizens);
+  let nextChains = sanitizeChainStateOnHydrate(saved.chains, nextCubes, nextCitizens, nextTotalMonths);
   const nextBridges = sanitizeBridges(saved.bridges);
   // V5 Prompt 10 (E3): the population-cause ledger + the away window's
   // own cause totals. Offline uses the SAME rules as live play (the

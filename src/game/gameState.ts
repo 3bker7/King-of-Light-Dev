@@ -1554,7 +1554,7 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
   // needs the stores and the in-flight legs too, so an honest kingdom
   // never loses a hide it earned).
   const hydratedChains = sanitizeChainStateOnHydrate(
-    saved.chains, cleanPrivate.cubes, sanitized.citizens);
+    saved.chains, cleanPrivate.cubes, sanitized.citizens, totalMonths);
   // Decision 136: the level-2 grant record hydrates by its own strict
   // sanitizer; a credited grant is a documented hide source for the
   // slaughter-cycle cap below (its 500 hides are never confiscated).
