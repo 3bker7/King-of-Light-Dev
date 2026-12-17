@@ -50,13 +50,17 @@ const crownMonthly = citizenWageAmbitionView(crown, state([crown], {
 ok(crownMonthly.linesAr.join(' ').includes('علاوة 25%'), 'crown monthly premium named');
 
 // Private worker: ad wage, no monthly premium, arrears recorded to him.
+// V3.642: seated in a real standing private workplace — a raw ad
+// record with no standing seat names no wage (guard v3642).
 const owner = citizen({ id: 2, name: 'صاحب المشروع' });
-const worker = citizen({ jobThemeId: 'shop', jobCubeId: 7, employerId: 2 });
+const worker = citizen({ jobThemeId: 'shop', jobCubeId: 7, jobSlot: 0, employerId: 2, birthMonth: -20 });
+const privateCube = { id: 7, owner: 'player', themeId: 'shop', secondThemeId: null, privateOwnerId: 2, degraded: false } as Cube;
 const ad = {
   id: 'a1', ownerId: 2, cubeId: 7, themeId: 'shop', wage: 20, filledBy: 1,
   unpaidWage: 5, unpaidWageSilver: 50, unpaidWorkerId: 1,
 } as PrivateAd;
 const priv = citizenWageAmbitionView(worker, state([worker, owner], {
+  cubes: [privateCube],
   privateAds: [ad],
   salarySystem: { mode: 'monthly' } as GameState['salarySystem'],
 }));
