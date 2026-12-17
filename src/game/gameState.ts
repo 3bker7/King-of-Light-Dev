@@ -1740,8 +1740,12 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     villagesJoined: cleanVillagesJoined(saved.villagesJoined),
     lastJoinedVillageCubeId: null,
     lastJoinedVillageSeq: 0,
-    level2UnlockedNotice: false,
-    level2CompletedNotice: false,
+    // V3.459: pending milestone banners revive across a reload —
+    // the unlock banner only at level 2, the completion banner only
+    // with its own shown record, so a forged banner invents nothing.
+    level2UnlockedNotice: safeLevel === 2 && saved.level2UnlockedNotice === true,
+    level2CompletedNotice:
+      Boolean(saved.level2CompletedShown) && saved.level2CompletedNotice === true,
     level2CompletedShown: Boolean(saved.level2CompletedShown),
     // Decision 136: present ONLY when the save truly carries them —
     // an uncredited kingdom stays byte-identical to a pre-grant save.

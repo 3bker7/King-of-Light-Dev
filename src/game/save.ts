@@ -290,6 +290,11 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
       ? { bridges: state.bridges }
       : {}),
     villagesJoined: state.villagesJoined,
+    // V3.459: a pending milestone banner is the player's unpressed
+    // doorway to the next level — it crosses a reload like
+    // level2CompletedShown does, written only while pending.
+    ...(state.level2UnlockedNotice ? { level2UnlockedNotice: true } : {}),
+    ...(state.level2CompletedNotice ? { level2CompletedNotice: true } : {}),
     level2CompletedShown: state.level2CompletedShown,
     // Decision 136: serialized ONLY once credited / once a notice
     // exists — an uncredited save stays byte-identical to pre-grant.

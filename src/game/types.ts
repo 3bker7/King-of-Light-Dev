@@ -3340,6 +3340,10 @@ export interface PersistedSaveData {
   chronicle?: ChronicleEntry[];
   bridges?: Bridge[];
   villagesJoined?: number;
+  // V3.459: pending milestone banners, written only while true so a
+  // pressed banner stays absent (and gone) in the save.
+  level2UnlockedNotice?: boolean;
+  level2CompletedNotice?: boolean;
   level2CompletedShown: boolean;
   // Decision 136 (optional; written only once the grant is credited).
   level2Grant?: Level2GrantRecord;
