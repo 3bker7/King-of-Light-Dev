@@ -378,7 +378,14 @@ function hashIndex(seed: number, length: number): number {
  * proves same citizen -> same render data, and that buying an outfit is
  * what changes it.
  */
-export function getCitizenRenderWardrobe(citizen: Citizen): CitizenRenderWardrobe {
+export function getCitizenRenderWardrobe(
+  citizen: Citizen,
+  // V3.651: when the caller knows who actually works (registered
+  // seat in a standing workplace, workingCitizenIds V3.611), a
+  // degraded/demolished/repurposed/minor record wears no default
+  // work dress. Absent set = legacy record-only read.
+  workingIds?: ReadonlySet<number>,
+): CitizenRenderWardrobe {
   const outfit = currentOutfit(citizen);
   // Chain Step 3, chain-plan element 5 (leather → shoes): the feet are
   // a pure function of the shoes slot — bought pair = leather shoes in
@@ -421,7 +428,8 @@ export function getCitizenRenderWardrobe(citizen: Citizen): CitizenRenderWardrob
 
   // Default dress — truthful to the citizen's station, never finery:
   // finery exists in this kingdom only on the backs of those who bought it.
-  if (citizen.jobThemeId && LABOUR_JOB_THEMES.has(citizen.jobThemeId)) {
+  const working = workingIds === undefined || workingIds.has(citizen.id);
+  if (working && citizen.jobThemeId && LABOUR_JOB_THEMES.has(citizen.jobThemeId)) {
     return {
       tier: 'work',
       robeColor: WORK_DRESS_PALETTE[hashIndex(citizen.id * 5 + 1, WORK_DRESS_PALETTE.length)],
@@ -492,7 +500,10 @@ export function getCitizenRenderWardrobe(citizen: Citizen): CitizenRenderWardrob
 }
 
 /** Stable key the 3D layer uses to know when a citizen's dress changed. */
-export function wardrobeRenderKey(citizen: Citizen): string {
-  const r = getCitizenRenderWardrobe(citizen);
+export function wardrobeRenderKey(
+  citizen: Citizen,
+  workingIds?: ReadonlySet<number>,
+): string {
+  const r = getCitizenRenderWardrobe(citizen, workingIds);
   return `${r.tier}:${r.robeColor}:${r.accentColor}:${r.styleVariant}:${r.wearingOwnedOutfit ? 1 : 0}:${r.wearingShoes ? 1 : 0}:${r.shoesColor ?? ''}`;
 }

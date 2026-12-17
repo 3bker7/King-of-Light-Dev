@@ -29,6 +29,7 @@ import { citizenOriginView } from '../game/citizenOrigin';
 import { computeCitizenInfluence } from '../game/people';
 import { DEFECTION_STAGE_AR } from '../game/defection';
 import { citizenWorkplaceView } from '../game/workplaceNaming';
+import { workingCitizenIds } from '../game/workerCounts';
 import {
   formatCitizenCardPersonality,
   generateTraits,
@@ -190,7 +191,7 @@ export function CitizenCard({
   const wardrobeCard = CHAIN_INTRO_CARDS.find((c) => c.id === 'wardrobe');
   const wardrobeView = registryCitizen
     ? (() => {
-        const render = getCitizenRenderWardrobe(registryCitizen);
+        const render = getCitizenRenderWardrobe(registryCitizen, state ? workingCitizenIds(state.cubes, state.citizens, state.totalMonths) : undefined);
         const clothing = citizenClothingView(registryCitizen);
         const tierAr =
           render.tier === 'fine'

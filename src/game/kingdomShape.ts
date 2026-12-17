@@ -157,7 +157,7 @@ export function citizenAppearance(
 ): CitizenAppearance {
   const identity = visualIdentityForCitizen(citizen, totalMonths, workingIds);
   const role = displayRoleForIdentity(identity) as CitizenAppearanceRole;
-  const render = getCitizenRenderWardrobe(citizen);
+  const render = getCitizenRenderWardrobe(citizen, workingIds);
   const variant = Math.abs(Math.trunc(citizen.id));
   let robe: number;
   // Class trim rides the belt (men/children) or scarf (women) for

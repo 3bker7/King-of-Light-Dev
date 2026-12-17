@@ -1524,7 +1524,7 @@ export class PeopleAgentsManager {
     role: CitizenRoleId
   ): THREE.Material | null {
     if (!citizen) return null;
-    const render = getCitizenRenderWardrobe(citizen);
+    const render = getCitizenRenderWardrobe(citizen, this.workingIds);
     if (
       !render.wearingOwnedOutfit && (
         role === 'police' ||
@@ -1551,7 +1551,7 @@ export class PeopleAgentsManager {
     _role: CitizenRoleId
   ): THREE.Material | null {
     if (!citizen) return null;
-    return this.wardrobeMaterial(getCitizenRenderWardrobe(citizen).accentColor);
+    return this.wardrobeMaterial(getCitizenRenderWardrobe(citizen, this.workingIds).accentColor);
   }
 
   /** V3.87: identity from the citizen's own record (gender/age/
@@ -1569,12 +1569,12 @@ export class PeopleAgentsManager {
     return citizen && identity ? citizenLook(citizen.id, identity) : undefined;
   }
   private styleOf(citizen: Citizen | null | undefined): number | undefined {
-    return citizen ? getCitizenRenderWardrobe(citizen).styleVariant % 3 : undefined;
+    return citizen ? getCitizenRenderWardrobe(citizen, this.workingIds).styleVariant % 3 : undefined;
   }
   /** Rebuild key: clothes cycle + identity (age band crossing,
    *  profession change) both re-dress the body in the same sync. */
   private renderKeyOf(citizen: Citizen): string {
-    return `${wardrobeRenderKey(citizen)}:${identityKey(this.identityOf(citizen)!)}`;
+    return `${wardrobeRenderKey(citizen, this.workingIds)}:${identityKey(this.identityOf(citizen)!)}`;
   }
 
   /**

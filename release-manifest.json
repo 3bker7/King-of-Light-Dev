@@ -1,6 +1,6 @@
 {
- "version": "V3.650",
- "digest": "84ee41eab36c1fa2bb66462ad51dc0f18ab1952524344ed0890bed55ae3a0765",
+ "version": "V3.651",
+ "digest": "52d3bf50a9a41abbdc3675bd30cd518decf43823e82fb5faa107c703e9ad6b8d",
  "files": [
   {
    "path": "index.html",
@@ -532,7 +532,7 @@
   },
   {
    "path": "src/components/CitizenCard.tsx",
-   "sha256": "a077e7495045d9d242e7dd57a11dee2715e78580f01ae4c2ee2695cd1441c227"
+   "sha256": "abddf8a7c27567468405a58917d028b0aebb89b1426b408bb80217d307d5d024"
   },
   {
    "path": "src/components/DesignsStoreOverlay.tsx",
@@ -1004,7 +1004,7 @@
   },
   {
    "path": "src/game/kingdomShape.ts",
-   "sha256": "c84ff84b87d3f0375264881c38584e8022e0ca6ae794f0516b66f87c3bad6417"
+   "sha256": "deb3003891e63585af4374b957e660ca47623d719199d7959fe5a9e6a61e5502"
   },
   {
    "path": "src/game/kingsCoin.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "996d82e7df74b2f3ca072d9d72e63761de138deb5017d8f103feb99ad448fdcf"
+   "sha256": "f554afe2fcf208629ec343d8cd90716880a53b7c22cec5dc6162d37f94e23b21"
   },
   {
    "path": "src/game/visas.ts",
@@ -1460,7 +1460,7 @@
   },
   {
    "path": "src/game/wardrobe.ts",
-   "sha256": "e6c4d493b87c7033c8154d6c7c66869067e0cf61c13ddbb23ba2667c9bc7c0ba"
+   "sha256": "b6df6c06313b5491c8ba955ad3c3a0ae52cd887e2f9c43e33c1954a93eccc174"
   },
   {
    "path": "src/game/warehouseShopView.ts",
@@ -1612,7 +1612,7 @@
   },
   {
    "path": "src/world3d/peopleAgents.ts",
-   "sha256": "04bb73c25e7913bff188f24a08e6aa6ee62055fb89a09c7ce848a891ad1ac133"
+   "sha256": "a45c8b25f7cac25b4894a7f107c58236bdd7dcb3d8a52eb1ae09507f6babb1a9"
   },
   {
    "path": "src/world3d/placementCamera.ts",
