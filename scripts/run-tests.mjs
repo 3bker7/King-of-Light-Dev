@@ -277,6 +277,7 @@ export const CURATED = [
   'tests/v3459-level2-notice-survives-reload-test.ts',
   'tests/v3460-pending-food-import-survives-reload-test.ts',
   'tests/v3461-active-prayer-survives-reload-test.ts',
+  'tests/v3462-price-history-copper-step-test.ts',
 ];
 
 function allLegacy() {

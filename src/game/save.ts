@@ -1202,7 +1202,7 @@ export function simulateOfflineProgress(
   );
   // Mega-audit Tier 6 (F5): the bourse's memory rides the offline
   // days too — every offline rollover below appends its close.
-  let nextPriceHistory = sanitizeBourseHistoryOnHydrate(saved.priceHistory, 1);
+  let nextPriceHistory = sanitizeBourseHistoryOnHydrate(saved.priceHistory, 1, true);
   let nextStockHistory = sanitizeBourseHistoryOnHydrate(saved.stockHistory, 0);
   let nextSoldHistory = sanitizeBourseHistoryOnHydrate(saved.soldHistory, 0);
   let nextBourseCoverDays = sanitizeCoverDaysOnHydrate(saved.bourseCoverDays);

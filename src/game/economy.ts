@@ -372,14 +372,18 @@ export function pushBourseSoldHistory(
 
 /**
  * Hydrate whitelist for the bourse memory: only traded resources,
- * only finite numbers, floored, capped at the ring size (oldest
- * dropped). A forged history can invent neither a trend nor a crash —
- * and the advice rule below additionally requires a FULL 7-day buffer
- * before it speaks at all.
+ * only finite numbers, capped at the ring size (oldest dropped).
+ * Stock/sold rings are whole units and stay floored; the price ring
+ * is recorded on the copper step (half-silver closes), so it revives
+ * on that same step — flooring it rewrote recorded closes downward
+ * on every re-entry (V3.462). A forged history can invent neither a
+ * trend nor a crash — and the advice rule below additionally
+ * requires a FULL 7-day buffer before it speaks at all.
  */
 export function sanitizeBourseHistoryOnHydrate(
   raw: unknown,
-  minValue: number
+  minValue: number,
+  preserveCopperStep = false
 ): BourseHistoryMap {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
   const out: BourseHistoryMap = {};
@@ -389,7 +393,12 @@ export function sanitizeBourseHistoryOnHydrate(
     const cleaned: number[] = [];
     for (const v of list) {
       if (typeof v !== 'number' || !Number.isFinite(v)) continue;
-      cleaned.push(Math.max(minValue, Math.floor(v)));
+      cleaned.push(
+        Math.max(
+          minValue,
+          preserveCopperStep ? roundToCopperStep(v) : Math.floor(v)
+        )
+      );
     }
     if (cleaned.length > 0) {
       out[resource] =

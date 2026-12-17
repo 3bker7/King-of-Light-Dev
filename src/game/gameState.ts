@@ -1697,7 +1697,7 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     // Mega-audit Tier 6 (F5): the bourse's memory survives save/load
     // through its whitelist — a forged trend is dropped, and a legacy
     // save simply starts remembering from its next rollover.
-    priceHistory: sanitizeBourseHistoryOnHydrate(saved.priceHistory, 1),
+    priceHistory: sanitizeBourseHistoryOnHydrate(saved.priceHistory, 1, true),
     stockHistory: sanitizeBourseHistoryOnHydrate(saved.stockHistory, 0),
     soldHistory: sanitizeBourseHistoryOnHydrate(saved.soldHistory, 0),
     bourseCoverDays: sanitizeCoverDaysOnHydrate(saved.bourseCoverDays),

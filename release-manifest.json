@@ -1,6 +1,6 @@
 {
- "version": "V3.461",
- "digest": "c51bf77d01517d119ee6ee1bd3caf080f6d42e276191894b0fdc269a80e88139",
+ "version": "V3.462",
+ "digest": "c28646d46d65de30932ddf98511a10a7ed1f0f32047bdf395cc5444dcfae462b",
  "files": [
   {
    "path": "index.html",
@@ -872,7 +872,7 @@
   },
   {
    "path": "src/game/economy.ts",
-   "sha256": "cceb2264141b062a64eab7f0bd350e9b06631cbfa887c345dfc9ec70b9947a0f"
+   "sha256": "f2844cff54cb0f811eb265e34068c30b2bc48b616fe1f3eec4266aca12b6a5cc"
   },
   {
    "path": "src/game/economyRuntime.ts",
@@ -908,7 +908,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "b850bf674f0f2f0a7ef052952ca81c8f0de5a237af4bb0124ca5167e4ac8e84e"
+   "sha256": "b4d10c74dccb57ec341f8f309e542d62755397ba503eb4aeceb3565f758182bb"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -1296,7 +1296,7 @@
   },
   {
    "path": "src/game/save.ts",
-   "sha256": "5c2e6f16682ff92d1daa904c60db0ef33e15d02b661124c2b51b1ae7bbe48ca9"
+   "sha256": "6315f09a1ad2ccb9ea13a973d8d6a7653e92b6dd6312fc5016d490e9539a4213"
   },
   {
    "path": "src/game/saveIndicator.ts",
@@ -1436,7 +1436,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "6942d118bf9336f9091e7cae501c3a2c15e0e15b9b83b2c2e4dc047c77e0f6a2"
+   "sha256": "2f8f3402ba6784b33ded2ee65116ef41e22d6eafdb35f5efa88c516b0fb9476c"
   },
   {
    "path": "src/game/visas.ts",
