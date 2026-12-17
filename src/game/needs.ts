@@ -461,6 +461,9 @@ function isLeisureVenueTheme(t: ThemeId | null): t is LeisureVenueTheme {
  * Resolves a citizen's preferredVenueCubeId against the live map.
  * Returns the leisure theme only if the cube still exists, is player-owned,
  * and currently carries a leisure venue theme; otherwise returns null (never stale).
+ * V3.559: a degraded venue is stopped (unpaid upkeep) and serves
+ * nobody — spending already excludes it, so it is no favourite and
+ * adds no leisure drive until it stands again.
  */
 export function resolvePreferredLeisureTheme(
   citizen: Pick<Citizen, 'preferredVenueCubeId'>,
@@ -468,7 +471,7 @@ export function resolvePreferredLeisureTheme(
 ): LeisureVenueTheme | null {
   const cubeId = citizen.preferredVenueCubeId;
   if (typeof cubeId !== 'number' || !Number.isFinite(cubeId)) return null;
-  const cube = cubes.find((c) => c.id === cubeId && c.owner === 'player');
+  const cube = cubes.find((c) => c.id === cubeId && c.owner === 'player' && !c.degraded);
   if (!cube) return null;
   if (isLeisureVenueTheme(cube.themeId)) return cube.themeId;
   if (isLeisureVenueTheme(cube.secondThemeId)) return cube.secondThemeId;
