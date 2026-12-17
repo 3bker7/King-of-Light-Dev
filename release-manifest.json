@@ -1,6 +1,6 @@
 {
- "version": "V3.754",
- "digest": "db215a8c9f33e68df6fba8da7864686e4daba3d8d956c8a0cbc7aba36613f013",
+ "version": "V3.755",
+ "digest": "381df170e5387ca816ec949d65a8b51319040cbbafd0161c82ff51b18d5de706",
  "files": [
   {
    "path": "index.html",
@@ -948,7 +948,7 @@
   },
   {
    "path": "src/game/hudDetails.ts",
-   "sha256": "81d9dd8046543038a8d4ac0862228b55f63ae5498b4bd88d9153c6f3c7a790a2"
+   "sha256": "fe6ca88949d9ebfa508cc428398117b88e61a3c2acc44a682e2a68b68c217efc"
   },
   {
    "path": "src/game/humanNeeds.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "87bad449efcb57c442bcc4950394ce3f69c04d66e37621f2f83daea252631a9b"
+   "sha256": "3bffd78afaaf0c3cab779673cae3e230ad4c734e6d6c8b04244a5d290291310f"
   },
   {
    "path": "src/game/visas.ts",

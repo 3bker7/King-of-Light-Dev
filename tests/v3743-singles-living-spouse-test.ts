@@ -28,5 +28,5 @@ ok('plain single', stat([person()],'singles')===1);
 ok('child not single adult', stat([person({birthMonth:TM-10,spouseId:9999})],'singles')===0);
 // source: singles reads living spouse, not raw null only
 const src=readFileSync('src/game/hudDetails.ts','utf8');
-ok('source living spouse singles', /const singles = citizens\.filter\(\(c\) => age\(c\) >= 18 && \(c\.spouseId === null \|\| !livingIds\.has\(c\.spouseId\)\)\)/.test(src));
+ok('source living spouse singles', /const singles = citizens\.filter\(\(c\) => age\(c\) >= 18 && \(c\.spouseId === null \|\| c\.spouseId === c\.id \|\| !livingIds\.has\(c\.spouseId\)\)\)/.test(src));
 console.log(fails?`v3743 ${fails} FAIL`:'v3743 OK'); if(fails)process.exit(1);

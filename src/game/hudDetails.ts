@@ -974,8 +974,10 @@ export function civilRegistryView(
   const livingIds = new Set(citizens.map((c) => c.id));
   const living = citizens.length;
   const households = new Set(citizens.map((c) => c.householdId)).size;
+  // V3.755: a self spouseId is no marriage (V3.753 law) — his own
+  // id is living, so it counted him married to himself.
   const married = citizens.filter(
-    (c) => c.spouseId !== null && livingIds.has(c.spouseId)
+    (c) => c.spouseId !== null && c.spouseId !== c.id && livingIds.has(c.spouseId)
   ).length;
   const children = citizens.filter((c) => age(c) < 18).length;
   const pensioners = citizens.filter((c) => age(c) >= 65).length;
@@ -1077,12 +1079,14 @@ export function populationDashboard(state: GameState): PopulationDashboard {
   // as the civil-registry view counts it — a stale spouseId pointing
   // at nobody living must not inflate the dashboard.
   const livingIds = new Set(citizens.map((c) => c.id));
+  // V3.755: a self spouseId is no marriage (V3.753 law) — his own
+  // id is living, so it counted him married to himself.
   const married = citizens.filter(
-    (c) => c.spouseId !== null && livingIds.has(c.spouseId)
+    (c) => c.spouseId !== null && c.spouseId !== c.id && livingIds.has(c.spouseId)
   ).length;
   // V3.743: single means no LIVING spouse, same law as married
   // above — a widowed/stale spouse record vanished from both counts.
-  const singles = citizens.filter((c) => age(c) >= 18 && (c.spouseId === null || !livingIds.has(c.spouseId))).length;
+  const singles = citizens.filter((c) => age(c) >= 18 && (c.spouseId === null || c.spouseId === c.id || !livingIds.has(c.spouseId))).length;
   const sick = citizens.filter((c) => c.illness).length;
   // V3.591: a degraded clinic is stopped and treats nobody, so
   // sick advice names it stopped (repair) instead of presenting
