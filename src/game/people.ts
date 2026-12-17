@@ -174,7 +174,9 @@ export function hasSeaAdjacentToHouse(cubes: Cube[]): boolean {
   ];
 
   for (const cube of cubes) {
-    if (cube.owner !== 'player') continue;
+    // V3.608: the house side is standing-only too (V3.574 made the
+    // sea side so) — a degraded stopped house earns no sea bonus.
+    if (cube.owner !== 'player' || cube.degraded) continue;
     const hasHouse = cube.themeId === 'house' || cube.secondThemeId === 'house';
     if (!hasHouse) continue;
 
