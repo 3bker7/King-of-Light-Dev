@@ -614,16 +614,29 @@ export function getCemeteryStats(
   cemetery: CemeteryState,
   cubes: readonly Cube[]
 ): CemeteryStats {
-  const plots = cemeteryPlotCubes(cubes).length;
+  const plotCubes = cemeteryPlotCubes(cubes);
+  const plots = plotCubes.length;
+  // V3.578: a degraded stopped plot receives no new burial
+  // (V3.568), so its empty graves are not capacity — capacity is
+  // the standing plots' space plus graves already buried in
+  // stopped plots, which stay buried and never read as free room.
+  const stoppedIds = new Set(
+    plotCubes.filter((c) => c.degraded).map((c) => c.id)
+  );
   let buried = 0;
+  let buriedStopped = 0;
   let totalVisits = 0;
   for (const g of cemetery.graves) {
-    if (g.cubeId !== null) buried += 1;
+    if (g.cubeId !== null) {
+      buried += 1;
+      if (stoppedIds.has(g.cubeId)) buriedStopped += 1;
+    }
     totalVisits += g.visits;
   }
   return {
     plots,
-    capacity: plots * GRAVES_PER_CEMETERY_PLOT,
+    capacity:
+      (plots - stoppedIds.size) * GRAVES_PER_CEMETERY_PLOT + buriedStopped,
     buried,
     queued: cemetery.graves.length - buried,
     totalVisits,
