@@ -1879,7 +1879,7 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     salarySystem: sanitizeSalarySystemOnHydrate(saved.salarySystem, totalMonths),
     // S1 — King's Currency: sanitized on hydrate (bounded, clamped,
     // coverage-repaired); absent on pre-S1 saves = locked genesis.
-    kingsCoin: sanitizeKingsCoinOnHydrate(saved.kingsCoin),
+    kingsCoin: sanitizeKingsCoinOnHydrate(saved.kingsCoin, totalMonths),
     openGoals: sanitizeOpenGoalsOnHydrate(saved.openGoals),
     // V3.281: recorded diamond balance, cleaned at the trust
     // boundary — absent on legacy saves = zero, forged = zero/capped.

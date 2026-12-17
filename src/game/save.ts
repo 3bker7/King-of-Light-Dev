@@ -340,7 +340,7 @@ export function serializeGameState(state: GameState, now: number): PersistedSave
     arrears: state.arrears,
     lastPayroll: state.lastPayroll,
     salarySystem: state.salarySystem,
-    kingsCoin: state.kingsCoin,
+    kingsCoin: sanitizeKingsCoinOnHydrate(state.kingsCoin, state.totalMonths),
     minimumWageGold: state.minimumWageGold,
     worldDemand: state.worldDemand,
     wageIndex: state.wageIndex,
@@ -1488,7 +1488,7 @@ export function simulateOfflineProgress(
   // S1 — King's Currency, sanitized once here; offline boundaries
   // levy and convert through the processor, but NEVER accrue play
   // (offline is survival, not growth — DECISIONS.md).
-  let nextKingsCoin = sanitizeKingsCoinOnHydrate(saved.kingsCoin);
+  let nextKingsCoin = sanitizeKingsCoinOnHydrate(saved.kingsCoin, startTotalMonths);
   // Scenario S2 — the fund book + mission progress, sanitized once
   // here when the save carries the flag on; offline days and
   // months observe through the same engine as live play.

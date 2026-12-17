@@ -137,7 +137,10 @@ function cleanDayKey(v: unknown): string {
  * save integrity stamp is the anti-forgery layer. A forged balance
  * can at most mimic a rich fund; every flow re-derives from real
  * purses at the next boundary. */
-export function sanitizeKingsCoinOnHydrate(raw: unknown): KingsCoinState {
+export function sanitizeKingsCoinOnHydrate(
+  raw: unknown,
+  totalMonths?: number
+): KingsCoinState {
   const base = createKingsCoinState();
   if (!raw || typeof raw !== 'object') return base;
   const r = raw as Record<string, unknown>;
@@ -202,9 +205,23 @@ export function sanitizeKingsCoinOnHydrate(raw: unknown): KingsCoinState {
     missionQueue: queue,
     lifetimeIssuedCents: cleanNonNegInt(r.lifetimeIssuedCents),
     lifetimeBurnedCents: cleanNonNegInt(r.lifetimeBurnedCents),
-    lastBonusMonth: typeof r.lastBonusMonth === 'number' && Number.isFinite(r.lastBonusMonth)
-      ? Math.floor(r.lastBonusMonth)
-      : -1,
+    // V3.482: the bonus stamp is bounded by the months lived. A
+    // forged future stamp collapses to the saved month — never to
+    // -1 (never granted), which would mint this month's bonus a
+    // second time on re-entry. Below genesis is genesis.
+    lastBonusMonth: (() => {
+      if (typeof r.lastBonusMonth !== 'number' || !Number.isFinite(r.lastBonusMonth)) return -1;
+      const stamp = Math.floor(r.lastBonusMonth);
+      if (stamp < -1) return -1;
+      if (
+        typeof totalMonths === 'number' &&
+        Number.isFinite(totalMonths) &&
+        stamp > Math.floor(totalMonths)
+      ) {
+        return Math.max(-1, Math.floor(totalMonths));
+      }
+      return stamp;
+    })(),
     nextPaymentSeq: Math.max(1, cleanNonNegInt(r.nextPaymentSeq, 1)),
   };
 }
@@ -812,7 +829,10 @@ export function kingsCoinMonthlyBoundary(
 
   // Monthly commitment bonus: >= 28 qualified days inside the last
   // 30 real days (2-day grace, locked formula), once per game month.
-  if (next.lastBonusMonth !== facts.totalMonths && next.qualifiedDayKeys.length > 0) {
+  // V3.482: strictly before the boundary month — a future stamp
+  // (forged into live state) differs from this month but must mint
+  // nothing; only a past stamp is due.
+  if (next.lastBonusMonth < facts.totalMonths && next.qualifiedDayKeys.length > 0) {
     const keys = [...next.qualifiedDayKeys].sort();
     const latest = keys[keys.length - 1];
     const latestMs = Date.parse(`${latest}T00:00:00Z`);
