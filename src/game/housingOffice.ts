@@ -18,6 +18,13 @@ function standingHouseUnits(cubes: Cube[]) {
   return getOwnedHouseUnits(cubes).filter((u) => !degradedIds.has(u.cubeId));
 }
 
+// V3.749: a dependent counts as married only with a living spouse
+// (V3.743 law) — a stale spouseId no longer excludes him from his
+// parents' household size or leaves him behind on a grant.
+function hasLivingSpouse(c: Citizen, citizens: Citizen[]): boolean {
+  return c.spouseId !== null && citizens.some((x) => x.id === c.spouseId);
+}
+
 export interface HousingQueueItem {
   applicantId: number;
   spouseId: number | null;
@@ -116,7 +123,7 @@ export function getHousingQueue(
             (other.parentIds[0] === partner.id ||
               other.parentIds[1] === partner.id))) &&
         !headIds.has(other.id) &&
-        other.spouseId === null
+        !hasLivingSpouse(other, citizens)
       ) {
         children += 1;
       }
@@ -535,7 +542,7 @@ export function runHousingOffice(
 
     for (const other of next) {
       if (other.id === applicant.id || (spouse && other.id === spouse.id)) continue;
-      if (liveHeadIds.has(other.id) || other.spouseId !== null) continue;
+      if (liveHeadIds.has(other.id) || hasLivingSpouse(other, next)) continue;
       if (
         other.parentIds &&
         (other.parentIds[0] === applicant.id ||
@@ -625,7 +632,7 @@ export function runHousingOffice(
         if (spouse) { spouse.hotelCubeId = bestCubeId; spouse.inCamp = false; }
         for (const other of next) {
           if (other.id === applicant.id || (spouse && other.id === spouse.id)) continue;
-          if (headIds.has(other.id) || other.spouseId !== null) continue;
+          if (headIds.has(other.id) || hasLivingSpouse(other, next)) continue;
           if (other.parentIds && (other.parentIds[0] === applicant.id || other.parentIds[1] === applicant.id ||
             (spouse && (other.parentIds[0] === spouse.id || other.parentIds[1] === spouse.id)))) {
             other.hotelCubeId = bestCubeId; other.inCamp = false;
