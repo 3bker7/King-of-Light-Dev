@@ -654,8 +654,10 @@ export function processDayRolloverPeople(
   // requires a real vacant job seat (crown + private themes).
   // Without this valve population tripled into 6 seats and
   // unemployment/poverty were structural (certification 2026-12-09).
+  // V3.561: a degraded workplace is stopped and produces nothing —
+  // its seats attract no newcomers.
   const jobSeats = cubes.reduce((sum, cube) => {
-    if (cube.owner !== 'player') return sum;
+    if (cube.owner !== 'player' || cube.degraded) return sum;
     return sum + [cube.themeId, cube.secondThemeId].reduce(
       (a, t) => a + (t ? (THEMES[t]?.workers ?? 0) : 0), 0);
   }, 0);

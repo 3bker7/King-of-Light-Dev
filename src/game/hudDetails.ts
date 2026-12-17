@@ -439,8 +439,10 @@ export function satisfactionMigrationView(
     state.citizens ?? [], state.totalMonths
   );
   const houseCapacity = getHouseCapacity(state.cubes);
+  // V3.561: same standing-seats definition as the growth engine —
+  // a degraded workplace promises no seats.
   const jobSeats = state.cubes.reduce((sum, cube) => {
-    if (cube.owner !== 'player') return sum;
+    if (cube.owner !== 'player' || cube.degraded) return sum;
     return sum + [cube.themeId, cube.secondThemeId].reduce(
       (a, t) => a + (t ? (THEMES[t]?.workers ?? 0) : 0), 0
     );
