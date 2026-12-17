@@ -1,6 +1,6 @@
 {
- "version": "V3.751",
- "digest": "87431ef7a7af592e15306f05403728771c02226b9add2b9cd1558376587b7e91",
+ "version": "V3.752",
+ "digest": "1e61b559277598123cd635b27404b1487c0f760ceed70da2be48b55d23aa71b3",
  "files": [
   {
    "path": "index.html",
@@ -728,7 +728,7 @@
   },
   {
    "path": "src/game/assetShares.ts",
-   "sha256": "5603cfe45a726212eccddc0c267277411110d8a19b52e66269fc5d187d8ea6d3"
+   "sha256": "505d9fc1c2891f6b8e74f608a30799683c03a1e1bfed8e495d283b6a84741b77"
   },
   {
    "path": "src/game/audio.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "5957d61451eeeb40e8eba5adab3a8ca20c593b9d955467a568e9ed52b342858e"
+   "sha256": "366a7c1a4b2aaa79fcaeaec8237223f7265ff9b1a2809bea68ef59e98baee167"
   },
   {
    "path": "src/game/visas.ts",
