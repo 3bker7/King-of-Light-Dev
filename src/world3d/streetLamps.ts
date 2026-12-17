@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Cube } from '../game/types';
+import { isSeaCube } from '../game/bridges';
 import { isPointInsideAnyBuildingFootprint } from './anchors';
 import { cellToWorldCenter, getTerrainHeightAt } from './worldMath';
 
@@ -37,7 +38,8 @@ const CORNER_OFFSETS: ReadonlyArray<{ dx: number; dz: number }> = [
 
 /**
  * Element 3 — Pure street-lamp placement rule:
- * - Sort owned LAND cubes (owner === 'player', !isRocky, themeId !== 'sea') by id ascending.
+ * - Sort owned LAND cubes (owner === 'player', !isRocky, not sea in
+ *   either slot nor natural sea — V3.596) by id ascending.
  * - Target count = floor(ownedLand.length / 6) — owner law: a lamp post every 6 lands.
  *   On the fresh 3x3 kingdom (9 owned land cubes), this yields exactly 1 lamp.
  * - If the 4th cube is themed, select the next free unthemed land cube in id order (wrapping if needed).
@@ -48,7 +50,7 @@ export function computeStreetLampPlacements(
   cubes: readonly Cube[]
 ): StreetLampSpec[] {
   const ownedLand = cubes
-    .filter((c) => c.owner === 'player' && !c.isRocky && c.themeId !== 'sea')
+    .filter((c) => c.owner === 'player' && !c.isRocky && !isSeaCube(c))
     .sort((a, b) => a.id - b.id);
 
   const targetCount = Math.floor(ownedLand.length / 6);
