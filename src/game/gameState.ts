@@ -3312,7 +3312,10 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       let nextScenario = state.scenarioEnabled === true ? state.scenario : undefined;
       let nextTreasurySilver = state.treasurySilver ?? 0;
       let nextLastPayroll = state.lastPayroll;
-      let nextInflationIndex = state.inflationIndex;
+      // V3.471: instant chain trades already moved nextPrices this
+      // tick — the index must read those live prices, not yesterday's
+      // rollover value, or it lags all day and jumps on re-entry.
+      let nextInflationIndex = computeInflationIndex(nextPrices);
       let nextLedger = state.ledger;
       let nextLastInflationWarnMonth = state.lastInflationWarnMonth;
       let nextCitizens = state.citizens;
@@ -5777,6 +5780,9 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         ...afterTransfer,
         warehouse: result.warehouse,
         prices: kingInstant.prices,
+        // V3.471: the king's trade moved the price this second; the
+        // index follows it in the same second.
+        inflationIndex: computeInflationIndex(kingInstant.prices),
         livePressure: kingInstant.pressure,
         liveInstantToday: instantToday,
         bourseReceipts: recordBourseReceipts(state.bourseReceipts, [{

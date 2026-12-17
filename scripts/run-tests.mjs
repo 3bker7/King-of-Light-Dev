@@ -286,6 +286,7 @@ export const CURATED = [
   'tests/v3468-shelf-oil-istisna-stats-survive-reload-test.ts',
   'tests/v3469-revenue-gold-step-test.ts',
   'tests/v3470-chain-progress-wholesale-step-test.ts',
+  'tests/v3471-inflation-index-live-prices-test.ts',
 ];
 
 function allLegacy() {

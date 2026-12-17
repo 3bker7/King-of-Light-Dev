@@ -1976,6 +1976,9 @@ export function simulateOfflineProgress(
     nextChains = segment.chains;
     nextCitizens = segment.citizens;
     nextPrices = segment.prices;
+    // V3.471: absence instant trades moved prices inside the
+    // segment — the index reads the segment's closing prices.
+    nextInflationIndex = computeInflationIndex(nextPrices);
     nextLivePressure = segment.livePressure;
     nextBourseReceipts = segment.bourseReceipts;
     nextPrayerBonusPool = segment.prayerBonusPool;
