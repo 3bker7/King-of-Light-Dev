@@ -101,6 +101,29 @@ function ageInYears(citizen: Citizen, totalMonths: number): number {
   return Math.max(0, Math.trunc(totalMonths) - Math.trunc(citizen.birthMonth));
 }
 
+// V3.707: sheltered reads the standing building (V3.704 law,
+// inlined to keep this module's import graph acyclic) — a house
+// in either slot on player land (degraded keeps its residents),
+// or a standing non-degraded hotel in either slot. A stale home
+// id on a plot with no house roofs nobody.
+function isSheltered(
+  citizen: Pick<Citizen, 'homeCubeId' | 'hotelCubeId'>,
+  cubes: readonly Cube[]
+): boolean {
+  const home = citizen.homeCubeId != null
+    ? cubes.find((c) => c.id === citizen.homeCubeId) : undefined;
+  if (
+    home?.owner === 'player' &&
+    (home.themeId === 'house' || home.secondThemeId === 'house')
+  ) return true;
+  const hotel = citizen.hotelCubeId != null
+    ? cubes.find((c) => c.id === citizen.hotelCubeId) : undefined;
+  return !!(
+    hotel?.owner === 'player' && !hotel.degraded &&
+    (hotel.themeId === 'hotel' || hotel.secondThemeId === 'hotel')
+  );
+}
+
 function chooseTopicFact(
   a: Citizen,
   b: Citizen,
@@ -200,7 +223,7 @@ function chooseTopicFact(
     if (cube.themeId === 'house') houseUnits += 1;
     if (cube.secondThemeId === 'house') houseUnits += 1;
   }
-  const housed = ctx.citizens.filter((c) => c.homeCubeId !== null).length;
+  const housed = ctx.citizens.filter((c) => isSheltered(c, ctx.cubes)).length;
   if (houseUnits * HOUSE_CAPACITY > housed) {
     return {
       topic: 'vacancy_home',
@@ -619,9 +642,9 @@ function isComplaintResolved(
   topic: ConversationTopicKind,
   owner: Citizen,
   lines: Array<{ speakerName: string; textAr: string }>,
-  employed: boolean
+  employed: boolean,
+  housed: boolean
 ): boolean {
-  const housed = owner.homeCubeId !== null;
   if (topic === 'work' || topic === 'vacancy_job') return employed;
   if (topic === 'vacancy_home') return housed;
   if (topic === 'need') {
@@ -655,6 +678,12 @@ export function formatConversationBook(
   const employed = cubes
     ? workingCitizenIds(cubes, citizens, totalMonths).has(citizen.id)
     : citizen.jobCubeId !== null || citizen.employerId != null;
+  // V3.707: a housing complaint is resolved only by a standing
+  // roof (house either slot, or standing hotel) — raw homeCubeId
+  // fallback only when the caller cannot supply cubes.
+  const housed = cubes
+    ? isSheltered(citizen, cubes)
+    : citizen.homeCubeId !== null;
   const byId = new Map<number, Citizen>();
   for (const c of citizens) byId.set(c.id, c);
   const entries: ConversationBookEntry[] = [];
@@ -682,7 +711,7 @@ export function formatConversationBook(
       otherName: other ? other.name : 'مواطن غادر المملكة',
       topicAr: STRINGS.conversations.topicLabels[record.topic] ?? record.topic,
       topic: record.topic,
-      resolved: isComplaintResolved(record.topic, citizen, recordLines, employed),
+      resolved: isComplaintResolved(record.topic, citizen, recordLines, employed, housed),
       lines: recordLines,
       affinityDelta: record.affinityDelta,
     });
