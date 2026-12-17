@@ -288,10 +288,16 @@ export function buildKingdomShape(
     if (cube.row < 0 || cube.row > 11 || cube.col < 0 || cube.col > 11) continue;
     const bit = 1 << cube.col;
     if (cube.owner === 'player') land.owned[cube.row] |= bit;
-    if ((cube.owner === 'player' && cube.themeId === 'sea')
+    // V3.575: both slots — a second-slot sea and a built forest are
+    // his real land too; the visitor's terrain must not drop them.
+    if ((cube.owner === 'player'
+        && (cube.themeId === 'sea' || cube.secondThemeId === 'sea'))
       || (cube.naturalFeature === 'sea' && cube.owner !== 'player'))
       land.sea[cube.row] |= bit;
-    if (cube.naturalFeature === 'forest') land.forest[cube.row] |= bit;
+    if (cube.naturalFeature === 'forest'
+      || (cube.owner === 'player'
+        && (cube.themeId === 'forest' || cube.secondThemeId === 'forest')))
+      land.forest[cube.row] |= bit;
   }
   for (let r = 0; r < 12; r++) {
     counts[`_o${r}`] = land.owned[r];
