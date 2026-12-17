@@ -1,6 +1,6 @@
 {
- "version": "V3.749",
- "digest": "7749ebd27c79b84687410cee8ce942530685b3539c40e36fef10a7eb22cb6334",
+ "version": "V3.750",
+ "digest": "b259c6853a5b3241debe959581efa96e8884f39f99f55698f20e196166ee419f",
  "files": [
   {
    "path": "index.html",
@@ -884,7 +884,7 @@
   },
   {
    "path": "src/game/family.ts",
-   "sha256": "a8a7c8ecf146e7881ad364c7ae33b62e4150de6305a17fc24dcf87fed242b0a7"
+   "sha256": "20ffd81c772ddf632a1001b110e58483df80169cc1c9901abb7b33372fa25755"
   },
   {
    "path": "src/game/faraid.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "80f4b89c747206f293a09f96f634962cc3e63d0f1c924629d8547fb73189d241"
+   "sha256": "a3ffe286ac600b95c9396782d9c808f0fa55acc4646cb2f3b2e606adfb3156eb"
   },
   {
    "path": "src/game/visas.ts",
