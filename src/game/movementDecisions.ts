@@ -117,15 +117,35 @@ export function provinceOfCitizen(
   return provinces.find((p) => p.cubeIds.includes(citizen.homeCubeId as number)) ?? null;
 }
 
-/** Whether a province carries a trade (one of its cubes has
- *  that theme). */
+/** Whether a province carries a trade: a STANDING building of
+ *  that theme, either slot. V3.583: a degraded stopped workplace
+ *  serves nobody, so it never reads as his trade/want being met
+ *  here; a standing second-slot building is real and counts. */
 export function provinceCarriesTrade(
   province: Province,
   theme: string,
   cubes: readonly Cube[],
 ): boolean {
   const byId = new Map(cubes.map((c) => [c.id, c]));
-  return province.cubeIds.some((id) => byId.get(id)?.themeId === theme);
+  return province.cubeIds.some((id) => {
+    const cube = byId.get(id);
+    return !!cube && !cube.degraded &&
+      (cube.themeId === theme || cube.secondThemeId === theme);
+  });
+}
+
+/** Standing buildings of a theme in a province (either slot). */
+function provinceTradeCount(
+  province: Province,
+  theme: string,
+  cubes: readonly Cube[],
+): number {
+  const byId = new Map(cubes.map((c) => [c.id, c]));
+  return province.cubeIds.filter((id) => {
+    const cube = byId.get(id);
+    return !!cube && !cube.degraded &&
+      (cube.themeId === theme || cube.secondThemeId === theme);
+  }).length;
 }
 
 /** A province's spare ground, 0..1 (the room analogue). */
@@ -223,9 +243,7 @@ export function reasonToMove(
     let bestCount = 0;
     for (const p of ctx.provinces) {
       if (p.id === here.id) continue;
-      const count = p.cubeIds.filter(
-        (id) => ctx.cubes.find((c) => c.id === id)?.themeId === theme,
-      ).length;
+      const count = provinceTradeCount(p, theme, ctx.cubes);
       if (count > bestCount) {
         bestCount = count;
         best = p;
