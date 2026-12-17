@@ -4486,10 +4486,18 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       : targetThemes.join('|');
     let baseTargets = dispatchTargetsCache.get(cacheKey);
     if (!baseTargets) {
-      baseTargets = storeSlots.filter((e) => targetThemes.includes(e.themeId));
+      // V3.563: a maintenance-stopped building neither receives
+      // nor dispatches chain goods — fruit to a stopped shop and
+      // cotton to a stopped weaver only strand on its shelf, and
+      // a stopped shop sells nothing onward. Same class as
+      // V3.552-V3.562; surplus rides the warehouse overflow leg.
+      baseTargets = storeSlots.filter(
+        (e) => !e.cube.degraded && targetThemes.includes(e.themeId)
+      );
       dispatchTargetsCache.set(cacheKey, baseTargets);
     }
     for (const entry of sources) {
+      if (entry.cube.degraded) continue;
       const key = makeSlotKey(entry.cube.id, entry.slot);
       const store = storeOf(key);
       if (store[resource] <= 0) continue;
