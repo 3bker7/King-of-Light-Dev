@@ -48,6 +48,7 @@ import { wageFactorFor } from './wagePressure';
 import { applyWageTaxTransform } from './taxPolicy';
 import { computeFoodUnitCost } from './spending';
 import { ageYears } from './citizens';
+import { workingCitizenIds } from './workerCounts';
 import type { Citizen, Cube, PalaceOfPeople, PrivateAd, TaxPolicy, ThemeId } from './types';
 
 /**
@@ -128,6 +129,10 @@ function jobThemeOf(citizen: Citizen, cubeById: Map<number, Cube>): string | nul
  */
 export function measureHouseholdIncome(input: {
   members: readonly Citizen[];
+  /** V3.667: every citizen, so the registered-seat law can see a
+   *  private seat's living owner. The real caller passes it;
+   *  absent = legacy slot-theme measurement for old fixtures. */
+  citizens?: readonly Citizen[];
   cubes: readonly Cube[];
   minimumWageGold: number;
   totalMonths: number;
@@ -141,12 +146,21 @@ export function measureHouseholdIncome(input: {
   taxPolicy?: TaxPolicy;
 }): number {
   const cubeById = new Map(input.cubes.map((c) => [c.id, c]));
+  // V3.667: a wage is measured only for a registered working seat
+  // (workerCounts law, V3.611) — a fake-employer record, a crown
+  // claim on a private cube, a private second slot, the owner as
+  // his own employee, the owner's wife or a dead-employer record
+  // is paid nothing, so it measures nothing and no longer shrinks
+  // the household allowance gap.
+  const workingIds = input.citizens
+    ? workingCitizenIds(input.cubes, input.citizens, input.totalMonths)
+    : null;
   let income = 0;
   for (const m of input.members) {
     // V3.631: registered seats are adult (workerCounts law) — a
     // 14-17 job record is paid no wage and measures none.
     if (ageYears(m, input.totalMonths) < 18) continue;
-    const theme = jobThemeOf(m, cubeById);
+    const theme = workingIds && !workingIds.has(m.id) ? null : jobThemeOf(m, cubeById);
     if (theme) {
       const themeId = theme as ThemeId;
       const base = (WAGE_BY_THEME as Record<string, number>)[theme] ?? 0;
@@ -267,6 +281,7 @@ export function runLivingAllowance(input: {
     const basketGold = members.length * unitCost;
     const incomeGold = measureHouseholdIncome({
       members,
+      citizens: input.citizens,
       cubes: input.cubes,
       minimumWageGold: input.minimumWageGold,
       totalMonths: input.totalMonths,
