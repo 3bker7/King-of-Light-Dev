@@ -15,6 +15,7 @@ import { STRINGS } from './strings';
 import type {
   AdvisorAction,
   BriefLine,
+  Cube,
   PalaceOfficeTab,
   Remedy,
   ThemeId,
@@ -180,6 +181,19 @@ export function detectorRemedies(
  * overlay. Candidates are inclusion-checked, so only the remedies the
  * sentence actually names survive.
  */
+/** V3.589: a clinic counts for the remedy gate only while it
+ *  stands — a degraded stopped clinic treats nobody
+ *  (advisorClinicState, V3.542), so it must not suppress the
+ *  «العيادة» remedy link on the disease-deaths line. */
+export function hasStandingClinic(cubes: readonly Cube[]): boolean {
+  return cubes.some(
+    (c) =>
+      c.owner === 'player' &&
+      !c.degraded &&
+      (c.themeId === 'clinic' || c.secondThemeId === 'clinic')
+  );
+}
+
 export function briefingLineRemedies(
   line: BriefLine,
   opts?: { hasClinic?: boolean; focusLabelAr?: string }

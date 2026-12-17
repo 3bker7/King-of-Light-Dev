@@ -31,7 +31,11 @@ import {
 import { CHAIN_INTRO_CARDS, type AdvisorIntroCard } from '../game/chains';
 import { GRID_SIZE } from '../game/constants';
 import { STRINGS, nameOrFallbackAr } from '../game/strings';
-import { OFFICE_TAB_LABELS, briefingLineRemedies } from '../game/remedies';
+import {
+  OFFICE_TAB_LABELS,
+  briefingLineRemedies,
+  hasStandingClinic,
+} from '../game/remedies';
 import { RemedyText } from './RemedyText';
 import { computeSalaryChoiceFigures, validateWageFloorDecree } from '../game/payroll';
 import { deriveInvestmentOutlook } from '../game/privateLand';
@@ -561,13 +565,10 @@ export function AdvisorOverlay({
 
   // Actionable deep-links: whether a clinic stands decides if the
   // disease-deaths line's «العيادة» is a build remedy at all.
+  // V3.589: a degraded stopped clinic treats nobody, so it never
+  // suppresses the remedy link.
   const hasClinic = useMemo(
-    () =>
-      state.cubes.some(
-        (c) =>
-          c.owner === 'player' &&
-          (c.themeId === 'clinic' || c.secondThemeId === 'clinic')
-      ),
+    () => hasStandingClinic(state.cubes),
     [state.cubes]
   );
 
