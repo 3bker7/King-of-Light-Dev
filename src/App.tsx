@@ -622,6 +622,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       handleSetSearchOpen(true);
     }
     else if (lastPanel.kind === 'office') setOpenOfficeTab(lastPanel.tab);
+    else if (lastPanel.kind === 'palace') handleToggleKingdom();
     else {
       handleToggleCategory(lastPanel.category);
     }
@@ -803,18 +804,24 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setSearchPanelOpen(open);
   };
   const [topBarMenuOpen, setTopBarMenuOpen] = useState(false);
+  // V3.451: effective palace panel state — the kingdom summary card
+  // (legacy fallback) or the selected palace cube (crown/building).
+  const palacePanelOpen =
+    kingdomCardOpen ||
+    (selectedCubeId !== null &&
+      state.cubes.find((c) => c.id === selectedCubeId)?.themeId === 'palace');
   const [topBarMenuCloseSignal, setTopBarMenuCloseSignal] = useState(0);
   // V3.427: return button tracks every large panel, not only three.
-  const prevExtraPanelsRef = useRef({ advisorOpen: false, bankOpen: false, bourseOpen: false, settingsOpen: false, notificationsOpen: false, stockOpen: false, hudDetail: null as typeof hudDetail, marketOpen: false, embassyOpen: false, sharedOpen: false, worldMapOpen: false, designsOpen: false, searchOpen: false, searchQuery: '', officeTab: null as PalaceOfficeTab | null });
+  const prevExtraPanelsRef = useRef({ advisorOpen: false, bankOpen: false, bourseOpen: false, settingsOpen: false, notificationsOpen: false, stockOpen: false, hudDetail: null as typeof hudDetail, marketOpen: false, embassyOpen: false, sharedOpen: false, worldMapOpen: false, designsOpen: false, searchOpen: false, searchQuery: '', officeTab: null as PalaceOfficeTab | null, palaceOpen: false });
   useEffect(() => {
-    const next = { advisorOpen: advisorOverlayOpen, bankOpen: bankOverlayOpen, bourseOpen: bourseModalOpen, settingsOpen: settingsModalOpen, notificationsOpen, stockOpen, hudDetail, marketOpen: marketOverlayOpen, embassyOpen: embassyOverlayOpen, sharedOpen: sharedWorldOpen, worldMapOpen, designsOpen: designsStoreOpen, searchOpen: searchPanelOpen, searchQuery, officeTab: openOfficeTab };
+    const next = { advisorOpen: advisorOverlayOpen, bankOpen: bankOverlayOpen, bourseOpen: bourseModalOpen, settingsOpen: settingsModalOpen, notificationsOpen, stockOpen, hudDetail, marketOpen: marketOverlayOpen, embassyOpen: embassyOverlayOpen, sharedOpen: sharedWorldOpen, worldMapOpen, designsOpen: designsStoreOpen, searchOpen: searchPanelOpen, searchQuery, officeTab: openOfficeTab, palaceOpen: palacePanelOpen };
     const closed = panelJustClosed(
       { objectivesOpen: false, provincesOpen: false, openBuildCategory: null, ...prevExtraPanelsRef.current },
       { objectivesOpen: false, provincesOpen: false, openBuildCategory: null, ...next },
     );
     prevExtraPanelsRef.current = next;
     if (closed) setLastPanel(closed);
-  }, [advisorOverlayOpen, bankOverlayOpen, bourseModalOpen, settingsModalOpen, notificationsOpen, stockOpen, hudDetail, marketOverlayOpen, embassyOverlayOpen, sharedWorldOpen, worldMapOpen, designsStoreOpen, searchPanelOpen, searchQuery, openOfficeTab]);
+  }, [advisorOverlayOpen, bankOverlayOpen, bourseModalOpen, settingsModalOpen, notificationsOpen, stockOpen, hudDetail, marketOverlayOpen, embassyOverlayOpen, sharedWorldOpen, worldMapOpen, designsStoreOpen, searchPanelOpen, searchQuery, openOfficeTab, palacePanelOpen]);
   const [resetSignal, setResetSignal] = useState(0);
 
   // ── Phone panel system (owner, 2026-12-05): below the lg breakpoint
@@ -4466,6 +4473,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         designsOpen: designsStoreOpen,
         searchOpen: searchPanelOpen,
         officeTab: openOfficeTab,
+        palaceOpen: palacePanelOpen,
       }) &&
         lastPanel && (
           <button

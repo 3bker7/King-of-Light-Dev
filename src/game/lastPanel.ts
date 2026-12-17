@@ -25,6 +25,7 @@ export type LastPanel =
   | { kind: 'designs' }
   | { kind: 'search'; query: string }
   | { kind: 'office'; tab: PalaceOfficeTab }
+  | { kind: 'palace' }
   | { kind: 'build'; category: ThemeCategory };
 
 export interface PanelOpenState {
@@ -46,6 +47,7 @@ export interface PanelOpenState {
   searchOpen?: boolean;
   searchQuery?: string;
   officeTab?: PalaceOfficeTab | null;
+  palaceOpen?: boolean;
 }
 
 /**
@@ -90,6 +92,11 @@ export function panelJustClosed(
   // only leaving the overlay counts, remembering the exact tab.
   if (prev.officeTab && !next.officeTab)
     return { kind: 'office', tab: prev.officeTab };
+  // V3.451: the palace panel (crown / palace building) is a large
+  // panel too — closing it registered no return. Effective state
+  // (kingdom summary card or selected palace cube) is derived in
+  // App; here only the open->closed edge counts.
+  if (prev.palaceOpen && !next.palaceOpen) return { kind: 'palace' };
   if (
     prev.openBuildCategory !== null &&
     next.openBuildCategory !== prev.openBuildCategory
@@ -116,6 +123,7 @@ export function lastPanelLabelAr(panel: LastPanel): string {
   if (panel.kind === 'designs') return 'متجر التصاميم';
   if (panel.kind === 'search') return 'البحث';
   if (panel.kind === 'office') return 'دواوين المملكة';
+  if (panel.kind === 'palace') return 'القصر';
   return STRINGS.categories[panel.category];
 }
 
@@ -142,5 +150,6 @@ export function sideReturnVisible(
   if (panel.kind === 'designs') return !open.designsOpen;
   if (panel.kind === 'search') return !open.searchOpen;
   if (panel.kind === 'office') return !open.officeTab;
+  if (panel.kind === 'palace') return !open.palaceOpen;
   return open.openBuildCategory !== panel.category;
 }

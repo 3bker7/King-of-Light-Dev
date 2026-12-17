@@ -266,6 +266,7 @@ export const CURATED = [
   'tests/v3449-absence-private-wages-once-test.ts',
   'tests/v3449-return-search-palace-escape-test.ts',
   'tests/v3450-return-to-palace-offices-test.ts',
+  'tests/v3451-return-to-palace-panel-test.ts',
 ];
 
 function allLegacy() {

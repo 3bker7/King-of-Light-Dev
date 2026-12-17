@@ -67,7 +67,7 @@ check('return hidden while office open again',
 const app = readFileSync('src/App.tsx', 'utf8');
 check('App tracks office tab in return effect',
   app.includes('officeTab: openOfficeTab') &&
-  app.includes('openOfficeTab]);'));
+  app.includes('openOfficeTab, palacePanelOpen]);'));
 check('App passes office tab to return visibility',
   app.includes('officeTab: openOfficeTab,'));
 check('return handler reopens the same office tab',
