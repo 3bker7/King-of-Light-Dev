@@ -251,6 +251,7 @@ function currentAdvisorState(state: GameState) {
     inflationIndex: state.inflationIndex,
     citizenWealth: state.citizenWealth,
     totalMonths: state.totalMonths,
+    toolsStock: state.warehouse.tools ?? 0,
   };
 }
 

@@ -150,6 +150,8 @@ export interface AdvisorCurrentState {
   inflationIndex?: number;
   citizenWealth?: number;
   totalMonths?: number;
+  /** Live warehouse tools stock; absent ⇒ unknown, line kept. */
+  toolsStock?: number;
 }
 
 /**
@@ -208,6 +210,8 @@ export function filterStaleAdvisorLines(
       /الخزينة ممتلئة|ذهب الخزينة يفيض/.test(t)) return false;
     if (avgCitizenWealth !== null && (avgCitizenWealth >= 20 || population < 10) &&
       /جيوب المواطنين شبه فارغة|الشعب فقير/.test(t)) return false;
+    if (current.toolsStock !== undefined && Number.isFinite(current.toolsStock) &&
+      current.toolsStock > 0 && /مخزن الأدوات فارغ/.test(t)) return false;
     return true;
   });
 }
@@ -255,6 +259,18 @@ export function satisfactionCauseLine(input: {
     textAr: `رضا الشعب ${input.satisfaction}: ${worst.labelAr} ${worst.score}/100 — ${worst.adviceAr}`,
     action,
   };
+}
+
+/** Live warehouse tools stock. Last month's unmet consumables do
+ *  not prove the store is empty now — restocked tools end the
+ *  alarm. Forged/negative/non-finite reads as empty. */
+export function advisorToolsStock(
+  warehouse: Pick<Warehouse, 'tools'> | undefined
+): number {
+  const tools = warehouse?.tools;
+  return typeof tools === 'number' && Number.isFinite(tools) && tools > 0
+    ? Math.floor(tools)
+    : 0;
 }
 
 /** Days the REAL food stock feeds the people: central warehouse
@@ -963,6 +979,7 @@ export function advisorDiagnosisRouteFixView(
     inflationIndex: state.inflationIndex,
     citizenWealth: state.citizenWealth,
     totalMonths: state.totalMonths,
+    toolsStock: state.warehouse.tools ?? 0,
   });
   const gated = gateLockedAdviceLines(shown, level, isDeveloper);
   const lockedRoutes = shown.filter(
@@ -1664,7 +1681,8 @@ export function computeAdvisorBriefing(
       action: { type: 'arm_theme', themeId: 'blacksmith' },
     });
   }
-  if ((input.lastMonthStats.toolConsumablesUnmet ?? 0) > 0) {
+  if ((input.lastMonthStats.toolConsumablesUnmet ?? 0) > 0 &&
+    (!input.warehouse || advisorToolsStock(input.warehouse) <= 0)) {
     lines.push({
       severity: 'medium',
       textAr: `عدّة ناقصة ${input.lastMonthStats.toolConsumablesUnmet} — مخزن الأدوات فارغ.`,
