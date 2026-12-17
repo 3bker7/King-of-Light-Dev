@@ -25,6 +25,7 @@
  *    seizure: they take their own wealth with them.
  */
 import { ADULT_AGE_YEARS, ageYears } from './citizens';
+import { citizenHousingLabelAr } from './houses';
 import { meanNeedHistory7 } from './needs';
 import { workingCitizenIds } from './workerCounts';
 import type { BriefLine, Citizen, Cube, TaxPolicy } from './types';
@@ -253,9 +254,16 @@ export function assessHousehold(
     reasons.push({ weight: 60 - avgFood, textAr: `غذاء الأسرة ضعيف (متوسط ${Math.round(avgFood)} من ١٠٠)` });
   }
 
-  // Housing: homeless adults of THIS household.
+  // Housing: homeless adults of THIS household. V3.708: read the
+  // standing building (V3.704 law) — a standing-hotel tenant is
+  // roofed, a stale home id on a plot with no house is not.
+  // Legacy callers without cubes keep the raw-record reading.
+  const isHomeless = (c: Citizen): boolean =>
+    ctx.cubes
+      ? citizenHousingLabelAr(c, ctx.cubes) === 'بلا سكن'
+      : c.homeCubeId === null;
   const homelessShare = adults.length
-    ? adults.filter((c) => c.homeCubeId === null).length / adults.length
+    ? adults.filter(isHomeless).length / adults.length
     : 0;
   score -= homelessShare * 18;
   if (homelessShare > 0) {
