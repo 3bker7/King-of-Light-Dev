@@ -156,7 +156,9 @@ export function BoursePanel({
           </p>
           {isWorldBourse && (
             <p className="text-[10px] font-bold text-[#14524A] tabular-nums-latin">
-              السوق المشترك مفتوح: إيداع لحد 7500 فضة و240 وحدة بضاعة في اليوم بعمولة 5%، وتقدر تنشر وتشتري وتسحب وتحصّل.
+              السوق المشترك مفتوح: 7500 فضة، 240 وحدة، عمولة 5%.
+              <br />
+              تنشر وتشتري وتسحب وتحصّل.
             </p>
           )}
           {isWorldBourse && (

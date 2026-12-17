@@ -1,6 +1,6 @@
 {
- "version": "V3.504",
- "digest": "eb027328ccb6201ee6e2b5196455358b446816fb253e8f77a71ef5a6f94164d4",
+ "version": "V3.505",
+ "digest": "df25cceebc9fcac309f1849fc3ffdea5d81561e994668e880d463473f3a736fe",
  "files": [
   {
    "path": "index.html",
@@ -512,7 +512,7 @@
   },
   {
    "path": "src/components/BankOverlay.tsx",
-   "sha256": "dba44e11998e91871de9ccfb09385febb77a1387f31e7f8bbdc9655a94080448"
+   "sha256": "1c3db9232484eba7737bb4afc4f4619e39fdb92b386975177009ea866eada1b8"
   },
   {
    "path": "src/components/BootFirstScreen.tsx",
@@ -520,7 +520,7 @@
   },
   {
    "path": "src/components/BoursePanel.tsx",
-   "sha256": "1dc4d82a76527c04abc22a9a9b2eac9753ebb077725aa02d61d16b8c3751d40a"
+   "sha256": "56b9d48790acaee91fb8e1b4d6caebe553c3f3441129b8772b2cb5c2ff6715bc"
   },
   {
    "path": "src/components/BuildDock.tsx",
@@ -596,7 +596,7 @@
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
-   "sha256": "2ea0dc67d8aff6df9d097579c15d0800fcafe5b42073fa0077ff94b9e860a043"
+   "sha256": "3af1b1c2ffd5c7619861e81ac65dd4f459f28425a480bd02725532b1b131804e"
   },
   {
    "path": "src/components/PrayerBanner.tsx",
@@ -740,7 +740,7 @@
   },
   {
    "path": "src/game/bankView.ts",
-   "sha256": "4c90235863e86b1a76e95ac379ac88024188040153c47465dc71d049fba5d305"
+   "sha256": "8e2b7d362ed67c281ee5889659a8d968a2049e2de132749e6a87d6d416761f2f"
   },
   {
    "path": "src/game/bourseView.ts",
@@ -940,11 +940,11 @@
   },
   {
    "path": "src/game/houses.ts",
-   "sha256": "b80719a6947094b347e5949b101cee6a9fb4a0531f739a0c5fa1636899f0569b"
+   "sha256": "17e235f8a88ca5773ca79a012d85f50cb4769a755e6a78f4c7de8ea83a4f88a5"
   },
   {
    "path": "src/game/housingOffice.ts",
-   "sha256": "f1fcbfc61c5a8134bbf52c04172c8cb17c76887b867003554ee0842d43c4c51b"
+   "sha256": "838b9a031a9228cbb4049425805775e321864dcadf8405f215f36ed15ad3e466"
   },
   {
    "path": "src/game/hudDetails.ts",
@@ -1008,7 +1008,7 @@
   },
   {
    "path": "src/game/kingsCoin.ts",
-   "sha256": "e93962556e4062b87e2caac66b57c22af5c2c82ce768074a5a5e91ce87499e7b"
+   "sha256": "218649662dd807df8c2fbf6b51dba4b21eb1ee82dfb2a0bfb7048db6bac207d4"
   },
   {
    "path": "src/game/laborOffice.ts",
@@ -1120,7 +1120,7 @@
   },
   {
    "path": "src/game/mizanDetectors.ts",
-   "sha256": "a41b990ce2b7984b6c08a511306e921027556d3071ffa37eeac10a14f35a1b19"
+   "sha256": "10350a60fb18173009b4131bb8f7690fcbf3a354ff5d22b910b3da3122f29ede"
   },
   {
    "path": "src/game/mizanGauges.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "7d39f8781d7bce2b49b78008c3bc87e8fcf5f4d288a7485d769787e79cf60334"
+   "sha256": "33da2c36ada9e5f990e15592b891dcfe78d605e64c67676bc7189a1e0f2f25ed"
   },
   {
    "path": "src/game/visas.ts",

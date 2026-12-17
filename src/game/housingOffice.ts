@@ -604,7 +604,7 @@ export function runHousingOffice(
         id: `fax-housing-${totalMonths}`,
         month: totalMonths,
         office: 'housing',
-        textAr: `مكتب الإسكان: ${n} أسرة تنتظر سكناً منذ ${m} شهر — يُنصح ببناء بيوت جديدة`,
+        textAr: `إسكان: ${n} أسرة تنتظر ${m} شهر`,
         actionThemeId: 'house',
         status: 'unread',
       });

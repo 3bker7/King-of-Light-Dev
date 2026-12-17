@@ -663,7 +663,7 @@ export function missionOffersOpen(coin: KingsCoinState): { open: boolean; reason
   if (!coin.unlocked) return { open: false, reasonAr: 'عملة الملك لم تُفتح بعد — تُفتح حين تقوم القرية' };
   const free = Math.max(0, coin.missionFundSilver - coin.milestoneSilver);
   if (free < coin.priceSilver) {
-    return { open: false, reasonAr: 'صندوق المهام لا يغطي مكافأة جديدة الآن — العروض متوقفة حتى يتدفق الصندوق' };
+    return { open: false, reasonAr: 'صندوق المهام ناقص — العروض متوقفة' };
   }
   if (coverageB(coin.reserveSilver, coin.coinCents, coin.priceSilver) < 1) {
     return { open: false, reasonAr: 'تغطية العملة دون الكاملة — الإصدار متوقف حتى تتعافى' };

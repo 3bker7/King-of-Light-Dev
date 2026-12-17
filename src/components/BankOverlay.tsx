@@ -125,14 +125,14 @@ export function BankOverlay({
     ? staleCollateralReason
     : selectedCollateral.length === 0
       ? eligibleCubes.length === 0
-        ? 'مفيش أرض ملكك فاضية من الرهن وتنفع للرهن دلوقتي — اشتري أرض أو حرّر أرض مرهونة الأول.'
+        ? 'مفيش أرض تنفع للرهن — اشتري أو حرّر أرض.'
         : `اختار أرض للرهن قيمتها ${effectivePrincipal} ذهب على الأقل الأول.`
       : collateralTotalValue < effectivePrincipal
-        ? `قيمة الأرض المختارة ${collateralTotalValue} ذهب، والقرض ${effectivePrincipal} ذهب — ناقص رهن بقيمة ${effectivePrincipal - collateralTotalValue} ذهب، اختار أرض تانية أو قلّل القرض.`
+        ? `الرهن ${collateralTotalValue}، القرض ${effectivePrincipal} ذهب — ناقص ${effectivePrincipal - collateralTotalValue}`
         : palaceGold < effectivePrincipal
           ? palaceGold >= MIN_LOAN
-            ? `ذهب قصر الشعب ${palaceGold} ذهب، والقرض ${effectivePrincipal} ذهب — ناقص ${effectivePrincipal - palaceGold} ذهب، قلّل القرض لـ${palaceGold} ذهب أو استنى ذهب القصر يزيد.`
-            : `ذهب قصر الشعب ${palaceGold} ذهب، وأقل قرض حسن ${MIN_LOAN} ذهب — استنى ذهب القصر يزيد ${MIN_LOAN - palaceGold} ذهب على الأقل.`
+            ? `ذهب القصر ${palaceGold}، القرض ${effectivePrincipal} — ناقص ${effectivePrincipal - palaceGold} ذهب`
+            : `ذهب القصر ${palaceGold}، أقل قرض ${MIN_LOAN} — ناقص ${MIN_LOAN - palaceGold}`
           : null;
 
   const handleToggleCube = (cid: number) => {
@@ -201,7 +201,7 @@ export function BankOverlay({
                 قصر الشعب وبنك الشعب
               </h3>
               <p className="text-xs text-[#6F5C43]">
-                قرض حسن من قصر الشعب برهن أرض، واستصناع بناء من بنك الشعب
+                قرض برهن أرض، واستصناع بناء
               </p>
             </div>
           </div>
@@ -268,7 +268,7 @@ export function BankOverlay({
               <div className="p-3 rounded-xl bg-[#F7EED8] border border-[#DFC996] space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="font-extrabold text-[#2B2118] text-xs">
-                    قرض قائم من قصر الشعب — ترد أصله بس، من غير أي زيادة
+                    قرض قائم — أصل بس، بلا زيادة
                   </span>
                   {/* Warning Pips for Missed Count */}
                   <div className="flex items-center gap-1.5">
@@ -442,7 +442,7 @@ export function BankOverlay({
 
                   {eligibleCubes.length === 0 ? (
                     <p className="text-[11px] text-[#8E2A1F] font-bold p-2 rounded-lg bg-[#FBE2DF] border border-[#E5ABA3]">
-                      مفيش أرض ملكك فاضية من الرهن وتنفع للرهن دلوقتي — اشتري أرض أو حرّر أرض مرهونة الأول.
+                      مفيش أرض تنفع للرهن — اشتري أو حرّر أرض.
                     </p>
                   ) : (
                     <div className="max-h-32 overflow-y-auto p-1.5 rounded-lg bg-[#FAF4E4] border border-[#DFC996] grid grid-cols-2 sm:grid-cols-3 gap-1.5">
@@ -491,7 +491,9 @@ export function BankOverlay({
                 </div>
 
                 <p className="text-[11px] font-bold text-[#6F5C43] leading-relaxed">
-                  المصدر: ذهب قصر الشعب، والسداد يرجع لقصر الشعب — بنك الشعب مش مصدر القرض الحسن. قيمة الرهن أرض ومبنى مع بعض، ولو اتعثرت 3 مرات البيع بنفس القيمة بسعر يوم البيع، والفائض يفضل لك وأي عجز على قصر الشعب.
+                  قيمة الرهن أرض ومبنى مع بعض.
+                  <br />
+                  البيع بنفس القيمة بسعر يوم البيع.
                 </p>
 
                 {/* Submit button */}
@@ -565,10 +567,7 @@ export function BankOverlay({
                   </span>
                 </div>
                 <p className="text-[#6F5C43] font-bold text-[11px] leading-relaxed">
-                  البنك يبني لك المبنى ويتحمل خطر عدم التسليم. بعد التسليم يملكه
-                  ويبيعه لك بثمن مؤجل: تكلفة البناء + ربح معروف من الأول. الثمن
-                  ما يزيدش بالتأخير أبدًا، ولو البناء ما اتسلمش الخسارة على
-                  البنك. ولو ضاقت بيك، الأقساط تتأجل من غير زيادة.
+                  البنك يبني ويتحمل خطر التسليم. الثمن ثابت، بلا زيادة تأخير.
                 </p>
                 {/* شروط الاستصناع (قرار المالك 2026-11-30): ستة شروط من
                     حالة المملكة الحقيقية — تُعرض بأرقامها كما هي. */}
@@ -590,7 +589,7 @@ export function BankOverlay({
                   return (
                     <div className="rounded-lg bg-[#F7EED8] px-2.5 py-2 space-y-1 text-[11px] font-bold text-[#6F5C43] leading-relaxed">
                       <div className="font-black text-[#2B2118]">شروط الاستصناع — مش سهلة:</div>
-                      {row(null, `١) تدفع ${ISTISNA_SELF_CONTRIBUTION_PERCENT}٪ من تكلفة البناء من مالك الأول — مفيش تمويل كامل`)}
+                      {row(null, `١) تدفع ${ISTISNA_SELF_CONTRIBUTION_PERCENT}٪ من مالك الأول`)}
                       {row(
                         state.arrears <= 0 && ist.deferredDue <= 0 && ist.status !== 'frozen',
                         state.arrears > 0
@@ -604,21 +603,21 @@ export function BankOverlay({
                       {row(
                         income > 0,
                         income > 0
-                          ? `٣) دخل الشهر اللي فات ${income} ذهب، يكفي قسط لحد ${Math.floor(income / ISTISNA_COVERAGE_MULTIPLE)} ذهب في الشهر (أمان ×${ISTISNA_COVERAGE_MULTIPLE})`
+                          ? `٣) دخلك ${income}، قسط لحد ${Math.floor(income / ISTISNA_COVERAGE_MULTIPLE)} (أمان ×${ISTISNA_COVERAGE_MULTIPLE})`
                           : '٣) لسه مفيش دخل مسجل — اثبت دخل شهر كامل الأول'
                       )}
-                      {row(null, '٤) البناء لحاجة حقيقية أو شغل يدر دخل — مش زينة، والأرض ما بتستصنعش')}
+                      {row(null, '٤) بناء لشغل يدر دخل، مش أرض')}
                       {row(
                         null,
                         Number.isFinite(tierCap)
-                          ? `٥) دفعت ${ist.settledContracts} عقد كامل — حد التمويل دلوقتي ${tierCap} ذهب، وكل دفع كامل يرفعه`
-                          : `٥) دفعت ${ist.settledContracts} عقد كامل — وصلت أعلى حد، ويحدك مال البنك ودخلك بس`
+                          ? `٥) دفعت ${ist.settledContracts} عقد — حدك ${tierCap} ذهب`
+                          : `٥) دفعت ${ist.settledContracts} عقد — أعلى حد`
                       )}
                       {row(
                         null,
                         pledgeCube && pledgeCube.themeId
-                          ? `٦) «${STRINGS.themes[pledgeCube.themeId].name}» مرهون دلوقتي (قيمته ${buildingMarketValue(pledgeCube.themeId, state.prices)} ذهب) — لو اتعثرت يتباع بسعر السوق والباقي يرجع لك`
-                          : `٦) أي تمويل أصله فوق ${ISTISNA_COLLATERAL_THRESHOLD_GOLD} ذهب يرهن أصل قائم — لو اتعثرت يتباع بسعر السوق والباقي يرجع لك`
+                          ? `٦) «${STRINGS.themes[pledgeCube.themeId].name}» مرهون (${buildingMarketValue(pledgeCube.themeId, state.prices)} ذهب)`
+                          : `٦) فوق ${ISTISNA_COLLATERAL_THRESHOLD_GOLD} ذهب يرهن أصل`
                       )}
                     </div>
                   );
@@ -660,9 +659,7 @@ export function BankOverlay({
                       <span className="tabular-nums-latin text-[#2B2118] font-black">{marginPct}٪، مبلغ معروف عند التعاقد</span>
                     </div>
                     <p className="leading-relaxed">
-                      لو بنيت ومالك ما كفاش، البنك ممكن يستصنع الباقي لو
-                      شروطه اتحققت. هيظهر لك مصدر كل مبلغ وربحه، أو سبب
-                      الرفض، في رسالة البناء.
+                      مالك ناقص؟ البنك يستصنع الباقي بشروطه.
                     </p>
                   </div>
                 ) : (

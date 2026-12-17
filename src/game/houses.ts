@@ -149,7 +149,7 @@ export function peopleHouseView(
     page,
     pageCount,
     pageSize,
-    rangeAr: `عرض ${from}–${to} من ${filtered.length} (كل الشعب ${citizens.length}) — صفحة ${page + 1} من ${pageCount}`,
+    rangeAr: `عرض ${from}–${to}/${filtered.length} — صفحة ${page + 1}/${pageCount}`,
   };
 }
 
@@ -200,7 +200,7 @@ export function capacityStop(args: {
   if (legacyRoomUnits <= 0) {
     return {
       binding: 'legacy600', physicalRoomUnits, legacyRoomUnits,
-      reasonAr: `وقف عند حد العدد القديم ${LEGACY_PER_GOOD_LIMIT} وحدة من ${phys.nameAr} — ده مش امتلاء: لسه في ${facilityAr} مكان لـ${physicalRoomUnits} وحدة ضمن ${capacity.weightGrams / 1000} كيلو/${capacity.volumeMl / 1000} لتر`,
+      reasonAr: `حد قديم ${LEGACY_PER_GOOD_LIMIT} ${phys.nameAr} — فاضي ${physicalRoomUnits} وحدة`,
     };
   }
   return { binding: null, physicalRoomUnits, legacyRoomUnits, reasonAr: '' };
@@ -274,7 +274,7 @@ export function shopHouseView(args: {
       running: ledgerLine(args.cube.privateBooks),
       lastMonth: args.cube.privateBooksLastMonth ? ledgerLine(args.cube.privateBooksLastMonth) : null,
       sourceAr: isPrivate
-        ? 'الدفتر من صفقات حقيقية بس: مبيعات الجملة والتجزئة، ناقص المشتريات والأجور والصيانة والضريبة.'
+        ? 'الدفتر: مبيعات ناقص مشتريات وأجور وصيانة وضريبة.'
         : 'محل الملك: مبيعاته تدخل الخزينة على طول، مفيش دفتر ربح خاص.',
     },
   };
@@ -445,11 +445,11 @@ export function warehouseHouseView(args: {
     // gold-ledger line. A cross-owner leg settles its frozen goods
     // price only; an internal leg is free. Say exactly that.
     transportCostAr: shipments.length === 0
-      ? 'مفيش شحنات ماشية دلوقتي. نقل البضاعة جوه ملك صاحبها من غير تمن، وتكلفة الرحلة المحسوبة حصة أجر الحمّال بس ومش بتتخصم لوحدها.'
-      : `تكلفة رحلات الشحنات دي محسوبة ${totalCost} فضة — دي حصة أجر الحمّال للرحلة، مش بتتخصم لوحدها من الخزينة ولا من صاحب البضاعة ومش بتظهر سطر لوحدها في دفتر الذهب. النقل جوه ملك صاحب واحد من غير تمن، وشحنة البيع بين مالكين بيتدفع تمن بضاعتها المتفق عليه بس.`,
+      ? 'لا شحنات ماشية. النقل لصاحبه بلا تمن.'
+      : `تكلفة الرحلات ${totalCost} فضة — حصة أجر الحمّال، بلا خصم منفصل.`,
     surplusExitOnly,
     surplusAr: surplusExitOnly
-      ? 'فوق السعة: خروج بس لحد ما يرجع جوه 40 كيلو/80 لتر، ومفيش حاجة بتتصادر.'
+      ? 'فوق السعة: خروج بس، بلا مصادرة.'
       : 'جوه السعة: الدخول والخروج بحد الوزن والحجم معًا.',
     ownerShopKeys: ownerShops.map((s) => s.key),
     ownerShopsAr: ownerShops.length > 0
@@ -595,11 +595,11 @@ export function bourseHouseView(args: {
     ? `سبب الحركة المسجل: ${args.marketStoryAr}`
     : !recorded
       ? 'لا حركة مسجلة بعد — لا سبب مخترع'
-      : `سبب الحركة من صفقات مسجلة: طلب شراء ${args.dailyBought} وعرض بيع ${args.dailySold} اليوم، وحجم صفقات حقيقية ${volumeToday} وحدة، وضغط لحظي ${Math.round(args.livePressure * 100) / 100} فضة${diff !== 0 ? ` — السعر ${diff > 0 ? 'صعد' : 'هبط'} ${Math.abs(diff)} فضة عن إغلاق أمس` : ' — السعر ثابت عن إغلاق أمس'}`;
+      : `طلب ${args.dailyBought}، عرض ${args.dailySold}، حجم ${volumeToday} وحدة`;
   return {
     lastDealAr: last
-      ? `آخر صفقة لحظية: ${last.qty} وحدة بسعر ${last.unitPriceSilver} فضة للوحدة (إجمالي ${last.priceSilver} فضة) — ${last.sourceAr}، يوم ${last.day}، إيصال #${last.seq} ${last.hash.slice(0, 8)}`
-      : 'لا صفقة مسجلة بعد لهذه السلعة — أول صفقة حقيقية تصدر إيصالها في نفس الثانية',
+      ? `آخر صفقة: ${last.qty}×${last.unitPriceSilver} فضة، يوم ${last.day}`
+      : 'لا صفقة مسجلة بعد لهذه السلعة',
     volumeAr: `حجم صفقات حقيقية اليوم: ${volumeToday} وحدة (طلب ${args.dailyBought} / عرض ${args.dailySold})`,
     offersQty,
     offersAr: offersQty > 0

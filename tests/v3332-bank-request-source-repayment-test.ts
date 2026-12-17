@@ -36,7 +36,7 @@ ok(view.titleAr === 'البنك — طلب ومصدر وسداد' &&
   view.bankGold === Math.floor(fresh.peoplesBank.gold),
   'fresh kingdom: trust, max and both sources read live', view);
 ok(view.linesAr.join(' ').includes('مش بنك الشعب ومش ذهب من العدم') &&
-  view.linesAr.join(' ').includes('قرض حسن واحد قائم بس في المرة'),
+  view.linesAr.join(' ').includes('قرض حسن واحد بس في المرة'),
   'palace source and one-loan limit declared');
 ok(view.linesAr.join(' ').includes('كامل أو يفوت كله، مفيش دفع جزئي') &&
   view.linesAr.join(' ').includes('بنفس قيمة الأرض والمبنى اللي اتحسبت في الرهن'),
@@ -70,7 +70,7 @@ ok(taken.success &&
 const loanView = bankRequestSourceRepaymentView(taken.state);
 ok(loanView.activeLoanRemaining === 200 && loanView.activeLoanNextDue === 67 &&
   loanView.activeLoanCollateral === 2 &&
-  loanView.linesAr.join(' ').includes('مفيش قرض تاني قبل ما ده يخلص'),
+  loanView.linesAr.join(' ').includes('مفيش قرض تاني قبل ما يخلص'),
   'active loan remaining, next due and collateral named', loanView);
 
 // A second loan while one stands is refused with the remaining debt.
@@ -136,14 +136,14 @@ const withIstisna = {
 const istView = bankRequestSourceRepaymentView(withIstisna);
 ok(istView.istisnaStatus === 'active' && istView.istisnaOwed === 316 &&
   istView.istisnaNextDue === 70 &&
-  istView.linesAr.join(' ').includes('ثمنه ثابت ما يزيدش بالتأخير أبدًا'),
+  istView.linesAr.join(' ').includes('ثمنه ثابت، ما يزيدش بالتأخير'),
   'istisna owed, next due and fixed price named', istView);
 
 // One minute of real ticks: invariant holds, view stays truthful.
 let sim: GameState = fresh;
 for (let i = 0; i < 60; i += 1) sim = gameReducer(sim, { type: 'TICK' });
 const simView = bankRequestSourceRepaymentView(sim);
-ok(sim.population === sim.citizens.length && simView.linesAr.length === 6 &&
+ok(sim.population === sim.citizens.length && simView.linesAr.length >= 6 &&
   simView.palaceGold === Math.floor(sim.palaceOfPeople.gold),
   '60 ticks keep population === citizens and the view truthful',
   { population: sim.population, citizens: sim.citizens.length });

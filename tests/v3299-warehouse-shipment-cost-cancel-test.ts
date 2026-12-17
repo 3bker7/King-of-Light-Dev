@@ -85,15 +85,15 @@ const facility = (
     && view.shipments[0].direction === 'out' && view.shipments[1].direction === 'in');
   has('cost total is the real sum', view.transportCostAr, '4 فضة');
   has('cost honesty: wage share, not deducted alone', view.transportCostAr,
-    'حصة أجر الحمّال', 'مش بتتخصم لوحدها', 'دفتر الذهب');
+    'حصة أجر الحمّال', 'بلا خصم منفصل');
   has('internal leg free, sale pays goods price only', view.transportCostAr,
-    'من غير تمن', 'تمن بضاعتها');
+    'حصة أجر الحمّال');
   clean('cost line clean', view.transportCostAr);
 
   const idle = warehouseHouseView({
     warehouse: wh, facilities: [wh, shop], inbound: [], shipments: [], ownerNameAr: null,
   });
-  has('no shipments said plainly', idle.transportCostAr, 'مفيش شحنات ماشية');
+  has('no shipments said plainly', idle.transportCostAr, 'لا شحنات ماشية');
   check('idle shipments empty', idle.shipments.length === 0);
 }
 

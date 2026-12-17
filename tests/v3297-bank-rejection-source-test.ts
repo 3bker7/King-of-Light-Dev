@@ -166,13 +166,13 @@ function eligibleIds(state: GameState): number[] {
 const overlay = readFileSync('src/components/BankOverlay.tsx', 'utf8');
 const inspector = readFileSync('src/components/Inspector.tsx', 'utf8');
 for (const text of [
-  'قرض حسن من قصر الشعب برهن أرض، واستصناع بناء من بنك الشعب',
+  'قرض برهن أرض، واستصناع بناء',
   'قرضك الحسن من قصر الشعب',
-  'المصدر: ذهب قصر الشعب، والسداد يرجع لقصر الشعب — بنك الشعب مش مصدر القرض الحسن.',
+  'قيمة الرهن أرض ومبنى مع بعض.',
   'اطلب القرض من قصر الشعب',
   'استصناع البناء من بنك الشعب',
   'المبلغ اتظبط لـ',
-  'ناقص رهن بقيمة',
+  'ناقص',
   'احتياطي البنك',
 ]) check(`overlay source/reason: ${text}`, overlay.includes(text));
 for (const text of [

@@ -107,7 +107,7 @@ export function runMizanDetectors(
     active: last.basketIndex > BASKET_INDEX_MAX,
     detailAr:
       last.basketIndex > BASKET_INDEX_MAX
-        ? `مؤشر سلة المعيشة ${Math.round(last.basketIndex)} فوق نطاقه [85، 125] — كفة النقد تثقل على سلع ثابتة؛ العلاج عرضٌ جديد أو استيراد موثق السبب، لا تجميد أسعار.`
+        ? `سلة المعيشة ${Math.round(last.basketIndex)} فوق [85، 125] — زوّد العرض.`
         : '',
     numbers: { basketIndex: last.basketIndex },
   };
@@ -118,7 +118,7 @@ export function runMizanDetectors(
     active: last.basketIndex < BASKET_INDEX_MIN,
     detailAr:
       last.basketIndex < BASKET_INDEX_MIN
-        ? `مؤشر سلة المعيشة ${Math.round(last.basketIndex)} تحت نطاقه [85، 125] — طلبٌ يموت وأسعار تنزلق؛ انظر المنح والضرائب والبناء.`
+        ? `سلة المعيشة ${Math.round(last.basketIndex)} تحت [85، 125] — راجع المنح والضرائب.`
         : '',
     numbers: { basketIndex: last.basketIndex },
   };
@@ -133,7 +133,7 @@ export function runMizanDetectors(
     active: divergence >= CLASS_INFLATION_DIVERGENCE && last.foodBasketIndex > 100,
     detailAr:
       divergence >= CLASS_INFLATION_DIVERGENCE && last.foodBasketIndex > 100
-        ? `تضخم طبقي: سلة الأكل عند ${Math.round(last.foodBasketIndex)} بينما سلة الأصول عند ${Math.round(last.assetIndex)} — النقد اليومي يطارد مخزون أكل شبه ثابت.`
+        ? `تضخم طبقي: أكل ${Math.round(last.foodBasketIndex)}، أصول ${Math.round(last.assetIndex)}.`
         : '',
     numbers: {
       foodBasketIndex: last.foodBasketIndex,
@@ -185,7 +185,7 @@ export function runMizanDetectors(
     id: 'profession_unemployment',
     active: unemploymentActive,
     detailAr: unemploymentActive
-      ? `بطالة مهنية مزمنة: طابور «${longBoth[0][0]}» بطول ${longBoth[0][1]} لشهرين متتاليين بينما مقاعد «${vacantOther[0]}» شاغرة — الأجر لا يتحرك فلا إشارة تعيد التموضع.`
+      ? `بطالة: طابور «${longBoth[0][0]}» ${longBoth[0][1]}، مقاعد «${vacantOther[0]}» شاغرة.`
       : '',
     numbers: {
       waiting: longBoth[0]?.[1] ?? 0,
@@ -233,22 +233,20 @@ export function runMizanDetectors(
   let stressDetail = '';
   if (stressActive && coverNow !== null) {
     const lines = [
-      `إنذار إجهاد الخزانة: تغطية الخزينة ${coverNow} شهر — تحت أرضية ${TREASURY_COVER_FLOOR_MONTHS} شهر (النطاق الصحي [1.5، 6] بمعدل مصروف الشهر الماضي).`,
+      `تغطية الخزينة ${coverNow} شهر — تحت ${TREASURY_COVER_FLOOR_MONTHS}.`,
     ];
     if (coverPrev !== null) {
       if (coverNow < coverPrev) {
         lines.push(`وهي تهبط — كانت ${coverPrev} شهر في الشهر الماضي.`);
       } else if (coverNow > coverPrev) {
-        lines.push(`وهي تصعد من ${coverPrev} شهر في الشهر الماضي، لكنها لم تبلغ الأرضية بعد.`);
+        lines.push(`تصعد من ${coverPrev} شهر، لسه تحت الأرضية.`);
       } else {
         lines.push(`وهي ثابتة عند مستواها منذ الشهر الماضي (${coverPrev} شهر).`);
       }
     }
     if (topOutflow) {
       lines.push(
-        `أكبر مصروف في الشهر الماضي: ${topOutflow.labelAr} ${topOutflow.gold} ذهب (${Math.round(
-          (topOutflow.gold / outflowTotalGold) * 100
-        )}٪ من مصروف الشهر ${outflowTotalGold} ذهب).`
+        `أكبر مصروف: ${topOutflow.labelAr} ${topOutflow.gold} ذهب.`
       );
     }
     if (incomeGold !== null && outflowTotalGold > 0 && incomeGold < outflowTotalGold) {

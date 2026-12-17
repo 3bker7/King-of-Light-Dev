@@ -831,7 +831,7 @@ export function PalaceOfficesOverlay({
                 </p>
                 {holdersByTheme.length === 0 ? (
                   <p className="text-[11px] text-[#8A7759]">
-                    لم يُعيَّن عمال بعد — المطابقة شغالة كل يوم وآخر الشهر لما يتوفر مكان وباحث.
+                    لا عمال بعد — المطابقة يوميًا وشهريًا.
                   </p>
                 ) : (
                   <div className="grid grid-cols-2 gap-1.5">
@@ -1222,7 +1222,7 @@ export function PalaceOfficesOverlay({
                   </p>
                 ) : visaApplicants.length === 0 ? (
                   <p className="text-[11px] text-[#8A7759]">
-                    لا يوجد مواطنون مؤهلون للسفر هذا الشهر أو لا توجد مملكة مجاورة بسمعة أعلى بـ 15 نقطة على الأقل ضمن مسافة 6 خطوات.
+                    لا مؤهلين، أو لا جارة بسمعة +15 ضمن 6.
                   </p>
                 ) : (
                   <div className="space-y-1.5">

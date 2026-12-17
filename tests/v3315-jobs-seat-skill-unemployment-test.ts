@@ -164,7 +164,7 @@ function citizen(over: Partial<Citizen>): Citizen {
     && panel.includes('const workerCounts = jobsView.counts'),
     'labor tab reads the one view, its CVs and its counts');
   ok(!panel.includes('يجري التوزيع في مطلع كل شهر')
-    && panel.includes('المطابقة شغالة كل يوم وآخر الشهر'),
+    && panel.includes('المطابقة يوميًا وشهريًا'),
     'month-start-only distribution wording fixed');
 }
 

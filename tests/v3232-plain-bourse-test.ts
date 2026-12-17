@@ -30,7 +30,7 @@ for (const s of [
 ]) ok(storyBlock.includes(s), `plain market-story string: ${s}`);
 
 // Truthful closed shared market, in both the panel and the explainer.
-ok(panel.includes('السوق المشترك مفتوح: إيداع لحد 7500 فضة و240 وحدة بضاعة في اليوم بعمولة 5%، وتقدر تنشر وتشتري وتسحب وتحصّل.'),
+ok(panel.includes('السوق المشترك مفتوح: 7500 فضة، 240 وحدة، عمولة 5%.'),
   'panel says shared market open with daily cap and fee');
 ok(strings.includes('سوق مفتوح بين ممالك لاعبين حقيقيين') && strings.includes('7500 فضة و240 وحدة بضاعة في اليوم بعمولة إيداع 5%'),
   'world-market explainer says the same');
