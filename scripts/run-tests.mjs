@@ -269,6 +269,7 @@ export const CURATED = [
   'tests/v3451-return-to-palace-panel-test.ts',
   'tests/v3452-search-no-crown-landmarks-test.ts',
   'tests/v3453-return-press-escape-root-test.ts',
+  'tests/v3454-offices-close-returns-palace-test.ts',
 ];
 
 function allLegacy() {

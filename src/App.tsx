@@ -615,7 +615,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setSearchQuery(target.query);
       handleSetSearchOpen(true);
     }
-    else if (target.kind === 'office') setOpenOfficeTab(target.tab);
+    else if (target.kind === 'office') {
+      officeReturnToPalaceRef.current = false;
+      setOpenOfficeTab(target.tab);
+    }
     else if (target.kind === 'palace') handleToggleKingdom();
     else {
       handleToggleCategory(target.category);
@@ -804,6 +807,19 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     kingdomCardOpen ||
     (selectedCubeId !== null &&
       state.cubes.find((c) => c.id === selectedCubeId)?.themeId === 'palace');
+  // V3.454 Instinct V3.452: «إغلاق» inside the offices closed the
+  // offices AND the palace — opening offices puts the scene card
+  // away (V3.437), but closing them reopened nothing. Offices
+  // opened from the palace return to the palace on close; offices
+  // opened without it (advisor, side return) close to the scene.
+  const officeReturnToPalaceRef = useRef(false);
+  const closeOffices = () => {
+    setOpenOfficeTab(null);
+    if (officeReturnToPalaceRef.current) {
+      officeReturnToPalaceRef.current = false;
+      handleToggleKingdom();
+    }
+  };
   const [topBarMenuCloseSignal, setTopBarMenuCloseSignal] = useState(0);
   // V3.427: return button tracks every large panel, not only three.
   const prevExtraPanelsRef = useRef({ advisorOpen: false, bankOpen: false, bourseOpen: false, settingsOpen: false, notificationsOpen: false, stockOpen: false, hudDetail: null as typeof hudDetail, marketOpen: false, embassyOpen: false, sharedOpen: false, worldMapOpen: false, designsOpen: false, searchOpen: false, searchQuery: '', officeTab: null as PalaceOfficeTab | null, palaceOpen: false });
@@ -2265,7 +2281,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       } else if (bankOverlayOpen) {
         setBankOverlayOpen(false);
       } else if (openOfficeTab !== null) {
-        setOpenOfficeTab(null);
+        closeOffices();
       } else if (bulkBuyMode) {
         setBulkBuyMode(false);
         setBulkSelectedCubeIds([]);
@@ -2972,6 +2988,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
 
   // Element 7 & 9: Housing fax "ابنِ بيتاً" CTA -> close overlay, open/pulse house card (no arming; or show material card), focus land
   const handleBuildHouseFromFax = () => {
+    officeReturnToPalaceRef.current = false;
     setOpenOfficeTab(null);
     setSelectedCubeId(null);
     setSelectedCitizenId(null);
@@ -3382,6 +3399,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setPulsingTheme(null);
       setOpenBuildCategory(action.category ?? CATEGORY_ORDER[0]);
     } else if (action.type === 'open_office') {
+      officeReturnToPalaceRef.current = palacePanelOpen;
       setOpenOfficeTab(action.tab);
     } else if (action.type === 'open_objectives') {
       setObjectivesOpen(true);
@@ -4161,6 +4179,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setBourseModalOpen(false);
     setShowLevel2Modal(false);
     setShowLevel3Modal(false);
+    officeReturnToPalaceRef.current = false;
     setOpenOfficeTab(null);
     setBankOverlayOpen(false);
     setAdvisorOverlayOpen(false);
@@ -4219,6 +4238,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       setBourseModalOpen(false);
       setShowLevel2Modal(false);
       setShowLevel3Modal(false);
+      officeReturnToPalaceRef.current = false;
       setOpenOfficeTab(null);
       setBankOverlayOpen(false);
       setAdvisorOverlayOpen(false);
@@ -4860,6 +4880,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           // V3.437 Instinct: housing chip twice landed on treasury —
           // close the scene card on every size so the offices overlay
           // is the only layer and its queue is what the player sees.
+          // V3.454: remember the palace behind it so closing the
+          // offices returns there instead of dropping to the map.
+          officeReturnToPalaceRef.current = palacePanelOpen;
           closeScenePanels();
           setOpenOfficeTab(tab);
         }}
@@ -4911,8 +4934,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
           activeTab={openOfficeTab}
           onChangeTab={(tab) => setOpenOfficeTab(tab)}
           onBuildHouseFromFax={handleBuildHouseFromFax}
-          onClose={() => setOpenOfficeTab(null)}
+          onClose={closeOffices}
           onOpenDesignsStore={() => {
+            officeReturnToPalaceRef.current = false;
             setOpenOfficeTab(null);
             setDesignsStoreOpen(true);
           }}

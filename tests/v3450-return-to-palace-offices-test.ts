@@ -71,9 +71,10 @@ check('App tracks office tab in return effect',
 check('App passes office tab to return visibility',
   app.includes('officeTab: openOfficeTab,'));
 check('return handler reopens the same office tab',
-  app.includes(
-    "else if (target.kind === 'office') setOpenOfficeTab(target.tab);",
-  ));
+  // V3.454: same tab reopened; marker cleared so closing these
+  // offices does not resurrect the palace behind the return.
+  app.includes("else if (target.kind === 'office') {") &&
+  app.includes('setOpenOfficeTab(target.tab);'));
 
 // Instinct V3.448/V3.449: return-to-search still opened empty
 // with the tool armed, first Escape did not cancel the tool, and
