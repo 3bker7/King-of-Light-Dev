@@ -1937,10 +1937,20 @@ export function sanitizeCitizensOnHydrate(
 
     const lastVisaMonth = recordedMonth(raw.lastVisaMonth);
 
+    // V3.474: completing a prayer grants exactly 60 game-minutes of
+    // activity (PRAYER_BUFF_DURATION_MINUTES in prayer.ts, which
+    // imports this module, so the hour is named here, not imported).
+    // An expiry beyond the kingdom's own lived time plus that one
+    // granted hour was never granted by any prayer — unbounded, one
+    // forged record loaded as a permanent +28% workplace buff. A
+    // month is 30 days x 1440 game-minutes.
     const prayerBuffUntil =
       typeof raw.prayerBuffUntil === 'number' &&
       Number.isFinite(raw.prayerBuffUntil)
-        ? Math.max(0, Math.floor(raw.prayerBuffUntil))
+        ? Math.min(
+            (safeTotalMonths + 1) * 30 * 1440 + 60,
+            Math.max(0, Math.floor(raw.prayerBuffUntil))
+          )
         : 0;
 
     sanitized.push({

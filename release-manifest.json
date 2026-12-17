@@ -1,6 +1,6 @@
 {
- "version": "V3.473",
- "digest": "1f1dc99d7567a0e9ff31e7eca1a1856e1c15858234f7103693aad70c7b5bf7b4",
+ "version": "V3.474",
+ "digest": "5b85977854844bb734f7259b8f20d4ab0bd32a2dfa3407dc1631d8fa4b7c7f27",
  "files": [
   {
    "path": "index.html",
@@ -568,7 +568,7 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "ce0413add2bbef1d892c199c5f92d4d5ba9903fb04b32eb430e17b99e0e94aab"
+   "sha256": "1a546d7b1184aab8132a64e66096770832a389bd763fe1538f7d877580d31e9f"
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
@@ -788,7 +788,7 @@
   },
   {
    "path": "src/game/citizens.ts",
-   "sha256": "9def736f2f44ee25373ae3572c5b8d35ae0c315b29b5b680a15af6ac67810c5b"
+   "sha256": "6ae3977dfa8b2241f52e125eb297d622ea872cc7b8b84149b87209fe32842526"
   },
   {
    "path": "src/game/claimRetry.ts",
@@ -1232,7 +1232,7 @@
   },
   {
    "path": "src/game/placementValidity.ts",
-   "sha256": "6ecee386a37a96c6a138a2f751de263cca80c257dd9a3b465087bd8b2240c475"
+   "sha256": "71f46a5caf55e41c7f943e80275d323a78399b5ae4394ed4c619e6bd722689b9"
   },
   {
    "path": "src/game/prayer.ts",
@@ -1260,7 +1260,7 @@
   },
   {
    "path": "src/game/production.ts",
-   "sha256": "1b2d47c5dbe165478da131d73da4ba4a70ed9ac32ba8163009e34fd33eeb14c4"
+   "sha256": "f471b439312f25150e7fdf9cd7e6f4071d588591339a512f45bee5dc66bc7455"
   },
   {
    "path": "src/game/productionLedger.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "700ecb0aba4cf66a5578e6ebfa50a04c3d03439bdf19b70f48b2fd09a1c17123"
+   "sha256": "ac5c3001f7a62d04629387a14f12b983ff047f85fc1ea1fc23e3c815d1877107"
   },
   {
    "path": "src/game/visas.ts",

@@ -341,19 +341,20 @@ export function placementReserveRuleAr(
 }
 
 /** V3.414: a refusal must point somewhere real — nearest plot
- * where this building actually fits, named صف/عمود, or buy land. */
+ * where this building actually fits, named صف/عمود, or buy land.
+ * V3.474: candidates are judged by the FULL placement verdict, not
+ * the weaker candidate check — an embassy-reserved plot (or one
+ * closing the genesis pair) passed that check, got named in every
+ * refusal, then refused on the tap, sending the player in a circle
+ * (Instinct live: every hotel refusal ended with the same plot).
+ * Guidance is suppressed inside candidate verdicts so a refused
+ * candidate never recurses into its own guidance. */
 export function nearestValidPlotAr(ctx: PlacementContext, from: Cube, themeId: ThemeId): string {
-  const seaCoords = ctx.cubes.filter((c) => c.themeId === 'sea' || c.secondThemeId === 'sea')
-    .map((c) => cellToWorldCenter(c.row, c.col));
   let best: Cube | null = null; let bestDist = Infinity;
   for (const cand of ctx.cubes) {
     if (cand.owner !== 'player' || cand.id === from.id) continue;
-    if (cand.privateOwnerId != null || cand.collateralLoanId != null) continue;
-    const check = canPlaceThemeOnCubeChecked(ctx.cubes, cand, themeId, ctx.level);
-    if (!check.valid || check.targetSlot === null) continue;
-    if (check.targetSlot === 0 && (themeId === 'sea' || THEMES[themeId].footprint === 'full')) {
-      if (!validatePlacementClearance(ctx.cubes, seaCoords, cand.row, cand.col, themeId, 0).ok) continue;
-    }
+    const verdict = evaluatePlacement(ctx, cand, themeId, { guidance: false });
+    if (!verdict.valid || verdict.targetSlot === null) continue;
     const d = Math.abs(cand.row - from.row) + Math.abs(cand.col - from.col);
     if (d < bestDist) { bestDist = d; best = cand; }
   }
@@ -371,8 +372,9 @@ export function evaluatePlacement(
   ctx: PlacementContext,
   cube: Cube,
   themeId: ThemeId,
-  opts?: { assumeOwned?: boolean }
+  opts?: { assumeOwned?: boolean; guidance?: boolean }
 ): PlacementVerdict {
+  const guidance = opts?.guidance !== false;
   const cubes = opts?.assumeOwned
     ? ctx.cubes.map((c) =>
         c.id === cube.id ? { ...c, owner: 'player' as const } : c
@@ -409,7 +411,8 @@ export function evaluatePlacement(
       messageAr:
         check.reason === 'free_space'
           ? (alreadyTrappedPairGuidance(subCtx, cubes, themeId) ??
-            freeSpaceRefusalMessage(check.freeSpaceViolations, themeId) + nearestValidPlotAr(subCtx, target, themeId))
+            freeSpaceRefusalMessage(check.freeSpaceViolations, themeId) +
+              (guidance ? nearestValidPlotAr(subCtx, target, themeId) : ''))
           : placementRefusalMessage(
               check.reason ?? 'occupied',
               target,
@@ -444,7 +447,8 @@ export function evaluatePlacement(
           alreadyTrappedPairGuidance(subCtx, cubes, themeId) ??
           (clearance.reason === 'seals-existing-door'
             ? `لا يمكن بناء ${STRINGS.themes[themeId].name} هنا — هيقفل طريق الوصول لباب ${STRINGS.themes[(cubes.find((c) => c.id === clearance.sealedCubeId)?.themeId ?? themeId) as ThemeId].name} المجاور. اختر قطعة ما تقفلش باب جارها.`
-            : `لا يمكن بناء ${STRINGS.themes[themeId].name} هنا — بابه نفسه مش هيبقى له طريق وصول مفتوح. اختر قطعة مدخلها على فراغ مفتوح.` + nearestValidPlotAr(subCtx, target, themeId)),
+            : `لا يمكن بناء ${STRINGS.themes[themeId].name} هنا — بابه نفسه مش هيبقى له طريق وصول مفتوح. اختر قطعة مدخلها على فراغ مفتوح.` +
+              (guidance ? nearestValidPlotAr(subCtx, target, themeId) : '')),
       };
     }
   }

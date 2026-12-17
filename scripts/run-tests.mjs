@@ -289,6 +289,7 @@ export const CURATED = [
   'tests/v3471-inflation-index-live-prices-test.ts',
   'tests/v3472-hotel-tenants-current-test.ts',
   'tests/v3473-cv-filed-month-not-invented-test.ts',
+  'tests/v3474-prayer-buff-expiry-bounded-test.ts',
 ];
 
 function allLegacy() {

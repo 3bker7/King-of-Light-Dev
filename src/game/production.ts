@@ -1100,6 +1100,57 @@ export interface ProductionTickResult {
   producedByResource: Partial<Record<TradedResourceKey, number>>;
 }
 
+/**
+ * V3.474: the pace one general-production slot's progress advances
+ * by per 1-second tick — crew living/health/skill factor x kingdom
+ * path multiplier, and for the sea the seated-crew share. This is
+ * the SAME product advanceProductionTick adds to progress below;
+ * the inspector divides remaining cycle units by it so «ثانية
+ * متبقية» falls one per real second. V3.472 gave chain buildings
+ * this honest ETA, but general themes (forest, mines, sea) still
+ * printed raw units while pace bent them (Instinct live: forest
+ * counter fell ~0.47/s labelled seconds).
+ */
+export function cyclePaceForSlot(input: {
+  cubes: Cube[];
+  citizens?: readonly Citizen[];
+  totalMonths?: number;
+  kingdomPath?: KingdomPathState;
+  cubeId: number;
+  slot: SlotIndex;
+}): number {
+  const { cubes, citizens, cubeId, slot } = input;
+  const cube = cubes.find((c) => c.id === cubeId);
+  const themeId = cube ? (slot === 0 ? cube.themeId : cube.secondThemeId) : null;
+  if (!themeId || !citizens || citizens.length === 0) return 1;
+  const workers = citizens.filter(
+    (c) => c.jobCubeId === cubeId && (c.jobSlot ?? 0) === slot
+  );
+  let pace = 1;
+  if (workers.length > 0) {
+    const resource = THEMES[themeId]?.outputResource;
+    const pathFactor = resource
+      ? pathEffects(input.kingdomPath).productionMultiplier(resource as never)
+      : 1;
+    pace =
+      combinedPaceFactorForWorkers(
+        workers,
+        Math.max(0, Math.trunc(input.totalMonths ?? 0)),
+        themeId
+      ) * pathFactor;
+  }
+  if (themeId === 'sea') {
+    const anyCrownJob = citizens.some(
+      (c) => c.jobCubeId !== null && c.employerId == null
+    );
+    if (anyCrownJob) {
+      const seated = workers.filter((c) => c.jobThemeId === 'sea').length;
+      pace *= Math.min(1, seated / Math.max(1, THEMES.sea.workers));
+    }
+  }
+  return Number.isFinite(pace) && pace > 0 ? pace : 1;
+}
+
 export function advanceProductionTick(
   cubes: Cube[],
   warehouse: Warehouse,

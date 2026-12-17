@@ -71,6 +71,7 @@ import {
   getManhattanDistanceToPalace,
   getProductionOperatingConditions,
   getSeaFishOutput,
+  cyclePaceForSlot,
   isAdjacentToOwned,
   isPurchasableNeutralCube,
   makeSlotKey,
@@ -391,10 +392,23 @@ function SlotCard({
     : def.cycleSeconds !== null
       ? Math.min(100, Math.round((progress / def.cycleSeconds) * 100))
       : 0;
+  // V3.474: general-production themes (forest, mines, sea) divide by
+  // the same crew pace the tick advances progress by — raw units
+  // labelled «ثانية» fell at pace-rate, not clock-rate (Instinct).
   const remaining = chainStatus
     ? chainStatus.etaSeconds
     : def.cycleSeconds !== null
-      ? Math.max(0, def.cycleSeconds - progress)
+      ? Math.max(0, def.cycleSeconds - progress) /
+        (gameState
+          ? cyclePaceForSlot({
+              cubes: allCubes,
+              citizens: gameState.citizens,
+              totalMonths: gameState.totalMonths,
+              kingdomPath: gameState.kingdomPath,
+              cubeId: cube.id,
+              slot,
+            })
+          : 1)
       : 0;
   const unstaffed = def.workers > 0 && !isStaffed;
   // Production-cycle truth (owner play 2026-12-05 22:23, universal law
