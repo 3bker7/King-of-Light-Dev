@@ -721,8 +721,8 @@ export function getClinicPanelView(input: {
     } else if (stock <= 0 && kingdomSick > 0) {
       blockerAr =
         treasuryGold !== null && affordableUnits === 0
-          ? `الدواء خلص من العيادة، والخزينة فيها ${treasuryGold} ذهب — مش مكفية حتى وحدة دواء واحدة بـ${MEDICINE_IMPORT_PRICE} ذهب، ناقص ${MEDICINE_IMPORT_PRICE - treasuryGold} ذهب لأول وحدة. زوّد الخزينة عشان الاستيراد يمشي أول الشهر.`
-          : 'الدواء خلص من العيادة: بيستورد كل شهر من الخزينة لو فيها فلوس.';
+          ? `الدواء خلص من العيادة، والخزينة فيها ${treasuryGold} ذهب\n— مش مكفية حتى وحدة دواء واحدة بـ\n${MEDICINE_IMPORT_PRICE} ذهب، ناقص ${MEDICINE_IMPORT_PRICE - treasuryGold} ذهب لأول وحدة. زوّد\nالخزينة عشان الاستيراد يمشي أول الشهر.`
+          : 'الدواء خلص من العيادة: بيستورد كل شهر من\nالخزينة لو فيها فلوس.';
     }
   }
 
@@ -782,8 +782,8 @@ export function formatCitizenCardHealth(
           ? view.illness.treatedMonths > 0
             ? `اتعالج في العيادة ${view.illness.treatedMonths} ${
                 view.illness.treatedMonths === 1 ? 'مرة' : 'مرات'
-              } — دواؤه ${d.medicineUnits} وحدة وكلفته ${derivedClinicFee(d, prices)} ذهب في الشهر`
-            : `محتاج علاج في العيادة: ${d.medicineUnits} وحدة دواء و${derivedClinicFee(d, prices)} ذهب في الشهر — لسه ما اتعالجش`
+              } — دواؤه ${d.medicineUnits} وحدة\nوكلفته ${derivedClinicFee(d, prices)} ذهب في الشهر`
+            : `محتاج علاج في العيادة: ${d.medicineUnits} وحدة دواء و\n${derivedClinicFee(d, prices)} ذهب في الشهر — لسه ما اتعالجش`
           : 'مرض خفيف يخف بالراحة والوقت — مش محتاج دواء العيادة';
     }
   }

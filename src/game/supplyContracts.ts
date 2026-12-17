@@ -64,7 +64,7 @@ export function deriveSupplyOffers(state: GameState): SupplyOffer[] {
       ...o, escrowSilver,
       compensationCapSilver: Math.floor(escrowSilver * 0.2),
       id: `${key}:${state.totalMonths}`,
-      lineAr: `${o.reasonAr} — ${o.quantity} × ${o.unitPriceSilver} فضة = ضمان ${escrowSilver} فضة، تعويض خسارة مثبتة بسقف ${Math.floor(escrowSilver * 0.2)}`,
+      lineAr: `${o.reasonAr} — ${o.quantity} × ${o.unitPriceSilver} فضة = ضمان\n${escrowSilver} فضة، تعويض خسارة مثبتة بسقف ${Math.floor(escrowSilver * 0.2)}`,
     });
   };
 
@@ -114,7 +114,7 @@ export function deriveSupplyOffers(state: GameState): SupplyOffer[] {
           resource, quantity, unitPriceSilver,
           reasonAr: rescue
             ? `إنقاذ تحالف: جوع/غذاء غير ملبّى ${state.lastMonthStats.unmetFood ?? 0} وفائض ${resource} عند ${owner.name}`
-            : `توريد دولة: مخزون ${resource} ${warehouseHave} أقل من حاجة المملكة وفائض عند ${owner.name}`,
+            : `توريد دولة: مخزون ${resource} ${warehouseHave} أقل من حاجة\nالمملكة وفائض عند ${owner.name}`,
         });
       }
     }
@@ -174,7 +174,7 @@ export function acceptSupplyOffer(state: GameState, offerId: string): ContractRe
   };
   return {
     ok: true,
-    toastAr: `وُعد بالعقد وحُجز الضمان ${offer.escrowSilver} فضة — التنفيذ ثم التسوية، لا دفع قبل التسليم`,
+    toastAr: `وُعد بالعقد وحُجز الضمان ${offer.escrowSilver} فضة — التنفيذ\nثم التسوية، لا دفع قبل التسليم`,
     state: {
       ...state, citizens, ...treasury,
       citizenWealth: citizens.reduce((a, c) => a + Math.floor(c.wealth), 0),
@@ -190,7 +190,7 @@ export function deliverSupplyContract(state: GameState, contractId: string): Con
   if (contract.kind === 'labor_shift') {
     const ad = state.privateAds.find((a) => a.id === contract.adId);
     if (!ad || ad.filledBy !== contract.workerCitizenId) {
-      return fail(state, 'المقعد لم يعد ممتلئًا بالعامل نفسه — التسوية ستكون إخلالًا/ردًا لا علاوة');
+      return fail(state, 'المقعد لم يعد ممتلئًا بالعامل نفسه — التسوية\nستكون إخلالًا/ردًا لا علاوة');
     }
     return {
       ok: true, toastAr: 'المقعد ما زال ممتلئًا بالعامل — جاهز لتسوية العلاوة',
@@ -219,7 +219,7 @@ export function deliverSupplyContract(state: GameState, contractId: string): Con
   const deliveredQuantity = contract.deliveredQuantity + moved;
   return {
     ok: true,
-    toastAr: `نُفّذ التسليم ${moved}/${contract.quantity} ${contract.resource} — التسوية تحرر الضمان مرة واحدة`,
+    toastAr: `نُفّذ التسليم ${moved}/${contract.quantity} ${contract.resource} — التسوية\nتحرر الضمان مرة واحدة`,
     state: {
       ...state, warehouse, chains: { ...state.chains, stores },
       supplyContracts: replace(state, {
@@ -241,7 +241,7 @@ export function settleSupplyContract(state: GameState, contractId: string): Cont
   }
   const full = contract.deliveredQuantity >= contract.quantity;
   if (!full && state.totalMonths < contract.dueMonth && contract.deliveredQuantity === 0) {
-    return fail(state, 'لم يحن الاستحقاق ولا تسليم بعد — نفّذ أولًا أو انتظر الموعد');
+    return fail(state, 'لم يحن الاستحقاق ولا تسليم بعد — نفّذ\nأولًا أو انتظر الموعد');
   }
   const deliveredValue = contract.deliveredQuantity * contract.unitPriceSilver;
   const undelivered = contract.quantity - contract.deliveredQuantity;
@@ -289,8 +289,8 @@ export function settleSupplyContract(state: GameState, contractId: string): Cont
   return {
     ok: true,
     toastAr: full
-      ? `سُوّي العقد: ${deliveredValue} فضة مقابل تسليم كامل — سجل سمعة حقيقي لا نقاط`
-      : `إخلال جزئي: دُفع ${deliveredValue}، رُد ${refund}، تعويض خسارة مثبتة بسقف ${contract.compensationCapSilver}`,
+      ? `سُوّي العقد: ${deliveredValue} فضة مقابل تسليم كامل —\nسجل سمعة حقيقي لا نقاط`
+      : `إخلال جزئي: دُفع ${deliveredValue}، رُد ${refund}،\nتعويض خسارة مثبتة بسقف ${contract.compensationCapSilver}`,
     state: {
       ...state, citizens, ...treasury,
       citizenWealth: citizens.reduce((a, c) => a + Math.floor(c.wealth), 0),
@@ -352,7 +352,7 @@ export function deriveInterdependenceLines(state: GameState): string[] {
   return [
     spec ? `تخصص مثبت بالتسليم: ${spec}` : 'تخصص مثبت بالتسليم: غير منشور — لا عقد مسوّى بعد',
     contracts.length
-      ? `سمعة عقود: مسوّاة ${settled.length}/${settled.length + breached.length}، مخلّة ${breached.length}، قائمة ${due.length}`
+      ? `سمعة عقود: مسوّاة ${settled.length}/${settled.length + breached.length}، مخلّة\n${breached.length}، قائمة ${due.length}`
       : 'سمعة عقود: غير منشور — لا سجل بعد',
     ...due.map((c) => `مستحق شهر ${c.dueMonth}: ${c.reasonAr} — سُلّم ${c.deliveredQuantity}/${c.quantity}`),
   ];

@@ -1,6 +1,6 @@
 {
- "version": "V3.515",
- "digest": "f2bd8743569be19393c45307286c73c0f9c1782e44d2282e8ae8c2d66d92accc",
+ "version": "V3.526",
+ "digest": "7032a11c2012f6f1a28653a44f93d44b001addb2e81112d0bceaa4d37f0046cf",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "cf4419f6cda1e620bd9cf5bab0a644dd1e7c4229d60136801d84bcbed13b9eab"
+   "sha256": "064a11ed5d5cbb906c57418a03113154507c5ffd04bb27505c30af091c3a8371"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -532,7 +532,7 @@
   },
   {
    "path": "src/components/CitizenCard.tsx",
-   "sha256": "2c0696a562c12dcf2ace8d0faebeb1ce778d55b585d2ea840eed387aa838668b"
+   "sha256": "5d387afc94dc71c6dfecf53d02c55a2b54b40450ebd9f84abc4dea02e04a37cf"
   },
   {
    "path": "src/components/DesignsStoreOverlay.tsx",
@@ -688,7 +688,7 @@
   },
   {
    "path": "src/game/absenceClock.ts",
-   "sha256": "0620588336e33e9cdeb66f6c998962de27c40eb0d210f41b055eeef52c2d20bb"
+   "sha256": "b54687652f343e67090083faa38eb85b9233dfd7faae21a87d1e9725f27dfe50"
   },
   {
    "path": "src/game/absenceProduction.ts",
@@ -696,7 +696,7 @@
   },
   {
    "path": "src/game/absenceView.ts",
-   "sha256": "f54a555240c1f3679bde3eb48a919e1c9a41e846816d29e359106e3583db2140"
+   "sha256": "0d8f300a64dcc46d77cdb3d9056744521709bdb9a966d8087f032929277958ea"
   },
   {
    "path": "src/game/actionNotifications.ts",
@@ -736,7 +736,7 @@
   },
   {
    "path": "src/game/bank.ts",
-   "sha256": "d095dcec0366601a96d7d100e1c9ee705e4671a8e389de7832cb9faeee659ee8"
+   "sha256": "30ee8a6bc8bdf86a4c3885d246e13f788c70239bd0f7f81d1a08048d7404edb7"
   },
   {
    "path": "src/game/bankView.ts",
@@ -756,7 +756,7 @@
   },
   {
    "path": "src/game/buildingAlerts.ts",
-   "sha256": "4ed3876d8d8bd51822f7433c10e9bc748f313bb4690b3a56760cc3ef1800a409"
+   "sha256": "d18372be88f1e791d62d1503ce2177e5bef3229270368e7e8c2b475057d64715"
   },
   {
    "path": "src/game/buildingInfo.ts",
@@ -764,7 +764,7 @@
   },
   {
    "path": "src/game/businessSignals.ts",
-   "sha256": "71d1c4f8c9c0fc20b26920b7238f8b53af4f9a13504eba9f85d547b6ad5f91d6"
+   "sha256": "0441bb6a37b67184cab986cd7e78b6b5399e2eb4210a725819162f260929a455"
   },
   {
    "path": "src/game/capacityLedger.ts",
@@ -772,7 +772,7 @@
   },
   {
    "path": "src/game/chains.ts",
-   "sha256": "72fa011666fcb75242d119573adc6291c4671d034c7ffcc4fbad57e25d5d2f25"
+   "sha256": "ca692d2d46affc9b27482f574c80f44581aa3ee20aadf32d55d68780346f86fe"
   },
   {
    "path": "src/game/citizenInvestmentView.ts",
@@ -804,7 +804,7 @@
   },
   {
    "path": "src/game/clinicShopView.ts",
-   "sha256": "77f9450d6cf98b7d23db65fc4b7ea9ceaf34de5952235b758c64efecf75e5fad"
+   "sha256": "2468b6d0010414856bf340c3abaaec89907f3692f3f35bd6bdf7a24bdbd3e9e1"
   },
   {
    "path": "src/game/clock.ts",
@@ -816,7 +816,7 @@
   },
   {
    "path": "src/game/clothingView.ts",
-   "sha256": "7c196f8ad4270bd8da7a66f88297ceb41319d5bd3102c963b819f90dfa08b289"
+   "sha256": "bdcda28aa86e5d46a0b42182ecfa669c4fc15095c2505517b927980d3b7d2260"
   },
   {
    "path": "src/game/constants.ts",
@@ -832,7 +832,7 @@
   },
   {
    "path": "src/game/dailyBond.ts",
-   "sha256": "2abd2609089f29421f74ced75fd485a5cde3b89ee7b91f6536364409bf01cd99"
+   "sha256": "2a58138949c1f7cf426f73126d99758f268b5756f0c2419266d22e3e69cc8ff7"
   },
   {
    "path": "src/game/dailyMatching.ts",
@@ -844,7 +844,7 @@
   },
   {
    "path": "src/game/decisions.ts",
-   "sha256": "c867d54ef8910299c43b6a89510d08738cb5ebc11e72147599335fc8a5cf58cb"
+   "sha256": "43ac2275951f7ef7821a8822e8d44dbf6bac53491f1b1a99acfdcb308736491b"
   },
   {
    "path": "src/game/decrees.ts",
@@ -868,7 +868,7 @@
   },
   {
    "path": "src/game/diamondBalance.ts",
-   "sha256": "f2ade1aa548eec736cd344685c94d96148bde166037d2d6512179c26207bab10"
+   "sha256": "0d4beeac98119ed50a87335ae652ebdc89b636025df6ec43e873fe34b74140b7"
   },
   {
    "path": "src/game/economy.ts",
@@ -892,7 +892,7 @@
   },
   {
    "path": "src/game/foodChannel.ts",
-   "sha256": "7c90c632d11da1862c60102f460404a391ee4525da9197b88e7fef6c4474807b"
+   "sha256": "ba5b3739928d502ea7cf5c1caa90d79675a286c5fe436d5862c4fe7b39af9cd0"
   },
   {
    "path": "src/game/fpsSampler.ts",
@@ -908,7 +908,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "3f75c9cd2348e33b45b8597b646a85bfac4bbbd72925ce1dc56ac1efdfbcff69"
+   "sha256": "2c44f70bc0ed93b98fa99a8f0a87def3a46adc6616ac80d17e8d66b163e24447"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -932,7 +932,7 @@
   },
   {
    "path": "src/game/health.ts",
-   "sha256": "9442f01def11211c0c794efd2c4574e71a91a0aa322a1c16e71f8bfb9a21c389"
+   "sha256": "06e9812002a66e7135eaf58b896d643d8170e5c810f86cb77fdb4d10fc67e64f"
   },
   {
    "path": "src/game/hotelView.ts",
@@ -948,7 +948,7 @@
   },
   {
    "path": "src/game/hudDetails.ts",
-   "sha256": "15a3eae84ce22c3a2ede89c561903c54152ad67380f248ab257bd55f371b7b62"
+   "sha256": "14d246287b969298ccba6c51bb652e957f8d2aa4478a1780ef0673ba73104f79"
   },
   {
    "path": "src/game/humanNeeds.ts",
@@ -1000,11 +1000,11 @@
   },
   {
    "path": "src/game/kingdomIdentity.ts",
-   "sha256": "0824bbddd381b14f6458012586ad276ebbcb0c5ea61bed2b897b990cce6cb314"
+   "sha256": "ddb20d274b560051a695169996edc33ae264f74b483f6584da0fce6f8d1d7664"
   },
   {
    "path": "src/game/kingdomShape.ts",
-   "sha256": "8b96d004458ad6c7c5b0608d26e5a6984db898bd202d38b6230c1f227d5d9065"
+   "sha256": "eb023840e14b5a4fd6914e331cc7a51add85e8ca9ecb83e50d227dcee9b9913d"
   },
   {
    "path": "src/game/kingsCoin.ts",
@@ -1016,7 +1016,7 @@
   },
   {
    "path": "src/game/landView.ts",
-   "sha256": "412c5493a509c61c2c68b70c9b9ac9313df8db5f1e7ec9afd4bbee8c8b253eb7"
+   "sha256": "c0039e52ebd47e1e92b44537c8e8880072267b7c70e1203377292e6cbc970101"
   },
   {
    "path": "src/game/lastPanel.ts",
@@ -1104,7 +1104,7 @@
   },
   {
    "path": "src/game/materialRequests.ts",
-   "sha256": "4509ffbedf408956f1517e49bfb2f7b8d323e7c43236de4be95b9dec7eb47445"
+   "sha256": "af6efbe20b1c9cd73008b29198178e36409ca8f112ecf55c9121c042d1fac406"
   },
   {
    "path": "src/game/materialRequirements.ts",
@@ -1188,7 +1188,7 @@
   },
   {
    "path": "src/game/needs.ts",
-   "sha256": "7520e96e28dcdaa017a3d147dade97ae818c5d45aeee9425eec0c240c634eebb"
+   "sha256": "7a211636f856910bdf640dcf5451672a82875b994d8455d60d12b0d5ca0d43d6"
   },
   {
    "path": "src/game/objectiveDisplay.ts",
@@ -1236,7 +1236,7 @@
   },
   {
    "path": "src/game/prayer.ts",
-   "sha256": "c975cdf07b5cc42b8d7218f4ce26ea6a4c1759e59e218237309c3c2ae7be4374"
+   "sha256": "1dbe49eb1d669353e31f1dc107c2bd533d91afe7a6769a56ca420baeda91fcad"
   },
   {
    "path": "src/game/pricing.ts",
@@ -1256,7 +1256,7 @@
   },
   {
    "path": "src/game/privateLand.ts",
-   "sha256": "182bfc02061f2715fd3c22aa0518de2a6a57cefadbb87c9e2d4e4fcf4061f313"
+   "sha256": "99d2e759c4442baf3745003e880f24a918e7577b1cf426023bbed0b8d3ec5f39"
   },
   {
    "path": "src/game/production.ts",
@@ -1396,11 +1396,11 @@
   },
   {
    "path": "src/game/strings.ts",
-   "sha256": "acb9b74893185934ae98f862a452bb11f83c6439fbb8c29e7dd55b3ee270f123"
+   "sha256": "93d6b65e17f6f1c71dd159a3f7c29a541cd754c26118e26f17dd2d8c52dce7ae"
   },
   {
    "path": "src/game/supplyContracts.ts",
-   "sha256": "521f8d252c3a112a2b3302f0f899c8749a152cfbdb3e08b4a8655ad0e8e64e9f"
+   "sha256": "54133622080bbd9eebb309ddcd75f280fa2f84919af3efcd55cd135ae784ac7a"
   },
   {
    "path": "src/game/systemNotices.ts",
@@ -1408,11 +1408,11 @@
   },
   {
    "path": "src/game/taxPolicy.ts",
-   "sha256": "a198eb274f4a70cb4e14c6284b2f1bb0fda4e1db3fb0d1e71c43d4ae10439f26"
+   "sha256": "c2b52649d629497c63a44ab6e04b740e6793ebefa4c70c389c64d47fdc4641f0"
   },
   {
    "path": "src/game/themePackages.ts",
-   "sha256": "df75372b420a596533af1b4d7ea9744177a1b00264dc90c0f1177001e4f50ec9"
+   "sha256": "77c01e3dc2f89ef1c4b427b95a3f34a748fd7fa6212defb0122fd06869f8d290"
   },
   {
    "path": "src/game/timeSpeed.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "44b9010cd7c53ba32e971fcbd0f9dcf6e5186debaed2a052a0e01e34f95e45ea"
+   "sha256": "e94c29e0e53e9216ee70cfa3522a736b42cd5cd9d4e3f73e74007a95badafaba"
   },
   {
    "path": "src/game/visas.ts",
@@ -1460,11 +1460,11 @@
   },
   {
    "path": "src/game/wardrobe.ts",
-   "sha256": "004b17813b8e13213a9d3e70cf5082de30b678e4694d0a4dd9bf23853442d3ca"
+   "sha256": "e6c4d493b87c7033c8154d6c7c66869067e0cf61c13ddbb23ba2667c9bc7c0ba"
   },
   {
    "path": "src/game/warehouseShopView.ts",
-   "sha256": "4b2016f210f65f4bc82b878e293f18bfac4f497f91ed77ed110a8b5aed85cdaf"
+   "sha256": "71996fd061877d5ace12181556e9664ca0b91fb2dd5affdd4ed7c45bbabdc92b"
   },
   {
    "path": "src/game/workerCounts.ts",
@@ -1544,7 +1544,7 @@
   },
   {
    "path": "src/net/worldEmbassies.ts",
-   "sha256": "454b30b3aca57fd1ee21ef9f77e0429e20890f93a021fb26482381eb7a0b2c16"
+   "sha256": "9df63b6993469b6b11ad657e7137a54db4f09e92115828a08863bac001217dc2"
   },
   {
    "path": "src/net/worldMap.ts",
@@ -1552,7 +1552,7 @@
   },
   {
    "path": "src/net/worldMarket.ts",
-   "sha256": "28192afee4849a2f8bc99cdc4bb8600fdcf3adef2d9c8eceda2cef0ecce42ac2"
+   "sha256": "567707fb3b50d41934762b3c591fee331a3ad0de98eae6e39702da6ab395b73c"
   },
   {
    "path": "src/net/worldNewsletter.ts",

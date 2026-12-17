@@ -60,7 +60,7 @@ export function publishMaterialRequest(
     return {
       state,
       ok: false,
-      messageAr: 'لا يوجد حليف أو سفارة بعد — الطلب لا يُسجَّل على فراغ',
+      messageAr: 'لا يوجد حليف أو سفارة بعد — الطلب\nلا يُسجَّل على فراغ',
     };
   }
   if (openMaterialRequest(state, channel, resource)) {
@@ -72,7 +72,7 @@ export function publishMaterialRequest(
       return {
         state,
         ok: false,
-        messageAr: `مساحة تخزين الخامة ما تكفيش الطلب: فاضي ${headroom} والمطلوب ${qty} — الطلب ما اتنشرش ولا اتحجز ضمان`,
+        messageAr: `مساحة تخزين الخامة ما تكفيش الطلب: فاضي ${headroom}\nوالمطلوب ${qty} — الطلب ما اتنشرش ولا اتحجز\nضمان`,
       };
     }
   }
@@ -112,8 +112,8 @@ export function publishMaterialRequest(
     ok: true,
     messageAr:
       channel === 'market'
-        ? `نُشر طلب الشراء في السوق بضمان ${escrowSilver} فضة — هيتنفذ لما يتوفر مخزون خاص يكفي ومساحة تخزين تستوعبه`
-        : `اتسجل طلب التحالف بضمان ${escrowSilver} فضة — مستني تنفيذ الحليف، مش تسليم مضمون`,
+        ? `نُشر طلب الشراء في السوق بضمان ${escrowSilver} فضة\n— هيتنفذ لما يتوفر مخزون خاص يكفي ومساحة\nتخزين تستوعبه`
+        : `اتسجل طلب التحالف بضمان ${escrowSilver} فضة — مستني\nتنفيذ الحليف، مش تسليم مضمون`,
   };
 }
 
@@ -131,7 +131,7 @@ export function tryFulfillFromPrivateStore(
     return {
       state,
       ok: false,
-      messageAr: `مساحة تخزين الخامة ما تكفيش تنفيذ الطلب: فاضي ${headroom} والمطلوب ${request.quantity} — الطلب لسه مفتوح بضمانه لحد ما تفضى مساحة أو تلغيه`,
+      messageAr: `مساحة تخزين الخامة ما تكفيش تنفيذ الطلب: فاضي\n${headroom} والمطلوب ${request.quantity} — الطلب لسه مفتوح بضمانه\nلحد ما تفضى مساحة أو تلغيه`,
     };
   }
   for (const cube of state.cubes) {
