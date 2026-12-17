@@ -44,6 +44,7 @@ import { transferSilverExact } from './goldLedger';
 import { addToPrivateBooks } from './privateBooks';
 import { derivedRepairFee, wholesalePrice } from './pricing';
 import { makeSlotKey } from './production';
+import { computeEmploymentCounts } from './workerCounts';
 import type {
   Citizen,
   Cube,
@@ -89,6 +90,8 @@ export interface ToolServiceInput {
   palaceOfPeople: PalaceOfPeople;
   peoplesBank: PeoplesBank;
   day: number;
+  /** Kingdom month counter, for the registered-seat age gate. */
+  totalMonths?: number;
 }
 
 export interface ToolServiceResult {
@@ -143,6 +146,12 @@ export function runMonthlyToolService(input: ToolServiceInput): ToolServiceResul
   };
 
   // ── Census: staffed workplaces, their kits, and the providers. ──
+  // V3.633: provider craftsmen are registered seats only — a
+  // child/minor record or a profession that no longer matches the
+  // smithy slot repairs nobody and splits no fee (V3.611 law).
+  const registeredBySlot = computeEmploymentCounts(
+    cubes, input.citizens, input.totalMonths
+  ).bySlot;
   const demands: WorkplaceDemand[] = [];
   const providers: ProviderSlot[] = [];
   for (const cube of cubes) {
@@ -165,9 +174,8 @@ export function runMonthlyToolService(input: ToolServiceInput): ToolServiceResul
         });
       }
       if (PROVIDER_THEMES.has(themeId)) {
-        const craftsmen = input.citizens.filter(
-          (c) => c.jobCubeId === cube.id && (c.jobSlot ?? 0) === slot
-        ).length;
+        const craftsmen =
+          registeredBySlot.get(makeSlotKey(cube.id, slot))?.length ?? 0;
         if (craftsmen > 0) providers.push({ cube, slot, craftsmen });
       }
     }

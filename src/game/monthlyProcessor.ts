@@ -2014,6 +2014,7 @@ export function runMonthlyProcessor(
     palaceOfPeople,
     peoplesBank: zeroBank,
     day: input.day,
+    totalMonths: nextTotalMonths,
   });
   cubes = toolServiceRes.cubes;
   citizens = toolServiceRes.citizens;
