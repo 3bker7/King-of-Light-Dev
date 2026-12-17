@@ -1718,7 +1718,9 @@ export function runInheritancePass<S extends InheritanceStateSlice>(
   }
 
   // ---- E4: burial assignment ------------------------------------------
-  const plotCubes = cemeteryPlotCubes(m.cubes);
+  // V3.568: a degraded cemetery is maintenance-stopped and
+  // receives no new burial; graves already in it stay buried.
+  const plotCubes = cemeteryPlotCubes(m.cubes).filter((c) => !c.degraded);
   if (plotCubes.length > 0) {
     const usedByCube = new Map<number, number>();
     for (const g of m.graves) {

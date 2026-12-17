@@ -386,16 +386,31 @@ export function advisorUnburiedCount(
   return graves.filter((g) => g.cubeId === null).length;
 }
 
-/** True when the standing cemeteries cannot hold every grave —
- *  no cemetery at all, or a full one needing expansion. Space
- *  waiting for the monthly burial pass is not a defect. */
-function cemeteryLacksSpace(cubes: Cube[], graveCount: number): boolean {
-  const plots = cubes.filter(
-    (c) =>
-      c.owner === 'player' &&
-      (c.themeId === 'cemetery' || c.secondThemeId === 'cemetery')
+/** True when the standing cemeteries cannot hold the queued
+ *  graves — no standing cemetery at all (a degraded one is
+ *  stopped and receives no burial, V3.568), or every standing
+ *  plot full. Graves already buried in a stopped plot stay
+ *  buried and never fake fullness. Space waiting for the
+ *  monthly burial pass is not a defect. */
+export function cemeteryLacksSpace(
+  cubes: Cube[],
+  graves: readonly Pick<GraveRecord, 'cubeId'>[]
+): boolean {
+  const standingIds = new Set(
+    cubes
+      .filter(
+        (c) =>
+          c.owner === 'player' &&
+          !c.degraded &&
+          (c.themeId === 'cemetery' || c.secondThemeId === 'cemetery')
+      )
+      .map((c) => c.id)
+  );
+  const queued = graves.filter((g) => g.cubeId === null).length;
+  const buriedStanding = graves.filter(
+    (g) => g.cubeId !== null && standingIds.has(g.cubeId)
   ).length;
-  return graveCount > plots * 30;
+  return queued > standingIds.size * 30 - buriedStanding;
 }
 
 export interface AdvisorSurplus {
@@ -814,7 +829,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
     // unburied and no cemetery stands («ابنِ مقبرة…»): the advice names
     // it too, as a link straight into placement — not the registry tab.
     const unburied = advisorUnburiedCount(state.cemetery.graves);
-    if (unburied > 0 && cemeteryLacksSpace(state.cubes, state.cemetery.graves.length)) {
+    if (unburied > 0 && cemeteryLacksSpace(state.cubes, state.cemetery.graves)) {
       return {
         dataAr: `إجمالي الوفيات في السجل الأبدي: ${totalDeceased} · تركات محفوظة: ${heldEstates} ذهب`,
         recommendationAr: `ابنِ مقبرة: ${unburied} متوفى بلا قبر.`,
@@ -1676,8 +1691,7 @@ export function computeAdvisorBriefing(
     const unburied = input.graves
       ? advisorUnburiedCount(input.graves)
       : (input.lastMonthStats.unburiedGraves ?? 0);
-    const graveCount = input.graves?.length ?? unburied;
-    if (unburied > 10 && cemeteryLacksSpace(input.cubes, graveCount)) {
+    if (unburied > 10 && cemeteryLacksSpace(input.cubes, input.graves ?? Array.from({ length: unburied }, () => ({ cubeId: null })))) {
       lines.push({
         severity: 'high',
         textAr:
@@ -2514,7 +2528,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       ? advisorUnburiedCount(input.graves)
       : (input.lastMonthStats.unburiedGraves ?? 0);
     if (unburied > 10) {
-      if (cemeteryLacksSpace(input.cubes, input.graves?.length ?? unburied)) {
+      if (cemeteryLacksSpace(input.cubes, input.graves ?? Array.from({ length: unburied }, () => ({ cubeId: null })))) {
         missing.push({
           severity: 'high',
           textAr:
