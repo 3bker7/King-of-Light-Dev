@@ -311,6 +311,7 @@ export const CURATED = [
   'tests/v3493-prayer-reroute-mood-offices-test.ts',
   'tests/v3494-advisor-bourse-lines-under-12-test.ts',
   'tests/v3495-traits-inheritance-mutation-test.ts',
+  'tests/v3496-prayer-under-overlay-mood-test.ts',
 ];
 
 function allLegacy() {

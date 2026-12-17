@@ -580,14 +580,11 @@ export function citizenSatisfactionView(
     -15,
     Math.min(
       15,
-      Math.round(Math.max(-100, Math.min(100, mood)) / 5) +
-        Math.round(Math.max(-100, Math.min(100, citizen.opinionOfKing ?? 0)) / 10)
+      Math.max(-10, Math.min(10, Math.round(Math.max(-100, Math.min(100, mood)) / 2))) +
+        Math.max(-5, Math.min(5, Math.round(Math.max(-100, Math.min(100, citizen.opinionOfKing ?? 0)) / 5)))
     )
   );
-  const personalScore = Math.max(
-    1,
-    Math.min(100, Math.round(weakestBasic) + 10, base + feelingDelta)
-  );
+  const personalScore = Math.max(1, Math.min(100, base + feelingDelta));
   return { foodScore, waterScore, housingScore, entertainmentScore, feelingDelta, personalScore };
 }
 

@@ -1,6 +1,6 @@
 {
- "version": "V3.495",
- "digest": "53a7892d463635647b6dbf74fdb1fea5ddca7de607cfb924fefb0513aaf79ca5",
+ "version": "V3.496",
+ "digest": "eef329e8da8fc813d055596dc415249cada1617e2959fc5a23de7e4021f019a5",
  "files": [
   {
    "path": "index.html",
@@ -1188,7 +1188,7 @@
   },
   {
    "path": "src/game/needs.ts",
-   "sha256": "3c7e7f5b704ea5d2472e8e4958298524e016a28ce0710fda9650b38761e5c232"
+   "sha256": "5713f13c0bfea4c95427da786b71f6debda566822606bad3520590384cf280cb"
   },
   {
    "path": "src/game/objectiveDisplay.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "b5d5837895c56d584d9e3031a8849d3701995666c9a2ba7df0c2f220a5003c2f"
+   "sha256": "5246e3aa86b73928f05254cf849f6085244214e7f0043fd13a51b6e3635f6164"
   },
   {
    "path": "src/game/visas.ts",
@@ -1572,7 +1572,7 @@
   },
   {
    "path": "src/world3d/WorldEngine.ts",
-   "sha256": "469225cfcfcc3e8388fe27b428d425130dcf3eef0b227e2ee0c83b236137cf1b"
+   "sha256": "a291c1c4101b4fce5f76caea32643b7821fd838b96fddd4f8c9c89491f485eab"
   },
   {
    "path": "src/world3d/alertBadgePick.ts",

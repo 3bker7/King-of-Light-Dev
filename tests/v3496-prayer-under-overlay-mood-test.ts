@@ -1,0 +1,15 @@
+import { readFileSync } from 'fs';
+import { createFreshGameState, gameReducer } from '../src/game/gameState';
+import { citizenSatisfactionView } from '../src/game/needs';
+let fails=0;const ok=(n:string,c:boolean,d='')=>{if(!c){fails++;console.log('FAIL',n,d)}else console.log('ok',n,d)};
+const eng=readFileSync('src/world3d/WorldEngine.ts','utf8');
+ok('agents step under heavy overlay',eng.includes('stepPeopleUnderOverlay'));
+const s:any=createFreshGameState(99);
+const c={...s.citizens[0],homeCubeId:1,hotelCubeId:null,opinionOfKing:0};
+ok('mood -13 effect <=-5',citizenSatisfactionView(c,s,-13).feelingDelta<=-5,String(citizenSatisfactionView(c,s,-13).feelingDelta));
+ok('mood +9 effect >=4',citizenSatisfactionView(c,s,9).feelingDelta>=4,String(citizenSatisfactionView(c,s,9).feelingDelta));
+ok('mood spread visible',citizenSatisfactionView(c,s,9).personalScore-citizenSatisfactionView(c,s,-13).personalScore>=8);
+let sim:any=s;const T=Date.now();
+for(let i=0;i<60;i++)sim=gameReducer(sim,{type:'TICK',now:T+i*1000} as never);
+ok('sim',sim.citizens.length>0);
+console.log(fails?`${fails} FAIL`:'v3496 ok');process.exit(fails?1:0);

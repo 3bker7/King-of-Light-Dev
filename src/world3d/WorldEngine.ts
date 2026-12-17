@@ -5575,6 +5575,16 @@ export class WorldEngine {
     publishFramePacingStats(this.framePacing.stats(publishAt), publishAt);
   }
 
+  private stepPeopleUnderOverlay(nowMs: number): void {
+    const rawDt = Math.min(2, Math.max(0, (nowMs - this.lastTickNowMs) / 1000));
+    let remaining = rawDt;
+    while (remaining > 0) {
+      const dt = Math.min(0.1, remaining);
+      try { this.peopleAgents.update(dt); } catch { this.tickErrorCount++; break; }
+      remaining -= dt;
+    }
+  }
+
   private tick = (rafTimestampMs?: number) => {
     if (this.disposed) return;
 
@@ -5587,6 +5597,12 @@ export class WorldEngine {
       // Covered by a heavy window: keep the loop alive cheaply and
       // draw only on the heartbeat (renderThrottle.ts). No baseline:
       // the covered interval must not pollute frame-time stats.
+      // V3.496 prayer root cause: this early return froze citizen
+      // agents while App game-time kept running — anyone reading the
+      // advisor/offices/bourse during a prayer session watched the
+      // deadline pass with completed=0 (Instinct live, 16 selected).
+      // Rendering stays throttled; people keep walking in real time.
+      this.stepPeopleUnderOverlay(now);
       this.lastFrameStampMs = 0;
       this.lastTickNowMs = now;
       // V3.58: chunked rebuilds keep progressing under a heavy
