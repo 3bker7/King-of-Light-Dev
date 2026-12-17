@@ -163,7 +163,9 @@ export function getFamilyView(
   }
 
   const spouse: FamilyMemberRef | null = (() => {
-    if (citizen.spouseId === null) return null;
+    // V3.753: no self-marriage (sanitizer law) — a self spouseId
+    // names nobody, never the citizen as his own «الزوج».
+    if (citizen.spouseId === null || citizen.spouseId === citizen.id) return null;
     const living = byId.get(citizen.spouseId);
     if (living) {
       return livingRef(
@@ -200,7 +202,8 @@ export function getFamilyView(
   const children: FamilyMemberRef[] = [];
   const seenChildIds = new Set<number>();
   for (const c of citizens) {
-    if (c.parentIds && c.parentIds.includes(citizen.id)) {
+    // V3.753: a self parent link is not a child either.
+    if (c.id !== citizen.id && c.parentIds && c.parentIds.includes(citizen.id)) {
       children.push(livingRef(c, totalMonths, c.gender === 'f' ? 'الابنة' : 'الابن'));
       seenChildIds.add(c.id);
     }
