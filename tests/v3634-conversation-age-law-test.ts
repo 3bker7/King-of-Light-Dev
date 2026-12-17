@@ -23,9 +23,16 @@ const mk = (over: any): any => ({
   affinities: undefined, conversationLog: undefined,
   preferredVenueCubeId: null, birthMonth: TM - 30, ...over,
 });
+const farmCube = fresh.cubes.find((c: any) => c.themeId === 'farm' && c.owner === 'player');
 const crew = (age: number): any[] => [
-  mk({ id: 1, householdId: 901, jobCubeId: 3, jobSlot: 0, jobThemeId: 'farm', birthMonth: TM - age }),
-  mk({ id: 2, householdId: 902, jobCubeId: 3, jobSlot: 0, jobThemeId: 'farm', birthMonth: TM - age }),
+  mk({ id: 1, householdId: 901, jobCubeId: farmCube.id, jobSlot: 0, jobThemeId: 'farm', birthMonth: TM - age }),
+  mk({ id: 2, householdId: 902, jobCubeId: farmCube.id, jobSlot: 0, jobThemeId: 'farm', birthMonth: TM - age }),
+];
+// V3.639: crew seats are registered adults only, so the age-14
+// boundary is proven at a shared venue instead of a crew seat.
+const venuePair = (age: number): any[] => [
+  mk({ id: 1, householdId: 901, jobCubeId: null, jobThemeId: null, preferredVenueCubeId: farmCube.id, birthMonth: TM - age }),
+  mk({ id: 2, householdId: 902, jobCubeId: null, jobThemeId: null, preferredVenueCubeId: farmCube.id, birthMonth: TM - age }),
 ];
 const gen = (citizens: any[]) => generateMonthlyConversations({
   citizens, cubes: fresh.cubes, warehouse: fresh.warehouse,
@@ -34,10 +41,10 @@ const gen = (citizens: any[]) => generateMonthlyConversations({
 
 ok('real 30-year-old crew converses', gen(crew(30)).conversations.length === 1,
   String(gen(crew(30)).conversations.length));
-ok('age 14 boundary converses', gen(crew(14)).conversations.length === 1,
-  String(gen(crew(14)).conversations.length));
-ok('age 13 still excluded', gen(crew(13)).conversations.length === 0);
-ok('age 10 children still excluded', gen(crew(10)).conversations.length === 0);
+ok('age 14 boundary converses', gen(venuePair(14)).conversations.length === 1,
+  String(gen(venuePair(14)).conversations.length));
+ok('age 13 still excluded', gen(venuePair(13)).conversations.length === 0);
+ok('age 10 children still excluded', gen(venuePair(10)).conversations.length === 0);
 ok('model pairs: real 30-year-old crew selected',
   selectModelConversationPairs(crew(30), fresh.cubes, TM).length === 1,
   String(selectModelConversationPairs(crew(30), fresh.cubes, TM).length));

@@ -67,9 +67,10 @@ const mkCitizen = (over: Partial<Citizen>): Citizen => ({
   ...over,
 });
 
+const farmCube = fresh.cubes.find((c) => c.themeId === 'farm' && c.owner === 'player')!;
 const crewPair = (): Citizen[] => [
-  mkCitizen({ id: 1, householdId: 901, jobCubeId: 3, jobSlot: 0, jobThemeId: 'farm' }),
-  mkCitizen({ id: 2, householdId: 902, jobCubeId: 3, jobSlot: 0, jobThemeId: 'farm' }),
+  mkCitizen({ id: 1, householdId: 901, jobCubeId: farmCube.id, jobSlot: 0, jobThemeId: 'farm' }),
+  mkCitizen({ id: 2, householdId: 902, jobCubeId: farmCube.id, jobSlot: 0, jobThemeId: 'farm' }),
 ];
 
 // ---------- Co-location -> a record composed from real state ----------
@@ -192,8 +193,8 @@ const crewPair = (): Citizen[] => [
 // ---------- Who may not speak: children and kin ----------
 {
   const kids = [
-    mkCitizen({ id: 5, householdId: 905, jobCubeId: 3, jobSlot: 0, jobThemeId: 'farm', birthMonth: TM - 10 }),
-    mkCitizen({ id: 6, householdId: 906, jobCubeId: 3, jobSlot: 0, jobThemeId: 'farm', birthMonth: TM - 10 }),
+    mkCitizen({ id: 5, householdId: 905, jobCubeId: farmCube.id, jobSlot: 0, jobThemeId: 'farm', birthMonth: TM - 10 }),
+    mkCitizen({ id: 6, householdId: 906, jobCubeId: farmCube.id, jobSlot: 0, jobThemeId: 'farm', birthMonth: TM - 10 }),
   ];
   const resKids = generateMonthlyConversations({
     citizens: kids,
@@ -206,8 +207,8 @@ const crewPair = (): Citizen[] => [
   check('SEED: children do not hold recorded conversations', resKids.conversations.length === 0);
 
   const spouses = [
-    mkCitizen({ id: 7, householdId: 907, spouseId: 8, jobCubeId: 3, jobSlot: 0, jobThemeId: 'farm' }),
-    mkCitizen({ id: 8, householdId: 907, spouseId: 7, jobCubeId: 3, jobSlot: 0, jobThemeId: 'farm' }),
+    mkCitizen({ id: 7, householdId: 907, spouseId: 8, jobCubeId: farmCube.id, jobSlot: 0, jobThemeId: 'farm' }),
+    mkCitizen({ id: 8, householdId: 907, spouseId: 7, jobCubeId: farmCube.id, jobSlot: 0, jobThemeId: 'farm' }),
   ];
   const resKin = generateMonthlyConversations({
     citizens: spouses,
@@ -239,8 +240,8 @@ const crewPair = (): Citizen[] => [
   const crowd: Citizen[] = [];
   for (let p = 0; p < 10; p++) {
     crowd.push(
-      mkCitizen({ id: 100 + p * 2, householdId: 1000 + p * 2, jobCubeId: 3, jobSlot: p, jobThemeId: 'farm' }),
-      mkCitizen({ id: 101 + p * 2, householdId: 1001 + p * 2, jobCubeId: 3, jobSlot: p, jobThemeId: 'farm' })
+      mkCitizen({ id: 100 + p * 2, householdId: 1000 + p * 2, preferredVenueCubeId: farmCube.id }),
+      mkCitizen({ id: 101 + p * 2, householdId: 1001 + p * 2, preferredVenueCubeId: farmCube.id })
     );
   }
   const res = generateMonthlyConversations({

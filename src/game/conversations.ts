@@ -314,8 +314,13 @@ export function generateMonthlyConversations(
   };
   const crewGroups = new Map<string, Citizen[]>();
   const venueGroups = new Map<number, Citizen[]>();
+  // V3.639: crew co-location reads working citizens only — a
+  // degraded stopped workplace, a demolished workplace or a
+  // repurposed seat has no attending crew to converse
+  // (workingCitizenIds law V3.611/V3.625).
+  const workingIds = workingCitizenIds(cubes, citizens, totalMonths);
   for (const c of citizens) {
-    if (c.jobCubeId !== null && c.jobThemeId !== null) {
+    if (c.jobCubeId !== null && c.jobThemeId !== null && workingIds.has(c.id)) {
       const key = `${c.jobCubeId}:${c.jobSlot ?? 0}`;
       const group = crewGroups.get(key) ?? [];
       group.push(c);
@@ -396,7 +401,7 @@ export function generateMonthlyConversations(
     // record, no affinity move, nothing to display later.
     if (lines.some((line) => !checkGrammar(line.textAr).pass)) continue;
     const placeThemeId: ThemeId | null =
-      a.jobCubeId !== null && a.jobCubeId === b.jobCubeId
+      a.jobCubeId !== null && a.jobCubeId === b.jobCubeId && workingIds.has(a.id) && workingIds.has(b.id)
         ? a.jobThemeId
         : null;
     const record: ConversationRecord = {
