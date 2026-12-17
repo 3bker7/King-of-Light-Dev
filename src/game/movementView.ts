@@ -369,11 +369,13 @@ export function wantForCitizen(
 }
 
 /** Family facts for every citizen, read over the town:
- *  married = a spouse is recorded; children = citizens whose
+ *  married = a living spouse is in the registry (V3.751, V3.743
+ *  law — a stale spouseId is single); children = citizens whose
  *  parentIds name him. Pure. */
 export function familyFactsOf(
   citizens: readonly Citizen[],
 ): Map<number, FamilyFacts> {
+  const livingIds = new Set(citizens.map((c) => c.id));
   const childCount = new Map<number, number>();
   for (const c of citizens) {
     if (c.parentIds) {
@@ -385,7 +387,7 @@ export function familyFactsOf(
   const out = new Map<number, FamilyFacts>();
   for (const c of citizens) {
     out.set(c.id, {
-      married: c.spouseId != null,
+      married: c.spouseId != null && livingIds.has(c.spouseId),
       children: childCount.get(c.id) ?? 0,
     });
   }

@@ -274,7 +274,11 @@ export function reasonToMove(
   // near his cousins).
   const kinProvince = kinProvinceOf(citizen, ctx);
   if (kinProvince && kinProvince.id !== here.id) {
-    const married = citizen.spouseId != null;
+    // V3.751: married means a living spouse (V3.743 law) — a
+    // stale spouseId no longer blocks the family move.
+    const married =
+      citizen.spouseId != null &&
+      ctx.citizens.some((c) => c.id === citizen.spouseId);
     const hasChildren = ctx.citizens.some(
       (c) => c.parentIds?.includes(citizen.id) ?? false,
     );
