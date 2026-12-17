@@ -126,11 +126,17 @@ export function peopleHouseView(
           : age >= 60
             ? 'متقاعد'
             : 'يبحث عن عمل';
+    // V3.676: «يعمل عند مالك خاص» reads a working seat only — a
+    // registered private seat in a degraded stopped workplace
+    // works nothing and is paid no wage, so the ownership line
+    // names the stop like the status line above (V3.637/V3.675).
     const ownershipAr = ownedThemes.length > 0
       ? `يملك: ${ownedThemes.map((t) => STRINGS.themes[t]?.name ?? t).join('، ')}`
-      : registeredIds.has(citizen.id) && citizen.employerId != null
+      : workingIds.has(citizen.id) && citizen.employerId != null
         ? 'لا يملك مشروعًا — يعمل عند مالك خاص'
-        : 'لا يملك مشروعًا خاصًا';
+        : registeredIds.has(citizen.id) && citizen.employerId != null
+          ? 'لا يملك مشروعًا — شغله واقف عند مالك خاص'
+          : 'لا يملك مشروعًا خاصًا';
     return { citizen, age, statusAr, ownershipAr, ownedThemes };
   });
   const filtered = rowsAll.filter((row) => {
