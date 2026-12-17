@@ -278,6 +278,14 @@ export function advisorFoodDaysLeft(
   );
 }
 
+/** Sick citizens NOW, from the live registry — not last month's
+ *  snapshot, which alarmed for the cured and hid the newly sick. */
+export function advisorSickCount(
+  citizens: readonly Pick<Citizen, 'illness'>[]
+): number {
+  return citizens.filter((c) => c.illness).length;
+}
+
 export interface AdvisorSurplus {
   resource: TradedResourceKey;
   qty: number;
@@ -1392,7 +1400,7 @@ export function computeAdvisorBriefing(
   // Every number comes from lastMonthStats and the real map/registry.
   {
     const stats = input.lastMonthStats;
-    const sick = stats.sickCitizens ?? 0;
+    const sick = advisorSickCount(input.citizens);
     const clinicBuilt = input.cubes.some(
       (c) =>
         c.owner === 'player' &&
