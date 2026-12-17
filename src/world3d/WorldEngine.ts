@@ -6,7 +6,7 @@ import {
   type NeighbourDoorstep, type NeighbourWalker, type NeighbourRoutePlanner,
 } from './neighbourPeopleWalk';
 import {
-  BRIDGE_DEFS, bridgeAtCell, bridgeCells, bridgeDeckPlan, validBridgeCells,
+  BRIDGE_DEFS, bridgeAtCell, bridgeCells, bridgeDeckPlan, isSeaCube, validBridgeCells,
   type Bridge, type BridgeKind,
 } from '../game/bridges';
 import { shouldRenderFrame } from './renderThrottle';
@@ -2352,9 +2352,9 @@ export class WorldEngine {
     setKingdomTerrainSeed(terrainSeedForIdentity(identity));
     const cubes = this.latestState?.cubes;
     if (!cubes) return;
-    const sea = cubes.filter((c) => (c.owner === 'player' && c.themeId === 'sea') || (c.naturalFeature === 'sea' && c.owner !== 'player'))
+    const sea = cubes.filter((c) => (c.owner === 'player' && isSeaCube(c)) || (c.naturalFeature === 'sea' && c.owner !== 'player'))
       .map((c) => cellToWorldCenter(c.row, c.col));
-    const owned = cubes.filter((c) => c.owner === 'player' && c.themeId !== 'sea' && c.naturalFeature !== 'sea')
+    const owned = cubes.filter((c) => c.owner === 'player' && !isSeaCube(c))
       .map((c) => cellToWorldCenter(c.row, c.col));
     this.seaCoords = sea;
     setOwnedCoordsForTerrain(owned);
@@ -2459,7 +2459,7 @@ export class WorldEngine {
       if (c.owner === 'player') {
         ownedCells.push(c);
         ownedSet.add(`${c.row},${c.col}`);
-        if (c.themeId === 'sea') {
+        if (isSeaCube(c)) {
           seaCells.push(c);
           seaSet.add(`${c.row},${c.col}`);
         }
@@ -2501,7 +2501,7 @@ export class WorldEngine {
       // only owned LAND feeds the flatten/tint/brick partition;
       // the sea cell keeps basin height, sea colour and water.
       const ownedCoords = ownedCells
-        .filter((c) => c.themeId !== 'sea' && c.naturalFeature !== 'sea')
+        .filter((c) => !isSeaCube(c))
         .map((c) => cellToWorldCenter(c.row, c.col));
       setOwnedCoordsForTerrain(ownedCoords);
       this.lastOwnedCoords = ownedCoords;

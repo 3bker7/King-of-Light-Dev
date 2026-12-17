@@ -1,6 +1,6 @@
 {
- "version": "V3.587",
- "digest": "b74aec31ae329e3194e837e78a12015e7f52c629a1823f59a19b33dec00c676c",
+ "version": "V3.588",
+ "digest": "d09ebb12d5834193cd9db741369384d725f7853a8b5d590b7468b59aef99bb03",
  "files": [
   {
    "path": "index.html",
@@ -748,7 +748,7 @@
   },
   {
    "path": "src/game/bridges.ts",
-   "sha256": "87ea93a6557d749f29e7ff2577b6a1d90d5ab2a217b86bdddea182993538dbc4"
+   "sha256": "9d0e8902b4230405e7b5ee582e248971aebf74817f7b021fe9542bc72f25a065"
   },
   {
    "path": "src/game/buildMenu.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "0fdb657bdc772e7b3c7cfafb0ac33938cb4edace930abef428ea1486424e6456"
+   "sha256": "edea87704064a93c823d8f43d85861ebf5f1859f9fefa3755c929b089f8ced7e"
   },
   {
    "path": "src/game/visas.ts",
@@ -1572,7 +1572,7 @@
   },
   {
    "path": "src/world3d/WorldEngine.ts",
-   "sha256": "a274e01e6d493e40ba64b662571bbc9ab2cb36c1cfed39934eccb92345d8636f"
+   "sha256": "952a8351e5f8c2c1de8052692ab1d73982c22b41ca7202165b60cac841051f71"
   },
   {
    "path": "src/world3d/alertBadgePick.ts",

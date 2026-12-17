@@ -58,9 +58,11 @@ export function bridgeCells(b: Bridge): Array<{ r: number; c: number }> {
 }
 
 export function isSeaCube(
-  cube: Pick<Cube, 'themeId' | 'naturalFeature'> | undefined,
+  cube: Pick<Cube, 'themeId' | 'secondThemeId' | 'naturalFeature'> | undefined,
 ): boolean {
-  return !!cube && (cube.themeId === 'sea' || cube.naturalFeature === 'sea');
+  // V3.588: both slots — a sea built in the second slot is water.
+  return !!cube && (cube.themeId === 'sea' || cube.secondThemeId === 'sea'
+    || cube.naturalFeature === 'sea');
 }
 
 /** Terrain a deck may cross: anything except a standing building,
