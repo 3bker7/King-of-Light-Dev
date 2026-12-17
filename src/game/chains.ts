@@ -3093,7 +3093,10 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       brokerCubeTotal = 0;
       brokerCubesById = new Map();
       for (const c of cubes) {
-        if (c.owner !== 'player') continue;
+        // V3.584: a degraded stopped shop sells nothing and
+        // competes with nobody (V3.567 bourse house) — it must
+        // not move the standing broker's quote as a phantom rival.
+        if (c.owner !== 'player' || c.degraded) continue;
         if (c.themeId === 'shop' || c.themeId === 'grand_market'
           || c.secondThemeId === 'shop'
           || c.secondThemeId === 'grand_market') {
