@@ -1,6 +1,6 @@
 {
- "version": "V3.711",
- "digest": "953f69740701a91ed5b9a19fcf1e1ea2b231747731653176ca598942c5b9ba7d",
+ "version": "V3.712",
+ "digest": "8688e352bb725d39b3b303314ff4984efc3c4c5a89b538d4ad4f33f3aaa8183e",
  "files": [
   {
    "path": "index.html",
@@ -1268,7 +1268,7 @@
   },
   {
    "path": "src/game/provinces.ts",
-   "sha256": "6bf2ecbe320e956eb36686f159e24c4ed702b3b666e6e4bc3202cf8d994ecdea"
+   "sha256": "2f94a5f4dd27656b80a6e7971260ffd538d476ee9778def51336fa4666e48e89"
   },
   {
    "path": "src/game/qualityGovernor.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "de65309e2270997deecc505e1b5b421e600f1ffbcbdf2128efa58fc7b768ffa6"
+   "sha256": "dc8a19704ed352a9ccd7fbfa823b43efbff4590342a4a89c89799df92158a5a9"
   },
   {
    "path": "src/game/visas.ts",

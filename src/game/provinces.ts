@@ -560,24 +560,36 @@ export function getProvinceHousedShare(
   // a lying 100%.
   const palace = findPalaceCube(cubes);
   const isPalaceProv = palace !== null && province.centerCubeId === palace.id;
+  // V3.712: attribution reads the standing shelter (V3.704 law),
+  // not raw homeCubeId — a standing-hotel tenant belongs to his
+  // hotel's province denominator (lodged, not house-housed), a
+  // degraded-house resident keeps his home, and a stale/foreign
+  // home id is roofless at the palace camp like computeProvinces.
+  const cubeById = new Map(cubes.map((c) => [c.id, c]));
   let total = 0;
   let housed = 0;
   for (let i = 0; i < citizens.length; i++) {
     const c = citizens[i];
-    if (c.homeCubeId === null) {
+    const home = c.homeCubeId != null ? cubeById.get(c.homeCubeId) : undefined;
+    const houseId =
+      home?.owner === 'player' &&
+      (home.themeId === 'house' || home.secondThemeId === 'house')
+        ? home.id
+        : null;
+    const hotel = c.hotelCubeId != null ? cubeById.get(c.hotelCubeId) : undefined;
+    const shelterId =
+      houseId ??
+      (hotel?.owner === 'player' && !hotel.degraded &&
+      (hotel.themeId === 'hotel' || hotel.secondThemeId === 'hotel')
+        ? hotel.id
+        : null);
+    if (shelterId === null) {
       if (isPalaceProv) total += 1;
       continue;
     }
-    if (!cubeSet.has(c.homeCubeId)) continue;
+    if (!cubeSet.has(shelterId)) continue;
     total += 1;
-    const cube = cubes[c.homeCubeId];
-    if (
-      cube &&
-      cube.owner === 'player' &&
-      (cube.themeId === 'house' || cube.secondThemeId === 'house')
-    ) {
-      housed += 1;
-    }
+    if (houseId !== null) housed += 1;
   }
   return {
     housed,
