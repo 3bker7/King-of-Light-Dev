@@ -325,6 +325,7 @@ export const CURATED = [
   'tests/v3507-clinic-medicine-import-test.ts',
   'tests/v3508-prayer-mood-immediate-test.ts',
   'tests/v3509-goals-referral-lines-test.ts',
+  'tests/v3510-settings-entry-lines-test.ts',
 ];
 
 function allLegacy() {

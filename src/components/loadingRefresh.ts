@@ -17,7 +17,7 @@
  * Prevention: tests/v3217-refresh-instant-test.ts.
  */
 export const REFRESH_HINT_AR =
-  'لو طال اكتر من 30 ثانية اضغط على زر الريفريش لتأكيد الاتصال بالانترنت ودخول مملكتك';
+  'طال أكثر من 30 ثانية؟ اضغط تحديث للدخول.';
 export const REFRESH_LABEL_AR = 'ريفريش';
 
 /** V3.217: zero wait — reload starts in the press tick itself. */

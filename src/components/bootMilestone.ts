@@ -226,13 +226,13 @@ export function entryProgressDetail(
 /** Honest stall note: after 8s, name what is actually still pending. */
 export function loadingStallNote(elapsedMs: number, pendingLabels: string[]): string | null {
   if (elapsedMs < 8000 || pendingLabels.length === 0) return null;
-  return `لسه بنجهّز: ${pendingLabels[0]} — ده بياخد وقت على حسب اتصالك، واللعبة مش واقفة.`;
+  return `لسه بنجهّز: ${pendingLabels[0]} — حسب اتصالك، اللعبة ليست واقفة.`;
 }
 
 /** V3.21 Wild-Rift-style loading tips: short, rotating, random, from
  *  this game's real systems (shop/clinic/sea/forest/bourse/neighbours). */
 export const LOADING_TIPS_AR: string[] = [
-  'نصيحة: من غير محل، شعبك مش هيلاقي أكل ولا لبس — ابنِ المحل بدري.',
+  'نصيحة: بلا محل لا أكل ولا لبس — ابنِه بدري.',
   'نصيحة: العيادة بتعالج المصابين فعلاً، بس لازم تبنيها الأول.',
   'نصيحة: البحر الجاهز أرخص من الأرض وبيفضل بحر للصيد.',
   'نصيحة: الغابة على السهل الأخضر مصدر خشبك — قرّب منها.',
@@ -242,7 +242,7 @@ export const LOADING_TIPS_AR: string[] = [
   'نصيحة: المزرعة محتاجة أرض مناسبة، والبئر بيروي اللي حواليه.',
   'نصيحة: الضريبة العالية بتغني الخزنة بس بتزعّل الشعب — وازِن.',
   'نصيحة: أرضك المشتراة بتفضل مستوية وجاهزة للبناء فوراً.',
-  'نصيحة: كل قرار بيفرق، ومملكتك هتختلف عن أي ملك تاني مع الوقت.',
+  'نصيحة: كل قرار يفرق — مملكتك ستختلف مع الوقت.',
   'نصيحة: لو الشاشة طولت، زر الريفريش تحت بيأكد اتصالك ويدخّلك.',
 ];
 /** Random tip index, never repeating the previous one. */
@@ -288,10 +288,10 @@ export function readKingdomSnapshot(
 export type TipFamily = 'life' | 'build' | 'economy' | 'rule' | 'world';
 export interface LoadingTip { id: string; family: TipFamily; text: string; when: (k: KingdomSnapshot) => boolean }
 export const LOADING_TIP_CATALOG: LoadingTip[] = [
-  { id: 'build-shop', family: 'build', text: 'شعبك ينتظر محلًا يجد فيه طعامه ولباسه — ابنِه اليوم وستدب الحياة في السوق.', when: (k) => k.hasSave && !k.hasShop },
+  { id: 'build-shop', family: 'build', text: 'شعبك ينتظر محلًا لطعامه ولباسه — ابنِه اليوم.', when: (k) => k.hasSave && !k.hasShop },
   { id: 'build-clinic', family: 'build', text: 'لا عيادة في مملكتك بعد؛ المصاب ينتظر رحمتك قبل علاجه.', when: (k) => k.hasSave && !k.hasClinic },
   { id: 'build-farm', family: 'build', text: 'أرضك تنادي من يزرعها — مزرعة واحدة تبدأ بها خزائن القمح.', when: (k) => k.hasSave && !k.hasFarm },
-  { id: 'life-hunger', family: 'life', text: 'في مملكتك جوعى الآن؛ قرب الطعام من الناس قبل أن يبعدوا عنك.', when: (k) => k.hunger },
+  { id: 'life-hunger', family: 'life', text: 'في مملكتك جوعى — قرّب الطعام من الناس.', when: (k) => k.hunger },
   { id: 'life-shop', family: 'life', text: 'سوقك يعمل وشعبك يشتري منه — كلما تنوعت البضاعة ازداد الرضا.', when: (k) => k.hasShop },
   { id: 'life-clinic', family: 'life', text: 'عيادتك تعالج مصابيك فعلًا؛ صحة الشعب جزء من قوة المملكة.', when: (k) => k.hasClinic },
   { id: 'economy-rich', family: 'economy', text: 'خزنتك عامرة يا مولاي؛ مالٌ يُستثمر في الشعب يعود أضعافًا.', when: (k) => k.gold >= 1000 },
@@ -300,7 +300,7 @@ export const LOADING_TIP_CATALOG: LoadingTip[] = [
   { id: 'rule-low-satisfaction', family: 'rule', text: 'رضا شعبك منخفض؛ اسمع شكواهم قبل أن يختاروا حاكمًا غيرك.', when: (k) => k.hasSave && k.satisfaction > 0 && k.satisfaction < 50 },
   { id: 'rule-high-satisfaction', family: 'rule', text: 'شعبك راضٍ عنك، وسمعتك تجذب عائلات جديدة إلى أبوابك.', when: (k) => k.satisfaction >= 70 },
   { id: 'rule-decisions', family: 'rule', text: 'كل قرار تتخذه يترك أثرًا، ومملكتك لا تشبه أي مملكة أخرى.', when: () => true },
-  { id: 'world-sea', family: 'world', text: 'بحرك يطعم شعبك سمكًا ويبقى بحرًا كما هو — نعمة لا تُردم.', when: (k) => k.hasSea },
+  { id: 'world-sea', family: 'world', text: 'بحرك يطعم شعبك سمكًا — نعمة لا تُردم.', when: (k) => k.hasSea },
   { id: 'world-neighbours', family: 'world', text: 'جيرانك بجوارك على الخريطة؛ زُر ملكًا ترَ ما بناه قبلك.', when: () => true },
   { id: 'world-new', family: 'world', text: 'مملكة جديدة تولد اليوم على يديك — ابدأ بالطعام والسوق والعدل.', when: (k) => !k.hasSave },
   { id: 'life-people', family: 'life', text: 'ناسك يعيشون يومهم في مملكتك؛ قرب بيوتهم من عملهم وسوقهم.', when: (k) => k.population > 0 },

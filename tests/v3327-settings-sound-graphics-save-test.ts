@@ -27,23 +27,23 @@ const guestText = guest.linesAr.join(' · ');
 ok(guest.titleAr === 'الإعدادات — صوت ورسوم وحفظ' &&
   guest.soundOn && guest.graphicsKnown && guest.goldenState === 'none',
   'guest view title/state derived from live values', guest);
-ok(guestText.includes('المؤثرات مفعّلة دلوقتي') &&
+ok(guestText.includes('المؤثرات مفعّلة الآن') &&
   guestText.includes('نغمات قصيرة مولّدة') &&
-  guestText.includes('مفيش مستوى منفصل للموسيقى والمؤثرات') &&
-  guestText.includes('مفيش موسيقى خلفية'),
+  guestText.includes('لا مستوى منفصل للموسيقى والمؤثرات') &&
+  guestText.includes('لا موسيقى خلفية'),
   'sound effects and no separate volume/music declared');
-ok(guestText.includes('الاختيار تلقائي') &&
-  guestText.includes('الدرجة الشغالة دلوقتي متوسط') &&
-  guestText.includes('محفوظ على الجهاز ده بس') &&
-  guestText.includes('مش داخل حفظ المملكة السحابي'),
+ok(guestText.includes('اختيارك تلقائي') &&
+  guestText.includes('الدرجة الشغالة الآن متوسط') &&
+  guestText.includes('محفوظ على هذا الجهاز فقط') &&
+  guestText.includes('ليس داخل حفظ المملكة السحابي'),
   'graphics mode/tier and device-local choice declared');
-ok(guestText.includes('مفيش فشل حفظ مسجل') &&
-  guestText.includes('مش كتابة فورية مع كل ضغطة') &&
-  guestText.includes('من غير حساب') &&
-  guestText.includes('مفيش نسخة سحابية'),
+ok(guestText.includes('لا فشل مسجل') &&
+  guestText.includes('ليس كتابة فورية مع كل ضغطة') &&
+  guestText.includes('بلا حساب') &&
+  guestText.includes('لا نسخة سحابية'),
   'autosave deferral and guest local-only save declared');
-ok(guestText.includes('مفيش نقطة رجوع مثبتة بعد') &&
-  guestText.includes('الحفظ التلقائي العادي مش هو الحفظ الذهبي'),
+ok(guestText.includes('لا نقطة رجوع مثبتة بعد') &&
+  guestText.includes('الحفظ التلقائي العادي ليس الذهبي'),
   'missing golden slot declared, never conflated with autosave');
 
 // Muted, manual low, local save failed, cloud failed, tampered golden.
@@ -55,13 +55,13 @@ const bad = settingsSoundGraphicsSaveView({
 const badText = bad.linesAr.join(' · ');
 ok(!bad.soundOn && bad.localSaveFailed && bad.goldenState === 'tampered',
   'muted/failed/tampered state carried through', bad);
-ok(badText.includes('المؤثرات مكتومة دلوقتي') &&
-  badText.includes('مش هيطلعوا صوت') &&
-  badText.includes('الدرجة الشغالة دلوقتي منخفض') &&
-  badText.includes('بيوقف أشعة الشمس الزخرفية'),
+ok(badText.includes('المؤثرات مكتومة الآن') &&
+  badText.includes('لبناء وتجارة ومكافأة') &&
+  badText.includes('الدرجة الشغالة الآن منخفض') &&
+  badText.includes('يوقف أشعة الشمس'),
   'muted effects and low-tier ornament stop declared');
-ok(badText.includes('آخر محاولة حفظ فشلت') &&
-  badText.includes('ممكن ما تكونش محفوظة') &&
+ok(badText.includes('آخر محاولة فشلت') &&
+  badText.includes('قد لا تكون محفوظة') &&
   badText.includes('فشل الحفظ السحابي') &&
   badText.includes('الاستعادة مقفولة'),
   'failed local/cloud save and tampered golden declared');
@@ -76,12 +76,12 @@ const synced = settingsSoundGraphicsSaveView({
 });
 const syncedText = synced.linesAr.join(' · ');
 ok(synced.goldenState === 'manual' &&
-  syncedText.includes('متزامن سحابيًا حسب آخر نتيجة معروفة') &&
-  syncedText.includes('مش ضمان إن تغيير اللحظة دي وصل'),
+  syncedText.includes('آخر نتيجة معروفة') &&
+  syncedText.includes('ليس ضمانًا أن تغيير الآن وصل'),
   'synced declared last-known, never a live guarantee');
-ok(syncedText.includes('تثبيت يدوي من يوم المملكة 45') &&
-  syncedText.includes('بتحذف التقدم اللي بعده') &&
-  syncedText.includes('ما بيمسحش الحفظ الذهبي'),
+ok(syncedText.includes('تثبيت يدوي') && syncedText.includes('يوم المملكة 45') &&
+  syncedText.includes('تحذف التقدم الذي بعده') &&
+  syncedText.includes('لا تمسح الحفظ الذهبي'),
   'manual golden day, rewind cost and new-game survival declared');
 
 // Unknown graphics are named unknown, never invented.
@@ -90,8 +90,8 @@ const unknown = settingsSoundGraphicsSaveView({
   cloudSyncStatus: 'pending', goldenMeta: null, goldenTampered: false,
 });
 ok(!unknown.graphicsKnown &&
-  unknown.linesAr.join(' ').includes('غير معروفة في هذه الشاشة') &&
-  unknown.linesAr.join(' ').includes('لسه مش مؤكدة'),
+  unknown.linesAr.join(' ').includes('غير معروفة هنا') &&
+  unknown.linesAr.join(' ').includes('غير مؤكدة بعد'),
   'unknown graphics and pending cloud named honestly', unknown);
 
 // Wiring: settings reads the one view over App's live statuses,

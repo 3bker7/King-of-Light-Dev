@@ -1,10 +1,10 @@
 {
- "version": "V3.509",
- "digest": "d72ef74c581e94c3a4e42690003d9c9702dca1f4e212be6b9377ce27f7799982",
+ "version": "V3.510",
+ "digest": "7b4ae77b2a2ad0c800cbd141a22fd72da34eff2fa7a652ed9b954246e40f8976",
  "files": [
   {
    "path": "index.html",
-   "sha256": "f47ded3f841b9fd99aac258c61d5994e77c437376ffad182606dfd5ebd395dfa"
+   "sha256": "e0b073ca82c373002f12dd0438d7ac4b7d30158dd663a2401965337f7720dac2"
   },
   {
    "path": "src/App.tsx",
@@ -548,7 +548,7 @@
   },
   {
    "path": "src/components/EntryExperience.tsx",
-   "sha256": "87b26d6677bff07341809c8ec017841d667085b7e73329678b6eae12c255f963"
+   "sha256": "d273a191062180ad1e239a497d5a43ad36bc37ebcf789fa55300f569de436c07"
   },
   {
    "path": "src/components/EntryScreen.tsx",
@@ -588,7 +588,7 @@
   },
   {
    "path": "src/components/Modals.tsx",
-   "sha256": "532c7b7978bcf3370d402dbec6809c365046d7efda79f3607bfa46b3356fc43d"
+   "sha256": "8ce20e56da5a652312f926f0c817acafaff12491ac68d8314616196cc3aff0b4"
   },
   {
    "path": "src/components/Objectives.tsx",
@@ -652,11 +652,11 @@
   },
   {
    "path": "src/components/bootMilestone.ts",
-   "sha256": "7ac4c9bd4a7fbbc487e552c1570ff733de4abb586464f8c3eacaecea5d4d9d84"
+   "sha256": "398d9d3f4cc2bb728e9faa8d4a4eb4cfff40e56faa18053fb8de0ab682225cd9"
   },
   {
    "path": "src/components/entryCloudGate.ts",
-   "sha256": "067dc97a4049c37a820bdde3c52d52e2f2baa3c033161c0859186a8df7e06199"
+   "sha256": "8e1ab172535f6d53d39e54989709a0c9331a417fdf03ce53ed58c2b057a0dfb3"
   },
   {
    "path": "src/components/firstTapFullscreen.ts",
@@ -672,7 +672,7 @@
   },
   {
    "path": "src/components/loadingRefresh.ts",
-   "sha256": "b6cea685bca6d1acc9ed85244b5fddde880e1d5c97fd98f2d430080d6ab3f83d"
+   "sha256": "4d2edb9b9a93b5be02b6138899573ea1c833c6df6843e6b643866db757886a86"
   },
   {
    "path": "src/components/localAnalytics.ts",
@@ -1272,7 +1272,7 @@
   },
   {
    "path": "src/game/qualityGovernor.ts",
-   "sha256": "44f1fa61f303d7fc3e3ceea5789849784829b6379e414665b5d7c8c58316d47b"
+   "sha256": "3a2e1156f8cb2f2f01d6ede5ea55736e6943d21733c91480dfe8fe1041691d64"
   },
   {
    "path": "src/game/quarrelResolution.ts",
@@ -1332,7 +1332,7 @@
   },
   {
    "path": "src/game/settingsView.ts",
-   "sha256": "e7eb6c3b4a24747b90f212b24214f58472a2a27cf5c369f349b1001c763b7d5c"
+   "sha256": "4e6f73bbea7710750301cd1077a2be513d1953e5f324b2addd8455352afceae5"
   },
   {
    "path": "src/game/shadow/shadowConfig.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "a987526deee88d11d6cd061fc7fe1a2ae59964edab95a495cbbd15c22b97130c"
+   "sha256": "8214b8421ffdd274bc51b2bf9859b582ce11f43e0ac8deb6e34ffc80e10a5b32"
   },
   {
    "path": "src/game/visas.ts",

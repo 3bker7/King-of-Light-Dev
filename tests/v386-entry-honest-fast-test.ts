@@ -12,7 +12,7 @@ import * as refresh from '../src/components/loadingRefresh';
 let pass = 0, fail = 0;
 const check = (n: string, c: boolean, d = '') => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'}  ${n}${c ? '' : ' ' + d}`); };
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
-const HINT = 'لو طال اكتر من 30 ثانية اضغط على زر الريفريش لتأكيد الاتصال بالانترنت ودخول مملكتك';
+const HINT = 'طال أكثر من 30 ثانية؟ اضغط تحديث للدخول.';
 
 // --- texture failure is not an achievement ---
 class FakeImage {

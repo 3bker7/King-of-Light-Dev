@@ -33,8 +33,8 @@ check('version stamped V3.345', /^V3\.\d+$/.test(GAME_VERSION), GAME_VERSION);
 for (const [mode, tier] of [['high', 0], ['auto', 1], ['low', 2]] as const) {
   const text = graphicsQualityView(mode, tier).linesAr.join(' ');
   check(`tier ${tier}: software-rendering shadow exception declared`,
-    text.includes('بيرسم بالبرمجيات بدل كارت الشاشة') &&
-      text.includes('الظلال بتتوقف خالص'));
+    text.includes('بالرسم البرمجي بدل كارت الشاشة') &&
+      text.includes('تتوقف الظلال'));
 }
 check('low: shadows-lighter promise kept beside the exception',
   graphicsQualityView('low', 2).linesAr.join(' ')
@@ -51,9 +51,9 @@ check('low: shadows-lighter promise kept beside the exception',
     goldenTampered: false,
   }).linesAr.join(' ');
   check('settings face carries the shadow exception',
-    settings.includes('الظلال بتتوقف خالص'));
+    settings.includes('تتوقف الظلال'));
   check('settings face declares restore applies only after a successful write',
-    settings.includes('ما بتتطبقش إلا لو اتكتبت على الجهاز بنجاح'));
+    settings.includes('تُطبق فقط إن كُتبت على الجهاز بنجاح'));
 }
 
 // ---------- (2) Golden restore: failed write is never "restored" ----------

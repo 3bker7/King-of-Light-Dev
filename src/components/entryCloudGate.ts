@@ -58,4 +58,4 @@ export function lateCloudSaveDecision(entered: boolean): 'apply' | 'defer-declar
 }
 
 export const LATE_CLOUD_SAVE_DEFERRED_AR =
-  'وصل حفظك السحابي الأحدث بعد دخولك، فلم نغيّر مملكتك أثناء اللعب ولم نكتب فوقه. أعد فتح اللعبة ليُطبَّق قبل بدء اللعب، وتقدمك على الجهاز محفوظ.';
+  'حفظ سحابي أحدث — لم نغيّر مملكتك. أعد الفتح لتطبيقه.';

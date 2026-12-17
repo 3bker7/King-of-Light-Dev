@@ -1055,8 +1055,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
               {classifyStuck && (
                 <>
                   <p className="mt-2 text-sm font-semibold leading-relaxed text-[#F5C04E]">
-                    طال الانتظار أكثر من اللازم — الاتصال بخدمات الحساب
-                    بطيء. تقدر تدخل دلوقتي وتكمل إعداد حسابك بعدين.
+                    طال الانتظار — اتصال الحساب بطيء. ادخل الآن، أكمل لاحقًا.
                   </p>
                   {cloudGateNoteEl}
                   <div className="entry-action-row">
@@ -1095,8 +1094,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                 حسابك جاهز — سمِّ مملكتك
               </div>
               <p className="mt-2 text-center text-sm font-semibold leading-relaxed text-[#FBF3DF]/75">
-                الاسمان دول هيشوفهم جيرانك في العالم المشترك، وتقدر تغيّرهم
-                بعدين من لوحة «العالم المشترك» داخل اللعبة.
+                الاسمان يراهما جيرانك — غيّرهما لاحقًا من «العالم المشترك».
               </p>
               <div className="entry-name-fields">
               <label className="mt-4 block text-right">
@@ -1202,8 +1200,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                 أهلاً بك في نور الشعب
               </div>
               <p className="entry-welcome-copy mt-2 text-center text-sm font-semibold leading-relaxed text-[#FBF3DF]/80">
-                هنا تبني مملكة حقيقية: شعبٌ يعمل ويأكل ويرضى ويغضب — وكل قرار
-                تاخده يغيّر مصيرها.
+                شعب يعمل ويأكل ويرضى ويغضب — قرارك يغيّر مصيرها.
               </p>
               <ul className="entry-feature-list mt-4 space-y-2.5">
                 <li className="flex items-center gap-2.5 text-sm font-bold text-[#FBF3DF]/90">
@@ -1253,8 +1250,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
                     عندي حساب — تسجيل الدخول
                   </button>
                   <p className="entry-google-note mt-2.5 text-center text-xs font-semibold leading-relaxed text-[#FBF3DF]/55">
-                    الدخول بـ Google يُنشئ حسابك تلقائياً من أول مرة — بلا كلمة
-                    مرور جديدة.
+                    الدخول بـ Google ينشئ حسابك — بلا كلمة مرور.
                   </p>
                   <button
                     type="button"

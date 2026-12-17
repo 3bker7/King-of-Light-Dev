@@ -866,7 +866,7 @@ export function SettingsModal({
               setGoldenPinError(
                 onPinGolden()
                   ? null
-                  : 'الحفظ الذهبي ما اتكتبش — مساحة التخزين ممتلئة أو المتصفح مانع الحفظ. مملكتك الحالية زي ما هي، فضّي مساحة وحاول تاني.'
+                  : 'الحفظ الذهبي لم يُكتب — التخزين ممتلئ. مملكتك كما هي.'
               )
             }
             className="w-full py-2 px-3 rounded-xl bg-[#C9962E] hover:bg-[#B3851F] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors"
@@ -958,7 +958,7 @@ export function SettingsModal({
                       onClose();
                     } else {
                       setNewGameError(
-                        'الحفظ القديم ما اتمسحش، فالمملكة الجديدة ما بدأتش ومملكتك الحالية محفوظة زي ما هي. المتصفح مانع المسح أو التخزين فيه مشكلة — حاول تاني.'
+                        'الحفظ القديم لم يُمسح — المملكة الجديدة لم تبدأ، مملكتك محفوظة.'
                       );
                     }
                   }}
