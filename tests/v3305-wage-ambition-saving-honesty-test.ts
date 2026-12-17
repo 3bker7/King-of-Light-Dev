@@ -33,14 +33,18 @@ const state = (citizens: Citizen[], patch: Partial<ViewState> = {}): ViewState =
 });
 
 // Crown worker: wage is the floored table wage, daily cadence named.
-const crown = citizen({ jobThemeId: 'farm' });
-const crownView = citizenWageAmbitionView(crown, state([crown]));
+// V3.610: seated in a real standing workplace — a recorded job with
+// no standing workplace names no wage (guard v3610).
+const crown = citizen({ jobThemeId: 'farm', jobCubeId: 7, jobSlot: 0 });
+const crownCube = { id: 7, owner: 'player', themeId: 'farm', secondThemeId: null, degraded: false } as Cube;
+const crownView = citizenWageAmbitionView(crown, state([crown], { cubes: [crownCube] }));
 ok(crownView.employerKind === 'crown', 'crown employer kind');
 ok(crownView.wageGold === flooredWage(WAGE_BY_THEME.farm ?? 0, 12, 1), 'crown wage is floored table wage');
 ok(crownView.linesAr.join(' ').includes('يوم بيوم'), 'daily cadence named');
 
 // Crown monthly: 25% premium advance is shown from the same silver math.
 const crownMonthly = citizenWageAmbitionView(crown, state([crown], {
+  cubes: [crownCube],
   salarySystem: { mode: 'monthly' } as GameState['salarySystem'],
 }));
 ok(crownMonthly.linesAr.join(' ').includes('علاوة 25%'), 'crown monthly premium named');

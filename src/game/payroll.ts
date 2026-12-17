@@ -322,6 +322,31 @@ export interface CitizenWageAmbitionView {
   linesAr: string[];
 }
 
+/** The recorded crown workplace cube, only while its slot still
+ * holds the recorded job theme on a player (non-private) plot. */
+function crownWorkplaceCube(citizen: Citizen, cubes: Cube[]): Cube | null {
+  if (citizen.jobThemeId === null || citizen.jobCubeId === null) return null;
+  const cube = cubes.find((c) => c.id === citizen.jobCubeId);
+  if (!cube || cube.owner !== 'player') return null;
+  if (typeof cube.privateOwnerId === 'number') return null;
+  const slotTheme =
+    citizen.jobSlot === 1 ? cube.secondThemeId
+    : citizen.jobSlot === 0 ? cube.themeId
+    : (cube.themeId === citizen.jobThemeId || cube.secondThemeId === citizen.jobThemeId)
+      ? citizen.jobThemeId : null;
+  return slotTheme === citizen.jobThemeId ? cube : null;
+}
+
+function crownWorkplaceStanding(citizen: Citizen, cubes: Cube[]): boolean {
+  const cube = crownWorkplaceCube(citizen, cubes);
+  return cube !== null && !cube.degraded;
+}
+
+function crownWorkplaceDegraded(citizen: Citizen, cubes: Cube[]): boolean {
+  const cube = crownWorkplaceCube(citizen, cubes);
+  return cube !== null && Boolean(cube.degraded);
+}
+
 export function citizenWageAmbitionView(
   citizen: Citizen,
   state: Pick<
@@ -343,7 +368,7 @@ export function citizenWageAmbitionView(
     linesAr.push(owner ? `من صاحب المشروع (${owner.name}).` : 'من صاحب المشروع.');
     linesAr.push(monthly ? 'مقدم أول الشهر، بلا علاوة.' : 'بيوصله يوم بيوم فضة.');
     if (!monthly) linesAr.push(`يوميًا نحو ${dailyWageSilver(wageGold, 15)} فضة.`);
-  } else if (citizen.jobThemeId !== null) {
+  } else if (citizen.jobThemeId !== null && crownWorkplaceStanding(citizen, state.cubes)) {
     employerKind = 'crown';
     const base = WAGE_BY_THEME[citizen.jobThemeId] ?? 0;
     wageGold = flooredWage(
@@ -362,6 +387,11 @@ export function citizenWageAmbitionView(
       linesAr.push('بيوصله يوم بيوم فضة.');
       linesAr.push(`يوميًا نحو ${dailyWageSilver(wageGold, 15)} فضة.`);
     }
+  } else if (citizen.jobThemeId !== null && crownWorkplaceDegraded(citizen, state.cubes)) {
+    // V3.610: seated in a degraded stopped workplace — staffing
+    // excludes it and no wage is paid, so the card names the
+    // stoppage instead of a wage that never reaches him.
+    linesAr.push('شغله واقف صيانة دلوقتي.','فمفيش راتب بيوصله.','ادفع صيانة مكانه يرجع يقبض.');
   } else {
     linesAr.push('مالوش شغل دلوقتي.','فمفيش راتب بيوصله.','اللي معاه هو ماله بس.');
   }
