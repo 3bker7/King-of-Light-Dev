@@ -40,7 +40,7 @@ check('return press dedupe machinery removed',
   !app.includes('handleReturnPointerDown') &&
   !app.includes('returnPointerAtRef'));
 check('return button above advice/toast layers',
-  btnBlock.includes('z-[110]'));
+  btnBlock.includes('z-[130]'));
 
 // Escape: keyup fallback deduped against handled keydown.
 check('Escape keyup fallback registered',

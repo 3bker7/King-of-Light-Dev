@@ -314,6 +314,7 @@ export const CURATED = [
   'tests/v3496-prayer-under-overlay-mood-test.ts',
   'tests/v3497-face-fully-covered-test.ts',
   'tests/v3498-no-cross-decoration-test.ts',
+  'tests/v3499-return-button-wage-lines-test.ts',
 ];
 
 function allLegacy() {

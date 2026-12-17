@@ -10,7 +10,7 @@ import { ambitionSavingProfile } from './ambitionSaving';
 import { computeCitizenMood } from './decisions';
 import { TRAIT_LABELS_AR } from './personality';
 import { computeStaffing, makeSlotKey } from './production';
-import { formatGoldAmountAr, monthlyAdvanceSilver } from './silver';
+import { dailyWageSilver, formatGoldAmountAr, monthlyAdvanceSilver } from './silver';
 import { wageFactorFor } from './wagePressure';
 import type {
   Citizen,
@@ -339,12 +339,10 @@ export function citizenWageAmbitionView(
     employerKind = 'private';
     wageGold = Math.max(0, Math.floor(ad.wage));
     const owner = state.citizens.find((c) => c.id === ad.ownerId);
-    linesAr.push(
-      `راتبه ${wageGold} ذهب في الشهر من صاحب المشروع${owner ? ` (${owner.name})` : ''}، ` +
-        (monthly
-          ? 'بيوصله مقدم أول الشهر من غير علاوة النظام الشهري — العلاوة لعمال الملك بس.'
-          : 'بيوصله يوم بيوم.')
-    );
+    linesAr.push(`راتبه ${wageGold} ذهب شهريًا.`);
+    linesAr.push(owner ? `من صاحب المشروع (${owner.name}).` : 'من صاحب المشروع.');
+    linesAr.push(monthly ? 'مقدم أول الشهر، بلا علاوة.' : 'بيوصله يوم بيوم فضة.');
+    if (!monthly) linesAr.push(`يوميًا نحو ${dailyWageSilver(wageGold, 15)} فضة.`);
   } else if (citizen.jobThemeId !== null) {
     employerKind = 'crown';
     const base = WAGE_BY_THEME[citizen.jobThemeId] ?? 0;
@@ -353,17 +351,19 @@ export function citizenWageAmbitionView(
       state.minimumWageGold,
       wageFactorFor(state.wagePressure?.factors, citizen.jobThemeId)
     );
-    linesAr.push(
-      `راتبه ${formatGoldAmountAr(wageGold)} في الشهر من خزينة المملكة (عمل ملكي)` +
-        (wageGold > Math.floor(base)
-          ? `، والحد الأدنى للأجور (${formatGoldAmountAr(state.minimumWageGold)}) هو اللي رافعه لحد كده`
-          : '') +
-        (monthly
-          ? `؛ بيوصله مقدم أول الشهر بعلاوة 25% فيبقى ${formatGoldAmountAr(monthlyAdvanceSilver(wageGold) / 100)}.`
-          : '؛ بيوصله يوم بيوم.')
-    );
+    linesAr.push(`راتبه ${formatGoldAmountAr(wageGold)} شهريًا.`);
+    linesAr.push('من خزينة المملكة، عمل ملكي.');
+    if (wageGold > Math.floor(base))
+      linesAr.push(`الحد الأدنى رافعه: ${formatGoldAmountAr(state.minimumWageGold)}.`);
+    if (monthly) {
+      linesAr.push('مقدم أول الشهر بعلاوة 25%.');
+      linesAr.push(`يبقى ${formatGoldAmountAr(monthlyAdvanceSilver(wageGold) / 100)}.`);
+    } else {
+      linesAr.push('بيوصله يوم بيوم فضة.');
+      linesAr.push(`يوميًا نحو ${dailyWageSilver(wageGold, 15)} فضة.`);
+    }
   } else {
-    linesAr.push('مالوش شغل دلوقتي، فمفيش راتب بيوصله — اللي معاه هو ماله بس.');
+    linesAr.push('مالوش شغل دلوقتي.','فمفيش راتب بيوصله.','اللي معاه هو ماله بس.');
   }
 
   // Recorded private wage arrears owed TO this citizen (the ad keeps
@@ -379,11 +379,15 @@ export function citizenWageAmbitionView(
   }
   const arrearsGold = arrearsSilver / 100;
   if (arrearsSilver > 0) {
-    linesAr.push(
-      `ليه أجور متأخرة مسجلة ${formatGoldAmountAr(arrearsGold)} عند صاحب المشروع، بتتسدد قبل ما يشوف ربحه.`
-    );
+    linesAr.push(`أجور متأخرة: ${formatGoldAmountAr(arrearsGold)}.`);
+    linesAr.push('تتسدد قبل ربح صاحب المشروع.');
   }
 
+  if (wageGold !== null) {
+    linesAr.push('الفضة كسور الذهب بمحفظته.');
+    linesAr.push('كل 100 فضة تبقى ذهبًا.');
+    linesAr.push('الأكل واللبس ينقصان منها شهريًا.');
+  }
   const ownedProjects = state.cubes.filter(
     (cube) => cube.owner === 'player' && cube.privateOwnerId === citizen.id
   ).length;
@@ -407,10 +411,12 @@ export function citizenWageAmbitionView(
       ? `هدفه ${profile.targetProjects} ${profile.targetProjects === 1 ? 'مشروع' : 'مشروعين'} وعنده ${ownedProjects}`
       : `بيكرر مشروع ورا مشروع وعنده ${ownedProjects} دلوقتي`;
     const surplus = Math.max(0, citizen.wealth - profile.reserveGold);
-    linesAr.push(
-      `طموحه «${traitAr}»: ${targetAr}، فبيحمي ${profile.reserveGold} ذهب من ماله للادخار ومش بيصرفها على الترفيه؛ ` +
-        `اللي فوقها (${surplus} ذهب) هو اللي يقدر يصرفه، والأكل واللبس الأساسي مش بيتمنعوا عنه أبدًا.`
-    );
+    linesAr.push(`طموحه «${traitAr}».`);
+    linesAr.push(`${targetAr}.`);
+    linesAr.push(`بيحمي ${profile.reserveGold} ذهب للادخار.`);
+    linesAr.push('مش بيصرفها على الترفيه.');
+    linesAr.push(`يقدر يصرف فوقها ${surplus} ذهب.`);
+    linesAr.push('الأكل واللبس الأساسي لا يُمنعان.');
   } else {
     linesAr.push(
       `طموحه «${traitAr}»: مش بيحمي احتياطي ادخار دلوقتي` +

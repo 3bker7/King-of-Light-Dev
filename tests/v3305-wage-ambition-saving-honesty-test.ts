@@ -57,7 +57,7 @@ const priv = citizenWageAmbitionView(worker, state([worker, owner], {
   salarySystem: { mode: 'monthly' } as GameState['salarySystem'],
 }));
 ok(priv.employerKind === 'private' && priv.wageGold === 20, 'private wage from the ad');
-ok(priv.linesAr.join(' ').includes('من غير علاوة'), 'private monthly has no premium, declared');
+ok(priv.linesAr.join(' ').includes('بلا علاوة'), 'private monthly has no premium, declared');
 ok(priv.arrearsGold === 5.5 && priv.linesAr.join(' ').includes('متأخرة'), 'recorded arrears shown');
 
 // No job: no invented wage.
@@ -69,7 +69,7 @@ const ambitious = citizen({ traits: traits('ambitious'), wealth: 1000 });
 const ambView = citizenWageAmbitionView(ambitious, state([ambitious]));
 ok(ambView.saving && ambView.reserveGold > 0, 'ambitious protects a reserve');
 ok(ambView.linesAr.join(' ').includes('مشروع ورا مشروع'), 'ambitious repeats projects');
-ok(ambView.linesAr.join(' ').includes('مش بيتمنعوا'), 'essentials never gated, declared');
+ok(ambView.linesAr.join(' ').includes('لا يُمنعان'), 'essentials never gated, declared');
 
 // Balanced citizen who reached his one project: no reserve, limit declared.
 const projectCube = { id: 9, owner: 'player', privateOwnerId: 1 } as Cube;
