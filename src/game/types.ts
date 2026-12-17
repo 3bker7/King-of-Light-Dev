@@ -2604,7 +2604,7 @@ export interface Province {
   // Complaints bundle (2026-12-05, FIX 1): registry-truth counts.
   // population counts EVERY registry citizen (the homeless are
   // attributed to the palace province, where the arrival camp sits);
-  // homelessCount = citizens with homeCubeId === null in this province
+  // homelessCount = citizens with no standing house/hotel shelter (V3.710)
   // (non-zero only for the palace province); waitingHouseholds =
   // distinct households in the housing queue (palace province only);
   // employedCitizens = citizens with a job, attributed to their work

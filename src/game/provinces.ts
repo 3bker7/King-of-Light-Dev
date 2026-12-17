@@ -340,22 +340,34 @@ export function computeProvinces(state: ComputeProvincesInput): Province[] {
     state.citizens
   );
 
-  // Map homeCubeId -> citizen count in a single O(citizens) pass
+  // V3.710: province population/homeless read the standing shelter
+  // (V3.704 law), not raw homeCubeId — a standing-hotel tenant is
+  // lodged in the hotel's province, a degraded-house resident keeps
+  // his home, and a stale/foreign home id is roofless. Roofless
+  // citizens live in the arrival camp in the palace province, so
+  // SUM(population) === citizens.length still holds.
+  const shelterCubeById = new Map(state.cubes.map((c) => [c.id, c]));
+  const standingShelterCubeId = (citizen: Citizen): number | null => {
+    const home = citizen.homeCubeId != null
+      ? shelterCubeById.get(citizen.homeCubeId) : undefined;
+    if (
+      home?.owner === 'player' &&
+      (home.themeId === 'house' || home.secondThemeId === 'house')
+    ) return home.id;
+    const hotel = citizen.hotelCubeId != null
+      ? shelterCubeById.get(citizen.hotelCubeId) : undefined;
+    if (
+      hotel?.owner === 'player' && !hotel.degraded &&
+      (hotel.themeId === 'hotel' || hotel.secondThemeId === 'hotel')
+    ) return hotel.id;
+    return null;
+  };
   const popByCube = new Map<number, number>();
-  for (let i = 0; i < state.citizens.length; i++) {
-    const homeId = state.citizens[i].homeCubeId;
-    if (homeId !== null) {
-      popByCube.set(homeId, (popByCube.get(homeId) ?? 0) + 1);
-    }
-  }
-
-  // FIX 1 (complaints bundle): the registry is the truth.
-  // - Homeless citizens (homeCubeId === null) live in the arrival camp,
-  //   which sits in the palace province: they count in its population
-  //   and homelessCount, so SUM(population) === citizens.length.
   let homelessTotal = 0;
   for (let i = 0; i < state.citizens.length; i++) {
-    if (state.citizens[i].homeCubeId === null) homelessTotal += 1;
+    const shelterId = standingShelterCubeId(state.citizens[i]);
+    if (shelterId === null) homelessTotal += 1;
+    else popByCube.set(shelterId, (popByCube.get(shelterId) ?? 0) + 1);
   }
   // - Waiting households come from the live housing queue itself.
   const waitingHouseholds = getHousingQueue(
