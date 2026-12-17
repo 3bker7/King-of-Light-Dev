@@ -599,6 +599,45 @@ export function isChainStoreTheme(themeId: ThemeId | null): themeId is ThemeId {
   return themeId !== null && CHAIN_STORE_THEME_SET.has(themeId);
 }
 
+/**
+ * V3.694: shelf store + cycle progress follow the standing
+ * building only (same law as clinic stock V3.693). Demolishing
+ * a chain building clears its slot store/progress now, so a
+ * rebuild cannot resurrect the goods; a second-slot building
+ * promoted to slot 0 keeps its own under the new key.
+ */
+export function chainsAfterBuildingDemolish(
+  chains: ChainState,
+  cubeId: number,
+  demolishedSlot: SlotIndex,
+  nextCube: Pick<Cube, 'themeId' | 'secondThemeId'> | undefined
+): ChainState {
+  const key0 = makeSlotKey(cubeId, 0);
+  const key1 = makeSlotKey(cubeId, 1);
+  const hasAny = key0 in chains.stores || key1 in chains.stores
+    || key0 in chains.progress || key1 in chains.progress;
+  if (!hasAny) return chains;
+  const stores = { ...chains.stores };
+  const progress = { ...chains.progress };
+  if (demolishedSlot === 0) {
+    const promoted = isChainStoreTheme(nextCube?.themeId ?? null);
+    if (promoted && key1 in stores) stores[key0] = stores[key1];
+    else delete stores[key0];
+    if (promoted && key1 in progress) progress[key0] = progress[key1];
+    else delete progress[key0];
+    delete stores[key1];
+    delete progress[key1];
+  } else {
+    delete stores[key1];
+    delete progress[key1];
+    if (!isChainStoreTheme(nextCube?.themeId ?? null)) {
+      delete stores[key0];
+      delete progress[key0];
+    }
+  }
+  return { ...chains, stores, progress };
+}
+
 /** E5 tools foundation: goods families at data level. */
 export const GOODS_FAMILY_BY_RESOURCE: Partial<Record<ResourceKey, string>> = {
   seeds: 'raw_material',

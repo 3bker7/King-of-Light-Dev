@@ -335,6 +335,7 @@ import {
 import {
   advanceChainTick,
   cancelReplenishmentJob,
+  chainsAfterBuildingDemolish,
   capHideToDocumentedCycles,
   createEmptyChainState,
   sanitizeChainStateOnHydrate,
@@ -5415,6 +5416,12 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         // second-slot clinic keeps its own under the new key.
         health: healthAfterBuildingDemolish(
           state.health, action.cubeId, action.slot, nextCube
+        ),
+        // V3.694: shelf store + cycle progress follow the
+        // standing building — a demolished shop/bakery leaves
+        // no goods for a rebuild to resurrect.
+        chains: chainsAfterBuildingDemolish(
+          state.chains, action.cubeId, action.slot, nextCube
         ),
         satisfaction: applyArrearsCap(evalNeeds.satisfaction, arrearsWithIstisna(state.arrears, state.constructionIstisna), state.population),
         needs: evalNeeds.needs,
