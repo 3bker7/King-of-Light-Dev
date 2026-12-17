@@ -323,6 +323,21 @@ export function pickSmartLoadingTip(k: KingdomSnapshot, recentIds: string[], ran
   return choices[Math.min(choices.length - 1, Math.max(0, Math.floor(randomValue * choices.length)))];
 }
 
+/** V3.456 owner loading law (rotating tips): the first tip stays,
+ *  then a long load rotates every 6s to a different applicable tip,
+ *  never repeating one already shown this opening until the whole
+ *  applicable pool has been shown. */
+export const LOADING_TIP_ROTATE_MS = 6000;
+export function rotateLoadingTip(
+  k: KingdomSnapshot, shownIds: string[], randomValue: number,
+): LoadingTip | null {
+  const pool = applicableLoadingTips(k);
+  if (pool.length === 0) return null;
+  const fresh = pool.filter((t) => !shownIds.includes(t.id));
+  const choices = fresh.length > 0 ? fresh : pool;
+  return choices[Math.min(choices.length - 1, Math.max(0, Math.floor(randomValue * choices.length)))];
+}
+
 /** Yield one painted frame (capped, so a stalled frame cannot hang
  *  boot). V3.86: screen-first boot splits heavy work with this. */
 export function yieldToScreen(): Promise<void> {

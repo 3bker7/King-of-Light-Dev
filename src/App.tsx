@@ -2219,6 +2219,14 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // Element 6.1 & 9: Escape closes in strict stack order
   // (advisor -> bank -> palace offices overlay -> citizen card -> cube/kingdom card -> build panel/placement -> objectives -> modals)
   const escapeHandledAtRef = useRef(0);
+  // V3.456 Instinct V3.454: Escape inside the offices closed
+  // everything to the map, unlike «إغلاق» (one step back to the
+  // palace). The same physical press acted twice: auto-repeat
+  // keydowns while held, and the keyup fallback firing after a
+  // >500ms hold — each closing the palace closeOffices reopened.
+  // One press = one layer: repeats are ignored, and keyup only
+  // acts when its keydown was truly missed.
+  const escapeKeyDownRef = useRef(false);
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
       // V3.450 Instinct V3.449: first Escape did not cancel the
@@ -2321,15 +2329,23 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
+      // Held Escape auto-repeats keydown: one press, one layer.
+      if (e.repeat) return;
+      escapeKeyDownRef.current = true;
       escapeHandledAtRef.current = Date.now();
       handleEscape(e);
     };
     // V3.453 Instinct: first Escape missed armed tool and palace.
     // If the keydown was missed (busy main thread / focus), the
-    // keyup still closes one layer; deduped so a handled keydown
-    // never closes two.
+    // keyup still closes one layer. V3.456: a keyup whose keydown
+    // WAS handled is the same press ending — however long it was
+    // held — and must never close a second layer.
     const onKeyUp = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
+      if (escapeKeyDownRef.current) {
+        escapeKeyDownRef.current = false;
+        return;
+      }
       if (Date.now() - escapeHandledAtRef.current < 500) return;
       escapeHandledAtRef.current = Date.now();
       handleEscape(e);

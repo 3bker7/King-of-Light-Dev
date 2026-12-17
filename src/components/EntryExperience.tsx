@@ -17,8 +17,10 @@ import {
   entryProgressDetail,
   isEntryReady,
   loadingStallNote,
+  LOADING_TIP_ROTATE_MS,
   pickSmartLoadingTip,
   readKingdomSnapshot,
+  rotateLoadingTip,
   prepareInternalSettings,
   preloadTextureUnit,
   type BootStepId,
@@ -204,7 +206,7 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
   );
   const [failedUnits, setFailedUnits] = useState<string[]>([]);
   const [failedSteps, setFailedSteps] = useState<Partial<Record<StepId, boolean>>>({});
-  const [tip] = useState(() => {
+  const [tip, setTip] = useState(() => {
     // Same tip the first screen showed — one tip per opening.
     if (typeof window !== 'undefined' && window.__noorBootTip) return window.__noorBootTip;
     let recent: string[] = [];
@@ -520,6 +522,29 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
   const progress = detail.percent;
   const stallNote = loadingStallNote(loadElapsedMs, detail.pending);
   const loaded = isEntryReady(done);
+  // V3.456 rotating loading tips: first tip stays; a long load
+  // rotates every 6s to a different applicable tip, never repeating
+  // one shown this opening. Stops the moment entry is ready.
+  const shownTipIdsRef = useRef<string[]>([]);
+  useEffect(() => {
+    if (loaded) return;
+    if (tip && !shownTipIdsRef.current.includes(tip.id)) {
+      shownTipIdsRef.current.push(tip.id);
+    }
+    const t = window.setInterval(() => {
+      const next = rotateLoadingTip(
+        readKingdomSnapshot(), shownTipIdsRef.current, Math.random(),
+      );
+      if (next) {
+        shownTipIdsRef.current.push(next.id);
+        setTip(next);
+      }
+    }, LOADING_TIP_ROTATE_MS);
+    return () => window.clearInterval(t);
+    // tip intentionally read once per load phase, not a dependency:
+    // rotation drives itself from shownTipIdsRef.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded]);
   const authPending = onlineEnabled && !done.auth && !user;
   // V3.254: signed-in entry waits for this user's cloud-save
   // check/download; failure/timeout is visible and entry continues
