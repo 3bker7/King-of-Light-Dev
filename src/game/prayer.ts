@@ -244,6 +244,25 @@ function findCubeById(cubes: Cube[], id: number | null): Cube | null {
   return null;
 }
 
+/** V3.724: mosque distance reads standing shelter (V3.704 law),
+ *  not raw homeCubeId — a standing-hotel tenant anchors at his
+ *  hotel, a stale home id on a farm/foreign plot anchors nowhere,
+ *  a degraded-house resident keeps his home while a degraded
+ *  hotel roofs nobody. */
+function prayerAnchorCube(cubes: Cube[], cit: Citizen): Cube | null {
+  const home = findCubeById(cubes, cit.homeCubeId);
+  if (
+    home?.owner === 'player' &&
+    (home.themeId === 'house' || home.secondThemeId === 'house')
+  ) return home;
+  const hotel = findCubeById(cubes, cit.hotelCubeId ?? null);
+  if (
+    hotel?.owner === 'player' && !hotel.degraded &&
+    (hotel.themeId === 'hotel' || hotel.secondThemeId === 'hotel')
+  ) return hotel;
+  return null;
+}
+
 function manhattanDistance(a: Cube, b: Cube): number {
   return Math.abs(a.row - b.row) + Math.abs(a.col - b.col);
 }
@@ -328,7 +347,7 @@ export function selectPrayerAttendees(
     if (phase !== 'working' && phase !== 'evening' &&
         !(prayerKey === 'fajr' && phase === 'sleep')) continue;
 
-    const homeCube = findCubeById(state.cubes, cit.homeCubeId);
+    const homeCube = prayerAnchorCube(state.cubes, cit);
     const ranked = staffedMosques
       .map((mq) => ({
         id: mq.id,

@@ -1,6 +1,6 @@
 {
- "version": "V3.723",
- "digest": "444972c71e52d86d031848dad98f72f234d4b9cb4f7abcdf0f3183610c217407",
+ "version": "V3.724",
+ "digest": "3fb6130de6fff791dd94871ccda456de0455cabca35cd8590541ae45fafd7d3e",
  "files": [
   {
    "path": "index.html",
@@ -1236,7 +1236,7 @@
   },
   {
    "path": "src/game/prayer.ts",
-   "sha256": "cdb35667a13d7f1128fd74b7a05dea24d4ca4a6ae3af2bc4dce190e8c59e38f8"
+   "sha256": "a3121ddafb327e762456e7ab46827e82a3224c4da52311628b088ec41a956fa4"
   },
   {
    "path": "src/game/pricing.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "e8379bcf416e5a85190a23ebf9f9963ddf3609272d9af0b088f875a1be9d3b16"
+   "sha256": "5a01367ffa4d11bcbe4df6b995310f4d47e0f7b4f377c1f4cbe242bc6a9ebd23"
   },
   {
    "path": "src/game/visas.ts",
