@@ -127,7 +127,14 @@ import {
 } from './absenceClock';
 import { advanceAbsenceProduction } from './absenceProduction';
 import { computeKingdomCulturePressure } from './personality';
-import { sanitizePrayerBonusPoolOnHydrate } from './prayer';
+import {
+  appendPrayerLog, getPrayerTimesForDay, getStaffedMosqueCubes,
+  makePrayerTriggerKey, PRAYER_BUFF_DURATION_MINUTES,
+  sanitizePrayerBonusPoolOnHydrate, sanitizePrayerLogOnHydrate,
+  selectPrayerAttendees, totalGameMinutes,
+} from './prayer';
+import { addCitizenMemory } from './personality';
+import { computeCitizenMood } from './decisions';
 import { recordLevyLine } from './scenarioFund';
 import { purseAdd, SILVER_PER_GOLD } from './silver';
 import {
@@ -1965,6 +1972,23 @@ export function simulateOfflineProgress(
     nextLedger.push(...mp.ledgerItems);
   };
 
+  // V3.599: absence settles prayers like the live tick — the world
+  // lived (wages/production/daily) but prayerLog got no lines at
+  // all for prayers during the absence (Instinct 44min closed:
+  // dhuhr/asr/maghrib/isha + fajr missing). Each crossed prayer
+  // selects attendees at its own minute and applies completion.
+  let nextPrayerLog = sanitizePrayerLogOnHydrate(saved.prayerLog);
+  let nextLastPrayerTriggerKey =
+    typeof saved.lastPrayerTriggerKey === 'string'
+      ? saved.lastPrayerTriggerKey
+      : null;
+  if (saved.activePrayer && !saved.activePrayer.logged) {
+    nextPrayerLog = appendPrayerLog(nextPrayerLog, {
+      day: saved.activePrayer.day,
+      key: saved.activePrayer.key,
+      attendance: saved.activePrayer.completedCitizenIds?.length ?? 0,
+    });
+  }
   let absenceElapsed = 0;
   let firstDayRollover = true;
   while (absenceElapsed < elapsedSeconds) {
@@ -2035,7 +2059,69 @@ export function simulateOfflineProgress(
       }
     }
     absenceElapsed += segmentSeconds;
+    const segmentStartMinuteOfDay = nextClock.secondsOfDay / 60;
+    const segmentStartTotalMinutes = totalGameMinutes(nextClock);
     nextClock = advanceClock(nextClock, segmentSeconds).clock;
+    {
+      const segmentEndMinuteOfDay =
+        segmentStartMinuteOfDay +
+        (segmentSeconds * CLOCK_CONSTANTS.GAME_SECONDS_PER_TICK) / 60;
+      const staffedMosques = getStaffedMosqueCubes(
+        nextCubes, nextPopulation, nextCitizens
+      );
+      if (staffedMosques.length > 0) {
+        for (const entry of getPrayerTimesForDay(nextDay)) {
+          if (
+            entry.minute <= segmentStartMinuteOfDay ||
+            entry.minute > segmentEndMinuteOfDay
+          ) continue;
+          const triggerKey = makePrayerTriggerKey(nextDay, entry.key);
+          if (nextLastPrayerTriggerKey === triggerKey) continue;
+          nextLastPrayerTriggerKey = triggerKey;
+          const attendees = selectPrayerAttendees(
+            {
+              clock: nextClock, cubes: nextCubes,
+              totalMonths: nextTotalMonths, population: nextPopulation,
+              citizens: nextCitizens,
+            },
+            staffedMosques, undefined, entry.key, entry.minute
+          );
+          const prayerAbsMinute =
+            segmentStartTotalMinutes +
+            (entry.minute - segmentStartMinuteOfDay);
+          const attendeeByCitizen = new Map(
+            attendees.map((a) => [a.citizenId, a])
+          );
+          if (attendees.length > 0) {
+            nextCitizens = nextCitizens.map((c) => {
+              const attendee = attendeeByCitizen.get(c.id);
+              if (!attendee) return c;
+              const withMemory = addCitizenMemory(
+                {
+                  ...c,
+                  prayerBuffUntil: Math.max(
+                    c.prayerBuffUntil ?? 0,
+                    prayerAbsMinute + PRAYER_BUFF_DURATION_MINUTES
+                  ),
+                },
+                {
+                  month: nextTotalMonths, kind: 'prayer_attended',
+                  cubeId: attendee.mosqueCubeId, amount: null,
+                }
+              );
+              return {
+                ...withMemory,
+                mood: computeCitizenMood(withMemory, nextTotalMonths),
+              };
+            });
+          }
+          nextPrayerLog = appendPrayerLog(nextPrayerLog, {
+            day: nextDay, key: entry.key,
+            attendance: attendees.length,
+          });
+        }
+      }
+    }
     if (segmentSeconds < secondsToMidnight) break;
 
     // Midnight crossed: the live day rollover, in live order.
@@ -2667,6 +2753,10 @@ export function simulateOfflineProgress(
     livePressure: nextLivePressure,
     ...(nextBourseReceipts ? { bourseReceipts: nextBourseReceipts } : {}),
     prayerBonusPool: nextPrayerBonusPool,
+    prayerLog: nextPrayerLog,
+    lastPrayerTriggerKey: nextLastPrayerTriggerKey,
+    activePrayer: null,
+    prayerBanner: null,
     bridges: nextBridges,
     liveInstantToday: undefined,
     tickerMessage: nextTicker,
