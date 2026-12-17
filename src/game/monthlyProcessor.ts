@@ -74,7 +74,10 @@ import {
 import { applyMonthlyInstitutions } from './institutions';
 import { runLaborMatching } from './laborOffice';
 import { runMarriageOffice } from './marriageOffice';
-import { workingCitizenIds } from './workerCounts';
+import {
+  countWorkingPrivateEmployees,
+  workingCitizenIds,
+} from './workerCounts';
 import {
   appendDepartureRecords,
   buildDepartureRecord,
@@ -2832,7 +2835,9 @@ export function runMonthlyProcessor(
       exportUnits,
       importUnits,
       privateBusinesses: cubes.filter((c) => !c.degraded && typeof c.privateOwnerId === 'number' && c.themeId && c.themeId !== 'house').length,
-      privateEmployees: citizens.filter((c) => c.employerId != null).length,
+      // V3.641: standing registered private seats only — raw
+      // employerId counted degraded/demolished/child records.
+      privateEmployees: countWorkingPrivateEmployees(cubes, citizens, nextTotalMonths),
       landApprovals: constructRes.builtCount,
       landRejections: citizens.filter((c) => c.deniedLandMonth === nextTotalMonths - 1).length,
       monopolyShare: monopolyShareFromSlots(crownMarketSlots, privateMarketSlots),

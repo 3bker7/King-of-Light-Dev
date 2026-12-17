@@ -214,6 +214,29 @@ export function countWorkingCitizens(
   return workingCitizenIds(cubes, citizens, totalMonths).size;
 }
 
+/**
+ * V3.641: private employees actually working — a registered seat
+ * (live owner, slot/theme match, adult) in a standing non-degraded
+ * private workplace. Kingdom-path evidence reads this, never raw
+ * employerId: a degraded stopped building, a demolished or
+ * repurposed workplace, or a child holder is not private-sector
+ * strength.
+ */
+export function countWorkingPrivateEmployees(
+  cubes: readonly Cube[],
+  citizens: readonly Citizen[],
+  totalMonths?: number
+): number {
+  const working = workingCitizenIds(cubes, citizens, totalMonths);
+  let n = 0;
+  for (const citizen of citizens) {
+    if (working.has(citizen.id) && typeof citizen.employerId === 'number') {
+      n += 1;
+    }
+  }
+  return n;
+}
+
 export function computeWorkerCounts(
   cubes: readonly Cube[],
   citizens: readonly Citizen[],
