@@ -139,10 +139,16 @@ export function getHouseCapacity(cubes: Cube[]): number {
   return houses * HOUSE_CAPACITY;
 }
 
+// V3.552: a degraded building is stopped (unpaid upkeep) and
+// grants no standing benefit — same rule the mosque (V3.273),
+// well and clinic (V3.17) already applied individually. Every
+// caller reads this as a working institution: entertainment,
+// trade-office discount, grand-market bonus, school gains.
 export function hasThemeBuilt(cubes: Cube[], themeId: ThemeId): boolean {
   return cubes.some(
     (cube) =>
       cube.owner === 'player' &&
+      !cube.degraded &&
       (cube.themeId === themeId || cube.secondThemeId === themeId)
   );
 }
