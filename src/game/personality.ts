@@ -285,7 +285,9 @@ export function computeKingdomCulturePressure(
   let schools = 0;
   let theaters = 0;
   for (const cube of cubes) {
-    if (cube.owner !== 'player') continue;
+    // V3.555: a degraded mosque/school/theater is stopped and
+    // presses no culture on newborns (V3.552 standing rule).
+    if (cube.owner !== 'player' || cube.degraded) continue;
     const themes = [cube.themeId, cube.secondThemeId];
     for (const t of themes) {
       if (t === 'mosque') mosques += 1;

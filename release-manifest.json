@@ -1,6 +1,6 @@
 {
- "version": "V3.554",
- "digest": "53be86e1a532aa6a5b57c77f63c82530ee3e19444532e2c2b9f868ae01030ab2",
+ "version": "V3.555",
+ "digest": "f8c096d5a41ccb0c84521fa1026e16d66eb1bb90ff551a2623f03d336d19e48e",
  "files": [
   {
    "path": "index.html",
@@ -1224,7 +1224,7 @@
   },
   {
    "path": "src/game/personality.ts",
-   "sha256": "8eeb5190db6cc07a7af1874a1b1947a1056a84fa1c930d88a3419fb208ae0647"
+   "sha256": "1dd573f66bfa770ff707d401c4adf89599a8dd150a62e654a7fb9c47b475633e"
   },
   {
    "path": "src/game/placementOutcome.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "ada2f04333f79f3dc2338b9a703db8f78ae6a0585a2eac6b3891752cb4497557"
+   "sha256": "073e11f693a5a54cffe2154200f638956c8335e5ed82135b460a60f56ba9a517"
   },
   {
    "path": "src/game/visas.ts",
