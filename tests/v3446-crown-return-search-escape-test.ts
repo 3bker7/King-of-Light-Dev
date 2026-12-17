@@ -86,7 +86,7 @@ ok(app.includes("window.addEventListener('keydown', onKeyDown, true)"),
 
 // King's Coin grant law (ChatGPT V3.445): no treasury funding text.
 const chains = readFileSync('src/game/chains.ts', 'utf8');
-ok(chains.includes('عملات جوائز الأهداف منحة من اللعبة') &&
+ok(chains.includes('الجوائز منحة') &&
    !chains.includes('بتموّلها الخزينة'),
   'advisor card: goal coins are a grant, not treasury-funded');
 ok(openGoalRewardCostSilver(
