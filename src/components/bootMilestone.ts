@@ -37,6 +37,33 @@ export function awaitMilestone(
   });
 }
 
+/**
+ * V3.695 entry hang (Instinct, V3.692): existing save stuck at
+ * 1/14, clean profile enters, console empty. 1/14 = screen
+ * painted, app import pending; the 30s import race rejects and
+ * auto-retry reads the shared sessionStorage budget — in a tab
+ * session that already spent both retries, it returned false
+ * forever and stranded the failed screen. The budget now resets
+ * after 5 minutes: rapid retry loops stay capped at 2, a later
+ * stall gets its own retries.
+ */
+export const BOOT_RETRY_BUDGET = 2;
+export const BOOT_RETRY_RESET_MS = 5 * 60_000;
+export function bootRetryDecision(
+  count: number,
+  lastAt: number,
+  now: number,
+): { allowed: boolean; nextCount: number } {
+  const spent = Number.isFinite(count) && count > 0 ? Math.trunc(count) : 0;
+  const fresh = !Number.isFinite(lastAt) || lastAt <= 0
+    || now - lastAt >= BOOT_RETRY_RESET_MS;
+  const effective = fresh ? 0 : spent;
+  if (effective >= BOOT_RETRY_BUDGET) {
+    return { allowed: false, nextCount: effective };
+  }
+  return { allowed: true, nextCount: effective + 1 };
+}
+
 export type BootStepId = 'fonts' | 'save' | 'world' | 'auth' | 'page' | 'settings';
 
 export const ESSENTIAL_BOOT_STEPS: BootStepId[] = ['save', 'world'];

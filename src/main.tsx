@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { BootFirstScreen } from './components/BootFirstScreen';
 import {
+  bootRetryDecision,
   pickSmartLoadingTip,
   readKingdomSnapshot,
   yieldToScreen,
@@ -79,8 +80,14 @@ function autoRetryOnce(): boolean {
   try {
     const retries =
       parseInt(sessionStorage.getItem('noor:boot-retry') ?? '0', 10) || 0;
-    if (retries >= BOOT_RETRY_BUDGET) return false;
-    sessionStorage.setItem('noor:boot-retry', String(retries + 1));
+    // V3.695: budget resets after 5 minutes — a tab session that
+    // spent both retries earlier must not strand a later stall.
+    const lastAt =
+      parseInt(sessionStorage.getItem('noor:boot-retry-at') ?? '0', 10) || 0;
+    const decision = bootRetryDecision(retries, lastAt, Date.now());
+    if (!decision.allowed) return false;
+    sessionStorage.setItem('noor:boot-retry', String(decision.nextCount));
+    sessionStorage.setItem('noor:boot-retry-at', String(Date.now()));
     const u = new URL(location.href);
     u.searchParams.set('refresh', String(Date.now()));
     location.replace(u.toString());
@@ -113,7 +120,7 @@ async function bootInner() {
   root.render(<App bootInit={bootInit} />);
   // Entry truly reached: clear the retry budget so a future hang
   // gets its own automatic retries (clearing at mount would loop).
-  try { sessionStorage.removeItem('noor:boot-retry'); } catch { /* best effort */ }
+  try { sessionStorage.removeItem('noor:boot-retry'); sessionStorage.removeItem('noor:boot-retry-at'); } catch { /* best effort */ }
 }
 
 bootInner().catch(() => {
