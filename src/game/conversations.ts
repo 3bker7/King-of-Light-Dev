@@ -222,7 +222,14 @@ function chooseTopicFact(
     };
   }
   // 6. Work — the speaker's real trade and earned skill (or his search).
-  const worker = a.jobThemeId !== null ? a : b.jobThemeId !== null ? b : null;
+  // V3.644: the speaker reads working citizens only — a degraded
+  // stopped workplace, a demolished/repurposed seat or a minor's
+  // record is not work he can claim (workingCitizenIds law
+  // V3.611/V3.621); he honestly talks about searching instead.
+  const worker =
+    a.jobThemeId !== null && workingIds.has(a.id) ? a
+    : b.jobThemeId !== null && workingIds.has(b.id) ? b
+    : null;
   if (worker && worker.jobThemeId) {
     const level = skillLevelFor(worker, worker.jobThemeId);
     const themeAr = STRINGS.themes[worker.jobThemeId]?.name ?? worker.jobThemeId;
