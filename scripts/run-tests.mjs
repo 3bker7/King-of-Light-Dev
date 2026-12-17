@@ -333,6 +333,7 @@ export const CURATED = [
   'tests/v3515-construction-lines-test.ts',
   'tests/v3516-identity-clothing-lines-test.ts',
   'tests/v3517-hud-lines-test.ts',
+  'tests/v3518-chain-lines-test.ts',
 ];
 
 function allLegacy() {
