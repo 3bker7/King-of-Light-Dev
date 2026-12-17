@@ -272,9 +272,35 @@ export function selectPrayerAttendees(
   state: ScheduleStateView & { citizens: Citizen[] },
   staffedMosques: Cube[],
   precomputedStaffedSlots?: Set<string>,
-  prayerKey?: PrayerKey
+  prayerKey?: PrayerKey,
+  prayerMinuteOfDay?: number
 ): PrayerAttendeeAssignment[] {
   if (staffedMosques.length === 0) return [];
+
+  // V3.548: judge the schedule phase at the prayer minute, not at
+  // the tick's landing clock. A closed/background catch-up jump
+  // crossing fajr (03:45) and landing after 05:00 read
+  // home_morning/commute for everyone, selected zero worshippers
+  // and logged attendance 0 (Instinct V3.538 fajr day195) — the
+  // V3.520 fajr-wake rule never saw sleep. Same for isha landing
+  // in sleep hours.
+  const phaseState =
+    typeof prayerMinuteOfDay === 'number' &&
+    Number.isFinite(prayerMinuteOfDay)
+      ? {
+          ...state,
+          clock: {
+            ...state.clock,
+            totalGameSeconds:
+              (((Math.floor(prayerMinuteOfDay) -
+                CLOCK_CONSTANTS.DEFAULT_START_SECONDS_OF_DAY / 60) %
+                CLOCK_CONSTANTS.GAME_MINUTES_PER_DAY) +
+                CLOCK_CONSTANTS.GAME_MINUTES_PER_DAY) %
+              CLOCK_CONSTANTS.GAME_MINUTES_PER_DAY *
+              60,
+          },
+        }
+      : state;
 
   const capacity = staffedMosques.length * MOSQUE_CAPACITY_PER_BUILDING;
   const staffedSlots =
@@ -294,7 +320,7 @@ export function selectPrayerAttendees(
     const age = ageYears(cit, state.totalMonths);
     if (age < 14) continue;
 
-    const phase = getSchedulePhase(cit, state, staffedSlots);
+    const phase = getSchedulePhase(cit, phaseState, staffedSlots);
     // V3.520: fajr (03:35-05:20) falls inside sleep 22:00-05:00;
     // worshippers wake for fajr, other prayers keep the phase rule.
     if (phase !== 'working' && phase !== 'evening' &&

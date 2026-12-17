@@ -3463,7 +3463,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
               },
               staffedMosques,
               undefined,
-              prayerCross.entry.key
+              prayerCross.entry.key,
+              prayerCross.entry.minute
             )
           : [];
 
