@@ -63,7 +63,7 @@ const monthly = readFileSync(new URL('../src/game/monthlyProcessor.ts', import.m
 ok(monthly.includes('compliantDueGold: Math.floor('), 'settlement records compliant due');
 const inspector = readFileSync(new URL('../src/components/Inspector.tsx', import.meta.url), 'utf8');
 ok(inspector.includes('taxCollectionView('), 'inspector reads tax collection view');
-ok(inspector.includes('بتتخصم من المرتب قبل ما يوصل'), 'wage withholding timing declared');
+ok(inspector.includes('الضريبة تُخصم قبل وصول المرتب'), 'wage withholding timing declared');
 ok(inspector.includes('بتقف عند الأغنياء'), 'grant taper limit declared');
 
 console.log(`v3306 tax-collection honesty: ${pass}/${pass + fail}`);

@@ -116,37 +116,70 @@ export function goldLedgerMovementBalanceReasonView(
   }
   const monthNetSilver = monthInSilver - monthOutSilver;
 
-  const balanceLine =
-    `الرصيد: خزينة المملكة دلوقتي ${formatExactSilverAr(treasurySilverNow)} ` +
-    `(الذهب وفضة الخزينة مع بعض). ده رصيد الخزينة بس، مش كل فلوس المملكة: ` +
-    `ثروة المواطنين ${formatExactSilverAr(Math.max(0, state.citizenWealth) * 100)}، ` +
-    `وقصر الشعب ${formatExactSilverAr(Math.max(0, state.palaceOfPeople.gold) * 100 + Math.max(0, state.palaceOfPeople.silver ?? 0))}، ` +
-    `وبنك الشعب ${formatExactSilverAr(Math.max(0, state.peoplesBank.gold) * 100 + Math.max(0, state.peoplesBank.silver ?? 0))}، وكل حساب لوحده.`;
-  const movementLine =
-    `الحركة المسجلة للخزينة: وارد ${formatExactSilverAr(summary.inSilver)}، ` +
-    `وصادر ${formatExactSilverAr(summary.outSilver)}، ` +
-    `والصافي ${summary.netSilver >= 0 ? '+' : '−'}${formatExactSilverAr(summary.netSilver)} بالفضة الدقيقة، مش رقم ذهب عشري.`;
-  const monthLine =
-    `الشهر الحالي (يوم ${monthStart}–${state.day}): وارد ${formatExactSilverAr(monthInSilver)}، ` +
-    `وصادر ${formatExactSilverAr(monthOutSilver)}، ` +
-    `والصافي ${monthNetSilver >= 0 ? '+' : '−'}${formatExactSilverAr(monthNetSilver)}. ` +
-    `حركات ما لمستش الخزينة مش محسوبة في واردها وصادرها.`;
-  const reasonLine = summary.recent.length > 0
-    ? `السبب: كل حركة نقدية تحت مكتوب سببها ويومها، وأحدثها «${summary.recent[0].labelAr}» يوم ${summary.recent[0].day}. فتح السجل نفسه ما بيحركش فلوس ولا بيصلح رصيد.`
-    : 'السبب: لسه مفيش حركة نقدية مسجلة للخزينة، فمفيش سبب نعرضه. فتح السجل نفسه ما بيحركش فلوس.';
-  const memoLine = memoDueSilver > 0 || memoTaxSilver > 0
-    ? `تفسيري — لا حركة نقدية: مستحق رواتب الشهر ${formatExactSilverAr(memoDueSilver)}` +
-      (memoTaxSilver > 0 ? ` وضرائب مرتبات محتجزة ${formatExactSilverAr(memoTaxSilver)}` : '') +
-      '، ودول شرح لمبالغ ما اتحركتش بنفسها فمش داخلين في الوارد والصادر.'
-    : 'السطور التفسيرية لو ظهرت بتشرح مستحق أو ضريبة محتجزة، وهي مش حركة نقدية ومش داخلة في الوارد والصادر.';
-  const capLine =
-    `حد السجل: المعروض آخر ${MAX_LEDGER_ENTRIES} سطر بالكتير (الظاهر دلوقتي ${ledger.length})، ` +
-    (checkpointMonths > 0
-      ? `والأقدم اتلخص في مجاميع ${checkpointMonths} شهر محفوظة فالمجاميع ما ضاعتش، لكن تفاصيله سطر بسطر مش معروضة.`
-      : 'ولو زاد عن كده الأقدم بيتلخص في مجاميع شهر محفوظة فالمجاميع ما بتضيعش، لكن تفاصيله سطر بسطر مش هتتعرض.');
-  const reconcileLine = unrecordedSilver === 0
-    ? 'المطابقة: صافي الحركة المسجلة بيساوي رصيد الخزينة الحالي بالظبط.'
-    : `المطابقة: فرق غير مسجل ${unrecordedSilver > 0 ? '+' : '−'}${formatExactSilverAr(unrecordedSilver)}، سببه غير معروف من السجل وحده.`;
+  const linesAr: string[] = [
+    `رصيد الخزينة دلوقتي: ${formatExactSilverAr(treasurySilverNow)}.`,
+    'الذهب وفضة الخزينة مع بعض.',
+    'ده رصيد الخزينة بس.',
+    'مش كل فلوس المملكة.',
+    `ثروة المواطنين: ${formatExactSilverAr(Math.max(0, state.citizenWealth) * 100)}.`,
+    `قصر الشعب: ${formatExactSilverAr(Math.max(0, state.palaceOfPeople.gold) * 100 + Math.max(0, state.palaceOfPeople.silver ?? 0))}.`,
+    `بنك الشعب: ${formatExactSilverAr(Math.max(0, state.peoplesBank.gold) * 100 + Math.max(0, state.peoplesBank.silver ?? 0))}.`,
+    'كل حساب لوحده تمامًا.',
+    `الحركة المسجلة: وارد ${formatExactSilverAr(summary.inSilver)}.`,
+    `صادر ${formatExactSilverAr(summary.outSilver)}.`,
+    `الصافي ${summary.netSilver >= 0 ? '+' : '−'}${formatExactSilverAr(summary.netSilver)}.`,
+    'بالفضة الدقيقة، مش ذهب عشري.',
+    `الشهر الحالي: يوم ${monthStart}–${state.day}.`,
+    `وارد ${formatExactSilverAr(monthInSilver)} · صادر ${formatExactSilverAr(monthOutSilver)}.`,
+    `الصافي ${monthNetSilver >= 0 ? '+' : '−'}${formatExactSilverAr(monthNetSilver)}.`,
+    'حركات غير الخزينة مش محسوبة هنا.',
+    ...(summary.recent.length > 0
+      ? [
+          'كل حركة تحت مكتوب سببها ويومها.',
+          'أحدثها:',
+          ...summary.recent[0].labelAr.split(' — '),
+          `يوم ${summary.recent[0].day}.`,
+        ]
+      : [
+          'لسه مفيش حركة مسجلة للخزينة.',
+          'فمفيش سبب نعرضه دلوقتي.',
+        ]),
+    'فتح السجل ما بيحركش فلوس.',
+    'ولا بيصلح رصيد لوحده.',
+    ...(memoDueSilver > 0 || memoTaxSilver > 0
+      ? [
+          'تفسيري — لا حركة نقدية.',
+          `مستحق رواتب الشهر: ${formatExactSilverAr(memoDueSilver)}.`,
+          ...(memoTaxSilver > 0
+            ? [`ضرائب مرتبات محتجزة: ${formatExactSilverAr(memoTaxSilver)}.`]
+            : []),
+          'شرح لمبالغ ما اتحركتش بنفسها.',
+          'مش داخلين في الوارد والصادر.',
+        ]
+      : [
+          'السطور التفسيرية تشرح مستحقًا أو ضريبة.',
+          'هي مش حركة نقدية.',
+          'ومش داخلة في الوارد والصادر.',
+        ]),
+    `حد السجل: آخر ${MAX_LEDGER_ENTRIES} سطر.`,
+    `الظاهر دلوقتي: ${ledger.length}.`,
+    ...(checkpointMonths > 0
+      ? [
+          `الأقدم ملخص بمجاميع ${checkpointMonths} شهر.`,
+          'المجاميع محفوظة، ما ضاعتش.',
+        ]
+      : [
+          'الأقدم بيتلخص بمجاميع شهر محفوظة.',
+          'المجاميع ما بتضيعش أبدًا.',
+        ]),
+    'تفاصيل الأقدم سطرًا بسطر مش معروضة.',
+    ...(unrecordedSilver === 0
+      ? ['المطابقة: الصافي يساوي الرصيد بالظبط.']
+      : [
+          `فرق غير مسجل: ${unrecordedSilver > 0 ? '+' : '−'}${formatExactSilverAr(unrecordedSilver)}.`,
+          'سببه غير معروف من السجل وحده.',
+        ]),
+  ];
 
   return {
     titleAr: 'سجل الذهب — حركة ورصيد وسبب',
@@ -171,6 +204,6 @@ export function goldLedgerMovementBalanceReasonView(
       signedSilver: 0,
       amountAr: formatExactSilverAr(ledgerMemoSilver(e)),
     })),
-    linesAr: [balanceLine, movementLine, monthLine, reasonLine, memoLine, capLine, reconcileLine],
+    linesAr,
   };
 }

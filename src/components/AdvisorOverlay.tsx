@@ -638,10 +638,11 @@ export function AdvisorOverlay({
       badge: unreadCount > 0 ? unreadCount : undefined,
     },
     {
+      // No badge: the decree count is a total, not unread/new like
+      // the other tabs; the count itself shows inside the tab.
       id: 'decrees',
       label: 'سجل القرارات',
       icon: ScrollText,
-      badge: state.decrees.length > 0 ? state.decrees.length : undefined,
     },
   ];
 

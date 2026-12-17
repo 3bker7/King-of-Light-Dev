@@ -2067,12 +2067,14 @@ export function Inspector({
             {/* V3.306: honest wage-tax limits — withholding happens
                 before the wage reaches the citizen; the grant is
                 treasury money and tapers away for the rich. */}
-            <p className="text-[10px] font-bold text-[#6F5C43] leading-relaxed">
-              الضريبة بتتخصم من المرتب قبل ما يوصل للمواطن وبتروح
-              الخزنة. المنحة فلوس من الخزنة فوق المرتب، وبتقل كل ما
-              المواطن اغتنى وبتقف عند الأغنياء — ولو الخزنة مش
-              مكفية، المنحة بتقل على قد اللي فيها.
-            </p>
+            <div className="text-[10px] font-bold text-[#6F5C43] leading-relaxed">
+              <span className="block">الضريبة تُخصم قبل وصول المرتب.</span>
+              <span className="block">وبعدها بتروح للخزنة.</span>
+              <span className="block">المنحة من الخزنة فوق المرتب.</span>
+              <span className="block">بتقل كل ما المواطن اغتنى.</span>
+              <span className="block">وبتقف عند الأغنياء تمامًا.</span>
+              <span className="block">خزنة ناقصة: المنحة على قدها.</span>
+            </div>
 
             <button
               type="button"
@@ -2226,17 +2228,26 @@ export function Inspector({
                         </span>
                       </div>
                       <div className="text-[#8A5F12] font-extrabold tabular-nums-latin">
-                        {row.financingGold > 0
-                          ? `عجزه الحي ${row.financingGold} ذهب: زر القبول هنا قرض حسن من الخزينة بس، وباقي الصيغ من المستشار · `
-                          : ''}
-                        {row.fundingLineAr}
-                        {' '}· إجمالي الخطة {row.planTotalGold}
+                        {row.financingGold > 0 && (
+                          <>
+                            <span className="block">عجزه الحي {row.financingGold} ذهب.</span>
+                            <span className="block">القبول هنا قرض حسن فقط.</span>
+                            <span className="block">باقي الصيغ من المستشار.</span>
+                          </>
+                        )}
+                        {row.fundingLinesAr.map((line) => (
+                          <span key={line} className="block">{line}</span>
+                        ))}
+                        <span className="block">إجمالي الخطة {row.planTotalGold}</span>
                       </div>
                       <div className="text-[#4F3F2B] font-bold tabular-nums-latin">
-                        {row.lineAr}
+                        {row.linesAr.map((line) => (
+                          <span key={line} className="block">{line}</span>
+                        ))}
                       </div>
                       <div className="text-[#7C684C]">
-                        القبول بيحاول البناء فورًا ثم شهريًا؛ بعد 3 محاولات فاشلة تعود الأرض للتاج.
+                        <span className="block">القبول يحاول البناء فورًا ثم شهريًا.</span>
+                        <span className="block">بعد 3 فشل تعود الأرض للتاج.</span>
                       </div>
                     </div>
                     {onResolveLandRequest &&

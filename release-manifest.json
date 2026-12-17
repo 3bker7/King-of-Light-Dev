@@ -1,6 +1,6 @@
 {
- "version": "V3.488",
- "digest": "9b3544b19f9a7552d46129f60f9514f25e109406fbb27de3f6bc5ec9251da48e",
+ "version": "V3.489",
+ "digest": "a9a82ec153f3956d4f3f9213bb82fe6502fb44cf61ffd0d3f753161d27d95d61",
  "files": [
   {
    "path": "index.html",
@@ -504,7 +504,7 @@
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "e5e405e392071068fa854699d8a98db38d32fb3b74e27f0128a6470d99ff0fbf"
+   "sha256": "25d03c3056276b25970a1dad6b7d16c97fdd201e25a7e18bed92a6b010659328"
   },
   {
    "path": "src/components/AwayReport.tsx",
@@ -568,7 +568,7 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "1a546d7b1184aab8132a64e66096770832a389bd763fe1538f7d877580d31e9f"
+   "sha256": "3deaec7ef98db7c5072c41d7fee939bc6070765f8625d8d3189528d14f78d3f4"
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
@@ -920,7 +920,7 @@
   },
   {
    "path": "src/game/goldLedgerView.ts",
-   "sha256": "5e375ef806ba97d2924f201e212d8db70ad524fac52c9d3bbdc3130f28b387a7"
+   "sha256": "4073c49ce224322450f592f8f277ca2da9d3e607019fd15b25dde261c0db10f3"
   },
   {
    "path": "src/game/goldenSave.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "d29375c11bedc963e51df8d142b95966f0605c6f2435f637d1e7f9bd48232c07"
+   "sha256": "22014e2cd63cfb0b059ba97783e1cd66211d5cc781ab1f1c1a3e10969e7469c9"
   },
   {
    "path": "src/game/visas.ts",

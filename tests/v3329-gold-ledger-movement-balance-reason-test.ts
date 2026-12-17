@@ -34,12 +34,12 @@ const freshView = goldLedgerMovementBalanceReasonView(fresh);
 ok(freshView.titleAr === 'سجل الذهب — حركة ورصيد وسبب' &&
   freshView.treasurySilverNow === fresh.gold * 100 + (fresh.treasurySilver ?? 0),
   'view title and treasury gold+silver balance derived from state', freshView);
-ok(freshView.linesAr.join(' ').includes('رصيد الخزينة بس، مش كل فلوس المملكة') &&
+ok(freshView.linesAr.join(' ').includes('ده رصيد الخزينة بس') &&
   freshView.linesAr.join(' ').includes('ثروة المواطنين') &&
   freshView.linesAr.join(' ').includes('قصر الشعب') &&
   freshView.linesAr.join(' ').includes('بنك الشعب'),
   'treasury balance distinguished from citizens/palace/bank');
-ok(freshView.linesAr.join(' ').includes('فتح السجل نفسه ما بيحركش فلوس'),
+ok(freshView.linesAr.join(' ').includes('فتح السجل ما بيحركش فلوس'),
   'opening the ledger declared as moving nothing');
 
 // Engine proof: a real treasury transfer moves balance and ledger together.
@@ -84,7 +84,7 @@ const cappedView = goldLedgerMovementBalanceReasonView(
   { ...fresh, ledger, day: 1 } as GameState);
 ok(cappedView.visibleRows <= 80 && cappedView.inSilver === 100 &&
   cappedView.checkpointMonths >= 1 &&
-  cappedView.linesAr.join(' ').includes('تفاصيله سطر بسطر مش معروضة'),
+  cappedView.linesAr.join(' ').includes('تفاصيل الأقدم سطرًا بسطر مش معروضة'),
   '80-row cap folds into month totals, detail limit declared', cappedView);
 
 // Unexplained difference: named unknown, never invented.
