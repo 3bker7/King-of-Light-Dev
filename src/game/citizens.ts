@@ -258,6 +258,26 @@ export function countHouseUnitsByCube(cubes: Cube[]): Map<number, number> {
   return units;
 }
 
+// V3.729: the standing house each citizen actually lives in
+// (V3.704 law, house only) — a player-owned house in either slot,
+// degraded residents keep their home. A raw homeCubeId on a farm
+// or a foreign house roofs nobody, and a hotel lodging is shelter,
+// not a house (marriage-head law V3.720). Birth eligibility reads
+// this map, never the raw record.
+export function standingHomeCubeIdByCitizenId(
+  cubes: Cube[],
+  citizens: Citizen[]
+): Map<number, number> {
+  const houseCubeIds = new Set(getOwnedHouseUnits(cubes).map((u) => u.cubeId));
+  const homes = new Map<number, number>();
+  for (const c of citizens) {
+    if (c.homeCubeId !== null && houseCubeIds.has(c.homeCubeId)) {
+      homes.set(c.id, c.homeCubeId);
+    }
+  }
+  return homes;
+}
+
 export function getNextHouseholdId(citizens: Citizen[]): number {
   let maxId = 0;
   for (const c of citizens) {
@@ -802,6 +822,13 @@ export interface ReconcileInput {
   // holder is unemployed for departure order too. Omitted = bare
   // record fallback for cube-less legacy callers (hydrate).
   workingIds?: ReadonlySet<number>;
+  // V3.729: standing house per citizen (standingHomeCubeIdByCitizenId),
+  // computed by the caller from real cubes. Birth eligibility reads
+  // it, never raw homeCubeId: a stale record on a farm/foreign plot
+  // is roofless (V3.704), so no housed-couple birth into a fake home.
+  // Omitted = bare record fallback for cube-less legacy callers
+  // (hydrate, whose sanitize already validates the record).
+  standingHomeCubeIdByCitizenId?: ReadonlyMap<number, number>;
 }
 
 export interface ReconcileResult {
@@ -828,6 +855,9 @@ export interface ReconcileResult {
 interface BirthCoupleCandidate {
   father: Citizen;
   mother: Citizen;
+  // V3.729: the standing house the couple lives in (the mother's);
+  // capacity and the newborn's home read it, not the raw record.
+  homeCubeId: number;
   marriedMonth: number;
   /** V3.148 honey bought recently by either spouse (capped). */
   fertilityPoints: number;
@@ -858,8 +888,13 @@ interface BirthCoupleIndex {
 function buildBirthCoupleIndex(
   citizens: Citizen[],
   totalMonths: number,
-  houseUnitsByCube?: ReadonlyMap<number, number>
+  houseUnitsByCube?: ReadonlyMap<number, number>,
+  standingHomes?: ReadonlyMap<number, number>
 ): BirthCoupleIndex {
+  // V3.729: housed = standing house when the caller supplied the
+  // map; bare record only for cube-less legacy callers.
+  const standingHomeOf = (c: Citizen): number | null =>
+    standingHomes ? (standingHomes.get(c.id) ?? null) : c.homeCubeId;
   const byId = new Map<number, Citizen>();
   for (const c of citizens) byId.set(c.id, c);
 
@@ -892,9 +927,9 @@ function buildBirthCoupleIndex(
 
   const seenPairs = new Set<string>();
   for (const c of citizens) {
-    if (c.spouseId === null || c.homeCubeId === null) continue;
+    if (c.spouseId === null || standingHomeOf(c) === null) continue;
     const spouse = byId.get(c.spouseId);
-    if (!spouse || spouse.spouseId !== c.id || spouse.homeCubeId === null) continue;
+    if (!spouse || spouse.spouseId !== c.id || standingHomeOf(spouse) === null) continue;
 
     const a = Math.min(c.id, spouse.id);
     const b = Math.max(c.id, spouse.id);
@@ -926,6 +961,7 @@ function buildBirthCoupleIndex(
     candidates.push({
       father: husband,
       mother: wife,
+      homeCubeId: standingHomeOf(wife) as number,
       marriedMonth: mMonth,
       fertilityPoints:
         needEffectPoints(husband, totalMonths, 'family_readiness') +
@@ -949,7 +985,7 @@ function buildBirthCoupleIndex(
 
 function pickFromBirthCoupleIndex(
   index: BirthCoupleIndex
-): { father: Citizen; mother: Citizen } | null {
+): { father: Citizen; mother: Citizen; homeCubeId: number } | null {
   for (const cand of index.candidates) {
     if (cand.exhausted) continue;
     const hhId = cand.mother.householdId;
@@ -979,7 +1015,7 @@ function pickFromBirthCoupleIndex(
     // over-capacity is announced in the housing view) instead of
     // turning into a homeless arrival beside an empty house —
     // the founding kingdom grows past one full land on day one.
-    const homeCubeId = cand.mother.homeCubeId;
+    const homeCubeId = cand.homeCubeId;
     if (homeCubeId !== null) {
       const units = index.houseUnitsByCube?.get(homeCubeId) ?? 1;
       const persons = index.personsByHomeCube.get(homeCubeId) ?? 0;
@@ -1000,7 +1036,7 @@ function pickFromBirthCoupleIndex(
         }
       }
     }
-    return { father: cand.father, mother: cand.mother };
+    return { father: cand.father, mother: cand.mother, homeCubeId: cand.homeCubeId };
   }
   return null;
 }
@@ -1203,7 +1239,7 @@ export function reconcileCitizens(input: ReconcileInput): ReconcileResult {
   // GROWTH: prefer births when an eligible married housed couple exists; else arrivals
   // Tier 3 (E4): the couple index is built once for the whole loop
   // (births update it incrementally) — see buildBirthCoupleIndex.
-  const birthIndex = buildBirthCoupleIndex(list, totalMonths, input.houseUnitsByCube);
+  const birthIndex = buildBirthCoupleIndex(list, totalMonths, input.houseUnitsByCube, input.standingHomeCubeIdByCitizenId);
   while (list.length < target) {
     const rem = target - list.length;
     const birthCouple = pickFromBirthCoupleIndex(birthIndex);
@@ -1222,7 +1258,7 @@ export function reconcileCitizens(input: ReconcileInput): ReconcileResult {
         gender,
         birthMonth: totalMonths,
         householdId: birthCouple.mother.householdId,
-        homeCubeId: birthCouple.mother.homeCubeId,
+        homeCubeId: birthCouple.homeCubeId,
         spouseId: null,
         parentIds: [birthCouple.father.id, birthCouple.mother.id],
         jobCubeId: null,
@@ -1255,7 +1291,7 @@ export function reconcileCitizens(input: ReconcileInput): ReconcileResult {
       const birthMemory = {
         month: totalMonths,
         kind: 'child_born' as const,
-        cubeId: birthCouple.mother.homeCubeId,
+        cubeId: birthCouple.homeCubeId,
         amount: null,
       };
       const fatherIdx = list.findIndex((c) => c.id === birthCouple.father.id);

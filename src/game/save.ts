@@ -74,6 +74,7 @@ import {
 } from './clock';
 import {
   countHouseUnitsByCube,
+  standingHomeCubeIdByCitizenId,
   reconcileCitizens,
   policeRecordSeqHighWater,
   reseedPoliceRecordSeq,
@@ -1936,6 +1937,7 @@ export function simulateOfflineProgress(
         rng: offlineRng,
         currentDay: monthBoundaryDay,
         houseUnitsByCube: countHouseUnitsByCube(nextCubes),
+        standingHomeCubeIdByCitizenId: standingHomeCubeIdByCitizenId(nextCubes, nextCitizens),
         workingIds: workingCitizenIds(nextCubes, nextCitizens, nextTotalMonths),
       });
       nextCitizens = recFloor.citizens;
@@ -2171,6 +2173,7 @@ export function simulateOfflineProgress(
           nextCubes
         ),
         houseUnitsByCube: countHouseUnitsByCube(nextCubes),
+        standingHomeCubeIdByCitizenId: standingHomeCubeIdByCitizenId(nextCubes, nextCitizens),
         workingIds: workingCitizenIds(nextCubes, nextCitizens, nextTotalMonths),
       });
       nextCitizens = rec.citizens;

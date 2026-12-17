@@ -4,6 +4,7 @@ import {
   ADULT_AGE_YEARS,
   ageYears,
   countHouseUnitsByCube,
+  standingHomeCubeIdByCitizenId,
   reconcileCitizens,
 } from './citizens';
 import {
@@ -360,6 +361,7 @@ export function applyVisaDepartureLocally(
     policeRecords: state.policeRecords,
     forcedEmigrateIds: new Set([citizenId]),
     houseUnitsByCube: countHouseUnitsByCube(state.cubes),
+    standingHomeCubeIdByCitizenId: standingHomeCubeIdByCitizenId(state.cubes, state.citizens),
     workingIds: workingCitizenIds(state.cubes, state.citizens, totalMonths),
   });
 
@@ -458,6 +460,7 @@ export function applyVisaArrivalsLocally(
     // day, so their first wage advance is pro-rated by presence.
     currentDay: state.day,
     houseUnitsByCube: countHouseUnitsByCube(state.cubes),
+    standingHomeCubeIdByCitizenId: standingHomeCubeIdByCitizenId(state.cubes, state.citizens),
     workingIds: workingCitizenIds(state.cubes, state.citizens, totalMonths),
     visaArrivals: sanitized.map((s) => ({
       name: s.name,

@@ -28,6 +28,7 @@ import {
 } from './construction';
 import {
   countHouseUnitsByCube,
+  standingHomeCubeIdByCitizenId,
   reconcileCitizens,
   sumCitizenWealth,
 } from './citizens';
@@ -1082,6 +1083,7 @@ export function runMonthlyProcessor(
     rng: input.rng,
     culturePressure,
     houseUnitsByCube: countHouseUnitsByCube(cubes),
+    standingHomeCubeIdByCitizenId: standingHomeCubeIdByCitizenId(cubes, citizens),
     workingIds: workingCitizenIds(cubes, citizens, nextTotalMonths),
   });
   citizens = recRes.citizens;
