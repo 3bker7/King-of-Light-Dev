@@ -106,9 +106,18 @@ export function syncPrivateAds(input: {
   }
 
   // Build map of live private workplaces (cubeId -> { ownerId, themeId, workers })
+  // V3.580: a degraded stopped building serves no one — it is not a
+  // live workplace, so its employees are released below, no ad is
+  // posted or kept filled for it, and matching hires nobody into it.
+  // An ad carrying an unpaid wage debt survives unfilled (keptAds)
+  // so payroll still settles the creditor.
   const livePrivateWorkplaces = new Map<
     number,
     { ownerId: number; themeId: ThemeId; workers: number }
+  >();
+  const stoppedPrivateWorkplaces = new Map<
+    number,
+    { ownerId: number; themeId: ThemeId }
   >();
   for (const cube of input.cubes) {
     if (cube.owner !== 'player') continue;
@@ -117,6 +126,13 @@ export function syncPrivateAds(input: {
     if (!cube.themeId) continue;
     const def = THEMES[cube.themeId];
     if (def.workers <= 0) continue;
+    if (cube.degraded) {
+      stoppedPrivateWorkplaces.set(cube.id, {
+        ownerId: cube.privateOwnerId,
+        themeId: cube.themeId,
+      });
+      continue;
+    }
     livePrivateWorkplaces.set(cube.id, {
       ownerId: cube.privateOwnerId,
       themeId: cube.themeId,
@@ -144,10 +160,26 @@ export function syncPrivateAds(input: {
   // Keep valid existing ads up to each workplace's required worker count
   const adsByCube = new Map<number, PrivateAd[]>();
   const claimedWorkers = new Set<number>();
+  // V3.580: debt-carrying ads of a stopped workplace, kept unfilled
+  // only so the unpaid wage still settles to its creditor.
+  const keptDebtAds: PrivateAd[] = [];
 
   for (const ad of input.privateAds) {
     const wp = livePrivateWorkplaces.get(ad.cubeId);
     if (!wp || wp.ownerId !== ad.ownerId || wp.themeId !== ad.themeId) {
+      const stopped = stoppedPrivateWorkplaces.get(ad.cubeId);
+      const debtSilver =
+        Math.max(0, Math.floor(ad.unpaidWage ?? 0)) * 100 +
+        Math.min(99, Math.max(0, Math.floor(ad.unpaidWageSilver ?? 0)));
+      if (
+        stopped &&
+        stopped.ownerId === ad.ownerId &&
+        stopped.themeId === ad.themeId &&
+        debtSilver > 0 &&
+        typeof ad.unpaidWorkerId === 'number'
+      ) {
+        keptDebtAds.push({ ...ad, filledBy: null });
+      }
       continue;
     }
     const list = adsByCube.get(ad.cubeId) ?? [];
@@ -228,6 +260,7 @@ export function syncPrivateAds(input: {
 
     finalAds.push(...list);
   }
+  finalAds.push(...keptDebtAds);
 
   return {
     privateAds: finalAds,
@@ -280,10 +313,16 @@ export function runPrivateLaborMatching(input: {
     }
     group.push(ad);
   }
+  // V3.580: never hire into a degraded stopped workplace — its only
+  // surviving ads are unfilled wage-debt records awaiting settlement.
+  const stoppedCubeIds = new Set(
+    input.cubes.filter((c) => c.degraded).map((c) => c.id)
+  );
   let hiredThisRound = true;
   while (hiredThisRound) {
     hiredThisRound = false;
     for (const group of adsByCube) {
+      if (group.length > 0 && stoppedCubeIds.has(group[0].cubeId)) continue;
       const ad = group.find((a) => a.filledBy === null);
       if (!ad) continue;
       const owner = citizenById.get(ad.ownerId);
