@@ -1,6 +1,6 @@
 {
- "version": "V3.679",
- "digest": "d22474196f36dad4bf531797f7433ea68c9385c1d8a55a74b9bcf651806c6e9f",
+ "version": "V3.680",
+ "digest": "7b7816b751791fa72bd8e2b8b5109060890be52f21021c4dd3b5e7d05adbe851",
  "files": [
   {
    "path": "index.html",
@@ -948,7 +948,7 @@
   },
   {
    "path": "src/game/hudDetails.ts",
-   "sha256": "c3ac77dc725e183c21b10cc42e8e9918237d2cdd01372f427f10cc97f2b378c2"
+   "sha256": "bb83755785b8757bffe14f314d2089ed5c88e6a0e501f84cbfc746bc40287fb9"
   },
   {
    "path": "src/game/humanNeeds.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "6baabb3f95aba9ba5682d30875940dea95d0bc039477337fbd13c626aacc89ac"
+   "sha256": "e5c3e604ce59eaa318d8b059b42d026d2be6278051c3e3bfda705eb07f416bad"
   },
   {
    "path": "src/game/visas.ts",
@@ -1468,7 +1468,7 @@
   },
   {
    "path": "src/game/workerCounts.ts",
-   "sha256": "5bb7ac9ddd3376a6d992de8af2ceea27df9fb4405f0b4e33774fd6bec7bcfa99"
+   "sha256": "ae6434e479f835932141d09bb8daf0b5ea05264abc45ae1ebda4f5de911bd929"
   },
   {
    "path": "src/game/workplaceNaming.ts",

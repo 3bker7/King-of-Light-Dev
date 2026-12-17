@@ -35,9 +35,14 @@ export interface EmploymentCounts {
   registeredWorkingAge: number;
   /** Unique citizens aged 18..64. */
   workingAge: number;
-  /** Working-age citizens without a registered seat. */
+  /**
+   * Working-age citizens without a working seat (V3.680): a
+   * registered seat in a degraded stopped workplace is no work
+   * and no wage, so its holder is unemployed here exactly as in
+   * the labor office (V3.679).
+   */
   unemployed: number;
-  /** registeredWorkingAge / workingAge, 0 when nobody is working-age. */
+  /** Working-seat holders aged 18..64 / workingAge, 0 when nobody is working-age. */
   employmentRate: number;
   /** Job records that do not describe a real current seat. */
   staleRecords: number;
@@ -167,14 +172,28 @@ export function computeEmploymentCounts(
     if (workingAgeIds.has(id)) registeredWorkingAge += 1;
   }
   const workingAge = workingAgeIds.size;
+  // V3.680: unemployment and the employment rate read working
+  // seats only (registered seat in a standing non-degraded
+  // workplace, V3.611 law) — a stopped holder produces nothing
+  // and is paid no wage, so he must not inflate the rate that
+  // feeds the registry, dashboard, advisor, stars and the
+  // satisfaction weakest-basic cap.
+  let workingWorkingAge = 0;
+  for (const [key, seated] of bySlot) {
+    const cube = cubeById.get(Number(key.split(':')[0]));
+    if (!cube || cube.owner !== 'player' || cube.degraded) continue;
+    for (const citizen of seated) {
+      if (workingAgeIds.has(citizen.id)) workingWorkingAge += 1;
+    }
+  }
 
   return {
     registered: registeredIds.size,
     registeredIds,
     registeredWorkingAge,
     workingAge,
-    unemployed: Math.max(0, workingAge - registeredWorkingAge),
-    employmentRate: workingAge > 0 ? registeredWorkingAge / workingAge : 0,
+    unemployed: Math.max(0, workingAge - workingWorkingAge),
+    employmentRate: workingAge > 0 ? workingWorkingAge / workingAge : 0,
     staleRecords,
     byTheme: Array.from(byThemeMap.entries()).sort(
       (a, b) => b[1] - a[1] || a[0].localeCompare(b[0])
