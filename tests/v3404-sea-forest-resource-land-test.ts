@@ -86,7 +86,7 @@ ok(inspector.includes('تفاصيل الأرض'), 'land wall folded behind detai
 // after 8s, refresh navigates cache-busted, mount clears the flag.
 const indexHtml = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 ok(indexHtml.includes("sessionStorage.getItem('noor:boot-retry')"), 'boot watchdog one-retry guard');
-ok(indexHtml.includes('}, 8000);'), 'boot watchdog 8s cap');
+ok(indexHtml.includes('}, 20000);'), 'boot watchdog 20s cap (V3.544 slow is not hung)');
 ok(indexHtml.includes("u.searchParams.set('refresh'"), 'refresh cache-busts, not plain reload');
 const mainTsx = readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8');
 ok(mainTsx.includes("sessionStorage.removeItem('noor:boot-retry')"), 'mount clears retry flag');

@@ -96,16 +96,21 @@
         }
         if (btn) { btn.addEventListener('touchstart', startRefresh, {passive:true}); btn.addEventListener('pointerdown', startRefresh); btn.addEventListener('click', startRefresh); }
         // V3.404 owner hang («مش بتفتح بقالها كتير»): if React has
-        // not replaced this fallback in 8s, the bundle failed to
+        // not replaced this fallback in time, the bundle failed to
         // mount (stale cached chunk after a deploy). Auto-retry
-        // ONCE cache-busted; if it still hangs, say so plainly and
-        // leave the refresh button armed — never hang silently.
+        // cache-busted within the shared budget; if it still
+        // hangs, say so plainly and leave the refresh button
+        // armed — never hang silently.
+        // V3.544: 8s also false-fired on a merely slow connection
+        // (entry stall at 7% twice, recovered on reload) — the
+        // watchdog is 20s and the budget is 2 attempts total,
+        // shared with src/main.tsx as a count.
         setTimeout(function () {
           if (!document.getElementById('boot-fallback')) return;
-          var retried = false;
-          try { retried = sessionStorage.getItem('noor:boot-retry') === '1'; } catch (e) {}
-          if (!retried) {
-            try { sessionStorage.setItem('noor:boot-retry', '1'); } catch (e) {}
+          var retries = 0;
+          try { retries = parseInt(sessionStorage.getItem('noor:boot-retry') || '0', 10) || 0; } catch (e) {}
+          if (retries < 2) {
+            try { sessionStorage.setItem('noor:boot-retry', String(retries + 1)); } catch (e) {}
             var note = document.getElementById('boot-note');
             if (note) note.textContent = 'التحميل اتأخر — بنعيد المحاولة تلقائيًا بنسخة جديدة…';
             startRefresh();
@@ -114,7 +119,7 @@
             if (note2) note2.textContent = 'التحميل واقف — اضغط ريفريش، ولو فضل واقف اتأكد من النت وجرّب تاني.';
             try { sessionStorage.removeItem('noor:boot-retry'); } catch (e) {}
           }
-        }, 8000);
+        }, 20000);
       })();
     </script>
     <script type="module" src="/src/main.tsx"></script>

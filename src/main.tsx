@@ -54,14 +54,22 @@ const paintBoot = (failed = false) =>
 
 // V3.405 owner hang, second gate: a hung dynamic import never
 // rejects, so catch alone shows nothing. Race the IMPORT against
-// 8s; on timeout show the honest failed screen and auto-retry
-// ONCE cache-busted (same flag as the index watchdog).
+// a timeout; on timeout show the honest failed screen and
+// auto-retry cache-busted (shared budget with the index watchdog).
 // V3.408 (Instinct session): racing the WHOLE boot false-fired —
 // phased init legitimately takes >8s on a slow device (his entry
 // measured 17-32s), so the page reloaded itself to entry mid-boot.
 // Init paints real progress per phase; it is not raced.
+// V3.544 entry stall at 7% twice in one day, recovered on reload:
+// the App+initializeGame chunks are ~2.4MB uncompressed, so the
+// old 8s race declared failure on a merely slow connection or a
+// cold cache after a deploy, and the single retry, if also slow,
+// left the failed screen stuck. Slow is not hung: race 30s, and
+// the shared retry budget is 2 attempts (a count, not a boolean),
+// cleared only once entry is truly reached.
 // Local save is never deleted and no cloud state is touched here.
-const BOOT_TIMEOUT_MS = 8000;
+const BOOT_TIMEOUT_MS = 30000;
+const BOOT_RETRY_BUDGET = 2;
 function bootTimeout(): Promise<never> {
   return new Promise((_, reject) =>
     setTimeout(() => reject(new Error('boot-timeout')), BOOT_TIMEOUT_MS),
@@ -69,8 +77,10 @@ function bootTimeout(): Promise<never> {
 }
 function autoRetryOnce(): boolean {
   try {
-    if (sessionStorage.getItem('noor:boot-retry') === '1') return false;
-    sessionStorage.setItem('noor:boot-retry', '1');
+    const retries =
+      parseInt(sessionStorage.getItem('noor:boot-retry') ?? '0', 10) || 0;
+    if (retries >= BOOT_RETRY_BUDGET) return false;
+    sessionStorage.setItem('noor:boot-retry', String(retries + 1));
     const u = new URL(location.href);
     u.searchParams.set('refresh', String(Date.now()));
     location.replace(u.toString());
@@ -101,8 +111,8 @@ async function bootInner() {
   window.__noorBootUnits = { ...units };
   window.__noorStateReady = true;
   root.render(<App bootInit={bootInit} />);
-  // Entry truly reached: clear the one-retry flag so a future hang
-  // gets its own automatic retry (clearing at mount would loop).
+  // Entry truly reached: clear the retry budget so a future hang
+  // gets its own automatic retries (clearing at mount would loop).
   try { sessionStorage.removeItem('noor:boot-retry'); } catch { /* best effort */ }
 }
 
