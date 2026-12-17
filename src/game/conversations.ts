@@ -14,6 +14,7 @@ import {
   traitStepIndexOf,
 } from './personality';
 import { checkGrammar } from './grammarGate';
+import { workingCitizenIds } from './workerCounts';
 import { hashSeedString } from './rng';
 import { skillLevelFor } from './skills';
 import { STRINGS } from './strings';
@@ -582,9 +583,9 @@ export interface ConversationBookEntry {
 function isComplaintResolved(
   topic: ConversationTopicKind,
   owner: Citizen,
-  lines: Array<{ speakerName: string; textAr: string }>
+  lines: Array<{ speakerName: string; textAr: string }>,
+  employed: boolean
 ): boolean {
-  const employed = owner.jobCubeId !== null || owner.employerId != null;
   const housed = owner.homeCubeId !== null;
   if (topic === 'work' || topic === 'vacancy_job') return employed;
   if (topic === 'vacancy_home') return housed;
@@ -605,11 +606,20 @@ function isComplaintResolved(
 /** CitizenCard open book: this citizen's conversations, newest first. */
 export function formatConversationBook(
   citizen: Citizen,
-  citizens: readonly Citizen[]
+  citizens: readonly Citizen[],
+  cubes?: readonly Cube[],
+  totalMonths?: number
 ): ConversationBookEntry[] {
   if (!citizen.conversationLog || citizen.conversationLog.length === 0) {
     return [];
   }
+  // V3.620: a work complaint is resolved only by a seat in a
+  // standing workplace — a degraded stopped building pays no
+  // wage, so its worker's complaint is not solved. Raw-record
+  // fallback only when the caller cannot supply cubes.
+  const employed = cubes
+    ? workingCitizenIds(cubes, citizens, totalMonths).has(citizen.id)
+    : citizen.jobCubeId !== null || citizen.employerId != null;
   const byId = new Map<number, Citizen>();
   for (const c of citizens) byId.set(c.id, c);
   const entries: ConversationBookEntry[] = [];
@@ -637,7 +647,7 @@ export function formatConversationBook(
       otherName: other ? other.name : 'مواطن غادر المملكة',
       topicAr: STRINGS.conversations.topicLabels[record.topic] ?? record.topic,
       topic: record.topic,
-      resolved: isComplaintResolved(record.topic, citizen, recordLines),
+      resolved: isComplaintResolved(record.topic, citizen, recordLines, employed),
       lines: recordLines,
       affinityDelta: record.affinityDelta,
     });

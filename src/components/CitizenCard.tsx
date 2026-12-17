@@ -317,7 +317,7 @@ export function CitizenCard({
   // composed from a real state value at the time it was held.
   const bookView =
     registryCitizen && state
-      ? formatConversationBook(registryCitizen, state.citizens)
+      ? formatConversationBook(registryCitizen, state.citizens, state.cubes, state.totalMonths)
       : null;
 
   // V5 Prompt 10 (E6, B12): the why-line — generated from the actual
