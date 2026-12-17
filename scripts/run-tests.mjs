@@ -352,6 +352,7 @@ export const CURATED = [
   'tests/v3534-advisor-sick-current-test.ts',
   'tests/v3535-advisor-unburied-current-test.ts',
   'tests/v3536-food-guide-pantry-test.ts',
+  'tests/v3537-payroll-available-silver-test.ts',
 ];
 
 function allLegacy() {

@@ -270,6 +270,25 @@ export function advisorFoodDaysLeft(
   );
 }
 
+/** What the king can actually pay wages with: treasury and palace,
+ *  gold AND silver (wages settle in exact silver). Gold-only
+ *  understated his resources by every silver he held. */
+export function advisorPayrollAvailable(input: {
+  gold: number;
+  treasurySilver?: number;
+  palaceGold?: number;
+  palaceSilver?: number;
+}): number {
+  const clean = (v: number | undefined) =>
+    typeof v === 'number' && Number.isFinite(v) ? Math.max(0, v) : 0;
+  return (
+    clean(input.gold) +
+    clean(input.treasurySilver) / 100 +
+    clean(input.palaceGold) +
+    clean(input.palaceSilver) / 100
+  );
+}
+
 /** Sick citizens NOW, from the live registry — not last month's
  *  snapshot, which alarmed for the cured and hid the newly sick. */
 export function advisorSickCount(
@@ -1046,14 +1065,14 @@ export function computeAdvisorBriefing(
       input.minimumWageGold ?? 0,
       input.wagePressure
     );
-    const available = Math.max(0, input.gold) + Math.max(0, input.palaceGold ?? 0);
+    const available = advisorPayrollAvailable(input);
     if (projected.workers > 0 && projected.due > available / 4) {
       lines.push({
         severity: 'high',
         textAr:
           input.salaryMode === 'monthly'
-            ? `رواتب قادمة ${projected.due} ذهب لـ${projected.workers} عاملًا؛ مواردك ${input.gold}+${input.palaceGold ?? 0}.`
-            : `رواتب يومية قادمة ${projected.due} ذهب لـ${projected.workers} عاملًا؛ مواردك ${input.gold}+${input.palaceGold ?? 0}.`,
+            ? `رواتب قادمة ${projected.due} ذهب لـ${projected.workers} عاملًا؛ مواردك ${Math.round(available * 100) / 100}.`
+            : `رواتب يومية قادمة ${projected.due} ذهب لـ${projected.workers} عاملًا؛ مواردك ${Math.round(available * 100) / 100}.`,
         action: { type: 'none' },
       });
     }
@@ -2466,11 +2485,11 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       input.minimumWageGold ?? 0,
       input.wagePressure
     );
-    const available = Math.max(0, input.gold) + Math.max(0, input.palaceGold);
+    const available = advisorPayrollAvailable(input);
     if (projected.workers > 0 && projected.due > available / 4) {
       guidance.push({
         severity: 'high',
-        textAr: `رواتب قادمة ${projected.due} ذهب لـ${projected.workers} عاملًا؛ مواردك ${input.gold}+${input.palaceGold}.`,
+        textAr: `رواتب قادمة ${projected.due} ذهب لـ${projected.workers} عاملًا؛ مواردك ${Math.round(available * 100) / 100}.`,
         action: { type: 'none' },
       });
     }
