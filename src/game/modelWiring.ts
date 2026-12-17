@@ -53,6 +53,7 @@ import {
 import { getFamilyView } from './family';
 import { DISEASE_BY_ID } from './health';
 import { meanNeedHistory7, resolvePreferredLeisureTheme } from './needs';
+import { workingCitizenIds } from './workerCounts';
 import { CLASS_RANK } from './classes';
 import { THEME_PROFESSION_AR } from './constants';
 import {
@@ -452,7 +453,11 @@ function needsOfCitizen(
   };
   const foodMean = meanNeedHistory7(citizen.needHistory7);
   if (foodMean !== null) push('food', 100 - foodMean);
-  const employed = citizen.jobCubeId !== null && citizen.jobThemeId !== null;
+  // V3.619: work need reads standing workplaces only — a seat in
+  // a degraded stopped building produces nothing and is paid no
+  // wage, and a demolished/repurposed seat is not work, exactly
+  // like the citizen-card drive this snapshot mirrors (V3.614).
+  const employed = workingCitizenIds(cubes, citizens, totalMonths).has(citizen.id);
   if (age >= 14) {
     push(
       'work',
