@@ -605,37 +605,67 @@ export function isChainStoreTheme(themeId: ThemeId | null): themeId is ThemeId {
  * a chain building clears its slot store/progress now, so a
  * rebuild cannot resurrect the goods; a second-slot building
  * promoted to slot 0 keeps its own under the new key.
+ * V3.696: clearing must not destroy the goods — the chain
+ * tick's demolition law returns a vanished slot's stock to the
+ * central warehouse ("never silently destroyed"), only the
+ * prepared meal/drink spoil as a ledgered loss. The demolish
+ * action follows that same law immediately.
  */
 export function chainsAfterBuildingDemolish(
   chains: ChainState,
+  warehouse: Warehouse,
   cubeId: number,
   demolishedSlot: SlotIndex,
   nextCube: Pick<Cube, 'themeId' | 'secondThemeId'> | undefined
-): ChainState {
+): { chains: ChainState; warehouse: Warehouse } {
   const key0 = makeSlotKey(cubeId, 0);
   const key1 = makeSlotKey(cubeId, 1);
   const hasAny = key0 in chains.stores || key1 in chains.stores
     || key0 in chains.progress || key1 in chains.progress;
-  if (!hasAny) return chains;
+  if (!hasAny) return { chains, warehouse };
   const stores = { ...chains.stores };
   const progress = { ...chains.progress };
+  const removed: BuildingStore[] = [];
+  const dropStore = (key: string) => {
+    if (key in stores) removed.push(stores[key]);
+    delete stores[key];
+  };
   if (demolishedSlot === 0) {
     const promoted = isChainStoreTheme(nextCube?.themeId ?? null);
-    if (promoted && key1 in stores) stores[key0] = stores[key1];
-    else delete stores[key0];
+    if (promoted && key1 in stores) {
+      if (key0 in stores) removed.push(stores[key0]);
+      stores[key0] = stores[key1];
+    } else dropStore(key0);
     if (promoted && key1 in progress) progress[key0] = progress[key1];
     else delete progress[key0];
     delete stores[key1];
     delete progress[key1];
   } else {
-    delete stores[key1];
+    dropStore(key1);
     delete progress[key1];
     if (!isChainStoreTheme(nextCube?.themeId ?? null)) {
-      delete stores[key0];
+      dropStore(key0);
       delete progress[key0];
     }
   }
-  return { ...chains, stores, progress };
+  if (removed.length === 0) {
+    return { chains: { ...chains, stores, progress }, warehouse };
+  }
+  const nextWarehouse = { ...warehouse };
+  const totals = { ...chains.totals };
+  for (const store of removed) {
+    for (const resource of CHAIN_RESOURCE_KEYS) {
+      if (resource === 'meal' || resource === 'drink') continue;
+      const amount = Math.max(0, Math.floor(store[resource] ?? 0));
+      if (amount > 0) nextWarehouse[resource] += amount;
+    }
+    totals.mealsDiscarded += Math.max(0, Math.floor(store.meal ?? 0));
+    totals.drinksDiscarded += Math.max(0, Math.floor(store.drink ?? 0));
+  }
+  return {
+    chains: { ...chains, stores, progress, totals },
+    warehouse: nextWarehouse,
+  };
 }
 
 /** E5 tools foundation: goods families at data level. */
