@@ -1,6 +1,7 @@
 import { GRID_SIZE, THEMES } from './constants';
 import { getHousingQueue } from './housingOffice';
 import { computeStaffing, findPalaceCube, makeSlotKey } from './production';
+import { workingCitizenIds } from './workerCounts';
 import type {
   Citizen,
   Cube,
@@ -371,14 +372,19 @@ export function computeProvinces(state: ComputeProvincesInput): Province[] {
       cubeToProv.set(assigned[k].id, i);
     }
   }
+  // V3.626: employed reads standing workplaces only — a degraded
+  // stopped building pays no wage, and a demolished/repurposed seat
+  // or a child holder is not employment (V3.611 law).
+  const workingIds = workingCitizenIds(
+    state.cubes,
+    state.citizens,
+    state.totalMonths
+  );
   const employedByProv = new Array<number>(orderedCenters.length).fill(0);
   for (let i = 0; i < state.citizens.length; i++) {
     const c = state.citizens[i];
-    if (c.jobCubeId === null && c.employerId == null) continue;
-    // Employed without a work cube (should not happen: every job seats
-    // a cube) falls back to the palace province, never to nowhere.
-    const provIdx =
-      c.jobCubeId !== null ? (cubeToProv.get(c.jobCubeId) ?? 0) : 0;
+    if (!workingIds.has(c.id) || c.jobCubeId === null) continue;
+    const provIdx = cubeToProv.get(c.jobCubeId) ?? 0;
     employedByProv[provIdx] += 1;
   }
 
@@ -393,7 +399,9 @@ export function computeProvinces(state: ComputeProvincesInput): Province[] {
   const seatedPrivateBySlot = new Map<string, number>();
   for (let i = 0; i < state.citizens.length; i++) {
     const c = state.citizens[i];
-    if (c.jobCubeId === null) continue;
+    // V3.626: a stale record seats nobody — it must not hide a
+    // real vacancy either.
+    if (!workingIds.has(c.id) || c.jobCubeId === null) continue;
     const key = makeSlotKey(c.jobCubeId, c.jobSlot === 1 ? 1 : 0);
     const cube = cubeById.get(c.jobCubeId);
     if (
