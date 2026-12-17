@@ -17,6 +17,7 @@ import { ageYears } from './citizens';
 import { computeClassDistribution } from './classes';
 import { assessHouseholds, DEFECTION_RISK_SCORE } from './defection';
 import { runMizanDetectors } from './mizanDetectors';
+import { workingCitizenIds } from './workerCounts';
 import { computeTaxMoodDelta } from './taxPolicy';
 import type { Citizen, Cube, GameState, TaxPolicy } from './types';
 
@@ -68,6 +69,7 @@ export function measureKingdom(state: MeasurementState): KingdomMeasurement {
     else byHousehold.set(c.householdId, [c]);
   }
   const adults = citizens.filter((c) => ageYears(c, state.totalMonths) >= 18);
+  const workingIds = workingCitizenIds(state.cubes, citizens, state.totalMonths);
   const poorHouseholds = [...byHousehold.values()].filter((members) => {
     const wealth = members.reduce((a, c) => a + Math.max(0, c.wealth || 0), 0);
     return wealth / Math.max(1, members.length) < 20;
@@ -94,8 +96,11 @@ export function measureKingdom(state: MeasurementState): KingdomMeasurement {
     adults: adults.length,
     poverty: shareOf(poorHouseholds, byHousehold.size),
     rich: shareOf(dist.rich + dist.investor, citizens.length),
+    // V3.628: unemployment reads standing workplaces only — a
+    // degraded stopped building, a demolished/repurposed seat or a
+    // degraded second slot is not employment (V3.611 law).
     unemployment: shareOf(
-      adults.filter((c) => c.jobCubeId === null && typeof c.employerId !== 'number').length,
+      adults.filter((c) => !workingIds.has(c.id)).length,
       adults.length
     ),
     arrearsGold: Math.max(0, Math.floor(state.arrears || 0)),
