@@ -1,6 +1,6 @@
 {
- "version": "V3.720",
- "digest": "15bb76e0bd27aea5e87364e53660c1c1c902b68dfa6bb3e5374eb6f4ef84bfa4",
+ "version": "V3.721",
+ "digest": "16f2f72f4f403fb46fcdd39857b9de669835b4c0d836e3de4b19c1afa7a648cd",
  "files": [
   {
    "path": "index.html",
@@ -724,7 +724,7 @@
   },
   {
    "path": "src/game/arrivalCamp.ts",
-   "sha256": "499f5b2e78b5ed93e649996f0e58fc3ce134a2265453e3e7187f9bd5ee63213f"
+   "sha256": "d701688442771db248dbff5d91091265693275a723efa35fc18b78993e11fbd8"
   },
   {
    "path": "src/game/assetShares.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "71258e6548695ee13408b6fef30915001fdd2a00da9703ad6792a304370f0e11"
+   "sha256": "8f6debe0f8f4c27310f28b479a138ab6311e25f7336d693325072c2a3798c1b9"
   },
   {
    "path": "src/game/visas.ts",

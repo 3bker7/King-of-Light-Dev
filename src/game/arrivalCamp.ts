@@ -105,7 +105,18 @@ export function getUnhousedQueueApplicantIds(
     const hotelCube = cubes && applicant?.hotelCubeId != null ? cubes[applicant.hotelCubeId] : undefined;
     const inHotel = !!hotelCube && hotelCube.owner === 'player' && !hotelCube.degraded &&
       (hotelCube.themeId === 'hotel' || hotelCube.secondThemeId === 'hotel');
-    if (applicant && applicant.homeCubeId === null && !inHotel) {
+    // V3.721: unhoused reads standing shelter (V3.704 law), not raw
+    // homeCubeId — a stale home id on a farm/foreign plot is roofless
+    // and belongs in the camp; a standing house (any slot, degraded
+    // keeps residents) shelters. Legacy callers without cubes keep
+    // the raw-record reading.
+    const homeCube = cubes && applicant?.homeCubeId != null
+      ? cubes.find((c) => c.id === applicant.homeCubeId) : undefined;
+    const inHouse = cubes
+      ? !!homeCube && homeCube.owner === 'player' &&
+        (homeCube.themeId === 'house' || homeCube.secondThemeId === 'house')
+      : applicant?.homeCubeId !== null;
+    if (applicant && !inHouse && !inHotel) {
       unhousedIds.push(applicant.id);
     }
   }
