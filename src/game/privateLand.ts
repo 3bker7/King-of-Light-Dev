@@ -256,6 +256,30 @@ export function pickIntendedBusinessTheme(
   return 'shop';
 }
 
+/** V3.725: investment land target tie-break anchors at standing
+ *  shelter (V3.704 law), not raw homeCubeId — a standing-hotel
+ *  tenant anchors at his hotel, a stale home id on a farm/foreign
+ *  plot anchors nowhere, a degraded-house resident keeps his home
+ *  while a degraded hotel roofs nobody. */
+export function investmentAnchorCube(
+  cubes: Cube[],
+  citizen: Pick<Citizen, 'homeCubeId' | 'hotelCubeId'>
+): Cube | null {
+  const home = citizen.homeCubeId != null
+    ? cubes.find((c) => c.id === citizen.homeCubeId) : undefined;
+  if (
+    home?.owner === 'player' &&
+    (home.themeId === 'house' || home.secondThemeId === 'house')
+  ) return home;
+  const hotel = citizen.hotelCubeId != null
+    ? cubes.find((c) => c.id === citizen.hotelCubeId) : undefined;
+  if (
+    hotel?.owner === 'player' && !hotel.degraded &&
+    (hotel.themeId === 'hotel' || hotel.secondThemeId === 'hotel')
+  ) return hotel;
+  return null;
+}
+
 function manhattanDistance(a: Cube, b: Cube): number {
   return Math.abs(a.row - b.row) + Math.abs(a.col - b.col);
 }
@@ -1232,8 +1256,7 @@ export function runMonthlyLandRequests(input: {
       // founder's cash is the binding constraint; nearest-home could
       // price him out of a plot he could afford nearer the palace),
       // ties broken by distance to his home.
-      const refCube =
-        (c.homeCubeId !== null ? input.cubes[c.homeCubeId] : null) ?? palace;
+      const refCube = investmentAnchorCube(input.cubes, c) ?? palace;
       const targetCube = targetFor(theme, refCube);
       if (!targetCube) continue;
 
