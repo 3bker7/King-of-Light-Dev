@@ -407,7 +407,7 @@ export function deriveMaterialChainPulse(state: GameState): {
   const unmetAr: Record<string, string> = {
     clothes: `بلا لباس صالح ${noOutfit} مواطنًا`,
     leather: `بلا حذاء صالح ${noShoes} مواطنًا`,
-    tools: `صيانة غير ملباة ${(state.lastMonthStats.toolRepairsUnmet ?? 0)
+    tools: `صيانة غير ملباة الشهر الماضي ${(state.lastMonthStats.toolRepairsUnmet ?? 0)
       + (state.lastMonthStats.toolConsumablesUnmet ?? 0)}`,
     fish: `غذاء غير ملبّى الشهر الماضي ${state.lastMonthStats.unmetFood}`,
     wood: `مخزون الخشب ${state.warehouse.wood}`,

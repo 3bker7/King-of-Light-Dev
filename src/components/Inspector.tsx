@@ -2438,7 +2438,7 @@ export function Inspector({
 
             <div className="flex items-center justify-between gap-2">
               <span className="text-[#6F5C43] font-bold">
-                إيراد غذاء وترفيه المواطنين
+                إيراد غذاء وترفيه المواطنين الشهر الماضي
               </span>
               <span className="font-extrabold text-[#2D6E3B] tabular-nums-latin">
                 {state.lastMonthStats.foodRevenue +
@@ -2449,7 +2449,7 @@ export function Inspector({
 
             <div className="flex items-center justify-between gap-2">
               <span className="text-[#6F5C43] font-bold">
-                ضرائب الأعمال الخاصة
+                ضرائب الأعمال الخاصة الشهر الماضي
               </span>
               <span className="font-extrabold text-[#2D6E3B] tabular-nums-latin">
                 {fmtGoldSilver(state.lastMonthStats.businessTax)}
@@ -2458,7 +2458,7 @@ export function Inspector({
 
             {(state.lastMonthStats.projectTaxStatements?.length ?? 0) > 0 && (
               <div className="rounded-lg bg-[#FFF8E8] border border-[#EFE3C5] p-2 space-y-1 text-[11px] text-[#4F3F2B]">
-                <div className="font-extrabold">كشف ضريبة المشاريع الخاصة</div>
+                <div className="font-extrabold">كشف ضريبة المشاريع الخاصة الشهر الماضي</div>
                 <div>
                   كل مشروع: 8 ذهب + 2 ذهب عن<br />
                   كل موظف فعلي، والخصم من
