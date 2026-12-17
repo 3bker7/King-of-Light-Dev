@@ -1,6 +1,6 @@
 {
- "version": "V3.672",
- "digest": "e80e1d66fea5adac750fff6a94399b5711f7fa1780dea80f4c322007c37f6f7c",
+ "version": "V3.673",
+ "digest": "fef14e2c521592097bbe1fbc2f11b046a643cf7e0f1b6e012a9cff7f1d7dae29",
  "files": [
   {
    "path": "index.html",
@@ -908,7 +908,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "d9ec218bed979a8914e4a7161516079c2b7c7cf1d27b81381016acec90dde7a6"
+   "sha256": "d1b45f9e7d46f8800f4a2fff2fa27776aa90557d90f98779411f680878035f98"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -1012,7 +1012,7 @@
   },
   {
    "path": "src/game/laborOffice.ts",
-   "sha256": "36beb4835012d6eeee7f29adf7f7b2406bc5814829fdb7d2fc76c7ed01974b1f"
+   "sha256": "c41d7dd63447c4b96f0b7d30052d14d6b37ef22beaef4734ef9a12779151ee07"
   },
   {
    "path": "src/game/landView.ts",
@@ -1132,7 +1132,7 @@
   },
   {
    "path": "src/game/monthlyProcessor.ts",
-   "sha256": "9775f7ab56d6e874246b65e358fb111b35401da34c32bb1f7a6743cd66e36d51"
+   "sha256": "77627281b78e6347600f86cae591f4346b6b1bc5f6dd20d4180c2b4c16db0de7"
   },
   {
    "path": "src/game/mortality.ts",
@@ -1300,7 +1300,7 @@
   },
   {
    "path": "src/game/save.ts",
-   "sha256": "be532b4ced047a82672b9fc33614118e817a50b1153ba3bd6fe8b5517cce7423"
+   "sha256": "2b2f52b82435b5cbd175b71267ed5b84a6439fd98ace7a41dd394ac438264484"
   },
   {
    "path": "src/game/saveIndicator.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "f7d87028ae27a239fd4c780f3a3f341d5b765ebc198023d233d5940c0cd2da47"
+   "sha256": "9415e31f1bb9e9a3fb68b81beec8527ec8223d9b70b0fa57393cf5a94b43782f"
   },
   {
    "path": "src/game/visas.ts",
@@ -1456,7 +1456,7 @@
   },
   {
    "path": "src/game/wageSettlement.ts",
-   "sha256": "38315da919cac27f5370c8bdd4f757b67d24d03d72371e9b080970f50389b554"
+   "sha256": "a0957e157d08c259d0df0a89f1b376d55a5034682402e0843be4bdb9ce36c4d4"
   },
   {
    "path": "src/game/wardrobe.ts",

@@ -90,6 +90,9 @@ export interface WageSettlementInput {
    * pre-م4 settlement, exactly.
    */
   wagePressure?: Partial<Record<ThemeId, number>>;
+  /** V3.673: kingdom month for the registered-seat age gate —
+   * a child/slotless/forged-slot record is paid no crown wage. */
+  totalMonths?: number;
 }
 
 export interface WageLedgerItem {
@@ -431,7 +434,8 @@ export function settleMonthlyAdvance(
   const { crew, unheldSlots } = getCrownCrewAssignments(
     input.citizens,
     input.cubes,
-    input.population
+    input.population,
+    input.totalMonths
   );
   const entitlements: Entitlement[] = [];
   for (const member of crew) {
@@ -481,7 +485,8 @@ export function settleDailyWageDay(
   const { crew, unheldSlots } = getCrownCrewAssignments(
     input.citizens,
     input.cubes,
-    input.population
+    input.population,
+    input.totalMonths
   );
   const entitlements: Entitlement[] = [];
   for (const member of crew) {
@@ -535,7 +540,8 @@ export function settleArrearsPool(
   const { crew } = getCrownCrewAssignments(
     input.citizens,
     input.cubes,
-    input.population
+    input.population,
+    input.totalMonths
   );
   const entitlements: Entitlement[] = crew.map((member) => ({
     citizen: member.citizen,

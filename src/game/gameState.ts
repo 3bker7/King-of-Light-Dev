@@ -4167,6 +4167,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
               palaceSilver: nextSalarySystem.palaceWageSilver ?? 0,
             },
             dayOfMonth,
+            totalMonths: nextTotalMonths,
           });
           nextCitizens = dailyRes.citizens;
           nextGold = dailyRes.treasury.gold;

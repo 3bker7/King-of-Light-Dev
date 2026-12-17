@@ -1347,6 +1347,7 @@ export function runMonthlyProcessor(
     citizens,
     cubes,
     population,
+    totalMonths: nextTotalMonths,
     minimumWageGold,
     taxPolicy,
     wagePressure: wagePressureFactors,
@@ -1408,6 +1409,7 @@ export function runMonthlyProcessor(
         palaceGold: runPalace,
         arrears: runArrears,
         dayOfMonth: d,
+        totalMonths: nextTotalMonths,
       });
       runCitizens = dayRes.citizens;
       runTreasury = dayRes.treasury;
