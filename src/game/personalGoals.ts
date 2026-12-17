@@ -5,6 +5,7 @@
 // change, or defer at any time with no punishment.
 import { THEMES } from './constants';
 import { getTotalFood } from './people';
+import { computeEmploymentCounts } from './workerCounts';
 import type {
   GameState,
   PersonalGoalCategory,
@@ -33,10 +34,26 @@ export function personalGoalMetric(
   switch (category) {
     case 'food':
       return Math.floor(getTotalFood(state.warehouse));
-    case 'housing':
-      return state.citizens.filter((c) => c.homeCubeId !== null).length;
+    case 'housing': {
+      // V3.571: a stale home record (demolished or non-house cube)
+      // is not housed — the housing office counts it stale, so the
+      // goal reads the same live house units it grants against.
+      const houseCubeIds = new Set(
+        owned
+          .filter((c) => c.themeId === 'house' || c.secondThemeId === 'house')
+          .map((c) => c.id)
+      );
+      return state.citizens.filter(
+        (c) => c.homeCubeId !== null && houseCubeIds.has(c.homeCubeId)
+      ).length;
+    }
     case 'work':
-      return state.citizens.filter((c) => c.jobCubeId !== null).length;
+      // V3.571: a stale job record (demolished/repurposed building,
+      // child holder) is not employment — read the one employment
+      // source every other screen reads (workerCounts).
+      return computeEmploymentCounts(
+        state.cubes, state.citizens, state.totalMonths
+      ).registered;
     case 'economy':
       return Math.floor(state.gold);
     case 'trade':
