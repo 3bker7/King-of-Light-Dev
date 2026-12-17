@@ -267,10 +267,20 @@ export function sanitizeClaimedGrantIdsOnHydrate(raw: unknown): string[] {
   return out.slice(-500);
 }
 
+/** V3.475: temporary grants cap at 3650 days when written
+ *  (validateGrantReward), so no honest lapse instant sits more
+ *  than that past the present. */
+export const MAX_TEMP_GRANT_DAYS = 3650;
+
 /** V3.457: a promo-PRO lapse/revocation instant — a positive finite
- *  epoch-ms number or absent. A forged string grants nothing. */
-export function cleanPromoInstant(v: unknown): number | undefined {
-  return isFiniteNumber(v) && v > 0 ? Math.trunc(v) : undefined;
+ *  epoch-ms number or absent. A forged string grants nothing.
+ *  V3.475: an instant beyond now + the grant cap is impossible
+ *  honestly (a forged 1e15 loaded as permanent PRO/skin) and is
+ *  dropped — never clamped into a free decade. */
+export function cleanPromoInstant(v: unknown, now: number = Date.now()): number | undefined {
+  if (!isFiniteNumber(v) || v <= 0) return undefined;
+  const cap = now + MAX_TEMP_GRANT_DAYS * 86400000;
+  return v <= cap ? Math.trunc(v) : undefined;
 }
 
 /** V3.457: temporary skin grants — known packages only, expiry null

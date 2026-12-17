@@ -290,6 +290,7 @@ export const CURATED = [
   'tests/v3472-hotel-tenants-current-test.ts',
   'tests/v3473-cv-filed-month-not-invented-test.ts',
   'tests/v3474-prayer-buff-expiry-bounded-test.ts',
+  'tests/v3475-promo-expiry-bounded-test.ts',
 ];
 
 function allLegacy() {

@@ -220,11 +220,17 @@ export function sanitizeGrantReward(raw: unknown): GrantReward | null {
   if (r.packageId === 'base' || r.packageId === 'pharaonic') {
     out.packageId = r.packageId as PackageId;
   }
+  // V3.475: days clamp to the 3650 cap validateGrantReward enforces
+  // at write time — a forged 1e9-day doc must not apply an expiry
+  // millennia out, and clamping (never null) keeps it temporary:
+  // null spells permanent.
   if (out.kind === 'pro') {
-    out.proDays = typeof r.proDays === 'number' && r.proDays > 0 ? Math.floor(r.proDays) : null;
+    out.proDays = typeof r.proDays === 'number' && r.proDays > 0
+      ? Math.min(3650, Math.floor(r.proDays)) : null;
   }
   if (out.kind === 'skin' || out.kind === 'skin_bundle') {
-    out.skinDays = typeof r.skinDays === 'number' && r.skinDays > 0 ? Math.floor(r.skinDays) : null;
+    out.skinDays = typeof r.skinDays === 'number' && r.skinDays > 0
+      ? Math.min(3650, Math.floor(r.skinDays)) : null;
   }
   return out;
 }

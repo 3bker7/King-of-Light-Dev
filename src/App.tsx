@@ -213,7 +213,7 @@ import {
 } from './game/absenceClock';
 import {
   DEFAULT_TIME_SPEED,
-  planIntervalTicks,
+  planElapsedTicks,
   type TimeSpeed,
 } from './game/timeSpeed';
 import {
@@ -1293,14 +1293,25 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   // effects); the B13 speed only decides how many ordinary simulation
   // TICKs each real second carries — 0 at pause, so the world waits.
   useEffect(() => {
+    // V3.475: plan from elapsed wall time with a sub-second carry.
+    // setInterval slips under load; one tick per firing ran the
+    // world at ~0.54x live while cycle ETAs promised real seconds
+    // (Instinct forest counter). Catch-up is bounded in the pure
+    // planner; absence settlement owns long hidden spans.
+    let lastMs = Date.now();
+    let carryMs = 0;
     const timer = window.setInterval(() => {
-      if (absenceGateRef.current) return;
-      const ticks = planIntervalTicks(timeSpeedRef.current);
-      for (let i = 0; i < ticks; i += 1) {
+      const nowMs = Date.now();
+      const elapsedMs = nowMs - lastMs;
+      lastMs = nowMs;
+      if (absenceGateRef.current) { carryMs = 0; return; }
+      const plan = planElapsedTicks(timeSpeedRef.current, elapsedMs, carryMs);
+      carryMs = plan.carryMs;
+      for (let i = 0; i < plan.ticks; i += 1) {
         dispatch({
           type: 'TICK',
           skipLocalBourseRoll: isWorldBourseActiveRef.current,
-          now: Date.now(),
+          now: nowMs,
         });
       }
     }, TICK_MS);

@@ -1,6 +1,6 @@
 {
- "version": "V3.474",
- "digest": "5b85977854844bb734f7259b8f20d4ab0bd32a2dfa3407dc1631d8fa4b7c7f27",
+ "version": "V3.475",
+ "digest": "755be9680eb1a9eb742ecfd7a278469d727baf2280ed30e48622c16b420efd09",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "6cad79f6b2eb093cb76df861253d8ef5e9f208c9864525d4185b309bf73ac92c"
+   "sha256": "4d257c9570689ec30fa13f52f0448734f363ecf4f5459a7f70f5b98a2b240fdc"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -704,7 +704,7 @@
   },
   {
    "path": "src/game/adminConsole.ts",
-   "sha256": "28e598aaeef8a1659c8cd25bc005d77c47cbd0fb96a9a88ad25527b7ce3a44b9"
+   "sha256": "b74b1692fcb9b55069efab998ccc1093b96d029fa4a3926015b0a80b6aa05e7a"
   },
   {
    "path": "src/game/adviceAvailability.ts",
@@ -800,7 +800,7 @@
   },
   {
    "path": "src/game/cleanAmounts.ts",
-   "sha256": "57c0e68668c46b6921a3bf57f99e63dd040e49fa2f88d92f1235ed271b25e8c4"
+   "sha256": "bf83a524207a0b7aa49d64fddf5c8b7f078cccb43bc497694462e5ca07efdddf"
   },
   {
    "path": "src/game/clinicShopView.ts",
@@ -1416,7 +1416,7 @@
   },
   {
    "path": "src/game/timeSpeed.ts",
-   "sha256": "d9717fc30f351df0c6dcc39ef688eb0d3bdeecb4fb5f0439e5feec151e349679"
+   "sha256": "f43d74fffc196fc01f631dd82ecde37fe2524c53b7ba66aa302fd302565dd4c4"
   },
   {
    "path": "src/game/toolRecipes.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "ac5c3001f7a62d04629387a14f12b983ff047f85fc1ea1fc23e3c815d1877107"
+   "sha256": "5deab086ce22dafd4de37313412ddf17d3ea69233bb69beffb09748d8ed774a3"
   },
   {
    "path": "src/game/visas.ts",

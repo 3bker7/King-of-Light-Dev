@@ -57,6 +57,41 @@ export function planIntervalTicks(rawSpeed: unknown): number {
   return sanitizeTimeSpeed(rawSpeed);
 }
 
+/** V3.475: longest stall the driver catches up in one firing. */
+export const MAX_CATCHUP_SECONDS = 10;
+
+/**
+ * V3.475: plan ticks from ELAPSED wall time, not interval count.
+ * setInterval slips under load (Instinct live: 8 ticks in 14.7
+ * real seconds, world at ~0.54x while every cycle ETA promised
+ * real seconds). Whole elapsed seconds dispatch speed-many
+ * ordinary ticks each; the sub-second remainder carries to the
+ * next firing. A stall beyond MAX_CATCHUP_SECONDS dispatches
+ * only the cap and drops the excess (never banked, so returning
+ * to a long-hidden tab cannot burst an hour of simulation —
+ * absence settlement owns that span). Pause banks nothing.
+ */
+export function planElapsedTicks(
+  rawSpeed: unknown,
+  elapsedMs: unknown,
+  carryMs: unknown
+): { ticks: number; carryMs: number } {
+  const speed = sanitizeTimeSpeed(rawSpeed);
+  const elapsed =
+    typeof elapsedMs === 'number' && Number.isFinite(elapsedMs) && elapsedMs > 0
+      ? elapsedMs : 0;
+  const carry =
+    typeof carryMs === 'number' && Number.isFinite(carryMs) && carryMs > 0
+      ? Math.min(999, carryMs) : 0;
+  if (speed === 0) return { ticks: 0, carryMs: 0 };
+  const total = carry + elapsed;
+  const seconds = Math.floor(total / 1000);
+  if (seconds > MAX_CATCHUP_SECONDS) {
+    return { ticks: MAX_CATCHUP_SECONDS * speed, carryMs: 0 };
+  }
+  return { ticks: seconds * speed, carryMs: total - seconds * 1000 };
+}
+
 /** Game-seconds that flow per real second at this speed (UI truth). */
 export function gameSecondsPerRealSecond(speed: TimeSpeed): number {
   return speed * CLOCK_CONSTANTS.GAME_SECONDS_PER_TICK;
