@@ -5,7 +5,7 @@
 // change, or defer at any time with no punishment.
 import { THEMES } from './constants';
 import { getTotalFood } from './people';
-import { computeEmploymentCounts } from './workerCounts';
+import { countWorkingCitizens } from './workerCounts';
 import type {
   GameState,
   PersonalGoalCategory,
@@ -51,9 +51,12 @@ export function personalGoalMetric(
       // V3.571: a stale job record (demolished/repurposed building,
       // child holder) is not employment — read the one employment
       // source every other screen reads (workerCounts).
-      return computeEmploymentCounts(
+      // V3.674: a registered seat in a degraded stopped building is
+      // not working either (open-goal law V3.611) — «شغّل مواطنًا»
+      // counts citizens actually working in a standing workplace.
+      return countWorkingCitizens(
         state.cubes, state.citizens, state.totalMonths
-      ).registered;
+      );
     case 'economy':
       return Math.floor(state.gold);
     case 'trade':
