@@ -147,6 +147,21 @@ export function citizenOriginView(
   };
 }
 
+/**
+ * V3.455: one short origin line for frozen records (eternal /
+ * departure). The snapshot was stored since V3.350 but the registry
+ * face never showed it. Absent/forged collapses through the same
+ * sanitizer to «من الإمبراطورية» — never invented.
+ */
+export function recordedOriginLineAr(origin?: unknown): string {
+  const clean = sanitizeCitizenOrigin(origin);
+  if (clean.kind === 'born_here') return 'أصله: من مواليد مملكتنا';
+  if (clean.kind === 'documented') {
+    return `أصله: ${clean.countryNameAr} · ملكها ${clean.kingNameAr} · ${clean.wx}، ${clean.wy}`;
+  }
+  return 'أصله: من الإمبراطورية';
+}
+
 export interface CitizenOriginCounts {
   bornHere: number;
   documented: number;

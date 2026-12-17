@@ -270,6 +270,7 @@ export const CURATED = [
   'tests/v3452-search-no-crown-landmarks-test.ts',
   'tests/v3453-return-press-escape-root-test.ts',
   'tests/v3454-offices-close-returns-palace-test.ts',
+  'tests/v3455-eternal-origin-death-detail-test.ts',
 ];
 
 function allLegacy() {

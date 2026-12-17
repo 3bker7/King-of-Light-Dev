@@ -44,6 +44,7 @@ import {
   resolveDeceasedFamilyForCitizen,
 } from '../game/mortality';
 import { CLASS_LABELS_AR } from '../game/classes';
+import { recordedOriginLineAr } from '../game/citizenOrigin';
 import { opinionBandAr, TRAIT_LABELS_AR } from '../game/personality';
 import { STRINGS } from '../game/strings';
 import {
@@ -1567,6 +1568,12 @@ export function PalaceOfficesOverlay({
                             {formatGameMonthAr(rec.deathMonth)}
                             {lastJobLabel ? ` · آخر عمل: ${lastJobLabel}` : ''}
                           </div>
+                          <div className="text-[10px] font-bold text-[#6F5C43] tabular-nums-latin">
+                            {recordedOriginLineAr(rec.origin)}
+                            {rec.deathDetailAr
+                              ? ` · المرض: ${rec.deathDetailAr}`
+                              : ''}
+                          </div>
                           {estate ? (
                             <div className="space-y-0.5">
                               <div className="text-[10px] font-extrabold text-[#14524A] tabular-nums-latin">
@@ -1733,6 +1740,9 @@ export function PalaceOfficesOverlay({
                               الولادة: {formatGameMonthAr(rec.birthMonth)} · المغادرة:{' '}
                               {formatGameMonthAr(rec.departureMonth)}
                               {lastJobLabel ? ` · آخر عمل: ${lastJobLabel}` : ''}
+                            </div>
+                            <div className="text-[10px] font-bold text-[#6F5C43] tabular-nums-latin">
+                              {recordedOriginLineAr(rec.origin)}
                             </div>
                           </div>
                         );
