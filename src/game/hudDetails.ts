@@ -35,6 +35,7 @@ import {
 } from './family';
 import { computeEmploymentCounts, workingCitizenIds } from './workerCounts';
 import { MAX_ETERNAL_RECORD_ENTRIES } from './mortality';
+import { citizenHousingLabelAr } from './houses';
 import type { Citizen, Cube, GameState, LedgerEntry, ThemeId } from './types';
 
 /**
@@ -957,7 +958,12 @@ export function civilRegistryView(
   ).length;
   const children = citizens.filter((c) => age(c) < 18).length;
   const pensioners = citizens.filter((c) => age(c) >= 65).length;
-  const homeless = citizens.filter((c) => c.homeCubeId === null).length;
+  // V3.709: homeless reads the standing building (V3.704 law) —
+  // a standing-hotel tenant is lodged, not «بلا سكن»; a stale home
+  // id on a plot with no house is roofless.
+  const homeless = citizens.filter(
+    (c) => citizenHousingLabelAr(c, state.cubes) === 'بلا سكن'
+  ).length;
   const deceasedRetained = state.eternalRecord?.length ?? 0;
   const originCounts = citizenOriginCounts(citizens);
   const linesAr = [
@@ -1039,7 +1045,12 @@ export function populationDashboard(state: GameState): PopulationDashboard {
   const children = citizens.filter((c) => age(c) < 18).length;
   const pensioners = citizens.filter((c) => age(c) >= 65).length;
   const deceased = state.eternalRecord?.length ?? 0;
-  const homeless = citizens.filter((c) => c.homeCubeId === null).length;
+  // V3.709: homeless reads the standing building (V3.704 law) —
+  // a standing-hotel tenant is lodged, not «بلا سكن»; a stale home
+  // id on a plot with no house is roofless.
+  const homeless = citizens.filter(
+    (c) => citizenHousingLabelAr(c, state.cubes) === 'بلا سكن'
+  ).length;
   const households = new Set(citizens.map((c) => c.householdId)).size;
   // V3.330: married means a LIVING spouse in the registry, exactly
   // as the civil-registry view counts it — a stale spouseId pointing
