@@ -227,6 +227,7 @@ import { recordLevyLine } from './scenarioFund';
 import { ALLIANCE_GOAL_XP, claimOpenGoalReward, createOpenGoalsState, openGoalPeriodKeys, recordOpenGoalEvent, sanitizeOpenGoalsOnHydrate, xpForClaimedGoal, type OpenGoalEvent } from './openGoals';
 import {
   createScenarioState,
+  countHomelessResidents,
   observeScenarioDay,
   sanitizeScenarioStateOnHydrate,
 } from './scenarioMissions';
@@ -4279,10 +4280,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         // earlier in this same tick). Idempotent per day inside
         // the engine; skipped entirely when the flag is off.
         if (nextScenario) {
-          let homelessResidents = 0;
-          for (const c of nextCitizens) {
-            if (c.homeCubeId == null && !c.inCamp) homelessResidents++;
-          }
+          const homelessResidents = countHomelessResidents(nextCitizens, nextCubes);
           let business: { cubeId: number; solvent: boolean } | null = null;
           for (const cube of nextCubes) {
             if (

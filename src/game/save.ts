@@ -169,6 +169,7 @@ import {
 } from './priors';
 import { sanitizeMizanSnapshotsOnHydrate } from './mizanDetectors';
 import {
+  countHomelessResidents,
   observeScenarioDay,
   sanitizeScenarioStateOnHydrate,
 } from './scenarioMissions';
@@ -2489,10 +2490,7 @@ export function simulateOfflineProgress(
     }
 
     if (nextScenario) {
-      let homelessResidents = 0;
-      for (const c of nextCitizens) {
-        if (c.homeCubeId == null && !c.inCamp) homelessResidents++;
-      }
+      const homelessResidents = countHomelessResidents(nextCitizens, nextCubes);
       let business: { cubeId: number; solvent: boolean } | null = null;
       for (const cube of nextCubes) {
         if (

@@ -98,9 +98,9 @@ export interface ScenarioDayFacts {
   totalMonths: number;
   /** state.level — 2 means the village stands. */
   level: number;
-  /** Resident citizens with no home tonight (the residence ledger's
-   * count: homeCubeId null, arrival-camp residents excluded — they
-   * are not residents yet). */
+  /** Resident citizens with no standing shelter tonight
+   * (countHomelessResidents: standing house/hotel, V3.704 law;
+   * arrival-camp residents excluded — not residents yet). */
   homelessResidents: number;
   /** The first licensed private business and tonight's solvency
    * record for it, or null when no licensed business exists. */
@@ -109,6 +109,39 @@ export interface ScenarioDayFacts {
    * (0 while no crown-transfer record per business exists — the
    * guard is armed and proven in the suite; see the build report). */
   kingTransferToBusinessSilver: number;
+}
+
+/** V3.711: roofs-mission homeless count reads the standing shelter
+ * (V3.704 law), not raw homeCubeId — a standing-hotel tenant is
+ * lodged and must not reset «سقف فوق رأس الجميع», a degraded hotel
+ * roofs nobody (V3.557), a stale home id on a plot with no house
+ * (or a foreign house) is roofless, degraded-house residents keep
+ * their home (V3.600). Arrival-camp residents are not residents
+ * yet and stay excluded. Law inlined like conversations.ts to
+ * avoid an import cycle through houses.ts. */
+export function countHomelessResidents(
+  citizens: readonly Citizen[],
+  cubes: readonly Cube[]
+): number {
+  const cubeById = new Map(cubes.map((c) => [c.id, c]));
+  let homeless = 0;
+  for (const citizen of citizens) {
+    if (citizen.inCamp) continue;
+    const home = citizen.homeCubeId != null
+      ? cubeById.get(citizen.homeCubeId) : undefined;
+    if (
+      home?.owner === 'player' &&
+      (home.themeId === 'house' || home.secondThemeId === 'house')
+    ) continue;
+    const hotel = citizen.hotelCubeId != null
+      ? cubeById.get(citizen.hotelCubeId) : undefined;
+    if (
+      hotel?.owner === 'player' && !hotel.degraded &&
+      (hotel.themeId === 'hotel' || hotel.secondThemeId === 'hotel')
+    ) continue;
+    homeless++;
+  }
+  return homeless;
 }
 
 export interface ScenarioMonthFacts {
