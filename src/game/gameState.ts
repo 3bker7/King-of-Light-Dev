@@ -196,6 +196,7 @@ import {
   sanitizePersonalGoalState,
 } from './personalGoals';
 import { runDailyLaborMatching } from './dailyMatching';
+import { computeCitizenMood } from './decisions';
 import { runHousingOffice } from './housingOffice';
 import {
   creditLevel2Grant,
@@ -7568,22 +7569,27 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
 
       const completionMin = totalGameMinutes(state.clock);
       const targetUntil = completionMin + PRAYER_BUFF_DURATION_MINUTES;
-      const nextCitizens = state.citizens.map((c) =>
-        c.id === action.citizenId
-          ? addCitizenMemory(
-              {
-                ...c,
-                prayerBuffUntil: Math.max(c.prayerBuffUntil ?? 0, targetUntil),
-              },
-              {
-                month: state.totalMonths,
-                kind: 'prayer_attended',
-                cubeId: attendee.mosqueCubeId,
-                amount: null,
-              }
-            )
-          : c
-      );
+      const nextCitizens = state.citizens.map((c) => {
+        if (c.id !== action.citizenId) return c;
+        const withMemory = addCitizenMemory(
+          {
+            ...c,
+            prayerBuffUntil: Math.max(c.prayerBuffUntil ?? 0, targetUntil),
+          },
+          {
+            month: state.totalMonths,
+            kind: 'prayer_attended',
+            cubeId: attendee.mosqueCubeId,
+            amount: null,
+          }
+        );
+        // V3.508: stored mood cache refreshes at once (was monthly
+        // only — Instinct saw memory +1, mood literally unchanged).
+        return {
+          ...withMemory,
+          mood: computeCitizenMood(withMemory, state.totalMonths),
+        };
+      });
 
       const nextCompleted = [...session.completedCitizenIds, action.citizenId];
       if (nextCompleted.length >= session.attendees.length) {

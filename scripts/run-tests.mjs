@@ -323,6 +323,7 @@ export const CURATED = [
   'tests/v3505-palace-bourse-offices-lines-test.ts',
   'tests/v3506-bourse-no-false-ceiling-test.ts',
   'tests/v3507-clinic-medicine-import-test.ts',
+  'tests/v3508-prayer-mood-immediate-test.ts',
 ];
 
 function allLegacy() {

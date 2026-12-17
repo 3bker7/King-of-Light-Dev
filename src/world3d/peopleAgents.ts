@@ -1077,7 +1077,7 @@ export class PeopleAgentsManager {
   private readonly markerMoodLowMat = new THREE.MeshBasicMaterial({
     color: 0x5d6d7e,
   });
-  private readonly markerJewelGeo = new THREE.OctahedronGeometry(0.11);
+  private readonly markerJewelGeo = new THREE.OctahedronGeometry(0.17);
   // V5 Prompt 2 Element 2: Mosque anchors, prayer completion callback & off-screen attendee timers
   private mosqueSpots = new Map<number, BreakAnchorSpot>();
   private onPrayerCompleted?: (sessionId: number, citizenId: number) => void;
