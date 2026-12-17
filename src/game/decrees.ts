@@ -55,6 +55,23 @@ export function logDecree(
   existing: Decree[],
   input: LogDecreeInput
 ): Decree[] {
+  // V3.688: the same advisor recommendation clicked again in the
+  // same month is the same decision, not a new one — the register
+  // showed it 4x in month 6 (Instinct V3.682). Identical
+  // month/kind/label/projection advisor entries log once; other
+  // kinds (land, loan, tax) are real repeated acts, never deduped.
+  if (
+    input.kind === 'advisor_action' &&
+    existing.some(
+      (d) =>
+        d.kind === 'advisor_action' &&
+        d.month === Math.max(0, Math.trunc(input.month)) &&
+        d.labelAr === input.labelAr &&
+        d.projectedAr === input.projectedAr
+    )
+  ) {
+    return existing;
+  }
   const entry: Decree = {
     id: `dec-${input.month}-${maxDecreeSeq(existing) + 1}`,
     month: Math.max(0, Math.trunc(input.month)),
@@ -138,6 +155,20 @@ export function sanitizeDecreesOnHydrate(raw: Decree[] | undefined): Decree[] {
       id = `dec-${month}-${nextSeq}`;
     }
     seenIds.add(id);
+    // V3.688: collapse identical advisor repeats already saved
+    // before the logDecree dedupe, keeping the first entry.
+    if (
+      d.kind === 'advisor_action' &&
+      cleaned.some(
+        (c) =>
+          c.kind === 'advisor_action' &&
+          c.month === month &&
+          c.labelAr === d.labelAr &&
+          c.projectedAr === d.projectedAr
+      )
+    ) {
+      continue;
+    }
     cleaned.push({
       id,
       month,
