@@ -189,9 +189,12 @@ function clampWeight(v: number): number {
 }
 
 function hasMosque(cubes: Cube[]): boolean {
+  // V3.558: a degraded mosque is stopped — prayer selection excludes
+  // it, so it cannot ground a prayer drive either.
   return cubes.some(
     (c) =>
       c.owner === 'player' &&
+      !c.degraded &&
       (c.themeId === 'mosque' || c.secondThemeId === 'mosque')
   );
 }

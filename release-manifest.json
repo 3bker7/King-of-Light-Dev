@@ -1,6 +1,6 @@
 {
- "version": "V3.557",
- "digest": "2ae406510c63d7f6816b8b764ffab38dfd71d85268108d081f68c3c6ee58383d",
+ "version": "V3.558",
+ "digest": "28490cf384e67d57c7af8f225a080c8579fedfe442b2ef3118b17c8334ca29f0",
  "files": [
   {
    "path": "index.html",
@@ -844,7 +844,7 @@
   },
   {
    "path": "src/game/decisions.ts",
-   "sha256": "43ac2275951f7ef7821a8822e8d44dbf6bac53491f1b1a99acfdcb308736491b"
+   "sha256": "bb4e66b5381f984423f46cbc2633935c227bcf26543c6691fe6ec566d9db2e33"
   },
   {
    "path": "src/game/decrees.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "8f8c401bc904a865fe6d18ee077f195623d6134c2c1c0c18e85eccd5128c2cab"
+   "sha256": "c6d6c9a1edc54eb857b805898ed38f18ee21fb2eaac126a3175ac92c80b3cc4c"
   },
   {
    "path": "src/game/visas.ts",
