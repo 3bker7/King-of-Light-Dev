@@ -4212,8 +4212,8 @@ export class PeopleAgentsManager {
       };
     }
 
-    const shift = getCitizenShift(citizen, view, this.lastStaffedSlots);
-    const phase = getSchedulePhase(citizen, view, this.lastStaffedSlots);
+    const shift = getCitizenShift(citizen, view, this.lastStaffedSlots, this.workingIds);
+    const phase = getSchedulePhase(citizen, view, this.lastStaffedSlots, this.workingIds);
     return {
       phase,
       isStudent: shift?.template === 'SCHOOL',

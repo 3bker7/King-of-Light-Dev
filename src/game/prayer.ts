@@ -2,6 +2,7 @@ import { ageYears } from './citizens';
 import { CLOCK_CONSTANTS, minuteOfDayOf } from './clock';
 import { computeStaffing, makeSlotKey } from './production';
 import { getSchedulePhase, type ScheduleStateView } from './schedules';
+import { workingCitizenIds } from './workerCounts';
 import type {
   ActivePrayerSession,
   Citizen,
@@ -307,6 +308,7 @@ export function selectPrayerAttendees(
     precomputedStaffedSlots ??
     computeStaffing(state.cubes, state.population, state.citizens).staffedSlots;
 
+  const workingIds = workingCitizenIds(state.cubes, state.citizens, state.totalMonths);
   const candidates: Array<{
     citizenId: number;
     mosqueIdsByDistance: number[];
@@ -320,7 +322,7 @@ export function selectPrayerAttendees(
     const age = ageYears(cit, state.totalMonths);
     if (age < 14) continue;
 
-    const phase = getSchedulePhase(cit, phaseState, staffedSlots);
+    const phase = getSchedulePhase(cit, phaseState, staffedSlots, workingIds);
     // V3.520: fajr (03:35-05:20) falls inside sleep 22:00-05:00;
     // worshippers wake for fajr, other prayers keep the phase rule.
     if (phase !== 'working' && phase !== 'evening' &&

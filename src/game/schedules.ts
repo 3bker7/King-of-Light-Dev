@@ -2,6 +2,7 @@ import { ageYears } from './citizens';
 import { CLOCK_CONSTANTS, formatClock, minuteOfDayOf } from './clock';
 import { computeStaffing, makeSlotKey } from './production';
 import { STRINGS } from './strings';
+import { workingCitizenIds } from './workerCounts';
 import { formatWorkplaceNameAr } from './workplaceNaming';
 import type { Citizen, Cube, GameClock, ThemeId } from './types';
 
@@ -161,7 +162,8 @@ function wrapMinuteOfDay(raw: number): number {
 export function getCitizenShift(
   citizen: Citizen,
   state: ScheduleStateView,
-  precomputedStaffedSlots?: Set<string>
+  precomputedStaffedSlots?: Set<string>,
+  precomputedWorkingIds?: ReadonlySet<number>
 ): CitizenShift | null {
   const age = ageYears(citizen, state.totalMonths);
   const jitter = computeCitizenJitterMinutes(citizen.id);
@@ -213,6 +215,29 @@ export function getCitizenShift(
     return null;
   }
 
+  // V3.665: a standing workplace is not a seat. The shift reads
+  // registered working seats only (workingCitizenIds, V3.611): a
+  // fake-employer record on a crown cube, a crown claim on a
+  // private cube, a private second-slot record, the owner seated
+  // as his own employee, his spouse, or a dead employer takes no
+  // work shift — no registered seat, wage or production reaches
+  // him, so he must not walk to work or read «الآن في عمله».
+  // Callers with the registry pass it; the passed record replaces
+  // its registry copy so the seat is judged as presented. Legacy
+  // callers without citizens keep the standing-workplace check.
+  if (state.citizens) {
+    const working =
+      precomputedWorkingIds ??
+      workingCitizenIds(
+        state.cubes,
+        state.citizens.some((c) => c.id === citizen.id)
+          ? state.citizens.map((c) => (c.id === citizen.id ? citizen : c))
+          : [...state.citizens, citizen],
+        state.totalMonths
+      );
+    if (!working.has(citizen.id)) return null;
+  }
+
   // NIGHT shift is reserved exclusively for a police-post staffing slot if one exists in the build.
   // In the current ThemeId set, no police_post staffing slot exists, so NIGHT stays unused.
   const themeKey = citizen.jobThemeId as string;
@@ -259,10 +284,11 @@ export function getCitizenShift(
 export function getSchedulePhase(
   citizen: Citizen,
   state: ScheduleStateView,
-  precomputedStaffedSlots?: Set<string>
+  precomputedStaffedSlots?: Set<string>,
+  precomputedWorkingIds?: ReadonlySet<number>
 ): SchedulePhase {
   const minute = minuteOfDayOf(state.clock);
-  const shift = getCitizenShift(citizen, state, precomputedStaffedSlots);
+  const shift = getCitizenShift(citizen, state, precomputedStaffedSlots, precomputedWorkingIds);
 
   if (!shift) {
     if (
@@ -323,11 +349,12 @@ export function getSchedulePhase(
 export function formatCitizenScheduleLineAr(
   citizen: Citizen,
   state: ScheduleStateView,
-  precomputedStaffedSlots?: Set<string>
+  precomputedStaffedSlots?: Set<string>,
+  precomputedWorkingIds?: ReadonlySet<number>
 ): string {
   const age = ageYears(citizen, state.totalMonths);
-  const shift = getCitizenShift(citizen, state, precomputedStaffedSlots);
-  const phase = getSchedulePhase(citizen, state, precomputedStaffedSlots);
+  const shift = getCitizenShift(citizen, state, precomputedStaffedSlots, precomputedWorkingIds);
+  const phase = getSchedulePhase(citizen, state, precomputedStaffedSlots, precomputedWorkingIds);
 
   if (shift && shift.template === 'SCHOOL') {
     const range = `${formatClock(shift.startMinute)}–${formatClock(shift.endMinute)}`;

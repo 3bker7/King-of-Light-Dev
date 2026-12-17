@@ -1,6 +1,6 @@
 {
- "version": "V3.664",
- "digest": "11c76b419a4d5b4e7fac857a6896b12fab6fe321bc239cd183fa88e2acc579e7",
+ "version": "V3.665",
+ "digest": "ce64f5c3784f91a1bad7d7062f36bb7a6496870a405f65743741539987949ea3",
  "files": [
   {
    "path": "index.html",
@@ -1236,7 +1236,7 @@
   },
   {
    "path": "src/game/prayer.ts",
-   "sha256": "31c765c3150aea36af94a7e3460b55b3e8d64d02406cb2e9519393a537fd4579"
+   "sha256": "cdb35667a13d7f1128fd74b7a05dea24d4ca4a6ae3af2bc4dce190e8c59e38f8"
   },
   {
    "path": "src/game/pricing.ts",
@@ -1324,7 +1324,7 @@
   },
   {
    "path": "src/game/schedules.ts",
-   "sha256": "a8d747e707588eff3dc39cb1b015fb48cff15a17a313266ab7f6645fbc6b2904"
+   "sha256": "83fb5c10fc5fac8734f4b578c399a6364ba218ac0a2db16816c81ea9c7946c16"
   },
   {
    "path": "src/game/secondaryWork.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "c21ea924be9a2922ab97fb1dd47007cef4121b60233f2d7443ff9ff0d569d330"
+   "sha256": "765bf9365674ca1abc44030be560f72d6313e733e8ba72321278efb427c0fc6a"
   },
   {
    "path": "src/game/visas.ts",
@@ -1612,7 +1612,7 @@
   },
   {
    "path": "src/world3d/peopleAgents.ts",
-   "sha256": "5cbbc1fdd1df4931957eb39967493f680aa5e230132f471e548e1132d772eab0"
+   "sha256": "94f292765ea419eddbe3cf2346764438d73fdba997e8ca732815ae4f4f204c35"
   },
   {
    "path": "src/world3d/placementCamera.ts",
