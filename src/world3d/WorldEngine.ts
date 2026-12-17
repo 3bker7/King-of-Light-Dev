@@ -16,7 +16,7 @@ import {
   publishRenderDiagnostics, publishNeighbourDiag,
   type FirstBodyDiagnostics,
 } from './renderDiagnostics';
-import { FramePacingRecorder, planSimulationSteps, publishFramePacingStats } from '../game/framePacing';
+import { FramePacingRecorder, planPeopleSteps, planSimulationSteps, publishFramePacingStats } from '../game/framePacing';
 import { SecondaryWorkScheduler } from '../game/secondaryWork';
 import { getPerfRecorder } from '../game/perfRecorder';
 import { runChunkSlice } from '../game/frameChunk';
@@ -711,6 +711,8 @@ export class WorldEngine {
   // count, published to the visit banner counter (mv/fr/susp/p0)
   // so a live visit settles movement by numbers, not screenshots.
   private lastNeighbourStepAtMs = performance.now();
+  // V3.501: own citizens' wall clock (prayer slow-motion fix).
+  private lastPeopleStepAtMs = performance.now();
   private presentedFrames = 0;
   // V3.50: neighbour heartbeat independent of RAF — movement and
   // the banner counter advance even when presented frames are
@@ -5121,9 +5123,9 @@ export class WorldEngine {
     // Animation must match the rendered frame rate at every tier:
     // throttling people to every 3rd/4th frame made motion look weak
     // even when the FPS counter read 32.
-    // V3.49: neighbour people step in tick from their own clock
-    // (stepNeighbourPeopleAt) — not here, never double-stepped.
-    this.peopleAgents.update(dt);
+    // V3.49/V3.501: neighbour AND own people step in tick from
+    // their own wall clocks — not here, never double-stepped,
+    // never slowed by the capped sim dt.
     // V5 Prompt 7: carried goods walk their street routes in real time
     this.transportVisuals.update();
 
@@ -5567,7 +5569,7 @@ export class WorldEngine {
     if (this.renderSuspended === suspended) return;
     this.renderSuspended = suspended;
     this.framePacing.setRuntimeState(this.renderSuspended, this.isSoftwareGl);
-    if (!suspended) { const r = performance.now(); this.lastTickNowMs = r; this.lastNeighbourStepAtMs = r; this.lastFrameStampMs = 0; }
+    if (!suspended) { const r = performance.now(); this.lastTickNowMs = r; this.lastNeighbourStepAtMs = r; this.lastPeopleStepAtMs = r; this.lastFrameStampMs = 0; }
     // Publish the suspension/resume state immediately: the FPS
     // readout must switch to «معلّق بسبب نافذة» (and back) at
     // once, not at the next heartbeat publish.
@@ -5575,13 +5577,15 @@ export class WorldEngine {
     publishFramePacingStats(this.framePacing.stats(publishAt), publishAt);
   }
 
-  private stepPeopleUnderOverlay(nowMs: number): void {
-    const rawDt = Math.min(2, Math.max(0, (nowMs - this.lastTickNowMs) / 1000));
-    let remaining = rawDt;
-    while (remaining > 0) {
-      const dt = Math.min(0.1, remaining);
+  // V3.501: own citizens walk in wall-clock real time, chunked
+  // 0.1s, cap 2s — at tick top before the render gate, and on
+  // the 250ms heartbeat. Replaces V3.496 overlay-only stepping:
+  // normal low-FPS rendering also starved prayer walks.
+  private stepPeopleAt(nowMs: number): void {
+    const rawDt = Math.max(0, (nowMs - this.lastPeopleStepAtMs) / 1000);
+    this.lastPeopleStepAtMs = nowMs;
+    for (const dt of planPeopleSteps(rawDt)) {
       try { this.peopleAgents.update(dt); } catch { this.tickErrorCount++; break; }
-      remaining -= dt;
     }
   }
 
@@ -5593,6 +5597,8 @@ export class WorldEngine {
     // return — their clock must survive skipped callbacks.
     try { this.stepNeighbourPeopleAt(now); }
     catch { this.tickErrorCount++; }
+    try { this.stepPeopleAt(now); }
+    catch { this.tickErrorCount++; }
     if (!shouldRenderFrame(this.renderSuspended, now, this.lastRenderAtMs)) {
       // Covered by a heavy window: keep the loop alive cheaply and
       // draw only on the heartbeat (renderThrottle.ts). No baseline:
@@ -5602,7 +5608,6 @@ export class WorldEngine {
       // advisor/offices/bourse during a prayer session watched the
       // deadline pass with completed=0 (Instinct live, 16 selected).
       // Rendering stays throttled; people keep walking in real time.
-      this.stepPeopleUnderOverlay(now);
       this.lastFrameStampMs = 0;
       this.lastTickNowMs = now;
       // V3.58: chunked rebuilds keep progressing under a heavy
@@ -5816,11 +5821,13 @@ export class WorldEngine {
     this.lastTickNowMs = performance.now();
     this.lastFrameStampMs = 0;
     this.lastNeighbourStepAtMs = performance.now();
+    this.lastPeopleStepAtMs = performance.now();
     // V3.50: 250ms neighbour heartbeat, independent of RAF.
+    // V3.501: own people ride the same heartbeat.
     if (this.neighbourHeartbeat === null) {
       this.neighbourHeartbeat = setInterval(() => {
         if (this.disposed) return;
-        try { this.stepNeighbourPeopleAt(performance.now()); }
+        try { this.stepNeighbourPeopleAt(performance.now()); this.stepPeopleAt(performance.now()); }
         catch { this.tickErrorCount++; }
       }, 250);
     }

@@ -316,6 +316,7 @@ export const CURATED = [
   'tests/v3498-no-cross-decoration-test.ts',
   'tests/v3499-return-button-wage-lines-test.ts',
   'tests/v3500-dead-project-contract-settlement-test.ts',
+  'tests/v3501-prayer-wall-clock-people-test.ts',
 ];
 
 function allLegacy() {

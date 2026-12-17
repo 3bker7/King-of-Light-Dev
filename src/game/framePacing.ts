@@ -496,6 +496,24 @@ export function planSimulationSteps(rawDtSec: number): number[] {
   // phone is already heavy. Preserve pace to 100ms, drop excess.
   return [Math.min(rawDtSec, 0.1)];
 }
+/** V3.501 people wall-clock plan: citizens walk in REAL time,
+ *  chunked at 0.1s, capped at 2s per call. The capped sim dt
+ *  above made people slow-motion below 10fps while the game
+ *  clock ran real time — a 30 game-minute prayer window expired
+ *  with 16 selected and 0-1 completed (Instinct live V3.497).
+ *  Neighbour people got their own wall clock in V3.49; the
+ *  owner's citizens now get the same law. */
+export function planPeopleSteps(rawDtSec: number): number[] {
+  if (!Number.isFinite(rawDtSec) || rawDtSec <= 0) return [];
+  let remaining = Math.min(rawDtSec, 2);
+  const steps: number[] = [];
+  while (remaining > 1e-9) {
+    const dt = Math.min(0.1, remaining);
+    steps.push(dt);
+    remaining -= dt;
+  }
+  return steps;
+}
 /** Display equality: unchanged stats must not rerender the whole UI. */
 export function framePacingDisplayEqual(
   a: FramePacingStats | null, b: FramePacingStats | null

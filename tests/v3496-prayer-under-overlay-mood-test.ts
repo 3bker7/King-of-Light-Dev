@@ -3,7 +3,7 @@ import { createFreshGameState, gameReducer } from '../src/game/gameState';
 import { citizenSatisfactionView } from '../src/game/needs';
 let fails=0;const ok=(n:string,c:boolean,d='')=>{if(!c){fails++;console.log('FAIL',n,d)}else console.log('ok',n,d)};
 const eng=readFileSync('src/world3d/WorldEngine.ts','utf8');
-ok('agents step under heavy overlay',eng.includes('stepPeopleUnderOverlay'));
+ok('agents step under heavy overlay',eng.includes('stepPeopleAt(now)'));
 const s:any=createFreshGameState(99);
 const c={...s.citizens[0],homeCubeId:1,hotelCubeId:null,opinionOfKing:0};
 ok('mood -13 effect <=-5',citizenSatisfactionView(c,s,-13).feelingDelta<=-5,String(citizenSatisfactionView(c,s,-13).feelingDelta));

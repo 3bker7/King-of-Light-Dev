@@ -317,7 +317,7 @@ interface LivingAgent {
   // Mega-audit Tier 1 (V5): while staged at an inheritance settlement,
   // the truthful destination line for this agent's card.
   gatheringText: string | null;
-  // Floating status marker (illness cross / mood jewel) above the head.
+  // Floating status marker (illness / mood jewel) above the head.
   statusMarker: THREE.Group | null;
   statusMarkerKind: string;
   // Motion2 fix (owner device failure 2026-12-07): a visible dweller /
@@ -1064,11 +1064,11 @@ export class PeopleAgentsManager {
   // presentation-only courtier (never a citizen, never counted).
   private advisorAgent: LivingAgent | null = null;
   private advisorCubeId: number | null = null;
-  // Status-marker shared geometry/materials (illness cross / mood jewel).
-  private readonly markerCrossMatA = new THREE.MeshBasicMaterial({
+  // Status-marker shared geometry/materials (illness / mood jewel).
+  private readonly markerIllMatA = new THREE.MeshBasicMaterial({
     color: 0xc0392b,
   });
-  private readonly markerCrossMatB = new THREE.MeshBasicMaterial({
+  private readonly markerIllMatB = new THREE.MeshBasicMaterial({
     color: 0xd9a441,
   });
   private readonly markerMoodGoodMat = new THREE.MeshBasicMaterial({
@@ -1077,8 +1077,6 @@ export class PeopleAgentsManager {
   private readonly markerMoodLowMat = new THREE.MeshBasicMaterial({
     color: 0x5d6d7e,
   });
-  private readonly markerCrossBarGeoH = new THREE.BoxGeometry(0.34, 0.1, 0.04);
-  private readonly markerCrossBarGeoV = new THREE.BoxGeometry(0.1, 0.34, 0.04);
   private readonly markerJewelGeo = new THREE.OctahedronGeometry(0.11);
   // V5 Prompt 2 Element 2: Mosque anchors, prayer completion callback & off-screen attendee timers
   private mosqueSpots = new Map<number, BreakAnchorSpot>();
@@ -6431,14 +6429,14 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       const marker = new THREE.Group();
       marker.userData.agentId = a.id;
       if (kind === 'ill2' || kind === 'ill1') {
+        // V3.501: jewel, never crossed bars (gold + flash seen
+        // live above a citizen at the mosque, Instinct V3.497).
         const mat =
-          kind === 'ill2' ? this.markerCrossMatA : this.markerCrossMatB;
-        const h = new THREE.Mesh(this.markerCrossBarGeoH, mat);
-        const v = new THREE.Mesh(this.markerCrossBarGeoV, mat);
-        h.userData.agentId = a.id;
-        v.userData.agentId = a.id;
-        marker.add(h);
-        marker.add(v);
+          kind === 'ill2' ? this.markerIllMatA : this.markerIllMatB;
+        const jewel = new THREE.Mesh(this.markerJewelGeo, mat);
+        jewel.scale.setScalar(1.35);
+        jewel.userData.agentId = a.id;
+        marker.add(jewel);
       } else {
         const jewel = new THREE.Mesh(
           this.markerJewelGeo,
@@ -8125,7 +8123,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       }
 
       // Mega-audit Tier 1 (V1/V2): keep the floating status marker
-      // (illness cross / mood jewel) in step with the agent's truth.
+      // (illness / mood jewel) in step with the agent's truth.
       this.syncStatusMarker(a);
 
       if (this.selectedAgentId !== null && a.id === this.selectedAgentId) {
@@ -8264,11 +8262,9 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       this.removeAgentGroup(this.advisorAgent.group);
       this.advisorAgent = null;
     }
-    this.markerCrossBarGeoH.dispose();
-    this.markerCrossBarGeoV.dispose();
     this.markerJewelGeo.dispose();
-    this.markerCrossMatA.dispose();
-    this.markerCrossMatB.dispose();
+    this.markerIllMatA.dispose();
+    this.markerIllMatB.dispose();
     this.markerMoodGoodMat.dispose();
     this.markerMoodLowMat.dispose();
     for (const c of this.campAgents.values()) {

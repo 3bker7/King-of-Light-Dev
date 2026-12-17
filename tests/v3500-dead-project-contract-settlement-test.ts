@@ -22,7 +22,7 @@ const check = (n: string, c: boolean, d = '') => {
   console.log(`${c ? 'ok' : 'FAIL'} - ${n}${c ? '' : ' ' + d}`);
 };
 
-check('version stamped V3.500', GAME_VERSION === 'V3.500', GAME_VERSION);
+check('version stamped >=V3.500', parseFloat(GAME_VERSION.slice(1)) >= 3.5, GAME_VERSION);
 
 const founder: any = { id: 1, name: 'مؤسس', wealth: 100, wageSilver: 99 };
 const partner: any = { id: 2, name: 'شريك', wealth: 300, wageSilver: 0 };
