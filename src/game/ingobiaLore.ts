@@ -10,6 +10,7 @@
 // adult votes for the candidate he trusts most (never himself);
 // no candidate or no voter reads «غير منشور», never a fake winner.
 import { ageYears } from './citizens';
+import { workingCitizenIds } from './workerCounts';
 import type { GameState } from './types';
 
 export interface ElectionCandidate {
@@ -46,10 +47,13 @@ export function deriveIngobiaElection(state: GameState): IngobiaElection {
     state.cubes.filter((c) => typeof c.privateOwnerId === 'number')
       .map((c) => c.privateOwnerId as number));
   const adults = state.citizens.filter((c) => ageYears(c, state.totalMonths) >= 18);
+  // V3.654: activity's work bonus reads working seats only — a
+  // degraded/demolished/repurposed/phantom job record is not work.
+  const working = workingCitizenIds(state.cubes, state.citizens, state.totalMonths);
   const scored = adults.map((c) => {
     const practice = Object.values(c.skills ?? {})
       .reduce((a, v) => a + Math.max(0, Math.floor(v ?? 0)), 0);
-    const activity = practice + (c.jobThemeId ? 6 : 0)
+    const activity = practice + (working.has(c.id) ? 6 : 0)
       + 4 * (settled.get(c.id) ?? 0) + (owners.has(c.id) ? 8 : 0);
     const bonds = (c.affinities ?? []).reduce((a, x) => a + Math.max(0, x.score), 0) / 25;
     const trust = (HONESTY[c.traits?.honesty] ?? 0) + bonds
