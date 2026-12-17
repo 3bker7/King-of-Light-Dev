@@ -5346,13 +5346,40 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         };
       });
 
+      // V3.690: demolishing the last house unit evicts its
+      // residents immediately — homeCubeId must not point at a
+      // cube with no house until the monthly aging pass while
+      // registry/dashboard/advisor read them housed. One housing
+      // request per couple (lower id), age 15+, as aging files.
+      const nextCube = nextCubes[action.cubeId];
+      const houseGone = demolishedTheme === 'house' && nextCube
+        && nextCube.themeId !== 'house' && nextCube.secondThemeId !== 'house';
+      const citizensById = new Map(state.citizens.map((c) => [c.id, c]));
+      const nextCitizens = houseGone
+        ? state.citizens.map((c) => {
+            if (c.homeCubeId !== action.cubeId) return c;
+            const age = Math.trunc(state.totalMonths) - Math.trunc(c.birthMonth);
+            let housingRequestMonth = c.housingRequestMonth;
+            if (age >= 15 && housingRequestMonth === null) {
+              const spouse = c.spouseId !== null
+                ? citizensById.get(c.spouseId) : undefined;
+              const spouseFiles = spouse && spouse.spouseId === c.id
+                && spouse.homeCubeId === action.cubeId
+                && Math.trunc(state.totalMonths) - Math.trunc(spouse.birthMonth) >= 15
+                && c.id > spouse.id;
+              if (!spouseFiles) housingRequestMonth = state.totalMonths;
+            }
+            return { ...c, homeCubeId: null, housingRequestMonth };
+          })
+        : state.citizens;
+
       const evalNeeds = computeNeedsAndSatisfaction(
         nextCubes,
         state.warehouse,
         state.population,
         state.hungerFlag,
         computeTaxMoodDelta(state.taxPolicy, state.citizenWealth, state.population),
-        state.citizens,
+        nextCitizens,
         state.totalMonths
       );
 
@@ -5370,6 +5397,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       return {
         ...state,
         cubes: nextCubes,
+        citizens: nextCitizens,
         satisfaction: applyArrearsCap(evalNeeds.satisfaction, arrearsWithIstisna(state.arrears, state.constructionIstisna), state.population),
         needs: evalNeeds.needs,
         toasts: appendToasts(state.toasts, [
