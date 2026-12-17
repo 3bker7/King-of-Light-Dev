@@ -25,7 +25,8 @@ import {
   type LoanTermMonths,
 } from '../game/bank';
 import {
-  buildingMarketValue,
+  istisnaPledgeCubeValue,
+  istisnaPledgeThemes,
   computeIstisnaCapacity,
   computeIstisnaMarginRate,
   computeIstisnaPotentialCapacity,
@@ -615,8 +616,8 @@ export function BankOverlay({
                       )}
                       {row(
                         null,
-                        pledgeCube && pledgeCube.themeId
-                          ? `٦) «${STRINGS.themes[pledgeCube.themeId].name}» مرهون (${buildingMarketValue(pledgeCube.themeId, state.prices)} ذهب)`
+                        pledgeCube && istisnaPledgeThemes(pledgeCube).length > 0
+                          ? `٦) «${istisnaPledgeThemes(pledgeCube).map((t) => STRINGS.themes[t].name).join(' + ')}» مرهون (${istisnaPledgeCubeValue(pledgeCube, state.prices)} ذهب)`
                           : `٦) فوق ${ISTISNA_COLLATERAL_THRESHOLD_GOLD} ذهب يرهن أصل`
                       )}
                     </div>

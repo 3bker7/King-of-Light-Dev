@@ -273,6 +273,38 @@ export interface IstisnaEligibility {
   pledgeCubeId: number | null;
 }
 
+/**
+ * V3.597: the pledge is the whole cube — default sale sells it
+ * entire — so both slots count, exactly as the bank's collateral
+ * valuation (V3.357) prices EACH building. A crown landmark or a
+ * cemetery in EITHER slot excludes the cube (graves are not sold);
+ * no eligible building means value 0.
+ */
+export function istisnaPledgeThemes(cube: Cube): ThemeId[] {
+  const themes = [cube.themeId, cube.secondThemeId].filter(
+    (t): t is ThemeId => t !== null
+  );
+  if (
+    themes.some(
+      (t) =>
+        t === 'palace' ||
+        t === 'cemetery' ||
+        t === 'diamond_shop' ||
+        t === 'signal_tower'
+    )
+  ) {
+    return [];
+  }
+  return themes;
+}
+
+export function istisnaPledgeCubeValue(cube: Cube, prices?: PriceMap): number {
+  return istisnaPledgeThemes(cube).reduce(
+    (sum, t) => sum + buildingMarketValue(t, prices),
+    0
+  );
+}
+
 /** The most valuable pledgeable building the king owns, if any. */
 export function findIstisnaPledgeCandidate(
   state: GameState
@@ -280,14 +312,15 @@ export function findIstisnaPledgeCandidate(
   const embassy = new Set(state.embassyPlots.map((p) => p.cubeId));
   let best: { cubeId: number; themeId: ThemeId; value: number } | null = null;
   for (const cube of state.cubes) {
-    if (cube.owner !== 'player' || !cube.themeId) continue;
-    if (cube.themeId === 'palace' || cube.themeId === 'cemetery' || cube.themeId === 'diamond_shop' || cube.themeId === 'signal_tower') continue;
+    if (cube.owner !== 'player') continue;
+    const themes = istisnaPledgeThemes(cube);
+    if (themes.length === 0) continue;
     if (cube.collateralLoanId != null) continue;
     if (cube.privateOwnerId != null) continue; // a citizen's property is not the king's to pledge
     if (embassy.has(cube.id)) continue;
-    const value = buildingMarketValue(cube.themeId, state.prices);
+    const value = istisnaPledgeCubeValue(cube, state.prices);
     if (!best || value > best.value || (value === best.value && cube.id < best.cubeId)) {
-      best = { cubeId: cube.id, themeId: cube.themeId, value };
+      best = { cubeId: cube.id, themeId: themes[0], value };
     }
   }
   return best;
@@ -401,12 +434,12 @@ export function evaluateIstisnaEligibility(
             (c) =>
               c.id === m.pledgedCubeId &&
               c.owner === 'player' &&
-              c.themeId &&
+              istisnaPledgeThemes(c).length > 0 &&
               c.collateralLoanId === ISTISNA_COLLATERAL_ID
           )
         : undefined;
     const candidate = existing
-      ? { cubeId: existing.id, themeId: existing.themeId as ThemeId, value: buildingMarketValue(existing.themeId as ThemeId, state.prices) }
+      ? { cubeId: existing.id, themeId: istisnaPledgeThemes(existing)[0], value: istisnaPledgeCubeValue(existing, state.prices) }
       : findIstisnaPledgeCandidate(state);
     const needed = Math.ceil((principalAfter * ISTISNA_COLLATERAL_COVER_PERCENT) / 100);
     if (!candidate || candidate.value < needed) {
@@ -597,7 +630,7 @@ export function applyConstructionFunding(
     // or re-pledged while the contract lives).
     if (plan.pledgeCubeId != null && istisna.pledgedCubeId == null) {
       const target = next.cubes.find((c) => c.id === plan.pledgeCubeId);
-      if (target && target.owner === 'player' && target.themeId && target.collateralLoanId == null) {
+      if (target && target.owner === 'player' && istisnaPledgeThemes(target).length > 0 && target.collateralLoanId == null) {
         istisna = { ...istisna, pledgedCubeId: target.id };
         next = {
           ...next,
@@ -965,12 +998,12 @@ export function processIstisnaMonth(
     if (
       cube &&
       cube.owner === 'player' &&
-      cube.themeId &&
+      istisnaPledgeThemes(cube).length > 0 &&
       cube.collateralLoanId === ISTISNA_COLLATERAL_ID
     ) {
       const price =
         getCubePurchasePrice(cubes, cube) +
-        buildingMarketValue(cube.themeId, input.prices);
+        istisnaPledgeCubeValue(cube, input.prices);
       if (peoplesBank.gold >= price && price > 0) {
         const bankShare = Math.min(price, owed);
         peoplesBank = { ...peoplesBank, gold: peoplesBank.gold - price + bankShare };
