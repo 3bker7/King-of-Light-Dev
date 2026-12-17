@@ -2,20 +2,36 @@ import { HOUSE_CAPACITY } from './constants';
 import { MIN_WORK_SEEKING_AGE_YEARS, ageYears } from './citizens';
 import type { Citizen, Cube } from './types';
 
+// V3.720: housed = standing house (any slot, player land; a
+// degraded house keeps its residents, V3.702 law) — a stale home
+// id on a farm/foreign plot no longer makes a housed head who is
+// skipped by the housing queue and loses his request. A hotel
+// tenant is sheltered but NOT a housed head: his housing request
+// is preserved by design. Legacy callers without cubes keep the
+// raw-record reading.
 // Derived helper (never stored separately): identifies which citizens currently head a housed household.
-// In a housed household (homeCubeId !== null):
+// In a housed household (standing house):
 // - If a married couple lives in the household, the founding married couple (lowest id pair) are co-heads.
 // - Otherwise, the eldest adult (age >= 15, tie-break lowest id) is the head.
 export function getHousedHouseholdHeadIds(
   citizens: Citizen[],
-  totalMonths: number
+  totalMonths: number,
+  cubes?: Cube[]
 ): Set<number> {
+  const cubeById = cubes ? new Map(cubes.map((c) => [c.id, c])) : null;
+  const isHoused = (c: Citizen): boolean => {
+    if (c.homeCubeId === null) return false;
+    if (!cubeById) return true;
+    const home = cubeById.get(c.homeCubeId);
+    return !!home && home.owner === 'player' &&
+      (home.themeId === 'house' || home.secondThemeId === 'house');
+  };
   const byHousehold = new Map<number, Citizen[]>();
   const byId = new Map<number, Citizen>();
 
   for (const c of citizens) {
     byId.set(c.id, c);
-    if (c.homeCubeId === null) continue;
+    if (!isHoused(c)) continue;
     const arr = byHousehold.get(c.householdId);
     if (arr) arr.push(c);
     else byHousehold.set(c.householdId, [c]);
@@ -34,7 +50,7 @@ export function getHousedHouseholdHeadIds(
         spouse &&
         spouse.spouseId === m.id &&
         spouse.householdId === m.householdId &&
-        spouse.homeCubeId !== null
+        isHoused(spouse)
       ) {
         seen.add(m.id);
         seen.add(spouse.id);
@@ -67,12 +83,13 @@ export function getHousedHouseholdHeadIds(
 // Derived count of housed households (Element 4 / H4: always derived from citizens)
 export function countHousedHouseholds(
   citizens: Citizen[],
-  totalMonths: number
+  totalMonths: number,
+  cubes?: Cube[]
 ): number {
-  const headIds = getHousedHouseholdHeadIds(citizens, totalMonths);
+  const headIds = getHousedHouseholdHeadIds(citizens, totalMonths, cubes);
   const hhIds = new Set<number>();
   for (const c of citizens) {
-    if (headIds.has(c.id) && c.homeCubeId !== null) {
+    if (headIds.has(c.id)) {
       hhIds.add(c.householdId);
     }
   }

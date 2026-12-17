@@ -58,7 +58,7 @@ export function getHousingQueue(
   const registeredIds = cubes
     ? workingCitizenIds(cubes, citizens, totalMonths)
     : null;
-  const headIds = getHousedHouseholdHeadIds(citizens, totalMonths);
+  const headIds = getHousedHouseholdHeadIds(citizens, totalMonths, cubes);
   const visitedIds = new Set<number>();
   const queue: HousingQueueItem[] = [];
 
@@ -413,7 +413,7 @@ export function runHousingOffice(
   const nextFaxes: OfficeFax[] = [...officeFaxes];
 
   // Clear stale housing requests on anyone who is already a housed household head
-  const initialHeadIds = getHousedHouseholdHeadIds(next, totalMonths);
+  const initialHeadIds = getHousedHouseholdHeadIds(next, totalMonths, cubes);
   for (const c of next) {
     if (initialHeadIds.has(c.id) && c.housingRequestMonth !== null) {
       c.housingRequestMonth = null;
@@ -507,7 +507,7 @@ export function runHousingOffice(
         : null;
 
     const newHhId = nextHouseholdId++;
-    const liveHeadIds = getHousedHouseholdHeadIds(next, totalMonths);
+    const liveHeadIds = getHousedHouseholdHeadIds(next, totalMonths, cubes);
 
     // Move applicant, spouse, and their dependent unmarried non-head children
     applicant.householdId = newHhId;
@@ -591,7 +591,7 @@ export function runHousingOffice(
         if (bestCubeId === null) continue;
         const applicant = next.find((c) => c.id === item.applicantId)!;
         const spouse = item.spouseId !== null ? next.find((c) => c.id === item.spouseId) ?? null : null;
-        const headIds = getHousedHouseholdHeadIds(next, totalMonths);
+        const headIds = getHousedHouseholdHeadIds(next, totalMonths, cubes);
         applicant.hotelCubeId = bestCubeId; applicant.inCamp = false;
         if (spouse) { spouse.hotelCubeId = bestCubeId; spouse.inCamp = false; }
         for (const other of next) {

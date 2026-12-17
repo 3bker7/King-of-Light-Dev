@@ -142,7 +142,7 @@ export function marryCitizens(
   const a = next.find((c) => c.id === idA)!;
   const b = next.find((c) => c.id === idB)!;
 
-  const headIds = getHousedHouseholdHeadIds(next, totalMonths);
+  const headIds = getHousedHouseholdHeadIds(next, totalMonths, cubes);
   const aIsHousedHead = a.homeCubeId !== null && headIds.has(a.id);
   const bIsHousedHead = b.homeCubeId !== null && headIds.has(b.id);
   const employed = employedIds(next, totalMonths, cubes);
