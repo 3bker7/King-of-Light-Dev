@@ -1532,9 +1532,11 @@ export function reconcileCitizens(input: ReconcileInput): ReconcileResult {
     // V3.748: married = a living spouse in the current list, the
     // same law as the people panel (V3.743) and marriage office
     // (V3.746). A stale spouseId makes its holder a single here too.
+    // V3.758: a self spouseId is no marriage either (V3.753 law) —
+    // his own id in the living set is not a spouse.
     const livingIds = new Set(list.map((c) => c.id));
     const hasLivingSpouse = (c: Citizen): boolean =>
-      c.spouseId !== null && livingIds.has(c.spouseId);
+      c.spouseId !== null && c.spouseId !== c.id && livingIds.has(c.spouseId);
 
     const hhMembers = new Map<number, Citizen[]>();
     for (const c of list) {
