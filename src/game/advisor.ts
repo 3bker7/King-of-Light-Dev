@@ -227,7 +227,7 @@ export function filterStaleAdvisorLines(
   const hasWell = advisorHasWorkingWell(cubes);
   const housingQueue =
     current.totalMonths !== undefined
-      ? getHousingQueue(citizens, current.totalMonths).length
+      ? getHousingQueue(citizens, current.totalMonths, cubes).length
       : null;
   const employment =
     current.totalMonths !== undefined && citizens.length >= 5
@@ -675,7 +675,10 @@ export function faxDisplayTextAr(
 // Element 1.2 & H1: Pure, deterministic live-state advice (never stored, never uses Date.now/Math.random).
 export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
   if (fax.office === 'housing') {
-    const queue = getHousingQueue(state.citizens, state.totalMonths);
+    // V3.741: cubes always — without them the queue reads the raw
+    // home record and a stale-home applicant vanishes, so the fax
+    // declared the housing problem solved while his family waited.
+    const queue = getHousingQueue(state.citizens, state.totalMonths, state.cubes);
     const oldestWaiting = queue.reduce((m, q) => Math.max(m, q.waitingMonths), 0);
     if (queue.length === 0) {
       return {
@@ -1143,7 +1146,7 @@ export function computeAdvisorBriefing(
 ): AdvisorBriefing {
   const lines: BriefLine[] = [];
   const activeLoan = input.bankLoans.find((l) => l.status === 'active') ?? null;
-  const housingQueue = getHousingQueue(input.citizens, input.totalMonths);
+  const housingQueue = getHousingQueue(input.citizens, input.totalMonths, input.cubes);
   const bankNetWorth = computePeoplesBankNetWorth(
     input.peoplesBank,
     input.cubes,
@@ -2354,7 +2357,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
   }
 
   // ---- (b) What he doesn't know / is missing (live state) --------
-  const housingQueue = getHousingQueue(input.citizens, input.totalMonths);
+  const housingQueue = getHousingQueue(input.citizens, input.totalMonths, input.cubes);
   if (housingQueue.length >= 1) {
     const oldestWaiting = housingQueue.reduce(
       (m, q) => Math.max(m, q.waitingMonths),
