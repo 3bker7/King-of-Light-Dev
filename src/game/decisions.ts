@@ -30,6 +30,7 @@ import { getFamilyView } from './family';
 import { aggregateDailyFood, resolvePreferredLeisureTheme } from './needs';
 import { TRAIT_LABELS_AR } from './personality';
 import { STRINGS } from './strings';
+import { workingCitizenIds } from './workerCounts';
 import type {
   Citizen,
   CitizenMemoryKind,
@@ -249,18 +250,13 @@ export function explainCitizenDrive(
   // V3.614: drive employment reads standing workplaces only — a
   // degraded stopped building pays no wage, and a demolished/
   // repurposed seat is not work (V3.611–V3.613 law).
-  const jobCube =
-    citizen.jobCubeId !== null
-      ? state.cubes.find((c) => c.id === citizen.jobCubeId)
-      : undefined;
-  const employed =
-    !!jobCube &&
-    jobCube.owner === 'player' &&
-    !jobCube.degraded &&
-    ((citizen.jobSlot ?? 0) === 1
-      ? jobCube.secondThemeId
-      : jobCube.themeId) === citizen.jobThemeId &&
-    citizen.jobThemeId !== null;
+  // V3.658: and a REGISTERED seat only — a phantom-employer record,
+  // a crown claim on a private cube, the owner as his own employee,
+  // his spouse, a dead employer or a teen holder is not employment
+  // either (same law as workingCitizenIds V3.611).
+  const employed = workingCitizenIds(
+    state.cubes, state.citizens, totalMonths
+  ).has(citizen.id);
   const workWeight =
     age < 14
       ? 0
