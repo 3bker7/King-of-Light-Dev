@@ -148,6 +148,13 @@ function operatingCube(
   state: Pick<GameState, 'cubes' | 'citizens' | 'totalMonths'>,
   themes: string[]
 ): { operating?: Cube; stopped?: Cube } {
+  // V3.653: crew reads registered seats only — a phantom-employer
+  // record on a crown shop, a null-slot record, or the private
+  // owner seated in his own second slot is not an operating crew
+  // (registered-seat law, V3.611), so the route names it stopped.
+  const employment = computeEmploymentCounts(
+    state.cubes, state.citizens ?? [], state.totalMonths
+  );
   let stopped: Cube | undefined;
   for (const cube of state.cubes) {
     if (cube.owner !== 'player') continue;
@@ -163,16 +170,9 @@ function operatingCube(
       }
       const crewNeeded = THEMES[themeId]?.workers ?? 0;
       if (crewNeeded <= 0) return { operating: cube, stopped };
-      const seated = new Set<number>();
-      for (const c of state.citizens ?? []) {
-        if (
-          c.jobCubeId === cube.id &&
-          (c.jobSlot ?? 0) === slot &&
-          c.jobThemeId === themeId &&
-          Math.trunc(state.totalMonths) - Math.trunc(c.birthMonth) >= 18
-        ) seated.add(c.id);
-      }
-      if (seated.size >= crewNeeded) return { operating: cube, stopped };
+      const seated =
+        employment.bySlot.get(makeSlotKey(cube.id, slot))?.length ?? 0;
+      if (seated >= crewNeeded) return { operating: cube, stopped };
       stopped ??= cube;
     }
   }
