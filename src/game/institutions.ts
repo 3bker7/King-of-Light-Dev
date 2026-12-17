@@ -2,6 +2,7 @@ import { ageYears } from './citizens';
 import { hasThemeBuilt } from './people';
 import type { Citizen, Cube } from './types';
 import { needEffectPoints } from './humanNeeds';
+import { workingCitizenIds } from './workerCounts';
 
 export const INSTITUTION_STAT_CAP = 90;
 export const ELDER_PHYSICAL_FLOOR = 10;
@@ -21,6 +22,12 @@ export function applyMonthlyInstitutions(
       !cube.degraded &&
       (cube.themeId === 'clinic' || cube.secondThemeId === 'clinic')
   );
+
+  // V3.624: work-linked need effects read standing workplaces
+  // only — a degraded stopped building pays no wage and its
+  // worker walks to no shift, so protein/work-energy/tools earn
+  // him no work ability and mobility reads him jobless.
+  const workingIds = workingCitizenIds(cubes, citizens, totalMonths);
 
   return citizens.map((c) => {
     const age = ageYears(c, totalMonths);
@@ -58,16 +65,16 @@ export function applyMonthlyInstitutions(
     const bump = (key: keyof typeof attrs) => {
       if (attrs[key] < INSTITUTION_STAT_CAP) attrs[key] = Math.min(INSTITUTION_STAT_CAP, attrs[key] + 1);
     };
-    if (eff('protein_muscles') && age < 60 && c.jobCubeId !== null) bump('physical');
-    if (eff('work_energy') && c.jobCubeId !== null) bump('professional');
-    if (eff('mobility')) bump(c.jobCubeId !== null ? 'professional' : 'physical');
+    if (eff('protein_muscles') && age < 60 && workingIds.has(c.id)) bump('physical');
+    if (eff('work_energy') && workingIds.has(c.id)) bump('professional');
+    if (eff('mobility')) bump(workingIds.has(c.id) ? 'professional' : 'physical');
     if (eff('social_marriage')) bump('social');
     if (eff('alertness_learning')) {
       if (schoolExists && age >= 6 && age <= 13) bump('intelligence');
       else if (age >= 14) bump('professional');
     }
     if (eff('warmth') || eff('housing_health') || eff('housing_light')) bump('health');
-    if ((eff('production_tools') || eff('production_machine')) && c.jobCubeId !== null) bump('professional');
+    if ((eff('production_tools') || eff('production_machine')) && workingIds.has(c.id)) bump('professional');
 
     // Aging: citizens aged 60+ lose 1 physical per month (floor 10)
     if (age >= 60 && attrs.physical > ELDER_PHYSICAL_FLOOR) {

@@ -57,15 +57,20 @@ check('unmet tea names tea_farm unmet_demand',
   signals.some(x=>x.themeId==='tea_farm'&&x.source==='unmet_demand'));
 
 // Institutions: dates muscles +1 physical capped, tea education.
+// V3.624: the worker needs a real seat in a standing workplace.
 const base=s.citizens[0];
+const seatCube=cubes.find((c)=>c.owner==='player'&&c.themeId!=='palace'&&c.themeId!=='mosque')!;
+seatCube.themeId='quarry' as never; seatCube.secondThemeId=null as never;
+seatCube.degraded=false; seatCube.privateOwnerId=undefined as never;
+const seat={jobCubeId:seatCube.id,jobSlot:0,jobThemeId:'quarry',employerId:null};
 const muscled=applyMonthlyInstitutions(
   [{...base,birthMonth:-30,attrs:{...base.attrs,physical:50},
-    needComfortMonth:5,needComfortPoints:4,needEffectKind:'protein_muscles',jobCubeId:1} as never],
+    needComfortMonth:5,needComfortPoints:4,needEffectKind:'protein_muscles',...seat} as never],
   cubes,6)[0];
 check('protein+activity muscles +1 physical', muscled.attrs.physical===51, String(muscled.attrs.physical));
 const capped=applyMonthlyInstitutions(
   [{...base,birthMonth:-30,attrs:{...base.attrs,physical:95},
-    needComfortMonth:5,needComfortPoints:4,needEffectKind:'protein_muscles',jobCubeId:1} as never],
+    needComfortMonth:5,needComfortPoints:4,needEffectKind:'protein_muscles',...seat} as never],
   cubes,6)[0];
 check('muscles cap 90 no lowering', capped.attrs.physical===95, String(capped.attrs.physical));
 const stale=applyMonthlyInstitutions(
