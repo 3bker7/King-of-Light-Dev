@@ -365,17 +365,26 @@ export function citizenWageAmbitionView(
   // a standing private workplace (V3.611 law) — a degraded stopped
   // building releases its employees unpaid (V3.580), and a
   // demolished/repurposed seat or a child record pays nobody.
+  // V3.666: the crown branch reads the same registered seat — a
+  // fake-employer, child or slotless record on a standing crown
+  // cube earns no wage, and only a registered degraded seat
+  // names the stoppage.
+  const employment = computeEmploymentCounts(
+    state.cubes, state.citizens, state.totalMonths
+  );
+  const workingIds = workingCitizenIds(
+    state.cubes, state.citizens, state.totalMonths
+  );
   const privateStanding =
     ad !== null &&
     citizen.employerId === ad.ownerId &&
     citizen.jobCubeId === ad.cubeId &&
     citizen.jobThemeId === ad.themeId &&
-    workingCitizenIds(state.cubes, state.citizens, state.totalMonths).has(citizen.id);
+    workingIds.has(citizen.id);
   const privateDegraded =
     !privateStanding &&
     typeof citizen.employerId === 'number' &&
-    computeEmploymentCounts(state.cubes, state.citizens, state.totalMonths)
-      .registeredIds.has(citizen.id) &&
+    employment.registeredIds.has(citizen.id) &&
     state.cubes.some(
       (cube) =>
         cube.id === citizen.jobCubeId &&
@@ -391,7 +400,11 @@ export function citizenWageAmbitionView(
     linesAr.push(owner ? `من صاحب المشروع (${owner.name}).` : 'من صاحب المشروع.');
     linesAr.push(monthly ? 'مقدم أول الشهر، بلا علاوة.' : 'بيوصله يوم بيوم فضة.');
     if (!monthly) linesAr.push(`يوميًا نحو ${dailyWageSilver(wageGold, 15)} فضة.`);
-  } else if (citizen.jobThemeId !== null && crownWorkplaceStanding(citizen, state.cubes)) {
+  } else if (
+    citizen.jobThemeId !== null &&
+    workingIds.has(citizen.id) &&
+    crownWorkplaceStanding(citizen, state.cubes)
+  ) {
     employerKind = 'crown';
     const base = WAGE_BY_THEME[citizen.jobThemeId] ?? 0;
     wageGold = flooredWage(
@@ -412,7 +425,9 @@ export function citizenWageAmbitionView(
     }
   } else if (
     privateDegraded ||
-    (citizen.jobThemeId !== null && crownWorkplaceDegraded(citizen, state.cubes))
+    (citizen.jobThemeId !== null &&
+      employment.registeredIds.has(citizen.id) &&
+      crownWorkplaceDegraded(citizen, state.cubes))
   ) {
     // V3.610/V3.642: seated in a degraded stopped workplace — staffing
     // excludes it and no wage is paid, so the card names the
