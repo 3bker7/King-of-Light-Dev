@@ -10,6 +10,7 @@ import type { CitizenInfo, CitizenRoleId } from '../components/CitizenCard';
 import {
   CAMP_CAPACITY,
   CAMP_CITIZEN_CARD_TEXT_AR,
+  campExitShelterCube,
   computeCampToHouseWalk,
 } from '../game/arrivalCamp';
 import { ageYears } from '../game/citizens';
@@ -6555,25 +6556,23 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       }
 
       const cit = citizenById.get(citId);
-      if (
-        this.initialCampSyncDone &&
-        cit &&
-        cit.homeCubeId !== null &&
-        cubes[cit.homeCubeId]?.owner === 'player'
-      ) {
+      // V3.726: camp exit walks to standing shelter (house or
+      // hotel, V3.704 law), never to a stale raw home id.
+      const exitCube = cit ? campExitShelterCube(cubes, cit) : null;
+      if (this.initialCampSyncDone && cit && exitCube) {
         const walk = computeCampToHouseWalk(
           cubes,
           seaCoords,
           agent.campCubeId,
-          cit.homeCubeId,
+          exitCube.id,
           this.bridges
         );
-        const houseCube = cubes[cit.homeCubeId];
+        const houseCube = exitCube;
         const houseCenter = cellToWorldCenter(houseCube.row, houseCube.col);
         if (walk.reachable && walk.waypoints.length > 0) {
           const wasAway = agent.mode === 'STROLLING' || agent.awayFromCamp;
           agent.mode = 'WALKING_TO_HOUSE';
-          agent.houseCubeId = cit.homeCubeId;
+          agent.houseCubeId = exitCube.id;
           // Hardening (linker 2026-12-07): a resident granted a house
           // while strolling/dwelling away from camp walks from where
           // he IS — street A* to the camp-walk's first waypoint —

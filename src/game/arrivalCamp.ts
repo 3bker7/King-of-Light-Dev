@@ -123,6 +123,32 @@ export function getUnhousedQueueApplicantIds(
   return unhousedIds;
 }
 
+/**
+ * V3.726: where a camp resident walks when he leaves the camp —
+ * standing shelter (V3.704 law), not raw homeCubeId. A standing
+ * house (any slot, degraded keeps residents) wins; else a standing
+ * non-degraded hotel (any slot); a stale home id on a farm/foreign
+ * plot is no destination at all.
+ */
+export function campExitShelterCube(
+  cubes: readonly Cube[],
+  citizen: Pick<Citizen, 'homeCubeId' | 'hotelCubeId'>
+): Cube | null {
+  const home = citizen.homeCubeId != null
+    ? cubes.find((c) => c.id === citizen.homeCubeId) : undefined;
+  if (
+    home?.owner === 'player' &&
+    (home.themeId === 'house' || home.secondThemeId === 'house')
+  ) return home;
+  const hotel = citizen.hotelCubeId != null
+    ? cubes.find((c) => c.id === citizen.hotelCubeId) : undefined;
+  if (
+    hotel?.owner === 'player' && !hotel.degraded &&
+    (hotel.themeId === 'hotel' || hotel.secondThemeId === 'hotel')
+  ) return hotel;
+  return null;
+}
+
 export interface SyncArrivalCampResult {
   camp: ArrivalCamp;
   pendingArrivals: number;
