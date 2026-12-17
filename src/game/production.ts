@@ -39,6 +39,7 @@ import {
   validateFreeSpaceForCandidate,
   type FreeSpaceViolation,
 } from '../world3d/freeSpace';
+import { computeEmploymentCounts } from './workerCounts';
 
 
 // V3.113 perf: priority lookup without linear scan per candidate.
@@ -1283,9 +1284,14 @@ export function cyclePaceForSlot(input: {
   const cube = cubes.find((c) => c.id === cubeId);
   const themeId = cube ? (slot === 0 ? cube.themeId : cube.secondThemeId) : null;
   if (!themeId || !citizens || citizens.length === 0) return 1;
-  const workers = citizens.filter(
-    (c) => c.jobCubeId === cubeId && (c.jobSlot ?? 0) === slot
-  );
+  // V3.689: registered working crew only, never raw slot records
+  // (workerCounts law, V3.611; chain pace fixed V3.663) — the
+  // owner's spouse, a dead-employer record, the owner as his own
+  // employee, a crown record claiming a private employer, or a
+  // private second-slot record bends no pace and no Inspector ETA.
+  const workers = computeEmploymentCounts(
+    cubes, citizens, input.totalMonths
+  ).bySlot.get(makeSlotKey(cubeId, slot)) ?? [];
   let pace = 1;
   if (workers.length > 0) {
     const resource = THEMES[themeId]?.outputResource;
@@ -1400,15 +1406,13 @@ export function advanceProductionTick(
   const livingFactor = (cubeId: number, slot: SlotIndex): number => {
     if (!citizens || citizens.length === 0) return 1;
     if (!workersBySlot) {
-      workersBySlot = new Map();
-      for (const c of citizens) {
-        if (c.jobCubeId === null) continue;
-        const k = c.jobSlot === undefined || c.jobSlot === 0 || c.jobSlot === 1
-          ? makeSlotKey(c.jobCubeId, c.jobSlot === 1 ? 1 : 0)
-          : `${c.jobCubeId}:${c.jobSlot}`;
-        const list = workersBySlot.get(k);
-        if (list) list.push(c); else workersBySlot.set(k, [c]);
-      }
+      // V3.689: registered crew index, built once per tick — raw
+      // slot records (spouse/dead-employer/owner-self/fake-employer/
+      // private-second-slot) bend no pace. Degraded slots never
+      // reach here (the tick skips degraded cubes).
+      workersBySlot = computeEmploymentCounts(
+        cubes, citizens, paceMonths
+      ).bySlot;
     }
     const workers = workersBySlot.get(makeSlotKey(cubeId, slot)) ?? [];
     if (workers.length === 0) return 1;
