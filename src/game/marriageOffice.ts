@@ -280,6 +280,45 @@ export function marryCitizens(
     child.homeCubeId = targetHomeCubeId;
   }
 
+  // V3.736: hotel lodging merges with the household, like the
+  // home — a tenant who married kept his room alone while spouse
+  // and children were «بلا سكن», and a housed couple kept stale
+  // hotel links. The whole party shares a standing hotel (either
+  // slot, not degraded) only when final occupancy fits its units;
+  // otherwise nobody in the party keeps a link (no split family,
+  // the housing office re-lodges them together if a place fits).
+  {
+    let targetHotelCubeId: number | null = null;
+    if (!coupleHoused && cubes.length === 0) {
+      // Legacy callers without cubes cannot prove the hotel
+      // stands; keep the party together on the recorded lodging.
+      targetHotelCubeId =
+        mergedParty.find((c) => c.hotelCubeId !== null)?.hotelCubeId ?? null;
+    } else if (!coupleHoused) {
+      const candidates = [...new Set(
+        mergedParty.map((c) => c.hotelCubeId).filter((id) => id !== null)
+      )] as number[];
+      for (const cubeId of candidates) {
+        const cube = cubes.find((c) => c.id === cubeId);
+        if (!cube || cube.owner !== 'player' || cube.degraded) continue;
+        const units = (cube.themeId === 'hotel' ? 1 : 0) +
+          (cube.secondThemeId === 'hotel' ? 1 : 0);
+        if (units === 0) continue;
+        const others = next.filter(
+          (c) => c.hotelCubeId === cubeId && !mergedIds.has(c.id)
+        ).length;
+        if (others + mergedParty.length <= units * HOUSE_CAPACITY) {
+          targetHotelCubeId = cubeId;
+          break;
+        }
+      }
+    }
+    for (const member of mergedParty) {
+      member.hotelCubeId = targetHotelCubeId;
+      if (targetHotelCubeId !== null) member.inCamp = false;
+    }
+  }
+
   if (coupleHoused) {
     a.housingRequestMonth = null;
     b.housingRequestMonth = null;
