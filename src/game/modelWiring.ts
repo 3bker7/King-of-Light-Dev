@@ -689,7 +689,12 @@ export function speakerSnapshotOf(
     // memory tier reads it when present.
     preferredMemory: preferredMemoryPick(memories, citizen, listener, shared.totalMonths)?.memory,
     illnessNameAr: illnessDef ? illnessDef.nameAr : null,
-    jobLabelAr: citizen.jobThemeId
+    // V3.649: job label reads working citizens only — a degraded
+    // stopped workplace, a demolished/repurposed seat or a minor's
+    // record is not work he can claim (seed path V3.644,
+    // workingCitizenIds law V3.611).
+    jobLabelAr: citizen.jobThemeId &&
+      workingCitizenIds(shared.cubes, shared.citizens, shared.totalMonths).has(citizen.id)
       ? (THEME_PROFESSION_AR[citizen.jobThemeId] ?? null)
       : null,
     wealth: citizen.wealth + (citizen.wageSilver ?? 0) / 100,
@@ -2017,8 +2022,13 @@ export function selectModelConversationPairs(
   };
   const crewGroups = new Map<string, Citizen[]>();
   const venueGroups = new Map<number, Citizen[]>();
+  // V3.649: crew co-location reads working citizens only — a
+  // degraded stopped workplace, a demolished workplace or a
+  // repurposed seat has no attending crew to converse (seed
+  // path V3.639, workingCitizenIds law V3.611/V3.625).
+  const workingIds = workingCitizenIds(cubes, citizens, totalMonths);
   for (const c of citizens) {
-    if (c.jobCubeId !== null && c.jobThemeId !== null) {
+    if (c.jobCubeId !== null && c.jobThemeId !== null && workingIds.has(c.id)) {
       const key = `${c.jobCubeId}:${c.jobSlot ?? 0}`;
       const group = crewGroups.get(key) ?? [];
       group.push(c);
@@ -2060,7 +2070,9 @@ export function selectModelConversationPairs(
     if (
       pair.a.jobCubeId !== null &&
       pair.a.jobCubeId === pair.b.jobCubeId &&
-      pair.a.jobThemeId
+      pair.a.jobThemeId &&
+      workingIds.has(pair.a.id) &&
+      workingIds.has(pair.b.id)
     ) {
       pair.place = placeForTheme(pair.a.jobThemeId);
     }

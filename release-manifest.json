@@ -1,6 +1,6 @@
 {
- "version": "V3.648",
- "digest": "e0f062855ff1d8be59e216ee010c1e54b22fcf1b51df781776c37de2361b7295",
+ "version": "V3.649",
+ "digest": "3be05bdec0147193a7149a1e061b3d9f30a387820ff3ad9abd6f2b4c8f05367e",
  "files": [
   {
    "path": "index.html",
@@ -1128,7 +1128,7 @@
   },
   {
    "path": "src/game/modelWiring.ts",
-   "sha256": "693d8a70874da713fde53ad443ac43cd10568348a5cb6e63f6e67743935e66b0"
+   "sha256": "b26d1afce6ad9a47659617bfd98536c46006386e10540ea72621bf51df798c6b"
   },
   {
    "path": "src/game/monthlyProcessor.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "5e2a6816ff93b0795e5ba6a3535950aa707569d354076d0552c29169155481a9"
+   "sha256": "97f85697b703d577ca846b0af46697d1ae21e500a6355ac1ccef0199247fdbd0"
   },
   {
    "path": "src/game/visas.ts",
