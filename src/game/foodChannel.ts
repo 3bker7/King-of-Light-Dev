@@ -193,12 +193,19 @@ function findProducerCube(
   cubes: readonly Cube[],
   themeId: ThemeId
 ): { cube: Cube; slot: SlotIndex } | null {
+  // V3.577: a standing producer is the one read — a degraded stopped
+  // producer listed first must not hide it. The degraded one is only
+  // the fallback, so its maintenance stop can be named as the cause.
+  let stopped: { cube: Cube; slot: SlotIndex } | null = null;
   for (const cube of cubes) {
     if (cube.owner !== 'player') continue;
-    if (cube.themeId === themeId) return { cube, slot: 0 };
-    if (cube.secondThemeId === themeId) return { cube, slot: 1 };
+    const slot: SlotIndex | null =
+      cube.themeId === themeId ? 0 : cube.secondThemeId === themeId ? 1 : null;
+    if (slot === null) continue;
+    if (!cube.degraded) return { cube, slot };
+    if (!stopped) stopped = { cube, slot };
   }
-  return null;
+  return stopped;
 }
 
 /**
@@ -252,6 +259,15 @@ export function explainFoodShortage(input: {
     return {
       good,
       sentenceAr: `لا ${goodAr} : مخزن المملكة فارغ ولا يوجد ${PRODUCER_AR[good]}\nفي المملكة أصلًا — ابنِ واحدًا أو استورد.`,
+      rootThemeId: producerTheme,
+    };
+  }
+  // V3.577: the only producer is stopped for unpaid maintenance —
+  // name that root, never missing workers (staffing excludes it).
+  if (found.cube.degraded) {
+    return {
+      good,
+      sentenceAr: `لا ${goodAr} : مخزن المملكة فارغ و${PRODUCER_AR[good]} متوقف صيانة — ادفع صيانته يرجع ينتج.`,
       rootThemeId: producerTheme,
     };
   }

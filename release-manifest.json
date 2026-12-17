@@ -1,6 +1,6 @@
 {
- "version": "V3.576",
- "digest": "4f943edf3a83c599262e0329f444e55fc67185975562b8b47e8d08149ac11f00",
+ "version": "V3.577",
+ "digest": "93251999f722ab4432a5f5d187dfefe3ca4d2dd40d735464a9b4b4eabeba4a13",
  "files": [
   {
    "path": "index.html",
@@ -892,7 +892,7 @@
   },
   {
    "path": "src/game/foodChannel.ts",
-   "sha256": "ba5b3739928d502ea7cf5c1caa90d79675a286c5fe436d5862c4fe7b39af9cd0"
+   "sha256": "1c4662a52acc077fde0ee1cbb5381af64d919ab0d963d86ad04e0926c67b5a48"
   },
   {
    "path": "src/game/fpsSampler.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "a240efba2985ea49b01284ae6acf994e543f335148dcf9e0366b7393bc05a0d1"
+   "sha256": "2e86bf1016389c6ebe19bfd022b000df569846f8bcabb13b16667be2731b7583"
   },
   {
    "path": "src/game/visas.ts",
