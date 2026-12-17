@@ -739,10 +739,14 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
 
       // People's Bank netWorth warning fax
       const dataAr = `ثروة بنك الشعب: ${bankNetWorth} ذهب · خزينة المملكة: ${state.gold} ذهب`;
-      if (bankNetWorth <= 2 * state.gold) {
+      // V3.737: the warning fax fires above 3x (bank.ts); it
+      // resolves at the same 3x — resolving only at 2x kept it
+      // presented as a current «تجاوزت 3 أضعاف» warning at 2.30x
+      // (Instinct V3.732: bank 5006, treasury 2173).
+      if (bankNetWorth <= 3 * Math.max(1, state.gold)) {
         return {
           dataAr,
-          recommendationAr: 'انتهت الحاجة — ثروة بنك الشعب لم تعد تتجاوز ضعف خزنتك',
+          recommendationAr: 'انتهت الحاجة — ثروة البنك لم تعد تتجاوز 3 أضعاف خزنتك',
           action: { type: 'none' },
           resolved: true,
         };

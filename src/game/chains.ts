@@ -1963,6 +1963,45 @@ export function isEligibleCarrier(
   return age >= 18;
 }
 
+/**
+ * V3.737: carrier preference buckets read registered working
+ * seats only (workerCounts law), never the raw job record — a
+ * holder whose building is degraded/stopped, or whose record
+ * points at a repurposed, demolished or foreign workplace, is
+ * not that place's staff; he is free to carry and keys with the
+ * unemployed (null). Working staff key by their seat cube.
+ * Citizens order inside each bucket is preserved.
+ */
+export function buildCarrierPreferenceIndex(
+  citizens: readonly Citizen[],
+  cubes: readonly Cube[],
+  totalMonths?: number
+): Map<number | null, Citizen[]> {
+  const seatCubeByCitizen = new Map<number, number>();
+  const months =
+    typeof totalMonths === 'number' && Number.isFinite(totalMonths)
+      ? Math.max(0, Math.trunc(totalMonths))
+      : undefined;
+  const employment = computeEmploymentCounts(cubes, citizens, months);
+  const cubeById = new Map(cubes.map((c) => [c.id, c]));
+  for (const [key, crew] of employment.bySlot) {
+    const cubeId = Number(key.split(':')[0]);
+    const cube = cubeById.get(cubeId);
+    // bySlot also carries registered seats in degraded stopped
+    // buildings; only a standing player workplace is working.
+    if (!cube || cube.owner !== 'player' || cube.degraded) continue;
+    for (const member of crew) seatCubeByCitizen.set(member.id, cubeId);
+  }
+  const index = new Map<number | null, Citizen[]>();
+  for (const c of citizens) {
+    if (!isEligibleCarrier(c, totalMonths)) continue;
+    const key = seatCubeByCitizen.get(c.id) ?? null;
+    const list = index.get(key);
+    if (list) list.push(c); else index.set(key, [c]);
+  }
+  return index;
+}
+
 export const CARRIER_WAIT_REASON_AR =
   'النقل ينتظر مواطنًا حقيقيًا حرًّا يحمله — لا يوجد\nعامل متاح الآن، والبضاعة باقية مكانها حتى يفرغ مواطن،\nبلا بديل وهمي.';
 export const ROUTE_WAIT_REASON_AR =
@@ -2931,14 +2970,10 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   const claimCarrier = (fromCubeId: number, toCubeId: number): Citizen | null => {
     if (!citizens) return null;
     if (!eligibleByJob) {
-      eligibleByJob = new Map();
-      eligibleAll = [];
-      for (const c of citizens) {
-        if (!isEligibleCarrier(c, input.totalMonths)) continue;
-        eligibleAll.push(c);
-        const list = eligibleByJob.get(c.jobCubeId);
-        if (list) list.push(c); else eligibleByJob.set(c.jobCubeId, [c]);
-      }
+      // V3.737: staff buckets read registered working seats only;
+      // a degraded/repurposed/demolished record holder is free.
+      eligibleByJob = buildCarrierPreferenceIndex(citizens, cubes, input.totalMonths);
+      eligibleAll = citizens.filter((c) => isEligibleCarrier(c, input.totalMonths));
     }
     const found =
       firstFreeCarrier(eligibleByJob.get(toCubeId) ?? EMPTY_CARRIERS)
