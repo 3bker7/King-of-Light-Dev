@@ -258,7 +258,8 @@ export function housingCapacityView(
       const hotel = citizen.hotelCubeId != null
         ? cubeById.get(citizen.hotelCubeId)
         : undefined;
-      if (hotel?.owner === 'player' && hotel.themeId === 'hotel') {
+      // V3.557: a degraded hotel is stopped — its residents are not roofed.
+        if (hotel?.owner === 'player' && !hotel.degraded && (hotel.themeId === 'hotel' || hotel.secondThemeId === 'hotel')) {
         hotelResidents += 1;
       }
     } else if (unitsByCube.has(citizen.homeCubeId)) {
@@ -445,7 +446,7 @@ export function runHousingOffice(
   for (const c of next) {
     if (c.hotelCubeId == null) continue;
     const hc = cubes[c.hotelCubeId];
-    if (!hc || hc.owner !== 'player' || (hc.themeId !== 'hotel' && hc.secondThemeId !== 'hotel') || c.homeCubeId !== null) c.hotelCubeId = null;
+    if (!hc || hc.owner !== 'player' || hc.degraded || (hc.themeId !== 'hotel' && hc.secondThemeId !== 'hotel') || c.homeCubeId !== null) c.hotelCubeId = null;
   }
   let nextHouseholdId = getNextHouseholdId(next);
   let housingGranted = 0;
@@ -544,7 +545,8 @@ export function runHousingOffice(
   {
     const hotelUnitsByCube = new Map<number, number>();
     for (const cube of cubes) {
-      if (cube.owner !== 'player') continue;
+      // V3.557: a degraded hotel is stopped and lodges nobody new.
+      if (cube.owner !== 'player' || cube.degraded) continue;
       const units = (cube.themeId === 'hotel' ? 1 : 0) + (cube.secondThemeId === 'hotel' ? 1 : 0);
       if (units) hotelUnitsByCube.set(cube.id, units);
     }

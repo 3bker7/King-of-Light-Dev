@@ -1,6 +1,6 @@
 {
- "version": "V3.556",
- "digest": "e5bb8edcccaa055bcea57edb48f9249cc63bddc437d703005760daa707586606",
+ "version": "V3.557",
+ "digest": "2ae406510c63d7f6816b8b764ffab38dfd71d85268108d081f68c3c6ee58383d",
  "files": [
   {
    "path": "index.html",
@@ -724,7 +724,7 @@
   },
   {
    "path": "src/game/arrivalCamp.ts",
-   "sha256": "34afff2f29889cc3c1ff8cefaac49841552ccce9695318b2f216bf0b37a8cc06"
+   "sha256": "499f5b2e78b5ed93e649996f0e58fc3ce134a2265453e3e7187f9bd5ee63213f"
   },
   {
    "path": "src/game/assetShares.ts",
@@ -788,7 +788,7 @@
   },
   {
    "path": "src/game/citizens.ts",
-   "sha256": "6ae3977dfa8b2241f52e125eb297d622ea872cc7b8b84149b87209fe32842526"
+   "sha256": "5f028c5ff6fa5c86e6497e9ff5b91c2714d365fbd0363085d54408a542674b38"
   },
   {
    "path": "src/game/claimRetry.ts",
@@ -944,7 +944,7 @@
   },
   {
    "path": "src/game/housingOffice.ts",
-   "sha256": "838b9a031a9228cbb4049425805775e321864dcadf8405f215f36ed15ad3e466"
+   "sha256": "6d390afa8057bd4143c4deed74ef21ca8f38e4dc66e128b78f489709eb04dc31"
   },
   {
    "path": "src/game/hudDetails.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "e9ead2ec51205550cb8592c4393024a9cf6e8871a62e24b5ec5888b23fa45c16"
+   "sha256": "8f8c401bc904a865fe6d18ee077f195623d6134c2c1c0c18e85eccd5128c2cab"
   },
   {
    "path": "src/game/visas.ts",

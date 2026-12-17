@@ -103,7 +103,7 @@ export function getUnhousedQueueApplicantIds(
   for (let i = 0; i < queue.length; i++) {
     const applicant = byId.get(queue[i].applicantId);
     const hotelCube = cubes && applicant?.hotelCubeId != null ? cubes[applicant.hotelCubeId] : undefined;
-    const inHotel = !!hotelCube && hotelCube.owner === 'player' &&
+    const inHotel = !!hotelCube && hotelCube.owner === 'player' && !hotelCube.degraded &&
       (hotelCube.themeId === 'hotel' || hotelCube.secondThemeId === 'hotel');
     if (applicant && applicant.homeCubeId === null && !inHotel) {
       unhousedIds.push(applicant.id);

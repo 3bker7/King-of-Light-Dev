@@ -1736,7 +1736,8 @@ export function sanitizeCitizensOnHydrate(
   // link loads unsheltered instead of overfilling the hotel.
   const hotelCapacityByCube = new Map<number, number>();
   for (const cube of cubes) {
-    if (cube.owner !== 'player') continue;
+    // V3.557: a degraded hotel is stopped — no lodging survives in it.
+    if (cube.owner !== 'player' || cube.degraded) continue;
     const units =
       (cube.themeId === 'hotel' ? 1 : 0) +
       (cube.secondThemeId === 'hotel' ? 1 : 0);
