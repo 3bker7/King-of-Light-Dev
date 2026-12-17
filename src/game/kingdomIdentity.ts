@@ -230,6 +230,9 @@ export interface DependenceCubeView {
   privateOwnerId?: number | null;
   themeId: string | null;
   secondThemeId: string | null;
+  // V3.602: a degraded (stopped, unpaid upkeep) building serves
+  // nobody — it is no dependence edge, captured seat or evidence.
+  degraded?: boolean;
 }
 export interface DependenceContractView {
   counterpartyCitizenId: number;
@@ -250,7 +253,7 @@ export function buildDependenceEdges(
 ): DependenceEdge[] {
   const edges: DependenceEdge[] = [];
   for (const c of cubes) {
-    if (c.privateOwnerId == null) continue;
+    if (c.privateOwnerId == null || c.degraded) continue;
     for (const theme of [c.themeId, c.secondThemeId]) {
       if (theme && INTERMEDIARY_THEMES.has(theme)) {
         edges.push({ from: 'kingdom', to: `cube:${c.id}`, share: 1, beneficialOwner: `citizen:${c.privateOwnerId}` });
@@ -271,7 +274,7 @@ export function seatCaptureShare(cubes: readonly DependenceCubeView[]): number {
   const byOwner = new Map<number, number>();
   let total = 0;
   for (const c of cubes) {
-    if (c.privateOwnerId == null) continue;
+    if (c.privateOwnerId == null || c.degraded) continue;
     for (const theme of [c.themeId, c.secondThemeId]) {
       if (!theme) continue;
       total++;
@@ -378,7 +381,7 @@ export function privateEvidence(cubes: readonly DependenceCubeView[]): PrivateEv
   const byOwner = new Map<number, number>();
   let slots = 0;
   for (const c of cubes) {
-    if (c.privateOwnerId == null) continue;
+    if (c.privateOwnerId == null || c.degraded) continue;
     for (const t of [c.themeId, c.secondThemeId]) {
       if (!t) continue;
       themes[t] = (themes[t] ?? 0) + 1;
