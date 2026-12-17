@@ -1899,22 +1899,20 @@ export function sanitizeCitizensOnHydrate(
 
     const age = safeTotalMonths - birthMonth;
     const cvFiled = age >= MIN_WORK_SEEKING_AGE_YEARS && (Boolean(raw.cvFiled) || age >= MIN_WORK_SEEKING_AGE_YEARS);
-    const cvFiledMonth = cvFiled
-      ? typeof raw.cvFiledMonth === 'number' && Number.isFinite(raw.cvFiledMonth)
-        ? Math.min(safeTotalMonths, Math.trunc(raw.cvFiledMonth))
-        : safeTotalMonths
-      : null;
-
-    const housingRequestMonth =
-      typeof raw.housingRequestMonth === 'number' &&
-      Number.isFinite(raw.housingRequestMonth)
-        ? Math.min(safeTotalMonths, Math.trunc(raw.housingRequestMonth))
+    // V3.473: a recorded month revives as recorded; an absent month
+    // stays absent (an employed citizen is registered with a null
+    // filing month — inventing the current month made his wait count
+    // from the reload), and a forged negative month invents no years
+    // of waiting/cooldown.
+    const recordedMonth = (value: unknown): number | null =>
+      typeof value === 'number' && Number.isFinite(value) && value >= 0
+        ? Math.min(safeTotalMonths, Math.trunc(value))
         : null;
+    const cvFiledMonth = cvFiled ? recordedMonth(raw.cvFiledMonth) : null;
 
-    const marriedMonth =
-      typeof raw.marriedMonth === 'number' && Number.isFinite(raw.marriedMonth)
-        ? Math.min(safeTotalMonths, Math.trunc(raw.marriedMonth))
-        : null;
+    const housingRequestMonth = recordedMonth(raw.housingRequestMonth);
+
+    const marriedMonth = recordedMonth(raw.marriedMonth);
 
     const parentIds: [number, number] | null =
       Array.isArray(raw.parentIds) &&
@@ -1924,11 +1922,7 @@ export function sanitizeCitizensOnHydrate(
         ? [Math.floor(raw.parentIds[0]), Math.floor(raw.parentIds[1])]
         : null;
 
-    const deniedLandMonth =
-      typeof raw.deniedLandMonth === 'number' &&
-      Number.isFinite(raw.deniedLandMonth)
-        ? Math.min(safeTotalMonths, Math.trunc(raw.deniedLandMonth))
-        : null;
+    const deniedLandMonth = recordedMonth(raw.deniedLandMonth);
 
     // Chain Step 3, element 2: a forged theme/reason is dropped, never
     // trusted — a forged denial must not silence a real request.
@@ -1941,10 +1935,7 @@ export function sanitizeCitizensOnHydrate(
       ? raw.deniedLandReason
       : null;
 
-    const lastVisaMonth =
-      typeof raw.lastVisaMonth === 'number' && Number.isFinite(raw.lastVisaMonth)
-        ? Math.min(safeTotalMonths, Math.trunc(raw.lastVisaMonth))
-        : null;
+    const lastVisaMonth = recordedMonth(raw.lastVisaMonth);
 
     const prayerBuffUntil =
       typeof raw.prayerBuffUntil === 'number' &&

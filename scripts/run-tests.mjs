@@ -287,6 +287,8 @@ export const CURATED = [
   'tests/v3469-revenue-gold-step-test.ts',
   'tests/v3470-chain-progress-wholesale-step-test.ts',
   'tests/v3471-inflation-index-live-prices-test.ts',
+  'tests/v3472-hotel-tenants-current-test.ts',
+  'tests/v3473-cv-filed-month-not-invented-test.ts',
 ];
 
 function allLegacy() {

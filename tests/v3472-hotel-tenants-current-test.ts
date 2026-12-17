@@ -23,7 +23,7 @@ const check = (name: string, cond: boolean, extra = '') => {
   if (cond) { pass++; console.log('ok -', name); }
   else { fail++; console.log('FAIL -', name, extra); }
 };
-check('version stamp', /^V3\.472$/.test(GAME_VERSION), GAME_VERSION);
+check('version stamp', /^V3\.\d+$/.test(GAME_VERSION), GAME_VERSION);
 
 const T = Date.UTC(2026, 11, 17, 12);
 const fresh = createFreshGameState(T, 11, createSeededRng(11));
