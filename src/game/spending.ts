@@ -60,6 +60,30 @@ import type {
 } from './types';
 
 export const LEISURE_VENUE_MONTHLY_CAP = 20;
+
+/** V3.719: the destination anchor for every citizen purchase reads
+ *  standing shelter (V3.704 law), not the raw home id — a standing
+ *  hotel tenant anchors at his hotel, a stale home id on a farm or
+ *  foreign plot anchors nowhere, and a degraded-house resident
+ *  keeps his home (V3.600) while a degraded hotel roofs nobody. */
+export function spendingAnchorCube(
+  citizen: Pick<Citizen, 'homeCubeId' | 'hotelCubeId'>,
+  cubeById: ReadonlyMap<number, Cube>
+): Cube | undefined {
+  const home = citizen.homeCubeId != null
+    ? cubeById.get(citizen.homeCubeId) : undefined;
+  if (
+    home?.owner === 'player' &&
+    (home.themeId === 'house' || home.secondThemeId === 'house')
+  ) return home;
+  const hotel = citizen.hotelCubeId != null
+    ? cubeById.get(citizen.hotelCubeId) : undefined;
+  if (
+    hotel?.owner === 'player' && !hotel.degraded &&
+    (hotel.themeId === 'hotel' || hotel.secondThemeId === 'hotel')
+  ) return hotel;
+  return undefined;
+}
 /** V3.121 retail-split root (measured seed11 no-tax m13-m18): every
  * citizen retail sale confiscated 30% to the palace and paid the
  * seller 70% of the live price, while a broker shop buys at its bid
@@ -955,8 +979,8 @@ export function runCitizenSpending(
     // stocks it. Money is the household's own, spent until the need is
     // met, the shelves are empty, or the purse is.
     const homeCube =
-      cubeByIdForFood.get(members[0].homeCubeId ?? -1) ??
-      cubeByIdForFood.get(payers[0]?.homeCubeId ?? -1);
+      spendingAnchorCube(members[0], cubeByIdForFood) ??
+      (payers[0] ? spendingAnchorCube(payers[0], cubeByIdForFood) : undefined);
     const stockedGoods = (Object.keys(RETAIL_FOOD_AR) as RetailFoodKey[])
       .filter((g) => totalShelfStock(nextChains, posList, g) > 0)
       .sort((a, b) => retailPrice(a) - retailPrice(b));
@@ -1095,7 +1119,7 @@ export function runCitizenSpending(
       let best: Citizen | undefined = pool[0];
       let bestDist = Number.POSITIVE_INFINITY;
       for (const c of pool) {
-        const d = distOf(cubeByIdForFood.get(c.homeCubeId ?? -1), venueCube);
+        const d = distOf(spendingAnchorCube(c, cubeByIdForFood), venueCube);
         if (d < bestDist) {
           bestDist = d;
           best = c;
@@ -1404,7 +1428,7 @@ export function runCitizenSpending(
     if (!citizen) continue;
     if (ageYears(citizen, currentMonth) < 15) continue;
     // R14: the citizen's home cube anchors every destination choice.
-    const homeCube = cubeByIdForFood.get(citizen.homeCubeId ?? -1);
+    const homeCube = spendingAnchorCube(citizen, cubeByIdForFood);
 
     // V5 Prompt 10 (E5, B12 foundation): mood colours leisure — it is a
     // pure function of the citizen's real memories, so this is fully
@@ -1729,7 +1753,7 @@ export function runCitizenSpending(
         if (purseValueSilver({ gold: citizen.wealth, silver: citizen.wageSilver ?? 0 }) < clothingPrice + (CLOTHING_BUY_RESERVE + (wageReserveByOwner.get(citizen.id) ?? 0)) * 100) continue;
         // R14: the NEAREST stocked clothing shop serves him — same
         // destination comparator as food and leisure.
-        const outfitHomeCube = cubeByIdForFood.get(citizen.homeCubeId ?? -1);
+        const outfitHomeCube = spendingAnchorCube(citizen, cubeByIdForFood);
         const shop = clothingShops
           .filter((s) => (chainStoreOf(s.key)?.clothes ?? 0) > 0)
           .sort(
@@ -1856,7 +1880,7 @@ export function runCitizenSpending(
         const shoesPrice = derivedShoesPrice(input.prices);
         if (purseValueSilver({ gold: citizen.wealth, silver: citizen.wageSilver ?? 0 }) < shoesPrice + (CLOTHING_BUY_RESERVE + (wageReserveByOwner.get(citizen.id) ?? 0)) * 100) continue;
         // R14: the NEAREST stocked clothing shop serves him.
-        const shoesHomeCube = cubeByIdForFood.get(citizen.homeCubeId ?? -1);
+        const shoesHomeCube = spendingAnchorCube(citizen, cubeByIdForFood);
         const shop = clothingShops
           .filter((s) => (chainStoreOf(s.key)?.shoes ?? 0) > 0)
           .sort(

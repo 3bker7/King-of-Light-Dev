@@ -1,6 +1,6 @@
 {
- "version": "V3.717",
- "digest": "b96b9a73ed0c6759eeed2b376e6e2b5b41229076ef56675ed0933e8f947d99ec",
+ "version": "V3.719",
+ "digest": "e17f8ddb1d23dd02233c295694a7aa8bbc933b42a050dd785eb3983e4a736141",
  "files": [
   {
    "path": "index.html",
@@ -636,7 +636,7 @@
   },
   {
    "path": "src/components/TopBar.tsx",
-   "sha256": "43703f3a7f49322f9cbd5e7330fa98fc663f3fd4b0676edcc195c81f7de581a4"
+   "sha256": "b423c7a60a45556d17c445801eb60469de0a210bc600a6735a646005e9043d97"
   },
   {
    "path": "src/components/WorldCanvas.tsx",
@@ -808,7 +808,7 @@
   },
   {
    "path": "src/game/clock.ts",
-   "sha256": "26ceee4d781d6001ac9c5717ac8066b8843a6222a83f36b8f0e33d8134432f07"
+   "sha256": "df716fa08d999da71a98f4954bc77a8b937c6c1e17909fbc4d41d23c9badda1c"
   },
   {
    "path": "src/game/closureSale.ts",
@@ -1388,7 +1388,7 @@
   },
   {
    "path": "src/game/spending.ts",
-   "sha256": "90d8868777df0db91a7df982b9abce32ea93cf13a8fce07608233c7466429841"
+   "sha256": "f7dfc8e02321ac0eaf04a8677985c2e7f3948ecc9fc1e79feaefaeca0c0c8758"
   },
   {
    "path": "src/game/storageDistribution.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "f958c0d3ea67722dafe5919448098036e4ab7c19dea4174f2cbc969a40a2bcc5"
+   "sha256": "4a5ec9507b780d682424a23e47a29d03539a5319b86109a6ae96445da3a9f0ef"
   },
   {
    "path": "src/game/visas.ts",
