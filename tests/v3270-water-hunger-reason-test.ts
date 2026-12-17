@@ -62,7 +62,7 @@ ok(short?.fix.kind === 'cube' && short.fix.cubeId === wellCube!.id,
   'shortage fix goes to the operating well', JSON.stringify(short?.fix));
 
 const partial = waterReason(withWater(40));
-ok(partial?.reasonAr === 'البئر موجود وشغال، بس الماء واصل 40 من 100 ومش مكفي كل الناس.',
+ok(partial?.reasonAr === 'البئر موجود وشغال، بس الماء واصل 40 من 100\nومش مكفي كل الناس.',
   'partial water shows real score as shortage', partial?.reasonAr);
 
 const full = waterReason(withWater(100));
@@ -79,7 +79,7 @@ const hunger = hungry.find((r) => r.id === 'hunger');
 ok(!!hunger, 'hungerFlag shows independent hunger reason');
 ok(hunger?.labelAr === 'الجوع', 'hunger reason labelled hunger', hunger?.labelAr);
 ok(hunger?.score === 30, 'hunger reason shows the 30 cap', String(hunger?.score));
-ok(hunger?.reasonAr === 'الجوع قافل الرضا عند 30 كحد أقصى لحد ما الأكل يوصل للناس.',
+ok(hunger?.reasonAr === 'الجوع قافل الرضا عند 30 كحد أقصى لحد ما\nالأكل يوصل للناس.',
   'hunger reason names the cap', hunger?.reasonAr);
 ok(hungry.some((r) => r.id === 'food'), 'food row remains beside hunger row');
 ok(!!hunger && hunger.fix.kind !== undefined && hunger.adviceAr.length > 0,
