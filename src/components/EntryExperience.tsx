@@ -1307,13 +1307,19 @@ export function EntryExperience({ onEntered, playerLevel = 1, entryCloudGate = n
         </div>
       </div>
       {/* Owner 2026-12-10 09:30: published build identifiable before
-          entering — small stamp pinned to the loading/entry bottom. */}
-      <div
-        className="entry-build-stamp pointer-events-none absolute inset-x-0 bottom-2 z-10 text-center text-[10px] font-semibold text-[#FBF3DF]/45"
-        dir="ltr"
-      >
-        إصدار {GAME_VERSION}
-      </div>
+          entering — small stamp pinned to the loading/entry bottom.
+          V3.723 (Instinct live V3.719): centered stamp printed over
+          the story footer sentence, both unreadable — pin it to the
+          bottom corner like the in-game stamp and hide it while
+          the story is showing. */}
+      {!storyQueue && (
+        <div
+          className="entry-build-stamp pointer-events-none absolute bottom-2 left-2 z-10 text-[10px] font-semibold text-[#FBF3DF]/45"
+          dir="ltr"
+        >
+          إصدار {GAME_VERSION}
+        </div>
+      )}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 {
- "version": "V3.722",
- "digest": "97878804bd251f395dc3a09248d22ca06dae1538fc4671fab3c42cf98f01f58e",
+ "version": "V3.723",
+ "digest": "444972c71e52d86d031848dad98f72f234d4b9cb4f7abcdf0f3183610c217407",
  "files": [
   {
    "path": "index.html",
@@ -548,7 +548,7 @@
   },
   {
    "path": "src/components/EntryExperience.tsx",
-   "sha256": "d273a191062180ad1e239a497d5a43ad36bc37ebcf789fa55300f569de436c07"
+   "sha256": "dca9e51f071d62eed8c5bd534be0db2fa7839ae15ef59433b541f87f10ebf5d6"
   },
   {
    "path": "src/components/EntryScreen.tsx",
@@ -936,7 +936,7 @@
   },
   {
    "path": "src/game/hotelView.ts",
-   "sha256": "308bab3c7190d9c6849ef4101d0b728c4c3c224056516252917df311be99ba56"
+   "sha256": "9beb9bf22230321b8b9015ae3ce2d3ec7179dce6c65e96309b7266acc6295faa"
   },
   {
    "path": "src/game/houses.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "b9d72d7a08a58ce9a5db6d94ec42e04ab361b23d1b715743d719dfe30887f817"
+   "sha256": "e8379bcf416e5a85190a23ebf9f9963ddf3609272d9af0b088f875a1be9d3b16"
   },
   {
    "path": "src/game/visas.ts",

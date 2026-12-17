@@ -30,7 +30,18 @@ export function hotelTenantsView(
   }
   const tenants: HotelTenantView[] = [];
   for (const citizen of state.citizens) {
-    if (citizen.hotelCubeId !== cubeId || citizen.homeCubeId !== null) continue;
+    if (citizen.hotelCubeId !== cubeId) continue;
+    // V3.723: tenancy reads standing shelter (V3.704 law), not raw
+    // homeCubeId — since V3.722 a lodged applicant may keep a stale
+    // home id on a farm/foreign plot, and the panel hid him. A
+    // standing house (any slot, degraded keeps residents) wins
+    // over the hotel link; a stale home id does not.
+    const home = citizen.homeCubeId != null
+      ? state.cubes?.find((c) => c.id === citizen.homeCubeId) : undefined;
+    if (
+      home?.owner === 'player' &&
+      (home.themeId === 'house' || home.secondThemeId === 'house')
+    ) continue;
     let paid: { paidSilver: number; month: number } | undefined;
     for (const g of state.hotelGuests ?? []) {
       if (g.citizenId === citizen.id && g.cubeId === cubeId) {
