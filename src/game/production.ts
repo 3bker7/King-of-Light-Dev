@@ -568,6 +568,7 @@ export function computeStaffing(
       h = Math.imul(h ^ (c.builtAt ?? 0), 16777619);
       h = Math.imul(h ^ (c.secondBuiltAt ?? 0), 16777619);
       h = Math.imul(h ^ (typeof c.privateOwnerId === 'number' ? c.privateOwnerId + 7 : 0), 16777619);
+      h = Math.imul(h ^ (c.degraded ? 3 : 0), 16777619);
     }
     let ch = 2166136261;
     for (const c of citizens) {
@@ -619,6 +620,10 @@ function computeStaffingUncached(
 
   for (const cube of cubes) {
     if (cube.owner !== 'player') continue;
+    // V3.576: a degraded stopped building produces nothing, so it
+    // makes no labour demand — it must not consume the worker pool
+    // ahead of standing buildings or read as staffed/employed.
+    if (cube.degraded) continue;
     const isPrivate = typeof cube.privateOwnerId === 'number';
 
     for (let slotIndex = 0; slotIndex < 2; slotIndex++) {
