@@ -256,13 +256,24 @@ export function satisfactionCauseLine(input: {
   };
 }
 
-/** Days the REAL food stock (FOOD_RESOURCES only) feeds the people. */
+/** Days the REAL food stock feeds the people: central warehouse
+ *  plus families' bought pantry (eaten first). Flour is not food. */
 export function advisorFoodDaysLeft(
   warehouse: Warehouse,
-  population: number
+  population: number,
+  citizens: readonly Pick<Citizen, 'foodPantry'>[] = []
 ): number {
+  let pantry = 0;
+  for (const c of citizens) {
+    if (!c.foodPantry) continue;
+    for (const qty of Object.values(c.foodPantry)) {
+      if (typeof qty === 'number' && Number.isFinite(qty) && qty > 0) {
+        pantry += qty;
+      }
+    }
+  }
   return Math.floor(
-    getTotalFood(warehouse) /
+    (getTotalFood(warehouse) + pantry) /
       Math.max(1, population * FOOD_PER_PERSON_PER_DAY)
   );
 }
@@ -389,7 +400,7 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
       action: { type: 'focus_cube', cubeId: food.idleCubeId },
     });
   }
-  const foodDays = advisorFoodDaysLeft(state.warehouse, population);
+  const foodDays = advisorFoodDaysLeft(state.warehouse, population, citizens);
   if (foodDays < 3) {
     return step({
       id: 'food_stock',
@@ -1480,7 +1491,7 @@ export function computeAdvisorBriefing(
     );
     const hasFoodSource = foodSource.working;
     if (!hasFoodSource) {
-      const daysLeft = advisorFoodDaysLeft(input.warehouse, input.population);
+      const daysLeft = advisorFoodDaysLeft(input.warehouse, input.population, input.citizens);
       lines.push({
         severity: daysLeft <= 3 ? 'critical' : 'high',
         textAr: foodSource.exists
@@ -2269,7 +2280,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     input.citizens
   );
   const foodSource = foodSourceStateNow.working;
-  const daysLeft = advisorFoodDaysLeft(input.warehouse, input.population);
+  const daysLeft = advisorFoodDaysLeft(input.warehouse, input.population, input.citizens);
   if (!foodSource) {
     missing.push({
       severity: daysLeft <= 3 ? 'critical' : 'high',

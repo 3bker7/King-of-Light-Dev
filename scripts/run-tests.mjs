@@ -348,6 +348,7 @@ export const CURATED = [
   'tests/v3530-storage-calibration-lines-test.ts',
   'tests/v3531-jsx-lines-test.ts',
   'tests/v3532-citizen-influence-card-test.ts',
+  'tests/v3533-advisor-food-days-pantry-test.ts',
 ];
 
 function allLegacy() {
