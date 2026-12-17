@@ -351,6 +351,7 @@ export const CURATED = [
   'tests/v3533-advisor-food-days-pantry-test.ts',
   'tests/v3534-advisor-sick-current-test.ts',
   'tests/v3535-advisor-unburied-current-test.ts',
+  'tests/v3536-food-guide-pantry-test.ts',
 ];
 
 function allLegacy() {

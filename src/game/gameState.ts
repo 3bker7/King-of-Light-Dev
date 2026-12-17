@@ -275,6 +275,7 @@ import {
   applyArrearsPenalty,
   computeNeedsAndSatisfaction,
   computeWaterDaysOfSupply,
+  getPantryFoodTotal,
   getTotalFood,
   processDayRolloverPeople,
 } from './people';
@@ -1225,7 +1226,8 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
     saved.lastFoodGuideDays >= 0
       ? Math.floor(saved.lastFoodGuideDays)
       : Math.floor(
-          getTotalFood(saved.warehouse) /
+          (getTotalFood(saved.warehouse) +
+            getPantryFoodTotal(saved.citizens ?? [])) /
             Math.max(1, safePop * FOOD_PER_PERSON_PER_DAY)
         );
   const hydratedFoodGuidePopulation =
@@ -3765,7 +3767,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         // silently ratchets the baseline up; no toast spam).
         {
           const foodDaysNow = Math.floor(
-            getTotalFood(nextWarehouse) /
+            (getTotalFood(nextWarehouse) +
+              getPantryFoodTotal(nextCitizens)) /
               Math.max(1, nextPopulation * FOOD_PER_PERSON_PER_DAY)
           );
           if (foodDaysNow >= nextLastFoodGuideDays) {

@@ -8,7 +8,7 @@ import {
   TRADED_RESOURCES,
 } from './constants';
 import { computePeoplesBankNetWorth, getBankCubeAskPrice } from './bank';
-import { computeWaterDaysOfSupply, getTotalFood } from './people';
+import { computeWaterDaysOfSupply, getPantryFoodTotal, getTotalFood } from './people';
 import { computeNeedsAndSatisfaction } from './people';
 import { computeStaffing, makeSlotKey } from './production';
 import { getChainBuildingStatus, isChainTheme, slotTheme } from './chains';
@@ -264,17 +264,8 @@ export function advisorFoodDaysLeft(
   population: number,
   citizens: readonly Pick<Citizen, 'foodPantry'>[] = []
 ): number {
-  let pantry = 0;
-  for (const c of citizens) {
-    if (!c.foodPantry) continue;
-    for (const qty of Object.values(c.foodPantry)) {
-      if (typeof qty === 'number' && Number.isFinite(qty) && qty > 0) {
-        pantry += qty;
-      }
-    }
-  }
   return Math.floor(
-    (getTotalFood(warehouse) + pantry) /
+    (getTotalFood(warehouse) + getPantryFoodTotal(citizens)) /
       Math.max(1, population * FOOD_PER_PERSON_PER_DAY)
   );
 }

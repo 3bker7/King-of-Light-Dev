@@ -42,6 +42,23 @@ export function getTotalFood(warehouse: Warehouse): number {
   return FOOD_RESOURCES.reduce((sum, key) => sum + Math.max(0, warehouse[key] ?? 0), 0);
 }
 
+/** Families' bought pantry, eaten before the central warehouse.
+ *  Only finite positive quantities count; forged values are refused. */
+export function getPantryFoodTotal(
+  citizens: readonly Pick<Citizen, 'foodPantry'>[]
+): number {
+  let pantry = 0;
+  for (const c of citizens) {
+    if (!c.foodPantry) continue;
+    for (const qty of Object.values(c.foodPantry)) {
+      if (typeof qty === 'number' && Number.isFinite(qty) && qty > 0) {
+        pantry += qty;
+      }
+    }
+  }
+  return pantry;
+}
+
 /**
  * First-session fix S1: how many days the stored water lasts, computed
  * from the REAL flows — never a scripted day count.
