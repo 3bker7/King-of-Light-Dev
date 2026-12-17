@@ -1,6 +1,6 @@
 {
- "version": "V3.658",
- "digest": "8681f6549ccd0c1e37e801ece66b42681afe388f6bcb0bb35e848bd73c7d456e",
+ "version": "V3.659",
+ "digest": "e0fb0dfd48001eacf47bbee15a0e7299ee066245a0180328284e3aea7d2480f4",
  "files": [
   {
    "path": "index.html",
@@ -1132,7 +1132,7 @@
   },
   {
    "path": "src/game/monthlyProcessor.ts",
-   "sha256": "47532ef7705248b21a0db5abe896b23a5fb1e8e0f467366747ec270015d1e25b"
+   "sha256": "2e5922947ff0ccacced172516e2da1ac66ae2856fa753c6ade1f1bbb8f44e6c6"
   },
   {
    "path": "src/game/mortality.ts",
@@ -1224,7 +1224,7 @@
   },
   {
    "path": "src/game/personality.ts",
-   "sha256": "7ccb46e2a8994685b02bf474b76895916f46706c675434fd11d2a22d6b4d1541"
+   "sha256": "189c1e8a4dffd2de89293e7ab06c377e35ae330d13cb9353646000eb359233c0"
   },
   {
    "path": "src/game/placementOutcome.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "5fa360ded60691eafe59960ba429ef4cae2f1266643574fe660d1c909af2cef1"
+   "sha256": "571deebd12a6749c68dd960faeb8aab33286d8123a3ac5cc6c9bd63e903b699c"
   },
   {
    "path": "src/game/visas.ts",

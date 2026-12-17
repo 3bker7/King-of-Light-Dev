@@ -2753,7 +2753,7 @@ export function runMonthlyProcessor(
   // goods; a people's inner life does not pause for the king's
   // absence, and it must replay identically for identical saves.
   citizens = growSkillsForMonth(citizens, nextTotalMonths - 1, cubes);
-  citizens = runPeerContactsPass(citizens, cubes);
+  citizens = runPeerContactsPass(citizens, cubes, nextTotalMonths - 1);
   // Chain Step 5 (E5): with the learning flag on, the conversation
   // book is composed by the model adapter (live citizens -> model
   // snapshots -> generateConversation) over the same co-location

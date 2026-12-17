@@ -12,6 +12,7 @@ import type {
   PietyTrait,
   SociabilityTrait,
 } from './types';
+import { workingCitizenIds } from './workerCounts';
 
 export type {
   AmbitionTrait,
@@ -1022,18 +1023,23 @@ export function decayAffinities(citizens: Citizen[]): Citizen[] {
  */
 export function computeMonthlyContactDeltas(
   citizens: readonly Citizen[],
-  cubes?: readonly Cube[]
+  cubes?: readonly Cube[],
+  totalMonths?: number
 ): Map<string, number> {
   // V3.625: crew contact reads standing workplaces only — a
   // degraded stopped building seats nobody (no shift, V3.621),
   // and a demolished/repurposed seat is not work (V3.611 law).
+  // V3.659: registered seats only — a phantom-employer record, a
+  // crown claim on a private cube, a private second slot, the
+  // owner or his spouse seated as employee, a dead employer, or
+  // a minor holder attends no shift and gains no crew contact.
+  // Raw fallback only when the caller cannot supply cubes.
   const cubeById = cubes ? new Map(cubes.map((c) => [c.id, c])) : null;
-  const atStandingWork = (c: Citizen): boolean => {
-    if (!cubeById) return true;
-    const cube = c.jobCubeId !== null ? cubeById.get(c.jobCubeId) : undefined;
-    return !!cube && cube.owner === 'player' && !cube.degraded &&
-      ((c.jobSlot ?? 0) === 1 ? cube.secondThemeId : cube.themeId) === c.jobThemeId;
-  };
+  const working = cubes
+    ? workingCitizenIds(cubes, citizens, totalMonths)
+    : null;
+  const atStandingWork = (c: Citizen): boolean =>
+    working ? working.has(c.id) : true;
   // V3.640: venue contact reads standing leisure venues only — a
   // degraded stopped venue serves nobody (V3.559), and a
   // demolished or repurposed favourite is no meeting place.
@@ -1128,10 +1134,12 @@ export function computeMonthlyContactDeltas(
 /** The monthly peer pass: decay the unfed bonds, then apply real contact. */
 export function runPeerContactsPass(
   citizens: Citizen[],
-  cubes?: readonly Cube[]
+  cubes?: readonly Cube[],
+  totalMonths?: number
 ): Citizen[] {
   const decayed = decayAffinities(citizens);
-  return applyAffinityDeltas(decayed, computeMonthlyContactDeltas(decayed, cubes));
+  return applyAffinityDeltas(
+    decayed, computeMonthlyContactDeltas(decayed, cubes, totalMonths));
 }
 
 /**
