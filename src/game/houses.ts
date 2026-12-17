@@ -565,7 +565,9 @@ export function bourseHouseView(args: {
   let bestBid: number | null = null;
   if (phys) {
     for (const shop of args.facilities) {
-      if (shop.kind !== 'shop') continue;
+      // V3.567: a degraded shop is stopped — its shelf is no sell
+      // offer and its deficit no buy request.
+      if (shop.kind !== 'shop' || shop.degraded) continue;
       const stock = Math.max(0, Math.floor(shop.stock[good] ?? 0));
       const room = maxAdditionalUnits(shop.stock, good, SHOP_CAPACITY);
       const quote = brokerQuote({
@@ -575,7 +577,7 @@ export function bourseHouseView(args: {
         capacity: Math.max(1, stock + room),
         cashSilver: Math.max(0, args.cashSilverOf(shop.owner)),
         reputation: 50,
-        competitors: Math.max(0, args.facilities.filter((f) => f.kind === 'shop').length - 1),
+        competitors: Math.max(0, args.facilities.filter((f) => f.kind === 'shop' && !f.degraded).length - 1),
       });
       if (stock > 0) {
         offersQty += stock;

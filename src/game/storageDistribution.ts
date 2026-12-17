@@ -350,6 +350,8 @@ export interface StorageFacility {
   themeId: ThemeId;
   kind: 'shop' | 'warehouse';
   owner: OwnerSeat;
+  /** V3.567: maintenance-stopped — serves/buys/sells nothing. */
+  degraded?: boolean;
   row: number;
   col: number;
   stock: StockMap;
@@ -378,6 +380,7 @@ export function deriveStorageFacilities(
         key, cubeId: cube.id, slot, themeId,
         kind: themeId === 'warehouse_bldg' ? 'warehouse' : 'shop',
         owner: ownerSeatOfCube(cube),
+        degraded: Boolean(cube.degraded),
         row: cube.row, col: cube.col,
         stock: { ...(stores[key] ?? {}) },
       });
