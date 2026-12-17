@@ -142,7 +142,10 @@ export function computeWageMarket(
     return row;
   };
   for (const cube of cubes) {
-    if (cube.owner !== 'player') continue;
+    // V3.579: a degraded stopped building hires nobody (staffing
+    // excludes it, V3.576) — its posts are not standing seats and
+    // must not push the theme's wage factor up on phantom scarcity.
+    if (cube.owner !== 'player' || cube.degraded) continue;
     const slotThemes: Array<ThemeId | null> = [cube.themeId, cube.secondThemeId];
     for (const themeId of slotThemes) {
       if (!themeId) continue;
