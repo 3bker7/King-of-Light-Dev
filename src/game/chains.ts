@@ -4203,7 +4203,12 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
       if (!themeId) continue;
       const entry: SlotEntry = { cube, slot, themeId };
       if (isChainTheme(themeId)) chainSlots.push(entry);
-      if (themeId === 'shop' || themeId === 'grand_market') brokerSlots.push(entry);
+      // V3.562: the broker must be standing in the tick too, not
+      // only in the seed-fallback definition (V3.554) — a degraded
+      // shop sells nothing, so wheat/flour/bread legs, seed
+      // selection and the warehouse-seed fallback all treat it as
+      // absent and the legacy direct legs resume.
+      if (!cube.degraded && (themeId === 'shop' || themeId === 'grand_market')) brokerSlots.push(entry);
       if (isChainStoreTheme(themeId)) {
         storeSlots.push(entry);
         const byTheme = storeSlotsByTheme.get(themeId);
@@ -4806,6 +4811,9 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     for (const entry of storeSlots) {
       const goods = RESTOCK_GOODS[entry.themeId];
       if (!goods) continue;
+      // V3.562: never refill a stopped shop/venue — it sells
+      // nothing until maintenance is paid again.
+      if (entry.cube.degraded) continue;
       const destKey = makeSlotKey(entry.cube.id, entry.slot);
       const store = storeOf(destKey);
       const threshold = entry.themeId === 'restaurant' || entry.themeId === 'cafe' ? 6 : 12;
