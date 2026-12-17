@@ -94,8 +94,9 @@ const mkCitizen = (over: Partial<Citizen>): Citizen => ({
   check('F1: 25 months of practice is mastery (100)', skillLevelForPractice(25) === 100);
   check('F1: level is capped at 100 however long the practice', skillLevelForPractice(900) === 100);
 
-  const novice = mkCitizen({ id: 1 });
-  const master = mkCitizen({ id: 2, skills: { farm: 25 } });
+  // V3.632: pace crew are registered seats — adult, theme-matched.
+  const novice = mkCitizen({ id: 1, jobCubeId: 7, jobSlot: 0, jobThemeId: 'farm' });
+  const master = mkCitizen({ id: 2, skills: { farm: 25 }, jobCubeId: 7, jobSlot: 0, jobThemeId: 'farm' });
   check(
     'F1: zero practice means exactly the legacy pace (factor 1)',
     skillFactorForCitizen(novice, 'farm') === 1

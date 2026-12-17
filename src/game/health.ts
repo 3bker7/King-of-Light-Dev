@@ -617,11 +617,19 @@ export function combinedPaceFactorForWorkers(
   totalMonths: number,
   themeId?: ThemeId | null
 ): number {
-  if (workers.length === 0) return 1;
+  // V3.632: pace reads registered seats only — a child/minor job
+  // record, or one whose theme no longer matches the slot, is not
+  // crew (workerCounts law, V3.611) and bends no pace.
+  const crew = workers.filter(
+    (w) =>
+      ageYears(w, totalMonths) >= 18 &&
+      (!themeId || w.jobThemeId === themeId)
+  );
+  if (crew.length === 0) return 1;
   return (
-    livingFactorForWorkers(workers) *
-    healthFactorForWorkers(workers, totalMonths) *
-    skillFactorForWorkers(workers, themeId)
+    livingFactorForWorkers(crew) *
+    healthFactorForWorkers(crew, totalMonths) *
+    skillFactorForWorkers(crew, themeId)
   );
 }
 

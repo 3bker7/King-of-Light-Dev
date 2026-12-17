@@ -513,18 +513,6 @@ function SlotCard({
   // SAME factor the chain tick multiplies this slot's pace by
   // (skills.ts; exactly 1 at zero practice). Shown only while a crew
   // actually staffs the slot, so the number always has its cause.
-  const crewSkillFactor =
-    chainStatus && gameState
-      ? (() => {
-          const workers = gameState.citizens.filter(
-            (c) => c.jobCubeId === cube.id && (c.jobSlot ?? 0) === slot
-          );
-          return workers.length > 0
-            ? skillFactorForWorkers(workers, themeId)
-            : null;
-        })()
-      : null;
-
   const seaStats = themeId === 'sea' ? getSeaFishOutput(allCubes, cube) : null;
   // Citizen-profile fix (2026-12-05, sim finding S6c): the REAL workers
   // of this exact slot, read from the registry records the labor engine
@@ -545,6 +533,12 @@ function SlotCard({
           slot
         )
       : [];
+  // V3.632: crew skill reads the registered slot workers above,
+  // never raw job records (child/wrong-theme holders are not crew).
+  const crewSkillFactor =
+    chainStatus && slotWorkers.length > 0
+      ? skillFactorForWorkers(slotWorkers, themeId)
+      : null;
   const isCommercialVenue =
     themeId === 'shop' ||
     themeId === 'restaurant' ||

@@ -82,9 +82,13 @@ export function skillFactorForWorkers(
   themeId: ThemeId | null | undefined
 ): number {
   if (workers.length === 0 || !themeId) return 1;
+  // V3.632: a record whose theme no longer matches the slot is not
+  // crew — his practice in another trade bends no pace here.
+  const crew = workers.filter((w) => w.jobThemeId === themeId);
+  if (crew.length === 0) return 1;
   let sum = 0;
-  for (const w of workers) sum += skillFactorForCitizen(w, themeId);
-  return sum / workers.length;
+  for (const w of crew) sum += skillFactorForCitizen(w, themeId);
+  return sum / crew.length;
 }
 
 /**
