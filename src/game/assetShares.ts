@@ -140,9 +140,16 @@ export function pickShareManager(
 
 // ── The protected residence right (Halal Committee, file 3) ────────
 
+// V3.735: the right protects residents of a standing house
+// (either slot; a degraded house keeps its residents, V3.702
+// law). Holders alone on a plot with no house — an old save
+// whose last house was demolished before V3.699 refused it —
+// are no right at all: the plot must not stay unpledgeable,
+// its shares unsellable, or named «حق سكن محمي» over a farm.
 export function cubeHasResidenceRight(cube: Cube): boolean {
   const r = cube.residenceRight;
-  return !!r && (r.widowId !== null || r.minorIds.length > 0);
+  if (!r || (r.widowId === null && r.minorIds.length === 0)) return false;
+  return cube.themeId === 'house' || cube.secondThemeId === 'house';
 }
 
 /**
@@ -161,6 +168,13 @@ export function refreshResidenceRights(
   const next = cubes.map((cube) => {
     const r = cube.residenceRight;
     if (!r) return cube;
+    // V3.735: no house on the plot, no residence to protect —
+    // lapse and clear instead of keeping the right alive on a
+    // stale home record naming a farm/empty plot.
+    if (cube.themeId !== 'house' && cube.secondThemeId !== 'house') {
+      lapsedCubeIds.push(cube.id);
+      return { ...cube, residenceRight: null };
+    }
     let widowId = r.widowId;
     if (widowId !== null) {
       const w = byId.get(widowId);
