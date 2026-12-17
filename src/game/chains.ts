@@ -4394,7 +4394,12 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   }
 
   // Farms: wheat → nearest broker shop (V3.76; legacy: nearest mill), overflow → central warehouse.
+  // V3.564: the direct legs follow the dispatchFlow rule
+  // (V3.563) — a maintenance-stopped farm dispatches nothing and
+  // a stopped mill receives nothing it cannot grind; the
+  // surplus rides the warehouse overflow leg instead.
   for (const entry of chainSlotsByTheme.get('wheat_farm') ?? []) {
+    if (entry.cube.degraded) continue;
     const key = makeSlotKey(entry.cube.id, entry.slot);
     const store = storeOf(key);
     if (store.wheat <= 0) continue;
@@ -4403,7 +4408,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
     let remaining = Math.min(CARRY_BATCH, Math.max(0, store.wheat - seedReserve));
     const mills = (brokerSlots.length > 0
       ? brokerSlots
-      : [...(chainSlotsByTheme.get('mill') ?? [])]
+      : (chainSlotsByTheme.get('mill') ?? []).filter((e) => !e.cube.degraded)
     );
     sortByDistance(mills, entry.cube);
     for (const mill of mills) {
@@ -4421,13 +4426,14 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
 
   // Mills: flour → nearest broker shop (V3.76; legacy: nearest bakery), overflow → central warehouse.
   for (const entry of chainSlotsByTheme.get('mill') ?? []) {
+    if (entry.cube.degraded) continue;
     const key = makeSlotKey(entry.cube.id, entry.slot);
     const store = storeOf(key);
     if (store.flour <= 0) continue;
     let remaining = Math.min(CARRY_BATCH, store.flour);
     const bakeries = (brokerSlots.length > 0
       ? brokerSlots
-      : [...(chainSlotsByTheme.get('bakery') ?? [])]
+      : (chainSlotsByTheme.get('bakery') ?? []).filter((e) => !e.cube.degraded)
     );
     sortByDistance(bakeries, entry.cube);
     for (const bakery of bakeries) {
@@ -4446,6 +4452,7 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
   // Bakeries: bread → nearest broker shop shelf (V3.76: shops sell
   // bread to people); no shop standing = central warehouse (legacy).
   for (const entry of chainSlotsByTheme.get('bakery') ?? []) {
+    if (entry.cube.degraded) continue;
     const key = makeSlotKey(entry.cube.id, entry.slot);
     const store = storeOf(key);
     if (store.bread < BREAD_DISPATCH_MIN) continue;
