@@ -116,6 +116,9 @@ export interface FoodSourceState {
   working: boolean;
   /** First unstaffed food building, for a focus remedy. */
   idleCubeId: number | null;
+  /** A food building stands stopped by unpaid upkeep (degraded
+   *  produces nothing) and none is working. */
+  degraded: boolean;
 }
 
 export function foodSourceState(
@@ -127,20 +130,27 @@ export function foodSourceState(
   let exists = false;
   let working = false;
   let idleCubeId: number | null = null;
+  let degraded = false;
   for (const cube of cubes) {
     if (cube.owner !== 'player') continue;
     for (const slot of [0, 1] as const) {
       const themeId = slot === 0 ? cube.themeId : cube.secondThemeId;
       if (!themeId || !FOOD_SOURCE_THEME_IDS.includes(themeId)) continue;
       exists = true;
-      if (staffing.staffedSlots.has(makeSlotKey(cube.id, slot))) {
+      // A degraded building is stopped (production returns early):
+      // staffed or not, it feeds nobody and never silences the
+      // food warning.
+      if (cube.degraded) {
+        degraded = true;
+        if (idleCubeId === null) idleCubeId = cube.id;
+      } else if (staffing.staffedSlots.has(makeSlotKey(cube.id, slot))) {
         working = true;
       } else if (idleCubeId === null) {
         idleCubeId = cube.id;
       }
     }
   }
-  return { exists, working, idleCubeId };
+  return { exists, working, idleCubeId, degraded: degraded && !working };
 }
 
 export interface AdvisorCurrentState {
@@ -473,7 +483,9 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
     return step({
       id: 'food_source',
       titleAr: 'ابدأ من هنا: شغّل مصدر الطعام',
-      reasonAr: 'مصدر الطعام بلا عمال.\nافتحه وشوف مين يشتغل فيه.',
+      reasonAr: food.degraded
+        ? 'مصدر الطعام متوقف صيانة.\nافتحه وشوف الصيانة المطلوبة.'
+        : 'مصدر الطعام بلا عمال.\nافتحه وشوف مين يشتغل فيه.',
       buttonAr: 'افتح مصدر الطعام',
       action: { type: 'focus_cube', cubeId: food.idleCubeId },
     });
@@ -1577,14 +1589,16 @@ export function computeAdvisorBriefing(
       const daysLeft = advisorFoodDaysLeft(input.warehouse, input.population, input.citizens);
       lines.push({
         severity: daysLeft <= 3 ? 'critical' : 'high',
-        textAr: foodSource.exists
-          ? `مصدر طعام بلا عمال؛ المخزون ${daysLeft} أيام.`
-          : daysLeft <= 3
-            ? `لا مصدر طعام؛ المخزون ${daysLeft} أيام — ابنِ مزرعة.`
+        textAr: foodSource.degraded
+          ? `مصدر طعام متوقف صيانة؛ المخزون ${daysLeft} أيام.`
+          : foodSource.exists
+            ? `مصدر طعام بلا عمال؛ المخزون ${daysLeft} أيام.`
             : `لا مصدر طعام؛ المخزون ${daysLeft} أيام — ابنِ مزرعة.`,
-        action: foodSource.exists
-          ? { type: 'open_office', tab: 'labor' }
-          : { type: 'arm_theme', themeId: 'farm' },
+        action: foodSource.degraded && foodSource.idleCubeId !== null
+          ? { type: 'focus_cube', cubeId: foodSource.idleCubeId }
+          : foodSource.exists
+            ? { type: 'open_office', tab: 'labor' }
+            : { type: 'arm_theme', themeId: 'farm' },
       });
     }
     // First-session fix S1: the water lesson is a founding lesson in
@@ -2366,14 +2380,16 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
   if (!foodSource) {
     missing.push({
       severity: daysLeft <= 3 ? 'critical' : 'high',
-      textAr: foodSourceStateNow.exists
-        ? `مصدر طعام بلا عمال؛ المخزون ${daysLeft} أيام.`
-        : daysLeft <= 3
-          ? `لا مصدر طعام؛ المخزون ${daysLeft} أيام — ابنِ مزرعة.`
+      textAr: foodSourceStateNow.degraded
+        ? `مصدر طعام متوقف صيانة؛ المخزون ${daysLeft} أيام.`
+        : foodSourceStateNow.exists
+          ? `مصدر طعام بلا عمال؛ المخزون ${daysLeft} أيام.`
           : `لا مصدر طعام؛ المخزون ${daysLeft} أيام — ابنِ مزرعة.`,
-      action: foodSourceStateNow.exists
-        ? { type: 'open_office', tab: 'labor' }
-        : { type: 'arm_theme', themeId: 'farm' },
+      action: foodSourceStateNow.degraded && foodSourceStateNow.idleCubeId !== null
+        ? { type: 'focus_cube', cubeId: foodSourceStateNow.idleCubeId }
+        : foodSourceStateNow.exists
+          ? { type: 'open_office', tab: 'labor' }
+          : { type: 'arm_theme', themeId: 'farm' },
     });
   } else if (daysLeft <= 3) {
     missing.push({
