@@ -17,7 +17,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { SharesPanel } from './SharesPanel';
 import {
-  PEOPLE_FILTERS_AR, peopleHouseView, type PeopleFilter,
+  PEOPLE_FILTERS_AR, citizenHousingLabelAr, peopleHouseView, type PeopleFilter,
 } from '../game/houses';
 import { ADULT_AGE_YEARS, ageYears } from '../game/citizens';
 import { CHAIN_INTRO_CARDS } from '../game/chains';
@@ -1361,7 +1361,9 @@ export function PalaceOfficesOverlay({
                         </div>
                         <div className="text-[10px] font-bold text-[#6F5C43]">
                           {statusLabel} · أسرة #{c.householdId}
-                          {c.homeCubeId === null ? ' (بلا سكن)' : ''}
+                          {citizenHousingLabelAr(c, state.cubes) === 'عنده سكن'
+                            ? ''
+                            : ` (${citizenHousingLabelAr(c, state.cubes)})`}
                           {' · '}
                           <span
                             className={

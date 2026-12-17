@@ -14,6 +14,7 @@ import {
   type SatisfactionFixTarget,
 } from '../game/hudDetails';
 import { computeEmploymentCounts, workingCitizenIds } from '../game/workerCounts';
+import { citizenHousingLabelAr } from '../game/houses';
 import { citizenFoodNeedVarietyEffectView, foodWaterStockView } from '../game/needs';
 import { formatExactSilverAr, goldLedgerMovementBalanceReasonView } from '../game/goldLedgerView';
 import type { GameState } from '../game/types';
@@ -296,7 +297,7 @@ function PopulationBody({
                 <span>{c.name}</span>
                 <span className="text-[11px] text-[#8A7759]">
                   {citizenRegistryStatusAr(c, registeredIds, state.totalMonths, workingIds)} ·{' '}
-                  {c.homeCubeId !== null ? 'عنده سكن' : 'بلا سكن'}
+                  {citizenHousingLabelAr(c, state.cubes)}
                 </span>
               </button>
             </li>

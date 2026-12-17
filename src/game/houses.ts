@@ -71,6 +71,30 @@ export const PEOPLE_FILTERS_AR: Array<{ id: PeopleFilter; labelAr: string }> = [
   { id: 'owner', labelAr: 'يملك مشروعًا' },
 ];
 
+/** V3.704: housing label reads the standing building, not raw ids
+ *  (V3.702/V3.703 law) — a standing-hotel tenant is lodged, not
+ *  «بلا سكن»; a degraded hotel roofs nobody (V3.557); a stale home
+ *  id on a plot with no house is roofless. Degraded-house residents
+ *  keep their home (V3.600), so no degraded check there. */
+export function citizenHousingLabelAr(
+  citizen: Pick<Citizen, 'homeCubeId' | 'hotelCubeId'>,
+  cubes: readonly Cube[]
+): string {
+  const home = citizen.homeCubeId != null
+    ? cubes.find((c) => c.id === citizen.homeCubeId) : undefined;
+  if (
+    home?.owner === 'player' &&
+    (home.themeId === 'house' || home.secondThemeId === 'house')
+  ) return 'عنده سكن';
+  const hotel = citizen.hotelCubeId != null
+    ? cubes.find((c) => c.id === citizen.hotelCubeId) : undefined;
+  if (
+    hotel?.owner === 'player' && !hotel.degraded &&
+    (hotel.themeId === 'hotel' || hotel.secondThemeId === 'hotel')
+  ) return 'نازل بالفندق';
+  return 'بلا سكن';
+}
+
 export interface PeopleRow {
   citizen: Citizen;
   age: number;
@@ -147,7 +171,8 @@ export function peopleHouseView(
         return !registeredIds.has(row.citizen.id) && row.age >= ADULT_AGE_YEARS && row.age < 60;
       case 'retired': return row.age >= 60 && !registeredIds.has(row.citizen.id);
       case 'minor': return row.age < ADULT_AGE_YEARS;
-      case 'homeless': return row.citizen.homeCubeId === null;
+      case 'homeless':
+        return citizenHousingLabelAr(row.citizen, cubes) === 'بلا سكن';
       case 'owner': return row.ownedThemes.length > 0;
       default: return true;
     }
