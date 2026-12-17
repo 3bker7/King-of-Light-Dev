@@ -309,6 +309,7 @@ export const CURATED = [
   'tests/v3491-personal-satisfaction-individual-test.ts',
   'tests/v3492-prayer-agent-walk-test.ts',
   'tests/v3493-prayer-reroute-mood-offices-test.ts',
+  'tests/v3494-advisor-bourse-lines-under-12-test.ts',
 ];
 
 function allLegacy() {

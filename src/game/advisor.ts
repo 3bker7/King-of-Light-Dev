@@ -251,7 +251,7 @@ export function satisfactionCauseLine(input: {
         : { type: 'none' };
   return {
     severity: input.satisfaction < 50 ? 'high' : 'medium',
-    textAr: `رضا الشعب ${input.satisfaction} — أكبر سبب نازل بيه: ${worst.labelAr} (${worst.score} من 100). ${worst.reasonAr} الحل: ${worst.adviceAr}`,
+    textAr: `رضا الشعب ${input.satisfaction} — أكبر سبب نازل\nبيه: ${worst.labelAr} (${worst.score} من 100). ${worst.reasonAr} الحل:\n${worst.adviceAr}`,
     action,
   };
 }
@@ -365,7 +365,7 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
     return step({
       id: 'water',
       titleAr: 'ابدأ من هنا: ابنِ بئرًا',
-      reasonAr: `الماء المخزون يكفي ${Math.max(0, Math.floor(waterDays))} يوم بس — البئر قبل ما يعطش الناس.`,
+      reasonAr: `الماء المخزون يكفي ${Math.max(0, Math.floor(waterDays))} يوم بس —\nالبئر قبل ما يعطش الناس.`,
       buttonAr: 'ابنِ بئرًا',
       action: { type: 'arm_theme', themeId: 'well' },
     });
@@ -375,7 +375,7 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
     return step({
       id: 'food_source',
       titleAr: 'ابدأ من هنا: ابنِ مزرعة',
-      reasonAr: 'لا مصدر طعام بعد — المزرعة هي أول خطوة عشان الناس تأكل.',
+      reasonAr: 'لا مصدر طعام بعد.\nالمزرعة أول خطوة عشان الناس تأكل.',
       buttonAr: 'ابنِ مزرعة',
       action: { type: 'arm_theme', themeId: 'farm' },
     });
@@ -384,7 +384,7 @@ export function deriveFirstStep(state: GameState, playerLevel = 1): FirstStep {
     return step({
       id: 'food_source',
       titleAr: 'ابدأ من هنا: شغّل مصدر الطعام',
-      reasonAr: 'مصدر الطعام موجود لكنه بلا عمال — افتحه وشوف مين يشتغل فيه.',
+      reasonAr: 'مصدر الطعام بلا عمال.\nافتحه وشوف مين يشتغل فيه.',
       buttonAr: 'افتح مصدر الطعام',
       action: { type: 'focus_cube', cubeId: food.idleCubeId },
     });
@@ -650,7 +650,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
       const resLabel = STRINGS.resources[surplus.resource] ?? surplus.resource;
       return {
         dataAr,
-        recommendationAr: `بِع حتى ${surplus.surplusQty} من فائض ${resLabel} في البورصة لتغطية القسط (المخزون ${surplus.qty}، ويبقى احتياطي ${surplus.reserve})`,
+        recommendationAr: `بِع حتى ${surplus.surplusQty} من فائض ${resLabel} في\nالبورصة لتغطية القسط (المخزون ${surplus.qty}، ويبقى\nاحتياطي ${surplus.reserve})`,
         action: { type: 'open_bourse' },
         remedies: [{ labelAr: 'في البورصة', action: { type: 'open_bourse' } }],
         resolved: false,
@@ -689,7 +689,7 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
     if (unburied > 0 && !hasCemetery) {
       return {
         dataAr: `إجمالي الوفيات في السجل الأبدي: ${totalDeceased} · تركات محفوظة: ${heldEstates} ذهب`,
-        recommendationAr: `ابنِ مقبرة (${unburied} متوفى بلا قبر) ليُدفن موتاك بكرامة — ثم اطّلع على تبويب السجل الأبدي`,
+        recommendationAr: `ابنِ مقبرة (${unburied} متوفى بلا قبر) ليُدفن\nموتاك بكرامة — ثم اطّلع على تبويب\nالسجل الأبدي`,
         action: { type: 'arm_theme', themeId: 'cemetery' },
         remedies: [buildThemeRemedy('cemetery')],
         resolved: false,
@@ -996,8 +996,8 @@ export function computeAdvisorBriefing(
       severity: 'critical',
       textAr:
         input.arrears >= 500
-          ? `متأخرات رواتب متراكمة: ${input.arrears} ذهب — كل شهر بلا سداد يزيد خفض رضا الشعب`
-          : `متأخرات رواتب ${input.arrears} ذهب — تخفض رضا الشعب كل شهر حتى تُسدَّد`,
+          ? `متأخرات رواتب متراكمة: ${input.arrears} ذهب — كل\nشهر بلا سداد يزيد خفض رضا الشعب`
+          : `متأخرات رواتب ${input.arrears} ذهب — تخفض رضا\nالشعب كل شهر حتى تُسدَّد`,
       action: { type: 'none' },
     });
   }
@@ -1023,8 +1023,8 @@ export function computeAdvisorBriefing(
         severity: 'high',
         textAr:
           input.salaryMode === 'monthly'
-            ? `رواتب الشهر القادم المتوقعة ${projected.due} ذهب لطاقم من ${projected.workers} عاملاً — تتجاوز ربع مواردك المتاحة (الخزينة ${input.gold} + قصر الشعب ${input.palaceGold ?? 0})`
-            : `رواتب الشهر القادم المتوقعة ${projected.due} ذهب لطاقم من ${projected.workers} عاملاً تُدفع يومياً — تتجاوز ربع مواردك المتاحة (الخزينة ${input.gold} + قصر الشعب ${input.palaceGold ?? 0})`,
+            ? `رواتب الشهر القادم المتوقعة ${projected.due} ذهب لطاقم\nمن ${projected.workers} عاملاً — تتجاوز ربع مواردك\nالمتاحة (الخزينة ${input.gold} + قصر الشعب ${input.palaceGold ?? 0}\n)`
+            : `رواتب الشهر القادم المتوقعة ${projected.due} ذهب لطاقم\nمن ${projected.workers} عاملاً تُدفع يومياً — تتجاوز\nربع مواردك المتاحة (الخزينة ${input.gold} + قصر\nالشعب ${input.palaceGold ?? 0})`,
         action: { type: 'none' },
       });
     }
@@ -1054,7 +1054,7 @@ export function computeAdvisorBriefing(
     const audit = auditDependenceNetwork(buildDependenceEdges(input.cubes, input.supplyContracts ?? []));
     lines.push({ severity: audit.singlePointOfFailure ? 'high' : 'info', textAr: describeDependenceAr(audit), action: { type: 'none' } });
     const justice = judgeJusticeStop({ arrearsGold: input.arrears, seatCaptureShare: seatCaptureShare(input.cubes), informationCaptureShare: 0, classImpoverished: false });
-    if (justice.stop) lines.push({ severity: 'high', textAr: `شرط عدالة موقِف: ${justice.reasonsAr.join('، ')} — الاختلاف لا يُحفظ بظلم، وهذا يُصلح قبل أي احتفال بالتميز.`, action: { type: 'none' } });
+    if (justice.stop) lines.push({ severity: 'high', textAr: `شرط عدالة موقِف: ${justice.reasonsAr.join('، ')} — الاختلاف لا\nيُحفظ بظلم، وهذا يُصلح قبل أي احتفال\nبالتميز.`, action: { type: 'none' } });
   }
 
   // 2. active loan && missedCount >= 2 -> critical
@@ -1081,13 +1081,13 @@ export function computeAdvisorBriefing(
     if (istisna.status === 'frozen') {
       lines.push({
         severity: 'critical',
-        textAr: `استصناع البناء مجمّد: ثمن مؤجل متبقٍّ ${istisnaOutstanding(istisna)} ذهب وأقساط مؤجلة ${istisna.deferredDue} ذهب — الثمن ثابت لا يزيد بالتأخير، وسداد الأقساط يعيد الاستصناع`,
+        textAr: `استصناع البناء مجمّد: ثمن مؤجل متبقٍّ ${istisnaOutstanding(istisna)}\n ذهب وأقساط مؤجلة ${istisna.deferredDue} ذهب — الثمن\nثابت لا يزيد بالتأخير، وسداد الأقساط يعيد\nالاستصناع`,
         action: { type: 'open_bank' },
       });
     } else if (istisna.status === 'active' && istisna.deferredDue > 0) {
       lines.push({
         severity: 'high',
-        textAr: `أقساط استصناع مؤجلة ${istisna.deferredDue} ذهب من ثمن ${istisna.repayable} ذهب — الإنظار واجب عند العسر والثمن لا ينمو بالتأجيل`,
+        textAr: `أقساط استصناع مؤجلة ${istisna.deferredDue} ذهب من ثمن\n${istisna.repayable} ذهب — الإنظار واجب عند العسر\nوالثمن لا ينمو بالتأجيل`,
         action: { type: 'open_bank' },
       });
     } else if (
@@ -1112,8 +1112,8 @@ export function computeAdvisorBriefing(
           severity: 'medium',
           textAr:
             istisna.status === 'ready'
-              ? `الخزينة ${input.gold} ذهب لا تكفي البناء — استصناع البناء جاهز: بنك الشعب يستصنع حتى ${capacity} ذهب بربح معلن (حاليًا ${marginPct}٪ يُحتسب مبلغًا معلومًا عند التعاقد)`
-              : `الخزينة ${input.gold} ذهب لا تكفي البناء — بنك الشعب يستطيع استصناع مبانٍ حتى ${capacity} ذهب بربح معلن (حاليًا ${marginPct}٪) ويبيعها لك بثمن مؤجل: فعّل استصناع البناء من البنك`,
+              ? `الخزينة ${input.gold} ذهب لا تكفي البناء —\nاستصناع البناء جاهز: بنك الشعب يستصنع حتى\n${capacity} ذهب بربح معلن (حاليًا ${marginPct}٪\nيُحتسب مبلغًا معلومًا عند التعاقد)`
+              : `الخزينة ${input.gold} ذهب لا تكفي البناء —\nبنك الشعب يستطيع استصناع مبانٍ حتى ${capacity}\n ذهب بربح معلن (حاليًا ${marginPct}٪) ويبيعها\nلك بثمن مؤجل: فعّل استصناع البناء من\nالبنك`,
           action: { type: 'open_bank' },
         });
       }
@@ -1131,7 +1131,7 @@ export function computeAdvisorBriefing(
         const palace = input.cubes.find((c) => c.themeId === 'palace');
         lines.push({
           severity: 'high',
-          textAr: `أهلية الاستصناع: متأخرات أجور ${input.arrears} ذهب تمنع أي تمويل جديد حتى تُسدَّد — سجلّك النظيف شرط البنك الأول`,
+          textAr: `أهلية الاستصناع: متأخرات أجور ${input.arrears} ذهب تمنع\nأي تمويل جديد حتى تُسدَّد — سجلّك\nالنظيف شرط البنك الأول`,
           action: palace
             ? { type: 'focus_cube', cubeId: palace.id }
             : { type: 'open_bank' },
@@ -1139,7 +1139,7 @@ export function computeAdvisorBriefing(
       } else if (istisnaIncomeBaseline(input.lastMonthStats) <= 0) {
         lines.push({
           severity: 'medium',
-          textAr: 'أهلية الاستصناع: لا دخل مسجلًا للمملكة بعد — البنك يشترط إثبات دخل شهر كامل قبل أول تمويل',
+          textAr: 'أهلية الاستصناع: لا دخل مسجلًا بعد.\nالبنك يشترط دخل شهر كامل\nقبل أول تمويل.',
           action: { type: 'open_bank' },
         });
       } else {
@@ -1154,7 +1154,7 @@ export function computeAdvisorBriefing(
         if (Number.isFinite(tierCap) && tierCap < potential) {
           lines.push({
             severity: 'medium',
-            textAr: `أهلية الاستصناع: سقف سجل سدادك الحالي ${tierCap} ذهب (${istisna.settledContracts} عقدًا مسددًا بالكامل) — كل سداد كامل يرفع سقفك`,
+            textAr: `أهلية الاستصناع: سقف سجل سدادك الحالي ${tierCap}\n ذهب (${istisna.settledContracts} عقدًا مسددًا بالكامل) — كل\nسداد كامل يرفع سقفك`,
             action: { type: 'open_bank' },
           });
         }
@@ -1251,7 +1251,7 @@ export function computeAdvisorBriefing(
       severity: 'positive',
       textAr:
         input.gold > 8000
-          ? `ذهب الخزينة يفيض (${input.gold}) — استثمره في التوسع قبل أن يأكله الغلاء`
+          ? `ذهب الخزينة يفيض (${input.gold}) — استثمره في\nالتوسع قبل أن يأكله الغلاء`
           : `الخزينة ممتلئة (${input.gold}) — التوسع أو سداد المستقبل أرخص الآن`,
       action: { type: 'none' },
     });
@@ -1327,7 +1327,7 @@ export function computeAdvisorBriefing(
     if (crownUpkeep > available) {
       lines.push({
         severity: 'high',
-        textAr: `صيانة مباني التاج الشهر القادم ${crownUpkeep} ذهب تتجاوز الخزينة وقصر الشعب معًا (${Math.round(available * 100) / 100}) — مبانٍ ستتدهور إن لم يتوفر المال`,
+        textAr: `صيانة مباني التاج الشهر القادم ${crownUpkeep} ذهب\nتتجاوز الخزينة وقصر الشعب معًا (${Math.round(available * 100) / 100}) — مبانٍ ستتدهور إن\nلم يتوفر المال`,
         action: { type: 'none' },
       });
     } else if (
@@ -1337,7 +1337,7 @@ export function computeAdvisorBriefing(
     ) {
       lines.push({
         severity: 'medium',
-        textAr: `عجزت الخزينة عن صيانة الشهر الماضي كاملة (${stats.upkeepPaid} من ${stats.upkeepDue}) — مبانٍ متدهورة تنتظر الدفع`,
+        textAr: `عجزت الخزينة عن صيانة الشهر الماضي كاملة\n(${stats.upkeepPaid} من ${stats.upkeepDue}) — مبانٍ متدهورة\nتنتظر الدفع`,
         action: { type: 'none' },
       });
     }
@@ -1356,7 +1356,7 @@ export function computeAdvisorBriefing(
           severity: 'high',
           textAr:
             unemployedShare >= 0.5
-              ? `أكثر من نصف الشعب بلا عمل: ${dist.unemployed} من ${totalCitizens} — ابنِ مشاريع تشغّلهم`
+              ? `أكثر من نصف الشعب بلا عمل: ${dist.unemployed}\n من ${totalCitizens} — ابنِ مشاريع تشغّلهم`
               : `البطالة تضرب المملكة: ${dist.unemployed} من ${totalCitizens} بلا عمل ولا مشروع`,
           action: { type: 'none' },
         });
@@ -1393,13 +1393,13 @@ export function computeAdvisorBriefing(
     if ((stats.diseaseDeaths ?? 0) > 0) {
       lines.push({
         severity: 'critical',
-        textAr: `مات ${stats.diseaseDeaths} من الشعب بمرض هذا الشهر — المرض المهمل يقتل، والعيادة بدوائها وطبيبها هي الجواب`,
+        textAr: `مات ${stats.diseaseDeaths} من الشعب بمرض هذا الشهر\n— المرض المهمل يقتل، والعيادة بدوائها وطبيبها\nهي الجواب`,
         action: { type: 'none' },
       });
     } else if (sick >= 1 && !clinicBuilt) {
       lines.push({
         severity: 'high',
-        textAr: `${sick} مرضى في المملكة ولا عيادة فيها — ابنِ عيادة قبل أن يتحول المرض إلى وفيات`,
+        textAr: `${sick} مرضى في المملكة ولا عيادة فيها\n— ابنِ عيادة قبل أن يتحول المرض\nإلى وفيات`,
         action: { type: 'none' },
       });
     } else if (sick >= 1 && clinicBuilt && !doctorWorking) {
@@ -1484,10 +1484,10 @@ export function computeAdvisorBriefing(
       lines.push({
         severity: daysLeft <= 3 ? 'critical' : 'high',
         textAr: foodSource.exists
-          ? `مصدر الطعام موجود لكنه بلا عمال — لا ينتج شيئاً، والمخزون يكفي ${daysLeft} أيام. شغّله من مكتب العمل`
+          ? `مصدر الطعام موجود لكنه بلا عمال —\nلا ينتج شيئاً، والمخزون يكفي ${daysLeft} أيام.\nشغّله من مكتب العمل`
           : daysLeft <= 3
-            ? `لا مصدر طعام بعد — المخزون يكفي ${daysLeft} أيام فقط. مهمتك الأولى: ابنِ مزرعة أو بحراً`
-            : `لا مصدر طعام بعد — المخزون يكفي ${daysLeft} أيام. ابنِ مزرعة أو بحراً قبل أن ينفد`,
+            ? `لا مصدر طعام بعد — المخزون يكفي\n${daysLeft} أيام فقط. مهمتك الأولى: ابنِ مزرعة\nأو بحراً`
+            : `لا مصدر طعام بعد — المخزون يكفي\n${daysLeft} أيام. ابنِ مزرعة أو بحراً قبل\nأن ينفد`,
         action: foodSource.exists
           ? { type: 'open_office', tab: 'labor' }
           : { type: 'arm_theme', themeId: 'farm' },
@@ -1517,14 +1517,14 @@ export function computeAdvisorBriefing(
           severity: waterDays < 2 ? 'critical' : 'high',
           textAr:
             waterDays < 1
-              ? 'الماء يكفي أقل من يوم! ابنِ بئراً الآن حتى لا يعطش الشعب — والمزرعة نفسها تشرب من المخزون'
-              : `الماء يكفي ${Math.floor(waterDays)} أيام فقط — ابنِ بئراً قبل أن يعطش الشعب`,
+              ? 'الماء يكفي أقل من يوم!\nابنِ بئراً الآن حتى لا يعطش الشعب\nالمزرعة نفسها تشرب من المخزون'
+              : `الماء يكفي ${Math.floor(waterDays)} أيام فقط — ابنِ\nبئراً قبل أن يعطش الشعب`,
           action: { type: 'arm_theme', themeId: 'well' },
         });
       } else if (hasFoodSource) {
         lines.push({
           severity: 'medium',
-          textAr: 'الطعام بدأ يتدفق — الدرس التالي: ابنِ بئراً حتى لا يعطش الشعب',
+          textAr: 'الطعام بدأ يتدفق.\nالدرس التالي: ابنِ بئراً\nحتى لا يعطش الشعب',
           action: { type: 'arm_theme', themeId: 'well' },
         });
       }
@@ -1546,7 +1546,7 @@ export function computeAdvisorBriefing(
         severity: 'high',
         textAr:
           (input.lastMonthStats.unburiedGraves ?? 0) > 30
-            ? `الموتى يتراكمون بلا دفن: ${input.lastMonthStats.unburiedGraves} قبراً — ابنِ مقبرة تليق بموتى المملكة`
+            ? `الموتى يتراكمون بلا دفن: ${input.lastMonthStats.unburiedGraves} قبراً —\nابنِ مقبرة تليق بموتى المملكة`
             : `${input.lastMonthStats.unburiedGraves} قبراً بلا دفن — ابنِ مقبرة تليق بموتى المملكة`,
         action: { type: 'arm_theme', themeId: 'cemetery' },
       });
@@ -1567,7 +1567,7 @@ export function computeAdvisorBriefing(
       const total = entries.reduce((a, [, n]) => a + n, 0);
       lines.push({
         severity: 'medium',
-        textAr: `${total} أسرة لم تجد احتياجها المحدد الشهر الماضي (${entries.map(([g, n]) => `${g}: ${n}`).join('، ')}) — التخصص المحلي أو الاستيراد يغطيه، والبديل موجود فلا رهينة`,
+        textAr: `${total} أسرة لم تجد احتياجها المحدد الشهر الماضي (${entries.map(([g, n]) => `${g}: ${n}`).join('، ')}) — التخصص المحلي أو الاستيراد\nيغطيه، والبديل موجود فلا رهينة`,
         action: { type: 'none' },
       });
     }
@@ -1576,31 +1576,31 @@ export function computeAdvisorBriefing(
   if ((input.lastMonthStats.humanNeedGroupBuys ?? 0) > 0) {
     lines.push({
       severity: 'info',
-      textAr: `${input.lastMonthStats.humanNeedGroupBuys} شراء تعاوني جماعي الشهر الماضي بسعر جملة محدود ضد الغلاء — العسل لاستعداد الأسرة، التمر لطاقة العمل، البروتين مع النشاط للعضلات، الشاي ليقظة التعلم، الصوف لحضور اجتماعي وفرصة زواج`,
+      textAr: `${input.lastMonthStats.humanNeedGroupBuys} شراء تعاوني جماعي الشهر الماضي بسعر\nجملة محدود ضد الغلاء — العسل لاستعداد\nالأسرة، التمر لطاقة العمل، البروتين مع النشاط\nللعضلات، الشاي ليقظة التعلم، الصوف لحضور اجتماعي\nوفرصة زواج`,
       action: { type: 'none' },
     });
   }
   if ((input.lastMonthStats.humanNeedObserved ?? 0) > 0) {
     lines.push({ severity: 'info',
-      textAr: `طلب حقيقي الشهر الماضي: ${input.lastMonthStats.humanNeedObserved} أسرة طلبت احتياجًا محددًا، وصل واستهلك ${input.lastMonthStats.humanNeedDelivered ?? 0}، اختار البديل ${input.lastMonthStats.humanNeedSubstituteBought ?? 0}، ورجعت بقايا الاستهلاك ${input.lastMonthStats.humanNeedCompostSeeds ?? 0} بذرة سماد وحلقات رماد وخردة وكسر وإصلاح وتغليف ${Object.entries(input.lastMonthStats.humanNeedLoopReturns ?? {}).map(([g,n])=>`${g}:${n}`).join('، ') || 'لا شيء بعد'} للمخزن بفقد كتلة لا خلق مادة`,
+      textAr: `طلب حقيقي الشهر الماضي: ${input.lastMonthStats.humanNeedObserved} أسرة طلبت\nاحتياجًا محددًا، وصل واستهلك ${input.lastMonthStats.humanNeedDelivered ?? 0}، اختار\nالبديل ${input.lastMonthStats.humanNeedSubstituteBought ?? 0}، ورجعت بقايا الاستهلاك ${input.lastMonthStats.humanNeedCompostSeeds ?? 0}\n بذرة سماد وحلقات رماد وخردة وكسر وإصلاح\nوتغليف ${Object.entries(input.lastMonthStats.humanNeedLoopReturns ?? {}).map(([g,n])=>`${g}:${n}`).join('، ') || 'لا شيء بعد'} للمخزن\nبفقد كتلة لا خلق مادة`,
       action: { type: 'none' } });
   }
   if ((input.lastMonthStats.humanNeedWheelShare ?? 0) > 0) {
     lines.push({ severity: 'info',
-      textAr: `عجلة الإنتاج: ${Math.round((input.lastMonthStats.humanNeedWheelShare ?? 0) * 100)}% من طلب المنتجات المتخصصة طلب حقيقي متكرر مسجل (احتياج أسرة + مدخل إنتاج وصيانة بعقود ضمان فضة) — ليست كماليات بلا ضمان، والبدائل تمنع احتكار مورد واحد`,
+      textAr: `عجلة الإنتاج: ${Math.round((input.lastMonthStats.humanNeedWheelShare ?? 0) * 100)}% من طلب المنتجات\nالمتخصصة طلب حقيقي متكرر مسجل (احتياج أسرة\n+ مدخل إنتاج وصيانة بعقود ضمان فضة)\n— ليست كماليات بلا ضمان، والبدائل تمنع\nاحتكار مورد واحد`,
       action: { type: 'none' } });
   }
   if ((input.lastMonthStats.toolRepairsUnmet ?? 0) > 0) {
     lines.push({
       severity: 'medium',
-      textAr: `${input.lastMonthStats.toolRepairsUnmet} صيانة عدّة لم تُنجز الشهر الماضي — أماكن العمل تعمل بعدّة بالية؛ الحدادون والنجارون المتاحون لا يكفون الطلب`,
+      textAr: `${input.lastMonthStats.toolRepairsUnmet} صيانة عدّة لم تُنجز الشهر الماضي\n— أماكن العمل تعمل بعدّة بالية؛ الحدادون\nوالنجارون المتاحون لا يكفون الطلب`,
       action: { type: 'arm_theme', themeId: 'blacksmith' },
     });
   }
   if ((input.lastMonthStats.toolConsumablesUnmet ?? 0) > 0) {
     lines.push({
       severity: 'medium',
-      textAr: `${input.lastMonthStats.toolConsumablesUnmet} عدّة مستهلكة لم تجد مخزون أدوات الشهر الماضي — مخزن المملكة فارغ من الأدوات`,
+      textAr: `${input.lastMonthStats.toolConsumablesUnmet} عدّة مستهلكة لم تجد مخزون أدوات\nالشهر الماضي — مخزن المملكة فارغ من\nالأدوات`,
       action: { type: 'arm_theme', themeId: 'workshop' },
     });
   }
@@ -2101,7 +2101,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       severity: unpaid > 0 ? 'high' : 'info',
       textAr:
         unpaid > 0
-          ? `رواتب اليوم: دُفع ${input.wagePaidGold} ذهب لـ${input.wageWorkers} عاملاً — وبقي ${unpaid} ذهب متأخرات جديدة`
+          ? `رواتب اليوم: دُفع ${input.wagePaidGold} ذهب لـ${input.wageWorkers} عاملاً\n— وبقي ${unpaid} ذهب متأخرات جديدة`
           : `رواتب اليوم: دُفع ${input.wagePaidGold} ذهب لـ${input.wageWorkers} عاملاً`,
       action: { type: 'none' },
     });
@@ -2188,7 +2188,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       severity: housingQueue.length >= 5 ? 'high' : 'medium',
       textAr:
         oldestWaiting > 0
-          ? `طابور الإسكان: ${housingQueue.length} أسرة تنتظر بيتاً — أقدم انتظار ${oldestWaiting} شهر — ابنِ بيتاً لكل أسرة`
+          ? `طابور الإسكان: ${housingQueue.length} أسرة تنتظر بيتاً —\nأقدم انتظار ${oldestWaiting} شهر — ابنِ بيتاً\nلكل أسرة`
           : `طابور الإسكان: ${housingQueue.length} أسرة تنتظر بيتاً — ابنِ بيتاً لكل أسرة`,
       action: { type: 'arm_theme', themeId: 'house' },
     });
@@ -2274,10 +2274,10 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     missing.push({
       severity: daysLeft <= 3 ? 'critical' : 'high',
       textAr: foodSourceStateNow.exists
-        ? `مصدر الطعام موجود لكنه بلا عمال — لا ينتج شيئاً، والمخزون يكفي ${daysLeft} أيام — شغّله من مكتب العمل`
+        ? `مصدر الطعام موجود لكنه بلا عمال —\nلا ينتج شيئاً، والمخزون يكفي ${daysLeft} أيام\n— شغّله من مكتب العمل`
         : daysLeft <= 3
-          ? `لا مصدر طعام بعد — المخزون يكفي ${daysLeft} أيام فقط — ابنِ مزرعة أو بحراً`
-          : `لا مصدر طعام بعد — المخزون يكفي ${daysLeft} أيام — ابنِ مزرعة أو بحراً`,
+          ? `لا مصدر طعام بعد — المخزون يكفي\n${daysLeft} أيام فقط — ابنِ مزرعة أو\nبحراً`
+          : `لا مصدر طعام بعد — المخزون يكفي\n${daysLeft} أيام — ابنِ مزرعة أو بحراً`,
       action: foodSourceStateNow.exists
         ? { type: 'open_office', tab: 'labor' }
         : { type: 'arm_theme', themeId: 'farm' },
@@ -2285,7 +2285,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
   } else if (daysLeft <= 3) {
     missing.push({
       severity: 'high',
-      textAr: `مخزون الطعام يكفي ${daysLeft} أيام فقط — ابنِ مزرعة قبل أن ينفد`,
+      textAr: `مخزون الطعام يكفي ${daysLeft} أيام فقط —\nابنِ مزرعة قبل أن ينفد`,
       action: { type: 'arm_theme', themeId: 'farm' },
     });
   }
@@ -2305,8 +2305,8 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
         severity: waterDays < 2 ? 'critical' : 'high',
         textAr:
           waterDays < 1
-            ? 'الماء يكفي أقل من يوم! ابنِ بئراً الآن حتى لا يعطش الشعب'
-            : `الماء يكفي ${Math.floor(waterDays)} أيام فقط — ابنِ بئراً قبل أن يعطش الشعب`,
+            ? 'الماء يكفي أقل من يوم!\nابنِ بئراً الآن حتى لا يعطش الشعب.'
+            : `الماء يكفي ${Math.floor(waterDays)} أيام فقط — ابنِ\nبئراً قبل أن يعطش الشعب`,
         action: { type: 'arm_theme', themeId: 'well' },
       });
     }
@@ -2315,7 +2315,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
   if (input.pendingArrivals > 0) {
     missing.push({
       severity: 'medium',
-      textAr: `مخيم الوصول ممتلئ — ${input.pendingArrivals} قادم ينتظر بيتاً — ابنِ بيتاً لكل أسرة`,
+      textAr: `مخيم الوصول ممتلئ — ${input.pendingArrivals} قادم ينتظر\nبيتاً — ابنِ بيتاً لكل أسرة`,
       action: { type: 'arm_theme', themeId: 'house' },
     });
   }
@@ -2384,7 +2384,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
           severity: 'high',
           textAr:
             unburied > 30
-              ? `الموتى يتراكمون بلا دفن حالياً: ${unburied} قبراً — ابنِ مقبرة تليق بموتى المملكة`
+              ? `الموتى يتراكمون بلا دفن حالياً: ${unburied} قبراً\n— ابنِ مقبرة تليق بموتى المملكة`
               : `${unburied} قبراً بلا دفن حالياً — ابنِ مقبرة تليق بموتى المملكة`,
           action: { type: 'arm_theme', themeId: 'cemetery' },
         });
@@ -2443,7 +2443,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     if (projected.workers > 0 && projected.due > available / 4) {
       guidance.push({
         severity: 'high',
-        textAr: `رواتب الشهر القادم المتوقعة ${projected.due} ذهب لطاقم من ${projected.workers} عاملاً — تتجاوز ربع مواردك المتاحة (الخزينة ${input.gold} + قصر الشعب ${input.palaceGold})`,
+        textAr: `رواتب الشهر القادم المتوقعة ${projected.due} ذهب لطاقم\nمن ${projected.workers} عاملاً — تتجاوز ربع مواردك\nالمتاحة (الخزينة ${input.gold} + قصر الشعب ${input.palaceGold}\n)`,
         action: { type: 'none' },
       });
     }
@@ -2453,13 +2453,13 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     if (istisna.status === 'frozen') {
       guidance.push({
         severity: 'critical',
-        textAr: `استصناع البناء مجمّد: ثمن مؤجل متبقٍّ ${istisnaOutstanding(istisna)} ذهب وأقساط مؤجلة ${istisna.deferredDue} ذهب — سداد الأقساط يعيد الاستصناع`,
+        textAr: `استصناع البناء مجمّد: ثمن مؤجل متبقٍّ ${istisnaOutstanding(istisna)}\n ذهب وأقساط مؤجلة ${istisna.deferredDue} ذهب — سداد\nالأقساط يعيد الاستصناع`,
         action: { type: 'open_bank' },
       });
     } else if (istisna.status === 'active' && istisna.deferredDue > 0) {
       guidance.push({
         severity: 'high',
-        textAr: `أقساط استصناع مؤجلة ${istisna.deferredDue} ذهب من ثمن ${istisna.repayable} ذهب — الثمن لا ينمو بالتأجيل`,
+        textAr: `أقساط استصناع مؤجلة ${istisna.deferredDue} ذهب من ثمن\n${istisna.repayable} ذهب — الثمن لا ينمو بالتأجيل`,
         action: { type: 'open_bank' },
       });
     }
@@ -2495,7 +2495,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
     if (crownUpkeep > available) {
       guidance.push({
         severity: 'high',
-        textAr: `صيانة مباني التاج الشهر القادم ${crownUpkeep} ذهب تتجاوز الخزينة وقصر الشعب معًا (${Math.round(available * 100) / 100}) — مبانٍ ستتدهور إن لم يتوفر المال`,
+        textAr: `صيانة مباني التاج الشهر القادم ${crownUpkeep} ذهب\nتتجاوز الخزينة وقصر الشعب معًا (${Math.round(available * 100) / 100}) — مبانٍ ستتدهور إن\nلم يتوفر المال`,
         action: { type: 'none' },
       });
     }

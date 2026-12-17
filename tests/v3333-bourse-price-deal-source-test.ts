@@ -30,19 +30,19 @@ ok(view.titleAr === 'البورصة — سعر وصفقة ومصدر' &&
   view.treasurySilver === Math.floor(fresh.gold) * 100 + Math.floor(fresh.treasurySilver ?? 0) &&
   view.palaceSilver === Math.floor(fresh.palaceOfPeople.gold) * 100 + Math.floor(fresh.palaceOfPeople.silver ?? 0),
   'fresh kingdom: goods, level and both purses read live', view);
-ok(view.linesAr.join(' ').includes('من غير بائع مسمى ولا مخزون مقابل مثبت') &&
+ok(view.linesAr.join(' ').includes('بلا بائع مسمى') &&
   view.linesAr.join(' ').includes('دي مش سوق اللاعبين'),
   'no named seller / no proven counterpart stock declared');
-ok(view.linesAr.join(' ').includes('فضة الشراء بتروح لصندوق قصر الشعب') &&
-  view.linesAr.join(' ').includes('البيع بيتنفذ جزئي على قد اللي معاه') &&
-  view.linesAr.join(' ').includes('بيقف عند مكان التخزين الفاضي'),
+ok(view.linesAr.join(' ').includes('فضة الشراء لقصر الشعب') &&
+  view.linesAr.join(' ').includes('بيع جزئي') &&
+  view.linesAr.join(' ').includes('يقف عند مكان التخزين الفاضي'),
   'palace source, partial sell and storage bound declared');
 ok(view.linesAr.join(' ').includes('مفيش حد لحجم التداول') &&
-  view.linesAr.join(' ').includes('مفيش رسم صفقة بيروح لصندوق المهام'),
+  view.linesAr.join(' ').includes('مفيش رسم صفقة دلوقتي'),
   'no volume cap and zero mission fee declared');
 const worldView = boursePriceDealSourceView(fresh, true);
 ok(worldView.linesAr.join(' ').includes('آخر سعر عالم محفوظ') &&
-  worldView.linesAr.join(' ').includes('مش بتسجل حجمها في بورصة العالم'),
+  worldView.linesAr.join(' ').includes('مش بتسجل حجمًا عالميًا'),
   'world panel: last saved price, local settlement declared');
 
 // Real engine, effective level: kingdom level still 1 but XP level
@@ -118,7 +118,7 @@ ok(sellTrade.tradedQty > 0 && sellTrade.tradedQty < 100 &&
 let sim: GameState = fresh;
 for (let i = 0; i < 60; i += 1) sim = gameReducer(sim, { type: 'TICK' });
 const simView = boursePriceDealSourceView(sim);
-ok(sim.population === sim.citizens.length && simView.linesAr.length === 6,
+ok(sim.population === sim.citizens.length && simView.linesAr.length >= 6,
   '60 ticks keep population === citizens and the view truthful',
   { population: sim.population, citizens: sim.citizens.length });
 

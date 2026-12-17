@@ -21,7 +21,7 @@ function check(name: string, ok: boolean, detail = '') {
   else { fail++; console.log(`FAIL - ${name} ${detail}`); }
 }
 
-check('version stamp at least V3.296', /^V3\.\d+$/.test(GAME_VERSION), GAME_VERSION);
+check('version stamp at least V3.296', GAME_VERSION >= 'V3.296', GAME_VERSION);
 const NOW = 1_767_225_600_000;
 const fresh = createFreshGameState(NOW, NOW);
 
@@ -36,7 +36,7 @@ const fresh = createFreshGameState(NOW, NOW);
     arrears: 0,
     population: fresh.population,
   });
-  check('low satisfaction names biggest cause', !!line && line.textAr.includes('أكبر سبب نازل بيه: الماء (10 من 100)'), line?.textAr);
+  check('low satisfaction names biggest cause', !!line && line.textAr.includes('أكبر سبب نازل') && line.textAr.includes('الماء (10 من 100)'), line?.textAr);
   check('cause line carries the fix', !!line && line.textAr.includes('الحل:'), line?.textAr);
   check('cause line severity high under 50', line?.severity === 'high');
   check('content satisfaction stays silent', satisfactionCauseLine({
