@@ -5315,7 +5315,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         );
       }
 
-      const nextCubes = state.cubes.map((c) => {
+      let nextCubes = state.cubes.map((c) => {
         if (c.id !== action.cubeId) return c;
         if (action.slot === 0) {
           if (c.secondThemeId) {
@@ -5354,6 +5354,19 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           degraded: c.themeId ? c.degraded : false,
         };
       });
+
+      // V3.698: herd kind follows the standing pasture —
+      // demolishing the last pasture clears pastureAnimal, so
+      // the next pasture here starts at the sheep default
+      // instead of inheriting the demolished herd's kind.
+      const cubeAfterDemolish = nextCubes[action.cubeId];
+      if (demolishedTheme === 'pasture' && cubeAfterDemolish
+        && cubeAfterDemolish.themeId !== 'pasture'
+        && cubeAfterDemolish.secondThemeId !== 'pasture'
+        && cubeAfterDemolish.pastureAnimal !== undefined) {
+        nextCubes = nextCubes.map((c) => c.id === action.cubeId
+          ? { ...c, pastureAnimal: undefined } : c);
+      }
 
       // V3.690: demolishing the last house unit evicts its
       // residents immediately — homeCubeId must not point at a
