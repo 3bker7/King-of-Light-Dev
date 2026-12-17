@@ -33,8 +33,8 @@ const monthly = readFileSync(new URL('../src/game/monthlyProcessor.ts', import.m
 ok(monthly.includes('spendRes.hotelGuests'), 'guests threaded through month');
 const inspector = readFileSync(new URL('../src/components/Inspector.tsx', import.meta.url), 'utf8');
 ok(inspector.includes('المستأجرون هنا:'), 'panel shows guest count');
-ok(inspector.includes('مفيش مستأجرين دلوقتي — صفر'), 'zero guests declared plainly');
-ok(inspector.includes('onSelectCitizen(citizen.id)'), 'guest name opens full profile');
+ok(inspector.includes('مفيش مستأجرين ساكنين هنا دلوقتي — صفر'), 'zero guests declared plainly');
+ok(inspector.includes('onSelectCitizen(t.citizenId)'), 'guest name opens full profile');
 
 // Fresh state starts with zero guests (no invented tenants).
 const T = Date.UTC(2026, 11, 16, 12);

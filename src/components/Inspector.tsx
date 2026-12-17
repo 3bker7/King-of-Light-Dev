@@ -55,6 +55,7 @@ import {
   getCemeteryStats,
 } from '../game/inheritance';
 import { getClinicPanelView } from '../game/health';
+import { hotelTenantsView } from '../game/hotelView';
 import { clinicShopMedicineDoctorShelfView } from '../game/clinicShopView';
 import { mosquePrayerSatisfactionExistenceView } from '../game/mosqueView';
 import { landOwnershipPricePurchaseView } from '../game/landView';
@@ -377,20 +378,21 @@ function SlotCard({
           cube.id,
           slot,
           new Set(isStaffed ? [makeSlotKey(cube.id, slot)] : []),
-          gameState.prices
+          gameState.prices,
+          {
+            citizens: gameState.citizens,
+            totalMonths: gameState.totalMonths,
+            kingdomPath: gameState.kingdomPath,
+          }
         )
       : null;
-  const chainProgress = chainStatus
-    ? (gameState?.chains.progress[makeSlotKey(cube.id, slot)] ?? 0)
-    : 0;
-
   const pct = chainStatus
     ? chainStatus.progressPct
     : def.cycleSeconds !== null
       ? Math.min(100, Math.round((progress / def.cycleSeconds) * 100))
       : 0;
   const remaining = chainStatus
-    ? Math.max(0, (def.cycleSeconds ?? 0) - chainProgress)
+    ? chainStatus.etaSeconds
     : def.cycleSeconds !== null
       ? Math.max(0, def.cycleSeconds - progress)
       : 0;
@@ -642,42 +644,34 @@ function SlotCard({
             opens the citizen's full profile. Real paid stays only;
             zero is said plainly, never invented names. */}
         {themeId === 'hotel' && gameState && (() => {
-          const guests = (gameState.hotelGuests ?? [])
-            .filter((g) => g.cubeId === cube.id && g.slot === slot)
-            .slice(-20)
-            .reverse();
-          const seen = new Set<number>();
-          const unique = guests.filter((g) => {
-            if (seen.has(g.citizenId)) return false;
-            seen.add(g.citizenId);
-            return true;
-          });
+          // V3.472: tenants are the citizens lodged here now
+          // (hotelCubeId), not the paid-stay ring — a paid record
+          // only rides as a secondary line for a current tenant.
+          const { count, tenants } = hotelTenantsView(gameState, cube.id);
           return (
             <div className="p-2 rounded-lg bg-[#14524A]/5 border border-[#14524A]/15 space-y-1 mt-1">
               <div className="text-[10px] font-bold text-[#14524A]">
-                المستأجرون هنا: {unique.length}
+                المستأجرون هنا: {count}
               </div>
-              {unique.length === 0 ? (
+              {count === 0 ? (
                 <div className="text-[11px] font-bold text-[#6F5C43]">
-                  مفيش مستأجرين دلوقتي — صفر إقامة مدفوعة مسجلة هنا.
+                  مفيش مستأجرين ساكنين هنا دلوقتي — صفر.
                 </div>
-              ) : unique.map((g) => {
-                const citizen = gameState.citizens.find((c) => c.id === g.citizenId);
-                if (!citizen) return null;
-                return (
-                  <div key={g.citizenId} className="flex items-center justify-between gap-2 text-xs">
-                    {onSelectCitizen ? (
-                      <button type="button" onClick={() => onSelectCitizen(citizen.id)}
-                        className="font-extrabold text-[#14524A] underline decoration-dotted underline-offset-4">
-                        {citizen.name}
-                      </button>
-                    ) : <span className="font-extrabold">{citizen.name}</span>}
-                    <span className="text-[11px] font-bold text-[#6F5C43]">
-                      دفع {g.paidSilver} فضة — شهر {g.month + 1}
-                    </span>
-                  </div>
-                );
-              })}
+              ) : tenants.map((t) => (
+                <div key={t.citizenId} className="flex items-center justify-between gap-2 text-xs">
+                  {onSelectCitizen ? (
+                    <button type="button" onClick={() => onSelectCitizen(t.citizenId)}
+                      className="font-extrabold text-[#14524A] underline decoration-dotted underline-offset-4">
+                      {t.name}
+                    </button>
+                  ) : <span className="font-extrabold">{t.name}</span>}
+                  <span className="text-[11px] font-bold text-[#6F5C43]">
+                    {t.paidSilver !== undefined
+                      ? `دفع ${t.paidSilver} فضة — شهر ${(t.month ?? 0) + 1}`
+                      : 'ساكن مؤقتًا منتظر بيت'}
+                  </span>
+                </div>
+              ))}
             </div>
           );
         })()}

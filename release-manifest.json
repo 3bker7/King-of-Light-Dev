@@ -1,6 +1,6 @@
 {
- "version": "V3.471",
- "digest": "4227238dd8ca1bab54fb7d8d6251395d8020dc1320a9efbdbf2c3a4717add947",
+ "version": "V3.472",
+ "digest": "c2e8c0ab35754c8eb08c9bbc71d57061c127aae90aa7554cee014caa2e3fee11",
  "files": [
   {
    "path": "index.html",
@@ -568,7 +568,7 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "2b7580fafa065473142a8f8bc9ff93232168fa34ced6b6ed6f3835fcded4520b"
+   "sha256": "ce0413add2bbef1d892c199c5f92d4d5ba9903fb04b32eb430e17b99e0e94aab"
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
@@ -772,7 +772,7 @@
   },
   {
    "path": "src/game/chains.ts",
-   "sha256": "cd36a15ed93d9d0fe34df582a2d7db360a1bfc6de4856c037b457f2deec6b294"
+   "sha256": "14027773cbe3b9f483bfcd0a4c02e9e84549cd7e8abaf88a7df316d5d60b5f66"
   },
   {
    "path": "src/game/citizenInvestmentView.ts",
@@ -933,6 +933,10 @@
   {
    "path": "src/game/health.ts",
    "sha256": "8430ff075a22d0c8ef070fda481f6afef3c610da1c9e2825277c0cf635de31c5"
+  },
+  {
+   "path": "src/game/hotelView.ts",
+   "sha256": "e7e16980618bef7aab256e92d8b18d684ecfaeb1496f080f9db5479a98bab538"
   },
   {
    "path": "src/game/houses.ts",
@@ -1392,7 +1396,7 @@
   },
   {
    "path": "src/game/strings.ts",
-   "sha256": "1f397471250f2fb4aec4e9ff9b89d6dd60c80d5243e4370d60d75574cdb3f3c1"
+   "sha256": "b5c3d6287850cf89b3048d79af7e203643a0d3d32863429e217a69efb0c2b3eb"
   },
   {
    "path": "src/game/supplyContracts.ts",
@@ -1436,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "1c833c49c51324e061c5eef187973d2b4472ac92bd60c4f82ed769a56f5c4941"
+   "sha256": "b004554260e8c7bbebd3bbd2c35d2353620d22851b865276a9579705f178a243"
   },
   {
    "path": "src/game/visas.ts",

@@ -14,7 +14,7 @@ const bourseBlock = strings.slice(strings.indexOf('  bourse: {'), strings.indexO
 const storyBlock = strings.slice(strings.indexOf('  marketStory: {'), strings.indexOf('  // Mega-audit Tier 6 (conversation SEED)'));
 
 for (const s of [
-  'أسعار مملكتك بتتحرك بصفقاتك كل يوم لعبة (ساعة حقيقية). البيع نحو 70% من الشراء.',
+  'أسعار مملكتك بتتحرك بصفقاتك: الصغيرة تتراكم ضغطًا لخطوة نصف فضة. البيع نحو 70% من الشراء.',
   'ده آخر سعر عالم محفوظ. البيع نحو 70% من الشراء.',
   'أرخص من قيمته الأساسية', 'أغلى من قيمته الأساسية',
   'بِع على دفعات ومتستناش',

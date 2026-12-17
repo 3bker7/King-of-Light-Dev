@@ -1933,6 +1933,13 @@ export interface ChainBuildingStatus {
   remedies: Remedy[];
   store: BuildingStore;
   progressPct: number;
+  /** V3.472: real cycle pace (worker pace x kingdom-path multiplier,
+   *  the same product the tick advances progress by) and the honest
+   *  seconds left at that pace. The panel used to print raw cycle
+   *  units as «ثانية متبقية», so the counter disagreed with the
+   *  clock whenever pace was not exactly 1 (Instinct live). */
+  pace: number;
+  etaSeconds: number;
   inbound: BuildingStore;
   outbound: BuildingStore;
   /** V3.88: Arabic transport wait touching this building (no free
@@ -2379,7 +2386,14 @@ export function getChainBuildingStatus(
   staffedSlots: Set<string>,
   // Live bourse prices, for the weaver's cheaper-fiber remedy. Absent
   // prices fall back to the anchors (flax, the cheaper one).
-  prices?: PriceMap
+  prices?: PriceMap,
+  // V3.472: pace context for the honest ETA — same inputs the tick
+  // reads. Absent context = pace 1 (legacy callers/tests).
+  paceContext?: {
+    citizens?: readonly Citizen[];
+    totalMonths?: number;
+    kingdomPath?: KingdomPathState;
+  }
 ): ChainBuildingStatus | null {
   const cube = cubes.find((c) => c.id === cubeId);
   if (!cube) return null;
@@ -2439,7 +2453,22 @@ export function getChainBuildingStatus(
       && (chains.transportWait.fromKey === key || chains.transportWait.toKey === key)
       ? chains.transportWait.reasonAr
       : null;
-  return { themeId, state, blockerAr, conditionsAr, remedies: blockerKey ? remediesForBlocker(blockerKey, prices) : [], store, progressPct, inbound, outbound, transportWaitAr };
+  let pace = 1;
+  if (paceContext) {
+    const workers = (paceContext.citizens ?? []).filter(
+      (c) => c.jobCubeId === cubeId && (c.jobSlot ?? 0) === slot
+    );
+    if (workers.length > 0) {
+      pace = combinedPaceFactorForWorkers(
+        workers, Math.max(0, Math.trunc(paceContext.totalMonths ?? 0)), themeId
+      );
+    }
+    pace *= pathEffects(paceContext.kingdomPath)
+      .productionMultiplier(recipe.outputResource as never);
+  }
+  if (!Number.isFinite(pace) || pace <= 0) pace = 1;
+  const etaSeconds = Math.max(0, cycle - (chains.progress[key] ?? 0)) / pace;
+  return { themeId, state, blockerAr, conditionsAr, remedies: blockerKey ? remediesForBlocker(blockerKey, prices) : [], store, progressPct, pace, etaSeconds, inbound, outbound, transportWaitAr };
 }
 
 export interface ClothingShopStatus {

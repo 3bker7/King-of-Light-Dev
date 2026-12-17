@@ -1,0 +1,40 @@
+// V3.472 — who actually lives in this hotel right now. The housing
+// office lodges queue families by citizen.hotelCubeId (V3.410, link
+// survives reload V3.458); hotelGuests is a different record — paid
+// wealthy stays, kept as a monthly ring. The panel used to list the
+// paid ring as «المستأجرون هنا», inventing tenants who had moved
+// into houses and hiding lodged families with no paid record.
+// Owner law V3.405: tenants by count and name, zero said plainly,
+// never invented. A tenant's latest paid record rides as a
+// secondary line only.
+import type { GameState } from './types';
+
+export interface HotelTenantView {
+  citizenId: number;
+  name: string;
+  paidSilver?: number;
+  month?: number;
+}
+
+export function hotelTenantsView(
+  state: Pick<GameState, 'citizens' | 'hotelGuests'>,
+  cubeId: number
+): { count: number; tenants: HotelTenantView[] } {
+  const tenants: HotelTenantView[] = [];
+  for (const citizen of state.citizens) {
+    if (citizen.hotelCubeId !== cubeId || citizen.homeCubeId !== null) continue;
+    let paid: { paidSilver: number; month: number } | undefined;
+    for (const g of state.hotelGuests ?? []) {
+      if (g.citizenId === citizen.id && g.cubeId === cubeId) {
+        if (!paid || g.month >= paid.month) paid = g;
+      }
+    }
+    tenants.push({
+      citizenId: citizen.id,
+      name: citizen.name,
+      ...(paid ? { paidSilver: paid.paidSilver, month: paid.month } : {}),
+    });
+  }
+  tenants.sort((x, y) => x.citizenId - y.citizenId);
+  return { count: tenants.length, tenants };
+}
