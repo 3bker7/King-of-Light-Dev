@@ -318,6 +318,7 @@ export const CURATED = [
   'tests/v3500-dead-project-contract-settlement-test.ts',
   'tests/v3501-prayer-wall-clock-people-test.ts',
   'tests/v3502-investment-silver-eligibility-test.ts',
+  'tests/v3503-advisor-lines-under-12-test.ts',
 ];
 
 function allLegacy() {

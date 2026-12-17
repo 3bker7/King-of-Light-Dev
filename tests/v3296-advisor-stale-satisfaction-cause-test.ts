@@ -36,8 +36,8 @@ const fresh = createFreshGameState(NOW, NOW);
     arrears: 0,
     population: fresh.population,
   });
-  check('low satisfaction names biggest cause', !!line && line.textAr.includes('أكبر سبب نازل') && line.textAr.includes('الماء (10 من 100)'), line?.textAr);
-  check('cause line carries the fix', !!line && line.textAr.includes('الحل:'), line?.textAr);
+  check('low satisfaction names biggest cause', !!line && line.textAr.includes('الماء 10/100'), line?.textAr);
+  check('cause line carries the fix', !!line && line.textAr.includes('الآبار'), line?.textAr);
   check('cause line severity high under 50', line?.severity === 'high');
   check('content satisfaction stays silent', satisfactionCauseLine({
     satisfaction: 80,
