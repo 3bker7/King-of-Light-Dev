@@ -589,7 +589,7 @@ export const STRINGS = {
   // the conversation's real effect on the pair's bond.
   conversations: {
     title: 'دفتر المحادثات',
-    empty: 'لا محادثات مسجلة بعد — يتحدث الناس حين يجتمعون\nفي عمل أو مجلس.',
+    empty: 'لا محادثات بعد — يتحدث الناس عند الاجتماع.',
     topicLabels: {
       prices: 'حديث السوق',
       vacancy_job: 'فرصة عمل',

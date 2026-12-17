@@ -1175,13 +1175,20 @@ export function CitizenCard({
             </div>
           )}
 
-          {/* Mega-audit Tier 6 (seed): the open conversation book */}
-          {bookView && bookView.length > 0 && (
+          {/* V3.647 (Instinct V3.644): the conversation book is
+              always findable on the citizen card — honest empty
+              state until the first real conversation is recorded. */}
+          {bookView && (
             <div className="pt-1.5 border-t border-[#EFE3C5] font-bold text-[#4F3F2B] space-y-1">
               <div className="flex items-center gap-1.5 text-[#6F5C43]">
                 <MessagesSquare className="w-3.5 h-3.5 text-[#5B4A8A] shrink-0" />
-                <span>كتاب الأحاديث</span>
+                <span>{STRINGS.conversations.title}</span>
               </div>
+              {bookView.length === 0 && (
+                <div className="text-[11px] leading-snug text-[#6F5C43]">
+                  {STRINGS.conversations.empty}
+                </div>
+              )}
               <div className="space-y-1.5">
                 {bookView.map((record) => (
                   <div
