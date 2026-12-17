@@ -4456,7 +4456,12 @@ export class PeopleAgentsManager {
         if (!mosqueSpot || !this.streetGrid) continue;
         const cit = this.citizenById.get(att.citizenId);
         if (!cit) continue;
-        const startCubeId = cit.jobCubeId ?? cit.homeCubeId ?? this.palaceSpot.cubeId;
+        // V3.732: start from standing shelter (V3.704 law), not raw
+        // homeCubeId — a hotel tenant walks from his hotel, a stale
+        // home id on a farm/foreign plot starts nobody there.
+        const startCubeId = cit.jobCubeId ??
+          standingShelterCube(this.lastCubes, cit)?.id ??
+          this.palaceSpot.cubeId;
         const startCube = this.lastCubes[startCubeId];
         const startPt = startCube
           ? cellToWorldCenter(startCube.row, startCube.col)
