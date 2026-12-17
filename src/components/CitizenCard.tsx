@@ -280,7 +280,7 @@ export function CitizenCard({
   const healthCard = CHAIN_INTRO_CARDS.find((c) => c.id === 'health');
   const healthView =
     registryCitizen && state
-      ? formatCitizenCardHealth(registryCitizen, state.totalMonths, state.prices)
+      ? formatCitizenCardHealth(registryCitizen, state.totalMonths, state.prices, state.cubes)
       : null;
 
   // Mega-audit Tier 6 (F1): the skills section — levels earned by

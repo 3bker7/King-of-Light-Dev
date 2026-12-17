@@ -453,6 +453,29 @@ export function isIncubating(
   return totalMonths - illness.contractedMonth < def.incubationMonths;
 }
 
+// V3.714: sheltered reads the standing building (V3.704 law,
+// inlined like conversations.ts to keep imports acyclic) — a
+// house in either slot on player land (degraded keeps its
+// residents), or a standing non-degraded hotel in either slot.
+// A stale home id on a plot with no house roofs nobody.
+function isSheltered(
+  citizen: Pick<Citizen, 'homeCubeId' | 'hotelCubeId'>,
+  cubes: readonly Cube[]
+): boolean {
+  const home = citizen.homeCubeId != null
+    ? cubes.find((c) => c.id === citizen.homeCubeId) : undefined;
+  if (
+    home?.owner === 'player' &&
+    (home.themeId === 'house' || home.secondThemeId === 'house')
+  ) return true;
+  const hotel = citizen.hotelCubeId != null
+    ? cubes.find((c) => c.id === citizen.hotelCubeId) : undefined;
+  return !!(
+    hotel?.owner === 'player' && !hotel.degraded &&
+    (hotel.themeId === 'hotel' || hotel.secondThemeId === 'hotel')
+  );
+}
+
 /**
  * The citizen's health, derived ONLY from his real state:
  * constitution (attrs.health, inherited), his own recent food history,
@@ -462,7 +485,8 @@ export function isIncubating(
  */
 export function computeHealthView(
   citizen: Citizen,
-  totalMonths: number
+  totalMonths: number,
+  cubes?: readonly Cube[]
 ): HealthView {
   const safeMonths = Math.max(0, Math.trunc(totalMonths));
   const age = Math.max(0, ageYears(citizen, safeMonths));
@@ -498,9 +522,12 @@ export function computeHealthView(
     factors.push({ mag: 5, text: `صغر سنّه (${age} أعوام) يخصم 5` });
   }
 
-  if (citizen.homeCubeId === null) {
+  const sheltered = cubes
+    ? isSheltered(citizen, cubes)
+    : citizen.homeCubeId !== null;
+  if (!sheltered) {
     score -= 8;
-    factors.push({ mag: 8, text: 'بلا بيت يسكنه — يخصم 8' });
+    factors.push({ mag: 8, text: 'بلا سكن يأويه — يخصم 8' });
   }
 
   const illness = citizen.illness ?? null;
@@ -831,9 +858,10 @@ export function formatCitizenCardHealth(
   totalMonths: number,
   // B22: the treatment line quotes the LIVE fee, not the anchor.
   // Legacy callers without prices see the anchor fee (price index 1).
-  prices?: PriceMap
+  prices?: PriceMap,
+  cubes?: readonly Cube[]
 ): CitizenCardHealthView {
-  const view = computeHealthView(citizen, totalMonths);
+  const view = computeHealthView(citizen, totalMonths, cubes);
   let illnessLineAr: string | null = null;
   let treatmentLineAr: string | null = null;
   if (view.illness && view.disease) {
@@ -1328,7 +1356,7 @@ export function runHealthPass<S extends HealthPassSlice>(
     const constitution = Number.isFinite(c.attrs?.health) ? c.attrs.health : 50;
     const susc = constitutionFactor(constitution);
     const householdSize = householdSizes.get(c.householdId) ?? 1;
-    const crowding = householdSize >= 5 ? 1.5 : c.homeCubeId === null ? 1.3 : 1;
+    const crowding = householdSize >= 5 ? 1.5 : !isSheltered(c, input.cubes) ? 1.3 : 1;
     const meanNeed = meanNeedHistory7(c.needHistory7);
 
     // (a) Malnutrition — from his own recorded hunger, never a dice
@@ -1439,7 +1467,8 @@ export function runHealthPass<S extends HealthPassSlice>(
         // (he carries no illness yet, so the view is his resistance).
         const view = computeHealthView(
           { ...contact, illness: illAtStart.get(contact.id) ?? null },
-          T
+          T,
+          input.cubes
         );
         let p = def.spreadChance * (incubatingSource ? 0.5 : 1);
         if (view.score >= 70) p *= 0.5;
