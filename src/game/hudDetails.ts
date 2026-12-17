@@ -969,6 +969,17 @@ export function populationDashboard(state: GameState): PopulationDashboard {
   ).length;
   const singles = citizens.filter((c) => age(c) >= 18 && c.spouseId === null).length;
   const sick = citizens.filter((c) => c.illness).length;
+  // V3.591: a degraded clinic is stopped and treats nobody, so
+  // sick advice names it stopped (repair) instead of presenting
+  // it as a treating clinic; a standing clinic keeps the
+  // treatment advice and route.
+  const clinicCubes = state.cubes.filter(
+    (c) =>
+      c.owner === 'player' &&
+      (c.themeId === 'clinic' || c.secondThemeId === 'clinic')
+  );
+  const standingClinic = clinicCubes.find((c) => !c.degraded);
+  const stoppedClinic = standingClinic ? undefined : clinicCubes[0];
 
   const stats: PopulationStat[] = [
     { id: 'total', labelAr: 'كل السكان', value: citizens.length },
@@ -999,8 +1010,8 @@ export function populationDashboard(state: GameState): PopulationDashboard {
       id: 'sick',
       labelAr: 'المرضى',
       value: sick,
-      adviceAr: sick > 0 ? (firstCube(state.cubes, ['clinic']) ? 'افتح العيادة الموجودة وتابع العلاج.' : 'ابنِ عيادة عشان المرضى يتعالجوا.') : undefined,
-      fix: sick > 0 ? placeOrBuild(state.cubes, ['clinic'], 'clinic') : undefined,
+      adviceAr: sick > 0 ? (standingClinic ? 'افتح العيادة الموجودة وتابع العلاج.' : stoppedClinic ? 'العيادة واقفة صيانة — ادفع صيانتها عشان تعالج.' : 'ابنِ عيادة عشان المرضى يتعالجوا.') : undefined,
+      fix: sick > 0 ? (standingClinic ? { kind: 'cube', cubeId: standingClinic.id } : stoppedClinic ? { kind: 'cube', cubeId: stoppedClinic.id } : { kind: 'build', themeId: 'clinic' }) : undefined,
     },
   ];
 
