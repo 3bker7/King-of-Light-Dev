@@ -712,13 +712,44 @@ function computeStaffingUncached(
     for (const c of cubes) {
       if (typeof c.privateOwnerId === 'number') privateOwners.add(c.privateOwnerId);
     }
+    // V3.669: a job record alone is not eligibility — the seat must
+    // be registered (standing non-degraded crown cube, slot/theme
+    // match, crew within THEMES workers, one count per citizen;
+    // workerCounts law V3.611). A demolished/repurposed/degraded/
+    // private-cube/slotless record, or the same citizen twice, no
+    // longer staffs a crown building. Age is not gated here —
+    // computeStaffing has no kingdom month (same fallback as
+    // computeEmploymentCounts without totalMonths).
+    const cubeById = new Map<number, Cube>();
+    for (const cube of cubes) cubeById.set(cube.id, cube);
+    const seatedPerSlot = new Map<string, number>();
+    const countedIds = new Set<number>();
     let eligibleWorkers = 0;
     for (const c of citizens) {
-      if (
-        c.employerId == null &&
-        !privateOwners.has(c.id) &&
-        (c.cvFiled || c.jobCubeId !== null)
-      ) eligibleWorkers++;
+      if (countedIds.has(c.id)) continue;
+      countedIds.add(c.id);
+      if (c.employerId != null || privateOwners.has(c.id)) continue;
+      // A valid seat consumes crew capacity even when the holder
+      // also has a CV on file, so excess claimants cannot ride in.
+      let seatedValid = false;
+      if (c.jobCubeId !== null && c.jobThemeId !== null &&
+          (c.jobSlot === 0 || c.jobSlot === 1)) {
+        const cube = cubeById.get(c.jobCubeId);
+        const slotTheme = cube
+          ? (c.jobSlot === 0 ? cube.themeId : cube.secondThemeId) : null;
+        const crewSize = THEMES[c.jobThemeId]?.workers ?? 0;
+        if (cube && cube.owner === 'player' && !cube.degraded &&
+            typeof cube.privateOwnerId !== 'number' &&
+            slotTheme === c.jobThemeId && crewSize > 0) {
+          const key = makeSlotKey(cube.id, c.jobSlot);
+          const seated = seatedPerSlot.get(key) ?? 0;
+          if (seated < crewSize) {
+            seatedPerSlot.set(key, seated + 1);
+            seatedValid = true;
+          }
+        }
+      }
+      if (seatedValid || c.cvFiled) eligibleWorkers++;
     }
     remainingWorkers =
       eligibleWorkers +
