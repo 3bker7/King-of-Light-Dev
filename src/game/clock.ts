@@ -124,10 +124,11 @@ export function minuteOfDayOf(
 
 /**
  * The ONE shared game-time formatter (R8, owner ruling 2026-12-05 22:17):
- * 12-hour clock with Latin am/pm markers. Every surface that renders a
+ * 12-hour clock; marker Arabic صباحًا/مساءً since V3.718 (Instinct live
+ * V3.716: English am/pm on the Arabic face). Every surface that renders a
  * game time of day (header clock, prayer times, inspector timing line,
  * citizen schedule lines, guard range) goes through this function so no
- * surface can drift back to 24-hour. Midnight is 12:00 am, noon 12:00 pm.
+ * surface can drift back to 24-hour. Midnight 12:00 صباحًا, noon 12:00 مساءً.
  * NOTE: src/game/strings.ts has a same-named formatClock that formats a
  * COUNTDOWN DURATION (mm:ss, e.g. "نهاية اليوم بعد 12:34") — that is not
  * a time of day and must stay a duration.
@@ -142,7 +143,7 @@ export function formatClock(minuteOfDay: number): string {
   const hours24 = Math.floor(safeMin / 60);
   const mins = safeMin % 60;
   const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
-  const marker = hours24 < 12 ? 'am' : 'pm';
+  const marker = hours24 < 12 ? 'صباحًا' : 'مساءً';
   return `${hours12}:${String(mins).padStart(2, '0')} ${marker}`;
 }
 

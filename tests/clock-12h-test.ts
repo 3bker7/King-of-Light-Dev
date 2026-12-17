@@ -1,7 +1,7 @@
 // Noor Al-Shaab — R8 CLOCK 12-HOUR FORMAT (owner ruling 2026-12-05 22:17, decision 114)
 // Failing-first probe: every surface that renders game time must read 12-hour
-// with Latin am/pm markers. Midnight 00:00 -> 12:00 am, noon 12:00 -> 12:00 pm,
-// 13:00 -> 1:00 pm, 23:00 -> 11:00 pm. No 0:00 or 13:00 may leak anywhere.
+// with Arabic صباحًا/مساءً markers (V3.718). Midnight -> 12:00 صباحًا, noon -> 12:00 مساءً,
+// 13:00 -> 1:00 مساءً, 23:00 -> 11:00 مساءً. No 0:00 or 13:00 may leak anywhere.
 // Run: bun tests/clock-12h-test.ts
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -33,26 +33,26 @@ function oracle12h(minuteOfDay: number): string {
   const h24 = Math.floor(m / 60);
   const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
   const mm = String(m % 60).padStart(2, '0');
-  return `${h12}:${mm} ${h24 < 12 ? 'am' : 'pm'}`;
+  return `${h12}:${mm} ${h24 < 12 ? 'صباحًا' : 'مساءً'}`;
 }
 
 // 1. Day-boundary table — the ruling's own examples, plus the edges around them.
 const boundary: Array<[number, string]> = [
-  [0, '12:00 am'],
-  [1, '12:01 am'],
-  [60, '1:00 am'],
-  [300, '5:00 am'],
-  [360, '6:00 am'],
-  [480, '8:00 am'],
-  [719, '11:59 am'],
-  [720, '12:00 pm'],
-  [721, '12:01 pm'],
-  [780, '1:00 pm'],
-  [875, '2:35 pm'],
-  [1080, '6:00 pm'],
-  [1320, '10:00 pm'],
-  [1380, '11:00 pm'],
-  [1439, '11:59 pm'],
+  [0, '12:00 صباحًا'],
+  [1, '12:01 صباحًا'],
+  [60, '1:00 صباحًا'],
+  [300, '5:00 صباحًا'],
+  [360, '6:00 صباحًا'],
+  [480, '8:00 صباحًا'],
+  [719, '11:59 صباحًا'],
+  [720, '12:00 مساءً'],
+  [721, '12:01 مساءً'],
+  [780, '1:00 مساءً'],
+  [875, '2:35 مساءً'],
+  [1080, '6:00 مساءً'],
+  [1320, '10:00 مساءً'],
+  [1380, '11:00 مساءً'],
+  [1439, '11:59 مساءً'],
 ];
 for (const [minute, expected] of boundary) {
   check(
@@ -87,7 +87,7 @@ for (const [minute, expected] of boundary) {
     s.clock = { secondsOfDay: minute * 60, totalGameSeconds: 0 };
     return s;
   };
-  for (const [minute, expected] of [[0, '12:00 am'], [720, '12:00 pm'], [780, '1:00 pm'], [1380, '11:00 pm']] as const) {
+  for (const [minute, expected] of [[0, '12:00 صباحًا'], [720, '12:00 مساءً'], [780, '1:00 مساءً'], [1380, '11:00 مساءً']] as const) {
     const st = atMinute(minute);
     check(
       `header clock at minute ${minute} = ${expected}`,
@@ -118,13 +118,13 @@ for (const [minute, expected] of boundary) {
     );
   }
   check(
-    'inspector sunrise reads 6:00 am',
-    formatClock(CLOCK_CONSTANTS.SUNRISE_MINUTE) === '6:00 am',
+    'inspector sunrise reads 6:00 صباحًا',
+    formatClock(CLOCK_CONSTANTS.SUNRISE_MINUTE) === '6:00 صباحًا',
     `got ${formatClock(CLOCK_CONSTANTS.SUNRISE_MINUTE)}`
   );
   check(
-    'inspector sunset reads 6:00 pm',
-    formatClock(CLOCK_CONSTANTS.SUNSET_MINUTE) === '6:00 pm',
+    'inspector sunset reads 6:00 مساءً',
+    formatClock(CLOCK_CONSTANTS.SUNSET_MINUTE) === '6:00 مساءً',
     `got ${formatClock(CLOCK_CONSTANTS.SUNSET_MINUTE)}`
   );
 }
@@ -146,7 +146,7 @@ for (const [minute, expected] of boundary) {
   const baker = mkCit(201, { jobCubeId: 118, jobThemeId: 'bakery' });
   const quarryman = mkCit(203, { jobCubeId: 129, jobThemeId: 'quarry' });
   const has24h = (s: string) => /(^|\D)(0\d|1[3-9]|2[0-3]):[0-5]\d(\D|$)/.test(s);
-  const has12h = (s: string) => /\b(1[0-2]|[1-9]):[0-5]\d (am|pm)\b/.test(s);
+  const has12h = (s: string) => /\b(1[0-2]|[1-9]):[0-5]\d (صباحًا|مساءً)/.test(s);
   const line1 = formatCitizenScheduleLineAr(baker, atMinute(base, 420));
   check('baker schedule line at 07:00 carries a 12-hour time', has12h(line1) && !has24h(line1), line1);
   const line2 = formatCitizenScheduleLineAr(quarryman, atMinute(base, 720));
@@ -157,13 +157,13 @@ for (const [minute, expected] of boundary) {
 
 // 6. CitizenCard police guard range (05:00–22:00) goes through the same formatter.
 check(
-  'guard range opens 5:00 am',
-  formatClock(SCHEDULE_CONSTANTS.SLEEP_END_MINUTE) === '5:00 am',
+  'guard range opens 5:00 صباحًا',
+  formatClock(SCHEDULE_CONSTANTS.SLEEP_END_MINUTE) === '5:00 صباحًا',
   `got ${formatClock(SCHEDULE_CONSTANTS.SLEEP_END_MINUTE)}`
 );
 check(
-  'guard range closes 10:00 pm',
-  formatClock(SCHEDULE_CONSTANTS.SLEEP_START_MINUTE) === '10:00 pm',
+  'guard range closes 10:00 مساءً',
+  formatClock(SCHEDULE_CONSTANTS.SLEEP_START_MINUTE) === '10:00 مساءً',
   `got ${formatClock(SCHEDULE_CONSTANTS.SLEEP_START_MINUTE)}`
 );
 
