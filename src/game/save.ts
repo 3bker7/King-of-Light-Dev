@@ -1409,6 +1409,13 @@ export function simulateOfflineProgress(
   const startTreasurySilver = nextTreasurySilver;
   const startArrearsSilver =
     startArrears * 100 + (nextSalarySystem.unpaidSilver ?? 0);
+  // V3.449: owners' unpaid private-wage debt, exact silver, so the
+  // return report can name its net change beside the crown arrears.
+  const privateArrearsSilverOf = (ads: typeof nextPrivateAds) =>
+    ads.reduce((a, ad) =>
+      a + Math.max(0, Math.floor(ad.unpaidWage ?? 0)) * 100 +
+      Math.min(99, Math.max(0, Math.floor(ad.unpaidWageSilver ?? 0))), 0);
+  const startPrivateArrearsSilver = privateArrearsSilverOf(nextPrivateAds);
   const startReputation = nextReputation;
   let nextLivePressure: Partial<Record<TradedResourceKey, number>> = {};
   if (saved.livePressure && typeof saved.livePressure === 'object') {
@@ -1443,6 +1450,9 @@ export function simulateOfflineProgress(
   let dailySettlements = 0;
   let monthlySettlements = 0;
   let dailyWagePaidSilver = 0;
+  // V3.449: private wages settled in the window (daily loop +
+  // monthly boundary), exact silver — reported once, owner-funded.
+  let privateWagePaidSilver = 0;
   let chainTradeQty = 0;
 
   nextCitizenWealth = sumCitizenWealth(nextCitizens);
@@ -1797,6 +1807,7 @@ export function simulateOfflineProgress(
     // report already names in dailyWagePaidSilver — counting both
     // showed the same wages twice as «رواتب حدود الشهور».
     payrollPaid += mp.boundaryPaidSilver / 100;
+    privateWagePaidSilver += Math.round(mp.summary.privateWagesPaid * 100);
     births += mp.summary.births;
     cvsFiled += mp.summary.cvsFiled;
     marriages += mp.summary.marriages;
@@ -2223,6 +2234,7 @@ export function simulateOfflineProgress(
           cadence: 'daily', dayOfMonth,
         });
         nextCitizens = privDaily.citizens; nextPrivateAds = privDaily.privateAds;
+        privateWagePaidSilver += Math.round(privDaily.privateWagesPaid * 100);
         const purse = purseAdd({ gold: nextGold, silver: nextTreasurySilver }, privDaily.taxWithheldSilver - privDaily.grantsPaidSilver);
         nextGold = purse.gold; nextTreasurySilver = purse.silver;
         if (Object.keys(privDaily.wagesByCube).length > 0) nextCubes = nextCubes.map((c) => privDaily.wagesByCube[c.id] ? addToPrivateBooks(c, { wages: privDaily.wagesByCube[c.id] }) : c);
@@ -2701,6 +2713,10 @@ export function simulateOfflineProgress(
               nextArrears * 100 +
               (nextSalarySystem.unpaidSilver ?? 0) -
               startArrearsSilver,
+            privateWagePaidSilver,
+            privateArrearsDeltaSilver:
+              privateArrearsSilverOf(nextPrivateAds) -
+              startPrivateArrearsSilver,
             reputationDelta: Math.round(nextReputation - startReputation),
           },
         }

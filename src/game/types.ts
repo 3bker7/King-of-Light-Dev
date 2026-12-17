@@ -2551,6 +2551,12 @@ export interface AwayReportData {
      *  when old arrears were paid down. Optional for old reports. */
     silverDelta?: number;
     arrearsDeltaSilver?: number;
+    /** V3.449: private-project wages actually paid during the
+     *  absence (owners pay, treasury does not), exact silver, and
+     *  the net change in owners' unpaid-wage debt on their ads.
+     *  Optional for old reports — absent reads unknown, never 0. */
+    privateWagePaidSilver?: number;
+    privateArrearsDeltaSilver?: number;
     reputationDelta: number;
   };
 }

@@ -45,7 +45,7 @@ ok(!app.includes('bottom-[calc(150px+env(safe-area-inset-bottom))] z-40'),
 
 // 2. Single search-open source.
 ok(app.includes('searchOpen={searchPanelOpen}') &&
-   app.includes("else if (lastPanel.kind === 'search') setSearchPanelOpen(true);") &&
+   app.includes("else if (lastPanel.kind === 'search') handleSetSearchOpen(true);") &&
    app.includes('setSearchPanelOpen(false);'),
   'App owns search-open; return/Escape act on it directly');
 ok(!app.includes('searchOpenSignal') && !app.includes('searchCloseSignal') &&

@@ -84,6 +84,10 @@ interface BuildDockProps {
    *  let App/BuildDock desync: return/Escape acted on a state the
    *  panel did not show. */
   searchOpen?: boolean;
+  /** V3.449: App owns the query too — return restores it even if
+   *  the dock remounts or swaps rail variant. */
+  searchQuery?: string;
+  onSearchQueryChange?: (query: string) => void;
   /** V3.443 Instinct: crown dead across V3.437-V3.442 while the
    *  palace building press worked. Desktop rail and mobile bar both
    *  rendered (one CSS-hidden) with identical aria-labels, so a
@@ -152,6 +156,8 @@ export function BuildDock({
   onSearchLand,
   onSearchOpenChange,
   searchOpen: searchOpenProp,
+  searchQuery: searchQueryProp,
+  onSearchQueryChange,
   isNarrow = false,
 }: BuildDockProps) {
   const [searchOpenInternal, setSearchOpenInternal] = useState(false);
@@ -175,7 +181,12 @@ export function BuildDock({
     if (Date.now() - crownPointerAtRef.current < 700) return;
     onToggleKingdom();
   };
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQueryInternal, setSearchQueryInternal] = useState('');
+  const searchQuery = searchQueryProp ?? searchQueryInternal;
+  const setSearchQuery = (q: string) => {
+    setSearchQueryInternal(q);
+    onSearchQueryChange?.(q);
+  };
   // V3.443/V3.446: closing (Escape or picking a result) keeps the
   // query so «ارجع: البحث» restores field + results; only X clears.
   const searchResults = searchEverything(searchQuery, 12, { citizens, cubes, bridges });
@@ -437,7 +448,7 @@ export function BuildDock({
           <div className="flex items-center gap-2">
             <Search className="w-4 h-4 text-[#14524A] shrink-0" />
             <input autoFocus value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="ابحث: بيت، قمح، مواطن، أرض…" aria-label="بحث في كل شيء"
+              placeholder="ابحث: بيت، قمح، مواطن، أرض…" aria-label="حقل البحث"
               className="flex-1 min-w-0 rounded-lg border border-[#C9962E] bg-white px-2 py-2 text-sm font-bold text-[#2B2118]" />
             <button type="button" aria-label="إغلاق البحث" onClick={() => { setSearchOpen(false); setSearchQuery(''); }}
               className="w-9 h-9 rounded-lg bg-[#E7D5AE]/60 flex items-center justify-center"><X className="w-4 h-4" /></button>

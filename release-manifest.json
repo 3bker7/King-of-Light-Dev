@@ -1,6 +1,6 @@
 {
- "version": "V3.448",
- "digest": "2b615ac99451c4a546305a1d7254163201a5384a8bf0042479d4c76946fe62f6",
+ "version": "V3.449",
+ "digest": "db8d713db34c0ce6f0a151f193dee48219dd2252a8b5fc90c252f7461aa6a39f",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "7811f45dda0744225d21a78e3245d9c276f914613a2e0c6cf58f3d490f01e241"
+   "sha256": "3a34c958c029035162c4473f3e895c13d52250a053693064d525ef42b0fbcdf7"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -508,7 +508,7 @@
   },
   {
    "path": "src/components/AwayReport.tsx",
-   "sha256": "f5ac31242d9a3727863cfb04a91764da50bb7bab620f3ed3ef928e0c4f4efb91"
+   "sha256": "08bdff84441c3da1a11e573f893e570c0f3f2ff4eba80e282f2c24aa2970b078"
   },
   {
    "path": "src/components/BankOverlay.tsx",
@@ -524,7 +524,7 @@
   },
   {
    "path": "src/components/BuildDock.tsx",
-   "sha256": "1afb9b59d85fd135f9ea84708bf7d541b1984db3990e1a53cdba4c2887fa7f94"
+   "sha256": "3d647ca102015e2db1b0dec9e5b123998a555c01a88bdd8afe055b415e48ddd1"
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
@@ -696,7 +696,7 @@
   },
   {
    "path": "src/game/absenceView.ts",
-   "sha256": "f8ca8af580f349327183cc0335a2574c073c317153b9bcd13c49baf8b755501e"
+   "sha256": "f54a555240c1f3679bde3eb48a919e1c9a41e846816d29e359106e3583db2140"
   },
   {
    "path": "src/game/actionNotifications.ts",
@@ -1296,7 +1296,7 @@
   },
   {
    "path": "src/game/save.ts",
-   "sha256": "d2cc21f0652a5eae3e38afccb2c5692670224b1e4b49803d6fdd263669ec51eb"
+   "sha256": "bd56ae88b4382de4125abb927a8e38db7445f8713a09b213050a284c1c6a8f3e"
   },
   {
    "path": "src/game/saveIndicator.ts",
@@ -1428,7 +1428,7 @@
   },
   {
    "path": "src/game/types.ts",
-   "sha256": "6ef71b0f33e184bf11923fb1ad5695f26ce67d36a072cec94a167b1902373ef6"
+   "sha256": "7989ad5206240969546cefa335587509ba003f5215e60d0f02ed36fc51860fa8"
   },
   {
    "path": "src/game/unitCalibration.ts",
@@ -1436,7 +1436,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "0b64cb4336740cbd8cdc2ea4f4d76e44aebfcb3b50844e5c9e3a9bab70d48033"
+   "sha256": "437bf37e3cd9fbd4034d7b402aaf880c7c687304a121c0cf9443353e2f886276"
   },
   {
    "path": "src/game/visas.ts",

@@ -95,6 +95,20 @@ export function absenceTimeShieldSettlementView(
           : report.arrearsAdded > 0
             ? ` متأخرات رواتب زادت ${report.arrearsAdded} ذهب.`
             : ''
+      }${
+        typeof absence.privateWagePaidSilver === 'number'
+          ? absence.privateWagePaidSilver > 0
+            ? ` أجور المشاريع الخاصة المدفوعة ${formatSilverAr(absence.privateWagePaidSilver)} (من أصحابها، مش من الخزينة).`
+            : ' مفيش أجور مشاريع خاصة مدفوعة في الغيبة دي.'
+          : ' أجور المشاريع الخاصة مش في التقرير القديم ده.'
+      }${
+        typeof absence.privateArrearsDeltaSilver === 'number'
+          ? absence.privateArrearsDeltaSilver > 0
+            ? ` متأخرات أصحاب المشاريع الخاصة زادت ${formatSilverAr(absence.privateArrearsDeltaSilver)}.`
+            : absence.privateArrearsDeltaSilver < 0
+              ? ` متأخرات أصحاب المشاريع الخاصة نقصت ${formatSilverAr(-absence.privateArrearsDeltaSilver)} (اتسدد من القديم).`
+              : ''
+          : ''
       }${absence.chainTradeQty > 0 ? ` صفقات سلاسل ${absence.chainTradeQty}.` : ''} السمعة ${absence.reputationDelta >= 0 ? '+' : ''}${absence.reputationDelta}.`
     : 'الفلوس: حركة الذهب والأجور غير معروفة في التقرير ده.';
   const shieldLine = absence

@@ -88,8 +88,10 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
             </div>
           )}
 
-          {/* Offline monthly payrolls paid */}
-          {report.payrollPaid > 0 && (
+          {/* Offline monthly payrolls paid — legacy reports only:
+              a settled report already names this once in the money
+              line above (V3.449, no double display). */}
+          {!absence && report.payrollPaid > 0 && (
             <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#FDF8EC] border border-[#E3D3AC]">
               <div className="flex items-center gap-2 font-bold text-[#2B2118]">
                 <Wallet className="w-4 h-4 text-[#14524A]" />
@@ -103,7 +105,7 @@ export function AwayReport({ report, onClose }: AwayReportProps) {
 
           {/* Offline arrears warning: net change in exact silver
               (V3.358), so silver-pool arrears are never silent. */}
-          {((report.absence?.arrearsDeltaSilver ?? 0) > 0 ||
+          {!absence && ((report.absence?.arrearsDeltaSilver ?? 0) > 0 ||
             (report.absence?.arrearsDeltaSilver === undefined &&
               report.arrearsAdded > 0)) && (
             <div className="flex items-center gap-2 p-2.5 rounded-xl bg-[#FBE2DF] border border-[#E5ABA3] font-bold text-[#8E2A1F]">

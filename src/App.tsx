@@ -582,6 +582,17 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     prevPanelsRef.current = { objectivesOpen, provincesOpen, openBuildCategory };
     if (closed) setLastPanel(closed);
   }, [objectivesOpen, provincesOpen, openBuildCategory]);
+  // V3.449: return press on pointer-down like crown — a layout
+  // shift between down/up (tool banner/panel) swallowed the click.
+  const returnPointerAtRef = useRef(0);
+  const handleReturnPointerDown = () => {
+    returnPointerAtRef.current = Date.now();
+    handleSideReturn();
+  };
+  const handleReturnClick = () => {
+    if (Date.now() - returnPointerAtRef.current < 700) return;
+    handleSideReturn();
+  };
   const handleSideReturn = () => {
     if (!lastPanel) return;
     // V3.443 Instinct V3.442: return button stayed stuck after
@@ -606,7 +617,7 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     else if (lastPanel.kind === 'shared') setSharedWorldOpen(true);
     else if (lastPanel.kind === 'worldmap') setWorldMapOpen(true);
     else if (lastPanel.kind === 'designs') setDesignsStoreOpen(true);
-    else if (lastPanel.kind === 'search') setSearchPanelOpen(true);
+    else if (lastPanel.kind === 'search') handleSetSearchOpen(true);
     else {
       handleToggleCategory(lastPanel.category);
     }
@@ -769,6 +780,24 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
   const [worldMapOpen, setWorldMapOpen] = useState(false);
   const [stockOpen, setStockOpen] = useState(false);
   const [searchPanelOpen, setSearchPanelOpen] = useState(false);
+  // V3.449 Instinct V3.446/V3.447: return-to-search opened empty.
+  // Query lived only in BuildDock while App owned open — two owners
+  // again. App owns both; return restores field + results together.
+  const [searchQuery, setSearchQuery] = useState('');
+  // Opening search is navigation: disarm build/bridge tools first,
+  // else Escape eats the tool layer and placement stays armed
+  // behind the panel (return button appeared stuck, tool armed).
+  const handleSetSearchOpen = (open: boolean) => {
+    if (open) {
+      setActiveBuildTheme(null);
+      setActiveBridgeKind(null);
+      setOpenBuildCategory(null);
+      setInspectedShortTheme(null);
+      setPulsingTheme(null);
+      setPendingLandBuild(null);
+    }
+    setSearchPanelOpen(open);
+  };
   const [topBarMenuOpen, setTopBarMenuOpen] = useState(false);
   const [topBarMenuCloseSignal, setTopBarMenuCloseSignal] = useState(0);
   // V3.427: return button tracks every large panel, not only three.
@@ -2697,6 +2726,10 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
     setFollowCitizenId(null);
     setCitizenInfo(null);
     setActiveBuildTheme(null);
+    // V3.449 Instinct V3.447: palace Escape did not close — search
+    // and bridge layers ate the press first. Crown clears both.
+    setActiveBridgeKind(null);
+    setSearchPanelOpen(false);
     setInspectedShortTheme(null);
     setPulsingTheme(null);
     setOpenBuildCategory(null);
@@ -4426,7 +4459,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
         lastPanel && (
           <button
             type="button"
-            onClick={handleSideReturn}
+            onPointerDown={handleReturnPointerDown}
+            onClick={handleReturnClick}
             aria-label={`ارجع إلى ${lastPanelLabelAr(lastPanel)}`}
             data-return-button="true"
             className="fixed left-3 bottom-[calc(150px+env(safe-area-inset-bottom))] z-[65] rounded-full border border-[#C9962E] bg-[#14524A]/95 px-3 py-2 text-[11px] font-extrabold text-[#FBF3DF] shadow-lg"
@@ -4484,7 +4518,9 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
             citizens={state.citizens}
             bridges={state.bridges ?? []}
             isNarrow={isNarrow}
-            onSearchOpenChange={setSearchPanelOpen}
+            onSearchOpenChange={handleSetSearchOpen}
+            searchQuery={searchQuery}
+            onSearchQueryChange={setSearchQuery}
             searchOpen={searchPanelOpen}
             onSearchCitizen={(id) => { setSelectedCitizenId(id); setSelectedCubeId(null); }}
             onSearchLand={(cubeId) => {
