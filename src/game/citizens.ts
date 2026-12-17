@@ -1529,6 +1529,13 @@ export function reconcileCitizens(input: ReconcileInput): ReconcileResult {
   while (list.length > target) {
     const rem = list.length - target;
 
+    // V3.748: married = a living spouse in the current list, the
+    // same law as the people panel (V3.743) and marriage office
+    // (V3.746). A stale spouseId makes its holder a single here too.
+    const livingIds = new Set(list.map((c) => c.id));
+    const hasLivingSpouse = (c: Citizen): boolean =>
+      c.spouseId !== null && livingIds.has(c.spouseId);
+
     const hhMembers = new Map<number, Citizen[]>();
     for (const c of list) {
       const arr = hhMembers.get(c.householdId);
@@ -1547,7 +1554,7 @@ export function reconcileCitizens(input: ReconcileInput): ReconcileResult {
       .filter(
         (c) =>
           ageYears(c, totalMonths) >= 14 &&
-          c.spouseId === null &&
+          !hasLivingSpouse(c) &&
           !isEmployed(c) &&
           (!householdHasYoungChild(c.householdId) ||
             householdAdultCount(c.householdId) > 1)
@@ -1567,7 +1574,7 @@ export function reconcileCitizens(input: ReconcileInput): ReconcileResult {
       .filter(
         (c) =>
           ageYears(c, totalMonths) >= 14 &&
-          c.spouseId === null &&
+          !hasLivingSpouse(c) &&
           (!householdHasYoungChild(c.householdId) ||
             householdAdultCount(c.householdId) > 1)
       )
@@ -1604,7 +1611,7 @@ export function reconcileCitizens(input: ReconcileInput): ReconcileResult {
       .filter(
         (c) =>
           ageYears(c, totalMonths) >= 14 &&
-          c.spouseId !== null &&
+          hasLivingSpouse(c) &&
           (!householdHasYoungChild(c.householdId) ||
             householdAdultCount(c.householdId) > 1)
       )
