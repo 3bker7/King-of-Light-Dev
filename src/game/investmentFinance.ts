@@ -529,6 +529,36 @@ export function settleInvestmentContractsMonth(input: {
     const payableCash = Math.max(0, founderWealth - reserve);
     const isMusharaka =
       contract.kind === 'musharaka' || contract.kind === 'rich_musharaka';
+    // V3.500 dead-project law: failed construction returns the plot
+    // to the crown (privateOwnerId no longer the founder). A
+    // partnership then has no project and no profit ever again —
+    // stale books must not pay, and the contract writes off now
+    // instead of deferring 36 months. Istisna margin was for a
+    // project never delivered, so it cancels; principal (cash
+    // actually received, qard and istisna alike) still collects.
+    // A cube absent from the list is unknown, never proof of death.
+    const projectCube = cubeById.get(contract.cubeId);
+    const projectDead =
+      projectCube !== undefined &&
+      projectCube.privateOwnerId !== undefined &&
+      projectCube.privateOwnerId !== contract.founderId;
+    if (projectDead && isMusharaka) {
+      return { ...contract, status: 'written_off' as const };
+    }
+    if (projectDead && contract.kind === 'istisna') {
+      const principalLeft = Math.max(
+        0,
+        Math.min(contract.outstandingGold, contract.amountGold - contract.paidGold)
+      );
+      if (principalLeft <= 0) {
+        return {
+          ...contract,
+          outstandingGold: 0,
+          status: 'settled' as const,
+        };
+      }
+      contract = { ...contract, outstandingGold: principalLeft, marginGold: 0 };
+    }
     let due = 0;
     if (isMusharaka) {
       const cube = cubeById.get(contract.cubeId);
