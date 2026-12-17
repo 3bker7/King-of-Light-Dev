@@ -376,8 +376,8 @@ function statusOf(state: GameState, cube: Cube, staffed = true) {
   smith.privateOwnerId = owner.id;
   // A private building is staffed only by its owner's ad-filled
   // workers — give the owner two hired hands through the employer link.
-  const hand1 = mkCitizen(state, { jobCubeId: smith.id, jobSlot: 0, employerId: owner.id });
-  const hand2 = mkCitizen(state, { jobCubeId: smith.id, jobSlot: 0, employerId: owner.id });
+  const hand1 = mkCitizen(state, { jobCubeId: smith.id, jobSlot: 0, jobThemeId: 'blacksmith', employerId: owner.id });
+  const hand2 = mkCitizen(state, { jobCubeId: smith.id, jobSlot: 0, jobThemeId: 'blacksmith', employerId: owner.id });
   state.citizens.push(hand1, hand2);
   let s = state;
   let goldSlice: any = {

@@ -575,6 +575,11 @@ export function computeStaffing(
       ch = Math.imul(ch ^ c.id, 16777619);
       ch = Math.imul(ch ^ (c.jobCubeId ?? -1), 16777619);
       ch = Math.imul(ch ^ (typeof c.employerId === 'number' ? c.employerId + 7 : 0), 16777619);
+      // V3.655: private staffing reads the registered seat triple +
+      // spouse link, so the fingerprint must see them too.
+      ch = Math.imul(ch ^ ((c.jobSlot ?? -1) + 3), 16777619);
+      ch = Math.imul(ch ^ themeCode(c.jobThemeId), 16777619);
+      ch = Math.imul(ch ^ ((c.spouseId ?? -1) + 11), 16777619);
       ch = Math.imul(ch ^ (c.cvFiled ? 1 : 0), 16777619);
     }
     const key = `${population}|${citizens.length}|${h >>> 0}|${ch >>> 0}`;
@@ -606,15 +611,39 @@ function computeStaffingUncached(
   // slot order (0 then 1), same candidates.
   const privateWorkersByCube = new Map<number, Map<number, number>>();
   if (citizens && citizens.length > 0) {
+    // V3.655: registered private seats only — slot 0, theme matching
+    // the slot, employer naming the cube's living owner, never the
+    // owner or his spouse (computeEmploymentCounts law, V3.611).
+    // A repurposed/null-slot/second-slot/self/dead-owner record is
+    // not crew: the private building does not run on it. Age is not
+    // gated here — computeStaffing has no kingdom month (same
+    // fallback as computeEmploymentCounts without totalMonths).
+    const cubeById = new Map<number, Cube>();
+    for (const cube of cubes) cubeById.set(cube.id, cube);
+    const citizenById = new Map<number, Citizen>();
     for (const c of citizens) {
-      if (c.jobCubeId !== null && typeof c.employerId === 'number') {
-        let byOwner = privateWorkersByCube.get(c.jobCubeId);
-        if (!byOwner) {
-          byOwner = new Map<number, number>();
-          privateWorkersByCube.set(c.jobCubeId, byOwner);
-        }
-        byOwner.set(c.employerId, (byOwner.get(c.employerId) ?? 0) + 1);
+      if (!citizenById.has(c.id)) citizenById.set(c.id, c);
+    }
+    const seen = new Set<number>();
+    for (const c of citizens) {
+      if (seen.has(c.id)) continue;
+      seen.add(c.id);
+      if (c.jobCubeId === null || typeof c.employerId !== 'number') continue;
+      if (c.jobSlot !== 0) continue;
+      const cube = cubeById.get(c.jobCubeId);
+      if (!cube || cube.owner !== 'player' || cube.degraded) continue;
+      if (cube.privateOwnerId !== c.employerId) continue;
+      if (!cube.themeId || c.jobThemeId !== cube.themeId) continue;
+      const owner = citizenById.get(c.employerId);
+      if (!owner) continue;
+      if (c.id === c.employerId || c.spouseId === c.employerId) continue;
+      if (owner.spouseId === c.id) continue;
+      let byOwner = privateWorkersByCube.get(c.jobCubeId);
+      if (!byOwner) {
+        byOwner = new Map<number, number>();
+        privateWorkersByCube.set(c.jobCubeId, byOwner);
       }
+      byOwner.set(c.employerId, (byOwner.get(c.employerId) ?? 0) + 1);
     }
   }
 
@@ -640,8 +669,11 @@ function computeStaffingUncached(
 
       if (isPrivate) {
         // Permitted amendment (Element 4.4): private buildings are staffed ONLY by living ad-filled holders
-        const filled =
-          privateWorkersByCube.get(cube.id)?.get(cube.privateOwnerId as number) ?? 0;
+        // V3.655: a private seat is slot 0 only — the same employee
+        // never staffs a second private slot as well.
+        const filled = slotIndex === 0
+          ? privateWorkersByCube.get(cube.id)?.get(cube.privateOwnerId as number) ?? 0
+          : 0;
         totalWorkersEmployed += Math.min(def.workers, filled);
         if (filled >= def.workers) {
           staffedSlots.add(makeSlotKey(cube.id, slot));
