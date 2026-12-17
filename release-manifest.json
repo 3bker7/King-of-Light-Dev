@@ -1,6 +1,6 @@
 {
- "version": "V3.446",
- "digest": "92b89ae20a0e9b30cb312a5902e5fe2cce91bb5efe74ff9248811a338c992955",
+ "version": "V3.447",
+ "digest": "6fef69289c2ae289a094666bb19fd3b5fb67ac5b8af3af483e09d3146808f4f8",
  "files": [
   {
    "path": "index.html",
@@ -984,7 +984,7 @@
   },
   {
    "path": "src/game/inviteView.ts",
-   "sha256": "fc296aff81a35b0aac560e9d663a01cd3d43e7d13c0f4411e7974685be020186"
+   "sha256": "5b4407f9fe443d208cac165c964e1c63e48cd8a1de936698726b69a7c017ef58"
   },
   {
    "path": "src/game/kingdomAdvisory.ts",
@@ -1192,7 +1192,7 @@
   },
   {
    "path": "src/game/openGoals.ts",
-   "sha256": "6fa79c5c931988afe943794685317cbf10bfe1d37e17cc58db8b1171eec15acc"
+   "sha256": "2657db9af4a7ecdcd1db3b15bf5faea460e95d7df80fc1f315cc0aee0fbb0e63"
   },
   {
    "path": "src/game/openWorld.ts",
@@ -1216,7 +1216,7 @@
   },
   {
    "path": "src/game/personalGoals.ts",
-   "sha256": "786f0f3e17e7d5dfa63c7b150a48ac91f74ece6c7ef1ef4365d8900c164d4b36"
+   "sha256": "ce1b9596e31bfed69ceb46694acb1b4c592a662825e980da199c23878e2ee8c5"
   },
   {
    "path": "src/game/personality.ts",
@@ -1436,7 +1436,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "b6afcdd4c3a2f6fe34ae02ba3eaed0c0e4767ceef288448f5145a9dc0bca360b"
+   "sha256": "2cc8eda6aeb30a8b51a1b7e8c902f61afeeef26626faa56e587e78cd88e84361"
   },
   {
    "path": "src/game/visas.ts",

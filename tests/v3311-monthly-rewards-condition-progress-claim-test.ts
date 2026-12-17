@@ -58,7 +58,7 @@ ok(text.includes('كل هدف شهري مرة واحدة في الشهر'), 'onc
 ok(text.includes('الذهب لكل مواطن بيتحسب على عدد سكانك وقت الاستلام وبيوصلهم فعلًا'), 'per-citizen gold at claim-time population declared');
 ok(text.includes('العملات منحة من اللعبة باحتياطيها'), 'coin reserve declared');
 ok(text.includes('الماس رصيد مسجّل مش قابل للصرف دلوقتي'), 'diamonds recorded, not spendable');
-ok(text.includes('خبرة الهدف بتوصلك عند الاستلام المدفوع بس'), 'XP only on paid claim declared');
+ok(text.includes('خبرة الهدف بتوصلك لما تضغط «استلم الجائزة» بس') && text.includes('المنحة مش بتتخصم من الخزينة'), 'XP only on manual grant claim declared');
 ok(text.includes('الجائزة منحة من اللعبة للمواطنين، من غير خصم من خزينة المملكة'),
   'game grant with no treasury deduction declared');
 ok(!text.includes('لو الخزينة مش مكفية'),

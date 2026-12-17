@@ -35,7 +35,7 @@ ok(freshView.linesAr.some((l) => l.includes('الأعلى بين مستوى ال
   'one effective level declared');
 ok(freshView.linesAr.some((l) => l.includes('المطلوب بيضاعف كل مستوى: 100 ثم 200 ثم 400')),
   'doubling curve declared');
-ok(freshView.linesAr.some((l) => l.includes('الاستلام المدفوع بس، مش من الإكمال لوحده')),
+ok(freshView.linesAr.some((l) => l.includes('لما تضغط «استلم الجائزة» بس، مش من الإكمال لوحده') && l.includes('من غير خصم من الخزينة')),
   'paid-claim-only XP declared');
 ok(freshView.linesAr.some((l) => l.includes('مفيش خبرة بأثر رجعي')),
   'land baseline no-retroactive declared');

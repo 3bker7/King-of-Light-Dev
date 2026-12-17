@@ -261,6 +261,7 @@ export const CURATED = [
   'tests/v3444-verdict-toast-never-evicted-test.ts',
   'tests/v3445-all-verdict-toasts-protected-test.ts',
   'tests/v3446-crown-return-search-escape-test.ts',
+  'tests/v3447-grant-wording-no-treasury-condition-test.ts',
 ];
 
 function allLegacy() {

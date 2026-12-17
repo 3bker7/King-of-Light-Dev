@@ -63,7 +63,7 @@ ok(text.includes('عملة الساعة منحة من اللعبة')
   'hour coin reserve-funded, spending locked before level 2');
 ok(xpForClaimedGoal('login') === 6 && xpForClaimedGoal('play60') === 10
   && text.includes('خبرة الدخول 6 وخبرة الساعة 10')
-  && text.includes('عند الاستلام المدفوع بس'),
+  && text.includes('لما تضغط «استلم الجائزة» بس') && text.includes('المنحة مش بتتخصم من الخزينة'),
   'XP amounts derived, paid claim only');
 ok(text.includes('الجائزة منحة من اللعبة للمواطنين، من غير خصم من خزينة المملكة')
   && !text.includes('لو الخزينة مش مكفية'),
