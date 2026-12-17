@@ -3,6 +3,7 @@ import { THEMES } from '../game/constants';
 import type { Citizen, Cube, TransportJob } from '../game/types';
 import { bridgeCells, type Bridge } from '../game/bridges';
 import { citizenAppearance } from '../game/kingdomShape';
+import { getIllnessWorldBehaviour } from '../game/health';
 import { CITIZEN_HAIR_COLORS, ELDER_HAIR_COLOR } from '../game/citizenLook';
 import { cubeFieldTheme, getBuildingAnchors } from './anchors';
 import {
@@ -75,6 +76,8 @@ interface ActiveVisual {
   arriveTick: number;
   phase?: TransportJob['phase'];
   sack: THREE.Object3D;
+  /** V3.598: illness jewel — carrier body IS the citizen. */
+  jewel: THREE.Mesh;
   legL: THREE.Mesh;
   legR: THREE.Mesh;
   /** Layout fingerprint the points were built under. */
@@ -105,6 +108,13 @@ export class TransportVisualsManager {
   private readonly sackGeo = new THREE.SphereGeometry(0.34, 8, 6);
   private readonly crateGeo = new THREE.BoxGeometry(0.55, 0.4, 0.55);
   private readonly materials = new Map<number, THREE.MeshStandardMaterial>();
+  private readonly jewelGeo = new THREE.OctahedronGeometry(0.17);
+  private readonly jewelMatA = new THREE.MeshBasicMaterial({
+    color: 0xc0392b, depthTest: false,
+  });
+  private readonly jewelMatB = new THREE.MeshBasicMaterial({
+    color: 0xff5722, depthTest: false,
+  });
   private lastTick = 0;
   private lastSyncAtMs = 0;
   /** V3.86: citizen bodies on a deck count toward its capacity. */
@@ -290,6 +300,15 @@ export class TransportVisualsManager {
   }
 
 
+  /** V3.598: same illness-stage law as the town body (health.ts). */
+  private syncCarrierJewel(
+    jewel: THREE.Mesh, citizen: Citizen, totalMonths: number
+  ): void {
+    const stage = getIllnessWorldBehaviour(citizen, totalMonths).stage;
+    jewel.visible = stage >= 1;
+    jewel.material = stage >= 2 ? this.jewelMatA : this.jewelMatB;
+  }
+
   sync(
     jobs: TransportJob[], cubes: Cube[], chainTick: number,
     bridges: readonly Bridge[] = [],
@@ -320,6 +339,7 @@ export class TransportVisualsManager {
         existing = undefined;
       }
       if (existing) {
+        this.syncCarrierJewel(existing.jewel, citizen, totalMonths);
         existing.phase = job.phase;
         existing.departTick = job.departTick;
         existing.arriveTick = job.arriveTick;
@@ -431,6 +451,15 @@ export class TransportVisualsManager {
       const legR = new THREE.Mesh(legGeo, cloth);
       legR.position.set(0.1, -0.42, 0);
       group.add(legL, legR);
+      const jewel = new THREE.Mesh(this.jewelGeo, this.jewelMatB);
+      jewel.name = 'illnessJewel';
+      jewel.scale.setScalar(1.4);
+      jewel.position.y = 0.98;
+      jewel.renderOrder = 999;
+      jewel.frustumCulled = false;
+      jewel.visible = false;
+      group.add(jewel);
+      this.syncCarrierJewel(jewel, citizen, totalMonths);
       group.scale.set(
         appearance.look?.buildScale ?? 1,
         appearance.look?.heightScale ?? 1,
@@ -463,6 +492,7 @@ export class TransportVisualsManager {
         arriveTick: job.arriveTick,
         phase: job.phase,
         sack: sackGroup,
+        jewel,
         legL, legR,
         routeSig,
         bridgesSig,

@@ -408,6 +408,11 @@ interface CampAgent {
   // Crowding fix: claimed stroll dwell point (honoured while walking
   // there, like town dwell claims honoured while indoors).
   claimPoint: AnchorPoint | null;
+  // V3.598: camp body IS the citizen — same illness jewel as town.
+  illnessStage: 0 | 1 | 2 | 3;
+  moodBand: 'celebrating' | 'mourning' | 'neutral';
+  statusMarker: THREE.Group | null;
+  statusMarkerKind: string;
 }
 
 const ROLE_LABELS_AR: Record<CitizenRoleId, string> = {
@@ -1067,15 +1072,27 @@ export class PeopleAgentsManager {
   // Status-marker shared geometry/materials (illness / mood jewel).
   private readonly markerIllMatA = new THREE.MeshBasicMaterial({
     color: 0xc0392b,
+    // V3.598: status jewel reads through roofs/bodies at close zoom
+    // (Instinct daylight close-up: jewel never seen, V3.567/V3.594).
+    depthTest: false,
   });
   private readonly markerIllMatB = new THREE.MeshBasicMaterial({
     color: 0xff5722,
+    // V3.598: status jewel reads through roofs/bodies at close zoom
+    // (Instinct daylight close-up: jewel never seen, V3.567/V3.594).
+    depthTest: false,
   });
   private readonly markerMoodGoodMat = new THREE.MeshBasicMaterial({
     color: 0xe8c547,
+    // V3.598: status jewel reads through roofs/bodies at close zoom
+    // (Instinct daylight close-up: jewel never seen, V3.567/V3.594).
+    depthTest: false,
   });
   private readonly markerMoodLowMat = new THREE.MeshBasicMaterial({
     color: 0x5d6d7e,
+    // V3.598: status jewel reads through roofs/bodies at close zoom
+    // (Instinct daylight close-up: jewel never seen, V3.567/V3.594).
+    depthTest: false,
   });
   private readonly markerJewelGeo = new THREE.OctahedronGeometry(0.17);
   // V5 Prompt 2 Element 2: Mosque anchors, prayer completion callback & off-screen attendee timers
@@ -6022,6 +6039,9 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     // world, and keep the advisor's figure standing at the palace.
     for (let i = 0; i < this.agents.length; i++) {
       this.refreshAgentWorldStatus(this.agents[i]);
+      // V3.598: marker follows the refreshed truth at sync time too,
+      // not only inside the next update step.
+      this.syncStatusMarker(this.agents[i]);
     }
     if (estates) {
       this.stageInheritanceGatherings(estates);
@@ -6402,7 +6422,18 @@ this.workSpotPoint(agent, agent.workSpotIdx);
    * refreshed truth (illness first, mood second); neutral, healthy
    * citizens carry nothing.
    */
-  private syncStatusMarker(a: LivingAgent): void {
+  private syncStatusMarker(a: {
+    id?: number;
+    agentId?: number;
+    group: THREE.Group;
+    role: CitizenRoleId;
+    illnessStage: 0 | 1 | 2 | 3;
+    moodBand: 'celebrating' | 'mourning' | 'neutral';
+    statusMarker: THREE.Group | null;
+    statusMarkerKind: string;
+    walkPhase: number;
+  }): void {
+    const markerAgentId = a.id ?? a.agentId ?? 0;
     const kind =
       a.illnessStage >= 2
         ? 'ill2'
@@ -6427,23 +6458,28 @@ this.workSpotPoint(agent, agent.workSpotIdx);
         a.statusMarker.parent.remove(a.statusMarker);
       }
       const marker = new THREE.Group();
-      marker.userData.agentId = a.id;
+      marker.userData.agentId = markerAgentId;
       if (kind === 'ill2' || kind === 'ill1') {
         // V3.501: jewel, never crossed bars (gold + flash seen
         // live above a citizen at the mosque, Instinct V3.497).
         const mat =
           kind === 'ill2' ? this.markerIllMatA : this.markerIllMatB;
         const jewel = new THREE.Mesh(this.markerJewelGeo, mat);
-        jewel.scale.setScalar(1.7);
+        jewel.name = 'illnessJewel';
+        jewel.scale.setScalar(2.2);
+        jewel.renderOrder = 999;
         jewel.frustumCulled = false;
-        jewel.userData.agentId = a.id;
+        jewel.userData.agentId = markerAgentId;
         marker.add(jewel);
       } else {
         const jewel = new THREE.Mesh(
           this.markerJewelGeo,
           kind === 'moodGood' ? this.markerMoodGoodMat : this.markerMoodLowMat
         );
-        jewel.userData.agentId = a.id;
+        jewel.name = 'statusJewel';
+        jewel.renderOrder = 999;
+        jewel.frustumCulled = false;
+        jewel.userData.agentId = markerAgentId;
         marker.add(jewel);
       }
       a.group.add(marker);
@@ -6453,7 +6489,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     a.statusMarker.visible = true;
     const baseY = a.role === 'child' ? 1.62 : 2.48;
     a.statusMarker.position.y =
-      baseY + Math.sin(a.walkPhase * 0.5 + a.id) * 0.04;
+      baseY + Math.sin(a.walkPhase * 0.5 + markerAgentId) * 0.04;
     a.statusMarker.rotation.y = a.walkPhase * 0.3;
   }
 
@@ -6709,6 +6745,10 @@ this.workSpotPoint(agent, agent.workSpotIdx);
               sepX: 0,
               sepZ: 0,
               claimPoint: null,
+              illnessStage: 0,
+              moodBand: 'neutral',
+              statusMarker: null,
+              statusMarkerKind: '',
               dwellTimer: 8 + deterministicUnit(citId * 13 + 1) * 22,
               awayFromCamp: false,
               campSpotIdx: spotIdx,
@@ -6716,6 +6756,17 @@ this.workSpotPoint(agent, agent.workSpotIdx);
           }
         }
       }
+    }
+
+    // V3.598: camp resident body IS the citizen — illness jewel
+    // from his real record, same law as the town body.
+    for (const campAgent of this.campAgents.values()) {
+      const cit = citizenById.get(campAgent.citizenId);
+      campAgent.illnessStage = cit
+        ? getIllnessWorldBehaviour(cit, this.totalMonths).stage
+        : 0;
+      campAgent.moodBand = 'neutral';
+      this.syncStatusMarker(campAgent);
     }
 
     this.prevCampResidentIds = residentSet;

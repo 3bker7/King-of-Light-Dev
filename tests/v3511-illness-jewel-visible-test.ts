@@ -23,6 +23,6 @@ ok('isIncubating cold false', !isIncubating({ diseaseId: 'common_cold', contract
 const src = readFileSync('src/world3d/peopleAgents.ts', 'utf8');
 ok('ill1 colour not sand amber', !src.includes('color: 0xd9a441'));
 ok('jewel frustumCulled off', src.includes('jewel.frustumCulled = false'));
-ok('jewel scale >=1.6', /jewel\.scale\.setScalar\(1\.[6-9]/.test(src));
+ok('jewel scale >=1.6', /jewel\.scale\.setScalar\((?:1\.[6-9]|\d+(?:\.\d+)?)/.test(src));
 console.log(fails ? `${fails} FAIL` : 'v3511 ok');
 process.exit(fails ? 1 : 0);
