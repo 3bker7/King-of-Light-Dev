@@ -2,6 +2,7 @@ import { ageYears } from './citizens';
 import { FOOD_PER_PERSON_PER_DAY, FOOD_RESOURCES, HUNGER_SATISFACTION_CAP, PEOPLE_PER_WATER_PER_DAY, THEMES, WEIGHT_ENTERTAINMENT, WEIGHT_FOOD, WEIGHT_HOUSING, WEIGHT_WATER } from './constants';
 import { computeWaterDaysOfSupply, getTotalFood, hasRealWaterSource } from './people';
 import { STRINGS } from './strings';
+import { workingCitizenIds } from './workerCounts';
 import type { Citizen, Cube, GameState, ThemeId, Warehouse } from './types';
 
 /**
@@ -47,16 +48,37 @@ export interface DailyFoodAggregate {
  * - Age 14–59: 1.0
  * - Age 60+: 0.8
  * - Heavy-job multiplier ×1.3 when current jobThemeId is in HEAVY_JOB_THEMES.
+ * - V3.622: when the caller supplies the actually-working set
+ *   (workingCitizenIds, V3.611), the multiplier needs real heavy
+ *   work — a degraded stopped / demolished / slot-mismatched heavy
+ *   seat does no heavy labor and eats the plain need. Callers with
+ *   no cube registry (legacy tests) keep the record-only read.
  */
 export function citizenDailyFoodNeed(
-  citizen: Pick<Citizen, 'birthMonth' | 'jobThemeId'>,
-  totalMonths: number
+  citizen: Pick<Citizen, 'birthMonth' | 'jobThemeId'> & { id?: number },
+  totalMonths: number,
+  workingIds?: ReadonlySet<number>
 ): number {
   const age = ageYears(citizen, totalMonths);
   const base = age < 14 ? 0.6 : age >= 60 ? 0.8 : 1.0;
   const isHeavy =
-    citizen.jobThemeId !== null && HEAVY_JOB_THEMES.has(citizen.jobThemeId);
+    citizen.jobThemeId !== null &&
+    HEAVY_JOB_THEMES.has(citizen.jobThemeId) &&
+    (workingIds === undefined ||
+      (citizen.id !== undefined && workingIds.has(citizen.id)));
   return isHeavy ? Number((base * 1.3).toFixed(4)) : base;
+}
+
+/** V3.622: heavy labor actually being done right now. */
+export function isWorkingHeavyJob(
+  citizen: Pick<Citizen, 'id' | 'jobThemeId'>,
+  workingIds: ReadonlySet<number>
+): boolean {
+  return (
+    citizen.jobThemeId !== null &&
+    HEAVY_JOB_THEMES.has(citizen.jobThemeId) &&
+    workingIds.has(citizen.id)
+  );
 }
 
 /**
@@ -101,11 +123,12 @@ export function computeFoodAccess(
  * - score = clamp(round(base + varietyBonus + healthDrag), 0, 100)
  */
 export function citizenFoodScore(
-  citizen: Pick<Citizen, 'birthMonth' | 'jobThemeId' | 'attrs'>,
+  citizen: Pick<Citizen, 'birthMonth' | 'jobThemeId' | 'attrs'> & { id?: number },
   access: FoodAccess,
-  totalMonths: number
+  totalMonths: number,
+  workingIds?: ReadonlySet<number>
 ): number {
-  const need = citizenDailyFoodNeed(citizen, totalMonths);
+  const need = citizenDailyFoodNeed(citizen, totalMonths, workingIds);
   const safePerCapita =
     Number.isFinite(access.foodPerCapita) && access.foodPerCapita > 0
       ? access.foodPerCapita
@@ -139,6 +162,11 @@ export interface DailyFoodAggregateInput {
    *  bakery / producer) every food score is 0, however full the
    *  storehouse. Omitted only by legacy callers with no cube access. */
   cubes?: readonly Cube[];
+  /** V3.622: actually-working set when cubes are withheld (absence
+   *  settlement keeps its legacy operating-source read but must not
+   *  feed a stopped heavy seat as heavy labor). Derived from cubes
+   *  when they are supplied. */
+  workingIds?: ReadonlySet<number>;
 }
 
 /** V3.261: purchased household pantry totals across citizens. */
@@ -288,6 +316,11 @@ export function aggregateDailyFood(
     // per household member. Another family's purchased stock never
     // raises his score, and its variety is not his variety.
     const households = pantryByHousehold(state.citizens);
+    const workingIds =
+      state.workingIds ??
+      (state.cubes !== undefined
+        ? workingCitizenIds(state.cubes, state.citizens, totalMonths)
+        : undefined);
     let sum = 0;
     for (let i = 0; i < state.citizens.length; i++) {
       const c = state.citizens[i];
@@ -315,7 +348,8 @@ export function aggregateDailyFood(
           foodPerCapita: access.foodPerCapita + pantryPerMember,
           varietyCount,
         },
-        totalMonths
+        totalMonths,
+        workingIds
       );
       scores.set(c.id, s);
       sum += s;
@@ -634,12 +668,13 @@ export function citizenFoodEffectView(
   }
   const varietyCount = Math.min(4, types);
   const varietyBonus = varietyCount > 1 ? (varietyCount - 1) * 5 : 0;
-  const needPerDay = citizenDailyFoodNeed(citizen, state.totalMonths);
+  const workingIds = workingCitizenIds(state.cubes, state.citizens, state.totalMonths);
+  const needPerDay = citizenDailyFoodNeed(citizen, state.totalMonths, workingIds);
   const avg7 = meanNeedHistory7(citizen.needHistory7);
   const workFactor = livingEfficiencyFactor(citizen);
   const pct = Math.round(workFactor * 100);
   const linesAr: string[] = [
-    `احتياجه ${needPerDay} وحدة أكل في اليوم${HEAVY_JOB_THEMES.has(citizen.jobThemeId as ThemeId) ? ' (شغل تقيل بيزوّد احتياجه)' : ''}.`,
+    `احتياجه ${needPerDay} وحدة أكل في اليوم${isWorkingHeavyJob(citizen, workingIds) ? ' (شغل تقيل بيزوّد احتياجه)' : ''}.`,
     varietyCount === 0
       ? 'مفيش أكل واصل له دلوقتي، فلا تنوع ولا شبع.'
       : `التنوع الواصل له ${varietyCount} من 4 أنواع${varietyBonus > 0 ? ` وبيزوّد غذاؤه +${varietyBonus}`: '، ونوع واحد مش بيزوّد حاجة'}؛\nالتنوع بيتحسب من الأنواع الموجودة والواصلة،\nمش من وجبة اختارها بنفسه.`,
@@ -730,6 +765,7 @@ export function citizenFoodNeedVarietyEffectView(
     cubes: state.cubes,
   });
   const households = pantryByHousehold(citizens);
+  const workingIds = workingCitizenIds(state.cubes, citizens, state.totalMonths);
   const warehouseFood = getTotalFood(state.warehouse);
   let warehouseTypes = 0;
   for (const key of FOOD_RESOURCES) {
@@ -771,8 +807,8 @@ export function citizenFoodNeedVarietyEffectView(
     return types;
   };
   for (const c of citizens) {
-    detailedNeedTotal += citizenDailyFoodNeed(c, state.totalMonths);
-    if (c.jobThemeId !== null && HEAVY_JOB_THEMES.has(c.jobThemeId)) heavyCount += 1;
+    detailedNeedTotal += citizenDailyFoodNeed(c, state.totalMonths, workingIds);
+    if (isWorkingHeavyJob(c, workingIds)) heavyCount += 1;
     const score = agg.scores.get(c.id) ?? 0;
     if (score < 25) scoreBelow25 += 1;
     else if (score < 60) score25To59 += 1;
@@ -817,7 +853,7 @@ export function citizenFoodNeedVarietyEffectView(
   let citizenLinesAr: string[] = [];
   if (citizen) {
     citizenAge = ageYears(citizen, state.totalMonths);
-    citizenNeedPerDay = citizenDailyFoodNeed(citizen, state.totalMonths);
+    citizenNeedPerDay = citizenDailyFoodNeed(citizen, state.totalMonths, workingIds);
     citizenFoodScore = agg.scores.get(citizen.id) ?? 0;
     const household = households.get(citizen.householdId);
     citizenHouseholdMembers = household?.members ?? 1;
@@ -847,9 +883,8 @@ export function citizenFoodNeedVarietyEffectView(
     ).length;
     citizenAvgHistory = meanNeedHistory7(citizen.needHistory7);
     citizenWorkFactor = livingEfficiencyFactor(citizen);
-    citizenHasJob = citizen.jobCubeId !== null && citizen.jobThemeId !== null;
-    const heavy =
-      citizen.jobThemeId !== null && HEAVY_JOB_THEMES.has(citizen.jobThemeId);
+    citizenHasJob = workingIds.has(citizen.id);
+    const heavy = isWorkingHeavyJob(citizen, workingIds);
     const pct = Math.round(citizenWorkFactor * 100);
     citizenLinesAr = [
       `المواطن ده: عمره ${citizenAge} سنة وحاجته التفصيلية ${citizenNeedPerDay} وحدة في اليوم` +

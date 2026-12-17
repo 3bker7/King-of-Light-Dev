@@ -145,6 +145,7 @@ import {
   sanitizePalaceOfPeopleOnHydrate,
 } from './mortality';
 import { aggregateDailyFood, appendNeedHistory7 } from './needs';
+import { workingCitizenIds } from './workerCounts';
 import {
   recordPopulationCauses,
   sanitizePopulationLedgerOnHydrate,
@@ -2587,6 +2588,9 @@ export function simulateOfflineProgress(
       population: nextPopulation,
       citizens: nextCitizens,
       totalMonths: nextTotalMonths,
+      // V3.622: a stopped heavy seat does no heavy labor in absence
+      // either — same working law as the live day rollover.
+      workingIds: workingCitizenIds(nextCubes, nextCitizens, nextTotalMonths),
     });
     nextCitizens = nextCitizens.map((c) => {
       const score = dayFoodAgg.scores.get(c.id);
