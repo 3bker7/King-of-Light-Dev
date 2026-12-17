@@ -335,6 +335,7 @@ export const CURATED = [
   'tests/v3517-hud-lines-test.ts',
   'tests/v3518-chain-lines-test.ts',
   'tests/v3519-strings-lines-test.ts',
+  'tests/v3520-fajr-wakes-worshippers-test.ts',
 ];
 
 function allLegacy() {

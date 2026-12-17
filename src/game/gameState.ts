@@ -3459,7 +3459,9 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
                 population: nextPopulation,
                 citizens: nextCitizens,
               },
-              staffedMosques
+              staffedMosques,
+              undefined,
+              prayerCross.entry.key
             )
           : [];
 

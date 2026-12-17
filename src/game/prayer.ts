@@ -271,7 +271,8 @@ function pietyRankOf(piety: Citizen['traits']['piety'] | undefined): number {
 export function selectPrayerAttendees(
   state: ScheduleStateView & { citizens: Citizen[] },
   staffedMosques: Cube[],
-  precomputedStaffedSlots?: Set<string>
+  precomputedStaffedSlots?: Set<string>,
+  prayerKey?: PrayerKey
 ): PrayerAttendeeAssignment[] {
   if (staffedMosques.length === 0) return [];
 
@@ -294,7 +295,10 @@ export function selectPrayerAttendees(
     if (age < 14) continue;
 
     const phase = getSchedulePhase(cit, state, staffedSlots);
-    if (phase !== 'working' && phase !== 'evening') continue;
+    // V3.520: fajr (03:35-05:20) falls inside sleep 22:00-05:00;
+    // worshippers wake for fajr, other prayers keep the phase rule.
+    if (phase !== 'working' && phase !== 'evening' &&
+        !(prayerKey === 'fajr' && phase === 'sleep')) continue;
 
     const homeCube = findCubeById(state.cubes, cit.homeCubeId);
     const ranked = staffedMosques
