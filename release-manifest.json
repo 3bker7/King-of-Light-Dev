@@ -1,6 +1,6 @@
 {
- "version": "V3.593",
- "digest": "72dffffb7b15e81db203f2775c5187d8d5f37db2559f9e892f2bab8186856d1e",
+ "version": "V3.594",
+ "digest": "f4934e7ace745d61a4cdaf29dda93cc3aab4698d6a95b839386b73560c26e043",
  "files": [
   {
    "path": "index.html",
@@ -1392,7 +1392,7 @@
   },
   {
    "path": "src/game/storageDistribution.ts",
-   "sha256": "b62b513318af185f9e8cfc58c5cd945cbdf92d71e5f0d62e6b4e3bb113186cc8"
+   "sha256": "00b0aa90b5408d01ccae517ceec85d511078c86ffa7ad617c56c9c3113022218"
   },
   {
    "path": "src/game/strings.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "221e715e3b4c7a9caa7ab887d36d47b30cf7346ed38544355e5147d97d1326be"
+   "sha256": "02afdb170541e461a9f1e3fc81497c06a2e83d0e78b4155f0e79905d50f5a091"
   },
   {
    "path": "src/game/visas.ts",

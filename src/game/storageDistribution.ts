@@ -545,8 +545,12 @@ export function planReplenishment(args: {
   const refusedAr: string[] = [];
   const candidates: ReplenishmentTransfer[] = [];
 
+  // V3.594: a degraded stopped warehouse distributes nothing and a
+  // degraded stopped shop receives nothing — a stopped building
+  // serves nobody (broker shop V3.562, dispatchFlow V3.563).
+  if (args.warehouse.degraded) return { transfers: [], refusedAr };
   for (const shop of args.shops) {
-    if (shop.kind !== 'shop') continue;
+    if (shop.kind !== 'shop' || shop.degraded) continue;
     const agreement = (args.agreements ?? []).find(a => a.facilityKey === args.warehouse.key && a.granteeOwner === shop.owner);
     const auth = authorizeStorageUse({ actorOwner: shop.owner, facility: args.warehouse, tick: args.tick, agreement });
     if (!auth.allowed) { refusedAr.push(auth.reasonAr); continue; }
