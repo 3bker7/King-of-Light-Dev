@@ -7,7 +7,7 @@ import {
   getOwnedHouseUnits,
 } from './citizens';
 import { addCitizenMemory } from './personality';
-import { computeEmploymentCounts } from './workerCounts';
+import { workingCitizenIds } from './workerCounts';
 import type { Citizen, Cube, OfficeFax, PoliceRecord } from './types';
 
 // V3.600: a degraded (stopped) house grants nobody new and is no
@@ -46,14 +46,17 @@ export function getHousingQueue(
   for (const c of citizens) byId.set(c.id, c);
 
   // V3.347: the employed priority bonus reads the one employment
-  // source (computeEmploymentCounts registeredIds) whenever cubes
-  // are known — a stale job record (demolished/repurposed seat,
-  // wrong slot/theme, private employer gone) no longer earns +25
-  // or the «يعمل» label. Without cubes the seat cannot be
+  // source whenever cubes are known — a stale job record
+  // (demolished/repurposed seat, wrong slot/theme, private
+  // employer gone) no longer earns +25 or the «يعمل» label.
+  // V3.616: that source is workingCitizenIds (standing workplace
+  // only) — a seat in a degraded stopped building produces
+  // nothing and is paid no wage, so it earns no bonus either,
+  // like V3.611-V3.615. Without cubes the seat cannot be
   // validated, so the bare record is all that can be read; every
   // real consumer (view, allocation, arrival camp) passes cubes.
   const registeredIds = cubes
-    ? computeEmploymentCounts(cubes, citizens, totalMonths).registeredIds
+    ? workingCitizenIds(cubes, citizens, totalMonths)
     : null;
   const headIds = getHousedHouseholdHeadIds(citizens, totalMonths);
   const visitedIds = new Set<number>();
