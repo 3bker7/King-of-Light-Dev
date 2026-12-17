@@ -1222,6 +1222,23 @@ function sanitizeTotal(value: unknown): number {
   return Math.max(0, Math.floor(value));
 }
 
+/** V3.470: cycle progress advances by a fractional pace (worker pace
+ *  factor x path multiplier), so it revives fractional — flooring it
+ *  stole the worked fraction of every cycle on each re-entry. The
+ *  tick already clamps progress to the cycle length. */
+function sanitizeProgress(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return 0;
+  return Math.max(0, value);
+}
+
+/** V3.470: wholesale treasury gold is recorded as silver/100, so it
+ *  revives on the copper step (0.005 gold), never floored to whole
+ *  gold — sub-gold wholesale earnings are real record. */
+function sanitizeWholesaleGold(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return 0;
+  return Math.max(0, Math.round(value * 200) / 200);
+}
+
 /**
  * Hydrate-safe: an old save (pre-Prompt-7) has no chain state at all and
  * gets a clean empty one; a corrupt/partial one is clamped field by field.
@@ -1381,7 +1398,7 @@ export function sanitizeChainStateOnHydrate(
   if (data.progress && typeof data.progress === 'object') {
     for (const [key, value] of Object.entries(data.progress)) {
       if (!validKeys.has(key)) continue;
-      base.progress[key] = Math.max(0, sanitizeTotal(value));
+      base.progress[key] = sanitizeProgress(value);
     }
   }
 
@@ -1453,7 +1470,7 @@ export function sanitizeChainStateOnHydrate(
       toolsDeliveredToWarehouse: sanitizeTotal(t.toolsDeliveredToWarehouse),
       prayerBonusTools: sanitizeTotal(t.prayerBonusTools),
       foodUnitsRestocked: sanitizeTotal(t.foodUnitsRestocked),
-      wholesaleToTreasuryGold: sanitizeTotal(t.wholesaleToTreasuryGold),
+      wholesaleToTreasuryGold: sanitizeWholesaleGold(t.wholesaleToTreasuryGold),
       prayerBonusCotton: sanitizeTotal(t.prayerBonusCotton),
       prayerBonusFlax: sanitizeTotal(t.prayerBonusFlax),
       prayerBonusCloth: sanitizeTotal(t.prayerBonusCloth),
