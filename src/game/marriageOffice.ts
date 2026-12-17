@@ -41,8 +41,10 @@ function isEmployed(
 // V3.746: a spouse counts only while living — a stale spouseId
 // (dead/missing spouse, survives hydrate) is no marriage, the same
 // law the population panel counts singles by (V3.743).
+// V3.754: a self spouseId is no marriage either — the family card
+// already reads it as nobody (V3.753, no self-marriage).
 function hasLivingSpouse(c: Citizen, livingIds: ReadonlySet<number>): boolean {
-  return c.spouseId !== null && livingIds.has(c.spouseId);
+  return c.spouseId !== null && c.spouseId !== c.id && livingIds.has(c.spouseId);
 }
 
 function areCloseRelatives(a: Citizen, b: Citizen): boolean {
@@ -94,6 +96,8 @@ export function canMarry(
     return { ok: false, reason: 'already_married' };
   }
   for (const other of citizens) {
+    // V3.754: a self claim claims nobody.
+    if (other.spouseId === other.id) continue;
     if (other.spouseId === a.id || other.spouseId === b.id) {
       return { ok: false, reason: 'already_married' };
     }
