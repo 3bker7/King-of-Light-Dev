@@ -61,7 +61,7 @@ test('people: no silent 50 cut — pagination covers everyone, Arabic search nor
 
 test('people: filter + explicit ownership (owner vs worker vs none)', () => {
   const owner = citizen(1, 'مالك', { jobThemeId: 'shop', jobCubeId: 5 });
-  const worker = citizen(2, 'عامل', { jobThemeId: 'shop', jobCubeId: 5, employerId: 1 });
+  const worker = citizen(2, 'عامل', { jobThemeId: 'shop', jobCubeId: 5, jobSlot: 0, employerId: 1 });
   const homeless = citizen(3, 'بلا سكن', { homeCubeId: null });
   const cubes = [cube(5, { privateOwnerId: 1 }), cube(6, { themeId: 'warehouse_bldg', privateOwnerId: 1 })];
   const all = peopleHouseView([owner, worker, homeless], cubes, { query: '', filter: 'all', page: 0, pageSize: 20, totalMonths: 0 });

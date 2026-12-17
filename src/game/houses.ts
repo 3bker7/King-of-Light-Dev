@@ -37,6 +37,7 @@ import {
   type OwnerSeat, type StockMap, type StorageFacility, type StorageGood,
 } from './storageDistribution';
 import { STRINGS } from './strings';
+import { computeEmploymentCounts, workingCitizenIds } from './workerCounts';
 import type {
   BourseReceiptBook, Citizen, Cube, ThemeId, TradedResourceKey,
 } from './types';
@@ -107,19 +108,27 @@ export function peopleHouseView(
 ): PeopleHouseView {
   const pageSize = Math.max(1, Math.floor(opts.pageSize) || 20);
   const query = normalizeArabic(opts.query);
+  // V3.637: status and filters read registered seats in standing
+  // workplaces only (workerCounts law, V3.611) — a degraded stopped
+  // building, a demolished/repurposed seat or a child holder is
+  // not working; a degraded registered seat is named stopped.
+  const registeredIds = computeEmploymentCounts(cubes, citizens, opts.totalMonths).registeredIds;
+  const workingIds = workingCitizenIds(cubes, citizens, opts.totalMonths);
   const rowsAll: PeopleRow[] = citizens.map((citizen) => {
     const age = ageYears(citizen, opts.totalMonths);
     const ownedThemes = ownedThemesOf(citizen.id, cubes);
-    const statusAr = citizen.jobThemeId
+    const statusAr = workingIds.has(citizen.id) && citizen.jobThemeId
       ? `${STRINGS.themes[citizen.jobThemeId]?.name ?? citizen.jobThemeId}${citizen.employerId != null ? ' (خاص)' : ''}`
-      : age < ADULT_AGE_YEARS
-        ? 'قاصر — لا يبحث عن عمل'
-        : age >= 60
-          ? 'متقاعد'
-          : 'يبحث عن عمل';
+      : registeredIds.has(citizen.id)
+        ? 'شغله واقف صيانة'
+        : age < ADULT_AGE_YEARS
+          ? 'قاصر — لا يبحث عن عمل'
+          : age >= 60
+            ? 'متقاعد'
+            : 'يبحث عن عمل';
     const ownershipAr = ownedThemes.length > 0
       ? `يملك: ${ownedThemes.map((t) => STRINGS.themes[t]?.name ?? t).join('، ')}`
-      : citizen.employerId != null
+      : registeredIds.has(citizen.id) && citizen.employerId != null
         ? 'لا يملك مشروعًا — يعمل عند مالك خاص'
         : 'لا يملك مشروعًا خاصًا';
     return { citizen, age, statusAr, ownershipAr, ownedThemes };
@@ -127,10 +136,10 @@ export function peopleHouseView(
   const filtered = rowsAll.filter((row) => {
     if (query && !normalizeArabic(row.citizen.name).includes(query)) return false;
     switch (opts.filter) {
-      case 'working': return row.citizen.jobThemeId !== null;
+      case 'working': return workingIds.has(row.citizen.id);
       case 'seeking':
-        return row.citizen.jobThemeId === null && row.age >= ADULT_AGE_YEARS && row.age < 60;
-      case 'retired': return row.age >= 60 && row.citizen.jobThemeId === null;
+        return !registeredIds.has(row.citizen.id) && row.age >= ADULT_AGE_YEARS && row.age < 60;
+      case 'retired': return row.age >= 60 && !registeredIds.has(row.citizen.id);
       case 'minor': return row.age < ADULT_AGE_YEARS;
       case 'homeless': return row.citizen.homeCubeId === null;
       case 'owner': return row.ownedThemes.length > 0;
