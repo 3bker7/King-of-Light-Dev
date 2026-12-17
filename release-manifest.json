@@ -1,6 +1,6 @@
 {
- "version": "V3.551",
- "digest": "996926dc78eaf006d40a6480431e1033e6a1b7bd55e80968353695af63a0fe2e",
+ "version": "V3.553",
+ "digest": "7ab7579a288e87486eeeb38551cbc71a5b56b87312dfbcd363782dd8b0d41da4",
  "files": [
   {
    "path": "index.html",
@@ -744,7 +744,7 @@
   },
   {
    "path": "src/game/bourseView.ts",
-   "sha256": "021e6749b5fb567d37c2659ba0ce7adcd91f0c87192e3fec6c9403649a7fbb81"
+   "sha256": "342f758ac7c56f729bba3a287c777ba92299bd05ae321c77c5c0cc4cd3bdd831"
   },
   {
    "path": "src/game/bridges.ts",
@@ -1212,7 +1212,7 @@
   },
   {
    "path": "src/game/people.ts",
-   "sha256": "2a7dac7d1f901a9d44366c5c69aaebbd899126e9f866564e8b861a8406baa975"
+   "sha256": "18d07922903af7c8467b19effb37880760527d7c1220abbc3b1e015f94d58e15"
   },
   {
    "path": "src/game/perfRecorder.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "7d9b6de549f37d8b3aa6afacb57679b81eecd03c1ebf03532884557db5ef5a44"
+   "sha256": "a6f9cae6edc337e7b29732212693b142e70fc51f45e0e3cf8b1a20656b955da9"
   },
   {
    "path": "src/game/visas.ts",
