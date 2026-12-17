@@ -16,7 +16,7 @@ const sick = (diseaseId: string, contractedMonth: number, stage = 1) =>
   ({ illness: { diseaseId, contractedMonth, stage, monthsSick: 0, treatedMonths: 0 } }) as never;
 
 ok('cold shows same month', getIllnessWorldBehaviour(sick('common_cold', 10), 10).stage === 1);
-ok('flu hidden contraction month', getIllnessWorldBehaviour(sick('flu', 10), 10).stage === 0);
+ok('flu carrier jewel contraction month (V3.549)', getIllnessWorldBehaviour(sick('flu', 10), 10).stage === 1);
 ok('flu shows after 1 month', getIllnessWorldBehaviour(sick('flu', 10), 11).stage === 1);
 ok('isIncubating cold false', !isIncubating({ diseaseId: 'common_cold', contractedMonth: 10 } as never, 10));
 

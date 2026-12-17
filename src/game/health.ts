@@ -535,8 +535,12 @@ export function sickWorkFactor(citizen: Citizen, totalMonths: number): number {
  * Mega-audit Tier 1 (V1): how a citizen's illness must show on his BODY
  * in the living world — the world layer (peopleAgents) obeys this pure
  * function, so the body can never contradict the health data:
- * - no illness, or an illness still incubating (no symptoms yet — the
- *   body honestly shows nothing): 'none'.
+ * - no illness: 'none', stage 0.
+ * - incubating carrier (V3.549): mode 'none', full pace — no
+ *   symptoms yet, routine untouched — but stage carries his real
+ *   illness stage so the status jewel shows. His card and the
+ *   advisor already count him ill; the world hid flu/pneumonia
+ *   carriers a whole month and the jewel was never seen live.
  * - stage 1 (mild): he keeps his routine but walks slower — 'mild'.
  * - stage 2 (worsening): he leaves work for the clinic, then rests at
  *   home — 'clinic'.
@@ -548,7 +552,7 @@ export type IllnessWorldMode = 'none' | 'mild' | 'clinic' | 'rest';
 
 export interface IllnessWorldBehaviour {
   mode: IllnessWorldMode;
-  /** 0 when healthy/incubating, else the illness stage 1..3. */
+  /** 0 when healthy, else the illness stage 1..3 (carrier too). */
   stage: 0 | 1 | 2 | 3;
   diseaseNameAr: string | null;
   walkPace: number;
@@ -563,8 +567,12 @@ export function getIllnessWorldBehaviour(
     return { mode: 'none', stage: 0, diseaseNameAr: null, walkPace: 1 };
   }
   const def = DISEASE_BY_ID.get(illness.diseaseId);
-  if (!def || isIncubating(illness, totalMonths)) {
+  if (!def) {
     return { mode: 'none', stage: 0, diseaseNameAr: null, walkPace: 1 };
+  }
+  if (isIncubating(illness, totalMonths)) {
+    const stage = Math.max(1, Math.min(3, illness.stage)) as 1 | 2 | 3;
+    return { mode: 'none', stage, diseaseNameAr: def.nameAr, walkPace: 1 };
   }
   const walkPace = Math.max(
     0.5,

@@ -98,8 +98,8 @@ const illness = (stage: 1 | 2 | 3, over: Partial<CitizenIllness> = {}): CitizenI
     TM
   );
   check(
-    'V1 incubating illness: body honestly shows nothing yet',
-    incubating.mode === 'none' && incubating.stage === 0
+    'V1 incubating carrier: routine untouched, jewel stage shows (V3.549)',
+    incubating.mode === 'none' && incubating.stage === 1 && incubating.walkPace === 1
   );
   const mild = getIllnessWorldBehaviour(mkCitizen({ illness: illness(1) }), TM);
   check(

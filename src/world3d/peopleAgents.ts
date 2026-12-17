@@ -6063,7 +6063,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     if (agent.moodBand === 'celebrating') pace *= 1.1;
     agent.paceFactor = Math.max(0.45, Math.min(1.15, pace));
     agent.stoop =
-      behaviour.stage >= 2 ? 0.17 : agent.moodBand === 'mourning' ? 0.1 : 0;
+      behaviour.mode !== 'none' && behaviour.stage >= 2 ? 0.17 : agent.moodBand === 'mourning' ? 0.1 : 0;
   }
 
   private isInClinicFlow(agent: LivingAgent): boolean {
