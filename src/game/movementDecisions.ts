@@ -34,11 +34,11 @@
  * than rebuilding it).
  *
  * ADAPTATIONS (declared):
- *   - village := the province holding his homeCubeId (by
- *     cubeIds membership); a man with no home cube has no
+ *   - village := the province holding his standing shelter (by
+ *     cubeIds membership); a man with no standing shelter has no
  *     village and gets no village proposal.
  *   - kin := his parents (parentIds) living in another
- *     province; kinElsewhere reads their homeCubeId's
+ *     province; kinElsewhere reads their standing shelter's
  *     province over the town.
  *   - wantReachable := the want's need trade (WANT_NEEDS:
  *     learning->school, trade->trade_office,
@@ -70,6 +70,7 @@ import { ageYears } from './citizens';
 import { dispositionsOf, seeded01, traitStepsOf } from './localModel/adapters';
 import type { Dispositions } from './localModel/snapshots';
 import { claimantOf, type MovementClaimant, type WantKind } from './movementView';
+import { standingShelterCube } from './houses';
 
 export type MoveKind =
   | 'village'
@@ -108,13 +109,22 @@ export const MOVE_LOCK_YEARS: Partial<Record<MoveKind, number>> = {
 
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
 
-/** The province holding his home cube, or null. */
+/** The province holding his standing shelter, or null.
+ *  V3.739: reads standing shelter (V3.704 law), not raw
+ *  homeCubeId — a standing-hotel tenant's village is his
+ *  hotel's province, and a stale home record on a farm or
+ *  foreign plot is no village at all. Without cubes the raw
+ *  record is the only read available (legacy callers). */
 export function provinceOfCitizen(
   citizen: Citizen,
   provinces: readonly Province[],
+  cubes?: readonly Cube[],
 ): Province | null {
-  if (citizen.homeCubeId == null) return null;
-  return provinces.find((p) => p.cubeIds.includes(citizen.homeCubeId as number)) ?? null;
+  const shelterId = cubes
+    ? standingShelterCube(cubes, citizen)?.id ?? null
+    : citizen.homeCubeId;
+  if (shelterId == null) return null;
+  return provinces.find((p) => p.cubeIds.includes(shelterId)) ?? null;
 }
 
 /** Whether a province carries a trade: a STANDING building of
@@ -232,7 +242,7 @@ export function reasonToMove(
   if (lastVillage !== undefined && year - lastVillage < 5) return null;
   if (citizen.jobThemeId == null) return null;
   const theme = citizen.jobThemeId;
-  const here = provinceOfCitizen(citizen, ctx.provinces);
+  const here = provinceOfCitizen(citizen, ctx.provinces, ctx.cubes);
   if (!here) return null;
   const claimant = claimantOf(citizen, totalMonths);
 
@@ -328,8 +338,8 @@ function kinProvinceOf(
   if (!citizen.parentIds) return null;
   for (const parentId of citizen.parentIds) {
     const parent = ctx.citizens.find((c) => c.id === parentId);
-    if (parent && parent.homeCubeId != null) {
-      const p = provinceOfCitizen(parent, ctx.provinces);
+    if (parent) {
+      const p = provinceOfCitizen(parent, ctx.provinces, ctx.cubes);
       if (p) return p;
     }
   }
@@ -357,7 +367,7 @@ export function lookElsewhere(
   const curiosity = curiosityOf(citizen, totalMonths);
   const boredom = record?.boredom ?? 0;
   if (curiosity < 0.6 || boredom < 0.6) return null;
-  const here = provinceOfCitizen(citizen, ctx.provinces);
+  const here = provinceOfCitizen(citizen, ctx.provinces, ctx.cubes);
   const claimant = claimantOf(citizen, totalMonths);
   const need = WANT_NEEDS[claimant.movementDream.kind];
   const open = ctx.provinces.filter((p) => !here || p.id !== here.id);
