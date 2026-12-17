@@ -116,6 +116,7 @@ export interface InvestmentFundingView {
   workingCapitalGold: number;
   planTotal: number;
   lineAr: string;
+  linesAr: string[];
 }
 export function investmentFundingView(plan: FinancingPlanLike): InvestmentFundingView {
   const assetGold = clean(plan.landPrice) + clean(plan.projectCost);
@@ -124,13 +125,21 @@ export function investmentFundingView(plan: FinancingPlanLike): InvestmentFundin
   const reserveGold = clean(plan.reserveGold);
   const workingCapitalGold = clean(plan.workingCapitalGold);
   const planTotal = clean(plan.planTotal) || assetGold + reserveGold + workingCapitalGold;
-  const fundedAr = financingGold > 0
-    ? `المموّل الآن للأرض والمشروع ${assetGold} ذهب (منه ${founderAssetGold} من المؤسس و${financingGold} تمويل)`
-    : `المموّل الآن للأرض والمشروع ${assetGold} ذهب، كله من المؤسس`;
+  const linesAr = [
+    `المموّل الآن للأرض والمشروع ${assetGold} ذهب`,
+    financingGold > 0
+      ? `منه ${founderAssetGold} من المؤسس و${financingGold} تمويل`
+      : 'كله من المؤسس',
+    `احتياطيه ${reserveGold} ذهب من ماله، مش للبناء`,
+    `مال التشغيل ${workingCapitalGold} ذهب مش مموّل مقدمًا`,
+    'ينتظر مبيعات كل شهر',
+    'الشهر الضيّق يؤجّل التسوية بلا زيادة',
+  ];
   return {
     assetGold, founderAssetGold, financingGold, reserveGold,
     workingCapitalGold, planTotal,
-    lineAr: `${fundedAr} · احتياطيه ${reserveGold} ذهب من ماله ومش بيتصرف في البناء · مال التشغيل ${workingCapitalGold} ذهب مش مموّل مقدمًا: ينتظر مبيعات كل شهر، والشهر الضيّق يؤجّل التسوية بلا زيادة`,
+    lineAr: linesAr.join(' · '),
+    linesAr,
   };
 }
 
@@ -146,6 +155,7 @@ export interface InvestmentContractView {
   deferredMonths: number;
   nextAr: string;
   lineAr: string;
+  linesAr: string[];
 }
 export function investmentContractView(contract: InvestmentContract): InvestmentContractView {
   const labelAr = contract.kind === 'musharaka'
@@ -161,23 +171,38 @@ export function investmentContractView(contract: InvestmentContract): Investment
   const statusAr = contract.status === 'settled'
     ? 'اتسوى كامل'
     : contract.status === 'written_off'
-      ? 'انتهت مدة الشراكة واتشطب الباقي بلا مطالبة'
+      ? 'اتشطب الباقي بلا مطالبة'
       : 'قائم';
   let nextAr: string;
   if (contract.status !== 'active') {
     nextAr = 'مفيش تسوية جاية على العقد ده';
   } else if (contract.kind === 'musharaka' || contract.kind === 'rich_musharaka') {
-    nextAr = `التسوية الجاية: ${contract.sharePct}٪ من صافي ربح الشهر الحقيقي بس، وشهر الخسارة توزيعه صفر، ومن نقد المؤسس فوق احتياطيه`;
+    nextAr = `التسوية: ${contract.sharePct}٪ من صافي ربح الشهر`;
   } else {
     const term = contract.kind === 'istisna' ? ISTISNA_TERM_MONTHS : QARD_TERM_MONTHS;
     const installment = Math.min(outstandingGold, Math.max(1, Math.ceil((clean(contract.amountGold) + clean(contract.marginGold)) / term)));
     nextAr = contract.kind === 'istisna'
-      ? `القسط الجاي لحد ${installment} ذهب (أصل + هامش بيع ثابت من يوم العقد) من نقد المؤسس فوق احتياطيه، والضيّق يؤجّل بلا زيادة`
-      : `القسط الجاي لحد ${installment} ذهب من أصل القرض بس، من نقد المؤسس فوق احتياطيه، والضيّق يؤجّل بلا زيادة`;
+      ? `القسط الجاي لحد ${installment} ذهب، أصل وهامش ثابت`
+      : `القسط الجاي لحد ${installment} ذهب من الأصل بس`;
   }
+  const linesAr = [
+    `${labelAr} — ${statusAr}`,
+    `اتدفع ${paidGold} ذهب، الباقي ${outstandingGold} ذهب`,
+    ...(deferredMonths > 0 ? [`تأجل ${deferredMonths} شهر`] : []),
+    nextAr,
+    ...(contract.status === 'active'
+      ? [
+          'من نقد المؤسس فوق احتياطيه',
+          ...(contract.kind === 'musharaka' || contract.kind === 'rich_musharaka'
+            ? ['شهر الخسارة توزيعه صفر']
+            : ['الضيّق يؤجّل بلا زيادة']),
+        ]
+      : []),
+  ];
   return {
     labelAr, statusAr, paidGold, outstandingGold, deferredMonths, nextAr,
-    lineAr: `${labelAr} — ${statusAr} · اتدفع ${paidGold} ذهب · الباقي ${outstandingGold} ذهب${deferredMonths > 0 ? ` · تأجل ${deferredMonths} شهر` : ''} · ${nextAr}`,
+    lineAr: linesAr.join(' · '),
+    linesAr,
   };
 }
 
@@ -328,7 +353,7 @@ export function computeFinancingAlternatives(input: {
       ? [`الخزينة (${treasury}) لا تكفي التمويل (${amount} ذهب)`]
       : []),
     ...(amount > 0 && treasuryCap !== null && amount > treasuryCap
-      ? [`التمويل (${amount} ذهب) فوق سقف فائض الخزينة بعد تغطية الرواتب (${treasuryCap} ذهب)`]
+      ? [`التمويل ${amount} فوق سقف فائض الخزينة ${treasuryCap}`]
       : []),
   ].join('؛ ');
   const crownBlocked = crownBlockedAr.length > 0;
@@ -351,8 +376,8 @@ export function computeFinancingAlternatives(input: {
       monthlyInstallmentGold: amount > 0 ? Math.ceil(amount / QARD_TERM_MONTHS) : 0,
       eligible: !crownBlocked,
       blockedAr: crownBlockedAr,
-      costAr: `تدفع الخزينة ${amount} ذهب الآن وتستردها كاملة بلا أي زيادة — أصل المال فقط`,
-      riskAr: 'السداد من نقد المؤسس فوق احتياطيه فقط؛ الشهر الضيّق يؤجّل بلا غرامة ولا زيادة',
+      costAr: `الخزينة تدفع ${amount} ذهب، تسترد الأصل فقط`,
+      riskAr: 'السداد فوق احتياطيه؛ الضيّق يؤجّل بلا غرامة',
     },
     {
       ...base,
@@ -365,8 +390,8 @@ export function computeFinancingAlternatives(input: {
       monthlyInstallmentGold: 0,
       eligible: !crownBlocked,
       blockedAr: crownBlockedAr,
-      costAr: `تدفع الخزينة ${amount} ذهب مقابل حصة ${sharePct}٪ من صافي ربح المشروع الشهري الحقيقي (الحصة محسوبة من إجمالي الخطة شامل الاحتياطي ومال التشغيل)`,
-      riskAr: 'شهر الخسارة لا يوزّع شيئاً ورأس المال يتحمل المخاطرة؛ لا عائد مضمون',
+      costAr: `الخزينة ${amount} ذهب مقابل ${sharePct}٪ صافي الربح`,
+      riskAr: 'شهر الخسارة صفر؛ لا عائد مضمون',
     },
     {
       ...base,
@@ -381,8 +406,8 @@ export function computeFinancingAlternatives(input: {
         amount > 0 ? Math.ceil((amount + margin) / ISTISNA_TERM_MONTHS) : 0,
       eligible: !crownBlocked,
       blockedAr: crownBlockedAr,
-      costAr: `تستصنع الخزينة جزء المشروع (${istisnaPart} ذهب) وتبيعه بثمن مؤجل معلن: الأصل + هامش بيع ${margin} ذهب ثابت من يوم العقد`,
-      riskAr: 'الهامش مبلغ بيع معلوم لا يتراكم مع التأجيل؛ الباقي فوق جزء المشروع قرض حسن بلا زيادة',
+      costAr: `استصناع ${istisnaPart} ذهب، هامش بيع ${margin} ثابت`,
+      riskAr: 'الهامش لا يتراكم؛ الباقي قرض حسن',
     },
     {
       ...base,
@@ -401,14 +426,14 @@ export function computeFinancingAlternatives(input: {
         ...approvalBlockers,
         ...(partner || syndicate
           ? []
-          : ['لا مواطن ولا مجموعة مواطنين فائضهم فوق احتياطيهم يكفي التمويل الآن']),
+          : ['لا فائض مواطنين يكفي التمويل الآن']),
       ].join('؛ '),
       costAr: partner
-        ? `يدفع ${partner.name} ${amount} ذهب من ماله مقابل حصة ${sharePct}٪ من صافي الربح (محسوبة من إجمالي الخطة شامل الاحتياطي ومال التشغيل) — الخزينة تدفع صفراً`
+        ? `${partner.name} يدفع ${amount} مقابل ${sharePct}٪ الربح`
         : syndicate
-          ? `يتشارك ${syndicate.length} مواطنين من فائضهم فوق احتياطيهم بمبلغ ${amount} ذهب مقابل حصة ${sharePct}٪ من صافي الربح (محسوبة من إجمالي الخطة شامل الاحتياطي ومال التشغيل) توزع عليهم بنسبة مساهمة كل منهم — الخزينة تدفع صفراً`
-          : 'الخزينة تدفع صفراً؛ المواطنون يموّلون من مالهم',
-      riskAr: 'الغني يتحمل مخاطرة الشراكة: شهر الخسارة بلا توزيع، وثروته تعمل بدل أن ترقد',
+          ? `${syndicate.length} مواطنين يدفعون ${amount} مقابل ${sharePct}٪ الربح`
+          : 'الخزينة صفر؛ المواطنون من مالهم',
+      riskAr: 'الغني يتحمل المخاطرة؛ الخسارة بلا توزيع',
     },
   ];
 }

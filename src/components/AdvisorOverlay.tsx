@@ -860,12 +860,12 @@ export function AdvisorOverlay({
                       {' '}· معاه {row.purseGold} · ينقصه تمويل {grantAsk} ذهب
                       {' '}· الخزينة {state.gold}
                     </div>
-                    <div className="text-[#14524A] font-extrabold tabular-nums-latin">
-                      {row.fundingLineAr}
-                    </div>
-                    <div className="text-[#4F3F2B] font-bold tabular-nums-latin">
-                      {row.lineAr}
-                    </div>
+                    {row.fundingLinesAr.map((line) => (
+                      <div key={line} className="text-[#14524A] font-extrabold tabular-nums-latin">{line}</div>
+                    ))}
+                    {row.linesAr.map((line) => (
+                      <div key={line} className="text-[#4F3F2B] font-bold tabular-nums-latin">{line}</div>
+                    ))}
                     <div className="text-[#4F3F2B] font-bold tabular-nums-latin">
                       معاه الآن {financeView.liquidityGold} ذهب · كل ما يملكه {financeView.netWorthGold}
                       {financeView.outstandingGold > 0
@@ -877,9 +877,9 @@ export function AdvisorOverlay({
                         <div className="font-extrabold text-[#14524A]">{alt.labelAr}</div>
                         <div className="text-[#4F3F2B] font-bold">{alt.costAr}</div>
                         <div className="text-[#7C684C] font-bold">المخاطرة: {alt.riskAr}</div>
-                        {!alt.eligible && (
-                          <div className="text-[#A83629] font-extrabold">{alt.blockedAr}</div>
-                        )}
+                        {!alt.eligible && alt.blockedAr.split('؛ ').map((line) => (
+                          <div key={line} className="text-[#A83629] font-extrabold">{line}</div>
+                        ))}
                         {onResolveLandRequest && (
                           <button
                             type="button"
@@ -927,7 +927,10 @@ export function AdvisorOverlay({
                   </div>
                   {investmentView.contracts.map((contract) => (
                     <div key={contract.contractId} className="p-2.5 rounded-lg bg-white/50 border border-[#DFC996] text-[11px] font-bold text-[#4F3F2B] tabular-nums-latin">
-                      {contract.founderNameAr} — {contract.themeNameAr}: {contract.lineAr}
+                      <div>{contract.founderNameAr} — {contract.themeNameAr}</div>
+                      {contract.linesAr.map((line) => (
+                        <div key={line}>{line}</div>
+                      ))}
                     </div>
                   ))}
                 </div>
@@ -964,7 +967,9 @@ export function AdvisorOverlay({
                         planTotal: investmentOutlook.nearest.planTotal,
                         selfContribution: investmentOutlook.nearest.wealth,
                         grantAsk: investmentOutlook.nearest.grantAsk,
-                      }).lineAr}
+                      }).linesAr.map((line) => (
+                        <div key={line}>{line}</div>
+                      ))}
                     </div>
                     <div className="text-[#14524A] font-extrabold">
                       {investmentOutlook.nearest.blockerAr}

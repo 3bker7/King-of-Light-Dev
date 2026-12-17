@@ -65,7 +65,9 @@ export interface CitizenInvestmentRequestView {
   approvalBlockersAr: string[];
   alternatives: FinancingAlternative[];
   fundingLineAr: string;
+  fundingLinesAr: string[];
   lineAr: string;
+  linesAr: string[];
 }
 
 export interface CitizenInvestmentContractRow {
@@ -79,6 +81,7 @@ export interface CitizenInvestmentContractRow {
   outstandingGold: number;
   deferredMonths: number;
   lineAr: string;
+  linesAr: string[];
 }
 
 export interface CitizenInvestmentFinancingProjectContractView {
@@ -153,22 +156,22 @@ function requestView(
 
   const approvalBlockersAr: string[] = [];
   if (!applicant || !cube) {
-    approvalBlockersAr.push('المواطن أو الأرض مش موجودة دلوقتي — الطلب هيتلغي عند الفحص، ومفيش تمويل هيتحرك');
+    approvalBlockersAr.push('المواطن أو الأرض مش موجودة؛ هيتلغي عند الفحص');
   } else {
     if (reserveShortfallGold > 0) {
       approvalBlockersAr.push(
-        `احتياطي المؤسس ${reserveGold} ذهب لازم يكون من ماله وينقصه ${reserveShortfallGold} ذهب — التمويل ما بيموّلش الاحتياطي`
+        `احتياطي ${reserveGold} من ماله؛ ينقصه ${reserveShortfallGold} ذهب`
       );
     }
     if (selfShortfallGold > 0) {
       approvalBlockersAr.push(
-        `مساهمة المؤسس الفعلية بعد احتياطيه ${selfForAssetGold} ذهب أقل من 65٪ من الأرض والمشروع (${requiredSelfForAssetGold} ذهب) وينقصه ${selfShortfallGold} ذهب`
+        `مساهمته ${selfForAssetGold} أقل من 65٪ (${requiredSelfForAssetGold})؛ ينقصه ${selfShortfallGold}`
       );
     }
     if (state.cubes.some(
       (c) => c.owner === 'player' && c.privateOwnerId === req.citizenId
     )) {
-      approvalBlockersAr.push('المؤسس عنده أرض خاصة بالفعل — أرض خاصة واحدة لكل مواطن');
+      approvalBlockersAr.push('عنده أرض خاصة؛ واحدة لكل مواطن');
     }
     if (countPrivatePlots(state.cubes) >= getPrivatePlotCap(state.cubes)) {
       approvalBlockersAr.push(
@@ -183,7 +186,7 @@ function requestView(
       cube.secondThemeId !== null ||
       !themeFitsTerrain(cube, req.businessThemeId);
     if (plotInvalid) {
-      approvalBlockersAr.push('الأرض المطلوبة ما عادتش صالحة للمشروع — الطلب هيتلغي عند القبول أو الفحص الشهري ومفيش تمويل هيتحرك');
+      approvalBlockersAr.push('الأرض ما عادتش صالحة؛ هيتلغي عند الفحص');
     }
   }
 
@@ -208,7 +211,7 @@ function requestView(
         approvalBlockersAr,
       })
     : [];
-  const fundingLineAr = investmentFundingView({
+  const fundingView = investmentFundingView({
     landPrice: landPriceGold,
     projectCost: projectCostGold,
     workingCapitalGold,
@@ -216,7 +219,8 @@ function requestView(
     planTotal: planTotalGold,
     selfContribution: purse,
     grantAsk: financingGold,
-  }).lineAr;
+  });
+  const fundingLineAr = fundingView.lineAr;
   const requestAgeMonths = Math.max(
     0, Math.trunc(state.totalMonths) - Math.trunc(req.month)
   );
@@ -224,6 +228,20 @@ function requestView(
     0, LAND_REQUEST_EXPIRY_MONTHS - requestAgeMonths
   );
   const financingChanged = financingGold !== storedFinancingGold;
+  const linesAr = [
+    'التمويل يتحسب لحظة القبول بالأسعار الحية',
+    `معاه ${purse} ذهب، مساهمته بعد احتياطيه ${selfForAssetGold}`,
+    `المطلوب منه ${requiredSelfForAssetGold} ذهب (65٪)`,
+    `التمويل المطلوب دلوقتي ${financingGold} ذهب`,
+    ...(financingChanged
+      ? [`كان ${storedFinancingGold} وقت الطلب؛ القبول بالرقم الحي`]
+      : []),
+    `عمر الطلب ${requestAgeMonths} شهر، باقي ${requestMonthsLeft}`,
+    `يتلغي بعد ${LAND_REQUEST_EXPIRY_MONTHS} أشهر من غير قرار`,
+    ...(approvalBlockersAr.length > 0
+      ? ['القبول واقف دلوقتي:', ...approvalBlockersAr]
+      : []),
+  ];
   return {
     requestId: req.id,
     founderNameAr: applicant?.name ?? 'مواطن',
@@ -247,17 +265,9 @@ function requestView(
     approvalBlockersAr,
     alternatives,
     fundingLineAr,
-    lineAr:
-      `التمويل بيتحسب لحظة القبول من محفظة المؤسس كلها (ذهب وفضة أجر) والأسعار الحية: ` +
-      `معاه ${purse} ذهب، مساهمته في الأرض والمشروع بعد احتياطيه ${selfForAssetGold} من ${requiredSelfForAssetGold} ذهب (65٪)، ` +
-      `والتمويل المطلوب دلوقتي ${financingGold} ذهب` +
-      (financingChanged
-        ? ` (كان ${storedFinancingGold} ذهب وقت الطلب، والقبول بياخد الرقم الحي مش القديم)`
-        : '') +
-      ` · الطلب عمره ${requestAgeMonths} شهر وبيتلغي بعد ${LAND_REQUEST_EXPIRY_MONTHS} أشهر من غير قرار (باقي ${requestMonthsLeft})` +
-      (approvalBlockersAr.length > 0
-        ? ` · القبول واقف دلوقتي: ${approvalBlockersAr.join('؛ ')}`
-        : ''),
+    fundingLinesAr: fundingView.linesAr,
+    lineAr: linesAr.join(' · '),
+    linesAr,
   };
 }
 
@@ -293,7 +303,14 @@ function contractRow(
     paidGold: view.paidGold,
     outstandingGold: view.outstandingGold,
     deferredMonths: view.deferredMonths,
-    lineAr: `${view.lineAr}${partnerAr} · عمر العقد ${ageMonths} شهر`,
+    lineAr: [...view.linesAr, ...(partnerAr ? [partnerAr] : []), `عمر العقد ${ageMonths} شهر`].join(' · '),
+    linesAr: [
+      ...view.linesAr,
+      ...(contract.kind === 'rich_musharaka'
+        ? [`الشركاء ${partnerNamesAr.length}: ${partnerNamesAr.join('، ')}`]
+        : []),
+      `عمر العقد ${ageMonths} شهر`,
+    ],
   };
 }
 
@@ -334,26 +351,37 @@ export function citizenInvestmentFinancingProjectContractView(
   ).length;
 
   const linesAr = [
-    `دلوقتي: طلبات استثمار معلقة ${requests.length}، مشاريع خاصة مستنية بناء ${waitingBuildProjects}، ` +
-      `مشاريع خاصة مبنية ${builtPrivateProjects}، أراضٍ خاصة ${privatePlots} من سقف ${privatePlotCap}، ` +
-      `وعقود قائمة ${active.length}.`,
-    `التمويل: المؤسس يدفع 65٪ على الأقل من الأرض والمشروع بعد احتياطي من ماله، والتمويل بيغطي عجز الأرض والمشروع بس؛ ` +
-      `الاحتياطي ما بيتموّلش ومال التشغيل مش مموّل مقدمًا وينتظر مبيعات كل شهر. ` +
-      `صيغ الخزينة واقفة عند سقف ${treasuryCapGold} ذهب (ربع فائض الخزينة ${treasuryGold} فوق تغطية رواتب ${payrollDueGold} ذهب لثلاثة أشهر)، ` +
-      `وشراكة المواطنين من فائضهم فوق احتياطيهم والخزينة تدفع صفر.`,
-    `المشروع: القبول بيبيع الأرض للمؤسس وبيحاول البناء فورًا، ولو ما اتبنتش بيتحاول شهريًا؛ ` +
-      `بعد ${PRIVATE_BUILD_MAX_RETRIES} محاولات فاشلة الأرض بترجع للتاج (محاولات، مش وعد بثلاثة أشهر كاملة). ` +
-      `أرض خاصة واحدة لكل مواطن، والطلب بيتلغي بعد ${LAND_REQUEST_EXPIRY_MONTHS} أشهر من غير قرار، ` +
-      `والرفض بيوقف طلب نفس المشروع ${LAND_DENIAL_COOLDOWN_MONTHS} أشهر.`,
-    `العقد: القرض الحسن أصله بس، والاستصناع أصل وهامش بيع ثابت من يوم العقد، ` +
-      `والشراكة حصة من صافي ربح الشهر الحقيقي محسوبة من إجمالي الخطة شامل الاحتياطي ومال التشغيل، وشهر الخسارة توزيعه صفر ومفيش عائد مضمون.`,
-    `التسوية: شهرية من ذهب المؤسس فوق احتياطيه بس (فضة أجره مش بتتقرأ في التسوية)، ` +
-      `والشهر الضيّق يؤجّل بلا زيادة ولا غرامة؛ القرض والاستصناع ما بيتمسحوش بانتهاء جدول الأقساط، ` +
-      `والشراكة بتتشطب بس بعد 36 شهر في شهر مفيهوش دفع.`,
-    `العقود القائمة: اتدفع منها ${activePaidGold} ذهب، الباقي أو رأس المال غير المسترد ${activeOutstandingGold} ذهب، ` +
-      `وتأجيلاتها ${activeDeferredMonths} شهر؛ المتسوية ${settledContracts} والمشطوبة ${writtenOffContracts}.`,
-    `حدود معلنة: قبول التمويل مش ضمان إن المشروع يتبني أو يشتغل أو يربح، ومال التشغيل بييجي من المبيعات شهر بشهر، ` +
-      `والأرقام بتتحسب لحظة القبول فممكن تتغير عن رقم يوم الطلب.`,
+    `طلبات معلقة ${requests.length}، مستنية بناء ${waitingBuildProjects}`,
+    `مشاريع مبنية ${builtPrivateProjects}، عقود قائمة ${active.length}`,
+    `أراضٍ خاصة ${privatePlots} من سقف ${privatePlotCap}`,
+    'المؤسس يدفع 65٪ على الأقل بعد احتياطيه',
+    'التمويل يغطي عجز الأرض والمشروع بس',
+    'الاحتياطي ما بيتموّلش، من مال المؤسس',
+    'مال التشغيل مش مموّل مقدمًا؛ من المبيعات',
+    `سقف صيغ الخزينة ${treasuryCapGold} ذهب`,
+    `ربع فائض ${treasuryGold} فوق رواتب ${payrollDueGold} لثلاثة أشهر`,
+    'شراكة المواطنين من فائضهم؛ الخزينة صفر',
+    'القبول يبيع الأرض ويحاول البناء فورًا',
+    'لو ما اتبنتش، المحاولة شهريًا',
+    `بعد ${PRIVATE_BUILD_MAX_RETRIES} محاولات فاشلة ترجع للتاج`,
+    'محاولات، مش وعد بثلاثة أشهر كاملة',
+    'أرض خاصة واحدة لكل مواطن',
+    `الطلب يتلغي بعد ${LAND_REQUEST_EXPIRY_MONTHS} أشهر بلا قرار`,
+    `الرفض يوقف نفس المشروع ${LAND_DENIAL_COOLDOWN_MONTHS} أشهر`,
+    'القرض الحسن أصله بس',
+    'الاستصناع أصل وهامش ثابت من العقد',
+    'الشراكة حصة من صافي ربح الشهر',
+    'من إجمالي الخطة شامل الاحتياطي ومال التشغيل',
+    'شهر الخسارة صفر؛ مفيش عائد مضمون',
+    'التسوية شهرية من ذهب المؤسس فوق احتياطيه',
+    'فضة أجره مش بتتقرأ في التسوية',
+    'الشهر الضيّق يؤجّل بلا زيادة ولا غرامة',
+    'القرض والاستصناع ما بيتمسحوش بالجدول',
+    'الشراكة تتشطب بعد 36 شهر بلا دفع',
+    `اتدفع ${activePaidGold} ذهب، الباقي ${activeOutstandingGold} ذهب`,
+    `تأجيلات ${activeDeferredMonths} شهر، متسوية ${settledContracts}، مشطوبة ${writtenOffContracts}`,
+    'مش ضمان إن المشروع يتبني أو يربح',
+    'الأرقام لحظة القبول، ممكن تتغير',
   ];
 
   return {

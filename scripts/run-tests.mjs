@@ -301,6 +301,7 @@ export const CURATED = [
   'tests/v3483-detail-text-under-12-words-test.ts',
   'tests/v3484-intro-cards-under-12-words-test.ts',
   'tests/v3485-office-lines-under-12-words-test.ts',
+  'tests/v3486-investment-lines-under-12-words-test.ts',
 ];
 
 function allLegacy() {
