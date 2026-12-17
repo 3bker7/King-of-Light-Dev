@@ -300,7 +300,8 @@ export function DevNewsPanel({
           )}
           {!loading && !error && isOnline && items.length === 0 && (
             <p className="text-xs font-bold text-[#6F5C43] text-center py-6">
-              لا توجد أخبار من المطوّر بعد — تابع هنا عند كل تحديث.
+              لا توجد أخبار من المطوّر بعد — تابع<br />
+              هنا عند كل تحديث.
             </p>
           )}
           {!loading &&

@@ -508,7 +508,8 @@ export function SharedWorldOverlay({
                 <p className="text-[11px] font-bold text-[#6F5C43]">{promoMessage}</p>
               )}
               <p className="text-[10px] text-[#6F5C43]">
-                كل كود يُستخدم مرة واحدة فقط لكل حساب، وتُسجَّل مكافأته في دفتر المملكة.
+                كل كود يُستخدم مرة واحدة فقط لكل حساب،<br />
+                وتُسجَّل مكافأته في دفتر المملكة.
               </p>
             </div>
           )}

@@ -1409,7 +1409,9 @@ export function AdvisorOverlay({
                 ) : filterStaleAdvisorLines(state.advisorBriefing.lines, state.cubes, state.population, state.citizens, currentAdvisorState(state)).length === 0 ? (
                   <div className="p-3 rounded-lg bg-[#E3F3E6] border border-[#9CD0A7] text-[#2D6E3B] font-extrabold flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
-                    <span>مفيش تنبيه شهري باقي بعد مراجعة أسبابه على حال المملكة دلوقتي — ده مش شهادة إن مفيش مشكلة جديدة.</span>
+                    <span>مفيش تنبيه شهري باقي بعد مراجعة أسبابه على<br />
+حال المملكة دلوقتي — ده مش شهادة إن<br />
+مفيش مشكلة جديدة.</span>
                   </div>
                 ) : (
                   <div className="space-y-2">

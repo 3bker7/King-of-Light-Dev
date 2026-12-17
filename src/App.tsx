@@ -4536,7 +4536,8 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
       )}
       {ownSuspended && (
         <div dir="rtl" style={{ position: 'fixed', bottom: 12, left: '50%', transform: 'translateX(-50%)', zIndex: 80, background: '#7f1d1d', color: '#fff', padding: '8px 14px', borderRadius: 10, fontWeight: 700, maxWidth: 'calc(100vw - 1rem)', textAlign: 'center' }}>
-          هذه المملكة مُعلّقة من الإدارة — التداول عبر العالم المشترك متوقف حتى إعادة التفعيل.
+          هذه المملكة مُعلّقة من الإدارة — التداول عبر<br />
+          العالم المشترك متوقف حتى إعادة التفعيل.
         </div>
       )}
       {pinnedBroadcast && (
@@ -5329,7 +5330,11 @@ export default function App({ bootInit }: { bootInit?: InitializedGame } = {}) {
                 الدخول دون احتساب الغيبة
               </button>
               <p className="text-xs leading-6 text-amber-100/80">
-                إعادة المحاولة ما بتحسبش حاجة لحد ما يوصل وقت موثوق. والدخول دون احتساب الغيبة تنازل نهائي عن المدة دي: مش هتتسوّى لاحقًا حتى لو رجع الاتصال، وأي غيبة بعدها تتحسب من نقطة زمن موثوقة جديدة.
+                إعادة المحاولة ما بتحسبش حاجة لحد ما يوصل<br />
+                وقت موثوق. والدخول دون احتساب الغيبة تنازل نهائي<br />
+                عن المدة دي: مش هتتسوّى لاحقًا حتى لو<br />
+                رجع الاتصال، وأي غيبة بعدها تتحسب من نقطة<br />
+                زمن موثوقة جديدة.
               </p>
             </div>
           </div>

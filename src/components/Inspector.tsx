@@ -854,7 +854,9 @@ function SlotCard({
         <div className="flex items-start gap-1.5 p-2 rounded-lg bg-[#FBE2DF] border border-[#E5ABA3] text-[11px] font-bold text-[#8E2A1F]">
           <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
           <span>
-            هذا المبنى متدهور — صيانته الشهرية غير مدفوعة من خزينة المملكة، فهو واقف عن العمل حتى تُدفع الصيانة.
+            هذا المبنى متدهور — صيانته الشهرية غير مدفوعة<br />
+            من خزينة المملكة، فهو واقف عن العمل حتى<br />
+            تُدفع الصيانة.
           </span>
         </div>
       )}
@@ -1066,7 +1068,9 @@ function SlotCard({
             <div className="flex items-start gap-1.5 text-[#8E2A1F]">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
               <span>
-                المحل ده مفيهوش أحذية على الرف: مش هيبيع أحذية لحد ما توصل، والمواطن ممكن يشتري من محل ملابس تاني مخزّن.
+                المحل ده مفيهوش أحذية على الرف: مش هيبيع<br />
+                أحذية لحد ما توصل، والمواطن ممكن يشتري من<br />
+                محل ملابس تاني مخزّن.
               </span>
             </div>
           )}
@@ -1074,7 +1078,9 @@ function SlotCard({
             <div className="flex items-start gap-1.5 text-[#8E2A1F]">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
               <span>
-                المحل ده مفيهوش ملابس على الرف: مش هيبيع ملابس لحد ما توصل، والمواطن ممكن يشتري من محل ملابس تاني مخزّن.
+                المحل ده مفيهوش ملابس على الرف: مش هيبيع<br />
+                ملابس لحد ما توصل، والمواطن ممكن يشتري من<br />
+                محل ملابس تاني مخزّن.
               </span>
             </div>
           )}
@@ -1122,7 +1128,10 @@ function SlotCard({
             <div className="flex items-start gap-1.5 text-[#8E2A1F]">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
               <span>
-                مفيش أكل في المحل: المواطنون مش هيقدروا يشتروا لحد ما يوصل نقل من مخزن صاحب المحل أو احتياطي القصر. البيع بالجملة بس، مفيش بيع مباشر للأسرة.
+                مفيش أكل في المحل: المواطنون مش هيقدروا يشتروا<br />
+                لحد ما يوصل نقل من مخزن صاحب المحل<br />
+                أو احتياطي القصر. البيع بالجملة بس، مفيش بيع<br />
+                مباشر للأسرة.
               </span>
             </div>
           )}
@@ -1472,7 +1481,8 @@ export function Inspector({
           </div>
 
           <p className="text-[11px] text-[#4A5568] leading-relaxed">
-            أرض اشتراها بنك الشعب بعد تعثر قرض حسن من قصر الشعب. سعر استردادها بينزل تدريجيًا.
+            أرض اشتراها بنك الشعب بعد تعثر قرض حسن<br />
+            من قصر الشعب. سعر استردادها بينزل تدريجيًا.
           </p>
 
           <div className="p-2.5 rounded-lg bg-[#F7FAFC] border border-[#E2E8F0] space-y-1 text-xs">
@@ -2403,7 +2413,9 @@ export function Inspector({
                   {(state.lastPayroll.unpaidDebt ?? 0) > 0 &&
                     state.lastPayroll.palaceExhausted && (
                       <div className="font-bold text-[#8E2A1F]">
-                        سبب النقص: الخزانة لم تكفِ، وما كانش عند قصر الشعب تغطية متبقية، فبقي الباقي دينًا يُسدَّد عند توفر المال.
+                        سبب النقص: الخزانة لم تكفِ، وما كانش عند<br />
+                        قصر الشعب تغطية متبقية، فبقي الباقي دينًا يُسدَّد<br />
+                        عند توفر المال.
                       </div>
                     )}
                   <div className="tabular-nums-latin">
@@ -2448,7 +2460,8 @@ export function Inspector({
               <div className="rounded-lg bg-[#FFF8E8] border border-[#EFE3C5] p-2 space-y-1 text-[11px] text-[#4F3F2B]">
                 <div className="font-extrabold">كشف ضريبة المشاريع الخاصة</div>
                 <div>
-                  كل مشروع: 8 ذهب + 2 ذهب عن كل موظف فعلي، والخصم من
+                  كل مشروع: 8 ذهب + 2 ذهب عن<br />
+                  كل موظف فعلي، والخصم من
                   مال المالك فوق احتياطيه فقط.
                 </div>
                 {/* V3.306: why part was not collected — compliance
@@ -2917,7 +2930,8 @@ export function Inspector({
           {(state.bridges ?? []).some((b) => b.row === selectedCube.row && b.col === selectedCube.col) && (
             <div className="p-3 rounded-xl bg-[#FDF8EC] border-2 border-[#C9962E] space-y-2">
               <div className="text-sm font-extrabold text-[#2B2118]">كوبري — صف {selectedCube.row + 1}، عمود {selectedCube.col + 1}</div>
-              <p className="text-[11px] font-bold text-[#6F5C43]">الناس بتعبر عليه، والمجاور مدمج معاه ككوبري واحد. هدمه بيقطع العبور من هنا.</p>
+              <p className="text-[11px] font-bold text-[#6F5C43]">الناس بتعبر عليه، والمجاور مدمج معاه ككوبري واحد.<br />
+هدمه بيقطع العبور من هنا.</p>
               <button type="button" onClick={() => onDemolishBridge?.(selectedCube.id)}
                 className="w-full py-2 px-3 rounded-xl border border-[#DFB9B3] bg-[#FBF0EE] text-[#A83629] text-xs font-extrabold">
                 اهدم الكوبري

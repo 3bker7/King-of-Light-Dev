@@ -619,7 +619,9 @@ export function CitizenCard({
               <span className="tabular-nums-latin">{staffView.entertainmentScore}</span>
             </div>
             <div className="pt-1 border-t border-[#EFE3C5] text-[#6F5C43]">
-              من طاقم القصر — لا سجل احتياجات شخصيًا له في سجل المواطنين، فمزاجه يُقاس على رضا المملكة كما هو مبيّن.
+              من طاقم القصر — لا سجل احتياجات شخصيًا<br />
+              له في سجل المواطنين، فمزاجه يُقاس على رضا<br />
+              المملكة كما هو مبيّن.
             </div>
           </div>
           <div className="pt-1.5 border-t border-[#EFE3C5] space-y-0.5 text-[11px]">

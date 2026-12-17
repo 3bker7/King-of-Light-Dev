@@ -216,7 +216,9 @@ function RewardForm({ draft, onChange }: { draft: RewardDraft; onChange(d: Rewar
       )}
       {draft.kind === 'diamonds' && (
         <p className="col-span-2 m-0 text-xs font-bold text-amber-300 sm:col-span-4">
-          رصيد مسجّل يظهر في المتجر — غير قابل للصرف حاليًا، فلا تقدّمه للاعبين كمكافأة قابلة للاستخدام بعد.
+          رصيد مسجّل يظهر في المتجر — غير قابل<br />
+          للصرف حاليًا، فلا تقدّمه للاعبين كمكافأة قابلة للاستخدام<br />
+          بعد.
         </p>
       )}
     </div>
@@ -331,7 +333,8 @@ export function AdminConsolePanel(props: Props) {
             () => handlers.onRevokePromoPro(selected.uid))}>
           إلغاء PRO المنح والأكواد
         </button>
-        <span className="text-xs text-stone-400">مسار إلغاء PRO الدائم من المنح/الأكواد — منفصل عن PRO الاشتراك أعلاه.</span>
+        <span className="text-xs text-stone-400">مسار إلغاء PRO الدائم من المنح/الأكواد — منفصل<br />
+عن PRO الاشتراك أعلاه.</span>
       </div>
 
       <h4 className="mb-2 mt-4 font-bold">حالة المملكة</h4>
@@ -347,7 +350,8 @@ export function AdminConsolePanel(props: Props) {
       )}
 
       <h4 className="mb-2 mt-4 font-bold">الأدوار</h4>
-      <p className="mt-0 text-xs text-stone-400">أدوار مسجّلة للتنظيم والمتابعة — لا تمنح أي صلاحية داخل اللعبة حاليًا.</p>
+      <p className="mt-0 text-xs text-stone-400">أدوار مسجّلة للتنظيم والمتابعة — لا تمنح أي<br />
+صلاحية داخل اللعبة حاليًا.</p>
       <div className="flex flex-wrap gap-2">
         <input className={`${inputCls} flex-1`} value={rolesText} onChange={(e) => setRolesText(e.target.value)}
           placeholder="مثال: مشرف، مختبر" />
@@ -448,7 +452,9 @@ export function AdminConsolePanel(props: Props) {
                 </div>
               ))}
             </div>
-            <p className="m-0 text-xs text-stone-400">الأرقام أعلاه ضمن القوائم المحمّلة فقط (حتى 50 في كل قائمة، الأحدث أولًا) — ليست إجمالي قاعدة البيانات.</p>
+            <p className="m-0 text-xs text-stone-400">الأرقام أعلاه ضمن القوائم المحمّلة فقط (حتى 50<br />
+في كل قائمة، الأحدث أولًا) — ليست إجمالي<br />
+قاعدة البيانات.</p>
             <section className={cardCls}>
               <h3 className="mt-0 font-extrabold">الرسالة المثبّتة الحالية</h3>
               {pinned ? (
@@ -482,7 +488,8 @@ export function AdminConsolePanel(props: Props) {
                 </button>
               )}
             </div>
-            <p className="m-0 text-xs text-stone-400">تُعرض أحدث 50 مملكة نشاطًا؛ أي مملكة أقدم تُجلب بمعرّفها من البحث.</p>
+            <p className="m-0 text-xs text-stone-400">تُعرض أحدث 50 مملكة نشاطًا؛ أي مملكة أقدم<br />
+تُجلب بمعرّفها من البحث.</p>
             {rows.length === 0 && (
               <p className="text-stone-400">
                 {kingdoms.length === 0
@@ -505,7 +512,8 @@ export function AdminConsolePanel(props: Props) {
                 </button>
               ))}
             </div>
-            <p className="text-sm text-stone-400">اختر مملكة لفتح تفاصيلها وتفعيل PRO بمدة محددة أو دائمًا، أو إيقافه.</p>
+            <p className="text-sm text-stone-400">اختر مملكة لفتح تفاصيلها وتفعيل PRO بمدة محددة<br />
+أو دائمًا، أو إيقافه.</p>
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {kingdoms
                 .filter((k) =>
@@ -582,7 +590,9 @@ export function AdminConsolePanel(props: Props) {
                 }}>
                 إنشاء الكود
               </button>
-              <p className="text-xs text-stone-400">كل حساب يستخدم الكود مرة واحدة فقط — تفرضها قاعدة البيانات نفسها، والمكافأة تُسجّل في دفتر المملكة.</p>
+              <p className="text-xs text-stone-400">كل حساب يستخدم الكود مرة واحدة فقط —<br />
+تفرضها قاعدة البيانات نفسها، والمكافأة تُسجّل في دفتر<br />
+المملكة.</p>
             </section>
             <div className="grid gap-2 sm:grid-cols-2">
               {codes.map((c) => (
@@ -637,13 +647,19 @@ export function AdminConsolePanel(props: Props) {
                 }}>
                 إرسال المنحة
               </button>
-              <p className="text-xs text-stone-400">المنحة وثيقة مسجّلة يستلمها صاحبها فورًا إن كان داخل اللعبة أو عند دخوله التالي، وتظهر كقيد صريح في دفتر مملكته.</p>
+              <p className="text-xs text-stone-400">المنحة وثيقة مسجّلة يستلمها صاحبها فورًا إن كان<br />
+داخل اللعبة أو عند دخوله التالي، وتظهر كقيد<br />
+صريح في دفتر مملكته.</p>
             </section>
             <section className={cardCls}>
               <h3 className="mt-0 font-extrabold">منح PRO الدائم المستلمة (ضمن المحمّلة)</h3>
               <p className="text-sm text-stone-400">
-                هذه الحسابات استلمت PRO دائمًا بمنحة أو كود. من استلمها قبل إصلاح التفعيل قد لا يكون PRO فعّالًا عنده فعليًا —
-                أعد منحه أو فعّل PRO الاشتراك له من تفاصيل مملكته. وإلغاء PRO الدائم يكون من تفاصيل المملكة بزر «إلغاء PRO المنح والأكواد».
+                هذه الحسابات استلمت PRO دائمًا بمنحة أو كود.<br />
+                من استلمها قبل إصلاح التفعيل قد لا يكون<br />
+                PRO فعّالًا عنده فعليًا —
+                أعد منحه أو فعّل PRO الاشتراك له من<br />
+                تفاصيل مملكته. وإلغاء PRO الدائم يكون من تفاصيل<br />
+                المملكة بزر «إلغاء PRO المنح والأكواد».
               </p>
               {grants.filter((g) => g.reward.kind === 'pro' && !g.reward.proDays && g.claimedAt).length === 0 && (
                 <p className="text-stone-400">لا منح PRO دائم مستلمة في القائمة المحمّلة.</p>
@@ -678,11 +694,15 @@ export function AdminConsolePanel(props: Props) {
           <div className="mt-3 space-y-3">
             {TESTING_FREE ? (
               <p className="rounded-lg border border-amber-700 bg-amber-950 px-3 py-2 font-bold text-amber-200">
-                فترة التجربة المجانية فعّالة: المظاهر تُمنح للاعبين بـ0 حاليًا مهما كان السعر المضبوط هنا.
-                الأسعار أدناه تُحفظ في قاعدة البيانات لما بعد التجربة، والمتجر يعرض للاعب «مجاني — فترة التجربة» بصدق.
+                فترة التجربة المجانية فعّالة: المظاهر تُمنح للاعبين بـ0<br />
+                حاليًا مهما كان السعر المضبوط هنا.
+                الأسعار أدناه تُحفظ في قاعدة البيانات لما بعد<br />
+                التجربة، والمتجر يعرض للاعب «مجاني — فترة التجربة»<br />
+                بصدق.
               </p>
             ) : (
-              <p className="text-sm text-stone-400">الأسعار الحالية مقروءة من قاعدة البيانات، والتغيير يصل اللاعبين وهم داخل اللعبة.</p>
+              <p className="text-sm text-stone-400">الأسعار الحالية مقروءة من قاعدة البيانات، والتغيير يصل<br />
+اللاعبين وهم داخل اللعبة.</p>
             )}
             <div className="grid gap-2 sm:grid-cols-2">
               {(Object.keys(THEME_PACKAGES) as PackageId[]).map((id) => (
@@ -702,7 +722,9 @@ export function AdminConsolePanel(props: Props) {
               ))}
             </div>
             <p className="m-0 text-xs text-stone-400">
-              لا يوجد تحكّم في «سعر حزمة الماس» هنا: لا توجد وسيلة شراء أو صرف للماس في اللعبة بعد، فعرض سعر لها سيكون تحكّمًا وهميًا.
+              لا يوجد تحكّم في «سعر حزمة الماس» هنا:<br />
+              لا توجد وسيلة شراء أو صرف للماس في<br />
+              اللعبة بعد، فعرض سعر لها سيكون تحكّمًا وهميًا.
             </p>
             <button type="button" className={primaryBtn} disabled={busy}
               onClick={() => {

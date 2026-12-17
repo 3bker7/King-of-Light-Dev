@@ -1,6 +1,6 @@
 {
- "version": "V3.530",
- "digest": "3eff39e106b2a6fa7d262efe0d83aad09993df7361e45a8bfbec86aa7c0b6479",
+ "version": "V3.531",
+ "digest": "6d31450411f13e1179733f26a7320f797280637ae6544332f3b4d8744ae06cf1",
  "files": [
   {
    "path": "index.html",
@@ -8,7 +8,7 @@
   },
   {
    "path": "src/App.tsx",
-   "sha256": "064a11ed5d5cbb906c57418a03113154507c5ffd04bb27505c30af091c3a8371"
+   "sha256": "2fce4e88a806dd0c475d52ca781b57102579be57f1d598d702728bf1a354d1de"
   },
   {
    "path": "src/ai/noor-brain/Charisma.ts",
@@ -500,11 +500,11 @@
   },
   {
    "path": "src/components/AdminConsolePanel.tsx",
-   "sha256": "4152fcd43064209a479043e0c2c63b9952f961d25105364d9ad4df605038a657"
+   "sha256": "6d831e87ef0d08e5e643416971e34dcc97867062f25cfce484daf45d46cf517a"
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "25d03c3056276b25970a1dad6b7d16c97fdd201e25a7e18bed92a6b010659328"
+   "sha256": "8091f900b2b9689c5aa6dfc84e32cbd231eb0695a5bacf01ec6eb7dd9b100d01"
   },
   {
    "path": "src/components/AwayReport.tsx",
@@ -532,19 +532,19 @@
   },
   {
    "path": "src/components/CitizenCard.tsx",
-   "sha256": "5d387afc94dc71c6dfecf53d02c55a2b54b40450ebd9f84abc4dea02e04a37cf"
+   "sha256": "8620ccd2dd2113f3515bafc5858ec346a22ea6f79d5c25ceea9123d990818195"
   },
   {
    "path": "src/components/DesignsStoreOverlay.tsx",
-   "sha256": "bd8d9422ea78eb2a0aba5a85c76dde130dd045e2e1efb39199f3377e7460b733"
+   "sha256": "ddf183b33aec82cb639dc52a1c4f50cd233d188b8d20ebd2baeb4fb5b4b354e4"
   },
   {
    "path": "src/components/DevNewsPanel.tsx",
-   "sha256": "3e28e10ec9455b74384b66d42dc5b3f3e998c2d925e9660c0dc4967b1e8da299"
+   "sha256": "bffc69007c9b7607d6df0e0259b6542d61050f2ef99fbb3273e5effee95e136c"
   },
   {
    "path": "src/components/EmbassyOverlay.tsx",
-   "sha256": "2680b7c9d31300fe449949c5afd0c16a314dfb3a9669b748b3c60fb7f8fa34de"
+   "sha256": "a0fc0d5a77c6d3e1352dae404a877f0924c98fb2da5a3d8d1cc572ebcfb54b88"
   },
   {
    "path": "src/components/EntryExperience.tsx",
@@ -568,7 +568,7 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "3deaec7ef98db7c5072c41d7fee939bc6070765f8625d8d3189528d14f78d3f4"
+   "sha256": "e886f8087e397cf94e451a1fa7e83aed1bfdbe8549194055ca96649cc7f10a9f"
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
@@ -580,7 +580,7 @@
   },
   {
    "path": "src/components/MarketOverlay.tsx",
-   "sha256": "6fdbe48e7546c6b57ff6e0eb7de8e2ef1b96340a4763dd5badc434c1a3f368f9"
+   "sha256": "f046472b1b7c79091fd71f0b721aaa5674182097fe26e1e6969956635cb1d7c5"
   },
   {
    "path": "src/components/MaterialRequirementsCard.tsx",
@@ -616,11 +616,11 @@
   },
   {
    "path": "src/components/SharedWorldOverlay.tsx",
-   "sha256": "1f0817eda1b7b7730f6e75b689564eade8dedc13dd6fd77206b9ef371c8a8072"
+   "sha256": "c48ddea2e16ac33306a0ca716be2ebcbb1dc36bc082c78be66acd9db803e3225"
   },
   {
    "path": "src/components/SharesPanel.tsx",
-   "sha256": "b85bc966a69d37b1b10f75317296522221ff8d30ff646d998155bfdf62b391f3"
+   "sha256": "27fcf1d21c29d5c06884f44d4ba02e388df789a5dd7d67c41ae73334b0f8db2e"
   },
   {
    "path": "src/components/StockOverlay.tsx",
@@ -644,7 +644,7 @@
   },
   {
    "path": "src/components/WorldMapOverlay.tsx",
-   "sha256": "ac91e98fbd3ca61a70e3564f81bfb556f5133ad232daf2c1596c404d59f779ca"
+   "sha256": "57714e03fee2e8d61d8610dff99aee2e5544a3c2644de5bbc3b0bf4af4ef4210"
   },
   {
    "path": "src/components/adviceAvailability.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "f4a18d0581f0123d0d3c97b12880380953c4eaadad2fb24de7142f2ce28b5143"
+   "sha256": "e339b55398ec0b364d514cd3a2e20c9dfd9e68bdbb7b18cf78c2aa7dad8dbc8c"
   },
   {
    "path": "src/game/visas.ts",
