@@ -4214,11 +4214,14 @@ export function advanceChainTick(input: ChainTickInput): ChainTickResult {
         const byTheme = storeSlotsByTheme.get(themeId);
         if (byTheme) byTheme.push(entry); else storeSlotsByTheme.set(themeId, [entry]);
       }
-      if (typeof cube.privateOwnerId === 'number'
+      // V3.565: a degraded private consumer processes nothing, so
+      // it must not pull (and pay wholesale for) crown inputs; a
+      // degraded warehouse building must not receive overflow.
+      if (!cube.degraded && typeof cube.privateOwnerId === 'number'
         && (isChainTheme(themeId) || themeId === 'clothing_shop')) {
         pullSlots.push(entry);
       }
-      if (themeId === 'warehouse_bldg') {
+      if (!cube.degraded && themeId === 'warehouse_bldg') {
         const owner = ownerOfCube(cube);
         const list = warehousesByOwner.get(owner);
         if (list) list.push({ cube, slot }); else warehousesByOwner.set(owner, [{ cube, slot }]);
