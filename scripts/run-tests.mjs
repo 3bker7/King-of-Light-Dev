@@ -312,6 +312,7 @@ export const CURATED = [
   'tests/v3494-advisor-bourse-lines-under-12-test.ts',
   'tests/v3495-traits-inheritance-mutation-test.ts',
   'tests/v3496-prayer-under-overlay-mood-test.ts',
+  'tests/v3497-face-fully-covered-test.ts',
 ];
 
 function allLegacy() {

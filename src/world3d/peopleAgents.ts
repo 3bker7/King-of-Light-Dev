@@ -910,6 +910,9 @@ export class PeopleAgentsManager {
   private readonly mouthGeo: THREE.BoxGeometry;
   private readonly beardGeo: THREE.SphereGeometry;
   private readonly hairBackGeo: THREE.SphereGeometry;
+  private readonly scarfCoverGeo: THREE.SphereGeometry;
+  private readonly scarfDrapeGeo: THREE.CylinderGeometry;
+  private readonly agalGeo: THREE.TorusGeometry;
   private readonly eyeMat: THREE.MeshStandardMaterial;
   private readonly mouthMat: THREE.MeshStandardMaterial;
   private readonly noseMats: THREE.MeshStandardMaterial[];
@@ -1209,6 +1212,15 @@ export class PeopleAgentsManager {
     this.mouthGeo = new THREE.BoxGeometry(0.07, 0.016, 0.02);
     this.beardGeo = new THREE.SphereGeometry(0.19, 8, 6);
     this.hairBackGeo = new THREE.SphereGeometry(0.2, 8, 6);
+    // V3.497 owner design law: faces never appear — the Arab scarf
+    // covers the whole head/face for every citizen and visitor.
+    this.scarfCoverGeo = new THREE.SphereGeometry(0.238, 10, 8);
+    this.scarfCoverGeo.translate(0, 1.12, 0);
+    this.scarfDrapeGeo = new THREE.CylinderGeometry(0.235, 0.31, 0.36, 9);
+    this.scarfDrapeGeo.translate(0, 0.9, 0);
+    this.agalGeo = new THREE.TorusGeometry(0.225, 0.028, 6, 14);
+    this.agalGeo.rotateX(Math.PI / 2);
+    this.agalGeo.translate(0, 1.3, 0);
     // Profession tools (work tools only — strictly zero weapons)
     this.toolHandleGeo = new THREE.CylinderGeometry(0.02, 0.024, 0.62, 6);
     this.hoeBladeGeo = new THREE.BoxGeometry(0.17, 0.035, 0.06);
@@ -1584,42 +1596,13 @@ export class PeopleAgentsManager {
       : pharaonic
         ? this.wardrobeMaterial(hairColor)
         : this.hairMats[look?.hairIdx ?? 0];
+    const scarfMat = this.scarfMats[Math.abs(agentId) % this.scarfMats.length];
+    const scarfColor = Math.abs(agentId) % 2 === 0 ? 0xf2e8d2 : 0xd9bc84;
     const parts: Part[] = [
-      { geo: this.eyeGeo, x: -0.075, y: 1.16, z: 0.19, sx: 1, sy: 1.25, sz: 0.7, color: 0x1a120c, mat: this.eyeMat },
-      { geo: this.eyeGeo, x: 0.075, y: 1.16, z: 0.19, sx: 1, sy: 1.25, sz: 0.7, color: 0x1a120c, mat: this.eyeMat },
-      { geo: this.noseGeo, x: 0, y: 1.08, z: 0.205, sx: 1, sy: 1, sz: 1,
-        color: new THREE.Color(skin).multiplyScalar(0.8).getHex(), mat: this.noseMats[skinIdx] },
-      { geo: this.mouthGeo, x: 0, y: 0.995, z: 0.195, sx: 1, sy: 1, sz: 1, color: 0x7a463c, mat: this.mouthMat },
+      { geo: this.scarfCoverGeo, x: 0, y: 0, z: 0, sx: 1, sy: 1.08, sz: 1, color: scarfColor, mat: scarfMat },
+      { geo: this.scarfDrapeGeo, x: 0, y: 0, z: 0, sx: 1, sy: 1, sz: 1, color: scarfColor, mat: scarfMat },
+      { geo: this.agalGeo, x: 0, y: 0, z: 0, sx: 1, sy: 1, sz: 1, color: 0x2b2118, mat: this.eyeMat },
     ];
-    if (look) {
-      parts.push(
-        { geo: this.browGeo, x: -0.078, y: 1.215, z: 0.185, sx: 1, sy: 1, sz: 1, color: hairColor, mat: hairMat },
-        { geo: this.browGeo, x: 0.078, y: 1.215, z: 0.185, sx: 1, sy: 1, sz: 1, color: hairColor, mat: hairMat },
-      );
-      // Adult/elder women: hair long under the scarf (back shows,
-      // top covered). Girls and men/boys show the hair cap.
-      const adultWoman = identity?.gender === 'f'
-        && identity.ageBand !== 'child';
-      if (!adultWoman) {
-        const full = look.hairStyle === 1;
-        parts.push({ geo: this.hairGeo, x: 0, y: full ? 0.02 : 0, z: 0,
-          sx: full ? 1.07 : 1, sy: full ? 1.18 : 1, sz: full ? 1.07 : 1,
-          color: hairColor, mat: hairMat });
-      }
-      if (look.hairStyle === 2) {
-        parts.push({ geo: this.hairBackGeo, x: 0, y: 0.94, z: -0.15,
-          sx: 0.92, sy: 1.45, sz: 0.55, color: hairColor, mat: hairMat });
-      }
-      // Beard law, defence in depth at render time: explicit
-      // adult/elder MAN only — profession can never grant a beard.
-      if (look.beard > 0 && identity?.gender === 'm'
-        && identity.ageBand !== 'child') {
-        const fullBeard = look.beard === 2;
-        parts.push({ geo: this.beardGeo, x: 0, y: fullBeard ? 0.93 : 0.98,
-          z: 0.06, sx: 0.88, sy: fullBeard ? 1.2 : 0.8, sz: 0.75,
-          color: hairColor, mat: hairMat });
-      }
-    }
     if (!this.touchSafe) {
       for (const part of parts) {
         const m = new THREE.Mesh(part.geo, part.mat);
