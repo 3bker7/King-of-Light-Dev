@@ -160,8 +160,12 @@ function themeAr(themeId: ThemeId): string {
   return THEME_AR[themeId] ?? themeId;
 }
 
+// V3.569: a degraded (maintenance-stopped) building serves no
+// one — it is not standing supply, demand or existence for a
+// business signal (same class as V3.552-V3.568).
 function hasThemeBuilding(cubes: readonly Cube[], themeId: ThemeId): boolean {
   for (const cube of cubes) {
+    if (cube.degraded) continue;
     if (slotTheme(cube, 0) === themeId || slotTheme(cube, 1) === themeId) {
       return true;
     }
@@ -193,7 +197,7 @@ export interface ChainBalanceGate {
 function countThemeSlots(cubes: readonly Cube[], themeId: ThemeId): number {
   let n = 0;
   for (const cube of cubes) {
-    if (cube.owner !== 'player') continue;
+    if (cube.owner !== 'player' || cube.degraded) continue;
     if (slotTheme(cube, 0) === themeId) n += 1;
     if (slotTheme(cube, 1) === themeId) n += 1;
   }
