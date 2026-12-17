@@ -133,6 +133,7 @@ import { RemedyText } from './RemedyText';
 import { CitizenCard, type CitizenInfo } from './CitizenCard';
 import { MaterialRequirementsCard } from './MaterialRequirementsCard';
 import { computeWorkerCounts, countWorkingPalaceGuards, workersAtSlot } from '../game/workerCounts';
+import { landApplicantJobLabelAr } from '../game/workplaceNaming';
 import type { PalaceOfficeTab } from './PalaceOfficesOverlay';
 import { ThemeIcon } from './ResourceIcon';
 
@@ -2158,11 +2159,7 @@ export function Inspector({
                 const applicantAge = applicant
                   ? ageYears(applicant, state.totalMonths)
                   : 0;
-                const jobLabel = applicant?.jobThemeId
-                  ? STRINGS.themes[applicant.jobThemeId].name
-                  : applicantAge < 18
-                    ? 'قاصر — لا يبحث عن عمل'
-                    : 'باحث عن عمل';
+                const jobLabel = landApplicantJobLabelAr(applicant, state.cubes, state.citizens, state.totalMonths);
                 const row = investmentView.requests.find(
                   (r) => r.requestId === req.id
                 )!;

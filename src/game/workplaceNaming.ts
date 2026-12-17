@@ -190,3 +190,28 @@ export function citizenWorkplaceView(
           : 'مشروع خاص',
   };
 }
+
+/**
+ * V3.646: the land-request applicant's job label reads registered
+ * seats only (workerCounts law, V3.611) — a degraded stopped seat is
+ * named stopped, and a demolished/repurposed seat or a child holder
+ * is a job seeker / minor, never shown with a job name.
+ */
+export function landApplicantJobLabelAr(
+  citizen: Citizen | null | undefined,
+  cubes: Cube[],
+  citizens: Citizen[],
+  totalMonths?: number
+): string {
+  if (!citizen) return 'باحث عن عمل';
+  const employment = computeEmploymentCounts(cubes, citizens, totalMonths);
+  if (employment.registeredIds.has(citizen.id) && citizen.jobThemeId) {
+    const cube = cubes.find((c) => c.id === citizen.jobCubeId);
+    if (cube?.degraded) return 'شغله واقف صيانة';
+    return STRINGS.themes[citizen.jobThemeId]?.name ?? citizen.jobThemeId;
+  }
+  const age = typeof totalMonths === 'number' && Number.isFinite(totalMonths)
+    ? Math.trunc(totalMonths) - Math.trunc(citizen.birthMonth)
+    : null;
+  return age !== null && age < 18 ? 'قاصر — لا يبحث عن عمل' : 'باحث عن عمل';
+}

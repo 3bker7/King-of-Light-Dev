@@ -1,6 +1,6 @@
 {
- "version": "V3.645",
- "digest": "1f27c0c95fee512dfa39107c3781bec8d2a1f152421a2d5bb616eb1e864063b8",
+ "version": "V3.646",
+ "digest": "85bf6d19ba912f15c2486fcae54003d0b4ad3fbb05efa0b7a29868ff8d7cbab3",
  "files": [
   {
    "path": "index.html",
@@ -568,7 +568,7 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "83b8278e83ec5c78d87ce1720e0615861f57f49b0ec3db866fe0d01ff9a8eb72"
+   "sha256": "ae1ecbab1532fe415f16dce800be7b6bb7eeb9e3e5ebf78e5b1b3a438489394f"
   },
   {
    "path": "src/components/LoadingRefreshButton.tsx",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "6fef11fce2f13016538171307a05cf755a4deea9330d907260a15ceb2a99aab4"
+   "sha256": "adf3131e4e2b3f25a11f1ccddf036cd4d94389c6956c48f908476ea054e80881"
   },
   {
    "path": "src/game/visas.ts",
@@ -1472,7 +1472,7 @@
   },
   {
    "path": "src/game/workplaceNaming.ts",
-   "sha256": "db221241346cc56a6ca9642be5ef05cd8cd49593bc52c6621ba638558899e96a"
+   "sha256": "9640152b4ad005247c5f43e3c21730c3b17c0c3b5e3e3153b0ff5cd48edc58a6"
   },
   {
    "path": "src/game/worldDemand.ts",
