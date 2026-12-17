@@ -5354,10 +5354,21 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       const nextCube = nextCubes[action.cubeId];
       const houseGone = demolishedTheme === 'house' && nextCube
         && nextCube.themeId !== 'house' && nextCube.secondThemeId !== 'house';
+      // V3.691: same law for the last hotel unit — lodged
+      // families' hotelCubeId must not point at a cube with no
+      // hotel until the monthly housing-office pass while
+      // personal satisfaction reads them roofed. Their housing
+      // request is kept as filed.
+      const hotelGone = demolishedTheme === 'hotel' && nextCube
+        && nextCube.themeId !== 'hotel' && nextCube.secondThemeId !== 'hotel';
       const citizensById = new Map(state.citizens.map((c) => [c.id, c]));
-      const nextCitizens = houseGone
+      const nextCitizens = houseGone || hotelGone
         ? state.citizens.map((c) => {
-            if (c.homeCubeId !== action.cubeId) return c;
+            if (hotelGone && c.hotelCubeId === action.cubeId) {
+              c = { ...c, hotelCubeId: null };
+              if (!houseGone || c.homeCubeId !== action.cubeId) return c;
+            }
+            if (!houseGone || c.homeCubeId !== action.cubeId) return c;
             const age = Math.trunc(state.totalMonths) - Math.trunc(c.birthMonth);
             let housingRequestMonth = c.housingRequestMonth;
             if (age >= 15 && housingRequestMonth === null) {
