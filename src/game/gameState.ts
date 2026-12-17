@@ -2107,15 +2107,21 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
 
 function isObjectiveSatisfied(state: GameState, objectiveId: string): boolean {
   switch (objectiveId) {
+    // V3.573: both slots — a farm/sea built in a cube's second
+    // slot is built, exactly as the pair-trap guard and the
+    // cemetery objective already read it.
     case 'build_sea':
       return state.cubes.some(
-        (c) => c.owner === 'player' && c.themeId === 'sea'
+        (c) =>
+          c.owner === 'player' &&
+          (c.themeId === 'sea' || c.secondThemeId === 'sea')
       );
     case 'build_farm':
       return state.cubes.some(
         (c) =>
           c.owner === 'player' &&
-          (c.themeId === 'farm' || c.themeId === 'wheat_farm')
+          (c.themeId === 'farm' || c.themeId === 'wheat_farm' ||
+            c.secondThemeId === 'farm' || c.secondThemeId === 'wheat_farm')
       );
     case 'hold_30_food':
       // Strictly counts Fish + Crops + Wheat + Fruit + Meat + Bread (Water never counts)
