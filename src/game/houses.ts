@@ -95,6 +95,27 @@ export function standingShelterCube(
   return null;
 }
 
+/** V3.740: a real hotel tenant — his standing shelter IS this
+ *  hotel. A citizen housed in a standing house who kept a stale
+ *  hotel link occupies no room and must not fill the hotel on
+ *  paper against a roofless family. */
+export function isStandingHotelTenant(
+  cubes: readonly Cube[],
+  citizen: Pick<Citizen, 'homeCubeId' | 'hotelCubeId'>,
+  cubeId: number
+): boolean {
+  if (citizen.hotelCubeId !== cubeId) return false;
+  const home = citizen.homeCubeId != null
+    ? cubes.find((c) => c.id === citizen.homeCubeId) : undefined;
+  if (
+    home?.owner === 'player' &&
+    (home.themeId === 'house' || home.secondThemeId === 'house')
+  ) return false;
+  const hotel = cubes.find((c) => c.id === cubeId);
+  return !!hotel && hotel.owner === 'player' && !hotel.degraded &&
+    (hotel.themeId === 'hotel' || hotel.secondThemeId === 'hotel');
+}
+
 /** V3.704: housing label reads the standing building, not raw ids
  *  (V3.702/V3.703 law) — a standing-hotel tenant is lodged, not
  *  «بلا سكن»; a degraded hotel roofs nobody (V3.557); a stale home

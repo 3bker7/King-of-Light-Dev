@@ -1,6 +1,6 @@
 {
- "version": "V3.738",
- "digest": "78db528b1e215f5e49d72a2877736905b262ee1dbc2e2a1c55f8e78fb115a8bf",
+ "version": "V3.740",
+ "digest": "b718f98d5046b1258217a66daa5d005832a386d33a2c8221d3b3d7eb376414d1",
  "files": [
   {
    "path": "index.html",
@@ -940,7 +940,7 @@
   },
   {
    "path": "src/game/houses.ts",
-   "sha256": "7917d1f6324cd771acbfa9ad3ff45552d073887960de3ffb4955c2e64a132c58"
+   "sha256": "2f023a1d78c1d65f0dde2f1362c91fbde748c5c698b3f2f406841d84da0d00cf"
   },
   {
    "path": "src/game/housingOffice.ts",
@@ -1096,7 +1096,7 @@
   },
   {
    "path": "src/game/marriageOffice.ts",
-   "sha256": "a99d4586dc8ee4fb7d44adaf36f28cd58c1da7129f8bfc3c392fe2f68d7332ac"
+   "sha256": "e95cab7799a9015301474b25173aa453c546e17eb77d115e95778a4a6e92f254"
   },
   {
    "path": "src/game/materialChains.ts",
@@ -1176,7 +1176,7 @@
   },
   {
    "path": "src/game/movementDecisions.ts",
-   "sha256": "12a2f579561f51292620561e6947378bfce56da8ef948c19defdb291707b4551"
+   "sha256": "ba9e906b8a02803c05136cdfbad24db1e415dd11212bc005c347904dfb42b606"
   },
   {
    "path": "src/game/movementView.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "bc71e533bb8f5997d5ffe0150072d3065c9e000b653095a2f825080add70064d"
+   "sha256": "25e22377f5810f9f21a455c54ff8f3245f3f277eebe73b211ef422203b2e6a30"
   },
   {
    "path": "src/game/visas.ts",

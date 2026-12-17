@@ -12,6 +12,7 @@ import { addCitizenMemory } from './personality';
 import type { Citizen, Cube, PoliceRecord } from './types';
 import { needEffectPoints } from './humanNeeds';
 import { workingCitizenIds } from './workerCounts';
+import { isStandingHotelTenant } from './houses';
 
 export const MAX_MARRIAGES_PER_MONTH = 3;
 
@@ -304,8 +305,10 @@ export function marryCitizens(
         const units = (cube.themeId === 'hotel' ? 1 : 0) +
           (cube.secondThemeId === 'hotel' ? 1 : 0);
         if (units === 0) continue;
+        // V3.740: occupancy reads standing shelter — a housed
+        // citizen's stale hotel link fills no room.
         const others = next.filter(
-          (c) => c.hotelCubeId === cubeId && !mergedIds.has(c.id)
+          (c) => !mergedIds.has(c.id) && isStandingHotelTenant(cubes, c, cubeId)
         ).length;
         if (others + mergedParty.length <= units * HOUSE_CAPACITY) {
           targetHotelCubeId = cubeId;
