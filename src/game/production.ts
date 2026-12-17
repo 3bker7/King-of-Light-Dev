@@ -1111,6 +1111,58 @@ export interface ProductionTickResult {
 }
 
 /**
+ * V3.652: registered sea crew only — an adult seat (jobCubeId +
+ * jobSlot + jobThemeId triple) in a standing, non-degraded,
+ * player-owned sea slot, employer matching the seat (crown seat
+ * claims no private employer; private seat names its living owner,
+ * never self/spouse), capped at the boat's crew size. A minor's
+ * record or a phantom-employer record is not crew: the boat does
+ * not fish on it. Mirrors computeEmploymentCounts (workerCounts
+ * imports this module, so the seat law is restated, not imported).
+ * Age gate applies only when totalMonths is known.
+ */
+export function registeredSeaCrewCount(
+  cubes: readonly Cube[],
+  citizens: readonly Citizen[],
+  cubeId: number,
+  slot: SlotIndex,
+  totalMonths?: number
+): number {
+  const cube = cubes.find((c) => c.id === cubeId);
+  if (!cube || cube.owner !== 'player' || cube.degraded) return 0;
+  const themeId = slot === 0 ? cube.themeId : cube.secondThemeId;
+  if (themeId !== 'sea') return 0;
+  const crewSize = THEMES.sea.workers;
+  const byId = new Map<number, Citizen>();
+  for (const c of citizens) if (!byId.has(c.id)) byId.set(c.id, c);
+  const seen = new Set<number>();
+  let seated = 0;
+  for (const c of citizens) {
+    if (seen.has(c.id)) continue;
+    seen.add(c.id);
+    if (c.jobCubeId !== cubeId || (c.jobSlot ?? 0) !== slot) continue;
+    if (c.jobThemeId !== 'sea') continue;
+    if (
+      typeof totalMonths === 'number' && Number.isFinite(totalMonths) &&
+      Math.trunc(totalMonths) - Math.trunc(c.birthMonth) < 18
+    ) continue;
+    if (typeof cube.privateOwnerId === 'number') {
+      const owner = byId.get(cube.privateOwnerId);
+      if (
+        slot !== 0 || !owner || c.employerId !== cube.privateOwnerId ||
+        c.id === cube.privateOwnerId || c.spouseId === cube.privateOwnerId ||
+        owner.spouseId === c.id
+      ) continue;
+    } else if (c.employerId != null) {
+      continue;
+    }
+    seated += 1;
+    if (seated >= crewSize) break;
+  }
+  return Math.min(seated, crewSize);
+}
+
+/**
  * V3.474: the pace one general-production slot's progress advances
  * by per 1-second tick — crew living/health/skill factor x kingdom
  * path multiplier, and for the sea the seated-crew share. This is
@@ -1150,11 +1202,13 @@ export function cyclePaceForSlot(input: {
       ) * pathFactor;
   }
   if (themeId === 'sea') {
-    const anyCrownJob = citizens.some(
-      (c) => c.jobCubeId !== null && c.employerId == null
-    );
-    if (anyCrownJob) {
-      const seated = workers.filter((c) => c.jobThemeId === 'sea').length;
+    // V3.652: any job record means matching has run — a phantom-
+    // employer record must not keep the sea on abstract pace.
+    const anyJobRecord = citizens.some((c) => c.jobCubeId !== null);
+    if (anyJobRecord) {
+      // V3.652: registered adult crew only (see registeredSeaCrewCount).
+      const seated = registeredSeaCrewCount(
+        cubes, citizens, cubeId, slot, input.totalMonths);
       pace *= Math.min(1, seated / Math.max(1, THEMES.sea.workers));
     }
   }
@@ -1297,22 +1351,16 @@ export function advanceProductionTick(
     if (!citizens || citizens.length === 0) return 1;
     const crewSize = THEMES.sea.workers;
     if (crewSize <= 0) return 1;
-    let seated = 0;
     if (anyCrownJobCache === null) {
-      anyCrownJobCache = citizens.some(
-        (c) => c.jobCubeId !== null && c.employerId == null);
+      // V3.652: any job record means matching has run (see above).
+      anyCrownJobCache = citizens.some((c) => c.jobCubeId !== null);
     }
-    const anyCrownJob = anyCrownJobCache;
-    for (const c of citizens) {
-      if (
-        c.jobCubeId === cubeId &&
-        (c.jobSlot ?? 0) === slot &&
-        c.jobThemeId === 'sea'
-      ) {
-        seated += 1;
-      }
-    }
-    if (!anyCrownJob) return 1;
+    const anyJobRecord = anyCrownJobCache;
+    if (!anyJobRecord) return 1;
+    // V3.652: registered adult crew only — a minor's or
+    // phantom-employer record does not make the boat fish.
+    const seated = registeredSeaCrewCount(
+      cubes, citizens, cubeId, slot, paceMonths);
     return Math.min(1, seated / crewSize);
   };
 
