@@ -284,6 +284,7 @@ export const CURATED = [
   'tests/v3466-tool-service-stats-survive-reload-test.ts',
   'tests/v3467-human-need-stats-survive-reload-test.ts',
   'tests/v3468-shelf-oil-istisna-stats-survive-reload-test.ts',
+  'tests/v3469-revenue-gold-step-test.ts',
 ];
 
 function allLegacy() {

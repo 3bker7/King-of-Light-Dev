@@ -32,8 +32,8 @@ const state: GameState = {
 };
 const restored = hydrateGameState(serializeGameState(state, T));
 const s = restored.lastMonthStats;
-check('silver revenue keeps copper step', s.foodRevenue === 123.5 && s.leisureRevenue === 45.5, JSON.stringify(s));
-check('silver sinks keep copper step', s.importSink === 789.5 && s.leisureSink === 12.5, JSON.stringify(s));
+check('gold revenue keeps copper step', s.foodRevenue === 123.5 && s.leisureRevenue === 45.5, JSON.stringify(s));
+check('gold sinks keep copper step', s.importSink === 789.5 && s.leisureSink === 12.5, JSON.stringify(s));
 check('gold tax/grants keep silver step', s.taxWithheld === 12.34 && s.grantsPaid === 0.56, JSON.stringify(s));
 check('counts stay whole', s.businessTax === 16 && s.unmetFood === 3, JSON.stringify(s));
 
@@ -48,8 +48,8 @@ check('forged negative/junk money invents nothing',
 check('forged off-step gold snaps to copper step',
   forged.lastMonthStats.grantsPaid === 0.565,
   JSON.stringify(forged.lastMonthStats));
-check('forged off-step silver snaps to copper step',
-  forged.lastMonthStats.importSink === 10.5,
+check('forged gold sink on copper step survives exact (V3.469)',
+  forged.lastMonthStats.importSink === 10.3,
   JSON.stringify(forged.lastMonthStats));
 check('forged count floors whole', forged.lastMonthStats.unmetFood === 3,
   JSON.stringify(forged.lastMonthStats));

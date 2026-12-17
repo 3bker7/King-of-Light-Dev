@@ -262,6 +262,12 @@ export function sanitizeSalarySystemOnHydrate(
     typeof n === 'number' && Number.isFinite(n)
       ? Math.min(cap, Math.max(0, Math.floor(n)))
       : 0;
+  // V3.469: silver records revive on the half-silver (copper) step
+  // they were recorded on; flooring rewrote the month on re-entry.
+  const cleanSilver = (n: unknown, cap: number): number =>
+    typeof n === 'number' && Number.isFinite(n)
+      ? Math.min(cap, Math.max(0, Math.round(n * 2) / 2))
+      : 0;
   const mode: SalarySystemMode = raw && raw.mode === 'monthly' ? 'monthly' : 'daily';
   const pendingMode: SalarySystemMode | null =
     raw && (raw.pendingMode === 'daily' || raw.pendingMode === 'monthly')
@@ -277,21 +283,21 @@ export function sanitizeSalarySystemOnHydrate(
         : 0,
     choiceMade: Boolean(raw?.choiceMade),
     choicePending: Boolean(raw?.choicePending),
-    unpaidSilver: clean(raw?.unpaidSilver, 99),
-    monthDueSilver: clean(raw?.monthDueSilver, Number.MAX_SAFE_INTEGER),
-    monthPaidSilver: clean(raw?.monthPaidSilver, Number.MAX_SAFE_INTEGER),
-    monthTaxWithheldSilver: clean(raw?.monthTaxWithheldSilver, Number.MAX_SAFE_INTEGER),
-    monthGrantsPaidSilver: clean(raw?.monthGrantsPaidSilver, Number.MAX_SAFE_INTEGER),
-    monthCrewDueSilver: clean(raw?.monthCrewDueSilver, Number.MAX_SAFE_INTEGER),
-    monthCrewPaidSilver: clean(raw?.monthCrewPaidSilver, Number.MAX_SAFE_INTEGER),
-    monthPalaceCoverSilver: clean(raw?.monthPalaceCoverSilver, Number.MAX_SAFE_INTEGER),
+    unpaidSilver: cleanSilver(raw?.unpaidSilver, 99),
+    monthDueSilver: cleanSilver(raw?.monthDueSilver, Number.MAX_SAFE_INTEGER),
+    monthPaidSilver: cleanSilver(raw?.monthPaidSilver, Number.MAX_SAFE_INTEGER),
+    monthTaxWithheldSilver: cleanSilver(raw?.monthTaxWithheldSilver, Number.MAX_SAFE_INTEGER),
+    monthGrantsPaidSilver: cleanSilver(raw?.monthGrantsPaidSilver, Number.MAX_SAFE_INTEGER),
+    monthCrewDueSilver: cleanSilver(raw?.monthCrewDueSilver, Number.MAX_SAFE_INTEGER),
+    monthCrewPaidSilver: cleanSilver(raw?.monthCrewPaidSilver, Number.MAX_SAFE_INTEGER),
+    monthPalaceCoverSilver: cleanSilver(raw?.monthPalaceCoverSilver, Number.MAX_SAFE_INTEGER),
     monthPalaceExhausted: Boolean(raw?.monthPalaceExhausted),
     monthTreasuryBeforeSilver:
       typeof raw?.monthTreasuryBeforeSilver === 'number' &&
       Number.isFinite(raw.monthTreasuryBeforeSilver)
-        ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(raw.monthTreasuryBeforeSilver)))
+        ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.round(raw.monthTreasuryBeforeSilver * 2) / 2))
         : undefined,
-    palaceWageSilver: clean(raw?.palaceWageSilver, Number.MAX_SAFE_INTEGER),
+    palaceWageSilver: cleanSilver(raw?.palaceWageSilver, Number.MAX_SAFE_INTEGER),
   };
 }
 

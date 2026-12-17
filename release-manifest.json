@@ -1,6 +1,6 @@
 {
- "version": "V3.468",
- "digest": "eb683eba7472a3fc6505a043afa627ac668ce90d3fec51ce0c93b3dedde7a8e8",
+ "version": "V3.469",
+ "digest": "f94426de279cd1cf7fe38705e97935c007cd08cdef47c86bd99e621e8e7dd900",
  "files": [
   {
    "path": "index.html",
@@ -908,7 +908,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "092090189b6b438ceae8a13f19f64d50c763e9ab09ee334ddb211fcb3510a121"
+   "sha256": "373cb3aa184e4231d174f26d37da9f03809a044406c293a50a3db5df3844cf48"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -1116,7 +1116,7 @@
   },
   {
    "path": "src/game/mizanDetectors.ts",
-   "sha256": "49a09fecb5bb80a892cd7264165f2842cdfcae5b801bde407b531683bd0037a7"
+   "sha256": "a41b990ce2b7984b6c08a511306e921027556d3071ffa37eeac10a14f35a1b19"
   },
   {
    "path": "src/game/mizanGauges.ts",
@@ -1204,7 +1204,7 @@
   },
   {
    "path": "src/game/payroll.ts",
-   "sha256": "a65e526fcdd7b2c6b09a037f1708bb8649baaa6703ae1bcfd582c540406c51fa"
+   "sha256": "b63a53711754bc0dbd3d8d1fd04aabaeb88066d60841a0045348ad40477ccc09"
   },
   {
    "path": "src/game/people.ts",
@@ -1296,7 +1296,7 @@
   },
   {
    "path": "src/game/save.ts",
-   "sha256": "adf065d1a2058bee5c533593051a9a2e5cf50fd800dfea3898211e82dc359e9b"
+   "sha256": "110decb26adba41ebd91fca3f6c78efde0cb0e630ae07a07118d74e4077aba86"
   },
   {
    "path": "src/game/saveIndicator.ts",
@@ -1436,7 +1436,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "fdcf6ffbb434d1c215610963947fbe1b605a549660ac7a679ae42e96fa590fa2"
+   "sha256": "c0a7bc826153f1ce4afa1d7e30febfe6cf16cf53906cf51ce8747c08f38694b5"
   },
   {
    "path": "src/game/visas.ts",

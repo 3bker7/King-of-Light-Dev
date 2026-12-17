@@ -52,7 +52,6 @@ import {
   cleanDiamondCredit,
   cleanPromoInstant,
   cleanSignedAmount,
-  cleanSilverAmount,
   cleanVillagesJoined,
   sanitizeAppliedReceiptIdsOnHydrate,
   sanitizeClaimedGrantIdsOnHydrate,
@@ -928,15 +927,15 @@ function sanitizeLastMonthStats(raw: Partial<LastMonthStats> | undefined): LastM
     return out;
   };
   return {
-    // V3.464: money stats revive on their recorded step — revenue/
-    // sinks in silver (copper half-step), tax/grants in gold as
-    // silver/100. Flooring rewrote the month downward on re-entry
-    // and hid sub-gold tax/grants; counts stay whole.
-    foodRevenue: cleanSilverAmount(raw.foodRevenue),
-    leisureRevenue: cleanSilverAmount(raw.leisureRevenue),
+    // V3.469: revenue/sinks are GOLD-equivalent (spending.ts divides
+    // the silver flows by 100), so they revive on the copper step
+    // like tax/grants — cleanSilverAmount rounded gold to the
+    // nearest 0.5 and erased sub-quarter revenue on re-entry.
+    foodRevenue: Math.max(0, cleanSignedAmount(raw.foodRevenue)),
+    leisureRevenue: Math.max(0, cleanSignedAmount(raw.leisureRevenue)),
     businessTax: typeof raw.businessTax === 'number' && Number.isFinite(raw.businessTax) ? Math.max(0, Math.floor(raw.businessTax)) : 0,
-    importSink: cleanSilverAmount(raw.importSink),
-    leisureSink: cleanSilverAmount(raw.leisureSink),
+    importSink: Math.max(0, cleanSignedAmount(raw.importSink)),
+    leisureSink: Math.max(0, cleanSignedAmount(raw.leisureSink)),
     unmetFood: typeof raw.unmetFood === 'number' && Number.isFinite(raw.unmetFood) ? Math.max(0, Math.floor(raw.unmetFood)) : 0,
     taxWithheld: Math.max(0, cleanSignedAmount(raw.taxWithheld)),
     grantsPaid: Math.max(0, cleanSignedAmount(raw.grantsPaid)),

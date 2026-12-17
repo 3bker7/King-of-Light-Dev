@@ -106,7 +106,6 @@ import {
   cleanPromoInstant,
   cleanStock,
   cleanSignedAmount,
-  cleanSilverAmount,
   cleanVillagesJoined,
   sanitizePricesOnHydrate,
   sanitizeAppliedReceiptIdsOnHydrate,
@@ -1331,14 +1330,16 @@ export function hydrateGameState(saved: PersistedSaveData): GameState {
   const lastMonthStats: LastMonthStats =
     rawStats && typeof rawStats === 'object'
       ? {
-          foodRevenue: cleanSilverAmount(rawStats.foodRevenue),
-          leisureRevenue: cleanSilverAmount(rawStats.leisureRevenue),
+          // V3.469: gold-equivalent revenue/sinks revive on the
+          // copper step, mirroring save.ts.
+          foodRevenue: Math.max(0, cleanSignedAmount(rawStats.foodRevenue)),
+          leisureRevenue: Math.max(0, cleanSignedAmount(rawStats.leisureRevenue)),
           businessTax:
             typeof rawStats.businessTax === 'number' && Number.isFinite(rawStats.businessTax)
               ? Math.max(0, Math.floor(rawStats.businessTax))
               : 0,
-          importSink: cleanSilverAmount(rawStats.importSink),
-          leisureSink: cleanSilverAmount(rawStats.leisureSink),
+          importSink: Math.max(0, cleanSignedAmount(rawStats.importSink)),
+          leisureSink: Math.max(0, cleanSignedAmount(rawStats.leisureSink)),
           unmetFood:
             typeof rawStats.unmetFood === 'number' && Number.isFinite(rawStats.unmetFood)
               ? Math.max(0, Math.floor(rawStats.unmetFood))

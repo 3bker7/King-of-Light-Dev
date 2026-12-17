@@ -284,6 +284,13 @@ function cleanNum(v: unknown): number {
   return Math.max(0, Math.floor(n));
 }
 
+/** V3.469: treasury gold records revive on the copper step they were
+ *  recorded on; flooring rewrote the snapshot month on re-entry. */
+function cleanGold(v: unknown): number {
+  const n = typeof v === 'number' && Number.isFinite(v) ? v : 0;
+  return Math.max(0, Math.round(n * 200) / 200);
+}
+
 function cleanIndex(v: unknown): number {
   const n = typeof v === 'number' && Number.isFinite(v) ? v : 100;
   return Math.min(1000, Math.max(0, Math.round(n)));
@@ -343,14 +350,14 @@ export function sanitizeMizanSnapshotsOnHydrate(raw: unknown): MizanMonthSnapsho
       treasuryOutflow:
         s.treasuryOutflow && typeof s.treasuryOutflow === 'object'
           ? {
-              payrollGold: cleanNum(s.treasuryOutflow.payrollGold),
-              upkeepGold: cleanNum(s.treasuryOutflow.upkeepGold),
-              livingAllowanceGold: cleanNum(s.treasuryOutflow.livingAllowanceGold),
+              payrollGold: cleanGold(s.treasuryOutflow.payrollGold),
+              upkeepGold: cleanGold(s.treasuryOutflow.upkeepGold),
+              livingAllowanceGold: cleanGold(s.treasuryOutflow.livingAllowanceGold),
             }
           : null,
       treasuryIncomeGold:
         typeof s.treasuryIncomeGold === 'number' && Number.isFinite(s.treasuryIncomeGold)
-          ? cleanNum(s.treasuryIncomeGold)
+          ? cleanGold(s.treasuryIncomeGold)
           : null,
       arrearsSilver: cleanNum(s.arrearsSilver),
       entities,
