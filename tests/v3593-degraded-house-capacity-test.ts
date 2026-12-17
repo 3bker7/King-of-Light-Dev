@@ -54,7 +54,7 @@ function topicWithHouse(mode: 'absent' | 'degraded' | 'standing'): string {
     homeCubeId: null, wealth: 0, opinionOfKing: 0, memories: [],
     illness: null, skills: undefined, affinities: undefined,
     conversationLog: undefined, preferredVenueCubeId: null,
-    birthMonth: TM - 360, ...over,
+    birthMonth: TM - 30, ...over,
   });
   const pair = [mk({ id: 1, householdId: 901 }), mk({ id: 2, householdId: 902 })];
   const res = generateMonthlyConversations({

@@ -63,7 +63,7 @@ const mkCitizen = (over: Partial<Citizen>): Citizen => ({
   affinities: undefined,
   conversationLog: undefined,
   preferredVenueCubeId: null,
-  birthMonth: TM - 360, // 30 years old
+  birthMonth: TM - 30, // 30 years old (game age law)
   ...over,
 });
 
@@ -192,8 +192,8 @@ const crewPair = (): Citizen[] => [
 // ---------- Who may not speak: children and kin ----------
 {
   const kids = [
-    mkCitizen({ id: 5, householdId: 905, jobCubeId: 3, jobSlot: 0, jobThemeId: 'farm', birthMonth: TM - 120 }),
-    mkCitizen({ id: 6, householdId: 906, jobCubeId: 3, jobSlot: 0, jobThemeId: 'farm', birthMonth: TM - 120 }),
+    mkCitizen({ id: 5, householdId: 905, jobCubeId: 3, jobSlot: 0, jobThemeId: 'farm', birthMonth: TM - 10 }),
+    mkCitizen({ id: 6, householdId: 906, jobCubeId: 3, jobSlot: 0, jobThemeId: 'farm', birthMonth: TM - 10 }),
   ];
   const resKids = generateMonthlyConversations({
     citizens: kids,

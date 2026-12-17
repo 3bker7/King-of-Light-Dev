@@ -2004,7 +2004,9 @@ export function selectModelConversationPairs(
   totalMonths: number
 ): ModelConversationPair[] {
   const ageOk = (c: Citizen) =>
-    Math.floor(Math.max(0, totalMonths - c.birthMonth) / 12) >=
+    // V3.634: game age law totalMonths - birthMonth, no /12
+    // (seed parity — see conversations.ageInYears).
+    Math.max(0, Math.trunc(totalMonths) - Math.trunc(c.birthMonth)) >=
     CONVERSATION_MIN_AGE_YEARS;
   const pairMap = new Map<string, ModelConversationPair>();
   const addPair = (a: Citizen, b: Citizen, place: ModelConversationPlace) => {

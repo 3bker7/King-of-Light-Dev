@@ -94,7 +94,11 @@ interface TopicFact {
 }
 
 function ageInYears(citizen: Citizen, totalMonths: number): number {
-  return Math.floor(Math.max(0, totalMonths - citizen.birthMonth) / 12);
+  // V3.634: the game's age law is totalMonths - birthMonth
+  // (birthMonth = totalMonths - age, citizens.ageYears) — no /12.
+  // Dividing read a real 30-year-old as 2, so nobody ever reached
+  // the 14-year conversation minimum in real play.
+  return Math.max(0, Math.trunc(totalMonths) - Math.trunc(citizen.birthMonth));
 }
 
 function chooseTopicFact(
