@@ -183,6 +183,38 @@ export function advisorHasWorkingWell(cubes: readonly Cube[]): boolean {
   );
 }
 
+/** A clinic treats only while staffed and non-degraded (health.ts
+ *  gates treatment and medicine import on both): a degraded clinic
+ *  is a stopped clinic, so it never silences the sick warning. */
+export function advisorClinicState(
+  cubes: Cube[],
+  citizens: Citizen[],
+  population: number
+): { built: boolean; working: boolean; degraded: boolean; idleCubeId: number | null } {
+  const staffing = computeStaffing(cubes, population, citizens);
+  let built = false;
+  let working = false;
+  let degraded = false;
+  let idleCubeId: number | null = null;
+  for (const cube of cubes) {
+    if (cube.owner !== 'player') continue;
+    for (const slot of [0, 1] as const) {
+      const themeId = slot === 0 ? cube.themeId : cube.secondThemeId;
+      if (themeId !== 'clinic') continue;
+      built = true;
+      if (cube.degraded) {
+        degraded = true;
+        if (idleCubeId === null) idleCubeId = cube.id;
+      } else if (staffing.staffedSlots.has(makeSlotKey(cube.id, slot))) {
+        working = true;
+      } else if (idleCubeId === null) {
+        idleCubeId = cube.id;
+      }
+    }
+  }
+  return { built, working, degraded: degraded && !working, idleCubeId };
+}
+
 export function filterStaleAdvisorLines(
   lines: readonly BriefLine[],
   cubes: Cube[],
@@ -1483,27 +1515,28 @@ export function computeAdvisorBriefing(
   {
     const stats = input.lastMonthStats;
     const sick = advisorSickCount(input.citizens);
-    const clinicBuilt = input.cubes.some(
-      (c) =>
-        c.owner === 'player' &&
-        (c.themeId === 'clinic' || c.secondThemeId === 'clinic')
-    );
-    const doctorWorking = input.citizens.some(
-      (c) => c.jobThemeId === 'clinic'
-    );
+    const clinic = advisorClinicState(input.cubes, input.citizens, input.population);
     if ((stats.diseaseDeaths ?? 0) > 0) {
       lines.push({
         severity: 'critical',
         textAr: `وفيات مرض ${stats.diseaseDeaths} — العيادة والدواء والطبيب.`,
         action: { type: 'none' },
       });
-    } else if (sick >= 1 && !clinicBuilt) {
+    } else if (sick >= 1 && !clinic.built) {
       lines.push({
         severity: 'high',
         textAr: `${sick} مرضى بلا عيادة — ابنِ عيادة.`,
         action: { type: 'none' },
       });
-    } else if (sick >= 1 && clinicBuilt && !doctorWorking) {
+    } else if (sick >= 1 && clinic.degraded) {
+      lines.push({
+        severity: 'high',
+        textAr: `${sick} مرضى والعيادة متوقفة صيانة — ادفع الصيانة.`,
+        action: clinic.idleCubeId !== null
+          ? { type: 'focus_cube', cubeId: clinic.idleCubeId }
+          : { type: 'none' },
+      });
+    } else if (sick >= 1 && clinic.built && !clinic.working) {
       lines.push({
         severity: 'high',
         textAr: `${sick} مرضى والعيادة بلا طبيب — الدواء وحده لا يعالج أحدًا`,
