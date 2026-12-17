@@ -85,6 +85,7 @@ export function measureKingdom(state: MeasurementState): KingdomMeasurement {
     reputation: state.reputation,
     taxPolicy: state.taxPolicy,
     arrears: state.arrears,
+    cubes: state.cubes, // V3.612 standing workplaces only
   }).filter((a) => a.score <= DEFECTION_RISK_SCORE).length;
 
   const m: KingdomMeasurement = {

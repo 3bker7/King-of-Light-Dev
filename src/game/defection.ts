@@ -26,7 +26,7 @@
  */
 import { ADULT_AGE_YEARS, ageYears } from './citizens';
 import { meanNeedHistory7 } from './needs';
-import type { BriefLine, Citizen, TaxPolicy } from './types';
+import type { BriefLine, Citizen, Cube, TaxPolicy } from './types';
 
 export type DefectionStage = 0 | 1 | 2 | 3 | 4;
 
@@ -169,6 +169,26 @@ export interface DefectionContext {
   reputation: number;
   taxPolicy: TaxPolicy;
   arrears: number;
+  /**
+   * V3.612: live cubes so loyalty reads standing workplaces only.
+   * A worker seated in a degraded stopped building (or a
+   * demolished/repurposed workplace) produces nothing and is
+   * paid no wage, so he is not employed for loyalty either —
+   * same law as open-goal employment V3.611. Callers that cannot
+   * supply cubes (legacy tests) keep the raw-record reading.
+   */
+  cubes?: readonly Cube[];
+}
+
+/** Standing workplace seat: player cube, not degraded, slot theme matches. */
+function isStandingWorker(c: Citizen, cubeById: Map<number, Cube> | null): boolean {
+  if (c.jobCubeId === null) return false;
+  if (!cubeById) return true;
+  const cube = cubeById.get(c.jobCubeId);
+  if (!cube || cube.owner !== 'player' || cube.degraded) return false;
+  const slot = c.jobSlot ?? 0;
+  const themeId = slot === 0 ? cube.themeId : cube.secondThemeId;
+  return themeId !== null && themeId === c.jobThemeId;
 }
 
 export interface HouseholdAssessment {
@@ -191,6 +211,9 @@ export function assessHousehold(
   ctx: DefectionContext
 ): HouseholdAssessment {
   const adults = members.filter((c) => ageYears(c, ctx.totalMonths) >= ADULT_AGE_YEARS);
+  const cubeById = ctx.cubes
+    ? new Map(ctx.cubes.map((c) => [c.id, c]))
+    : null;
   const reasons: Array<{ weight: number; textAr: string }> = [];
   let score = 55;
 
@@ -233,7 +256,7 @@ export function assessHousehold(
   }
 
   // Work: unemployed adults, and how long they have waited.
-  const unemployed = adults.filter((c) => c.jobCubeId === null);
+  const unemployed = adults.filter((c) => !isStandingWorker(c, cubeById));
   const unemployedShare = adults.length ? unemployed.length / adults.length : 0;
   score -= unemployedShare * 16;
   const longWait = unemployed.some(
@@ -264,7 +287,7 @@ export function assessHousehold(
   // The king's decisions, felt per household:
   // wage arrears hurt households that actually work for wages;
   const employedShare = adults.length
-    ? adults.filter((c) => c.jobCubeId !== null).length / adults.length
+    ? adults.filter((c) => isStandingWorker(c, cubeById)).length / adults.length
     : 0;
   if (ctx.arrears > 0 && employedShare > 0) {
     score -= 8 * employedShare;
