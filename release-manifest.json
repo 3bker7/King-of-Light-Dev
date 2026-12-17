@@ -1,6 +1,6 @@
 {
- "version": "V3.727",
- "digest": "007b9701926a75a4d210bafa9fc632e46fcdaf061bb366e2ef9d42b0aa609c00",
+ "version": "V3.728",
+ "digest": "0348a84830b56486e87c7b6f20927adf4043ef0f7ed38a2c8787221a97538807",
  "files": [
   {
    "path": "index.html",
@@ -940,7 +940,7 @@
   },
   {
    "path": "src/game/houses.ts",
-   "sha256": "e07cc612db9d96da21a9e9a6c6f39bd78cedf0fb3bc821205b1a65cd3c03c280"
+   "sha256": "7917d1f6324cd771acbfa9ad3ff45552d073887960de3ffb4955c2e64a132c58"
   },
   {
    "path": "src/game/housingOffice.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "dd96ca2fb7d4ad97c00b7a6d4126598d34e7cdc3d935cfc4f2cd9f1a25061f36"
+   "sha256": "c2772b05fb42079e23672b3a5c869b50d1f0a8f6cad403867679c4c35347bd01"
   },
   {
    "path": "src/game/visas.ts",
@@ -1612,7 +1612,7 @@
   },
   {
    "path": "src/world3d/peopleAgents.ts",
-   "sha256": "67e696fc903e9e710730f4835f56c47fae28003ac36a81c12096ba7a45f0f877"
+   "sha256": "07f65c463f7e7b5d6c6bd5b3ae65ea9847408da9f64f532e92509591811163a4"
   },
   {
    "path": "src/world3d/placementCamera.ts",

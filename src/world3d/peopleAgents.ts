@@ -54,6 +54,7 @@ import {
   type CitizenVisualIdentity,
 } from '../game/citizenLook';
 import { isTownsfolkCandidate, workingCitizenIds } from '../game/workerCounts';
+import { standingShelterCube } from '../game/houses';
 import {
   formatWorkplaceNameAr,
   isOwnWorkplace,
@@ -984,6 +985,7 @@ export class PeopleAgentsManager {
 
   // World data rebuilt from Element 1 building anchors + Element 2 street grid
   private houseSpots: HomeAnchorSpot[] = [];
+  private hotelSpots: HomeAnchorSpot[] = [];
   private breakSpots: BreakAnchorSpot[] = [];
   private schoolSpots: BreakAnchorSpot[] = [];
   private gardenSpots: BreakAnchorSpot[] = [];
@@ -5207,6 +5209,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       }
     }
     this.houseSpots = [];
+    this.hotelSpots = [];
     this.breakSpots = [];
     this.schoolSpots = [];
     this.gardenSpots = [];
@@ -5317,6 +5320,15 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             faceTarget: anchors.faceTarget,
             approachOffset: anchors.approachOffset,
           });
+        } else if (entry.themeId === 'hotel' && !c.degraded) {
+          // V3.728: a standing hotel is its tenants' visual home
+          // (V3.704 law); a degraded hotel roofs nobody.
+          this.hotelSpots.push({
+            cubeId: c.id,
+            doorstep: anchors.doorstep,
+            faceTarget: anchors.faceTarget,
+            approachOffset: anchors.approachOffset,
+          });
         } else if (entry.themeId === 'clinic') {
           // Mega-audit Tier 1 (V1): patients route to the clinic door —
           // collected for EVERY clinic, staffed or not (an unstaffed
@@ -5413,16 +5425,15 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     // Palace courtyard is always a valid open-air break destination
     this.breakSpots.push(this.palaceSpot);
 
-    // Fallback home spot if the player demolished all houses
-    const fallbackHome: HomeAnchorSpot =
-      this.houseSpots.length > 0
-        ? this.houseSpots[0]
-        : {
-            cubeId: this.palaceSpot.cubeId,
-            doorstep: this.palaceSpot.doorstep,
-            faceTarget: this.palaceSpot.faceTarget,
-            approachOffset: this.palaceSpot.approachOffset,
-          };
+    // V3.728: a citizen with no standing shelter has no house —
+    // his visual anchor is the palace courtyard, never a
+    // stranger's house picked by roster index.
+    const fallbackHome: HomeAnchorSpot = {
+      cubeId: this.palaceSpot.cubeId,
+      doorstep: this.palaceSpot.doorstep,
+      faceTarget: this.palaceSpot.faceTarget,
+      approachOffset: this.palaceSpot.approachOffset,
+    };
 
     // Visible agents capped at min(living population, 36); never exceed living registry count
     const effectivePopulation =
@@ -5636,15 +5647,19 @@ this.workSpotPoint(agent, agent.workSpotIdx);
 
       for (let i = 0; i < specCount; i++) {
         const spec = desiredSpecs[i];
-        const homeByCube =
-          spec.citizen && spec.citizen.homeCubeId !== null
-            ? this.houseSpots.find((h) => h.cubeId === spec.citizen!.homeCubeId) ?? null
-            : null;
-        const home =
-          homeByCube ??
-          (this.houseSpots.length > 0
-            ? this.houseSpots[i % this.houseSpots.length]
-            : fallbackHome);
+        // V3.728: visual home reads standing shelter (V3.704
+        // law) — house, else standing hotel, else palace. A
+        // hotel tenant no longer walks/sleeps at a stranger's
+        // house, and a stale home id anchors nowhere.
+        const shelterCube = spec.citizen
+          ? standingShelterCube(cubes, spec.citizen)
+          : null;
+        const homeByCube = shelterCube
+          ? this.houseSpots.find((h) => h.cubeId === shelterCube.id) ??
+            this.hotelSpots.find((h) => h.cubeId === shelterCube.id) ??
+            null
+          : null;
+        const home = homeByCube ?? fallbackHome;
 
         let existing: LivingAgent | undefined;
         if (spec.citizen) {

@@ -71,6 +71,30 @@ export const PEOPLE_FILTERS_AR: Array<{ id: PeopleFilter; labelAr: string }> = [
   { id: 'owner', labelAr: 'يملك مشروعًا' },
 ];
 
+/** V3.728: the standing shelter cube itself (V3.704 law) — a
+ *  standing house either slot (degraded residents keep their
+ *  home), else a standing non-degraded hotel either slot, else
+ *  null. Raw home/hotel ids on stale or foreign plots roof
+ *  nobody. */
+export function standingShelterCube(
+  cubes: readonly Cube[],
+  citizen: Pick<Citizen, 'homeCubeId' | 'hotelCubeId'>
+): Cube | null {
+  const home = citizen.homeCubeId != null
+    ? cubes.find((c) => c.id === citizen.homeCubeId) : undefined;
+  if (
+    home?.owner === 'player' &&
+    (home.themeId === 'house' || home.secondThemeId === 'house')
+  ) return home;
+  const hotel = citizen.hotelCubeId != null
+    ? cubes.find((c) => c.id === citizen.hotelCubeId) : undefined;
+  if (
+    hotel?.owner === 'player' && !hotel.degraded &&
+    (hotel.themeId === 'hotel' || hotel.secondThemeId === 'hotel')
+  ) return hotel;
+  return null;
+}
+
 /** V3.704: housing label reads the standing building, not raw ids
  *  (V3.702/V3.703 law) — a standing-hotel tenant is lodged, not
  *  «بلا سكن»; a degraded hotel roofs nobody (V3.557); a stale home
