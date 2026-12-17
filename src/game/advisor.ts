@@ -162,6 +162,17 @@ export interface AdvisorCurrentState {
  * event lines are never passed through here. A condition the
  * caller did not supply keeps its line (never guess a resolution).
  */
+/** A well counts only while it actually produces: a degraded well
+ *  is a stopped well, so it never silences the water warning. */
+export function advisorHasWorkingWell(cubes: readonly Cube[]): boolean {
+  return cubes.some(
+    (c) =>
+      c.owner === 'player' &&
+      !c.degraded &&
+      (c.themeId === 'well' || c.secondThemeId === 'well')
+  );
+}
+
 export function filterStaleAdvisorLines(
   lines: readonly BriefLine[],
   cubes: Cube[],
@@ -170,9 +181,7 @@ export function filterStaleAdvisorLines(
   current: AdvisorCurrentState = {}
 ): BriefLine[] {
   const food = foodSourceState(cubes, population, citizens);
-  const hasWell = cubes.some(
-    (c) => c.owner === 'player' && (c.themeId === 'well' || c.secondThemeId === 'well')
-  );
+  const hasWell = advisorHasWorkingWell(cubes);
   const housingQueue =
     current.totalMonths !== undefined
       ? getHousingQueue(citizens, current.totalMonths).length
@@ -1586,12 +1595,8 @@ export function computeAdvisorBriefing(
     // farm draw − well production). Urgent line when supply < 5 days
     // (critical < 2); the gentle "next lesson" line remains for the
     // plentiful case. Never both at once.
-    const hasWell = input.cubes.some(
-      (c) =>
-        c.owner === 'player' &&
-        (c.themeId === 'well' || c.secondThemeId === 'well')
-    );
-    if (!hasWell) {
+    const hasWell = advisorHasWorkingWell(input.cubes);
+    {
       const waterDays = computeWaterDaysOfSupply(
         input.warehouse,
         input.cubes,
@@ -1606,7 +1611,7 @@ export function computeAdvisorBriefing(
               : `الماء يكفي ${Math.floor(waterDays)} أيام — ابنِ بئرًا.`,
           action: { type: 'arm_theme', themeId: 'well' },
         });
-      } else if (hasFoodSource) {
+      } else if (!hasWell && hasFoodSource) {
         lines.push({
           severity: 'medium',
           textAr: 'الطعام بدأ يتدفق.\nالدرس التالي: ابنِ بئراً\nحتى لا يعطش الشعب',
@@ -2377,11 +2382,7 @@ export function computeDailyBriefing(input: DailyBriefingInput): DailyBriefing {
       action: { type: 'arm_theme', themeId: 'farm' },
     });
   }
-  const hasWell = input.cubes.some(
-    (c) =>
-      c.owner === 'player' &&
-      (c.themeId === 'well' || c.secondThemeId === 'well')
-  );
+  const hasWell = advisorHasWorkingWell(input.cubes);
   if (!hasWell) {
     const waterDays = computeWaterDaysOfSupply(
       input.warehouse,
