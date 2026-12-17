@@ -149,12 +149,16 @@ const citizen = (over: Record<string, unknown> = {}) => ({
 // ── Publish → visitor: exact round-trip, forged/old honesty ───
 {
   const citizens = [
-    citizen({}), // female farmer
-    citizen({ id: 8, gender: 'm', birthMonth: -70, jobThemeId: 'mill' }),
+    citizen({ jobCubeId: 1, jobSlot: 0 }), // female farmer, standing seat
+    citizen({ id: 8, gender: 'm', birthMonth: -70, jobThemeId: 'mill', jobCubeId: 2, jobSlot: 0 }),
     citizen({ id: 9, gender: 'f', birthMonth: -8, jobThemeId: null }),
     citizen({ id: 10, gender: 'm', birthMonth: -40, jobThemeId: null }),
   ];
-  const shape = buildKingdomShape([], 5000, {
+  const seatCubes = [
+    { id: 1, owner: 'player', row: 0, col: 0, themeId: 'farm', secondThemeId: null },
+    { id: 2, owner: 'player', row: 0, col: 1, themeId: 'mill', secondThemeId: null },
+  ] as never[];
+  const shape = buildKingdomShape(seatCubes, 5000, {
     population: 4, citizens, totalMonths: 0,
   } as never);
   const wire = kingdomShapeWire(shape);
@@ -163,7 +167,7 @@ const citizen = (over: Record<string, unknown> = {}) => ({
   const seen = sanitizeKingdomShape(wire).visual?.appearances ?? [];
   check('visitor receives exact published appearances',
     JSON.stringify(seen) === JSON.stringify(
-      citizens.map((c) => citizenAppearance(c, 0, false))));
+      citizens.map((c) => citizenAppearance(c, 0, false, new Set([7, 8])))));
   check('visitor female farmer has no beard',
     seen[0]?.gender === 'f' && seen[0]?.look?.beard === 0);
 
@@ -182,7 +186,7 @@ const citizen = (over: Record<string, unknown> = {}) => ({
   // Pharaonic package + outfit style publish and round-trip too:
   // the visitor renders the OWNER's package, not his own setting.
   const phCitizens = citizens.map((c) => c);
-  const phShape = buildKingdomShape([], 6000, {
+  const phShape = buildKingdomShape(seatCubes, 6000, {
     population: 4, citizens: phCitizens, totalMonths: 0,
     visualSelection: { packageId: 'pharaonic', overrides: {} },
   } as never);
@@ -190,7 +194,7 @@ const citizen = (over: Record<string, unknown> = {}) => ({
     kingdomShapeWire(phShape)).visual?.appearances ?? [];
   check('pharaonic appearances round-trip (linen/gold/identity/style)',
     JSON.stringify(phSeen) === JSON.stringify(
-      phCitizens.map((c) => citizenAppearance(c, 0, true)))
+      phCitizens.map((c) => citizenAppearance(c, 0, true, new Set([7, 8]))))
     && phSeen.every((a) => a.pharaonic === true
       && typeof a.style === 'number'));
 

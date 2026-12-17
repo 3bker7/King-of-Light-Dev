@@ -23,6 +23,7 @@ import {
 import type { Citizen, Cube, ThemeId } from './types';
 import { sanitizeBridges, type Bridge } from './bridges';
 import { getCitizenRenderWardrobe } from './wardrobe';
+import { workingCitizenIds } from './workerCounts';
 import {
   CITIZEN_SKIN_TONES,
   citizenLegColor,
@@ -152,8 +153,9 @@ export function citizenAppearance(
   citizen: Citizen,
   totalMonths: number,
   pharaonic: boolean,
+  workingIds?: ReadonlySet<number>,
 ): CitizenAppearance {
-  const identity = visualIdentityForCitizen(citizen, totalMonths);
+  const identity = visualIdentityForCitizen(citizen, totalMonths, workingIds);
   const role = displayRoleForIdentity(identity) as CitizenAppearanceRole;
   const render = getCitizenRenderWardrobe(citizen);
   const variant = Math.abs(Math.trunc(citizen.id));
@@ -248,7 +250,7 @@ const MAX_CELLS = 288; // 12x12 grid, two slots per cube
 const VALID_THEMES = new Set(Object.keys(STRINGS.themes));
 
 export function buildKingdomShape(
-  cubes: readonly Pick<Cube, 'owner' | 'row' | 'col' | 'themeId' | 'secondThemeId' | 'pastureAnimal' | 'naturalFeature'>[],
+  cubes: readonly Pick<Cube, 'owner' | 'row' | 'col' | 'themeId' | 'secondThemeId' | 'pastureAnimal' | 'naturalFeature'>[] & readonly Cube[],
   now = Date.now(),
   opts?: { visualSelection?: VisualSelection; population?: number; terrainSeed?: number; citizens?: readonly Citizen[]; totalMonths?: number; bridges?: readonly Bridge[] }
 ): KingdomShape {
@@ -311,9 +313,12 @@ export function buildKingdomShape(
   // _a{i} = robe + accent*2^24 (exact < 2^48); _b{i} packs skin
   // index, role index and shoes colour+1 (0 = barefoot).
   const pharaonic = resolveOutfitPaletteId(selection) === 'pharaonic_linen';
+  // V3.650: published profession reads working seats only — a
+  // stopped/demolished/repurposed workplace publishes no uniform.
+  const publishedWorking = workingCitizenIds(cubes as readonly Cube[], opts?.citizens ?? [], opts?.totalMonths ?? 0);
   const appearances = (opts?.citizens ?? [])
     .slice(0, MAX_PUBLISHED_APPEARANCES)
-    .map((c) => citizenAppearance(c, opts?.totalMonths ?? 0, pharaonic));
+    .map((c) => citizenAppearance(c, opts?.totalMonths ?? 0, pharaonic, publishedWorking));
   if (opts?.citizens) {
     counts._an = appearances.length;
     counts._at = Math.max(0, Math.min(100000, opts.citizens.length));

@@ -1,6 +1,6 @@
 {
- "version": "V3.649",
- "digest": "3be05bdec0147193a7149a1e061b3d9f30a387820ff3ad9abd6f2b4c8f05367e",
+ "version": "V3.650",
+ "digest": "84ee41eab36c1fa2bb66462ad51dc0f18ab1952524344ed0890bed55ae3a0765",
  "files": [
   {
    "path": "index.html",
@@ -780,7 +780,7 @@
   },
   {
    "path": "src/game/citizenLook.ts",
-   "sha256": "8d1f8c7c40138ddd9d1e925c7251949be4acbec4f38e77f4f13724700baa1a73"
+   "sha256": "ac0b8f653ed8f805b11742712e8cd3aa30e53d7f21f0317b68fe35a90f958110"
   },
   {
    "path": "src/game/citizenOrigin.ts",
@@ -1004,7 +1004,7 @@
   },
   {
    "path": "src/game/kingdomShape.ts",
-   "sha256": "4bc5378596fb3eda3c628be2c33e07283eef24ec094fd45f0ab147c06a9419e3"
+   "sha256": "c84ff84b87d3f0375264881c38584e8022e0ca6ae794f0516b66f87c3bad6417"
   },
   {
    "path": "src/game/kingsCoin.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "97f85697b703d577ca846b0af46697d1ae21e500a6355ac1ccef0199247fdbd0"
+   "sha256": "996d82e7df74b2f3ca072d9d72e63761de138deb5017d8f103feb99ad448fdcf"
   },
   {
    "path": "src/game/visas.ts",
@@ -1612,7 +1612,7 @@
   },
   {
    "path": "src/world3d/peopleAgents.ts",
-   "sha256": "0a129c8f17cd19d4af4bfd70928d64e62a8f3fb665c1fd0c2d66701d2c3111f1"
+   "sha256": "04bb73c25e7913bff188f24a08e6aa6ee62055fb89a09c7ce848a891ad1ac133"
   },
   {
    "path": "src/world3d/placementCamera.ts",
@@ -1656,7 +1656,7 @@
   },
   {
    "path": "src/world3d/transportVisuals.ts",
-   "sha256": "61529c24be81ed9c5a399543566ebf22a6375fd977defb06a945049fe9df369c"
+   "sha256": "a158e7d8dcd7245711069098c238c0b4a2e696aa95e5899437de5639ddc9af89"
   },
   {
    "path": "src/world3d/visualRng.ts",

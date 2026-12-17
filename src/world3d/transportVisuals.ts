@@ -3,6 +3,7 @@ import { THEMES } from '../game/constants';
 import type { Citizen, Cube, TransportJob } from '../game/types';
 import { bridgeCells, type Bridge } from '../game/bridges';
 import { citizenAppearance } from '../game/kingdomShape';
+import { workingCitizenIds } from '../game/workerCounts';
 import { getIllnessWorldBehaviour } from '../game/health';
 import { CITIZEN_HAIR_COLORS, ELDER_HAIR_COLOR } from '../game/citizenLook';
 import { cubeFieldTheme, getBuildingAnchors } from './anchors';
@@ -323,6 +324,8 @@ export class TransportVisualsManager {
     this.lastTick = chainTick;
     this.lastSyncAtMs = performance.now();
     const citizenById = new Map(citizens.map((c) => [c.id, c]));
+    // V3.650: carrier profession reads working seats only.
+    const carrierWorking = workingCitizenIds(cubes, citizens, totalMonths);
     const routeSig = TransportVisualsManager.routeSig(cubes, bridges);
     this.externalDeckOccupants = [...externalDeckOccupants];
     const bridgesSig = JSON.stringify(bridges);
@@ -422,7 +425,7 @@ export class TransportVisualsManager {
       // — his real robe/skin/accent/hair/beard/stature from the same
       // citizenAppearance the owner view and visits render. Empty-
       // handed to the warehouse, loaded on the way back.
-      const appearance = citizenAppearance(citizen, totalMonths, pharaonic);
+      const appearance = citizenAppearance(citizen, totalMonths, pharaonic, carrierWorking);
       const skin = this.materialFor(appearance.skin);
       const cloth = this.materialFor(appearance.robe);
       const accent = this.materialFor(appearance.accent);

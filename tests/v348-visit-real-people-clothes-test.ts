@@ -34,7 +34,7 @@ check('civilian robe = owner wardrobe robeColor', app.robe === render.robeColor)
 check('civilian accent = owner wardrobe accentColor', app.accent === render.accentColor);
 check('shoes = owner bought pair colour', app.shoes === render.shoesColor);
 check('skin is a real owner skin tone', [0xd2a47c, 0xbd8c5f, 0x8a5f3d].includes(app.skin));
-const farmer = citizen({ jobThemeId: 'farm' });
+const farmer = citizen({ id: 8, jobThemeId: 'farm', jobCubeId: 1, jobSlot: 0 });
 check('farmer wears his real work uniform colour',
   citizenAppearance(farmer, 12, false).robe === 0x5c7a44);
 check('pharaonic farmer wears linen, not guessed colours',
@@ -44,13 +44,15 @@ check('child role from real age', citizenAppearance(child, 12, false).role === '
 
 // --- publish/sanitize roundtrip through counts sentinels (rules-safe).
 const citizens = [rich, farmer, citizen({ id: 9, gender: 'f' })];
-const shape = buildKingdomShape([], 1000, {
+const shape = buildKingdomShape(
+  [{ id: 1, owner: 'player', row: 0, col: 0, themeId: 'farm', secondThemeId: null }] as never[],
+  1000, {
   population: 3, citizens, totalMonths: 12,
 } as never);
 const back = sanitizeKingdomShape(kingdomShapeWire(shape));
 check('appearances survive wire roundtrip',
   JSON.stringify(back.visual?.appearances) ===
-  JSON.stringify(citizens.map((c) => citizenAppearance(c, 12, false))));
+  JSON.stringify(citizens.map((c) => citizenAppearance(c, 12, false, new Set([8])))));
 check('old publish without appearances = declared absent, not invented',
   sanitizeKingdomShape({ cells: [], counts: { _pop: 5 }, updatedAt: 1 })
     .visual?.appearances === undefined);

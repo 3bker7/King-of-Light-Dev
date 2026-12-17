@@ -91,15 +91,22 @@ export function professionForTheme(
  * jobThemeId says.
  */
 export function visualIdentityForCitizen(
-  citizen: { gender: CitizenGender; birthMonth: number; jobThemeId?: ThemeId | null },
+  citizen: { id?: number; gender: CitizenGender; birthMonth: number; jobThemeId?: ThemeId | null },
   totalMonths: number,
+  // V3.650: when the caller knows who actually works (registered
+  // seat in a standing workplace, workingCitizenIds V3.611), a
+  // degraded/demolished/repurposed/minor record wears no profession
+  // uniform. Absent set = legacy record-only read.
+  workingIds?: ReadonlySet<number>,
 ): CitizenVisualIdentity {
   const ageBand = citizenAgeBand(
     Math.trunc(totalMonths) - Math.trunc(citizen.birthMonth));
+  const working = workingIds === undefined ||
+    (typeof citizen.id === 'number' && workingIds.has(citizen.id));
   return {
     gender: citizen.gender === 'f' ? 'f' : 'm',
     ageBand,
-    profession: ageBand === 'child'
+    profession: ageBand === 'child' || !working
       ? null : professionForTheme(citizen.jobThemeId ?? null),
   };
 }

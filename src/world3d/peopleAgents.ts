@@ -52,6 +52,7 @@ import {
   type CitizenProfession,
   type CitizenVisualIdentity,
 } from '../game/citizenLook';
+import { workingCitizenIds } from '../game/workerCounts';
 import {
   formatWorkplaceNameAr,
   isOwnWorkplace,
@@ -1041,6 +1042,8 @@ export class PeopleAgentsManager {
   private pharaonicOutfits = false;
   private paletteBackup: Map<THREE.Material, number> | null = null;
   private lastCitizens: Citizen[] = [];
+  // V3.650: working-seat set for visual profession, rebuilt per sync.
+  private workingIds: ReadonlySet<number> = new Set();
   private citizenById = new Map<number, Citizen>();
   // Citizen-life round 2: the slice of live game state the AI
   // decision layer's drive computation reads (decisions.ts
@@ -1557,7 +1560,7 @@ export class PeopleAgentsManager {
     citizen: Citizen | null | undefined
   ): CitizenVisualIdentity | undefined {
     return citizen
-      ? visualIdentityForCitizen(citizen, this.totalMonths) : undefined;
+      ? visualIdentityForCitizen(citizen, this.totalMonths, this.workingIds) : undefined;
   }
   private lookOf(
     citizen: Citizen | null | undefined
@@ -5189,6 +5192,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       this.gameDay = Math.max(1, Math.trunc(gameDay));
     }
     this.lastCitizens = citizens ?? [];
+    this.workingIds = workingCitizenIds(this.lastCubes, this.lastCitizens, this.totalMonths);
     this.citizenById.clear();
     if (citizens) {
       for (let i = 0; i < citizens.length; i++) {
