@@ -238,6 +238,33 @@ export function countWorkingPrivateEmployees(
 }
 
 /**
+ * V3.656: private employees actually working at one project cube —
+ * the per-employee activity tax reads this, never raw employer
+ * records: a degraded stopped project, a child holder, a
+ * repurposed-theme or second-slot record, or the owner seated as
+ * his own employee carries no taxed activity.
+ */
+export function countWorkingPrivateEmployeesAtCube(
+  cubes: readonly Cube[],
+  citizens: readonly Citizen[],
+  cubeId: number,
+  totalMonths?: number
+): number {
+  const working = workingCitizenIds(cubes, citizens, totalMonths);
+  let n = 0;
+  for (const citizen of citizens) {
+    if (
+      working.has(citizen.id) &&
+      citizen.jobCubeId === cubeId &&
+      typeof citizen.employerId === 'number'
+    ) {
+      n += 1;
+    }
+  }
+  return n;
+}
+
+/**
  * V3.645: palace guards actually on duty — a registered seat in a
  * standing non-degraded palace. «حرس القصر» counts read this, never
  * raw jobThemeId: a degraded stopped palace, a demolished or

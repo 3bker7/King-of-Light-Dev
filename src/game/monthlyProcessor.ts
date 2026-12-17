@@ -76,6 +76,7 @@ import { runLaborMatching } from './laborOffice';
 import { runMarriageOffice } from './marriageOffice';
 import {
   countWorkingPrivateEmployees,
+  countWorkingPrivateEmployeesAtCube,
   workingCitizenIds,
 } from './workerCounts';
 import {
@@ -1682,9 +1683,11 @@ export function runMonthlyProcessor(
         // operating business contributes in proportion to the jobs it
         // actually carries, instead of every project paying the same
         // token amount regardless of activity.
-        const employees = citizens.filter(
-          (c) => c.employerId === cube.privateOwnerId && c.jobCubeId === cube.id
-        ).length;
+        // V3.656: taxed activity = registered seats actually
+        // working here, never raw employer records (degraded
+        // project, child, repurposed/second-slot, owner-as-own-
+        // employee carry no activity).
+        const employees = countWorkingPrivateEmployeesAtCube(cubes, citizens, cube.id, nextTotalMonths);
         const dueTax = 8 + employees * 2;
         const reserveGold = ownerReserveGold(cubes, cube);
         // V3.66: payable only from wealth above the owner's reserve

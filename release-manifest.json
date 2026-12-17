@@ -1,6 +1,6 @@
 {
- "version": "V3.655",
- "digest": "50a865a3139be33c97342654b67dfa5248638015929df775fab4205aa2a46c59",
+ "version": "V3.656",
+ "digest": "c0aed8ae304d2d6a283404d717570d512b76a1951d8cffb4d372cac2c62e161e",
  "files": [
   {
    "path": "index.html",
@@ -1132,7 +1132,7 @@
   },
   {
    "path": "src/game/monthlyProcessor.ts",
-   "sha256": "5c43acadb5a5c305f9399b620f7a740e803ca12729b25a684bc40a659dfe5caa"
+   "sha256": "47532ef7705248b21a0db5abe896b23a5fb1e8e0f467366747ec270015d1e25b"
   },
   {
    "path": "src/game/mortality.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "6b121fe0ee9f9df85b2911690dc194d860a5ff42154ae9ba9b2501fdc2930d61"
+   "sha256": "d5c7fa2a965e32d2d35003bb5ab815b0d55f8aa174c2e29104ee80184623a8a0"
   },
   {
    "path": "src/game/visas.ts",
@@ -1468,7 +1468,7 @@
   },
   {
    "path": "src/game/workerCounts.ts",
-   "sha256": "70ba785182489493133f82a2dd5fdb4253c4c3754cc94c0973bd4bc42527aaaa"
+   "sha256": "153174c0d78dfb3b358a081b751e447899f0d6361e10e737eadac9a169ebae13"
   },
   {
    "path": "src/game/workplaceNaming.ts",
