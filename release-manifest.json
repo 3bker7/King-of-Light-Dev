@@ -1,6 +1,6 @@
 {
- "version": "V3.698",
- "digest": "fc14f754b1864150e2ee0efe24c6513ffc997ec8a6e1212bd5e3641dca98c52e",
+ "version": "V3.701",
+ "digest": "2ef889193ad41d2b95f6a52a13e7837c5e3dbc2ace4e69b5f2d5a0c59a0f89b5",
  "files": [
   {
    "path": "index.html",
@@ -564,7 +564,7 @@
   },
   {
    "path": "src/components/HudDetailsPanel.tsx",
-   "sha256": "69d84ac64154750e551636571ff3829290ff2901c767c8d9bbdf8f5a4c069a2d"
+   "sha256": "b8b8fcad305ee862faacb4c386330cd034fa39c9bd638ae0501b744cb020a6f3"
   },
   {
    "path": "src/components/Inspector.tsx",
@@ -736,7 +736,7 @@
   },
   {
    "path": "src/game/bank.ts",
-   "sha256": "30ee8a6bc8bdf86a4c3885d246e13f788c70239bd0f7f81d1a08048d7404edb7"
+   "sha256": "19dcd58da3dd7f17be10ca21b42c4c3bf86e4b866c5dae06dfcb4134a624698f"
   },
   {
    "path": "src/game/bankView.ts",
@@ -908,7 +908,7 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "40ded79b4a78445dcb1d0a0121cddd59e71dbbed3364da4cc6821acb451f4321"
+   "sha256": "44ec76f99b9b8463e9b99d802a1b9375049fa0f799d6c7b03db5e5be4c941618"
   },
   {
    "path": "src/game/globalSearch.ts",
@@ -948,7 +948,7 @@
   },
   {
    "path": "src/game/hudDetails.ts",
-   "sha256": "bb83755785b8757bffe14f314d2089ed5c88e6a0e501f84cbfc746bc40287fb9"
+   "sha256": "bd4f982f9a8ad70cf512b7f925894c0dce182d03edd3211b9ff7e4122e1a03c5"
   },
   {
    "path": "src/game/humanNeeds.ts",
@@ -1440,7 +1440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "0ccd615c77037ccb8522e957f01db254cc8f1862a54f1d3c5cb0896745d569b6"
+   "sha256": "3c23ba25564aa47b088a6641cf732ef848368d33781ae724ee97ba2c1e7a62ee"
   },
   {
    "path": "src/game/visas.ts",

@@ -5384,6 +5384,18 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           ? { ...c, pastureAnimal: undefined } : c);
       }
 
+      // V3.701: a lapsed residence right (no holders — a standing
+      // one refused demolition above) must not linger on the plot
+      // once no house remains, blocking pledge by name.
+      const cubeAfterPasture = nextCubes[action.cubeId];
+      if (cubeAfterPasture && cubeAfterPasture.residenceRight != null
+        && !cubeHasResidenceRight(cubeAfterPasture)
+        && cubeAfterPasture.themeId !== 'house'
+        && cubeAfterPasture.secondThemeId !== 'house') {
+        nextCubes = nextCubes.map((c) => c.id === action.cubeId
+          ? { ...c, residenceRight: null } : c);
+      }
+
       // V3.690: demolishing the last house unit evicts its
       // residents immediately — homeCubeId must not point at a
       // cube with no house until the monthly aging pass while

@@ -10,6 +10,7 @@ import {
   transferGold, transferSilverExact,
   type GoldStateSlice,
 } from './goldLedger';
+import { cubeHasResidenceRight } from './assetShares';
 import { findPalaceCube, getCubePurchasePrice } from './production';
 import { derivedBuildCost } from './pricing';
 import { STRINGS, nameOrFallbackAr } from './strings';
@@ -157,7 +158,9 @@ export function isEligibleCollateralCube(
   const themes = [cube.themeId, cube.secondThemeId];
   if (themes.includes('palace') || themes.includes('diamond_shop') || themes.includes('signal_tower')) return false;
   if (themes.includes('cemetery')) return false;
-  if (cube.residenceRight != null) return false;
+  // V3.701: only a STANDING right (widow/minors) blocks pledge —
+  // a lapsed object with no holders is no right at all.
+  if (cubeHasResidenceRight(cube)) return false;
   if (cube.isRocky && cube.themeId === null && cube.secondThemeId === null) return false;
   if (palaceCubeId !== null && cube.id === palaceCubeId) return false;
   if (campCubeId !== null && cube.id === campCubeId) return false;
@@ -920,7 +923,7 @@ export function collateralIneligibleReasonAr(
   if (themes.includes('palace') || cube.id === palaceCubeId) return `${title} عليها قصر الملك — القصر ما يترهنش، اختار أرض تانية`;
   if (themes.includes('diamond_shop') || themes.includes('signal_tower')) return `${title} عليها معلم ملكي ما يترهنش — اختار أرض تانية`;
   if (themes.includes('cemetery')) return `${title} عليها مقبرة — المقابر ما تترهنش، اختار أرض تانية`;
-  if (cube.residenceRight != null) return `${title} عليها حق سكن محمي — ما تنفعش للرهن،\nاختار أرض تانية`;
+  if (cubeHasResidenceRight(cube)) return `${title} عليها حق سكن محمي — ما تنفعش للرهن،\nاختار أرض تانية`;
   if (cube.id === campCubeId) return `${title} عليها المعسكر — ما ينفعش للرهن، اختار أرض تانية`;
   if (embassyCubeIds?.has(cube.id)) return `${title} أرض سفارة — ما تنفعش للرهن، اختار أرض تانية`;
   if (cube.privateOwnerId != null) return `${title} ملك مواطن مش ملكك — اختار أرض ملكك للرهن`;
