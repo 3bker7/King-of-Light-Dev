@@ -1,6 +1,6 @@
 import { THEMES } from './constants';
 import { STRINGS } from './strings';
-import type { Citizen, ThemeId } from './types';
+import type { Citizen, Cube, ThemeId } from './types';
 
 /**
  * Mega-audit Tier 6 (F1) — SKILLS, the character spine's first vertebra.
@@ -105,11 +105,27 @@ export function skillFactorForWorkers(
  */
 export function growSkillsForMonth(
   citizens: Citizen[],
-  monthJustEnded?: number
+  monthJustEnded?: number,
+  cubes?: readonly Cube[]
 ): Citizen[] {
+  const cubeById = cubes ? new Map(cubes.map((c) => [c.id, c])) : null;
   return citizens.map((c) => {
     const themeId = c.jobThemeId;
     if (!themeId || c.jobCubeId === null) return c;
+    // V3.609: a degraded (stopped, unpaid upkeep) workplace
+    // produces nothing and pays no wage, so a month seated in it
+    // is not a month worked — no practice. Same for a workplace
+    // demolished or repurposed under the recorded job.
+    if (cubeById) {
+      const cube = cubeById.get(c.jobCubeId);
+      if (!cube || cube.degraded) return c;
+      const slotTheme =
+        c.jobSlot === 1 ? cube.secondThemeId
+        : c.jobSlot === 0 ? cube.themeId
+        : (cube.themeId === themeId || cube.secondThemeId === themeId)
+          ? themeId : null;
+      if (slotTheme !== themeId) return c;
+    }
     if (
       monthJustEnded !== undefined &&
       typeof c.jobSinceMonth === 'number' &&

@@ -86,7 +86,7 @@ ok(skillLevelForPractice(1) === 4 && skillLevelForPractice(25) === 100,
 // the incoming month — otherwise boundary hires slip through.
 const processor = readFileSync(
   new URL('../src/game/monthlyProcessor.ts', import.meta.url), 'utf8');
-ok(processor.includes('growSkillsForMonth(citizens, nextTotalMonths - 1)'),
+ok(processor.includes('growSkillsForMonth(citizens, nextTotalMonths - 1, cubes)'),
   'monthly processor passes monthJustEnded to growSkillsForMonth');
 
 console.log(`\n${pass}/${pass + fail} checks passed`);
